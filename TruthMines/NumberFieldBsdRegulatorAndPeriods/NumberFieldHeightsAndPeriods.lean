@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.MultiplicativeBsdRegulator.ArchimedeanHeightAndPeriods
+public import TruthMines.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 public import Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
@@ -23,10 +24,10 @@ multi-place archimedean period foundation for elliptic curves over arbitrary alg
 `K` (`[Field K] [NumberField K]`):
 
 1. **Section 1 (`NumberFieldCanonicalHeight`)**:
-   Canonical `K`-relative Néron–Tate height `numberFieldNeronTateHeight`, degree-normalized
-   `absNeronTateHeight`, bilinear pairing `numberFieldNeronTatePairing`, BSD height Gram matrix
-   `numberFieldBsdHeightMatrix`, regulator `numberFieldBsdRegulator`, and unconditional positive
-   definiteness `numberFieldBsdHeightMatrix_posDef` & `numberFieldBsdRegulator_pos`.
+   Canonical `K`-relative Néron–Tate height `numberFieldNeronTateHeight`, bilinear pairing
+   `numberFieldNeronTatePairing`, Néron–Tate height Gram matrix `numberFieldBsdHeightMatrix`,
+   tuple regulator determinant `numberFieldBsdRegulator`, and unconditional positive definiteness
+   `numberFieldBsdHeightMatrix_posDef` & `numberFieldBsdRegulator_pos`.
 2. **Section 2 (`NumberFieldVariableChange`)**:
    Invariance of `numberFieldNeronTateHeight`, `numberFieldNeronTatePairing`,
    `numberFieldBsdHeightMatrix`, and `numberFieldBsdRegulator` under arbitrary `VariableChange K`.
@@ -37,9 +38,10 @@ multi-place archimedean period foundation for elliptic curves over arbitrary alg
    Non-constancy (`1 ≤ natDegree`) of `X ↦ det (A + X • κ • B)` for positive-definite `A` and
    non-zero sum-of-outer-products `B`.
 5. **Section 5 (`MultiPlaceDokchitserPeriods`)**:
-   Intrinsic Lebesgue definitions of `realPeriod`, `complexPeriod`, `dokchitserNumberFieldPeriod`,
-   and `dokchitserArchimedeanBsdFactor`, rational `VariableChange ℚ` scaling laws, and exact
-   short-model evaluations in terms of `(ω₁, τ)`.
+   Intrinsic Lebesgue definitions of `realWeierstrassPeriod`, `complexWeierstrassPeriod`,
+   `complexPeriod`, `dokchitserNumberFieldPeriod`, and `dokchitserArchimedeanBsdFactor`
+   (reusing `TruthMines.UniversalBsdRegulatorAndPeriods.realPeriod` over `ℚ`), rational
+   `VariableChange` scaling laws, and exact short-model evaluations in terms of `(ω₁, τ)`.
 -/
 
 @[expose] public section
@@ -50,6 +52,7 @@ open Filter Topology WeierstrassCurve WeierstrassCurve.Affine Matrix NumberField
 open scoped Matrix Topology
 open TruthMines.Core.NumberTheory.SingleFold
 open TruthMines.MultiplicativeBsdRegulator
+open TruthMines.UniversalBsdRegulatorAndPeriods (realPeriod realPeriod_variableChange)
 
 namespace TruthMines.NumberFieldBsdRegulatorAndPeriods
 
@@ -62,15 +65,12 @@ variable {K : Type*} [Field K] [NumberField K] [DecidableEq K]
 /-- Canonical `K`-relative Néron–Tate height
 `ĥ_{W/K}(P) = (1/2) · lim_{n → ∞} 4⁻ⁿ h_{K, naive}(2ⁿ P)` on `W.toAffine.Point` for an elliptic
 curve `W : WeierstrassCurve K` over a number field `K` (matching Dokchitser–Dokchitser `[DD2010]`
-Conjecture 2.1 and specializing to `MultiplicativeBsdRegulator.neronTateHeight` when `K = ℚ`). -/
+§2.1 and specializing to `MultiplicativeBsdRegulator.neronTateHeight` when `K = ℚ`; the
+degree-normalized absolute height convention differs by the nonzero rational factor
+`([K : ℚ] : ℝ)⁻¹`). -/
 def numberFieldNeronTateHeight (W : WeierstrassCurve K) [W.IsElliptic]
     (P : W.toAffine.Point) : ℝ :=
   (1 / 2 : ℝ) * QuadraticLimit.limit Point.naiveHeight P
-
-/-- Degree-normalized absolute canonical Néron–Tate height `ĥ_abs(P) = ĥ_{W/K}(P) / [K : ℚ]`. -/
-def absNeronTateHeight (W : WeierstrassCurve K) [W.IsElliptic]
-    (P : W.toAffine.Point) : ℝ :=
-  numberFieldNeronTateHeight W P / (Module.finrank ℚ K : ℝ)
 
 omit [DecidableEq K] in
 @[simp]
@@ -241,20 +241,21 @@ theorem numberFieldNeronTatePairing_sum_right {ι : Type*} (W : WeierstrassCurve
   rw [numberFieldNeronTatePairing_comm, numberFieldNeronTatePairing_sum_left]
   exact Finset.sum_congr rfl fun i _ ↦ numberFieldNeronTatePairing_comm W (f i) P
 
-/-- The `r × r` number-field Birch–Swinnerton-Dyer height matrix `(⟨Pᵢ, Pⱼ⟩_{W/K})`. -/
+/-- The `r × r` number-field Néron–Tate height Gram matrix `(⟨Pᵢ, Pⱼ⟩_{W/K})` associated to an
+`r`-tuple `P : Fin r → W.toAffine.Point`. -/
 def numberFieldBsdHeightMatrix (W : WeierstrassCurve K) [W.IsElliptic] {r : ℕ}
     (P : Fin r → W.toAffine.Point) : Matrix (Fin r) (Fin r) ℝ :=
   Matrix.of fun i j ↦ numberFieldNeronTatePairing W (P i) (P j)
 
-/-- The `K`-relative Birch–Swinnerton-Dyer regulator `det (⟨Pᵢ, Pⱼ⟩_{W/K})`. -/
+/-- The `K`-relative Néron–Tate height Gram determinant `det (⟨Pᵢ, Pⱼ⟩_{W/K})` of an `r`-tuple
+`P : Fin r → W.toAffine.Point`. When `P` is a `ℤ`-basis of `W(K) / W(K)_tors`, this equals the
+Birch–Swinnerton-Dyer regulator `Reg(W/K)` in the convention of Dokchitser–Dokchitser `[DD2010]`
+§2.1; for an arbitrary `ℤ`-linearly independent tuple `P`, it is the regulator of the free subgroup
+spanned by `P` (differing from `Reg(W/K)` by `[W(K) / W(K)_tors : span_ℤ P]²` when `r = rank W(K)`,
+and differing from the degree-normalized convention by `([K : ℚ] : ℝ)⁻ʳ`). -/
 def numberFieldBsdRegulator (W : WeierstrassCurve K) [W.IsElliptic] {r : ℕ}
     (P : Fin r → W.toAffine.Point) : ℝ :=
   (numberFieldBsdHeightMatrix W P).det
-
-/-- The degree-normalized absolute BSD regulator `([K : ℚ] : ℝ)⁻ʳ * numberFieldBsdRegulator W P`. -/
-def absBsdRegulator (W : WeierstrassCurve K) [W.IsElliptic] {r : ℕ}
-    (P : Fin r → W.toAffine.Point) : ℝ :=
-  ((Module.finrank ℚ K : ℝ) ^ r)⁻¹ * numberFieldBsdRegulator W P
 
 theorem numberFieldBsdHeightMatrix_isSymm (W : WeierstrassCurve K) [W.IsElliptic] {r : ℕ}
     (P : Fin r → W.toAffine.Point) :
@@ -1241,12 +1242,26 @@ def realWeierstrassPeriod (E : WeierstrassCurve ℝ) : ℝ :=
       2 / Real.sqrt (weierstrassFourCubic E x)
     else 0
 
-/-- Real Néron period `Ω_ℝ(W)` of a rational Weierstrass curve `W : WeierstrassCurve ℚ`. -/
-def realPeriod (W : WeierstrassCurve ℚ) : ℝ :=
-  realWeierstrassPeriod (W.map (algebraMap ℚ ℝ))
+private theorem realWeierstrassPeriod_map_rat (W : WeierstrassCurve ℚ) :
+    realWeierstrassPeriod (W.map (algebraMap ℚ ℝ)) = realPeriod W := by
+  unfold realWeierstrassPeriod TruthMines.UniversalBsdRegulatorAndPeriods.realPeriod
+  have hcub : ∀ x : ℝ, weierstrassFourCubic (W.map (algebraMap ℚ ℝ)) x =
+      TruthMines.UniversalBsdRegulatorAndPeriods.realCubic W x := by
+    intro x
+    simp [weierstrassFourCubic, TruthMines.UniversalBsdRegulatorAndPeriods.realCubic,
+      WeierstrassCurve.map_b₂, WeierstrassCurve.map_b₄, WeierstrassCurve.map_b₆]
+  simp_rw [hcub]
+  have hind : (fun x : ℝ ↦ if 0 < TruthMines.UniversalBsdRegulatorAndPeriods.realCubic W x then
+      2 / Real.sqrt (TruthMines.UniversalBsdRegulatorAndPeriods.realCubic W x) else 0) =
+      (TruthMines.UniversalBsdRegulatorAndPeriods.realPosLocus W).indicator
+        (fun x ↦ 2 / Real.sqrt (TruthMines.UniversalBsdRegulatorAndPeriods.realCubic W x)) := by
+    ext x
+    dsimp [Set.indicator, TruthMines.UniversalBsdRegulatorAndPeriods.realPosLocus]
+  rw [hind, MeasureTheory.integral_indicator
+    (TruthMines.UniversalBsdRegulatorAndPeriods.measurableSet_realPosLocus W)]
 
 /-- Complex-place 2-dimensional BSD covolume period `Ω_ℂ(E) = ∫_{E(ℂ)} |ω_E ∧ ω̄_E|` for a complex
-Weierstrass curve `E : WeierstrassCurve ℂ` (matching Dokchitser–Dokchitser `[DD2010]` Conjecture 2.1
+Weierstrass curve `E : WeierstrassCurve ℂ` (matching Dokchitser–Dokchitser `[DD2010]` §2.1
 and `WeierstrassCurve.Affine.NumberField.bsdQuotient`), expressed via the 2-to-1 `x`-coordinate
 projection onto `ℂ` with `|dx ∧ dx̄| = 2 d(Re x) d(Im x)`. -/
 def complexWeierstrassPeriod (E : WeierstrassCurve ℂ) : ℝ :=
@@ -1257,7 +1272,8 @@ def complexWeierstrassPeriod (E : WeierstrassCurve ℂ) : ℝ :=
 def complexPeriod (W : WeierstrassCurve ℚ) : ℝ :=
   complexWeierstrassPeriod (W.map (algebraMap ℚ ℂ))
 
-/-- Multi-place number-field BSD period `Ω(E / K) = (∏_{v real} Ω_ℝ(E_v)) * (∏_{v complex} Ω_ℂ(E_v))`
+/-- Multi-place number-field Weierstrass period
+`Ω(E / K) = (∏_{v real} Ω_ℝ(E_v)) * (∏_{v complex} Ω_ℂ(E_v))`
 across all real and complex infinite places of a number field `K`. -/
 def dokchitserNumberFieldPeriod {K : Type*} [Field K] [NumberField K]
     (E : WeierstrassCurve K) : ℝ :=
@@ -1266,9 +1282,14 @@ def dokchitserNumberFieldPeriod {K : Type*} [Field K] [NumberField K]
   (∏ v : {w : InfinitePlace K // w.IsComplex},
     complexWeierstrassPeriod (E.map v.1.embedding))
 
-/-- The archimedean period–regulator–discriminant factor
-`Ω(E / K) * Reg_{BSD}(E / K, P) / √|discr(K)|` in the Dokchitser–Dokchitser Strong-BSD leading
-coefficient formula over an arbitrary number field `K`. -/
+/-- The archimedean period–regulator–discriminant quotient
+`Ω(E / K) * numberFieldBsdRegulator E P / √|discr(K)|` associated to a Weierstrass model
+`E : WeierstrassCurve K` and an `r`-tuple `P : Fin r → E.toAffine.Point`. When `P` is a `ℤ`-basis
+of `E(K) / E(K)_tors` (as in Dokchitser–Dokchitser `[DD2010]`, notation & Conjecture 2.1, up to the
+rational local minimal-differential correction factors at finite places), this specializes to the
+archimedean factor of `E / K`; for a general `ℤ`-independent tuple `P`, it evaluates the same
+quotient with the subgroup Gram determinant `numberFieldBsdRegulator E P` (differing by the squared
+subgroup index when `r = rank E(K)`). -/
 def dokchitserArchimedeanBsdFactor {K : Type*} [Field K] [NumberField K] [DecidableEq K]
     (E : WeierstrassCurve K) [E.IsElliptic] {r : ℕ}
     (P : Fin r → E.toAffine.Point) : ℝ :=
@@ -1283,7 +1304,7 @@ theorem dokchitserNumberFieldPeriod_baseChange
     dokchitserNumberFieldPeriod (W.baseChange K) =
       realPeriod W ^ InfinitePlace.nrRealPlaces K *
         complexPeriod W ^ InfinitePlace.nrComplexPlaces K := by
-  unfold dokchitserNumberFieldPeriod realPeriod complexPeriod WeierstrassCurve.baseChange
+  unfold dokchitserNumberFieldPeriod complexPeriod WeierstrassCurve.baseChange
   congr 1
   · have hreal_eq : ∀ v : {w : InfinitePlace K // w.IsReal},
         (W.map (algebraMap ℚ K)).map (InfinitePlace.embedding_of_isReal v.2) =
@@ -1292,7 +1313,7 @@ theorem dokchitserNumberFieldPeriod_baseChange
       rw [WeierstrassCurve.map_map]
       congr 1
       exact RingHom.ext_rat _ _
-    simp_rw [hreal_eq, Finset.prod_const, Finset.card_univ]
+    simp_rw [hreal_eq, realWeierstrassPeriod_map_rat, Finset.prod_const, Finset.card_univ]
   · have hcomp_eq : ∀ v : {w : InfinitePlace K // w.IsComplex},
         (W.map (algebraMap ℚ K)).map v.1.embedding = W.map (algebraMap ℚ ℂ) := by
       intro v
@@ -1442,12 +1463,6 @@ theorem complexWeierstrassPeriod_variableChange
   rw [hcov]
   unfold complexWeierstrassPeriod
   field_simp [hu_norm_pos.ne']
-
-theorem realPeriod_variableChange (C : VariableChange ℚ) (W : WeierstrassCurve ℚ) :
-    realPeriod (C • W) = |((C.u : ℚ) : ℝ)| * realPeriod W := by
-  unfold realPeriod
-  rw [← W.map_variableChange C (algebraMap ℚ ℝ), realWeierstrassPeriod_variableChange]
-  rfl
 
 theorem complexPeriod_variableChange (C : VariableChange ℚ) (W : WeierstrassCurve ℚ) :
     complexPeriod (C • W) = ((C.u : ℚ) : ℝ) ^ 2 * complexPeriod W := by

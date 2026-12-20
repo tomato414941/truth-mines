@@ -6,49 +6,59 @@ public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.RingTheory.AdjoinRoot
 
 /-!
-# Multi-Place Transcendence and Period–Regulator Algebraic Independence for Number-Field Birch–Swinnerton-Dyer Invariants
+# Multi-Place Transcendence and Period–Regulator Algebraic Independence for Number-Field Elliptic Curves
 
 Assembles the main unconditional theorems over arbitrary algebraic number fields `K`
-(`[Field K] [NumberField K]`, arbitrary signature `(r₁, r₂)`, including non-solvable extensions):
+(`[Field K] [NumberField K]`, arbitrary signature `(r₁, r₂)`):
 
 1. **4-Tuple Multi-Place Period–Regulator Algebraic Independence
    (`algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator_variableChange`,
-   `algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator`,
-   `algebraicIndependent_realPeriod_complexPeriod_pi_absBsdRegulator`)**:
+   `algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator`)**:
    For every elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) having at least one prime
-   `p` of multiplicative (or potentially multiplicative) reduction `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`,
-   every number field `K` (`[Field K] [NumberField K]`), every `K`-rational coordinate change
-   `C : VariableChange K`, and every `ℤ`-linearly independent `r`-tuple
+   `p` with `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`, every number field `K`
+   (`[Field K] [NumberField K]`), every `K`-rational coordinate change `C : VariableChange K`, and
+   every `ℤ`-linearly independent `r`-tuple
    `P : Fin r → (C • (W.baseChange K)).toAffine.Point` (`0 < r`), the four real invariants
    `![realPeriod W, complexPeriod W, Real.pi, numberFieldBsdRegulator (C • (W.baseChange K)) P]`
-   (and similarly with `absBsdRegulator`) are algebraically independent over `ℚ`.
-2. **Silverman's Canonical Height and Elliptic Regulator Transcendence Over Arbitrary Number Fields
+   are algebraically independent over `ℚ` (and likewise under the nonzero rational degree-scaling
+   `[K : ℚ]⁻ʳ` of the degree-normalized regulator convention).
+2. **Canonical Height and Elliptic Regulator Transcendence for `K`-Curves With Rational,
+   Non-Integral `j`-Invariant
    (`transcendental_numberFieldBsdRegulator_of_rat_j_multiplicative`,
-   `transcendental_absBsdRegulator_of_rat_j_multiplicative`,
-   `transcendental_numberFieldNeronTateHeight_of_rat_j_multiplicative`,
-   `transcendental_absNeronTateHeight_of_rat_j_multiplicative`,
-   `transcendental_numberFieldBsdRegulator`, `transcendental_numberFieldNeronTateHeight`)**:
-   Proves transcendence over `ℚ` of `numberFieldNeronTateHeight E P`, `absNeronTateHeight E P`,
-   `numberFieldBsdRegulator E P`, and `absBsdRegulator E P` across all number fields `K` and all
-   `K`-curves `E : WeierstrassCurve K` (`[E.IsElliptic]`) whose `j`-invariant lies in `ℚ` with
-   `1 < ‖(j₀ : ℚ_[p])‖` (including `K`-twists not `K`-isomorphic to any elliptic curve over `ℚ`),
-   resolving the number-field multiplicative-reduction case of J. H. Silverman's canonical height
-   and elliptic regulator problems (MathOverflow #56331, 2011/2013; MathOverflow #291723, 2018).
-3. **Dokchitser–Dokchitser Number-Field Strong-BSD Archimedean Leading Factor Transcendence
+   `transcendental_numberFieldNeronTateHeight_of_rat_j_multiplicative`)**:
+   Proves transcendence over `ℚ` of `numberFieldBsdRegulator E P` and
+   `numberFieldNeronTateHeight E P` (hence also `[K : ℚ]⁻ʳ · numberFieldBsdRegulator E P` and
+   `[K : ℚ]⁻¹ · numberFieldNeronTateHeight E P`) across all number fields `K` and all `K`-curves
+   `E : WeierstrassCurve K` (`[E.IsElliptic]`) with rational, non-integral `j`-invariant
+   `E.j = algebraMap ℚ K j₀` and `1 < ‖(j₀ : ℚ_[p])‖`. Because `1 < ‖(j₀ : ℚ_[p])‖` forces
+   `j₀ ∉ {0, 1728}`, every such `K`-curve is at most a quadratic twist of the rational model
+   `ratModelOfJ j₀` and becomes isomorphic to it over at most a quadratic extension of `K`,
+   reducing directly to the base-change theorem above and addressing the rational, non-integral `j`
+   subcase over arbitrary number fields of J. H. Silverman's canonical height and elliptic
+   regulator questions (MathOverflow #56331, 2011/2013; MathOverflow #291723, 2018; curves with
+   multiplicative reduction whose `j`-invariant lies in `K \ ℚ` are outside this scope).
+3. **Multi-Place Period–Regulator–Discriminant Quotient Corollary
    (`transcendental_dokchitserArchimedeanBsdFactor_variableChange`,
    `transcendental_dokchitserArchimedeanBsdFactor`)**:
-   Proves transcendence over `ℚ` of the multi-place Strong-BSD archimedean factor
-   `dokchitserArchimedeanBsdFactor E P = Ω(E / K) * Reg_{BSD}(E / K, P) / √|discr(K)|`
-   (T. Dokchitser & V. Dokchitser, *Ann. of Math.* **172** (2010), 567–596, Conjecture 2.1 &
-   Remark 2.3) across every `K`-isomorphic Weierstrass model `E = C • (W.baseChange K)`.
-4. **Explicit Multi-Signature Non-Vacuity Witnesses on Cremona `37a1` (`y² + y = x³ - x`)**:
-   * `cremona37a1_imagQuadratic_rank2_periods_and_dokchitserBsd_transcendental`: rank-`2` subgroup
-     `![(0, 0), (3/4, -1/2 + √-5 / 8)]` over the imaginary quadratic field `ℚ(√-5)` of class
-     number `2` and purely complex signature `(r₁, r₂) = (0, 1)`.
+   Direct algebraic-rescaling / monomial corollary of the 4-tuple theorem together with
+   `dokchitserNumberFieldPeriod_variableChange` and `dokchitserNumberFieldPeriod_baseChange`,
+   proving transcendence over `ℚ` of
+   `dokchitserArchimedeanBsdFactor E P = Ω(E / K) * numberFieldBsdRegulator E P / √|discr(K)|`
+   across every `K`-isomorphic Weierstrass model `E = C • (W.baseChange K)` and every
+   `ℤ`-linearly independent `r`-tuple `P` (`0 < r`). When `P` is a `ℤ`-basis of `E(K) / E(K)_tors`
+   (as in T. Dokchitser & V. Dokchitser, *Ann. of Math.* **172** (2010), 567–596, notation &
+   Conjecture 2.1, up to rational local minimal-differential factors), this specializes to the
+   archimedean BSD factor of `E / K`; for a general `ℤ`-independent subgroup tuple `P`, it differs
+   in full rank by the squared subgroup index `[E(K) / E(K)_tors : span_ℤ P]²`.
+4. **Explicit Multi-Signature Subgroup Witnesses on Cremona `37a1` (`y² + y = x³ - x`)**:
+   * `cremona37a1_imagQuadratic_rank2_periods_and_dokchitserBsd_transcendental`: rank-`2`
+     `ℤ`-independent subgroup tuple `![(0, 0), (3/4, -1/2 + √-5 / 8)]` over the imaginary
+     quadratic field `ℚ(√-5)` of class number `2` and purely complex signature `(r₁, r₂) = (0, 1)`.
    * `cremona37a1_nonGaloisCubic_mixedSignature_periods_and_dokchitserBsd_transcendental`:
-     mixed-signature `(r₁, r₂) = (1, 1)` witness over the non-Galois `S₃`-cubic field
-     `ℚ[t]/(t³ - t - 2)` (`¬ Normal ℚ K_cubic`), exercising simultaneous positive exponents on
-     both `realPeriod` and `complexPeriod` alongside `√|discr(K_cubic)|`.
+     rank-`1` `ℤ`-independent subgroup witness `![(0, 0)]` of mixed signature `(r₁, r₂) = (1, 1)`
+     over the non-Galois `S₃`-cubic field `ℚ[t]/(t³ - t - 2)` (`¬ Normal ℚ NonGaloisCubicQ`),
+     exercising simultaneous positive exponents on both `realPeriod` and `complexPeriod` alongside
+     `√|discr(NonGaloisCubicQ)|`.
 -/
 
 @[expose] public section
@@ -58,6 +68,7 @@ noncomputable section
 open Complex Matrix Polynomial WeierstrassCurve WeierstrassCurve.Affine NumberField
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MultiplicativeBsdRegulator
+open TruthMines.UniversalBsdRegulatorAndPeriods (realPeriod realPeriod_variableChange)
 open scoped Matrix BigOperators Polynomial
 
 namespace TruthMines.NumberFieldBsdRegulatorAndPeriods
@@ -132,13 +143,15 @@ private theorem linearIndependent_fin_one_of_not_isOfFinAddOrder_nf
 and Arbitrary `K`-Rational Weierstrass Models**:
 
 Let `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) be any elliptic curve over `ℚ` having a prime `p`
-of multiplicative or potentially multiplicative reduction (`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`),
+with `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`,
 let `K` (`[Field K] [NumberField K]`) be any algebraic number field of arbitrary signature
-`(r₁, r₂)` (including non-solvable extensions), let `C : VariableChange K` be any `K`-rational
+`(r₁, r₂)`, let `C : VariableChange K` be any `K`-rational
 Weierstrass coordinate change, and let `P : Fin r → (C • (W.baseChange K)).toAffine.Point` (`0 < r`)
 be any `ℤ`-linearly independent `r`-tuple of `K`-rational points. Then the four real invariants
 `![realPeriod W, complexPeriod W, Real.pi, numberFieldBsdRegulator (C • (W.baseChange K)) P]`
-are algebraically independent over `ℚ`. -/
+are algebraically independent over `ℚ` (and because algebraic independence over `ℚ` is preserved
+under nonzero rational coordinate rescaling, the same holds with `[K : ℚ]⁻ʳ * numberFieldBsdRegulator`
+under the degree-normalized regulator convention). -/
 theorem algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator_variableChange
     (W : WeierstrassCurve ℚ) [W.IsElliptic]
     (p : ℕ) [Fact p.Prime]
@@ -294,45 +307,6 @@ theorem algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator
   exact algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator_variableChange
     W p hW_mult K 1 hr hP₁
 
-/-- **4-Tuple Multi-Place Period–Regulator Algebraic Independence for Degree-Normalized
-`absBsdRegulator`**:
-Algebraic independence over `ℚ` of
-`![realPeriod W, complexPeriod W, Real.pi, absBsdRegulator (C • (W.baseChange K)) P]`. -/
-theorem algebraicIndependent_realPeriod_complexPeriod_pi_absBsdRegulator
-    (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    (p : ℕ) [Fact p.Prime]
-    (hW_mult : 1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖)
-    (K : Type*) [Field K] [NumberField K] [DecidableEq K]
-    (C : VariableChange K)
-    {r : ℕ} (hr : 0 < r)
-    {P : Fin r → (C • (W.baseChange K)).toAffine.Point}
-    (hP : LinearIndependent ℤ P) :
-    AlgebraicIndependent ℚ
-      ![realPeriod W,
-        complexPeriod W,
-        Real.pi,
-        absBsdRegulator (C • (W.baseChange K)) P] := by
-  have hAI :=
-    algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator_variableChange
-      W p hW_mult K C hr hP
-  have hd_pos : 0 < Module.finrank ℚ K := Module.finrank_pos
-  let c_vec : Fin 4 → ℚ := ![1, 1, 1, ((Module.finrank ℚ K ^ r : ℕ) : ℚ)⁻¹]
-  have hc_vec : ∀ i : Fin 4, c_vec i ≠ 0 := by
-    intro i; fin_cases i
-    · exact one_ne_zero
-    · exact one_ne_zero
-    · exact one_ne_zero
-    · exact inv_ne_zero (Nat.cast_ne_zero.mpr (pow_ne_zero r hd_pos.ne'))
-  have hscaled := algebraicIndependent_scale_rat hAI c_vec hc_vec
-  have htarget :
-      (fun i : Fin 4 ↦ (c_vec i : ℝ) *
-        ![realPeriod W, complexPeriod W, Real.pi,
-          numberFieldBsdRegulator (C • (W.baseChange K)) P] i) =
-      ![realPeriod W, complexPeriod W, Real.pi,
-        absBsdRegulator (C • (W.baseChange K)) P] := by
-    ext i; fin_cases i <;> simp [c_vec, absBsdRegulator]
-  rwa [htarget] at hscaled
-
 end FourTuplePeriodRegulatorMain
 
 /-! ## Section 2: Silverman's Canonical Height and Elliptic Regulator Transcendence Over Arbitrary Number Fields -/
@@ -432,16 +406,19 @@ private theorem ratModelOfJ_j {j₀ : ℚ} (hj0 : j₀ ≠ 0) (hj1728 : j₀ ≠
     WeierstrassCurve.b₄]
   ring
 
-/-- **Transcendence of the Arbitrary-Rank Number-Field BSD Regulator for Twisted `K`-Curves With
-Non-Integral Rational `j`-Invariant** (Silverman, MathOverflow #56331 & #291723, over arbitrary
-number fields `K`):
+/-- **Transcendence of the Arbitrary-Rank Number-Field Regulator for `K`-Curves With Rational,
+Non-Integral `j`-Invariant** (Silverman, MathOverflow #56331 & #291723, rational non-integral `j`
+case over arbitrary number fields `K`):
 
 Let `K` (`[Field K] [NumberField K]`) be any algebraic number field, let `E : WeierstrassCurve K`
-(`[E.IsElliptic]`) be any elliptic curve over `K` (including quadratic or higher twists not
-`K`-isomorphic to any elliptic curve over `ℚ`) whose `j`-invariant satisfies
-`E.j = algebraMap ℚ K j₀` with `1 < ‖(j₀ : ℚ_[p])‖` at some prime `p`, and let
+(`[E.IsElliptic]`) be any elliptic curve over `K` whose `j`-invariant is rational and non-integral
+(`E.j = algebraMap ℚ K j₀` with `1 < ‖(j₀ : ℚ_[p])‖` at some prime `p`), and let
 `P : Fin r → E.toAffine.Point` (`0 < r`) be any `ℤ`-linearly independent `r`-tuple in `E(K)`.
-Then `numberFieldBsdRegulator E P` is transcendental over `ℚ`. -/
+Because `1 < ‖(j₀ : ℚ_[p])‖` forces `j₀ ∉ {0, 1728}`, `E` is at most a quadratic twist over `K`
+of the rational curve `ratModelOfJ j₀` and becomes isomorphic to `ratModelOfJ j₀` over at most a
+quadratic extension `L_ext / K`, reducing directly to the base-change theorem above. Then
+`numberFieldBsdRegulator E P` (and hence also `[K : ℚ]⁻ʳ * numberFieldBsdRegulator E P`) is
+transcendental over `ℚ`. -/
 theorem transcendental_numberFieldBsdRegulator_of_rat_j_multiplicative
     {K : Type*} [Field K] [NumberField K] [DecidableEq K]
     (E : WeierstrassCurve K) [E.IsElliptic]
@@ -654,35 +631,14 @@ theorem transcendental_numberFieldBsdRegulator_of_rat_j_multiplicative
   rw [hreg_tw] at htrans_tw
   exact transcendental_of_rat_mul htrans_tw
 
-/-- **Transcendence of the Degree-Normalized `absBsdRegulator` for Twisted `K`-Curves With
-Non-Integral Rational `j`-Invariant**. -/
-theorem transcendental_absBsdRegulator_of_rat_j_multiplicative
-    {K : Type*} [Field K] [NumberField K] [DecidableEq K]
-    (E : WeierstrassCurve K) [E.IsElliptic]
-    (j₀ : ℚ) (hj : E.j = algebraMap ℚ K j₀)
-    (p : ℕ) [Fact p.Prime] (hp : 1 < ‖(j₀ : ℚ_[p])‖)
-    {r : ℕ} (hr : 0 < r)
-    {P : Fin r → E.toAffine.Point} (hP : LinearIndependent ℤ P) :
-    Transcendental ℚ (absBsdRegulator E P) := by
-  have htr := transcendental_numberFieldBsdRegulator_of_rat_j_multiplicative E j₀ hj p hp hr hP
-  have hd_pos : 0 < Module.finrank ℚ K := Module.finrank_pos
-  have hq_ne : ((Module.finrank ℚ K ^ r : ℕ) : ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (pow_ne_zero r hd_pos.ne')
-  have heq : (((Module.finrank ℚ K ^ r : ℕ) : ℚ) : ℝ) * absBsdRegulator E P =
-      numberFieldBsdRegulator E P := by
-    unfold absBsdRegulator
-    have hne : ((Module.finrank ℚ K : ℝ) ^ r) ≠ 0 := by exact_mod_cast hq_ne
-    push_cast
-    exact mul_inv_cancel_left₀ hne _
-  exact transcendental_of_rat_mul (heq.symm ▸ htr)
-
-/-- **Transcendence of Silverman's Canonical Néron–Tate Height `numberFieldNeronTateHeight` Over
-Arbitrary Number Fields `K`** (Silverman, MathOverflow #56331 & #291723):
+/-- **Transcendence of Silverman's Canonical Néron–Tate Height `numberFieldNeronTateHeight` for
+`K`-Curves With Rational, Non-Integral `j`-Invariant** (Silverman, MathOverflow #56331 & #291723):
 
 For every number field `K`, every elliptic curve `E : WeierstrassCurve K` (`[E.IsElliptic]`) with
-`E.j = algebraMap ℚ K j₀` and `1 < ‖(j₀ : ℚ_[p])‖`, and every non-torsion `K`-rational point
-`P : E.toAffine.Point` (`¬ IsOfFinAddOrder P`), `numberFieldNeronTateHeight E P` is transcendental
-over `ℚ`. -/
+rational, non-integral `j`-invariant `E.j = algebraMap ℚ K j₀` and `1 < ‖(j₀ : ℚ_[p])‖`, and every
+non-torsion `K`-rational point `P : E.toAffine.Point` (`¬ IsOfFinAddOrder P`),
+`numberFieldNeronTateHeight E P` (and hence also the degree-normalized height
+`numberFieldNeronTateHeight E P / [K : ℚ]`) is transcendental over `ℚ`. -/
 theorem transcendental_numberFieldNeronTateHeight_of_rat_j_multiplicative
     {K : Type*} [Field K] [NumberField K] [DecidableEq K]
     (E : WeierstrassCurve K) [E.IsElliptic]
@@ -697,30 +653,7 @@ theorem transcendental_numberFieldNeronTateHeight_of_rat_j_multiplicative
     simp [numberFieldBsdRegulator, numberFieldBsdHeightMatrix, numberFieldNeronTatePairing_self]
   exact transcendental_of_rat_mul (hreg1 ▸ htr)
 
-/-- **Transcendence of the Absolute Canonical Néron–Tate Height `absNeronTateHeight` Over Arbitrary
-Number Fields `K`**. -/
-theorem transcendental_absNeronTateHeight_of_rat_j_multiplicative
-    {K : Type*} [Field K] [NumberField K] [DecidableEq K]
-    (E : WeierstrassCurve K) [E.IsElliptic]
-    (j₀ : ℚ) (hj : E.j = algebraMap ℚ K j₀)
-    (p : ℕ) [Fact p.Prime] (hp : 1 < ‖(j₀ : ℚ_[p])‖)
-    {P : E.toAffine.Point} (hP : ¬ IsOfFinAddOrder P) :
-    Transcendental ℚ (absNeronTateHeight E P) := by
-  have htr := transcendental_numberFieldNeronTateHeight_of_rat_j_multiplicative E j₀ hj p hp hP
-  have hd_pos : 0 < Module.finrank ℚ K := Module.finrank_pos
-  have hq_ne : ((Module.finrank ℚ K : ℕ) : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hd_pos.ne'
-  have heq : (((Module.finrank ℚ K : ℕ) : ℚ) : ℝ) * absNeronTateHeight E P =
-      numberFieldNeronTateHeight E P := by
-    unfold absNeronTateHeight
-    have hne : (Module.finrank ℚ K : ℝ) ≠ 0 := by exact_mod_cast hq_ne
-    push_cast
-    exact mul_div_cancel₀ _ hne
-  exact transcendental_of_rat_mul (heq.symm ▸ htr)
-
-/-- **Transcendence of the Number-Field BSD Regulator `numberFieldBsdRegulator (W.baseChange K) P`**
-for any elliptic curve `W : WeierstrassCurve ℚ` with multiplicative reduction at `p` base-changed
-to an arbitrary number field `K`. -/
-theorem transcendental_numberFieldBsdRegulator
+private theorem transcendental_numberFieldBsdRegulator
     (W : WeierstrassCurve ℚ) [W.IsElliptic]
     (p : ℕ) [Fact p.Prime]
     (hW_mult : 1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖)
@@ -733,42 +666,29 @@ theorem transcendental_numberFieldBsdRegulator
     (algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator
       W p hW_mult K hr hP) 3
 
-/-- **Transcendence of the Number-Field Canonical Néron–Tate Height
-`numberFieldNeronTateHeight (W.baseChange K) P`** for any non-torsion `P ∈ W(K)`. -/
-theorem transcendental_numberFieldNeronTateHeight
-    (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    (p : ℕ) [Fact p.Prime]
-    (hW_mult : 1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖)
-    (K : Type*) [Field K] [NumberField K] [DecidableEq K]
-    {P : (W.baseChange K).toAffine.Point}
-    (hP : ¬ IsOfFinAddOrder P) :
-    Transcendental ℚ (numberFieldNeronTateHeight (W.baseChange K) P) := by
-  rw [WeierstrassCurve.map_j] at hW_mult
-  have hbc_j : (W.baseChange K).j = algebraMap ℚ K W.j := by
-    change (W.map (algebraMap ℚ K)).j = algebraMap ℚ K W.j
-    exact WeierstrassCurve.map_j (f := algebraMap ℚ K) W
-  exact transcendental_numberFieldNeronTateHeight_of_rat_j_multiplicative
-    (W.baseChange K) W.j hbc_j p hW_mult hP
-
 end SilvermanHeightAndRegulatorTranscendenceNF
 
-/-! ## Section 3: Dokchitser–Dokchitser Number-Field Strong-BSD Archimedean Factor Transcendence -/
+/-! ## Section 3: Multi-Place Period–Regulator–Discriminant Quotient Corollary -/
 
 section DokchitserArchimedeanBsdFactorMain
 
-/-- **Transcendence of the Dokchitser–Dokchitser Number-Field Strong-BSD Archimedean Factor Across
-All `K`-Isomorphic Models `C • (W.baseChange K)`** (T. Dokchitser & V. Dokchitser, *Ann. of Math.*
-**172** (2010), 567–596, Conjecture 2.1 & Remark 2.3):
+/-- **Transcendence of the Multi-Place Period–Regulator–Discriminant Quotient Across All
+`K`-Isomorphic Models `C • (W.baseChange K)`** (direct monomial/rescaling corollary of
+`algebraicIndependent_realPeriod_complexPeriod_pi_numberFieldBsdRegulator_variableChange`):
 
 For every elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) having a prime `p` with
 `1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`, every algebraic number field `K` (`[Field K] [NumberField K]`)
 of arbitrary signature `(r₁, r₂)`, every `K`-rational coordinate change `C : VariableChange K`,
 and every `ℤ`-linearly independent `r`-tuple `P : Fin r → (C • (W.baseChange K)).toAffine.Point`
-(`0 < r`), the multi-place Strong-BSD archimedean factor
+(`0 < r`), the multi-place quotient
 `dokchitserArchimedeanBsdFactor (C • (W.baseChange K)) P =
   dokchitserNumberFieldPeriod (C • (W.baseChange K)) *
     numberFieldBsdRegulator (C • (W.baseChange K)) P / √|discr(K)|`
-is transcendental over `ℚ`. -/
+is transcendental over `ℚ`. When `P` is a `ℤ`-basis of `E(K) / E(K)_tors` (as in T. Dokchitser &
+V. Dokchitser, *Ann. of Math.* **172** (2010), 567–596, notation & Conjecture 2.1, up to rational
+local minimal-differential factors), this specializes to the archimedean BSD factor of `E / K`; for
+a general `ℤ`-independent tuple `P`, it evaluates the corresponding subgroup Gram-determinant
+quotient (differing by the squared subgroup index in full rank). -/
 theorem transcendental_dokchitserArchimedeanBsdFactor_variableChange
     (W : WeierstrassCurve ℚ) [W.IsElliptic]
     (p : ℕ) [Fact p.Prime]
@@ -857,8 +777,7 @@ theorem transcendental_dokchitserArchimedeanBsdFactor_variableChange
     exact mul_ne_zero (Polynomial.leadingCoeff_ne_zero.mpr hQ_ne0) (pow_ne_zero _ hp_lc)
   exact hcomp_lc (by rw [hcomp_zero, Polynomial.leadingCoeff_zero])
 
-/-- **Transcendence of the Dokchitser–Dokchitser Number-Field Strong-BSD Archimedean Factor on
-`W.baseChange K`**:
+/-- **Transcendence of the Multi-Place Period–Regulator–Discriminant Quotient on `W.baseChange K`**:
 Specialization of `transcendental_dokchitserArchimedeanBsdFactor_variableChange` to `C = 1`. -/
 theorem transcendental_dokchitserArchimedeanBsdFactor
     (W : WeierstrassCurve ℚ) [W.IsElliptic]
@@ -1183,12 +1102,15 @@ theorem cremona37a1ImagQuadPair_linearIndependent :
   · exact hc0
   · exact hc1
 
-/-- **Explicit Rank-`2` Purely-Complex Witness on Cremona `37a1` Over `ℚ(√-5)`**:
+/-- **Explicit Rank-`2` Purely-Complex Subgroup Witness on Cremona `37a1` Over `ℚ(√-5)`**:
 Over the imaginary quadratic field `ImagQuadQSqrtNeg5 = ℚ(√-5)` of class number `2` and signature
-`(r₁, r₂) = (0, 1)`, the rank-`2` tuple `![(0, 0), (3 / 4, -1 / 2 + √-5 / 8)]` on `37a1` yields
-4-tuple algebraic independence of `![realPeriod 37a1, complexPeriod 37a1, π, Reg_{37a1/ℚ(√-5)}]`
-and transcendence over `ℚ` of both the number-field BSD regulator and the Dokchitser–Dokchitser
-Strong-BSD archimedean factor. -/
+`(r₁, r₂) = (0, 1)`, the `ℤ`-linearly independent rank-`2` subgroup tuple
+`![(0, 0), (3 / 4, -1 / 2 + √-5 / 8)]` on `37a1` yields 4-tuple algebraic independence of
+`![realPeriod 37a1, complexPeriod 37a1, π, numberFieldBsdRegulator (37a1_K) cremona37a1ImagQuadPair]`
+and transcendence over `ℚ` of both the subgroup Gram determinant `numberFieldBsdRegulator` and the
+associated multi-place quotient `dokchitserArchimedeanBsdFactor` (if the pair spans a finite-index
+subgroup of `37a1(ℚ(√-5)) / torsion`, this differs from the full Mordell–Weil BSD factor by the
+squared subgroup index). -/
 theorem cremona37a1_imagQuadratic_rank2_periods_and_dokchitserBsd_transcendental :
     InfinitePlace.nrRealPlaces ImagQuadQSqrtNeg5 = 0 ∧
       InfinitePlace.nrComplexPlaces ImagQuadQSqrtNeg5 = 1 ∧
@@ -1388,12 +1310,16 @@ private theorem nonGaloisCubic_signature_and_not_normal :
 def cremona37a1NonGaloisCubicPt : (curve37a1.baseChange NonGaloisCubicQ).toAffine.Point :=
   baseChangePointHom NonGaloisCubicQ curve37a1 point37a1
 
-/-- **Explicit Non-Galois Mixed-Signature Witness on Cremona `37a1` Over `ℚ[t]/(t³ - t - 2)`**:
+/-- **Explicit Non-Galois Mixed-Signature Subgroup Witness on Cremona `37a1` Over
+`ℚ[t]/(t³ - t - 2)`**:
 Over the non-Galois `S₃`-cubic number field `NonGaloisCubicQ = ℚ[t]/(t³ - t - 2)` (`¬ Normal ℚ`)
-of mixed signature `(r₁, r₂) = (1, 1)`, the point `(0, 0)` on `37a1` yields simultaneous 4-tuple
-algebraic independence of `![realPeriod 37a1, complexPeriod 37a1, π, Reg_{37a1/K}]` and
-transcendence over `ℚ` of the Dokchitser–Dokchitser Strong-BSD archimedean factor
-`(realPeriod 37a1)¹ · (complexPeriod 37a1)¹ · Reg_{37a1/K} / √|discr(K)|`. -/
+of mixed signature `(r₁, r₂) = (1, 1)`, the rank-`1` `ℤ`-independent subgroup tuple `![(0, 0)]` on
+`37a1` yields simultaneous 4-tuple algebraic independence of
+`![realPeriod 37a1, complexPeriod 37a1, π, numberFieldBsdRegulator (37a1_K) ![(0, 0)]]` and
+transcendence over `ℚ` of the associated multi-place subgroup quotient
+`(realPeriod 37a1)¹ · (complexPeriod 37a1)¹ · numberFieldBsdRegulator (37a1_K) ![(0, 0)] / √|discr(K)|`
+(which evaluates the `ℤ · (0, 0)` subgroup regulator rather than asserting full Mordell–Weil basis
+generation of `37a1(K) / torsion`). -/
 theorem cremona37a1_nonGaloisCubic_mixedSignature_periods_and_dokchitserBsd_transcendental :
     InfinitePlace.nrRealPlaces NonGaloisCubicQ = 1 ∧
       InfinitePlace.nrComplexPlaces NonGaloisCubicQ = 1 ∧

@@ -7,10 +7,10 @@ public import Mathlib.Data.Nat.Choose.Dvd
 import TruthMines.Core.NumberTheory.Transcendence.Drive.Closure
 
 /-!
-# Non-Solvable `SL₂(ℤ_ℓ)` Open-Image Lift, Galois-Orbit Free `ℤ`-Bases, and 4-Tuple Period–Regulator Algebraic Independence
+# `SL₂(ℤ_ℓ)` Transfer and Lifts, Galois-Orbit Free `ℤ`-Bases, and 4-Tuple Period–Regulator Algebraic Independence
 
 Completes the arithmetic-Galois and motivic period-independence core over arbitrary number fields
-`K` (including non-solvable extensions of arbitrary signature `(r₁, r₂)`):
+`K` of arbitrary signature `(r₁, r₂)`:
 
 1. **Section 1 (`NonSolvableSl2TransferAndPadicLift`)**:
    Embeds any number field `K` into a Galois closure `L : IntermediateField ℚ ℂ` containing `I`,
@@ -38,6 +38,7 @@ open Filter Topology Complex Matrix WeierstrassCurve WeierstrassCurve.Affine Num
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.Transcendence.Curves
 open TruthMines.MultiplicativeBsdRegulator
+open TruthMines.UniversalBsdRegulatorAndPeriods (realPeriod)
 open scoped Topology Matrix BigOperators MatrixGroups
 
 namespace TruthMines.NumberFieldBsdRegulatorAndPeriods

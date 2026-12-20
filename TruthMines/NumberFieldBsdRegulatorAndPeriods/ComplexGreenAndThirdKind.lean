@@ -22,12 +22,6 @@ Galois number fields `L ⊂ ℂ` (including arbitrary complex archimedean places
    exact doubling invariance at all good and bad places, multi-embedding canonical height
    telescoping across all `σ : L →+* ℂ`, and the number-field theta-ratio + Riemann-form formula
    for `4 * numberFieldNeronTateHeight E_L S`.
-3. **Section 3 (`NumberFieldPuncturedCoverAndThirdKind`)**:
-   Polymorphic punctured elliptic cover `puncturedEllipticCoverNF k A B x_S` (`x_S : k`) over any
-   characteristic-zero field `k`, `[m]`-division étale cover `ellDivFinEtNF`, `4 × 4` period frame
-   `EllipticPeriodFrameNF`, and the cleared-denominator polynomial period identity for
-   `(2 * ω₂ - b_τ * ω₁) * 8 * ω₁ * numberFieldNeronTateHeight E_L S` using conjugate-embedding
-   holomorphic logarithms `(z_σ - z_{σ̄})²`.
 -/
 
 @[expose] public section
@@ -37,6 +31,7 @@ noncomputable section
 open Filter Topology Complex Polynomial WeierstrassCurve WeierstrassCurve.Affine Matrix NumberField
 open scoped Topology Matrix BigOperators
 open TruthMines.MultiplicativeBsdRegulator
+open TruthMines.UniversalBsdRegulatorAndPeriods (realPeriod)
 
 namespace TruthMines.NumberFieldBsdRegulatorAndPeriods
 
@@ -1028,15 +1023,17 @@ theorem realPeriod_short_eq {A B : ℤ}
   let h : ℝ → ℝ := fun x ↦ 2 / Real.sqrt (cub x)
   have hS_meas : MeasurableSet S_pos :=
     (isOpen_lt continuous_const (by fun_prop : Continuous cub)).measurableSet
-  have hEr : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).map (algebraMap ℚ ℝ) =
-      shortWeierstrassCurve (A : ℝ) (B : ℝ) := by
-    ext <;> simp [shortWeierstrassCurve]
+  have hcub_eq : TruthMines.UniversalBsdRegulatorAndPeriods.realCubic
+      (shortWeierstrassCurve (A : ℚ) (B : ℚ)) = cub := by
+    ext x
+    dsimp [TruthMines.UniversalBsdRegulatorAndPeriods.realCubic, cub, shortWeierstrassCurve,
+      WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆]
+    push_cast; ring
   have hper_eq : realPeriod (shortWeierstrassCurve (A : ℚ) (B : ℚ)) = ∫ x in S_pos, h x := by
-    unfold realPeriod realWeierstrassPeriod
-    simp_rw [hEr, weierstrassFourCubic_short]
-    have hind : (fun x : ℝ ↦ if 0 < cub x then h x else 0) = S_pos.indicator h := by
-      ext x; simp [Set.indicator, S_pos]
-    rw [hind, integral_indicator hS_meas]
+    unfold TruthMines.UniversalBsdRegulatorAndPeriods.realPeriod
+      TruthMines.UniversalBsdRegulatorAndPeriods.realPosLocus
+    simp_rw [hcub_eq]
+    rfl
   -- Unified branch integration lemma for `t ↦ (XE ω₁ q (t + i c_im)).re` on `(0, ω₁ / 2)`:
   have hbranch : ∀ (c_im : ℝ),
       Complex.I * ((2 * c_im : ℝ) : ℂ) ∈ Λ →
