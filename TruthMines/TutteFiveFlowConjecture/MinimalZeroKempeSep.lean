@@ -67,10 +67,6 @@ private lemma klein_sum_ne_zero :
     ∀ a b : ZMod 2 × ZMod 2, a ≠ b → a + b ≠ 0 := by
   decide
 
-private lemma klein_add_self :
-    ∀ x : ZMod 2 × ZMod 2, x + x = 0 := by
-  decide
-
 private def edgeStepFlow {V E : Type} [DecidableEq V] [DecidableEq E]
     (G : OrientedGraph V E) (e₀ : E) (x : V) (e : E) : ℤ :=
   if e = e₀ then (if G.src e₀ = x then 1 else -1) else 0
