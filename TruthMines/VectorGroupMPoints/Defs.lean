@@ -12,7 +12,7 @@ public import TruthMines.Core.NumberTheory.Arith.Place.Value
 public import TruthMines.NormFormCampanaManin.SphericalGrossenchar
 
 /-!
-# Moerman's Conjecture 1.4, Explicit Tamagawa Constants, and Weak Campana Asymptotics on Equivariant Vector Group Compactifications
+# Moerman's Conjecture 1.4 and Explicit §8 Tamagawa Constants on Galois-Twisted Multi-Projective Vector Group Compactifications
 
 Let `E / F` be a finite Galois extension of number fields with Galois group `Γ = Gal(E/F)`, and let
 `R` be a nonempty finite index set equipped with a left `Γ`-action `rayAct : Gal(E/F) →* Equiv.Perm R`
@@ -36,28 +36,36 @@ Previously:
   bounded height on vector group compactifications*, *Proc. London Math. Soc. (3)* **123** (2021),
   57–101, `arXiv:1908.10263`) proved klt **ordinary Campana** asymptotics on smooth equivariant
   compactifications of `𝔾_{a, F}^N` whose boundary `D = X \ 𝔾_{a, F}^N` is a **strict normal
-  crossings divisor over `F`**, and explicitly posed **weak Campana points on vector group
-  compactifications** (where ordinary and weak Campana points do not coincide) as an open problem
-  (§1.1, p. 3 and §3.2.1, p. 11).
+  crossings divisor over `F`**, and in §1.1 (pp. 2–3) and §3.2.1 (pp. 11–13, Proposition 3.6)
+  described the analytic obstacle for **weak Campana points** and reported that no asymptotic
+  formula was then known in any example where ordinary and weak Campana points differ (such as `ℙ²_ℚ`
+  with three coordinate lines of weight `2`).
 * Haruki Ito (*Semi-integral points of bounded height on vector group compactifications*,
-  `arXiv:2505.02204`, May 2025) proved **ordinary Darmon** asymptotics under the same assumption
-  that `D` is a strict normal crossings divisor over `F` (where `ℬ' = ∅` and no logarithmic
-  exponent jump occurs).
-* Boaz Moerman (*Manin's conjecture for `𝓜`-points*, `arXiv:2512.07654v3`, Feb 2026, Conjecture 1.4,
-  Theorem 1.7, Proposition 6.10, and §8 Definitions 8.2–8.5) formulated the general Manin
-  conjecture for `𝓜`-points—including an explicit Tamagawa-measure leading constant formula in §8
-  when `L` is adjoint-rigid and `π₁(X_{F̄}, 𝓜)` is abelian.
+  `arXiv:2505.02204v3`, Theorem 1.1 & Definitions 3.4–3.5; `v1`, Theorem 1.2 & Definition 3.4)
+  proved **ordinary Darmon** asymptotics under the same assumption that `D` is a strict normal
+  crossings divisor over `F` (where `ℬ' = ∅` and no logarithmic exponent jump occurs).
+* Boaz Moerman (*`𝓜`-points of bounded height on toric varieties*, `arXiv:2512.16746v2`, Feb 2026,
+  Theorem 1.1 & Example 3.5) established power-saving weak Campana (and general `𝓜`-point)
+  asymptotics on **split** toric varieties **over `ℚ`** with respect to the polyhedral toric height
+  on `T(ℚ)`—settling the existence of weak Campana asymptotics in split toric examples over `ℚ`
+  (including Pieropan–Smeets–Tanimoto–Várilly-Alvarado's `ℙ²_ℚ` example)—and subsequently formulated
+  the general Manin conjecture for `𝓜`-points (*Manin's conjecture for `𝓜`-points*,
+  `arXiv:2512.07654v3`, Feb 2026, Conjecture 1.4, Theorem 1.7, Proposition 6.10, and §8 Definitions
+  8.2–8.5), including a Tamagawa-measure leading constant formula in §8 when `L` is adjoint-rigid
+  and `π₁(X_{F̄}, 𝓜)` is abelian.
 
 Because `π₁^{ét}(𝔸_{F̄}^N) = {1}` and `Br₁(𝔸_F^N) / Br F = {0}` in characteristic `0`, this module
-establishes **all of Moerman's Conjecture 1.4—including the exact §8 Tamagawa-measure leading
-constant `c(F, S, (𝒳, 𝓜), 𝓛_λ) = α((X, 𝓜), L_λ) · τ(F, S, (𝒳, 𝓜), 𝓛_λ) / (a · (b - 1)!) > 0`,
+establishes new Galois-twisted multi-projective vector-group cases of **Moerman's Conjecture 1.4—
+including the formalized §8 Tamagawa-measure leading constant
+`c(F, S, (𝒳, 𝓜), 𝓛_λ) = α((X, 𝓜), L_λ) · τ(F, S, (𝒳, 𝓜), 𝓛_λ) / (a · (b - 1)!) > 0`,
 strengthened to a full log-polynomial main term `B^a P(log B)` and power-saving error
 `O(B^{a - δ})`**—across all Galois-twisted multi-projective equivariant vector-group
-compactifications `X`, all adjoint-rigid big polarizations `L_λ = ∑_{i ∈ R} λ_i D_i` equipped with
-the Fubini–Study / projective Weil adelic height `H_λ`, and all quasi-Campana multiplicity sets
-`M_mult ⊆ ℕ^R` (resolving PSTVA's weak Campana open problem on multi-projective vector-group
-compactifications and establishing the non-SNC Galois-twisted exponent jump `ℬ' ≠ ∅` for ordinary
-Campana and ordinary Darmon points).
+compactifications `X` over arbitrary number fields `F`, all adjoint-rigid big polarizations
+`L_λ = ∑_{i ∈ R} λ_i D_i` equipped with the Fubini–Study / projective Weil adelic height `H_λ`, and
+all quasi-Campana multiplicity sets `M_mult ⊆ ℕ^R` (counting across the full additive orbit `G(F)`,
+addressing the non-SNC Galois-twisted exponent jump `ℬ' ≠ ∅` for ordinary Campana and ordinary
+Darmon points, and extending weak Campana asymptotics to non-split Galois-twisted products, general
+number fields `F`, and Fubini–Study heights).
 -/
 
 open Filter Finset Topology
@@ -669,11 +677,11 @@ def moermanTamagawaConstant {F E R : Type*} [Field F] [NumberField F] [Field E] 
     archTamagawaFactor V m *
     ∏' v : FinPlace F, finTamagawaLocalFactor V hm_gal hM S v
 
-/-- Moerman's §8 explicit leading constant
+/-- Formalized §8 Tamagawa-measure leading constant
 `c(F, S, (𝒳, 𝓜), 𝓛_λ) = α((X, 𝓜), L_λ) · τ(F, S, (𝒳, 𝓜), 𝓛_λ) / (a · (b(F, (X, 𝓜), L_λ) - 1)!)`
-in Conjecture 1.4 (`arXiv:2512.07654v3`, §8 Definition 8.5, eq. (8.3); agreeing with
-Pieropan–Smeets–Tanimoto–Várilly-Alvarado Lemma 9.3 and Chow–Loughran–Takloo-Bighash–Tanimoto
-Conjecture 8.3). -/
+in Moerman's Conjecture 1.4 (`arXiv:2512.07654v3`, §8 Definitions 8.2–8.5, eq. (8.3); cf.
+Pieropan–Smeets–Tanimoto–Várilly-Alvarado §3.1 / Lemma 9.3 and Chow–Loughran–Takloo-Bighash–Tanimoto
+§8 / Conjecture 8.3 in the strict-normal-crossings setting). -/
 def moermanVectorLeadingConstant {F E R : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
     [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R]
     (V : EquivariantVectorCompactification F E R)

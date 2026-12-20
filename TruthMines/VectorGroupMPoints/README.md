@@ -1,4 +1,4 @@
-# Moerman's Conjecture 1.4, Explicit §8 Tamagawa Constants, and Weak Campana Asymptotics on Galois-Twisted Multi-Projective Vector Group Compactifications
+# Moerman's Conjecture 1.4 and Explicit §8 Tamagawa Constants on Galois-Twisted Multi-Projective Vector Group Compactifications
 
 Let $E / F$ be a finite Galois extension of number fields with Galois group
 $\Gamma = \operatorname{Gal}(E/F)$, and let $R$ be a nonempty finite index set equipped with a left
@@ -122,22 +122,23 @@ $$
 and—since $\pi_1^{\text{ét}}(\mathbb{A}_{\overline{F}}^N) = \{1\}$,
 $\mathcal{O}(\mathbb{A}_{\overline{F}}^N)^\times = \overline{F}^\times$, and
 $\operatorname{Br}_1(\mathbb{A}_F^N) / \operatorname{Br} F = \{0\}$—Moerman's §8 conjectural
-leading constant ([`moermanVectorLeadingConstant`](Defs.lean), matching `arXiv:2512.07654v3`,
-Definitions 8.2–8.5, eq. (8.3) and Pieropan–Smeets–Tanimoto–Várilly-Alvarado Lemma 9.3) takes the
-explicit closed Euler-product form
+leading constant ([`moermanVectorLeadingConstant`](Defs.lean), formalizing the factors of
+`arXiv:2512.07654v3`, Definitions 8.2–8.5, eq. (8.3); cf. Pieropan–Smeets–Tanimoto–Várilly-Alvarado
+§3.1 / Lemma 9.3 and Chow–Loughran–Takloo-Bighash–Tanimoto §8 / Conjecture 8.3 in the
+strict-normal-crossings setting) takes the explicit closed Euler-product form
 
 $$
 c\bigl(F, S, (\mathcal{X}, \mathcal{M}), \mathcal{L}_{\boldsymbol{\lambda}}\bigr)
 = \frac{\alpha\bigl((X, \mathcal{M}), L_{\boldsymbol{\lambda}}\bigr)\,\tau\bigl(F, S, (\mathcal{X}, \mathcal{M}), \mathcal{L}_{\boldsymbol{\lambda}}\bigr)}{a\,(b - 1)!},
 $$
 
-where:
-1. $\alpha\bigl((X, \mathcal{M}), L_{\boldsymbol{\lambda}}\bigr) = \prod_{\mathcal{O} \in W_1 / \Gamma} \bigl(\sum_{i \in R} \lambda_i w_{\mathcal{O}, i}\bigr)^{-1}$ ([`moermanAlphaConstant`](Defs.lean));
-2. $L_*\bigl(\operatorname{Pic}(X_{\overline{F}}, \mathcal{M}^\circ), 1\bigr) = \prod_{\mathcal{O} \in W_1 / \Gamma} \operatorname{Res}_{s = 1} \zeta_{F_{\mathcal{O}}}(s)$ ([`moermanPicardLStar`](Defs.lean), with $F_{\mathcal{O}} = E^{\operatorname{Stab}_\Gamma(w_{\mathcal{O}})} =$ [`vecOrbitField`](Defs.lean));
-3. Tamagawa discriminant factor $\prod_{\theta \in R / \Gamma} |\Delta_{E_\theta}|^{-n_\theta / 2}$ ([`tamagawaDiscrFactor`](Defs.lean));
-4. Archimedean Fubini–Study Euler–Beta product ([`archTamagawaFactor`](Defs.lean)):
+where each factor corresponds to Moerman `arXiv:2512.07654v3` §8 as follows:
+1. $\alpha\bigl((X, \mathcal{M}), L_{\boldsymbol{\lambda}}\bigr) = \prod_{\mathcal{O} \in W_1 / \Gamma} \bigl(\sum_{i \in R} \lambda_i w_{\mathcal{O}, i}\bigr)^{-1}$ ([`moermanAlphaConstant`](Defs.lean), Definition 8.4 / Proposition 6.10 simplicial effective-cone constant);
+2. $L_*\bigl(\operatorname{Pic}(X_{\overline{F}}, \mathcal{M}^\circ), 1\bigr) = \prod_{\mathcal{O} \in W_1 / \Gamma} \operatorname{Res}_{s = 1} \zeta_{F_{\mathcal{O}}}(s)$ ([`moermanPicardLStar`](Defs.lean), Definition 8.2 leading Artin $L$-value for the permutation module $\mathbb{Z}^{W_1}$, with $F_{\mathcal{O}} = E^{\operatorname{Stab}_\Gamma(w_{\mathcal{O}})} =$ [`vecOrbitField`](Defs.lean));
+3. Tamagawa discriminant factor $\prod_{\theta \in R / \Gamma} |\Delta_{E_\theta}|^{-n_\theta / 2}$ ([`tamagawaDiscrFactor`](Defs.lean), Definition 8.3 self-dual adelic Haar normalization $|\Delta_F|^{-\dim X / 2}$ for $X = \prod_{\theta} \operatorname{Res}_{E_\theta / F} \mathbb{P}_{E_\theta}^{n_\theta}$);
+4. Archimedean Fubini–Study Euler–Beta product ([`archTamagawaFactor`](Defs.lean), Definition 8.3 $\prod_{v \mid \infty} \tau_{\mathcal{L}, v}(X(F_v))$):
    $$\prod_{\theta \in R / \Gamma} \prod_{u \in \Omega_{E_\theta}^\infty} 2^{(\deg u - 1) n_\theta}\, \pi^{(\deg u) n_\theta / 2}\, \frac{\Gamma\!\bigl(\frac{\deg u}{2 m_\theta}\bigr)}{\Gamma\!\bigl(\frac{\deg u}{2}(n_\theta + \frac{1}{m_\theta})\bigr)};$$
-5. Regularized non-archimedean Euler product $\prod_{v \in \Omega_F^{<\infty}} \sigma_v$ of [`finTamagawaLocalFactor`](Defs.lean) $= \lambda_v^{-1} \cdot I_v$, with inverse local Artin factor $\lambda_v^{-1} = \prod_{\mathcal{O} \in W_1 / \Gamma} \prod_{u \mid v \text{ in } F_{\mathcal{O}}} (1 - q_u^{-1})$ ([`invLocalPicardLFactor`](Defs.lean)) and local $\mathcal{M}$-point height integral $I_v =$ [`finLocalHeightIntegral`](Defs.lean).
+5. Regularized non-archimedean Euler product $\prod_{v \in \Omega_F^{<\infty}} \sigma_v$ of [`finTamagawaLocalFactor`](Defs.lean) $= \lambda_v^{-1} \cdot I_v$ (Definition 8.3 $\prod_{v \nmid \infty} \lambda_v^{-1} \tau_{(\mathcal{X}, \mathcal{M}), \mathcal{L}, v}$), with inverse local Artin factor $\lambda_v^{-1} = \prod_{\mathcal{O} \in W_1 / \Gamma} \prod_{u \mid v \text{ in } F_{\mathcal{O}}} (1 - q_u^{-1})$ ([`invLocalPicardLFactor`](Defs.lean), Definition 8.2) and local $\mathcal{M}$-point height integral $I_v =$ [`finLocalHeightIntegral`](Defs.lean).
 
 ## Main Theorems (`Main.lean`)
 
@@ -150,21 +151,22 @@ where:
   Fubini–Study / projective Weil adelic height $H_{\boldsymbol{\lambda}}$, **all** quasi-Campana
   multiplicity sets $M_{\mathrm{mult}} \subseteq \mathbb{N}^R$ (not required to be monoids), and
   **all** finite sets of places $S \supseteq \Omega_F^\infty \cup \Omega_{\mathrm{ram}}(E/F)$,
-  establishes **Moerman's Conjecture 1.4 (`arXiv:2512.07654v3`)—including the exact §8
-  Tamagawa-measure leading constant—strengthened to a full log-polynomial main term and existential
-  power-saving error** (leaving non-adjoint-rigid big and nef polarizations on Picard-rank-$\ge 2$
-  varieties, non-multi-projective equivariant blow-ups of vector groups, and non-canonical smooth
-  adelic metrics outside scope):
+  establishes new vector-group cases of **Moerman's Conjecture 1.4 (`arXiv:2512.07654v3`)—with
+  leading coefficient equal to the formalized §8 Tamagawa-measure constant
+  [`moermanVectorLeadingConstant`](Defs.lean)—strengthened to a full log-polynomial main term and
+  existential power-saving error** (leaving non-adjoint-rigid big and nef polarizations on
+  Picard-rank-$\ge 2$ varieties, non-multi-projective equivariant blow-ups of vector groups, and
+  non-canonical smooth adelic metrics outside scope):
   1. $\dim_F G(F) = \sum_{i \in R} n_i$ ([`finrank_vectorGroupPoint`](Main.lean)),
      $\operatorname{rank}\operatorname{Pic}(X) = \#(R / \Gamma)$
      ([`vectorPicardRank_eq_boundaryOrbitCount`](Main.lean)), and $H_{\boldsymbol{\lambda}}$
      satisfies Northcott finiteness on $G(F)$;
-  2. Moerman's §8 Tamagawa leading constant
+  2. The formalized §8 Tamagawa leading constant
      $c = c\bigl(F, S, (\mathcal{X}, \mathcal{M}), \mathcal{L}_{\boldsymbol{\lambda}}\bigr)$
      ([`moermanVectorLeadingConstant`](Defs.lean)) is strictly positive ($c > 0$);
   3. There exist a real polynomial $P \in \mathbb{R}[X]$ of exact degree $b - 1$
-     (`P.natDegree = moermanVectorLogExponent V m M_mult - 1`) whose leading coefficient equals
-     Moerman's §8 Tamagawa constant verbatim (`P.leadingCoeff = moermanVectorLeadingConstant ...`),
+     (`P.natDegree = moermanVectorLogExponent V m M_mult - 1`) with
+     `P.leadingCoeff = moermanVectorLeadingConstant V hm_gal lam a hM S`,
      and existential constants $\delta > 0$, $C > 0$, such that for all $B \ge 2$,
      $$\Bigl|N\bigl((\mathcal{X}, \mathcal{M})(\mathcal{O}_{F, S}) \cap G(F), H_{\boldsymbol{\lambda}}, B\bigr) - B^a P(\log B)\Bigr| \le C B^{a - \delta},$$
      and hence $N(B) \sim c\, B^a (\log B)^{b - 1}$ as $B \to \infty$
@@ -174,28 +176,36 @@ where:
     [`vector_group_campana_manin_power_saving`](Main.lean)): proves
     `moermanVectorLogExponent = vectorPicardRank + singleOrbitCriticalOrbitCount`
     ($b = \operatorname{rank}\operatorname{Pic}(X) + \#(\mathcal{B}' / \Gamma)$) and the
-    $B^a P(\log B) + O(B^{a - \delta})$ asymptotic with exact leading coefficient
-    [`moermanVectorLeadingConstant`](Defs.lean), removing the strict-normal-crossings-over-$F$
-    hypothesis of Pieropan–Smeets–Tanimoto–Várilly-Alvarado (*Proc. London Math. Soc.* **123**
-    (2021)) on multi-projective vector-group compactifications.
+    $B^a P(\log B) + O(B^{a - \delta})$ asymptotic with leading coefficient
+    [`moermanVectorLeadingConstant`](Defs.lean). In the split case ($|\theta| = 1$ for all $\theta$),
+    the boundary is already strict normal crossings over $F$ ($\mathcal{B}' = \emptyset$), which is
+    covered by Pieropan–Smeets–Tanimoto–Várilly-Alvarado (*Proc. London Math. Soc.* **123** (2021));
+    this corollary is new specifically for **non-split** Galois-twisted orbits ($|\theta| \ge 2$)
+    where self-intersecting geometric boundary strata produce $\mathcal{B}' \ne \emptyset$.
   * **Ordinary Darmon points / non-split vector-group root stacks $(X, \sqrt[\mathbf{m}]{D})$**
     ([`darmonVectorSet`](Defs.lean), [`vector_group_darmon_manin_power_saving`](Main.lean)): proves
     the same jumped exponent $b = \operatorname{rank}\operatorname{Pic}(X) + \#(\mathcal{B}' / \Gamma)$
-    and exact §8 Tamagawa leading constant without requiring $D$ to be strict normal crossings over
-    $F$ (extending Ito, `arXiv:2505.02204`, on multi-projective compactifications).
+    and formalized §8 Tamagawa leading constant. Again, the split / strict-normal-crossings-over-$F$
+    case is already covered by Ito (`arXiv:2505.02204v3`, Theorem 1.1 & Definitions 3.4–3.5; `v1`,
+    Theorem 1.2 & Definition 3.4), so this corollary is new specifically for **non-split**
+    Galois-twisted orbits ($|\theta| \ge 2$) with $\mathcal{B}' \ne \emptyset$.
   * **Weak Campana points** ([`weakCampanaVectorSet`](Defs.lean),
     [`vector_group_weak_campana_manin_power_saving`](Main.lean)): proves
     `moermanVectorLogExponent = vectorPicardRank + allCriticalOrbitCount`
     ($b = \operatorname{rank}\operatorname{Pic}(X) + \#(\mathcal{B} / \Gamma)$) and the
-    $B^a P(\log B) + O(B^{a - \delta})$ asymptotic with exact §8 Tamagawa leading constant,
-    **resolving the weak Campana open problem of Pieropan–Smeets–Tanimoto–Várilly-Alvarado**
-    (*Proc. London Math. Soc.* **123** (2021), §1.1, p. 3 & §3.2.1, p. 11) across all Galois-twisted
-    multi-projective vector-group compactifications (including split products such as
-    $(\mathbb{P}_F^1)^r$ with $r \ge 2$). Here [`weakCampanaVectorSet`](Defs.lean) follows PSTVA
-    Definition 3.3(i) and Shute–Streeter Definition 2.9(i), leaving zero-coefficient $m_i = 1$
-    divisors unconstrained so that $e_i \in M_{\mathrm{mult}}$ satisfies Moerman's Definition
-    6.1(2), and coinciding verbatim with Moerman's literal Definition 3.24 whenever $m_i \ge 2$ for
-    all $i \in R$ (while leaving `allCriticalOrbitCount` unchanged unconditionally).
+    $B^a P(\log B) + O(B^{a - \delta})$ asymptotic with formalized §8 Tamagawa leading constant.
+    While Moerman (`arXiv:2512.16746v2`, Theorem 1.1 & Example 3.5) already settled the existence
+    of weak Campana asymptotics on **split** toric varieties over $\mathbb{Q}$ (including PSTVA's
+    $\mathbb{P}_{\mathbb{Q}}^2$ example and $(\mathbb{P}_{\mathbb{Q}}^1)^r$) with respect to the
+    polyhedral toric height on $T(\mathbb{Q})$, this corollary is new for **non-split Galois-twisted
+    multi-projective products**, **number fields $F \ne \mathbb{Q}$**, **full additive $F$-points
+    $G(F)$**, and the **Fubini–Study / projective Weil height** (addressing the analytic obstacle
+    described by Pieropan–Smeets–Tanimoto–Várilly-Alvarado, *Proc. London Math. Soc.* **123**
+    (2021), §1.1 & §3.2.1, in this vector-group setting). Here [`weakCampanaVectorSet`](Defs.lean)
+    follows PSTVA Definition 3.3(i) and Shute–Streeter Definition 2.9(i), leaving zero-coefficient
+    $m_i = 1$ divisors unconstrained so that $e_i \in M_{\mathrm{mult}}$ satisfies Moerman's
+    Definition 6.1(2), and coinciding with Moerman's literal Definition 3.24 whenever $m_i \ge 2$
+    for all $i \in R$ (while leaving `allCriticalOrbitCount` unchanged unconditionally).
 * **Satisfiability / Non-Vacuity Witness**
   ([`nonsplit_multiprojective_vector_jump_witness`](Main.lean)): constructs the explicit non-split
   $3$-dimensional equivariant compactification
@@ -211,7 +221,7 @@ where:
 
 ## Comparison with Existing Results
 
-* **Pieropan, Smeets, Tanimoto, and Várilly-Alvarado (2021) — weak Campana open problem and
+* **Pieropan, Smeets, Tanimoto, and Várilly-Alvarado (2021) — weak Campana obstacle and
   non-SNC Galois-twisted boundaries:**
   [Marta Pieropan, Arne Smeets, Sho Tanimoto, and Anthony Várilly-Alvarado, *Proc. London Math. Soc. (3)* **123** (2021), 57–101 (`arXiv:1908.10263`, Theorem 1.2)](https://doi.org/10.1112/plms.12391)
   proved klt **ordinary Campana** asymptotics on smooth projective equivariant compactifications of
@@ -221,23 +231,29 @@ where:
   compared ordinary and **weak Campana points** on $\mathbb{P}_{\mathbb{Q}}^2$ equipped with its
   three coordinate lines of weight $2$—proving the upper bound $\ll T^{3/2}$ for ordinary Campana
   $\mathbb{Z}$-points and the strictly larger lower bound $\gg T^{3/2} \log T$ for weak Campana
-  $\mathbb{Z}$-points—and noted (p. 13) that no asymptotic formula had been established for weak
-  Campana points in any example where ordinary and weak Campana points do not coincide. On
-  Galois-twisted multi-projective vector-group compactifications,
-  [`vector_group_weak_campana_manin_power_saving`](Main.lean) and
-  [`vector_group_campana_manin_power_saving`](Main.lean) establish exact power-saving asymptotics and
-  Tamagawa constants in both regimes (for example, on split $(\mathbb{P}_F^1)^r$ with $r \ge 2$ and
-  weights $m_i = 2$, our theorem gives $b_{\mathrm{weak}} = r + \binom{r}{2} > r = b_{\mathrm{Campana}}$,
-  such as $3 > 2$ when $r = 2$, and $2 < 3 < 4$ on the non-split witness above).
+  $\mathbb{Z}$-points—and described (p. 13) the analytic obstacle preventing their height-zeta
+  regularization from establishing a weak Campana asymptotic in examples where ordinary and weak
+  Campana points differ. Moerman (`arXiv:2512.16746v2`, Theorem 1.1 & Example 3.5) subsequently
+  gave a precise asymptotic for weak Campana points on split toric varieties over $\mathbb{Q}$
+  (including PSTVA's $\mathbb{P}_{\mathbb{Q}}^2$ example and $(\mathbb{P}_{\mathbb{Q}}^1)^r$) with
+  respect to the polyhedral toric height on $T(\mathbb{Q})$. In the present package,
+  [`vector_group_campana_manin_power_saving`](Main.lean) extends ordinary Campana asymptotics beyond
+  SNC boundaries to non-split Galois-twisted multi-projective compactifications ($|\theta| \ge 2$,
+  $\mathcal{B}' \ne \emptyset$), while [`vector_group_weak_campana_manin_power_saving`](Main.lean)
+  establishes weak Campana asymptotics and formalized §8 Tamagawa constants across Galois-twisted
+  multi-projective vector-group compactifications over arbitrary number fields $F$ with the
+  Fubini–Study height across $G(F)$ (giving, e.g., $b_{\mathrm{weak}} = r + \binom{r}{2} > r = b_{\mathrm{Campana}}$
+  on $(\mathbb{P}_F^1)^r$ with $r \ge 2$ and weights $m_i = 2$, and $2 < 3 < 4$ on the non-split
+  witness above).
 * **Ito (2025) — beyond SNC ordinary Darmon points and pure-Darmon divisibility:**
-  [Haruki Ito, `arXiv:2505.02204` (Theorem 1.1 & Definitions 3.4–3.5)](https://arxiv.org/abs/2505.02204)
+  [Haruki Ito, `arXiv:2505.02204` (`v3`, Theorem 1.1 & Definitions 3.4–3.5; `v1`, Theorem 1.2 & Definition 3.4)](https://arxiv.org/abs/2505.02204)
   established asymptotics for **ordinary Darmon points** (imposing Darmon divisibility
   $n_v(\mathcal{D}_\alpha, P) \in m_\alpha \mathbb{Z}$ on every boundary component $\alpha \in A$)
   on smooth projective equivariant vector-group compactifications whose boundary is a **strict
   normal crossings divisor over $F$** (again having $\mathcal{B}' = \emptyset$). In the present
   package, [`vector_group_darmon_manin_power_saving`](Main.lean) extends pure Darmon asymptotics to
-  non-split Galois-twisted multi-projective compactifications where $\mathcal{B}' \ne \emptyset$
-  produces the logarithmic exponent jump, while the general theorem
+  non-split Galois-twisted multi-projective compactifications ($|\theta| \ge 2$) where
+  $\mathcal{B}' \ne \emptyset$ produces the logarithmic exponent jump, while the general theorem
   [`vector_group_quasi_campana_manin_power_saving`](Main.lean) applies uniformly across arbitrary
   quasi-Campana multiplicity sets $M_{\mathrm{mult}} \subseteq \mathbb{N}^R$ (including hybrid
   Campana–Darmon regimes not covered by Ito's pure-Darmon framework).
@@ -247,11 +263,13 @@ where:
   also admits a toric structure under the algebraic torus
   $T = \prod_{\theta \in R / \Gamma} \operatorname{Res}_{E_\theta / F} \mathbb{G}_{m, E_\theta}^{n_\theta}$
   (which is **non-split** over $F$ whenever $E_\theta \ne F$). In
-  [Boaz Moerman, *$\mathcal{M}$-points of bounded height on toric varieties*, `arXiv:2512.16746v2` (Theorem 1.1 & §3.1)](https://arxiv.org/abs/2512.16746),
+  [Boaz Moerman, *$\mathcal{M}$-points of bounded height on toric varieties*, `arXiv:2512.16746v2` (Theorem 1.1, §3.1, & Example 3.5)](https://arxiv.org/abs/2512.16746),
   Moerman proved power-saving log-polynomial asymptotics and an explicit adjoint-rigid constant for
-  **split** toric pairs **over $F = \mathbb{Q}$** equipped with the **polyhedral ($\ell^\infty$)
-  toric height**, counting points in the **open multiplicative torus $T(\mathbb{Q}) = (\mathbb{Q}^\times)^N$**
-  (which excludes all coordinate-zero hyperplanes $\{x_{i, j} = 0\}$ for $1 \le j \le n_i$), and
+  **split** toric $\mathcal{M}$-point pairs (including **weak Campana points**, settling PSTVA's
+  $\mathbb{P}_{\mathbb{Q}}^2$ example and split $(\mathbb{P}_{\mathbb{Q}}^1)^r$ in that setting)
+  **over $F = \mathbb{Q}$** equipped with the **polyhedral ($\ell^\infty$) toric height**, counting
+  points in the **open multiplicative torus $T(\mathbb{Q}) = (\mathbb{Q}^\times)^N$** (which
+  excludes all coordinate-zero hyperplanes $\{x_{i, j} = 0\}$ for $1 \le j \le n_i$), and
   subsequently formulated the general Conjecture 1.4 and §8 Tamagawa constant in
   [`arXiv:2512.07654v3` (Feb 2026)](https://arxiv.org/abs/2512.07654); meanwhile
   [`AnisotropicToricMPoints`](../AnisotropicToricMPoints/README.md) treated $K$-anisotropic toric
@@ -284,54 +302,13 @@ where:
      with $n_1 \ge 2$) have overall growth abscissa strictly below $a$ and enter the
      $O(B^{a - \delta})$ error term.
 
-## Proof Architecture
+## Proof Architecture and Per-File Map
 
-1. **Additive Adelic Quotient, Weil-Restriction Self-Dual Haar Normalization, and Additive Poisson
-   Summation ([`VectorGroupAdeles.lean`](VectorGroupAdeles.lean)):**
-   Identifies $G(\mathbb{A}_F) / G(F) \cong \prod_{\theta \in R / \Gamma} (\mathbb{A}_{E_\theta} / E_\theta)^{n_\theta}$,
-   proves fundamental-domain covolume $1$ ([`adele_dx_real_fundamentalDomain_eq_one`](VectorGroupAdeles.lean)),
-   Northcott finiteness ([`finite_vectorAdelicHeight_le`](VectorGroupAdeles.lean)), and the self-dual
-   discriminant volume identity
-   $\prod_{u \in \Omega_{E_\theta}^{<\infty}} dx(\mathcal{O}_{E_\theta, u}) = |\Delta_{E_\theta}|^{-1/2}$
-   ([`prod_finPlace_dx_subring`](VectorGroupAdeles.lean)), shows that all Fourier integrals vanish
-   outside the bounded-denominator dual different lattice
-   [`DualVectorLattice`](VectorGroupAdeles.lean)
-   ([`globalVectorFourier_eq_zero_of_notMem_dualVectorLattice`](VectorGroupAdeles.lean)), and
-   establishes global additive Poisson summation ([`vector_group_poisson_zeta`](VectorGroupAdeles.lean)).
-2. **Archimedean Fubini–Study Fourier Transform, Closed Euler–Beta Evaluation at $\xi = 0$, and
-   Rapid Laplacian Decay for $\xi \ne 0$ ([`ArchimedeanFubiniStudy.lean`](ArchimedeanFubiniStudy.lean)):**
-   Evaluates $\widehat{H}_{\infty}(a, 0) =$ [`archTamagawaFactor`](Defs.lean)
-   ([`archFourierFactor_at_a_zero`](ArchimedeanFubiniStudy.lean)) via polar/Gaussian Euler–Beta
-   integration on $\mathbb{R}^{n_\theta}$ and $\mathbb{C}^{n_\theta}$, and integrates by parts on
-   the smooth radially symmetric Fubini–Study kernel
-   $(1 + \|y\|_u^2)^{-s (\deg u) \lambda_\theta / 2}$
-   ([`exists_archFourierFactor_vertical_decay`](ArchimedeanFubiniStudy.lean)) to obtain arbitrary
-   polynomial decay in $(1 + \|\iota_\infty(\xi)\|)^{-K}$ across all nonzero dual-lattice
-   frequencies, together with lattice power summability
-   ([`exists_summable_dualVectorLattice_archVectorNorm_pow`](ArchimedeanFubiniStudy.lean)).
-3. **Character-Conductor $p$-Adic Shell Evaluation, Mackey Dedekind-Zeta Regularization, and Uniform
-   Frequency-Sum Control ([`UnramifiedVectorEuler.lean`](UnramifiedVectorEuler.lean)):**
-   Evaluates the $n_\theta$-dimensional local $p$-adic shell character integral explicitly in terms
-   of the local trace-character conductor `(Place.fin u).dualBall`
-   ([`integral_finPoleShell_psi`](UnramifiedVectorEuler.lean)). Outside a finite static bad-place set
-   covering $S$ and the finitely many primes dividing the absolute differents
-   (`Place.eventually_dualBall`), together with a product-formula-bounded dynamic bad-place set of
-   cardinality $\ll \log(1 + \|\iota_\infty(\xi)\|)$ for each $\xi \in \mathrm{DualVectorLattice}(V)$,
-   the shell integral on $\eta \subseteq \theta \notin J(\xi)$
-   ($J(\xi) = \{\theta \in R / \Gamma : \xi_\theta = 0\}$) equals $1$ ($k_\eta = 0$), $-1$
-   ($k_\eta = 1$, losing $q_{u_\eta}^{n_\theta} \ge q_v$), and $0$ ($k_\eta \ge 2$)
-   ([`normShellFourier_of_dualBall_unit`](UnramifiedVectorEuler.lean)). Consequently, factoring out
-   the partial shifted Dedekind-zeta product over $W_1(J(\xi)) / \Gamma$ produces an analytic
-   regularized Euler product on a half-plane strictly left of $\operatorname{Re}(s) = a$ with strict
-   pole-order drop $< b$ for all $\xi \ne 0$ and exact order-$b$ critical value
-   $\alpha \cdot \tau > 0$ at $\xi = 0$, $s = a$
-   ([`vector_group_m_point_zeta_meromorphic_regularization`](UnramifiedVectorEuler.lean)).
-4. **Higher-Order Perron Smoothing, Exact Leading-Constant Preservation, and Rescaled Adaptive
-   Difference Unsmoothing ([`VectorPerronTauberian.lean`](VectorPerronTauberian.lean)):**
-   Applies a $(d_{\mathrm{growth}} + 2)$-fold smoothed Perron contour shift across the order-$b$
-   pole in normalized coordinate $u = s / a$ ($H_1(x) = H_{\boldsymbol{\lambda}}(x)^a$), preserves
-   the exact leading coefficient through $(d_{\mathrm{growth}} + 2)$ adaptive first-difference
-   unsmoothing steps, and rescales $X = B^a$ ($\log X = a \log B$) back to arbitrary $B \ge 2$ to
-   establish $B^a P(\log B) + O(B^{a - \delta})$ with $\operatorname{lc}(P) =$
-   [`moermanVectorLeadingConstant`](Defs.lean)
-   ([`vector_group_m_point_tauberian_exact_constant`](VectorPerronTauberian.lean)).
+| Module | Paper / Analytic Step | Primary Declarations |
+| :--- | :--- | :--- |
+| [`Defs.lean`](Defs.lean) | Multi-projective Galois-twisted datum, Fubini–Study / Weil height, quasi-Campana sets, Moerman's $(a, b)$ & §8 Tamagawa factors | `EquivariantVectorCompactification`, `vectorAdelicHeight`, `QuasiCampanaVectorSet`, `moermanVectorLogExponent`, `moermanVectorLeadingConstant` |
+| [`VectorGroupAdeles.lean`](VectorGroupAdeles.lean) | Weil-restriction adelic quotient $G(\mathbb{A}_F)/G(F)$, covolume $1$, self-dual discriminant volume, dual different lattice, additive Poisson summation | `finite_vectorBadPlaces`, `finite_vectorAdelicHeight_le`, `prod_finPlace_dx_subring`, `DualVectorLattice`, `vector_group_poisson_zeta` |
+| [`ArchimedeanFubiniStudy.lean`](ArchimedeanFubiniStudy.lean) | Closed Euler–Beta evaluation at $\xi = 0$, iterated Laplacian decay on $(1 + \|y\|_u^2)^{-s (\deg u) \lambda_\theta / 2}$, dual-lattice power summability | `archFourierFactor_at_a_zero`, `exists_archFourierFactor_vertical_decay`, `exists_summable_dualVectorLattice_archVectorNorm_pow` |
+| [`UnramifiedVectorEuler.lean`](UnramifiedVectorEuler.lean) | Conductor shell integral (`dualBall`), Mackey shifted Dedekind-zeta regularization over $W_1(J(\xi))/\Gamma$, pole drop for $\xi \ne 0$, $\alpha \cdot \tau > 0$ at $s = a$ | `integral_finPoleShell_psi`, `normShellFourier_of_dualBall_unit`, `vector_group_m_point_zeta_meromorphic_regularization` |
+| [`VectorPerronTauberian.lean`](VectorPerronTauberian.lean) | $(d_{\mathrm{growth}} + 2)$-fold smoothed Perron contour shift at $u = s/a$, exact constant preservation, adaptive difference unsmoothing | `vector_group_m_point_tauberian_exact_constant` |
+| [`Main.lean`](Main.lean) | $\dim_F G(F) = N$, $\operatorname{rank}\operatorname{Pic}(X) = \#(R/\Gamma)$, general & Campana/Darmon/weak-Campana theorems, non-split $\mathbb{Q}(\zeta_3)$ witness | `vector_group_quasi_campana_manin_power_saving`, `vector_group_campana_manin_power_saving`, `vector_group_darmon_manin_power_saving`, `vector_group_weak_campana_manin_power_saving`, `nonsplit_multiprojective_vector_jump_witness` |

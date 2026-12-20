@@ -576,28 +576,8 @@ private lemma moermanVectorLogExponent_weakCampana {F E R : Type*} [Field F] [Fi
 
 /-! ## 3. Main Counting Theorems: Power-Saving Asymptotics and Exact §8 Tamagawa Constant -/
 
-private theorem vector_group_quasi_campana_tauberian_core
-    {F E R : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
-    [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R] [Nonempty R]
-    (V : EquivariantVectorCompactification F E R)
-    {m : R → ℕ} (hm_pos : ∀ i : R, 1 ≤ m i)
-    (hm_gal : ∀ (σ : Gal(E/F)) (i : R), m (V.rayAct σ i) = m i)
-    {lam : R → ℝ} {a : ℝ} (h_pol : IsAdjointRigidPolarization V m lam a)
-    {M_mult : Set (R → ℕ)} (hM : QuasiCampanaVectorSet V m M_mult)
-    {S : Set (Place F)} (hS_fin : S.Finite) (hS_bad : vectorBadPlaces F E ≤ S) :
-    (∀ B : ℝ, {x : VectorGroupPoint V | vectorAdelicHeight V lam x ≤ B}.Finite) ∧
-    0 < moermanVectorLeadingConstant V hm_gal lam a hM S ∧
-    ∃ (P : Polynomial ℝ) (δ C : ℝ),
-      P.natDegree = moermanVectorLogExponent V m M_mult - 1 ∧
-      P.leadingCoeff = moermanVectorLeadingConstant V hm_gal lam a hM S ∧
-      0 < δ ∧ 0 < C ∧
-      ∀ ⦃B : ℝ⦄, 2 ≤ B →
-        |(vectorMPointCount V lam M_mult S B : ℝ) - B ^ a * P.eval (Real.log B)| ≤
-          C * B ^ (a - δ) :=
-  vector_group_m_point_tauberian_exact_constant V hm_pos hm_gal h_pol hM hS_fin hS_bad
-
-/-- **Power-saving Log-Manin asymptotics and exact §8 Tamagawa leading constant for quasi-Campana
-`𝓜`-points on Galois-twisted multi-projective vector-group compactifications**:
+/-- **Power-saving Log-Manin asymptotics and formalized §8 Tamagawa leading constant for
+quasi-Campana `𝓜`-points on Galois-twisted multi-projective vector-group compactifications**:
 Let `E / F` be a Galois extension of number fields, `V` a multi-projective equivariant
 compactification datum representing `X = (∏_{i ∈ R} ℙ_E^{dim_i})^{Gal(E/F)} ⊃ G ≅ 𝔾_{a, F}^N`
 (`N = ∑_{i ∈ R} dim_i ≥ 1`), `m : R → ℕ` (`m_i ≥ 1`) `Gal(E/F)`-invariant orbifold weights,
@@ -605,12 +585,12 @@ compactification datum representing `X = (∏_{i ∈ R} ℙ_E^{dim_i})^{Gal(E/F)
 with the Fubini–Study / projective Weil adelic height `H_λ`, `M_mult ⊆ ℕ^R` any quasi-Campana
 multiplicity set (not required to be a monoid), and `S` any finite set of places of `F` containing
 all archimedean places and all finite places ramified in `E / F`. Then `dim_F G(F) = N`,
-`rank Pic(X) = #(R / Gal(E/F))`, `H_λ` satisfies Northcott finiteness on `G(F)`, Moerman's §8
+`rank Pic(X) = #(R / Gal(E/F))`, `H_λ` satisfies Northcott finiteness on `G(F)`, the formalized §8
 Tamagawa constant `c = moermanVectorLeadingConstant V hm_gal lam a hM S` is strictly positive, and
 there exist `P ∈ ℝ[X]` of exact degree `moermanVectorLogExponent V m M_mult - 1` with
 `P.leadingCoeff = c` and constants `δ > 0`, `C > 0` such that
 `|N(B) - B^a P(log B)| ≤ C B^{a - δ}` for all `B ≥ 2` (proving Moerman's Conjecture 1.4,
-`arXiv:2512.07654v3`, including the §8 Tamagawa constant, for `(X, 𝓜, 𝓛_λ)`). -/
+`arXiv:2512.07654v3`, with `P.leadingCoeff = moermanVectorLeadingConstant ...`, for `(X, 𝓜, 𝓛_λ)`). -/
 theorem vector_group_quasi_campana_manin_power_saving
     {F E R : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
     [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R] [Nonempty R]
@@ -632,7 +612,7 @@ theorem vector_group_quasi_campana_manin_power_saving
         |(vectorMPointCount V lam M_mult S B : ℝ) - B ^ a * P.eval (Real.log B)| ≤
           C * B ^ (a - δ) :=
   ⟨finrank_vectorGroupPoint V, vectorPicardRank_eq_boundaryOrbitCount V,
-    vector_group_quasi_campana_tauberian_core V hm_pos hm_gal h_pol hM hS_fin hS_bad⟩
+    vector_group_m_point_tauberian_exact_constant V hm_pos hm_gal h_pol hM hS_fin hS_bad⟩
 
 /-- **Leading-term Manin asymptotic with Moerman's §8 Tamagawa constant** (`Conjecture 1.4` in
 asymptotic ratio form): `N(B) / (c · B^a · (log B)^{b - 1}) → 1` as `B → ∞`, where
@@ -747,9 +727,10 @@ theorem vector_group_quasi_campana_manin_asymptotic
 
 /-- **Power-saving Log-Manin asymptotics and §8 Tamagawa constant for ordinary Campana points** on
 Galois-twisted multi-projective vector-group compactifications (`campanaVectorSet V m`), extending
-Pieropan–Smeets–Tanimoto–Várilly-Alvarado (*Proc. London Math. Soc.* **123** (2021)) beyond strict-
-normal-crossings-over-`F` boundaries to non-split boundaries with `ℬ' ≠ ∅` and jumped exponent
-`b = rank Pic(X) + #(ℬ' / Gal(E/F))` (Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7). -/
+Pieropan–Smeets–Tanimoto–Várilly-Alvarado (*Proc. London Math. Soc.* **123** (2021), which already
+covers the split / strict-normal-crossings-over-`F` case) to non-split Galois-twisted boundaries
+(`|θ| ≥ 2`) with `ℬ' ≠ ∅` and jumped exponent `b = rank Pic(X) + #(ℬ' / Gal(E/F))` (Moerman,
+`arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7). -/
 theorem vector_group_campana_manin_power_saving
     {F E R : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
     [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R] [Nonempty R]
@@ -779,9 +760,10 @@ theorem vector_group_campana_manin_power_saving
 
 /-- **Power-saving Log-Manin asymptotics and §8 Tamagawa constant for ordinary Darmon points**
 (integral points on non-split multi-projective vector-group root stacks `(X, ᵐ√D)`,
-`darmonVectorSet V m`), extending Ito (`arXiv:2505.02204`) beyond strict-normal-crossings-over-`F`
-boundaries to Galois-twisted boundaries with jumped exponent `b = rank Pic(X) + #(ℬ' / Gal(E/F))`
-(Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7). -/
+`darmonVectorSet V m`), extending Ito (`arXiv:2505.02204v3`, Theorem 1.1 & Definitions 3.4–3.5;
+`v1`, Theorem 1.2 & Definition 3.4, which already cover the split / strict-normal-crossings-over-`F`
+case) to non-split Galois-twisted boundaries (`|θ| ≥ 2`) with jumped exponent
+`b = rank Pic(X) + #(ℬ' / Gal(E/F))` (Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7). -/
 theorem vector_group_darmon_manin_power_saving
     {F E R : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
     [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R] [Nonempty R]
@@ -812,11 +794,15 @@ theorem vector_group_darmon_manin_power_saving
 /-- **Power-saving Log-Manin asymptotics and §8 Tamagawa constant for weak Campana points**
 (`weakCampanaVectorSet m`, following Pieropan–Smeets–Tanimoto–Várilly-Alvarado Definition 3.3(i) and
 Shute–Streeter Definition 2.9(i), which leaves zero-coefficient `m_i = 1` divisors unconstrained and
-coincides verbatim with Moerman's literal Definition 3.24 whenever `m_i ≥ 2` for all `i ∈ R`),
-resolving the weak Campana open problem of Pieropan–Smeets–Tanimoto–Várilly-Alvarado (*Proc. London
-Math. Soc.* **123** (2021), §1.1 & §3.2.1) across all Galois-twisted multi-projective vector-group
-compactifications with jumped exponent `b = rank Pic(X) + #(ℬ / Gal(E/F))`
-(Moerman, `arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7). -/
+coincides with Moerman's literal Definition 3.24 whenever `m_i ≥ 2` for all `i ∈ R`): establishes
+new Galois-twisted multi-projective vector-group cases of Moerman's Conjecture 1.4
+(`arXiv:2512.07654v3`, Conjecture 1.4 & Theorem 1.7) with jumped exponent
+`b = rank Pic(X) + #(ℬ / Gal(E/F))`—extending weak Campana asymptotics beyond Moerman's split toric
+theorem over `ℚ` with polyhedral height on `T(ℚ)` (`arXiv:2512.16746v2`, Theorem 1.1 & Example 3.5)
+to non-split Galois-twisted products, arbitrary number fields `F`, full additive `F`-points `G(F)`,
+and Fubini–Study heights (addressing the analytic obstacle described in
+Pieropan–Smeets–Tanimoto–Várilly-Alvarado, *Proc. London Math. Soc.* **123** (2021), §1.1 &
+§3.2.1). -/
 theorem vector_group_weak_campana_manin_power_saving
     {F E R : Type*} [Field F] [NumberField F] [Field E] [NumberField E]
     [Algebra F E] [IsGalois F E] [Fintype R] [DecidableEq R] [Nonempty R]
