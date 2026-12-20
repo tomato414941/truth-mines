@@ -98,7 +98,19 @@ geometric reference lemmas are already in
 - [SharpGrid.lean](SharpGrid.lean) verifies the 64-point example in
   the maximum norm.
 
+- [UltrametricPlane.lean](UltrametricPlane.lean) gives the planar
+  ultrametric cardinality bound. [PlanarQuad.lean](PlanarQuad.lean)
+  uses the bound for the exterior of a coplanar equilateral quadruple.
+  [PentadSource.lean](PentadSource.lean) then obtains a source pentad with
+  every four vertices affinely independent from any group exceeding
+  sixteen marks in a sixty-five-mark configuration.
+- [ManyGroups.lean](ManyGroups.lean) proves that a strict configuration
+  with six or more outer groups has at most forty-eight marks. The
+  six-point split is applied pointwise; the fixed foreign relation and
+  the two-anchor bound give at most three pairs of at most two marks.
+
 These are kernel-checked ingredients, not a kernel proof of
-`ThreeDistance64Statement`. The remaining work is to supply the
-projection and angular hypotheses for arbitrary strict configurations,
-complete the exact outer-profile geometry, and assemble the theorem.
+`ThreeDistance64Statement`. A candidate with sixty-five marks must
+be strict ultrametric and have at most five outer groups. The remaining
+work is the projected angular exclusion giving the sixteen-point cap,
+the geometric five-group profile, and the final angular contradiction.
