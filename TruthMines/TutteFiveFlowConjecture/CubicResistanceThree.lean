@@ -438,27 +438,4 @@ theorem oddness_le_four_of_threeMatching_avoiding_color_kempeJoin
     omega
   exact oddness_le_of_hasOddnessLe ⟨F, hF, hle4⟩
 
-/-- **Nowhere-Zero `5`-Flow Theorem for Cyclically `6`-Edge-Connected Cubic Graphs in the `r_f = 3` Matching Kempe-Join Regime**:
-combining `oddness_le_four_of_threeMatching_avoiding_color_kempeJoin` with
-`hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_oddness_le_four`, every cyclically
-`6`-edge-connected bridgeless loopless cubic multigraph admitting a `≤ 3`-matching Klein-four
-circulation whose zero-endpoints omit one color `c₃ ≠ 0` and share at least one complementary
-Kempe component admits a nowhere-zero integer `5`-flow. -/
-theorem hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_threeMatching_kempeJoin
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
-    (hcyc6 : IsCyclicallyKEdgeConnected G 6)
-    {φ : E → ZMod 2 × ZMod 2} (hφ : IsCirculation G φ)
-    (hmatch : ∀ v : V, (incidentEdges G v ∩ zeroEdges φ).card ≤ 1)
-    (hD_le6 : (edgeEndpoints G (zeroEdges φ)).card ≤ 6)
-    {c₃ : ZMod 2 × ZMod 2} (hc₃ : c₃ ≠ 0)
-    (havoid : ∀ v ∈ edgeEndpoints G (zeroEdges φ), (incidentEdges G v ∩ colorEdges φ c₃).card = 0)
-    {x y : V} (hx : x ∈ edgeEndpoints G (zeroEdges φ)) (hy : y ∈ edgeEndpoints G (zeroEdges φ))
-    (hxy_ne : x ≠ y)
-    (hjoin : y ∈ compOf G (Finset.univ \ (colorEdges φ c₃ ∪ zeroEdges φ)) x) :
-    HasNowhereZeroIntFlow G 5 :=
-  hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_oddness_le_four hbr hcubic hcyc6
-    (oddness_le_four_of_threeMatching_avoiding_color_kempeJoin hcubic hφ hmatch hD_le6
-      hc₃ havoid hx hy hxy_ne hjoin)
-
 end TruthMines.TutteFiveFlowConjecture

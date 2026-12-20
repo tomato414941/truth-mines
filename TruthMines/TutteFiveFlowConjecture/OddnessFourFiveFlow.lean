@@ -1,16 +1,14 @@
 import Mathlib.Tactic.Linarith
 import TruthMines.TutteFiveFlowConjecture.OddFourFlowPartitions
 import TruthMines.TutteFiveFlowConjecture.FlowResistanceTwoBound
-import TruthMines.TutteFiveFlowConjecture.CyclicallySixConnectedSnark
+import TruthMines.TutteFiveFlowConjecture.CubicOddnessParity
 
 /-!
 # Nowhere-Zero `5`-Flows on Cyclically `6`-Edge-Connected Cubic Graphs with `ω(G) ≤ 4` or `r_f(G) ≤ 2`
 
 Completes the `4`-quadrant uncrossing and `F₂`-parity contradiction for paired bad `6`-edge cuts
 (Mazzuoccolo–Steffen 2017, *J. Graph Theory* **85**(2), 363–371, Theorem 1.2) and combines it
-with `oddness_le_four_of_flowResistance_le_two` (`FlowResistanceTwoBound.lean`) and
-`isCyclicallySixEdgeConnected_of_minimal_cubic_counterexample`
-(`CyclicallySixConnectedSnark.lean`) to prove:
+with `oddness_le_four_of_flowResistance_le_two` (`FlowResistanceTwoBound.lean`) to prove:
 
 1. `hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_oddness_le_four`: every finite bridgeless
    loopless cubic multigraph `G` with `IsCyclicallyKEdgeConnected G 6` and `oddness G ≤ 4` admits
@@ -18,13 +16,6 @@ with `oddness_le_four_of_flowResistance_le_two` (`FlowResistanceTwoBound.lean`) 
 2. `hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_flowResistance_le_two`: every finite
    bridgeless loopless cubic multigraph `G` with `IsCyclicallyKEdgeConnected G 6` and
    `flowResistance G ≤ 2` admits a nowhere-zero integer `5`-flow.
-3. `six_le_oddness_of_minimal_cubic_counterexample` (`6 ≤ oddness G`) and
-   `three_le_flowResistance_of_minimal_cubic_counterexample` (`3 ≤ flowResistance G`) for every
-   vertex-minimal bridgeless loopless cubic counterexample to Tutte's `5`-Flow Conjecture.
-4. `bridgeless_cubic_fiveFlow_iff_cyclicallySixConnected_oddnessSix_resistanceThree_snark_fiveFlow`:
-   Tutte's `5`-Flow Conjecture holds on all bridgeless loopless cubic multigraphs **iff** it holds
-   on all cyclically `6`-edge-connected, girth-`≥ 6`, quasi-`4`-edge-connected strict snarks with
-   `3 ≤ flowResistance G` and `6 ≤ oddness G`.
 -/
 
 set_option autoImplicit false
@@ -732,84 +723,5 @@ theorem hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_flowResistance_le_t
     HasNowhereZeroIntFlow G 5 :=
   hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_oddness_le_four hbr hcubic hcyc6
     (oddness_le_four_of_flowResistance_le_two hcubic hrf)
-
-/-- Every vertex-minimal bridgeless loopless cubic counterexample to Tutte's `5`-Flow Conjecture
-satisfies `6 ≤ oddness G`. -/
-theorem six_le_oddness_of_minimal_cubic_counterexample
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hmin : IsMinimalCubicFiveFlowCounterexample G) :
-    6 ≤ oddness G := by
-  have hcyc6 := isCyclicallySixEdgeConnected_of_minimal_cubic_counterexample hmin
-  rcases even_oddness_of_isLooplessCubic hmin.2.1 with ⟨k, hk⟩
-  by_contra hlt6
-  have hle4 : oddness G ≤ 4 := by omega
-  exact hmin.2.2.1
-    (hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_oddness_le_four
-      hmin.1 hmin.2.1 hcyc6 hle4)
-
-/-- Every vertex-minimal bridgeless loopless cubic counterexample to Tutte's `5`-Flow Conjecture
-satisfies `3 ≤ flowResistance G`. -/
-theorem three_le_flowResistance_of_minimal_cubic_counterexample
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hmin : IsMinimalCubicFiveFlowCounterexample G) :
-    3 ≤ flowResistance G := by
-  have hcyc6 := isCyclicallySixEdgeConnected_of_minimal_cubic_counterexample hmin
-  by_contra hlt3
-  have hle2 : flowResistance G ≤ 2 := by omega
-  exact hmin.2.2.1
-    (hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_flowResistance_le_two
-      hmin.1 hmin.2.1 hcyc6 hle2)
-
-/-- **Cyclically `6`-Edge-Connected, Girth-`≥ 6`, `r_f ≥ 3`, `ω ≥ 6` Snark Equivalence of Tutte's `5`-Flow Conjecture**:
-every finite bridgeless loopless cubic multigraph admits a nowhere-zero integer `5`-flow **if and
-only if** every finite **cyclically `6`-edge-connected**, girth-`≥ 6`, quasi-`4`-edge-connected
-strict snark `G` with `3 ≤ flowResistance G`, `4 ≤ weakOddness G`, and `6 ≤ oddness G` admits a
-nowhere-zero integer `5`-flow. -/
-theorem bridgeless_cubic_fiveFlow_iff_cyclicallySixConnected_oddnessSix_resistanceThree_snark_fiveFlow :
-    (∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-      (G : OrientedGraph V E),
-      IsBridgeless G → IsLooplessCubic G → HasNowhereZeroIntFlow G 5) ↔
-    (∀ (V E : Type) [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-      (G : OrientedGraph V E),
-      IsStrictSnark G →
-      IsCyclicallyKEdgeConnected G 6 →
-      HasGirthAtLeast G 6 →
-      (∀ S : Finset V, (cutEdges G S).card ≤ 3 → S.card ≤ 1 ∨ (Finset.univ \ S).card ≤ 1) →
-      3 ≤ flowResistance G →
-      4 ≤ weakOddness G →
-      6 ≤ oddness G →
-      HasNowhereZeroIntFlow G 5) := by
-  constructor
-  · intro hall V E _ _ _ _ G hsnark hcyc6 hgirth6 hquasi4 hrf3 hwo4 ho6
-    exact (bridgeless_cubic_fiveFlow_iff_cyclicallySixConnected_girthSix_snark_fiveFlow.mp hall)
-      V E G hsnark hcyc6 hgirth6 hquasi4 (by omega) hwo4 (by omega)
-  · intro hsnark_flow
-    rw [bridgeless_cubic_fiveFlow_iff_cyclicallySixConnected_girthSix_snark_fiveFlow]
-    intro V E _ _ _ _ G hstrict hcyc6 hgirth6 hquasi4 _hrf2 hwo4 _ho4
-    have hbr : IsBridgeless G := by
-      intro S e₀ hc₀
-      have he₀ : e₀ ∈ cutEdges G S := (mem_cutEdges_iff G S e₀).mpr hc₀
-      have hS_ne : S.Nonempty := by
-        rcases hc₀ with ⟨hs, _⟩ | ⟨_, hd⟩
-        · exact ⟨G.src e₀, hs⟩
-        · exact ⟨G.dst e₀, hd⟩
-      have hSc_ne : (Finset.univ \ S).Nonempty := by
-        rcases hc₀ with ⟨_, hd⟩ | ⟨hs, _⟩
-        · exact ⟨G.dst e₀, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hd⟩⟩
-        · exact ⟨G.src e₀, Finset.mem_sdiff.mpr ⟨Finset.mem_univ _, hs⟩⟩
-      have hge3 := hstrict.2.1 S hS_ne hSc_ne
-      rcases Finset.exists_mem_ne (by omega : 1 < (cutEdges G S).card) e₀ with ⟨e', he', hne⟩
-      exact ⟨e', hne, (mem_cutEdges_iff G S e').mp he'⟩
-    by_cases hodd_le4 : oddness G ≤ 4
-    · exact hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_oddness_le_four
-        hbr hstrict.1 hcyc6 hodd_le4
-    · have ho6 : 6 ≤ oddness G := by
-        rcases even_oddness_of_isLooplessCubic hstrict.1 with ⟨k, hk⟩
-        omega
-      have hrf3 : 3 ≤ flowResistance G := by
-        by_contra hlt3
-        have := oddness_le_four_of_flowResistance_le_two hstrict.1 (by omega)
-        omega
-      exact hsnark_flow V E G hstrict hcyc6 hgirth6 hquasi4 hrf3 hwo4 ho6
 
 end TruthMines.TutteFiveFlowConjecture

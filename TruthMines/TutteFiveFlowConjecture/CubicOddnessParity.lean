@@ -1,12 +1,10 @@
-import TruthMines.TutteFiveFlowConjecture.ZModFlowEquiv
-import TruthMines.TutteFiveFlowConjecture.LowResistanceFiveFlow
 import TruthMines.TutteFiveFlowConjecture.OddnessTwoToggle
 
 /-!
-# Even Parity of Cubic `2`-Factor Oddness and `5`-Flow Counterexample Lower Bounds
+# Even Parity of Cubic Factor Oddness and `5`-Flow Weak-Oddness Lower Bound
 
 Proves evenness of `oddComponentCount`, `weakOddness`, and `oddness` on loopless cubic graphs,
-and deduces `2 ≤ flowResistance G` and `4 ≤ oddness G` for any hypothetical counterexample to
+and deduces `4 ≤ weakOddness G` for any hypothetical bridgeless loopless cubic counterexample to
 Tutte's `5`-Flow Conjecture.
 -/
 
@@ -141,32 +139,6 @@ theorem even_oddness_of_isLooplessCubic
     exact even_oddComponentCount_of_isLooplessCubic hcubic F
   · simp [oddness, hex]
 
-/-- **Flow-Resistance Lower Bound on `5`-Flow Counterexamples**:
-every finite bridgeless multigraph `G` without a nowhere-zero `5`-flow satisfies
-`2 ≤ flowResistance G`. -/
-theorem two_le_flowResistance_of_not_fiveFlow
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hno5 : ¬ HasNowhereZeroIntFlow G 5) :
-    2 ≤ flowResistance G := by
-  by_contra hlt
-  exact hno5 (hasNowhereZeroIntFlow_five_of_isBridgeless_of_flowResistance_le_one hbr (by omega))
-
-/-- **Six-Cut-Free Flow-Resistance Lower Bound on `5`-Flow Counterexamples**:
-every finite bridgeless multigraph `G` without a nowhere-zero `5`-flow and without `6`-edge cuts
-(e.g. any `7`-edge-connected multigraph, or any multigraph with no `6`-edge cut) satisfies
-`3 ≤ flowResistance G`. -/
-theorem three_le_flowResistance_of_not_fiveFlow_of_no_sixCut
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hbr : IsBridgeless G)
-    (hno6 : ∀ S : Finset V, (cutEdges G S).card ≠ 6)
-    (hno5 : ¬ HasNowhereZeroIntFlow G 5) :
-    3 ≤ flowResistance G := by
-  by_contra hlt
-  have hle2 : HasFlowResistanceLe G 2 := (flowResistance_le_iff G 2).mp (by omega)
-  rcases hle2 with ⟨f, hf, hcard⟩
-  exact hno5 (hasNowhereZeroIntFlow_five_of_isBridgeless_of_intFourFlow_le_two_of_no_sixCut
-    hbr hf hcard (fun S _ => hno6 S))
-
 /-- **Unconditional Weak-Oddness Lower Bound (`4 ≤ weakOddness G`) on Cubic `5`-Flow Counterexamples**:
 every finite bridgeless loopless cubic multigraph `G` with `¬ HasNowhereZeroIntFlow G 5`
 unconditionally satisfies `4 ≤ weakOddness G` (requiring no external `2`-factor hypothesis). -/
@@ -178,20 +150,6 @@ theorem four_le_weakOddness_of_not_fiveFlow
   have hgt2 : ¬ weakOddness G ≤ 2 :=
     fun hle => hno5 (hasNowhereZeroIntFlow_five_of_isBridgeless_of_weakOddness_le_two hbr hcubic hle)
   rcases even_weakOddness_of_isLooplessCubic hcubic with ⟨k, hk⟩
-  omega
-
-/-- **Unconditional Oddness Lower Bound (`4 ≤ oddness G`) on Cubic `5`-Flow Counterexamples**:
-every finite bridgeless loopless cubic multigraph `G` with `¬ HasNowhereZeroIntFlow G 5`
-unconditionally satisfies `4 ≤ oddness G` (with `2`-factor existence guaranteed by
-`exists_isTwoFactor_of_isBridgeless_of_isLooplessCubic`). -/
-theorem four_le_oddness_of_not_fiveFlow
-    {V E : Type} [Fintype V] [Fintype E] [DecidableEq V] [DecidableEq E]
-    {G : OrientedGraph V E} (hbr : IsBridgeless G) (hcubic : IsLooplessCubic G)
-    (hno5 : ¬ HasNowhereZeroIntFlow G 5) :
-    4 ≤ oddness G := by
-  have hgt2 : ¬ oddness G ≤ 2 :=
-    fun hle => hno5 (hasNowhereZeroIntFlow_five_of_isBridgeless_of_oddness_le_two hbr hcubic hle)
-  rcases even_oddness_of_isLooplessCubic hcubic with ⟨k, hk⟩
   omega
 
 end TruthMines.TutteFiveFlowConjecture
