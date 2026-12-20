@@ -57,7 +57,8 @@ $\Lambda$.
   $1 < \|j(37a1)\|_{37}$ at $p = 37$, infinite order of $P = (0, 0)$, and transcendence of both
   $\hat h(P)$ and $\operatorname{Reg}_{\mathrm{BSD}}(37a1, [P])$ (in external LMFDB `37.a1` data,
   `37a1` has conductor $N = 37$, no complex multiplication, rank $1$ with Mordell–Weil generator
-  $P = (0, 0)$, and **non-split** multiplicative reduction at $p = 37$ with $\#E(\mathbb F_{37}) = 38$).
+  $P = (0, 0)$, and **non-split** multiplicative reduction at $p = 37$ with
+  $\#E_{\mathrm{ns}}(\mathbb F_{37}) = 38$).
 
 ## External problem and comparison with existing results
 
@@ -76,13 +77,15 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
   real archimedean canonical height $\hat h_E(P) \in \mathbb R$ of a non-torsion point on an
   elliptic curve over a number field was previously in the literature. In the 1-motivic period
   framework, **M. Kontsevich and D. Zagier** (*"Periods"*, in *Mathematics Unlimited — 2001 and
-  Beyond*, Springer (2001), pp. 771–808) showed that the product
-  $\Omega_E \operatorname{Reg}(E / \mathbb Q)$ of the real fundamental period with the elliptic
-  regulator is an effective period, and **C. Bertolin** (with a letter of **Y. André** and an
-  appendix *"Third kind elliptic integrals and transcendence"* by **M. Waldschmidt**, *J. Pure Appl.
-  Algebra* **224**(10) (2020), 106396, [`arXiv:1905.07247v2`](https://arxiv.org/abs/1905.07247))
-  formulated the 1-motivic elliptic period conjecture governing elliptic integrals of the first,
-  second, and third kind (which remains open in general).
+  Beyond*, Springer (2001), pp. 771–808, §3.5) discussed the BSD product
+  $\Omega_E \operatorname{Reg}(E / \mathbb Q)$ in the context of effective periods, and
+  **C. Bertolin** (with a letter of **Y. André** and an appendix *"Third kind elliptic integrals
+  and transcendence"* by **M. Waldschmidt**, *J. Pure Appl. Algebra* **224**(10) (2020), 106396,
+  [`arXiv:1905.07247v2`](https://arxiv.org/abs/1905.07247)) formulated the 1-motivic elliptic
+  period conjecture governing elliptic integrals of the first, second, and third kind (which
+  remains open in general; note also that Schanuel's conjecture for the ordinary exponential
+  function $\exp$ on $\mathbb G_m^n$ does not cover third-kind elliptic integrals or Jacobi-theta
+  canonical heights).
 * **Closest known $p$-adic results (and why they do not transfer):**
   * *$p$-adic Tate-curve logarithm, Perrin-Riou's conjecture, and exceptional-zero formulae:* On a
     $p$-adic Tate curve, **D. Bertrand** (*Invent. Math.* **40** (1977), 171–193; summarized in
@@ -109,8 +112,12 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
     Schneider's $p$-adic height $\langle -, - \rangle_p^{\mathrm{Sch}}$, while noting (pp. 2–3) that
     non-vanishing of $\langle -, - \rangle_p^{\mathrm{Sch}}$ itself remained open in general in that
     setting. (**D. Disegni**, *Kyoto J. Math.* **60**(2) (2020), 473–510,
-    [`arXiv:1609.02528`](https://arxiv.org/abs/1609.02528), extends rank-$\le 1$ $p$-adic BSD
-    formulae to $p$-ordinary elliptic curves over imaginary quadratic fields.)
+    [`arXiv:1609.02528`](https://arxiv.org/abs/1609.02528), Theorem B, proves the multi-variable
+    $p$-adic BSD conjecture for the base-change $A = E_K$ of an elliptic curve $E / \mathbb Q$ of
+    conductor $N$ with ordinary reduction at $p$ to an imaginary quadratic field $K$ of
+    discriminant coprime to $N p$, assuming analytic rank $\operatorname{ord}_{s=1} L(A, s) \le 1$
+    and, in the rank-$1$ exceptional-zero case, $p \ge 5$ together with an auxiliary prime
+    $m \ne p$ of multiplicative reduction for $E$ satisfying splitting/inertness conditions in $K$.)
   * *$p$-adic height non-vanishing and good-ordinary non-degeneracy:* On elliptic curves with
     complex multiplication at primes of good ordinary reduction, **D. Bertrand** (*"Propriétés
     arithmétiques de fonctions thêta à plusieurs variables"*, in *Number Theory, Noordwijkerhout
@@ -122,19 +129,22 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
     (2020), 2077–2101, [`arXiv:1803.09268`](https://arxiv.org/abs/1803.09268)) proved generic
     non-vanishing of cyclotomic $p$-adic heights on simple self-dual CM abelian varieties along
     anticyclotomic $\mathbb Z_p$-extensions under potentially ordinary reduction above $p$, root
-    number $-1$, and auxiliary hypotheses. At **good ordinary** primes $p$, **Y. Fan and X. Wan**
-    give a written (unformalized) argument for arbitrary-rank **non-degeneracy** of Schneider's
-    cyclotomic $p$-adic height pairing on elliptic curves over number fields in **Theorem A** of
-    [*"Nondegeneracy of Schneider's cyclotomic height at primes of good ordinary reduction"*,
-    `hexagon:2612.01654v1`](https://hexagonmath.org/abs/2612.01654v1) (Dec 13, 2026), and in a
-    separate manuscript ([*"BSD Formula at a Good Ordinary Prime"*,
-    `hexagon:2612.02256v1`](https://hexagonmath.org/abs/2612.02256v1), Dec 15, 2026, Corollary 1.1)
-    deduce the good-ordinary $p$-adic BSD leading-term formula up to a $p$-adic unit **assuming**
-    both finiteness of $\Sha(E / \mathbb Q)[p^\infty]$ and cyclotomic height non-degeneracy. None
-    of these $p$-adic logarithm, exceptional-zero, or $p$-adic height non-vanishing/non-degeneracy
-    results in $\mathbb Q_p$ transfer to irrationality or transcendence of the real archimedean
-    height $\hat h_W(P) \in \mathbb R$ or the real BSD / subgroup regulator
-    $\operatorname{Reg}_{\mathrm{BSD}}(W, P) \in \mathbb R$.
+    number $-1$, and auxiliary hypotheses. At primes $p$ of **good ordinary** reduction,
+    **Y. Fan and X. Wan** give a written (unformalized) argument for arbitrary-rank
+    **non-degeneracy** of Schneider's cyclotomic $p$-adic height pairing on elliptic curves over
+    number fields in **Theorem A** of [*"Nondegeneracy of Schneider's cyclotomic height at primes
+    of good ordinary reduction"*, `hexagon:2612.01654v1`](https://hexagonmath.org/abs/2612.01654v1)
+    (Dec 13, 2026); in a separate manuscript for $E / \mathbb Q$ and **odd** primes $p > 2$ of good
+    ordinary reduction ([*"BSD Formula at a Good Ordinary Prime"*,
+    `hexagon:2612.02256v1`](https://hexagonmath.org/abs/2612.02256v1), Dec 15, 2026, §1), their
+    **Theorem A** proves the ordinary $p$-adic BSD leading-term formula up to a $p$-adic unit
+    **assuming** finiteness of $\Sha(E / \mathbb Q)[p^\infty]$ and cyclotomic height non-degeneracy,
+    and **Corollary 1.1** invokes the companion height comparison and non-degeneracy claim of
+    `hexagon:2612.01654v1` (Theorem A) to reduce that $p > 2$ formula to finiteness of
+    $\Sha(E / \mathbb Q)[p^\infty]$. None of these $p$-adic logarithm, exceptional-zero, or
+    $p$-adic height non-vanishing/non-degeneracy results in $\mathbb Q_p$ transfer to irrationality
+    or transcendence of the real archimedean height $\hat h_W(P) \in \mathbb R$ or the real BSD /
+    subgroup regulator $\operatorname{Reg}_{\mathrm{BSD}}(W, P) \in \mathbb R$.
 * **Conditional December 2026 1-motivic and period-ring preprints:** Two separate recent preprints
   build conditionally on distinct unformalized written theorems from the `openai/math` preprint
   archive:
@@ -165,10 +175,12 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
 
 1. **$p$-adic Tate curve and Roquette–Tate torsion grid
    ([`PadicTateCurve.lean`](PadicTateCurve.lean),
-   [`TateUniformizationAndTorsion.lean`](TateUniformizationAndTorsion.lean)).**
+   [`TateUniformizationAndTorsion.lean`](TateUniformizationAndTorsion.lean),
+   [`VeluQuotientAndOpenImage.lean`](VeluQuotientAndOpenImage.lean)).**
    Constructs the analytic Tate curve $E_q$ ($0 < \|q\|_p < 1$), inverts the $j$-series for
-   $\|j(W)\|_p > 1$ to obtain $q_W \in \mathbb Q_p^\times$, and establishes the rank-$2$ torsion
-   parametrization $E_q(\mathbb C_p)[\ell] \cong (\mathbb F_\ell)^2$.
+   $\|j(W)\|_p > 1$ to obtain $q_W \in \mathbb Q_p^\times$, and establishes the odd-prime rank-$2$
+   torsion classification $E_q(\mathbb C_p)[\ell] \cong (\mathbb F_\ell)^2$
+   (`tate_odd_prime_torsion_complete_classification` in `VeluQuotientAndOpenImage.lean`).
 2. **Hasse/Faltings/Mazur/Serre-free $\operatorname{SL}_2(\mathbb F_\ell)$ open-image theorem
    ([`MultiplicativeBorelAndSl2.lean`](MultiplicativeBorelAndSl2.lean),
    [`VeluQuotientAndOpenImage.lean`](VeluQuotientAndOpenImage.lean)).**

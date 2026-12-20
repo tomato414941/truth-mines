@@ -28,7 +28,7 @@ Springer (2001), 771–808) and C. Bertolin, Y. André, and M. Waldschmidt (*J. 
   Cremona `37a1` (`y² + y = x³ - x`), proving in Lean ellipticity, multiplicative reduction
   `1 < ‖j(37a1)‖_{37}` at `p = 37`, and infinite order of `P = (0, 0)` (in external LMFDB `37.a1`
   tabulation: conductor `N = 37`, non-CM, rank `1` with generator `(0, 0)`, and non-split
-  multiplicative reduction `#E(𝔽_37) = 38`).
+  multiplicative reduction `#E_ns(𝔽_37) = 38`).
 -/
 
 @[expose] public section
@@ -156,7 +156,7 @@ theorem transcendental_neronTateHeight_of_multiplicativeReduction
 
 /-- Cremona's elliptic curve `37a1` (`y² + y = x³ - x`, discriminant `Δ = 37`, `j = 110592 / 37`;
 in external LMFDB `37.a1` data: minimal rank-`1` non-CM curve over `ℚ`, conductor `N = 37`,
-non-split multiplicative reduction at `p = 37` with `#E(𝔽_37) = 38`). -/
+non-split multiplicative reduction at `p = 37` with `#E_ns(𝔽_37) = 38`). -/
 def curve37a1 : WeierstrassCurve ℚ :=
   ⟨0, 0, 1, -1, 0⟩
 
