@@ -23,9 +23,14 @@ $$
 be the Néron–Tate height Gram determinant (subgroup regulator) of the rank-$r$ free subgroup
 $\Lambda = \bigoplus_{i=1}^r \mathbb Z P_i \subseteq W(\mathbb Q)$. When $P_1, \dots, P_r$ form a
 $\mathbb Z$-basis of $W(\mathbb Q) / W(\mathbb Q)_{\mathrm{tors}}$, $\operatorname{Reg}_{\mathrm{BSD}}(W, P)$
-is the classical Birch–Swinnerton-Dyer regulator $R_{W / \mathbb Q}$ entering the leading-term
-formula for $L(W, s)$ at $s = 1$; when $\Lambda$ has finite index $d = [W(\mathbb Q) / W(\mathbb Q)_{\mathrm{tors}} : \Lambda]$
-at full rank, $\operatorname{Reg}_{\mathrm{BSD}}(W, P) = d^2 R_{W / \mathbb Q}$; and when
+is the classical Birch–Swinnerton-Dyer regulator $R_{W / \mathbb Q}$ in Silverman's bilinear
+pairing normalization $\langle P, Q \rangle_{\mathrm{NT}} = \hat h_W(P + Q) - \hat h_W(P) - \hat h_W(Q)$
+(*The Arithmetic of Elliptic Curves*, VIII.9; conventions using the halved pairing
+$\frac{1}{2}\langle P, Q \rangle_{\mathrm{NT}}$, as in the BSD leading-term formula and LMFDB's
+tabulated regulator, differ on rank-$r$ Gram determinants by the nonzero rational factor $2^r$,
+leaving transcendence over $\mathbb Q$ invariant); when $\Lambda$ has finite index
+$d = [W(\mathbb Q) / W(\mathbb Q)_{\mathrm{tors}} : \Lambda]$ at full rank,
+$\operatorname{Reg}_{\mathrm{BSD}}(W, P) = d^2 R_{W / \mathbb Q}$; and when
 $1 \le r < \operatorname{rank} W(\mathbb Q)$, it is the height regulator of the rank-$r$ subgroup
 $\Lambda$.
 
@@ -67,16 +72,17 @@ non-torsion rational point on an elliptic curve over a number field—or more ge
 archimedean elliptic regulator $\det(\langle P_i, P_j \rangle_{\mathrm{NT}}) \in \mathbb R$—is
 transcendental over $\mathbb Q$ is a longstanding open problem:
 
-* **Openness of the archimedean problem:** As discussed by **J. H. Silverman**
-  ([MathOverflow #56331, *"transcendence of canonical heights"*](https://mathoverflow.net/questions/56331/transcendence-of-canonical-heights),
-  2013; [MathOverflow #291723, *"regulator of an elliptic curve rational/irrational/transcendental?"*](https://mathoverflow.net/questions/291723/regulator-of-an-elliptic-curve-rational-irrational-transcendental),
-  2018), it is conjectured that over any number field $K$, the archimedean canonical height
-  $\hat h_E(P)$ of every non-torsion point $P \in E(K)$ (and the elliptic regulator when
-  $\operatorname{rk} E(K) > 0$) is transcendental over $\mathbb Q$; to our knowledge (and as noted
-  by Silverman in those accounts), no unconditional proof of irrationality or transcendence of a
-  real archimedean canonical height $\hat h_E(P) \in \mathbb R$ of a non-torsion point on an
-  elliptic curve over a number field was previously in the literature. In the 1-motivic period
-  framework, **M. Kontsevich and D. Zagier** (*"Periods"*, in *Mathematics Unlimited — 2001 and
+* **Openness of the archimedean problem:** As discussed by **J. H. Silverman** in his answers on
+  [MathOverflow #56331, *"transcendence of canonical heights"*](https://mathoverflow.net/questions/56331/transcendence-of-canonical-heights)
+  (question posted Feb 22, 2011; answer by J. H. Silverman, Dec 5, 2013) and
+  [MathOverflow #291723, *"regulator of an elliptic curve rational/irrational/transcendental?"*](https://mathoverflow.net/questions/291723/regulator-of-an-elliptic-curve-rational-irrational-transcendental)
+  (question posted Jan 30, 2018; accepted answer by J. H. Silverman, Jan 30, 2018), it is
+  conjectured that over any number field $K$, the archimedean canonical height $\hat h_E(P)$ of
+  every non-torsion point $P \in E(K)$ (and the elliptic regulator when $\operatorname{rk} E(K) > 0$)
+  is transcendental over $\mathbb Q$; to our knowledge (and as noted by Silverman in those answers),
+  no unconditional proof of irrationality or transcendence of a real archimedean canonical height
+  $\hat h_E(P) \in \mathbb R$ of a non-torsion point on an elliptic curve over a number field was
+  previously in the literature. In the 1-motivic period framework, **M. Kontsevich and D. Zagier** (*"Periods"*, in *Mathematics Unlimited — 2001 and
   Beyond*, Springer (2001), pp. 771–808, §3.5) discussed the BSD product
   $\Omega_E \operatorname{Reg}(E / \mathbb Q)$ in the context of effective periods, and
   **C. Bertolin** (with a letter of **Y. André** and an appendix *"Third kind elliptic integrals
@@ -170,10 +176,15 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
     periods"*, noting explicitly in its abstract that the period-orbit bound is a preprint input
     outside Lean and that the main proofs are written arguments.
   * Every theorem in the present package is **unconditional** and **kernel-checked in Lean 4** from
-    the standard three axioms `{propext, Classical.choice, Quot.sound}` alone, building only on the
-    already-formalized `TruthMines.Core` curve-period engine (`LoopD.DQual.assembled`) and proving
-    multiplicative $\operatorname{SL}_2(\mathbb F_\ell)$ open image over $\mathbb Q$ from scratch in
-    Lean without Faltings or Serre.
+    the standard three axioms `{propext, Classical.choice, Quot.sound}` alone. For period-relation
+    Galois stability, the proof invokes the already-merged `TruthMines.Core` curve-period theorem
+    `LoopD.DQual.assembled` (`TruthMines/Core/NumberTheory/Transcendence/MixedTate/LoopD/Qual.lean`,
+    adapted from `openai/math` as documented in `TruthMines/Core/NOTICE`), so the headline theorems
+    inherit the trust `main` places in that ported `Core` theorem; the new contribution of
+    `TruthMines/MultiplicativeBsdRegulator/` is the complete unconditional arithmetic-analytic
+    reduction from `LoopD.DQual.assembled` to real archimedean canonical heights and arbitrary-rank
+    BSD / subgroup regulators (including proving multiplicative $\operatorname{SL}_2(\mathbb F_\ell)$
+    open image over $\mathbb Q$ from scratch in Lean without Faltings or Serre).
 
 ## Architecture and proof outline (11 modules)
 
@@ -206,11 +217,15 @@ transcendental over $\mathbb Q$ is a longstanding open problem:
      [`shortDen_two_nsmul_eq_of_bad_primes_dvd`](CanonicalHeightFoundations.lean) and the real-`q`
      Jacobi theta uniformization (`τ ∈ ℍ` on $\operatorname{Re} \tau \in \{0, 1/2\}$, $\omega_1 > 0$)
      eliminate all local cancellation.
-   * *Punctured universal cover, path-connected lifts, and residue winding:* On the punctured
-     universal cover
+   * *Punctured lattice-quotient covering, path-connected lifts, and residue winding:* On the
+     punctured uniformization domain
      $\Omega_S = \mathbb C \setminus \bigl(\frac{1}{2}\Lambda \cup (z_S + \Lambda) \cup (-z_S + \Lambda)\bigr)$
-     (`EllUniformDomain ω₁ τ z_S`, excluding the period lattice $\Lambda$, half-period $2$-torsion
-     cosets $2 w \in \Lambda$ where $y = 0$, and the third-kind pole cosets $\pm z_S + \Lambda$),
+     (`EllUniformDomain ω₁ τ z_S`, restricting $\mathbb C$—the universal cover of the unpunctured
+     elliptic curve—by removing the period lattice $\Lambda$, half-period $2$-torsion cosets
+     $2 w \in \Lambda$ where $y = 0$, and the third-kind pole cosets $\pm z_S + \Lambda$, so
+     $\Omega_S \to E^\circ(\mathbb C)$ is a $\mathbb Z \times \mathbb Z$ lattice-quotient covering
+     [`isAddQuotientCoveringMap_ellCoverMap`](ArchimedeanHeightAndPeriods.lean) whose puncture loops
+     remain non-contractible),
      doubling ensures that $z_S \in (0, \omega_1)$ lies on the identity real component and that
      $u_2 = 2 z_S$ and $u_3 = 3 z_S$ lie in $\Omega_S$ (proved as local facts `hu₂_mem` and
      `hu₃_mem` via [`mem_ellUniformDomain_iff`](ArchimedeanHeightAndPeriods.lean) inside

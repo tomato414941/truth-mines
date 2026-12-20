@@ -28,7 +28,7 @@ Builds on `ThetaAndThirdKindPeriods` to establish:
    `(2⁻¹ • Λ)ᶜ`, compact-circle archimedean height telescoping, and
    `4 ĥ_E(S) = log ‖Ψ_S(3 z_S) / Ψ_S(2 z_S)‖ + log r_S`.
 3. **Section 3 (`ThirdKindLegendrePeriodIdentity`)**:
-   Punctured elliptic cover `puncturedEllipticCover : Cover L_S`, `ℤ × ℤ` universal-cover quotient
+   Punctured elliptic cover `puncturedEllipticCover : Cover L_S`, `ℤ × ℤ` lattice-quotient covering
    `isAddQuotientCoveringMap_ellCoverMap`, `regularWord` integration of `dX / (2 Y)`,
    `X dX / (2 Y)`, and `2 y_S dX / ((X - x_S)(2 Y))` across all path and loop homotopy classes, and
    the depth-1 rational-coefficient canonical height period identity for `8 ω₁ ĥ_E(S)`.
@@ -3249,7 +3249,7 @@ theorem four_mul_neronTateHeight_eq_psiTheta_and_rat {A B : ℤ}
 
 end SymmetricThetaDoublingAndArchimedeanHeight
 
-/-! ## Section 3: Punctured Elliptic Cover, Universal-Cover Quotient, and Third-Kind Period Formula -/
+/-! ## Section 3: Punctured Elliptic Cover, Lattice-Quotient Covering, and Third-Kind Period Formula -/
 
 section ThirdKindLegendrePeriodIdentity
 
@@ -3674,7 +3674,8 @@ def ellFormThird (k : Type) [Field k] [CharZero k] (A B : ℤ) (x_S y_S : ℚ) :
     ellInvSubXs k A B x_S * ellInvTwoY k A B x_S) •
     KaehlerDifferential.D k _ (ellCoordX k A B x_S)
 
-/-- Puncture set `Λ ∪ (2⁻¹ • Λ) ∪ (z_S + Λ) ∪ (-z_S + Λ)` in the universal cover `ℂ`. -/
+/-- Puncture set `Λ ∪ (2⁻¹ • Λ) ∪ (z_S + Λ) ∪ (-z_S + Λ)` in `ℂ` (the universal cover of the
+unpunctured elliptic curve). -/
 def ellBadSet (ω₁ : ℝ) (τ : UpperHalfPlane) (z_S : ℂ) : Set ℂ :=
   let Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
   Λ ∪ ((fun w ↦ 2 * w) ⁻¹' Λ) ∪ ((fun w ↦ w - z_S) ⁻¹' Λ) ∪ ((fun w ↦ w + z_S) ⁻¹' Λ)
@@ -3699,7 +3700,9 @@ theorem countable_ellBadSet (ω₁ : ℝ) (τ : UpperHalfPlane) (z_S : ℂ) :
     (Set.Countable.mono hsub3 (hΛ.image _))).union
     (Set.Countable.mono hsub4 (hΛ.image _)))
 
-/-- Punctured universal-cover domain `U_S = ℂ \ ellBadSet ω₁ τ z_S`. -/
+/-- Punctured uniformization domain `U_S = ℂ \ ellBadSet ω₁ τ z_S` (not simply connected, since
+loops around punctures are non-contractible; forms a `ℤ × ℤ` lattice-quotient covering of the
+punctured elliptic curve). -/
 abbrev EllUniformDomain (ω₁ : ℝ) (τ : UpperHalfPlane) (z_S : ℂ) : Type :=
   {w : ℂ // w ∉ ellBadSet ω₁ τ z_S}
 
@@ -3792,8 +3795,8 @@ theorem isAnalyticCurve_ellUniformDomain {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ 
     IsAnalyticCurve (EllUniformDomain ω₁ τ z_S) :=
   IsAnalyticCurve.of_isOpen (isClosed_ellBadSet hω₁ τ z_S).isOpen_compl
 
-/-- Holomorphic universal-cover map `U_S → (puncturedEllipticCover k A B x_S).Pt ι`
-sending `u ↦ (XE ω₁ q u, YE ω₁ q u)`. -/
+/-- Holomorphic lattice-quotient covering map `U_S → (puncturedEllipticCover k A B x_S).Pt ι`
+(restriction of the complex elliptic uniformization to `U_S`) sending `u ↦ (XE ω₁ q u, YE ω₁ q u)`. -/
 def ellCoverMap {k : Type} [Field k] [CharZero k] {A B : ℤ} {x_S : ℚ}
     (ι : k →+* ℂ) {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
     (hA_τ : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = (A : ℂ))
@@ -4011,7 +4014,7 @@ theorem YE_eq_zero_of_two_mul_mem_periodLattice {ω₁ : ℝ} (hω₁ : 0 < ω�
   rw [mul_zero, two_mul]
   exact add_eq_zero_iff_eq_neg.mpr hneg.symm
 
-/-- **Universal-Cover Quotient Theorem (`IsAddQuotientCoveringMap`)**:
+/-- **Punctured Lattice-Quotient Covering Theorem (`IsAddQuotientCoveringMap`)**:
 `ellCoverMap : EllUniformDomain ω₁ τ z_S → (puncturedEllipticCover k A B x_S).Pt ι`
 is an additive quotient covering map with deck transformation group `ℤ × ℤ`. -/
 theorem isAddQuotientCoveringMap_ellCoverMap {k : Type} [Field k] [CharZero k] {A B : ℤ} {x_S : ℚ}
@@ -4240,7 +4243,7 @@ theorem isAddQuotientCoveringMap_ellCoverMap {k : Type} [Field k] [CharZero k] {
     disjoint := hdisj
   }
 
-/-- Bundled continuous universal-cover map
+/-- Bundled continuous lattice-quotient covering map
 `C(EllUniformDomain ω₁ τ z_S, (puncturedEllipticCover k A B x_S).Pt ι)`. -/
 abbrev ellCoverContMap {k : Type} [Field k] [CharZero k] {A B : ℤ} {x_S : ℚ}
     (ι : k →+* ℂ) {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)

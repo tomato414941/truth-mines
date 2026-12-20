@@ -185,7 +185,7 @@ end Sl2BorelDichotomy
 
 section VeluExponentialCutoff
 
-/-- **Effective Exponential-vs-Polynomial Vélu Cutoff**:
+/-- **Eventual Exponential-vs-Polynomial Vélu Cutoff**:
 For `p ≥ 2`, `n_p ≥ 1`, any exponent `d : ℕ`, and any constant `M : ℝ`, for all sufficiently large
 `ℓ : ℕ`, `M * (ℓ : ℝ) ^ d < (p : ℝ) ^ (n_p * ℓ)`. -/
 theorem eventually_const_mul_pow_lt_exp_mul {p n_p d : ℕ} (hp : 2 ≤ p) (hnp : 1 ≤ n_p)

@@ -23,9 +23,9 @@ on elliptic curves `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`):
   homogeneity), together with `det_add_single_zero_zero` for rank-`1` `(0, 0)`-cofactor expansion.
 * `neronTateHeight_variableChange` and `bsdRegulator_variableChange`: exact invariance of canonical
   heights, pairings, and subgroup regulators under arbitrary rational Weierstrass `VariableChange`s.
-* `shortDen`, `shortDenPrimeSubgroup`, `shortDen_two_nsmul_eq_of_bad_primes_dvd`, and
-  `exists_nsmul_mem_shortDenPrimeSubgroup`: local `p`-adic denominator filtration and zero
-  bad-prime cancellation for doubled points on integral short Weierstrass models.
+* `shortDen` and `shortDen_two_nsmul_eq_of_bad_primes_dvd`: local `p`-adic denominator arithmetic
+  and zero bad-prime cancellation for doubled points on integral short Weierstrass models (used
+  downstream with `shortDenPrimeSubgroup` in `RealTateUniformizationAndHeight.lean`).
 
 The main transcendence theorems (`transcendental_bsdRegulator_of_multiplicativeReduction`,
 `transcendental_neronTateHeight_of_multiplicativeReduction`) and the Cremona `37a1` non-split

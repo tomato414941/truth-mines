@@ -12359,9 +12359,9 @@ private theorem exists_global_velu_non_borel_on_basis
 
 Let `W / ℚ` be any elliptic curve (`[W.IsElliptic]`) and `p` a rational prime at which `W` has
 multiplicative or potentially multiplicative reduction (`1 < ‖(W.map (algebraMap ℚ ℚ_[p])).j‖`),
-and fix any `p`-adic place embedding `ι : qbar →+* Qpbar p`. Then there exists an effective prime
+and fix any `p`-adic place embedding `ι : qbar →+* Qpbar p`. Then there exists a finite prime
 cutoff `L₀ : ℕ` (depending only on `(W, p)`) such that for **every** prime `ℓ ≥ L₀`
-(`[Fact (Nat.Prime ℓ)]`), `W(qbar)[ℓ]` admits an explicit Tate `ℓ`-torsion basis isomorphism
+(`[Fact (Nat.Prime ℓ)]`), `W(qbar)[ℓ]` admits a Tate `ℓ`-torsion basis isomorphism
 `Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ` for which full
 `SL₂(𝔽_ℓ)` is realized inside every subgroup `H ≤ GQ` containing `derivedSeries GQ k` (`k : ℕ`,
 including `GQ` itself at `k = 0`, `cycHat.ker = Gal(qbar / ℚ^ab)`, and `GK K` for every abelian or

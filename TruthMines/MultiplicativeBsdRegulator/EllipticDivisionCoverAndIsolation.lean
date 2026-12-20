@@ -20,7 +20,7 @@ reduction:
    Coprime monic-normalized scalar-multiplication polynomials `(ellDivPhi, ellDivPsiSq)` from
    `shortMulPolys`, finite étale `[m]`-division cover `ellDivFinEt` over
    `puncturedEllipticCover k A B x_S` (`m ≥ 1`), algebraic `Y₁`-coordinate `ellDivYAlg`, and exact
-   universal-cover path-lifting monodromy `ellDivFinEt_tr_of_map`.
+   lattice-quotient covering path-lifting monodromy `ellDivFinEt_tr_of_map`.
 2. **Section 2 (`GaussianFieldAndBashmakovSahIsolation`)**:
    Gaussian base field `K_gauss = ℚ⟮I⟯`, `derivedSeries GQ 1 ≤ GK K_gauss`, mod-`ℓ` linear
    independence in `E(K_gauss) / ℓ E(K_gauss)` via complex conjugation and Northcott finiteness,
@@ -38,7 +38,7 @@ open scoped Topology MatrixGroups
 
 namespace TruthMines.MultiplicativeBsdRegulator
 
-/-! ## Section 1: Reduced Division Cover and Universal-Cover Monodromy -/
+/-! ## Section 1: Reduced Division Cover and Lattice-Quotient Covering Monodromy -/
 
 section ReducedDivisionCoverAndMonodromy
 
@@ -1097,7 +1097,7 @@ theorem ellDivPoint_ext {k : Type} [Field k] [CharZero k] {A B : ℤ}
         hroot
       rw [ha, hr]
 
-/-- **Universal-Cover Path-Lifting Monodromy of `ellDivFinEt`**:
+/-- **Lattice-Quotient Covering Path-Lifting Monodromy of `ellDivFinEt`**:
 Transporting `ellDivFiberPt ... u₀ hz₁₀` (`(m : ℂ) * z₁₀ - u₀.1 ∈ Λ`) along the image
 `.of (δ.map ellCoverContMap)` of any homotopy class `δ : πpath u₀ u₁` in `EllUniformDomain`
 produces `ellDivFiberPt ... u₁` at the linearly shifted parameter
@@ -1424,7 +1424,7 @@ theorem point_map_toBaseChangePoint (E : WeierstrassCurve ℚ)
 (via complex conjugation `1 + gaussConj` and Northcott finiteness on `E(ℚ)`):
 
 For any `ℤ`-linearly independent tuple `Q : Fin r → E.toAffine.Point` on
-`E = shortWeierstrassCurve (A : ℚ) (B : ℚ)`, there exists an effective prime cutoff `L_mw : ℕ`
+`E = shortWeierstrassCurve (A : ℚ) (B : ℚ)`, there exists a finite prime cutoff `L_mw : ℕ`
 such that for every prime `ℓ ≥ L_mw` and every `c : Fin r → ZMod ℓ`, if
 `∑ i, (c i).val • map(Q i) ∈ ℓ • E(K_gauss)`, then `c = 0`. -/
 theorem exists_prime_cutoff_mod_ell_indep_K_gauss {A B : ℤ}
