@@ -140,14 +140,14 @@ theorem IsCompletelyPositive.coe_toCompletelyPositiveMap_linearMap [Fintype ι] 
     (hΦ.toCompletelyPositiveMap : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) = Φ :=
   rfl
 
-/-- Every Mathlib `CompletelyPositiveMap` between complex matrix algebras satisfies
-`IsCompletelyPositive`. -/
-theorem _root_.CompletelyPositiveMap.isCompletelyPositive [Fintype ι] [DecidableEq ι]
-    [Fintype κ] [DecidableEq κ] (ψ : Matrix ι ι ℂ →CP Matrix κ κ ℂ) :
-    IsCompletelyPositive (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) := by
-  intro n M hM
-  let M₀ : CStarMatrix (Fin n) (Fin n) (Matrix ι ι ℂ) :=
-    (cstarBlockStarAlgEquiv (Fin n) ι).symm M
+/-- Transport block positivity of a Mathlib `CompletelyPositiveMap` to `liftLeft α` for any finite
+ancilla index type `α`. -/
+theorem liftLeft_posSemidef_of_completelyPositiveMap {α : Type*} [Fintype α]
+    [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
+    (ψ : Matrix ι ι ℂ →CP Matrix κ κ ℂ)
+    {M : Matrix (α × ι) (α × ι) ℂ} (hM : M.PosSemidef) :
+    (liftLeft α (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) M).PosSemidef := by
+  let M₀ : CStarMatrix α α (Matrix ι ι ℂ) := (cstarBlockStarAlgEquiv α ι).symm M
   have hM₀ : 0 ≤ M₀ := by
     rw [cstarBlockStarAlgEquiv_nonneg_iff, StarAlgEquiv.apply_symm_apply]
     exact hM
@@ -158,13 +158,20 @@ theorem _root_.CompletelyPositiveMap.isCompletelyPositive [Fintype ι] [Decidabl
   rw [heq, cstarBlockStarAlgEquiv_map, StarAlgEquiv.apply_symm_apply] at hmap
   exact hmap
 
+/-- Every Mathlib `CompletelyPositiveMap` between complex matrix algebras satisfies
+`IsCompletelyPositive`. -/
+theorem isCompletelyPositive_of_completelyPositiveMap [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ] (ψ : Matrix ι ι ℂ →CP Matrix κ κ ℂ) :
+    IsCompletelyPositive (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) :=
+  fun _ _ hM => liftLeft_posSemidef_of_completelyPositiveMap ψ hM
+
 /-- Exact equivalence between `IsCompletelyPositive` and Mathlib's `CompletelyPositiveMap`. -/
 theorem isCompletelyPositive_iff_exists_completelyPositiveMap [Fintype ι] [DecidableEq ι]
     [Fintype κ] [DecidableEq κ] (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) :
     IsCompletelyPositive Φ ↔
       ∃ ψ : Matrix ι ι ℂ →CP Matrix κ κ ℂ, (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) = Φ :=
   ⟨fun hΦ => ⟨hΦ.toCompletelyPositiveMap, rfl⟩,
-    by rintro ⟨ψ, rfl⟩; exact ψ.isCompletelyPositive⟩
+    by rintro ⟨ψ, rfl⟩; exact isCompletelyPositive_of_completelyPositiveMap ψ⟩
 
 /-- Complete positivity lifts to any finite ancilla index type `α` in any universe, via Mathlib's
 `CompletelyPositiveMap.map_cstarMatrix_nonneg`. -/
@@ -173,16 +180,7 @@ theorem IsCompletelyPositive.liftLeft_posSemidef {α : Type*} [Fintype α] [Fint
     {M : Matrix (α × ι) (α × ι) ℂ} (hM : M.PosSemidef) :
     (liftLeft α Φ M).PosSemidef := by
   classical
-  let ψ : Matrix ι ι ℂ →CP Matrix κ κ ℂ := hΦ.toCompletelyPositiveMap
-  let M₀ : CStarMatrix α α (Matrix ι ι ℂ) := (cstarBlockStarAlgEquiv α ι).symm M
-  have hM₀ : 0 ≤ M₀ := by
-    rw [cstarBlockStarAlgEquiv_nonneg_iff, StarAlgEquiv.apply_symm_apply]
-    exact hM
-  have hmap : 0 ≤ M₀.map ψ := ψ.map_cstarMatrix_nonneg M₀ hM₀
-  rw [cstarBlockStarAlgEquiv_nonneg_iff] at hmap
-  have heq : M₀.map (ψ : Matrix ι ι ℂ → Matrix κ κ ℂ) = M₀.map Φ := rfl
-  rw [heq, cstarBlockStarAlgEquiv_map, StarAlgEquiv.apply_symm_apply] at hmap
-  exact hmap
+  exact liftLeft_posSemidef_of_completelyPositiveMap hΦ.toCompletelyPositiveMap hM
 
 /-- Every completely positive map is positive (via Mathlib's `OrderHomClass` on
 `CompletelyPositiveMap`). -/
@@ -535,17 +533,15 @@ noncomputable def ofCompletelyPositiveMap [DecidableEq ι] [DecidableEq κ]
     (htp : IsTracePreserving (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ)) :
     QuantumChannel ι κ where
   map := (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ)
-  cp := ψ.isCompletelyPositive
+  cp := isCompletelyPositive_of_completelyPositiveMap ψ
   tp := htp
 
 @[ext]
 theorem ext {Φ Ψ : QuantumChannel ι κ} (h : ∀ X, Φ X = Ψ X) : Φ = Ψ :=
   DFunLike.ext Φ Ψ h
 
-theorem isPositiveMap (Φ : QuantumChannel ι κ) : IsPositiveMap Φ.map := by
-  classical
-  intro X hX
-  exact Matrix.nonneg_iff_posSemidef.mp (map_nonneg Φ.toCompletelyPositiveMap hX.nonneg)
+theorem isPositiveMap (Φ : QuantumChannel ι κ) : IsPositiveMap Φ.map :=
+  Φ.cp.isPositiveMap
 
 theorem posSemidef (Φ : QuantumChannel ι κ) {X : Matrix ι ι ℂ} (hX : X.PosSemidef) :
     (Φ X).PosSemidef :=
