@@ -5,23 +5,27 @@ No new open-problem result is claimed.
 
 ## First interface: arithmetic descent
 
-- **ContinuousCohomology.lean** realizes continuous H¹ as the image of
-  locally constant Mathlib one-cocycles in Mathlib H¹. It reuses the
-  abstract inflation–restriction complex; the theorem here is exactness
-  after restricting to the continuous classes.
+- **ContinuousCohomology.lean** proves inflation–restriction on Mathlib's
+  native `continuousCohomology 1`, with its native induced maps. Its internal
+  comparison evaluates homogeneous cocycles at `(1, g)`, identifies boundaries,
+  and identifies the image with locally constant classes in abstract Mathlib
+  H¹. This lets the proof reuse Mathlib's abstract exact sequence without
+  exposing a separate continuous-cohomology model.
 - **GaloisPoints.lean** supplies the discrete coefficient module of
   nonsingular Mathlib Weierstrass points over the algebraic numbers,
   with the absolute Galois action from Core Arith. The point at infinity
   is preserved, and the base-field points identify with the invariants.
 - **Descent.lean** applies the continuous exact sequence to the actual
-  point module. Future Selmer local conditions can use this H¹ and
-  restrict along the existing local and global Galois maps.
+  point module. Future Selmer local conditions can use this H¹. No local
+  comparison, Kummer sequence, or Selmer exact sequence is claimed here.
 
 Classical reference: Brian Conrad, [Galois representations, Proposition
 0.107](https://math.stanford.edu/~conrad/252Page/handouts/galoisrep.pdf#page=49).
 The continuous coefficient action means each orbit map is locally
 constant when points have the discrete topology. No finiteness of that
-module is assumed. Quotient groups use the quotient topology.
+module is assumed. Quotient groups use the quotient topology. For the
+homogeneous and inhomogeneous formulas, see Neukirch–Schmidt–Wingberg,
+[*Cohomology of Number Fields*, Chapter I, §2](https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/NSW2.3.pdf#page=27).
 
 ## Agreed boundary for the modular side
 
