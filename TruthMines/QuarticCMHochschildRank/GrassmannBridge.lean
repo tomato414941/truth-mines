@@ -32,9 +32,6 @@ variable {K : Type*} [CommRing K] {N : ℕ}
 /-- Empty bitmask `∅` (all `false`). -/
 def emptyMask (N : ℕ) : BitMask N := fun _ => false
 
-/-- Full bitmask (all `true`). -/
-def fullMask (N : ℕ) : BitMask N := fun _ => true
-
 /-- Standard basis vector `e_s` at mask `s : BitMask N`. -/
 def grassBasis (K : Type*) [CommRing K] {N : ℕ} (s : BitMask N) : GrassmannSpace K N :=
   fun m => if m = s then 1 else 0

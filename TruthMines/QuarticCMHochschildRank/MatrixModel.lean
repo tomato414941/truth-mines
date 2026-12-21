@@ -93,7 +93,11 @@ def hankel (e : Entry K) : Matrix (Fin 2) (Fin 3 × Fin 5) K :=
   Matrix.of fun i j => e ⟨j.1.val + i.val + 1, by omega⟩ j.2
 
 /-- `4 × 6` pure weight-space block `kernelBase u e` over `K` obtained from Bhattacharjee–Bhattacharya
-Theorem 41 by rational row/column rescaling without adjoining fourth roots of `12 u`. -/
+Theorem 41 (`https://www.preprints.org/manuscript/202611.0672`) by diagonal row/column rescaling
+over `K` without adjoining fourth roots of `12 u`: in Theorem 41's normalized parameter
+`κ = (12 u)^(1/4)`, scaling rows by `(κ⁻¹, κ⁻², κ, 1)` and pure columns by
+`(1, κ⁻¹, κ⁻², 12 u κ², 12 u κ, 12 u)` clears all fractional powers of `12 u` while preserving rank
+over any field `K` with `12 u ≠ 0`. -/
 def kernelBase (u : K) (e : Entry K) : Matrix (Fin 4) (Fin 6) K :=
   !![ e 1 0, e 2 0, -e 3 0, 0, -6 * u, 0
     ; e 2 0, e 3 0, -e 4 0, -12 * u, 0, 0
@@ -104,8 +108,9 @@ def kernelBase (u : K) (e : Entry K) : Matrix (Fin 4) (Fin 6) K :=
 def mixCol (e : Entry K) (j : MixedCol) (i : Fin 2) : K :=
   hankel e i (j.1, j.2.succ)
 
-/-- Full `4 × 30` coupled weight-space block `kernelMatrix u e` combining `kernelBase u e` with
-two diagonal copies of the `12` mixed Hankel columns. -/
+/-- Full `4 × 30` coupled weight-space block `kernelMatrix u e` combining the `6` pure rescaled
+columns `kernelBase u e` with two diagonal copies `(mixCol e k, 0)` and `(0, mixCol e k)` of the
+`12` mixed Hankel columns (`6 + 12 + 12 = 30` columns). -/
 def kernelMatrix (u : K) (e : Entry K) : Matrix (Fin 4) BlockCol K :=
   Matrix.of fun i j => match j with
   | .inl k => kernelBase u e i k
@@ -117,9 +122,24 @@ def hasMix (e : Entry K) : Prop :=
   ∃ i j : Fin 4, e i.succ j.succ ≠ 0
 
 open Classical in
-/-- Weight-space rank sum `72 + 16 μ + 4(rk H₁ + rk H₂) + rk K₁ + rk K₂` from
-Bhattacharjee–Bhattacharya Theorem 41 (proved in `Main.lean` to equal the genuine exterior-algebra
-Hochschild contraction rank `hochschildContractionRank2 (quarticCMCharacter u v e)`). -/
+/-- Weight-space block-rank formula `72 + 16 μ + 4(rk H₁ + rk H₂) + rk K₁ + rk K₂`, proved in
+`hochschildContractionRank2_eq_contractionNumber` to equal the genuine exterior-algebra degree-2
+Hochschild contraction rank `hochschildContractionRank2 (quarticCMCharacter u v e)` whenever
+`u ≠ 0` and `v ≠ 0` in characteristic zero.
+
+In Bhattacharjee–Bhattacharya Theorem 41, the `15` general contraction-rank strata in `[80, 112]`
+are written as `64 + 16 μ + 4(ρ₁ + ρ₂) + R₁ + R₂`, where `64` counts the cross-place mixed block
+when `μ = 0` (`80` when `μ = 1`) and each local place rank decomposes as `R₁ = 4 + rk K₁`,
+`R₂ = 4 + rk K₂` (`4` independent pure Weil/polarization contraction directions per place, giving
+`64 + 4 + 4 = 72`; more precisely, `WeightBridge.lean` decomposes `120`-dimensional `HT²` into
+`inter02` of rank `48 + 16 μ`, two diagonal place blocks `diag0`, `diag1` of rank `6` each, and two
+coupled blocks `cross01`, `cross10` of ranks `6 + 2 rk H₁ + rk K₁` and `6 + 2 rk H₂ + rk K₂`,
+totaling `48 + 16 μ + 6 + 6 + 6 + 6 + 4(rk H₁ + rk H₂) + rk K₁ + rk K₂ = 72 + ...`, where each
+copy of `H_i` appears once in a pure cross sub-block of rank `2 rk H_i` and once with multiplicity
+`2` inside `cross`, contributing `4 rk H_i`). For rational characters (`Corollary 16(ii)`),
+the `9` rational numerical values (`10` profiles) are `{80, 88-lin, 88-exp, 94, 95, 96, 104, 110,
+111, 112}`, with `σ`-Hermitian Galois conjugacy `R₁ = R₂` ruling out the asymmetric values
+`95, 111`. -/
 def contractionNumber (u v : K) (e : Entry K) : ℕ :=
   72 + (if hasMix e then 16 else 0) +
     4 * ((hankel e).rank + (hankel e.transpose).rank) +

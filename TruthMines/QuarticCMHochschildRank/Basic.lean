@@ -6,7 +6,6 @@ public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.LinearAlgebra.CliffordAlgebra.Contraction
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.ExteriorAlgebra.Grading
-import Mathlib.Tactic.Linarith
 
 /-!
 # Exterior-Algebra Hochschild Contraction for Abelian Varieties of Quartic CM Weil Type
@@ -254,63 +253,5 @@ def quarticCMCharacter (u v : K) (e : Matrix (Fin 5) (Fin 5) K) :
   ∑ k ∈ Finset.range 9, quarticCMCharDeg u v e k
 
 end QuarticCMFieldCharacters
-
-section UniformMultiPlaceCMWeil
-
-variable {K : Type*} [CommRing K]
-
-/-- Multiplication in the quadratic extension `A[α]/(α² + s)` of a ring `A`. -/
-def quadExtMul {A : Type*} [Ring A] [Algebra K A] (s : K) (x y : A × A) : A × A :=
-  (x.1 * y.1 - s • (x.2 * y.2), x.1 * y.2 + x.2 * y.1)
-
-/-- General `(m, n)` place-`r` `(1, 1)` RM polarization form `θ_r(s_r)` on an abelian `2mn`-fold
-of CM degree `2m` and Weil multiplicity `2n` (`DolbeaultCohomology K (2 * m * n)`). -/
-def genPlaceTheta (m n : ℕ) (s : Fin m → K) (r : Fin m) :
-    DolbeaultCohomology K (2 * m * n) :=
-  ∑ a : Fin n,
-    let i₀ : Fin (2 * m * n) := ⟨2 * n * r.val + 2 * a.val, by
-      have hr := r.isLt; have ha := a.isLt; nlinarith⟩
-    let i₁ : Fin (2 * m * n) := ⟨2 * n * r.val + 2 * a.val + 1, by
-      have hr := r.isLt; have ha := a.isLt; nlinarith⟩
-    s r • (holGen i₀ * antiGen i₀) + (holGen i₁ * antiGen i₁)
-
-/-- Iterated product of `k` quadratic-extension elements `(1, 0), F₀, …, F_{k-1}` in
-`A[α]/(α² + s)`. -/
-def quadExtProd {A : Type*} [Ring A] [Algebra K A] (s : K) :
-    ∀ k : ℕ, (Fin k → A × A) → A × A
-  | 0, _ => (1, 0)
-  | k + 1, F => quadExtMul s (quadExtProd s k (fun j => F j.castSucc)) (F (Fin.last k))
-
-/-- General `(m, n)` place-`r` `(n, n)` rational `F`-Weil form `w_r(s_r)` in
-`DolbeaultCohomology K (2 * m * n)`, constructed as the `α`-component of the `n`-fold
-`K[α]/(α² + s_r)`-determinant product so that `genPlaceTheta m n s r * genPlaceWeil m n s r = 0`,
-and over any characteristic-zero field `(genPlaceWeil m n s r) ^ 2 ≠ 0` whenever `n ≥ 1` and
-`s r ≠ 0`. -/
-def genPlaceWeil (m n : ℕ) (s : Fin m → K) (r : Fin m) :
-    DolbeaultCohomology K (2 * m * n) :=
-  (quadExtProd (s r) n fun a : Fin n =>
-    let i₀ : Fin (2 * m * n) := ⟨2 * n * r.val + 2 * a.val, by
-      have hr := r.isLt; have ha := a.isLt; nlinarith⟩
-    let i₁ : Fin (2 * m * n) := ⟨2 * n * r.val + 2 * a.val + 1, by
-      have hr := r.isLt; have ha := a.isLt; nlinarith⟩
-    let a₀ := holGen (K := K) i₀
-    let a₁ := holGen (K := K) i₁
-    let b₀ := antiGen (K := K) i₀
-    let b₁ := antiGen (K := K) i₁
-    ((s r ^ 2) • (a₀ * b₀) - s r • (a₁ * b₁), s r • (a₀ * b₁ + a₁ * b₀))).2
-
-/-- General `(m, n)` degree-`(k, k)` character `γ_k = P_k(θ₀, …, θ_{m-1}) + δ_{k, n} ∑_r w_r` on
-`DolbeaultCohomology K (2 * m * n)` for an arbitrary RM-divisor polynomial `P` together with the
-sum of `m` place Weil forms. -/
-def multiPlaceCMCharDeg (m n : ℕ) (s : Fin m → K)
-    (polyCoeff : (Fin m → Fin (2 * n + 1)) → K) (k : ℕ) :
-    DolbeaultCohomology K (2 * m * n) :=
-  (∑ d : Fin m → Fin (2 * n + 1),
-    if (∑ r : Fin m, (d r).val) = k then
-      polyCoeff d • (List.ofFn fun r : Fin m => genPlaceTheta m n s r ^ (d r).val).prod
-    else 0) +
-  (if k = n then ∑ r : Fin m, genPlaceWeil m n s r else 0)
-
-end UniformMultiPlaceCMWeil
 
 end TruthMines.QuarticCMHochschildRank
