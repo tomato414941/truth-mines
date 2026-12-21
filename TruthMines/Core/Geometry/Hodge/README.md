@@ -131,16 +131,23 @@ degree 2n-k. The form is the imaginary part of the Hermitian inner product,
 written in any orthonormal frame, and the action does not depend on the
 choice of that frame.
 
+For different flat metrics on one fixed torus, choose a complex frame
+for each metric and use the basis-parametrized theorem
+TorusLefschetz.torusHardLefschetz. Each frame determines the metric for
+which it is orthonormal; the ambient norm, lattice, and cohomology type
+stay fixed. Orthonormal-frame independence compares frames for the
+same metric, not arbitrary Kähler classes.
+
 The proof descends smooth wedge multiplication to the closed-modulo-exact
 quotient, then uses the unique translation-invariant representatives and
 Mathlib's basis of exterior powers. The product on smooth forms is the
 ordinary two-form shuffle product. No comparison to singular or algebraic
 cohomology, polarization of the torus, or extension to non-flat metrics is
-assumed or asserted.
+assumed or asserted. The primitive decomposition is not proved here.
 
 Reference: [Arapura, Algebraic Geometry over the Complex Numbers,
-Theorem 13.1.1](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=54),
-in the case of compact complex tori with flat metrics. Related formal
+Theorem 13.1.1](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=49),
+its complementary-degree isomorphism for compact complex tori with flat metrics. Related formal
 linear algebra appears in [the Markman/Weil-classes development](https://github.com/vltanh/lean4-markman25-hodge-abelian-fourfolds/blob/main/WeilClasses/AbelianVariety/Lemmas.lean);
 that work treats wedge powers in an exterior algebra model rather than the
 smooth de Rham quotient used here.
