@@ -21,7 +21,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
-open MeasureTheory Set Finset Matrix
+open _root_.MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
 
 /-- The special unitary gauge group `SU(N)` of `N × N` complex unitary matrices of determinant `1`. -/
