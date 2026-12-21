@@ -121,9 +121,8 @@ structure Alternative (A : Oracle) (R : Shape) {X : Shape} (K : Lang X) where
   works : ∀ n, ¬ ready n () → Rare 16 (misses K test n)
 
 theorem alternative (H : TwoToOne A) (hk : NP A X K)
-    (C : Shape → Prop) (trials : ∀ {p : Bound} {b : Lang (.idx p)},
-      PH A (.idx p) b → ∃ R, C R ∧ Nonempty (Trial A R b)) :
-    ∃ R, C R ∧ Nonempty (Alternative A R K) := by
+    (trials : AllTrials A) :
+    ∃ R, Fair R ∧ Nonempty (Alternative A R K) := by
   obtain ⟨d⟩ := decoder H hk hk
   have ph : PH A X (gap K d.refute) := hk.ph.neg.both d.short.ph.neg
   obtain ⟨β,hβ,f⟩ := ph.flag
@@ -155,19 +154,6 @@ theorem alternative (H : TwoToOne A) (hk : NP A X K)
     rcases f n with ⟨b,_⟩ | ⟨b,w⟩
     · exact .inl ⟨b,fun v => hx (d.checked n _ x v)⟩
     · exact .inr ⟨b,byContradiction (fun r => w ⟨x,hx,r⟩)⟩
-
-theorem One.perfect {L : Lang X} (h : One A X L) : Nonempty (Trial A .unit L) := by
-  obtain ⟨s,q,hs,hq,e⟩ := h
-  let T : Lang (X ⊗ₛ .unit ⊗ₛ .bit) := fun n u => u.2.2 ↔ L n u.1
-  have ht : One A _ T := by
-    have b : P A (X ⊗ₛ .unit ⊗ₛ .bit) (fun _ t => t.2.2) := .snd (.snd .arg)
-    refine ⟨_,_,b.iff hs.lift,hq.lift,fun n u => ?_⟩
-    unfold T
-    rw [e]
-    have swap (a b c : Prop) : (a ↔ (b ↔ c)) ↔ ((a ↔ b) ↔ c) := by tauto
-    exact swap _ _ _
-  exact ⟨T,ht,fun _ _ _ _ g => g,fun n x =>
-    Rare.never (fun _ h => h ⟨L n x,Iff.rfl⟩)⟩
 
 end
 end TruthMines.OneQuery

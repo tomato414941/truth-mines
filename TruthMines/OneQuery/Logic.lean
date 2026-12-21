@@ -15,9 +15,6 @@ open Classical
 
 variable {A : Oracle} {X Y Z : Shape} {p : Bound}
 
-@[simp] theorem compl_compl {L : Lang X} : compl (compl L) = L :=
-  funext fun _ => funext fun _ => propext not_not
-
 theorem NP.congr {L K : Lang X} (h : NP A X L) (e : ∀ n x, L n x ↔ K n x) : NP A X K :=
   (show L = K from funext fun n => funext fun x => propext (e n x)) ▸ h
 
@@ -140,10 +137,6 @@ theorem level_collapse (h : ∀ {U : Shape} {L : Lang U},
   | basic b => exact b.np.one.level
   | neg _ i => exact h i
   | ex _ i => exact i.ex
-
-theorem flat_of_level (h : ∀ {U : Shape} {L : Lang U}, LevelTwo A U L → One A U L) :
-    Flat A :=
-  fun {_ _} g => h (level_collapse (fun e => (h e).neg.level) g)
 
 end
 end TruthMines.OneQuery

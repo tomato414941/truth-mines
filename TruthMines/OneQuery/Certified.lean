@@ -24,7 +24,7 @@ theorem certified (H : TwoToOne A) (T : AllTrials A) {L : Lang X} (h : PH A X L)
   obtain ⟨R,hr,⟨z⟩⟩ := T h
   obtain ⟨s,q,hs,hq,e⟩ := z.one
   let Y := X ⊗ₛ R ⊗ₛ .bit
-  obtain ⟨J,hj,⟨a⟩⟩ := alternative H hq Fair (fun hβ => T hβ)
+  obtain ⟨J,hj,⟨a⟩⟩ := alternative H hq T
   obtain ⟨d⟩ := decoder H a.flag hq
   obtain ⟨W,v,hv,eq⟩ := d.short
   let valid : Lang W := fun n w => v n ((),w)

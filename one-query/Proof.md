@@ -13,23 +13,19 @@ $$
  L=N\ \cup\ C\ \cup\ \{x:1^{|x|}\in U,\ x\in D\}.                    \tag{1}
 $$
 On lengths in $U$, $D$ agrees with $L$. Thus $L$ is the union of an NP language and a **strict** $\mathrm{coRP}/1$ language. With either advice bit the randomized machine has one-sided bounded error for a well-defined language.
-2. Each language in $\mathrm{PH}$ is decidable by a deterministic polynomial-time machine with NP access that makes at most **one additional query to an ordinary BPP language**. The BPP query, when used, consists of the input and a certificate depending only on its length. All incorrect certificates and malformed questions have a deterministic answer.
-3. In particular the following are equivalent in this world.
+2. For each $L\in\mathrm{PH}$ there are a one-query language $F$, a polynomial-time certificate test $v(1^n,w)$ with a polynomial bound on $|w|$, and an ordinary BPP language $B$ such that $B(x,w)$ holds exactly when $v(1^{|x|},w)$ and $x\in L$. On lengths where no certificate exists, $F$ agrees with $L$. Thus a deterministic polynomial-time machine with NP access can use at most **one additional query to an ordinary BPP language**. Its certificate, when used, depends only on the input length.
+3. In particular,
 $$
-\begin{aligned}
- &\mathrm{PH}=Q_1,\\
- &\mathrm{BPP}\subseteq\Delta,\\
- &\mathrm{coRP}\subseteq\mathrm{NP}/O(\log n).
-\end{aligned}                                                       \tag{2}
+ \mathrm{PH}=Q_1 \qquad\Longleftrightarrow\qquad \mathrm{BPP}\subseteq Q_1 . \tag{2}
 $$
 
-The first conclusion answers [Buhrman and Fortnow, Section 6, Question 3][BF] in relativized worlds. The latter conclusions concern their Question 1. They identify what would suffice for a flat collapse and do not assert that the flat collapse holds relative to every oracle. In particular an oracle counterexample would have to put an ordinary bounded-error language outside $\Delta$ and a one-sided language outside NP with logarithmic advice.
+The first conclusion answers [Buhrman and Fortnow, Section 6, Question 3][BF] in relativized worlds. The other two address their Question 1. An oracle counterexample to flat collapse must place an ordinary bounded-error language outside $Q_1$. Whether flat collapse holds in every such world remains open. The Lean statement uses the certificate formulation in item 2 and $Q_1$ in item 3. Prefix search for a certificate and the identification $\Delta=Q_1$ by [Buhrman and Fortnow, Theorem 5.3][BF] are paper arguments.
 
 [Selvam][S] reduced the flat collapse to the containment of MA in $Q_1$, also giving a reduction involving a promise version of $\mathrm{MA}\cap\mathrm{coMA}$. His discussion asks about the role of BPP. A [December 2026 manuscript][F] proves the flat collapse without an oracle, hence also gives stronger deterministic advice in that setting. Its [discussion of relativization][Open] identifies a step which uses the absence of a background oracle and leaves the oracle question open. We use its gap decoder, its idea of sampling gaps and the [canonical vector of advice bits][Vec]. The new step is to make a randomized procedure available on a **certified set of lengths**, then recover the certificate on the particular inputs which would otherwise require advice. The acceptance behavior for the wrong bit matters here.
 
-The [Lean theorem](../TruthMines/OneQuery/Result.lean) proves these statements using uniform polynomial register programs. Its criterion uses $Q_1$ in place of $\Delta$, which is equivalent under the hypothesis. The [guide to the formalization](../TruthMines/OneQuery/README.md) gives the paper comparison with ordinary machines. The formal proof derives the required simulations from the two-query premise itself.
+The [Lean theorem](../TruthMines/OneQuery/Result.lean) uses uniform polynomial register programs. The [guide to the formalization](../TruthMines/OneQuery/README.md) gives the paper comparison with ordinary machines. The formal proof derives the required simulations from the two-query premise itself.
 
-More precisely, Fortnow's [win-win lemma][Win] can return a high circuit complexity truth table in order to derandomize. The proof asks a circuit of size below $h$ to check a verifier which, with an oracle, may use addresses of length polynomial in $h$ exceeding that size. We leave this step open. Instead, Section 3 represents the events of a zero-error calculation by signed questions. Failure to certify its output on even one bit gives a reliable **randomized** search at that scale. Section 4 uses a second application of the gap decoder on a longer padded copy of the input to check a certificate that this search is reliable. This guarantees total bounded error without constructing a hard truth table.
+More precisely, Fortnow's [win-win lemma][Win] can return a high circuit complexity truth table in order to derandomize. The proof asks a circuit of size below $h$ to check a verifier which, with an oracle, may use addresses of length polynomial in $h$ exceeding that size. Fortnow [writes][Open] “we leave the relativized question open.” Section 3 represents the events of a zero-error calculation by signed questions. Failure to certify its output on even one bit gives a reliable **randomized** search at that scale. Section 4 uses a second application of the gap decoder on a longer padded copy of the input to check a certificate that this search is reliable. This guarantees total bounded error without constructing a hard truth table.
 
 ## 2. Ingredients and conventions
 
@@ -107,19 +103,15 @@ The use of two different paddings is essential. The small scale controls the inp
 
 For $L\in\mathrm{coNP}$ take a polynomial-time reduction of its complement to $K$ and a scale $m=m(|x|)$ bounding the output lengths. Apply (5). Membership of $1^n$ in $U$ means that $e_{m(n)}$ is a gap. This is coNP since both types of certificate for the contrary are NP. The machine using one bit can run $D$ with bit one and $C$ with bit zero. Each setting defines a total coRP language. On the chosen advice its union with $N$ is $L$. Neither a certificate nor a random seed is part of that bit.
 
-## 5. Two criteria for a flat collapse
+## 5. The ordinary BPP criterion for a flat collapse
 
-For the first criterion take any PH language $L$. Fix its zero-error NP-oracle computation $Z$, with failure probability at most $1/16$. Choose a polynomial scale $m=m(|x|)$ covering its complete-language queries on every tape.
+Take any PH language $L$. Fix its zero-error NP-oracle computation $Z$, with failure probability at most $1/16$. Choose a polynomial scale $m=m(|x|)$ covering its complete-language queries on every tape.
 
-Case I admits an NP test for a successful computation giving output one. Guess the coins and the transcript, checking positive answers by witnesses and negative answers by Section 3. A successful tape exists and cannot give a wrong answer. In case III use the same simulation with $V(e_m,\cdot)$ to answer queries directly. Existence of an accepting tape is again an NP predicate. A deterministic machine with NP access can distinguish all three cases by testing $e_m,h_m$.
+Case I admits an NP test for a successful computation giving output one. Guess the coins and the transcript, checking positive answers by witnesses and negative answers by Section 3. A successful tape exists and cannot give a wrong answer. In case III use the same simulation with $V(e_m,\cdot)$ to answer queries directly. Existence of an accepting tape is again an NP predicate. A deterministic machine with NP access can distinguish all three cases by testing $e_m,h_m$. In the certificate formulation, the fallback $F$ accepts on the union of the case I and case III accepting tests, each conjoined with the corresponding case condition. It lies in $Q_1$ by the hypothesis, since only a fixed number of signed tests need to be combined.
 
-In case II find a witness $w$ for $h_m$ by ordinary prefix search with an NP oracle, a computation depending on the length alone. Use the following **ordinary BPP** language on $(x,w)$. Reject if the witness is invalid or the format incorrect. Otherwise run $Z$ on independent coins and use one shared tape of $S_m$ to answer all its queries, treating failure of $Z$ as rejection. By (4) and the guarantee of $Z$, the error is at most $2/16$. This holds for every valid witness. The invalid case is deterministic. If BPP is in $\Delta$, the whole computation is in $\Delta=Q_1$. The converse follows from $\mathrm{BPP}\subseteq\mathrm{PH}$.
+In case II find a witness $w$ for $h_m$ by ordinary prefix search with an NP oracle, a computation depending on the length alone. Use the following **ordinary BPP** language on $(x,w)$. Reject if the witness is invalid or the format incorrect. Otherwise run $Z$ on independent coins and use one shared tape of $S_m$ to answer all its queries, treating failure of $Z$ as rejection. By (4) and the guarantee of $Z$, the error is at most $2/16$. Use a padded encoding so that all valid certificates at one scale have the same length. The error bound holds for every valid witness. The invalid case is deterministic. If BPP is in $\Delta$, the whole computation is in $\Delta=Q_1$. The converse follows from $\mathrm{BPP}\subseteq\mathrm{PH}$.
 
 One can also avoid the prefix search in the implication from $\mathrm{BPP}\subseteq Q_1$. Write the BPP test as a signed question on $(x,w)$. Ask whether any valid witness has a positive question. If yes, ask whether there is such a witness with sign zero. Otherwise ask whether any valid witness has sign one. In case II at least one valid witness exists and all give the same answer. Thus this is a two-query procedure within the case. The hypothesis also compresses the fixed outer choice of cases by working up the query tree.
-
-The second criterion is a corollary of the strict split. Suppose $\mathrm{coRP}\subseteq\mathrm{NP}/O(\log n)$. Equation (1) gives $\mathrm{coNP}\subseteq\mathrm{NP}/O(\log n)$ by combining the advice and taking a union. This is the step that reduces the advice premise to coRP. The implication from logarithmic advice for coNP to $\mathrm{PH}\subseteq\Delta$ is known from [Buhrman, Chang and Fortnow, Section 5][Log]. We recall the argument to make the role of the oracle explicit. At a fixed length, list all polynomially many candidate advice strings for the NP verifier for the complement of $K$. Ask an NP question for each, discarding it if some positive $K$ instance has both a witness and an alleged negative certificate under that advice. Every survivor is sound and some survivor is complete. A bounded existential projection of a negative $K$ test is now one NP question using the surviving list, with all queries padded to a common length. Hence $\Sigma_2^p\subseteq\Delta$, and the standard collapse of PH at level two gives $\mathrm{PH}=\Delta$.
-
-Conversely, if $\mathrm{PH}=Q_1$, then $\mathrm{PH}\subseteq\mathrm{DP}$, since a signed question $p\oplus q$ with $p\in\mathrm P$ and $q\in\mathrm{NP}$ is $(p\vee q)\setminus(p\wedge q)$. By [Buhrman, Chang and Fortnow][BCF] this implies $\mathrm{coNP}\subseteq\mathrm{NP}/1$. Alternatively, in Section 3 replace the zero-error bit procedures for $\beta_m$ by deterministic one-query procedures. Use one bit to select the full-record verifier if all questions are certified, or the deterministic search using all their gap candidates otherwise. This gives the same advice bound directly. In particular the logarithmic condition in (2) can be replaced by one bit.
 
 ## 6. Checking relativization of the randomized step
 
@@ -148,7 +140,6 @@ A language of the form $\exists y\, [z(x,y)\notin K]$ can be decided with this z
 * [Cai, *S₂ᵖ ⊆ ZPPᴺᴾ*][Cai] and [a discussion of relativization][RC].
 * [Selvam, *The Two Queries Assumption and Arthur-Merlin Classes*, especially the concluding questions][S], also [the conference paper][SJ].
 * [Fortnow, *If Two Queries Equal One, the Polynomial Hierarchy Collapses to One Query*][F], especially [gap decoding][Gap], [sampling][Sample] and the [unrelativized answer to Question 3][U].
-* [Buhrman, Chang and Fortnow, *One Bit of Advice*][BCF].
 
 [BF]: https://lance.fortnow.com/papers/files/queries.pdf#page=9
 [BFJ]: https://doi.org/10.1006/jcss.1999.1647
@@ -164,5 +155,3 @@ A language of the form $\exists y\, [z(x,y)\notin K]$ can be decided with this z
 [Vec]: https://github.com/fortnow/AI-Papers/blob/5c54d724db924b01d8cd08f51f77868ed8695ed6/two-queries-collapse.tex#L655-L687
 [Open]: https://github.com/fortnow/AI-Papers/blob/5c54d724db924b01d8cd08f51f77868ed8695ed6/two-queries-collapse.tex#L862-L866
 [Win]: https://github.com/fortnow/AI-Papers/blob/5c54d724db924b01d8cd08f51f77868ed8695ed6/two-queries-collapse.tex#L375-L395
-[BCF]: https://lance.fortnow.com/papers/files/np1.pdf
-[Log]: https://userpages.cs.umbc.edu/chang/papers/np1/np1.pdf#page=11

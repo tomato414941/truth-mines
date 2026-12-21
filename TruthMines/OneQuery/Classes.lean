@@ -85,9 +85,5 @@ def Certified (A : Oracle) (X : Shape) (L : Lang X) :=
     (∀ n x w, B n (x,w) ↔ v n w ∧ L n x) ∧
     (∀ n, (¬ ∃ w, v n w) → ∀ x, F n x ↔ L n x)
 
-def LogAdvice (A : Oracle) (X : Shape) (L : Lang X) :=
-  ∃ (p : Bound) (V : Lang (X ⊗ₛ .idx p)), NP A (X ⊗ₛ .idx p) V ∧
-    ∀ n, ∃ i : Ix p n, ∀ x, L n x ↔ V n (x,i)
-
 end
 end TruthMines.OneQuery

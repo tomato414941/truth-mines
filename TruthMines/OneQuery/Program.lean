@@ -67,16 +67,9 @@ inductive Poly (A : Oracle) : (X Y : Shape) → Map X Y → Prop where
     Poly A (X ⊗ₛ .idx p) .bit f → Poly A X .bit (fun n x => ∀ i : Ix p n, f n (x,i))
   | any {X p} {f : Lang (X ⊗ₛ .idx p)} :
     Poly A (X ⊗ₛ .idx p) .bit f → Poly A X .bit (fun n x => ∃ i : Ix p n, f n (x,i))
-  | start {p X} : Poly A X (.idx p) (fun n _ => first p n)
   | lt {X p q} {i : Map X (.idx p)} {j : Map X (.idx q)} :
     Poly A X (.idx p) i → Poly A X (.idx q) j →
     Poly A X .bit (fun n x => (i n x).val < (j n x).val)
-  | left {X p} (q) {i : Map X (.idx p)} :
-    Poly A X (.idx p) i →
-    Poly A X (.idx (p + q)) (fun n x => Fin.castAdd (q.val n) (i n x))
-  | right {X q} (p) {i : Map X (.idx q)} :
-    Poly A X (.idx q) i →
-    Poly A X (.idx (p + q)) (fun n x => Fin.natAdd (p.val n) (i n x))
   | splitIndex (p q : Bound) :
     Poly A (.idx (p*q)) (.idx p ⊗ₛ .idx q)
       (fun n i => (finProdFinEquiv (m := p.val n) (n := q.val n)).symm i)

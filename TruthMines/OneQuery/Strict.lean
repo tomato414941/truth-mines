@@ -23,7 +23,7 @@ theorem strict (H : TwoToOne A) (T : AllTrials A) {L : Lang X} (h : CoNP A X L) 
     Split A X L := by
   let K := compl L
   have hk : NP A X K := h
-  obtain ⟨R,hr,⟨a⟩⟩ := alternative H hk Fair (fun hβ => T hβ)
+  obtain ⟨R,hr,⟨a⟩⟩ := alternative H hk T
   obtain ⟨d⟩ := decoder H a.flag hk
   obtain ⟨g⟩ := decoder H hk d.short
   let U := gap a.ready d.refute
