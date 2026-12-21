@@ -4,24 +4,20 @@ public import Mathlib.Algebra.Polynomial.Roots
 public import TruthMines.BlackHoleUniqueness.DistortedExtremalKerrPolarCharts
 
 /-!
-# Pairwise Non-Analytic Marked Killing-Horizon Non-Isometry of Distorted Extremal Kerr
+# Supporting Marked Killing-Pair Obstruction and Extremal Kerr Coordinate Bridges
 
-Proves `distortedExtremalKerr_not_marked_isometric` using purely smooth (`C^∞`, non-analytic) finite-order
-differential invariants of the marked Killing pair `(∂_v, ∂_φ)`:
+Provides two internal building blocks used by `UnmarkedNonIsometry.lean` and `Main.lean`:
 
-1. **Weyl–Papapetrou Killing Gram determinant (`dek_killing_gram_det`)**:
-   Everywhere on `distortedExtremalKerrDomain4 a₀ N q`,
-   `G_{00} G_{33} - G_{03}² = -4 a₀⁴ r² (1 - y²)` independently of all multipoles `q₂, …, q_N`.
-2. **Horizon locking and oriented Jacobian fixing**:
-   Any local `C^∞` oriented stationary-axisymmetric marked isometry `ψ` preserves
-   `(G_{00}, G_{03}, G_{33})`, hence preserves `r² (1 - y²)`, maps `{r = 0} ∩ U₁` into `{r̃ = 0}`,
-   and satisfies `(ψ x) 2 = x 2` and `∂_r (ψ_1)(x) = +1` at every off-equatorial horizon point
-   `x ∈ U₁ ∩ nhekHorizon4` (`x 2 ≠ 0`) by orientation (`det(Dψ) > 0`).
-3. **Order-`m` Killing Gram obstruction (`dekNonIsomPoly`)**:
-   At the first differing multipole `m = min {n ∈ [2, N] | q_n ≠ q'_n}`, smooth 2D segment
-   factorization of `(r² (1 - y²), G_{33}, G_{03} / r)` forces `(dekNonIsomPoly m).eval y₁ = 0` at
-   every off-equatorial horizon point `y₁` near `x₀ 2`, contradicting `(dekNonIsomPoly m)'(1) =
-   2m + 4 > 0` (finitely many roots in `ℝ`). No real-analyticity of `ψ` or of the spacetime is assumed.
+1. **Marked Killing-pair Gram obstruction (`distortedExtremalKerr_not_marked_isometric`)**:
+   After `UnmarkedNonIsometry.lean` upgrades any unmarked `C²` local isometry to `C^∞` and locks
+   the Killing frame `(∂_v, ∂_φ)` via Weyl-curvature trace invariants, this module rules out
+   oriented marked local isometries using the universal Killing 2-plane Gram determinant
+   `G_{00} G_{33} - G_{03}² = -4 a₀⁴ r² (1 - y²)` and the order-`m` polynomial root obstruction
+   `dekNonIsomPoly m` at the first differing multipole `m ∈ [2, N]`.
+2. **Zero-multipole bridges to textbook extremal Kerr**:
+   Identifies the `q = 0` cylindrical metric with standard ingoing Eddington–Finkelstein extremal
+   Kerr (`extremalKerrMetric4_eq_pullback_standardIngoingEF`) and exterior Boyer–Lindquist extremal
+   Kerr (`boyerLindquistExtremalKerrMetric4_eq_pullback_standardIngoingEF`).
 -/
 
 @[expose] public section

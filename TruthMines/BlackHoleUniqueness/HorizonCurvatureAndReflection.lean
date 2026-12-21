@@ -977,7 +977,6 @@ theorem dek_curvatureTrace_horizon_eq_kerr (m : ℕ) {a₀ : ℝ} (ha₀ : 0 < a
       linarith
     have hvac₁ := satisfiesEinsteinVacuum4_distortedExtremalKerr ha₀ N q
     have hvac₀ := satisfiesEinsteinVacuum4_distortedExtremalKerr ha₀ 2 (fun _ => 0)
-    have hvac_nhek := satisfiesEinsteinVacuum4_nhekMetric4 ha₀
     have hdet_scaled : ∀ (N' : ℕ) (q' : ℕ → ℝ),
         (∀ u : Vec4, |u 1| < r_star → |u 2| < 1 → u ∈ distortedExtremalKerrDomain4 a₀ N' q') →
         SatisfiesEinsteinVacuum4 (distortedExtremalKerrMetric4 a₀ N' q')
@@ -986,7 +985,7 @@ theorem dek_curvatureTrace_horizon_eq_kerr (m : ℕ) {a₀ : ℝ} (ha₀ : 0 < a
       intro N' q' hcol' hvac' p hp
       by_cases hs0 : p.1 = 0
       · rw [hs0, dekScaledMetric4_zero (ne_of_gt ha₀)]
-        exact ne_of_lt (hvac_nhek.lorentzian p.2 hp.2.2).det_neg
+        exact ne_of_lt (det_nhekMetric4_neg ha₀ hp.2.2)
       · rw [dekScaledMetric4_eq_pullback a₀ N' q' hs0]
         unfold pullbackSym2_4
         rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose,
@@ -1837,24 +1836,5 @@ lemma mapsTo_equatorialReflect4_dekDomain (a₀ : ℝ) (N : ℕ) (q : ℕ → �
   have hBs := (dekBlocks_parityFlip a₀ N q (x 1) (x 2)).2.2.1
   rw [dekBs_eq_distortedExtremalKerrB, dekBs_eq_distortedExtremalKerrB] at hBs
   simpa [equatorialReflect4, hBs] using hB
-
-/-- Global orientation-reversing `C^∞` unmarked isometry between `(a₀, N, q)` and
-`(a₀, N, parityFlipMultipoles q)` (`det(Dψ) = -1`), witnessing the parity
-dichotomy `(∃ n ∈ Icc 2 N, q n ≠ q' n) ∧ (∃ n ∈ Icc 2 N, q n ≠ (-1)^n q'_n)`. -/
-theorem isLocalIsometry4_equatorialReflect4_dek {a₀ : ℝ} (ha₀ : 0 < a₀) (N : ℕ) (q : ℕ → ℝ) :
-    IsLocalIsometry4 (⊤ : ℕ∞)
-      (distortedExtremalKerrMetric4 a₀ N q)
-      (distortedExtremalKerrMetric4 a₀ N (parityFlipMultipoles q))
-      (distortedExtremalKerrDomain4 a₀ N q)
-      (distortedExtremalKerrDomain4 a₀ N (parityFlipMultipoles q))
-      equatorialReflect4 where
-  isOpen_src := (satisfiesEinsteinVacuum4_distortedExtremalKerr ha₀ N q).isOpen_domain
-  isOpen_dst :=
-    (satisfiesEinsteinVacuum4_distortedExtremalKerr ha₀ N (parityFlipMultipoles q)).isOpen_domain
-  contDiff := contDiff_equatorialReflect4.contDiffOn
-  mapsTo := mapsTo_equatorialReflect4_dekDomain a₀ N q
-  jacobian_det_ne_zero := fun x _ => by rw [det_jacobianMat4_equatorialReflect4]; norm_num
-  pullback_metric := fun x _ => equatorialReflect4_pullback_dek a₀ N q x
-
 
 end TruthMines.BlackHoleUniqueness

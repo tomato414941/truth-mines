@@ -6,9 +6,10 @@ public import TruthMines.BlackHoleUniqueness.HorizonJetAgreement
 # Local Non-Uniqueness and Finite-Jet Non-Determination of 4D Pure-Vacuum Spacetimes Containing an Extremal Kerr Killing Horizon
 
 Main entry point for `TruthMines.BlackHoleUniqueness`, answering in the negative the local vacuum
-uniqueness question posed by J. Lucietti (*Gen. Relativ. Gravit.* **58**:79, July 2026, closing
-paragraph: *"is the extremal Kerr black hole solution the unique vacuum spacetime that contains an
-extremal Kerr Killing horizon?"*) and establishing the four-dimensional `Λ = 0` (`A = -1 < 0`)
+uniqueness question posed by J. Lucietti (*Gen. Relativ. Gravit.* **58**, no. 7, Paper No. 79,
+6 pp., July 2026, p. 6, closing paragraph: *"is the extremal Kerr black hole solution the unique
+vacuum spacetime that contains an extremal Kerr Killing horizon?"*; cf. Y. Huang, J. Li, and
+X.-P. Zhu, `arXiv:2611.03766v1`, §3) and establishing the four-dimensional `Λ = 0` (`A = -1 < 0`)
 counterpart to the `Λ > 0` (`A > 0`) finite transverse-jet determination and local rigidity theorems
 of D. Katona and J. Lucietti (*Lett. Math. Phys.* **114**:18, 2024, `arXiv:2309.04238`) and Y. Zhou
 (`arXiv:2611.11495v2`, Dec 2026, Theorems 1.1, 5.1, and 6.1).
@@ -26,7 +27,7 @@ and odd multipoles simultaneously):
    Einstein equations (`SatisfiesEinsteinVacuum4`), admits `{z 1 = 0}` as a smooth degenerate
    (`κ = 0`) Killing horizon (`IsDegenerateKillingHorizon4`), pulls back the cylindrical Weyl–Ernst
    metric away from the poles, and glues across `{X² + Y² ≠ 0}` via `stereoTransition4`.
-2. **Zero-multipole identification with textbook extremal Kerr**:
+2. **Supporting zero-multipole identification with textbook extremal Kerr**:
    When `q` vanishes on `Finset.Icc 2 N`, `distortedExtremalKerrPolarMetric4 b a₀ N q` and its
    regular polar domain coincide with `extremalKerrPolarMetric4 b a₀` and
    `extremalKerrPolarDomain4 b a₀`, whose cylindrical restriction pulls back textbook ingoing
@@ -63,9 +64,12 @@ and odd multipoles simultaneously):
      an extremal Kerr Killing horizon and matching extremal Kerr in all `C^k` 4D spacetime metric
      jets across `S²`, which are pairwise locally `C²`-non-isometric (within their regular polar
      domains) around every horizon point of `S²` modulo the equatorial `ℤ₂` parity flip
-     `q_n ↦ (-1)^n q_n`, and every nonzero member (`q' = 0`) is locally `C²`-non-isometric to
-     `extremalKerrPolarMetric4 b₂ a₀` on `extremalKerrPolarDomain4 b₂ a₀` around every horizon
-     point of `S²`.
+     `q_n ↦ (-1)^n q_n` (for example, pairwise locally `C²`-non-isometric on the fundamental domain
+     where either all odd-index coefficients in `[k + 3, N]` vanish or the smallest odd index
+     `n ∈ [k + 3, N]` with `q n ≠ 0` satisfies `q n > 0`), while every nonzero member
+     (`∃ n ∈ Finset.Icc 2 N, q n ≠ 0`, taking `q' = 0`) admits no unmarked local `C²` isometry
+     around any horizon point of `S²` into `extremalKerrPolarDomain4 b₂ a₀` equipped with
+     `extremalKerrPolarMetric4 b₂ a₀`.
 -/
 
 @[expose] public section
@@ -126,12 +130,6 @@ theorem extremal_kerr_horizon_local_vacuum_nonuniqueness
           (distortedExtremalKerrPolarDomain4 b a₀ N q)
           (distortedExtremalKerrPolarDomain4 (!b) a₀ N (parityFlipMultipoles q))
           id) ∧
-      IsLocalIsometry4 (⊤ : ℕ∞)
-        (distortedExtremalKerrMetric4 a₀ N q)
-        (distortedExtremalKerrMetric4 a₀ N (parityFlipMultipoles q))
-        (distortedExtremalKerrDomain4 a₀ N q)
-        (distortedExtremalKerrDomain4 a₀ N (parityFlipMultipoles q))
-        equatorialReflect4 ∧
       (∀ (b : Bool) {m : ℕ∞}, (2 : ℕ∞) ≤ m →
         ∀ {q' : ℕ → ℝ}, (∃ n ∈ Finset.Icc 2 N, q n ≠ q' n) →
         ∀ {z₀ : Vec4}, z₀ 1 = 0 →
@@ -168,7 +166,6 @@ theorem extremal_kerr_horizon_local_vacuum_nonuniqueness
          stereoToCylX4_not_eq_equatorialReflect4 b z,
          stereoToCylY4_not_eq_equatorialReflect4 b z⟩,
        isLocalIsometry4_polarEquatorialReflect b a₀ N q⟩,
-    isLocalIsometry4_equatorialReflect4_dek ha₀ N q,
     fun b _ hm _ hne _ hz₀ _ _ hz₀_mem hU₁ hU₂ ψ =>
       distortedExtremalKerrPolarMetric4_not_oriented_unmarked_isometric
         b hm ha₀ hN hne hz₀ hz₀_mem hU₁ hU₂ ψ,
