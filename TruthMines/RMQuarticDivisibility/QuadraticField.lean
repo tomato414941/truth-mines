@@ -14,7 +14,7 @@ public import TruthMines.RMQuarticDivisibility.Basic
 This module establishes the quadratic-field foundations for the all-lattices proof of Saller's
 Theorem 5.6 and Conjecture 6.10:
 
-* `qConj` ring-automorphism laws (`qConj_add`, `qConj_mul_of_embeddings`, `qConj_qConj`), rational
+* `qConj` ring-automorphism laws (`qConj_mul_of_embeddings`, `qConj_qConj`), rational
   norm `qNorm x ∈ ℚ` satisfying `algebraMap ℚ F (qNorm x) = x * qConj x` and
   `(qNorm x : ℝ) = σ₁ x * σ₂ x`.
 * Existence of a normalized `ℤ`-basis `![1, ω]` of `𝓞_F` (`exists_one_omega_basis`) for every
@@ -47,10 +47,6 @@ lemma trace_ratCast_of_finrank_two (hdeg : Module.finrank ℚ F = 2) (q : ℚ) :
   have h := Algebra.trace_algebraMap (R := ℚ) (S := F) q
   rw [hdeg] at h
   simpa [two_smul, two_mul] using h
-
-lemma qConj_add (x y : F) : qConj (x + y) = qConj x + qConj y := by
-  simp only [qConj, map_add]
-  ring
 
 lemma qConj_ratCast (hdeg : Module.finrank ℚ F = 2) (q : ℚ) :
     qConj (algebraMap ℚ F q) = algebraMap ℚ F q := by

@@ -1164,15 +1164,15 @@ theorem local_ramified_deg4_isPIntegral (L : RMFourfoldLattice F)
 
 end LocalRamifiedFactorization
 
-/-- **Saller's Theorem 5.6 Across All Full `ℤ`-Lattices** (`DOI: 10.5281/zenodo.23682740, p. 29`):
+/-- **Saller's Theorem 5.6 Across All Full `ℤ`-Lattices** (`DOI: 10.5281/zenodo.23682740, pp. 29–30`):
 for every real quadratic field `F`, every nondegenerate `F`-bilinear alternating form `E` on `F⁴`,
 every full `ℤ`-lattice `Λ ⊂ F⁴`, and every exterior-integral class `C ∈ L_R(Λ)`,
-`C.deg4Invariant L ∈ d_F ℤ` (in fact without even requiring `C.IsPureDegreeFour`, since the
-`2 × 2` pairing evaluations in degree `4` depend only on `C.degreeForm L 2`!). -/
+`C.deg4Invariant L ∈ d_F ℤ` (since `deg4Invariant` and the `2 × 2` degree-`4` pairing evaluations
+depend only on `C.degreeForm L 2`). -/
 theorem saller_theorem_5_6_deg4_divisibility
     {F : Type*} [Field F] [NumberField F]
     (L : RMFourfoldLattice F) (C : HermitianModelClass F)
-    (_hpure : C.IsPureDegreeFour) (hint : C.IsIntegralOn L) :
+    (hint : C.IsIntegralOn L) :
     ∃ k : ℤ, C.deg4Invariant L = (NumberField.discr F * k : ℝ) := by
   obtain ⟨D_z, hDz⟩ := deg4Invariant_int_of_isIntegralOn L C hint
   have hd_ge5 := (five_le_discr_and_mod_four L.finrank_eq_two L.σ₁ L.σ₂

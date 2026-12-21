@@ -8,7 +8,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import TruthMines.RMQuarticDivisibility.QuadraticField
 
 /-!
-# Exterior Contraction Bridge, Unconditional Integrality, and Value-Subgroup Theorem
+# Exterior Contraction Bridge, Integrality, and Value-Subgroup Theorem
 
 This module proves the exterior-algebraic bridge across **all** full `ℤ`-lattices `Λ ⊂ F⁴`
 (without any `𝓞_F`-module or local-splitting hypothesis):
@@ -21,11 +21,11 @@ This module proves the exterior-algebraic bridge across **all** full `ℤ`-latti
   and `ℤ`-module closure of `IsIntegralOn`.
 * Rational eigenvalue integrality `int_of_rat_real_eigenvalue` for integer matrices (`M ∈ M_n(ℤ)`),
   applied to the `64 × 64` contraction operator `P_up * K_C * P_up * K_{#C} ∈ M_{64}(ℤ)` on
-  `Fin 8 × Fin 8` to establish `W b² ∈ ℤ` and `W a₁ a₂ ∈ ℤ` (hence `D(C) ∈ ℤ`) unconditionally.
+  `Fin 8 × Fin 8` to establish `W b² ∈ ℤ` and `W a₁ a₂ ∈ ℤ` (hence `D(C) ∈ ℤ`) for all
+  exterior-integral classes.
 * Poincaré-dual bivector `H = #U` identities (`∫ L_g ∧ U = 2(g₁ h₂ + g₂ h₁) ∈ ℤ`, `χ(c) ∈ 2ℤ`,
-  and exterior integrality of `E₀`, `E₁`, `G ∈ L_R⁴(Λ)`), proving both the unrestricted
-  `AddSubgroup ℝ` identity `quarticRealValueSubgroup_eq_four_smul_deg4RealValueSubgroup` and the
-  `AddSubgroup ℤ` identity `quarticValueSubgroup_eq_four_smul_deg4ValueSubgroup`.
+  and exterior integrality of `E₀`, `E₁`, `G ∈ L_R⁴(Λ)`), proving the `AddSubgroup ℤ` identity
+  `quarticValueSubgroup_eq_four_smul_deg4ValueSubgroup`.
 -/
 
 @[expose] public section
@@ -522,32 +522,6 @@ variable {F : Type*} [Field F] [NumberField F]
 private lemma perm_fin_two_cases (σ : Equiv.Perm (Fin 2)) :
     σ = 1 ∨ σ = Equiv.swap 0 1 := by
   fin_cases σ <;> decide
-
-lemma isAltForm_theta₁ (L : RMFourfoldLattice F) : IsAltForm L.theta₁ := by
-  intro v σ
-  rcases perm_fin_two_cases σ with rfl | rfl
-  · simp [RMFourfoldLattice.theta₁]
-  · have hswap : ((Equiv.Perm.sign (Equiv.swap (0 : Fin 2) 1) : ℤ) : ℝ) = -1 := by
-      rw [Equiv.Perm.sign_swap (by decide)]
-      norm_num
-    rw [hswap]
-    dsimp [RMFourfoldLattice.theta₁]
-    simp only [Equiv.swap_apply_left, Equiv.swap_apply_right]
-    rw [altForm_skew L.E L.E_alt (v 1) (v 0), map_neg]
-    ring
-
-lemma isAltForm_theta₂ (L : RMFourfoldLattice F) : IsAltForm L.theta₂ := by
-  intro v σ
-  rcases perm_fin_two_cases σ with rfl | rfl
-  · simp [RMFourfoldLattice.theta₂]
-  · have hswap : ((Equiv.Perm.sign (Equiv.swap (0 : Fin 2) 1) : ℤ) : ℝ) = -1 := by
-      rw [Equiv.Perm.sign_swap (by decide)]
-      norm_num
-    rw [hswap]
-    dsimp [RMFourfoldLattice.theta₂]
-    simp only [Equiv.swap_apply_left, Equiv.swap_apply_right]
-    rw [altForm_skew L.E L.E_alt (v 1) (v 0), map_neg]
-    ring
 
 lemma isAltForm_thetaMonomial (L : RMFourfoldLattice F) (i j : ℕ) :
     IsAltForm (L.thetaMonomial i j) :=
@@ -3107,7 +3081,7 @@ lemma sharp2Vec_stdThetaMonomial_12 :
         rw [hth0]; ring
       rw [hzero6, mul_zero]
 
-/-! #### 2-Step Sparse Standard-Basis Eigenvectors and Unconditional Integrality `D(c) ∈ ℤ` -/
+/-! #### 2-Step Sparse Standard-Basis Eigenvectors and Integrality `D(c) ∈ ℤ` -/
 
 def skewPairZ (p₀ q₀ i j : Fin 8) : ℤ :=
   if i == p₀ && j == q₀ then 1 else if i == q₀ && j == p₀ then -1 else 0
@@ -3650,8 +3624,8 @@ theorem deg4_cross_eigenvalues_int {F : Type*} [Field F] [NumberField F]
   obtain ⟨m₂, hm₂⟩ := int_of_rat_real_eigenvalue M_Z _ u₂ hu₂_ne hu₂_eig
   exact ⟨⟨m₁, by exact_mod_cast hm₁⟩, ⟨m₂, by exact_mod_cast hm₂⟩⟩
 
-/-- **Unconditional Integrality of `D(c)`**: for every `c ∈ L_R(Λ)` on every full `ℤ`-lattice `Λ`,
-`c.deg4Invariant L ∈ ℤ` (with no `ℤ`-filtering hypothesis). -/
+/-- Integrality of `D(c)`: for every `c ∈ L_R(Λ)` on every full `ℤ`-lattice `Λ`,
+`c.deg4Invariant L ∈ ℤ`. -/
 theorem deg4Invariant_int_of_isIntegralOn {F : Type*} [Field F] [NumberField F]
     (L : RMFourfoldLattice F) (c : HermitianModelClass F) (hint : c.IsIntegralOn L) :
     ∃ m : ℤ, c.deg4Invariant L = (m : ℝ) := by
@@ -3666,23 +3640,6 @@ end KroneckerT2AndEigenvalues
 /-! ### Part 5: Poincaré-Dual Degree-Six Bridge, Evenness of `χ(c)`, and Value Subgroups -/
 
 section ValueSubgroupBridge
-
-/-- Unrestricted real additive value subgroup `⟨Π(L_R(Λ))⟩_ℤ ⊂ ℝ` generated directly by all values
-`c.quarticInvariant L` for `c ∈ L_R(Λ)` (without filtering by `ℤ`). -/
-def quarticRealValueSubgroup {F : Type*} [Field F] [NumberField F]
-    (L : RMFourfoldLattice F) : AddSubgroup ℝ :=
-  AddSubgroup.closure
-    { x : ℝ | ∃ c : HermitianModelClass F, c.IsIntegralOn L ∧ c.quarticInvariant L = x }
-
-/-- Unrestricted real additive value subgroup `⟨D(L_R⁴(Λ))⟩_ℤ ⊂ ℝ` generated directly by all values
-`C.deg4Invariant L` for pure degree-`4` exterior-integral classes `C ∈ L_R⁴(Λ)` (without filtering
-by `ℤ`). -/
-def deg4RealValueSubgroup {F : Type*} [Field F] [NumberField F]
-    (L : RMFourfoldLattice F) : AddSubgroup ℝ :=
-  AddSubgroup.closure
-    { y : ℝ |
-      ∃ C : HermitianModelClass F,
-        C.IsPureDegreeFour ∧ C.IsIntegralOn L ∧ C.deg4Invariant L = y }
 
 /-- Integer additive value subgroup `⟨Π(L_R(Λ))⟩_ℤ ⊂ ℤ` generated by all integer values of `Π(c)` on
 exterior-integral classes `c ∈ L_R(Λ)`. -/
@@ -4089,26 +4046,19 @@ private lemma deg4_add_polar {F : Type*} [Field F] [NumberField F]
   simp only [hmat, map_add]
   ring
 
-private lemma deg4_mem_both_subgroups {F : Type*} [Field F] [NumberField F]
+private lemma deg4_mem_valueSubgroup {F : Type*} [Field F] [NumberField F]
     (L : RMFourfoldLattice F) {C : HermitianModelClass F}
     (hpure : C.IsPureDegreeFour) (hint : C.IsIntegralOn L) :
-    ∃ m : ℤ, m ∈ deg4ValueSubgroup L ∧
-      (m : ℝ) ∈ deg4RealValueSubgroup L ∧
-      C.deg4Invariant L = (m : ℝ) := by
+    ∃ m : ℤ, m ∈ deg4ValueSubgroup L ∧ C.deg4Invariant L = (m : ℝ) := by
   obtain ⟨m, hm⟩ := deg4Invariant_int_of_isIntegralOn L C hint
-  refine ⟨m, AddSubgroup.subset_closure ⟨C, hpure, hint, hm⟩, ?_, hm⟩
-  rw [← hm]
-  exact AddSubgroup.subset_closure ⟨C, hpure, hint, rfl⟩
+  exact ⟨m, AddSubgroup.subset_closure ⟨C, hpure, hint, hm⟩, hm⟩
 
 /-- Core Poincaré-dual degree-`6` bridge for any exterior-integral class `c ∈ L_R(Λ)`:
-simultaneously proves `χ(c) ∈ 2ℤ` and decomposes `Π(c) = 4 m` with `m ∈ deg4ValueSubgroup L` and
-`(m : ℝ) ∈ deg4RealValueSubgroup L`. -/
+simultaneously proves `χ(c) ∈ 2ℤ` and decomposes `Π(c) = 4 m` with `m ∈ deg4ValueSubgroup L`. -/
 theorem poincare_dual_bridge_core {F : Type*} [Field F] [NumberField F]
     (L : RMFourfoldLattice F) (c : HermitianModelClass F) (hint : c.IsIntegralOn L) :
     (∃ m_chi : ℤ, c.mukaiSelfPairing L = (2 * m_chi : ℝ)) ∧
-    (∃ m : ℤ, m ∈ deg4ValueSubgroup L ∧
-      (m : ℝ) ∈ deg4RealValueSubgroup L ∧
-      c.quarticInvariant L = 4 * (m : ℝ)) := by
+    (∃ m : ℤ, m ∈ deg4ValueSubgroup L ∧ c.quarticInvariant L = 4 * (m : ℝ)) := by
   obtain ⟨W_q, hWq_ne, hvp⟩ := exists_rat_varpi_quarter L
   let W : ℝ := L.varpi / 4
   have hW_eq : W = (W_q : ℝ) := by dsimp [W]; rw [hvp]; ring
@@ -4680,7 +4630,7 @@ theorem poincare_dual_bridge_core {F : Type*} [Field F] [NumberField F]
     push_cast
     simp only [← hLZ_cast, ← hKZ_cast, hL_bB, hK_bB]
     dsimp [κ0]; ring
-  -- Step 5: Assemble `quartic_determinant_polar_identity` inside `deg4ValueSubgroup L` and `deg4RealValueSubgroup L`
+  -- Step 5: Assemble `quartic_determinant_polar_identity` inside `deg4ValueSubgroup L`
   refine ⟨hchi_even, ?_⟩
   let P_combo : HermitianModelClass F := G + zsmulHerm (-z_Z) E₀ + zsmulHerm (-r_Z) E₁
   have hCpure_pure : C_pure.IsPureDegreeFour := isPureDegreeFour_mkPureDeg4 L a_F b_q
@@ -4693,15 +4643,15 @@ theorem poincare_dual_bridge_core {F : Type*} [Field F] [NumberField F]
   have hP_int : P_combo.IsIntegralOn L :=
     isIntegralOn_add L (isIntegralOn_add L hG_int (isIntegralOn_zsmulHerm L (-z_Z) hE0_int))
       (isIntegralOn_zsmulHerm L (-r_Z) hE1_int)
-  obtain ⟨m_C, hmC_Z, hmC_R, hmC_eq⟩ := deg4_mem_both_subgroups L hCpure_pure hCpure_int
-  obtain ⟨m_P, hmP_Z, hmP_R, hmP_eq⟩ := deg4_mem_both_subgroups L hP_pure hP_int
-  obtain ⟨m_CP, hmCP_Z, hmCP_R, hmCP_eq⟩ :=
-    deg4_mem_both_subgroups L (isPureDegreeFour_add hCpure_pure hP_pure)
+  obtain ⟨m_C, hmC_Z, hmC_eq⟩ := deg4_mem_valueSubgroup L hCpure_pure hCpure_int
+  obtain ⟨m_P, hmP_Z, hmP_eq⟩ := deg4_mem_valueSubgroup L hP_pure hP_int
+  obtain ⟨m_CP, hmCP_Z, hmCP_eq⟩ :=
+    deg4_mem_valueSubgroup L (isPureDegreeFour_add hCpure_pure hP_pure)
       (isIntegralOn_add L hCpure_int hP_int)
-  obtain ⟨m_E0, hmE0_Z, hmE0_R, hmE0_eq⟩ := deg4_mem_both_subgroups L hE0_pure hE0_int
-  obtain ⟨m_E1, hmE1_Z, hmE1_R, hmE1_eq⟩ := deg4_mem_both_subgroups L hE1_pure hE1_int
-  obtain ⟨m_E01, hmE01_Z, hmE01_R, hmE01_eq⟩ :=
-    deg4_mem_both_subgroups L (isPureDegreeFour_add hE0_pure hE1_pure)
+  obtain ⟨m_E0, hmE0_Z, hmE0_eq⟩ := deg4_mem_valueSubgroup L hE0_pure hE0_int
+  obtain ⟨m_E1, hmE1_Z, hmE1_eq⟩ := deg4_mem_valueSubgroup L hE1_pure hE1_int
+  obtain ⟨m_E01, hmE01_Z, hmE01_eq⟩ :=
+    deg4_mem_valueSubgroup L (isPureDegreeFour_add hE0_pure hE1_pure)
       (isIntegralOn_add L hE0_int hE1_int)
   let c_Z : ℤ := r_Z * z_Z - lam_Z - intLU_Z
   let m_tot : ℤ := c_Z * m_C + (m_CP - m_C - m_P) + (m_E01 - m_E0 - m_E1)
@@ -4711,14 +4661,7 @@ theorem poincare_dual_bridge_core {F : Type*} [Field F] [NumberField F]
     · simpa [zsmul_eq_mul] using AddSubgroup.zsmul_mem (deg4ValueSubgroup L) hmC_Z c_Z
     · exact AddSubgroup.sub_mem _ (AddSubgroup.sub_mem _ hmCP_Z hmC_Z) hmP_Z
     · exact AddSubgroup.sub_mem _ (AddSubgroup.sub_mem _ hmE01_Z hmE0_Z) hmE1_Z
-  have hm_tot_R : (m_tot : ℝ) ∈ deg4RealValueSubgroup L := by
-    dsimp [m_tot]
-    push_cast
-    refine AddSubgroup.add_mem _ (AddSubgroup.add_mem _ ?_ ?_) ?_
-    · simpa [zsmul_eq_mul] using AddSubgroup.zsmul_mem (deg4RealValueSubgroup L) hmC_R c_Z
-    · exact AddSubgroup.sub_mem _ (AddSubgroup.sub_mem _ hmCP_R hmC_R) hmP_R
-    · exact AddSubgroup.sub_mem _ (AddSubgroup.sub_mem _ hmE01_R hmE0_R) hmE1_R
-  refine ⟨m_tot, hm_tot_Z, hm_tot_R, ?_⟩
+  refine ⟨m_tot, hm_tot_Z, ?_⟩
   have hpol := quartic_determinant_polar_identity W r z a₁ a₂ b g₁ g₂ h₁ h₂ hW_ne
   have hPi_eq : c.quarticInvariant L =
       ((4 * W) ^ 2 / 4) * Matrix.det (c.surfaceSymmetricMatrix L * HermitianModelClass.surfacePairingMatrix) := by
@@ -4786,73 +4729,20 @@ theorem poincare_dual_bridge_core {F : Type*} [Field F] [NumberField F]
   push_cast
   ring
 
-/-- **Unconditional Even Integrality of `χ(c)`**: for every `c ∈ L_R(Λ)` on every full `ℤ`-lattice
+/-- Even integrality of `χ(c)`: for every `c ∈ L_R(Λ)` on every full `ℤ`-lattice
 `Λ ⊂ F⁴`, `c.mukaiSelfPairing L ∈ 2ℤ`. -/
 theorem mukaiSelfPairing_even_int_of_isIntegralOn {F : Type*} [Field F] [NumberField F]
     (L : RMFourfoldLattice F) (c : HermitianModelClass F) (hint : c.IsIntegralOn L) :
     ∃ m : ℤ, c.mukaiSelfPairing L = (2 * m : ℝ) :=
   (poincare_dual_bridge_core L c hint).1
 
-/-- **Unconditional Integrality of `Π(c)`**: for every `c ∈ L_R(Λ)` on every full `ℤ`-lattice
-`Λ ⊂ F⁴`, `c.quarticInvariant L ∈ 4ℤ ⊂ ℤ` (with no `ℤ`-filtering hypothesis). -/
+/-- Integrality of `Π(c)`: for every `c ∈ L_R(Λ)` on every full `ℤ`-lattice
+`Λ ⊂ F⁴`, `c.quarticInvariant L ∈ 4ℤ ⊂ ℤ`. -/
 theorem quarticInvariant_int_of_isIntegralOn {F : Type*} [Field F] [NumberField F]
     (L : RMFourfoldLattice F) (c : HermitianModelClass F) (hint : c.IsIntegralOn L) :
     ∃ n : ℤ, c.quarticInvariant L = (n : ℝ) := by
-  obtain ⟨m, _, _, hm⟩ := (poincare_dual_bridge_core L c hint).2
+  obtain ⟨m, _, hm⟩ := (poincare_dual_bridge_core L c hint).2
   exact ⟨4 * m, by rw [hm]; push_cast; ring⟩
-
-/-- **Unrestricted Real Value-Subgroup Theorem (`AddSubgroup ℝ`, without `ℤ`-filtering)**:
-`⟨Π(L_R(Λ))⟩_ℤ = 4 · ⟨D(L_R⁴(Λ))⟩_ℤ` as additive subgroups of `ℝ`. -/
-theorem quarticRealValueSubgroup_eq_four_smul_deg4RealValueSubgroup
-    {F : Type*} [Field F] [NumberField F]
-    (L : RMFourfoldLattice F) :
-    ∀ x : ℝ, x ∈ quarticRealValueSubgroup L ↔ ∃ y ∈ deg4RealValueSubgroup L, x = 4 * y := by
-  let S₄ : AddSubgroup ℝ :=
-    { carrier := { x : ℝ | ∃ y ∈ deg4RealValueSubgroup L, x = 4 * y }
-      add_mem' := by
-        rintro _ _ ⟨y₁, hy₁, rfl⟩ ⟨y₂, hy₂, rfl⟩
-        exact ⟨y₁ + y₂, AddSubgroup.add_mem _ hy₁ hy₂, by ring⟩
-      zero_mem' := ⟨0, AddSubgroup.zero_mem _, by ring⟩
-      neg_mem' := by
-        rintro _ ⟨y, hy, rfl⟩
-        exact ⟨-y, AddSubgroup.neg_mem _ hy, by ring⟩ }
-  have hle1 : quarticRealValueSubgroup L ≤ S₄ := by
-    rw [quarticRealValueSubgroup, AddSubgroup.closure_le]
-    rintro x ⟨c, hint, rfl⟩
-    obtain ⟨m, _, hmR, heq⟩ := (poincare_dual_bridge_core L c hint).2
-    exact ⟨(m : ℝ), hmR, heq⟩
-  let P₄ : AddSubgroup ℝ :=
-    { carrier := { y : ℝ | 4 * y ∈ quarticRealValueSubgroup L }
-      add_mem' := by
-        intro y₁ y₂ hy₁ hy₂
-        change 4 * (y₁ + y₂) ∈ quarticRealValueSubgroup L
-        rw [mul_add]
-        exact AddSubgroup.add_mem _ hy₁ hy₂
-      zero_mem' := by
-        change 4 * (0 : ℝ) ∈ quarticRealValueSubgroup L
-        rw [mul_zero]
-        exact AddSubgroup.zero_mem _
-      neg_mem' := by
-        intro y hy
-        change 4 * (-y) ∈ quarticRealValueSubgroup L
-        rw [mul_neg]
-        exact AddSubgroup.neg_mem _ hy }
-  have hle2 : deg4RealValueSubgroup L ≤ P₄ := by
-    obtain ⟨W_q, hWq_ne, hvp⟩ := exists_rat_varpi_quarter L
-    have hU_int := isIntegralOn_mkUnitVol L W_q hWq_ne hvp
-    rw [deg4RealValueSubgroup, AddSubgroup.closure_le]
-    rintro y ⟨C, hpure, hCint, rfl⟩
-    change 4 * C.deg4Invariant L ∈ quarticRealValueSubgroup L
-    rw [← converse_quartic_minus_eq_four_deg4 L W_q hWq_ne hvp C hpure]
-    exact AddSubgroup.sub_mem _
-      (AddSubgroup.subset_closure ⟨mkUnitVol L W_q + C, isIntegralOn_add L hU_int hCint, rfl⟩)
-      (AddSubgroup.subset_closure ⟨C, hCint, rfl⟩)
-  intro x
-  constructor
-  · intro hx
-    exact hle1 hx
-  · rintro ⟨y, hy, rfl⟩
-    exact hle2 hy
 
 /-- **Integer Value-Subgroup Theorem (`AddSubgroup ℤ`)**:
 every `c ∈ L_R(Λ)` has `Π(c) ∈ ℤ`, and `⟨Π(L_R(Λ))⟩_ℤ = 4 · ⟨D(L_R⁴(Λ))⟩_ℤ` inside `ℤ`. -/
@@ -4877,7 +4767,7 @@ theorem quarticValueSubgroup_eq_four_smul_deg4ValueSubgroup
     have hle1 : quarticValueSubgroup L ≤ S₄ := by
       rw [quarticValueSubgroup, AddSubgroup.closure_le]
       rintro n ⟨c, hint, hn⟩
-      obtain ⟨m, hmZ, _, heq⟩ := (poincare_dual_bridge_core L c hint).2
+      obtain ⟨m, hmZ, heq⟩ := (poincare_dual_bridge_core L c hint).2
       have hcast : (n : ℝ) = ((4 * m : ℤ) : ℝ) := by
         rw [← hn, heq]; push_cast; rfl
       exact ⟨m, hmZ, Int.cast_injective hcast⟩

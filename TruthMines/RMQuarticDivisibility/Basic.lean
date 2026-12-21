@@ -22,8 +22,8 @@ This file sets up the exact exterior-algebraic and surface-model definitions fro
 * `RMFourfoldLattice F`: a nondegenerate `F`-bilinear alternating form `E` on `F⁴` together with
   two distinct real embeddings `σ₁, σ₂ : F →+* ℝ` and an arbitrary full `ℤ`-lattice `Λ ⊂ F⁴`
   equipped with a `ℚ`-basis `b : Fin 8 → (Fin 4 → F)` of `F⁴` generating `Λ` over `ℤ`.
-* `extWedge`, `extPow2`, `theta₁`, `theta₂`, `varpi`: actual real exterior wedge product and powers
-  so that `Θ_k(u, v) = σ_k(E(u, v))` and `ϖ = (Θ₁² ∧ Θ₂²)(b₀, …, b₇)` match Saller §§2, 5 verbatim.
+* `extWedge`, `extPow2`, `theta₁`, `theta₂`, `varpi`: real exterior wedge product and powers
+  so that `Θ_k(u, v) = σ_k(E(u, v))` and `ϖ = (Θ₁² ∧ Θ₂²)(b₀, …, b₇)` follow Saller §§2, 5.
 * `HermitianModelClass F`: the 9-dimensional `ℚ`-space `R` of `3 × 3` `qConj`-Hermitian matrices
   `x_{ij} ∈ F` (`x_{ji} = qConj x_{ij}`), representing `c = ∑_{0 ≤ i, j ≤ 2} σ₁(x_{ij}) Θ₁^i ∧ Θ₂^j`,
   with degreewise exterior integrality `IsIntegralOn` (`c ∈ L_R(Λ)` in `⋀^{ev} Λ*`).
