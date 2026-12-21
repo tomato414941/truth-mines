@@ -29,6 +29,7 @@ def WilsonOrderedWickReconstruction : Prop :=
     let Ω := localQ hμ (vacuumObservable (SUN N))
     ∃ B : ℂ → H →L[ℂ] H, IsSupportedHolomorphicSemigroup B ∧
       (∀ k : ℕ, B ((k+1:ℕ):ℂ) = T^(k+1)) ∧ (∀ x : H, B 0 x = 0 ↔ T x = 0) ∧
+      fixedSpace (B 0) = T.kerᗮ ∧
       ∀ (n : ℕ) (f : Fin n → C(InfiniteGaugeConfig N,ℂ)),
         (∀ i, GaugeInvariant (f i)) →
         (∀ i, DependsOn (fun u => f i u) {e : LinkZ4 | e.2 ≠ 0 ∧ e.1 0 = 0}) →
