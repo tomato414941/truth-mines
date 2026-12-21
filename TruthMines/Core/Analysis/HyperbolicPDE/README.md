@@ -220,3 +220,13 @@ energy balance for every `IsEnergySolution` against compactly supported interior
 time tests. [`CauchyStrongCutoffs`](CauchyStrongCutoffs.lean) localizes the two
 Bochner primitives without a strong time regularity assumption. This interior
 identity alone does not prove the claimed values at exceptional times or at the endpoints.
+
+
+[`CauchyStrongScalar`](CauchyStrongScalar.lean) recovers an absolutely continuous
+scalar energy representative and bounds both original phase fields almost everywhere.
+[`CauchyStrongWeakTrace`](CauchyStrongWeakTrace.lean) then recovers bounded, weakly
+continuous representatives on the entire closed slab, with the prescribed initial data
+and both physical integral equations at every time. It handles the varying dual momentum
+embedding without assuming differentiability of an inverse mass map. These conclusions
+still do not identify the scalar energy with each pointwise phase energy; the endpoint
+argument and the upgrade to strong continuity remain open here.
