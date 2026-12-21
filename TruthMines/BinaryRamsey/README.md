@@ -39,38 +39,76 @@ There is no lower bound on the population size in the second assertion.
 
 ## Consequences and scope
 
-On the diagonal $k=s$, the deterministic bound gives at least a constant
-fraction of the fair random count once $n\ge 2s(s+1)2^s$. For independent
-sampling the expected blue count on $N$ vertices is exactly $\binom Nk P_k$,
-so the first-moment test cannot certify any
-$N\ge (1+\varepsilon)(k/e)2^{(k-1)/2}$ for fixed $\varepsilon>0$ and
-large $k$. Indeed, Stirling's formula gives
-$\binom Nk 2^{-\binom k2}\ge(1-o(1))(1+\varepsilon)^k/\sqrt{2\pi k}$
-in this range. This rules out even an unbounded factor as in
-[Erdős problem 1029](https://www.erdosproblems.com/1029) by optimizing
-the law in this test. For $k\ge s$ the bound gives
+The two sampling regimes are different.
+
+* **A fixed ordered host.** Select $N$ of its $n$ positions uniformly without
+  replacement and keep their order, with $k\le N\le n$. Each blue $k$-set
+  survives with probability $\binom Nk/\binom nk$, so the expected count
+  is $\binom Nk B_k/\binom nk$. On the diagonal $k=s$, the deterministic
+  bound gives at least $c/2$ times the fair random expectation once
+  $n\ge 2s(s+1)2^s$, using $(1-1/(2s))^s\ge1/2$. It is vacuous for
+  $n\le (s+1)2^s$. In particular it leaves open direct optimization of a
+  deterministic host at the much smaller scale $s2^{s/2}$.
+* **Independent labels.** Give each of $N$ positions an independent label
+  from the same law. Each $k$-set in increasing order has blue probability
+  $P_k$, so the expectation is $\binom Nk P_k$, even for very small label
+  spaces. On the diagonal this is at least $c'$ times the fair random
+  expectation. For fixed $\varepsilon>0$ and
+  $N\ge (1+\varepsilon)(k/e)2^{(k-1)/2}$, Stirling's formula gives
+  $\binom Nk 2^{-\binom k2}\ge(1-o(1))(1+\varepsilon)^k/\sqrt{2\pi k}$.
+  Thus the test that the expectation be below one fails for large $k$.
+  Changing the law in this test cannot obtain the unbounded factor in
+  [Erdős problem 1029](https://www.erdosproblems.com/1029).
+
+These statements leave open typical occurrence for arbitrary weights,
+exceptional samples and selection algorithms using more than the first
+moment. The unrestricted Ramsey bounds and limit question are unchanged.
+
+## Comparison with earlier work
+
+For $4\le s\le k$, put $p=s-1$, $E=\binom s2+sa$ and let $P_k^{\rm unif}$
+denote the independent probability for the complete label space with
+uniform weights. The all-blue condition, including the diagonal, is exactly
+the bad tuple condition in
+[Bradač, proof of Lemma 3.1, pp. 13–14](https://arxiv.org/pdf/2605.28793v3#page=13).
+His upper count permits repetitions. Each of the $2^p-1$ nonzero first
+vectors has $2^{p-1}$ choices of second vector with dot product one, so
+the normalizing population is $L=(2^p-1)2^{p-1}$. The smaller displayed
+population in that lemma counts orthogonal pairs with both entries nonzero.
+The tuple estimate itself gives
 
 $$
- -k^{-1}\log_2 P_k \ \le\ s-s^2/(2k)+O(1).
+(c')^{a+1}2^{-E} \le P_k^{\rm unif}
+\le L^{-k}\sum_{t=1}^{p}\binom kt 2^{p(t+k)-\binom{t+1}2}
+=\frac{2^{-E+1+2a}}{(1-2^{-p})^k}
+ \sum_{j=0}^{p-1}\binom{k}{p-j}2^{-\binom j2}.
 $$
 
-This matches the leading exponent of Bradač's construction for fixed $k/s$
-and the diagonal first-moment threshold up to a $1+o(1)$ factor.
-These asymptotic interpretations use elementary estimates outside the Lean
-statement. The absolute constants in the proof are very small.
+The equality uses $j=p-t$. The **lower** estimate applies to every law.
+For $a=0$ the last sum is at most $2^{O((\log s)^2)}$, by
+$\binom{s}{p-j}\le s^{j+1}$. This gives the same diagonal first-moment
+threshold to a $1+o(1)$ factor. For fixed $k/s$ the sum is at most $2^k$,
+so the best possible $-k^{-1}\log_2 P_k$ over all laws is
+$s-s^2/(2k)+O(1)$. These are asymptotic deductions from the finite
+statements. The constants in the formal lower estimates are very small.
 
-[Grenfell, Theorem 1](https://hexagonmath.org/2612.04848v1) gives a sharp
-typical threshold for independent **uniform** labels with arbitrary tournaments
-and two-bit randomized rules. Here the rule reads one ordered bit, and the
-count is uniform in the choice and placement of labels. The
-[finite-type first-moment obstruction](https://isitsolved.com/journal/2611.00166/a-first-moment-obstruction-for-finite-type-colorings)
-treats symmetric type probabilities with $\exp(O(\sqrt{k}))$ types in its
-diagonal conclusion. Our matrices may be asymmetric. The complete binary
-pairing space already has $(2^{s-1}-1)2^{s-2}$ labels for $s\ge2$.
-
-This result leaves open the typical threshold for arbitrary weights,
-exceptional samples and selection algorithms using more than the first moment.
-It gives no new bound on the unrestricted diagonal Ramsey number or its limit.
+* [Grenfell, Theorem 1](https://hexagonmath.org/pdf/2612.04848v1#page=1)
+  draws independent **uniform** pairs of dot product one in dimension
+  $k-1$. Fix a tournament and a common rule $w:\{0,1\}^2\to[0,1]$
+  before sampling. Given the labels, edges are independently red with
+  probability $w(x_i^\top y_j,x_j^\top y_i)$ along each arc $i\to j$.
+  The infimum over tournaments and rules of the probability of some
+  monochromatic $K_k$ tends to one above $(1+\varepsilon)(k/e)2^{(k-1)/2}$
+  and zero below $(1-\varepsilon)(k/e)2^{(k-1)/2}$ for fixed
+  $0<\varepsilon<1$. Our rule reads one ordered bit. Uniform sampling
+  in that theorem does not yield a count uniform over label assignments.
+* The [finite-type first-moment obstruction, v2](https://isitsolved.com/journal/2611.00166/a-first-moment-obstruction-for-finite-type-colorings)
+  takes independent identically distributed labels on $q$ types with
+  conditionally independent edge colors and symmetric probabilities
+  $p_{ij}=p_{ji}$. For $\log q=O(\sqrt{k})$, it bounds the log ratio of
+  the monochromatic probability to $2^{1-\binom k2}$ below by
+  $-O((\log(qk))^2)$. Here the matrix may be asymmetric and the complete
+  pairing space already has exponentially many types in $s$.
 
 ## Proof
 
