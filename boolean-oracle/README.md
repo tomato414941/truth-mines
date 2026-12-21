@@ -4,11 +4,18 @@ The [manuscript](Proof.md) gives a proposed solution to [Fortnow, Problem 5.4](h
 
 ## Machine verification
 
-The following Lean modules verify the finite resampling estimate at the heart of the argument.
+The Lean proof is organized as follows.
 
 * [Endpoint](../TruthMines/BooleanOracle/Endpoint.lean) proves the linear coefficient bound from a finite grid using Lagrange interpolation.
 * [Selection](../TruthMines/BooleanOracle/Selection.lean) proves the relevant identities and degree bound for averaging over independent selectors.
 * [Exchange](../TruthMines/BooleanOracle/Exchange.lean) proves that replacement on any fixed union of the adaptively chosen sets preserves uniform measure. The map exchanges two independent copies and need not be an involution.
 * [Stability](../TruthMines/BooleanOracle/Stability.lean) gives `simultaneous_resampling`. It quantifies over a finite family of tests and varying masking rules. The hypothesis is an explicit aggregate approximation budget. The conclusion chooses one assignment for all tests. The bound for a test is conditional on its overlap at that assignment.
+* [Queries](../TruthMines/BooleanOracle/Queries.lean) compares computations using a short positive certificate with those having a short certificate on both answers.
+* [Slots](../TruthMines/BooleanOracle/Slots.lean) proves the two-slot coding, hiding, and error estimates. This includes the exact hitting probability of a fresh word.
+* [Frame](../TruthMines/BooleanOracle/Frame.lean) advances the triangularity, dependency and error invariants through one layer. It compares a fixed variant with the reference at resampled words.
+* [Network](../TruthMines/BooleanOracle/Network.lean) proves that every final variant has exactly its designated missing row, marks are unique and the final answers decode from the two slots.
+* [Propagation](../TruthMines/BooleanOracle/Propagation.lean) advances the bounds on overlap and the number of changes per address.
+* [Finite](../TruthMines/BooleanOracle/Finite.lean) gives `finite_coding`. Every short existential query and direct address agrees with the same reference for all but a bounded number of possible erased rows. The set of exceptional rows can depend on the address or query.
+* [Randomized](../TruthMines/BooleanOracle/Randomized.lean) gives `randomized_lower`. Any distribution induced by uniform coins over computations with short transcripts has error strictly above one third on some legal variant, under the stated size inequality.
 
-The manuscript supplies the approximation budget via the standard Fourier theorem for shallow circuits. That theorem, the oracle coding and the final class separation are outside this initial Lean result. The formal statement has no oracle-complexity axiom.
+The approximation hypothesis `Fits` in these two theorems is explicit. It involves the reference functions alone. The manuscript supplies that budget via the standard Fourier theorem for shallow circuits. That theorem and the translation from finite networks to a recursive infinite oracle and complexity classes are outside the present Lean proof.

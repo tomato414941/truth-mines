@@ -121,7 +121,7 @@ Let $L^A$ contain $1^n$, for $n\ge1$, when the unique empty row starts with one.
 
 Start with any fixed legal prefix. Fix an integer $d\ge2$. Choose $n$ sufficiently large beyond the prefix and put $T=n^d$. Extend by the defaults through length $n-1$. We will assign the interval $[n,T]$ in several ways, each with exactly the same earlier prefix.
 
-In the **reference** the only exceptional rule is that at raw parameter $n$ every row is marked. This board fits in the interval. Choose an independent uniform $n$-bit mark location per row. All other raw boards in the interval are default boards. Every slot in the interval has its own independent uniform word of the specified location length, including slots that will be empty. Use reference states
+In the **reference** the only exceptional rule is that at raw parameter $n$ every row is marked. This board fits in the interval. Set $\ell=\lfloor n/2\rfloor$. Choose an independent uniform $\ell$-bit word for each row and for every code slot in the interval, including slots that will be empty. Pad each location by appending zeros to the required length. This is possible since all new code locations have length at least $n/2$. The padding convention is public. All other raw boards in the interval are default boards. Use reference states
 
 $$
         (C_z,D_z)=(1,1-f_z).
@@ -140,15 +140,15 @@ $$
 
 If a slot is in layer $j$, every query used in its defining computation has length strictly below $n^{2^{j-1}}$. In particular all the variant queries needed in this layer are determined by the current transcript. We can expose the special raw words first even if some code slots have shorter addresses.
 
-Set $\delta=1/(10T^2)$, taking $n$ so large that $2^{-n/2}\le\delta$. At the start of a layer write $\mathcal E_i$ for the transcript of exposed words and hiding decisions so far. For every header in the layer compute
+Set $\delta=1/(10T^2)$, taking $n$ so large that $2^{-\ell}\le\delta$. At a layer boundary, for any fixed $X$ let $X^{[i]}$ replace exactly the words hidden so far for $i$. The probability below is over the fresh copies. For each header in the next layer compute
 
 $$
  a=f_z(\text{variant }i),\qquad
- u=\Pr[f_z(\text{reference})=0\mid\mathcal E_i].
+ u=\Pr[f_z(\text{reference at }X^{[i]})=0\mid X].
  \tag{6}
 $$
 
-The probability is a finite rational. The variant can compute it by averaging over the hidden earlier words. This computation uses no actual hidden word. In particular it is defined even when the construction of the variant is too expensive to perform in polynomial time.
+The probability is a finite rational. Compute it by averaging over all replacements of the hidden earlier words. This computation requires no access to their actual values. It agrees with the probability of a reference zero conditional on the exposed transcript, by Section 2. No polynomial time bound is needed on this step.
 
 Use the following rule at the variant.
 
@@ -160,15 +160,15 @@ Use the following rule at the variant.
 
 All other location words of this layer are exposed. Use the same underlying word as in the reference at every occupied slot. Every hidden slot in the variant is empty. In the first and third cases even an empty $D$ slot has its latent location **exposed** when $u\le\delta$. This last detail keeps the number of variants hiding any one location small, even if the corresponding reference slot is empty.
 
-All three rows of the table satisfy (3). Neither the occupancy nor the exposure rule at a layer uses the current location words. The conditional distribution of all hidden words is a product of independent uniform distributions, as in Section 2. Thus (6) is well defined inductively and each variant is legal through $T$.
+All three rows of the table satisfy (3). Neither the occupancy nor the exposure rule at a layer uses the current location words. Thus (6) is well defined inductively and each variant is legal through $T$.
 
-### What an exposed transcript guarantees
+### A pointwise bound on agreement
 
-**Lemma 3.** After each layer, and also before the first, condition on $\mathcal E_i$ updated through the processed layers. Every fixed oracle address already assigned has the same value in the reference and in variant $i$ with conditional probability at least $1-\delta$.
+**Lemma 3.** For every fixed $X,i$, after any number of layers, compare the variant at $X$ with the reference at $X^{[i]}$. At any given address already assigned they agree with probability at least $1-\delta$ over the replacements.
 
-*Proof.* This is exact for common constants and exposed raw rows. At the erased row a fixed location was marked with probability $2^{-n}$. For a hidden slot the variant is empty and the reference can have a mark at a specified location only if the independent hidden word hits that location. Its probability is at most $2^{-n/2}$. An exposed $C$ slot is occupied in both. For an exposed $D$ slot the rule chooses either occupancy with $u\ge1-\delta$ or absence with $u\le\delta$. A common location is used if both are occupied. Later exposure does not change those conditional probabilities. All future decisions depend only on the information already exposed and on fresh, independent words, and they never disclose an earlier hidden word. $\square$
+*Proof.* This is exact for common constants and exposed raw rows. At the erased row a fixed location is hit with probability at most $2^{-\ell}$. At a hidden slot the variant is empty and a mark in the resampled reference requires the independent replacement word to hit the specified location. Its probability is also at most $2^{-\ell}$. An exposed $C$ slot is occupied in both. For an exposed $D$ slot the rule chooses either occupancy with $u\ge1-\delta$ or absence with $u\le\delta$. The exposed location agrees. Adding this layer's hidden set cannot change the resampled reference answer used in (6), since that answer depends only on earlier layers. The same reasoning keeps all older bounds valid. $\square$
 
-It follows that whenever variant $i$ accepts a fixed $K$ query using only processed addresses, the conditional probability that the reference accepts is at least $1-T\delta$. Choose one accepting path from the variant determined by the transcript. The path uses at most $T$ oracle reads, and agreement at those fixed addresses suffices. This assertion concerns a **single** query at a time. We will not take a union bound on a per-query error of order $\delta$ over exponentially many queries.
+It follows that whenever variant $i$ accepts a fixed $K$ query using only processed addresses, the resampled reference accepts with probability at least $1-T\delta$. Fix $X$ and take one accepting path from the variant. The path uses at most $T$ oracle reads, and agreement at those fixed addresses suffices. This assertion concerns a **single** query at a time. We will not take a union bound on an error of order $\delta$ over exponentially many queries.
 
 ## 5. Simultaneous stability
 
@@ -192,7 +192,7 @@ Use $L'$ as the bound for the next boundary. Iterate for the fixed number of lay
 Suppose the direct and overlap bounds hold at the current boundary.
 
 1. **A $K$ query true in the reference.** Fix one actual accepting path. Its at most $T$ direct reads survive together in all but at most $TL$ variants, so the path still accepts there.
-2. **A $K$ query false in the reference.** If it is true in variant $i$, Lemma 3 and the accepting-path argument give conditional probability at least $1-T\delta$ of reference acceptance on resampling the hidden blocks for $i$. This uses the first basic fact of Section 2 and the actual reference rejection at the fixed $X$. Thus $b_f(X,i)\ge1-T\delta>\delta$ for this query function $f$. By (2) there are at most $E$ such indices. Together the first two cases give the bound $K_{\ast}$ for each $K$ query.
+2. **A $K$ query false in the reference.** If it is true in variant $i$, Lemma 3 and the accepting-path argument give conditional probability at least $1-T\delta$ of reference acceptance on resampling the hidden blocks for $i$. Here the actual reference at $X$ rejects, while the resampled reference may accept. Thus $b_f(X,i)\ge1-T\delta>\delta$ for this query function $f$. By (2) there are at most $E$ such indices. Together the first two cases give the bound $K_{\ast}$ for each $K$ query.
 3. **A new header.** Follow its deterministic reference transcript. The direct and $K$ bounds imply that $a$ in (6) equals the reference answer in all but at most $T K_{\ast}$ variants. Also, by (2) for $f_z$, at most $E$ indices have $b_{f_z}(X,i)>\delta$. Outside both exceptions the conditional probability in (6) is at most $\delta$ if the reference answer is one, and at least $1-\delta$ if it is zero.
 4. **New slots.** For every index outside those exceptions, the rule chooses exactly the reference state and exposes **both** locations. This follows by the first row of the rule when the answer is one and the second row when it is zero. Consequently each new location is hidden for at most $TK_{\ast}+E$ indices, and each new direct bit differs for at most that many indices. This proves both required bounds with $L'$.
 
