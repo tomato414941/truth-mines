@@ -89,3 +89,16 @@ Core entry point now has one repository dependency,
 `LocalMinimalPolynomials`, and no Sprung dependencies. The existing
 coefficient proof still uses these theorems, but changes to signed
 interpolation no longer invalidate their separate Lean modules.
+
+### Rational Euler-product coefficients
+
+`LFunction/RationalEulerCoefficients.lean` consolidates the existing
+multiplicativity and prime-power coefficient identity for Mathlib's
+`WeierstrassCurve.LFunction`, using the canonical p-adic factor proved
+in `LFunction.RationalEuler`. The original Sprung local-product theorem
+consumes both identities. The residue-field cardinality lemma has one
+home in `Core.NumberTheory.Arith.Local.PadicResidue` and is also used by
+the existing Sprung Hasse inequality. These coefficient results are
+unconditional and import no Sprung module. They do not provide analytic
+continuation or assume equality to the Fourier coefficients of a modular
+form; that hypothesis remains with signed interpolation.

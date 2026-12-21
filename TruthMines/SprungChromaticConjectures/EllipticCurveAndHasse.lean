@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Arith.Local.PadicResidue
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.AddSubMap
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
@@ -38,6 +39,8 @@ open Polynomial Matrix WeierstrassCurve WeierstrassCurve.Affine
 open scoped Classical
 
 namespace TruthMines.SprungChromaticConjectures
+
+open TruthMines.Core.NumberTheory.Arith.Local
 
 
 /-! ## Section 1: Characteristic-Free Hasse Bound Over Arbitrary Finite Fields `𝔽_q` -/
@@ -2543,11 +2546,6 @@ def HasGoodReductionAt (W : WeierstrassCurve ℚ) (p : ℕ) [Fact p.Prime] : Pro
 and `(3, ±3)`). -/
 def HasGoodSupersingularReductionAt (W : WeierstrassCurve ℚ) (p : ℕ) [Fact p.Prime] : Prop :=
   HasGoodReductionAt W p ∧ (p : ℤ) ∣ apTrace W p
-
-/-- `Nat.card` of the residue field of `ℤ_[p]` equals `p`. -/
-theorem natCard_residueField_padicInt (p : ℕ) [Fact p.Prime] :
-    Nat.card (IsLocalRing.ResidueField ℤ_[p]) = p := by
-  rw [Nat.card_congr PadicInt.residueField.toEquiv, Nat.card_zmod]
 
 /-- **Hasse's Bound for Rational Elliptic Curves at Every Good Prime `p` (Including `p = 2, 3`)**:
 If `W : WeierstrassCurve ℚ` has good reduction at prime `p`, then `(apTrace W p)^2 ≤ 4 * p`. -/
