@@ -1,16 +1,20 @@
 # Compact fixed vectors of smooth representations
 
-[Exactness.lean](Exactness.lean) formalizes Casselman's compact
-fixed-vector exactness theorem for smooth complex representations
+[Exactness.lean](Exactness.lean) extends Casselman's compact-open
+fixed-vector exactness theorem to arbitrary compact subgroups
 ([*Smooth representations*, Corollary 1.2](https://personal.math.ubc.ca/~cass/courses/seminar-06b/Smooth.pdf#page=2)).
-The representation restricts to a compact subgroup and takes invariants
-using Mathlib's existing functor. Its action on an equivariant short
-exact sequence is still injective on the left, exact in the middle, and
-surjective on the right.
+It uses Mathlib's existing invariant functor after restriction. An
+equivariant short exact sequence with smooth middle representation
+remains injective on the left, exact in the middle, and surjective on
+the right after taking compact fixed vectors.
 
-The lifting proof averages over the finite orbit of the chosen preimage.
+For surjectivity we average over the finite orbit of a chosen preimage.
 Finiteness follows from smoothness and compactness; it does not require
 an admissible representation or a finite-dimensional representation
-space. For the local general linear group, this result applies to the
-usual compact integer subgroup and uses the shared smoothness predicate
-in [Spherical.lean](../Spherical.lean).
+space. Injectivity gives a unique, automatically fixed preimage at the
+middle.
+
+For the local general linear group, supplying compactness of the
+reference integral subgroup specializes the theorem to
+[`sphericalInvariants`](../Spherical.lean). This module uses the shared
+`IsSmooth` predicate and does not itself prove compactness of that subgroup.

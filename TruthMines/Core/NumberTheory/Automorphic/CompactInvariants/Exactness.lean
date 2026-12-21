@@ -8,8 +8,9 @@ public import TruthMines.Core.NumberTheory.Automorphic.Spherical
 # Exactness of compact fixed vectors in smooth representations
 
 The compact-subgroup fixed vector operation preserves short exact sequences of
-smooth complex representations. This is Casselman's compact-invariants
-exactness theorem, using the existing Mathlib invariant functor.
+smooth complex representations. The proof extends Casselman's exactness
+theorem for compact open subgroups to arbitrary compact subgroups, using
+the existing Mathlib invariant functor.
 -/
 
 @[expose] public section
@@ -118,10 +119,11 @@ theorem exists_fixed_preimage (H : Subgroup G) (hH : IsCompact (H : Set G))
   dsimp only [z]
   rw [map_smul, map_sum, hsum, ← Nat.cast_smul_eq_nsmul ℂ, smul_smul, inv_mul_cancel₀ hc, one_smul]
 
-/-- Casselman's compact fixed-vector exactness theorem for smooth complex
-representations, stated for arbitrary compact subgroups. -/
+/-- Exactness of compact fixed vectors, extending Casselman's compact-open
+theorem to arbitrary compact subgroups. Only the middle representation is
+required to be smooth. -/
 theorem compactFixedVectorExactness (H : Subgroup G) (hH : IsCompact (H : Set G))
-    (f : ρ.IntertwiningMap σ) (g : σ.IntertwiningMap τ) (hρ : IsSmooth ρ) (hσ : IsSmooth σ) :
+    (f : ρ.IntertwiningMap σ) (g : σ.IntertwiningMap τ) (hσ : IsSmooth σ) :
     CompactFixedVectorExactness H f g := by
   intro hf hfg hg
   refine ⟨?_, ?_, ?_⟩
@@ -133,7 +135,13 @@ theorem compactFixedVectorExactness (H : Subgroup G) (hH : IsCompact (H : Set G)
       have hy' : g y.val = 0 := by
         simpa only [fixedVectorMap_apply_val, Submodule.coe_zero] using congrArg Subtype.val hy
       obtain ⟨x, hx⟩ := (hfg y.val).1 hy'
-      exact exists_fixed_preimage H hH f hρ y x hx
+      have hxFixed : x ∈ Representation.invariants (ρ.comp H.subtype) := by
+        intro k
+        apply hf
+        change f (ρ k.val x) = f x
+        have hk : σ k.val y.val = y.val := y.property k
+        rw [f.isIntertwining, hx, hk]
+      exact ⟨⟨x, hxFixed⟩, Subtype.ext (by simpa only [fixedVectorMap_apply_val] using hx)⟩
     · rintro ⟨x, rfl⟩
       apply Subtype.ext
       rw [fixedVectorMap_apply_val, fixedVectorMap_apply_val]
