@@ -149,6 +149,10 @@ may vary in time; the spatial form on V may have a kernel. The coefficient
 hypotheses are explicit (operator-norm C¹, symmetry, positive inertia,
 Gårding control and relative variation). No solvability, estimate on solutions,
 Galerkin limit or separability of the ambient Hilbert spaces is postulated.
+The target retains a dense embedding for the standard Gelfand triple; the
+uniqueness argument itself needs only injectivity. Relative variation is more
+restrictive than the signed Gårding bound alone: a nonnegative scalar
+stiffness `(r−r₀)²` has unbounded relative derivative near its interior zero.
 
 The forward primitive supplies the integrated graph estimate
 ([`CauchyPrimitive`](CauchyPrimitive.lean), [`CauchyCoercivity`](CauchyCoercivity.lean),
@@ -166,8 +170,10 @@ actual weak equations gives continuous dependence.
 identity on the full time line and specializes it to the existing manifold
 `IsSpacetimeWeakWaveOn` predicate. The comparison uses the two **spatial**
 coefficient pairings on all vectors, L² representatives of the spatial test core,
-and the weak-gradient/classical-gradient agreement for the chosen smooth slice
-representative. No wave equation on the geometric fields is assumed. Pointwise
+and agreement, a.e. in time and space, of the weak gradient with the spatial
+differential of the chosen field `U`. This comparison uses only that differential:
+neither smoothness of `U` nor equality of `U` with the pivot displacement is a
+hypothesis. No wave equation on the geometric fields is assumed. Pointwise
 positivity alone does not supply the Hilbert-space uniform estimates. This result
 does not claim strong-time endpoint regularity or nonlinear Einstein existence.
 

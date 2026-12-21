@@ -144,22 +144,6 @@ def scalarGradientForms (J : V →L[ℝ] H) (D : V →L[ℝ] F) {s t : ℝ} (hst
     (fun r _ x y => by rw [scalarForm_pair,scalarForm_pair,real_inner_comm y x])
     (scalarForm_uniform cm.continuous hst pm) (scalarForm_uniform ca.continuous hst pa)
 
-theorem scalarGradientForms_pair (J : V →L[ℝ] H) (D : V →L[ℝ] F) {s t : ℝ} (hst : s ≤ t)
-    (hg : ∀ v, ‖v‖^2 = ‖J v‖^2 + ‖D v‖^2) (ρ κ : ℝ → ℝ)
-    (cm : ContDiff ℝ 1 ρ) (ca : ContDiff ℝ 1 κ)
-    (pm : ∀ r ∈ Icc s t, 0 < ρ r) (pa : ∀ r ∈ Icc s t, 0 < κ r)
-    (r : ℝ) (u v : V) (w z : H) :
-    (scalarGradientForms J D hst hg ρ κ cm ca pm pa).mass r w z = ρ r * inner ℝ w z ∧
-    (scalarGradientForms J D hst hg ρ κ cm ca pm pa).stiffness r u v =
-      κ r * inner ℝ (D u) (D v) := ⟨rfl,rfl⟩
-
-/-- Existence and uniqueness among every weak solution, with bounded linear dependence
-on all data. The solution space itself, rather than a choice of weak solutions, is fixed. -/
-def HasWaveSolutionOperator {J : V →L[ℝ] H} {s t : ℝ} (G : PrincipalForms J s t) : Prop :=
-  ∃ S : (V × H × TimeL2 H s t) →L[ℝ] (TimeL2 V s t × TimeL2 H s t),
-    ∀ (u₀ : V) (v₀ : H) (f : TimeL2 H s t) (u : TimeL2 V s t) (w : TimeL2 H s t),
-      IsEnergySolution G u₀ v₀ f u w ↔ (u,w) = S (u₀,v₀,f)
-
 theorem hasWaveSolutionOperator_of_principalForms [CompleteSpace V] [CompleteSpace H]
     (J : V →L[ℝ] H) (hi : Function.Injective J) (hd : DenseRange J) {s t : ℝ}
     (hst : s < t) (G : PrincipalForms J s t) : HasWaveSolutionOperator G :=

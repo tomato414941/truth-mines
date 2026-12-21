@@ -68,8 +68,9 @@ variable {E N M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
 
 /-- Smooth-core specialization into the existing manifold weak wave predicate.
 Spatial realization hypotheses are statements about the coefficients and test core,
-not an equation on the Cauchy solution. The weak-to-classical gradient comparison
-is only required for the chosen smooth spatial representative. -/
+not an equation on the Cauchy solution. The conclusion uses the chosen field U only
+through its spatial differential. We require almost-everywhere gradient agreement,
+not smoothness of U or equality of its values with the pivot displacement. -/
 theorem isSpacetimeWeakWaveOn_of_energySolution
     (C : WaveCoefficients I (M := M)) {s t : ℝ}
     {J : V →L[ℝ] Lp ℝ 2 μ} (G : PrincipalForms J s t)

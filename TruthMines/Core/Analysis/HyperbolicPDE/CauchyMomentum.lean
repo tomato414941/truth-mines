@@ -57,20 +57,6 @@ theorem ae_eq_of_terminal_derivative_tests {s t : ℝ} {p q : ℝ → H}
   rw [dη] at h
   simpa only [L, map_smul, innerSL_apply_apply, smul_eq_mul, real_inner_comm z] using h
 
-/-- Two distributional wave solutions with the same incoming displacement and velocity
-field have the same displacement, using the *whole* terminal-zero testing class. -/
-theorem energySolution_eq_of_velocity {J : V →L[ℝ] H} (hJ : Function.Injective J)
-    {s t : ℝ} {G : PrincipalForms J s t} {u₀ : V} {v₀ : H} {f w : TimeL2 H s t}
-    {u v : TimeL2 V s t} (hu : IsEnergySolution G u₀ v₀ f u w)
-    (hv : IsEnergySolution G u₀ v₀ f v w) : u = v := by
-  have iu : Integrable ((u : ℝ → V)) (slab s t) := (Lp.memLp u).integrable (by norm_num)
-  have iv : Integrable ((v : ℝ → V)) (slab s t) := (Lp.memLp v).integrable (by norm_num)
-  have eq := ae_eq_of_terminal_derivative_tests (J.integrable_comp iu) (J.integrable_comp iv)
-    (fun η dη ht z => neg_injective <| (hu.1 η z dη ht).2.2.trans ((hv.1 η z dη ht).2.2.symm))
-  apply Lp.ext
-  filter_upwards [eq] with r hr
-  exact hJ hr
-
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational
 
 open MeasureTheory Set Filter
@@ -127,28 +113,6 @@ theorem ac_apply {a b : ℝ} {A : ℝ → E →L[ℝ] F} {u : ℝ → E}
       rw [dist_eq_norm,dist_eq_norm,mul_comm D]
       change ‖(A x - A y) (u y)‖ ≤ ‖A x - A y‖ * D
       exact ((A x - A y).le_opNorm _).trans (mul_le_mul_of_nonneg_left (hD _ hy) (norm_nonneg _))
-
-/-- Integration of the true diagonal product rule on an absolutely continuous Bochner
-primitive. This handles the rough *mass* path in H and, separately, the backwards
-*stiffness* path in V in the uniqueness argument. -/
-theorem rough_diagonal_identity [CompleteSpace E] {a b c : ℝ} (hc : c ∈ uIcc a b)
-    {A : ℝ → Form E} (hA : ContDiff ℝ 1 A) {v : ℝ → E}
-    (hv : IntervalIntegrable v volume a b) :
-    let u := fun r => ∫ z in c..r, v z
-    ∫ r in a..b, deriv A r (u r) (u r) + A r (v r) (u r) + A r (u r) (v r) =
-      A b (u b) (u b) - A a (u a) (u a) := by
-  let u := fun r => ∫ z in c..r, v z
-  have hu : AbsolutelyContinuousOnInterval u a b := bochner_primitive_ac hv hc
-  have hAU := ac_apply (ac_apply hA.contDiffOn.absolutelyContinuousOnInterval hu) hu
-  change (∫ r in a..b, deriv A r (u r) (u r) + A r (v r) (u r) + A r (u r) (v r)) =
-    A b (u b) (u b) - A a (u a) (u a)
-  rw [← hAU.integral_deriv_eq_sub]
-  apply intervalIntegral.integral_congr_ae
-  filter_upwards [hv.ae_hasDerivAt_integral] with r hr hhab
-  have du : HasDerivAt u (v r) r := hr (uIoc_subset_uIcc hhab) c hc
-  have dA := ((contDiff_one_iff_deriv.mp hA).1 r).hasDerivAt
-  have h := ((dA.clm_apply du).clm_apply du).deriv
-  simpa only [add_apply, add_comm, add_left_comm, add_assoc] using h.symm
 
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational
 

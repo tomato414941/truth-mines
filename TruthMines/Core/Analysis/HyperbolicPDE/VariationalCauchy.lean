@@ -72,6 +72,13 @@ def IsEnergySolution {J : V →L[ℝ] H} {s t : ℝ} (G : PrincipalForms J s t)
       (∫ r, G.stiffness r (u r) (φ r) ∂slab s t) =
       (∫ r, inner ℝ (f r) (J (φ r)) ∂slab s t) + G.mass s v₀ (J (φ s)))
 
+/-- Existence and uniqueness among every weak solution, with bounded linear dependence
+on all data. The solution space itself, rather than a choice of weak solutions, is fixed. -/
+def HasWaveSolutionOperator {J : V →L[ℝ] H} {s t : ℝ} (G : PrincipalForms J s t) : Prop :=
+  ∃ S : (V × H × TimeL2 H s t) →L[ℝ] (TimeL2 V s t × TimeL2 H s t),
+    ∀ (u₀ : V) (v₀ : H) (f : TimeL2 H s t) (u : TimeL2 V s t) (w : TimeL2 H s t),
+      IsEnergySolution G u₀ v₀ f u w ↔ (u,w) = S (u₀,v₀,f)
+
 /-- The all-data Cauchy statement proved in `CauchyWellPosedness.lean`. A bounded linear solution
 operator on **all** finite-energy initial states and all square-integrable forcing yields
 genuine stability; the iff quantifies over **all** weak solutions, not only those below a
@@ -79,9 +86,6 @@ chosen norm. No strong endpoint trace or quasilinear Einstein existence is claim
 def variationalWaveCauchyWellPosed (V H : Type*) [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [CompleteSpace V] [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] : Prop :=
   ∀ (J : V →L[ℝ] H), Function.Injective J → DenseRange J → ∀ (s t : ℝ), s < t →
-    ∀ G : PrincipalForms J s t,
-      ∃ S : (V × H × TimeL2 H s t) →L[ℝ] (TimeL2 V s t × TimeL2 H s t),
-        ∀ (u₀ : V) (v₀ : H) (f : TimeL2 H s t) (u : TimeL2 V s t) (w : TimeL2 H s t),
-          IsEnergySolution G u₀ v₀ f u w ↔ (u, w) = S (u₀, v₀, f)
+    ∀ G : PrincipalForms J s t, HasWaveSolutionOperator G
 
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational
