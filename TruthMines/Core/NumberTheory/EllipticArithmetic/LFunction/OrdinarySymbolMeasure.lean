@@ -419,6 +419,48 @@ def ordinarySymbolMass (N : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →
     (symbolAt N φ (((a.val : ℚ)/(p : ℚ)^n)) -
       ((α⁻¹ : ℤ_[p]ˣ) : ℤ_[p]) * symbolAt N φ ((p : ℚ) * ((a.val : ℚ)/(p : ℚ)^n)))
 
+/-- At depth zero the residue cylinder is the whole domain, not only the units. -/
+theorem ordinarySymbolMass_depthZero (N : ℕ)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p])
+    (α : ℤ_[p]ˣ) (r : Fin (p ^ 0)) :
+    ordinarySymbolMass N φ α 0 r =
+      (1 - ((α⁻¹ : ℤ_[p]ˣ) : ℤ_[p])) * symbolAt N φ 0 := by
+  have hr : r.val = 0 := Nat.lt_one_iff.mp (by simpa only [pow_zero] using r.isLt)
+  simp [ordinarySymbolMass, hr, sub_mul]
+
+/-- The test function for the trivial character of the units, extended by zero. -/
+def unitIndicator : C(ℤ_[p], ℤ_[p]) :=
+  cylinderIndicator 0 ⟨0, pow_pos (Fact.out : p.Prime).pos 0⟩ -
+    cylinderIndicator 1 ⟨0, pow_pos (Fact.out : p.Prime).pos 1⟩
+
+open scoped Classical in
+theorem unitIndicator_apply (x : ℤ_[p]) :
+    unitIndicator x = if IsUnit x then 1 else 0 := by
+  have hzero : cylinderIndicator 0 ⟨0, pow_pos (Fact.out : p.Prime).pos 0⟩ x = 1 := by
+    have : Subsingleton (ZMod (p ^ 0)) := by rw [pow_zero]; infer_instance
+    rw [cylinderIndicator_apply, ite_eq_left (Subsingleton.elim _ _)]
+  have hmod : PadicInt.toZModPow 1 x = 0 ↔ ¬ IsUnit x := by
+    rw [← RingHom.mem_ker, PadicInt.ker_toZModPow, pow_one,
+      ← PadicInt.maximalIdeal_eq_span_p, IsLocalRing.mem_maximalIdeal]
+    rfl
+  rw [unitIndicator, ContinuousMap.sub_apply, hzero, cylinderIndicator_apply]
+  simp only [Nat.cast_zero]
+  by_cases h : IsUnit x
+  · rw [ite_eq_left h, ite_eq_right (fun he ↦ hmod.mp he h), sub_zero]
+  · rw [ite_eq_right h, ite_eq_left (hmod.mpr h), sub_self]
+
+/-- On the unit locus the trivial-character value has two unit-root factors.
+This is an identity for the symbol measure, not an L-value interpolation theorem. -/
+theorem ordinarySymbolMeasure_units_mass {N : ℕ}
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p])
+    (α : ℤ_[p]ˣ) (μ : D(ℤ_[p], ℤ_[p]))
+    (hμ : ∀ n r, μ (cylinderIndicator n r) = ordinarySymbolMass N φ α n r) :
+    μ unitIndicator =
+      (1 - ((α⁻¹ : ℤ_[p]ˣ) : ℤ_[p]))^2 * symbolAt N φ 0 := by
+  rw [unitIndicator, map_sub, hμ, hμ, ordinarySymbolMass_depthZero]
+  simp [ordinarySymbolMass]
+  ring
+
 private theorem ordinarySymbolMass_refine {N : ℕ} (hcop : Nat.Coprime N p)
     (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p]) (a : ℤ_[p])
     (hφ : ∀ s, φ (weightTwoHecke N p (Fact.out : p.Prime).pos hcop s) = a * φ s)
@@ -474,7 +516,11 @@ private theorem ordinarySymbolMass_refine {N : ℕ} (hcop : Nat.Coprime N p)
     _ = _ := by rw [hBA, one_mul]; rfl
 
 /-- The ordinary integral eigensymbol determines its unique bounded
-Mathlib p-adic measure, with the classical unit-root cylinder values. -/
+Mathlib p-adic measure, with the classical unit-root cylinder values.
+The measure is on all of `ℤ_[p]`. The ordinary Mellin transform instead
+tests against characters on the units extended by zero; see
+`unitIndicator` and `ordinarySymbolMeasure_units_mass` for the trivial
+character and its distinct value. -/
 theorem existsUnique_ordinarySymbolMeasure {N : ℕ} (hcop : Nat.Coprime N p)
     (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p]) (a : ℤ_[p]ˣ)
     (hφ : ∀ s, φ (weightTwoHecke N p (Fact.out : p.Prime).pos hcop s) = (a : ℤ_[p]) * φ s) :
