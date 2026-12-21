@@ -88,7 +88,7 @@ theorem weak_zero_derivative_constant {s t : ℝ} (hst : s < t) (g : ℝ → ℝ
   let C := ∫ r, b r * g r
   have itest (φ : ℝ → ℝ) (hφ : ContDiff ℝ 1 φ) (kφ : HasCompactSupport φ) :
       Integrable fun r => φ r * g r := by
-    obtain ⟨B,bB⟩ := (compact_c1_lipschitz_bounds φ hφ kφ).1
+    obtain ⟨B,bB⟩ := kφ.exists_bound_of_continuous hφ.continuous
     apply (hg.norm.const_mul B).mono' (hφ.continuous.aestronglyMeasurable.mul hg.aestronglyMeasurable)
     filter_upwards with r
     change ‖φ r * g r‖ ≤ B * ‖g r‖

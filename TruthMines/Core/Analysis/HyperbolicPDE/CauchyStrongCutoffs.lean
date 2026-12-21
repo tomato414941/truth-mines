@@ -153,22 +153,4 @@ theorem cutoff_and_deriv_zero {s t : ℝ} {c : ℝ → ℝ} (ht : tsupport c ⊆
   exact ⟨notMem_support.mp (fun h => nots (subset_tsupport _ h)),
     notMem_support.mp (fun h => nots (support_deriv_subset h))⟩
 
-/-- A compactly time-supported C¹ coefficient is both bounded and Lipschitz in op-norm. -/
-theorem compact_c1_lipschitz_bounds {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (q : ℝ → E) (hq : ContDiff ℝ 1 q) (hc : HasCompactSupport q) :
-    (∃ C : ℝ, ∀ r, ‖q r‖ ≤ C) ∧ ∃ k : ℝ≥0, LipschitzWith k q := by
-  have bounds (v : ℝ → E) (hv : Continuous v)
-      (hs : HasCompactSupport v) : ∃ C : ℝ, ∀ r, ‖v r‖ ≤ C := by
-    obtain ⟨B,b⟩ := hs.exists_bound_of_continuousOn hv.continuousOn
-    refine ⟨max 0 B,fun r => ?_⟩
-    by_cases mem : r ∈ tsupport v
-    · exact (b r mem).trans (le_max_right _ _)
-    · rw [notMem_support.mp (fun h => mem (subset_tsupport _ h)),norm_zero]
-      exact le_max_left _ _
-  refine ⟨bounds q hq.continuous hc,?_⟩
-  obtain ⟨D,bd⟩ := bounds (deriv q) (contDiff_one_iff_deriv.mp hq).2 hc.deriv
-  let k := Real.toNNReal D
-  refine ⟨k,lipschitzWith_of_nnnorm_deriv_le (contDiff_one_iff_deriv.mp hq).1 (fun z => ?_)⟩
-  change ‖deriv q z‖₊ ≤ Real.toNNReal D
-  exact NNReal.coe_le_coe.mp ((bd z).trans (Real.le_coe_toNNReal D))
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational

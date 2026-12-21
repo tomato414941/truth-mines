@@ -406,9 +406,8 @@ theorem endpoint_energy_from_primitives {a b : ℝ} (ab : a<b) (J : V →L[ℝ] 
   let Z := (Ioc a b).indicator x
   let W := (Ioc a b).indicator w
   let Q := (Ioc a b).indicator q
-  have eqp (r : ℝ) (hr : r ∈ Icc a b) : (projIcc a b ab.le r : ℝ)=r := by
-    change max a (min b r)=r
-    rw [min_eq_right hr.2,max_eq_right hr.1]
+  have eqp (r : ℝ) (hr : r ∈ Icc a b) : (projIcc a b ab.le r : ℝ)=r :=
+    congrArg Subtype.val (Set.projIcc_of_mem ab.le hr)
   have ea (r : ℝ) (hr : r ∈ Icc a b) : Ac r=A r := congrArg A (eqp r hr)
   have em (r : ℝ) (hr : r ∈ Icc a b) : Mc r=M r := congrArg M (eqp r hr)
   obtain ⟨⟨cA,bA⟩,⟨kA,lA⟩,da,sA⟩ := clamped_time_form_regular ab A ca sa

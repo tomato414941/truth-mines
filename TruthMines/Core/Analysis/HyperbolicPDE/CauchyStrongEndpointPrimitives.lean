@@ -355,13 +355,6 @@ theorem integrable_of_truncated_memLp {a b : ℝ} {g : ℝ → E}
       (by norm_num))
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
-theorem bounded_inner_integrable (p q : ℝ → H) (hp : AEStronglyMeasurable p (volume : Measure ℝ))
-    (b : ℝ) (hb : ∀ r, ‖p r‖ ≤ b) (hq : Integrable q) :
-    Integrable (fun r => inner ℝ (p r) (q r)) := by
-  apply (hq.norm.const_mul b).mono' (hp.inner hq.aestronglyMeasurable)
-  exact .of_forall fun r => (norm_inner_le_norm _ _).trans
-    (mul_le_mul_of_nonneg_right (hb r) (norm_nonneg _))
-
 /-- A compactly supported velocity and its centered differences remain in L¹. -/
 theorem integrable_centered_jump (w : ℝ → H) (hw : Integrable w) (h : ℝ) :
     Integrable (fun r => h⁻¹ • waveJump h w r) := by

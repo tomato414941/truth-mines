@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongEndpointPrimitives
+import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.Tactic.Abel
 import Mathlib.Tactic.Linarith
 
@@ -157,7 +158,8 @@ theorem held_finite_mixed_pair {a b : ℝ} (hab : a ≤ b) (J : V →L[ℝ] H)
     by_cases k : r ≤ b
     · simpa [P,holdWaveEndpoints,l,k] using hp r ⟨lt_of_not_ge l,k⟩
     · simpa [P,holdWaveEndpoints,l,k] using hpb
-  have iP := bounded_inner_integrable P _ pm' B bP Iw
+  have iP : Integrable (fun r : ℝ => inner ℝ (P r) (h⁻¹ • waveJump h W r)) :=
+    (innerSL ℝ : H →L[ℝ] H →L[ℝ] ℝ).integrable_of_bilin_of_bdd_left B pm' (.of_forall bP) Iw
   have iC : Integrable (fun r => inner ℝ pb (h⁻¹ • waveJump h W r)) := (innerSL ℝ pb).integrable_comp Iw
   have const0 : (∫ r : ℝ, inner ℝ pb (h⁻¹ • waveJump h W r)) = 0 := by
     simp only [real_inner_smul_right]

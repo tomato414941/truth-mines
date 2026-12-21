@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongDuality
 public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongCutoffs
+import Mathlib.Analysis.Calculus.ContDiff.RCLike
 
 /-!
 # Distributional energy balance for every weak variational Cauchy solution
@@ -43,8 +44,8 @@ theorem weightedForm_regular {s t : ℝ} (η : ℝ → ℝ) (A : ℝ → Form E)
   have hcomp : HasCompactSupport η :=
     isCompact_Icc.of_isClosed_subset isClosed_closure (fun _ h => Ioo_subset_Icc_self (hs h))
   have hc : HasCompactSupport (η • A) := hcomp.mono' (support_smul_subset_left η A |>.trans (subset_tsupport η))
-  obtain ⟨C,k⟩ := compact_c1_lipschitz_bounds (η • A) (dη.smul dA) hc
-  refine ⟨C,k,fun r => ((contDiff_one_iff_deriv.mp dη).1 r).hasDerivAt.smul
+  refine ⟨hc.exists_bound_of_continuous (dη.smul dA).continuous,
+    ContDiff.lipschitzWith_of_hasCompactSupport hc (dη.smul dA) (by norm_num),fun r => ((contDiff_one_iff_deriv.mp dη).1 r).hasDerivAt.smul
     (((contDiff_one_iff_deriv.mp dA).1 r).hasDerivAt),?_⟩
   intro r v z
   change η r * A r v z = η r * A r z v
