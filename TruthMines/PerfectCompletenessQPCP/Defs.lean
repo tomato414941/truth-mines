@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.Matrix.Order
+public import Mathlib.Computability.TuringMachine.Computable
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Pi
@@ -264,7 +265,28 @@ def NonAdaptiveQPCPVerifier.rejectProbNA {M q' w' L' : ℕ}
     let A := naOutcomeOp V J false
     (Aᴴ * A * ξ).trace.re
 
-/-! ## Explicit Universal Gate + Stage-Oracle Circuit Compilation Model -/
+/-! ## Reduced Output Witness State (Witness-Restoration Semantics) -/
+
+/-- Partial trace over `NAWorkspace q' L' w'`, projecting a joint operator on
+`NAWorkspace q' L' w' × QubitBasis M` onto the `M`-qubit proof register `QubitBasis M`. -/
+def partialTraceNAWorkspace {M q' w' L' : ℕ}
+    (ρ : Matrix (NAWorkspace q' L' w' × QubitBasis M)
+                (NAWorkspace q' L' w' × QubitBasis M) ℂ) :
+    Matrix (QubitBasis M) (QubitBasis M) ℂ :=
+  Matrix.of fun x y => ∑ ws : NAWorkspace q' L' w', ρ (ws, x) (ws, y)
+
+/-- Reduced `M`-qubit state remaining on the proof register after running non-adaptive verifier `V`
+on input proof state `ξ` (summing over all duplicate-free query tuples `J` and both measurement
+outcomes `accept ∈ {true, false}`). -/
+def NonAdaptiveQPCPVerifier.outputWitnessState {M q' w' L' : ℕ}
+    (V : NonAdaptiveQPCPVerifier M q' w' L')
+    (ξ : Matrix (QubitBasis M) (QubitBasis M) ℂ) :
+    Matrix (QubitBasis M) (QubitBasis M) ℂ :=
+  ∑ J : Fin q' ↪ Fin M,
+    (partialTraceNAWorkspace (naOutcomeOp V J true * ξ * (naOutcomeOp V J true)ᴴ) +
+     partialTraceNAWorkspace (naOutcomeOp V J false * ξ * (naOutcomeOp V J false)ᴴ))
+
+/-! ## Verifier-Independent Circuit Templates (`TemplateStep`) -/
 
 /-- Canonical bit flattening of `AdaptiveWorkspace L w × QubitBasis t` onto `L + 1 + w + t` wires. -/
 def decodeAdaptiveWires (L w t : ℕ) (bits : QubitBasis (L + 1 + w + t)) :
@@ -292,10 +314,11 @@ def decodeNAVerifyWires (q' L' w' : ℕ) (bits : QubitBasis (q' * L' + 1 + w' + 
   (decodeNAWorkspaceWires q' L' w' (fun idx => bits ⟨idx.val, by omega⟩),
    fun k => bits ⟨q' * L' + 1 + w' + k.val, by omega⟩)
 
-/-- Elementary universal gates (`H, X, Z, CNOT, Toffoli`) plus `1`-qubit controlled black-box calls
-to the original adaptive verifier's local stage unitaries `V_t` and `V_tᴴ` on an `N`-qubit wire
-array. -/
-inductive PrimitiveStep {M q w L : ℕ} (_V : AdaptiveQPCPVerifier M q w L) (N : ℕ) : Type
+/-- Verifier-independent circuit template instructions over elementary `{H, X, Z, CNOT, Toffoli}`
+gates and `1`-qubit controlled stage-call slots `ctrlStage t invert ctrl wires` on `N` wires.
+Crucially, `TemplateStep q L w N` depends only on the register widths `(q, L, w, N)` and **not** on
+the verifier `V`, so circuit templates are fixed syntactically before any verifier `V` is supplied. -/
+inductive TemplateStep (q L w N : ℕ) : Type
   | hadamard (a : Fin N)
   | pauliX (a : Fin N)
   | pauliZ (a : Fin N)
@@ -308,9 +331,10 @@ inductive PrimitiveStep {M q w L : ℕ} (_V : AdaptiveQPCPVerifier M q w L) (N :
 def updateWire {N : ℕ} (x : QubitBasis N) (a : Fin N) (v : Bool) : QubitBasis N :=
   fun i => if i = a then v else x i
 
-/-- Exact `2^N × 2^N` unitary matrix semantics of a single `PrimitiveStep V N`. -/
-noncomputable def stepUnitary {M q w L N : ℕ} (V : AdaptiveQPCPVerifier M q w L)
-    (step : PrimitiveStep V N) : Matrix (QubitBasis N) (QubitBasis N) ℂ :=
+/-- Exact `2^N × 2^N` unitary matrix semantics of a `TemplateStep q L w N` when its stage slots are
+interpreted by `V : AdaptiveQPCPVerifier M q w L`. -/
+noncomputable def evalTemplateStep {M q w L N : ℕ} (V : AdaptiveQPCPVerifier M q w L)
+    (step : TemplateStep q L w N) : Matrix (QubitBasis N) (QubitBasis N) ℂ :=
   match step with
   | .hadamard a =>
       Matrix.of fun x y =>
@@ -339,34 +363,146 @@ noncomputable def stepUnitary {M q w L N : ℕ} (V : AdaptiveQPCPVerifier M q w 
             if x = y then 1 else 0
         else 0
 
-/-- An explicit oracle quantum circuit on `N` qubits built from `PrimitiveStep V N` instructions,
-applied in sequence from head to tail (`C = [g₁, g₂, …]` applies `g₁` first, then `g₂`, etc.). -/
-abbrev OracleCircuit {M q w L : ℕ} (V : AdaptiveQPCPVerifier M q w L) (N : ℕ) : Type :=
-  List (PrimitiveStep V N)
+/-- A verifier-independent circuit template on `N` qubits, applied from head to tail. -/
+abbrev TemplateCircuit (q L w N : ℕ) : Type :=
+  List (TemplateStep q L w N)
 
-/-- Unitary matrix evaluated by running `C : OracleCircuit V N` from head to tail. -/
-noncomputable def circuitUnitary {M q w L N : ℕ} (V : AdaptiveQPCPVerifier M q w L)
-    (C : OracleCircuit V N) : Matrix (QubitBasis N) (QubitBasis N) ℂ :=
-  C.foldl (fun acc g => stepUnitary V g * acc) 1
+/-- Unitary matrix evaluated by running `C : TemplateCircuit q L w N` from head to tail against
+the stage unitaries of `V`. -/
+noncomputable def evalTemplateCircuit {M q w L N : ℕ} (V : AdaptiveQPCPVerifier M q w L)
+    (C : TemplateCircuit q L w N) : Matrix (QubitBasis N) (QubitBasis N) ℂ :=
+  C.foldl (fun acc g => evalTemplateStep V g * acc) 1
 
-/-- Certifies that a non-adaptive verifier `V_NA` is explicitly compiled from adaptive verifier `V`
-by two finite circuits `(C₁, C₂)` of total elementary-gate + stage-oracle count at most
-`gateBudget`. -/
-def IsCompiledFrom {M q w L q' w' L' : ℕ}
-    (V : AdaptiveQPCPVerifier M q w L)
-    (V_NA : NonAdaptiveQPCPVerifier M q' w' L')
-    (gateBudget : ℕ) : Prop :=
-  ∃ (C₁ : OracleCircuit V (q' * L' + 1 + w'))
-    (C₂ : OracleCircuit V (q' * L' + 1 + w' + q')),
-    C₁.length + C₂.length ≤ gateBudget ∧
-    (∀ x y : QubitBasis (q' * L' + 1 + w'),
-      V_NA.selectUnitary (decodeNAWorkspaceWires q' L' w' x)
-        (decodeNAWorkspaceWires q' L' w' y) = circuitUnitary V C₁ x y) ∧
-    (∀ x y : QubitBasis (q' * L' + 1 + w' + q'),
-      V_NA.verifyUnitary (decodeNAVerifyWires q' L' w' x)
-        (decodeNAVerifyWires q' L' w' y) = circuitUnitary V C₂ x y)
+/-! ## Concrete Elementary Universal Gate Circuits (`UnivGate`) and `P`-Uniformity -/
 
-/-! ## Promise Problems and Perfect-Completeness QPCP Families (Definitions 5 & 5a) -/
+/-- Standard elementary universal quantum gate set `{H, S, S†, T, T†, X, Z, CNOT, Toffoli}` on `N`
+wires, closed under exact `1`-gate inversion and exact zero-error `1`-controlled synthesis with one
+clean `|0⟩` ancilla qubit. -/
+inductive UnivGate (N : ℕ) : Type
+  | hadamard (a : Fin N)
+  | phaseS (a : Fin N)
+  | phaseSdg (a : Fin N)
+  | phaseT (a : Fin N)
+  | phaseTdg (a : Fin N)
+  | pauliX (a : Fin N)
+  | pauliZ (a : Fin N)
+  | cnot (ctrl targ : Fin N) (hne : ctrl ≠ targ)
+  | toffoli (c₁ c₂ targ : Fin N) (h₁₂ : c₁ ≠ c₂) (h₁t : c₁ ≠ targ) (h₂t : c₂ ≠ targ)
+  deriving DecidableEq
+
+/-- Exact `2^N × 2^N` unitary matrix semantics of an elementary universal gate `UnivGate N`. -/
+noncomputable def evalUnivGate {N : ℕ} (g : UnivGate N) :
+    Matrix (QubitBasis N) (QubitBasis N) ℂ :=
+  match g with
+  | .hadamard a =>
+      Matrix.of fun x y =>
+        if ∀ i : Fin N, i ≠ a → x i = y i then
+          ((1 / Real.sqrt 2 : ℝ) : ℂ) * (if x a && y a then -1 else 1)
+        else 0
+  | .phaseS a =>
+      Matrix.of fun x y => if x = y then (if y a then Complex.I else 1) else 0
+  | .phaseSdg a =>
+      Matrix.of fun x y => if x = y then (if y a then -Complex.I else 1) else 0
+  | .phaseT a =>
+      Matrix.of fun x y =>
+        if x = y then
+          if y a then ((1 / Real.sqrt 2 : ℝ) : ℂ) * (1 + Complex.I) else 1
+        else 0
+  | .phaseTdg a =>
+      Matrix.of fun x y =>
+        if x = y then
+          if y a then ((1 / Real.sqrt 2 : ℝ) : ℂ) * (1 - Complex.I) else 1
+        else 0
+  | .pauliX a =>
+      Matrix.of fun x y => if x = updateWire y a (!y a) then 1 else 0
+  | .pauliZ a =>
+      Matrix.of fun x y => if x = y then (if y a then -1 else 1) else 0
+  | .cnot ctrl targ _ =>
+      Matrix.of fun x y => if x = updateWire y targ (xor (y ctrl) (y targ)) then 1 else 0
+  | .toffoli c₁ c₂ targ _ _ _ =>
+      Matrix.of fun x y =>
+        if x = updateWire y targ (xor (y c₁ && y c₂) (y targ)) then 1 else 0
+
+/-- Unitary matrix evaluated by running an elementary universal circuit `List (UnivGate N)` from
+head to tail. -/
+noncomputable def evalUnivCircuit {N : ℕ} (C : List (UnivGate N)) :
+    Matrix (QubitBasis N) (QubitBasis N) ℂ :=
+  C.foldl (fun acc g => evalUnivGate g * acc) 1
+
+/-- Concrete gate-level description of a `q`-query adaptive quantum PCP verifier (BHW25
+Definition 4) where each stage circuit `t ∈ {0, …, q}` is an explicit finite list of elementary
+`UnivGate`s. -/
+structure GateAdaptiveVerifier (q : ℕ) where
+  M : ℕ
+  w : ℕ
+  L : ℕ
+  hML : M ≤ 2 ^ L
+  stageGates : ∀ t : Fin (q + 1), List (UnivGate (L + 1 + w + t.val))
+
+/-- Concrete gate-level description of a non-adaptive quantum PCP verifier (BHW25 Definition 4a)
+where `selectGates` and `verifyGates` are explicit finite lists of elementary `UnivGate`s. -/
+structure GateNonAdaptiveVerifier where
+  M : ℕ
+  q' : ℕ
+  w' : ℕ
+  L' : ℕ
+  hML : M ≤ 2 ^ L'
+  selectGates : List (UnivGate (q' * L' + 1 + w'))
+  verifyGates : List (UnivGate (q' * L' + 1 + w' + q'))
+
+/-- Finite tape/stack alphabet for lossless flat serialization of gate-level adaptive and
+non-adaptive quantum PCP verifier descriptions (`Turing.TM2ComputableInPolyTime`). -/
+inductive CircuitSym : Type
+  | tick
+  | sep
+  | stageSep
+  | opH
+  | opS
+  | opSdg
+  | opT
+  | opTdg
+  | opX
+  | opZ
+  | opCNOT
+  | opToffoli
+  deriving DecidableEq, Repr
+
+instance : Fintype CircuitSym where
+  elems := {.tick, .sep, .stageSep, .opH, .opS, .opSdg, .opT, .opTdg, .opX, .opZ, .opCNOT,
+    .opToffoli}
+  complete x := by cases x <;> simp
+
+/-- Unary natural-number field `1^n,` in `CircuitSym`. -/
+def encodeNatField (n : ℕ) : List CircuitSym :=
+  List.replicate n .tick ++ [.sep]
+
+/-- Flat gate-by-gate serialization of an elementary universal gate `UnivGate N`. -/
+def encodeUnivGate {N : ℕ} (g : UnivGate N) : List CircuitSym :=
+  match g with
+  | .hadamard a => .opH :: encodeNatField a.val
+  | .phaseS a => .opS :: encodeNatField a.val
+  | .phaseSdg a => .opSdg :: encodeNatField a.val
+  | .phaseT a => .opT :: encodeNatField a.val
+  | .phaseTdg a => .opTdg :: encodeNatField a.val
+  | .pauliX a => .opX :: encodeNatField a.val
+  | .pauliZ a => .opZ :: encodeNatField a.val
+  | .cnot c t _ => .opCNOT :: (encodeNatField c.val ++ encodeNatField t.val)
+  | .toffoli c₁ c₂ t _ _ _ =>
+      .opToffoli :: (encodeNatField c₁.val ++ encodeNatField c₂.val ++ encodeNatField t.val)
+
+/-- Flat symbol-by-symbol encoding of a `GateAdaptiveVerifier q`. -/
+def encodeGateAdaptive {q : ℕ} (D : GateAdaptiveVerifier q) : List CircuitSym :=
+  encodeNatField D.M ++ encodeNatField D.w ++ encodeNatField D.L ++
+    ((List.finRange (q + 1)).flatMap fun t =>
+      ((D.stageGates t).flatMap encodeUnivGate) ++ [.stageSep])
+
+/-- Flat symbol-by-symbol encoding of a `GateNonAdaptiveVerifier`. -/
+def encodeGateNonAdaptive (D : GateNonAdaptiveVerifier) : List CircuitSym :=
+  encodeNatField D.M ++ encodeNatField D.q' ++ encodeNatField D.w' ++ encodeNatField D.L' ++
+    (D.selectGates.flatMap encodeUnivGate) ++ [.stageSep] ++
+    (D.verifyGates.flatMap encodeUnivGate) ++ [.stageSep]
+
+/-! ## Promise Problems and Indexed / `P`-Uniform Perfect-Completeness QPCP Classes -/
 
 /-- A promise problem over an instance alphabet `X` with disjoint YES and NO sets. -/
 structure PromiseProblem (X : Type*) where
@@ -375,8 +511,7 @@ structure PromiseProblem (X : Type*) where
   disjoint : Disjoint yes no
 
 /-- An indexed family of adaptive `q`-query verifiers decides `P` with perfect completeness
-(`c = 1`) and soundness `s` using `M(x)`-qubit quantum witnesses (`Definition 5` of BHW25 at
-`k = 1, c = 1`). -/
+(`c = 1`) and soundness `s` using `M(x)`-qubit quantum witnesses. -/
 def DecidesAdaptivePerfectCompleteness {X : Type*} (P : PromiseProblem X)
     (M q w L : X → ℕ) (s : X → ℝ)
     (V : ∀ x : X, AdaptiveQPCPVerifier (M x) (q x) (w x) (L x)) : Prop :=
@@ -387,17 +522,18 @@ def DecidesAdaptivePerfectCompleteness {X : Type*} (P : PromiseProblem X)
     IsDensityMatrix ξ → (V x).acceptProb ξ ≤ s x)
 
 /-- An indexed family of non-adaptive `q'`-query verifiers decides `P` with perfect completeness
-(`c = 1`) and soundness `s'` using `M(x)`-qubit quantum witnesses (`Definition 5a` of BHW25 at
-`k = 1, c = 1`). -/
+(`c = 1`, including exact witness restoration on `c = 1` witnesses) and soundness `s'` using
+`M(x)`-qubit quantum witnesses. -/
 def DecidesNonAdaptivePerfectCompleteness {X : Type*} (P : PromiseProblem X)
     (M q' w' L' : X → ℕ) (s' : X → ℝ)
     (V_NA : ∀ x : X, NonAdaptiveQPCPVerifier (M x) (q' x) (w' x) (L' x)) : Prop :=
   (∀ x : X, ValidDistinctQueriesNA (V_NA x)) ∧
   (∀ x ∈ P.yes, ∃ ξ : Matrix (QubitBasis (M x)) (QubitBasis (M x)) ℂ,
-    IsDensityMatrix ξ ∧ (V_NA x).acceptProbNA ξ = 1) ∧
+    IsDensityMatrix ξ ∧
+    (V_NA x).acceptProbNA ξ = 1 ∧
+    (V_NA x).outputWitnessState ξ = ξ) ∧
   (∀ x ∈ P.no, ∀ ξ : Matrix (QubitBasis (M x)) (QubitBasis (M x)) ℂ,
     IsDensityMatrix ξ → (V_NA x).acceptProbNA ξ ≤ s' x)
 
 end TruthMines.PerfectCompletenessQPCP
 end
-
