@@ -6,13 +6,12 @@ public import TruthMines.BlackHoleUniqueness.WeylErnstPullback
 /-!
 # Collar Geometry, Degenerate Killing Horizon, and Simultaneous Pole Regularity
 
-Proves the two-sided horizon collar, degenerate (`κ = 0`) Killing horizon, North-Pole Killing norm,
-and simultaneous North/South Pole regularity (zero conical deficit and zero NUT twist) theorems for
-the universal all-multipole `C^∞` 4D pure-vacuum family `distortedExtremalKerrMetric4 a₀ N q`:
+Proves the two-sided horizon collar, degenerate (`κ = 0`) Killing horizon, and simultaneous
+North/South Pole regularity (zero conical deficit and zero NUT twist) theorems for the universal
+all-multipole `C^∞` 4D pure-vacuum family `distortedExtremalKerrMetric4 a₀ N q`:
 1. `exists_twoSidedCollar_distortedExtremalKerrDomain4`
 2. `isDegenerateKillingHorizon4_distortedExtremalKerr`
-3. `distortedExtremalKerr_northPole_killingNorm`
-4. `distortedExtremalKerr_zero_conical_deficit`
+3. `distortedExtremalKerr_zero_conical_deficit`
 -/
 
 @[expose] public section
@@ -290,42 +289,7 @@ theorem isDegenerateKillingHorizon4_distortedExtremalKerr {a₀ : ℝ} (ha₀ : 
         rw [hfn, pderiv4_mul hr2_diff hH_diff μ, pderiv4_mul hr_diff hr_diff μ, hx.1]
         ring }
 
-/-! ### 3. North-Pole Killing norm and simultaneous North/South Pole regularity -/
-
-/-- Exact closed-form North-Pole (`y = +1`) Killing norm invariant:
-`G(∂_v, ∂_v)(v, r, +1, φ) = -4 a₀⁴ r² e^{2 u(r)} / (a₀² e^{4 u(r)} + (a₀ + r)²)` where
-`u(r) = ∑_{n=2}^N q_n r^n`. -/
-theorem distortedExtremalKerr_northPole_killingNorm (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ)
-    (v r φ : ℝ) :
-    let u := ∑ n ∈ Finset.Icc 2 N, q n * r ^ n
-    killingNorm4 horizonGeneratorVec4 (distortedExtremalKerrMetric4 a₀ N q) (mkVec4 v r 1 φ) =
-      -4 * a₀ ^ 4 * r ^ 2 * Real.exp (2 * u) /
-        (a₀ ^ 2 * Real.exp (4 * u) + (a₀ + r) ^ 2) := by
-  dsimp only
-  set u := ∑ n ∈ Finset.Icc 2 N, q n * r ^ n
-  rw [killingNorm4_horizonGeneratorVec4_eq]
-  have hent := (distortedExtremalKerrMetric4_entries a₀ N q (mkVec4 v r 1 φ)).1
-  simp only [mkVec4_one, mkVec4_two] at hent
-  have hU1 : weylPotentialU N q r 1 = u := by
-    dsimp [u]; unfold weylPotentialU
-    refine Finset.sum_congr rfl fun n _ => by rw [legendreP_eval_one, mul_one]
-  have hPhi1 : weylPotentialPhi N q r 1 = u := by
-    rw [weylPotentialPhi_eq_r_sq_mul, weylReducedPhi_pole_one, ← weylPotentialU_eq_r_sq_mul, hU1]
-  have hSig1 : weylPotentialSigma N q r 1 = 0 := by
-    rw [weylPotentialSigma_eq_r_sq_mul, weylReducedSigma_pole_one, mul_zero]
-  have hexp4 : Real.exp (4 * u) = Real.exp (2 * u) * Real.exp (2 * u) := by
-    rw [← Real.exp_add]; ring_nf
-  have hDt1 : weylErnstDt a₀ N q r 1 = -4 * a₀ ^ 2 * Real.exp (4 * u) := by
-    unfold weylErnstDt weylErnstX
-    rw [hPhi1, hSig1]; ring
-  have hB1 : distortedExtremalKerrB a₀ N q r 1 = a₀ ^ 2 * Real.exp (4 * u) + (a₀ + r) ^ 2 := by
-    unfold distortedExtremalKerrB
-    rw [hPhi1, hSig1, hexp4]; ring
-  rw [hent, hU1, hDt1, hB1]
-  have hnum : a₀ ^ 2 * r ^ 2 * (-4 * a₀ ^ 2 * Real.exp (4 * u)) =
-      Real.exp (2 * u) * (-4 * a₀ ^ 4 * r ^ 2 * Real.exp (2 * u)) := by
-    rw [hexp4]; ring
-  rw [hnum, mul_div_mul_left _ _ (Real.exp_ne_zero (2 * u))]
+/-! ### 3. Simultaneous North/South Pole regularity -/
 
 def dekNum33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
   r ^ 2 * weylErnstDt a₀ N q r y -

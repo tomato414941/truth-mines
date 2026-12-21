@@ -2271,7 +2271,9 @@ theorem distortedExtremalKerr_gaussianNull_all16_spin2_realization
       (∀ x ∈ {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1}, (jacobianMat4 Φ x).det ≠ 0) ∧
       MapsTo Φ {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1}
         (distortedExtremalKerrDomain4 a₀ n q_single) ∧
-      SatisfiesEinsteinVacuum4 G_GN {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1}) ∧
+      SatisfiesEinsteinVacuum4 G_GN {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1} ∧
+      IsDegenerateKillingHorizon4 G_GN horizonGeneratorVec4
+        {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1} nhekHorizon4) ∧
     (∀ (v y φ : ℝ), |y| < 1 → ∀ μ ν : Fin 4,
       Tendsto
         (fun r =>
@@ -2478,7 +2480,104 @@ theorem distortedExtremalKerr_gaussianNull_all16_spin2_realization
     · rw [pow_succ]; norm_num; field_simp [hrn, hr]
     · norm_num; field_simp [hrn]
     · norm_num; field_simp [hrn]
-  refine ⟨hΦ_cd, hΦ_hor, ⟨r_gn, hr_gn_pos, hdet_ne, hmaps, hvac_GN⟩, hlim_all16, ?_⟩
+  have hhor_dek := (isDegenerateKillingHorizon4_distortedExtremalKerr ha₀ n q_single).1
+  have hG_hor_eq : ∀ x : Vec4, x 1 = 0 →
+      G_GN x = distortedExtremalKerrMetric4 a₀ n q_single x := by
+    intro x hx1
+    rcases hΦ_hor x hx1 with ⟨hΦx, hJx⟩
+    dsimp [G_GN, pullbackSym2_4]
+    rw [hJx, hΦx, Matrix.transpose_one, Matrix.one_mul, Matrix.mul_one]
+  have hG_00_eq : ∀ z : Vec4,
+      G_GN z 0 0 = distortedExtremalKerrMetric4 a₀ n q_single (Φ z) 0 0 := by
+    intro z
+    dsimp [G_GN]
+    rw [pullbackSym2_4_apply, jacobianMat4_dekToGaussianNull4 (by omega) c z]
+    simp [Fin.sum_univ_four]
+  have hhor_GN : IsDegenerateKillingHorizon4 G_GN horizonGeneratorVec4 Ω_gn nhekHorizon4 :=
+    { subset_domain := fun x hx => ⟨by rw [hx.1, abs_zero]; exact hr_gn_pos, hx.2⟩
+      nonempty_horizon := ⟨mkVec4 0 0 0 0, by simp [nhekHorizon4]⟩
+      embedded_null_hypersurface := by
+        refine embedded_null_hypersurface_coord1 ?_ ?_ ?_
+        · ext x
+          constructor
+          · intro hx
+            exact ⟨⟨by rw [hx.1, abs_zero]; exact hr_gn_pos, hx.2⟩, hx.1⟩
+          · intro ⟨hxΩ, hx1⟩
+            exact ⟨hx1, hxΩ.2⟩
+        · intro x hx
+          exact ne_of_lt (hvac_GN.lorentzian x
+            ⟨by rw [hx.1, abs_zero]; exact hr_gn_pos, hx.2⟩).det_neg
+        · intro x hx
+          rw [hG_hor_eq x hx.1]
+          have h00 : distortedExtremalKerrMetric4 a₀ n q_single x 0 0 = 0 := by
+            simpa [killingNorm4_horizonGeneratorVec4_eq] using hhor_dek.null_on_horizon x hx
+          have h01 : distortedExtremalKerrMetric4 a₀ n q_single x 0 1 ≠ 0 := by
+            dsimp only [distortedExtremalKerrMetric4, Matrix.of_apply, Matrix.cons_val_zero,
+              Matrix.cons_val_one]
+            rw [hx.1]
+            have hf01 : dekF01 a₀ n q_single 0 (x 2) = (a₀ ^ 2 * (1 + (x 2) ^ 2)) ^ 2 := by
+              unfold dekF01; ring
+            have hden : dekDen a₀ n q_single 0 (x 2) = a₀ ^ 2 * (1 + (x 2) ^ 2) := by
+              unfold dekDen dekEUs dekBs; ring
+            rw [hf01, hden]
+            exact div_ne_zero (by positivity) (by positivity)
+          have h02 : distortedExtremalKerrMetric4 a₀ n q_single x 0 2 = 0 := rfl
+          have h03 : distortedExtremalKerrMetric4 a₀ n q_single x 0 3 = 0 := by
+            simp only [distortedExtremalKerrMetric4, dekF03, Matrix.of_apply,
+              Matrix.cons_val_zero, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
+            rw [hx.1]; ring
+          exact ⟨h00, h01, h02, h03⟩
+      killing := by
+        intro x hx μ ν
+        have hd : DifferentiableAt ℝ (fun z => G_GN z μ ν) x :=
+          ((hG_smooth μ ν).contDiffAt (hΩ_open.mem_nhds hx)).differentiableAt (by simp)
+        have hp0 : pderiv4 0 (fun z => G_GN z μ ν) x = 0 := by
+          refine pderiv4_eq_zero_of_indep hd fun t => ?_
+          have h1 : (x + t • basisVec4 0) 1 = x 1 := by simp [basisVec4_apply]
+          have h2 : (x + t • basisVec4 0) 2 = x 2 := by simp [basisVec4_apply]
+          have hJ_eq : jacobianMat4 Φ (x + t • basisVec4 0) = jacobianMat4 Φ x := by
+            rw [jacobianMat4_dekToGaussianNull4 (by omega) c (x + t • basisVec4 0),
+              jacobianMat4_dekToGaussianNull4 (by omega) c x, h1, h2]
+          have hG_eq : distortedExtremalKerrMetric4 a₀ n q_single (Φ (x + t • basisVec4 0)) =
+              distortedExtremalKerrMetric4 a₀ n q_single (Φ x) := by
+            dsimp only [distortedExtremalKerrMetric4, Φ, dekToGaussianNull4, mkVec4_one,
+              mkVec4_two]
+            rw [h1, h2]
+          dsimp only [G_GN, pullbackSym2_4]
+          rw [hJ_eq, hG_eq]
+        unfold lieDerivMetric4 horizonGeneratorVec4
+        simp only [Fin.sum_univ_four]
+        simp [basisVec4_apply, pderiv4_const, hp0]
+      generator_nonvanishing := hhor_dek.generator_nonvanishing
+      null_on_horizon := by
+        intro x hx
+        rw [killingNorm4_horizonGeneratorVec4_eq, hG_hor_eq x hx.1]
+        simpa [killingNorm4_horizonGeneratorVec4_eq] using hhor_dek.null_on_horizon x hx
+      zero_surface_gravity := by
+        intro x hx μ
+        have hfn : killingNorm4 horizonGeneratorVec4 G_GN =
+            fun z => killingNorm4 horizonGeneratorVec4
+              (distortedExtremalKerrMetric4 a₀ n q_single) (Φ z) := by
+          ext z
+          simp only [killingNorm4_horizonGeneratorVec4_eq, hG_00_eq z]
+        have hx_dek : Φ x ∈ distortedExtremalKerrDomain4 a₀ n q_single :=
+          hmaps ⟨by rw [hx.1, abs_zero]; exact hr_gn_pos, hx.2⟩
+        have hN_diff : DifferentiableAt ℝ
+            (killingNorm4 horizonGeneratorVec4 (distortedExtremalKerrMetric4 a₀ n q_single))
+            (Φ x) := by
+          have heq : killingNorm4 horizonGeneratorVec4
+              (distortedExtremalKerrMetric4 a₀ n q_single) =
+              fun z => distortedExtremalKerrMetric4 a₀ n q_single z 0 0 :=
+            funext (killingNorm4_horizonGeneratorVec4_eq _)
+          rw [heq]
+          exact ((hvac_dek.smooth 0 0).contDiffAt
+            (hvac_dek.isOpen_domain.mem_nhds hx_dek)).differentiableAt (by simp)
+        have hΦ_diff : DifferentiableAt ℝ Φ x := hΦ_cd.differentiable (by simp) x
+        rw [hfn, pderiv4_comp_vec4 hN_diff hΦ_diff μ]
+        rcases hΦ_hor x hx.1 with ⟨hΦx, _⟩
+        rw [hΦx]
+        simp [hhor_dek.zero_surface_gravity x hx] }
+  refine ⟨hΦ_cd, hΦ_hor, ⟨r_gn, hr_gn_pos, hdet_ne, hmaps, hvac_GN, hhor_GN⟩, hlim_all16, ?_⟩
   intro v y φ hy μ ν
   have h1 := (hlim_all16 v y φ hy μ ν).sub_const
     (nhekSpin2EigenPert4 a₀ n c₁ 0 (mkVec4 0 1 y 0) μ ν)

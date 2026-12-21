@@ -1797,13 +1797,6 @@ lemma nhekSpin2Inv_rot (q11 q12 : ℝ → ℝ → ℝ) (y φ : ℝ) :
   unfold nhekSpin2InvQ11 nhekSpin2InvQ12 nhekSpin2RotW1 nhekSpin2RotW2
   constructor <;> (field_simp [h1p]; ring)
 
-lemma nhekSpin2Rot_inv (w₁ w₂ : ℝ → ℝ → ℝ) (y φ : ℝ) :
-    nhekSpin2RotW1 (nhekSpin2InvQ11 w₁ w₂) (nhekSpin2InvQ12 w₁ w₂) y φ = w₁ y φ ∧
-    nhekSpin2RotW2 (nhekSpin2InvQ11 w₁ w₂) (nhekSpin2InvQ12 w₁ w₂) y φ = w₂ y φ := by
-  have h1p : 1 + y ^ 2 ≠ 0 := by positivity
-  unfold nhekSpin2InvQ11 nhekSpin2InvQ12 nhekSpin2RotW1 nhekSpin2RotW2
-  constructor <;> (field_simp [h1p]; ring)
-
 lemma isSmooth2D_nhekSpin2RotW1 {q11 q12 : ℝ → ℝ → ℝ}
     (hq11 : IsSmooth2D q11) (hq12 : IsSmooth2D q12) :
     IsSmooth2D (nhekSpin2RotW1 q11 q12) := by
@@ -2073,21 +2066,25 @@ lemma nhekUnrotatedSpin2Op1_rotation_2 (n : ℕ) {w₁ w₂ : ℝ → ℝ → �
           (nhekSpin2InvQ12 w₁ w₂) y φ)) / (1 + y ^ 2) := by ring
     _ = nhekTransverseSpin2Op2 n w₁ w₂ y φ := hrot
 
-/-- **Equivalence between trace-free `(2, 2), (2, 3)` linearized Ricci components and
-`nhekTransverseSpin2Op`** whenever `(1, 2)` and `(1, 3)` vanish on `(-1, 1) × ℝ` (`n ≥ 1`). -/
-theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} (hn : 1 ≤ n)
+set_option maxHeartbeats 400000 in
+/-- **Local interval equivalence between trace-free `(2, 2), (2, 3)` linearized Ricci components
+and `nhekTransverseSpin2Op`** on `Ioo a₁ b₁ × ℝ` (`-1 ≤ a₁`, `b₁ ≤ 1`, `n ≥ 1`). -/
+theorem nhekPalatini2D_tf_spin2Op_iff_Ioo {a₁ b₁ : ℝ} (ha₁ : -1 ≤ a₁) (hb₁ : b₁ ≤ 1)
+    {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} (hn : 1 ≤ n)
     {fn hyn hpn q11 q12 : ℝ → ℝ → ℝ}
     (hfn : IsSmooth2D fn) (hhyn : IsSmooth2D hyn) (hhpn : IsSmooth2D hpn)
     (hq11 : IsSmooth2D q11) (hq12 : IsSmooth2D q12)
-    (h12 : ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ : ℝ,
+    (h12 : ∀ y ∈ Ioo a₁ b₁, ∀ φ : ℝ,
       nhekPalatini2D n (nhekLinChristoffel2D a₀ n fn hyn hpn (fun _ _ => 0) q11 q12) 1 2 y φ = 0)
-    (h13 : ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ : ℝ,
+    (h13 : ∀ y ∈ Ioo a₁ b₁, ∀ φ : ℝ,
       nhekPalatini2D n (nhekLinChristoffel2D a₀ n fn hyn hpn (fun _ _ => 0) q11 q12) 1 3 y φ = 0) :
-    (∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ : ℝ,
+    (∀ y ∈ Ioo a₁ b₁, ∀ φ : ℝ,
       nhekPalatini2D n (nhekLinChristoffel2D a₀ n fn hyn hpn (fun _ _ => 0) q11 q12) 2 2 y φ = 0 ∧
       nhekPalatini2D n (nhekLinChristoffel2D a₀ n fn hyn hpn (fun _ _ => 0) q11 q12) 2 3 y φ = 0) ↔
-    (∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ : ℝ,
+    (∀ y ∈ Ioo a₁ b₁, ∀ φ : ℝ,
       nhekTransverseSpin2Op n (nhekSpin2RotW1 q11 q12) (nhekSpin2RotW2 q11 q12) y φ = (0, 0)) := by
+  have hsub : ∀ {s : ℝ}, s ∈ Ioo a₁ b₁ → s ∈ Ioo (-1 : ℝ) 1 := fun hs =>
+    ⟨lt_of_le_of_lt ha₁ hs.1, lt_of_lt_of_le hs.2 hb₁⟩
   have ha2 : a₀ ^ 2 ≠ 0 := pow_ne_zero 2 (ne_of_gt ha₀)
   have hn_ne : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   let B := nhekLinChristoffel2D a₀ n fn hyn hpn (fun _ _ => 0) q11 q12
@@ -2100,7 +2097,7 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
   have hq12_eq : q12 = nhekSpin2InvQ12 w₁ w₂ := by
     ext s t; exact ((nhekSpin2Inv_rot q11 q12 s t).2).symm
   -- Express `(n + 1) hyn` and `(n + 1) hpn` on `Ioo (-1) 1 × ℝ` from `h12` and `h13`:
-  have hhyn_eq : ∀ {s : ℝ}, s ∈ Ioo (-1 : ℝ) 1 → ∀ t : ℝ,
+  have hhyn_eq : ∀ {s : ℝ}, s ∈ Ioo a₁ b₁ → ∀ t : ℝ,
       ((n : ℝ) + 1) * hyn s t =
         2 * a₀ ^ 2 * (n : ℝ) * q12 s t -
         a₀ ^ 2 * (s ^ 2 + 1) * pderivY q11 s t +
@@ -2108,9 +2105,9 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
         (4 * a₀ ^ 2 * s / (s ^ 2 - 1)) * q11 s t := by
     intro s hs t
     have hs1p : s ^ 2 + 1 ≠ 0 := by positivity
-    have hs1y : s ^ 2 - 1 ≠ 0 := by nlinarith [hs.1, hs.2]
+    have hs1y : s ^ 2 - 1 ≠ 0 := by nlinarith [(hsub hs).1, (hsub hs).2]
     have h0 := h12 s hs t
-    rw [nhekPalatini2D_tf_12 ha₀ n hfn hhyn hhpn hq11 hq12 hs t] at h0
+    rw [nhekPalatini2D_tf_12 ha₀ n hfn hhyn hhpn hq11 hq12 (hsub hs) t] at h0
     have hnum0 : -4 * a₀ ^ 2 * (n : ℝ) * (s ^ 2 - 1) * q12 s t +
         2 * a₀ ^ 2 * (s ^ 4 - 1) * pderivY q11 s t -
         a₀ ^ 2 * (s ^ 2 + 1) ^ 2 * pderivPhi q12 s t +
@@ -2122,7 +2119,7 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
       exact (mul_eq_zero.mp hmul).resolve_left hn_ne
     field_simp [hs1y]
     linear_combination hnum0
-  have hhpn_eq : ∀ {s : ℝ}, s ∈ Ioo (-1 : ℝ) 1 → ∀ t : ℝ,
+  have hhpn_eq : ∀ {s : ℝ}, s ∈ Ioo a₁ b₁ → ∀ t : ℝ,
       ((n : ℝ) + 1) * hpn s t =
         (4 * a₀ ^ 2 * (n : ℝ) * (s ^ 2 - 1) / (s ^ 2 + 1)) * q11 s t +
         a₀ ^ 2 * (s ^ 2 + 1) * pderivPhi q11 s t +
@@ -2131,7 +2128,7 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
     intro s hs t
     have hs1p : s ^ 2 + 1 ≠ 0 := by positivity
     have h0 := h13 s hs t
-    rw [nhekPalatini2D_tf_13 ha₀ n hfn hhyn hhpn hq11 hq12 hs t] at h0
+    rw [nhekPalatini2D_tf_13 ha₀ n hfn hhyn hhpn hq11 hq12 (hsub hs) t] at h0
     have hnum0 : -4 * a₀ ^ 2 * (n : ℝ) * (s ^ 2 - 1) * q11 s t -
         a₀ ^ 2 * (s ^ 2 + 1) ^ 2 * pderivPhi q11 s t -
         2 * a₀ ^ 2 * (s ^ 4 - 1) * pderivY q12 s t -
@@ -2145,12 +2142,12 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
     linear_combination hnum0
   -- Key pointwise identity on `Ioo (-1) 1 × ℝ`:
   -- `2 (1 - y²) R22 = Op₁(q11, q12)` and `(1 + y²) R23 = Op₁(q12, -q11)`.
-  have hT11 : ∀ {y : ℝ}, y ∈ Ioo (-1 : ℝ) 1 → ∀ φ : ℝ,
+  have hT11 : ∀ {y : ℝ}, y ∈ Ioo a₁ b₁ → ∀ φ : ℝ,
       2 * (1 - y ^ 2) * nhekPalatini2D n B 2 2 y φ =
         nhekUnrotatedSpin2Op1 n q11 q12 y φ := by
     intro y hy φ
     have h1p' : y ^ 2 + 1 ≠ 0 := by positivity
-    have h1y' : y ^ 2 - 1 ≠ 0 := by nlinarith [hy.1, hy.2]
+    have h1y' : y ^ 2 - 1 ≠ 0 := by nlinarith [(hsub hy).1, (hsub hy).2]
     have hd_hyn : ((n : ℝ) + 1) * pderivY hyn y φ =
         2 * a₀ ^ 2 * (n : ℝ) * pderivY q12 y φ -
         (2 * a₀ ^ 2 * y * pderivY q11 y φ + a₀ ^ 2 * (y ^ 2 + 1) * pderivY (pderivY q11) y φ) +
@@ -2198,7 +2195,7 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
       have hd4 := hr2.fun_mul (hasDerivAt_pderivY hq11 y φ)
       exact (((hd1.fun_sub hd2).fun_add hd3).fun_sub hd4).deriv
     dsimp only [B]
-    rw [nhekPalatini2D_tf_22 ha₀ n hfn hhyn hhpn hq11 hq12 hy φ]
+    rw [nhekPalatini2D_tf_22 ha₀ n hfn hhyn hhpn hq11 hq12 (hsub hy) φ]
     unfold nhekUnrotatedSpin2Op1
     have hrw1 : 2 * ((n : ℝ) + 1) * (y ^ 2 - 1) / (a₀ ^ 2 * (y ^ 2 + 1)) * pderivY hyn y φ =
         (2 * (y ^ 2 - 1) / (a₀ ^ 2 * (y ^ 2 + 1))) * (((n : ℝ) + 1) * pderivY hyn y φ) := by ring
@@ -2219,12 +2216,12 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
     field_simp [ha2, h1p', h1y']
     subst hP hM
     ring
-  have hT12 : ∀ {y : ℝ}, y ∈ Ioo (-1 : ℝ) 1 → ∀ φ : ℝ,
+  have hT12 : ∀ {y : ℝ}, y ∈ Ioo a₁ b₁ → ∀ φ : ℝ,
       (1 + y ^ 2) * nhekPalatini2D n B 2 3 y φ =
         nhekUnrotatedSpin2Op1 n q12 (fun s t => -q11 s t) y φ := by
     intro y hy φ
     have h1p' : y ^ 2 + 1 ≠ 0 := by positivity
-    have h1y' : y ^ 2 - 1 ≠ 0 := by nlinarith [hy.1, hy.2]
+    have h1y' : y ^ 2 - 1 ≠ 0 := by nlinarith [(hsub hy).1, (hsub hy).2]
     have hp_hyn : ((n : ℝ) + 1) * pderivPhi hyn y φ =
         2 * a₀ ^ 2 * (n : ℝ) * pderivPhi q12 y φ -
         a₀ ^ 2 * (y ^ 2 + 1) * pderivY (pderivPhi q11) y φ +
@@ -2294,7 +2291,7 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
     have hnp1 : pderivPhi (fun s t => -q11 s t) y φ = -pderivPhi q11 y φ :=
       ((hasDerivAt_pderivPhi hq11 y φ).fun_neg).deriv
     dsimp only [B]
-    rw [nhekPalatini2D_tf_23 ha₀ n hfn hhyn hhpn hq11 hq12 hy φ]
+    rw [nhekPalatini2D_tf_23 ha₀ n hfn hhyn hhpn hq11 hq12 (hsub hy) φ]
     unfold nhekUnrotatedSpin2Op1
     rw [hny1, hnp1]
     have hrw1 : ((n : ℝ) + 1) / (2 * a₀ ^ 2) * pderivPhi hyn y φ =
@@ -2321,8 +2318,8 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
   -- Combine `hT11` and `hT12` with the invertible `SO(2)` rotation:
   constructor
   · intro h22_23 y hy φ
-    have hrot1 := nhekUnrotatedSpin2Op1_rotation_1 n hw₁ hw₂ hy φ
-    have hrot2 := nhekUnrotatedSpin2Op1_rotation_2 n hw₁ hw₂ hy φ
+    have hrot1 := nhekUnrotatedSpin2Op1_rotation_1 n hw₁ hw₂ (hsub hy) φ
+    have hrot2 := nhekUnrotatedSpin2Op1_rotation_2 n hw₁ hw₂ (hsub hy) φ
     dsimp only at hrot1 hrot2
     rw [← hq11_eq, ← hq12_eq, ← hT11 hy φ, ← hT12 hy φ,
         (h22_23 y hy φ).1, (h22_23 y hy φ).2] at hrot1 hrot2
@@ -2331,9 +2328,9 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
     ext <;> simp
   · intro hspin y hy φ
     have h1p : 1 + y ^ 2 ≠ 0 := by positivity
-    have h1y : 1 - y ^ 2 ≠ 0 := by nlinarith [hy.1, hy.2]
-    have hrot1 := nhekUnrotatedSpin2Op1_rotation_1 n hw₁ hw₂ hy φ
-    have hrot2 := nhekUnrotatedSpin2Op1_rotation_2 n hw₁ hw₂ hy φ
+    have h1y : 1 - y ^ 2 ≠ 0 := by nlinarith [(hsub hy).1, (hsub hy).2]
+    have hrot1 := nhekUnrotatedSpin2Op1_rotation_1 n hw₁ hw₂ (hsub hy) φ
+    have hrot2 := nhekUnrotatedSpin2Op1_rotation_2 n hw₁ hw₂ (hsub hy) φ
     dsimp only at hrot1 hrot2
     rw [← hq11_eq, ← hq12_eq, ← hT11 hy φ, ← hT12 hy φ] at hrot1 hrot2
     have hL1 : nhekTransverseSpin2Op1 n w₁ w₂ y φ = 0 := congr_arg Prod.fst (hspin y hy φ)
@@ -2353,5 +2350,24 @@ theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} 
     have hX2 : X2 = 0 := (mul_eq_zero.mp hX2_mul).resolve_left hdet
     exact ⟨(mul_eq_zero.mp hX1).resolve_left (mul_ne_zero two_ne_zero h1y),
            (mul_eq_zero.mp hX2).resolve_left h1p⟩
+
+
+/-- **Equivalence between trace-free `(2, 2), (2, 3)` linearized Ricci components and
+`nhekTransverseSpin2Op`** whenever `(1, 2)` and `(1, 3)` vanish on `(-1, 1) × ℝ` (`n ≥ 1`). -/
+theorem nhekPalatini2D_tf_spin2Op_iff {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} (hn : 1 ≤ n)
+    {fn hyn hpn q11 q12 : ℝ → ℝ → ℝ}
+    (hfn : IsSmooth2D fn) (hhyn : IsSmooth2D hyn) (hhpn : IsSmooth2D hpn)
+    (hq11 : IsSmooth2D q11) (hq12 : IsSmooth2D q12)
+    (h12 : ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ : ℝ,
+      nhekPalatini2D n (nhekLinChristoffel2D a₀ n fn hyn hpn (fun _ _ => 0) q11 q12) 1 2 y φ = 0)
+    (h13 : ∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ : ℝ,
+      nhekPalatini2D n (nhekLinChristoffel2D a₀ n fn hyn hpn (fun _ _ => 0) q11 q12) 1 3 y φ = 0) :
+    (∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ : ℝ,
+      nhekPalatini2D n (nhekLinChristoffel2D a₀ n fn hyn hpn (fun _ _ => 0) q11 q12) 2 2 y φ = 0 ∧
+      nhekPalatini2D n (nhekLinChristoffel2D a₀ n fn hyn hpn (fun _ _ => 0) q11 q12) 2 3 y φ = 0) ↔
+    (∀ y ∈ Ioo (-1 : ℝ) 1, ∀ φ : ℝ,
+      nhekTransverseSpin2Op n (nhekSpin2RotW1 q11 q12) (nhekSpin2RotW2 q11 q12) y φ = (0, 0)) :=
+  nhekPalatini2D_tf_spin2Op_iff_Ioo (le_refl (-1)) (le_refl 1) ha₀ hn hfn hhyn hhpn hq11 hq12
+    h12 h13
 
 end TruthMines.BlackHoleUniqueness

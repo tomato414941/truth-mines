@@ -203,11 +203,6 @@ lemma mul_hadamardQuotY_of_zero {f : ℝ → ℝ → ℝ}
     (y - y₀) * hadamardQuotY f y₀ r y = f r y := by
   rw [sub_mul_hadamardQuotY hf y₀ r y, h0 r, sub_zero]
 
-lemma hadamardQuotY_same (f : ℝ → ℝ → ℝ) (y₀ r : ℝ) :
-    hadamardQuotY f y₀ r y₀ = deriv (f r) y₀ := by
-  unfold hadamardQuotY
-  simp
-
 /-- Double-pole smooth Hadamard quotient `f(r, y) / (1 - y²)` for `f` vanishing at `y = ±1`. -/
 def hadamardQuotY2 (f : ℝ → ℝ → ℝ) (r y : ℝ) : ℝ :=
   -hadamardQuotY (hadamardQuotY f 1) (-1) r y

@@ -391,14 +391,6 @@ lemma eq_zero_on_of_eq_zero_off_coord_zero4 {F : Vec4 → ℝ} {Ω : Set Vec4} (
 
 /-! ### 3. Local diffeomorphism pullback of 4D Lorentzian metrics and Ricci curvature -/
 
-/-- `4 × 4` Jacobian matrix `J_{m, a}(x) = ∂_a Φ^m(x)` of a map `Φ : ℝ⁴ → ℝ⁴`. -/
-def jacobianMat4 (Φ : Vec4 → Vec4) (x : Vec4) : Matrix (Fin 4) (Fin 4) ℝ :=
-  fun m a => pderiv4 a (fun z => Φ z m) x
-
-/-- Covariant `(0, 2)` tensor pullback `(Φ^* T)(x) = J(x)ᵀ T(Φ(x)) J(x)`. -/
-def pullbackSym2_4 (Φ : Vec4 → Vec4) (T : Sym2Field4) : Sym2Field4 :=
-  fun x => (jacobianMat4 Φ x).transpose * T (Φ x) * jacobianMat4 Φ x
-
 lemma pullbackSym2_4_apply (Φ : Vec4 → Vec4) (T : Sym2Field4) (x : Vec4) (a b : Fin 4) :
     pullbackSym2_4 Φ T x a b =
       ∑ m : Fin 4, ∑ n : Fin 4, jacobianMat4 Φ x m a * T (Φ x) m n * jacobianMat4 Φ x n b := by

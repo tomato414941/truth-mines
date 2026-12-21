@@ -16,12 +16,14 @@ pure-vacuum realization across the 4D extremal Kerr Killing horizon:
 
 * Exact 4D Lorentzian signature `(-, +, +, +)` metrics (`IsLorentzianMetric4`), Levi-Civita
   Christoffel symbols (`christoffel4`), Riemann curvature (`riemann4`), Ricci curvature (`ricci4`),
-  Kretschmann scalar (`kretschmann4`), and the 4D pure-vacuum Einstein equation `Ric(g) = 0`
+  mixed Riemann bivector operator and algebraic curvature trace invariants (`mixedRiemannMat4`,
+  `curvatureTrace4`), and the 4D pure-vacuum Einstein equation `Ric(g) = 0`
   (`SatisfiesEinsteinVacuum4`).
 * Exact Lie derivative of a metric along a vector field (`lieDerivMetric4`), Killing vector fields
   (`IsKillingField4`), degenerate (extremal, `κ = 0`) Killing horizons
   (`IsDegenerateKillingHorizon4`), scalar Killing norm and Lorentzian gradient invariants
-  (`killingNorm4`, `gradNormSq4`), and marked local horizon isometries (`IsLocalMarkedIsometry4`).
+  (`killingNorm4`, `gradNormSq4`), and unmarked local `C^k` diffeomorphism-isometries
+  (`IsLocalIsometry4`, `IsLocalOrientedIsometry4`).
 * Explicit 4D Near-Horizon Extremal Kerr spacetime (`nhekMetric4`) and extremal Kerr horizon
   cross-section data (`extKerrGamma0`, `extKerrGyy`, `extKerrGpp`).
 -/
@@ -104,16 +106,26 @@ def riemann4 (g : Sym2Field4) (x : Vec4) (σ ρ μ ν : Fin 4) : ℝ :=
 def ricci4 (g : Sym2Field4) (x : Vec4) (μ ν : Fin 4) : ℝ :=
   ∑ σ : Fin 4, riemann4 g x σ μ σ ν
 
-/-- Lowered Riemann tensor `R_{αβμν}(x) = g_{ασ}(x) R^σ_{βμν}(x)`. -/
-def riemannLower4 (g : Sym2Field4) (x : Vec4) (α β μ ν : Fin 4) : ℝ :=
-  ∑ σ : Fin 4, g x α σ * riemann4 g x σ β μ ν
+/-- Mixed `(2, 2)` Riemann operator `M_{(α, β), (μ, ν)}(x) = (1/2) R^{αβ}{}_{μν}(x) =
+(1/2) ∑_σ g^{βσ}(x) R^α{}_{σμν}(x)` on `ℝ⁴ ⊗ ℝ⁴`, which conjugates by `(Dψ)⁻¹ ⊗ (Dψ)⁻¹` under any
+`C³` local diffeomorphism-isometry `ψ`. -/
+def mixedRiemannMat4 (g : Sym2Field4) (x : Vec4) :
+    Matrix (Fin 4 × Fin 4) (Fin 4 × Fin 4) ℝ :=
+  fun p q => (1 / 2 : ℝ) * ∑ σ : Fin 4, (g x)⁻¹ p.2 σ * riemann4 g x p.1 σ q.1 q.2
 
-/-- Kretschmann curvature scalar `𝒦(x) = R_{αβμν} R^{αβμν}` of a 4D metric `g`. -/
-def kretschmann4 (g : Sym2Field4) (x : Vec4) : ℝ :=
-  ∑ α : Fin 4, ∑ β : Fin 4, ∑ μ : Fin 4, ∑ ν : Fin 4,
-    ∑ α' : Fin 4, ∑ β' : Fin 4, ∑ μ' : Fin 4, ∑ ν' : Fin 4,
-      (g x)⁻¹ α α' * (g x)⁻¹ β β' * (g x)⁻¹ μ μ' * (g x)⁻¹ ν ν' *
-        riemannLower4 g x α β μ ν * riemannLower4 g x α' β' μ' ν'
+/-- Degree-`m` algebraic Riemann trace invariant `ℐ_m(g)(x) = tr(mixedRiemannMat4 g x ^ m)` (in
+particular `4 * curvatureTrace4 2 g x = R_{αβμν} R^{αβμν}` is the Kretschmann scalar and
+`curvatureTrace4 3 g x` is the cubic Weyl invariant). -/
+def curvatureTrace4 (m : ℕ) (g : Sym2Field4) (x : Vec4) : ℝ :=
+  Matrix.trace (mixedRiemannMat4 g x ^ m)
+
+/-- `4 × 4` Jacobian matrix `J_{m, a}(x) = ∂_a Φ^m(x)` of a map `Φ : ℝ⁴ → ℝ⁴`. -/
+def jacobianMat4 (Φ : Vec4 → Vec4) (x : Vec4) : Matrix (Fin 4) (Fin 4) ℝ :=
+  fun m a => pderiv4 a (fun z => Φ z m) x
+
+/-- Covariant `(0, 2)` tensor pullback `(Φ^* T)(x) = J(x)ᵀ T(Φ(x)) J(x)`. -/
+def pullbackSym2_4 (Φ : Vec4 → Vec4) (T : Sym2Field4) : Sym2Field4 :=
+  fun x => (jacobianMat4 Φ x).transpose * T (Φ x) * jacobianMat4 Φ x
 
 /-- Exact `C^∞` 4D pure-vacuum (`Λ = 0`) Einstein equations `Ric(g) = 0` on an open domain
 `Ω ⊆ ℝ⁴`. -/
@@ -176,29 +188,28 @@ structure IsDegenerateKillingHorizon4
   null_on_horizon : ∀ x ∈ H, killingNorm4 K g x = 0
   zero_surface_gravity : ∀ x ∈ H, ∀ μ : Fin 4, pderiv4 μ (killingNorm4 K g) x = 0
 
-/-- Marked local `C²` diffeomorphism-isometry `ψ : (U₁, g₁, K₁) → (U₂, g₂, K₂)` preserving both the
-4D Lorentzian metric (`ψ* g₂ = g₁`) and the marked Killing vector field (`ψ_* K₁ = K₂`). -/
-structure IsLocalMarkedIsometry4
-    (g₁ g₂ : Sym2Field4) (K₁ K₂ : VecField4) (U₁ U₂ : Set Vec4) (ψ : Vec4 → Vec4) : Prop where
+/-- Unmarked local `C^k` diffeomorphism-isometry `ψ : (U₁, g₁) → (U₂, g₂)` (`ψ* g₂ = g₁` with
+everywhere-nonvanishing Jacobian determinant on `U₁`, imposing no Killing-field preservation,
+horizon preservation, coordinate fixing, or spacetime orientation hypothesis). -/
+structure IsLocalIsometry4
+    (k : ℕ∞) (g₁ g₂ : Sym2Field4) (U₁ U₂ : Set Vec4) (ψ : Vec4 → Vec4) : Prop where
   isOpen_src : IsOpen U₁
   isOpen_dst : IsOpen U₂
-  contDiff : ContDiffOn ℝ 2 ψ U₁
+  contDiff : ContDiffOn ℝ k ψ U₁
   mapsTo : MapsTo ψ U₁ U₂
-  jacobian_det_ne_zero : ∀ x ∈ U₁,
-    (Matrix.of fun μ ν : Fin 4 => pderiv4 ν (fun z => ψ z μ) x).det ≠ 0
-  pullback_metric : ∀ x ∈ U₁, ∀ u v : Vec4,
-    bilinForm4 (g₂ (ψ x)) (fderiv ℝ ψ x u) (fderiv ℝ ψ x v) = bilinForm4 (g₁ x) u v
-  pushforward_killing : ∀ x ∈ U₁, fderiv ℝ ψ x (K₁ x) = K₂ (ψ x)
+  jacobian_det_ne_zero : ∀ x ∈ U₁, (jacobianMat4 ψ x).det ≠ 0
+  pullback_metric : ∀ x ∈ U₁, pullbackSym2_4 ψ g₂ x = g₁ x
 
-/-- Any marked local isometry `ψ : (U₁, g₁, K₁) → (U₂, g₂, K₂)` preserves the scalar Killing norm
-`N_K(x) = g(K, K)` pointwise (`N_{K₂}(ψ(x)) = N_{K₁}(x)`). -/
-lemma IsLocalMarkedIsometry4.killingNorm_eq
-    {g₁ g₂ : Sym2Field4} {K₁ K₂ : VecField4} {U₁ U₂ : Set Vec4} {ψ : Vec4 → Vec4}
-    (hψ : IsLocalMarkedIsometry4 g₁ g₂ K₁ K₂ U₁ U₂ ψ) {x : Vec4} (hx : x ∈ U₁) :
-    killingNorm4 K₂ g₂ (ψ x) = killingNorm4 K₁ g₁ x := by
-  unfold killingNorm4 quadForm4
-  rw [← hψ.pushforward_killing x hx]
-  exact hψ.pullback_metric x hx (K₁ x) (K₁ x)
+/-- Unmarked orientation-preserving local `C^k` diffeomorphism-isometry `ψ : (U₁, g₁) → (U₂, g₂)`
+(`ψ* g₂ = g₁` with `det(Dψ) > 0` on `U₁`, imposing no Killing-field or horizon preservation). -/
+structure IsLocalOrientedIsometry4
+    (k : ℕ∞) (g₁ g₂ : Sym2Field4) (U₁ U₂ : Set Vec4) (ψ : Vec4 → Vec4) : Prop where
+  isOpen_src : IsOpen U₁
+  isOpen_dst : IsOpen U₂
+  contDiff : ContDiffOn ℝ k ψ U₁
+  mapsTo : MapsTo ψ U₁ U₂
+  jacobian_det_pos : ∀ x ∈ U₁, 0 < (jacobianMat4 ψ x).det
+  pullback_metric : ∀ x ∈ U₁, pullbackSym2_4 ψ g₂ x = g₁ x
 
 /-! ### Extremal Kerr horizon cross-section data and 4D Near-Horizon Extremal Kerr (NHEK) -/
 

@@ -37,7 +37,7 @@ namespace TruthMines.BlackHoleUniqueness
 
 /-! ### 1. Oriented stationary-axisymmetric marked local isometries and Killing Gram invariants -/
 
-/-- Oriented stationary-axisymmetric local `C^∞` diffeomorphism-isometry
+/-- Oriented stationary-axisymmetric local `C¹` diffeomorphism-isometry
 `ψ : (U₁, g₁, K₁, J₁) → (U₂, g₂, K₂, J₂)` preserving the 4D Lorentzian metric (`ψ* g₂ = g₁`),
 spacetime orientation (`det(Dψ) > 0`), the marked horizon-generating Killing vector field
 (`ψ_* K₁ = K₂`), and the marked `2π`-periodic axial Killing vector field (`ψ_* J₁ = J₂`). -/
@@ -45,7 +45,7 @@ structure IsLocalOrientedAxisymMarkedIsometry4
     (g₁ g₂ : Sym2Field4) (K₁ K₂ J₁ J₂ : VecField4) (U₁ U₂ : Set Vec4) (ψ : Vec4 → Vec4) : Prop where
   isOpen_src : IsOpen U₁
   isOpen_dst : IsOpen U₂
-  contDiff : ContDiffOn ℝ (⊤ : ℕ∞) ψ U₁
+  contDiff : ContDiffOn ℝ 1 ψ U₁
   mapsTo : MapsTo ψ U₁ U₂
   jacobian_det_pos : ∀ x ∈ U₁,
     0 < (Matrix.of fun μ ν : Fin 4 => pderiv4 ν (fun z => ψ z μ) x).det

@@ -1,62 +1,74 @@
 module
 
-public import TruthMines.BlackHoleUniqueness.DistortedExtremalKerr
+public import TruthMines.BlackHoleUniqueness.UnmarkedNonIsometry
 
 /-!
-# Smooth (`C^∞`) 4D stationary Einstein vacuum black hole uniqueness at the extremal (`κ = 0`) Kerr frontier
+# Smooth (`C^∞`) 4D Stationary Einstein Vacuum Horizons at the Extremal (`κ = 0`) Kerr Frontier
 
-Main entry point for `TruthMines.BlackHoleUniqueness`, establishing two unconditional 4D
-differential-geometric theorems on smooth (`C^∞`, non-analytic) 4D pure-vacuum (`Ric(g) = 0`,
-`Λ = 0`) degenerate (`κ = 0`) Killing horizons:
+Main entry point for `TruthMines.BlackHoleUniqueness`, establishing four unconditional 4D
+differential-geometric theorems on two-chart `C^∞(S²)` smooth (non-analytic) 4D pure-vacuum
+(`Ric(g) = 0`, `Λ = 0`) degenerate (`κ = 0`) Killing horizons:
 
 ## Main Results
 
-1. **All-Order Non-Axisymmetric 4D Linearized Vacuum Transverse Classification on NHEK**
-   (`NHEKEigenmodes.lean`):
-   - **`nhek_transverse_n1_rigidity`** (*Non-axisymmetric `n = 1` horizon rigidity, `iff`*):
-     Without assuming axisymmetry (`∂_φ = 0` is derived, not assumed) or pole boundary conditions,
-     a smooth `2π`-periodic trace-fixed (`τ₁ = 0`) first-order transverse deformation solves all 16
-     components of `linearizedRicci4 (nhekMetric4 a₀) H = 0` on `nhekDomain4` if and only if all
-     five profile functions vanish identically on `[-1, 1] × ℝ`. This resolves the open
-     non-axisymmetric `n = 1` pure-vacuum (`Λ = 0`) transverse rigidity question left open by
-     C. Li and J. Lucietti (*Transverse deformations of extreme horizons*, *Class. Quantum Grav.*
-     **33** (2016) 075015, `arXiv:1509.03469v2`), without the spacelike orbit-graph hypothesis
-     `A > 0` (`Λ > 0`) required in Y. Zhou (`arXiv:2611.11495v2`, Dec 2026).
-   - **`nhek_transverse_higher_order_classification`** & **`nhekSpin2EigenPert4_unique`**
-     (*All-order `n ≥ 2` non-axisymmetric transverse classification & `dim_ℝ = 2` spin-2 resonance,
-     `iff`*):
-     For every `n ≥ 2`, without assuming axisymmetry (`∂_φ = 0` is derived), trace-vanishing
-     (`τ_n = 0` is derived from the `(r, r)` vacuum equation), or pole boundary conditions, a
-     smooth `2π`-periodic order-`n` transverse deformation solves all 16 components of
-     `linearizedRicci4 (nhekMetric4 a₀) H = 0` on `nhekDomain4` if and only if `τ_n = 0` and there
-     exist unique `(c₁, c₂) ∈ ℝ²` matching the globally pole-smooth axisymmetric 4D spin-2
-     eigenmode `nhekSpin2EigenPert4 a₀ n c₁ c₂` built from `w_n(y) = (1 - y²) P_n''(y)`. In
-     particular, axisymmetry does **not** imply higher-order (`n ≥ 2`) local transverse derivative
-     uniqueness on extremal Kerr horizons (addressing J. Lucietti, *Gen. Relativ. Gravit.*
-     **58**:79, Jul 2026, and correcting the all-order transverse uniqueness deduction from
-     `ℒ_J(∂_r^k g)|_{r=0} = 0` in J. Huang, C. Li, and J. Zhu, `arXiv:2611.03766v1`, Nov 2026,
-     p. 7).
+1. **Two-Chart `C^∞(S²)` Non-Axisymmetric `n = 1` Transverse Vacuum & Gauge-Orbit Classification**
+   (`extremal_kerr_s2_first_order_classification`, `NHEKSphereCharts.lean`):
+   Without assuming axisymmetry (`∂_φ = 0` is derived from two-chart `C^∞(S²)` regularity and
+   polar-Laplacian harmonicity) or real-analyticity:
+   - An `n = 1` two-chart `C^∞(S²)` transverse perturbation `H : SmoothS2TransversePert4 1` with
+     vanishing horizon expansion trace solves `linearizedRicci4 (nhekStereoMetric4 b a₀) (H.chart b) = 0`
+     across `S²` if and only if `H = 0`.
+   - With constant horizon expansion trace across `S²`, `H` solves `linearizedRicci4 = 0` if and
+     only if `H` lies in the 1-dimensional boosted extremal Kerr line
+     `ℝ • nhekKerrFirstOrderS2Pert4 a₀`.
+   - Every linearized vacuum perturbation `H : SmoothS2TransversePert4 1` equals
+     `c • nhekKerrFirstOrderS2Pert4 a₀ + nhekFirstOrderGaugeS2Pert4 a₀ f` for `(c, f) ∈ ℝ × C^∞(S²)`
+     if and only if their scalar horizon expansion traces agree on `S²`, and the Kerr scale `c ∈ ℝ`
+     is strictly gauge-invariant (`c₁ = c₂`) by the `S²` maximum/minimum principle.
 
-2. **Universal All-Multipole Exact `C^∞` 4D Pure-Vacuum Horizon-Regular Realization & Marked
-   Non-Isometry** (`DistortedExtremalKerr.lean`):
-   - **`satisfiesEinsteinVacuum4_distortedExtremalKerr`**,
-     **`isDegenerateKillingHorizon4_distortedExtremalKerr`**, and
-     **`distortedExtremalKerr_zero_conical_deficit`**:
-     For every horizon scale `a₀ > 0`, cutoff `N ≥ 2`, and arbitrary multipole sequence
-     `(q₂, …, q_N) ∈ ℝ^{N-1}` (including mixed even and odd multipoles simultaneously),
-     `distortedExtremalKerrMetric4 a₀ N q` is an explicit division-free `C^∞` 4D Lorentzian
-     pure-vacuum (`Ric(G) = 0`, `Λ = 0`) spacetime across a two-sided open collar around the
-     degenerate (`κ = 0`) Killing horizon `nhekHorizon4 = {r = 0, |y| < 1}`, regular and free of
-     conical singularities and NUT twist at both North and South poles `y = ±1` simultaneously.
-   - **`distortedExtremalKerr_horizon_jets_and_spin2_realization`** &
-     **`distortedExtremalKerr_not_marked_isometric`**:
-     Every member shares the exact horizon geometry (and Killing/`S²` first-order transverse jet)
-     of extremal Kerr (`q = 0`), nonlinearly realizes every order-`n` (`n ≥ 2`) electric spin-2
-     eigenmode `w_n(y) = (1 - y²) P_n''(y)`, and defines pairwise locally non-isometric oriented
-     stationary-axisymmetric marked Killing-horizon germs around every horizon point
-     `x₀ ∈ nhekHorizon4`. Consequently, local smoothness (`C^∞`) and exact 4D pure-vacuum Einstein
-     equations across a compact `S²` degenerate Killing horizon cannot enforce Kerr uniqueness at
-     any order `n ≥ 2` without global exterior asymptotic flatness.
+2. **Two-Chart `C^∞(S²)` All-Order (`n ≥ 2`) Spin-2 Classification & Nonlinear Stationary Vacuum
+   Collar First-Difference Classification**
+   (`extremal_kerr_s2_higher_order_and_nonlinear_collar_classification`, `NHEKSphereCharts.lean`):
+   - For every `n ≥ 2`, without assuming axisymmetry, analyticity, or trace-vanishing (`τ_n = 0`
+     is forced by the `(r, r)` vacuum equation), a two-chart `C^∞(S²)` transverse perturbation
+     `H : SmoothS2TransversePert4 n` solves `linearizedRicci4 = 0` across `S²` if and only if
+     `H = nhekSpin2EigenS2Pert4 a₀ n c₁ c₂` for a unique parameter pair `(c₁, c₂) ∈ ℝ²`.
+   - For any two nonlinear smooth stationary pure-vacuum `S²` collars
+     `G₁, G₂ : SmoothStationaryS2VacuumCollar4 a₀ r₀` sharing Gaussian-null radial normalization
+     and agreeing to boost-weighted order `n ≥ 1`, their leading two-chart `C^∞(S²)` difference
+     `H_lead` automatically solves `linearizedRicci4 = 0` across `S²`, hence lies uniquely in the
+     2D spin-2 family `nhekSpin2EigenS2Pert4 a₀ n` when `n ≥ 2` and in the 1D boosted extremal Kerr
+     line when `n = 1` with constant horizon expansion trace.
+
+3. **All-Multipole Two-Chart `C^∞(S²)` Exact Pure-Vacuum Realization, Equatorial-Reflection
+   Dichotomy, and Unmarked `C²` Local Non-Isometry Across `S²`**
+   (`extremal_kerr_all_multipole_s2_vacuum_and_unmarked_nonisometry`,
+   `DistortedExtremalKerrPolarCharts.lean` & `UnmarkedNonIsometry.lean`):
+   For every `a₀ > 0`, `N ≥ 2`, and multipole sequence `q : ℕ → ℝ`, both North and South
+   stereographic polar metrics `distortedExtremalKerrPolarMetric4 b a₀ N q` define a smooth
+   two-sided 4D Lorentzian pure-vacuum (`Ric = 0`) collar across `{z 1 = 0}` covering all of `S²`
+   (including both poles `y = ±1`, with `q = 0` explicitly isometric to textbook ingoing
+   Eddington–Finkelstein and exterior Boyer–Lindquist extremal Kerr via
+   `extremalKerrMetric4_eq_pullback_standardIngoingEF` and
+   `boyerLindquistExtremalKerrMetric4_eq_pullback_standardIngoingEF`), nonlinearly realize every
+   `n ≥ 2` electric spin-2 eigenmode `(-2c / (n(n - 1)), 0)` across all 16 boost-weighted leading
+   differences against ingoing extremal Kerr after a smooth horizon-identity coordinate change
+   `dekToGaussianNull4 n c` (`distortedExtremalKerr_gaussianNull_all16_spin2_realization`),
+   admit equatorial reflection `(v, r, y, φ) ↦ (v, r, -y, φ)` as an exact global isometry onto
+   `parityFlipMultipoles q` (`q'_n = (-1)^n q_n`), and admit **no** unmarked local `C^m`
+   (`2 ≤ m ≤ ∞`) diffeomorphism-isometry around any horizon point of `S²` (including both poles)
+   whenever `q ≠ q'` (for orientation-preserving maps on a common chart) or whenever `q ≠ q'` and
+   `q ≠ parityFlipMultipoles q'` (for arbitrary unoriented maps across any charts `b₁, b₂ : Bool`).
+
+4. **Arbitrary-`C^k` `iteratedFDeriv` Horizon-Jet Indistinguishability & Unmarked Non-Isometry to
+   Extremal Kerr Across All of `S²`**
+   (`extremal_kerr_ck_jet_indistinguishable_unmarked_nonisometry`, `UnmarkedNonIsometry.lean`):
+   For every `k ∈ ℕ`, whenever `q_2 = ⋯ = q_{k+2} = 0` and some `q_n ≠ 0` (`k + 3 ≤ n ≤ N`),
+   `distortedExtremalKerrPolarMetric4 b a₀ N q` is smooth `C^∞` pure-vacuum across a two-sided `S²`
+   collar of its degenerate (`κ = 0`) Killing horizon `{z 1 = 0}`, matches undistorted extremal
+   Kerr in every `j`-th 4D Fréchet derivative `iteratedFDeriv ℝ j` (`0 ≤ j ≤ k`) of all 16 metric
+   components at every point of `S²` (including both poles), yet admits no unmarked local `C^m`
+   (`2 ≤ m ≤ ∞`) isometry to extremal Kerr around any horizon point of `S²`.
 -/
 
 @[expose] public section
@@ -64,99 +76,191 @@ differential-geometric theorems on smooth (`C^∞`, non-analytic) 4D pure-vacuum
 noncomputable section
 
 open Filter Finset Set
+open scoped Topology
 
 namespace TruthMines.BlackHoleUniqueness
 
-/-- **Calibration Witness 1**: Exact 4D Near-Horizon Extremal Kerr (`nhekMetric4 a₀`, `a₀ > 0`) is
-a `C^∞` 4D Lorentzian pure-vacuum (`Ric(g) = 0`) spacetime on `nhekDomain4` with two-sided
-degenerate (`κ = 0`) Killing horizon `nhekHorizon4`. -/
-theorem nhek_calibration_vacuum_and_horizon {a₀ : ℝ} (ha₀ : 0 < a₀) :
-    SatisfiesEinsteinVacuum4 (nhekMetric4 a₀) nhekDomain4 ∧
-    IsDegenerateKillingHorizon4 (nhekMetric4 a₀) horizonGeneratorVec4 nhekDomain4 nhekHorizon4 :=
-  ⟨satisfiesEinsteinVacuum4_nhekMetric4 ha₀, isDegenerateKillingHorizon4_nhekMetric4 a₀⟩
+/-- **Headline Theorem 1 — Two-Chart `C^∞(S²)` Non-Axisymmetric `n = 1` Transverse Vacuum and
+Radial-Gauge Orbit Classification**:
+For every Kerr scale `a₀ > 0`, without assuming axisymmetry or real-analyticity:
+1. **Trace-free rigidity (`iff`)**: `H : SmoothS2TransversePert4 1` with vanishing `S²` horizon
+   expansion trace solves `linearizedRicci4 = 0` across `S²` iff `H = 0`.
+2. **Constant-trace boosted Kerr classification (`iff`)**: `H : SmoothS2TransversePert4 1` with
+   constant `S²` horizon expansion trace solves `linearizedRicci4 = 0` across `S²` iff
+   `H = (nhekKerrFirstOrderS2Pert4 a₀).smul c` for some `c ∈ ℝ`.
+3. **Kerr + residual radial-gauge orbit determination & gauge invariance**: Any `S²`-smooth
+   linearized vacuum perturbation `H` equals `c • H_Kerr + ℒ_{X_f} g_NHEK` (`(c, f) ∈ ℝ × C^∞(S²)`)
+   iff their `S²` horizon expansion traces agree, and the Kerr scale `c` is uniquely determined
+   (`c₁ = c₂`) independently of `f ∈ C^∞(S²)`. -/
+theorem extremal_kerr_s2_first_order_classification {a₀ : ℝ} (ha₀ : 0 < a₀) :
+    (∀ H : SmoothS2TransversePert4 1,
+      ((∀ (b : Bool) (z : Vec4) (μ ν : Fin 4),
+          linearizedRicci4 (nhekStereoMetric4 b a₀) (H.chart b) z μ ν = 0) ∧
+        (∀ (b : Bool) (X Y : ℝ), nhekStereoHorizonTrace a₀ (H.chart b) X Y = 0)) ↔
+      H = SmoothS2TransversePert4.zero 1) ∧
+    (∀ H : SmoothS2TransversePert4 1,
+      ((∀ (b : Bool) (z : Vec4) (μ ν : Fin 4),
+          linearizedRicci4 (nhekStereoMetric4 b a₀) (H.chart b) z μ ν = 0) ∧
+        (∃ τ₀ : ℝ, ∀ (b : Bool) (X Y : ℝ), nhekStereoHorizonTrace a₀ (H.chart b) X Y = τ₀)) ↔
+      (∃ c : ℝ, H = (nhekKerrFirstOrderS2Pert4 a₀).smul c)) ∧
+    ((∀ (H : SmoothS2TransversePert4 1),
+        (∀ (b : Bool) (z : Vec4) (μ ν : Fin 4),
+          linearizedRicci4 (nhekStereoMetric4 b a₀) (H.chart b) z μ ν = 0) →
+        ∀ (c : ℝ) (f : SmoothS2Func),
+          H = ((nhekKerrFirstOrderS2Pert4 a₀).smul c).add (nhekFirstOrderGaugeS2Pert4 a₀ f) ↔
+          (∀ (b : Bool) (X Y : ℝ),
+            nhekStereoHorizonTrace a₀ (H.chart b) X Y =
+              c * (2 / a₀) +
+                nhekStereoHorizonTrace a₀ (nhekFirstOrderGaugeStereoPert4 b a₀ f) X Y)) ∧
+      (∀ (c₁ c₂ : ℝ) (f₁ f₂ : SmoothS2Func),
+        ((nhekKerrFirstOrderS2Pert4 a₀).smul c₁).add (nhekFirstOrderGaugeS2Pert4 a₀ f₁) =
+          ((nhekKerrFirstOrderS2Pert4 a₀).smul c₂).add (nhekFirstOrderGaugeS2Pert4 a₀ f₂) →
+        c₁ = c₂)) :=
+  ⟨nhek_s2_first_order_trace_free_rigidity ha₀,
+   nhek_s2_first_order_constant_trace_classification ha₀,
+   nhek_s2_first_order_gauge_orbit_classification ha₀⟩
 
-/-- **Headline Theorem 1(a) — Unconditional non-axisymmetric `n = 1` 4D transverse horizon
-rigidity (`iff`)**: Without assuming axisymmetry (`∂_φ = 0` is derived) or pole boundary conditions,
-a smooth `2π`-periodic trace-fixed (`τ₁ = 0`) first-order transverse deformation solves all 16
-components of `linearizedRicci4 (nhekMetric4 a₀) H = 0` on `nhekDomain4` if and only if all five
-profile functions vanish identically on `[-1, 1] × ℝ`. -/
-theorem extremal_kerr_nonaxisymmetric_n1_transverse_rigidity {a₀ : ℝ} (ha₀ : 0 < a₀)
-    {fn hyn hpn q11 q12 : ℝ → ℝ → ℝ}
-    (hfn : IsSmooth2D fn) (hhyn : IsSmooth2D hyn) (hhpn : IsSmooth2D hpn)
-    (hq11 : IsSmooth2D q11) (hq12 : IsSmooth2D q12)
-    (hper_q11 : IsPeriodic2Pi q11) (hper_q12 : IsPeriodic2Pi q12) :
-    (∀ x ∈ nhekDomain4, ∀ μ ν : Fin 4,
-      linearizedRicci4 (nhekMetric4 a₀)
-        (nhekTransversePert4 a₀ 1 fn hyn hpn (fun _ _ => 0) q11 q12) x μ ν = 0) ↔
-    (∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ : ℝ,
-      fn y φ = 0 ∧ hyn y φ = 0 ∧ hpn y φ = 0 ∧ q11 y φ = 0 ∧ q12 y φ = 0) :=
-  nhek_transverse_n1_rigidity ha₀ hfn hhyn hhpn hq11 hq12 hper_q11 hper_q12
+/-- **Headline Theorem 2 — Two-Chart `C^∞(S²)` All-Order (`n ≥ 2`) Spin-2 Classification and
+Nonlinear Stationary Vacuum Collar First-Difference Classification**:
+For every `a₀ > 0`, without assuming axisymmetry, analyticity, or trace-vanishing:
+1. For every `n ≥ 2`, `H : SmoothS2TransversePert4 n` solves `linearizedRicci4 = 0` on both
+   stereographic charts of `S²` iff `H = nhekSpin2EigenS2Pert4 a₀ n c₁ c₂` for `(c₁, c₂) ∈ ℝ²`,
+   with `(c₁, c₂) = (c₁', c₂')` uniquely determined.
+2. For any two nonlinear smooth stationary pure-vacuum `S²` collars
+   `G₁, G₂ : SmoothStationaryS2VacuumCollar4 a₀ r₀` (`r₀ > 0`) sharing Gaussian-null radial
+   normalization and agreeing up to boost-weighted order `n ≥ 1`, their leading two-chart
+   `C^∞(S²)` difference `H_lead` solves `linearizedRicci4 = 0` across `S²`, equals a unique
+   2-parameter spin-2 Legendre mode when `n ≥ 2`, and equals a unique boosted extremal Kerr scalar
+   multiple when `n = 1` with constant horizon expansion trace. -/
+theorem extremal_kerr_s2_higher_order_and_nonlinear_collar_classification {a₀ : ℝ} (ha₀ : 0 < a₀) :
+    (∀ {n : ℕ}, 2 ≤ n →
+      (∀ H : SmoothS2TransversePert4 n,
+        (∀ (b : Bool) (z : Vec4) (μ ν : Fin 4),
+          linearizedRicci4 (nhekStereoMetric4 b a₀) (H.chart b) z μ ν = 0) ↔
+        (∃ c₁ c₂ : ℝ, H = nhekSpin2EigenS2Pert4 a₀ n c₁ c₂)) ∧
+      (∀ c₁ c₂ c₁' c₂' : ℝ,
+        nhekSpin2EigenS2Pert4 a₀ n c₁ c₂ = nhekSpin2EigenS2Pert4 a₀ n c₁' c₂' ↔
+          (c₁ = c₁' ∧ c₂ = c₂'))) ∧
+    (∀ {r₀ : ℝ} (hr₀ : 0 < r₀) {n : ℕ} (_hn : 1 ≤ n)
+      (G₁ G₂ : SmoothStationaryS2VacuumCollar4 a₀ r₀) (R : Bool → Sym2Field4)
+      (hR_cd : ∀ (b : Bool) (μ ν : Fin 4),
+        ContDiffOn ℝ (⊤ : ℕ∞) (fun z => R b z μ ν) {z : Vec4 | |z 1| < r₀})
+      (hrad : ∀ (b : Bool) (z : Vec4), |z 1| < r₀ → ∀ μ : Fin 4,
+        G₁.chart b z 1 μ = G₂.chart b z 1 μ)
+      (hdiff : ∀ (b : Bool) (z : Vec4), |z 1| < r₀ → ∀ μ ν : Fin 4,
+        G₁.chart b z μ ν - G₂.chart b z μ ν =
+          (z 1) ^ (n + nhekBoostExp μ + nhekBoostExp ν) * R b z μ ν),
+      let H_lead := collarLeadingDiffS2Pert4 hr₀ n G₁ G₂ R hR_cd hrad hdiff
+      (∀ (b : Bool) (z : Vec4) (μ ν : Fin 4),
+        linearizedRicci4 (nhekStereoMetric4 b a₀) (H_lead.chart b) z μ ν = 0) ∧
+      (2 ≤ n → ∃! p : ℝ × ℝ, H_lead = nhekSpin2EigenS2Pert4 a₀ n p.1 p.2) ∧
+      (∀ h1 : n = 1,
+        (∃ τ₀ : ℝ, ∀ (b : Bool) (X Y : ℝ), nhekStereoHorizonTrace a₀ (H_lead.chart b) X Y = τ₀) →
+        ∃! c : ℝ, h1 ▸ H_lead = (nhekKerrFirstOrderS2Pert4 a₀).smul c)) :=
+  ⟨fun {_} hn => ⟨nhek_s2_higher_order_classification ha₀ hn, nhekSpin2EigenS2Pert4_unique ha₀ hn⟩,
+   fun {_} hr₀ {_} hn G₁ G₂ R hR_cd hrad hdiff =>
+    stationary_vacuum_s2_collar_first_diff_classification ha₀ hr₀ hn G₁ G₂ R hR_cd hrad hdiff⟩
 
-/-- **Headline Theorem 1(b) — All-order `n ≥ 2` non-axisymmetric 4D transverse vacuum
-classification & `dim_ℝ = 2` spin-2 resonance (`iff` + parameter uniqueness)**:
-Without assuming axisymmetry, trace-vanishing, or pole boundary conditions, for every `n ≥ 2`:
-1. A smooth `2π`-periodic order-`n` transverse deformation solves all 16 components of
-   `linearizedRicci4 (nhekMetric4 a₀) H = 0` on `nhekDomain4` iff `τ_n = 0` and `(fn, hyn, hpn, q11, q12)`
-   matches `nhekSpin2EigenPert4 a₀ n c₁ c₂` on `[-1, 1] × ℝ` for some `(c₁, c₂) ∈ ℝ²`.
-2. Two eigenmodes `nhekSpin2EigenPert4 a₀ n c₁ c₂` and `nhekSpin2EigenPert4 a₀ n c₁' c₂'` agree on
-   `nhekDomain4` iff `(c₁, c₂) = (c₁', c₂')`. -/
-theorem extremal_kerr_all_order_transverse_classification {a₀ : ℝ} (ha₀ : 0 < a₀)
-    {n : ℕ} (hn : 2 ≤ n) :
-    (∀ {fn hyn hpn tau q11 q12 : ℝ → ℝ → ℝ},
-      IsSmooth2D fn → IsSmooth2D hyn → IsSmooth2D hpn →
-      IsSmooth2D tau → IsSmooth2D q11 → IsSmooth2D q12 →
-      IsPeriodic2Pi q11 → IsPeriodic2Pi q12 →
-      ((∀ x ∈ nhekDomain4, ∀ μ ν : Fin 4,
-        linearizedRicci4 (nhekMetric4 a₀)
-          (nhekTransversePert4 a₀ n fn hyn hpn tau q11 q12) x μ ν = 0) ↔
-       (∃ c₁ c₂ : ℝ, ∀ y ∈ Icc (-1 : ℝ) 1, ∀ φ : ℝ,
-        tau y φ = 0 ∧
-        fn y φ = nhekEigenF a₀ n c₁ c₂ y ∧
-        hyn y φ = nhekEigenHy a₀ n c₁ c₂ y ∧
-        hpn y φ = nhekEigenHp a₀ n c₁ c₂ y ∧
-        q11 y φ = nhekEigenQ11 n c₁ c₂ y ∧
-        q12 y φ = nhekEigenQ12 n c₁ c₂ y))) ∧
-    (∀ c₁ c₂ c₁' c₂' : ℝ,
-      (∀ x ∈ nhekDomain4,
-        nhekSpin2EigenPert4 a₀ n c₁ c₂ x = nhekSpin2EigenPert4 a₀ n c₁' c₂' x) ↔
-      (c₁ = c₁' ∧ c₂ = c₂')) :=
-  ⟨fun hfn hhyn hhpn htau hq11 hq12 hp1 hp2 =>
-    nhek_transverse_higher_order_classification ha₀ hn hfn hhyn hhpn htau hq11 hq12 hp1 hp2,
-   nhekSpin2EigenPert4_unique ha₀ hn⟩
-
-/-- **Headline Theorem 2 — Universal all-multipole exact `C^∞` 4D pure-vacuum distorted extremal
-Kerr realization & pairwise local marked non-isometry**:
-For every `a₀ > 0`, `N ≥ 2`, and multipole sequence `q : ℕ → ℝ`, `distortedExtremalKerrMetric4 a₀ N q`
-is a smooth two-sided 4D Lorentzian pure-vacuum (`Ric(G) = 0`) spacetime across a uniform open
-collar of `nhekHorizon4 = {r = 0, |y| < 1}` with a degenerate (`κ = 0`) Killing horizon,
-conical-singularity-free poles `y = ±1`, extremal-Kerr horizon jets realizing every `n ≥ 2` spin-2
-Legendre mode, and pairwise non-isometric marked horizon germs for distinct `(q₂, …, q_N)`. -/
-theorem extremal_kerr_all_multipole_vacuum_realization_and_nonrigidity
+/-- **Headline Theorem 3 — All-Multipole Two-Chart `C^∞(S²)` Pure-Vacuum Realization, Sharp
+Equatorial-Reflection Dichotomy, and Unmarked `C²` Local Non-Isometry Across `S²`**:
+For every `a₀ > 0`, `N ≥ 2`, and multipole sequence `q : ℕ → ℝ`:
+1. **Global `S²` polar vacuum collar & `κ = 0` Killing horizon**: There exists `r_star > 0` such
+   that on `{z ∈ ℝ⁴ | |z 1| < r_star}` for both North and South charts `b : Bool` (including both
+   poles `(v, 0, 0, 0)`), `distortedExtremalKerrPolarMetric4 b a₀ N q` satisfies
+   `SatisfiesEinsteinVacuum4`, admits `{z 1 = 0}` as an `IsDegenerateKillingHorizon4`, pulls back
+   `distortedExtremalKerrMetric4 a₀ N q` away from the poles, and glues via `stereoTransition4`.
+2. **Single-multipole all-16-component electric spin-2 leading-difference realization**: For every
+   `n ≥ 2` and `c ∈ ℝ`, the smooth horizon-identity diffeomorphism `Φ = dekToGaussianNull4 n c`
+   (`Φ|_H = id`, `DΦ|_H = I`) pulls back the single-multipole vacuum metric `q_single = c δ_{·, n}`
+   to a two-sided pure-vacuum `κ = 0` horizon metric `G_GN` whose boost-weighted leading difference
+   against ingoing extremal Kerr matches `nhekSpin2EigenPert4 a₀ n (-2c / (n(n - 1))) 0` on all 16
+   components `(μ, ν : Fin 4)`.
+3. **Equatorial-reflection twin isometry**: `equatorialReflect4` (`(v, r, y, φ) ↦ (v, r, -y, φ)`,
+   `det = -1`) is an exact global `C^∞` isometry between `q` and `parityFlipMultipoles q`
+   (`q'_n = (-1)^n q_n`).
+4. **Unmarked oriented local `C^m` (`2 ≤ m ≤ ∞`) non-isometry on `S²`**: Whenever `q` and `q'`
+   differ on `Icc 2 N`, no unmarked orientation-preserving local `C^m` isometry exists on either
+   chart `b : Bool` around any horizon point `z₀` (`z₀ 1 = 0`, including North and South poles).
+5. **Unmarked general (unoriented) local `C^m` (`2 ≤ m ≤ ∞`) non-isometry on `S²`**: Whenever
+   `q ≠ q'` and `q ≠ parityFlipMultipoles q'` on `Icc 2 N`, no unmarked local `C^m`
+   (orientation-preserving or orientation-reversing) isometry exists between charts `b₁, b₂ : Bool`
+   around any horizon point `z₀` (`z₀ 1 = 0`, including North and South poles). -/
+theorem extremal_kerr_all_multipole_s2_vacuum_and_unmarked_nonisometry
     {a₀ : ℝ} (ha₀ : 0 < a₀) {N : ℕ} (hN : 2 ≤ N) (q : ℕ → ℝ) :
-    SatisfiesEinsteinVacuum4 (distortedExtremalKerrMetric4 a₀ N q)
-      (distortedExtremalKerrDomain4 a₀ N q) ∧
     (∃ r_star : ℝ, 0 < r_star ∧
-      {x : Vec4 | |x 1| < r_star ∧ |x 2| < 1} ⊆ distortedExtremalKerrDomain4 a₀ N q) ∧
-    IsDegenerateKillingHorizon4 (distortedExtremalKerrMetric4 a₀ N q) horizonGeneratorVec4
-      (distortedExtremalKerrDomain4 a₀ N q) nhekHorizon4 ∧
-    IsKillingField4 axialVec4 (distortedExtremalKerrMetric4 a₀ N q)
-      (distortedExtremalKerrDomain4 a₀ N q) ∧
-    (∀ {q' : ℕ → ℝ}, (∃ n ∈ Finset.Icc 2 N, q n ≠ q' n) →
-      ∀ {x₀ : Vec4}, x₀ ∈ nhekHorizon4 →
-      ∀ {U₁ U₂ : Set Vec4}, x₀ ∈ U₁ →
-        U₁ ⊆ distortedExtremalKerrDomain4 a₀ N q →
-        U₂ ⊆ distortedExtremalKerrDomain4 a₀ N q' →
-        ∀ ψ : Vec4 → Vec4,
-          ¬ IsLocalOrientedAxisymMarkedIsometry4
-              (distortedExtremalKerrMetric4 a₀ N q)
-              (distortedExtremalKerrMetric4 a₀ N q')
-              horizonGeneratorVec4 horizonGeneratorVec4
-              axialVec4 axialVec4 U₁ U₂ ψ) :=
-  ⟨satisfiesEinsteinVacuum4_distortedExtremalKerr ha₀ N q,
-   exists_twoSidedCollar_distortedExtremalKerrDomain4 ha₀ N q,
-   (isDegenerateKillingHorizon4_distortedExtremalKerr ha₀ N q).1,
-   (isDegenerateKillingHorizon4_distortedExtremalKerr ha₀ N q).2,
-   fun hne _ hx₀ _ _ hx₀_mem hU₁ hU₂ ψ =>
-    distortedExtremalKerr_not_marked_isometric ha₀ hN hne hx₀ hx₀_mem hU₁ hU₂ ψ⟩
+      (∀ isNorth : Bool,
+        SatisfiesEinsteinVacuum4 (distortedExtremalKerrPolarMetric4 isNorth a₀ N q)
+          {z : Vec4 | |z 1| < r_star} ∧
+        IsDegenerateKillingHorizon4 (distortedExtremalKerrPolarMetric4 isNorth a₀ N q)
+          horizonGeneratorVec4 {z : Vec4 | |z 1| < r_star} {z : Vec4 | z 1 = 0}) ∧
+      (∀ isNorth : Bool, ∀ z : Vec4, |z 1| < r_star → z 2 ≠ 0 →
+        pullbackSym2_4 (stereoToCylX4 isNorth) (distortedExtremalKerrMetric4 a₀ N q) z =
+          distortedExtremalKerrPolarMetric4 isNorth a₀ N q z) ∧
+      (∀ isNorth : Bool, ∀ z : Vec4, |z 1| < r_star → z 3 ≠ 0 →
+        pullbackSym2_4 (stereoToCylY4 isNorth) (distortedExtremalKerrMetric4 a₀ N q) z =
+          distortedExtremalKerrPolarMetric4 isNorth a₀ N q z) ∧
+      (∀ z : Vec4, (z 2) ^ 2 + (z 3) ^ 2 ≠ 0 →
+        pullbackSym2_4 stereoTransition4 (distortedExtremalKerrPolarMetric4 false a₀ N q) z =
+          distortedExtremalKerrPolarMetric4 true a₀ N q z)) ∧
+    (∀ {n : ℕ}, 2 ≤ n → ∀ c : ℝ,
+      let q_single : ℕ → ℝ := fun m => if m = n then c else 0
+      let Φ := dekToGaussianNull4 n c
+      let G_GN := pullbackSym2_4 Φ (distortedExtremalKerrMetric4 a₀ n q_single)
+      let c₁ := -2 * c / ((n : ℝ) * ((n : ℝ) - 1))
+      ContDiff ℝ (⊤ : ℕ∞) Φ ∧
+      (∀ x : Vec4, x 1 = 0 → Φ x = x ∧ jacobianMat4 Φ x = 1) ∧
+      (∃ r_gn : ℝ, 0 < r_gn ∧
+        (∀ x ∈ {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1}, (jacobianMat4 Φ x).det ≠ 0) ∧
+        MapsTo Φ {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1}
+          (distortedExtremalKerrDomain4 a₀ n q_single) ∧
+        SatisfiesEinsteinVacuum4 G_GN {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1} ∧
+        IsDegenerateKillingHorizon4 G_GN horizonGeneratorVec4
+          {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1} nhekHorizon4) ∧
+      (∀ (v y φ : ℝ), |y| < 1 → ∀ μ ν : Fin 4,
+        Tendsto
+          (fun r =>
+            (G_GN (mkVec4 v r y φ) - extremalKerrMetric4 a₀ (mkVec4 v r y φ)) μ ν /
+              nhekRadialPow n (nhekWeight μ + nhekWeight ν) r)
+          (𝓝[≠] (0 : ℝ))
+          (𝓝 (nhekSpin2EigenPert4 a₀ n c₁ 0 (mkVec4 0 1 y 0) μ ν)))) ∧
+    IsLocalIsometry4 (⊤ : ℕ∞)
+      (distortedExtremalKerrMetric4 a₀ N q)
+      (distortedExtremalKerrMetric4 a₀ N (parityFlipMultipoles q))
+      (distortedExtremalKerrDomain4 a₀ N q)
+      (distortedExtremalKerrDomain4 a₀ N (parityFlipMultipoles q))
+      equatorialReflect4 ∧
+    (∀ (b : Bool) {m : ℕ∞}, (2 : ℕ∞) ≤ m →
+      ∀ {q' : ℕ → ℝ}, (∃ n ∈ Finset.Icc 2 N, q n ≠ q' n) →
+      ∀ {z₀ : Vec4}, z₀ 1 = 0 →
+      ∀ {U₁ U₂ : Set Vec4}, z₀ ∈ U₁ →
+        U₁ ⊆ distortedExtremalKerrPolarDomain4 b a₀ N q →
+        U₂ ⊆ distortedExtremalKerrPolarDomain4 b a₀ N q' →
+      ∀ ψ : Vec4 → Vec4,
+        ¬ IsLocalOrientedIsometry4 m
+            (distortedExtremalKerrPolarMetric4 b a₀ N q)
+            (distortedExtremalKerrPolarMetric4 b a₀ N q') U₁ U₂ ψ) ∧
+    (∀ (b₁ b₂ : Bool) {m : ℕ∞}, (2 : ℕ∞) ≤ m →
+      ∀ {q' : ℕ → ℝ},
+        (∃ n ∈ Finset.Icc 2 N, q n ≠ q' n) →
+        (∃ n ∈ Finset.Icc 2 N, q n ≠ (-1 : ℝ) ^ n * q' n) →
+      ∀ {z₀ : Vec4}, z₀ 1 = 0 →
+      ∀ {U₁ U₂ : Set Vec4}, z₀ ∈ U₁ →
+        U₁ ⊆ distortedExtremalKerrPolarDomain4 b₁ a₀ N q →
+        U₂ ⊆ distortedExtremalKerrPolarDomain4 b₂ a₀ N q' →
+      ∀ ψ : Vec4 → Vec4,
+        ¬ IsLocalIsometry4 m
+            (distortedExtremalKerrPolarMetric4 b₁ a₀ N q)
+            (distortedExtremalKerrPolarMetric4 b₂ a₀ N q') U₁ U₂ ψ) :=
+  ⟨exists_polarCollar_distortedExtremalKerr ha₀ N q,
+   fun {_} hn c =>
+    let h := distortedExtremalKerr_gaussianNull_all16_spin2_realization ha₀ hn c
+    ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩,
+   isLocalIsometry4_equatorialReflect4_dek ha₀ N q,
+   fun b _ hm _ hne _ hz₀ _ _ hz₀_mem hU₁ hU₂ ψ =>
+    distortedExtremalKerrPolarMetric4_not_oriented_unmarked_isometric
+      b hm ha₀ hN hne hz₀ hz₀_mem hU₁ hU₂ ψ,
+   fun b₁ b₂ _ hm _ hne hne_flip _ hz₀ _ _ hz₀_mem hU₁ hU₂ ψ =>
+    distortedExtremalKerrPolarMetric4_not_unmarked_isometric
+      b₁ b₂ hm ha₀ hN hne hne_flip hz₀ hz₀_mem hU₁ hU₂ ψ⟩
 
 end TruthMines.BlackHoleUniqueness

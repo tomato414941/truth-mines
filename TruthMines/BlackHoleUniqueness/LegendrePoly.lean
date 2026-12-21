@@ -220,11 +220,6 @@ lemma deriv2_legendreP (n : ℕ) (y : ℝ) :
 @[simp] lemma legendreP_one (y : ℝ) : legendreP 1 y = y := by
   simp [legendreP]
 
-lemma legendreP_two (y : ℝ) : legendreP 2 y = (3 * y ^ 2 - 1) / 2 := by
-  unfold legendreP legendrePoly
-  simp
-  ring
-
 lemma legendreP_eval_one (n : ℕ) : legendreP n 1 = 1 := by
   induction n using Nat.strong_induction_on with
   | h k ih =>

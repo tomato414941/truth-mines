@@ -191,28 +191,6 @@ lemma hasDerivAt_div_sq_add_one_pow {N : ℝ → ℝ} {N' : ℝ} (k : ℕ) (y : 
         hpow1, hpow]
     ring
 
-lemma hasDerivAt_div_sq_sub_one_mul_sq_add_one_pow {N : ℝ → ℝ} {N' : ℝ} (k : ℕ)
-    {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (hN : HasDerivAt N N' y) :
-    HasDerivAt (fun s => N s / ((s ^ 2 - 1) * (s ^ 2 + 1) ^ k))
-      ((N' * (y ^ 2 - 1) * (y ^ 2 + 1) -
-        N y * (2 * y * (y ^ 2 + 1) + 2 * (k : ℝ) * y * (y ^ 2 - 1))) /
-        ((y ^ 2 - 1) ^ 2 * (y ^ 2 + 1) ^ (k + 1))) y := by
-  have h1p : y ^ 2 + 1 ≠ 0 := by positivity
-  have h1y : y ^ 2 - 1 ≠ 0 := by nlinarith [hy.1, hy.2]
-  have hsub : HasDerivAt (fun s : ℝ => s ^ 2 - 1) (2 * y) y := by
-    convert ((hasDerivAt_pow 2 y).sub_const (1 : ℝ)) using 1; ring
-  have hquot1 := hasDerivAt_div_sq_add_one_pow k y hN
-  have hEq : (fun s => N s / ((s ^ 2 - 1) * (s ^ 2 + 1) ^ k)) =
-      fun s => (N s / (s ^ 2 + 1) ^ k) / (s ^ 2 - 1) := by
-    ext s; rw [div_div, mul_comm]
-  rw [hEq]
-  convert hquot1.div hsub h1y using 1
-  have hpow1 : (y ^ 2 + 1) ^ (k + 1) = (y ^ 2 + 1) ^ k * (y ^ 2 + 1) := pow_succ _ k
-  rw [div_eq_div_iff (mul_ne_zero (pow_ne_zero 2 h1y) (pow_ne_zero (k + 1) h1p))
-      (pow_ne_zero 2 h1y), hpow1]
-  field_simp [h1p, h1y]
-  ring
-
 lemma isSmooth2D_lift1D {g : ℝ → ℝ} (hg : ContDiff ℝ (⊤ : ℕ∞) g) :
     IsSmooth2D (fun y _ => g y) :=
   hg.comp contDiff_fst
@@ -1461,7 +1439,7 @@ def nhekEigenQ11 (n : ℕ) (c₁ c₂ y : ℝ) : ℝ :=
 def nhekEigenQ12 (n : ℕ) (c₁ c₂ y : ℝ) : ℝ :=
   (nhekEigenQ12NumPoly n c₁ c₂).eval y / (y ^ 2 + 1)
 
-/-- Globally smooth 1D eigenmode profile `H_y(y)` on `ℝ` (vanishing at `y = ±1`). -/
+/-- Globally smooth 1D eigenmode profile `H_y(y)` on `ℝ`. -/
 def nhekEigenHy (a₀ : ℝ) (n : ℕ) (c₁ c₂ y : ℝ) : ℝ :=
   (a₀ ^ 2 / ((n : ℝ) + 1)) * ((nhekEigenHyNumPoly n c₁ c₂).eval y / (y ^ 2 + 1))
 
