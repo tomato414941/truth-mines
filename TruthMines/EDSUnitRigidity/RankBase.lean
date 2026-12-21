@@ -64,33 +64,38 @@ theorem same_kernel_of_rank_eq_right {f g : Function.End Q}
   · exact congrArg f
 
 omit [Fintype Q] [DecidableEq Q] in
-theorem separate_in_primitive_orbit {G : Subgroup (Equiv.Perm Q)}
-    (hG : Primitive G) (f : Q → Q) (hf : ∃ a b : Q, f a ≠ f b)
-    {x y : Q} (hxy : x ≠ y) : ∃ g : G, f (g.val x) ≠ f (g.val y) := by
+theorem free_from_primitive_units {M : Submonoid (Function.End Q)}
+    {G : Subgroup (Equiv.Perm Q)} (hM : Inside G M) (hG : Primitive G) :
+    CongruenceFree M := by
+  intro E hE
+  exact hG.2 E (fun g x y h => hE ⟨(g.val : Q → Q),hM ⟨g,rfl⟩⟩ x y h)
+
+omit [Fintype Q] [DecidableEq Q] in
+theorem separate_in_primitive_orbit {M : Submonoid (Function.End Q)}
+    (hM : CongruenceFree M) (f : Q → Q) (hf : ∃ a b : Q, f a ≠ f b)
+    {x y : Q} (hxy : x ≠ y) : ∃ m : M, f (m.val x) ≠ f (m.val y) := by
   classical
   let E : Setoid Q := {
-    r := fun a b => ∀ g : G, f (g.val a) = f (g.val b)
-    iseqv := ⟨fun _ _ => rfl,fun h g => (h g).symm,fun h k g => (h g).trans (k g)⟩ }
-  have hE : Preserves G E := by
-    intro k a b h g
-    exact h (g*k)
-  rcases hG.2 E hE with h | h
+    r := fun a b => ∀ m : M, f (m.val a) = f (m.val b)
+    iseqv := ⟨fun _ _ => rfl,fun h m => (h m).symm,fun h k m => (h m).trans (k m)⟩ }
+  have hE : ∀ (k : M) (a b : Q), E.r a b → E.r (k.val a) (k.val b) := by
+    intro k a b h m
+    exact h (m*k)
+  rcases hM E hE with h | h
   · by_contra! hn
     exact hxy (h x y hn)
   · obtain ⟨a,b,hab⟩ := hf
-    exact (hab (h a b (1:G))).elim
+    exact (hab (h a b (1:M))).elim
 
 theorem cross_minimum_rank {M : Submonoid (Function.End Q)}
-    {G : Subgroup (Equiv.Perm Q)} {r : ℕ}
-    (hM : Inside G M) (hG : Primitive G) (hr : MinNonconstantRank M r)
+    {r : ℕ} (hM : CongruenceFree M) (hr : MinNonconstantRank M r)
     {p q : M} (hp : mapRank p.val = r) (hq : mapRank q.val = r) :
     ∃ s : M, mapRank s.val = r ∧
       im s.val = im q.val ∧
       ∀ x y : Q, s.val x = s.val y ↔ p.val x = p.val y := by
   obtain ⟨x,y,hxy⟩ := (rank_ge_two_iff p.val).mp (by simpa only [hp] using hr.1)
   have hq' := (rank_ge_two_iff q.val).mp (by simpa only [hq] using hr.1)
-  obtain ⟨g,hg⟩ := separate_in_primitive_orbit hG q.val hq' hxy
-  let a : M := ⟨(g.val : Q → Q),hM ⟨g,rfl⟩⟩
+  obtain ⟨a,hg⟩ := separate_in_primitive_orbit hM q.val hq' hxy
   let s := q*(a*p)
   have hsmall : 2 ≤ mapRank s.val := (rank_ge_two_iff s.val).mpr ⟨x,y,hg⟩
   have hrank := hr.2.2 s hsmall

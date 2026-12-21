@@ -6,11 +6,11 @@
 
 ## Result
 
-Let a finite transformation monoid in EDS contain a primitive
-permutation group, and let r be its minimum rank among nonconstant
-elements. On the original states, join any two distinct points
-occurring in one image of rank r. This group-invariant graph has
-clique and chromatic numbers both equal
+Let a finite transformation monoid in EDS act on states with no
+nontrivial stable equivalence, and let r be its minimum rank among
+nonconstant elements. On the original states, join any two distinct
+points occurring in one image of rank r. This graph is invariant
+under the permutation units and has clique and chromatic numbers both equal
 to r, with an explicit r-clique and an r-colouring.
 
 In particular, when the unit subgroup is a synchronizing permutation
@@ -22,12 +22,12 @@ transition monoid.
 
 ## Proof
 
-1. A primitive group can move an unordered pair of distinct points
-   so that a prescribed nonconstant transformation separates it.
-   Otherwise all group translates of the pair lie in its kernel
-   relation; intersecting the conjugate kernels violates primitivity.
-   For two rank-r elements p and q, choose a unit g so q∘g∘p has
-   rank at least two. Minimality forces rank r, with the kernel of p
+1. In an action with no nontrivial stable equivalence, a monoid
+   element can move any distinct pair to a pair separated by a
+   prescribed nonconstant transformation. Otherwise intersect the
+   pullbacks of its kernel by all elements to obtain a nontrivial
+   stable equivalence. For rank-r elements p and q, choose such a
+   middle element g so q∘g∘p has rank at least two. Minimality forces rank r, with the kernel of p
    and image of q. Thus every rank-r image/kernel pair is realized.
 2. Write I~K when the image I is a transversal of the kernel K.
    A realized transversal pair yields an idempotent by a positive
@@ -59,6 +59,10 @@ transition monoid.
   give the general quadratic regime for EDS. The
   [strong log-linear EDS bound](../EDSStrongLogLinear/README.md)
   does not classify primitive minimum nonconstant ranks.
+- [Steinberg, section 6](https://arxiv.org/abs/1004.2982) studies orbital
+  graphs for primitive transformation monoids. Our graph uses the
+  least nonconstant images, and the EDS rectangle ensures that its
+  clique and chromatic numbers agree.
 - [Araújo, Cameron and Steinberg, §4](https://ems.press/journals/emss/articles/15095)
   and [Cameron's weakly perfect graph survey](https://arxiv.org/abs/2609.12811)
   give the classical graph characterization of synchronizing

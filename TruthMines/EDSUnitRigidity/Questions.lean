@@ -43,6 +43,12 @@ def Primitive {Q : Type u} (G : Subgroup (Equiv.Perm Q)) : Prop :=
     ∀ E : Setoid Q, Preserves G E →
       (∀ x y, E.r x y → x = y) ∨ (∀ x y, E.r x y)
 
+/-- The action on states has only equality and indiscriminate congruences. -/
+def CongruenceFree {Q : Type u} (M : Submonoid (Function.End Q)) : Prop :=
+  ∀ E : Setoid Q,
+    (∀ (m : M) (x y : Q), E.r x y → E.r (m.val x) (m.val y)) →
+      (∀ x y, E.r x y → x = y) ∨ (∀ x y, E.r x y)
+
 def SynchronizingGroup {Q : Type u} (G : Subgroup (Equiv.Perm Q)) : Prop :=
   Transitive G ∧
     ∀ f : Function.End Q, ¬ Function.Bijective f →
@@ -61,7 +67,7 @@ noncomputable def minImageGraph {Q : Type u} [Fintype Q] [DecidableEq Q]
 def PrimitiveEDSMinimumRankGraph : Prop :=
   ∀ (Q : Type u) [Fintype Q] [DecidableEq Q]
     (M : Submonoid (Function.End Q)) (G : Subgroup (Equiv.Perm Q)) (r : ℕ),
-    IsEDS M → Inside G M → Primitive G → MinNonconstantRank M r →
+    IsEDS M → Inside G M → CongruenceFree M → MinNonconstantRank M r →
       let Γ := minImageGraph M r
       (∀ (g : G) (x y : Q), Γ.Adj x y → Γ.Adj (g.val x) (g.val y)) ∧
       (∃ C : Finset Q, C.card = r ∧ (C : Set Q).Pairwise Γ.Adj) ∧

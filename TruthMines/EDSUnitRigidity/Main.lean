@@ -122,7 +122,7 @@ theorem synchronizing_group_rigidity : SynchronizingGroupRigidity.{u} := by
       fun s hs => Nat.find_min' ex ⟨hs,s,rfl⟩⟩
     have hlt := (hr.2.2 f hfr).trans_lt (rank_lt_card_of_singular hb)
     obtain ⟨hInv,⟨C,hC,hClique⟩,⟨colour,hProper⟩⟩ :=
-      primitive_eds_minimum_rank_graph Q M G r hEDS hM (primitive_of_synchronizing_group hG) hr
+      primitive_eds_minimum_rank_graph Q M G r hEDS hM (free_from_primitive_units hM (primitive_of_synchronizing_group hG)) hr
     let Γ := minImageGraph M r
     have hEdge : ∃ x y, Γ.Adj x y := by
       have hbig : 1 < C.card := by rw [hC]; exact hr.1

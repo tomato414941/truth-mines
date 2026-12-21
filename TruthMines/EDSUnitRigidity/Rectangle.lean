@@ -33,14 +33,13 @@ theorem image_pow_of_rank_square {f : Function.End Q}
     exact same_image_of_rank_eq_left h
 
 theorem matching_idempotent {M : Submonoid (Function.End Q)}
-    {G : Subgroup (Equiv.Perm Q)} {r : ℕ}
-    (hM : Inside G M) (hG : Primitive G) (hr : MinNonconstantRank M r)
+    {r : ℕ} (hM : CongruenceFree M) (hr : MinNonconstantRank M r)
     {p q : M} (hp : mapRank p.val = r) (hq : mapRank q.val = r)
     (hTrans : mapRank (p.val*q.val) = r) :
     ∃ e : M, e*e=e ∧ im e.val = im q.val ∧
       ∀ x y, e.val x = e.val y ↔ p.val x = p.val y := by
   classical
-  obtain ⟨s,hs,hsi,hsk⟩ := cross_minimum_rank hM hG hr hp hq
+  obtain ⟨s,hs,hsi,hsk⟩ := cross_minimum_rank hM hr hp hq
   have hi : Set.InjOn p.val (im q.val : Set Q) :=
     (rank_eq_right_iff_injOn p.val q.val).mp (hTrans.trans hq.symm)
   have hsi' : Set.InjOn s.val (im s.val : Set Q) := by
@@ -132,9 +131,7 @@ private theorem green_rank_eq {M : Submonoid (Function.End Q)}
   exact le_antisymm (compare l' r' hlr') (compare l r hlr)
 
 theorem rectangular_transversals {M : Submonoid (Function.End Q)}
-    {G : Subgroup (Equiv.Perm Q)} {r : ℕ}
-    (hEDS : IsEDS M)
-    (hM : Inside G M) (hG : Primitive G) (hr : MinNonconstantRank M r)
+    {r : ℕ} (hEDS : IsEDS M) (hM : CongruenceFree M) (hr : MinNonconstantRank M r)
     {f g p q : M}
     (hf : mapRank f.val = r) (hg : mapRank g.val = r)
     (hp : mapRank p.val = r) (hq : mapRank q.val = r)
@@ -142,9 +139,9 @@ theorem rectangular_transversals {M : Submonoid (Function.End Q)}
     (hfq : mapRank (q.val*f.val) = r)
     (hgq : mapRank (q.val*g.val) = r) :
     mapRank (p.val*g.val) = r := by
-  obtain ⟨em,hei,heI,heK⟩ := matching_idempotent hM hG hr hp hf hfp
-  obtain ⟨am,hai,haI,haK⟩ := matching_idempotent hM hG hr hq hf hfq
-  obtain ⟨bm,hbi,hbI,hbK⟩ := matching_idempotent hM hG hr hq hg hgq
+  obtain ⟨em,hei,heI,heK⟩ := matching_idempotent hM hr hp hf hfp
+  obtain ⟨am,hai,haI,haK⟩ := matching_idempotent hM hr hq hf hfq
+  obtain ⟨bm,hbi,hbI,hbK⟩ := matching_idempotent hM hr hq hg hgq
   let e : Idems M := ⟨em,Submonoid.subset_closure hei⟩
   let a : Idems M := ⟨am,Submonoid.subset_closure hai⟩
   let b : Idems M := ⟨bm,Submonoid.subset_closure hbi⟩

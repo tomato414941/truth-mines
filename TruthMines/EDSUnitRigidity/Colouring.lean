@@ -38,13 +38,11 @@ theorem mem_signature {M : Submonoid (Function.End Q)} {r : ℕ}
   simp [signature]
 
 theorem signature_nonempty {M : Submonoid (Function.End Q)} {r : ℕ}
-    {G : Subgroup (Equiv.Perm Q)} (hM : Inside G M)
-    (hG : Primitive G) (hr : MinNonconstantRank M r) (f : AtRank M r) :
+    (hM : CongruenceFree M) (hr : MinNonconstantRank M r) (f : AtRank M r) :
     (signature f).Nonempty := by
   have hf : 2 ≤ mapRank f.val.val := by rw [f.property]; exact hr.1
   obtain ⟨x,y,hxy⟩ := (rank_ge_two_iff f.val.val).mp hf
-  obtain ⟨g,hg⟩ := separate_in_primitive_orbit hG f.val.val ⟨x,y,hxy⟩ hxy
-  let u : M := ⟨(g.val : Q → Q),hM ⟨g,rfl⟩⟩
+  obtain ⟨u,hg⟩ := separate_in_primitive_orbit hM f.val.val ⟨x,y,hxy⟩ hxy
   let p : M := f.val*u
   have hp : 2 ≤ mapRank p.val :=
     (rank_ge_two_iff p.val).mpr ⟨_,_,hg⟩
@@ -57,18 +55,17 @@ theorem signature_nonempty {M : Submonoid (Function.End Q)} {r : ℕ}
     (hr.2.2 (p*f.val) hpf)
 
 theorem signature_eq_of_overlap {M : Submonoid (Function.End Q)} {r : ℕ}
-    {G : Subgroup (Equiv.Perm Q)} (hEDS : IsEDS M)
-    (hM : Inside G M) (hG : Primitive G) (hr : MinNonconstantRank M r)
+    (hEDS : IsEDS M) (hM : CongruenceFree M) (hr : MinNonconstantRank M r)
     {f g p : AtRank M r} (hf : p ∈ signature f) (hg : p ∈ signature g) :
     signature f = signature g := by
   ext q
   simp only [mem_signature]
   constructor
   · intro h
-    exact rectangular_transversals hEDS hM hG hr f.property g.property q.property
+    exact rectangular_transversals hEDS hM hr f.property g.property q.property
       p.property h (mem_signature.mp hf) (mem_signature.mp hg)
   · intro h
-    exact rectangular_transversals hEDS hM hG hr g.property f.property q.property
+    exact rectangular_transversals hEDS hM hr g.property f.property q.property
       p.property h (mem_signature.mp hg) (mem_signature.mp hf)
 
 private noncomputable def allSignatures (M : Submonoid (Function.End Q)) (r : ℕ) :
@@ -110,8 +107,7 @@ private theorem collapse_off_signature {M : Submonoid (Function.End Q)} {r : ℕ
     ((rank_mul_le_right p.val.val f.val.val).trans_eq f.property) (hr.2.2 _ ha)))
 
 private theorem colour_min_graph {M : Submonoid (Function.End Q)} {r : ℕ}
-    {G : Subgroup (Equiv.Perm Q)} (hEDS : IsEDS M)
-    (hM : Inside G M) (hG : Primitive G) (hr : MinNonconstantRank M r) :
+    (hEDS : IsEDS M) (hM : CongruenceFree M) (hr : MinNonconstantRank M r) :
     ∃ f : Q → Fin r, ∀ x y, (minImageGraph M r).Adj x y → f x ≠ f y := by
   classical
   let f₀ : AtRank M r := ⟨hr.2.1.choose,hr.2.1.choose_spec⟩
@@ -125,17 +121,17 @@ private theorem colour_min_graph {M : Submonoid (Function.End Q)} {r : ℕ}
   let z : AtRank M r := ⟨w,hw⟩
   let B := signature z
   have hBU : B ∈ U := Finset.mem_image.mpr ⟨z,Finset.mem_univ _,rfl⟩
-  have hB : (pickKernel f₀ B) ∈ B := pick_mem f₀ B (signature_nonempty hM hG hr z)
+  have hB : (pickKernel f₀ B) ∈ B := pick_mem f₀ B (signature_nonempty hM hr z)
   have other : ∀ S ∈ U.erase B, label S x = label S y := by
     intro S hS
     obtain ⟨t,_,ht⟩ := Finset.mem_image.mp (Finset.mem_erase.mp hS).2
     have hpt : pickKernel f₀ S ∈ signature t := by
       rw [ht]
-      exact pick_mem f₀ S (ht ▸ signature_nonempty hM hG hr t)
+      exact pick_mem f₀ S (ht ▸ signature_nonempty hM hr t)
     have hpz : pickKernel f₀ S ∉ signature z := by
       intro hpz
       exact (Finset.mem_erase.mp hS).1 (ht.symm.trans
-        (signature_eq_of_overlap hEDS hM hG hr hpt hpz))
+        (signature_eq_of_overlap hEDS hM hr hpt hpz))
     have hxy : (pickKernel f₀ S).val.val x = (pickKernel f₀ S).val.val y :=
       collapse_off_signature hr hpz
         (by obtain ⟨p,hp⟩ := hx; exact Finset.mem_image.mpr ⟨p,Finset.mem_univ _,hp⟩)
@@ -165,7 +161,7 @@ theorem primitive_eds_minimum_rank_graph : PrimitiveEDSMinimumRankGraph.{u} := b
   classical
   intro Q _ _ M G r hEDS hM hG hr
   let Γ := minImageGraph M r
-  refine ⟨?_,?_,colour_min_graph hEDS hM hG hr⟩
+  refine ⟨?_,?_,colour_min_graph hEDS hG hr⟩
   · rintro g x y ⟨hne,f,hf,⟨p,hp⟩,⟨q,hq⟩⟩
     let a : M := ⟨(g.val : Q → Q),hM ⟨g,rfl⟩⟩
     have ha : mapRank (a*f).val = mapRank f.val :=
