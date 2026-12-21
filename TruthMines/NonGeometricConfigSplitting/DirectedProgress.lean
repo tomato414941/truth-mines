@@ -21,9 +21,8 @@ arbitrary-rank homogeneous coherent configuration:
   separation `2 * (max_{ℓ ≠ diag} p^ℓ_{k^*, k}) + 2 ≤ n_k`, naive 1-dimensional refinement
   `cfgWlColor` produces a discrete coloring within `directedOverlapPinBound |V| K₀`
   individualizations. This serves directly as the bounded-correlation (`r_k ≤ U^{40}`) splitting
-  branch inside `coherentConfig_multicolor_averaging_splitting`, while requiring no explicit
-  symmetry hypothesis `k^* = k` (note that Frobenius norm equality `‖A_kᵀ A_k‖_F^2 = ‖A_k A_kᵀ‖_F^2`
-  still bounds the average transpose overlap whenever `K₀` is fixed).
+  branch inside `coherentConfig_multicolor_averaging_splitting`, without requiring a symmetry
+  hypothesis `k^* = k` or a dominant color.
 -/
 
 @[expose] public section

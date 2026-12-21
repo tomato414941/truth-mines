@@ -20,8 +20,9 @@ arity `h ≥ 2` and unbounded multi-color correlation `r_k = (max_{ℓ ∈ J} p^
 2. **Multi-Color `(h - 1)`-Weighted Walk Operator (`multiColorWeightedWalk`)**:
    Replaces `r^{h - 1} (P A P)_{x, y}` in capped neighbor averaging (`capped_averaging_step_h`) by
    `𝒦_h(x, y) = (1 / d_k^2) ∑_{z ∈ 𝔛_k(x)} ∑_{w ∈ 𝔛_k(y)} 1_{c(z, w) ∈ J} (p^{c(z, w)}_{k, k} / μ_k)^{h - 1}`.
-   Whenever `𝒦_h(x, y) ≤ A₀ p_k r_k` (`x ≠ y`), `p_k r_k^2 ≤ A₀`, and `Φ_h ≤ A₀ r_k`, three capped
-   averaging steps (`4 h - 3` pins per round) contract `Q_1 ≤ 2 / p_k` via
+   Whenever `𝒦_h(x, y) ≤ A₀ p_k r_k` (`x ≠ y`), `p_k r_k^2 ≤ A₀`, and `Φ_h ≤ A₀ r_k`, the one-mark
+   seed (`h` pins) followed by three capped averaging steps (`h - 1` pins each, totaling
+   `h + 3(h - 1) = 4h - 3` pins per progress trial) contracts `Q_1 ≤ 2 / p_k` via
    `(p_k r_k)^3 / p_k = (p_k r_k^2)(p_k r_k) ≤ A₀` to `O_{h, A₀}(1)` uniformly for every `h ≥ 2`.
 -/
 
@@ -4180,56 +4181,6 @@ theorem coherentConfig_multicolor_averaging_splitting
     have hBound := pin_bound_le_averagingPinBound hU_ge12 hn_ge2 h1Step hB_ge1 hB_ub
     rw [Nat.one_mul] at hBound
     exact hPinsLen.trans hBound
-
-/-- Automorphism group corollary of `coherentConfig_multicolor_averaging_splitting`:
-`|Aut(cfg)| ≤ |V|^{averagingPinBound h A₀ |V|} = |V|^{O_{h, A₀}(log |V|)}`. -/
-theorem coherentConfig_multicolor_averaging_card_aut_bound
-    {V C : Type*} [Fintype V] [DecidableEq V] [Fintype C] [LinearOrder C]
-    (cfg : HomogeneousCoherentConfig V C) {domColor k : C}
-    (hDomNe : domColor ≠ cfg.diagColor)
-    (hDomSymm : cfg.transpose domColor = domColor)
-    (hk : k ∈ cfg.nondomColors domColor)
-    (hkSymm : cfg.transpose k = k)
-    {h A₀ : ℕ} (hh : 2 ≤ h) (hA₀ : 1 ≤ A₀)
-    (hDom : 2 * (1 + cfg.nondomDeg domColor) ≤ Fintype.card V)
-    (hBalK : cfg.nondomDeg domColor ≤ A₀ * cfg.valency k)
-    (hSep : 2 * maxInOverlap cfg k + 2 ≤ cfg.valency k)
-    (hμk_lb : (7 : ℝ) / 8 *
-      ((cfg.valency k : ℝ) * ((cfg.valency k : ℝ) / (Fintype.card V : ℝ))) ≤
-      (cfg.p domColor k k : ℝ))
-    (hWinLB : 1 / (A₀ : ℝ) ≤
-      (Fintype.card V : ℝ) * (((cfg.valency k : ℝ) / (Fintype.card V : ℝ)) ^ h))
-    (hWinUB : (((Fintype.card V : ℝ) *
-      (((cfg.valency k : ℝ) / (Fintype.card V : ℝ)) ^ h)) ^ 4) ≤
-      ((A₀ : ℝ) ^ 2) +
-        ((nondomMaxOverlap cfg domColor k : ℝ) / (cfg.p domColor k k : ℝ)) /
-          ((((A₀ + 2) * (2 ^ h) : ℕ) : ℝ) ^ 37))
-    (hPhi : multiColorWeightedCorr cfg domColor k h ≤
-      (A₀ : ℝ) * ((nondomMaxOverlap cfg domColor k : ℝ) / (cfg.p domColor k k : ℝ)))
-    (hPR2 : ((cfg.valency k : ℝ) / (Fintype.card V : ℝ)) *
-      (((nondomMaxOverlap cfg domColor k : ℝ) / (cfg.p domColor k k : ℝ)) ^ 2) ≤ (A₀ : ℝ))
-    (hWalkOff : ∀ z w : V, z ≠ w →
-      multiColorWeightedWalk cfg domColor k h z w ≤
-        (A₀ : ℝ) * (((cfg.valency k : ℝ) / (Fintype.card V : ℝ)) *
-          ((nondomMaxOverlap cfg domColor k : ℝ) / (cfg.p domColor k k : ℝ)))) :
-    Nat.card (ConfigAut cfg.toEdgeConfig) ≤
-      (Fintype.card V) ^ (averagingPinBound h A₀ (Fintype.card V)) := by
-  rcases coherentConfig_multicolor_averaging_splitting cfg hDomNe hDomSymm hk hkSymm hh hA₀
-    hDom hBalK hSep hμk_lb hWinLB hWinUB hPhi hPR2 hWalkOff with ⟨pins, hLen, hDisc⟩
-  by_cases hn0 : Fintype.card V = 0
-  · have hEmpty : IsEmpty V := Fintype.card_eq_zero_iff.1 hn0
-    have hSub : Subsingleton (ConfigAut cfg.toEdgeConfig) := ⟨fun a b => by
-      have heq : a.toEquiv = b.toEquiv := by ext x; exact IsEmpty.elim hEmpty x
-      cases a; cases b; congr⟩
-    have hNeAut : Nonempty (ConfigAut cfg.toEdgeConfig) :=
-      ⟨{ toEquiv := Equiv.refl V, map_color' := fun _ _ => rfl }⟩
-    have hCard1 : Nat.card (ConfigAut cfg.toEdgeConfig) = 1 :=
-      Nat.card_eq_one_iff_unique.2 ⟨hSub, hNeAut⟩
-    have hPin0 : averagingPinBound h A₀ (Fintype.card V) = 0 := by
-      rw [hn0]; simp [averagingPinBound]
-    rw [hCard1, hPin0, pow_zero]
-  · exact (card_configAut_le_pow_of_isDiscrete cfg.toEdgeConfig hDisc).trans
-      (Nat.pow_le_pow_right (Nat.pos_of_ne_zero hn0) hLen)
 
 end MasterAveragingTheorem
 

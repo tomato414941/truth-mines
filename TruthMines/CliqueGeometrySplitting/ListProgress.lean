@@ -18,12 +18,16 @@ finite carrier `R` (such as lines of a multi-type clique geometry on an edge-col
 with multi-vertex individualization tuples of bounded length `k`:
 
 * `FinProb Ω`: exact finite probability mass functions over a finite outcome space `Ω`.
-* `IsWitnessList`, `elemWeight`, `pairWeight`, and `potential`: reciprocal shortest-list weights
-  tracking partial progress toward distinguishing every pair of vertices under naive refinement.
-* `ObeysListRules`: abstract restriction and transfer rules along a random label `ρ : Ω → R → ℝ`
-  and random symmetric bounded-degree relation `Γ : Ω → R → Finset R`.
-* `progress_lemma` and `exists_discrete_pins_of_progress`: expected `1 / (64 B^4)` relative
-  potential drop per random step and logarithmic tuple existence.
+* `IsColWitnessList`, `colElemWeight`, `colPairWeight`, and `colPotential` (with undirected-graph
+  specializations `IsWitnessList`, `elemWeight`, and `pairWeight`): reciprocal shortest-list weights
+  tracking partial progress toward distinguishing every pair of vertices under an arbitrary refining
+  coloring `col : List V → V → ℕ`.
+* `ObeysColListRules` (and its symmetric `wlColor G` specialization `ObeysListRules`): abstract
+  restriction and transfer rules along a random label `ρ : Ω → R → ℝ` and random bounded-degree
+  relation `Γ : Ω → R → Finset R`.
+* `col_progress_lemma`, `exists_discrete_pins_of_col_progress`, and the `wlColor G` wrapper
+  `exists_discrete_pins_of_progress`: expected `1 / (64 B^4)` relative potential drop per random
+  step and logarithmic tuple existence.
 -/
 
 @[expose] public section
@@ -1208,8 +1212,8 @@ theorem col_progress_lemma {Ω V R : Type*} [Fintype Ω] [Fintype V] [DecidableE
 
 /-! ## Potential-Decay Iteration Theorem -/
 
-/-- Potential-decay iteration theorem: bounded-length random steps satisfying `progress_lemma`
-produce a discrete naive-refinement coloring using at most
+/-- Potential-decay iteration theorem: bounded-length random steps satisfying `col_progress_lemma`
+produce a discrete coloring `col pins` using at most
 `k * (Nat.floor (64 * B^4 * Real.log (2 * B * |tracked| * |V|^2)) + 1)` individualized vertices. -/
 theorem exists_discrete_pins_of_col_progress {Ω V R : Type*}
     [Fintype Ω] [Fintype V] [DecidableEq V] [Fintype R] [DecidableEq R]
