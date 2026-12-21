@@ -60,7 +60,6 @@ def upperBorelDiagonal (n : ℕ) : upperBorel (F := F) n →* (Fin n → Fˣ) wh
 @[simp] theorem upperBorelDiagonal_val (b : upperBorel (F := F) n) (i : Fin n) :
     (upperBorelDiagonal n b i : F) = b.val i i := rfl
 
-
 /-- Embed a tuple of diagonal units into the upper Borel. -/
 def diagonalInBorel (a : Fin n → Fˣ) : upperBorel (F := F) n :=
   let d := Units.map (Matrix.diagonalRingHom (Fin n) F).toMonoidHom (MulEquiv.piUnits.symm a)
@@ -74,6 +73,7 @@ def diagonalInBorel (a : Fin n → Fˣ) : upperBorel (F := F) n :=
     upperBorelDiagonal n (diagonalInBorel a) = a := by
   funext i
   apply Units.ext
+  rw [upperBorelDiagonal_val]
   change Matrix.diagonal (fun j => (a j : F)) i i = (a i : F)
   exact Matrix.diagonal_apply_eq _ _
 
@@ -169,8 +169,6 @@ def sphericalEvaluation (v : FinPlace K) (α : Fin n → ℂˣ) :
 def SphericalPrincipalSeriesStatement (v : FinPlace K) (α : Fin n → ℂˣ) : Prop :=
   Function.Bijective (sphericalEvaluation v α)
 
-
-
 /-- The diagonal orders vanish on the Borel intersection with the integer subgroup. -/
 theorem diagonalOrder_eq_zero_of_integral (v : FinPlace K)
     (b : upperBorel (F := (Place.fin v).Completion) n)
@@ -262,7 +260,6 @@ abbrev UnramifiedSphericalSpace :=
   ↥(sphericalInvariants (n := n) (V := UnramifiedPrincipalSeriesSpace v α) v
     (unramifiedPrincipalSeries v α))
 
-
 /-- Evaluate a hyperspecial fixed vector without unpacking the underlying submodules. -/
 def UnramifiedSphericalSpace.valueAt (f : UnramifiedSphericalSpace v α) (g : Gv) : ℂ :=
   f.val.val.val g
@@ -279,7 +276,6 @@ private theorem fixed_apply_bk (f : UnramifiedSphericalSpace v α) (b : Bv) (k :
   have h := f.val.val.property b (1 : Gv)
   change f.val.val.val (b.val * 1) = (χv b : ℂ) * f.val.val.val 1 at h
   simpa only [mul_one] using h
-
 
 /-- The value of any hyperspecial fixed vector on a Borel–integer product. -/
 theorem sphericalValue_mul (f : UnramifiedSphericalSpace v α)
@@ -390,7 +386,6 @@ theorem normalizedSphericalVector_apply (v : FinPlace K) (α : Fin n → ℂˣ)
     (normalizedSphericalVector v α).valueAt v α (b.val * k.val) =
       (normalizedUnramifiedCharacter v α b : ℂ) := by
   rw [sphericalValue_mul, sphericalEvaluation_normalizedSphericalVector, mul_one]
-
 
 /-- At rank two, the spherical vector at `diag(π,1)` has value `α₀/√q`.
 This checks both the uniformizer direction and the upper-Borel modulus sign. -/
