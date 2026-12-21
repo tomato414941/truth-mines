@@ -33,7 +33,7 @@ The theorem concerns one polynomial over a field. It does not settle the composi
 
 Write $x_A$ for the product of the variables in $A$ and identify an input with its support. Take an ordered list of $L$ coordinates. Put
 $$
- v=16mD,\qquad N=v^2,\qquad L=2N,\qquad M=N-3mD,\qquad b=4D.
+ v=16mD,\qquad N=v^2,\qquad L=2N,\qquad M=N-4mD,\qquad b=6D+1.
 $$
 For a subset $A$ define its excess
 $$
@@ -55,7 +55,7 @@ Now suppose there is a nonzero dependence on one residue class. Of the nonzero c
 
 While $a>b$, take such a pair $j<i$, with $i\in A$ and $j\notin A$. Subtract the restriction with $x_i=0,x_j=1$ from the restriction with $x_i=1,x_j=0$. This preserves vanishing with the target residue decreased by one. The degree goes down by at least one and the coefficient at $A\setminus\{i\}$ is still $c_A\ne0$, since the exchanged set has smaller index sum. The new set again minimizes the index sum at top degree. Indeed a nonzero new coefficient of size $a-1$ comes from adding either $i$ or $j$ to its index set. The chosen set continues to have excess at most $b$ in the remaining coordinates.
 
-After these steps the residual degree is at most $b$ and at least $L-2M=6mD\ge m(b+1)$ coordinates remain. This contradicts the first part and proves independence.
+After these steps the residual degree is at most $b$ and at least $L-2M=8mD\ge m(b+1)$ coordinates remain. This contradicts the first part and proves independence.
 
 ## 2. Room for multiplication
 
@@ -65,7 +65,7 @@ $$
 $$
 These functions are independent. Restrict first to residue zero and then to each remaining residue, using the preceding result. Complete arbitrarily to a basis of the block function space. Call the first label at $A$ plain. Give all $m$ labels at $A$ the same room
 $$
- R_A=\min(M-|A|,b-e(A)).
+ R_A=\min(M-|A|,\lfloor(b-e(A))/2\rfloor).
 $$
 Additional basis labels have room zero. A label is low if its room is at least $2D+1$ and high otherwise.
 
@@ -73,9 +73,9 @@ There are at least $2^L/32$ low labels. Indeed, the sets of low labels have $|A|
 $$
  \sum_{j=M-4D}^{M-2D-1}\binom{2N}{j}
 $$
-different sets remain. These $2D$ levels are within $5mD$ of $N$. Each binomial is at least half the central one, by multiplying consecutive ratios, each at least $1-2(5mD)/N$, and using $2(5mD)^2/N\le1/2$. Also $\binom{2N}{N}\ge 4^N/(2\sqrt N)$ by induction using consecutive central ratios. Multiply by $m$ labels per set to get the assertion.
+different sets remain. These $2D$ levels are within $6mD$ of $N$. Each binomial is at least half the central one, by multiplying consecutive ratios, each at least $1-2(6mD)/N$, and using $2(6mD)^2/N\le1/2$. Also $\binom{2N}{N}\ge 4^N/(2\sqrt N)$ by induction using consecutive central ratios. Multiply by $m$ labels per set to get the assertion.
 
-When multiplying a basis function by a monomial on $s$ coordinates and an optional residue indicator, the room can fall by at most $s$. If it was at least $s$ and the label was from $\mathcal G$, use the union of monomial supports. Its size and prefix excess go up by at most $s$, and the residue product is expanded using the $m$ labels at that union. This never **increases** room. In all other cases the old room is at most $s$ and we can use the full basis. In particular a high-to-low transition requires the old room to be at most $s$.
+When multiplying a basis function by a monomial on $s$ coordinates and an optional residue indicator, the room can fall by at most $s$. If it was at least $s$ and the label was from $\mathcal G$, use the union of monomial supports. Its size goes up by at most $s$ and its prefix excess by at most $2s$, and the residue product is expanded using the $m$ labels at that union. This never **increases** room. In all other cases the old room is at most $s$ and we can use the full basis. In particular a high-to-low transition requires the old room to be at most $s$.
 
 Use the score
 $$
