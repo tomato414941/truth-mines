@@ -284,14 +284,15 @@ def PoincareCompleteReducibility (L : Submodule ℤ V) [DiscreteTopology L] [IsZ
         let M := sublattice L W
         let _ := sublattice_discrete L W
         let _ := torusChartedSpace M
-        IsZLattice ℝ M ∧ Nonempty (RiemannForm M) ∧
-          ∃ j : ComplexTorus M →+ ComplexTorus L,
-            Topology.IsClosedEmbedding j ∧ ContMDiff 𝓘(ℂ, W) 𝓘(ℂ, V) ω j ∧
-            (∀ z : W, j (QuotientAddGroup.mk z) = QuotientAddGroup.mk (z : V)) ∧
-            ∃ F : ComplexTorus K × ComplexTorus M →+ ComplexTorus L,
-              (∀ z : ComplexTorus K × ComplexTorus M, F z = i z.1 + j z.2) ∧
-              ContMDiff (𝓘(ℂ, X).prod 𝓘(ℂ, W)) 𝓘(ℂ, V) ω F ∧
-              Function.Surjective F ∧ IsCoveringMap F ∧ Finite F.ker
+        IsZLattice ℝ M ∧
+          ∃ R_M : RiemannForm M, R_M = R.restrict W ∧
+            ∃ j : ComplexTorus M →+ ComplexTorus L,
+              Topology.IsClosedEmbedding j ∧ ContMDiff 𝓘(ℂ, W) 𝓘(ℂ, V) ω j ∧
+              (∀ z : W, j (QuotientAddGroup.mk z) = QuotientAddGroup.mk (z : V)) ∧
+              ∃ F : ComplexTorus K × ComplexTorus M →+ ComplexTorus L,
+                (∀ z : ComplexTorus K × ComplexTorus M, F z = i z.1 + j z.2) ∧
+                ContMDiff (𝓘(ℂ, X).prod 𝓘(ℂ, W)) 𝓘(ℂ, V) ω F ∧
+                Function.Surjective F ∧ IsCoveringMap F ∧ Finite F.ker
 
 /-- Poincaré complete reducibility on compact polarized analytic tori. -/
 theorem poincare_complete_reducibility
@@ -399,7 +400,7 @@ theorem poincare_complete_reducibility
     torus_contMDiff_of_lift M L j W.subtypeL (fun _ => rfl)
   have hjClosed : Topology.IsClosedEmbedding j :=
     hj.continuous.isClosedEmbedding (sublatticeInclusion_injective L W)
-  refine ⟨A, hA, W, rfl, inferInstance, ⟨R.restrict W⟩,
+  refine ⟨A, hA, W, rfl, inferInstance, R.restrict W, rfl,
     j, hjClosed, hj, fun _ => rfl, F, fun _ => rfl, hFanalytic, ?_, hFc, hFin⟩
   intro t
   obtain ⟨v,rfl⟩ := QuotientAddGroup.mk_surjective t

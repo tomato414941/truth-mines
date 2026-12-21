@@ -30,10 +30,11 @@ Reference: Birkenhake and Lange, *Complex Abelian Varieties*, Ch. 4, §2,
 
 ## Maps and polarized complements
 
-`ComplexTori/Morphisms.lean` classifies every holomorphic map out of a
-compact complex torus as an affine map of its actual lattice quotient.
-The linear part is unique and sends source periods into target periods;
-the converse constructs the holomorphic map directly on the quotient.
+`ComplexTori/Morphisms.lean` classifies every holomorphic map from a
+compact complex torus to a complex lattice quotient as an affine map
+induced from the covering vector spaces. The linear part is unique and
+sends source periods into target periods; the converse constructs the
+holomorphic map directly on the quotient.
 
 `ComplexTori/Poincare.lean` proves Poincaré complete reducibility in
 its analytic form. For any injective holomorphic group homomorphism
