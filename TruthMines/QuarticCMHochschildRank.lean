@@ -1,5 +1,7 @@
 module
 
 public import TruthMines.QuarticCMHochschildRank.Basic
+public import TruthMines.QuarticCMHochschildRank.GrassmannBridge
 public import TruthMines.QuarticCMHochschildRank.MatrixModel
+public import TruthMines.QuarticCMHochschildRank.Obstructions
 public import TruthMines.QuarticCMHochschildRank.Main

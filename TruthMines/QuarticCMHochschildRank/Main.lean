@@ -1,7 +1,9 @@
 module
 
 public import TruthMines.QuarticCMHochschildRank.Basic
+public import TruthMines.QuarticCMHochschildRank.GrassmannBridge
 public import TruthMines.QuarticCMHochschildRank.MatrixModel
+public import TruthMines.QuarticCMHochschildRank.Obstructions
 
 /-!
 # Codimension-Two Chern-Hankel Boundary Forces Maximal Hochschild Contraction Rank `112`
@@ -108,8 +110,8 @@ theorem quartic_cm_no_ambient_determinant_lift
     placeWeil₁ u * placeWeil₂ v * c 4 =
       (placeWeil₁ u * placeWeil₁ u) * (placeWeil₂ v * placeWeil₂ v) ∧
     placeWeil₁ u * placeWeil₂ v * c 4 ≠ 0 ∧
-    ∀ D : DolbeaultCohomology K 8, c 4 ≠ D * c 3 := by
-  sorry
+    ∀ D : DolbeaultCohomology K 8, c 4 ≠ D * c 3 :=
+  quartic_cm_no_ambient_determinant_lift_proof hu hv e c hc_newton
 
 /-- **Uniform Higher-`(m, n)` Codimension-Two Regular-Immersion Exclusion**: Over any
 characteristic-zero field `K`, for any CM real-place count `m ≥ 2` and half-multiplicity `n ≥ 2`

@@ -283,8 +283,9 @@ def quadExtProd {A : Type*} [Ring A] [Algebra K A] (s : K) :
 
 /-- General `(m, n)` place-`r` `(n, n)` rational `F`-Weil form `w_r(s_r)` in
 `DolbeaultCohomology K (2 * m * n)`, constructed as the `α`-component of the `n`-fold
-`K[α]/(α² + s_r)`-determinant product so that `genPlaceTheta m n s r * genPlaceWeil m n s r = 0`
-and `(genPlaceWeil m n s r) ^ 2 ≠ 0` whenever `n ≥ 1` and `s r ≠ 0`. -/
+`K[α]/(α² + s_r)`-determinant product so that `genPlaceTheta m n s r * genPlaceWeil m n s r = 0`,
+and over any characteristic-zero field `(genPlaceWeil m n s r) ^ 2 ≠ 0` whenever `n ≥ 1` and
+`s r ≠ 0`. -/
 def genPlaceWeil (m n : ℕ) (s : Fin m → K) (r : Fin m) :
     DolbeaultCohomology K (2 * m * n) :=
   (quadExtProd (s r) n fun a : Fin n =>
