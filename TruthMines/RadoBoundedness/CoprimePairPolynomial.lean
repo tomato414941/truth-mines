@@ -92,7 +92,6 @@ private inductive Expr
 private instance : Add Expr := ⟨Expr.plus⟩
 private instance : Mul Expr := ⟨Expr.times⟩
 private instance : Neg Expr := ⟨fun a => Expr.lit (-1) * a⟩
-private instance : Sub Expr := ⟨fun a b => a + -b⟩
 private instance (n : ℕ) : OfNat Expr n := ⟨Expr.lit n⟩
 private def epow (a : Expr) : ℕ → Expr
   | 0 => 1
@@ -160,14 +159,6 @@ private def both (e : Expr × Expr) : Bool :=
 
 private theorem eval_add (p q : ℝ) (a b : Expr) : eval p q (a+b) = eval p q a + eval p q b := rfl
 private theorem eval_mul (p q : ℝ) (a b : Expr) : eval p q (a*b) = eval p q a * eval p q b := rfl
-private theorem eval_neg (p q : ℝ) (a : Expr) : eval p q (-a) = -eval p q a := by
-  change ((-1 : ℤ):ℝ) * _ = _
-  simp
-private theorem eval_sub (p q : ℝ) (a b : Expr) : eval p q (a-b) = eval p q a - eval p q b := by
-  change eval p q (a + -b) = _
-  rw [eval_add, eval_neg, sub_eq_add_neg]
-private theorem eval_nat (p q : ℝ) (n : ℕ) :
-    eval p q (OfNat.ofNat n) = n := by change ((n:ℤ):ℝ) = _; simp
 private theorem eval_pow (p q : ℝ) (a : Expr) (n : ℕ) :
     eval p q (a^n) = eval p q a ^ n := by
   induction n with
@@ -185,7 +176,7 @@ private theorem signTests_spec {s u v w U V W : Expr} (h : both (signTests s u v
   have h₂ := positivePoly_spec hr hp hq
   rw [value_add, coeffs_spec, coeffs_spec] at h₁
   rw [value_add, value_neg, coeffs_spec, coeffs_spec] at h₂
-  simp only [signTests, eval_add, eval_mul, eval_sub, eval_nat, eval_pow, hU,hV,hW] at h₁ h₂
+  simp only [signTests, eval_add, eval_mul, eval_pow, hU,hV,hW] at h₁ h₂
   rw [show eval p q 61 = 61 by change ((61 : ℤ):ℝ) = 61; norm_num] at h₁ h₂
   have hmod : |(eval p q s)^2*((eval p q u+eval p q v)*(eval p q u+eval p q w))^3*
       (eval p q u+eval p q v+eval p q w)^5| ≤

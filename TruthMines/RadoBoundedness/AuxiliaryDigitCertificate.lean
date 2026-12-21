@@ -3,10 +3,10 @@ import TruthMines.RadoBoundedness.AuxiliaryTiles
 /-!
 # Certificates for first-digit colourings
 
-A row gives a normalized coefficient pair and four bits for the colour of
-each nonzero residue. The verifier checks the equation within each colour,
-allowing zero in every class. Permuting or scaling its coefficients preserves
-this check, so one row suffices per projective permutation orbit.
+An `OrbitCert` gives a normalized coefficient pair and either a tile index
+or an explicit colouring row with four bits per nonzero residue. The verifier
+allows zero in every colour class. By permutation and scaling, one certificate
+suffices per projective permutation orbit.
 -/
 
 set_option autoImplicit false
