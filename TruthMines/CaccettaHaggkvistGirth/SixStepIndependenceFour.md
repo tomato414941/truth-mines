@@ -6,7 +6,7 @@
 
 [Hompe, Theorem 2.3](https://arxiv.org/pdf/1908.02902) covers independence at most (k+1)/2 and hence only up to three at k=6; independence four enters that theorem at k=7. [Lichiardopol](https://doi.org/10.1016/j.disc.2013.03.019) proves the independence-two case. [Shen](https://doi.org/10.1016/S0012-365X(99)00323-4) gives a bound involving 2d−2, not a uniform six-step theorem for unbounded d. A targeted literature pass did not establish an earlier identical result; the separate query for this target completed on 2026-12-21, but neither those results nor this manuscript establishes exhaustive priority or provides independent verification.
 
-**Lean progress.** [Heptagon](SixStepHeptagon.lean) extracts three clean positions from any admissible pair of anchored masks. [Compression](SixStepCompression.lean) derives the two singletons from consecutive fully joined rows in a positive-weight digraph with equal, distinct rows, and checks that suppressing them preserves all other row masses, lowers the total by their two masses, lowers the independence bound by one, and loses at most two units of girth. [Transitive packets](SixStepTransitivePackets.lean) converts that weighted obstruction into an ordinary digraph with all four required parameters simultaneously. These are components of Section 2, not a proof that the heptagon predicates hold in every sinkless neutral layer.
+**Lean progress.** [Heptagon](SixStepHeptagon.lean) extracts three clean positions from any admissible pair of anchored masks. [Compression](SixStepCompression.lean) derives the two singletons from consecutive fully joined rows in a positive-weight digraph with equal, distinct rows, and checks that suppressing them preserves all other row masses, lowers the total by their two masses, lowers the independence bound by one, and loses at most two units of girth. [Transitive packets](SixStepTransitivePackets.lean) converts that weighted obstruction into an ordinary digraph with all four required parameters simultaneously. [Pure orbits](SixStepWords.lean) derives the four exact possible circulants for arbitrary initial order ≥9. [Nine-orbit masks](SixStepNine.lean) verifies the normal/hard dichotomy and the hard-case column certificates. These are components, not an end-to-end proof of the theorem or of every graph-to-mask implication.
 
 ## 1. Notation, elementary facts and minimal-support normalization
 
@@ -36,7 +36,7 @@ Necessarily m≥4. For m=5,6 the distance prohibitions would make all anchors in
 
 For m≥7, if step +3 is absent then any four consecutive anchors are independent, and a five-anchor window must have an endpoint edge. Its reverse would reflect to step +3, so step +4 is mandatory. If m=7, only +3 is possible; m=8 admits neither +3 (it reflects to an antipodal digon) nor +4. In the seven case, the sole step +3 has displacements 0,3,6,2,5 reachable in at most four steps. A pair of distinct marks in any column at index difference h requires both 1±h to be absent from these reachable displacements: if e.g. 1+h is present, the walk from x_(i−1) to x_(i+h), then through the common target of i and i+h back to x_(i−1), has length at most six. Every nonzero difference fails this in the seven case, so seven full rows are disjoint.
 
-Now m≥9. The following classification needs no Ramsey bound and makes no search over step sets. The undirected adjacency increments are L∪(L+1), since −L=L+1. If L contains two elements with difference r then two L-steps can give either r−1 or −r−1. For j∈L also −1−j∈L, so neither of these displacements can be canceled by at most four copies of j and −1−j. In particular, when j=3 the differences 1,2,3,4,5 are impossible: the forbidden zero sums are respectively (1−1), (−2−1)+3, (3−1)+3+3−4−4, (−4−1)+3+3+3−4, and (5−1)−4. Each parenthesized displacement costs two steps. Hence 4 through 8 are all absent from L. The five distinct anchors 0,1,2,7,8 have positive pairwise differences among 1,2,5,6,7,8, none belonging to L∪(L+1). They are independent, a contradiction.
+Now m≥9. The [fully formalized order and increment classification](SixStepWords.lean) needs no Ramsey bound and makes no search over step sets. The undirected adjacency increments are L∪(L+1), since −L=L+1. If L contains two elements with difference r then two L-steps can give either r−1 or −r−1. For j∈L also −1−j∈L, so neither of these displacements can be canceled by at most four copies of j and −1−j. In particular, when j=3 the differences 1,2,3,4,5 are impossible: the forbidden zero sums are respectively (1−1), (−2−1)+3, (3−1)+3+3−4−4, (−4−1)+3+3+3−4, and (5−1)−4. Each parenthesized displacement costs two steps. Hence 4 through 8 are all absent from L. The five distinct anchors 0,1,2,7,8 have positive pairwise differences among 1,2,5,6,7,8, none belonging to L∪(L+1). They are independent, a contradiction.
 
 We must have +4 but not +3. In increasing representatives L starts at 4 and ends at m−5 by reflection and the excluded steps. A gap of at least six between two consecutive elements of L would leave five consecutive missing integers t−4,…,t, with 4<t<m. Then t is neutral to the four already independent anchors 0,1,2,3. Thus every internal gap is at most five. Gaps 1,2,3 are impossible, respectively by the zero sums (1−1), (2−1)+4−5, (−3−1)+4. A difference four and a difference five cannot coexist anywhere in L: the two-step displacements +3 and −6 would sum as 3+3−6 to a six-step return. Therefore L is an arithmetic progression with every gap four, or with every gap five. It has at most three terms: four terms would give a difference 12 or 15, respectively, and the zero sums (12−1)+4−5−5−5 or (−15−1)+4+4+4+4. Since the endpoints are 4,m−5, the only possible orders are 9,13,17 or 9,14,19. At 17 the steps 4,8,12 have a six-step return: 5·12+8=4·17. The four survivors are (9,{4}), (13,{4,8}), (14,{4,9}), (19,{4,9,14}). Write r=|L|. In all four one may relabel so the arc increments are 1,…,r and every mark at i requires an output to i+r+1: take generator 4 for an original gap four and −5 for gap five. These are units, since the respective moduli are 4r+5 (here 9,13) or 5r+4 (here 9,14,19); in each listed case multiplying r+1 by the generator gives −1. Every displacement from 0 to 4r is reachable in ≤4 steps. Two marks therefore prohibit differences in [r+1,5r+1] and its negative modulo m. The only allowed nonzero differences are ±1 for m=9,13, and ±1,±2 for m=14,19. Thus the loads are at most 2,2,3,3 respectively: in a cycle of length ≥7, points mutually within cyclic distance two are in three consecutive positions (start at one; if both signs occur then the farthest on each side have sum at most two). For m=13 and 19 this gives 13d≤2W or 19d≤3W, contradictions.
 
@@ -44,7 +44,7 @@ At 14 relabel to make the two steps +1,+2 (the old index is 9 times the new). In
 
 At nine write F_i in directed order. Every F_i mark forces output F_(i+2); only consecutive F marks can coexist. Let H mark i when F_i,F_(i+1) share a child. Each yields F_i→²F_(i+3), so i,i+3,i+6 cannot all be marked. Six anchor rows avoiding marked pairs are disjoint and miss three anchors. Failing this, up to rotation there are just six masks (bit i means i∈H): 85,87,117,119,171,175. For i∈H the whole nonempty double-input class is neutral to F_(i+5),…,F_(i+8): its only F outputs are the obligatory i+2,i+3 and possibly i+4 by girth. The class thus has independence at most two and is acyclic. Choose a terminal t_i in it, which sends to no member of its own class.
 
-Take the skeleton of nine anchors and these terminals, indexed after the anchors in increasing i. Its required arcs are the anchor cycle and both specified F inputs and outputs of each t_i. Let D be distances using only these arcs. For an outside-anchor target y let P,Q be its F input and output sets. Q contains P shifted by +2; P∪Q hits every stable F four-set, hence Q is nonempty (P=∅ or it forces outputs). Necessarily D(q,p)≥5 for q∈Q,p∈P. The row of t_i might hit y only when P is not its own double-input pair and D(q,t_i)≥5 for every q∈Q. For a target F_j directly, t_i can hit only j=i+2,i+3,i+4 and requires D(F_j,t_i)≥6. These overapproximations suffice. For H=85,87,117,119 take F_0,F_3,F_4,F_7,F_8,t_0,t_4: no column can be hit twice. For 171 take all skeleton rows except its first terminal; for 175 take all except F_2 and its third terminal (labels 2 and 11). These last families have thirteen rows and column load at most two. The explicit certificates in the appendix establish W≥7d or 2W≥13d. This excludes every pure cycle. At least one mixed pair therefore exists.
+Take the skeleton of nine anchors and these terminals, indexed after the anchors in increasing i. Its required arcs are the anchor cycle and both specified F inputs and outputs of each t_i. Let D be distances using only these arcs. For an outside-anchor target y let P,Q be its F input and output sets. Q contains P shifted by +2; P∪Q hits every stable F four-set, hence Q is nonempty (P=∅ or it forces outputs). Necessarily D(q,p)≥5 for q∈Q,p∈P. The row of t_i might hit y only when P is not its own double-input pair and D(q,t_i)≥5 for every q∈Q. For a target F_j directly, t_i can hit only j=i+2,i+3,i+4 and requires D(F_j,t_i)≥6. These overapproximations suffice. For H=85,87,117,119 take F_0,F_3,F_4,F_7,F_8,t_0,t_4: no column can be hit twice. For 171 take all skeleton rows except its first terminal; for 175 take all except F_2 and its third terminal (labels 2 and 11). These last families have thirteen rows and column load at most two. The appendix shows W≥7d or 2W≥13d. [The kernel also checks the six terminal certificates](SixStepNine.lean): for any tested pair or triple of rows, it forms the largest possible Q by discarding anchors with a forbidden short path to P or to a selected terminal. If even that largest Q cannot satisfy the required outputs and stable-set coverage, no narrower Q can work. This finite check does not assume the graph-to-skeleton reduction is already formalized. This excludes every pure cycle. At least one mixed pair therefore exists.
 
 ## 4. The common neutral layer of a mixed pair
 
@@ -78,7 +78,7 @@ Finally take the six rows of **v,e,j,b,c,s'**: O(v)=S, O(e)=J, O(j) misses S,J,H
 
 ## Exact finite appendix
 
-The heptagon masks and nine-orbit terminal certificates remain finite. The exhaustive step-set classification, fixed-order conflict capacities, and fourteen-orbit enumeration below are redundant cross-checks of the structural proofs in Section 3. Save the following as one Python 3.10+ file and run it, without optimization that removes assertions. No external packages, randomized tests, floating-point calculations or remote services are involved. The finite code verifies explicitly stated combinatorial reductions, not the unformalized graph-to-mask arguments.
+The only remaining finite checks here are the heptagon masks and the nine-orbit terminal certificates. Section 3 gives symbolic arguments for the circulant classification, the conflict capacities, and the fourteen-orbit packing. Save the following as one Python 3.10+ file and run it, without optimization that removes assertions. No external packages, randomized tests, floating-point calculations or remote services are involved. The finite code verifies explicitly stated combinatorial reductions, not the unformalized graph-to-mask arguments.
 
 ```python
 def heptagon():
@@ -110,75 +110,6 @@ def rot(s,h,n):
     return ((s<<h)|(s>>(n-h)))&((1<<n)-1)
 def units(s):
     return [i for i in range(s.bit_length()) if s>>i&1]
-def stable(n,B,k):
-    # Translation invariance lets an independent k-set start at 0.
-    adj=[rot(B,i,n) for i in range(n)]
-    def rec(R,t):
-        if t==0:return True
-        while R.bit_count()>=t:
-            v=R&-R; R-=v
-            if rec(R&~adj[v.bit_length()-1],t-1):return True
-        return False
-    return rec(((1<<n)-1)&~(B|1),k-1)
-def short(n,S):
-    reach=1
-    for _ in range(6):
-        nxt=0
-        for j in S:nxt|=rot(reach,j,n)
-        reach=nxt
-        if reach&1:return True
-    return False
-def enumerate_orbits(j,last):
-    result=[]
-    for n in range(9,last+1):
-        base={j,(-1-j)%n}
-        if short(n,base):continue
-        forbidden={0,1,2,n-1,n-2,n-3}|({3} if j==4 else set())
-        candidates=[]
-        for i in range(n):
-            b=(-1-i)%n
-            if i>b:continue
-            z={i,b}
-            if z&(forbidden|base) or short(n,base|z):continue
-            candidates.append(z)
-        def extend(k,S):
-            if k<len(candidates):
-                extend(k+1,S)
-                add=S|candidates[k]
-                if not short(n,add):extend(k+1,add)
-                return
-            B=sum(1<<b for b in S|{(-b)%n for b in S})
-            if stable(n,B,5):return
-            reach=1
-            for _ in range(4):
-                new=reach
-                for b in S:new|=rot(reach,b,n)
-                reach=new
-            forbidden_diff={h for h in range(1,n) if reach>>((1+h)%n)&1 or reach>>((1-h)%n)&1}
-            B=sum(1<<b for b in forbidden_diff)
-            t=1
-            while stable(n,B,t+1):t+=1
-            result.append((n,tuple(sorted(S)),t,tuple(h for h in range(1,n) if h not in forbidden_diff)))
-        extend(0,base)
-    return result
-assert enumerate_orbits(3,34)==[]
-out=enumerate_orbits(4,69)
-assert [u[:3] for u in out]==[(9,(4,),2),(13,(4,8),2),(14,(4,9),3),(19,(4,9,14),3)]
-assert out[0][3]==(4,5) and out[2][3]==(4,5,9,10)
-print("orbit classification:",[v[:3] for v in out])
-
-def packing14():
-    n=14
-    sets=[s for s in range(1<<n) if s.bit_count()==6 and not(s&rot(s,1,n))]
-    cases=0
-    for H in range(1<<n):
-        if any(H&rot(H,j,n) for j in (5,7,9)):continue
-        assert any(not(s&rot(s,-2,n)&H) for s in sets)
-        cases+=1
-    return cases
-assert packing14()==479
-print("14-orbit overlap masks: 479, all with six disjoint rows")
-
 def nine():
     n=9
     sets=[s for s in range(1<<n) if s.bit_count()==6]
