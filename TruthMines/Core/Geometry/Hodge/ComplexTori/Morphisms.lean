@@ -79,9 +79,11 @@ private theorem affine_of_lattice_periodic_derivative
   have h := hperiod 0 w hw
   simpa only [zero_add, haff w, add_sub_cancel_left] using h
 
+@[expose] public section
+
 /-- Any analytic map between genuine complex tori is an affine map of the
 underlying vector spaces modulo the lattices. Its linear part is unique. -/
-public theorem torus_analytic_affine
+theorem torus_analytic_affine
     (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
     (K : Submodule ℤ W) [DiscreteTopology K]
     (f : ComplexTorus L → ComplexTorus K)
@@ -135,7 +137,7 @@ public theorem torus_analytic_affine
 omit [NormedSpace ℝ V] [FiniteDimensional ℝ V] in
 /-- Every lattice-preserving complex linear map and chosen torus translation
 descend to a unique analytic map on the actual quotients. -/
-public theorem existsUnique_analytic_torus_affine_map
+theorem existsUnique_analytic_torus_affine_map
     (L : Submodule ℤ V) [DiscreteTopology L]
     (K : Submodule ℤ W) [DiscreteTopology K]
     (A : V →L[ℂ] W) (hA : ∀ x ∈ L, A x ∈ K) (b : ComplexTorus K) :
@@ -160,6 +162,8 @@ public theorem existsUnique_analytic_torus_affine_map
   funext t
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective t
   exact (h x).trans (hf x).symm
+
+end
 
 end
 end TruthMines.Core.Geometry.Hodge
