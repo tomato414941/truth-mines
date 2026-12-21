@@ -1,0 +1,5 @@
+module
+
+public import TruthMines.QuarticCMHochschildRank.Basic
+public import TruthMines.QuarticCMHochschildRank.MatrixModel
+public import TruthMines.QuarticCMHochschildRank.Main
