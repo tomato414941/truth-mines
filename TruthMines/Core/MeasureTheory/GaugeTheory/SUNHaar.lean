@@ -10,17 +10,16 @@ public import TruthMines.Core.LinearAlgebra.Unitary
 /-!
 # Compact `SU(N)` Bi-Invariant Probability Haar Measure
 
-Foundational Lie-group infrastructure for 4D non-Abelian `SU(N)` (`N ≥ 2`) Wilson lattice
-Yang–Mills theory: compactness, topological group structure, and normalized **bi-invariant** Borel
-probability Haar measure `sunHaar N` on `SUN N := Matrix.specialUnitaryGroup (Fin N) ℂ` (left,
-right, and inversion invariant).
+Compactness, topological group structure, and normalized bi-invariant Borel probability Haar
+measure `sunHaar N` on `SUN N := Matrix.specialUnitaryGroup (Fin N) ℂ`. The group and measure
+are the existing periodic Wilson lattice construction, now shared with the SU(3) Griffiths model.
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
 open MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
@@ -96,6 +95,20 @@ instance instIsTopologicalGroupSUN (N : ℕ) : IsTopologicalGroup (SUN N) where
 noncomputable instance instMeasurableSpaceSUN (N : ℕ) : MeasurableSpace (SUN N) := borel (SUN N)
 
 instance instBorelSpaceSUN (N : ℕ) : BorelSpace (SUN N) := ⟨rfl⟩
+
+instance instSecondCountableMatrixComplex (N : ℕ) :
+    SecondCountableTopology (Matrix (Fin N) (Fin N) ℂ) := by
+  change SecondCountableTopology (Fin N → Fin N → ℂ)
+  infer_instance
+
+instance instSecondCountableSUN (N : ℕ) : SecondCountableTopology (SUN N) :=
+  TopologicalSpace.Subtype.secondCountableTopology _
+
+instance instMeasurableMul₂SUN (N : ℕ) : MeasurableMul₂ (SUN N) :=
+  ⟨continuous_mul.measurable⟩
+
+instance instMeasurableInvSUN (N : ℕ) : MeasurableInv (SUN N) :=
+  ⟨continuous_inv.measurable⟩
 
 /-- The full compact group `SU(N)` as a `PositiveCompacts` normalization set. -/
 noncomputable def sunUniv (N : ℕ) : TopologicalSpace.PositiveCompacts (SUN N) where
@@ -174,4 +187,4 @@ instance instIsInvInvariantSUNHaar (N : ℕ) : Measure.IsInvInvariant (sunHaar N
     have hnn : Measure.haarScalarFactor ν (sunHaar N) = 1 := by exact_mod_cast hfactor
     rw [hnn, one_smul]
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength
+end TruthMines.Core.MeasureTheory.GaugeTheory

@@ -3,7 +3,7 @@ module
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNHaar
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 
 /-!
 # 4D Non-Abelian `SU(N)` Wilson Lattice Gauge Theory and Local Gauge Invariance
@@ -25,6 +25,8 @@ Exact four-dimensional `SU(N)` (`N ≥ 2`) Wilson lattice gauge theory on period
 set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+
+open TruthMines.Core.MeasureTheory.GaugeTheory
 
 open MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
@@ -55,20 +57,6 @@ abbrev Plaquette4D (L : Fin 4 → ℕ) :=
 
 /-- `SU(N)` lattice gauge configurations assigning an element of `SU(N)` to every 4D link. -/
 abbrev GaugeConfig (N : ℕ) (L : Fin 4 → ℕ) := Link4D L → SUN N
-
-instance instSecondCountableMatrixComplex (N : ℕ) :
-    SecondCountableTopology (Matrix (Fin N) (Fin N) ℂ) := by
-  change SecondCountableTopology (Fin N → Fin N → ℂ)
-  infer_instance
-
-instance instSecondCountableSUN (N : ℕ) : SecondCountableTopology (SUN N) :=
-  TopologicalSpace.Subtype.secondCountableTopology _
-
-instance instMeasurableMul₂SUN (N : ℕ) : MeasurableMul₂ (SUN N) :=
-  ⟨continuous_mul.measurable⟩
-
-instance instMeasurableInvSUN (N : ℕ) : MeasurableInv (SUN N) :=
-  ⟨continuous_inv.measurable⟩
 
 /-- Product Haar probability measure on 4D `SU(N)` gauge field configurations. -/
 noncomputable def configHaar (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :

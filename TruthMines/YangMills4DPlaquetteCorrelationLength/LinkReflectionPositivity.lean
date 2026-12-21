@@ -39,6 +39,8 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 
+open TruthMines.Core.MeasureTheory.GaugeTheory
+
 open MeasureTheory Set Finset Matrix Filter
 open scoped BigOperators Matrix Topology
 
