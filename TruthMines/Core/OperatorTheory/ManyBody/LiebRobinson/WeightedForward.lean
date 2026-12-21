@@ -91,10 +91,10 @@ private theorem recurrence_with_majorant (Φ : Interaction d a b) (hab : a ≤ b
     {X Y : Finset ι} {A B : SpinOp d} (hA : SupportedOn X A) (hB : SupportedOn Y B)
     {z : ℝ → ℝ} (hzc : ContinuousOn z (Icc s t))
     (hz : ∀ r ∈ Icc s t,
-      (∑ Z ∈ surface X, ‖commutator (heisenberg U r s (Φ.term Z r)) B‖) ≤ 2 * ‖B‖ * z r) :
-    ‖commutator (heisenberg U t s A) B‖ ≤
+      (∑ Z ∈ surface X, ‖⁅heisenberg U r s (Φ.term Z r), B⁆‖) ≤ 2 * ‖B‖ * z r) :
+    ‖⁅heisenberg U t s A, B⁆‖ ≤
       2 * ‖A‖ * ‖B‖ * (overlapIndicator X Y + 2 * ∫ r in s..t, z r) := by
-  let W := fun r => ∑ Z ∈ surface X, ‖commutator (heisenberg U r s (Φ.term Z r)) B‖
+  let W := fun r => ∑ Z ∈ surface X, ‖⁅heisenberg U r s (Φ.term Z r), B⁆‖
   have hBc : ContinuousOn (fun _ : ℝ => B) (Icc a b) := continuousOn_const
   have hWc : ContinuousOn W (Icc s t) := by
     apply ContinuousOn.mono _ (Icc_subset_Icc hs.1 ht.2)
@@ -124,13 +124,13 @@ private theorem forward_profile (Φ : Interaction d a b) (hab : a ≤ b)
     (hRate : ∀ r ∈ Icc a b, 0 ≤ p r ∧ ∀ x y, Φ.pairStrength x y r ≤ p r * K x y)
     {s : ℝ} (hs : s ∈ Icc a b) {Y : Finset ι} {B : SpinOp d} (hB : SupportedOn Y B) :
     ∀ t ∈ Icc a b, s ≤ t → ∀ X (A : SpinOp d), SupportedOn X A →
-      ‖commutator (heisenberg U t s A) B‖ ≤
+      ‖⁅heisenberg U t s A, B⁆‖ ≤
         2 * ‖A‖ * ‖B‖ * profile K C (growth C p s t) X Y := by
   obtain ⟨M, hM, hMass⟩ := Φ.exists_surfaceMass_bound
   have hg (t : ℝ) (ht : t ∈ Icc a b) (hst : s ≤ t) : 1 ≤ growth C p s t :=
     one_le_growth C hC.le hst fun r hr => (hRate r (Icc_subset_Icc hs.1 ht.2 hr)).1
   have hind (n : ℕ) : ∀ t ∈ Icc a b, s ≤ t → ∀ X (A : SpinOp d), SupportedOn X A →
-      ‖commutator (heisenberg U t s A) B‖ ≤
+      ‖⁅heisenberg U t s A, B⁆‖ ≤
         2 * ‖A‖ * ‖B‖ * (profile K C (growth C p s t) X Y + factorialRemainder M s n t) := by
     induction n with
     | zero =>
@@ -153,7 +153,7 @@ private theorem forward_profile (Φ : Interaction d a b) (hab : a ≤ b)
       have h₂c : ContinuousOn (fun r => M * factorialRemainder M s n r) (Icc s t) :=
         continuousOn_const.mul (continuous_factorialRemainder M s n).continuousOn
       have hz (r : ℝ) (hr : r ∈ Icc s t) :
-          (∑ Z ∈ surface X, ‖commutator (heisenberg U r s (Φ.term Z r)) B‖) ≤
+          (∑ Z ∈ surface X, ‖⁅heisenberg U r s (Φ.term Z r), B⁆‖) ≤
             2 * ‖B‖ * z r := by
         have hr' := hsub hr
         have hP := weightedProfile_le Φ r (surface X) X Y K (p r) C (growth C p s r)
@@ -208,7 +208,7 @@ theorem Interaction.forward_boundary_estimate (Φ : Interaction d a b) (hab : a 
     {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t)
     {X Y : Finset ι} (hXY : Disjoint X Y) {A B : SpinOp d}
     (hA : SupportedOn X A) (hB : SupportedOn Y B) :
-    ‖commutator (heisenberg U t s A) B‖ ≤
+    ‖⁅heisenberg U t s A, B⁆‖ ≤
       2 * ‖A‖ * ‖B‖ / C * (growth C p s t - 1) * pairWeight K (Φ.boundary X) Y := by
   let W := pairWeight K (Φ.boundary X) Y
   let z := fun r => W * (p r * growth C p s r)
@@ -217,7 +217,7 @@ theorem Interaction.forward_boundary_estimate (Φ : Interaction d a b) (hab : a 
     (continuousOn_const.mul (hp.mul (continuousOn_growth hab C hp hs))).mono hsub
   have hprof := forward_profile Φ hab hd hU hUc K C p hK hC hp hConv hRate hs hB
   have hstep (r : ℝ) (hr : r ∈ Icc s t) :
-      (∑ Z ∈ surface X, ‖commutator (heisenberg U r s (Φ.term Z r)) B‖) ≤
+      (∑ Z ∈ surface X, ‖⁅heisenberg U r s (Φ.term Z r), B⁆‖) ≤
         2 * ‖B‖ * z r := by
     have hr' := hsub hr
     have hg : 1 ≤ growth C p s r :=

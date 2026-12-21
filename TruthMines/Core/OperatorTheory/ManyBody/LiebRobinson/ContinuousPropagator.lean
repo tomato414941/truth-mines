@@ -29,13 +29,13 @@ theorem exists_matrixPropagator (hab : a ≤ b) (H : ℝ → SpinOp d)
         continuousOn_iff_continuous_domRestrict.mp hHc
       exact (continuous_const : Continuous (fun _ : Icc a b => (-Complex.I))).smul hc⟩
   let K : C(ℝ, SpinOp d) :=
-    ⟨fun t => K₀ (Volterra.clamp hab t),
-      K₀.continuous.comp (Volterra.continuous_clamp hab)⟩
+    ⟨fun t => K₀ (projIcc a b hab t),
+      K₀.continuous.comp continuous_projIcc⟩
   have hK (t : ℝ) : ‖K t‖ ≤ ‖K₀‖ :=
-    ContinuousMap.norm_coe_le_norm K₀ (Volterra.clamp hab t)
+    ContinuousMap.norm_coe_le_norm K₀ (projIcc a b hab t)
   have hKat (t : ℝ) (ht : t ∈ Icc a b) : K t = (-Complex.I) • H t := by
-    change K₀ (Volterra.clamp hab t) = _
-    rw [show Volterra.clamp hab t = ⟨t, ht⟩ from Volterra.clamp_coe hab ⟨t, ht⟩]
+    change K₀ (projIcc a b hab t) = _
+    rw [projIcc_of_mem hab ht]
     rfl
   have hKstar (t : ℝ) (ht : t ∈ Icc a b) : star (K t) = -K t := by
     have hs : star (H t) = H t := hH t ht

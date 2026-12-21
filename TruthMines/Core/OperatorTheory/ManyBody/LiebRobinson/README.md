@@ -46,10 +46,13 @@ cover infinite-dimensional site spaces.
   Kitaev tensor lift, agreeing definitionally in the qubit case. Matrix norms,
   Hermiticity, and unitary groups are from Mathlib.
 
-The closest [external Lean result](https://www.cslib.io/cslib-frontier/CslibFrontier/Foundations/Quantum/LiebRobinson.html)
-uses a time-independent generator and its ordinary matrix exponential. The
-present theorem treats nonautonomous dynamics and does not claim any new
-mathematical estimate.
+The [CslibFrontier bound](https://www.cslib.io/cslib-frontier/CslibFrontier/Foundations/Quantum/LiebRobinson.html)
+and [QICLean graph bound](https://github.com/LionSR/QICLean/blob/9589affe9143f826d118469c772c744adbbfd29e/QICLean/ManyBody/Dynamics/GraphPropagation.lean)
+use time-independent generators. QICLean separately constructs a
+[one-time unitary evolution](https://github.com/LionSR/QICLean/blob/9589affe9143f826d118469c772c744adbbfd29e/QICLean/Analysis/Exponential/UnitaryEvolution.lean)
+for a bounded continuously differentiable generator. These do not give the
+two-time finite F-norm bound for arbitrary continuous interactions proved
+here. The mathematical estimate is classical.
 
 ## Proof route
 
@@ -62,8 +65,8 @@ mathematical estimate.
    satisfies a forced equation whose inhomogeneity contains only crossing
    interactions. Unitary conjugation removes the homogeneous part and
    yields a norm bound by the integrated forcing.
-3. For continuation steps use all terms touching the current support. Pair
-   counting and convolution bound the overlap contribution by \(pW\) and
+3. Each continuation sums over interactions crossing the current support.
+   Pair counting and convolution bound the overlap contribution by \(pW\) and
    the propagated weight by \(pCW\). Iteration gives the accumulated
    exponential, with a factorial remainder tending to zero.
 4. The crossing-only first step yields the first interaction-boundary weight.

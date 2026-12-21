@@ -6,6 +6,7 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Topology.MetricSpace.Contracting
+public import Mathlib.Topology.Order.ProjIcc
 
 /-!
 # Linear Volterra evolution on a compact interval
@@ -25,32 +26,19 @@ namespace TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.Volterra
 variable {E : Type*} [NormedRing E] [NormedAlgebra ℝ E] [CompleteSpace E]
 variable {a b : ℝ}
 
-/-- Retract the time axis to a nonempty compact interval. -/
-def clamp (hab : a ≤ b) (r : ℝ) : Icc a b :=
-  ⟨max a (min b r), le_max_left _ _, max_le hab (min_le_left _ _)⟩
-
-theorem continuous_clamp (hab : a ≤ b) : Continuous (clamp hab) :=
-  (continuous_const.max (continuous_const.min continuous_id)).subtype_mk _
-
-@[simp]
-theorem clamp_coe (hab : a ≤ b) (t : Icc a b) : clamp hab (t : ℝ) = t := by
-  apply Subtype.ext
-  change max a (min b (t : ℝ)) = t
-  rw [min_eq_right t.2.2, max_eq_right t.2.1]
-
 /-- The affine Picard operator on continuous paths in the time interval. -/
 noncomputable def picard (hab : a ≤ b) (K : C(ℝ, E)) (x₀ : E)
     (f : C(Icc a b, E)) : C(Icc a b, E) where
-  toFun t := x₀ + ∫ r in a..(t : ℝ), K r * f (clamp hab r)
+  toFun t := x₀ + ∫ r in a..(t : ℝ), K r * f (projIcc a b hab r)
   continuous_toFun := continuous_const.add <|
     (intervalIntegral.differentiable_integral_of_continuous
-      (K.continuous.mul (f.continuous.comp (continuous_clamp hab)))).continuous.comp
+      (K.continuous.mul (f.continuous.comp continuous_projIcc))).continuous.comp
       continuous_subtype_val
 
 @[simp]
 theorem picard_apply (hab : a ≤ b) (K : C(ℝ, E)) (x₀ : E)
     (f : C(Icc a b, E)) (t : Icc a b) :
-    picard hab K x₀ f t = x₀ + ∫ r in a..(t : ℝ), K r * f (clamp hab r) :=
+    picard hab K x₀ f t = x₀ + ∫ r in a..(t : ℝ), K r * f (projIcc a b hab r) :=
   rfl
 
 /-- Elementary time-simplex factor, in the form needed for iteration. -/
@@ -75,20 +63,21 @@ theorem iterate_sub_le (hab : a ≤ b) (K : C(ℝ, E)) (x₀ : E)
     let G := (picard hab K x₀)^[n] g
     simp only [Function.iterate_succ_apply']
     change ‖picard hab K x₀ F t - picard hab K x₀ G t‖ ≤ _
-    have hF : Continuous (fun r : ℝ => K r * F (clamp hab r)) :=
-      K.continuous.mul (F.continuous.comp (continuous_clamp hab))
-    have hG : Continuous (fun r : ℝ => K r * G (clamp hab r)) :=
-      K.continuous.mul (G.continuous.comp (continuous_clamp hab))
-    have hdiff : Continuous (fun r : ℝ => K r * (F (clamp hab r) - G (clamp hab r))) :=
-      K.continuous.mul ((F.continuous.comp (continuous_clamp hab)).sub
-        (G.continuous.comp (continuous_clamp hab)))
+    have hF : Continuous (fun r : ℝ => K r * F (projIcc a b hab r)) :=
+      K.continuous.mul (F.continuous.comp continuous_projIcc)
+    have hG : Continuous (fun r : ℝ => K r * G (projIcc a b hab r)) :=
+      K.continuous.mul (G.continuous.comp continuous_projIcc)
+    have hdiff : Continuous
+        (fun r : ℝ => K r * (F (projIcc a b hab r) - G (projIcc a b hab r))) :=
+      K.continuous.mul ((F.continuous.comp continuous_projIcc).sub
+        (G.continuous.comp continuous_projIcc))
     let D := ‖f - g‖
     let major : ℝ → ℝ := fun r => M * ((M * (r - a)) ^ n / (n.factorial : ℝ) * D)
     have hmaj : Continuous major := by
       dsimp [major]
       fun_prop
     have heq : picard hab K x₀ F t - picard hab K x₀ G t =
-        ∫ r in a..(t : ℝ), K r * (F (clamp hab r) - G (clamp hab r)) := by
+        ∫ r in a..(t : ℝ), K r * (F (projIcc a b hab r) - G (projIcc a b hab r)) := by
       simp only [picard_apply, add_sub_add_left_eq_sub, mul_sub]
       exact (intervalIntegral.integral_sub (hF.intervalIntegrable _ _)
         (hG.intervalIntegrable _ _)).symm
@@ -97,7 +86,7 @@ theorem iterate_sub_le (hab : a ≤ b) (K : C(ℝ, E)) (x₀ : E)
     refine (intervalIntegral.integral_mono_on t.2.1 (hdiff.norm.intervalIntegrable _ _)
       (hmaj.intervalIntegrable _ _) fun r hr => ?_).trans ?_
     · have hr' : r ∈ Icc a b := ⟨hr.1, hr.2.trans t.2.2⟩
-      have hc : clamp hab r = ⟨r, hr'⟩ := clamp_coe hab ⟨r, hr'⟩
+      have hc : projIcc a b hab r = ⟨r, hr'⟩ := projIcc_of_mem hab hr'
       rw [hc]
       exact (norm_mul_le _ _).trans <|
         mul_le_mul (hK r hr') (ih ⟨r, hr'⟩) (norm_nonneg _) hM
@@ -149,9 +138,9 @@ theorem exists_linear_evolution (hab : a ≤ b) (K : C(ℝ, E)) (x₀ : E)
   obtain ⟨n, q, hq⟩ := hasContractingIterate hab K x₀ hM hK
   let f := (ContractingWith.fixedPoint _ hq : C(Icc a b, E))
   have hf : picard hab K x₀ f = f := hq.isFixedPt_fixedPoint_iterate
-  let integrand := fun r : ℝ => K r * f (clamp hab r)
+  let integrand := fun r : ℝ => K r * f (projIcc a b hab r)
   have hcontinuous : Continuous integrand :=
-    K.continuous.mul (f.continuous.comp (continuous_clamp hab))
+    K.continuous.mul (f.continuous.comp continuous_projIcc)
   let u := fun t : ℝ => x₀ + ∫ r in a..t, integrand r
   have hrestriction (t : Icc a b) : u t = f t :=
     DFunLike.congr_fun hf t
@@ -163,8 +152,8 @@ theorem exists_linear_evolution (hab : a ≤ b) (K : C(ℝ, E)) (x₀ : E)
       (hcontinuous.intervalIntegrable a t)
       hcontinuous.aestronglyMeasurable.stronglyMeasurableAtFilter hcontinuous.continuousAt
     have hv : HasDerivAt u (integrand t) t := hFTC.const_add x₀
-    have hrite : f (clamp hab t) = u t := by
-      rw [show clamp hab t = ⟨t, ht⟩ from clamp_coe hab ⟨t, ht⟩]
+    have hrite : f (projIcc a b hab t) = u t := by
+      rw [projIcc_of_mem hab ht]
       exact (hrestriction ⟨t, ht⟩).symm
     simpa only [integrand, hrite] using hv
 

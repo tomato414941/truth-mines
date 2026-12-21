@@ -49,9 +49,9 @@ theorem heisenberg_mul (hU : IsMatrixPropagator H a b U)
 
 theorem heisenberg_commutator (hU : IsMatrixPropagator H a b U)
     {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) (A B : SpinOp d) :
-    heisenberg U t s (commutator A B) =
-      commutator (heisenberg U t s A) (heisenberg U t s B) := by
-  simp only [commutator, heisenberg_sub, heisenberg_mul hU ht hs]
+    heisenberg U t s (⁅A, B⁆) =
+      ⁅heisenberg U t s A, heisenberg U t s B⁆ := by
+  simp only [Ring.lie_def, heisenberg_sub, heisenberg_mul hU ht hs]
 
 theorem norm_reverse_unitary_conjugate {V : SpinOp d}
     (hV : V ∈ Matrix.unitaryGroup (SpinWord d) ℂ) (A : SpinOp d) :
@@ -75,14 +75,14 @@ theorem reverseHeisenberg_hasDerivWithinAt (hU : IsMatrixPropagator H a b U)
     {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) (hH : (H t).IsHermitian)
     (A : SpinOp d) :
     HasDerivWithinAt (fun r => U r s * A * star (U r s))
-      ((-Complex.I) • commutator (H t) (U t s * A * star (U t s))) (Icc a b) t := by
+      ((-Complex.I) • ⁅H t, U t s * A * star (U t s)⁆) (Icc a b) t := by
   have hv := ((hU.hasDerivWithinAt s hs t ht).mul_const A).mul
     (star_propagator_derivative hU ht hs hH)
   have hd :
       ((-Complex.I) • (H t * U t s) * A) * star (U t s) +
         (U t s * A) * (Complex.I • (star (U t s) * H t)) =
-      (-Complex.I) • commutator (H t) (U t s * A * star (U t s)) := by
-    simp only [commutator, smul_mul_assoc, mul_smul_comm, smul_sub, neg_smul, neg_mul,
+      (-Complex.I) • ⁅H t, U t s * A * star (U t s)⁆ := by
+    simp only [Ring.lie_def, smul_mul_assoc, mul_smul_comm, smul_sub, neg_smul, neg_mul,
       mul_assoc]
     abel
   rw [hd] at hv
@@ -92,15 +92,15 @@ theorem heisenberg_hasDerivWithinAt (hU : IsMatrixPropagator H a b U)
     {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b) (hH : (H t).IsHermitian)
     {A : ℝ → SpinOp d} {D : SpinOp d} (hA : HasDerivWithinAt A D (Icc a b) t) :
     HasDerivWithinAt (fun r => heisenberg U r s (A r))
-      (Complex.I • heisenberg U t s (commutator (H t) (A t)) + heisenberg U t s D)
+      (Complex.I • heisenberg U t s (⁅H t, A t⁆) + heisenberg U t s D)
       (Icc a b) t := by
   have hv := ((star_propagator_derivative hU ht hs hH).mul hA).mul
     (hU.hasDerivWithinAt s hs t ht)
   have hd :
       (Complex.I • (star (U t s) * H t) * A t + star (U t s) * D) * U t s +
         (star (U t s) * A t) * ((-Complex.I) • (H t * U t s)) =
-      Complex.I • heisenberg U t s (commutator (H t) (A t)) + heisenberg U t s D := by
-    simp only [heisenberg, commutator, add_mul, mul_sub, sub_mul, smul_sub, smul_mul_assoc,
+      Complex.I • heisenberg U t s (⁅H t, A t⁆) + heisenberg U t s D := by
+    simp only [heisenberg, Ring.lie_def, add_mul, mul_sub, sub_mul, smul_sub, smul_mul_assoc,
       mul_smul_comm, neg_smul, mul_neg, mul_assoc]
     abel
   simp only [Pi.mul_apply] at hv

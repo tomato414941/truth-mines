@@ -18,13 +18,10 @@ namespace TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {d : ι → ℕ} {a b : ℝ}
 
-/-- The operator commutator. -/
-def commutator (A B : SpinOp d) : SpinOp d := A * B - B * A
-
 theorem norm_commutator_le (A B : SpinOp d) :
-    ‖commutator A B‖ ≤ 2 * ‖A‖ * ‖B‖ := by
+    ‖⁅A, B⁆‖ ≤ 2 * ‖A‖ * ‖B‖ := by
   calc
-    ‖commutator A B‖ ≤ ‖A * B‖ + ‖B * A‖ := norm_sub_le _ _
+    ‖⁅A, B⁆‖ ≤ ‖A * B‖ + ‖B * A‖ := norm_sub_le _ _
     _ ≤ ‖A‖ * ‖B‖ + ‖B‖ * ‖A‖ := add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
     _ = 2 * ‖A‖ * ‖B‖ := by ring
 
@@ -42,7 +39,7 @@ theorem duhamel_norm_le
     (hHerm : ∀ r ∈ Icc a b, (L r).IsHermitian)
     (hG : ContinuousOn G (Icc a b))
     (hF : ∀ r ∈ Icc a b,
-      HasDerivWithinAt F (Complex.I • commutator (L r) (F r) + G r) (Icc a b) r)
+      HasDerivWithinAt F (Complex.I • ⁅L r, F r⁆ + G r) (Icc a b) r)
     {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) (hst : s ≤ t) :
     ‖F t‖ ≤ ‖F s‖ + ∫ r in s..t, ‖G r‖ := by
   have hneg : ∀ r ∈ Icc a b, (-L r).IsHermitian := by
@@ -83,9 +80,9 @@ theorem duhamel_norm_le
       have hv := ((hUs' r hr').mul (hF r hr')).mul (hU' r hr')
       have hd :
           (((-Complex.I) • (star (U r s) * L r)) * F r +
-            star (U r s) * (Complex.I • commutator (L r) (F r) + G r)) * U r s +
+            star (U r s) * (Complex.I • ⁅L r, F r⁆ + G r)) * U r s +
               (star (U r s) * F r) * (Complex.I • (L r * U r s)) = R r := by
-        simp only [R, commutator, neg_smul, neg_mul, smul_mul_assoc, mul_smul_comm,
+        simp only [R, Ring.lie_def, neg_smul, neg_mul, smul_mul_assoc, mul_smul_comm,
           mul_assoc, mul_add, add_mul, smul_sub, mul_sub, sub_mul]
         abel
       simp only [Pi.mul_apply] at hv

@@ -84,7 +84,7 @@ noncomputable def TimeDependentCommutatorGoal
     ∀ (t s : ℝ), t ∈ Icc a b → s ∈ Icc a b →
       ∀ (X Y : Finset ι), Disjoint X Y →
         ∀ (A B : SpinOp d), SupportedOn X A → SupportedOn Y B →
-          ‖heisenberg U t s A * B - B * heisenberg U t s A‖ ≤
+          ‖⁅heisenberg U t s A, B⁆‖ ≤
             2 * ‖A‖ * ‖B‖ / C *
               (Real.exp (2 * C * (∫ r in (min s t)..(max s t), p r)) - 1) *
               min (pairWeight K (Φ.boundary X) Y) (pairWeight K X (Φ.boundary Y))

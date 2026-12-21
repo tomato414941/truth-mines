@@ -107,15 +107,15 @@ theorem heisenberg_inverse {H : ℝ → SpinOp d} {U : ℝ → ℝ → SpinOp d}
 theorem norm_heisenberg_commutator_swap {H : ℝ → SpinOp d} {U : ℝ → ℝ → SpinOp d}
     (hU : IsMatrixPropagator H a b U) {t s : ℝ} (ht : t ∈ Icc a b) (hs : s ∈ Icc a b)
     (A B : SpinOp d) :
-    ‖commutator (heisenberg U t s A) B‖ = ‖commutator (heisenberg U s t B) A‖ := by
+    ‖⁅heisenberg U t s A, B⁆‖ = ‖⁅heisenberg U s t B, A⁆‖ := by
   calc
-    _ = ‖heisenberg U s t (commutator (heisenberg U t s A) B)‖ :=
+    _ = ‖heisenberg U s t (⁅heisenberg U t s A, B⁆)‖ :=
       (norm_unitary_conjugate (hU.unitary s hs t ht) _).symm
-    _ = ‖commutator A (heisenberg U s t B)‖ := by
+    _ = ‖⁅A, heisenberg U s t B⁆‖ := by
       rw [heisenberg_commutator hU hs ht, heisenberg_inverse hU ht hs]
     _ = _ := by
-      rw [show commutator A (heisenberg U s t B) =
-          -commutator (heisenberg U s t B) A by simp [commutator]]
+      rw [show ⁅A, heisenberg U s t B⁆ =
+          -⁅heisenberg U s t B, A⁆ by simp [Ring.lie_def]]
       exact norm_neg _
 
 omit [Fintype ι] [DecidableEq ι] in
@@ -135,7 +135,7 @@ private theorem Interaction.first_boundary_estimate (Φ : Interaction d a b) (ha
     {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b)
     {X Y : Finset ι} (hXY : Disjoint X Y) {A B : SpinOp d}
     (hA : SupportedOn X A) (hB : SupportedOn Y B) :
-    ‖commutator (heisenberg U t s A) B‖ ≤
+    ‖⁅heisenberg U t s A, B⁆‖ ≤
       2 * ‖A‖ * ‖B‖ / C * (growth C p (min s t) (max s t) - 1) *
         pairWeight K (Φ.boundary X) Y := by
   by_cases hst : s ≤ t
@@ -167,7 +167,7 @@ theorem timeDependent_commutator_bound
   obtain ⟨U, hU, hUc⟩ := Φ.exists_propagator hab
   refine ⟨U, hU, ?_⟩
   intro t s ht hs X Y hXY A B hA hB
-  change ‖commutator (heisenberg U t s A) B‖ ≤
+  change ‖⁅heisenberg U t s A, B⁆‖ ≤
     2 * ‖A‖ * ‖B‖ / C * (growth C p (min s t) (max s t) - 1) *
       min (pairWeight K (Φ.boundary X) Y) (pairWeight K X (Φ.boundary Y))
   have hLeft := Φ.first_boundary_estimate hab hd hU hUc K C p
@@ -175,11 +175,11 @@ theorem timeDependent_commutator_bound
   have hR := Φ.first_boundary_estimate hab hd hU hUc K C p
     (fun x y => (hK x y).1) hC hp hConv hRate ht hs hXY.symm hB hA
   have hRight :
-      ‖commutator (heisenberg U t s A) B‖ ≤
+      ‖⁅heisenberg U t s A, B⁆‖ ≤
         2 * ‖A‖ * ‖B‖ / C * (growth C p (min s t) (max s t) - 1) *
           pairWeight K X (Φ.boundary Y) := by
     calc
-      _ = ‖commutator (heisenberg U s t B) A‖ := norm_heisenberg_commutator_swap hU ht hs A B
+      _ = ‖⁅heisenberg U s t B, A⁆‖ := norm_heisenberg_commutator_swap hU ht hs A B
       _ ≤ _ := hR
       _ = _ := by
         rw [pairWeight_swap K (fun x y => (hK x y).2), min_comm t s, max_comm t s]

@@ -32,26 +32,26 @@ private theorem continuous_growth (C : ℝ) {p : ℝ → ℝ} (hp : Continuous p
   exact Real.continuous_exp.comp (continuous_const.mul
     (intervalIntegral.differentiable_integral_of_continuous hp).continuous)
 
-private theorem intervalIntegral_clamp {a b : ℝ} (hab : a ≤ b)
+private theorem intervalIntegral_projIcc {a b : ℝ} (hab : a ≤ b)
     (p : ℝ → ℝ) {s t : ℝ} (hs : s ∈ Icc a b) (ht : t ∈ Icc a b) :
-    (∫ r in s..t, p (Volterra.clamp hab r)) = ∫ r in s..t, p r := by
+    (∫ r in s..t, p (projIcc a b hab r)) = ∫ r in s..t, p r := by
   apply intervalIntegral.integral_congr
   intro r hr
   have hr' : r ∈ Icc a b :=
     Icc_subset_Icc (le_min hs.1 ht.1) (max_le hs.2 ht.2) hr
-  change p (Volterra.clamp hab r : ℝ) = p r
-  rw [show Volterra.clamp hab r = ⟨r, hr'⟩ from Volterra.clamp_coe hab ⟨r, hr'⟩]
+  change p (projIcc a b hab r : ℝ) = p r
+  rw [projIcc_of_mem hab hr']
 
 theorem continuousOn_growth {a b : ℝ} (hab : a ≤ b) (C : ℝ)
     {p : ℝ → ℝ} (hp : ContinuousOn p (Icc a b)) {s : ℝ} (hs : s ∈ Icc a b) :
     ContinuousOn (growth C p s) (Icc a b) := by
-  let q := fun r => p (Volterra.clamp hab r)
+  let q := fun r => p (projIcc a b hab r)
   have hq : Continuous q :=
-    (continuousOn_iff_continuous_domRestrict.mp hp).comp (Volterra.continuous_clamp hab)
+    (continuousOn_iff_continuous_domRestrict.mp hp).comp continuous_projIcc
   apply (continuous_growth C hq s).continuousOn.congr
   intro t ht
   unfold growth
-  rw [show (∫ r in s..t, q r) = ∫ r in s..t, p r from intervalIntegral_clamp hab p hs ht]
+  rw [show (∫ r in s..t, q r) = ∫ r in s..t, p r from intervalIntegral_projIcc hab p hs ht]
 
 theorem one_le_growth (C : ℝ) (hC : 0 ≤ C) {p : ℝ → ℝ} {s t : ℝ} (hst : s ≤ t)
     (hp : ∀ r ∈ Icc s t, 0 ≤ p r) : 1 ≤ growth C p s t := by
@@ -82,12 +82,12 @@ theorem integral_rate_mul_growth {a b : ℝ} (hab : a ≤ b) (C : ℝ) (hC : 0 <
     {p : ℝ → ℝ} (hp : ContinuousOn p (Icc a b)) {s t : ℝ} (hs : s ∈ Icc a b)
     (ht : t ∈ Icc a b) :
     (∫ r in s..t, p r * growth C p s r) = (growth C p s t - 1) / (2 * C) := by
-  let q := fun r => p (Volterra.clamp hab r)
+  let q := fun r => p (projIcc a b hab r)
   have hq : Continuous q :=
-    (continuousOn_iff_continuous_domRestrict.mp hp).comp (Volterra.continuous_clamp hab)
+    (continuousOn_iff_continuous_domRestrict.mp hp).comp continuous_projIcc
   have hGrowth (r : ℝ) (hr : r ∈ Icc a b) : growth C q s r = growth C p s r := by
     unfold growth
-    rw [show (∫ u in s..r, q u) = ∫ u in s..r, p u from intervalIntegral_clamp hab p hs hr]
+    rw [show (∫ u in s..r, q u) = ∫ u in s..r, p u from intervalIntegral_projIcc hab p hs hr]
   rw [← hGrowth t ht, ← integral_rate_mul_growth_continuous C hC hq]
   apply intervalIntegral.integral_congr
   intro r hr
@@ -95,7 +95,7 @@ theorem integral_rate_mul_growth {a b : ℝ} (hab : a ≤ b) (C : ℝ) (hC : 0 <
     Icc_subset_Icc (le_min hs.1 ht.1) (max_le hs.2 ht.2) hr
   have hqr : q r = p r := by
     dsimp only [q]
-    rw [show Volterra.clamp hab r = ⟨r, hr'⟩ from Volterra.clamp_coe hab ⟨r, hr'⟩]
+    rw [projIcc_of_mem hab hr']
   change p r * growth C p s r = q r * growth C q s r
   rw [hqr, hGrowth r hr']
 

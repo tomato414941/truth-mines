@@ -90,7 +90,7 @@ theorem Interaction.finite_volume_lieb_robinson
       ∀ (t s : ℝ), t ∈ Icc a b → s ∈ Icc a b →
         ∀ (X Y : Finset ι), Disjoint X Y →
           ∀ (A B : SpinOp d), SupportedOn X A → SupportedOn Y B →
-            ‖commutator (heisenberg U t s A) B‖ ≤
+            ‖⁅heisenberg U t s A, B⁆‖ ≤
               2 * ‖A‖ * ‖B‖ / C * (growth C (Φ.finiteRate K) (min s t) (max s t) - 1) *
                 min (pairWeight K (Φ.boundary X) Y) (pairWeight K X (Φ.boundary Y)) :=
   timeDependent_commutator_bound Φ K C (Φ.finiteRate K) hab hd hC

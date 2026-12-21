@@ -3,6 +3,8 @@ module
 public import TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.Duhamel
 public import TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.SupportCalculus
 
+import Mathlib.Algebra.Lie.OfAssociative
+
 /-!
 # Internal dynamics and the interaction boundary
 -/
@@ -64,9 +66,10 @@ theorem Interaction.supportedOn_internal (Φ : Interaction d a b) (X : Finset ι
 /-- Non-crossing external terms make no contribution to the commutator. -/
 theorem Interaction.external_commutator (Φ : Interaction d a b) {X : Finset ι}
     {A : SpinOp d} (hA : SupportedOn X A) {t : ℝ} (ht : t ∈ Icc a b) :
-    commutator (Φ.hamiltonian t - Φ.internal X t) A =
-      ∑ Z ∈ surface X, commutator (Φ.term Z t) A := by
+    ⁅Φ.hamiltonian t - Φ.internal X t, A⁆ =
+      ∑ Z ∈ surface X, ⁅Φ.term Z t, A⁆ := by
   classical
+  let _ : LieRing (SpinOp d) := LieRing.ofAssociativeRing
   let S := (Finset.univ : Finset ι).powerset
   have hinside : X.powerset = S.filter (fun Z => Z ⊆ X) := by
     ext Z
@@ -75,19 +78,14 @@ theorem Interaction.external_commutator (Φ : Interaction d a b) {X : Finset ι}
     change (∑ Z ∈ S, Φ.term Z t) - (∑ Z ∈ X.powerset, Φ.term Z t) = _
     rw [hinside, ← Finset.sum_filter_add_sum_filter_not S (fun Z => Z ⊆ X)]
     abel
-  rw [hext]
-  have hsum :
-      commutator (∑ Z ∈ S.filter (fun Z => ¬ Z ⊆ X), Φ.term Z t) A =
-        ∑ Z ∈ S.filter (fun Z => ¬ Z ⊆ X), commutator (Φ.term Z t) A := by
-    simp [commutator, Finset.sum_mul, Finset.mul_sum, Finset.sum_sub_distrib]
-  rw [hsum]
+  rw [hext, sum_lie]
   simp only [surface, Finset.sum_filter]
   refine Finset.sum_congr rfl fun Z _ => ?_
   by_cases hZX : Z ⊆ X
   · simp [hZX]
   · by_cases hdis : Disjoint Z X
     · have hcomm := (Φ.supported_term Z t ht).commute hA hdis
-      simp [hZX, hdis, commutator, hcomm.eq]
+      simp [hZX, hdis, hcomm.lie_eq]
     · simp [hZX, hdis]
 
 /-- Tensor extension as a continuous real-linear map on matrix operators. -/
