@@ -4,8 +4,8 @@ import TruthMines.CaccettaHaggkvistGirth.IndependenceThree
 # Excess-root overlap geometry
 
 The actual sizes of the two layers are d+e and d−s, with e<s. The root
-need not have minimum outdegree. This file develops the remaining four-row
-overlap argument under those parameters.
+need not have minimum outdegree. The complete four-row overlap argument proves both the global
+independence-three theorem and the sharp weighted root bound.
 -/
 
 set_option autoImplicit false
@@ -36,12 +36,14 @@ theorem deficient_root_frame (hf : ¬ D.HasCycleAtMost 4) (hs : D.fourSaturated)
   have he : A.card + s = d := by dsimp [s]; omega
   have ht : e < s := by omega
   have hloc := deficient_first_layer_independence_two hf hs hi hd hm hb
-  refine ⟨e,s,ht,nonempty_deficitFrame_with_excess (fun _ => 1) hf hi hloc ?_ ?_ ?_ ht⟩
+  obtain ⟨f,hf',_,he',hrows,_⟩ := deficient_root_has_packed_pentagon hf hs hi hd hm hb
+  refine ⟨e,s,ht,⟨⟨⟨f,fun i => mem_outNeighbors.mpr (hf' i),he'⟩,hf,hi,hloc,?_,?_,?_,ht,hrows⟩⟩⟩
   · intro x
     have h : d ≤ (D.outNeighbors x).card := hm x
     simpa [mass] using h
   · simpa [mass,S] using hr
   · simpa [mass,A] using he
+
 
 namespace DeficitFrame
 
@@ -615,37 +617,6 @@ theorem SafeCut.four_row_inequality (K : SafeCut L) {y : V} (hy : y ∈ L.common
   have hz := L.minWeight K.z
   have hymin := L.minWeight y
   omega
-
-/-- At the conjectured order threshold every common-target row has a
-genuine outgoing neighbor within the common-target set. -/
-theorem common_sinkless_of_order (L : D.DeficitFrame w a d s e)
-    (hn : mass w Finset.univ ≤ 4*d) {y : V} (hy : y ∈ L.common) :
-    ∃ z ∈ L.common, D.Adj y z := by
-  obtain ⟨K⟩ := L.exists_safeCut
-  have h := K.four_row_inequality hy
-  have hpos := L.positive
-  by_contra hnone
-  have he : D.outNeighbors y ∩ L.common = ∅ :=
-    Finset.eq_empty_iff_forall_notMem.mpr (by
-      intro z hz
-      obtain ⟨hyz,hzc⟩ := Finset.mem_inter.mp hz
-      exact hnone ⟨z,hzc,mem_outNeighbors.mp hyz⟩)
-  simp [he,mass] at h
-  change (∑ x : V, w x) ≤ 4*d at hn
-  omega
-
-/-- Under the putative small-order bound the common targets contain an
-induced pentagon. Only its five cycle arcs, not a second row packing, are
-used in the endgame. -/
-theorem common_has_pentagon (L : D.DeficitFrame w a d s e) (hn : mass w Finset.univ ≤ 4*d) :
-    Nonempty (D.PentagonIn L.common) := by
-  have hloc : D.noIndependentThreeOn (· ∈ L.common) := by
-    intro x y z hx hy hz
-    exact noIndependentThree_strictSecondOut L.noShort L.globalIndep a x y z
-      (L.mem_common.mp hx).1 (L.mem_common.mp hy).1 (L.mem_common.mp hz).1
-  obtain ⟨f,hf,_,he,_⟩ := exists_disjoint_five_cycle_on D L.common L.common_nonempty L.noShort hloc
-    (fun _ hy => L.common_sinkless_of_order hn hy)
-  exact ⟨⟨f,hf,he⟩⟩
 
 private theorem root_outside_neutral (L : D.DeficitFrame w a d s e) : a ∉ L.F.neutralSet := by
   intro h

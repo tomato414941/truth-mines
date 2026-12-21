@@ -6,7 +6,7 @@ import TruthMines.CaccettaHaggkvistGirth.RootedDeficit
 # Four-step Caccetta–Häggkvist at independence number three
 
 The specification at the end is the unweighted conjectured order bound under the
-single extra assumption that there is no independent four-set.  In particular
+single extra assumption that there is no independent four-set. The proof is completed in `IndependenceThreeOverlap.lean`.  In particular
 its root is not assumed to attain the minimum degree.  The results preceding it
 extract the root and establish its intersection properties without assuming
 the specification.
@@ -536,38 +536,6 @@ theorem minOutDegree_of_arc_extension {D E : Digraph V} [DecidableRel D.Adj]
   intro y hy
   exact mem_outNeighbors.mpr (he x y (mem_outNeighbors.mp hy))
 
-/-- Any putative counterexample, with no saturation or rooted assumptions,
-extends on the original vertex set to one with a maximal independent pair
-absorbing an entire out-neighborhood by paths of length at most two
-whose internal vertices also lie in that out-neighborhood. -/
-theorem counterexample_has_saturated_absorbing_pair [Nonempty V] (hf : ¬ D.HasCycleAtMost 4)
-    (hi : D.noIndependentFour) {d : ℕ} (hd : 0 < d) (hm : D.HasMinOutDegree d)
-    (hn : Fintype.card V ≤ 4*d) :
-    ∃ E : Digraph V, (∀ x y, D.Adj x y → E.Adj x y) ∧ ¬ E.HasCycleAtMost 4 ∧
-      E.fourSaturated ∧ ∃ a q₀ q₁, E.Adj a q₀ ∧ E.Adj a q₁ ∧ E.nonAdjacentPair q₀ q₁ ∧
-        (∀ x, E.Adj a x → ∃ q, (q = q₀ ∨ q = q₁) ∧ (x = q ∨ E.Adj x q ∨
-          ∃ u, E.Adj a u ∧ E.Adj x u ∧ E.Adj u q)) ∧
-        (∀ z, E.Adj a z → E.nonAdjacentPair q₀ z → ¬ E.nonAdjacentPair q₁ z) := by
-  classical
-  obtain ⟨E,he,hf',hs⟩ := exists_four_saturation D hf
-  have hi' := noIndependentFour_of_arc_extension he hi
-  have hm' := minOutDegree_of_arc_extension he hm
-  obtain ⟨a,ha⟩ := exists_deficient_two_layer_root hf' hn
-  obtain ⟨q₀,h₀,q₁,h₁,h01,hdom,hmax⟩ :=
-    exists_absorbing_pair_at_deficient_root hf' hs hi' hd hm' ha
-  refine ⟨E,he,hf',hs,a,q₀,q₁,mem_outNeighbors.mp h₀,mem_outNeighbors.mp h₁,h01,?_,?_⟩
-  · intro x hx
-    have htrans {q : V} (h : E.reachesWithinTwoOn (E.outNeighbors a) x q) :
-        x = q ∨ E.Adj x q ∨ ∃ u, E.Adj a u ∧ E.Adj x u ∧ E.Adj u q := by
-      rcases h with h | h | ⟨u,hu,hxu,huq⟩
-      · exact Or.inl h
-      · exact Or.inr (Or.inl h)
-      · exact Or.inr (Or.inr ⟨u,mem_outNeighbors.mp hu,hxu,huq⟩)
-    rcases hdom x (mem_outNeighbors.mpr hx) with h | h
-    · exact ⟨q₀,Or.inl rfl,htrans h⟩
-    · exact ⟨q₁,Or.inr rfl,htrans h⟩
-  · exact fun z hz => hmax z (mem_outNeighbors.mpr hz)
-
 /-- Opposite successor packets of an internally two-absorbing pair are
 disjoint and anticomplete, with no condition on vertices outside S. -/
 theorem absorbing_pair_packets_neutral (hf : ¬ D.HasCycleAtMost 4) {S : Finset V}
@@ -1056,7 +1024,7 @@ theorem deficient_root_has_packed_pentagon (hf : ¬ D.HasCycleAtMost 4)
 
 end Digraph
 
-/-- **Unproved draft target.** A finite nonempty digraph with independence
+/-- **Unrooted specification, discharged in IndependenceThreeOverlap.** A finite nonempty digraph with independence
 number at most three and no directed cycle of length at most four has
 strictly more than four times its minimum outdegree many vertices. -/
 def FourStepIndependenceThree : Prop :=

@@ -4,11 +4,12 @@ import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
-# The rooted four-cycle-free deficit problem
+# Directed pentagon packing and sharp rooted deficit bounds
 
-The target is stated, not assumed: no theorem in this file asserts the
-universal inequality. Its equality construction and layer bookkeeping are
-separate from the unfinished proof of the bound.
+This file builds the independent-two pentagon packing and weighted deficit
+frame used in the four-step independence-three proof. The rooted specification
+at the end is proved in `IndependenceThreeOverlap.lean`; the equality
+configuration is certified separately in `RootedDeficitWitness.lean`.
 -/
 
 set_option autoImplicit false
@@ -216,21 +217,6 @@ theorem pentagon_exchange_decreases_on {D : Digraph V} [DecidableRel D.Adj]
     have hcx := h3.not_triangle hxv hvc
     have hex := no_four_return hfree hxv hvc hce
     simp [cappedFiveInputs, D.loopless, hux, htx, hvx, hcx, hex]
-
-/-- The exchange inequality on the root's out-neighborhood. -/
-theorem pentagon_exchange_decreases {D : Digraph V} [DecidableRel D.Adj]
-    {a u v c e t x : V} (hfree : ¬ D.HasCycleAtMost 4) (hind : D.noIndependentThreeOut a)
-    (hau : D.Adj a u) (hac : D.Adj a c) (hae : D.Adj a e) (hax : D.Adj a x)
-    (huv : D.Adj u v) (hvc : D.Adj v c) (hce : D.Adj c e)
-    (het : D.Adj e t) (htu : D.Adj t u) (htx : D.Adj t x)
-    (hux : D.Adj u x) (hxv : D.Adj x v) :
-    (∑ y ∈ D.outNeighbors a, D.cappedFiveInputs x v c e t y) <
-    ∑ y ∈ D.outNeighbors a, D.cappedFiveInputs u v c e t y := by
-  have hS : D.noIndependentThreeOn (· ∈ D.outNeighbors a) := by
-    simpa only [noIndependentThreeOn, noIndependentThreeOut, mem_outNeighbors] using hind
-  exact pentagon_exchange_decreases_on (D.outNeighbors a) hfree hS
-    (mem_outNeighbors.mpr hau) (mem_outNeighbors.mpr hac) (mem_outNeighbors.mpr hae)
-    (mem_outNeighbors.mpr hax) huv hvc hce het htu htx hux hxv
 
 /-- If a nonsender b reaches a sender z in one step, rotate the pentagon
 so that z sends to its zeroth vertex. The old third and fourth vertices
@@ -633,34 +619,6 @@ def strictSecondOut (D : Digraph V) [DecidableRel D.Adj] (a : V) : Finset V :=
 be one recovers ordinary vertex counts. -/
 def mass (w : V → ℕ) (s : Finset V) : ℕ := ∑ v ∈ s, w v
 
-/-- **Sharp weighted order bound at independence two.** If no directed cycle
-of length at most four exists and each out-row has weight at least d, the
-total weight is at least 5d. Unit weights give the vertex-order bound.
-Uniform weight on the directed pentagon shows the factor five is sharp. -/
-theorem five_mul_min_row_mass_le [Nonempty V] (D : Digraph V) [DecidableRel D.Adj]
-    (hfree : ¬ D.HasCycleAtMost 4) (hind : D.noIndependentThree) (w : V → ℕ) {d : ℕ}
-    (hmin : ∀ x, d ≤ mass w (D.outNeighbors x)) : 5 * d ≤ mass w Finset.univ := by
-  classical
-  by_cases hd : d = 0
-  · simp [hd]
-  have hout (x : V) : ∃ y, D.Adj x y := by
-    by_contra h
-    have he : D.outNeighbors x = ∅ := Finset.eq_empty_iff_forall_notMem.mpr
-      (fun y hy => h ⟨y, mem_outNeighbors.mp hy⟩)
-    have hw := hmin x
-    simp [mass, he] at hw
-    exact hd hw
-  obtain ⟨T, F, hp⟩ := exists_packed_pentagon D hfree hind hout
-  let rows (i : Fin 5) := D.outNeighbors (F.f i)
-  have hpair : Set.PairwiseDisjoint (↑(Finset.univ : Finset (Fin 5))) rows :=
-    fun _ _ _ _ hij => F.disjoint_outRows hp hij
-  calc
-    5 * d = ∑ _i : Fin 5, d := by simp
-    _ ≤ ∑ i : Fin 5, mass w (rows i) := Finset.sum_le_sum (fun i _ => hmin (F.f i))
-    _ = mass w (Finset.univ.biUnion rows) := (Finset.sum_biUnion (f := w) hpair).symm
-    _ ≤ mass w Finset.univ :=
-      Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) (fun _ _ _ => Nat.zero_le _)
-
 /-- A neighbor's out-neighborhood splits between the first two strict layers
 when the root edge does not lie in a digon. -/
 theorem outNeighbors_subset_two_layers {D : Digraph V} [DecidableRel D.Adj] {a x : V}
@@ -696,84 +654,6 @@ theorem deficit_le_internal_mass {D : Digraph V} [DecidableRel D.Adj]
   change mass w A + s ≤ d at hdef
   change s ≤ mass w T
   omega
-
-/-- Pairwise disjoint first-layer portions of any family of out-rows
-collect the deficit independently. The clean five-cycle in the proof plan
-specializes this to five times the deficit. -/
-theorem packet_count_mul_deficit_le {ι : Type*} [Fintype ι] {D : Digraph V}
-    [DecidableRel D.Adj] (w : V → ℕ) {a : V} {d s : ℕ} (x : ι → V)
-    (ha : ∀ i, D.Adj a (x i)) (hna : ∀ i, ¬ D.Adj (x i) a)
-    (hmin : ∀ i, d ≤ mass w (D.outNeighbors (x i)))
-    (hdef : mass w (D.strictSecondOut a) + s ≤ d)
-    (hd : ∀ i j, i ≠ j → Disjoint (D.outNeighbors (x i) ∩ D.outNeighbors a)
-      (D.outNeighbors (x j) ∩ D.outNeighbors a)) :
-    Fintype.card ι * s ≤ mass w (D.outNeighbors a) := by
-  let rows := fun i => D.outNeighbors (x i) ∩ D.outNeighbors a
-  have hlow (i : ι) : s ≤ mass w (rows i) :=
-    deficit_le_internal_mass w (ha i) (hna i) (hmin i) hdef
-  have hpair : Set.PairwiseDisjoint (↑(Finset.univ : Finset ι)) rows :=
-    fun i _ j _ hij => hd i j hij
-  have hsub : Finset.univ.biUnion rows ⊆ D.outNeighbors a := by
-    intro v hv
-    obtain ⟨i, _, hi⟩ := Finset.mem_biUnion.mp hv
-    exact (Finset.mem_inter.mp hi).2
-  calc
-    Fintype.card ι * s = ∑ _i : ι, s := by simp
-    _ ≤ ∑ i : ι, mass w (rows i) := Finset.sum_le_sum (fun i _ => hlow i)
-    _ = mass w (Finset.univ.biUnion rows) := (Finset.sum_biUnion (f := w) hpair).symm
-    _ ≤ mass w (D.outNeighbors a) :=
-      Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
-
-/-- At any prescribed root with independence-two out-neighborhood,
-the first-layer weight q absorbs five times a strict-second-layer deficit
-relative to the global minimum outgoing weight. No global independence
-restriction or minimum-root assumption is needed. -/
-theorem five_mul_deficit_le_outweight {D : Digraph V} [DecidableRel D.Adj]
-    (w : V → ℕ) {a : V} {d s : ℕ} (hfree : ¬ D.HasCycleAtMost 4)
-    (hind : D.noIndependentThreeOut a) (hmin : ∀ v, d ≤ mass w (D.outNeighbors v))
-    (hdef : mass w (D.strictSecondOut a) + s ≤ d) :
-    5 * s ≤ mass w (D.outNeighbors a) := by
-  classical
-  by_cases hs : s = 0
-  · simp [hs]
-  have h3 : D.Is3Free := fun h => hfree (h.mono (by decide))
-  have hne : (D.outNeighbors a).Nonempty := by
-    by_contra h
-    have he := Finset.not_nonempty_iff_eq_empty.mp h
-    have hw := hmin a
-    simp [mass, he] at hw
-    omega
-  have hindS : D.noIndependentThreeOn (· ∈ D.outNeighbors a) := by
-    simpa only [noIndependentThreeOn, noIndependentThreeOut, mem_outNeighbors] using hind
-  have hout (x : V) (hx : x ∈ D.outNeighbors a) : ∃ y ∈ D.outNeighbors a, D.Adj x y := by
-    by_contra h
-    have he : D.outNeighbors x ∩ D.outNeighbors a = ∅ :=
-      Finset.eq_empty_iff_forall_notMem.mpr (by
-        intro y hy
-        obtain ⟨hxy, hay⟩ := Finset.mem_inter.mp hy
-        exact h ⟨y, hay, mem_outNeighbors.mp hxy⟩)
-    have ha := mem_outNeighbors.mp hx
-    have hi := deficit_le_internal_mass w ha (h3.not_adj_symm ha) (hmin x) hdef
-    simp [mass, he] at hi
-    exact hs hi
-  obtain ⟨f, hf, _, _, hd⟩ := exists_disjoint_five_cycle_on D (D.outNeighbors a) hne hfree hindS hout
-  have ha (i : Fin 5) := mem_outNeighbors.mp (hf i)
-  have h := packet_count_mul_deficit_le w f ha
-    (fun i => h3.not_adj_symm (ha i)) (fun i => hmin (f i)) hdef hd
-  simpa only [Fintype.card_fin] using h
-
-/-- **Sharp two-layer inequality.** If the first layer at a prescribed root
-has mass q and its strict second layer has mass A, then q+5A≥5d. At a
-minimum root q=d this reads A≥4d/5. -/
-theorem prescribed_root_two_layer_mass {D : Digraph V} [DecidableRel D.Adj]
-    (w : V → ℕ) {a : V} {d : ℕ} (hfree : ¬ D.HasCycleAtMost 4)
-    (hind : D.noIndependentThreeOut a) (hmin : ∀ v, d ≤ mass w (D.outNeighbors v)) :
-    5 * d ≤ mass w (D.outNeighbors a) + 5 * mass w (D.strictSecondOut a) := by
-  by_cases hlow : mass w (D.strictSecondOut a) < d
-  · have h := five_mul_deficit_le_outweight w (s := d - mass w (D.strictSecondOut a))
-      hfree hind hmin (by omega)
-    omega
-  · omega
 
 /-- Split a weighted finite set according to membership in a second set. -/
 private theorem mass_split (w : V → ℕ) (S T : Finset V) :
@@ -924,47 +804,6 @@ theorem missedParentCount_eq_zero_iff {ι : Type*} [Fintype ι] (D : Digraph V)
     simp [hn, h] at hh
   · intro h
     simp [missedParentCount, h]
-
-/-- The five disjoint internal rows force common second-layer children.
-This retains the unpacketed weight and the penalties for two and three
-misses, the terms used in the subsequent four-row overlap audit. -/
-theorem common_children_cover_deficit {D : Digraph V} [DecidableRel D.Adj] (w : V → ℕ)
-    {a : V} {d s : ℕ} (f : Fin 5 → V) (ha : ∀ i, D.Adj a (f i))
-    (hna : ∀ i, ¬ D.Adj (f i) a) (hmin : ∀ i, d ≤ mass w (D.outNeighbors (f i)))
-    (hroot : mass w (D.outNeighbors a) = d) (hdef : mass w (D.strictSecondOut a) + s = d)
-    (hpair : ∀ i j, i ≠ j → Disjoint (D.outNeighbors (f i) ∩ D.outNeighbors a)
-      (D.outNeighbors (f j) ∩ D.outNeighbors a)) :
-    let A := D.strictSecondOut a
-    let P := Finset.univ.biUnion (fun i => D.outNeighbors (f i) ∩ D.outNeighbors a)
-    let U := A.filter (fun c => D.missedParentCount f c = 0)
-    mass w (D.outNeighbors a \ P) + 4 * s +
-        mass w (A.filter (fun c => 2 ≤ D.missedParentCount f c)) +
-        mass w (A.filter (fun c => 3 ≤ D.missedParentCount f c)) ≤ mass w U := by
-  classical
-  let S := D.outNeighbors a
-  let A := D.strictSecondOut a
-  let P := Finset.univ.biUnion (fun i => D.outNeighbors (f i) ∩ S)
-  let U := A.filter (fun c => D.missedParentCount f c = 0)
-  let L := fun k => A.filter (fun c => k ≤ D.missedParentCount f c)
-  let b := ∑ i : Fin 5, mass w (A \ D.outNeighbors (f i))
-  have hbudget := packed_missing_weight_budget w f ha hna hmin hdef.le hpair
-  change mass w (S \ P) + b + Fintype.card (Fin 5) * s ≤ mass w S at hbudget
-  rw [Fintype.card_fin] at hbudget
-  have hlevels : mass w (L 1) + mass w (L 2) + mass w (L 3) ≤ b :=
-    three_missing_levels_le D f w A
-  have he : A \ U = L 1 := by
-    ext c
-    simp only [U, L, Finset.mem_sdiff, Finset.mem_filter]
-    by_cases ha' : c ∈ A <;> simp [ha'] <;> omega
-  have hi : A ∩ U = U := by
-    ext c
-    simp [U]
-  have hsplit := mass_split w A U
-  rw [he, hi] at hsplit
-  change mass w S = d at hroot
-  change mass w A + s = d at hdef
-  change mass w (S \ P) + 4 * s + mass w (L 2) + mass w (L 3) ≤ mass w U
-  omega
 
 /-- Sharp arbitrary-root common-child budget for any number of internally
 disjoint rows. The excess e of the root weight is paid only once; the
@@ -1598,7 +1437,7 @@ end DeficitFrame
 
 end Digraph
 
-/-- **Unproved draft target.** A four-cycle-free digraph of independence number
+/-- **Rooted deficit specification, discharged in IndependenceThreeOverlap.** A four-cycle-free digraph of independence number
 at most three, with a minimum-outweight root of local independence number at
 most two and a positive strict-second-layer deficit s, has total weight at
 least 4d + (16/5)s. Natural weights include the unweighted case. -/

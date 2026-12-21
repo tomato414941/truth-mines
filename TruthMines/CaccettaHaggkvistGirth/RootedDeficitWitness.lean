@@ -1,7 +1,7 @@
 import TruthMines.CaccettaHaggkvistGirth.RootedDeficit
 
 /-!
-# A finite equality configuration for the proposed rooted deficit inequality
+# A finite equality configuration for the sharp rooted deficit inequality
 
 The underlying five cyclic blocks have weights 25, 25, 20, 21, 25.
 Blocks two and three are themselves directed 5-cycles, with vertex
@@ -79,7 +79,7 @@ theorem strict_second_weight : Digraph.mass weight (graph.strictSecondOut 0) = 2
 theorem total_weight : Digraph.mass weight Finset.univ = 116 := by decide
 
 /-- The displayed rooted example meets every hypothesis with d = 25 and s = 5,
-and saturates the proposed conclusion. In particular, the unknown universal
+and saturates the proven conclusion. In particular, the universal
 inequality cannot hold with a larger coefficient in place of 16. -/
 theorem equality_configuration :
     (∀ i, 0 < weight i) ∧ ¬ graph.HasCycleAtMost 4 ∧ graph.noIndependentFour ∧
