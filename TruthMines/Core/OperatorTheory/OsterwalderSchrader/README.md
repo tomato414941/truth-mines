@@ -1,0 +1,55 @@
+# Osterwalder–Schrader quantization
+
+This module formalizes classical operator quantization, not the Yang–Mills mass gap or continuum Wightman reconstruction. It belongs to the approved `yang-mills-gauge-qft` foundation track.
+
+* `Completion` equips a type copy of a complex module with the seminorm given by a Mathlib positive semidefinite Hermitian form, then completes it. The canonical linear map is dense and its kernel consists exactly of null vectors.
+* `BoundedOrbit` proves that a symmetric operator on a possibly nonseparated pre-Hilbert space whose forward orbits are individually bounded is contractive, with no continuity or operator bound assumed.
+* `Reflection` gives a reflection-positive space, its physical Hilbert completion, a forward-invariant reflection-compatible ambient unitary, and the exact completed transfer target `ForwardUnitary.Quantization`.
+* `Transfer` proves existence and uniqueness of the completed self-adjoint contraction, bounding physical orbits by the original ambient norm.
+* `Semigroup` derives a strongly continuous semigroup of positive self-adjoint contractions for a reflection-positive one-parameter unitary group. Positivity follows by splitting each time in half; strong continuity passes from the dense observable vectors using the uniform contraction bound.
+* `EuclideanMeasure` builds actual Koopman pullbacks on Mathlib `L²(μ)` and identifies every shifted correlation `∫ conjugate(F(θx)) G(τ_t x) dμ` with a matrix coefficient of the completed transfer. Here measure preservation, the original integral site positivity, invariance of the positive-time subspace forward, and strong continuity on ambient `L²` are inputs; none of the conclusions about the physical semigroup is assumed.
+* The downstream `YangMills4DPlaquetteCorrelationLength.SitePhysicalHilbert` constructs the completed Hilbert space of the actual SU(N) Wilson site reflection for all even temporal extents and real couplings, including a unit vacuum. It makes no translation-invariance claim for the positive half of a finite circle.
+
+### Cyclic spectral reconstruction
+
+For a positive discrete-time transfer, `CyclicMeasure` evaluates the real continuous
+functional calculus in a vector and represents it by a finite positive measure on [0,1].
+`TimeMomentUniqueness` uses density of real polynomials to distinguish all finite measures
+by their complete time moments. The representation target in `CyclicModel` is an isometric
+linear equivalence from complex L² onto the closed span of all time translates of that
+vector. It intertwines the original transfer and the pointwise coordinate multiplier.
+This is the cyclic formulation of the spectral theorem, not a pure-point expansion; the zero
+observable needs no special normalization. The observable's diagonal integer-time
+correlations identify this cyclic sector only.
+
+See [Teschl, *Mathematical Methods in Quantum Mechanics*, §3.1,
+(3.33)–(3.34)](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=105)
+and the actual positive Wilson transfer constructed in
+[#1034](https://github.com/tomato414941/truth-mines/pull/1034).
+This application makes no claim about a continuum limit or a nonzero mass gap.
+
+References: [Neeb and Ólafsson, *Reflection positive one-parameter groups and dilations*](https://arxiv.org/abs/1312.6161), Definition 2.1, Lemma 2.2, Example 2.3, Definition 3.1 and Proposition 3.2; [Osterwalder and Seiler, *Gauge field theories on a lattice*, Ann. Phys. 110 (1978), 440–471](https://doi.org/10.1016/0003-4916(78)90039-8).
+
+The finite-channel Hankel quotient in [PR #504](https://github.com/tomato414941/truth-mines/pull/504) is algebraic and prior to metric completion. We do not redeclare that Gram construction. The [shared Haar consolidation](https://github.com/tomato414941/truth-mines/pull/1026) preserves the existing Wilson site-reflection interface from [#978](https://github.com/tomato414941/truth-mines/pull/978); none of its Haar, gauge configuration, measure, or reflection definitions is rebuilt here.
+
+The finite positive half of a time circle need not be shift-invariant. [The actual infinite-volume Wilson transfer](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/README.md) uses genuine forward-invariant time windows and the separate mid-link positivity of the once-translated observable to give a positive discrete step, without taking half a lattice step.
+
+## Joint time and spatial momentum
+
+[`SpacetimeCalculus`](SpacetimeCalculus.lean) represents a positive contraction and a commuting unitary action of ℤ³ by one continuous calculus on [0,1] × (S¹)³. [`SpacetimeCyclic`](SpacetimeCyclic.lean) specializes the common Gram extension to give the full multiplication model of each closed joint orbit. For the [actual Wilson theorem and its time marginal](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/SpacetimeSpectrum.md), the mixed moments are the original reflected integrals at every signed spatial displacement, not a pure-point spectral ansatz.
+
+## Vacuum spectrum and exponential temporal clustering
+
+Let T be the positive one-step transfer for any [actual even-periodic infinite-volume Wilson law](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Theorem.lean), Ω its unit constant vacuum, and r > 0. The [Wilson specialization](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/SpectralGap.lean) identifies three equivalent statements:
+
+* the **real operator spectrum** of T restricted to Ω-perp is contained in [0,r];
+* for every continuous gauge-invariant observable F of a bounded future time window there is C_F with |C(F,F;n)| ≤ C_F rⁿ for every n ≥ 0;
+* for every two such F,G there is C_F,G with |C(F,G;n)| ≤ C_F,G rⁿ for every n ≥ 0.
+
+Here C(F,G;n) is the reflected, shifted integral under the given Wilson measure minus the conjugate of the mean of F times the mean of G. The rate r is common but the prefactors may vary. For r < 1 the spectral interval is a genuine gap above the chosen vacuum. The theorem does **not** show that any r < 1 exists, promote one empirical channel to all states, or take a continuum limit.
+
+**Why these are the right test vectors.** The [actual observables](../../MeasureTheory/GaugeTheory/FutureObservables.lean) form a complex submodule: the sum of two time windows has the larger width, and scalar multiplication preserves a window. The existing [`denseRange_localQ`](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Physical.lean) proves density of the **image itself**, not just its span. Projection onto Ω-perp is continuous and onto, so the centered images are dense there. `vacuumRestriction_apply_coe` shows that compression agrees with the true restricted dynamics. `localQ_connectedCoefficient` identifies the vacuum subtraction with the actual integrals, also at n = 0.
+
+**Classical basis.** [Lüscher, *Selected Topics in Lattice Field Theory*, §2.1, pp. 460–461](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=11) gives the transfer-matrix interpretation and finite-spatial-volume spectral expansion. For the non-discrete case use [Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., §3.1, Theorems 3.7–3.8](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=108). If an observable vector x has spectral weight above r+ε, its even moment is at least (r+ε)^(2n) times that weight. A bound C_x r^(2n) therefore forces the projection on [r+ε,∞) to annihilate x. A bounded projection annihilating a dense set is zero. This gives the converse for continuous as well as discrete spectra; no isolated eigenvalue is postulated. See [Osterwalder–Seiler, *Gauge field theories on a lattice*, DOI `10.1016/0003-4916(78)90039-8`](https://doi.org/10.1016/0003-4916%2878%2990039-8) for the gauge-theory framework.
+
+**Kernel-checked route.** `SpectralGap` identifies even moments with squared orbit norms; after rescaling by 1/r, the pointwise bounded-orbit argument gives ‖Tx‖ ≤ r‖x‖. `DenseSpectrum` passes to every vector by closedness and applies Mathlib's C*-norm/spectrum theorem. `VacuumSpectrum` projects to the actual vacuum complement. The Wilson specialization uses the single previously constructed Hilbert space, T, Ω, and exact measure correlations. No second Haar law, state space, transfer or approximation is introduced. The [finite-channel algebraic construction in #504](https://github.com/tomato414941/truth-mines/pull/504) is not used as a surrogate for this dense infinite-volume space.

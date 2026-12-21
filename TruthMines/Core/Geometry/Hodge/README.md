@@ -1,0 +1,77 @@
+# Complex geometry and Hodge theory
+
+Maintainer-approved Core foundation track: `hodge-abelian-geometry`.
+
+## Complex tori
+
+`ComplexTori/Periods.lean` proves the forward Riemann period relations for
+principally symplectically marked complex tori in every finite dimension.
+The first half of the marking is a complex basis. Its coordinates give a
+symmetric period matrix with positive definite imaginary part, and the
+complex-linear change of coordinates descends to a continuous additive
+equivalence, with continuous inverse, on the actual Mathlib quotients.
+The file also gives the quotient covering, its charts, and compactness.
+
+`ComplexTori/Converse.lean` proves that any symmetric period matrix with
+positive definite imaginary part gives the actual discrete full period
+lattice and an integral Riemann form with the required principal marking.
+
+`ComplexTori/Atlas.lean` shows that chart transitions on the same quotient
+are locally lattice translations. This gives the analytic Mathlib
+manifold structure and proves that the period normalizer and its inverse
+are analytic for these structures.
+
+`ComplexTori/GenusOne.lean` connects the normalized one-dimensional
+period lattice with the pair of periods and exponential membership
+criterion used by the BSD regulator. The previous period-set API is the
+carrier of the native integer submodule.
+
+This development states the period theorem for a marked lattice. It does
+not assert the algebraicity of the torus, existence of a polarizing line
+bundle, or any Hodge-cohomology theorem.
+
+Reference: Birkenhake and Lange, *Complex Abelian Varieties*, Ch. 4, §2,
+"The Riemann Relations."
+
+## Maps and polarized complements
+
+`ComplexTori/Morphisms.lean` classifies every holomorphic map from a
+compact complex torus to a complex lattice quotient as an affine map
+induced from the covering vector spaces. The linear part is unique and
+sends source periods into target periods; the converse constructs the
+holomorphic map directly on the quotient.
+
+`ComplexTori/Poincare.lean` proves Poincaré complete reducibility in
+its analytic form. For any injective holomorphic group homomorphism
+from a compact complex torus into a polarized one, the orthogonal
+complement has a full lattice, a restricted Riemann form and a
+holomorphic closed embedding. Addition is a surjective finite covering
+of the original torus by the product. This does not assert algebraization
+or comparison with scheme or sheaf cohomology.
+
+Reference: Ribet and Stein, *Lectures on Modular Forms and Hecke
+Operators*, Chapter 13, Theorem 13.3.8.
+
+## The smooth de Rham complex of a compact torus
+
+`ComplexTori/DeRhamForms.lean` uses the real tangent spaces of the same
+quotient atlas. Smooth complex-valued forms pull back to the cover;
+periodic smooth forms descend, and the pullback is faithful.
+
+`ComplexTori/DeRham.lean` gives the ordinary exterior derivative in
+these covering coordinates and its closed-modulo-exact cohomology.
+The theorem `torusDeRhamEquiv` says that, in every degree, each class
+on a compact torus has a unique translation-invariant representative.
+The theorem `torusDeRham_unique_translationInvariant` states this using
+the actual manifold pullback by every quotient translation; those
+translations have identity derivative in the covering atlas.
+`mem_torusExactForms_succ_iff` identifies exactness with existence of
+a smooth primitive. The complex-linear map sends the constant alternating covector to
+the class of the corresponding descended form. The proof averages
+along an integral period basis and explicitly constructs a smooth
+primitive for the difference. No polarization is needed.
+
+Reference: [Meinrenken, *Group Actions on Manifolds*, Proposition 4.8](https://www.math.utoronto.ca/mein/teaching/LectureNotes/action.pdf#page=41)
+for the compact-group result. This formalization computes the smooth
+complex-valued de Rham groups; it does not prove a graded-ring or
+singular, algebraic, Dolbeault, or sheaf cohomology comparison.
