@@ -11,6 +11,7 @@ conjugate secant their Hankel determinant cuts out its two poles.
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 variable {K : Type*} [Field K]
 
@@ -51,8 +52,8 @@ private theorem base_eq_f9OfNat (u : Fin 10) (j : Fin 5) :
     fin_cases j <;> rfl
 
 private def checkBaseOrth : Bool :=
-  allNat 3 fun j => allNat 5 fun l =>
-    f9SumAux (fun i => f9Mul (f9PowCode i j) (baseCode i l)) 9 == 0
+  allBelow (fun j => allBelow (fun l =>
+    f9SumAux (fun i => f9Mul (f9PowCode i j) (baseCode i l)) 9 == 0) 5) 3
 
 private theorem checkBaseOrth_ok : checkBaseOrth = true := rfl
 
@@ -64,7 +65,9 @@ private theorem base_orthogonal : ∀ j : Fin 3, ∀ l : Fin 5,
     refine f9OfNat_sum_fin _ _ fun i => ?_
     rw [base_eq_f9OfNat]
     simp only [node, fin9ToF9_eq_f9OfNat, f9OfNat_pow, Fin.val_castSucc, f9OfNat_mul]
-  have hc := beq_iff_eq.mp (allNat_sound (allNat_sound checkBaseOrth_ok j.val j.isLt) l.val l.isLt)
+  have hBaseOrthJ := allBelow_spec checkBaseOrth_ok j.isLt
+  have hcB := allBelow_spec hBaseOrthJ l.isLt
+  have hc := beq_iff_eq.mp hcB
   rw [hsum, hc, f9OfNat_zero]
 
 private theorem moment_coord (φ : F9 →+* K) (j : Fin 3) (c : Fin 5 → K) :

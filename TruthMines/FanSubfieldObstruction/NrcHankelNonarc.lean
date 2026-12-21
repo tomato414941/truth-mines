@@ -16,6 +16,7 @@ determinant on its diagonal cannot certify rank on the admissible locus.
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix GlynnBoundary TruthMines.ArcMatrixKernelRigidity
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec allBelow_succ)
 
 variable {K : Type*} [Field K]
 
@@ -57,29 +58,32 @@ private def supported (d : Fin 252) : F9 :=
   if ∀ j, 3 ≤ (label d j).val then 1 else 0
 
 private def supportedCode (d : Nat) : Nat :=
-  if allNat 5 (fun j => decide (3 ≤ GlynnMinorData.label (5 * d + j) % 10)) then 1 else 0
+  if allBelow (fun j => decide (3 ≤ GlynnMinorData.label (5 * d + j) % 10)) 5 then 1 else 0
 
 private theorem supported_eq_f9OfNat (d : Fin 252) :
     supported d = f9OfNat (supportedCode d.val) := by
   unfold supported supportedCode
   by_cases h : ∀ j : Fin 5, 3 ≤ (label d j).val
-  · have hb : allNat 5 (fun j => decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) = true := by
-      have hall : ∀ n, n ≤ 5 → allNat n (fun j => decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) = true := by
+  · have hb : allBelow (fun j => decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) 5 = true := by
+      have hall : ∀ n, n ≤ 5 → allBelow (fun j =>
+          decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) n = true := by
         intro n hn
         induction n with
         | zero => rfl
         | succ k ih =>
-          simp only [allNat, Bool.and_eq_true, decide_eq_true_eq]
-          exact ⟨h ⟨k, by omega⟩, ih (by omega)⟩
+          refine allBelow_succ ?_ (ih (by omega))
+          simp only [decide_eq_true_eq]
+          exact h ⟨k, by omega⟩
       exact hall 5 (Nat.le_refl 5)
     rw [ite_eq_left h, ite_eq_left hb, f9OfNat_one]
-  · have hb : allNat 5 (fun j => decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) = false := by
-      cases hval : allNat 5 (fun j => decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10))
+  · have hb : allBelow (fun j => decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) 5 = false := by
+      cases hval : allBelow (fun j => decide (3 ≤ GlynnMinorData.label (5 * d.val + j) % 10)) 5
       · rfl
       · exfalso
         apply h
         intro j
-        exact of_decide_eq_true (allNat_sound hval j.val j.isLt)
+        have hB := allBelow_spec hval j.isLt
+        exact of_decide_eq_true hB
     rw [ite_eq_right h, hb, ite_eq_right (by simp), f9OfNat_zero]
 
 private def checkZeroBoundary : Bool :=

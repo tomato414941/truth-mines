@@ -16,14 +16,15 @@ normal rational curve.
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity GlynnBoundary
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 variable {K : Type*} [Field K]
 
 private def checkTangentSlopesNonzero : Bool :=
-  allRange 0 252 fun d => allNat 10 fun p =>
+  allRange 0 252 fun d => allBelow (fun p =>
     (GlynnIncidenceData.rowMask d).testBit (p + 1) ||
     (TangentData.slopes (20 * d + 2 * p) % 9 != 0) ||
-    (TangentData.slopes (20 * d + 2 * p + 1) % 9 != 0)
+    (TangentData.slopes (20 * d + 2 * p + 1) % 9 != 0)) 10
 
 private theorem checkTangentSlopesNonzero_ok : checkTangentSlopesNonzero = true := rfl
 
@@ -37,7 +38,7 @@ private theorem tangent_slopes_nonzero : ∀ (d : Fin 252) (p : Fin 10), p.succ 
     · exact absurd (hmem.mpr hb) hp
   have hd := allRange_sound checkTangentSlopesNonzero_ok d.val d.isLt
   rw [Nat.zero_add] at hd
-  have hchk := allNat_sound hd p.val p.isLt
+  have hchk := allBelow_spec hd p.isLt
   simp only [hbit, Bool.false_or, Bool.or_eq_true, bne_iff_ne] at hchk
   rcases hchk with hf | ht
   · left

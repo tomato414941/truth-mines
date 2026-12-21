@@ -135,6 +135,8 @@ private def decodeF9 (x : Nat) : F9 := fin9ToF9 (Fin.ofNat 9 x)
 private def frameBase : Matrix (Fin 5) (Fin 5) F9 :=
   fun i j => base (frameIndex i) j
 
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
+
 private def frameInv : Matrix (Fin 5) (Fin 5) F9 :=
   fun i j => decodeF9 (SubfieldExclusionData.frameInverse (5 * i.val + j.val))
 
@@ -149,9 +151,9 @@ private def rel (s : Fin 210) (m : Fin 6) : F9 :=
   decodeF9 (SubfieldExclusionData.sixRelation (6 * s.val + m.val))
 
 private theorem check_six_strictMono :
-    allRange 0 210 (fun s => allNat 5 fun m =>
+    allRange 0 210 (fun s => allBelow (fun m =>
       decide (SubfieldExclusionData.sixLabel (6 * s + m) % 10 <
-        SubfieldExclusionData.sixLabel (6 * s + (m + 1)) % 10)) = true :=
+        SubfieldExclusionData.sixLabel (6 * s + (m + 1)) % 10)) 5) = true :=
   rfl
 
 private theorem six_strictMono : ∀ s : Fin 210, StrictMono (six s) := by
@@ -159,7 +161,8 @@ private theorem six_strictMono : ∀ s : Fin 210, StrictMono (six s) := by
   have hs0 := allRange_sound check_six_strictMono s.val s.isLt
   simp only [Nat.zero_add] at hs0
   refine Fin.strictMono_iff_lt_succ.mpr fun m => ?_
-  exact of_decide_eq_true (allNat_sound hs0 m.val m.isLt)
+  have hB := allBelow_spec hs0 m.isLt
+  exact of_decide_eq_true hB
 
 private theorem check_rel_last :
     allRange 0 210 (fun s => SubfieldExclusionData.sixRelation (6 * s + 5) % 9 == 1) = true :=
@@ -173,10 +176,10 @@ private theorem rel_last : ∀ s : Fin 210, rel s 5 = 1 := by
   rw [hr, hchk, f9OfNat_one]
 
 private theorem check_rel_base :
-    allRange 0 210 (fun s => allNat 5 fun k =>
+    allRange 0 210 (fun s => allBelow (fun k =>
       f9SumAux (fun m =>
         f9Mul (SubfieldExclusionData.sixRelation (6 * s + m) % 9)
-          (Data.point (5 * (SubfieldExclusionData.sixLabel (6 * s + m) % 10) + k) % 9)) 6 == 0) =
+          (Data.point (5 * (SubfieldExclusionData.sixLabel (6 * s + m) % 10) + k) % 9)) 6 == 0) 5) =
       true :=
   rfl
 
@@ -184,7 +187,8 @@ private theorem rel_base : ∀ (s : Fin 210) (k : Fin 5),
     (∑ m : Fin 6, rel s m * base (six s m) k) = 0 := by
   intro s k
   have hs := by simpa only [Nat.zero_add] using allRange_sound check_rel_base s.val s.isLt
-  have hchk := beq_iff_eq.mp (allNat_sound hs k.val k.isLt)
+  have hchkB := allBelow_spec hs k.isLt
+  have hchk := beq_iff_eq.mp hchkB
   have hsum : (∑ m : Fin 6, rel s m * base (six s m) k) =
       f9OfNat (f9SumAux (fun m =>
         f9Mul (SubfieldExclusionData.sixRelation (6 * s.val + m) % 9)

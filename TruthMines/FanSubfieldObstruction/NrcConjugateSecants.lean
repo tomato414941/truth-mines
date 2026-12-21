@@ -14,6 +14,7 @@ $u^{-1}(z+(t+v)/u)/(z^2-\delta)$. This transports the full Chowdhury kernel.
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 variable {K : Type*} [Field K]
 
@@ -191,9 +192,9 @@ private def checkChangeUndo : Bool :=
   allRange 0 9 fun v => allRange 1 8 fun u =>
     let v' := f9Mul (f9Neg v) (f9Inv u)
     let u' := f9Inv u
-    allNat 6 fun j => allNat 6 fun k =>
+    allBelow (fun j => allBelow (fun k =>
       f9SumAux (fun m => f9Mul (affineChangeCode v' u' j m) (affineChangeCode v u m k)) 6 ==
-        (if j == k then 1 else 0)
+        (if j == k then 1 else 0)) 6) 6
 
 private theorem checkChangeUndo_ok : checkChangeUndo = true := rfl
 
@@ -233,7 +234,9 @@ private theorem change_undo : ∀ v u : F9, u ≠ 0 →
         (affineChangeCode (f9ToNat v) (f9ToNat u) m k.val)) 6) := by
     refine f9OfNat_sum_fin _ _ fun m => ?_
     rw [affineChange_eq_f9OfNat, affineChange_eq_f9OfNat, hv', hu', f9OfNat_mul]
-  have hc := beq_iff_eq.mp (allNat_sound (allNat_sound h2 j.val j.isLt) k.val k.isLt)
+  have hAffineChangeJ := allBelow_spec h2 j.isLt
+  have hcB := allBelow_spec hAffineChangeJ k.isLt
+  have hc := beq_iff_eq.mp hcB
   rw [hsum, hc]
   by_cases hjk : j = k
   · subst hjk
@@ -285,11 +288,11 @@ private def checkSamplesV (v : Nat) : Bool :=
     let c := f9Sub (f9Mul v v) (f9Mul (f9Mul u u) 4)
     let vu := f9Mul v (f9Inv u)
     let iu := f9Inv u
-    allNat 11 fun i => allNat 6 fun j =>
+    allBelow (fun i => allBelow (fun j =>
       let pf := pushSampleCode v u false i j
       let pt := pushSampleCode v u true i j
       (sampleCodeCS l c false i j == f9Add pf (f9Mul vu pt)) &&
-      (sampleCodeCS l c true i j == f9Mul pt iu)
+      (sampleCodeCS l c true i j == f9Mul pt iu)) 6) 11
 
 private theorem checkSamplesV_0 : checkSamplesV 0 = true := rfl
 private theorem checkSamplesV_1 : checkSamplesV 1 = true := rfl
@@ -426,7 +429,8 @@ private theorem samples : ∀ v u : F9, u ≠ 0 → ∀ i j,
   have hu1 := allRange_sound hcheckV (f9ToNat u - 1) (by omega)
   have hadd : 1 + (f9ToNat u - 1) = f9ToNat u := by omega
   rw [hadd] at hu1
-  have hij := allNat_sound (allNat_sound hu1 i.val i.isLt) j.val j.isLt
+  have hSamplesI := allBelow_spec hu1 i.isLt
+  have hij := allBelow_spec hSamplesI j.isLt
   simp only [Bool.and_eq_true, beq_iff_eq] at hij
   have hl : f9ToNat (-2 * v) = f9Mul (f9Neg 2) (f9ToNat v) := by
     have h2 : (2 : F9) = f9OfNat 2 := rfl

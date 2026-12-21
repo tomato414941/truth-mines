@@ -18,6 +18,7 @@ namespace NrcSplitInputs
 
 open Finset Matrix GlynnPacked GlynnBoundary GlynnSplitWords GlynnOrbitTable
 open NrcSecant TruthMines.ArcMatrixKernelRigidity
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 local instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
@@ -930,13 +931,13 @@ private theorem bezoutPolyEntry_eq_f9OfNat (bezP : Nat → Nat × Nat) (undo : N
 
 def checkBezDiag (bezP : Nat → Nat × Nat) (undo : Nat → Nat) (k : Nat)
     (g0 g1 g2 g3 g4 : Nat) : Bool :=
-  allNat 4 fun α => if 73 + α < k then true else
-    allNat 4 fun v => if 73 + v < k then true else
-      allNat 5 fun deg =>
+  allBelow (fun α => if 73 + α < k then true else
+    allBelow (fun v => if 73 + v < k then true else
+      allBelow (fun deg =>
         let expect := if α == v then
           (match deg with | 0 => g0 | 1 => g1 | 2 => g2 | 3 => g3 | _ => g4)
           else 0
-        bezoutPolyCode bezP undo α v deg == expect
+        bezoutPolyCode bezP undo α v deg == expect) 5) 4) 4
 
 theorem bez_diag_of_check (bezP : Nat → Nat × Nat) (undo : Nat → Nat) (k : Nat)
     (g : Fin 5 → F9)
@@ -945,11 +946,12 @@ theorem bez_diag_of_check (bezP : Nat → Nat × Nat) (undo : Nat → Nat) (k : 
     ∀ (α v : Fin 4) (deg : Fin 5), k ≤ 73 + α.val → k ≤ 73 + v.val →
       bezoutPolyEntry bezP undo α v deg = if α = v then g deg else 0 := by
   intro α v deg hα hv
-  have h1 := allNat_sound hchk α.val α.isLt
+  have h1 := allBelow_spec hchk α.isLt
   rw [ite_eq_right (by omega : ¬ 73 + α.val < k)] at h1
-  have h2 := allNat_sound h1 v.val v.isLt
+  have h2 := allBelow_spec h1 v.isLt
   rw [ite_eq_right (by omega : ¬ 73 + v.val < k)] at h2
-  have h3 := beq_iff_eq.mp (allNat_sound h2 deg.val deg.isLt)
+  have h3B := allBelow_spec h2 deg.isLt
+  have h3 := beq_iff_eq.mp h3B
   rw [bezoutPolyEntry_eq_f9OfNat, h3]
   by_cases hav : α = v
   · subst hav
@@ -985,13 +987,13 @@ private theorem augBezoutPolyEntry_eq_f9OfNat (augBezP : Nat → Nat × Nat) (un
 
 def checkAugDiag (augBezP : Nat → Nat × Nat) (undo : Nat → Nat) (k : Nat)
     (g0 g1 g2 g3 g4 : Nat) : Bool :=
-  allNat 3 fun α => if 73 + α < k then true else
-    allNat 3 fun v => if 73 + v < k then true else
-      allNat 5 fun deg =>
+  allBelow (fun α => if 73 + α < k then true else
+    allBelow (fun v => if 73 + v < k then true else
+      allBelow (fun deg =>
         let expect := if α == v then
           (match deg with | 0 => g0 | 1 => g1 | 2 => g2 | 3 => g3 | _ => g4)
           else 0
-        augBezoutPolyCode augBezP undo α v deg == expect
+        augBezoutPolyCode augBezP undo α v deg == expect) 5) 3) 3
 
 theorem aug_diag_of_check (augBezP : Nat → Nat × Nat) (undo : Nat → Nat) (k : Nat)
     (g : Fin 5 → F9)
@@ -1001,11 +1003,12 @@ theorem aug_diag_of_check (augBezP : Nat → Nat × Nat) (undo : Nat → Nat) (k
       k ≤ 73 + α.val → α.val < 3 → k ≤ 73 + v.val → v.val < 3 →
         augBezoutPolyEntry augBezP undo α v deg = if α = v then g deg else 0 := by
   intro α v deg hα hα3 hv hv3
-  have h1 := allNat_sound hchk α.val hα3
+  have h1 := allBelow_spec hchk hα3
   rw [ite_eq_right (by omega : ¬ 73 + α.val < k)] at h1
-  have h2 := allNat_sound h1 v.val hv3
+  have h2 := allBelow_spec h1 hv3
   rw [ite_eq_right (by omega : ¬ 73 + v.val < k)] at h2
-  have h3 := beq_iff_eq.mp (allNat_sound h2 deg.val deg.isLt)
+  have h3B := allBelow_spec h2 deg.isLt
+  have h3 := beq_iff_eq.mp h3B
   rw [augBezoutPolyEntry_eq_f9OfNat, h3]
   by_cases hav : α = v
   · subst hav

@@ -586,16 +586,19 @@ private def singleNrcForbiddenCode (s i : Nat) : Nat :=
     (f9SumAux (fun k =>
       if GlynnMinorData.label (5 * d + k) % 10 == i then weightsCode d u k else 0) 5)
 
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
+
 private theorem check_nrc_coeff :
-    allRange 0 210 (fun s => allNat 10 fun i =>
-      NrcCoverData.coefficient (10 * s + i) % 9 == singleNrcForbiddenCode s i) = true := rfl
+    allRange 0 210 (fun s => allBelow (fun i =>
+      NrcCoverData.coefficient (10 * s + i) % 9 == singleNrcForbiddenCode s i) 10) = true := rfl
 
 private theorem coefficient_eq :
     ∀ (s : Fin 210) (i : Fin 10), coefficient s i = nrcForbiddenForm s (Pi.single i 1) := by
   intro s i
   have hs := allRange_sound check_nrc_coeff s.val s.isLt
   simp only [Nat.zero_add] at hs
-  have hi := beq_iff_eq.mp (allNat_sound hs i.val i.isLt)
+  have hiB := allBelow_spec hs i.isLt
+  have hi := beq_iff_eq.mp hiB
   rw [coefficient, fin9ToF9_eq_f9OfNat]
   change f9OfNat (NrcCoverData.coefficient (10 * s.val + i.val) % 9) = _
   rw [hi, singleNrcForbiddenCode, nrcForbiddenForm, lineResidual]

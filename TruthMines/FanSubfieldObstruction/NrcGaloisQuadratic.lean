@@ -20,6 +20,7 @@ set_option autoImplicit false
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Polynomial
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec allBelow_succ)
 
 local instance : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
 
@@ -175,14 +176,6 @@ theorem evalPoly5_ne_or_quad_gf81 (g : Fin 5 → F9) (β₁ β₀ : F9)
 
 /-! ### Pure-`Nat` quadratic-remainder checkers -/
 
-private theorem allNat_of_forall {n : Nat} {p : Nat → Bool}
-    (h : ∀ i, i < n → p i = true) : allNat n p = true := by
-  induction n with
-  | zero => rfl
-  | succ k ih =>
-    simp only [allNat, Bool.and_eq_true]
-    exact ⟨h k (Nat.lt_succ_self k), ih (fun i hi => h i (Nat.lt_succ_of_lt hi))⟩
-
 private theorem f9Add_lt9 (a b : Nat) : f9Add a b < 9 := by
   unfold f9Add; omega
 
@@ -191,16 +184,20 @@ private theorem f9Sub_lt9 (a b : Nat) : f9Sub a b < 9 := by
 
 /-- Pure-`Nat` test that `T^2 + a T + b` has no roots in `GF(9)`. -/
 def irredQuadCode (a b : Nat) : Bool :=
-  allNat 9 fun x => f9Add (f9Add (f9Mul x x) (f9Mul a x)) b != 0
+  allBelow (fun x => f9Add (f9Add (f9Mul x x) (f9Mul a x)) b != 0) 9
 
 private theorem irredQuadCode_of_irredQuad (a b : Nat)
     (hirr : IrredQuad (f9OfNat a) (f9OfNat b)) : irredQuadCode a b = true := by
-  apply allNat_of_forall
-  intro x _
-  have hne := hirr (f9OfNat x)
-  rw [sq, f9OfNat_mul, f9OfNat_mul, f9OfNat_add, f9OfNat_add, ← f9OfNat_zero,
-    ne_eq, f9OfNat_eq_iff, Nat.mod_eq_of_lt (f9Add_lt9 _ _)] at hne
-  simp [hne]
+  unfold irredQuadCode
+  generalize (9 : Nat) = n
+  induction n with
+  | zero => rfl
+  | succ x ih =>
+    refine allBelow_succ ?_ ih
+    have hne := hirr (f9OfNat x)
+    rw [sq, f9OfNat_mul, f9OfNat_mul, f9OfNat_add, f9OfNat_add, ← f9OfNat_zero,
+      ne_eq, f9OfNat_eq_iff, Nat.mod_eq_of_lt (f9Add_lt9 _ _)] at hne
+    simp [hne]
 
 /-- Pure-`Nat` remainder of `g₀ + g₁ T + g₂ T² + g₃ T³ + g₄ T⁴` modulo `T² + a T + b`. -/
 def remModQuadCode (g0 g1 g2 g3 g4 a b : Nat) : Nat × Nat :=
@@ -234,15 +231,16 @@ theorem remModQuad_ne_zero_of_check (g : Fin 5 → F9) (g0 g1 g2 g3 g4 : Nat)
   cases hchk
 
 def checkPolyIrred (g0 g1 g2 g3 g4 : Nat) : Bool :=
-  allNat 9 fun a => allNat 9 fun b => !irredQuadCode a b || remModQuadNz g0 g1 g2 g3 g4 a b
+  allBelow (fun a => allBelow (fun b =>
+    !irredQuadCode a b || remModQuadNz g0 g1 g2 g3 g4 a b) 9) 9
 
 theorem poly_irred_of_check (g : Fin 5 → F9)
     (hchk : checkPolyIrred (f9ToNat (g 0)) (f9ToNat (g 1)) (f9ToNat (g 2))
       (f9ToNat (g 3)) (f9ToNat (g 4)) = true) :
     ∀ a b : F9, IrredQuad a b → remModQuad g a b ≠ (0, 0) := by
   intro a b hirr
-  have ha := allNat_sound hchk (f9ToNat a) (f9ToNat_lt a)
-  have hb := allNat_sound ha (f9ToNat b) (f9ToNat_lt b)
+  have ha := allBelow_spec hchk (f9ToNat_lt a)
+  have hb := allBelow_spec ha (f9ToNat_lt b)
   have hirr' : irredQuadCode (f9ToNat a) (f9ToNat b) = true :=
     irredQuadCode_of_irredQuad _ _ (by simpa only [f9OfNat_toNat] using hirr)
   simp only [hirr', Bool.not_true, Bool.false_or] at hb
@@ -251,16 +249,16 @@ theorem poly_irred_of_check (g : Fin 5 → F9)
     (f9OfNat_toNat _).symm (f9OfNat_toNat _).symm a b hb
 
 def checkPolyOnlyQuad (g0 g1 g2 g3 g4 β₁ β₀ : Nat) : Bool :=
-  allNat 9 fun a => allNat 9 fun b =>
-    !irredQuadCode a b || (a == β₁ && b == β₀) || remModQuadNz g0 g1 g2 g3 g4 a b
+  allBelow (fun a => allBelow (fun b =>
+    !irredQuadCode a b || (a == β₁ && b == β₀) || remModQuadNz g0 g1 g2 g3 g4 a b) 9) 9
 
 theorem poly_only_quad_of_check (g : Fin 5 → F9) (β₁ β₀ : F9)
     (hchk : checkPolyOnlyQuad (f9ToNat (g 0)) (f9ToNat (g 1)) (f9ToNat (g 2))
       (f9ToNat (g 3)) (f9ToNat (g 4)) (f9ToNat β₁) (f9ToNat β₀) = true) :
     ∀ a b : F9, IrredQuad a b → (a ≠ β₁ ∨ b ≠ β₀) → remModQuad g a b ≠ (0, 0) := by
   intro a b hirr hne
-  have ha := allNat_sound hchk (f9ToNat a) (f9ToNat_lt a)
-  have hb := allNat_sound ha (f9ToNat b) (f9ToNat_lt b)
+  have ha := allBelow_spec hchk (f9ToNat_lt a)
+  have hb := allBelow_spec ha (f9ToNat_lt b)
   have hirr' : irredQuadCode (f9ToNat a) (f9ToNat b) = true :=
     irredQuadCode_of_irredQuad _ _ (by simpa only [f9OfNat_toNat] using hirr)
   have hneq : (f9ToNat a == f9ToNat β₁ && f9ToNat b == f9ToNat β₀) = false := by

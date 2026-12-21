@@ -13,6 +13,7 @@ height has projective syndrome on the rational normal quartic.
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 variable {K : Type*} [Field K]
 
@@ -69,8 +70,8 @@ private theorem rightBlock_eq_code (u : Fin 10) (j : Fin 5) :
   · simp only [rightBlock, rightBlockCode, hu, ↓reduceIte, f9OfNat_zero]
 
 private def checkSelfDual : Bool :=
-  allNat 5 fun i => allNat 5 fun j =>
-    f9SumAux (fun u => f9Mul (gCode u i) (gCode u j)) 10 == 0
+  allBelow (fun i => allBelow (fun j =>
+    f9SumAux (fun u => f9Mul (gCode u i) (gCode u j)) 10 == 0) 5) 5
 
 private theorem checkSelfDual_ok : checkSelfDual = true := rfl
 
@@ -83,15 +84,17 @@ private theorem self_dual : Gᵀ * G = 0 := by
     refine f9OfNat_sum_fin _ _ fun u => ?_
     rw [Matrix.transpose_apply]
     simp only [G, base_eq_gCode, f9OfNat_mul]
-  have hc := beq_iff_eq.mp (allNat_sound (allNat_sound checkSelfDual_ok i.val i.isLt) j.val j.isLt)
+  have hSelfDualI := allBelow_spec checkSelfDual_ok i.isLt
+  have hcB := allBelow_spec hSelfDualI j.isLt
+  have hc := beq_iff_eq.mp hcB
   rw [hsum, hc, f9OfNat_zero]; rfl
 
 private def checkBlockId : Bool :=
-  allNat 10 fun i => allNat 10 fun j =>
+  allBelow (fun i => allBelow (fun j =>
     f9Add
       (f9SumAux (fun k => f9Mul (gCode i k) (leftBlockCode k j)) 5)
       (f9SumAux (fun k => f9Mul (rightBlockCode i k) (gCode j k)) 5) ==
-    (if i == j then 1 else 0)
+    (if i == j then 1 else 0)) 10) 10
 
 private theorem checkBlockId_ok : checkBlockId = true := rfl
 
@@ -108,7 +111,9 @@ private theorem block_identity : G * leftBlock + rightBlock * Gᵀ = 1 := by
     refine f9OfNat_sum_fin _ _ fun k => ?_
     rw [Matrix.transpose_apply]
     simp only [G, rightBlock_eq_code, base_eq_gCode, f9OfNat_mul]
-  have hc := beq_iff_eq.mp (allNat_sound (allNat_sound checkBlockId_ok i.val i.isLt) j.val j.isLt)
+  have hBlockIdI := allBelow_spec checkBlockId_ok i.isLt
+  have hcB := allBelow_spec hBlockIdI j.isLt
+  have hc := beq_iff_eq.mp hcB
   rw [h1, h2, f9OfNat_add, hc]
   by_cases hij : i = j
   · have hb : (i.val == j.val) = true := beq_iff_eq.mpr (congrArg Fin.val hij)
@@ -178,8 +183,8 @@ private theorem proportional (φ : F9 →+* K) (h g : Fin 10 → K) (a : K) :
 private def powerSum (n : ℕ) : F9 := ∑ i : Fin 9, node i ^ n
 
 private def checkPowerSumBase : Bool :=
-  allNat 9 fun j =>
-    f9SumAux (fun i => f9PowHS i j) 9 == if j == 8 then f9Neg 1 else 0
+  allBelow (fun j =>
+    f9SumAux (fun i => f9PowHS i j) 9 == if j == 8 then f9Neg 1 else 0) 9
 
 private theorem checkPowerSumBase_ok : checkPowerSumBase = true := rfl
 
@@ -190,7 +195,8 @@ private theorem powerSum_base : ∀ j : Fin 9,
     unfold powerSum
     refine f9OfNat_sum_fin _ _ fun i => ?_
     simp only [node, fin9ToF9_eq_f9OfNat, f9OfNat_powHS]
-  have hc := beq_iff_eq.mp (allNat_sound checkPowerSumBase_ok j.val j.isLt)
+  have hcB := allBelow_spec checkPowerSumBase_ok j.isLt
+  have hc := beq_iff_eq.mp hcB
   rw [hsum, hc]
   by_cases hj : j.val = 8
   · have hb : (j.val == 8) = true := beq_iff_eq.mpr hj

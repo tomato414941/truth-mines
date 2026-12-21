@@ -6,6 +6,7 @@ import TruthMines.FanSubfieldObstruction.NrcSecantReciprocal
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec allBelow_succ)
 
 variable {K : Type*} [Field K]
 
@@ -39,10 +40,10 @@ private def leadingCode (l c : Nat) : Nat :=
     (f9Mul (qmomentCode l c true 1) (qmomentCode l c true 1))
 
 private def isIrredCode (l c : Nat) : Bool :=
-  allNat 9 fun x => f9Add (f9Add (f9Mul x x) (f9Mul l x)) c != 0
+  allBelow (fun x => f9Add (f9Add (f9Mul x x) (f9Mul l x)) c != 0) 9
 
 private def checkMomentFactors : Bool :=
-  allNat 9 fun l => allNat 9 fun c =>
+  allBelow (fun l => allBelow (fun c =>
     !isIrredCode l c ||
     (let m0f := qmomentCode l c false 0
      let m1f := qmomentCode l c false 1
@@ -54,7 +55,7 @@ private def checkMomentFactors : Bool :=
      (f9Sub (f9Mul m0f m2f) (f9Mul m1f m1f) == f9Mul c ld) &&
      (f9Sub (f9Add (f9Mul m0f m2t) (f9Mul m0t m2f)) (f9Mul 2 (f9Mul m1f m1t)) ==
        f9Mul (f9Neg l) ld) &&
-     (ld != 0))
+     (ld != 0))) 9) 9
 
 private theorem checkMomentFactors_ok : checkMomentFactors = true := rfl
 
@@ -83,23 +84,22 @@ private theorem moment_factors : ∀ l c : F9, (∀ x : F9, x^2 + l*x + c ≠ 0)
       2*qmoment l c false 1*qmoment l c true 1 = -l * leading l c ∧ leading l c ≠ 0 := by
   intro l c hq
   have hirr : isIrredCode (f9ToNat l) (f9ToNat c) = true := by
-    have hall : ∀ n, n ≤ 9 → allNat n (fun x =>
-        f9Add (f9Add (f9Mul x x) (f9Mul (f9ToNat l) x)) (f9ToNat c) != 0) = true := by
-      intro n hn
+    have hall : ∀ n, allBelow (fun x =>
+        f9Add (f9Add (f9Mul x x) (f9Mul (f9ToNat l) x)) (f9ToNat c) != 0) n = true := by
+      intro n
       induction n with
       | zero => rfl
       | succ k ih =>
-        simp only [allNat, Bool.and_eq_true]
-        refine ⟨?_, ih (by omega)⟩
+        refine allBelow_succ ?_ ih
         have hx := hq (f9OfNat k)
         rw [← f9OfNat_toNat l, ← f9OfNat_toNat c, sq, f9OfNat_mul, f9OfNat_mul,
           f9OfNat_add, f9OfNat_add, ← f9OfNat_zero, ne_eq, f9OfNat_eq_iff] at hx
         simp only [bne_iff_ne, ne_eq]
         intro hz
         exact hx (by simp [hz])
-    exact hall 9 (Nat.le_refl 9)
-  have hchk := allNat_sound (allNat_sound checkMomentFactors_ok (f9ToNat l) (f9ToNat_lt l))
-    (f9ToNat c) (f9ToNat_lt c)
+    exact hall 9
+  have hMomentFactorsL := allBelow_spec checkMomentFactors_ok (f9ToNat_lt l)
+  have hchk := allBelow_spec hMomentFactorsL (f9ToNat_lt c)
   simp only [hirr, Bool.not_true, Bool.false_or, Bool.and_eq_true, beq_iff_eq, bne_iff_ne] at hchk
   have hv0 : (0 : Fin 3).val = 0 := rfl
   have hv1 : (1 : Fin 3).val = 1 := rfl

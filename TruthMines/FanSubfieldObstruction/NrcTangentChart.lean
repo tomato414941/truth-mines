@@ -161,12 +161,14 @@ private theorem evalTangentPoly_eq_f9OfNat (d : Fin 252) (which : Bool) (u : Fin
   simp only [tangentPoly, point_eq_f9OfNat, fin9ToF9_eq_f9OfNat, f9OfNat_mul]
   rfl
 
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
+
 private def checkTangentPolyD (which d : Nat) : Bool :=
-  allNat 5 fun i =>
+  allBelow (fun i =>
     let u := GlynnMinorData.label (5 * d + i) % 10
     f9SumAux (fun k =>
       f9Mul (TangentData.interpolant (10 * d + 5 * which + k) % 9)
-        (Data.point (5 * u + k) % 9)) 5 == tangentDirCode which u
+        (Data.point (5 * u + k) % 9)) 5 == tangentDirCode which u) 5
 
 private theorem checkTangentPoly_0 : allRange 0 252 (checkTangentPolyD 0) = true := rfl
 private theorem checkTangentPoly_1 : allRange 0 252 (checkTangentPolyD 1) = true := rfl
@@ -178,7 +180,8 @@ private theorem tangentPoly_eval_ok : ∀ (which : Bool) (d : Fin 252) (i : Fin 
     cases which
     · simpa only [Nat.zero_add, Bool.toNat_false] using allRange_sound checkTangentPoly_0 d.val d.isLt
     · simpa only [Nat.zero_add, Bool.toNat_true] using allRange_sound checkTangentPoly_1 d.val d.isLt
-  have hchk := beq_iff_eq.mp (allNat_sound hd i.val i.isLt)
+  have hchkB := allBelow_spec hd i.isLt
+  have hchk := beq_iff_eq.mp hchkB
   rw [evalTangentPoly_eq_f9OfNat, tangentDirection_eq_f9OfNat]
   exact congrArg f9OfNat hchk
 
@@ -189,12 +192,12 @@ private theorem tangentPoly_ok (which : Bool) (d : Fin 252) (i : Fin 5) :
   exact tangentPoly_eval_ok which d i
 
 private def checkTangentSlopeD (which d : Nat) : Bool :=
-  allNat 10 fun p =>
+  allBelow (fun p =>
     TangentData.slopes (20 * d + 2 * p + which) % 9 ==
       f9Sub (tangentDirCode which p)
         (f9SumAux (fun k =>
           f9Mul (TangentData.interpolant (10 * d + 5 * which + k) % 9)
-            (Data.point (5 * p + k) % 9)) 5)
+            (Data.point (5 * p + k) % 9)) 5)) 10
 
 private theorem checkTangentSlope_0 : allRange 0 252 (checkTangentSlopeD 0) = true := rfl
 private theorem checkTangentSlope_1 : allRange 0 252 (checkTangentSlopeD 1) = true := rfl
@@ -207,7 +210,8 @@ private theorem tangentSlope_eval_poly : ∀ (which : Bool) (d : Fin 252) (p : F
     cases which
     · simpa only [Nat.zero_add, Bool.toNat_false] using allRange_sound checkTangentSlope_0 d.val d.isLt
     · simpa only [Nat.zero_add, Bool.toNat_true] using allRange_sound checkTangentSlope_1 d.val d.isLt
-  have hchk := beq_iff_eq.mp (allNat_sound hd p.val p.isLt)
+  have hchkB := allBelow_spec hd p.isLt
+  have hchk := beq_iff_eq.mp hchkB
   have hs : tangentSlope d p which =
       f9OfNat (TangentData.slopes (20 * d.val + 2 * p.val + which.toNat) % 9) := by
     simp only [tangentSlope, fin9ToF9_eq_f9OfNat]; rfl

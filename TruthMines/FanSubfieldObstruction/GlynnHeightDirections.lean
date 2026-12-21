@@ -1,3 +1,4 @@
+import TruthMines.Core.Combinatorics.VanDerWaerden.BitWindows
 import TruthMines.FanSubfieldObstruction.GlynnLift
 
 /-!
@@ -9,6 +10,8 @@ Each of the 29 witnesses
 is a dependence of six projected points; the same dependence survives the lift
 whenever its scalar product with the heights vanishes.
 -/
+
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 namespace TruthMines.FanSubfieldObstruction
 
@@ -53,23 +56,6 @@ def f9Inv (a : Nat) : Nat :=
 def f9SumAux (f : Nat → Nat) : Nat → Nat
   | 0 => 0
   | n + 1 => f9Add (f9SumAux f n) (f n)
-
-/-- Universal boolean check over `{0, …, n - 1}`. -/
-def allNat (n : Nat) (p : Nat → Bool) : Bool :=
-  match n with
-  | 0 => true
-  | k + 1 => p k && allNat k p
-
-theorem allNat_sound {n : Nat} {p : Nat → Bool} (h : allNat n p = true) :
-    ∀ i, i < n → p i = true := by
-  induction n with
-  | zero => intro i hi; omega
-  | succ k ih =>
-    simp only [allNat, Bool.and_eq_true] at h
-    intro i hi
-    by_cases hik : i = k
-    · subst hik; exact h.1
-    · exact ih h.2 i (by omega)
 
 /-- Binary-split universal check over `{start, …, start + len - 1}` (recursion depth `≤ fuel`). -/
 def allRangeAux : Nat → Nat → Nat → (Nat → Bool) → Bool
@@ -298,7 +284,7 @@ private def baseRelCode (s j : Nat) : Nat :=
   else 0
 
 private theorem check_baseRel :
-    allNat 29 (fun s => allNat 5 (fun j => baseRelCode s j == 0)) = true := rfl
+    allBelow (fun s => allBelow (fun j => baseRelCode s j == 0) 5) 29 = true := rfl
 
 private theorem base_relation : ∀ (s : Fin 29) (j : Fin 5),
     ∑ i : Fin 6, wt s i * glynn10 (pt s i).castSucc j = 0 := by
@@ -309,8 +295,9 @@ private theorem base_relation : ∀ (s : Fin 29) (j : Fin 5),
     refine f9OfNat_sum_fin _ _ fun i => ?_
     simp only [i.isLt, ↓reduceDIte, wt, pt, fin9ToF9_eq_f9OfNat, glynn10_eq_f9OfNat,
       Fin.val_castSucc, f9OfNat_mul]
-  have h0 : baseRelCode s.val j.val = 0 :=
-    beq_iff_eq.mp (allNat_sound (allNat_sound check_baseRel s.val s.isLt) j.val j.isLt)
+  have hBaseRelS := allBelow_spec check_baseRel s.isLt
+  have hBaseRelJ := allBelow_spec hBaseRelS j.isLt
+  have h0 : baseRelCode s.val j.val = 0 := beq_iff_eq.mp hBaseRelJ
   rw [hsum, h0, f9OfNat_zero]
 
 private def chartCoeff (s : Fin 29) (j : Fin 4) : F9 :=
@@ -348,12 +335,14 @@ private def chartCoeffFast (s j : Nat) : Nat :=
   | 0 => row.1 | 1 => row.2.1 | 2 => row.2.2.1 | _ => row.2.2.2
 
 private theorem check_chartCoeffFast :
-    allNat 29 (fun s => allNat 4 (fun j => chartCoeffCode s j == chartCoeffFast s j)) = true := rfl
+    allBelow (fun s => allBelow (fun j => chartCoeffCode s j == chartCoeffFast s j) 4) 29 = true := rfl
 
 private theorem chartCoeff_eq_fast (s : Fin 29) (j : Fin 4) :
     chartCoeff s j = f9OfNat (chartCoeffFast s.val j.val) := by
   rw [chartCoeff_eq_f9OfNat]
-  have h := beq_iff_eq.mp (allNat_sound (allNat_sound check_chartCoeffFast s.val s.isLt) j.val j.isLt)
+  have hChartCoeffS := allBelow_spec check_chartCoeffFast s.isLt
+  have hChartCoeffJ := allBelow_spec hChartCoeffS j.isLt
+  have h := beq_iff_eq.mp hChartCoeffJ
   rw [h]
 
 private def chartValCode (s a b c : Nat) : Nat :=
@@ -364,15 +353,16 @@ private def chartValCode (s a b c : Nat) : Nat :=
     (f9Mul (chartCoeffFast s 3) c)
 
 private theorem check_chart_cover :
-    allNat 9 (fun a => allNat 9 (fun b => allNat 9 (fun c =>
-      anyNat 29 (fun s => chartValCode s a b c == 0)))) = true := rfl
+    allBelow (fun a => allBelow (fun b => allBelow (fun c =>
+      anyNat 29 (fun s => chartValCode s a b c == 0)) 9) 9) 9 = true := rfl
 
 private theorem chart_cover : ∀ a b c : Fin 9, ∃ s : Fin 29,
     chartCoeff s 0 + chartCoeff s 1 * fin9ToF9 a +
       chartCoeff s 2 * fin9ToF9 b + chartCoeff s 3 * fin9ToF9 c = 0 := by
   intro a b c
-  have h := allNat_sound
-    (allNat_sound (allNat_sound check_chart_cover a.val a.isLt) b.val b.isLt) c.val c.isLt
+  have hChartCoverA := allBelow_spec check_chart_cover a.isLt
+  have hChartCoverB := allBelow_spec hChartCoverA b.isLt
+  have h := allBelow_spec hChartCoverB c.isLt
   obtain ⟨s, hs, hchk⟩ := anyNat_sound h
   refine ⟨⟨s, hs⟩, ?_⟩
   have hv : chartValCode s a.val b.val c.val = 0 := beq_iff_eq.mp hchk
@@ -414,7 +404,7 @@ private def factorRhsCode (s k : Nat) : Nat :=
   f9SumAux (fun j => f9Mul (chartCoeffFast s j) (residualCode j k)) 4
 
 private theorem check_factor :
-    allNat 29 (fun s => allNat 9 (fun k => coeffCode s k == factorRhsCode s k)) = true := rfl
+    allBelow (fun s => allBelow (fun k => coeffCode s k == factorRhsCode s k) 9) 29 = true := rfl
 
 private theorem factor : ∀ (s : Fin 29) (k : Fin 9),
     coefficient s k = ∑ j, chartCoeff s j * residual j k := by
@@ -434,8 +424,9 @@ private theorem factor : ∀ (s : Fin 29) (k : Fin 9),
     refine f9OfNat_sum_fin _ _ fun j => ?_
     simp only [chartCoeff_eq_fast, residual, residualCode, j.isLt, k.isLt, ↓reduceDIte,
       fin9ToF9_eq_f9OfNat, f9OfNat_mul]
-  have heq : coeffCode s.val k.val = factorRhsCode s.val k.val :=
-    beq_iff_eq.mp (allNat_sound (allNat_sound check_factor s.val s.isLt) k.val k.isLt)
+  have hFactorS := allBelow_spec check_factor s.isLt
+  have hFactorK := allBelow_spec hFactorS k.isLt
+  have heq : coeffCode s.val k.val = factorRhsCode s.val k.val := beq_iff_eq.mp hFactorK
   rw [hl, hr, heq]
 
 private theorem residual_cover (v : Fin 4 → F9) :

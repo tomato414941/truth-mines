@@ -13,6 +13,7 @@ identities after every scalar extension.
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 open Finset Matrix Polynomial TruthMines.ArcMatrixKernelRigidity
 open HeightCremona
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 variable {K : Type*} [Field K]
 
@@ -123,14 +124,15 @@ private theorem numerator_id_eq_f9OfNat (x : F9) (j : Fin 5) :
   rw [f9OfNat_mul]
 
 private def checkBaseMinor (i j k l : Nat) : Bool :=
-  allNat 9 fun x =>
+  allBelow (fun x =>
     f9Mul (numeratorCode x i) (numeratorCode x j) ==
-    f9Mul (numeratorCode x k) (numeratorCode x l)
+    f9Mul (numeratorCode x k) (numeratorCode x l)) 9
 
 private theorem baseMinor_of_check {i j k l : Fin 5}
     (h : checkBaseMinor i.val j.val k.val l.val = true) : baseMinor i j k l := by
   intro x
-  have hc := beq_iff_eq.mp (allNat_sound h (f9ToNat x) (f9ToNat_lt x))
+  have hcB := allBelow_spec h (f9ToNat_lt x)
+  have hc := beq_iff_eq.mp hcB
   rw [numerator_id_eq_f9OfNat, numerator_id_eq_f9OfNat, numerator_id_eq_f9OfNat,
     numerator_id_eq_f9OfNat, f9OfNat_mul, f9OfNat_mul, hc]
 

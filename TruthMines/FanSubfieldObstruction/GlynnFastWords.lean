@@ -57,7 +57,7 @@ private theorem bitsWord_zero (w n : Nat) : bitsWord w (fun _ => 0) n = 0 := by
   | zero => rfl
   | succ n ih => simp [bitsWord, ih]
 
-private theorem bitsWord_congr (w : Nat) (f g : Nat → Nat) (n : Nat)
+theorem bitsWord_congr (w : Nat) (f g : Nat → Nat) (n : Nat)
     (h : ∀ k < n, f k = g k) : bitsWord w f n = bitsWord w g n := by
   induction n with
   | zero => rfl

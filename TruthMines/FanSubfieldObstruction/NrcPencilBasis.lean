@@ -343,6 +343,7 @@ end TruthMines.FanSubfieldObstruction.NrcSecant
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 
 open Finset Matrix GlynnPacked GlynnBoundary GlynnSplitInputs TruthMines.ArcMatrixKernelRigidity
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 
 /-- The `210 × 77` mixed matrix over `GF(9)` for rational normal quartic heights. -/
 def nrcMixed (h : Fin 10 → F9) : Matrix (Fin 210) (Fin 77) F9 :=
@@ -601,12 +602,12 @@ private theorem testBit_packRowTree_mkRowTreeAux (f : Nat → Nat) (bit : Nat) (
 private def checkNrcTranspose (j : Nat) : Bool :=
   let tree := mkRowTreeAux (nrcPencilBasisWord j) 8 0 210
   let mask := GlynnSplitWords.pow2Fast 210 - 1
-  allNat 4 fun p =>
+  allBelow (fun p =>
     let fOff := 77 * p
     let pGOff := GlynnSplitWords.pow2Fast (210 * p)
     allRange 0 77 fun r =>
       packRowTree (GlynnSplitWords.pow2Fast (fOff + r)) tree ==
-        ((nrcPencilTransposeWord j r / pGOff) &&& mask)
+        ((nrcPencilTransposeWord j r / pGOff) &&& mask)) 4
 
 private theorem check_nrc_transpose_0 : checkNrcTranspose 0 = true := rfl
 private theorem check_nrc_transpose_1 : checkNrcTranspose 1 = true := rfl
@@ -627,7 +628,7 @@ private theorem read_nrcPencilTranspose : ∀ (j : Fin 5) (r : Fin 77) (s : Fin 
   have hbit (p : Nat) (hp : p < 4) :
       (nrcPencilTransposeWord j.val r.val).testBit (210 * p + s.val) =
         (nrcPencilBasisWord j.val s.val).testBit (77 * p + r.val) := by
-    have hp' := allNat_sound hchk p hp
+    have hp' := allBelow_spec hchk hp
     have hr' := allRange_sound hp' r.val r.isLt
     simp only [Nat.zero_add, beq_iff_eq] at hr'
     have htb := congrArg (fun x => x.testBit s.val) hr'

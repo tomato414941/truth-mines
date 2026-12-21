@@ -31,6 +31,8 @@ open Finset Matrix TruthMines.ArcMatrixKernelRigidity
 
 private def GMat : Matrix (Fin 10) (Fin 5) F9 := base
 
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
+
 private def invBlock (d : Fin 252) (i j : Fin 5) : F9 :=
   node (Fin.ofNat 9 (Data.inverse (25 * d.val + 5 * i.val + j.val)))
 
@@ -44,14 +46,14 @@ private theorem self_dual_G : GMatᵀ * GMat = 0 := by
   apply Matrix.ext; intro i j; fin_cases i <;> fin_cases j <;> decide
 
 private def checkBlockId : Bool :=
-  allNat 10 fun i => allNat 10 fun j =>
+  allBelow (fun i => allBelow (fun j =>
     let s1 := f9SumAux (fun k =>
       f9Mul (Data.point (5 * i + k) % 9)
         (cond (Nat.blt j 5) (Data.inverse (5 * k + j) % 9) 0)) 5
     let s2 := f9SumAux (fun k =>
       f9Mul (cond (Nat.ble 5 i) (Data.inverse (6275 + 5 * k + (i - 5)) % 9) 0)
         (Data.point (5 * j + k) % 9)) 5
-    f9Add s1 s2 == cond (Nat.beq i j) 1 0
+    f9Add s1 s2 == cond (Nat.beq i j) 1 0) 10) 10
 
 private theorem checkBlockId_ok : checkBlockId = true := rfl
 
@@ -59,7 +61,9 @@ private theorem block_id_G : GMat * leftInvBlock + rightInvBlock * GMatᵀ = 1 :
   apply Matrix.ext
   intro i j
   rw [Matrix.add_apply, Matrix.mul_apply, Matrix.mul_apply, Matrix.one_apply]
-  have hchk := beq_iff_eq.mp (allNat_sound (allNat_sound checkBlockId_ok i.val i.isLt) j.val j.isLt)
+  have hBlockIdI := allBelow_spec checkBlockId_ok i.isLt
+  have hchkB := allBelow_spec hBlockIdI j.isLt
+  have hchk := beq_iff_eq.mp hchkB
   have hs1 : (∑ k : Fin 5, GMat i k * leftInvBlock k j) =
       f9OfNat (f9SumAux (fun k =>
         f9Mul (Data.point (5 * i.val + k) % 9)

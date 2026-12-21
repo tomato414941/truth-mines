@@ -357,14 +357,16 @@ private theorem weights_eq_vecMul (d : Fin 252) (p : Fin 10) :
   funext i
   simp [weights, vecMul, dotProduct, Fin.sum_univ_five]
 
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
+
 private def invMinorCode (d i j : Nat) : Nat :=
   f9SumAux (fun k =>
     f9Mul (Data.inverse (25 * d + 5 * i + k) % 9)
       (Data.point (5 * (GlynnMinorData.label (5 * d + k) % 10) + j) % 9)) 5
 
 private def checkInvMinorRow (i : Nat) : Bool :=
-  allRange 0 252 fun d => allNat 5 fun j =>
-    invMinorCode d i j == cond (Nat.beq i j) 1 0
+  allRange 0 252 fun d => allBelow (fun j =>
+    invMinorCode d i j == cond (Nat.beq i j) 1 0) 5
 
 private theorem checkInvMinorRow_0 : checkInvMinorRow 0 = true := rfl
 private theorem checkInvMinorRow_1 : checkInvMinorRow 1 = true := rfl
@@ -385,7 +387,8 @@ theorem inverse_ok (d : Fin 252) : inverse d * minor d = 1 := by
     · exact checkInvMinorRow_4
   have hd := allRange_sound hrow d.val d.isLt
   simp only [Nat.zero_add] at hd
-  have hchk := beq_iff_eq.mp (allNat_sound hd j.val j.isLt)
+  have hchkB := allBelow_spec hd j.isLt
+  have hchk := beq_iff_eq.mp hchkB
   have hsum : (∑ k : Fin 5, inverse d i k * minor d k j) =
       f9OfNat (invMinorCode d.val i.val j.val) := by
     refine f9OfNat_sum_fin _ _ fun k => ?_
@@ -430,10 +433,10 @@ private def checkSlopeRow (b d : Nat) : Bool :=
   force9 (dirVec d b 3) fun v3 =>
   force9 (dirVec d b 4) fun v4 =>
     let vk (k : Nat) := match k with | 0 => v0 | 1 => v1 | 2 => v2 | 3 => v3 | _ => v4
-    allNat 10 fun p =>
+    allBelow (fun p =>
       Data.slopes (20 * d + 2 * p + b) % 9 ==
         f9Sub (Data.direction (2 * p + b) % 9)
-          (f9SumAux (fun k => f9Mul (Data.point (5 * p + k) % 9) (vk k)) 5)
+          (f9SumAux (fun k => f9Mul (Data.point (5 * p + k) % 9) (vk k)) 5)) 10
 
 private theorem checkSlope_0_0 : allRange 0 63 (checkSlopeRow 0) = true := rfl
 private theorem checkSlope_0_1 : allRange 63 63 (checkSlopeRow 0) = true := rfl
@@ -470,7 +473,8 @@ theorem slope_ok (d : Fin 252) (p : Fin 10) (b : Bool) :
             rwa [show 189 + (d.val - 189) = d.val by omega] at h
   unfold checkSlopeRow at hd
   have hd' := force9_sound (force9_sound (force9_sound (force9_sound (force9_sound hd))))
-  have hchk := beq_iff_eq.mp (allNat_sound hd' p.val p.isLt)
+  have hchkB := allBelow_spec hd' p.isLt
+  have hchk := beq_iff_eq.mp hchkB
   have hreassoc : (∑ i : Fin 5, weights d p i * dir (label d i) b) =
       ∑ k : Fin 5, point p k * ∑ i : Fin 5, inverse d k i * dir (label d i) b := by
     simp_rw [weights, Fin.sum_univ_five]; ring

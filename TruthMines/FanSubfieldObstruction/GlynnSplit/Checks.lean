@@ -1248,12 +1248,6 @@ private theorem swarStep6 (f : Nat → Nat) (hf : ∀ j < 77, f j < 4096) :
           (by have := his3_lt j hj; rw [Nat.shiftLeft_eq]; omega))]
   rfl
 
-private theorem bitsWord_congr (w : Nat) (f g : Nat → Nat) (n : Nat)
-    (h : ∀ j < n, f j = g j) : bitsWord w f n = bitsWord w g n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [bitsWord, ih (fun j hj => h j (by omega)), h n (Nat.lt_succ_self n)]
-
 private theorem swarMod3_eq (x : Nat) (hx : x < radix) :
     swarMod3 x = bitsWord 12 (fun j => lane x j % 3) 77 := by
   have h0 : x = bitsWord 12 (fun j => lane x j) 77 := bitsWord_12_of_lt x hx

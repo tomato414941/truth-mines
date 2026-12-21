@@ -4,6 +4,7 @@ import TruthMines.FanSubfieldObstruction.NrcHeightSyndrome
 /-! Cremona coordinates of the five heights remaining after subtracting interpolation on the first five nodes. -/
 namespace TruthMines.FanSubfieldObstruction.NrcSecant
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity GlynnBoundary
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
 variable {K : Type*} [Field K]
 
 namespace HeightCremona
@@ -123,9 +124,9 @@ theorem linear_ratios (φ : F9 →+* K) (h : Fin 10 → K) (ha : IsArc (normalLi
   exact he 0
 
 private def checkMappedIdent : Bool :=
-  allNat 5 fun i => allNat 5 fun j =>
+  allBelow (fun i => allBelow (fun j =>
     f9SumAux (fun p => f9Mul (baseCodeHC (5 + p) j) (weightsCode 0 (5 + p) i)) 5 ==
-      f9Neg (baseCodeHC i j)
+      f9Neg (baseCodeHC i j)) 5) 5
 
 private theorem checkMappedIdent_ok : checkMappedIdent = true := rfl
 
@@ -139,7 +140,9 @@ theorem mapped_syndrome (φ : F9 →+* K) (h : Fin 10 → K) (j : Fin 5) :
         f9OfNat (f9SumAux (fun p => f9Mul (baseCodeHC (5 + p) j.val) (weightsCode 0 (5 + p) i.val)) 5) := by
       refine f9OfNat_sum_fin _ _ fun p => ?_
       simp only [base_eq_baseCodeHC, weights_eq_f9OfNat, pointIndex, f9OfNat_mul, Fin.val_zero]
-    have hc := beq_iff_eq.mp (allNat_sound (allNat_sound checkMappedIdent_ok i.val i.isLt) j.val j.isLt)
+    have hMappedIdentI := allBelow_spec checkMappedIdent_ok i.isLt
+    have hcB := allBelow_spec hMappedIdentI j.isLt
+    have hc := beq_iff_eq.mp hcB
     rw [hsum, hc, hcoord, base_eq_baseCodeHC, f9OfNat_neg]; rfl
   have eq (i : Fin 5) := congrArg φ (ident i j)
   simp only [map_sum,map_mul,map_neg] at eq

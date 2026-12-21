@@ -8,6 +8,8 @@ rectangular matrices. The first determinant column is linear in the height,
 and its denominator is the fixed nonzero minor at the center.
 -/
 
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
+
 namespace TruthMines.FanSubfieldObstruction
 
 open Finset Matrix TruthMines.ArcMatrixKernelRigidity
@@ -304,9 +306,9 @@ private def frameInverseCode (i j : Nat) : Nat :=
   else 0
 
 private def checkFrameId : Bool :=
-  allNat 5 fun i => allNat 5 fun j =>
+  allBelow (fun i => allBelow (fun j =>
     f9SumAux (fun k => f9Mul (glynn10Code i k) (frameInverseCode k j)) 5 ==
-      if i == j then 1 else 0
+      if i == j then 1 else 0) 5) 5
 
 private theorem checkFrameId_eq : checkFrameId = true := rfl
 
@@ -319,7 +321,9 @@ private theorem frame_identity : frame * frameInverse = 1 := by
     refine f9OfNat_sum_fin _ _ fun k => ?_
     simp only [glynnFrameLabel, frameInverse, frameInverseCode, k.isLt, j.isLt, ↓reduceDIte,
       glynn10_eq_f9OfNat, fin9ToF9_eq_f9OfNat, f9OfNat_mul]
-  have hchk := beq_iff_eq.mp (allNat_sound (allNat_sound checkFrameId_eq i.val i.isLt) j.val j.isLt)
+  have hFrameIdI := allBelow_spec checkFrameId_eq i.isLt
+  have hchkB := allBelow_spec hFrameIdI j.isLt
+  have hchk := beq_iff_eq.mp hchkB
   rw [hsum, hchk]
   by_cases hij : i = j
   · have hv : (i.val == j.val) = true := beq_iff_eq.mpr (congrArg Fin.val hij)

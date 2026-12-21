@@ -1,6 +1,8 @@
 import TruthMines.FanSubfieldObstruction.GlynnChartCover
 import TruthMines.FanSubfieldObstruction.GlynnPackedField
 
+open TruthMines.Core.Combinatorics.VanDerWaerden (allBelow allBelow_spec)
+
 namespace TruthMines.FanSubfieldObstruction.GlynnCoverMasks
 
 def coefficient (i : Nat) : Nat :=
@@ -503,14 +505,15 @@ private def singleForbiddenCode (s i : Nat) : Nat :=
       if GlynnMinorData.label (5 * d + k) % 10 == i then interpolationWeightCode d u k else 0) 5)
 
 private theorem check_coeff :
-    allRange 0 210 (fun s => allNat 10 fun i =>
-      GlynnCoverMasks.coefficient (10 * s + i) % 9 == singleForbiddenCode s i) = true := rfl
+    allRange 0 210 (fun s => allBelow (fun i =>
+      GlynnCoverMasks.coefficient (10 * s + i) % 9 == singleForbiddenCode s i) 10) = true := rfl
 
 private theorem coefficient_eq : ∀ s i, coefficient s i = forbiddenForm s (Pi.single i 1) := by
   intro s i
   have hs := allRange_sound check_coeff s.val s.isLt
   simp only [Nat.zero_add] at hs
-  have hi := beq_iff_eq.mp (allNat_sound hs i.val i.isLt)
+  have hiB := allBelow_spec hs i.isLt
+  have hi := beq_iff_eq.mp hiB
   rw [coefficient, fin9ToF9_eq_f9OfNat]
   change f9OfNat (GlynnCoverMasks.coefficient (10 * s.val + i.val) % 9) = _
   rw [hi, singleForbiddenCode, forbiddenForm_eq]
