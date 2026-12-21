@@ -27,7 +27,9 @@ a definition, not a theorem or axiom.
 - `BranchingMass.lean`: nonbacktracking step weights on oriented edges
   are column-substochastic, including at dead ends; the aggregate
   hitting bound and the bound on the number of high-hit starting darts
-  hold without a minimum-degree assumption on the shore.
+  hold without a minimum-degree assumption on the shore. Greedily choosing
+  the two least-risk successors is checked to realize the predicted
+  number of depth leaves as an abstract binary exploration.
 - `AdjustableTheta.lean`: three internally disjoint families of adjustable
   paths with compatible lengths and budgets give an actual simple cycle
   of a prescribed even length. Matching parity does not assume a
@@ -47,7 +49,8 @@ reserve protects a larger supply of reachable leaves. Pruning lets a path
 grow in short steps between reserves. Route three independent chains of
 these gadgets and select two with matching parity using the checked theta theorem.
 
-The remaining work is the tree realization of the stochastic bound,
+The remaining work is embedding those abstract explorations as disjoint
+physical trees with reserves,
 short-cycle selection and the graph-theoretic cleanup, the protected routing
 and path construction, and uniform parameter estimates. The linked argument
 is author-checked, not an independent review.

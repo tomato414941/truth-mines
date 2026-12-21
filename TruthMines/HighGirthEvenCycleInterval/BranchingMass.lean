@@ -153,4 +153,86 @@ theorem high_hit_darts_card (bad : Finset G.Dart) (k : ℕ) :
   have h : (S.card : ℚ) ≤ 4 * (k : ℚ) * (bad.card : ℚ) := by linarith
   exact_mod_cast h
 
+private theorem two_elements_le_twice_mean {X : Type*} [DecidableEq X]
+    (S : Finset X) (F : X → ℚ) (hS : 2 ≤ S.card) :
+    ∃ a ∈ S, ∃ b ∈ S, a ≠ b ∧ F a + F b ≤ 2 * ((∑ x ∈ S, F x) / S.card) := by
+  have hSn : S.Nonempty := card_pos.mp (by omega)
+  obtain ⟨a, ha, hMinA⟩ := S.exists_min_image F hSn
+  have hEr : (S.erase a).card = S.card - 1 := card_erase_of_mem ha
+  have hEn : (S.erase a).Nonempty := card_pos.mp (by omega)
+  obtain ⟨b, hb, hMinB⟩ := (S.erase a).exists_min_image F hEn
+  refine ⟨a, ha, b, mem_of_mem_erase hb, (ne_of_mem_erase hb).symm, ?_⟩
+  have hq : 0 < (S.card : ℚ) := by exact_mod_cast card_pos.mpr hSn
+  rw [← mul_div_assoc]
+  apply (le_div_iff₀ hq).2
+  have hLower : ((S.erase a).card : ℚ) * F b ≤ ∑ x ∈ S.erase a, F x := by
+    calc
+      _ = ∑ _x ∈ S.erase a, F b := by rw [sum_const, nsmul_eq_mul]
+      _ ≤ _ := sum_le_sum fun x hx => hMinB x hx
+  have hCount : ((S.erase a).card : ℚ) + 1 = S.card := by exact_mod_cast (show _ from by omega : (S.erase a).card + 1 = S.card)
+  have hSplit : (∑ x ∈ S.erase a, F x) + F a = ∑ x ∈ S, F x := sum_erase_add _ _ ha
+  have h2 : (2 : ℚ) ≤ S.card := by exact_mod_cast hS
+  have hH := mul_nonneg (sub_nonneg.mpr h2) (sub_nonneg.mpr (hMinA b (mem_of_mem_erase hb)))
+  rw [eq_sub_of_add_eq hCount] at hLower
+  nlinarith
+
+theorem expectation_eq_successor_mean (e : G.Dart) (F : G.Dart → ℚ) :
+    (∑ f : G.Dart, stepWeight G e f * F f) =
+      (∑ f ∈ nexts G e, F f) / (nexts G e).card := by
+  simp only [stepWeight, ite_mul, zero_mul, ← sum_filter, filter_univ_mem]
+  calc
+    _ = ∑ f ∈ nexts G e, (↑(G.degree e.snd - 1) : ℚ)⁻¹ * F f := by
+      refine sum_congr rfl fun f hf => ?_
+      rw [(mem_nexts G e f).mp hf |>.1]
+    _ = _ := by rw [← mul_sum, nexts_card, div_eq_mul_inv, mul_comm]
+
+/-- An edge-indexed binary exploration with a counted number of full
+depth leaves. Injectivity as a graph tree is a separate girth argument. -/
+inductive BinaryBranches (bad : Finset G.Dart) : ℕ → G.Dart → ℕ → Prop
+  | leaf (e) : BinaryBranches bad 0 e 1
+  | blocked (k e) (he : e ∈ bad) : BinaryBranches bad (k + 1) e 0
+  | fork (k e f g n m)
+      (he : e ∉ bad) (hf : f ∈ nexts G e) (hg : g ∈ nexts G e) (hfg : f ≠ g)
+      (Tf : BinaryBranches bad k f n) (Tg : BinaryBranches bad k g m) :
+      BinaryBranches bad (k + 1) e (n + m)
+
+/-- Choosing the two successors with the least hitting probability
+realizes at least the binary leaf count predicted by survival. -/
+theorem exists_binary_branches_of_hit (bad : Finset G.Dart)
+    (hBad : ∀ e : G.Dart, G.degree e.snd ≤ 2 → e ∈ bad) (k : ℕ) (e : G.Dart) :
+    ∃ n : ℕ, BinaryBranches G bad k e n ∧
+      (2 : ℚ)^k * (1 - hitWithin G bad k e) ≤ n := by
+  induction k generalizing e with
+  | zero => exact ⟨1, .leaf e, by simp [hitWithin]⟩
+  | succ k ih =>
+    by_cases he : e ∈ bad
+    · exact ⟨0, .blocked k e he, by simp [hitWithin, he]⟩
+    · have hd : 3 ≤ G.degree e.snd := by
+        by_contra! hh
+        exact he (hBad e (by omega))
+      have hS : 2 ≤ (nexts G e).card := by rw [nexts_card]; omega
+      obtain ⟨f, hf, g, hg, hfg, hMean⟩ :=
+        two_elements_le_twice_mean (nexts G e) (hitWithin G bad k) hS
+      obtain ⟨n, hn, hN⟩ := ih f
+      obtain ⟨m, hm, hM⟩ := ih g
+      refine ⟨n + m, .fork k e f g n m he hf hg hfg hn hm, ?_⟩
+      have hs : 2 * (1 - hitWithin G bad (k + 1) e) ≤
+          (1 - hitWithin G bad k f) + (1 - hitWithin G bad k g) := by
+        simp only [hitWithin, he, ite_false, expectation_eq_successor_mean]
+        linarith
+      have hPow := mul_le_mul_of_nonneg_left hs (by positivity : 0 ≤ (2 : ℚ)^k)
+      rw [pow_succ, Nat.cast_add]
+      linarith
+
+theorem binary_branches_three_quarters (bad : Finset G.Dart)
+    (hBad : ∀ e : G.Dart, G.degree e.snd ≤ 2 → e ∈ bad) (k : ℕ) (e : G.Dart)
+    (hHit : hitWithin G bad k e ≤ 1 / 4) :
+    ∃ n : ℕ, BinaryBranches G bad k e n ∧ 3 * 2 ^ k ≤ 4 * n := by
+  obtain ⟨n, hn, hN⟩ := exists_binary_branches_of_hit G bad hBad k e
+  refine ⟨n, hn, ?_⟩
+  have hSurvive : (3 : ℚ) / 4 ≤ 1 - hitWithin G bad k e := by linarith
+  have hL := mul_le_mul_of_nonneg_left hSurvive (by positivity : 0 ≤ (2 : ℚ)^k)
+  have h : (3 : ℚ) * 2 ^ k ≤ 4 * (n : ℚ) := by linarith
+  exact_mod_cast h
+
 end TruthMines.HighGirthEvenCycleInterval
