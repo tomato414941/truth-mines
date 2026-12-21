@@ -57,13 +57,9 @@ theorem localQ_spacetime_inner (F G : futureObservables (SUN N)) (n : ℕ) (a : 
     _ = inner ℂ (localQ hμ F) ((T^n) (localQ hμ A)) :=
       congrArg (fun y : (measureData hμ).space.PhysicalHilbert => inner ℂ (localQ hμ F) ((T^n) y))
         (spatialUnitary_localQ hμ a G)
-    _ = inner ℂ (localQ hμ F) (localQ hμ (forwardObservable n A)) :=
-      congrArg (fun y : (measureData hμ).space.PhysicalHilbert => inner ℂ (localQ hμ F) y)
-        (transfer_pow_localQ hμ n A)
-    _ = _ := (localQ_inner hμ F (forwardObservable n A)).trans <|
+    _ = _ := (localQ_temporal_inner hμ F A n).trans <|
       integral_congr_ae (Filter.Eventually.of_forall fun ω =>
-        congrArg (star (F.val (reflection ω)) * ·)
-          ((forwardObservable_apply n A ω).trans (spatialObservable_apply a G (translate n ω))))
+        congrArg (star (F.val (reflection ω)) * ·) (spatialObservable_apply a G (translate n ω)))
 
 /-- The joint vector measure has exactly the original (possibly nonreal) mixed Wilson moments. -/
 theorem vectorMeasure_wilson_moments

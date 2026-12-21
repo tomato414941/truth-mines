@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeModel
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.SpacetimeLaw
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.CyclicSpectrum
 
 /-!
 # Exact Wilson space-time spectral reconstruction target
@@ -28,10 +29,10 @@ def HasWilsonSpacetimeMoments {N : ℕ} (μ : ProbabilityMeasure (InfiniteGaugeC
       ∂(μ : Measure _)
 
 /-- Full joint continuous calculus, unique Fourier–Hausdorff measure and cyclic Hilbert model.
-This is a type-level target until separately inhabited by the complete Wilson theorem. -/
+The time marginal is identified with the existing one-variable observable measure. -/
 def WilsonSpacetimeSpectralReconstruction : Prop :=
   ∀ (N : ℕ) (β : ℝ) (μ : ProbabilityMeasure (InfiniteGaugeConfig N))
-    (hμ : IsEvenTimePeriodicLimit N β μ) (_hβ : 0 ≤ β),
+    (hμ : IsEvenTimePeriodicLimit N β μ) (hβ : 0 ≤ β),
     let H := (measureData hμ).space.PhysicalHilbert
     let T := (measureStep hμ).forward.transfer
     let U := spatialUnitary hμ
@@ -45,6 +46,7 @@ def WilsonSpacetimeSpectralReconstruction : Prop :=
         (∀ η : FiniteMeasure SpectralBox, HasWilsonSpacetimeMoments μ F η → η = ν) ∧
         (∀ f : C(SpectralBox, ℂ), (∫ p, f p ∂(ν : Measure _)) =
           inner ℂ (localQ hμ F) (Φ f (localQ hμ F))) ∧
+        (ν : Measure SpectralBox).map Prod.fst = observableTimeMeasure hμ hβ F ∧
         HasCyclicModel T U (localQ hμ F) (ν : Measure _)
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
