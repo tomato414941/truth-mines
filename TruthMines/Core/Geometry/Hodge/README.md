@@ -26,6 +26,13 @@ period lattice with the pair of periods and exponential membership
 criterion used by the BSD regulator. The previous period-set API is the
 carrier of the native integer submodule.
 
+`ComplexTori/Torsion.lean` proves that multiplication by a positive
+integer `n` on the actual quotient is surjective and that its kernel,
+the `n`-torsion subgroup `torusTorsion n L`, is additively equivalent
+to `(ZMod n) ^ ι` via the coordinates of any integral basis of `L`
+scaled by `1 / n`. Hence every fibre of `[n]`, and in particular the
+`n`-torsion subgroup, has exactly `n ^ (2 * finrank ℂ V)` points.
+
 This development states the period theorem for a marked lattice. It does
 not assert the algebraicity of the torus, existence of a polarizing line
 bundle, or any Hodge-cohomology theorem.
