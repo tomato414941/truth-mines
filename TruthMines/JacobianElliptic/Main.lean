@@ -1,4 +1,6 @@
-import TruthMines.JacobianIntermediate.Field
+import TruthMines.JacobianElliptic.Change
+import TruthMines.JacobianElliptic.Closed
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 /-!
 # Reduced degrees of a Keller pair with an elliptic generic fiber
@@ -27,6 +29,17 @@ theorem reduced_degree [CharZero K] {P Q : MvPolynomial (Fin 2) K}
       ∃ g m n : ℕ, 0 < g ∧ P.totalDegree = g*m ∧
         (Q - Polynomial.aeval P B).totalDegree = g*n ∧
         m.Coprime n ∧ (m = 2 ∨ m = 3) ∧ ∃ k : ℕ, 0 < k ∧ 1+k*m ∣ n := by
-  sorry
+  have ht : Presents P a b := ⟨hd,x,y,he,hg⟩
+  have ha' := change_ground (AlgebraicClosure K) ha
+  have hb' := change_ground (AlgebraicClosure K) hb
+  have ht' := change_presents (AlgebraicClosure K) ht
+  have hp := excludes_linear (change_keller (AlgebraicClosure K) h) ha' hb' ht'
+  rw [change_degree] at hp
+  obtain ⟨B,hB,h₁,h₂⟩ := reduced_mate h hp
+  have h' := subtract_base h B
+  obtain ⟨g,m,n,hg',hm,hn,hc,hm',hn'⟩ := coprime_degrees h' h₂
+  refine ⟨B,hB,h₁,g,m,n,hg',hm,hn,hc,?_⟩
+  exact closed_case (change_keller (AlgebraicClosure K) h') ha' hb' ht'
+    ((change_degree _ _).trans hm) ((change_degree _ _).trans hn) hc hm' hn'
 
 end TruthMines.JacobianElliptic
