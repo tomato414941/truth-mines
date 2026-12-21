@@ -1185,4 +1185,42 @@ lemma ricci4_pullback_on {Φ : Vec4 → Vec4} {g : Sym2Field4} {U V : Set Vec4} 
   simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte,
     Finset.sum_mul]
 
+/-- In adapted horizon coordinates where `H = {x ∈ Ω | x 1 = 0}`, `det g(x) ≠ 0`, and row `0` of
+`g(x)` on `H` has the null-generator form `(0, g_{01}(x), 0, 0)` with `g_{01}(x) ≠ 0`, the level
+set `H` is an embedded smooth regular null hypersurface (`gradNormSq4 g (· 1) = 0`) to which
+`horizonGeneratorVec4 = ∂_v = e₀` is everywhere null normal (`K^♭ = g_{01} dx¹`). -/
+lemma embedded_null_hypersurface_coord1 {g : Sym2Field4} {Ω H : Set Vec4}
+    (hH_eq : H = {x ∈ Ω | x 1 = 0})
+    (hdet : ∀ x ∈ H, (g x).det ≠ 0)
+    (hrow0 : ∀ x ∈ H, g x 0 0 = 0 ∧ g x 0 1 ≠ 0 ∧ g x 0 2 = 0 ∧ g x 0 3 = 0) :
+    ∃ f : Vec4 → ℝ,
+      ContDiffOn ℝ (⊤ : ℕ∞) f Ω ∧
+      H = {x ∈ Ω | f x = 0} ∧
+      (∀ x ∈ H, ∃ μ : Fin 4, pderiv4 μ f x ≠ 0) ∧
+      (∀ x ∈ H, gradNormSq4 g f x = 0) ∧
+      (∀ x ∈ H, ∃ α : ℝ, α ≠ 0 ∧
+        ∀ ν : Fin 4,
+          (∑ μ : Fin 4, g x μ ν * horizonGeneratorVec4 x μ) = α * pderiv4 ν f x) := by
+  refine ⟨fun x : Vec4 => x 1, contDiffOn_coord4 1 Ω, hH_eq, ?_, ?_, ?_⟩
+  · intro x _
+    refine ⟨1, ?_⟩
+    rw [pderiv4_coord]
+    norm_num
+  · intro x hx
+    obtain ⟨h00, h01, h02, h03⟩ := hrow0 x hx
+    have hmul : g x * (g x)⁻¹ = 1 :=
+      Matrix.mul_nonsing_inv (g x) (isUnit_iff_ne_zero.mpr (hdet x hx))
+    have hprod01 : (g x * (g x)⁻¹) 0 1 = (1 : Matrix (Fin 4) (Fin 4) ℝ) 0 1 := by
+      rw [hmul]
+    simp only [Matrix.mul_apply, Fin.sum_univ_four, h00, h02, h03, zero_mul, zero_add, add_zero,
+      Matrix.one_apply, Fin.isValue, Fin.reduceEq, ↓reduceIte] at hprod01
+    have hinv11 : (g x)⁻¹ 1 1 = 0 := (mul_eq_zero.mp hprod01).resolve_left h01
+    unfold gradNormSq4
+    simp [pderiv4_coord, hinv11]
+  · intro x hx
+    obtain ⟨h00, h01, h02, h03⟩ := hrow0 x hx
+    refine ⟨g x 0 1, h01, fun ν => ?_⟩
+    unfold horizonGeneratorVec4
+    fin_cases ν <;> simp [pderiv4_coord, basisVec4_apply, h00, h02, h03]
+
 end TruthMines.BlackHoleUniqueness

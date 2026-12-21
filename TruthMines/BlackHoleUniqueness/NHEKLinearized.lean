@@ -865,12 +865,20 @@ lemma killingNorm4_horizonGeneratorVec4_nhekMetric4 (a₀ : ℝ) (x : Vec4) :
 
 /-- For every `a₀ > 0`, `nhekHorizon4 = {r = 0, |y| < 1}` is a degenerate (`κ = 0`) Killing
 horizon of `(nhekMetric4 a₀, ∂_v)` on `nhekDomain4`. -/
-theorem isDegenerateKillingHorizon4_nhekMetric4 (a₀ : ℝ) :
+theorem isDegenerateKillingHorizon4_nhekMetric4 {a₀ : ℝ} (ha₀ : 0 < a₀) :
     IsDegenerateKillingHorizon4 (nhekMetric4 a₀) horizonGeneratorVec4
       nhekDomain4 nhekHorizon4 := by
   refine
     { subset_domain := fun _ hx => hx.2
       nonempty_horizon := ⟨mkVec4 0 0 0 0, by simp [nhekHorizon4]⟩
+      embedded_null_hypersurface := by
+        refine embedded_null_hypersurface_coord1 ?_ ?_ ?_
+        · ext x; simp [nhekHorizon4, nhekDomain4, and_comm]
+        · intro x hx
+          exact ne_of_lt (isLorentzianMetric4_nhekMetric4 ha₀ x hx.2).det_neg
+        · intro x hx
+          have hgam : extKerrGamma0 a₀ (x 2) ≠ 0 := by unfold extKerrGamma0; positivity
+          simp [nhekMetric4, hx.1, hgam]
       killing := isKillingField4_horizonGeneratorVec4_nhekMetric4 a₀
       generator_nonvanishing := by
         intro x _ hzero

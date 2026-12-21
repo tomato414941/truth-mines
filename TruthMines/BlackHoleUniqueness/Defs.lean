@@ -149,14 +149,28 @@ def killingNorm4 (K : VecField4) (g : Sym2Field4) (x : Vec4) : ℝ :=
 def gradNormSq4 (g : Sym2Field4) (f : Vec4 → ℝ) (x : Vec4) : ℝ :=
   ∑ μ : Fin 4, ∑ ν : Fin 4, (g x)⁻¹ μ ν * pderiv4 μ f x * pderiv4 ν f x
 
-/-- A smooth hypersurface `H ⊆ Ω` is a degenerate (extremal, `κ = 0`) Killing horizon of `(g, K)`
-on `Ω` if `K` is a nowhere-vanishing Killing field on `H` whose norm `g(K, K)` vanishes to second
-order along `H` (`g(K, K)|_H = 0` and `d(g(K, K))|_H = 0`, equivalent to vanishing surface gravity
-`κ = 0`). -/
+/-- A smooth embedded null hypersurface `H ⊆ Ω` is a degenerate (extremal, `κ = 0`) Killing
+horizon of `(g, K)` on `Ω` if:
+1. `H = {x ∈ Ω | f(x) = 0}` is a nonempty smooth embedded regular level-set hypersurface of a
+   defining function `f ∈ C^∞(Ω)` with nowhere-vanishing gradient `df|_H ≠ 0`,
+2. `H` is a **null hypersurface** (`|∇f|_g²|_H = gradNormSq4 g f|_H = 0`),
+3. `K` is a nowhere-vanishing Killing vector field on `Ω` that is **null normal** (and hence
+   tangent) to `H` (`K^♭|_H = α df|_H` with `α(x) ≠ 0`, i.e.,
+   `∑ μ, g_{μν}(x) K^μ(x) = α(x) ∂_ν f(x)`), and
+4. `g(K, K)` vanishes to second order along `H` (`g(K, K)|_H = 0` and `d(g(K, K))|_H = 0`,
+   equivalent to vanishing surface gravity `κ = 0`). -/
 structure IsDegenerateKillingHorizon4
     (g : Sym2Field4) (K : VecField4) (Ω H : Set Vec4) : Prop where
   subset_domain : H ⊆ Ω
   nonempty_horizon : H.Nonempty
+  embedded_null_hypersurface :
+    ∃ f : Vec4 → ℝ,
+      ContDiffOn ℝ (⊤ : ℕ∞) f Ω ∧
+      H = {x ∈ Ω | f x = 0} ∧
+      (∀ x ∈ H, ∃ μ : Fin 4, pderiv4 μ f x ≠ 0) ∧
+      (∀ x ∈ H, gradNormSq4 g f x = 0) ∧
+      (∀ x ∈ H, ∃ α : ℝ, α ≠ 0 ∧
+        ∀ ν : Fin 4, (∑ μ : Fin 4, g x μ ν * K x μ) = α * pderiv4 ν f x)
   killing : IsKillingField4 K g Ω
   generator_nonvanishing : ∀ x ∈ H, K x ≠ 0
   null_on_horizon : ∀ x ∈ H, killingNorm4 K g x = 0
