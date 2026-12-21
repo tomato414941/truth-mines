@@ -15,7 +15,9 @@ noncomputable section
 open Filter MeasureTheory Set
 open scoped Topology ContDiff Manifold
 namespace TruthMines.Core.Analysis.HyperbolicPDE
-private theorem integrable_test_product {T : Set ℝ} (hT : IsOpen T) {η F : ℝ → ℝ}
+/-- A continuous field on the open time domain remains integrable after multiplication
+by a compact test supported in that domain. -/
+theorem integrable_test_product {T : Set ℝ} (hT : IsOpen T) {η F : ℝ → ℝ}
     (hη : Continuous η) (hc : HasCompactSupport η) (hs : tsupport η ⊆ T)
     (hF : ContinuousOn F T) : Integrable (η * F) := by
   apply Continuous.integrable_of_hasCompactSupport _ hc.mul_right
@@ -79,8 +81,7 @@ def IsSpacetimeWeakWaveOn (T : Set ℝ) (u v f : ℝ → M → ℝ) : Prop :=
 
 /-- Regularity of the primitive coefficient and solution contractions for passing from a
 spacetime test to a spatial slice. No tested PDE, integrated derivative or energy bound is a field. -/
-structure VariationalRegularityOn (T : Set ℝ) (u v b f : ℝ → M → ℝ) : Prop
-    extends WaveRegularityOn G T u v b where
+structure VariationalContinuityOn (T : Set ℝ) (u v b f : ℝ → M → ℝ) : Prop where
   mass_cont : ContinuousOn (Function.uncurry G.mass) (T ×ˢ Set.univ)
   massRate_cont : ContinuousOn (Function.uncurry (massRate G)) (T ×ˢ Set.univ)
   velocity_cont : ContinuousOn (Function.uncurry v) (T ×ˢ Set.univ)
@@ -90,7 +91,14 @@ structure VariationalRegularityOn (T : Set ℝ) (u v b f : ℝ → M → ℝ) : 
     ContinuousOn (fun p : ℝ × M =>
       G.form p.1 p.2 (spatialD I (u p.1) p.2) (spatialD I φ p.2)) (T ×ˢ Set.univ)
 
-private theorem continuousOn_compact_spatial_integral {X : Type*} [TopologicalSpace X]
+/-- Kinematic wave regularity and continuity of primitive variational contractions.
+The latter is separate so classical solutions can supply the former from joint C². -/
+structure VariationalRegularityOn (T : Set ℝ) (u v b f : ℝ → M → ℝ) : Prop
+    extends WaveRegularityOn G T u v b, VariationalContinuityOn G T u v b f
+
+/-- A jointly continuous scalar integrand on a compact finite-measure slice gives a
+continuous spatial integral on the parameter domain. -/
+theorem continuousOn_compact_spatial_integral {X : Type*} [TopologicalSpace X]
     [MeasurableSpace X] [BorelSpace X] [CompactSpace X] (μ : Measure X) [IsFiniteMeasure μ]
     {T : Set ℝ} {F : ℝ → X → ℝ} (hF : ContinuousOn (Function.uncurry F) (T ×ˢ Set.univ)) :
     ContinuousOn (fun t => ∫ x, F t x ∂μ) T :=

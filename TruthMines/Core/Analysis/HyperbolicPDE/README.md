@@ -49,22 +49,44 @@ not a density claim about all test functions or a low-regularity existence theor
 
 ## Integration with the geometry side
 
-The common interface is in [the paired geometry PR #1005](https://github.com/tomato414941/truth-mines/pull/1005).
-On a normal (zero-shift) foliation, let `N` be the lapse and `ν` the spatial volume density
-relative to `μ`. On vector `w` and covector `ξ` the intended specialization is
+`NormalSlice.lean` imports the shared [Lorentzian metric](https://github.com/tomato414941/truth-mines/pull/1005).
+For a smooth orthogonal spacelike slice family it derives the inverse of the induced spatial
+metric from strict positivity. Write `N` for the proper-time speed (lapse) and `ν` for the
+spatial volume factor relative to a reference **metric**. For every basis of the spatial
+tangent space, the formal proof gives `ν² |det h_ref| = |det h_t|`, where the Gram matrices
+are those of the actual pulled-back metrics. Both coefficients are intrinsic:
 
 ```text
-G.mass t x = ν(t,x)/N(t,x)
-G.form t x (g.sliceFlat J (ι t) x w) ξ = (N(t,x) ν(t,x)) ξ(w).
+ρ = ν / N,      A(flat(w), ξ) = (N ν) ξ(w).
 ```
 
-Here `g` is the other module's `LorentzianMetric`; `sliceFlat` pulls it back by Mathlib's
-actual `mfderiv` of the spatial embedding. The two lines have been type-checked against the
-geometry module and our coefficient type. The coefficient-level variational proof needs no
-second Lorentzian metric, duplicate cotangent bundle, or independently postulated connection.
-This module does not claim a shift-dependent formula or quasilinear local existence.
+`NormalAction.lean` starts instead from stationarity of the **spacetime metric action**.
+The formal metric dual of a time/spatial covector is an actual spacetime tangent vector;
+duality is proved on all temporal-plus-spatial directions. Its metric contraction times
+`N ν` is exactly `−ρ τ σ + A(ξ,ζ)`. Differentiating the actual product test gives its
+time and spatial components, not postulated factors. Thus
+`stationary_wave_energy_balance` derives the energy law from vanishing of the first
+variation of the Lorentzian metric action, with the physical source weighted by `N ν`.
+No slice equation or coefficient-level weak equation is assumed in this specialization.
 
-Kernel-checked integration code is available [at the two-PR integration commit](https://github.com/autonomy414941/truth-mines/blob/0f696f7fa94e48be7d9c642c9ec155174f494134/TruthMines/Core/Analysis/HyperbolicPDE/NormalSlice.lean). It constructs the intrinsic lowering isomorphism from strict spacelikeness, the lapse from the proper-time speed, and the relative volume factor as the square root of the absolute determinant of the current spatial metric relative to the reference metric. It proves the temporal/spatial block decomposition and instantiates the two wave-energy theorems. The canonical reference-slice volume and the equivalence to a covariant spacetime differential operator are not part of that coefficient theorem.
+The fixed reference integration measure is explicit. When it is the reference slice
+volume, `N ν` is the spacetime volume factor relative to that measure and Lebesgue time.
+For any other finite Borel measure this is a weighted variational equation; it need
+not equal the canonical d'Alembertian. This package does not construct a canonical
+reference Borel measure from charts, infer all solution-jet regularity from a second-order
+covariant PDE, or claim a nonzero-shift formula or quasilinear local existence.
+
+## Classical solution regularity
+
+On a boundaryless slice, `SmoothWave.lean` derives the full kinematic jet from the
+ordinary joint C² condition on the open time cylinder. Velocity and acceleration are
+the actual successive time derivatives; the spatial derivative of velocity is the
+time derivative of the spatial differential by symmetry of the second Fréchet
+derivative in the actual manifold chart. The local interchange also works at interior
+points of manifolds with boundary. The geometric theorem
+`classical_stationary_wave_energy_balance` therefore needs no separate velocity,
+acceleration, or mixed-derivative assumption. Coefficient derivatives and scalar
+contraction continuity remain explicit analytic hypotheses.
 
 ## Literature and related Lean work
 
