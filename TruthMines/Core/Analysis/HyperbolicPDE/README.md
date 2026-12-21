@@ -136,3 +136,12 @@ so no singular distance function at a cone vertex is claimed.
 C. Bär, N. Ginoux and F. Pfäffle, [*Wave equations on Lorentzian manifolds and quantization*](https://arxiv.org/abs/0806.1036),
 Theorem 3.2.11, give the broader existence, uniqueness and causal-support theorem.
 For the flat Euclidean result in Lean, compare [PDEAtlas, §7.2](https://lean-dojo.github.io/PDEAtlas/Hyperbolic-Equations/Transport-and-Classical-Waves/).
+
+### Variational Cauchy interface (in progress)
+
+`VariationalCauchy.lean` specifies the all-data bounded solution operator for the
+nonautonomous variational wave equation. The pivot momentum and spatial energy act on
+different Hilbert spaces. `CauchyPrimitive.lean` proves the integrated forward time-primitive
+identity and its bulk lower bound, without positing a solution. Existence and uniqueness
+are not yet proved. See Lions–Magenes I, Ch. III, §8, and Gerken–Grützner,
+[*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), Lemma 2.1.
