@@ -1,14 +1,16 @@
 module
 
 public import TruthMines.VacuumApparentHorizonPenrose.HorizonArea
+public import TruthMines.VacuumApparentHorizonPenrose.IntervalQueries
+public import TruthMines.VacuumApparentHorizonPenrose.SelectedEnd
 
 /-!
 # A vacuum counterexample to the future-only apparent-horizon Penrose inequality
 
-The two numerical premises below are discharged by the independent interval
-verifier in `certificates/vacuum-apparent-horizon-penrose`. The reduction in
-Lean includes the vacuum constraints, both asymptotic ends, the ADM limits,
-smooth existence at both poles, global outermostness and the area comparison.
+The single numerical premise is discharged by the independent interval
+verifier in `certificates/vacuum-apparent-horizon-penrose`. The Lean proof
+includes propagation through signed polynomial segments, the vacuum constraints,
+both asymptotic ends, the ADM limits, smooth existence at both poles, global outermostness and the area comparison.
 See the certificate documentation for the mathematical bridge to the verifier.
 
 The external target is the pure vacuum case of Mars (2009), §3, equation (23),
@@ -32,26 +34,32 @@ namespace TruthMines.VacuumApparentHorizonPenrose
 open TruthMines.VacuumTrappedSurfaces
 
 
-/-- Both the global defining-function region and the more general local
-    boundary formulation give the same outermost surface. -/
+/-- The chosen-end convention, the global defining-function definition and
+    the larger class allowing local inward supports give the same frontier. -/
 theorem exists_vacuum_counterexample_with_local_frontier
-    (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds) :
+    (certificate : VacuumIntervalCertificate) :
     ∃ (g k : Sym2Field3) (m_ADM : ℝ) (S_H : BoundingSurfaceP3),
       0 < m_ADM ∧
       IsCompleteTwoEndedAFVacuumData3 g k m_ADM 0 m_ADM ∧
       ContDiffOn ℝ (⊤ : ℕ∞) S_H.definingFn puncturedSpace3 ∧
       IsOutermostFutureMOTSP3 g k S_H ∧
+      IsPathConnected S_H.carrier ∧
+      SelectedEndRegion g k (closedSide S_H) ∧
+      selectedTrappedRegion g k = closedSide S_H ∧
+      S_H.carrier = puncturedSpace3 ∩ frontier (selectedTrappedRegion g k) ∧
       localTrappedRegion g k = closedSide S_H ∧
       S_H.carrier = puncturedSpace3 ∩ frontier (localTrappedRegion g k) ∧
       (∀ x ∈ S_H.carrier, 0 < surfaceTrace3 g k S_H.definingFn x) ∧
       (∀ x ∈ S_H.carrier,
         meanCurvature3 g S_H.definingFn x - surfaceTrace3 g k S_H.definingFn x < 0) ∧
       16 * Real.pi * m_ADM ^ 2 < riemannianSurfaceAreaP3 g S_H := by
+  obtain ⟨hc,hg⟩ := certificate.sound
   obtain ⟨f,hf⟩ := exists_ax_graph hc hg
   obtain ⟨hmots,hregion,hfront⟩ := hf.outermost hc hg
+  obtain ⟨hp,hs,ht,hb⟩ := hf.selected hc hg
   refine ⟨axMetric,axTensor,axADM,hf.surface hc,(axADM_pos_and_bound hc).1,
-    ax_isCompleteTwoEndedAFVacuumData3 hc,hf.smooth_level hc,hmots,hregion,hfront,
-    hf.trace_pos hc hg,?_,hf.area_gt hc⟩
+    ax_isCompleteTwoEndedAFVacuumData3 hc,hf.smooth_level hc,hmots,hp,hs,ht,hb,
+    hregion,hfront,hf.trace_pos hc hg,?_,hf.area_gt hc⟩
   intro x hx
   have he := hmots.is_mots x hx
   unfold futureOuterExpansion3 at he
@@ -60,9 +68,9 @@ theorem exists_vacuum_counterexample_with_local_frontier
   linarith
 
 /-- Reduction of the two-ended, zero-momentum, positive-trace counterexample
-    to the compact ODE and graph interval bounds. -/
+    to an interval certificate consisting of two finite polynomial chains. -/
 theorem exists_pure_vacuum_outermost_mots_violating_penrose_inequality
-    (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds) :
+    (certificate : VacuumIntervalCertificate) :
     ∃ (g k : Sym2Field3) (m_ADM : ℝ) (S_H : BoundingSurfaceP3),
       0 < m_ADM ∧
       IsCompleteTwoEndedAFVacuumData3 g k m_ADM 0 m_ADM ∧
@@ -72,8 +80,8 @@ theorem exists_pure_vacuum_outermost_mots_violating_penrose_inequality
       (∀ x ∈ S_H.carrier,
         meanCurvature3 g S_H.definingFn x - surfaceTrace3 g k S_H.definingFn x < 0) ∧
       16 * Real.pi * m_ADM ^ 2 < riemannianSurfaceAreaP3 g S_H := by
-  obtain ⟨g,k,m,S,hm,hd,hs,ho,_,_,ht,hn,ha⟩ :=
-    exists_vacuum_counterexample_with_local_frontier hc hg
+  obtain ⟨g,k,m,S,hm,hd,hs,ho,_,_,_,_,_,_,ht,hn,ha⟩ :=
+    exists_vacuum_counterexample_with_local_frontier certificate
   exact ⟨g,k,m,S,hm,hd,hs,ho,ht,hn,ha⟩
 
 /-- Future-only apparent-horizon inequality with nonnegative surface trace
@@ -87,11 +95,11 @@ def PureVacuumOutermostMOTSPenroseInequality : Prop :=
 
 /-- Under the same certified numerical obligations, the future-only inequality fails. -/
 theorem pure_vacuum_apparent_horizon_penrose_conjecture_false
-    (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds) :
+    (certificate : VacuumIntervalCertificate) :
     ¬ PureVacuumOutermostMOTSPenroseInequality := by
   intro hConj
   obtain ⟨g, k, m_ADM, S_H, hm_pos, hData, _, hMOTS, hTrPos, _, hAreaGt⟩ :=
-    exists_pure_vacuum_outermost_mots_violating_penrose_inequality hc hg
+    exists_pure_vacuum_outermost_mots_violating_penrose_inequality certificate
   have hTrNonneg : ∀ x ∈ S_H.carrier, 0 ≤ surfaceTrace3 g k S_H.definingFn x :=
     fun x hx => le_of_lt (hTrPos x hx)
   have hLe : Real.sqrt (riemannianSurfaceAreaP3 g S_H / (16 * Real.pi)) ≤ m_ADM :=

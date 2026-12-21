@@ -1,27 +1,46 @@
 schema_version = 1
 family = "vacuum-apparent-horizon-penrose"
-description = "Validated interval enclosures for the two-ended vacuum initial data and its future marginally outer trapped surface."
+description = "Validated polynomial tubes for vacuum initial data and a future marginally outer trapped surface."
 
 [[claims]]
 id = "vacuum-mots-core-and-profile"
-summary = "Bound the clamped trajectory on [-3,7/2], both invariant-tube entries, the round barrier, and the residual and slopes for the smooth horizon graph."
+summary = "Construct the two chains in VacuumIntervalCertificate and check all local defects, signed Jacobian bounds, face inequalities, and core and graph queries."
 tier = "standard"
 lean_reduction = [
-  "TruthMines.VacuumApparentHorizonPenrose.AxisymmetricVacuumODE.AxisymmetricCoreBounds",
-  "TruthMines.VacuumApparentHorizonPenrose.GraphBounds.AxisymmetricGraphBounds",
+  "TruthMines.VacuumApparentHorizonPenrose.PolynomialEnclosure.Enclosure.Covered.sound",
+  "TruthMines.VacuumApparentHorizonPenrose.IntervalQueries.VacuumIntervalCertificate",
   "TruthMines.VacuumApparentHorizonPenrose.Main.exists_pure_vacuum_outermost_mots_violating_penrose_inequality",
 ]
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "4fee0ddd80aa248b3627893752fb5a0083e76b110fa67d607194ee7d2d47bd7a"
+sha256 = "4ee78b194c19575b5b3cab29ff36df48841673c99dd339939cfb4cd75b62cada"
+
+[[claims.inputs]]
+path = "dyadic.py"
+sha256 = "69a54833253da565d4b262e024ab7aa986362fdf65143cf253a646282b8ad699"
 
 [[claims.checks]]
-name = "enclose-trajectory-and-graph"
+name = "validate-with-arb"
 kind = "positive"
 argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py"]
 timeout_seconds = 180
-expect_stdout_contains = ["accepted segments -1", "accepted segments 1", "Certified compact trajectory, tail entries, spherical barrier and graph bounds."]
+expect_stdout_contains = ["accepted segments -1", "maximum seed residual bound", "accepted segments 1", "Certified compact trajectory, tail entries, spherical barrier and graph bounds."]
+
+[[claims.checks]]
+name = "validate-with-integer-intervals"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "--dyadic"]
+timeout_seconds = 600
+expect_stdout_contains = ["accepted segments -1", "maximum seed residual bound", "accepted segments 1", "Certified compact trajectory, tail entries, spherical barrier and graph bounds."]
+
+[[claims.checks]]
+name = "reject-invalid-end-radius"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "--tamper-face"]
+timeout_seconds = 180
+expect_exit = 1
+expect_stderr_contains = ["Verification failed: affine face margin"]
 
 [[claims.checks]]
 name = "reject-overclaimed-mass"

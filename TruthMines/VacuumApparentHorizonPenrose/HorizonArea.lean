@@ -30,7 +30,7 @@ private lemma ax_projection_factor (hc : AxisymmetricCoreBounds) :
     apply intervalIntegral.integral_mono_on (by norm_num) (hc0.intervalIntegrable _ _)
       intervalIntegrable_const
     intro s hs
-    exact inv_anti₀ (by norm_num) (hc.horizon_band_r s hs).1
+    exact inv_anti₀ (by norm_num) (hc.horizon_band_r s hs)
   rw [intervalIntegral.integral_const, smul_eq_mul] at hle
   exact le_trans (by linarith) (Real.add_one_le_exp _)
 
@@ -40,7 +40,7 @@ theorem SolvesAxGraph.area_lower {f : ℝ → ℝ} (hf : SolvesAxGraph f)
       riemannianSurfaceAreaP3 axMetric (hf.surface hc) := by
   have h := riemannianSurfaceAreaP3_axisymmetric_lower_bound axCScale_pos
     (show (0 : ℝ) < 395 / 1000 by norm_num) (ax_admissible hc) hf.c2 hf.bounds
-    (fun ρ hρ => (hc.horizon_band_r ρ hρ).1)
+    (fun ρ hρ => hc.horizon_band_r ρ hρ)
   refine le_trans ?_ h
   calc
     _ = 4 * Real.pi * (395 / 1000) ^ 2 * (387 / 395) := by ring

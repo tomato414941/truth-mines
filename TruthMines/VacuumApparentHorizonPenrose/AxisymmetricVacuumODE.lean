@@ -1334,32 +1334,7 @@ structure AxisymmetricCoreBounds : Prop where
     (1 / 10000) / axR (-3) < 2 / 5
   round_sphere_core : ∀ ρ ∈ Icc (-2 / 5 : ℝ) (7 / 2),
     1 / 50 ≤ 2 * axRp ρ / axR ρ + axQ0 ρ + min 0 (axD ρ)
-  horizon_shell : ∀ ρ ∈ Icc (-419 / 1000 : ℝ) (-395 / 1000),
-    (387 / 1000 ≤ axR ρ ∧ axR ρ ≤ 405 / 1000) ∧
-    (-70 / 100 ≤ axRp ρ ∧ axRp ρ ≤ -63 / 100) ∧
-    (49 / 1000 ≤ axD ρ ∧ axD ρ ≤ 75 / 1000) ∧
-    (305 / 100 ≤ axQ0 ρ ∧ axQ0 ρ ≤ 366 / 100) ∧
-    (234 / 100 ≤ axB ρ ∧ axB ρ ≤ 256 / 100)
-  horizon_band_r : ∀ ρ ∈ Icc (-411 / 1000 : ℝ) (-407 / 1000),
-    395 / 1000 ≤ axR ρ ∧ axR ρ ≤ 399 / 1000
-  shoot_lo_G :
-    -437 / 100000 ≤
-      2 * axRp (-41 / 100) * axR (-41 / 100) +
-        (axR (-41 / 100)) ^ 2 * axQ0 (-41 / 100) ∧
-    2 * axRp (-41 / 100) * axR (-41 / 100) +
-      (axR (-41 / 100)) ^ 2 * axQ0 (-41 / 100) ≤ -435 / 100000
-  shoot_lo_beta :
-    910 / 100000 ≤ (axR (-41 / 100)) ^ 2 * axD (-41 / 100) ∧
-    (axR (-41 / 100)) ^ 2 * axD (-41 / 100) ≤ 912 / 100000
-  shoot_hi_G :
-    -341 / 100000 ≤
-      2 * axRp (-409 / 1000) * axR (-409 / 1000) +
-        (axR (-409 / 1000)) ^ 2 * axQ0 (-409 / 1000) ∧
-    2 * axRp (-409 / 1000) * axR (-409 / 1000) +
-      (axR (-409 / 1000)) ^ 2 * axQ0 (-409 / 1000) ≤ -339 / 100000
-  shoot_hi_beta :
-    922 / 100000 ≤ (axR (-409 / 1000)) ^ 2 * axD (-409 / 1000) ∧
-    (axR (-409 / 1000)) ^ 2 * axD (-409 / 1000) ≤ 924 / 100000
+  horizon_band_r : ∀ ρ ∈ Icc (-411 / 1000 : ℝ) (-407 / 1000), 395 / 1000 ≤ axR ρ
 
 /-- Pointwise component projection of `hasDerivAt_axState_unclamped`. -/
 private lemma hasDerivAt_axComponents_unclamped {ρ : ℝ}
