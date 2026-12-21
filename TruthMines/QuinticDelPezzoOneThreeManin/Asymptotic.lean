@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import TruthMines.QuinticDelPezzoOneThreeManin.EulerProduct
+public import TruthMines.QuinticDelPezzoOneThreeManin.LatticeSieve
 public import TruthMines.QuinticDelPezzoOneThreeManin.RealDensity
 public import TruthMines.QuinticDelPezzoOneThreeManin.Torsor
 
@@ -47,15 +48,15 @@ theorem peyreConstant_pos {c : CubicCoeffs} (hc : NoRatRoot c) :
   unfold peyreConstant alphaPeyre
   exact mul_pos (mul_pos (by norm_num) (tauInfty_pos hc)) (eulerProductAdic_pos hc)
 
-/-- **[WIP target] Quantitative Manin–Peyre asymptotic with `O_c(B (log B) log log B)` error term**:
+/-- **Quantitative Manin–Peyre asymptotic with `O_c(B (log B) log log B)` error term**:
 For every binary cubic coefficient triple `c` with `NoRatRoot c`, there exists `C > 0` such that
 for all `B ≥ 16`,
 `|#(openPoints c B) - peyreConstant c · B · (log B)²| ≤ C · B · (log B) · log (log B)`. -/
 theorem manin_peyre_error {c : CubicCoeffs} (hc : NoRatRoot c) :
     ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 16 ≤ B →
       |(#(openPoints c B) : ℝ) - peyreConstant c * B * (Real.log B) ^ 2| ≤
-        C * B * Real.log B * Real.log (Real.log B) := by
-  sorry
+        C * B * Real.log B * Real.log (Real.log B) :=
+  manin_peyre_error_all hc
 
 /-- **Manin–Peyre Conjecture for non-split `(1, 3)` smooth quintic del Pezzo surfaces**:
 For every binary cubic coefficient triple `c` with `NoRatRoot c`,
