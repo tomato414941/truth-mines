@@ -54,12 +54,14 @@ A recurrence over consecutive prefixes, with an error term for the other
 leader positions, gives the inequality in `PrefixCheck`.
 
 [Checks.lean](Checks.lean) spells out the finite-dimensional obligation.
-The planned independent verifier subdivides the two-dimensional frequency
+The [independent verifier](../../../certificates/randomized-metric-distortion-three-types/Verification.md) subdivides the two-dimensional frequency
 simplex, using positive definite matrices plus nonnegative multiples of
 products of linear constraints. It checks every mixed coefficient of
 the interpolation in integer arithmetic. Only a small neighborhood of
-the sharp pure singleton parameters survives. Here the leader inequalities
-and the two-level moment comparison absorb the extra pair terms directly.
+the sharp pure singleton parameters survives. Here the [leader inequalities](Leaders.lean)
+and the [two-level moment comparison](Absorb.lean) absorb the extra pair terms
+directly. [Near.lean](Near.lean) proves that no such system satisfies the
+certificate hypotheses and the actual distortion inequalities at once.
 
 ## Lower bound strategy
 

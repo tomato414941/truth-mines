@@ -32,7 +32,7 @@ abbrev Slot := I → I → Bool
 
 def ref : ℝ := 0.556317685
 
-def mark (p : Prop) [Decidable p] : ℝ := if p then 1 else 0
+def mark (p : Prop) : ℝ := if p then 1 else 0
 
 def Allowed (O : I → I → ℕ) (s : Slot) : Prop :=
   (∀ v, s v v = true) ∧ (∀ v i j, O v i ≤ O v j → s v j = true → s v i = true) ∧
