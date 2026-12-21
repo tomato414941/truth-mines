@@ -8,7 +8,7 @@ public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Rectangle
 
 /-! # Hecke's level-one converse theorem
 
-The target starts with Dirichlet coefficients and a completed function.
+The theorem in `HeckeConverse.Theorem` starts with Dirichlet coefficients and a completed function.
 There is no modularity, imaginary-axis inversion, or contour-shift axiom in
 its hypotheses. This is the holomorphic cuspidal level-one theorem, not a
 general converse theorem for twisted GL(2) or GL(3) L-functions.
@@ -39,7 +39,7 @@ def BoundedVerticalStrips (L : ℂ → ℂ) : Prop :=
 def fourierTerm (a : ℕ → ℂ) (τ : ℍ) (n : ℕ) : ℂ :=
   a n * Function.Periodic.qParam 1 (τ : ℂ) ^ n
 
-/-- Exact draft target: Hecke's entire cuspidal converse theorem at full level. -/
+/-- Exact statement of Hecke's entire cuspidal converse theorem at full level. -/
 def LevelOneConverse : Prop :=
   ∀ (k : ℕ), 0 < k → Even k → ∀ (a : ℕ → ℂ), a 0 = 0 → PolynomialGrowth a →
     ∀ (L : ℂ → ℂ), Differentiable ℂ L → BoundedVerticalStrips L →
@@ -47,8 +47,8 @@ def LevelOneConverse : Prop :=
     (∀ s : ℂ, L s = Complex.I ^ k * L ((k : ℂ) - s)) →
     ∃ f : CuspForm 𝒮ℒ (k : ℤ), ∀ τ : ℍ, HasSum (fourierTerm a τ) (f τ)
 
-/-- The bounded-strip contour kernel; centering at half the weight makes its
-Gaussian factor invariant under reflection of the completed functional equation. -/
+/-- The bounded-strip contour kernel. A real center is permitted; the infinite-line
+shift uses center zero and removes the Gaussian before any functional-equation reflection. -/
 def stripKernel (ε c t : ℝ) (s : ℂ) : ℂ :=
   Complex.exp ((ε : ℂ) * (s - c) ^ 2 - t * s)
 
