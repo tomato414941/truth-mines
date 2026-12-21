@@ -145,5 +145,9 @@ different Hilbert spaces. `CauchyPrimitive.lean` proves the integrated forward t
 identity and its bulk lower bound, without positing a solution. `CauchyCoercivity.lean`
 integrates that lower bound for every terminal-zero C¹ path; `CauchyTrajectory.lean`
 constructs the closed Hilbert trajectory graph and identifies its projected test vector
-with the actual weak mass and stiffness integrals. Existence and uniqueness are not yet proved. See Lions–Magenes I, Ch. III, §8, and Gerken–Grützner,
-[*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), Lemma 2.1.
+with the actual weak mass and stiffness integrals. Existence and uniqueness are not yet proved.
+The geometric specialization must establish uniform coefficient bounds and identify the
+separated interior tests in `SpacetimeWeak.lean`; pointwise positivity alone is not sufficient.
+Lions–Magenes I, Ch. III, §8 treats fixed inertia. Gerken–Grützner,
+[*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), §2, treat varying
+inertia on a separable energy space. The stated target does not assume separability.
