@@ -1,10 +1,10 @@
 # Marked reconstruction for bipartite four- and six-link 3-manifolds
 
-[Main.lean](Main.lean) proves the proposition in [Statements.lean](Statements.lean): let (S)
+[Main.lean](Main.lean) proves the proposition in [Statements.lean](Statements.lean): let $S$
 be a finite closed connected genuine combinatorial 3-manifold in which every edge belongs to
 four or six tetrahedra and the facet-ridge graph is bipartite. Given any finite closed connected
-genuine combinatorial 3-manifold (K), every specified isomorphism from the facet-ridge graph of
-(S) to that of (K) is induced by exactly one simplicial isomorphism (S \to K).
+genuine combinatorial 3-manifold $K$, every specified isomorphism from the facet-ridge graph of
+$S$ to that of $K$ is induced by exactly one simplicial isomorphism $S \to K$.
 There is no edge-degree, bipartiteness, shellability, orientability, or homology assumption on
 the comparator.
 
@@ -23,7 +23,7 @@ For a source edge, call the intersection of the images of its incident tetrahedr
 *carrier*. A source edge link maps to a chordless cycle. The carrier has at most two
 vertices; if it has two, the marked cycle exhausts the target edge link
 ([MarkedCycles.lean](MarkedCycles.lean), [EndpointPropagation.lean](EndpointPropagation.lean)).
-A four-cycle always has a two-vertex carrier. If all edges are so recovered, the canonical
+A marked four-link edge always has a two-vertex carrier. If all edges are so recovered, the canonical
 corner maps agree across ridges and yield the unique marked lift
 ([EdgeTransport.lean](EdgeTransport.lean), [CornerGluing.lean](CornerGluing.lean)).
 
@@ -68,20 +68,20 @@ then gives the required bipartition. This explains the sphere application of the
 combinatorial theorem; the unrestricted Kalai conjecture is not claimed.
 
 The source class also contains nonspheres, relevant to Ceballos–Doolittle's Question 7.2.
-For an explicit family, subdivide each unit cube in (\mathbb R^3) into the six tetrahedra
+For an explicit family, subdivide each unit cube in $\mathbb R^3$ into the six tetrahedra
 given by the six orders of the three coordinate steps from its lower to its upper corner.
 Take the periodic quotient by any three even coordinate periods at least four. This
 is a genuine triangulation of the 3-torus: simplices sharing a quotient vertex can be
 lifted to that vertex, and their other lifts there are unique because their coordinate
-offsets are in ({-1,0,1}). For an edge whose step set has size (k), any incident
+offsets are in $\{-1,0,1\}$. For an edge whose step set has size $k$, any incident
 tetrahedron has a prefix consisting of some subset of the remaining steps, then the
-(k) steps of the edge, then the rest. Summing the permutations gives (k!(4-k)!)
-incident tetrahedra, hence degrees (6,4,6) for (k=1,2,3). The parity of the cube
+$k$ steps of the edge, then the rest. Summing the permutations gives $k!(4-k)!$
+incident tetrahedra, hence degrees $6,4,6$ for $k=1,2,3$. The parity of the cube
 anchor coordinate sum plus the permutation parity is a coloring of the dual: inside
 a cube the order changes by an adjacent transposition, while across cube faces the
 anchor parity changes and the order changes by an even cyclic shift. This example
 and the sphere specialization explain the scope; the Lean headline is the
-(4/6)-link bipartite marked theorem, not a classification of manifolds with
+$4/6$-link bipartite marked theorem, not a classification of manifolds with
 reconstructible triangulations.
 
 With longer edge links, an empty carrier need not have the rolling six-label form,
