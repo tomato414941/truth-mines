@@ -1,4 +1,5 @@
 import Mathlib.Data.Fintype.Prod
+import Mathlib.Tactic.FinCases
 import TruthMines.CaccettaHaggkvistGirth.RootedDeficit
 
 /-!
@@ -592,6 +593,466 @@ theorem residual_sends_to_absorbing_pair {S : Finset V} {q₀ q₁ x : V}
     D.Adj x q₀ ∨ D.Adj x q₁ := by
   by_contra! h
   exact hmax x hx ⟨hn₀,h0x,h.1⟩ ⟨hn₁,h1x,h.2⟩
+
+/-- Any two or more first-layer rows with pairwise disjoint internal parts
+at a deficient root have a common strict-second-layer child. -/
+theorem common_child_of_packed_rows (hf : ¬ D.HasCycleAtMost 4) {d k : ℕ}
+    (hm : D.HasMinOutDegree d) {a : V}
+    (hb : (D.outNeighbors a ∪ D.strictSecondOut a).card < 2*d) (hk : 0 < k)
+    (f : Fin (k+1) → V) (ha : ∀ i, D.Adj a (f i))
+    (hpair : ∀ i j, i ≠ j → Disjoint (D.outNeighbors (f i) ∩ D.outNeighbors a)
+      (D.outNeighbors (f j) ∩ D.outNeighbors a)) :
+    ∃ w ∈ D.strictSecondOut a, ∀ i, D.Adj (f i) w := by
+  classical
+  let S := D.outNeighbors a
+  let A := D.strictSecondOut a
+  let s := d - A.card
+  let e := S.card - d
+  have hdis : Disjoint S A := by
+    apply Finset.disjoint_left.mpr
+    exact fun x h h' => (mem_strictSecondOut.mp h').2.2 (mem_outNeighbors.mp h)
+  have hball : S.card + A.card < 2*d := by
+    rw [← Finset.card_union_of_disjoint hdis]
+    exact hb
+  have hmA : d ≤ S.card := hm a
+  have hroot : S.card = d + e := by dsimp [e]; omega
+  have hdef : A.card + s = d := by dsimp [s]; omega
+  have hs : e < s := by omega
+  have wu (T : Finset V) : mass (fun _ : V => 1) T = T.card := by simp [mass]
+  have h3 : D.Is3Free := fun h => hf (h.mono (by decide))
+  have hw := packed_common_children_arbitrary_root (fun _ : V => 1) f ha
+    (fun i => h3.not_adj_symm (ha i)) (fun i => by rw [wu]; exact hm (f i))
+    (by rw [wu]; exact hroot) (by rw [wu]; exact hdef) hpair
+  let U := A.filter (fun c => D.missedParentCount f c = 0)
+  let P := Finset.univ.biUnion (fun i => D.outNeighbors (f i) ∩ S)
+  change mass (fun _ : V => 1) (S \ P) + k*s +
+    mass (fun _ : V => 1) (A.filter fun c => 2 ≤ D.missedParentCount f c) +
+    mass (fun _ : V => 1) (A.filter fun c => 3 ≤ D.missedParentCount f c) ≤
+      mass (fun _ : V => 1) U + e at hw
+  simp only [wu] at hw
+  have hs' : s ≤ k*s := by
+    simpa only [Nat.one_mul] using Nat.mul_le_mul_right s (show 1 ≤ k by omega)
+  have hpos : 0 < U.card := by omega
+  obtain ⟨w,hw⟩ := Finset.card_pos.mp hpos
+  have hc := Finset.mem_filter.mp hw
+  exact ⟨w,hc.1,(missedParentCount_eq_zero_iff D f w).mp hc.2⟩
+
+/-- A packed family as above cannot absorb every vertex outside the strict
+second layer in distance two. This combines the arbitrary-root counting
+inequality with the ambient minimum-outdegree hypothesis. -/
+theorem no_packed_exterior_absorbing_family (hf : ¬ D.HasCycleAtMost 4) {d k : ℕ}
+    (hm : D.HasMinOutDegree d) {a : V}
+    (hb : (D.outNeighbors a ∪ D.strictSecondOut a).card < 2*d) (hk : 0 < k)
+    (f : Fin (k+1) → V) (ha : ∀ i, D.Adj a (f i))
+    (hpair : ∀ i j, i ≠ j → Disjoint (D.outNeighbors (f i) ∩ D.outNeighbors a)
+      (D.outNeighbors (f j) ∩ D.outNeighbors a))
+    (hcover : ∀ v, v ∉ D.strictSecondOut a → ∃ i, v = f i ∨ D.reachesInTwo v (f i)) :
+    False := by
+  classical
+  obtain ⟨w,hw,hparents⟩ := common_child_of_packed_rows hf hm hb hk f ha hpair
+  have h3 : D.Is3Free := fun h => hf (h.mono (by decide))
+  have hs : D.outNeighbors w ⊆ D.strictSecondOut a := by
+    intro v hv
+    have hwv := mem_outNeighbors.mp hv
+    by_contra hv'
+    obtain ⟨i,hi⟩ := hcover v hv'
+    rcases hi with h | h | ⟨u,hvu,hui⟩
+    · subst v
+      exact h3.not_adj_symm (hparents i) hwv
+    · exact h3.not_triangle (hparents i) hwv h
+    · exact forbidden_four_walk hf (hparents i) hwv hvu hui
+  have hA : d ≤ (D.strictSecondOut a).card := (hm w).trans (Finset.card_le_card hs)
+  have hS : d ≤ (D.outNeighbors a).card := hm a
+  have hdis : Disjoint (D.outNeighbors a) (D.strictSecondOut a) := by
+    apply Finset.disjoint_left.mpr
+    exact fun x h h' => (mem_strictSecondOut.mp h').2.2 (mem_outNeighbors.mp h)
+  rw [Finset.card_union_of_disjoint hdis] at hb
+  omega
+
+/-- No independent first-layer triple can reach a common strict-second
+vertex in positive distance at most two at a saturated root. -/
+theorem independent_triple_has_no_common_second (hf : ¬ D.HasCycleAtMost 4)
+    (hs : D.fourSaturated) (hi : D.noIndependentFour) {a x y z w : V}
+    (hx : D.Adj a x) (hy : D.Adj a y) (hz : D.Adj a z)
+    (hxy : D.nonAdjacentPair x y) (hxz : D.nonAdjacentPair x z)
+    (hyz : D.nonAdjacentPair y z) (hw : w ∈ D.strictSecondOut a)
+    (hxw : D.reachesInTwo x w) (hyw : D.reachesInTwo y w) (hzw : D.reachesInTwo z w) :
+    False := by
+  obtain ⟨r,s,hr,hwr,_,_⟩ := exists_outer_return_of_strictSecond hf hs hw
+  rcases outside_hits_independent_first_triple hf hi hx hy hz hxy hxz hyz hr with hrx | hry | hrz
+  · exact reachesInTwo_asymm hf hxw (Or.inr ⟨r,hwr,hrx⟩)
+  · exact reachesInTwo_asymm hf hyw (Or.inr ⟨r,hwr,hry⟩)
+  · exact reachesInTwo_asymm hf hzw (Or.inr ⟨r,hwr,hrz⟩)
+
+/-- Two independent members of one successor packet have disjoint internal
+rows when the other packet has a terminal point whose internal children
+return to their anchor. The hypotheses are precisely the local geometry. -/
+theorem same_packet_independent_rows_disjoint (hf : ¬ D.HasCycleAtMost 4)
+    (hs : D.fourSaturated) (hi : D.noIndependentFour) {d : ℕ} (hm : D.HasMinOutDegree d)
+    {a q t u v : V} (hb : (D.outNeighbors a ∪ D.strictSecondOut a).card < 2*d)
+    (ht : D.Adj a t) (hu : D.Adj a u) (hv : D.Adj a v) (hqu : D.Adj q u)
+    (huv : D.nonAdjacentPair u v) (hut : D.nonAdjacentPair u t) (hvt : D.nonAdjacentPair v t)
+    (hret : ∀ s ∈ D.outNeighbors a, D.Adj t s → s = q ∨ D.Adj s q) :
+    Disjoint (D.outNeighbors u ∩ D.outNeighbors a) (D.outNeighbors v ∩ D.outNeighbors a) := by
+  have h3 : D.Is3Free := fun h => hf (h.mono (by decide))
+  apply Finset.disjoint_left.mpr
+  intro h huh hvh
+  obtain ⟨huh,hh⟩ := Finset.mem_inter.mp huh
+  have hvh := mem_outNeighbors.mp (Finset.mem_inter.mp hvh).1
+  have huh := mem_outNeighbors.mp huh
+  obtain ⟨w,hw,hhw,htw⟩ := first_layer_pair_common hf hm hb (mem_outNeighbors.mp hh) ht
+  rcases Finset.mem_union.mp hw with hw | hw
+  · rcases hret w hw htw with he | hwq
+    · subst w
+      exact h3.not_triangle hqu huh hhw
+    · exact forbidden_four_walk hf hqu huh hhw hwq
+  · exact independent_triple_has_no_common_second hf hs hi hu hv ht huv hut hvt hw
+      (Or.inr ⟨h,huh,hhw⟩) (Or.inr ⟨h,hvh,hhw⟩) (Or.inl htw)
+
+/-- Outside its own packet, the child of a packet vertex is either the
+opposite anchor or sends to that anchor. -/
+theorem packet_child_returns_opposite (hf : ¬ D.HasCycleAtMost 4)
+    {S : Finset V} {q₀ q₁ x y : V} (h0x : D.Adj q₀ x) (hxy : D.Adj x y)
+    (hx : x ∈ S) (hy : y ∈ S) (h0y : ¬ D.Adj q₀ y)
+    (hdom : ∀ v ∈ S, D.reachesWithinTwoOn S v q₀ ∨ D.reachesWithinTwoOn S v q₁)
+    (hmax : ∀ v ∈ S, D.nonAdjacentPair q₀ v → ¬ D.nonAdjacentPair q₁ v) :
+    y = q₁ ∨ D.Adj y q₁ := by
+  have h3 : D.Is3Free := fun h => hf (h.mono (by decide))
+  by_cases h : y = q₁
+  · exact Or.inl h
+  right
+  have hn₀ : q₀ ≠ y := by
+    intro he
+    subst y
+    exact h3.not_adj_symm h0x hxy
+  have h1y : ¬ D.Adj q₁ y := by
+    intro h1
+    exact (absorbing_pair_packets_neutral hf hdom hx hy h0x h1).2.1 hxy
+  exact (residual_sends_to_absorbing_pair hmax hy hn₀ (Ne.symm h) h0y h1y).resolve_left
+    (h3.not_triangle h0x hxy)
+
+/-- Internal out-row at the first layer of a fixed root. -/
+def layerRow (D : Digraph V) [DecidableRel D.Adj] (a x : V) : Finset V :=
+  D.outNeighbors x ∩ D.outNeighbors a
+
+@[simp] theorem mem_layerRow {a x y : V} :
+    y ∈ D.layerRow a x ↔ D.Adj x y ∧ D.Adj a y := by simp [layerRow]
+
+/-- The two anchors produced by the independent-absorption reduction. -/
+structure FirstLayerPair (D : Digraph V) [DecidableRel D.Adj] (a : V) where
+  left : V
+  right : V
+  leftIn : D.Adj a left
+  rightIn : D.Adj a right
+  neutral : D.nonAdjacentPair left right
+  absorb : ∀ x ∈ D.outNeighbors a, D.reachesWithinTwoOn (D.outNeighbors a) x left ∨
+    D.reachesWithinTwoOn (D.outNeighbors a) x right
+  maximal : ∀ z ∈ D.outNeighbors a, D.nonAdjacentPair left z → ¬ D.nonAdjacentPair right z
+
+def FirstLayerPair.swap {a : V} (F : D.FirstLayerPair a) : D.FirstLayerPair a where
+  left := F.right
+  right := F.left
+  leftIn := F.rightIn
+  rightIn := F.leftIn
+  neutral := ⟨F.neutral.1.symm,F.neutral.2.2,F.neutral.2.1⟩
+  absorb x hx := (F.absorb x hx).symm
+  maximal x hx h₁ h₀ := F.maximal x hx h₀ h₁
+
+/-- Reach a chosen terminal in zero or one internal step. -/
+def terminalOn (D : Digraph V) (T : Finset V) (t : V) : Prop :=
+  t ∈ T ∧ ∀ x ∈ T, x = t ∨ D.Adj x t
+
+/-- Vertices of opposite packets are distinct and anticomplete. -/
+theorem FirstLayerPair.cross {a x y : V} (F : D.FirstLayerPair a) (hf : ¬ D.HasCycleAtMost 4)
+    (hx : x ∈ D.layerRow a F.left) (hy : y ∈ D.layerRow a F.right) : D.nonAdjacentPair x y := by
+  obtain ⟨hl,hx'⟩ := mem_layerRow.mp hx
+  obtain ⟨hr,hy'⟩ := mem_layerRow.mp hy
+  exact absorbing_pair_packets_neutral hf F.absorb (mem_outNeighbors.mpr hx')
+    (mem_outNeighbors.mpr hy') hl hr
+
+/-- For the last vertex of a packet every internal successor returns to
+the opposite anchor (with equality permitted). -/
+theorem FirstLayerPair.terminal_returns {a t : V} (F : D.FirstLayerPair a)
+    (hf : ¬ D.HasCycleAtMost 4) (ht : D.terminalOn (D.layerRow a F.left) t)
+    {y : V} (hy : D.Adj a y) (hty : D.Adj t y) : y = F.right ∨ D.Adj y F.right := by
+  have h3 : D.Is3Free := fun h => hf (h.mono (by decide))
+  have hn : ¬ D.Adj F.left y := by
+    intro h
+    rcases ht.2 y (mem_layerRow.mpr ⟨h,hy⟩) with he | hyt
+    · subst y
+      exact D.loopless t hty
+    · exact h3.not_adj_symm hty hyt
+  obtain ⟨hlt,hat⟩ := mem_layerRow.mp ht.1
+  exact packet_child_returns_opposite hf hlt hty (mem_outNeighbors.mpr hat)
+    (mem_outNeighbors.mpr hy) hn F.absorb F.maximal
+
+/-- The two anchors have disjoint internal rows. -/
+theorem FirstLayerPair.anchor_rows_disjoint {a : V} (F : D.FirstLayerPair a)
+    (hf : ¬ D.HasCycleAtMost 4) : Disjoint (D.layerRow a F.left) (D.layerRow a F.right) := by
+  apply Finset.disjoint_left.mpr
+  exact fun w hw hw' => (F.cross hf hw hw').1 rfl
+
+/-- The terminal row misses its own anchor's internal row. -/
+theorem FirstLayerPair.terminal_own_anchor_disjoint {a t : V} (F : D.FirstLayerPair a)
+    (hf : ¬ D.HasCycleAtMost 4) (ht : D.terminalOn (D.layerRow a F.left) t) :
+    Disjoint (D.layerRow a t) (D.layerRow a F.left) := by
+  have h3 : D.Is3Free := fun h => hf (h.mono (by decide))
+  apply Finset.disjoint_left.mpr
+  intro w htw hw
+  have htw := (mem_layerRow.mp htw).1
+  rcases ht.2 w hw with he | hwt
+  · subst w
+    exact D.loopless t htw
+  · exact h3.not_adj_symm htw hwt
+
+/-- Every packet member's internal row misses the other anchor's row. -/
+theorem FirstLayerPair.member_opposite_anchor_disjoint {a t : V} (F : D.FirstLayerPair a)
+    (hf : ¬ D.HasCycleAtMost 4) (ht : t ∈ D.layerRow a F.left) :
+    Disjoint (D.layerRow a t) (D.layerRow a F.right) := by
+  apply Finset.disjoint_left.mpr
+  intro w htw hw
+  exact (F.cross hf ht hw).2.1 (mem_layerRow.mp htw).1
+
+/-- A terminal's internal row misses every internal row of an opposite-packet
+vertex, including when the opposite packet is not a tournament. -/
+theorem FirstLayerPair.terminal_opposite_member_disjoint {a t v : V} (F : D.FirstLayerPair a)
+    (hf : ¬ D.HasCycleAtMost 4) (ht : D.terminalOn (D.layerRow a F.left) t)
+    (hv : v ∈ D.layerRow a F.right) :
+    Disjoint (D.layerRow a t) (D.layerRow a v) := by
+  have h3 : D.Is3Free := fun h => hf (h.mono (by decide))
+  apply Finset.disjoint_left.mpr
+  intro w htw hvw
+  obtain ⟨htw,haw⟩ := mem_layerRow.mp htw
+  have hvw := (mem_layerRow.mp hvw).1
+  have hrv := (mem_layerRow.mp hv).1
+  rcases F.terminal_returns hf ht haw htw with h | h
+  · subst w
+    exact h3.not_adj_symm hrv hvw
+  · exact h3.not_triangle hrv hvw h
+
+/-- A quasi-kernel in a nonempty induced set of independence at most two
+either has two independent absorbing vertices or yields a universal terminal. -/
+theorem pair_absorbs_or_has_terminal (hf : ¬ D.HasCycleAtMost 4)
+    (T : Finset V) (ht : T.Nonempty) (hi : D.noIndependentThreeOn (· ∈ T)) :
+    (∃ t, D.terminalOn T t) ∨ ∃ u ∈ T, ∃ v ∈ T, D.nonAdjacentPair u v ∧
+      ∀ x ∈ T, D.reachesWithinTwoOn T x u ∨ D.reachesWithinTwoOn T x v := by
+  obtain ⟨Q,hqt,hind,habs⟩ := D.exists_independent_absorbing_two_on T
+  obtain ⟨t,ht⟩ := ht
+  obtain ⟨u,hu,_⟩ := habs t ht
+  have hp {x y : V} (hx : x ∈ Q) (hy : y ∈ Q) (hne : x ≠ y) :
+      D.nonAdjacentPair x y := ⟨hne,hind x hx y hy hne,hind y hy x hx (Ne.symm hne)⟩
+  by_cases hq2 : ∃ v ∈ Q, v ≠ u
+  · obtain ⟨v,hv,hvu⟩ := hq2
+    have huv := hp hu hv (Ne.symm hvu)
+    refine Or.inr ⟨u,hqt hu,v,hqt hv,huv,?_⟩
+    intro x hx
+    obtain ⟨j,hj,hrj⟩ := habs x hx
+    by_cases hju : j = u
+    · exact Or.inl (hju ▸ hrj)
+    by_cases hjv : j = v
+    · exact Or.inr (hjv ▸ hrj)
+    exact (hi u v j (hqt hu) (hqt hv) (hqt hj) huv (hp hu hj (Ne.symm hju))
+      (hp hv hj (Ne.symm hjv))).elim
+  have hall : ∀ x ∈ T, D.reachesWithinTwoOn T x u := by
+    intro x hx
+    obtain ⟨j,hj,hxj⟩ := habs x hx
+    have hju : j = u := by by_contra h; exact hq2 ⟨j,hj,h⟩
+    exact hju ▸ hxj
+  have hsink : ∀ x ∈ T, ¬ D.Adj u x := fun x hx h => not_absorbed_back hf (Or.inl h) (hall x hx)
+  by_cases neu : ∃ v ∈ T, D.nonAdjacentPair u v
+  · obtain ⟨v,hv,huv⟩ := neu
+    exact Or.inr ⟨u,hqt hu,v,hv,huv,fun x hx => Or.inl (hall x hx)⟩
+  left
+  refine ⟨u,hqt hu,?_⟩
+  intro x hx
+  by_cases hxu : x = u
+  · exact Or.inl hxu
+  · right
+    by_contra h
+    exact neu ⟨x,hx,Ne.symm hxu,hsink x hx,h⟩
+
+private theorem lift_one_step_family {ι : Type*} {a : V} (f : ι → V)
+    (hloc : ∀ x, D.Adj a x → ∃ i, x = f i ∨ D.Adj x (f i))
+    (hext : ∀ x, x ∉ D.outNeighbors a ∪ D.strictSecondOut a →
+      ∃ v, D.Adj a v ∧ D.Adj x v) :
+    ∀ x, x ∉ D.strictSecondOut a → ∃ i, x = f i ∨ D.reachesInTwo x (f i) := by
+  intro x hxa
+  by_cases hx : D.Adj a x
+  · obtain ⟨i,hi⟩ := hloc x hx
+    exact ⟨i,hi.imp_right Or.inl⟩
+  have hxb : x ∉ D.outNeighbors a ∪ D.strictSecondOut a :=
+    fun h => (Finset.mem_union.mp h).elim (fun j => hx (mem_outNeighbors.mp j)) hxa
+  obtain ⟨v,hav,hxv⟩ := hext x hxb
+  obtain ⟨i,hi⟩ := hloc v hav
+  rcases hi with he | hvi
+  · exact ⟨i,Or.inr (Or.inl (he ▸ hxv))⟩
+  · exact ⟨i,Or.inr (Or.inr ⟨v,hxv,hvi⟩)⟩
+
+/-- Two opposite packet terminals create four disjoint internal rows
+absorbing the exterior, contradicting the root deficit. Only two terminals,
+not transitivity of either entire packet, are required. -/
+theorem FirstLayerPair.no_two_terminals {a t z : V} (F : D.FirstLayerPair a)
+    (hf : ¬ D.HasCycleAtMost 4) {d : ℕ} (hm : D.HasMinOutDegree d)
+    (hb : (D.outNeighbors a ∪ D.strictSecondOut a).card < 2*d)
+    (ht : D.terminalOn (D.layerRow a F.left) t) (hz : D.terminalOn (D.layerRow a F.right) z)
+    (hext : ∀ x, x ∉ D.outNeighbors a ∪ D.strictSecondOut a →
+      ∃ v, D.Adj a v ∧ D.Adj x v) : False := by
+  let f : Fin 4 → V := fun i => match i.val with | 0 => F.left | 1 => F.right | 2 => t | _ => z
+  have hta := (mem_layerRow.mp ht.1).2
+  have hza := (mem_layerRow.mp hz.1).2
+  have hfa : ∀ i, D.Adj a (f i) := by
+    intro i
+    fin_cases i <;> first | exact F.leftIn | exact F.rightIn | exact hta | exact hza
+  have d01 := F.anchor_rows_disjoint hf
+  have d20 := F.terminal_own_anchor_disjoint hf ht
+  have d21 := F.member_opposite_anchor_disjoint hf ht.1
+  have d31 := F.swap.terminal_own_anchor_disjoint hf hz
+  have d30 := F.swap.member_opposite_anchor_disjoint hf hz.1
+  have d23 := F.terminal_opposite_member_disjoint hf ht hz.1
+  have dis : ∀ i j, i ≠ j → Disjoint (D.layerRow a (f i)) (D.layerRow a (f j)) := by
+    intro i j hn
+    fin_cases i <;> fin_cases j <;> first
+      | exact (hn rfl).elim | exact d01 | exact d01.symm | exact d20 | exact d20.symm
+      | exact d21 | exact d21.symm | exact d31 | exact d31.symm | exact d30 | exact d30.symm
+      | exact d23 | exact d23.symm
+  apply no_packed_exterior_absorbing_family hf hm hb (k := 3) (by decide) f hfa dis
+  apply lift_one_step_family f _ hext
+  intro x hx
+  by_cases h0 : x = F.left
+  · exact ⟨0,Or.inl h0⟩
+  by_cases h1 : x = F.right
+  · exact ⟨1,Or.inl h1⟩
+  by_cases hl : D.Adj F.left x
+  · exact ⟨2,ht.2 x (mem_layerRow.mpr ⟨hl,hx⟩)⟩
+  by_cases hr : D.Adj F.right x
+  · exact ⟨3,hz.2 x (mem_layerRow.mpr ⟨hr,hx⟩)⟩
+  rcases residual_sends_to_absorbing_pair F.maximal (mem_outNeighbors.mpr hx)
+      (Ne.symm h0) (Ne.symm h1) hl hr with h | h
+  · exact ⟨0,Or.inr h⟩
+  · exact ⟨1,Or.inr h⟩
+
+private theorem forget_internal {S : Finset V} {x y : V} (h : D.reachesWithinTwoOn S x y) :
+    x = y ∨ D.reachesInTwo x y := by
+  rcases h with h | h | ⟨u,_,hxu,huy⟩
+  · exact Or.inl h
+  · exact Or.inr (Or.inl h)
+  · exact Or.inr (Or.inr ⟨u,hxu,huy⟩)
+
+/-- A terminal on one side and an independent absorbing pair on the other
+create three disjoint internal rows, also impossible. -/
+theorem FirstLayerPair.no_terminal_and_pair {a t u v : V} (F : D.FirstLayerPair a)
+    (hf : ¬ D.HasCycleAtMost 4) (hs : D.fourSaturated) (hi : D.noIndependentFour)
+    {d : ℕ} (hm : D.HasMinOutDegree d) (hb : (D.outNeighbors a ∪ D.strictSecondOut a).card < 2*d)
+    (ht : D.terminalOn (D.layerRow a F.left) t) (hu : u ∈ D.layerRow a F.right)
+    (hv : v ∈ D.layerRow a F.right) (huv : D.nonAdjacentPair u v)
+    (habs : ∀ x ∈ D.layerRow a F.right, D.reachesWithinTwoOn (D.layerRow a F.right) x u ∨
+      D.reachesWithinTwoOn (D.layerRow a F.right) x v) : False := by
+  let f : Fin 3 → V := fun i => match i.val with | 0 => t | 1 => u | _ => v
+  obtain ⟨hlt,hat⟩ := mem_layerRow.mp ht.1
+  obtain ⟨hru,hau⟩ := mem_layerRow.mp hu
+  obtain ⟨_,hav⟩ := mem_layerRow.mp hv
+  have hut := F.swap.cross hf hu ht.1
+  have hvt := F.swap.cross hf hv ht.1
+  have hfa : ∀ i, D.Adj a (f i) := by
+    intro i
+    fin_cases i <;> first | exact hat | exact hau | exact hav
+  have d01 := F.terminal_opposite_member_disjoint hf ht hu
+  have d02 := F.terminal_opposite_member_disjoint hf ht hv
+  have d12 := same_packet_independent_rows_disjoint hf hs hi hm hb hat hau hav hru huv hut hvt
+    (fun w hw htw => F.terminal_returns hf ht (mem_outNeighbors.mp hw) htw)
+  have dis : ∀ i j, i ≠ j → Disjoint (D.layerRow a (f i)) (D.layerRow a (f j)) := by
+    intro i j hn
+    fin_cases i <;> fin_cases j <;> first
+      | exact (hn rfl).elim | exact d01 | exact d01.symm | exact d02 | exact d02.symm
+      | exact d12 | exact d12.symm
+  apply no_packed_exterior_absorbing_family hf hm hb (k := 2) (by decide) f hfa dis
+  intro x hxa
+  by_cases hx : D.Adj a x
+  · by_cases h0 : x = F.left
+    · exact ⟨0,Or.inr (Or.inl (h0.symm ▸ hlt))⟩
+    by_cases h1 : x = F.right
+    · exact ⟨1,Or.inr (Or.inl (h1.symm ▸ hru))⟩
+    by_cases hl : D.Adj F.left x
+    · exact ⟨0,(ht.2 x (mem_layerRow.mpr ⟨hl,hx⟩)).imp_right Or.inl⟩
+    by_cases hr : D.Adj F.right x
+    · rcases habs x (mem_layerRow.mpr ⟨hr,hx⟩) with h | h
+      · exact ⟨1,forget_internal h⟩
+      · exact ⟨2,forget_internal h⟩
+    rcases residual_sends_to_absorbing_pair F.maximal (mem_outNeighbors.mpr hx)
+      (Ne.symm h0) (Ne.symm h1) hl hr with h | h
+    · exact ⟨0,Or.inr (Or.inr ⟨F.left,h,hlt⟩)⟩
+    · exact ⟨1,Or.inr (Or.inr ⟨F.right,h,hru⟩)⟩
+  · have hxb : x ∉ D.outNeighbors a ∪ D.strictSecondOut a :=
+      fun h => (Finset.mem_union.mp h).elim (fun j => hx (mem_outNeighbors.mp j)) hxa
+    rcases outside_hits_independent_first_triple hf hi hau hav hat huv hut hvt hxb with h | h | h
+    · exact ⟨1,Or.inr (Or.inl h)⟩
+    · exact ⟨2,Or.inr (Or.inl h)⟩
+    · exact ⟨0,Or.inr (Or.inl h)⟩
+
+/-- Each packet has independence number at most two as soon as the
+opposite packet is nonempty. -/
+theorem FirstLayerPair.packet_no_independent_three {a b : V} (F : D.FirstLayerPair a)
+    (hf : ¬ D.HasCycleAtMost 4) (hi : D.noIndependentFour) (hb : b ∈ D.layerRow a F.right) :
+    D.noIndependentThreeOn (· ∈ D.layerRow a F.left) := by
+  intro u v w hu hv hw huv huw hvw
+  exact hi u v w b huv huw (F.cross hf hu hb) hvw (F.cross hf hv hb) (F.cross hf hw hb)
+
+/-- **Deficient-root independence reduction.** In a saturated graph
+of girth at least five and global independence at most three, each root whose
+first two outgoing layers together have fewer than twice the minimum
+outdegree has first-layer independence at most two. No local independence
+or degree equality is assumed. -/
+theorem deficient_first_layer_independence_two (hf : ¬ D.HasCycleAtMost 4)
+    (hs : D.fourSaturated) (hi : D.noIndependentFour) {d : ℕ}
+    (hd : 0 < d) (hm : D.HasMinOutDegree d) {a : V}
+    (hb : (D.outNeighbors a ∪ D.strictSecondOut a).card < 2*d) :
+    D.noIndependentThreeOut a := by
+  obtain ⟨q₀,hq₀,q₁,hq₁,h01,hdom,hmax⟩ := exists_absorbing_pair_at_deficient_root hf hs hi hd hm hb
+  let F : D.FirstLayerPair a := ⟨q₀,q₁,mem_outNeighbors.mp hq₀,mem_outNeighbors.mp hq₁,h01,hdom,hmax⟩
+  obtain ⟨ll,hll,hl⟩ := deficient_first_layer_sinkless hf hm hb F.leftIn
+  obtain ⟨rr,hrr,hr⟩ := deficient_first_layer_sinkless hf hm hb F.rightIn
+  have hlp : ll ∈ D.layerRow a F.left := mem_layerRow.mpr ⟨hl,mem_outNeighbors.mp hll⟩
+  have hrp : rr ∈ D.layerRow a F.right := mem_layerRow.mpr ⟨hr,mem_outNeighbors.mp hrr⟩
+  have hleft := pair_absorbs_or_has_terminal hf (D.layerRow a F.left) ⟨ll,hlp⟩
+    (F.packet_no_independent_three hf hi hrp)
+  have hright := pair_absorbs_or_has_terminal hf (D.layerRow a F.right) ⟨rr,hrp⟩
+    (F.swap.packet_no_independent_three hf hi hlp)
+  intro x y z hx hy hz hxy hxz hyz
+  have hext : ∀ w, w ∉ D.outNeighbors a ∪ D.strictSecondOut a →
+      ∃ t, D.Adj a t ∧ D.Adj w t := by
+    intro w hw
+    rcases outside_hits_independent_first_triple hf hi hx hy hz hxy hxz hyz hw with h | h | h
+    · exact ⟨x,hx,h⟩
+    · exact ⟨y,hy,h⟩
+    · exact ⟨z,hz,h⟩
+  rcases hleft with ⟨t,ht⟩ | ⟨u,hu,v,hv,huv,hduv⟩
+  · rcases hright with ⟨b,hb'⟩ | ⟨j,hj,l,hl',hjl,hdjl⟩
+    · exact F.no_two_terminals hf hm hb ht hb' hext
+    · exact F.no_terminal_and_pair hf hs hi hm hb ht hj hl' hjl hdjl
+  · rcases hright with ⟨b,hb'⟩ | ⟨j,hj,l,hl',hjl,_⟩
+    · exact F.swap.no_terminal_and_pair hf hs hi hm hb hb' hu hv huv hduv
+    · exact hi u v j l huv (F.cross hf hu hj) (F.cross hf hu hl')
+        (F.cross hf hv hj) (F.cross hf hv hl') hjl
+
+/-- At every deficient saturated root, without a local independence
+assumption, its first layer contains a directed pentagon with disjoint
+internal rows and a common strict-second-layer child. -/
+theorem deficient_root_has_packed_pentagon (hf : ¬ D.HasCycleAtMost 4)
+    (hs : D.fourSaturated) (hi : D.noIndependentFour) {d : ℕ}
+    (hd : 0 < d) (hm : D.HasMinOutDegree d) {a : V}
+    (hb : (D.outNeighbors a ∪ D.strictSecondOut a).card < 2*d) :
+    ∃ f : Fin 5 → V, (∀ i, D.Adj a (f i)) ∧ Function.Injective f ∧
+      (∀ i, D.Adj (f i) (f (i+1))) ∧
+      (∀ i j, i ≠ j → Disjoint (D.layerRow a (f i)) (D.layerRow a (f j))) ∧
+      ∃ w ∈ D.strictSecondOut a, ∀ i, D.Adj (f i) w := by
+  have hloc := deficient_first_layer_independence_two hf hs hi hd hm hb
+  have hloc' : D.noIndependentThreeOn (· ∈ D.outNeighbors a) := by
+    simpa only [noIndependentThreeOn,noIndependentThreeOut,mem_outNeighbors] using hloc
+  have hn : (D.outNeighbors a).Nonempty := Finset.card_pos.mp (hd.trans_le (hm a))
+  obtain ⟨f,hf',hinj,hedge,hrows⟩ := exists_disjoint_five_cycle_on D (D.outNeighbors a) hn hf hloc'
+    (fun _ hx => deficient_first_layer_sinkless hf hm hb (mem_outNeighbors.mp hx))
+  have ha := fun i => mem_outNeighbors.mp (hf' i)
+  exact ⟨f,ha,hinj,hedge,hrows,common_child_of_packed_rows hf hm hb (k := 4) (by decide) f ha hrows⟩
 
 end Digraph
 
