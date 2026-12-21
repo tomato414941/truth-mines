@@ -22,9 +22,11 @@ quantum PCP compiler:
    Given orthogonal projectors `Π_in` and `Π_rej` and a block-encoding unitary `U`, the Jordan
    reflection iterate `W = (2 Π_in - 1) * Uᴴ * (1 - 2 Π_rej) * U` fixes every kernel vector
    (`Π_rej * U * v = 0 ⟹ Π_rej * U * W^K * v = 0` for **every** `K : ℕ`, guaranteeing exact
-   `c = 1` completeness regardless of the iteration count `K`), while choosing the integer-threshold
-   step count `optimalGroverSteps B` amplifies every positive eigenvalue `λ ∈ [0, B]` of the
-   projected rejection operator `(Π_in * Uᴴ * Π_rej * U * Π_in)` to at least `(2 / (9 * B)) * λ`.
+   `c = 1` completeness regardless of the iteration count `K`), while choosing the integer-comparator
+   step count `K = integerGroverSteps q T N` directly (`K = 0` handled unconditionally and `K ≥ 1`
+   keeping the amplified angle `(2 K + 1) arcsin √λ ≤ π / (2 √2) < π / 2`) amplifies every
+   eigenvalue `λ ≤ 2^(q + 1) * N / (3 * T)` of `(Π_in * Uᴴ * Π_rej * U * Π_in)` to at least
+   `((2 * T : ℝ) / (9 * 2^(q + 1) * N)) * λ`.
 -/
 
 @[expose] public section

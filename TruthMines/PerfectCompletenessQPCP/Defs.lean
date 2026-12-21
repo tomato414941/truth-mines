@@ -11,13 +11,14 @@ public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.LinearAlgebra.UnitaryGroup
 
 /-!
-# Adaptive and Non-Adaptive Quantum PCP Verifiers and Oracle-Circuit Compilation
+# Adaptive and Non-Adaptive Quantum PCP Verifiers, Verifier-Independent Templates, and `UnivGate` Circuits
 
 Formalizes the proof-checking models of adaptive and non-adaptive quantum probabilistically
 checkable proofs (`QPCP` and `QPCP_NA`) from Buhrman, Helsen, and Weggemans,
 *Quantum* **9**, 1791 (2025) (`arXiv:2403.04841v3`, Section 3, Definitions 4, 4a, 5, and 5a,
-pp. 12–13), together with an explicit universal gate + black-box stage-oracle circuit model
-(`OracleCircuit`) tracking workspace qubit overhead and circuit gate complexity:
+pp. 12–13), together with both fixed verifier-independent circuit templates (`TemplateStep` /
+`TemplateCircuit`) and concrete elementary quantum gate circuits over `UnivGate` serialized over the
+finite alphabet `CircuitSym`:
 
 * **`QubitBasis n` and `IsDensityMatrix`**: Computational basis `(Fin n → Bool)` of an `n`-qubit
   register and mixed quantum witness states `ρ : Matrix (QubitBasis M) (QubitBasis M) ℂ`
@@ -35,9 +36,11 @@ pp. 12–13), together with an explicit universal gate + black-box stage-oracle 
   proof qubits), a single simultaneous `q'`-index PVM enforcing duplicate-free queries
   (`ValidDistinctQueriesNA`), and a local verification unitary `verifyUnitary` (`W₂`, touching only
   the `q'` selected proof qubits).
-* **`OracleCircuit` and `IsCompiledFrom`**: Explicit quantum circuits over elementary
-  `{H, X, Z, CNOT, Toffoli}` gates and `1`-controlled calls to `V_t` and `V_tᴴ`, certifying
-  polynomial-size uniform black-box compilation without existential infinite-cost unitaries.
+* **`TemplateStep` / `TemplateCircuit` and `UnivGate` / `GateAdaptiveVerifier` /
+  `GateNonAdaptiveVerifier` / `CircuitSym`**: Fixed verifier-independent circuit templates over
+  `{H, X, Z, CNOT, Toffoli}` plus syntactic `1`-controlled stage placeholders `.ctrlStage`, and
+  concrete zero-error elementary gate verifiers over `UnivGate = {H, S, S†, T, T†, X, Z, CNOT, Toffoli}`
+  with lossless flat serialization over `CircuitSym` for polynomial-time `FinTM2` compilation.
 -/
 
 @[expose] public section

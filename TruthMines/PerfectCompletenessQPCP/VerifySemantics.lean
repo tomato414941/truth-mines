@@ -307,28 +307,6 @@ lemma liftActiveOp_mul (M q w L R T : ℕ) (r : Fin R)
     rw [hsw, liftActiveOp_apply_merge, liftActiveOp_apply_merge]
     simp [hv]
 
-lemma liftActiveOp_conjTranspose (M q w L R T : ℕ) (r : Fin R)
-    (A : Matrix (SimLocBasis q w L) (SimLocBasis q w L) ℂ) :
-    (liftActiveOp M q w L R T r A)ᴴ = liftActiveOp M q w L R T r Aᴴ := by
-  ext x y
-  rcases (splitWiresEquiv (embRoundActive M q w L R T r)).surjective x with ⟨⟨u₁, v₁⟩, rfl⟩
-  rcases (splitWiresEquiv (embRoundActive M q w L R T r)).surjective y with ⟨⟨u₂, v₂⟩, rfl⟩
-  rcases (simLocEquivActive q w L).surjective u₁ with ⟨p₁, rfl⟩
-  rcases (simLocEquivActive q w L).surjective u₂ with ⟨p₂, rfl⟩
-  let emb := embRoundActive M q w L R T r
-  rw [Matrix.conjTranspose_apply]
-  change star (liftActiveOp M q w L R T r A
-      (mergeWires emb (simLocEquivActive q w L p₂) v₂)
-      (mergeWires emb (simLocEquivActive q w L p₁) v₁)) =
-    liftActiveOp M q w L R T r Aᴴ
-      (mergeWires emb (simLocEquivActive q w L p₁) v₁)
-      (mergeWires emb (simLocEquivActive q w L p₂) v₂)
-  rw [liftActiveOp_apply_merge, liftActiveOp_apply_merge]
-  by_cases hv : v₁ = v₂
-  · subst hv; simp [Matrix.conjTranspose_apply]
-  · have hv' : v₂ ≠ v₁ := Ne.symm hv
-    simp [hv, hv']
-
 /-- Clean control-and-scratch predicate outside `embRoundActive M q w L R T r` holding throughout
 the Jordan reflection core of round `r`. -/
 def GoodCoreState (M q w L R T : ℕ) (r : Fin R) (S : Fin q ↪ Fin M) (K_r : ℕ)

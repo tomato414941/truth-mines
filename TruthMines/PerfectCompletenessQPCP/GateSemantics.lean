@@ -36,28 +36,6 @@ open scoped BigOperators Matrix Kronecker ComplexOrder
 
 /-! ## 1. Little-Endian Binary Bijection (`bitVecToNat` / `natToBitVec`) -/
 
-theorem bitVecToNat_lt_two_pow {L : ℕ} (b : QubitBasis L) :
-    bitVecToNat b < 2 ^ L := by
-  induction L with
-  | zero =>
-      simp [bitVecToNat]
-  | succ n ih =>
-      unfold bitVecToNat
-      rw [Fin.sum_univ_succ]
-      have htail : (∑ i : Fin n, if b i.succ then 2 ^ (i.succ : ℕ) else 0) =
-          2 * bitVecToNat (fun i : Fin n => b i.succ) := by
-        unfold bitVecToNat
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
-        have hval : (i.succ : ℕ) = i.val + 1 := rfl
-        rw [hval]
-        cases hbi : b i.succ <;> simp [hbi, Nat.pow_succ, Nat.mul_comm]
-      have hlt := ih (fun i : Fin n => b i.succ)
-      rw [htail]
-      have h0 : (0 : Fin (n + 1)).val = 0 := rfl
-      rw [h0]
-      cases hb0 : b 0 <;> simp [Nat.pow_succ] <;> omega
-
 theorem bitVecToNat_natToBitVec {L m : ℕ} (hm : m < 2 ^ L) :
     bitVecToNat (natToBitVec L m) = m := by
   induction L generalizing m with

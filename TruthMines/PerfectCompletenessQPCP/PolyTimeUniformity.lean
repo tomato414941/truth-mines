@@ -862,15 +862,6 @@ inductive Balanced : List TreeSym → Prop
   | sym (s : CircuitSym) {xs : List TreeSym} : Balanced xs → Balanced (.sym s :: xs)
   | pair {u v : List TreeSym} : Balanced u → Balanced v → Balanced ((.lbr :: u ++ [.rbr]) ++ v)
 
-lemma balanced_append {u v : List TreeSym} (hu : Balanced u) (hv : Balanced v) :
-    Balanced (u ++ v) := by
-  induction hu with
-  | nil => simpa using hv
-  | sym s _ ih => simpa using Balanced.sym s ih
-  | pair hu₁ _ _ ih₂ =>
-      rw [List.append_assoc]
-      exact Balanced.pair hu₁ ih₂
-
 lemma balanced_map_sym (l : List CircuitSym) : Balanced (l.map TreeSym.sym) := by
   induction l with
   | nil => exact Balanced.nil
@@ -4445,11 +4436,11 @@ lemma expandTemplateStepToUniv_invertTemplateStep {q N : ℕ}
         · cases inv
           · simp only [invertTemplateStep, expandTemplateStepToUniv,
               Bool.not_false, Bool.false_eq_true, ↓reduceIte,
-              dite_cond_eq_true (eq_true hcs), dite_cond_eq_true (eq_true hscr)]
+              dite_eq_left_of_eq_true (eq_true hcs), dite_eq_left_of_eq_true (eq_true hscr)]
             exact (invertUnivCircuit_ctrlUnivCircuit ctrl scr hcs wires hcw hscr _).symm
           · simp only [invertTemplateStep, expandTemplateStepToUniv,
               Bool.not_true, Bool.false_eq_true, ↓reduceIte,
-              dite_cond_eq_true (eq_true hcs), dite_cond_eq_true (eq_true hscr)]
+              dite_eq_left_of_eq_true (eq_true hcs), dite_eq_left_of_eq_true (eq_true hscr)]
             rw [invertUnivCircuit_ctrlUnivCircuit, invertUnivCircuit_invol]
         · simp [invertTemplateStep, expandTemplateStepToUniv, hcs, hscr, invertUnivCircuit]
       · simp [invertTemplateStep, expandTemplateStepToUniv, hcs, invertUnivCircuit]

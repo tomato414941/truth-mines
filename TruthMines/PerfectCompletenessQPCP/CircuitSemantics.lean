@@ -55,12 +55,6 @@ def mapTemplateCircuit {q L w K N : ℕ} (emb : Fin K ↪ Fin N)
     (C : TemplateCircuit q L w K) : TemplateCircuit q L w N :=
   C.map (mapTemplateStep emb)
 
-lemma mapTemplateCircuit_append {q L w K N : ℕ} (emb : Fin K ↪ Fin N)
-    (C₁ C₂ : TemplateCircuit q L w K) :
-    mapTemplateCircuit emb (C₁ ++ C₂) =
-      mapTemplateCircuit emb C₁ ++ mapTemplateCircuit emb C₂ :=
-  List.map_append
-
 lemma invertTemplateStep_mapTemplateStep {q L w K N : ℕ} (emb : Fin K ↪ Fin N)
     (g : TemplateStep q L w K) :
     invertTemplateStep (mapTemplateStep emb g) = mapTemplateStep emb (invertTemplateStep g) := by
@@ -238,18 +232,6 @@ theorem evalTemplateCircuit_mapTemplateCircuit {M q w L K N : ℕ}
 /-- Encode an injective `q`-tuple `S : Fin q ↪ Fin M` as `q` `L`-qubit strings. -/
 def encodePathBits {M q : ℕ} (L : ℕ) (S : Fin q ↪ Fin M) : Fin q → QubitBasis L :=
   fun s => natToBitVec L (S s).val
-
-lemma encodePathBits_injective {M q L : ℕ} (hML : M ≤ 2 ^ L) :
-    Function.Injective (@encodePathBits M q L) := by
-  intro S₁ S₂ h
-  ext s
-  have hs := congrFun h s
-  unfold encodePathBits at hs
-  have h1 : bitVecToNat (natToBitVec L (S₁ s).val) = (S₁ s).val :=
-    bitVecToNat_natToBitVec (Nat.lt_of_lt_of_le (S₁ s).isLt hML)
-  have h2 : bitVecToNat (natToBitVec L (S₂ s).val) = (S₂ s).val :=
-    bitVecToNat_natToBitVec (Nat.lt_of_lt_of_le (S₂ s).isLt hML)
-  rw [← h1, hs, h2]
 
 /-- Extend any injective `t`-tuple `prev : Fin t ↪ Fin M` (`t ≤ q ≤ M`) to an injective `q`-tuple
 `full : Fin q ↪ Fin M` whose first `t` entries coincide with `prev`. -/
