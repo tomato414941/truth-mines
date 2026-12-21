@@ -4,8 +4,8 @@ import Mathlib.Data.ZMod.Basic
 /-!
 # Six-step Caccetta–Häggkvist at independence four
 
-The target below is intentionally a proposition, not a theorem. The lemmas prove the
-circulant translation law and the short-walk exclusion used in the pure-orbit reduction.
+This file defines the ordinary graph statement proved by `sixStepIndependenceFour_verified`
+in `SixStepTheorem` and establishes the translation law for pure cyclic returns.
 -/
 namespace TruthMines.CaccettaHaggkvistGirth
 

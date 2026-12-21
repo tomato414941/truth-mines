@@ -105,24 +105,30 @@ private theorem cap19 (T : Finset (ZMod 19)) (h : ∀ i∈T, ∀ j∈T,small19 (
     (n0 1 (by decide)) (n0 2 (by decide)) (n0 3 (by decide)) (ne 1 2 (by decide))
     (ne 1 3 (by decide)) (ne 2 3 (by decide))
 
+/-- Exact weighted row/column double-counting identity, also valid when the
+column capacity depends on the vertex. -/
+theorem column_mass_identity {I : Type*} [Fintype I] [Fintype V] [DecidableEq V]
+    (rows : I → Finset V) (w : V → ℕ) :
+    (∑ i : I, ∑ y ∈ rows i, w y) = ∑ y : V, (Finset.univ.filter (fun i : I => y∈rows i)).card * w y := by
+  classical
+  calc
+    _ = ∑ i : I, ∑ y : V, if y∈rows i then w y else 0 := by
+      apply Finset.sum_congr rfl; intro i _
+      rw [← Finset.sum_filter]
+      simp
+    _ = ∑ y : V, ∑ i : I, if y∈rows i then w y else 0 := Finset.sum_comm
+    _ = _ := by
+      apply Finset.sum_congr rfl; intro y _
+      rw [← Finset.sum_filter]
+      simp
+
 /-- Double-count weighted row/column incidences for arbitrary finite indices. -/
 theorem column_mass_count {I : Type*} [Fintype I] [Fintype V] [DecidableEq V]
     (rows : I → Finset V) (w : V → ℕ) {d c : ℕ} (hrows : ∀ i, d≤∑ y ∈ rows i, w y)
     (hcols : ∀ y, (Finset.univ.filter (fun i : I => y∈rows i)).card≤c) :
     Fintype.card I*d ≤ c*∑ y : V, w y := by
   classical
-  have count : (∑ i : I, ∑ y ∈ rows i, w y) =
-      ∑ y : V, (Finset.univ.filter (fun i : I => y∈rows i)).card * w y := by
-    calc
-      _ = ∑ i : I, ∑ y : V, if y∈rows i then w y else 0 := by
-        apply Finset.sum_congr rfl; intro i _
-        rw [← Finset.sum_filter]
-        simp
-      _ = ∑ y : V, ∑ i : I, if y∈rows i then w y else 0 := Finset.sum_comm
-      _ = _ := by
-        apply Finset.sum_congr rfl; intro y _
-        rw [← Finset.sum_filter]
-        simp
+  have count := column_mass_identity rows w
   calc
     _ = ∑ _i : I, d := by simp
     _ ≤ ∑ i : I, ∑ y ∈ rows i, w y := Finset.sum_le_sum (fun i _ => hrows i)
