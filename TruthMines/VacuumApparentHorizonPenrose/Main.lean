@@ -1,67 +1,68 @@
 module
 
-public import TruthMines.VacuumApparentHorizonPenrose.Defs
-public import TruthMines.VacuumApparentHorizonPenrose.SchwarzschildCalibration
+public import TruthMines.VacuumApparentHorizonPenrose.HorizonArea
 
 /-!
-# Pure 4D Einstein Vacuum Counterexample to the Future-Only Outermost-MOTS Penrose Inequality
+# A vacuum counterexample to the future-only apparent-horizon Penrose inequality
 
-This module states the headline results of `TruthMines.VacuumApparentHorizonPenrose`:
+The two numerical premises below are discharged by the independent interval
+verifier in `certificates/vacuum-apparent-horizon-penrose`. The reduction in
+Lean includes the vacuum constraints, both asymptotic ends, the ADM limits,
+smooth existence at both poles, global outermostness and the area comparison.
+See the certificate documentation for the mathematical bridge to the verifier.
 
-1. **`schwarzschild_isotropic_saturates_apparent_horizon_penrose`** (Calibration & non-vacuity
-   witness): For every `m > 0`, the time-symmetric isotropic Schwarzschild initial data
-   `g_{ij}(x) = (1 + m / (2 ‖x‖))⁴ δ_{ij}`, `k = 0` on `ℝ³ \ {0}` satisfies
-   `IsCompleteTwoEndedAFVacuumData3 g 0 m 0 m`, its minimal throat `{‖x‖ = m / 2}` is an
-   outermost future MOTS (`IsOutermostFutureMOTSP3`) with carrier `Metric.sphere 0 (m / 2)`, and
-   its intrinsic Riemannian area equals `16 * π * m²`, certifying the exact normalization of
-   `admEnergySphere3` and `riemannianSurfaceAreaP3`.
-2. **`exists_pure_vacuum_outermost_mots_violating_penrose_inequality`** (Main theorem):
-   There exist a complete, smooth (`C^∞`), two-ended asymptotically flat 3D **Einstein vacuum**
-   initial data set `(g, k)` on `ℝ³ \ {0}` with zero ADM linear momentum `P_ADM = 0` and strictly
-   positive ADM mass `m_ADM = E_ADM > 0`, together with a smooth (`C^∞`) outermost future
-   marginally outer trapped surface `S_H` (`IsOutermostFutureMOTSP3 g k S_H`, coinciding with the
-   topological boundary `∂T_Σ⁺` of the future outer trapped region across *all* arbitrary `C²`
-   bounding closed `2`-surfaces without symmetry or graphicality restrictions) such that
-   `tr_{S_H,g} k > 0` and `H_g - tr_{S_H,g} k < 0` pointwise everywhere on `S_H`, and
-   `16 * π * m_ADM ^ 2 < riemannianSurfaceAreaP3 g S_H`
-   (equivalently `m_ADM < √(|S_H|_g / (16π))`).
-3. **`pure_vacuum_apparent_horizon_penrose_conjecture_false`**: Direct negation of the pure-vacuum
-   future-only outermost-MOTS (apparent-horizon) Penrose inequality `|∂T_Σ⁺|_g ≤ 16 * π * m_ADM²`
-   (Mars, *Class. Quantum Grav.* **26** (2009), 193001, §3 eq. (23) in pure vacuum; Ben-Dov,
-   *Phys. Rev. D* **70** (2004), 124031, eq. (4) extended from dust matter to pure 4D Einstein
-   vacuum; and Karkowski–Malec, *Acta Phys. Pol. B* **36** (2005), 59–73, §I & §VIII). Because
-   `H_g - tr_{S_H,g} k < 0` on `S_H` while large exterior spheres satisfy `H_g - tr_S k > 0`, an
-   intervening past-MOTS / MITS (`H_g - tr_S k = 0`) lies outside `S_H`, distinguishing the
-   future-only outermost-MOTS formulation from MITS-excluding formulations (such as Cabrera
-   Pacheco–Wolff, *J. Math. Phys.* **65** (2024), 072501, §3 eq. (19)) and from single-ended
-   formulations (such as Da Xu, `arXiv:2512.04137v5`, Assumption 2.10).
+The external target is the pure vacuum case of Mars (2009), §3, equation (23),
+with future outer expansion H + tr_S k. The other future expansion is positive
+on this surface. No claim is made for minimizing enclosures, for a hypothesis
+excluding past marginal surfaces, or for evolution and cosmic censorship.
+
+The Schwarzschild equality check in `SchwarzschildCalibration` is independent
+of the numerical premises.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open Finset Filter MeasureTheory Measure Matrix Set
+open Filter MeasureTheory Measure Set
 open scoped ContDiff ENNReal Real Topology
 
 namespace TruthMines.VacuumApparentHorizonPenrose
 
 open TruthMines.VacuumTrappedSurfaces
 
-/-- **Main Theorem (Pure 4D Einstein Vacuum Counterexample to the Outermost-MOTS Penrose
-Inequality)**:
-There exist a complete, `C^∞` smooth, two-ended asymptotically flat 3D Einstein vacuum initial data
-set `(g, k)` on `ℝ³ \ {0}` (`R_g + (tr_g k)² - |k|_g² = 0`, `(div_g k)_i - ∂_i (tr_g k) = 0`
-everywhere on `ℝ³ \ {0}`) with zero ADM linear momentum `P_ADM = 0` and strictly positive ADM mass
-`m_ADM > 0`, and a `C^∞` smooth outermost future marginally outer trapped surface `S_H`
-(`IsOutermostFutureMOTSP3 g k S_H`, enclosing every weakly future outer trapped `C²` bounding
-closed `2`-surface without symmetry or graphicality restrictions and coinciding with `∂T_Σ⁺`) such
-that:
-1. `S_H.definingFn` is `C^∞` smooth on `ℝ³ \ {0}`;
-2. The pointwise favorable trace condition `0 < tr_{S_H,g} k` holds everywhere on `S_H`
-   (together with `H_g - tr_{S_H,g} k < 0` everywhere on `S_H`); and
-3. `16 * π * m_ADM ^ 2 < |S_H|_g` (equivalently `m_ADM < √(|S_H|_g / (16π))`). -/
-theorem exists_pure_vacuum_outermost_mots_violating_penrose_inequality :
+
+/-- Both the global defining-function region and the more general local
+    boundary formulation give the same outermost surface. -/
+theorem exists_vacuum_counterexample_with_local_frontier
+    (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds) :
+    ∃ (g k : Sym2Field3) (m_ADM : ℝ) (S_H : BoundingSurfaceP3),
+      0 < m_ADM ∧
+      IsCompleteTwoEndedAFVacuumData3 g k m_ADM 0 m_ADM ∧
+      ContDiffOn ℝ (⊤ : ℕ∞) S_H.definingFn puncturedSpace3 ∧
+      IsOutermostFutureMOTSP3 g k S_H ∧
+      localTrappedRegion g k = closedSide S_H ∧
+      S_H.carrier = puncturedSpace3 ∩ frontier (localTrappedRegion g k) ∧
+      (∀ x ∈ S_H.carrier, 0 < surfaceTrace3 g k S_H.definingFn x) ∧
+      (∀ x ∈ S_H.carrier,
+        meanCurvature3 g S_H.definingFn x - surfaceTrace3 g k S_H.definingFn x < 0) ∧
+      16 * Real.pi * m_ADM ^ 2 < riemannianSurfaceAreaP3 g S_H := by
+  obtain ⟨f,hf⟩ := exists_ax_graph hc hg
+  obtain ⟨hmots,hregion,hfront⟩ := hf.outermost hc hg
+  refine ⟨axMetric,axTensor,axADM,hf.surface hc,(axADM_pos_and_bound hc).1,
+    ax_isCompleteTwoEndedAFVacuumData3 hc,hf.smooth_level hc,hmots,hregion,hfront,
+    hf.trace_pos hc hg,?_,hf.area_gt hc⟩
+  intro x hx
+  have he := hmots.is_mots x hx
+  unfold futureOuterExpansion3 at he
+  have hp : 0 < surfaceTrace3 axMetric axTensor (hf.surface hc).definingFn x :=
+    hf.trace_pos hc hg x hx
+  linarith
+
+/-- Reduction of the two-ended, zero-momentum, positive-trace counterexample
+    to the compact ODE and graph interval bounds. -/
+theorem exists_pure_vacuum_outermost_mots_violating_penrose_inequality
+    (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds) :
     ∃ (g k : Sym2Field3) (m_ADM : ℝ) (S_H : BoundingSurfaceP3),
       0 < m_ADM ∧
       IsCompleteTwoEndedAFVacuumData3 g k m_ADM 0 m_ADM ∧
@@ -71,12 +72,12 @@ theorem exists_pure_vacuum_outermost_mots_violating_penrose_inequality :
       (∀ x ∈ S_H.carrier,
         meanCurvature3 g S_H.definingFn x - surfaceTrace3 g k S_H.definingFn x < 0) ∧
       16 * Real.pi * m_ADM ^ 2 < riemannianSurfaceAreaP3 g S_H := by
-  sorry
+  obtain ⟨g,k,m,S,hm,hd,hs,ho,_,_,ht,hn,ha⟩ :=
+    exists_vacuum_counterexample_with_local_frontier hc hg
+  exact ⟨g,k,m,S,hm,hd,hs,ho,ht,hn,ha⟩
 
-/-- Statement of the pure-vacuum Outermost-MOTS (Apparent-Horizon) Penrose Inequality with
-favorable trace `tr_{S_H,g} k ≥ 0`: for every complete two-ended asymptotically flat 3D Einstein
-vacuum initial data set `(g, k)` with ADM mass `m_ADM` and every outermost future MOTS `S_H`
-satisfying `tr_{S_H,g} k ≥ 0`, `m_ADM ≥ √(|S_H|_g / (16π))`. -/
+/-- Future-only apparent-horizon inequality with nonnegative surface trace
+    in the complete two-ended vacuum class. -/
 def PureVacuumOutermostMOTSPenroseInequality : Prop :=
   ∀ (g k : Sym2Field3) (E_ADM : ℝ) (P_ADM : Vec3) (m_ADM : ℝ) (S_H : BoundingSurfaceP3),
     IsCompleteTwoEndedAFVacuumData3 g k E_ADM P_ADM m_ADM →
@@ -84,14 +85,13 @@ def PureVacuumOutermostMOTSPenroseInequality : Prop :=
     (∀ x ∈ S_H.carrier, 0 ≤ surfaceTrace3 g k S_H.definingFn x) →
     Real.sqrt (riemannianSurfaceAreaP3 g S_H / (16 * Real.pi)) ≤ m_ADM
 
-/-- **Corollary**: The Outermost-MOTS (Apparent-Horizon) Penrose Inequality fails in pure 4D
-Einstein vacuum, even when `P_ADM = 0` and the pointwise favorable trace condition
-`tr_{S_H,g} k > 0` holds everywhere on the outermost MOTS `S_H = ∂T_Σ⁺`. -/
-theorem pure_vacuum_apparent_horizon_penrose_conjecture_false :
+/-- Under the same certified numerical obligations, the future-only inequality fails. -/
+theorem pure_vacuum_apparent_horizon_penrose_conjecture_false
+    (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds) :
     ¬ PureVacuumOutermostMOTSPenroseInequality := by
   intro hConj
   obtain ⟨g, k, m_ADM, S_H, hm_pos, hData, _, hMOTS, hTrPos, _, hAreaGt⟩ :=
-    exists_pure_vacuum_outermost_mots_violating_penrose_inequality
+    exists_pure_vacuum_outermost_mots_violating_penrose_inequality hc hg
   have hTrNonneg : ∀ x ∈ S_H.carrier, 0 ≤ surfaceTrace3 g k S_H.definingFn x :=
     fun x hx => le_of_lt (hTrPos x hx)
   have hLe : Real.sqrt (riemannianSurfaceAreaP3 g S_H / (16 * Real.pi)) ≤ m_ADM :=

@@ -590,14 +590,105 @@ theorem futureOuterExpansion3_conformal_le_of_local_max
   rw [htrace_eq]
   linarith
 
-/-! ### 4. Global barrier confinement of weakly future outer trapped `BoundingSurfaceP3` surfaces -/
+/-! ### 4. Confinement by positive-expansion barriers -/
 
-/-- **Barrier Confinement Theorem**:
-Let `S` be any weakly future outer trapped `BoundingSurfaceP3` (`θ_+ ≤ 0` on `S`), and let `Φ` be a
-`C²` barrier function on `ℝ³ \ {0}` satisfying `Φ(x) ≤ 0` near `0` (`0 < ‖x‖ ≤ r_low`). If `U` is a
-known region containing `{x ∈ ℝ³ \ {0} | S.definingFn x ≤ 0 ∧ 0 < Φ x}` on which `∇Φ ≠ 0` and
-`θ_+(g, k, Φ) > 0` whenever `0 < Φ(x)`, then `Φ(x) ≤ 0` at every point `x ∈ ℝ³ \ {0}` with
-`S.definingFn x ≤ 0`. -/
+/-- The closed side away from the chosen outer end. This formulation needs only
+    *local* inward supports at boundary points. In particular it includes any
+    relatively closed bounded domain with regular C² boundary and nonpositive
+    future outer expansion, even if it does not wrap around the puncture. -/
+structure WeakOuterDomain (g k : Sym2Field3) (D : Set Vec3) : Prop where
+  subset : D ⊆ puncturedSpace3
+  closed_away : ∀ A : Set Vec3, IsClosed A → A ⊆ puncturedSpace3 → IsClosed (A ∩ D)
+  bounded : ∃ r : ℝ, ∀ x ∈ D, ‖x‖ < r
+  local_support : ∀ x ∈ D, D ∈ 𝓝 x ∨
+    ∃ F : Vec3 → ℝ, ContDiffAt ℝ 2 F x ∧
+      (∑ i : Fin 3, (pderiv3 i F x) ^ 2) ≠ 0 ∧
+      futureOuterExpansion3 g k F x ≤ 0 ∧
+      (∀ᶠ z in 𝓝 x, F z ≤ F x → z ∈ D)
+
+def closedSide (S : BoundingSurfaceP3) : Set Vec3 :=
+  puncturedSpace3 ∩ S.definingFn ⁻¹' Iic 0
+
+lemma closedSide_weakOuterDomain {g k : Sym2Field3} {S : BoundingSurfaceP3}
+    (hS : IsWeaklyFutureOuterTrappedP3 g k S) : WeakOuterDomain g k (closedSide S) := by
+  refine ⟨inter_subset_left, ?_, ?_, ?_⟩
+  · intro A ha hsub
+    unfold closedSide
+    rw [← inter_assoc, inter_eq_self_of_subset_left hsub]
+    exact (S.contDiffOn_definingFn.continuousOn.mono hsub).preimage_isClosed_of_isClosed
+      ha isClosed_Iic
+  · obtain ⟨r, _, hr⟩ := S.outer_end_pos
+    refine ⟨r, fun x hx => ?_⟩
+    exact lt_of_not_ge fun hn => not_lt_of_ge (show S.definingFn x ≤ 0 from hx.2) (hr x hn)
+  · intro x hx
+    have hn := isOpen_puncturedSpace3.mem_nhds hx.1
+    have hcd := S.contDiffOn_definingFn.contDiffAt hn
+    rcases lt_or_eq_of_le (show S.definingFn x ≤ 0 from hx.2) with hl|he
+    · left
+      filter_upwards [hn, hcd.continuousAt.eventually (gt_mem_nhds hl)] with z hz hz'
+      exact ⟨hz, hz'.le⟩
+    · right
+      refine ⟨S.definingFn,hcd,S.regular_carrier x he,hS x he,?_⟩
+      filter_upwards [hn] with z hz hle
+      exact ⟨hz, hle.trans he.le⟩
+
+/-- A positive maximum can occur neither in the interior, by regularity,
+    nor at a supported boundary point, by comparison of null expansions. -/
+theorem WeakOuterDomain.le_of_barrier {Ψ : ℝ → ℝ} {k : Sym2Field3} {D : Set Vec3}
+    (hD : WeakOuterDomain (conformalMetric3 Ψ) k D)
+    {Φ : Vec3 → ℝ} {r_low : ℝ}
+    (hΨ : ∀ u : ℝ, 0 < u → 0 < Ψ u)
+    (hΦ_c2 : ContDiffOn ℝ 2 Φ puncturedSpace3)
+    (hr_low : 0 < r_low)
+    (hΦ_low : ∀ x ∈ puncturedSpace3, ‖x‖ ≤ r_low → Φ x ≤ 0)
+    (hΦ_reg : ∀ x ∈ D, 0 < Φ x → ∑ i : Fin 3, (pderiv3 i Φ x) ^ 2 ≠ 0)
+    (hΦ_exp : ∀ x ∈ D, 0 < Φ x →
+      0 < futureOuterExpansion3 (conformalMetric3 Ψ) k Φ x) :
+    ∀ x ∈ D, Φ x ≤ 0 := by
+  intro x₀ hx₀
+  by_contra! hpos
+  obtain ⟨R, hR⟩ := hD.bounded
+  have hlow : ∀ x ∈ D, 0 < Φ x → r_low < ‖x‖ :=
+    fun x hx hp => lt_of_not_ge fun hn => not_le_of_gt hp (hΦ_low x (hD.subset hx) hn)
+  let A : Set Vec3 := {x | r_low ≤ ‖x‖} ∩ Metric.closedBall (0 : Vec3) R
+  have ha : IsClosed A :=
+    (isClosed_le continuous_const continuous_norm).inter Metric.isClosed_closedBall
+  have hp : A ⊆ puncturedSpace3 := fun _ hz => norm_pos_iff.mp (hr_low.trans_le hz.1)
+  have hk : IsCompact (A ∩ D) :=
+    (isCompact_closedBall (0 : Vec3) R).of_isClosed_subset (hD.closed_away A ha hp)
+      (fun _ hz => hz.1.2)
+  have hmem : x₀ ∈ A ∩ D := by
+    refine ⟨⟨(hlow _ hx₀ hpos).le, ?_⟩, hx₀⟩
+    rw [Metric.mem_closedBall,dist_zero_right]
+    exact (hR _ hx₀).le
+  obtain ⟨x, hx, hmax⟩ := hk.exists_isMaxOn ⟨x₀,hmem⟩
+    (hΦ_c2.continuousOn.mono (inter_subset_left.trans hp))
+  have hx' := hx.2
+  have hx0 := hD.subset hx'
+  have hpos' := hpos.trans_le (hmax hmem)
+  have hr := hΦ_reg x hx' hpos'
+  have hn : A ∈ 𝓝 x := by
+    filter_upwards [continuous_norm.continuousAt.eventually
+        (lt_mem_nhds (hlow x hx' hpos')),
+      continuous_norm.continuousAt.eventually (gt_mem_nhds (hR x hx'))] with y hy hy'
+    refine ⟨hy.le,?_⟩
+    rw [Metric.mem_closedBall,dist_zero_right]
+    exact hy'.le
+  rcases hD.local_support x hx' with hint | ⟨F,hc,hreg,he,hsub⟩
+  · have hloc : IsLocalMax Φ x := by
+      filter_upwards [hn,hint] with z hz hz'
+      exact hmax (show z ∈ A ∩ D from ⟨hz,hz'⟩)
+    have hfd : fderiv ℝ Φ x = 0 := hloc.fderiv_eq_zero
+    exact hr (by simp [pderiv3,hfd])
+  · have ht : ∀ᶠ z in 𝓝 x, F z ≤ F x → Φ z ≤ Φ x := by
+      filter_upwards [hn,hsub] with z hz hz' hle
+      exact hmax (show z ∈ A ∩ D from ⟨hz,hz' hle⟩)
+    have hcomp := futureOuterExpansion3_conformal_le_of_local_max k
+      (hΨ ‖x‖ (norm_pos_iff.mpr hx0)) hc
+      (hΦ_c2.contDiffAt (isOpen_puncturedSpace3.mem_nhds hx0)) hreg hr ht
+    exact not_le_of_gt (hΦ_exp x hx' hpos') (hcomp.trans he)
+
+/-- The global defining-function version follows by taking the closed side. -/
 theorem boundingSurface_le_of_barrier
     {Ψ : ℝ → ℝ} (k : Sym2Field3) (S : BoundingSurfaceP3)
     {Φ : Vec3 → ℝ} {U : Set Vec3} {r_low : ℝ}
@@ -611,94 +702,11 @@ theorem boundingSurface_le_of_barrier
     (hΦ_exp : ∀ x ∈ U, 0 < Φ x →
       0 < futureOuterExpansion3 (conformalMetric3 Ψ) k Φ x) :
     ∀ x ∈ puncturedSpace3, S.definingFn x ≤ 0 → Φ x ≤ 0 := by
-  intro x₀ hx₀_punc hx₀_S
-  by_contra hΦ_x0_pos
-  push Not at hΦ_x0_pos
-  obtain ⟨r_out, hr_out_pos, hr_out⟩ := S.outer_end_pos
-  have hx0_gt_low : r_low < ‖x₀‖ := by
-    by_contra hle; push Not at hle
-    exact not_le_of_gt hΦ_x0_pos (hΦ_low x₀ hx₀_punc hle)
-  have hx0_lt_out : ‖x₀‖ < r_out := by
-    by_contra hge; push Not at hge
-    exact not_lt_of_ge hx₀_S (hr_out x₀ hge)
-  -- Compact shell `A = {z : Vec3 | r_low ≤ ‖z‖ ∧ ‖z‖ ≤ r_out} ⊆ puncturedSpace3`
-  let A : Set Vec3 := {z : Vec3 | r_low ≤ ‖z‖} ∩ Metric.closedBall (0 : Vec3) r_out
-  have hA_closed : IsClosed A :=
-    (isClosed_le continuous_const continuous_norm).inter Metric.isClosed_closedBall
-  have hA_compact : IsCompact A :=
-    IsCompact.of_isClosed_subset (isCompact_closedBall (0 : Vec3) r_out) hA_closed
-      Set.inter_subset_right
-  have hA_punc : A ⊆ puncturedSpace3 := by
-    intro z hz
-    exact norm_pos_iff.mp (lt_of_lt_of_le hr_low hz.1)
-  -- Compact sublevel set `K = {z ∈ A | S.definingFn z ≤ 0}`
-  let K : Set Vec3 := A ∩ S.definingFn ⁻¹' (Iic 0)
-  have hS_contA : ContinuousOn S.definingFn A :=
-    S.contDiffOn_definingFn.continuousOn.mono hA_punc
-  have hK_closed : IsClosed K :=
-    hS_contA.preimage_isClosed_of_isClosed hA_closed isClosed_Iic
-  have hK_compact : IsCompact K :=
-    IsCompact.of_isClosed_subset hA_compact hK_closed Set.inter_subset_left
-  have hx0_K : x₀ ∈ K := by
-    refine ⟨⟨hx0_gt_low.le, ?_⟩, hx₀_S⟩
-    rw [Metric.mem_closedBall, dist_zero_right]
-    exact hx0_lt_out.le
-  have hΦ_contK : ContinuousOn Φ K :=
-    hΦ_c2.continuousOn.mono (Set.inter_subset_left.trans hA_punc)
-  obtain ⟨x_star, hx_star_K, hx_star_max⟩ := hK_compact.exists_isMaxOn ⟨x₀, hx0_K⟩ hΦ_contK
-  have hx_star_punc : x_star ∈ puncturedSpace3 := hA_punc hx_star_K.1
-  have hx_star_S : S.definingFn x_star ≤ 0 := hx_star_K.2
-  have hΦ_max_pos : 0 < Φ x_star := lt_of_lt_of_le hΦ_x0_pos (hx_star_max hx0_K)
-  have hx_star_gt_low : r_low < ‖x_star‖ := by
-    by_contra hle; push Not at hle
-    exact not_le_of_gt hΦ_max_pos (hΦ_low x_star hx_star_punc hle)
-  have hx_star_lt_out : ‖x_star‖ < r_out := by
-    by_contra hge; push Not at hge
-    exact not_lt_of_ge hx_star_S (hr_out x_star hge)
-  have hx_star_U : x_star ∈ U := hU_sub x_star hx_star_punc hx_star_S hΦ_max_pos
-  have hregΦ_star : ∑ i : Fin 3, (pderiv3 i Φ x_star) ^ 2 ≠ 0 :=
-    hΦ_reg x_star hx_star_U hΦ_max_pos
-  have hexpΦ_star : 0 < futureOuterExpansion3 (conformalMetric3 Ψ) k Φ x_star :=
-    hΦ_exp x_star hx_star_U hΦ_max_pos
-  -- Open shell neighborhood around `x_star` inside `A`
-  have hshell_nhds : {z : Vec3 | r_low < ‖z‖ ∧ ‖z‖ < r_out} ∈ 𝓝 x_star :=
-    ((isOpen_lt continuous_const continuous_norm).inter
-      (isOpen_lt continuous_norm continuous_const)).mem_nhds ⟨hx_star_gt_low, hx_star_lt_out⟩
-  have hS_cont_at : ContinuousAt S.definingFn x_star :=
-    S.contDiffOn_definingFn.continuousOn.continuousAt (isOpen_puncturedSpace3.mem_nhds hx_star_punc)
-  -- Rule out `S.definingFn x_star < 0` by `IsLocalMax.fderiv_eq_zero`
-  have hx_star_carrier : S.definingFn x_star = 0 := by
-    rcases lt_or_eq_of_le hx_star_S with hlt | heq
-    · exfalso
-      have hloc : IsLocalMax Φ x_star := by
-        filter_upwards [hshell_nhds, hS_cont_at.eventually (gt_mem_nhds hlt)] with z hz hSz
-        apply hx_star_max
-        refine ⟨⟨hz.1.le, ?_⟩, hSz.le⟩
-        rw [Metric.mem_closedBall, dist_zero_right]
-        exact hz.2.le
-      have hfd0 : fderiv ℝ Φ x_star = 0 := hloc.fderiv_eq_zero
-      apply hregΦ_star
-      have hp0 : ∀ i : Fin 3, pderiv3 i Φ x_star = 0 := by
-        intro i; unfold pderiv3; rw [hfd0]; simp
-      simp [hp0]
-    · exact heq
-  have htouch : ∀ᶠ z in 𝓝 x_star, S.definingFn z ≤ S.definingFn x_star → Φ z ≤ Φ x_star := by
-    filter_upwards [hshell_nhds] with z hz hSz
-    rw [hx_star_carrier] at hSz
-    apply hx_star_max
-    refine ⟨⟨hz.1.le, ?_⟩, hSz⟩
-    rw [Metric.mem_closedBall, dist_zero_right]
-    exact hz.2.le
-  have hF_c2 : ContDiffAt ℝ 2 S.definingFn x_star :=
-    S.contDiffOn_definingFn.contDiffAt (isOpen_puncturedSpace3.mem_nhds hx_star_punc)
-  have hΦ_c2_at : ContDiffAt ℝ 2 Φ x_star :=
-    hΦ_c2.contDiffAt (isOpen_puncturedSpace3.mem_nhds hx_star_punc)
-  have hle_exp := futureOuterExpansion3_conformal_le_of_local_max k
-    (hΨ ‖x_star‖ (norm_pos_iff.mpr hx_star_punc)) hF_c2 hΦ_c2_at
-    (S.regular_carrier x_star hx_star_carrier) hregΦ_star htouch
-  have hS_le0 : futureOuterExpansion3 (conformalMetric3 Ψ) k S.definingFn x_star ≤ 0 :=
-    hS_trapped x_star hx_star_carrier
-  linarith
+  intro x hx hle
+  have hD := closedSide_weakOuterDomain hS_trapped
+  exact hD.le_of_barrier hΨ hΦ_c2 hr_low hΦ_low
+    (fun y hy hp => hΦ_reg y (hU_sub y hy.1 hy.2 hp) hp)
+    (fun y hy hp => hΦ_exp y (hU_sub y hy.1 hy.2 hp) hp) x ⟨hx,hle⟩
 
 /-! ### 5. Topology of `BoundingSurfaceP3` and `isOutermostFutureMOTSP3_of_confinement` -/
 
@@ -842,4 +850,5 @@ theorem isOutermostFutureMOTSP3_of_confinement
   · exact (h_sub_interior S hS).trans Set.subset_union_left
 
 end TruthMines.VacuumApparentHorizonPenrose
+
 
