@@ -281,12 +281,13 @@ private noncomputable def hnfIndexPerm (N n : ℕ) (hn : 0 < n) (hcop : Nat.Copr
   right_inv x := by simpa only [inv_inv] using hnfIndex_inv N n hn hcop a⁻¹ x
 
 
-private theorem hnfAt_det_ne_zero (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
+/-- Every representative at a positive determinant is nonsingular. -/
+theorem unramifiedHeckeRepresentative_det_ne_zero (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     (unramifiedHeckeRepresentative n i).det ≠ 0 := by rw [hnfAt_det]; exact_mod_cast hn.ne'
 
 private def hnfMatAct (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
     Module.End ℤ CuspDegreeZero :=
-  matrixAct (unramifiedHeckeRepresentative n i) (hnfAt_det_ne_zero n hn i)
+  matrixAct (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i)
 
 private def fullHeckeTrace (n : ℕ) (hn : 0 < n) : Module.End ℤ CuspDegreeZero :=
   ∑ i, hnfMatAct n hn i
@@ -333,9 +334,19 @@ private theorem weightTwoHecke_mk (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N
     (x : CuspDegreeZero) :
     weightTwoHecke N n hn hcop (cuspQ N x) = cuspQ N (fullHeckeTrace n hn x) := rfl
 
+/-- On the class of a cusp divisor the Hecke action is the full matrix
+sum projected to coinvariants. -/
+theorem weightTwoHecke_apply_mk (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n)
+    (x : CuspDegreeZero) :
+    weightTwoHecke N n hn hcop (cuspQ N x) =
+      ∑ i, cuspQ N (matrixAct (unramifiedHeckeRepresentative n i)
+        (unramifiedHeckeRepresentative_det_ne_zero n hn i) x) := by
+  rw [weightTwoHecke_mk, fullHeckeTrace]
+  simp only [LinearMap.sum_apply, map_sum, hnfMatAct]
+
 /-- Action of a normalized determinant-n representative on actual cusps. -/
 @[no_expose] def unramifiedHeckeCusp (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) (x : ManinCusps) :
-    ManinCusps := rationalCuspTranslate (ratGL (unramifiedHeckeRepresentative n i) (hnfAt_det_ne_zero n hn i)) x
+    ManinCusps := rationalCuspTranslate (ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i)) x
 
 /-- The normalized determinant-n representative acts affinely on actual
 cusp values, and fixes infinity. -/
@@ -347,7 +358,7 @@ theorem unramifiedHeckeCusp_val (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex
   have hdz : (i.1.val : ℤ) ≠ 0 := by exact_mod_cast hdn
   simpa only [unramifiedHeckeCusp, unramifiedHeckeRepresentative, upperInt, Int.cast_natCast] using
     upperCusp_val (n / i.1.val : ℕ) i.2.val i.1.val hdz
-      (hnfAt_det_ne_zero n hn i) x
+      (unramifiedHeckeRepresentative_det_ne_zero n hn i) x
 
 /-- The determinant-n Hecke operator acts by the usual normalized
 representative sum on any cusp edge. -/
@@ -359,7 +370,7 @@ theorem weightTwoHecke_edge (N n : ℕ) (hn : 0 < n) (hcop : Nat.Coprime N n) (x
   simp only [fullHeckeTrace, LinearMap.sum_apply, map_sum]
   apply Finset.sum_congr rfl
   intro i _
-  change cuspQ N (rationalDegreeZeroRep (ratGL (unramifiedHeckeRepresentative n i) (hnfAt_det_ne_zero n hn i))
+  change cuspQ N (rationalDegreeZeroRep (ratGL (unramifiedHeckeRepresentative n i) (unramifiedHeckeRepresentative_det_ne_zero n hn i))
     (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) = _
   rw [rationalDegreeZeroRep_edge]
   rfl
