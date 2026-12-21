@@ -185,20 +185,6 @@ abbrev LinkPosSub (M : ℕ) (L : Fin 4 → ℕ) :=
 abbrev LinkNegSub (M : ℕ) (L : Fin 4 → ℕ) :=
   { e : NonCrossingSub M L // ¬IsPosNonCrossing M e }
 
-theorem piEquiv_symm_pos {ι : Type*} (α : ι → Type*)
-    [∀ i, MeasurableSpace (α i)] (p : ι → Prop) [DecidablePred p]
-    (q : ((i : Subtype p) → α i) × ((i : { j // ¬p j }) → α i)) {i : ι} (hi : p i) :
-    (MeasurableEquiv.piEquivPiSubtypeProd α p).symm q i = q.1 ⟨i, hi⟩ := by
-  change (Equiv.piEquivPiSubtypeProd p α).symm q i = q.1 ⟨i, hi⟩
-  simp [Equiv.piEquivPiSubtypeProd_symm_apply, hi]
-
-theorem piEquiv_symm_neg {ι : Type*} (α : ι → Type*)
-    [∀ i, MeasurableSpace (α i)] (p : ι → Prop) [DecidablePred p]
-    (q : ((i : Subtype p) → α i) × ((i : { j // ¬p j }) → α i)) {i : ι} (hi : ¬p i) :
-    (MeasurableEquiv.piEquivPiSubtypeProd α p).symm q i = q.2 ⟨i, hi⟩ := by
-  change (Equiv.piEquivPiSubtypeProd p α).symm q i = q.2 ⟨i, hi⟩
-  simp [Equiv.piEquivPiSubtypeProd_symm_apply, hi]
-
 theorem linkReflectSite_time_val {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (hL0 : 2 ≤ L 0) (x : Site4D L) :
     (linkReflectSite x 0).val =
@@ -376,7 +362,7 @@ private theorem assembleLinkCfg_crossing {N : ℕ} {L : Fin 4 → ℕ} {M : ℕ}
     {e : Link4D L} (he : IsCrossingLink M e) :
     assembleLinkCfg uC uP uN e = uC ⟨e, he⟩ := by
   unfold assembleLinkCfg
-  exact piEquiv_symm_pos (fun _ : Link4D L => SUN N) _ _ he
+  exact MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos (fun _ : Link4D L => SUN N) _ _ he
 
 private theorem assembleLinkCfg_pos {N : ℕ} {L : Fin 4 → ℕ} {M : ℕ}
     (uC : CrossingSub M L → SUN N) (uP : LinkPosSub M L → SUN N) (uN : LinkNegSub M L → SUN N)
@@ -384,18 +370,18 @@ private theorem assembleLinkCfg_pos {N : ℕ} {L : Fin 4 → ℕ} {M : ℕ}
     assembleLinkCfg uC uP uN e = uP ⟨⟨e, not_isCrossingLink_of_isLinkPosHalf hp⟩, hp⟩ := by
   have hNC : ¬IsCrossingLink M e := not_isCrossingLink_of_isLinkPosHalf hp
   unfold assembleLinkCfg
-  rw [piEquiv_symm_neg (fun _ : Link4D L => SUN N) _ _ hNC]
+  rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg (fun _ : Link4D L => SUN N) _ _ hNC]
   dsimp only
-  exact piEquiv_symm_pos (fun _ : NonCrossingSub M L => SUN N) _ _ hp
+  exact MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos (fun _ : NonCrossingSub M L => SUN N) _ _ hp
 
 theorem assembleLinkCfg_neg {N : ℕ} {L : Fin 4 → ℕ} {M : ℕ}
     (uC : CrossingSub M L → SUN N) (uP : LinkPosSub M L → SUN N) (uN : LinkNegSub M L → SUN N)
     {e : Link4D L} (hNC : ¬IsCrossingLink M e) (hn : ¬IsLinkPosHalf M e) :
     assembleLinkCfg uC uP uN e = uN ⟨⟨e, hNC⟩, hn⟩ := by
   unfold assembleLinkCfg
-  rw [piEquiv_symm_neg (fun _ : Link4D L => SUN N) _ _ hNC]
+  rw [MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg (fun _ : Link4D L => SUN N) _ _ hNC]
   dsimp only
-  exact piEquiv_symm_neg (fun _ : NonCrossingSub M L => SUN N) _ _ hn
+  exact MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg (fun _ : NonCrossingSub M L => SUN N) _ _ hn
 
 noncomputable def pairLinkCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)

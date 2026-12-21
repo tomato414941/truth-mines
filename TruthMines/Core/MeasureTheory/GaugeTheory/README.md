@@ -19,14 +19,17 @@ equal to that specialization.
 periodic geometry, Wilson action, and real and complex expectations.
 [`FiniteVolumeWilsonMeasure.lean`](FiniteVolumeWilsonMeasure.lean) contains
 the existing normalized density, probability measure, and real and complex
-integral comparisons, using the same Bochner argument. The SU(3) Griffiths model uses the
-constant-side-length specialization. The periodic infinite-volume lift stays with the original
-plaquette package. Neither consolidation claims a new mass-gap or
+integral comparisons, using the same Bochner argument. The SU(3) Griffiths
+model uses the constant-side-length specialization. The periodic
+infinite-volume lift stays with the original plaquette package. Neither
+consolidation claims a new mass-gap or
 continuum result.
 
 [`TimeReflectionAction.lean`](TimeReflectionAction.lean) gives the existing
 site-plane time reflection, Wilson action invariance, and even-time half-torus
-split. [`TimeShift.lean`](TimeShift.lean) contains the finite periodic Euclidean
+split. Both reflection proofs use its single pair of dependent-product
+coordinate evaluations for the Mathlib measurable splitting equivalence.
+[`TimeShift.lean`](TimeShift.lean) contains the finite periodic Euclidean
 time translations and their measure and action invariance. The existing
 site-reflection positivity and semidefinite pairing are in
 [`OSReflectionPositivity.lean`](OSReflectionPositivity.lean), and are used by

@@ -142,11 +142,11 @@ private theorem linkReflect_integral_eq_pairIntegral {N : ℕ}
     by_cases hC : IsCrossingLink M e
     · have hfn : (fun q : (CrossingSub M L → SUN N) × (NonCrossingSub M L → SUN N) =>
           e1.symm q e) = fun q => q.1 ⟨e, hC⟩ :=
-        funext fun q => piEquiv_symm_pos (fun _ : Link4D L => SUN N) (IsCrossingLink M) q hC
+        funext fun q => MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_pos (fun _ : Link4D L => SUN N) (IsCrossingLink M) q hC
       rw [hfn]; exact (continuous_apply _).comp continuous_fst
     · have hfn : (fun q : (CrossingSub M L → SUN N) × (NonCrossingSub M L → SUN N) =>
           e1.symm q e) = fun q => q.2 ⟨e, hC⟩ :=
-        funext fun q => piEquiv_symm_neg (fun _ : Link4D L => SUN N) (IsCrossingLink M) q hC
+        funext fun q => MeasurableEquiv.piEquivPiSubtypeProd_symm_apply_neg (fun _ : Link4D L => SUN N) (IsCrossingLink M) q hC
       rw [hfn]; exact (continuous_apply _).comp continuous_snd
   have hG1_int : Integrable (fun p => G (e1.symm p)) (μC.prod μNC) :=
     (hG_cont.comp he1_cont).integrable_of_hasCompactSupport
