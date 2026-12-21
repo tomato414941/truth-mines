@@ -12,6 +12,16 @@ and adele ring.
   The existence of Satake parameters for unramified representations and the
   Satake isomorphism are not part of this initial interface.
 
-The first proof target is the standard Iwasawa decomposition for all matrix
-ranks, with the same valuation ring used by Core's adeles. See
-[Satake, §8.2](https://www.numdam.org/item/PMIHES_1963__18__5_0.pdf).
+- `Iwasawa.lean` proves Iwasawa decomposition for all matrix ranks over an
+  arbitrary valuation subring, and specializes it to each Core finite place.
+  The proof follows the first-column induction of
+  [Satake, §8.2](https://www.numdam.org/item/PMIHES_1963__18__5_0.pdf)
+  for the local-field case, using a valuation-maximal pivot instead of a
+  chosen uniformizer.
+- `RankOne.lean` identifies the inverse Euler factor of the resulting
+  rank-one parameter convention with the existing unramified
+  `CFT.Hecke.eulerDen` from Core's Tate thesis modules.
+
+Downstream coefficient formulas can use
+`parameter.eigenvalues.map (fun z : ℂˣ => (z : ℂ))`; they do not need
+an independent Satake type.

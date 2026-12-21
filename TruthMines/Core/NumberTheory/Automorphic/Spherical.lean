@@ -10,6 +10,14 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 The parameter type is the multiset of nonzero eigenvalues of a semisimple
 conjugacy class in the complex dual group of GL(n). These declarations do not
 assert the Satake isomorphism or that a representation has a parameter.
+
+For Euler factors we use the arithmetic-Frobenius convention, in which the
+eigenvalue of an unramified rank-one inducing character is its value on a
+uniformizer, not the inverse of that value. At higher rank the eigenvalues
+are those of the normalized Satake parameter. An eventual comparison to an
+Artin factor must identify these with the arithmetic Frobenius eigenvalues
+on inertia invariants at the relevant place; it is not a consequence of
+the definition of `SatakeParameter`.
 -/
 
 @[expose] public section
