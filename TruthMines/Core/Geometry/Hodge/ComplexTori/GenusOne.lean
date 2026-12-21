@@ -36,26 +36,19 @@ private theorem mem_span_pair_complex_iff {a b z : ℂ} :
 
 /-- The integer span of the two periods. The carrier formula is kept in
 coefficient form to preserve the existing genus-one client interface. -/
-def pairPeriodLattice (a b : ℂ) : Submodule ℤ ℂ where
-  carrier := {z : ℂ | ∃ m n : ℤ, z = (m : ℂ) * a + (n : ℂ) * b}
-  zero_mem' := ⟨0, 0, by simp⟩
-  add_mem' := by
-    rintro z w ⟨m, n, rfl⟩ ⟨p, q, rfl⟩
-    refine ⟨m + p, n + q, ?_⟩
-    push_cast
-    ring
-  smul_mem' := by
-    rintro k z ⟨m, n, rfl⟩
-    refine ⟨k * m, k * n, ?_⟩
-    simp [Algebra.smul_def, Int.cast_mul, mul_add, mul_assoc]
+def pairPeriodLattice (a b : ℂ) : Submodule ℤ ℂ :=
+  (Submodule.span ℤ ({a, b} : Set ℂ)).copy
+    {z : ℂ | ∃ m n : ℤ, z = (m : ℂ) * a + (n : ℂ) * b}
+    (by
+      ext z
+      exact mem_span_pair_complex_iff.symm)
 
 end
 
 /-- The coefficient carrier agrees with the native span of the pair. -/
 public theorem pairPeriodLattice_eq_span (a b : ℂ) :
-    pairPeriodLattice a b = Submodule.span ℤ ({a, b} : Set ℂ) := by
-  ext z
-  exact mem_span_pair_complex_iff.symm
+    pairPeriodLattice a b = Submodule.span ℤ ({a, b} : Set ℂ) :=
+  Submodule.copy_eq _ _ _
 
 private def scaleEval (a : ℂ) : (Fin 1 → ℂ) →ₗ[ℂ] ℂ :=
   a • LinearMap.proj (0 : Fin 1)
