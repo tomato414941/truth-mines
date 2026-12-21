@@ -6,16 +6,12 @@ public import Mathlib.Data.Nat.Log
 public import TruthMines.PerfectCompletenessQPCP.UniformGateCompiler
 
 /-!
-# Polynomial-Time `TM2` Uniformity of `compileGateNonAdaptive` and Uniform `QPCP` Classes
+# Polynomial-Time `TM2` Primitives for `compileGateNonAdaptive`
 
-Establishes genuine polynomial-time circuit generation (`Turing.TM2ComputableInPolyTime`) for the
-concrete elementary-gate non-adaptive compiler `compileGateNonAdaptive` (over `UnivGate` =
-`{H, S, S†, T, T†, X, Z, CNOT, Toffoli}`), and formalizes Buhrman, Helsen, and Weggemans's
-`P`-uniform perfect-completeness complexity classes (`Definitions 5 & 5a`, *Quantum* **9**, 1791
-(2025), `arXiv:2403.04841v3`, p. 13) over bitstring promise problems `PromiseProblem (List Bool)`.
-
-Every `Turing.FinTM2` constructed in this module uses genuine finite stack alphabets
-(`[∀ k, Fintype (Γ k)]`) on all internal stacks.
+Develops composable polynomial-time `Turing.TM2` primitives (`FinStackTM2ComputableInPolyTime`,
+which pairs Mathlib's `Turing.TM2ComputableInPolyTime` with `[∀ k, Fintype (tm.Γ k)]` on every
+stack) used in `UniformCompilerTM.lean` to synthesize the gate-level non-adaptive compiler
+`compileGateNonAdaptive` over `UnivGate = {H, S, S†, T, T†, X, Z, CNOT, Toffoli}`.
 -/
 
 @[expose] public section
@@ -878,10 +874,6 @@ lemma balanced_replicate_sym (n : ℕ) (s : CircuitSym) :
 structure TreeEnc (α : Type) where
   encode : α → List TreeSym
   balanced : ∀ a : α, Balanced (encode a)
-
-def unitEnc : TreeEnc Unit where
-  encode _ := []
-  balanced _ := Balanced.nil
 
 def boolEnc : TreeEnc Bool where
   encode b := if b then [.sym .tick] else []
@@ -4093,11 +4085,6 @@ noncomputable def boolAnd : PolyComp (pairEnc boolEnc boolEnc) boolEnc (fun p =>
     (PolyComp.ite (PolyComp.fst boolEnc boolEnc)
       (PolyComp.snd boolEnc boolEnc) (PolyComp.const _ boolEnc false))
 
-noncomputable def boolOr : PolyComp (pairEnc boolEnc boolEnc) boolEnc (fun p => p.1 || p.2) :=
-  PolyComp.congr (fun p => by cases p.1 <;> simp)
-    (PolyComp.ite (PolyComp.fst boolEnc boolEnc)
-      (PolyComp.const _ boolEnc true) (PolyComp.snd boolEnc boolEnc))
-
 noncomputable def natLt : PolyComp (pairEnc natEnc natEnc) boolEnc (fun p => decide (p.1 < p.2)) :=
   PolyComp.congr (fun _ => by simp)
     (((PolyComp.swap natEnc natEnc).seq natSub).seq natIsPos)
@@ -4111,18 +4098,6 @@ noncomputable def natLe : PolyComp (pairEnc natEnc natEnc) boolEnc (fun p => dec
       · have hlt : p.2 < p.1 := Nat.lt_of_not_ge h
         simp [h, hlt])
     (((PolyComp.swap natEnc natEnc).seq natLt).seq boolNot)
-
-noncomputable def natEq : PolyComp (pairEnc natEnc natEnc) boolEnc (fun p => decide (p.1 = p.2)) :=
-  PolyComp.congr
-    (fun ⟨a, b⟩ => by
-      dsimp
-      by_cases h : a = b
-      · subst h; simp
-      · by_cases hle : a ≤ b
-        · have hnot : ¬ (b ≤ a) := fun h2 => h (Nat.le_antisymm hle h2)
-          simp [h, hle, hnot]
-        · simp [h, hle])
-    ((PolyComp.pair natLe ((PolyComp.swap natEnc natEnc).seq natLe)).seq boolAnd)
 
 noncomputable def natMin : PolyComp (pairEnc natEnc natEnc) natEnc (fun p => min p.1 p.2) :=
   PolyComp.congr

@@ -5,7 +5,7 @@ public import TruthMines.PerfectCompletenessQPCP.VerifySemantics
 /-!
 # Concrete Zero-Error `UnivGate` Synthesis and Computable Gate-Level Non-Adaptive Compiler
 
-Resolves Risk 1 and Suggestion 1 of Early Draft Feedback on PR `#997`:
+Establishes exact elementary-gate compilation from `TemplateCircuit` to `UnivGate`:
 1. Exact `1`-gate inversion (`invertUnivGate`, `invertUnivCircuit`) over
    `UnivGate = {H, S, S†, T, T†, X, Z, CNOT, Toffoli}`.
 2. Exact **zero-error** `1`-controlled gate synthesis (`ctrlUnivGate`, `ctrlUnivCircuit`) over

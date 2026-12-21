@@ -3,12 +3,11 @@ module
 public import TruthMines.PerfectCompletenessQPCP.PolyTimeUniformity
 
 /-!
-# Polynomial-Time `FinStackTM2` Compiler (`compileGateNonAdaptive`) and `P`-Uniform `QPCP` Classes
+# Polynomial-Time `TM2` Compiler (`compileGateNonAdaptive`) and Uniform Perfect-Completeness `QPCP` Classes
 
-Completes the polynomial-time finite-stack `TM2` synthesis of `compileGateNonAdaptive` over
-`CircuitSym` and formalizes Buhrman, Helsen, and Weggemans's `P`-uniform perfect-completeness
-quantum PCP classes (`Definitions 4, 4a, 5, and 5a`, *Quantum* **9**, 1791 (2025), pp. 12–13)
-over bitstring promise problems `PromiseProblem (List Bool)`:
+Completes the polynomial-time `TM2` synthesis of `compileGateNonAdaptive` over `CircuitSym` and
+defines the per-instance uniform perfect-completeness quantum PCP classes `UniformAdaptiveQPCP1`
+and `UniformNonAdaptiveQPCP1` over bitstring promise problems `PromiseProblem (List Bool)`:
 
 1. **Lossless Serialization (`encodeGateAdaptive_injective`, `encodeGateNonAdaptive_injective`)**:
    Both flat `CircuitSym` encodings are injective (`Function.Injective`).
@@ -16,12 +15,18 @@ over bitstring promise problems `PromiseProblem (List Bool)`:
    `FinStackTM2ComputableInPolyTime` primitives extracting any stage `t`'s serialized `UnivGate`
    list and evaluating any `P : Polynomial ℕ` in unary.
 3. **Full Gate-Level Compiler Machine (`compileGateNonAdaptive_finStackTM2ComputableInPolyTime`)**:
-   Genuine `FinStackTM2ComputableInPolyTime` certificate (with `[∀ k, Fintype (tm.Γ k)]` on every
-   internal stack) computing `encodeGateNonAdaptive (compileGateNonAdaptive R T D)` from
+   `FinStackTM2ComputableInPolyTime` certificate (`Turing.TM2ComputableInPolyTime` with
+   `[∀ k, Fintype (tm.Γ k)]`) computing `encodeGateNonAdaptive (compileGateNonAdaptive R T D)` from
    `(T, encodeGateAdaptive D)`.
-4. **`P`-Uniform Perfect-Completeness Classes (`UniformAdaptiveQPCP1`, `UniformNonAdaptiveQPCP1`)**:
-   Bitstring-input (`x : List Bool`, `n = x.length`) classes with explicit `Polynomial ℕ` bounds
-   on witness length, workspace width, index width, and elementary `UnivGate` count.
+4. **Instance-Uniform `UnivGate` Perfect-Completeness Classes (`UniformAdaptiveQPCP1`,
+   `UniformNonAdaptiveQPCP1`)**:
+   Adapt Buhrman, Helsen, and Weggemans's `QPCP` and `QPCP_NA` definitions (*Quantum* **9**, 1791
+   (2025), Definitions 4, 4a, 5, and 5a, pp. 12–13) to the exact perfect-completeness (`c = 1`)
+   setting by fixing the exact universal gate set `UnivGate = {H, S, S†, T, T†, X, Z, CNOT, Toffoli}`
+   (avoiding Solovay–Kitaev completeness loss) and generating a hardcoded verifier `gen x` in
+   polynomial time from each input bitstring `x : List Bool` (cf. BHW25 Remark 1, p. 12) with
+   `Polynomial ℕ` upper bounds in `x.length` on proof size, workspace width, index width, and gate
+   count.
 -/
 
 @[expose] public section
@@ -2166,11 +2171,10 @@ theorem encodeTimedGateAdaptive_injective {q : ℕ} :
   obtain ⟨rfl, hD⟩ := encodeNatField_append_inj h
   rw [encodeGateAdaptive_injective hD]
 
-/-- **Polynomial-Time Finite-Stack `TM2` Computability of `compileGateNonAdaptive`**:
-for every fixed query bound `q` and repetition count `R`, a genuine `Turing.FinTM2` with finite
-stack alphabets (`[∀ k, Fintype (tm.Γ k)]`) on **every** internal stack computes the lossless
-`UnivGate` serialization `encodeGateNonAdaptive (compileGateNonAdaptive R T D)` from
-`encodeTimedGateAdaptive (T, D)` in time bounded by a `Polynomial ℕ` in the input length. -/
+/-- **Polynomial-Time `TM2` Computability of `compileGateNonAdaptive`**:
+for every fixed query bound `q` and repetition count `R`, a `Turing.FinTM2` with
+`[∀ k, Fintype (tm.Γ k)]` computes `encodeGateNonAdaptive (compileGateNonAdaptive R T D)` from
+`encodeTimedGateAdaptive (T, D)` in polynomial time. -/
 noncomputable def compileGateNonAdaptive_finStackTM2ComputableInPolyTime {q : ℕ} (R : ℕ) :
     FinStackTM2ComputableInPolyTime (@encodeTimedGateAdaptive q) encodeGateNonAdaptive
       (fun p : ℕ × GateAdaptiveVerifier q => compileGateNonAdaptive R p.1 p.2) :=
@@ -2188,8 +2192,8 @@ noncomputable def compileGateNonAdaptive_finStackTM2ComputableInPolyTime {q : �
 
 /-- Composes any polynomial-time bitstring-to-`GateAdaptiveVerifier q` generator `gen` and
 polynomial trial schedule `pT : Polynomial ℕ` with
-`compileGateNonAdaptive_finStackTM2ComputableInPolyTime` to produce a genuine polynomial-time
-finite-stack `TM2` generator for `x ↦ compileGateNonAdaptive R (pT.eval x.length) (gen x)`. -/
+`compileGateNonAdaptive_finStackTM2ComputableInPolyTime` to obtain a polynomial-time `TM2`
+generator for `x ↦ compileGateNonAdaptive R (pT.eval x.length) (gen x)`. -/
 noncomputable def composeUniformCompilerTM {q : ℕ} (R : ℕ) (pT : Polynomial ℕ)
     (gen : List Bool → GateAdaptiveVerifier q)
     (hGen : FinStackTM2ComputableInPolyTime (id : List Bool → List Bool) encodeGateAdaptive gen) :
@@ -2212,15 +2216,15 @@ noncomputable def composeUniformCompilerTM {q : ℕ} (R : ℕ) (pT : Polynomial 
       id (fun _ => rfl) (fun _ => rfl)
   compFinStackTM2 hTimedPair (compileGateNonAdaptive_finStackTM2ComputableInPolyTime R)
 
-/-- **`P`-Uniform Adaptive Perfect-Completeness Quantum PCP Class (`QPCP[q, c = 1, s]`)**
-(Buhrman, Helsen, and Weggemans, *Quantum* **9**, 1791 (2025), Definitions 4 & 5, pp. 12–13):
-a promise problem `P : PromiseProblem (List Bool)` over bitstrings `x ∈ {0, 1}^*` (`n = x.length`)
-belongs to `UniformAdaptiveQPCP1 q s` iff there exist explicit polynomial bounds
-`pM pw pL pGates : Polynomial ℕ` in `x.length` and a gate-level `q`-query adaptive verifier family
-`gen : List Bool → GateAdaptiveVerifier q` over `UnivGate = {H, S, S†, T, T†, X, Z, CNOT, Toffoli}`
-generated in polynomial time by a finite-stack `TM2` (`[∀ k, Fintype (tm.Γ k)]`) under the lossless
-serialization `encodeGateAdaptive`, satisfying `ValidDistinctQueries`, perfect completeness `c = 1`,
-and soundness `s x`. -/
+/-- **Instance-Uniform `UnivGate` Adaptive Perfect-Completeness Quantum PCP Class**:
+adapts Buhrman, Helsen, and Weggemans (*Quantum* **9**, 1791 (2025), Definitions 4 & 5 and
+Remark 1, pp. 12–13) to the exact `c = 1` setting over the fixed gate set
+`UnivGate = {H, S, S†, T, T†, X, Z, CNOT, Toffoli}` with per-instance polynomial-time circuit
+generation `x ↦ gen x` (`FinStackTM2ComputableInPolyTime` under `encodeGateAdaptive`, rather than a
+single circuit `V_n` generated from `1^n` with a separate `n`-qubit input register), polynomial
+upper bounds `pM pw pL pGates : Polynomial ℕ` in `x.length`, `ValidDistinctQueries` (matching
+Definition 4's duplicate-free query convention), perfect completeness `c = 1`, and soundness
+`s x`. -/
 def UniformAdaptiveQPCP1 (q : ℕ) (s : List Bool → ℝ) (P : PromiseProblem (List Bool)) : Prop :=
   ∃ (pM pw pL pGates : Polynomial ℕ) (gen : List Bool → GateAdaptiveVerifier q),
     Function.Injective (@encodeGateAdaptive q) ∧
@@ -2237,17 +2241,13 @@ def UniformAdaptiveQPCP1 (q : ℕ) (s : List Bool → ℝ) (P : PromiseProblem (
     (∀ x ∈ P.no, ∀ ξ : Matrix (QubitBasis (gen x).M) (QubitBasis (gen x).M) ℂ,
       IsDensityMatrix ξ → (gen x).toVerifier.acceptProb ξ ≤ s x)
 
-/-- **`P`-Uniform Non-Adaptive Perfect-Completeness Quantum PCP Class (`QPCP_NA[q_max, c = 1, s']`)**
-(Buhrman, Helsen, and Weggemans, *Quantum* **9**, 1791 (2025), Definitions 4a & 5a, pp. 12–13,
-augmented with exact single-copy witness restoration `outputWitnessState ξ = ξ` on `c = 1`
-witnesses):
-a promise problem `P : PromiseProblem (List Bool)` belongs to `UniformNonAdaptiveQPCP1 q_max s'`
-iff there exist explicit polynomial bounds `pM pw' pL' pGates' : Polynomial ℕ` in `x.length` and a
-gate-level non-adaptive verifier family `genNA : List Bool → GateNonAdaptiveVerifier` over
-`UnivGate` making `(genNA x).q' ≤ q_max` simultaneous duplicate-free queries, generated in
-polynomial time by a finite-stack `TM2` (`[∀ k, Fintype (tm.Γ k)]`) under the lossless
-serialization `encodeGateNonAdaptive`, with exact perfect completeness `c = 1`, untouched witness
-restoration `outputWitnessState ξ = ξ`, and soundness `s' x`. -/
+/-- **Instance-Uniform `UnivGate` Non-Adaptive Perfect-Completeness Quantum PCP Class**:
+adapts Buhrman, Helsen, and Weggemans (*Quantum* **9**, 1791 (2025), Definitions 4a & 5a and
+Remark 1, pp. 12–13) to the exact `c = 1` setting over `UnivGate` with per-instance polynomial-time
+circuit generation `x ↦ genNA x` (`FinStackTM2ComputableInPolyTime` under `encodeGateNonAdaptive`),
+polynomial upper bounds `pM pw' pL' pGates' : Polynomial ℕ` in `x.length`, at most `q_max`
+simultaneous duplicate-free queries (`ValidDistinctQueriesNA`), perfect completeness `c = 1` with
+exact single-copy witness restoration `outputWitnessState ξ = ξ`, and soundness `s' x`. -/
 def UniformNonAdaptiveQPCP1 (q_max : ℕ) (s' : List Bool → ℝ)
     (P : PromiseProblem (List Bool)) : Prop :=
   ∃ (pM pw' pL' pGates' : Polynomial ℕ) (genNA : List Bool → GateNonAdaptiveVerifier),

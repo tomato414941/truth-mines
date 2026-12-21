@@ -281,7 +281,6 @@ section WireMap
 
 variable (M q w L R T : ℕ)
 
-abbrev offNAQuery : ℕ := 0
 abbrev offNAOut : ℕ := compiledQueryCount M q R * L
 abbrev offCtrlConsts : ℕ := offNAOut M q L R + 1
 abbrev offSelDummy : ℕ := offCtrlConsts M q L R + 2
@@ -607,24 +606,6 @@ abbrev verInMatchAccEmb :
 abbrev verOutMatchAccEmb : Fin (R + 1) ↪ Fin (verTotalWires M q w L R T) :=
   ⟨fun s => liftSelWire (selOutMatchAccWire M q w L R T s),
    fun _ _ h => Fin.ext (mkBlockWire_inj (liftSelWire_injective h))⟩
-
-/-- Lift any `TemplateStep` on `selTotalWires` to `verTotalWires`. -/
-def liftSelStepToVer (g : TemplateStep q L w (selTotalWires M q w L R T)) :
-    TemplateStep q L w (verTotalWires M q w L R T) :=
-  match g with
-  | .hadamard a => .hadamard (liftSelWire a)
-  | .pauliX a => .pauliX (liftSelWire a)
-  | .pauliZ a => .pauliZ (liftSelWire a)
-  | .cnot c t hne => .cnot (liftSelWire c) (liftSelWire t) (fun h => hne (liftSelWire_injective h))
-  | .toffoli c₁ c₂ t h₁₂ h₁t h₂t =>
-      .toffoli (liftSelWire c₁) (liftSelWire c₂) (liftSelWire t)
-        (fun h => h₁₂ (liftSelWire_injective h))
-        (fun h => h₁t (liftSelWire_injective h))
-        (fun h => h₂t (liftSelWire_injective h))
-  | .ctrlStage t inv ctrl wires hdisj =>
-      .ctrlStage t inv (liftSelWire ctrl)
-        ⟨fun i => liftSelWire (wires i), fun _ _ h => wires.injective (liftSelWire_injective h)⟩
-        (fun i h => hdisj i (liftSelWire_injective h))
 
 end WireEmbeddings
 

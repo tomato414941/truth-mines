@@ -22,11 +22,14 @@ quantum PCP compiler:
    Given orthogonal projectors `Π_in` and `Π_rej` and a block-encoding unitary `U`, the Jordan
    reflection iterate `W = (2 Π_in - 1) * Uᴴ * (1 - 2 Π_rej) * U` fixes every kernel vector
    (`Π_rej * U * v = 0 ⟹ Π_rej * U * W^K * v = 0` for **every** `K : ℕ`, guaranteeing exact
-   `c = 1` completeness regardless of the iteration count `K`), while choosing the integer-comparator
-   step count `K = integerGroverSteps q T N` directly (`K = 0` handled unconditionally and `K ≥ 1`
-   keeping the amplified angle `(2 K + 1) arcsin √λ ≤ π / (2 √2) < π / 2`) amplifies every
-   eigenvalue `λ ≤ 2^(q + 1) * N / (3 * T)` of `(Π_in * Uᴴ * Π_rej * U * Π_in)` to at least
-   `((2 * T : ℝ) / (9 * 2^(q + 1) * N)) * λ`.
+   `c = 1` completeness regardless of the iteration count `K`). For `T ≥ 1`, `N ≥ 1`, and
+   `0 ≤ λ ≤ B := min 1 (2^(q + 1) * N / T)`, choosing the integer-comparator step count
+   `K = integerGroverSteps q T N` yields `sin((2 K + 1) * arcsin √λ)^2 ≥ (2 / (9 * B)) * λ`
+   (`sin_sq_integerGroverSteps_ge`): when `2 * T < 9 * 2^(q + 1) * N` it sets `K = 0` directly,
+   and when `9 * 2^(q + 1) * N ≤ 2 * T` (so `K ≥ 1` and `B = 2^(q + 1) * N / T ≤ 2 / 9`)
+   `sin_sq_grover_analytic_lower` bounds `φ = (2 K + 1) * arcsin √λ` via
+   `arcsin √λ ≤ (11 / 10) * √λ` and `(2 K + 1)^2 * B ≤ 2` by `φ^2 ≤ 242 / 100 = 2.42 < (π / 2)^2`
+   together with `(2 K + 1)^2 * B > 18 / 25`.
 -/
 
 @[expose] public section

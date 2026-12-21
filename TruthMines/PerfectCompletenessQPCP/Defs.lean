@@ -13,12 +13,12 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 /-!
 # Adaptive and Non-Adaptive Quantum PCP Verifiers, Verifier-Independent Templates, and `UnivGate` Circuits
 
-Formalizes the proof-checking models of adaptive and non-adaptive quantum probabilistically
-checkable proofs (`QPCP` and `QPCP_NA`) from Buhrman, Helsen, and Weggemans,
-*Quantum* **9**, 1791 (2025) (`arXiv:2403.04841v3`, Section 3, Definitions 4, 4a, 5, and 5a,
-pp. 12–13), together with both fixed verifier-independent circuit templates (`TemplateStep` /
-`TemplateCircuit`) and concrete elementary quantum gate circuits over `UnivGate` serialized over the
-finite alphabet `CircuitSym`:
+Formalizes per-instance adaptive and non-adaptive quantum probabilistically checkable proof
+verifiers (`QPCP` and `QPCP_NA`, with the classical problem instance hardcoded into the verifier as
+in Remark 1 following Definition 4 of Buhrman, Helsen, and Weggemans, *Quantum* **9**, 1791 (2025),
+`arXiv:2403.04841v3`, Section 3, pp. 12–13), together with fixed verifier-independent circuit
+templates (`TemplateStep` / `TemplateCircuit`) and concrete elementary quantum gate circuits over
+the exact universal gate set `UnivGate` serialized over the finite alphabet `CircuitSym`:
 
 * **`QubitBasis n` and `IsDensityMatrix`**: Computational basis `(Fin n → Bool)` of an `n`-qubit
   register and mixed quantum witness states `ρ : Matrix (QubitBasis M) (QubitBasis M) ℂ`
@@ -432,9 +432,9 @@ noncomputable def evalUnivCircuit {N : ℕ} (C : List (UnivGate N)) :
     Matrix (QubitBasis N) (QubitBasis N) ℂ :=
   C.foldl (fun acc g => evalUnivGate g * acc) 1
 
-/-- Concrete gate-level description of a `q`-query adaptive quantum PCP verifier (BHW25
-Definition 4) where each stage circuit `t ∈ {0, …, q}` is an explicit finite list of elementary
-`UnivGate`s. -/
+/-- Concrete gate-level description of a hardcoded-input `q`-query adaptive quantum PCP verifier
+(specializing BHW25 Definition 4 and Remark 1 to the fixed exact universal gate set `UnivGate`)
+where each stage circuit `t ∈ {0, …, q}` is an explicit finite list of elementary `UnivGate`s. -/
 structure GateAdaptiveVerifier (q : ℕ) where
   M : ℕ
   w : ℕ
@@ -442,7 +442,8 @@ structure GateAdaptiveVerifier (q : ℕ) where
   hML : M ≤ 2 ^ L
   stageGates : ∀ t : Fin (q + 1), List (UnivGate (L + 1 + w + t.val))
 
-/-- Concrete gate-level description of a non-adaptive quantum PCP verifier (BHW25 Definition 4a)
+/-- Concrete gate-level description of a hardcoded-input non-adaptive quantum PCP verifier
+(specializing BHW25 Definition 4a and Remark 1 to the fixed exact universal gate set `UnivGate`)
 where `selectGates` and `verifyGates` are explicit finite lists of elementary `UnivGate`s. -/
 structure GateNonAdaptiveVerifier where
   M : ℕ

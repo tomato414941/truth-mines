@@ -4,10 +4,11 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import TruthMines.PerfectCompletenessQPCP.UniformCompilerTM
 
 /-!
-# Non-Adaptive Simulation and Witness-Preserving Strong Error Reduction for Perfect-Completeness Quantum PCPs
+# Constant-Query Non-Adaptive Simulation and Single-Copy Soundness Amplification for Perfect-Completeness Quantum PCPs
 
-Resolves the open problem of Buhrman, Helsen, and Weggemans (*Quantum* **9**, 1791 (2025),
-`arXiv:2403.04841v3`, Section 1.4, p. 9, *"Quantum PCPs with perfect completeness"*):
+Addresses the perfect-completeness open question posed by Buhrman, Helsen, and Weggemans
+(*Quantum* **9**, 1791 (2025), `arXiv:2403.04841v3`, Section 1.4, p. 9, *"Quantum PCPs with perfect
+completeness"*):
 
 > *"A major downside of our technique—leveraging the QPCP to local Hamiltonian quantum reduction—is
 > that it fails to preserve perfect completeness, which is due to the Hamiltonian being learned only
@@ -16,30 +17,36 @@ Resolves the open problem of Buhrman, Helsen, and Weggemans (*Quantum* **9**, 17
 > can simulate adaptive ones when the number of quantum proof queries is only allowed to be
 > constant."*
 
-Buhrman–Helsen–Weggemans's Theorem 3 (pp. 30–31) learns the induced local Hamiltonian via
-Hadamard-test tomography (`Algorithm 1` / Theorem 1), whose additive estimation error `ϵ > 0` and
-failure probability `δ > 0` degrade perfect completeness `c = 1` to `2/3`, require `R` tensor
-copies `ξ^{\otimes R}` of the quantum proof (weak error reduction, Lemma 2), and incur query
-complexity `q' = O(q · 16^q / (c - s)^2)`.
+Buhrman–Helsen–Weggemans's Theorem 3 (pp. 30–31) applies to general `0 ≤ s < c ≤ 1` with a uniform
+subset query distribution (`Remark 3`, p. 31), learning the induced local Hamiltonian via
+Hadamard-test tomography (`Algorithm 1` / Theorem 1) whose additive estimation error `ϵ > 0` and
+failure probability `δ > 0` degrade `c = 1` to `2/3`, require `R` tensor copies `ξ^{\otimes R}`
+(weak error reduction, Lemma 2), and incur `q' = O(q · 16^q / (c - s)^2)` queries. (The separate
+Marriott–Watrous strong-error-reduction question for general imperfect completeness `c < 1` in
+Section 1.4 is outside our `c = 1` scope.)
 
-Instead of Hamiltonian tomography, our compiler `compileGateNonAdaptive` instantiates the fixed
-verifier-independent templates `(selectTemplate, verifyTemplate)` with zero-error `UnivGate`
-controlled-stage synthesis (`{H, S, S†, T, T†, X, Z, CNOT, Toffoli}`) in polynomial time on a
-finite-stack `TM2` (`[∀ k, Fintype (tm.Γ k)]`):
+Bypassing Hamiltonian tomography, `compileGateNonAdaptive` instantiates the fixed
+verifier-independent templates `(selectTemplate, verifyTemplate)` over the exact universal gate set
+`UnivGate = {H, S, S†, T, T†, X, Z, CNOT, Toffoli}` in polynomial time on a `Turing.FinTM2`
+(`[∀ k, Fintype (tm.Γ k)]`) in the per-instance hardcoded-input model (`x ↦ V_x`, cf. BHW25
+Remark 1):
 
 1. **Stage 1 (`selectGates`, zero proof queries)**: runs `R` independent Bell-pair dummy trials,
    retaining all `R` sampled paths in `selPathWire` while reversibly deduplicating and `< M`-padding
-   their union into `q' = min (R * q) M` distinct non-adaptive query indices (`ValidDistinctQueriesNA`).
+   their union into `q' = min (R * q) M` distinct non-adaptive query indices (`ValidDistinctQueriesNA`,
+   inducing an `x`-dependent query distribution).
 2. **Stage 2 (`verifyGates`, `min (R * q) M` queries on a single `M`-qubit witness `ξ`)**:
    for each round `r < R`, runs `T` dummy workspace trials to compute the integer hit count `N_r`,
-   executes `K = integerGroverSteps q T N_r` controlled Jordan reflections (analyzed directly on the
-   integer schedule: `K = 0` separately, and for `K ≥ 1` the amplified angle satisfies
-   `(2 K + 1) arcsin √λ ≤ π / (2 √2) < π / 2`), records rejection into `roundFlag[r]`, and coherently
-   uncomputes the round simulation. Honest `c = 1` witnesses lie in the zero-rejection kernel for all
-   `K : ℕ` (`jordan_reflection_ker_zero`), yielding **exact perfect completeness `c' = 1`** and
-   **exact single-copy witness restoration `outputWitnessState ξ = ξ`** without `ξ^{\otimes R}`
-   blowup, while NO-instances suffer exponential soundness decay `(1 - (1 - s) / (54 · 2^q))^R` in
-   `q' ≤ O((q · 2^q / (1 - s)) log(1 / s'))` constant non-adaptive queries.
+   executes `K = integerGroverSteps q T N_r` controlled Jordan reflections (for `N_r ≥ 1` and
+   `0 ≤ λ ≤ B := min 1 (2^(q + 1) * N_r / T)`, `2 * T < 9 * 2^(q + 1) * N_r` yields `K = 0`
+   directly, while `9 * 2^(q + 1) * N_r ≤ 2 * T` gives `K ≥ 1`, `B ≤ 2 / 9`, and squared amplified
+   angle `φ^2 = ((2 K + 1) * arcsin √λ)^2 ≤ 242 / 100 = 2.42 < (π / 2)^2`), records rejection into
+   `roundFlag[r]`, and coherently uncomputes the round simulation. Honest `c = 1` witnesses lie in
+   the zero-rejection kernel for all `K : ℕ` (`jordan_reflection_ker_zero`), yielding **exact
+   perfect completeness `c' = 1`** and **exact single-copy witness restoration
+   `outputWitnessState ξ = ξ`**, while under `(1 - s) * T ≥ 16 * 2^q * M^q` and universal NO-state
+   soundness `s`, acceptance decays as `(1 - (1 - s) / (54 · 2^q))^R` in
+   `q' = min (R * q) M ≤ O(q + (q · 2^q / (1 - s)) log(1 / s'))` non-adaptive queries.
 -/
 
 @[expose] public section
@@ -264,9 +271,9 @@ theorem compileGateNonAdaptive_simulation {q R T : ℕ} (hR : 1 ≤ R) (hT : 1 �
     rw [compileGateNonAdaptive_acceptProbNA_eq R T D hvalid ξ]
     exact compileNonAdaptive_amplified_soundness R hT hT_bound D.toVerifier hvalid hsound hξ
 
-/-! ## 3. Verifier-Independent Template Family Simulation (Arbitrary Unitary Stages) -/
+/-! ## 3. Supporting Verifier-Independent Template Interface for Indexed Families -/
 
-/-- **Black-Box Verifier-Independent Template Simulation for Indexed Families**:
+/-- **Supporting Verifier-Independent Template Interface for Indexed Families**:
 For any promise problem `P : PromiseProblem X`, any constant adaptive query bound `q ≥ 1`, any
 soundness `s ∈ [0, 1)`, and any target soundness `s' > 0`, instantiating the fixed computable
 circuit templates `(selectTemplate, verifyTemplate)` via `compileNonAdaptive` compiles every
@@ -313,20 +320,20 @@ theorem qpcp_adaptive_perfect_completeness_to_nonadaptive_family
     exact (compileNonAdaptive_amplified_soundness R hTx hT_bound (V x) (hdec.1 x)
       (hdec.2.2 x hx) hξ_dm).trans hpow
 
-/-! ## 4. Main `P`-Uniform Resolution of Buhrman–Helsen–Weggemans Section 1.4 -/
+/-! ## 4. Uniform Non-Adaptive Simulation in the Per-Instance `UnivGate` Model -/
 
-/-- **Constant-Query `P`-Uniform Non-Adaptive Simulation of Perfect-Completeness Adaptive Quantum
-PCPs** (affirmatively resolving Buhrman, Helsen, and Weggemans, *Quantum* **9**, 1791 (2025),
-`arXiv:2403.04841v3`, Section 1.4, p. 9, under Definitions 4, 4a, 5, and 5a):
+/-- **Constant-Query Uniform Non-Adaptive Simulation of Perfect-Completeness Adaptive Quantum PCPs**
+(resolving the perfect-completeness adaptive-vs.-non-adaptive simulation question of Buhrman,
+Helsen, and Weggemans, *Quantum* **9**, 1791 (2025), `arXiv:2403.04841v3`, Section 1.4, p. 9, in the
+per-instance hardcoded-input `UnivGate` model `UniformAdaptiveQPCP1` / `UniformNonAdaptiveQPCP1`):
 
 For every constant adaptive query count `q ≥ 1`, every soundness parameter `s ∈ [0, 1)`, every
 target soundness `s' > 0`, and every bitstring promise problem `P : PromiseProblem (List Bool)`,
 `UniformAdaptiveQPCP1 q (fun _ => s) P` is contained in
 `UniformNonAdaptiveQPCP1 (amplificationRounds q s s' * q) (fun _ => s') P` — with zero-error
-`UnivGate` synthesis, polynomial-time circuit generation on a finite-stack `TM2`
-(`[∀ k, Fintype (tm.Γ k)]`) over lossless `CircuitSym` serialization, explicit `Polynomial ℕ`
-register and gate bounds in `n = x.length`, exact perfect completeness `c' = 1`, and untouched
-single-copy quantum witnesses (`outputWitnessState ξ = ξ`). -/
+`UnivGate` synthesis, polynomial-time circuit generation via `FinStackTM2ComputableInPolyTime`,
+explicit `Polynomial ℕ` register and gate bounds in `n = x.length`, exact perfect completeness
+`c' = 1`, and untouched single-copy quantum witnesses (`outputWitnessState ξ = ξ`). -/
 theorem uniform_adaptive_to_nonadaptive_perfect_completeness
     {q : ℕ} (hq : 1 ≤ q) {s s' : ℝ} (hs0 : 0 ≤ s) (hs1 : s < 1) (hs'0 : 0 < s')
     {P : PromiseProblem (List Bool)}
