@@ -48,3 +48,19 @@ their basic objects. Both use Mathlib's Weierstrass model when a curve
 appears. Later compatibility can use the existing Core places, adele,
 and local/global arithmetic interfaces, and the Automorphic namespace
 once available.
+
+## Rational local Euler factors
+
+[LocalMinimalPolynomials.lean](LFunction/LocalMinimalPolynomials.lean)
+proves invariance of the local polynomial under changes of minimal
+Weierstrass coordinates. [RationalEuler.lean](LFunction/RationalEuler.lean)
+transports the polynomial, power series and Euler factor under compatible
+DVR equivalences. For a rational elliptic curve it identifies the
+finite-place Euler factor with the corresponding p-adic factor.
+
+These are the unconditional theorems previously proved in
+`SprungChromaticConjectures.EllipticModularLFunctionBridge`. The existing
+Sprung coefficient comparison now imports these results. The global
+coefficient construction stays with that caller. Its modular-form matching
+hypothesis, signed interpolation and nonvanishing conclusions stay
+problem-local. No analytic continuation or modularity claim is added.
