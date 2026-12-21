@@ -25,3 +25,19 @@ and adele ring.
 Downstream coefficient formulas can use
 `parameter.eigenvalues.map (fun z : ℂˣ => (z : ℂ))`; they do not need
 an independent Satake type.
+
+## Normalized unramified principal series
+
+[LocalTopology.lean](LocalTopology.lean) proves that the standard integer
+subgroup is compact and open in the actual finite-place matrix group.
+[PrincipalSeries.lean](PrincipalSeries.lean) models normalized unramified
+induction by the locally constant part of Mathlib coinduction. It uses
+the existing finite-place order, residue cardinality, Borel, and spherical
+invariants. The ordinary uniformizer values of the inducing torus
+character are kept separate from the square-root modulus factor.
+
+The exact draft target is bijectivity of evaluation at identity on the
+hyperspecial fixed space, the GL(n) case of
+[Casselman, Corollary 2.2 (1980)](https://www.numdam.org/item/CM_1980__40_3_387_0.pdf#page=9).
+The proof uses the preceding Iwasawa decomposition. No Satake
+classification or Hecke-algebra isomorphism is assumed here.
