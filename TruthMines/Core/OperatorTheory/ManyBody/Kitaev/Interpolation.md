@@ -12,7 +12,13 @@ and a projector penalizing the first clock bit being one. Interpolation.lean
 defines the convex combination of this matrix and the history-state endpoint
 in EndpointSpectrum.lean for a real parameter s in the closed unit interval.
 
-## Proof route
+## Lean result
+
+Import `TruthMines.Core.OperatorTheory.ManyBody.Kitaev.InterpolationGap`.
+`Kitaev.uniformInterpolation` gives the positive five-local term decomposition
+and the gap between the simple least eigenvalue and every other eigenvalue.
+
+## Proof
 
 Write N = T + 1 for the number of clock times. On the hyperplane orthogonal
 to the all-zero word, the diagonal initial Hamiltonian has Rayleigh gap at

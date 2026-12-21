@@ -60,6 +60,7 @@ private theorem initialTerm_pos_local (hT : 0 < T) (G : Circuit T n) (q : Initia
   · constructor
     · apply Matrix.PosSemidef.diagonal
       intro p
+      change (0 : ℂ) ≤ if p.1 ⟨0, hT⟩ = 1 then 1 else 0
       split <;> simp
     · obtain ⟨S, R, Q, hk, he⟩ := clockInitialization_local hT n
       exact ⟨S, R, Q, hk.trans (by decide), he⟩
