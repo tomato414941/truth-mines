@@ -17,14 +17,13 @@ For a finite extension `M / ℚ_p` inside `Qpbar p` equipped with a level-one ad
    transform `fourierTransform M ψ`, and the Fourier inversion theorem
    `fourierTransform M ψ (fourierTransform M ψ Φ) z = Φ (-z)`.
 3. Smooth multiplicative quasi-characters `SmoothChar M`, Tate local zeta integrals
-   `tateZeta M X Φ θ` (`X = q_M^{-s}`), and for ramified smooth characters (`θ.IsRamified`, which
-   automatically holds on every compositum factor of positive depth): Tate's Local Functional
-   Equation
-   `tateZeta M ((resCard M : ℂ)⁻¹ * X⁻¹) (fourierTransform M ψ Φ) θ⁻¹ =
-      tateGammaX M ψ X θ * tateZeta M X Φ θ`,
-   local reciprocity
-   `tateGammaX M ψ X θ * tateGammaX M ψ ((resCard M : ℂ)⁻¹ * X⁻¹) θ⁻¹ = θ(-1)` (hence
-   non-vanishing `tateGammaX M ψ X θ ≠ 0`), and Moy's positive-depth Gauss-sum formula and
+   `tateZeta M X Φ θ` (`X = q_M^{-s}`), and for ramified smooth characters (`θ.IsRamified`):
+   Tate's Local Functional Equation (`tate_functional_equation`)
+   `tateZeta M (dualX M X) (fourierTransform M ψ Φ) θ⁻¹ =
+      tateGammaRam M ψ X θ * tateZeta M X Φ θ`,
+   local reciprocity (`tateGammaRam_reciprocity`)
+   `tateGammaRam M ψ X θ * tateGammaRam M ψ (dualX M X) θ⁻¹ = θ(-1)` (hence
+   non-vanishing `tateGammaRam M ψ X θ ≠ 0`), and Moy's positive-depth Gauss-sum formula and
    ratio formula (`[AS26, Proposition 2.4 and Corollary 2.5]`).
 -/
 
@@ -2774,9 +2773,14 @@ theorem tateGammaRam_mul_rep_eq_of_agree {ψ : AddChar M ℂ} (hψ : IsLevelOneC
             (qHalf M) ^ (n : ℤ) * moyGaussSum M ψ θ₂ n c) := by
           ring
 
-/-- Complex-parameter Tate local `γ`-factor `γ_Tate(s, θ, ψ_M)` (`s ∈ ℂ`), unifying ramified
-characters (`L(s, θ) = 1`, `γ_Tate(s, θ, ψ_M) = γ_ram(q_M^{-s}, θ, ψ_M)`) and unramified
-characters (`q_M^{s - 1/2} θ(ϖ_M)⁻¹ (1 - θ(ϖ_M) q_M^{-s}) / (1 - θ(ϖ_M)⁻¹ q_M^{s - 1})`). -/
+/-- Complex-parameter Tate local `γ`-factor `γ_Tate(s, θ, ψ_M)` (`s ∈ ℂ`).
+For ramified characters (`θ.IsRamified`), this evaluates to `tateGammaRam M ψ (q_M^{-s}) θ`,
+which is validated by the proved Tate zeta-integral functional equation above
+(`tate_functional_equation`) and is the sole branch used by all ratio and counterexample theorems
+(where every relevant compositum character is proved ramified). The unramified `else` branch
+provides the standard closed-form expression
+`q_M^{s - 1/2} θ(ϖ_M)⁻¹ (1 - θ(ϖ_M) q_M^{-s}) / (1 - θ(ϖ_M)⁻¹ q_M^{s - 1})`
+for completeness, without formalizing the unramified zeta functional equation here. -/
 def tateGamma (ψ : AddChar M ℂ) (s : ℂ) (θ : SmoothChar M) : ℂ :=
   open Classical in
   let X_val : ℂ := (resCard M : ℂ) ^ (-s)

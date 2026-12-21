@@ -19,9 +19,12 @@ that are `γ`-equivalent up to twist level `M - 2 = 2⌊N/2⌋ - 2` (`= N - 3` w
 Via Moy's tame Langlands-parameter bijection (`[Moy86, Theorem 2.2.2]`, `[AS26, Theorem 2.2]`),
 Moy's self-duality and parity criterion (`[Moy84, Theorem 1]`, `[AS26, Proposition 2.11]`), and the
 Mackey–Langlands double-coset twisted `γ`-factor decomposition (`[ALST18, Lemmas 2.4–2.5]`,
-`[AS26, Lemma 2.6]`), `Conjecture 1.4 / 3.10` asserts that any two self-dual degree-`2N` Howe
-admissible pairs `(E₁ / F, χ₁)` and `(E₂ / F, χ₂)` of the same parity whose twisted `γ`-factors
-agree against all tame admissible twists of degree `1 ≤ r ≤ N - 1` must be `F`-conjugate.
+`[AS26, Lemma 2.6]`), `[AS26]` formulates and reduces `Conjecture 1.4 / 3.10` on the Galois side:
+any two self-dual degree-`2N` Howe admissible pairs `(E₁ / F, χ₁)` and `(E₂ / F, χ₂)` of the same
+parity whose Mackey–Langlands twisted `γ`-factors agree against all tame admissible twists of degree
+`1 ≤ r ≤ N - 1` must be `F`-conjugate. (The formal theorems below are proved directly on these
+Galois-side admissible pairs and `twistedGammaFactor`; translating to supercuspidal representations
+of `GL_{2N}(F)` uses the external tame LLC dictionary above.)
 
 This module establishes:
 1. `adrian_stevens_conjecture_3_10_refuted_and_sharp`: **Conjecture 1.4 (= Conjecture 3.10) is

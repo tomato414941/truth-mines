@@ -7,9 +7,10 @@ public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 # Tame Admissible Pairs, Self-Duality, Parity, and Double-Coset Twisted Gamma Factors
 
 Building on `LocalField.lean` and `TateGamma.lean`, this module develops:
-1. Discrete valuation step characterization `mem_idealPow_succ_iff_lt` and isometric Galois/field
-   isomorphism invariance of uniformizer norms, valuations, fractional ideals, residue cardinalities,
-   Haar integrals, `SmoothChar.mapEquiv`, `RepresentsAtIntDepth`, and `tateGamma`.
+1. Discrete valuation step characterization `mem_idealPow_succ_iff_lt` and isometric field-isomorphism
+   transport of uniformizer norms (`unifNorm_eq_of_algEquiv`), valuations (`ordInt_map_algEquiv`),
+   fractional ideals (`mem_idealPow_map_algEquiv`), `SmoothChar.mapEquiv`, and positive-depth
+   representing elements (`RepresentsAtIntDepth.mapEquiv`).
 2. Norm pullback `SmoothChar.normPullback` (`χ_K = χ ∘ N_{K/E}`), preservation of positive-depth
    representing elements under tamely ramified base change (`RepresentsAtIntDepth.normPullback`),
    unconditional existence of representing elements for arbitrary positive-depth smooth characters
@@ -22,9 +23,10 @@ Building on `LocalField.lean` and `TateGamma.lean`, this module develops:
    the finite Galois double-coset space `DoubleCosetQuot F E L` (`G_L \ G_F / G_E`), and the
    Mackey–Langlands tensor-product `twistedGammaFactor` (`[ALST18, Lemmas 2.4–2.5]`,
    `[AS26, Lemma 2.6]`).
-5. The general double-coset norm-product and twisted `γ`-factor equality/ratio theorem
-   generalizing `[AS26, Proposition 2.7]` to arbitrary (not necessarily totally ramified) tamely
-   ramified extensions `E / F`.
+5. Double-coset norm-product and twisted `γ`-factor ratio theorems
+   (`twistedGammaFactor_ratio_of_triv_proP` and `twistedGammaFactor_ratio_of_pos_depth`)
+   generalizing `[AS26, Proposition 2.7]` to non-totally-ramified extensions `E / F` and `L / F`
+   with `p ≠ 2`, `e(E | F) < p`, and `e(L | F) < p`.
 -/
 
 @[expose] public section
