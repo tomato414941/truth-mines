@@ -25,7 +25,7 @@ def SixStepIndependenceFour : Prop :=
 
 namespace Digraph.SixStep
 
-variable {V : Type*} {D : Digraph V} {m : ℕ} [NeZero m]
+variable {V : Type*} {D : Digraph V} {m : ℕ}
 
 /-- Purity of the cyclic list: every child of its ith vertex points to its predecessor.
 Neutrality and injectivity are separate hypotheses, not required for the implication below. -/
@@ -42,6 +42,8 @@ theorem slide_nat {x : ZMod m → V} (hr : PureReturn D x) {i j : ZMod m}
   induction k with
   | zero => simpa using h
   | succ k ih => simpa [Nat.cast_succ, sub_add_eq_sub_sub] using slide_one hr ih
+
+variable [NeZero m]
 
 /-- Purity makes the induced arc relation on the indexed vertices translation invariant. -/
 theorem slide {x : ZMod m → V} (hr : PureReturn D x) {i j : ZMod m}
@@ -62,6 +64,7 @@ theorem step_reflection {x : ZMod m → V} (hr : PureReturn D x) {h : ZMod m}
   have r : D.Adj (x h) (x (-1)) := by simpa using hr 0 _ ha
   exact (adj_iff_step hr h (-1)).mp r
 
+omit [NeZero m] in
 /-- If two rows hit a common column then a path of at most four steps from the first
 predecessor to the second row would close to a forbidden cycle of length at most six. -/
 theorem shared_column_excludes_short_walk {x : ZMod m → V} (hr : PureReturn D x)

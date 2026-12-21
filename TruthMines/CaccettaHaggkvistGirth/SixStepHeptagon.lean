@@ -34,4 +34,18 @@ set_option maxRecDepth 10000 in
 set_option maxHeartbeats 2000000 in
 theorem heptagonCheck_verified : heptagonCheck = true := by decide
 
+/-- The checked table actually returns a cyclic run of three clean positions
+for every nonempty, correctly anchored admissible pair. -/
+theorem exists_three_clean {t j : Nat} (ht : t<32) (hj : j<64) (ht0 : t≠0) (hj0 : j≠0)
+    (ha : admissible (2*t) (2*j+1)=true) :
+    ∃ i < 7, clean (2*t) (2*j+1) i=true ∧ clean (2*t) (2*j+1) (i+1)=true ∧
+      clean (2*t) (2*j+1) (i+2)=true := by
+  have H := heptagonCheck_verified
+  unfold heptagonCheck at H
+  have Ht := List.all_eq_true.mp H t (List.mem_range.mpr ht)
+  have Htj := List.all_eq_true.mp Ht j (List.mem_range.mpr hj)
+  have hclean : threeClean (2*t) (2*j+1)=true := by simpa [ht0,hj0,ha] using Htj
+  obtain ⟨i,hi,h⟩ := List.any_eq_true.mp hclean
+  exact ⟨i,List.mem_range.mp hi,by simpa [Bool.and_eq_true,and_assoc] using h⟩
+
 end TruthMines.CaccettaHaggkvistGirth.Digraph.SixStep.Heptagon
