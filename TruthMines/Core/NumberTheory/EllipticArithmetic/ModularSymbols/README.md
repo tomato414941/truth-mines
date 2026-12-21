@@ -74,6 +74,21 @@ adjugate by $p$; coprimality with $N$ preserves the lower-left
 divisibility. This supplies the finite-sum invariance needed for
 Mathlib coinvariants.
 
+The square operator uses the **full** determinant-$p^2$ family:
+$\operatorname{diag}(p^2,1)$, the $p$ matrices with diagonal $(p,p)$, and
+the $p^2$ matrices with diagonal $(1,p^2)$. The middle matrix with upper
+entry zero is $pI$, so there are $1+p+p^2$ terms. The single primitive double coset omits $pI$ and instead
+has $p+p^2$ terms and correction $p+1$. In [Stein's Lemma 1.28](https://www.wstein.org/books/modform/modform/modular_symbols.html#general-definition-of-hecke-operators)
+the factors $\sigma_a$ lie in $\Gamma_0(N)$, so dropping them does not
+change any term in these $\Gamma_0(N)$ coinvariants.
+
+The exported `weightTwoCuspEdge_eq_mk` and
+`weightTwoGamma0ManinEquiv_edge` connect the edge input to the quotient and
+the Manin generators. `primeHeckeCusp_val` and
+`primeSquareHeckeCusp_val` give the affine formulas on actual cusp
+values, fixing the point at infinity, without unfolding the internal
+matrix action.
+
 In the two successive actions of $T_p$, the upper-triangular products
 split into the three families of determinant-$p^2$ representatives
 and $p$ additional scalar multiples of integral translations.

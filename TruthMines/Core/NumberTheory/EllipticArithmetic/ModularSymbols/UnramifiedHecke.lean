@@ -1,5 +1,4 @@
 module
-
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularSymbols.WeightTwo
 public import Mathlib.Algebra.Field.ZMod
 
@@ -28,7 +27,6 @@ local notation "P" => PSL(2, ℤ)
 private abbrev Gq := GL (Fin 2) ℚ
 private abbrev Gr := GL (Fin 2) ℝ
 private abbrev Mat2 := Matrix (Fin 2) (Fin 2) ℤ
-
 private def realOfRat : Gq →* Gr :=
   Matrix.GeneralLinearGroup.map (Rat.castHom ℝ)
 
@@ -684,10 +682,6 @@ private theorem rationalDegreeZeroRep_edge (g : Gq) (x y : ManinCusps) :
   simp only [rationalDivisorAction, Finsupp.lmapDomain_apply, Finsupp.mapDomain_single]
   abel
 
-/-- The modular symbol of the oriented edge from the cusp x to the cusp y. -/
-@[no_expose] def weightTwoCuspEdge (N : ℕ) (x y : ManinCusps) : WeightTwoSymbols (Gamma0Projective N) :=
-  cuspQ N (cuspDivisorFromInfty y - cuspDivisorFromInfty x)
-
 /-- The cusp action of the standard prime Hecke representatives: the matrix
 diag(p,1) at none, and with rows (1,b),(0,p) at some b. -/
 @[no_expose] def primeHeckeCusp (p : ℕ) [Fact p.Prime] (i : Option (ZMod p)) (x : ManinCusps) :
@@ -712,7 +706,8 @@ theorem weightTwoHeckePrime_edge (N p : ℕ) [Fact p.Prime]
     (hcop : Int.gcd (N : ℤ) (p : ℤ) = 1) (x y : ManinCusps) :
     weightTwoHeckePrime N p hcop (weightTwoCuspEdge N x y) =
       ∑ i, weightTwoCuspEdge N (primeHeckeCusp p i x) (primeHeckeCusp p i y) := by
-  rw [weightTwoCuspEdge, weightTwoHeckePrime_mk]
+  change weightTwoHeckePrime N p hcop (cuspQ N (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) = _
+  rw [weightTwoHeckePrime_mk]
   simp only [primeTrace, LinearMap.sum_apply, map_sum]
   apply Finset.sum_congr rfl
   intro i _
@@ -727,7 +722,8 @@ theorem weightTwoHeckePrimeSquare_edge (N p : ℕ) [Fact p.Prime]
     (hcop : Int.gcd (N : ℤ) (p : ℤ) = 1) (x y : ManinCusps) :
     weightTwoHeckePrimeSquare N p hcop (weightTwoCuspEdge N x y) =
       ∑ i, weightTwoCuspEdge N (primeSquareHeckeCusp p i x) (primeSquareHeckeCusp p i y) := by
-  rw [weightTwoCuspEdge, weightTwoHeckePrimeSquare_mk]
+  change weightTwoHeckePrimeSquare N p hcop (cuspQ N (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) = _
+  rw [weightTwoHeckePrimeSquare_mk]
   simp only [primeSquareTrace, LinearMap.add_apply, LinearMap.sum_apply, map_add, map_sum,
     Fintype.sum_option, Fintype.sum_sum_type]
   have hd : cuspQ N (squareDiagAct p (cuspDivisorFromInfty y - cuspDivisorFromInfty x)) =
@@ -751,9 +747,53 @@ theorem weightTwoHeckePrimeSquare_edge (N p : ℕ) [Fact p.Prime]
     rfl
   simp only [hd, hm, hu, add_assoc]
 
-#print axioms weightTwoHeckePrime_sq
-#print axioms weightTwoHeckePrime_edge
-#print axioms weightTwoHeckePrimeSquare_edge
+private theorem realOfRat_ratGL_entry (A : Mat2) (hA : A.det ≠ 0) (i j : Fin 2) :
+    realOfRat (ratGL A hA) i j = (A i j : ℝ) := by
+  change (((A i j : ℤ) : ℚ) : ℝ) = (A i j : ℝ)
+  norm_cast
+
+private theorem upperCusp_val (a b d : ℤ) (hd : d ≠ 0)
+    (hA : (!![a, b; 0, d] : Mat2).det ≠ 0) (x : ManinCusps) :
+    (rationalCuspTranslate (ratGL !![a, b; 0, d] hA) x).val =
+      OnePoint.map (fun z : ℝ => ((a : ℝ) * z + b) / d) x.val := by
+  have hdR : (d : ℝ) ≠ 0 := by exact_mod_cast hd
+  change realOfRat (ratGL _ hA) • x.val = _
+  cases x.val with
+  | infty => simp [OnePoint.smul_infty_eq_self_iff, realOfRat_ratGL_entry]
+  | coe z => simp [OnePoint.smul_some_eq_ite, realOfRat_ratGL_entry, hdR]
+
+/-- The prime representatives act by affine maps on the finite cusp values
+and fix infinity. -/
+theorem primeHeckeCusp_val (p : ℕ) [Fact p.Prime] (i : Option (ZMod p)) (x : ManinCusps) :
+    (primeHeckeCusp p i x).val =
+      OnePoint.map (fun z : ℝ => match i with | none => p * z | some b => (z + b.val) / p) x.val := by
+  cases i with
+  | none =>
+    simpa [primeHeckeCusp, heckeAt, heckeD] using
+      upperCusp_val p 0 1 one_ne_zero (heckeAt_det_ne_zero p none) x
+  | some b =>
+    simpa [primeHeckeCusp, heckeAt, heckeU] using
+      upperCusp_val 1 b.val p (prime_cast_ne_zero p) (heckeAt_det_ne_zero p (some b)) x
+
+/-- The three determinant-p² families act by the indicated affine maps,
+including the identity for the middle representative with zero upper entry. -/
+theorem primeSquareHeckeCusp_val (p : ℕ) [Fact p.Prime]
+    (i : Option (ZMod p ⊕ Fin (p*p))) (x : ManinCusps) :
+    (primeSquareHeckeCusp p i x).val =
+      OnePoint.map (fun z : ℝ => match i with
+        | none => (p : ℝ)^2 * z
+        | some (.inl b) => ((p : ℝ) * z + b.val) / p
+        | some (.inr b) => (z + b.val) / (p : ℝ)^2) x.val := by
+  rcases i with _ | (b | b)
+  · refine (upperCusp_val ((p : ℤ)^2) 0 1 one_ne_zero
+      (by simp [Matrix.det_fin_two, (Fact.out : Nat.Prime p).ne_zero]) x).trans ?_
+    exact congrArg (fun f : ℝ → ℝ => OnePoint.map f x.val) (funext fun z => by push_cast; ring)
+  · simpa [primeSquareHeckeCusp, heckeM] using
+      upperCusp_val p b.val p (prime_cast_ne_zero p)
+        (by simp [Matrix.det_fin_two, (Fact.out : Nat.Prime p).ne_zero]) x
+  · simpa [primeSquareHeckeCusp, heckeU] using
+      upperCusp_val 1 b.val ((p : ℤ)^2) (pow_ne_zero _ (prime_cast_ne_zero p))
+        (by simp [Matrix.det_fin_two, (Fact.out : Nat.Prime p).ne_zero]) x
 
 end
 
