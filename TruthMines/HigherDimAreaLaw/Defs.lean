@@ -268,6 +268,290 @@ theorem groundEntanglementEntropy_empty {d q : ℕ} {Λ : Finset (Site d)}
   unfold groundEntanglementEntropy
   rw [Fintype.sum_unique, hsum, Real.negMulLog_one]
 
+/-- Schmidt spectrum entropy invariance: for any rectangular complex matrix `M : Matrix α β ℂ`,
+`P = M * Mᴴ` and `Q = Mᵀ * (Mᵀ)ᴴ` have identical `Real.negMulLog` eigenvalue sums. -/
+theorem negMulLog_eigenvalues_sum_eq_of_mul_conjTranspose
+    {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
+    {P : Matrix α α ℂ} {Q : Matrix β β ℂ}
+    (hP : P.IsHermitian) (hQ : Q.IsHermitian)
+    (M : Matrix α β ℂ) (hPM : P = M * Mᴴ) (hQM : Q = Mᵀ * (Mᵀ)ᴴ) :
+    (∑ i : α, Real.negMulLog (hP.eigenvalues i)) =
+      ∑ j : β, Real.negMulLog (hQ.eigenvalues j) := by
+  let μ : α → ℝ := hP.eigenvalues
+  let ν : β → ℝ := hQ.eigenvalues
+  let U : Matrix α α ℂ := (hP.eigenvectorUnitary : Matrix α α ℂ)
+  let V : Matrix β β ℂ := (hQ.eigenvectorUnitary : Matrix β β ℂ)
+  have hU_left : Uᴴ * U = 1 := by
+    simpa [Matrix.star_eq_conjTranspose] using
+      (Matrix.mem_unitaryGroup_iff'.mp hP.eigenvectorUnitary.2)
+  have hU_right : U * Uᴴ = 1 := by
+    simpa [Matrix.star_eq_conjTranspose] using
+      (Matrix.mem_unitaryGroup_iff.mp hP.eigenvectorUnitary.2)
+  have hV_left : Vᴴ * V = 1 := by
+    simpa [Matrix.star_eq_conjTranspose] using
+      (Matrix.mem_unitaryGroup_iff'.mp hQ.eigenvectorUnitary.2)
+  have hV_right : V * Vᴴ = 1 := by
+    simpa [Matrix.star_eq_conjTranspose] using
+      (Matrix.mem_unitaryGroup_iff.mp hQ.eigenvectorUnitary.2)
+  have hP_spec : Uᴴ * P * U = Matrix.diagonal (fun i => (μ i : ℂ)) := by
+    have hs := hP.spectral_theorem
+    rw [Unitary.conjStarAlgAut_apply] at hs
+    have hs' : P = U * Matrix.diagonal (fun i => (μ i : ℂ)) * Uᴴ := by
+      simpa [U, μ, Matrix.star_eq_conjTranspose, Function.comp_def] using hs
+    calc Uᴴ * P * U
+        = (Uᴴ * U) * Matrix.diagonal (fun i => (μ i : ℂ)) * (Uᴴ * U) := by
+          rw [hs']; simp only [Matrix.mul_assoc]
+      _ = Matrix.diagonal (fun i => (μ i : ℂ)) := by rw [hU_left, Matrix.one_mul, Matrix.mul_one]
+  have hQ_spec : Vᴴ * Q * V = Matrix.diagonal (fun j => (ν j : ℂ)) := by
+    have hs := hQ.spectral_theorem
+    rw [Unitary.conjStarAlgAut_apply] at hs
+    have hs' : Q = V * Matrix.diagonal (fun j => (ν j : ℂ)) * Vᴴ := by
+      simpa [V, ν, Matrix.star_eq_conjTranspose, Function.comp_def] using hs
+    calc Vᴴ * Q * V
+        = (Vᴴ * V) * Matrix.diagonal (fun j => (ν j : ℂ)) * (Vᴴ * V) := by
+          rw [hs']; simp only [Matrix.mul_assoc]
+      _ = Matrix.diagonal (fun j => (ν j : ℂ)) := by rw [hV_left, Matrix.one_mul, Matrix.mul_one]
+  let Vc : Matrix β β ℂ := V.map star
+  have hVc_conj : Vcᴴ = Vᵀ := by
+    ext j₁ j₂; simp [Vc, Matrix.conjTranspose_apply, Matrix.transpose_apply]
+  have hVc_right : Vc * Vcᴴ = 1 := by
+    rw [hVc_conj]
+    ext b₁ b₂
+    have h1 := congrArg star (congrFun (congrFun hV_right b₁) b₂)
+    simpa [Vc, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply,
+      Matrix.one_apply] using h1
+  have hVc_left : Vcᴴ * Vc = 1 := by
+    rw [hVc_conj]
+    ext b₁ b₂
+    have h1 := congrArg star (congrFun (congrFun hV_left b₁) b₂)
+    simpa [Vc, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.transpose_apply,
+      Matrix.one_apply] using h1
+  have hQT : Qᵀ = Mᴴ * M := by
+    rw [hQM]
+    ext b₁ b₂
+    simp [Matrix.transpose_apply, Matrix.mul_apply, Matrix.conjTranspose_apply, mul_comm]
+  have hQ_specT : Vcᴴ * (Mᴴ * M) * Vc = Matrix.diagonal (fun j => (ν j : ℂ)) := by
+    have hT := congrArg Matrix.transpose hQ_spec
+    have hlhs : (Vᴴ * Q * V)ᵀ = Vcᴴ * (Mᴴ * M) * Vc := by
+      have hVhT : (Vᴴ)ᵀ = Vc := by
+        ext j₁ j₂; simp [Vc, Matrix.transpose_apply, Matrix.conjTranspose_apply]
+      calc (Vᴴ * Q * V)ᵀ
+          = Vᵀ * (Qᵀ * (Vᴴ)ᵀ) := by simp [Matrix.transpose_mul, Matrix.mul_assoc]
+        _ = Vcᴴ * (Mᴴ * M) * Vc := by
+          rw [← hVc_conj, hQT, hVhT]
+          simp only [Matrix.mul_assoc]
+    rw [hlhs, Matrix.diagonal_transpose] at hT
+    exact hT
+  let W : Matrix α β ℂ := Uᴴ * M * Vc
+  have hWW_left : W * Wᴴ = Matrix.diagonal (fun i => (μ i : ℂ)) := by
+    calc W * Wᴴ
+        = Uᴴ * M * (Vc * Vcᴴ) * Mᴴ * U := by
+          simp only [W, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+            Matrix.mul_assoc]
+      _ = Uᴴ * P * U := by rw [hVc_right, Matrix.mul_one, hPM]; simp only [Matrix.mul_assoc]
+      _ = Matrix.diagonal (fun i => (μ i : ℂ)) := hP_spec
+  have hWW_right : Wᴴ * W = Matrix.diagonal (fun j => (ν j : ℂ)) := by
+    calc Wᴴ * W
+        = Vcᴴ * Mᴴ * (U * Uᴴ) * M * Vc := by
+          simp only [W, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
+            Matrix.mul_assoc]
+      _ = Vcᴴ * (Mᴴ * M) * Vc := by rw [hU_right, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      _ = Matrix.diagonal (fun j => (ν j : ℂ)) := hQ_specT
+  have hintertwine : Matrix.diagonal (fun i => (μ i : ℂ)) * W =
+      W * Matrix.diagonal (fun j => (ν j : ℂ)) := by
+    calc Matrix.diagonal (fun i => (μ i : ℂ)) * W
+        = (Uᴴ * P * U) * (Uᴴ * M * Vc) := by rw [← hP_spec]
+      _ = Uᴴ * (M * Mᴴ) * (U * Uᴴ) * M * Vc := by rw [hPM]; simp only [Matrix.mul_assoc]
+      _ = Uᴴ * M * (Vc * Vcᴴ) * (Mᴴ * M) * Vc := by
+          rw [hU_right, hVc_right]; simp only [Matrix.mul_one, Matrix.mul_assoc]
+      _ = W * (Vcᴴ * (Mᴴ * M) * Vc) := by simp only [W, Matrix.mul_assoc]
+      _ = W * Matrix.diagonal (fun j => (ν j : ℂ)) := by rw [hQ_specT]
+  have hrow : ∀ i : α, ∑ j : β, Complex.normSq (W i j) = μ i := by
+    intro i
+    have hii := congrArg Complex.re (congrFun (congrFun hWW_left i) i)
+    rw [Matrix.diagonal_apply_eq, Complex.ofReal_re] at hii
+    rw [← hii]
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.re_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    simp [Complex.mul_re, Complex.normSq_apply]
+  have hcol : ∀ j : β, ∑ i : α, Complex.normSq (W i j) = ν j := by
+    intro j
+    have hjj := congrArg Complex.re (congrFun (congrFun hWW_right j) j)
+    rw [Matrix.diagonal_apply_eq, Complex.ofReal_re] at hjj
+    rw [← hjj]
+    simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, Complex.re_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    simp [Complex.mul_re, Complex.normSq_apply]
+  have hcell : ∀ (i : α) (j : β),
+      Complex.normSq (W i j) * (-Real.log (μ i)) =
+        Complex.normSq (W i j) * (-Real.log (ν j)) := by
+    intro i j
+    by_cases hWij : W i j = 0
+    · simp [hWij]
+    · have hij := congrFun (congrFun hintertwine i) j
+      simp only [Matrix.diagonal_mul, Matrix.mul_diagonal] at hij
+      have hsub : ((μ i : ℂ) - (ν j : ℂ)) * W i j = 0 := by
+        linear_combination hij
+      rcases mul_eq_zero.mp hsub with hμν | h0
+      · have hre : μ i = ν j := by
+          have := congrArg Complex.re hμν
+          simpa using eq_of_sub_eq_zero this
+        rw [hre]
+      · exact absurd h0 hWij
+  have hL : (∑ i : α, Real.negMulLog (μ i)) =
+      ∑ i : α, ∑ j : β, Complex.normSq (W i j) * (-Real.log (μ i)) := by
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [← Finset.sum_mul, hrow i, Real.negMulLog]
+    ring
+  have hR : (∑ j : β, Real.negMulLog (ν j)) =
+      ∑ j : β, ∑ i : α, Complex.normSq (W i j) * (-Real.log (ν j)) := by
+    refine Finset.sum_congr rfl fun j _ => ?_
+    rw [← Finset.sum_mul, hcol j, Real.negMulLog]
+    ring
+  change (∑ i : α, Real.negMulLog (μ i)) = ∑ j : β, Real.negMulLog (ν j)
+  rw [hL, hR, Finset.sum_comm]
+  exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => hcell i j
+
+/-- Pure-state Schmidt complementation: `S(ρ_{Λ \ A}) = S(ρ_A)` for every state vector `Ω` on `Λ`
+and every subregion `A ⊆ Λ`. -/
+theorem groundEntanglementEntropy_sdiff {d q : ℕ} {Λ A : Finset (Site d)}
+    (hA : A ⊆ Λ) (Ω : Config Λ q → ℂ) :
+    groundEntanglementEntropy (Finset.sdiff_subset : Λ \ A ⊆ Λ) Ω =
+      groundEntanglementEntropy hA Ω := by
+  let M := reshapeState hA Ω
+  have hQ_eq : reducedDensity (Finset.sdiff_subset : Λ \ A ⊆ Λ) Ω = Mᵀ * (Mᵀ)ᴴ := by
+    let e : Config (Λ \ (Λ \ A)) q ≃ Config A q :=
+      { toFun := fun a x => a ⟨x.1, by simp [x.2, hA x.2]⟩
+        invFun := fun a x => a ⟨x.1, by
+          have hx := Finset.mem_sdiff.mp x.2
+          by_contra hnot
+          exact hx.2 (Finset.mem_sdiff.mpr ⟨hx.1, hnot⟩)⟩
+        left_inv := fun a => by ext x; rfl
+        right_inv := fun a => by ext x; rfl }
+    ext b₁ b₂
+    simp only [reducedDensity, Matrix.of_apply, Matrix.mul_apply, Matrix.transpose_apply,
+      Matrix.conjTranspose_apply, M, reshapeState]
+    refine Fintype.sum_equiv e _ _ fun a' => ?_
+    have hm1 : mergeConfig b₁ a' = mergeConfig (e a') b₁ := by
+      ext x
+      by_cases hx : x.1 ∈ A
+      · have hnot : x.1 ∉ Λ \ A := fun h => (Finset.mem_sdiff.mp h).2 hx
+        simp [mergeConfig, hx, hnot, e]
+      · have hmem : x.1 ∈ Λ \ A := Finset.mem_sdiff.mpr ⟨x.2, hx⟩
+        simp [mergeConfig, hx, hmem]
+    have hm2 : mergeConfig b₂ a' = mergeConfig (e a') b₂ := by
+      ext x
+      by_cases hx : x.1 ∈ A
+      · have hnot : x.1 ∉ Λ \ A := fun h => (Finset.mem_sdiff.mp h).2 hx
+        simp [mergeConfig, hx, hnot, e]
+      · have hmem : x.1 ∈ Λ \ A := Finset.mem_sdiff.mpr ⟨x.2, hx⟩
+        simp [mergeConfig, hx, hmem]
+    rw [hm1, hm2]
+  exact (negMulLog_eigenvalues_sum_eq_of_mul_conjTranspose
+    (reducedDensity_isHermitian hA Ω)
+    (reducedDensity_isHermitian (Finset.sdiff_subset : Λ \ A ⊆ Λ) Ω)
+    M (reducedDensity_eq_mul_conjTranspose hA Ω) hQ_eq).symm
+
+/-- The von Neumann entropy of the full normalized pure state `Ω` on `Λ` vanishes (`S(ρ_Λ) = 0`). -/
+theorem groundEntanglementEntropy_self {d q : ℕ} {Λ : Finset (Site d)}
+    {Ω : Config Λ q → ℂ} (hΩ : l2NormSq Ω = 1) :
+    groundEntanglementEntropy (Finset.Subset.refl Λ) Ω = 0 := by
+  rw [← groundEntanglementEntropy_sdiff (Finset.Subset.refl Λ) Ω]
+  have h0 := groundEntanglementEntropy_empty (Λ := Λ) hΩ
+  convert h0 using 2
+  exact Finset.sdiff_self Λ
+
+private theorem gridBox_path_crosses_boundary {d : ℕ} {Λ A : Finset (Site d)}
+    (hΛ : IsGridBox Λ) (hA : A ⊆ Λ) {y : Site d} (hy : y ∈ Λ \ A) :
+    ∀ (n : ℕ) (x : Site d), distL1 x y = n → x ∈ A → (edgeBoundary Λ A).Nonempty
+  | 0, x, hn, hx => by
+      have hxy : x = y := by
+        funext a
+        have hsum : ∑ b : Fin d, (x b - y b).natAbs = 0 := hn
+        have ha : (x a - y a).natAbs = 0 :=
+          Nat.eq_zero_of_le_zero ((Finset.single_le_sum (fun _ _ => Nat.zero_le _)
+            (Finset.mem_univ a)).trans hsum.le)
+        omega
+      subst hxy
+      exact absurd hx (Finset.mem_sdiff.mp hy).2
+  | n + 1, x, hn, hx => by
+      rcases hΛ with ⟨lo, hi, hlo, hmem⟩
+      have hne : ∃ a₀ : Fin d, x a₀ ≠ y a₀ := by
+        by_contra hall
+        have h0 : distL1 x y = 0 := by
+          unfold distL1
+          refine Finset.sum_eq_zero fun a _ => ?_
+          have : x a = y a := by by_contra h; exact hall ⟨a, h⟩
+          omega
+        omega
+      rcases hne with ⟨a₀, ha₀⟩
+      let step : ℤ := if x a₀ < y a₀ then x a₀ + 1 else x a₀ - 1
+      let x' : Site d := Function.update x a₀ step
+      have hxΛ := (hmem x).mp (hA hx)
+      have hyΛ := (hmem y).mp (Finset.mem_sdiff.mp hy).1
+      have hx'Λ : x' ∈ Λ := by
+        rw [hmem]
+        intro a
+        by_cases ha : a = a₀
+        · subst ha
+          simp only [x', step, Function.update_self]
+          have := hxΛ a; have := hyΛ a
+          split_ifs <;> omega
+        · simp only [x', Function.update_of_ne ha]
+          exact hxΛ a
+      have hdist_xx' : distL1 x x' = 1 := by
+        unfold distL1
+        rw [Finset.sum_eq_single a₀]
+        · simp only [x', step, Function.update_self]
+          split_ifs <;> omega
+        · intro a _ ha
+          simp [x', Function.update_of_ne ha]
+        · intro h; exact absurd (Finset.mem_univ a₀) h
+      have hdist_x'y : distL1 x' y = n := by
+        have h1 : distL1 x' y + 1 = distL1 x y := by
+          unfold distL1
+          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a₀),
+            ← Finset.add_sum_erase _ (fun a => (x a - y a).natAbs) (Finset.mem_univ a₀)]
+          have htail : ∑ a ∈ Finset.univ.erase a₀, (x' a - y a).natAbs =
+              ∑ a ∈ Finset.univ.erase a₀, (x a - y a).natAbs := by
+            refine Finset.sum_congr rfl fun a ha => ?_
+            have hne_a : a ≠ a₀ := (Finset.mem_erase.mp ha).1
+            simp [x', Function.update_of_ne hne_a]
+          have hhead : (x' a₀ - y a₀).natAbs + 1 = (x a₀ - y a₀).natAbs := by
+            simp only [x', step, Function.update_self]
+            split_ifs <;> omega
+          omega
+        omega
+      by_cases hx'A : x' ∈ A
+      · exact gridBox_path_crosses_boundary ⟨lo, hi, hlo, hmem⟩ hA hy n x' hdist_x'y hx'A
+      · refine ⟨(x, x'), ?_⟩
+        simp only [edgeBoundary, Finset.mem_filter, Finset.mem_product, Finset.mem_sdiff]
+        exact ⟨⟨hx, hx'Λ, hx'A⟩, hdist_xx'⟩
+
+/-- A rectangular grid box `Λ` is connected in the nearest-neighbor lattice graph: for `A ⊆ Λ`,
+`edgeBoundary Λ A = ∅` if and only if `A = ∅` or `A = Λ`. -/
+theorem isGridBox_edgeBoundary_eq_empty_iff {d : ℕ} {Λ A : Finset (Site d)}
+    (hΛ : IsGridBox Λ) (hA : A ⊆ Λ) :
+    edgeBoundary Λ A = ∅ ↔ A = ∅ ∨ A = Λ := by
+  constructor
+  · intro hemp
+    by_cases hA0 : A = ∅
+    · exact Or.inl hA0
+    · right
+      by_contra hne
+      have hsdiff : (Λ \ A).Nonempty := by
+        rw [Finset.sdiff_nonempty]
+        intro hsub
+        exact hne (Finset.Subset.antisymm hA hsub)
+      rcases Finset.nonempty_iff_ne_empty.mpr hA0 with ⟨x, hx⟩
+      rcases hsdiff with ⟨y, hy⟩
+      have hne_bdy := gridBox_path_crosses_boundary hΛ hA hy (distL1 x y) x rfl hx
+      rw [hemp] at hne_bdy
+      exact Finset.not_nonempty_empty hne_bdy
+  · rintro (rfl | rfl)
+    · simp [edgeBoundary]
+    · simp [edgeBoundary]
+
 theorem groundEntanglementEntropy_le_card_mul_log {d q : ℕ} (hq : 1 ≤ q)
     {Λ A : Finset (Site d)} (hA : A ⊆ Λ) {Ω : Config Λ q → ℂ} (hΩ : l2NormSq Ω = 1) :
     groundEntanglementEntropy hA Ω ≤ (A.card : ℝ) * Real.log (q : ℝ) := by

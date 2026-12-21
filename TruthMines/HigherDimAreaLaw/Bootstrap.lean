@@ -2,6 +2,7 @@
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import TruthMines.HigherDimAreaLaw.BoxIsoperimetry
 import TruthMines.HigherDimAreaLaw.EntropyChain
+import TruthMines.HigherDimAreaLaw.CodimTwoBoxes
 
 /-!
 # Dyadic Majority-Sorting Bootstrap and Collar Trace-Decoupling Reduction
@@ -83,12 +84,6 @@ noncomputable def bipartiteTraceDist {d q : ℕ} {Λ D B : Finset (Site d)}
     (hD : D ⊆ Λ) (hB : B ⊆ Λ) (Ω : Config Λ q → ℂ) : ℝ :=
   ∑ i : Config (D ∪ B) q, |(bipartiteTraceDiff_isHermitian hD hB Ω).eigenvalues i|
 
-/-- `IsSubboxUnion m D` holds when `D ⊆ ℤ^d` is a union of at most `m` nonempty rectangular
-lattice boxes (`IsGridBox`). Note that `D = ∅` is covered by the empty family `boxes = ∅`. -/
-def IsSubboxUnion {d : ℕ} (m : ℕ) (D : Finset (Site d)) : Prop :=
-  ∃ boxes : Finset (Finset (Site d)),
-    boxes.card ≤ m ∧ (∀ Q ∈ boxes, IsGridBox Q) ∧ D = boxes.biUnion id
-
 /-- Uniform inverse-power trace-distance decoupling hypothesis across proportional box collars:
 there exist an exponent `c > 0` and threshold `K₀ ≥ 1` such that for every integer collar ratio
 `K ≥ K₀`, there is a constant `C_K ≥ 0` bounding `‖ρ_{D ∪ B} - ρ_D ⊗ ρ_B‖₁ ≤ C_K r^{-c}` for every
@@ -164,6 +159,151 @@ noncomputable def boxAreaRatio {d q : ℕ} (Λ : Finset (Site d)) (Ω : Config �
   1 + Λ.powerset.attach.sup' ⟨⟨∅, Finset.empty_mem_powerset Λ⟩, Finset.mem_attach _ _⟩ fun A =>
     if (edgeBoundary Λ A.1).card = 0 then 0
     else groundEntanglementEntropy (Finset.mem_powerset.mp A.2) Ω / ((edgeBoundary Λ A.1).card : ℝ)
+
+theorem boxAreaRatio_ge_one {d q : ℕ} (Λ : Finset (Site d)) (Ω : Config Λ q → ℂ) :
+    1 ≤ boxAreaRatio Λ Ω := by
+  let e0 : {x // x ∈ Λ.powerset} := ⟨∅, Finset.empty_mem_powerset Λ⟩
+  have h0 : (0 : ℝ) ≤
+      (if (edgeBoundary Λ e0.1).card = 0 then 0
+       else groundEntanglementEntropy (Finset.mem_powerset.mp e0.2) Ω /
+         ((edgeBoundary Λ e0.1).card : ℝ)) := by
+    simp [e0, edgeBoundary]
+  have hsup := le_trans h0 (Finset.le_sup'
+    (s := Λ.powerset.attach)
+    (f := fun A : {x // x ∈ Λ.powerset} =>
+      if (edgeBoundary Λ A.1).card = 0 then (0 : ℝ)
+      else groundEntanglementEntropy (Finset.mem_powerset.mp A.2) Ω /
+        ((edgeBoundary Λ A.1).card : ℝ))
+    (Finset.mem_attach _ e0))
+  unfold boxAreaRatio
+  linarith
+
+/-- Every cut `A ⊆ Λ` inside a rectangular grid box `Λ` (`IsGridBox Λ`) with a normalized pure
+state `Ω` (`l2NormSq Ω = 1`) satisfies `S(ρ_A) ≤ (boxAreaRatio Λ Ω - 1) * |∂_Λ A|`, covering both
+`|∂_Λ A| > 0` and the boundaryless cases `A = ∅` and `A = Λ` (`S(ρ_∅) = S(ρ_Λ) = 0`). -/
+theorem groundEntanglementEntropy_le_boxAreaRatio {d q : ℕ} {Λ A : Finset (Site d)}
+    (hΛ : IsGridBox Λ) (hA : A ⊆ Λ) {Ω : Config Λ q → ℂ} (hΩ : l2NormSq Ω = 1) :
+    groundEntanglementEntropy hA Ω ≤
+      (boxAreaRatio Λ Ω - 1) * ((edgeBoundary Λ A).card : ℝ) := by
+  by_cases hcard : (edgeBoundary Λ A).card = 0
+  · have hemp : edgeBoundary Λ A = ∅ := Finset.card_eq_zero.mp hcard
+    rcases (isGridBox_edgeBoundary_eq_empty_iff hΛ hA).mp hemp with rfl | rfl
+    · rw [groundEntanglementEntropy_empty hΩ, hcard]
+      simp
+    · rw [groundEntanglementEntropy_self hΩ, hcard]
+      simp
+  · let eA : {x // x ∈ Λ.powerset} := ⟨A, Finset.mem_powerset.mpr hA⟩
+    have hle := Finset.le_sup'
+      (s := Λ.powerset.attach)
+      (f := fun X : {x // x ∈ Λ.powerset} =>
+        if (edgeBoundary Λ X.1).card = 0 then (0 : ℝ)
+        else groundEntanglementEntropy (Finset.mem_powerset.mp X.2) Ω /
+          ((edgeBoundary Λ X.1).card : ℝ))
+      (Finset.mem_attach _ eA)
+    have hval : (if (edgeBoundary Λ eA.1).card = 0 then (0 : ℝ)
+        else groundEntanglementEntropy (Finset.mem_powerset.mp eA.2) Ω /
+          ((edgeBoundary Λ eA.1).card : ℝ)) =
+        groundEntanglementEntropy hA Ω / ((edgeBoundary Λ A).card : ℝ) := by
+      simp [eA, hcard]
+    rw [hval] at hle
+    have hpos : (0 : ℝ) < ((edgeBoundary Λ A).card : ℝ) := by
+      exact_mod_cast Nat.pos_of_ne_zero hcard
+    have hdiv : groundEntanglementEntropy hA Ω / ((edgeBoundary Λ A).card : ℝ) ≤
+        boxAreaRatio Λ Ω - 1 := by
+      unfold boxAreaRatio
+      linarith
+    exact (div_le_iff₀ hpos).mp hdiv
+
+/-- Proportional collar separation (`K * w ≤ K * distInf x y`) for the label-`0` box union
+`twoLabelZeroSet o K w inU` against any exterior site `y ∉ gridCube o (K * w)` avoiding the
+`inU a s = false` adjacent `(K * w)`-cubes. -/
+theorem twoLabelZeroSet_collar_sep {d K w : ℕ} (hK : 3 ≤ K)
+    (o : Site d) (inU : Fin d → Bool → Bool) {x y : Site d}
+    (hx : x ∈ twoLabelZeroSet o K w inU)
+    (hyG : y ∉ gridCube o (K * w))
+    (hyN : ∀ (a : Fin d) (s : Bool), inU a s = false → y ∉ neighborCube o (K * w) a s) :
+    K * w ≤ K * distInf x y := by
+  refine Nat.mul_le_mul_left K ?_
+  rcases Finset.mem_union.mp hx with hxi | hxf
+  · exact interiorBox_distInf_ge hK o hxi hyG
+  · rw [Finset.mem_biUnion] at hxf
+    rcases hxf with ⟨⟨a, s⟩, hp, hxf⟩
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
+    exact faceSlab_distInf_ge hK o a s hxf hyG (hyN a s hp)
+
+/-- Proportional collar separation (`K * w ≤ K * distInf x y`) for the label-`1` box union
+`twoLabelOneSet o K w inU` against any exterior site `y ∉ gridCube o (K * w)` avoiding the
+`inU a s = true` adjacent `(K * w)`-cubes. -/
+theorem twoLabelOneSet_collar_sep {d K w : ℕ} (hK : 3 ≤ K)
+    (o : Site d) (inU : Fin d → Bool → Bool) {x y : Site d}
+    (hx : x ∈ twoLabelOneSet o K w inU)
+    (hyG : y ∉ gridCube o (K * w))
+    (hyN : ∀ (a : Fin d) (s : Bool), inU a s = true → y ∉ neighborCube o (K * w) a s) :
+    K * w ≤ K * distInf x y := by
+  refine Nat.mul_le_mul_left K ?_
+  rw [twoLabelOneSet, Finset.mem_biUnion] at hx
+  rcases hx with ⟨⟨a, s⟩, hp, hxf⟩
+  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp
+  exact faceSlab_distInf_ge hK o a s hxf hyG (hyN a s hp)
+
+/-- Ordered list of codimension-2 hole subcubes of side `w` inside `gridCube o (K * w)`. -/
+noncomputable def codimTwoHoleList {d : ℕ} (o : Site d) (K w : ℕ) : List (Finset (Site d)) :=
+  (codimTwoIndices d K).toList.map (subCube o w)
+
+theorem codimTwoHoleList_length_le {d K w : ℕ} (hK : 1 ≤ K) (o : Site d) :
+    (codimTwoHoleList o K w).length ≤ 2 * d * (d - 1) * K ^ (d - 2) := by
+  unfold codimTwoHoleList
+  rw [List.length_map, Finset.length_toList]
+  exact codimTwoIndices_card_le hK
+
+private theorem foldr_map_union_eq_biUnion {α β : Type*} [DecidableEq α] [DecidableEq β]
+    (f : α → Finset β) :
+    ∀ L : List α, (L.map f).foldr (· ∪ ·) ∅ = L.toFinset.biUnion f
+  | [] => by simp
+  | x :: xs => by
+      simp [foldr_map_union_eq_biUnion f xs, Finset.biUnion_insert]
+
+theorem codimTwoHoleList_foldr_eq {d : ℕ} (o : Site d) (K w : ℕ) :
+    (codimTwoHoleList o K w).foldr (· ∪ ·) ∅ = codimTwoHoleSet o K w := by
+  unfold codimTwoHoleList codimTwoHoleSet
+  rw [foldr_map_union_eq_biUnion]
+  have hset : (codimTwoIndices d K).toList.toFinset = codimTwoIndices d K := by
+    ext x
+    simp
+  rw [hset]
+
+/-- **Geometric Two-Label Cube Conditioning Inequality**:
+for any pure-state subsystem entropy profile `S` on `Λ` and pairwise disjoint regions
+`U, gridCube o (K * w), B ⊆ Λ` (`K ≥ 3`, `w ≥ 1`), partitioning `gridCube o (K * w)` by a face
+indicator `inU : Fin d → Bool → Bool` decomposes `I(gridCube o (K * w) : B | U)` into at most two
+unconditioned mutual-information terms on `3^d`-subbox unions (`twoLabelZeroSet` and
+`twoLabelOneSet`) plus a codimension-2 hole chain over at most `2 * d * (d - 1) * K ^ (d - 2)`
+subcubes of side `w`. -/
+theorem twoLabel_gridCube_condMutualInfo_le {d K w : ℕ}
+    (hK : 3 ≤ K) (hw : 1 ≤ w)
+    {Λ : Finset (Site d)} {logq : ℝ} {S : Finset (Site d) → ℝ}
+    (hP : PureEntropyProfile Λ logq S)
+    (o : Site d) (inU : Fin d → Bool → Bool)
+    {U B : Finset (Site d)}
+    (hG : gridCube o (K * w) ⊆ Λ) (hB : B ⊆ Λ) (hU : U ⊆ Λ)
+    (hUG : Disjoint U (gridCube o (K * w)))
+    (hUB : Disjoint U B)
+    (hGB : Disjoint (gridCube o (K * w)) B) :
+    IsSubboxUnion (3 ^ d) (twoLabelZeroSet o K w inU) ∧
+    IsSubboxUnion (3 ^ d) (twoLabelOneSet o K w inU) ∧
+    (codimTwoHoleList o K w).length ≤ 2 * d * (d - 1) * K ^ (d - 2) ∧
+    condMutualInfo S U (gridCube o (K * w)) B ≤
+      mutualInfo S (twoLabelZeroSet o K w inU) (B ∪ U) +
+        mutualInfo S (twoLabelOneSet o K w inU)
+          (B ∪ (Λ \ (U ∪ gridCube o (K * w) ∪ B))) +
+        holeChainSum S (U ∪ twoLabelZeroSet o K w inU) B (codimTwoHoleList o K w) := by
+  rcases gridCube_eq_twoLabel_union_holes hK hw o inU with ⟨hpart, hD01, hHD1, _hD0H⟩
+  refine ⟨twoLabelZeroSet_isSubboxUnion hK hw o inU,
+    twoLabelOneSet_isSubboxUnion hK hw o inU,
+    codimTwoHoleList_length_le (by omega) o, ?_⟩
+  refine condMutualInfo_twoLabel_le hP (codimTwoHoleList o K w) hG hB hU hUG hUB hGB ?_ hD01 ?_
+  · rwa [codimTwoHoleList_foldr_eq]
+  · rwa [codimTwoHoleList_foldr_eq]
 
 /-- Reflected-tiling `n → ∞` normalization: if for every `n ≥ 1`, an `n^d`-copy alternating reflected
 tiling satisfies `n^d S_A ≤ C_tot * (n^d P_A + B_ext n^{d - 1})` (where `C_tot = C_R + θ L ≥ 0` and
