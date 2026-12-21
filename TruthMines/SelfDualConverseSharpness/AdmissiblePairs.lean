@@ -901,7 +901,8 @@ inductive SelfDualParity where
 `ρ_χ = Ind_{E/F} χ` is self-dual of parity `par` (`p ≠ 2`) iff there exists an intermediate field
 `F ≤ L ≤ E` with `[E : L] = 2` and non-trivial involution `σ ∈ Gal(E / L)` (`σ ≠ id`, fixing `L`)
 such that `^σ χ = χ⁻¹`, with `χ|_{Lˣ}` trivial in the orthogonal case and non-trivial in the
-symplectic case. -/
+symplectic case (since `χ ∘ σ = χ⁻¹` forces `χ` to kill `N_{E/L}(Eˣ)`, a non-trivial `χ|_{Lˣ}`
+necessarily equals the quadratic class-field character `ω_{E/L}`). -/
 def AdmissiblePair.IsSelfDualOfParity
     {F : IntermediateField ℚ_[p] (Qpbar p)} [FiniteDimensional ℚ_[p] F]
     {d : ℕ} (P : AdmissiblePair F d) (par : SelfDualParity) : Prop :=

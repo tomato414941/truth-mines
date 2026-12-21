@@ -23,8 +23,10 @@ For a finite extension `M / ℚ_p` inside `Qpbar p` equipped with a level-one ad
       tateGammaRam M ψ X θ * tateZeta M X Φ θ`,
    local reciprocity (`tateGammaRam_reciprocity`)
    `tateGammaRam M ψ X θ * tateGammaRam M ψ (dualX M X) θ⁻¹ = θ(-1)` (hence
-   non-vanishing `tateGammaRam M ψ X θ ≠ 0`), and Moy's positive-depth Gauss-sum formula and
-   ratio formula (`[AS26, Proposition 2.4 and Corollary 2.5]`).
+   non-vanishing `tateGammaRam M ψ X θ ≠ 0`), and Moy's positive-depth Gauss-sum formula
+   (`[AS26, Proposition 2.4]`) together with its reciprocal-corrected ratio consequence
+   (`tateGammaRam_mul_rep_eq_of_agree`; note `[AS26, Corollary 2.5]` prints the reciprocal
+   `χ₁(c)/χ₂(c)` of the `χ₁(c)⁻¹ / χ₂(c)⁻¹ = χ₂(c)/χ₁(c)` ratio implied by Proposition 2.4).
 -/
 
 @[expose] public section
@@ -2084,7 +2086,7 @@ theorem tateGammaRam_ne_zero {ψ : AddChar M ℂ} (hψ : IsLevelOneChar M ψ)
   rw [h0, zero_mul] at hrec
   exact (θ.toHom (-1)).ne_zero hrec.symm
 
-/-! ### 4. Moy's positive-depth Gauss-sum formula and ratio formula (`[AS26, Prop. 2.4 & Cor. 2.5]`) -/
+/-! ### 4. Moy's positive-depth Gauss-sum formula (`[AS26, Prop. 2.4]`) and ratio consequence -/
 
 /-- `c : Mˣ` represents `θ : SmoothChar M` at positive integer depth `n ≥ 1` with respect to `ψ`:
 1. `θ` is trivial on `1 + 𝒫_M^{n + 1}` and non-trivial on `1 + 𝒫_M^n`;
@@ -2726,11 +2728,15 @@ theorem tateGammaRam_eq_moyGaussSum {ψ : AddChar M ℂ} (hψ : IsLevelOneChar M
       dsimp [a, h]
       ring
 
-/-- **`[AS26, Corollary 2.5]` (Moy-Adrian-Stevens Positive-Depth Ratio Formula)**:
+/-- **Moy Positive-Depth Ratio Formula (corrected consequence of `[AS26, Proposition 2.4]`)**:
 If `θ₁, θ₂ : SmoothChar M` are both represented at positive integer depth `n ≥ 1` by the same
 element `c ∈ Mˣ` and coincide on `1 + 𝒫_M^{\lceil n/2 \rceil}`, then
 `γ_ram(X, θ₁, ψ) / γ_ram(X, θ₂, ψ) = θ₂(c) / θ₁(c)`
-(equivalently `θ₁(c) * γ_ram(X, θ₁, ψ) = θ₂(c) * γ_ram(X, θ₂, ψ)`). -/
+(equivalently `θ₁(c) * γ_ram(X, θ₁, ψ) = θ₂(c) * γ_ram(X, θ₂, ψ)`).
+Note on `[AS26, Corollary 2.5]`: `[AS26, Proposition 2.4]` (proved above as
+`tateGammaRam_eq_moyGaussSum`) carries the inverse character factor `θ(c)⁻¹`, so dividing `γ(θ₁)`
+by `γ(θ₂)` yields `θ₁(c)⁻¹ / θ₂(c)⁻¹ = θ₂(c) / θ₁(c)`, whereas `[AS26, Corollary 2.5]` prints
+the reciprocal `χ₁(c) / χ₂(c)`. -/
 theorem tateGammaRam_mul_rep_eq_of_agree {ψ : AddChar M ℂ} (hψ : IsLevelOneChar M ψ)
     (X : ℂˣ) {θ₁ θ₂ : SmoothChar M} {n : ℕ} {c : Mˣ}
     (hrep₁ : RepresentsAtIntDepth M ψ θ₁ n c)
