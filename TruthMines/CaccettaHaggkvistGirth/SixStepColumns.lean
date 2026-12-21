@@ -165,4 +165,14 @@ theorem weighted_pure_orders [Fintype V] [DecidableEq V] [DecidableRel D.Adj]
     simp only [ZMod.card] at mass
     omega
 
+/-- In an actual fourteen-orbit, a common column can be hit only at original
+index differences 0, ±9 or ±18 (one or two positions in the directed labeling). -/
+theorem fourteen_column_steps {x : ZMod 14 → V} (hr : PureReturn D x)
+    (hg : ¬ D.HasCycleAtMost 6) (hL : ∀ z∈([4,9] : List (ZMod 14)),D.Adj (x 0) (x z))
+    {i j : ZMod 14} {y : V} (hi : D.Adj (x i) y) (hj : D.Adj (x j) y) :
+    j-i=0 ∨ j-i=4 ∨ j-i=5 ∨ j-i=9 ∨ j-i=10 := by
+  have table : ∀ t : ZMod 14, compatibleDifference [4,9] t=true →
+      t=0 ∨ t=4 ∨ t=5 ∨ t=9 ∨ t=10 := by decide
+  exact table _ (compatible_of_common hr hg [4,9] hL hi hj)
+
 end TruthMines.CaccettaHaggkvistGirth.Digraph.SixStep

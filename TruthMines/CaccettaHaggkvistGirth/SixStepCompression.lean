@@ -238,7 +238,7 @@ theorem reduced_total (N : AtomicNeck D x u b) (w : V → ℕ) {d : ℕ}
   rw [hu,hb] at h
   omega
 
-private theorem positive_subset_mass_eq {T : Type*} [DecidableEq T] (w : T → ℕ)
+theorem positive_subset_mass_eq {T : Type*} [DecidableEq T] (w : T → ℕ)
     (hw : ∀ t, 0<w t) {A B : Finset T} (hAB : A ⊆ B)
     (hsum : ∑ a ∈ A, w a = ∑ b ∈ B, w b) : A=B := by
   apply Finset.Subset.antisymm hAB
