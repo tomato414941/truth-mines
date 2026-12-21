@@ -56,10 +56,6 @@ theorem comp (H : TwoToOne A) {k : Map Y Z} (u : Access A Y Z k) (h : Access A X
 theorem post (H : TwoToOne A) {k : Map Y Z} (h : Access A X Y f) (u : Poly A Y Z k) :
     Access A X Z (fun n x => k n (f n x)) := u.access.comp H h
 
-theorem one {g' : Lang X} (h : Access A X .bit g') : One A X g' := by
-  unfold Access at h
-  exact h.comp (.pair .arg .start)
-
 theorem pair (H : TwoToOne A) (h : Access A X Y f) (u : Access A X Z g) :
     Access A X (Y ⊗ₛ Z) (fun n x => (f n x,g n x)) := by
   let I := Shape.idx (Y ⊗ₛ Z).width

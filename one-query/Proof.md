@@ -35,6 +35,8 @@ More precisely, Fortnow's [win-win lemma][Win] can return a high circuit complex
 
 Use a complete language $K$ of satisfiable circuits with $A$ gates. A valid encoding starts with a one followed by a complete, self-delimiting circuit body. Ignore any suffix after that body. Syntax is decidable in polynomial time and every malformed string is negative. Throughout, for $\ell\ge |z|$, define $\operatorname{pad}_\ell(z)$ by appending zeros to a valid encoding and by returning $0^\ell$ on a malformed string, including an empty or truncated one. This preserves membership even if appending zeros alone would have completed a truncated circuit. A satisfying assignment of a padded instance also works for its original circuit. There is a polynomial-time reduction of every NP predicate to $K$ by encoding its bounded verifier, including the direct oracle gates. We can choose the encoding so that on a reduction of a verifier, a satisfying assignment supplies the witness. Length bounds below can be increased to positive integer polynomials as necessary.
 
+Some accounts of the two-query hypothesis count two parallel queries. This is equivalent here. If two parallel questions compress to one, the one-query class is closed under any binary Boolean operation, by making the two component queries in parallel and combining their results. Expand a two-query adaptive tree as a Boolean combination of its three possible NP questions and direct polynomial-time tests. The converse is immediate. This argument preserves the background oracle.
+
 We use the following consequences of the hypothesis.
 
 * $\Delta=Q_1$ by [Buhrman and Fortnow, Theorem 5.3][BF].
@@ -115,7 +117,7 @@ In case II find a witness $w$ for $h_m$ by ordinary prefix search with an NP ora
 
 One can also avoid the prefix search in the implication from $\mathrm{BPP}\subseteq Q_1$. Write the BPP test as a signed question on $(x,w)$. Ask whether any valid witness has a positive question. If yes, ask whether there is such a witness with sign zero. Otherwise ask whether any valid witness has sign one. In case II at least one valid witness exists and all give the same answer. Thus this is a two-query procedure within the case. The hypothesis also compresses the fixed outer choice of cases by working up the query tree.
 
-For the second criterion suppose $\mathrm{coRP}\subseteq\mathrm{NP}/O(\log n)$. Equation (1) gives $\mathrm{coNP}\subseteq\mathrm{NP}/O(\log n)$ by combining the advice and taking a union. This is the step that reduces the advice premise to coRP. The implication from logarithmic advice for coNP to $\mathrm{PH}\subseteq\Delta$ is known from [Buhrman, Chang and Fortnow, Section 5][Log]. We recall the argument to make the role of the oracle explicit. At a fixed length, list all polynomially many candidate advice strings for the NP verifier for the complement of $K$. Ask an NP question for each, discarding it if some positive $K$ instance has both a witness and an alleged negative certificate under that advice. Every survivor is sound and some survivor is complete. A bounded existential projection of a negative $K$ test is now one NP question using the surviving list, with all queries padded to a common length. Hence $\Sigma_2^p\subseteq\Delta$, and the standard collapse of PH at level two gives $\mathrm{PH}=\Delta$.
+The second criterion is a corollary of the strict split. Suppose $\mathrm{coRP}\subseteq\mathrm{NP}/O(\log n)$. Equation (1) gives $\mathrm{coNP}\subseteq\mathrm{NP}/O(\log n)$ by combining the advice and taking a union. This is the step that reduces the advice premise to coRP. The implication from logarithmic advice for coNP to $\mathrm{PH}\subseteq\Delta$ is known from [Buhrman, Chang and Fortnow, Section 5][Log]. We recall the argument to make the role of the oracle explicit. At a fixed length, list all polynomially many candidate advice strings for the NP verifier for the complement of $K$. Ask an NP question for each, discarding it if some positive $K$ instance has both a witness and an alleged negative certificate under that advice. Every survivor is sound and some survivor is complete. A bounded existential projection of a negative $K$ test is now one NP question using the surviving list, with all queries padded to a common length. Hence $\Sigma_2^p\subseteq\Delta$, and the standard collapse of PH at level two gives $\mathrm{PH}=\Delta$.
 
 Conversely, if $\mathrm{PH}=Q_1$, then $\mathrm{PH}\subseteq\mathrm{DP}$, since a signed question $p\oplus q$ with $p\in\mathrm P$ and $q\in\mathrm{NP}$ is $(p\vee q)\setminus(p\wedge q)$. By [Buhrman, Chang and Fortnow][BCF] this implies $\mathrm{coNP}\subseteq\mathrm{NP}/1$. Alternatively, in Section 3 replace the zero-error bit procedures for $\beta_m$ by deterministic one-query procedures. Use one bit to select the full-record verifier if all questions are certified, or the deterministic search using all their gap candidates otherwise. This gives the same advice bound directly. In particular the logarithmic condition in (2) can be replaced by one bit.
 
@@ -144,7 +146,7 @@ A language of the form $\exists y\, [z(x,y)\notin K]$ can be decided with this z
 * [Buhrman and Fortnow, *Two Queries*, Theorem 5.3 and Section 6][BF], [journal version][BFJ].
 * [Fortnow, Pavan and Sengupta, *Proving SAT does not have Small Circuits with an Application to the Two Queries Problem*][FPS].
 * [Cai, *S₂ᵖ ⊆ ZPPᴺᴾ*][Cai] and [a discussion of relativization][RC].
-* [Selvam, *The Two Queries Assumption and Arthur-Merlin Classes*, especially the concluding questions][S].
+* [Selvam, *The Two Queries Assumption and Arthur-Merlin Classes*, especially the concluding questions][S], also [the conference paper][SJ].
 * [Fortnow, *If Two Queries Equal One, the Polynomial Hierarchy Collapses to One Query*][F], especially [gap decoding][Gap], [sampling][Sample] and the [unrelativized answer to Question 3][U].
 * [Buhrman, Chang and Fortnow, *One Bit of Advice*][BCF].
 
@@ -154,6 +156,7 @@ A language of the form $\exists y\, [z(x,y)\notin K]$ can be decided with this z
 [Cai]: https://pages.cs.wisc.edu/~jyc/papers/S2-j.pdf
 [RC]: https://doi.org/10.1016/j.ic.2005.01.002
 [S]: https://eccc.weizmann.ac.il/report/2013/144/download/#page=15
+[SJ]: https://doi.org/10.1007/978-3-662-44465-8_51
 [F]: https://github.com/fortnow/AI-Papers/blob/5c54d724db924b01d8cd08f51f77868ed8695ed6/two-queries-collapse.tex
 [Gap]: https://github.com/fortnow/AI-Papers/blob/5c54d724db924b01d8cd08f51f77868ed8695ed6/two-queries-collapse.tex#L216-L323
 [Sample]: https://github.com/fortnow/AI-Papers/blob/5c54d724db924b01d8cd08f51f77868ed8695ed6/two-queries-collapse.tex#L325-L374

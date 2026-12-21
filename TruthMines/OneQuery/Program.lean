@@ -100,9 +100,6 @@ variable {A : Oracle} {X Y Z : Shape}
 theorem change {f g : Map X Y} (h : Poly A X Y f) (e : ∀ n x, f n x = g n x) :
     Poly A X Y g := (funext fun n => funext (e n) : f = g) ▸ h
 
-theorem congr {f g : Lang X} (h : P A X f) (e : ∀ n x, f n x ↔ g n x) :
-    P A X g := h.change fun n x => propext (e n x)
-
 theorem pull {g : Map Y Z} (hg : Poly A Y Z g) :
     Poly A (X ⊗ₛ Y) Z (fun n x => g n x.2) := hg.comp (.snd .arg)
 
