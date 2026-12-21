@@ -85,6 +85,15 @@ variable {E H S : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [Topological
   (G : WaveCoefficients I (M := S))
 
 omit [IsManifold I ∞ S] in
+/-- The diagonal quadratic form of a positive principal cometric is nonnegative, including
+at zero. Used for both characteristic flux and conversion of zero energy to zero data. -/
+theorem WaveCoefficients.form_nonneg (t : ℝ) (x : S) (p : SliceCovector I x) :
+    0 ≤ G.form t x p p := by
+  by_cases hp : p = 0
+  · simp [hp]
+  · exact (G.pos t x p hp).le
+
+omit [IsManifold I ∞ S] in
 /-- Sharp normal-flux estimate from positivity of the cometric, including zero speed. -/
 theorem flux_cone_bound (t : ℝ) (x : S) (v c : ℝ) (p q : SliceCovector I x)
     (hc : 0 ≤ c) (hq : G.form t x q q ≤ c ^ 2 * G.mass t x) :
@@ -96,12 +105,8 @@ theorem flux_cone_bound (t : ℝ) (x : S) (v c : ℝ) (p q : SliceCovector I x)
       rw [← h] at hq
       simpa using hp.not_ge (by simpa using hq)
     simp [qz, ← h]
-  · have pos (z : SliceCovector I x) : 0 ≤ G.form t x z z := by
-      by_cases hz : z = 0
-      · simp [hz]
-      · exact (G.pos t x z hz).le
-    have hminus := pos (c • p - v • q)
-    have hplus := pos (c • p + v • q)
+  · have hminus := G.form_nonneg t x (c • p - v • q)
+    have hplus := G.form_nonneg t x (c • p + v • q)
     simp only [map_sub, map_add, map_smul, sub_apply, add_apply, smul_apply, smul_eq_mul,
       G.symm t x q p] at hminus hplus
     have hqv := mul_le_mul_of_nonneg_left hq (sq_nonneg v)
