@@ -6,7 +6,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import TruthMines.EDSFixedAlphabet.Questions
 
 /-! Specifications for minimum nonconstant rank in primitive EDS actions.
-The two targets below are propositions, not asserted theorems. -/
+The target propositions are proved in Colouring and Main. -/
 
 @[expose] public section
 

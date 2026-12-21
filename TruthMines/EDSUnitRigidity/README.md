@@ -1,28 +1,26 @@
 # Minimum nonconstant rank in primitive EDS actions
 
-**Draft.** [Questions.lean](Questions.lean) states the exact target
-propositions; the main assertions are unproved in Lean at this stage.
-[RankBase.lean](RankBase.lean) implements finite rank comparisons and
-the primitive cross-image/kernel construction used by the proof.
+[Questions.lean](Questions.lean) states the precise specifications.
+[Colouring.lean](Colouring.lean) proves `primitive_eds_minimum_rank_graph`;
+[Main.lean](Main.lean) derives rigidity and the original-letter bound.
 
-## Target
+## Result
 
 Let a finite transformation monoid in EDS contain a primitive
 permutation group, and let r be its minimum rank among nonconstant
 elements. On the original states, join any two distinct points
-occurring in one image of rank r. The target is to prove that this
-group-invariant graph has clique and chromatic numbers both equal
+occurring in one image of rank r. This group-invariant graph has
+clique and chromatic numbers both equal
 to r, with an explicit r-clique and an r-colouring.
 
 In particular, when the unit subgroup is a synchronizing permutation
-group in the classical sense, the intended argument shows that every
-singular transformation is constant. A synchronizing EDS DFA with
+group in the classical sense, every singular transformation is constant. A synchronizing EDS DFA with
 such a subgroup therefore has a constant original letter. This does
 not claim a general strong EDS linear bound. The subgroup condition is
 not vacuous: the symmetric group with the constant maps is an EDS
 transition monoid.
 
-## Proof plan
+## Proof
 
 1. A primitive group can move an unordered pair of distinct points
    so that a prescribed nonconstant transformation separates it.
@@ -67,3 +65,11 @@ transition monoid.
   permutation groups. That characterization does not furnish the
   particular graph made from the least nonconstant images of an
   EDS monoid which may already contain constants.
+
+
+## Verification
+
+```sh
+lake build TruthMines.EDSUnitRigidity.Main
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/EDSUnitRigidity/*.lean
+```
