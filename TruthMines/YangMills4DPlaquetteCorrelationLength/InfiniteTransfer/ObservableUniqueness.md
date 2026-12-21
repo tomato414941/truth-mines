@@ -2,14 +2,14 @@
 
 Consider two genuine even-periodic infinite-volume Wilson limits on the same
 gauge lattice. Their couplings and full laws need not be equal. The input to
-the [identification theorem](ObservableUniquenessSpecification.lean) is the
+the [proved identification theorem](ObservableUniqueness.lean) is the
 equality of directly measured product integrals of arbitrary continuous,
 gauge-invariant spatial slice fields at consecutive times 1 through n. This
 includes arbitrary strings with gaps, since an identity field fills each
 unoccupied lattice time.
 
 What is observable from these data is a particular closed sector in each of
-the two original physical Hilbert spaces. The theorem seeks one and only one
+the two original physical Hilbert spaces. The theorem proves that there is one and only one
 unitary between the sectors taking vacuum to vacuum, intertwining their actual
 transfers and the orthogonal compressions of **all original slice fields**.
 It does not assume the vacuum is cyclic for the full space, nor that the
@@ -41,5 +41,6 @@ for cyclic unitary equivalence. The statement here concerns bounded observables
 on a time lattice, not relativistic Wightman distributions, a continuum limit,
 vacuum uniqueness within one law, or a mass gap. It is independent of the
 analytic interpolation in [#1078](https://github.com/tomato414941/truth-mines/pull/1078);
-the [original field representation](https://github.com/tomato414941/truth-mines/pull/1077)
-supplies the raw Wilson measure data.
+the [original field representation](TimeZeroReconstruction.lean)
+supplies the exact bridge to the raw Wilson measure data. The result applies
+to every pair of real couplings, not just the ferromagnetic case.
