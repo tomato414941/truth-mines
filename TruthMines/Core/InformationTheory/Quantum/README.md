@@ -1,0 +1,60 @@
+# Quantum Channels, Stinespring Dilation, and Data Processing
+
+## Scope and Track Alignment
+
+This directory implements Target 1 (*Quantum channels & data processing*) of the approved
+`quantum-many-body-info` foundation track in [`TruthMines/Core/FOUNDATIONS.md`](../../FOUNDATIONS.md)
+under namespace `TruthMines.Core.InformationTheory.Quantum`:
+
+- **`DensityAndPartialTrace.lean`**: Finite-dimensional density operators `DensityMatrix ι`
+  (with pure, basis, uniform, unitary-conjugated, Kronecker product, and marginal states),
+  bipartite partial traces `partialTraceRight` / `partialTraceLeft` with Hilbert–Schmidt adjoint
+  duality (`hsInner_partialTraceRight`, `hsInner_partialTraceLeft`) and positivity preservation,
+  and von Neumann spectral entropy `DensityMatrix.vonNeumannEntropy` bridged directly to
+  `TruthMines.Core.InformationTheory.Law` (`0 ≤ S(ρ) ≤ log |ι|`, unitary invariance, and
+  `S(ρ) = 0 ↔ ρ² = ρ`).
+- **`ChoiKraus.lean`**: Positive, completely positive (`IsCompletelyPositive`), trace-preserving
+  (`IsTracePreserving`) superoperators, the Choi matrix `choiMatrix`,
+  Kraus superoperators `krausSuperop`, **Choi's Theorem**
+  (`isCompletelyPositive_iff_choiMatrix_posSemidef` and `isCompletelyPositive_iff_exists_kraus`
+  with Kraus rank `r ≤ |ι| · |κ|`), the Kraus trace-preservation criterion
+  `isTracePreserving_krausSuperop_iff` (`∑_r K_rᴴ K_r = I`), and packaged CPTP maps
+  `QuantumChannel ι κ` (closed under identity, composition, unitary conjugation, and partial trace).
+- **`Stinespring.lean`**: Isometric matrices `IsIsometryMatrix`, Stinespring dilation and
+  complementary superoperators (`stinespringSuperop`, `complementarySuperop`), **Stinespring's
+  Dilation Theorem** (`isCompletelyPositive_iff_exists_stinespring`,
+  `isCPTP_iff_exists_isometry_stinespring` with ancilla dimension `r ≤ |ι| · |κ|`), and
+  square-unitary environment dilation `QuantumChannel.exists_unitary_dilation`.
+- **`TraceDistance.lean`**: Spectral Jordan decomposition `X = X₊ - X₋` of Hermitian matrices,
+  Hermitian trace norm `hermitianTraceNorm` with unitary variational characterization, quantum
+  effects `IsQuantumEffect`, trace distance `traceDistance ρ σ = ½ ‖ρ - σ‖₁` (metric axioms,
+  `[0, 1]` bound, **Helstrom's Theorem** `re_hsInner_effect_sub_le_traceDistance` /
+  `re_hsInner_posProj_sub_eq_traceDistance`), and **Ruskai's Trace-Norm and Trace-Distance
+  Contractivity** under arbitrary positive trace-preserving maps and CPTP `QuantumChannel`s
+  (`hermitianTraceNorm_apply_le_of_positive_tracePreserving`, `QuantumChannel.traceDistance_le`).
+- **`UhlmannFidelity.lean`**: Positive-semidefinite spectral square root `posSemidefSqrt`,
+  unitary polar decomposition `exists_unitary_polar_right`, root and squared Uhlmann fidelity
+  (`rootFidelity`, `uhlmannFidelity`), **Uhlmann's Purification Theorem** in both matrix and
+  vector forms (`norm_trace_purification_le_rootFidelity`, `exists_purification_eq_rootFidelity`,
+  `norm_inner_vector_purification_le_rootFidelity`, `exists_vector_purification_eq_rootFidelity`),
+  symmetry, `[0, 1]` bounds, faithfulness `rootFidelity_self`, unitary invariance, and
+  **Quantum Data-Processing Monotonicity of Uhlmann Fidelity** (`QuantumChannel.rootFidelity_le`,
+  `QuantumChannel.uhlmannFidelity_le`), and the **Fuchs–van de Graaf Upper Inequality**
+  (`traceDistance_sq_add_uhlmannFidelity_le_one`, `traceDistance_le_sqrt_one_sub_uhlmannFidelity`).
+
+## Mathematical References
+
+- Man-Duen Choi, *"Completely positive linear maps on complex matrices"*, Linear Algebra and its
+  Applications **10** (1975), 285–290, <https://doi.org/10.1016/0024-3795(75)90075-0>.
+- W. Forrest Stinespring, *"Positive functions on $C^*$-algebras"*, Proceedings of the American
+  Mathematical Society **6** (1955), 211–216, <https://doi.org/10.2307/2032342>.
+- Carl W. Helstrom, *"Quantum detection and estimation theory"*, Journal of Statistical Physics
+  **1** (1969), 231–252, <https://doi.org/10.1007/BF01007479>.
+- Mary Beth Ruskai, *"Beyond strong subadditivity? Improved bounds on the contraction of
+  generalized relative entropy"*, Reviews in Mathematical Physics **6** (1994), 1147–1161,
+  <https://doi.org/10.1142/S0129055X94000407>.
+- Armin Uhlmann, *"The 'transition probability' in the state space of a $^*$-algebra"*, Reports
+  on Mathematical Physics **9** (1976), 273–279, <https://doi.org/10.1016/0034-4877(76)90060-4>.
+- Christopher A. Fuchs and Jeroen van de Graaf, *"Cryptographic distinguishability measures for
+  quantum-mechanical states"*, IEEE Transactions on Information Theory **45** (1999), 1216–1227,
+  <https://doi.org/10.1109/18.761271>.
