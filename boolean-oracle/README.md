@@ -19,4 +19,13 @@ The Lean proof is organized as follows.
 * [Randomized](../TruthMines/BooleanOracle/Randomized.lean) gives `randomized_lower`. Any distribution induced by uniform coins over computations with short transcripts has error strictly above one third on some legal variant, under the stated size inequality.
 * [Coherent](../TruthMines/BooleanOracle/Coherent.lean) gives `coherent_lower`. The query is an address-controlled bit flip. The interleaved maps preserve Euclidean length and distance. The result allows every such machine of the stated number of queries and workspace, including the real-coordinate simulation of complex amplitudes.
 
-The approximation hypothesis `Fits` in these three theorems is explicit. It involves the reference functions alone. The manuscript supplies that budget via the standard Fourier theorem for shallow circuits. That theorem and the translation from finite networks to a recursive infinite oracle and complexity classes are outside the present Lean proof.
+The approximation hypothesis `Fits` in these three theorems is explicit. It involves the reference functions alone. The manuscript supplies that budget via the standard Fourier theorem for shallow circuits. The translation from finite networks to a recursive infinite oracle and complexity classes is outside the present Lean proof.
+
+## Low-degree approximation
+
+The following modules begin a direct proof for the particular networks needed here.
+
+* [Restriction](../TruthMines/BooleanOracle/Restriction.lean), [Packet](../TruthMines/BooleanOracle/Packet.lean) and [Compression](../TruthMines/BooleanOracle/Compression.lean) record a branch through the first live positive certificates, then prove recoverability of the original restriction.
+* [Weight](../TruthMines/BooleanOracle/Weight.lean) and [Switching](../TruthMines/BooleanOracle/Switching.lean) prove a quantitative switching bound. A positive certificate of width at most w on each yes-input suffices. With all variables outside one random color fixed, the probability of failing to have width w certificates for **both** answers is at most 2⁻ʷ for a polynomial number of colors. The number of colors can be larger than in sharp switching lemmas.
+* [Local](../TruthMines/BooleanOracle/Local.lean) turns two-sided certificates into a sum of local functions, with degree bounded by the product of the two certificate widths.
+* [Walsh](../TruthMines/BooleanOracle/Walsh.lean) gives inversion, Parseval and vanishing of high-degree coefficients for local functions. [Buckets](../TruthMines/BooleanOracle/Buckets.lean) bounds the spectral tail of a function by the sum of the expected tails on the buckets of **any** partition of its input bits.

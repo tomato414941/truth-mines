@@ -176,7 +176,7 @@ It follows that whenever variant $i$ accepts a fixed $K$ query using only proces
 
 *Proof.* First check the hypotheses of Corollary 2 on the **reference**. A raw location test is a conjunction of bit comparisons. Given circuits for lower direct bits, acceptance of a fixed $K$ query is an OR over accepting transcripts, each an AND of at most $T$ signed lower bits. One can enumerate nondeterministic choices and putative oracle replies, simulate with those replies and discard transcripts that do not accept. This circuit has one output per query and at most $2^{\operatorname{poly}(T)}$ gates including repetitions. A deterministic header computation can likewise be unrolled as an OR of accepting transcripts over signed direct and $K$ bits. The reference slot bit is a location equality together with the condition in (4). Invalid queries and constants pose no problem. Each layer increases depth by a constant, and the number of layers for fixed $d$ is constant. Negations can be pushed to inputs using De Morgan's laws. The same argument handles all final $K$ queries. Thus the functions tested below have constant depth and size $2^{\operatorname{poly}(n)}$, and there are at most $2^{\operatorname{poly}(n)}$ of them. No such bound is required of (6) or of any variant computation.
 
-For each layer boundary take as the hidden sets just the words hidden up to that point, treating future words as exposed for purposes of (2). Those future words are independent and are unused in the functions being tested at this boundary. The exposure rules of Section 2 apply. We test the reference $K$ queries whose paths use only addresses already processed, and the reference $f_z$ for the next layer. It suffices to use $K$ queries of length strictly below the next layer's lower endpoint at intermediate boundaries, and all $K$ queries of length at most $T$ at the last boundary.
+Use the following whole family, including tests on **partially written boards**. Let $J$ count the layers of slots, $Q$ the set of all $K$ queries of length at most $T$, and $H$ the headers in the new length interval. At boundary $j=0,\ldots,J$ use the old prefix, the raw assignments, and layers through $j$. Give every as yet unwritten slot the constant value zero. Test all of $Q$ and the negations of all the header outputs in $H$ on that board. The constants make this construction meaningful even for a test that could read a future slot. The circuit argument just given applies verbatim at every boundary. No future location word occurs as an input to such a circuit. The masks contain just the words hidden through boundary $j$. For a header actually written next, the length bound ensures that its answer is already final. The negation in the header tests gives exactly the probability of false required in (6), and leaves absolute changes invariant.
 
 Here are explicit polynomial bounds for the induction. Fix a uniform polynomial degree bound $D\ge1$ from Corollary 2. At a boundary let $L$ bound both the overlap of the hidden sets and the number of variants disagreeing at each assigned direct address. Initially take $L=1$. Form
 
@@ -188,6 +188,14 @@ $$
 $$
 
 Use $L'$ as the bound for the next boundary. Iterate for the fixed number of layers and also form $K_{\ast}$ at the last boundary. These are all polynomial bounds fixed **before** choosing $X$. Corollary 2 gives a common choice of $X$ such that all the implications (2) needed at these boundaries hold, with the respective $L$. Fix such an $X$.
+
+For clarity, if every approximation has mean absolute error at most $\varepsilon$, the sum of the error budgets in Lemma 1 is bounded by
+
+$
+ (J+1)(|Q|+|H|)\,(D L_J+1+2N)\,\varepsilon,
+$
+
+where $L_J$ is the last value in (7) and $N$ is the number of rows. Take $\varepsilon=2^{-n^c}$ with $c$ large enough that $\log_2((J+1)(|Q|+|H|+1)(1+2N))=o(n^c)$. For **any** fixed such $c$, the Fourier theorem still gives a polynomial $D$, and hence a polynomial $L_J$. Their logarithms add only $O(\log n)$ to the required accuracy. The displayed quantity tends to zero. This order of choice avoids dependence of the accuracy exponent on the degree it produces. A monomial in at most $D$ individual bits uses at most $D$ location words, giving precisely a local summand for the estimate.
 
 Suppose the direct and overlap bounds hold at the current boundary.
 
@@ -217,7 +225,7 @@ There is an effective version without any need to compute the thresholds in the 
 
 ## 7. Coherent queries
 
-One can interleave a second enumeration for quantum machines in the usual uniform finite gate model with computable gate entries. Direct and $K$ access can be treated as queries to a single tagged oracle. Queries to any fixed NP set can be translated reversibly to $K$. The same holds if the uniform circuit generator has direct oracle access, since it can be simulated in a preliminary part of the computation. Use the standard unitary form with a final measurement.
+Here $\mathrm{BQP}$ uses polynomial-time uniform circuits over a fixed finite universal gate set, say Hadamard, controlled NOT, and the $\pi/8$ phase gate, with computational basis ancillas and standard bit-flip oracle gates. Each of these nonoracle gates has algebraic entries with efficient approximations. Interleave a second enumeration of polynomially clocked circuit generators over this gate alphabet. We make no assertion about arbitrary computable transition amplitudes. Direct and $K$ access can be treated as queries to a single tagged oracle. Queries to any fixed NP set can be translated reversibly to $K$. The same holds if the uniform circuit generator has direct oracle access, since it can be simulated in a preliminary part of the computation. Use the standard unitary form with a final measurement.
 
 For the reference state before query $t$, let $w_{t,i}$ be the total squared amplitude on addresses where variant $i$ would differ from the reference. By Lemma 4, $\sum_i w_{t,i}\le B(n)$ at each step. The usual hybrid argument [Bennett et al.][BBBV] bounds the distance between final state vectors by $2\sum_t\sqrt{w_{t,i}}$. Indeed, replace queries one at a time with the reference used in the prefix. The suffix preserves distance, and the two query operators agree away from the differing addresses. The difference in acceptance probabilities is at most twice that distance by Cauchy–Schwarz. Thus for at most $T$ queries
 
@@ -225,7 +233,7 @@ $$
        \sum_i |p_i-p|^2\le 16 T^2 B(n).
 $$
 
-Again both initial bits have variants within $1/12$ of $p$, and the same choice of opposite output works. To make the search effective, enumerate syntactically valid clocked generators over a fixed standard universal gate set. In the finite search approximate all probabilities to within $1/100$ and retain a candidate when the resulting lower bound on error exceeds $1/3$. The strict slack in the estimate suffices. This does not affect the code property or the other diagonalizations.
+Again both initial bits have variants within $1/12$ of $p$, and the same choice of opposite output works. To make the search effective, enumerate syntactically valid clocked generators over a fixed standard universal gate set. In the finite search approximate all probabilities to within $1/100$ and retain a candidate when the resulting lower bound on error exceeds $1/3$. The $1/12$ choice gives actual error greater than $5/12$, so even after allowing $2/100$ for this lower bound there is strict slack. This does not affect the code property or the other diagonalizations.
 
 ## 8. Scope
 
