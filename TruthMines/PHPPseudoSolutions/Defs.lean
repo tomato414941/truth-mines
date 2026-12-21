@@ -18,13 +18,11 @@ public import Mathlib.LinearAlgebra.Span.Basic
 /-!
 # Algebraic Pseudo-Solutions, Search Trees, and PHP Restrictions
 
-Definitions matching Jan Krajíček:
-1. *Extended Nullstellensatz proof systems*, Proceedings of the American Mathematical Society
-   152(11) (2024), 4881–4892 (`arXiv:2301.10617v3`), Sections 3–4 (Definition 3.1, Problem 3.5,
-   Definition 4.2, Problem 4.4).
-2. *Pseudo-solutions of polynomial systems and the lower bound problem for $\mathrm{AC}^0[p]$-Frege
-   systems* (`arXiv:2609.35927v2`, September 2026), Sections 1, 3–6 (Definition 3.1,
-   Definition 4.3, Section 5 path error and $\chi(P, \rho)$, Theorem 6.1).
+Definitions matching Jan Krajíček, *Extended Nullstellensatz proof systems*, Proceedings of the
+American Mathematical Society 152(11) (2024), 4881–4892 (`arXiv:2301.10617v3`), Sections 3–4
+(Definition 3.1, Theorem 3.2, Problem 3.5, Definition 4.2, Problem 4.4), as also restated in
+*Pseudo-solutions of polynomial systems and the lower bound problem for $\mathrm{AC}^0[p]$-Frege
+systems* (`arXiv:2609.35927v2`, September 2026), Sections 1 and 3–4 (Definitions 3.1 and 4.3).
 -/
 
 set_option autoImplicit false
@@ -375,9 +373,9 @@ noncomputable def DesRhoSet {n : ℕ} (p d : ℕ) [NeZero p] (ρ : PHPRestrictio
   Finset.univ.filter (fun L => IsDesign (ρ.restrictedSystem p) d L)
 
 /-- The pair sample space $\{ (\rho, L) \mid n_\rho = m,\; L \in \mathsf{Des}(n, d)^\rho \}$
-parameterized by arbitrary remaining-hole count $n_\rho = m$ (recovering the $m = 2d$ sample space
-of `arXiv:2609.35927v2`, Lemma 5.1 & Theorem 6.1, and covering arbitrary even or odd
-$n_\rho = \lfloor n^\epsilon \rfloor$ in *Proc. AMS* 2024, Definition 4.2). -/
+parameterized by arbitrary remaining-hole count $n_\rho = m$ (covering arbitrary even or odd
+$n_\rho = \lfloor n^\epsilon \rfloor$ in *Proc. AMS* 2024, Definition 4.2, and $m = 2d$ in
+`arXiv:2609.35927v2`, Definition 4.3). -/
 noncomputable def OmegaPairWithHoles (n p m d : ℕ) [NeZero p] :
     Finset (Σ ρ : PHPRestriction n, (LowDegPoly ρ.RestrictedVar p d → ZMod p)) :=
   (ResWithHoles n m).sigma (fun ρ => DesRhoSet p d ρ)
