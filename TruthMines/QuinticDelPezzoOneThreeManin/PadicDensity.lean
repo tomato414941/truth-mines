@@ -17,10 +17,10 @@ public import TruthMines.NormFormCampanaManin.SphericalGrossenchar
 public import TruthMines.QuinticDelPezzoOneThreeManin.RealDensity
 
 /-!
-# Local `p`-Adic Tamagawa Densities, Dedekind Zeta Euler Product, and Sieve Sums
+# Local `p`-Adic Tamagawa Densities, Hensel Stabilization, and Good-Prime Formulas
 
-This module establishes the non-archimedean local and global Tamagawa theory for every non-split
-`(1, 3)` smooth quintic del Pezzo surface `S_c` (`NoRatRoot c`):
+This module establishes the local non-archimedean Tamagawa density theory at every prime `p`
+(good or bad) for every non-split `(1, 3)` smooth quintic del Pezzo surface `S_c` (`NoRatRoot c`):
 
 1. **Cubic congruence root counts and Hensel stabilization (`nuCubic`, `nuCubic_mul_of_coprime`,
    `nuCubic_prime_pow_of_coprime_disc`, `nuCubic_prime_pow_le`)**:
@@ -34,16 +34,13 @@ This module establishes the non-archimedean local and global Tamagawa theory for
    `f_M(p^j) = 1 + ν_c(p^j)` and Heath-Brown–Loughran Lemma 2.12 holds verbatim:
    `f_S(p^k) / p^{2k} = 1 + 2 p⁻¹ + p⁻² + ν_c(p^k) p^{-k-1} + (1 - p⁻¹) ∑_{j=1}^k ν_c(p^j) p^{-j}`,
    proving `Tendsto` of `(1 - p⁻¹)³ f_S(p^k) / p^{2k}` to `tauAdic c p > 0`.
-3. **Ordered prime-cutoff Euler product convergence, `peyreConstant_pos`, and power-saving
-   summatory asymptotic (`tendsto_eulerProductAdic`, `eulerProductAdic_pos`,
-   `sum_sieveWeight_div_asymptotic`)**:
-   Associating the degree-`3` number field `K_c = ℚ[X] / (f_c(X, 1))` (valid uniformly for both
-   `Gal(f_c) = C₃` and `Gal(f_c) = S₃`), matching `ν_c(p) = #(ones K_c p)` for all primes outside a
-   finite bad set, combining de la Vallée Poussin boundary analyticity (`PrimeIdeal.lean`) with
-   Newman's compact contour Tauberian theorem to prove `Tendsto` of the ordered prime-cutoff Euler
-   product `∏_{p ≤ N} τ_p(S_c)` to `eulerProductAdic c > 0`, and applying
-   `SphericalGrossenchar.poleRemovedL1_vertical_strip_convexity` to prove the power-saving
-   summatory formula for the torsor sieve weight.
+3. **Good-prime specialization (`tauAdic_of_coprime`)**:
+   At every prime `p` coprime to `|discCubic c|`, Hensel stabilization `ν_c(p^j) = ν_c(p)` sums
+   the geometric series in `tauAdic_eq_series` in closed form to
+   `tauAdic c p = (1 - p⁻¹)³ (1 + (2 + nuCubic c p) / p + p⁻²)` (supplying the local inputs to
+   `tendsto_eulerProductAdic` and `eulerProductAdic_pos` in `EulerProduct.lean` and the sieve-weight
+   asymptotics `abs_sum_sieveWeight_sub_le` and `abs_sum_sieveWeight_div_interval_approx` in
+   `SieveWeight.lean`).
 -/
 
 open Finset Filter MeasureTheory Set Polynomial

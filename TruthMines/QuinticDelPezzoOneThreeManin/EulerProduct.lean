@@ -21,7 +21,7 @@ public import TruthMines.NormFormCampanaManin.SphericalGrossenchar
 public import TruthMines.QuinticDelPezzoOneThreeManin.PadicDensity
 
 /-!
-# Cubic Number Field `K_c`, Ordered Tamagawa Euler Product, and Sieve Weight Asymptotics
+# Cubic Number Field `K_c` and Ordered `p`-Adic Tamagawa Euler Product Convergence
 
 For every non-split `(1, 3)` smooth quintic del Pezzo surface `S_c` (`NoRatRoot c`), this module
 associates the degree-`3` number field `K_c = ℚ[X] / (X³ + a₁ X² + a₂ X + a₃)` (valid uniformly
@@ -37,12 +37,11 @@ for both cyclic `Gal(f_c) = C₃` and non-abelian `Gal(f_c) = S₃` splitting fi
    entire pole-removed Dedekind zeta ratio `poleRemovedL1 K_c / poleRemovedL1 ℚ` and a rectangular
    Newman contour integral proves convergence of `∑_{p ≤ N} (nuCubic c p - 1) / p`, and hence
    `Tendsto` of `∏_{p ≤ N} tauAdic c p` to `eulerProductAdic c > 0`.
-3. **Simple-pole smoothed Perron engine and torsor sieve weight summatory asymptotic
-   (`sum_sieveWeight_div_asymptotic`)**:
-   Applying `SphericalGrossenchar.poleRemovedL1_vertical_strip_convexity` (`ε = 1 / 20`) with
-   two-fold smoothed Perron integration and Abel's theorem at `s = 1⁺` proves
-   `∑_{1 ≤ m ≤ W} sieveWeight c m / m = eulerProductAdic c · log W + O_c(1)`, together with the
-   Half-A and Half-B finite Möbius truncation bridges for the two-chamber hyperbola lattice sieve.
+3. **Input to the shifted-contour torsor sieve weight asymptotics (`SieveWeight.lean`)**:
+   The prime-sum convergence `tendsto_sum_nuCubic_sub_one_div_prime` and ordered Euler product
+   limit `tendsto_eulerProductAdic` feed directly into `abs_sum_sieveWeight_sub_le`,
+   `abs_sum_sieveWeight_div_Icc_one_le`, and `abs_sum_sieveWeight_div_interval_approx` in
+   `SieveWeight.lean`.
 -/
 
 open Finset Filter MeasureTheory Set Polynomial

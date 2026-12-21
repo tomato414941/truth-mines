@@ -374,9 +374,6 @@ lemma height2_sq_le_normSq2 (z : ℤ × ℤ) :
 def inCongLattice (M : ℕ) (t : ℤ) (z : ℤ × ℤ) : Prop :=
   (M : ℤ) ∣ (z.1 - t * z.2)
 
-instance (M : ℕ) (t : ℤ) (z : ℤ × ℤ) : Decidable (inCongLattice M t z) := by
-  unfold inCongLattice; infer_instance
-
 private lemma inCongLattice_linear_comb {M : ℕ} {t : ℤ} {u v : ℤ × ℤ}
     (hu : inCongLattice M t u) (hv : inCongLattice M t v) (a b : ℤ) :
     inCongLattice M t (a * u.1 + b * v.1, a * u.2 + b * v.2) := by

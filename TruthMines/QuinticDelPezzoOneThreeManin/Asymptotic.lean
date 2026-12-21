@@ -25,8 +25,8 @@ non-abelian `S₃` cubic splitting fields), counting rational points in the open
 `U_c ⊂ S_c` of all ten geometric `(-1)`-curves.
 
 Combining the normal-form asymptotic with the machine-checked `GL₃(ℚ) × GL₂(ℚ)` coordinate
-normalization (`NormalForm.exists_normalForm_of_one_three_pencil` and
-`NormalForm.card_openPencilSet_eq_card_openPoints`), `manin_peyre_general_one_three_pencil`
+normalization (`exists_normalForm_of_one_three_pencil` and
+`card_openPencilSet_eq_card_openPoints`), `manin_peyre_general_one_three_pencil`
 establishes the Manin–Peyre asymptotic for **every** rational bidegree-`(2, 1)` conic-bundle pencil
 `(Q_a, Q_b)` of non-split `(1, 3)` blow-up type over any cubic field `K / ℚ` (`IsOneThreePencil`),
 with respect to the pulled-back normal-form `ℓ_∞` biprojective anticanonical height

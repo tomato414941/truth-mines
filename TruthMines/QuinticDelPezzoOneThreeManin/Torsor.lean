@@ -17,7 +17,7 @@ Furthermore:
 1. **Single-gcd denominator (`gcd_rawX_eq_w1`)**: For the raw reconstruction triple
    `X(c, z, z') = (det2 z z' · z₀, det2 z z' · z₁, Q_c(z, z'))`,
    `gcd(|X₀|, |X₁|, |X₂|) = gcd(|det2 z z'|, |f_c(z₀, z₁)|) =: w₁(c, z, z')`.
-2. **Cremona involution gcd symmetry (`w1_comm`)**: For all primitive pairs `z, z'`,
+2. **Cremona involution gcd symmetry (`w1Nat_comm`)**: For all primitive pairs `z, z'`,
    `gcd(|det2 z z'|, |f_c(z₀, z₁)|) = gcd(|det2 z' z|, |f_c(z'₀, z'₁)|)`.
 3. **Two-chamber torsor partition (`card_openPoints_eq_add_chambers`)**: Partitioning
    `primPairPoints c B` by the torsor-projection height comparison into `chamberOne c B`
@@ -319,7 +319,8 @@ lemma height3_normalize3 (x : ℤ × ℤ × ℤ) : height3 (normalize3 x) = heig
   split_ifs <;> simp [Int.natAbs_neg]
 
 /-- Forward reconstruction map `(z, z') ↦ (x, y)` sending an off-diagonal primitive pair to a
-canonical rational point on `U_c(ℚ)`. -/
+canonical rational point on `U_c(ℚ)`, with `[x] = [rawX c z z']` and `[y] = [z'₀ : -z'₁]`
+(`y = canonNeg2 z'`). -/
 def toSurfacePair (c : CubicCoeffs) (p : (ℤ × ℤ) × (ℤ × ℤ)) : (ℤ × ℤ × ℤ) × (ℤ × ℤ) :=
   let X := rawX c p.1 p.2
   let w : ℤ := w1Nat c p.1 p.2

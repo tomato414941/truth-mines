@@ -31,9 +31,13 @@ for every non-split `(1, 3)` smooth quintic del Pezzo surface `S_c` (`NoRatRoot 
    `∫ u₂, tauIntegrand c (u, u₂)`, proving `∫ (u, u'), pairKernel c u u' = tauInfty c > 0` (and
    identically in the opposite Fubini order for Chamber 2).
 3. **2D fiber star-body volumes (`volume_fiberStarOne`, `volume_fiberStarTwo`)**:
-   Via the shear substitution `(η₀, η₁) = (η₁ u', η₁)` (`dη₀ dη₁ = |η₁| du' dη₁`), the 2D star
-   body `{η ∈ ℝ² | pairDenom c (u, 1) η ≤ R}` (`R ≥ 0`) has Lebesgue measure
-   `R · ∫ u', pairKernel c u u'` (and `R · ∫ u, pairKernel c u u'` in Chamber 2).
+   Whenever `R ≥ 0` and `f_c(u, 1) ≠ 0` (`realCubic c u 1 ≠ 0`), the shear substitution
+   `(η₀, η₁) = (η₁ u', η₁)` (`dη₀ dη₁ = |η₁| du' dη₁`) gives Lebesgue measure
+   `volume (fiberStarOne c u R) = ENNReal.ofReal (R * ∫ u', pairKernel c u u')` for the Chamber-1
+   star body `{η ∈ ℝ² | pairDenom c (u, 1) η ≤ R}`, and symmetrically
+   `volume (fiberStarTwo c u' R) = ENNReal.ofReal (R * ∫ u, pairKernel c u u')` whenever `R ≥ 0`
+   and `f_c(u', 1) ≠ 0` (`realCubic c u' 1 ≠ 0`) in Chamber 2 (at a real root of `f_c(·, 1)`, the
+   corresponding fiber star body has infinite volume for `R > 0`).
 -/
 
 open MeasureTheory Set Filter

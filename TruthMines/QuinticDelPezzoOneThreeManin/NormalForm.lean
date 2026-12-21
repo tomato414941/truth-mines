@@ -104,11 +104,6 @@ def TernaryQuadRat.gramMatrix (Q : TernaryQuadRat) : Matrix (Fin 3) (Fin 3) ℚ 
      Q.c01, 2 * Q.c11, Q.c12;
      Q.c02, Q.c12, 2 * Q.c22]
 
-lemma TernaryQuadRat.gramMatrix_transpose (Q : TernaryQuadRat) :
-    Q.gramMatrix.transpose = Q.gramMatrix := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> rfl
-
 lemma TernaryQuadRat.gramMatrix_linComb (α : ℚ) (Q_a : TernaryQuadRat) (β : ℚ)
     (Q_b : TernaryQuadRat) :
     (TernaryQuadRat.linComb α Q_a β Q_b).gramMatrix =

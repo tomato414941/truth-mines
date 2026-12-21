@@ -13,9 +13,11 @@ public import TruthMines.QuinticDelPezzoOneThreeManin.EulerProduct
 # Torsor Sieve Weight, Shifted-Contour Perron Summatory Asymptotic, and Local Sieve Completion
 
 For every non-split `(1, 3)` smooth quintic del Pezzo surface `S_c` (`NoRatRoot c`), this module
-constructs the nonnegative multiplicative torsor sieve weight `sieveWeight c m` governing both
-halves (`m = w₁` in Half A and `m = w₂` in Half B) of the `(z, z')` biprojective torsor lattice
-sieve and proves:
+constructs the nonnegative torsor sieve weight `sieveWeight c m = sieveBaseConst c * normSieveMult c m`
+(the product of the global base constant `sieveBaseConst c = ∏_p localSieveBase c p ∈ (0, 1)` and
+the normalized multiplicative factor `normSieveMult c m`, with `normSieveMult c 1 = 1` and
+`normSieveMult_mul_of_coprime`) governing both halves (`m = w₁` in Half A and `m = w₂` in Half B)
+of the `(z, z')` biprojective torsor lattice sieve and proves:
 
 1. **Exact local Euler identity at every prime `p` (`local_euler_sieveWeight_eq_tauAdic`)**:
    `(1 - p⁻¹) · (localSieveBase c p · ∑'_{a ≥ 0} normSievePrimePow c p a / p^a) = tauAdic c p`
@@ -29,9 +31,10 @@ sieve and proves:
    as `x → 1⁺` via Abel's theorem for `∑_p (nuCubic c p - 1) / p` yields
    `|(∑_{m ∈ Icc (max 1 ⌈R_lo⌉₊) ⌊R_hi⌋₊} sieveWeight c m / m) -
       eulerProductAdic c · max (log R_hi - log (max 1 R_lo)) 0| ≤ C_int`.
-3. **Inner-outer Möbius completion (`inner_moebius_truncation_approx`, `outer_sieveWeight_completion`)**:
-   Connects the truncated inner-and-outer congruence sublattice densities symmetrically in `(w₁, w₂)`
-   to `sieveWeight c m / m` up to `O_c(T^{-1/2})`.
+3. **Inner-outer Möbius completion (`innerSieveComplete_eq_divisor_sum`, `innerK2Complete_eq`,
+   `outer_sieveWeight_completion`)**:
+   Connects the completed inner-and-outer congruence sublattice densities symmetrically in `(w₁, w₂)`
+   to `sieveWeight c m / m`.
 -/
 
 open Finset Filter MeasureTheory Set
@@ -47,7 +50,7 @@ open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.NormFormCampanaManin
 
-/-! ### Section 1: Multiplicative Torsor Sieve Weight and Exact Local `p`-adic Identity -/
+/-! ### Section 1: Torsor Sieve Weight, Multiplicative Factor `normSieveMult`, and Exact Local `p`-adic Identity -/
 
 /-- Local coprime base Euler factor at a prime `p`:
 `localSieveBase c p = (1 - p⁻²)² - p⁻² (1 - p⁻¹)² nuCubic c p`. -/
@@ -187,8 +190,6 @@ lemma normSievePrimePow_nonneg (c : CubicCoeffs) {p : ℕ} (hp : p.Prime) (a : �
       linarith
     exact div_nonneg (mul_nonneg (sq_nonneg _) hdiff_nn) hbase_pos.le
 
-lemma normSieveMult_zero (c : CubicCoeffs) : normSieveMult c 0 = 0 := rfl
-
 lemma normSieveMult_one (c : CubicCoeffs) : normSieveMult c 1 = 1 := by
   simp [normSieveMult]
 
@@ -205,9 +206,9 @@ lemma sieveWeight_nonneg (c : CubicCoeffs) (m : ℕ) : 0 ≤ sieveWeight c m :=
 lemma normSieveMult_mul_of_coprime (c : CubicCoeffs) {m n : ℕ} (hcop : Nat.Coprime m n) :
     normSieveMult c (m * n) = normSieveMult c m * normSieveMult c n := by
   by_cases hm : m = 0
-  · subst hm; simp [normSieveMult_zero]
+  · subst hm; simp [normSieveMult]
   by_cases hn : n = 0
-  · subst hn; simp [normSieveMult_zero]
+  · subst hn; simp [normSieveMult]
   unfold normSieveMult
   rw [ite_eq_right (mul_ne_zero hm hn), ite_eq_right hm, ite_eq_right hn]
   rw [hcop.primeFactors_mul, Finset.prod_union hcop.disjoint_primeFactors]

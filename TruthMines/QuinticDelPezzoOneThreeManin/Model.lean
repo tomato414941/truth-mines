@@ -264,17 +264,18 @@ theorem offLines_iff_ne_zero {c : CubicCoeffs} (hc : NoRatRoot c)
 /-! ### Peyre's Tamagawa Constant for Non-Split `(1, 3)` Quintic Del Pezzo Surfaces -/
 
 /-- Peyre's effective-cone constant `α(S_c) = 5 / 24` for geometric blow-up type `(1, 3)`
-(Derenthal–Joyce–Teitler Table 8; Heath-Brown and Loughran, `arXiv:2506.02829`, Lemma 2.6). -/
+(Heath-Brown and Loughran, `arXiv:2506.02829`, Lemma 2.6, noting their row-ordering correction to
+Derenthal–Joyce–Teitler Table 8). -/
 def alphaPeyre : ℝ :=
   5 / 24
 
 /-- Real Tamagawa density `τ_∞(S_c)` on `S_c(ℝ)` with respect to the biprojective anticanonical
 height `H(x) H(y)` (Heath-Brown and Loughran, `arXiv:2506.02829`, Lemma 2.9, equation (2.6)),
 expressed on the affine chart `[u₀ : 1 : u₂] ∈ ℙ²(ℝ)` (`x₁ = 1`), where `Q₀(u₀, 1, u₂) = u₂ - u₀²`
-and `Q₁(c; u₀, 1, u₂) = u₀ u₂ + a₁ u₀² + a₂ u₀ + a₃`; by projective invariance of the real
-anticanonical Tamagawa measure (the hyperplane `{x₀ = 0}` and `{x₁ = 0}` each have measure zero on
-`S_c(ℝ)`), this equals the `[1 : u₁ : u₂]` (`x₀ = 1`) chart integral `(2.6)` of Heath-Brown and
-Loughran. -/
+and `Q₁(c; u₀, 1, u₂) = u₀ u₂ + a₁ u₀² + a₂ u₀ + a₃`. Both this `x₁ = 1` chart integral and
+Heath-Brown and Loughran's `[1 : u₁ : u₂]` (`x₀ = 1`) chart integral `(2.6)` reduce by radial
+integration to their chart-free surface integral `(1 / 2) ∫_{‖v‖_∞ ≤ 1} dv / h_Q(v)` (since
+`{x₀ = 0}` and `{x₁ = 0}` have measure zero on `S_c(ℝ)`). -/
 def tauInfty (c : CubicCoeffs) : ℝ :=
   ∫ u : ℝ × ℝ,
     (max (1 : ℝ) (max |u.1| |u.2|) *
@@ -318,10 +319,10 @@ def tauAdic (c : CubicCoeffs) (p : ℕ) : ℝ :=
 
 /-- Ordered `p`-adic Tamagawa Euler product
 `𝔖_{S_c} = lim_{N → ∞} ∏_{p ≤ N, p prime} τ_p(S_c)`.
-Since `Pic(S_{c,ℚ̄}) ≅ ℤ² ⊕ ℤ[Hom_ℚ(K_c, ℚ̄)]` where `K_c = ℚ[t]/(f_c(t, 1))`, the Artin
-`L`-function is `L(s, Pic S_{c,ℚ̄}) = ζ(s)² ζ_{K_c}(s) = ζ(s)³ (ζ_{K_c}(s) / ζ(s))` (valid for
-both `Gal(f_c) = C₃` and `Gal(f_c) = S₃`), and `#H¹(ℚ, Pic S_{c,ℚ̄}) = 1` with `Br(S_c)/Br(ℚ) = 0`
-by `ℚ`-rationality of `S_c`. -/
+(As classical geometric background not required by the Lean proof—see Heath-Brown and Loughran,
+`arXiv:2506.02829`, §2.4—`S_c` is `ℚ`-rational, so `#H¹(ℚ, Pic S_{c,ℚ̄}) = 1` and
+`Br(S_c)/Br(ℚ) = 0`, while `Pic(S_{c,ℚ̄}) ≅ ℤ² ⊕ ℤ[Hom_ℚ(K_c, ℚ̄)]` gives Artin `L`-function
+`L(s, Pic S_{c,ℚ̄}) = ζ(s)² ζ_{K_c}(s)` for both `Gal(f_c) = C₃` and `Gal(f_c) = S₃`.) -/
 def eulerProductAdic (c : CubicCoeffs) : ℝ :=
   limUnder atTop fun N : ℕ =>
     ∏ p ∈ (Finset.range (N + 1)).filter Nat.Prime, tauAdic c p

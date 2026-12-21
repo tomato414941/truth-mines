@@ -59,8 +59,9 @@ non-split `(1, 3)` conic-bundle pencil over `CubicField c` (`canonical_isOneThre
     `[x₀ : x₁]` and `height2 z' = H(y)`; by contrast, Heath-Brown and Loughran's `H(x)`-vs-`H(y)`
     split partitions `5 / 24` asymmetrically as `1 / 24 + 4 / 24`);
   * `τ_∞(S_c)` (`tauInfty c`) defined by the real Tamagawa chart integral on `[u₀ : 1 : u₂]`
-    (`x₁ = 1`), which equals Heath-Brown and Loughran's `[1 : u₁ : u₂]` (`x₀ = 1`) chart integral
-    `(2.6)` of Lemma 2.9 by projective invariance of the real anticanonical Tamagawa measure; and
+    (`x₁ = 1`), which reduces (like Heath-Brown and Loughran's `[1 : u₁ : u₂]` (`x₀ = 1`) chart
+    integral `(2.6)` of Lemma 2.9) to their chart-free surface integral
+    `(1 / 2) ∫_{‖v‖_∞ ≤ 1} dv / h_Q(v)`; and
   * `eulerProductAdic c = lim_{N → ∞} ∏_{p ≤ N, p prime} τ_p(S_c)` defined as the **ordered**
     prime-cutoff limit, where each local density
     `τ_p(S_c) = (1 - p⁻¹)³ lim_{k → ∞} f_S(p^k) p^{-2k}` (`tauAdic c p`) is defined directly from
@@ -85,7 +86,8 @@ and the full count `N(U_c, B)` open (whereas their full asymptotic Theorem 1.2 c
 degree-`4` `A₄` / `S₄` case `ρ = 2`).
 
 Rather than splitting by `H(x)` versus `H(y)`, our proof parametrizes `U_c(ℚ)` via the symmetric
-off-diagonal primitive-pair Cremona torsor `(z, z')` (`z = [x₀ : x₁]` primitive, `y = [-z'₁ : z'₀]`)
+off-diagonal primitive-pair Cremona torsor `(z, z')` (`z = [x₀ : x₁]` primitive,
+`y = canonNeg2 z'` representing `[z'₀ : -z'₁] ∈ ℙ¹(ℚ)`)
 and partitions by `height2 z ≤ height2 z'` versus `height2 z' < height2 z`, establishing the full
 Manin–Peyre asymptotic `(5 / 24) · τ_∞(S_c) · ∏_p τ_p(S_c) · B (log B)²` on `U_c(ℚ)` under the
 normal-form `ℓ_∞` biprojective anticanonical height with an explicit `O_c(B (log B) log log B)` error
@@ -115,10 +117,10 @@ term.
 | :--- | :--- |
 | `Model.lean` | Bidegree-`(2, 1)` surface `S_c ⊂ ℙ²_ℚ × ℙ¹_ℚ`, automatic separability `discCubic_ne_zero`, open complement `openPoints c B`, `offLines_iff_ne_zero`, joint unimodularity `fS`, and Peyre constant definitions (`alphaPeyre = 5 / 24`, `tauInfty`, `tauAdic`, ordered prime-cutoff `eulerProductAdic`, `peyreConstant`). |
 | `Torsor.lean` | Pure `ℤ`-model off-diagonal primitive-pair `(z, z')` Cremona parametrization (`card_openPoints_eq_card_primPairs`, avoiding any class-number or unit-group assumptions on `K_c`), single-gcd identity `gcd_rawX_eq_w1` (`gcd(X₀, X₁, X₂) = gcd(det2 z z', f_c(z))`), Cremona involution symmetry `w1Nat_comm`, and exact `2`-chamber torsor partition `card_openPoints_eq_add_chambers` (`height2 z ≤ height2 z'` and `height2 z' < height2 z`). |
-| `RealDensity.lean` | Integrability and positivity `0 < τ_∞(S_c)` (`integrable_tauIntegrand`, `tauInfty_pos`), slice Fubini identity `integral_pairKernel_eq_tauInfty` identifying both `pairKernel` slice integrals directly with `tauInfty c`, and `2D` star-body fiber volumes `volume_fiberStarOne` and `volume_fiberStarTwo`. |
+| `RealDensity.lean` | Integrability and positivity `0 < τ_∞(S_c)` (`integrable_tauIntegrand`, `tauInfty_pos`), slice Fubini identity `integral_pairKernel_eq_tauInfty` identifying both `pairKernel` slice integrals directly with `tauInfty c`, and `2D` star-body fiber volumes `volume_fiberStarOne` and `volume_fiberStarTwo` (for `R ≥ 0` and nonvanishing cubic fiber `f_c(u, 1) ≠ 0`). |
 | `PadicDensity.lean` | Uniform mod-`p^k` Hensel / blow-up point-count formula `fS_prime_pow_div_eq`, convergence `tendsto_padicDensitySeq`, series evaluation `tauAdic_eq_series`, and positivity `tauAdic_pos` across **all** primes `p` (good or bad), specializing at good primes `Nat.Coprime p |discCubic c|` (`tauAdic_of_coprime`) to `tauAdic c p = (1 - p⁻¹)³ (1 + (2 + nuCubic c p) / p + p⁻²)`. |
 | `EulerProduct.lean` | Unconditional conditional convergence and positivity `0 < eulerProductAdic c` (`tendsto_eulerProductAdic`, `eulerProductAdic_pos`) via prime-ideal splitting in `𝒪_{K_c}`, Dedekind zeta Hecke–Landau analytic continuation (`TruthMines.Core.NumberTheory`), and Dirichlet–Newman summation `tendsto_sum_nuCubic_sub_one_div_prime` of `∑_{p ≤ N} (nuCubic c p - 1) / p`. |
-| `SieveWeight.lean` | Multiplicative local sieve weight `sieveWeight c m` for `w₁ = gcd(det2 z z', f_c(z))`, exact local Euler factor identity `local_euler_sieveWeight_eq_tauAdic`, logarithmic interval asymptotics `abs_sum_sieveWeight_div_interval_approx`, and completed inner/outer sieve densities (`innerSieveComplete_eq_divisor_sum`, `outer_sieveWeight_completion`). |
+| `SieveWeight.lean` | Torsor sieve weight `sieveWeight c m = sieveBaseConst c * normSieveMult c m` (global base constant `sieveBaseConst c ∈ (0, 1)` times multiplicative `normSieveMult c m`, `normSieveMult_mul_of_coprime`) for `w₁ = gcd(det2 z z', f_c(z))`, exact local Euler factor identity `local_euler_sieveWeight_eq_tauAdic`, logarithmic interval asymptotics `abs_sum_sieveWeight_div_interval_approx`, and completed inner/outer sieve densities (`innerSieveComplete_eq_divisor_sum`, `innerK2Complete_eq`, `outer_sieveWeight_completion`). |
 | `CuspTruncation.lean` | Chamber kernel integral `integral_chamberKernelSlice_eq_tauInfty` (`∫ u, chamberKernelSlice ch c u = tauInfty c`), `4`-to-`1` canonical sign quotient `card_primChamber_eq` (`#(primChamber false c B) = 4 #(chamberOne c B)` and `#(primChamber true c B) = 4 #(chamberTwo c B)`), divisor-moment bounds `sum_nuCubic_le`, and `2D` inner sublattice star-body volume approximation `abs_card_innerSublatticeFinset_sub_volume_le`. |
 | `OuterLattice.lean` | Reduced `2D` congruence-sublattice basis `exists_reduced_congruence_basis`, shifted-square lattice asymptotic `abs_card_shifted_square_congruence_sub_le`, cubic divisor-moment bounds `sum_tau2_cubic_le` / `sum_tau3_cubic_le`, `3`-interval sublevel decomposition `exists_cubic_sublevel_three_intervals`, and outer shell bounds `sum_outerShell_window_le`. |
 | `InnerSieve.lean` | Half-plane sign folding `abs_card_primChamber_sub_two_pos_le`, dyadic outer-shell cusp truncation (`sum_outerZShell_window_le`, `sum_outerZShell_large_slope_le`), active grid-box reduction `abs_card_primChamberPos_sub_activeInner_le`, and inner Möbius/sublattice reduction `abs_card_primChamber_sub_two_boxCenterSieve_le` (`#(primChamber ch c B) = 2 · boxCenterSieveSum ch c B + O_c(B log B log log B)`). |
