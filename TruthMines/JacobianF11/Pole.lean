@@ -5,7 +5,7 @@ import TruthMines.JacobianF11.Shear
 /-!
 # Removing poles of the first chart
 
-Three translations of the second variable suffice. Each preserves the initial
+Finitely many translations of the second variable suffice. Each preserves the initial
 weight and can only lower the second degree. In particular no Laurent term is
 discarded by polynomial truncation.
 -/
@@ -116,15 +116,48 @@ theorem Pole.cut (h : Pole m n P Q a b c t) (hk : 0 < k)
   exact ⟨_, _, h.shear hk.le u, (h.shear hk.le u).next (k := k-1) (by omega)
     (by simpa using hp) (by simpa using hq)⟩
 
-theorem Pole.clear (h : Pole m n P Q a b c t)
-    (hp : Bound (-1) 3 (m * 21) P) (hq : Bound (-1) 3 (n * 21) Q) :
+
+/-- A finite Laurent support can have poles of arbitrary order off the top row.
+Their largest absolute exponent is enough for the starting slope. -/
+def height (P : LaurentPolyY K) : ℕ := P.coeff.support.sup fun p => p.1.natAbs
+
+omit [CharZero K] in
+theorem initial_slope (h : Bound 0 1 (m*7) P)
+    (ht : ∀ i, (i, m*7) ∈ P.coeff.support → 0 ≤ i)
+    {l : ℕ} (hl : height P ≤ l) : Bound (-1) l (m * ((-1) * 0 + (l : ℤ) * 7)) P := by
+  rintro ⟨i,j⟩ hp
+  have hi : i.natAbs ≤ height P := Finset.le_sup (f := fun p : ℤ × ℕ => p.1.natAbs) hp
+  have hj := h _ hp
+  simp only [weight, mul_zero, zero_mul, zero_add, one_mul, neg_mul] at hj ⊢
+  by_cases he : j = m*7
+  · subst j
+    have := ht i hp
+    push_cast; linarith
+  have hlt : (j : ℤ) + 1 ≤ (m : ℤ)*7 := by omega
+  linarith [mul_le_mul_of_nonneg_left hlt (Int.natCast_nonneg l),
+    show -i ≤ (l : ℤ) by omega]
+
+theorem Pole.clear_from (l : ℕ) (h : Pole m n P Q a b c t)
+    (hp : Bound (-1) l (m * ((-1) * 0 + (l : ℤ) * 7)) P)
+    (hq : Bound (-1) l (n * ((-1) * 0 + (l : ℤ) * 7)) Q) :
     ∃ P' Q' : LaurentPolyY K, Pole m n P' Q' a b c t ∧
       IsPolynomialSupport P' ∧ IsPolynomialSupport Q' := by
-  obtain ⟨_, _, h₂, hp₂, hq₂⟩ := h.cut (k := 3) (by decide) hp hq
-  obtain ⟨_, _, h₁, hp₁, hq₁⟩ := h₂.cut (k := 2) (by decide) hp₂ hq₂
-  obtain ⟨P', Q', h₀, hp₀, hq₀⟩ := h₁.cut (k := 1) (by decide) hp₁ hq₁
-  exact ⟨P', Q', h₀, fun p h' => by simpa [weight] using hp₀ p h',
-    fun p h' => by simpa [weight] using hq₀ p h'⟩
+  induction l generalizing P Q with
+  | zero =>
+    exact ⟨P, Q, h, fun p h' => by simpa [weight] using hp p h',
+      fun p h' => by simpa [weight] using hq p h'⟩
+  | succ l ih =>
+    obtain ⟨_, _, h', p, q⟩ := h.cut (k := (↑(l + 1 : ℕ) : ℤ)) (by omega) hp hq
+    exact ih h' (by simpa only [Nat.cast_succ, add_sub_cancel_right] using p)
+      (by simpa only [Nat.cast_succ, add_sub_cancel_right] using q)
+
+theorem Pole.clear (h : Pole m n P Q a b c t)
+    (hp : ∀ i, (i,m*7) ∈ P.coeff.support → 0 ≤ i)
+    (hq : ∀ i, (i,n*7) ∈ Q.coeff.support → 0 ≤ i) :
+    ∃ P' Q' : LaurentPolyY K, Pole m n P' Q' a b c t ∧
+      IsPolynomialSupport P' ∧ IsPolynomialSupport Q' :=
+  h.clear_from (max (height P) (height Q)) (initial_slope h.zP hp (le_max_left _ _))
+    (initial_slope h.zQ hq (le_max_right _ _))
 
 end
 end TruthMines.JacobianF11

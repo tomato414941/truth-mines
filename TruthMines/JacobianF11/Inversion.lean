@@ -1,4 +1,5 @@
 import TruthMines.JacobianF11.LinearEdge
+import TruthMines.JacobianF11.Mate
 
 /-!
 # The last change of variables and its exact Jacobian
@@ -111,12 +112,12 @@ theorem Chart.reduce [CharZero K] (h : Chart m n P Q A B D E) :
   exact ⟨_, _, _, _, _, _, hs.invert h₁ h₂ h.ha h.he (invJ u v w hj)⟩
 
 /-- All changes of coordinates starting at the original two polynomials. -/
-theorem Profile.reduce [CharZero K] {f g : MvPolynomial (Fin 2) K} {a b t : K}
-    (hp : Profile f m t a) (hq : Profile g n t b)
-    (idx : Indices m n) (ht : t ≠ 0) (ha : a ≠ 0) (hb : b ≠ 0)
+theorem Profile.reduce [CharZero K] {f g : MvPolynomial (Fin 2) K} {a t : K}
+    (hp : Profile f m t a) (hq : MvPolynomial.degreeOf 0 g = 7 * n)
+    (idx : Indices m n) (ht : t ≠ 0) (ha : a ≠ 0)
     (hj : IsPlanarKellerPair f g) :
     ∃ (F G : LaurentPolyY K) (A B D E L M : K), Reduced m F G A B D E L M := by
-  obtain ⟨P, Q, c, h, hP, hQ⟩ := first_chart idx ht ha hb hp hq hj
+  obtain ⟨P, Q, _, _, h, hP, hQ⟩ := first_chart idx ht ha hp hq hj
   obtain ⟨F, G, b', d, l, u, hh⟩ := (h.chart hP hQ).reduce
   exact ⟨F, G, _, b', d, _, l, u, hh⟩
 

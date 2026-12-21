@@ -6,8 +6,8 @@ import TruthMines.JacobianF11.Pole
 # From the original polynomial support to the first chart
 
 Substitute x = v³z and y = v⁻¹. The weight (7,-2) becomes (2,1) in
-(v,z), while the two sides of the rectangle supply second-degree and
-initial pole bounds.
+(v,z), while the right column gives the second-degree bound and
+rules out a pole on the top row.
 -/
 
 set_option autoImplicit false
@@ -65,9 +65,9 @@ theorem enter_coeff (f : MvPolynomial (Fin 2) K) (i : ℤ) (j : ℕ) :
 
 theorem Profile.bounds (h : Profile f m t a) :
     Bound 2 1 (m * 7) (enter f) ∧ Bound 0 1 (m * 7) (enter f) ∧
-      Bound (-1) 3 (m * 21) (enter f) := by
+      (∀ i, (i, m*7) ∈ (enter f).coeff.support → 0 ≤ i) := by
   have hall (i : ℤ) (j : ℕ) (hp : (i,j) ∈ (enter f).coeff.support) :
-      2 * i + j ≤ (m : ℤ) * 7 ∧ (j : ℤ) ≤ m * 7 ∧ -i + 3 * j ≤ (m : ℤ) * 21 := by
+      2 * i + j ≤ (m : ℤ) * 7 ∧ (j : ℤ) ≤ m * 7 ∧ (j = m*7 → 0 ≤ i) := by
     rw [Finsupp.mem_support_iff, enter_coeff] at hp
     split at hp
     · unfold coeffXY at hp
@@ -80,8 +80,7 @@ theorem Profile.bounds (h : Profile f m t a) :
     simpa only [weight, one_mul] using (hall i j hp).1
   · rintro ⟨i,j⟩ hp
     simpa only [weight, zero_mul, one_mul, zero_add] using (hall i j hp).2.1
-  rintro ⟨i,j⟩ hp
-  simpa only [weight, neg_mul, one_mul] using (hall i j hp).2.2
+  exact fun i hp => (hall i _ hp).2.2 rfl
 
 theorem Profile.part (h : Profile f m t a) :
     homogPart 2 1 (m * 7) (enter f) = C a * form t ^ m := by
@@ -113,19 +112,6 @@ theorem enter_jacobian (h : IsPlanarKellerPair f g) :
     neg_mul_neg, C_eq_monom, monom_mul_monom]
   simp
 
-theorem first_chart [CharZero K] (idx : Indices m n) (ht : t ≠ 0) (ha : a ≠ 0) (hb : b ≠ 0)
-    (hp : Profile f m t a) (hq : Profile g n t b) (hj : IsPlanarKellerPair f g) :
-    ∃ (P Q : LaurentPolyY K) (c : K), Pole m n P Q a b c t ∧
-      IsPolynomialSupport P ∧ IsPolynomialSupport Q := by
-  obtain ⟨c, hc, hj'⟩ := enter_jacobian hj
-  obtain ⟨p₁, p₂, p₃⟩ := hp.bounds
-  obtain ⟨q₁, q₂, q₃⟩ := hq.bounds
-  have h : Pole m n (enter f) (enter g) a b c t :=
-    ⟨⟨idx, by decide, ha, hb, initial_ne t, by rw [initial_trailing ht]; decide,
-      p₁, q₁, by rw [hj']; exact bound_xterm 2 1 1 c, hp.face_eq, hq.face_eq⟩,
-      ht, hc, hj', p₂, q₂⟩
-  obtain ⟨P, Q, H⟩ := h.clear p₃ q₃
-  exact ⟨P, Q, c, H⟩
 
 end
 end TruthMines.JacobianF11

@@ -1,3 +1,4 @@
+import Mathlib.Algebra.MvPolynomial.Degrees
 import TruthMines.JacobianConjecture.Defs
 
 /-!
@@ -20,10 +21,10 @@ variable {K : Type*} [Field K]
 noncomputable def edge (θ : K) : MvPolynomial (Fin 2) K :=
   X 0 * (X 0 ^ 2 * X 1 ^ 7 - C θ) ^ 3
 
-/-- Rectangle and the complete first face of a component of multiplicity `r`.
-All coefficients strictly below that face in this region are unrestricted. -/
+/-- Upper endpoint on the right and complete first face of the first component.
+There is no upper bound on the second exponent away from the rightmost column. -/
 def Profile (P : MvPolynomial (Fin 2) K) (r : ℕ) (θ c : K) : Prop :=
-  (∀ d ∈ P.support, d 0 ≤ 7 * r ∧ d 1 ≤ 21 * r ∧ 7 * d 0 ≤ 7 * r + 2 * d 1) ∧
+  (∀ d ∈ P.support, d 0 ≤ 7 * r ∧ (d 0 = 7 * r → d 1 ≤ 21 * r) ∧ 7 * d 0 ≤ 7 * r + 2 * d 1) ∧
   ∀ d : Fin 2 →₀ ℕ, 7 * d 0 = 7 * r + 2 * d 1 →
     P.coeff d = (C c * edge θ ^ r).coeff d
 
