@@ -59,10 +59,6 @@ theorem Stage.margin (h : Stage m b r s d P Q B) : r+s ≤ m*d := by
 theorem Stage.dp (h : Stage m b r s d P Q B) :
     (face r s (m*d) P).natDegree = m*b := h.fp.degree.trans (by rw [h.deg])
 
-theorem Stage.dq (h : Stage m b r s d P Q B) :
-    (face r s ((m+1)*d) Q).natDegree = (m+1)*b := by
-  simpa only [Nat.cast_succ,h.deg] using h.fq.degree
-
 variable [CharZero K]
 
 theorem face_cost {N : ℤ} (hr : 0 < r) (hg : r.gcd s = 1)

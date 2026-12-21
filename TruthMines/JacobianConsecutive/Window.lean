@@ -40,11 +40,6 @@ theorem Window.transverse (h : Window m r s u v d D L)
   have := h.slope
   linarith
 
-theorem Window.base (h : Window m r s u v d D L)
-    (ho : Bound u v (m*D) F) : Cap r s (m*d-s) (m-1) (pderivY F) := by
-  apply cap_of_limits h.hr h.hs (dy_limit ho)
-  linear_combination (m:ℤ)*h.slope
-
 theorem Window.dy_pow (h : Window m r s u v d D L)
     (ho : Bound u v (m*D) F) :
     Cap r s (m*(m*d-s)) (m*(m-1)) ((pderivY F)^m) := by

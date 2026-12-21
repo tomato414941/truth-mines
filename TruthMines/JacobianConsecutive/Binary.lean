@@ -43,12 +43,6 @@ theorem bin_bound (ht : Bound r s b T) (hv : Bound r s (b+d) V) (hd : 0 ≤ d)
     refine (((ht.weaken (show b ≤ b+d by omega)).pow _).scale _).add ?_
     exact (hv.mul (ih _)).weaken (by push_cast; linarith)
 
-theorem bin_zero (n : ℕ) (T V : LaurentPolyY K) :
-    bin n (fun _ => 0) T V = 0 := by
-  induction n with
-  | zero => rw [bin,C_zero]
-  | succ n ih => rw [bin,C_zero,zero_mul,ih,mul_zero,zero_add]
-
 theorem bin_modify (n k : ℕ) (hk : k ≤ n) (a : ℕ → K) (t : K) (T V : LaurentPolyY K) :
     bin n (fun i => a i - if i=k then t else 0) T V =
       bin n a T V - C t*T^(n-k)*V^k := by

@@ -64,12 +64,6 @@ theorem num_expand :
   rw [num,bin_expand m a _ _ Z,work,err,defect,pow_succ]
   ring
 
-theorem work_shift (L : LaurentPolyY K) :
-    work m a P Q (Z+L) =
-      work m a P Q Z - err m a P Z * L + rem2 m a 1 (Z+L) Z * L^2 := by
-  rw [work,work,val_expand,err]
-  ring
-
 variable {m P Q Z a}
 
 theorem work_transfer (hp : Bound r s (m*d) P) (hz : Bound r s d Z)

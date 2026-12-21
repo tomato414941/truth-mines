@@ -15,9 +15,22 @@ conjecture.
 
 ## Why this case survives the arithmetic test
 
-[The previous degree restriction](../JacobianDegreeSparsity/README.md)
-forces consecutive reduced degrees when the squared gap is less than
-the degree sum. Its terminal divisor admits $b=1,j=2$ for **every**
+For $m\ge2$ neither degree divides the other, which excludes
+automorphisms by [Jung–van der Kulk](https://arxiv.org/pdf/1208.0913#page=30).
+Heitmann's bound $g\ge16$ for counterexamples already disposes of
+$g\le15$. Guccione, Guccione and Valqui
+[recall the bound](https://arxiv.org/pdf/1401.1784#page=2) and
+[exclude primes and twice primes as the minimum counterexample gcd](https://arxiv.org/pdf/1401.1784#page=45).
+Their [subsequent work, Remark 3.31](https://arxiv.org/pdf/1605.09430#page=16),
+also excludes particular corners and two families of reduced degrees.
+The restriction here is on the prime factors of the **smaller reduced
+degree at a given gcd**. For instance $g=56$ lies above the bound
+and is neither prime nor twice prime.
+
+[`small_gap_dvd`](../JacobianDegreeSparsity/Main.lean) forces consecutive
+reduced degrees when the squared gap is less than the degree sum and
+the degrees are distinct. In the same file `terminal_divisor` admits
+$b=1,j=2$ for **every**
 consecutive pair with $g\ge4$, since $(2m+1)b-1=2m=mj$.
 
 There is also a direct comparison with the parametrization of Guccione,

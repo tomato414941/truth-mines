@@ -45,13 +45,6 @@ theorem face_dy (h : Bound r s a P) :
   rw [← bracket_X,show a-s = r+a-(r+s) by ring,face,(x_limit _ _).part_bracket h,
     homogPart_eq_self_of_isWeightedHomog hx,bracket_X,dehomX_pderivY,face]
 
-theorem part_limit (h : Bound r s a P) (u v d : ℤ) :
-    Bound r s a (homogPart u v d P) := by
-  intro p hp
-  apply h
-  rw [Finsupp.mem_support_iff,coeff_homogPart] at hp
-  exact Finsupp.mem_support_iff.mpr fun he => hp (by rw [he,ite_self])
-
 theorem exact_limit (r s : ℤ) (P : LaurentPolyY K) : Bound r s (vWeight r s P) P :=
   fun _ hp => weight_le_vWeight hp
 
@@ -62,12 +55,6 @@ theorem exact_face (hr : r ≠ 0) (s : ℤ) (h : P ≠ 0) :
   obtain ⟨p,hp,he⟩ := exists_mem_support_weight_eq_vWeight r s h
   have := hx p hp
   omega
-
-theorem exact_wt (h : Bound r s a P) (hp : face r s a P ≠ 0) :
-    vWeight r s P = a := by
-  refine (vWeight_eq_of_homogPart_ne_zero h ?_).2.1
-  intro ht
-  exact hp (by rw [face,ht,map_zero])
 
 theorem limit_mul_cancel (h : Bound r s a P) (hp : face r s a P ≠ 0)
     (hr : r ≠ 0) (hm : Bound r s (a+b) (P*Q)) : Bound r s b Q := by
@@ -82,18 +69,9 @@ theorem limit_mul_cancel (h : Bound r s a P) (hp : face r s a P ≠ 0)
 theorem face_one (r s : ℤ) : face r s 0 (1 : LaurentPolyY K) = 1 := by
   simpa only [C_one,map_one] using face_C r s (1 : K)
 
-theorem face_neg (r s a : ℤ) (P : LaurentPolyY K) :
-    face r s a (-P) = -face r s a P := by
-  rw [← zero_sub,face_sub,show face r s a (0 : LaurentPolyY K) = 0 by
-    rw [face,homogPart_eq_self_of_isWeightedHomog (isWeightedHomog_zero _ _ _),map_zero],
-    zero_sub]
-
 theorem limit_neg (h : Bound r s a P) : Bound r s a (-P) := by
   rw [← zero_sub]
   exact (bound_zero _ _ _).sub h
-
-theorem limit_one (h : 0 ≤ a) (r s : ℤ) : Bound r s a (1 : LaurentPolyY K) :=
-  (bound_one _ _).weaken h
 
 end
 end TruthMines.JacobianConsecutive
