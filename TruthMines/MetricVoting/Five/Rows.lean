@@ -54,11 +54,6 @@ theorem Pass.mono {L L' : ℝ} {p : Lottery C} (h : Pass L P p x) (hL : L ≤ L'
   exact sum_le_sum fun v _ => sub_le_sub_left
     (mul_le_mul_of_nonneg_right hL (drop_nonneg (P v) x)) _
 
-theorem Feasible.mono {L L' : ℝ} (h : Feasible L P) (hL : L ≤ L') :
-    Feasible L' P := by
-  obtain ⟨p,hp⟩ := h
-  exact ⟨p,fun x hx hz => (hp x hx hz).mono hL⟩
-
 private theorem scale_suffix (r : C → ℕ) (x : C → ℝ) (j : C) {s : ℝ} (hs : 0 ≤ s) :
     suffix r (fun i => s * x i) j = s * suffix r x j := by
   apply le_antisymm
