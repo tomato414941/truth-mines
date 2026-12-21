@@ -5,7 +5,9 @@ This module formalizes classical operator quantization, not the Yang–Mills mas
 * `Completion` equips a type copy of a complex module with the seminorm given by a Mathlib positive semidefinite Hermitian form, then completes it. The canonical linear map is dense and its kernel consists exactly of null vectors.
 * `BoundedOrbit` proves that a symmetric operator on a possibly nonseparated pre-Hilbert space whose forward orbits are individually bounded is contractive, with no continuity or operator bound assumed.
 * `Reflection` gives a reflection-positive space, its physical Hilbert completion, a forward-invariant reflection-compatible ambient unitary, and the exact completed transfer target `ForwardUnitary.Quantization`.
-* The transfer proof will use ambient norm control and Cauchy–Schwarz to bound every physical orbit, then extend the resulting symmetric contraction by density. The concrete finite-periodic Wilson application is restricted to the Hilbert construction: translation need not preserve the positive half of a finite circle.
+* `Transfer` proves existence and uniqueness of the completed self-adjoint contraction, bounding physical orbits by the original ambient norm.
+* `Semigroup` derives a strongly continuous semigroup of positive self-adjoint contractions for a reflection-positive one-parameter unitary group. Positivity follows by splitting each time in half; strong continuity passes from the dense observable vectors using the uniform contraction bound.
+* The downstream `YangMills4DPlaquetteCorrelationLength.SitePhysicalHilbert` constructs the completed Hilbert space of the actual SU(N) Wilson site reflection for all even temporal extents and real couplings, including a unit vacuum. It makes no translation-invariance claim for the positive half of a finite circle.
 
 References: [Neeb and Ólafsson, *Reflection positive one-parameter groups and dilations*](https://arxiv.org/abs/1312.6161), Definition 2.1, Lemma 2.2 and Proposition 2.5; [Osterwalder and Seiler, *Gauge field theories on a lattice*, Ann. Phys. 110 (1978), 440–471](https://doi.org/10.1016/0003-4916(78)90039-8).
 
