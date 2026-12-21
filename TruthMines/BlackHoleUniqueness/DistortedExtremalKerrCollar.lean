@@ -1,17 +1,16 @@
 module
 
-public import TruthMines.BlackHoleUniqueness.NHEKEigenmodes
+public import TruthMines.BlackHoleUniqueness.NHEKSpin2Modes
 public import TruthMines.BlackHoleUniqueness.WeylErnstPullback
 
 /-!
 # Collar Geometry, Degenerate Killing Horizon, and Simultaneous Pole Regularity
 
 Proves the two-sided horizon collar, degenerate (`κ = 0`) Killing horizon, and simultaneous
-North/South Pole regularity (zero conical deficit and zero NUT twist) theorems for the universal
-all-multipole `C^∞` 4D pure-vacuum family `distortedExtremalKerrMetric4 a₀ N q`:
+North/South Pole regularity (zero conical deficit and zero NUT twist) theorems for the finite-multipole `C^∞` 4D pure-vacuum family `distortedExtremalKerrMetric4 a₀ N q`:
 1. `exists_twoSidedCollar_distortedExtremalKerrDomain4`
 2. `isDegenerateKillingHorizon4_distortedExtremalKerr`
-3. `distortedExtremalKerr_zero_conical_deficit`
+3. `dek_pole_entries_and_num33` and `weylPotentials_single_multipole`
 -/
 
 @[expose] public section
@@ -194,7 +193,7 @@ lemma killingNorm4_horizonGeneratorVec4_eq (g : Sym2Field4) (x : Vec4) :
   simp only [Fin.sum_univ_four]
   simp [basisVec4_apply]
 
-/-- **Main Theorem 2(b) — Two-sided degenerate (`κ = 0`) Killing horizon & commuting axial symmetry**. -/
+/-- Two-sided degenerate (`κ = 0`) Killing horizon property and commuting axial Killing symmetry of `distortedExtremalKerrMetric4 a₀ N q`. -/
 theorem isDegenerateKillingHorizon4_distortedExtremalKerr {a₀ : ℝ} (ha₀ : 0 < a₀)
     (N : ℕ) (q : ℕ → ℝ) :
     IsDegenerateKillingHorizon4 (distortedExtremalKerrMetric4 a₀ N q) horizonGeneratorVec4
@@ -553,24 +552,6 @@ lemma hasDerivAt_dekNum33_pole (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r : ℝ
       (-(4 * E ^ 2 * a₀ ^ 4 + 2 * E * Ei * a₀ ^ 4 + 2 * a₀ ^ 4 +
         8 * a₀ ^ 3 * r + 4 * a₀ ^ 2 * r ^ 2)) * hEEi
 
-private lemma conical_ratio_north_alg {N33 B EU EV y : ℝ}
-    (h1my2 : 1 - y ^ 2 ≠ 0) (hy1 : y - 1 ≠ 0) (hyp1 : 1 + y ≠ 0)
-    (hB : B ≠ 0) (hEU : EU ≠ 0) (hEV : EV ≠ 0) :
-    (N33 / (y - 1)) / (-((1 + y) * B ^ 2 * EV)) =
-      (N33 / (EU * B)) / ((1 - y ^ 2) ^ 2 * (B * EV / (EU * (1 - y ^ 2)))) := by
-  apply sub_eq_zero.mp
-  field_simp [h1my2, hy1, hyp1, hB, hEU, hEV]
-  ring
-
-private lemma conical_ratio_south_alg {N33 B EU EV y : ℝ}
-    (h1my2 : 1 - y ^ 2 ≠ 0) (hym1 : y - (-1) ≠ 0) (h1my : 1 - y ≠ 0)
-    (hB : B ≠ 0) (hEU : EU ≠ 0) (hEV : EV ≠ 0) :
-    (N33 / (y - (-1))) / ((1 - y) * B ^ 2 * EV) =
-      (N33 / (EU * B)) / ((1 - y ^ 2) ^ 2 * (B * EV / (EU * (1 - y ^ 2)))) := by
-  apply sub_eq_zero.mp
-  field_simp [h1my2, hym1, h1my, hB, hEU, hEV]
-  ring
-
 lemma dek_pole_entries_and_num33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (v r φ : ℝ) :
     let G := distortedExtremalKerrMetric4 a₀ N q
     G (mkVec4 v r 1 φ) 0 3 = 0 ∧
@@ -697,126 +678,47 @@ lemma dek_pole_entries_and_num33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (v r �
     rw [hAS, hCtS, hDtS]; ring
   exact ⟨hG03_N, hG13_N, hG33_N, hG03_S, hG13_S, hG33_S, hNum33_N, hNum33_S, hVN, hVS⟩
 
-/-- **Main Theorem 2(c) — Simultaneous North- and South-Pole regularity (zero conical deficit and
-zero NUT twist for arbitrary mixed even & odd multipoles)**. -/
-theorem distortedExtremalKerr_zero_conical_deficit {a₀ : ℝ} (_ha₀ : 0 < a₀)
-    (N : ℕ) (q : ℕ → ℝ) (v r φ : ℝ)
-    (hB_north : 0 < distortedExtremalKerrB a₀ N q r 1)
-    (hB_south : 0 < distortedExtremalKerrB a₀ N q r (-1)) :
-    let G := distortedExtremalKerrMetric4 a₀ N q
-    G (mkVec4 v r 1 φ) 0 3 = 0 ∧
-    G (mkVec4 v r 1 φ) 1 3 = 0 ∧
-    G (mkVec4 v r 1 φ) 3 3 = 0 ∧
-    G (mkVec4 v r (-1) φ) 0 3 = 0 ∧
-    G (mkVec4 v r (-1) φ) 1 3 = 0 ∧
-    G (mkVec4 v r (-1) φ) 3 3 = 0 ∧
-    Tendsto (fun y => G (mkVec4 v r y φ) 3 3 / ((1 - y ^ 2) ^ 2 * G (mkVec4 v r y φ) 2 2))
-      (𝓝[<] (1 : ℝ)) (𝓝 (1 : ℝ)) ∧
-    Tendsto (fun y => G (mkVec4 v r y φ) 3 3 / ((1 - y ^ 2) ^ 2 * G (mkVec4 v r y φ) 2 2))
-      (𝓝[>] (-1 : ℝ)) (𝓝 (1 : ℝ)) := by
-  obtain ⟨h03N, h13N, h33N, h03S, h13S, h33S, hNum33_N, hNum33_S, hVN, hVS⟩ :=
-    dek_pole_entries_and_num33 a₀ N q v r φ
-  obtain ⟨hNum33_hasDeriv_N, hNum33_hasDeriv_S⟩ := hasDerivAt_dekNum33_pole a₀ N q r
-  have hpair_y : ContDiff ℝ (⊤ : ℕ∞) (fun y : ℝ => (r, y)) :=
-    contDiff_const.prodMk contDiff_id
-  have hB_cont : Continuous (fun y : ℝ => distortedExtremalKerrB a₀ N q r y) :=
-    ((contDiff_distortedExtremalKerrB_2d a₀ N q).comp hpair_y).continuous
-  have hV_cont : Continuous (fun y : ℝ => weylPotentialV N q r y) :=
-    ((contDiff_weylPotentialV_2d N q).comp hpair_y).continuous
-  have hG33_22 : ∀ y : ℝ,
-      distortedExtremalKerrMetric4 a₀ N q (mkVec4 v r y φ) 3 3 =
-        dekNum33 a₀ N q r y /
-          (Real.exp (2 * weylPotentialU N q r y) * distortedExtremalKerrB a₀ N q r y) ∧
-      distortedExtremalKerrMetric4 a₀ N q (mkVec4 v r y φ) 2 2 =
-        distortedExtremalKerrB a₀ N q r y * Real.exp (2 * weylPotentialV N q r y) /
-          (Real.exp (2 * weylPotentialU N q r y) * (1 - y ^ 2)) := by
-    intro y
-    have hent := distortedExtremalKerrMetric4_entries a₀ N q (mkVec4 v r y φ)
-    exact ⟨hent.2.2.2.2.2.2.1, hent.2.2.2.2.2.1⟩
-  have hlim_N : Tendsto (fun y =>
-      distortedExtremalKerrMetric4 a₀ N q (mkVec4 v r y φ) 3 3 /
-        ((1 - y ^ 2) ^ 2 * distortedExtremalKerrMetric4 a₀ N q (mkVec4 v r y φ) 2 2))
-      (𝓝[<] (1 : ℝ)) (𝓝 (1 : ℝ)) := by
-    have hslope : Tendsto (slope (dekNum33 a₀ N q r) 1) (𝓝[<] (1 : ℝ))
-        (𝓝 (-2 * (distortedExtremalKerrB a₀ N q r 1) ^ 2)) :=
-      (hasDerivAt_iff_tendsto_slope.mp hNum33_hasDeriv_N).mono_left
-        (nhdsWithin_mono 1 fun y hy => ne_of_lt hy)
-    have hden_cont : ContinuousAt
-        (fun y : ℝ => -((1 + y) * (distortedExtremalKerrB a₀ N q r y) ^ 2 *
-          Real.exp (2 * weylPotentialV N q r y))) 1 := by
-      fun_prop
-    have hden_ne : -((1 + (1 : ℝ)) * (distortedExtremalKerrB a₀ N q r 1) ^ 2 *
-        Real.exp (2 * weylPotentialV N q r 1)) ≠ 0 := by
-      rw [hVN, mul_zero, Real.exp_zero, mul_one]
-      have hB2 : 0 < (distortedExtremalKerrB a₀ N q r 1) ^ 2 := sq_pos_of_pos hB_north
-      linarith
-    have hquot : Tendsto (fun y : ℝ => slope (dekNum33 a₀ N q r) 1 y /
-        (-((1 + y) * (distortedExtremalKerrB a₀ N q r y) ^ 2 *
-          Real.exp (2 * weylPotentialV N q r y))))
-        (𝓝[<] (1 : ℝ)) (𝓝 (1 : ℝ)) := by
-      have h := hslope.div (hden_cont.tendsto.mono_left nhdsWithin_le_nhds) hden_ne
-      have hval : (-2 * (distortedExtremalKerrB a₀ N q r 1) ^ 2) /
-          (-((1 + (1 : ℝ)) * (distortedExtremalKerrB a₀ N q r 1) ^ 2 *
-            Real.exp (2 * weylPotentialV N q r 1))) = 1 := by
-        rw [hVN, mul_zero, Real.exp_zero]
-        have hBne : distortedExtremalKerrB a₀ N q r 1 ≠ 0 := ne_of_gt hB_north
-        apply sub_eq_zero.mp
-        field_simp [hBne]
-        ring
-      rwa [hval] at h
-    refine hquot.congr' ?_
-    have hB_ev : ∀ᶠ y in 𝓝[<] (1 : ℝ), 0 < distortedExtremalKerrB a₀ N q r y :=
-      nhdsWithin_le_nhds ((isOpen_lt continuous_const hB_cont).mem_nhds hB_north)
-    have hIoo_ev : ∀ᶠ y in 𝓝[<] (1 : ℝ), y ∈ Ioo (-1 : ℝ) 1 :=
-      eventually_nhdsWithin_iff.mpr
-        (Filter.Eventually.mono (Ioi_mem_nhds (by norm_num : (-1 : ℝ) < 1))
-          fun y hy1 hy2 => ⟨hy1, hy2⟩)
-    filter_upwards [hB_ev, hIoo_ev] with y hBy hy
-    rw [(hG33_22 y).1, (hG33_22 y).2, slope_def_field, hNum33_N, sub_zero]
-    exact conical_ratio_north_alg (by nlinarith [hy.1, hy.2]) (by linarith [hy.2])
-      (by linarith [hy.1]) (ne_of_gt hBy) (Real.exp_ne_zero _) (Real.exp_ne_zero _)
-  have hlim_S : Tendsto (fun y =>
-      distortedExtremalKerrMetric4 a₀ N q (mkVec4 v r y φ) 3 3 /
-        ((1 - y ^ 2) ^ 2 * distortedExtremalKerrMetric4 a₀ N q (mkVec4 v r y φ) 2 2))
-      (𝓝[>] (-1 : ℝ)) (𝓝 (1 : ℝ)) := by
-    have hslope : Tendsto (slope (dekNum33 a₀ N q r) (-1)) (𝓝[>] (-1 : ℝ))
-        (𝓝 (2 * (distortedExtremalKerrB a₀ N q r (-1)) ^ 2)) :=
-      (hasDerivAt_iff_tendsto_slope.mp hNum33_hasDeriv_S).mono_left
-        (nhdsWithin_mono (-1) fun y hy => ne_of_gt hy)
-    have hden_cont : ContinuousAt
-        (fun y : ℝ => (1 - y) * (distortedExtremalKerrB a₀ N q r y) ^ 2 *
-          Real.exp (2 * weylPotentialV N q r y)) (-1) := by
-      fun_prop
-    have hden_ne : (1 - (-1 : ℝ)) * (distortedExtremalKerrB a₀ N q r (-1)) ^ 2 *
-        Real.exp (2 * weylPotentialV N q r (-1)) ≠ 0 := by
-      rw [hVS, mul_zero, Real.exp_zero, mul_one]
-      have hB2 : 0 < (distortedExtremalKerrB a₀ N q r (-1)) ^ 2 := sq_pos_of_pos hB_south
-      linarith
-    have hquot : Tendsto (fun y : ℝ => slope (dekNum33 a₀ N q r) (-1) y /
-        ((1 - y) * (distortedExtremalKerrB a₀ N q r y) ^ 2 *
-          Real.exp (2 * weylPotentialV N q r y)))
-        (𝓝[>] (-1 : ℝ)) (𝓝 (1 : ℝ)) := by
-      have h := hslope.div (hden_cont.tendsto.mono_left nhdsWithin_le_nhds) hden_ne
-      have hval : (2 * (distortedExtremalKerrB a₀ N q r (-1)) ^ 2) /
-          ((1 - (-1 : ℝ)) * (distortedExtremalKerrB a₀ N q r (-1)) ^ 2 *
-            Real.exp (2 * weylPotentialV N q r (-1))) = 1 := by
-        rw [hVS, mul_zero, Real.exp_zero]
-        have hBne : distortedExtremalKerrB a₀ N q r (-1) ≠ 0 := ne_of_gt hB_south
-        apply sub_eq_zero.mp
-        field_simp [hBne]
-        ring
-      rwa [hval] at h
-    refine hquot.congr' ?_
-    have hB_ev : ∀ᶠ y in 𝓝[>] (-1 : ℝ), 0 < distortedExtremalKerrB a₀ N q r y :=
-      nhdsWithin_le_nhds ((isOpen_lt continuous_const hB_cont).mem_nhds hB_south)
-    have hIoo_ev : ∀ᶠ y in 𝓝[>] (-1 : ℝ), y ∈ Ioo (-1 : ℝ) 1 :=
-      eventually_nhdsWithin_iff.mpr
-        (Filter.Eventually.mono (Iio_mem_nhds (by norm_num : (-1 : ℝ) < 1))
-          fun y hy2 hy1 => ⟨hy1, hy2⟩)
-    filter_upwards [hB_ev, hIoo_ev] with y hBy hy
-    rw [(hG33_22 y).1, (hG33_22 y).2, slope_def_field, hNum33_S, sub_zero]
-    exact conical_ratio_south_alg (by nlinarith [hy.1, hy.2]) (by linarith [hy.1])
-      (by linarith [hy.2]) (ne_of_gt hBy) (Real.exp_ne_zero _) (Real.exp_ne_zero _)
-  exact ⟨h03N, h13N, h33N, h03S, h13S, h33S, hlim_N, hlim_S⟩
+
+/-- Single-multipole specialization `q_single m := if m = n then c else 0` (`n ≥ 2`) of the
+Weyl–Ernst potentials `(U, Φ, Σ, V)`. -/
+lemma weylPotentials_single_multipole {n : ℕ} (hn : 2 ≤ n) (c r y : ℝ) :
+    let q_single : ℕ → ℝ := fun m => if m = n then c else 0
+    weylPotentialU n q_single r y = r ^ n * (c * legendreP n y) ∧
+    weylPotentialPhi n q_single r y = r ^ n * (c * legendreP (n - 1) y) ∧
+    weylPotentialSigma n q_single r y =
+      r ^ n * (c * (y * legendreP (n - 1) y - legendreP (n - 2) y)) ∧
+    weylPotentialV n q_single r y =
+      r ^ n * (r ^ n * (((n : ℝ) * (n : ℝ) / ((n : ℝ) + (n : ℝ))) * c * c *
+        (legendreP n y * legendreP n y - legendreP (n - 1) y * legendreP (n - 1) y))) := by
+  dsimp only
+  have hn_mem : n ∈ Finset.Icc 2 n := Finset.mem_Icc.mpr ⟨hn, le_refl n⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · unfold weylPotentialU
+    rw [Finset.sum_eq_single n]
+    · simp; ring
+    · intro m _ hmn; simp [hmn]
+    · intro hnot; exact False.elim (hnot hn_mem)
+  · unfold weylPotentialPhi
+    rw [Finset.sum_eq_single n]
+    · simp; ring
+    · intro m _ hmn; simp [hmn]
+    · intro hnot; exact False.elim (hnot hn_mem)
+  · unfold weylPotentialSigma
+    rw [Finset.sum_eq_single n]
+    · simp; ring
+    · intro m _ hmn; simp [hmn]
+    · intro hnot; exact False.elim (hnot hn_mem)
+  · unfold weylPotentialV
+    rw [Finset.sum_eq_single n]
+    · rw [Finset.sum_eq_single n]
+      · simp only [↓reduceIte]
+        have hpow : r ^ (n + n) = r ^ n * r ^ n := pow_add r n n
+        rw [hpow]; ring
+      · intro k _ hkn; simp [hkn]
+      · intro hnot; exact False.elim (hnot hn_mem)
+    · intro m _ hmn
+      refine Finset.sum_eq_zero fun k _ => ?_
+      simp [hmn]
+    · intro hnot; exact False.elim (hnot hn_mem)
 
 end TruthMines.BlackHoleUniqueness

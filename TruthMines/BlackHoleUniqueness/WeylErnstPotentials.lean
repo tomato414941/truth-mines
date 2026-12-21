@@ -7,7 +7,6 @@ public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.Tactic.LinearCombination
 public import TruthMines.BlackHoleUniqueness.Calculus4
 public import TruthMines.BlackHoleUniqueness.LegendrePoly
-public import TruthMines.BlackHoleUniqueness.TransverseSpectrum
 
 /-!
 # Multipole Weyl–Ernst potentials, first-order PDE system, and Ernst polynomial identities
@@ -21,10 +20,7 @@ even and odd multipoles simultaneously):
    `(U, Φ, Σ, V)`.
 2. The 6 exact first-order Weyl–Ernst potential PDEs + axisymmetric Laplace PDE for `U`, derived
    directly from `LegendrePoly.lean`.
-3. The exact spin-2 Legendre polynomial identity relating the linearized `n`-th multipole horizon
-   distortion `4 y P_{n-1} + 4(y P_{n-1} - P_{n-2}) - 2(1 + y²) P_n` to
-   `-(2 / (n(n - 1))) (1 - y²) w_n(y)` (`w_n(y) = (1 - y²) P_n''(y)`).
-4. The algebraic Cauchy–Riemann twist, complex Ernst, and Weyl quadrature polynomial identities.
+3. The algebraic Cauchy–Riemann twist, complex Ernst, and Weyl quadrature polynomial identities.
 -/
 
 @[expose] public section
@@ -41,9 +37,6 @@ namespace TruthMines.BlackHoleUniqueness
 /-- Smooth entire slope function `expSlope z = (e^z - 1) / z` (equal to `1` at `z = 0`). -/
 def expSlope (z : ℝ) : ℝ :=
   dslope Real.exp 0 z
-
-@[simp] lemma expSlope_zero : expSlope 0 = 1 := by
-  simp [expSlope, dslope_same, Real.deriv_exp]
 
 lemma mul_expSlope (z : ℝ) : z * expSlope z = Real.exp z - 1 := by
   have h := sub_smul_dslope Real.exp 0 z
@@ -689,62 +682,6 @@ theorem weylPotential_pde_U_laplace (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) :
     _ = -(r ^ 2 * (q n * ((n : ℝ) * ((n : ℝ) - 1) * r ^ (n - 2)) * legendreP n y) +
           2 * r * (q n * ((n : ℝ) * r ^ (n - 1)) * legendreP n y)) +
         2 * y * (q n * r ^ n * deriv (legendreP n) y) := by rw [hstep]; ring
-
-/-- Exact spin-2 Legendre polynomial identity for all `n ≥ 2`:
-`4 y P_{n-1}(y) + 4(y P_{n-1}(y) - P_{n-2}(y)) - 2(1 + y²) P_n(y) = -(2 / (n(n - 1))) (1 - y²) w_n(y)`
-where `w_n(y) = spin2LegendreMode n y = (1 - y²) P_n''(y)`. -/
-theorem legendreP_weyl_spin2_identity {n : ℕ} (hn : 2 ≤ n) (y : ℝ) :
-    4 * y * legendreP (n - 1) y + 4 * (y * legendreP (n - 1) y - legendreP (n - 2) y) -
-      2 * (1 + y ^ 2) * legendreP n y =
-    -(2 / ((n : ℝ) * ((n : ℝ) - 1))) * (1 - y ^ 2) * spin2LegendreMode n y := by
-  obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = m + 2 := ⟨n - 2, by omega⟩
-  have hm1 : ((m : ℝ) + 1) ≠ 0 := by positivity
-  have hm2 : ((m : ℝ) + 2) ≠ 0 := by positivity
-  have hcast : ((m + 2 : ℕ) : ℝ) = (m : ℝ) + 2 := by push_cast; ring
-  have hsub1 : m + 2 - 1 = m + 1 := by omega
-  have hsub2 : m + 2 - 2 = m := by omega
-  rw [hsub1, hsub2, hcast]
-  have hbon := congr_arg (Polynomial.eval y) (legendrePoly_bonnet m)
-  simp only [eval_mul, eval_sub, eval_C, eval_X] at hbon
-  change ((m : ℝ) + 2) * legendreP (m + 2) y =
-    (2 * (m : ℝ) + 3) * y * legendreP (m + 1) y - ((m : ℝ) + 1) * legendreP m y at hbon
-  have hPm : legendreP m y =
-      ((2 * (m : ℝ) + 3) * y * legendreP (m + 1) y - ((m : ℝ) + 2) * legendreP (m + 2) y) /
-        ((m : ℝ) + 1) := by
-    field_simp [hm1]; linarith
-  have hd1 := one_sub_sq_mul_deriv_legendreP_succ (m + 1) y
-  have hcast1 : ((m + 1 : ℕ) : ℝ) + 1 = (m : ℝ) + 2 := by push_cast; ring
-  rw [hcast1] at hd1
-  have hPm1 : legendreP (m + 1) y =
-      y * legendreP (m + 2) y + (1 - y ^ 2) * deriv (legendreP (m + 2)) y / ((m : ℝ) + 2) := by
-    field_simp [hm2]; linarith
-  have hode := legendreP_ode_eval (m + 2) y
-  rw [hcast] at hode
-  have h2yd : 2 * y * deriv (legendreP (m + 2)) y =
-      (1 - y ^ 2) * deriv (deriv (legendreP (m + 2))) y +
-        ((m : ℝ) + 2) * ((m : ℝ) + 3) * legendreP (m + 2) y := by
-    linarith
-  unfold spin2LegendreMode
-  rw [hPm, hPm1]
-  have hkey : ((m : ℝ) + 2) * ((m : ℝ) + 1) *
-      (4 * y * (y * legendreP (m + 2) y +
-          (1 - y ^ 2) * deriv (legendreP (m + 2)) y / ((m : ℝ) + 2)) +
-       4 * (y * (y * legendreP (m + 2) y +
-          (1 - y ^ 2) * deriv (legendreP (m + 2)) y / ((m : ℝ) + 2)) -
-          ((2 * (m : ℝ) + 3) * y *
-            (y * legendreP (m + 2) y +
-              (1 - y ^ 2) * deriv (legendreP (m + 2)) y / ((m : ℝ) + 2)) -
-            ((m : ℝ) + 2) * legendreP (m + 2) y) / ((m : ℝ) + 1)) -
-       2 * (1 + y ^ 2) * legendreP (m + 2) y) =
-      -2 * (1 - y ^ 2) * ((1 - y ^ 2) * deriv (deriv (legendreP (m + 2))) y) := by
-    field_simp [hm1, hm2]
-    linear_combination -2 * (1 - y ^ 2) * h2yd
-  have hprod : ((m : ℝ) + 2) * ((m : ℝ) + 1) ≠ 0 := mul_ne_zero hm2 hm1
-  have hsub_m : ((m : ℝ) + 2) - 1 = (m : ℝ) + 1 := by ring
-  rw [hsub_m]
-  apply mul_left_cancel₀ hprod
-  rw [hkey]
-  field_simp [hm1, hm2]
 
 /-! ### 4. Algebraic Cauchy–Riemann twist, complex Ernst, and Weyl quadrature identities -/
 

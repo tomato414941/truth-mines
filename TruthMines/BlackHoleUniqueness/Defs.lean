@@ -10,9 +10,9 @@ public import Mathlib.LinearAlgebra.Matrix.Symmetric
 /-!
 # Four-dimensional Lorentzian Einstein vacuum geometry and degenerate Killing horizons
 
-Core 4D coordinate-geometric definitions on `ℝ⁴` (`Vec4 := EuclideanSpace ℝ (Fin 4)`) for the
-all-order non-axisymmetric transverse spectral classification and universal infinite-multipole
-pure-vacuum realization across the 4D extremal Kerr Killing horizon:
+Core 4D coordinate-geometric definitions on `ℝ⁴` (`Vec4 := EuclideanSpace ℝ (Fin 4)`) for
+two-sided `C^∞(S²)` pure-vacuum (`Ric(g) = 0`, `Λ = 0`) finite-multipole deformations `(q₂, …, q_N)`
+and unmarked local non-isometry across the 4D extremal Kerr Killing horizon:
 
 * Exact 4D Lorentzian signature `(-, +, +, +)` metrics (`IsLorentzianMetric4`), Levi-Civita
   Christoffel symbols (`christoffel4`), Riemann curvature (`riemann4`), Ricci curvature (`ricci4`),

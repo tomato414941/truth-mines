@@ -578,14 +578,6 @@ lemma contDiff_weylPotentialSigma_2d (N : ℕ) (q : ℕ → ℝ) :
   rw [heq]
   exact (contDiff_fst.pow 2).mul (contDiff_weylReducedSigma N q)
 
-lemma contDiff_weylPotentialV_2d (N : ℕ) (q : ℕ → ℝ) :
-    ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => weylPotentialV N q p.1 p.2) := by
-  have heq : (fun p : ℝ × ℝ => weylPotentialV N q p.1 p.2) =
-      fun p : ℝ × ℝ => p.1 ^ 4 * weylReducedV N q p.1 p.2 := by
-    ext p; exact weylPotentialV_eq_r_pow4_mul N q p.1 p.2
-  rw [heq]
-  exact (contDiff_fst.pow 4).mul (contDiff_weylReducedV N q)
-
 lemma contDiff_distortedExtremalKerrB_2d (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
     ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => distortedExtremalKerrB a₀ N q p.1 p.2) := by
   unfold distortedExtremalKerrB

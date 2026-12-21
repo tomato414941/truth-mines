@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.BlackHoleUniqueness.DistortedExtremalKerrJets
+public import TruthMines.BlackHoleUniqueness.DistortedExtremalKerrCollar
 public import TruthMines.BlackHoleUniqueness.PolarCharts4
 
 /-!
@@ -25,8 +25,7 @@ Completes two foundational geometric bridges for `distortedExtremalKerrMetric4 a
    `(v, r, y, φ) ↦ (v, r + r^{n+1} α_n(y), y, φ + r^n β_n(y))` fixing `{r = 0}` pointwise with
    identity Jacobian on `{r = 0}`, proving that for every `a₀ > 0`, `n ≥ 2`, and `c ∈ ℝ`, the
    pulled-back exact vacuum metric `pullbackSym2_4 (dekToGaussianNull4 n c) G_DEK` matches the
-   4D linearized NHEK spin-2 eigenmode `nhekSpin2EigenPert4 a₀ n (-2c / (n(n-1))) 0` across **all
-   16 tensor components `(μ, ν) ∈ Fin 4 × Fin 4`** simultaneously at boost-homogeneous radial order
+   4D linearized NHEK spin-2 eigenmode `nhekSpin2EigenPert4 a₀ n (-2c / (n(n-1))) 0` across all 16 tensor components `(μ, ν) ∈ Fin 4 × Fin 4` simultaneously at boost-homogeneous radial order
    `nhekRadialPow n (nhekWeight μ + nhekWeight ν) r = r^{n + w(μ) + w(ν)}`.
 -/
 
@@ -39,8 +38,10 @@ open scoped ContDiff
 
 namespace TruthMines.BlackHoleUniqueness
 
-@[fun_prop]
-lemma continuous_expSlope : Continuous expSlope :=
+@[simp] lemma expSlope_zero : expSlope 0 = 1 := by
+  simp [expSlope, dslope_same, Real.deriv_exp]
+
+@[fun_prop] lemma continuous_expSlope : Continuous expSlope :=
   contDiff_expSlope.continuous
 
 /-! ### 1. Pole positivity of `dekBs`, Hadamard division of `dekF03, dekF13, dekF33`, and `dekConeDelta` -/
@@ -204,7 +205,7 @@ lemma dekConeDelta_pole_zero (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r : ℝ) 
   rw [hq1, hq2, hv1, hv2]
   exact ⟨by ring, by ring⟩
 
-/-- Universal `AxisymPolarData4` record for `distortedExtremalKerrMetric4 a₀ N q`. -/
+/-- `AxisymPolarData4` record for `distortedExtremalKerrMetric4 a₀ N q`. -/
 def distortedExtremalKerrPolarData4 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) : AxisymPolarData4 where
   F00 := fun r y => dekF00 a₀ N q r y / dekDen a₀ N q r y
   F01 := fun r y => dekF01 a₀ N q r y / dekDen a₀ N q r y
@@ -419,7 +420,7 @@ private lemma contDiffOn_div_dekDen {a₀ : ℝ} {N : ℕ} {q : ℕ → ℝ} {S 
   hN.contDiffOn.div (contDiff_dekDen a₀ N q).contDiffOn hden
 
 set_option maxHeartbeats 800000 in
-/-- **Main Theorem 2(c') — Smooth Two-Chart `S²` Polar Horizon Extension Across Both Poles `y = ±1`**:
+/-- Two-chart `S²` stereographic polar extension of `distortedExtremalKerrMetric4 a₀ N q` across both poles `y = ±1`:
 For every `a₀ > 0`, `N : ℕ`, and multipole sequence `q : ℕ → ℝ`, there exists `r_star > 0` such
 that on the entire two-sided open 4D polar collar `Ω_pol = {z ∈ ℝ⁴ | |z 1| < r_star}` (`(X, Y) ∈ ℝ²`
 unrestricted, covering `(X, Y) = (0, 0)` corresponding to `y = +1` for `isNorth = true` and
@@ -2244,7 +2245,7 @@ lemma dekSingleUnpulledLim_add_dekKerrGaugeLim_eq_nhekSpin2EigenPert4
     field_simp [h1my2, hy2m1, hy2p1, h1py2, hn_ne, hnm1, hnp1, hnp2]
     ring
 
-/-- **Main Theorem 2(d') — All-16-Component Gaussian-Null Spin-2 Eigenmode Realization**:
+/-- All-16-component Gaussian-null electric spin-2 leading-difference realization for single-multipole deformations:
 For every horizon scale `a₀ > 0`, multipole order `n ≥ 2`, and amplitude `c ∈ ℝ`:
 1. `dekToGaussianNull4 n c` is globally `C^∞(ℝ⁴)`, fixes `{r = 0}` pointwise, and has identity
    Jacobian (`jacobianMat4 = 1`) at every point of `{r = 0}`.
@@ -2254,7 +2255,7 @@ For every horizon scale `a₀ > 0`, multipole order `n ≥ 2`, and amplitude `c 
    back `distortedExtremalKerrMetric4 a₀ n q_single` (`q_single m := if m = n then c else 0`) to a
    `C^∞` 4D Lorentzian pure-vacuum (`SatisfiesEinsteinVacuum4`) spacetime `G_GN` admitting
    `nhekHorizon4` as a degenerate (`κ = 0`) Killing horizon.
-3. Across **all 16 tensor components `(μ, ν) ∈ Fin 4 × Fin 4`** simultaneously, at every horizon
+3. Across all 16 tensor components `(μ, ν) ∈ Fin 4 × Fin 4` simultaneously, at every horizon
    point `(v, 0, y, φ)` (`|y| < 1`), the boost-homogeneous transverse difference
    `((G_GN(v, r, y, φ) - extremalKerrMetric4 a₀ (v, r, y, φ)) μ ν) / r^{n + w(μ) + w(ν)}` converges
    as `r → 0` (`r ≠ 0`) to the exact `(μ, ν)` coefficient of the 4D NHEK spin-2 vacuum eigenmode

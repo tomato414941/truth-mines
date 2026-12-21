@@ -6,11 +6,10 @@ public import TruthMines.BlackHoleUniqueness.DistortedExtremalKerrPolarCharts
 /-!
 # Pairwise Non-Analytic Marked Killing-Horizon Non-Isometry of Distorted Extremal Kerr
 
-Completes Part II of `TruthMines.BlackHoleUniqueness` by proving
-`distortedExtremalKerr_not_marked_isometric` using purely smooth (`C^∞`, non-analytic) finite-order
+Proves `distortedExtremalKerr_not_marked_isometric` using purely smooth (`C^∞`, non-analytic) finite-order
 differential invariants of the marked Killing pair `(∂_v, ∂_φ)`:
 
-1. **Universal Weyl–Papapetrou Killing Gram determinant (`dek_killing_gram_det`)**:
+1. **Weyl–Papapetrou Killing Gram determinant (`dek_killing_gram_det`)**:
    Everywhere on `distortedExtremalKerrDomain4 a₀ N q`,
    `G_{00} G_{33} - G_{03}² = -4 a₀⁴ r² (1 - y²)` independently of all multipoles `q₂, …, q_N`.
 2. **Horizon locking and oriented Jacobian fixing**:
@@ -22,8 +21,7 @@ differential invariants of the marked Killing pair `(∂_v, ∂_φ)`:
    At the first differing multipole `m = min {n ∈ [2, N] | q_n ≠ q'_n}`, smooth 2D segment
    factorization of `(r² (1 - y²), G_{33}, G_{03} / r)` forces `(dekNonIsomPoly m).eval y₁ = 0` at
    every off-equatorial horizon point `y₁` near `x₀ 2`, contradicting `(dekNonIsomPoly m)'(1) =
-   2m + 4 > 0` (finitely many roots in `ℝ`). Zero real-analyticity of `ψ` or of the spacetime is
-   assumed.
+   2m + 4 > 0` (finitely many roots in `ℝ`). No real-analyticity of `ψ` or of the spacetime is assumed.
 -/
 
 @[expose] public section
@@ -1002,7 +1000,7 @@ private lemma marked_isometry_horizon_point_props {a₀ : ℝ} (ha₀ : 0 < a₀
   exact ⟨hr'0, hy_eq, hJ11⟩
 
 set_option maxHeartbeats 800000 in
-/-- **Main Theorem 2(e) — Pairwise non-analytic local marked non-isometry of horizon germs**:
+/-- Pairwise smooth local marked non-isometry of horizon germs differing on `Icc 2 N`:
 For every `a₀ > 0`, `N ≥ 2`, distinct multipole sequences `q, q' : ℕ → ℝ` (`∃ n ∈ Icc 2 N, q n ≠ q' n`),
 any horizon point `x₀ ∈ nhekHorizon4`, any open neighborhood
 `U₁ ⊆ distortedExtremalKerrDomain4 a₀ N q` of `x₀`, any open set

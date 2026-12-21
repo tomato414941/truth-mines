@@ -152,36 +152,6 @@ lemma legendrePoly_ode_deriv1 (n : ℕ) :
   simp only [map_sub, map_add, map_mul, map_natCast, map_one, map_ofNat] at hd ⊢
   linear_combination hd
 
-/-- Second derivative of the Legendre differential equation in `ℝ[X]`:
-`(1 - X²) P_n'''' - 6 X P_n''' + (n(n + 1) - 6) P_n'' = 0`. -/
-lemma legendrePoly_ode_deriv2 (n : ℕ) :
-    (1 - X ^ 2) * (legendrePoly n).derivative.derivative.derivative.derivative -
-      C 6 * X * (legendrePoly n).derivative.derivative.derivative +
-      C ((n : ℝ) * ((n : ℝ) + 1) - 6) * (legendrePoly n).derivative.derivative = 0 := by
-  have hd := congr_arg Polynomial.derivative (legendrePoly_ode_deriv1 n)
-  simp only [derivative_add, derivative_sub, derivative_mul, derivative_one, derivative_X_pow,
-    Nat.cast_ofNat, zero_sub, derivative_C, derivative_X, zero_mul, zero_add, mul_one,
-    derivative_zero, show (2 : ℕ) - 1 = 1 from rfl, pow_one] at hd
-  simp only [map_sub, map_add, map_mul, map_natCast, map_one, map_ofNat] at hd ⊢
-  linear_combination hd
-
-/-- Spin-2 polynomial `W_n(X) = (1 - X²) P_n''(X) ∈ ℝ[X]` satisfies the cleared-denominator
-spin-2 horizon eigenmode equation `-((1 - X²) W_n')' + (4 - n(n + 1)(1 - X²)) P_n'' = 0`. -/
-def spin2LegendrePoly (n : ℕ) : Polynomial ℝ :=
-  (1 - X ^ 2) * (legendrePoly n).derivative.derivative
-
-theorem spin2LegendrePoly_ode (n : ℕ) :
-    - ((1 - X ^ 2) * (spin2LegendrePoly n).derivative).derivative +
-      (C 4 - C ((n : ℝ) * ((n : ℝ) + 1)) * (1 - X ^ 2)) *
-        (legendrePoly n).derivative.derivative = 0 := by
-  unfold spin2LegendrePoly
-  simp only [derivative_add, derivative_mul, derivative_sub, derivative_neg, derivative_one,
-    derivative_X_pow, Nat.cast_ofNat, zero_sub, derivative_C, derivative_X, zero_mul, zero_add,
-    mul_one, show (2 : ℕ) - 1 = 1 from rfl, pow_one]
-  have hd2 := legendrePoly_ode_deriv2 n
-  simp only [map_sub, map_add, map_mul, map_natCast, map_one, map_ofNat] at hd2 ⊢
-  linear_combination -(1 - X ^ 2) * hd2
-
 /-! ### Real evaluation, calculus, endpoint values, and spin-2 / multipole identities -/
 
 lemma contDiff_eval_poly {k : WithTop ℕ∞} (p : Polynomial ℝ) :
@@ -268,111 +238,7 @@ lemma deriv_legendreP_one (n : ℕ) :
   rw [hp1] at hode
   linarith
 
-lemma deriv2_legendreP_one (n : ℕ) :
-    deriv (deriv (legendreP n)) 1 =
-      ((n : ℝ) - 1) * (n : ℝ) * ((n : ℝ) + 1) * ((n : ℝ) + 2) / 8 := by
-  rw [deriv2_legendreP]
-  have hode1 := congr_arg (Polynomial.eval 1) (legendrePoly_ode_deriv1 n)
-  simp only [eval_add, eval_sub, eval_mul, eval_one, eval_pow, eval_X, eval_C, eval_zero,
-    one_pow, sub_self, zero_mul] at hode1
-  have hdp1 : (legendrePoly n).derivative.eval 1 = (n : ℝ) * ((n : ℝ) + 1) / 2 := by
-    rw [← deriv_legendreP_one n, deriv_legendreP]
-  rw [hdp1] at hode1
-  linarith
-
-/-- Real spin-2 horizon eigenmode `w_n(y) = (1 - y²) P_n''(y)` on `[-1, 1]`. -/
-def spin2LegendreMode (n : ℕ) (y : ℝ) : ℝ :=
-  (1 - y ^ 2) * deriv (deriv (legendreP n)) y
-
-lemma spin2LegendreMode_eq_eval (n : ℕ) (y : ℝ) :
-    spin2LegendreMode n y = (spin2LegendrePoly n).eval y := by
-  simp [spin2LegendreMode, spin2LegendrePoly, deriv2_legendreP]
-
-lemma contDiff_spin2LegendreMode {k : WithTop ℕ∞} (n : ℕ) :
-    ContDiff ℝ k (spin2LegendreMode n) := by
-  have hfn : spin2LegendreMode n = fun y => (spin2LegendrePoly n).eval y :=
-    funext (spin2LegendreMode_eq_eval n)
-  rw [hfn]
-  exact contDiff_eval_poly (spin2LegendrePoly n)
-
-@[simp] lemma spin2LegendreMode_one (n : ℕ) : spin2LegendreMode n 1 = 0 := by
-  simp [spin2LegendreMode]
-
-@[simp] lemma spin2LegendreMode_neg_one (n : ℕ) : spin2LegendreMode n (-1) = 0 := by
-  simp [spin2LegendreMode]
-
-/-- Exact spin-2 Sturm–Liouville ODE on `(-1, 1)`:
-`-((1 - y²) w_n'(y))' + (4 / (1 - y²) - n(n + 1)) w_n(y) = 0`. -/
-theorem spin2LegendreMode_ode (n : ℕ) {y : ℝ} (hy : 1 - y ^ 2 ≠ 0) :
-    - deriv (fun t => (1 - t ^ 2) * deriv (spin2LegendreMode n) t) y +
-      (4 / (1 - y ^ 2) - (n : ℝ) * ((n : ℝ) + 1)) * spin2LegendreMode n y = 0 := by
-  have hfn1 : deriv (spin2LegendreMode n) = fun t => (spin2LegendrePoly n).derivative.eval t := by
-    ext t
-    have h0 : spin2LegendreMode n = fun s => (spin2LegendrePoly n).eval s :=
-      funext (spin2LegendreMode_eq_eval n)
-    rw [h0]
-    exact ((spin2LegendrePoly n).hasDerivAt t).deriv
-  have hfn2 : (fun t => (1 - t ^ 2) * deriv (spin2LegendreMode n) t) =
-      fun t => (((1 - X ^ 2) * (spin2LegendrePoly n).derivative).eval t) := by
-    ext t; simp [hfn1]
-  have hd_poly : deriv (fun t => (((1 - X ^ 2) * (spin2LegendrePoly n).derivative).eval t)) y =
-      ((1 - X ^ 2) * (spin2LegendrePoly n).derivative).derivative.eval y :=
-    (((1 - X ^ 2) * (spin2LegendrePoly n).derivative).hasDerivAt y).deriv
-  rw [hfn2, hd_poly]
-  have hp := congr_arg (Polynomial.eval y) (spin2LegendrePoly_ode n)
-  simp only [eval_add, eval_neg, eval_mul, eval_sub, eval_C, eval_one, eval_pow, eval_X,
-    eval_zero] at hp
-  unfold spin2LegendreMode
-  rw [deriv2_legendreP]
-  have hrew : (4 / (1 - y ^ 2) - (n : ℝ) * ((n : ℝ) + 1)) * ((1 - y ^ 2) *
-        (legendrePoly n).derivative.derivative.eval y) =
-      (4 - (n : ℝ) * ((n : ℝ) + 1) * (1 - y ^ 2)) *
-        (legendrePoly n).derivative.derivative.eval y := by
-    field_simp [hy]
-  rw [hrew]
-  exact hp
-
-/-- For every `n ≥ 2`, `spin2LegendreMode n` is strictly positive at some interior point
-`y₀ ∈ (-1, 1)`. -/
-lemma spin2LegendreMode_exists_pos_on_Ioo {n : ℕ} (hn : 2 ≤ n) :
-    ∃ y₀ ∈ Ioo (-1 : ℝ) 1, 0 < spin2LegendreMode n y₀ := by
-  have hpos1 : 0 < deriv (deriv (legendreP n)) 1 := by
-    rw [deriv2_legendreP_one]
-    have hn_real : (2 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-    have h1 : 0 < (n : ℝ) - 1 := by linarith
-    have h2 : 0 < (n : ℝ) := by linarith
-    have h3 : 0 < (n : ℝ) + 1 := by linarith
-    have h4 : 0 < (n : ℝ) + 2 := by linarith
-    positivity
-  have hcont : Continuous (deriv (deriv (legendreP n))) := by
-    have hfn : deriv (deriv (legendreP n)) =
-        fun t => (legendrePoly n).derivative.derivative.eval t :=
-      funext (deriv2_legendreP n)
-    rw [hfn]
-    exact (contDiff_eval_poly (k := (⊤ : ℕ∞)) (legendrePoly n).derivative.derivative).continuous
-  rcases Metric.continuousAt_iff.mp hcont.continuousAt
-      (deriv (deriv (legendreP n)) 1 / 2) (by linarith) with ⟨δ, hδ_pos, hδ⟩
-  let y₀ : ℝ := max 0 (1 - δ / 2)
-  have hy₀_mem : y₀ ∈ Ioo (-1 : ℝ) 1 := by
-    refine ⟨?_, ?_⟩
-    · have : (0 : ℝ) ≤ y₀ := le_max_left 0 _
-      linarith
-    · exact max_lt (by norm_num) (by linarith)
-  have hdist : dist y₀ 1 < δ := by
-    rw [Real.dist_eq, abs_of_neg (by linarith [hy₀_mem.2])]
-    have : 1 - δ / 2 ≤ y₀ := le_max_right 0 _
-    linarith
-  have hy₀_val : 0 < deriv (deriv (legendreP n)) y₀ := by
-    have hclose := hδ hdist
-    rw [Real.dist_eq] at hclose
-    linarith [(abs_lt.mp hclose).1]
-  refine ⟨y₀, hy₀_mem, ?_⟩
-  unfold spin2LegendreMode
-  have h1y : 0 < 1 - y₀ ^ 2 := by
-    nlinarith [hy₀_mem.1, hy₀_mem.2]
-  exact mul_pos h1y hy₀_val
-
-/-! ### Pointwise Legendre identities for Part II multipole Weyl–Ernst potentials -/
+/-! ### Pointwise Legendre identities for multipole Weyl–Ernst potentials -/
 
 lemma legendreP_ode_eval (n : ℕ) (y : ℝ) :
     (1 - y ^ 2) * deriv (deriv (legendreP n)) y - 2 * y * deriv (legendreP n) y +

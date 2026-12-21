@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import TruthMines.BlackHoleUniqueness.DistortedExtremalKerr
-public import TruthMines.BlackHoleUniqueness.NHEKSphereCharts
+public import TruthMines.BlackHoleUniqueness.NHEKScaling
 
 /-!
 # Standard Extremal Kerr Pullback Bridges and Closed-Form Boyer–Lindquist Weyl Trace Scalars
