@@ -9,7 +9,7 @@ import TruthMines.NestedSymmetricModularCircuits.PolynomialDegree
 
 Establishes exponential gate-count (and hence total size) lower bounds for general rooted DAG
 `MOD_m`-circuits of depth at most `2` invariant under `TreeAut (k₁ :: ks)` (without assuming
-circuit rigidity), for `boolAnd`, `boolOr`, and `boolMajority`.
+circuit rigidity), for `boolAnd` and `boolOr`.
 -/
 
 namespace TruthMines.NestedSymmetricModularCircuits
@@ -1701,7 +1701,7 @@ theorem depth_two_nested_symmetric_mod_lower
     change M ≤ M - 1 at hdeg_ge
     omega
 
-/-! ### Block 4: Equivariant reductions for `boolOr` and `boolMajority` -/
+/-! ### Block 4: Equivariant reduction for `boolOr` -/
 
 @[reducible] private noncomputable def negateModCircuit {α : Type*} [Fintype α] [DecidableEq α]
     {m : ℕ} [NeZero m] (C : ModCircuit α m) : ModCircuit α m where
@@ -1966,189 +1966,5 @@ theorem depth_two_nested_symmetric_mod_or_lower
   exact depth_two_nested_symmetric_mod_lower hm k₁ s₁ ks ss hlen h2s hper₁ hper
     C' hC'_depth hC'_sym hC'_comp
 
-@[reducible] private noncomputable def restrictModCircuit {α β : Type*}
-    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    {m : ℕ} [NeZero m] (emb : α ↪ β) (b_compl : β → Bool) (C : ModCircuit β m) :
-    ModCircuit α m where
-  Gate := C.Gate
-  inputGate := emb.trans C.inputGate
-  root := C.root
-  wire := C.wire
-  accept g :=
-    if hy : (∃ y : β, C.inputGate y = g) ∧ ¬ (∃ x : α, C.inputGate (emb x) = g) then
-      if b_compl hy.1.choose then Finset.univ else ∅
-    else
-      C.accept g
-  input_no_in x h := C.input_no_in (emb x) h
-  level := C.level
-  wire_lt_level := C.wire_lt_level
-
-private theorem restrictModCircuit_evalGate {α β : Type*}
-    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    {m : ℕ} [NeZero m] (emb : α ↪ β) (b_compl : β → Bool) (C : ModCircuit β m)
-    (g : C.Gate) (z : α → Bool) :
-    (restrictModCircuit emb b_compl C).evalGate g z =
-      C.evalGate g (extendAssign emb b_compl z) := by
-  induction hn : C.level g using Nat.strong_induction_on generalizing g with
-  | _ n ih =>
-    by_cases hx : ∃ x : α, (restrictModCircuit emb b_compl C).inputGate x = g
-    · obtain ⟨x, rfl⟩ := hx
-      rw [(restrictModCircuit emb b_compl C).evalGate_inputGate x z]
-      change z x = C.evalGate (C.inputGate (emb x)) (extendAssign emb b_compl z)
-      rw [C.evalGate_inputGate, extendAssign_emb]
-    · have hx_all : ∀ x : α, (restrictModCircuit emb b_compl C).inputGate x ≠ g :=
-        fun x h => hx ⟨x, h⟩
-      rw [(restrictModCircuit emb b_compl C).evalGate_internal hx_all z]
-      by_cases hy : ∃ y : β, C.inputGate y = g
-      · have hcond : (∃ y : β, C.inputGate y = g) ∧ ¬ (∃ x : α, C.inputGate (emb x) = g) :=
-          ⟨hy, hx⟩
-        obtain ⟨y, rfl⟩ := hy
-        have hzero :
-            (∑ h : C.Gate, ((restrictModCircuit emb b_compl C).wire h (C.inputGate y) : ZMod m) *
-              (if (restrictModCircuit emb b_compl C).evalGate h z then 1 else 0)) = 0 := by
-          refine Finset.sum_eq_zero fun h _ => ?_
-          change (C.wire h (C.inputGate y) : ZMod m) * _ = 0
-          rw [C.input_no_in y h]
-          simp
-        rw [hzero, C.evalGate_inputGate]
-        have hnot_emb : ¬ ∃ x : α, emb x = y := by
-          rintro ⟨x, rfl⟩
-          exact hx ⟨x, rfl⟩
-        rw [extendAssign_outside emb b_compl z hnot_emb]
-        have hch : hcond.1.choose = y := C.inputGate.injective hcond.1.choose_spec
-        dsimp [restrictModCircuit]
-        simp only [hcond, hch]
-        cases b_compl y <;> simp
-      · have hy_all : ∀ y : β, C.inputGate y ≠ g := fun y h => hy ⟨y, h⟩
-        rw [C.evalGate_internal hy_all]
-        have hnot_cond : ¬ ((∃ y : β, C.inputGate y = g) ∧ ¬ (∃ x : α, C.inputGate (emb x) = g)) :=
-          fun h => hy h.1
-        have hacc : (restrictModCircuit emb b_compl C).accept g = C.accept g := by
-          change (if hy : (∃ y : β, C.inputGate y = g) ∧ ¬ (∃ x : α, C.inputGate (emb x) = g) then
-            if b_compl hy.1.choose then Finset.univ else ∅ else C.accept g) = C.accept g
-          exact dite_eq_right_iff.mpr (fun h => absurd h hnot_cond)
-        rw [hacc]
-        congr 1; congr 1
-        refine Finset.sum_congr rfl fun h _ => ?_
-        change (C.wire h g : ZMod m) * _ = _
-        by_cases hw0 : C.wire h g = 0
-        · simp [hw0]
-        · have hlt : C.level h < n := by
-            rw [← hn]; exact C.wire_lt_level h g (Nat.pos_of_ne_zero hw0)
-          rw [ih (C.level h) hlt h rfl]
-
-/-- Exponential gate-count lower bound for depth-2 `TreeAut (k₁ :: (ks ++ [k_top]))`-symmetric
-`MOD_m`-circuits computing `boolMajority` (without assuming circuit rigidity). -/
-theorem depth_two_nested_symmetric_mod_majority_lower
-    {m : ℕ} (hm : 2 ≤ m)
-    (k₁ s₁ : ℕ) (ks ss : List ℕ) (k_top s_top : ℕ)
-    (hlen : ks.length = ss.length)
-    (h2s : 2 * (s₁ + 1) ≤ k₁)
-    (hper₁ : binomialModPeriod m s₁ ≤ k₁)
-    (hper : ∀ p ∈ List.zip ks ss, binomialModPeriod m p.2 ≤ p.1)
-    (hper_top : binomialModPeriod m s_top ≤ k_top / 2)
-    (C : ModCircuit (TreeLeaf (k₁ :: (ks ++ [k_top]))) m)
-    (hdepth : C.depth ≤ 2)
-    (hsym : C.IsSymmetric (TreeAut (k₁ :: (ks ++ [k_top]))))
-    (hcomp : C.Computes boolMajority) :
-    (k₁.choose (s₁ + 1)) ^ ((s_top + 1) * (ss.map (· + 1)).prod) ≤ C.numGates := by
-  have hact_pos : 0 < ((k₁ :: ks) ++ [k_top / 2]).prod := by
-    rw [List.prod_append, List.prod_singleton, List.prod_cons]
-    have hk₁_pos : 0 < k₁ := by omega
-    have hkt_pos : 0 < k_top / 2 :=
-      lt_of_lt_of_le (binomialModPeriod_pos (by omega) s_top) hper_top
-    have hks_pos : 0 < ks.prod := by
-      clear C hdepth hsym hcomp
-      induction ks generalizing ss with
-      | nil => simp
-      | cons k ks ih =>
-        cases ss with
-        | nil => simp at hlen
-        | cons s ss =>
-          have hk_pos : 0 < k :=
-            lt_of_lt_of_le (binomialModPeriod_pos (by omega) s) (hper (k, s) (by simp))
-          simp only [List.prod_cons]
-          exact Nat.mul_pos hk_pos (ih ss (Nat.succ.inj hlen) (fun p hp => hper p (by simp [hp])))
-    exact Nat.mul_pos (Nat.mul_pos hk₁_pos hks_pos) hkt_pos
-  have : NeZero m := ⟨by omega⟩
-  let hk : k_top / 2 ≤ k_top := Nat.div_le_self k_top 2
-  let emb := subtreeEmb (k₁ :: ks) hk
-  obtain ⟨b_compl, hmaj_eq⟩ := exists_majority_to_and_embedding (k₁ :: ks) k_top hact_pos
-  let C' : ModCircuit (TreeLeaf (k₁ :: (ks ++ [k_top / 2]))) m :=
-    restrictModCircuit emb b_compl C
-  have hC'_depth : C'.depth ≤ 2 := by
-    have hgd : ∀ g : C.Gate, C'.gateDepth g = C.gateDepth g := by
-      intro g
-      induction hn : C.level g using Nat.strong_induction_on generalizing g with
-      | _ n ih =>
-        conv_lhs => rw [ModCircuit.gateDepth]
-        conv_rhs => rw [ModCircuit.gateDepth]
-        refine Finset.sup_congr rfl fun h _ => ?_
-        have hw : 0 < C.wire h.1 g := (Finset.mem_filter.mp h.2).2
-        have hlt : C.level h.1 < n := by rw [← hn]; exact C.wire_lt_level h.1 g hw
-        rw [ih (C.level h.1) hlt h.1 rfl]
-    change C'.gateDepth C.root ≤ 2
-    rw [hgd C.root]
-    exact hdepth
-  have hC'_sym : C'.IsSymmetric (TreeAut (k₁ :: (ks ++ [k_top / 2]))) := by
-    intro π hπ
-    have hπ' : extPerm emb π ∈ TreeAut ((k₁ :: ks) ++ [k_top]) :=
-      extPerm_subtreeEmb_mem_treeAut (k₁ :: ks) hk hπ
-    obtain ⟨σ, hσ⟩ := hsym (extPerm emb π) hπ'
-    refine ⟨σ, ?_⟩
-    refine
-      { map_input := fun x => by
-          change σ (C.inputGate (emb x)) = C.inputGate (emb (π x))
-          rw [hσ.map_input (emb x), extPerm_emb]
-        map_root := hσ.map_root
-        map_accept := fun g hg => ?_
-        map_wire := hσ.map_wire }
-    by_cases hy : ∃ y, C.inputGate y = g
-    · obtain ⟨y, rfl⟩ := hy
-      have hnot_emb : ¬ ∃ x, emb x = y := by
-        rintro ⟨x, rfl⟩
-        exact hg x rfl
-      have hσ_fix : σ (C.inputGate y) = C.inputGate y := by
-        rw [hσ.map_input y, extPerm_outside emb π hnot_emb]
-      change C'.accept (σ (C.inputGate y)) = C'.accept (C.inputGate y)
-      rw [hσ_fix]
-    · have hy_all : ∀ y, C.inputGate y ≠ g := fun y h => hy ⟨y, h⟩
-      have hσy_all : ∀ y, C.inputGate y ≠ σ g := (hσ.not_input_iff g).mpr hy_all
-      have hnot1 : ¬ ((∃ y, C.inputGate y = σ g) ∧ ¬ (∃ x, C.inputGate (emb x) = σ g)) :=
-        fun h => hσy_all h.1.choose h.1.choose_spec
-      have hnot2 : ¬ ((∃ y, C.inputGate y = g) ∧ ¬ (∃ x, C.inputGate (emb x) = g)) :=
-        fun h => hy h.1
-      change (if h : (∃ y, C.inputGate y = σ g) ∧ ¬ (∃ x, C.inputGate (emb x) = σ g) then
-          if b_compl h.1.choose then Finset.univ else ∅ else C.accept (σ g)) =
-        (if h : (∃ y, C.inputGate y = g) ∧ ¬ (∃ x, C.inputGate (emb x) = g) then
-          if b_compl h.1.choose then Finset.univ else ∅ else C.accept g)
-      rw [dite_eq_right_iff.mpr (fun h => absurd h hnot1),
-        dite_eq_right_iff.mpr (fun h => absurd h hnot2)]
-      exact hσ.map_accept g hy_all
-  have hC'_comp : C'.Computes boolAnd := by
-    intro z
-    unfold ModCircuit.eval
-    change (restrictModCircuit emb b_compl C).evalGate C.root z = boolAnd z
-    rw [restrictModCircuit_evalGate emb b_compl C C.root z]
-    change C.eval (extendAssign emb b_compl z) = boolAnd z
-    rw [hcomp (extendAssign emb b_compl z), hmaj_eq z]
-  have hlen_app : (ks ++ [k_top / 2]).length = (ss ++ [s_top]).length := by
-    simp [hlen]
-  have hper_app : ∀ p ∈ List.zip (ks ++ [k_top / 2]) (ss ++ [s_top]),
-      binomialModPeriod m p.2 ≤ p.1 := by
-    rw [List.zip_append hlen]
-    intro p hp
-    rw [List.mem_append] at hp
-    rcases hp with hp | hp
-    · exact hper p hp
-    · simp only [List.zip_cons_cons, List.zip_nil_left, List.mem_singleton] at hp
-      rcases hp with rfl
-      exact hper_top
-  have hbound := depth_two_nested_symmetric_mod_lower hm k₁ s₁
-    (ks ++ [k_top / 2]) (ss ++ [s_top]) hlen_app h2s hper₁ hper_app
-    C' hC'_depth hC'_sym hC'_comp
-  have hprod_eq : ((ss ++ [s_top]).map (· + 1)).prod = (s_top + 1) * (ss.map (· + 1)).prod := by
-    rw [List.map_append, List.prod_append, List.map_singleton, List.prod_singleton, mul_comm]
-  rwa [hprod_eq] at hbound
 
 end TruthMines.NestedSymmetricModularCircuits

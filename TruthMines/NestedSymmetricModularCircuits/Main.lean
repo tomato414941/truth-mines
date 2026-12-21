@@ -5,40 +5,44 @@ import TruthMines.NestedSymmetricModularCircuits.DepthTwoLower
 import TruthMines.NestedSymmetricModularCircuits.NestedUpper
 
 /-!
-# Exponential Size-Depth Tradeoffs for Nested Block-Symmetric Modular Circuits
+# Depth-2 vs. Depth-`2h` Separations for Nested Block-Symmetric Modular Circuits
 
-Affirmative resolution of **Open Question 1** of Benedikt Pago, *Optimal Lower Bounds for
+Establishes unconditional **same-function** exponential and super-polynomial size separations
+between depth `2` and depth `2h` for `MOD_m`-circuits (`r = m.primeFactors.card ≥ 2`) computing
+`boolAnd` and `boolOr` under nested wreath-product symmetry
+`Aut(T_n^k) = Sym_{k₁} ≀ ⋯ ≀ Sym_{k_h}`.
+
+This provides partial progress on **Open Question 1** of Benedikt Pago, *Optimal Lower Bounds for
 Symmetric Modular Circuits*, ICALP 2026, LIPIcs Vol. 374, pp. 187:1–187:20 (`arXiv:2604.04760v2`,
-Section 1.1, p. 3 & Section 6, p. 20):
+Section 1.1, p. 3 & Section 6, p. 20), which asks whether nested block-symmetric `MOD_m`-circuits
+exhibit a size-depth tradeoff—specifically motivated by the gap between Pago's depth-`2h`
+construction of size `2^{Θ(n^{1/(h · r)} log n)}` (Corollary 1.3) and the depth-`(h + 1)`
+construction of Idziak, Kawałek, and Krzaczkowski (*LICS 2022*, Proposition 4.3) of size
+`2^{Θ(n^{1/(h · (r - 1))} log n)}`:
 
-> *"1. Is there a size-depth tradeoff for nested block symmetric circuits?"*
-
-While under full `Sym_n`-symmetry depth-2 `MOD_m`-circuits already achieve the optimal
-constant-depth size `2^{Θ_m(n^{1/r} log n)}` (`r = m.primeFactors.card ≥ 2`), we prove
-same-function exponential and super-polynomial size-depth separations between depth `2` and
-depth `2h` for both `boolAnd` and `boolOr` under nested wreath-product symmetry
-`Aut(T_n^k) = Sym_{k₁} ≀ ⋯ ≀ Sym_{k_h}` on balanced height-`h` trees (`h ≥ 2`):
-
-* Every constructed upper-bound circuit satisfies `ModCircuit.HasNoConstantSources` (matching
-  Pago §2.2, where every source node of the circuit DAG is a variable input gate), while every
-  lower bound holds in the broader `ModCircuit` model (allowing arbitrary non-input gates with
-  no incoming wires and requiring no circuit rigidity).
-* On balanced height-`h` trees (`h ≥ 2`), for both `f = boolAnd` and `f = boolOr` and every
-  exponent `E : ℕ`, depth-`2h` `TreeAut`-symmetric `MOD_m`-circuits compute `f` in size
-  `C_deep.size = 2^{O_{m,h}(n^{1/(h r)} log n)}` whereas every depth-`2` `TreeAut`-symmetric
-  `MOD_m`-circuit `C_shallow` computing the same function `f` satisfies
-  `(C_deep.size) ^ E < C_shallow.numGates`.
-* On constant-fanout `m`-ary trees `T_{m^h}^{(m, …, m)}` (`h ≥ 1`, e.g. `m = 6` on balanced
-  `6`-ary trees where single-level `k_max` bounds degenerate to `O(1)`), for both `f = boolAnd`
-  and `f = boolOr`, `TreeAut`-invariant `ZMod m`-polynomials weakly representing `f` require
-  degree `≥ 2 ^ h` and depth-`2` `TreeAut`-symmetric `MOD_m`-circuits computing `f` require
-  `≥ (m.choose 2) ^ (2 ^ (h - 1))` gates, whereas depth-`2h` `TreeAut`-symmetric `MOD_m`-circuits
-  without constant source gates compute `f` in quasilinear size `O_m(h · m^h)`.
-
-Complementary shallow (`ZMod m`-polynomial degree and non-rigid depth-2 circuit) lower bounds for
-`boolMajority` under the top-level threshold hypothesis `binomialModPeriod m s_top ≤ k_top / 2`
-are proved in `PolynomialDegree.lean` (`nested_symmetric_zmod_poly_majority_degree_lower`) and
-`DepthTwoLower.lean` (`depth_two_nested_symmetric_mod_majority_lower`).
+* **Tightness at depth `2` and scope relative to Pago's question:** Under full `Sym_n`-symmetry,
+  depth-2 `MOD_m`-circuits already achieve the optimal constant-depth size
+  `2^{Θ_m(n^{1/r} log n)}` (Idziak–Kawałek–Krzaczkowski, *LICS 2022*, Proposition 3.1; Pago,
+  *ICALP 2026*, Theorem 1.1), so no size-depth tradeoff exists above depth `2`. Our depth-`2`
+  gate lower bound `(k.choose (s + 1)) ^ ((s + 1) ^ (h - 1)) = 2^{Ω((n / m^h)^{1/r} log k)}` on
+  balanced height-`h` trees (`n = k^h`) matches this fully symmetric depth-`2` upper bound up to
+  `h`-dependent factors in the exponent—showing that relaxing `Sym_n`-symmetry to nested
+  `TreeAut`-symmetry gives no asymptotic improvement in the `n^{1/r}` exponent at depth `2`,
+  whereas depth `2h` achieves `2^{O_{m,h}(n^{1/(h r)} log n)}`. Intermediate depths
+  `3 ≤ d < 2h`—and in particular Pago's Section 6 question of whether depth `h + 1` (or any depth
+  `< 2h`) can match the depth-`2h` optimal size—remain open.
+* **Model fidelity (`ModCircuit.HasNoConstantSources`):** Every constructed upper-bound circuit
+  satisfies `ModCircuit.HasNoConstantSources` (matching Pago §2.2, where every source node of the
+  circuit DAG is a variable input gate), while every lower bound holds in the broader `ModCircuit`
+  model (allowing arbitrary non-input gates with no incoming wires and requiring no circuit
+  rigidity).
+* **Growing-height constant-fanout `m`-ary trees:** On `T_{m^h}^{(m, …, m)}` (`n = m^h`, `h ≥ 1`,
+  e.g. `m = 6` where single-level `k_max` lower bounds degenerate to `O(1)`), for both
+  `f = boolAnd` and `f = boolOr`, `TreeAut`-invariant `ZMod m`-polynomials weakly representing `f`
+  require degree `≥ 2 ^ h` and depth-`2` `TreeAut`-symmetric `MOD_m`-circuits require
+  `≥ (m.choose 2) ^ (2 ^ (h - 1))` gates, whereas growing-depth (`2h = 2 log_m n`)
+  `TreeAut`-symmetric `MOD_m`-circuits without constant source gates compute `f` in size
+  `≤ h * m^h * (2 * m^2 + 2) ^ ((m + 2) * m + 5) = O_m(h · m^h) = O_m(n log n)`.
 -/
 
 namespace TruthMines.NestedSymmetricModularCircuits
@@ -189,13 +193,14 @@ theorem nested_symmetric_mod_size_depth_tradeoff
         (List.replicate h' k) (List.replicate h' s) hlen' h2s hper_s hper'
         C_shallow hdepth hsym hcomp
 
-/-- Affirmative resolution of Pago (*ICALP 2026*, Open Question 1): for every composite modulus `m`
-with `r = m.primeFactors.card ≥ 2`, every nesting height `h ≥ 2`, and every polynomial degree
-`E : ℕ`, for all sufficiently large fanout `k`, and for both `f = boolAnd` and `f = boolOr`,
-there exists a depth-`2h` `TreeAut (List.replicate h k)`-symmetric `MOD_m`-circuit `C_deep`
-without constant source gates computing `f` such that every depth-`2`
+/-- Super-polynomial same-function depth-`2` vs. depth-`2h` separation on balanced height-`h`
+trees (partial progress on Pago, *ICALP 2026*, Open Question 1): for every composite modulus `m`
+with `r = m.primeFactors.card ≥ 2`, every fixed nesting height `h ≥ 2`, and every polynomial
+exponent `E : ℕ`, for all sufficiently large fanout `k`, and for both `f = boolAnd` and
+`f = boolOr`, there exists a depth-`2h` `TreeAut (List.replicate h k)`-symmetric `MOD_m`-circuit
+`C_deep` without constant source gates computing `f` such that every depth-`2`
 `TreeAut (List.replicate h k)`-symmetric `MOD_m`-circuit `C_shallow` computing the same function
-`f` satisfies `(C_deep.size) ^ E < C_shallow.numGates`. -/
+`f` satisfies `(C_deep.size) ^ E < C_shallow.numGates` and `(C_deep.size) ^ E < C_shallow.size`. -/
 theorem nested_symmetric_mod_superpolynomial_depth_separation
     {m : ℕ} (hr : 2 ≤ m.primeFactors.card)
     {h : ℕ} (hh : 2 ≤ h)
@@ -318,13 +323,14 @@ theorem nested_symmetric_mod_superpolynomial_depth_separation
       _ ≤ C_shallow.numGates := hshallow_lb
   exact ⟨hlt_gates, lt_of_lt_of_le hlt_gates C_shallow.numGates_le_size⟩
 
-/-- Constant-fanout `m`-ary tree separation on `T_{m^h}^{(m, …, m)}` (`r = m.primeFactors.card ≥ 2`,
-`h ≥ 1`, e.g. `m = 6` on balanced `6`-ary trees where single-level `k_max` bounds give `O(1)`):
-for both `f = boolAnd` and `f = boolOr`, every `TreeAut`-invariant polynomial over `ZMod m`
-weakly representing `f` has degree at least `2 ^ h`, every depth-`2` `TreeAut`-symmetric
-`MOD_m`-circuit computing `f` has at least `(m.choose 2) ^ (2 ^ (h - 1))` gates, while depth-`2h`
-`TreeAut`-symmetric `MOD_m`-circuits without constant source gates compute the same function `f`
-in size `≤ h * m ^ h * (2 * m ^ 2 + 2) ^ ((m + 2) * m + 5)`. -/
+/-- Growing-height constant-fanout `m`-ary tree separation on `T_{m^h}^{(m, …, m)}`
+(`n = m^h`, `r = m.primeFactors.card ≥ 2`, `h ≥ 1`, e.g. `m = 6` on balanced `6`-ary trees where
+single-level `k_max` bounds degenerate to `O(1)`): for both `f = boolAnd` and `f = boolOr`, every
+`TreeAut`-invariant polynomial over `ZMod m` weakly representing `f` has degree at least `2 ^ h`,
+every depth-`2` `TreeAut`-symmetric `MOD_m`-circuit computing `f` has at least
+`(m.choose 2) ^ (2 ^ (h - 1))` gates, while growing-depth (`2h = 2 log_m n`) `TreeAut`-symmetric
+`MOD_m`-circuits without constant source gates compute the same function `f` in size
+`≤ h * m ^ h * (2 * m ^ 2 + 2) ^ ((m + 2) * m + 5)` (`O_m(h · m^h) = O_m(n log n)`). -/
 theorem constant_fanout_nested_symmetric_mod_separation
     {m : ℕ} (hr : 2 ≤ m.primeFactors.card)
     {h : ℕ} (hh : 1 ≤ h) :

@@ -14,7 +14,7 @@ import Mathlib.GroupTheory.Perm.Basic
 
 Core definitions for symmetric rooted trees `T_n^k`, their leaf automorphism groups
 `TreeAut ks` (iterated wreath products `Sym_{k₁} ≀ ⋯ ≀ Sym_{k_h}`), target Boolean functions
-(`boolAnd`, `boolOr`, `boolMajority`), weak representation by multivariate polynomials over
+(`boolAnd`, `boolOr`), weak representation by multivariate polynomials over
 `ZMod m`, and rooted DAG modular counting circuits `ModCircuit α m` following Benedikt Pago,
 *Optimal Lower Bounds for Symmetric Modular Circuits*, ICALP 2026, LIPIcs Vol. 374,
 pp. 187:1–187:20 (`arXiv:2604.04760v2`, Sections 2.1–2.2).
@@ -125,14 +125,6 @@ def boolAnd {α : Type*} [Fintype α] (x : α → Bool) : Bool :=
 /-- `n`-ary Boolean disjunction `OR` on a finite index type `α`. -/
 def boolOr {α : Type*} [Fintype α] (x : α → Bool) : Bool :=
   decide (∃ i : α, x i = true)
-
-/-- Hamming weight `|x|₁` of a Boolean assignment `x : α → Bool`. -/
-def hammingWeight {α : Type*} [Fintype α] (x : α → Bool) : ℕ :=
-  (Finset.univ.filter fun i => x i = true).card
-
-/-- `n`-ary Boolean `MAJORITY` (`|x|₁ ≥ ⌈|α| / 2⌉`, i.e. `|α| ≤ 2 |x|₁`). -/
-def boolMajority {α : Type*} [Fintype α] (x : α → Bool) : Bool :=
-  decide (Fintype.card α ≤ 2 * hammingWeight x)
 
 /-- Embedding `{false, true} → ZMod m` sending `false ↦ 0` and `true ↦ 1`. -/
 def boolToZMod (m : ℕ) (b : Bool) : ZMod m :=
