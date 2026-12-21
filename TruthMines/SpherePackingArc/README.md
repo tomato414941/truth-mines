@@ -1,8 +1,23 @@
-# Uniform Gaussian cancellation for sphere packings
+# A strict asymptotic upper bound for unrestricted sphere packing
 
-The [finite estimate](Arc.lean) holds for every finite configuration in even dimension. The [periodic alternative](Periodic.lean) either gives uniform cancellation or constructs measures with an enlarged gap. Both results are unconditional. The [uniform theorem](Uniform.lean) gives a fixed exponential saving in **all sufficiently large dimensions** from a single explicit input, the integer-parameter case of Peng–Wu Proposition 1. There is no bound on the number of translates per period.
+Write $\Delta_n$ for the supremum of upper densities of packings of congruent balls in $\mathbb R^n$. The Lean theorems [strict_exponent](Main.lean) and [unrestricted](Unrestricted.lean) prove
 
-[An independently replayable Lean supplement](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/README.md) discharges that input and derives the strict unrestricted upper rate $\limsup_n\Delta_n^{2/n}<e/(2\pi)$. That calculation is separate from the repository build. [The final statement](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/PackingBridge/Audit.lean) expands the density into Euclidean balls and arbitrary separated center sets. Its axiom inventory contains just `propext`, `Classical.choice` and `Quot.sound`. Neither the existence of a limiting exponent nor its precise value follows from these estimates.
+$$
+\liminf_{n\to\infty}\frac{-\log_2\Delta_n}{n}
+    > \frac12\log_2(2\pi/e),
+\qquad
+\limsup_{n\to\infty}\Delta_n^{2/n} < \frac{e}{2\pi}.
+$$
+
+Both statements expand the density in Mathlib primitives. The centers form an arbitrary subset of Euclidean space, with a positive separation $r$. For each packing take the upper limit, over growing balls about zero, of the fraction covered by open balls of radius $r/2$ about the centers. Both statements include the supremum over $r$ and the center sets. Neither theorem has a hypothesis. The proof gives no numerical size for the improvement and leaves the existence and value of a limiting exponent open.
+
+## Guide to the proof
+
+1. **Cancellation without separated differences.** A mixed integral of Gaussian packets gives [a finite estimate](Arc.lean) for any point family. An excessive real Gaussian quadratic form creates [a pair of positive measures](Gap.lean) with an enlarged gap. Averaging over boxes gives [the periodic alternative](Periodic.lean) for unrestricted motifs.
+2. **A bound uniform in the period.** [Uniform](Uniform.lean) isolates one input about positive measures. [Boundary](Boundary.lean) proves it using [the one-sided gap theorem](PengWu/OneSidedGap.lean). [Periodize](Periodize.lean) and [Transfer](Transfer.lean) apply this estimate to the normalized transform of every near-critical periodic packing, in either parity of the dimension.
+3. **From the arc to the density.** The [modified analytic profile](PengWu/Profile.lean) and [contour theorem](PengWu/Primal.lean) turn that cancellation into [exponential loss at the dual atom](Atom.lean). A [scale-invariant estimate](Strict.lean) then rules out the endpoint for all large-dimensional periodic configurations. [Density](Density.lean) passes to all packings by periodic approximation.
+
+The complete chain builds inside this package with the existing dependencies. The [source and license notice](PengWu/NOTICE.md) identifies the sixteen files adapted from Peng and Wu under CC BY 4.0 and records what changed. The statements, proof of the new cancellation estimate and its connection to the unrestricted density are in the parent directory of those files.
 
 ## Comparison and notation
 
@@ -15,7 +30,7 @@ M_X=\max\left(1,\sup_{t>0,\ u\ge0,\ \|u\|_2=1}
 \frac{\sum_{i,j} u_i u_j K_t(X_i-X_j)}{1+t^{-m}}\right).
 $$
 
-Take $M_\varnothing=1$ as in the Lean definition. The numerator is bounded by $(\sum_i u_i)^2\le N$ for unit vectors. Thus [the intrinsic control](Control.lean) satisfies $1\le M_X\le\max(1,N)$. For $m\ge 1$ and $N\ge 1$ coincident points it equals $N$, as is seen by taking constant weights and sending $t$ to infinity. The application needs a bound uniform over the cardinality. The finite estimate is
+Take $M_\varnothing=1$ as in the Lean definition. The numerator is bounded by $(\sum_i u_i)^2\le N$ for unit vectors. Thus [the intrinsic control](Control.lean) satisfies $1\le M_X\le\max(1,N)$. As an informal check, for $m\ge 1$ and $N\ge 1$ coincident points the supremum equals $N$ by taking constant weights and sending $t$ to infinity. The application needs a bound uniform over the cardinality. The finite estimate is
 
 $$
 a^m |S_X(a+ib)| \le 2M_XN\exp\left(-m(1-b)^2/8\right)
@@ -112,7 +127,7 @@ The following passage is formalized in [Window.lean](Window.lean) and [Periodic.
 
 $$
 U=\{z=a+ib:1/1024<a<1/256,\ e^{-850}<1-|b|<1/2097152\},\qquad
-\lambda=e^{-1700}/8 .
+\lambda=(e^{-850})^2/8=e^{-1700}/8 .
 $$
 
 This is an open neighborhood of both compact subarcs on [the right edge of the PW strip](https://github.com/zxcipo753/strict-hermite-bound-beyond-one-over-pi-squared/blob/e71527a6c6e1d9c5ea5a7ccb42c4b62cce7b0c86/main.tex#L250-L290) with $257\le |Y|\le259$. Indeed for positive height $b=\tanh(\pi Y/2)$ and $a=b/Y$. Then $1-b=2/(e^{\pi Y}+1)$ lies between the displayed bounds, since $700<\pi Y<850$ and $e^{700}\ge700^3/6$. Negative heights give the complex conjugates. Throughout $U$, (1) or its conjugate applies. Subtraction of the diagonal adds at most $Na^m\le Ne^{-\lambda m}$ to the normalized estimate.
@@ -135,7 +150,7 @@ To see this, suppose the second alternative fails. The control of each finite re
 
 ## Uniform bound in both parities
 
-Write $p=2/\pi$, $D=\exp(\lambda/2)$ and $m=n/2$, now allowing half-integers. The sole hypothesis of [uniform_periodic_arc](Uniform.lean) states that for each $c>0$, no normalized pair at gap $p+c$ exists at any sufficiently large **integer** parameter $k$. This is the fixed-gap case of PW Proposition 1. The [supplement's conversion to the PW type](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/PackingBridge/Boundary.lean) verifies this implication directly, including real powers, crossing and the equality at the supremum.
+Write $p=2/\pi$, $D=\exp(\lambda/2)$ and $m=n/2$, now allowing half-integers. The sole hypothesis of [uniform_periodic_arc](Uniform.lean) states that for each $c>0$, no normalized pair at gap $p+c$ exists at any sufficiently large **integer** parameter $k$. This is the fixed-gap case of PW Proposition 1. The Lean theorem [pw_gap](Boundary.lean) discharges this hypothesis by constructing the [normalized pair](PengWu/Spec.lean) and applying [the fixed-gap exclusion](PengWu/OneSidedGap.lean). The conversion checks the real powers, crossing identity and equality at the supremum.
 
 Choose $c=(D-1)p/4$ and $\delta=c/D$. The dimension threshold depends only on these constants and the fixed-gap input. For $k=\lceil m\rceil$, include the centers in dimension $2k$ by adjoining a zero coordinate when needed. This preserves every distance and Gaussian sum. For large $m$,
 
@@ -151,20 +166,40 @@ $$
 
 This is a bound on the full absolutely convergent period sum. It holds simultaneously throughout the open window. The tiny positive $\lambda$ is a cancellation rate. It provides no numerical value for the improvement in the final packing exponent.
 
-## Application checked in the separate Lean supplement
+## From the high arc to arbitrary packings
 
-The distinction from [PW Theorem C](https://doi.org/10.5281/zenodo.25408059) is that the estimate above does not require distinct primal differences to be separated. This permits the analytic argument to use the positive crossing pair of an arbitrary periodic packing. The [supplement](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/README.md) supplies the extra source proofs and [replay instructions](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/README.md#reproduce). Its external inputs are pinned to the cited version. Here is the argument those proofs check.
+The distinction from [PW Theorem C](https://doi.org/10.5281/zenodo.25408059) is that the estimate above does not require distinct primal differences to be separated. This permits the analytic argument to use the positive crossing pair of an arbitrary periodic packing. The [periodic crossing pair](PengWu/GaussianPoisson.lean) is built using Poisson summation, with [the normalization](PengWu/CrossingPair.lean) applied before the estimates below.
 
-1. **A common displacement.** The two compact arcs lie inside the open window by [rightEdge_mem](Window.lean). The [tube lemma argument](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/PackingBridge/Boundary.lean) gives a single $\epsilon_1>0$ such that $Z(1+\epsilon-iy)$ stays in the window for $0<\epsilon\le\epsilon_1$ and $257\le|y|\le259$.
-2. **A general periodic measure.** With center separation $r$ and density of centers $\rho$, the primal gap is $q=\pi r^2/m$ and the dual zero atom has mass $\rho$. Normalization by $L=\sup_{t>0} t^m f(t)$ multiplies the gap by $L^{1/m}$ and divides the atom by $L$. [Periodize](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/PackingBridge/Periodize.lean) identifies the normalized Laplace transform with the full dilated Gaussian sum divided by $N$, minus one. [Transfer](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/PackingBridge/Transfer.lean) uses a basis of the lattice to apply the uniform theorem at this dilation.
-3. **A positive tilt on the high arc.** The [source instantiation](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/profile.py) changes the endpoints in PW §12 to $257,259$ and the peak to $258$. In the rational left datum the bump has numerator $t^2(t^2-257^2)(259^2-t^2)$ and denominator $((t^2-258^2)^2+\sigma^2)^2$. Near $258$ its weighted integral grows at least as a fixed positive multiple of $\sigma^{-3}$. Outside the arcs the negative part stays bounded after integration. This yields a fixed profile with positive boundary derivative, however small the harmonic weight. The changed rational estimates, the positive derivative, the generalization of §13 to a normalized crossing pair saving on this arc, and §§14–15 for this profile are checked by recompiling the four analytic modules.
-4. **A strict loss at the atom.** [Atom](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/PackingBridge/Atom.lean) chooses a single positive displacement satisfying the bounds from all four analytic estimates. The total integral and the absolute high-energy tail each cost at most $\exp(-m(1/2+2\tau)\epsilon^2)$. The kernel is positive below the cutoff and at zero is at least $\exp(-m(1/2+\tau/2)\epsilon^2)$. Hence for all large $m$ near the critical normalized gap the normalized atom is at most $\exp(-cm)$ for a fixed $c>0$.
-5. **Uniform separation from the endpoint.** [Strict](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/PackingBridge/Strict.lean) bounds the invariant $q\rho^{1/m}$ by one fixed $B<p$. Below the critical neighborhood this uses the trivial normalized atom bound one. Inside it the preceding exponential loss suffices. PW Proposition 1 excludes all larger gaps in sufficiently large dimensions. [Density](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/PackingBridge/Density.lean) uses fixed-dimensional periodic approximation and $nV_n^{2/n}\to 2\pi e$ to bound the upper limit by $Be/4<e/(2\pi)$.
+1. **A common displacement.** The two compact arcs lie inside the open window by [rightEdge_mem](Window.lean). The [tube lemma argument](Boundary.lean) gives a single $\epsilon_1>0$ such that $Z(1+\epsilon-iy)$ stays in the window for $0<\epsilon\le\epsilon_1$ and $257\le|y|\le259$.
+2. **A general periodic measure.** With center separation $r$ and density of centers $\rho$, the primal gap is $q=\pi r^2/m$ and the dual zero atom has mass $\rho$. Normalization by $L=\sup_{t>0} t^m f(t)$ multiplies the gap by $L^{1/m}$ and divides the atom by $L$. [Periodize](Periodize.lean) identifies the normalized Laplace transform with the full dilated Gaussian sum divided by $N$, minus one. [Transfer](Transfer.lean) uses a basis of the lattice to apply the uniform theorem at this dilation.
+3. **A positive tilt on the high arc.** The [new profile](PengWu/Profile.lean) changes the endpoints in PW §12 to $257,259$ and the peak to $258$. In the rational left datum the bump has numerator $t^2(t^2-257^2)(259^2-t^2)$ and denominator $((t^2-258^2)^2+\sigma^2)^2$. Near $258$ its weighted integral grows at least as a fixed positive multiple of $\sigma^{-3}$. Outside the arcs the negative part stays bounded after integration. This yields a fixed profile with positive boundary derivative, however small the harmonic weight. [The new primal bound](PengWu/Primal.lean) generalizes §13 to any normalized crossing pair saving on this arc. [High](PengWu/High.lean) and [Low](PengWu/Low.lean) establish the two energy estimates for the new profile.
+4. **A strict loss at the atom.** [Atom](Atom.lean) chooses a single positive displacement satisfying the bounds from all four analytic estimates. The total integral and the absolute high-energy tail each cost at most $\exp(-m(1/2+2\tau)\epsilon^2)$. The kernel is positive below the cutoff and at zero is at least $\exp(-m(1/2+\tau/2)\epsilon^2)$. Hence for all large $m$ near the critical normalized gap the normalized atom is at most $\exp(-cm)$ for a fixed $c>0$.
+5. **Uniform separation from the endpoint.** [Strict](Strict.lean) bounds the invariant $q\rho^{1/m}$ by one fixed $B<p$. Below the critical neighborhood this uses the trivial normalized atom bound one. Inside it the preceding exponential loss suffices. PW Proposition 1 excludes all larger gaps in sufficiently large dimensions. [Density](Density.lean) uses fixed-dimensional periodic approximation and $nV_n^{2/n}\to 2\pi e$ to bound the upper limit by $Be/4<e/(2\pi)$.
 
-The density deduction and its [kernel audit](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/VERIFICATION.md) are separate from the 22 modules in this directory. To interpret this in terms of the usual base-two exponent, fix $R$ strictly between the upper limit and $e/(2\pi)$. Eventually $\Delta_n\le R^{n/2}$, so
+To express this in terms of the usual base-two exponent, fix $R$ strictly between the upper limit and $e/(2\pi)$. Eventually $\Delta_n\le R^{n/2}$, so
 
 $$
 \liminf_n\frac{-\log_2 \Delta_n}{n}\ \ge\ -\tfrac12\log_2 R\ >\ \tfrac12\log_2(2\pi/e).
 $$
 
-The [base-two proof](https://github.com/autonomy414941/truth-mines/blob/7eaa4de1f512358e91b9797e4fe428c16982cf32/supplement/SpherePacking/Exponent.lean) checks this strict lower limit with the density definition fully expanded. It also supplies the boundedness conditions for both limits. The comparison with the Schwartz two-point linear program uses the cited rate in Ten Advances. [Vanoni, Guo and Torquato, version 4, §VI](https://arxiv.org/pdf/2608.00920v4#page=17) obtain the same exponent for a pair-correlation optimization. They leave [realizability of optimizing correlations](https://arxiv.org/pdf/2608.00920v4#page=20) as a separate question. The strict rate above rules out realizing that exponent by actual packings. It says nothing against a weaker proposed lower density with a larger decay exponent.
+The [base-two proof](Main.lean) checks this strict lower limit with the density definition fully expanded. It also supplies the boundedness conditions for both limits. The comparison with the Schwartz two-point linear program uses the cited rate in Ten Advances. [Vanoni, Guo and Torquato, version 4, §VI](https://arxiv.org/pdf/2608.00920v4#page=17) obtain the same exponent for a pair-correlation optimization. They leave [realizability of optimizing correlations](https://arxiv.org/pdf/2608.00920v4#page=20) as a separate question. The strict rate above rules out realizing that exponent by actual packings. The weaker conjectural lower densities with larger decay exponents remain possible.
+
+## Checking the result
+
+From the repository root, run the following with the normal project dependencies installed. No archive download, external Lean package or source generation step is needed.
+
+~~~bash
+lake build TruthMines.SpherePackingArc.Main
+python3 -E -B tools/verify_lean.py --compiled --require-compiled \
+    TruthMines/SpherePackingArc/*.lean TruthMines/SpherePackingArc/PengWu/*.lean
+~~~
+
+The final declarations are `SpherePackingArc.unrestricted` and `SpherePackingArc.strict_exponent`. The latter depends on the former. To inspect them in Lean after building the target, use the following commands in a separate Lean file.
+
+~~~lean
+import TruthMines.SpherePackingArc.Main
+#print axioms SpherePackingArc.unrestricted
+#print axioms SpherePackingArc.strict_exponent
+#check SpherePackingArc.unrestricted
+#check SpherePackingArc.strict_exponent
+~~~
