@@ -172,6 +172,23 @@ theorem stationary_wave_energy_balance [T2Space S] (s : ℝ) (μ : Measure S) [I
     HasWaveEnergyBalanceOn (Q.waveCoefficients s) μ T u v (Q.weightedSource s F₀) :=
   Q.spacetime_wave_energy_balance s μ hT hr (Q.spacetimeWeak_of_stationary s μ hT hr hw)
 
+/-- Homogeneous exponential estimate directly for stationarity of the Lorentzian action. -/
+theorem stationary_wave_energy_estimate [T2Space S] (s : ℝ) (μ : Measure S) [IsFiniteMeasure μ]
+    {T : Set ℝ} (hT : IsOpen T) (K₀ : ℝ) {u v b : ℝ → S → ℝ}
+    (hg : GrowthControlledOn (Q.waveCoefficients s) T K₀)
+    (hr : VariationalRegularityOn (Q.waveCoefficients s) T u v b (fun _ _ => 0))
+    (hw : Q.IsStationaryWaveOn s μ T u v (fun _ _ => 0)) :
+    HasWaveEnergyEstimateOn (Q.waveCoefficients s) μ T u v K₀ := by
+  have h0 : Q.weightedSource s (fun _ _ => 0) = fun _ _ => 0 := by
+    funext t x
+    simp [weightedSource]
+  have hr' : VariationalRegularityOn (Q.waveCoefficients s) T u v b
+      (Q.weightedSource s (fun _ _ => 0)) := by rw [h0]; exact hr
+  have hsp := Q.spacetimeWeak_of_stationary s μ hT hr' hw
+  rw [h0] at hsp
+  exact compactWaveEstimateTheorem _ μ inferInstance inferInstance inferInstance inferInstance T
+    hT K₀ u v b hg hr.toWaveRegularityOn (weakWaveOn_of_spacetime _ μ hT hr hsp)
+
 attribute [local instance] tangentNormable tangentSeminorm tangentNorm tangentScalar
   cotNorm cotSpace doubleNorm doubleSpace
 

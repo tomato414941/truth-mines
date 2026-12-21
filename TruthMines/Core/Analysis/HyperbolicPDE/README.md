@@ -12,7 +12,7 @@ spatial cometric `A(t,x)` act on the actual spatial differential. We use the sig
 C¹ scalar spatial test. Thus no pointwise divergence, integration-by-parts conclusion, or
 energy identity is an input. On a manifold with boundary this is a variational condition on the full test class; it does not imply classical zero normal flux for an arbitrary finite Borel measure, which may even vanish near the boundary. A classical Neumann interpretation additionally needs a suitable volume measure, trace regularity and an integration-by-parts theorem. Each of the three weak pairings must be integrable; totalization of a nonintegrable Bochner integral cannot qualify.
 
-Coefficients can be specified directly on every nonempty time domain. The reusable extension simply freezes them at a chosen time outside that domain; both coefficients agree pointwise inside it, so no exterior positivity or boundary extension has to be constructed by the caller.
+The coefficients are real-time families. The equation, field regularity and conclusions are only required on the stated open time domain.
 
 Write `v = ∂t u`. For a wave with one strongly time-differentiable spatial jet, the module proves
 
@@ -26,7 +26,7 @@ For zero forcing, `−∂tρ ≤ Kρ` and `∂t A ≤ K A` imply
 have opposite signs because it is *momentum* `ρ v`, not velocity alone, that is differentiated
 in the PDE. The statement is local in time and does not assume a global solution.
 
-**Proof route.** Differentiate the time-dependent bilinear form twice along the spatial jet.
+**Proof route.** Take one time derivative of the time-dependent bilinear form, applying the product rule in each spatial-jet argument.
 Power integrability is derived from the three weak pairings at the velocity, not assumed separately. On a compact time neighborhood times the compact slice, the resulting continuous scalar
 derivative has a uniform integrable majorant. Differentiate the Bochner integral under that
 bound, test the weak equation with the actual velocity, and subtract the two integrands.
@@ -49,7 +49,7 @@ not a density claim about all test functions or a low-regularity existence theor
 
 ## Integration with the geometry side
 
-`NormalSlice.lean` imports the shared [Lorentzian metric](https://github.com/tomato414941/truth-mines/pull/1005).
+`NormalSlice.lean` imports the shared [Lorentzian metric](../../Geometry/Lorentzian/Basic.lean).
 For a smooth orthogonal spacelike slice family it derives the inverse of the induced spatial
 metric from strict positivity. Write `N` for the proper-time speed (lapse) and `ν` for the
 spatial volume factor relative to a reference **metric**. For every basis of the spatial

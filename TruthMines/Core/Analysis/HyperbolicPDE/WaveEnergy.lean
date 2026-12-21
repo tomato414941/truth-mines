@@ -63,49 +63,12 @@ local instance tangentScalar (x : M) : NormedSpace ℝ (TangentSpace I x) :=
 
 /-- Positive kinetic density and positive symmetric contravariant principal coefficient.
 Weights are relative to the spatial integration measure, not built into a new volume model. -/
-structure WaveCoefficients (Time : Type := ℝ) where
-  mass : Time → M → ℝ
-  form : Time → (x : M) → SliceCovector I x →L[ℝ] SliceCovector I x →L[ℝ] ℝ
+structure WaveCoefficients where
+  mass : ℝ → M → ℝ
+  form : ℝ → (x : M) → SliceCovector I x →L[ℝ] SliceCovector I x →L[ℝ] ℝ
   mass_pos : ∀ t x, 0 < mass t x
   symm : ∀ t x a b, form t x a b = form t x b a
   pos : ∀ t x (a : SliceCovector I x), a ≠ 0 → 0 < form t x a a
-
-namespace WaveCoefficients
-
-/-- Extend coefficients given only on the time set by freezing them at a chosen reference
-time outside the set. No regularity at its boundary is asserted or needed. -/
-def extendTime {T : Set ℝ} (t₀ : T) (G : WaveCoefficients I (M := M) T) :
-    WaveCoefficients I (M := M) := by
-  classical
-  let τ : ℝ → T := fun t => if ht : t ∈ T then ⟨t,ht⟩ else t₀
-  exact { mass := fun t => G.mass (τ t)
-          form := fun t => G.form (τ t)
-          mass_pos := fun t => G.mass_pos (τ t)
-          symm := fun t => G.symm (τ t)
-          pos := fun t => G.pos (τ t) }
-
-omit [IsManifold I ∞ M] in
-@[simp] theorem extendTime_mass {T : Set ℝ} (t₀ : T)
-    (G : WaveCoefficients I (M := M) T) {t : ℝ} (ht : t ∈ T) (x : M) :
-    (extendTime I t₀ G).mass t x = G.mass ⟨t,ht⟩ x := by
-  simp [extendTime, ht]
-
-omit [IsManifold I ∞ M] in
-@[simp] theorem extendTime_form {T : Set ℝ} (t₀ : T)
-    (G : WaveCoefficients I (M := M) T) {t : ℝ} (ht : t ∈ T) (x : M) :
-    (extendTime I t₀ G).form t x = G.form ⟨t,ht⟩ x := by
-  simp [extendTime, ht]
-
-omit [IsManifold I ∞ M] in
-/-- Different off-domain choices agree near every time of the open domain. In particular
-a caller can compute time derivatives without choosing a positive extension near its boundary. -/
-theorem extendTime_eventually_eq {T : Set ℝ} (hT : IsOpen T) (a b : T)
-    (G : WaveCoefficients I (M := M) T) {t : ℝ} (ht : t ∈ T) :
-    (fun s => (extendTime I a G).mass s) =ᶠ[𝓝 t] (fun s => (extendTime I b G).mass s) ∧
-    (fun s => (extendTime I a G).form s) =ᶠ[𝓝 t] (fun s => (extendTime I b G).form s) := by
-  constructor <;> filter_upwards [hT.mem_nhds ht] with s hs <;> funext x <;> simp [extendTime, hs]
-
-end WaveCoefficients
 
 variable {I} (G : WaveCoefficients I (M := M))
 

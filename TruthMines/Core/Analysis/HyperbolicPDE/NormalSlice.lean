@@ -176,11 +176,6 @@ theorem relativeVolumeDensity_pos (s t : ℝ) (x : S) : 0 < Q.relativeVolumeDens
   unfold relativeVolumeDensity
   exact Real.sqrt_pos.2 (abs_pos.mpr (Units.ne_zero _))
 
-theorem relativeVolumeDensity_self (s : ℝ) (x : S) : Q.relativeVolumeDensity s s x = 1 := by
-  simp [relativeVolumeDensity]
-  change |LinearMap.det (LinearMap.id : TangentSpace J x →ₗ[ℝ] TangentSpace J x)| = 1
-  simp
-
 /-- Matrix of the metric that the spacetime induces on a slice, in any spatial basis. -/
 def sliceGramMatrix {ι : Type*} (r : ℝ) (x : S) (b : Module.Basis ι ℝ (TangentSpace J x)) :
     Matrix ι ι ℝ := fun i j => g.sliceFlat J (Q.slice r) x (b i) (b j)
