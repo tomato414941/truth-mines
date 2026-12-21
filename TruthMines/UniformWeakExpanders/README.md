@@ -359,4 +359,5 @@ three standard axioms and the last only propext and Quot.sound.
 The exact weak-expansion proposition elaborates but is unproved.
 
 - `WeakExpansionTarget.lean`: the precise target and the verified dyadic interval lemma.
-- `QuotientLinkBudget.lean`: verified directed quotient expansion and finite sum charging.
+- `QuotientLinkBudget.lean`: verified directed quotient expansion, finite sum charging, and truncation at the first physical terminal.
+- `ComponentBudget.lean`: verified charge of the small components of an actual induced graph after vertex deletion to the degrees of the deleted vertices, plus the resulting sufficient condition for a component larger than half the original order.

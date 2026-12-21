@@ -115,4 +115,20 @@ theorem sum_small_component_charges {V : Type*}
     _ ≤ T * (D*X) := Nat.mul_le_mul_left T h₃
 
 
+/-- Transit out of a target is never needed in a shortcut certificate.
+Restricting physical transitions out of any target preserves a prefix
+to a possibly earlier target, including its length bound. -/
+theorem DWalk.take_first_terminal {U : Type*} {r q : U → U → Prop}
+    (terminal : U → Prop) (allowed : ∀ ⦃a b⦄, r a b → ¬terminal a → q a b)
+    {n : ℕ} {x y : U} (p : DWalk r n x y) (hy : terminal y) :
+    ∃ z, terminal z ∧ ∃ k ≤ n, DWalk (fun a b => q a b ∧ ¬terminal a) k x z := by
+  classical
+  induction p with
+  | nil => exact ⟨_, hy, 0, le_rfl, .nil _⟩
+  | @cons m a b c h _ ih =>
+      by_cases hx : terminal a
+      · exact ⟨a, hx, 0, Nat.zero_le _, .nil _⟩
+      · obtain ⟨z, hz, k, hk, hp⟩ := ih hy
+        exact ⟨z, hz, k+1, Nat.succ_le_succ hk, .cons ⟨allowed h hx,hx⟩ hp⟩
+
 end TruthMines.UniformWeakExpanders

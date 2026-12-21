@@ -16,14 +16,14 @@ universe u
 open SimpleGraph
 
 /-- The outward oriented darts count undirected cut edges once. -/
-def EdgeExpansion {V : Type u} (G : SimpleGraph V) [Fintype V] [DecidableEq V]
+@[expose] def EdgeExpansion {V : Type u} (G : SimpleGraph V) [Fintype V] [DecidableEq V]
     [DecidableRel G.Adj] (α : ℚ) : Prop :=
   ∀ S : Finset V, 2 * S.card ≤ Fintype.card V →
     α * S.card ≤ ((Finset.univ.filter fun e : G.Dart =>
       e.fst ∈ S ∧ e.snd ∉ S).card : ℚ)
 
 /-- Deleting any one vertex leaves a connected graph. -/
-def TwoVertexConnected {V : Type u} [Fintype V] (G : SimpleGraph V) : Prop :=
+@[expose] def TwoVertexConnected {V : Type u} [Fintype V] (G : SimpleGraph V) : Prop :=
   3 ≤ Fintype.card V ∧ G.Connected ∧ ∀ x : V, (G.induce {y | y ≠ x}).Connected
 
 /-- An unproved Lean target for exact even lengths under uniform weak
