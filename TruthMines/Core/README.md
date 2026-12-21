@@ -38,6 +38,7 @@
 | Module | License | Summary |
 | --- | --- | --- |
 | [Analysis/BetaIntegral.lean](Analysis/BetaIntegral.lean) | MIT | Real beta integrals and the fundamental theorem of calculus on open intervals |
+| [Analysis/CompactTests.lean](Analysis/CompactTests.lean) | MIT | Directional integration by parts for compact C¹ tests, shared by the planar and spatial Dirichlet spectral packages |
 | [Analysis/ExponentialGap.lean](Analysis/ExponentialGap.lean) | Apache-2.0 | Relative exponential decay estimates |
 | [Analysis/HarmonicTensors.lean](Analysis/HarmonicTensors.lean) | MIT | Integration-free symmetric traceless tensor feature maps reproducing spherical Gegenbauer PSD kernels of degrees $1$–$5$ in every dimension $d \ge 1$ |
 | [Analysis/ReverseMinkowski.lean](Analysis/ReverseMinkowski.lean) | MIT | Nonnegative $\ell^a$ functional (`lp`, `lp_nonneg`, `lp_power`, `lp_scale`) and finite reverse Minkowski inequality for $0 < a < 1$ allowing zero rows (`reverse_minkowski`) |
@@ -117,7 +118,7 @@
 | [Geometry/TorusSpectralDual.lean](Geometry/TorusSpectralDual.lean) | MIT | Multidimensional torus Parseval autocorrelation, scale-derivative Bessel-ladder transfer, isotropic planar rotation frames, planar hypermetric cuts, and radial dual density bounds in $\mathbb{R}^d$ |
 | [Geometry/SphericalRotationalAverage.lean](Geometry/SphericalRotationalAverage.lean) | MIT | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, and `unitDistanceSupremeDensity_le_of_sphericalLadder` for $d \ge 2$ |
 | [Geometry/SphericalBesselProfiles.lean](Geometry/SphericalBesselProfiles.lean) | MIT | Bochner positive semidefiniteness (`sphericalOmega_matrix_posSemidef`), dimension-generic quadratic-quartic and second-order Taylor remainder envelopes (`abs_taylor1_of_deriv2_le`, `abs_sphericalOmega_taylor1_sub_le`), ultraspherical integrals, odd-dimensional closed forms and tail bounds ($d \in \{3, 5, 7, 9, 11\}$), and alternating trigonometric Taylor envelopes through degree 12 |
-| [Geometry/Hodge/](Geometry/Hodge/README.md) | MIT | Principally polarized complex tori: forward and converse Riemann period relations, analytic atlas, genus-one period bridge, holomorphic morphism classification, and analytic Poincaré complete reducibility |
+| [Geometry/Hodge/](Geometry/Hodge/README.md) | MIT | Principally polarized complex tori: forward and converse Riemann period relations, analytic atlas, genus-one period bridge, holomorphic morphism classification, analytic Poincaré complete reducibility, and the all-degree smooth de Rham computation |
 | [Geometry/Lorentzian/](Geometry/Lorentzian/) | MIT | Smooth pseudo-Riemannian and Lorentzian metrics on Mathlib manifolds (`PseudoRiemannianMetric`, `LorentzianMetric`), Bel–Robinson observer superenergy, and dominant-energy inequalities |
 
 ### Information Theory
@@ -171,6 +172,7 @@
 | --- | --- | --- |
 | [OperatorTheory/Kreiss.lean](OperatorTheory/Kreiss.lean) | MIT | Discrete-time Kreiss constants and arbitrary-norm multipliers (`IsKreissBounded`, `kreissConstant`, `arbitraryNormKreissConstant`), divided differences, Banach first-power Cauchy bound, and nilpotent shift lower bounds |
 | [OperatorTheory/Resolvent.lean](OperatorTheory/Resolvent.lean) | MIT | Bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas |
+| [OperatorTheory/ManyBody/Kitaev/](OperatorTheory/ManyBody/Kitaev/README.md) | MIT | Five-local unary history-state Hamiltonian, unique initialized history state, and the [uniform inverse-square interpolation gap](OperatorTheory/ManyBody/Kitaev/Interpolation.md) |
 | [OperatorTheory/CoupledBlocks/Blocks.lean](OperatorTheory/CoupledBlocks/Blocks.lean) | Apache-2.0 | Cyclic nilpotent blocks and weighted polynomial ideals $I_1^{(k)}$ |
 | [OperatorTheory/CoupledBlocks/Multipliers.lean](OperatorTheory/CoupledBlocks/Multipliers.lean) | Apache-2.0 | Root-of-unity polynomial multipliers with prescribed slot divisibility |
 | [OperatorTheory/CoupledBlocks/Slots.lean](OperatorTheory/CoupledBlocks/Slots.lean) | Apache-2.0 | Orthogonal slot direct sums $K^D$ |
