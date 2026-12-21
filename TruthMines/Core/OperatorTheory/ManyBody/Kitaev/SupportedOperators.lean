@@ -42,12 +42,6 @@ def splitSites [DecidableEq ι] (S : Finset ι) :
     Qubits ι ≃ On S × Off S :=
   Equiv.piEquivPiSubtypeProd (fun i => i ∈ S) (fun _ => Fin 2)
 
-@[simp] theorem splitSites_left [DecidableEq ι] (S : Finset ι) (x : Qubits ι) :
-    (splitSites S x).1 = fun i : {j // j ∈ S} => x i.val := rfl
-
-@[simp] theorem splitSites_right [DecidableEq ι] (S : Finset ι) (x : Qubits ι) :
-    (splitSites S x).2 = fun i : {j // j ∉ S} => x i.val := rfl
-
 /-- Split the clock and data registers simultaneously. -/
 def splitPair [DecidableEq ι] [DecidableEq κ] (S : Finset ι) (R : Finset κ) :
     Qubits ι × Qubits κ ≃ (On S × On R) × (Off S × Off R) :=

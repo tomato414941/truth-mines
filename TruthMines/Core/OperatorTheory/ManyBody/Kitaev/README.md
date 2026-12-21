@@ -7,6 +7,10 @@ of the clock and data qubits.
 
 ## Statement and scope
 
+Import `TruthMines.Core.OperatorTheory.ManyBody.Kitaev.EndpointSpectrum`. The main
+Lean theorem is `Kitaev.initializedEndpoint`; `Kitaev.endpoint_eigenvalue_gap`
+also states the bound for Mathlib's Hermitian eigenvalues.
+
 For an arbitrary finite circuit with T ≥ 1 and local unitary gates on at most two
 data qubits, the endpoint is a sum of positive semidefinite operators supported on
 at most five qubits each. Its normalized zero-energy history spans the entire

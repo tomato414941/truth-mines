@@ -143,20 +143,6 @@ def overlap {ι : Type*} [Fintype ι] (ψ φ : ι → ℂ) : ℂ :=
 def energy {ι : Type*} [Fintype ι] (H : Op ι) (ψ : ι → ℂ) : ℝ :=
   (overlap ψ (H *ᵥ ψ)).re
 
-/-- The exact target for the initialized endpoint construction: all terms are
-positive and 5-local, and the full-space spectral gap is inverse quadratic.
-This proposition does not assert a result about the adiabatic interpolation. -/
-def InitializedEndpointGoal (T n : ℕ) : Prop :=
-  ∀ (hT : 0 < T) (G : Circuit T n),
-    (∀ q : TermIndex T n, (endpointTerm hT G q).PosSemidef ∧
-      IsLocal 5 (endpointTerm hT G q)) ∧
-    (endpointHamiltonian hT G).PosSemidef ∧
-    vectorNormSq (history G) = 1 ∧
-    (∀ ψ : Basis T n → ℂ,
-      endpointHamiltonian hT G *ᵥ ψ = 0 ↔ ∃ z : ℂ, ψ = z • history G) ∧
-    ∀ ψ : Basis T n → ℂ, overlap (history G) ψ = 0 →
-      vectorNormSq ψ / (4 * ((T : ℝ) + 1) ^ 2) ≤ energy (endpointHamiltonian hT G) ψ
-
 end
 
 end TruthMines.Core.OperatorTheory.ManyBody.Kitaev
