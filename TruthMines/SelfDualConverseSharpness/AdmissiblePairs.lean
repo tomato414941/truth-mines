@@ -1115,7 +1115,10 @@ for a tamely ramified extension `K / F` of odd residual characteristic `p` with 
 `e = e(K | F)`, residue degree `f = f(K | F)`, and residue cardinality `q_0 = |res K| = q_F^f`:
 - if `e` is odd: `λ_{K/F}(ψ_F) = J(q_0 | e) * (-1)^{f - 1}`;
 - if `e` is even: `λ_{K/F}(ψ_F) = J(e / 2 | q_0) * ((-1)^{(q_0 - 1)/2})^{[2 ∣ (e/2)]} * g(ψ_{K_0})`.
--/
+Note: In this development `tameLanglandsLambda` is defined directly by this closed form and proved
+nonzero (`tameLanglandsLambda_ne_zero`), rather than derived from `ε(Ind 1)/ε(1)`; because it
+depends only on `(K / F, ψ_F)` and not on `χ`, it cancels identically in all `χ₁` vs. `χ₂`
+twisted `γ`-factor ratio, equality, and separation theorems. -/
 def tameLanglandsLambda {F K : IntermediateField ℚ_[p] (Qpbar p)}
     [FiniteDimensional ℚ_[p] F] [FiniteDimensional ℚ_[p] K]
     (hFK : F ≤ K) (ψF : AddChar F ℂ) : ℂ :=
@@ -1380,7 +1383,10 @@ def rawCosetGammaFactor {F E L : IntermediateField ℚ_[p] (Qpbar p)}
 
 /-- Canonical Mackey–Langlands tensor-product twisted `γ`-factor `γ(s, ρ_χ ⊗ ρ_η, ψ_F)`
 (`[ALST18, Lemmas 2.4–2.5]`, `[AS26, Lemma 2.6]`):
-`∏_{[g] ∈ G_L \ G_F / G_E} λ_{K_g / F}(ψ_F) * γ(s, (^g χ)_{K_g} * η_{K_g}, ψ_{K_g})`. -/
+`∏_{[g] ∈ G_L \ G_F / G_E} λ_{K_g / F}(ψ_F) * γ(s, (^g χ)_{K_g} * η_{K_g}, ψ_{K_g})`.
+Each factor's `tateGamma` is validated against `tate_functional_equation` when every compositum
+character `compositumChar E L χ η g` is ramified (`IsRamified`), as formally proved for all twists
+used in the ratio, equality, and separation theorems. -/
 def twistedGammaFactor {F E L : IntermediateField ℚ_[p] (Qpbar p)}
     [FiniteDimensional ℚ_[p] F] [FiniteDimensional ℚ_[p] E] [FiniteDimensional ℚ_[p] L]
     (hFE : F ≤ E) (χ : SmoothChar E) (hFL : F ≤ L) (η : SmoothChar L)
