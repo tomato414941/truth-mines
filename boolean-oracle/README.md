@@ -46,4 +46,12 @@ The following modules give a direct proof for the networks needed here. The fini
 * [Wiring](../TruthMines/BooleanOracle/Wiring.lean) proves that bounded direct and inner queries, including reads inside an inner query, give the same answers after translation. [Stage](../TruthMines/BooleanOracle/Stage.lean) proves the prefix-extension lemma `extend_defeating`.
 * [Diagonal](../TruthMines/BooleanOracle/Diagonal.lean) proves `Oracle.diagonal`. For every such library and every countable list of observers with polynomially bounded access and the stated squared-change bound, there is one valid infinite table. Each observer makes error greater than 5/12 on arbitrarily long inputs, measured against the first bit of the unique missing row.
 
-The last construction uses choice. The effective finite-search argument, the identification of concrete clocked machine descriptions with this interface and the complexity-class consequences in the manuscript must be distinguished from the general statement of `Oracle.diagonal`.
+The general diagonal construction uses choice. The following refinement produces a computable table when the finite tests are computable.
+
+## Effective search
+
+* [Payload](../TruthMines/BooleanOracle/Payload.lean) encodes addresses by binary words and a fixed number of natural pairings. Every valid finite prefix can be represented by an ordinary bit list.
+* [Search](../TruthMines/BooleanOracle/Search.lean) proves computability of the first successful choice by minimization followed by iteration in Mathlib's `Computable` model.
+* [Effective](../TruthMines/BooleanOracle/Effective.lean) gives `Oracle.recursive_diagonal`. The input supplies computable finite legality and agreement tests, the observer clock and a gap test distinguishing errors above 5/12 from errors at most 1/3. No input supplies a good extension, a bound on the search or an approximation to the final oracle. The resulting table is recursive on the structured address representation. Every observer still exceeds one third error infinitely often.
+
+The correspondence with concrete clocked machine descriptions and the complexity-class consequences in the manuscript remain separate from these statements.
