@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Real.Basic
 public import TruthMines.MulticolorRamsey.Foundations
 
 /-!
@@ -29,11 +28,5 @@ clique of size `k`. -/
 def EventualThreeColorUpper (b : ℝ) : Prop :=
   ∃ K : ℕ, ∀ k n : ℕ, K ≤ k → b ^ k < (n : ℝ) + 1 →
     TruthMines.MulticolorRamsey.RamseyUpperBound (fun _ : Fin 3 ↦ k) n
-
-theorem EventualThreeColorUpper.mono {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b)
-    (h : EventualThreeColorUpper a) : EventualThreeColorUpper b := by
-  obtain ⟨K, hK⟩ := h
-  refine ⟨K, fun k n hk hbn ↦ hK k n hk ?_⟩
-  exact (pow_le_pow_left₀ ha hab k).trans_lt hbn
 
 end TruthMines.ThreeColorDiagonalRamsey
