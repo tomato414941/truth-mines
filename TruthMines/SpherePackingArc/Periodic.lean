@@ -41,7 +41,9 @@ variable [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 /-- Uniform cancellation of the per-cell sum on the fixed open window, or
 a positive normalized crossing pair with gap enlarged by a fixed factor.
-The sum includes all cells, including the cell of the reference motif. -/
+The sum includes all cells, including the cell of the reference motif.
+For a nonempty motif, separation of indexed centers forces the period map
+to be injective. No basis conditioning or cap on the motif size is needed. -/
 theorem periodic_arc_or_larger_gap (P : Indices d →+ E) (X : ι → E)
     {m : ℕ} (hm : 0 < m) (hd : Module.finrank ℝ E = 2*m) {q : ℝ} (hq : 0 < q)
     (hsep : ∀ a b, a ≠ b → m * q ≤ π * ‖centers P X a - centers P X b‖ ^ 2) :

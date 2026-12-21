@@ -71,7 +71,10 @@ variable {ι E : Type*} [Fintype ι] [NormedAddCommGroup E]
   [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
 
 /-- Exponential gain over the absolute-value estimate, uniform in the number
-of points after normalizing the sum per point and dividing by real control. -/
+of points after normalizing the sum per point and dividing by real control.
+For an arbitrary family this control can be as large as its cardinality.
+The periodic application uses separation to rule out exponential control
+via the one-sided gap bound. -/
 theorem boundary_arc (X : ι → E) {m : ℕ} (hd : Module.finrank ℝ E = 2 * m)
     {a b : ℝ} (ha : 0 < a) (ha' : a ≤ 1 / 256)
     (hlo : Real.exp (-(7 / 2) / a) ≤ 1 - b) (hhi : 1 - b ≤ a ^ 2 / 2) :

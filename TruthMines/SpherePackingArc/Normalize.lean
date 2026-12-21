@@ -31,11 +31,6 @@ lemma mass_nonneg {u : ι → ℝ} (hu : ∀ i, 0 ≤ u i) (i j : ι) : 0 ≤ ma
 def off (X : ι → E) (u : ι → ℝ) (t : ℝ) : ℝ :=
   ∑ i, ∑ j, mass u i j * gauss t (X i - X j)
 
-lemma off_nonneg (X : ι → E) {u : ι → ℝ} (hu : ∀ i, 0 ≤ u i) (t : ℝ) :
-    0 ≤ off X u t :=
-  Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ =>
-    mul_nonneg (mass_nonneg hu i j) (gauss_pos _ _).le
-
 lemma split_energy (X : ι → E) (t : ℝ) (u : ι → ℝ) :
     energy X t u = (∑ i, u i ^ 2) + off X u t := by
   classical
