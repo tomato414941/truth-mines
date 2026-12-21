@@ -33,6 +33,7 @@ public def plusPart (B : E →L[ℝ] F) : E →L[ℝ] F :=
   (1/2 : ℂ) • (B - Complex.I • B.comp (Slots.J E))
 
 /-- Antiholomorphic part of a real-linear map of the complex tangent spaces. -/
+@[expose]
 public def minusPart (B : E →L[ℝ] F) : E →L[ℝ] F :=
   (1/2 : ℂ) • (B + Complex.I • B.comp (Slots.J E))
 
@@ -254,6 +255,12 @@ theorem formWeightPart_of_weight (p q : ℕ) (hq : q ≤ k) (a : TorusSmoothForm
 /-- The antiholomorphic component of the exterior derivative at fixed holomorphic degree. -/
 public def dTypeMinus (p : ℕ) (a : TorusSmoothForm L k) : TorusSmoothForm L (k+1) :=
   formWeightPart p (TorusSmoothForm.exteriorD L k a)
+
+/-- The projected derivative is computed using the ordinary exterior derivative. -/
+public theorem dTypeMinus_eq_projection (p : ℕ) (a : TorusSmoothForm L k) :
+    dTypeMinus p a = formWeightPart p (TorusSmoothForm.exteriorD L k a) := by
+  unfold dTypeMinus
+  rfl
 
 /-- The holomorphic component of the exterior derivative. -/
 public def dTypePlus (p : ℕ) (a : TorusSmoothForm L k) : TorusSmoothForm L (k+1) :=

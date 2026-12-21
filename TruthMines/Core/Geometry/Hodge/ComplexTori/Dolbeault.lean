@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultDifferential
+import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultHomotopy
 public import Mathlib.LinearAlgebra.Quotient.Basic
 
 /-!
@@ -9,9 +10,9 @@ public import Mathlib.LinearAlgebra.Quotient.Basic
 For a full discrete lattice the classical theorem, e.g. Mumford, *Abelian
 Varieties*, Ch. I §1(E), computes the cohomology of the native smooth
 Dolbeault complex by invariant forms. This module defines the actual
-quotient and the map from constant pure covectors. The final proposition
-states the still-unproved classical computation; the native differential
-and its square-zero identity are already proved in `DolbeaultDifferential`.
+quotient, exhibits the constant representative of every class by a smooth
+Fourier contraction, and proves that these representatives are unique.
+No singular, sheaf, or algebraic comparison is asserted.
 -/
 
 namespace TruthMines.Core.Geometry.Hodge
@@ -93,11 +94,127 @@ public def torusDolbeaultClass (p q : ℕ) :
     torusPureCovectors (E := E) p q →ₗ[ℂ] TorusDolbeaultCohomology L p q :=
   (torusDolbeaultExact L p q).mkQ.comp (dolbeaultConstantClosed L p q)
 
-/-- The classical constant-form computation, stated but not yet proved in this draft.
-The linear map is induced by genuine constant forms, not by an abstract isomorphism. -/
-public def TorusDolbeaultConstantFormsTheorem : Prop :=
-  FiniteDimensional ℝ E → IsZLattice ℝ L →
-    ∀ p q : ℕ, Function.Bijective (torusDolbeaultClass L p q)
+section CompactTorus
+
+open TorusDolbeaultFourier TorusFourierSynthesis TorusDolbeaultModes TorusDolbeaultSymbols
+
+variable [FiniteDimensional ℝ E] [IsZLattice ℝ L]
+
+private theorem wedge_zero_frequency {k : ℕ} (c : Alt k E) :
+    leftWedge (0 : E →L[ℝ] ℂ) c = 0 := by
+  apply ContinuousAlternatingMap.ext
+  intro v
+  rw [leftWedge_apply]
+  simp only [ContinuousLinearMap.zero_apply, zero_mul, zsmul_eq_mul, mul_zero,
+    Finset.sum_const_zero] <;> rfl
+
+private theorem exact_zero_coefficient {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L)
+    (p q : ℕ) (a : torusDolbeaultClosed L p q) (ha : a ∈ torusDolbeaultExact L p q) :
+    formCoeff L b a.val 0 = 0 := by
+  cases q with
+  | zero =>
+    have h : a = 0 := (Submodule.mem_bot ℂ).1 ha
+    rw [h]
+    exact formCoeff_zero L b 0
+  | succ q =>
+    change a ∈ LinearMap.range (dolbeaultIncoming L p q) at ha
+    obtain ⟨β, rfl⟩ := ha
+    change formCoeff L b (TorusDolbeault.differential p q β).val 0 = 0
+    rw [TorusDolbeault.differential_val,
+      coeff_dbar L b p (Nat.le_add_right p q) β.val β.property, etaMode_zero]
+    exact wedge_zero_frequency _
+
+private theorem constant_no_exact (p q : ℕ) (c : torusPureCovectors (E := E) p q)
+    (hc : dolbeaultConstantClosed L p q c ∈ torusDolbeaultExact L p q) :
+    c = 0 := by
+  letI : Module.Free ℤ L := ZLattice.module_free ℝ L
+  letI : Module.Finite ℤ L := ZLattice.module_finite ℝ L
+  let b := Module.finBasis ℤ L
+  have h := exact_zero_coefficient L b p q _ hc
+  change formCoeff L b (TorusSmoothForm.constant L _ c.val) 0 = 0 at h
+  rw [formCoeff_constant_zero] at h
+  exact Subtype.ext h
+
+private theorem pure_represents_const {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L)
+    (p q : ℕ) (a : torusDolbeaultClosed L p q) :
+    ∃ c : torusPureCovectors (E := E) p q,
+      a - dolbeaultConstantClosed L p q c ∈ torusDolbeaultExact L p q := by
+  obtain ⟨ha, hd⟩ := (mem_torusDolbeaultClosed_iff L p q a.val).1 a.property
+  let c : torusPureCovectors (E := E) p q :=
+    ⟨formCoeff L b a.val 0, (mem_torusPureCovectors_iff p q _).2 (coeff_pure L b p a.val ha 0)⟩
+  refine ⟨c, ?_⟩
+  cases q with
+  | zero =>
+    have h := dolbeault_homotopy_boundary L b p a.val ha
+    rw [hd, contractForm_zero, zero_add] at h
+    change a - dolbeaultConstantClosed L p 0 c ∈ (⊥ : Submodule ℂ (torusDolbeaultClosed L p 0))
+    apply (Submodule.mem_bot ℂ).2
+    apply sub_eq_zero.2
+    apply Subtype.ext
+    exact h.symm
+  | succ q =>
+    have hp : p ≤ p+q := Nat.le_add_right p q
+    have h := dolbeault_homotopy L b p hp a.val ha
+    rw [hd, contractForm_zero, add_zero] at h
+    change a - dolbeaultConstantClosed L p (q+1) c ∈ LinearMap.range (dolbeaultIncoming L p q)
+    refine ⟨⟨contractForm L b a.val, contractForm_pure L b p a.val ha⟩, ?_⟩
+    apply Subtype.ext
+    change (TorusDolbeault.differential p q _).val = a.val - TorusSmoothForm.constant L _ c.val
+    rw [TorusDolbeault.differential_val]
+    letI : AddCommGroup (TorusSmoothForm L (p+q+1)) := (torusSmoothForms L (p+q+1)).addCommGroup
+    exact eq_sub_of_add_eq h
+
+private theorem class_injective (p q : ℕ) :
+    Function.Injective (torusDolbeaultClass L p q) := by
+  intro c d h
+  apply sub_eq_zero.1
+  apply constant_no_exact L p q
+  apply (Submodule.Quotient.mk_eq_zero _).1
+  change torusDolbeaultClass L p q (c-d) = 0
+  calc
+    torusDolbeaultClass L p q (c-d) = torusDolbeaultClass L p q c - torusDolbeaultClass L p q d := by
+      letI : AddCommGroup (torusPureCovectors (E := E) p q) :=
+        Submodule.addCommGroup (torusPureCovectors (E := E) p q)
+      exact map_sub (torusDolbeaultClass L p q) c d
+    _ = 0 := sub_eq_zero.2 h
+
+private theorem class_surjective (p q : ℕ) :
+    Function.Surjective (torusDolbeaultClass L p q) := by
+  intro x
+  obtain ⟨a, rfl⟩ := (torusDolbeaultExact L p q).mkQ_surjective x
+  letI : Module.Free ℤ L := ZLattice.module_free ℝ L
+  letI : Module.Finite ℤ L := ZLattice.module_finite ℝ L
+  let b := Module.finBasis ℤ L
+  obtain ⟨c, hc⟩ := pure_represents_const L b p q a
+  refine ⟨c, ?_⟩
+  symm
+  change (torusDolbeaultExact L p q).mkQ a =
+    (torusDolbeaultExact L p q).mkQ (dolbeaultConstantClosed L p q c)
+  apply sub_eq_zero.1
+  rw [← map_sub]
+  exact (Submodule.Quotient.mk_eq_zero _).2 hc
+
+/-- In every bidegree each smooth Dolbeault class on a compact complex torus
+has exactly one translation-invariant representative. The map is canonical:
+the choice of a lattice basis is only used to prove bijectivity. -/
+public theorem torusDolbeaultClass_bijective (p q : ℕ) :
+    Function.Bijective (torusDolbeaultClass L p q) :=
+  ⟨class_injective L p q, class_surjective L p q⟩
+
+/-- The constant-form computation of smooth Dolbeault cohomology of compact complex tori. -/
+public def torusDolbeaultEquiv (p q : ℕ) :
+    torusPureCovectors (E := E) p q ≃ₗ[ℂ] TorusDolbeaultCohomology L p q :=
+  LinearEquiv.ofBijective (torusDolbeaultClass L p q) (torusDolbeaultClass_bijective L p q)
+
+/-- The isomorphism sends a constant pure covector to its actual Dolbeault class. -/
+@[simp]
+public theorem torusDolbeaultEquiv_apply (p q : ℕ) (c : torusPureCovectors (E := E) p q) :
+    torusDolbeaultEquiv L p q c = torusDolbeaultClass L p q c := by
+  unfold torusDolbeaultEquiv
+  rfl
+
+end CompactTorus
+
 
 end
 end TruthMines.Core.Geometry.Hodge
