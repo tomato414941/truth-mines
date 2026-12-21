@@ -67,12 +67,12 @@ private def lowerDigit (n : ℕ) (u : CycUnits p n) : Fin (p^n) :=
   ⟨(u : ZMod (p^n)).val, ZMod.val_lt _⟩
 
 private theorem liftDigit_isUnit (n : ℕ) (hn : 0 < n) (u : CycUnits p n) (j : Fin p) :
-    IsUnit ((children p n (lowerDigit p n u,j)).val : ZMod (p^(n+1))) := by
+    IsUnit ((residueChildren p n (lowerDigit p n u,j)).val : ZMod (p^(n+1))) := by
   have hu : ¬ p ∣ (u : ZMod (p^n)).val :=
     (ZMod.isUnit_natCast_iff_not_dvd_pow (Fact.out : p.Prime) hn).mp (by
       rw [ZMod.natCast_zmod_val]
       exact u.isUnit)
-  rw [ZMod.isUnit_natCast_iff_not_dvd_pow (Fact.out : p.Prime) (Nat.succ_pos n), children_val]
+  rw [ZMod.isUnit_natCast_iff_not_dvd_pow (Fact.out : p.Prime) (Nat.succ_pos n), residueChildren_val]
   have hd : p ∣ p^n * j.val := (dvd_pow_self p hn.ne').trans (dvd_mul_right _ _)
   exact fun h ↦ hu ((Nat.dvd_add_iff_left hd).mpr h)
 
@@ -81,7 +81,7 @@ private def liftDigit (n : ℕ) (hn : 0 < n) (u : CycUnits p n) (j : Fin p) : Cy
 
 private theorem liftDigit_val (n : ℕ) (hn : 0 < n) (u : CycUnits p n) (j : Fin p) :
     (liftDigit p n hn u j : ZMod (p^(n+1))).val = (u : ZMod (p^n)).val + p^n*j.val := by
-  rw [liftDigit, IsUnit.unit_spec,ZMod.val_cast_of_lt (children p n (lowerDigit p n u,j)).isLt,children_val]
+  rw [liftDigit, IsUnit.unit_spec,ZMod.val_cast_of_lt (residueChildren p n (lowerDigit p n u,j)).isLt,residueChildren_val]
   rfl
 
 private theorem reduce_liftDigit (n : ℕ) (hn : 0 < n) (u : CycUnits p n) (j : Fin p) :
