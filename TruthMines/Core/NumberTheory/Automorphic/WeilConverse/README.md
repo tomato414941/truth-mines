@@ -59,10 +59,19 @@ at every cusp.
   analytic coefficient at an interior fixed point would force the denominator
   eigenvalue to have finite order; then its sum with its inverse would be a
   rational algebraic integer, contradicting the nonintegral trace.
-- Deriving both signed translation laws from the Fricke and finite Fourier
-  identities, prime selection, the general $\Gamma_0(N)$ law, all-cusp
-  holomorphy and the additional cuspidality implication remain part of the
-  target; passing a component check is not a proof of these steps.
+- `PrimeTwists.lean`, `IntegralLifts.lean`, `SignedRelations.lean` and
+  `TwoPrime.lean` now derive both signed relations from the original twists,
+  including the nonquadratic inverse-character convention, the exact parity
+  factor in the pair of Gauss sums, and cancellation of the nebentypus values.
+  For instance, if a character modulo five takes $2$ to $i$, the multiplier
+  from changing variables by $2$ is $-i$, not $i$.
+- `PrimeSelection.lean` uses Dirichlet's theorem twice with both primes
+  above the prescribed excluded product. `Nebentypus.lean` and
+  `FrickeCharacter.lean` derive the full $\Gamma_0(N)$ character laws for
+  both series. The extra absolute convergence is needed only for the
+  all-cusp vanishing criterion. `Height.lean` bounds $y^s|f(x+iy)|$ from
+  absolute convergence at $s>0$. Holomorphy and conditional vanishing at
+  every cusp are not yet packaged or claimed as proved.
 
 **Literature.** [A. Weil, *Über die Bestimmung Dirichletscher Reihen durch
 Funktionalgleichungen*, Math. Ann. 168 (1967), 149–156, Satz 2](https://link.springer.com/article/10.1007/BF01361551).
