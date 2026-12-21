@@ -43,9 +43,6 @@ variable [Fintype A]
 def weight (x : Vector A) : ℝ := ∑ a, (x a)^2
 def sqDist (x y : Vector A) : ℝ := ∑ a, (x a - y a)^2
 
-lemma sqDist_nonneg (x y : Vector A) : 0 ≤ sqDist x y :=
-  sum_nonneg (fun _ _ ↦ sq_nonneg _)
-
 lemma weighted_triangle (x y z : Vector A) (t : ℝ) :
     t * sqDist x z ≤ (t+1) * (sqDist y z + t * sqDist x y) := by
   unfold sqDist
@@ -187,28 +184,6 @@ theorem probability_mass (hc : Close b v B) (n : ℕ) :
 
 end Machine
 end Coherent
-
-variable {K H W Z Q : Type} [Fintype K] [DecidableEq K] [Fintype H] [DecidableEq H]
-  [Fintype W] [DecidableEq W] [Nonempty W] [Fintype Q] [Fintype Z]
-  {J d T R n : ℕ} {r : H → ℕ}
-  {C : Checks (Bool × K) H W Q} {G : Headers (Bool × K) H W Q}
-
-theorem coherent_lower (hu : Short T C G) (hg : Stratified r (compose C G))
-    (hj : ∀ h, r h < J) (ht : 1 ≤ T) (hr : T+1 ≤ R)
-    (hw : 1 / (Fintype.card W : ℝ) ≤ 1 / R) (hd : 0 < d)
-    (hp : Fits J d T R r C (compose C G))
-    (M : Coherent.Machine (Addr (Bool × K) H W ⊕ Q) Z)
-    (hbig : 288 * n^2 * limit d T R (layers d T R J) < Fintype.card K) :
-    ∃ i : Bool × K, ∃ v : Bits (Bool × K) H W,
-      Legal (compose C G) v i ∧ Fails (M.probability n (augment C v)) i.1 := by
-  obtain ⟨b,v,hl,hc⟩ := finite_coding hu hg hj ht hr hw hd hp
-  have hm := M.probability_mass hc n
-  have hk : 16 * (n : ℝ)^2 * limit d T R (layers d T R J) < (Fintype.card K : ℝ)/18 := by
-    have hn : 288 * (n : ℝ)^2 * limit d T R (layers d T R J) < (Fintype.card K : ℝ) := by
-      exact_mod_cast hbig
-    linarith
-  obtain ⟨i,hi⟩ := large_gap_sq (hm.trans_lt hk)
-  exact ⟨i, v i, hl i, hi⟩
 
 end
 end TruthMines.BooleanOracle

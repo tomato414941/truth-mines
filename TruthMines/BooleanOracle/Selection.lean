@@ -146,16 +146,6 @@ lemma bias_mono (s : Finset ι) {f g : Finset ι → ℝ} {t : ℝ}
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (h u hu)
     (by positivity)) (by positivity)
 
-lemma abs_bias (s : Finset ι) (f : Finset ι → ℝ) {t : ℝ} (ht : 0 ≤ t) (ht' : t ≤ 1) :
-    |eval t (bias s f)| ≤ eval t (bias s fun a ↦ |f a|) := by
-  rw [eval_bias, eval_bias]
-  refine (abs_sum_le_sum_abs _ _).trans ?_
-  have h0 := sub_nonneg.mpr ht'
-  apply sum_le_sum
-  intro u _
-  simp only [abs_mul, abs_pow, abs_of_nonneg ht, abs_of_nonneg h0]
-  exact le_rfl
-
 section Average
 variable {α : Type*} [Fintype α]
 

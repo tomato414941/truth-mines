@@ -22,12 +22,6 @@ variable {A : Type} [Fintype A] [DecidableEq A] {R : ℕ}
 def tail (f : Cube A → ℝ) (d : ℕ) :=
   ∑ s, if d < (supp s).card then (hat f s)^2 else 0
 
-lemma tail_nonneg (f : Cube A → ℝ) (d : ℕ) : 0 ≤ tail f d := by
-  unfold tail
-  apply sum_nonneg
-  intro s _
-  split <;> positivity
-
 lemma tail_le {f : Cube A → ℝ} (h : ∀ x, f x = 0 ∨ f x = 1) (d : ℕ) : tail f d ≤ 1 := by
   have h1 : tail f d ≤ ∑ s, (hat f s)^2 := by
     apply sum_le_sum

@@ -27,8 +27,6 @@ def miss (b c : Bool) : ℝ := if b = c then 0 else 1
 @[simp] lemma yes_false : yes false = 0 := rfl
 
 @[simp] lemma miss_same (b : Bool) : miss b b = 0 := by simp [miss]
-lemma miss_symm (b c : Bool) : miss b c = miss c b := by
-  simp only [miss, eq_comm]
 lemma miss_nonneg (b c : Bool) : 0 ≤ miss b c := by unfold miss; split <;> norm_num
 lemma yes_bool (b : Bool) : yes b = 0 ∨ yes b = 1 := by cases b <;> simp
 lemma yes_range (b : Bool) : 0 ≤ yes b ∧ yes b ≤ 1 := by cases b <;> simp

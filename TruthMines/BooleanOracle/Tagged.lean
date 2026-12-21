@@ -104,10 +104,6 @@ lemma Valid.marked (ha : Valid P A) (b : Room) : mark b A = true ↔ Occupied A 
   rw [mark_iff]
   exact ⟨fun ⟨l,_,h⟩ ↦ ⟨l,h⟩,fun ⟨l,h⟩ ↦ ⟨l,(ha.orderly b).1 l h,h⟩⟩
 
-lemma Valid.unique_mark (ha : Valid P A) (b : Room) {l m : Fin (capacity b)}
-    (hl : A (b,l) = true) (hm : A (b,m) = true) : l = m :=
-  Fin.ext ((ha.orderly b).2 _ _ hl hm)
-
 theorem Valid.difference (ha : Valid P A) (z : Key) :
     P.answer z A = diff (mark (slot z false) A) (mark (slot z true) A) := by
   have hc := (ha (pad z.1)).codes z le_rfl

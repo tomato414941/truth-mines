@@ -63,17 +63,10 @@ lemma clock_layers {t : Seq} (ht : Poly t) :
   filter_upwards [hd,eventually_gt_atTop 1] with n hn hn'
   exact hn.trans_lt (Nat.pow_lt_pow_right hn' hh)
 
-variable {P : Library} {A B : Table} {p : Cube Query → ℝ}
+variable {P : Library} {A : Table} {p : Cube Query → ℝ}
 
 def Defeated (P : Library) (p : Cube Query → ℝ) (n : ℕ) (A : Table) : Prop :=
   ∃ i : Row n, Missing A n i ∧ 5/12 < |p (P.see A) - yes i.1|
-
-lemma Defeated.preserve (he : Defeated P p n A) (ha : Agree T A B)
-    (ht : 2*n+1 ≤ T) (hp : Bounded T p) : Defeated P p n B := by
-  obtain ⟨i,hi,hg⟩ := he
-  refine ⟨i,ha.missing ht hi,?_⟩
-  rw [← hp _ _ (P.see_eq ha)]
-  exact hg
 
 theorem extend_defeating (ha : Prefix P m A) (hm : m < n)
     (ht : 2*n+1 ≤ T) (hj : T < threshold n J)

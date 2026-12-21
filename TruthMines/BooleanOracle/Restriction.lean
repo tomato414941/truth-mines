@@ -56,14 +56,6 @@ def patch (ρ : Partial A) (s : Finset A) (u : Cube A) : Partial A :=
 
 def erase (ρ : Partial A) (s : Finset A) : Partial A := fun a ↦ if a ∈ s then none else ρ a
 
-lemma patch_eq {s : Finset A} {x y : Cube A} {ρ σ : Partial A}
-    (h : ∀ a ∈ s, x a = y a) (h' : ∀ a ∉ s, ρ a = σ a) :
-    patch ρ s x = patch σ s y := by
-  funext a
-  by_cases ha : a ∈ s
-  · simp [patch, ha, h a ha]
-  · simp [patch, ha, h' a ha]
-
 lemma full_patch (ρ : Partial A) (s : Finset A) (hfree : ∀ a ∈ s, ρ a = none)
     (hle : s.card ≤ k) (h : ∀ u, FullQuery (k-s.card) (pin (patch ρ s u) f)) :
     FullQuery k (pin ρ f) := by

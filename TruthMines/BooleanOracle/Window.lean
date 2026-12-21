@@ -91,11 +91,6 @@ lemma room_lower (u : LocalRoom n T) : n ≤ height (room u) := by
   · simp [room]; omega
   · exact (header_bound h).1
 
-lemma room_upper (u : LocalRoom n T) (hT : 2*n+1 ≤ T) : height (room u) ≤ T := by
-  rcases u with i|⟨h,q⟩
-  · exact hT
-  · exact (header_bound h).2
-
 def loc (w : Word n) : ℕ := (Fintype.equivFin (Word n) w).val
 
 lemma loc_injective : Function.Injective (loc (n := n)) :=

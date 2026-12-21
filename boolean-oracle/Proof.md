@@ -18,7 +18,7 @@ $$
  \tag{1}
 $$
 
-A single tally language in the intersection witnesses the noncontainment. It can simultaneously be kept out of $\mathrm{BQP}^{\mathrm{NP}}$ with coherent membership queries, as explained in Section 7. In particular
+A single tally language in the intersection witnesses the noncontainment. Every clocked machine in the lower bound has error greater than one third on arbitrarily long unary inputs. It can simultaneously be kept out of $\mathrm{BQP}^{\mathrm{NP}}$ with coherent membership queries, as explained in Section 7. In particular
 
 $$
   \mathrm{BH}\subsetneq\mathrm{PH}.
@@ -34,16 +34,13 @@ Each raw board has a row with no marked address. All other rows have one mark. W
 
 We first work with a reference board where every row is marked. For each index $i$ build a variant with row $i$ erased. Each computation has two places for existential certificates. In the reference, the possible states are $10$ for true and $11$ for false. A variant can encode false in a **second way**, $00$. It does this if it cannot safely retain the second certificate. The locations of any dropped certificates must be kept secret from later choices that could exploit negative oracle reads.
 
-For a fixed choice of reference randomness we will show that **every address and every bounded NP query** changes for only polynomially many $i$. The key estimate controls how a shallow circuit behaves under a family of resamplings. The resampled coordinates depend on previously exposed random bits. The sets of coordinates can overlap. We use a low-degree approximation on the reference distribution only. The variant procedures can be computationally unbounded.
+For a fixed choice of reference randomness we will show that **every address and every bounded NP query** changes for only polynomially many $i$. The key estimate controls how a shallow circuit behaves under a family of resamplings. The resampled coordinates can depend on earlier random bits. The sets of coordinates can overlap. We use a low-degree approximation on the reference distribution only. The variant procedures can be computationally unbounded.
 
 ## 2. A simultaneous estimate for resampling blocks
 
-There are finitely many independent uniform bit strings $X=(X_1,\ldots,X_M)$, called blocks, in a fixed order. Lengths are fixed, and all probability spaces below are finite. Let $I$ be a finite nonempty set. For each $i\in I$ a rule either hides or exposes each block. The decision for block $a$ may depend on earlier exposed blocks for that rule, never on the current or a later block. Let $H_i(X)$ be its set of hidden blocks. No decisions are changed later. Denote by $X^{[i]}$ the result of replacing those blocks with independent fresh copies. With $X$ fixed the randomness in $X^{[i]}$ is just the replacement.
+There are finitely many independent uniform bit strings $X=(X_1,\ldots,X_M)$, called blocks, in a fixed order. Lengths are fixed, and all probability spaces below are finite. Let $I$ be a finite nonempty set. For each $i\in I$ a rule either hides or exposes each block. The decision for block $a$ may use any of the original blocks strictly before it. In particular, we can permit dependence on values hidden earlier. Let $H_i(X)$ be its set of hidden blocks. No decisions are changed later. Denote by $X^{[i]}$ the result of replacing those blocks with independent fresh copies. With $X$ fixed the randomness in $X^{[i]}$ is just the replacement.
 
-Two basic facts will be useful.
-
-* Given the transcript of the exposure for $i$, the hidden blocks are still independent and uniform. This follows by induction on the blocks, or because a fixed transcript specifies just the values at its exposed coordinates. The conditional distribution of $X$ is exactly the distribution of $X^{[i]}$ with that transcript fixed.
-* For any **fixed** $J\subseteq I$, replacing the union of $H_i(X)$ for $i\in J$ preserves the product law of $X$. Use one fresh block per replaced coordinate. Membership in this union is a function of the original earlier blocks. Conditional on all earlier originals and all earlier copies, the next output is uniform whether it is taken from the original or the fresh block. This gives the product law by induction. It is unnecessary for the union itself to be the hidden set of an exposure rule.
+We use the following fact. For any **fixed** $J\subseteq I$, replacing the union of $H_i(X)$ for $i\in J$ preserves the product law of $X$. Use one fresh block per replaced coordinate. Membership in this union is a function of the original earlier blocks. Conditional on all earlier originals and all earlier copies, the next output is uniform whether it is taken from the original or the fresh block. This gives the product law by induction. It is unnecessary for the union itself to be the hidden set of an exposure rule.
 
 For a Boolean function $f$ set
 
@@ -70,7 +67,7 @@ $$
 
 Whenever $\lambda(X)\le L$, the degree in $t$ is at most $m$. Indeed, fix the replacement bits. A monomial of degree $D$ touches at most $D$ blocks and depends on at most $DL$ selection bits. The expectation of any function of at most $DL$ such bits is a polynomial of degree at most $DL$. Average over the replacement bits.
 
-By the second basic fact, $Z_t$ has the product law for every $t$. At each of the $m+1$ points $t_j=j^2/m^2$, $0\le j\le m$, the conditional expectation of $|P(Z_{t_j})-f(Z_{t_j})|$ is at most one except with probability at most $\epsilon$. Thus outside a set of probability at most $(m+1)\epsilon$, all $q_X(t_j)$ lie in $[-1,2]$.
+By the product-law property, $Z_t$ has the product law for every $t$. At each of the $m+1$ points $t_j=j^2/m^2$, $0\le j\le m$, the conditional expectation of $|P(Z_{t_j})-f(Z_{t_j})|$ is at most one except with probability at most $\epsilon$. Thus outside a set of probability at most $(m+1)\epsilon$, all $q_X(t_j)$ lie in $[-1,2]$.
 
 For a polynomial $q$ of degree at most $m$ with these bounds, $|q'(0)|\le6m^3$. In fact, interpolate $q(t)-q(0)$ at the displayed points. The absolute value of the derivative at zero of the $j$-th Lagrange basis polynomial for $j\ge1$ is
 
@@ -97,21 +94,21 @@ In this equality the empty selection contributes $-NP(X)$, the singletons give t
 
 ## 3. Coding computations
 
-Use a fixed NP-complete oracle language $K^A$. For example, a valid input gives a nondeterministic oracle machine, an input and a unary time bound. It asks for an accepting path within that bound. A description of length $s$ permits at most $s$ raw queries of length at most $s$ on each path, and the path can be verified in polynomial time in $s$. Invalid descriptions reject. A deterministic polynomial-time machine with both $A$ and $K^A$ can use any fixed $\mathrm{NP}^A$ language by a polynomial-time translation.
+Use a fixed NP-complete oracle language $K^A$. For example, a valid input gives a nondeterministic oracle machine, an input and a unary time bound. It asks for an accepting path within that bound. A description of length $s$ permits at most $s$ direct membership queries of length at most $s$ on each path, and the path can be verified in polynomial time in $s$. Use a total parsing convention with the same bounds on every input. A deterministic polynomial-time machine with both $A$ and $K^A$ can use any fixed $\mathrm{NP}^A$ language by a polynomial-time translation.
 
 There are two kinds of addresses.
 
 * Raw addresses have form $0rw$ for $|r|=|w|=n\ge1$. For each $n$ we require **exactly one empty row** $r$. Every other row has exactly one word $w$ for which $0rw\in A$.
-* A header $z$ of length $s$ specifies a deterministic machine with input and a unary time bound. It can query $A$ and $K^A$. Let $f_z(A)$ be its Boolean output with default zero for a timeout or malformed code. All direct queries and all $K$ queries have length at most $s$, so all raw or coded bits needed to define this value have length at most $s$. For $b=0,1$ reserve addresses
-  $1\,1^s0\,z\,b\,w$ of total length
-  $p(s)=(s+10)^2$. Thus $w$ has length $p(s)-2s-3\ge p(s)/2$. A **slot** $(z,b)$ is empty or has a single marked location $w$. Let $C_z,D_z$ be the occupancy bits for $b=0,1$ respectively. We require
+* A header $z$ of length $s$ specifies a deterministic job with input and a unary time bound. It can query $A$ and $K^A$. Let $f_z(A)$ be its Boolean output with default zero on timeout. It makes at most $s$ queries. All direct queries and all $K$ queries have length at most $s$, so all raw or coded bits needed to define this value have length at most $s$. For $b=0,1$ reserve addresses
+  $1\,[z]\,b\,w$ of total length
+  $p(s)=(s+10)^2$. Here $[z]$ quotes each bit of $z$ with a preceding one and ends with a zero. Thus $w$ has length $p(s)-2s-3\ge p(s)/2$. A **slot** $(z,b)$ is empty or has a single marked location $w$. Let $C_z,D_z$ be the occupancy bits for $b=0,1$ respectively. We require
 
 $$
         f_z(A) = C_z\land\neg D_z.
         \tag{3}
 $$
 
-All other addresses are zero. Dependence in (3) is strictly on shorter lengths. A finite prefix means all bits through a length, so a slot and a raw board are each assigned as a unit. Call a prefix **legal** if the stated rules hold for completed lengths. Any legal prefix can be extended through any later length in increasing length order. A default raw board has empty row $0^n$ and marks $0^n$ elsewhere. Default slots can use states $10,11$ for outputs $1,0$, respectively, and zero words at occupied locations.
+The complete languages may also include fixed tags subject to the same bounds, as detailed in the [binary program model](Details.md#2-which-languages-are-being-separated). All other addresses are zero. Dependence in (3) is strictly on shorter lengths. A finite prefix means all bits through a length, so a slot and a raw board are each assigned as a unit. Call a prefix **legal** if the stated rules hold for completed lengths. Any legal prefix can be extended through any later length in increasing length order. A default raw board has empty row $0^n$ and marks $0^n$ elsewhere. Default slots can use states $10,11$ for outputs $1,0$, respectively, and zero words at occupied locations.
 
 For any full legal oracle the upper bound in (1) holds. A deterministic polynomial-time computation with $A,K^A$ gives a header of polynomial length on each input. Each occupancy test is in $\mathrm{UP}^A$ by guessing the unique word, so (3) gives $\mathrm P^{\mathrm{NP}}\subseteq\mathrm{D}\!\cdot\!\mathrm{UP}$. Conversely a difference of two UP languages can be decided with two queries to one UP language by a disjointly tagged union. Use $\mathrm{D}\!\cdot\!\mathrm{UP}\subseteq\mathrm{DP}\subseteq\mathrm{BH}\subseteq\mathrm P^{\mathrm{NP}}$ and complement closure of the last class.
 
@@ -138,7 +135,7 @@ $$
  \tag{5}
 $$
 
-If a slot is in layer $j$, every query used in its defining computation has length strictly below $n^{2^{j-1}}$. In particular all the variant queries needed in this layer are determined by the current transcript. We can expose the special raw words first even if some code slots have shorter addresses.
+If a slot is in layer $j$, every query used in its defining computation has length strictly below $n^{2^{j-1}}$. In particular all the answers needed by this layer in each variant are determined by earlier words. We can expose the special raw words first even if some code slots have shorter addresses.
 
 Set $\delta=1/(10T^2)$, taking $n$ so large that $2^{-\ell}\le\delta$. At a layer boundary, for any fixed $X$ let $X^{[i]}$ replace exactly the words hidden so far for $i$. The probability below is over the fresh copies. For each header in the next layer compute
 
@@ -148,7 +145,7 @@ $$
  \tag{6}
 $$
 
-The probability is a finite rational. Compute it by averaging over all replacements of the hidden earlier words. This computation requires no access to their actual values. It agrees with the probability of a reference zero conditional on the exposed transcript, by Section 2. No polynomial time bound is needed on this step.
+The probability is a finite rational. Compute it by averaging over all replacements of the hidden earlier words. Fix the entire original assignment when selecting the sets of coordinates to replace. The probability in (6) averages over the fresh values alone. In particular it does not require conditioning on an event of low overlap. No polynomial time bound is needed on this step.
 
 Use the following rule at the variant.
 
@@ -174,7 +171,7 @@ It follows that whenever variant $i$ accepts a fixed $K$ query using only proces
 
 **Lemma 4.** For fixed $d$ and every sufficiently large $n$ there is a choice of $X$ for which the following holds, with a polynomial $B(n)$ depending on $d$ but independent of the earlier prefix. For each direct address of length at most $T$ and for each $K$ query of length at most $T$, at most $B(n)$ variants give a different answer from the reference. The exceptional indices can be different for different queries.
 
-*Proof.* First check the hypotheses of Corollary 2 on the **reference**. A raw location test is a conjunction of bit comparisons. Given circuits for lower direct bits, acceptance of a fixed $K$ query is an OR over accepting transcripts, each an AND of at most $T$ signed lower bits. One can enumerate nondeterministic choices and putative oracle replies, simulate with those replies and discard transcripts that do not accept. This circuit has one output per query and at most $2^{\operatorname{poly}(T)}$ gates including repetitions. A deterministic header computation can likewise be unrolled as an OR of accepting transcripts over signed direct and $K$ bits. The reference slot bit is a location equality together with the condition in (4). Invalid queries and constants pose no problem. Each layer increases depth by a constant, and the number of layers for fixed $d$ is constant. Negations can be pushed to inputs using De Morgan's laws. The same argument handles all final $K$ queries. Thus the functions tested below have constant depth and size $2^{\operatorname{poly}(n)}$, and there are at most $2^{\operatorname{poly}(n)}$ of them. No such bound is required of (6) or of any variant computation.
+*Proof.* First check the hypotheses of Corollary 2 on the **reference**. A raw location test is a conjunction of bit comparisons. Given circuits for lower direct bits, acceptance of a fixed $K$ query is an OR over accepting transcripts, each an AND of at most $T$ signed lower bits. One can enumerate nondeterministic choices and putative oracle replies, simulate with those replies and discard transcripts that do not accept. This circuit has one output per query and at most $2^{\operatorname{poly}(T)}$ gates including repetitions. A deterministic header computation can likewise be unrolled as an OR of accepting transcripts over signed direct and $K$ bits. The reference slot bit is a location equality together with the condition in (4). Invalid queries and constants pose no problem. Each layer increases depth by a constant, and the number of layers for fixed $d$ is constant. Negations can be pushed to inputs using De Morgan's laws. The same argument handles all final $K$ queries. Thus the functions tested below have constant depth and size $2^{\operatorname{poly}(n)}$, and there are at most $2^{\operatorname{poly}(n)}$ of them. No such bound is required of (6) or of any variant computation. The [direct switching argument](Details.md#1-a-direct-approximation-argument-for-the-reference-probes) gives another proof of the needed approximation for this whole class of networks, with explicit constants.
 
 Use the following whole family, including tests on **partially written boards**. Let $J$ count the layers of slots, $Q$ the set of all $K$ queries of length at most $T$, and $H$ the headers in the new length interval. At boundary $j=0,\ldots,J$ use the old prefix, the raw assignments, and layers through $j$. Give every as yet unwritten slot the constant value zero. Test all of $Q$ and the negations of all the header outputs in $H$ on that board. The constants make this construction meaningful even for a test that could read a future slot. The circuit argument just given applies verbatim at every boundary. No future location word occurs as an input to such a circuit. The masks contain just the words hidden through boundary $j$. For a header actually written next, the length bound ensures that its answer is already final. The negation in the header tests gives exactly the probability of false required in (6), and leaves absolute changes invariant.
 
@@ -191,9 +188,9 @@ Use $L'$ as the bound for the next boundary. Iterate for the fixed number of lay
 
 For clarity, if every approximation has mean absolute error at most $\varepsilon$, the sum of the error budgets in Lemma 1 is bounded by
 
-$
+$$
  (J+1)(|Q|+|H|)\,(D L_J+1+2N)\,\varepsilon,
-$
+$$
 
 where $L_J$ is the last value in (7) and $N$ is the number of rows. Take $\varepsilon=2^{-n^c}$ with $c$ large enough that $\log_2((J+1)(|Q|+|H|+1)(1+2N))=o(n^c)$. For **any** fixed such $c$, the Fourier theorem still gives a polynomial $D$, and hence a polynomial $L_J$. Their logarithms add only $O(\log n)$ to the required accuracy. The displayed quantity tends to zero. This order of choice avoids dependence of the accuracy exponent on the degree it produces. A monomial in at most $D$ individual bits uses at most $D$ location words, giving precisely a local summand for the estimate.
 
@@ -210,7 +207,7 @@ Two quantifiers in this proof are useful. The exceptional-set bound is simultane
 
 ## 6. Diagonalization
 
-Enumerate probabilistic machines with direct and $K$ access and explicit polynomial time bounds. These include simulations of every bounded-error machine with an $\mathrm{NP}^A$ oracle. Process one at a time, extending the legal prefix. Take $d$ large enough that $T=n^d$ bounds the time, coin use and query lengths at all sufficiently large $n$.
+Enumerate probabilistic machines with direct and $K$ access and explicit polynomial time bounds, repeating each infinitely often. These include simulations of every bounded-error machine with an $\mathrm{NP}^A$ oracle. Process one at a time, extending the legal prefix. Take $d$ large enough that $T=n^d$ bounds the time, coin use and query lengths at all sufficiently large $n$.
 
 Use Lemma 4. For any fixed random tape, a disagreement in output between the reference and a variant requires a disagreement on the reference path. By that lemma at most $TB(n)$ indices can cause one. Let $p$ and $p_i$ be acceptance probabilities on input $1^n$ in the reference and the variants. Averaging over tapes gives
 
@@ -219,13 +216,13 @@ $$
               \tag{8}
 $$
 
-For either initial bit there are $2^{n-1}$ row choices, so for large $n$ each half has a choice with $|p_i-p|<1/12$. If $p\ge1/2$ retain such a variant with initial bit zero. Otherwise retain one with initial bit one. In both cases the error exceeds $1/3$ on the final answer for that input. The entire chosen prefix through $T$ is fixed. All queries of the computation, including those inside $K$, stay within it.
+For either initial bit there are $2^{n-1}$ row choices, so for large $n$ each half has a choice with $|p_i-p|<1/12$. If $p\ge1/2$ retain such a variant with initial bit zero. Otherwise retain one with initial bit one. In both cases the error exceeds $5/12$ on the final answer for that input. The entire chosen prefix through $T$ is fixed. All queries of the computation, including those inside $K$, stay within it.
 
 There is an effective version without any need to compute the thresholds in the asymptotic estimates. Search successive $n$ beyond the old prefix with $T$ covering the clock and $2n+1\le T$. At each $n$ try all legal extensions through $T$ and check for error strictly greater than $1/3$ by finite enumeration of coin strings and bounded computations. Use only legal candidates and do not commit a prefix during the search. The construction above proves termination, irrespective of the existing legal prefix. The limit oracle is recursive, since the assigned lengths go to infinity. Together with Section 3 this proves the classical part of (1).
 
 ## 7. Coherent queries
 
-Here $\mathrm{BQP}$ uses polynomial-time uniform circuits over a fixed finite universal gate set, say Hadamard, controlled NOT, and the $\pi/8$ phase gate, with computational basis ancillas and standard bit-flip oracle gates. Each of these nonoracle gates has algebraic entries with efficient approximations. Interleave a second enumeration of polynomially clocked circuit generators over this gate alphabet. We make no assertion about arbitrary computable transition amplitudes. Direct and $K$ access can be treated as queries to a single tagged oracle. Queries to any fixed NP set can be translated reversibly to $K$. The same holds if the uniform circuit generator has direct oracle access, since it can be simulated in a preliminary part of the computation. Use the standard unitary form with a final measurement.
+Here $\mathrm{BQP}$ uses polynomial-time uniform circuits over a fixed finite universal gate set, say Hadamard, controlled NOT, and the $\pi/8$ phase gate, with computational basis ancillas and standard bit-flip oracle gates. Each of these nonoracle gates has algebraic entries with efficient approximations. Interleave a second enumeration of polynomially clocked circuit generators over this gate alphabet, again repeating each infinitely often. We make no assertion about arbitrary computable transition amplitudes. Direct and $K$ access can be treated as queries to a single tagged oracle. Queries to any fixed NP set can be translated reversibly to $K$. The same holds if the uniform circuit generator has direct oracle access, since it can be simulated in a preliminary part of the computation. Use the standard unitary form with a final measurement.
 
 For the reference state before query $t$, let $w_{t,i}$ be the total squared amplitude on addresses where variant $i$ would differ from the reference. By Lemma 4, $\sum_i w_{t,i}\le B(n)$ at each step. The usual hybrid argument [Bennett et al.][BBBV] bounds the distance between final state vectors by $2\sum_t\sqrt{w_{t,i}}$. Indeed, replace queries one at a time with the reference used in the prefix. The suffix preserves distance, and the two query operators agree away from the differing addresses. The difference in acceptance probabilities is at most twice that distance by Cauchy–Schwarz. Thus for at most $T$ queries
 
@@ -239,7 +236,7 @@ Again both initial bits have variants within $1/12$ of $p$, and the same choice 
 
 The result uses a legal **variant** at every stage. The all-marked reference is only a device in an existence proof. Neither a detector for whether the reference is legal nor a flag for the exceptional row is included in the oracle. The lower-bound language is tally and so has a trivial nonuniform decision procedure with one advice bit. The lower bounds here are uniform. They do not contradict nonuniform consequences of a Boolean-hierarchy collapse.
 
-The estimates are mathematical proofs. In particular the use of the constant-depth Fourier tail theorem is an external mathematical input. Any companion finite checks or formal lemmas should be read with their stated scope.
+The [Lean proof](README.md) includes the approximation for the actual networks, prefix extension, and infinite diagonalization. The theorem [`Stack.world`](../TruthMines/BooleanOracle/World.lean) specializes the collapse, strict separation and randomized lower bound to clocked binary stack programs. `Stack.quantum_world` adds any prescribed countable list of polynomial-query circuit families. `Stack.recursive_world` additionally assumes computable tests on finite lists. The [supplement](Details.md) gives the simulations connecting the binary programs to standard machines, the choice of the uniform quantum list and the algorithms supplying the finite tests. Those last model comparisons and particular computability instances are paper arguments.
 
 ### Sources
 

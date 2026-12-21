@@ -1,6 +1,6 @@
 # The Boolean hierarchy oracle problem
 
-The [manuscript](Proof.md) gives a proposed solution to [Fortnow, Problem 5.4](https://lance.fortnow.com/papers/files/open-oracle-survey.pdf). It constructs a recursive oracle with a finite Boolean hierarchy equal to DP and strictly below PH. The construction gives stronger uniform separations and uses two slots with independent locations. A single-query hypothesis would be a different assumption.
+The [manuscript](Proof.md) gives a proposed solution to [Fortnow, Problem 5.4](https://lance.fortnow.com/papers/files/open-oracle-survey.pdf). It constructs a recursive oracle with a finite Boolean hierarchy equal to DP and strictly below PH. The construction gives stronger uniform separations and uses two slots with independent locations. See the [supplement](Details.md) for the precise program model and a direct proof of the needed approximation bound.
 
 ## Machine verification
 
@@ -16,10 +16,10 @@ The Lean proof is organized as follows.
 * [Network](../TruthMines/BooleanOracle/Network.lean) proves that every final variant has exactly its designated missing row, marks are unique and the final answers decode from the two slots.
 * [Propagation](../TruthMines/BooleanOracle/Propagation.lean) advances the bounds on overlap and the number of changes per address.
 * [Finite](../TruthMines/BooleanOracle/Finite.lean) gives `finite_coding`. Every short existential query and direct address agrees with the same reference for all but a bounded number of possible erased rows. The set of exceptional rows can depend on the address or query.
-* [Randomized](../TruthMines/BooleanOracle/Randomized.lean) gives `randomized_lower`. Any distribution induced by uniform coins over computations with short transcripts has error strictly above one third on some legal variant, under the stated size inequality.
-* [Coherent](../TruthMines/BooleanOracle/Coherent.lean) gives `coherent_lower`. The query is an address-controlled bit flip. The interleaved maps preserve Euclidean length and distance. The result allows every such machine of the stated number of queries and workspace, including the real-coordinate simulation of complex amplitudes.
+* [Randomized](../TruthMines/BooleanOracle/Randomized.lean) proves `Close.accepts_mass`. Averaging the fixed-transcript bound over random tapes bounds the sum of absolute acceptance changes.
+* [Coherent](../TruthMines/BooleanOracle/Coherent.lean) proves `Machine.probability_mass` by a hybrid argument. The query is an address-controlled bit flip. The interleaved maps preserve Euclidean length and distance. The sum of squared acceptance changes is at most 16 times the square of the query count times the per-address exception bound.
 
-The approximation hypothesis `Fits` in these three theorems is explicit. It involves the reference functions alone. The manuscript supplies that budget via the standard Fourier theorem for shallow circuits. The modules below also construct a single infinite oracle and state precisely what is required of the query families.
+The hypothesis `Fits` in `finite_coding` concerns approximation of the reference functions alone. The modules below discharge that hypothesis and prove a uniform lower bound for the two kinds of acceptance maps.
 
 ## Low-degree approximation
 
