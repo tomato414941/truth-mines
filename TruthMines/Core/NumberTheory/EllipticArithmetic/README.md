@@ -122,3 +122,10 @@ At conductor one, one tests on the units, obtaining the two unit-root
 factors. Comparison with complex L-values requires algebraic period
 normalization. See [Pollack, §2.12](https://swc-math.github.io/aws/2011/2011PollackNotes.pdf#page=13)
 and [Pollack–Weston, Proposition 2.3](https://math.bu.edu/people/rpollack/Papers/Mazur-Tate_elements_of_modular_forms.pdf#page=8).
+
+Over an algebraic closure of the p-adic field, native finite character
+orthogonality recovers every cylinder on the units from its character
+moments. Thus the measure supported on the units is uniquely determined
+by the symbolic interpolation identities, without fixing any cylinder
+masses in its uniqueness statement. See
+[Pollack–Stevens, §6.2](https://math.bu.edu/people/rpollack/Papers/Overconvergent_modular_symbols_and_padic_Lfunctions.pdf) for the classical uniqueness context.

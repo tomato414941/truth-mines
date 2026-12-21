@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.NumberTheory.DirichletCharacter.Basic
+public import Mathlib.NumberTheory.Padics.ProperSpace
+public import Mathlib.Topology.ContinuousMap.Compact
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+import Mathlib.NumberTheory.DirichletCharacter.Orthogonality
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.OrdinarySymbolMeasure
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -12,7 +16,9 @@ A moment is unchanged after pulling back a character to a finer residue level.
 For primitive conductor p^k, integral translation makes the ordinary correction
 term descend to the preceding level. Primitivity then cancels that term by
 multiplication by a unit in the reduction kernel. The trivial character instead
-has the two unit-root factors.
+has the two unit-root factors. Finite character orthogonality recovers
+each unit cylinder from these moments, proving uniqueness on the units
+without assuming any of the cylinder masses.
 
 See Pollack, *Overconvergent Modular Symbols*, §2.12, and Pollack–Weston,
 *Mazur–Tate elements of non-ordinary modular forms*, Proposition 2.3.
@@ -310,7 +316,9 @@ def HasCharacterMomentAtConductor {N : ℕ} (ι : ℤ_[p] →+* R)
           ∑ a : ZMod (p^(k+1)), χ₀ a * ι (symbolAt N φ ((a.val : ℚ) / (p : ℚ)^(k+1)))
 
 /-- The complete finite-conductor formula for an ordinary eigensymbol's measure.
-At conductor one it has the two unit-root factors. At every other conductor
+At conductor one it has the two unit-root factors. Finite character orthogonality recovers
+each unit cylinder from these moments, proving uniqueness on the units
+without assuming any of the cylinder masses. At every other conductor
 one evaluates the primitive character at its exact conductor, even when
 the supplied character has been pulled back to a higher level. -/
 theorem ordinarySymbolMeasure_moment_at_conductor {N : ℕ} (ι : ℤ_[p] →+* R)
@@ -352,5 +360,232 @@ theorem existsUnique_ordinarySymbolMeasure_withConductorMoments {N : ℕ}
   refine ⟨μ, ⟨α, hα, hμ, fun n χ ↦ ordinarySymbolMeasure_moment_at_conductor ι φ α μ hμ n χ⟩, ?_⟩
   rintro ν ⟨β, hβ, hν, _⟩
   exact huniq ν ⟨β, hβ, hν⟩
+
+variable {p : ℕ} [Fact p.Prime] {K : Type*} [Field K] [CharZero K]
+
+private theorem unitResidue_mass_eq (ι : ℤ_[p] →+* K) (hι : Function.Injective ι)
+    (μ ν : D(ℤ_[p], ℤ_[p])) (n : ℕ)
+    [HasEnoughRootsOfUnity K (Monoid.exponent (ZMod (p^(n+1)))ˣ)]
+    (hmom : ∀ χ : DirichletCharacter K (p^(n+1)),
+      finiteCharacterMoment ι μ n χ = finiteCharacterMoment ι ν n χ)
+    (b : ZMod (p^(n+1))) (hb : IsUnit b) :
+    μ (cylinderIndicator (n+1) ⟨b.val, ZMod.val_lt b⟩) =
+      ν (cylinderIndicator (n+1) ⟨b.val, ZMod.val_lt b⟩) := by
+  classical
+  let A (a : ZMod (p^(n+1))) : K :=
+    ι (μ (cylinderIndicator (n+1) ⟨a.val, ZMod.val_lt a⟩)) -
+      ι (ν (cylinderIndicator (n+1) ⟨a.val, ZMod.val_lt a⟩))
+  have hχ (χ : DirichletCharacter K (p^(n+1))) : ∑ a, χ a * A a = 0 := by
+    simp only [A,mul_sub,Finset.sum_sub_distrib]
+    exact sub_eq_zero.mpr (hmom χ)
+  have hs : ∑ χ : DirichletCharacter K (p^(n+1)),
+      χ b⁻¹ * (∑ a, χ a * A a) = 0 := by
+    simp only [hχ,mul_zero,Finset.sum_const_zero]
+  have hcoef : ∑ χ : DirichletCharacter K (p^(n+1)),
+      χ b⁻¹ * (∑ a, χ a * A a) =
+      ((p^(n+1)).totient : K) * A b := by
+    calc
+      _ = ∑ a : ZMod (p^(n+1)), (∑ χ : DirichletCharacter K (p^(n+1)),
+          χ b⁻¹ * χ a) * A a := by
+        simp only [Finset.mul_sum,Finset.sum_mul,mul_assoc]
+        exact Finset.sum_comm
+      _ = _ := by
+        simp_rw [DirichletCharacter.sum_char_inv_mul_char_eq K hb]
+        simp [ite_mul]
+  rw [hcoef] at hs
+  have hcard : ((p^(n+1)).totient : K) ≠ 0 := by
+    exact_mod_cast (Nat.totient_pos.mpr (pow_pos (Fact.out : p.Prime).pos (n+1))).ne'
+  exact hι (sub_eq_zero.mp ((mul_eq_zero.mp hs).resolve_left hcard))
+
+
+/-- Restrict a measure to the unit locus by multiplying its tests by the
+continuous indicator of the units. -/
+def restrictUnits (μ : D(ℤ_[p], ℤ_[p])) : D(ℤ_[p], ℤ_[p]) :=
+  let mulByUnit : C(ℤ_[p], ℤ_[p]) →L[ℤ_[p]] C(ℤ_[p], ℤ_[p]) :=
+    LinearMap.mkContinuous
+      { toFun := fun f ↦ unitIndicator * f
+        map_add' := fun f g ↦ mul_add _ f g
+        map_smul' := fun c f ↦ mul_smul_comm c _ f }
+      ‖(unitIndicator : C(ℤ_[p], ℤ_[p]))‖ (fun _ ↦ norm_mul_le _ _)
+  AbstractMeasure.toCLMEquiv.symm ((AbstractMeasure.toCLMEquiv μ).comp mulByUnit)
+
+/-- The restriction ignores the part of a test supported on the nonunits. -/
+theorem restrictUnits_apply (μ : D(ℤ_[p], ℤ_[p])) (f : C(ℤ_[p], ℤ_[p])) :
+    restrictUnits μ f = μ (unitIndicator * f) := by
+  simp only [restrictUnits, AbstractMeasure.coe_symm_toCLMEquiv, ContinuousLinearMap.comp_apply,
+    AbstractMeasure.coe_toCLMEquiv]
+  rfl
+
+private theorem isUnit_padic_reduction (n : ℕ) (x : ℤ_[p]) :
+    IsUnit (PadicInt.toZModPow (n+1) x) ↔ IsUnit x := by
+  constructor
+  · intro h
+    have h1 : 1 ≤ n+1 := Nat.succ_le_succ (Nat.zero_le _)
+    have hsmall := h.map (ZMod.castHom (pow_dvd_pow p h1) (ZMod (p^1)))
+    have he := DFunLike.congr_fun (PadicInt.zmod_cast_comp_toZModPow 1 (n+1) h1) x
+    change ZMod.castHom (pow_dvd_pow p h1) (ZMod (p^1))
+      (PadicInt.toZModPow (n+1) x) = _ at he
+    rw [he] at hsmall
+    by_contra hnu
+    have hz : PadicInt.toZModPow 1 x = 0 := by
+      rw [← RingHom.mem_ker, PadicInt.ker_toZModPow, pow_one,
+        ← PadicInt.maximalIdeal_eq_span_p, IsLocalRing.mem_maximalIdeal]
+      exact hnu
+    have : Nontrivial (ZMod (p^1)) := by rw [pow_one]; infer_instance
+    exact not_isUnit_zero (hz ▸ hsmall)
+  · exact fun h ↦ h.map _
+
+open scoped Classical in
+private theorem unitIndicator_mul_cylinder (n : ℕ) (r : Fin (p^(n+1))) :
+    unitIndicator * cylinderIndicator (n+1) r =
+      if IsUnit (r.val : ZMod (p^(n+1))) then cylinderIndicator (n+1) r else 0 := by
+  apply ContinuousMap.ext
+  intro x
+  have h := isUnit_padic_reduction n x
+  rw [ContinuousMap.mul_apply, unitIndicator_apply, cylinderIndicator_apply]
+  by_cases he : PadicInt.toZModPow (n+1) x = (r.val : ZMod (p^(n+1)))
+  · rw [he] at h
+    by_cases hu : IsUnit x
+    · simp only [ite_eq_left hu, ite_eq_left (h.mpr hu), ite_eq_left he, one_mul,
+        cylinderIndicator_apply]
+    · have hr := fun hr ↦ hu (h.mp hr)
+      simp only [ite_eq_right hu, ite_eq_right hr, ite_eq_left he, zero_mul, ContinuousMap.zero_apply]
+  · by_cases hu : IsUnit (r.val : ZMod (p^(n+1)))
+    · simp only [ite_eq_left hu, ite_eq_right he,mul_zero,cylinderIndicator_apply]
+    · simp only [ite_eq_right hu, ite_eq_right he,mul_zero,ContinuousMap.zero_apply]
+
+/-- Over a characteristic-zero field splitting the character groups, the
+finite-order character moments determine the measure on the units. -/
+theorem restrictUnits_eq_of_finiteCharacterMoments (ι : ℤ_[p] →+* K) (hι : Function.Injective ι)
+    (μ ν : D(ℤ_[p], ℤ_[p]))
+    (hroots : ∀ n : ℕ, HasEnoughRootsOfUnity K (Monoid.exponent (ZMod (p^(n+1)))ˣ))
+    (h : ∀ (n : ℕ) (χ : DirichletCharacter K (p^(n+1))),
+      finiteCharacterMoment ι μ n χ = finiteCharacterMoment ι ν n χ) :
+    restrictUnits μ = restrictUnits ν := by
+  have hpos (n : ℕ) (r : Fin (p^(n+1))) :
+      restrictUnits μ (cylinderIndicator (n+1) r) =
+        restrictUnits ν (cylinderIndicator (n+1) r) := by
+    classical
+    rw [restrictUnits_apply, restrictUnits_apply, unitIndicator_mul_cylinder]
+    by_cases hu : IsUnit (r.val : ZMod (p^(n+1)))
+    · rw [ite_eq_left hu]
+      let : HasEnoughRootsOfUnity K (Monoid.exponent (ZMod (p^(n+1)))ˣ) := hroots n
+      have hr : (⟨(r.val : ZMod (p^(n+1))).val, ZMod.val_lt _⟩ : Fin (p^(n+1))) = r :=
+        Fin.ext (ZMod.val_natCast_of_lt r.isLt)
+      simpa only [hr] using unitResidue_mass_eq ι hι μ ν n (h n) (r.val : ZMod (p^(n+1))) hu
+    · simp only [ite_eq_right hu, map_zero]
+  apply measure_ext_cylinders
+  intro n r
+  cases n with
+  | zero =>
+    rw [cylinderIndicator_sum_residueChildren, map_sum, map_sum]
+    exact Finset.sum_congr rfl (fun _ _ ↦ hpos _ _)
+  | succ n => exact hpos n r
+
+
+/-- Restricting a measure to the units is idempotent. -/
+theorem restrictUnits_idempotent (μ : D(ℤ_[p], ℤ_[p])) : restrictUnits (restrictUnits μ) = restrictUnits μ := by
+  classical
+  apply AbstractMeasure.ext
+  intro f
+  rw [restrictUnits_apply,restrictUnits_apply,restrictUnits_apply,← mul_assoc]
+  have hi : (unitIndicator : C(ℤ_[p], ℤ_[p])) * unitIndicator = unitIndicator := by
+    apply ContinuousMap.ext
+    intro x
+    simp only [ContinuousMap.mul_apply, unitIndicator_apply]
+    split <;> simp_all
+  rw [hi]
+
+omit [CharZero K] in
+/-- Dirichlet characters vanish on nonunits, so restriction preserves their moments. -/
+theorem finiteCharacterMoment_restrictUnits (ι : ℤ_[p] →+* K) (μ : D(ℤ_[p], ℤ_[p]))
+    (n : ℕ) (χ : DirichletCharacter K (p^(n+1))) :
+    finiteCharacterMoment ι (restrictUnits μ) n χ = finiteCharacterMoment ι μ n χ := by
+  classical
+  unfold finiteCharacterMoment
+  apply Finset.sum_congr rfl
+  intro a _
+  rw [restrictUnits_apply,unitIndicator_mul_cylinder,ZMod.natCast_zmod_val a]
+  by_cases ha : IsUnit a
+  · rw [ite_eq_left ha]
+  · rw [ite_eq_right ha,MulChar.map_nonunit _ ha,zero_mul,zero_mul]
+
+omit [CharZero K] in
+private theorem conductor_eq_pow_of_primitive {n k : ℕ} (hk : k ≤ n)
+    (χ : DirichletCharacter K (p^(n+1))) (ψ : DirichletCharacter K (p^(k+1)))
+    (hs : ψ.IsPrimitive) (hχ : χ = ψ.changeLevel (pow_dvd_pow p (Nat.succ_le_succ hk))) :
+    χ.conductor = p^(k+1) := by
+  rw [hχ, DirichletCharacter.conductor_changeLevel]
+  exact hs
+
+omit [CharZero K] in
+private theorem inducedPrimitive_ne_one {n k : ℕ} (hk : k ≤ n)
+    (χ : DirichletCharacter K (p^(n+1))) (ψ : DirichletCharacter K (p^(k+1)))
+    (hs : ψ.IsPrimitive) (hχ : χ = ψ.changeLevel (pow_dvd_pow p (Nat.succ_le_succ hk))) :
+    χ ≠ 1 := by
+  intro he
+  have hc := conductor_eq_pow_of_primitive hk χ ψ hs hχ
+  rw [he, DirichletCharacter.conductor_one] at hc
+  have hp := (Fact.out : p.Prime)
+  have hlt : p^0 < p^(k+1) := Nat.pow_lt_pow_right hp.one_lt (Nat.succ_pos k)
+  simp only [pow_zero, ← hc, lt_self_iff_false] at hlt
+
+omit [CharZero K] in
+private theorem conductorMoment_value_unique {N : ℕ} (ι : ℤ_[p] →+* K)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p])
+    (α : ℤ_[p]ˣ) (μ ν : D(ℤ_[p], ℤ_[p])) (n : ℕ) (χ : DirichletCharacter K (p^(n+1)))
+    (hμ : HasCharacterMomentAtConductor ι φ α μ n χ)
+    (hν : HasCharacterMomentAtConductor ι φ α ν n χ) :
+    finiteCharacterMoment ι μ n χ = finiteCharacterMoment ι ν n χ := by
+  rcases hμ with ⟨htriv,hμ⟩ | ⟨k,hk,ψ,hψ,hχ,hμ⟩ <;>
+    rcases hν with ⟨htriv',hν⟩ | ⟨l,hl,ω,hω,hχ',hν⟩
+  · exact hμ.trans hν.symm
+  · exact (inducedPrimitive_ne_one hl χ ω hω hχ' htriv).elim
+  · exact (inducedPrimitive_ne_one hk χ ψ hψ hχ htriv').elim
+  · have hpow : StrictMono (fun j : ℕ ↦ p^j) := fun _ _ hlt ↦
+      Nat.pow_lt_pow_right (Fact.out : p.Prime).one_lt hlt
+    have hkl : k = l := Nat.succ.inj (hpow.injective
+      ((conductor_eq_pow_of_primitive hk χ ψ hψ hχ).symm.trans
+        (conductor_eq_pow_of_primitive hl χ ω hω hχ')))
+    subst l
+    have hup : ψ = ω := DirichletCharacter.changeLevel_injective
+      (pow_dvd_pow p (Nat.succ_le_succ hk)) (hχ.symm.trans hχ')
+    rw [hup] at hμ
+    exact hμ.trans hν.symm
+
+/-- The canonical scalar embedding into an algebraic closure of the p-adic field. -/
+def padicClosureCoeff : ℤ_[p] →+* AlgebraicClosure ℚ_[p] :=
+  (algebraMap ℚ_[p] (AlgebraicClosure ℚ_[p])).comp PadicInt.Coe.ringHom
+
+private theorem closureCoeff_injective : Function.Injective (padicClosureCoeff (p := p)) :=
+  (algebraMap ℚ_[p] (AlgebraicClosure ℚ_[p])).injective.comp Subtype.val_injective
+
+private theorem closure_roots (n : ℕ) :
+    HasEnoughRootsOfUnity (AlgebraicClosure ℚ_[p]) (Monoid.exponent (ZMod (p^(n+1)))ˣ) := by
+  let : NeZero (Monoid.exponent (ZMod (p^(n+1)))ˣ) := ⟨Monoid.exponent_ne_zero_of_finite⟩
+  infer_instance
+
+/-- An ordinary weight-two eigensymbol gives a unique measure supported on the
+units with the specified character moments. Here the character values use the
+algebraic closure of the p-adic field, so all finite unit-character groups split.
+Unlike uniqueness from prescribed cylinders, uniqueness uses only the moments. -/
+theorem existsUnique_unitsMeasure_fromConductorMoments {N : ℕ}
+    (hcop : Nat.Coprime N p)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p]) (a : ℤ_[p]ˣ)
+    (hφ : ∀ s, φ (weightTwoHecke N p (Fact.out : p.Prime).pos hcop s) = (a : ℤ_[p]) * φ s) :
+    ∃ α : ℤ_[p]ˣ,
+      (α : ℤ_[p])^2 - (a : ℤ_[p]) * (α : ℤ_[p]) + p = 0 ∧
+      ∃! μ : D(ℤ_[p], ℤ_[p]), restrictUnits μ = μ ∧
+        ∀ n χ, HasCharacterMomentAtConductor padicClosureCoeff φ α μ n χ := by
+  obtain ⟨μ, ⟨α,hα,_,hmom⟩,_⟩ :=
+    existsUnique_ordinarySymbolMeasure_withConductorMoments hcop padicClosureCoeff φ a hφ
+  have hrestr n χ : HasCharacterMomentAtConductor padicClosureCoeff φ α (restrictUnits μ) n χ := by
+    simpa only [HasCharacterMomentAtConductor, finiteCharacterMoment_restrictUnits] using hmom n χ
+  refine ⟨α,hα,restrictUnits μ,⟨restrictUnits_idempotent μ,hrestr⟩,?_⟩
+  rintro ν ⟨hf,hν⟩
+  have huniq := restrictUnits_eq_of_finiteCharacterMoments padicClosureCoeff closureCoeff_injective ν
+    (restrictUnits μ) closure_roots
+    (fun n χ ↦ conductorMoment_value_unique padicClosureCoeff φ α ν (restrictUnits μ) n χ (hν n χ) (hrestr n χ))
+  simpa only [hf,restrictUnits_idempotent] using huniq
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.OrdinarySymbolMeasure
