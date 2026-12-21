@@ -37,16 +37,18 @@ exact restoration of the reduced post-execution witness state (`outputWitnessSta
 | Aspect | Buhrman–Helsen–Weggemans (*Quantum* **9**, 1791 (2025), Theorem 3) | `TruthMines.PerfectCompletenessQPCP` (`uniform_adaptive_to_nonadaptive_perfect_completeness` & `compileGateNonAdaptive_simulation`) |
 | :--- | :--- | :--- |
 | **Completeness regime** | General $0 \le s < c \le 1$, outputting $c' = 2/3, s' = 1/3$ ($c = 1$ is not preserved due to Hadamard-test error $\epsilon, \delta > 0$) | **Restricted to input $c = 1$, preserved exactly ($c' = 1$)** |
-| **Non-adaptive query count $q'$** | $O\!\left(\dfrac{q \cdot 16^q}{(c - s)^2}\right)$ under a uniform subset distribution (`Remark 3`) | $\min(R q, M) \le R q = O\!\left(q + \dfrac{q \cdot 2^q}{1 - s} \log \dfrac{1}{s'}\right)$ under an $x$-dependent query distribution ($R = \max\!\bigl(1, \lceil \frac{54 \cdot 2^q}{1 - s} \ln \frac{1}{s'} \rceil\bigr)$) |
+| **Non-adaptive query count $q'$** | $O\!\left(\dfrac{q \cdot 16^q}{(c - s)^2}\right)$ drawn uniformly from a subset of index combinations across the $R$-copy $R \cdot M$-qubit register (`Remark 3`) | $\min(R q, M) \le R q = O\!\left(q + \dfrac{q \cdot 2^q}{1 - s} \max\!\left(0, \log \dfrac{1}{s'}\right)\right)$ on a single $M$-qubit register under an $x$-dependent query distribution ($R = \max\!\bigl(1, \lceil \frac{54 \cdot 2^q}{1 - s} \ln \frac{1}{s'} \rceil_+\bigr)$) |
 | **Quantum witness register** | $R \cdot M$ qubits via $R$ tensor copies $\xi^{\otimes R}$ (`Lemma 2` weak error reduction) | **Single $M$-qubit witness $\xi$, restored unchanged (`outputWitnessState ξ = ξ`) on $c = 1$ inputs** |
 | **Gate set & circuit uniformity** | Length-indexed $V_n$ (on $1^n$, with $n$-qubit input register $\lvert x\rangle$) over any universal gate set | **Per-instance $V_x$ (on $x \in \{0,1\}^*$, cf. `Remark 1`) over `UnivGate` $=\{H, S, S^\dagger, T, T^\dagger, X, Z, \mathrm{CNOT}, \mathrm{Toffoli}\}$ via polynomial-time `TM2` (`[∀ k, Fintype (tm.Γ k)]`)** |
 
-*(Because BHW25 Theorem 3 handles general $c < 1$ and produces a uniform query distribution over a
-deterministic subset of $\binom{[M]}{q'}$, whereas our compiler requires $c = 1$, fixes `UnivGate`,
-and induces an input-dependent query distribution, the $2^q$ vs. $16^q$ query bound applies within
-that $c = 1$, input-dependent-distribution regime; moreover $R \ge 1$ enforces a one-round floor $q$
-when $s'$ approaches $1$, simplifying to $O\!\left(\frac{q \cdot 2^q}{1 - s} \log \frac{1}{s'}\right)$
-for bounded targets such as $s' \le 1/2$.)*
+*(Because BHW25 Theorem 3 handles general $c < 1$ and draws queries uniformly from a restricted
+subset of index combinations across the $R$-fold repeated $R \cdot M$-qubit witness register
+$\xi^{\otimes R}$ (`Remark 3`, p. 31, touching each supposed proof copy once), whereas our compiler
+requires $c = 1$, fixes `UnivGate`, acts on a single $M$-qubit witness register, and induces an
+input-dependent query distribution, the $2^q$ vs. $16^q$ query bound applies within that $c = 1$,
+input-dependent-distribution regime. For nontrivial targets $0 < s' \le 1$, $\max(0, \log(1/s')) = \log(1/s')$,
+with the one-round floor $q$ dominating when $s' \ge 1$ or $s' \to 1^-$ and simplifying to
+$O\!\left(\frac{q \cdot 2^q}{1 - s} \log \frac{1}{s'}\right)$ for $0 < s' \le 1/2$.)*
 
 ### Main Theorems
 
@@ -122,8 +124,9 @@ for bounded targets such as $s' \le 1/2$.)*
    those $q'$ proof qubits). Its induced query distribution depends on $x$ (sampling $R$ independent
    local Bell-pair dummy runs of $V_x$, retaining all $R$ ordered paths in `selPathWire`, and
    reversibly deduplicating and $< M$-padding their union to $q' = \min(R q, M)$ distinct indices)
-   rather than being uniform over a deterministic subset of $\binom{[M]}{q'}$ as in BHW25
-   `Remark 3` (p. 31).
+   on a single $M$-qubit witness register, rather than being uniform over a subset of $q'$-index
+   combinations across an $R$-fold repeated $R \cdot M$-qubit witness register (touching each
+   supposed proof copy once under parallel repetition) as in BHW25 `Remark 3` (p. 31).
 
 ## Module Architecture (`15` Submodules, `0` `sorry`)
 
@@ -133,8 +136,9 @@ for bounded targets such as $s' \le 1/2$.)*
    `UnivGate` verifiers (`GateAdaptiveVerifier`, `GateNonAdaptiveVerifier`) with `CircuitSym`
    alphabet.
 2. **[`JordanAmplification.lean`](JordanAmplification.lean)**: Dummy maximally-mixed path
-   majorization $p_{\mathrm{rej}}(\xi; S) \le 2^q Q(S)$, exact kernel invariance
-   $P_{\mathrm{rej}} U W^K v = 0$ for all $K \in \mathbb{N}$ (`jordan_reflection_ker_zero`),
+   majorization $p_{\mathrm{rej}}(\xi; S) \le 2^q Q(S)$, exact initial-subspace kernel invariance
+   (`jordan_reflection_ker_zero`: for unitary $U$, $P_{\mathrm{in}} v = v$ and
+   $(P_{\mathrm{rej}} U) v = 0$ imply $(P_{\mathrm{rej}} U W^K) v = 0$ for all $K \in \mathbb{N}$),
    integer-comparator Jordan angle amplification on $K = \mathrm{integerGroverSteps}\;q\;T\;N$
    (`sin_sq_integerGroverSteps_ge`: for $T, N \ge 1$ and $0 \le \lambda \le B := \min(1, 2^{q+1} N / T)$,
    proves $\sin^2((2K + 1)\arcsin\sqrt{\lambda}) \ge \frac{2}{9B}\lambda$ by setting $K = 0$ when

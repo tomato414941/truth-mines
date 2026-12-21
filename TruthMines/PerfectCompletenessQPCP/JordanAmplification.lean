@@ -19,10 +19,10 @@ quantum PCP compiler:
    `V.pathOutcomeProb ξ wires false ≤ 2 ^ q * Q(wires)` for **every** `M`-qubit density matrix `ξ`.
 2. **Kernel-Preserving Jordan Two-Projector Amplification (`jordan_reflection_ker_zero` and
    `jordan_reflection_amplified_lower`)**:
-   Given orthogonal projectors `Π_in` and `Π_rej` and a block-encoding unitary `U`, the Jordan
-   reflection iterate `W = (2 Π_in - 1) * Uᴴ * (1 - 2 Π_rej) * U` fixes every kernel vector
-   (`Π_rej * U * v = 0 ⟹ Π_rej * U * W^K * v = 0` for **every** `K : ℕ`, guaranteeing exact
-   `c = 1` completeness regardless of the iteration count `K`). For `T ≥ 1`, `N ≥ 1`, and
+   Given `Π_in`, `Π_rej`, and a unitary matrix `U ∈ Matrix.unitaryGroup α ℂ`, the Jordan
+   reflection iterate `W = (2 Π_in - 1) * Uᴴ * (1 - 2 Π_rej) * U` fixes every initial-subspace
+   zero-rejection vector (`Π_in *ᵥ v = v ∧ (Π_rej * U) *ᵥ v = 0 ⟹ (Π_rej * U * W^K) *ᵥ v = 0` for
+   **every** `K : ℕ`, guaranteeing exact `c = 1` completeness regardless of `K`). For `T ≥ 1`, `N ≥ 1`, and
    `0 ≤ λ ≤ B := min 1 (2^(q + 1) * N / T)`, choosing the integer-comparator step count
    `K = integerGroverSteps q T N` yields `sin((2 K + 1) * arcsin √λ)^2 ≥ (2 / (9 * B)) * λ`
    (`sin_sq_integerGroverSteps_ge`): when `2 * T < 9 * 2^(q + 1) * N` it sets `K = 0` directly,

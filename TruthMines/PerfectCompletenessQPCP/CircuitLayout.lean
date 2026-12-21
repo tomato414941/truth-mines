@@ -18,8 +18,9 @@ before any adaptive verifier `V` is supplied — together with:
    scratch, `R * T` dummy estimation trials, `R` per-round simulation workspaces, and shared
    clean scratch wires (plus one dedicated `ctrlScratch` wire reserved for zero-error `UnivGate`
    controlled-gate expansion).
-3. **Deduplication-and-Padding Correctness (`runClassicalCircuit_dedupPadCircuit`)**: Whenever all
-   `R * q` sampled query indices lie in `{0, …, M - 1}`, `dedupPadCircuit` writes
+3. **Deduplication-and-Padding Correctness (`runClassicalCircuit_dedupPadCircuit`)**: Under
+   `M ≤ 2 ^ L`, whenever all `R * q` sampled query indices lie in `{0, …, M - 1}`, `dedupPadCircuit`
+   writes
    `q' = min (R * q) M` pairwise-distinct indices `< M` covering every sampled query across all
    `R` rounds and uncomputes all scratch wires back to `|0⟩`.
 4. **Black-Box Template Instantiation (`compileNonAdaptive`)**: Instantiating the fixed templates

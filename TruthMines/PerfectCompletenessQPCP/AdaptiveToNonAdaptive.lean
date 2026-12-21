@@ -17,11 +17,12 @@ completeness"*):
 > can simulate adaptive ones when the number of quantum proof queries is only allowed to be
 > constant."*
 
-Buhrman–Helsen–Weggemans's Theorem 3 (pp. 30–31) applies to general `0 ≤ s < c ≤ 1` with a uniform
-subset query distribution (`Remark 3`, p. 31), learning the induced local Hamiltonian via
-Hadamard-test tomography (`Algorithm 1` / Theorem 1) whose additive estimation error `ϵ > 0` and
-failure probability `δ > 0` degrade `c = 1` to `2/3`, require `R` tensor copies `ξ^{\otimes R}`
-(weak error reduction, Lemma 2), and incur `q' = O(q · 16^q / (c - s)^2)` queries. (The separate
+Buhrman–Helsen–Weggemans's Theorem 3 (pp. 30–31) applies to general `0 ≤ s < c ≤ 1`: it learns
+the induced local Hamiltonian via Hadamard-test tomography (`Algorithm 1` / Theorem 1), degrading
+`c = 1` to `2/3` due to additive estimation error `ϵ > 0` and failure probability `δ > 0`, and
+applies parallel repetition across `R` tensor copies `ξ^{\otimes R}` (`Lemma 2`, `R · M` proof
+qubits in total) so its `q' = O(q · 16^q / (c - s)^2)` queries are drawn uniformly from a subset of
+index combinations across the `R`-copy `R · M`-qubit witness register (`Remark 3`, p. 31). (The separate
 Marriott–Watrous strong-error-reduction question for general imperfect completeness `c < 1` in
 Section 1.4 is outside our `c = 1` scope.)
 
@@ -41,12 +42,15 @@ Remark 1):
    `0 ≤ λ ≤ B := min 1 (2^(q + 1) * N_r / T)`, `2 * T < 9 * 2^(q + 1) * N_r` yields `K = 0`
    directly, while `9 * 2^(q + 1) * N_r ≤ 2 * T` gives `K ≥ 1`, `B ≤ 2 / 9`, and squared amplified
    angle `φ^2 = ((2 K + 1) * arcsin √λ)^2 ≤ 242 / 100 = 2.42 < (π / 2)^2`), records rejection into
-   `roundFlag[r]`, and coherently uncomputes the round simulation. Honest `c = 1` witnesses lie in
-   the zero-rejection kernel for all `K : ℕ` (`jordan_reflection_ker_zero`), yielding **exact
-   perfect completeness `c' = 1`** and **exact single-copy witness restoration
-   `outputWitnessState ξ = ξ`**, while under `(1 - s) * T ≥ 16 * 2^q * M^q` and universal NO-state
-   soundness `s`, acceptance decays as `(1 - (1 - s) / (54 · 2^q))^R` in
-   `q' = min (R * q) M ≤ O(q + (q · 2^q / (1 - s)) log(1 / s'))` non-adaptive queries.
+   `roundFlag[r]`, and coherently uncomputes the round simulation. Honest `c = 1` initial-subspace
+   vectors satisfy `P_in *ᵥ v = v` and `(P_rej * U) *ᵥ v = 0`, so `(P_rej * U * W^K) *ᵥ v = 0` for
+   all `K : ℕ` (`jordan_reflection_ker_zero`), yielding **exact perfect completeness `c' = 1`** and
+   **exact single-copy witness restoration `outputWitnessState ξ = ξ`**. Under
+   `(1 - s) * T ≥ 16 * 2^q * M^q` and universal NO-state soundness `s`, acceptance decays as
+   `(1 - (1 - s) / (54 · 2^q))^R`, reaching any target soundness `s' > 0` in
+   `R = max 1 ⌈(54 · 2^q / (1 - s)) log(1 / s')⌉₊` rounds and
+   `q' = min (R * q) M ≤ R * q = O(q + (q · 2^q / (1 - s)) max(0, log(1 / s')))` non-adaptive
+   queries (equivalently `O(q + (q · 2^q / (1 - s)) log(1 / s'))` for `0 < s' ≤ 1`).
 -/
 
 @[expose] public section

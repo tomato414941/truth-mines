@@ -13,9 +13,11 @@ semantics for `{X, CNOT, Toffoli}` subcircuits:
    `runClassicalCircuit`, `evalTemplateCircuit_of_isClassical`, `runClassicalCircuit_reverse`)**:
    Every circuit over `{pauliX, cnot, toffoli}` evaluates to the permutation matrix of
    `runClassicalCircuit C`, and `C.reverse` is its exact inverse.
-2. **Controlled Phase Reflection (`czWireCircuit`, `ctrlPhaseFlipCircuit`)**:
-   Conjugating `H(res) · CNOT(ctrl, res) · H(res)` by any classical scratch computation `C` yields
-   the exact diagonal phase reflection multiplying `|y⟩` by `-1` iff `y ctrl ∧ (C y) res`.
+2. **Controlled Phase Reflection (`czWireCircuit`, `evalTemplateCircuit_ctrlPhaseFlip`)**:
+   Conjugating `H(res) · CNOT(ctrl, res) · H(res)` (`ctrl ≠ res`) by any classical circuit `C`
+   (`IsClassicalCircuit C`) that never targets `ctrl` (`∀ g ∈ C, stepTargetWire g ≠ some ctrl`)
+   yields the exact diagonal phase reflection multiplying `|y⟩` by `-1` iff
+   `y ctrl && (runClassicalCircuit C y) res`.
 3. **Pattern, Equality, One-Hot Popcount, and Controlled-SWAP Primitives
    (`prefixMatchCircuit`, `eqBitBlockCircuit`, `oneHotCountCircuit`, `cswapCircuit`)**:
    Exact polynomial-size reversible building blocks for query deduplication, `integerGroverSteps`

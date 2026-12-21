@@ -12,9 +12,9 @@ Formalizes the local Stinespring Jordan-reflection branch operators (`locRoundBr
 (`singleRoundPassMap`), establishing:
 1. Kraus completeness (`sum_roundKrausOp_conjTranspose_mul = 1`);
 2. Exact fixed-point witness restoration on `c = 1` states (`roundKrausOp_honest_eigvec`);
-3. Pointwise single-round rejection lower bound
+3. Pointwise single-round rejection lower bound (under `ValidDistinctQueries V` and `1 ≤ T`)
    `(V.rejectProb ρ - (8 * 2^q * M^q) / T) / (27 * 2^q) ≤ 1 - (singleRoundPassMap V T ρ).trace.re`
-   for **every** `M`-qubit density matrix `ρ` (`1 ≤ T`).
+   for **every** `M`-qubit density matrix `ρ`.
 -/
 
 @[expose] public section
