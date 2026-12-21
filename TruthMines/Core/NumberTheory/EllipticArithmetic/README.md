@@ -64,3 +64,11 @@ Sprung coefficient comparison now imports these results. The global
 coefficient construction stays with that caller. Its modular-form matching
 hypothesis, signed interpolation and nonvanishing conclusions stay
 problem-local. No analytic continuation or modularity claim is added.
+
+Before the extraction, importing just the local transport theorem required
+the entire Sprung bridge and its five Sprung dependency modules, including
+`CuspFormSignedExistence` and its signed-interpolation prerequisites. The
+Core entry point now has one repository dependency,
+`LocalMinimalPolynomials`, and no Sprung dependencies. The existing
+coefficient proof still uses these theorems, but changes to signed
+interpolation no longer invalidate their separate Lean modules.
