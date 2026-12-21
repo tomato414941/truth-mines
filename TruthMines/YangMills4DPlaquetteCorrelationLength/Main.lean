@@ -34,19 +34,30 @@ in a periodic, real-trace, coordinate-axis elementary-plaquette `SU(N)` setting:
 2. **Uniform Weak-Coupling Vanishing of Axial Decay Rate & Divergence of Extended-Real Correlation Length**
    (`plaquetteAxialDecayRate_uniform_tendsto_zero`, `axialCorrelationLengthENN`,
    `axialCorrelationLengthENN_one`, `plaquetteAxialCorrelationLengthENN_uniform_tendsto_top`):
-   As `β → ∞`, the axial exponential decay rate `M_μ = -log r_edge` (and spectral gap `1 - r_edge`)
-   converges to `0` uniformly over all even-time periodic infinite-volume limits `μ`, and the
-   extended-nonnegative-real axial correlation length
+   As `β → ∞`, the axial exponential decay rate `M_μ = -log r_edge` (and plaquette-channel ratio
+   deficit `1 - r_edge`, where `r_edge = lim_{r → ∞} C_μ(r + 1) / C_μ(r)` is the adjacent-lag ratio
+   limit for this `(1, 2)`-plaquette observable and is not identified with the full transfer
+   operator's nontrivial spectral edge) converges to `0` uniformly over all even-time periodic
+   infinite-volume limits `μ`, and the extended-nonnegative-real axial correlation length
    `axialCorrelationLengthENN r_edge = (ENNReal.ofReal (-log r_edge))⁻¹ : ℝ≥0∞` (with `0⁻¹ = ⊤`)
    diverges uniformly to `⊤ : ℝ≥0∞`.
 
-**Scope relative to Chatterjee's Problem 5.1 (`arXiv:1803.01950`, pp. 4, 8–9).** Chatterjee states
-Problem 5.1 for general compact matrix gauge groups, full-trace Wilson loops `Tr U_γ`, and limits
-of finite hypercubes. The theorems here treat a restricted periodic, real-trace, coordinate-axis
-`SU(N)` (`N ≥ 2`) elementary-plaquette variant: for `N ≥ 3` the real-trace defect observable differs
-from the full complex trace `Tr U_p`, no equivalence between periodic-torus limits and finite-cube
-boundary-condition limits is proved, off-axis directions are not treated, and `M_μ = 0` at finite
-`β` (`r_edge = 1`, `ξ = ⊤`) is not excluded.
+**Scope relative to Chatterjee's Problem 5.1 (`arXiv:1803.01950`, pp. 4, 8–9).** In Section 5 of
+`arXiv:1803.01950` (p. 9, following Section 3 p. 4 and Section 4 p. 8), Eq. (5.1) defines the
+connected correlation `⟨W_{γ₁} W_{γ₂}⟩ - ⟨W_{γ₁}⟩⟨W_{γ₂}⟩` of two fixed-length Wilson loops
+`W_γ = Tr U_γ` on weak limits of finite hypercubes in `ℤⁿ`, and **Problem 5.1** specifically takes
+any compact non-Abelian Lie subgroup `G ⊆ U(N)` (`N ≥ 2`), any infinite-volume weak limit of
+finite-cube 4D lattice gauge theories with gauge group `G` at inverse coupling `β > 0`, and the
+correlations `f_β(x)` between `W_{p₀}` and `W_{p_x}` for the nearest elementary plaquettes `p₀, p_x`
+(`x ∈ ℝ⁴`), asking for (i) fixed-`β` existence of `ξ(β) ∈ (0, ∞)` with
+`lim_{|x| → ∞} (log f_β(x)) / |x| = -1 / ξ(β)` and (ii) `lim_{β → ∞} ξ(β) = ∞`. The theorems here
+treat a restricted periodic, real-trace, coordinate-axis `SU(N)` (`N ≥ 2`) variant of Problem 5.1(ii):
+`G` is specialized to `SU(N)` (`N ≥ 2`); the observable uses the real-trace `(1, 2)`-plaquette defect
+`β (1 - (1 / N) Re Tr U_{x, 12})` (which differs from full complex trace `W_p = Tr U_p` for `N ≥ 3`);
+infinite-volume states are weak limits of even-time periodic 4D tori (`IsEvenTimePeriodicLimit`)
+rather than finite-cube boundary-condition limits; displacements are restricted to `x = r e₀` (`r ∈ ℕ`)
+along a lattice coordinate axis rather than general `x ∈ ℝ⁴` with nearest plaquette `p_x`; and fixed-`β`
+positivity `M_μ > 0` (`r_edge < 1`, `ξ < ⊤`, Problem 5.1(i)) is not proved.
 -/
 
 @[expose] public section

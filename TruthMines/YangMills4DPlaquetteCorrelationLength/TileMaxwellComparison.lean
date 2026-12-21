@@ -25,9 +25,12 @@ the coordinate-ordered spanning tree `isBoxTreeLink`, the finite-tile orthogonal
    - `0 ≼ infMaxwellBoxOp m ≼ boxMaxwellProj m` via `projection_domination_of_range_subset`,
      diagonal `(infMaxwellBoxOp m e_p) p = 1 / 2`, and axial entry
      `(infMaxwellBoxOp m e_{q(x)}) (p(x)) = freeMaxwellAxialPropagator r`.
-   - `sum_abs_boxMaxwellProj_sub_propagator_le`: Cauchy–Schwarz on `P_B - Q_∞ ≽ 0` bounds the sum
-     of `|(P_B)_{p(x), q(x)} - freeMaxwellAxialPropagator r|` over all interior axial pairs by
-     `16 * n³ + 1`, yielding per-pair discrepancy `O(1 / n)`.
+   - `sum_abs_boxMaxwellProj_sub_propagator_le`: Cauchy–Schwarz on `P_B - Q_∞ ≽ 0` bounds the
+     **total sum** of `|(P_B)_{p(x), q(x)} - freeMaxwellAxialPropagator r|` over all valid box axial
+     pair base sites `x ∈ boxAxialSites m r` (`1 ≤ m ν ≤ 2n`) by `16 * n³ + 1` (pointwise
+     discrepancies near box boundaries/corners need not vanish; combined with `card_boxAxialSites_ge`
+     giving `n⁴ / 8 ≤ (boxAxialSites m r).card` when `4 ≤ n`, `4 * r ≤ n`, and `n ≤ m ν`, this yields
+     an `O(1 / n)` average discrepancy across `boxAxialSites m r`).
 -/
 
 @[expose] public section
@@ -3052,9 +3055,9 @@ theorem infMaxwellBoxOp_axial {m : Fin 4 → ℕ}
     rw [hrel]
     field_simp [hq_ne, ne_of_gt hsqrt_pos]
 
-/-- Interior base sites `x : BoxSite m` supporting an axial `(1, 2)`-plaquette pair `(p(x), q(x))`
-at Euclidean time separation `r` inside `BoxPlaquette m`, restricted to the `(n / 4)`-buffered
-interior (`x_ν ≥ 0` and `(x 0 : ℕ) + r < m 0`, `(x 1 : ℕ) + 1 < m 1`, `(x 2 : ℕ) + 1 < m 2`). -/
+/-- Base sites `x : BoxSite m` (including boundary/corner sites such as `x = 0`) for which both
+axial `(1, 2)`-plaquettes `p(x)` at `x` and `q(x)` at `x + r e_0` lie inside `BoxPlaquette m`
+(`(x 0 : ℕ) + r < m 0 ∧ (x 1 : ℕ) + 1 < m 1 ∧ (x 2 : ℕ) + 1 < m 2`). -/
 def boxAxialSites (m : Fin 4 → ℕ) (r : ℕ) : Finset (BoxSite m) :=
   Finset.univ.filter fun x : BoxSite m =>
     (x 0 : ℕ) + r < m 0 ∧ (x 1 : ℕ) + 1 < m 1 ∧ (x 2 : ℕ) + 1 < m 2
@@ -3064,7 +3067,7 @@ theorem mem_boxAxialSites {m : Fin 4 → ℕ} {r : ℕ} {x : BoxSite m} :
       (x 0 : ℕ) + r < m 0 ∧ (x 1 : ℕ) + 1 < m 1 ∧ (x 2 : ℕ) + 1 < m 2 := by
   simp [boxAxialSites]
 
-/-- **Lower Bound on the Number of Interior Axial Pairs**:
+/-- **Lower Bound on the Number of Box-Contained Axial Pairs**:
 When every side length satisfies `n ≤ m ν`, `4 ≤ n`, and `4 * r ≤ n`, the box contains at least
 `n⁴ / 8` axial `(1, 2)`-plaquette pairs at separation `r`. -/
 theorem card_boxAxialSites_ge {m : Fin 4 → ℕ} {n r : ℕ}
@@ -3213,9 +3216,9 @@ theorem abs_boxMaxwellProj_sub_infMaxwellBoxOp_le {m : Fin 4 → ℕ}
     rw [abs_le]
     exact ⟨by dsimp only [D] at hp_plus; linarith, by dsimp only [D] at hp_minus; linarith⟩
 
-/-- **Total Interior Axial Propagator Discrepancy Bound (`≤ 16 n³ + 1`)**:
-Summing `|(P_B)_{p(x), q(x)} - freeMaxwellAxialPropagator r|` over all interior axial sites
-`x ∈ boxAxialSites m r` is bounded by `Tr(P_B - Q_∞) ≤ 16 * n³ + 1`. -/
+/-- **Total Box-Summed Axial Propagator Discrepancy Bound (`≤ 16 n³ + 1`)**:
+Summing `|(P_B)_{p(x), q(x)} - freeMaxwellAxialPropagator r|` over all box-contained axial pair base
+sites `x ∈ boxAxialSites m r` (`1 ≤ m ν ≤ 2n`) is bounded by `Tr(P_B - Q_∞) ≤ 16 * n³ + 1`. -/
 theorem sum_abs_boxMaxwellProj_sub_propagator_le {m : Fin 4 → ℕ} {n : ℕ}
    
     (hm_pos : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν ≤ 2 * n) (r : ℕ) :
@@ -3300,9 +3303,9 @@ theorem sum_abs_boxMaxwellProj_sub_propagator_le {m : Fin 4 → ℕ} {n : ℕ}
     _ ≤ ∑ s : BoxPlaquette m, diagDeficit s := by linarith
     _ ≤ 16 * (n : ℝ) ^ 3 + 1 := htrace
 
-/-- **Interior-Summed Finite-Tile `𝔰𝔲(N)` Quadratic Wick Covariance Lower Bound**:
+/-- **Box-Summed Finite-Tile `𝔰𝔲(N)` Quadratic Wick Covariance Lower Bound**:
 Summing `((N² - 1) / 2) * (∑ k, boxImBasisVec hm k (p(x)) * boxImBasisVec hm k (q(x)))²` over all
-interior axial sites `x ∈ boxAxialSites m r` is at least
+box-contained axial pair base sites `x ∈ boxAxialSites m r` (`1 ≤ m ν ≤ 2n`) is at least
 `card(boxAxialSites m r) * suNFreeMaxwellWickCovariance N r - (N² - 1) * (16 * n³ + 1)`. -/
 theorem sum_wick_boxMaxwellProj_ge {N : ℕ} {m : Fin 4 → ℕ} {n : ℕ}
    

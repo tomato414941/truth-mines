@@ -5867,7 +5867,7 @@ private theorem boxTilePlaqL2Loss_on_ball_le
           exact add_le_add (mul_le_mul_of_nonneg_left hball.2.2.1 (by norm_num)) (le_refl _)
     _ = 1 / 2 + 2 * ∑ i, (w i - z i) ^ 2 := by ring
 
-/-- Relaxed `2 Ent + 1` Gaussian quadratic-transport coupling (`stdNormalPi_talagrand_T2_coupling`)
+/-- Relaxed `2 Ent + 1` Gaussian quadratic-transport coupling (`stdNormalPi_relaxed_T2_coupling`)
 and ball truncation for the compactly supported cutoff Gaussian density `f` on the good region of a
 single tile (absorbing the `+ 1` additive constant into `(n : ℝ) ^ 3 * Real.log β`). -/
 private theorem exists_boxTile_goodPart_l2Coupling
@@ -5940,7 +5940,7 @@ private theorem exists_boxTile_goodPart_l2Coupling
         (boxOrthonormalToNonTreeEquiv hm).toContinuousLinearEquiv.continuous
     exact continuous_const.mul (hlin.comp (continuous_pi fun k => continuous_apply (k, a)))
   obtain ⟨Ω_T, instM_T, P_T, instP_T, Z, W, hZ_meas, hW_meas, hZ_mp, hW_map, hWZ_l2⟩ :=
-    stdNormalPi_talagrand_T2_coupling hf_cont hf_nn hR₂_nn hf_supp hf_int1
+    stdNormalPi_relaxed_T2_coupling hf_cont hf_nn hR₂_nn hf_supp hf_int1
   let B_R₂ : Set (Fin K × Fin D → ℝ) := {z | (∑ i, (z i) ^ 2) ≤ R₂ ^ 2}
   have hBR₂_meas : MeasurableSet B_R₂ :=
     (isClosed_le (continuous_finsetSum Finset.univ fun i _ => (continuous_apply i).pow 2)

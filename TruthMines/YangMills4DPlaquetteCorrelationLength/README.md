@@ -41,23 +41,38 @@ axioms `[propext, Classical.choice, Quot.sound]`):
    $\beta \ge B$ and all `IsEvenTimePeriodicLimit N β μ` (including $r_{\mathrm{edge}}(\mu) = 1$,
    where $\xi_{\mathrm{axis}}(\mu) = \top$).
 
-**Distinctions from Chatterjee's general Problem 5.1 and explicit non-claims.** In
-[arXiv:1803.01950](https://arxiv.org/abs/1803.01950) (pp. 4, 8–9), Chatterjee formulates Problem 5.1
-for general compact matrix gauge groups, full complex Wilson-loop traces $\operatorname{Tr}(U_\gamma)$,
-and limits of finite hypercubes. The theorems here cover a periodic, real-trace, coordinate-axis
-`SU(N)` ($N \ge 2$) elementary-plaquette variant:
-- For $N \ge 3$, the real-trace observable $\beta(1 - \frac{1}{N}\operatorname{Re}\operatorname{Tr} U_p)$
-  differs from the full complex trace $\operatorname{Tr} U_p$, and general non-plaquette Wilson loops
-  are not treated.
-- Infinite-volume states are subsequential weak limits of even-time **periodic 4D tori**
-  (`IsEvenTimePeriodicLimit`); no equivalence between periodic-torus limits and finite-cube
-  boundary-condition limits is proved or claimed.
-- Only compact `SU(N)` ($N \ge 2$) and displacements along a lattice coordinate axis (Euclidean time
-  axis) are treated; off-axis Euclidean directions (where strong-coupling lattice anisotropy breaks a
-  single isotropic radial rate) are not covered.
-- No positive fixed-$\beta$ lower bound $M_\mu > 0$ ($\xi_{\mathrm{axis}}(\mu) < \top$) is proved at
-  weak coupling (allowing $M_\mu = 0$ at finite lattice spacing, mapped to $\xi_{\mathrm{axis}}(\mu) = \top$),
-  and no continuum four-dimensional Yang–Mills quantum field theory is constructed.
+**Scope relative to Chatterjee's Problem 5.1 and explicit non-claims.** In Section 5 of
+[arXiv:1803.01950](https://arxiv.org/abs/1803.01950) (p. 9, following Section 3 p. 4 and Section 4
+p. 8), Eq. (5.1) defines the connected correlation $\langle W_{\gamma_1} W_{\gamma_2}\rangle -
+\langle W_{\gamma_1}\rangle\langle W_{\gamma_2}\rangle$ of two fixed-length Wilson loops
+$W_\gamma = \operatorname{Tr}(U_\gamma)$ on weak limits of finite hypercubes in $\mathbb{Z}^n$, and
+**Problem 5.1** specifically takes any compact non-Abelian Lie subgroup $G \subseteq U(N)$ ($N \ge 2$),
+any infinite-volume weak limit of finite-cube 4D lattice gauge theories with gauge group $G$ at
+inverse coupling $\beta > 0$, and the correlations $f_\beta(x)$ between $W_{p_0}$ and $W_{p_x}$ for
+the nearest elementary plaquettes $p_0, p_x$ ($x \in \mathbb{R}^4$), asking for (i) fixed-$\beta$
+existence of $\xi(\beta) \in (0, \infty)$ with $\lim_{|x|\to\infty} (\log f_\beta(x))/|x| = -1/\xi(\beta)$
+and (ii) $\lim_{\beta\to\infty} \xi(\beta) = \infty$. The theorems here establish a restricted
+periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1(ii):
+- **Gauge group & observable**: Specializes $G$ from general compact non-Abelian Lie subgroups
+  $G \subseteq U(N)$ ($N \ge 2$) to `SU(N)` ($N \ge 2$), and uses the real-trace $(1, 2)$-plaquette
+  defect $\beta(1 - \frac{1}{N}\operatorname{Re}\operatorname{Tr} U_{x,12})$ (whose connected
+  covariance matches $\operatorname{Cov}(W_{p_0}, W_{p_x})$ up to scale for $SU(2)$ where
+  $\operatorname{Tr} U_p \in \mathbb{R}$, but differs from the full complex trace
+  $W_p = \operatorname{Tr} U_p$ for $N \ge 3$).
+- **Boundary conditions**: Infinite-volume states are subsequential weak limits of even-time
+  **periodic 4D tori** (`IsEvenTimePeriodicLimit`); no equivalence between periodic-torus limits and
+  finite-cube boundary-condition limits is proved or claimed.
+- **Direction & channel**: Displacements are restricted to $x = r e_0$ ($r \in \mathbb{N}$) of a
+  fixed $(1, 2)$-orientation plaquette along a lattice coordinate axis rather than general
+  $x \in \mathbb{R}^4$ with nearest plaquette $p_x$ (where strong-coupling lattice anisotropy breaks
+  a single isotropic radial rate). Moreover, $1 - r_{\mathrm{edge}}(\mu)$ is the adjacent-lag ratio
+  deficit in this $(1, 2)$-plaquette channel and is not identified with the full transfer operator's
+  nontrivial spectral edge.
+- **Fixed-$\beta$ finiteness & rate sharpness**: Problem 5.1(i)'s fixed-$\beta$ positivity
+  $M_\mu > 0$ ($\xi_{\mathrm{axis}}(\mu) < \top$) is not proved at weak coupling (allowing
+  $M_\mu = 0$ at finite lattice spacing, mapped to $\xi_{\mathrm{axis}}(\mu) = \top$), the exponent
+  $1/384$ is a qualitative divergence bound rather than a sharp asymptotic rate, and no continuum
+  four-dimensional Yang–Mills quantum field theory is constructed.
 
 ## Proof Architecture
 
@@ -67,10 +82,14 @@ and limits of finite hypercubes. The theorems here cover a periodic, real-trace,
   [TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean),
   [SliceCorrelatorHankel.lean](SliceCorrelatorHankel.lean),
   [LinkReflectionPositivity.lean](LinkReflectionPositivity.lean):
-  compact `SU(N)` bi-invariant probability Haar measure, 4D periodic Wilson Gibbs expectations, and
-  site- plus link-hyperplane Osterwalder–Seiler reflection positivity yielding finite-torus all-time
-  non-negativity, unit-step monotonicity, and unit-step log-convexity requiring only even temporal
-  extent $L_0 = 2 M$.
+  compact `SU(N)` bi-invariant probability Haar measure, 4D periodic Wilson Gibbs expectations,
+  site-hyperplane reflection positivity ($L_0 = 2 M$ with $M \ge 1$, all $\beta \in \mathbb{R}$,
+  giving $|C_O(\tau)| \le C_O(0)$ and even-lag non-negativity $0 \le C_O(2t) \le C_O(0)$ for
+  $t \le M$), and link-hyperplane Osterwalder–Seiler reflection positivity ($L_0 = 2 M$ with
+  $M \ge 2$ and $\beta \ge 0$, arbitrary spatial side parities) yielding all-lag non-negativity
+  $0 \le C_O(\tau)$ ($\tau \in \mathbb{N}$), **half-torus** unit-step log-convexity
+  $C_O(\tau)^2 \le C_O(\tau-1) C_O(\tau+1)$ ($1 \le \tau \le M$), and **half-torus** unit-step
+  monotonicity $C_O(\tau_2) \le C_O(\tau_1)$ ($\tau_1 \le \tau_2 \le M$).
 - [PeriodicInfiniteVolumeLimit.lean](PeriodicInfiniteVolumeLimit.lean):
   sequential Prokhorov compactness on `(ℤ⁴ × Fin 4) → SU(N)`, non-vacuity witness
   `exists_evenTimePeriodicLimit`, infinite-volume transfer of OS unit-step log-convexity, and the
@@ -81,9 +100,13 @@ and limits of finite hypercubes. The theorems here cover a periodic, real-trace,
   finite-box orthogonal projection `boxMaxwellProj m` onto $\operatorname{im}(d_B)$, infinite-volume
   4D Fourier Maxwell operator `infMaxwellBoxOp m` restricted to `BoxPlaquette m`, positive-semidefinite
   projection domination $0 \preceq Q_\infty \preceq P_B$, $O(n^3)$ boundary Euler trace-deficit bound
-  $(|E_B| - |V_B| + 1) - |P_B|/2 \le 16 n^3 + 1$, Cauchy–Schwarz averaged Wick comparison
-  `sum_wick_boxMaxwellProj_ge`, and the non-asymptotic free Maxwell lower bounds $g(r) \ge c_0 r^{-4}$
-  and $\frac{N^2 - 1}{2} g(r)^2 \ge c_N r^{-8}$ for all $N \ge 2$, $r \ge 1$.
+  $(|E_B| - |V_B| + 1) - |P_B|/2 \le 16 n^3 + 1$, box-summed propagator discrepancy bound
+  `sum_abs_boxMaxwellProj_sub_propagator_le` ($\le 16 n^3 + 1$ across `boxAxialSites m r` for
+  $1 \le m_\nu \le 2n$; combined with `card_boxAxialSites_ge` giving $\ge n^4/8$ pairs under
+  $4 \le n$, $4 r \le n$, $n \le m_\nu$, this controls the average discrepancy at $O(1/n)$ without
+  vanishing pointwise at corners) and box-summed Wick comparison `sum_wick_boxMaxwellProj_ge`, plus
+  the non-asymptotic free Maxwell lower bounds $g(r) \ge c_0 r^{-4}$ and
+  $\frac{N^2 - 1}{2} g(r)^2 \ge c_N r^{-8}$ for all $N \ge 2$, $r \ge 1$.
 - [PlaquetteLinearization.lean](PlaquetteLinearization.lean) and
   [SUNLieChartAndHaar.lean](SUNLieChartAndHaar.lean):
   orthonormal real $\mathfrak{su}(N)$ basis, determinant-$1$ exponential chart around $1 \in SU(N)$,
@@ -96,14 +119,14 @@ and limits of finite hypercubes. The theorems here cover a periodic, real-trace,
   subtracted one-point expectations under an $L^2$ coupling), Knothe–Rosenblatt `2 Ent` transport
   bound (`integral_normSq_knotheTransport_sub_le`) for continuous densities bounded strictly away
   from zero and above, and the exported exact-marginal relaxed `2 Ent + 1` Gaussian transport
-  coupling (`stdNormalPi_talagrand_T2_coupling`, carrying an additive `+ 1` slack unlike standard
+  coupling (`stdNormalPi_relaxed_T2_coupling`, carrying an additive `+ 1` slack unlike standard
   general Talagrand $T_2(1)$) for continuous non-negative compactly supported densities.
 - [TileTreeGaugeAndEntropy.lean](TileTreeGaugeAndEntropy.lean) and
   [TileEntropyAndGaussianCoupling.lean](TileEntropyAndGaussianCoupling.lean):
   4D periodic torus partition into mesoscopic boxes of side scale $n = \lfloor \beta^{1/24}\rfloor$,
   coordinate-ordered spanning-forest gauge fixing, cross-tile partition-function ratio, multi-tile
   relative-entropy subadditivity, good-tile Gaussian $L^2$ plaquette coupling (absorbing the `+ 1`
-  slack from `stdNormalPi_talagrand_T2_coupling` into $O(n^3 \log \beta)$), and the finite-torus
+  slack from `stdNormalPi_relaxed_T2_coupling` into $O(n^3 \log \beta)$), and the finite-torus
   connected covariance lower bound `wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound`:
   $$C_{N, L, \beta}(r) \ge \frac{c_{\mathrm{cov}}}{r^8} - C_{\mathrm{err}} \, \beta^{-1/48} (\log \beta)^{3/4}.$$
 - [Main.lean](Main.lean):
@@ -114,10 +137,12 @@ and limits of finite hypercubes. The theorems here cover a periodic, real-trace,
 ## Relation to External Literature and Formalizations
 
 - [Sourav Chatterjee, *Yang–Mills for probabilists*, arXiv:1803.01950](https://arxiv.org/abs/1803.01950)
-  (Problem 5.1, pp. 4, 8–9) poses (i) existence of the infinite-volume connected Wilson-loop /
-  plaquette exponential decay rate $1/\xi(\beta) \in (0, \infty)$ and (ii) weak-coupling divergence
-  $\lim_{\beta \to \infty} \xi(\beta) = \infty$. This package advances Problem 5.1(ii) in the
-  periodic, real-trace, coordinate-axis elementary-plaquette `SU(N)` ($N \ge 2$) setting described above.
+  (Problem 5.1, p. 9) poses, for any compact non-Abelian Lie subgroup $G \subseteq U(N)$ ($N \ge 2$)
+  and any infinite-volume weak limit of finite-cube 4D lattice gauge theories, (i) existence of the
+  nearest-elementary-plaquette connected exponential decay rate $1/\xi(\beta) \in (0, \infty)$ for
+  $W_p = \operatorname{Tr} U_p$ and (ii) weak-coupling divergence $\lim_{\beta \to \infty} \xi(\beta) = \infty$.
+  This package advances Problem 5.1(ii) in the periodic, real-trace, coordinate-axis
+  elementary-plaquette `SU(N)` ($N \ge 2$) setting described above.
 - [adambetka2/mathematics PR #22](https://github.com/adambetka2/mathematics/pull/22) formalizes for
   **$SU(2)$ ($N = 2$)** a strong-coupling refutation of the literal isotropic radial limit via
   lattice anisotropy and proves existence of the fixed-$\beta$ axial limit
@@ -130,6 +155,13 @@ and limits of finite hypercubes. The theorems here cover a periodic, real-trace,
   $0 \le 1 - r_{\mathrm{edge}}(\mu) \le -\log r_{\mathrm{edge}}(\mu) \le K_N \beta^{-1/384}(\log \beta)^{35/32}$
   and $\xi_{\mathrm{axis}}(\mu) \to \top$ in $\mathbb{R}_{\ge 0,\infty}$ for **all $SU(N)$ ($N \ge 2$)**
   and arbitrary spatial side parities.
+- [K. Remondière, Zenodo note v1.3, doi:10.5281/zenodo.24157181](https://doi.org/10.5281/zenodo.24157181)
+  is an unrefereed preprint restricted to **$SU(2)$ ($N = 2$)** claiming that the transfer-matrix
+  spectral gap tends to zero at weak coupling. Even for $SU(2)$, vanishing of the global
+  transfer-matrix spectral gap does not imply vanishing of the exponential decay rate for the
+  specific elementary-plaquette connected correlator (which could a priori have zero overlap with
+  the gap-realizing sector); the present package machine-checks observable-specific real-trace
+  $(1, 2)$-plaquette decay-rate vanishing for all $SU(N)$ ($N \ge 2$).
 - [K. Osterwalder and E. Seiler, *Ann. Phys.* 110 (1978), 440–471](https://doi.org/10.1016/0003-4916(78)90039-8)
   establishes reflection positivity and strong-coupling ($\beta \ll 1$) cluster expansion decay.
 - [S. Chatterjee, *J. Funct. Anal.* 271 (2016), 2944–3005, arXiv:1602.01222](https://arxiv.org/abs/1602.01222)

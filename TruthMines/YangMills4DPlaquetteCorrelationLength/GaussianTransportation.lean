@@ -19,7 +19,7 @@ with a **relaxed `2 Ent + 1` cost bound** for continuous non-negative compactly 
    proving the additive-constant-free `2 Ent` bound only when `f` is continuous and bounded strictly
    away from zero and above, `0 < c₁ ≤ f x ≤ c₂`);
 3. **Relaxed `2 Ent + 1` Exact-Marginal Rejection-Split Coupling on Compactly Supported Densities**
-   (`stdNormalFin_talagrand_T2_coupling`, `stdNormalPi_talagrand_T2_coupling`): for continuous
+   (`stdNormalFin_relaxed_T2_coupling`, `stdNormalPi_relaxed_T2_coupling`): for continuous
    non-negative compactly supported probability densities `f` (`∀ x, R² < ∑ i, x_i² → f x = 0`),
    regularizes `f` away from zero via a single-`ε` mixture and establishes the relaxed transport
    bound `E[‖W - Z‖²] ≤ 2 Ent_γ(f) + 1` (carrying an additive `+ 1` slack, unlike the standard
@@ -1906,7 +1906,7 @@ with **exact marginals** `MeasurePreserving Z P_T γ_m` and
 `P_T.map W = γ_m.withDensity (ENNReal.ofReal ∘ f)` satisfying the relaxed quadratic transport bound
 `∫ ω, ∑ i, (W ω i - Z ω i)² ∂P_T ≤ 2 * ∫ x, f x * log (f x) ∂γ_m + 1` (with additive slack `+ 1`,
 in contrast to the standard unrelaxed `T₂(1)` bound without an additive constant). -/
-theorem stdNormalFin_talagrand_T2_coupling (m : ℕ)
+theorem stdNormalFin_relaxed_T2_coupling (m : ℕ)
     {f : (Fin m → ℝ) → ℝ} (hf_cont : Continuous f) (hf_nn : ∀ x, 0 ≤ f x)
     {R : ℝ} (hR : 0 ≤ R)
     (hf_supp : ∀ x : Fin m → ℝ, R ^ 2 < (∑ i : Fin m, (x i) ^ 2) → f x = 0)
@@ -2531,10 +2531,10 @@ theorem stdNormalFin_talagrand_T2_coupling (m : ℕ)
   exact ⟨Ω_T, inferInstance, P_T, hPT_prob, Z, W, hZ_meas, hW_meas, hZ_mp, hW_map, hl2_total⟩
 
 /-- **Relaxed `2 Ent + 1` Exact-Marginal Finite-Dimensional Gaussian Transport Coupling (`ι → ℝ`, `[Fintype ι]`)**:
-Transfers `stdNormalFin_talagrand_T2_coupling` along `Fintype.equivFin ι` to any finite index type `ι`
+Transfers `stdNormalFin_relaxed_T2_coupling` along `Fintype.equivFin ι` to any finite index type `ι`
 for continuous non-negative compactly supported densities `f` (`∀ x, R² < ∑ i, x_i² → f x = 0`),
 yielding the relaxed quadratic cost bound `2 * Ent_γ(f) + 1` with additive constant `+ 1`. -/
-theorem stdNormalPi_talagrand_T2_coupling {ι : Type*} [Fintype ι]
+theorem stdNormalPi_relaxed_T2_coupling {ι : Type*} [Fintype ι]
     {f : (ι → ℝ) → ℝ} (hf_cont : Continuous f) (hf_nn : ∀ x, 0 ≤ f x)
     {R : ℝ} (hR : 0 ≤ R)
     (hf_supp : ∀ x : ι → ℝ, R ^ 2 < (∑ i : ι, (x i) ^ 2) → f x = 0)
@@ -2576,7 +2576,7 @@ theorem stdNormalPi_talagrand_T2_coupling {ι : Type*} [Fintype ι]
       _ = ∫ y, f y ∂(stdNormalPi ι) := by rw [hE_mp.map_eq]
       _ = 1 := hf_int
   obtain ⟨Ω_T, mΩ, P_T, hPT, Z_m, W_m, hZm_meas, hWm_meas, hZm_mp, hWm_map, hl2_m⟩ :=
-    stdNormalFin_talagrand_T2_coupling m hfm_cont hfm_nn hR hfm_supp hfm_int
+    stdNormalFin_relaxed_T2_coupling m hfm_cont hfm_nn hR hfm_supp hfm_int
   let Z : Ω_T → (ι → ℝ) := E_pi ∘ Z_m
   let W : Ω_T → (ι → ℝ) := E_pi ∘ W_m
   have hZ_meas : Measurable Z := E_pi.measurable.comp hZm_meas
