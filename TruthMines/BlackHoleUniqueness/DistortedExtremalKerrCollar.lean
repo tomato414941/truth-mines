@@ -327,12 +327,12 @@ theorem distortedExtremalKerr_northPole_killingNorm (a₀ : ℝ) (N : ℕ) (q : 
     rw [hexp4]; ring
   rw [hnum, mul_div_mul_left _ _ (Real.exp_ne_zero (2 * u))]
 
-private def dekNum33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
+def dekNum33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
   r ^ 2 * weylErnstDt a₀ N q r y -
     4 * a₀ ^ 2 * (Real.exp (2 * weylPotentialU N q r y)) ^ 2 * weylErnstA a₀ N q r y +
     8 * a₀ * r * Real.exp (2 * weylPotentialU N q r y) * weylErnstCt a₀ N q r y
 
-private lemma hasDerivAt_dekNum33_pole (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r : ℝ) :
+lemma hasDerivAt_dekNum33_pole (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r : ℝ) :
     HasDerivAt (dekNum33 a₀ N q r) (-2 * (distortedExtremalKerrB a₀ N q r 1) ^ 2) 1 ∧
     HasDerivAt (dekNum33 a₀ N q r) (2 * (distortedExtremalKerrB a₀ N q r (-1)) ^ 2) (-1) := by
   have hpair_y : ContDiff ℝ (⊤ : ℕ∞) (fun y : ℝ => (r, y)) :=
@@ -607,7 +607,7 @@ private lemma conical_ratio_south_alg {N33 B EU EV y : ℝ}
   field_simp [h1my2, hym1, h1my, hB, hEU, hEV]
   ring
 
-private lemma dek_pole_entries_and_num33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (v r φ : ℝ) :
+lemma dek_pole_entries_and_num33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (v r φ : ℝ) :
     let G := distortedExtremalKerrMetric4 a₀ N q
     G (mkVec4 v r 1 φ) 0 3 = 0 ∧
     G (mkVec4 v r 1 φ) 1 3 = 0 ∧

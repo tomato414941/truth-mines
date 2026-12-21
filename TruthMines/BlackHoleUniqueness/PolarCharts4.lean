@@ -318,6 +318,19 @@ lemma abs_stereoY_lt_one_of_ne {X Y : ℝ} (hXY : X ^ 2 + Y ^ 2 ≠ 0) (isNorth 
   rw [← sq_lt_one_iff_abs_lt_one]
   linarith
 
+lemma abs_stereoY_le_one (isNorth : Bool) (X Y : ℝ) :
+    |stereoY isNorth X Y| ≤ 1 := by
+  have h1my2 : 0 ≤ 1 - (stereoY isNorth X Y) ^ 2 := by
+    rw [one_sub_stereoY_sq]
+    positivity
+  rw [← sq_le_one_iff_abs_le_one]
+  linarith
+
+lemma stereoY_mem_Ioo_neg_two_two (isNorth : Bool) (X Y : ℝ) :
+    stereoY isNorth X Y ∈ Ioo (-2 : ℝ) 2 := by
+  have h := abs_le.mp (abs_stereoY_le_one isNorth X Y)
+  exact ⟨by linarith, by linarith⟩
+
 lemma contDiff_stereoY (isNorth : Bool) :
     ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => stereoY isNorth p.1 p.2) := by
   unfold stereoY
@@ -885,16 +898,16 @@ lemma stereoSym2OfPolarData4_at_pole (isNorth : Bool) (D : AxisymPolarData4) (v 
 
 lemma contDiffOn_stereoSym2OfPolarData4 (isNorth : Bool) (D : AxisymPolarData4)
     {I : Set ℝ}
-    (hF00 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F00) (I ×ˢ Set.univ))
-    (hF01 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F01) (I ×ˢ Set.univ))
-    (hF11 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F11) (I ×ˢ Set.univ))
-    (hF02 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F02) (I ×ˢ Set.univ))
-    (hH03 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H03) (I ×ˢ Set.univ))
-    (hH13 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H13) (I ×ˢ Set.univ))
-    (hH23 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H23) (I ×ˢ Set.univ))
-    (hH33 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H33) (I ×ˢ Set.univ))
-    (hQpos : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.Qpos) (I ×ˢ Set.univ))
-    (hQneg : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.Qneg) (I ×ˢ Set.univ)) :
+    (hF00 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F00) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hF01 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F01) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hF11 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F11) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hF02 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F02) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hH03 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H03) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hH13 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H13) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hH23 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H23) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hH33 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H33) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hQpos : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.Qpos) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hQneg : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.Qneg) (I ×ˢ Ioo (-2 : ℝ) 2)) :
     ∀ μ ν : Fin 4,
       ContDiffOn ℝ (⊤ : ℕ∞) (fun z : Vec4 => stereoSym2OfPolarData4 isNorth D z μ ν)
         {z : Vec4 | z 1 ∈ I} := by
@@ -906,8 +919,8 @@ lemma contDiffOn_stereoSym2OfPolarData4 (isNorth : Bool) (D : AxisymPolarData4)
     ((contDiff_stereoY isNorth).comp ((contDiff_coord4 2).prodMk (contDiff_coord4 3))).contDiffOn
   have hpair : ContDiffOn ℝ (⊤ : ℕ∞) (fun z : Vec4 => (z 1, stereoY isNorth (z 2) (z 3))) Ω :=
     hr.prodMk hy
-  have hmaps : MapsTo (fun z : Vec4 => (z 1, stereoY isNorth (z 2) (z 3))) Ω (I ×ˢ Set.univ) :=
-    fun z hz => ⟨hz, Set.mem_univ _⟩
+  have hmaps : MapsTo (fun z : Vec4 => (z 1, stereoY isNorth (z 2) (z 3))) Ω (I ×ˢ Ioo (-2 : ℝ) 2) :=
+    fun z hz => ⟨hz, stereoY_mem_Ioo_neg_two_two isNorth (z 2) (z 3)⟩
   have cF00 := hF00.comp hpair hmaps
   have cF01 := hF01.comp hpair hmaps
   have cF11 := hF11.comp hpair hmaps
@@ -1358,16 +1371,16 @@ the pole `y₀ = poleSign isNorth` (`±1`) the `2 × 2` `(v, r)` block satisfies
 entire open polar chart `{z ∈ ℝ⁴ | z 1 ∈ I}` (including across the pole `(X, Y) = (0, 0)`). -/
 theorem satisfiesEinsteinVacuum4_stereoSym2OfPolarData4 (isNorth : Bool) (D : AxisymPolarData4)
     {I : Set ℝ} (hI_open : IsOpen I)
-    (hF00 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F00) (I ×ˢ Set.univ))
-    (hF01 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F01) (I ×ˢ Set.univ))
-    (hF11 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F11) (I ×ˢ Set.univ))
-    (hF02 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F02) (I ×ˢ Set.univ))
-    (hH03 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H03) (I ×ˢ Set.univ))
-    (hH13 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H13) (I ×ˢ Set.univ))
-    (hH23 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H23) (I ×ˢ Set.univ))
-    (hH33 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H33) (I ×ˢ Set.univ))
-    (hQpos : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.Qpos) (I ×ˢ Set.univ))
-    (hQneg : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.Qneg) (I ×ˢ Set.univ))
+    (hF00 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F00) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hF01 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F01) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hF11 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F11) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hF02 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.F02) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hH03 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H03) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hH13 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H13) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hH23 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H23) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hH33 : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.H33) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hQpos : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.Qpos) (I ×ˢ Ioo (-2 : ℝ) 2))
+    (hQneg : ContDiffOn ℝ (⊤ : ℕ∞) (Function.uncurry D.Qneg) (I ×ˢ Ioo (-2 : ℝ) 2))
     (hvac_cyl : SatisfiesEinsteinVacuum4 (cylSym2OfPolarData4 D)
       {x : Vec4 | x 1 ∈ I ∧ |x 2| < 1})
     (hpole_vr : ∀ r ∈ I,

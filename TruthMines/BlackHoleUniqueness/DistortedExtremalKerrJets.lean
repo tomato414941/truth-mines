@@ -823,7 +823,7 @@ private lemma dek_horizon_pderiv_q2_zero {a₀ : ℝ} (ha₀ : 0 < a₀) (N : �
 
 /-! ### 3. Part 2 of Main Theorem 2(d): Single-multipole spin-2 eigenmode realization -/
 
-private lemma weylPotentials_single_multipole {n : ℕ} (hn : 2 ≤ n) (c r y : ℝ) :
+lemma weylPotentials_single_multipole {n : ℕ} (hn : 2 ≤ n) (c r y : ℝ) :
     let q_single : ℕ → ℝ := fun m => if m = n then c else 0
     weylPotentialU n q_single r y = r ^ n * (c * legendreP n y) ∧
     weylPotentialPhi n q_single r y = r ^ n * (c * legendreP (n - 1) y) ∧
@@ -863,7 +863,7 @@ private lemma weylPotentials_single_multipole {n : ℕ} (hn : 2 ≤ n) (c r y : 
       simp [hmn]
     · intro hnot; exact False.elim (hnot hn_mem)
 
-private lemma dek_spin2_realization_part2 {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} (hn : 2 ≤ n)
+lemma dek_spin2_realization_part2 {a₀ : ℝ} (ha₀ : 0 < a₀) {n : ℕ} (hn : 2 ≤ n)
     (c v y φ : ℝ) (hy : |y| < 1) :
     let q_single : ℕ → ℝ := fun m => if m = n then c else 0
     let ΔG := fun r =>
