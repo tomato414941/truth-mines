@@ -10,6 +10,8 @@ import Mathlib.Tactic.NormNum
 import Mathlib.LinearAlgebra.Multilinear.Basis
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
+import Mathlib.Analysis.Calculus.FDeriv.Prod
+import Mathlib.Geometry.Manifold.MFDeriv.FDeriv
 
 /-!
 # Bel–Robinson observer energy in dimension four
@@ -737,6 +739,26 @@ private noncomputable def flatMetric (n : ℕ) :
       change 0 < lorentzPair v v
       simp [lorentzPair, hz]
       exact Finset.sum_pos' (fun j _ ↦ mul_self_nonneg _) ⟨i, Finset.mem_univ _, mul_self_pos.mpr hi⟩
+
+/-- The smooth Minkowski product metric induces the Euclidean pairing on every
+constant-time slice via the actual tangent-bundle pullback. The first equality
+identifies the ambient metric, not just its spatial restriction. -/
+theorem flat_slice_pairing (n : ℕ) :
+    ∃ g : LorentzianMetric 𝓘(ℝ, ℝ × (Fin n → ℝ)) (ℝ × (Fin n → ℝ)),
+      (∀ (p : ℝ × (Fin n → ℝ)) (u v : ℝ × (Fin n → ℝ)),
+        g.form p u v = -u.1 * v.1 + ∑ i, u.2 i * v.2 i) ∧
+      (∀ (τ : ℝ) (x u v : Fin n → ℝ),
+        g.sliceFlat 𝓘(ℝ, Fin n → ℝ) (fun y ↦ (τ, y)) x u v = ∑ i, u i * v i) := by
+  refine ⟨flatMetric n, fun _ _ _ ↦ rfl, ?_⟩
+  intro τ x u v
+  have hf : HasFDerivAt (fun y : Fin n → ℝ ↦ (τ, y))
+      (ContinuousLinearMap.inr ℝ ℝ (Fin n → ℝ)) x := hasFDerivAt_prodMk_right τ x
+  have hm : mfderiv 𝓘(ℝ, Fin n → ℝ) 𝓘(ℝ, Spacetime n) (fun y ↦ (τ, y)) x =
+      ContinuousLinearMap.inr ℝ ℝ (Fin n → ℝ) := hf.hasMFDerivAt.mfderiv
+  unfold LorentzianMetric.sliceFlat
+  rw [hm]
+  change lorentzPair ((0, u) : Spacetime n) (0, v) = _
+  simp [lorentzPair]
 
 /-- The smooth four-dimensional Minkowski metric has a tangent fibre at the origin supporting
 nonzero algebraic Weyl tensors. The test tensor is not the curvature of the flat metric. -/

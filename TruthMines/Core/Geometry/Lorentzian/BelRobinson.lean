@@ -10,8 +10,8 @@ public import Mathlib.LinearAlgebra.Multilinear.Basic
 
 This module uses full tensor contractions, on the tangent fibre of the ambient smooth Lorentzian
 manifold. The superenergy definition uses no choice of orientation or coordinated spacetime model.
-See Senovilla, *Super-energy tensors*, and Fernández-Álvarez and Senovilla, *Gravitational
-Radiation at Infinity with Non-Negative Cosmological Constant*, Appendix A.
+See Senovilla, *Super-energy tensors*, and Senovilla, *Gravitational Radiation at Infinity
+with Non-Negative Cosmological Constant*, Appendix A (the formula immediately before (A2)).
 -/
 
 @[expose] public section
