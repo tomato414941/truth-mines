@@ -15,11 +15,12 @@ color of valency $\ge n / 2$ ($\rho > n / 2 - 1$, as in the 5-cycle scheme where
 $\rho = 2$) and those **with** a dominant color of valency $\ge n / 2$ ($\rho \le n / 2 - 1$).
 Within this package, `coherentConfig_directed_overlap_splitting` applies to **any** homogeneous
 coherent configuration without assuming primitivity, color symmetry, or a dominant color, whereas
-`coherentConfig_multicolor_averaging_splitting` assumes the slightly stricter integer bound
-$2(1 + \rho) \le |V|$ (where $\rho = \sum_{e \in J} n_e = |V| - 1 - n_{\mathrm{dom}}$, forcing a
-unique symmetric dominant color $\mathrm{domColor}^* = \mathrm{domColor}$ of valency
-$n_{\mathrm{dom}} \ge \rho + 1 \ge |V| / 2$) together with a symmetric active nondominant color
-$k \in J$ ($k^* = k$).
+`coherentConfig_multicolor_averaging_splitting` works in that exact dominant-color regime written in
+integer form $2(1 + \rho) \le |V|$ (equivalently $\rho + 1 \le |V| / 2$, where
+$\rho = \sum_{e \in J} n_e = |V| - 1 - n_{\mathrm{dom}}$, so
+$n_{\mathrm{dom}} \ge |V| / 2 \ge \rho + 1$ and $\mathrm{domColor}^* = \mathrm{domColor}$ is
+uniquely determined and symmetric) together with a symmetric active nondominant color $k \in J$
+($k^* = k$).
 
 For general non-exceptional PCCs of rank $r = |C| \ge 3$ (including asymmetric/oriented
 configurations with $e^* \ne e$ and non-Schurian schemes), the best-known naive 1-dimensional
@@ -55,8 +56,10 @@ Babai (*Ann. of Math.* (2) 113 (1981), 553–568) and Sun and Wilmes (*STOC 2015
      Lemma 3.4(a))**:
      for **rank-3 symmetric strongly regular graphs (SRGs)**, Dbouk, Germany, Mouawad, and Najem
      ([`arXiv:2612.24914`](https://arxiv.org/abs/2612.24914), Dec. 15, 2026) proved $O(\log n)$
-     automorphism-group base size $b(G) = O(\log n)$ across all **nontrivial nongraphic
-     (non-geometric) SRGs** (**Theorem 1.1**, p. 4), proved $\dim_{\mathrm{WL}}(G) = O(\log n)$
+     automorphism-group base size $b(G) = O(\log n)$ across all **nontrivial nongraphic SRGs**
+     (**Theorem 1.1**, p. 4, excluding complete/edgeless graphs, $T(m)$, $L_2(m)$, and their
+     complements while covering other geometric SRGs such as Steiner and Latin-square graphs in
+     their Section 5), proved $\dim_{\mathrm{WL}}(G) = O(\log n)$
      across **every SRG** (**Corollary 1.1**, p. 8, using restricted-walk / bounded-variable
      counting-logic predicates from Theorem 1.2), and established $O(\log n)$ ordinary `1-WL`
      colour-refinement splitting in three specific SRG parameter ranges (**Theorem 2.1**, p. 13);
@@ -74,20 +77,26 @@ open question:
 > structures, such as primitive coherent configurations of bounded rank or distance-regular graphs
 > of bounded diameter, whose automorphism groups have been studied, for instance, in [SW15, Wil16]."
 
-Meanwhile, on the permutation-group side, Kivva (*J. Comb. Theory Ser. B* 149 (2021), 115–151,
-[`arXiv:1802.06959`](https://arxiv.org/abs/1802.06959); *J. Comb. Theory Ser. B* 164 (2024),
-245–298, [`arXiv:2110.13861`](https://arxiv.org/abs/2110.13861)) and Pyber and Skresanov
-(*J. Comb. Theory Ser. B* 172 (2025), 94–114, [`arXiv:2312.00383`](https://arxiv.org/abs/2312.00383))
-established linear **minimal degree (motion)** lower bounds $\operatorname{motion}(\mathfrak{X}) \ge
-\gamma n$ for non-Cameron rank-4 PCCs (Kivva 2021, with rank-4 geometric/base-size classifications
-in Kivva 2024) and $\operatorname{motion}(G) \ge C n / d^6$ for **primitive** distance-regular
-graphs of diameter $d \ge 3$ other than Johnson and Hamming graphs (Pyber–Skresanov Theorem 1.1).
-However, linear motion directly yields only an $O(1)$ one-step distinguishing bound for
-$\operatorname{Aut}(\mathfrak{X})$, and Pyber–Skresanov **Theorem 1.6 (p. 3)** obtains
-$O((\log n)^9)$ permutation-group base size only for **primitive** distance-regular graphs $G$ of
-diameter $d \ge 3$ under the additional group-theoretic hypothesis that $\operatorname{Aut}(G)$ acts
-edge-transitively on both $G$ and $G_2$—providing **no** $O(\log n)$ splitting bound for
-combinatorial naive `1-WL` (`cfgWlColor`) individualization-refinement.
+Meanwhile, on the permutation-group and metric-dimension side, Kivva (*J. Comb. Theory Ser. B* 149
+(2021), 115–151, [`arXiv:1802.06959`](https://arxiv.org/abs/1802.06959); *J. Comb. Theory Ser. B*
+164 (2024), 245–298, [`arXiv:2110.13861`](https://arxiv.org/abs/2110.13861), Theorem 1.4 &
+Observation 1.11, p. 4) established a rank-4 PCC **minimal-degree (motion)** dichotomy
+($\operatorname{motion}(\mathfrak{X}) \ge \gamma n$ for non-Cameron rank-4 PCCs, with linear motion
+implied by linear 1-step distinguishing number $D_{\min}$ rather than vice versa), and Pyber and
+Skresanov (*J. Comb. Theory Ser. B* 172 (2025), 94–114,
+[`arXiv:2312.00383`](https://arxiv.org/abs/2312.00383), **Theorem 1.4**, p. 2) proved
+$\operatorname{motion}(G) \ge C n / d^6$ for distance-regular graphs of diameter $d \ge 3$
+(including imprimitive ones) other than Johnson, Hamming, and crown graphs. However, linear motion
+does not by itself bound base size or `1-WL` individualizations (cf. Dbouk et al.
+`arXiv:2612.24914`, Proposition 9.1, p. 56, where symplectic graphs have linear motion and base size
+$\log_2(n + 1)$), Pyber–Skresanov **Theorem 1.6 (p. 3)** obtains $O((\log n)^9)$ permutation-group
+base size only for **primitive** distance-regular graphs $G$ of diameter $d \ge 3$ (not
+Johnson/Hamming) when $\operatorname{Aut}(G)$ acts edge-transitively on both $G$ and $G_2$, and on
+bilinear-forms graphs $H_q(d, e)$ ($d \le e$) the classical metric-dimension upper bound of Feng and
+Wang (*Discrete Math.* 312 (2012), 1266–1275, [`arXiv:1104.4089`](https://arxiv.org/abs/1104.4089),
+Theorem 1.1) is $q^{d + e}$ ($p^7 = |V|^{7/12}$ one-round resolving pins on $H_p(3, 4)$)—none of
+which gives an $O(\log n)$ splitting bound for combinatorial naive `1-WL` (`cfgWlColor`)
+individualization-refinement.
 
 As a **partial step toward** Novotný's higher-rank question, this package formalizes an
 **eigenvalue-free $O_{h, A_0}(\log |V|)$ naive 1-dimensional configuration-refinement
@@ -202,7 +211,8 @@ proof adapts and generalizes the rank-3 machinery as follows:
 | :--- | :--- | :--- | :--- | :--- |
 | Babai (*Ann. of Math.* 113 (1981), Thm. 2.4 & Lem. 5.4; cf. Sun–Wilmes §3, p. 14) | Arbitrary-rank / bounded-rank PCC ($r \ge 3$) | Non-complete PCC on $n$ vertices; or bounded rank $r$ with nondominant valency $\rho$ | $O(\sqrt{n} \log n)$ general; $O((n / \rho) \log n)$ bounded-rank `1-WL` ($O(n^{1/6} \log n)$ on $H_p(3, 4)$) | 1-step distinguishing number $D_{\min}$ |
 | Sun & Wilmes (*STOC 2015*, `arXiv:1510.02195v2`, Thm. 1.8, Lem. 3.1 & Lem. 3.4(a)) | Arbitrary-rank non-exceptional PCC ($r \ge 3$, incl. oriented) | Lem. 3.1: $\rho \ge n^{2/3} (\log n)^{-1/3}$; Lem. 3.4(a): $\rho = o(n^{2/3})$ and $\exists k \in J,\, \lambda_k < \varepsilon \sqrt{n}$ | $O(n^{1/3} (\log n)^{4/3})$ (Lem. 3.1); $O(n^{1/4} (\log n)^{1/2})$ (Lem. 3.4(a)) `1-WL` | Distinguishing spheres (Lem. 3.1) & two-step good triples (§9, Def. 9.1; Lem. 3.4(a)) |
-| Kivva (`arXiv:1802.06959`, `arXiv:2110.13861`) & Pyber–Skresanov (`arXiv:2312.00383`, Thms. 1.1 & 1.6) | Non-Cameron rank-4 PCCs & primitive diameter-$d \ge 3$ DRGs | Kivva: non-Cameron rank-4 PCCs; Pyber–Skresanov Thm. 1.1: primitive $d \ge 3$ DRGs not Johnson/Hamming; Thm. 1.6 additionally requires $\operatorname{Aut}(G)$ edge-transitive on $G$ and $G_2$ | $\operatorname{motion} \ge \gamma n$ (Kivva) or $C n / d^6$ (Thm. 1.1); group base $O((\log n)^9)$ under Thm. 1.6 (**no `1-WL` bound**) | Metric/geodesic structure & motion-to-base lemma |
+| Kivva (`arXiv:1802.06959`, `arXiv:2110.13861`, Thm. 1.4) & Pyber–Skresanov (`arXiv:2312.00383`, Thms. 1.4 & 1.6) | Non-Cameron rank-4 PCCs & diameter-$d \ge 3$ DRGs | Kivva: non-Cameron rank-4 PCCs; Pyber–Skresanov Thm. 1.4: $d \ge 3$ DRGs not Johnson/Hamming/crown; Thm. 1.6: primitive $d \ge 3$ DRGs not Johnson/Hamming with $\operatorname{Aut}(G)$ edge-transitive on $G$ and $G_2$ | $\operatorname{motion} \ge \gamma n$ (Kivva) or $C n / d^6$ (Thm. 1.4); group base $O((\log n)^9)$ under Thm. 1.6 (**no `1-WL` bound**) | Metric/geodesic dichotomy & motion-to-base lemma |
+| Feng & Wang (*Discrete Math.* 312 (2012), `arXiv:1104.4089`, Thm. 1.1) | Bilinear-forms distance-regular graphs $H_q(d, e)$ ($d \le e$) | Prime power $q$, integers $1 \le d \le e$ | Metric dimension $\le q^{d + e}$ ($p^7 = |V|^{7/12}$ resolving pins on $H_p(3, 4)$) | Explicit linear-algebraic resolving sets |
 | Dbouk et al. (`arXiv:2612.24914`, Thm. 1.1, Cor. 1.1 & Thm. 2.1, Dec. 2026) | **Rank-3 symmetric SRGs only** ($r = 3$) | Thm. 1.1: nontrivial nongraphic SRGs; Cor. 1.1: every SRG; Thm. 2.1: three specific SRG parameter sub-ranges | $b(G) = O(\log n)$ (Thm. 1.1); $\dim_{\mathrm{WL}}(G) = O(\log n)$ via counting predicates (Cor. 1.1); ordinary `1-WL` in three sub-ranges (Thm. 2.1) | Restricted-walk counting predicates + SRG spectrum |
 | Novotný (`arXiv:2612.29404v1`, Thm. 1.3 & Thm. 5.1, Dec. 2026) | **Rank-3 symmetric SRGs only** ($r = 3$; excludes all constituents and proper fusions of $H_p(3, 4)$) | Thm. 1.3: all primitive SRGs except $T(m), L_2(m)$ and complements (Thm. 5.1 subcase: $d \le (n - 1)/2,\, \lambda \le 3 m \mu$) | $O(\log n)$ ordinary `1-WL` pins | SRG quadratic identity + integral-eigenvalue Neumaier $\mu$-bound (Thm. 2.6) & §4 clique/claw bounds + witness lists |
 | `TruthMines.CliqueGeometrySplitting` (#947, `pcc_high_lambda_dichotomy`) | Arbitrary-rank PCC ($r \ge 3$) | **High-$\lambda$ geometric**: $\lambda_{\min} \ge 32$, $\forall i \in J,\, \lambda_{\min} \le \lambda_i$, $64 \rho \mu \le \lambda_{\min}^2$, $8 \rho^3 \le \lambda_{\min}^4$ | Either rank-3 $T(m)$ / $L_2(m)$ exception ($\Omega(\sqrt{n})$ pins), or $O\bigl((1 + n / \lambda_{\min}^2)^4 \log n\bigr)$ `cfgWlColor` pins | Emergent partial linear space + line-list transfer |
