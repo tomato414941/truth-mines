@@ -19,8 +19,8 @@ No new open-problem result is claimed.
   point module. Future Selmer local conditions can use this H¹. No local
   comparison, Kummer sequence, or Selmer exact sequence is claimed here.
 
-Classical reference: Brian Conrad, [Galois representations, Proposition
-0.107](https://math.stanford.edu/~conrad/252Page/handouts/galoisrep.pdf#page=49).
+Classical reference: Jean-Marc Fontaine and Yi Ouyang,
+[*Theory of p-adic Galois Representations*, Proposition 0.107](https://math.stanford.edu/~conrad/252Page/handouts/galoisrep.pdf#page=49).
 The continuous coefficient action means each orbit map is locally
 constant when points have the discrete topology. No finiteness of that
 module is assumed. Quotient groups use the quotient topology. For the

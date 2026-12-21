@@ -57,9 +57,6 @@ def pointRep : Rep ℤ (GK K) :=
     map_mul' g h := LinearMap.ext (pointGaloisMap_mul W g h)
   }
 
-@[simp] theorem pointRep_apply (g : GK K) (P : GeometricPoints W) :
-    (pointRep W).ρ g P = pointGaloisMap W g P := rfl
-
 /-- Discreteness of the point module for the Krull topology. -/
 theorem locallyConstant_pointOrbit (P : GeometricPoints W) :
     IsLocallyConstant (fun g : GK K => (pointRep W).ρ g P) := by

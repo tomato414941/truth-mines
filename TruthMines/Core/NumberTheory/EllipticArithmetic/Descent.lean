@@ -4,7 +4,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomolo
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisPoints
 
 /-!
-# Continuous cohomological descent for elliptic points
+# Continuous cohomological descent for nonsingular Weierstrass points
 
 The integral coefficient module is the actual geometric point group
 of a Weierstrass curve over a number field.
@@ -18,10 +18,6 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 open TruthMines.Core.NumberTheory.Transcendence
 
 variable {K : IntermediateField ℚ ℂ} [NumberField K]
-
-/-- Continuous first Galois cohomology of the geometric point module. -/
-abbrev PointH1 (W : WeierstrassCurve K) :=
-  continuousCohomology 1 (ContinuousCohomology.discreteTopRep (pointRep W))
 
 /-- Continuous inflation–restriction with the Weierstrass point module,
 with injective inflation and exactness at the absolute cohomology. -/

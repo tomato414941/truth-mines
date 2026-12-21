@@ -14,7 +14,7 @@ for discrete coefficients, evaluate a homogeneous invariant cocycle at
 inhomogeneous cocycle. The comparison respects Mathlib's induced maps,
 so the abstract degree-one inflation–restriction sequence applies.
 
-See Conrad, *Galois representations*, Proposition 0.107.
+See Fontaine and Ouyang, *Theory of p-adic Galois Representations*, Proposition 0.107.
 -/
 
 @[expose] public section
@@ -97,8 +97,6 @@ private def inflation :
 private def restriction :
     continuousClasses A →ₗ[k] continuousClasses (res N.subtype A) :=
   mapContinuous N.subtype continuous_subtype_val (𝟙 _)
-
-
 
 private theorem inflation_injective : Function.Injective (inflation A N) := by
   intro x y h
@@ -541,12 +539,6 @@ def discreteTopRep (A : Rep.{u,u,u} k G) : TopRep.{u,u,u} k G := by
     rfl
 
 instance (A : Rep.{u,u,u} k G) : DiscreteTopology (discreteTopRep A) := ⟨rfl⟩
-
-omit [IsTopologicalGroup G] [TopologicalSpace G] in
-theorem discreteTopRep_apply (A : Rep.{u,u,u} k G) (g : G) (a : A) :
-    (discreteTopRep A).ρ g a = A.ρ g a := rfl
-
-
 
 omit [IsTopologicalGroup G] in
 theorem discreteTopRep_action_continuous (A : Rep.{u,u,u} k G)
