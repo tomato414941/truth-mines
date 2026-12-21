@@ -5,6 +5,7 @@ public import Mathlib.Analysis.InnerProductSpace.GramSchmidtOrtho
 public import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.GaussianMomentsAndWick
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.GaussianTransportation
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNLieChartAndHaar

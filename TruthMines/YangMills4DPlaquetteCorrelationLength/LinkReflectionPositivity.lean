@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.SliceCorrelatorHankel
+import TruthMines.Core.LinearAlgebra.Unitary
 
 /-!
 # 4D `SU(N)` Link-Hyperplane (Mid-Plane) Osterwalder–Seiler Reflection Positivity, Shifted-Hankel Positivity, Unit-Step Log-Convexity, and Monotonicity

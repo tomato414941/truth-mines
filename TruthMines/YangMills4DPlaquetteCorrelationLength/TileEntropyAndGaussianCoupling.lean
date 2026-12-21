@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.FreeMaxwellPlaquetteCovariance
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.PeriodicInfiniteVolumeLimit
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.TileTreeGaugeAndEntropy
