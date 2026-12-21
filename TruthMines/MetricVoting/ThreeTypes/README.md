@@ -37,6 +37,11 @@ correspondence between that integer computation and `Certificate` is
 outside the kernel. Lean proves the reduction to this implication and
 the analytic argument at the sharp constant.
 
+The word “rankings” counts distinct complete orders across voters.
+[Nunley’s four ranks](https://arxiv.org/abs/2612.27412) count positions
+read on each ballot in a different problem, additive welfare loss with
+normalized utilities.
+
 ## The exact constant
 
 In the [two-level formula](../TwoLevel/Statement.lean) take

@@ -24,6 +24,8 @@ namespace TruthMines.MetricVoting.ThreeTypes
 
 open TwoLevel
 
+/-- Bounds from `Near` in Checks.lean with weights in decreasing order.
+The corresponding centers are `xc` and `ac` in the integer verifier. -/
 structure Box (x y z A B C L : ℝ) : Prop where
   xlo : 0.20894 ≤ x
   xhi : x ≤ 0.21294

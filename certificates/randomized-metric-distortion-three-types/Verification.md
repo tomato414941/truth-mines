@@ -31,8 +31,18 @@ exactly one of the following orders, as checked by `checkOrders`.
 | 1 | 102 | 120 |
 | 2 | 201 | 201 |
 
-All sums and hypotheses in the specification are invariant under this
-relabeling, which also transports the existential labels in `Near`.
+To see why the common relabeling suffices, take the permutation p in
+`matches`. Set O′[p(v),p(i)] = O[v,i] and s′[p(v),p(i)] = s[v,i].
+This transports each vector by a′[p(i)] = a[i] and similarly for x,h,b.
+The slot map is bijective, so set u′[s′] = u[s]. It preserves the
+diagonal, order comparisons and equality of indices. Hence `Valid`,
+`Allowed`, `place`, `past`, `outPair` and `front` transport with their
+indices. Changing variables in each sum then preserves all signs,
+shares, weights, the leader comparisons and the surplus. For
+`PrefixCheck` use the triple p(v),p(w),p(d) and the original c. Each
+scalar in the formula, including both minima and E, is unchanged.
+Finally apply the inverse permutation to the three witnesses in `Near`.
+
 For a slot s satisfying `Allowed`, each row is a nonempty prefix of the
 leaders, with length one more than a digit in 0,1,2. Enumerate triples
 of digits in lexicographic order, discarding those having any leader

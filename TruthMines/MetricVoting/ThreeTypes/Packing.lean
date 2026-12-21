@@ -69,12 +69,6 @@ theorem start_mono (hu : ∀ i, 0 ≤ u i) (h : w i ≤ w j) :
   sum_le_sum fun k _ => mul_le_mul_of_nonneg_left
     (mark_mono fun hv => lt_of_lt_of_le hv h) (hu k)
 
-theorem finish_mono (hu : ∀ i, 0 ≤ u i) (hw : Function.Injective w) (h : w i ≤ w j) :
-    finish u w i ≤ finish u w j := by
-  rw [finish_eq u hw, finish_eq u hw]
-  exact sum_le_sum fun k _ => mul_le_mul_of_nonneg_left
-    (mark_mono fun hv => le_trans hv h) (hu k)
-
 theorem first_moment (hu : ∀ i, 0 ≤ u i) (w : J → ℕ) :
     ∑ i, u i * start u w i ≤ (mass u)^2/2 := by
   have h : (∑ i, ∑ j, u i * (u j * mark (w j < w i))) +

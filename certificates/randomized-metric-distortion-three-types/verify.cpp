@@ -11,6 +11,7 @@
 #include <vector>
 
 using namespace std;
+// The manifest enables UBSan with no recovery. Any signed overflow aborts.
 using Z = __int128_t;
 constexpr int grid = 4096;                          // frequency denominator
 constexpr Z refNum = 111263537, refDen = 200000000;
@@ -166,6 +167,8 @@ struct Forms {
         if (mode.kind==base) return;
         if (mode.kind==nearCase) {
             require(o==reciprocal,"wrong pattern for near case");
+            // Centers from Near in Checks.lean, scaled by 100000.
+            // Box in Absorb.lean reverses the weight order.
             constexpr Triple xc{12085,20147,21094}, ac{18241,38808,42951};
             Mat extra{};
             for (int i=0; i<3; ++i) {

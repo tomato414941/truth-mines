@@ -63,7 +63,10 @@ private theorem excess {V : Type} [Fintype V] (P : V → C → ℕ) (h : Valid P
   by_cases hx : P v i < P v j <;> by_cases hy : 0 < P v i <;> simp [hx, hy]
   ring
 
-/-- The singleton test only needs attainability at the given profile. -/
+/-- For one profile, a lottery robust to equilateral candidate metrics
+gives a column with nonpositive weighted singleton excess. This is the
+finite test used by `family_test` before passing to real ballot weights.
+Keeping the profile fixed here permits restrictions on its rankings. -/
 theorem profile_test {D : ℝ} (w : C → ℝ)
     (hw : ∀ i, 0 ≤ w i) {V : Type} [Fintype V] (P : V → C → ℕ) (h : Valid P)
     (hd : Nonempty V → ∃ p : Lottery C, ∀ d : MetricSpace (V ⊕ C), Realizes P d →

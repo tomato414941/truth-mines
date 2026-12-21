@@ -14,7 +14,7 @@ sha256 = "6bff9a6cb8fa14de3dd7e50f2a4ddf3e13dbe441d562a6ce2e4d35ca10dc21bd"
 
 [[claims.inputs]]
 path = "verify.cpp"
-sha256 = "8bae817cb49643b880519a6cf78646a6a88e3a33e7c511a236ed22da36cf8fd1"
+sha256 = "3fa326a3d410b4272473d190d205d6751fe8912cb943c9d1a3bbf02711b3c08f"
 
 [[claims.inputs]]
 path = "controls.py"

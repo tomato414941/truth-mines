@@ -82,7 +82,9 @@ def PrefixCheck (a x h b : Vec) (u : Slot → ℝ) (v w d : I) (c : ℝ) : Prop 
   U * min (m + k*U) (cap - k*U) ≤
     surplus a x h b u + 3*E + α*b d*weight u (fun s => ¬past s v d)
 
-/-- The only region left by the quadratic certificates. -/
+/-- The only region left by the quadratic certificates. The centers also
+occur in verify.cpp as `xc` and `ac`. See `Box` in Absorb.lean for the
+resulting interval endpoints, with the three weights reversed. -/
 def Near (O : I → I → ℕ) (a x h b : Vec) (u : Slot → ℝ) : Prop :=
   let n := total u + ∑ i, x i
   0 < n ∧ (∑ i, (b i+h i)) ≤ 0.00032*n ∧
