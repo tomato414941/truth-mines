@@ -83,28 +83,25 @@ theorem dvrWeierstrass_isIntegral_map_iff (eR : R₁ ≃+* R₂) (eK : K₁ ≃+
     (hcomm : ∀ r : R₁, algebraMap R₂ K₂ (eR r) = eK (algebraMap R₁ K₁ r))
     (W : WeierstrassCurve K₁) :
     WeierstrassCurve.IsIntegral R₂ (W.map eK.toRingHom) ↔ WeierstrassCurve.IsIntegral R₁ W := by
+  have hsquare : (algebraMap R₂ K₂).comp eR.toRingHom =
+      eK.toRingHom.comp (algebraMap R₁ K₁) := RingHom.ext hcomm
   constructor
   · rintro ⟨W₂, hW₂⟩
     refine ⟨W₂.map eR.symm.toRingHom, ?_⟩
-    have hcomm' : ∀ r₂ : R₂, algebraMap R₁ K₁ (eR.symm r₂) = eK.symm (algebraMap R₂ K₂ r₂) := by
-      intro r₂
+    have hsymm : (algebraMap R₁ K₁).comp eR.symm.toRingHom =
+        eK.symm.toRingHom.comp (algebraMap R₂ K₂) := by
+      ext r₂
+      change algebraMap R₁ K₁ (eR.symm r₂) = eK.symm (algebraMap R₂ K₂ r₂)
       apply eK.injective
       rw [← hcomm, eR.apply_symm_apply, eK.apply_symm_apply]
-    have h1 := congrArg (fun W' ↦ W'.map eK.symm.toRingHom) hW₂
-    ext
-    · simpa [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hcomm'] using
-        congrArg WeierstrassCurve.a₁ h1
-    · simpa [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hcomm'] using
-        congrArg WeierstrassCurve.a₂ h1
-    · simpa [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hcomm'] using
-        congrArg WeierstrassCurve.a₃ h1
-    · simpa [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hcomm'] using
-        congrArg WeierstrassCurve.a₄ h1
-    · simpa [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hcomm'] using
-        congrArg WeierstrassCurve.a₆ h1
+    have hid : eK.symm.toRingHom.comp eK.toRingHom = RingHom.id K₁ :=
+      RingHom.ext eK.symm_apply_apply
+    simpa only [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hsymm, hid,
+      WeierstrassCurve.map_id] using
+      congrArg (fun W' ↦ W'.map eK.symm.toRingHom) hW₂
   · rintro ⟨W₁, rfl⟩
     refine ⟨W₁.map eR.toRingHom, ?_⟩
-    ext <;> simp [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hcomm]
+    simp only [WeierstrassCurve.baseChange, WeierstrassCurve.map_map, hsquare]
 
 theorem dvrWeierstrass_valuation_Δ_aux_map_eq (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K₂)
     (hcomm : ∀ r : R₁, algebraMap R₂ K₂ (eR r) = eK (algebraMap R₁ K₁ r))
@@ -135,7 +132,9 @@ theorem dvrWeierstrass_isMinimal_map_iff (eR : R₁ ≃+* R₂) (eK : K₁ ≃+*
       C₂ • (W.map eK.toRingHom) = ((C₂.map eK.symm.toRingHom) • W).map eK.toRingHom := by
     intro C₂
     have hC : (C₂.map eK.symm.toRingHom).map eK.toRingHom = C₂ := by
-      ext <;> simp [VariableChange.map]
+      have hid : eK.toRingHom.comp eK.symm.toRingHom = RingHom.id K₂ :=
+        RingHom.ext eK.apply_symm_apply
+      rw [VariableChange.map_map, hid, VariableChange.map_id]
     rw [← hsmul, hC]
   rw [WeierstrassCurve.isMinimal_iff, WeierstrassCurve.isMinimal_iff]
   constructor
@@ -197,11 +196,15 @@ theorem dvrWeierstrass_integralModel_map (eR : R₁ ≃+* R₂) (eK : K₁ ≃+*
     (W.map eK.toRingHom).integralModel R₂ = (W.integralModel R₁).map eR.toRingHom := by
   let _ : WeierstrassCurve.IsIntegral R₂ (W.map eK.toRingHom) :=
     (dvrWeierstrass_isIntegral_map_iff eR eK hcomm W).mpr ‹_›
-  have hinj := IsFractionRing.injective R₂ K₂
-  ext <;> apply hinj <;>
-  · simp [WeierstrassCurve.integralModel_a₁_eq, WeierstrassCurve.integralModel_a₂_eq,
-      WeierstrassCurve.integralModel_a₃_eq, WeierstrassCurve.integralModel_a₄_eq,
-      WeierstrassCurve.integralModel_a₆_eq, hcomm]
+  have hsquare : (algebraMap R₂ K₂).comp eR.toRingHom =
+      eK.toRingHom.comp (algebraMap R₁ K₁) := RingHom.ext hcomm
+  have hr : ((W.integralModel R₁).map eR.toRingHom).baseChange K₂ = W.map eK.toRingHom := by
+    change ((W.integralModel R₁).map eR.toRingHom).map (algebraMap R₂ K₂) = _
+    rw [WeierstrassCurve.map_map, hsquare, ← WeierstrassCurve.map_map]
+    exact congrArg (fun W' ↦ W'.map eK.toRingHom)
+      (WeierstrassCurve.baseChange_integralModel_eq R₁ W)
+  apply WeierstrassCurve.map_injective (IsFractionRing.injective R₂ K₂)
+  exact (WeierstrassCurve.baseChange_integralModel_eq R₂ (W.map eK.toRingHom)).trans hr.symm
 
 theorem dvrWeierstrass_reduction_map (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K₂)
     (hcomm : ∀ r : R₁, algebraMap R₂ K₂ (eR r) = eK (algebraMap R₁ K₁ r))
@@ -404,33 +407,6 @@ end DvrTransport
 
 section AdicPadicEquivalence
 
-theorem adicPadicEquiv_comm (v : HeightOneSpectrum (𝓞 ℚ)) :
-    let p := Rat.HeightOneSpectrum.primesEquiv v
-    let _ : Fact p.1.Prime := ⟨p.2⟩
-    ∀ r : v.adicCompletionIntegers ℚ,
-      algebraMap ℤ_[p.1] ℚ_[p.1]
-        ((Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv v).toRingEquiv r) =
-      (Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).toRingEquiv
-        (algebraMap (v.adicCompletionIntegers ℚ) (v.adicCompletion ℚ) r) := by
-  intro p _ r
-  exact Rat.HeightOneSpectrum.adicCompletionIntegers.coe_padicIntEquiv_apply v r
-
-theorem baseChange_adicCompletion_map_padicEquiv (W : WeierstrassCurve ℚ)
-    (v : HeightOneSpectrum (𝓞 ℚ)) :
-    let p := Rat.HeightOneSpectrum.primesEquiv v
-    let _ : Fact p.1.Prime := ⟨p.2⟩
-    (W.baseChange (v.adicCompletion ℚ)).map
-      (Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).toRingEquiv.toRingHom =
-      W.baseChange ℚ_[p.1] := by
-  let p := Rat.HeightOneSpectrum.primesEquiv v
-  let _ : Fact p.1.Prime := ⟨p.2⟩
-  have hcomp : ((Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).toRingEquiv.toRingHom).comp
-      (algebraMap ℚ (v.adicCompletion ℚ)) = algebraMap ℚ ℚ_[p.1] := by
-    ext q
-    exact (Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).commutes q
-  unfold WeierstrassCurve.baseChange
-  rw [WeierstrassCurve.map_map, hcomp]
-
 theorem localEulerFactor_adicCompletion_eq_padic (W : WeierstrassCurve ℚ) [W.IsElliptic]
     (v : HeightOneSpectrum (𝓞 ℚ)) :
     let p := Rat.HeightOneSpectrum.primesEquiv v
@@ -449,8 +425,14 @@ theorem localEulerFactor_adicCompletion_eq_padic (W : WeierstrassCurve ℚ) [W.I
   have htr := dvrWeierstrass_localEulerFactor_map_eq
     (Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv v).toRingEquiv
     (Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).toRingEquiv
-    (adicPadicEquiv_comm v) (W.baseChange (v.adicCompletion ℚ)) hΔ_ne
-  rwa [baseChange_adicCompletion_map_padicEquiv W v] at htr
+    (Rat.HeightOneSpectrum.adicCompletionIntegers.coe_padicIntEquiv_apply v)
+    (W.baseChange (v.adicCompletion ℚ)) hΔ_ne
+  have hmap : (W.baseChange (v.adicCompletion ℚ)).map
+      (Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).toRingEquiv.toRingHom =
+        W.baseChange ℚ_[p.1] :=
+    W.map_baseChange (S := ℚ)
+      (Rat.HeightOneSpectrum.adicCompletion.padicEquiv v).toAlgEquiv.toAlgHom
+  rwa [hmap] at htr
 
 end AdicPadicEquivalence
 

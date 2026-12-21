@@ -3,6 +3,7 @@ module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
 public import Mathlib.Tactic.LinearCombination
+import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 
 /-!
 # Minimal Weierstrass local polynomials
@@ -184,39 +185,15 @@ theorem quadratic_splits_iff_exists_root {F : Type*} [Field F] {a b d : F} (ha :
     Splits (C a * X ^ 2 + C b * X - C d) ↔ ∃ x : F, a * x ^ 2 + b * x - d = 0 := by
   let P : F[X] := C a * X ^ 2 + C b * X - C d
   have hdeg : P.degree = 2 := by
-    dsimp [P]
-    rw [sub_eq_add_neg, add_assoc]
-    have hd1 : (C a * X ^ 2 : F[X]).degree = 2 :=
-      Polynomial.degree_C_mul_X_pow 2 ha
-    have hd2 : (C b * X + -C d : F[X]).degree < (C a * X ^ 2 : F[X]).degree := by
-      rw [hd1]
-      refine (Polynomial.degree_add_le _ _).trans_lt (max_lt ?_ ?_)
-      · exact (Polynomial.degree_C_mul_X_le b).trans_lt (by decide)
-      · rw [Polynomial.degree_neg]
-        exact Polynomial.degree_C_le.trans_lt (by decide)
-    rw [Polynomial.degree_add_eq_left_of_degree_lt hd2, hd1]
+    simpa only [P, sub_eq_add_neg, map_neg] using
+      (Polynomial.degree_quadratic (a := a) (b := b) (c := -d) ha)
   constructor
   · intro hsp
     have hne : P.degree ≠ 0 := by rw [hdeg]; decide
     obtain ⟨x, hx⟩ := hsp.exists_eval_eq_zero hne
-    refine ⟨x, ?_⟩
-    simpa [P] using hx
-  · rintro ⟨x₀, hx₀⟩
-    have hfac : P = C a * ((X - C x₀) * (X - C (-(x₀ + a⁻¹ * b)))) := by
-      have hd_eq : C d = C (a * x₀ ^ 2 + b * x₀) := by
-        congr 1; linear_combination -hx₀
-      have ha_inv : C a * C a⁻¹ = (1 : F[X]) := by
-        rw [← map_mul, mul_inv_cancel₀ ha, map_one]
-      dsimp [P]
-      rw [hd_eq]
-      simp only [map_add, map_mul, map_pow, map_neg]
-      calc C a * X ^ 2 + C b * X - (C a * C x₀ ^ 2 + C b * C x₀)
-          = C a * (X ^ 2 - C x₀ ^ 2) + (C a * C a⁻¹) * C b * (X - C x₀) := by
-              rw [ha_inv, one_mul]; ring
-        _ = C a * ((X - C x₀) * (X - -(C x₀ + C a⁻¹ * C b))) := by ring
-    change P.Splits
-    rw [hfac]
-    exact Splits.mul (Splits.C a) (Splits.mul (Splits.X_sub_C x₀) (Splits.X_sub_C _))
+    exact ⟨x, by simpa [P] using hx⟩
+  · rintro ⟨x, hx⟩
+    exact Splits.of_degree_eq_two (f := P) hdeg (x := x) (by simpa [P] using hx)
 
 section MinimalLocalPolynomial
 
@@ -305,32 +282,15 @@ theorem dvr_reduction_and_classes_of_integral_variableChange
     rw [← hCR, WeierstrassCurve.variableChange_c₄, Units.val_inv_eq_inv_val,
       Valuation.map_mul, map_pow, map_inv₀, hu_unit, inv_one, one_pow, one_mul]
   have hIM : W₂.integralModel R = CR • (W₁.integralModel R) := by
-    have hinj := IsFractionRing.injective R K
-    have hbc : ((CR • W₁.integralModel R).baseChange K) = W₂ := by
-      rw [← hCR]
-      have hW₁_eq : (W₁.integralModel R).baseChange K = W₁ := by
-        ext <;> simp [WeierstrassCurve.baseChange,
-          WeierstrassCurve.integralModel_a₁_eq, WeierstrassCurve.integralModel_a₂_eq,
-          WeierstrassCurve.integralModel_a₃_eq, WeierstrassCurve.integralModel_a₄_eq,
-          WeierstrassCurve.integralModel_a₆_eq]
-      conv_rhs => rw [← hW₁_eq]
-      ext <;> simp [WeierstrassCurve.baseChange, WeierstrassCurve.variableChange_def,
-        VariableChange.baseChange, map_ofNat]
-    ext <;> apply hinj
-    · simpa [WeierstrassCurve.baseChange, WeierstrassCurve.integralModel_a₁_eq] using
-        (congrArg WeierstrassCurve.a₁ hbc).symm
-    · simpa [WeierstrassCurve.baseChange, WeierstrassCurve.integralModel_a₂_eq] using
-        (congrArg WeierstrassCurve.a₂ hbc).symm
-    · simpa [WeierstrassCurve.baseChange, WeierstrassCurve.integralModel_a₃_eq] using
-        (congrArg WeierstrassCurve.a₃ hbc).symm
-    · simpa [WeierstrassCurve.baseChange, WeierstrassCurve.integralModel_a₄_eq] using
-        (congrArg WeierstrassCurve.a₄ hbc).symm
-    · simpa [WeierstrassCurve.baseChange, WeierstrassCurve.integralModel_a₆_eq] using
-        (congrArg WeierstrassCurve.a₆ hbc).symm
+    have hbc : (CR • W₁.integralModel R).baseChange K = W₂ := calc
+      _ = CR.baseChange K • (W₁.integralModel R).baseChange K :=
+        (WeierstrassCurve.map_variableChange (W₁.integralModel R) CR (algebraMap R K)).symm
+      _ = W₂ := by rw [WeierstrassCurve.baseChange_integralModel_eq, hCR]
+    apply WeierstrassCurve.map_injective (IsFractionRing.injective R K)
+    exact (WeierstrassCurve.baseChange_integralModel_eq R W₂).trans hbc.symm
   have hred : W₂.reduction R = (CR.map (IsLocalRing.residue R)) • (W₁.reduction R) := by
     unfold WeierstrassCurve.reduction
-    rw [hIM]
-    ext <;> simp [WeierstrassCurve.variableChange_def, VariableChange.map, map_ofNat]
+    rw [hIM, ← WeierstrassCurve.map_variableChange]
   have hcard : Nat.card (W₂.reduction R).toAffine.Point =
       Nat.card (W₁.reduction R).toAffine.Point := by
     rw [hred]
