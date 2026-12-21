@@ -7,8 +7,8 @@ public import TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.SpinSupport
 /-!
 # A time-dependent Lieb–Robinson bound in finite volume
 
-The physical model and the exact target proposition. In particular the
-propagator must be constructed; it is not a hypothesis of the target.
+The physical model and the general weighted statement, proved in
+`TimeDependent`. The propagator is part of the conclusion, not a hypothesis.
 -/
 
 @[expose] public section
@@ -64,7 +64,7 @@ abbrev IsPropagator (Φ : Interaction d a b) (U : ℝ → ℝ → SpinOp d) : Pr
 
 /-- Heisenberg evolution associated with the two-time propagator. -/
 def heisenberg (U : ℝ → ℝ → SpinOp d) (t s : ℝ) (A : SpinOp d) : SpinOp d :=
-  (U t s)ᴴ * A * U t s
+  star (U t s) * A * U t s
 
 /-- Target proposition: finite-dimensional, finite-volume form of Theorem 3.1 of
 Nachtergaele, Sims and Young. The kernel K bounds spatial decay, C controls its

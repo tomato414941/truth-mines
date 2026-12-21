@@ -80,9 +80,6 @@ theorem spinLift_qubits (X : Finset ι) (A : Kitaev.Op (Kitaev.On X)) :
 theorem supportedOn_zero (X : Finset ι) : SupportedOn X (0 : SpinOp d) :=
   ⟨0, (spinLift_zero X).symm⟩
 
-theorem supportedOn_one (X : Finset ι) : SupportedOn X (1 : SpinOp d) :=
-  ⟨1, (spinLift_one X).symm⟩
-
 theorem supportedOn_add {X : Finset ι} {A B : SpinOp d}
     (hA : SupportedOn X A) (hB : SupportedOn X B) : SupportedOn X (A + B) := by
   obtain ⟨A', rfl⟩ := hA
