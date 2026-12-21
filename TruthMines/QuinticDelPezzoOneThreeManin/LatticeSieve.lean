@@ -5989,7 +5989,7 @@ theorem primChamber_asymptotic_error (ch : Bool) {c : CubicCoeffs} (hc : NoRatRo
           have : 0 ≤ C_hi * (B * Real.log B * Real.log (Real.log B)) := by positivity
           dsimp only [C_tot]; linarith
 
-/-- **Chamber 1 (`H(x) ≤ H(y)`) Quantitative Asymptotic (`5 / 48` leading constant, Suggestion 4)**:
+/-- **Chamber 1 (`H(x) ≤ H(y)`) Quantitative Asymptotic (`5 / 48` leading constant)**:
 Recovers the half-cone constant `(5 / 48) * τ_∞(S_c) * (∏_p τ_p(S_c))` matching
 Heath-Brown and Loughran (`arXiv:2506.02829`, Theorem 1.3) with `O_c(B (log B) log (log B))` error. -/
 theorem chamberOne_asymptotic_error {c : CubicCoeffs} (hc : NoRatRoot c) :
