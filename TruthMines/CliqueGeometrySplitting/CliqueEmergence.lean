@@ -934,7 +934,7 @@ lemma localCliques_partition (cfg : HomogeneousCoherentConfig V C)
 
 /-- Triple-counting bound between two nondominant fibers `𝔛_a(u)` and `𝔛_b(u)` (finite form of
 Sun & Wilmes Lemma 4.6). -/
-private lemma triple_count_bound (cfg : HomogeneousCoherentConfig V C)
+lemma triple_count_bound (cfg : HomogeneousCoherentConfig V C)
     {domColor : C} (hDomSymm : cfg.transpose domColor = domColor)
     (u : V) {a b : C}
     {γ : ℕ} (hγ : ∀ z ∈ cfg.fiber u b,
