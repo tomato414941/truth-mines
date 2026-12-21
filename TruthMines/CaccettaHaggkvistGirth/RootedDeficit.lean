@@ -1008,7 +1008,7 @@ theorem packed_common_children_arbitrary_root {D : Digraph V} [DecidableRel D.Ad
   omega
 
 /-- The independent two-step chord of an induced pentagon, at any rotation. -/
-private theorem PentagonIn.neutral_gap {D : Digraph V} {T : Finset V}
+theorem PentagonIn.neutral_gap {D : Digraph V} {T : Finset V}
     (F : D.PentagonIn T) (hfree : ¬ D.HasCycleAtMost 4) (k : Fin 5) :
     D.nonAdjacentPair (F.f k) (F.f (k + 2)) := by
   let G := F.rotate k
@@ -1223,7 +1223,7 @@ private theorem clique_trans_of_three_free {D : Digraph V} (h3 : D.Is3Free) {x y
 
 /-- Every nonempty finite clique in a triangle-free digraph has a last
 point in its arc order. No connectedness assumption is made. -/
-private theorem exists_last_in_clique {D : Digraph V} (h3 : D.Is3Free) (C : Finset V)
+theorem exists_last_in_clique {D : Digraph V} (h3 : D.Is3Free) (C : Finset V)
     (hne : C.Nonempty)
     (hcmp : ∀ x ∈ C, ∀ y ∈ C, x ≠ y → D.Adj x y ∨ D.Adj y x) :
     ∃ z ∈ C, ∀ x ∈ C, x = z ∨ D.Adj x z := by
@@ -1453,24 +1453,24 @@ theorem comparable_packeted_parents_on {D : Digraph V} [DecidableRel D.Adj] {S :
 
 /-- Data for the overlap argument. Its only chosen object is an actual
 packed first-layer pentagon; the following theorem constructs the package
-from the hypotheses of the original rooted question. -/
-structure DeficitFrame (D : Digraph V) [DecidableRel D.Adj] (w : V → ℕ) (a : V) (d s : ℕ) where
+from the hypotheses of the original rooted question and its excess-root extension. -/
+structure DeficitFrame (D : Digraph V) [DecidableRel D.Adj] (w : V → ℕ) (a : V) (d s : ℕ) (e : ℕ := 0) where
   F : D.PentagonIn (D.outNeighbors a)
   noShort : ¬ D.HasCycleAtMost 4
   globalIndep : D.noIndependentFour
   localIndep : D.noIndependentThreeOut a
   minWeight : ∀ x, d ≤ mass w (D.outNeighbors x)
-  rootWeight : mass w (D.outNeighbors a) = d
+  rootWeight : mass w (D.outNeighbors a) = d + e
   deficit : mass w (D.strictSecondOut a) + s = d
-  positive : 0 < s
+  positive : e < s
   rows : ∀ i j, i ≠ j → Disjoint (D.outNeighbors (F.f i) ∩ D.outNeighbors a)
     (D.outNeighbors (F.f j) ∩ D.outNeighbors a)
 
-theorem nonempty_deficitFrame {D : Digraph V} [DecidableRel D.Adj] (w : V → ℕ)
-    {a : V} {d s : ℕ} (hfree : ¬ D.HasCycleAtMost 4) (hg : D.noIndependentFour)
+theorem nonempty_deficitFrame_with_excess {D : Digraph V} [DecidableRel D.Adj] (w : V → ℕ)
+    {a : V} {d s e : ℕ} (hfree : ¬ D.HasCycleAtMost 4) (hg : D.noIndependentFour)
     (hl : D.noIndependentThreeOut a) (hmin : ∀ x, d ≤ mass w (D.outNeighbors x))
-    (hr : mass w (D.outNeighbors a) = d) (he : mass w (D.strictSecondOut a) + s = d)
-    (hs : 0 < s) : Nonempty (D.DeficitFrame w a d s) := by
+    (hr : mass w (D.outNeighbors a) = d + e) (he : mass w (D.strictSecondOut a) + s = d)
+    (hs : e < s) : Nonempty (D.DeficitFrame w a d s e) := by
   classical
   have h3 : D.Is3Free := fun hc => hfree (hc.mono (by decide))
   have hn : (D.outNeighbors a).Nonempty := by
@@ -1494,32 +1494,39 @@ theorem nonempty_deficitFrame {D : Digraph V} [DecidableRel D.Adj] (w : V → �
   obtain ⟨f,hf,_,hedge,hd⟩ := exists_disjoint_five_cycle_on D (D.outNeighbors a) hn hfree hind ho
   exact ⟨⟨⟨f,hf,hedge⟩,hfree,hg,hl,hmin,hr,he,hs,hd⟩⟩
 
+theorem nonempty_deficitFrame {D : Digraph V} [DecidableRel D.Adj] (w : V → ℕ)
+    {a : V} {d s : ℕ} (hfree : ¬ D.HasCycleAtMost 4) (hg : D.noIndependentFour)
+    (hl : D.noIndependentThreeOut a) (hmin : ∀ x, d ≤ mass w (D.outNeighbors x))
+    (hr : mass w (D.outNeighbors a) = d) (he : mass w (D.strictSecondOut a) + s = d)
+    (hs : 0 < s) : Nonempty (D.DeficitFrame w a d s) :=
+  nonempty_deficitFrame_with_excess w (e := 0) hfree hg hl hmin hr he hs
+
 namespace DeficitFrame
 
-variable {D : Digraph V} [DecidableRel D.Adj] {w : V → ℕ} {a : V} {d s : ℕ}
+variable {D : Digraph V} [DecidableRel D.Adj] {w : V → ℕ} {a : V} {d s e : ℕ}
 
-def packets (L : D.DeficitFrame w a d s) : Finset V :=
+def packets (L : D.DeficitFrame w a d s e) : Finset V :=
   Finset.univ.biUnion (fun i => D.outNeighbors (L.F.f i) ∩ D.outNeighbors a)
-def unpacketed (L : D.DeficitFrame w a d s) : Finset V := D.outNeighbors a \ L.packets
-def common (L : D.DeficitFrame w a d s) : Finset V :=
+def unpacketed (L : D.DeficitFrame w a d s e) : Finset V := D.outNeighbors a \ L.packets
+def common (L : D.DeficitFrame w a d s e) : Finset V :=
   (D.strictSecondOut a).filter (fun c => D.missedParentCount L.F.f c = 0)
-def good (L : D.DeficitFrame w a d s) : Finset V :=
+def good (L : D.DeficitFrame w a d s e) : Finset V :=
   (D.strictSecondOut a).filter (fun y => ∀ i, D.Adj (L.F.f i) y ∨ D.Adj (L.F.f (i+1)) y)
-def bad (L : D.DeficitFrame w a d s) : Finset V := D.strictSecondOut a \ L.good
-def high (L : D.DeficitFrame w a d s) : Finset V :=
+def bad (L : D.DeficitFrame w a d s e) : Finset V := D.strictSecondOut a \ L.good
+def high (L : D.DeficitFrame w a d s e) : Finset V :=
   (D.strictSecondOut a).filter (fun c => 3 ≤ D.missedParentCount L.F.f c)
-def noGoodOutput (L : D.DeficitFrame w a d s) : Finset V :=
+def noGoodOutput (L : D.DeficitFrame w a d s e) : Finset V :=
   (D.outNeighbors a).filter (fun x => ∀ y ∈ L.good, ¬ D.Adj x y)
 
-theorem mem_common (L : D.DeficitFrame w a d s) {x : V} :
+theorem mem_common (L : D.DeficitFrame w a d s e) {x : V} :
     x ∈ L.common ↔ x ∈ D.strictSecondOut a ∧ ∀ i, D.Adj (L.F.f i) x := by
   simp [common, missedParentCount_eq_zero_iff]
 
-theorem mem_good (L : D.DeficitFrame w a d s) {x : V} :
+theorem mem_good (L : D.DeficitFrame w a d s e) {x : V} :
     x ∈ L.good ↔ x ∈ D.strictSecondOut a ∧ ∀ i, D.Adj (L.F.f i) x ∨ D.Adj (L.F.f (i+1)) x := by
   simp [good]
 
-theorem common_subset_good (L : D.DeficitFrame w a d s) : L.common ⊆ L.good := by
+theorem common_subset_good (L : D.DeficitFrame w a d s e) : L.common ⊆ L.good := by
   intro x hx
   obtain ⟨ha,h⟩ := L.mem_common.mp hx
   exact L.mem_good.mpr ⟨ha,fun i => Or.inl (h i)⟩
@@ -1527,7 +1534,7 @@ theorem common_subset_good (L : D.DeficitFrame w a d s) : L.common ⊆ L.good :=
 private theorem misses_two_of_bad_flags : ∀ b : Fin 5 → Bool,
     (¬ ∀ i, b i = true ∨ b (i+1) = true) → 2 ≤ ∑ i : Fin 5, if b i = true then 0 else 1 := by decide
 
-private theorem bad_subset_two (L : D.DeficitFrame w a d s) :
+private theorem bad_subset_two (L : D.DeficitFrame w a d s e) :
     L.bad ⊆ (D.strictSecondOut a).filter (fun x => 2 ≤ D.missedParentCount L.F.f x) := by
   classical
   intro c h
@@ -1544,18 +1551,18 @@ private theorem mass_mono {A B : Finset V} (w : V → ℕ) (h : A ⊆ B) : mass 
 
 /-- The mass of common targets pays for every error class used in the
 four-row count. In particular it is positive when the strict deficit is. -/
-theorem common_budget (L : D.DeficitFrame w a d s) :
-    mass w L.unpacketed + 4*s + mass w L.bad + mass w L.high ≤ mass w L.common := by
-  have hh := common_children_cover_deficit w L.F.f (fun i => mem_outNeighbors.mp (L.F.mem i))
+theorem common_budget (L : D.DeficitFrame w a d s e) :
+    mass w L.unpacketed + 4*s + mass w L.bad + mass w L.high ≤ mass w L.common + e := by
+  have hh := packed_common_children_arbitrary_root w (k := 4) L.F.f (fun i => mem_outNeighbors.mp (L.F.mem i))
     (fun i => (show D.Is3Free from fun h => L.noShort (h.mono (by decide))).not_adj_symm
       (mem_outNeighbors.mp (L.F.mem i))) (fun i => L.minWeight (L.F.f i)) L.rootWeight L.deficit L.rows
   change mass w L.unpacketed + 4*s +
       mass w ((D.strictSecondOut a).filter (fun c => 2 ≤ D.missedParentCount L.F.f c)) +
-      mass w L.high ≤ mass w L.common at hh
+      mass w L.high ≤ mass w L.common + e at hh
   have hb := mass_mono w L.bad_subset_two
   omega
 
-theorem common_nonempty (L : D.DeficitFrame w a d s) : L.common.Nonempty := by
+theorem common_nonempty (L : D.DeficitFrame w a d s e) : L.common.Nonempty := by
   by_contra h
   have he := Finset.not_nonempty_iff_eq_empty.mp h
   have hb := L.common_budget
@@ -1565,8 +1572,8 @@ theorem common_nonempty (L : D.DeficitFrame w a d s) : L.common.Nonempty := by
 
 /-- A bad point has two distinct omitted parents. Thus twice the bad
 weight plus the unpacketed weight is strictly less than the root weight. -/
-theorem double_bad_lt (L : D.DeficitFrame w a d s) :
-    2 * mass w L.bad + mass w L.unpacketed < d := by
+theorem double_bad_lt (L : D.DeficitFrame w a d s e) :
+    2 * mass w L.bad + mass w L.unpacketed + e < d := by
   let A := D.strictSecondOut a
   let f := L.F.f
   let lev := fun k => A.filter (fun x => k ≤ D.missedParentCount f x)
