@@ -1,7 +1,10 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.OneQuery.Classes
+public import TruthMines.OneQuery.BoundedError
+public import TruthMines.OneQuery.Certified
+public import TruthMines.OneQuery.LogAdvice
+public import TruthMines.OneQuery.Trials
 
 /-!
 # One strict advice bit and the two-query hypothesis
@@ -21,7 +24,11 @@ theorem twoQueries {A : Oracle} (h : TwoToOne A) :
     (∀ {X : Shape} {L : Lang X}, PH A X L → Certified A X L) ∧
     (Flat A ↔ ∀ {X : Shape} {L : Lang X}, BPP A X L → One A X L) ∧
     (Flat A ↔ ∀ {X : Shape} {L : Lang X}, CoRP A X L → LogAdvice A X L) := by
-  sorry
+  have T : AllTrials A := all_trials h
+  exact ⟨fun c => strict h T c,
+    fun p => certified h T p,
+    ⟨fun flat {_ _} b => flat b.ph,flat_of_bpp h T⟩,
+    ⟨fun flat {_ _} c => log_of_flat h flat c,flat_log h T⟩⟩
 
 end
 end TruthMines.OneQuery
