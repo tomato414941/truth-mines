@@ -3,7 +3,8 @@
 Let $K$ be a field of characteristic zero. Suppose that a pair of polynomials
 over $K$ has nonzero constant Jacobian and total degrees $(gm,gn)$, where
 $g>0$, $m\ge2$ is even and $n=3m-1$. [Main](Main.lean) proves that
-**$g\ge35$** in `TruthMines.JacobianDegreeColumn.exclude_even_column`. Since $\gcd(m,n)=1$, $g$ is exactly the common divisor
+**$g\ge35$** in `TruthMines.JacobianDegreeColumn.exclude_even_column`.
+Since $\gcd(m,n)=1$, $g$ is exactly the greatest common divisor
 $\gcd(\deg P,\deg Q)$. For instance the result rules out the pairs
 $(56,140)$ and $(112,308)$ at $g=28$. It concerns only these degree
 ratios. It does not settle the plane Jacobian conjecture.
@@ -14,8 +15,8 @@ ratios. It does not settle the plane Jacobian conjecture.
 gives a normalization for the existence of a minimal pair. Here we start
 with any given Keller pair having these total degrees. No minimality,
 coordinate choice or information about the support is assumed.
-An existence theorem for a minimal pair alone cannot preserve the
-individual degrees of an arbitrary input pair.
+The existence statement alone gives no control over the two individual
+degrees of an arbitrary input pair.
 
 The case $g=28$ occurs in [Guccione, Guccione, Horruitiner and Valqui,
 §5, row F11](https://arxiv.org/pdf/1708.07936#page=25).
@@ -46,7 +47,8 @@ face preserves all coefficients since its weight and $h$ determine $i$.
 
 Suppose two faces have weights $md,nd$ with $(m+n)d>e$.
 Their bracket vanishes. As $m,n$ are coprime, the dehomogenized faces are
-scalar multiples of $B^m,B^n$. [Central](Central.lean) uses the Laurent central theorem to obtain a
+scalar multiples of $B^m,B^n$. [Central](Central.lean) uses the Laurent
+central theorem to obtain a
 homogeneous element of weight $e$ whose bracket with the leading form of
 the first component equals that leading form. Setting $x=1$ and removing
 the power of $B$ gives
@@ -82,9 +84,11 @@ direction is $(1,1)$ with $d=g$.
 A positive first coordinate gives a vertex $(a,b)$ with
 $0<a<b$, $a+b\le34$. If it is zero we have
 $(0,b)$ with $b\le34$. Follow this vertex to the next, strictly smaller
-slope $s/r$. Some term has positive first exponent since the Jacobian
-is nonzero, so $s>0$. The basic weight is $sb$ and $(m+n)sb>r+s$,
-using the term off the vertex on the new edge. If $s>1$, the identity
+slope $s/r$. On the new edge a point $(i,h)$ of one component with
+multiplier $l=m$ or $n$ satisfies $h<lb$ and $ri=s(lb-h)$, so $s\ge0$.
+If $s=0$, the bounds force both polynomials to be independent of $x$.
+Thus $s>0$ and $i\ge1$, whence $r\le lsb$. The basic weight is $sb$
+and $(m+n)sb>r+s$. If $s>1$, the identity
 $st=r+s$ is impossible for coprime $r,s$. Thus $T$ has degree at most
 one and the basic form is a pure translated power. Its adjacent coefficient
 forces $r=1$. Translate and continue at the smaller slope.
@@ -97,7 +101,8 @@ by descent on the height and then on an integral upper bound for the slope.
 
 ## The descent in Laurent coordinates
 
-Record the common vertex as $(b-j,b)$ with $j>0$. We allow negative first
+Record the common vertex $(b-j,b)$ as the state $(j,b)$ with $j>0$.
+We allow negative first
 coordinates in later charts. Take the first outgoing direction $(r,s)$ of
 smaller slope. [Vertex](Vertex.lean) obtains it by maximizing the required slope over the
 finitely many terms below the two tips in second exponent. Such terms
@@ -110,7 +115,7 @@ $$
 
 The bracket forces $(m+n)d\ge e$. Multiplying by $b$ gives
 $((m+n)b-1)d\ge rj>0$, hence $d,e>0$.
-At strict inequality $\deg B=b$. A pure translated power has $r=1$
+When $(m+n)d>e$, we have $\deg B=b$. A pure translated power has $r=1$
 and is removed by translation at a strictly smaller integral slope.
 Otherwise there are at least two distinct roots, $t\ge2$, and
 $d(t-1)=rj$ gives $d\mid j$ since $r\mid t-1$.
@@ -121,7 +126,8 @@ of smaller degree. It must still vanish at all roots of $B$ and so must
 still have degree $eb/d$, a contradiction.
 
 Suppose the multiplicity at zero is $k_0$. The lattice spacing of the
-two faces gives $r\mid b-k_0$. Each nonzero root of multiplicity $k$
+two faces gives $r\mid m(b-k_0)$ and $r\mid n(b-k_0)$, hence
+$r\mid b-k_0$. Each nonzero root of multiplicity $k$
 accounts for $rk$ degrees, since the corresponding factor in the face
 depends on $Y^r$ and the power map is unramified at nonzero roots.
 In particular $rk\le b$.
@@ -133,8 +139,8 @@ proved in [Spacing](Spacing.lean). The outgoing face contains a term lower than 
   The new first coordinate is determined by the old supporting line,
   giving state $((ek_0-d)/r,k_0)$.
 * Otherwise choose a nonzero root $z$ of multiplicity $k$ with $ek>d$.
-  When $ek_0<d$ such a root exists by the sum of multiplicities and
-  $b\bmod r\le k_0$. In the other case $e>d$ and $r\mid b$,
+  When $ek_0<d$ such a root exists by the sum of multiplicities,
+  and $r\mid b-k_0$ gives $b\bmod r\le k_0$. In the other case $e>d$ and $r\mid b$,
   so every nonzero root works. Thus $e(b\bmod r)<d$ in both cases.
   Use $x=X^r,\ y=X^{1-r}Y+zX^s$. [Ramification](Ramification.lean) and [Cut](Cut.lean) verify its constant
   Jacobian $r$ and transport the supporting line. The face has new weight $(1,e-1)$ and the state is
@@ -153,8 +159,8 @@ The remaining possibility $b=3$ and $D\mid nj$ forces $4\mid j$.
 [Arithmetic](Arithmetic.lean) supplies a set of 292 states in the range
 $1\le j\le32$, $1\le b\le33$. The bit masks are witnesses. The kernel
 checks admission of all 272 initial states, the numerical exclusions at
-terminal weights and closure under the allowed proper transitions. The test covers even $2\le m\le16$ directly and the $b=3$
-divisibility case above. Each proper transition stays in the set away
+terminal weights and closure under the allowed proper transitions. The test covers even
+$2\le m\le16$ directly and the $b=3$ divisibility case above. Each proper transition stays in the set away
 from $(14,21)$, with one exception.
 
 That exception starts at $(14,21)$, has $(r,s)=(7,-2)$ and selects
