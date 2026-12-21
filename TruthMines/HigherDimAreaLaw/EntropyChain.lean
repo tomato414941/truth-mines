@@ -469,4 +469,180 @@ theorem abs_entropyChain_swap_le_minority {α : Type*} [DecidableEq α]
     rw [Nat.min_eq_right hgt]
     exact hbound_sdiff
 
+/-- Unconditioned mutual information `I(X : Y) = S(X) + S(Y) - S(X ∪ Y)`. -/
+def mutualInfo {α : Type*} [DecidableEq α] (S : Finset α → ℝ) (X Y : Finset α) : ℝ :=
+  S X + S Y - S (X ∪ Y)
+
+/-- Exact chain rule for conditional mutual information in the first argument:
+`I(X₁ ∪ X₂ : Y | U) = I(X₁ : Y | U) + I(X₂ : Y | U ∪ X₁)`. -/
+theorem condMutualInfo_union_left {α : Type*} [DecidableEq α] (S : Finset α → ℝ)
+    (U X₁ X₂ Y : Finset α) :
+    condMutualInfo S U (X₁ ∪ X₂) Y =
+      condMutualInfo S U X₁ Y + condMutualInfo S (U ∪ X₁) X₂ Y := by
+  simp only [condMutualInfo, ← Finset.union_assoc]
+  ring
+
+/-- Sequential conditioning sum `∑_t I(H_t : B | W₀ ∪ H_{< t})` across a list of hole cells. -/
+def holeChainSum {α : Type*} [DecidableEq α] (S : Finset α → ℝ)
+    (W₀ B : Finset α) : List (Finset α) → ℝ
+  | [] => 0
+  | H :: hs => condMutualInfo S W₀ H B + holeChainSum S (W₀ ∪ H) B hs
+
+/-- Telescoping identity expanding `I(⋃_{H ∈ holes} H : B | W₀)` into `holeChainSum S W₀ B holes`. -/
+theorem condMutualInfo_foldr_eq_holeChainSum {α : Type*} [DecidableEq α] (S : Finset α → ℝ)
+    (W₀ B : Finset α) (holes : List (Finset α)) :
+    condMutualInfo S W₀ (holes.foldr (· ∪ ·) ∅) B = holeChainSum S W₀ B holes := by
+  induction holes generalizing W₀ with
+  | nil =>
+      simp [holeChainSum, condMutualInfo]
+  | cons H hs ih =>
+      simp only [List.foldr_cons, holeChainSum, condMutualInfo_union_left, ih (W₀ ∪ H)]
+
+/-- Strong subadditivity at `∅` gives `I(X : Y | U) ≤ I(X : Y ∪ U)` whenever `U, X ⊆ Λ` are
+disjoint (`I(X : Y ∪ U) - I(X : Y | U) = I(X : U) ≥ 0`). -/
+theorem condMutualInfo_le_mutualInfo_union {α : Type*} [DecidableEq α]
+    {Λ : Finset α} {logq : ℝ} {S : Finset α → ℝ} (hP : PureEntropyProfile Λ logq S)
+    {U X : Finset α} (Y : Finset α)
+    (hU : U ⊆ Λ) (hX : X ⊆ Λ) (hUX : Disjoint U X) :
+    condMutualInfo S U X Y ≤ mutualInfo S X (Y ∪ U) := by
+  have hssa0 := hP.ssa ∅ U X (Finset.empty_subset Λ) hU hX
+    (Finset.disjoint_empty_left U) (Finset.disjoint_empty_left X) hUX
+  simp only [Finset.empty_union, hP.empty_eq] at hssa0
+  have h1 : Y ∪ U = U ∪ Y := Finset.union_comm Y U
+  have h2 : X ∪ (Y ∪ U) = U ∪ X ∪ Y := by
+    ext z; simp only [Finset.mem_union]; tauto
+  unfold condMutualInfo mutualInfo
+  rw [h2, h1]
+  linarith
+
+/-- Pure-state duality for conditional mutual information: on a pure state on `Λ`, if `W, X, Y ⊆ Λ`
+are pairwise disjoint and `E = Λ \ (W ∪ X ∪ Y)` is the complementary exterior, then
+`I(X : Y | W) = I(X : Y | E)` identically. -/
+theorem condMutualInfo_pure_compl {α : Type*} [DecidableEq α]
+    {Λ : Finset α} {logq : ℝ} {S : Finset α → ℝ} (hP : PureEntropyProfile Λ logq S)
+    {W X Y : Finset α} (hW : W ⊆ Λ) (hX : X ⊆ Λ) (hY : Y ⊆ Λ)
+    (hWX : Disjoint W X) (hWY : Disjoint W Y) (hXY : Disjoint X Y) :
+    condMutualInfo S W X Y = condMutualInfo S (Λ \ (W ∪ X ∪ Y)) X Y := by
+  let E := Λ \ (W ∪ X ∪ Y)
+  have hWX_sub : W ∪ X ⊆ Λ := Finset.union_subset hW hX
+  have hWY_sub : W ∪ Y ⊆ Λ := Finset.union_subset hW hY
+  have hWXY_sub : W ∪ X ∪ Y ⊆ Λ := Finset.union_subset hWX_sub hY
+  have hc1 : Λ \ (W ∪ X) = E ∪ Y := by
+    ext z
+    simp only [E, Finset.mem_sdiff, Finset.mem_union]
+    constructor
+    · rintro ⟨hzΛ, hnot⟩
+      by_cases hzY : z ∈ Y
+      · exact Or.inr hzY
+      · exact Or.inl ⟨hzΛ, fun h => h.elim hnot hzY⟩
+    · rintro (⟨hzΛ, hnot⟩ | hzY)
+      · exact ⟨hzΛ, fun h => hnot (Or.inl h)⟩
+      · refine ⟨hY hzY, ?_⟩
+        rintro (hzW | hzX)
+        · exact Finset.disjoint_left.mp hWY hzW hzY
+        · exact Finset.disjoint_left.mp hXY hzX hzY
+  have hc2 : Λ \ (W ∪ Y) = E ∪ X := by
+    ext z
+    simp only [E, Finset.mem_sdiff, Finset.mem_union]
+    constructor
+    · rintro ⟨hzΛ, hnot⟩
+      by_cases hzX : z ∈ X
+      · exact Or.inr hzX
+      · exact Or.inl ⟨hzΛ, fun h => by rcases h with (hW' | hX') | hY' <;> tauto⟩
+    · rintro (⟨hzΛ, hnot⟩ | hzX)
+      · exact ⟨hzΛ, fun h => by rcases h with hW' | hY' <;> [exact hnot (Or.inl (Or.inl hW')); exact hnot (Or.inr hY')]⟩
+      · refine ⟨hX hzX, ?_⟩
+        rintro (hzW | hzY)
+        · exact Finset.disjoint_left.mp hWX hzW hzX
+        · exact Finset.disjoint_right.mp hXY hzY hzX
+  have hc3 : Λ \ W = E ∪ X ∪ Y := by
+    ext z
+    simp only [E, Finset.mem_sdiff, Finset.mem_union]
+    constructor
+    · rintro ⟨hzΛ, hnotW⟩
+      by_cases hzY : z ∈ Y
+      · exact Or.inr hzY
+      · left
+        by_cases hzX : z ∈ X
+        · exact Or.inr hzX
+        · exact Or.inl ⟨hzΛ, fun h => by rcases h with (hW' | hX') | hY' <;> tauto⟩
+    · rintro ((⟨hzΛ, hnot⟩ | hzX) | hzY)
+      · exact ⟨hzΛ, fun hzW => hnot (Or.inl (Or.inl hzW))⟩
+      · exact ⟨hX hzX, fun hzW => Finset.disjoint_left.mp hWX hzW hzX⟩
+      · exact ⟨hY hzY, fun hzW => Finset.disjoint_left.mp hWY hzW hzY⟩
+  unfold condMutualInfo
+  rw [← hP.compl_eq (W ∪ X) hWX_sub, ← hP.compl_eq (W ∪ Y) hWY_sub,
+    ← hP.compl_eq W hW, ← hP.compl_eq (W ∪ X ∪ Y) hWXY_sub, hc1, hc2, hc3]
+  change S (E ∪ Y) + S (E ∪ X) - S (E ∪ X ∪ Y) - S E =
+    S (E ∪ X) + S (E ∪ Y) - S E - S (E ∪ X ∪ Y)
+  ring
+
+/-- **Pure-State Two-Label Conditional Mutual Information Reduction**:
+if `G, B, U ⊆ Λ` are pairwise disjoint and `G = D₀ ∪ H ∪ D₁` is partitioned into two label classes
+`D₀, D₁` and a family `holes` of codimension-2 hole cells (`H = holes.foldr (· ∪ ·) ∅`, with
+`D₀, H, D₁` pairwise disjoint), then on any pure state on `Λ`,
+`I(G : B | U) ≤ I(D₀ : B ∪ U) + I(D₁ : B ∪ (Λ \ (U ∪ G ∪ B))) + holeChainSum S (U ∪ D₀) B holes`.
+Unlike mixed classical distributions (e.g. `U = X ⊕ Y`), purity of the global state on `Λ` converts
+`I(D₁ : B | U ∪ D₀ ∪ H)` into `I(D₁ : B | E₁) ≤ I(D₁ : B ∪ E₁)` on the complementary label-`1`
+exterior `E₁ = Λ \ (U ∪ G ∪ B)`. -/
+theorem condMutualInfo_twoLabel_le {α : Type*} [DecidableEq α]
+    {Λ : Finset α} {logq : ℝ} {S : Finset α → ℝ} (hP : PureEntropyProfile Λ logq S)
+    {G B U D₀ D₁ : Finset α} (holes : List (Finset α))
+    (hG : G ⊆ Λ) (hB : B ⊆ Λ) (hU : U ⊆ Λ)
+    (hUG : Disjoint U G) (hUB : Disjoint U B) (hGB : Disjoint G B)
+    (hpart : G = D₀ ∪ holes.foldr (· ∪ ·) ∅ ∪ D₁)
+    (hD01 : Disjoint D₀ D₁)
+    (hHD1 : Disjoint (holes.foldr (· ∪ ·) ∅) D₁) :
+    condMutualInfo S U G B ≤
+      mutualInfo S D₀ (B ∪ U) +
+        mutualInfo S D₁ (B ∪ (Λ \ (U ∪ G ∪ B))) +
+        holeChainSum S (U ∪ D₀) B holes := by
+  let H := holes.foldr (· ∪ ·) ∅
+  have hD0_G : D₀ ⊆ G := by rw [hpart]; exact Finset.subset_union_left.trans Finset.subset_union_left
+  have hH_G : H ⊆ G := by rw [hpart]; exact Finset.subset_union_right.trans Finset.subset_union_left
+  have hD1_G : D₁ ⊆ G := by rw [hpart]; exact Finset.subset_union_right
+  have hD0 : D₀ ⊆ Λ := hD0_G.trans hG
+  have hH : H ⊆ Λ := hH_G.trans hG
+  have hD1 : D₁ ⊆ Λ := hD1_G.trans hG
+  have hUD0 : Disjoint U D₀ := Finset.disjoint_of_subset_right hD0_G hUG
+  let W := U ∪ D₀ ∪ H
+  have hW_sub : W ⊆ Λ := Finset.union_subset (Finset.union_subset hU hD0) hH
+  have hWD1 : Disjoint W D₁ := by
+    refine Finset.disjoint_union_left.mpr ⟨Finset.disjoint_union_left.mpr ⟨?_, hD01⟩, hHD1⟩
+    exact Finset.disjoint_of_subset_right hD1_G hUG
+  have hWB : Disjoint W B := by
+    refine Finset.disjoint_union_left.mpr ⟨Finset.disjoint_union_left.mpr ⟨hUB, ?_⟩, ?_⟩
+    · exact Finset.disjoint_of_subset_left hD0_G hGB
+    · exact Finset.disjoint_of_subset_left hH_G hGB
+  have hD1B : Disjoint D₁ B := Finset.disjoint_of_subset_left hD1_G hGB
+  have hE1_eq : Λ \ (W ∪ D₁ ∪ B) = Λ \ (U ∪ G ∪ B) := by
+    have hu : W ∪ D₁ = U ∪ G := by
+      dsimp only [W, H]
+      rw [hpart]
+      ext z; simp only [Finset.mem_union]; tauto
+    rw [hu]
+  let E₁ := Λ \ (U ∪ G ∪ B)
+  have hE1_sub : E₁ ⊆ Λ := Finset.sdiff_subset
+  have hE1D1 : Disjoint E₁ D₁ := by
+    rw [Finset.disjoint_left]
+    intro z hzE hzD1
+    have hzG := hD1_G hzD1
+    exact (Finset.mem_sdiff.mp hzE).2 (by simp [hzG])
+  have hchain : condMutualInfo S U G B =
+      condMutualInfo S U D₀ B + condMutualInfo S (U ∪ D₀) H B + condMutualInfo S W D₁ B := by
+    calc condMutualInfo S U G B
+        = condMutualInfo S U ((D₀ ∪ H) ∪ D₁) B := by rw [← hpart]
+      _ = condMutualInfo S U (D₀ ∪ H) B + condMutualInfo S (U ∪ (D₀ ∪ H)) D₁ B :=
+          condMutualInfo_union_left S U (D₀ ∪ H) D₁ B
+      _ = condMutualInfo S U D₀ B + condMutualInfo S (U ∪ D₀) H B + condMutualInfo S W D₁ B := by
+          rw [condMutualInfo_union_left S U D₀ H B, ← Finset.union_assoc]
+  have hb0 : condMutualInfo S U D₀ B ≤ mutualInfo S D₀ (B ∪ U) :=
+    condMutualInfo_le_mutualInfo_union hP B hU hD0 hUD0
+  have hb1 : condMutualInfo S W D₁ B ≤ mutualInfo S D₁ (B ∪ E₁) := by
+    rw [condMutualInfo_pure_compl hP hW_sub hD1 hB hWD1 hWB hD1B, hE1_eq]
+    exact condMutualInfo_le_mutualInfo_union hP B hE1_sub hD1 hE1D1
+  have hbH : condMutualInfo S (U ∪ D₀) H B = holeChainSum S (U ∪ D₀) B holes :=
+    condMutualInfo_foldr_eq_holeChainSum S (U ∪ D₀) B holes
+  linarith
+
 end TruthMines.HigherDimAreaLaw

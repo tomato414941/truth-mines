@@ -23,9 +23,11 @@ spectrum by gap at least `Δ`, and every subregion `A ⊆ Λ`, the von Neumann e
 - **One dimension (`d = 1`)**: proved by M. B. Hastings (*J. Stat. Mech.* **2007**, P08024,
   `doi:10.1088/1742-5468/2007/08/P08024`) and sharpened by I. Arad, A. Kitaev, Z. Landau, and
   U. Vazirani (`arXiv:1301.1162`).
-- **Two dimensions (`d = 2`)**: proved for frustration-free spin systems by A. Anshu, I. Arad, and
-  T. Vidick (*STOC 2022* / *Phys. Rev. B*, `arXiv:2111.08969`) and for general gapped 2D spin
-  systems in September 2026 (`AreaLaw2D`).
+- **Two dimensions (`d = 2`)**: proved for frustration-free spin systems with a **local** spectral
+  gap across **vertical bipartitions** by A. Anshu, I. Arad, and D. Gosset (*"An area law for 2D
+  frustration-free spin systems"*, *Proc. 54th ACM STOC*, pp. 12–18 (2022), `arXiv:2103.02492`),
+  and for general 2D spin systems with a global spectral gap in September 2026
+  (*"A two-dimensional area law from a global spectral gap"*, formalized in `AxiomMath/AreaLaw2D`).
 - **Higher-dimensional Rényi `0 < α < 1` counterexample**: T. Kuwahara (`arXiv:2610.15199`, Oct
   2026) disproved the `α < 1` Rényi area law in high dimensions while establishing that the von
   Neumann (`α = 1`) area law holds on those models and remains open for `d ≥ 3`.

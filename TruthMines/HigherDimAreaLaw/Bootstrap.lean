@@ -158,10 +158,46 @@ theorem codimTwo_contraction_step
       _ = (C_tot / 2) * (L * ((K : ℝ) ^ αexp * (w : ℝ) ^ αexp)) := by ring
   linarith
 
-/-- Reflected-tiling bootstrap absorption step: if every cut `A` in an `n^d`-copy alternating
-reflected tiling satisfies `n^d S(A) ≤ (C_R |∂A| + B_ext n^{d-1}) + θ L (n^d |∂A| + B_ext n^{d-1})`
-with `0 ≤ θ ≤ 1 / 2`, dividing by `n^d` as `n → ∞` and maximizing `S(A) / |∂A|` yields
-`L ≤ 1 + C_R + θ L`, hence `L ≤ 2 * (1 + C_R)` independently of the box size. -/
+/-- Finite-box maximal entropy-to-perimeter ratio `L(Λ, Ω) = 1 + max_{A ⊆ Λ, |∂_Λ A| > 0} S(A)/|∂_Λ A|`,
+well-defined and finite on every finite box `Λ`. -/
+noncomputable def boxAreaRatio {d q : ℕ} (Λ : Finset (Site d)) (Ω : Config Λ q → ℂ) : ℝ :=
+  1 + Λ.powerset.attach.sup' ⟨⟨∅, Finset.empty_mem_powerset Λ⟩, Finset.mem_attach _ _⟩ fun A =>
+    if (edgeBoundary Λ A.1).card = 0 then 0
+    else groundEntanglementEntropy (Finset.mem_powerset.mp A.2) Ω / ((edgeBoundary Λ A.1).card : ℝ)
+
+/-- Reflected-tiling `n → ∞` normalization: if for every `n ≥ 1`, an `n^d`-copy alternating reflected
+tiling satisfies `n^d S_A ≤ C_tot * (n^d P_A + B_ext n^{d - 1})` (where `C_tot = C_R + θ L ≥ 0` and
+`B_ext ≥ 0` bounds the outer array boundary), then `S_A ≤ C_tot * P_A`. -/
+theorem reflected_tiling_asymptotic_bound
+    {d : ℕ} (hd : 1 ≤ d) {S_A P_A B_ext C_tot : ℝ}
+    (htile : ∀ n : ℕ, 1 ≤ n →
+      (n : ℝ) ^ d * S_A ≤ C_tot * ((n : ℝ) ^ d * P_A + B_ext * (n : ℝ) ^ (d - 1))) :
+    S_A ≤ C_tot * P_A := by
+  by_contra hlt
+  have hdiff : 0 < S_A - C_tot * P_A := by linarith
+  rcases exists_nat_gt ((C_tot * B_ext) / (S_A - C_tot * P_A)) with ⟨n, hn⟩
+  let m : ℕ := max n 1
+  have hm1 : 1 ≤ m := le_max_right n 1
+  have hm_pos : (0 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 0 < m)
+  have hm_gt : (C_tot * B_ext) / (S_A - C_tot * P_A) < (m : ℝ) :=
+    lt_of_lt_of_le hn (by exact_mod_cast le_max_left n 1)
+  have hpow : (m : ℝ) ^ d = (m : ℝ) * (m : ℝ) ^ (d - 1) := by
+    conv_lhs => rw [← Nat.sub_add_cancel hd]
+    rw [pow_succ, mul_comm]
+  have hpow_pos : 0 < (m : ℝ) ^ (d - 1) := pow_pos hm_pos (d - 1)
+  have hstep := htile m hm1
+  rw [hpow] at hstep
+  have hcancel : (m : ℝ) * (S_A - C_tot * P_A) ≤ C_tot * B_ext := by
+    have hmul : ((m : ℝ) * (S_A - C_tot * P_A)) * (m : ℝ) ^ (d - 1) ≤
+        (C_tot * B_ext) * (m : ℝ) ^ (d - 1) := by linarith
+    exact le_of_mul_le_mul_right hmul hpow_pos
+  have hlt' : C_tot * B_ext < (m : ℝ) * (S_A - C_tot * P_A) :=
+    (div_lt_iff₀ hdiff).mp hm_gt
+  linarith
+
+/-- Reflected-tiling bootstrap absorption step: once `reflected_tiling_asymptotic_bound` yields
+`S(A) ≤ (C_R + θ L) |∂_Λ A|` on every cut `A ⊆ Λ` (`|∂_Λ A| > 0`), maximizing `1 + S(A) / |∂_Λ A|`
+over `Λ` gives `L ≤ 1 + C_R + θ L`, hence `L ≤ 2 * (1 + C_R)` for `θ ≤ 1 / 2`. -/
 theorem bootstrap_ratio_absorption
     {L C_R θ : ℝ} (hL : 0 ≤ L) (hθ : θ ≤ 1 / 2)
     (hboot : L ≤ 1 + C_R + θ * L) :
