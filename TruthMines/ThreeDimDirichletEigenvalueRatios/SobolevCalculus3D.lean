@@ -427,7 +427,7 @@ for every $C^1_c(\Omega)$ test function `φ` and direction `v ∈ ℝ³`,
 theorem IsTestFunction3.integral_fderiv_eq_zero {Ω : Set Space3} {φ : Space3 → ℝ}
     (hφ : IsTestFunction3 Ω φ) (v : Space3) :
     ∫ p : Space3, fderiv ℝ φ p v = 0 :=
-  TruthMines.Core.Analysis.IsC1TestOn.integral_fderiv_eq_zero hφ v
+  TruthMines.Core.Analysis.IsC1TestOn.integral_fderiv_eq_zero (μ := ((volume : Measure ℝ).prod ((volume : Measure ℝ).prod (volume : Measure ℝ)))) hφ v
 
 /-- Three-dimensional Laplacian `∂_x² u + ∂_y² u + ∂_z² u` on `Space3`. -/
 def spatialLaplacian (u : Space3 → ℝ) (p : Space3) : ℝ :=
@@ -544,7 +544,8 @@ theorem greens_first_identity_testFunction3 {Ω : Set Space3} {u φ : Space3 →
     let g : Space3 → ℝ := fun q => fderiv ℝ u q v
     have hg : ContDiff ℝ 1 g := (ContinuousLinearMap.apply ℝ ℝ v).contDiff.comp hfd_c1
     exact eq_neg_iff_add_eq_zero.mp
-      (TruthMines.Core.Analysis.IsC1TestOn.integral_mul_fderiv (μ := volume) hφ hg v)
+      (TruthMines.Core.Analysis.IsC1TestOn.integral_mul_fderiv
+        (μ := ((volume : Measure ℝ).prod ((volume : Measure ℝ).prod (volume : Measure ℝ)))) hφ hg v)
   have hx := axis_ibp (1, 0, 0)
   have hy := axis_ibp (0, 1, 0)
   have hz := axis_ibp (0, 0, 1)

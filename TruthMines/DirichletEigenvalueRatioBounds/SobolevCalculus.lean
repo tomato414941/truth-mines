@@ -175,7 +175,7 @@ and every direction `v ∈ ℝ²`, `∫ p : ℝ × ℝ, fderiv ℝ φ p v = 0`. 
 theorem IsTestFunction.integral_fderiv_eq_zero {Ω : Set Plane} {φ : Plane → ℝ}
     (hφ : IsTestFunction Ω φ) (v : Plane) :
     ∫ p : Plane, fderiv ℝ φ p v = 0 :=
-  TruthMines.Core.Analysis.IsC1TestOn.integral_fderiv_eq_zero hφ v
+  TruthMines.Core.Analysis.IsC1TestOn.integral_fderiv_eq_zero (μ := ((volume : Measure ℝ).prod (volume : Measure ℝ))) hφ v
 
 /-! ### Bridge to Mathlib's `Laplacian` and Green's first identity -/
 
@@ -269,7 +269,8 @@ theorem greens_first_identity_testFunction {Ω : Set Plane} {u φ : Plane → �
     let g : Plane → ℝ := fun q => fderiv ℝ u q v
     have hg : ContDiff ℝ 1 g := (ContinuousLinearMap.apply ℝ ℝ v).contDiff.comp hfd_c1
     exact eq_neg_iff_add_eq_zero.mp
-      (TruthMines.Core.Analysis.IsC1TestOn.integral_mul_fderiv (μ := volume) hφ hg v)
+      (TruthMines.Core.Analysis.IsC1TestOn.integral_mul_fderiv
+        (μ := ((volume : Measure ℝ).prod (volume : Measure ℝ))) hφ hg v)
   have hx := axis_ibp (1, 0)
   have hy := axis_ibp (0, 1)
   have hcg10 : ContDiff ℝ 1 (fun q => fderiv ℝ u q (1, 0)) :=
