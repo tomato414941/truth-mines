@@ -170,6 +170,6 @@ theorem nonnegative_selfAdjoint_stone (A : H →ₗ.[ℂ] H) (ha : IsSelfAdjoint
     fun t y z => (gr y z).symm.trans ((hg t y z).trans (gr _ _))⟩
   refine ⟨U,hu,?_⟩
   intro W hW
-  exact equal_of_same_hamiltonian A ha W U hW.2.1 hu.2.1 hW.2.2 hu.2.2
+  exact equal_of_same_hamiltonian A ha W U hW.2.1 hu.2.1
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.StoneEvolution

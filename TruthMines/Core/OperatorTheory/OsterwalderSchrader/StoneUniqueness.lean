@@ -38,14 +38,29 @@ theorem derivative_along_group (U : AddChar ℝ (H ≃ₗᵢ[ℂ] H)) {x v : H}
     simpa using a.symm
   rwa [e] at d
 
+omit [CompleteSpace H] in
+/-- Graph invariance needs no separate assumption for uniqueness: commute the fixed
+unitary past the orbit before differentiating at zero. -/
+private theorem graph_map_of_derivative (A : H →ₗ.[ℂ] H) (U : AddChar ℝ (H ≃ₗᵢ[ℂ] H))
+    (d : ∀ y z : H, HasDerivAt (fun t : ℝ => U t y) ((-Complex.I) • z) 0 ↔ (y,z) ∈ A.graph)
+    {x z : H} (h : (x,z) ∈ A.graph) (t : ℝ) : (U t x,U t z) ∈ A.graph := by
+  let L := (U t).toContinuousLinearEquiv.toContinuousLinearMap.restrictScalars ℝ
+  have h' := L.hasFDerivAt.comp_hasDerivAt 0 ((d x z).mpr h)
+  change HasDerivAt (fun s : ℝ => U t (U s x)) (U t ((-Complex.I) • z)) 0 at h'
+  have he : (fun s : ℝ => U t (U s x)) = (fun s : ℝ => U s (U t x)) := by
+    funext s
+    have eq : U t * U s = U s * U t := by
+      rw [← U.map_add_eq_mul, add_comm t s, U.map_add_eq_mul]
+    exact congrArg (fun W : H ≃ₗᵢ[ℂ] H => W x) eq
+  rw [he,map_smul] at h'
+  exact (d _ _).mp h'
+
 /-- A densely defined self-adjoint Hamiltonian determines at most one unitary
-evolution with the specified derivative and invariant graph. -/
+evolution with the specified derivative graph; its invariance is derived, not assumed. -/
 theorem equal_of_same_hamiltonian (A : H →ₗ.[ℂ] H) (ha : IsSelfAdjoint A)
     (U V : AddChar ℝ (H ≃ₗᵢ[ℂ] H))
     (du : ∀ y z : H, HasDerivAt (fun t : ℝ => U t y) ((-Complex.I) • z) 0 ↔ (y,z) ∈ A.graph)
-    (dv : ∀ y z : H, HasDerivAt (fun t : ℝ => V t y) ((-Complex.I) • z) 0 ↔ (y,z) ∈ A.graph)
-    (gu : ∀ t (y z : H), (y,z) ∈ A.graph ↔ (U t y,U t z) ∈ A.graph)
-    (gv : ∀ t (y z : H), (y,z) ∈ A.graph ↔ (V t y,V t z) ∈ A.graph) : U = V := by
+    (dv : ∀ y z : H, HasDerivAt (fun t : ℝ => V t y) ((-Complex.I) • z) 0 ↔ (y,z) ∈ A.graph) : U = V := by
   have sa : A.adjoint = A := ha
   have form : A.IsFormalAdjoint A := by simpa only [sa] using A.adjoint_isFormalAdjoint ha.dense_domain
   have agree (x : A.domain) (t : ℝ) : U t (x:H) = V t (x:H) := by
@@ -58,7 +73,7 @@ theorem equal_of_same_hamiltonian (A : H →ₗ.[ℂ] H) (ha : IsSelfAdjoint A)
       have b := derivative_along_group V ((dv (x:H) z).mpr base) r
       simpa only [f,g,map_smul,smul_sub,Pi.sub_def] using a.sub b
     have gr (r : ℝ) : (f r,g r) ∈ A.graph :=
-      A.graph.sub_mem ((gu r _ _).mp base) ((gv r _ _).mp base)
+      A.graph.sub_mem (graph_map_of_derivative A U du base r) (graph_map_of_derivative A V dv base r)
     let F (r : ℝ) := inner ℂ (f r) (f r)
     have const (r : ℝ) : HasDerivAt F 0 r := by
       obtain ⟨a,hx,hz⟩ := A.mem_graph_iff.mp (gr r)

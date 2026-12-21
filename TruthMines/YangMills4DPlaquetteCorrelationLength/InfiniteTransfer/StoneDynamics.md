@@ -14,7 +14,7 @@ For an even-time periodic infinite-volume Wilson weak limit at nonnegative coupl
    U(t)Rx − Rx = −i ∫₀ᵗ U(v)(x−Rx) dv.
    Conversely, if the orbit of y has derivative v, commute R with the derivative and apply the formula at Ry. This gives R(y+iv)=y, exactly the graph equation. The same commutation proves invariance of the full graph.
 
-4. If two unitary groups have the prescribed derivative and preserve the graph, their orbits of a domain vector give a difference f with derivative −iAf. By symmetry, the derivative of ⟨f,f⟩ vanishes, and f(0)=0. The groups therefore agree on the dense domain and, by continuity, everywhere. Both the supported logarithmic Hamiltonian and its group are unique.
+4. If two unitary groups have the prescribed derivative graph, invariance follows by commuting a fixed unitary with the orbit before differentiating. Their orbits of a domain vector give a difference f with derivative −iAf. By symmetry, the derivative of ⟨f,f⟩ vanishes, and f(0)=0. The groups therefore agree on the dense domain and, by continuity, everywhere. Both the supported logarithmic Hamiltonian and its group are unique.
 
 ## Classical sources and boundaries
 
