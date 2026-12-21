@@ -198,3 +198,19 @@ I, Ch. III, §8 (fixed inertia), and Gerken–Grützner,
 [*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), §2, Lemma 2.1
 (varying inertia on a separable energy space). The result here is a formalization
 of classical linear hyperbolic theory, not a claim of a new PDE theorem.
+
+## Strong energy traces (work in progress)
+
+[`CauchyStrongTraces`](CauchyStrongTraces.lean) specifies the stronger closed-slab
+statement for the same weak solutions: strong continuity in the displacement and
+velocity norms, bounded linear dependence in the uniform norm, and the exact energy
+balance between arbitrary times. It is not yet asserted as a theorem.
+
+[`CauchyStrongDifferences`](CauchyStrongDifferences.lean) and
+[`CauchyStrongDuality`](CauchyStrongDuality.lean) prove time-difference identities
+for arbitrary Bochner L² energy fields and derive the energy duality of the two
+actual weak primitives. [`CauchyStrongFrozen`](CauchyStrongFrozen.lean) proves,
+from the principal forms, the density of the spatial operator domain frozen at
+each single time. Strong continuity does not follow merely from weak continuity
+and an almost-everywhere energy identity: the scalar energy must also be
+identified with the norm of the weak trace at exceptional times.
