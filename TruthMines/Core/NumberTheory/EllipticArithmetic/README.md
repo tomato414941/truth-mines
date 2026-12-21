@@ -110,3 +110,15 @@ These coefficient results are unconditional and import no Sprung module.
 They do not provide analytic continuation or assume equality to the
 Fourier coefficients of a modular form; that hypothesis remains with
 signed interpolation.
+
+## Finite-character interpolation of the ordinary symbol measure
+
+**LFunction/OrdinaryCharacterInterpolation.lean** evaluates the native
+measure on all Mathlib Dirichlet characters of positive p-power level,
+independently of the chosen residue depth. At exact conductor p^k > 1
+the moment is the finite sum of the original modular symbols against the
+primitive character, multiplied by the inverse unit root to the k-th power.
+At conductor one, one tests on the units, obtaining the two unit-root
+factors. Comparison with complex L-values requires algebraic period
+normalization. See [Pollack, §2.12](https://swc-math.github.io/aws/2011/2011PollackNotes.pdf#page=13)
+and [Pollack–Weston, Proposition 2.3](https://math.bu.edu/people/rpollack/Papers/Mazur-Tate_elements_of_modular_forms.pdf#page=8).
