@@ -40,7 +40,7 @@ theorem cut_boundary_adj_iff_card (F : Finset (Finset X)) {x y : X} (hne : x ≠
   rw [← Finset.sum_filter, Finset.sum_const, nsmul_eq_mul, mul_one]
   simp [trianglesAtPair, hyx]
 
-private theorem triangle_inter_pair {F : Finset (Finset X)}
+theorem triangle_inter_pair {F : Finset (Finset X)}
     (htri : ∀ t ∈ F, t.card = 3) {u v : ↑F} (hne : u ≠ v)
     {x y : X} (hxy : x ≠ y) (hu : x ∈ u.val ∧ y ∈ u.val)
     (hv : x ∈ v.val ∧ y ∈ v.val) : u.val ∩ v.val = {x, y} := by
@@ -60,7 +60,7 @@ private theorem triangle_inter_pair {F : Finset (Finset X)}
   have hle : u.val ⊆ v.val := by rw [← hl]; exact Finset.inter_subset_right
   exact hne (Subtype.ext (Finset.eq_of_subset_of_card_le hle (by rw [htri _ u.property, htri _ v.property])))
 
-private theorem pair_graph_adj {P : SimpleGraph X} {x y a b : X}
+theorem pair_graph_adj {P : SimpleGraph X} {x y a b : X}
     (h : {x, y} = ({a, b} : Finset X)) (e : P.Adj a b) : P.Adj x y := by
   have ha : a ∈ ({x, y} : Finset X) := by rw [h]; simp
   have hb : b ∈ ({x, y} : Finset X) := by rw [h]; simp

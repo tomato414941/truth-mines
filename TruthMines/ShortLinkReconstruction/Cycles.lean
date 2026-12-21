@@ -17,6 +17,33 @@ namespace TruthMines.ShortLinkReconstruction
 
 open scoped BigOperators
 
+/-- A label in a single cyclic orbit of facets must enter somewhere unless
+it is present throughout the orbit. -/
+theorem cycle_entry_cover {I X : Type*} [Fintype I] [DecidableEq X]
+    (s : I ≃ I) (T : I → Finset X)
+    (horbit : ∀ i j : I, ∃ k : ℕ, (s.symm^[k]) i = j)
+    (hno : ∀ x : X, ¬ ∀ i : I, x ∈ T i) :
+    Finset.univ.biUnion T ⊆ Finset.univ.biUnion (fun i => T (s i) \ T i) := by
+  classical
+  intro x hx
+  obtain ⟨i, _, hi⟩ := Finset.mem_biUnion.mp hx
+  by_contra hxE
+  have back (j : I) (hj : x ∈ T j) : x ∈ T (s.symm j) := by
+    by_contra hjs
+    apply hxE
+    refine Finset.mem_biUnion.mpr ⟨s.symm j, Finset.mem_univ _, ?_⟩
+    exact Finset.mem_sdiff.mpr ⟨by simpa using hj, hjs⟩
+  have allBack (k : ℕ) : x ∈ T ((s.symm^[k]) i) := by
+    induction k with
+    | zero => simpa
+    | succ k ih =>
+      rw [Function.iterate_succ_apply']
+      exact back _ ih
+  apply hno x
+  intro j
+  obtain ⟨n, hn⟩ := horbit i j
+  simpa [hn] using allBack n
+
 /-- On a single cyclic orbit, if no vertex belongs to every facet, each vertex
 in the union must occur as a newly entering vertex on some step. This bound
 uses only a cardinal increment hypothesis, so it applies to links and charts. -/
@@ -28,25 +55,7 @@ theorem carrier_zero_card_union_le {I X : Type*} [Fintype I] [DecidableEq X]
     (Finset.univ.biUnion T).card ≤ Fintype.card I := by
   classical
   let E : I → Finset X := fun i => T (s i) \ T i
-  have hsub : Finset.univ.biUnion T ⊆ Finset.univ.biUnion E := by
-    intro x hx
-    obtain ⟨i, _, hi⟩ := Finset.mem_biUnion.mp hx
-    by_contra hxE
-    have back (j : I) (hj : x ∈ T j) : x ∈ T (s.symm j) := by
-      by_contra hjs
-      apply hxE
-      refine Finset.mem_biUnion.mpr ⟨s.symm j, Finset.mem_univ _, ?_⟩
-      exact Finset.mem_sdiff.mpr ⟨by simpa using hj, hjs⟩
-    have allBack (k : ℕ) : x ∈ T ((s.symm^[k]) i) := by
-      induction k with
-      | zero => simpa
-      | succ k ih =>
-        rw [Function.iterate_succ_apply']
-        exact back _ ih
-    apply hno x
-    intro j
-    obtain ⟨n, hn⟩ := horbit i j
-    simpa [hn] using allBack n
+  have hsub := cycle_entry_cover s T horbit hno
   calc
     (Finset.univ.biUnion T).card ≤ (Finset.univ.biUnion E).card := Finset.card_le_card hsub
     _ ≤ ∑ i ∈ (Finset.univ : Finset I), (E i).card := Finset.card_biUnion_le
@@ -74,9 +83,9 @@ theorem carrier_zero_minimum_six {I X : Type*} [Fintype I] [DecidableEq X]
   rw [hfour i, hfour j] at hin
   omega
 
-private theorem hex_prev_succ : ∀ i : Fin 6, (i - 1) + 1 = i := by decide
+theorem hex_prev_succ : ∀ i : Fin 6, (i - 1) + 1 = i := by decide
 
-private theorem hex_pred_succ_nonadj :
+theorem hex_pred_succ_nonadj :
     ∀ i : Fin 6, (i - 1) ≠ i + 1 ∧ i + 1 ≠ (i - 1) + 1 ∧ i + 1 ≠ (i - 1) - 1 := by
   decide
 
@@ -134,13 +143,13 @@ theorem hexagon_pair_normal_form {X : Type*} [DecidableEq X]
   · rw [hsize i]
     simp [prev_ne i]
 
-private def hexNext : Fin 6 ≃ Fin 6 where
+def hexNext : Fin 6 ≃ Fin 6 where
   toFun i := i + 1
   invFun i := i - 1
   left_inv := by decide
   right_inv := hex_prev_succ
 
-private theorem hex_orbit_aux :
+theorem hex_orbit_aux :
     ∀ i j : Fin 6, ∃ k : Fin 6, (hexNext.symm^[k.val]) i = j := by decide
 
 /-- The carrier-zero hexagon consists of six distinct labels, and each

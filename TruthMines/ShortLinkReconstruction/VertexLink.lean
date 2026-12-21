@@ -15,7 +15,7 @@ variable {X : Type*} [DecidableEq X]
 def vertexLinkFacets (S : ClosedTriangulation X) (x : X) : Finset (Finset X) :=
   (incident S.facets {x}).image (fun t => t.erase x)
 
-private theorem mem_vertexLinkFacets_iff (S : ClosedTriangulation X) (x : X)
+theorem mem_vertexLinkFacets_iff (S : ClosedTriangulation X) (x : X)
     (u : Finset X) : u ∈ vertexLinkFacets S x ↔
       ∃ t ∈ S.facets, x ∈ t ∧ t.erase x = u := by
   simp [vertexLinkFacets, incident, Finset.singleton_subset_iff, and_assoc]
@@ -26,11 +26,11 @@ theorem vertexLink_facet_card (S : ClosedTriangulation X) (x : X) :
   obtain ⟨t, ht, hx, rfl⟩ := (mem_vertexLinkFacets_iff S x u).mp hu
   rw [Finset.card_erase_of_mem hx, S.tetCard t ht]
 
-private theorem erase_injective_of_mem {x : X} {t u : Finset X}
+theorem erase_injective_of_mem {x : X} {t u : Finset X}
     (ht : x ∈ t) (hu : x ∈ u) (h : t.erase x = u.erase x) : t = u := by
   rw [← Finset.insert_erase ht, h, Finset.insert_erase hu]
 
-private noncomputable def vertexLinkEquiv (S : ClosedTriangulation X) (x : X) :
+noncomputable def vertexLinkEquiv (S : ClosedTriangulation X) (x : X) :
     {t : ↑S.facets // {x} ⊆ t.val} ≃ ↑(vertexLinkFacets S x) :=
   Equiv.ofBijective
     (fun t => ⟨t.val.val.erase x, (mem_vertexLinkFacets_iff S x _).mpr
@@ -46,7 +46,7 @@ private noncomputable def vertexLinkEquiv (S : ClosedTriangulation X) (x : X) :
         obtain ⟨t, ht, hx, h⟩ := (mem_vertexLinkFacets_iff S x u.val).mp u.property
         refine ⟨⟨⟨t, ht⟩, Finset.singleton_subset_iff.mpr hx⟩, Subtype.ext h⟩)
 
-private noncomputable def vertexLinkGraphIso (S : ClosedTriangulation X) (x : X) :
+noncomputable def vertexLinkGraphIso (S : ClosedTriangulation X) (x : X) :
     (facetGraph S.facets).induce {t | {x} ⊆ t.val} ≃g triangleDual (vertexLinkFacets S x) where
   toEquiv := vertexLinkEquiv S x
   map_rel_iff' := by
@@ -130,6 +130,72 @@ theorem vertexLink_dualOutside_connected [Fintype X]
   dualOutside_connected _ (vertexLink_facet_card S x) (vertexLink_pair_incidence S x)
     P hP (vertexLink_dual_connected S x)
 
+/-- A link face is a face through the marked vertex with that vertex erased. -/
+theorem vertexLink_face_finset (S : ClosedTriangulation X) (x : X) (k : ℕ) :
+    faces (vertexLinkFacets S x) k =
+      ((faces S.facets (k + 1)).filter fun q => x ∈ q).image fun q => q.erase x := by
+  classical
+  ext s
+  constructor
+  · intro hs
+    obtain ⟨u, hu, hsu⟩ := Finset.mem_biUnion.mp hs
+    obtain ⟨t, ht, hx, htu⟩ := (mem_vertexLinkFacets_iff S x u).mp hu
+    obtain ⟨hsub, hk⟩ := Finset.mem_powersetCard.mp hsu
+    have hnot : x ∉ s := fun h => Finset.notMem_erase x t (htu.symm ▸ hsub h)
+    have ht' : insert x s ⊆ t := by
+      intro y hy
+      simp only [Finset.mem_insert] at hy
+      rcases hy with rfl | hy
+      · exact hx
+      · exact Finset.mem_of_mem_erase (htu.symm ▸ hsub hy)
+    refine Finset.mem_image.mpr ⟨insert x s, Finset.mem_filter.mpr ⟨?_, by simp⟩, by simp [hnot]⟩
+    exact Finset.mem_biUnion.mpr ⟨t, ht, Finset.mem_powersetCard.mpr
+      ⟨ht', by rw [Finset.card_insert_of_notMem hnot, hk]⟩⟩
+  · intro hs
+    obtain ⟨q, hq, rfl⟩ := Finset.mem_image.mp hs
+    obtain ⟨hq, hx⟩ := Finset.mem_filter.mp hq
+    obtain ⟨t, ht, hqt⟩ := Finset.mem_biUnion.mp hq
+    obtain ⟨hsub, hk⟩ := Finset.mem_powersetCard.mp hqt
+    have hu : t.erase x ∈ vertexLinkFacets S x :=
+      (mem_vertexLinkFacets_iff S x _).mpr ⟨t, ht, hsub hx, rfl⟩
+    refine Finset.mem_biUnion.mpr ⟨t.erase x, hu, Finset.mem_powersetCard.mpr ⟨?_, ?_⟩⟩
+    · intro a ha
+      obtain ⟨hne, hm⟩ := Finset.mem_erase.mp ha
+      exact Finset.mem_erase.mpr ⟨hne, hsub hm⟩
+    · rw [Finset.card_erase_of_mem hx, hk]
+      omega
+
+theorem vertexLink_face_card (S : ClosedTriangulation X) (x : X) (k : ℕ) :
+    (faces (vertexLinkFacets S x) k).card = linkFaceCount S.facets x k := by
+  classical
+  rw [vertexLink_face_finset, Finset.card_image_of_injOn]
+  · rfl
+  · intro a ha b hb h
+    exact erase_injective_of_mem (Finset.mem_filter.mp ha).2 (Finset.mem_filter.mp hb).2 h
+
+/-- The finite Euler equation is the one imposed by the original vertex-link model,
+not an additional property of a newly chosen link. -/
+theorem vertexLink_euler (S : ClosedTriangulation X) (x : X) :
+    (faces (vertexLinkFacets S x) 1).card + (vertexLinkFacets S x).card =
+      (faces (vertexLinkFacets S x) 2).card + 2 := by
+  have htop : faces (vertexLinkFacets S x) 3 = vertexLinkFacets S x := by
+    ext t
+    constructor
+    · intro ht
+      obtain ⟨u, hu, htu⟩ := Finset.mem_biUnion.mp ht
+      obtain ⟨hsub, hcard⟩ := Finset.mem_powersetCard.mp htu
+      have h : t = u := Finset.eq_of_subset_of_card_le hsub (by
+        rw [vertexLink_facet_card S x _ hu, hcard])
+      exact h.symm ▸ hu
+    · intro ht
+      exact Finset.mem_biUnion.mpr ⟨t, ht,
+        Finset.mem_powersetCard.mpr ⟨Finset.Subset.refl _, vertexLink_facet_card S x _ ht⟩⟩
+  have hc : (vertexLinkFacets S x).card = linkFaceCount S.facets x 3 :=
+    (congrArg Finset.card htop).symm.trans (vertexLink_face_card S x 3)
+  rw [hc, vertexLink_face_card, vertexLink_face_card]
+  exact S.vertexLinkEuler x
+
 #print axioms vertexLink_dualOutside_connected
+#print axioms vertexLink_euler
 
 end TruthMines.ShortLinkReconstruction
