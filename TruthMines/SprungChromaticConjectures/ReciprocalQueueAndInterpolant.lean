@@ -811,6 +811,34 @@ theorem optimal (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0) :
   rw [hg, zero_add] at h₁
   exact ⟨P, w, hP, he, hn, hw, le_antisymm h₁ (one_le_order_iff_constCoeff_eq_zero.mpr hf), hg⟩
 
+lemma trace_zero_dvd (w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧) (i k : ℕ) :
+    (walk p 0 w i).2 ∣ (walk p 0 w (i + 2 * k)).2 := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Nat.mul_succ, ← Nat.add_assoc]
+    change _ ∣ C (0 : ℤ_[p]) * (walk p 0 w (i + 2 * k)).1 -
+      geom p (p ^ (i + 2 * k)) * (walk p 0 w (i + 2 * k)).2
+    rw [map_zero, zero_mul, zero_sub, dvd_neg]
+    exact dvd_mul_of_dvd_right ih _
+
+theorem trace_zero (h : Queue p 0 P)
+    (hn : ∃ k, ¬ omega p (1 + 2 * k) ∣ P (1 + 2 * k))
+    (hm : ∃ k, ¬ omega p (0 + 2 * k) ∣ P (0 + 2 * k)) :
+    ∃! w, Primitive p 0 P w ∧ w.1 ≠ 0 ∧ w.2 ≠ 0 := by
+  obtain ⟨w, hw, hi⟩ := unique_lift (dvd_zero _) h
+  have he (i : ℕ) (e : ∃ k, ¬ omega p (i + 2 * k) ∣ P (i + 2 * k)) :
+      (walk p 0 w i).2 ≠ 0 := by
+    intro hz
+    obtain ⟨k, hk⟩ := e
+    have hd := trace_zero_dvd w i k
+    rw [hz, zero_dvd_iff] at hd
+    have ht := hw (i + 2 * k)
+    rw [hd, zero_sub, dvd_neg] at ht
+    exact hk ht
+  exact ⟨w, ⟨hw.primitive, he 1 hn, he 0 hm⟩, fun v hv ↦
+    hi v ((primitive_iff_lifts (dvd_zero _) h v).mp hv.1)⟩
+
 lemma root_small {z : ℂ_[p]} {n : ℕ} (hz : z ^ (p ^ n) = 1) : ‖z - 1‖ < 1 := by
   let v := NormedField.valuation (K := ℂ_[p])
   have hp : v (p : ℂ_[p]) < 1 := by
@@ -1111,6 +1139,15 @@ theorem interpolant_sharp (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0) :
     have ho : value z 1 = 1 := (evaluate z (root_small hz.pow_eq_one)).map_one
     rw [ho, one_mul, e]
   · simp [PowerSeries.order_neg, hf, hg]
+
+theorem interpolant_trace_zero {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧} (h : Queue p 0 P)
+    (hn : ∃ k, ¬ omega p (1 + 2 * k) ∣ P (1 + 2 * k))
+    (hm : ∃ k, ¬ omega p (0 + 2 * k) ∣ P (0 + 2 * k))
+    (hw : Interpolates p 0 P w) : w.1 ≠ 0 ∧ w.2 ≠ 0 := by
+  obtain ⟨v, ⟨hv, hv'⟩, _⟩ := trace_zero h hn hm
+  have e : w = -v :=
+    (interpolant (dvd_zero _) h).unique hw (interpolates_iff.mpr (by simpa using hv))
+  simpa [e] using hv'
 
 end PadicInterpolant
 

@@ -3,6 +3,7 @@ module
 public import TruthMines.SprungChromaticConjectures.EllipticCurveAndHasse
 public import TruthMines.SprungChromaticConjectures.SprungLogarithmAndInterpolation
 public import TruthMines.SprungChromaticConjectures.ReciprocalQueueAndInterpolant
+public import TruthMines.SprungChromaticConjectures.CuspFormNonvanishing
 public import TruthMines.SprungChromaticConjectures.BirchFrickeAndEllipticBridge
 
 /-!
@@ -424,5 +425,111 @@ theorem headline_nonvacuous_reciprocal_queue_and_mixed_det_witnesses :
     have hdet := (SignedReciprocity.TwoRowMixedSign.interpolant_mixed_sign_det_nonzero
       (Or.inr rfl) ha3 ha3_ne hQ hQ hFE hFE ⟨0, hn0⟩ ⟨0, hn0⟩ hI hI).1
     exact ⟨P, w, hQ, hFE, hn0, hI, hw1, hw2, hdet⟩
+
+
+/-- **Headline Theorem 7A (Analytic Rohrlich-Type Cyclotomic Nonvanishing, Signed Nonvanishing at
+Both `A = 0` and `A ≠ 0`, Sharp Order Gap `≤ 1`, and Cubic `ℂ_[p]`-Independence `≤ r + 3` Directly
+on Mathlib `CuspForm (Gamma0 N) 2` — Zero Rohrlich or Functional-Equation Premises)**:
+for every actual weight-2 cusp form `f : CuspForm (CongruenceSubgroup.Gamma0 N) 2` (`p ∤ N`,
+`(p, c) ∈ {(2, 2), (3, 1)}`) satisfying the Fricke involution `f(-1/(N z)) = -w N z^2 f(z)`
+(`w ∈ {±1}`) and normalized Fourier bound `‖a_n / n‖^8 n^3 ≤ C^8` (`a_1 = 1`), and every parity sign
+`e ∈ {±1}` (with canonical cyclotomic generator `g = 1 + p^c`):
+1. In every residue progression `n = 9 + j + 64 k` (`k ≥ K`), there exists a primitive character
+   `v ∈ (ℤ / p^{n+1} ℤ)^×` at which `f`'s character-weighted modular symbol is nonzero;
+2. For every `A ∈ p ℤ_[p]` (both `A = 0` and `A ≠ 0`) and every integral pair `V ∈ ℤ_[p]⟦X⟧²`
+   interpolating `f`'s character-weighted modular symbols via Sprung's uncompleted step product,
+   both `V.1 ≠ 0` and `V.2 ≠ 0`;
+3. Whenever `A ≠ 0`, `|ord_X(V.1) - ord_X(V.2)| ≤ 1` and `ord_X(c₁ V.1 + c₂ V.2) ≤ r + 3` for all
+   `(c₁, c₂) ∈ ℂ_[p]² \ {(0, 0)}`. -/
+theorem headline_cuspform_rohrlich_and_sprung_6_15
+    {N p c : ℕ} [NeZero N] [Fact p.Prime]
+    (hp : FrickeInterpolation.Small p c) (hN : ¬ p ∣ N)
+    {C : ℝ} {w e : ℂ} {f : FrickeForms.S2 N}
+    (hf : FrickeForms.Fricke f w)
+    (ha : SplitSymbol.Coeff (FrickeForms.coeffs f) C)
+    (hw : FrickeInterpolation.Sign w) (he : FrickeInterpolation.Sign e) :
+    (∀ j : ℕ, ∃ K : ℕ, ∀ k ≥ K, ∀ n : ℕ, n = 9 + j + 64 * k →
+      ∃ v : ZMod (p ^ (n + 1)), IsUnit v ∧
+        FrickeInterpolation.dft
+          (FrickeInterpolation.baseValues (FrickeForms.coeffs f) (FrickeForms.kappa N)
+            w e N (1 + p ^ c) c) v ≠ 0) ∧
+    (∀ {ι : ℂ →+* ℂ_[p]} {D : ℕ → ℂ_[p]} (_hD : ∀ n, D (n + 1) ≠ 0)
+       {A : ℤ_[p]} (_hA : (p : ℤ_[p]) ∣ A) {V : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧},
+       FrickeInterpolation.Moments (FrickeForms.coeffs f) (FrickeForms.kappa N)
+         w e N (1 + p ^ c) c ι D (FrickeInterpolation.output p A V) →
+       V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
+         (A ≠ 0 →
+           V.1.order ≤ V.2.order + 1 ∧ V.2.order ≤ V.1.order + 1 ∧
+           ∃ r : ℕ, SignedReciprocity.Cubic.RankTwo V r ∧
+             ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
+               (PowerSeries.C c₁ * PowerSeries.map (SignedReciprocity.includeZ p) V.1 +
+                 PowerSeries.C c₂ * PowerSeries.map (SignedReciprocity.includeZ p) V.2).order ≤
+                 ↑(r + 3))) := by
+  have hg := FrickeInterpolation.canonical hp
+  refine ⟨fun j ↦ FrickeForms.primitive_nonvanishing hp hg hf ha hw he hN j, ?_⟩
+  intro ι D hD A hA V hM
+  have hsc := FrickeForms.signed_cusp hp hg hf ha hw he hN hD hA hM
+  refine ⟨hsc.1, hsc.2.1, fun hAne ↦ ?_⟩
+  have h615 := FrickeForms.signed_cusp_sprung_6_15 hp hg hf ha hw he hN hD hA hAne hM
+  exact ⟨h615.2.2.1, h615.2.2.2.1, h615.2.2.2.2⟩
+
+/-- **Headline Theorem 7B (Two-Cusp-Form Split Mixed-Sign Determinant Nonvanishing
+`V^♯ W^♭ + V^♭ W^♯ ≠ 0` and Adachi Split Mixed-Sign Iwasawa Torsion Directly on Mathlib
+`CuspForm (Gamma0 N₁) 2 × CuspForm (Gamma0 N₂) 2` — Zero Rohrlich or Functional-Equation
+Premises)**:
+for any two normalized Fricke weight-2 cusp forms `f₁ : CuspForm (Gamma0 N₁) 2` (`p ∤ N₁`) and
+`f₂ : CuspForm (Gamma0 N₂) 2` (`p ∤ N₂`) sharing the same nonzero supersingular trace
+`0 ≠ A ∈ p ℤ_[p]` (`(p, c) ∈ {(2, 2), (3, 1)}`), their signed interpolants `V, W_pair ∈ ℤ_[p]⟦X⟧²`
+satisfy `V.1 * W_pair.2 + V.2 * W_pair.1 ≠ 0` with exact vanishing order in `{r + s, r + s + 1}`,
+and any opposite split mixed-sign Poitou–Tate Selmer dual `X_mixed` attached to `(V, W_pair)` is
+`ℤ_[p]⟦X⟧`-torsion. -/
+theorem headline_cuspform_two_form_mixed_sign_det_and_adachi
+    {N₁ N₂ p c : ℕ} [NeZero N₁] [NeZero N₂] [Fact p.Prime]
+    (hp : FrickeInterpolation.Small p c) (hN₁ : ¬ p ∣ N₁) (hN₂ : ¬ p ∣ N₂)
+    {C₁ C₂ : ℝ} {w₁ w₂ e₁ e₂ : ℂ}
+    {f₁ : FrickeForms.S2 N₁} {f₂ : FrickeForms.S2 N₂}
+    (hf₁ : FrickeForms.Fricke f₁ w₁) (hf₂ : FrickeForms.Fricke f₂ w₂)
+    (ha₁ : SplitSymbol.Coeff (FrickeForms.coeffs f₁) C₁)
+    (ha₂ : SplitSymbol.Coeff (FrickeForms.coeffs f₂) C₂)
+    (hw₁ : FrickeInterpolation.Sign w₁) (hw₂ : FrickeInterpolation.Sign w₂)
+    (he₁ : FrickeInterpolation.Sign e₁) (he₂ : FrickeInterpolation.Sign e₂)
+    {ι : ℂ →+* ℂ_[p]} {D₁ D₂ : ℕ → ℂ_[p]}
+    (hD₁ : ∀ n, D₁ (n + 1) ≠ 0) (hD₂ : ∀ n, D₂ (n + 1) ≠ 0)
+    {A : ℤ_[p]} (hA : (p : ℤ_[p]) ∣ A) (hA_ne : A ≠ 0)
+    {V W_pair : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
+    (h₁ : FrickeInterpolation.Moments (FrickeForms.coeffs f₁) (FrickeForms.kappa N₁)
+      w₁ e₁ N₁ (1 + p ^ c) c ι D₁ (FrickeInterpolation.output p A V))
+    (h₂ : FrickeInterpolation.Moments (FrickeForms.coeffs f₂) (FrickeForms.kappa N₂)
+      w₂ e₂ N₂ (1 + p ^ c) c ι D₂ (FrickeInterpolation.output p A W_pair)) :
+    (V.1 * W_pair.2 + V.2 * W_pair.1 ≠ 0 ∧
+      ∃ r s : ℕ,
+        (∀ i < r, coeff i V.1 = 0 ∧ coeff i V.2 = 0) ∧
+        (coeff r V.1 ≠ 0 ∨ coeff r V.2 ≠ 0) ∧
+        (∀ j < s, coeff j W_pair.1 = 0 ∧ coeff j W_pair.2 = 0) ∧
+        (coeff s W_pair.1 ≠ 0 ∨ coeff s W_pair.2 ≠ 0) ∧
+        ((r + s : ℕ) : ℕ∞) ≤ (V.1 * W_pair.2 + V.2 * W_pair.1).order ∧
+        (V.1 * W_pair.2 + V.2 * W_pair.1).order ≤ ((r + s + 1 : ℕ) : ℕ∞)) ∧
+    (∀ {H1IwF X_mixed X_fine : Type*}
+       [AddCommGroup H1IwF] [Module ℤ_[p]⟦X⟧ H1IwF]
+       [AddCommGroup X_mixed] [Module ℤ_[p]⟦X⟧ X_mixed]
+       [AddCommGroup X_fine] [Module ℤ_[p]⟦X⟧ X_fine]
+       (col : H1IwF →ₗ[ℤ_[p]⟦X⟧] ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧)
+       (δ : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧ →ₗ[ℤ_[p]⟦X⟧] X_mixed)
+       (π : X_mixed →ₗ[ℤ_[p]⟦X⟧] X_fine),
+       (∀ z : H1IwF, δ (col z) = 0) →
+       (∀ x : X_mixed, π x = 0 → ∃ v : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧, δ v = x) →
+       IsIwasawaTorsion ℤ_[p]⟦X⟧ X_fine →
+       ∀ {z₁ z₂ : H1IwF} {s₁ s₂ : ℤ_[p]⟦X⟧}, s₁ ≠ 0 → s₂ ≠ 0 →
+         col z₁ = (s₁ * V.1, s₁ * V.2) →
+         col z₂ = (s₂ * W_pair.1, -(s₂ * W_pair.2)) →
+         IsIwasawaTorsion ℤ_[p]⟦X⟧ X_mixed) ∧
+    SplitSymbol.Coeff (fun n ↦ if n = 0 then (1 : ℂ) else 0) 1 := by
+  have hg := FrickeInterpolation.canonical hp
+  have hdet := FrickeForms.signed_cusp_two_form_mixed_sign_det
+    hp hg hg hf₁ hf₂ ha₁ ha₂ hw₁ hw₂ he₁ he₂ hN₁ hN₂ hD₁ hD₂ hA hA_ne h₁ h₂
+  refine ⟨hdet, ?_, SplitSymbol.witness⟩
+  intro H1IwF X_mixed X_fine _ _ _ _ _ _ col δ π hcomp hexact hfine z₁ z₂ s₁ s₂ hs₁ hs₂ hz₁ hz₂
+  exact iwasawaTorsion_of_split_mixed_sign_poitou_tate col δ π hcomp hexact hfine hs₁ hs₂ hz₁ hz₂
+    hdet.1
 
 end TruthMines.SprungChromaticConjectures

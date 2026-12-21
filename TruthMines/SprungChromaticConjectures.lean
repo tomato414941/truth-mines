@@ -3,5 +3,6 @@ module
 public import TruthMines.SprungChromaticConjectures.EllipticCurveAndHasse
 public import TruthMines.SprungChromaticConjectures.SprungLogarithmAndInterpolation
 public import TruthMines.SprungChromaticConjectures.ReciprocalQueueAndInterpolant
+public import TruthMines.SprungChromaticConjectures.CuspFormNonvanishing
 public import TruthMines.SprungChromaticConjectures.BirchFrickeAndEllipticBridge
 public import TruthMines.SprungChromaticConjectures.Main
