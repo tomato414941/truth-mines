@@ -5,6 +5,8 @@ public import Mathlib.RepresentationTheory.Coinduced
 public import Mathlib.Topology.Algebra.Group.Matrix
 public import Mathlib.Topology.LocallyConstant.Basic
 public import TruthMines.Core.NumberTheory.Arith.Place.Relative
+public import TruthMines.Core.NumberTheory.Automorphic.Iwasawa
+public import TruthMines.Core.NumberTheory.Automorphic.LocalTopology
 public import TruthMines.Core.NumberTheory.Automorphic.Spherical
 
 /-!
@@ -12,7 +14,8 @@ public import TruthMines.Core.NumberTheory.Automorphic.Spherical
 
 This uses the locally constant vectors of Mathlib coinduction along the upper Borel.
 The normalized inducing character uses the square root of the standard upper-Borel
-modulus. The exact target is evaluation at the identity on the hyperspecial fixed line.
+modulus. Evaluation at the identity identifies the hyperspecial fixed space with the scalar line.
+This is the GL(n) case of Casselman (1980), Corollary 2.2.
 -/
 
 @[expose] public section
@@ -145,8 +148,217 @@ def sphericalEvaluation (v : FinPlace K) (α : Fin n → ℂˣ) :
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-/-- Target of Casselman (1980), Corollary 2.2, for the standard local general linear group. -/
+/-- Statement of Casselman's hyperspecial fixed-line theorem in the local GL(n) model. -/
 def SphericalPrincipalSeriesStatement (v : FinPlace K) (α : Fin n → ℂˣ) : Prop :=
   Function.Bijective (sphericalEvaluation v α)
+
+
+
+/-- The diagonal orders vanish on the Borel intersection with the integer subgroup. -/
+theorem diagonalOrder_eq_zero_of_integral (v : FinPlace K)
+    (b : upperBorel (F := (Place.fin v).Completion) n)
+    (hb : b.val ∈ finitePlaceIntegralSubgroup n v) (i : Fin n) :
+    v.ord (upperBorelDiagonal n b i) = 0 := by
+  rw [finitePlaceIntegralSubgroup, integralSubgroup_eq_matrix_units] at hb
+  obtain ⟨h, hi⟩ := (Submonoid.mem_units_iff _ _).1 hb
+  have hu : upperBorelDiagonal n b i ∈ (Place.fin v).subgroup :=
+    ((Place.fin v).mem_subgroup_subring _).2 ⟨h i i, hi i i⟩
+  rw [v.ord_eq_iff, neg_zero, zpow_zero]
+  exact (Place.mem_subgroup_fin v _).1 hu
+
+/-- The normalized inducing character is trivial on the Borel intersection with K. -/
+theorem normalizedUnramifiedCharacter_apply_integral (v : FinPlace K) (α : Fin n → ℂˣ)
+    (b : upperBorel (F := (Place.fin v).Completion) n)
+    (hb : b.val ∈ finitePlaceIntegralSubgroup n v) :
+    normalizedUnramifiedCharacter v α b = 1 := by
+  simp [normalizedUnramifiedCharacter, unramifiedBorelCharacter, borelHalfModulus,
+    diagonalOrder_eq_zero_of_integral v b hb]
+
+section SphericalLine
+
+private abbrev finitePlaceBorel (n : ℕ) (v : FinPlace K) :=
+  upperBorel (F := (Place.fin v).Completion) n
+
+variable {n : ℕ} (v : FinPlace K)
+local notation "Gv" => FinitePlaceGL n v
+local notation "Bv" => finitePlaceBorel n v
+local notation "Kv" => finitePlaceIntegralSubgroup n v
+
+private def borelIntegralFactor (g : Gv) :
+    {bk : Bv × Kv // g = bk.1.val * bk.2.val} :=
+  Classical.choice <| by
+    obtain ⟨b, hb, k, hk, hg⟩ := finitePlace_iwasawa n v g
+    exact ⟨⟨(⟨b, hb⟩, ⟨k, hk⟩), hg⟩⟩
+
+variable (α : Fin n → ℂˣ)
+local notation "χv" => normalizedUnramifiedCharacter v α
+
+private theorem character_eq_of_bk_eq {b b' : Bv} {k k' : Kv}
+    (h : b.val * k.val = b'.val * k'.val) : χv b = χv b' := by
+  have hmem : (b'⁻¹ * b).val ∈ Kv := by
+    have he : (b'⁻¹ * b).val = k'.val * k.val⁻¹ := calc
+      _ = b'.val⁻¹ * (b.val * k.val) * k.val⁻¹ := by simp [mul_assoc]
+      _ = _ := by rw [h]; simp
+    rw [he]
+    exact (finitePlaceIntegralSubgroup n v).mul_mem k'.property
+      ((finitePlaceIntegralSubgroup n v).inv_mem k.property)
+  have hχ := normalizedUnramifiedCharacter_apply_integral v α (b'⁻¹ * b) hmem
+  calc
+    χv b = χv (b' * (b'⁻¹ * b)) := by simp
+    _ = χv b' := by rw [map_mul, hχ, mul_one]
+
+private def sphericalFormula (x : ℂ) (g : Gv) : ℂ :=
+  (χv (borelIntegralFactor v g).val.1 : ℂ) * x
+
+private theorem sphericalFormula_apply {g : Gv} {b : Bv} {k : Kv}
+    (h : g = b.val * k.val) (x : ℂ) : sphericalFormula v α x g = (χv b : ℂ) * x := by
+  unfold sphericalFormula
+  rw [character_eq_of_bk_eq v α ((borelIntegralFactor v g).property.symm.trans h)]
+
+private theorem sphericalFormula_right (x : ℂ) (g : Gv) (k : Kv) :
+    sphericalFormula v α x (g * k.val) = sphericalFormula v α x g := by
+  let bk := borelIntegralFactor v g
+  have h : g * k.val = bk.val.1.val * (bk.val.2 * k).val := by
+    exact (congrArg (fun z => z * k.val) bk.property).trans (mul_assoc _ _ _)
+  rw [sphericalFormula_apply v α h, sphericalFormula_apply v α bk.property]
+
+private theorem sphericalFormula_left (x : ℂ) (b : Bv) (g : Gv) :
+    sphericalFormula v α x (b.val * g) = (χv b : ℂ) * sphericalFormula v α x g := by
+  let bk := borelIntegralFactor v g
+  have h : b.val * g = (b * bk.val.1).val * bk.val.2.val := by
+    exact (congrArg (fun z => b.val * z) bk.property).trans (mul_assoc _ _ _).symm
+  rw [sphericalFormula_apply v α h, sphericalFormula_apply v α bk.property,
+    map_mul, Units.val_mul, mul_assoc]
+
+private theorem sphericalFormula_isLocallyConstant (x : ℂ) :
+    IsLocallyConstant (sphericalFormula v α x) := by
+  apply (IsLocallyConstant.iff_exists_open _).2
+  intro g
+  refine ⟨(fun h : Gv => g⁻¹ * h) ⁻¹' (Kv : Set Gv), ?_, by simp, ?_⟩
+  · exact (finitePlaceIntegralSubgroup_isOpen n v).preimage (continuous_const.mul continuous_id)
+  · intro h hh
+    have hk : g⁻¹ * h ∈ Kv := hh
+    simpa using sphericalFormula_right v α x g ⟨g⁻¹ * h, hk⟩
+
+/-- The hyperspecial fixed space of the normalized unramified principal series. -/
+abbrev UnramifiedSphericalSpace :=
+  ↥(sphericalInvariants (n := n) (V := UnramifiedPrincipalSeriesSpace v α) v
+    (unramifiedPrincipalSeries v α))
+
+private theorem fixed_right_translate (f : UnramifiedSphericalSpace v α) (g : Gv) (k : Kv) :
+    f.val.val.val (g * k.val) = f.val.val.val g := by
+  have hk : unramifiedPrincipalSeries v α k.val f.val = f.val := f.property k
+  exact congrArg (fun h : UnramifiedPrincipalSeriesSpace v α => h.val.val g) hk
+
+private theorem fixed_apply_bk (f : UnramifiedSphericalSpace v α) (b : Bv) (k : Kv) :
+    f.val.val.val (b.val * k.val) = (χv b : ℂ) * sphericalEvaluation v α f := by
+  rw [fixed_right_translate]
+  change f.val.val.val b.val = (χv b : ℂ) * f.val.val.val 1
+  have h := f.val.val.property b (1 : Gv)
+  change f.val.val.val (b.val * 1) = (χv b : ℂ) * f.val.val.val 1 at h
+  simpa only [mul_one] using h
+
+/-- Casselman's hyperspecial fixed-line theorem, expressed as bijectivity of evaluation. -/
+theorem sphericalEvaluation_bijective : SphericalPrincipalSeriesStatement v α := by
+  constructor
+  · intro f f' h
+    refine Subtype.ext (Subtype.ext (Subtype.ext (funext ?_)))
+    intro g
+    let bk := borelIntegralFactor v g
+    rw [bk.property, fixed_apply_bk, fixed_apply_bk, h]
+  · intro x
+    let f : UnramifiedPrincipalSeriesSpace v α :=
+      ⟨⟨sphericalFormula v α x, fun b g => sphericalFormula_left v α x b g⟩,
+        sphericalFormula_isLocallyConstant v α x⟩
+    have hf : f ∈ sphericalInvariants (n := n) v (unramifiedPrincipalSeries v α) := by
+      intro k
+      refine Subtype.ext (Subtype.ext (funext ?_))
+      intro g
+      exact sphericalFormula_right v α x g k
+    refine ⟨⟨f, hf⟩, ?_⟩
+    change sphericalFormula v α x 1 = x
+    have h : (1 : Gv) = (1 : Bv).val * (1 : Kv).val := by simp
+    rw [sphericalFormula_apply v α h, map_one, Units.val_one, one_mul]
+
+end SphericalLine
+
+section Smoothness
+
+open Filter Topology
+open scoped Topology
+
+private def rightFunctionStabilizer {G V : Type*} [Group G] (f : G → V) : Subgroup G where
+  carrier := {u | ∀ g, f (g * u) = f g}
+  one_mem' g := by rw [mul_one]
+  mul_mem' {u w} hu hw g := by
+    rw [← mul_assoc, hw (g * u), hu g]
+  inv_mem' {u} hu g := by
+    simpa only [mul_assoc, inv_mul_cancel, mul_one] using (hu (g * u⁻¹)).symm
+
+/-- Locally constant vectors in this principal series have open right stabilizer. -/
+theorem unramifiedPrincipalSeries_isSmooth (v : FinPlace K) (α : Fin n → ℂˣ) :
+    IsSmooth (G := FinitePlaceGL n v) (V := UnramifiedPrincipalSeriesSpace v α)
+      (unramifiedPrincipalSeries v α) := by
+  intro f
+  let fn : FinitePlaceGL n v → ℂ := f.val.val
+  have hLC : IsLocallyConstant fn := f.property
+  have hnear (k : FinitePlaceGL n v) (_ : k ∈ finitePlaceIntegralSubgroup n v) :
+      ∀ᶠ z : FinitePlaceGL n v × FinitePlaceGL n v in 𝓝 (1, k),
+        fn (z.2 * z.1) = fn z.2 := by
+    have hmul : Continuous (fun z : FinitePlaceGL n v × FinitePlaceGL n v => z.2 * z.1) :=
+      continuous_snd.mul continuous_fst
+    have hsnd : Continuous (Prod.snd : FinitePlaceGL n v × FinitePlaceGL n v → FinitePlaceGL n v) :=
+      continuous_snd
+    have hl := (hLC.comp_continuous hmul).eventually_eq (1, k)
+    have hr := (hLC.comp_continuous hsnd).eventually_eq (1, k)
+    simp only [Function.comp_apply, mul_one] at hl hr
+    filter_upwards [hl, hr] with z h₁ h₂ using h₁.trans h₂.symm
+  have hunif : ∀ᶠ u : FinitePlaceGL n v in 𝓝 1,
+      ∀ k ∈ finitePlaceIntegralSubgroup n v, fn (k * u) = fn k :=
+    (finitePlaceIntegralSubgroup_isCompact n v).eventually_forall_of_forall_eventually
+      (P := fun (u k : FinitePlaceGL n v) => fn (k * u) = fn k) hnear
+  have hopen : IsOpen (rightFunctionStabilizer fn : Set (FinitePlaceGL n v)) := by
+    apply Subgroup.isOpen_of_mem_nhds (g := 1)
+    filter_upwards [hunif] with u hu
+    intro g
+    obtain ⟨b, hb, k, hk, rfl⟩ := finitePlace_iwasawa n v g
+    change f.val.val (b * k * u) = f.val.val (b * k)
+    have hleft := f.val.property ⟨b, hb⟩ (k * u)
+    have hright := f.val.property ⟨b, hb⟩ k
+    change f.val.val (b * (k * u)) = _ at hleft
+    change f.val.val (b * k) = _ at hright
+    rw [mul_assoc, hleft, hright, show f.val.val (k * u) = f.val.val k from hu k hk]
+  change IsOpen {u | unramifiedPrincipalSeries v α u f = f}
+  have hEq : {u | unramifiedPrincipalSeries v α u f = f} = (rightFunctionStabilizer fn : Set _) :=
+    Set.ext fun u => by
+      constructor
+      · intro hu g
+        exact congrArg (fun f' : UnramifiedPrincipalSeriesSpace v α => f'.val.val g) hu
+      · intro hu
+        exact Subtype.ext (Subtype.ext (funext hu))
+  rw [hEq]
+  exact hopen
+
+end Smoothness
+
+/-- Evaluation at identity identifies the hyperspecial fixed space with the scalar line. -/
+def sphericalEvaluationEquiv (v : FinPlace K) (α : Fin n → ℂˣ) :
+    UnramifiedSphericalSpace v α ≃ₗ[ℂ] ℂ :=
+  LinearEquiv.ofBijective (sphericalEvaluation v α) (sphericalEvaluation_bijective v α)
+
+/-- The canonical spherical vector, normalized to take value one at the identity. -/
+def normalizedSphericalVector (v : FinPlace K) (α : Fin n → ℂˣ) : UnramifiedSphericalSpace v α :=
+  (sphericalEvaluationEquiv v α).symm 1
+
+@[simp] theorem sphericalEvaluation_normalizedSphericalVector (v : FinPlace K)
+    (α : Fin n → ℂˣ) : sphericalEvaluation v α (normalizedSphericalVector v α) = 1 :=
+  (sphericalEvaluationEquiv v α).apply_symm_apply 1
+
+/-- The explicit normalized Casselman vector on a Borel–integer product. -/
+theorem normalizedSphericalVector_apply (v : FinPlace K) (α : Fin n → ℂˣ)
+    (b : upperBorel (F := (Place.fin v).Completion) n) (k : finitePlaceIntegralSubgroup n v) :
+    (normalizedSphericalVector v α).val.val.val (b.val * k.val) =
+      (normalizedUnramifiedCharacter v α b : ℂ) := by
+  rw [fixed_apply_bk, sphericalEvaluation_normalizedSphericalVector, mul_one]
 
 end TruthMines.Core.NumberTheory.Automorphic
