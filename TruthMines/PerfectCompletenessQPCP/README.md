@@ -146,9 +146,10 @@ $O\!\left(\frac{q \cdot 2^q}{1 - s} \log \frac{1}{s'}\right)$ for $0 < s' \le 1/
    bounding $\varphi = (2K + 1)\arcsin\sqrt{\lambda}$ via `sin_sq_grover_analytic_lower` by
    $\varphi^2 \le \frac{242}{100} = 2.42 < (\frac{\pi}{2})^2$ alongside $(2K + 1)^2 B > \frac{18}{25}$),
    and Chebyshev binomial concentration (`chebyshev_binomial_window`).
-3. **[`GateSemantics.lean`](GateSemantics.lean)**: Unitary semantics of `UnivGate` and
-   `TemplateStep` (`evalUnivCircuit`, `evalTemplateCircuit`) and Kraus trace identities for
-   `acceptProbNA`, `rejectProbNA`, and `outputWitnessState`.
+3. **[`GateSemantics.lean`](GateSemantics.lean)**: Little-endian binary index bijections,
+   duplicate-free adaptive probability conservation (`sum_adaptivePrefixOp_conjTranspose_mul`,
+   `acceptProb_add_rejectProb_eq_one`, `sum_dummyPathProb_eq_one`), zero-rejection kernel
+   characterization, and unitarity of `TemplateCircuit` and `UnivGate` circuits.
 4. **[`ReversiblePrimitives.lean`](ReversiblePrimitives.lean)**: Clean-ancilla reversible equality,
    prefix-match, one-hot popcount, controlled phase-flip, and controlled-SWAP subcircuits.
 5. **[`CircuitLayout.lean`](CircuitLayout.lean)**: Disjoint workspace wire layout
@@ -169,20 +170,22 @@ $O\!\left(\frac{q \cdot 2^q}{1 - s} \log \frac{1}{s'}\right)$ for $0 < s' \le 1/
 9. **[`RoundKraus.lean`](RoundKraus.lean)**: Single-round routed block-encoding unitary, local
    Jordan iterate Kraus operators, and the single-round pass CP map `singleRoundPassMap`.
 10. **[`VerifySemantics.lean`](VerifySemantics.lean)**: Full `verifyTemplate` semantics,
-    $R$-round Kraus factorization across retained orthogonal `selPathWire` branches, exact
-    completeness and single-copy witness restoration `outputWitnessState ξ = ξ`, pointwise
-    rejection lower bound, and multi-round soundness decay.
+    non-adaptive Kraus trace identities for `acceptProbNA`, `rejectProbNA`, and
+    `outputWitnessState`, $R$-round Kraus factorization across retained orthogonal `selPathWire`
+    branches, exact completeness and single-copy witness restoration `outputWitnessState ξ = ξ`,
+    pointwise rejection lower bound, and multi-round soundness decay.
 11. **[`UniformGateCompiler.lean`](UniformGateCompiler.lean)**: Exact zero-error `1`-controlled
     `UnivGate` synthesis (`ctrlUnivGate`), `compileGateNonAdaptive`, semantic equivalence with
     `compileNonAdaptive`, and explicit $\{+, *\}$-polynomial template length bounds
     `selectTemplatePolyBound` and `verifyTemplatePolyBound`.
 12. **[`PolyTimeUniformity.lean`](PolyTimeUniformity.lean)**: `TM2` composition library built on
     `FinStackTM2ComputableInPolyTime`, balanced-tree working alphabet `TreeSym`, bounded `forLoop`
-    combinator, `natClog2`, polynomial evaluator, and `ctrlExpandRaw`.
+    combinator, `natClog2`, and `ctrlExpandRaw`.
 13. **[`UniformCompilerTM.lean`](UniformCompilerTM.lean)**: Injective `CircuitSym` serializations
     (`encodeGateAdaptive_injective`, `encodeGateNonAdaptive_injective`,
-    `encodeTimedGateAdaptive_injective`), `compileGateNonAdaptive_finStackTM2ComputableInPolyTime`,
-    `composeUniformCompilerTM`, and `UniformAdaptiveQPCP1` / `UniformNonAdaptiveQPCP1`.
+    `encodeTimedGateAdaptive_injective`), unary polynomial evaluator `polyEvalComp`,
+    `compileGateNonAdaptive_finStackTM2ComputableInPolyTime`, `composeUniformCompilerTM`, and
+    `UniformAdaptiveQPCP1` / `UniformNonAdaptiveQPCP1`.
 14. **[`AdaptiveToNonAdaptive.lean`](AdaptiveToNonAdaptive.lean)**: Main theorems
     `compileGateNonAdaptive_simulation` and
     `uniform_adaptive_to_nonadaptive_perfect_completeness` (plus supporting template interface

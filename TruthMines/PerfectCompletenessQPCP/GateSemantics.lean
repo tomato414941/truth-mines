@@ -10,7 +10,7 @@ Establishes the foundational algebraic and unitary properties connecting `Defs.l
 
 1. **Little-Endian Binary Bijection (`bitVecToNat_natToBitVec`, `natToBitVec_bitVecToNat`)**:
    `bitVecToNat` and `natToBitVec L` form mutual inverses between `QubitBasis L` and `{m // m < 2^L}`.
-2. **Duplicate-Free Adaptive Probability Conservation (`sum_adaptivePrefixOp_eq_one`,
+2. **Duplicate-Free Adaptive Probability Conservation (`sum_adaptivePrefixOp_conjTranspose_mul`,
    `acceptProb_add_rejectProb_eq_one`, `sum_dummyPathProb_eq_one`)**:
    Under `ValidDistinctQueries V`, the path operators `adaptivePrefixOp V q _ wires` satisfy the
    completeness relation `∑ wires, P_wiresᴴ * P_wires = 1`, ensuring `V.acceptProb ξ + V.rejectProb ξ = 1`

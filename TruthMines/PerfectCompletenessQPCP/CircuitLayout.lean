@@ -18,11 +18,12 @@ before any adaptive verifier `V` is supplied — together with:
    scratch, `R * T` dummy estimation trials, `R` per-round simulation workspaces, and shared
    clean scratch wires (plus one dedicated `ctrlScratch` wire reserved for zero-error `UnivGate`
    controlled-gate expansion).
-3. **Deduplication-and-Padding Correctness (`runClassicalCircuit_dedupPadCircuit`)**: Under
-   `M ≤ 2 ^ L`, whenever all `R * q` sampled query indices lie in `{0, …, M - 1}`, `dedupPadCircuit`
-   writes
-   `q' = min (R * q) M` pairwise-distinct indices `< M` covering every sampled query across all
-   `R` rounds and uncomputes all scratch wires back to `|0⟩`.
+3. **Reversible Deduplication-and-Padding Subcircuit (`dedupPadCircuit`)**: Circuit template
+   which, under `M ≤ 2 ^ L` and starting from zero-initialized `selNAQueryWire` outputs and
+   zero-initialized deduplication scratch `[offDedup, offEstDummy)` when all `R * q` sampled query
+   indices lie in `{0, …, M - 1}`, XOR-writes `q' = min (R * q) M` pairwise-distinct indices `< M`
+   covering every sampled query across all `R` rounds and uncomputes its scratch block back to
+   `|0⟩` (proved in `ClassicalSubcircuits.lean`, `runClassicalCircuit_dedupPadCircuit`).
 4. **Black-Box Template Instantiation (`compileNonAdaptive`)**: Instantiating the fixed templates
    with `V`'s stage unitaries produces a valid `NonAdaptiveQPCPVerifier` with explicit polynomial
    workspace width and circuit size.

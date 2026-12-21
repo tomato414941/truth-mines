@@ -3,22 +3,20 @@ module
 public import TruthMines.PerfectCompletenessQPCP.ClassicalSubcircuits
 
 /-!
-# End-to-End Quantum Semantics of `selectTemplate`, `verifyTemplate`, and `compileNonAdaptive`
+# Subsystem Wire-Embedding Functor and Local Stinespring / Bell-Pair Dummy Trial Semantics
 
-Establishes the complete operator-theoretic and probabilistic semantics of the fixed computable
-circuit templates `(selectTemplate M q w L R T, verifyTemplate M q w L R T)` instantiated on any
-adaptive quantum PCP verifier `V : AdaptiveQPCPVerifier M q w L` satisfying `ValidDistinctQueries V`:
+Establishes the local unitary building-block semantics underlying `selectTemplate` and
+`verifyTemplate` for any adaptive quantum PCP verifier `V : AdaptiveQPCPVerifier M q w L`:
 
 1. **Subsystem Wire-Embedding Functor (`mapTemplateCircuit` / `evalTemplateCircuit_mapTemplateCircuit`)**:
    Lifting a `K`-wire `TemplateCircuit` along `emb : Fin K ↪ Fin N` evaluates identically to the
    local `K`-wire unitary tensor the `(N - K)`-wire identity on `ComplWires emb`.
-2. **Local Stinespring Path-History & Bell-Pair Dummy Trial Semantics**:
-   Both `ctrlPathSimCircuit` and `dummyTrialCircuit` factor through `rawLocalPrefixOp`, proving
-   exact path-sampling probabilities `dummyPathProb V S` on valid distinct paths `S : Fin q ↪ Fin M`
-   (with zero amplitude on invalid raw paths) and exact Stinespring embedding of
-   `adaptiveOutcomeOp V S_r false`.
-3. **`ValidDistinctQueriesNA`, Exact `c = 1` Completeness with Witness Restoration, Pointwise
-   Single-State Rejection Lower Bound, and Multi-Round Soundness Decay**.
+2. **Local Stinespring Path-History & Bell-Pair Dummy Trial Semantics
+   (`evalTemplateCircuit_localCtrlPathSimCircuit_true`, `evalTemplateCircuit_localDummyTrialCircuit`)**:
+   Both the controlled path-simulation block and the Bell-pair dummy trial block factor through
+   the verifier's prefix Kraus operators, reproducing `dummyPathProb V S` on valid distinct paths
+   `S : Fin q ↪ Fin M` (with zero amplitude on invalid raw paths under `ValidDistinctQueries V`)
+   without touching the proof register.
 -/
 
 @[expose] public section

@@ -27,8 +27,8 @@ verifiers `adaptiveBasisSwitchGateGen : List Bool → GateAdaptiveVerifier 2` ov
   - Stage `2` (`3` gates) accepts iff `pf_0 == anc_0`, forcing `rejectProb ξ ≥ 1 / 2` (hence
     `acceptProb ξ ≤ 1 / 2`) for **every** `M(x)`-qubit mixed state `ξ`.
 
-Instantiates `uniform_adaptive_to_nonadaptive_perfect_completeness`,
-`compileGateNonAdaptive_simulation`, and `qpcp_adaptive_perfect_completeness_to_nonadaptive_family`,
+Instantiates `uniform_adaptive_to_nonadaptive_perfect_completeness` (which internally applies
+`compileGateNonAdaptive_simulation`) and `qpcp_adaptive_perfect_completeness_to_nonadaptive_family`,
 certifying non-vacuity of `UniformAdaptiveQPCP1`, `UniformNonAdaptiveQPCP1`,
 `DecidesAdaptivePerfectCompleteness`, and `DecidesNonAdaptivePerfectCompleteness`.
 -/

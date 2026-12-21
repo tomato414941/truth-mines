@@ -13,10 +13,12 @@ and controlled-reflection subcircuit inside `selectTemplate` and `verifyTemplate
    and `C_copy` modifies only wires in `isTarg`, `C_comp ++ C_copy ++ C_comp.reverse` preserves
    `C_copy (C_comp y)` on `isTarg` and restores every non-target wire identically to `y`.
 2. **Deduplication-and-Padding Theorem (`runClassicalCircuit_dedupPadCircuit`)**:
-   Under `M ≤ 2 ^ L`, whenever all `R * q` sampled `L`-bit path entries decode to `< M`,
-   `dedupPadCircuit` writes `q' = min (R * q) M` pairwise-distinct indices `< M` into
-   `selNAQueryWire` covering every sampled index across all `R` rounds, while restoring every
-   other wire (including all deduplication scratch wires and retained `selPathWire` histories).
+   Under `M ≤ 2 ^ L`, starting from any computational-basis state in which `selNAQueryWire` and the
+   deduplication scratch block `[offDedup, offEstDummy)` are initialized to `false` and all `R * q`
+   sampled `L`-bit path entries decode to `< M`, `dedupPadCircuit` writes `q' = min (R * q) M`
+   pairwise-distinct indices `< M` into `selNAQueryWire` covering every sampled index across all `R`
+   rounds, while leaving every wire outside `selNAQueryWire` equal to its input value (restoring all
+   deduplication scratch wires to `false` and preserving `selPathWire`).
 3. **Threshold Schedule, Proof Multiplexer, Controlled Reflections, and `ctrlScratch` Isolation**:
    Exact semantics for `estScheduleComputeCircuit`, `routeSwapCircuit`, `ctrlReflRejCircuit`,
    `ctrlReflInCircuit`, `recordRoundFlagCircuit`, `finalOutCircuit`, and wire-disjointness of
