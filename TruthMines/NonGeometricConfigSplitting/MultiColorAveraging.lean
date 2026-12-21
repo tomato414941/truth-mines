@@ -70,7 +70,7 @@ noncomputable def multiColorWeightedWalk {V C : Type*} [Fintype V] [DecidableEq 
 section FinProbCombinators
 
 /-- Uniform probability distribution on a nonempty finite type `α`. -/
-noncomputable def finProbUniform (α : Type*) [Fintype α] [Nonempty α] : FinProb α where
+private noncomputable def finProbUniform (α : Type*) [Fintype α] [Nonempty α] : FinProb α where
   prob _ := 1 / (Fintype.card α : ℝ)
   prob_nonneg _ := by
     have : (0 : ℝ) < (Fintype.card α : ℝ) := by exact_mod_cast (Fintype.card_pos (α := α))
@@ -80,14 +80,14 @@ noncomputable def finProbUniform (α : Type*) [Fintype α] [Nonempty α] : FinPr
     simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     exact mul_one_div_cancel (ne_of_gt hpos)
 
-lemma finProbUniform_expect {α : Type*} [Fintype α] [Nonempty α] (g : α → ℝ) :
+private lemma finProbUniform_expect {α : Type*} [Fintype α] [Nonempty α] (g : α → ℝ) :
     (finProbUniform α).expect g = (∑ a : α, g a) / (Fintype.card α : ℝ) := by
   dsimp [FinProb.expect, finProbUniform]
   rw [Finset.sum_div]
   refine Finset.sum_congr rfl fun a _ => by ring
 
 /-- Independent product of two finite probability distributions. -/
-noncomputable def finProbProd {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
+private noncomputable def finProbProd {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
     (μ₁ : FinProb Ω₁) (μ₂ : FinProb Ω₂) : FinProb (Ω₁ × Ω₂) where
   prob p := μ₁.prob p.1 * μ₂.prob p.2
   prob_nonneg p := mul_nonneg (μ₁.prob_nonneg p.1) (μ₂.prob_nonneg p.2)
@@ -99,7 +99,7 @@ noncomputable def finProbProd {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω�
     simp_rw [h1]
     exact μ₁.sum_prob
 
-lemma finProbProd_expect {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
+private lemma finProbProd_expect {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
     (μ₁ : FinProb Ω₁) (μ₂ : FinProb Ω₂) (g : Ω₁ × Ω₂ → ℝ) :
     (finProbProd μ₁ μ₂).expect g =
       μ₁.expect (fun a => μ₂.expect (fun b => g (a, b))) := by
@@ -109,7 +109,7 @@ lemma finProbProd_expect {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => by ring
 
-lemma finProbProd_expect_mul {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
+private lemma finProbProd_expect_mul {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω₂]
     (μ₁ : FinProb Ω₁) (μ₂ : FinProb Ω₂) (f₁ : Ω₁ → ℝ) (f₂ : Ω₂ → ℝ) :
     (finProbProd μ₁ μ₂).expect (fun p => f₁ p.1 * f₂ p.2) =
       μ₁.expect f₁ * μ₂.expect f₂ := by
@@ -122,7 +122,7 @@ lemma finProbProd_expect_mul {Ω₁ Ω₂ : Type*} [Fintype Ω₁] [Fintype Ω�
   rw [h2, μ₁.expect_const_mul, mul_comm]
 
 /-- Simultaneous conditioning onto `{ω : Ω // P ω}` and nonnegative reweighting by `w : Ω → ℝ`. -/
-noncomputable def finProbReweightOn {Ω : Type*} [Fintype Ω]
+private noncomputable def finProbReweightOn {Ω : Type*} [Fintype Ω]
     (μ : FinProb Ω) (P : Ω → Prop) [DecidablePred P] (w : Ω → ℝ)
     (hw : ∀ ω : Ω, P ω → 0 ≤ w ω)
     (hpos : 0 < μ.expect (fun ω => if P ω then w ω else 0)) :
@@ -145,7 +145,7 @@ noncomputable def finProbReweightOn {Ω : Type*} [Fintype Ω]
     rw [hSub]
     exact div_self (ne_of_gt hpos)
 
-lemma finProbReweightOn_expect_lift {Ω : Type*} [Fintype Ω]
+private lemma finProbReweightOn_expect_lift {Ω : Type*} [Fintype Ω]
     (μ : FinProb Ω) (P : Ω → Prop) [DecidablePred P] (w : Ω → ℝ)
     (hw : ∀ ω : Ω, P ω → 0 ≤ w ω)
     (hpos : 0 < μ.expect (fun ω => if P ω then w ω else 0))
@@ -179,7 +179,7 @@ section AveragingHelpers
 universe u
 variable {V : Type u} {C : Type*} [Fintype V] [DecidableEq V] [Fintype C]
 
-lemma maxInOverlap_eq_max_dom_nondom [DecidableEq C] (cfg : HomogeneousCoherentConfig V C)
+private lemma maxInOverlap_eq_max_dom_nondom [DecidableEq C] (cfg : HomogeneousCoherentConfig V C)
     {domColor : C} (hDomNe : domColor ≠ cfg.diagColor)
     {k : C} (hkSymm : cfg.transpose k = k) :
     maxInOverlap cfg k = max (cfg.p domColor k k) (nondomMaxOverlap cfg domColor k) := by
@@ -193,10 +193,10 @@ lemma maxInOverlap_eq_max_dom_nondom [DecidableEq C] (cfg : HomogeneousCoherentC
   rw [← hIns, Finset.sup_insert, hkSymm]
 
 /-- Normalized density `(f_S)_x = |V| / |S|` on a nonempty subset `S : Finset V` (`0` outside `S`). -/
-noncomputable def cfgSetDensity (S : Finset V) (x : V) : ℝ :=
+private noncomputable def cfgSetDensity (S : Finset V) (x : V) : ℝ :=
   if x ∈ S then (Fintype.card V : ℝ) / (S.card : ℝ) else 0
 
-lemma isRandomCfgDensity_cfgSetDensity [LinearOrder C] {Ω : Type*}
+private lemma isRandomCfgDensity_cfgSetDensity [LinearOrder C] {Ω : Type*}
     (cfg : HomogeneousCoherentConfig V C) (stepPins : Ω → List V) (S : Ω → Finset V)
     (hNe : ∀ ω : Ω, (S ω).Nonempty)
     (hVis : ∀ (ω : Ω) (pins : List V),

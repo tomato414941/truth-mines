@@ -3087,24 +3087,6 @@ theorem bilinear3x4Rank4PCC_logarithmic_splitting
   rw [card_bilinear3x4Vertex] at hLen
   exact ⟨pins, hLen, hDisc⟩
 
-/-- Quasipolynomial `|V|^{O(log |V|)}` automorphism group bound for `H_p(3, 4)` (`p ≥ 3`). -/
-theorem bilinear3x4Rank4PCC_card_aut_bound
-    (p : ℕ) [Fact (Nat.Prime p)] (hp3 : 3 ≤ p) :
-    Nat.card (ConfigAut (bilinear3x4Rank4PCC p).toEdgeConfig) ≤
-      (p ^ 12) ^ (averagingPinBound 6 256 (p ^ 12)) := by
-  let cfg := (bilinear3x4Rank4PCC p).toHomogeneousCoherentConfig
-  have hDomNe : (3 : Fin 4) ≠ cfg.diagColor := by
-    change (3 : Fin 4) ≠ 0; decide
-  have hkMem : (2 : Fin 4) ∈ cfg.nondomColors 3 := by
-    change (2 : Fin 4) ∈ ((Finset.univ : Finset (Fin 4)).erase 0).erase 3; decide
-  rcases bilinear3x4Rank4PCC_satisfies_averaging_hypotheses p hp3 with
-    ⟨hDom, hBalK, hSep, hμk_lb, hWinLB, hWinUB, hPhi, hPR2, hWalkOff, _⟩
-  have hAut := coherentConfig_multicolor_averaging_card_aut_bound cfg
-    (domColor := 3) (k := 2) (h := 6) (A₀ := 256)
-    hDomNe rfl hkMem rfl (by decide) (by decide)
-    hDom hBalK hSep hμk_lb hWinLB hWinUB hPhi hPR2 hWalkOff
-  rwa [card_bilinear3x4Vertex] at hAut
-
 /-- **Infinite Non-Vacuity & Entry into the Large-Correlation Capped-Averaging Regime**:
 for every threshold `M` and correlation ceiling `R`, there exists a prime `p ≥ M` such that
 `bilinear3x4Rank4PCC p` has `p ^ 12` vertices, no constituent or proper fusion is an SRG, all
