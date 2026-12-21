@@ -1,5 +1,6 @@
 import TruthMines.CaccettaHaggkvistGirth.SixStepCompression
 import Mathlib.Data.Fintype.Sigma
+import TruthMines.CaccettaHaggkvistGirth.IndependenceThreeOverlap
 
 /-!
 # Passing from integer weights to ordinary digraphs
@@ -138,5 +139,38 @@ theorem AtomicNeck.ordinary_four_step_counterexample [Fintype V] [DecidableEq V]
   · exact packet_min_degree _ (fun p => (N.common_row_mass hg w hrow p).ge)
   · rw [packet_order]
     exact N.reduced_total w hu hb htot
+
+private theorem noFour_of_independence_three {W : Type*} [DecidableEq W] {G : Digraph W}
+    (hind : ∀ T : Finset W, (∀ p ∈ T, ∀ q ∈ T, ¬ G.Adj p q) → T.card≤3) :
+    G.noIndependentFour := by
+  classical
+  intro a b c z hab hac haz hbc hbz hcz
+  have h := hind ({a,b,c,z} : Finset W) (by
+    intro p hp q hq
+    simp only [Finset.mem_insert,Finset.mem_singleton] at hp hq
+    rcases hp with rfl|rfl|rfl|rfl <;> rcases hq with rfl|rfl|rfl|rfl <;>
+      first | exact G.loopless _ | exact hab.2.1 | exact hab.2.2
+            | exact hac.2.1 | exact hac.2.2 | exact haz.2.1 | exact haz.2.2
+            | exact hbc.2.1 | exact hbc.2.2 | exact hbz.2.1 | exact hbz.2.2
+            | exact hcz.2.1 | exact hcz.2.2)
+  simp [hab.1,hac.1,haz.1,hbc.1,hbz.1,hcz.1] at h
+
+/-- The heptagon contradiction all the way to the merged unrooted four-step
+theorem. The remaining geometric task is producing these three full rows,
+not supplying a conjectural bound for the compressed graph. -/
+theorem no_three_consecutive_full_rows {W : Type} [Fintype W] [DecidableEq W]
+    {G : Digraph W} [DecidableRel G.Adj] {x u b : W}
+    (hg : ¬ G.HasCycleAtMost 6) (h4 : G.independenceAtMostFour) (w : W → ℕ)
+    (hw : ∀ v, 0<w v) {d : ℕ} (hd : 0<d)
+    (row : ∀ v, ∑ z ∈ G.outNeighbors v, w z = d) (htot : ∑ z : W, w z ≤ 6*d)
+    (unique : Function.Injective G.outNeighbors) (xu : G.Adj x u) (ub : G.Adj u b) (xb : x≠b)
+    (nextU : ∀ p, G.Adj x p → G.outNeighbors u ⊆ G.outNeighbors p)
+    (nextB : ∀ p, G.Adj u p → G.outNeighbors b ⊆ G.outNeighbors p) : False := by
+  obtain ⟨N,wu,wb⟩ := AtomicNeck.from_consecutive_full_rows w hw row unique xu ub xb nextU nextB
+  obtain ⟨hne,hshort,hind,hdeg,hcard⟩ := N.ordinary_four_step_counterexample hg h4 w hw row wu wb htot
+  let _ : Nonempty (Packet (fun q : AtomicNeck.Kept u b => w q.val)) := hne
+  have lower := Digraph.fourStepIndependenceThree_verified (packetGraph (N.suppress hg) (fun q => w q.val))
+    d hd hshort (noFour_of_independence_three hind) hdeg
+  exact (not_lt_of_ge hcard) lower
 
 end TruthMines.CaccettaHaggkvistGirth.Digraph.SixStep
