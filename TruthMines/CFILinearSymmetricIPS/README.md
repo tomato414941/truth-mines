@@ -16,20 +16,21 @@
 - [Circuit.lean](Circuit.lean): explicit $\Gamma(G)$-symmetric $\vec{y}$-linear DAG construction
   (`RawGate`, reachability pruning to `cfiCircuit`) and proof of
   `exists_cfi_linear_sym_ips_refutation`.
-- [Main.lean](Main.lean): main theorem `cfi_linear_sym_ips_refutation`, soundness
-  `IsSymLinearIPSRefutation.no_common_solution`, and `K₄` sanity witness
-  `k4_cfi_linear_sym_ips_witness`.
+- [Main.lean](Main.lean): main theorem `cfi_linear_sym_ips_refutation` (alongside an unnamed `K₄`
+  `example` verifying non-vacuity of the `3`-regularity hypothesis rather than providing
+  independent evidence for the construction).
 
 ## External open problem and scope
 
 Anuj Dawar, Erich Grädel, Leon Kullmann, and Benedikt Pago,
 [Symmetric Proofs in the Ideal Proof System](https://doi.org/10.4230/LIPIcs.MFCS.2025.40),
 *50th International Symposium on Mathematical Foundations of Computer Science (MFCS 2025)*,
-LIPIcs vol. 345, pp. 40:1–40:18 (full version: [arXiv:2504.16820](https://arxiv.org/abs/2504.16820)).
+LIPIcs vol. 345, pp. 40:1–40:18 (full version: [arXiv:2504.16820](https://arxiv.org/abs/2504.16820),
+pp. XX:1–XX:35).
 
-For a finite `3`-regular undirected simple graph $G = (V, E)$ (not required to be connected) and
-a distinguished vertex $u \in V$, the unsatisfiable Cai–Fürer–Immerman equation system
-$F_{\mathrm{CFI}}(G, u, 1)$ over $\mathbb{F}_2$ (Definition 14, p. 40:13) is invariant under the
+For a finite `3`-regular undirected simple graph $G = (V, E)$ and a distinguished vertex $u \in V$,
+the unsatisfiable Cai–Fürer–Immerman equation system $F_{\mathrm{CFI}}(G, u, 1)$ over
+$\mathbb{F}_2$ (Definition 14, LIPIcs p. 40:13 / arXiv p. XX:13) is invariant under the
 even-degree edge-flip group
 $$
 \Gamma(G) = \left\{ \pi \in \mathbb{F}_2^{E} \;\middle|\; \forall v \in V,\; \sum_{e \in E(v)} \pi(e) = 0 \right\}
@@ -38,26 +39,34 @@ acting by $\pi(x^e_i) = x^e_{i + \pi_e}$. For a graph with $c$ connected compone
 $|\Gamma(G)| = 2^{|E| - |V| + c}$ (a positive power of $2$ on every nonempty `3`-regular simple
 graph since $|E| = \frac{3}{2}|V| > |V|$), so orbit-averaging symmetrization (Theorems 7 and 22)
 fails in characteristic `2`, and general `sym-IPS_LIN` is incomplete over $\mathbb{F}_2$
-(Example 6, p. 40:9). Dawar, Grädel, Kullmann, and Pago showed that $F_{\mathrm{CFI}}(G, u, 1)$
-admits polynomial-size non-$\vec{y}$-linear $\Gamma(G)$-symmetric IPS refutations (Theorem 15,
-p. 40:14) via a circuit of degree $4|V|$ in the axiom placeholders $\vec{y}$, whereas for
-$\vec{y}$-linear symmetric IPS refutations ($\mathrm{sym\text{-}IPS}_{\mathrm{LIN}}$) their best
-upper bound was $O(2^{|E|})$ (Theorem 16, p. 40:14; summary table, p. 40:4). They posed as an
-open question (Section 1, p. 40:3; Section 6.1, p. 40:14; Section 7, first open problem,
-p. 40:16) whether the $O(2^{|E|})$ upper bound in Theorem 16 can be improved or whether
-$F_{\mathrm{CFI}}(G, u, 1)$ gives an exponential separation between `sym-IPS` and `sym-IPS_LIN`.
+(Example 6, LIPIcs p. 40:9 / arXiv p. XX:9). Dawar, Grädel, Kullmann, and Pago showed that
+$F_{\mathrm{CFI}}(G, u, 1)$ admits polynomial-size non-$\vec{y}$-linear $\Gamma(G)$-symmetric IPS
+refutations (Theorem 15, LIPIcs p. 40:14 / arXiv p. XX:14) via a circuit of degree $4|V|$ in the
+axiom placeholders $\vec{y}$, whereas for $\vec{y}$-linear symmetric IPS refutations
+($\mathrm{sym\text{-}IPS}_{\mathrm{LIN}}$) their best upper bound was $O(2^{|E|})$ (Theorem 16,
+LIPIcs p. 40:14 / arXiv p. XX:14; summary table, LIPIcs p. 40:4 / arXiv p. XX:4). They posed as an
+open question (Section 1, LIPIcs p. 40:3 / arXiv p. XX:3; Section 6.1, LIPIcs p. 40:14 / arXiv
+p. XX:14; Section 7, LIPIcs p. 40:16 / arXiv p. XX:16) whether the $O(2^{|E|})$ upper bound in
+Theorem 16 can be improved or whether $F_{\mathrm{CFI}}(G, u, 1)$ gives an exponential separation
+between `sym-IPS` and `sym-IPS_LIN` (see also the authors' August 2025 workshop slides,
+[slides 10–11](https://www.cst.cam.ac.uk/~btp26/slidesPC25workshop.pdf#page=16), which updated the
+pigeonhole bound to polynomial while retaining the exponential $O(2^n)$ linear symmetric IPS bound
+on the CFI equations as the candidate lower-bound family).
 
 `cfi_linear_sym_ips_refutation` resolves this question by constructing, for every finite
 `3`-regular simple graph $G = (V, E)$ and every $u \in V$, an explicit $\Gamma(G)$-symmetric
 $\vec{y}$-linear IPS refutation of $F_{\mathrm{CFI}}(G, u, 1)$ over $\mathbb{F}_2$ of linear
-gate size $|C| \le 55 |V|$. Consequently, the CFI equation systems do not separate `sym-IPS`
+gate count $|D| \le 55 |V|$. Consequently, the CFI equation systems do not separate `sym-IPS`
 from `sym-IPS_LIN`.
 
-**Scope boundaries:** This result applies to the CFI equation system $F_{\mathrm{CFI}}(G, u, 1)$
-over $\mathbb{F}_2$ under its edge-flip symmetry group $\Gamma(G)$. It does not resolve the
-separate open question on subexponential $(\mathrm{Sym}_{n+1} \times \mathrm{Sym}_n)$-symmetric
-IPS refutations of the pigeonhole principle over $\mathbb{Q}$, nor does it establish general
-super-polynomial lower bounds against `sym-IPS` or `sym-IPS_LIN`.
+**Model notes and scope boundaries:** Definition 14 in Dawar et al. assumes $G$ is connected;
+`cfi_linear_sym_ips_refutation` drops connectedness, giving a strict generalization to arbitrary
+finite `3`-regular simple graphs. Section 3.2 (LIPIcs p. 40:7 / arXiv p. XX:7) writes the proof
+size formula as $\min(|D|, |X| + |Y|)$ while describing it in prose as at least the instance size
+$|X| + |Y| = 8|V| + 5|E| = \frac{31}{2}|V|$; bounding the circuit gate count $|D| \le 55|V|$
+bounds both $|D|$ and $\max(|D|, |X| + |Y|)$ by $55|V|$. This result applies specifically to the
+CFI equation system $F_{\mathrm{CFI}}(G, u, 1)$ over $\mathbb{F}_2$ under $\Gamma(G)$ and does not
+establish general super-polynomial lower bounds against `sym-IPS` or `sym-IPS_LIN`.
 
 ## Proof strategy and DAG accounting
 
@@ -70,9 +79,10 @@ super-polynomial lower bounds against `sym-IPS` or `sym-IPS_LIN`.
    \tilde{\tau}(v)(\vec{x}) = \sum_{i+j+k = a_v} x^{e_0}_i x^{e_1}_j x^{e_2}_k
    $$
    with $a_v = [v = u] \in \mathbb{F}_2$, were derived via `4`-fold $\Gamma_v$-orbit products of
-   vertex placeholders $\vec{y}$. Because $\Gamma(G) \le \mathbb{F}_2^E$ flips edge bits without
-   permuting distinct edges $e_0, e_1, e_2$, fixing an incidence frame $e_F(v) : \mathrm{Fin}\,3 \simeq E(v)$
-   preserves `100%` of $\Gamma(G)$-symmetry while allowing the $\vec{y}$-linear decompositions
+   vertex placeholders $\vec{y}$. Because $\Gamma(G) \le \mathbb{F}_2^E$ fixes every vertex and
+   edge (only flipping the bit index $i \in \mathbb{F}_2$ on each edge), each vertex's fixed
+   incidence frame $e_F(v) : \mathrm{Fin}\,3 \simeq E(v)$ is invariant under $\Gamma(G)$ and admits
+   the $\vec{y}$-linear decompositions
    * $\widetilde{L}_v(\vec{x}, \vec{y}) = \sum_{i+j+k = a_v} x^{e_1}_{1-j} x^{e_2}_{1-k} \, y_{v,(i,j,k)}$,
    * $L_v(\vec{x}, \vec{y}) = \sum_{i+j+k = a_v} x^{e_1}_{1-j}(1 + x^{e_2}_0 + x^{e_2}_1) y_{v,(i,j,k)} + \sum_{i+j+k \neq a_v} x^{e_1}_{1-j} x^{e_2}_k y_{v,(i,j,k)} + (x^{e_1}_0 + x^{e_1}_1) y_{e_0} + y_{e_1}$,
    which evaluate at $F_{\mathrm{CFI}}(G, u, 1)$ to $\tilde{\tau}(v)(\vec{x})$ and
@@ -101,8 +111,8 @@ super-polynomial lower bounds against `sym-IPS` or `sym-IPS_LIN`.
    |\mathrm{RawGate}| = 1 + 3|E| + 40|V| + 9(|V| - 1) = \frac{107}{2}|V| - 8 \le 55|V|.
    $$
    Pruning `RawGate G m` to `ReachableGate` (gates with a directed path to `rawOut`) drops unused
-   terminal accumulator gates while keeping `100%` of incoming children of every retained gate,
-   guaranteeing a connected single-sink DAG invariant under the involution `rawSigma π` for every
+   terminal accumulator gates while retaining all children of every retained gate, guaranteeing a
+   connected single-sink DAG invariant under the involution `rawSigma π` for every
    $\pi \in \Gamma(G)$.
 3. **Half-edge parity involution (`ParityInvolution.lean`):** Expanding $\mu_m(\vec{x}) + 1$ over
    half-edge bit assignments $B : \prod_{v \in V} (E(v) \to \mathbb{F}_2)$ with even total
