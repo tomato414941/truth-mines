@@ -10,7 +10,8 @@ link based at time minus one. This is the infinite-lattice counterpart of the
 [finite slice predicate](../TimeShiftAndZeroSlice.lean), not a periodic Hilbert
 trace or a second Wilson measure.
 
-The [formal target](TimeZeroSpecification.lean) requires one unital star
+The [reconstruction theorem](TimeZeroReconstruction.lean) proves the
+[formal target](TimeZeroSpecification.lean): there is exactly one unital star
 representation on the original, complete Hilbert space. Each slice observable
 $f$ sends $q(v)$ to $q(fv)$ for every bounded-future-window test $v$. Its operator
 norm is the essential supremum under the actual Wilson law, not necessarily
