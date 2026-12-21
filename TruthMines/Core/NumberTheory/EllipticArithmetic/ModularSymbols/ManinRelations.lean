@@ -440,6 +440,11 @@ abbrev ManinCusps := {x : OnePoint ℝ // IsCusp x 𝒮ℒ}
     obtain ⟨m, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center G) g
     exact isCusp_SL2Z_iff'.mpr ⟨m, psl_smul m ∞⟩⟩
 
+/-- Compute the modular cusp using an integral matrix representative. -/
+theorem maninCuspAt_integral_val (g : G) :
+    (maninCuspAt (projectiveModularQuotient g)).val = mapGL ℝ g • (∞ : OnePoint ℝ) :=
+  psl_smul g ∞
+
 theorem maninCuspAt_surjective : Function.Surjective maninCuspAt := by
   rintro ⟨x,hx⟩
   obtain ⟨m,hm⟩ := isCusp_SL2Z_iff'.mp hx
@@ -607,6 +612,11 @@ theorem maninRelations_subgroup_iff (Γ : Subgroup P) (e : P → V) :
           (f (maninCuspAt (a.val*g)) - f (maninCuspAt a.val)) := by abel
       _ = _ := by rw [h1, h2, hf.2.1]
 
+
+/-- The projective action of an integral matrix agrees with its real matrix action. -/
+theorem maninCuspTranslate_integral_val (g : G) (x : ManinCusps) :
+    (maninCuspTranslate (projectiveModularQuotient g) x).val = mapGL ℝ g • x.val :=
+  psl_smul g x.val
 
 @[simp] theorem maninCuspTranslate_one (x : ManinCusps) :
     maninCuspTranslate 1 x = x := by

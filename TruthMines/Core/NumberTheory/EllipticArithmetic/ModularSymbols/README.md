@@ -38,15 +38,20 @@ $\Gamma_0(N)$ at every level.
 
 [Wiese, *On modular symbols and the cohomology of Hecke triangle
 surfaces*, Proposition 3.4 and Theorem 3.5(1)](https://arxiv.org/pdf/math/0511113#page=8)
-gives the classical presentation in greater coefficient generality. Here
-the edge orientation is chosen from $g\infty$ to $g0$, and the two
-cyclic generators are $S$ and $ST$. See also [Conrad, *SL₂(Z)*,
+give the classical source. Theorem 3.5(1) is stated for finite-index
+subgroups; for an arbitrary subgroup the same presentation follows by
+taking coinvariants of the universal presentation of Proposition 3.4.
+This formalization uses integral trivial coefficients, the orientation
+from $g\infty$ to $g0$, and the cyclic generators $S$ and $ST$.
+See also [Conrad, *SL₂(Z)*,
 Theorem C.1](https://kconrad.math.uconn.edu/blurbs/grouptheory/SL%282%2CZ%29.pdf#page=18)
 for the free-product presentation.
 
 This is a Foundation formalization, not a new mathematical result. It
 does not claim higher-weight coefficient systems, Hecke operators,
-modularity, or an elliptic-curve L-function theorem. It complements the
-cusp-orbit classification and widths in #1010; its imports use Mathlib
-directly and do not depend on that Draft. The modular-symbol boundary
-and arithmetic modules are separate, as agreed in the track's #1003.
+modularity, or an elliptic-curve L-function theorem. The integral representative formula
+`maninCuspAt_integral_val` uses the same real matrix action as the
+[cusp classification and width module](https://github.com/tomato414941/truth-mines/blob/main/TruthMines/Core/NumberTheory/EllipticArithmetic/ModularCurves/Gamma0Cusps.lean).
+For a positive Hecke level, its `gamma0CuspOrbitOfPoint` sends these
+individual endpoints to the actual Gamma0 cusp orbits. The modular-symbol
+boundary and arithmetic modules remain separate, as agreed in #1003.

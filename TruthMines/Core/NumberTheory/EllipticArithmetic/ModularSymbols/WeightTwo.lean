@@ -69,11 +69,28 @@ private theorem cuspDegree_invariant (a : P) (x : CuspDivisors) :
     rw [map_mul]
     rfl
 
+/-- On underlying divisors the degree-zero action is pushforward of cusp points. -/
+theorem cuspDegreeZeroRep_val (Γ : Subgroup P) (a : Γ) (x : CuspDegreeZero) :
+    (cuspDegreeZeroRep Γ a x).val =
+      Finsupp.lmapDomain ℤ ℤ (maninCuspTranslate a.val) x.val := by
+  change cuspDivisorRep a.val x.val = _
+  have h : cuspDivisorRep a.val = Finsupp.lmapDomain ℤ ℤ (maninCuspTranslate a.val) := by
+    apply Finsupp.lhom_ext
+    intro y n
+    simp [cuspDivisorRep_single]
+  rw [h]
+
 /-- The cusp divisor [x] - [∞]. -/
 @[no_expose] def cuspDivisorFromInfty (x : ManinCusps) : CuspDegreeZero :=
   ⟨Finsupp.single x 1 - Finsupp.single (maninCuspAt 1) 1, by
     change cuspDegree _ = 0
     simp [cuspDegree, Finsupp.linearCombination_single]⟩
+
+/-- The underlying integral divisor of a normalized cusp divisor. -/
+theorem cuspDivisorFromInfty_val (x : ManinCusps) :
+    (cuspDivisorFromInfty x).val = Finsupp.single x 1 - Finsupp.single (maninCuspAt 1) 1 := by
+  unfold cuspDivisorFromInfty
+  rfl
 
 private theorem normalizedDiv_base : cuspDivisorFromInfty (maninCuspAt 1) = 0 := by
   apply Subtype.ext
@@ -146,7 +163,8 @@ private theorem maninRel_zero (Γ : Subgroup P) {v : ManinEdgeDivisors} (hv : v 
     (maninRelationSpan Γ).mkQ v = 0 :=
   (Submodule.Quotient.mk_eq_zero _).mpr (Submodule.subset_span hv)
 
-private theorem maninEdge_conditions (Γ : Subgroup P) :
+/-- Manin generators satisfy the two cyclic relations and left subgroup invariance. -/
+theorem maninEdge_conditions (Γ : Subgroup P) :
     ManinConditions (maninEdge Γ) ∧ ∀ a : Γ, ∀ g, maninEdge Γ (a.val*g) = maninEdge Γ g := by
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · intro g
