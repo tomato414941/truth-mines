@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.MetricVoting.ThreeTypes.Ballots
+import TruthMines.MetricVoting.ThreeTypes.Types
 import TruthMines.MetricVoting.SingletonWitness
 import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Data.Fintype.EquivFin
@@ -47,10 +48,10 @@ private theorem lists (top : ∀ i j, X i ≠ j → S i (X i) < S i j) :
     exact (lt _ _ _ (top i j h)).not_gt
   simp [compress,hn]
 
-private theorem column (h : Attainable D) {P : I → C → ℕ} (hP : Valid P)
+private theorem column (h : Equidistant D) {P : I → C → ℕ} (hP : Valid P)
     (hw : ∀ i, 0 ≤ w i) (ha : ∀ i, 0 ≤ a i) :
-    ∃ j, ∑ i, a i * ∑ k, w k * gap (max D 0) (P i) k j ≤ 0 := by
-  refine real_weights (fun i j => ∑ k, w k * gap (max D 0) (P i) k j) ?_ a ha
+    ∃ j, ∑ i, a i * ∑ k, w k * gap (max D 2) (P i) k j ≤ 0 := by
+  refine real_weights (fun i j => ∑ k, w k * gap (max D 2) (P i) k j) ?_ a ha
   intro n
   let Q (v : Σ i, Fin (n i)) := P v.1
   have hQ : Valid Q := fun v => hP v.1
@@ -60,10 +61,20 @@ private theorem column (h : Attainable D) {P : I → C → ℕ} (hP : Valid P)
       obtain ⟨v,_,rfl⟩ := mem_image.mp hr
       exact mem_image_of_mem P (mem_univ v.1)
     exact (card_le_card sub).trans (card_image_le.trans (by simp [I]))
-  obtain ⟨j,hj⟩ := profile_test (D:=D) w hw Q hQ (by
+  obtain ⟨j,hj⟩ := profile_test (D:=max D 2) w hw Q hQ (by
     intro hn
-    obtain ⟨p,hp⟩ := h C _ Q hQ small
-    exact ⟨p,fun d hd _ => hp d hd⟩)
+    have nn (d : MetricSpace ((Σ i, Fin (n i)) ⊕ C)) (a : C) : 0 ≤ cost d a := by
+      let : MetricSpace ((Σ i, Fin (n i)) ⊕ C) := d
+      exact sum_nonneg fun _ _ => dist_nonneg
+    rcases small.eq_or_lt with he|hl
+    · obtain ⟨p,hp⟩ := h C _ Q hQ he
+      exact ⟨p,fun d hd e a => (hp d hd e a).trans
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) (nn d a))⟩
+    obtain ⟨p,hp⟩ := two_rankings hQ (Nat.le_of_lt_succ hl)
+    exact ⟨p,fun d hd _ a => (hp d.toPseudoMetricSpace
+      (fun i j k e => (hd i j k e).le) a).trans
+        (mul_le_mul_of_nonneg_right (le_max_right _ _) (nn d a))⟩)
+  rw [max_eq_left (show 0 ≤ max D 2 from le_trans (by norm_num) (le_max_right _ _))] at hj
   exact ⟨j,by simpa only [Q,Fintype.sum_sigma,sum_const,card_univ,
     Fintype.card_fin,nsmul_eq_mul] using hj⟩
 
@@ -89,16 +100,16 @@ private theorem on_list {R : C → ℕ} {f : C → ℝ} {i : C}
   rw [e]
   linarith only [mul_le_mul_of_nonneg_left (mark_mono (lt k j)) (hw k)]
 
-theorem required (h : Attainable D) (hw : ∀ k, 0 ≤ w k) (tot : ∑ k, w k = 1)
+theorem required (h : Equidistant D) (hw : ∀ k, 0 ≤ w k) (tot : ∑ k, w k = 1)
     (ha : ∀ i, 0 ≤ a i) (hs : ∑ i, a i = 1)
     (top : ∀ i j, X i ≠ j → S i (X i) < S i j) :
-    ∃ j, 2*(∑ i, a i * tally w (S i) j) ≤ (max D 0 - 1)*(1-∑ i, a i*w (X i)) := by
+    ∃ j, 2*(∑ i, a i * tally w (S i) j) ≤ (max D 2 - 1)*(1-∑ i, a i*w (X i)) := by
   obtain ⟨P,hP,ht,hlt⟩ := lists top
   obtain ⟨j,hj⟩ := column h hP hw ha
   refine ⟨j,?_⟩
   have H := (sum_le_sum (s:=univ) (fun i _ => mul_le_mul_of_nonneg_left
-    (on_list (D:=max D 0) hw tot (hP i).1 (ht i) (hlt i) j) (ha i))).trans hj
-  simp only [mul_add,mul_left_comm (a _) (2:ℝ),mul_left_comm (a _) (1-max D 0),
+    (on_list (D:=max D 2) hw tot (hP i).1 (ht i) (hlt i) j) (ha i))).trans hj
+  simp only [mul_add,mul_left_comm (a _) (2:ℝ),mul_left_comm (a _) (1-max D 2),
     sum_add_distrib,← mul_sum] at H
   have e : ∑ i, a i * (1-w (X i)) = 1 - ∑ i, a i*w (X i) := by
     simp [mul_sub,sum_sub_distrib,hs]

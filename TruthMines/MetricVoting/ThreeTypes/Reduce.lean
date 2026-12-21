@@ -21,10 +21,7 @@ private theorem undominated (hc : Certificate) (hf : TwoLevel.Family 0 (1+2*L))
     (inj : ∀ i, Function.Injective (P i)) (split : ∀ i j, i ≠ j → ∃ v, P v i < P v j)
     (ha : ∀ i, 0 ≤ a i) (hs : ∑ i, a i = 1) :
     ∃ p, Good P a L p := by
-  have he (v : I) : ∃ i, ∀ j, P v i ≤ P v j := by
-    obtain ⟨i,_,h⟩ := univ.exists_min_image (P v) univ_nonempty
-    exact ⟨i,fun j => h j (mem_univ _)⟩
-  choose X top using he
+  obtain ⟨X,top⟩ := minima P
   have half : 1/2 ≤ L := le_trans (by norm_num [ref]) hL
   by_cases pos : ∀ i, 0 < a i
   · by_cases hi : Function.Injective X

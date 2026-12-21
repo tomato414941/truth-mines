@@ -63,8 +63,8 @@ private theorem trailing (acc : Accurate p t ε) (j : J) :
     congrArg (fun q : ℝ => q*v) he,congrArg (fun q : ℝ => q*v*ε) s.total,
     congrArg (fun q : ℝ => q*mark (¬(t j).early)) s.gap,s.T]
 
-theorem finite (h : Attainable R) (he : 0 < ε) :
-    2*(M-2*v*ε) ≤ (max R 0 - 1)*(1-a*x-b*y-c*z) := by
+theorem finite (h : Equidistant R) (he : 0 < ε) :
+    2*(M-2*v*ε) ≤ (max R 2 - 1)*(1-a*x-b*y-c*z) := by
   obtain ⟨J,inst,p,t,acc⟩ := tail s.toLayout he
   let freq : Vec := ![a,b,c]
   have nn (i : I) : 0 ≤ freq i := by
@@ -88,9 +88,9 @@ theorem finite (h : Attainable R) (he : 0 < ε) :
   rw [top] at hj
   exact le_trans (mul_le_mul_of_nonneg_left low (by norm_num)) hj
 
-theorem force (h : Attainable R) : 2*M ≤ (max R 0 - 1)*(1-a*x-b*y-c*z) := by
+theorem force (h : Equidistant R) : 2*M ≤ (max R 2 - 1)*(1-a*x-b*y-c*z) := by
   by_contra! hlt
-  let E := 2*M - (max R 0 - 1)*(1-a*x-b*y-c*z)
+  let E := 2*M - (max R 2 - 1)*(1-a*x-b*y-c*z)
   have pos : 0 < E := sub_pos.mpr hlt
   have den : 0 < 8*v := mul_pos (by norm_num) s.vp
   have hn := s.finite h (div_pos pos den)

@@ -16,6 +16,12 @@ open scoped Classical
 variable {C : Type} [Fintype C] {P : I → C → ℕ} {a : Vec} {L : ℝ} {X : I → C}
   {i j k : I}
 
+theorem minima [Nonempty C] (P : I → C → ℕ) : ∃ X : I → C, ∀ v j, P v (X v) ≤ P v j := by
+  have he (v : I) : ∃ i, ∀ j, P v i ≤ P v j := by
+    obtain ⟨i,_,h⟩ := univ.exists_min_image (P v) univ_nonempty
+    exact ⟨i,fun j => h j (mem_univ _)⟩
+  exact Classical.axiomOfChoice he
+
 private theorem quadratic {u s q : ℝ} (hu : 0 ≤ u) (hs : 0 ≤ s)
     (le : s ≤ q) (hl : 1/2 ≤ L) :
     2*u*s * (1-q) ≤ L*u := by

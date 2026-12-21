@@ -65,30 +65,30 @@ theorem Region.plan (h : Region x y z) (p : Point x y z v 0 a b c)
   exact ⟨k,g,D,r,layout,p.zp.le.trans (p.zy.trans p.yx),p.zp.le.trans p.zy,
     p.zp.le,vp,p.total,gap,X,Y,cut,tail_identity vp p.total abc eq X Y cut gap goal⟩
 
-theorem Region.force (h : Region x y z) (p : Point x y z v 0 a b c) (att : Attainable R) :
-    1-x^2-y^2-z^2 ≤ (max R 0-1)*(1-z-(x-z)*a-(y-z)*b) := by
+theorem Region.force (h : Region x y z) (p : Point x y z v 0 a b c) (att : Equidistant R) :
+    1-x^2-y^2-z^2 ≤ (max R 2-1)*(1-z-(x-z)*a-(y-z)*b) := by
   obtain ⟨_,_,_,_,s⟩ := h.plan p (show 2*((1-x^2-y^2-z^2)/2)=_ by ring)
   linarith only [s.force att]
 
-theorem strict_lower (att : Attainable R) : 2.11263537 < R := by
+theorem strict_lower (att : Equidistant R) : 2.11263537 < R := by
   have w : TwoLevel.Weights 0.210942 0.201474 0.120847 0.466737 0 :=
     ⟨le_rfl,by norm_num,by norm_num,by norm_num,by norm_num,by norm_num,by norm_num⟩
   have h : Region 0.210942 0.201474 0.120847 := by constructor <;> norm_num
   obtain ⟨a,b,c,p⟩ := w.point
-  have he : 2.11263537 < max R 0 := by
+  have he : 2.11263537 < max R 2 := by
     apply lt_of_mul_lt_mul_right _ p.denom.le
     linarith only [p.ea,p.eb,h.force p att]
   rcases lt_max_iff.mp he with h|h
   · exact h
   norm_num at h
 
-theorem necessary (h : Attainable R) : TwoLevel.Family 0 R := by
+theorem necessary (h : Equidistant R) : TwoLevel.Family 0 R := by
   have lb := strict_lower h
   intro x y z v a b c hv hz hu hy hx ht _ _ _ _ _ _ ha hb hc
   have p : Point x y z v 0 a b c := ⟨⟨le_rfl,hu,hv,hz,hy,hx,ht⟩,ha,hb,hc⟩
   suffices 1-x^2-y^2-z^2 ≤ (R-1)*(1-z-(x-z)*a-(y-z)*b) by linarith
   rcases le_or_gt (1-x^2-y^2-z^2) (1.11263537*(1-z-(x-z)*a-(y-z)*b)) with le|gt
   · exact le.trans (mul_le_mul_of_nonneg_right (by linarith only [lb]) p.denom.le)
-  simpa only [max_eq_left (show 0 ≤ R by linarith only [lb])] using (localize p gt).force p h
+  simpa only [max_eq_left (show 2 ≤ R by linarith only [lb])] using (localize p gt).force p h
 
 end TruthMines.MetricVoting.ThreeTypes

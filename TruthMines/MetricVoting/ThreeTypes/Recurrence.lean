@@ -8,8 +8,8 @@ import Mathlib.Tactic.Ring
 /-!
 # From bounds at the end of each atom to an integrated prefix bound
 
-For a prefix of mass h and cost J, the quantity
-(J − mh − κh² − E) / √h increases between successive endpoints.
+For a prefix of mass h and cost J, propagate a nonpositive lower bound
+for (J − mh − κh² − E) / √h between successive endpoints.
 We compare the full prefix with its initial quarter, allowing a cut
 inside an atom. This keeps the error linear in E.
 -/
