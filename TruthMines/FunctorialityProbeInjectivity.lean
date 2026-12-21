@@ -1,4 +1,8 @@
 module
 
 public import TruthMines.FunctorialityProbeInjectivity.Defs
+public import TruthMines.FunctorialityProbeInjectivity.PolynomialLog
+public import TruthMines.FunctorialityProbeInjectivity.CrossFieldRealization
+public import TruthMines.FunctorialityProbeInjectivity.SchwarzReflection
+public import TruthMines.FunctorialityProbeInjectivity.CubicDirichletWitness
 public import TruthMines.FunctorialityProbeInjectivity.Main
