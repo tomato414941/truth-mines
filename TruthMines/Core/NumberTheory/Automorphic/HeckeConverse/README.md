@@ -39,7 +39,7 @@ finite rectangle shift from Cauchy's theorem, and the assembly from
 the two generator laws and cusp decay are proved. `Contour.lean` proves
 `mellinInv_line_shift`, the unregularized line shift using only strip
 boundedness and endpoint vertical integrability, by Gaussian damping and
-dominated convergence. These are not a proof of the full converse.
+dominated convergence. `Fourier.lean` proves local holomorphy, translation invariance, and cusp decay of the actual Fourier candidate. `Gamma.lean` proves an integrable vertical majorant without Stirling. `RightLine.lean` establishes termwise inverse Mellin transformation of the gamma times Dirichlet series on an absolutely convergent line. These results do not yet prove the full converse.
 
 **References.** Keith Conrad, [*Modular Forms*, §9](https://ctnt-summer.math.uconn.edu/wp-content/uploads/sites/1632/2016/02/CTNTmodularforms.pdf#page=36);
 [Stanford converse-theorem seminar, lecture 1](https://math.stanford.edu/~conrad/conversesem/Notes/L1.pdf).
