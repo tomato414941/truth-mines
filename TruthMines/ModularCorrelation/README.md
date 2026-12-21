@@ -7,7 +7,7 @@ $$
  D=(p-1)d,\qquad L=2(16mD)^2,\qquad
  \epsilon=(m-1)(31/32)^{\lfloor n/L\rfloor}.
 $$
-The two bounds targeted in this draft are
+We prove the two inequalities
 $$
  \begin{aligned}
  m\Pr[g(P(x))=R]&\le1+\epsilon,\\
@@ -19,13 +19,15 @@ $$
  \left|\mathbb E (-1)^{P(x)}\exp(2\pi\mathrm i |x|/m)\right|
  \le (m-1)(31/32)^{\lfloor n/(512m^2 d^2)\rfloor}.
 $$
-There is no symmetry or sparsity condition on $P$.
+There is no symmetry or sparsity condition on $P$. For $m=3$ the block length is $4608d^2$.
 
 ## Context
 
-For $m=3$ this is the correlation problem described in [Ivanov, Pavlovic and Viola, §§1.2–1.3](https://arxiv.org/pdf/2311.09370#page=3). At growing degree it gives exponential decay with $d^2$ in the denominator of the exponent. In particular it applies at every fixed power of $\log n$. The earlier coprime-modulus exponential sum estimates have exponential dependence on degree in that denominator. The small-correlation estimate of order $d/\sqrt n$ alone does not give exponential decay. We do not identify the exact maximizer in their Conjecture 2.
+The main new case is **unrestricted polynomials over the binary field against the ternary weight character**. [Ivanov, Pavlovic and Viola, §7 immediately before Theorem 42](https://arxiv.org/pdf/2311.09370#page=35) point out the longstanding problem of obtaining exponential decay at logarithmic degree. Their Theorem 42 gives the quadratic degree dependence in the exponent for **symmetric** binary polynomials, with a prefactor $2md$. Our bound gives this dependence for all binary polynomials, including at every fixed power of $\log n$, with a prefactor independent of the degree. We do not determine the exact maximizer in their Conjecture 2. For the unrestricted comparison see [their §§1.2–1.3](https://arxiv.org/pdf/2311.09370#page=3). The classical exponential sum estimate against the ternary character has $4^d$ in the denominator of the exponent. The estimate of order $d/\sqrt n$ alone does not give exponential decay.
 
-Our proof builds on the basis rewriting method of [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola, §2 and Theorem 3.3](https://arxiv.org/pdf/2609.28839#page=4) for the XOR of versatile functions. For the modular problem a block does not split into two halves interpolated by the same Hamming ball. We use a common **partial** list of monomials independent on each of the $m$ residue classes, with enough room inside that list for multiplication. The prefix condition below gives that list. We can complete the basis arbitrarily. A second change is to measure room by two constraints rather than degree alone. A predictor for the whole residue then lets us retain only one of $m$ labels on a selected block.
+Our proof builds on the basis rewriting method of [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola, §2 and Theorem 3.3](https://arxiv.org/pdf/2609.28839#page=4) for the XOR of versatile functions. **The case $m=2$ is already covered** by [their Lemma 3.2 and Corollary 3.4](https://arxiv.org/pdf/2609.28839#page=8) for arbitrary Boolean tables of one polynomial over a finite field of odd characteristic. Their version has better constants in that case.
+
+For the ternary problem the block does not split into two halves interpolated by the same Hamming ball. In fact the three residue classes cannot even have equal size. We use a common **partial** list of monomials independent on each of the $m$ residue classes, with enough room inside that list for multiplication. The prefix condition below gives that list. We can complete the basis arbitrarily. A second change is to measure room by two constraints. A predictor for the whole residue then lets us retain only one of $m$ labels on a selected block.
 
 The theorem concerns one polynomial over a field. It does not settle the composite-modulus circuit problem or make any assertion for a polynomial over a composite residue ring.
 
@@ -51,9 +53,11 @@ $$
 $$
 where $c$ are the original coefficients. For fixed $S$ these sums are zero for all $m$-sets outside $S$. At least $m+1$ coordinates are available. By exchanging one coordinate all the entries in the sum are equal. Since $m\ne0$ in $K$ they are zero. This eliminates the top degree. Apply induction to the lower degree on all $t$ variables.
 
-Now suppose there is a nonzero dependence on one residue class. Of the nonzero coefficients of highest degree $a$ choose $A$ minimizing the sum of its coordinate indices. Think of $A$ as a string of ones and zeros. Pair each one to an unused earlier zero when possible. At most $e(A)$ ones remain unpaired, as follows by tracking the largest prefix excess. Equivalently, one can erase an adjacent zero followed by a one repeatedly. Such erasure cannot increase the maximum prefix excess, and if no erasure is possible the ones are an initial segment.
+Now suppose there is a nonzero dependence on one residue class. Of the nonzero coefficients of highest degree $a$ choose $A$ minimizing the sum of its coordinate indices. Think of $A$ as a string of ones and zeros in the remaining coordinates.
 
-While $a>b$, take such a pair $j<i$, with $i\in A$ and $j\notin A$. Subtract the restriction with $x_i=0,x_j=1$ from the restriction with $x_i=1,x_j=0$. This preserves vanishing with the target residue decreased by one. The degree goes down by at least one and the coefficient at $A\setminus\{i\}$ is still $c_A\ne0$, since the exchanged set has smaller index sum. The new set again minimizes the index sum at top degree. Indeed a nonzero new coefficient of size $a-1$ comes from adding either $i$ or $j$ to its index set. The chosen set continues to have excess at most $b$ in the remaining coordinates.
+While $a>b$, there is a zero at $j$ with a later one. Otherwise the ones form an initial segment, contradicting $e(A)\le b$. Choose $i$ to be the **first remaining one after** $j$. Removing this pair cannot increase the maximum prefix excess. Prefixes ending before $j$ or after the pair see no change, and the intervening positions are all zeros, so no new maximum arises there. An arbitrary later one need not work.
+
+Subtract the restriction with $x_i=0,x_j=1$ from the restriction with $x_i=1,x_j=0$. This preserves vanishing with the target residue decreased by one. The degree goes down by at least one and the coefficient at $A\setminus\{i\}$ is still $c_A\ne0$, since the exchanged set has smaller index sum. The new set again minimizes the index sum at top degree. Indeed a nonzero new coefficient of size $a-1$ comes from adding either $i$ or $j$ to its index set. The chosen set continues to have excess at most $b$ in the remaining coordinates.
 
 After these steps the residual degree is at most $b$ and at least $L-2M=8mD\ge m(b+1)$ coordinates remain. This contradicts the first part and proves independence.
 
@@ -85,7 +89,7 @@ After the multiplication each resulting term has score at least $w-2s$, with an 
 
 ## 3. Rewriting the products
 
-Partition the inputs into $k=\lfloor n/L\rfloor$ full blocks and fix all remaining bits. Write $H=g(P(x))$ with the weight contribution of the fixed bits subtracted modulo $m$. Each indicator $1_{\{H=a\}}$ is a polynomial over $K$ of degree at most $D$ in the free bits. This follows by interpolating a table of the single value $P(x)$ with a polynomial of degree at most $p-1$.
+Partition the inputs into $k=\lfloor n/L\rfloor$ full blocks and fix all remaining bits. Write $H=g(P(x))$ with the weight contribution of the fixed bits subtracted modulo $m$. Each indicator $1_{\{H=a\}}$ is a polynomial over $K$ of degree at most $D$ in the free bits. If the fixed support has size $t$, sum $1-(P-c)^{p-1}$ over $c\in K$ with $g(c)=a+t\bmod m$. Each original variable reads a block bit or a constant. Substitution and reduction of positive powers of Boolean bits to first powers cannot increase the degree.
 
 Work on the agreement set $E$ where $H$ equals the sum of the block residues. Take all products of the block bases. Retain the product when all blocks are high, or when the **first** low label is plain. These products span every function on $E$.
 
@@ -100,7 +104,7 @@ Among products with some low label the fraction retained is exactly $1/m$. The a
 $$
  m |E|\le 2^{kL}(1+(m-1)(31/32)^k).
 $$
-Summing over the fixed bits proves the prediction inequality.
+Summing over all assignments of the fixed bits proves the prediction inequality. This includes $k=0$, when every product is retained and the bound is the trivial one.
 
 ## 4. From agreement to correlation
 
@@ -109,3 +113,12 @@ $$
  \sum_{a,j}(c_a-c_{aj})=m\sum_a c_a-2^n \le 2^n\epsilon.
 $$
 This proves the second bound.
+
+## Lean guide
+
+[Main.lean](Main.lean) states the results using unnormalized counts and sums, with all $2^n$ supports present once. [Defs.lean](Defs.lean) defines these statistics. The two general theorems are `residue_prediction` and `modular_correlation`. The character specialization `binary_character` takes a nontrivial $m$-th root of unity.
+
+- [Independent.lean](Independent.lean) proves simultaneous independence by combining [the short-degree argument](Short.lean), [pair differences](Pair.lean) and [prefix control](Walk.lean).
+- [Band.lean](Band.lean), [Room.lean](Room.lean) and [Fraction.lean](Fraction.lean) give the count and margin estimates. [Block.lean](Block.lean) extends the partial family to a basis.
+- [Expansion.lean](Expansion.lean), [Identity.lean](Identity.lean) and [Span.lean](Span.lean) prove the agreement bound assuming only low-degree representations of the residue indicators on the agreement set.
+- [Restriction.lean](Restriction.lean), [Interpolation.lean](Interpolation.lean), [Packing.lean](Packing.lean) and [Prediction.lean](Prediction.lean) supply this hypothesis from an ordinary multivariate polynomial, including the fixed bits. [Correlation.lean](Correlation.lean) carries out the final maximization and subtraction.
