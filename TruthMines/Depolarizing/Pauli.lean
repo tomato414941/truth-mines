@@ -48,19 +48,19 @@ theorem local_basis (i j k l : Bit) :
 
 variable {ι : Type*} [Fintype ι]
 
-def pauli (P : Word ι) : Block ι := Core.productOperator (fun a => letter (P a))
+def pauli (P : Word ι) : Block ι := Matrix.of fun i j => ∏ a, letter (P a) (i a) (j a)
 
 @[simp] theorem pauli_star (P : Word ι) : (pauli P)ᴴ = pauli P := by
-  have h (a : Letter) : (letter a)ᴴ = letter a := Core.pauliMatrix_conjTranspose a
-  simp [pauli, Core.productOperator_conjTranspose, h]
+  ext i j
+  simp [pauli, star_prod, letter_star]
 
 variable [DecidableEq ι]
 
 theorem pauli_mul (P Q : Word ι) (i j : Bits ι) :
     (pauli P * pauli Q) i j =
       ∏ a, ∑ k, letter (P a) (i a) k * letter (Q a) k (j a) := by
-  unfold pauli
-  rw [Core.productOperator_mul] <;> rfl
+  rw [Fintype.prod_sum (κ := fun _ => Bit)]
+  simp [Matrix.mul_apply, pauli, Finset.prod_mul_distrib]
 
 @[simp] theorem pauli_sq (P : Word ι) : pauli P * pauli P = 1 := by
   ext i j
@@ -77,7 +77,7 @@ def dual (P : Word ι) (k l : Bits ι) := ∏ a, star (letter (P a) (k a) (l a))
 theorem basis_resolution (i j k l : Bits ι) :
     (∑ P : Word ι, dual P k l * pauli P i j) =
     (if k = i then 1 else 0 : ℂ) * (if l = j then 1 else 0) := by
-  simp only [dual, pauli, Core.productOperator_apply, ← Finset.prod_mul_distrib]
+  simp only [dual, pauli, Matrix.of_apply, ← Finset.prod_mul_distrib]
   rw [← Fintype.prod_sum (κ := fun _ => Letter)
     (fun a P => star (letter P (k a) (l a)) / 2 * letter P (i a) (j a))]
   simp only [local_basis, Finset.prod_mul_distrib, Fintype.prod_boole, funext_iff]

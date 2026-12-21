@@ -48,19 +48,25 @@ theorem pauli_cycle (a : Axis) : pauli a * pauli a.succ = I • pauli a.pred := 
 abbrev Chain (n : ℕ) := Op (Fin n → Fin 2)
 
 def word (n : ℕ) (f : ℕ → Op (Fin 2)) : Chain n :=
-  Core.productOperator (fun i : Fin n => f i)
+  Matrix.of fun s t => ∏ i : Fin n, f i (s i) (t i)
 
 theorem word_mul (n : ℕ) (f g : ℕ → Op (Fin 2)) :
-    word n f * word n g = word n (fun i => f i * g i) :=
-  Core.productOperator_mul _ _
+    word n f * word n g = word n (fun i => f i * g i) := by
+  ext s t
+  simp only [word, Matrix.mul_apply, Matrix.of_apply, ← prod_mul_distrib]
+  exact (Fintype.prod_sum (κ := fun _ => Fin 2) (fun i : Fin n => fun j =>
+    f i (s i) j * g i j (t i))).symm
 
 theorem word_adj (n : ℕ) (f : ℕ → Op (Fin 2)) :
-    (word n f)ᴴ = word n (fun i => (f i)ᴴ) :=
-  Core.productOperator_conjTranspose _
+    (word n f)ᴴ = word n (fun i => (f i)ᴴ) := by
+  ext s t
+  simp [word]
 
 theorem word_trace (n : ℕ) (f : ℕ → Op (Fin 2)) :
-    (word n f).trace = ∏ i : Fin n, (f i).trace :=
-  Core.productOperator_trace _
+    (word n f).trace = ∏ i : Fin n, (f i).trace := by
+  simp only [word, Matrix.trace, diag_apply, of_apply]
+  exact (Fintype.prod_sum (κ := fun _ => Fin 2)
+    (fun i : Fin n => fun j => f i j j)).symm
 
 theorem word_orth {n i : ℕ} (hi : i < n) {f g : ℕ → Op (Fin 2)}
     (ht : ((f i)ᴴ * g i).trace = 0) : pair (word n f) (word n g) = 0 := by
@@ -68,8 +74,9 @@ theorem word_orth {n i : ℕ} (hi : i < n) {f g : ℕ → Op (Fin 2)}
   rw [word_adj, word_mul, word_trace, prod_eq_zero (mem_univ (⟨i,hi⟩ : Fin n)) ht]
   simp
 
-theorem word_one (n : ℕ) : word n (fun _ => 1) = 1 :=
-  Core.productOperator_one
+theorem word_one (n : ℕ) : word n (fun _ => 1) = 1 := by
+  ext s t
+  simp [word, Matrix.one_apply, prod_boole, funext_iff]
 
 def letter (a : Axis) (i j : ℕ) : Op (Fin 2) := if j = i then pauli a else 1
 
@@ -103,7 +110,7 @@ theorem spin_cycle (a : Axis) (hi : i < n) :
     spin n a i * spin n a.succ i = I • spin n a.pred i := by
   rw [spin, spin, spin, word_mul]
   ext s t
-  simp only [word, Core.productOperator_apply, Matrix.smul_apply, smul_eq_mul]
+  simp only [word, of_apply, Matrix.smul_apply, smul_eq_mul]
   let k : Fin n := ⟨i,hi⟩
   rw [← mul_prod_erase _ _ (mem_univ k), ← mul_prod_erase _ (fun j : Fin n =>
     letter a.pred i j (s j) (t j)) (mem_univ k)]

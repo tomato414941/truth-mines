@@ -67,7 +67,9 @@ theorem dep_pair {e B : ℝ} (hb : B*(1-4*e/3) = 1) (P Q : Word ι) :
 
 omit [DecidableEq ι] in
 theorem zero_pauli : pauli (0 : Word ι) = 1 := by
-  simp [pauli, letter, Core.pauliMatrix_zero, Core.productOperator_one]
+  ext i j
+  simp only [pauli, Matrix.of_apply, Pi.zero_apply, letter, Core.pauliMatrix_zero,
+    Matrix.one_apply, Fintype.prod_boole, funext_iff]
 
 theorem dep_pauli {e B : ℝ} (hb : B*(1-4*e/3) = 1) (P : Word ι) :
     dep ι e (pauli P) = (eigenvalue e P:ℂ) • pauli P := by
