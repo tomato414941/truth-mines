@@ -62,7 +62,11 @@ periodic smooth forms descend, and the pullback is faithful.
 these covering coordinates and its closed-modulo-exact cohomology.
 The theorem `torusDeRhamEquiv` says that, in every degree, each class
 on a compact torus has a unique translation-invariant representative.
-Its complex-linear map sends the constant alternating covector to
+The theorem `torusDeRham_unique_translationInvariant` states this using
+the actual manifold pullback by every quotient translation; those
+translations have identity derivative in the covering atlas.
+`mem_torusExactForms_succ_iff` identifies exactness with existence of
+a smooth primitive. The complex-linear map sends the constant alternating covector to
 the class of the corresponding descended form. The proof averages
 along an integral period basis and explicitly constructs a smooth
 primitive for the difference. No polarization is needed.

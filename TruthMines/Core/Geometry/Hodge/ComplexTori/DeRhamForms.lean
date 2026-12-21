@@ -250,6 +250,54 @@ public theorem lift_sub (a b : TorusSmoothForm L k) : (a - b).lift = a.lift - b.
 public theorem lift_smul (c : ℂ) (a : TorusSmoothForm L k) : (c • a).lift = c • a.lift :=
   (liftLinear (L := L) (k := k)).map_smul c a
 
+/-- Invariance under the manifold pullback by every right translation of the quotient. -/
+public def IsTranslationInvariant (a : TorusSmoothForm L k) : Prop :=
+  let _ := torusChartedSpace L
+  ∀ t q : ComplexTorus L,
+    ((a.coeff (q + t)).compContinuousLinearMap
+      (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (fun y : ComplexTorus L => y + t) q) :
+        (TorusTangent L q) [⋀^Fin k]→L[ℝ] ℂ) = a.coeff q
+
+/-- Genuine translation invariance is exactly constancy in the flat covering
+coordinates of the native tangent spaces. -/
+public theorem isTranslationInvariant_iff_constant (a : TorusSmoothForm L k) :
+    a.IsTranslationInvariant ↔ ∃ c : V [⋀^Fin k]→L[ℝ] ℂ, a.lift = fun _ => c := by
+  let _ := torusChartedSpace L
+  let C (q : ComplexTorus L) : V [⋀^Fin k]→L[ℝ] ℂ := a.coeff q
+  let p := QuotientAddGroup.mk' L.toAddSubgroup
+  have hcoord (t q : ComplexTorus L) :
+      ((a.coeff (q + t)).compContinuousLinearMap
+        (mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (fun y : ComplexTorus L => y + t) q) :
+          V [⋀^Fin k]→L[ℝ] ℂ) = C (q + t) := by
+    rw [torus_mfderiv_rightTranslation L t q]
+    ext m
+    rfl
+  have hcoeff : a.IsTranslationInvariant ↔ ∀ t q, C (q + t) = C q := by
+    constructor
+    · intro h t q
+      exact (hcoord t q).symm.trans (h t q)
+    · intro h t q
+      exact (hcoord t q).trans (h t q)
+  rw [hcoeff]
+  constructor
+  · intro h
+    refine ⟨a.lift 0, funext fun x => ?_⟩
+    have he := h (p x) (p 0)
+    rw [_root_.map_zero, zero_add] at he
+    calc
+      a.lift x = C (p x) := lift_apply a x
+      _ = C 0 := he
+      _ = C (p 0) := congrArg C (_root_.map_zero p).symm
+      _ = a.lift 0 := (lift_apply a 0).symm
+  · rintro ⟨c, hc⟩ t q
+    obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective q
+    obtain ⟨y, rfl⟩ := QuotientAddGroup.mk_surjective t
+    have hC (z : V) : C (p z) = c :=
+      (lift_apply a z).symm.trans (congrFun hc z)
+    change C (p x + p y) = C (p x)
+    rw [← _root_.map_add]
+    exact (hC (x+y)).trans (hC x).symm
+
 end TorusSmoothForm
 end
 end TruthMines.Core.Geometry.Hodge

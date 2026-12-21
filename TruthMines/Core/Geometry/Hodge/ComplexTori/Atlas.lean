@@ -238,18 +238,19 @@ public theorem torus_contDiff_of_continuous_lift {K : Submodule ℤ W} [Discrete
     exact (hlift y).trans ((congrFun he _).symm.trans (e.left_inv hy)).symm
   exact hd.contDiffAt (hU.mem_nhds hx)
 
-/-- A map of actual torus quotients induced by an analytic lift is analytic. -/
-public theorem torus_contMDiff_of_analytic_lift (L : Submodule ℤ V) (K : Submodule ℤ W)
+omit [NormedSpace ℂ V] [NormedSpace ℂ W] in
+private theorem torus_contMDiff_of_contDiff_lift (𝕜 : Type*) [NontriviallyNormedField 𝕜]
+    [NormedSpace 𝕜 V] [NormedSpace 𝕜 W] (r : ℕ∞ω) (L : Submodule ℤ V) (K : Submodule ℤ W)
     [DiscreteTopology L] [DiscreteTopology K]
-    (q : ComplexTorus L → ComplexTorus K) (g : V → W) (hg : ContDiff ℂ ω g)
+    (q : ComplexTorus L → ComplexTorus K) (g : V → W) (hg : ContDiff 𝕜 r g)
     (hq : ∀ x, q (QuotientAddGroup.mk x) = QuotientAddGroup.mk (g x)) :
     let _ := torusChartedSpace L
     let _ := torusChartedSpace K
-    ContMDiff 𝓘(ℂ, V) 𝓘(ℂ, W) ω q := by
+    ContMDiff 𝓘(𝕜, V) 𝓘(𝕜, W) r q := by
   let _ := torusChartedSpace L
   let _ := torusChartedSpace K
-  let _ := torus_isManifold L
-  let _ := torus_isManifold K
+  let _ := torus_isManifold_of_scalar 𝕜 r L
+  let _ := torus_isManifold_of_scalar 𝕜 r K
   have hqcont : Continuous q := by
     apply (QuotientAddGroup.isQuotientMap_mk L.toAddSubgroup).continuous_iff.2
     have heq : q ∘ QuotientAddGroup.mk = (QuotientAddGroup.mk (s := K.toAddSubgroup)) ∘ g :=
@@ -264,7 +265,7 @@ public theorem torus_contMDiff_of_analytic_lift (L : Submodule ℤ V) (K : Submo
   let s := e.target ∩ e.symm ⁻¹' q ⁻¹' e'.source
   simp only [extChartAt, OpenPartialHomeomorph.extend, modelWithCornersSelf_partialEquiv,
     PartialEquiv.trans_refl]
-  change ContDiffOn ℂ ω (e' ∘ q ∘ e.symm) s
+  change ContDiffOn 𝕜 r (e' ∘ q ∘ e.symm) s
   have hs : IsOpen s := e.isOpen_inter_preimage_symm (e'.open_source.preimage hqcont)
   have hcont : ContinuousOn (e' ∘ q ∘ e.symm) s :=
     e'.continuousOn.comp (hqcont.comp_continuousOn (e.symm.continuousOn.mono inter_subset_left))
@@ -284,6 +285,63 @@ public theorem torus_contMDiff_of_analytic_lift (L : Submodule ℤ V) (K : Submo
       (congrFun he' _).symm.trans (e'.left_inv hz.2)
     _ = q (QuotientAddGroup.mk z) := congrArg q (congrFun he z)
     _ = _ := hq z
+
+/-- A map of actual torus quotients induced by an analytic lift is analytic. -/
+public theorem torus_contMDiff_of_analytic_lift (L : Submodule ℤ V) (K : Submodule ℤ W)
+    [DiscreteTopology L] [DiscreteTopology K]
+    (q : ComplexTorus L → ComplexTorus K) (g : V → W) (hg : ContDiff ℂ ω g)
+    (hq : ∀ x, q (QuotientAddGroup.mk x) = QuotientAddGroup.mk (g x)) :
+    let _ := torusChartedSpace L
+    let _ := torusChartedSpace K
+    ContMDiff 𝓘(ℂ, V) 𝓘(ℂ, W) ω q :=
+  torus_contMDiff_of_contDiff_lift ℂ ω L K q g hg hq
+
+omit [NormedSpace ℂ V] in
+/-- Translations of the actual quotient are smooth for its real covering atlas. -/
+public theorem torus_rightTranslation_smooth [NormedSpace ℝ V] (L : Submodule ℤ V)
+    [DiscreteTopology L] (t : ComplexTorus L) :
+    let _ := torusChartedSpace L
+    ContMDiff 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (fun q : ComplexTorus L => q + t) := by
+  obtain ⟨v, rfl⟩ := QuotientAddGroup.mk_surjective t
+  let p := QuotientAddGroup.mk' L.toAddSubgroup
+  apply torus_contMDiff_of_contDiff_lift ℝ ∞ L L _ (fun x : V => x + v)
+  · exact contDiff_id.add contDiff_const
+  · exact fun x => (map_add p x v).symm
+
+omit [NormedSpace ℂ V] in
+/-- The manifold derivative of a quotient translation is the identity in
+the real tangent coordinates supplied by the covering atlas. -/
+public theorem torus_mfderiv_rightTranslation [NormedSpace ℝ V] (L : Submodule ℤ V)
+    [DiscreteTopology L] (t q : ComplexTorus L) :
+    let _ := torusChartedSpace L
+    mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (fun y : ComplexTorus L => y + t) q =
+      ContinuousLinearMap.id ℝ V := by
+  let _ := torusChartedSpace L
+  obtain ⟨v, rfl⟩ := QuotientAddGroup.mk_surjective t
+  obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective q
+  let p := QuotientAddGroup.mk' L.toAddSubgroup
+  let T := fun y : ComplexTorus L => y + p v
+  let A := fun y : V => y + v
+  have hp (z : V) : MDifferentiableAt 𝓘(ℝ, V) 𝓘(ℝ, V) p z :=
+    (torus_projection_smooth L).mdifferentiableAt (by simp)
+  have hT : MDifferentiableAt 𝓘(ℝ, V) 𝓘(ℝ, V) T (p x) :=
+    (torus_rightTranslation_smooth L (p v)).mdifferentiableAt (by simp)
+  have hA : HasFDerivAt A (ContinuousLinearMap.id ℝ V) x := (hasFDerivAt_id x).add_const v
+  have hAmf : HasMFDerivAt 𝓘(ℝ, V) 𝓘(ℝ, V) A x (ContinuousLinearMap.id ℝ V) :=
+    hA.hasMFDerivAt
+  have heq : T ∘ p = p ∘ A := funext fun y => (map_add p y v).symm
+  let D (g : V → ComplexTorus L) (z : V) : V →L[ℝ] V :=
+    mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) g z
+  let DT : V →L[ℝ] V := mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) T (p x)
+  let DA : V →L[ℝ] V := mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) A x
+  have hpd (z : V) : D p z = ContinuousLinearMap.id ℝ V := torus_mfderiv_projection L z
+  have hda : DA = ContinuousLinearMap.id ℝ V := hAmf.mfderiv
+  have h1 : D (T ∘ p) x = DT.comp (D p x) := mfderiv_comp x hT (hp x)
+  have h2 : D (p ∘ A) x = (D p (A x)).comp DA :=
+    mfderiv_comp x (hp (A x)) hAmf.mdifferentiableAt
+  rw [hpd x, ContinuousLinearMap.comp_id, heq] at h1
+  rw [hpd (A x), ContinuousLinearMap.id_comp, hda] at h2
+  exact h1.symm.trans h2
 
 /-- A map of actual torus quotients induced by a continuous complex-linear lift is analytic. -/
 public theorem torus_contMDiff_of_lift (L : Submodule ℤ V) (K : Submodule ℤ W)

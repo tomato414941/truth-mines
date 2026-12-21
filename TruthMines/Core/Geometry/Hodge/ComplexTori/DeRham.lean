@@ -130,6 +130,16 @@ public def torusExactForms : (k : ℕ) → Submodule ℂ (torusClosedForms L k)
   | 0 => ⊥
   | k+1 => LinearMap.range (incoming L k)
 
+/-- A closed form in positive degree is exact precisely when it has a smooth primitive. -/
+public theorem mem_torusExactForms_succ_iff {k : ℕ} (a : torusClosedForms L (k+1)) :
+    a ∈ torusExactForms L (k+1) ↔ ∃ b : TorusSmoothForm L k, exteriorD L k b = a.val := by
+  change (∃ b, incoming L k b = a) ↔ _
+  constructor
+  · rintro ⟨b, hb⟩
+    exact ⟨b, congrArg Subtype.val hb⟩
+  · rintro ⟨b, hb⟩
+    exact ⟨b, Subtype.ext hb⟩
+
 /-- Closed smooth forms modulo exact smooth forms on the genuine compact torus. -/
 public abbrev TorusDeRhamCohomology (k : ℕ) :=
   (↥(torusClosedForms L k)) ⧸ (torusExactForms L k)
@@ -176,10 +186,10 @@ private theorem constant_no_exact {k : ℕ} (c : V [⋀^Fin k]→L[ℝ] ℂ)
       change (TorusSmoothForm.constant L 0 c).lift 0 = (0 : TorusSmoothForm L 0).lift 0 at he
       simpa only [TorusSmoothForm.lift_constant, TorusSmoothForm.lift_zero, Pi.zero_apply] using he
   | succ k =>
-      obtain ⟨a, ha⟩ := hc
+      obtain ⟨a, ha⟩ := (mem_torusExactForms_succ_iff L _).1 hc
       obtain ⟨l, hl, hs⟩ := lattice_period_list L
       apply constant_exact_zero l a.lift_contDiff (fun v hv => a.period v (hl v hv)) hs c
-      have he := congrArg (fun b : torusClosedForms L (k+1) => b.val.lift) ha
+      have he := congrArg (fun b : TorusSmoothForm L (k+1) => b.lift) ha
       change (exteriorD L k a).lift = (TorusSmoothForm.constant L (k+1) c).lift at he
       simpa only [TorusSmoothForm.lift_exteriorD, TorusSmoothForm.lift_constant] using he
 
@@ -220,8 +230,8 @@ private theorem invariant_class_surjective (k : ℕ) :
       have hB : B.lift = b := TorusSmoothForm.lift_ofPeriodic b hb hbp
       refine ⟨c, ?_⟩
       apply (Submodule.Quotient.eq (torusExactForms L (k+1))).2
+      apply (mem_torusExactForms_succ_iff L _).2
       refine ⟨B, ?_⟩
-      apply Subtype.ext
       apply TorusSmoothForm.ext_of_lift
       change (exteriorD L k B).lift = (TorusSmoothForm.constant L (k+1) c - a.val).lift
       rw [TorusSmoothForm.lift_exteriorD, TorusSmoothForm.lift_sub, TorusSmoothForm.lift_constant]
@@ -243,6 +253,31 @@ public theorem torusDeRhamEquiv_apply {k : ℕ} (a : V [⋀^Fin k]→L[ℝ] ℂ)
     torusDeRhamEquiv L k a = torusDeRhamClass L k a := by
   unfold torusDeRhamEquiv
   rfl
+
+/-- Every smooth de Rham class on the compact quotient has exactly one closed
+representative invariant under all genuine quotient translations. -/
+public theorem torusDeRham_unique_translationInvariant (k : ℕ)
+    (q : TorusDeRhamCohomology L k) :
+    ∃! a : torusClosedForms L k,
+      a.val.IsTranslationInvariant ∧ (torusExactForms L k).mkQ a = q := by
+  let c := (torusDeRhamEquiv L k).symm q
+  let a := constantClosed L k c
+  have hc : torusDeRhamClass L k c = q := by
+    rw [← torusDeRhamEquiv_apply]
+    exact (torusDeRhamEquiv L k).apply_symm_apply q
+  refine ⟨a, ⟨?_, hc⟩, ?_⟩
+  · apply (TorusSmoothForm.isTranslationInvariant_iff_constant a.val).2
+    exact ⟨c, TorusSmoothForm.lift_constant L c⟩
+  · rintro b ⟨hbi, hbq⟩
+    obtain ⟨d, hd⟩ := (TorusSmoothForm.isTranslationInvariant_iff_constant b.val).1 hbi
+    have hbd : b = constantClosed L k d := by
+      apply Subtype.ext
+      apply TorusSmoothForm.ext_of_lift
+      exact hd.trans (TorusSmoothForm.lift_constant L d).symm
+    rw [hbd] at hbq
+    have hdc : d = c := invariant_class_injective L k (hbq.trans hc.symm)
+    rw [hbd, hdc]
+
 
 end
 end TruthMines.Core.Geometry.Hodge
