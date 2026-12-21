@@ -37,10 +37,6 @@ def twistRoot {N q : ℕ} [NeZero q] (k : ℕ) (χ : DirichletCharacter ℂ N)
     (ψ : DirichletCharacter ℂ q) : ℂ :=
   Complex.I ^ k * χ (q : ZMod N) * ψ (N : ZMod q) * gaussSum ψ ZMod.stdAddChar ^ 2 / q
 
-/-- A twist fixes the first Fourier coefficient, also for a nontrivial character. -/
-theorem twist_one_coeff {a : ℕ → ℂ} {q : ℕ} (ψ : DirichletCharacter ℂ q) :
-    twist ψ a 1 = a 1 := by simp [twist]
-
 /-- Analytic input only. There is no transformation at Fricke, no invariance under a
 congruence subgroup and no condition on the value at another cusp in these hypotheses. -/
 def PairedTwists (M N k : ℕ) (χ : DirichletCharacter ℂ N) (a b : ℕ → ℂ) : Prop :=
