@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SpacetimeTranslation
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.Theorem
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.TileEntropyAndGaussianCoupling
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteWilsonTranslation
 public import Mathlib.Analysis.Normed.Operator.Extend
 
 /-!
