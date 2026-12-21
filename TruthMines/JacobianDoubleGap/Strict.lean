@@ -82,11 +82,6 @@ theorem Entry.hu (h : Entry m b u v D i P Q) : 0<u := h.turn.hr
 theorem Entry.hp (h : Entry m b u v D i P Q) : Bound u v (m*D) P := by
   simpa only [scaled,h.ht] using h.turn.p.bound
 
-theorem Entry.hq (h : Entry m b u v D i P Q) : Bound u v (2*(m*D)+D) Q := by
-  have hx := h.turn.q.bound
-  rw [scaled,h.ht,show (↑(2*m+1:ℕ):ℤ)*D=2*(m*D)+D by push_cast;ring] at hx
-  exact hx
-
 theorem Entry.angle (h : Entry m b u v D i P Q)
     (he : r*i+s*b=d) : r*D-u*d=(r*v-u*s)*b := by rw [← h.ht,← he];ring
 

@@ -65,10 +65,6 @@ theorem small_zero (r s a : ℤ) : Small r s a (0:RatY K) := by
   rw [← map_zero (inc (K:=K))]
   exact small_inc (bound_zero _ _ _)
 
-theorem small_one (r s : ℤ) : Small r s 0 (1:RatY K) := by
-  rw [← map_one (inc (K:=K))]
-  exact small_inc (bound_one _ _)
-
 theorem small_con (r s : ℤ) (c : K) : Small r s 0 (con c) :=
   small_inc (bound_C _ _ c)
 
