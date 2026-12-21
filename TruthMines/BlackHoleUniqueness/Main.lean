@@ -7,7 +7,7 @@ public import TruthMines.BlackHoleUniqueness.HorizonJetAgreement
 
 Main entry point for `TruthMines.BlackHoleUniqueness`, answering in the negative the local vacuum
 uniqueness question posed by J. Lucietti (*Gen. Relativ. Gravit.* **58**, no. 7, Paper No. 79,
-6 pp., July 2026, p. 6, closing paragraph: *"is the extremal Kerr black hole solution the unique
+6 pp., July 2026, p. 4, closing paragraph: *"is the extremal Kerr black hole solution the unique
 vacuum spacetime that contains an extremal Kerr Killing horizon?"*; cf. Y. Huang, J. Li, and
 X.-P. Zhu, `arXiv:2611.03766v1`, §3) and establishing the four-dimensional `Λ = 0` (`A = -1 < 0`)
 counterpart to the `Λ > 0` (`A > 0`) finite transverse-jet determination and local rigidity theorems

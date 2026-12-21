@@ -20,7 +20,7 @@ compact `S²` horizon cross-sections:
    `f(r, y) = (1 - y²) * hadamardQuotY2 f r y` with explicit pole values `∓(1/2) ∂_y f(r, ±1)`.
 2. **4D North & South stereographic charts (`cylToStereo4`, `stereoToCylX4`, `stereoToCylY4`,
    `stereoTransition4`)**: exact smooth transition diffeomorphisms and division-free polar pullback
-   (`AxisymPolarData4`, `stereoMetric4`) certifying `SatisfiesEinsteinVacuum4` and
+   (`AxisymPolarData4`, `stereoSym2OfPolarData4`) certifying `SatisfiesEinsteinVacuum4` and
    `IsDegenerateKillingHorizon4` across the poles `(X, Y) = (0, 0)`.
 -/
 
@@ -345,11 +345,17 @@ def cylToStereo4 (isNorth : Bool) (x : Vec4) : Vec4 :=
   let ρ := Real.sqrt ((1 - ε * x 2) / (1 + ε * x 2))
   mkVec4 (x 0) (x 1) (ρ * Real.cos (x 3)) (ρ * Real.sin (x 3))
 
-/-- Local smooth inverse `(v, r, X, Y) ↦ (v, r, y_±(X, Y), arctan(Y / X))` on `{X ≠ 0}`. -/
+/-- Local angular stereographic-to-cylindrical coordinate map
+`(v, r, X, Y) ↦ (v, r, y_±(X, Y), arctan(Y / X))` on `{X ≠ 0}` (inverting `cylToStereo4` directly
+on `{X > 0}` with `φ ∈ (-π/2, π/2)`, and up to the `π`-shift `+ π e₃` on `{X < 0}`, hence giving
+exact local pullbacks for `φ`-translation-invariant axisymmetric metrics across `{X ≠ 0}`). -/
 def stereoToCylX4 (isNorth : Bool) (z : Vec4) : Vec4 :=
   mkVec4 (z 0) (z 1) (stereoY isNorth (z 2) (z 3)) (Real.arctan (z 3 / z 2))
 
-/-- Local smooth inverse `(v, r, X, Y) ↦ (v, r, y_±(X, Y), -arctan(X / Y))` on `{Y ≠ 0}`. -/
+/-- Complementary local angular stereographic-to-cylindrical coordinate map
+`(v, r, X, Y) ↦ (v, r, y_±(X, Y), -arctan(X / Y))` on `{Y ≠ 0}` (inverting `cylToStereo4` up to
+the constant angle shifts `+ (π/2) e₃` on `{Y > 0}` and `- (π/2) e₃` on `{Y < 0}`, hence giving
+exact local pullbacks for `φ`-translation-invariant axisymmetric metrics across `{Y ≠ 0}`). -/
 def stereoToCylY4 (isNorth : Bool) (z : Vec4) : Vec4 :=
   mkVec4 (z 0) (z 1) (stereoY isNorth (z 2) (z 3)) (-Real.arctan (z 2 / z 3))
 

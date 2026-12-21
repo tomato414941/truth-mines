@@ -29,7 +29,7 @@ open scoped ContDiff
 
 namespace TruthMines.BlackHoleUniqueness
 
-/-! ### 3. Arbitrary-`C^k` `iteratedFDeriv` Horizon-Jet Indistinguishability Across `S²` -/
+/-! ### 1. Arbitrary-`C^k` `iteratedFDeriv` Horizon-Jet Indistinguishability Across `S²` -/
 
 /-- Exact undistorted extremal Kerr metric (`q = 0`) on the North (`isNorth = true`) and South
 (`isNorth = false`) stereographic `S²` polar charts `(v, r, X, Y)`. -/

@@ -1364,9 +1364,10 @@ lemma extremalKerr_curvatureTrace_horizon_rjet {a₀ : ℝ} (ha₀ : 0 < a₀)
     rw [h0]; apply sub_eq_zero.mp; field_simp [ha, h1p]; ring
   exact ⟨hI2_0, hjet2.2, hI3_0, hjet3.2, hK4_0⟩
 
-/-- Explicit closed-form horizon values and nonvanishing `(r, y)`-Jacobian determinant of
-`(curvatureTrace4 2, curvatureTrace4 3)` together with
-`(1/2) (curvatureTrace4 2)² - curvatureTrace4 4 = 36 / (a₀⁸ (1 + y²)⁶)` across ALL multipole
+/-- Explicit closed-form horizon values and `(r, y)`-Jacobian determinant of
+`(curvatureTrace4 2, curvatureTrace4 3)` (nonvanishing at every off-equatorial horizon point
+`y ≠ 0` of `nhekHorizon4`, since `|y| < 1` implies `3 - y² > 2 > 0`), together with
+`(1/2) (curvatureTrace4 2)² - curvatureTrace4 4 = 36 / (a₀⁸ (1 + y²)⁶)` across all multipole
 sequences `(N, q)` on `nhekHorizon4`. -/
 theorem dek_curvatureTrace_horizon_universal {a₀ : ℝ} (ha₀ : 0 < a₀)
     (N : ℕ) (q : ℕ → ℝ) {x : Vec4} (hx : x ∈ nhekHorizon4) :
