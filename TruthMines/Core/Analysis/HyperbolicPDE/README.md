@@ -225,8 +225,9 @@ times. The [endpoint-held primitives](CauchyStrongEndpointPrimitives.lean) and
 [four finite edge strips](CauchyStrongEndpointStrips.lean) retain one fixed endpoint
 factor in each edge average. Their [limits](CauchyStrongEndpointBalance.lean) identify
 the physical energies at arbitrary times. The [closed-slab argument](CauchyStrongClosedSlab.lean)
-then uses coercivity, and the [final closed-graph lift](CauchyStrongWellPosedness.lean)
-returns a uniformly bounded solution operator.
+then uses coercivity. The [uniform-norm solution operator](CauchyStrongWellPosedness.lean)
+and the [physical Sobolev jet](CauchySobolevPivot.lean) both use the same
+[scalar-generic Banach lift](CauchyClosedGraph.lean) into a Hausdorff weak target.
 
 Compare Lions and Magenes, [*Non-Homogeneous Boundary Value Problems and Applications* I](https://doi.org/10.1007/978-3-642-65161-8),
 Ch. III §8.4, Theorem 8.2 and Lemma 8.3 (fixed inertia). [Gerken and Grützner, Lemma 2.1](https://arxiv.org/abs/1808.00804)

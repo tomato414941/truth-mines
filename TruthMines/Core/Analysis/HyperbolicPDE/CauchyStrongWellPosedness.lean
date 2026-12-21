@@ -3,8 +3,7 @@ module
 public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongClosedSlab
 public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyStrongTraces
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
-public import Mathlib.Analysis.Normed.Operator.Banach
-
+import TruthMines.Core.Analysis.HyperbolicPDE.CauchyClosedGraph
 
 /-!
 # Strong variational wave well-posedness in the uniform energy norm
@@ -64,26 +63,6 @@ theorem eq_slabToLp_iff {s t : ℝ} (st : s≤t) (u : TimeL2 E s t) (g : C(Icc s
   · intro h
     exact Lp.ext (h.trans (continuousSlabToLp_ae st g).symm)
 
-theorem continuous_strong_lift {X Y Z : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [CompleteSpace X]
-    [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
-    [NormedAddCommGroup Z] [NormedSpace ℝ Z]
-    (T : X →L[ℝ] Z) (j : Y →L[ℝ] Z) (hj : Function.Injective j) (cover : ∀ x, ∃ y, j y=T x) :
-    ∃ S : X →L[ℝ] Y, ∀ x, j (S x) = T x := by
-  let R (x : X) := Classical.choose (cover x)
-  have inv (x : X) : j (R x) = T x := Classical.choose_spec (cover x)
-  let L : X →ₗ[ℝ] Y :=
-    { toFun := R
-      map_add' := fun x y => hj (by rw [inv,map_add,map_add,inv,inv])
-      map_smul' := fun c x => hj (by rw [inv,map_smul,map_smul,inv]; rfl) }
-  have hg : (L.graph : Set (X×Y)) = {p | j p.2 = T p.1} := by
-    ext p
-    change p.2 = L p.1 ↔ j p.2 = T p.1
-    rw [←inv]
-    exact ⟨fun h => congrArg j h,fun h => hj h⟩
-  have cl : IsClosed (L.graph : Set (X×Y)) := by
-    rw [hg]
-    exact isClosed_eq (j.continuous.comp continuous_snd) (T.continuous.comp continuous_fst)
-  exact ⟨ContinuousLinearMap.ofIsClosedGraph cl,inv⟩
 end
 
 section
@@ -113,7 +92,7 @@ theorem variationalWaveStrongEnergy_holds (V H : Type*) [NormedAddCommGroup V] [
   have realize (d : X) : j (cu d,cw d)=T d := by
     exact Prod.ext ((eq_slabToLp_iff st.le (T d).1 (cu d)).2 (ph d).aeU).symm
       ((eq_slabToLp_iff st.le (T d).2 (cw d)).2 (ph d).aeW).symm
-  obtain ⟨S,hS⟩ := continuous_strong_lift T j ji (fun d => ⟨(cu d,cw d),realize d⟩)
+  obtain ⟨S,hS⟩ := boundedLift T j ji (fun d => ⟨(cu d,cw d),realize d⟩)
   have S_value (d : X) : S d=(cu d,cw d) := ji ((hS d).trans (realize d).symm)
   refine ⟨S,?_⟩
   intro u₀ w₀ f

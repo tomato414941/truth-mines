@@ -221,17 +221,14 @@ theorem timeCentral_ae (h : ℝ) (x : Lp E 2 (volume : Measure ℝ)) :
   change timeTranslate (-h) x r = x (r+(-h)) at h₄
   rw [h₁,h₂,h₃,h₄]
 
-omit [NormedSpace ℝ F] [CompleteSpace F] in
-theorem l2_interval {f : ℝ → F} (hf : MemLp f 2) (a b : ℝ) : IntervalIntegrable f volume a b := by
-  apply intervalIntegrable_iff.mpr
-  exact ((hf.locallyIntegrable (by norm_num)).integrableOn_isCompact isCompact_uIcc).mono_set uIoc_subset_uIcc
-
 omit [CompleteSpace F] in
 theorem interval_timeCentral (h a b : ℝ) (x : Lp F 2 (volume : Measure ℝ)) :
     (∫ r in a..b, timeCentral h x r) =
       h⁻¹ • ((∫ r in a+h..b+h, x r) - ∫ r in a+(-h)..b+(-h), x r) := by
   have ii (z : ℝ) : IntervalIntegrable (fun r => x (r+z)) volume a b :=
-    l2_interval ((Lp.memLp x).comp_measurePreserving (measurePreserving_add_right volume z)) a b
+    intervalIntegrable_iff.mpr (((((Lp.memLp x).comp_measurePreserving
+      (measurePreserving_add_right volume z)).locallyIntegrable (by norm_num)).integrableOn_isCompact
+        isCompact_uIcc).mono_set uIoc_subset_uIcc)
   calc
     _ = ∫ r in a..b, h⁻¹ • (x (r+h) - x (r+(-h))) := by
       apply intervalIntegral.integral_congr_ae
