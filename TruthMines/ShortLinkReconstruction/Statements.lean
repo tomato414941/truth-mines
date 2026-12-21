@@ -6,7 +6,7 @@ public import Mathlib.Data.Finset.Powerset
 /-!
 # Marked reconstruction from four- and six-edge links
 
-The main proposition below is a specification, not an asserted theorem.
+The main proposition below is proved in the Main module.
 The vertex-link condition uses the elementary surface characterization:
 a connected, closed simplicial surface of Euler characteristic two is a sphere.
 All simplex counts are finite.
@@ -64,7 +64,7 @@ def DualBipartite {V : Type*} [DecidableEq V] (S : ClosedTriangulation V) : Prop
     ∀ ⦃t u⦄, (facetGraph S.facets).Adj t u → side t ≠ side u
 
 /-- Full marked reconstruction in the bounded, bipartite short-link class.
-This is a target type only. No general proof is supplied in this file. -/
+See the Main module for the proof. -/
 def TargetConjecture : Prop :=
   ∀ (n m : ℕ) (S : ClosedTriangulation (Fin n)) (K : ClosedTriangulation (Fin m)),
     FourSix S → DualBipartite S →

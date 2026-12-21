@@ -179,16 +179,7 @@ theorem marked_lifts_of_all_edges_recovered {S : ClosedTriangulation U} {K : Clo
       exact hENo (Finset.mem_inter.mp hm).2
     exact hOrd.trans (hf x t a.property).symm
 
-/-- A complete endpoint of the structural proof: with only degree-four
-edges there is no need to assume bipartiteness on either manifold. -/
-theorem marked_four_only_reconstruction {S : ClosedTriangulation U} {K : ClosedTriangulation V}
-    (g : facetGraph S.facets ≃g facetGraph K.facets)
-    (hFour : ∀ e ∈ faces S.facets 2, (incident S.facets e).card = 4) :
-    ∃! e : U ≃ V, ∀ t : ↑S.facets, (g t).val = t.val.map e.toEmbedding :=
-  marked_lifts_of_all_edges_recovered g (fun e he => marked_four_edge_carrier g e he (hFour e he))
-
 #print axioms recovered_corners_agree_on_ridge
 #print axioms marked_lifts_of_all_edges_recovered
-#print axioms marked_four_only_reconstruction
 
 end TruthMines.ShortLinkReconstruction

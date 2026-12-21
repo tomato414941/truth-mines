@@ -63,26 +63,6 @@ theorem carrier_zero_card_union_le {I X : Type*} [Fintype I] [DecidableEq X]
       Finset.sum_le_sum (fun i _ => hstep i)
     _ = Fintype.card I := by simp
 
-/-- A carrier-zero cyclic sequence of tetrahedra containing a nonridge pair
-has length at least six. In particular this applies to chordless squares and
-pentagons. The triangle case is even simpler, by the union bound alone. -/
-theorem carrier_zero_minimum_six {I X : Type*} [Fintype I] [DecidableEq X]
-    (s : I ≃ I) (T : I → Finset X)
-    (horbit : ∀ i j : I, ∃ k : ℕ, (s.symm^[k]) i = j)
-    (hstep : ∀ i : I, (T (s i) \ T i).card ≤ 1)
-    (hno : ∀ x : X, ¬ ∀ i : I, x ∈ T i)
-    (hfour : ∀ i, (T i).card = 4)
-    (hpair : ∃ i j : I, (T i ∩ T j).card ≤ 2) :
-    6 ≤ Fintype.card I := by
-  obtain ⟨i, j, hij⟩ := hpair
-  have hsub (a : I) : T a ⊆ Finset.univ.biUnion T := fun x hx =>
-    Finset.mem_biUnion.mpr ⟨a, Finset.mem_univ _, hx⟩
-  have hU := Finset.card_le_card (Finset.union_subset (hsub i) (hsub j))
-  have hin := Finset.card_union_add_card_inter (T i) (T j)
-  have hcard := carrier_zero_card_union_le s T horbit hstep hno
-  rw [hfour i, hfour j] at hin
-  omega
-
 theorem hex_prev_succ : ∀ i : Fin 6, (i - 1) + 1 = i := by decide
 
 theorem hex_pred_succ_nonadj :
@@ -245,30 +225,9 @@ theorem carrier_zero_relabels_rolling {X : Type*} [DecidableEq X]
     by_contra h
     exact hn ⟨hu, h⟩
 
-/-- Triangles exposed by the rolling strip in its marked dual cycle. -/
-def rollingCut : Finset (Finset (Fin 6)) :=
-  Finset.univ.biUnion fun i : Fin 6 =>
-    ((rollingFacet i).powersetCard 3).filter fun r =>
-      r ≠ rollingFacet i ∩ rollingFacet (i - 1) ∧
-      r ≠ rollingFacet i ∩ rollingFacet (i + 1)
-
-/-- Boundary triangle collection of the four-set opposite a diameter. -/
-def oppositeSphere (i : Fin 6) : Finset (Finset (Fin 6)) :=
-  ((Finset.univ : Finset (Fin 6)) \ {i, i + 3}).powersetCard 3
-
-/-- The exposed triangles are the three four-triangle boundaries and no others. -/
-theorem rolling_cut_partition :
-    rollingCut = oppositeSphere 0 ∪ oppositeSphere 1 ∪ oppositeSphere 2 ∧
-    Disjoint (oppositeSphere 0) (oppositeSphere 1) ∧
-    Disjoint (oppositeSphere 0) (oppositeSphere 2) ∧
-    Disjoint (oppositeSphere 1) (oppositeSphere 2) := by
-  decide
-
 #print axioms carrier_zero_card_union_le
-#print axioms carrier_zero_minimum_six
 #print axioms hexagon_pair_normal_form
 #print axioms carrier_zero_hexagon_normal_form
 #print axioms carrier_zero_relabels_rolling
-#print axioms rolling_cut_partition
 
 end TruthMines.ShortLinkReconstruction

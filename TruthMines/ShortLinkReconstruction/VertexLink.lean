@@ -121,15 +121,6 @@ theorem vertexLink_pair_incidence (S : ClosedTriangulation X) (x y z : X) (hyz :
   have hxr : x ∈ r := by simp [r]
   exact erase_injective_of_mem ((Finset.mem_filter.mp ha).2 hxr) ((Finset.mem_filter.mp hb).2 hxr) h
 
-/-- Thus the complement of a primal forest is connected in the dual of any
-modeled vertex link. Euler characteristic will make the complement of a
-spanning tree a tree in the spherical case. -/
-theorem vertexLink_dualOutside_connected [Fintype X]
-    (S : ClosedTriangulation X) (x : X) (P : SimpleGraph X) (hP : P.IsAcyclic) :
-    (dualOutside (vertexLinkFacets S x) P).Connected :=
-  dualOutside_connected _ (vertexLink_facet_card S x) (vertexLink_pair_incidence S x)
-    P hP (vertexLink_dual_connected S x)
-
 /-- A link face is a face through the marked vertex with that vertex erased. -/
 theorem vertexLink_face_finset (S : ClosedTriangulation X) (x : X) (k : ℕ) :
     faces (vertexLinkFacets S x) k =
@@ -195,7 +186,6 @@ theorem vertexLink_euler (S : ClosedTriangulation X) (x : X) :
   rw [hc, vertexLink_face_card, vertexLink_face_card]
   exact S.vertexLinkEuler x
 
-#print axioms vertexLink_dualOutside_connected
 #print axioms vertexLink_euler
 
 end TruthMines.ShortLinkReconstruction

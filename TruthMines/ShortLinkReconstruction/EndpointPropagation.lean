@@ -4,34 +4,12 @@ public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import TruthMines.ShortLinkReconstruction.Statements
 
 /-!
-# Direct endpoint propagation across oriented triangular faces
+# Connected graph and recovered-edge propagation
 -/
 
 @[expose] public section
 
 namespace TruthMines.ShortLinkReconstruction
-
-variable {X W : Type*}
-
-/-- A directed triangle where an arrow identifies the plus endpoint at its tail
-with the minus endpoint at its head. -/
-def EndpointCycle (plus minus : X → W) (a b c : X) : Prop :=
-  plus a = minus b ∧ plus b = minus c ∧ plus c = minus a
-
-/-- No three-coloring is needed: two oriented triangles with the same directed
-edge have the same pair at their third corner. -/
-theorem shared_arrow_third_pair (plus minus : X → W) {a b c d : X}
-    (hc : EndpointCycle plus minus a b c) (hd : EndpointCycle plus minus a b d) :
-    (plus c, minus c) = (plus d, minus d) :=
-  Prod.ext (hc.2.2.trans hd.2.2.symm) (hc.2.1.symm.trans hd.2.1)
-
-/-- If the endpoint pairs label distinct recovered edges injectively, the third
-corners of those two triangles are themselves equal. -/
-theorem shared_arrow_third_eq (plus minus : X → W) {a b c d : X}
-    (hinj : Function.Injective (fun x => (plus x, minus x)))
-    (hc : EndpointCycle plus minus a b c) (hd : EndpointCycle plus minus a b d) :
-    c = d :=
-  hinj (shared_arrow_third_pair plus minus hc hd)
 
 /-- Abstract graph boundary propagation: an invariant of every adjacent pair
 is constant on a nonempty connected graph. -/
@@ -138,7 +116,6 @@ theorem recovered_injective {U V : Type*} [DecidableEq U] [DecidableEq V]
     exact Finset.mem_filter.mpr ⟨htS,
       (recovered_fills_target_star S K g e f he hf t0 ht0 hm ⟨t, htS⟩).mpr (hm' ⟨t, htS⟩ het)⟩
 
-#print axioms shared_arrow_third_eq
 #print axioms exhausts_connected_degree_two
 #print axioms recovered_fills_target_star
 #print axioms recovered_injective
