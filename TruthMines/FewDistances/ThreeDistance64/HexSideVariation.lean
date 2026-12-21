@@ -55,14 +55,6 @@ the original normed three-space. -/
 noncomputable def physicalHexLift (P : Fin 3 → E) (U D : E) (p : ℝ × ℝ) (z : ℝ) :=
   (p.1/2) • (P 1-P 2)+p.2 • (P 0-(1/2 : ℝ) • (P 1+P 2))+z • (U-D)
 
-theorem physicalHexLift_combination (P : Fin 3 → E) (U D : E) (p q : ℝ × ℝ)
-    (a b z z' : ℝ) :
-    physicalHexLift P U D (a • p+b • q) (a*z+b*z') =
-      a • physicalHexLift P U D p z+b • physicalHexLift P U D q z' := by
-  unfold physicalHexLift
-  change ((a*p.1+b*q.1)/2) • _ + (a*p.2+b*q.2) • _ + (a*z+b*z') • _ = _
-  module
-
 theorem physicalHexLift_of_side (P : Fin 3 → E) (U D : E) (i : Fin 6) (s z : ℝ) :
     physicalHexLift P U D (hexSide i s) z=
       physicalHexLift P U D (hexCorner i) 0+s • (P (hexEdgeIndex i).1-P (hexEdgeIndex i).2)+z • (U-D) := by

@@ -52,23 +52,4 @@ theorem abs_height_change_le_of_opposite_tilts {κ δ r r' z z' : ℝ}
   rw [abs_mul, abs_of_pos hδ, mul_comm δ] at hA
   exact ⟨by linarith, (le_div_iff₀ hδ).2 hA⟩
 
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-
-/-- The norm variation on one normalized side of the hexagon under the
-height-change bound. It also applies on a central chart with a constant
-coefficient of the axis transverse to h. -/
-theorem norm_side_change_le_of_opposite_tilts {κ δ r r' z z' : ℝ} {w h v : E}
-    (hh : ‖h‖ = 1) (hv : ‖v‖ = 1) (hκ : 0 < κ) (hδ : 0 < δ)
-    (h₁ : 0 ≤ κ*((r'-r)-δ*(z'-z))) (h₂ : 0 ≤ κ*((r'-r)+δ*(z'-z))) :
-    ‖(w+r' • h+z' • v)-(w+r • h+z • v)‖ ≤ (1+1/δ)*(r'-r) := by
-  obtain ⟨hn,ha⟩ := abs_height_change_le_of_opposite_tilts hκ hδ h₁ h₂
-  have hdiff : (w+r' • h+z' • v)-(w+r • h+z • v) = (r'-r) • h+(z'-z) • v := by module
-  rw [hdiff]
-  calc
-    _ ≤ ‖(r'-r) • h‖ + ‖(z'-z) • v‖ := norm_add_le _ _
-    _ = (r'-r) + |z'-z| := by
-      rw [norm_smul,norm_smul,Real.norm_eq_abs,Real.norm_eq_abs,hh,hv,abs_of_nonneg hn,mul_one,mul_one]
-    _ ≤ (r'-r)+(r'-r)/δ := by linarith only [ha]
-    _ = _ := by ring
-
 end TruthMines.FewDistances.ThreeDistance64

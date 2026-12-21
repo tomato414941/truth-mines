@@ -89,27 +89,4 @@ theorem parallelogram_exterior_card_le_levels_add_three
     rw [map_sub,hf x hx,hf y hy,sub_self]
   · simp [Finset.not_nonempty_iff_eq_empty.mp hT]
 
-/-- Any planar subconfiguration of a strict three-distance set has at
-most six marks; the plane need not be a subspace through the origin. -/
-theorem StrictConfiguration.planar_subset_card_le_six {S T : Finset E} {b c : ℝ}
-    (h : StrictConfiguration S b c) (hT : T ⊆ S) (L : Submodule ℝ E)
-    (hdim : Module.finrank ℝ L ≤ 2) (hL : ∀ x ∈ T, ∀ y ∈ T, x-y ∈ L) :
-    T.card ≤ 6 := by
-  classical
-  let D : Finset ℝ := {1,b,c}
-  have hc : D.card ≤ 3 := Finset.card_le_three
-  have hp : ∀ x ∈ T, ∀ y ∈ T, x ≠ y → ‖x-y‖ ∈ D := by
-    intro x hx y hy hxy
-    rcases h.palette x (hT hx) y (hT hy) with h0 | h1 | h2 | h3
-    · exact (hxy (sub_eq_zero.mp (norm_eq_zero.mp h0))).elim
-    · simp [D,h1]
-    · simp [D,h2]
-    · simp [D,h3]
-  have hU : UltrametricMarks T := by
-    intro x hx y hy z hz
-    exact strict_palette_on_set (S := (S : Set E)) h.middle h.top h.palette
-      (hT hx) (hT hy) (hT hz)
-  have ht := ultrametric_affine_plane_card L hdim T D hL hp hU
-  omega
-
 end TruthMines.FewDistances.ThreeDistance64

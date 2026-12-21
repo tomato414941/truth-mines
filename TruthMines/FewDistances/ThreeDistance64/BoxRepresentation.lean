@@ -85,25 +85,4 @@ theorem centerLast_rectUnion_measurable {X ι : Type*} [MeasurableSpace X]
     (fun i hi => hB i (Finset.mem_powerset.mp hJ hi))).prod
     (centeredFibre_isCompact _).isClosed.measurableSet
 
-theorem centerLast_rectUnion_isCompact {X ι : Type*} [TopologicalSpace X] [T2Space X]
-    (I : Finset ι) (B : ι → Set X) (F : ι → Set ℝ)
-    (hB : ∀ i ∈ I, IsCompact (B i))
-    (hfin : ∀ x, volume (lineFibre (rectUnion I B F) x) ≠ ∞) :
-    IsCompact (centerLast (rectUnion I B F)) := by
-  classical
-  rw [centerLast_rectUnion I B F hfin]
-  apply Finset.isCompact_biUnion
-  intro J hJ
-  have hJI : J ⊆ I := Finset.mem_powerset.mp hJ
-  by_cases hne : J.Nonempty
-  · obtain ⟨j, hj⟩ := hne
-    have hbase : IsCompact (⋂ i ∈ J, B i) := by
-      apply (hB j (hJI hj)).of_isClosed_subset
-      · exact isClosed_biInter (fun i hi => (hB i (hJI hi)).isClosed)
-      · exact iInter₂_subset j hj
-    exact hbase.prod (centeredFibre_isCompact _)
-  · have hJ0 : J = ∅ := Finset.not_nonempty_iff_eq_empty.mp hne
-    subst J
-    simp [centeredFibre]
-
 end TruthMines.FewDistances.ThreeDistance64

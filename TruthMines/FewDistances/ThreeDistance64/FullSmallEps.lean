@@ -128,10 +128,6 @@ theorem ExteriorWalk.exists_rotated_small_sector_walk
     rw [hA0 _ hJ]
     omega
 
-private theorem smallSectorIndex_period3_cap (j : ℕ) : smallSectorBaseCap (j+3)=smallSectorBaseCap j := by
-  unfold smallSectorBaseCap
-  rw [show (j+3)%3=j%3 by omega]
-
 private theorem consecutive_triple_budget (j : ℕ) :
     smallSectorBaseCap j+smallSectorBaseCap (j+1)+smallSectorBaseCap (j+2)=21 := by
   have h : j%3=0 ∨ j%3=1 ∨ j%3=2 := by omega

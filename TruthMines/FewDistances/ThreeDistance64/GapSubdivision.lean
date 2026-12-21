@@ -12,11 +12,6 @@ namespace TruthMines.FewDistances.ThreeDistance64
 noncomputable def orientedGapCoefficients (p q c : ℝ × ℝ) : ℝ × ℝ :=
   (projectedArea c q/projectedArea p q,projectedArea p c/projectedArea p q)
 
-theorem orientedGapCoefficients_nonneg {p q c : ℝ × ℝ}
-    (hpq : 0<projectedArea p q) (hcq : 0≤projectedArea c q) (hpc : 0≤projectedArea p c) :
-    0≤(orientedGapCoefficients p q c).1 ∧ 0≤(orientedGapCoefficients p q c).2 :=
-  ⟨div_nonneg hcq hpq.le,div_nonneg hpc hpq.le⟩
-
 theorem ray_eq_combination_of_orientedGap {p q c : ℝ × ℝ} (h : projectedArea p q≠0) :
     c=(orientedGapCoefficients p q c).1 • p+(orientedGapCoefficients p q c).2 • q := by
   have hn : p.1*q.2-p.2*q.1≠0 := h

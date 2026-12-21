@@ -74,16 +74,4 @@ theorem LocalSilhouette.permute_base (L : LocalSilhouette P U D e)
     rw [hEq]
     exact L.base (σ i)
 
-/-- The large-epsilon exterior case is equivalently expressed by a
-lower bound for all three base weights, without an ordering assumption. -/
-theorem ExteriorPatch.card_le25_of_all_base_weights_large
-    (F : ExteriorPatch P U D S T R) (B : BipyramidBalance P U D lam α β)
-    (M : EquilateralBipyramid P U D r) (C : AxialChart P U D)
-    (hR : 3*(r/2)<R) (hε : ∀ i,5/33≤lam i) :
-    T.card≤25 := by
-  let σ := Tuple.sort lam
-  have hs : Monotone (lam ∘ σ) := Tuple.monotone_sort lam
-  exact (F.permute_base σ).card_le25_of_large_epsilon (B.permute_base σ) (M.permute_base σ)
-    (C.permute_base σ) hR (hε _) (hs (by decide : (0:Fin 3)≤1)) (hs (by decide : (1:Fin 3)≤2))
-
 end TruthMines.FewDistances.ThreeDistance64

@@ -4,7 +4,9 @@ These arguments give alternative proofs for two steps of [Proof.md](Proof.md),
 with the same theorem and no additional assumptions. They are author arguments.
 The Lean packing proof uses finite coordinate boxes in
 [BoxBuffer.lean](BoxBuffer.lean) and [SignedPacking.lean](SignedPacking.lean).
-The Lean terminal proof uses the separate angular route mapped in [README.md](README.md).
+The alternative terminal argument below is an author argument, not a
+Lean proof of that route. The separate formal angular route is mapped in
+[README.md](README.md). The two routes share the central credit recurrence.
 
 ## Box content and its slice formula
 
@@ -264,9 +266,12 @@ applies with horizontal lower bound \(16813/44544\).
 Its two possible opposite-axial losses are at most \(245/768\)
 and \(3695/10384\); apply the unweighted diagonal witness for the
 second loss after the first wrong-sign bound puts \(|s|<T\).
-The strict comparisons are checked in
-[AngularArithmetic.lean](AngularArithmetic.lean). Thus each tail has
-at most three edges, also when the run had fewer than two to start.
+Both losses are below the horizontal bound: the respective differences
+are 2603/44544 and 624757/28909056. These are paper comparisons for
+this alternative. The formal tail uses a 3/20 shift and a 27/80 lower
+bound instead; see [TailSupport.lean](TailSupport.lean). Thus each
+alternative tail has at most three edges, also when the run had fewer
+than two to start.
 
 For the four central sectors the main proof's comparison works with
 \(m=24/59,J(x)=\min(2x-1,81/22)\). After five weak gaps,
@@ -277,7 +282,8 @@ are bounded below by \((71/59)u\) and
 The thresholds for credits 0 through 8 have numerators
 \(16076,19345,21019,25294,29983,36081,43419,51057,58395\) over 10000.
 At credit eight the final \(u\) would exceed \(35/6\), the sector
-endpoint. This propagation is checked in AngularArithmetic. If there
+endpoint. This shared central recurrence is checked in
+[AngularArithmetic.lean](AngularArithmetic.lean). If there
 are at least ten local edges in a sector, before discarding the five
 initial gaps the credit is at least 18: with \(L\) local and \(C\)
 cross edges, there are \(L+C-1\) gaps and at most \(2C\) of them

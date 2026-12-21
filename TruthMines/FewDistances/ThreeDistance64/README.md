@@ -79,8 +79,10 @@ geometric reference lemmas are already in
 - [ProjectionNormers.lean](ProjectionNormers.lean): the mixed
   diameter-anchor normer and the longer-step comparison initiating
   the strict ultrametric geometry.
-- [AngularArithmetic.lean](AngularArithmetic.lean): central credit
-  comparisons and the exact tail constants.
+- [AngularArithmetic.lean](AngularArithmetic.lean) checks the central
+  credit comparisons. [TailSupport.lean](TailSupport.lean) checks the
+  formal tail comparison with a 3/20 shift and a 27/80 lower bound;
+  the separate author alternative uses different tail constants.
 
 - [StrictMetric.lean](StrictMetric.lean) connects the ratio reduction
   to the exact three-dimensional theorem. [StrictClusters.lean](StrictClusters.lean)
@@ -94,9 +96,9 @@ geometric reference lemmas are already in
   formalizes the planar two-anchor line constraint.
 - [CentralRun.lean](CentralRun.lean) and [TailCounting.lean](TailCounting.lean)
   verify the conditional central and tail counts; [TailSupport.lean](TailSupport.lean)
-  verifies the exact same-color normer inequality. The counting lemmas
-  assume the required geometric estimates and do not assert that all
-  strict configurations satisfy them.
+  verifies the exact same-color normer inequality. The geometric
+  estimates are established in [CentralSectorVariation.lean](CentralSectorVariation.lean)
+  and [TailRunGeometry.lean](TailRunGeometry.lean).
 - [SharpGrid.lean](SharpGrid.lean) verifies the 64-point example in
   the maximum norm.
 

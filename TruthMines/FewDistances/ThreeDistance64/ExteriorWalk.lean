@@ -67,16 +67,6 @@ theorem ExteriorWalk.weak_turn {C : AxialChart P U D} {n : ℕ}
     (C.hexProjected γ (W.edge i))=0 by unfold projectedArea; ring,zero_add] at h
   exact h
 
-theorem ExteriorWalk.positive_edge_turn {C : AxialChart P U D} {n : ℕ}
-    (W : ExteriorWalk C T n) {i : ℕ} (hi : i<n) :
-    0<projectedArea (C.hexProjected (fun _ => 0) (W.edge i)) (C.hexProjected (fun _ => 0) (W.edge (i+1))) := by
-  have h := W.positive_turn i hi
-  change 0<projectedArea (C.hexProjected (fun _ => 0) (W.edge i))
-    (C.hexProjected (fun _ => 0) (W.marks (i+2)-W.marks i)) at h
-  rw [← W.edge_adjacent_sum,map_add,projectedArea_add_right,show projectedArea (C.hexProjected (fun _ => 0) (W.edge i))
-    (C.hexProjected (fun _ => 0) (W.edge i))=0 by unfold projectedArea; ring,zero_add] at h
-  exact h
-
 /-- Order sufficiently many marks by the common central support
 and realize a lifted open half-turn of their actual chords. -/
 theorem ExteriorPatch.exists_half_walk

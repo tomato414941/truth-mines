@@ -67,11 +67,6 @@ noncomputable def baseEdgeTilt (i j : Fin 3) (δ : ℝ) (k : Fin 3) : ℝ :=
 theorem baseEdgeTilt_sum (i j : Fin 3) (δ : ℝ) : ∑ k,baseEdgeTilt i j δ k=0 := by
   simp [baseEdgeTilt,Finset.sum_sub_distrib]
 
-theorem baseEdgeTilt_displacement (i j : Fin 3) (δ : ℝ) (P : Fin 3 → E) :
-    ∑ k,baseEdgeTilt i j δ k • P k=δ • (P i-P j) := by
-  simp only [baseEdgeTilt,sub_smul,Finset.sum_sub_distrib,smul_sub,ite_smul,zero_smul]
-  simp
-
 /-- Both signs of a base-edge tilt are admissible up to the lesser
 participating weight divided by the larger apex height. -/
 theorem BipyramidBalance.admissible_base_edge_tilt

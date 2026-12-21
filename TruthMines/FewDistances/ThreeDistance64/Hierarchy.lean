@@ -23,17 +23,6 @@ theorem strict_palette_on_set {S : Set E} {b c : ℝ}
   strict_palette_triangle hb hc (hp x hx z hz) (hp x hx y hy) (hp y hy z hz)
     (norm_triangle_on_points x y z)
 
-/-- Clustering at a nonnegative threshold in an ultrametric subset. -/
-def clusterSetoid (S : Set E) (r : ℝ) (hr : 0 ≤ r)
-    (hu : ∀ x y z : S, ‖(x : E) - z‖ ≤ max ‖(x : E) - y‖ ‖(y : E) - z‖) :
-    Setoid S where
-  r x y := ‖(x : E) - y‖ ≤ r
-  iseqv := {
-    refl := fun x => by simpa using hr
-    symm := fun {x y} hxy => by simpa only [norm_sub_rev] using hxy
-    trans := fun {x y z} hxy hyz => (hu x y z).trans (max_le hxy hyz)
-  }
-
 theorem same_site_length {b c d : ℝ} (hb : 2 < b) (hc : 2 * b < c)
     (hp : InPalette b c d) (hne : 0 < d) (hs : d ≤ 1) : d = 1 := by
   rcases hp with rfl | rfl | rfl | rfl <;> linarith
