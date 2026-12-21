@@ -10,8 +10,8 @@ public import TruthMines.BlackHoleUniqueness.Calculus4
 /-!
 # Smooth 2D Hadamard Division and 4D Two-Chart Stereographic Polar Geometry on `ℝ × ℝ × S²`
 
-Foundational smooth manifold chart machinery for extending axisymmetric and non-axisymmetric 4D
-Lorentzian metrics and perturbations across both the North (`y = +1`) and South (`y = -1`) poles of
+Foundational smooth manifold chart machinery for extending axisymmetric 4D Lorentzian metrics
+across both the North (`y = +1`) and South (`y = -1`) poles of
 compact `S²` horizon cross-sections:
 
 1. **Smooth 2D Hadamard division (`hadamardQuotY`, `hadamardQuotY2`)**: for any `f : ℝ → ℝ → ℝ`
@@ -280,9 +280,6 @@ lemma one_add_sq_add_sq_pos (X Y : ℝ) : 0 < 1 + (X ^ 2 + Y ^ 2) := by positivi
 lemma one_add_sq_add_sq_ne_zero (X Y : ℝ) : 1 + (X ^ 2 + Y ^ 2) ≠ 0 :=
   ne_of_gt (one_add_sq_add_sq_pos X Y)
 
-@[simp] lemma stereoY_zero (isNorth : Bool) : stereoY isNorth 0 0 = poleSign isNorth := by
-  simp [stereoY]
-
 lemma one_sub_stereoY_sq (isNorth : Bool) (X Y : ℝ) :
     1 - (stereoY isNorth X Y) ^ 2 =
       4 * (X ^ 2 + Y ^ 2) / (1 + (X ^ 2 + Y ^ 2)) ^ 2 := by
@@ -355,28 +352,6 @@ def stereoToCylX4 (isNorth : Bool) (z : Vec4) : Vec4 :=
 /-- Local smooth inverse `(v, r, X, Y) ↦ (v, r, y_±(X, Y), -arctan(X / Y))` on `{Y ≠ 0}`. -/
 def stereoToCylY4 (isNorth : Bool) (z : Vec4) : Vec4 :=
   mkVec4 (z 0) (z 1) (stereoY isNorth (z 2) (z 3)) (-Real.arctan (z 2 / z 3))
-
-lemma contDiffOn_stereoTransition4 :
-    ContDiffOn ℝ (⊤ : ℕ∞) stereoTransition4 {z : Vec4 | (z 2) ^ 2 + (z 3) ^ 2 ≠ 0} := by
-  have heq : stereoTransition4 = fun z : Vec4 =>
-      z 0 • basisVec4 0 + z 1 • basisVec4 1 +
-        (z 2 / ((z 2) ^ 2 + (z 3) ^ 2)) • basisVec4 2 +
-        (z 3 / ((z 2) ^ 2 + (z 3) ^ 2)) • basisVec4 3 := by
-    ext z ν
-    fin_cases ν <;> simp [stereoTransition4, mkVec4, basisVec4_apply]
-  rw [heq]
-  have hc0 := contDiffOn_coord4 (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) 0
-    {z : Vec4 | (z 2) ^ 2 + (z 3) ^ 2 ≠ 0}
-  have hc1 := contDiffOn_coord4 (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) 1
-    {z : Vec4 | (z 2) ^ 2 + (z 3) ^ 2 ≠ 0}
-  have hc2 := contDiffOn_coord4 (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) 2
-    {z : Vec4 | (z 2) ^ 2 + (z 3) ^ 2 ≠ 0}
-  have hc3 := contDiffOn_coord4 (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) 3
-    {z : Vec4 | (z 2) ^ 2 + (z 3) ^ 2 ≠ 0}
-  have hden := (hc2.pow 2).add (hc3.pow 2)
-  exact (((hc0.smul contDiffOn_const).add (hc1.smul contDiffOn_const)).add
-    ((hc2.div hden fun _ hz => hz).smul contDiffOn_const)).add
-    ((hc3.div hden fun _ hz => hz).smul contDiffOn_const)
 
 lemma contDiffOn_stereoToCylX4 (isNorth : Bool) :
     ContDiffOn ℝ (⊤ : ℕ∞) (stereoToCylX4 isNorth) {z : Vec4 | z 2 ≠ 0} := by
@@ -875,11 +850,6 @@ def stereoSym2OfPolarData4 (isNorth : Bool) (D : AxisymPolarData4) (z : Vec4) :
      g02,       g12,       g22, g23;
      g03,       g13,       g23, g33]
 
-lemma isSymm_stereoSym2OfPolarData4 (isNorth : Bool) (D : AxisymPolarData4) (z : Vec4) :
-    (stereoSym2OfPolarData4 isNorth D z).IsSymm := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [stereoSym2OfPolarData4]
-
 lemma stereoSym2OfPolarData4_at_pole (isNorth : Bool) (D : AxisymPolarData4) (v r : ℝ) :
     let y₀ := poleSign isNorth
     stereoSym2OfPolarData4 isNorth D (mkVec4 v r 0 0) =
@@ -889,7 +859,7 @@ lemma stereoSym2OfPolarData4_at_pole (isNorth : Bool) (D : AxisymPolarData4) (v 
          0,          0,          0,              4 * D.H33 r y₀] := by
   dsimp only
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [stereoSym2OfPolarData4]
+  fin_cases i <;> fin_cases j <;> simp [stereoY, stereoSym2OfPolarData4]
 
 lemma contDiffOn_stereoSym2OfPolarData4 (isNorth : Bool) (D : AxisymPolarData4)
     {I : Set ℝ}

@@ -183,6 +183,33 @@ private lemma continuous_segSlope2 {f : ℝ → ℝ → ℝ}
   refine intervalIntegral.continuous_parametric_intervalIntegral_of_continuous' ?_ 0 1
   exact hdy_cont.comp (by fun_prop)
 
+@[simp] private lemma expSlope_zero : expSlope 0 = 1 := by
+  simp [expSlope, dslope_same, Real.deriv_exp]
+
+@[fun_prop] private lemma continuous_expSlope : Continuous expSlope :=
+  contDiff_expSlope.continuous
+
+def dekSingleUnpulledLim (a₀ y u₀ p₀ s₀ : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+  let m00 := 2 * a₀ ^ 2 * (-2 * p₀ * y ^ 5 + 4 * p₀ * y ^ 3 - 10 * p₀ * y -
+    2 * s₀ * y ^ 4 + 12 * s₀ * y ^ 2 - 2 * s₀ +
+    u₀ * y ^ 6 + 7 * u₀ * y ^ 4 + 3 * u₀ * y ^ 2 - 3 * u₀) / (y ^ 2 + 1) ^ 2
+  let m01 := -2 * a₀ ^ 2 * (-2 * p₀ * y ^ 3 - 2 * p₀ * y - 2 * s₀ * y ^ 2 + 2 * s₀ +
+    u₀ * y ^ 4 + 6 * u₀ * y ^ 2 - 3 * u₀) / (y ^ 2 + 1)
+  let m03 := 8 * a₀ ^ 2 * (2 * p₀ * y ^ 3 - 2 * p₀ * y + 3 * s₀ * y ^ 2 - s₀) / (y ^ 2 + 1) ^ 2
+  let m13 := -8 * a₀ ^ 2 * (s₀ + u₀ * y ^ 2 - u₀) / (y ^ 2 + 1)
+  let m22 := 2 * a₀ ^ 2 * (-2 * p₀ * y - 2 * s₀ + u₀ * y ^ 2 + u₀) / (y ^ 2 - 1)
+  let m33 := -8 * a₀ ^ 2 * (y ^ 2 - 1) * (-2 * p₀ * y - 2 * s₀ + u₀ * y ^ 2 + u₀) / (y ^ 2 + 1) ^ 2
+  !![m00, m01, 0,   m03;
+     m01, 0,   0,   m13;
+     0,   0,   m22, 0;
+     m03, m13, 0,   m33]
+
+private lemma contDiff_deriv_of_contDiff_top {u : ℝ → ℝ} (hu : ContDiff ℝ (⊤ : ℕ∞) u) :
+    ContDiff ℝ (⊤ : ℕ∞) (deriv u) := by
+  have heq : deriv u = fun x : ℝ => fderiv ℝ u x 1 := funext fun x => rfl
+  rw [heq]
+  exact (ContinuousLinearMap.apply ℝ ℝ (1 : ℝ)).contDiff.comp (hu.fderiv_right (by simp))
+
 private lemma sub_mul_segSlope1 {f : ℝ → ℝ → ℝ}
     (hf : ContDiff ℝ (⊤ : ℕ∞) (Function.uncurry f)) (r₁ r₂ y : ℝ) :
     (r₁ - r₂) * segSlope1 f r₁ r₂ y = f r₁ y - f r₂ y := by

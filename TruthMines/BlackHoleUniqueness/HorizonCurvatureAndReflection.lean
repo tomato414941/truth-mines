@@ -1641,8 +1641,8 @@ lemma legendreP_neg (n : ℕ) (y : ℝ) :
   induction n using Nat.strong_induction_on with
   | h n ih =>
     match n with
-    | 0 => simp [legendreP]
-    | 1 => simp [legendreP]
+    | 0 => simp [legendreP, legendrePoly]
+    | 1 => simp [legendreP, legendrePoly]
     | m + 2 =>
       have h1 := ih (m + 1) (by omega)
       have h0 := ih m (by omega)
@@ -1654,11 +1654,6 @@ lemma legendreP_neg (n : ℕ) (y : ℝ) :
 /-- Parity-reflected multipole sequence `q_neg n = (-1)^n q_n`. -/
 def parityFlipMultipoles (q : ℕ → ℝ) (n : ℕ) : ℝ :=
   (-1 : ℝ) ^ n * q n
-
-@[simp] lemma parityFlipMultipoles_involutive (q : ℕ → ℝ) :
-    parityFlipMultipoles (parityFlipMultipoles q) = q := by
-  ext n; unfold parityFlipMultipoles
-  rw [← mul_assoc, ← mul_pow]; norm_num
 
 /-- Equatorial reflection `(v, r, y, φ) ↦ (v, r, -y, φ)` on `ℝ⁴`. -/
 def equatorialReflect4 (x : Vec4) : Vec4 :=

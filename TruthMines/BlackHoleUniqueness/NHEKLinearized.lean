@@ -5,21 +5,12 @@ public import TruthMines.BlackHoleUniqueness.Calculus4
 public import TruthMines.BlackHoleUniqueness.LegendrePoly
 
 /-!
-# 4D Near-Horizon Extremal Kerr vacuum verification and Palatini linearized Ricci reduction
+# 4D Near-Horizon Extremal Kerr Pure-Vacuum Background Verification
 
-This module proves:
-1. **Exact 4D NHEK pure-vacuum background (`satisfiesEinsteinVacuum4_nhekMetric4`)**: for every
-   `a₀ > 0`, `nhekMetric4 a₀` is a smooth 4D Lorentzian pure-vacuum (`Ric(g) = 0`) spacetime on
-   `nhekDomain4 = {|y| < 1}`.
-2. **Exact 4D Palatini linearized Ricci formula (`linearizedRicci4_eq_palatiniRicci4`)**: for any
-   `C²` background metric `g₀` with nonsingular matrix at `x` and any `C²` perturbation `H` on an
-   open domain `Ω ⊆ ℝ⁴`, `(d/dε)|_{ε=0} ricci4 (g₀ + ε H) x μ ν = palatiniRicci4 g₀ H x μ ν`.
-3. **All-order non-axisymmetric transverse Ricci reduction around NHEK**: evaluates
-   `linearizedRicciNHEK4` on general non-axisymmetric order-`n` (`n ≥ 1`) boosted Gaussian-null
-   horizon deformations `nhekTransversePert4`, reducing the 4D linearized vacuum system to the
-   spin-2 transverse horizon operator `nhekTransverseSpin2Op`, and constructs the globally
-   pole-regular 2-parameter 4D vacuum eigenmodes `nhekSpin2EigenPert4` solving all 16 components
-   of `linearizedRicciNHEK4 = 0` for every `n ≥ 2`.
+Proves (`satisfiesEinsteinVacuum4_nhekMetric4`) that for every `a₀ > 0`, the 4D Near-Horizon
+Extremal Kerr metric `nhekMetric4 a₀` is a smooth Lorentzian pure-vacuum (`Ric(g) = 0`) spacetime
+on `nhekDomain4 = {x ∈ ℝ⁴ | |x 2| < 1}`, with closed-form inverse matrix `nhekInvMat4 a₀` and
+Levi-Civita Christoffel symbols `nhekChristoffel4 a₀`.
 -/
 
 @[expose] public section

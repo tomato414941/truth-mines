@@ -3,22 +3,12 @@ module
 public import TruthMines.BlackHoleUniqueness.WeylErnstVacuum
 
 /-!
-# Exact 4D Ricci curvature vanishing for `distortedExtremalKerrMetric4`
+# Stage 1: General Stationary Axisymmetric Weyl–Papapetrou 4D Ricci Reduction
 
-Completes the exact 4D pure-vacuum verification
-`SatisfiesEinsteinVacuum4 (distortedExtremalKerrMetric4 a₀ N q) (distortedExtremalKerrDomain4 a₀ N q)`
-in two stages:
-
-1. **General stationary axisymmetric Weyl–Papapetrou 4D Ricci theorem
-   (`ricci4_weylPapapetrou_eq_zero`)**: For any smooth `(r, y)`-dependent functions `(f, w, M)` with
-   `r ≠ 0`, `|y| < 1`, `f ≠ 0`, `M ≠ 0`, all 16 components of `ricci4 (weylPapapetrouMetric4 f w M)`
-   vanish whenever the 5 Ernst/twist/quadrature scalar equations hold.
-2. **All-multipole Weyl–Ernst PDE verification, Eddington–Finkelstein diffeomorphism pullback, and
-   analytic isolated-zeros continuation (`satisfiesEinsteinVacuum4_distortedExtremalKerr`)**:
-   Verifies the 5 scalar equations for `(f_WE, w_WE, M_WE)` via `WeylErnstPotentials.lean` and
-   `ernst_im_Z_eq_zero`, pulls back `ricci4 = 0` along `efToWeyl4 a₀` on `{r ≠ 0, Â ≠ 0}` via
-   `ricci4_pullback_on`, and extends `ricci4 = 0` across `{r = 0} ∪ {Â = 0}` by continuity and
-   1D real-analytic isolated zeros anchored at `Â(0, y) = -a₀²(1 - y²) ≠ 0`.
+Proves (`ricci4_weylPapapetrou_eq_zero`) that for any smooth `(r, y)`-dependent triple `(f, w, M)`
+with `r ≠ 0`, `|y| < 1`, `f ≠ 0`, and `M ≠ 0`, all 16 components of the 4D Ricci curvature tensor
+`ricci4 (weylPapapetrouMetric4 f w M)` vanish whenever the 5 scalar Ernst, twist, and quadrature
+PDEs (`wpErnstW`, `wpQuad12`, `wpQuadDiff`, `wpQuadSum`, `wpErnstF`) hold.
 -/
 
 @[expose] public section

@@ -9,15 +9,16 @@ public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 
 /-!
-# Legendre polynomials, spin-2 horizon eigenmodes, and multipole recurrence identities
+# Legendre Polynomials, Differential Equation, and Multipole Quadrature Identities
 
-Defines the standard Legendre polynomials `legendrePoly : ℕ → Polynomial ℝ` via Bonnet's three-term
-recurrence and proves all algebraic and differential identities required for:
-1. **Part I (`TransverseSpectrum`)**: the Legendre differential equation, its higher derivatives,
-   endpoint evaluations `P_n(±1)`, `P_n'(1)`, `P_n''(1)`, and the exact spin-2 eigenmode equation
-   `-((1 - y²) w_n'(y))' + (4 / (1 - y²) - n(n + 1)) w_n(y) = 0` for `w_n(y) = (1 - y²) P_n''(y)`.
-2. **Part II (`WeylErnstVacuum` & `DistortedExtremalKerr`)**: the first-order multipole derivative
-   identities and termwise static Weyl quadrature identity for arbitrary finite multipole sums.
+Defines the standard Legendre polynomials `legendrePoly : ℕ → Polynomial ℝ` via Bonnet's
+three-term recurrence and proves the algebraic and differential identities required by the
+multipole Weyl–Ernst potentials and marked non-isometry obstruction:
+1. First-derivative recurrences (`legendrePoly_deriv_pair`) and the Legendre differential
+   equation `(1 - X²) P_n'' - 2 X P_n' + n(n + 1) P_n = 0` (`legendrePoly_ode`).
+2. Endpoint evaluations `P_n(1) = 1`, `P_n(-1) = (-1)^n`, and `P_n'(1) = n(n + 1) / 2`.
+3. Termwise bilinear Weyl-quadrature identity (`legendreP_weyl_quadrature_y`) for finite
+   multipole sums.
 -/
 
 @[expose] public section
@@ -42,9 +43,6 @@ def legendrePoly : ℕ → Polynomial ℝ
 def legendreP (n : ℕ) (y : ℝ) : ℝ :=
   (legendrePoly n).eval y
 
-@[simp] lemma legendrePoly_zero : legendrePoly 0 = 1 := rfl
-@[simp] lemma legendrePoly_one : legendrePoly 1 = X := rfl
-
 lemma legendrePoly_bonnet (n : ℕ) :
     C ((n : ℝ) + 2) * legendrePoly (n + 2) =
       C (2 * (n : ℝ) + 3) * X * legendrePoly (n + 1) - C ((n : ℝ) + 1) * legendrePoly n := by
@@ -62,7 +60,7 @@ theorem legendrePoly_deriv_pair (n : ℕ) :
       X * (legendrePoly (n + 1)).derivative - C ((n : ℝ) + 1) * legendrePoly (n + 1) := by
   induction n with
   | zero =>
-      simp
+      simp [legendrePoly]
   | succ m ih =>
       rcases ih with ⟨hA, hB⟩
       have hm2 : ((m : ℝ) + 2) ≠ 0 := by positivity
@@ -128,7 +126,7 @@ theorem legendrePoly_ode (n : ℕ) :
       C 2 * X * (legendrePoly n).derivative +
       C ((n : ℝ) * ((n : ℝ) + 1)) * legendrePoly n = 0 := by
   cases n with
-  | zero => simp
+  | zero => simp [legendrePoly]
   | succ m =>
       have hd := congr_arg Polynomial.derivative (one_sub_X_sq_mul_legendrePoly_deriv_succ m)
       simp only [derivative_mul, derivative_sub, derivative_one, derivative_X_pow, Nat.cast_ofNat,
@@ -139,20 +137,7 @@ theorem legendrePoly_ode (n : ℕ) :
       simp only [map_add, map_mul, map_natCast, map_one, map_ofNat] at hd hB ⊢
       linear_combination hd + ((m : Polynomial ℝ) + 1) * hB
 
-/-- First derivative of the Legendre differential equation in `ℝ[X]`:
-`(1 - X²) P_n''' - 4 X P_n'' + (n(n + 1) - 2) P_n' = 0`. -/
-lemma legendrePoly_ode_deriv1 (n : ℕ) :
-    (1 - X ^ 2) * (legendrePoly n).derivative.derivative.derivative -
-      C 4 * X * (legendrePoly n).derivative.derivative +
-      C ((n : ℝ) * ((n : ℝ) + 1) - 2) * (legendrePoly n).derivative = 0 := by
-  have hd := congr_arg Polynomial.derivative (legendrePoly_ode n)
-  simp only [derivative_add, derivative_sub, derivative_mul, derivative_one, derivative_X_pow,
-    Nat.cast_ofNat, zero_sub, derivative_C, derivative_X, zero_mul, zero_add, mul_one,
-    derivative_zero, show (2 : ℕ) - 1 = 1 from rfl, pow_one] at hd
-  simp only [map_sub, map_add, map_mul, map_natCast, map_one, map_ofNat] at hd ⊢
-  linear_combination hd
-
-/-! ### Real evaluation, calculus, endpoint values, and spin-2 / multipole identities -/
+/-! ### Real evaluation, derivatives, and endpoint values at `y = ±1` -/
 
 lemma contDiff_eval_poly {k : WithTop ℕ∞} (p : Polynomial ℝ) :
     ContDiff ℝ k (fun y : ℝ => p.eval y) := by
@@ -184,18 +169,12 @@ lemma deriv2_legendreP (n : ℕ) (y : ℝ) :
   rw [hfn]
   exact ((legendrePoly n).derivative.hasDerivAt y).deriv
 
-@[simp] lemma legendreP_zero (y : ℝ) : legendreP 0 y = 1 := by
-  simp [legendreP]
-
-@[simp] lemma legendreP_one (y : ℝ) : legendreP 1 y = y := by
-  simp [legendreP]
-
 lemma legendreP_eval_one (n : ℕ) : legendreP n 1 = 1 := by
   induction n using Nat.strong_induction_on with
   | h k ih =>
       match k with
-      | 0 => simp
-      | 1 => simp
+      | 0 => simp [legendreP, legendrePoly]
+      | 1 => simp [legendreP, legendrePoly]
       | m + 2 =>
           have h0 : legendreP m 1 = 1 := ih m (by omega)
           have h1 : legendreP (m + 1) 1 = 1 := ih (m + 1) (by omega)
@@ -212,8 +191,8 @@ lemma legendreP_eval_neg_one (n : ℕ) : legendreP n (-1) = (-1 : ℝ) ^ n := by
   induction n using Nat.strong_induction_on with
   | h k ih =>
       match k with
-      | 0 => simp
-      | 1 => simp
+      | 0 => simp [legendreP, legendrePoly]
+      | 1 => simp [legendreP, legendrePoly]
       | m + 2 =>
           have h0 : legendreP m (-1) = (-1 : ℝ) ^ m := ih m (by omega)
           have h1 : legendreP (m + 1) (-1) = (-1 : ℝ) ^ (m + 1) := ih (m + 1) (by omega)

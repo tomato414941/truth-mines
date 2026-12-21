@@ -5,26 +5,19 @@ public import TruthMines.BlackHoleUniqueness.NHEKLinearized
 public import TruthMines.BlackHoleUniqueness.WeylErnstPotentials
 
 /-!
-# Exact 4D pure-vacuum Einstein verification for all-multipole distorted extremal Kerr
+# Division-Free Two-Sided Horizon Metric, Smoothness, and 4D Lorentzian Signature
 
-Proves that for every `a₀ > 0`, `N : ℕ`, and arbitrary multipole sequence `q : ℕ → ℝ`, the
-division-free two-sided horizon metric `distortedExtremalKerrMetric4 a₀ N q` is an open-domain
-`C^∞` 4D Lorentzian (`(-, +, +, +)`) solution of the pure-vacuum Einstein equations
-`ricci4 (distortedExtremalKerrMetric4 a₀ N q) = 0` across `distortedExtremalKerrDomain4 a₀ N q`:
+Defines the division-free two-sided horizon metric `distortedExtremalKerrMetric4 a₀ N q` on
+`distortedExtremalKerrDomain4 a₀ N q` for arbitrary finite multipole truncations `(N, q)` and
+establishes the algebraic and smooth signature foundations for its pure-vacuum verification:
 
-1. **Exact Weyl–Ernst rational representation & horizon determinant factorization**:
+1. **Exact Weyl–Ernst rational representation and determinant factorization**:
    Relates the division-free `expSlope` entries of `distortedExtremalKerrMetric4` to
-   `(X, C, S, Â, B̂, C̃, D̃, e^{2U}, e^{2V})` with `Â D̃ = (1 - y²) B̂² - 4 C̃²` and `Â ≠ 0 → B̂ > 0`.
-2. **Smoothness and global 4D Lorentzian signature on `distortedExtremalKerrDomain4`**:
-   Proves `IsOpen`, `ContDiffOn ℝ ⊤`, and `IsLorentzianMetric4` across `{r = 0}` and `{Â = 0}`.
-3. **General Weyl–Papapetrou 4D Ricci reduction & Weyl–Ernst PDE verification**:
-   Reduces all 16 components of `ricci4 (weylPapapetrouMetric4 f w M)` to the 5 scalar Ernst /
-   twist / quadrature equations, and discharges all 5 for `(f_WE, w_WE, M_WE)` via
-   `WeylErnstPotentials.lean`.
-4. **Two-sided Eddington–Finkelstein diffeomorphism pullback & analytic isolated-zero continuation**:
-   Pulls back `ricci4 = 0` via `ricci4_pullback_on` on `{r ≠ 0, Â ≠ 0}` and extends by continuity
-   across `{r = 0} ∪ {Â = 0}` using `AnalyticOnNhd.eqOn_zero_of_preconnected_of_frequently_eq_zero`
-   anchored at `Â(0, y) = -a₀²(1 - y²) ≠ 0`.
+   `(X, C, S, Â, B̂, C̃, D̃, e^{2U}, e^{2V})` with `Â D̃ = (1 - y²) B̂² - 4 C̃²`, `Â ≠ 0 → B̂ > 0`,
+   and the imaginary Ernst polynomial identity `ernst_im_Z_eq_zero`.
+2. **Openness, `C^∞` smoothness, and global 4D Lorentzian signature**:
+   Proves `isOpen_distortedExtremalKerrDomain4`, `contDiffOn_distortedExtremalKerrMetric4`, and
+   `isLorentzianMetric4_distortedExtremalKerr` across `{r = 0}` and `{Â = 0}`.
 -/
 
 @[expose] public section

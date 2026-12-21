@@ -140,7 +140,7 @@ lemma weylPotentialV_eq_r_pow4_mul (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) :
   have hpow : r ^ (n + k) = r ^ 4 * r ^ (n + k - 4) := by rw [← pow_add]; congr 1; omega
   rw [hpow]; ring
 
-/-! ### 2. Smoothness, `q = 0` vanishing, and North/South-Pole (`y = ±1`) values -/
+/-! ### 2. Joint `C^∞` smoothness and North/South-Pole (`y = ±1`) boundary values -/
 
 lemma contDiff_weylReducedU (N : ℕ) (q : ℕ → ℝ) :
     ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ => weylReducedU N q p.1 p.2) := by
@@ -173,18 +173,6 @@ lemma contDiff_weylReducedV (N : ℕ) (q : ℕ → ℝ) :
       ((contDiff_legendreP (k := (⊤ : ℕ∞)) k).comp contDiff_snd)).sub
       (((contDiff_legendreP (k := (⊤ : ℕ∞)) (n - 1)).comp contDiff_snd).mul
         ((contDiff_legendreP (k := (⊤ : ℕ∞)) (k - 1)).comp contDiff_snd)))
-
-@[simp] lemma weylReducedU_zero_q (N : ℕ) (r y : ℝ) :
-    weylReducedU N (fun _ => 0) r y = 0 := by simp [weylReducedU]
-
-@[simp] lemma weylReducedPhi_zero_q (N : ℕ) (r y : ℝ) :
-    weylReducedPhi N (fun _ => 0) r y = 0 := by simp [weylReducedPhi]
-
-@[simp] lemma weylReducedSigma_zero_q (N : ℕ) (r y : ℝ) :
-    weylReducedSigma N (fun _ => 0) r y = 0 := by simp [weylReducedSigma]
-
-@[simp] lemma weylReducedV_zero_q (N : ℕ) (r y : ℝ) :
-    weylReducedV N (fun _ => 0) r y = 0 := by simp [weylReducedV]
 
 lemma weylReducedPhi_pole_one (N : ℕ) (q : ℕ → ℝ) (r : ℝ) :
     weylReducedPhi N q r 1 = weylReducedU N q r 1 := by
@@ -240,7 +228,7 @@ lemma weylReducedV_pole_neg_one (N : ℕ) (q : ℕ → ℝ) (r : ℝ) :
     conv_lhs => rw [show k = 1 + (k - 1) by omega]; rw [pow_add, pow_one]
   rw [hn_p, hk_p]; ring
 
-/-! ### 3. The 6 first-order Weyl–Ernst potential PDEs, Laplace equation, and spin-2 identity -/
+/-! ### 3. The 6 first-order Weyl–Ernst potential PDEs and axisymmetric Laplace equation -/
 
 lemma deriv_r_weylPotentialU (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) :
     deriv (fun s => weylPotentialU N q s y) r =

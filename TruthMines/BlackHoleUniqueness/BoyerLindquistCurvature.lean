@@ -661,6 +661,29 @@ private lemma contDiffOn_blDen_vec4 {a₀ : ℝ} (a b c : ℕ) :
   exact (((cR.sub contDiffOn_const).pow a).mul ((contDiffOn_const.sub (cy.pow 2)).pow b)).mul
     (((cR.pow 2).add (contDiffOn_const.mul (cy.pow 2))).pow c)
 
+private def poly8 (c0 c1 c2 c3 c4 c5 c6 c7 c8 : ℝ) (s : ℝ) : ℝ :=
+  c0 + c1 * s + c2 * s ^ 2 + c3 * s ^ 3 + c4 * s ^ 4 +
+    c5 * s ^ 5 + c6 * s ^ 6 + c7 * s ^ 7 + c8 * s ^ 8
+
+private def poly8' (c1 c2 c3 c4 c5 c6 c7 c8 : ℝ) (s : ℝ) : ℝ :=
+  c1 + 2 * c2 * s + 3 * c3 * s ^ 2 + 4 * c4 * s ^ 3 +
+    5 * c5 * s ^ 4 + 6 * c6 * s ^ 5 + 7 * c7 * s ^ 6 + 8 * c8 * s ^ 7
+
+private lemma hasDerivAt_poly8 (c0 c1 c2 c3 c4 c5 c6 c7 c8 y : ℝ) :
+    HasDerivAt (poly8 c0 c1 c2 c3 c4 c5 c6 c7 c8) (poly8' c1 c2 c3 c4 c5 c6 c7 c8 y) y := by
+  unfold poly8 poly8'
+  have h1 := (hasDerivAt_id y).const_mul c1
+  have h2 := (hasDerivAt_pow 2 y).const_mul c2
+  have h3 := (hasDerivAt_pow 3 y).const_mul c3
+  have h4 := (hasDerivAt_pow 4 y).const_mul c4
+  have h5 := (hasDerivAt_pow 5 y).const_mul c5
+  have h6 := (hasDerivAt_pow 6 y).const_mul c6
+  have h7 := (hasDerivAt_pow 7 y).const_mul c7
+  have h8 := (hasDerivAt_pow 8 y).const_mul c8
+  convert ((((((((hasDerivAt_const y c0).fun_add h1).fun_add h2).fun_add h3).fun_add h4).fun_add
+    h5).fun_add h6).fun_add h7).fun_add h8 using 1
+  norm_num; ring
+
 private lemma pderiv4_one_blPoly8 {a₀ : ℝ} (ha₀ : 0 < a₀) (a b c : ℕ)
     (c₀ c₁ c₂ c₃ c₄ c₅ c₆ c₇ c₈ : ℝ → ℝ)
     (hc : ContDiff ℝ (⊤ : ℕ∞) (fun p : ℝ × ℝ =>

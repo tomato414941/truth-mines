@@ -182,7 +182,8 @@ lemma dekZero_helpers (a₀ r y : ℝ) :
     dekBs a₀ 2 (fun _ => 0) r y = (a₀ + r) ^ 2 + a₀ ^ 2 * y ^ 2 ∧
     dekDen a₀ 2 (fun _ => 0) r y = (a₀ + r) ^ 2 + a₀ ^ 2 * y ^ 2 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    (simp [dekSh, dekUp, dekVp, dekDA3, dekDB, dekDCt, dekDDt, dekEUs, dekEVs, dekBs, dekDen,
+    (simp [weylReducedU, weylReducedPhi, weylReducedSigma, weylReducedV,
+      dekSh, dekUp, dekVp, dekDA3, dekDB, dekDCt, dekDDt, dekEUs, dekEVs, dekBs, dekDen,
       dekCombCt]; try ring)
 
 lemma dekScaledMetric4_kerr_eq_add_rem {a₀ s : ℝ} {x : Vec4}

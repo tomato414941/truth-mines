@@ -1,16 +1,15 @@
 module
 
-public import TruthMines.BlackHoleUniqueness.NHEKSpin2Modes
 public import TruthMines.BlackHoleUniqueness.WeylErnstPullback
 
 /-!
-# Collar Geometry, Degenerate Killing Horizon, and Simultaneous Pole Regularity
+# Two-Sided Horizon Collar Geometry and Simultaneous North/South Pole Regularity
 
-Proves the two-sided horizon collar, degenerate (`κ = 0`) Killing horizon, and simultaneous
-North/South Pole regularity (zero conical deficit and zero NUT twist) theorems for the finite-multipole `C^∞` 4D pure-vacuum family `distortedExtremalKerrMetric4 a₀ N q`:
-1. `exists_twoSidedCollar_distortedExtremalKerrDomain4`
-2. `isDegenerateKillingHorizon4_distortedExtremalKerr`
-3. `dek_pole_entries_and_num33` and `weylPotentials_single_multipole`
+Proves the two-sided open horizon collar and simultaneous North/South Pole regularity
+(zero conical deficit and zero NUT twist) lemmas for the finite-multipole `C^∞` 4D pure-vacuum
+family `distortedExtremalKerrMetric4 a₀ N q`:
+1. `dekBs_eq_distortedExtremalKerrB` and `exists_twoSidedCollar_distortedExtremalKerrDomain4`
+2. `hasDerivAt_dekNum33_pole` and `dek_pole_entries_and_num33`
 -/
 
 @[expose] public section
@@ -148,147 +147,7 @@ theorem exists_twoSidedCollar_distortedExtremalKerrDomain4 {a₀ : ℝ} (ha₀ :
   unfold dekBs
   nlinarith [sq_nonneg (a₀ * x 2)]
 
-/-! ### 2. Two-sided degenerate (`κ = 0`) Killing horizon and commuting axial symmetry -/
-
-lemma isKillingField4_horizonGenerator_and_axial_dek (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) :
-    IsKillingField4 horizonGeneratorVec4 (distortedExtremalKerrMetric4 a₀ N q)
-      (distortedExtremalKerrDomain4 a₀ N q) ∧
-    IsKillingField4 axialVec4 (distortedExtremalKerrMetric4 a₀ N q)
-      (distortedExtremalKerrDomain4 a₀ N q) := by
-  have hp0 : ∀ x ∈ distortedExtremalKerrDomain4 a₀ N q, ∀ μ ν : Fin 4,
-      pderiv4 0 (fun z => distortedExtremalKerrMetric4 a₀ N q z μ ν) x = 0 := by
-    intro x hx μ ν
-    have hd : DifferentiableAt ℝ (fun z => distortedExtremalKerrMetric4 a₀ N q z μ ν) x :=
-      ((contDiffOn_distortedExtremalKerrMetric4 a₀ N q μ ν).contDiffAt
-        ((isOpen_distortedExtremalKerrDomain4 a₀ N q).mem_nhds hx)).differentiableAt (by simp)
-    refine pderiv4_eq_zero_of_indep hd fun t => ?_
-    have h1 : (x + t • basisVec4 0) 1 = x 1 := by simp [basisVec4_apply]
-    have h2 : (x + t • basisVec4 0) 2 = x 2 := by simp [basisVec4_apply]
-    dsimp only [distortedExtremalKerrMetric4]
-    rw [h1, h2]
-  have hp3 : ∀ x ∈ distortedExtremalKerrDomain4 a₀ N q, ∀ μ ν : Fin 4,
-      pderiv4 3 (fun z => distortedExtremalKerrMetric4 a₀ N q z μ ν) x = 0 := by
-    intro x hx μ ν
-    have hd : DifferentiableAt ℝ (fun z => distortedExtremalKerrMetric4 a₀ N q z μ ν) x :=
-      ((contDiffOn_distortedExtremalKerrMetric4 a₀ N q μ ν).contDiffAt
-        ((isOpen_distortedExtremalKerrDomain4 a₀ N q).mem_nhds hx)).differentiableAt (by simp)
-    refine pderiv4_eq_zero_of_indep hd fun t => ?_
-    have h1 : (x + t • basisVec4 3) 1 = x 1 := by simp [basisVec4_apply]
-    have h2 : (x + t • basisVec4 3) 2 = x 2 := by simp [basisVec4_apply]
-    dsimp only [distortedExtremalKerrMetric4]
-    rw [h1, h2]
-  refine ⟨?_, ?_⟩
-  · intro x hx μ ν
-    unfold lieDerivMetric4 horizonGeneratorVec4
-    simp only [Fin.sum_univ_four]
-    simp [basisVec4_apply, pderiv4_const, hp0 x hx μ ν]
-  · intro x hx μ ν
-    unfold lieDerivMetric4 axialVec4
-    simp only [Fin.sum_univ_four]
-    simp [basisVec4_apply, pderiv4_const, hp3 x hx μ ν]
-
-lemma killingNorm4_horizonGeneratorVec4_eq (g : Sym2Field4) (x : Vec4) :
-    killingNorm4 horizonGeneratorVec4 g x = g x 0 0 := by
-  unfold killingNorm4 quadForm4 bilinForm4 horizonGeneratorVec4
-  simp only [Fin.sum_univ_four]
-  simp [basisVec4_apply]
-
-/-- Two-sided degenerate (`κ = 0`) Killing horizon property and commuting axial Killing symmetry of `distortedExtremalKerrMetric4 a₀ N q`. -/
-theorem isDegenerateKillingHorizon4_distortedExtremalKerr {a₀ : ℝ} (ha₀ : 0 < a₀)
-    (N : ℕ) (q : ℕ → ℝ) :
-    IsDegenerateKillingHorizon4 (distortedExtremalKerrMetric4 a₀ N q) horizonGeneratorVec4
-      (distortedExtremalKerrDomain4 a₀ N q) nhekHorizon4 ∧
-    IsKillingField4 axialVec4 (distortedExtremalKerrMetric4 a₀ N q)
-      (distortedExtremalKerrDomain4 a₀ N q) := by
-  have hkill := isKillingField4_horizonGenerator_and_axial_dek a₀ N q
-  refine ⟨?_, hkill.2⟩
-  refine
-    { subset_domain := nhekHorizon4_subset_distortedExtremalKerrDomain4 ha₀ N q
-      nonempty_horizon := ⟨mkVec4 0 0 0 0, by simp [nhekHorizon4]⟩
-      embedded_null_hypersurface := by
-        refine embedded_null_hypersurface_coord1 ?_ ?_ ?_
-        · ext x
-          constructor
-          · intro hx
-            exact ⟨nhekHorizon4_subset_distortedExtremalKerrDomain4 ha₀ N q hx, hx.1⟩
-          · intro ⟨hxΩ, hx1⟩
-            exact ⟨hx1, hxΩ.1⟩
-        · intro x hx
-          exact ne_of_lt (isLorentzianMetric4_distortedExtremalKerr ha₀ N q x
-            (nhekHorizon4_subset_distortedExtremalKerrDomain4 ha₀ N q hx)).det_neg
-        · intro x hx
-          have h00 : distortedExtremalKerrMetric4 a₀ N q x 0 0 = 0 := by
-            dsimp only [distortedExtremalKerrMetric4, dekF00, Matrix.of_apply,
-              Matrix.cons_val_zero]
-            rw [hx.1]; ring
-          have h01 : distortedExtremalKerrMetric4 a₀ N q x 0 1 ≠ 0 := by
-            dsimp only [distortedExtremalKerrMetric4, Matrix.of_apply, Matrix.cons_val_zero,
-              Matrix.cons_val_one]
-            rw [hx.1]
-            have hf01 : dekF01 a₀ N q 0 (x 2) = (a₀ ^ 2 * (1 + (x 2) ^ 2)) ^ 2 := by
-              unfold dekF01; ring
-            have hden : dekDen a₀ N q 0 (x 2) = a₀ ^ 2 * (1 + (x 2) ^ 2) := by
-              unfold dekDen dekEUs dekBs; ring
-            rw [hf01, hden]
-            exact div_ne_zero (by positivity) (by positivity)
-          have h02 : distortedExtremalKerrMetric4 a₀ N q x 0 2 = 0 := rfl
-          have h03 : distortedExtremalKerrMetric4 a₀ N q x 0 3 = 0 := by
-            simp only [distortedExtremalKerrMetric4, dekF03, Matrix.of_apply,
-              Matrix.cons_val_zero, Matrix.cons_val_three, Matrix.head_cons, Matrix.tail_cons]
-            rw [hx.1]; ring
-          exact ⟨h00, h01, h02, h03⟩
-      killing := hkill.1
-      generator_nonvanishing := by
-        intro x _ hzero
-        have h0 : horizonGeneratorVec4 x 0 = (0 : Vec4) 0 :=
-          congr_arg (fun v : Vec4 => v 0) hzero
-        simp [horizonGeneratorVec4, basisVec4_apply] at h0
-      null_on_horizon := by
-        intro x hx
-        rw [killingNorm4_horizonGeneratorVec4_eq]
-        dsimp only [distortedExtremalKerrMetric4, dekF00, Matrix.of_apply, Matrix.cons_val_zero]
-        rw [hx.1]
-        ring
-      zero_surface_gravity := by
-        intro x hx μ
-        have hxΩ : x ∈ distortedExtremalKerrDomain4 a₀ N q :=
-          nhekHorizon4_subset_distortedExtremalKerrDomain4 ha₀ N q hx
-        let H00 : Vec4 → ℝ := fun z =>
-          (-a₀ ^ 2 * (a₀ ^ 2 * ((z 2) ^ 4 + 6 * (z 2) ^ 2 - 3) +
-              (4 * a₀ * z 1 + (z 1) ^ 2) * ((z 2) ^ 2 - 1)) +
-            a₀ ^ 2 * dekDDt a₀ N q (z 1) (z 2) * (z 1) ^ 2) /
-            dekDen a₀ N q (z 1) (z 2)
-        have hfn : killingNorm4 horizonGeneratorVec4 (distortedExtremalKerrMetric4 a₀ N q) =
-            fun z : Vec4 => (z 1 * z 1) * H00 z := by
-          ext z
-          rw [killingNorm4_horizonGeneratorVec4_eq]
-          dsimp only [distortedExtremalKerrMetric4, dekF00, H00, Matrix.of_apply,
-            Matrix.cons_val_zero]
-          ring
-        have hpair : ContDiff ℝ (⊤ : ℕ∞) (fun z : Vec4 => (z 1, z 2)) :=
-          (contDiff_coord4 1).prodMk (contDiff_coord4 2)
-        have hnum_cd : ContDiff ℝ (⊤ : ℕ∞) (fun z : Vec4 =>
-            -a₀ ^ 2 * (a₀ ^ 2 * ((z 2) ^ 4 + 6 * (z 2) ^ 2 - 3) +
-              (4 * a₀ * z 1 + (z 1) ^ 2) * ((z 2) ^ 2 - 1)) +
-            a₀ ^ 2 * dekDDt a₀ N q (z 1) (z 2) * (z 1) ^ 2) := by
-          have hc1 := contDiff_coord4 (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) 1
-          have hc2 := contDiff_coord4 (n := ((⊤ : ℕ∞) : WithTop ℕ∞)) 2
-          have hddt := (contDiff_dekDDt a₀ N q).comp hpair
-          fun_prop
-        have hden_cd : ContDiff ℝ (⊤ : ℕ∞) (fun z : Vec4 => dekDen a₀ N q (z 1) (z 2)) :=
-          (contDiff_dekDen a₀ N q).comp hpair
-        have hden_ne : dekDen a₀ N q (x 1) (x 2) ≠ 0 := by
-          unfold dekDen
-          rw [dekEUs_eq_exp, dekBs_eq_distortedExtremalKerrB]
-          exact mul_ne_zero (Real.exp_ne_zero _) (ne_of_gt hxΩ.2)
-        have hH_diff : DifferentiableAt ℝ H00 x :=
-          (hnum_cd.contDiffAt.div hden_cd.contDiffAt hden_ne).differentiableAt (by simp)
-        have hr_diff : DifferentiableAt ℝ (fun z : Vec4 => z 1) x := differentiableAt_coord4 1 x
-        have hr2_diff : DifferentiableAt ℝ (fun z : Vec4 => z 1 * z 1) x := hr_diff.mul hr_diff
-        rw [hfn, pderiv4_mul hr2_diff hH_diff μ, pderiv4_mul hr_diff hr_diff μ, hx.1]
-        ring }
-
-/-! ### 3. Simultaneous North/South Pole regularity -/
+/-! ### 2. Simultaneous North/South Pole regularity -/
 
 def dekNum33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (r y : ℝ) : ℝ :=
   r ^ 2 * weylErnstDt a₀ N q r y -
@@ -678,47 +537,5 @@ lemma dek_pole_entries_and_num33 (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) (v r �
     rw [hAS, hCtS, hDtS]; ring
   exact ⟨hG03_N, hG13_N, hG33_N, hG03_S, hG13_S, hG33_S, hNum33_N, hNum33_S, hVN, hVS⟩
 
-
-/-- Single-multipole specialization `q_single m := if m = n then c else 0` (`n ≥ 2`) of the
-Weyl–Ernst potentials `(U, Φ, Σ, V)`. -/
-lemma weylPotentials_single_multipole {n : ℕ} (hn : 2 ≤ n) (c r y : ℝ) :
-    let q_single : ℕ → ℝ := fun m => if m = n then c else 0
-    weylPotentialU n q_single r y = r ^ n * (c * legendreP n y) ∧
-    weylPotentialPhi n q_single r y = r ^ n * (c * legendreP (n - 1) y) ∧
-    weylPotentialSigma n q_single r y =
-      r ^ n * (c * (y * legendreP (n - 1) y - legendreP (n - 2) y)) ∧
-    weylPotentialV n q_single r y =
-      r ^ n * (r ^ n * (((n : ℝ) * (n : ℝ) / ((n : ℝ) + (n : ℝ))) * c * c *
-        (legendreP n y * legendreP n y - legendreP (n - 1) y * legendreP (n - 1) y))) := by
-  dsimp only
-  have hn_mem : n ∈ Finset.Icc 2 n := Finset.mem_Icc.mpr ⟨hn, le_refl n⟩
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · unfold weylPotentialU
-    rw [Finset.sum_eq_single n]
-    · simp; ring
-    · intro m _ hmn; simp [hmn]
-    · intro hnot; exact False.elim (hnot hn_mem)
-  · unfold weylPotentialPhi
-    rw [Finset.sum_eq_single n]
-    · simp; ring
-    · intro m _ hmn; simp [hmn]
-    · intro hnot; exact False.elim (hnot hn_mem)
-  · unfold weylPotentialSigma
-    rw [Finset.sum_eq_single n]
-    · simp; ring
-    · intro m _ hmn; simp [hmn]
-    · intro hnot; exact False.elim (hnot hn_mem)
-  · unfold weylPotentialV
-    rw [Finset.sum_eq_single n]
-    · rw [Finset.sum_eq_single n]
-      · simp only [↓reduceIte]
-        have hpow : r ^ (n + n) = r ^ n * r ^ n := pow_add r n n
-        rw [hpow]; ring
-      · intro k _ hkn; simp [hkn]
-      · intro hnot; exact False.elim (hnot hn_mem)
-    · intro m _ hmn
-      refine Finset.sum_eq_zero fun k _ => ?_
-      simp [hmn]
-    · intro hnot; exact False.elim (hnot hn_mem)
 
 end TruthMines.BlackHoleUniqueness

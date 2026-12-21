@@ -3,14 +3,21 @@ module
 public import TruthMines.BlackHoleUniqueness.UnmarkedNonIsometry
 
 /-!
-# Arbitrary-`C^k` Horizon-Jet Agreement with Extremal Kerr Across Both Charts of `S²`
+# Intrinsic Horizon Universality and Arbitrary-`C^k` Horizon-Jet Agreement Across `S²`
 
-Proves `distortedExtremalKerrPolarMetric4_iteratedFDeriv_eq_kerr` and the zero-multipole identity
-`extremalKerrPolarMetric4_eq_zero_multipoles`: whenever the lower multipole coefficients
-`q_2 = ⋯ = q_{k+2} = 0` vanish, every metric component of `distortedExtremalKerrPolarMetric4 b a₀ N q`
-has identical `j`-th 4D Fréchet derivative `iteratedFDeriv ℝ j` (`0 ≤ j ≤ k`) to undistorted
-extremal Kerr `extremalKerrPolarMetric4 b a₀` at every horizon point `z` (`z 1 = 0`) of both North
-and South stereographic charts of `S²` (including both poles).
+Proves:
+1. `distortedExtremalKerrPolarMetric4_horizon_eq_kerr_off_radial`: unconditionally for every
+   multipole sequence `q`, every non-`(1, 1)` metric component of
+   `distortedExtremalKerrPolarMetric4 b a₀ N q` coincides on `{z 1 = 0}` across both stereographic
+   charts of `S²` (including both poles) with undistorted extremal Kerr
+   `extremalKerrPolarMetric4 b a₀`, so every member induces the exact extremal Kerr degenerate
+   horizon geometry on `{z 1 = 0} = ℝ × S²`.
+2. `distortedExtremalKerrPolarMetric4_iteratedFDeriv_eq_kerr`: whenever `q_2 = ⋯ = q_{k+2} = 0`,
+   every metric component `(μ, ν) ∈ Fin 4 × Fin 4` (including the transverse `(1, 1)` component)
+   has identical `j`-th 4D Fréchet derivative `iteratedFDeriv ℝ j` (`0 ≤ j ≤ k`) to
+   `extremalKerrPolarMetric4 b a₀` at every horizon point `z` (`z 1 = 0`) of both charts of `S²`.
+3. `extremalKerrPolarMetric4_eq_of_zero_on_Icc`: when `q` vanishes on `Finset.Icc 2 N`, the polar
+   metric and polar domain coincide globally with undistorted extremal Kerr.
 -/
 
 @[expose] public section
@@ -616,22 +623,11 @@ private lemma hasRPowFactor2D_dek_diffs (k : ℕ) (a₀ : ℝ) (N : ℕ) {q : �
 private def HasCoord1PowFactorOn (m : ℕ) (Ω : Set Vec4) (F : Vec4 → ℝ) : Prop :=
   ∃ Rem : Vec4 → ℝ, ContDiffOn ℝ (⊤ : ℕ∞) Rem Ω ∧ ∀ w ∈ Ω, F w = (w 1) ^ m * Rem w
 
-private lemma HasCoord1PowFactorOn.zero (m : ℕ) (Ω : Set Vec4) :
-    HasCoord1PowFactorOn m Ω (fun _ => 0) :=
-  ⟨fun _ => 0, contDiffOn_const, fun _ _ => by ring⟩
-
 private lemma HasCoord1PowFactorOn.add {m : ℕ} {Ω : Set Vec4} {F₁ F₂ : Vec4 → ℝ}
     (h₁ : HasCoord1PowFactorOn m Ω F₁) (h₂ : HasCoord1PowFactorOn m Ω F₂) :
     HasCoord1PowFactorOn m Ω (fun w => F₁ w + F₂ w) := by
   rcases h₁ with ⟨R₁, hR₁, hF₁⟩; rcases h₂ with ⟨R₂, hR₂, hF₂⟩
   exact ⟨fun w => R₁ w + R₂ w, hR₁.add hR₂, fun w hw => by
-    dsimp only; rw [hF₁ w hw, hF₂ w hw]; ring⟩
-
-private lemma HasCoord1PowFactorOn.sub {m : ℕ} {Ω : Set Vec4} {F₁ F₂ : Vec4 → ℝ}
-    (h₁ : HasCoord1PowFactorOn m Ω F₁) (h₂ : HasCoord1PowFactorOn m Ω F₂) :
-    HasCoord1PowFactorOn m Ω (fun w => F₁ w - F₂ w) := by
-  rcases h₁ with ⟨R₁, hR₁, hF₁⟩; rcases h₂ with ⟨R₂, hR₂, hF₂⟩
-  exact ⟨fun w => R₁ w - R₂ w, hR₁.sub hR₂, fun w hw => by
     dsimp only; rw [hF₁ w hw, hF₂ w hw]; ring⟩
 
 private lemma HasCoord1PowFactorOn.mul_left {m : ℕ} {Ω : Set Vec4} {h F : Vec4 → ℝ}
@@ -1135,5 +1131,61 @@ lemma extremalKerrPolarMetric4_eq_of_zero_on_Icc
     rw [hdata]
   · unfold extremalKerrPolarDomain4 distortedExtremalKerrPolarDomain4
     rw [h_bs]
+
+/-- Unconditionally for all multipole coefficients `q` (even when `q₂ ≠ 0`), at every horizon point
+`z` (`z 1 = 0`) of both North and South stereographic charts of `S²` (including both poles),
+all 15 metric components `(μ, ν) ≠ (1, 1)` of `distortedExtremalKerrPolarMetric4 b a₀ N q z`
+agree identically with undistorted extremal Kerr `extremalKerrPolarMetric4 b a₀ z`. -/
+theorem distortedExtremalKerrPolarMetric4_horizon_eq_kerr_off_radial
+    (b : Bool) (a₀ : ℝ) (N : ℕ) (q : ℕ → ℝ) {z : Vec4} (hz : z 1 = 0)
+    (μ ν : Fin 4) (hμν : (μ, ν) ≠ (1, 1)) :
+    distortedExtremalKerrPolarMetric4 b a₀ N q z μ ν =
+      extremalKerrPolarMetric4 b a₀ z μ ν := by
+  have hhq2 : ∀ {f₁ f₂ : ℝ → ℝ → ℝ}, f₁ 0 = f₂ 0 →
+      hadamardQuotY2 f₁ 0 = hadamardQuotY2 f₂ 0 := by
+    intro f₁ f₂ hf
+    ext y; unfold hadamardQuotY2 hadamardQuotY; rw [hf]
+  have h_eus : dekEUs N q 0 = dekEUs 2 (fun _ => 0) 0 := by ext y; unfold dekEUs; ring
+  have h_evs : dekEVs N q 0 = dekEVs 2 (fun _ => 0) 0 := by ext y; unfold dekEVs; ring
+  have h_bs : dekBs a₀ N q 0 = dekBs a₀ 2 (fun _ => 0) 0 := by ext y; unfold dekBs; ring
+  have h_den : dekDen a₀ N q 0 = dekDen a₀ 2 (fun _ => 0) 0 := by
+    ext y; unfold dekDen dekEUs dekBs; ring
+  have h_f00 : dekF00 a₀ N q 0 = dekF00 a₀ 2 (fun _ => 0) 0 := by ext y; unfold dekF00; ring
+  have h_f01 : dekF01 a₀ N q 0 = dekF01 a₀ 2 (fun _ => 0) 0 := by ext y; unfold dekF01; ring
+  have h_f03 : dekF03 a₀ N q 0 = dekF03 a₀ 2 (fun _ => 0) 0 := by ext y; unfold dekF03; ring
+  have h_f13 : dekF13 a₀ N q 0 = dekF13 a₀ 2 (fun _ => 0) 0 := by ext y; unfold dekF13; ring
+  have h_f33 : dekF33 a₀ N q 0 = dekF33 a₀ 2 (fun _ => 0) 0 := by ext y; unfold dekF33; ring
+  have h_q03 : hadamardQuotY2 (dekF03 a₀ N q) 0 =
+      hadamardQuotY2 (dekF03 a₀ 2 (fun _ => 0)) 0 := hhq2 h_f03
+  have h_q13 : hadamardQuotY2 (dekF13 a₀ N q) 0 =
+      hadamardQuotY2 (dekF13 a₀ 2 (fun _ => 0)) 0 := hhq2 h_f13
+  have h_q33 : hadamardQuotY2 (dekF33 a₀ N q) 0 =
+      hadamardQuotY2 (dekF33 a₀ 2 (fun _ => 0)) 0 := hhq2 h_f33
+  have h_cone : dekConeDelta a₀ N q 0 = dekConeDelta a₀ 2 (fun _ => 0) 0 := by
+    ext y; unfold dekConeDelta
+    rw [congr_fun h_bs y, congr_fun h_evs y, congr_fun h_q33 y]
+  have h_qcone : hadamardQuotY2 (dekConeDelta a₀ N q) 0 =
+      hadamardQuotY2 (dekConeDelta a₀ 2 (fun _ => 0)) 0 := hhq2 h_cone
+  unfold extremalKerrPolarMetric4 distortedExtremalKerrPolarMetric4
+    distortedExtremalKerrPolarData4 stereoSym2OfPolarData4
+  dsimp only
+  rw [hz]
+  fin_cases μ <;> fin_cases ν
+  · simp [congr_fun h_f00, congr_fun h_den]
+  · simp [congr_fun h_f01, congr_fun h_den]
+  · simp [congr_fun h_q03, congr_fun h_den]
+  · simp [congr_fun h_q03, congr_fun h_den]
+  · simp [congr_fun h_f01, congr_fun h_den]
+  · exact False.elim (hμν rfl)
+  · simp [congr_fun h_q13, congr_fun h_den]
+  · simp [congr_fun h_q13, congr_fun h_den]
+  · simp [congr_fun h_q03, congr_fun h_den]
+  · simp [congr_fun h_q13, congr_fun h_den]
+  · simp [congr_fun h_q33, congr_fun h_qcone, congr_fun h_den]
+  · simp [congr_fun h_qcone, congr_fun h_den]
+  · simp [congr_fun h_q03, congr_fun h_den]
+  · simp [congr_fun h_q13, congr_fun h_den]
+  · simp [congr_fun h_qcone, congr_fun h_den]
+  · simp [congr_fun h_q33, congr_fun h_qcone, congr_fun h_den]
 
 end TruthMines.BlackHoleUniqueness

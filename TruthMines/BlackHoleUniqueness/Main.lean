@@ -27,24 +27,22 @@ and odd multipoles simultaneously):
    (`κ = 0`) Killing horizon (`IsDegenerateKillingHorizon4`), pulls back the cylindrical Weyl–Ernst
    metric away from the poles, and glues across `{X² + Y² ≠ 0}` via `stereoTransition4`.
 2. **Zero-multipole identification with textbook extremal Kerr**:
-   When `q` vanishes on `Finset.Icc 2 N`, `distortedExtremalKerrPolarMetric4 b a₀ N q` coincides
-   with `extremalKerrPolarMetric4 b a₀`, whose cylindrical restriction pulls back textbook ingoing
+   When `q` vanishes on `Finset.Icc 2 N`, `distortedExtremalKerrPolarMetric4 b a₀ N q` and its
+   regular polar domain coincide with `extremalKerrPolarMetric4 b a₀` and
+   `extremalKerrPolarDomain4 b a₀`, whose cylindrical restriction pulls back textbook ingoing
    Eddington–Finkelstein extremal Kerr (which in turn pulls back to exterior Boyer–Lindquist
    extremal Kerr).
-3. **Single-multipole all-16-component Gaussian-null electric spin-2 realization**:
-   For every `n ≥ 2` and `c ∈ ℝ`, the global `C^∞` horizon-identity diffeomorphism
-   `Φ = dekToGaussianNull4 n c` (`Φ|_{r=0} = id`, `DΦ|_{r=0} = I`) pulls back the single-multipole
-   pure-vacuum metric `q_single = c δ_{·, n}` to a two-sided pure-vacuum `κ = 0` horizon metric
-   whose boost-weighted leading difference against ingoing extremal Kerr converges across all 16
-   tensor components `(μ, ν : Fin 4)` to the electric spin-2 NHEK profile
-   `nhekSpin2EigenPert4 a₀ n (-2c / (n(n - 1))) 0`.
-4. **Arbitrary-`C^k` horizon-jet agreement with extremal Kerr across all of `S²`**:
-   For every `k : ℕ`, whenever `q m = 0` for all `m ∈ Finset.Icc 2 (k + 2)`, all `j`-th 4D Fréchet
-   derivatives `iteratedFDeriv ℝ j` (`0 ≤ j ≤ k`) of all 16 metric components of
-   `distortedExtremalKerrPolarMetric4 b a₀ N q` coincide at every horizon point `z` (`z 1 = 0`) of
-   both charts `b : Bool` (including both poles) with those of undistorted extremal Kerr
-   `extremalKerrPolarMetric4 b a₀`.
-5. **Global two-chart `S²` equatorial-reflection isometry and unmarked `C^m` (`2 ≤ m ≤ ∞`) local
+3. **Unconditional intrinsic extremal Kerr horizon geometry and arbitrary-`C^k` 4D spacetime
+   horizon-jet agreement across all of `S²`**:
+   - Unconditionally for every `q` (even when `q₂ ≠ 0`), all 15 non-`(1, 1)` metric components of
+     `distortedExtremalKerrPolarMetric4 b a₀ N q` agree identically on `{z 1 = 0}` in both charts
+     (including both poles) with `extremalKerrPolarMetric4 b a₀`, so every member induces the exact
+     extremal Kerr degenerate Killing horizon geometry on `{z 1 = 0} = ℝ × S²`.
+   - For every `k : ℕ`, whenever `q m = 0` for all `m ∈ Finset.Icc 2 (k + 2)`, all `j`-th 4D Fréchet
+     derivatives `iteratedFDeriv ℝ j` (`0 ≤ j ≤ k`) of all 16 metric components (including `(1, 1)`)
+     of `distortedExtremalKerrPolarMetric4 b a₀ N q` coincide at every horizon point `z` (`z 1 = 0`)
+     of both charts `b : Bool` (including both poles) with `extremalKerrPolarMetric4 b a₀`.
+4. **Global two-chart `S²` equatorial-reflection duality and unmarked `C^m` (`2 ≤ m ≤ ∞`) local
    non-isometry across `S²`**:
    - Across the entire polar domain including both North and South poles `(v, r, 0, 0)`, the
      chart-swapping reflection `(b, z) ↦ (!b, z)` (matching `equatorialReflect4` away from the
@@ -52,31 +50,36 @@ and odd multipoles simultaneously):
      (`(parityFlipMultipoles q) n = (-1)^n q n`) identically to
      `distortedExtremalKerrPolarMetric4 b a₀ N q` and defines a global unmarked `C^∞` isometry.
    - Conversely, whenever `q` and `q'` differ at some `n ∈ Finset.Icc 2 N`, no orientation-preserving
-     unmarked local `C^m` (`2 ≤ m ≤ ∞`) isometry exists on either chart `b : Bool` around any
-     horizon point `z₀` (`z₀ 1 = 0`, including both poles); and whenever
+     unmarked local `C^m` (`2 ≤ m ≤ ∞`) isometry exists from any neighborhood `U₁` of any horizon
+     point `z₀` (`z₀ 1 = 0`, including both poles) in `distortedExtremalKerrPolarDomain4 b a₀ N q`
+     to any open target `U₂ ⊆ distortedExtremalKerrPolarDomain4 b a₀ N q'`; and whenever
      `(∃ n ∈ Finset.Icc 2 N, q n ≠ q' n)` and `(∃ n ∈ Finset.Icc 2 N, q n ≠ (-1)^n * q' n)`, no
      unmarked local `C^m` (`2 ≤ m ≤ ∞`, orientation-preserving or orientation-reversing) isometry
-     exists between any charts `b₁, b₂ : Bool` around any horizon point `z₀` (`z₀ 1 = 0`, including
-     both poles). In particular (`q' = 0`), choosing `N ≥ k + 3` with `q₂ = ⋯ = q_{k+2} = 0` and
-     some `q_n ≠ 0` (`k + 3 ≤ n ≤ N`) gives an `(N - k - 2)`-parameter family of smooth two-sided
-     4D pure-vacuum spacetimes containing an extremal Kerr Killing horizon, matching extremal Kerr
-     in all `C^k` spacetime metric jets across `S²`, yet nowhere locally `C²`-isometric to extremal
-     Kerr around any point of `S²`.
+     exists between any charts `b₁, b₂ : Bool` from any neighborhood `U₁` of `z₀` (`z₀ 1 = 0`) in
+     `distortedExtremalKerrPolarDomain4 b₁ a₀ N q` to any
+     `U₂ ⊆ distortedExtremalKerrPolarDomain4 b₂ a₀ N q'`.
+   - In particular, choosing `N ≥ k + 3` with `q₂ = ⋯ = q_{k+2} = 0` yields an `(N - k - 2)`-parameter
+     family `(q_{k+3}, …, q_N) ∈ ℝ^{N-k-2}` of smooth two-sided 4D pure-vacuum spacetimes containing
+     an extremal Kerr Killing horizon and matching extremal Kerr in all `C^k` 4D spacetime metric
+     jets across `S²`, which are pairwise locally `C²`-non-isometric (within their regular polar
+     domains) around every horizon point of `S²` modulo the equatorial `ℤ₂` parity flip
+     `q_n ↦ (-1)^n q_n`, and every nonzero member (`q' = 0`) is locally `C²`-non-isometric to
+     `extremalKerrPolarMetric4 b₂ a₀` on `extremalKerrPolarDomain4 b₂ a₀` around every horizon
+     point of `S²`.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open Filter Finset Set
-open scoped Topology
+open Finset Set
 
 namespace TruthMines.BlackHoleUniqueness
 
-/-- Local non-uniqueness, arbitrary-`C^k` horizon-jet indistinguishability, two-chart `S²`
-equatorial-reflection duality, and unmarked `C^m` (`2 ≤ m ≤ ∞`) local non-isometry for smooth
-two-sided 4D pure-vacuum (`Ric(g) = 0`, `Λ = 0`) finite-multipole deformations `(q₂, …, q_N)` of the
-extremal Kerr Killing horizon across `S²`. -/
+/-- Local non-uniqueness, unconditional intrinsic horizon universality, arbitrary-`C^k` 4D
+horizon-jet indistinguishability, two-chart `S²` equatorial-reflection duality, and unmarked `C^m`
+(`2 ≤ m ≤ ∞`) local non-isometry for smooth two-sided 4D pure-vacuum (`Ric(g) = 0`, `Λ = 0`)
+finite-multipole deformations `(q₂, …, q_N)` of the extremal Kerr Killing horizon across `S²`. -/
 theorem extremal_kerr_horizon_local_vacuum_nonuniqueness
     {a₀ : ℝ} (ha₀ : 0 < a₀) {N : ℕ} (hN : 2 ≤ N) (q : ℕ → ℝ) :
     (∃ r_star : ℝ, 0 < r_star ∧
@@ -104,31 +107,13 @@ theorem extremal_kerr_horizon_local_vacuum_nonuniqueness
       (∀ z ∈ blExtremalKerrDomain4 a₀,
         pullbackSym2_4 (blToIngoingEF4 a₀)
           (standardIngoingEFExtremalKerrMetric4 a₀) z = boyerLindquistExtremalKerrMetric4 a₀ z)) ∧
-    (∀ {n : ℕ}, 2 ≤ n → ∀ c : ℝ,
-      let q_single : ℕ → ℝ := fun m => if m = n then c else 0
-      let Φ := dekToGaussianNull4 n c
-      let G_GN := pullbackSym2_4 Φ (distortedExtremalKerrMetric4 a₀ n q_single)
-      let c₁ := -2 * c / ((n : ℝ) * ((n : ℝ) - 1))
-      ContDiff ℝ (⊤ : ℕ∞) Φ ∧
-      (∀ x : Vec4, x 1 = 0 → Φ x = x ∧ jacobianMat4 Φ x = 1) ∧
-      (∃ r_gn : ℝ, 0 < r_gn ∧
-        (∀ x ∈ {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1}, (jacobianMat4 Φ x).det ≠ 0) ∧
-        MapsTo Φ {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1}
-          (distortedExtremalKerrDomain4 a₀ n q_single) ∧
-        SatisfiesEinsteinVacuum4 G_GN {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1} ∧
-        IsDegenerateKillingHorizon4 G_GN horizonGeneratorVec4
-          {z : Vec4 | |z 1| < r_gn ∧ |z 2| < 1} nhekHorizon4) ∧
-      (∀ (v y φ : ℝ), |y| < 1 → ∀ μ ν : Fin 4,
-        Tendsto
-          (fun r =>
-            (G_GN (mkVec4 v r y φ) - extremalKerrMetric4 a₀ (mkVec4 v r y φ)) μ ν /
-              nhekRadialPow n (nhekWeight μ + nhekWeight ν) r)
-          (𝓝[≠] (0 : ℝ))
-          (𝓝 (nhekSpin2EigenPert4 a₀ n c₁ 0 (mkVec4 0 1 y 0) μ ν)))) ∧
-    (∀ (k : ℕ), (∀ m ∈ Finset.Icc 2 (k + 2), q m = 0) →
-      ∀ (b : Bool) (z : Vec4), z 1 = 0 → ∀ j ≤ k, ∀ μ ν : Fin 4,
-        iteratedFDeriv ℝ j (fun w => distortedExtremalKerrPolarMetric4 b a₀ N q w μ ν) z =
-          iteratedFDeriv ℝ j (fun w => extremalKerrPolarMetric4 b a₀ w μ ν) z) ∧
+    ((∀ (b : Bool) (z : Vec4), z 1 = 0 → ∀ μ ν : Fin 4, (μ, ν) ≠ (1, 1) →
+        distortedExtremalKerrPolarMetric4 b a₀ N q z μ ν =
+          extremalKerrPolarMetric4 b a₀ z μ ν) ∧
+      (∀ (k : ℕ), (∀ m ∈ Finset.Icc 2 (k + 2), q m = 0) →
+        ∀ (b : Bool) (z : Vec4), z 1 = 0 → ∀ j ≤ k, ∀ μ ν : Fin 4,
+          iteratedFDeriv ℝ j (fun w => distortedExtremalKerrPolarMetric4 b a₀ N q w μ ν) z =
+            iteratedFDeriv ℝ j (fun w => extremalKerrPolarMetric4 b a₀ w μ ν) z)) ∧
     ((∀ b : Bool,
         (∀ z : Vec4,
           distortedExtremalKerrPolarMetric4 (!b) a₀ N (parityFlipMultipoles q) z =
@@ -173,11 +158,10 @@ theorem extremal_kerr_horizon_local_vacuum_nonuniqueness
    ⟨fun hq0 b => extremalKerrPolarMetric4_eq_of_zero_on_Icc b a₀ N hq0,
     fun _ hx => extremalKerrMetric4_eq_pullback_standardIngoingEF hx,
     fun _ hz => boyerLindquistExtremalKerrMetric4_eq_pullback_standardIngoingEF ha₀ hz⟩,
-   fun {_} hn c =>
-    let h := distortedExtremalKerr_gaussianNull_all16_spin2_realization ha₀ hn c
-    ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩,
-   fun k hq_low b _ hz _ hj μ ν =>
-    distortedExtremalKerrPolarMetric4_iteratedFDeriv_eq_kerr k b ha₀ N hq_low hz hj μ ν,
+   ⟨fun b _ hz μ ν hμν =>
+      distortedExtremalKerrPolarMetric4_horizon_eq_kerr_off_radial b a₀ N q hz μ ν hμν,
+    fun k hq_low b _ hz _ hj μ ν =>
+      distortedExtremalKerrPolarMetric4_iteratedFDeriv_eq_kerr k b ha₀ N hq_low hz hj μ ν⟩,
    ⟨fun b =>
       ⟨fun z =>
         ⟨distortedExtremalKerrPolarMetric4_parityFlip b a₀ N q z,
