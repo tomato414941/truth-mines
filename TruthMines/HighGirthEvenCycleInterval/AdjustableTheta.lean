@@ -129,18 +129,44 @@ theorem exact_even_cycle_of_adjustable_theta {V : Type*} {G : SimpleGraph V}
     omega
   exact ⟨p.append q.reverse, hp.isCycle_append hqr hdis hone, by simpa using hlen⟩
 
+/-- Keep the arc with fewer bad vertices when a shortcut is inserted.
+The two counts include both common endpoints, while the inserted count
+does not. This prevents the bad-vertex allowance from accumulating. -/
+theorem cleanup_bad_count_bound (old a b shortcut inserted : ℕ)
+    (hOld : old ≤ 2 * shortcut) (hArcs : a + b ≤ old + 2)
+    (hInsert : inserted + 1 ≤ shortcut) :
+    min a b + inserted ≤ 2 * shortcut := by omega
+
+/-- A shifted pair can avoid the small bad set at both positions. -/
+theorem exists_pair_avoiding_small_set {X : Type*} [Fintype X] [DecidableEq X]
+    (bad : Finset X) (shift : X ≃ X) (hSmall : 2 * bad.card < Fintype.card X) :
+    ∃ x, x ∉ bad ∧ shift x ∉ bad := by
+  classical
+  by_contra! h
+  have hSub : (Finset.univ : Finset X) ⊆ bad ∪ bad.image shift.symm := by
+    intro x _
+    by_cases hx : x ∈ bad
+    · exact Finset.mem_union.mpr (.inl hx)
+    · exact Finset.mem_union.mpr (.inr (Finset.mem_image.mpr
+        ⟨shift x, h x hx, shift.symm_apply_apply x⟩))
+  have h₁ := Finset.card_le_card hSub
+  have h₂ := Finset.card_union_le bad (bad.image shift.symm)
+  rw [Finset.card_univ] at h₁
+  rw [Finset.card_image_of_injective _ shift.symm.injective] at h₂
+  omega
+
 /-- Natural-number specification of the unconditional high-girth interval.
 A definition is not a proof of this target. -/
 def TargetConjecture : Prop :=
-  ∀ A : ℕ, ∃ C c N₀ : ℕ, 0 < C ∧ 0 < c ∧ 16 ≤ N₀ ∧
-    ∀ (n : ℕ), N₀ ≤ n → ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
+  ∃ C c N₀ : ℕ, 0 < C ∧ 0 < c ∧ 16 ≤ N₀ ∧
+    ∀ (n d : ℕ), N₀ ≤ n → 3 ≤ d → ∀ (G : SimpleGraph (Fin n)) [DecidableRel G.Adj],
       let L := n.log2 + 1
-      (∀ v, 3 ≤ G.degree v ∧ G.degree v ≤ max 3 (L ^ A)) →
-      ∀ g : ℕ, C * L * (L.log2 + 1) ≤ g ^ 2 →
+      let J := L.log2 + 1
+      let E := d.log2 + 1
+      (∀ v, 3 ≤ G.degree v ∧ G.degree v ≤ d) →
+      ∀ g : ℕ, C * E * (E + J) ≤ g →
         (∀ (v : Fin n) (w : G.Walk v v), w.IsCycle → g ≤ w.length) →
-        ∀ q : ℕ, q % 2 = 0 → c * L ^ (2 * A + 6) ≤ q →
-          q ≤ L ^ (2 * A + 10) → ∃ (v : Fin n) (w : G.Walk v v), w.IsCycle ∧ w.length = q
-
-
+        ∀ q : ℕ, q % 2 = 0 → c * d ^ 2 * L ^ 6 ≤ q →
+          q ≤ d ^ 2 * L ^ 10 → ∃ (v : Fin n) (w : G.Walk v v), w.IsCycle ∧ w.length = q
 
 end TruthMines.HighGirthEvenCycleInterval

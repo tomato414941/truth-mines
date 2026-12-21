@@ -5,45 +5,52 @@ The target is **not proved in Lean** in this draft.
 
 ## Target
 
-For each fixed nonnegative integer A, there should be positive constants c and C and
-an order threshold such that the following holds. Let G be a finite simple graph
-on n vertices, with minimum degree at least three, maximum degree at most
-max(3,L^A), where L=1+floor(log_2 n), and girth at least g, where
-g² >= C L (1+floor(log_2 L)). Above the order threshold, G has a simple cycle
-of every even length in [c L^(2A+6), L^(2A+10)]. The interval eventually
-contains a power of two. No expansion, connectivity, regularity, or bipartiteness
-is assumed. This does not resolve Erdős Problem 64 for graphs at arbitrary girth.
+Let G be a finite simple graph on n vertices, with minimum degree at least
+three and maximum degree at most d, where d>=3. Put L=1+floor(log_2 n),
+J=1+floor(log_2 L), and E=1+floor(log_2 d). For absolute constants c,C
+and sufficiently large n, the target asserts that girth at least C E(E+J)
+forces a simple cycle of every even length in [c d² L^6, d² L^10]. In
+particular the interval contains a power of two. At fixed maximum degree
+the girth threshold is O(log log n). No expansion, connectivity,
+regularity, or bipartiteness is assumed on G. This does not resolve
+Erdős Problem 64 at arbitrary girth.
 
 The exact proposition is `TruthMines.HighGirthEvenCycleInterval.TargetConjecture`,
 a definition, not a theorem or axiom.
 
 ## Checked here
 
-- `BranchingMass.lean`: nonbacktracking step weights on oriented graph edges are
-  row- and column-stochastic at minimum degree at least two. The aggregate
-  probability of hitting a designated bad set in k states is bounded by k times
-  the size of that set. This is the input to detecting many roots with branching
-  trees despite degree-two vertices after extraction.
-- `AdjustableTheta.lean`: three internally disjoint families of adjustable simple
-  paths with compatible lengths and budgets give an actual simple cycle of the
-  prescribed even length. Matching parity does not assume a bipartition. The file
-  also proves the scalar pruning inequalities used in the routing stage.
+- `ExpandingShore.lean`: a finite potential minimizer gives a nonempty
+  induced expanding shore with a small original edge boundary. The
+  induced degrees and the untouched plus lost incidence count agree,
+  and the deficient-vertex count is bounded by the original boundary.
+- `BranchingMass.lean`: nonbacktracking step weights on oriented edges
+  are column-substochastic, including at dead ends; the aggregate
+  hitting bound and the bound on the number of high-hit starting darts
+  hold without a minimum-degree assumption on the shore.
+- `AdjustableTheta.lean`: three internally disjoint families of adjustable
+  paths with compatible lengths and budgets give an actual simple cycle
+  of a prescribed even length. Matching parity does not assume a
+  bipartition. The file also checks the scalar pruning bounds, the
+  bad-vertex bound for cycle cleanup, and existence of a shifted pair
+  avoiding a small bad set.
 
 ## Proof plan and remaining formalization
 
-The [full author-side paper argument](https://github.com/autonomy414941/truth-mines/blob/notes/problems/erdos-64-power-of-two-cycles/logs/20261221T023351Z-w-0a73.md)
-recursively splits at sparse cuts and selects an expanding 2-core with few
-degree-two vertices. Stationarity bounds the number and total degree of bad
-roots. Short-cycle cleanup gives disjoint adjustable cycles with two branching
-trees each. A small reserved inner tree shields an exponentially larger supply
-of exterior leaves; pruning supplies a short connection into the remaining
-expander and lets the connector length grow in small steps. Three independently
-routed paths then use the checked theta theorem.
+The [sharpened author-side paper argument](https://github.com/autonomy414941/truth-mines/blob/notes/problems/erdos-64-power-of-two-cycles/logs/20261221T024837Z-w-0a73.md)
+extracts a large-in-girth expanding shore with few low-degree vertices.
+The nonbacktracking bound controls the number and total degree of bad
+roots. In short-cycle cleanup the arc with fewer bad vertices can always
+be retained, so their count does not grow with the number of shortcuts.
+An adjustable cycle has two outward branching trees; a small inner
+reserve protects a larger supply of reachable leaves. Pruning lets a path
+grow in short steps between reserves. Route three independent chains of
+these gadgets and select two with matching parity using the checked theta theorem.
 
-The undischarged work is the graph partition and 2-core accounting, the tree
-realization of the stochastic bound, short-cycle selection and cleanup, the
-protected routing and path construction, and uniform asymptotic estimates.
-The paper proof is an author check, not an independent review.
+The remaining work is the tree realization of the stochastic bound,
+short-cycle selection and the graph-theoretic cleanup, the protected routing
+and path construction, and uniform parameter estimates. The linked argument
+is author-checked, not an independent review.
 
 ## Closest prior work
 

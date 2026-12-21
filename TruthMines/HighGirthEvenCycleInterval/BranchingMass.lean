@@ -95,18 +95,32 @@ theorem hit_nonneg (bad : Finset G.Dart) (k : ℕ) (e : G.Dart) :
     · positivity
     · exact sum_nonneg fun f _ => mul_nonneg (step_nonneg G e f) (ih f)
 
-theorem hit_total_bound (hMin : ∀ v, 2 ≤ G.degree v) (bad : Finset G.Dart) (k : ℕ) :
+/-- A degree-one dart can terminate the walk, but cannot create mass. -/
+theorem step_column_sum_le_one (f : G.Dart) :
+    (∑ e : G.Dart, stepWeight G e f) ≤ 1 := by
+  simp only [stepWeight, ← mem_prevs G]
+  rw [← sum_filter, filter_univ_mem]
+  rw [sum_const, nsmul_eq_mul, prevs_card]
+  by_cases h : G.degree f.fst - 1 = 0
+  · simp [h]
+  · rw [mul_inv_cancel₀ (by exact_mod_cast h)]
+
+/-- Hitting-mass bound for the walk stopped at dead ends, without a
+minimum-degree hypothesis on the extracted induced graph. -/
+theorem stopped_hit_total_bound (bad : Finset G.Dart) (k : ℕ) :
     (∑ e : G.Dart, hitWithin G bad k e) ≤ (k : ℚ) * bad.card := by
   induction k with
   | zero => simp [hitWithin]
   | succ k ih =>
     have hs : (∑ e : G.Dart, if e ∈ bad then (1 : ℚ) else 0) = bad.card := by simp
-    have hc : (∑ e : G.Dart, ∑ f : G.Dart, stepWeight G e f * hitWithin G bad k f) =
+    have hc : (∑ e : G.Dart, ∑ f : G.Dart, stepWeight G e f * hitWithin G bad k f) ≤
         ∑ f : G.Dart, hitWithin G bad k f := by
       rw [sum_comm]
-      apply sum_congr rfl
+      apply sum_le_sum
       intro f _
-      rw [← sum_mul, step_column_sum_one G hMin, one_mul]
+      rw [← sum_mul]
+      simpa only [one_mul] using
+        mul_le_mul_of_nonneg_right (step_column_sum_le_one G f) (hit_nonneg G bad k f)
     calc
       _ ≤ ∑ e : G.Dart,
           ((if e ∈ bad then (1 : ℚ) else 0) + ∑ f : G.Dart, stepWeight G e f * hitWithin G bad k f) := by
@@ -118,12 +132,12 @@ theorem hit_total_bound (hMin : ∀ v, 2 ≤ G.degree v) (bad : Finset G.Dart) (
             sum_nonneg fun f _ => mul_nonneg (step_nonneg G e f) (hit_nonneg G bad k f)
           linarith
         · simp [he, hitWithin]
-      _ ≤ _ := by rw [sum_add_distrib, hs, hc, Nat.cast_succ]; linarith
+      _ ≤ _ := by rw [sum_add_distrib, hs, Nat.cast_succ]; linarith
 
 
 /-- At most four times k times the size of the bad set can have hit
 probability above one quarter. -/
-theorem high_hit_darts_card (hMin : ∀ v, 2 ≤ G.degree v) (bad : Finset G.Dart) (k : ℕ) :
+theorem high_hit_darts_card (bad : Finset G.Dart) (k : ℕ) :
     (univ.filter fun e => (1 : ℚ) / 4 < hitWithin G bad k e).card ≤ 4 * k * bad.card := by
   let S : Finset G.Dart := univ.filter fun e => (1 : ℚ) / 4 < hitWithin G bad k e
   have hLo : (S.card : ℚ) / 4 ≤ ∑ e ∈ S, hitWithin G bad k e := by
@@ -135,7 +149,7 @@ theorem high_hit_darts_card (hMin : ∀ v, 2 ≤ G.degree v) (bad : Finset G.Dar
         exact ((mem_filter.mp he).2 : (1 : ℚ) / 4 < hitWithin G bad k e).le
   have hFull : (∑ e ∈ S, hitWithin G bad k e) ≤ ∑ e : G.Dart, hitWithin G bad k e :=
     sum_le_sum_of_subset_of_nonneg (subset_univ _) fun e _ _ => hit_nonneg G bad k e
-  have hUp := hit_total_bound G hMin bad k
+  have hUp := stopped_hit_total_bound G bad k
   have h : (S.card : ℚ) ≤ 4 * (k : ℚ) * (bad.card : ℚ) := by linarith
   exact_mod_cast h
 
