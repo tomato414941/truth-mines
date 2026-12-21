@@ -29,7 +29,9 @@ identifies the resulting observable sectors without another Hilbert completion.
 A comparison merely intertwining Tπ(f)T would be weaker than recovering the
 field. Each nonempty word has an outer T, and Ω=TΩ. Self-adjointness places
 their whole closed span in (ker T)⊥. On this reducing sector T is injective
-with dense range. Intertwining the sandwiched fields therefore recovers the
+with dense range. The two closed spans are equal: each regularized word expands to an actual consecutive-time word. Conversely, the closed regularized sector is invariant under Tπ(f) on the dense restricted transfer range because Tπ(f)T is one of its letters. Continuity extends this invariance to the entire sector, so it contains every actual sampled word. This equality is part of the physical theorem for each of the two laws.
+
+Intertwining the sandwiched fields therefore recovers the
 raw compressions by cancellation and continuity, without assuming a bounded
 inverse. The sign of the coupling is not used by this identification.
 

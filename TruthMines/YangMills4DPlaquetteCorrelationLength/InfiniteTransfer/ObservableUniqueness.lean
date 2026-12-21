@@ -81,7 +81,6 @@ theorem wilson_observable_sector_unique : WilsonObservableSectorUniqueness := by
   refine Exists.elim (wilson_time_zero_npoint_reconstruction N γ ν hν) ?_
   intro ρ hρ
   refine ⟨π,ρ,fun f v => ⟨TimeZero.multiplyFuture f v,rfl,hπ.1.1 f v,hρ.1.1 f v⟩,?_⟩
-  intro he
   let T := (measureStep hμ).forward.transfer
   let V := (measureStep hν).forward.transfer
   let Ω := localQ hμ (vacuumObservable (SUN N))
@@ -90,6 +89,11 @@ theorem wilson_observable_sector_unique : WilsonObservableSectorUniqueness := by
     (congrArg (localQ hμ) forwardObservable_vacuum)
   have hΞ : V Ξ = Ξ := (transfer_localQ hν (vacuumObservable (SUN N))).trans
     (congrArg (localQ hν) forwardObservable_vacuum)
+  refine ⟨sector_eq_sampled_sector T (fun f => π f) Ω
+    (measureStep hμ).forward.isSelfAdjoint_transfer hΩ π.map_one,
+    sector_eq_sampled_sector V (fun f => ρ f) Ξ
+      (measureStep hν).forward.isSelfAdjoint_transfer hΞ ρ.map_one,?_⟩
+  intro he
   apply unitary_of_consecutive_samples T (fun f => π f) Ω V (fun f => ρ f) Ξ
     (measureStep hμ).forward.isSelfAdjoint_transfer hΩ
     (measureStep hν).forward.isSelfAdjoint_transfer hΞ π.map_one ρ.map_one (map_star π) (map_star ρ)

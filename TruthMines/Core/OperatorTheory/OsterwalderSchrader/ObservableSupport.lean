@@ -71,6 +71,33 @@ theorem step_dense (hT : IsSelfAdjoint T) (hΩ : T Ω = Ω) :
   exact Submodule.dense_iff_topologicalClosure_eq_top.mpr (by
     rw [← Submodule.orthogonal_orthogonal_eq_closure,ho,Submodule.bot_orthogonal_eq_top])
 
+/-- The adjoint-stable regularized words generate exactly the same closed
+space as the actual consecutive-time sample vectors. Density is used only
+within the observable sector: the ambient transfer need not be injective. -/
+theorem sector_eq_sampled_sector [One F] (hT : IsSelfAdjoint T) (hΩ : T Ω = Ω)
+    (hπ1 : π 1 = 1) :
+    sector (regular T π) Ω = sector (fun f => T*π f) Ω := by
+  let S := sector (regular T π) Ω
+  let D := fun f => T*π f
+  have cs : IsClosed (S : Set H) := Submodule.isClosed_topologicalClosure _
+  have stable (f : F) (x : S) : T (π f (x:H)) ∈ S := by
+    refine (step_dense T π Ω hT hΩ).induction_on x (p:=fun y : S => T (π f (y:H)) ∈ S)
+      (cs.preimage ((T.continuous.comp (π f).continuous).comp S.subtypeL.continuous)) ?_
+    intro y
+    exact (letter (regular T π) Ω (some f) y).property
+  apply le_antisymm
+  · apply (Submodule.span ℂ (range (word (regular T π) Ω))).topologicalClosure_minimal _ (Submodule.isClosed_topologicalClosure _)
+    apply Submodule.span_le.mpr
+    rintro _ ⟨w,rfl⟩
+    rw [regular_word T π hπ1 Ω w]
+    exact (vector D Ω (expand w)).property
+  · apply (Submodule.span ℂ (range (word D Ω))).topologicalClosure_minimal _ cs
+    apply Submodule.span_le.mpr
+    rintro _ ⟨w,rfl⟩
+    induction w with
+    | nil => exact (vector (regular T π) Ω []).property
+    | cons f w ih => exact stable f ⟨_,ih⟩
+
 private theorem project_step (hT : IsSelfAdjoint T) (x : H) :
     (sector (regular T π) Ω).orthogonalProjectionOnto (T x) =
       letter (regular T π) Ω none ((sector (regular T π) Ω).orthogonalProjectionOnto x) := by

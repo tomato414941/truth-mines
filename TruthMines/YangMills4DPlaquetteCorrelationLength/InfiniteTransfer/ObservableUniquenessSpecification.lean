@@ -44,6 +44,8 @@ def WilsonObservableSectorUniqueness : Prop :=
         (∀ (f : A) (v : futureObservables (SUN N)), ∃ w : futureObservables (SUN N),
           w.val = f.val * v.val ∧ π f (localQ hμ v) = localQ hμ w ∧
             ρ f (localQ hν v) = localQ hν w) ∧
+        sector (regular T (fun f => π f)) Ω = sector (fun f => T*π f) Ω ∧
+        sector (regular V (fun f => ρ f)) Ξ = sector (fun f => V*ρ f) Ξ ∧
         (EqualConsecutiveWilsonSamples μ ν A →
           ∃! U : sector (regular T (fun f => π f)) Ω ≃ₗᵢ[ℂ] sector (regular V (fun f => ρ f)) Ξ,
             Intertwines T (fun f => π f) Ω V (fun f => ρ f) Ξ U)
