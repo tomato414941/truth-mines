@@ -1,33 +1,49 @@
-# Modular curves: the \(\Gamma_0(N)\) cusp interface
+# Modular curves: the $\Gamma_0(N)$ cusp interface
 
 Foundation track: [elliptic-iwasawa](../../../FOUNDATIONS.md). The cusp set is
-Mathlib's \`CuspOrbits\` of the real image of \`CongruenceSubgroup.Gamma0\`,
-not a second quotient model. The same cusp boundary will be used for modular
-symbols and their period integrals.
+Mathlib's `CuspOrbits` of the real image of `CongruenceSubgroup.Gamma0`,
+not a parallel quotient. These orbits are the endpoint set for later
+modular-symbol work; the cusp periods are expressed in Mathlib's own
+`Subgroup.strictPeriods` and width definitions used for $q$-expansions.
 
-## Checked result
+## All-level classification and widths
 
-\`gamma0CuspWidth_isLeast\` proves the classical width formula at every cusp
-coordinate: for \(N>0\) and \(g\in\operatorname{SL}_2(\mathbb Z)\) with bottom
-left entry \(c\), the least positive integer \(t\) such that
-\(g T^t g^{-1}\in\Gamma_0(N)\) is \(N/\gcd(N,c^2)\). This follows by computing
-the lower-left entry \(-tc^2\) and cancelling the gcd in its integer
-divisibility condition. It applies also to \(c=0\). See Saha,
-[The Manin constant and p-adic bounds at cusps](https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/2230-17.pdf),
-“Some facts on cusps.”
+For every $N>0$, `gamma0CuspEquiv` identifies the real cusp orbits with pairs
+$(d,u)$ where $d\mid N$ and $u\in(\mathbb Z/\gcd(d,N/d)\mathbb Z)^\times$.
+If the representing integral matrix has first column $(a,c)$,
+`gamma0CuspEquiv_label` computes $d=\gcd(c,N)$ and $u=a(c/d)$ in that
+residue ring. In particular, a representative with denominator $d$ has
+label $u=a$. `gamma0Cusp_card` derives the classical sum of totients.
 
-## Next theorem, not claimed proved
+Writing $c$ for the bottom-left matrix entry, `gamma0Cusp_widthInfty`
+identifies Mathlib's ordinary width at infinity of the transported group
+with $N/\gcd(N,c^2)$. Its real strict periods are the integer multiples
+of this width. The width is independent of the integral representative.
+These statements include level one and the cusp at infinity.
 
-\`TargetGamma0CuspClassification\` states the classical all-level classification
-with the actual Mathlib orbit on the left, and \((d,u)\) with \(d\mid N\) and
-\(u\in(\mathbb Z/\gcd(d,N/d)\mathbb Z)^\times\) on the right. Its label
-properties specify gcd of the original denominator and the numerator residue
-on normalized columns. See [Doan–Kim–Lang–Tan, Lemma 3.3](https://arxiv.org/abs/2601.01324).
+The classification proves the orbit relation via the stabilizer of
+infinity, whose integral matrices are precisely the signed translations.
+For two coordinate matrices with bottom rows $(c,s)$ and $(c',s')$, the
+transition through a translation by $t$ has lower-left entry
+$c's-cs'-tcc'$. Bézout reduces this condition to one gcd test; the determinant
+identities convert it to the residue test. Surjectivity uses Mathlib's
+unit reduction and a primitive integral column. For widths, integral
+conjugation gives a lower-left entry of $-tc^2$. Conversely every real
+period is already integral, by taking the upper-right entry of its
+integral preimage.
 
-For matrices \(g,h\) with bottom rows \((c,d),(c',d')\),
-\`cuspTransport_lowerLeft\` proves that the lower-left entry of
-\(hT^t g^{-1}\) is \(c'd-cd'-tcc'\). The remaining proof connects this
-condition to the Mathlib orbit relation via the stabilizer of infinity, then
-solves it by Bézout. Surjectivity of unit reduction modulo a divisor provides
-normalized representatives; the equal-denominator congruence gives
-injectivity. This path does not require a parallel projective-line quotient.
+## References and scope
+
+- [Doan–Kim–Lang–Tan, §3.3 and Lemma 3.3](https://arxiv.org/html/2601.01324v1#S3.SS3):
+  all-level normalized cusp representatives, their equivalence criterion,
+  and the totient count (classical results recalled in their work).
+- [Saha, *The Manin constant and p-adic bounds on denominators of the Fourier coefficients of newforms at cusps*, “Some facts on cusps”](https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/2230-17.pdf):
+  the width formula used here.
+- External Lean precedent: the FLT translation project proves
+  [classification](https://github.com/tianyipeng/fermats-last-theorem/blob/9e5f05a13048588eeef806e16f4cb2161801bc8a/P2M/Sol/S_ModularCurve_CuspSpace_classification.lean)
+  and the [integral width test](https://github.com/tianyipeng/fermats-last-theorem/blob/9e5f05a13048588eeef806e16f4cb2161801bc8a/P2M/Sol/S_ModularCurve_CuspSpace_conj_T_zpow_mem_Gamma0_iff.lean)
+  for its rational cusp model. This module does not use or copy that code.
+  Its contribution is to make the classical results available directly
+  to this repository's pinned Mathlib real cusp-orbit and real period
+  interfaces. It claims neither a new external theorem nor a first Lean
+  formalization.
