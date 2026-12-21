@@ -23,9 +23,12 @@ The approximation hypothesis `Fits` in these three theorems is explicit. It invo
 
 ## Low-degree approximation
 
-The following modules begin a direct proof for the particular networks needed here.
+The following modules give a direct proof for the networks needed here. The finite budget no longer relies on an externally assumed approximation theorem.
 
 * [Restriction](../TruthMines/BooleanOracle/Restriction.lean), [Packet](../TruthMines/BooleanOracle/Packet.lean) and [Compression](../TruthMines/BooleanOracle/Compression.lean) record a branch through the first live positive certificates, then prove recoverability of the original restriction.
 * [Weight](../TruthMines/BooleanOracle/Weight.lean) and [Switching](../TruthMines/BooleanOracle/Switching.lean) prove a quantitative switching bound. A positive certificate of width at most w on each yes-input suffices. With all variables outside one random color fixed, the probability of failing to have width w certificates for **both** answers is at most 2⁻ʷ for a polynomial number of colors. The number of colors can be larger than in sharp switching lemmas.
 * [Local](../TruthMines/BooleanOracle/Local.lean) turns two-sided certificates into a sum of local functions, with degree bounded by the product of the two certificate widths.
 * [Walsh](../TruthMines/BooleanOracle/Walsh.lean) gives inversion, Parseval and vanishing of high-degree coefficients for local functions. [Buckets](../TruthMines/BooleanOracle/Buckets.lean) bounds the spectral tail of a function by the sum of the expected tails on the buckets of **any** partition of its input bits.
+* [Spectral](../TruthMines/BooleanOracle/Spectral.lean), [Depth](../TruthMines/BooleanOracle/Depth.lean) and [Approximation](../TruthMines/BooleanOracle/Approximation.lean) handle layered positive tests and arbitrary input substitutions with short two-sided certificates. Truncation gives the mean absolute error estimate, and the local degree bound is preserved when grouping bits into words.
+* [Wires](../TruthMines/BooleanOracle/Wires.lean) and [Reference](../TruthMines/BooleanOracle/Reference.lean) implement the complete family of probes as layered tests. Location comparisons are carried separately. Every intermediate board is covered, including tests of headers not yet written.
+* [Budget](../TruthMines/BooleanOracle/Budget.lean) proves `short_fits`. It discharges `Fits` for arbitrary short queries and headers on a bit-word alphabet, subject only to a numerical inequality on the dimensions and parameters.
