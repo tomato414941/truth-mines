@@ -50,66 +50,67 @@ structure TerminalData where
   ball4 : List Nat
   ball5 : List Nat
 
-private def mask (xs : List Nat) : Nat := xs.foldl (fun acc i => acc ||| (1 <<< i)) 0
-private def submask (s t : Nat) : Bool := (s &&& t)==s
-private def pair (i : Nat) : Nat := (1 <<< i) ||| (1 <<< ((i+1)%9))
-private def starts (h : Nat) : List Nat := nine.filter (bit h)
-private def terminals (h : Nat) : List (Nat × Nat) :=
+def mask (xs : List Nat) : Nat := xs.foldl (fun acc i => acc ||| (1 <<< i)) 0
+def submask (s t : Nat) : Bool := (s &&& t)==s
+def pair (i : Nat) : Nat := (1 <<< i) ||| (1 <<< ((i+1)%9))
+def starts (h : Nat) : List Nat := nine.filter (bit h)
+def terminals (h : Nat) : List (Nat × Nat) :=
   (starts h).zipIdx.map fun (i,k) => (k+9,i)
-private def ambientSize (h : Nat) : Nat := 9+(starts h).length
+def ambientSize (h : Nat) : Nat := 9+(starts h).length
 
 /-- The arcs forced between nine anchors and the chosen terminal of each
 double-input class. Indices 0 through 8 are the directed anchor cycle. -/
-private def skeleton (h v : Nat) : Nat := Id.run do
-  let mut ans := if v<9 then 1 <<< ((v+1)%9) else 0
-  for (k,i) in terminals h do
-    if v=i || v=(i+1)%9 then ans := ans ||| (1 <<< k)
-    if v=k then ans := ans ||| rotate9 (pair i) 2
-  return ans
+def skeleton (h v : Nat) : Nat :=
+  (if v<9 then 1 <<< ((v+1)%9) else 0) |||
+    mask ((terminals h).flatMap fun (k,i) =>
+      (if v=i ∨ v=(i+1)%9 then [k] else []) ++
+      (if v=k then [(i+2)%9,(i+3)%9] else []))
 
-private def ball (rows : List Nat) (start : Nat) : Nat → Nat
+def ball (rows : List Nat) (start : Nat) : Nat → Nat
   | 0 => 1 <<< start
   | n+1 =>
     let r := ball rows start n
     (rows.zipIdx.foldl (fun z (row,k) => if bit r k then z ||| row else z) r)
 
-private def ballsOK (c : TerminalData) : Bool :=
+def ballsOK (c : TerminalData) : Bool :=
   let rows := (List.range (ambientSize c.h)).map (skeleton c.h)
   nine.all fun i => c.ball4[i]? == some (ball rows i 4) &&
                     c.ball5[i]? == some (ball rows i 5)
 
-private def cap (h : Nat) : Nat := if h=171 || h=175 then 2 else 1
-private def chosen (h : Nat) : List Nat :=
+def cap (h : Nat) : Nat := if h=171 || h=175 then 2 else 1
+def chosen (h : Nat) : List Nat :=
   if h=171 then (List.range (ambientSize h)).filter (fun k => k != 9)
   else if h=175 then (List.range (ambientSize h)).filter (fun k => k != 2 && k != 11)
   else [0,3,4,7,8] ++ ((terminals h).filter (fun (_,i) => i==0 || i==4)).map Prod.fst
 
-private def selections : List Nat → Nat → List Nat
+def selections : List Nat → Nat → List Nat
   | _,0 => [0]
   | [],_+1 => []
   | i::is,k+1 => ((selections is k).map (· ||| (1 <<< i))) ++ selections is (k+1)
 
-private def stableFours : List Nat := nine.map (rotate9 85)
-private def inputProfiles (h : Nat) : List Nat :=
+def stableFours : List Nat := nine.map (rotate9 85)
+def inputProfiles (h : Nat) : List Nat :=
   [0] ++ nine.map (fun i => 1 <<< i) ++ (starts h).map pair
 
 /-- Overestimate of the rows that may hit the anchor at q. -/
-private def possibleAnchorColumn (c : TerminalData) (q : Nat) : Nat :=
-  (terminals c.h).foldl (fun acc (k,i) =>
-    if [2,3,4].contains ((q+9-i)%9) && !bit (c.ball5[q]?.getD 0) k then acc ||| (1 <<< k)
-    else acc) (1 <<< ((q+8)%9))
+def possibleAnchorColumn (c : TerminalData) (q : Nat) : Nat :=
+  (1 <<< ((q+8)%9)) ||| mask (((terminals c.h).filter (fun (k,i) =>
+    [2,3,4].contains ((q+9-i)%9) && !bit (c.ball5[q]?.getD 0) k)).map Prod.fst)
+
+def terminalPart (X : Nat) : Nat := X-(X &&& 511)
+
+def maximalOutputs (c : TerminalData) (P T : Nat) : Nat :=
+  mask (nine.filter fun q => (c.ball4[q]?.getD 0 &&& (P ||| T)) == 0)
 
 /-- There is no non-anchor target with profile P hit by every selected row in X. -/
-private def excludeOutside (c : TerminalData) (X P : Nat) : Bool :=
-  let F := X &&& 511
-  let T := X-F
-  if !submask F P then true
-  else if (terminals c.h).any (fun (k,i) => bit T k && P==pair i) then true
+def excludeOutside (c : TerminalData) (X P : Nat) : Bool :=
+  if !submask (X &&& 511) P then true
+  else if (terminals c.h).any (fun (k,i) => bit (terminalPart X) k && P==pair i) then true
   else
-    let Q := mask (nine.filter fun q => (c.ball4[q]?.getD 0 &&& (P ||| T)) == 0)
+    let Q := maximalOutputs c P (terminalPart X)
     Q==0 || !submask (rotate9 P 2) Q || stableFours.any (fun a => (a &&& (P|||Q)) == 0)
 
-private def familyOK (c : TerminalData) (X : Nat) : Bool :=
+def familyOK (c : TerminalData) (X : Nat) : Bool :=
   (nine.all fun q => !submask X (possibleAnchorColumn c q)) &&
   ((inputProfiles c.h).all fun P => excludeOutside c X P)
 

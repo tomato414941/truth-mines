@@ -155,7 +155,7 @@ private theorem integer_regular [Nonempty V] {R : V → Finset V} (X : Model R (
   · intro i
     exact_mod_cast (eq i).trans dq.symm
 
-private theorem alpha_four_induce {D : Digraph V} (ind : D.independenceAtMostFour) (S : Finset V) :
+theorem alpha_four_induce {D : Digraph V} (ind : D.independenceAtMostFour) (S : Finset V) :
     (D.induce (fun v => v∈S)).independenceAtMostFour := by
   classical
   intro T indep
