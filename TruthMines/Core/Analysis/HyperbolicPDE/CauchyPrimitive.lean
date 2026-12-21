@@ -108,8 +108,9 @@ theorem primitive_variational_identity [CompleteSpace V] (J : V →L[ℝ] H)
   change 2 * (∫ r in s..t, W r) = _ + _ + ∫ r in s..t, G r
   linarith only [h]
 
-/-- The growth bounds in the coefficient structure alone yield a strict diagonal
-bulk term for every k>K; no assumed energy estimate or inverse of a spatial operator. -/
+/-- The growth bounds give the factor `k - K` in front of both diagonal energies.
+For `k > K` this factor is positive, but the stiffness may vanish on nonzero vectors.
+Controlling that spatial kernel uses the integrated estimate, not pointwise strict positivity. -/
 theorem primitive_gain_lower {J : V →L[ℝ] H} {s t : ℝ} (G : PrincipalForms J s t)
     {K r : ℝ} (hm : ∀ h, |deriv G.mass r h h| ≤ K * G.mass r h h)
     (ha : ∀ p, |deriv G.stiffness r p p| ≤ K * G.stiffness r p p)
