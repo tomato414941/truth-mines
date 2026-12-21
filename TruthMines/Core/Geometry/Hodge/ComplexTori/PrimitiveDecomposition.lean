@@ -92,9 +92,18 @@ private theorem iter_one_prepend_of_eq (k r s : ℕ) (hs : s=r+1)
   subst s
   exact iter_one_prepend L B k r x
 
-/-- The primitive subspace, the kernel of the defining Kähler power. -/
+/-- The primitive subspace: the kernel of the defining Kähler power through the middle degree,
+and zero in higher degrees. -/
 def torusPrimitiveSubmodule (k : ℕ) : Submodule ℂ (TorusDeRhamCohomology L k) :=
-  (iterCohom B L k (n-k+1)).ker
+  if k ≤ n then (iterCohom B L k (n-k+1)).ker else ⊥
+
+theorem torusPrimitiveSubmodule_eq_ker (k : ℕ) (hk : k ≤ n) :
+    torusPrimitiveSubmodule L B k = (iterCohom B L k (n-k+1)).ker :=
+  if_pos hk
+
+theorem torusPrimitiveSubmodule_eq_bot (k : ℕ) (hk : n < k) :
+    torusPrimitiveSubmodule L B k = ⊥ :=
+  if_neg (not_le.mpr hk)
 
 private def primitiveFirstSplit (k : ℕ) (hk : k+2 ≤ n) :
     (torusPrimitiveSubmodule L B (k+2) × TorusDeRhamCohomology L k) ≃ₗ[ℂ] TorusDeRhamCohomology L (k+2) := by
@@ -106,7 +115,8 @@ private def primitiveFirstSplit (k : ℕ) (hk : k+2 ≤ n) :
   have he (a : TorusDeRhamCohomology L k) : e a = p (step L B k a) := by
     simpa only [e,p,LinearEquiv.trans_apply,torusHardLefschetz,LinearEquiv.ofBijective_apply]
       using iter_one_prepend_of_eq L B k r (n-k) hs a
-  exact kernelComplement (step L B k) p e he
+  exact ((LinearEquiv.ofEq _ p.ker (torusPrimitiveSubmodule_eq_ker L B (k+2) hk)).prodCongr
+    (LinearEquiv.refl ℂ _)).trans (kernelComplement (step L B k) p e he)
 
 include B in
 private theorem highAltSubsingleton (k : ℕ) (hk : 2*n < k) : Subsingleton (Alt k E) := by
@@ -134,7 +144,8 @@ private theorem primitive_eq_top_low (k : ℕ) (hk : k ≤ n) (hlow : k < 2) :
   have hdeg : 2*n < k+2*(n-k+1) := by omega
   letI := deRhamAboveTop L B (k+2*(n-k+1)) hdeg
   ext x
-  simp only [torusPrimitiveSubmodule, LinearMap.mem_ker, Submodule.mem_top, iff_true]
+  simp only [torusPrimitiveSubmodule_eq_ker L B k hk, LinearMap.mem_ker,
+    Submodule.mem_top, iff_true]
   exact Subsingleton.elim _ _
 
 private def primitiveLowEquiv (k : ℕ) (hk : k ≤ n) (hlow : k < 2) :
@@ -170,7 +181,8 @@ private def splitDependent {m : ℕ} (A : Fin (m+1) → Type*)
 private theorem primitiveFirstSplit_apply (k : ℕ) (hk : k+2 ≤ n)
     (u : torusPrimitiveSubmodule L B (k+2)) (x : TorusDeRhamCohomology L k) :
     primitiveFirstSplit L B k hk (u,x) = u.val + step L B k x := by
-  simp only [primitiveFirstSplit, kernelComplement, LinearEquiv.ofBijective_apply]
+  simp only [primitiveFirstSplit, kernelComplement, LinearEquiv.trans_apply,
+    LinearEquiv.prodCongr_apply, LinearEquiv.ofBijective_apply]
   rfl
 
 private theorem primitiveCast_coe {a b : ℕ} (h : a = b)
@@ -344,6 +356,24 @@ theorem primitiveDecompositionHigh_apply (k : ℕ) (hl : n ≤ k) (hu : k ≤ 2*
     (by omega : (2*n-k)+2*(n-(2*n-k))=k) (p j).val)
 
 end Primitive
+
+section Orthonormal
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [InnerProductSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E]
+variable {n : ℕ} (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
+variable (b c : OrthonormalBasis (Fin n) ℂ E)
+
+/-- Primitive cohomology depends on the flat metric, not the chosen orthonormal frame. -/
+theorem torusPrimitiveSubmodule_orthonormal_congr (k : ℕ) :
+    torusPrimitiveSubmodule L b.toBasis k = torusPrimitiveSubmodule L c.toBasis k := by
+  by_cases hk : k ≤ n
+  · rw [torusPrimitiveSubmodule_eq_ker L b.toBasis k hk,
+      torusPrimitiveSubmodule_eq_ker L c.toBasis k hk, iterCohom_orthonormal_congr b c L]
+  · rw [torusPrimitiveSubmodule_eq_bot L b.toBasis k (lt_of_not_ge hk),
+      torusPrimitiveSubmodule_eq_bot L c.toBasis k (lt_of_not_ge hk)]
+
+end Orthonormal
 
 end
 

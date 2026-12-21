@@ -143,7 +143,8 @@ quotient, then uses the unique translation-invariant representatives and
 Mathlib's basis of exterior powers. The product on smooth forms is the
 ordinary two-form shuffle product. No comparison to singular or algebraic
 cohomology, polarization of the torus, or extension to non-flat metrics is
-assumed or asserted. The primitive decomposition is not proved here.
+assumed or asserted. The [primitive decomposition](#primitive-lefschetz-decomposition)
+is proved in the following module.
 
 Reference: [Arapura, Algebraic Geometry over the Complex Numbers,
 Theorem 13.1.1](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=49),
@@ -157,7 +158,8 @@ smooth de Rham quotient used here.
 [ComplexTori/PrimitiveDecomposition.lean](ComplexTori/PrimitiveDecomposition.lean)
 uses the actual Kähler action on the same smooth complex de Rham quotient.
 The primitive subspace in degree i ≤ n is the kernel of the power n-i+1
-of that action. For every degree k ≤ n, the direct-sum map from the
+of that action, and is zero above the middle degree. It does not depend
+on the choice of orthonormal frame. For every degree k ≤ n, the direct-sum map from the
 primitive spaces in degrees k-2j is the literal sum of their j-fold
 Kähler powers, and is an equivalence. For n ≤ k ≤ 2n, transport the
 degree-(2n-k) decomposition by the complementary-degree isomorphism;
