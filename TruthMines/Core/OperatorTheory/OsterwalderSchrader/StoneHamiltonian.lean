@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.StoneDynamics
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.StoneUniqueness
 public import Mathlib.Analysis.InnerProductSpace.LinearPMap
 public import Mathlib.Analysis.Normed.Operator.Banach
 public import Mathlib.Topology.MetricSpace.Antilipschitz
@@ -165,7 +166,10 @@ theorem nonnegative_selfAdjoint_stone (A : H →ₗ.[ℂ] H) (ha : IsSelfAdjoint
     HasHamiltonianDynamics A := by
   obtain ⟨R,hR,hn,hi,gr⟩ := exists_positive_resolvent A ha hp
   obtain ⟨U,hc,hd,hg⟩ := resolvent_stone_generator R hR hn hi
-  exact ⟨U,hc,fun y z => (hd y z).trans (gr y z),
+  have hu : IsHamiltonianDynamics A U := ⟨hc,fun y z => (hd y z).trans (gr y z),
     fun t y z => (gr y z).symm.trans ((hg t y z).trans (gr _ _))⟩
+  refine ⟨U,hu,?_⟩
+  intro W hW
+  exact equal_of_same_hamiltonian A ha W U hW.2.1 hu.2.1
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.StoneEvolution

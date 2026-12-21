@@ -2,9 +2,9 @@
 
 ## Statement
 
-For a nonnegative self-adjoint operator A on a complex Hilbert space, construct a strongly continuous one-parameter group U of unitary equivalences. For every pair of vectors y and z, the orbit of y has strong derivative −iz at zero if and only if (y,z) is in the original graph of A. Every U(t) preserves that full graph in both directions. The exact Lean target is `StoneEvolution.HasHamiltonianDynamics A`, using Mathlib's `LinearPMap`, `HasDerivAt`, `AddChar` and `LinearIsometryEquiv`. No generator, bounded resolvent, eigenbasis or spectral gap is an assumption.
+For a nonnegative self-adjoint operator A on a complex Hilbert space, construct a unique strongly continuous one-parameter group U of unitary equivalences. For every pair of vectors y and z, the orbit of y has strong derivative −iz at zero if and only if (y,z) is in the original graph of A. Every U(t) preserves that full graph in both directions. The exact Lean target is `StoneEvolution.HasHamiltonianDynamics A`, using Mathlib's `LinearPMap`, `HasDerivAt`, `AddChar` and `LinearIsometryEquiv`. No generator, bounded resolvent, eigenbasis or spectral gap is an assumption.
 
-For an even-time periodic infinite-volume Wilson weak limit at nonnegative coupling, the target uses the actual transfer, its physical Hilbert space, and the self-adjoint logarithm on the orthogonal complement of the transfer kernel from [#1064](https://github.com/tomato414941/truth-mines/pull/1064). No mass gap, continuum limit, relativistic dynamics or strict positivity of that transfer is claimed.
+For an even-time periodic infinite-volume Wilson weak limit at nonnegative coupling, the application targets the actual transfer, its physical Hilbert space, and the self-adjoint logarithm on the orthogonal complement of the transfer kernel from [#1064](https://github.com/tomato414941/truth-mines/pull/1064). No mass gap, continuum limit, relativistic dynamics or strict positivity of that transfer is claimed.
 
 ## Construction
 
@@ -13,6 +13,8 @@ For an even-time periodic infinite-volume Wilson weak limit at nonnegative coupl
 3. The time derivative of sFₜ(s) is −i(1−s)Fₜ(s). Integrating this equality for continuous functions gives the strong Schrödinger equation in integral form:
    U(t)Rx − Rx = −i ∫₀ᵗ U(v)(x−Rx) dv.
    Conversely, if the orbit of y has derivative v, commute R with the derivative and apply the formula at Ry. This gives R(y+iv)=y, exactly the graph equation. The same commutation proves invariance of the full graph.
+
+4. If two unitary groups have the prescribed derivative graph, invariance follows by commuting a fixed unitary with the orbit before differentiating. Their orbits of a domain vector give a difference f with derivative −iAf. By symmetry, the derivative of ⟨f,f⟩ vanishes, and f(0)=0. The groups therefore agree on the dense domain and, by continuity, everywhere. Both the supported logarithmic Hamiltonian and its group are unique.
 
 ## Classical sources and boundaries
 
