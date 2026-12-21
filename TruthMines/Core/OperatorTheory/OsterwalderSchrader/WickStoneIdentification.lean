@@ -92,10 +92,12 @@ interpolation of the discrete operator experiments has that very group as its bo
 theorem global_wick_stone :
     ∃! A : T.kerᗮ →ₗ.[ℂ] T.kerᗮ, IsLogHamiltonian T (boundedLogResolvent T hT hn) A ∧
       ∃! U : AddChar ℝ (T.kerᗮ ≃ₗᵢ[ℂ] T.kerᗮ), IsHamiltonianDynamics A U ∧ IsSampledBoundary T U := by
-  obtain ⟨_,A,hA,uniq⟩ := global_log_hamiltonian T hT hn
-  obtain ⟨U,hU,uniqueU⟩ := nonnegative_selfAdjoint_stone A hA.1 hA.2.2.2.1
+  obtain ⟨A,⟨hA,U,hU,uniqueU⟩,uniqueA⟩ := global_log_stone T hT hn
   refine ⟨A,⟨hA,U,⟨hU,stone_is_sampled_boundary T hT hn A hA U hU⟩,?_⟩,?_⟩
   · exact fun V hV => uniqueU V hV.1
-  · exact fun C hC => uniq C hC.1
+  · intro C hC
+    obtain ⟨V,hV,hVuniq⟩ := hC.2
+    exact uniqueA C ⟨hC.1,V,hV.1,fun W hW =>
+      hVuniq W ⟨hW,stone_is_sampled_boundary T hT hn C hC.1 W hW⟩⟩
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.Wick
