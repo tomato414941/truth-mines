@@ -39,9 +39,6 @@ def stabilizer (σ : G →* Equiv.Perm C) (c : C) : Subgroup G where
     change σ g⁻¹ c = c
     simpa only [hg] using inv_cancel σ g c
 
-@[simp] theorem mem_stabilizer (σ : G →* Equiv.Perm C) (c : C) (g : G) :
-    g ∈ stabilizer σ c ↔ σ g c = c := Iff.rfl
-
 variable (ρ : G →* Equiv.Perm P) (σ : G →* Equiv.Perm C) (part : P → C)
   (hpart : ∀ g x, part (ρ g x) = σ g (part x))
 

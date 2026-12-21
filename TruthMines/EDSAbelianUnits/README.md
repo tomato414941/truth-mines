@@ -9,11 +9,11 @@ permutations, then the reset threshold is at most $2n-3$ for $n\ge2$,
 and zero if $n=1$. The alphabet size is unrestricted and the length
 counts only original letters.
 
-[Circular.lean](Circular.lean) connects the standard circular
-hypothesis to this result: the full cycle may be an arbitrary word
-rather than a cycle letter. The bound is not asserted to be sharp
-within this subclass. The unrestricted strongly connected EDS linear
-upper bound remains open.
+For example, if a word induces a full cycle, that permutation
+generates a transitive cyclic subgroup of the transition monoid. The
+word need not be a single letter. The bound is not asserted to be
+sharp within the Abelian-unit subclass. The unrestricted strongly
+connected EDS linear upper bound remains open.
 
 ## Proof
 
@@ -56,8 +56,9 @@ upper bound remains open.
    then at a boundary of the actual projected image. Prepending
    keeps the output images nested, so previous locks persist
    [FactorLock.lean](FactorLock.lean).
-5. With $D$ the sum of factor lock budgets and $m$ the common chart
-   size, the cost is at most $c((D-1)S+1)$, including the first
+5. Write $D$ for the sum of factor lock budgets, $S$ for the sum of
+   nonconstant factor sizes, $m$ for the common chart size, and $c$ for
+   the number of charts. The cost is at most $c((D-1)S+1)$, including the first
    letter and the final steer of length at most $c-1$.
    [Budget.lean](Budget.lean) proves $2m-(D-1)S\ge4$ from each clique
    having at least two vertices and each cycle at least four.

@@ -51,9 +51,6 @@ def pointPerm (o : Aggregate M) : G →* Equiv.Perm (Factor M o) where
     rw [map_mul]
     rfl)
 
-@[simp] theorem point_project (o : Aggregate M) (g : G) (x : P) :
-    pointPerm M o g (project M o x) = project M o (M.point g x) := rfl
-
 def slotPerm (o : Aggregate M) : G →* Equiv.Perm (FactorName M o) where
   toFun g := {
     toFun := fun i => ⟨M.slot g i.val,(name_slot M g i.val).trans i.property⟩
@@ -69,9 +66,6 @@ def slotPerm (o : Aggregate M) : G →* Equiv.Perm (FactorName M o) where
     change M.slot (g*h) i.val = M.slot g (M.slot h i.val)
     rw [map_mul]
     rfl)
-
-@[simp] theorem slotPerm_val (o : Aggregate M) (g : G) (i : FactorName M o) :
-    (slotPerm M o g i).val = M.slot g i.val := rfl
 
 def factorAction (o : Aggregate M) : CoordinateAction G (Factor M o) (FactorName M o) V where
   point := pointPerm M o
