@@ -414,6 +414,18 @@ theorem norm_ofReal_rootFidelity {ι : Type*} [Fintype ι] [DecidableEq ι]
     ‖((rootFidelity ρ σ : ℝ) : ℂ)‖ = rootFidelity ρ σ := by
   simp [abs_of_nonneg (rootFidelity_nonneg ρ σ)]
 
+private theorem mul_cfc_sqrt_mul_conjTranspose {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ρ σ : DensityMatrix ι) :
+    (CFC.sqrt ρ.mat * CFC.sqrt σ.mat) * (CFC.sqrt ρ.mat * CFC.sqrt σ.mat)ᴴ =
+      CFC.sqrt ρ.mat * σ.mat * CFC.sqrt ρ.mat := by
+  calc (CFC.sqrt ρ.mat * CFC.sqrt σ.mat) * (CFC.sqrt ρ.mat * CFC.sqrt σ.mat)ᴴ
+      = CFC.sqrt ρ.mat * (CFC.sqrt σ.mat * (CFC.sqrt σ.mat)ᴴ) * (CFC.sqrt ρ.mat)ᴴ := by
+        simp [Matrix.conjTranspose_mul, Matrix.mul_assoc]
+    _ = CFC.sqrt ρ.mat * (CFC.sqrt σ.mat * CFC.sqrt σ.mat) * CFC.sqrt ρ.mat := by
+        rw [(cfc_sqrt_isHermitian σ.mat).eq, (cfc_sqrt_isHermitian ρ.mat).eq]
+    _ = CFC.sqrt ρ.mat * σ.mat * CFC.sqrt ρ.mat := by
+        rw [cfc_sqrt_mul_self σ.posSemidef]
+
 /-- **Uhlmann's Purification Theorem — Upper Bound (Uhlmann 1976)**:
 For every finite environment `ε` and any matrix purifications `A, B : Matrix ι ε ℂ` satisfying
 `A * Aᴴ = ρ.mat` and `B * Bᴴ = σ.mat`, the purification overlap satisfies
@@ -432,12 +444,7 @@ theorem norm_trace_purification_le_rootFidelity {ι ε : Type*}
   let M : Matrix ι ι ℂ := Rρ * Rσ
   obtain ⟨W₀, hW₀_mem, hMW₀⟩ := exists_unitary_polar_right M
   let hP := Matrix.posSemidef_self_mul_conjTranspose M
-  have hMM : M * Mᴴ = Rρ * σ.mat * Rρ := by
-    calc M * Mᴴ = Rρ * (Rσ * Rσᴴ) * Rρᴴ := by
-          simp [M, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      _ = Rρ * (Rσ * Rσ) * Rρ := by
-          rw [(cfc_sqrt_isHermitian σ.mat).eq, (cfc_sqrt_isHermitian ρ.mat).eq]
-      _ = Rρ * σ.mat * Rρ := by rw [cfc_sqrt_mul_self σ.posSemidef]
+  have hMM : M * Mᴴ = Rρ * σ.mat * Rρ := mul_cfc_sqrt_mul_conjTranspose ρ σ
   let U : Matrix ι ι ℂ := (hP.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)
   have hU_mem : U ∈ Matrix.unitaryGroup ι ℂ := hP.isHermitian.eigenvectorUnitary.2
   have hUH_mem : Uᴴ ∈ Matrix.unitaryGroup ι ℂ := by
@@ -524,12 +531,7 @@ theorem exists_purification_eq_rootFidelity {ι : Type*} [Fintype ι] [Decidable
       _ = Rσ * Rσ := by
           rw [hW₀_left, mul_one, (cfc_sqrt_isHermitian σ.mat).eq]
       _ = σ.mat := cfc_sqrt_mul_self σ.posSemidef
-  · have hMM : M * Mᴴ = Rρ * σ.mat * Rρ := by
-      calc M * Mᴴ = Rρ * (Rσ * Rσᴴ) * Rρᴴ := by
-            simp [M, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-        _ = Rρ * (Rσ * Rσ) * Rρ := by
-            rw [(cfc_sqrt_isHermitian σ.mat).eq, (cfc_sqrt_isHermitian ρ.mat).eq]
-        _ = Rρ * σ.mat * Rρ := by rw [cfc_sqrt_mul_self σ.posSemidef]
+  · have hMM : M * Mᴴ = Rρ * σ.mat * Rρ := mul_cfc_sqrt_mul_conjTranspose ρ σ
     have hLHS : A₀ᴴ * B₀ = M * W₀ᴴ := by
       change Rρᴴ * (Rσ * W₀ᴴ) = (Rρ * Rσ) * W₀ᴴ
       rw [(cfc_sqrt_isHermitian ρ.mat).eq, Matrix.mul_assoc]

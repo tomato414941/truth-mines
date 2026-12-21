@@ -203,7 +203,8 @@ variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 def maxEntVec (ι : Type*) [DecidableEq ι] : ι × ι → ℂ :=
   fun p => if p.1 = p.2 then 1 else 0
 
-/-- Unnormalized maximally entangled rank-1 positive-semidefinite operator `|Ω⟩⟨Ω|` on `ι × ι`. -/
+/-- Unnormalized maximally entangled positive-semidefinite operator `|Ω⟩⟨Ω|` on `ι × ι`
+(rank-1 when `ι` is nonempty, zero when `ι` is empty). -/
 def maxEntProj (ι : Type*) [DecidableEq ι] : Matrix (ι × ι) (ι × ι) ℂ :=
   Matrix.vecMulVec (maxEntVec ι) (star (maxEntVec ι))
 

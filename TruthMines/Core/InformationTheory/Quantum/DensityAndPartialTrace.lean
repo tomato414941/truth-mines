@@ -430,7 +430,7 @@ theorem marginalRight_kronecker (ρ : DensityMatrix ι) (σ : DensityMatrix κ) 
   change partialTraceLeft (ρ.mat ⊗ₖ σ.mat) k₁ k₂ = σ.mat k₁ k₂
   rw [partialTraceLeft_kronecker, ρ.trace_one, one_smul]
 
-/-! ### Spectral probability law and von Neumann entropy -/
+/-! ### Spectral probability law and von Neumann entropy (Target 2 track interface) -/
 
 theorem sum_eigenvalues_eq_one [DecidableEq ι] (ρ : DensityMatrix ι) :
     ∑ i : ι, ρ.isHermitian.eigenvalues i = 1 := by
