@@ -2046,14 +2046,6 @@ theorem card_prim_box_congruence_le {Z m : ℕ} (hZ : 1 ≤ Z) (hm : 1 ≤ m) (t
 def tau3Nat (n : ℕ) : ℕ :=
   ∑ d ∈ n.divisors, #d.divisors
 
-lemma divisors_card_le_tau3Nat (n : ℕ) :
-    #n.divisors ≤ tau3Nat n := by
-  unfold tau3Nat
-  rw [show #n.divisors = ∑ _d ∈ n.divisors, 1 by simp]
-  refine Finset.sum_le_sum fun d hd => ?_
-  have hd_pos : 0 < d := Nat.pos_of_mem_divisors hd
-  exact Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hd_pos.ne'⟩
-
 private lemma sum_nuCubic_rpow_neg_third_le {c : CubicCoeffs} (hc : NoRatRoot c) :
     ∃ C_13 : ℝ, 0 < C_13 ∧ ∀ D : ℕ, 1 ≤ D →
       (∑ d ∈ Finset.Icc 1 D, (nuCubic c d : ℝ) / (d : ℝ) ^ (1 / 3 : ℝ)) ≤

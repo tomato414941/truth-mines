@@ -19,10 +19,11 @@ Furthermore:
    `gcd(|X₀|, |X₁|, |X₂|) = gcd(|det2 z z'|, |f_c(z₀, z₁)|) =: w₁(c, z, z')`.
 2. **Cremona involution gcd symmetry (`w1_comm`)**: For all primitive pairs `z, z'`,
    `gcd(|det2 z z'|, |f_c(z₀, z₁)|) = gcd(|det2 z' z|, |f_c(z'₀, z'₁)|)`.
-3. **Two-chamber partition (`card_openPoints_eq_add_chambers`)**: Partitioning `primPairPoints c B`
-   into `chamberOne c B` (`height2 z ≤ height2 z'`) and `chamberTwo c B` (`height2 z' < height2 z`)
-   satisfies `height2 z ^ 2 ≤ pairHeight c z z'` on `chamberOne` and
-   `height2 z' ^ 2 ≤ pairHeight c z z'` on `chamberTwo`.
+3. **Two-chamber torsor partition (`card_openPoints_eq_add_chambers`)**: Partitioning
+   `primPairPoints c B` by the torsor-projection height comparison into `chamberOne c B`
+   (`height2 z ≤ height2 z'`, comparing the height of the primitive projection `z = [x₀ : x₁]`
+   with `H(y) = height2 z'`) and `chamberTwo c B` (`height2 z' < height2 z`) gives an exact
+   disjoint decomposition `#(openPoints c B) = #(chamberOne c B) + #(chamberTwo c B)`.
 -/
 
 open Finset
@@ -840,27 +841,5 @@ theorem card_openPoints_eq_add_chambers {c : CubicCoeffs} (hc : NoRatRoot c) (B 
       (primPairPoints c B).filter (fun p => height2 p.2 < height2 p.1) := by
     ext p; simp [not_le]
   rw [← hnot, Finset.card_filter_add_card_filter_not]
-
-lemma height2_sq_le_on_chamberOne {c : CubicCoeffs} {B : ℝ} {p : (ℤ × ℤ) × (ℤ × ℤ)}
-    (hp : p ∈ chamberOne c B) : (height2 p.1 : ℝ) ^ 2 ≤ B := by
-  unfold chamberOne at hp
-  rw [mem_filter, mem_primPairPoints] at hp
-  rcases hp with ⟨⟨_, _, hd, hB⟩, hle⟩
-  have hnat : height2 p.1 * height2 p.1 ≤ pairHeight c p.1 p.2 :=
-    le_trans (Nat.mul_le_mul_left _ hle) (pairHeight_ge_mul_heights c hd)
-  calc (height2 p.1 : ℝ) ^ 2 = ((height2 p.1 * height2 p.1 : ℕ) : ℝ) := by push_cast; ring
-    _ ≤ (pairHeight c p.1 p.2 : ℝ) := Nat.cast_le.mpr hnat
-    _ ≤ B := hB
-
-lemma height2_sq_le_on_chamberTwo {c : CubicCoeffs} {B : ℝ} {p : (ℤ × ℤ) × (ℤ × ℤ)}
-    (hp : p ∈ chamberTwo c B) : (height2 p.2 : ℝ) ^ 2 ≤ B := by
-  unfold chamberTwo at hp
-  rw [mem_filter, mem_primPairPoints] at hp
-  rcases hp with ⟨⟨_, _, hd, hB⟩, hlt⟩
-  have hnat : height2 p.2 * height2 p.2 ≤ pairHeight c p.1 p.2 :=
-    le_trans (Nat.mul_le_mul_right _ hlt.le) (pairHeight_ge_mul_heights c hd)
-  calc (height2 p.2 : ℝ) ^ 2 = ((height2 p.2 * height2 p.2 : ℕ) : ℝ) := by push_cast; ring
-    _ ≤ (pairHeight c p.1 p.2 : ℝ) := Nat.cast_le.mpr hnat
-    _ ≤ B := hB
 
 end QuinticDelPezzoOneThreeManin

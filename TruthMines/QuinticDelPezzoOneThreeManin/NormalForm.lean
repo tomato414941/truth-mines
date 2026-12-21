@@ -335,20 +335,6 @@ structure IsOneThreePencil (K : Type*) [Field K] [Algebra ℚ K] [FiniteDimensio
   pencil_indep : ∀ α β : ℚ, TernaryQuadRat.linComb α Q_a β Q_b = TernaryQuadRat.zero →
     α = 0 ∧ β = 0
 
-/-- Geometric equivalence: `w : Fin 3 → K` is `ℚ`-linearly independent if and only if `[w] ∈ ℙ²(K)`
-does not lie on any `ℚ`-rational line `r₀ X₀ + r₁ X₁ + r₂ X₂ = 0` (`r ≠ 0`). -/
-theorem w_linIndep_iff_not_on_rat_line {K : Type*} [Field K] [Algebra ℚ K] (w : Fin 3 → K) :
-    LinearIndependent ℚ w ↔
-      ∀ r : Fin 3 → ℚ, r ≠ 0 → ∑ j : Fin 3, algebraMap ℚ K (r j) * w j ≠ 0 := by
-  rw [Fintype.linearIndependent_iff]
-  simp only [Algebra.smul_def]
-  constructor
-  · intro hli r hr hsum
-    exact hr (funext (hli r hsum))
-  · intro hnot r hsum
-    by_contra hne
-    exact hnot r (fun h0 => hne (by intro i; exact congrFun h0 i)) hsum
-
 private def mkBasis3 {V : Type*} [AddCommGroup V] [Module ℚ V] [FiniteDimensional ℚ V]
     (hfin : Module.finrank ℚ V = 3) {v : Fin 3 → V} (hli : LinearIndependent ℚ v) :
     Module.Basis (Fin 3) ℚ V :=

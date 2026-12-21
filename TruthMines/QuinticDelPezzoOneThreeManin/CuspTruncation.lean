@@ -78,13 +78,6 @@ lemma chamberDenom_smul (ch : Bool) (c : CubicCoeffs) (r s : ℝ) (z η : ℝ ×
     rw [pairDenom_smul c s r η z]
     ring
 
-lemma chamberStar_eq_fiberStar (ch : Bool) (c : CubicCoeffs) (u R : ℝ) :
-    chamberStar ch c u R =
-      match ch with
-      | false => fiberStarOne c u R
-      | true => fiberStarTwo c u R := by
-  cases ch <;> rfl
-
 theorem volume_chamberStar (ch : Bool) (c : CubicCoeffs) {u R : ℝ}
     (hf : realCubic c u 1 ≠ 0) (hR : 0 ≤ R) :
     volume (chamberStar ch c u R) =
@@ -488,106 +481,6 @@ theorem norm_sq_mul_cubic_le_chamberDenom (ch : Bool) (c : CubicCoeffs) (z η : 
         unfold coeffBoundLb
         have hmul4 := mul_le_mul_of_nonneg_right hη2_sq (abs_nonneg (realCubic c z.1 z.2))
         linarith
-
-/-- Coefficient constant `2 * coeffSum c` for the homogeneous bidegree-`(2, 2)` upper bound on
-`chamberDenom`. -/
-def coeffBoundHi (c : CubicCoeffs) : ℝ :=
-  2 * coeffSum c
-
-lemma one_le_coeffBoundHi (c : CubicCoeffs) : 1 ≤ coeffBoundHi c := by
-  unfold coeffBoundHi; linarith [one_le_coeffSum c]
-
-lemma coeffBoundHi_pos (c : CubicCoeffs) : 0 < coeffBoundHi c :=
-  lt_of_lt_of_le zero_lt_one (one_le_coeffBoundHi c)
-
-lemma chamberDenom_le_mul_sq (ch : Bool) (c : CubicCoeffs) (z η : ℝ × ℝ) :
-    chamberDenom ch c z η ≤
-      coeffBoundHi c * (max |z.1| |z.2|) ^ 2 * (max |η.1| |η.2|) ^ 2 := by
-  have hcore : ∀ u v : ℝ × ℝ,
-      pairDenom c u v ≤ coeffBoundHi c * (max |u.1| |u.2|) ^ 2 * (max |v.1| |v.2|) ^ 2 := by
-    intro u v
-    set U : ℝ := max |u.1| |u.2|
-    set V : ℝ := max |v.1| |v.2|
-    have hU0 : 0 ≤ U := le_max_of_le_left (abs_nonneg _)
-    have hV0 : 0 ≤ V := le_max_of_le_left (abs_nonneg _)
-    have hu1 : |u.1| ≤ U := le_max_left _ _
-    have hu2 : |u.2| ≤ U := le_max_right _ _
-    have hv1 : |v.1| ≤ V := le_max_left _ _
-    have hv2 : |v.2| ≤ V := le_max_right _ _
-    have h1 : |v.1 * u.2 - v.2 * u.1| * U ≤ coeffBoundHi c * U ^ 2 * V := by
-      have hd : |v.1 * u.2 - v.2 * u.1| ≤ 2 * U * V := by
-        have p1 : |v.1| * |u.2| ≤ V * U := mul_le_mul hv1 hu2 (abs_nonneg _) hV0
-        have p2 : |v.2| * |u.1| ≤ V * U := mul_le_mul hv2 hu1 (abs_nonneg _) hV0
-        have hs := abs_sub (v.1 * u.2) (v.2 * u.1)
-        rw [abs_mul, abs_mul] at hs; linarith
-      unfold coeffBoundHi
-      calc |v.1 * u.2 - v.2 * u.1| * U ≤ (2 * U * V) * U :=
-            mul_le_mul_of_nonneg_right hd hU0
-        _ = 2 * 1 * U ^ 2 * V := by ring
-        _ ≤ 2 * coeffSum c * U ^ 2 * V :=
-            mul_le_mul_of_nonneg_right
-              (mul_le_mul_of_nonneg_right
-                (mul_le_mul_of_nonneg_left (one_le_coeffSum c) zero_le_two) (sq_nonneg U))
-              hV0
-    have h2 : |v.1 * u.1 ^ 2 +
-        v.2 * ((c.a1 : ℝ) * u.1 ^ 2 + (c.a2 : ℝ) * u.1 * u.2 + (c.a3 : ℝ) * u.2 ^ 2)| ≤
-        coeffBoundHi c * U ^ 2 * V := by
-      have t0 : |v.1 * u.1 ^ 2| ≤ V * U ^ 2 := by
-        rw [abs_mul, abs_pow]
-        exact mul_le_mul hv1 (pow_le_pow_left₀ (abs_nonneg _) hu1 2) (by positivity) hV0
-      have t1 : |(c.a1 : ℝ) * u.1 ^ 2| ≤ |(c.a1 : ℝ)| * U ^ 2 := by
-        rw [abs_mul, abs_pow]
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hu1 2) (abs_nonneg _)
-      have t2 : |(c.a2 : ℝ) * u.1 * u.2| ≤ |(c.a2 : ℝ)| * U ^ 2 := by
-        rw [abs_mul, abs_mul, mul_assoc]
-        refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
-        calc |u.1| * |u.2| ≤ U * U := mul_le_mul hu1 hu2 (abs_nonneg _) hU0
-          _ = U ^ 2 := (sq U).symm
-      have t3 : |(c.a3 : ℝ) * u.2 ^ 2| ≤ |(c.a3 : ℝ)| * U ^ 2 := by
-        rw [abs_mul, abs_pow]
-        exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (abs_nonneg _) hu2 2) (abs_nonneg _)
-      have s1 := abs_add_le (v.1 * u.1 ^ 2)
-        (v.2 * ((c.a1 : ℝ) * u.1 ^ 2 + (c.a2 : ℝ) * u.1 * u.2 + (c.a3 : ℝ) * u.2 ^ 2))
-      have s2 := abs_add_le ((c.a1 : ℝ) * u.1 ^ 2 + (c.a2 : ℝ) * u.1 * u.2) ((c.a3 : ℝ) * u.2 ^ 2)
-      have s3 := abs_add_le ((c.a1 : ℝ) * u.1 ^ 2) ((c.a2 : ℝ) * u.1 * u.2)
-      have hmid : |v.2 * ((c.a1 : ℝ) * u.1 ^ 2 + (c.a2 : ℝ) * u.1 * u.2 + (c.a3 : ℝ) * u.2 ^ 2)| ≤
-          (|(c.a1 : ℝ)| + |(c.a2 : ℝ)| + |(c.a3 : ℝ)|) * (U ^ 2 * V) := by
-        rw [abs_mul]
-        calc |v.2| * |(c.a1 : ℝ) * u.1 ^ 2 + (c.a2 : ℝ) * u.1 * u.2 + (c.a3 : ℝ) * u.2 ^ 2|
-            ≤ V * ((|(c.a1 : ℝ)| + |(c.a2 : ℝ)| + |(c.a3 : ℝ)|) * U ^ 2) := by
-              refine mul_le_mul hv2 ?_ (abs_nonneg _) hV0
-              linarith
-          _ = (|(c.a1 : ℝ)| + |(c.a2 : ℝ)| + |(c.a3 : ℝ)|) * (U ^ 2 * V) := by ring
-      have hcoeff : 1 + (|(c.a1 : ℝ)| + |(c.a2 : ℝ)| + |(c.a3 : ℝ)|) ≤ coeffBoundHi c := by
-        unfold coeffBoundHi coeffSum
-        linarith [abs_nonneg (c.a1 : ℝ), abs_nonneg (c.a2 : ℝ), abs_nonneg (c.a3 : ℝ)]
-      have hmulW := mul_le_mul_of_nonneg_right hcoeff (mul_nonneg (sq_nonneg U) hV0)
-      linarith
-    unfold pairDenom
-    calc max (|v.1 * u.2 - v.2 * u.1| * U)
-            |v.1 * u.1 ^ 2 +
-              v.2 * ((c.a1 : ℝ) * u.1 ^ 2 + (c.a2 : ℝ) * u.1 * u.2 + (c.a3 : ℝ) * u.2 ^ 2)| * V
-        ≤ (coeffBoundHi c * U ^ 2 * V) * V :=
-          mul_le_mul_of_nonneg_right (max_le h1 h2) hV0
-      _ = coeffBoundHi c * U ^ 2 * V ^ 2 := by ring
-  cases ch
-  · exact hcore z η
-  · dsimp [chamberDenom]
-    calc pairDenom c η z ≤ coeffBoundHi c * (max |η.1| |η.2|) ^ 2 * (max |z.1| |z.2|) ^ 2 :=
-          hcore η z
-      _ = coeffBoundHi c * (max |z.1| |z.2|) ^ 2 * (max |η.1| |η.2|) ^ 2 := by ring
-
-lemma chamberDenom_le_of_norm_le (ch : Bool) (c : CubicCoeffs) {z η : ℝ × ℝ}
-    (hle : max |η.1| |η.2| ≤ max |z.1| |z.2|) :
-    chamberDenom ch c z η ≤ coeffBoundHi c * (max |z.1| |z.2|) ^ 4 := by
-  calc chamberDenom ch c z η
-      ≤ coeffBoundHi c * (max |z.1| |z.2|) ^ 2 * (max |η.1| |η.2|) ^ 2 :=
-        chamberDenom_le_mul_sq ch c z η
-    _ ≤ coeffBoundHi c * (max |z.1| |z.2|) ^ 2 * (max |z.1| |z.2|) ^ 2 :=
-        mul_le_mul_of_nonneg_left
-          (pow_le_pow_left₀ (le_max_of_le_left (abs_nonneg _)) hle 2)
-          (mul_nonneg (coeffBoundHi_pos c).le (sq_nonneg _))
-    _ = coeffBoundHi c * (max |z.1| |z.2|) ^ 4 := by ring
 
 private lemma chamberDenom_affine_lower_bound (ch : Bool) (c : CubicCoeffs) (u u' : ℝ) :
     let U := max |u| 1
@@ -2383,37 +2276,6 @@ lemma det2_bezout_coords {z v : ℤ × ℤ} (hd : det2 z v = 1) (p q : ℤ) :
   unfold det2 at hd ⊢
   exact ⟨by linear_combination q * hd, by linear_combination p * hd⟩
 
-lemma isPrim2_bezout_iff {z v : ℤ × ℤ} (hd : det2 z v = 1) (p q : ℤ) :
-    IsPrim2 (q * v.1 + p * z.1, q * v.2 + p * z.2) ↔ Nat.Coprime p.natAbs q.natAbs := by
-  unfold IsPrim2 Nat.Coprime
-  set η : ℤ × ℤ := (q * v.1 + p * z.1, q * v.2 + p * z.2)
-  have heq : Nat.gcd η.1.natAbs η.2.natAbs = Nat.gcd p.natAbs q.natAbs := by
-    apply Nat.dvd_antisymm
-    · set g : ℕ := Nat.gcd η.1.natAbs η.2.natAbs
-      have hg1 : (g : ℤ) ∣ η.1 :=
-        (Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_left _ _)).trans Int.natAbs_dvd_self
-      have hg2 : (g : ℤ) ∣ η.2 :=
-        (Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_right _ _)).trans Int.natAbs_dvd_self
-      obtain ⟨hq_eq, hp_eq⟩ := det2_bezout_coords hd p q
-      have hg_q : (g : ℤ) ∣ q := by
-        rw [← hq_eq]; unfold det2
-        exact dvd_sub (dvd_mul_of_dvd_left hg1 _) (dvd_mul_of_dvd_left hg2 _)
-      have hg_p : (g : ℤ) ∣ p := by
-        rw [← hp_eq]; unfold det2
-        exact dvd_sub (dvd_mul_of_dvd_right hg2 _) (dvd_mul_of_dvd_right hg1 _)
-      exact Nat.dvd_gcd (Int.natAbs_dvd_natAbs.mpr hg_p) (Int.natAbs_dvd_natAbs.mpr hg_q)
-    · set g : ℕ := Nat.gcd p.natAbs q.natAbs
-      have hgp : (g : ℤ) ∣ p :=
-        (Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_left _ _)).trans Int.natAbs_dvd_self
-      have hgq : (g : ℤ) ∣ q :=
-        (Int.natCast_dvd_natCast.mpr (Nat.gcd_dvd_right _ _)).trans Int.natAbs_dvd_self
-      have hg1 : (g : ℤ) ∣ η.1 :=
-        dvd_add (dvd_mul_of_dvd_left hgq _) (dvd_mul_of_dvd_left hgp _)
-      have hg2 : (g : ℤ) ∣ η.2 :=
-        dvd_add (dvd_mul_of_dvd_left hgq _) (dvd_mul_of_dvd_left hgp _)
-      exact Nat.dvd_gcd (Int.natAbs_dvd_natAbs.mpr hg1) (Int.natAbs_dvd_natAbs.mpr hg2)
-  rw [heq]
-
 /-- First `OrdConnected` piece of `{x : ℝ | 0 < a x² + b x + d}`. -/
 private def quadPosPiece1 (a b d : ℝ) : Set ℝ :=
   if a ≤ 0 then {x : ℝ | 0 < a * x ^ 2 + b * x + d}
@@ -3634,17 +3496,6 @@ private lemma integrable_inv_rayDenom (ch : Bool) {c : CubicCoeffs} (hc : NoRatR
     rw [hrp_eq]
     have : 0 ≤ 2 * ((t - t₀) ^ 2)⁻¹ := by positivity
     linarith
-
-lemma volume_chamberStar_vec_ne_top (ch : Bool) {c : CubicCoeffs} (hc : NoRatRoot c)
-    {z : ℤ × ℤ} (hz : IsPrim2 z) {R : ℝ} (hR : 0 ≤ R) :
-    volume {η : ℝ × ℝ | chamberDenom ch c (z.1, z.2) η ≤ R} ≠ ⊤ := by
-  obtain ⟨v, hd, _⟩ := exists_bezout_partner hz
-  rw [volume_chamberStar_eq_lintegral_ray ch c hd hR]
-  have hint : Integrable (fun t : ℝ => R / rayDenom ch c z v t) := by
-    simpa only [div_eq_mul_inv] using (integrable_inv_rayDenom ch hc hz hd).const_mul R
-  rw [← ofReal_integral_eq_lintegral_ofReal hint (Filter.Eventually.of_forall fun t =>
-    div_nonneg hR (lt_of_lt_of_le (by norm_num) (half_le_rayDenom ch c hd t)).le)]
-  exact ENNReal.ofReal_ne_top
 
 theorem volume_chamberStar_vec_toReal_eq_integral_ray (ch : Bool) {c : CubicCoeffs}
     (hc : NoRatRoot c) {z v : ℤ × ℤ} (hz : IsPrim2 z) (hd : det2 z v = 1) {R : ℝ} (hR : 0 ≤ R) :

@@ -102,12 +102,6 @@ theorem discCubic_ne_zero {c : CubicCoeffs} (hc : NoRatRoot c) : discCubic c ≠
       _ = 2 * c.a1 ^ 3 - 3 * c.a1 ^ 2 * c.a1 + c.a1 ^ 3 := by rw [ha2, ha3]
       _ = 0 := by ring
 
-/-- Constant coefficient `a₃ ≠ 0` whenever `NoRatRoot c` holds (`f_c(0, 1) = a₃ ≠ 0`). -/
-lemma a3_ne_zero {c : CubicCoeffs} (hc : NoRatRoot c) : c.a3 ≠ 0 := by
-  have h := hc 0 1 (Or.inr one_ne_zero)
-  unfold evalCubic at h
-  simpa using h
-
 /-- First quadratic form `Q₀(x₀, x₁, x₂) = x₁ x₂ - x₀²` defining the conic-bundle pencil on `ℙ²`. -/
 def Q0 (x : ℤ × ℤ × ℤ) : ℤ :=
   x.2.1 * x.2.2 - x.1 ^ 2
@@ -275,9 +269,12 @@ def alphaPeyre : ℝ :=
   5 / 24
 
 /-- Real Tamagawa density `τ_∞(S_c)` on `S_c(ℝ)` with respect to the biprojective anticanonical
-height `H(x) H(y)` (Heath-Brown and Loughran, `arXiv:2506.02829`, Lemma 2.9, equation (2.6),
-in the affine chart `[u₀ : 1 : u₂] ∈ ℙ²(ℝ)` where `Q₀(u₀, 1, u₂) = u₂ - u₀²` and
-`Q₁(c; u₀, 1, u₂) = u₀ u₂ + a₁ u₀² + a₂ u₀ + a₃`). -/
+height `H(x) H(y)` (Heath-Brown and Loughran, `arXiv:2506.02829`, Lemma 2.9, equation (2.6)),
+expressed on the affine chart `[u₀ : 1 : u₂] ∈ ℙ²(ℝ)` (`x₁ = 1`), where `Q₀(u₀, 1, u₂) = u₂ - u₀²`
+and `Q₁(c; u₀, 1, u₂) = u₀ u₂ + a₁ u₀² + a₂ u₀ + a₃`; by projective invariance of the real
+anticanonical Tamagawa measure (the hyperplane `{x₀ = 0}` and `{x₁ = 0}` each have measure zero on
+`S_c(ℝ)`), this equals the `[1 : u₁ : u₂]` (`x₀ = 1`) chart integral `(2.6)` of Heath-Brown and
+Loughran. -/
 def tauInfty (c : CubicCoeffs) : ℝ :=
   ∫ u : ℝ × ℝ,
     (max (1 : ℝ) (max |u.1| |u.2|) *

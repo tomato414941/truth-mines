@@ -9,20 +9,20 @@ public import TruthMines.QuinticDelPezzoOneThreeManin.RealDensity
 public import TruthMines.QuinticDelPezzoOneThreeManin.Torsor
 
 /-!
-# Manin–Peyre Conjecture for Non-Split `(1, 3)` Smooth Quintic Del Pezzo Surfaces over `ℚ`
+# Manin–Peyre Conjecture for Non-Split `(1, 3)` Smooth Quintic Del Pezzo Surfaces under the Normal-Form `ℓ_∞` Biprojective Height
 
-This module proves the full Manin–Peyre conjecture—including Peyre's exact Tamagawa leading
-constant `peyreConstant c = (5 / 24) · τ_∞(S_c) · lim_{N → ∞} ∏_{p ≤ N} τ_p(S_c) > 0` and a
-quantitative `O_c(B (log B) log log B)` error term—for **every** fixed non-split `(1, 3)` smooth
-quintic del Pezzo surface
+This module proves the Manin–Peyre conjecture—including Peyre's exact Tamagawa leading constant
+`peyreConstant c = (5 / 24) · τ_∞(S_c) · lim_{N → ∞} ∏_{p ≤ N} τ_p(S_c) > 0` and a quantitative
+`O_c(B (log B) log log B)` error term—with respect to the normal-form `ℓ_∞` biprojective
+anticanonical height `H(x, y) = max(|x₀|, |x₁|, |x₂|) · max(|y₀|, |y₁|) ≤ B` on **every** fixed
+non-split `(1, 3)` smooth quintic del Pezzo surface
 
 `S_c : y₀ (x₁ x₂ - x₀²) + y₁ (x₀ x₂ + a₁ x₀² + a₂ x₀ x₁ + a₃ x₁²) = 0  ⊂  ℙ²_ℚ × ℙ¹_ℚ`
 
 parameterized by any monic binary cubic form `f_c(u, v) = u³ + a₁ u² v + a₂ u v² + a₃ v³ ∈ ℤ[u, v]`
 with no rational root (`NoRatRoot c`, Picard rank `ρ(S_c) = 3`, covering **both** cyclic `C₃` and
 non-abelian `S₃` cubic splitting fields), counting rational points in the open complement
-`U_c ⊂ S_c` of all ten geometric `(-1)`-curves with respect to the normal-form `ℓ_∞` biprojective
-anticanonical height `H(x, y) = max(|x₀|, |x₁|, |x₂|) · max(|y₀|, |y₁|) ≤ B` on `S_c`.
+`U_c ⊂ S_c` of all ten geometric `(-1)`-curves.
 
 Combining the normal-form asymptotic with the machine-checked `GL₃(ℚ) × GL₂(ℚ)` coordinate
 normalization (`NormalForm.exists_normalForm_of_one_three_pencil` and
@@ -32,15 +32,15 @@ establishes the Manin–Peyre asymptotic for **every** rational bidegree-`(2, 1)
 with respect to the pulled-back normal-form `ℓ_∞` biprojective anticanonical height
 `pulledBackHeight A My`.
 
-We also expose both individual half-cone asymptotics (`tendsto_chamberOne_half_cone` and
-`tendsto_chamberTwo_half_cone`), each with leading constant
-`(5 / 48) · τ_∞(S_c) · lim_{N → ∞} ∏_{p ≤ N} τ_p(S_c)` summing to `(5 / 24) = α(S_c)`; in
-particular, `chamberOne_asymptotic_error` and `tendsto_chamberOne_half_cone` independently recover
-the `H(x) ≤ H(y)` half-cone asymptotic of Heath-Brown and Loughran (`arXiv:2506.02829`, June 2025,
-Theorem 1.3), while `chamberTwo_asymptotic_error` and `tendsto_chamberTwo_half_cone` establish the
-previously open second chamber `H(y) < H(x)`. Concrete non-vacuity witnesses are provided for both
-cyclic (`Gal = C₃`, `Δ = 81 = 9²`, `exampleCyclicCubic`) and non-abelian (`Gal = S₃`, `Δ = -31`,
-`exampleNonAbelianCubic`) cubic splitting fields.
+Internally (`Torsor.lean` and `LatticeSieve.lean`), `openPoints c B` is partitioned via the
+off-diagonal primitive-pair Cremona torsor `(z, z')` into two torsor-projection chambers
+`chamberOne c B` (`height2 z ≤ height2 z'`, comparing the height of the primitive projection
+`z = [x₀ : x₁]` with `H(y) = height2 z'`) and `chamberTwo c B` (`height2 z' < height2 z`), each
+contributing `(5 / 48) · τ_∞(S_c) · eulerProductAdic c · B · (log B)²` and summing to
+`5 / 24 = α(S_c)`. Concrete non-vacuity witnesses (`exampleCyclicCubic_manin_peyre` and
+`exampleNonAbelianCubic_manin_peyre`, including `IsOneThreePencil` satisfiability via
+`canonical_isOneThreePencil`) are provided for both cyclic (`Gal = C₃`, `Δ = 81 = 9²`) and
+non-abelian (`Gal = S₃`, `Δ = -31`) cubic splitting fields.
 -/
 
 open Finset Filter Matrix
@@ -97,24 +97,8 @@ theorem peyreConstant_pos {c : CubicCoeffs} (hc : NoRatRoot c) :
   unfold peyreConstant alphaPeyre
   exact mul_pos (mul_pos (by norm_num) (tauInfty_pos hc)) (eulerProductAdic_pos hc)
 
-/-- **Half-cone Chamber 1 (`H(x) ≤ H(y)`) asymptotic** (recovering Heath-Brown and Loughran,
-`arXiv:2506.02829`, Theorem 1.3):
-`#(chamberOne c B) / (B (log B)²) → (5 / 48) · τ_∞(S_c) · eulerProductAdic c` as `B → ∞`. -/
-theorem tendsto_chamberOne_half_cone {c : CubicCoeffs} (hc : NoRatRoot c) :
-    Tendsto (fun B : ℝ => (#(chamberOne c B) : ℝ) / (B * (Real.log B) ^ 2))
-      atTop (𝓝 ((5 / 48 : ℝ) * tauInfty c * eulerProductAdic c)) := by
-  obtain ⟨C, hC_pos, herr⟩ := chamberOne_asymptotic_error hc
-  exact tendsto_div_B_log_sq_of_error hC_pos herr
-
-/-- **Half-cone Chamber 2 (`H(y) < H(x)`) asymptotic**:
-`#(chamberTwo c B) / (B (log B)²) → (5 / 48) · τ_∞(S_c) · eulerProductAdic c` as `B → ∞`. -/
-theorem tendsto_chamberTwo_half_cone {c : CubicCoeffs} (hc : NoRatRoot c) :
-    Tendsto (fun B : ℝ => (#(chamberTwo c B) : ℝ) / (B * (Real.log B) ^ 2))
-      atTop (𝓝 ((5 / 48 : ℝ) * tauInfty c * eulerProductAdic c)) := by
-  obtain ⟨C, hC_pos, herr⟩ := chamberTwo_asymptotic_error hc
-  exact tendsto_div_B_log_sq_of_error hC_pos herr
-
-/-- **Quantitative Manin–Peyre asymptotic with `O_c(B (log B) log log B)` error term**:
+/-- **Quantitative Manin–Peyre asymptotic with `O_c(B (log B) log log B)` error term**
+under the normal-form `ℓ_∞` biprojective anticanonical height:
 For every binary cubic coefficient triple `c` with `NoRatRoot c`, there exists `C > 0` such that
 for all `B ≥ 16`,
 `|#(openPoints c B) - peyreConstant c · B · (log B)²| ≤ C · B · (log B) · log (log B)`. -/
@@ -124,7 +108,8 @@ theorem manin_peyre_error {c : CubicCoeffs} (hc : NoRatRoot c) :
         C * B * Real.log B * Real.log (Real.log B) :=
   manin_peyre_error_all hc
 
-/-- **Manin–Peyre Conjecture for non-split `(1, 3)` smooth quintic del Pezzo surfaces (`S_c`)**:
+/-- **Manin–Peyre Conjecture for non-split `(1, 3)` smooth quintic del Pezzo surfaces `S_c`
+under the normal-form `ℓ_∞` biprojective anticanonical height**:
 For every binary cubic coefficient triple `c` with `NoRatRoot c`,
 `#(openPoints c B) / (B (log B)²) → peyreConstant c` as `B → ∞`. -/
 theorem manin_peyre_nonsplit_one_three_quintic_del_pezzo {c : CubicCoeffs} (hc : NoRatRoot c) :
@@ -241,35 +226,59 @@ private lemma noRatRoot_of_zmod2_anisotropic {c : CubicCoeffs}
 def exampleCyclicCubic : CubicCoeffs := ⟨0, -3, 1⟩
 
 /-- The concrete cyclic witness has square discriminant `Δ = 9²` and satisfies `NoRatRoot`,
-`0 < peyreConstant`, and the full Manin–Peyre asymptotic. -/
+`IsOneThreePencil` over `CubicField exampleCyclicCubic`, `0 < peyreConstant`, and the full
+Manin–Peyre asymptotic under the normal-form `ℓ_∞` biprojective anticanonical height. -/
 theorem exampleCyclicCubic_manin_peyre :
     discCubic exampleCyclicCubic = 9 ^ 2 ∧
     NoRatRoot exampleCyclicCubic ∧
+    (∃ (K : Type) (_ : Field K) (_ : Algebra ℚ K) (_ : FiniteDimensional ℚ K) (w : Fin 3 → K),
+      IsOneThreePencil K (![0, 0, 1] : Fin 3 → ℚ) w
+        canonicalQ0 (canonicalQ1 exampleCyclicCubic)) ∧
     0 < peyreConstant exampleCyclicCubic ∧
     Tendsto (fun B : ℝ =>
         (#(openPoints exampleCyclicCubic B) : ℝ) / (B * (Real.log B) ^ 2))
       atTop (𝓝 (peyreConstant exampleCyclicCubic)) := by
   have hc : NoRatRoot exampleCyclicCubic := noRatRoot_of_zmod2_anisotropic (by decide)
-  exact ⟨rfl, hc, peyreConstant_pos hc, manin_peyre_nonsplit_one_three_quintic_del_pezzo hc⟩
+  have : Fact (Irreducible (cubicPolyRat exampleCyclicCubic)) := ⟨irreducible_cubicPolyRat hc⟩
+  have : FiniteDimensional ℚ (CubicField exampleCyclicCubic) :=
+    (AdjoinRoot.powerBasis (monic_cubicPolyRat exampleCyclicCubic).ne_zero).finite
+  let θ : CubicField exampleCyclicCubic := AdjoinRoot.root (cubicPolyRat exampleCyclicCubic)
+  exact ⟨rfl, hc,
+    ⟨CubicField exampleCyclicCubic, inferInstance, inferInstance, inferInstance,
+      ![θ, 1, θ ^ 2], canonical_isOneThreePencil hc⟩,
+    peyreConstant_pos hc, manin_peyre_nonsplit_one_three_quintic_del_pezzo hc⟩
 
 /-- Concrete non-abelian cubic (`Gal = S₃`, `Δ = -31`) witness `f(u, v) = u³ + u v² + v³`. -/
 def exampleNonAbelianCubic : CubicCoeffs := ⟨0, 1, 1⟩
 
 /-- The concrete non-abelian witness has non-square discriminant `Δ = -31` (`¬ IsSquare Δ`) and
-satisfies `NoRatRoot`, `0 < peyreConstant`, and the full Manin–Peyre asymptotic. -/
+satisfies `NoRatRoot`, `IsOneThreePencil` over `CubicField exampleNonAbelianCubic`,
+`0 < peyreConstant`, and the full Manin–Peyre asymptotic under the normal-form `ℓ_∞` biprojective
+anticanonical height. -/
 theorem exampleNonAbelianCubic_manin_peyre :
     discCubic exampleNonAbelianCubic = -31 ∧
     ¬ IsSquare (discCubic exampleNonAbelianCubic) ∧
     NoRatRoot exampleNonAbelianCubic ∧
+    (∃ (K : Type) (_ : Field K) (_ : Algebra ℚ K) (_ : FiniteDimensional ℚ K) (w : Fin 3 → K),
+      IsOneThreePencil K (![0, 0, 1] : Fin 3 → ℚ) w
+        canonicalQ0 (canonicalQ1 exampleNonAbelianCubic)) ∧
     0 < peyreConstant exampleNonAbelianCubic ∧
     Tendsto (fun B : ℝ =>
         (#(openPoints exampleNonAbelianCubic B) : ℝ) / (B * (Real.log B) ^ 2))
       atTop (𝓝 (peyreConstant exampleNonAbelianCubic)) := by
   have hc : NoRatRoot exampleNonAbelianCubic := noRatRoot_of_zmod2_anisotropic (by decide)
+  have : Fact (Irreducible (cubicPolyRat exampleNonAbelianCubic)) := ⟨irreducible_cubicPolyRat hc⟩
+  have : FiniteDimensional ℚ (CubicField exampleNonAbelianCubic) :=
+    (AdjoinRoot.powerBasis (monic_cubicPolyRat exampleNonAbelianCubic).ne_zero).finite
+  let θ : CubicField exampleNonAbelianCubic :=
+    AdjoinRoot.root (cubicPolyRat exampleNonAbelianCubic)
   have hnsq : ¬ IsSquare (discCubic exampleNonAbelianCubic) := by
     rintro ⟨r, hr⟩
     change (-31 : ℤ) = r * r at hr
     nlinarith
-  exact ⟨rfl, hnsq, hc, peyreConstant_pos hc, manin_peyre_nonsplit_one_three_quintic_del_pezzo hc⟩
+  exact ⟨rfl, hnsq, hc,
+    ⟨CubicField exampleNonAbelianCubic, inferInstance, inferInstance, inferInstance,
+      ![θ, 1, θ ^ 2], canonical_isOneThreePencil hc⟩,
+    peyreConstant_pos hc, manin_peyre_nonsplit_one_three_quintic_del_pezzo hc⟩
 
 end QuinticDelPezzoOneThreeManin

@@ -1,17 +1,16 @@
-# Manin–Peyre Conjecture for Non-Split `(1, 3)` Smooth Quintic Del Pezzo Surfaces over `ℚ`
+# Manin–Peyre Conjecture for Non-Split `(1, 3)` Smooth Quintic Del Pezzo Surfaces under the Normal-Form `ℓ_∞` Biprojective Height
 
 This package gives a machine-checked proof in Lean 4 (`0 sorry`, `0 native_decide`, standard axioms
-only) of the full Manin–Peyre conjecture—including Peyre's exact Tamagawa leading constant
+only) of the Manin–Peyre conjecture—including Peyre's exact Tamagawa leading constant
 `c(S_c) = (5 / 24) · τ_∞(S_c) · lim_{N → ∞} ∏_{p ≤ N} τ_p(S_c) > 0` and an explicit
-`O_c(B (log B) log log B)` error term—for **every** fixed non-split `(1, 3)` smooth quintic del
-Pezzo surface `S_c` over `ℚ`, parameterized by any monic binary cubic form
-`f_c(u, v) = u³ + a₁ u² v + a₂ u v² + a₃ v³ ∈ ℤ[u, v]` with no rational root (`NoRatRoot c`,
-covering **both** cyclic cubic `Gal = C₃` and non-abelian `Gal = S₃` splitting fields), with respect
-to the specific `ℓ_∞` biprojective anticanonical height
-`H(x, y) = max(|x₀|, |x₁|, |x₂|) · max(|y₀|, |y₁|)` on the normal form `S_c` (and, via the
-machine-checked `GL₃(ℚ) × GL₂(ℚ)` normal-form reduction in `NormalForm.lean`, for every rational
-bidegree-`(2, 1)` conic-bundle pencil of non-split `(1, 3)` blow-up type with respect to the
-pulled-back normal-form `ℓ_∞` biprojective anticanonical height `pulledBackHeight A My`).
+`O_c(B (log B) log log B)` error term—with respect to the normal-form `ℓ_∞` biprojective
+anticanonical height `H(x, y) = max(|x₀|, |x₁|, |x₂|) · max(|y₀|, |y₁|)` on **every** fixed
+non-split `(1, 3)` smooth quintic del Pezzo surface `S_c` over `ℚ`, parameterized by any monic
+binary cubic form `f_c(u, v) = u³ + a₁ u² v + a₂ u v² + a₃ v³ ∈ ℤ[u, v]` with no rational root
+(`NoRatRoot c`, covering **both** cyclic cubic `Gal = C₃` and non-abelian `Gal = S₃` splitting
+fields), and—via the machine-checked `GL₃(ℚ) × GL₂(ℚ)` normal-form reduction in `NormalForm.lean`—for
+every rational bidegree-`(2, 1)` conic-bundle pencil of non-split `(1, 3)` blow-up type with respect
+to the pulled-back normal-form `ℓ_∞` biprojective anticanonical height `pulledBackHeight A My`.
 
 ## Mathematical Model, `GL₃(ℚ) × GL₂(ℚ)` Normal Form, and Height Scope
 
@@ -42,23 +41,26 @@ non-split `(1, 3)` conic-bundle pencil over `CubicField c` (`canonical_isOneThre
   geometric `(-1)`-curves carries a `ℚ`-rational point, and `offLines_iff_ne_zero` proves that on
   `S_c(ℚ)` this condition simplifies to `(x₀, x₁) ≠ (0, 0)`.
 * **Anticanonical height (`biprojHeight` / `pulledBackHeight`)**: Since `-K_{S_c} = 𝒪(1, 1)|_{S_c}`,
-  the specific `ℓ_∞` biprojective anticanonical Weil height on primitive representatives
+  the normal-form `ℓ_∞` biprojective anticanonical Weil height on primitive representatives
   `([x], [y]) ∈ S_c(ℚ)` is `H(x, y) = max(|x₀|, |x₁|, |x₂|) · max(|y₀|, |y₁|)`, corresponding to
   the `ℓ_∞` Segre anticanonical metric on `S_c ↪ ℙ⁵_ℚ`. For an arbitrary `(1, 3)` conic-bundle
   pencil `S(Q_a, Q_b)`, `card_openPencilSet_eq_card_openPoints` and
   `manin_peyre_general_one_three_pencil` establish the Manin–Peyre asymptotic with respect to the
-  pulled-back normal-form anticanonical height `pulledBackHeight A My` (which furnishes a canonical
-  anticanonical height on every `ℚ`-isomorphism class of non-split `(1, 3)` smooth quintic del Pezzo
-  surfaces; transferring the asymptotic from this normal-form height to arbitrary adelic
-  anticanonical metrics on `S(Q_a, Q_b)` would require an equidistribution theorem analogous to
-  Heath-Brown and Loughran, `arXiv:2506.02829`, Theorem 1.5, which is not proved here).
+  pulled-back normal-form anticanonical height `pulledBackHeight A My` (transferring the asymptotic
+  from this normal-form height to arbitrary adelic anticanonical metrics on `S(Q_a, Q_b)` would
+  require an equidistribution theorem analogous to Heath-Brown and Loughran, `arXiv:2506.02829`,
+  Theorem 1.5, which is not proved here).
 * **Peyre's Tamagawa constant (`peyreConstant c`)**:
   `c(S_c) = α(S_c) · τ_∞(S_c) · eulerProductAdic c` (`Br(S_c) / Br(ℚ) = 0` and
   `#H¹(ℚ, Pic S_{c,ℚ̄}) = 1` by `ℚ`-rationality of `S_c`), with:
-  * `α(S_c) = 5 / 24` (`alphaPeyre`, Heath-Brown–Loughran Lemma 2.6, arising symmetrically as
-    `5 / 48 + 5 / 48` across the two Cremona chambers `H(x) ≤ H(y)` and `H(y) < H(x)`);
-  * `τ_∞(S_c)` (`tauInfty c`) defined by the real chart integral `(2.6)` of Heath-Brown–Loughran
-    Lemma 2.9; and
+  * `α(S_c) = 5 / 24` (`alphaPeyre`, Heath-Brown–Loughran Lemma 2.6, arising symmetrically in our
+    Cremona torsor parametrization as `5 / 48 + 5 / 48` across the two torsor-projection chambers
+    `height2 z ≤ height2 z'` and `height2 z' < height2 z`, where `z` is the primitive projection of
+    `[x₀ : x₁]` and `height2 z' = H(y)`; by contrast, Heath-Brown and Loughran's `H(x)`-vs-`H(y)`
+    split partitions `5 / 24` asymmetrically as `1 / 24 + 4 / 24`);
+  * `τ_∞(S_c)` (`tauInfty c`) defined by the real Tamagawa chart integral on `[u₀ : 1 : u₂]`
+    (`x₁ = 1`), which equals Heath-Brown and Loughran's `[1 : u₁ : u₂]` (`x₀ = 1`) chart integral
+    `(2.6)` of Lemma 2.9 by projective invariance of the real anticanonical Tamagawa measure; and
   * `eulerProductAdic c = lim_{N → ∞} ∏_{p ≤ N, p prime} τ_p(S_c)` defined as the **ordered**
     prime-cutoff limit, where each local density
     `τ_p(S_c) = (1 - p⁻¹)³ lim_{k → ∞} f_S(p^k) p^{-2k}` (`tauAdic c p`) is defined directly from
@@ -72,18 +74,22 @@ non-split `(1, 3)` conic-bundle pencil over `CubicField c` (`canonical_isOneThre
 
 ## Prior Literature and Novelty
 
-As surveyed in Heath-Brown and Loughran (`arXiv:2506.02829`, June 2025, §1.1), Manin's conjecture
-for smooth quintic del Pezzo surfaces over `ℚ` of blow-up type `(1, 3)` (`ρ(S) = 3`) was previously
-open for **every** surface and **every** anticanonical height: Heath-Brown and Loughran proved only
-the order-of-magnitude bounds `B (log B)² ≪ N(U_c, B) ≪ B (log B)²` (`arXiv:2506.02829`,
-Theorem 1.1) and the half-cone asymptotic for `N₁(U_c, B)` (`H(x) ≤ H(y)`, Theorem 1.3).
+As surveyed in Heath-Brown and Loughran (`arXiv:2506.02829`, June 2025, §1.1), the full-count
+Manin–Peyre asymptotic for smooth quintic del Pezzo surfaces over `ℚ` of blow-up type `(1, 3)`
+(`ρ(S) = 3`) was previously open for every surface and every anticanonical height: Heath-Brown and
+Loughran established the order-of-magnitude bounds `B (log B)² ≪ N(U_c, B) ≪ B (log B)²`
+(`arXiv:2506.02829`, Theorem 1.1) together with the `H(x) ≤ H(y)` sub-count asymptotic `N₁(U_c, B)`
+with constant `2^{1 - ρ} / (3 (ρ - 1)!) · τ_∞(S_c) · ∏_p τ_p(S_c) = (1 / 24) · τ_∞(S_c) · ∏_p τ_p(S_c)`
+at `ρ = 3` (Theorem 1.3), leaving the complementary `H(x) > H(y)` share `(4 / 24) · τ_∞(S_c) · ∏_p τ_p(S_c)`
+and the full count `N(U_c, B)` open (whereas their full asymptotic Theorem 1.2 covers only the
+degree-`4` `A₄` / `S₄` case `ρ = 2`).
 
-Our proof establishes the full two-chamber Manin–Peyre asymptotic on `U_c(ℚ)` with explicit
-`O_c(B (log B) log log B)` error term, while `chamberOne_asymptotic_error` /
-`tendsto_chamberOne_half_cone` independently recover Heath-Brown and Loughran's `H(x) ≤ H(y)`
-half-cone constant `(5 / 48) · τ_∞(S_c) · ∏_p τ_p(S_c)` and `chamberTwo_asymptotic_error` /
-`tendsto_chamberTwo_half_cone` establish the matching `(5 / 48) · τ_∞(S_c) · ∏_p τ_p(S_c)`
-asymptotic on the second chamber `H(y) < H(x)`.
+Rather than splitting by `H(x)` versus `H(y)`, our proof parametrizes `U_c(ℚ)` via the symmetric
+off-diagonal primitive-pair Cremona torsor `(z, z')` (`z = [x₀ : x₁]` primitive, `y = [-z'₁ : z'₀]`)
+and partitions by `height2 z ≤ height2 z'` versus `height2 z' < height2 z`, establishing the full
+Manin–Peyre asymptotic `(5 / 24) · τ_∞(S_c) · ∏_p τ_p(S_c) · B (log B)²` on `U_c(ℚ)` under the
+normal-form `ℓ_∞` biprojective anticanonical height with an explicit `O_c(B (log B) log log B)` error
+term.
 
 ## Main Theorems (`Asymptotic.lean` & `NormalForm.lean`)
 
@@ -93,30 +99,29 @@ asymptotic on the second chamber `H(y) < H(x)`.
   `∀ {c : CubicCoeffs}, NoRatRoot c → ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 16 ≤ B → |(#(openPoints c B) : ℝ) - peyreConstant c * B * (Real.log B) ^ 2| ≤ C * B * Real.log B * Real.log (Real.log B)`
 * `QuinticDelPezzoOneThreeManin.manin_peyre_nonsplit_one_three_quintic_del_pezzo`:
   `∀ {c : CubicCoeffs}, NoRatRoot c → Tendsto (fun B : ℝ => (#(openPoints c B) : ℝ) / (B * (Real.log B) ^ 2)) atTop (𝓝 (peyreConstant c))`
-* `QuinticDelPezzoOneThreeManin.tendsto_chamberOne_half_cone` & `tendsto_chamberTwo_half_cone`:
-  Each Cremona chamber `chamberOne c B` (`H(x) ≤ H(y)`) and `chamberTwo c B` (`H(y) < H(x)`)
-  satisfies `#(chamber_i c B) / (B (log B)²) → (5 / 48) * tauInfty c * eulerProductAdic c`.
 * `QuinticDelPezzoOneThreeManin.manin_peyre_general_one_three_pencil`:
-  Universal `(1, 3)` conic-bundle pencil Manin–Peyre theorem over any cubic field `K / ℚ` via
+  Universal `(1, 3)` conic-bundle pencil Manin–Peyre theorem over any cubic field `K / ℚ` under
+  the pulled-back normal-form `ℓ_∞` biprojective anticanonical height `pulledBackHeight A My`, via
   `exists_normalForm_of_one_three_pencil` and `card_openPencilSet_eq_card_openPoints`.
 * `QuinticDelPezzoOneThreeManin.exampleCyclicCubic_manin_peyre` &
   `exampleNonAbelianCubic_manin_peyre`:
   Concrete machine-checked `Gal = C₃` (`f(u, v) = u³ - 3 u v² + v³`, `Δ = 9²`) and `Gal = S₃`
-  (`f(u, v) = u³ + u v² + v³`, `Δ = -31`) non-vacuity witnesses.
+  (`f(u, v) = u³ + u v² + v³`, `Δ = -31`) non-vacuity and `IsOneThreePencil` satisfiability
+  witnesses.
 
 ## Proof Architecture
 
 | Module | Role |
 | :--- | :--- |
 | `Model.lean` | Bidegree-`(2, 1)` surface `S_c ⊂ ℙ²_ℚ × ℙ¹_ℚ`, automatic separability `discCubic_ne_zero`, open complement `openPoints c B`, `offLines_iff_ne_zero`, joint unimodularity `fS`, and Peyre constant definitions (`alphaPeyre = 5 / 24`, `tauInfty`, `tauAdic`, ordered prime-cutoff `eulerProductAdic`, `peyreConstant`). |
-| `Torsor.lean` | Pure `ℤ`-model off-diagonal primitive-pair `(z, z')` Cremona parametrization (`card_openPoints_eq_card_primPairs`, avoiding any class-number or unit-group assumptions on `K_c`), single-gcd identity `gcd_rawX_eq_w1` (`gcd(X₀, X₁, X₂) = gcd(det(z, z'), f_c(z))`), Cremona involution symmetry `w1Nat_comm`, and exact `2`-chamber partition `card_openPoints_eq_add_chambers` (`H(x) ≤ H(y)` and `H(y) < H(x)`). |
-| `RealDensity.lean` | Integrability and positivity `0 < τ_∞(S_c)` (`tauInfty_pos`) and explicit `2D` polar/Jacobian bridge `tauInfty_eq_two_mul_chamberCone` (`τ_∞(S_c) = 2 J_∞(c)`) connecting the real Tamagawa chart integral to the `4D` chamber lattice cone volume `4 J_∞(c)`. |
-| `PadicDensity.lean` | Uniform mod-`p^k` Hensel / blow-up point-count formula `tendsto_padicDensitySeq` and `tauAdic_eq_closedForm` across **all** primes `p` (both good primes `p ∤ 2 Δ(f_c)` and bad/ramified primes `p ∣ 2 Δ(f_c)` via Hensel stabilization above `v_p(disc)`), matching `tauAdic c p = (1 - p⁻¹)³ (1 + (1 + r_c(p)) p⁻¹ + (1 + r_c(p) + s_c(p)) p⁻²)` at unramified primes. |
-| `EulerProduct.lean` | Unconditional conditional convergence and positivity `0 < eulerProductAdic c` (`tendsto_eulerProductAdic`, `eulerProductAdic_pos`) via prime-ideal splitting in `𝒪_{K_c}`, Dedekind zeta Hecke–Landau analytic continuation (`TruthMines.Core.NumberTheory`), and Abel summation of `∑_{p ≤ N} (r_c(p) - 1) / p`. |
-| `SieveWeight.lean` | Multiplicative local sieve density `g_p(p^a)` for `w₁ = gcd(det(z, z'), f_c(z))`, exact Euler factor identity `eulerFactor_g_eq_tauAdic_div` (`∑_{a ≥ 0} g_p(p^a) / p^a = τ_p(S_c) / (1 - p⁻¹)`), and `2D` polygon convolution constant `(5 / 48) · τ_∞(S_c) · eulerProductAdic c` per chamber. |
-| `CuspTruncation.lean` | Dyadic `(Z, Z', w₁)` divisor-moment bounds across archimedean cubic cusps (`|f_c(z)| ≪ Z³`) and restriction of each chamber to the `T`-shaved `(log_B Z, log_B w₁)` effective-cone polygon of area `5 / 48` (`5 / 12` before primitive `±1` folding) with `O_c(B (log B) log log B)` error. |
-| `OuterLattice.lean` | Outer `z`-sum lattice geometry-of-numbers approximation and congruence equidistribution on `[-Z, Z]²` modulo `q`. |
-| `InnerSieve.lean` | Inner `2D` congruence-sublattice `Λ_{z, d} = {z' ∈ ℤ² : d ∣ det(z, z')}` basis construction, determinant `d`, and successive-minima bound `λ₁(Λ_{z, d}) ≥ min(Z, d / (2 Z))` controlling boundary error uniformly across the `w₁ ≤ Z²` polygon. |
-| `LatticeSieve.lean` | Assembly of Möbius truncations, `2D` sublattice geometry of numbers, multiplicative sieve completion, and Abel–Euler summation over the `5 / 12` `(log_B Z, log_B w₁)` polygon to prove `chamberOne_asymptotic_error`, `chamberTwo_asymptotic_error`, and `manin_peyre_error_all`. |
-| `NormalForm.lean` | Machine-checked `GL₃(ℚ) × GL₂(ℚ)` normal-form reduction `exists_normalForm_of_one_three_pencil`, converse satisfiability witness `canonical_isOneThreePencil`, and exact height-preserving point-count bijection `card_openPencilSet_eq_card_openPoints`. |
-| `Asymptotic.lean` | Headline theorems `peyreConstant_pos`, `manin_peyre_error`, `manin_peyre_nonsplit_one_three_quintic_del_pezzo`, half-cone asymptotics `tendsto_chamberOne_half_cone` and `tendsto_chamberTwo_half_cone`, universal `(1, 3)` pencil theorem `manin_peyre_general_one_three_pencil`, and concrete `C₃` / `S₃` witnesses. |
+| `Torsor.lean` | Pure `ℤ`-model off-diagonal primitive-pair `(z, z')` Cremona parametrization (`card_openPoints_eq_card_primPairs`, avoiding any class-number or unit-group assumptions on `K_c`), single-gcd identity `gcd_rawX_eq_w1` (`gcd(X₀, X₁, X₂) = gcd(det2 z z', f_c(z))`), Cremona involution symmetry `w1Nat_comm`, and exact `2`-chamber torsor partition `card_openPoints_eq_add_chambers` (`height2 z ≤ height2 z'` and `height2 z' < height2 z`). |
+| `RealDensity.lean` | Integrability and positivity `0 < τ_∞(S_c)` (`integrable_tauIntegrand`, `tauInfty_pos`), slice Fubini identity `integral_pairKernel_eq_tauInfty` identifying both `pairKernel` slice integrals directly with `tauInfty c`, and `2D` star-body fiber volumes `volume_fiberStarOne` and `volume_fiberStarTwo`. |
+| `PadicDensity.lean` | Uniform mod-`p^k` Hensel / blow-up point-count formula `fS_prime_pow_div_eq`, convergence `tendsto_padicDensitySeq`, series evaluation `tauAdic_eq_series`, and positivity `tauAdic_pos` across **all** primes `p` (good or bad), specializing at good primes `Nat.Coprime p |discCubic c|` (`tauAdic_of_coprime`) to `tauAdic c p = (1 - p⁻¹)³ (1 + (2 + nuCubic c p) / p + p⁻²)`. |
+| `EulerProduct.lean` | Unconditional conditional convergence and positivity `0 < eulerProductAdic c` (`tendsto_eulerProductAdic`, `eulerProductAdic_pos`) via prime-ideal splitting in `𝒪_{K_c}`, Dedekind zeta Hecke–Landau analytic continuation (`TruthMines.Core.NumberTheory`), and Dirichlet–Newman summation `tendsto_sum_nuCubic_sub_one_div_prime` of `∑_{p ≤ N} (nuCubic c p - 1) / p`. |
+| `SieveWeight.lean` | Multiplicative local sieve weight `sieveWeight c m` for `w₁ = gcd(det2 z z', f_c(z))`, exact local Euler factor identity `local_euler_sieveWeight_eq_tauAdic`, logarithmic interval asymptotics `abs_sum_sieveWeight_div_interval_approx`, and completed inner/outer sieve densities (`innerSieveComplete_eq_divisor_sum`, `outer_sieveWeight_completion`). |
+| `CuspTruncation.lean` | Chamber kernel integral `integral_chamberKernelSlice_eq_tauInfty` (`∫ u, chamberKernelSlice ch c u = tauInfty c`), `4`-to-`1` canonical sign quotient `card_primChamber_eq` (`#(primChamber false c B) = 4 #(chamberOne c B)` and `#(primChamber true c B) = 4 #(chamberTwo c B)`), divisor-moment bounds `sum_nuCubic_le`, and `2D` inner sublattice star-body volume approximation `abs_card_innerSublatticeFinset_sub_volume_le`. |
+| `OuterLattice.lean` | Reduced `2D` congruence-sublattice basis `exists_reduced_congruence_basis`, shifted-square lattice asymptotic `abs_card_shifted_square_congruence_sub_le`, cubic divisor-moment bounds `sum_tau2_cubic_le` / `sum_tau3_cubic_le`, `3`-interval sublevel decomposition `exists_cubic_sublevel_three_intervals`, and outer shell bounds `sum_outerShell_window_le`. |
+| `InnerSieve.lean` | Half-plane sign folding `abs_card_primChamber_sub_two_pos_le`, dyadic outer-shell cusp truncation (`sum_outerZShell_window_le`, `sum_outerZShell_large_slope_le`), active grid-box reduction `abs_card_primChamberPos_sub_activeInner_le`, and inner Möbius/sublattice reduction `abs_card_primChamber_sub_two_boxCenterSieve_le` (`#(primChamber ch c B) = 2 · boxCenterSieveSum ch c B + O_c(B log B log log B)`). |
+| `LatticeSieve.lean` | Outer congruence-sublattice summation `abs_boxCenterSieveSum_sub_boxMainSum_le`, exact `3`-piece logarithmic pentagon integral `integral_gPentagon_eq_five_twentyfourths` giving `boxMainSum ch c B = (5 / 24) τ_∞(S_c) (∏_p τ_p) B (log B)² + O_c(B log B log log B)` (`abs_boxMainSum_sub_le`), hence `2 · (5 / 24) = 5 / 12` on `primChamber ch c B` (`primChamber_asymptotic_error`), `(1 / 4) · (5 / 12) = 5 / 48` on each canonical torsor chamber, and `5 / 48 + 5 / 48 = 5 / 24 = alphaPeyre` (`manin_peyre_error_all`). |
+| `NormalForm.lean` | Machine-checked `GL₃(ℚ) × GL₂(ℚ)` normal-form reduction `exists_normalForm_of_one_three_pencil`, converse `IsOneThreePencil` satisfiability witness `canonical_isOneThreePencil`, and exact height-preserving point-count bijection `card_openPencilSet_eq_card_openPoints`. |
+| `Asymptotic.lean` | Headline theorems `peyreConstant_pos`, `manin_peyre_error`, `manin_peyre_nonsplit_one_three_quintic_del_pezzo`, universal `(1, 3)` pencil theorem `manin_peyre_general_one_three_pencil`, and concrete `C₃` / `S₃` witnesses `exampleCyclicCubic_manin_peyre` and `exampleNonAbelianCubic_manin_peyre`. |

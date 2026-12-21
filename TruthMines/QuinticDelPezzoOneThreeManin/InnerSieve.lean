@@ -2819,21 +2819,6 @@ private lemma card_dyadic_filter_le {a_max : ℕ} {Y X : ℝ} (hY : 0 < Y) (hYX 
   · rw [Finset.not_nonempty_iff_eq_empty.mp hne, Finset.card_empty, Nat.cast_zero]
     linarith
 
-open scoped Classical in
-private lemma outerZShell_subset_sqBox {Z₁ : ℕ} :
-    outerZShell Z₁ ⊆
-      ((Finset.Icc (-((2 * Z₁ : ℕ) : ℤ)) ((2 * Z₁ : ℕ) : ℤ)) ×ˢ
-        (Finset.Icc (-((2 * Z₁ : ℕ) : ℤ)) ((2 * Z₁ : ℕ) : ℤ))).filter (fun z => IsPrim2 z) := by
-  intro z hz
-  obtain ⟨hp, _, hhi⟩ := mem_outerZShell.mp hz
-  have h1 : z.1.natAbs ≤ 2 * Z₁ := (le_max_left _ _).trans hhi.le
-  have h2 : z.2.natAbs ≤ 2 * Z₁ := (le_max_right _ _).trans hhi.le
-  have hi1 : |z.1| ≤ ((2 * Z₁ : ℕ) : ℤ) := by rw [← Int.natCast_natAbs]; exact_mod_cast h1
-  have hi2 : |z.2| ≤ ((2 * Z₁ : ℕ) : ℤ) := by rw [← Int.natCast_natAbs]; exact_mod_cast h2
-  exact Finset.mem_filter.mpr
-    ⟨Finset.mem_product.mpr ⟨Finset.mem_Icc.mpr (abs_le.mp hi1),
-      Finset.mem_Icc.mpr (abs_le.mp hi2)⟩, hp⟩
-
 private lemma outerZShell_disjoint_two_pow {a₁ a₂ : ℕ} (hne : a₁ ≠ a₂) :
     Disjoint (outerZShell (2 ^ a₁)) (outerZShell (2 ^ a₂)) := by
   rw [Finset.disjoint_left]

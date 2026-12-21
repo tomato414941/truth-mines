@@ -5989,10 +5989,11 @@ theorem primChamber_asymptotic_error (ch : Bool) {c : CubicCoeffs} (hc : NoRatRo
           have : 0 ≤ C_hi * (B * Real.log B * Real.log (Real.log B)) := by positivity
           dsimp only [C_tot]; linarith
 
-/-- **Chamber 1 (`H(x) ≤ H(y)`) Quantitative Asymptotic (`5 / 48` leading constant)**:
-Recovers the half-cone constant `(5 / 48) * τ_∞(S_c) * (∏_p τ_p(S_c))` matching
-Heath-Brown and Loughran (`arXiv:2506.02829`, Theorem 1.3) with `O_c(B (log B) log (log B))` error. -/
-theorem chamberOne_asymptotic_error {c : CubicCoeffs} (hc : NoRatRoot c) :
+/-- **Internal Torsor Chamber 1 (`height2 z ≤ height2 z'`) Quantitative Asymptotic**:
+Contributes `(5 / 48) * τ_∞(S_c) * (∏_p τ_p(S_c)) * B * (log B)²` (after the `4`-to-`1` canonical
+sign quotient on `primChamber false c B`, where `z` is the primitive projection of `[x₀ : x₁]` and
+`height2 z' = H(y)`) with `O_c(B (log B) log (log B))` error. -/
+private theorem chamberOne_asymptotic_error {c : CubicCoeffs} (hc : NoRatRoot c) :
     ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 16 ≤ B →
       |((#(chamberOne c B) : ℕ) : ℝ) -
           (5 / 48 : ℝ) * tauInfty c * eulerProductAdic c * B * (Real.log B) ^ 2| ≤
@@ -6014,10 +6015,11 @@ theorem chamberOne_asymptotic_error {c : CubicCoeffs} (hc : NoRatRoot c) :
         mul_le_mul_of_nonneg_left (hprim B hB) (by norm_num)
     _ = (C / 4) * B * Real.log B * Real.log (Real.log B) := by ring
 
-/-- **Chamber 2 (`H(y) < H(x)`) Quantitative Asymptotic (`5 / 48` leading constant)**:
-Establishes the previously open second-chamber asymptotic `(5 / 48) * τ_∞(S_c) * (∏_p τ_p(S_c))`
-with `O_c(B (log B) log (log B))` error. -/
-theorem chamberTwo_asymptotic_error {c : CubicCoeffs} (hc : NoRatRoot c) :
+/-- **Internal Torsor Chamber 2 (`height2 z' < height2 z`) Quantitative Asymptotic**:
+Contributes the symmetric `(5 / 48) * τ_∞(S_c) * (∏_p τ_p(S_c)) * B * (log B)²` share (after the
+`4`-to-`1` canonical sign quotient on `primChamber true c B`) with `O_c(B (log B) log (log B))`
+error. -/
+private theorem chamberTwo_asymptotic_error {c : CubicCoeffs} (hc : NoRatRoot c) :
     ∃ C : ℝ, 0 < C ∧ ∀ B : ℝ, 16 ≤ B →
       |((#(chamberTwo c B) : ℕ) : ℝ) -
           (5 / 48 : ℝ) * tauInfty c * eulerProductAdic c * B * (Real.log B) ^ 2| ≤

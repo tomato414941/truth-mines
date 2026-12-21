@@ -86,12 +86,6 @@ private lemma real_mul_max {a b c : ℝ} (ha : 0 ≤ a) :
   · rw [max_eq_right h, max_eq_right (mul_le_mul_of_nonneg_left h ha)]
   · rw [max_eq_left h, max_eq_left (mul_le_mul_of_nonneg_left h ha)]
 
-private lemma real_max_mul {a b c : ℝ} (hc : 0 ≤ c) :
-    max a b * c = max (a * c) (b * c) := by
-  rcases le_total a b with h | h
-  · rw [max_eq_right h, max_eq_right (mul_le_mul_of_nonneg_right h hc)]
-  · rw [max_eq_left h, max_eq_left (mul_le_mul_of_nonneg_right h hc)]
-
 /-- Exact bidegree-`(2, 2)` scaling of `pairDenom`:
 `pairDenom c (r • z) (s • z') = r² s² · pairDenom c z z'`. -/
 lemma pairDenom_smul (c : CubicCoeffs) (r s : ℝ) (z z' : ℝ × ℝ) :
