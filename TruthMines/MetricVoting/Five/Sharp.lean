@@ -1,9 +1,12 @@
 module
 
-public import TruthMines.MetricVoting.Five.Statement
+public import TruthMines.MetricVoting.Five.Certificate
+import TruthMines.MetricVoting.Five.Bridge
 import TruthMines.MetricVoting.Five.Enclosure
 import TruthMines.MetricVoting.Five.Small
 import TruthMines.MetricVoting.TwoLevel.Sharp
+import Mathlib.Topology.Algebra.Order.Field
+import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -27,13 +30,13 @@ theorem necessary {D : ℝ} (h : Attainable D) : TwoLevel.Family (1/2) D := by
     exact ⟨p,fun d hd _ => hp d hd⟩
   simpa using (TwoLevel.sharp (k := 2) (by decide) D).mp he
 
-private theorem sufficient (cert : MixedCheck) {D : ℝ} (hD : TwoLevel.Family (1/2) D) :
+private theorem sufficient (cert : Certificate) {D : ℝ} (hD : TwoLevel.Family (1/2) D) :
     WeaklyAttainable D := by
   have hd := lower_decimal hD
   have hl : 0.5316 ≤ (D-1)/2 := by linarith
   have hn : 0 ≤ (D-1)/2 := by linarith
   intro V _ _ P hP
-  obtain ⟨p,hp⟩ := feasible cert hD hl hP
+  obtain ⟨p,hp⟩ := feasible (mixed_of_certificate cert) hD hl hP
   refine ⟨p,?_⟩
   intro m hm a
   let : PseudoMetricSpace (V ⊕ C) := m
@@ -65,17 +68,34 @@ private theorem sufficient (cert : MixedCheck) {D : ℝ} (hD : TwoLevel.Family (
   simpa only [sum_sub_distrib,mul_sub,← mul_sum,← sum_mul,p.total,one_mul,sub_nonpos] using h
 
 /-- Equation (3) is sharp with five candidates, even against all strict metrics. -/
-theorem sharp (cert : MixedCheck) (D : ℝ) :
+theorem sharp (cert : Certificate) (D : ℝ) :
     Attainable D ↔ TwoLevel.Family (1/2) D :=
   ⟨necessary,fun h => (sufficient cert h).strict⟩
 
 /-- The threshold is unchanged for the weak comparison and pseudometric model. -/
-theorem sharp_weak (cert : MixedCheck) (D : ℝ) :
+theorem sharp_weak (cert : Certificate) (D : ℝ) :
     WeaklyAttainable D ↔ TwoLevel.Family (1/2) D :=
   ⟨fun h => necessary h.strict,sufficient cert⟩
 
-theorem enclosure (cert : MixedCheck) :
-    ¬ Attainable 2.0632328304 ∧ WeaklyAttainable 2.0632328305 :=
-  ⟨fun h => (lt_irrefl _) (lower_decimal (necessary h)),sufficient cert upper_decimal⟩
+private theorem family_closed : IsClosed {D | TwoLevel.Family (1/2) D} := by
+  apply isClosed_of_closure_subset
+  intro D hD x y z v a b c hv hz hvz hzy hyx ht ha hb hab hc hc' habc ea eb ec
+  let S := {d : ℝ | 1-x^2-y^2-z^2-1/2*v^2 ≤
+    (d-1)*(1-x*a-y*b-z*(1-a-b))}
+  have hs : IsClosed S := isClosed_le continuous_const
+    ((continuous_id'.sub continuous_const).mul continuous_const)
+  have he : {d | TwoLevel.Family (1/2) d} ⊆ S := fun _ h =>
+    h x y z v a b c hv hz hvz hzy hyx ht ha hb hab hc hc' habc ea eb ec
+  exact closure_minimal he hs hD
+
+/-- Both models have the same least achievable factor, in an interval of
+width 10⁻¹⁰ strictly above the rounded 2.06323 in Conjecture 1. -/
+theorem enclosure (cert : Certificate) :
+    ∃ D : ℝ, 2.0632328304 < D ∧ D ≤ 2.0632328305 ∧
+      IsLeast {d | Attainable d} D ∧ IsLeast {d | WeaklyAttainable d} D := by
+  have hm := family_closed.isLeast_csInf ⟨_,upper_decimal⟩
+    ⟨_,fun _ h => (lower_decimal h).le⟩
+  simp only [sharp cert,sharp_weak cert]
+  exact ⟨_,lower_decimal hm.1,hm.2 upper_decimal,hm,hm⟩
 
 end TruthMines.MetricVoting.Five

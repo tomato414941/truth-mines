@@ -50,7 +50,7 @@ def Rigid {V : Type} (P : V → C → ℕ) (x : C → ℝ) : Prop :=
 def Single (a : C) (x : C → ℝ) : Prop :=
   x a = 0 ∧ ∀ j, j ≠ a → x j = 1/4
 
-/-- The external check covers at most five distinct rankings. One specified
+/-- The intermediate check covers at most five distinct rankings. One specified
 singleton is omitted. All the other normalized rigid rows with a unique
 zero must pass simultaneously, with a lottery allowed to depend on the omission. -/
 def MixedCheck : Prop :=
