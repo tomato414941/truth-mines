@@ -175,4 +175,23 @@ theorem fourteen_column_steps {x : ZMod 14 → V} (hr : PureReturn D x)
       t=0 ∨ t=4 ∨ t=5 ∨ t=9 ∨ t=10 := by decide
   exact table _ (compatible_of_common hr hg [4,9] hL hi hj)
 
+/-- At order seven, increment three forbids every repeated target in two
+distinct whole rows. -/
+theorem seven_column_injective {x : ZMod 7 → V} (hr : PureReturn D x)
+    (hg : ¬ D.HasCycleAtMost 6) (step : D.Adj (x 0) (x 3))
+    {i j : ZMod 7} {y : V} (hi : D.Adj (x i) y) (hj : D.Adj (x j) y) : i=j := by
+  have table : ∀ t : ZMod 7, compatibleDifference [3] t=true → t=0 := by decide
+  have mem : ∀ t∈([3] : List (ZMod 7)),D.Adj (x 0) (x t) := by simpa using step
+  exact (sub_eq_zero.mp (table _ (compatible_of_common hr hg [3] mem hi hj))).symm
+
+/-- In a nine-orbit the only possible nonzero common-column differences are
+±4 in the original indexing, i.e. adjacent positions in directed order. -/
+theorem nine_column_steps {x : ZMod 9 → V} (hr : PureReturn D x)
+    (hg : ¬ D.HasCycleAtMost 6) (step : D.Adj (x 0) (x 4))
+    {i j : ZMod 9} {y : V} (hi : D.Adj (x i) y) (hj : D.Adj (x j) y) :
+    j-i=0 ∨ j-i=4 ∨ j-i=5 := by
+  have table : ∀ t : ZMod 9, compatibleDifference [4] t=true → t=0 ∨ t=4 ∨ t=5 := by decide
+  have hL : ∀ t∈([4] : List (ZMod 9)),D.Adj (x 0) (x t) := by simpa using step
+  exact table _ (compatible_of_common hr hg [4] hL hi hj)
+
 end TruthMines.CaccettaHaggkvistGirth.Digraph.SixStep

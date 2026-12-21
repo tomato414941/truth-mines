@@ -128,4 +128,25 @@ theorem neutralLayer_reachable_sink [Fintype V] {p q : V} (hpq : D.nonAdjacentPa
   exact reachable_sink_alpha_two (fun hc => free (hasCycleAtMost_of_induce hc))
     (neutralLayer_alpha_two hpq h4) a
 
+/-- A subset of a common neutral layer also has independence at most two. -/
+theorem neutral_subset_alpha_two {p q : V} (pq : D.nonAdjacentPair p q)
+    (h4 : D.independenceAtMostFour) (P : V → Prop)
+    (sub : ∀ a,P a → neutralLayer D p q a) : (D.induce P).noIndependentThree := by
+  let f := fun x : {a // P a} => (⟨x.val,sub x.val x.property⟩ : {a // neutralLayer D p q a})
+  have transfer {a b : {v // P v}} (h : (D.induce P).nonAdjacentPair a b) :
+      (D.induce (neutralLayer D p q)).nonAdjacentPair (f a) (f b) :=
+    ⟨fun he => h.1 (Subtype.ext (congrArg (fun z : {a // neutralLayer D p q a} => z.val) he)),h.2⟩
+  intro a b c ab ac bc
+  exact neutralLayer_alpha_two pq h4 (f a) (f b) (f c) (transfer ab) (transfer ac) (transfer bc)
+
+theorem neutral_subset_sink [Fintype V] {p q : V} (pq : D.nonAdjacentPair p q)
+    (free : ¬ D.HasCycleAtMost 6) (h4 : D.independenceAtMostFour) (P : V → Prop)
+    (sub : ∀ a,P a → neutralLayer D p q a) (nonempty : ∃ a,P a) :
+    ∃ t, P t ∧ ∀ a,P a → ¬ D.Adj t a := by
+  classical
+  obtain ⟨a,ha⟩ := nonempty
+  have no : ¬ (D.induce P).HasCycleAtMost 6 := fun hc => free (hasCycleAtMost_of_induce hc)
+  obtain ⟨e,he,_⟩ := reachable_sink_alpha_two no (neutral_subset_alpha_two pq h4 P sub) ⟨a,ha⟩
+  exact ⟨e.val,e.property,fun y hy => he ⟨y,hy⟩⟩
+
 end TruthMines.CaccettaHaggkvistGirth.Digraph.SixStep
