@@ -17,6 +17,8 @@ noncomputable section
 
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
 
+open TruthMines.Core.MeasureTheory.GaugeTheory
+
 open MeasureTheory
 
 /-- A genuine Hilbert-space representation of *every* shifted correlation for *all*
@@ -24,11 +26,11 @@ positive-time window observables, by the powers of one positive, self-adjoint co
 The vacuum is a normalized fixed vector, so the conclusion is non-vacuous. -/
 def WilsonTransferAt {N : ℕ} (μ : ProbabilityMeasure (InfiniteGaugeConfig N)) : Prop :=
   ∃ (H : Type) (_ : NormedAddCommGroup H) (_ : InnerProductSpace ℂ H) (_ : CompleteSpace H)
-    (q : futureObservables N →ₗ[ℂ] H) (T : H →L[ℂ] H),
+    (q : futureObservables (SUN N) →ₗ[ℂ] H) (T : H →L[ℂ] H),
     DenseRange q ∧ T.IsPositive ∧ IsSelfAdjoint T ∧ ‖T‖ ≤ 1 ∧
-    ‖q (vacuumObservable N)‖ = 1 ∧ T (q (vacuumObservable N)) = q (vacuumObservable N) ∧
-    (∀ F : futureObservables N, T (q F) = q (forwardObservable 1 F)) ∧
-    ∀ (n : ℕ) (F G : futureObservables N),
+    ‖q (vacuumObservable (SUN N))‖ = 1 ∧ T (q (vacuumObservable (SUN N))) = q (vacuumObservable (SUN N)) ∧
+    (∀ F : futureObservables (SUN N), T (q F) = q (forwardObservable 1 F)) ∧
+    ∀ (n : ℕ) (F G : futureObservables (SUN N)),
       inner ℂ (q F) ((T^n) (q G)) =
         ∫ ω, star (F.val (reflection ω)) * G.val (translate n ω) ∂(μ : Measure _)
 
