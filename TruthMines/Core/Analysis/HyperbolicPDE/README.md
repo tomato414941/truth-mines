@@ -148,6 +148,9 @@ constructs the closed Hilbert trajectory graph and identifies its projected test
 with the actual weak mass and stiffness integrals. Existence and uniqueness are not yet proved.
 The geometric specialization must establish uniform coefficient bounds and identify the
 separated interior tests in `SpacetimeWeak.lean`; pointwise positivity alone is not sufficient.
+The comparison with its classical spatial `mfderiv` is for smooth spatial representatives.
+An arbitrary representative of a Bochner equivalence class cannot supply a weak gradient by
+pointwise differentiation.
 Lions–Magenes I, Ch. III, §8 treats fixed inertia. Gerken–Grützner,
 [*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), §2, treat varying
 inertia on a separable energy space. The stated target does not assume separability.
