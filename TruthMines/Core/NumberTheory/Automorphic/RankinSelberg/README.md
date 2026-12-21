@@ -19,9 +19,14 @@ by forgetting the unit structure; different ranks can occur in one family.
 the pair of representations must have the displayed unramified shape for
 the result to apply. No temperedness is required. We do not construct
 representations from arbitrary input, model ramified tensor products, or
-assert analytic continuation or a functional equation.
+assert analytic continuation or a functional equation. The second multiset
+is complex conjugated, not inverted entry by entry. In the unitary
+automorphic normalization, the conjugate multiset equals the Satake
+multiset of the contragredient, up to permutation; this identification
+is not asserted for arbitrary multisets or derived from a representation
+in this module.
 
-**Proof plan.** Put $p_r(A)=\sum_{a\in A}a^r$.
+**Proof.** Put $p_r(A)=\sum_{a\in A}a^r$.
 The logarithmic derivative of the genuine local Euler product gives
 $$
 (k+1)L_{k+1}(i,j)=\sum_{r=0}^k
@@ -33,14 +38,29 @@ all-ones matrix, not the identity. Induction and the Schur product theorem
 give local positivity. Applying that same theorem to the finite prime
 factorization of the ideal gives the desired global coefficient matrix.
 
-**Draft status:** The exact local and ideal targets are named propositions, not
-assumed results. The degree-one denominator identity and the implication from
-the local target to the ideal target are proved. The proof of the local
-target is under development.
+**Lean statements.** `localMatrix_posSemidef` proves positivity for every
+prime-power degree; `idealMatrix_posSemidef` proves it at every nonzero
+integral ideal. The global theorem uses Mathlib's prime-ideal multiplicity
+and the existing number-field finite-place type. The resulting two-entry
+and weighted-family Cauchy–Schwarz bounds are `norm_idealMatrix_sq_le` and
+`weighted_idealMatrix_sq_le`. The polynomial identity
+`eulerSeries_mul_polynomial` clears the genuine unramified Satake
+denominator. None of these results uses a conjectural analytic input.
 
-**Literature.** See Humphries–Thorner, *Zeros of Rankin–Selberg L-functions in
-families*, Compositio Math. 160 (2024), Theorem 4.1, for the unramified
-coefficient comparison; and Pascadi–Thorner, [§4, Proposition 4.7 and the
-remarks immediately following](https://arxiv.org/html/2508.14888v1#S4), for
-the matrix formulation and the stronger result also covering ramified
-places. This module does not claim that stronger result.
+**Shared interface.** The local GL(n) interface in [the common foundation
+draft](https://github.com/tomato414941/truth-mines/pull/1000) defines
+`SatakeParameter n` with `a.eigenvalues : Multiset ℂˣ`. Its input here
+is exactly `a.eigenvalues.map (fun z : ℂˣ => (z : ℂ))`. The same map is
+applied at each `Arith.FinPlace K`. The arithmetic-Frobenius convention is
+the convention of the shared interface; this coefficient module introduces
+no new Satake, representation, or place type.
+
+**Literature.** Humphries–Thorner, *Zeros of Rankin–Selberg L-functions in
+families*, Compositio Math. 160 (2024), [equations (3.14)–(3.15)](https://arxiv.org/pdf/2103.05634#page=10),
+express the unramified coefficients in terms of Schur polynomials. This is
+the unramified positivity used in their proof of the mean-value Theorem 4.1,
+not the statement of Theorem 4.1. Pascadi–Thorner,
+[§4, Proposition 4.7 and the following remark](https://arxiv.org/html/2508.14888v1#S4),
+prove a stronger positive-semidefinite cover statement covering ramified
+primes and coefficients of the inverse and logarithm. Here the cover and
+the covered function are the unramified Rankin–Selberg product itself.
