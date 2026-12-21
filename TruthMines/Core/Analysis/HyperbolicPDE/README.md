@@ -214,3 +214,9 @@ from the principal forms, the density of the spatial operator domain frozen at
 each single time. Strong continuity does not follow merely from weak continuity
 and an almost-everywhere energy identity: the scalar energy must also be
 identified with the norm of the weak trace at exceptional times.
+
+[`CauchyStrongEnergyLaw`](CauchyStrongEnergyLaw.lean) proves the distributional
+energy balance for every `IsEnergySolution` against compactly supported interior
+time tests. [`CauchyStrongCutoffs`](CauchyStrongCutoffs.lean) localizes the two
+Bochner primitives without a strong time regularity assumption. This interior
+identity alone does not prove the claimed values at exceptional times or at the endpoints.

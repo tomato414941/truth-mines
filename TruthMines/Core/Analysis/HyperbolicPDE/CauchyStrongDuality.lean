@@ -373,3 +373,65 @@ theorem primitive_wave_energy_duality (J : K →L[ℝ] H)
   have final := tendsto_nhds_unique (hleft.congr' (.of_forall eq)) hright
   linarith
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational
+
+namespace TruthMines.Core.Analysis.HyperbolicPDE.Variational
+set_option backward.isDefEq.respectTransparency false
+attribute [local instance] weakDualNorm weakDualSpace waveFormNorm waveFormSpace
+variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] [CompleteSpace F]
+
+/-- Time increments are unchanged on passing to the actual Bochner L² representatives;
+for each translation there is one null set, uniformly in every testing vector. -/
+theorem representative_increment (J : E →L[ℝ] F) {x : ℝ → E} {y : ℝ → F}
+    (hx : MemLp x 2 (volume : Measure ℝ)) (hy : MemLp y 2 (volume : Measure ℝ))
+    (inc : ∀ h : ℝ, ∀ᵐ r : ℝ, J (x (r+h) - x r) = ∫ z in r..r+h, y z) (h : ℝ) :
+    ∀ᵐ r : ℝ, J (hx.toLp x (r+h) - hx.toLp x r) = ∫ z in r..r+h, hy.toLp y z := by
+  have hs := (measurePreserving_add_right volume h).quasiMeasurePreserving.ae hx.coeFn_toLp
+  filter_upwards [hx.coeFn_toLp,hs,inc h] with r hr hrh hi
+  rw [hr,hrh,hi]
+  apply intervalIntegral.integral_congr_ae
+  filter_upwards [hy.coeFn_toLp] with z hz _
+  exact hz.symm
+
+variable {K H : Type*} [NormedAddCommGroup K] [InnerProductSpace ℝ K] [CompleteSpace K]
+  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
+
+/-- The energy duality uses only ordinary raw Bochner fields and the two exact equations,
+not a spatial compactness hypothesis or a regularization in the unknown energy domain. -/
+theorem raw_wave_energy_duality (J : K →L[ℝ] H)
+    (A A₁ : ℝ → Form K) (M M₁ : ℝ → Form H)
+    (ca cm : ℝ) (ba : ∀ r, ‖A r‖ ≤ ca) (bm : ∀ r, ‖M r‖ ≤ cm)
+    (ka km : ℝ≥0) (la : LipschitzWith ka A) (lm : LipschitzWith km M)
+    (da : ∀ᵐ r : ℝ, HasDerivAt A (A₁ r) r)
+    (dm : ∀ᵐ r : ℝ, HasDerivAt M (M₁ r) r)
+    (sa : ∀ r u v, A r u v = A r v u) (sm : ∀ r u v, M r u v = M r v u)
+    (u d : ℝ → K) (w p q : ℝ → H)
+    (hu : MemLp u 2 (volume : Measure ℝ)) (hd : MemLp d 2 (volume : Measure ℝ))
+    (hw : MemLp w 2 (volume : Measure ℝ)) (hp : MemLp p 2 (volume : Measure ℝ))
+    (hq : MemLp q 2 (volume : Measure ℝ))
+    (ipair : ∀ᵐ r : ℝ, ∀ v : H, inner ℝ (p r) v = M r (w r) v)
+    (irate : ∀ᵐ r : ℝ, ∀ v : K, inner ℝ (d r) v = inner ℝ (q r) (J v) - A r (u r) v)
+    (moment : ∀ h : ℝ, ∀ᵐ r : ℝ, J.adjoint (p (r+h)-p r) = ∫ z in r..r+h, d z)
+    (kin : ∀ h : ℝ, ∀ᵐ r : ℝ, J (u (r+h)-u r) = ∫ z in r..r+h, w z) :
+    (∫ r, M₁ r (w r) (w r)) - (∫ r, A₁ r (u r) (u r)) =
+      2 * ∫ r, inner ℝ (q r) (w r) := by
+  have ep : ∀ᵐ r : ℝ, ∀ v : H, inner ℝ (hp.toLp p r) v = M r (hw.toLp w r) v := by
+    filter_upwards [hp.coeFn_toLp,hw.coeFn_toLp,ipair] with r h1 h2 h3
+    rw [h1,h2]; exact h3
+  have er : ∀ᵐ r : ℝ, ∀ v : K, inner ℝ (hd.toLp d r) v =
+      inner ℝ (hq.toLp q r) (J v) - A r (hu.toLp u r) v := by
+    filter_upwards [hd.coeFn_toLp,hq.coeFn_toLp,hu.coeFn_toLp,irate] with r h1 h2 h3 h4
+    rw [h1,h2,h3]; exact h4
+  have core := primitive_wave_energy_duality J A A₁ M M₁ ca cm ba bm ka km la lm da dm sa sm
+    _ _ _ _ _ ep er (representative_increment J.adjoint hp hd moment) (representative_increment J hu hw kin)
+  have em : (∫ r, M₁ r (hw.toLp w r) (hw.toLp w r)) = ∫ r, M₁ r (w r) (w r) :=
+    integral_congr_ae (hw.coeFn_toLp.mono (fun r e => by simp only [e]))
+  have ea : (∫ r, A₁ r (hu.toLp u r) (hu.toLp u r)) = ∫ r, A₁ r (u r) (u r) :=
+    integral_congr_ae (hu.coeFn_toLp.mono (fun r e => by simp only [e]))
+  have eq : inner ℝ (hq.toLp q) (hw.toLp w) = ∫ r, inner ℝ (q r) (w r) := by
+    rw [MeasureTheory.L2.inner_def]
+    apply integral_congr_ae
+    filter_upwards [hq.coeFn_toLp,hw.coeFn_toLp] with r h1 h2
+    rw [h1,h2]
+  rwa [em,ea,eq] at core
+end TruthMines.Core.Analysis.HyperbolicPDE.Variational
