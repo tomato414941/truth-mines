@@ -4,12 +4,10 @@ import Mathlib.Algebra.Group.Fin.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
-# Directed pentagon packing and sharp rooted deficit bounds
+# Directed pentagon packing for the four-step theorem
 
 This file builds the independent-two pentagon packing and weighted deficit
-frame used in the four-step independence-three proof. The rooted specification
-at the end is proved in `IndependenceThreeOverlap.lean`; the equality
-configuration is certified separately in `RootedDeficitWitness.lean`.
+frame used by the overlap argument in the four-step independence-three proof.
 -/
 
 set_option autoImplicit false
@@ -1291,8 +1289,7 @@ theorem comparable_packeted_parents_on {D : Digraph V} [DecidableRel D.Adj] {S :
     (fun h => hne (congrArg Subtype.val h))
 
 /-- Data for the overlap argument. Its only chosen object is an actual
-packed first-layer pentagon; the following theorem constructs the package
-from the hypotheses of the original rooted question and its excess-root extension. -/
+packed first-layer pentagon; the unrooted theorem constructs it after saturating the graph. -/
 structure DeficitFrame (D : Digraph V) [DecidableRel D.Adj] (w : V → ℕ) (a : V) (d s : ℕ) (e : ℕ := 0) where
   F : D.PentagonIn (D.outNeighbors a)
   noShort : ¬ D.HasCycleAtMost 4
@@ -1304,41 +1301,6 @@ structure DeficitFrame (D : Digraph V) [DecidableRel D.Adj] (w : V → ℕ) (a :
   positive : e < s
   rows : ∀ i j, i ≠ j → Disjoint (D.outNeighbors (F.f i) ∩ D.outNeighbors a)
     (D.outNeighbors (F.f j) ∩ D.outNeighbors a)
-
-theorem nonempty_deficitFrame_with_excess {D : Digraph V} [DecidableRel D.Adj] (w : V → ℕ)
-    {a : V} {d s e : ℕ} (hfree : ¬ D.HasCycleAtMost 4) (hg : D.noIndependentFour)
-    (hl : D.noIndependentThreeOut a) (hmin : ∀ x, d ≤ mass w (D.outNeighbors x))
-    (hr : mass w (D.outNeighbors a) = d + e) (he : mass w (D.strictSecondOut a) + s = d)
-    (hs : e < s) : Nonempty (D.DeficitFrame w a d s e) := by
-  classical
-  have h3 : D.Is3Free := fun hc => hfree (hc.mono (by decide))
-  have hn : (D.outNeighbors a).Nonempty := by
-    by_contra hh
-    have hz := Finset.not_nonempty_iff_eq_empty.mp hh
-    simp [mass,hz] at hr
-    omega
-  have hind : D.noIndependentThreeOn (· ∈ D.outNeighbors a) := by
-    simpa only [noIndependentThreeOn, noIndependentThreeOut, mem_outNeighbors] using hl
-  have ho (x : V) (hx : x ∈ D.outNeighbors a) : ∃ y ∈ D.outNeighbors a, D.Adj x y := by
-    by_contra h
-    have hz : D.outNeighbors x ∩ D.outNeighbors a = ∅ :=
-      Finset.eq_empty_iff_forall_notMem.mpr (by
-        intro y hy
-        obtain ⟨h1,h2⟩ := Finset.mem_inter.mp hy
-        exact h ⟨y,h2,mem_outNeighbors.mp h1⟩)
-    have ha := mem_outNeighbors.mp hx
-    have hi := deficit_le_internal_mass w ha (h3.not_adj_symm ha) (hmin x) he.le
-    simp [mass,hz] at hi
-    omega
-  obtain ⟨f,hf,_,hedge,hd⟩ := exists_disjoint_five_cycle_on D (D.outNeighbors a) hn hfree hind ho
-  exact ⟨⟨⟨f,hf,hedge⟩,hfree,hg,hl,hmin,hr,he,hs,hd⟩⟩
-
-theorem nonempty_deficitFrame {D : Digraph V} [DecidableRel D.Adj] (w : V → ℕ)
-    {a : V} {d s : ℕ} (hfree : ¬ D.HasCycleAtMost 4) (hg : D.noIndependentFour)
-    (hl : D.noIndependentThreeOut a) (hmin : ∀ x, d ≤ mass w (D.outNeighbors x))
-    (hr : mass w (D.outNeighbors a) = d) (he : mass w (D.strictSecondOut a) + s = d)
-    (hs : 0 < s) : Nonempty (D.DeficitFrame w a d s) :=
-  nonempty_deficitFrame_with_excess w (e := 0) hfree hg hl hmin hr he hs
 
 namespace DeficitFrame
 
@@ -1436,19 +1398,5 @@ theorem double_bad_lt (L : D.DeficitFrame w a d s e) :
 end DeficitFrame
 
 end Digraph
-
-/-- **Rooted deficit specification, discharged in IndependenceThreeOverlap.** A four-cycle-free digraph of independence number
-at most three, with a minimum-outweight root of local independence number at
-most two and a positive strict-second-layer deficit s, has total weight at
-least 4d + (16/5)s. Natural weights include the unweighted case. -/
-def RootedFourCycleDeficitBound : Prop :=
-  ∀ {V : Type} [Fintype V] [DecidableEq V] (D : Digraph V) [DecidableRel D.Adj]
-    (w : V → ℕ) (a : V) (d s : ℕ),
-    (∀ v, 0 < w v) → ¬ D.HasCycleAtMost 4 → D.noIndependentFour →
-    D.noIndependentThreeOut a →
-    (∀ v, d ≤ Digraph.mass w (D.outNeighbors v)) →
-    Digraph.mass w (D.outNeighbors a) = d →
-    Digraph.mass w (D.strictSecondOut a) + s = d → 0 < s →
-    20 * d + 16 * s ≤ 5 * Digraph.mass w Finset.univ
 
 end TruthMines.CaccettaHaggkvistGirth

@@ -4,8 +4,8 @@ import TruthMines.CaccettaHaggkvistGirth.IndependenceThree
 # Excess-root overlap geometry
 
 The actual sizes of the two layers are d+e and d−s, with e<s. The root
-need not have minimum outdegree. The complete four-row overlap argument proves both the global
-independence-three theorem and the sharp weighted root bound.
+need not have minimum outdegree. Its four-row overlap argument proves the global
+independence-three theorem.
 -/
 
 set_option autoImplicit false
@@ -876,9 +876,7 @@ private theorem packed_common_with_small_row (L : D.DeficitFrame w a d s e)
   obtain ⟨i,hi⟩ := hs
   exact ⟨⟨f,hf,he⟩,f i,hf i,hi⟩
 
-/-- **Sharp weighted deficit inequality.** At an arbitrary packed root
-of excess e and strict second deficit s>e, the order gain is at least
-(16s-4e)/5. The separate 13-vertex witness attains equality when e=0. -/
+/-- Internal four-row estimate at the packed root; the headline proof takes unit weights. -/
 theorem sharp_excess_bound (L : D.DeficitFrame w a d s e) :
     20*d + 16*s ≤ 5 * mass w Finset.univ + 4*e := by
   obtain ⟨K⟩ := L.exists_safeCut
@@ -901,14 +899,6 @@ theorem sharp_excess_bound (L : D.DeficitFrame w a d s e) :
   omega
 
 end DeficitFrame
-
-/-- The original positive-deficit specification, with a minimum-weight
-root, follows by setting the excess to zero. -/
-theorem rootedFourCycleDeficitBound_verified :
-    TruthMines.CaccettaHaggkvistGirth.RootedFourCycleDeficitBound := by
-  intro V _ _ D _ w a d s _ hf hi hl hm hr he hs
-  obtain ⟨L⟩ := nonempty_deficitFrame w hf hi hl hm hr he hs
-  simpa using L.sharp_excess_bound
 
 /-- **Four-step Caccetta–Häggkvist for independence at most three.**
 This theorem discharges the entire unrooted specification: no saturation,
