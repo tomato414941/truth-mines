@@ -90,7 +90,4 @@ def logarithmicCoordinates : unitInterval ≃ₜ unitInterval :=
 @[simp] theorem logarithmicCoordinates_val (t : unitInterval) :
     ((logarithmicCoordinates t : unitInterval) : ℝ) = energyResolventVal t := rfl
 
-@[simp] theorem logarithmicCoordinates_symm_val (s : unitInterval) :
-    ((logarithmicCoordinates.symm s : unitInterval) : ℝ) = heatFromResolventVal s := rfl
-
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.LogHamiltonian
