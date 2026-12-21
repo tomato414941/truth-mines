@@ -21,13 +21,14 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.RationalEuler
 
-open TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local (natCard_residueField_padicInt)
 open Filter Topology Polynomial NumberField
 open WeierstrassCurve WeierstrassCurve.Affine
 open IsDiscreteValuationRing IsLocalRing IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
 open WithZero Multiplicative
 open scoped Classical BigOperators
 
+/-- The residue cardinality at a finite place of ℚ is its corresponding prime. -/
 theorem card_adicCompletionIntegers_rat_eq_prime (v : HeightOneSpectrum (𝓞 ℚ)) :
     Nat.card (IsLocalRing.ResidueField (v.adicCompletionIntegers ℚ)) =
       (Rat.HeightOneSpectrum.primesEquiv v).1 := by
@@ -60,6 +61,7 @@ instance instNorthcottCardResidueAdicRat :
   simpa only [card_adicCompletionIntegers_rat_eq_absNorm] using
     (inferInstance : Northcott fun v : HeightOneSpectrum (𝓞 ℚ) ↦ v.asIdeal.absNorm)
 
+/-- The inverse local Euler polynomial has constant coefficient one. -/
 theorem dvr_constantCoeff_localPowerSeries
     (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
     {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]

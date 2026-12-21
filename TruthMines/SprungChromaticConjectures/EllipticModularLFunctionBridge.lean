@@ -45,7 +45,7 @@ noncomputable section
 
 namespace TruthMines.SprungChromaticConjectures
 
-open TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local (natCard_residueField_padicInt)
 
 section EulerBoundsSection
 

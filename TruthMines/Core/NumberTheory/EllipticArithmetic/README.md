@@ -98,9 +98,10 @@ multiplicativity and prime-power coefficient identity for Mathlib's
 in `LFunction.RationalEuler`. The original Sprung definition
 `EulerBounds.globalCoeff` and theorem `WeierstrassSigned.local_product`
 remain in `SprungChromaticConjectures/EllipticModularLFunctionBridge.lean`;
-the latter now invokes these two Core results. The residue-field
-cardinality lemma has one home in `Core.NumberTheory.Arith.Local.PadicResidue`
-and is also used by the existing Sprung Hasse inequality. Finiteness of the set of places
+the latter now invokes these two Core results. The shared p-adic
+integer residue cardinality used by both this bridge and the existing
+Sprung Hasse inequality is transported from `Core.NumberTheory.Arith.Local.card_res_qp`
+via the canonical `equivZp`. Finiteness of the set of places
 with bounded residue-field size is obtained from Mathlib's
 Northcott instance for absolute ideal norms, via the quotient equivalence
 induced by `𝓞 ℚ ≃+* ℤ`.

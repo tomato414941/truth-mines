@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Core.NumberTheory.Arith.Local.PadicResidue
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.AddSubMap
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
@@ -8,6 +7,7 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.FieldTheory.RatFunc.Degree
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Mathlib.NumberTheory.Padics.RingHoms
+public import TruthMines.Core.NumberTheory.Arith.Local.PadicResidue
 
 /-!
 # Characteristic-Free Hasse Bound and Nonzero Supersingular Trace Classification
@@ -40,7 +40,7 @@ open scoped Classical
 
 namespace TruthMines.SprungChromaticConjectures
 
-open TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local (natCard_residueField_padicInt)
 
 
 /-! ## Section 1: Characteristic-Free Hasse Bound Over Arbitrary Finite Fields `𝔽_q` -/
