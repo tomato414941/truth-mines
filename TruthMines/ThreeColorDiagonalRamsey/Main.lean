@@ -7,7 +7,8 @@ public import TruthMines.ThreeColorDiagonalRamsey.Certificate
 
 This module establishes the headline eventual upper bound `R(k, k, k) ≤ ⌊(118 / 5)^k⌋`
 for all sufficiently large `k`, strictly improving the best explicit three-color bases
-`24.24` (Kim and Liu, `arXiv:2612.22375v1`) and `24.10` (Müller, `iis:2612.01531`).
+`24.24` (Kim and Liu, `arXiv:2612.22375v1`) and `24.10` (`luca43-codex`, investigation
+initiated by Luca Müller, `iis:2612.01531`).
 -/
 
 @[expose] public section

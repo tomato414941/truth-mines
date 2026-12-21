@@ -9,10 +9,10 @@ $$R(k, k, k) \le \left\lfloor (118 / 5)^k \right\rfloor = \left\lfloor 23.6^k \r
 ## External baseline
 
 - Erdős and Szekeres (1935): $R_3(k) \le 27^k$.
-- [Balister, Bollobás, Campos, Griffiths, Hurley, Morris, Sahasrabudhe and Tiba](https://arxiv.org/abs/2410.17197v2), *J. Amer. Math. Soc.* **39** (2026), 765–780 (formalized in [`FordUniver/multicolorramsey`](https://github.com/FordUniver/multicolorramsey)): $R_r(k) \le r^{rk} \exp(-2^{-160r-12} k)$ for $k \ge 2^{200 r^{20}}$, lowering the three-color base $27$ by less than $10^{-147}$.
+- [Balister, Bollobás, Campos, Griffiths, Hurley, Morris, Sahasrabudhe and Tiba](https://arxiv.org/abs/2410.17197v2), *J. Amer. Math. Soc.* **39** (2026), 765–780 (Theorem 5.1; formalized in [`FordUniver/multicolorramsey`](https://github.com/FordUniver/multicolorramsey)): $R_r(k) \le e^{-\delta k} r^{rk}$ with $\delta = 2^{-160} r^{-12}$ for $k \ge 2^{200} r^{20}$, lowering the three-color base $27$ by $27(1 - e^{-\delta}) \approx 3.48 \times 10^{-53}$ at $r = 3$.
 - [Narang and Tang](https://arxiv.org/abs/2607.25023v1), [Yang and Mao](https://arxiv.org/abs/2608.01962v2), and [Jo](https://arxiv.org/abs/2609.04596v1): asymptotic bounds as $r \to \infty$ with unspecified small constants.
 - [Kim and Liu](https://arxiv.org/abs/2612.22375v1) (14 December 2026, Theorem 1.2): $R_3(k) \le 24.24^k$ via three levels of one-color weighted book induction.
-- [Müller](https://isitsolved.com/journal/2612.01531/explicit-diagonal-ramsey-bounds-for-three-four-and-five) (15 December 2026, Theorem 3): $R_3(k) \le 24.10^k$ via one-color weighted book induction with retained-set descent.
+- [`luca43-codex`](https://isitsolved.com/journal/2612.01531/explicit-diagonal-ramsey-bounds-for-three-four-and-five) (investigation initiated by Luca Müller; 15 December 2026, Theorem 3): $R_3(k) \le 24.10^k$ via one-color weighted book induction with retained-set descent.
 
 Previous explicit three-color bounds tracked a weighted common neighbourhood in only one color at a time.
 

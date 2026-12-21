@@ -4,12 +4,15 @@ public import Mathlib.Basic.Real.Basic
 public import TruthMines.MulticolorRamsey.Foundations
 
 /-!
-# Exponential growth of the three-color diagonal Ramsey numbers
+# Eventual exponential upper bounds for three-color diagonal Ramsey numbers
 
 This module states the eventual exponential upper-bound predicate
 `EventualThreeColorUpper b` for the three-color diagonal Ramsey numbers
-`R(k, k, k)` (three-color Erdős problem 77), using the repository's symmetric
-multicolor Ramsey predicate `TruthMines.MulticolorRamsey.RamseyUpperBound`.
+`R(k, k, k)`—a three-color upper-bound analogue of Erdős Problem #77 (which asks
+for the limiting exponential growth rate of the two-color diagonal Ramsey numbers
+`R(k, k)`), targeting the explicit three-color diagonal Ramsey upper-bound record—using
+the repository's symmetric multicolor Ramsey predicate
+`TruthMines.MulticolorRamsey.RamseyUpperBound`.
 
 As in `TruthMines.DiagonalRamsey.EventualUpper`, the condition `b ^ k < (n : ℝ) + 1`
 is equivalent for natural numbers `n` to `⌊b ^ k⌋ ≤ n`.
