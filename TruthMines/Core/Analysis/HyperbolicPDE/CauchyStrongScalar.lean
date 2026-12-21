@@ -67,7 +67,7 @@ theorem compact_primitive_of_mean_zero {s t : ℝ} (q : ℝ → ℝ) (hc : Conti
           hy ⟨(hsub ht).1,(hb.2 ht).trans br.le⟩
         have eqz : F r = 0 := by
           rw [show F r = ∫ y in s..r, q y from rfl,intervalIntegral.integral_of_le sr.le]
-          exact (integral_eq_slab_of_zero q outs).symm.trans hz
+          exact (MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero outs).trans hz
         exact hr eqz
     refine ⟨F,dc,(closure_minimal out isClosed_Icc).trans (fun r hr => ?_),hder⟩
     exact ⟨(hsub ha.1).1.trans_le hr.1,hr.2.trans_lt (hsub hb.1).2⟩
@@ -184,7 +184,8 @@ theorem slab_ac_of_distributional_derivative {s t : ℝ} (hst : s<t) (e p : ℝ 
       integral_congr_ae (mask.mono fun r h => congrArg (η r * ·) h)
     rw [qeq] at q
     have hb := bal η dη tη
-    rw [integral_eq_slab_of_zero (s:=s) (t:=t) (fun r => deriv η r*g r) (fun r hr => by simp [g,indicator_of_notMem hr])]
+    rw [← MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero (μ := volume) (s := Ioc s t)
+      (f := fun r => deriv η r*g r) (fun r hr => by simp [g,indicator_of_notMem hr])]
     calc
       _ = ∫ r, deriv η r * e r - deriv η r * F r ∂slab s t := by
         apply integral_congr_ae

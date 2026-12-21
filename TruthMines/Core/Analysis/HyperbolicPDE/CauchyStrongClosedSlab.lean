@@ -58,16 +58,6 @@ theorem held_increment_of_slab_primitive {s t a b : ℝ} (sa : s≤a) (ab : a≤
   exact increment_of_global_prefix J _ _ ((integrable_indicator_iff measurableSet_Ioc).mpr
     ((intervalIntegrable_iff_integrableOn_Ioc_of_le ab).mp iab)) a (J (x a)) strong r z
 
-omit [NormedAddCommGroup E] [NormedSpace ℝ E] in
-/-- The global clamped representative evaluates to the original function
-at every physical time. -/
-theorem IccExtend_eq_at {s t r : ℝ} (hst : s≤t) (x : Icc s t → E) (hr : r ∈ Icc s t) :
-    IccExtend hst x r=x ⟨r,hr⟩ := by
-  change x (projIcc s t hst r)=_
-  congr 1
-  apply Subtype.ext
-  change max s (min t r) = r
-  rw [min_eq_right hr.2,max_eq_right hr.1]
 end
 
 section
@@ -107,12 +97,12 @@ theorem WeakWavePhase.two_time_energy {J : V →L[ℝ] H} {s t : ℝ} {st : s<t}
     (J.adjoint.comp_memLp' (Lp.memLp f)).sub
       (Rv.comp_memLp' (slab_eval_memLp G.stiffness G.stiffness_c1.continuous xL))
   have wglob (r : ℝ) (hr : r∈Icc s t) : J (x r)=J u₀+∫ z in s..r, v z := by
-    rw [show x r=ph.U ⟨r,hr⟩ from IccExtend_eq_at st.le ph.U hr,ph.pivot]
+    rw [show x r=ph.U ⟨r,hr⟩ from Set.IccExtend_of_mem st.le ph.U hr,ph.pivot]
     rw [subslab_interval_congr le_rfl hr.1 hr.2 ph.aeW]
   have dglob (r : ℝ) (hr : r∈Icc s t) : J.adjoint (p r) = momentumAt J (G.mass s) w₀+
       ∫ z in s..r, d z := by
     change momentumAt J (G.mass r) (v r)=_
-    rw [show v r=ph.W ⟨r,hr⟩ from IccExtend_eq_at st.le ph.W hr]
+    rw [show v r=ph.W ⟨r,hr⟩ from Set.IccExtend_of_mem st.le ph.W hr]
     have eqd : (fun z => momentumRateAt J (G.stiffness z) (u z) (f z)) =ᵐ[slab s t] d := by
       filter_upwards [ph.aeU] with z e
       change u z=x z at e
@@ -228,7 +218,7 @@ theorem WeakWavePhase.strong (ph : WeakWavePhase st G u₀ w₀ f u w) : Continu
       2*(ph.energy s+∫ z in s..(r:ℝ), ph.power z) := by
     have ea := ph.exact_balance s ⟨le_rfl,st.le⟩ r r.property
     have er : ph.energy r=(G.mass r (ph.W r) (ph.W r)+G.stiffness r (ph.U r) (ph.U r))/2 := by
-      simp only [WeakWavePhase.energy,IccExtend_eq_at st.le ph.U r.property,IccExtend_eq_at st.le ph.W r.property]
+      simp only [WeakWavePhase.energy,Set.IccExtend_of_mem st.le ph.U r.property,Set.IccExtend_of_mem st.le ph.W r.property]
     rw [er] at ea
     linarith
   rw [show (fun r : Icc s t => G.mass r (ph.W r) (ph.W r)+G.stiffness r (ph.U r) (ph.U r)) = _ from funext e]

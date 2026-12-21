@@ -145,15 +145,6 @@ set_option backward.isDefEq.respectTransparency false
 attribute [local instance] weakDualNorm weakDualSpace waveFormNorm waveFormSpace
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
-theorem integral_eq_slab_of_zero {s t : ℝ} (q : ℝ → E) (hq : ∀ r ∉ Ioc s t, q r = 0) :
-    (∫ r, q r) = ∫ r, q r ∂slab s t := by
-  rw [←integral_indicator measurableSet_Ioc]
-  apply integral_congr_ae
-  filter_upwards with r
-  by_cases h : r ∈ Ioc s t
-  · rw [indicator_of_mem h]
-  · rw [indicator_of_notMem h,hq r h]
-
 theorem slab_weighted_form_integrable {s t : ℝ} (c : ℝ → ℝ) (A : ℝ → Form E)
     (hc : Continuous c) (hA : Continuous A) {x y : ℝ → E}
     (hx : MemLp x 2 (slab s t)) (hy : MemLp y 2 (slab s t)) :
@@ -193,14 +184,18 @@ theorem energySolution_distributional_balance {J : V →L[ℝ] H} {s t : ℝ} (h
       (∫ r, md r ∂slab s t) + ∫ r, m r ∂slab s t := by
     rw [←integral_add idm im]
     have e : (fun r => weightedFormRate η G.mass r (w r) (w r)) = fun r => md r + m r := by funext r; rfl
-    rw [e]; apply integral_eq_slab_of_zero
+    rw [e]
+    symm
+    apply MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero (s := Ioc s t)
     intro r hr; obtain ⟨h1,h2⟩ := cutoff_and_deriv_zero tη r hr
     simp [m,md,h1,h2]
   have ea : (∫ r, weightedFormRate η G.stiffness r (u r) (u r)) =
       (∫ r, ad r ∂slab s t) + ∫ r, a r ∂slab s t := by
     rw [←integral_add ida ia]
     have e : (fun r => weightedFormRate η G.stiffness r (u r) (u r)) = fun r => ad r + a r := by funext r; rfl
-    rw [e]; apply integral_eq_slab_of_zero
+    rw [e]
+    symm
+    apply MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero (s := Ioc s t)
     intro r hr; obtain ⟨h1,h2⟩ := cutoff_and_deriv_zero tη r hr
     simp [a,ad,h1,h2]
   have ef : (∫ r, inner ℝ (deriv η r • (InnerProductSpace.toDual ℝ H).symm (G.mass r (w r)) + η r • f r) (w r)) =
@@ -208,7 +203,9 @@ theorem energySolution_distributional_balance {J : V →L[ℝ] H} {s t : ℝ} (h
     rw [←integral_add im iF]
     have e : (fun r => inner ℝ (deriv η r • (InnerProductSpace.toDual ℝ H).symm (G.mass r (w r)) + η r • f r) (w r)) = fun r => m r + F r := by
       funext r; simp only [m,F,inner_add_left,real_inner_smul_left,InnerProductSpace.toDual_symm_apply]
-    rw [e]; apply integral_eq_slab_of_zero
+    rw [e]
+    symm
+    apply MeasureTheory.setIntegral_eq_integral_of_forall_compl_eq_zero (s := Ioc s t)
     intro r hr; obtain ⟨h1,h2⟩ := cutoff_and_deriv_zero tη r hr
     simp [m,F,h1,h2]
   have e := energySolution_weighted_duality hst hs η dη tη

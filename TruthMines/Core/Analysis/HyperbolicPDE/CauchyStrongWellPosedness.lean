@@ -128,8 +128,8 @@ theorem variationalWaveStrongEnergy_holds (V H : Type*) [NormedAddCommGroup V] [
         ((deriv G.stiffness r) (U r) (U r)-(deriv G.mass r) (W r) (W r))/2)
   rw [S_value d]
   refine ⟨?_,?_,?_,(ph d).exact_balance⟩
-  · exact (IccExtend_eq_at st.le (cu d) ⟨le_rfl,st.le⟩).trans (ph d).initialU
-  · exact (IccExtend_eq_at st.le (cw d) ⟨le_rfl,st.le⟩).trans (ph d).initialW
+  · exact (Set.IccExtend_of_mem st.le (cu d) ⟨le_rfl,st.le⟩).trans (ph d).initialU
+  · exact (Set.IccExtend_of_mem st.le (cw d) ⟨le_rfl,st.le⟩).trans (ph d).initialW
   · intro u w
     rw [hT u₀ w₀ f u w]
     constructor
