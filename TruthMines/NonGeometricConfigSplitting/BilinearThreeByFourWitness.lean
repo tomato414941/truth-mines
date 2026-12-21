@@ -17,7 +17,7 @@ Constructs and analyzes the classical **rank-4 bilinear forms association scheme
 
 1. **`PrimitiveCoherentConfig` & Exact 64-Parameter Intersection Algebra**:
    Establishes `GL_3(𝔽_p) × GL_4(𝔽_p)` equivalence to `diag3x4 p r`, constructs
-   `bilinear3x4Rank4PCC p hp3 : PrimitiveCoherentConfig (Bilinear3x4Vertex p) (Fin 4)`, and derives
+   `bilinear3x4Rank4PCC p : PrimitiveCoherentConfig (Bilinear3x4Vertex p) (Fin 4)`, and derives
    exact closed-form polynomial formulas (`bilinear3x4ParamZ`) for all 64 intersection numbers
    `p^c_{i, j}`.
 2. **Non-Reducibility to Strongly Regular Graphs (`bilinear3x4Rank4PCC_fusion_not_srg`)**:
@@ -3088,11 +3088,14 @@ theorem bilinear3x4Rank4PCC_logarithmic_splitting
   exact ⟨pins, hLen, hDisc⟩
 
 /-- **Infinite Non-Vacuity & Entry into the Large-Correlation Capped-Averaging Regime**:
-for every threshold `M` and correlation ceiling `R`, there exists a prime `p ≥ M` such that
-`bilinear3x4Rank4PCC p` has `p ^ 12` vertices, no constituent or proper fusion is an SRG, all
-multicolor capped-averaging hypotheses hold at `(h = 6, A₀ = 256)`, and the correlation ratio
-`r_2 = Λ_2 / μ_2` strictly exceeds `max R (((256 + 2) * 2^6)^40)` (entering the genuine
-unbounded-correlation branch rather than the bounded-correlation fallback). -/
+for every threshold `M` and correlation ceiling `R`, there exists a prime `p` with `M ≤ p` and
+`3 ≤ p` such that no constituent or proper nonempty fusion of `bilinear3x4Rank4PCC p` is an SRG,
+the correlation ratio `r_2 = Λ_2 / μ_2` strictly exceeds `max R (((256 + 2) * 2^6)^40)` (entering
+the large-correlation capped-averaging branch rather than the bounded-correlation fallback), and
+`cfgWlColor` discretely splits `bilinear3x4Rank4PCC p` within `averagingPinBound 6 256 (p ^ 12)`
+individualizations (where `card_bilinear3x4Vertex` and
+`bilinear3x4Rank4PCC_satisfies_averaging_hypotheses` separately establish `|V| = p ^ 12` and the
+`(h = 6, A₀ = 256)` averaging hypotheses). -/
 theorem bilinear3x4Rank4PCC_enters_averaging_regime (M : ℕ) (R : ℝ) :
     ∃ (p : ℕ) (_ : Fact (Nat.Prime p)),
       M ≤ p ∧

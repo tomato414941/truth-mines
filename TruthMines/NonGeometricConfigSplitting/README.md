@@ -56,10 +56,12 @@ Babai (*Ann. of Math.* (2) 113 (1981), 553–568) and Sun and Wilmes (*STOC 2015
      Lemma 3.4(a))**:
      for **rank-3 symmetric strongly regular graphs (SRGs)**, Dbouk, Germany, Mouawad, and Najem
      ([`arXiv:2612.24914`](https://arxiv.org/abs/2612.24914), Dec. 15, 2026) proved $O(\log n)$
-     automorphism-group base size $b(G) = O(\log n)$ across all **nontrivial nongraphic SRGs**
-     (**Theorem 1.1**, p. 4, excluding complete/edgeless graphs, $T(m)$, $L_2(m)$, and their
-     complements while covering other geometric SRGs such as Steiner and Latin-square graphs in
-     their Section 5), proved $\dim_{\mathrm{WL}}(G) = O(\log n)$
+     automorphism-group base size $b(G) = O(\log n)$ across all **nontrivial** SRGs—defined there
+     as SRGs with **both $G$ and $\overline{G}$ connected** (excluding complete/edgeless graphs as
+     well as all imprimitive SRGs, i.e., disjoint unions of equal-sized cliques $m K_c$ and their
+     complete-multipartite complements)—other than $T(m)$, $L_2(m)$, and their complements
+     (**Theorem 1.1**, p. 4, while covering other geometric SRGs such as Steiner and Latin-square
+     graphs in their Section 5), proved $\dim_{\mathrm{WL}}(G) = O(\log n)$
      across **every SRG** (**Corollary 1.1**, p. 8, using restricted-walk / bounded-variable
      counting-logic predicates from Theorem 1.2), and established $O(\log n)$ ordinary `1-WL`
      colour-refinement splitting in three specific SRG parameter ranges (**Theorem 2.1**, p. 13);
@@ -92,9 +94,12 @@ does not by itself bound base size or `1-WL` individualizations (cf. Dbouk et al
 $\log_2(n + 1)$), Pyber–Skresanov **Theorem 1.6 (p. 3)** obtains $O((\log n)^9)$ permutation-group
 base size only for **primitive** distance-regular graphs $G$ of diameter $d \ge 3$ (not
 Johnson/Hamming) when $\operatorname{Aut}(G)$ acts edge-transitively on both $G$ and $G_2$, and on
-bilinear-forms graphs $H_q(d, e)$ ($d \le e$) the classical metric-dimension upper bound of Feng and
-Wang (*Discrete Math.* 312 (2012), 1266–1275, [`arXiv:1104.4089`](https://arxiv.org/abs/1104.4089),
-Theorem 1.1) is $q^{d + e}$ ($p^7 = |V|^{7/12}$ one-round resolving pins on $H_p(3, 4)$)—none of
+bilinear-forms graphs $H_q(d, e)$ ($2 \le d \le e$) the classical metric-dimension upper bounds of
+Feng and Wang (*Discrete Math.* 312 (2012), 1266–1275,
+[`arXiv:1104.4089`](https://arxiv.org/abs/1104.4089), Theorem 1.1: $\le q^{d + e}$ for
+$e \in \{d, d + 1\}$ and $\le q^{d + e - 1}$ for $e \ge d + 2$) and Guo, Li, and Wang (*Adv. Geom.*
+13 (2013), 201–207, `doi:10.1515/advgeom-2013-0021`: $\le q^{d + e - 1}$ for all $2 \le d \le e$)
+give $p^6 = |V|^{1/2}$ one-round resolving pins on $H_p(3, 4)$—none of
 which gives an $O(\log n)$ splitting bound for combinatorial naive `1-WL` (`cfgWlColor`)
 individualization-refinement.
 
@@ -212,8 +217,8 @@ proof adapts and generalizes the rank-3 machinery as follows:
 | Babai (*Ann. of Math.* 113 (1981), Thm. 2.4 & Lem. 5.4; cf. Sun–Wilmes §3, p. 14) | Arbitrary-rank / bounded-rank PCC ($r \ge 3$) | Non-complete PCC on $n$ vertices; or bounded rank $r$ with nondominant valency $\rho$ | $O(\sqrt{n} \log n)$ general; $O((n / \rho) \log n)$ bounded-rank `1-WL` ($O(n^{1/6} \log n)$ on $H_p(3, 4)$) | 1-step distinguishing number $D_{\min}$ |
 | Sun & Wilmes (*STOC 2015*, `arXiv:1510.02195v2`, Thm. 1.8, Lem. 3.1 & Lem. 3.4(a)) | Arbitrary-rank non-exceptional PCC ($r \ge 3$, incl. oriented) | Lem. 3.1: $\rho \ge n^{2/3} (\log n)^{-1/3}$; Lem. 3.4(a): $\rho = o(n^{2/3})$ and $\exists k \in J,\, \lambda_k < \varepsilon \sqrt{n}$ | $O(n^{1/3} (\log n)^{4/3})$ (Lem. 3.1); $O(n^{1/4} (\log n)^{1/2})$ (Lem. 3.4(a)) `1-WL` | Distinguishing spheres (Lem. 3.1) & two-step good triples (§9, Def. 9.1; Lem. 3.4(a)) |
 | Kivva (`arXiv:1802.06959`, `arXiv:2110.13861`, Thm. 1.4) & Pyber–Skresanov (`arXiv:2312.00383`, Thms. 1.4 & 1.6) | Non-Cameron rank-4 PCCs & diameter-$d \ge 3$ DRGs | Kivva: non-Cameron rank-4 PCCs; Pyber–Skresanov Thm. 1.4: $d \ge 3$ DRGs not Johnson/Hamming/crown; Thm. 1.6: primitive $d \ge 3$ DRGs not Johnson/Hamming with $\operatorname{Aut}(G)$ edge-transitive on $G$ and $G_2$ | $\operatorname{motion} \ge \gamma n$ (Kivva) or $C n / d^6$ (Thm. 1.4); group base $O((\log n)^9)$ under Thm. 1.6 (**no `1-WL` bound**) | Metric/geodesic dichotomy & motion-to-base lemma |
-| Feng & Wang (*Discrete Math.* 312 (2012), `arXiv:1104.4089`, Thm. 1.1) | Bilinear-forms distance-regular graphs $H_q(d, e)$ ($d \le e$) | Prime power $q$, integers $1 \le d \le e$ | Metric dimension $\le q^{d + e}$ ($p^7 = |V|^{7/12}$ resolving pins on $H_p(3, 4)$) | Explicit linear-algebraic resolving sets |
-| Dbouk et al. (`arXiv:2612.24914`, Thm. 1.1, Cor. 1.1 & Thm. 2.1, Dec. 2026) | **Rank-3 symmetric SRGs only** ($r = 3$) | Thm. 1.1: nontrivial nongraphic SRGs; Cor. 1.1: every SRG; Thm. 2.1: three specific SRG parameter sub-ranges | $b(G) = O(\log n)$ (Thm. 1.1); $\dim_{\mathrm{WL}}(G) = O(\log n)$ via counting predicates (Cor. 1.1); ordinary `1-WL` in three sub-ranges (Thm. 2.1) | Restricted-walk counting predicates + SRG spectrum |
+| Feng & Wang (*Discrete Math.* 312 (2012), `arXiv:1104.4089`, Thm. 1.1) & Guo–Li–Wang (*Adv. Geom.* 13 (2013), 201–207) | Bilinear-forms distance-regular graphs $H_q(d, e)$ ($2 \le d \le e$) | Prime power $q$, integers $2 \le d \le e$ | Metric dimension $\le q^{d + e}$ for $e \in \{d, d + 1\}$ and $\le q^{d + e - 1}$ for $e \ge d + 2$ (Feng–Wang); $\le q^{d + e - 1}$ for all $2 \le d \le e$ (Guo–Li–Wang; $p^6 = |V|^{1/2}$ resolving pins on $H_p(3, 4)$) | Explicit linear-algebraic resolving sets |
+| Dbouk et al. (`arXiv:2612.24914`, Thm. 1.1, Cor. 1.1 & Thm. 2.1, Dec. 2026) | **Rank-3 symmetric SRGs only** ($r = 3$) | Thm. 1.1: nontrivial SRGs ($G$ and $\overline{G}$ both connected, excluding $m K_c$, $\overline{m K_c}$, complete/edgeless) other than $T(m), L_2(m)$ and complements; Cor. 1.1: every SRG; Thm. 2.1: three specific SRG parameter sub-ranges | $b(G) = O(\log n)$ (Thm. 1.1); $\dim_{\mathrm{WL}}(G) = O(\log n)$ via counting predicates (Cor. 1.1); ordinary `1-WL` in three sub-ranges (Thm. 2.1) | Restricted-walk counting predicates + SRG spectrum |
 | Novotný (`arXiv:2612.29404v1`, Thm. 1.3 & Thm. 5.1, Dec. 2026) | **Rank-3 symmetric SRGs only** ($r = 3$; excludes all constituents and proper fusions of $H_p(3, 4)$) | Thm. 1.3: all primitive SRGs except $T(m), L_2(m)$ and complements (Thm. 5.1 subcase: $d \le (n - 1)/2,\, \lambda \le 3 m \mu$) | $O(\log n)$ ordinary `1-WL` pins | SRG quadratic identity + integral-eigenvalue Neumaier $\mu$-bound (Thm. 2.6) & §4 clique/claw bounds + witness lists |
 | `TruthMines.CliqueGeometrySplitting` (#947, `pcc_high_lambda_dichotomy`) | Arbitrary-rank PCC ($r \ge 3$) | **High-$\lambda$ geometric**: $\lambda_{\min} \ge 32$, $\forall i \in J,\, \lambda_{\min} \le \lambda_i$, $64 \rho \mu \le \lambda_{\min}^2$, $8 \rho^3 \le \lambda_{\min}^4$ | Either rank-3 $T(m)$ / $L_2(m)$ exception ($\Omega(\sqrt{n})$ pins), or $O\bigl((1 + n / \lambda_{\min}^2)^4 \log n\bigr)$ `cfgWlColor` pins | Emergent partial linear space + line-list transfer |
 | **This package (`DirectedProgress.lean`)** | **Arbitrary-rank homogeneous CC ($r \ge 3$; no primitivity, dominant color, or $k^* = k$ required)** | $k \ne \mathrm{diag}$, $1 \le K_0$, $|V| \max(1, \max_{\ell \ne \mathrm{diag}} p^\ell_{k^*, k}) \le K_0 n_k^2$, and **directed separation** $2 \max_{\ell \ne \mathrm{diag}} p^\ell_{k^*, k} + 2 \le n_k$ | **$0$ ($|V| \le 1$); $O\bigl((\min(K_0, |V|))^4 \log |V|\bigr)$ ($|V| \ge 2$) `cfgWlColor` pins** | Symmetry-free directed fiber list transfer $\Gamma(u) = \{u\} \cup \mathfrak{X}_{k^*}(u)$ |

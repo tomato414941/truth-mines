@@ -20,10 +20,15 @@ arity `h ≥ 2` and unbounded multi-color correlation `r_k = (max_{ℓ ∈ J} p^
 2. **Multi-Color `(h - 1)`-Weighted Walk Operator (`multiColorWeightedWalk`)**:
    Replaces `r^{h - 1} (P A P)_{x, y}` in capped neighbor averaging (`capped_averaging_step_h`) by
    `𝒦_h(x, y) = (1 / d_k^2) ∑_{z ∈ 𝔛_k(x)} ∑_{w ∈ 𝔛_k(y)} 1_{c(z, w) ∈ J} (p^{c(z, w)}_{k, k} / μ_k)^{h - 1}`.
-   Whenever `𝒦_h(x, y) ≤ A₀ p_k r_k` (`x ≠ y`), `p_k r_k^2 ≤ A₀`, and `Φ_h ≤ A₀ r_k`, the one-mark
-   seed (`h` pins) followed by three capped averaging steps (`h - 1` pins each, totaling
-   `h + 3(h - 1) = 4h - 3` pins per progress trial) contracts `Q_1 ≤ 2 / p_k` via
-   `(p_k r_k)^3 / p_k = (p_k r_k^2)(p_k r_k) ≤ A₀` to `O_{h, A₀}(1)` uniformly for every `h ≥ 2`.
+   Under the full theorem hypotheses (`hDom`, `hBalK`, `hSep`, `hμk_lb`, `hWinLB`, `hWinUB`,
+   `hPhi`, `hPR2`, and `hWalkOff`), the bounded-correlation regime `r_k < U^{40}`
+   (`U = (A₀ + 2) * 2^h`) is routed directly to `coherentConfig_directed_overlap_splitting`, while
+   in the complementary large-correlation branch `r_k ≥ U^{40}`, combining `p_k r_k^2 ≤ A₀` with
+   `r_k ≥ U^{40}` yields `p_k r_k ≤ A₀ / U^{40}`, so the one-mark seed (`h` pins) followed by
+   three capped averaging steps (`h - 1` pins each, totaling `h + 3(h - 1) = 4h - 3` pins per
+   progress trial) contracts `Q_1 ≤ 2 / p_k` via
+   `(p_k r_k)^3 / p_k = (p_k r_k^2)(p_k r_k) ≤ A₀^2 / U^{40} ≤ 1` to `O_{h, A₀}(1)` uniformly for
+   every `h ≥ 2`.
 -/
 
 @[expose] public section

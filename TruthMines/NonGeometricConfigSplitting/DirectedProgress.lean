@@ -20,7 +20,7 @@ arbitrary-rank homogeneous coherent configuration:
   satisfies `|V| * max 1 (max_{ℓ ≠ diag} p^ℓ_{k^*, k}) ≤ K₀ * n_k^2` together with directed
   separation `2 * (max_{ℓ ≠ diag} p^ℓ_{k^*, k}) + 2 ≤ n_k`, naive 1-dimensional refinement
   `cfgWlColor` produces a discrete coloring within `directedOverlapPinBound |V| K₀`
-  individualizations. This serves directly as the bounded-correlation (`r_k ≤ U^{40}`) splitting
+  individualizations. This serves directly as the bounded-correlation (`r_k < U^{40}`) splitting
   branch inside `coherentConfig_multicolor_averaging_splitting`, without requiring a symmetry
   hypothesis `k^* = k` or a dominant color.
 -/
