@@ -54,9 +54,10 @@ theorem wilson_observable_time_measure_unique (hμ : IsEvenTimePeriodicLimit N �
     (hν : ∀ n : ℕ, ((∫ t, t.val ^ n ∂ν : ℝ) : ℂ) =
       ∫ ω, star (F.val (reflection ω)) * F.val (translate n ω) ∂(μ : Measure _)) :
     ν = observableTimeMeasure hμ hβ F := by
-  apply measure_eq_of_moments
+  apply vectorMeasure_unique (measureStep hμ).forward.transfer (wilson_transfer_positive hμ hβ)
+    (measureStep hμ).forward.norm_transfer_le_one (localQ hμ F) ν
   intro n
-  exact Complex.ofReal_injective ((hν n).trans (wilson_observable_time_moment hμ hβ F n).symm)
+  exact congrArg Complex.re ((hν n).trans (localQ_temporal_inner hμ F F n).symm)
 
 /-- Reconstruct exactly the cyclic piece sampled by one physical Wilson observable from
 all its actual time correlations, with no assumptions on the rest of the spectrum. -/
