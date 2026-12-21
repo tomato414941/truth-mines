@@ -21,9 +21,19 @@ are locally lattice translations. This gives the analytic Mathlib
 manifold structure and proves that the period normalizer and its inverse
 are analytic for these structures.
 
+`ComplexTori/DualLattice.lean` defines the dual lattice
+`L̂ = {v | E(v, L) ⊆ ℤ}` of a Riemann form via Mathlib's
+`BilinForm.dualSubmodule` and proves that `E` is nondegenerate,
+`L ⊆ L̂`, `L̂` is a discrete full lattice spanned by the dual basis,
+the bidual is `L`, the Gram determinant `d` satisfies `d • L̂ ⊆ L`,
+and a principal marking forces `L̂ = L`. The identity of `V` descends
+to a surjective analytic map `V ⧸ L → V ⧸ L̂` of the actual quotients
+with finite kernel (the lattice-level polarization isogeny).
+
 This development states the period theorem for a marked lattice. It does
 not assert the algebraicity of the torus, existence of a polarizing line
-bundle, or any Hodge-cohomology theorem.
+bundle, the identification of `V ⧸ L̂` with the dual abelian variety
+`Pic⁰`, or any Hodge-cohomology theorem.
 
 Reference: Birkenhake and Lange, *Complex Abelian Varieties*, Ch. 4, §2,
 "The Riemann Relations."
