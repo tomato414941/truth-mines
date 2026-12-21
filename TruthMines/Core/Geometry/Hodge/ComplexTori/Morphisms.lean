@@ -10,11 +10,13 @@ import Mathlib.Topology.Homotopy.Lifting
 /-!
 # Holomorphic maps of complex tori
 
-A holomorphic map of genuine discrete lattice quotients is the translation
-by its value at the origin of a unique lattice-preserving complex-linear
-lift. Conversely, every such translation and lift descend to a unique
-holomorphic map. The proof uses the periodic derivative of a covering
-lift and Liouville's theorem.
+A holomorphic map from a compact complex torus to a discrete complex
+lattice quotient is the translation by its value at the origin of a
+unique lattice-preserving complex-linear lift. Conversely, for two
+discrete lattice quotients every such translation and lift descend
+to a unique holomorphic map, without a compactness assumption.
+The forward proof uses the periodic derivative of a covering lift
+and Liouville's theorem.
 
 Reference: Birkenhake–Lange, *Complex Abelian Varieties*, Ch. 1, §2.
 -/
