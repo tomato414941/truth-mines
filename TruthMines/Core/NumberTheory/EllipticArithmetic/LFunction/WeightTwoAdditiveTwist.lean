@@ -1,7 +1,9 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ModularCurves.Gamma0Cusps
 public import Mathlib.NumberTheory.ModularForms.LFunction
 public import Mathlib.NumberTheory.ModularForms.NormTrace
+import TruthMines.Core.NumberTheory.Automorphic.WeilConverse.PrimeTwists
 import Mathlib.Analysis.Complex.HasPrimitives
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -11,8 +13,8 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 
 A rational shift of a weight-two cusp form is a native Mathlib cusp form on
 the conjugate arithmetic group. Its strict width is unchanged. The resulting
-entire L-function agrees with the Fourier coefficient twist in the half-plane
-of convergence. The limit of the normalized holomorphic primitive on the
+entire L-function agrees with the Fourier coefficient twist for `2 < s.re`.
+The limit of the normalized holomorphic primitive on the
 vertical ray at a rational point recovers the twisted central value, with
 the strict width as the normalization factor (one at level Γ₀(N)).
 For a determinant-one matrix with first cusp `a/c`, the completed function
@@ -39,6 +41,7 @@ set_option autoImplicit false
 noncomputable section
 
 open Filter UpperHalfPlane Function.Periodic MeasureTheory Set Matrix.GeneralLinearGroup ConjAct
+open Matrix.SpecialLinearGroup TruthMines.Core.NumberTheory.Automorphic.WeilConverse
 open scoped MatrixGroups UpperHalfPlane Topology Pointwise ModularForm
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.WeightTwoAdditiveTwist
@@ -214,16 +217,23 @@ theorem additiveLevel_strictWidth (r : ℚ) :
       (not_isOfFinAddOrder_of_isAddTorsionFree hp.ne')] at he
   rcases he with h | h <;> linarith
 
+private theorem additiveMatrix_eq_translation (r : ℚ) :
+    additiveMatrix r = (translation (r : ℝ)).toGL := by
+  rw [additiveMatrix_eq]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [translation, upperRightHom_apply] <;> rfl
+
 private theorem additiveMatrix_det (r : ℚ) : (additiveMatrix r).det.val = 1 := by
-  rw [Matrix.GeneralLinearGroup.val_det_apply]
-  simp [additiveMatrix_eq, upperRightHom_apply, Matrix.det_fin_two]
+  rw [additiveMatrix_eq_translation]
+  exact (translation (r : ℝ)).property
 
 private theorem additiveMatrix_smul (r : ℚ) (z : ℍ) :
     additiveMatrix r • z = (r : ℝ) +ᵥ z := by
   apply UpperHalfPlane.ext
-  rw [coe_smul_of_det_pos (by rw [additiveMatrix_det]; norm_num)]
-  simp [UpperHalfPlane.num, UpperHalfPlane.denom, additiveMatrix_eq,
-    upperRightHom_apply, add_comm]
+  have h := slash_translation_apply (fun w : ℍ ↦ (w : ℂ)) 0 (r : ℝ) z
+  rw [← additiveMatrix_eq_translation r] at h
+  have hd : (additiveMatrix r : Matrix (Fin 2) (Fin 2) ℝ).det = 1 := additiveMatrix_det r
+  simpa [ModularForm.slash_def, UpperHalfPlane.σ, hd] using h
 
 /-- The native cusp-form translate by a rational additive twist. -/
 def additiveTranslate (f : CuspForm Γ 2) (r : ℚ) : CuspForm (additiveLevel Γ r) 2 :=
@@ -233,10 +243,8 @@ omit [Γ.IsArithmetic] in
 theorem additiveTranslate_apply (f : CuspForm Γ 2) (r : ℚ) (z : ℍ) :
     additiveTranslate f r z = f ((r : ℝ) +ᵥ z) := by
   change ((f : ℍ → ℂ) ∣[(2 : ℤ)] additiveMatrix r) z = _
-  rw [ModularForm.slash_def]
-  dsimp only
-  rw [additiveMatrix_smul]
-  simp [UpperHalfPlane.σ, UpperHalfPlane.denom, additiveMatrix_eq, upperRightHom_apply]
+  rw [additiveMatrix_eq_translation]
+  exact slash_translation_apply f 2 (r : ℝ) z
 
 private theorem qParam_add (h : ℝ) (x y : ℂ) :
     qParam h (x + y) = qParam h x * qParam h y := by
@@ -339,10 +347,37 @@ def rationalLevel (Γ : Subgroup (GL (Fin 2) ℝ)) (g : GL (Fin 2) ℚ) :
 instance rationalLevel_isArithmetic (g : GL (Fin 2) ℚ) : (rationalLevel Γ g).IsArithmetic := by
   simpa only [rationalLevel, map_inv] using Subgroup.IsArithmetic.conj Γ g⁻¹
 
+/-- For an integral cusp coordinate, the rational conjugate level is
+the existing real Γ₀(N) cusp coordinate. -/
+theorem rationalLevel_gamma0CuspCoordinate (N : ℕ) (g : SL(2, ℤ)) :
+    rationalLevel (CongruenceSubgroup.Gamma0 N : Subgroup (GL (Fin 2) ℝ)) (mapGL ℚ g) =
+      gamma0CuspCoordinate N g := by
+  have hg : (mapGL ℚ g).map (Rat.castHom ℝ) = mapGL ℝ g :=
+    Matrix.SpecialLinearGroup.map_mapGL (S := ℚ) (T := ℝ) g
+  rw [rationalLevel, hg, gamma0CuspCoordinate, Subgroup.pointwise_smul_def]
+  rfl
+
+/-- The analytic coordinate has the integral Γ₀(N) cusp width. -/
+theorem rationalLevel_gamma0Cusp_strictWidthInfty (N : ℕ) [NeZero N] (g : SL(2, ℤ)) :
+    (rationalLevel (CongruenceSubgroup.Gamma0 N : Subgroup (GL (Fin 2) ℝ)) (mapGL ℚ g)).strictWidthInfty =
+      (gamma0CuspWidth N g : ℝ) := by
+  rw [rationalLevel_gamma0CuspCoordinate, gamma0Cusp_strictWidthInfty]
+
 /-- The Mathlib slash of a cusp form by a rational matrix. -/
 def rationalTranslate (f : CuspForm Γ 2) (g : GL (Fin 2) ℚ) :
     CuspForm (rationalLevel Γ g) 2 :=
   CuspForm.translate f (g.map (Rat.castHom ℝ))
+
+/-- The phased expansion of the slashed companion is measured using
+the existing width of the integral cusp, not a separately chosen width. -/
+theorem hasSum_additiveL_gamma0Cusp (N : ℕ) [NeZero N] (g : SL(2, ℤ))
+    (f : CuspForm (CongruenceSubgroup.Gamma0 N) 2) (r : ℚ) {s : ℂ} (hs : 2 < s.re) :
+    HasSum (fun n : ℕ ↦ (qExpansion (gamma0CuspWidth N g : ℝ)
+        (rationalTranslate f (mapGL ℚ g))).coeff n *
+      qParam (gamma0CuspWidth N g : ℝ) (r : ℂ) ^ n / (n : ℂ) ^ s)
+      (additiveL (rationalTranslate f (mapGL ℚ g)) r s) := by
+  simpa only [rationalLevel_gamma0Cusp_strictWidthInfty] using hasSum_additiveL
+    (rationalTranslate f (mapGL ℚ g)) r hs
 
 private def diagonalDilation (c : ℝ) (hc : c ≠ 0) : GL (Fin 2) ℝ :=
   mkOfDetNeZero !![c⁻¹, 0; 0, c] (by simp [Matrix.det_fin_two, hc])
