@@ -96,7 +96,9 @@ theorem exists_fixed_preimage (H : Subgroup G) (hH : IsCompact (H : Set G))
     intro h
     let e : V ↪ V := ⟨ρ h.val, (ρ.apply_bijective h.val).1⟩
     have hsum : ∑ v ∈ s, ρ h.val v = ∑ v ∈ s, v := calc
-      _ = ∑ v ∈ s.map e, v := by rw [Finset.sum_map]
+      _ = ∑ v ∈ s.map e, v := by
+        rw [Finset.sum_map]
+        rfl
       _ = _ := by rw [map_orbit H x h s hs]
     change ρ h.val z = z
     dsimp only [z]
