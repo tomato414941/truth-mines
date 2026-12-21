@@ -5,28 +5,34 @@ public import Mathlib.Algebra.CharP.Lemmas
 public import Mathlib.Tactic.LinearCombination
 
 /-!
-# Tower-Independent Critical-Slope Finite Invariant and Exact Closed-Form Asymptotic Valuations
+# Tower-Independent Critical-Slope Finite Invariant and Deterministic Asymptotic Valuations
 
-Resolves the positive-slope critical-tie matrix-valuation regime (`v = p^{-k} / 2` and
-`v₂ = p^{-k} (1 + p⁻¹ - p⁻²)` in Lemma 8.15, which forces the narrower positive-slope sporadic
-exclusion in Remark 1.8, Definition 8.3, Theorem 8.5, Corollary 8.6, and Proposition 8.12) of
+Resolves the full positive-slope critical-tie matrix-valuation locus (`v = p^{-k} / 2` and
+`v₂ = 2 v (1 + p⁻¹ - p⁻²) = p^{-k} (1 + p⁻¹ - p⁻²)` in Lemma 8.15)—including as a strict sub-regime
+the narrower positive-slope sporadic exclusion of Definition 8.3 (which additionally imposes
+`n ≢ k (mod 2)` with `μ^♯ - μ^♭ > v - 2 v / (p³ + p²)` or `μ^♯ - μ^♭ = v - 2 v / (p³ + p²) ∧ λ^♯ ≥ λ^♭`,
+or `n ≡ k (mod 2)` with `μ^♯ - μ^♭ < 2 v / (p³ + p²) - v` or `μ^♯ - μ^♭ = 2 v / (p³ + p²) - v ∧ λ^♯ ≤ λ^♭`,
+so that e.g. equal `μ^♯ = μ^♭` lies outside Definition 8.3's positive-slope sporadic exclusion even
+when both matrix equations hold; Definition 8.3 also has a separate `v = 0` clause outside `v > 0`)—in
 [F. Sprung, *Algebra & Number Theory* **11**(4), 885–928 (2017), Section 8](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=37)
 (`0 sorry`):
 
 1. **`TruncatedValuation` & `FrobeniusStep`**: Establishes truncated `p`-adic valuation loss
    invariance under `p²`-power Frobenius congruences on cyclotomic towers (`frob_phi`, `preserve`,
    `invariant`).
-2. **`CriticalDichotomy` & `FiniteInvariant`**: Defines the single finite invariant `offset D k`
-   (`ell D k` on the critical slope `2 v_p(a) = p^{-k}`, and `2 v_p(a) - p / ((p + 1) p^k) > 0`
-   on non-critical slopes `2 v_p(a) > p^{-k}`), proves the all-layer continuant valuation rule
-   (`all_slopes`), equivalence `offset D k = 0 ↔` infinite even-offset critical ties
-   (`finite_test`), and strict independence of `offset D k` across compatible primitive-root towers
-   (`tower_independence`).
+2. **`CriticalDichotomy` & `FiniteInvariant`**: Defines the explicit tower-independent finite-loss
+   invariant `offset D k` (`ell D k` on the critical slope `2 v_p(a) = p^{-k}`, tracking the
+   truncated valuation loss beyond Sprung's second-step quantity `v₂`, and
+   `2 v_p(a) - p / ((p + 1) p^k) > 0` on non-critical slopes `2 v_p(a) > p^{-k}`), proves the
+   all-layer continuant valuation rule (`all_slopes`), equivalence `offset D k = 0 ↔` infinite
+   even-offset critical ties (`finite_test`), and strict independence of `offset D k` across
+   compatible primitive-root towers (`tower_independence`).
 3. **`ClosedFormAsymptoticValuation`**: Combines `FiniteInvariant`, `UniformWeights.close_tower`,
-   `ContinuantSlope.tie_identity`, and `leading_of_isCompact_coeffs` into the single explicit
-   closed-form asymptotic valuation theorem `closedForm_valuation_of_isCompact_coeffs`, outputting
-   `v (P a e z n f g) = closedFormPairVal p a k ℓ f g i j n` for all `n ≥ N₀` and all primitive
-   `p^{n+1}`-th roots `z` with zero unresolved disjunctions.
+   `ContinuantSlope.tie_identity`, and `leading_of_isCompact_coeffs` into the single deterministic
+   asymptotic valuation theorem `closedForm_valuation_of_isCompact_coeffs`, outputting
+   `v (P a e z n f g) = closedFormPairVal p a k ℓ f g i j n` in terms of `k`, `ℓ = offset D k`,
+   and the attained leading indices `(i, j)` for all `n ≥ N₀` and all primitive `p^{n+1}`-th roots
+   `z` with zero unresolved disjunctions.
 -/
 
 @[expose] public section

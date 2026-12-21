@@ -6,7 +6,7 @@ public import TruthMines.SprungPositiveSlopeValuations.CriticalSlopeFiniteInvari
 public import TruthMines.SprungPositiveSlopeValuations.AlgebraicEigenformSignedBridge
 
 /-!
-# Headline Theorem: Period-Free Signed `p`-Adic `L`-Pairs and Deterministic Closed-Form
+# Headline Theorem: Period-Free Signed `p`-Adic `L`-Pairs and Deterministic Asymptotic
   Cyclotomic Valuations for All-Units Tame-Projected Positive-Slope Weight-Two Cusp Forms
 
 This module exports `headline_sprung_positive_slope_valuations` (`0 sorry`, `0 native_decide`,
@@ -26,16 +26,21 @@ or finite-extension discrete-valuation coefficient rings:
    `fullCharacterTwistSum p N f w η (n + 1) u_idx` sums over **every unit** in
    `(ℤ / p^{c(p) + n + 1} ℤ)ˣ` weighted by the multiplicative Dirichlet character
    `fullTwistChar p η (n + 1) u_idx`.
-2. **Deterministic closed-form asymptotic valuation across all positive slopes**: Whenever at least
-   one primitive wild twist `fullCharacterTwistSum p N f w η (m₀ + 1) u₀` is nonzero (a premise
-   discharged unconditionally in Lean when `p = 2 ∨ p = 3`), resolves **both** Lemma 8.15's
-   critical-tie matrix-valuation locus (`v_p(ι a_p) = p⁻ᵏ / 2` with
-   `v_p(a_{p,2}(n)) = p⁻ᵏ (1 + p⁻¹ - p⁻²)`) and Definition 8.3's narrower positive-slope sporadic
-   exclusion (which additionally imposes parity conditions on `n - k` and signed `(μ^♯, μ^♭)`
-   inequalities, alongside a separate `v_p(a_p) = 0` boundary condition) into the single
-   explicit closed-form equality
+2. **Deterministic asymptotic valuation across all positive slopes**: Whenever at least one
+   primitive wild twist `fullCharacterTwistSum p N f w η (m₀ + 1) u₀` is nonzero (a premise
+   discharged unconditionally in Lean when `p = 2 ∨ p = 3`), resolves **both** Lemma 8.15's full
+   critical-tie matrix-valuation locus (`v = v_p(ι a_p) = p⁻ᵏ / 2` with
+   `v₂ = 2 v (1 + p⁻¹ - p⁻²) = p⁻ᵏ (1 + p⁻¹ - p⁻²)`) and its strict sub-regime in Definition 8.3's
+   positive-slope sporadic exclusion (`n ≢ k (mod 2)` with `μ^♯ - μ^♭ > v - 2 v / (p³ + p²)` or
+   `μ^♯ - μ^♭ = v - 2 v / (p³ + p²) ∧ λ^♯ ≥ λ^♭`, or `n ≡ k (mod 2)` with
+   `μ^♯ - μ^♭ < 2 v / (p³ + p²) - v` or `μ^♯ - μ^♭ = 2 v / (p³ + p²) - v ∧ λ^♯ ≤ λ^♭`; note that
+   e.g. `μ^♯ = μ^♭` lies outside Definition 8.3's positive-slope sporadic exclusion even when both
+   matrix equations hold, and Definition 8.3 also has a separate `v = 0` boundary clause
+   `μ^♯ = μ^♭ ∧ λ^♯ = λ^♭ + p - 1`) into the single deterministic valuation equality
    `v_p(ι (fullCharacterTwistSum p N f w η (n + 1) u_idx)) = closedFormPairVal p (ι a_p) k ℓ (coeff · V.1) (coeff · V.2) i j n`
-   for all `n ≥ N₀` and all primitive wild frequencies `u_idx ∈ (ℤ/p^{n+1}ℤ)ˣ`.
+   in terms of the unique critical threshold `k`, the explicit tower-independent finite-loss
+   invariant `ℓ = offset D k`, and the attained leading indices `(i, j)` for all `n ≥ N₀` and all
+   primitive wild frequencies `u_idx ∈ (ℤ/p^{n+1}ℤ)ˣ`.
 -/
 
 @[expose] public section
@@ -131,12 +136,12 @@ has positive finite `p`-adic slope (`ι a_p ≠ 0` and `‖ι a_p‖ < 1`):
    with `fullCharacterTwistSum p N f w η (m₀ + 1) u₀ ≠ 0`;
 3. Whenever at least one primitive twist `fullCharacterTwistSum p N f w η (m₀ + 1) u₀` (`IsUnit u₀`)
    is nonzero, the unique critical slope threshold `k ≥ 1` (`IsCriticalThreshold p (v (ι a_p)) k`),
-   the tower-independent critical-slope invariant `ℓ ≥ 0`, and the attained first norm-maximum
-   indices `(i, j)` of `(V.1, V.2)` determine a single explicit closed-form asymptotic valuation
+   the explicit tower-independent finite-loss invariant `ℓ = offset D k ≥ 0`, and the attained first
+   norm-maximum indices `(i, j)` of `(V.1, V.2)` determine a single deterministic asymptotic valuation
    `v_p(ι (fullCharacterTwistSum p N f w η (n + 1) u_idx)) = closedFormPairVal p (ι a_p) k ℓ (coeff · V.1) (coeff · V.2) i j n`
    (together with nonvanishing) across all `(p - 1) p^n` primitive wild twists of level `p ^ (n + 1)`
-   for all `n ≥ N₀`, covering arbitrary fractional positive slopes, Lemma 8.15's critical-tie
-   matrix locus, and Definition 8.3's positive-slope sporadic locus. -/
+   for all `n ≥ N₀`, covering arbitrary fractional positive slopes, Lemma 8.15's full critical-tie
+   matrix locus, and its strict sub-regime in Definition 8.3's positive-slope sporadic exclusion. -/
 theorem headline_sprung_positive_slope_valuations
     {p N : ℕ} [Fact p.Prime] [NeZero N] (hN : ¬ p ∣ N)
     {w a_p : ℂ} (hw : FrickeInterpolation.Sign w)

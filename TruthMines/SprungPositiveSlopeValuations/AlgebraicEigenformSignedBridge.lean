@@ -1557,7 +1557,8 @@ theorem dft_tameCuspTable_eq_fullCharacterTwistSum
   rw [hchar]
   ring
 
-/-- Equivalence between textbook Fourier growth `‖c_m(f)‖^8 ≤ C^8 · m^5` on `qExpansion 1 f` and
+/-- Implication from positivity `0 < C`, normalization `coeff 1 (qExpansion 1 f) = 1`, and
+textbook Fourier growth `‖c_m(f)‖^8 ≤ C^8 · m^5` (`m ≠ 0`) on `qExpansion 1 f` to
 `SplitSymbol.Coeff (FrickeForms.coeffs f) C`. -/
 lemma coeff_of_qExpansion_growth {N : ℕ} [NeZero N] {f : CuspForm (Gamma0 N) 2} {C : ℝ}
     (hC : 0 < C)
