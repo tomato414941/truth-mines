@@ -1,6 +1,4 @@
-import TruthMines.PlaneValueSemigroup.Frame
-import TruthMines.PlaneValueSemigroup.Minimum
-import TruthMines.PlaneValueSemigroup.Realization
+import TruthMines.PlaneValueSemigroup.Gap
 
 /-!
 # Recovering the leading exponent of the plane Jacobian
@@ -55,6 +53,21 @@ theorem keller_iff_unitShift (o : MonomialOrder (Fin 2)) (P Q : Plane K) :
     have hz := add_eq_left.mp (add_right_cancel h)
     exact ⟨Units.mk0 _ (o.leadingCoeff_ne_zero_iff.mpr f.nonzero),
       o.eq_C_of_degree_eq_zero hz⟩
+
+/-- One positive diagonal exponent in the image suffices. The expression attaining
+it need not be a coordinate in the two generators, or admit a Jacobian mate. -/
+theorem inverse_iff_diagonal (o : MonomialOrder (Fin 2)) {P Q : Plane K}
+    (hk : IsPlanarKellerPair P Q) :
+    Function.Surjective (sub P Q) ↔ ∃ n : ℕ, 0 < n ∧ xyExp n n ∈ values o P Q := by
+  rw [surjective_iff_full o]
+  constructor
+  · intro h
+    exact ⟨1, Nat.one_pos, by rw [h]; trivial⟩
+  · rintro ⟨n, hn, he⟩
+    apply full_of_diagonal ((keller_iff_unitShift o P Q).mp hk) he _ (by simp)
+    intro h
+    have := DFunLike.congr_fun h 0
+    simp [hn.ne'] at this
 
 /-- The plane conjecture is equivalent to a realization problem for initial semigroups. -/
 theorem plane_iff_realization (o : MonomialOrder (Fin 2)) :
