@@ -37,16 +37,18 @@ existence to a statement about disjoint partitions. A rank potential adjusted
 separately for each benchmark then gives the metric guarantee. This last step
 builds on the biased metric and potential arguments of Cai et al., §§4–6.
 
-There are two parts to the proof.
+[The Lean theorem](../../TruthMines/MetricVoting/GroupScores/Main.lean)
+`GroupScores.distortion` proves the entire reduction from
+[`Tables.Checks` and the bound on λ](../../TruthMines/MetricVoting/GroupScores/Certificate.lean).
+It uses the repository's [Brouwer theorem](../../TruthMines/PPWEigenvalueSumConjecture3D/BrouwerFixedPoint5D.lean).
+The proof below describes that reduction.
 
-1. Below we derive the theorem from low-dimensional functional inequalities.
-   In particular the partition reduction uses at most three distinguished
-   groups, even with arbitrarily many candidates.
-2. [Verification details](Verification.md) derive the finite tests for those
-   inequalities. [The independent verifier](verify.cpp) checks them with
-   integers using [score.txt](score.txt) and [weights.txt](weights.txt).
-   This is a computational proof with a mathematical reduction. The search
-   procedure and its floating-point computations play no part in verification.
+[Verification details](Verification.md) give the remaining mathematical
+argument from finite tests to the continuous hypotheses. The
+[independent integer verifier](verify.cpp) checks the finite tests on
+[score.txt](score.txt) and [weights.txt](weights.txt). This part is an
+external computational proof. The search procedure and its floating-point
+computations play no part in verification.
 
 To reproduce the positive check and the two rejection tests from the repository root, run
 
@@ -113,11 +115,12 @@ $$
  \tag{3}
 $$
 
-Use the following partition property, proved in §§4–5. For **any** partition
-of the candidates into nonempty groups of positive mass, with all candidates
-of positive mass, there are nonnegative weights on the groups, at least one
-positive, such that **on every ballot** the weighted sum of their scores
-is nonpositive. Weights can depend on masses but are common to all ballots.
+Use the following [partition property](../../TruthMines/MetricVoting/GroupScores/Partition.lean),
+proved in §§4–5. For **any** disjoint family of positive-mass groups
+covering the support there are nonnegative weights on the groups, at
+least one positive, such that **on every ballot** the weighted sum of
+their scores is nonpositive. Weights can depend on masses but are common
+to all ballots.
 
 First obtain the group inequalities. For every $i$ define
 $f_i(p)=\max_{S\ni i}\mathbb E G(S)$ and let $\bar f=\sum_i p_i f_i$.
@@ -139,11 +142,11 @@ is at least the larger. The intersection has the larger $z$ and the union
 has at most the smaller. The integral is additive over candidate intervals.
 So two intersecting maximizers of the **average** score have a maximizing
 union. The inclusion-maximal maximizers are disjoint and cover the support.
-Discard groups missing the support and delete zero-mass candidates everywhere.
-This can only increase the remaining scores, since $q$ can only increase,
-$z$ can only decrease and the intervals of surviving candidates stay put.
-A positive global maximum now contradicts the partition property after
-averaging. This proves the first half of (3).
+Discard the groups missing the support. All candidates of zero mass
+remain on the ballots, including names outside the union. Their intervals
+contribute zero to the additive terms. A positive global maximum now
+contradicts the partition property after averaging. This proves the
+[first half of (3)](../../TruthMines/MetricVoting/GroupScores/Equilibrium.lean).
 
 For the second half, the slope and endpoint bounds of §4 give
 $X(x)\ge (52/5)A(x)$ on $[0,1]$. Thus by (2) and monotonicity of $X$,
@@ -230,36 +233,48 @@ Indeed, the first line uses $q\le r$ and
 $D(d-t)a^+(q)\ge\delta(d-t)a(q)$. The second uses
 $(d+t)a(z)\ge d a(q)$, since $d+t\ge0$ and $a(q)>0$ forces $t\ge0$.
 
-**Integrating the levels.** Put $\rho_j=\mathrm{dist}(i,j)$, $M=\max_j\rho_j$,
-and let $D_v$ be the maximum of $\rho_j-\rho_k$ over pairs with $j$
-ranked at least as high as $k$, including equal names. Consistency and
-the triangle inequality imply $0\le D_v\le 2\,\mathrm{dist}(v,i)$.
-Indeed $\rho_j\le\mathrm{dist}(v,i)+\mathrm{dist}(v,j)
-\le 2\,\mathrm{dist}(v,i)+\rho_k$. For each $j$ we also have
+**Integrating the levels.** Put $\rho_j=\mathrm{dist}(i,j)$ and
+$S(u)=\{j:\rho_j\le u\}$ for $u\ge0$. This always contains $i$. For a
+fixed voter write
 
 $$
- \mathrm{dist}(v,j)-\mathrm{dist}(v,i)
- \ \le\ \min_{k\text{ at or below }j}\rho_k.
+ a_v=\mathrm{dist}(v,i),\quad D_v=2a_v,\quad
+ x_j=\max(0,\mathrm{dist}(v,j)-a_v),\quad
+ m_v(u)=\sum_{j:x_j>u}p_j.
 $$
 
-The lottery average of this last minimum is $\int_0^M q(u)\,du$, where
-$q(u),z(u)$ refer to $S(u)=\{j:\rho_j\le u\}$. In fact, the minimum
-exceeds $u$ exactly for names strictly worse than every member of $S(u)$.
+Consistency makes $\{j:x_j>u\}$ a block at the worst end of the ballot.
+Each member of $S(u)$ has $x_j\le u$ by the triangle inequality. Thus
+$m_v(u)\le q$ for this group. If $u\ge D_v$, every outsider has
+$\mathrm{dist}(v,j)>u-a_v$, hence $x_j>u-D_v$. It follows that
+$z\le m_v(u-D_v)\le r$, since $x_i=0$.
 
-For $u\ge D_v$ every member of $S(u-D_v)$ ranks above every outsider of
-$S(u)$, so $z(u)\le q(u-D_v)\le r$. Use the first line of (7) for
-$u<D_v$ and the second thereafter. Integrate and use $D_v\le M$.
-The negative potential term on the left has magnitude at most
-$\int_0^{M-D_v}W_v(q(u))\,du$, which the positive term covers. Thus
+Write $H_v(u)=W_v(m_v(u))-W_v(0)$. By (7), monotonicity and $W_v(0)\ge0$,
 
 $$
- \int_0^M q(u)\,du-\lambda D_v
- \ \le\ \int_0^M B_v(S(u))\,du.
+ m_v(u)+H_v(u)\le B_v(S(u))+
+ \begin{cases}
+  \lambda & u<D_v,\\
+  H_v(u-D_v) & u\ge D_v.
+ \end{cases}
 $$
 
-The integrands are step functions. On averaging, the right side is
-nonpositive. This proves the theorem from (3), simultaneously for all
-metrics and benchmarks.
+Sum over voters first, so that the $B_v$ terms have nonpositive sum at
+each $u$ and can be dropped. Integrate over $u\ge0$. Both potentials
+have the same integral for each voter, and $\int_0^\infty m_v=\sum_j p_j x_j$.
+For example, [the Lean proof](../../TruthMines/MetricVoting/GroupScores/Metric.lean)
+writes $H_v$ as the sum of the increments of $W_v$ on the candidate
+intervals times the indicators of $[0,x_j)$, by telescoping. Its shifted
+version uses $[D_v,D_v+x_j)$, giving exactly the same area.
+Therefore
+
+$$
+ \sum_{v,j} p_j(\mathrm{dist}(v,j)-a_v)
+ \le \sum_v\sum_j p_j x_j \le \lambda\sum_v D_v.
+$$
+
+This proves the theorem from (3), simultaneously for all metrics and
+benchmarks.
 
 ### 4. Paying for small groups and for a very large group
 
@@ -353,13 +368,17 @@ $$
  \tag{11}
 $$
 
-To see this, list $U$ in increasing order, concatenating its intervals
-without gaps. At mass coordinate $p_i'+u$, $0<u<\ell_i$, the original
-position was at least $p_i'+u$. It was also at least $q_i+u$, since at
-most $p_i'$ of $U$ was below $q_i$ and at most $u$ could then occur
-between $q_i$ and $q_i+u$. Equivalently, the mass below any
-$x\ge q_i$ is at most $p_i'+x-q_i$. This proves (11) by monotonicity,
-regardless of interleaving. The comparison intervals on the right may overlap.
+[Proof by induction](../../TruthMines/MetricVoting/GroupScores/Packing.lean).
+For a nonempty list take $i$ maximizing $q_i-p_i'$. This maximum is
+nonnegative by considering the first group. All residual intervals of
+the suffix starting at $i$ are to the right of $q_i$. Since $B_K$ is
+nondecreasing, their integral is at least that of a single interval of
+their combined length starting at $q_i$. Split this interval into
+consecutive pieces of lengths $\ell_j$ in suffix order. Each such piece
+starts at $q_i+p_j'-p_i'\ge\max(q_j,p_j')=x_j$. Its integral is at
+least the corresponding term in (11). Apply induction to the earlier
+groups, whose preceding lengths are unchanged. This works even if the
+comparison intervals in (11) overlap.
 
 **Combining the charges.** Start with the total baseline $-J(1)$.
 A distinguished group contributes the following correction to it, here

@@ -468,7 +468,66 @@ struct Check {
         maximize(a, u - 1, opt, hi, prior, coef);
         maximize(u + 1, b, lo, opt, prior, coef);
     }
-    void corner(const Tri &s, const Cert &c, int mask, wide extra) {
+    // Slow audit of the optimization in corner(). Evaluate (12) literally
+    // using the corrected interpolation. For each distinct prefix use
+    // exhaustive scans through q and all legal top lengths.
+    wide direct(const Tri &s, const Cert &c, int mask, wide extra) {
+        const wide charge = c.K, scale = Pscale;
+        auto at = [&](int i, bool lead, int k, int prior) {
+            const int z = r - s[i] + k;
+            const wide w = c.get(i, mask);
+            wide result = none;
+            for (int q = 0; q <= r - s[i]; ++q) {
+                int y = q + k, x = std::max(q, prior), t = x + k;
+                wide g = w * (m.a[q] + m.lambda - m.t[z] - m.q[z]) + scale * (m.j[r] - m.j[z]) +
+                         (charge - w) * (m.q[q] + m.rhat[y]) - scale * m.j[x] - charge * m.q[x];
+                wide lift = (5 * scale - 52 * charge) * m.uhat[t] + charge * m.vhat[t];
+                wide fee = lead ? m.covLo[q] + m.covHi[z] : m.covA[q] + m.covR[y];
+                result = std::max(result, 20 * g + 4 * lift + 5 * c.range[i] * fee);
+            }
+            return result;
+        };
+        // Reuse a scan when the exact data (group, prefix, length,
+        // possible leader) are identical, no pruning of q.
+        array<Table, 3> memo;
+        array<array<Table, 4>, 3> leadMemo;
+        for (int i = 0; i < 3; i++) {
+            memo[i].assign(r + 1, none);
+            for (auto &tab : leadMemo[i])
+                tab.assign(s[i] + 1, none);
+        }
+        wide score = none;
+        for (int j = -1; j < 3; j++) {
+            for (int top = 0; top <= (j < 0 ? 0 : s[j]); top++) {
+                Tri perm = {0, 1, 2};
+                do {
+                    wide total = (j < 0 ? extra : 0);
+                    int prior = 0, seen = 0;
+                    for (int i : perm) {
+                        int k = s[i] - (j == i ? top : 0);
+                        if (j == i) {
+                            int pre = (seen & (1 << ((i + 1) % 3)) ? 1 : 0) +
+                                      (seen & (1 << ((i + 2) % 3)) ? 2 : 0);
+                            wide &res = leadMemo[i][pre][k];
+                            if (res == none)
+                                res = at(i, true, k, prior);
+                            total += res;
+                        } else {
+                            wide &res = memo[i][prior];
+                            if (res == none)
+                                res = at(i, false, k, prior);
+                            total += res;
+                        }
+                        seen |= 1 << i;
+                        prior += k;
+                    }
+                    score = std::max(score, total - 20 * scale * m.j[r]);
+                } while (next_permutation(perm.begin(), perm.end()));
+            }
+        }
+        return score;
+    }
+    wide optimized(const Tri &s, const Cert &c, int mask, wide extra) {
         // For each nonleader compute the maximum for every possible prefix
         // length p <= r-s[i]. Split the q range at p, since x=max(p,q).
         i64 W[3];
@@ -531,11 +590,26 @@ struct Check {
                 }
             }
         }
-        best -= 20 * Pscale * m.j[r];
+        return best - 20 * Pscale * m.j[r];
+    }
+    void corner(const Tri &s, const Cert &c, int mask, wide extra, bool audit) {
+        wide best = optimized(s, c, mask, extra);
+        if (audit)
+            require(best == direct(s, c, mask, extra), "direct and fast maxima disagree");
         require(best < 0, "partition bound failed");
     }
+    void tiedRanks() {
+        // With all weights and K zero the expression for a fixed prefix
+        // is constant in q up to the prefix. Include degenerate sizes.
+        Cert c{};
+        setup(0);
+        for (Tri s : {Tri{0, 0, r}, Tri{0, r / 2, r / 2}, Tri{r / 3, r / 3, r / 3}}) {
+            require(optimized(s, c, 0, 0) == direct(s, c, 0, 0), "tied-rank maxima disagree");
+        }
+    }
 };
-void boxes(istream &in, const Fees &h) {
+void boxes(istream &in, const Fees &h, bool exhaustive) {
+    int audited = 0;
     vector<Tri> tasks;
     constexpr int limit = 4 * n / 5;
     for (int i = 0; i < limit; i++)
@@ -545,6 +619,9 @@ void boxes(istream &in, const Fees &h) {
     for (int r = n; r <= 1920 && !tasks.empty(); r *= 2) {
         Mesh mesh(r);
         Check run(mesh);
+        if (r == n)
+            run.tiedRanks();
+        bool audit = (r == n || exhaustive);
         vector<Tri> more;
         int cnt = 0;
         // h at a grid point (clamped to [0,1/4]), scaled by 4*unit.
@@ -598,7 +675,9 @@ void boxes(istream &in, const Fees &h) {
                     if (z[0] <= z[1] && z[1] <= z[2])
                         more.push_back(z);
                 } else {
-                    run.corner(z, c, mask, 5 * Pscale * fee[mask & 1]);
+                    run.corner(z, c, mask, 5 * Pscale * fee[mask & 1], audit);
+                    if (audit)
+                        audited++;
                     cnt++;
                 }
             }
@@ -607,6 +686,7 @@ void boxes(istream &in, const Fees &h) {
              << more.size() << "\n";
         tasks = move(more);
     }
+    cout << audited << " corners cross-checked by direct scans\n";
     require(tasks.empty(), "incomplete");
     in >> ws;
     require(in.eof(), "unused input");
@@ -614,14 +694,16 @@ void boxes(istream &in, const Fees &h) {
 
 int main(int argc, char **argv) {
     try {
-        require(argc == 3, "expected score and weight files");
+        bool exhaustive = argc == 4 && string(argv[3]) == "--exhaustive";
+        require(argc == 3 || exhaustive,
+                "expected score and weight files and optional --exhaustive");
         ifstream score(argv[1]), weights(argv[2]);
         require(score && weights, "cannot open inputs");
         readScore(score);
         vertices();
         scalar();
         Fees fees = small();
-        boxes(weights, fees);
+        boxes(weights, fees, exhaustive);
         cout << "Verified group score for distortion <= 2.12437422673\n";
     } catch (const exception &e) {
         cerr << e.what() << "\n";

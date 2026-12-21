@@ -6,6 +6,34 @@ The [manifest](manifest.toml) enables overflow and undefined behavior checks
 with recovery disabled, and library assertions. Acceptance uses no numerical
 tolerance. All rounded quantities in the proof are explicit upper bounds.
 
+## Matching the Lean statement
+
+[Certificate.lean](../../TruthMines/MetricVoting/GroupScores/Certificate.lean)
+defines `Tables.Checks`. Take $L=\lambda$ and the remaining fields as
+below, extending all tables constantly off their domains. The positive
+part interpolant in (4) is at least the actual positive part, since $A$
+is affine on each interval and the positive part is convex. This only
+strengthens the first check, as $D(d-t)\ge0$.
+
+For `inc_Q` and `inc_net`, translating an interval to the right increases
+the integral of a nondecreasing function. The derivatives of $Q$ and
+`net K` are $X$ and $A-KX$. The latter is a convex combination of $A$
+and $A-(5/52)X$, both nondecreasing by the endpoint differences.
+At $K=5/52$ the derivative is nonpositive at 1, hence everywhere.
+This gives `net_sign` and $X\ge(52/5)A$. Integrating from $x$ to $x+t$
+and using monotonicity of $A$ gives `Q_lower`.
+
+The predicate `Boxes` allows arbitrary labels, with at most three terms.
+Order by size, break ties arbitrarily, and extend weights by zero away
+from the given finite set. Every order induced by an injective key is
+among the six tested orders. If there are fewer than three terms their
+sizes sum to one, so $u=0$. Pad to three with $s=0$, $q=z=1$, extending
+any given ordering. This leaves every original prefix mass unchanged
+and adds a nonnegative correction $wA(1)=w$ per dummy in (12). With three
+terms, the extra $h(u)$ is at most (10) by monotonicity, and it is zero
+if any $z_i<1$. Thus (13) suffices with the same weights throughout all the
+universal quantifiers in `Boxes`.
+
 ## Inputs and elementary conditions
 
 Let $n=60$, $N=4n=240$, $V=10^{10}$. [score.txt](score.txt) contains
@@ -257,7 +285,7 @@ affine. It remains to verify the strict upper inequality at grid points.
 
 ### Maximization at a size corner
 
-`Check::corner` maximizes over all orders and possible leaders. Once a
+`Check::optimized` maximizes over all orders and possible leaders. Once a
 leader's residual length and the order are fixed, the three bottom ranks
 can be maximized independently.
 
@@ -299,3 +327,25 @@ multiplicity across boxes, excluding corners of total size greater than one.
 | 1920 | 16 | 128 |
 
 No unchecked child or unused weight entry may remain.
+
+## Cross-check of the maximization
+
+The standard check also recomputes **all 46,672 terminal corners** at
+$r=60$ with `Check::direct`. It loops over every possible leader, every
+top length and every permutation, and maximizes each summand by scanning
+every rank with the literal corrected expression. It caches identical
+subproblems. Neither the prefix and suffix optimization nor the decreasing
+maximizer property is used. It must agree on the exact integer maximum.
+There are additional equality tests with zero charges and equal or zero
+sizes, including a full unit prefix for which every rank ties.
+
+To extend this comparison to every resolution, compile the same verifier
+and append `--exhaustive`. From this directory one can run
+
+```sh
+g++ -std=c++20 -O3 -fsanitize=undefined -fno-sanitize-recover=all -D_GLIBCXX_ASSERTIONS verify.cpp -o check
+./check score.txt weights.txt --exhaustive
+```
+
+This optional audit takes substantially longer than the standard run.
+Both use the same integer representations, mesh majorants and inputs.
