@@ -205,10 +205,12 @@ For every odd prime `p ≥ 3` and every remaining-hole and degree schedule `m d 
 `2 * d n ≤ m n ≤ n` eventually and `d n / Nat.clog 2 n → ∞` (covering arbitrary even or odd
 $m(n) = \lfloor n^\epsilon \rfloor$ with $d(n) = m(n) / 2$ in Definition 4.2), there exists
 `r₀ = 200 ≥ 1` such that for every integer `r ≥ r₀`, every query-degree schedule `d₀` with
-`hdd : ∀ n, d₀ n ≤ d n` and `2 ≤ d₀ n` eventually (for $d_0(n) = \lceil (\log_2 n)^r \rceil$, pass
-`fun n => min (d₀ n) (d n)`, which equals `d₀ n` for all sufficiently large `n`), and every height
-schedule `e n ≥ (69 * r * Nat.log 2 n) / 100` (covering both the published base-2 logarithm
-$r \lfloor \log_2 n \rfloor$ and natural logarithm $\lfloor r \ln n \rfloor$, since
+`hdd : ∀ n, d₀ n ≤ d n` and `2 ≤ d₀ n` eventually (for any schedule such as
+$d_0(n) = \lceil (\log_2 n)^r \rceil$ satisfying $d_0(n) \le d(n)$ eventually — e.g. when
+$d(n) = \lfloor \lfloor n^\epsilon \rfloor / 2 \rfloor$ as in Definition 4.2 — passing
+`fun n => min (d₀ n) (d n)` satisfies `hdd` everywhere and equals `d₀ n` for all sufficiently large
+`n`), and every height schedule `e n ≥ (69 * r * Nat.log 2 n) / 100` (covering both the published
+base-2 logarithm $r \lfloor \log_2 n \rfloor$ and natural logarithm $\lfloor r \ln n \rfloor$, since
 $\ln 2 > 0.6931 > 69 / 100$), for all sufficiently large `n`,
 `OmegaRestrictedWithHoles n p (m n) (d₀ n) (d n) (hdd n)` is **not** a
 `(d₀ n, e n, 1 / n^r)`-pseudo-solution of `negPHPSystem n p`. -/
