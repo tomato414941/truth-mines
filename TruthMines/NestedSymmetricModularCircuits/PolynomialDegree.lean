@@ -7,11 +7,11 @@ import TruthMines.NestedSymmetricModularCircuits.Defs
 import TruthMines.NestedSymmetricModularCircuits.BinomialPeriod
 
 /-!
-# Multiplicative `ZMod m`-Polynomial Degree Lower Bounds under Wreath-Product Symmetry
+# Multilinear `ZMod m`-Representation Degree Lower Bounds under Wreath-Product Symmetry
 
-Generalizes the classical symmetric modular polynomial degree lower bound of Barrington, Beigel,
-and Rudich (*Computational Complexity* 4:367–382, 1994) from full `Sym_n`-symmetry to arbitrary
-iterated wreath products `TreeAut ks = Sym_{k₁} ≀ ⋯ ≀ Sym_{k_h}`.
+Establishes the inductive multilinear `ZMod m`-representation degree lower bound
+`nested_symmetric_multilinear_degree_lower` under `TreeAut ks = Sym_{k₁} ≀ ⋯ ≀ Sym_{k_h}` and the
+block-scale selector `optBlockParam`, used in `DepthTwoLower.lean` and `Main.lean`.
 -/
 
 namespace TruthMines.NestedSymmetricModularCircuits
@@ -761,165 +761,6 @@ theorem nested_symmetric_multilinear_degree_lower
       change M ≤ M - 1 at hih
       omega
 
-/-- Every multivariate polynomial `F : MvPolynomial α (ZMod m)` induces a multilinear
-representation on `{0, 1}^α` of degree at most `F.totalDegree`. -/
-theorem hasMultilinearDegreeLe_evalBool {α : Type*} [Fintype α] [DecidableEq α]
-    (m : ℕ) (F : MvPolynomial α (ZMod m)) :
-    HasMultilinearDegreeLe m F.totalDegree (evalBool m F) := by
-  refine ⟨fun I => ∑ d ∈ F.support.filter (fun d => d.support = I), F.coeff d, ?_, ?_⟩
-  · intro I hI
-    refine Finset.sum_eq_zero fun d hd => ?_
-    exfalso
-    rw [Finset.mem_filter] at hd
-    have hcard : I.card ≤ d.sum (fun _ e => e) := by
-      rw [← hd.2]
-      calc
-        d.support.card = ∑ _i ∈ d.support, 1 := by simp
-        _ ≤ ∑ i ∈ d.support, d i := by
-          refine Finset.sum_le_sum fun i hi => ?_
-          have hne : d i ≠ 0 := Finsupp.mem_support_iff.mp hi
-          omega
-        _ = d.sum (fun _ e => e) := rfl
-    have hdeg : d.sum (fun _ e => e) ≤ F.totalDegree :=
-      MvPolynomial.le_totalDegree hd.1
-    omega
-  · intro x
-    unfold evalBool
-    rw [MvPolynomial.eval_eq']
-    simp_rw [Finset.sum_mul]
-    rw [← Finset.sum_fiberwise_of_maps_to
-      (g := fun d : α →₀ ℕ => d.support)
-      (t := (Finset.univ : Finset (Finset α)))
-      (fun _ _ => Finset.mem_univ _)]
-    refine Finset.sum_congr rfl fun I _ => ?_
-    refine Finset.sum_congr rfl fun d hd => ?_
-    rw [Finset.mem_filter] at hd
-    congr 1
-    rw [← Finset.prod_filter_mul_prod_filter_not Finset.univ (fun i => i ∈ d.support)]
-    have hrest : (∏ i ∈ Finset.univ.filter (fun i => i ∉ d.support), boolToZMod m (x i) ^ d i) = 1 := by
-      refine Finset.prod_eq_one fun i hi => ?_
-      have h0 : d i = 0 := Finsupp.notMem_support_iff.mp (Finset.mem_filter.mp hi).2
-      rw [h0, pow_zero]
-    rw [hrest, mul_one]
-    have hsupp : Finset.univ.filter (fun i => i ∈ d.support) = I := by
-      ext i; simp [hd.2]
-    rw [hsupp]
-    refine Finset.prod_congr rfl fun i hi => ?_
-    rw [← hd.2, Finsupp.mem_support_iff] at hi
-    cases x i
-    · simp [boolToZMod, zero_pow hi]
-    · simp [boolToZMod]
-
-/-- Restricting or negating coordinates via `g : (β → Bool) → (α → Bool)` where each output
-coordinate `g z i` depends on at most one coordinate of `z` preserves `HasMultilinearDegreeLe`. -/
-theorem hasMultilinearDegreeLe_comp_affine {α β : Type*}
-    [Fintype α] [DecidableEq α] [Fintype β] [DecidableEq β]
-    {m D : ℕ} {f : (α → Bool) → ZMod m}
-    (hf : HasMultilinearDegreeLe m D f)
-    (g : (β → Bool) → (α → Bool))
-    (hcoord : ∀ i : α, (∃ b : Bool, ∀ z, g z i = b) ∨
-      (∃ j : β, (∀ z, g z i = z j) ∨ (∀ z, g z i = !(z j)))) :
-    HasMultilinearDegreeLe m D (fun z => f (g z)) := by
-  obtain ⟨c, hc_deg, hc_ev⟩ := hf
-  have hterm : ∀ I : Finset α, c I ≠ 0 →
-      HasMultilinearDegreeLe m D (fun z : β → Bool => ∏ i ∈ I, boolToZMod m (g z i)) := by
-    intro I hI_ne
-    have hI_le : I.card ≤ D := by
-      by_contra hgt
-      exact hI_ne (hc_deg I (lt_of_not_ge hgt))
-    choose optJ hoptJ using fun i : α =>
-      show ∃ o : Option β, ∀ z₁ z₂ : β → Bool, (∀ j, o = some j → z₁ j = z₂ j) → g z₁ i = g z₂ i by
-        rcases hcoord i with ⟨b, hb⟩ | ⟨j, hj | hj⟩
-        · exact ⟨none, fun z₁ z₂ _ => by rw [hb z₁, hb z₂]⟩
-        · exact ⟨some j, fun z₁ z₂ hz => by rw [hj z₁, hj z₂, hz j rfl]⟩
-        · exact ⟨some j, fun z₁ z₂ hz => by rw [hj z₁, hj z₂, hz j rfl]⟩
-    let H : Finset β := (I.biUnion fun i => match optJ i with | none => ∅ | some j => {j})
-    have hH_card : H.card ≤ D := by
-      calc
-        H.card ≤ ∑ i ∈ I, (match optJ i with | none => (∅ : Finset β) | some j => {j}).card :=
-          Finset.card_biUnion_le
-        _ ≤ ∑ _i ∈ I, 1 := by
-          refine Finset.sum_le_sum fun i _ => ?_
-          cases optJ i <;> simp
-        _ = I.card := by simp
-        _ ≤ D := hI_le
-    have hfactor : ∀ z : β → Bool,
-        (∏ i ∈ I, boolToZMod m (g z i)) =
-          (∏ i ∈ I.filter (fun i => optJ i = none), boolToZMod m (g (fun _ => false) i)) *
-          ∏ j ∈ H, (∏ i ∈ I.filter (fun i => optJ i = some j),
-            boolToZMod m (g (fun k => if k = j then z j else false) i)) := by
-      intro z
-      rw [← Finset.prod_filter_mul_prod_filter_not I (fun i => optJ i = none)]
-      congr 1
-      · refine Finset.prod_congr rfl fun i hi => ?_
-        have hnone : optJ i = none := (Finset.mem_filter.mp hi).2
-        rw [hoptJ i z (fun _ => false) (fun j hj => by rw [hnone] at hj; cases hj)]
-      · have hbij_prod :
-            (∏ i ∈ I.filter (fun i => ¬ optJ i = none), boolToZMod m (g z i)) =
-            ∏ j ∈ H, ∏ i ∈ I.filter (fun i => optJ i = some j), boolToZMod m (g z i) := by
-          rw [← Finset.prod_biUnion]
-          · refine Finset.prod_congr ?_ (fun _ _ => rfl)
-            ext i
-            simp only [Finset.mem_filter, Finset.mem_biUnion, H]
-            constructor
-            · rintro ⟨hiI, hne⟩
-              cases ho : optJ i with
-              | none => exact absurd ho hne
-              | some j =>
-                refine ⟨j, ?_, hiI, rfl⟩
-                exact ⟨i, hiI, by simp [ho]⟩
-            · rintro ⟨j, _, hiI, ho⟩
-              exact ⟨hiI, by simp [ho]⟩
-          · intro j₁ _ j₂ _ hne
-            change Disjoint (I.filter fun i => optJ i = some j₁) (I.filter fun i => optJ i = some j₂)
-            rw [Finset.disjoint_left]
-            intro i hi₁ hi₂
-            rw [Finset.mem_filter] at hi₁ hi₂
-            have := hi₁.2.symm.trans hi₂.2
-            exact hne (Option.some.inj this)
-        rw [hbij_prod]
-        refine Finset.prod_congr rfl fun j _ => ?_
-        refine Finset.prod_congr rfl fun i hi => ?_
-        have hsome : optJ i = some j := (Finset.mem_filter.mp hi).2
-        rw [hoptJ i z (fun k => if k = j then z j else false) (fun k hk => by
-          have : j = k := Option.some.inj (hsome.symm.trans hk)
-          subst this; simp)]
-    have hsub :
-        HasMultilinearDegreeLe m D
-          (fun z : β → Bool =>
-            (∏ i ∈ I.filter (fun i => optJ i = none), boolToZMod m (g (fun _ => false) i)) *
-            ∏ j ∈ H, (∏ i ∈ I.filter (fun i => optJ i = some j),
-              boolToZMod m (g (fun k => if k = j then z j else false) i))) :=
-      hasMultilinearDegreeLe_smul _
-        (hasMultilinearDegreeLe_prod_coords m H hH_card
-          (fun j b => ∏ i ∈ I.filter (fun i => optJ i = some j),
-            boolToZMod m (g (fun k => if k = j then b else false) i)))
-    obtain ⟨c', hc'_deg, hc'_ev⟩ := hsub
-    exact ⟨c', hc'_deg, fun z => (hfactor z).trans (hc'_ev z)⟩
-  have hsum :
-      HasMultilinearDegreeLe m D
-        (fun z : β → Bool => ∑ I : Finset α, c I * ∏ i ∈ I, boolToZMod m (g z i)) := by
-    refine hasMultilinearDegreeLe_sum Finset.univ _ fun I _ => ?_
-    by_cases hI : c I = 0
-    · simp only [hI, zero_mul]
-      exact hasMultilinearDegreeLe_const m D 0
-    · exact hasMultilinearDegreeLe_smul (c I) (hterm I hI)
-  obtain ⟨c_out, hc_out_deg, hc_out_ev⟩ := hsum
-  exact ⟨c_out, hc_out_deg, fun z => (hc_ev (g z)).trans (hc_out_ev z)⟩
-
-/-- Multiplicative `ZMod m`-polynomial degree lower bound for `boolAnd` under nested
-wreath-product symmetry `TreeAut ks`. -/
-theorem nested_symmetric_zmod_poly_degree_lower
-    {m : ℕ} (hm : 2 ≤ m)
-    (ks ss : List ℕ) (F : MvPolynomial (TreeLeaf ks) (ZMod m))
-    (hlen : ks.length = ss.length)
-    (hper : ∀ p ∈ List.zip ks ss, binomialModPeriod m p.2 ≤ p.1)
-    (hinv : IsBoolInvariant (TreeAut ks) (evalBool m F))
-    (hrep : WeaklyRepresents m (evalBool m F) boolAnd) :
-    (ss.map (· + 1)).prod ≤ F.totalDegree :=
-  nested_symmetric_multilinear_degree_lower hm ks ss F.totalDegree (evalBool m F)
-    hlen hper hinv hrep (hasMultilinearDegreeLe_evalBool m F)
-
 /-- Optimal per-block parameter `s = max { s ≤ k | m * s^r ≤ k }`. -/
 def optBlockParam (m r k : ℕ) : ℕ :=
   Nat.findGreatest (fun s => m * s ^ r ≤ k) k
@@ -959,33 +800,5 @@ theorem boolOr_comp_not {α : Type*} [Fintype α] (x : α → Bool) :
       · exact absurd ⟨i, hxi⟩ hno
       · rfl
     simp [boolOr, boolAnd, hx, hex]
-
-/-- Multiplicative `ZMod m`-polynomial degree lower bound for `boolOr` under nested
-wreath-product symmetry `TreeAut ks`. -/
-theorem nested_symmetric_zmod_poly_or_degree_lower
-    {m : ℕ} (hm : 2 ≤ m)
-    (ks ss : List ℕ) (F : MvPolynomial (TreeLeaf ks) (ZMod m))
-    (hlen : ks.length = ss.length)
-    (hper : ∀ p ∈ List.zip ks ss, binomialModPeriod m p.2 ≤ p.1)
-    (hinv : IsBoolInvariant (TreeAut ks) (evalBool m F))
-    (hrep : WeaklyRepresents m (evalBool m F) boolOr) :
-    (ss.map (· + 1)).prod ≤ F.totalDegree := by
-  let g : (TreeLeaf ks → Bool) → ZMod m := fun x => evalBool m F (fun i => !(x i))
-  have hg_inv : IsBoolInvariant (TreeAut ks) g := by
-    intro π hπ x
-    exact hinv π hπ (fun i => !(x i))
-  have hg_rep : WeaklyRepresents m g boolAnd := by
-    intro x y hxy
-    apply hrep
-    rw [boolOr_comp_not, boolOr_comp_not]
-    intro heq
-    exact hxy (Bool.not_inj heq)
-  have hg_deg : HasMultilinearDegreeLe m F.totalDegree g :=
-    hasMultilinearDegreeLe_comp_affine (hasMultilinearDegreeLe_evalBool m F)
-      (fun x i => !(x i))
-      (fun i => Or.inr ⟨i, Or.inr fun _ => rfl⟩)
-  exact nested_symmetric_multilinear_degree_lower hm ks ss F.totalDegree g
-    hlen hper hg_inv hg_rep hg_deg
-
 
 end TruthMines.NestedSymmetricModularCircuits

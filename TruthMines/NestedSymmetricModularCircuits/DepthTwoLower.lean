@@ -5,11 +5,11 @@ import TruthMines.NestedSymmetricModularCircuits.BinomialPeriod
 import TruthMines.NestedSymmetricModularCircuits.PolynomialDegree
 
 /-!
-# Exponential Lower Bounds for Depth-2 Nested Block-Symmetric `MOD_m`-Circuits
+# Gate-Count Lower Bounds for Depth-2 Nested Block-Symmetric `MOD_m`-Circuits
 
-Establishes exponential gate-count (and hence total size) lower bounds for general rooted DAG
-`MOD_m`-circuits of depth at most `2` invariant under `TreeAut (k₁ :: ks)` (without assuming
-circuit rigidity), for `boolAnd` and `boolOr`.
+Establishes gate-count (and hence total size) lower bounds `(k₁.choose (s₁ + 1))^{∏_{j=2}^h (s_j + 1)}`
+for general rooted DAG `MOD_m`-circuits of depth at most `2` invariant under `TreeAut (k₁ :: ks)`
+(without assuming circuit rigidity), for `boolAnd` and `boolOr`.
 -/
 
 namespace TruthMines.NestedSymmetricModularCircuits
@@ -920,7 +920,7 @@ private theorem blockOrbitCount_period {k₁ m s₁ : ℕ}
     simpa using h
   simp only [Nat.cast_mul, hch1, hch2]
 
-/-! ### Block 3: Depth-2 root sum decomposition and exponential gate lower bound -/
+/-! ### Block 3: Depth-2 root sum decomposition and combinatorial gate lower bound -/
 
 theorem ModCircuit.IsCircuitAut.evalGate_eq {α : Type*} [Fintype α] [DecidableEq α]
     {m : ℕ} {C : ModCircuit α m} {π : Equiv.Perm α} {σ : Equiv.Perm C.Gate}

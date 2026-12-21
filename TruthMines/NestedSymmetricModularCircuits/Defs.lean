@@ -1,8 +1,5 @@
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Group.Subgroup.Basic
-import Mathlib.Algebra.MvPolynomial.Basic
-import Mathlib.Algebra.MvPolynomial.Degrees
-import Mathlib.Algebra.MvPolynomial.Eval
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Prod
@@ -14,10 +11,9 @@ import Mathlib.GroupTheory.Perm.Basic
 
 Core definitions for symmetric rooted trees `T_n^k`, their leaf automorphism groups
 `TreeAut ks` (iterated wreath products `Sym_{k₁} ≀ ⋯ ≀ Sym_{k_h}`), target Boolean functions
-(`boolAnd`, `boolOr`), weak representation by multivariate polynomials over
-`ZMod m`, and rooted DAG modular counting circuits `ModCircuit α m` following Benedikt Pago,
-*Optimal Lower Bounds for Symmetric Modular Circuits*, ICALP 2026, LIPIcs Vol. 374,
-pp. 187:1–187:20 (`arXiv:2604.04760v2`, Sections 2.1–2.2).
+(`boolAnd`, `boolOr`), weak representation over `ZMod m`, and rooted DAG modular counting circuits
+`ModCircuit α m` following Benedikt Pago, *Optimal Lower Bounds for Symmetric Modular Circuits*,
+ICALP 2026, LIPIcs Vol. 374, pp. 187:1–187:20 (`arXiv:2604.04760v2`, Sections 2.1–2.2).
 -/
 
 namespace TruthMines.NestedSymmetricModularCircuits
@@ -129,11 +125,6 @@ def boolOr {α : Type*} [Fintype α] (x : α → Bool) : Bool :=
 /-- Embedding `{false, true} → ZMod m` sending `false ↦ 0` and `true ↦ 1`. -/
 def boolToZMod (m : ℕ) (b : Bool) : ZMod m :=
   if b then 1 else 0
-
-/-- Evaluation of a multivariate polynomial `F : MvPolynomial α (ZMod m)` on `{0, 1}^α`. -/
-noncomputable def evalBool {α : Type*} (m : ℕ)
-    (F : MvPolynomial α (ZMod m)) (x : α → Bool) : ZMod m :=
-  MvPolynomial.eval (fun i => boolToZMod m (x i)) F
 
 /-- A function `f : (α → Bool) → β` is `Γ`-invariant on Boolean inputs if `f (x ∘ π) = f x`
 for every `π ∈ Γ` and `x : α → Bool`. -/

@@ -34,10 +34,6 @@ theorem binomialModPeriod_pos {m : ℕ} (hm : 0 < m) (s : ℕ) : 0 < binomialMod
   exact Nat.pow_pos (Nat.Prime.pos (Nat.prime_of_mem_primeFactors hp))
 
 @[simp]
-theorem binomialModPeriod_one (m : ℕ) : binomialModPeriod m 1 = m := by
-  simp [binomialModPeriod]
-
-@[simp]
 theorem cast_binomialModPeriod (m s : ℕ) : (binomialModPeriod m s : ZMod m) = 0 := by
   rw [ZMod.natCast_eq_zero_iff]
   exact dvd_binomialModPeriod m s
