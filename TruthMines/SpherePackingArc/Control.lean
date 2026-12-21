@@ -62,11 +62,15 @@ private lemma bound_mem (X : ι → E) (m : ℕ) :
   exact (crude X ht hu).trans (mul_le_mul_of_nonneg_left
     (le_mul_of_one_le_left hs (le_add_of_nonneg_right (by positivity))) (Nat.cast_nonneg _))
 
-lemma control_le (X : ι → E) (m : ℕ) : control X m ≤ max 1 (Fintype.card ι : ℝ) :=
-  csSup_le ⟨1, Set.mem_insert _ _⟩ (bound_mem X m)
+/-- The intrinsic normalization lies in the stated finite range even
+for a family with repetitions or an empty index type. -/
+lemma control_mem (X : ι → E) (m : ℕ) :
+    control X m ∈ Set.Icc 1 (max 1 (Fintype.card ι : ℝ)) :=
+  ⟨le_csSup ⟨_, bound_mem X m⟩ (Set.mem_insert _ _),
+    csSup_le ⟨1, Set.mem_insert _ _⟩ (bound_mem X m)⟩
 
 lemma one_le_control (X : ι → E) (m : ℕ) : 1 ≤ control X m :=
-  le_csSup ⟨_, bound_mem X m⟩ (Set.mem_insert _ _)
+  (control_mem X m).1
 
 lemma control_pos (X : ι → E) (m : ℕ) : 0 < control X m :=
   zero_lt_one.trans_le (one_le_control X m)
