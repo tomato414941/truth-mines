@@ -17,3 +17,7 @@ The operator identities follow almost everywhere from the pointwise multiplier. 
 ### Classical context
 
 [Jørgensen and Ólafsson, Corollary 3.7(1),(3)](https://arxiv.org/pdf/funct-an/9707001#page=8) treats the contractive holomorphic semigroup and its unitary boundary in reflection-positive representation theory. [Teschl, §5.1, Theorem 5.1](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=135) gives the spectral unitary evolution. Here the starting input is a *discrete*, possibly non-injective positive transfer. The target is its one-parameter spectral continuation, not the general Lie-group extension theorem.
+
+## Endpoint checks
+
+For the unit point mass at zero the entire family is zero; the boundary is a unitary group on the zero Hilbert space, not on the original one-dimensional space. At the opposite extreme, consider a probability measure with positive atoms at every `λₙ = exp(−n)` (n ≥ 1) and none at zero. The support projection is the identity. For any fixed positive real time s, unit vectors supported on the successive atoms have displacement `1 − exp(−sn) → 1`, so the distance from the identity in operator norm is one, however small s is. This explains why the closed-half-plane conclusion is strong, not norm, continuity. The point λ = 1 is unaffected in both Euclidean and boundary time.

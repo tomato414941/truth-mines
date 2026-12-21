@@ -69,6 +69,15 @@ theorem continuous_kernel_time (t : unitInterval) : Continuous (fun z => kernel 
   · simp only [kernel, ite_eq_right h]
     fun_prop
 
+/-- A Mathlib Hölder multiplier formed from a bounded measurable representative acts by
+pointwise multiplication almost everywhere. Used for both the powers and their derivatives. -/
+theorem holder_toLp_ae (ν : Measure unitInterval) {g : unitInterval → ℂ} (hg : MemLp g ∞ ν)
+    (f : Lp ℂ 2 ν) :
+    (ContinuousLinearMap.mul ℂ ℂ).holderL ν ∞ 2 2 (hg.toLp g) f =ᵐ[ν] fun t => g t * f t := by
+  filter_upwards [(ContinuousLinearMap.mul ℂ ℂ).coeFn_holder (r := 2) (hg.toLp g) f,
+    hg.coeFn_toLp] with t hm ht
+  exact hm.trans (congrArg (· * f t) ht)
+
 /-- Bounded measurable multipliers, unlike continuous tests on the closed interval,
 accommodate oscillatory boundary values as λ tends to zero. -/
 theorem kernelMemLp (ν : Measure unitInterval) [IsFiniteMeasure ν] (z : ℂ) (hz : z ∈ closedHalf) :
@@ -88,8 +97,6 @@ def power (ν : Measure unitInterval) [IsFiniteMeasure ν] (z : ℂ) :
 theorem power_ae (ν : Measure unitInterval) [IsFiniteMeasure ν] {z : ℂ} (hz : z ∈ closedHalf)
     (f : Lp ℂ 2 ν) : power ν z f =ᵐ[ν] fun t => kernel z t * f t := by
   rw [power, dite_eq_left hz]
-  filter_upwards [(ContinuousLinearMap.mul ℂ ℂ).coeFn_holder (r := 2)
-    ((kernelMemLp ν z hz).toLp (kernel z)) f, (kernelMemLp ν z hz).coeFn_toLp] with t hm hg
-  exact hm.trans (congrArg (· * f t) hg)
+  exact holder_toLp_ae ν (kernelMemLp ν z hz) f
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.ComplexTime
