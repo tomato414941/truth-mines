@@ -13,8 +13,8 @@ public import TruthMines.YangMills4DPlaquetteCorrelationLength.FreeMaxwellPlaque
 Establishes the exact Lie-algebraic exponential chart and non-asymptotic plaquette linearization
 estimates used on good tiles in the 4D `SU(N)` weak-coupling Gaussian comparison:
 
-1. **Determinant-`1` `𝔰𝔲(N)` Exponential Map** (`suGenerator`, `det_unitaryExp_eq_one_of_trace_eq_zero`,
-   `sunExp`):
+1. **Determinant-`1` `𝔰𝔲(N)` Exponential Map** (`trace_hermitianBasis`,
+   `det_unitaryExp_eq_one_of_trace_eq_zero`, `sunExp`):
    Every traceless Hermitian `B ∈ M_N(ℂ)` generates a smooth curve `sunExp B hB htr t : SUN N`.
 2. **Single-Link First- and Second-Order Unitary Exponential Remainder Bounds**
    (`hsNormSq_unitaryExp_sub_one_le`, `hsNormSq_unitaryExp_sub_one_sub_linear_le`):
@@ -26,9 +26,6 @@ estimates used on good tiles in the 4D `SU(N)` weak-coupling Gaussian comparison
    For any four Hermitian link coordinates `X₁, X₂, X₃, X₄ ∈ M_N(ℂ)` and any `β > 0`,
    `U_p = exp(i X₁ / √β) exp(i X₂ / √β) exp(-i X₃ / √β) exp(-i X₄ / √β)` satisfies
    `hsNormSq ((√β : ℂ) • (U_p - 1) - I • (X₁ + X₂ - X₃ - X₄)) ≤ (6 / β) * (∑ j, hsNormSq X_j)²`.
-4. **Fourth-Order Trace Defect Quadratic Expansion**
-   (`abs_unitaryExp_plaquetteDefect_sub_quadratic_le`):
-   `|(1 - Re Tr(exp(i s F)) / N) - (s² / (2 N)) hsNormSq F| ≤ (s⁴ / (24 N)) (hsNormSq F)²`.
 -/
 
 @[expose] public section
@@ -40,13 +37,7 @@ namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 open MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
 
-/-! ## Section 1: `𝔰𝔲(N)` Generators and Determinant-`1` Exponential Map -/
-
-/-- Traceless Hermitian generator `T_α = E_α - (Tr(E_α) / N) I_N` of `𝔰𝔲(N)` built from the
-orthonormal `N × N` Hermitian basis `TruthMines.Core.hermitianBasis N`. -/
-noncomputable def suGenerator (N : ℕ) (α : Fin N × Fin N) : Matrix (Fin N) (Fin N) ℂ :=
-  TruthMines.Core.hermitianBasis N α -
-    ((TruthMines.Core.hermitianBasis N α).trace / (N : ℂ)) • (1 : Matrix (Fin N) (Fin N) ℂ)
+/-! ## Section 1: Hermitian Basis Trace and Determinant-`1` Exponential Map -/
 
 theorem trace_hermitianBasis (N : ℕ) (α : Fin N × Fin N) :
     (TruthMines.Core.hermitianBasis N α).trace = if α.1 = α.2 then 1 else 0 := by
@@ -72,21 +63,6 @@ theorem trace_hermitianBasis (N : ℕ) (α : Fin N × Fin N) :
       have h2 : (1 : Matrix (Fin N) (Fin N) ℂ) i j = 0 :=
         Matrix.one_apply_ne (Ne.symm (ne_of_lt hgt))
       simp [h, hdiag, hlt, h1, h2]
-
-theorem suGenerator_isHermitian (N : ℕ) (α : Fin N × Fin N) :
-    (suGenerator N α).IsHermitian := by
-  unfold suGenerator
-  rw [Matrix.IsHermitian, Matrix.conjTranspose_sub,
-    (TruthMines.Core.hermitianBasis_isHermitian N α).eq,
-    Matrix.conjTranspose_smul, Matrix.conjTranspose_one, trace_hermitianBasis]
-  split_ifs <;> simp
-
-theorem suGenerator_trace_eq_zero {N : ℕ} (hN : 1 ≤ N) (α : Fin N × Fin N) :
-    (suGenerator N α).trace = 0 := by
-  unfold suGenerator
-  rw [Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
-  have hNc : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  rw [div_mul_cancel₀ _ hNc, sub_self]
 
 /-- For every Hermitian matrix `B` with `Tr(B) = 0`, `exp(t i B)` has determinant `1` and thus
 lies in `SU(N)`. -/
@@ -582,46 +558,6 @@ private theorem unitaryExp_trace_taylor_nonneg {N : ℕ}
           (TruthMines.Core.unitaryExp F s).trace.re - (N : ℝ) +
             (TruthMines.Core.hsNormSq F / 2) * s ^ 2 := by ring
     rwa [hrew0] at h0_fine
-
-/-- **Non-Asymptotic Fourth-Order Quadratic Expansion of `SU(N)` Exponential Plaquette Defect**:
-For every `N ≥ 1`, every Hermitian `F ∈ M_N(ℂ)`, and every `s ∈ ℝ`,
-`|(1 - Re Tr(exp(i s F)) / N) - (s² / (2 N)) hsNormSq F| ≤ (s⁴ / (24 N)) (hsNormSq F)²`. -/
-theorem abs_unitaryExp_plaquetteDefect_sub_quadratic_le
-    {N : ℕ} (hN : 1 ≤ N) {F : Matrix (Fin N) (Fin N) ℂ} (hF : F.IsHermitian) (s : ℝ) :
-    |(1 - ((TruthMines.Core.unitaryExp F s).trace.re) / (N : ℝ)) -
-        (s ^ 2 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq F| ≤
-      (s ^ 4 / (24 * (N : ℝ))) * (TruthMines.Core.hsNormSq F) ^ 2 := by
-  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
-  have hNr_ne : (N : ℝ) ≠ 0 := ne_of_gt hNr_pos
-  have htr_bd :
-      |((TruthMines.Core.unitaryExp F s).trace.re) - (N : ℝ) +
-          (TruthMines.Core.hsNormSq F / 2) * s ^ 2| ≤
-        ((TruthMines.Core.hsNormSq F) ^ 2 / 24) * s ^ 4 := by
-    by_cases hs : 0 ≤ s
-    · exact (unitaryExp_trace_taylor_nonneg hF hs).2.2
-    · have hns : 0 ≤ -s := by linarith
-      have hnegF : (-F).IsHermitian := by
-        rw [Matrix.IsHermitian, Matrix.conjTranspose_neg, hF.eq]
-      have hexp_eq : TruthMines.Core.unitaryExp F s = TruthMines.Core.unitaryExp (-F) (-s) := by
-        unfold TruthMines.Core.unitaryExp
-        have harg : s • (Complex.I • F) = (-s) • (Complex.I • (-F)) := by
-          rw [smul_neg, neg_smul, smul_neg, neg_neg]
-        rw [harg]
-      have h := (unitaryExp_trace_taylor_nonneg hnegF hns).2.2
-      rw [← hexp_eq, hsNormSq_neg] at h
-      simpa [even_two.neg_pow, (by decide : Even 4).neg_pow] using h
-  have halg :
-      (1 - ((TruthMines.Core.unitaryExp F s).trace.re) / (N : ℝ)) -
-          (s ^ 2 / (2 * (N : ℝ))) * TruthMines.Core.hsNormSq F =
-        -((((TruthMines.Core.unitaryExp F s).trace.re) - (N : ℝ) +
-            (TruthMines.Core.hsNormSq F / 2) * s ^ 2) / (N : ℝ)) := by
-    field_simp [hNr_ne]; ring
-  rw [halg, abs_neg, abs_div, abs_of_pos hNr_pos]
-  calc |((TruthMines.Core.unitaryExp F s).trace.re) - (N : ℝ) +
-          (TruthMines.Core.hsNormSq F / 2) * s ^ 2| / (N : ℝ)
-      ≤ (((TruthMines.Core.hsNormSq F) ^ 2 / 24) * s ^ 4) / (N : ℝ) :=
-        div_le_div_of_nonneg_right htr_bd (le_of_lt hNr_pos)
-    _ = (s ^ 4 / (24 * (N : ℝ))) * (TruthMines.Core.hsNormSq F) ^ 2 := by ring
 
 /-! ## Section 3: Single-Link and Four-Link Plaquette Product Linearization -/
 

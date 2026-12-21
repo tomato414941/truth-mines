@@ -1,27 +1,21 @@
 module
 
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.PlaquetteIncidence
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.TimeShiftAndZeroSlice
 
 /-!
-# All-`β` 4D `SU(N)` Connected Slice-Correlator OS Hankel Positivity, Variance Ceiling & Log-Convexity
+# All-`β` 4D `SU(N)` Connected Slice-Correlator OS Positivity, Variance Ceiling & Two-Point Cauchy–Schwarz
 
 Establishes across **all couplings `β ∈ ℝ`** and all `N` on even-time 4D periodic tori `L 0 = 2 * M`:
-- **Connected Slice-Correlator OS Hankel Matrix Positivity**
-  (`sliceConnectedCorrelator_hankel_sampled_complex_nonneg`,
-  `sliceConnectedCorrelator_hankel_complex_nonneg`, `sliceConnectedCorrelator_hankel_real_nonneg`):
-  `0 ≤ (∑ i, ∑ j, star (c i) * c j * (C_O(τ i + τ j) : ℂ)).re` for all `K : ℕ`, time samples
-  `τ : Fin (K + 1) → ℕ` with `∀ j, τ j ≤ M`, and `c : Fin (K + 1) → ℂ`;
 - **Uniform Zero-Time Gibbs Variance Ceiling & Even-Time Spectral Positivity**
   (`abs_sliceConnectedCorrelator_le_zero`, `sliceConnectedCorrelator_even_nonneg`):
   `|C_O(τ)| ≤ C_O(0)` for all `τ : ℕ`, and `0 ≤ C_O(2t) ≤ C_O(0)` for all `t ≤ M`;
-- **Two-Point Hankel Cauchy–Schwarz & Three-Point Log-Convexity**
-  (`sliceConnectedCorrelator_hankel_cauchy_schwarz`, `sliceConnectedCorrelator_even_logConvex`):
-  `C_O(a + b)² ≤ C_O(2a) * C_O(2b)` (`a, b ≤ M`) and `C_O(2t)² ≤ C_O(2(t - 1)) * C_O(2(t + 1))`;
-- **Gauge-Invariant Single-Plane and Cubic-Rotation-Symmetric Zero-Slice Spatial Plaquette Witnesses**
-  (`zeroSliceSpatialPlaquette`, `zeroSliceCubicScalarPlaquette`,
-  `zeroSliceCubicScalarPlaquette_pullSpatialPerm`,
-  `sliceConnectedCorrelator_zeroSliceCubicScalarPlaquette_spatialPerm`).
+- **Two-Point Site-Reflection Hankel Cauchy–Schwarz**
+  (`sliceConnectedCorrelator_hankel_cauchy_schwarz`):
+  `C_O(a + b)² ≤ C_O(2a) * C_O(2b)` for `a, b ≤ M`;
+- **Gauge-Invariant Zero-Slice Spatial `(1, 2)`-Plaquette Observable**
+  (`zeroSliceSpatialPlaquette`, `continuous_zeroSliceSpatialPlaquette`,
+  `zeroSliceSpatialPlaquette_gaugeTransform`,
+  `isZeroSliceSpatialObservable_zeroSliceSpatialPlaquette`).
 -/
 
 @[expose] public section
@@ -79,108 +73,6 @@ private theorem wilsonExpectationC_reflect_shifted_eq_correlator {N : ℕ}
       timeShiftConfig (((i + j : ℕ) : ZMod (L 0))) U := by
     rw [timeShiftConfig_add, Nat.cast_add]
   rw [h1, h2]
-
-/-- **All-`β` Sampled Connected Slice-Correlator OS Hankel Matrix Positivity (Complex Form)**:
-For every continuous zero-slice spatial observable `O` on an even-time 4D torus `L 0 = 2 * M`,
-every order `K : ℕ`, every time-sample family `τ : Fin (K + 1) → ℕ` with `∀ j, τ j ≤ M`, and every
-weight vector `c : Fin (K + 1) → ℂ`,
-`0 ≤ (∑ i, ∑ j, star (c i) * c j * (sliceConnectedCorrelator N L β O (τ i + τ j) : ℂ)).re`
-and the imaginary part vanishes. -/
-theorem sliceConnectedCorrelator_hankel_sampled_complex_nonneg {N : ℕ}
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
-    (β : ℝ) {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)
-    (hO_cont : Continuous O) {K : ℕ} (τ : Fin (K + 1) → ℕ) (hτM : ∀ j, τ j ≤ M)
-    (c : Fin (K + 1) → ℂ) :
-    (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-        star (c i) * c j * (sliceConnectedCorrelator N L β O (τ i + τ j) : ℂ)).im = 0 ∧
-      0 ≤ (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-        star (c i) * c j * (sliceConnectedCorrelator N L β O (τ i + τ j) : ℂ)).re := by
-  let Otilde : GaugeConfig N L → ℝ := fun U => O U - wilsonExpectation N L β O
-  have hOtilde : IsZeroSliceSpatialObservable Otilde := hO.sub_const _
-  have hOtilde_cont : Continuous Otilde := hO_cont.sub continuous_const
-  let F : GaugeConfig N L → ℂ := fun U =>
-    ∑ j : Fin (K + 1), c j * ((Otilde (timeShiftConfig (τ j : ZMod (L 0)) U) : ℝ) : ℂ)
-  have hF_cont : Continuous F := by
-    refine continuous_finsetSum _ fun j _ => ?_
-    exact continuous_const.mul
-      (Complex.continuous_ofReal.comp (hOtilde_cont.comp (continuous_timeShiftConfig _)))
-  have hF_supp : ∀ U₁ U₂ : GaugeConfig N L,
-      (∀ e : Link4D L, IsClosedPosHalfLink M e → U₁ e = U₂ e) → F U₁ = F U₂ := by
-    intro U₁ U₂ heq
-    refine Finset.sum_congr rfl fun j _ => ?_
-    rw [hOtilde.shifted_congr_closedPosHalf heven (hτM j) heq]
-  have hRP := wilsonExpectationC_siteReflect_pos heven β hF_cont hF_supp
-  have hexpand :
-      wilsonExpectationC N L β (fun U => star (F (siteReflectConfig U)) * F U) =
-        ∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-          star (c i) * c j * (sliceConnectedCorrelator N L β O (τ i + τ j) : ℂ) := by
-    have hpt : (fun U : GaugeConfig N L => star (F (siteReflectConfig U)) * F U) =
-        fun U => ∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-          (star (c i) * c j) *
-            (((Otilde (timeShiftConfig (τ i : ZMod (L 0)) (siteReflectConfig U)) : ℝ) : ℂ) *
-              ((Otilde (timeShiftConfig (τ j : ZMod (L 0)) U) : ℝ) : ℂ)) := by
-      funext U
-      dsimp only [F]
-      rw [star_sum, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun j _ => ?_
-      rw [star_mul', Complex.star_def, Complex.conj_ofReal, ← Complex.star_def]
-      ring
-    rw [hpt, wilsonExpectationC_finsetSum]
-    · refine Finset.sum_congr rfl fun i _ => ?_
-      rw [wilsonExpectationC_finsetSum]
-      · refine Finset.sum_congr rfl fun j _ => ?_
-        rw [wilsonExpectationC_const_mul,
-          wilsonExpectationC_reflect_shifted_eq_correlator heven β hO (τ i) (τ j)]
-      · intro j _
-        exact continuous_const.mul
-          ((Complex.continuous_ofReal.comp
-              (hOtilde_cont.comp ((continuous_timeShiftConfig _).comp continuous_siteReflectConfig))).mul
-            (Complex.continuous_ofReal.comp (hOtilde_cont.comp (continuous_timeShiftConfig _))))
-    · intro i _
-      refine continuous_finsetSum _ fun j _ => ?_
-      exact continuous_const.mul
-        ((Complex.continuous_ofReal.comp
-            (hOtilde_cont.comp ((continuous_timeShiftConfig _).comp continuous_siteReflectConfig))).mul
-          (Complex.continuous_ofReal.comp (hOtilde_cont.comp (continuous_timeShiftConfig _))))
-  rwa [hexpand] at hRP
-
-/-- **All-`β` Connected Slice-Correlator OS Hankel Matrix Positivity (Complex Form)**:
-For every continuous zero-slice spatial observable `O` on an even-time 4D torus `L 0 = 2 * M`,
-every horizon `K ≤ M`, and every `c : Fin (K + 1) → ℂ`,
-`0 ≤ (∑ i, ∑ j, star (c i) * c j * (sliceConnectedCorrelator N L β O (i + j) : ℂ)).re`
-and the imaginary part vanishes. -/
-theorem sliceConnectedCorrelator_hankel_complex_nonneg {N : ℕ}
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
-    (β : ℝ) {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)
-    (hO_cont : Continuous O) {K : ℕ} (hKM : K ≤ M) (c : Fin (K + 1) → ℂ) :
-    (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-        star (c i) * c j * (sliceConnectedCorrelator N L β O (i.1 + j.1) : ℂ)).im = 0 ∧
-      0 ≤ (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-        star (c i) * c j * (sliceConnectedCorrelator N L β O (i.1 + j.1) : ℂ)).re :=
-  sliceConnectedCorrelator_hankel_sampled_complex_nonneg heven β hO hO_cont
-    (fun j => j.1) (fun j => le_trans (Nat.le_of_lt_succ j.2) hKM) c
-
-/-- **All-`β` Connected Slice-Correlator OS Hankel Matrix Positivity (Real Form)**:
-`0 ≤ ∑ i, ∑ j, w i * w j * sliceConnectedCorrelator N L β O (i + j)` for all `w : Fin (K + 1) → ℝ`. -/
-theorem sliceConnectedCorrelator_hankel_real_nonneg {N : ℕ}
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
-    (β : ℝ) {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)
-    (hO_cont : Continuous O) {K : ℕ} (hKM : K ≤ M) (w : Fin (K + 1) → ℝ) :
-    0 ≤ ∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-      w i * w j * sliceConnectedCorrelator N L β O (i.1 + j.1) := by
-  have hC := (sliceConnectedCorrelator_hankel_complex_nonneg heven β hO hO_cont hKM
-    (fun i => (w i : ℂ))).2
-  have hcast :
-      (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-        star ((w i : ℂ)) * (w j : ℂ) *
-          (sliceConnectedCorrelator N L β O (i.1 + j.1) : ℂ)).re =
-      ∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-        w i * w j * sliceConnectedCorrelator N L β O (i.1 + j.1) := by
-    simp only [Complex.star_def, Complex.conj_ofReal]
-    norm_cast
-  rwa [hcast] at hC
 
 /-- **Uniform Zero-Time Gibbs Variance Ceiling**:
 On **every** finite 4D periodic torus `L` and at **every** coupling `β ∈ ℝ` and lag `τ : ℕ`,
@@ -348,20 +240,7 @@ theorem sliceConnectedCorrelator_even_nonneg {N : ℕ}
     show t + t = 2 * t by omega, Complex.ofReal_re] at hRP
   exact ⟨hRP, le_trans (le_abs_self _) (abs_sliceConnectedCorrelator_le_zero β hO_cont (2 * t))⟩
 
-/-- **Three-Point OS Log-Convexity of 4D `SU(N)` Connected Slice Correlators**:
-`C_O(2t)² ≤ C_O(2(t - 1)) * C_O(2(t + 1))` for all `1 ≤ t` with `t + 1 ≤ M` when `L 0 = 2 * M`. -/
-theorem sliceConnectedCorrelator_even_logConvex {N : ℕ}
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
-    (β : ℝ) {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)
-    (hO_cont : Continuous O) {t : ℕ} (ht1 : 1 ≤ t) (htM : t + 1 ≤ M) :
-    (sliceConnectedCorrelator N L β O (2 * t)) ^ 2 ≤
-      sliceConnectedCorrelator N L β O (2 * (t - 1)) *
-        sliceConnectedCorrelator N L β O (2 * (t + 1)) := by
-  have hcs := sliceConnectedCorrelator_hankel_cauchy_schwarz heven β hO hO_cont
-    (a := t - 1) (b := t + 1) (by omega) htM
-  rwa [show (t - 1) + (t + 1) = 2 * t by omega] at hcs
-
-/-! ## Section 4: Concrete Gauge-Invariant Non-Constant Zero-Slice Spatial Plaquette Witness -/
+/-! ## Section 4: Gauge-Invariant Zero-Slice Spatial `(1, 2)`-Plaquette Observable -/
 
 /-- Oriented `(1, 2)`-plane spatial plaquette anchored at `(0, x_1, x_2, x_3)` in the `x_0 = 0` slice. -/
 def zeroSlicePlaquette12 {L : Fin 4 → ℕ} (x : Site4D L) : Plaquette4D L :=
@@ -402,126 +281,5 @@ theorem isZeroSliceSpatialObservable_zeroSliceSpatialPlaquette {N : ℕ} {L : Fi
     heq _ (show (2 : Fin 4) ≠ 0 by decide) (by simp)
   dsimp only
   rw [h1, h2, h3, h4]
-
-/-- Certifies non-triviality (`zeroSliceSpatialPlaquette x` is strictly non-constant on
-`GaugeConfig N L` whenever `N ≥ 2` and `∀ μ, 2 ≤ L μ`). -/
-theorem zeroSliceSpatialPlaquette_nonconstant {N : ℕ} (hN : 2 ≤ N)
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (hL : ∀ μ, 2 ≤ L μ) (x : Site4D L) :
-    ∃ U₁ U₂ : GaugeConfig N L,
-      zeroSliceSpatialPlaquette x U₁ ≠ zeroSliceSpatialPlaquette x U₂ := by
-  have : NeZero N := ⟨by omega⟩
-  have hNr : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  let p : Plaquette4D L := zeroSlicePlaquette12 x
-  let U₁ : GaugeConfig N L := fun _ => 1
-  have hU₁ : zeroSliceSpatialPlaquette x U₁ = 1 := by
-    change (plaquetteHolonomy U₁ p).1.trace.re / (N : ℝ) = 1
-    have hp1 : plaquetteHolonomy U₁ p = 1 := by unfold plaquetteHolonomy; simp [U₁]
-    rw [hp1]
-    change ((1 : Matrix (Fin N) (Fin N) ℂ).trace).re / (N : ℝ) = 1
-    simp [Matrix.trace_one, hNr]
-  let e₀ : Link4D L := plaquetteBoundaryLinks p 0
-  let U₂ : GaugeConfig N L := fun e => if e = e₀ then centerPhase N 1 else 1
-  have hinj := plaquetteBoundaryLinks_injective hL p
-  have hne01 : plaquetteBoundaryLinks p 1 ≠ e₀ := fun h =>
-    absurd (hinj h) (show (1 : Fin 4) ≠ 0 by decide)
-  have hne02 : plaquetteBoundaryLinks p 2 ≠ e₀ := fun h =>
-    absurd (hinj h) (show (2 : Fin 4) ≠ 0 by decide)
-  have hne03 : plaquetteBoundaryLinks p 3 ≠ e₀ := fun h =>
-    absurd (hinj h) (show (3 : Fin 4) ≠ 0 by decide)
-  have hU₂_hol : plaquetteHolonomy U₂ p = centerPhase N 1 := by
-    change U₂ (plaquetteBoundaryLinks p 0) * U₂ (plaquetteBoundaryLinks p 1) *
-        (U₂ (plaquetteBoundaryLinks p 2))⁻¹ * (U₂ (plaquetteBoundaryLinks p 3))⁻¹ =
-      centerPhase N 1
-    simp only [U₂, e₀, ↓reduceIte, hne01, hne02, hne03, mul_one, inv_one]
-  have hU₂ : zeroSliceSpatialPlaquette x U₂ = (centerScalar N 1).re := by
-    change (plaquetteHolonomy U₂ p).1.trace.re / (N : ℝ) = _
-    rw [hU₂_hol]
-    change ((centerScalar N 1 • (1 : Matrix (Fin N) (Fin N) ℂ)).trace).re / (N : ℝ) = _
-    simp [Matrix.trace_smul, Matrix.trace_one, mul_div_cancel_right₀ _ hNr]
-  refine ⟨U₁, U₂, ?_⟩
-  rw [hU₁, hU₂]
-  intro heq
-  have hnorm := norm_centerScalar N 1
-  have hsq : (centerScalar N 1).re ^ 2 + (centerScalar N 1).im ^ 2 = 1 := by
-    have hns : Complex.normSq (centerScalar N 1) = 1 := by
-      rw [Complex.normSq_eq_norm_sq, hnorm, one_pow]
-    rwa [Complex.normSq_apply, ← sq, ← sq] at hns
-  have him : (centerScalar N 1).im = 0 := by
-    rw [← heq] at hsq
-    have : (centerScalar N 1).im ^ 2 = 0 := by linarith
-    exact sq_eq_zero_iff.mp this
-  have hc1 : centerScalar N 1 = 1 := by
-    apply Complex.ext
-    · exact heq.symm
-    · simp [him]
-  unfold centerScalar at hc1
-  rw [Complex.exp_eq_one_iff] at hc1
-  rcases hc1 with ⟨m, hm⟩
-  have hpi_ne : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-  have hI_ne : Complex.I ≠ 0 := Complex.I_ne_zero
-  have hval : ((1 : ZMod N).val : ℂ) = (1 : ℂ) := by
-    have hv : ((1 : ℕ) : ZMod N).val = 1 := ZMod.val_natCast_of_lt (by omega : 1 < N)
-    simpa using congrArg (Nat.cast (R := ℂ)) hv
-  rw [hval] at hm
-  have hN_neC : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  have hmul : (2 * (Real.pi : ℂ) * Complex.I) = (m : ℂ) * (N : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by
-    have h1 : (2 * (Real.pi : ℂ) * Complex.I * 1 / (N : ℂ)) * (N : ℂ) =
-        ((m : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)) * (N : ℂ) :=
-      congrArg (· * (N : ℂ)) hm
-    rw [div_mul_cancel₀ _ hN_neC] at h1
-    linear_combination h1
-  have h2piI_ne : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 :=
-    mul_ne_zero (mul_ne_zero two_ne_zero hpi_ne) hI_ne
-  have h1_eq : (1 : ℂ) = (m : ℂ) * (N : ℂ) :=
-    mul_right_cancel₀ h2piI_ne (by simpa using hmul)
-  have h1_int : (1 : ℤ) = m * (N : ℤ) := by exact_mod_cast h1_eq
-  have hdvd : (N : ℤ) ∣ 1 := ⟨m, by linarith⟩
-  have hle : (N : ℤ) ≤ 1 := Int.le_of_dvd zero_lt_one hdvd
-  omega
-
-/-- **Strict Positivity of Zero-Time Connected Gibbs Variance for Non-Constant Observables**:
-For every continuous observable `O : GaugeConfig N L → ℝ` taking at least two distinct values on
-`GaugeConfig N L` and every inverse coupling `β ∈ ℝ`, `0 < sliceConnectedCorrelator N L β O 0`. -/
-theorem sliceConnectedCorrelator_zero_pos_of_nonconstant {N : ℕ}
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ) {O : GaugeConfig N L → ℝ}
-    (hO_cont : Continuous O) (hO_nonconst : ∃ U₁ U₂ : GaugeConfig N L, O U₁ ≠ O U₂) :
-    0 < sliceConnectedCorrelator N L β O 0 := by
-  rcases hO_nonconst with ⟨U₁, U₂, hne⟩
-  set μO : ℝ := wilsonExpectation N L β O
-  have hex : ∃ U₀ : GaugeConfig N L, O U₀ - μO ≠ 0 := by
-    by_cases h1 : O U₁ = μO
-    · refine ⟨U₂, fun h2 => hne ?_⟩
-      linarith
-    · exact ⟨U₁, sub_ne_zero.mpr h1⟩
-  rcases hex with ⟨U₀, hU₀⟩
-  unfold sliceConnectedCorrelator wilsonExpectation
-  refine div_pos ?_ (partitionFunction_pos N L β)
-  have hcast : ((0 : ℕ) : ZMod (L 0)) = 0 := Nat.cast_zero
-  simp_rw [hcast, timeShiftConfig_zero]
-  let g : GaugeConfig N L → ℝ :=
-    fun U => ((O U - μO) * (O U - μO)) * boltzmannWeight β U
-  have hg_cont : Continuous g :=
-    ((hO_cont.sub continuous_const).mul (hO_cont.sub continuous_const)).mul
-      (continuous_boltzmannWeight β)
-  have hg_nn : 0 ≤ g := fun U =>
-    mul_nonneg (mul_self_nonneg _) (le_of_lt (boltzmannWeight_pos β U))
-  have hg_ne : g U₀ ≠ 0 :=
-    mul_ne_zero (mul_ne_zero hU₀ hU₀) (ne_of_gt (boltzmannWeight_pos β U₀))
-  exact hg_cont.integral_pos_of_hasCompactSupport_nonneg_nonzero
-    (HasCompactSupport.of_compactSpace _) hg_nn hg_ne
-
-/-- **Non-Degenerate All-`β` 4D `SU(N)` Spatial-Plaquette Variance (`C_{P_{12}}(0) > 0`)**:
-For every `N ≥ 2`, 4D periodic torus with `∀ μ, 2 ≤ L μ`, `β ∈ ℝ`, and spatial site `x`,
-the connected zero-slice `(1, 2)`-plane spatial-plaquette correlator has strictly positive zero-time
-variance `0 < sliceConnectedCorrelator N L β (zeroSliceSpatialPlaquette x) 0`. -/
-theorem zeroSliceSpatialPlaquette_correlator_zero_pos {N : ℕ} (hN : 2 ≤ N)
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (hL : ∀ μ, 2 ≤ L μ) (β : ℝ) (x : Site4D L) :
-    0 < sliceConnectedCorrelator N L β (zeroSliceSpatialPlaquette x) 0 :=
-  sliceConnectedCorrelator_zero_pos_of_nonconstant β
-    (continuous_zeroSliceSpatialPlaquette x)
-    (zeroSliceSpatialPlaquette_nonconstant hN hL x)
-
-/-! ## Section 5: Cubic-Axis-Symmetric Zero-Slice Spatial Scalar Plaquette Observable -/
-
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength

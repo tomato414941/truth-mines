@@ -8,16 +8,12 @@ public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import TruthMines.Core.LinearAlgebra.Unitary
 
 /-!
-# Compact `SU(N)` Probability Haar Measure and `ℤ_N` Center Phase Symmetry
+# Compact `SU(N)` Bi-Invariant Probability Haar Measure
 
-Foundational Lie-group and center-character infrastructure for 4D non-Abelian `SU(N)` (`N ≥ 2`)
-Wilson lattice Yang–Mills theory:
-- Compactness, topological group structure, and normalized **bi-invariant** Borel probability Haar
-  measure `sunHaar N` on `SUN N := Matrix.specialUnitaryGroup (Fin N) ℂ` (left, right, and
-  inversion invariant);
-- Exact embedding of the cyclic center `ℤ_N ↪ SU(N)` via `centerPhase N k` (`ω^k I_N` with
-  `ω = exp(2πi / N)`), determinant-`1` verification, and character orthogonality
-  `∑ k : ZMod N, centerScalar N k = 0` for `N ≥ 2`.
+Foundational Lie-group infrastructure for 4D non-Abelian `SU(N)` (`N ≥ 2`) Wilson lattice
+Yang–Mills theory: compactness, topological group structure, and normalized **bi-invariant** Borel
+probability Haar measure `sunHaar N` on `SUN N := Matrix.specialUnitaryGroup (Fin N) ℂ` (left,
+right, and inversion invariant).
 -/
 
 @[expose] public section
@@ -177,45 +173,5 @@ instance instIsInvInvariantSUNHaar (N : ℕ) : Measure.IsInvInvariant (sunHaar N
     rw [hν_smul]
     have hnn : Measure.haarScalarFactor ν (sunHaar N) = 1 := by exact_mod_cast hfactor
     rw [hnn, one_smul]
-
-/-! ## Section 2: `ℤ_N` Center Subgroup `Z(SU(N))` and Character Orthogonality -/
-
-/-- The scalar `N`-th root of unity `ω^k = exp(2πi k / N)` for `k : ZMod N`. -/
-noncomputable def centerScalar (N : ℕ) (k : ZMod N) : ℂ :=
-  Complex.exp (2 * ↑Real.pi * Complex.I * (k.val : ℂ) / (N : ℂ))
-
-theorem norm_centerScalar (N : ℕ) (k : ZMod N) : ‖centerScalar N k‖ = 1 := by
-  unfold centerScalar
-  have hre : (2 * ↑Real.pi * Complex.I * (k.val : ℂ) / (N : ℂ)) =
-      (((2 * Real.pi * (k.val : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I) := by
-    push_cast
-    ring
-  rw [hre, Complex.norm_exp_ofReal_mul_I]
-
-theorem centerScalar_conj_mul (N : ℕ) (k : ZMod N) :
-    star (centerScalar N k) * centerScalar N k = 1 := by
-  rw [TruthMines.Core.complex_star_mul_eq_norm_sq, norm_centerScalar]
-  norm_num
-
-theorem centerScalar_pow_eq_one (N : ℕ) [NeZero N] (k : ZMod N) :
-    centerScalar N k ^ N = 1 := by
-  unfold centerScalar
-  rw [← Complex.exp_nat_mul]
-  have hN : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-  have harg : (N : ℂ) * (2 * ↑Real.pi * Complex.I * (k.val : ℂ) / (N : ℂ)) =
-      (k.val : ℂ) * (2 * ↑Real.pi * Complex.I) := by
-    field_simp [hN]
-  rw [harg, Complex.exp_nat_mul_two_pi_mul_I]
-
-/-- Embedding of the cyclic center `ℤ_N` into `SU(N)` via `k ↦ ω^k I_N`. -/
-noncomputable def centerPhase (N : ℕ) [NeZero N] (k : ZMod N) : SUN N :=
-  ⟨centerScalar N k • (1 : Matrix (Fin N) (Fin N) ℂ), by
-    rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff']
-    refine ⟨?_, ?_⟩
-    · rw [star_eq_conjTranspose, Matrix.conjTranspose_smul, Matrix.conjTranspose_one,
-        Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul,
-        centerScalar_conj_mul, one_smul]
-    · rw [Matrix.det_smul, Fintype.card_fin, Matrix.det_one, mul_one, centerScalar_pow_eq_one]⟩
-
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength

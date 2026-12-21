@@ -1,8 +1,8 @@
-# Weak-Coupling Axial Plaquette Correlation-Length Divergence in 4D `SU(N)` Lattice Gauge Theory
+# Weak-Coupling Axial Plaquette Decay-Rate Vanishing and Extended-Real Correlation-Length Divergence in 4D `SU(N)` Lattice Gauge Theory
 
 **Scope.** This package formalizes a directional weak-coupling theorem for elementary-plaquette
 connected correlations in four-dimensional compact `SU(N)` (`N ≥ 2`) Wilson lattice gauge theory,
-addressing the coordinate-axis weak-coupling divergence limit in
+resolving the coordinate-axis elementary-plaquette weak-coupling limit in
 [Sourav Chatterjee, *Yang–Mills for probabilists*, Problem 5.1(ii), p. 9](https://arxiv.org/abs/1803.01950).
 
 For `N ≥ 2`, inverse coupling `β > 0` in the normalized action
@@ -15,7 +15,8 @@ spatial side lengths $L_{k,1}, L_{k,2}, L_{k,3}$), let
 $$B_x(\omega) = \beta\Bigl(1 - \frac{1}{N}\operatorname{Re}\operatorname{Tr} U_{x,12}(\omega)\Bigr),
 \qquad C_\mu(r) = \operatorname{Cov}_\mu(B_0, B_{r e_0}) \quad (r \in \mathbb{N}).$$
 
-The main theorems in [Main.lean](Main.lean) establish:
+The main theorems in [Main.lean](Main.lean) establish (with zero `sorry` and only standard Lean
+axioms `[propext, Classical.choice, Quot.sound]`):
 1. **Non-vacuity across all-even and odd-spatial periodic exhaustions**
    (`exists_evenTimePeriodicLimit`, `exists_oddSpatialPeriodicLimit` in
    [PeriodicInfiniteVolumeLimit.lean](PeriodicInfiniteVolumeLimit.lean)):
@@ -29,11 +30,18 @@ The main theorems in [Main.lean](Main.lean) establish:
    - $C_\mu(r) > 0$ for all $r \in \mathbb{N}$ and $C_\mu(r)^2 \le C_\mu(r-1) C_\mu(r+1)$ for all $r \ge 1$;
    - $r \mapsto C_\mu(r+1)/C_\mu(r)$ is monotone non-decreasing with limit $r_{\mathrm{edge}}(\mu) \in (0, 1]$;
    - $\lim_{r \to \infty} -\frac{\log C_\mu(r)}{r} = M_\mu := -\log r_{\mathrm{edge}}(\mu)$;
-   - $0 \le 1 - r_{\mathrm{edge}}(\mu) \le M_\mu \le K_N \, \beta^{-1/192} (\log \beta)^{35/32}$.
-3. **Uniform weak-coupling vanishing of the axial decay rate / divergence of axial correlation length**
-   (`plaquetteAxialDecayRate_uniform_tendsto_zero` in [Main.lean](Main.lean)):
-   $\lim_{\beta \to \infty} \sup_{\mu} M_\mu = 0$ (equivalently $1 - r_{\mathrm{edge}}(\mu) \to 0$
-   and axial correlation length $\xi_{\mathrm{axis}}(\mu) = 1 / M_\mu \to +\infty$ in lattice units).
+   - $0 \le 1 - r_{\mathrm{edge}}(\mu) \le M_\mu \le K_N \, \beta^{-1/384} (\log \beta)^{35/32}$.
+3. **Uniform weak-coupling vanishing of the axial decay rate and divergence of the extended-real axial correlation length**
+   (`plaquetteAxialDecayRate_uniform_tendsto_zero`, `axialCorrelationLengthENN`,
+   `axialCorrelationLengthENN_one`, `plaquetteAxialCorrelationLengthENN_uniform_tendsto_top` in
+   [Main.lean](Main.lean)):
+   $\lim_{\beta \to \infty} \sup_{\mu} M_\mu = 0$ uniformly over all `IsEvenTimePeriodicLimit N β μ`,
+   and defining the extended-nonnegative-real axial correlation length
+   $$\xi_{\mathrm{axis}}(\mu) := \bigl(\operatorname{ofReal}(-\log r_{\mathrm{edge}}(\mu))\bigr)^{-1} \in [0, \infty]$$
+   (`axialCorrelationLengthENN r_edge : ℝ≥0∞`, where $0^{-1} = \top$), for every threshold
+   $M \in \mathbb{R}_{\ge 0}$ there exists $B > 1$ such that $\xi_{\mathrm{axis}}(\mu) > M$ for all
+   $\beta \ge B$ and all `IsEvenTimePeriodicLimit N β μ` (including $r_{\mathrm{edge}}(\mu) = 1$,
+   where $\xi_{\mathrm{axis}}(\mu) = \top$).
 4. **Unnormalized plaquette trace corollary and `SU(2)` trace reality**
    (`su2_trace_im_eq_zero`, `plaquetteTraceAxialCorrelator_pos_and_decayRate_le` in
    [Main.lean](Main.lean)):
@@ -43,45 +51,60 @@ The main theorems in [Main.lean](Main.lean) establish:
    is strictly positive at all $r \in \mathbb{N}$ with the same asymptotic exponential decay rate $M_\mu$.
 
 **Explicit non-claims.** This package does **not** prove a positive fixed-$\beta$ lower bound
-$M_\mu > 0$ ($\xi_{\mathrm{axis}}(\mu) < \infty$) at weak coupling (allowing $M_\mu = 0$ at finite
-lattice spacing), does **not** treat off-axis Euclidean directions (where strong-coupling lattice
-anisotropy breaks a single isotropic radial rate), does **not** treat non-periodic infinite-volume
-DLR states or the unmodified complex trace for $N \ge 3$, and does **not** construct a continuum
-four-dimensional Yang–Mills quantum field theory.
+$M_\mu > 0$ ($\xi_{\mathrm{axis}}(\mu) < \top$) at weak coupling (allowing $M_\mu = 0$ at finite
+lattice spacing, which maps to $\xi_{\mathrm{axis}}(\mu) = \top$ in $\mathbb{R}_{\ge 0,\infty}$),
+does **not** treat off-axis Euclidean directions (where strong-coupling lattice anisotropy breaks a
+single isotropic radial rate), does **not** treat non-periodic infinite-volume DLR states or the
+unmodified complex trace for $N \ge 3$, and does **not** construct a continuum four-dimensional
+Yang–Mills quantum field theory.
 
-## Proof Architecture and Module Status
+## Proof Architecture
 
 - [SUNHaar.lean](SUNHaar.lean), [Lattice4DWilson.lean](Lattice4DWilson.lean),
-  [PlaquetteIncidence.lean](PlaquetteIncidence.lean),
   [TimeReflectionAction.lean](TimeReflectionAction.lean),
   [OSReflectionPositivity.lean](OSReflectionPositivity.lean),
   [TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean),
   [SliceCorrelatorHankel.lean](SliceCorrelatorHankel.lean),
-  [LinkReflectionPositivity.lean](LinkReflectionPositivity.lean) (`0 sorry`):
-  compact `SU(N)` probability Haar measure, 4D periodic Wilson Gibbs expectations, and site- plus
-  link-hyperplane Osterwalder–Seiler reflection positivity yielding finite-torus all-time
+  [LinkReflectionPositivity.lean](LinkReflectionPositivity.lean):
+  compact `SU(N)` bi-invariant probability Haar measure, 4D periodic Wilson Gibbs expectations, and
+  site- plus link-hyperplane Osterwalder–Seiler reflection positivity yielding finite-torus all-time
   non-negativity, unit-step monotonicity, and unit-step log-convexity requiring only even temporal
   extent $L_0 = 2 M$.
-- [PeriodicInfiniteVolumeLimit.lean](PeriodicInfiniteVolumeLimit.lean) (`0 sorry`):
+- [PeriodicInfiniteVolumeLimit.lean](PeriodicInfiniteVolumeLimit.lean):
   sequential Prokhorov compactness on `(ℤ⁴ × Fin 4) → SU(N)`, infinite-volume transfer of OS
   unit-step log-convexity, and the mesoscopic-to-asymptotic propagation theorem
   `logConvex_antitone_pos_and_rate_le` ($C(r_*) > 0 \implies \forall r, C(r) > 0$ and
   $-\log r_{\mathrm{edge}} \le r_*^{-1}\log(C(0)/C(r_*))$).
-- [FreeMaxwellPlaquetteCovariance.lean](FreeMaxwellPlaquetteCovariance.lean) (`0 sorry`):
-  4D lattice coboundary and Bianchi identity, finite-box orthogonal projection domination
-  `0 ≼ Q_B ≼ P_B`, exact time-frequency resolvent factorization, global continuity across zero
-  spatial momentum, and the non-asymptotic free Maxwell lower bounds $g(r) \ge c_0 r^{-4}$ and
-  $\frac{N^2 - 1}{2} g(r)^2 \ge c_N r^{-8}$ for all $N \ge 2$, $r \ge 1$.
-- [TileEntropyAndGaussianCoupling.lean](TileEntropyAndGaussianCoupling.lean) (`1 sorry` in progress:
-  `wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound`):
-  proves the unitary Frobenius–Wilson defect identity, spanning-tree ordered product Cauchy–Schwarz
-  inequality, Donsker–Varadhan Legendre duality inequality, and fourth-moment-free one-sided
-  plaquette product lower bound; formalization of the forest-boundary partition ratio and tile
-  Gaussian $T_2(1)$ curvature coupling is in progress.
-- [Main.lean](Main.lean) (`0 sorry`):
-  chooses the mesoscopic test distance $r_*(\beta) = \lfloor \kappa \beta^{1/192}(\log \beta)^{-3/32}\rfloor$
-  and derives all main theorems from `PeriodicInfiniteVolumeLimit` and
-  `wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound`.
+- [FreeMaxwellPlaquetteCovariance.lean](FreeMaxwellPlaquetteCovariance.lean) and
+  [TileMaxwellComparison.lean](TileMaxwellComparison.lean):
+  finite-box orthogonal projection `boxMaxwellProj m` onto $\operatorname{im}(d_B)$, infinite-volume
+  4D Fourier Maxwell operator `infMaxwellBoxOp m` restricted to `BoxPlaquette m`, positive-semidefinite
+  projection domination $0 \preceq Q_\infty \preceq P_B$, $O(n^3)$ boundary Euler trace-deficit bound
+  $(|E_B| - |V_B| + 1) - |P_B|/2 \le 16 n^3 + 1$, Cauchy–Schwarz averaged Wick comparison
+  `sum_wick_boxMaxwellProj_ge`, and the non-asymptotic free Maxwell lower bounds $g(r) \ge c_0 r^{-4}$
+  and $\frac{N^2 - 1}{2} g(r)^2 \ge c_N r^{-8}$ for all $N \ge 2$, $r \ge 1$.
+- [PlaquetteLinearization.lean](PlaquetteLinearization.lean) and
+  [SUNLieChartAndHaar.lean](SUNLieChartAndHaar.lean):
+  orthonormal real $\mathfrak{su}(N)$ basis, determinant-$1$ exponential chart around $1 \in SU(N)$,
+  local Haar Jacobian $j(x) = 1 + O(\|x\|^2)$ and metric small-ball Haar lower bounds, and
+  non-asymptotic four-exponential plaquette linearization bounds.
+- [GaussianMomentsAndWick.lean](GaussianMomentsAndWick.lean) and
+  [GaussianTransportation.lean](GaussianTransportation.lean):
+  exact multi-color Gaussian quadratic Wick covariance identity, full connected-covariance
+  perturbation bound `covariance_ge_wick_sub_of_l2Coupling` (controlling both uncentered product and
+  subtracted one-point expectations under an $L^2$ coupling), and multidimensional Knothe–Rosenblatt
+  Gaussian transportation ($T_2(1)$ relative-entropy coupling `stdNormalPi_talagrand_T2_coupling`).
+- [TileTreeGaugeAndEntropy.lean](TileTreeGaugeAndEntropy.lean) and
+  [TileEntropyAndGaussianCoupling.lean](TileEntropyAndGaussianCoupling.lean):
+  4D periodic torus partition into mesoscopic boxes of side scale $n = \lfloor \beta^{1/24}\rfloor$,
+  coordinate-ordered spanning-forest gauge fixing, cross-tile partition-function ratio, multi-tile
+  relative-entropy subadditivity, good-tile Gaussian $L^2$ plaquette coupling, and the finite-torus
+  connected covariance lower bound `wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound`:
+  $$C_{N, L, \beta}(r) \ge \frac{c_{\mathrm{cov}}}{r^8} - C_{\mathrm{err}} \, \beta^{-1/48} (\log \beta)^{3/4}.$$
+- [Main.lean](Main.lean):
+  transfers the mesoscopic lower bound to every `IsEvenTimePeriodicLimit N β μ`, chooses the
+  mesoscopic test separation $r_*(\beta) = \lfloor \kappa \beta^{1/384}(\log \beta)^{-3/32}\rfloor$,
+  and proves all main decay-rate and extended-real correlation-length divergence theorems.
 
 ## Relation to External Literature and Formalizations
 
@@ -96,9 +119,10 @@ four-dimensional Yang–Mills quantum field theory.
   $r_{\mathrm{edge}}(\nu_\beta) \ge \frac{\beta^4}{16(64+\beta^4)} e^{-28\beta} \to 0$ as $\beta \to \infty$,
   explicitly leaving the weak-coupling limit $1 - r_{\mathrm{edge}}(\nu_\beta) \to 0$
   ($\lim_{\beta \to \infty} \xi_{\mathrm{axis}}(\beta) = \infty$) open (`ym/notes/neon-plaquettes.md`, §5.2).
-  The present package addresses that weak-coupling limit quantitatively as
-  $0 \le 1 - r_{\mathrm{edge}}(\mu) \le -\log r_{\mathrm{edge}}(\mu) \le K_N \beta^{-1/192}(\log \beta)^{35/32}$
-  for **all $SU(N)$ ($N \ge 2$)** and arbitrary spatial side parities.
+  The present package establishes that weak-coupling limit quantitatively as
+  $0 \le 1 - r_{\mathrm{edge}}(\mu) \le -\log r_{\mathrm{edge}}(\mu) \le K_N \beta^{-1/384}(\log \beta)^{35/32}$
+  and $\xi_{\mathrm{axis}}(\mu) \to \top$ in $\mathbb{R}_{\ge 0,\infty}$ for **all $SU(N)$ ($N \ge 2$)**
+  and arbitrary spatial side parities.
 - [K. Osterwalder and E. Seiler, *Ann. Phys.* 110 (1978), 440–471](https://doi.org/10.1016/0003-4916(78)90039-8)
   establishes reflection positivity and strong-coupling ($\beta \ll 1$) cluster expansion decay.
 - [S. Chatterjee, *J. Funct. Anal.* 271 (2016), 2944–3005, arXiv:1602.01222](https://arxiv.org/abs/1602.01222)

@@ -7,16 +7,13 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.PeriodicInfiniteVolumeLimit
 
 /-!
-# Free 4D Lattice Maxwell Coboundary, Projection Domination, and `r⁻⁸` Plaquette Wick Covariance
+# Free 4D Lattice Maxwell Projection Domination and `r⁻⁸` Plaquette Wick Covariance
 
 Establishes the exact Gaussian free-field backbone of the 4D weak-coupling comparison:
 
-1. **4D Lattice Coboundary, Bianchi Identity & Finite-Tile Projection Domination**
-   (`latticeCoboundaryZ4`, `latticeBianchiZ4_eq_zero`, `projection_domination_of_range_subset`):
-   Defines the 4D hypercubic coboundary `d : (LinkZ4 → ℝ) → (PlaquetteZ4 → ℝ)`, proves the exact
-   3-cube Bianchi identity `d₂ ∘ d₁ = 0`, and proves that whenever a symmetric positive contraction
-   `Q` maps into the range of a symmetric idempotent projection `P`, `0 ≤ ⟨v, Q v⟩ ≤ ⟨v, P v⟩`
-   (`0 ≼ Q ≼ P`).
+1. **Finite-Tile Orthogonal Projection Domination** (`projection_domination_of_range_subset`):
+   Proves that whenever a symmetric positive contraction `Q` maps into the range of a symmetric
+   idempotent projection `P`, `0 ≤ ⟨v, Q v⟩ ≤ ⟨v, P v⟩` (`0 ≼ Q ≼ P`).
 2. **Exact Time-Frequency Resolvent Identity** (`maxwellTimeBase_add_inv`,
    `maxwellTimeBase_inv_sub`, `maxwellTimeResolvent_factor`):
    Factors the 4D lattice Laplacian denominator `4 sin²(p₀ / 2) + Λ` as
@@ -38,47 +35,7 @@ namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 open MeasureTheory Filter Topology Set Finset
 open scoped BigOperators ENNReal
 
-/-! ## Section 1: 4D Lattice Coboundary, Bianchi Identity, and Projection Domination -/
-
-/-- Oriented 4D plaquettes `(x, μ, ν)` (`μ < ν`) on the infinite lattice `ℤ⁴`. -/
-abbrev PlaquetteZ4 := { q : SiteZ4 × (Fin 4 × Fin 4) // q.2.1 < q.2.2 }
-
-/-- Real 4D lattice 1-cochain coboundary
-`(d A)(x, μ, ν) = A(x, μ) + A(x + e_μ, ν) - A(x + e_ν, μ) - A(x, ν)`. -/
-def latticeCoboundaryZ4 (A : LinkZ4 → ℝ) (p : PlaquetteZ4) : ℝ :=
-  A (p.1.1, p.1.2.1) + A (shiftSiteZ4 p.1.1 p.1.2.1, p.1.2.2) -
-    A (shiftSiteZ4 p.1.1 p.1.2.2, p.1.2.1) - A (p.1.1, p.1.2.2)
-
-theorem shiftSiteZ4_comm (x : SiteZ4) (μ ν : Fin 4) :
-    shiftSiteZ4 (shiftSiteZ4 x μ) ν = shiftSiteZ4 (shiftSiteZ4 x ν) μ := by
-  ext ρ
-  unfold shiftSiteZ4
-  by_cases hμ : ρ = μ
-  · subst hμ
-    by_cases hν : ρ = ν
-    · subst hν; simp
-    · simp [Function.update_of_ne hν]
-  · by_cases hν : ρ = ν
-    · subst hν; simp [Function.update_of_ne hμ]
-    · simp [Function.update_of_ne hμ, Function.update_of_ne hν]
-
-/-- **Exact Discrete 3-Cube Bianchi Identity** (`d₂ ∘ d₁ = 0`):
-For every 1-cochain `A : LinkZ4 → ℝ`, base site `x ∈ ℤ⁴`, and ordered triple `μ < ν < ρ`, the
-alternating sum of `latticeCoboundaryZ4 A` over the 6 faces of the `(μ, ν, ρ)` 3-cube vanishes. -/
-theorem latticeBianchiZ4_eq_zero (A : LinkZ4 → ℝ) (x : SiteZ4)
-    {μ ν ρ : Fin 4} (hμν : μ < ν) (hνρ : ν < ρ) :
-    let hμρ : μ < ρ := lt_trans hμν hνρ
-    (latticeCoboundaryZ4 A ⟨(shiftSiteZ4 x μ, (ν, ρ)), hνρ⟩ -
-      latticeCoboundaryZ4 A ⟨(x, (ν, ρ)), hνρ⟩) -
-    (latticeCoboundaryZ4 A ⟨(shiftSiteZ4 x ν, (μ, ρ)), hμρ⟩ -
-      latticeCoboundaryZ4 A ⟨(x, (μ, ρ)), hμρ⟩) +
-    (latticeCoboundaryZ4 A ⟨(shiftSiteZ4 x ρ, (μ, ν)), hμν⟩ -
-      latticeCoboundaryZ4 A ⟨(x, (μ, ν)), hμν⟩) = 0 := by
-  intro hμρ
-  unfold latticeCoboundaryZ4
-  dsimp only
-  rw [shiftSiteZ4_comm x μ ν, shiftSiteZ4_comm x μ ρ, shiftSiteZ4_comm x ν ρ]
-  ring
+/-! ## Section 1: Finite-Tile Orthogonal Projection Domination -/
 
 /-- **Finite-Tile Orthogonal Projection Domination (`0 ≼ Q ≼ P`)**:
 On any finite index set `I` (`l²(I)` with standard inner product `∑ i, u i * v i`), if `P` is a

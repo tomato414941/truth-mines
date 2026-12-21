@@ -5,7 +5,7 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.TileEntropyAndGaussianCoupling
 
 /-!
-# Weak-Coupling Axial Plaquette Correlation-Length Divergence in 4D `SU(N)` Lattice Gauge Theory
+# Weak-Coupling Axial Plaquette Decay-Rate Vanishing and Extended-Real Correlation-Length Divergence in 4D `SU(N)` Lattice Gauge Theory
 
 Main entry point for `TruthMines.YangMills4DPlaquetteCorrelationLength`.
 
@@ -17,8 +17,8 @@ parities `L_k 1, L_k 2, L_k 3 → ∞`), let `B_x(ω) = β * (1 - (1 / N) Re Tr 
 
 Combining infinite-volume Osterwalder–Schrader site and link reflection positivity
 (`PeriodicInfiniteVolumeLimit`) with the weak-coupling mesoscopic tile-coupling lower bound
-(`TileEntropyAndGaussianCoupling` + `FreeMaxwellPlaquetteCovariance`) at separation
-`r_*(β) = ⌊κ * β ^ (1 / 192) * (log β) ^ (-3 / 32)⌋₊` establishes:
+(`TileEntropyAndGaussianCoupling` + `TileMaxwellComparison` + `FreeMaxwellPlaquetteCovariance`) at
+separation `r_*(β) = ⌊κ * β ^ (1 / 384) * (log β) ^ (-3 / 32)⌋₊` establishes:
 
 1. **Non-Vacuity Across All-Even and Odd-Spatial Periodic Exhaustions**
    (`exists_evenTimePeriodicLimit`, `exists_oddSpatialPeriodicLimit`):
@@ -31,18 +31,22 @@ Combining infinite-volume Osterwalder–Schrader site and link reflection positi
    - `∀ r : ℕ, 0 < plaquetteAxialCorrelator β μ r`,
    - `r ↦ C_μ(r + 1) / C_μ(r)` is monotone non-decreasing with limit `r_edge ∈ (0, 1]`,
    - `lim_{r → ∞} (-log C_μ(r)) / r = -log r_edge`, and
-   - `0 ≤ 1 - r_edge ≤ -log r_edge ≤ K * β ^ (-1 / 192) * (log β) ^ (35 / 32)`.
-3. **Uniform Weak-Coupling Vanishing of Axial Decay Rate / Divergence of Axial Correlation Length**
-   (`plaquetteAxialDecayRate_uniform_tendsto_zero`):
+   - `0 ≤ 1 - r_edge ≤ -log r_edge ≤ K * β ^ (-1 / 384) * (log β) ^ (35 / 32)`.
+3. **Uniform Weak-Coupling Vanishing of Axial Decay Rate & Divergence of Extended-Real Correlation Length**
+   (`plaquetteAxialDecayRate_uniform_tendsto_zero`, `axialCorrelationLengthENN`,
+   `plaquetteAxialCorrelationLengthENN_uniform_tendsto_top`):
    As `β → ∞`, the axial exponential decay rate `M_μ = -log r_edge` (and spectral gap `1 - r_edge`)
-   converges to `0` uniformly over all even-time periodic infinite-volume limits `μ`, so the axial
-   correlation length `1 / M_μ` diverges to `+∞` (resolving the axial weak-coupling limit in
-   Chatterjee, `arXiv:1803.01950`, Problem 5.1(ii) for all `SU(N)`, `N ≥ 2`).
+   converges to `0` uniformly over all even-time periodic infinite-volume limits `μ`, and the
+   extended-nonnegative-real axial correlation length
+   `axialCorrelationLengthENN r_edge = (ENNReal.ofReal (-log r_edge))⁻¹ : ℝ≥0∞` (with `0⁻¹ = ⊤`)
+   diverges uniformly to `⊤ : ℝ≥0∞` (resolving the axial elementary-plaquette weak-coupling subcase
+   of Chatterjee, `arXiv:1803.01950`, Problem 5.1(ii) for all `SU(N)`, `N ≥ 2`).
 4. **Unnormalized Plaquette Trace Corollary & Exact `SU(2)` Reality**
    (`su2_trace_im_eq_zero`, `plaquetteTraceAxialCorrelator_pos_and_decayRate_le`):
    Every `W ∈ SU(2)` has real trace (`W.1.trace.im = 0`), and for all `N ≥ 2` the unnormalized
    trace correlator `Cov_μ(Re Tr U_{p_0}, Re Tr U_{p_{r e_0}})` is strictly positive at all `r ∈ ℕ`
-   with the identical asymptotic axial decay rate `-log r_edge ≤ K * β ^ (-1 / 192) * (log β) ^ (35 / 32)`.
+   with the identical asymptotic axial decay rate
+   `-log r_edge ≤ K * β ^ (-1 / 384) * (log β) ^ (35 / 32)`.
 -/
 
 @[expose] public section
@@ -52,7 +56,7 @@ set_option autoImplicit false
 namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 
 open MeasureTheory Filter Topology Set Finset Matrix
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix ENNReal NNReal
 
 /-! ## Section 1: Unconditional Zero-Lag Variance Ceiling and Exact `SU(2)` Trace Reality -/
 
@@ -150,15 +154,15 @@ theorem infiniteVolume_mesoscopic_plaquetteCovariance_lowerBound
       ∀ {β : ℝ}, β₀ ≤ β →
         ∀ {μ : ProbabilityMeasure (InfiniteGaugeConfig N)},
           IsEvenTimePeriodicLimit N β μ →
-          ∀ {r : ℕ}, 1 ≤ r → 4 * r ≤ ⌊β ^ ((1 : ℝ) / 12)⌋₊ →
+          ∀ {r : ℕ}, 1 ≤ r → 4 * r ≤ ⌊β ^ ((1 : ℝ) / 24)⌋₊ →
             c_cov / ((r : ℝ) ^ (8 : ℕ)) -
-                C_err * β ^ (-(1 : ℝ) / 24) * (Real.log β) ^ ((3 : ℝ) / 4) ≤
+                C_err * β ^ (-(1 : ℝ) / 48) * (Real.log β) ^ ((3 : ℝ) / 4) ≤
               plaquetteAxialCorrelator β μ r := by
   obtain ⟨β₀, c_cov, C_err, hβ₀, hc_cov, hC_err, htorus⟩ :=
     wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound hN
   refine ⟨β₀, c_cov, C_err, hβ₀, hc_cov, hC_err, fun {β} hβ {μ} hμ {r} hr1 hr4 => ?_⟩
   rcases hμ with ⟨L, _M, hpos, _heven, htend, hlim⟩
-  let S : ℕ := 8 * ⌊β ^ ((1 : ℝ) / 12)⌋₊ + 8
+  let S : ℕ := 8 * ⌊β ^ ((1 : ℝ) / 24)⌋₊ + 8
   have hev_all : ∀ᶠ k in atTop, ∀ ν : Fin 4, S ≤ L k ν := by
     rw [eventually_all]
     exact fun ν => (htend ν).eventually_ge_atTop S
@@ -167,7 +171,20 @@ theorem infiniteVolume_mesoscopic_plaquetteCovariance_lowerBound
   have : ∀ ν, NeZero (L k ν) := hpos k
   exact htorus hβ (L k) hk hr1 hr4
 
-/-! ## Section 3: Main Weak-Coupling Axial Decay-Rate and Correlation-Length Theorems -/
+/-! ## Section 3: Main Weak-Coupling Axial Decay-Rate and Extended-Real Correlation-Length Theorems -/
+
+/-- Extended-nonnegative-real axial correlation length `ξ_μ ∈ [0, ∞]` associated to the
+monotone-ratio limit `r_edge ∈ (0, 1]` of an axial correlator, defined as the extended-real
+reciprocal `(ENNReal.ofReal (-log r_edge))⁻¹ : ℝ≥0∞` of the asymptotic exponential decay rate
+`M_μ = -log r_edge`. Under the standard `ℝ≥0∞` convention `(0 : ℝ≥0∞)⁻¹ = ⊤`, a vanishing
+exponential decay rate (`r_edge = 1`) corresponds to infinite correlation length
+`axialCorrelationLengthENN 1 = ⊤`. -/
+noncomputable def axialCorrelationLengthENN (r_edge : ℝ) : ℝ≥0∞ :=
+  (ENNReal.ofReal (-Real.log r_edge))⁻¹
+
+@[simp]
+theorem axialCorrelationLengthENN_one : axialCorrelationLengthENN 1 = ⊤ := by
+  simp [axialCorrelationLengthENN]
 
 /-- **Main Theorem 1 — Quantitative Weak-Coupling Axial Plaquette Decay-Rate Bound**:
 For every `N ≥ 2`, there exist `β₁ > 1` and `K > 0` such that for all `β ≥ β₁` and every even-time
@@ -176,7 +193,7 @@ periodic infinite-volume limit `μ` (`IsEvenTimePeriodicLimit N β μ`):
 2. `plaquetteAxialCorrelator β μ r ^ 2 ≤ C_μ(r - 1) * C_μ(r + 1)` for all `r ≥ 1`;
 3. `r ↦ C_μ(r + 1) / C_μ(r)` is monotone non-decreasing and converges to `r_edge ∈ (0, 1]`;
 4. `lim_{r → ∞} (-log C_μ(r)) / r = -log r_edge`;
-5. `0 ≤ 1 - r_edge ≤ -log r_edge ≤ K * β ^ (-1 / 192) * (log β) ^ (35 / 32)`. -/
+5. `0 ≤ 1 - r_edge ≤ -log r_edge ≤ K * β ^ (-1 / 384) * (log β) ^ (35 / 32)`. -/
 theorem plaquetteAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤ N) :
     ∃ (β₁ K : ℝ),
       1 < β₁ ∧ 0 < K ∧
@@ -201,7 +218,7 @@ theorem plaquetteAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤ N) :
             0 ≤ 1 - r_edge ∧
             1 - r_edge ≤ -Real.log r_edge ∧
             -Real.log r_edge ≤
-              K * β ^ (-(1 : ℝ) / 192) * (Real.log β) ^ ((35 : ℝ) / 32) := by
+              K * β ^ (-(1 : ℝ) / 384) * (Real.log β) ^ ((35 : ℝ) / 32) := by
   obtain ⟨β₀, c_cov, C_err, hβ₀_gt, hc_cov, hC_err, hmeso⟩ :=
     infiniteVolume_mesoscopic_plaquetteCovariance_lowerBound hN
   let q_ratio : ℝ := (c_cov / (2 * C_err)) ^ ((1 : ℝ) / 8)
@@ -218,12 +235,12 @@ theorem plaquetteAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤ N) :
       _ = (c_cov / (2 * C_err)) ^ (((1 : ℝ) / 8) * ((8 : ℕ) : ℝ)) := by
           rw [← Real.rpow_mul (by positivity)]
       _ = c_cov / (2 * C_err) := by norm_num
-  have hlittle : Tendsto (fun x : ℝ => (Real.log x) ^ ((3 : ℝ) / 32) / x ^ ((1 : ℝ) / 192))
+  have hlittle : Tendsto (fun x : ℝ => (Real.log x) ^ ((3 : ℝ) / 32) / x ^ ((1 : ℝ) / 384))
       atTop (𝓝 0) :=
     (isLittleO_log_rpow_rpow_atTop ((3 : ℝ) / 32)
-      (show (0 : ℝ) < 1 / 192 by norm_num)).tendsto_div_nhds_zero
+      (show (0 : ℝ) < 1 / 384 by norm_num)).tendsto_div_nhds_zero
   obtain ⟨B₀, hB₀⟩ := eventually_atTop.mp (hlittle.eventually (Iio_mem_nhds (by positivity : 0 < κ / 2)))
-  let β₁ : ℝ := max (max β₀ (Real.exp 2)) (max ((4 : ℝ) ^ (12 : ℕ)) B₀)
+  let β₁ : ℝ := max (max β₀ (Real.exp 2)) B₀
   let A : ℝ := max (Real.exp 1) (8 / c_cov)
   have hA_pos : 0 < A := lt_max_of_lt_left (Real.exp_pos 1)
   have hlogA_ge1 : 1 ≤ Real.log A := by
@@ -238,9 +255,7 @@ theorem plaquetteAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤ N) :
   refine ⟨β₁, K, hβ₁_gt1, hK_pos, fun {β} hβ {μ} hμ => ?_⟩
   have hβ_ge_β₀ : β₀ ≤ β := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) hβ
   have hβ_ge_exp2 : Real.exp 2 ≤ β := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) hβ
-  have hβ_ge_412 : (4 : ℝ) ^ (12 : ℕ) ≤ β :=
-    le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) hβ
-  have hβ_ge_B₀ : B₀ ≤ β := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hβ
+  have hβ_ge_B₀ : B₀ ≤ β := le_trans (le_max_right _ _) hβ
   have hβ_gt1 : 1 < β := lt_of_lt_of_le hβ₁_gt1 hβ
   have hβ_pos : 0 < β := lt_trans zero_lt_one hβ_gt1
   have hlogβ_ge2 : 2 ≤ Real.log β := by
@@ -248,22 +263,21 @@ theorem plaquetteAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤ N) :
     rwa [Real.log_exp] at h
   have hlogβ_pos : 0 < Real.log β := by linarith
   have hlogβ_ge1 : 1 ≤ Real.log β := by linarith
-  let η : ℝ := β ^ ((1 : ℝ) / 192) * (Real.log β) ^ (-(3 : ℝ) / 32)
+  let η : ℝ := β ^ ((1 : ℝ) / 384) * (Real.log β) ^ (-(3 : ℝ) / 32)
   have hη_pos : 0 < η := mul_pos (Real.rpow_pos_of_pos hβ_pos _) (Real.rpow_pos_of_pos hlogβ_pos _)
   have hκη_ge2 : 2 ≤ κ * η := by
-    have hsmall : (Real.log β) ^ ((3 : ℝ) / 32) / β ^ ((1 : ℝ) / 192) < κ / 2 := hB₀ β hβ_ge_B₀
-    have hmul_pos : 0 < β ^ ((1 : ℝ) / 192) * (Real.log β) ^ (-(3 : ℝ) / 32) := hη_pos
-    have h1 : ((Real.log β) ^ ((3 : ℝ) / 32) / β ^ ((1 : ℝ) / 192)) * η = 1 := by
+    have hsmall : (Real.log β) ^ ((3 : ℝ) / 32) / β ^ ((1 : ℝ) / 384) < κ / 2 := hB₀ β hβ_ge_B₀
+    have h1 : ((Real.log β) ^ ((3 : ℝ) / 32) / β ^ ((1 : ℝ) / 384)) * η = 1 := by
       dsimp only [η]
-      have hb_ne : β ^ ((1 : ℝ) / 192) ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hβ_pos _)
+      have hb_ne : β ^ ((1 : ℝ) / 384) ≠ 0 := ne_of_gt (Real.rpow_pos_of_pos hβ_pos _)
       have hl_prod : (Real.log β) ^ ((3 : ℝ) / 32) * (Real.log β) ^ (-(3 : ℝ) / 32) = 1 := by
         rw [← Real.rpow_add hlogβ_pos]
         norm_num
       calc
-        ((Real.log β) ^ ((3 : ℝ) / 32) / β ^ ((1 : ℝ) / 192)) *
-            (β ^ ((1 : ℝ) / 192) * (Real.log β) ^ (-(3 : ℝ) / 32))
+        ((Real.log β) ^ ((3 : ℝ) / 32) / β ^ ((1 : ℝ) / 384)) *
+            (β ^ ((1 : ℝ) / 384) * (Real.log β) ^ (-(3 : ℝ) / 32))
             = ((Real.log β) ^ ((3 : ℝ) / 32) * (Real.log β) ^ (-(3 : ℝ) / 32)) *
-              (β ^ ((1 : ℝ) / 192) / β ^ ((1 : ℝ) / 192)) := by ring
+              (β ^ ((1 : ℝ) / 384) / β ^ ((1 : ℝ) / 384)) := by ring
         _ = 1 * 1 := by rw [hl_prod, div_self hb_ne]
         _ = 1 := mul_one 1
     have hlt := mul_lt_mul_of_pos_right hsmall hη_pos
@@ -279,46 +293,46 @@ theorem plaquetteAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤ N) :
     linarith
   have hlog_neg_le1 : (Real.log β) ^ (-(3 : ℝ) / 32) ≤ 1 :=
     Real.rpow_le_one_of_one_le_of_nonpos hlogβ_ge1 (by norm_num)
-  have hη_le_192 : η ≤ β ^ ((1 : ℝ) / 192) := by
+  have hη_le_384 : η ≤ β ^ ((1 : ℝ) / 384) := by
     dsimp only [η]
     calc
-      β ^ ((1 : ℝ) / 192) * (Real.log β) ^ (-(3 : ℝ) / 32)
-          ≤ β ^ ((1 : ℝ) / 192) * 1 :=
+      β ^ ((1 : ℝ) / 384) * (Real.log β) ^ (-(3 : ℝ) / 32)
+          ≤ β ^ ((1 : ℝ) / 384) * 1 :=
             mul_le_mul_of_nonneg_left hlog_neg_le1
               (le_of_lt (Real.rpow_pos_of_pos hβ_pos _))
-      _ = β ^ ((1 : ℝ) / 192) := mul_one _
-  have h192_le_12 : β ^ ((1 : ℝ) / 192) ≤ β ^ ((1 : ℝ) / 12) :=
+      _ = β ^ ((1 : ℝ) / 384) := mul_one _
+  have h384_le_24 : β ^ ((1 : ℝ) / 384) ≤ β ^ ((1 : ℝ) / 24) :=
     Real.rpow_le_rpow_of_exponent_le (le_of_lt hβ_gt1) (by norm_num)
-  have h12_le_β : β ^ ((1 : ℝ) / 12) ≤ β := by
+  have h24_le_β : β ^ ((1 : ℝ) / 24) ≤ β := by
     calc
-      β ^ ((1 : ℝ) / 12) ≤ β ^ (1 : ℝ) :=
+      β ^ ((1 : ℝ) / 24) ≤ β ^ (1 : ℝ) :=
         Real.rpow_le_rpow_of_exponent_le (le_of_lt hβ_gt1) (by norm_num)
       _ = β := Real.rpow_one β
   have hr_le_β : (r_star : ℝ) ≤ β := by
-    have h1 : (r_star : ℝ) ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 12) := by
+    have h1 : (r_star : ℝ) ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 24) := by
       calc
         (r_star : ℝ) ≤ κ * η := hr_le_κη
-        _ ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 192) :=
-            mul_le_mul hκ_le16 hη_le_192 (le_of_lt hη_pos) (by norm_num)
-        _ ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 12) :=
-            mul_le_mul_of_nonneg_left h192_le_12 (by norm_num)
-    have h12_pos : 0 < β ^ ((1 : ℝ) / 12) := Real.rpow_pos_of_pos hβ_pos _
+        _ ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 384) :=
+            mul_le_mul hκ_le16 hη_le_384 (le_of_lt hη_pos) (by norm_num)
+        _ ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 24) :=
+            mul_le_mul_of_nonneg_left h384_le_24 (by norm_num)
+    have h24_pos : 0 < β ^ ((1 : ℝ) / 24) := Real.rpow_pos_of_pos hβ_pos _
     linarith
-  have h4r_le_n : 4 * r_star ≤ ⌊β ^ ((1 : ℝ) / 12)⌋₊ := by
+  have h4r_le_n : 4 * r_star ≤ ⌊β ^ ((1 : ℝ) / 24)⌋₊ := by
     apply Nat.le_floor
     push_cast
-    have h1 : (r_star : ℝ) ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 12) := by
+    have h1 : (r_star : ℝ) ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 24) := by
       calc
         (r_star : ℝ) ≤ κ * η := hr_le_κη
-        _ ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 192) :=
-            mul_le_mul hκ_le16 hη_le_192 (le_of_lt hη_pos) (by norm_num)
-        _ ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 12) :=
-            mul_le_mul_of_nonneg_left h192_le_12 (by norm_num)
-    have h12_pos : 0 < β ^ ((1 : ℝ) / 12) := Real.rpow_pos_of_pos hβ_pos _
+        _ ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 384) :=
+            mul_le_mul hκ_le16 hη_le_384 (le_of_lt hη_pos) (by norm_num)
+        _ ≤ (1 / 16 : ℝ) * β ^ ((1 : ℝ) / 24) :=
+            mul_le_mul_of_nonneg_left h384_le_24 (by norm_num)
+    have h24_pos : 0 < β ^ ((1 : ℝ) / 24) := Real.rpow_pos_of_pos hβ_pos _
     linarith
   have hr8_le : ((r_star : ℝ) ^ (8 : ℕ)) ≤
-      (c_cov / (2 * C_err)) * β ^ ((1 : ℝ) / 24) * (Real.log β) ^ (-(3 : ℝ) / 4) := by
-    have hpow1 : (β ^ ((1 : ℝ) / 192)) ^ (8 : ℕ) = β ^ ((1 : ℝ) / 24) := by
+      (c_cov / (2 * C_err)) * β ^ ((1 : ℝ) / 48) * (Real.log β) ^ (-(3 : ℝ) / 4) := by
+    have hpow1 : (β ^ ((1 : ℝ) / 384)) ^ (8 : ℕ) = β ^ ((1 : ℝ) / 48) := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul (le_of_lt hβ_pos)]
       norm_num
     have hpow2 : ((Real.log β) ^ (-(3 : ℝ) / 32)) ^ (8 : ℕ) = (Real.log β) ^ (-(3 : ℝ) / 4) := by
@@ -327,35 +341,35 @@ theorem plaquetteAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤ N) :
     calc
       ((r_star : ℝ) ^ (8 : ℕ)) ≤ (κ * η) ^ (8 : ℕ) :=
           pow_le_pow_left₀ (le_of_lt hr_pos) hr_le_κη 8
-      _ = κ ^ (8 : ℕ) * (β ^ ((1 : ℝ) / 192)) ^ (8 : ℕ) *
+      _ = κ ^ (8 : ℕ) * (β ^ ((1 : ℝ) / 384)) ^ (8 : ℕ) *
             ((Real.log β) ^ (-(3 : ℝ) / 32)) ^ (8 : ℕ) := by
           dsimp only [η]; ring
-      _ = κ ^ (8 : ℕ) * (β ^ ((1 : ℝ) / 24) * (Real.log β) ^ (-(3 : ℝ) / 4)) := by
+      _ = κ ^ (8 : ℕ) * (β ^ ((1 : ℝ) / 48) * (Real.log β) ^ (-(3 : ℝ) / 4)) := by
           rw [hpow1, hpow2]; ring
-      _ ≤ (c_cov / (2 * C_err)) * (β ^ ((1 : ℝ) / 24) * (Real.log β) ^ (-(3 : ℝ) / 4)) :=
+      _ ≤ (c_cov / (2 * C_err)) * (β ^ ((1 : ℝ) / 48) * (Real.log β) ^ (-(3 : ℝ) / 4)) :=
           mul_le_mul_of_nonneg_right hκ8_le
             (mul_nonneg (le_of_lt (Real.rpow_pos_of_pos hβ_pos _))
               (le_of_lt (Real.rpow_pos_of_pos hlogβ_pos _)))
-      _ = (c_cov / (2 * C_err)) * β ^ ((1 : ℝ) / 24) * (Real.log β) ^ (-(3 : ℝ) / 4) := by ring
+      _ = (c_cov / (2 * C_err)) * β ^ ((1 : ℝ) / 48) * (Real.log β) ^ (-(3 : ℝ) / 4) := by ring
   have herr_le_half :
-      C_err * β ^ (-(1 : ℝ) / 24) * (Real.log β) ^ ((3 : ℝ) / 4) ≤
+      C_err * β ^ (-(1 : ℝ) / 48) * (Real.log β) ^ ((3 : ℝ) / 4) ≤
         (c_cov / 2) / ((r_star : ℝ) ^ (8 : ℕ)) := by
     have hr8_pos : 0 < (r_star : ℝ) ^ (8 : ℕ) := pow_pos hr_pos 8
     rw [le_div_iff₀ hr8_pos]
-    have hb_cancel : β ^ (-(1 : ℝ) / 24) * β ^ ((1 : ℝ) / 24) = 1 := by
+    have hb_cancel : β ^ (-(1 : ℝ) / 48) * β ^ ((1 : ℝ) / 48) = 1 := by
       rw [← Real.rpow_add hβ_pos]; norm_num
     have hl_cancel : (Real.log β) ^ ((3 : ℝ) / 4) * (Real.log β) ^ (-(3 : ℝ) / 4) = 1 := by
       rw [← Real.rpow_add hlogβ_pos]; norm_num
     calc
-      (C_err * β ^ (-(1 : ℝ) / 24) * (Real.log β) ^ ((3 : ℝ) / 4)) * ((r_star : ℝ) ^ (8 : ℕ))
-          ≤ (C_err * β ^ (-(1 : ℝ) / 24) * (Real.log β) ^ ((3 : ℝ) / 4)) *
-            ((c_cov / (2 * C_err)) * β ^ ((1 : ℝ) / 24) * (Real.log β) ^ (-(3 : ℝ) / 4)) :=
+      (C_err * β ^ (-(1 : ℝ) / 48) * (Real.log β) ^ ((3 : ℝ) / 4)) * ((r_star : ℝ) ^ (8 : ℕ))
+          ≤ (C_err * β ^ (-(1 : ℝ) / 48) * (Real.log β) ^ ((3 : ℝ) / 4)) *
+            ((c_cov / (2 * C_err)) * β ^ ((1 : ℝ) / 48) * (Real.log β) ^ (-(3 : ℝ) / 4)) :=
             mul_le_mul_of_nonneg_left hr8_le
               (mul_nonneg (mul_nonneg (le_of_lt hC_err)
                 (le_of_lt (Real.rpow_pos_of_pos hβ_pos _)))
                 (le_of_lt (Real.rpow_pos_of_pos hlogβ_pos _)))
       _ = (C_err * (c_cov / (2 * C_err))) *
-            (β ^ (-(1 : ℝ) / 24) * β ^ ((1 : ℝ) / 24)) *
+            (β ^ (-(1 : ℝ) / 48) * β ^ ((1 : ℝ) / 48)) *
             ((Real.log β) ^ ((3 : ℝ) / 4) * (Real.log β) ^ (-(3 : ℝ) / 4)) := by ring
       _ = c_cov / 2 := by
             rw [hb_cancel, hl_cancel]
@@ -410,31 +424,30 @@ theorem plaquetteAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤ N) :
   have hdiv_le :
       Real.log (plaquetteAxialCorrelator β μ 0 / plaquetteAxialCorrelator β μ r_star) /
         (r_star : ℝ) ≤
-      K * β ^ (-(1 : ℝ) / 192) * (Real.log β) ^ ((35 : ℝ) / 32) := by
+      K * β ^ (-(1 : ℝ) / 384) * (Real.log β) ^ ((35 : ℝ) / 32) := by
     calc
       Real.log (plaquetteAxialCorrelator β μ 0 / plaquetteAxialCorrelator β μ r_star) /
           (r_star : ℝ)
           ≤ ((Real.log A + 10) * Real.log β) / ((κ * η) / 2) :=
             div_le_div₀ hnum_nn hlog_num_le (by positivity) hr_ge_half
-      _ = K * (β ^ ((1 : ℝ) / 192))⁻¹ *
+      _ = K * (β ^ ((1 : ℝ) / 384))⁻¹ *
             ((Real.log β) ^ (1 : ℝ) * ((Real.log β) ^ (-(3 : ℝ) / 32))⁻¹) := by
             dsimp only [K, η]
             rw [Real.rpow_one]
             field_simp [ne_of_gt hκ_pos,
               ne_of_gt (Real.rpow_pos_of_pos hβ_pos _),
               ne_of_gt (Real.rpow_pos_of_pos hlogβ_pos _)]
-      _ = K * β ^ (-(1 : ℝ) / 192) * (Real.log β) ^ ((35 : ℝ) / 32) := by
+      _ = K * β ^ (-(1 : ℝ) / 384) * (Real.log β) ^ ((35 : ℝ) / 32) := by
             rw [← Real.rpow_neg (le_of_lt hβ_pos),
               ← Real.rpow_neg (le_of_lt hlogβ_pos),
               ← Real.rpow_add hlogβ_pos]
             norm_num
   exact le_trans hrate hdiv_le
 
-/-- **Main Theorem 2 — Uniform Weak-Coupling Vanishing of Axial Plaquette Exponential Decay Rate**:
+/-- **Main Theorem 2a — Uniform Weak-Coupling Vanishing of Axial Plaquette Exponential Decay Rate**:
 For every `N ≥ 2` and every `ε > 0`, there exists `B > 1` such that for all `β ≥ B` and every
 even-time periodic infinite-volume limit `μ` (`IsEvenTimePeriodicLimit N β μ`), the axial
-exponential decay rate `M_μ = -log r_edge` exists and satisfies `0 ≤ 1 - r_edge ≤ M_μ < ε`
-(equivalently `r_edge → 1` and axial correlation length `1 / M_μ → +∞` as `β → ∞`). -/
+exponential decay rate `M_μ = -log r_edge` exists and satisfies `0 ≤ 1 - r_edge ≤ M_μ < ε`. -/
 theorem plaquetteAxialDecayRate_uniform_tendsto_zero {N : ℕ} (hN : 2 ≤ N)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ B : ℝ, 1 < B ∧
@@ -445,40 +458,84 @@ theorem plaquetteAxialDecayRate_uniform_tendsto_zero {N : ℕ} (hN : 2 ≤ N)
           ∃ r_edge : ℝ,
             0 < r_edge ∧ r_edge ≤ 1 ∧
             Tendsto (fun r : ℕ =>
+              plaquetteAxialCorrelator β μ (r + 1) / plaquetteAxialCorrelator β μ r)
+              atTop (𝓝 r_edge) ∧
+            Tendsto (fun r : ℕ =>
               -Real.log (plaquetteAxialCorrelator β μ r) / (r : ℝ))
               atTop (𝓝 (-Real.log r_edge)) ∧
             1 - r_edge < ε ∧
             -Real.log r_edge < ε := by
-  obtain ⟨β₁, K, hβ₁, hK, hmain⟩ := plaquetteAxialCorrelator_pos_and_decayRate_le hN
+  obtain ⟨β₁, K, hβ₁, _hK, hmain⟩ := plaquetteAxialCorrelator_pos_and_decayRate_le hN
   have hzero : Tendsto (fun x : ℝ =>
-      K * ((Real.log x) ^ ((35 : ℝ) / 32) / x ^ ((1 : ℝ) / 192))) atTop (𝓝 0) := by
+      K * ((Real.log x) ^ ((35 : ℝ) / 32) / x ^ ((1 : ℝ) / 384))) atTop (𝓝 0) := by
     simpa using
       ((isLittleO_log_rpow_rpow_atTop ((35 : ℝ) / 32)
-        (show (0 : ℝ) < 1 / 192 by norm_num)).tendsto_div_nhds_zero).const_mul K
+        (show (0 : ℝ) < 1 / 384 by norm_num)).tendsto_div_nhds_zero).const_mul K
   obtain ⟨B₀, hB₀⟩ := eventually_atTop.mp (hzero.eventually (Iio_mem_nhds hε))
   refine ⟨max β₁ B₀, lt_of_lt_of_le hβ₁ (le_max_left _ _), fun {β} hβ {μ} hμ => ?_⟩
   have hβ₁_le : β₁ ≤ β := le_trans (le_max_left _ _) hβ
   have hB₀_le : B₀ ≤ β := le_trans (le_max_right _ _) hβ
   have hβ_pos : 0 < β := lt_trans zero_lt_one (lt_of_lt_of_le hβ₁ hβ₁_le)
-  obtain ⟨hpos, _hlc, _hmono, r_edge, hedge_pos, hedge_le1, _hq, hlog, _h1nn, h1_le, hrate⟩ :=
+  obtain ⟨hpos, _hlc, _hmono, r_edge, hedge_pos, hedge_le1, hq, hlog, _h1nn, h1_le, hrate⟩ :=
     hmain hβ₁_le hμ
-  have hlt : K * β ^ (-(1 : ℝ) / 192) * (Real.log β) ^ ((35 : ℝ) / 32) < ε := by
+  have hlt : K * β ^ (-(1 : ℝ) / 384) * (Real.log β) ^ ((35 : ℝ) / 32) < ε := by
     have hb := hB₀ β hB₀_le
-    have hrew : K * ((Real.log β) ^ ((35 : ℝ) / 32) / β ^ ((1 : ℝ) / 192)) =
-        K * β ^ (-(1 : ℝ) / 192) * (Real.log β) ^ ((35 : ℝ) / 32) := by
+    have hrew : K * ((Real.log β) ^ ((35 : ℝ) / 32) / β ^ ((1 : ℝ) / 384)) =
+        K * β ^ (-(1 : ℝ) / 384) * (Real.log β) ^ ((35 : ℝ) / 32) := by
       rw [div_eq_mul_inv, ← Real.rpow_neg (le_of_lt hβ_pos), neg_div]
       ring
     rwa [← hrew]
-  exact ⟨hpos, r_edge, hedge_pos, hedge_le1, hlog,
+  exact ⟨hpos, r_edge, hedge_pos, hedge_le1, hq, hlog,
     lt_of_le_of_lt (le_trans h1_le hrate) hlt,
     lt_of_le_of_lt hrate hlt⟩
+
+/-- **Main Theorem 2b — Uniform Weak-Coupling Divergence of Extended-Real Axial Plaquette
+Correlation Length**:
+For every `N ≥ 2` and every finite threshold `M : ℝ≥0`, there exists `B > 1` such that for all
+`β ≥ B` and every even-time periodic infinite-volume limit `μ` (`IsEvenTimePeriodicLimit N β μ`),
+the axial ratio limit `r_edge ∈ (0, 1]` satisfies `(M : ℝ≥0∞) < axialCorrelationLengthENN r_edge`
+(covering `r_edge = 1` via `axialCorrelationLengthENN 1 = ⊤`). -/
+theorem plaquetteAxialCorrelationLengthENN_uniform_tendsto_top {N : ℕ} (hN : 2 ≤ N)
+    (M : ℝ≥0) :
+    ∃ B : ℝ, 1 < B ∧
+      ∀ {β : ℝ}, B ≤ β →
+        ∀ {μ : ProbabilityMeasure (InfiniteGaugeConfig N)},
+          IsEvenTimePeriodicLimit N β μ →
+          (∀ r : ℕ, 0 < plaquetteAxialCorrelator β μ r) ∧
+          ∃ r_edge : ℝ,
+            0 < r_edge ∧ r_edge ≤ 1 ∧
+            Tendsto (fun r : ℕ =>
+              plaquetteAxialCorrelator β μ (r + 1) / plaquetteAxialCorrelator β μ r)
+              atTop (𝓝 r_edge) ∧
+            Tendsto (fun r : ℕ =>
+              -Real.log (plaquetteAxialCorrelator β μ r) / (r : ℝ))
+              atTop (𝓝 (-Real.log r_edge)) ∧
+            (M : ℝ≥0∞) < axialCorrelationLengthENN r_edge := by
+  have hM1_pos : (0 : ℝ) < (M : ℝ) + 1 := by positivity
+  obtain ⟨B, hB1, hdecay⟩ :=
+    plaquetteAxialDecayRate_uniform_tendsto_zero hN (one_div_pos.mpr hM1_pos)
+  refine ⟨B, hB1, fun {β} hβ {μ} hμ => ?_⟩
+  obtain ⟨hpos, r_edge, hedge_pos, hedge_le1, hq, hlog, _hgap, hrate_lt⟩ := hdecay hβ hμ
+  refine ⟨hpos, r_edge, hedge_pos, hedge_le1, hq, hlog, ?_⟩
+  have h_nn : 0 ≤ -Real.log r_edge :=
+    neg_nonneg.mpr (Real.log_nonpos (le_of_lt hedge_pos) hedge_le1)
+  rcases eq_or_lt_of_le h_nn with h0 | hm_pos
+  · unfold axialCorrelationLengthENN
+    rw [← h0, ENNReal.ofReal_zero, ENNReal.inv_zero]
+    exact ENNReal.coe_lt_top
+  · unfold axialCorrelationLengthENN
+    have hM1_lt : (M : ℝ) + 1 < (-Real.log r_edge)⁻¹ :=
+      (lt_inv_comm₀ hM1_pos hm_pos).mpr (by simpa only [one_div] using hrate_lt)
+    have hM_lt : (M : ℝ) < (-Real.log r_edge)⁻¹ := by linarith only [hM1_lt]
+    rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_inv_of_pos hm_pos]
+    exact (ENNReal.ofReal_lt_ofReal_iff (inv_pos.mpr hm_pos)).mpr hM_lt
 
 /-- **Main Theorem 3 — Unnormalized Real Plaquette Trace Axial Correlator Corollary**:
 For every `N ≥ 2`, `β ≥ β₁`, and `IsEvenTimePeriodicLimit N β μ`, the unnormalized real plaquette
 trace connected correlation `plaquetteTraceAxialCorrelator μ r = Cov_μ(Re Tr U_{p_0}, Re Tr U_{p_{r e_0}})`
 (which for `SU(2)` is `Cov_μ(Tr U_{p_0}, Tr U_{p_{r e_0}})` by `su2_trace_im_eq_zero`) is strictly
 positive at all `r ∈ ℕ` and has the identical asymptotic axial exponential decay rate
-`-log r_edge ≤ K * β ^ (-1 / 192) * (log β) ^ (35 / 32)`. -/
+`-log r_edge ≤ K * β ^ (-1 / 384) * (log β) ^ (35 / 32)`. -/
 theorem plaquetteTraceAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤ N) :
     ∃ (β₁ K : ℝ),
       1 < β₁ ∧ 0 < K ∧
@@ -494,14 +551,15 @@ theorem plaquetteTraceAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤
             0 ≤ 1 - r_edge ∧
             1 - r_edge ≤ -Real.log r_edge ∧
             -Real.log r_edge ≤
-              K * β ^ (-(1 : ℝ) / 192) * (Real.log β) ^ ((35 : ℝ) / 32) := by
+              K * β ^ (-(1 : ℝ) / 384) * (Real.log β) ^ ((35 : ℝ) / 32) := by
   obtain ⟨β₁, K, hβ₁, hK, hmain⟩ := plaquetteAxialCorrelator_pos_and_decayRate_le hN
   refine ⟨β₁, K, hβ₁, hK, fun {β} hβ {μ} hμ => ?_⟩
   have hN1 : 1 ≤ N := le_trans (by norm_num) hN
-  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN1
-  have hβ_pos : 0 < β := lt_trans zero_lt_one (lt_of_lt_of_le hβ₁ hβ)
   let c : ℝ := (β / (N : ℝ)) ^ (2 : ℕ)
-  have hc_pos : 0 < c := by positivity
+  have hc_pos : 0 < c := by
+    have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN1
+    have hβ_pos : 0 < β := lt_trans zero_lt_one (lt_of_lt_of_le hβ₁ hβ)
+    positivity
   obtain ⟨hpos, _hlc, _hmono, r_edge, hedge_pos, hedge_le1, _hq, hlog, h1nn, h1le, hrate⟩ :=
     hmain hβ hμ
   have htr_pos : ∀ r : ℕ, 0 < plaquetteTraceAxialCorrelator μ r := by

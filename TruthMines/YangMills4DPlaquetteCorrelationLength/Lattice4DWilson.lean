@@ -6,7 +6,7 @@ public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNHaar
 
 /-!
-# 4D Non-Abelian `SU(N)` Wilson Lattice Gauge Theory, Gauge Invariance, and Center Symmetry
+# 4D Non-Abelian `SU(N)` Wilson Lattice Gauge Theory and Local Gauge Invariance
 
 Exact four-dimensional `SU(N)` (`N ≥ 2`) Wilson lattice gauge theory on periodic 4D tori
 `Λ = ∏_{μ=0}^3 (ℤ / L_μ ℤ)`:
@@ -16,12 +16,8 @@ Exact four-dimensional `SU(N)` (`N ≥ 2`) Wilson lattice gauge theory on period
 - Oriented plaquette holonomy `plaquetteHolonomy U p`, Wilson action `wilsonAction β U`, positivity
   of the partition function `0 < partitionFunction N L β` for every `β : ℝ`, and normalized real
   and complex Gibbs expectations `wilsonExpectation` / `wilsonExpectationC`;
-- Exact local `SU(N)` gauge invariance (`wilsonAction_gaugeTransform`,
-  `wilsonExpectation_of_gaugeInvariant`);
-- Exact unbroken `ℤ_N` temporal center symmetry on arbitrary finite 4D periodic tori: hyperplane
-  center twists preserve both `wilsonAction` and `configHaar` while rotating winding-`1` temporal
-  Polyakov loops by `ω^k`, proving `wilsonExpectationC N L β (polyakovLoop x) = 0` for all `N ≥ 2`
-  and all `β ∈ ℝ`.
+- Exact local `SU(N)` gauge invariance (`trace_plaquetteHolonomy_gaugeTransform`,
+  `wilsonAction_gaugeTransform`).
 -/
 
 @[expose] public section
@@ -299,33 +295,5 @@ theorem wilsonAction_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZer
   congr 1
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [trace_plaquetteHolonomy_gaugeTransform]
-
-theorem integral_gaugeTransform_eq_self {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (g : Site4D L → SUN N) (f : GaugeConfig N L → E) :
-    ∫ U : GaugeConfig N L, f (gaugeTransform g U) ∂(configHaar N L) =
-      ∫ U : GaugeConfig N L, f U ∂(configHaar N L) := by
-  let gL : GaugeConfig N L := fun e => g e.1
-  let gR : GaugeConfig N L := fun e => (g (shiftSite e.1 e.2))⁻¹
-  have h : (fun U : GaugeConfig N L => f (gaugeTransform g U)) =
-      fun U => (fun V => f (V * gR)) (gL * U) := by
-    funext U
-    rfl
-  rw [h, integral_mul_left_eq_self (μ := configHaar N L) (fun V => f (V * gR)) gL,
-    integral_mul_right_eq_self (μ := configHaar N L) f gR]
-
-theorem wilsonExpectation_of_gaugeInvariant {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (β : ℝ) (g : Site4D L → SUN N) (F : GaugeConfig N L → ℝ) :
-    wilsonExpectation N L β (fun U => F (gaugeTransform g U)) =
-      wilsonExpectation N L β F := by
-  unfold wilsonExpectation
-  congr 1
-  have h1 : (fun U : GaugeConfig N L => F (gaugeTransform g U) * boltzmannWeight β U) =
-      fun U => (fun V => F V * boltzmannWeight β V) (gaugeTransform g U) := by
-    funext U
-    simp [boltzmannWeight, wilsonAction_gaugeTransform]
-  rw [h1]
-  exact integral_gaugeTransform_eq_self g (fun V => F V * boltzmannWeight β V)
-
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength

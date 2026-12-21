@@ -5,7 +5,7 @@ public import Mathlib.Analysis.Normed.Algebra.Exponential
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.SliceCorrelatorHankel
 
 /-!
-# 4D `SU(N)` Link-Hyperplane (Mid-Plane) Osterwalder–Seiler Reflection Positivity, Stieltjes Shifted-Hankel Positivity, Unit-Step Log-Convexity, and All-Coupling Positive-Time Non-Vanishing
+# 4D `SU(N)` Link-Hyperplane (Mid-Plane) Osterwalder–Seiler Reflection Positivity, Shifted-Hankel Positivity, Unit-Step Log-Convexity, and Monotonicity
 
 Complements site-hyperplane reflection (`siteReflectConfig` across `x_0 = 0` and `x_0 = M`) with
 **link-hyperplane (mid-plane) reflection** `linkReflectConfig` across `x_0 = 1/2` and
@@ -20,27 +20,15 @@ Complements site-hyperplane reflection (`siteReflectConfig` across `x_0 = 0` and
    `0 ≤ (⟨star (F ∘ linkReflectConfig) * F⟩_{N, L, β}).re`
    for all `N : ℕ`, `β ≥ 0`, `L 0 = 2 * M` (`2 ≤ M`), and every gauge-invariant continuous
    observable `F : GaugeConfig N L → ℂ` supported on `IsLinkPosHalf M`.
-2. **All-Order Shifted OS Hankel Positivity, All-Time Non-Negativity, Unit-Step Log-Convexity,
-   Unit-Step Monotonicity & Parity-Free Block-Transfer Decay**
+2. **Shifted OS Hankel Positivity, All-Time Non-Negativity, Unit-Step Log-Convexity & Monotonicity**
    (`sliceConnectedCorrelator_shiftedHankel_sampled_complex_nonneg`,
-   `sliceConnectedCorrelator_shiftedHankel_complex_nonneg`,
    `sliceConnectedCorrelator_nonneg_all_times`,
    `sliceConnectedCorrelator_unit_logConvex`,
-   `sliceConnectedCorrelator_unit_antitone`,
-   `sliceConnectedCorrelator_unit_le_of_blockTransferContraction`):
-   Every gauge-invariant continuous zero-slice spatial observable `O` satisfies **both** unshifted
-   (`C_O(τ_i + τ_j)`) and shifted (`C_O(τ_i + τ_j + 1)`) all-order Hankel positivity (characterizing
-   a positive-semidefinite transfer spectrum `0 ≤ T ≤ I`), hence `0 ≤ C_O(τ)` at all times `τ : ℕ`,
-   unit-step log-convexity `C_O(τ)² ≤ C_O(τ - 1) * C_O(τ + 1)` (`1 ≤ τ ≤ M`), unit-step
-   monotonicity `C_O(τ₂) ≤ C_O(τ₁)` (`τ₁ ≤ τ₂ ≤ M`), and fractional exponential decay across any
-   block thickness `ℓ ≥ 1` (odd or even).
-3. **Strict All-Coupling (`β > 0`) Positive-Time Non-Vanishing of 4D `SU(N)` Spatial-Plaquette
-   Correlators** (`zeroSliceSpatialPlaquette_correlator_pos`,
-   `zeroSliceCubicScalarPlaquette_correlator_pos`):
-   Extracting the `n = 0` and `n = 4` terms of the non-negative mid-plane series and expanding
-   spatial plaquettes in degree-4 matrix-entry monomials proves that for every `N ≥ 2`, `β > 0`,
-   `L 0 = 2 * M` (`2 ≤ M`), `∀ μ, 2 ≤ L μ`, and **every** Euclidean time `τ : ℕ`,
-   `0 < C_{P_{12}}(τ)` and `0 < C_{P_{\mathrm{cubic}}}(τ)`.
+   `sliceConnectedCorrelator_unit_antitone`):
+   Every gauge-invariant continuous zero-slice spatial observable `O` satisfies shifted
+   (`C_O(τ_i + τ_j + 1)`) all-order Hankel positivity, `0 ≤ C_O(τ)` at all times `τ : ℕ`,
+   unit-step log-convexity `C_O(τ)² ≤ C_O(τ - 1) * C_O(τ + 1)` (`1 ≤ τ ≤ M`), and unit-step
+   monotonicity `C_O(τ₂) ≤ C_O(τ₁)` (`τ₁ ≤ τ₂ ≤ M`).
 -/
 
 @[expose] public section
@@ -114,21 +102,6 @@ theorem linkReflectConfig_apply {N : ℕ} {L : Fin 4 → ℕ} (U : GaugeConfig N
 theorem continuous_linkReflectConfig {N : ℕ} {L : Fin 4 → ℕ} :
     Continuous (linkReflectConfig (N := N) (L := L)) :=
   continuous_siteReflectConfig.comp (continuous_timeShiftConfig 1)
-
-theorem linkReflectConfig_involutive {N : ℕ} {L : Fin 4 → ℕ} (U : GaugeConfig N L) :
-    linkReflectConfig (linkReflectConfig U) = U := by
-  unfold linkReflectConfig
-  rw [siteReflectConfig_timeShiftConfig, siteReflectConfig_involutive,
-    timeShiftConfig_add, add_neg_cancel, timeShiftConfig_zero]
-
-theorem measurePreserving_linkReflectConfig (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
-    MeasurePreserving (linkReflectConfig (N := N) (L := L)) (configHaar N L) (configHaar N L) :=
-  (measurePreserving_siteReflectConfig N L).comp (measurePreserving_timeShiftConfig N L 1)
-
-theorem wilsonAction_linkReflectConfig {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (β : ℝ) (U : GaugeConfig N L) :
-    wilsonAction β (linkReflectConfig U) = wilsonAction β U :=
-  (wilsonAction_siteReflectConfig β _).trans (wilsonAction_timeShiftConfig β 1 U)
 
 theorem timeShiftConfig_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ}
     (τ : ZMod (L 0)) (g : Site4D L → SUN N) (U : GaugeConfig N L) :
@@ -1714,21 +1687,6 @@ theorem sliceConnectedCorrelator_shiftedHankel_sampled_complex_nonneg {N : ℕ}
             (hOtilde_cont.comp ((continuous_timeShiftConfig _).comp continuous_linkReflectConfig))).mul
           (Complex.continuous_ofReal.comp (hOtilde_cont.comp (continuous_timeShiftConfig _))))
   rwa [hexpand] at hRP
-
-/-- **Unit-Step Shifted OS Hankel Matrix Positivity (`C_O(i + j + 1)`)**:
-For every `K + 1 ≤ M` and `c : Fin (K + 1) → ℂ`,
-`0 ≤ (∑ i, ∑ j, star (c i) * c j * (C_O(i + j + 1) : ℂ)).re`. -/
-theorem sliceConnectedCorrelator_shiftedHankel_complex_nonneg {N : ℕ}
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
-    {β : ℝ} (hβ : 0 ≤ β) {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)
-    (hO_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L), O (gaugeTransform g U) = O U)
-    (hO_cont : Continuous O) {K : ℕ} (hKM : K + 1 ≤ M) (c : Fin (K + 1) → ℂ) :
-    (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-        star (c i) * c j * (sliceConnectedCorrelator N L β O (i.1 + j.1 + 1) : ℂ)).im = 0 ∧
-      0 ≤ (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-        star (c i) * c j * (sliceConnectedCorrelator N L β O (i.1 + j.1 + 1) : ℂ)).re :=
-  sliceConnectedCorrelator_shiftedHankel_sampled_complex_nonneg heven hM2 hβ hO hO_gauge hO_cont
-    (fun j => j.1) (fun j => by omega) c
 
 /-- Periodic wrap-around invariance `C_O(τ + L 0) = C_O(τ)` of connected slice correlators. -/
 theorem sliceConnectedCorrelator_add_period {N : ℕ}

@@ -23,11 +23,10 @@ embeds finite-torus Wilson Gibbs measures via periodic lifting `periodicLiftConf
    (with arbitrary spatial parities `L_k 1, L_k 2, L_k 3`, covering both all-even hypercubes and
    mixed-parity `2(k + 2) × (2k + 3)³` boxes) admits a weakly convergent subsequence in
    `ProbabilityMeasure (InfiniteGaugeConfig N)`.
-2. **Infinite-Volume Osterwalder–Schrader Unit-Step Log-Convexity**
-   (`plaquetteAxialCorrelator_nonneg`, `plaquetteAxialCorrelator_antitone_succ`,
-   `plaquetteAxialCorrelator_unit_logConvex`):
-   Every `IsEvenTimePeriodicLimit N β μ` (`0 ≤ β`) inherits non-negativity, unit-step monotonicity,
-   and unit-step log-convexity `C_μ(r)² ≤ C_μ(r - 1) * C_μ(r + 1)` across all integer lags `r ≥ 1`.
+2. **Infinite-Volume Osterwalder–Schrader Unit-Step Monotonicity & Log-Convexity**
+   (`plaquetteAxialCorrelator_antitone_succ`, `plaquetteAxialCorrelator_unit_logConvex`):
+   Every `IsEvenTimePeriodicLimit N β μ` (`0 ≤ β`) inherits unit-step monotonicity and unit-step
+   log-convexity `C_μ(r)² ≤ C_μ(r - 1) * C_μ(r + 1)` across all integer lags `r ≥ 1`.
 3. **Mesoscopic-to-Asymptotic Log-Convex Rate Propagation**
    (`logConvex_antitone_pos_and_rate_le`, `plaquetteAxialCorrelator_decayRate_le_of_pos_at`):
    Any single strictly positive value `0 < C_μ(r_*)` at a mesoscopic separation `r_* ≥ 1` forces
@@ -481,43 +480,6 @@ theorem tendsto_plaquetteAxialCorrelator {N : ℕ} {γ : Type*} {F : Filter γ}
       (continuous_infinitePlaquetteDefect β (timeAxisSiteZ4 0))).mul
       (tendsto_integral_of_compact hlim
         (continuous_infinitePlaquetteDefect β (timeAxisSiteZ4 r))))
-
-theorem plaquetteAxialCorrelator_nonneg {N : ℕ} {β : ℝ} (hβ : 0 ≤ β)
-    {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}
-    (hμ : IsEvenTimePeriodicLimit N β μ) (r : ℕ) :
-    0 ≤ plaquetteAxialCorrelator β μ r := by
-  rcases hμ with ⟨L, M, hpos, heven, htend, hlim⟩
-  have hconv := tendsto_plaquetteAxialCorrelator hlim β r
-  have hevM : ∀ᶠ k in atTop, 2 ≤ M k := by
-    filter_upwards [(htend 0).eventually_ge_atTop 4] with k hk
-    have he := heven k
-    omega
-  refine ge_of_tendsto hconv ?_
-  filter_upwards [hevM] with k hkM
-  have : ∀ ν, NeZero (L k ν) := hpos k
-  rw [plaquetteAxialCorrelator_wilsonPeriodicProbMeasure]
-  exact mul_nonneg (sq_nonneg β)
-    (sliceConnectedCorrelator_nonneg_all_times (heven k) hkM hβ
-      (isZeroSliceSpatialObservable_zeroSliceSpatialPlaquette 0)
-      (zeroSliceSpatialPlaquette_gaugeTransform 0)
-      (continuous_zeroSliceSpatialPlaquette 0) r)
-
-theorem plaquetteAxialCorrelator_le_zero {N : ℕ} (β : ℝ)
-    {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}
-    (hμ : IsEvenTimePeriodicLimit N β μ) (r : ℕ) :
-    |plaquetteAxialCorrelator β μ r| ≤ plaquetteAxialCorrelator β μ 0 := by
-  rcases hμ with ⟨L, _M, hpos, _heven, _htend, hlim⟩
-  have hconv_r := (tendsto_plaquetteAxialCorrelator hlim β r).abs
-  have hconv_0 := tendsto_plaquetteAxialCorrelator hlim β 0
-  refine le_of_tendsto_of_tendsto hconv_r hconv_0 (Eventually.of_forall fun k => ?_)
-  have : ∀ ν, NeZero (L k ν) := hpos k
-  change |plaquetteAxialCorrelator β (wilsonPeriodicProbMeasure N (L k) β) r| ≤
-    plaquetteAxialCorrelator β (wilsonPeriodicProbMeasure N (L k) β) 0
-  rw [plaquetteAxialCorrelator_wilsonPeriodicProbMeasure,
-    plaquetteAxialCorrelator_wilsonPeriodicProbMeasure, abs_mul, abs_of_nonneg (sq_nonneg β)]
-  exact mul_le_mul_of_nonneg_left
-    (abs_sliceConnectedCorrelator_le_zero β (continuous_zeroSliceSpatialPlaquette 0) r)
-    (sq_nonneg β)
 
 theorem plaquetteAxialCorrelator_antitone_succ {N : ℕ} {β : ℝ} (hβ : 0 ≤ β)
     {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}
