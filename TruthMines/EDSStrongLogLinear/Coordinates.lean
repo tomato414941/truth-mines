@@ -128,6 +128,7 @@ theorem back_none (s : S) (j : D.I) :
     | none => rfl
     | some i => exact (h i ((back_some D s i j).1 hb)).elim
 
+omit [FiniteDimensional K V] in
 theorem transported_coord (s : S) (j : D.I) (v : V) :
     coord D j (R s v) = match back D s j with
     | none => 0
@@ -209,6 +210,7 @@ theorem back_mul (s t : S) (j : D.I) :
       simp [hl] at hf
   | some i => exact ((he i).mp hl).symm
 
+omit [FiniteDimensional K V] in
 theorem nonempty_names [Nontrivial V] : Nonempty D.I := by
   rcases isEmpty_or_nonempty D.I with h | h
   · obtain ⟨v,hv⟩ := exists_ne (0 : V)

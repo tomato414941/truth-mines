@@ -1,13 +1,10 @@
 # Strongly connected EDS automata: a log-linear reset bound
 
-**Draft.** [Questions.lean](Questions.lean) states the unproved target
-in Lean. [Coordinates.lean](Coordinates.lean) proves the direct-sum
-coordinate and literal-name composition lemmas used in the proposed
-argument. The full bound is an author argument pending end-to-end
-formalization and independent review.
+[Main.lean](Main.lean) proves the log-linear reset bound, with its
+exact statement in [Questions.lean](Questions.lean).
 
 For a strongly connected synchronizing complete DFA with an EDS
-transition monoid and $n\ge 1$ states, the target is
+transition monoid and $n\ge 1$ states, the bound is
 $$
 \operatorname{rt}(A)\le 2(n-1)\lceil\log_2 n\rceil.
 $$
@@ -26,11 +23,11 @@ at minimum rank one, without strong connectivity or any alphabet
 restriction. [PR #943](https://github.com/tomato414941/truth-mines/pull/943)
 improves that bound at fixed alphabet size and arbitrary minimum rank;
 it does not yield a log-linear bound for arbitrary alphabet size.
-This draft reuses its irreducible EDS block theorem already in main.
+The proof reuses its irreducible EDS block theorem.
 
-## Strategy
+## Proof and formalization
 
-Fix an integer $L$ with $n\le 2^L$. Induct on $n-e$ for the stronger
+Fix an integer $L$ with $n\le 2^L$. The proof inducts on $n-e$ for the stronger
 claim that any chosen class of any stable equivalence relation $E$
 with $e$ classes can be collapsed in at most $2(n-e)L$ letters.
 The zero-debt case is immediate.
@@ -79,8 +76,23 @@ The zero-debt case is immediate.
    because $q>0$, and the three charges sum using
    $n-e=(c-e)+(r-c)+(n-r)$.
 
-The remaining formal work is to establish the two code congruences
-from pair differences, instantiate the finite return graph and
-halving lemmas with the actual automaton, and assemble the quotient
-induction. The checked coordinate lemmas do not by themselves
-establish the headline.
+[Coordinates.lean](Coordinates.lean) and [Charts.lean](Charts.lean)
+construct the anchored code and cloud congruences. Equality within a
+feeder fibre follows by subtracting two codes with the same anchor
+before applying linear transport. A missing feeder gives a constant
+output value, which need not be zero.
+
+[Routing.lean](Routing.lean) counts distinct suffix-image codes and
+proves both soundness and completeness of the short return routes;
+[Direct.lean](Direct.lean) adds the single steering move.
+[Instance.lean](Instance.lean) constructs the routing model from the
+actual automaton. [Quotients.lean](Quotients.lean) carries the
+idempotent-closure form of EDS along surjective quotient monoid maps
+and proves that the three length budgets add exactly.
+
+## Verification
+
+```sh
+lake build TruthMines.EDSStrongLogLinear.Main
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/EDSStrongLogLinear/Main.lean
+```

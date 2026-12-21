@@ -1,10 +1,9 @@
 module
 
-public import TruthMines.EDSFixedAlphabet.Main
+public import TruthMines.EDSFixedAlphabet.Questions
 public import Mathlib.Data.Nat.Log
 
-/-! Intended strong EDS headline, stated separately from the local
-proved ingredients. -/
+/-! The exact strong EDS reset bound, proved in Main.lean. -/
 
 @[expose] public section
 
