@@ -137,20 +137,42 @@ C. Bär, N. Ginoux and F. Pfäffle, [*Wave equations on Lorentzian manifolds and
 Theorem 3.2.11, give the broader existence, uniqueness and causal-support theorem.
 For the flat Euclidean result in Lean, compare [PDEAtlas, §7.2](https://lean-dojo.github.io/PDEAtlas/Hyperbolic-Equations/Transport-and-Classical-Waves/).
 
-### Variational Cauchy interface (in progress)
+### Varying-inertia variational Cauchy problem
 
-`VariationalCauchy.lean` specifies the all-data bounded solution operator for the
-nonautonomous variational wave equation. The pivot momentum and spatial energy act on
-different Hilbert spaces. `CauchyPrimitive.lean` proves the integrated forward time-primitive
-identity and its bulk lower bound, without positing a solution. `CauchyCoercivity.lean`
-integrates that lower bound for every terminal-zero C¹ path; `CauchyTrajectory.lean`
-constructs the closed Hilbert trajectory graph and identifies its projected test vector
-with the actual weak mass and stiffness integrals. Existence and uniqueness are not yet proved.
-The geometric specialization must establish uniform coefficient bounds and identify the
-separated interior tests in `SpacetimeWeak.lean`; pointwise positivity alone is not sufficient.
-The comparison with its classical spatial `mfderiv` is for smooth spatial representatives.
-An arbitrary representative of a Bochner equivalence class cannot supply a weak gradient by
-pointwise differentiation.
-Lions–Magenes I, Ch. III, §8 treats fixed inertia. Gerken–Grützner,
-[*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), §2, treat varying
-inertia on a separable energy space. The stated target does not assume separability.
+[`CauchyWellPosedness.lean`](CauchyWellPosedness.lean) proves
+`variationalWaveCauchyWellPosed_holds`: on every finite slab and every dense
+injective Hilbert pair `J : V →L[ℝ] H`, one bounded linear map takes **all**
+finite-energy data and Bochner L² forcing to the unique distributional energy
+solution. Both incoming traces are encoded in the integrated equations in
+[`VariationalCauchy.lean`](VariationalCauchy.lean). The inertia acts on H and
+may vary in time; the spatial form on V may have a kernel. The coefficient
+hypotheses are explicit (operator-norm C¹, symmetry, positive inertia,
+Gårding control and relative variation). No solvability, estimate on solutions,
+Galerkin limit or separability of the ambient Hilbert spaces is postulated.
+
+The forward primitive supplies the integrated graph estimate
+([`CauchyPrimitive`](CauchyPrimitive.lean), [`CauchyCoercivity`](CauchyCoercivity.lean),
+[`CauchyTrajectory`](CauchyTrajectory.lean), [`CauchyObservability`](CauchyObservability.lean)).
+Hahn–Banach on the observed test image and a nonzero-displacement endpoint lift
+give existence ([`CauchyRepresentation`](CauchyRepresentation.lean),
+[`CauchyExistence`](CauchyExistence.lean)).
+The pivot displacement and dual momentum have honest Bochner primitives
+([`CauchyMomentum`](CauchyMomentum.lean)). Their absolutely continuous product
+permits the backwards uniqueness test without assuming that a rough field is a
+smooth test ([`CauchyUniqueness`](CauchyUniqueness.lean)). The closed graph of the
+actual weak equations gives continuous dependence.
+
+[`CauchySpacetime.lean`](CauchySpacetime.lean) proves the separated interior test
+identity on the full time line and specializes it to the existing manifold
+`IsSpacetimeWeakWaveOn` predicate. The comparison uses the two **spatial**
+coefficient pairings on all vectors, L² representatives of the spatial test core,
+and the weak-gradient/classical-gradient agreement for the chosen smooth slice
+representative. No wave equation on the geometric fields is assumed. Pointwise
+positivity alone does not supply the Hilbert-space uniform estimates. This result
+does not claim strong-time endpoint regularity or nonlinear Einstein existence.
+
+Compare Lions–Magenes, *Non-Homogeneous Boundary Value Problems and Applications*,
+I, Ch. III, §8 (fixed inertia), and Gerken–Grützner,
+[*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), §2
+(varying inertia on a separable energy space). The result here is a formalization
+of classical linear hyperbolic theory, not a claim of a new PDE theorem.

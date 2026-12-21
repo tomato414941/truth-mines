@@ -72,7 +72,7 @@ def IsEnergySolution {J : V →L[ℝ] H} {s t : ℝ} (G : PrincipalForms J s t)
       (∫ r, G.stiffness r (u r) (φ r) ∂slab s t) =
       (∫ r, inner ℝ (f r) (J (φ r)) ∂slab s t) + G.mass s v₀ (J (φ s)))
 
-/-- The full Cauchy target, not a theorem in this early interface. A bounded linear solution
+/-- The all-data Cauchy statement proved in `CauchyWellPosedness.lean`. A bounded linear solution
 operator on **all** finite-energy initial states and all square-integrable forcing yields
 genuine stability; the iff quantifies over **all** weak solutions, not only those below a
 chosen norm. No strong endpoint trace or quasilinear Einstein existence is claimed here. -/
