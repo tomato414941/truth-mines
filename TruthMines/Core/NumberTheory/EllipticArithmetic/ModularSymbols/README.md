@@ -48,10 +48,110 @@ Theorem C.1](https://kconrad.math.uconn.edu/blurbs/grouptheory/SL%282%2CZ%29.pdf
 for the free-product presentation.
 
 This is a Foundation formalization, not a new mathematical result. It
-does not claim higher-weight coefficient systems, Hecke operators,
-modularity, or an elliptic-curve L-function theorem. The integral representative formula
+does not claim higher-weight coefficient systems, modularity, or an
+elliptic-curve L-function theorem. The integral representative formula
 `maninCuspAt_integral_val` uses the same real matrix action as the
 [cusp classification and width module](https://github.com/tomato414941/truth-mines/blob/main/TruthMines/Core/NumberTheory/EllipticArithmetic/ModularCurves/Gamma0Cusps.lean).
 For a positive Hecke level, its `gamma0CuspOrbitOfPoint` sends these
 individual endpoints to the actual Gamma0 cusp orbits. The modular-symbol
 boundary and arithmetic modules remain separate, as agreed in #1003.
+
+## The unramified weight-two Hecke action
+
+[UnramifiedHecke.lean](UnramifiedHecke.lean) constructs the actual
+integer-linear Hecke endomorphisms $T_p$ and $T_{p^2}$ on the
+weight-two coinvariants for $\Gamma_0(N)$ when $p$ is prime to the
+level. The two cusp-edge computation theorems use the usual
+upper-triangular matrices of determinants $p$ and $p^2$ on the actual
+cusp points. They apply to every oriented cusp edge, not just Manin
+generators. Both sides retain torsion.
+
+The determinant-$p$ matrices are indexed by their distinct kernel
+lines after reduction modulo $p$. Right multiplication by a level
+matrix permutes these lines. Matching a kernel gives an integral
+determinant-one refactorization by dividing the product with an
+adjugate by $p$; coprimality with $N$ preserves the lower-left
+divisibility. This supplies the finite-sum invariance needed for
+Mathlib coinvariants.
+
+The square operator uses the **full** determinant-$p^2$ family:
+$\operatorname{diag}(p^2,1)$, the $p$ matrices with diagonal $(p,p)$, and
+the $p^2$ matrices with diagonal $(1,p^2)$. The middle matrix with upper
+entry zero is $pI$, so there are $1+p+p^2$ terms. The single primitive double coset omits $pI$ and instead
+has $p+p^2$ terms and correction $p+1$. In [Stein's Lemma 1.28](https://www.wstein.org/books/modform/modform/modular_symbols.html#general-definition-of-hecke-operators)
+the factors $\sigma_a$ lie in $\Gamma_0(N)$, so dropping them does not
+change any term in these $\Gamma_0(N)$ coinvariants.
+
+The exported `weightTwoCuspEdge_eq_mk` and
+`weightTwoGamma0ManinEquiv_edge` connect the edge input to the quotient and
+the Manin generators. `primeHeckeCusp_val` and
+`primeSquareHeckeCusp_val` give the affine formulas on actual cusp
+values, fixing the point at infinity, without unfolding the internal
+matrix action.
+
+In the two successive actions of $T_p$, the upper-triangular products
+split into the three families of determinant-$p^2$ representatives
+and $p$ additional scalar multiples of integral translations.
+Reindexing the two upper-triangular digits by their base-$p$ value
+accounts for the $p^2$ representatives without multiplicity. The
+translations are in $\Gamma_0(N)$, and the scalar factors act
+trivially on the cusps. Thus the integral relation is
+$T_p^2 = T_{p^2} + p\,\mathrm{id}$.
+
+For the classical matrix action, see Stein,
+[*Modular Forms: A Computational Approach*, “Hecke Operators on Modular Symbols”](https://www.wstein.org/books/modform/modform/weight_two.html#hecke-operators-on-modular-symbols)
+and [“General Definition of Hecke Operators”](https://www.wstein.org/books/modform/modform/modular_symbols.html#general-definition-of-hecke-operators).
+No higher-weight action, ramified relation, or pairing with cusp forms
+is asserted here.
+
+## All unramified determinants and the prime-power recurrence
+
+[HeckeCuspMatrix.lean](HeckeCuspMatrix.lean) supplies the shared matrix
+action on actual cusps and degree-zero cusp divisors, including the
+identities for matrix multiplication, integral level matrices, and
+nonzero scalar multiples. No new cusp, divisor, or modular-symbol
+type is introduced by the refactoring.
+
+[UnramifiedHeckePowers.lean](UnramifiedHeckePowers.lean) constructs
+$T_n$ for $n>0$ with $\gcd(n,N)=1$. It uses exactly the normalized
+left representatives $\left(\begin{smallmatrix}n/d&b\\0&d\end{smallmatrix}\right)$,
+where $d\mid n$ and $0\le b<d$. The exported Hermite normal-form
+theorem identifies a unique label for every determinant-$n$ integral
+matrix with lower-left entry divisible by $N$. Right multiplication
+by $\Gamma_0(N)$ permutes these labels. The edge formula acts on both
+actual cusp endpoints and preserves the same integral coinvariants.
+
+At a prime $p\nmid N$, write the determinant-$p^{r+1}$ representatives
+with diagonal $(p^{r+1-j},p^j)$. The upper representatives of $T_p$
+increase $j$ by one and combine the two upper entries as base-$p$
+digits. The diagonal representative fills the missing $j=0$ term.
+On every other layer the diagonal product instead equals $p$ times a
+lower-determinant representative preceded by an integral translation.
+The scalar and translation act trivially after projection, and each
+lower-determinant representative occurs $p$ times. This gives
+$T_pT_{p^{r+1}}=T_{p^{r+2}}+pT_{p^r}$ for every $r\ge0$.
+
+The determinant-one action is the identity. The determinant-prime and
+determinant-prime-square actions agree with the existing operators on
+the same integral module. See [Stein, Lemma 1.28](https://www.wstein.org/books/modform/modform/modular_symbols.html#general-definition-of-hecke-operators)
+for the representatives and [Stein, *Explicit Approaches to Modular
+Abelian Varieties*, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34)
+for the classical recurrence. The latter reference formulates its
+module using a torsion-free quotient; the matrix proof here establishes
+the identity before taking such a quotient. This section does not
+assert ramified relations.
+
+### Coprime products
+
+[UnramifiedHeckeProducts.lean](UnramifiedHeckeProducts.lean) proves
+$T_mT_n=T_{mn}$ when $m,n$ are positive, prime to the level, and
+relatively prime to each other. Each lower diagonal of the product
+has a unique pair of divisor factors. In a fixed pair, the upper
+entries $b,c$ map bijectively to the residue of
+$(m/d)c+be$ modulo $de$. Reducing modulo $e$ first determines $c$;
+the remaining congruence modulo $d$ gives $b$. A left integral
+translation subtracts the excess multiple of $de$, so it does not
+change the term in the coinvariants. Thus each determinant-$mn$
+representative contributes once on the actual integral module.
+
+See [Stein, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34).
