@@ -23,8 +23,8 @@ our unconditional and Payne–Pólya–Weinberger three-dimensional Dirichlet ei
 * `euclidDot3`, `euclidCross3`, `IsOrthonormalTriple`, 3D Parseval identity, and constructive
   existence of both **transverse orthonormal triples** (`eY1, eY2 ⊥ v`) and **QR-flag orthonormal
   triples** (`eZ ⊥ vZ2, vZ3`, `eY ⊥ eZ, vY2`),
-* 3D Fubini + 1D Fundamental Theorem of Calculus proving `∫ p : Space3, fderiv ℝ φ p v = 0` for
-  every $C^1_c(\Omega)$ test function `φ` and direction `v : Space3`,
+* The shared Core directional integration-by-parts theorem on product Haar volume, including
+  `∫ p : Space3, fderiv ℝ φ p v = 0` for every compactly supported `C¹` test and direction `v`,
 * Agreement of `spatialLaplacian` with Mathlib's `Laplacian.laplacian` on
   `EuclideanSpace ℝ (Fin 3)` and Green's first identity `∫ ∇u · ∇φ = ∫ (-Δu) φ`,
 * Concrete Sobolev closures `MemW11Zero3 Ω F dF` ($W^{1,1}_0(\Omega)$) and
@@ -823,28 +823,13 @@ theorem MemW11Zero3.integral_affine_mul_dirDeriv {Ω : Set Space3} (hbdd : Borno
   have hstep (n : ℕ) :
       ∫ p : Space3, ℓ p * euclidDot3 v (spaceGrad (ψ n) p) =
         -euclidDot3 e v * ∫ p : Space3, ψ n p := by
-    have htest : IsTestFunction3 Ω (fun p => ℓ p * ψ n p) :=
-      ⟨hcont_ℓ.mul (hψ n).1, (hψ n).2.1.mul_left, tsupport_mul_subset_right.trans (hψ n).2.2⟩
-    have h0 := htest.integral_fderiv_eq_zero v
-    have hprod (p : Space3) :
-        fderiv ℝ (fun q => ℓ q * ψ n q) p v =
-          euclidDot3 e v * ψ n p + ℓ p * euclidDot3 v (spaceGrad (ψ n) p) := by
-      change fderiv ℝ (ℓ * ψ n) p v = _
-      rw [fderiv_mul (hcont_ℓ.differentiable one_ne_zero p) ((hψ n).1.differentiable one_ne_zero p)]
-      simp only [add_apply, smul_apply, smul_eq_mul]
-      rw [show fderiv ℝ ℓ p v = euclidDot3 e v from affine3_fderiv e c₀ p v,
-        fderiv_eq_euclidDot3_spaceGrad (ψ n) p v]
-      ring
-    have hint1 : Integrable (fun p => euclidDot3 e v * ψ n p) :=
-      (hψ n).integrable.const_mul (euclidDot3 e v)
-    have hint2 : Integrable (fun p => ℓ p * euclidDot3 v (spaceGrad (ψ n) p)) := by
-      have hraw : Integrable (fun p => ℓ p * fderiv ℝ (ψ n) p v) :=
-        (hcont_ℓ.continuous.mul ((hψ n).continuous_fderiv_apply v)).integrable_of_hasCompactSupport
-          (((hψ n).hasCompactSupport_fderiv v).mul_left)
-      exact hraw.congr (ae_of_all _ (fun p => by dsimp only; rw [fderiv_eq_euclidDot3_spaceGrad]))
-    simp_rw [hprod] at h0
-    rw [integral_add hint1 hint2, integral_const_mul] at h0
-    linarith
+    have hfd_ℓ (p : Space3) : fderiv ℝ ℓ p v = euclidDot3 e v := affine3_fderiv e c₀ p v
+    have h := TruthMines.Core.Analysis.IsC1TestOn.integral_mul_fderiv
+      (μ := ((volume : Measure ℝ).prod ((volume : Measure ℝ).prod (volume : Measure ℝ)))) (hψ n) hcont_ℓ v
+    change (∫ p : Space3, ℓ p * fderiv ℝ (ψ n) p v) =
+      -(∫ p : Space3, fderiv ℝ ℓ p v * ψ n p) at h
+    simp_rw [hfd_ℓ] at h
+    simpa only [fderiv_eq_euclidDot3_spaceGrad, integral_const_mul, neg_mul] using h
   have hlim_rhs :
       Tendsto (fun n => -euclidDot3 e v * ∫ p : Space3, ψ n p) atTop
         (𝓝 (-euclidDot3 e v * ∫ p : Space3, F p)) := by

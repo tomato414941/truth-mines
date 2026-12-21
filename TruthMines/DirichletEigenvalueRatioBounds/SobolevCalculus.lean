@@ -20,8 +20,8 @@ on `Plane := ℝ × ℝ`, and `InnerProductSpace.Laplacian` on `EuclideanSpace �
 integration-by-parts and nonlinear power calculus needed for Sections 2–4 of
 `papers/dirichlet-eigenvalue-ratio-bounds/main.tex`:
 
-* 2D Fubini + 1D Fundamental Theorem of Calculus proving `∫ p, fderiv ℝ φ p v = 0` for every
-  compactly supported `C¹` test function `φ` and direction `v : ℝ × ℝ`,
+* The shared Core directional integration-by-parts theorem on product Haar volume, including
+  `∫ p, fderiv ℝ φ p v = 0` for every compactly supported `C¹` test and direction `v : ℝ × ℝ`,
 * Equivalence with Mathlib's `Laplacian` (`Δ`) on `EuclideanSpace ℝ (Fin 2)` and Green's first
   identity `∫ ∇u · ∇φ = ∫ (-Δu) φ` for `C²` functions against `C¹_c(Ω)` test functions,
 * Concrete Sobolev closures `MemH1Zero Ω u du` ($H^1_0(\Omega)$) and `MemW11Zero Ω F dF`
@@ -524,10 +524,6 @@ theorem MemW11Zero.integral_affine_mul_dirDeriv {Ω : Set Plane} (hbdd : Bornolo
   have hstep (n : ℕ) :
       ∫ p : Plane, ℓ p * euclidDot v (planeGrad (ψ n) p) =
         -euclidDot e v * ∫ p : Plane, ψ n p := by
-    have htest : IsTestFunction Ω (fun p => ℓ p * ψ n p) := by
-      refine ⟨hcont_ℓ.mul (hψ n).1, (hψ n).2.1.mul_left, ?_⟩
-      exact tsupport_mul_subset_right.trans (hψ n).2.2
-    have h0 := htest.integral_fderiv_eq_zero v
     have hfd_ℓ (p : Plane) : fderiv ℝ ℓ p v = euclidDot e v := by
       have hd1 : HasFDerivAt (fun q : Plane => e.1 * q.1) (e.1 • ContinuousLinearMap.fst ℝ ℝ ℝ) p :=
         (ContinuousLinearMap.fst ℝ ℝ ℝ).hasFDerivAt.const_mul e.1
@@ -538,25 +534,12 @@ theorem MemW11Zero.integral_affine_mul_dirDeriv {Ω : Set Plane} (hbdd : Bornolo
         simpa [ℓ, euclidDot] using (hd1.add hd2).sub_const c₀
       rw [hd.fderiv]
       simp [euclidDot, smul_eq_mul]
-    have hprod (p : Plane) :
-        fderiv ℝ (fun q => ℓ q * ψ n q) p v =
-          euclidDot e v * ψ n p + ℓ p * euclidDot v (planeGrad (ψ n) p) := by
-      have hdℓ : DifferentiableAt ℝ ℓ p := hcont_ℓ.differentiable one_ne_zero p
-      have hdψ : DifferentiableAt ℝ (ψ n) p := (hψ n).1.differentiable one_ne_zero p
-      change fderiv ℝ (ℓ * ψ n) p v = _
-      rw [fderiv_mul hdℓ hdψ]
-      simp only [add_apply, smul_apply, smul_eq_mul, hfd_ℓ p, fderiv_eq_euclidDot_planeGrad]
-      ring
-    have hint1 : Integrable (fun p => euclidDot e v * ψ n p) :=
-      (hψ n).integrable.const_mul (euclidDot e v)
-    have hint2 : Integrable (fun p => ℓ p * euclidDot v (planeGrad (ψ n) p)) := by
-      have hraw : Integrable (fun p => ℓ p * fderiv ℝ (ψ n) p v) :=
-        (hcont_ℓ.continuous.mul ((hψ n).continuous_fderiv_apply v)).integrable_of_hasCompactSupport
-          (((hψ n).hasCompactSupport_fderiv v).mul_left)
-      exact hraw.congr (ae_of_all _ (fun p => by dsimp only; rw [fderiv_eq_euclidDot_planeGrad]))
-    simp_rw [hprod] at h0
-    rw [integral_add hint1 hint2, integral_const_mul] at h0
-    linarith
+    have h := TruthMines.Core.Analysis.IsC1TestOn.integral_mul_fderiv
+      (μ := ((volume : Measure ℝ).prod (volume : Measure ℝ))) (hψ n) hcont_ℓ v
+    change (∫ p : Plane, ℓ p * fderiv ℝ (ψ n) p v) =
+      -(∫ p : Plane, fderiv ℝ ℓ p v * ψ n p) at h
+    simp_rw [hfd_ℓ] at h
+    simpa only [fderiv_eq_euclidDot_planeGrad, integral_const_mul, neg_mul] using h
   have hlim_rhs :
       Tendsto (fun n => -euclidDot e v * ∫ p : Plane, ψ n p) atTop
         (𝓝 (-euclidDot e v * ∫ p : Plane, F p)) := by
