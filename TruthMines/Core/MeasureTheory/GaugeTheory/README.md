@@ -56,5 +56,15 @@ against normalized Haar, and the operator is strictly positive at positive
 coupling for `N ≥ 1`. Public pointwise equations expose the actual spatial
 and temporal actions, the Haar-L² pullback, and the Gauss projection.
 A gauge-invariant continuous function represents a physical vector.
-This finite-volume statement gives neither a periodic trace identity nor
-a continuum mass-gap bound.
+
+[`FiniteKernelTrace.lean`](FiniteKernelTrace.lean) turns the absolutely
+summable Wilson rank-one expansion into a closed-path Hilbert trace.
+[`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean) identifies
+that closed path with the existing four-dimensional periodic partition
+function. For nonnegative coupling and positive temporal and spatial
+extents, the summable diagonal of the temporal power of the physical
+transfer, in every physical Hilbert basis, sums to the original partition
+function. The temporal links are Haar-integrated even for time extent one.
+This is the finite periodic partition trace in
+[Lüscher, p. 459, Eq. (2.13)](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=9),
+not a spatial-volume-uniform or continuum mass-gap statement.
