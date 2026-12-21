@@ -92,15 +92,6 @@ theorem interpolation_posSemidef (hT : 0 < T) (G : Circuit T n)
   ((initialHamiltonian_posSemidef hT n).smul (Complex.zero_le_real.mpr (sub_nonneg.mpr hs1))).add
     ((endpointHamiltonian_posSemidef hT G).smul (Complex.zero_le_real.mpr hs0))
 
-/-- The target uniform gap, including simplicity of the lowest eigenvalue.
-It is stated for the native spectrum on the entire physical space, for all
-real interpolation parameters in the closed unit interval. -/
-def UniformInterpolationGoal (T n : ℕ) : Prop :=
-  ∀ (hT : 0 < T) (G : Circuit T n) (s : ℝ) (hs0 : 0 ≤ s) (hs1 : s ≤ 1),
-    let eigenvalue := (interpolation_posSemidef hT G hs0 hs1).isHermitian.eigenvalues
-    ∃ i : Basis T n, ∀ j : Basis T n, j ≠ i →
-      eigenvalue i + 1 / (2 * ((T : ℝ) + 1) ^ 2) ≤ eigenvalue j
-
 end
 
 end TruthMines.Core.OperatorTheory.ManyBody.Kitaev
