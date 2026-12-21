@@ -132,7 +132,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι] [MetricSpace ι]
   {d : ι → ℕ} {a b : ℝ}
 
 /-- Sites at distance strictly less than the specified radius from the support. -/
-private noncomputable def radiusBuffer (X : Finset ι) (r : ℝ) : Finset ι := by
+noncomputable def radiusBuffer (X : Finset ι) (r : ℝ) : Finset ι := by
   classical
   exact Finset.univ.filter fun z => ∃ x ∈ X, dist x z < r
 
@@ -261,6 +261,35 @@ private theorem localized_error (Φ : Interaction d a b) (K₀ : ι → ι → �
       ring
 
 
+/-- The Bravyi–Hastings–Verstraete localization estimate (equation (2)):
+the evolved observable differs from its normalized complementary partial trace
+by at most an exponential in the distance beyond the interaction light cone. -/
+theorem exists_propagator_localization
+    (Φ : Interaction d a b) (K₀ : ι → ι → ℝ) (η C M : ℝ)
+    (hab : a ≤ b) (hd : ∀ i, 0 < d i) (hη : 0 < η) (hC : 0 < C) (hM : 0 ≤ M)
+    (hK₀ : ∀ x y, 0 < K₀ x y ∧ K₀ x y = K₀ y x)
+    (hRow : ∀ x, ∑ y, K₀ x y ≤ M)
+    (hConv :
+      let K := fun x y => Real.exp (-η * dist x y) * K₀ x y
+      ∀ x y, ∑ z, K x z * K z y ≤ C * K x y) :
+    let K := fun x y => Real.exp (-η * dist x y) * K₀ x y
+    ∃ U : ℝ → ℝ → SpinOp d, IsPropagator Φ U ∧
+      ∀ t s, t ∈ Icc a b → s ∈ Icc a b →
+        ∀ (X : Finset ι) (A : SpinOp d), SupportedOn X A → ∀ r, 0 < r →
+          let q := (2 * C / η) * (∫ v in (min s t)..(max s t), Φ.finiteRate K v)
+          ‖heisenberg U t s A - retainedExpectation (radiusBuffer X r) (heisenberg U t s A)‖ ≤
+            (2 * M / C) * (X.card : ℝ) * ‖A‖ * Real.exp (-η * (r - q)) := by
+  let K := fun x y => Real.exp (-η * dist x y) * K₀ x y
+  have hK (x y : ι) : 0 < K x y ∧ K x y = K y x := by
+    refine ⟨mul_pos (Real.exp_pos _) (hK₀ x y).1, ?_⟩
+    dsimp only [K]
+    rw [dist_comm x y, (hK₀ x y).2]
+  obtain ⟨U, hU, hLR⟩ := Φ.finite_volume_lieb_robinson hab hd K C hC hK hConv
+  refine ⟨U, hU, ?_⟩
+  intro t s ht hs X A hA r hr
+  exact localized_error Φ K₀ hd hη hC hM (fun i j => (hK₀ i j).1) hRow U t s X A r hr
+    (fun Z hZ B hB => hLR t s ht hs X Z hZ A B hA hB)
+
 /-- Bravyi–Hastings–Verstraete propagation of connected correlations for a
 finite-volume, time-dependent spin interaction with a summable decay kernel. -/
 theorem finite_volume_correlation_light_cone
@@ -283,11 +312,9 @@ theorem finite_volume_correlation_light_cone
   dsimp only
   intro hab hd hη hC hM hK₀ hRow hConv
   let K := fun x y => Real.exp (-η * dist x y) * K₀ x y
-  have hK (x y : ι) : 0 < K x y ∧ K x y = K y x := by
-    refine ⟨mul_pos (Real.exp_pos _) (hK₀ x y).1, ?_⟩
-    dsimp only [K]
-    rw [dist_comm x y, (hK₀ x y).2]
-  obtain ⟨U, hU, hLR⟩ := Φ.finite_volume_lieb_robinson hab hd K C hC hK hConv
+  have hK (x y : ι) : 0 < K x y := mul_pos (Real.exp_pos _) (hK₀ x y).1
+  obtain ⟨U, hU, hLocal⟩ :=
+    exists_propagator_localization Φ K₀ η C M hab hd hη hC hM hK₀ hRow hConv
   refine ⟨U, hU, ?_⟩
   intro t s ht hs ρ χ q₀ hCl X Y R hR hsep A B hA hB
   rcases hCl with ⟨hχ, hq₀, hInit⟩
@@ -299,7 +326,7 @@ theorem finite_volume_correlation_light_cone
   change ‖covariance ρ A₁ B₁‖ ≤ max 2 (q₀ + P) * ‖A‖ * ‖B‖ *
     Real.exp (-(R - 2 * q) / (χ + 2 / η))
   have hq : 0 ≤ q := mul_nonneg (by positivity)
-    (finiteRateIntegral_nonneg Φ K (fun x y => (hK x y).1) s t)
+    (finiteRateIntegral_nonneg Φ K hK s t)
   have hN : 0 ≤ N := mul_nonneg (norm_nonneg _) (norm_nonneg _)
   have hnA : ‖A₁‖ = ‖A‖ := norm_unitary_conjugate (hU.unitary t ht s hs) A
   have hnB : ‖B₁‖ = ‖B‖ := norm_unitary_conjugate (hU.unitary t ht s hs) B
@@ -317,12 +344,8 @@ theorem finite_volume_correlation_light_cone
     let E := Real.exp (-η * (r - q))
     let εA := (2 * M / C) * (X.card : ℝ) * ‖A‖ * E
     let εB := (2 * M / C) * (Y.card : ℝ) * ‖B‖ * E
-    have hεA : ‖A₁ - A'‖ ≤ εA :=
-      localized_error Φ K₀ hd hη hC hM (fun i j => (hK₀ i j).1) hRow U t s X A r hr
-        (fun Z hZ V hV => hLR t s ht hs X Z hZ A V hA hV)
-    have hεB : ‖B₁ - B'‖ ≤ εB :=
-      localized_error Φ K₀ hd hη hC hM (fun i j => (hK₀ i j).1) hRow U t s Y B r hr
-        (fun Z hZ V hV => hLR t s ht hs Y Z hZ B V hB hV)
+    have hεA : ‖A₁ - A'‖ ≤ εA := hLocal t s ht hs X A hA r hr
+    have hεB : ‖B₁ - B'‖ ≤ εB := hLocal t s ht hs Y B hB r hr
     have hnA' : ‖A'‖ ≤ ‖A‖ := (retainedExpectation_norm_le hd X' A₁).trans_eq hnA
     have hnB' : ‖B'‖ ≤ ‖B‖ := (retainedExpectation_norm_le hd Y' B₁).trans_eq hnB
     have hc : ‖covariance ρ A' B'‖ ≤ q₀ * ‖A‖ * ‖B‖ * Real.exp (-(R - 2 * r) / χ) := by

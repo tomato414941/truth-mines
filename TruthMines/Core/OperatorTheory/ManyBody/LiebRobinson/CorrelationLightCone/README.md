@@ -6,7 +6,8 @@ and locality theorems.
 [CorrelationLightCone.lean](../CorrelationLightCone.lean) proves the
 finite-volume correlation bound of
 [Bravyi, Hastings and Verstraete](https://arxiv.org/pdf/quant-ph/0603121#page=3),
-including the localization estimate underlying equation (2) and the
+including the localization estimate (2), separately available as
+`exists_propagator_localization`, and the
 optimization of the localization radius. These are classical results;
 no infinite-volume or optimal-velocity claim is made.
 
@@ -28,7 +29,8 @@ The nearest-neighbor theorem supplies the kernel and uses
 \(q\le 24eJ_0D|t-s|\) with \(\eta=1\). The velocity depends only on the
 degree bound \(D\) and the per-site interaction budget \(J_0\), not the
 number of sites, the local Hilbert-space dimensions, or graph volume
-growth. The metric can be a finite graph shortest-path metric or any
+growth. To obtain a uniform correlation bound for a family of volumes,
+the initial clustering parameters must themselves be uniform. The metric can be a finite graph shortest-path metric or any
 metric giving edges length at most one.
 
 ## Proof route
