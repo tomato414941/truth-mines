@@ -3,7 +3,6 @@ import Mathlib.Algebra.Group.Subgroup.Basic
 import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.Algebra.MvPolynomial.Eval
-import Mathlib.Algebra.MvPolynomial.Rename
 import Mathlib.Data.Fintype.Basic
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Prod
@@ -25,7 +24,7 @@ namespace TruthMines.NestedSymmetricModularCircuits
 
 /-- Leaves of the symmetric rooted tree `T_n^k` with branching tuple `ks = [k₁, …, k_h]` listed
 from the bottom level (`k₁`, immediately above the leaves) to the root level (`k_h`). -/
-def TreeLeaf : List ℕ → Type
+@[reducible] def TreeLeaf : List ℕ → Type
   | [] => Unit
   | k :: ks => TreeLeaf ks × Fin k
 
@@ -59,11 +58,6 @@ def wreathPerm {α β : Type*} (ρ : Equiv.Perm α) (τ : α → Equiv.Perm β) 
 @[simp]
 theorem wreathPerm_apply {α β : Type*} (ρ : Equiv.Perm α) (τ : α → Equiv.Perm β) (p : α × β) :
     wreathPerm ρ τ p = (ρ p.1, τ p.1 p.2) := rfl
-
-@[simp]
-theorem wreathPerm_symm {α β : Type*} (ρ : Equiv.Perm α) (τ : α → Equiv.Perm β) :
-    (wreathPerm ρ τ).symm = wreathPerm ρ.symm (fun u => (τ (ρ.symm u)).symm) := by
-  ext ⟨u, v⟩ <;> rfl
 
 theorem wreathPerm_one {α β : Type*} :
     wreathPerm (1 : Equiv.Perm α) (fun _ => (1 : Equiv.Perm β)) = 1 := by
@@ -155,19 +149,6 @@ def IsBoolInvariant {α β : Type*} (Γ : Subgroup (Equiv.Perm α))
     (f : (α → Bool) → β) : Prop :=
   ∀ π ∈ Γ, ∀ x : α → Bool, f (fun i => x (π i)) = f x
 
-/-- Syntactic `Γ`-invariance `rename π F = F` of a polynomial implies Boolean `Γ`-invariance. -/
-theorem isBoolInvariant_of_rename {α : Type*} {m : ℕ}
-    {Γ : Subgroup (Equiv.Perm α)} {F : MvPolynomial α (ZMod m)}
-    (hF : ∀ π ∈ Γ, MvPolynomial.rename π F = F) :
-    IsBoolInvariant Γ (evalBool m F) := by
-  intro π hπ x
-  unfold evalBool
-  have h1 : MvPolynomial.eval (fun i => boolToZMod m (x (π i))) F =
-      MvPolynomial.eval (fun i => boolToZMod m (x i)) (MvPolynomial.rename π F) := by
-    rw [MvPolynomial.eval_rename]
-    rfl
-  rw [h1, hF π hπ]
-
 /-- Weak representation of a Boolean function `target : (α → Bool) → Bool` by a map
 `f : (α → Bool) → ZMod m` (Barrington–Beigel–Rudich, Comput. Complexity 4:367–382, 1994):
 `f` separates `target⁻¹(true)` from `target⁻¹(false)`. -/
@@ -233,21 +214,6 @@ theorem gateDepth_add_one_le (C : ModCircuit α m) {h g : C.Gate} (hw : 0 < C.wi
     Finset.mem_filter.mpr ⟨Finset.mem_univ h, hw⟩
   exact Finset.le_sup (f := fun u : { u // u ∈ Finset.univ.filter (fun u => 0 < C.wire u g) } =>
     C.gateDepth u.1 + 1) (Finset.mem_attach _ ⟨h, hmem⟩)
-
-theorem gateDepth_eq_zero_of_no_in (C : ModCircuit α m) {g : C.Gate}
-    (h0 : ∀ h : C.Gate, C.wire h g = 0) : C.gateDepth g = 0 := by
-  rw [gateDepth]
-  apply Nat.eq_zero_of_le_zero
-  apply Finset.sup_le
-  rintro ⟨h, hh⟩ _
-  have hw := (Finset.mem_filter.mp hh).2
-  rw [h0 h] at hw
-  exact absurd hw (Nat.lt_irrefl 0)
-
-@[simp]
-theorem gateDepth_inputGate (C : ModCircuit α m) (i : α) :
-    C.gateDepth (C.inputGate i) = 0 :=
-  C.gateDepth_eq_zero_of_no_in (C.input_no_in i)
 
 /-- Boolean value computed at gate `g` on input assignment `x : α → Bool`. -/
 noncomputable def evalGate (C : ModCircuit α m) [Fintype α] [DecidableEq α]
@@ -357,6 +323,13 @@ theorem IsCircuitAut.gateDepth_eq {C : ModCircuit α m} {π : Equiv.Perm α}
         rw [← hn]; exact C.wire_lt_level h g hw
       rw [← ih (C.level h) hlt h rfl]
       exact C.gateDepth_add_one_le hw'
+
+/-- Pago's source-fidelity condition (ICALP 2026, Section 2.2): every non-input gate has positive
+incoming wire multiplicity (equivalently, every source node of the circuit DAG is a variable input
+gate rather than a constant gate). All lower bounds in this development hold even without this
+condition, while all constructed upper-bound circuits satisfy it explicitly. -/
+def HasNoConstantSources (C : ModCircuit α m) : Prop :=
+  ∀ g : C.Gate, (∀ i : α, C.inputGate i ≠ g) → ∃ h : C.Gate, 0 < C.wire h g
 
 end ModCircuit
 

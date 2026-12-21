@@ -33,13 +33,6 @@ theorem binomialModPeriod_pos {m : ℕ} (hm : 0 < m) (s : ℕ) : 0 < binomialMod
   intro p hp
   exact Nat.pow_pos (Nat.Prime.pos (Nat.prime_of_mem_primeFactors hp))
 
-theorem le_binomialModPeriod {m : ℕ} (hm : 0 < m) (s : ℕ) : m ≤ binomialModPeriod m s :=
-  Nat.le_of_dvd (binomialModPeriod_pos hm s) (dvd_binomialModPeriod m s)
-
-@[simp]
-theorem binomialModPeriod_zero (m : ℕ) : binomialModPeriod m 0 = m := by
-  simp [binomialModPeriod]
-
 @[simp]
 theorem binomialModPeriod_one (m : ℕ) : binomialModPeriod m 1 = m := by
   simp [binomialModPeriod]

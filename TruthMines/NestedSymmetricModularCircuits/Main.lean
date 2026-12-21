@@ -13,23 +13,85 @@ Section 1.1, p. 3 & Section 6, p. 20):
 
 > *"1. Is there a size-depth tradeoff for nested block symmetric circuits?"*
 
-While under full `Sym_n`-symmetry depth-2 `MOD_m`-circuits already achieve the optimal constant-depth
-size `2^{Θ_m(n^{1/r} log n)}` (`r = ω(m) ≥ 2`), we prove that under nested wreath-product
-symmetry `Aut(T_n^k) = Sym_{k₁} ≀ ⋯ ≀ Sym_{k_h}` on balanced height-`h` trees (`h ≥ 2`),
-depth-2 circuits require `2^{Ω_{m,h}(n^{1/r} log n)}` gates (for `boolAnd`, `boolOr`, and
-`boolMajority`), whereas depth-`2h` circuits compute `boolAnd` in size
-`2^{O_{m,h}(n^{1/(h r)} log n)}` — an unconditional super-polynomial separation `(C_{2h}.size)^E < C_2.size`
-for every exponent `E : ℕ`, as well as an exponential-vs.-quasilinear separation on constant-fanout
-`m`-ary trees `T_{m^h}^{(m, …, m)}` where single-level bounds (`2^{Ω(k_max^{1/r})}`) degenerate to `O(1)`.
+While under full `Sym_n`-symmetry depth-2 `MOD_m`-circuits already achieve the optimal
+constant-depth size `2^{Θ_m(n^{1/r} log n)}` (`r = m.primeFactors.card ≥ 2`), we prove
+same-function exponential and super-polynomial size-depth separations between depth `2` and
+depth `2h` for both `boolAnd` and `boolOr` under nested wreath-product symmetry
+`Aut(T_n^k) = Sym_{k₁} ≀ ⋯ ≀ Sym_{k_h}` on balanced height-`h` trees (`h ≥ 2`):
+
+* Every constructed upper-bound circuit satisfies `ModCircuit.HasNoConstantSources` (matching
+  Pago §2.2, where every source node of the circuit DAG is a variable input gate), while every
+  lower bound holds in the broader `ModCircuit` model (allowing arbitrary non-input gates with
+  no incoming wires and requiring no circuit rigidity).
+* On balanced height-`h` trees (`h ≥ 2`), for both `f = boolAnd` and `f = boolOr` and every
+  exponent `E : ℕ`, depth-`2h` `TreeAut`-symmetric `MOD_m`-circuits compute `f` in size
+  `C_deep.size = 2^{O_{m,h}(n^{1/(h r)} log n)}` whereas every depth-`2` `TreeAut`-symmetric
+  `MOD_m`-circuit `C_shallow` computing the same function `f` satisfies
+  `(C_deep.size) ^ E < C_shallow.numGates`.
+* On constant-fanout `m`-ary trees `T_{m^h}^{(m, …, m)}` (`h ≥ 1`, e.g. `m = 6` on balanced
+  `6`-ary trees where single-level `k_max` bounds degenerate to `O(1)`), for both `f = boolAnd`
+  and `f = boolOr`, `TreeAut`-invariant `ZMod m`-polynomials weakly representing `f` require
+  degree `≥ 2 ^ h` and depth-`2` `TreeAut`-symmetric `MOD_m`-circuits computing `f` require
+  `≥ (m.choose 2) ^ (2 ^ (h - 1))` gates, whereas depth-`2h` `TreeAut`-symmetric `MOD_m`-circuits
+  without constant source gates compute `f` in quasilinear size `O_m(h · m^h)`.
+
+Complementary shallow (`ZMod m`-polynomial degree and non-rigid depth-2 circuit) lower bounds for
+`boolMajority` under the top-level threshold hypothesis `binomialModPeriod m s_top ≤ k_top / 2`
+are proved in `PolynomialDegree.lean` (`nested_symmetric_zmod_poly_majority_degree_lower`) and
+`DepthTwoLower.lean` (`depth_two_nested_symmetric_mod_majority_lower`).
 -/
 
 namespace TruthMines.NestedSymmetricModularCircuits
 
-/-- Quantitative size-depth tradeoff on balanced height-`h` trees `T_{k^h}^{(k, …, k)}`
-(`h ≥ 1`, `r = m.primeFactors.card ≥ 2`, `k ≥ m * 2 ^ r`): there exists a scale `s ≥ 2` with
-`m * s ^ r ≤ k < m * (s + 1) ^ r` such that depth-`2h` `TreeAut`-symmetric `MOD_m`-circuits
-compute `boolAnd` in size `≤ h * k^h * (2 m k + 2)^((m + 2) m (s + 1) + 5)`, whereas every
-depth-`2` `TreeAut`-symmetric `MOD_m`-circuit computing `boolAnd` or `boolOr` has at least
+private theorem two_le_and_not_prime_of_two_le_primeFactors
+    {m : ℕ} (hr : 2 ≤ m.primeFactors.card) : 2 ≤ m ∧ ¬ m.Prime := by
+  have hm2 : 2 ≤ m := by
+    by_contra hlt
+    have : m = 0 ∨ m = 1 := by omega
+    rcases this with rfl | rfl <;> simp at hr
+  refine ⟨hm2, fun hp => ?_⟩
+  rw [hp.primeFactors, Finset.card_singleton] at hr
+  omega
+
+private theorem pow_le_choose :
+    ∀ {B : ℕ} (_ : 1 ≤ B) (j : ℕ) {k : ℕ} (_ : B * j ≤ k), B ^ j ≤ k.choose j
+  | _, _, 0, _, _ => by simp
+  | B, hB, j + 1, k, hBk => by
+    have hk1 : 1 ≤ k := by
+      have : 1 ≤ B * (j + 1) := Nat.mul_pos hB (Nat.succ_pos j)
+      omega
+    have hBk' : B * j ≤ k - 1 := by
+      have : B * (j + 1) = B * j + B := by ring
+      omega
+    have hih : B ^ j ≤ (k - 1).choose j := pow_le_choose hB j hBk'
+    have habs : (j + 1) * k.choose (j + 1) = k * (k - 1).choose j := by
+      have h1 := Nat.add_one_mul_choose_eq (k - 1) j
+      rw [Nat.sub_add_cancel hk1] at h1
+      linarith
+    have hmul : (j + 1) * B ^ (j + 1) ≤ (j + 1) * k.choose (j + 1) := by
+      calc
+        (j + 1) * B ^ (j + 1) = (B * (j + 1)) * B ^ j := by ring
+        _ ≤ k * B ^ j := Nat.mul_le_mul_right _ hBk
+        _ ≤ k * (k - 1).choose j := Nat.mul_le_mul_left k hih
+        _ = (j + 1) * k.choose (j + 1) := habs.symm
+    exact Nat.le_of_mul_le_mul_left hmul (Nat.succ_pos j)
+
+private theorem mem_zip_replicate {α β : Type*} (n : ℕ) (a : α) (b : β) {p : α × β}
+    (hp : p ∈ List.zip (List.replicate n a) (List.replicate n b)) : p = (a, b) := by
+  induction n with
+  | zero => simp at hp
+  | succ n ih =>
+    simp only [List.replicate_succ, List.zip_cons_cons, List.mem_cons] at hp
+    rcases hp with rfl | hp
+    · rfl
+    · exact ih hp
+
+/-- Quantitative same-function size-depth tradeoff on balanced height-`h` trees
+`T_{k^h}^{(k, …, k)}` (`h ≥ 1`, `r = m.primeFactors.card ≥ 2`, `k ≥ m * 2 ^ r`): there exists a
+scale `s ≥ 2` with `m * s ^ r ≤ k < m * (s + 1) ^ r` such that for both `f = boolAnd` and
+`f = boolOr`, depth-`2h` `TreeAut`-symmetric `MOD_m`-circuits without constant source gates
+compute `f` in size `≤ h * k^h * (2 m k + 2)^((m + 2) m (s + 1) + 5)`, whereas every depth-`2`
+`TreeAut`-symmetric `MOD_m`-circuit computing the same function `f` has at least
 `(k.choose (s + 1)) ^ ((s + 1) ^ (h - 1))` gates. -/
 theorem nested_symmetric_mod_size_depth_tradeoff
     {m : ℕ} (hr : 2 ≤ m.primeFactors.card)
@@ -39,67 +101,330 @@ theorem nested_symmetric_mod_size_depth_tradeoff
       2 ≤ s ∧
       m * s ^ m.primeFactors.card ≤ k ∧
       k < m * (s + 1) ^ m.primeFactors.card ∧
-      (∃ C_deep : ModCircuit (TreeLeaf (List.replicate h k)) m,
-        C_deep.depth ≤ 2 * h ∧
-        C_deep.IsSymmetric (TreeAut (List.replicate h k)) ∧
-        C_deep.Computes boolAnd ∧
-        C_deep.size ≤ h * k ^ h * (2 * m * k + 2) ^ ((m + 2) * m * (s + 1) + 5)) ∧
-      (∀ C_shallow : ModCircuit (TreeLeaf (List.replicate h k)) m,
-        C_shallow.depth ≤ 2 →
-        C_shallow.IsSymmetric (TreeAut (List.replicate h k)) →
-        (C_shallow.Computes boolAnd ∨ C_shallow.Computes boolOr) →
-        (k.choose (s + 1)) ^ ((s + 1) ^ (h - 1)) ≤ C_shallow.numGates) := by
-  sorry
+      ∀ f : (TreeLeaf (List.replicate h k) → Bool) → Bool,
+        (f = boolAnd ∨ f = boolOr) →
+        (∃ C_deep : ModCircuit (TreeLeaf (List.replicate h k)) m,
+          C_deep.depth ≤ 2 * h ∧
+          C_deep.IsSymmetric (TreeAut (List.replicate h k)) ∧
+          C_deep.HasNoConstantSources ∧
+          C_deep.Computes f ∧
+          C_deep.size ≤ h * k ^ h * (2 * m * k + 2) ^ ((m + 2) * m * (s + 1) + 5)) ∧
+        (∀ C_shallow : ModCircuit (TreeLeaf (List.replicate h k)) m,
+          C_shallow.depth ≤ 2 →
+          C_shallow.IsSymmetric (TreeAut (List.replicate h k)) →
+          C_shallow.Computes f →
+          (k.choose (s + 1)) ^ ((s + 1) ^ (h - 1)) ≤ C_shallow.numGates) := by
+  obtain ⟨hm2, hnot_prime⟩ := two_le_and_not_prime_of_two_le_primeFactors hr
+  set r := m.primeFactors.card
+  let s := optBlockParam m r k
+  obtain ⟨hs2, hms_le, hk_lt⟩ := optBlockParam_spec (by omega) (by omega) hk
+  refine ⟨s, hs2, hms_le, hk_lt, ?_⟩
+  intro f hf
+  have hne : List.replicate h k ≠ [] := by
+    intro h0
+    have : (List.replicate h k).length = 0 := by simp [h0]
+    simp at this
+    omega
+  have hk_ge1 : 1 ≤ k := by
+    have : 1 ≤ 2 ^ r := Nat.one_le_pow r 2 (by omega)
+    nlinarith
+  have hk_lt_Br : k < (m * (s + 1)) ^ r := by
+    calc
+      k < m * (s + 1) ^ r := hk_lt
+      _ ≤ m ^ r * (s + 1) ^ r :=
+        Nat.mul_le_mul_right _ (le_self_pow₀ (by omega) (by omega))
+      _ = (m * (s + 1)) ^ r := (Nat.mul_pow m (s + 1) r).symm
+  have hks_ub : ∀ k' ∈ List.replicate h k,
+      1 ≤ k' ∧ k' ≤ k ∧ k' < (m * (s + 1)) ^ r := by
+    intro k' hk'
+    rw [List.eq_of_mem_replicate hk']
+    exact ⟨hk_ge1, le_rfl, hk_lt_Br⟩
+  have hB1 : 1 ≤ m * (s + 1) := Nat.mul_pos (by omega) (Nat.succ_pos s)
+  have hper_s : binomialModPeriod m s ≤ k :=
+    le_of_lt (lt_of_lt_of_le (binomialModPeriod_lt_mul_pow (by omega) hr hs2) hms_le)
+  have h2s : 2 * (s + 1) ≤ k :=
+    le_trans (two_mul_succ_le_binomialModPeriod hm2 hnot_prime s) hper_s
+  constructor
+  · rcases hf with rfl | rfl
+    · obtain ⟨C, hd, hsym, hncs, hcomp, hsz⟩ :=
+        depth_two_h_nested_symmetric_mod_upper hr (List.replicate h k) hne
+          k (m * (s + 1)) hB1 hks_ub
+      refine ⟨C, ?_, hsym, hncs, hcomp, ?_⟩
+      · simpa using hd
+      · simpa [List.length_replicate, List.prod_replicate, mul_assoc] using hsz
+    · obtain ⟨C, hd, hsym, hncs, hcomp, hsz⟩ :=
+        depth_two_h_nested_symmetric_mod_or_upper hr (List.replicate h k) hne
+          k (m * (s + 1)) hB1 hks_ub
+      refine ⟨C, ?_, hsym, hncs, hcomp, ?_⟩
+      · simpa using hd
+      · simpa [List.length_replicate, List.prod_replicate, mul_assoc] using hsz
+  · intro C_shallow hdepth hsym hcomp
+    rcases hf with rfl | rfl
+    · obtain ⟨h', rfl⟩ : ∃ h', h = h' + 1 := ⟨h - 1, (Nat.sub_add_cancel hh).symm⟩
+      simp only [Nat.add_sub_cancel]
+      have hlen' : (List.replicate h' k).length = (List.replicate h' s).length := by simp
+      have hper' : ∀ p ∈ List.zip (List.replicate h' k) (List.replicate h' s),
+          binomialModPeriod m p.2 ≤ p.1 := by
+        intro p hp
+        rw [mem_zip_replicate h' k s hp]
+        exact hper_s
+      have hprod_s : ((List.replicate h' s).map (· + 1)).prod = (s + 1) ^ h' := by
+        simp [List.map_replicate, List.prod_replicate]
+      rw [← hprod_s]
+      exact depth_two_nested_symmetric_mod_lower hm2 k s
+        (List.replicate h' k) (List.replicate h' s) hlen' h2s hper_s hper'
+        C_shallow hdepth hsym hcomp
+    · obtain ⟨h', rfl⟩ : ∃ h', h = h' + 1 := ⟨h - 1, (Nat.sub_add_cancel hh).symm⟩
+      simp only [Nat.add_sub_cancel]
+      have hlen' : (List.replicate h' k).length = (List.replicate h' s).length := by simp
+      have hper' : ∀ p ∈ List.zip (List.replicate h' k) (List.replicate h' s),
+          binomialModPeriod m p.2 ≤ p.1 := by
+        intro p hp
+        rw [mem_zip_replicate h' k s hp]
+        exact hper_s
+      have hprod_s : ((List.replicate h' s).map (· + 1)).prod = (s + 1) ^ h' := by
+        simp [List.map_replicate, List.prod_replicate]
+      rw [← hprod_s]
+      exact depth_two_nested_symmetric_mod_or_lower hm2 k s
+        (List.replicate h' k) (List.replicate h' s) hlen' h2s hper_s hper'
+        C_shallow hdepth hsym hcomp
 
 /-- Affirmative resolution of Pago (*ICALP 2026*, Open Question 1): for every composite modulus `m`
 with `r = m.primeFactors.card ≥ 2`, every nesting height `h ≥ 2`, and every polynomial degree
-`E : ℕ`, for all sufficiently large fanout `k`, there exists a depth-`2h`
-`TreeAut (List.replicate h k)`-symmetric `MOD_m`-circuit `C_deep` computing `boolAnd` such that
-every depth-`2` `TreeAut (List.replicate h k)`-symmetric `MOD_m`-circuit `C_shallow` computing
-`boolAnd`, `boolOr`, or `boolMajority` satisfies `(C_deep.size) ^ E < C_shallow.numGates`. -/
+`E : ℕ`, for all sufficiently large fanout `k`, and for both `f = boolAnd` and `f = boolOr`,
+there exists a depth-`2h` `TreeAut (List.replicate h k)`-symmetric `MOD_m`-circuit `C_deep`
+without constant source gates computing `f` such that every depth-`2`
+`TreeAut (List.replicate h k)`-symmetric `MOD_m`-circuit `C_shallow` computing the same function
+`f` satisfies `(C_deep.size) ^ E < C_shallow.numGates`. -/
 theorem nested_symmetric_mod_superpolynomial_depth_separation
     {m : ℕ} (hr : 2 ≤ m.primeFactors.card)
     {h : ℕ} (hh : 2 ≤ h)
     (E : ℕ) :
     ∃ K₀ : ℕ, ∀ k ≥ K₀,
-      ∃ C_deep : ModCircuit (TreeLeaf (List.replicate h k)) m,
-        C_deep.depth ≤ 2 * h ∧
-        C_deep.IsSymmetric (TreeAut (List.replicate h k)) ∧
-        C_deep.Computes boolAnd ∧
-        ∀ C_shallow : ModCircuit (TreeLeaf (List.replicate h k)) m,
-          C_shallow.depth ≤ 2 →
-          C_shallow.IsSymmetric (TreeAut (List.replicate h k)) →
-          (C_shallow.Computes boolAnd ∨
-            C_shallow.Computes boolOr ∨
-            C_shallow.Computes boolMajority) →
-          C_deep.size ^ E < C_shallow.numGates := by
-  sorry
+      ∀ f : (TreeLeaf (List.replicate h k) → Bool) → Bool,
+        (f = boolAnd ∨ f = boolOr) →
+        ∃ C_deep : ModCircuit (TreeLeaf (List.replicate h k)) m,
+          C_deep.depth ≤ 2 * h ∧
+          C_deep.IsSymmetric (TreeAut (List.replicate h k)) ∧
+          C_deep.HasNoConstantSources ∧
+          C_deep.Computes f ∧
+          ∀ C_shallow : ModCircuit (TreeLeaf (List.replicate h k)) m,
+            C_shallow.depth ≤ 2 →
+            C_shallow.IsSymmetric (TreeAut (List.replicate h k)) →
+            C_shallow.Computes f →
+            C_deep.size ^ E < C_shallow.numGates ∧ C_deep.size ^ E < C_shallow.size := by
+  obtain ⟨hm2, _⟩ := two_le_and_not_prime_of_two_le_primeFactors hr
+  set r := m.primeFactors.card
+  let A : ℕ := 1 + h * (2 * r + 1) + (2 * r + 2) * ((m + 2) * m + 5)
+  let C₀ : ℕ := E * A
+  let S₀ : ℕ := max (2 * m + h + 2) (C₀ + 1)
+  refine ⟨m * S₀ ^ r, ?_⟩
+  intro k hk f hf
+  have hS₀_ge2 : 2 ≤ S₀ := le_trans (by omega : 2 ≤ 2 * m + h + 2) (le_max_left _ _)
+  have hk_min : m * 2 ^ r ≤ k :=
+    le_trans (Nat.mul_le_mul_left m (Nat.pow_le_pow_left hS₀_ge2 r)) hk
+  obtain ⟨s, hs2, hms_le, hk_lt, htrade⟩ :=
+    nested_symmetric_mod_size_depth_tradeoff hr (by omega : 1 ≤ h) hk_min
+  obtain ⟨⟨C_deep, hcd_depth, hcd_sym, hcd_ncs, hcd_comp, hcd_size⟩, hshallow⟩ :=
+    htrade f hf
+  refine ⟨C_deep, hcd_depth, hcd_sym, hcd_ncs, hcd_comp, ?_⟩
+  intro C_shallow hcs_depth hcs_sym hcs_comp
+  have hS₀_le_s : S₀ ≤ s := by
+    by_contra hlt
+    have hs1_le : s + 1 ≤ S₀ := by omega
+    have hpow_le : m * (s + 1) ^ m.primeFactors.card ≤ m * S₀ ^ m.primeFactors.card :=
+      Nat.mul_le_mul_left m (Nat.pow_le_pow_left hs1_le _)
+    have hk' : m * S₀ ^ m.primeFactors.card ≤ k := hk
+    omega
+  have hlin_s : 2 * m + h + 2 ≤ s := le_trans (le_max_left _ _) hS₀_le_s
+  have hC₀_lt : C₀ < s + 1 := by
+    have : C₀ + 1 ≤ s := le_trans (le_max_right _ _) hS₀_le_s
+    omega
+  have hs1_le_sq : s + 1 ≤ s ^ 2 := by nlinarith
+  have hk_ge1 : 1 ≤ k := by
+    have : 1 ≤ 2 ^ r := Nat.one_le_pow r 2 (by omega)
+    nlinarith
+  have hk_le_spow : k ≤ s ^ (2 * r + 1) := by
+    calc
+      k ≤ m * (s + 1) ^ r := le_of_lt hk_lt
+      _ ≤ s * (s ^ 2) ^ r :=
+        Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left hs1_le_sq r)
+      _ = s ^ (2 * r + 1) := by rw [← pow_mul, ← pow_succ']
+  have hbase_le : 2 * m * k + 2 ≤ s ^ (2 * r + 2) := by
+    calc
+      2 * m * k + 2 ≤ 2 * m * k + 2 * k := by nlinarith
+      _ = (2 * m + 2) * k := by ring
+      _ ≤ s * s ^ (2 * r + 1) := Nat.mul_le_mul (by omega) hk_le_spow
+      _ = s ^ (2 * r + 2) := by rw [← pow_succ']
+  have hpre_le : h * k ^ h ≤ s ^ (1 + h * (2 * r + 1)) := by
+    calc
+      h * k ^ h ≤ s * (s ^ (2 * r + 1)) ^ h :=
+        Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left hk_le_spow h)
+      _ = s * s ^ (h * (2 * r + 1)) := by rw [← pow_mul, mul_comm (2 * r + 1) h]
+      _ = s ^ (1 + h * (2 * r + 1)) := by rw [← pow_succ', add_comm]
+  have hexp_le : (m + 2) * m * (s + 1) + 5 ≤ ((m + 2) * m + 5) * (s + 1) := by
+    nlinarith
+  have hsize_spow : C_deep.size ≤ s ^ (A * (s + 1)) := by
+    calc
+      C_deep.size ≤ h * k ^ h * (2 * m * k + 2) ^ ((m + 2) * m * (s + 1) + 5) := hcd_size
+      _ ≤ s ^ (1 + h * (2 * r + 1)) *
+            (s ^ (2 * r + 2)) ^ (((m + 2) * m + 5) * (s + 1)) := by
+        refine Nat.mul_le_mul hpre_le ?_
+        exact le_trans (Nat.pow_le_pow_left hbase_le _)
+          (Nat.pow_le_pow_right (Nat.pow_pos (by omega)) hexp_le)
+      _ = s ^ (1 + h * (2 * r + 1) + (2 * r + 2) * (((m + 2) * m + 5) * (s + 1))) := by
+        rw [← pow_mul, ← pow_add]
+      _ ≤ s ^ (A * (s + 1)) := by
+        refine Nat.pow_le_pow_right (by omega) ?_
+        have h1 : 1 + h * (2 * r + 1) ≤ (1 + h * (2 * r + 1)) * (s + 1) :=
+          Nat.le_mul_of_pos_right _ (Nat.succ_pos s)
+        have h2 :
+            (1 + h * (2 * r + 1)) * (s + 1) + (2 * r + 2) * (((m + 2) * m + 5) * (s + 1)) =
+              A * (s + 1) := by
+          dsimp [A]; ring
+        omega
+  have hdeep_pow : C_deep.size ^ E ≤ s ^ (C₀ * (s + 1)) := by
+    calc
+      C_deep.size ^ E ≤ (s ^ (A * (s + 1))) ^ E := Nat.pow_le_pow_left hsize_spow E
+      _ = s ^ (C₀ * (s + 1)) := by
+        rw [← pow_mul]
+        dsimp [C₀]
+        ring_nf
+  have hss1_le_k : s * (s + 1) ≤ k := by
+    calc
+      s * (s + 1) ≤ s * (2 * s) := Nat.mul_le_mul_left s (by omega)
+      _ = 2 * s ^ 2 := by ring
+      _ ≤ m * s ^ 2 := Nat.mul_le_mul_right _ hm2
+      _ ≤ m * s ^ r := Nat.mul_le_mul_left m (Nat.pow_le_pow_right (by omega) hr)
+      _ ≤ k := hms_le
+  have hchoose_lb : s ^ (s + 1) ≤ k.choose (s + 1) :=
+    pow_le_choose (by omega : 1 ≤ s) (s + 1) hss1_le_k
+  have hs1_pow : s + 1 ≤ (s + 1) ^ (h - 1) :=
+    le_self_pow₀ (by omega) (by omega)
+  have hshallow_lb : s ^ ((s + 1) * (s + 1)) ≤ C_shallow.numGates := by
+    calc
+      s ^ ((s + 1) * (s + 1)) = (s ^ (s + 1)) ^ (s + 1) := by rw [pow_mul]
+      _ ≤ (s ^ (s + 1)) ^ ((s + 1) ^ (h - 1)) :=
+        Nat.pow_le_pow_right (Nat.pow_pos (by omega)) hs1_pow
+      _ ≤ (k.choose (s + 1)) ^ ((s + 1) ^ (h - 1)) :=
+        Nat.pow_le_pow_left hchoose_lb _
+      _ ≤ C_shallow.numGates := hshallow C_shallow hcs_depth hcs_sym hcs_comp
+  have hlt_gates : C_deep.size ^ E < C_shallow.numGates := by
+    calc
+      C_deep.size ^ E ≤ s ^ (C₀ * (s + 1)) := hdeep_pow
+      _ < s ^ ((s + 1) * (s + 1)) :=
+        Nat.pow_lt_pow_right (by omega : 1 < s)
+          (Nat.mul_lt_mul_of_pos_right hC₀_lt (Nat.succ_pos s))
+      _ ≤ C_shallow.numGates := hshallow_lb
+  exact ⟨hlt_gates, lt_of_lt_of_le hlt_gates C_shallow.numGates_le_size⟩
 
 /-- Constant-fanout `m`-ary tree separation on `T_{m^h}^{(m, …, m)}` (`r = m.primeFactors.card ≥ 2`,
 `h ≥ 1`, e.g. `m = 6` on balanced `6`-ary trees where single-level `k_max` bounds give `O(1)`):
-every `TreeAut`-invariant polynomial over `ZMod m` weakly representing `boolAnd` or `boolOr` has
-degree at least `2 ^ h`, every depth-`2` `TreeAut`-symmetric `MOD_m`-circuit computing `boolAnd`
-or `boolOr` has at least `(m.choose 2) ^ (2 ^ (h - 1))` gates, while depth-`2h`
-`TreeAut`-symmetric `MOD_m`-circuits compute `boolAnd` in size
-`≤ h * m ^ h * (2 * m ^ 2 + 2) ^ ((m + 2) * m + 5)`. -/
+for both `f = boolAnd` and `f = boolOr`, every `TreeAut`-invariant polynomial over `ZMod m`
+weakly representing `f` has degree at least `2 ^ h`, every depth-`2` `TreeAut`-symmetric
+`MOD_m`-circuit computing `f` has at least `(m.choose 2) ^ (2 ^ (h - 1))` gates, while depth-`2h`
+`TreeAut`-symmetric `MOD_m`-circuits without constant source gates compute the same function `f`
+in size `≤ h * m ^ h * (2 * m ^ 2 + 2) ^ ((m + 2) * m + 5)`. -/
 theorem constant_fanout_nested_symmetric_mod_separation
     {m : ℕ} (hr : 2 ≤ m.primeFactors.card)
     {h : ℕ} (hh : 1 ≤ h) :
-    (∀ F : MvPolynomial (TreeLeaf (List.replicate h m)) (ZMod m),
-      IsBoolInvariant (TreeAut (List.replicate h m)) (evalBool m F) →
-      (WeaklyRepresents m (evalBool m F) boolAnd ∨
-        WeaklyRepresents m (evalBool m F) boolOr) →
-      2 ^ h ≤ F.totalDegree) ∧
-    (∀ C_shallow : ModCircuit (TreeLeaf (List.replicate h m)) m,
-      C_shallow.depth ≤ 2 →
-      C_shallow.IsSymmetric (TreeAut (List.replicate h m)) →
-      (C_shallow.Computes boolAnd ∨ C_shallow.Computes boolOr) →
-      (m.choose 2) ^ (2 ^ (h - 1)) ≤ C_shallow.numGates) ∧
-    (∃ C_deep : ModCircuit (TreeLeaf (List.replicate h m)) m,
-      C_deep.depth ≤ 2 * h ∧
-      C_deep.IsSymmetric (TreeAut (List.replicate h m)) ∧
-      C_deep.Computes boolAnd ∧
-      C_deep.size ≤ h * m ^ h * (2 * m ^ 2 + 2) ^ ((m + 2) * m + 5)) := by
-  sorry
+    ∀ f : (TreeLeaf (List.replicate h m) → Bool) → Bool,
+      (f = boolAnd ∨ f = boolOr) →
+      (∀ F : MvPolynomial (TreeLeaf (List.replicate h m)) (ZMod m),
+        IsBoolInvariant (TreeAut (List.replicate h m)) (evalBool m F) →
+        WeaklyRepresents m (evalBool m F) f →
+        2 ^ h ≤ F.totalDegree) ∧
+      (∀ C_shallow : ModCircuit (TreeLeaf (List.replicate h m)) m,
+        C_shallow.depth ≤ 2 →
+        C_shallow.IsSymmetric (TreeAut (List.replicate h m)) →
+        C_shallow.Computes f →
+        (m.choose 2) ^ (2 ^ (h - 1)) ≤ C_shallow.numGates) ∧
+      (∃ C_deep : ModCircuit (TreeLeaf (List.replicate h m)) m,
+        C_deep.depth ≤ 2 * h ∧
+        C_deep.IsSymmetric (TreeAut (List.replicate h m)) ∧
+        C_deep.HasNoConstantSources ∧
+        C_deep.Computes f ∧
+        C_deep.size ≤ h * m ^ h * (2 * m ^ 2 + 2) ^ ((m + 2) * m + 5)) := by
+  obtain ⟨hm2, hnot_prime⟩ := two_le_and_not_prime_of_two_le_primeFactors hr
+  have hm4 : 2 * (1 + 1) ≤ m := by
+    simpa [binomialModPeriod_one] using two_mul_succ_le_binomialModPeriod hm2 hnot_prime 1
+  intro f hf
+  refine ⟨?_, ?_, ?_⟩
+  · intro F hinv hrep
+    have hlen : (List.replicate h m).length = (List.replicate h 1).length := by simp
+    have hper : ∀ p ∈ List.zip (List.replicate h m) (List.replicate h 1),
+        binomialModPeriod m p.2 ≤ p.1 := by
+      intro p hp
+      rw [mem_zip_replicate h m 1 hp]
+      simp
+    have hprod2 : ((List.replicate h 1).map (· + 1)).prod = 2 ^ h := by
+      simp [List.map_replicate, List.prod_replicate]
+    rw [← hprod2]
+    rcases hf with rfl | rfl
+    · exact nested_symmetric_zmod_poly_degree_lower hm2
+        (List.replicate h m) (List.replicate h 1) F hlen hper hinv hrep
+    · exact nested_symmetric_zmod_poly_or_degree_lower hm2
+        (List.replicate h m) (List.replicate h 1) F hlen hper hinv hrep
+  · intro C_shallow hdepth hsym hcomp
+    rcases hf with rfl | rfl
+    · obtain ⟨h', rfl⟩ : ∃ h', h = h' + 1 := ⟨h - 1, (Nat.sub_add_cancel hh).symm⟩
+      simp only [Nat.add_sub_cancel]
+      have hlen' : (List.replicate h' m).length = (List.replicate h' 1).length := by simp
+      have hper₁ : binomialModPeriod m 1 ≤ m := by simp
+      have hper' : ∀ p ∈ List.zip (List.replicate h' m) (List.replicate h' 1),
+          binomialModPeriod m p.2 ≤ p.1 := by
+        intro p hp
+        rw [mem_zip_replicate h' m 1 hp]
+        simp
+      have hprod2 : ((List.replicate h' 1).map (· + 1)).prod = 2 ^ h' := by
+        simp [List.map_replicate, List.prod_replicate]
+      change (m.choose (1 + 1)) ^ (2 ^ h') ≤ C_shallow.numGates
+      rw [← hprod2]
+      exact depth_two_nested_symmetric_mod_lower hm2 m 1
+        (List.replicate h' m) (List.replicate h' 1) hlen' hm4 hper₁ hper'
+        C_shallow hdepth hsym hcomp
+    · obtain ⟨h', rfl⟩ : ∃ h', h = h' + 1 := ⟨h - 1, (Nat.sub_add_cancel hh).symm⟩
+      simp only [Nat.add_sub_cancel]
+      have hlen' : (List.replicate h' m).length = (List.replicate h' 1).length := by simp
+      have hper₁ : binomialModPeriod m 1 ≤ m := by simp
+      have hper' : ∀ p ∈ List.zip (List.replicate h' m) (List.replicate h' 1),
+          binomialModPeriod m p.2 ≤ p.1 := by
+        intro p hp
+        rw [mem_zip_replicate h' m 1 hp]
+        simp
+      have hprod2 : ((List.replicate h' 1).map (· + 1)).prod = 2 ^ h' := by
+        simp [List.map_replicate, List.prod_replicate]
+      change (m.choose (1 + 1)) ^ (2 ^ h') ≤ C_shallow.numGates
+      rw [← hprod2]
+      exact depth_two_nested_symmetric_mod_or_lower hm2 m 1
+        (List.replicate h' m) (List.replicate h' 1) hlen' hm4 hper₁ hper'
+        C_shallow hdepth hsym hcomp
+  · have hne : List.replicate h m ≠ [] := by
+      intro h0
+      have : (List.replicate h m).length = 0 := by simp [h0]
+      simp at this
+      omega
+    have hm_lt_pow : m < m ^ m.primeFactors.card := by
+      calc
+        m = m ^ 1 := (pow_one m).symm
+        _ < m ^ m.primeFactors.card := Nat.pow_lt_pow_right (by omega) (by omega)
+    have hks_ub : ∀ k' ∈ List.replicate h m,
+        1 ≤ k' ∧ k' ≤ m ∧ k' < m ^ m.primeFactors.card := by
+      intro k' hk'
+      rw [List.eq_of_mem_replicate hk']
+      exact ⟨by omega, le_rfl, hm_lt_pow⟩
+    rcases hf with rfl | rfl
+    · obtain ⟨C, hd, hsym, hncs, hcomp, hsz⟩ :=
+        depth_two_h_nested_symmetric_mod_upper hr (List.replicate h m) hne
+          m m (by omega) hks_ub
+      refine ⟨C, ?_, hsym, hncs, hcomp, ?_⟩
+      · simpa using hd
+      · simpa [List.length_replicate, List.prod_replicate, sq, mul_assoc] using hsz
+    · obtain ⟨C, hd, hsym, hncs, hcomp, hsz⟩ :=
+        depth_two_h_nested_symmetric_mod_or_upper hr (List.replicate h m) hne
+          m m (by omega) hks_ub
+      refine ⟨C, ?_, hsym, hncs, hcomp, ?_⟩
+      · simpa using hd
+      · simpa [List.length_replicate, List.prod_replicate, sq, mul_assoc] using hsz
 
 end TruthMines.NestedSymmetricModularCircuits

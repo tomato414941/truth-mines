@@ -36,11 +36,11 @@ private theorem prod_boolToZMod_decide_mem {α : Type*} [DecidableEq α] (m : �
     (I J : Finset α) :
     (∏ i ∈ I, boolToZMod m (decide (i ∈ J))) = if I ⊆ J then 1 else 0 := by
   by_cases hIJ : I ⊆ J
-  · rw [if_pos hIJ]
+  · simp only [hIJ, ↓reduceIte]
     refine Finset.prod_eq_one fun i hi => ?_
     have hiJ : i ∈ J := hIJ hi
     simp [boolToZMod, hiJ]
-  · rw [if_neg hIJ]
+  · simp only [hIJ, ↓reduceIte]
     rw [Finset.not_subset] at hIJ
     obtain ⟨i₀, hi₀I, hi₀J⟩ := hIJ
     refine Finset.prod_eq_zero hi₀I ?_
@@ -62,7 +62,7 @@ private theorem alternating_sum_powerset {α : Type*} [DecidableEq α] (m : ℕ)
   by_cases hT : T = ∅
   · subst hT
     simp
-  · rw [if_neg hT]
+  · simp only [hT, ↓reduceIte]
     obtain ⟨a, haT⟩ := Finset.nonempty_iff_ne_empty.mpr hT
     rw [← Finset.sum_filter_add_sum_filter_not T.powerset (fun K => a ∈ K)]
     have hbij :
@@ -344,7 +344,7 @@ private theorem exists_perm_image_eq {α : Type*} [Fintype α] [DecidableEq α]
   simp only [Finset.mem_image]
   constructor
   · rintro ⟨x, hx, rfl⟩
-    simpa [σ, hx] using (e₁ ⟨x, hx⟩).2
+    simp [σ, hx]
   · intro hy
     refine ⟨(e₁.symm ⟨y, hy⟩).1, (e₁.symm ⟨y, hy⟩).2, ?_⟩
     have hx : (e₁.symm ⟨y, hy⟩).1 ∈ A := (e₁.symm ⟨y, hy⟩).2
@@ -495,11 +495,11 @@ private theorem sum_powersetCard_prod_boolToZMod {k₁ m d W : ℕ} (hW : W ≤ 
       (∏ v ∈ S, boolToZMod m (decide (v.val < W))) = if S ⊆ Y then 1 else 0 := by
     intro S
     by_cases hSY : S ⊆ Y
-    · rw [if_pos hSY]
+    · simp only [hSY, ↓reduceIte]
       refine Finset.prod_eq_one fun v hv => ?_
       have hvY : v.val < W := (Finset.mem_filter.mp (hSY hv)).2
       simp [boolToZMod, hvY]
-    · rw [if_neg hSY]
+    · simp only [hSY, ↓reduceIte]
       rw [Finset.not_subset] at hSY
       obtain ⟨v₀, hv₀S, hv₀Y⟩ := hSY
       have hnotlt : ¬ v₀.val < W := fun h => hv₀Y (Finset.mem_filter.mpr ⟨Finset.mem_univ _, h⟩)
@@ -687,7 +687,7 @@ theorem nested_symmetric_multilinear_degree_lower
         _ ≤ ∑ u : TreeLeaf ks, (d u).val := hheavy_le
         _ = (canonProfileSet d).card := hsum_card.symm
         _ ≤ D := hcard_le_D
-    · push_neg at hex
+    · push Not at hex
       have hg_deg : HasMultilinearDegreeLe m (M - 1) g := by
         have hgev : ∀ z : TreeLeaf ks → Bool,
             g z = ∑ d : TreeLeaf ks → Fin (k₁ + 1),
