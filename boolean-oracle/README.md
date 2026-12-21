@@ -19,7 +19,7 @@ The Lean proof is organized as follows.
 * [Randomized](../TruthMines/BooleanOracle/Randomized.lean) gives `randomized_lower`. Any distribution induced by uniform coins over computations with short transcripts has error strictly above one third on some legal variant, under the stated size inequality.
 * [Coherent](../TruthMines/BooleanOracle/Coherent.lean) gives `coherent_lower`. The query is an address-controlled bit flip. The interleaved maps preserve Euclidean length and distance. The result allows every such machine of the stated number of queries and workspace, including the real-coordinate simulation of complex amplitudes.
 
-The approximation hypothesis `Fits` in these three theorems is explicit. It involves the reference functions alone. The manuscript supplies that budget via the standard Fourier theorem for shallow circuits. The translation from finite networks to a recursive infinite oracle and complexity classes is outside the present Lean proof.
+The approximation hypothesis `Fits` in these three theorems is explicit. It involves the reference functions alone. The manuscript supplies that budget via the standard Fourier theorem for shallow circuits. The modules below also construct a single infinite oracle and state precisely what is required of the query families.
 
 ## Low-degree approximation
 
@@ -38,3 +38,12 @@ The following modules give a direct proof for the networks needed here. The fini
 * [Rates](../TruthMines/BooleanOracle/Rates.lean) and [Growth](../TruthMines/BooleanOracle/Growth.lean) derive a polynomial degree and a polynomial bound on the exceptional sets. For fixed depth and polynomial clock, the number of tests and addresses may be exponential in any polynomial.
 * [Profile](../TruthMines/BooleanOracle/Profile.lean) proves `feasible_eventually`. The dimension inequalities hold simultaneously for all sufficiently large n. The accuracy parameter depends on the dimensions, before any choice of checks, headers or outer machine. `Feasible.coding` has no approximation hypothesis.
 * [Outer](../TruthMines/BooleanOracle/Outer.lean) proves `Feasible.defeat`. On some legal assignment the error of the given outer machine exceeds 5/12. Its hypothesis `Controlled` on the acceptance map holds for both the randomized and coherent models, including after a rewiring of the input addresses.
+
+## From finite boards to one oracle
+
+* [Alphabet](../TruthMines/BooleanOracle/Alphabet.lean) defines binary keys, lengths, the two types of addresses and the `Library` of bounded query and header families. The admissible families need not be computable. [Extend](../TruthMines/BooleanOracle/Extend.lean) proves default extension of a legal prefix.
+* [Window](../TruthMines/BooleanOracle/Window.lean) bounds the numbers of active keys. [Paint](../TruthMines/BooleanOracle/Paint.lean) installs a local board by replacing all positions of each represented row or slot.
+* [Wiring](../TruthMines/BooleanOracle/Wiring.lean) proves that bounded direct and inner queries, including reads inside an inner query, give the same answers after translation. [Stage](../TruthMines/BooleanOracle/Stage.lean) proves the prefix-extension lemma `extend_defeating`.
+* [Diagonal](../TruthMines/BooleanOracle/Diagonal.lean) proves `Oracle.diagonal`. For every such library and every countable list of observers with polynomially bounded access and the stated squared-change bound, there is one valid infinite table. Each observer makes error greater than 5/12 on arbitrarily long inputs, measured against the first bit of the unique missing row.
+
+The last construction uses choice. The effective finite-search argument, the identification of concrete clocked machine descriptions with this interface and the complexity-class consequences in the manuscript must be distinguished from the general statement of `Oracle.diagonal`.
