@@ -40,26 +40,27 @@ at every cusp.
 
 - `Basic.lean` reuses the upstream [Hecke analytic interfaces](../HeckeConverse/README.md),
   Mathlib Dirichlet characters, standard additive characters and Gauss sums.
-  On an absolutely convergent vertical line use `inverse_gamma_dirichlet`;
-  the conductor factor rescales the argument in the two-function Mellin
-  reflection. Extend the paired identity to the upper half-plane by analytic
-  uniqueness, obtaining the true Fricke relation for each primitive twist.
+  `ScaledReflection.lean` derives the scaled two-function identity from the
+  actual inverse Mellin integrals. `Fricke.lean` then proves
+  `primitive_fricke` for every primitive twist at every admissible conductor
+  by holomorphic uniqueness, with the normalized matrix and its exact scalar.
 - `TwistAveraging.lean` proves `primitive_twist_expansion`: a finite sum of
   rational translates of the actual Fourier function equals the Gauss sum
   times the inverse-character twist. The proof checks the sign by evaluating
   the standard additive character on the cusp parameter. It does not divide
   by a Gauss sum or assume a transformation law.
-- At a prime conductor, character orthogonality leaves one residue-independent
-  component. One must eliminate this component rather than treating the
-  principal character at that prime as primitive. Compare the relations for
-  two suitable primes, forming a discrepancy invariant under a
-  determinant-one elliptic matrix with rational nonintegral trace.
+- `CharacterOrthogonality.lean` proves that annihilation by all nonprincipal
+  characters at prime conductor leaves one residue-independent component.
+  `MatrixComparison.lean` proves that the two signed translation laws for a
+  pair of prime diagonal entries force that discrepancy to vanish: composing
+  the slash actions gives an actual matrix of trace $4/(pq)-2$ in $(-2,-1)$.
 - `EllipticRigidity.lean` proves `weil_elliptic_lemma` for precisely such
   a matrix and the actual positive-weight slash action. The first nonzero
   analytic coefficient at an interior fixed point would force the denominator
   eigenvalue to have finite order; then its sum with its inverse would be a
   rational algebraic integer, contradicting the nonintegral trace.
-- The prime selection, matrix comparison, general $\Gamma_0(N)$ law, all-cusp
+- Deriving both signed translation laws from the Fricke and finite Fourier
+  identities, prime selection, the general $\Gamma_0(N)$ law, all-cusp
   holomorphy and the additional cuspidality implication remain part of the
   target; passing a component check is not a proof of these steps.
 
