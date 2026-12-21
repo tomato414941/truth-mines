@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.CFILinearSymmetricIPS.Defs
+public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Data.Rat.Defs
@@ -8,11 +9,13 @@ public import Mathlib.Data.Rat.Defs
 /-!
 # Bounded-Depth Symmetric Ideal Proof System (`sym-IPS_LIN` and `sym-IPS_LIN'`)
 
-Definitions of circuit depth on `AlgebraicCircuit`, the primary-placeholder linear symmetric
-Ideal Proof System `Γ-sym-IPS_LIN'` (extending `Γ-sym-IPS_LIN` by allowing arbitrary
-non-linear dependence on auxiliary and Boolean axiom placeholders, with no multilinearity or
-semantic degree restriction), and the `(Sym_n × Sym_n)`-invariant bipartite bijection-trace
-polynomial equation system `bijTraceAxiom r` (`n = 2^{r + 1}`, `k = 2^r`) over `ℚ`, following:
+Definitions of circuit depth on `AlgebraicCircuit`, the non-Boolean axiom linear symmetric Ideal
+Proof System `Γ-sym-IPS_LIN'` (extending `Γ-sym-IPS_LIN` by requiring individual degree at most `1`
+only in each non-Boolean axiom placeholder while allowing arbitrary non-linear dependence on input
+variables and Boolean axiom placeholders, with no multilinearity or semantic degree restriction),
+its strictly broader primary-placeholder projection `IsSymProjectedPrimaryRefutation`, and the
+`(Sym_n × Sym_n)`-invariant bipartite bijection-trace polynomial equation system `bijTraceAxiom r`
+(`n = 2^{r + 1}`, `k = 2^r`) over `ℚ`, following:
 
 * Anuj Dawar, Erich Grädel, Leon Kullmann, and Benedikt Pago,
   *Symmetric Proofs in the Ideal Proof System*, MFCS 2025, LIPIcs vol. 345,
@@ -22,7 +25,9 @@ polynomial equation system `bijTraceAxiom r` (`n = 2^{r + 1}`, `k = 2^r`) over `
   Section 1.3.
 * Michael A. Forbes, Amir Shpilka, Iddo Tzameret, and Avi Wigderson,
   *Proof Complexity Lower Bounds from Algebraic Circuit Complexity*, Theory of Computing
-  17(10):1–88, 2021 (`IPS_LIN` and `IPS_LIN'`).
+  17(10):1–88, 2021; Amik Raj Behera, Nutan Limaye, Varun Ramanathan, and Srikanth Srinivasan,
+  *New Bounds for the Ideal Proof System in Positive Characteristic*, `arXiv:2506.16397`,
+  Definition 1.1 (`IPS_LIN'`).
 -/
 
 @[expose] public section
@@ -61,33 +66,79 @@ lemma gateDepth_lt_of_wire {Z F : Type*} (C : AlgebraicCircuit Z F)
 noncomputable def circuitDepth {Z F : Type*} (C : AlgebraicCircuit Z F) : ℕ :=
   gateDepth C C.output
 
-lemma gateDepth_le_circuitDepth {Z F : Type*} (C : AlgebraicCircuit Z F) (g : C.Gate) :
-    gateDepth C g ≤ circuitDepth C := by
-  let revWire : C.Gate → C.Gate → Prop := fun a b => (b, a) ∈ C.wires
-  let revTrans := Relation.TransGen revWire
-  have htrans : IsTrans C.Gate revTrans := ⟨fun _ _ _ => Relation.TransGen.trans⟩
-  have hirrefl : Std.Irrefl revTrans := by
-    refine ⟨fun a ha => C.acyclic a ?_⟩
-    have hflip : ∀ {x y : C.Gate}, revTrans x y →
-        Relation.TransGen (fun u v => (u, v) ∈ C.wires) y x := by
-      intro x y hxy
-      induction hxy with
-      | single h1 => exact Relation.TransGen.single h1
-      | tail _ h2 ih => exact Relation.TransGen.head h2 ih
-    exact hflip ha
-  have hwf : WellFounded revTrans := Finite.wellFounded_of_trans_of_irrefl revTrans
-  have hsub : WellFounded revWire :=
-    Subrelation.wf (fun {_ _} h => Relation.TransGen.single h) hwf
-  refine hsub.induction (C := fun a => gateDepth C a ≤ circuitDepth C) g fun a ih => ?_
-  by_cases ha : a = C.output
-  · subst ha; exact le_refl _
-  · have hnot : ∃ v : C.Gate, (a, v) ∈ C.wires := by
-      by_contra hno
-      exact ha ((C.unique_output a).mp fun v hv => hno ⟨v, hv⟩)
-    rcases hnot with ⟨v, hav⟩
-    exact le_of_lt (Nat.lt_of_lt_of_le (gateDepth_lt_of_wire C hav) (ih v hav))
+/-! ## 2. `Γ-sym-IPS_LIN'` and projected primary-placeholder linearity -/
 
-/-! ## 2. Primary-placeholder linear symmetric IPS (`Γ-sym-IPS_LIN'`) -/
+/-- `P(x, y) ∈ F[X ⊎ Y]` satisfies the `IPS_LIN'` placeholder-degree condition with respect to
+Boolean-axiom indicator `isBoolAxiom : Y → Bool` (Forbes–Shpilka–Tzameret–Wigderson 2021;
+Behera–Limaye–Ramanathan–Srinivasan 2025, Definition 1.1) if `P(x, 0) = 0` and `P` has individual
+degree at most `1` in every non-Boolean axiom placeholder `y` (`isBoolAxiom y = false`), while
+allowing arbitrary degree in `X` and in all Boolean axiom placeholders (`isBoolAxiom y = true`). -/
+def IsIPSLIN1 {X Y F : Type*} [CommRing F]
+    (isBoolAxiom : Y → Bool) (P : MvPolynomial (X ⊕ Y) F) : Prop :=
+  evalZeroY P = 0 ∧ ∀ y : Y, isBoolAxiom y = false → P.degreeOf (Sum.inr y) ≤ 1
+
+private lemma degreeOf_inr_rename_inl {X Y F : Type*} [CommRing F]
+    (y : Y) (q : MvPolynomial X F) :
+    (MvPolynomial.rename (Sum.inl : X → X ⊕ Y) q).degreeOf (Sum.inr y) = 0 := by
+  induction q using MvPolynomial.induction_on with
+  | C a =>
+      rw [MvPolynomial.rename_C, MvPolynomial.degreeOf_C]
+  | add p₁ p₂ h₁ h₂ =>
+      have hle := MvPolynomial.degreeOf_add_le (Sum.inr y)
+        (MvPolynomial.rename Sum.inl p₁) (MvPolynomial.rename Sum.inl p₂)
+      rw [map_add]
+      omega
+  | mul_X p x hp =>
+      rw [map_mul, MvPolynomial.rename_X,
+          MvPolynomial.degreeOf_mul_X_of_ne _ (by nofun), hp]
+
+/-- Every `y`-linear polynomial (`IPS_LIN`) satisfies `IsIPSLIN1` for any Boolean-axiom split. -/
+lemma isIPSLIN1_of_isYLinear {X Y F : Type*} [Fintype Y] [CommRing F]
+    (isBoolAxiom : Y → Bool) {P : MvPolynomial (X ⊕ Y) F} (hP : IsYLinear P) :
+    IsIPSLIN1 isBoolAxiom P := by
+  classical
+  rcases hP with ⟨g, rfl⟩
+  refine ⟨by simp [evalZeroY], fun y _ => ?_⟩
+  refine le_trans (MvPolynomial.degreeOf_sum_le (Sum.inr y) Finset.univ _) ?_
+  rw [Finset.sup_le_iff]
+  intro y' _
+  rw [mul_comm]
+  by_cases hy : y = y'
+  · subst hy
+    have hle := MvPolynomial.degreeOf_mul_X_self (Sum.inr y) (MvPolynomial.rename Sum.inl (g y))
+    rw [degreeOf_inr_rename_inl] at hle
+    exact hle
+  · have hne : (Sum.inr y : X ⊕ Y) ≠ Sum.inr y' := fun h => hy (Sum.inr.inj h)
+    rw [MvPolynomial.degreeOf_mul_X_of_ne _ hne, degreeOf_inr_rename_inl]
+    exact Nat.zero_le 1
+
+/-- `C` is a `Γ`-symmetric `IPS_LIN'` refutation of `axioms : Y → F[X]` with respect to
+Boolean-axiom indicator `isBoolAxiom : Y → Bool` (individual degree at most `1` in every
+non-Boolean axiom placeholder, with arbitrary non-linear dependence on `X` and Boolean axiom
+placeholders, and no multilinearity or semantic degree restriction). -/
+structure IsSymIPSLIN1Refutation {X Y F Γ : Type*} [CommRing F]
+    (axioms : Y → MvPolynomial X F) (isBoolAxiom : Y → Bool)
+    (actX : Γ → X → X) (actY : Γ → Y → Y)
+    (C : AlgebraicCircuit (X ⊕ Y) F) : Prop where
+  equivariant : ∀ (π : Γ) (y : Y),
+    MvPolynomial.rename (actX π) (axioms y) = axioms (actY π y)
+  certificate : IsIPSCertificate axioms C.eval
+  ipsLin1 : IsIPSLIN1 isBoolAxiom C.eval
+  symmetric : ∀ π : Γ, C.ExtendsToAutomorphism (Sum.map (actX π) (actY π))
+
+/-- Every `Γ`-symmetric `y`-linear IPS refutation (`Γ-sym-IPS_LIN`) is a `Γ`-symmetric
+`IPS_LIN'` refutation (`Γ-sym-IPS_LIN'`). -/
+lemma IsSymLinearIPSRefutation.toIPSLIN1 {X Y F Γ : Type*}
+    [Fintype Y] [CommRing F]
+    {axioms : Y → MvPolynomial X F} {isBoolAxiom : Y → Bool}
+    {actX : Γ → X → X} {actY : Γ → Y → Y}
+    {C : AlgebraicCircuit (X ⊕ Y) F}
+    (hC : IsSymLinearIPSRefutation axioms actX actY C) :
+    IsSymIPSLIN1Refutation axioms isBoolAxiom actX actY C where
+  equivariant := hC.equivariant
+  certificate := hC.certificate
+  ipsLin1 := isIPSLIN1_of_isYLinear isBoolAxiom hC.yLinear
+  symmetric := hC.symmetric
 
 /-- Projection `P(x; y) ↦ P(x; y₀, 0)` keeping placeholder `y₀` as `Sum.inr ()` and setting
 all other placeholders `y ≠ y₀` to `0`. -/
@@ -97,48 +148,182 @@ noncomputable def restrictToPrimaryPlaceholder {X Y F : Type*} [DecidableEq Y] [
     (fun x => MvPolynomial.X (Sum.inl x))
     (fun y => if y = y₀ then MvPolynomial.X (Sum.inr ()) else 0))
 
-/-- `P(x, y) ∈ F[X ⊎ Y]` has individual degree at most `1` in the primary placeholder `y₀`
-after setting auxiliary placeholders `y ≠ y₀` to `0`, and vanishes at `y = 0`
-(`IPS_LIN'`, Forbes–Shpilka–Tzameret–Wigderson 2021; Behera–Limaye–Ramanathan–Srinivasan 2025,
-Definition 1.1). Unlike `IsYLinear`, `P` may have arbitrary degree in all `y ≠ y₀`. -/
-def IsPrimaryLinear {X Y F : Type*} [DecidableEq Y] [CommRing F]
+/-- Projected primary-placeholder linearity at `y₀ ∈ Y`: after setting all auxiliary placeholders
+`y ≠ y₀` to `0`, the projected polynomial `P(x; y₀, 0)` is homogeneous of degree `1` in `y₀`.
+This condition is strictly broader than `IsIPSLIN1` (it permits arbitrary products involving
+auxiliary non-Boolean placeholders `y ≠ y₀` that vanish at `y = 0`), and serves as the target
+class for our cycle-indistinguishability lower bound. -/
+def IsProjectedPrimaryLinear {X Y F : Type*} [DecidableEq Y] [CommRing F]
     (y₀ : Y) (P : MvPolynomial (X ⊕ Y) F) : Prop :=
   ∃ g : MvPolynomial X F,
     restrictToPrimaryPlaceholder y₀ P =
       MvPolynomial.X (Sum.inr ()) * MvPolynomial.rename Sum.inl g
 
-/-- Every `y`-linear polynomial (`IPS_LIN`) is primary-linear (`IPS_LIN'`) in any `y₀ ∈ Y`. -/
-lemma isPrimaryLinear_of_isYLinear {X Y F : Type*} [Fintype Y] [DecidableEq Y] [CommRing F]
-    (y₀ : Y) {P : MvPolynomial (X ⊕ Y) F} (hP : IsYLinear P) :
-    IsPrimaryLinear y₀ P := by
-  rcases hP with ⟨g, rfl⟩
-  refine ⟨g y₀, ?_⟩
-  rw [map_sum]
-  have hterm : ∀ y : Y,
-      (restrictToPrimaryPlaceholder y₀)
-        (MvPolynomial.X (Sum.inr y) * MvPolynomial.rename Sum.inl (g y)) =
-      if y = y₀ then MvPolynomial.X (Sum.inr ()) * MvPolynomial.rename Sum.inl (g y₀) else 0 := by
-    intro y
-    rw [map_mul]
-    have hX : (restrictToPrimaryPlaceholder (X := X) (F := F) y₀) (MvPolynomial.X (Sum.inr y)) =
-        if y = y₀ then MvPolynomial.X (Sum.inr ()) else 0 := by
-      simp [restrictToPrimaryPlaceholder]
-    have hG : (restrictToPrimaryPlaceholder (Y := Y) (F := F) y₀)
-        (MvPolynomial.rename Sum.inl (g y)) = MvPolynomial.rename Sum.inl (g y) := by
-      change (restrictToPrimaryPlaceholder y₀).comp (MvPolynomial.rename Sum.inl) (g y) =
-        (MvPolynomial.rename Sum.inl) (g y)
-      congr 1
-      ext x
-      simp [restrictToPrimaryPlaceholder]
-    rw [hX, hG]
-    by_cases hy : y = y₀ <;> simp [hy]
-  simp_rw [hterm]
-  simp
+/-- Every `IPS_LIN'` polynomial `P` satisfies `IsProjectedPrimaryLinear y₀ P` at any non-Boolean
+placeholder `y₀` (`isBoolAxiom y₀ = false`). -/
+lemma isProjectedPrimaryLinear_of_isIPSLIN1 {X Y F : Type*} [DecidableEq Y] [CommRing F]
+    {isBoolAxiom : Y → Bool} {y₀ : Y} {P : MvPolynomial (X ⊕ Y) F}
+    (hP : IsIPSLIN1 isBoolAxiom P) (hy₀ : isBoolAxiom y₀ = false) :
+    IsProjectedPrimaryLinear y₀ P := by
+  classical
+  let projX : ((X ⊕ Y) →₀ ℕ) → (X →₀ ℕ) :=
+    fun m => m.comapDomain Sum.inl Sum.inl_injective.injOn
+  have hmap_inl : ∀ (m : (X ⊕ Y) →₀ ℕ) (x : X),
+      ((projX m).mapDomain (Sum.inl : X → X ⊕ Y)) (Sum.inl x) = m (Sum.inl x) := by
+    intro m x
+    rw [Finsupp.mapDomain_apply_of_injective Sum.inl_injective]
+    simp [projX]
+  have hmap_inr : ∀ (m : (X ⊕ Y) →₀ ℕ) (y : Y),
+      ((projX m).mapDomain (Sum.inl : X → X ⊕ Y)) (Sum.inr y) = 0 := by
+    intro m y
+    refine Finsupp.mapDomain_of_notMem_range (projX m) (Sum.inr y) ?_
+    rintro ⟨x, hx⟩
+    cases hx
+  have hren_id : ∀ q : MvPolynomial X F,
+      (restrictToPrimaryPlaceholder (Y := Y) (F := F) y₀) (MvPolynomial.rename Sum.inl q) =
+        MvPolynomial.rename Sum.inl q := by
+    intro q
+    change ((restrictToPrimaryPlaceholder y₀).comp (MvPolynomial.rename Sum.inl)) q =
+      (MvPolynomial.rename Sum.inl) q
+    congr 1
+    refine MvPolynomial.algHom_ext fun x => ?_
+    simp [restrictToPrimaryPlaceholder]
+  let S₁ : Finset ((X ⊕ Y) →₀ ℕ) :=
+    P.support.filter fun m => (∀ y : Y, y ≠ y₀ → m (Sum.inr y) = 0) ∧ m (Sum.inr y₀) = 1
+  let S₀ : Finset ((X ⊕ Y) →₀ ℕ) :=
+    P.support.filter fun m => (∀ y : Y, y ≠ y₀ → m (Sum.inr y) = 0) ∧ m (Sum.inr y₀) = 0
+  let g₁ : MvPolynomial X F :=
+    ∑ m ∈ S₁, MvPolynomial.monomial (projX m) (P.coeff m)
+  let g₀ : MvPolynomial X F :=
+    ∑ m ∈ S₀, MvPolynomial.monomial (projX m) (P.coeff m)
+  have hdeg_le : ∀ m ∈ P.support, m (Sum.inr y₀) ≤ 1 :=
+    MvPolynomial.degreeOf_le_iff.mp (hP.2 y₀ hy₀)
+  have hterm : ∀ m ∈ P.support,
+      (restrictToPrimaryPlaceholder y₀) (MvPolynomial.monomial m (P.coeff m)) =
+        (if m ∈ S₀ then
+          MvPolynomial.rename Sum.inl (MvPolynomial.monomial (projX m) (P.coeff m))
+         else 0) +
+        (if m ∈ S₁ then
+          MvPolynomial.X (Sum.inr ()) *
+            MvPolynomial.rename Sum.inl (MvPolynomial.monomial (projX m) (P.coeff m))
+         else 0) := by
+    intro m hm
+    by_cases hall : ∀ y : Y, y ≠ y₀ → m (Sum.inr y) = 0
+    · have hm_le : m (Sum.inr y₀) ≤ 1 := hdeg_le m hm
+      rcases (by omega : m (Sum.inr y₀) = 0 ∨ m (Sum.inr y₀) = 1) with hm0 | hm1
+      · have hmem0 : m ∈ S₀ := Finset.mem_filter.mpr ⟨hm, hall, hm0⟩
+        have hnot1 : m ∉ S₁ := by simp [S₁, hm0]
+        have hm_eq : (projX m).mapDomain Sum.inl = m := by
+          ext z
+          cases z with
+          | inl x => exact hmap_inl m x
+          | inr y =>
+              rw [hmap_inr m y]
+              by_cases hy : y = y₀
+              · subst hy; exact hm0.symm
+              · exact (hall y hy).symm
+        have hmon : MvPolynomial.monomial m (P.coeff m) =
+            MvPolynomial.rename Sum.inl
+              (MvPolynomial.monomial (projX m) (P.coeff m)) := by
+          rw [MvPolynomial.rename_monomial, hm_eq]
+        rw [hmon, hren_id]
+        simp only [hmem0, hnot1, ↓reduceIte, add_zero]
+      · have hmem1 : m ∈ S₁ := Finset.mem_filter.mpr ⟨hm, hall, hm1⟩
+        have hnot0 : m ∉ S₀ := by simp [S₀, hm1]
+        have hm_eq :
+            Finsupp.single (Sum.inr y₀) 1 + (projX m).mapDomain Sum.inl = m := by
+          ext z
+          cases z with
+          | inl x => simp [hmap_inl m x]
+          | inr y =>
+              simp only [Finsupp.add_apply, hmap_inr m y, add_zero]
+              by_cases hy : y = y₀
+              · subst hy; simp [hm1]
+              · have hne : (Sum.inr y : X ⊕ Y) ≠ Sum.inr y₀ := fun h => hy (Sum.inr.inj h)
+                rw [Finsupp.single_eq_of_ne hne, hall y hy]
+        have hmon : MvPolynomial.monomial m (P.coeff m) =
+            MvPolynomial.X (Sum.inr y₀) *
+              MvPolynomial.rename Sum.inl
+                (MvPolynomial.monomial (projX m) (P.coeff m)) := by
+          rw [MvPolynomial.rename_monomial, MvPolynomial.X, MvPolynomial.monomial_mul_monomial,
+              hm_eq, one_mul]
+        have hXy₀ :
+            (restrictToPrimaryPlaceholder (X := X) (F := F) y₀) (MvPolynomial.X (Sum.inr y₀)) =
+              MvPolynomial.X (Sum.inr ()) := by
+          simp [restrictToPrimaryPlaceholder]
+        rw [hmon, map_mul, hXy₀, hren_id]
+        simp only [hnot0, hmem1, ↓reduceIte, zero_add]
+    · push Not at hall
+      rcases hall with ⟨y, hyne, hmy⟩
+      have hnot0 : m ∉ S₀ := fun h => hmy ((Finset.mem_filter.mp h).2.1 y hyne)
+      have hnot1 : m ∉ S₁ := fun h => hmy ((Finset.mem_filter.mp h).2.1 y hyne)
+      let k := m (Sum.inr y)
+      have hle_m : Finsupp.single (Sum.inr y) k ≤ m := by
+        intro z
+        by_cases hz : z = Sum.inr y
+        · subst hz; simp [k]
+        · rw [Finsupp.single_eq_of_ne hz]; exact Nat.zero_le _
+      let m' := m - Finsupp.single (Sum.inr y) k
+      have hm_split : Finsupp.single (Sum.inr y) k + m' = m :=
+        add_tsub_cancel_of_le hle_m
+      have hmon : MvPolynomial.monomial m (P.coeff m) =
+          (MvPolynomial.X (Sum.inr y)) ^ k *
+            MvPolynomial.monomial m' (P.coeff m) := by
+        rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.monomial_mul_monomial, hm_split, one_mul]
+      have hXy :
+          (restrictToPrimaryPlaceholder (X := X) (F := F) y₀) (MvPolynomial.X (Sum.inr y)) = 0 := by
+        simp [restrictToPrimaryPlaceholder, hyne]
+      rw [hmon, map_mul, map_pow, hXy, zero_pow hmy, zero_mul]
+      simp only [hnot0, hnot1, ↓reduceIte, add_zero]
+  have hdecomp :
+      restrictToPrimaryPlaceholder y₀ P =
+        MvPolynomial.rename Sum.inl g₀ +
+          MvPolynomial.X (Sum.inr ()) * MvPolynomial.rename Sum.inl g₁ := by
+    have hS0 : P.support.filter (fun m => m ∈ S₀) = S₀ := by
+      ext m; simp [S₀]
+    have hS1 : P.support.filter (fun m => m ∈ S₁) = S₁ := by
+      ext m; simp [S₁]
+    conv_lhs => rw [P.as_sum]
+    rw [map_sum, Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
+    congr 1
+    · rw [← Finset.sum_filter, hS0]
+      dsimp only [g₀]
+      rw [map_sum]
+    · rw [← Finset.sum_filter, hS1]
+      dsimp only [g₁]
+      rw [map_sum, Finset.mul_sum]
+  let evalUnitZero : MvPolynomial (X ⊕ Unit) F →ₐ[F] MvPolynomial X F :=
+    MvPolynomial.aeval (Sum.elim MvPolynomial.X (fun _ => 0))
+  have hcomp_zero :
+      evalUnitZero.comp (restrictToPrimaryPlaceholder y₀) = evalZeroY := by
+    refine MvPolynomial.algHom_ext fun z => ?_
+    cases z with
+    | inl x => simp [evalUnitZero, restrictToPrimaryPlaceholder, evalZeroY]
+    | inr y =>
+        by_cases hy : y = y₀ <;>
+          simp [hy, evalUnitZero, restrictToPrimaryPlaceholder, evalZeroY]
+  have hcomp_inl :
+      evalUnitZero.comp (MvPolynomial.rename (Sum.inl : X → X ⊕ Unit)) =
+        AlgHom.id F (MvPolynomial X F) := by
+    refine MvPolynomial.algHom_ext fun x => ?_
+    simp [evalUnitZero]
+  have hg₀_zero : g₀ = 0 := by
+    have h0 : evalUnitZero (restrictToPrimaryPlaceholder y₀ P) = evalZeroY P :=
+      AlgHom.congr_fun hcomp_zero P
+    rw [hP.1] at h0
+    rw [hdecomp, map_add, map_mul] at h0
+    have hX0 : evalUnitZero (MvPolynomial.X (Sum.inr ())) = 0 := by simp [evalUnitZero]
+    have hg0_eval : evalUnitZero (MvPolynomial.rename Sum.inl g₀) = g₀ :=
+      AlgHom.congr_fun hcomp_inl g₀
+    rw [hX0, hg0_eval, zero_mul, add_zero] at h0
+    exact h0
+  refine ⟨g₁, ?_⟩
+  rw [hdecomp, hg₀_zero, map_zero, zero_add]
 
-/-- `C` is a `Γ`-symmetric `IPS_LIN'` refutation of `axioms : Y → F[X]` with respect to a
-`Γ`-fixed primary placeholder `y₀ ∈ Y` (allowing arbitrary non-linear dependence on `X` and
-on all auxiliary placeholders `y ≠ y₀`, with no multilinearity or degree restriction). -/
-structure IsSymIPSLIN1Refutation {X Y F Γ : Type*} [DecidableEq Y] [CommRing F]
+/-- `C` is a `Γ`-symmetric refutation of `axioms : Y → F[X]` satisfying projected
+primary-placeholder linearity at a `Γ`-fixed placeholder `y₀ ∈ Y` (a strictly broader class than
+`IsSymIPSLIN1Refutation`, allowing arbitrary products of auxiliary placeholders `y ≠ y₀`). -/
+structure IsSymProjectedPrimaryRefutation {X Y F Γ : Type*} [DecidableEq Y] [CommRing F]
     (axioms : Y → MvPolynomial X F) (y₀ : Y)
     (actX : Γ → X → X) (actY : Γ → Y → Y)
     (C : AlgebraicCircuit (X ⊕ Y) F) : Prop where
@@ -146,23 +331,24 @@ structure IsSymIPSLIN1Refutation {X Y F Γ : Type*} [DecidableEq Y] [CommRing F]
     MvPolynomial.rename (actX π) (axioms y) = axioms (actY π y)
   fixed_primary : ∀ π : Γ, actY π y₀ = y₀
   certificate : IsIPSCertificate axioms C.eval
-  primaryLinear : IsPrimaryLinear y₀ C.eval
+  projectedLinear : IsProjectedPrimaryLinear y₀ C.eval
   symmetric : ∀ π : Γ, C.ExtendsToAutomorphism (Sum.map (actX π) (actY π))
 
-/-- Every `Γ`-symmetric `y`-linear IPS refutation (`Γ-sym-IPS_LIN`) with a `Γ`-fixed primary
-axiom `y₀` is a `Γ`-symmetric `IPS_LIN'` refutation (`Γ-sym-IPS_LIN'`). -/
-lemma IsSymLinearIPSRefutation.toIPSLIN1 {X Y F Γ : Type*}
-    [Fintype Y] [DecidableEq Y] [CommRing F]
-    {axioms : Y → MvPolynomial X F} {y₀ : Y}
+/-- Every `Γ`-symmetric `IPS_LIN'` refutation with a `Γ`-fixed non-Boolean primary axiom `y₀`
+is a `Γ`-symmetric projected-primary-linear refutation. -/
+lemma IsSymIPSLIN1Refutation.toProjectedPrimary {X Y F Γ : Type*}
+    [DecidableEq Y] [CommRing F]
+    {axioms : Y → MvPolynomial X F} {isBoolAxiom : Y → Bool} {y₀ : Y}
     {actX : Γ → X → X} {actY : Γ → Y → Y}
     {C : AlgebraicCircuit (X ⊕ Y) F}
-    (hC : IsSymLinearIPSRefutation axioms actX actY C)
-    (hfix : ∀ π : Γ, actY π y₀ = y₀) :
-    IsSymIPSLIN1Refutation axioms y₀ actX actY C where
+    (hC : IsSymIPSLIN1Refutation axioms isBoolAxiom actX actY C)
+    (hfix : ∀ π : Γ, actY π y₀ = y₀)
+    (hy₀ : isBoolAxiom y₀ = false) :
+    IsSymProjectedPrimaryRefutation axioms y₀ actX actY C where
   equivariant := hC.equivariant
   fixed_primary := hfix
   certificate := hC.certificate
-  primaryLinear := isPrimaryLinear_of_isYLinear y₀ hC.yLinear
+  projectedLinear := isProjectedPrimaryLinear_of_isIPSLIN1 hC.ipsLin1 hy₀
   symmetric := hC.symmetric
 
 /-! ## 3. The `(Sym_n × Sym_n)`-invariant bipartite bijection-trace system `bijTraceAxiom r` -/
@@ -205,6 +391,15 @@ inductive BijTraceAxiomIdx (n : ℕ)
   | uBool (i j : Fin n) : BijTraceAxiomIdx n
   | vBool (j i : Fin n) : BijTraceAxiomIdx n
   deriving DecidableEq
+
+/-- Indicator distinguishing the Boolean axioms (`x^2 - x = 0`) of `BijTraceAxiomIdx n`
+from the problem axioms (`.trace` and the row/column bijection and orthogonality axioms), as in
+`IPS_LIN'` (Forbes–Shpilka–Tzameret–Wigderson 2021; Behera–Limaye–Ramanathan–Srinivasan 2025,
+Definition 1.1). -/
+def BijTraceAxiomIdx.isBool {n : ℕ} : BijTraceAxiomIdx n → Bool
+  | .uBool _ _ => true
+  | .vBool _ _ => true
+  | _ => false
 
 abbrev BijTraceIdxSum (n : ℕ) : Type :=
   Unit ⊕
