@@ -2,7 +2,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.MeasureTheory.Integral.Prod
-public import TruthMines.YangMills4DPlaquetteCorrelationLength.TimeReflectionAction
+public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeReflectionAction
 
 /-!
 # Exact 4D Non-Abelian `SU(N)` Osterwalder–Schrader Reflection Positivity and Cauchy–Schwarz
@@ -22,11 +22,9 @@ link coordinates and matches the negative-half integral to the conjugate positiv
 
 set_option autoImplicit false
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
-open TruthMines.Core.MeasureTheory.GaugeTheory
-
-open MeasureTheory Set Finset Matrix
+open _root_.MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
 
 /-! ## Section 3: Exact 4D Non-Abelian Osterwalder–Schrader Reflection Positivity & Cauchy–Schwarz -/
@@ -657,4 +655,4 @@ theorem wilsonExpectationC_siteReflect_cauchy_schwarz {N : ℕ}
       linarith
 
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength
+end TruthMines.Core.MeasureTheory.GaugeTheory

@@ -19,11 +19,9 @@ and `x_0 = M` on 4D periodic tori with even temporal extent `L 0 = 2 * M` (`1 â‰
 
 set_option autoImplicit false
 
-namespace TruthMines.YangMills4DPlaquetteCorrelationLength
+namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
-open TruthMines.Core.MeasureTheory.GaugeTheory
-
-open MeasureTheory Set Finset Matrix
+open _root_.MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
 
 /-! ## Section 1: Euclidean Time Reflection on `ZMod (2 * M)` and Measure Invariance -/
@@ -573,4 +571,4 @@ theorem wilsonAction_siteReflect_decomposition {N : â„•} {L : Fin 4 â†’ â„•} [âˆ
   ring
 
 
-end TruthMines.YangMills4DPlaquetteCorrelationLength
+end TruthMines.Core.MeasureTheory.GaugeTheory
