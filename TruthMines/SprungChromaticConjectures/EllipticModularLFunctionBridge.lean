@@ -65,7 +65,7 @@ theorem card_adicCompletionIntegers_rat_eq_prime (v : HeightOneSpectrum (𝓞 �
   let p := Rat.HeightOneSpectrum.primesEquiv v
   let _ : Fact p.1.Prime := ⟨p.2⟩
   rw [Nat.card_congr
-    (dvrResidueRingEquiv
+    (ResidueField.mapEquiv
       (Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv v).toRingEquiv).toEquiv]
   exact natCard_residueField_padicInt p.1
 

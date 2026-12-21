@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalMinimalPolynomials
 public import Mathlib.NumberTheory.Padics.HeightOneSpectrum
 public import Mathlib.NumberTheory.Padics.RingHoms
+public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 
 /-!
 # Rational Weierstrass local Euler factors
@@ -37,29 +38,6 @@ variable {R₁ R₂ K₁ K₂ : Type*}
   [Field K₁] [Algebra R₁ K₁] [IsFractionRing R₁ K₁]
   [Field K₂] [Algebra R₂ K₂] [IsFractionRing R₂ K₂]
 
-theorem dvrEquiv_mem_maximalIdeal_iff (eR : R₁ ≃+* R₂) (r : R₁) :
-    eR r ∈ IsLocalRing.maximalIdeal R₂ ↔ r ∈ IsLocalRing.maximalIdeal R₁ := by
-  simp only [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
-  exact not_congr ⟨fun hu ↦ by simpa using hu.map eR.symm.toRingHom,
-    fun hu ↦ hu.map eR.toRingHom⟩
-
-def dvrResidueRingEquiv (eR : R₁ ≃+* R₂) :
-    IsLocalRing.ResidueField R₁ ≃+* IsLocalRing.ResidueField R₂ :=
-  let φ : R₁ →+* IsLocalRing.ResidueField R₂ := (IsLocalRing.residue R₂).comp eR.toRingHom
-  have hker : RingHom.ker φ = IsLocalRing.maximalIdeal R₁ := by
-    ext r
-    rw [RingHom.mem_ker]
-    change IsLocalRing.residue R₂ (eR r) = 0 ↔ r ∈ IsLocalRing.maximalIdeal R₁
-    rw [IsLocalRing.residue_eq_zero_iff, dvrEquiv_mem_maximalIdeal_iff]
-  have hsurj : Function.Surjective φ :=
-    (Ideal.Quotient.mk_surjective).comp eR.surjective
-  (Ideal.quotEquivOfEq hker.symm).trans (RingHom.quotientKerEquivOfSurjective hsurj)
-
-@[simp]
-theorem dvrResidueRingEquiv_residue (eR : R₁ ≃+* R₂) (r : R₁) :
-    dvrResidueRingEquiv eR (IsLocalRing.residue R₁ r) = IsLocalRing.residue R₂ (eR r) :=
-  rfl
-
 theorem dvrValuation_map_eq (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K₂)
     (hcomm : ∀ r : R₁, algebraMap R₂ K₂ (eR r) = eK (algebraMap R₁ K₁ r)) :
     ∀ x : K₁,
@@ -83,8 +61,8 @@ theorem dvrValuation_map_eq (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K₂)
       have hu₂ : (IsDiscreteValuationRing.maximalIdeal R₂).intValuation (eR (u : R₁)) = 1 :=
         intValuation_eq_one_iff.mpr (by
           change eR (u : R₁) ∉ IsLocalRing.maximalIdeal R₂
-          rw [dvrEquiv_mem_maximalIdeal_iff, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, not_not]
-          exact u.isUnit)
+          rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff, not_not]
+          exact u.isUnit.map eR.toRingHom)
       have hp₁ : (IsDiscreteValuationRing.maximalIdeal R₁).intValuation ϖ₁ = WithZero.exp (-1 : ℤ) :=
         (IsDiscreteValuationRing.maximalIdeal R₁).intValuation_singleton hϖ₁.ne_zero
           hϖ₁.maximalIdeal_eq
@@ -146,18 +124,13 @@ theorem dvrWeierstrass_valuation_Δ_aux_map_eq (eR : R₁ ≃+* R₂) (eK : K₁
     unfold WeierstrassCurve.valuation_Δ_aux
     rw [dite_eq_right_of_eq_false (eq_false hInt), dite_eq_right_of_eq_false (eq_false hInt₂)]
 
-theorem weierstrass_map_variableChange_smul {A B : Type*} [CommRing A] [CommRing B]
-    (f : A →+* B) (C : VariableChange A) (W : WeierstrassCurve A) :
-    (C.map f) • (W.map f) = (C • W).map f := by
-  ext <;> simp [WeierstrassCurve.variableChange_def, VariableChange.map, map_ofNat]
-
 theorem dvrWeierstrass_isMinimal_map_iff (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K₂)
     (hcomm : ∀ r : R₁, algebraMap R₂ K₂ (eR r) = eK (algebraMap R₁ K₁ r))
     (W : WeierstrassCurve K₁) :
     WeierstrassCurve.IsMinimal R₂ (W.map eK.toRingHom) ↔ WeierstrassCurve.IsMinimal R₁ W := by
   have hsmul : ∀ (C : VariableChange K₁),
       (C.map eK.toRingHom) • (W.map eK.toRingHom) = (C • W).map eK.toRingHom :=
-    fun C ↦ weierstrass_map_variableChange_smul eK.toRingHom C W
+    fun C ↦ W.map_variableChange C eK.toRingHom
   have hsmul_symm : ∀ (C₂ : VariableChange K₂),
       C₂ • (W.map eK.toRingHom) = ((C₂.map eK.symm.toRingHom) • W).map eK.toRingHom := by
     intro C₂
@@ -236,7 +209,7 @@ theorem dvrWeierstrass_reduction_map (eR : R₁ ≃+* R₂) (eK : K₁ ≃+* K�
     letI : WeierstrassCurve.IsMinimal R₂ (W.map eK.toRingHom) :=
       (dvrWeierstrass_isMinimal_map_iff eR eK hcomm W).mpr ‹_›
     (W.map eK.toRingHom).reduction R₂ =
-      (W.reduction R₁).map (dvrResidueRingEquiv eR).toRingHom := by
+      (W.reduction R₁).map (ResidueField.mapEquiv eR).toRingHom := by
   let _ : WeierstrassCurve.IsMinimal R₂ (W.map eK.toRingHom) :=
     (dvrWeierstrass_isMinimal_map_iff eR eK hcomm W).mpr ‹_›
   unfold WeierstrassCurve.reduction
@@ -369,16 +342,15 @@ theorem dvrWeierstrass_reductionTypes_map_iff (eR : R₁ ≃+* R₂) (eK : K₁ 
     have hc₂ : IsLocalRing.residue R₂ ((W.map eK.toRingHom).integralModel R₂).c₄ ≠ 0 := by
       rw [hIM, WeierstrassCurve.map_c₄]
       change IsLocalRing.residue R₂ (eR (W.integralModel R₁).c₄) ≠ 0
-      rw [← dvrResidueRingEquiv_residue]
-      exact (map_ne_zero (dvrResidueRingEquiv eR)).mpr hc₁
+      exact (map_ne_zero (ResidueField.mapEquiv eR)).mpr hc₁
     rw [hmap_poly₂ ((W.map eK.toRingHom).integralModel R₂),
       quadratic_splits_iff_exists_root hc₂] at hsp₂
     rw [hmap_poly₁ (W.integralModel R₁), quadratic_splits_iff_exists_root hc₁]
     obtain ⟨y, hy⟩ := hsp₂
-    refine ⟨(dvrResidueRingEquiv eR).symm y, ?_⟩
-    apply (dvrResidueRingEquiv eR).injective
+    refine ⟨(ResidueField.mapEquiv eR).symm y, ?_⟩
+    apply (ResidueField.mapEquiv eR).injective
     rw [map_zero, map_sub, map_add, map_mul, map_pow, map_mul,
-      (dvrResidueRingEquiv eR).apply_symm_apply]
+      (ResidueField.mapEquiv eR).apply_symm_apply]
     rw [hIM] at hy
     simpa [WeierstrassCurve.map_c₄, WeierstrassCurve.map_b₂, WeierstrassCurve.map_b₄,
       WeierstrassCurve.map_b₆, map_ofNat] using hy
@@ -400,15 +372,14 @@ theorem dvrWeierstrass_reductionTypes_map_iff (eR : R₁ ≃+* R₂) (eK : K₁ 
     have hc₂ : IsLocalRing.residue R₂ ((W.map eK.toRingHom).integralModel R₂).c₄ ≠ 0 := by
       rw [hIM, WeierstrassCurve.map_c₄]
       change IsLocalRing.residue R₂ (eR (W.integralModel R₁).c₄) ≠ 0
-      rw [← dvrResidueRingEquiv_residue]
-      exact (map_ne_zero (dvrResidueRingEquiv eR)).mpr hc₁
+      exact (map_ne_zero (ResidueField.mapEquiv eR)).mpr hc₁
     rw [hmap_poly₁ (W.integralModel R₁), quadratic_splits_iff_exists_root hc₁] at hsp₁
     rw [hmap_poly₂ ((W.map eK.toRingHom).integralModel R₂),
       quadratic_splits_iff_exists_root hc₂]
     obtain ⟨x, hx⟩ := hsp₁
-    refine ⟨dvrResidueRingEquiv eR x, ?_⟩
+    refine ⟨ResidueField.mapEquiv eR x, ?_⟩
     rw [hIM]
-    have hm := congrArg (dvrResidueRingEquiv eR) hx
+    have hm := congrArg (ResidueField.mapEquiv eR) hx
     simpa [WeierstrassCurve.map_c₄, WeierstrassCurve.map_b₂, WeierstrassCurve.map_b₄,
       WeierstrassCurve.map_b₆, map_ofNat] using hm
 
@@ -433,7 +404,7 @@ theorem dvrWeierstrass_localEulerFactor_map_eq (eR : R₁ ≃+* R₂) (eK : K₁
     rw [WeierstrassCurve.map_Δ]
     exact (map_ne_zero eK).mpr hΔ₁
   have hsmul_map : (C₁.map eK.toRingHom) • (W.map eK.toRingHom) = W₁.map eK.toRingHom := by
-    rw [weierstrass_map_variableChange_smul, hW₁_eq]
+    rw [WeierstrassCurve.map_variableChange, hW₁_eq]
   have hpoly : (W.map eK.toRingHom).localPolynomial R₂ = W.localPolynomial R₁ := by
     rw [← dvr_localPolynomial_variableChange R₂ (W.map eK.toRingHom) hΔ₂ (C₁.map eK.toRingHom),
       hsmul_map, ← dvr_localPolynomial_variableChange R₁ W hΔ C₁]
@@ -442,12 +413,12 @@ theorem dvrWeierstrass_localEulerFactor_map_eq (eR : R₁ ≃+* R₂) (eK : K₁
       dvr_localPolynomial_eq_of_isMinimal R₁ W₁ hΔ₁]
     have hq_card : Nat.card (IsLocalRing.ResidueField R₂) =
         Nat.card (IsLocalRing.ResidueField R₁) :=
-      Nat.card_congr (dvrResidueRingEquiv eR).symm.toEquiv
+      Nat.card_congr (ResidueField.mapEquiv eR).symm.toEquiv
     have hpt_card : Nat.card ((W₁.map eK.toRingHom).reduction R₂).toAffine.Point =
         Nat.card (W₁.reduction R₁).toAffine.Point := by
       rw [dvrWeierstrass_reduction_map eR eK hcomm W₁]
       exact Nat.card_congr
-        (weierstrassPointEquivOfRingEquiv (dvrResidueRingEquiv eR) (W₁.reduction R₁)).symm
+        (weierstrassPointEquivOfRingEquiv (ResidueField.mapEquiv eR) (W₁.reduction R₁)).symm
     obtain ⟨hgood, hmult, hsplit⟩ := dvrWeierstrass_reductionTypes_map_iff eR eK hcomm W₁
     dsimp only
     rw [hq_card]
@@ -457,7 +428,7 @@ theorem dvrWeierstrass_localEulerFactor_map_eq (eR : R₁ ≃+* R₂) (eK : K₁
     rw [hpoly]
   have hef : (W.map eK.toRingHom).localEulerFactor R₂ = W.localEulerFactor R₁ := by
     unfold WeierstrassCurve.localEulerFactor
-    rw [hps, Nat.card_congr (dvrResidueRingEquiv eR).symm.toEquiv]
+    rw [hps, Nat.card_congr (ResidueField.mapEquiv eR).symm.toEquiv]
   exact ⟨hpoly, hps, hef⟩
 
 end DvrTransport
