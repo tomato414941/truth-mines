@@ -1499,9 +1499,8 @@ theorem elliptic_with_cubic (h : Matches W f) (hf : Fricke f w) (hw : Sign w) (h
   have hp : FrickeInterpolation.Small p (if p = 2 then 2 else 1) := by
     rcases nonzero_supersingular_trace_classification _ _ hss hn with h' | h' <;>
       simp [FrickeInterpolation.Small, h'.1]
-  obtain ⟨V, hV, hU, h1, h2, h3⟩ := CuspSigned.signed_with_cubic hp (canonical hp) hf h.growth
-    hw he hN (h.at_good hss.1) hss.2 ι
-  exact ⟨V, hV, hU, h1, h2, h3 hn⟩
+  exact CuspSigned.signed_with_cubic hp (canonical hp) hf h.growth
+    hw he hN (h.at_good hss.1) hss.2 hn ι
 
 end EulerBounds
 
@@ -1567,7 +1566,6 @@ theorem exceptional_with_cubic
     (hw : Sign w) (hf : Fricke f w)
     (hm : ∀ j : ℕ, j ≠ 0 → PowerSeries.coeff j (qExpansion 1 f) = (W.LFunction j : ℂ))
     (η : TameDelta p →* ℤ_[p]ˣ) (ι : ℂ →+* ℂ_[p]) :
-    (∀ u : TameDelta p, u = 1 ∨ u = -1) ∧
     ∃ V : SeriesPair p,
       Interpolation (symbols W N w η) ι (apTrace W p) V ∧
       (∀ U, Interpolation (symbols W N w η) ι (apTrace W p) U → U = V) ∧
@@ -1588,7 +1586,6 @@ theorem exceptional_with_cubic
       V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
       ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
         C c₁ * V.1 + C c₂ * V.2 ≠ 0 := by
-  refine ⟨tameDelta_eq_one_or_neg_one hg hne, ?_⟩
   have hm' : Matches W f := fun j hj => by rw [hm j hj, local_product W hj]
   have hF : fromCurve W = coeffs f := by
     funext j

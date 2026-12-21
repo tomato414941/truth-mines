@@ -49,15 +49,18 @@ for every rational elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) 
 supersingular reduction at prime `p` and `apTrace W p ≠ 0`, every level `N` (`[NeZero N]`,
 `¬ p ∣ N`), every Fricke sign `w ∈ {1, -1}`, every weight-2 cusp form
 `f : CuspForm (CongruenceSubgroup.Gamma0 N) 2` satisfying `f(-1 / (N z)) = -w N z^2 f(z)` and
-`∀ j ≠ 0, coeff j (qExpansion 1 f) = (W.LFunction j : ℂ)`, and every tame character
+`∀ j ≠ 0, coeff j (qExpansion 1 f) = (W.LFunction j : ℂ)` (intended for the weight-2 newform of
+conductor `N_W` associated to `W` by Wiles/BCDT), and every tame character
 `η : TameDelta p →* ℤ_[p]ˣ`:
 1. Supporting setup facts: `Nonempty (ℂ →+* ℂ_[p])`, `(p, apTrace W p) ∈ {(2, ±2), (3, ±3)}`,
    and every element of `TameDelta p` is `1` or `-1`;
 2. For every field embedding `ι : ℂ →+* ℂ_[p]`, there exists a unique bounded signed pair
-   `V : ℂ_[p]⟦X⟧ × ℂ_[p]⟦X⟧` interpolating `WeierstrassSigned.symbols W N w η`, and for all
-   distinct Frobenius roots `α, β ∈ ℂ_[p]` (`α + β = apTrace W p`, `α * β = p`, `α ≠ β`),
-   `CuspSigned.Interpolation` is equivalent (`↔`) to Sprung's rigid-analytic `sprungLogMatrix`
-   evaluation formula at all primitive `p^{m+1}`-th roots of unity;
+   `V : ℂ_[p]⟦X⟧ × ℂ_[p]⟦X⟧` interpolating `WeierstrassSigned.symbols W N w η` (matching
+   Sprung's period-normalized pair `(L_p^\sharp, L_p^\flat)` up to the single classical nonzero
+   Manin–Shimura period scalar `ι(η(-1) Ω_W^{η(-1)})⁻¹`), and for all distinct Frobenius roots
+   `α, β ∈ ℂ_[p]` (`α + β = apTrace W p`, `α * β = p`, `α ≠ β`), `CuspSigned.Interpolation` is
+   equivalent (`↔`) to Sprung's rigid-analytic `sprungLogMatrix` evaluation formula at all
+   primitive `p^{m+1}`-th roots of unity;
 3. Main analytic conclusions: both `V.1 ≠ 0` and `V.2 ≠ 0` (Sprung 2012, Conjecture 6.15), and
    `V.1`, `V.2` are `ℂ_[p]`-linearly independent (`C c₁ * V.1 + C c₂ * V.2 ≠ 0` for all
    `(c₁, c₂) ≠ (0, 0)`). -/
@@ -96,7 +99,7 @@ theorem headline_elliptic_sprung_6_15
   ⟨exists_complex_to_padicComplex_ringHom p,
     nonzero_supersingular_trace_classification W p hss hne,
     WeierstrassSigned.tameDelta_eq_one_or_neg_one hss hne,
-    fun ι ↦ (WeierstrassSigned.exceptional_with_cubic hss hne hN hw hf hm η ι).2⟩
+    fun ι ↦ WeierstrassSigned.exceptional_with_cubic hss hne hN hw hf hm η ι⟩
 
 end TruthMines.SprungChromaticConjectures
 end

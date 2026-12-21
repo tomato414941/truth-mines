@@ -29,7 +29,7 @@ Mathlib's weight-2 cusp form space `CuspForm (Gamma0 N) 2` (`0 sorry`), together
    `ℂ_[p]`, uniqueness of bounded interpolants (`Data.unique`), and period-free lifting across a
    `ℤ`-basis of the `Γ₀(N)` period module (`PeriodLift.actual`).
 4. **`CuspSigned`**: Existence and uniqueness among **all** uniformly bounded pairs in
-   `ℂ_[p]⟦X⟧²`, simultaneous nonvanishing at both `A = 0` and `A ≠ 0`, and `ℂ_[p]`-linear
+   `ℂ_[p]⟦X⟧²`, simultaneous nonvanishing at nonzero trace `A ≠ 0`, and `ℂ_[p]`-linear
    independence (`signed_with_cubic`).
 5. **`rigid_sprungLogMatrix_bounded_interpolation_iff` & `exists_complex_to_padicComplex_ringHom`**:
    Two-way (`↔`) primitive-root evaluation equivalence between `CuspSigned.Interpolation` and
@@ -980,25 +980,11 @@ theorem injection (ha : (p : O p) ∣ a)
   intro m z hz
   rw [row_sub,map_sub,h m z hz,sub_self]
 
-theorem nonzero (ha : (p : O p) ∣ a) (h : Reflection p a u V)
+theorem nonzero (ha : (p : O p) ∣ a) (ha0 : a ≠ 0) (h : Reflection p a u V)
     (hn : ∀ j, ∃ k, row p a V (j+2*k) ≠ 0) :
     V.1 ≠ 0 ∧ V.2 ≠ 0 := by
   have hP : (p : O p) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
   obtain ⟨f,g⟩ := V
-  by_cases h0 : a = 0
-  · subst a
-    have h1 (j : ℕ) : row p 0 (f,g) j ≠ 0 := by
-      obtain ⟨k,hk⟩ := hn j
-      intro h0
-      suffices hl : ∀ i, row p 0 (f,g) (j+2*i) = 0 from hk (hl k)
-      intro i
-      induction i with
-      | zero => simpa using h0
-      | succ i ih =>
-        rw [Nat.mul_succ, ← Nat.add_assoc, row_step, map_zero, zero_mul, ih, mul_zero, sub_zero]
-    refine ⟨?_, ?_⟩
-    · simpa [row, walk] using h1 1
-    · simpa [row, walk] using h1 0
   have hv : f ≠ 0 ∨ g ≠ 0 := by
     obtain ⟨k,hk⟩ := hn 0
     by_contra! hz
@@ -1009,7 +995,7 @@ theorem nonzero (ha : (p : O p) ∣ a) (h : Reflection p a u V)
       | zero => rfl
       | succ i ih => simp [walk,ih]
     simp only [row,ht,Prod.snd_zero,neg_zero]
-  exact both_signed hP ha h0 (by norm_num) (sep p) (reflect_system h) hv
+  exact both_signed hP ha ha0 (by norm_num) (sep p) (reflect_system h) hv
 
 def mult (r : O p) (V : (O p)⟦X⟧ × (O p)⟦X⟧) := (C r * V.1, C r * V.2)
 
@@ -1096,20 +1082,22 @@ lemma extend_row (W : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧) (n : ℕ) :
         map_pow,map_add,map_one,PowerSeries.map_X]
     · rfl
 
-lemma one_coordinate {b : Table p ℤ_[p]} (hA : (p : ℤ) ∣ A)
+lemma one_coordinate {b : Table p ℤ_[p]}
     (h : Distribution p (A : ℤ_[p]) b) :
     ∃ V : Pair p, ∀ n, ∀ v : ZMod (p^(n+1)), IsUnit v →
       valueO (ι (stdAddChar v)) (row p (A : O p) V (n+1)) =
       ∑ x, includeZ p (b (n+1) x) * ι (stdAddChar (x*v)) := by
-  have ha : (p : ℤ_[p]) ∣ (A : ℤ_[p]) := by
-    simpa using map_dvd (Int.castRingHom ℤ_[p]) hA
-  obtain ⟨W,hW,_⟩ := interpolant ha (to_queue h)
-  refine ⟨extend W, ?_⟩
+  obtain ⟨W,hW⟩ := lift_exists (to_queue h)
+  refine ⟨extend (-W), ?_⟩
   intro n v hv
   have hz := (root_char v hv).map_of_injective ι.injective
   have hs := root_small hz.pow_eq_one
-  rw [extend_row, extend_eval]
-  refine (congrArg Prod.fst (hW n _ hz)).trans ?_
+  rw [extend_row, extend_eval, output_walk, neg_neg]
+  obtain ⟨B,hB⟩ := hW (n+1)
+  have hv' := congrArg (SignedReciprocity.evaluate _ hs) hB
+  rw [map_sub,map_mul,omega,map_sub,map_pow,eval_x,map_one,hz.pow_eq_one,
+    sub_self,zero_mul,sub_eq_zero] at hv'
+  refine hv'.trans ?_
   change SignedReciprocity.evaluate _ hs (groupElement _) = _
   rw [groupElement,map_sum]
   apply Finset.sum_congr rfl
@@ -1177,10 +1165,10 @@ lemma row_sum {I : Type} (S : Finset I) (u : I → O p) (W : I → Pair p)
   | @insert j S hj ih => rw [sum_insert hj, sum_insert hj, row_add,row_mult,ih]
 
 theorem lift_table {S : Set ℂ} (hS : S.Finite) (hF : ∀ n x, F n x ∈ Submodule.span ℤ S)
-    (hA : (p : ℤ) ∣ A) (h : Distribution p (A : ℂ) F) (ι : ℂ →+* ℂ_[p]) :
-    ∃ d : ℂ_[p], d ≠ 0 ∧ ∃! V, Data F ι d A V := by
+    (h : Distribution p (A : ℂ) F) (ι : ℂ →+* ℂ_[p]) :
+    ∃ d : ℂ_[p], d ≠ 0 ∧ ∃ V, Data F ι d A V := by
   obtain ⟨k,t,b,hb,ht⟩ := coordinates (ι := ι) hS hF h
-  choose W hW using fun j => one_coordinate (ι := ι) hA (hb j)
+  choose W hW using fun j => one_coordinate (ι := ι) (hb j)
   obtain ⟨d,hd,u,hu⟩ := rescale (fun j => ι (t j))
   let V := ∑ j, mult (u j) (W j)
   have hv : Data F ι d A V := by
@@ -1199,7 +1187,7 @@ theorem lift_table {S : Set ℂ} (hS : S.Finite) (hF : ∀ n x, F n x ∈ Submod
     apply Finset.sum_congr rfl
     intro j _
     ring
-  exact ⟨d,hd,V,hv,fun _ hu => hu.unique hA hv⟩
+  exact ⟨d,hd,V,hv⟩
 
 lemma closed_value {z : ℂ_[p]} (hz : IsPrimitiveRoot z (p^(n+1))) (x y : ℂ_[p]) :
     IsClosed {u : ℤ_[p]⟦X⟧ | x = value z u * y} := by
@@ -1275,9 +1263,11 @@ variable [NeZero N] {f : S2 N}
 theorem all_pairs (hp : Small p c) (H : Chart p c g)
     (hf : Fricke f w) (ha : Coeff (coeffs f) L)
     (hw : Sign w) (he : Sign e) (hN : ¬ p ∣ N)
-    (hA : (p : ℤ) ∣ A) (hd : d ≠ 0)
+    (hA : (p : ℤ) ∣ A) (hA0 : A ≠ 0) (hd : d ≠ 0)
     (h : Data (cuspTable p (coeffs f) (kappa N) w e N g c) ι d A V) :
     V.1 ≠ 0 ∧ V.2 ≠ 0 := by
+  have _ : CharZero (O p) :=
+    ⟨fun m n hm ↦ Nat.cast_injective (R := ℂ_[p]) (by simpa using congrArg (inc p) hm)⟩
   obtain ⟨u,hu⟩ := coherent (a := coeffs f) (κ := kappa N) (ι := ι) hp H hN hw he
   have hn (j : ℕ) : ∃ k, row p (A : O p) V (j+2*k) ≠ 0 := by
     obtain ⟨K,hK⟩ := primitive_nonvanishing hp H hf ha hw he hN j
@@ -1292,22 +1282,21 @@ theorem all_pairs (hp : Small p c) (H : Chart p c g)
     rw [hz] at he
     have hs := root_small ((root_char v hv).map_of_injective ι.injective).pow_eq_one
     exact he.symm.trans (map_zero (evaluateO _ hs))
-  exact BoundedKernel.nonzero (divisible p hA) (h.reflect hu) hn
+  exact BoundedKernel.nonzero (divisible p hA) (Int.cast_ne_zero.mpr hA0) (h.reflect hu) hn
 
 theorem actual (hp : Small p c) (H : Chart p c g)
     (hf : Fricke f w) (ha : Coeff (coeffs f) L)
     (hw : Sign w) (he : Sign e) (hN : ¬ p ∣ N)
-    (hh : Hecke p A (coeffs f)) (hA : (p : ℤ) ∣ A) (ι : ℂ →+* ℂ_[p]) :
+    (hh : Hecke p A (coeffs f)) (hA : (p : ℤ) ∣ A) (hA0 : A ≠ 0) (ι : ℂ →+* ℂ_[p]) :
     ∃ d : ℂ_[p], d ≠ 0 ∧ ∃ V : Pair p,
       Data (cuspTable p (coeffs f) (kappa N) w e N g c) ι d A V ∧
-      (∀ U, Data (cuspTable p (coeffs f) (kappa N) w e N g c) ι d A U → U = V) ∧
       V.1 ≠ 0 ∧ V.2 ≠ 0 := by
   obtain ⟨S,hS,hF⟩ := SymbolPeriods.finite_span hf ha he hN H
   let F := cuspTable p (coeffs f) (kappa N) w e N g c
   have ht : Distribution p (A : ℂ) F := fun _ x =>
     signed_trace ha (kappa_pos N) hh hN H x
-  obtain ⟨d,hd,V,hV,hU⟩ := lift_table hS hF hA ht ι
-  exact ⟨d,hd,V,hV,hU,all_pairs hp H hf ha hw he hN hA hd hV⟩
+  obtain ⟨d,hd,V,hV⟩ := lift_table hS hF ht ι
+  exact ⟨d,hd,V,hV,all_pairs hp H hf ha hw he hN hA hA0 hd hV⟩
 
 end PeriodLift
 
@@ -1487,32 +1476,30 @@ lemma linear_ne_zero_upPair {U : Pair p} {r : ℕ} (hd : d ≠ 0)
   exact hr.linear_ne_zero (inc p) (inc_inj p) (c₁ * d⁻¹) (c₂ * d⁻¹) hc'
 
 /-- Internal cusp-form signed interpolation lemma establishing existence and uniqueness among all
-bounded `ℂ_[p]`-series pairs, simultaneous nonvanishing (`A = 0` and `A ≠ 0`), and `ℂ_[p]`-linear
-independence when `A ≠ 0` on `CuspForm (Gamma0 N) 2`. -/
+bounded `ℂ_[p]`-series pairs, simultaneous nonvanishing, and `ℂ_[p]`-linear independence at
+nonzero supersingular trace `A ≠ 0` on `CuspForm (Gamma0 N) 2`. -/
 theorem signed_with_cubic (hp : Small p c) (H : Chart p c g)
     (hf : Fricke f w) (ha : Coeff (coeffs f) L)
     (hw : Sign w) (he : Sign e) (hN : ¬ p ∣ N)
-    (hh : Hecke p A (coeffs f)) (hA : (p : ℤ) ∣ A) (ι : ℂ →+* ℂ_[p]) :
+    (hh : Hecke p A (coeffs f)) (hA : (p : ℤ) ∣ A) (hA_ne : A ≠ 0) (ι : ℂ →+* ℂ_[p]) :
     ∃ V : SeriesPair p,
       Interpolation (cuspTable p (coeffs f) (kappa N) w e N g c) ι A V ∧
       (∀ U, Interpolation (cuspTable p (coeffs f) (kappa N) w e N g c) ι A U → U = V) ∧
       V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
-      (A ≠ 0 →
-        ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
-          C c₁ * V.1 + C c₂ * V.2 ≠ 0) := by
-  obtain ⟨d, hd, U, hU_data, _, hU1, hU2⟩ :=
-    PeriodLift.actual hp H hf ha hw he hN hh hA ι
+      ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
+        C c₁ * V.1 + C c₂ * V.2 ≠ 0 := by
+  obtain ⟨d, hd, U, hU_data, hU1, hU2⟩ :=
+    PeriodLift.actual hp H hf ha hw he hN hh hA hA_ne ι
   have hI := (iff_data hd).mpr hU_data
   refine ⟨upPair d U, hI, fun W hW ↦ unique hA hW hI,
     lift_ne_zero hd hU1, lift_ne_zero hd hU2, ?_⟩
-  intro hA_ne
   obtain ⟨u, hu⟩ := PeriodLift.coherent (a := coeffs f) (κ := kappa N) (ι := ι) hp H hN hw he
   have hsys : SignedReciprocity.System p (A : O p) (PowerSeries.map (ofZ p) u) U :=
     BoundedKernel.reflect_system (hU_data.reflect hu)
   have hA_Z : (p : ℤ_[p]) ∣ (A : ℤ_[p]) := by
     simpa using map_dvd (Int.castRingHom ℤ_[p]) hA
   have hell_Z : SignedReciprocity.Cubic.ell (p : ℤ_[p]) (A : ℤ_[p]) ≠ 0 :=
-    (SignedReciprocity.Cubic.constants hA_Z).1
+    SignedReciprocity.Cubic.ell_ne hA_Z
   have hdef_Z : SignedReciprocity.Cubic.defect (p : ℤ_[p]) (A : ℤ_[p]) ≠ 0 :=
     SignedReciprocity.Cubic.defect_ne hA_Z
   have hell_O : SignedReciprocity.Cubic.ell (p : O p) (A : O p) ≠ 0 := by
