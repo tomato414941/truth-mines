@@ -77,6 +77,9 @@ inductive Poly (A : Oracle) : (X Y : Shape) → Map X Y → Prop where
   | right {X q} (p) {i : Map X (.idx q)} :
     Poly A X (.idx q) i →
     Poly A X (.idx (p + q)) (fun n x => Fin.natAdd (p.val n) (i n x))
+  | splitIndex (p q : Bound) :
+    Poly A (.idx (p*q)) (.idx p ⊗ₛ .idx q)
+      (fun n i => (finProdFinEquiv (m := p.val n) (n := q.val n)).symm i)
   | encode {X Y} {f : Map X Y} :
     Poly A X Y f → Poly A X (bits Y.width) (fun n x => pack Y n (f n x))
   | decode {X} (Y : Shape) {f : Map X (bits Y.width)} :
