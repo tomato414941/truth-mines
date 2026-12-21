@@ -103,7 +103,7 @@ theorem edge_eq_of_incident_eq (S : ClosedTriangulation V) (e f : Finset V)
   rw [S.closedRidges r hr] at hle
   exact (by decide : ¬ (3 : ℕ) ≤ 2) (le_trans hthree hle)
 
-private theorem ridge_neighbour_inj (S : ClosedTriangulation V) (t y z : ↑S.facets)
+theorem ridge_neighbour_inj (S : ClosedTriangulation V) (t y z : ↑S.facets)
     (hy : (facetGraph S.facets).Adj t y) (hz : (facetGraph S.facets).Adj t z)
     (hr : t.val ∩ y.val = t.val ∩ z.val) : y = z := by
   let r := t.val ∩ y.val
@@ -175,7 +175,7 @@ theorem edge_star_max_two (S : ClosedTriangulation V) (e : Finset V) (he : e.car
   rw [Finset.card_sdiff_of_subset ht, S.tetCard t.val t.property, he] at hn
   simp [hca, hcb, hab] at hn
 
-private theorem neighbour_at_corner (S : ClosedTriangulation V)
+theorem neighbour_at_corner (S : ClosedTriangulation V)
     (t : ↑S.facets) (a : V) (ha : a ∈ t.val) :
     ∃ y : ↑S.facets,
       (facetGraph S.facets).Adj t y ∧ t.val ∩ y.val = t.val.erase a := by
