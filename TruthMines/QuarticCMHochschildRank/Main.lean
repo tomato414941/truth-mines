@@ -28,9 +28,11 @@ Hochschild–Kostant–Rosenberg contraction rank `hochschildContractionRank2`:
    satisfying `∀ x : K, x ^ 2 + u ≠ 0`, and `σ`-Hermitian `5 × 5` matrix `e`, if a Chern series
    `c : ℕ → DolbeaultCohomology K 8` satisfying Newton's recursion
    `IsChernSeriesThrough K 6 (quarticCMCharDeg u (σ u) e) c` (taken through degree `6` to align with
-   `HasChernMinor c 3 5` in the witness below; in characteristic zero `c 6` is uniquely determined
-   by Newton's recursion from degrees `≤ 5`) obeys the codimension-two regular-immersion Hankel
-   identities `HasChernMinor c 3 3`, `HasChernMinor c 3 4`, and `e 1 0 = 0 → HasChernMinor c 4 4`,
+   `HasChernMinor c 3 5` in the witness below; for a fixed character `quarticCMCharDeg u (σ u) e`,
+   whose degree-`6` term is determined by `e`, `c 6` is uniquely determined in characteristic zero by
+   Newton's recursion from `c 0, …, c 5` and the character components `γ₁, …, γ₆`) obeys the
+   codimension-two regular-immersion Hankel identities `HasChernMinor c 3 3`, `HasChernMinor c 3 4`,
+   and `e 1 0 = 0 → HasChernMinor c 4 4`,
    then `hochschildContractionRank2 (quarticCMCharacter u (σ u) e) = 112`. Whereas
    Bhattacharjee–Bhattacharya Proposition 37 proves via Weil tori that characters in the corner span
    `span{θ₁^i θ₂^j : i, j ∈ {0, 4}}` (including the constant rank-`80`, corner rank-`88`, and corner
