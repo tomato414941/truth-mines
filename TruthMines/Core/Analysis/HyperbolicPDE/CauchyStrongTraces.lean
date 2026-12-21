@@ -7,8 +7,8 @@ public import Mathlib.Topology.Order.ProjIcc
 /-!
 # Strong energy solutions of the nonautonomous variational wave equation
 
-This file specifies the closed-slab strong trace and exact energy theorem sought for the
-weak Cauchy operator; it does not assert that the theorem has been proved. Continuous
+This is the specification proved by `variationalWaveStrongEnergy_holds` in
+`CauchyStrongWellPosedness` for the original variational Cauchy problem. Continuous
 maps from the compact slab carry their actual uniform norm. The clamped extension
 `IccExtend` is only for evaluating representatives in Lebesgue integrals.
 -/

@@ -199,34 +199,35 @@ I, Ch. III, §8 (fixed inertia), and Gerken–Grützner,
 (varying inertia on a separable energy space). The result here is a formalization
 of classical linear hyperbolic theory, not a claim of a new PDE theorem.
 
-## Strong energy traces (work in progress)
+## Strong energy traces and exact energy balance
 
-[`CauchyStrongTraces`](CauchyStrongTraces.lean) specifies the stronger closed-slab
-statement for the same weak solutions: strong continuity in the displacement and
-velocity norms, bounded linear dependence in the uniform norm, and the exact energy
-balance between arbitrary times. It is not yet asserted as a theorem.
+[`variationalWaveStrongEnergy_holds`](CauchyStrongWellPosedness.lean) proves
+the [closed-slab specification](CauchyStrongTraces.lean) for the same weak Cauchy
+problem. For all finite-energy data and Bochner L² forcing, the displacement is
+continuous into V and the velocity into H, with their prescribed initial values.
+There is one bounded linear solution operator into these **uniform** trajectory
+norms, and its L² representatives are exactly all original variational solutions.
 
-[`CauchyStrongDifferences`](CauchyStrongDifferences.lean) and
-[`CauchyStrongDuality`](CauchyStrongDuality.lean) prove time-difference identities
-for arbitrary Bochner L² energy fields and derive the energy duality of the two
-actual weak primitives. [`CauchyStrongFrozen`](CauchyStrongFrozen.lean) proves,
-from the principal forms, the density of the spatial operator domain frozen at
-each single time. Strong continuity does not follow merely from weak continuity
-and an almost-everywhere energy identity: the scalar energy must also be
-identified with the norm of the weak trace at exceptional times.
+For **every** pair of times a,b, with either order, the difference of the actual
+quadratic energies `E=(m(W,W)+a(U,U))/2` is the oriented integral of the physical
+power `⟨f,W⟩ + (a′(U,U) − m′(W,W))/2`. The negative inertia-derivative sign is
+for the original equation `(J* M W)′ = J* f − A U`. No separability, fixed inertia,
+common strong operator domain, or assumed strong-solution approximation is added.
+This is a linear wave theorem; it does not assert nonlinear Einstein evolution.
 
-[`CauchyStrongEnergyLaw`](CauchyStrongEnergyLaw.lean) proves the distributional
-energy balance for every `IsEnergySolution` against compactly supported interior
-time tests. [`CauchyStrongCutoffs`](CauchyStrongCutoffs.lean) localizes the two
-Bochner primitives without a strong time regularity assumption. This interior
-identity alone does not prove the claimed values at exceptional times or at the endpoints.
+**Proof map.** [Centered differences](CauchyStrongDifferences.lean) and
+[mixed Bochner integration by parts](CauchyStrongDuality.lean) give the interior
+[distributional energy law](CauchyStrongEnergyLaw.lean) via
+[compact time cutoffs](CauchyStrongCutoffs.lean). [Scalar energy estimates](CauchyStrongScalar.lean)
+and [weak recovery](CauchyStrongWeakTrace.lean) give bounded actual weakly continuous
+phases on the closed interval. That alone need not identify the norm at exceptional
+times. The [endpoint-held primitives](CauchyStrongEndpointPrimitives.lean) and
+[four finite edge strips](CauchyStrongEndpointStrips.lean) retain one fixed endpoint
+factor in each edge average. Their [limits](CauchyStrongEndpointBalance.lean) identify
+the physical energies at arbitrary times. The [closed-slab argument](CauchyStrongClosedSlab.lean)
+then uses coercivity, and the [final closed-graph lift](CauchyStrongWellPosedness.lean)
+returns a uniformly bounded solution operator.
 
-
-[`CauchyStrongScalar`](CauchyStrongScalar.lean) recovers an absolutely continuous
-scalar energy representative and bounds both original phase fields almost everywhere.
-[`CauchyStrongWeakTrace`](CauchyStrongWeakTrace.lean) then recovers bounded, weakly
-continuous representatives on the entire closed slab, with the prescribed initial data
-and both physical integral equations at every time. It handles the varying dual momentum
-embedding without assuming differentiability of an inverse mass map. These conclusions
-still do not identify the scalar energy with each pointwise phase energy; the endpoint
-argument and the upgrade to strong continuity remain open here.
+Compare Lions and Magenes, [*Non-Homogeneous Boundary Value Problems and Applications* I](https://doi.org/10.1007/978-3-642-65161-8),
+Ch. III §8.4, Theorem 8.2 and Lemma 8.3 (fixed inertia). [Gerken and Grützner, Lemma 2.1](https://arxiv.org/abs/1808.00804)
+give weak existence and uniqueness in a varying-inertia framework. This formalizes classical theory; it is not a claim of a new analytic result.
