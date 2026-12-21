@@ -9,9 +9,11 @@ public import Mathlib.Tactic.LinearCombination
 
 Resolves the full positive-slope critical-tie matrix-valuation locus (`v = p^{-k} / 2` and
 `v₂ = 2 v (1 + p⁻¹ - p⁻²) = p^{-k} (1 + p⁻¹ - p⁻²)` in Lemma 8.15)—including as a strict sub-regime
-the narrower positive-slope sporadic exclusion of Definition 8.3 (which additionally imposes
-`n ≢ k (mod 2)` with `μ^♯ - μ^♭ > v - 2 v / (p³ + p²)` or `μ^♯ - μ^♭ = v - 2 v / (p³ + p²) ∧ λ^♯ ≥ λ^♭`,
-or `n ≡ k (mod 2)` with `μ^♯ - μ^♭ < 2 v / (p³ + p²) - v` or `μ^♯ - μ^♭ = 2 v / (p³ + p²) - v ∧ λ^♯ ≤ λ^♭`,
+the narrower positive-slope sporadic exclusion of Definition 8.3 (which, in Sprung's level index
+`n_S` for roots of order `p^{n_S}`—corresponding to `n_S = n + 1` in our `0`-based wild level `n`
+for roots of order `p^{n+1}`—additionally imposes
+`n_S ≢ k (mod 2)` with `μ^♯ - μ^♭ > v - 2 v / (p³ + p²)` or `μ^♯ - μ^♭ = v - 2 v / (p³ + p²) ∧ λ^♯ > λ^♭`,
+or `n_S ≡ k (mod 2)` with `μ^♯ - μ^♭ < 2 v / (p³ + p²) - v` or `μ^♯ - μ^♭ = 2 v / (p³ + p²) - v ∧ λ^♯ ≤ λ^♭`,
 so that e.g. equal `μ^♯ = μ^♭` lies outside Definition 8.3's positive-slope sporadic exclusion even
 when both matrix equations hold; Definition 8.3 also has a separate `v = 0` clause outside `v > 0`)—in
 [F. Sprung, *Algebra & Number Theory* **11**(4), 885–928 (2017), Section 8](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=37)

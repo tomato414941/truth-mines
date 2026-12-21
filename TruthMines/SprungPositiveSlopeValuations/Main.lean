@@ -31,8 +31,10 @@ or finite-extension discrete-valuation coefficient rings:
    discharged unconditionally in Lean when `p = 2 ∨ p = 3`), resolves **both** Lemma 8.15's full
    critical-tie matrix-valuation locus (`v = v_p(ι a_p) = p⁻ᵏ / 2` with
    `v₂ = 2 v (1 + p⁻¹ - p⁻²) = p⁻ᵏ (1 + p⁻¹ - p⁻²)`) and its strict sub-regime in Definition 8.3's
-   positive-slope sporadic exclusion (`n ≢ k (mod 2)` with `μ^♯ - μ^♭ > v - 2 v / (p³ + p²)` or
-   `μ^♯ - μ^♭ = v - 2 v / (p³ + p²) ∧ λ^♯ ≥ λ^♭`, or `n ≡ k (mod 2)` with
+   positive-slope sporadic exclusion (written in Sprung's level index `n_S` for roots of order
+   `p^{n_S}`, corresponding to `n_S = n + 1` in our `0`-based wild level `n` for roots of order
+   `p^{n+1}`: `n_S ≢ k (mod 2)` with `μ^♯ - μ^♭ > v - 2 v / (p³ + p²)` or
+   `μ^♯ - μ^♭ = v - 2 v / (p³ + p²) ∧ λ^♯ > λ^♭`, or `n_S ≡ k (mod 2)` with
    `μ^♯ - μ^♭ < 2 v / (p³ + p²) - v` or `μ^♯ - μ^♭ = 2 v / (p³ + p²) - v ∧ λ^♯ ≤ λ^♭`; note that
    e.g. `μ^♯ = μ^♭` lies outside Definition 8.3's positive-slope sporadic exclusion even when both
    matrix equations hold, and Definition 8.3 also has a separate `v = 0` boundary clause
