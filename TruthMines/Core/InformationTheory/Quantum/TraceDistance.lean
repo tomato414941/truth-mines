@@ -3,20 +3,20 @@ module
 public import TruthMines.Core.InformationTheory.Quantum.Stinespring
 
 /-!
-# Trace Norm, Helstrom Variational Duality, and Quantum Data-Processing Inequality
+# Trace Norm, Holevo–Helstrom Variational Duality, and Quantum Data-Processing Inequality
 
-Shared formalization of the trace norm, trace distance, Helstrom measurement duality, and
+Shared formalization of the trace norm, trace distance, Holevo–Helstrom measurement duality, and
 positive trace-preserving contractivity under the `quantum-many-body-info` Core track:
-- Spectral Jordan–Hahn decomposition of Hermitian matrices into orthogonal positive-semidefinite
-  parts `hermitianPosPart` and `hermitianNegPart`, positive spectral projector `hermitianPosProj`,
-  and `hermitianSignUnitary`;
+- Spectral characterization (`cfc_posPart_eq_spectral`, `cfc_negPart_eq_spectral`) of Mathlib's
+  continuous-functional-calculus Jordan–Hahn parts `H⁺` and `H⁻`, positive spectral projector
+  `hermitianPosProj`, and `hermitianSignUnitary`;
 - Hermitian trace norm `hermitianTraceNorm hH = ∑ i, |λ_i(H)|`, unitary trace duality
   `max_{W ∈ U(ι)} Re ⟨W, H⟩_{HS} = ‖H‖_1`, triangle inequality, and unitary invariance;
 - Trace distance `traceDistance ρ σ = ½ ‖ρ - σ‖_1` as a `[0, 1]`-bounded metric on
   `DensityMatrix ι`;
-- **Helstrom Variational Theorem (Helstrom 1969)**: for every quantum effect `0 ≤ P ≤ 1`,
-  `Re ⟨P, ρ - σ⟩_{HS} ≤ traceDistance ρ σ`, with exact attainment at the spectral projector
-  `hermitianPosProj` of `ρ - σ`;
+- **Holevo–Helstrom Variational Theorem (Helstrom 1969; Holevo 1973)**: for every quantum effect
+  `0 ≤ P ≤ 1`, `Re ⟨P, ρ - σ⟩_{HS} ≤ traceDistance ρ σ`, with exact attainment at the spectral
+  projector `hermitianPosProj` of `ρ - σ`;
 - **Quantum Data-Processing Inequality (Ruskai 1994)**: every positive map preserves Hermiticity
   (`IsPositiveMap.isHermitian`), and every positive trace-preserving map (hence every CPTP
   `QuantumChannel`) contracts both `hermitianTraceNorm` and `traceDistance`
@@ -29,7 +29,7 @@ positive trace-preserving contractivity under the `quantum-many-body-info` Core 
 
 set_option autoImplicit false
 
-open scoped BigOperators Matrix Kronecker ComplexOrder
+open scoped BigOperators Matrix MatrixOrder Kronecker ComplexOrder
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
@@ -39,17 +39,21 @@ section JordanHahnAndTraceNorm
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Positive spectral part `H_+ = U diag(max(λ, 0)) Uᴴ` of a Hermitian matrix `H`. -/
-noncomputable def hermitianPosPart {H : Matrix ι ι ℂ} (hH : H.IsHermitian) : Matrix ι ι ℂ :=
-  (hH.eigenvectorUnitary : Matrix ι ι ℂ) *
-    Matrix.diagonal (fun i => ((max (hH.eigenvalues i) 0 : ℝ) : ℂ)) *
-    (hH.eigenvectorUnitary : Matrix ι ι ℂ)ᴴ
+/-- Spectral diagonalization of Mathlib's positive part `H⁺` for a Hermitian matrix `H`. -/
+theorem cfc_posPart_eq_spectral {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
+    H⁺ = (hH.eigenvectorUnitary : Matrix ι ι ℂ) *
+      Matrix.diagonal (fun i => ((max (hH.eigenvalues i) 0 : ℝ) : ℂ)) *
+      (hH.eigenvectorUnitary : Matrix ι ι ℂ)ᴴ := by
+  rw [CFC.posPart_def, cfcₙ_eq_cfc, hH.cfc_eq, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
+  rfl
 
-/-- Negative spectral part `H_- = U diag(max(-λ, 0)) Uᴴ` of a Hermitian matrix `H`. -/
-noncomputable def hermitianNegPart {H : Matrix ι ι ℂ} (hH : H.IsHermitian) : Matrix ι ι ℂ :=
-  (hH.eigenvectorUnitary : Matrix ι ι ℂ) *
-    Matrix.diagonal (fun i => ((max (-hH.eigenvalues i) 0 : ℝ) : ℂ)) *
-    (hH.eigenvectorUnitary : Matrix ι ι ℂ)ᴴ
+/-- Spectral diagonalization of Mathlib's negative part `H⁻` for a Hermitian matrix `H`. -/
+theorem cfc_negPart_eq_spectral {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
+    H⁻ = (hH.eigenvectorUnitary : Matrix ι ι ℂ) *
+      Matrix.diagonal (fun i => ((max (-hH.eigenvalues i) 0 : ℝ) : ℂ)) *
+      (hH.eigenvectorUnitary : Matrix ι ι ℂ)ᴴ := by
+  rw [CFC.negPart_def, cfcₙ_eq_cfc, hH.cfc_eq, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
+  rfl
 
 /-- Positive spectral projector `P_+ = U diag(1_{λ ≥ 0}) Uᴴ` of a Hermitian matrix `H`. -/
 noncomputable def hermitianPosProj {H : Matrix ι ι ℂ} (hH : H.IsHermitian) : Matrix ι ι ℂ :=
@@ -67,90 +71,23 @@ noncomputable def hermitianSignUnitary {H : Matrix ι ι ℂ} (hH : H.IsHermitia
 noncomputable def hermitianTraceNorm {H : Matrix ι ι ℂ} (hH : H.IsHermitian) : ℝ :=
   ∑ i : ι, |hH.eigenvalues i|
 
-theorem hermitianPosPart_posSemidef {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
-    (hermitianPosPart hH).PosSemidef := by
-  unfold hermitianPosPart
-  refine (Matrix.posSemidef_diagonal_iff.mpr fun i => ?_).mul_mul_conjTranspose_same _
-  exact Complex.zero_le_real.mpr (le_max_right _ _)
-
-theorem hermitianNegPart_posSemidef {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
-    (hermitianNegPart hH).PosSemidef := by
-  unfold hermitianNegPart
-  refine (Matrix.posSemidef_diagonal_iff.mpr fun i => ?_).mul_mul_conjTranspose_same _
-  exact Complex.zero_le_real.mpr (le_max_right _ _)
-
-theorem hermitianPosPart_sub_negPart {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
-    hermitianPosPart hH - hermitianNegPart hH = H := by
-  let U : Matrix ι ι ℂ := (hH.eigenvectorUnitary : Matrix ι ι ℂ)
-  have hspec := hH.spectral_theorem
-  rw [Unitary.conjStarAlgAut_apply] at hspec
-  have hstarU : (star hH.eigenvectorUnitary : Matrix ι ι ℂ) = Uᴴ := rfl
-  rw [hstarU] at hspec
-  have hdiag :
-      Matrix.diagonal (fun i => ((max (hH.eigenvalues i) 0 : ℝ) : ℂ)) -
-        Matrix.diagonal (fun i => ((max (-hH.eigenvalues i) 0 : ℝ) : ℂ)) =
-      Matrix.diagonal (RCLike.ofReal (K := ℂ) ∘ hH.eigenvalues) := by
-    ext i j
-    by_cases hij : i = j
-    · subst hij
-      simp only [Matrix.sub_apply, Matrix.diagonal_apply_eq, Function.comp_apply]
-      change ((max (hH.eigenvalues i) 0 : ℝ) : ℂ) - ((max (-hH.eigenvalues i) 0 : ℝ) : ℂ) =
-        ((hH.eigenvalues i : ℝ) : ℂ)
-      rw [← Complex.ofReal_sub]
-      congr 1
-      rcases le_or_gt 0 (hH.eigenvalues i) with hle | hgt
-      · rw [max_eq_left hle, max_eq_right (by linarith), sub_zero]
-      · rw [max_eq_right hgt.le, max_eq_left (by linarith)]; ring
-    · simp [Matrix.diagonal, hij]
-  calc hermitianPosPart hH - hermitianNegPart hH
-      = U * (Matrix.diagonal (fun i => ((max (hH.eigenvalues i) 0 : ℝ) : ℂ)) -
-            Matrix.diagonal (fun i => ((max (-hH.eigenvalues i) 0 : ℝ) : ℂ))) * Uᴴ := by
-          unfold hermitianPosPart hermitianNegPart
-          rw [Matrix.mul_sub, Matrix.sub_mul]
-    _ = U * Matrix.diagonal (RCLike.ofReal (K := ℂ) ∘ hH.eigenvalues) * Uᴴ := by rw [hdiag]
-    _ = H := hspec.symm
-
-theorem hermitianPosPart_mul_negPart {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
-    hermitianPosPart hH * hermitianNegPart hH = 0 := by
+theorem trace_cfc_posPart {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
+    (H⁺).trace = ∑ i : ι, ((max (hH.eigenvalues i) 0 : ℝ) : ℂ) := by
   let U : Matrix ι ι ℂ := (hH.eigenvectorUnitary : Matrix ι ι ℂ)
   have hUU : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hH.eigenvectorUnitary.2
-  have hdiag :
-      Matrix.diagonal (fun i => ((max (hH.eigenvalues i) 0 : ℝ) : ℂ)) *
-        Matrix.diagonal (fun i => ((max (-hH.eigenvalues i) 0 : ℝ) : ℂ)) = 0 := by
-    rw [Matrix.diagonal_mul_diagonal]
-    ext i j
-    by_cases hij : i = j
-    · subst hij
-      simp only [Matrix.diagonal_apply_eq, Matrix.zero_apply, ← Complex.ofReal_mul]
-      rcases le_or_gt 0 (hH.eigenvalues i) with hle | hgt
-      · rw [max_eq_right (by linarith : -hH.eigenvalues i ≤ 0), mul_zero, Complex.ofReal_zero]
-      · rw [max_eq_right hgt.le, zero_mul, Complex.ofReal_zero]
-    · simp [Matrix.diagonal, hij]
-  unfold hermitianPosPart hermitianNegPart
-  calc U * Matrix.diagonal (fun i => ((max (hH.eigenvalues i) 0 : ℝ) : ℂ)) * Uᴴ *
-        (U * Matrix.diagonal (fun i => ((max (-hH.eigenvalues i) 0 : ℝ) : ℂ)) * Uᴴ)
-      = U * (Matrix.diagonal (fun i => ((max (hH.eigenvalues i) 0 : ℝ) : ℂ)) * (Uᴴ * U) *
-          Matrix.diagonal (fun i => ((max (-hH.eigenvalues i) 0 : ℝ) : ℂ))) * Uᴴ := by
-          simp only [Matrix.mul_assoc]
-    _ = 0 := by rw [hUU, mul_one, hdiag, mul_zero, zero_mul]
+  rw [cfc_posPart_eq_spectral hH, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul,
+    Matrix.trace_diagonal]
 
-theorem trace_hermitianPosPart {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
-    (hermitianPosPart hH).trace = ∑ i : ι, ((max (hH.eigenvalues i) 0 : ℝ) : ℂ) := by
+theorem trace_cfc_negPart {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
+    (H⁻).trace = ∑ i : ι, ((max (-hH.eigenvalues i) 0 : ℝ) : ℂ) := by
   let U : Matrix ι ι ℂ := (hH.eigenvectorUnitary : Matrix ι ι ℂ)
   have hUU : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hH.eigenvectorUnitary.2
-  unfold hermitianPosPart
-  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul, Matrix.trace_diagonal]
-
-theorem trace_hermitianNegPart {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
-    (hermitianNegPart hH).trace = ∑ i : ι, ((max (-hH.eigenvalues i) 0 : ℝ) : ℂ) := by
-  let U : Matrix ι ι ℂ := (hH.eigenvectorUnitary : Matrix ι ι ℂ)
-  have hUU : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hH.eigenvectorUnitary.2
-  unfold hermitianNegPart
-  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul, Matrix.trace_diagonal]
+  rw [cfc_negPart_eq_spectral hH, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul,
+    Matrix.trace_diagonal]
 
 theorem trace_posPart_add_trace_negPart {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
-    (hermitianPosPart hH).trace + (hermitianNegPart hH).trace = (hermitianTraceNorm hH : ℂ) := by
-  rw [trace_hermitianPosPart, trace_hermitianNegPart, ← Finset.sum_add_distrib]
+    (H⁺).trace + (H⁻).trace = (hermitianTraceNorm hH : ℂ) := by
+  rw [trace_cfc_posPart hH, trace_cfc_negPart hH, ← Finset.sum_add_distrib]
   unfold hermitianTraceNorm
   rw [Complex.ofReal_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -436,7 +373,7 @@ theorem hermitianPosProj_mul_self {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
     _ = U * P₀ * Uᴴ := by rw [hUU, mul_one, hP₀]
 
 theorem hsInner_hermitianPosProj_eq_trace_posPart {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
-    hsInner (hermitianPosProj hH) H = (hermitianPosPart hH).trace := by
+    hsInner (hermitianPosProj hH) H = (H⁺).trace := by
   let U : Matrix ι ι ℂ := (hH.eigenvectorUnitary : Matrix ι ι ℂ)
   have hUU : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hH.eigenvectorUnitary.2
   have hspec := hH.spectral_theorem
@@ -469,7 +406,7 @@ theorem hsInner_hermitianPosProj_eq_trace_posPart {H : Matrix ι ι ℂ} (hH : H
       = (U * (P₀ * Uᴴ) * (U * D * Uᴴ)).trace := by rw [← hspec]
     _ = (U * (P₀ * (Uᴴ * U) * D) * Uᴴ).trace := by simp only [Matrix.mul_assoc]
     _ = (U * (P₀ * D) * Uᴴ).trace := by rw [hUU, mul_one]
-    _ = (hermitianPosPart hH).trace := by rw [hPD]; rfl
+    _ = (H⁺).trace := by rw [hPD, cfc_posPart_eq_spectral hH]
 
 /-- Trace distance `D_tr(ρ, σ) = ½ ‖ρ - σ‖_1` between two finite-dimensional quantum states. -/
 noncomputable def traceDistance (ρ σ : DensityMatrix ι) : ℝ :=
@@ -567,75 +504,69 @@ theorem traceDistance_conjUnitary (ρ σ : DensityMatrix ι)
       U * (ρ.mat - σ.mat) * Uᴴ := by
     change U * ρ.mat * Uᴴ - U * σ.mat * Uᴴ = U * (ρ.mat - σ.mat) * Uᴴ
     rw [Matrix.mul_sub, Matrix.sub_mul]
-  have hUU : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hU
-  have hchar : ((ρ.conjUnitary U hU).mat - (σ.conjUnitary U hU).mat).charpoly =
-      (ρ.mat - σ.mat).charpoly := by
-    rw [hsub, Matrix.charpoly_mul_comm, ← Matrix.mul_assoc, hUU, one_mul]
-  have heig :=
-    (((ρ.conjUnitary U hU).isHermitian.sub
-      (σ.conjUnitary U hU).isHermitian).eigenvalues_eq_eigenvalues_iff
-      (ρ.isHermitian.sub σ.isHermitian)).mpr hchar
-  unfold hermitianTraceNorm
-  rw [heig]
+  have hcongr :
+      ∀ {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian),
+        A = B → hermitianTraceNorm hA = hermitianTraceNorm hB := by
+    intro A B hA hB h; subst h; rfl
+  rw [hcongr ((ρ.conjUnitary U hU).isHermitian.sub (σ.conjUnitary U hU).isHermitian) _ hsub]
+  exact hermitianTraceNorm_conjUnitary (ρ.isHermitian.sub σ.isHermitian) hU
 
 theorem re_trace_posPart_sub_eq_traceDistance (ρ σ : DensityMatrix ι) :
-    ((hermitianPosPart (ρ.isHermitian.sub σ.isHermitian)).trace).re = traceDistance ρ σ := by
-  set hΔ := ρ.isHermitian.sub σ.isHermitian
-  have hdiff :
-      (hermitianPosPart hΔ).trace - (hermitianNegPart hΔ).trace = 0 := by
-    rw [← Matrix.trace_sub, hermitianPosPart_sub_negPart, Matrix.trace_sub, ρ.trace_one,
+    (((ρ.mat - σ.mat)⁺).trace).re = traceDistance ρ σ := by
+  set Δ : Matrix ι ι ℂ := ρ.mat - σ.mat
+  set hΔ : Δ.IsHermitian := ρ.isHermitian.sub σ.isHermitian
+  have hdiff : (Δ⁺).trace - (Δ⁻).trace = 0 := by
+    rw [← Matrix.trace_sub, CFC.posPart_sub_negPart Δ hΔ, Matrix.trace_sub, ρ.trace_one,
       σ.trace_one, sub_self]
   have hsum := trace_posPart_add_trace_negPart hΔ
-  have hre_diff : ((hermitianPosPart hΔ).trace).re - ((hermitianNegPart hΔ).trace).re = 0 := by
+  have hre_diff : ((Δ⁺).trace).re - ((Δ⁻).trace).re = 0 := by
     have := congrArg Complex.re hdiff
     simpa using this
-  have hre_sum :
-      ((hermitianPosPart hΔ).trace).re + ((hermitianNegPart hΔ).trace).re =
-        hermitianTraceNorm hΔ := by
+  have hre_sum : ((Δ⁺).trace).re + ((Δ⁻).trace).re = hermitianTraceNorm hΔ := by
     have := congrArg Complex.re hsum
     simpa using this
   unfold traceDistance
   linarith
 
-/-- **Holevo–Helstrom Variational Upper Bound (Helstrom 1969)**:
+/-- **Holevo–Helstrom Variational Upper Bound (Helstrom 1969; Holevo 1973)**:
 For every quantum measurement effect `0 ≤ P ≤ 1`, the bias `Re ⟨P, ρ - σ⟩_{HS}` is at most
 `traceDistance ρ σ`. -/
 theorem re_hsInner_effect_sub_le_traceDistance (ρ σ : DensityMatrix ι)
     {P : Matrix ι ι ℂ} (hP : IsQuantumEffect P) :
     (hsInner P (ρ.mat - σ.mat)).re ≤ traceDistance ρ σ := by
-  set hΔ := ρ.isHermitian.sub σ.isHermitian
-  have hdecomp : ρ.mat - σ.mat = hermitianPosPart hΔ - hermitianNegPart hΔ :=
-    (hermitianPosPart_sub_negPart hΔ).symm
-  have hneg_part : 0 ≤ (hsInner P (hermitianNegPart hΔ)).re :=
-    (hsInner_posSemidef_nonneg hP.1 (hermitianNegPart_posSemidef hΔ)).1
-  have hcomp_part : 0 ≤ (hsInner (1 - P) (hermitianPosPart hΔ)).re :=
-    (hsInner_posSemidef_nonneg hP.2 (hermitianPosPart_posSemidef hΔ)).1
-  have h1_pos : (hsInner (1 : Matrix ι ι ℂ) (hermitianPosPart hΔ)).re = traceDistance ρ σ := by
-    have htr : hsInner (1 : Matrix ι ι ℂ) (hermitianPosPart hΔ) = (hermitianPosPart hΔ).trace := by
+  set Δ : Matrix ι ι ℂ := ρ.mat - σ.mat
+  set hΔ : Δ.IsHermitian := ρ.isHermitian.sub σ.isHermitian
+  have hPos : (Δ⁺).PosSemidef := Matrix.nonneg_iff_posSemidef.mp (CFC.posPart_nonneg Δ)
+  have hNeg : (Δ⁻).PosSemidef := Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg Δ)
+  have hdecomp : Δ = Δ⁺ - Δ⁻ := (CFC.posPart_sub_negPart Δ hΔ).symm
+  have hneg_part : 0 ≤ (hsInner P (Δ⁻)).re :=
+    (hsInner_posSemidef_nonneg hP.1 hNeg).1
+  have hcomp_part : 0 ≤ (hsInner (1 - P) (Δ⁺)).re :=
+    (hsInner_posSemidef_nonneg hP.2 hPos).1
+  have h1_pos : (hsInner (1 : Matrix ι ι ℂ) (Δ⁺)).re = traceDistance ρ σ := by
+    have htr : hsInner (1 : Matrix ι ι ℂ) (Δ⁺) = (Δ⁺).trace := by
       simp [hsInner]
     rw [htr, re_trace_posPart_sub_eq_traceDistance]
   have hsubL :
-      (hsInner (1 - P) (hermitianPosPart hΔ)).re =
-        (hsInner (1 : Matrix ι ι ℂ) (hermitianPosPart hΔ)).re -
-          (hsInner P (hermitianPosPart hΔ)).re := by
+      (hsInner (1 - P) (Δ⁺)).re =
+        (hsInner (1 : Matrix ι ι ℂ) (Δ⁺)).re - (hsInner P (Δ⁺)).re := by
     have hEq : (1 : Matrix ι ι ℂ) - P = 1 + (-1 : ℂ) • P := by
       ext i j; simp [sub_eq_add_neg]
     rw [hEq, hsInner_add_left, hsInner_smul_left]
     simp
     ring
   have hsubR :
-      (hsInner P (hermitianPosPart hΔ - hermitianNegPart hΔ)).re =
-        (hsInner P (hermitianPosPart hΔ)).re - (hsInner P (hermitianNegPart hΔ)).re := by
-    have hEq : hermitianPosPart hΔ - hermitianNegPart hΔ =
-        hermitianPosPart hΔ + (-1 : ℂ) • hermitianNegPart hΔ := by
+      (hsInner P (Δ⁺ - Δ⁻)).re = (hsInner P (Δ⁺)).re - (hsInner P (Δ⁻)).re := by
+    have hEq : Δ⁺ - Δ⁻ = Δ⁺ + (-1 : ℂ) • Δ⁻ := by
       ext i j; simp [sub_eq_add_neg]
     rw [hEq, hsInner_add_right, hsInner_smul_right]
     simp
     ring
+  change (hsInner P Δ).re ≤ traceDistance ρ σ
   rw [hdecomp, hsubR]
   linarith
 
-/-- **Holevo–Helstrom Variational Attainment (Helstrom 1969)**:
+/-- **Holevo–Helstrom Variational Attainment (Helstrom 1969; Holevo 1973)**:
 The positive spectral projector `P_+ = hermitianPosProj (ρ - σ)` is a valid quantum effect
 attaining `Re ⟨P_+, ρ - σ⟩_{HS} = traceDistance ρ σ`. -/
 theorem re_hsInner_posProj_sub_eq_traceDistance (ρ σ : DensityMatrix ι) :
@@ -649,9 +580,9 @@ theorem IsPositiveMap.isHermitian
     {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ} (hPos : IsPositiveMap Φ)
     {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
     (Φ H).IsHermitian := by
-  rw [← hermitianPosPart_sub_negPart hH, map_sub]
-  exact (hPos (hermitianPosPart_posSemidef hH)).isHermitian.sub
-    (hPos (hermitianNegPart_posSemidef hH)).isHermitian
+  rw [← CFC.posPart_sub_negPart H hH, map_sub]
+  exact (hPos (Matrix.nonneg_iff_posSemidef.mp (CFC.posPart_nonneg H))).isHermitian.sub
+    (hPos (Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg H))).isHermitian
 
 omit [DecidableEq ι] [DecidableEq κ] in
 /-- Action of an arbitrary positive trace-preserving linear map on a `DensityMatrix`. -/
@@ -670,15 +601,13 @@ theorem hermitianTraceNorm_apply_le_of_positive_tracePreserving
     (hPos : IsPositiveMap Φ) (hTP : IsTracePreserving Φ)
     {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
     hermitianTraceNorm (hPos.isHermitian hH) ≤ hermitianTraceNorm hH := by
-  have hP : (Φ (hermitianPosPart hH)).PosSemidef := hPos (hermitianPosPart_posSemidef hH)
-  have hN : (Φ (hermitianNegPart hH)).PosSemidef := hPos (hermitianNegPart_posSemidef hH)
-  have hdecomp : Φ H = Φ (hermitianPosPart hH) + (-Φ (hermitianNegPart hH)) := by
-    calc Φ H = Φ (hermitianPosPart hH - hermitianNegPart hH) := by
-          rw [hermitianPosPart_sub_negPart]
-      _ = Φ (hermitianPosPart hH) - Φ (hermitianNegPart hH) := map_sub Φ _ _
-      _ = Φ (hermitianPosPart hH) + (-Φ (hermitianNegPart hH)) := sub_eq_add_neg _ _
-  have hchar : (Φ H).charpoly =
-      (Φ (hermitianPosPart hH) + (-Φ (hermitianNegPart hH))).charpoly := by
+  have hP : (Φ (H⁺)).PosSemidef := hPos (Matrix.nonneg_iff_posSemidef.mp (CFC.posPart_nonneg H))
+  have hN : (Φ (H⁻)).PosSemidef := hPos (Matrix.nonneg_iff_posSemidef.mp (CFC.negPart_nonneg H))
+  have hdecomp : Φ H = Φ (H⁺) + (-Φ (H⁻)) := by
+    calc Φ H = Φ (H⁺ - H⁻) := by rw [CFC.posPart_sub_negPart H hH]
+      _ = Φ (H⁺) - Φ (H⁻) := map_sub Φ _ _
+      _ = Φ (H⁺) + (-Φ (H⁻)) := sub_eq_add_neg _ _
+  have hchar : (Φ H).charpoly = (Φ (H⁺) + (-Φ (H⁻))).charpoly := by
     rw [hdecomp]
   have heig :=
     ((hPos.isHermitian hH).eigenvalues_eq_eigenvalues_iff
@@ -689,8 +618,7 @@ theorem hermitianTraceNorm_apply_le_of_positive_tracePreserving
     unfold hermitianTraceNorm
     rw [heig]
   have hsum_norm :
-      ((hermitianPosPart hH).trace).re + ((hermitianNegPart hH).trace).re =
-        hermitianTraceNorm hH := by
+      ((H⁺).trace).re + ((H⁻).trace).re = hermitianTraceNorm hH := by
     have := congrArg Complex.re (trace_posPart_add_trace_negPart hH)
     simpa using this
   rw [hnorm_eq]
@@ -699,10 +627,10 @@ theorem hermitianTraceNorm_apply_le_of_positive_tracePreserving
         hermitianTraceNorm_add_le _ _
     _ = hermitianTraceNorm hP.isHermitian + hermitianTraceNorm hN.isHermitian := by
         rw [hermitianTraceNorm_neg]
-    _ = ((Φ (hermitianPosPart hH)).trace).re + ((Φ (hermitianNegPart hH)).trace).re := by
+    _ = ((Φ (H⁺)).trace).re + ((Φ (H⁻)).trace).re := by
         rw [hermitianTraceNorm_of_posSemidef hP, hermitianTraceNorm_of_posSemidef hN]
-    _ = ((hermitianPosPart hH).trace).re + ((hermitianNegPart hH).trace).re := by
-        rw [hTP (hermitianPosPart hH), hTP (hermitianNegPart hH)]
+    _ = ((H⁺).trace).re + ((H⁻).trace).re := by
+        rw [hTP (H⁺), hTP (H⁻)]
     _ = hermitianTraceNorm hH := hsum_norm
 
 /-- **Trace-Distance Contractivity of Positive Trace-Preserving Maps (Ruskai 1994)**:

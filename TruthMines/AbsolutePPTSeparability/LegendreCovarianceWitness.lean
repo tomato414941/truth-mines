@@ -391,50 +391,13 @@ theorem cmcLegendreWitness_pureProductState_nonneg
 
 theorem partialTraceB_posSemidef {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
     {ρ : Matrix (α × β) (α × β) ℂ} (hρ : ρ.PosSemidef) :
-    (partialTraceB ρ).PosSemidef := by
-  rw [Matrix.posSemidef_iff_dotProduct_mulVec] at hρ ⊢
-  refine ⟨partialTraceB_isHermitian hρ.1, fun x => ?_⟩
-  let v : β → α × β → ℂ := fun j p => if p.2 = j then x p.1 else 0
-  have heq : star x ⬝ᵥ (partialTraceB ρ).mulVec x =
-      ∑ j : β, star (v j) ⬝ᵥ ρ.mulVec (v j) := by
-    have hLHS : star x ⬝ᵥ (partialTraceB ρ).mulVec x =
-        ∑ i₁ : α, ∑ i₂ : α, ∑ j : β, star (x i₁) * (ρ (i₁, j) (i₂, j) * x i₂) := by
-      simp only [dotProduct, Matrix.mulVec, partialTraceB_apply, Pi.star_apply]
-      refine Finset.sum_congr rfl fun i₁ _ => ?_
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i₂ _ => ?_
-      rw [Finset.sum_mul, Finset.mul_sum]
-    have hRHS : (∑ j : β, star (v j) ⬝ᵥ ρ.mulVec (v j)) =
-        ∑ j : β, ∑ i₁ : α, ∑ i₂ : α, star (x i₁) * (ρ (i₁, j) (i₂, j) * x i₂) := by
-      refine Finset.sum_congr rfl fun j _ => ?_
-      simp only [dotProduct, Matrix.mulVec, Pi.star_apply, v, Fintype.sum_prod_type]
-      refine Finset.sum_congr rfl fun i₁ _ => ?_
-      rw [Finset.sum_eq_single j]
-      · simp only [↓reduceIte]
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i₂ _ => ?_
-        congr 1
-        rw [Finset.sum_eq_single j]
-        · simp
-        · intro k _ hk; simp [hk]
-        · intro h; exact (h (Finset.mem_univ _)).elim
-      · intro k _ hk; simp [hk]
-      · intro h; exact (h (Finset.mem_univ _)).elim
-    calc star x ⬝ᵥ (partialTraceB ρ).mulVec x
-        = ∑ i₁ : α, ∑ i₂ : α, ∑ j : β, star (x i₁) * (ρ (i₁, j) (i₂, j) * x i₂) := hLHS
-      _ = ∑ i₁ : α, ∑ j : β, ∑ i₂ : α, star (x i₁) * (ρ (i₁, j) (i₂, j) * x i₂) :=
-          Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-      _ = ∑ j : β, ∑ i₁ : α, ∑ i₂ : α, star (x i₁) * (ρ (i₁, j) (i₂, j) * x i₂) :=
-          Finset.sum_comm
-      _ = ∑ j : β, star (v j) ⬝ᵥ ρ.mulVec (v j) := hRHS.symm
-  rw [heq]
-  exact Finset.sum_nonneg fun j _ => hρ.2 (v j)
+    (partialTraceB ρ).PosSemidef :=
+  TruthMines.Core.InformationTheory.Quantum.posSemidef_partialTraceRight hρ
 
 theorem partialTraceA_posSemidef {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α]
     {ρ : Matrix (α × β) (α × β) ℂ} (hρ : ρ.PosSemidef) :
-    (partialTraceA ρ).PosSemidef := by
-  rw [← partialTraceB_swapBipartite]
-  exact partialTraceB_posSemidef (swapBipartite_posSemidef hρ)
+    (partialTraceA ρ).PosSemidef :=
+  TruthMines.Core.InformationTheory.Quantum.posSemidef_partialTraceLeft hρ
 
 theorem purity_le_one_of_isQuantumState {α : Type*} [Fintype α] [DecidableEq α]
     {σ : Matrix α α ℂ} (hσ : IsQuantumState σ) :

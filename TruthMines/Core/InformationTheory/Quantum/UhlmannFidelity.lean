@@ -59,11 +59,11 @@ theorem cfc_sqrt_eq_spectral {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
     simp [max_eq_left (hA.eigenvalues_nonneg i)]
   · simp [Matrix.diagonal, hij]
 
-theorem cfc_sqrt_isHermitian (A : Matrix ι ι ℂ) :
+private theorem cfc_sqrt_isHermitian (A : Matrix ι ι ℂ) :
     (CFC.sqrt A).IsHermitian :=
   (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg A)).isHermitian
 
-theorem cfc_sqrt_mul_self {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
+private theorem cfc_sqrt_mul_self {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
     CFC.sqrt A * CFC.sqrt A = A :=
   CFC.sqrt_mul_sqrt_self A hA.nonneg
 
@@ -972,6 +972,31 @@ theorem traceDistance_le_sqrt_one_sub_uhlmannFidelity {ι : Type*} [Fintype ι] 
     traceDistance ρ σ ≤ Real.sqrt (1 - uhlmannFidelity ρ σ) := by
   apply Real.le_sqrt_of_sq_le
   linarith [traceDistance_sq_add_uhlmannFidelity_le_one ρ σ]
+
+/-- Faithfulness of squared Uhlmann fidelity: `uhlmannFidelity ρ σ = 1 ↔ ρ = σ`. -/
+theorem uhlmannFidelity_eq_one_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ρ σ : DensityMatrix ι) :
+    uhlmannFidelity ρ σ = 1 ↔ ρ = σ := by
+  constructor
+  · intro hF
+    have hsq : traceDistance ρ σ ^ 2 ≤ 0 := by
+      linarith [traceDistance_sq_add_uhlmannFidelity_le_one ρ σ]
+    have hTD : traceDistance ρ σ = 0 := by
+      nlinarith [sq_nonneg (traceDistance ρ σ)]
+    exact (traceDistance_eq_zero_iff ρ σ).mp hTD
+  · rintro rfl
+    exact uhlmannFidelity_self ρ
+
+/-- Faithfulness of root Uhlmann fidelity: `rootFidelity ρ σ = 1 ↔ ρ = σ`. -/
+theorem rootFidelity_eq_one_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ρ σ : DensityMatrix ι) :
+    rootFidelity ρ σ = 1 ↔ ρ = σ := by
+  rw [← uhlmannFidelity_eq_one_iff ρ σ]
+  unfold uhlmannFidelity
+  constructor
+  · intro h; rw [h]; norm_num
+  · intro h
+    nlinarith [rootFidelity_nonneg ρ σ]
 
 end UhlmannTheoremAndMonotonicity
 

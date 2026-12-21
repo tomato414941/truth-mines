@@ -1,4 +1,5 @@
 import TruthMines.AbsolutePPTSeparability.FrobeniusWitnessBound
+import TruthMines.Core.InformationTheory.Quantum.DensityAndPartialTrace
 
 /-!
 # Bipartite Partial Traces, Cross-Covariance Matrices, Nuclear Norm, and Separable States
@@ -75,15 +76,17 @@ theorem swapBipartite_kron {α β : Type*} (A : Matrix α α ℂ) (B : Matrix β
   ext ⟨b₁, a₁⟩ ⟨b₂, a₂⟩
   simp [swapBipartite_apply, kron_apply, mul_comm]
 
-/-- Reduced state `ρ_A = Tr_B(ρ)` on the first subsystem `α`. -/
+/-- Reduced state `ρ_A = Tr_B(ρ)` on the first subsystem `α` (canonical alias for
+`TruthMines.Core.InformationTheory.Quantum.partialTraceRight`). -/
 def partialTraceB {α β : Type*} [Fintype β]
     (ρ : Matrix (α × β) (α × β) ℂ) : Matrix α α ℂ :=
-  Matrix.of fun i₁ i₂ => ∑ j : β, ρ (i₁, j) (i₂, j)
+  TruthMines.Core.InformationTheory.Quantum.partialTraceRight ρ
 
-/-- Reduced state `ρ_B = Tr_A(ρ)` on the second subsystem `β`. -/
+/-- Reduced state `ρ_B = Tr_A(ρ)` on the second subsystem `β` (canonical alias for
+`TruthMines.Core.InformationTheory.Quantum.partialTraceLeft`). -/
 def partialTraceA {α β : Type*} [Fintype α]
     (ρ : Matrix (α × β) (α × β) ℂ) : Matrix β β ℂ :=
-  Matrix.of fun j₁ j₂ => ∑ i : α, ρ (i, j₁) (i, j₂)
+  TruthMines.Core.InformationTheory.Quantum.partialTraceLeft ρ
 
 @[simp]
 theorem partialTraceB_apply {α β : Type*} [Fintype β]
@@ -97,32 +100,23 @@ theorem partialTraceA_apply {α β : Type*} [Fintype α]
 
 theorem partialTraceB_isHermitian {α β : Type*} [Fintype β]
     {ρ : Matrix (α × β) (α × β) ℂ} (hρ : ρ.IsHermitian) :
-    (partialTraceB ρ).IsHermitian := by
-  ext i₁ i₂
-  simp only [Matrix.conjTranspose_apply, partialTraceB_apply, star_sum]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have h := congrFun (congrFun hρ.eq (i₁, j)) (i₂, j)
-  simpa [Matrix.conjTranspose_apply] using h
+    (partialTraceB ρ).IsHermitian :=
+  TruthMines.Core.InformationTheory.Quantum.isHermitian_partialTraceRight hρ
 
 theorem partialTraceA_isHermitian {α β : Type*} [Fintype α]
     {ρ : Matrix (α × β) (α × β) ℂ} (hρ : ρ.IsHermitian) :
-    (partialTraceA ρ).IsHermitian := by
-  ext j₁ j₂
-  simp only [Matrix.conjTranspose_apply, partialTraceA_apply, star_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  have h := congrFun (congrFun hρ.eq (i, j₁)) (i, j₂)
-  simpa [Matrix.conjTranspose_apply] using h
+    (partialTraceA ρ).IsHermitian :=
+  TruthMines.Core.InformationTheory.Quantum.isHermitian_partialTraceLeft hρ
 
 theorem partialTraceB_trace {α β : Type*} [Fintype α] [Fintype β]
     (ρ : Matrix (α × β) (α × β) ℂ) :
-    (partialTraceB ρ).trace = ρ.trace := by
-  simp [Matrix.trace, Matrix.diag, Fintype.sum_prod_type]
+    (partialTraceB ρ).trace = ρ.trace :=
+  TruthMines.Core.InformationTheory.Quantum.trace_partialTraceRight ρ
 
 theorem partialTraceA_trace {α β : Type*} [Fintype α] [Fintype β]
     (ρ : Matrix (α × β) (α × β) ℂ) :
-    (partialTraceA ρ).trace = ρ.trace := by
-  simp only [Matrix.trace, Matrix.diag, partialTraceA_apply, Fintype.sum_prod_type]
-  exact Finset.sum_comm
+    (partialTraceA ρ).trace = ρ.trace :=
+  TruthMines.Core.InformationTheory.Quantum.trace_partialTraceLeft ρ
 
 theorem trace_mul_kron_one {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
     (ρ : Matrix (α × β) (α × β) ℂ) (A : Matrix α α ℂ) :

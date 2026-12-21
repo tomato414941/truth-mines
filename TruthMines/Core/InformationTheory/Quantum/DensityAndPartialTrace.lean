@@ -56,8 +56,10 @@ theorem hsInner_posSemidef_nonneg
         _ = (RB * (RAᴴ * RA * RBᴴ)).trace := Matrix.trace_mul_comm _ _
         _ = ((RB * RAᴴ) * (RA * RBᴴ)).trace := by simp only [Matrix.mul_assoc]
     rw [htr, ← hsInner, hsInner_self_eq_hsNormSq]
-  rw [hEq]
-  exact ⟨by simpa using hsNormSq_nonneg (RA * RBᴴ), by simp⟩
+  have hRe : 0 ≤ (hsInner A B).re := by
+    rw [hEq]
+    simpa using hsNormSq_nonneg (RA * RBᴴ)
+  exact ⟨hRe, hsInner_hermitian_im_eq_zero hA.isHermitian hB.isHermitian⟩
 
 end PosSemidefHelpers
 

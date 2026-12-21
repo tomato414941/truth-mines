@@ -67,16 +67,6 @@ theorem liftLeft_apply (α : Type*) (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ
     (M : Matrix (α × ι) (α × ι) ℂ) (a₁ a₂ : α) (k₁ k₂ : κ) :
     liftLeft α Φ M (a₁, k₁) (a₂, k₂) = Φ (blockSlice M a₁ a₂) k₁ k₂ := rfl
 
-@[simp]
-theorem liftLeft_kronecker (α : Type*) (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ)
-    (A : Matrix α α ℂ) (X : Matrix ι ι ℂ) :
-    liftLeft α Φ (A ⊗ₖ X) = A ⊗ₖ Φ X := by
-  ext ⟨a₁, k₁⟩ ⟨a₂, k₂⟩
-  have hblk : blockSlice (A ⊗ₖ X) a₁ a₂ = A a₁ a₂ • X := by
-    ext i₁ i₂
-    simp
-  simp [hblk, map_smul]
-
 theorem liftLeft_submatrix_prodCongrLeft {α β : Type*} (e : α ≃ β)
     (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) (M : Matrix (β × ι) (β × ι) ℂ) :
     liftLeft α Φ
