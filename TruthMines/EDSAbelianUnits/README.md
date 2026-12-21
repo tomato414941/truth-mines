@@ -1,10 +1,13 @@
 # Linear reset bound for EDS automata with transitive Abelian units
 
-**Draft status.** The package currently checks the exact statement
-`AbelianUnitsEDSResetBound`, the regularity of a transitive Abelian
-permutation action, and preservation of the hypothesis by an automaton
-congruence quotient. The main bound below is an author argument, not
-yet kernel verified.
+**Draft status.** The package defines the exact statement
+`AbelianUnitsEDSResetBound`. Lean now checks the congruence/debt
+induction once its direct geometric charge is supplied, the unit
+permutation action on block names, the abstract Abelian Cartesian
+amalgamation, the deletion-component return and floating source
+step, first loss of an active colour, and the factor-size budget.
+The remaining chart classification and direct geometric charge
+are author arguments, not yet an end-to-end kernel proof.
 
 ## Target
 
@@ -30,8 +33,8 @@ logarithm for arbitrary strongly connected EDS automata.
    classes and one-coordinate Hamming components. The direct debt is
    $q=r-c>0$ for $r$ codes in $c$ components; the two recursive
    debts sum to $n-e-q$. The quotient inherits the unit hypothesis.
-2. On each component, center the code at the original class barycenter
-   and use its regular Abelian stabilizer action. Aggregate blocks by
+2. On each component, use the Abelian chart stabilizer and the
+   linear transportation of chart differences. Aggregate blocks by
    this action's orbits. The aggregate projections give Abelian
    quotient groups. Connectedness generates the joint projection
    by elements supported on single factors, so the component is the
@@ -62,9 +65,9 @@ logarithm for arbitrary strongly connected EDS automata.
 5. Add the disjoint costs using the same stable-equivalence induction.
    From universal equivalence the total is at most $2n-3$.
 
-The remaining formal work is the regular orbit classification,
-refined (deletion-component) routing, factor locking, budget and the
-assembly with the existing Lean chart construction.
+The remaining formal work is the one-orbit clique/cycle classification,
+its instantiation on the actual chart product, the count of deletion
+components and factor locking, and assembly of the direct charge.
 
 ## Closest references
 
