@@ -4,35 +4,29 @@ Equation numbers refer to the [mathematical reduction](README.md).
 [verify.cpp](verify.cpp) uses signed integers, including 128-bit products.
 The [manifest](manifest.toml) enables overflow and undefined behavior checks
 with recovery disabled, and library assertions. Acceptance uses no numerical
-tolerance. All rounded quantities in the proof are explicit upper bounds.
+tolerance. Upper bounds computed by rounding are checked explicitly.
 
 ## Matching the Lean statement
 
-[Certificate.lean](../../TruthMines/MetricVoting/GroupScores/Certificate.lean)
-defines `Tables.Checks`. Take $L=\lambda$ and the remaining fields as
-below, extending all tables constantly off their domains. The positive
-part interpolant in (4) is at least the actual positive part, since $A$
-is affine on each interval and the positive part is convex. This only
-strengthens the first check, as $D(d-t)\ge0$.
+[GridChecks.lean](../../TruthMines/MetricVoting/GroupScores/GridChecks.lean)
+gives the external specification `Tables.GridChecks` and proves that
+it implies the [analytic tests](../../TruthMines/MetricVoting/GroupScores/Certificate.lean).
+Take $L=\lambda$, scalar mesh `m` of step $1/240$, finest size mesh `M`
+of step $1/1920$, and the functions defined below. A knot is an integer
+multiple of the step. An edge joins equal or adjacent knots in $[0,1]$.
 
-For `inc_Q` and `inc_net`, translating an interval to the right increases
-the integral of a nondecreasing function. The derivatives of $Q$ and
-`net K` are $X$ and $A-KX$. The latter is a convex combination of $A$
-and $A-(5/52)X$, both nondecreasing by the endpoint differences.
-At $K=5/52$ the derivative is nonpositive at 1, hence everywhere.
-This gives `net_sign` and $X\ge(52/5)A$. Integrating from $x$ to $x+t$
-and using monotonicity of $A$ gives `Q_lower`.
+| Lean field | Witness or test in the verifier |
+|---|---|
+| `pieces`, `density`, `fine`, `ends` | Linear interpolation, exact primitives, exterior convention |
+| [`shape`](../../TruthMines/MetricVoting/GroupScores/Shape.lean) | `readScore` and the endpoints and monotonicity of `small` |
+| [`pairs`](../../TruthMines/MetricVoting/GroupScores/QuadraticTests.lean) | `scalar` |
+| [`triples`](../../TruthMines/MetricVoting/GroupScores/CubicTests.lean) | `small` |
+| [`boxes`](../../TruthMines/MetricVoting/GroupScores/PartitionGrid.lean) | `boxes`, `Mesh`, `Cert` and `Check` |
 
-The predicate `Boxes` allows arbitrary labels, with at most three terms.
-Order by size, break ties arbitrarily, and extend weights by zero away
-from the given finite set. Every order induced by an injective key is
-among the six tested orders. If there are fewer than three terms their
-sizes sum to one, so $u=0$. Pad to three with $s=0$, $q=z=1$, extending
-any given ordering. This leaves every original prefix mass unchanged
-and adds a nonnegative correction $wA(1)=w$ per dummy in (12). With three
-terms, the extra $h(u)$ is at most (10) by monotonicity, and it is zero
-if any $z_i<1$. Thus (13) suffices with the same weights throughout all the
-universal quantifiers in `Boxes`.
+The remaining external work is the numerical verification and this
+identification of tables, scales and finite loops. The kernel proof starts
+from those hypotheses. The number of polar tests exceeds 44 million,
+and even one partition corner can involve millions of rank choices.
 
 ## Inputs and elementary conditions
 
@@ -45,14 +39,30 @@ the following integers in order.
 | $n+1$ | $A,W,T,X$ at $i/n$, $0\le i\le n$ | $nV$ |
 | $N+1$ | $k,c,t$ at $i/N$, $0\le i\le N$ | $V$ |
 
-Interpolate linearly and take $d=1+k+c$. `readScore` verifies the bound
-on $\lambda$, endpoints, signs and differences, refining the first mesh
-to denominator $U=NV$ for function values. The checks for $e$ extend
-by linear interpolation because $A<0$ through $1/2$ and $e=0$ thereafter.
-To require $t\ge0$ wherever $A\ge0$, check both ends of any interval where
-the right endpoint has nonnegative $A$. For (9) the left side minus the
-right side is convex on every mesh interval, since its second derivative is
-$A'-(5/52)X'\ge0$. Testing the endpoints therefore suffices.
+Interpolate linearly and take $d=1+k+c$. Use the $e$ of §3,
+with a zero value at $1/2$. For the auxiliary function `H` take the
+linear interpolant of $\max(A,0)$ on the scalar mesh. Extend the linear
+tables constantly outside $[0,1]$. Extend the primitives $Q,J$ by the
+endpoint tangent lines, so that their derivatives are still $X,-A$.
+The table $h$ constructed by `small` is constant after $1/4$. It is
+linear on every interval of the finest size mesh as $240$ divides $1920$.
+
+`readScore` verifies the bound on $\lambda$, endpoints, signs and
+differences, refining the first mesh to denominator $U=NV$ for function
+values. In particular $A<0$ through $1/2$ and $e=0$ thereafter. For the
+implication $A(y)\ge0\Rightarrow t(x)\ge0$ on an edge, both ends are
+checked whenever $A$ is nonnegative at the right endpoint. Monotonicity
+of $A$ makes this sufficient, including equal arguments since $A(0)<0$.
+The prefix test (9) is checked at the knots up to and including $1/5$.
+
+[Cells.lean](../../TruthMines/MetricVoting/GroupScores/Cells.lean) and
+[Slopes.lean](../../TruthMines/MetricVoting/GroupScores/Slopes.lean)
+derive continuity, monotonicity and increment bounds from the local
+formulas. For example, $A-(5/52)X$ is nondecreasing and nonpositive at 1.
+Thus $X\ge(52/5)A$ throughout the unit interval. The primitives with
+derivatives $X$ and $A-KX$ for $0\le K\le5/52$ are convex. This also
+gives (9) between knots. The left side minus the right side is the
+sum of a convex function and a term affine on each interval.
 
 The primitives $Q,J$ use denominator $2NU$. For example, with integer
 entries $X_i,Q_i$, $Q_{i+1}=Q_i+X_i+X_{i+1}$. On an interval
@@ -67,35 +77,42 @@ subdivisions used for (13) below. All other data, including $h$, are derived.
 
 ## Passing from cells to grid points
 
-Subdivide by keeping each piecewise argument between consecutive mesh
-points. Include all boundary faces. In mesh units, each vertex solves
-a full-rank system with integer right hand sides. `vertices` verifies
-that every possible full-rank row selection has determinant $\pm1$,
-by enumerating subsets of the indicated rows up to sign and expanding
-minors one row at a time. Thus the vertices are grid points. This works
-also on a lower-dimensional face, using its tight equalities. Every point
-of each bounded cell is a convex combination of its vertices.
-
-For the first line of (4), in coordinates $q,b$, the rows are
-$q,b,q-b$, since $q+s=1+q-b$. For the second line of (4) and for (8),
-in coordinates $q,b,z$, they are
+[Rounding.lean](../../TruthMines/MetricVoting/GroupScores/Rounding.lean)
+uses a common shift $t\in[0,1)$ at step $\delta$. Put
 
 $$
- q,\ b,\ z,\ q+z-b,\ q-b,\ z-b.
+ B_t(x)=\delta\left\lceil x/\delta-t\right\rceil.
 $$
 
-This includes the order constraints and the bound $b\ge3/4$ in (8).
-Using $s=1-b$ as a loop index in (8) changes no grid. The rows for (13)
-are described below.
+For any finite list of inputs split the shift interval at the fractional
+parts of $x/\delta$. Weight each left endpoint by the length of its
+subinterval. This finite mean gives $\mathbb E B_t(x)=x$. For every
+pair of inputs the difference $B_t(x)-B_t(y)$ is on the grid, within
+**strictly** less than $\delta$ of $x-y$, with mean $x-y$. Thus each
+difference stays between the same consecutive knots, and is fixed if
+itself a knot. In particular ordering and bounds at knots are preserved.
 
-For a polynomial of degree at most $j$ on a cell, use its symmetric
-multi-affine polar form in $j$ arguments. A product of affine functions
-is polarized by averaging their assignments to the arguments, padding by
-ones as needed. This has the original polynomial on the diagonal. Applying
-a convex combination in every slot expresses a value as an average over
-vertex tuples **with repetitions**. The checks include all tuples of grid
-points satisfying the constraints and differing by at most one mesh unit
-in each piecewise argument. In particular every required vertex tuple occurs.
+For (4) and (8) use inputs $0,q,b,b-z$.
+[ScalarGrid.lean](../../TruthMines/MetricVoting/GroupScores/ScalarGrid.lean)
+takes the rounded $q,b$ directly and the rounded $z$ equal to
+$B_t(b)-B_t(b-z)$. The new $y$ is $B_t(q)-B_t(b-z)$.
+This preserves $0\le q\le b\le z\le1$ and the threshold $b\ge3/4$
+when needed. Using $s=1-b$ as a loop index in (8) changes no grid.
+
+For products use independent copies of this draw and average over
+assignments of factors to copies. For a primitive $F$ of a linear
+density $Z$ on an elementary interval, the polar form is
+
+$$
+ \frac{F(a)+F(b)}2-\frac{(a-b)(Z(a)-Z(b))}4.
+$$
+
+Its mean on two independent copies is $F$ at their common mean by
+the trapezoid identity. This is proved in
+[Interpolation.lean](../../TruthMines/MetricVoting/GroupScores/Interpolation.lean).
+The checks include all tuples of grid points satisfying the constraints
+and differing by at most one mesh unit in every piecewise argument.
+Repetitions are essential.
 
 ### Scalar inequalities (4)
 
@@ -161,11 +178,19 @@ lexicographic order. Read one entry per box in breadth-first order.
 - A single `-` subdivides into boxes at $2r$ with lower indices
   $2a_i+\epsilon_i$, using masks $\sum 2^i\epsilon_i=0,\ldots,7$ in order.
   Keep all children with sorted lower indices and sum at most $2r$.
-  This covers the required sorted sizes, taking compatible lower halves
-  in ties at a midpoint. Subdivision stops by $r=1920$.
+  Subdivision stops by $r=1920$.
 - Otherwise read $3\cdot7+1$ integers, with denominator $10^{11}$.
   Each consecutive seven gives a constant $\alpha_i$ and three pairs
   $(\beta_{ij},\gamma_{ij})$ for $j=0,1,2$. The last number is $K$.
+
+For the coverage test `Tables.BoxTests`, start with a vector of **lower
+endpoints** $d_i$ on the finest grid, with $0\le d_i<4/5$ and
+$\sum d_i\le1$. Sort, breaking ties arbitrarily. At each resolution use
+$a_i=\lfloor r d_i\rfloor$. These indices stay sorted, obey the sum
+constraint and descend to one of the retained children whenever the
+parent splits. The terminal interval in each coordinate contains the
+whole $[d_i,d_i+1/1920]$ since $r$ divides $1920$. This also handles a
+sum of lower endpoints exactly one, with only one feasible size vector.
 
 In local coordinates $u_j=r s_j-a_j$, take
 
@@ -184,29 +209,58 @@ $h(1-\sum a_i/r)$, since $h$ is nondecreasing. Either choice bounds
 (10) on the box. In a terminal box the verifier drops the sorting
 constraint and checks this same affine extra on the enlarged region.
 
+This supplies the `fee` test of
+[SizeBox.lean](../../TruthMines/MetricVoting/GroupScores/SizeBox.lean).
+For a chord it suffices to check scalar knots and the two ends of its
+interval, since the difference with $h$ is linear between them. The
+constant extension takes care of intervals beyond $1/4$.
+
 ### Geometry within a terminal box
 
-Fix the order in (12), relabeling indices in that order. Choose a possible
-leader and let $\theta$ be its top length, or fix $\theta=0$ if none.
-The seven coordinates are $\ell_0,\ell_1,\ell_2,\theta,q_0,q_1,q_2$.
-The leader has $s_i=\ell_i+\theta$ and $z_i=1-\theta$, while the
-others have $s_i=\ell_i$ and $z_i=1$. Require nonnegative coordinates,
-the size box, $\sum s_i\le1$ and $q_i+s_i\le1$.
+The following argument is in
+[Slot.lean](../../TruthMines/MetricVoting/GroupScores/Slot.lean) and
+[LayoutDraw.lean](../../TruthMines/MetricVoting/GroupScores/LayoutDraw.lean).
+Fix the order in (12), let $\theta_i=1-z_i$ and put
+$p_i=p_i'$, $e_i=p_i+\ell_i$, $D=\sum_i\ell_i$.
+At most one $\theta_i$ is positive. Split at $\rho=e_i$ for this leader
+or $\rho=D$ when there is none. No residual interval straddles the split.
 
-Subdivide at multiples of $1/r$ in the coordinates, sizes, residual
-prefixes, and $y_i=q_i+\ell_i$, and split at $q_i=p_i'$. Thus $x_i$
-and $x_i+\ell_i$ each stay in a mesh interval, being either a residual
-prefix or respectively $q_i$ and $y_i$. Up to sign, all active rows are
-among the coordinates, $s_i$, the prefixes of $\ell$ and of $s$, and
+Use the same rounding $B=B_t$ of step $1/r$ throughout. Map prefixes by
 
 $$
- q_i+\ell_i,\qquad q_i+s_i,\qquad q_i-p_i'.
+ P(u)=\begin{cases}
+ B(u)&u\le \rho,\\
+ B(\rho)-B(\rho-u)&u\ge \rho.
+ \end{cases}
 $$
 
-These are exactly the row families tested in `vertices` for each possible
-leader and for none. In particular the sizes of every vertex occur at a
-corner of the box. At a fixed such corner the remaining rank and top
-length indices are integers in the indicated ranges.
+The formulas agree at $\rho$. For each group use the first formula on
+all its nodes if $e_i\le\rho$, the second on all its nodes otherwise.
+Call this map $D_i$. Its nodes are
+
+$$
+ 0,\quad p_i,\quad p_i-q_i,\quad e_i,\quad e_i+\theta_i .
+$$
+
+Differences of mapped nodes are differences of two rounded inputs. In
+particular, the new $q_i$ is $D_i(p_i)-D_i(p_i-q_i)$, the new $\ell_i$
+is $P(e_i)-P(p_i)$, and the new $\theta_i$ is
+$D_i(e_i+\theta_i)-D_i(e_i)$. Thus $s_i,q_i+s_i,y_i$ also round
+as differences. The order of $q_i$ and $p_i$ is preserved because
+$D_i(0)=0$. Hence $x_i$ and $x_i+\ell_i$ round in their own intervals,
+even for a tie. Every rounded argument has its original mean.
+
+The residuals telescope to the prescribed prefixes $P(p_i)$ and the
+total $P(D)$. With $\theta=\sum_i\theta_i$, the new total size is
+
+$$
+ P(D)+B(\rho+\theta)-B(\rho)=B(\rho+\theta)-B(\rho-D)\le1
+$$
+
+because $D+\theta\le1$. This last inequality is the reason for
+reflecting the suffix. Each size rounds to a corner value of the box and
+all rank and top length indices lie on the grid. A marked leader remains
+marked even if its rounded top length vanishes.
 
 ### Interpolation for (12)
 
@@ -228,6 +282,14 @@ $$
  \widehat C_K=(1-52K/5)U_0+(K/5)U_1.
 $$
 
+The same nonnegative coefficients combine the lift
+inequalities. They give `Majorants.Tests.U` for $\widehat C_K$. For
+either lift test the three pairwise adjacent arguments use at most two
+knots. The largest derivative difference occurs in decreasing order
+across one of the two edges incident to the evaluation knot. Discrete
+concavity of $R$ gives `Mesh.Concave` by comparing successive backward
+differences.
+
 Use denominator $8r^2V$ (`unit`) for the function values in `Mesh`
 and $rV$ for derivatives. Thus the lift is the integer derivative drop.
 The multiplier between `unit` and $U=NV$ is integral. The fee in `h4`
@@ -235,7 +297,8 @@ uses $4\cdot\mathrm{unit}$, which equals $(r/n)^2\cdot 2NU$ and permits
 exact linear interpolation at the refined grid points. The partition
 comparison uses $20\cdot10^{11}\cdot\mathrm{unit}$.
 
-For any point in a cell, represent it as a mean of vertices. First freeze
+[BoxInterpolation.lean](../../TruthMines/MetricVoting/GroupScores/BoxInterpolation.lean)
+uses the above mean of grid configurations, called vertices below. First freeze
 $w=w_i$ at the point. In (12), replace $-Q(y)$ by $R(y)$ and
 $C_K(x+\ell)$ by $\widehat C_K(x+\ell)$. These replacements increase the
 bound. All terms are now affine or convex on the cell. In particular
@@ -251,11 +314,14 @@ $$
 
 Since $w$ is affine in sizes, changing the frozen weight to the actual
 vertex weights costs at most the absolute covariance of $w$ and $P$.
-Cauchy–Schwarz and the variance bound by a quarter of the squared range
-(center at the midpoint) give the bound $L_i\,\mathrm{range}(P)/4$.
+[Averages.lean](../../TruthMines/MetricVoting/GroupScores/Averages.lean)
+bounds variance by a quarter of the squared range by centering at the
+midpoint. Applying the nonnegativity of a mean square to rescaled,
+centered variables gives the covariance bound $L_i\,\mathrm{range}(P)/4$.
 
-The following **vertex-local** bounds on the range over the full vertex
-set of the cell allow fast maximization. For a table $f$ let
+[Variations.lean](../../TruthMines/MetricVoting/GroupScores/Variations.lean)
+proves that the following bounds evaluated at **each** vertex control the
+range over **all** vertices in the draw. For a table $f$, let
 $\Delta(f,j)$ be the largest absolute difference from either neighbor,
 clamping indices at the two ends. In the next formulas use mesh indices
 for $q,y,z$. For a nonleader use
@@ -313,6 +379,31 @@ $$
   With a distinguished leader use both orders for the two other groups
   whenever both lie on the same side of it. Add the common $-J(1)$ and
   require the overall maximum to be strictly negative.
+
+This verifies `SizeBox.CornerTests`. Every order induced by an injective key
+occurs among the six permutations. A grid slot has $0\le q_i\le 1-s_i$,
+$0\le\ell_i\le s_i$ and $z_i=1-s_i+\ell_i$. For unmarked groups
+$\ell_i=s_i$. In particular the unmarked formula can omit
+$\lambda-T(1)-Q(1)$ and $J(1)-J(1)$, both zero. Its non-prefix part
+in `optimized` is
+
+$$
+ w_i A(q_i)+(K-w_i)(Q(q_i)+R(q_i+s_i))
+   +L_i(\Delta(A-Q,q_i)+\Delta(R,q_i+s_i))/4 .
+$$
+
+**Padding.** `BoxTests` allows fewer than three labels. Pad the vector
+of lower endpoints by zeros before sorting. Freeze the dummy sizes at
+zero, and restrict the affine weights to the original coordinates,
+retaining their range bounds. The choice `Extra.flat 0` for these shorter
+lists passes `FeeTest` since $h(0)=0$ and the cardinality is below three.
+It can only decrease the tested extra. For a dummy take $q=z=1$,
+$\ell=0$ and leave it unmarked. Inserting it anywhere does not change
+the original prefixes. Its value in (12) is $wA(1)=w\ge0$. Both lifts
+and the covariance correction at this grid point are nonnegative
+additions. Thus dropping the dummy preserves strict negativity.
+The weights of the remaining labels are fixed across all choices of
+order, ranks and leader.
 
 The certificate yields the following counts. Corners are counted with
 multiplicity across boxes, excluding corners of total size greater than one.

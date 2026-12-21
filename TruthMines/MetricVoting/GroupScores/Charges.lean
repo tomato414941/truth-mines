@@ -27,8 +27,6 @@ variable {C : Type} [Fintype C] {P : C → ℕ} {f : Tables} {S : Finset C}
 def Tables.excess (f : Tables) (p : C → ℝ) (P : C → ℕ) (S : Finset C) (w : ℝ) : ℝ :=
   w * f.score p P S - value (-f.J) p P S
 
-theorem cap_pos : 0 < cap := by norm_num [cap]
-
 theorem small_pos {s : ℝ} (hs : 0 < s) : 0 < smallWeight s := by
   unfold smallWeight
   positivity

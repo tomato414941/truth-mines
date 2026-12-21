@@ -1,5 +1,5 @@
 // Integer verifier for the group-score distortion bound.
-// See README.md for the reduction and the identities checked in each pass.
+// See Verification.md for the identities checked in each pass.
 // Build with -fsanitize=undefined -fno-sanitize-recover=all.
 #include <algorithm>
 #include <array>
@@ -7,8 +7,6 @@
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
-#include <iterator>
-#include <set>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -97,81 +95,6 @@ void readScore(std::istream &in) {
     in >> std::ws;
     require(in.eof(), "trailing data");
 }
-// Check vertex integrality. The only possible active rows (up to sign)
-// are listed below. Enumerate all square full-dimension submatrices.
-template <size_t dim> struct Directions {
-    using Vec = array<int, dim>;
-    set<Vec> rows;
-    Vec basis(int i) {
-        Vec v{};
-        v[i] = 1;
-        rows.insert(v);
-        return v;
-    }
-    Vec add(Vec a, Vec b, int sign = 1) {
-        for (size_t i = 0; i < dim; i++)
-            a[i] += sign * b[i];
-        rows.insert(a);
-        return a;
-    }
-    void check() const {
-        // Laplace expansion by the last selected row. minors[mask] uses
-        // exactly the columns in mask and the previously selected rows.
-        using Minors = array<int, 1 << dim>;
-        auto extend = [&](auto &&self, auto pos, int left, const Minors &minors) -> void {
-            if (!left) {
-                require(abs(minors.back()) <= 1, "nonintegral vertex possible");
-                return;
-            }
-            for (; pos != rows.end(); ++pos) {
-                Minors next{};
-                for (int mask = 0; mask < (1 << dim); ++mask) {
-                    if (!minors[mask])
-                        continue;
-                    int sign = 1;
-                    for (int i = dim - 1; i >= 0; i--) {
-                        if (mask & (1 << i))
-                            sign = -sign;
-                        else
-                            next[mask | (1 << i)] += sign * (*pos)[i] * minors[mask];
-                    }
-                }
-                self(self, std::next(pos), left - 1, next);
-            }
-        };
-        extend(extend, rows.begin(), dim, Minors{1});
-    }
-};
-
-void vertices() {
-    Directions<2> first;
-    auto u = first.basis(0), v = first.basis(1);
-    first.add(u, v, -1);
-    first.check();
-    Directions<3> second;
-    auto q = second.basis(0), b = second.basis(1), z = second.basis(2);
-    second.add(second.add(q, b, -1), z);
-    second.add(z, b, -1);
-    second.check();
-    // In a fixed packing order, choose the group with a top segment
-    // (or none). Coordinates are the three residual lengths, top
-    // length, and three bottom ranks. Prefixes include the current term.
-    for (int leader = -1; leader < 3; leader++) {
-        Directions<7> box;
-        auto t = box.basis(3);
-        Directions<7>::Vec prior{}, total{};
-        for (int i = 0; i < 3; i++) {
-            auto r = box.basis(i), q = box.basis(4 + i), s = (i == leader ? box.add(r, t) : r);
-            box.add(q, r);
-            box.add(q, s);
-            box.add(q, prior, -1);
-            prior = box.add(prior, r);
-            total = box.add(total, s);
-        }
-        box.check();
-    }
-}
-
 // Symmetric quadratic polar values for arguments in the same interval.
 // Q(i/N + u/N) has middle Bernstein coefficient Q[i] + X[i].
 i64 qmix(int a, int b) {
@@ -468,7 +391,7 @@ struct Check {
         maximize(a, u - 1, opt, hi, prior, coef);
         maximize(u + 1, b, lo, opt, prior, coef);
     }
-    // Slow audit of the optimization in corner(). Evaluate (12) literally
+    // Slow audit of the optimization in optimized(). Evaluate (12) literally
     // using the corrected interpolation. For each distinct prefix use
     // exhaustive scans through q and all legal top lengths.
     wide direct(const Tri &s, const Cert &c, int mask, wide extra) {
@@ -700,7 +623,6 @@ int main(int argc, char **argv) {
         ifstream score(argv[1]), weights(argv[2]);
         require(score && weights, "cannot open inputs");
         readScore(score);
-        vertices();
         scalar();
         Fees fees = small();
         boxes(weights, fees, exhaustive);

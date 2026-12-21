@@ -18,7 +18,7 @@ sha256 = "da18fbddf78075dcb20f51c6ed1b5cb9c2edd45c587e675dcd1e6863b5dd9460"
 
 [[claims.inputs]]
 path = "verify.cpp"
-sha256 = "46ba687c52ad0a1d457d54a29b3d1a6f845f8c5923c42a88c845a11a17720338"
+sha256 = "d2ecd61eea6ed8f309329412f394d518da01d406670318a9a840ee804c017112"
 
 [[claims.inputs]]
 path = "controls.py"

@@ -5,8 +5,8 @@ public import TruthMines.MetricVoting.GroupScores.Intervals
 /-!
 # Interface to the group-score certificate
 
-The numerical witness and the argument for the continuous inequalities are in
-`certificates/randomized-metric-distortion`. All inputs to the reduction are
+The numerical witness is in `certificates/randomized-metric-distortion`.
+`GridChecks` derives the analytic conditions here. All inputs to the reduction are
 univariate functions, inequalities on real variables, and a test with at most
 three summands. In particular there are no hypotheses about voting rules,
 ballot profiles, fixed points, or metric spaces in `Checks`.
@@ -30,7 +30,8 @@ def Universal (D : ℝ) : Prop :=
       ∀ a : C, ∑ j, p.prob j * (∑ v, d.dist (.inl v) (.inr j)) ≤
         D * ∑ v, d.dist (.inl v) (.inr a)
 
-/-- Rank tables and primitives. Extend functions constantly outside the unit interval. -/
+/-- Rank tables and primitives. Extend the densities constantly and the
+primitives linearly outside the unit interval. -/
 structure Tables where
   L : ℝ
   D : ℝ
@@ -47,6 +48,8 @@ structure Tables where
 
 def cap : ℝ := 5/52
 def smallWeight (s : ℝ) : ℝ := 100*s / (100+891*s)
+
+theorem cap_pos : 0 < cap := by norm_num [cap]
 
 namespace Tables
 variable (f : Tables)

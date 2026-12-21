@@ -1,12 +1,13 @@
 import TruthMines.PPWEigenvalueSumConjecture3D.BrouwerFixedPoint5D
 import TruthMines.MetricVoting.GroupScores.Metric
+import TruthMines.MetricVoting.GroupScores.GridChecks
 
 /-!
 # Group scores for unrestricted randomized metric distortion
 
 This is the kernel-checked reduction. The univariate tables and their
 computational proof are in `certificates/randomized-metric-distortion`.
-`Tables.Checks` lists the entire remaining analytic specification.
+`Tables.GridChecks` specifies the interpolation conventions and grid tests.
 -/
 
 namespace TruthMines.MetricVoting.GroupScores
@@ -28,12 +29,13 @@ private theorem fixed_points (C : Type) [Fintype C] : CubeFP C := by
   ext i
   simpa only [H, e.symm_apply_apply, w] using congrFun hu (e i)
 
-/-- The witness obligations are precisely the functional tests and the upper
+/-- The witness obligations are precisely the grid tests and the upper
 bound on L. All quantification over elections and metrics is in `Universal`. -/
-theorem distortion (f : Tables) (hf : f.Checks) (bound : f.L ≤ 0.562187113365) :
+theorem distortion (f : Tables) {m M : Mesh} {X H : ℝ → ℝ}
+    (hf : f.GridChecks m M X H) (bound : f.L ≤ 0.562187113365) :
     Universal 2.12437422673 := by
   intro C V _ _ _ _ P hp
-  obtain ⟨p, h⟩ := universal_of_checks hf fixed_points C V P hp
+  obtain ⟨p, h⟩ := universal_of_checks hf.checks fixed_points C V P hp
   refine ⟨p, fun d hd a => (h d hd a).trans ?_⟩
   let _ : PseudoMetricSpace (V ⊕ C) := d
   exact mul_le_mul_of_nonneg_right (by linarith) (Finset.sum_nonneg fun _ _ => dist_nonneg)

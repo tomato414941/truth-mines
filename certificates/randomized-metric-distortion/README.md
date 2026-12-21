@@ -38,17 +38,22 @@ separately for each benchmark then gives the metric guarantee. This last step
 builds on the biased metric and potential arguments of Cai et al., §§4–6.
 
 [The Lean theorem](../../TruthMines/MetricVoting/GroupScores/Main.lean)
-`GroupScores.distortion` proves the entire reduction from
-[`Tables.Checks` and the bound on λ](../../TruthMines/MetricVoting/GroupScores/Certificate.lean).
-It uses the repository's [Brouwer theorem](../../TruthMines/PPWEigenvalueSumConjecture3D/BrouwerFixedPoint5D.lean).
-The proof below describes that reduction.
+`GroupScores.distortion` derives the claim from the bound on $\lambda$
+and the [grid certificate specification](../../TruthMines/MetricVoting/GroupScores/GridChecks.lean).
+The proof covers the passage to real sizes and ranks, the
+[analytic inequalities](../../TruthMines/MetricVoting/GroupScores/Certificate.lean),
+lottery existence using the repository's
+[Brouwer theorem](../../TruthMines/PPWEigenvalueSumConjecture3D/BrouwerFixedPoint5D.lean),
+and the metric guarantee. The argument below starts with the analytic
+inequalities.
 
-[Verification details](Verification.md) give the remaining mathematical
-argument from finite tests to the continuous hypotheses. The
-[independent integer verifier](verify.cpp) checks the finite tests on
-[score.txt](score.txt) and [weights.txt](weights.txt). This part is an
-external computational proof. The search procedure and its floating-point
-computations play no part in verification.
+The [independent integer verifier](verify.cpp) checks the finite tests on
+[score.txt](score.txt) and [weights.txt](weights.txt).
+[Verification details](Verification.md) match its computations to the
+grid specification and explain the interpolation proof. This is a hybrid
+proof. The numerical witness, integer enumeration and its correspondence
+to the specification are outside the Lean kernel. The search procedure
+and its floating-point computations play no part in verification.
 
 To reproduce the positive check and the two rejection tests from the repository root, run
 
