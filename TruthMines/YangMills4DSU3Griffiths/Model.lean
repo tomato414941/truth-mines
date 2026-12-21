@@ -190,7 +190,7 @@ theorem abs_re_trace_le_three_of_su3 (g : SU3) : |g.1.trace.re| ≤ 3 := by
     calc
       ‖∑ i : Fin 3, g.1 i i‖ ≤ ∑ i : Fin 3, ‖g.1 i i‖ := norm_sum_le _ _
       _ ≤ ∑ _i : Fin 3, (1 : ℝ) :=
-          Finset.sum_le_sum fun i _ => entry_norm_le_one_of_mem_unitaryGroup hU i i
+          Finset.sum_le_sum fun i _ => entry_norm_bound_of_unitary hU i i
       _ = 3 := by norm_num
   exact (Complex.abs_re_le_norm g.1.trace).trans hnorm
 

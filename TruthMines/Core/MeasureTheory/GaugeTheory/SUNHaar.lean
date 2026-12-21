@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.CStarAlgebra.Matrix
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.MeasureTheory.Measure.Haar.Basic
@@ -11,8 +12,7 @@ public import TruthMines.Core.LinearAlgebra.Unitary
 # Compact `SU(N)` Bi-Invariant Probability Haar Measure
 
 Compactness, topological group structure, and normalized bi-invariant Borel probability Haar
-measure `sunHaar N` on `SUN N := Matrix.specialUnitaryGroup (Fin N) ℂ`. The group and measure
-are the existing periodic Wilson lattice construction, now shared with the SU(3) Griffiths model.
+measure `sunHaar N` on `SUN N := Matrix.specialUnitaryGroup (Fin N) ℂ`.
 -/
 
 @[expose] public section
@@ -41,15 +41,6 @@ private theorem continuous_matrix_det_complex (N : ℕ) :
     Continuous (fun A : Matrix (Fin N) (Fin N) ℂ => A.det) :=
   continuous_id.matrix_det
 
-theorem entry_norm_le_one_of_mem_unitaryGroup {N : ℕ}
-    {U : Matrix (Fin N) (Fin N) ℂ} (hU : U ∈ Matrix.unitaryGroup (Fin N) ℂ) (i j : Fin N) :
-    ‖U i j‖ ≤ 1 := by
-  have hrow := TruthMines.Core.unitary_row_normSq_sum hU i
-  have hle : ‖U i j‖ ^ 2 ≤ 1 := by
-    rw [← hrow]
-    exact Finset.single_le_sum (fun k _ => sq_nonneg ‖U i k‖) (Finset.mem_univ j)
-  nlinarith [norm_nonneg (U i j)]
-
 instance instCompactSpaceSUN (N : ℕ) : CompactSpace (SUN N) := by
   have hclosed : IsClosed (Matrix.specialUnitaryGroup (Fin N) ℂ :
       Set (Matrix (Fin N) (Fin N) ℂ)) := by
@@ -72,7 +63,7 @@ instance instCompactSpaceSUN (N : ℕ) : CompactSpace (SUN N) := by
   have hsub : (Matrix.specialUnitaryGroup (Fin N) ℂ : Set (Matrix (Fin N) (Fin N) ℂ)) ⊆ box := by
     intro A hA i _ j _
     rw [Metric.mem_closedBall, dist_zero_right]
-    exact entry_norm_le_one_of_mem_unitaryGroup
+    exact entry_norm_bound_of_unitary
       ((Matrix.mem_specialUnitaryGroup_iff.mp hA).1) i j
   exact isCompact_iff_compactSpace.mp (hbox.of_isClosed_subset hclosed hsub)
 
@@ -103,12 +94,6 @@ instance instSecondCountableMatrixComplex (N : ℕ) :
 
 instance instSecondCountableSUN (N : ℕ) : SecondCountableTopology (SUN N) :=
   TopologicalSpace.Subtype.secondCountableTopology _
-
-instance instMeasurableMul₂SUN (N : ℕ) : MeasurableMul₂ (SUN N) :=
-  ⟨continuous_mul.measurable⟩
-
-instance instMeasurableInvSUN (N : ℕ) : MeasurableInv (SUN N) :=
-  ⟨continuous_inv.measurable⟩
 
 /-- The full compact group `SU(N)` as a `PositiveCompacts` normalization set. -/
 noncomputable def sunUniv (N : ℕ) : TopologicalSpace.PositiveCompacts (SUN N) where

@@ -1011,7 +1011,7 @@ theorem abs_crossEntryFn_le_one {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L
     |crossEntryFn heven hM2 α uP| ≤ 1 := by
   unfold crossEntryFn
   exact le_trans (abs_cPart_le_norm _ _)
-    (entry_norm_le_one_of_mem_unitaryGroup
+    (entry_norm_bound_of_unitary
       ((Matrix.mem_specialUnitaryGroup_iff.mp (uP (crossPosLink heven hM2 α.1)).2).1) _ _)
 
 private theorem plaquetteHolonomy_pairLinkCfg_pos_eq {N : ℕ}

@@ -3,8 +3,9 @@
 [`SUNHaar.lean`](SUNHaar.lean) is the existing compact `SU(N)` group and
 normalized bi-invariant probability Haar construction from the 4D
 plaquette-correlation formalization. It uses Mathlib's
-`Matrix.specialUnitaryGroup`, the existing Core matrix unitary estimate,
-and `Measure.haarMeasure` normalized on the whole group.
+`Matrix.specialUnitaryGroup`, `entry_norm_bound_of_unitary`, and
+`Measure.haarMeasure` normalized on the whole group. The standard Mathlib
+Borel instances supply measurability of multiplication and inversion.
 
 Both the periodic 4D plaquette-correlation and the `SU(3)` Griffiths
 packages use this same implementation. The latter takes

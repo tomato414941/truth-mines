@@ -115,7 +115,7 @@ theorem re_trace_le_dim_of_mem_unitaryGroup {N : ℕ}
   have h1 : (N : ℝ) = ∑ _i : Fin N, (1 : ℝ) := by simp
   rw [h1]
   refine Finset.sum_le_sum fun i _ => ?_
-  exact (Complex.re_le_norm (W i i)).trans (entry_norm_le_one_of_mem_unitaryGroup hW i i)
+  exact (Complex.re_le_norm (W i i)).trans (entry_norm_bound_of_unitary hW i i)
 
 theorem abs_re_trace_le_dim_of_mem_unitaryGroup {N : ℕ}
     {W : Matrix (Fin N) (Fin N) ℂ} (hW : W ∈ Matrix.unitaryGroup (Fin N) ℂ) :
@@ -125,7 +125,7 @@ theorem abs_re_trace_le_dim_of_mem_unitaryGroup {N : ℕ}
     calc
       ‖∑ i : Fin N, W i i‖ ≤ ∑ i : Fin N, ‖W i i‖ := norm_sum_le _ _
       _ ≤ ∑ _i : Fin N, (1 : ℝ) :=
-          Finset.sum_le_sum fun i _ => entry_norm_le_one_of_mem_unitaryGroup hW i i
+          Finset.sum_le_sum fun i _ => entry_norm_bound_of_unitary hW i i
       _ = (N : ℝ) := by simp
   exact (Complex.abs_re_le_norm W.trace).trans hnorm
 
