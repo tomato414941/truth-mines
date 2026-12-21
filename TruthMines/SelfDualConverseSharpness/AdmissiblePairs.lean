@@ -165,23 +165,6 @@ theorem SmoothChar.mapEquiv_apply_map {M₁ M₂ : IntermediateField ℚ_[p] (Qp
   apply Units.ext
   exact σ.symm_apply_apply (u : M₁)
 
-theorem SmoothChar.mapEquiv_refl {M : IntermediateField ℚ_[p] (Qpbar p)}
-    [FiniteDimensional ℚ_[p] M] (θ : SmoothChar M) :
-    θ.mapEquiv (AlgEquiv.refl : M ≃ₐ[ℚ_[p]] M) = θ :=
-  SmoothChar.ext (MonoidHom.ext fun _ => rfl)
-
-theorem SmoothChar.mapEquiv_trans {M₁ M₂ M₃ : IntermediateField ℚ_[p] (Qpbar p)}
-    [FiniteDimensional ℚ_[p] M₁] [FiniteDimensional ℚ_[p] M₂] [FiniteDimensional ℚ_[p] M₃]
-    (σ₁ : M₁ ≃ₐ[ℚ_[p]] M₂) (σ₂ : M₂ ≃ₐ[ℚ_[p]] M₃) (θ : SmoothChar M₁) :
-    (θ.mapEquiv σ₁).mapEquiv σ₂ = θ.mapEquiv (σ₁.trans σ₂) :=
-  SmoothChar.ext (MonoidHom.ext fun _ => rfl)
-
-theorem SmoothChar.mapEquiv_inv {M₁ M₂ : IntermediateField ℚ_[p] (Qpbar p)}
-    [FiniteDimensional ℚ_[p] M₁] [FiniteDimensional ℚ_[p] M₂]
-    (σ : M₁ ≃ₐ[ℚ_[p]] M₂) (θ : SmoothChar M₁) :
-    (θ⁻¹).mapEquiv σ = (θ.mapEquiv σ)⁻¹ :=
-  SmoothChar.ext (MonoidHom.ext fun _ => rfl)
-
 theorem RepresentsAtIntDepth.mapEquiv {M₁ M₂ : IntermediateField ℚ_[p] (Qpbar p)}
     [FiniteDimensional ℚ_[p] M₁] [FiniteDimensional ℚ_[p] M₂]
     (σ : M₁ ≃ₐ[ℚ_[p]] M₂) {ψ₁ : AddChar M₁ ℂ} {ψ₂ : AddChar M₂ ℂ}

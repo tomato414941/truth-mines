@@ -17,10 +17,12 @@ For a finite extension `M / ℚ_p` inside `Qpbar p` equipped with a level-one ad
    transform `fourierTransform M ψ`, and the Fourier inversion theorem
    `fourierTransform M ψ (fourierTransform M ψ Φ) z = Φ (-z)`.
 3. Smooth multiplicative quasi-characters `SmoothChar M`, Tate local zeta integrals
-   `tateZeta M X Φ θ` (`X = q_M^{-s}`), Tate's Local Functional Equation
+   `tateZeta M X Φ θ` (`X = q_M^{-s}`), and for ramified smooth characters (`θ.IsRamified`, which
+   automatically holds on every compositum factor of positive depth): Tate's Local Functional
+   Equation
    `tateZeta M ((resCard M : ℂ)⁻¹ * X⁻¹) (fourierTransform M ψ Φ) θ⁻¹ =
       tateGammaX M ψ X θ * tateZeta M X Φ θ`,
-   Tate's doubling identity, local reciprocity
+   local reciprocity
    `tateGammaX M ψ X θ * tateGammaX M ψ ((resCard M : ℂ)⁻¹ * X⁻¹) θ⁻¹ = θ(-1)` (hence
    non-vanishing `tateGammaX M ψ X θ ≠ 0`), and Moy's positive-depth Gauss-sum formula and
    ratio formula (`[AS26, Proposition 2.4 and Corollary 2.5]`).
@@ -608,14 +610,6 @@ theorem haarIntegral_const_mul (c : ℂ) {Φ : M → ℂ}
   rw [hsum]
   ring
 
-theorem haarIntegral_sub {Φ Ψ : M → ℂ}
-    (hΦ : IsBruhatSchwartz M Φ) (hΨ : IsBruhatSchwartz M Ψ) :
-    haarIntegral M (fun x => Φ x - Ψ x) = haarIntegral M Φ - haarIntegral M Ψ := by
-  have heq : (fun x => Φ x - Ψ x) = (fun x => Φ x + (-1 : ℂ) * Ψ x) := by
-    ext x; ring
-  rw [heq, haarIntegral_add M hΦ (hΨ.const_mul M (-1)), haarIntegral_const_mul M (-1) hΨ]
-  ring
-
 theorem haarIntegral_sum {ι : Type*} (s : Finset ι) (f : ι → M → ℂ)
     (hf : ∀ i ∈ s, IsBruhatSchwartz M (f i)) :
     (IsBruhatSchwartz M fun x => ∑ i ∈ s, f i x) ∧
@@ -794,10 +788,6 @@ theorem haarIntegral_mul_left {Φ : M → ℂ} (hΦ : IsBruhatSchwartz M Φ) (c 
 def indCoset (x₀ : M) (k : ℤ) (x : M) : ℂ :=
   open Classical in
   if x - x₀ ∈ idealPow M k then 1 else 0
-
-theorem indCoset_zero_apply (k : ℤ) (x : M) :
-    indCoset M 0 k x = (open Classical in if x ∈ idealPow M k then 1 else 0) := by
-  simp [indCoset]
 
 theorem isAdaptedWindow_indCoset_zero (k : ℤ) :
     IsAdaptedWindow M (indCoset M 0 k) k k := by
@@ -2060,15 +2050,6 @@ theorem tate_functional_equation {ψ : AddChar M ℂ} (hψ : IsLevelOneChar M ψ
       tateZeta M X (fun x => windowEval M Φ₀ hAdaptN q * indCoset M (u_q : M) N x) θ
   rw [tateZeta_const_mul M (windowEval M Φ₀ hAdaptN q) (isBruhatSchwartz_indCoset M (u_q : M) N)
     hram]
-  ring
-
-/-- **Tate's Doubling Identity** on `C_c^∞(M, ℂ)`. -/
-theorem tate_doubling {ψ : AddChar M ℂ} (hψ : IsLevelOneChar M ψ)
-    (X : ℂˣ) {θ : SmoothChar M} (hram : θ.IsRamified)
-    {Φ Ψ : M → ℂ} (hΦ : IsBruhatSchwartz M Φ) (hΨ : IsBruhatSchwartz M Ψ) :
-    tateZeta M X Φ θ * tateZeta M (dualX M X) (fourierTransform M ψ Ψ) (θ⁻¹) =
-      tateZeta M X Ψ θ * tateZeta M (dualX M X) (fourierTransform M ψ Φ) (θ⁻¹) := by
-  rw [tate_functional_equation M hψ X hram hΨ, tate_functional_equation M hψ X hram hΦ]
   ring
 
 /-- **Tate Local Reciprocity**: `γ_ram(X, θ, ψ) * γ_ram((q_M X)⁻¹, θ⁻¹, ψ) = θ(-1)`. -/

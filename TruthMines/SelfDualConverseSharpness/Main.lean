@@ -54,6 +54,11 @@ theorem adrian_stevens_conjecture_3_10_refuted_and_sharp
     {ψF : AddChar F ℂ} (hψF : IsLevelOneChar F ψF)
     (par : SelfDualParity) :
     ∃ P₁ P₂ : AdmissiblePair F (2 * N),
+      P₁.E = P₂.E ∧
+      ramIdxRel P₁.hFE = N ∧
+      resDegRel P₁.hFE = 2 ∧
+      (∃ β : P₁.Eˣ, RepresentsAtIntDepth P₁.E (traceAddChar P₁.hFE ψF) P₁.χ 1 β) ∧
+      (∃ β : P₂.Eˣ, RepresentsAtIntDepth P₂.E (traceAddChar P₂.hFE ψF) P₂.χ 1 β) ∧
       P₁.IsSelfDualOfParity par ∧
       P₂.IsSelfDualOfParity par ∧
       ¬ IsConjugatePair P₁ P₂ ∧
@@ -67,6 +72,9 @@ theorem adrian_stevens_conjecture_3_10_refuted_and_sharp
           twistedGammaFactor P₁.hFE P₁.χ hFK η ψF s =
             twistedGammaFactor P₂.hFE P₂.χ hFK η ψF s) ∧
       (∃ Q : AdmissiblePair F N,
+        ramIdxRel Q.hFE = N ∧
+        resDegRel Q.hFE = 1 ∧
+        (∃ α : Q.Eˣ, RepresentsAtIntDepth Q.E (traceAddChar Q.hFE ψF) Q.χ 1 α) ∧
         ∀ s : ℂ,
           twistedGammaFactor P₁.hFE P₁.χ Q.hFE Q.χ ψF s ≠
             twistedGammaFactor P₂.hFE P₂.χ Q.hFE Q.χ ψF s) :=
@@ -97,9 +105,9 @@ theorem adrian_stevens_counterexample_Qp5_GL6 (par : SelfDualParity) :
   have : Fact (Nat.Prime 5) := ⟨by decide⟩
   let F : IntermediateField ℚ_[5] (Qpbar 5) := ⊥
   obtain ⟨ψF, hψF⟩ := exists_levelOneChar F
-  obtain ⟨P₁, P₂, hsd₁, hsd₂, hnc, _, hγ, hsep⟩ :=
+  obtain ⟨P₁, P₂, _, _, _, _, _, hsd₁, hsd₂, hnc, _, hγ, ⟨Q, _, _, _, hsep⟩⟩ :=
     adrian_stevens_conjecture_3_10_refuted_and_sharp
       (p := 5) (N := 3) le_rfl ⟨1, rfl⟩ (by omega) F hψF par
-  exact ⟨ψF, hψF, P₁, P₂, hsd₁, hsd₂, hnc, hγ, hsep⟩
+  exact ⟨ψF, hψF, P₁, P₂, hsd₁, hsd₂, hnc, hγ, ⟨Q, hsep⟩⟩
 
 end TruthMines.SelfDualConverseSharpness

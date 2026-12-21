@@ -17,10 +17,9 @@ For a finite extension `F` of `ℚ_[p]` inside `Qpbar p`, this module develops:
 2. Relative residue degree `resDegRel`, relative ramification index `ramIdxRel`, the fundamental
    identity `ramIdxRel hFM * resDegRel hFM = finrank F M` together with Galois inertia-index
    agreement, and `IsTamelyRamified`.
-3. `F`-normalized fractional-ideal and unit-group filtrations `fracIdeal`, `fracIdealPlus`,
-   `unitGroup0`, `unitFiltration`, `unitFiltrationPlus` matching Adrian–Stevens
-   (*Adv. Math.* **502** (2026), §2, p. 7), including Galois equivariance and norm/trace
-   compatibility.
+3. `F`-normalized unit-group filtrations `unitGroup0`, `proPUnits`, and `unitFiltrationPlus`
+   matching Adrian–Stevens (*Adv. Math.* **502** (2026), §2, p. 7), including Galois equivariance
+   and norm/trace compatibility.
 4. The Teichmüller prime-to-`p` root-of-unity subgroup `teichmullerSubgroup M ≃* (res M)ˣ` and
    unique multiplicative splitting `Mˣ = ⟨unifUnit M⟩ × teichmullerSubgroup M × U_M^{0+}`.
 5. Unconditional existence of level-one additive characters `IsLevelOneChar F ψ_F` and preservation
@@ -95,18 +94,6 @@ theorem unifNorm_ne_zero : unifNorm M ≠ 0 :=
 
 theorem one_lt_inv_unifNorm : 1 < (unifNorm M)⁻¹ :=
   (one_lt_inv₀ (unifNorm_pos M)).mpr (unifNorm_lt_one M)
-
-theorem norm_eq_unifNorm_of_irreducible {π : integers M} (hπ : Irreducible π) :
-    ‖(π : M)‖ = unifNorm M := by
-  have h1 : Ideal.span {π} = Ideal.span {unifInt M} := by
-    rw [← (IsDiscreteValuationRing.irreducible_iff_uniformizer π).mp hπ,
-      maximalIdeal_eq_span_unifInt M]
-  have hd1 : unifInt M ∣ π := Ideal.mem_span_singleton.mp (h1 ▸ Ideal.mem_span_singleton_self π)
-  have hd2 : π ∣ unifInt M :=
-    Ideal.mem_span_singleton.mp (h1.symm ▸ Ideal.mem_span_singleton_self (unifInt M))
-  have hle1 : ‖(π : M)‖ ≤ unifNorm M := dvd_iff_norm_le.mp hd1
-  have hle2 : unifNorm M ≤ ‖(π : M)‖ := dvd_iff_norm_le.mp hd2
-  exact le_antisymm hle1 hle2
 
 theorem exists_unit_mul_unif_zpow (x : Mˣ) :
     ∃ (n : ℤ) (u : (integers M)ˣ),
@@ -609,20 +596,6 @@ theorem localResCard_eq_pow_resDegRel {F M : IntermediateField ℚ_[p] (Qpbar p)
 def IsTamelyRamified {F M : IntermediateField ℚ_[p] (Qpbar p)} (hFM : F ≤ M) : Prop :=
   ¬ p ∣ ramIdxRel hFM
 
-theorem isTamelyRamified_of_finrank_lt {F M : IntermediateField ℚ_[p] (Qpbar p)}
-    [FiniteDimensional ℚ_[p] F] [FiniteDimensional ℚ_[p] M] (hFM : F ≤ M)
-    (hlt :
-      let _ := inclusionAlgebra hFM
-      Module.finrank F M < p) :
-    IsTamelyRamified hFM := by
-  let _ := inclusionAlgebra hFM
-  intro hdvd
-  have hle : ramIdxRel hFM ≤ Module.finrank F M := by
-    rw [← ramIdxRel_mul_resDegRel hFM]
-    exact Nat.le_mul_of_pos_right _ (resDegRel_pos hFM)
-  have := Nat.le_of_dvd (ramIdxRel_pos hFM) hdvd
-  omega
-
 theorem isTamelyRamified_trans {F L M : IntermediateField ℚ_[p] (Qpbar p)}
     (hFL : F ≤ L) (hLM : L ≤ M)
     (h1 : IsTamelyRamified hFL) (h2 : IsTamelyRamified hLM) :
@@ -633,44 +606,12 @@ theorem isTamelyRamified_trans {F L M : IntermediateField ℚ_[p] (Qpbar p)}
 
 end Ramification
 
-/-! ### 3. `F`-normalized fractional-ideal and unit-group filtrations -/
+/-! ### 3. `F`-normalized unit-group filtrations -/
 
 section Filtrations
 
 variable (F : IntermediateField ℚ_[p] (Qpbar p)) [FiniteDimensional ℚ_[p] F]
 variable (M : IntermediateField ℚ_[p] (Qpbar p))
-
-/-- `F`-normalized fractional ideal `𝒫_M^r = { x ∈ M : ‖x‖ ≤ (unifNorm F)^r }`. -/
-def fracIdeal (r : ℝ) : AddSubgroup M where
-  carrier := { x : M | ‖x‖ ≤ unifNorm F ^ r }
-  zero_mem' := by
-    change ‖(0 : M)‖ ≤ unifNorm F ^ r
-    rw [norm_zero]
-    exact Real.rpow_nonneg (unifNorm_pos F).le r
-  add_mem' {x y} hx hy := (IsUltrametricDist.norm_add_le_max x y).trans (max_le hx hy)
-  neg_mem' {x} hx := by
-    change ‖-x‖ ≤ unifNorm F ^ r
-    rwa [norm_neg]
-
-/-- `F`-normalized strict fractional ideal `𝒫_M^{r+} = { x ∈ M : ‖x‖ < (unifNorm F)^r }`. -/
-def fracIdealPlus (r : ℝ) : AddSubgroup M where
-  carrier := { x : M | ‖x‖ < unifNorm F ^ r }
-  zero_mem' := by
-    change ‖(0 : M)‖ < unifNorm F ^ r
-    rw [norm_zero]
-    exact Real.rpow_pos_of_pos (unifNorm_pos F) r
-  add_mem' {x y} hx hy := (IsUltrametricDist.norm_add_le_max x y).trans_lt (max_lt hx hy)
-  neg_mem' {x} hx := by
-    change ‖-x‖ < unifNorm F ^ r
-    rwa [norm_neg]
-
-@[simp]
-theorem mem_fracIdeal_iff {r : ℝ} {x : M} :
-    x ∈ fracIdeal F M r ↔ ‖x‖ ≤ unifNorm F ^ r := Iff.rfl
-
-@[simp]
-theorem mem_fracIdealPlus_iff {r : ℝ} {x : M} :
-    x ∈ fracIdealPlus F M r ↔ ‖x‖ < unifNorm F ^ r := Iff.rfl
 
 omit [FiniteDimensional ℚ_[p] F] in
 theorem norm_one_of_norm_sub_one_lt {K : Type*} [NormedField K] [IsUltrametricDist K]
@@ -711,31 +652,6 @@ def proPUnits : Subgroup Mˣ where
     rw [hsplit, norm_neg, norm_mul, Units.val_inv_eq_inv_val, norm_inv, hnu, inv_one, mul_one]
     exact hu
 
-/-- `F`-normalized unit filtration `U_M^r = 1 + 𝒫_M^r` (`r > 0`). -/
-def unitFiltration (r : ℝ) (hr : 0 < r) : Subgroup Mˣ where
-  carrier := { u : Mˣ | ‖(u : M) - 1‖ ≤ unifNorm F ^ r }
-  one_mem' := by
-    change ‖((1 : Mˣ) : M) - 1‖ ≤ unifNorm F ^ r
-    simp [Real.rpow_nonneg (unifNorm_pos F).le r]
-  mul_mem' {u v} hu hv := by
-    change ‖((u * v : Mˣ) : M) - 1‖ ≤ unifNorm F ^ r
-    have hlt1 : unifNorm F ^ r < 1 := Real.rpow_lt_one (unifNorm_pos F).le (unifNorm_lt_one F) hr
-    have hnv : ‖(v : M)‖ = 1 := norm_one_of_norm_sub_one_lt (lt_of_le_of_lt hv hlt1)
-    have hsplit : ((u * v : Mˣ) : M) - 1 = ((u : M) - 1) * (v : M) + ((v : M) - 1) := by
-      rw [Units.val_mul]; ring
-    rw [hsplit]
-    refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ hv)
-    rw [norm_mul, hnv, mul_one]
-    exact hu
-  inv_mem' {u} hu := by
-    change ‖((u⁻¹ : Mˣ) : M) - 1‖ ≤ unifNorm F ^ r
-    have hlt1 : unifNorm F ^ r < 1 := Real.rpow_lt_one (unifNorm_pos F).le (unifNorm_lt_one F) hr
-    have hnu : ‖(u : M)‖ = 1 := norm_one_of_norm_sub_one_lt (lt_of_le_of_lt hu hlt1)
-    have hsplit : ((u⁻¹ : Mˣ) : M) - 1 = -(((u : M) - 1) * ((u⁻¹ : Mˣ) : M)) := by
-      rw [Units.val_inv_eq_inv_val, sub_mul, mul_inv_cancel₀ u.ne_zero, one_mul, neg_sub]
-    rw [hsplit, norm_neg, norm_mul, Units.val_inv_eq_inv_val, norm_inv, hnu, inv_one, mul_one]
-    exact hu
-
 /-- `F`-normalized strict unit filtration `U_M^{r+} = 1 + 𝒫_M^{r+}` (`r ≥ 0`). -/
 def unitFiltrationPlus (r : ℝ) (hr : 0 ≤ r) : Subgroup Mˣ where
   carrier := { u : Mˣ | ‖(u : M) - 1‖ < unifNorm F ^ r }
@@ -768,10 +684,6 @@ theorem mem_unitGroup0_iff {u : Mˣ} : u ∈ unitGroup0 M ↔ ‖(u : M)‖ = 1 
 
 @[simp]
 theorem mem_proPUnits_iff {u : Mˣ} : u ∈ proPUnits M ↔ ‖(u : M) - 1‖ < 1 := Iff.rfl
-
-@[simp]
-theorem mem_unitFiltration_iff {r : ℝ} (hr : 0 < r) {u : Mˣ} :
-    u ∈ unitFiltration F M r hr ↔ ‖(u : M) - 1‖ ≤ unifNorm F ^ r := Iff.rfl
 
 @[simp]
 theorem mem_unitFiltrationPlus_iff {r : ℝ} (hr : 0 ≤ r) {u : Mˣ} :
@@ -872,22 +784,6 @@ theorem norm_algebraNorm_one_add_approx {K L : IntermediateField ℚ_[p] (Qpbar 
   · rw [← norm_algebraMap' (Qpbar p) (Algebra.norm K (1 + y) - (1 + Algebra.trace K L y)),
       RingHom.map_sub, RingHom.map_add, RingHom.map_one, hnorm_emb, htr_emb]
     exact hbd.2.2
-
-theorem norm_map_mem_unitFiltration {K L : IntermediateField ℚ_[p] (Qpbar p)}
-    [FiniteDimensional ℚ_[p] K] [FiniteDimensional ℚ_[p] L] (hKL : K ≤ L)
-    {r : ℝ} (hr : 0 < r) {u : Lˣ} (hu : u ∈ unitFiltration F L r hr) :
-    let _ := inclusionAlgebra hKL
-    Units.map (Algebra.norm K (S := L)) u ∈ unitFiltration F K r hr := by
-  dsimp only
-  let _ := inclusionAlgebra hKL
-  rw [mem_unitFiltration_iff] at hu ⊢
-  have hle1 : unifNorm F ^ r ≤ 1 :=
-    Real.rpow_le_one (unifNorm_pos F).le (unifNorm_lt_one F).le hr.le
-  have hy : (u : L) = 1 + ((u : L) - 1) := by ring
-  have h1 := (norm_algebraNorm_one_add_approx hKL ((u : L) - 1) (hu.trans hle1)).1
-  have hval : ((Units.map (Algebra.norm K (S := L)) u : Kˣ) : K) = Algebra.norm K (u : L) := rfl
-  rw [hval, hy]
-  exact h1.trans hu
 
 theorem norm_map_mem_unitFiltrationPlus {K L : IntermediateField ℚ_[p] (Qpbar p)}
     [FiniteDimensional ℚ_[p] K] [FiniteDimensional ℚ_[p] L] (hKL : K ≤ L)
