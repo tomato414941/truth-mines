@@ -12,6 +12,11 @@ bounded problems. Every clocked stack program has such a reduction. BPP
 with an NP oracle uses the program semantics directly. The extra family
 of coherent machines may be any countable list with polynomial bounds on
 the query count and query lengths.
+
+The class names below use the complete-language presentations and closure
+operations on binary languages. Their identification with ordinary machine
+classes, including the choice of a uniform circuit list, is a paper argument
+in boolean-oracle/Details.md.
 -/
 
 @[expose] public section
@@ -31,6 +36,7 @@ def BPPNP (A : Table) : Family := {X | ∃ (z : Key) (d : ℕ), ∀ x,
 parameters. All classes share the same direct oracle. -/
 structure World (A : Table) : Prop where
   valid : Valid (tagged universal) A
+  binaryAccess : ∀ p : Point, A p = true ↔ ∃ x, address x = some p ∧ readBit A x = true
   certificates : ∀ x, K A x = true ↔ ∃ w : Key, w.1 ≤ x.1 ∧ cert A x w
   machines : ∀ z d, (fun x ↦ nondet z x (duration d x.1) A) ∈ NP A
   maps : ∀ z d, (fun x ↦ K A (output z x (duration d x.1))) ∈ NP A
@@ -58,7 +64,7 @@ lemma make_world (h : Separation seeds universal (experiments M) δ A) (hd : 1/3
     exact hd.trans_lt hg
   have hu := difference_UP h.valid
   obtain ⟨hb,hdp,hco,_⟩ := h.collapse
-  refine ⟨⟨h.valid,cert_iff h.valid,nondet_in A,?_,?_,⟨hb,hdp,hco,hu⟩,h.strict,
+  refine ⟨⟨h.valid,h.valid.recover,cert_iff h.valid,nondet_in A,?_,?_,⟨hb,hdp,hco,hu⟩,h.strict,
     ⟨h.positive,h.outside⟩,projections h.valid,hr,?_⟩,fun i m ↦ ?_⟩
   · intro z d
     refine ⟨.basic (Nat.pair 0 (index z d)),fun x ↦ ?_⟩
@@ -96,12 +102,6 @@ lemma with_circuits {C : ℕ → CircuitFamily}
 theorem quantum_world (C : ℕ → CircuitFamily) : ∃ A, World A ∧ HardFor A C (5/12) := by
   obtain ⟨A,h⟩ := separation seeds universal (experiments fun i ↦ (C i).observer)
   exact ⟨A,with_circuits h (by norm_num)⟩
-
-theorem recursive_world (C : ℕ → CircuitFamily) (E : Tests (tagged universal)
-    (together seeds universal (experiments fun i ↦ (C i).observer))) :
-    ∃ A, RecursiveTable A ∧ World A ∧ HardFor A C (1/3) := by
-  obtain ⟨A,hr,h⟩ := recursive_separation E
-  exact ⟨A,hr,with_circuits h le_rfl⟩
 
 end
 end TruthMines.BooleanOracle.Oracle.Stack

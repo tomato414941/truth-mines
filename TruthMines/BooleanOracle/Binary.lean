@@ -2,7 +2,6 @@
 module
 
 public import TruthMines.BooleanOracle.Tally
-public import TruthMines.BooleanOracle.Payload
 
 /-!
 # Ordinary binary membership queries
@@ -16,6 +15,41 @@ raw lengths are 2n+1 with n positive. Malformed inputs have answer false.
 namespace TruthMines.BooleanOracle.Oracle
 open Switch
 noncomputable section
+
+def digit (b : Bool) : ℕ := if b then 1 else 0
+
+def binary : {n : ℕ} → Cube (Fin n) → ℕ
+  | 0, _ => 0
+  | _+1, x => digit (x 0) + 2 * binary (fun j ↦ x j.succ)
+
+lemma digit_inj : Function.Injective digit := by
+  intro b c
+  cases b <;> cases c <;> simp [digit]
+
+lemma binary_inj {n : ℕ} : Function.Injective (@binary n) := by
+  induction n with
+  | zero =>
+    intro x y _
+    funext j
+    exact Fin.elim0 j
+  | succ n ih =>
+    intro x y he
+    rw [binary,binary] at he
+    have hh : digit (x 0) = digit (y 0) ∧
+        binary (fun j : Fin n ↦ x j.succ) = binary (fun j : Fin n ↦ y j.succ) := by
+      cases h1 : x 0 <;> cases h2 : y 0 <;> simp [h1,h2,digit] at he ⊢ <;> omega
+    have ht := ih hh.2
+    funext j
+    exact Fin.cases (digit_inj hh.1) (fun l ↦ congrFun ht l) j
+
+lemma binary_lt {n : ℕ} (x : Cube (Fin n)) : binary x < 2^n := by
+  induction n with
+  | zero => simp [binary]
+  | succ n ih =>
+    rw [binary,pow_succ]
+    have hh := ih (fun i ↦ x i.succ)
+    have hl : digit (x 0) ≤ 1 := by cases h : x 0 <;> simp [digit]
+    omega
 
 abbrev Block (n : ℕ) := Cube (Fin n)
 

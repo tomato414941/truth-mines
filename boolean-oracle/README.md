@@ -1,8 +1,10 @@
 # The Boolean hierarchy oracle problem
 
-The [manuscript](Proof.md) gives a proposed solution to [Fortnow, Problem 5.4](https://lance.fortnow.com/papers/files/open-oracle-survey.pdf). It constructs a recursive oracle with a finite Boolean hierarchy equal to DP and strictly below PH. The construction gives stronger uniform separations and uses two slots with independent locations. See the [supplement](Details.md) for the precise program model and a direct proof of the needed approximation bound.
+The [manuscript](Proof.md) gives a proposed solution to [Fortnow, Problem 5.4](https://lance.fortnow.com/papers/files/open-oracle-survey.pdf). It proves that there exists an oracle with a finite Boolean hierarchy equal to DP and strictly below PH. The construction gives stronger uniform separations and uses two slots with independent locations. See the [supplement](Details.md) for the precise program model and a direct proof of the needed approximation bound.
 
 ## Machine verification
+
+The entry point [World.lean](../TruthMines/BooleanOracle/World.lean) proves `Stack.world` without hypotheses. Its conclusion includes a single table, recovery from ordinary binary membership queries, the collapse, a strict separation witnessed by a tally language and a lower bound against every clocked randomized program. The construction uses choice. We make no claim about the computability of the table.
 
 The Lean proof is organized as follows.
 
@@ -46,14 +48,6 @@ The following modules give a direct proof for the networks needed here. The fini
 * [Wiring](../TruthMines/BooleanOracle/Wiring.lean) proves that bounded direct and inner queries, including reads inside an inner query, give the same answers after translation. [Stage](../TruthMines/BooleanOracle/Stage.lean) proves the prefix-extension lemma `extend_defeating`.
 * [Diagonal](../TruthMines/BooleanOracle/Diagonal.lean) proves `Oracle.diagonal`. For every such library and every countable list of observers with polynomially bounded access and the stated squared-change bound, there is one valid infinite table. Each observer makes error greater than 5/12 on arbitrarily long inputs, measured against the first bit of the unique missing row.
 
-The general diagonal construction uses choice. The following refinement produces a computable table when the finite tests are computable.
-
-## Effective search
-
-* [Payload](../TruthMines/BooleanOracle/Payload.lean) encodes addresses by binary words and a fixed number of natural pairings. Every valid finite prefix can be represented by an ordinary bit list.
-* [Search](../TruthMines/BooleanOracle/Search.lean) proves computability of the first successful choice by minimization followed by iteration in Mathlib's `Computable` model.
-* [Effective](../TruthMines/BooleanOracle/Effective.lean) gives `Oracle.recursive_diagonal`. The input supplies computable finite legality and agreement tests, the observer clock and a gap test distinguishing errors above 5/12 from errors at most 1/3. No input supplies a good extension, a bound on the search or an approximation to the final oracle. The resulting table is recursive on the structured address representation. Every observer still exceeds one third error infinitely often.
-
 ## Collapse and strict separation
 
 Here the languages are sets of ordinary finite binary words. The class definitions use reductions to complete languages. The two parameters are any library of bounded positive and deterministic tests and any countable family of maps with polynomial output-length bounds. They need not satisfy any closure, universality or hardness assumptions.
@@ -63,7 +57,7 @@ Here the languages are sets of ordinary finite binary words. The class definitio
 * [Reductions](../TruthMines/BooleanOracle/Reductions.lean) closes the seed maps under fixed encodings. The grammar has a total enumeration and polynomial output lengths.
 * [Boolean](../TruthMines/BooleanOracle/Boolean.lean) proves that, on every valid table, the full Boolean closure of the inner reductions equals their differences, their complemented differences, differences of slot tests, and the header reductions. The same statement about differences holds for any class between the slots and the inner reductions.
 * [Hierarchy](../TruthMines/BooleanOracle/Hierarchy.lean) adds bounded projections with a fixed integer exponent to the Boolean operations. The tally language and its complement require just one projection each. The observer enumeration includes every header reduction.
-* [Separation](../TruthMines/BooleanOracle/Separation.lean) proves `Oracle.separation` for every choice of parameters. On a single table, the collapse holds, the Boolean closure is strictly contained in the hierarchy with projections, and every header reduction disagrees with the tally witness infinitely often. Other prescribed observers fail on arbitrarily long inputs too. The variant `Oracle.recursive_separation` gives a recursive table under the finite computability assumptions of Effective.
+* [Separation](../TruthMines/BooleanOracle/Separation.lean) proves `Oracle.separation` for every choice of parameters. On a single table, the collapse holds, the Boolean closure is strictly contained in the hierarchy with projections, and every header reduction disagrees with the tally witness infinitely often. Other prescribed observers fail on arbitrarily long inputs too.
 
 ## Binary machine specialization
 
@@ -73,6 +67,6 @@ The entry point is [World](../TruthMines/BooleanOracle/World.lean). In particula
 * [Stack](../TruthMines/BooleanOracle/Stack.lean) defines binary programs with numbered lines, stacks, jumps, one guess or coin bit per step, and direct and inner membership queries. [Transcript](../TruthMines/BooleanOracle/Transcript.lean) proves the length bound and the certificate bound for an actual adaptive execution.
 * [Universal](../TruthMines/BooleanOracle/Universal.lean) supplies the two bounded problems and the reductions. For every program and exponent, wrapping the input with the program and clock reduces nondeterministic and deterministic acceptance to the corresponding tagged language. Every clocked transducer is among the seed maps.
 * [Paths](../TruthMines/BooleanOracle/Paths.lean) sets unused choices to zero without affecting any configuration. This gives a single string per computation path. [Unambiguous](../TruthMines/BooleanOracle/Unambiguous.lean) proves that the difference of two languages with unique accepting certificates suffices. The witness and its complement each have an unambiguous projection of a negative answer to an unambiguous test.
-* [Experiments](../TruthMines/BooleanOracle/Experiments.lean) handles every randomized program and exponent. It also translates finite coherent algorithms with addresses labelled by binary queries into observers. [World](../TruthMines/BooleanOracle/World.lean) combines the results. `Stack.quantum_world` adds an arbitrary countable list of such circuit families. `Stack.recursive_world` obtains a recursive oracle if the specified finite tests are computable.
+* [Experiments](../TruthMines/BooleanOracle/Experiments.lean) handles every randomized program and exponent. It also translates finite coherent algorithms with addresses labelled by binary queries into observers. [World](../TruthMines/BooleanOracle/World.lean) combines the results. `Stack.quantum_world` adds an arbitrary countable list of such circuit families.
 
-The manuscript gives the model comparison with ordinary polynomial-time machines, the choice of a countable uniform gate family, and the algorithms for the finite tests. Those translations and the particular computability instances are separate from the Lean proofs.
+The [supplement](Details.md) gives the paper arguments identifying the complete-language presentations with ordinary polynomial-time classes and explaining how the uniform BQP model fits the countable-list theorem. Those identifications are outside the Lean proof.

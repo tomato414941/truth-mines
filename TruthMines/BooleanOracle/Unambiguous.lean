@@ -21,6 +21,9 @@ def cert (A : Table) (x w : Key) : Prop :=
 
 def Unambiguous (p : Key → Prop) : Prop := ∀ u v, p u → p v → u = v
 
+/-- Unambiguity concerns the fixed verifier on the image of the reduction.
+For program requests it requires a zero at each unused choice position.
+The correspondence with ordinary machine paths is discussed in Details.md. -/
 def UP (A : Table) : Family := {X | ∃ e : MapExpr, ∀ x,
   X x = K A (e.apply seeds x) ∧ Unambiguous (cert A (e.apply seeds x))}
 

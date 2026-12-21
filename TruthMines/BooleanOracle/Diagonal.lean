@@ -64,8 +64,7 @@ structure Node (P : Library) where
 
 def bottom (P : Library) : Node P := ⟨0,fun _ ↦ false,.zero _ _⟩
 
-/-- The gap parameter permits use of the same gluing argument for a finite
-search based on approximations to the probabilities. -/
+/-- One extension fixes a new error while retaining the entire old prefix. -/
 structure Follows (M : Observer) (δ : ℝ) (X Y : Node P) : Prop where
   rise : X.bound < Y.bound
   keeps : Agree X.bound X.value Y.value

@@ -2,7 +2,6 @@
 module
 
 public import TruthMines.BooleanOracle.Hierarchy
-public import TruthMines.BooleanOracle.Effective
 
 /-!
 # Separation for an arbitrary complete-language presentation
@@ -60,12 +59,6 @@ theorem separation (F : Seeds) (P : Library) (M : ℕ → Observer) :
     ∃ A, Separation F P M (5/12) A := by
   obtain ⟨A,h,hd⟩ := diagonal (tagged P) (together F P M)
   exact ⟨A,of_diagonal (by norm_num) h hd⟩
-
-/-- An effective subcase, with just the finite tests of Effective. -/
-theorem recursive_separation (E : Tests (tagged P) (together F P M)) :
-    ∃ A, RecursiveTable A ∧ Separation F P M (1/3) A := by
-  obtain ⟨A,hr,h,hd⟩ := recursive_diagonal E
-  exact ⟨A,hr,of_diagonal (by norm_num) h hd⟩
 
 end
 end TruthMines.BooleanOracle.Oracle

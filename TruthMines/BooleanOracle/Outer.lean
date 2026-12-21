@@ -8,8 +8,7 @@ public import TruthMines.BooleanOracle.Coherent
 # A uniform finite obstruction with a gap
 
 The same quantitative choice works for randomized and coherent machines.
-The lower bound leaves room for an effective search using approximations to
-acceptance probabilities. It applies pointwise for every eligible prefix.
+It applies pointwise for every eligible prefix.
 -/
 
 @[expose] public section

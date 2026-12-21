@@ -6,19 +6,19 @@ Research manuscript · w-6f2c · 21 December 2026
 
 Write $\mathrm{D}\!\cdot\!\mathcal C=\{L_1\setminus L_2:L_1,L_2\in\mathcal C\}$, so $\mathrm{DP}=\mathrm{D}\!\cdot\!\mathrm{NP}$. All machines in a relativized class have direct access to the same oracle $A$. An outer machine may also query one fixed language in the indicated inner class. We write $\mathrm{coUP}^{\mathrm{UP}}$ for the complement class of $\mathrm{UP}^{\mathrm{UP}}$. We suppress $A$ in the formulas. $\mathrm{UP}$ means that there is at most one accepting computation on each input.
 
-**Theorem.** There is a recursive oracle such that
+**Theorem.** There exists an oracle such that
 
 $$
   \mathrm{BH}=\mathrm{DP}=\mathrm{coDP}
    =\mathrm{D}\!\cdot\!\mathrm{UP}
-   =\mathrm P^{\mathrm{UP}}=\mathrm P^{\mathrm{NP}},
+   =\mathrm P^{\mathrm{NP}},
  \qquad
   \mathrm{UP}^{\mathrm{UP}}\cap\mathrm{coUP}^{\mathrm{UP}}
                   \not\subseteq \mathrm{BPP}^{\mathrm{NP}}.
  \tag{1}
 $$
 
-A single tally language in the intersection witnesses the noncontainment. Every clocked machine in the lower bound has error greater than one third on arbitrarily long unary inputs. It can simultaneously be kept out of $\mathrm{BQP}^{\mathrm{NP}}$ with coherent membership queries, as explained in Section 7. In particular
+A single tally language in the intersection witnesses the noncontainment. Every clocked machine in the lower bound has error greater than one third on arbitrarily long unary inputs. One can also require failure against any prescribed countable list of coherent circuit families with polynomial bounds on the query count and query lengths. Section 7 and the [supplement](Details.md) explain how this covers uniform $\mathrm{BQP}^{\mathrm{NP}}$ by a paper simulation. In particular
 
 $$
   \mathrm{BH}\subsetneq\mathrm{PH}.
@@ -110,7 +110,9 @@ $$
 
 The complete languages may also include fixed tags subject to the same bounds, as detailed in the [binary program model](Details.md#2-which-languages-are-being-separated). All other addresses are zero. Dependence in (3) is strictly on shorter lengths. A finite prefix means all bits through a length, so a slot and a raw board are each assigned as a unit. Call a prefix **legal** if the stated rules hold for completed lengths. Any legal prefix can be extended through any later length in increasing length order. A default raw board has empty row $0^n$ and marks $0^n$ elsewhere. Default slots can use states $10,11$ for outputs $1,0$, respectively, and zero words at occupied locations.
 
-For any full legal oracle the upper bound in (1) holds. A deterministic polynomial-time computation with $A,K^A$ gives a header of polynomial length on each input. Each occupancy test is in $\mathrm{UP}^A$ by guessing the unique word, so (3) gives $\mathrm P^{\mathrm{NP}}\subseteq\mathrm{D}\!\cdot\!\mathrm{UP}$. Conversely a difference of two UP languages can be decided with two queries to one UP language by a disjointly tagged union. Use $\mathrm{D}\!\cdot\!\mathrm{UP}\subseteq\mathrm{DP}\subseteq\mathrm{BH}\subseteq\mathrm P^{\mathrm{NP}}$ and complement closure of the last class.
+For any full legal oracle the upper bound in (1) holds. A deterministic polynomial-time computation with $A,K^A$ gives a header of polynomial length on each input. Each occupancy test is in $\mathrm{UP}^A$ by guessing the unique word, so (3) gives $\mathrm P^{\mathrm{NP}}\subseteq\mathrm{D}\!\cdot\!\mathrm{UP}$. For the converse use $\mathrm{D}\!\cdot\!\mathrm{UP}\subseteq\mathrm{DP}\subseteq\mathrm{BH}\subseteq\mathrm P^{\mathrm{NP}}$ and complement closure of the last class.
+
+**Model remark.** A difference of two UP languages can be decided with two queries to one UP language by taking the disjointly tagged union. Since every UP language belongs to NP, $\mathrm P^{\mathrm{UP}}$ also lies between the two equal endpoints. This observation about standard machines is separate from the Lean theorem.
 
 Let $L^A$ contain $1^n$, for $n\ge1$, when the unique empty row starts with one. The language belongs to $\mathrm{UP}^{\mathrm{UP}}$ by guessing the row and asking the UP occupancy question for the raw board. The complement has the same kind of machine using initial bit zero and accepting invalid unary inputs deterministically. This proves the intersection membership in (1).
 
@@ -218,11 +220,11 @@ $$
 
 For either initial bit there are $2^{n-1}$ row choices, so for large $n$ each half has a choice with $|p_i-p|<1/12$. If $p\ge1/2$ retain such a variant with initial bit zero. Otherwise retain one with initial bit one. In both cases the error exceeds $5/12$ on the final answer for that input. The entire chosen prefix through $T$ is fixed. All queries of the computation, including those inside $K$, stay within it.
 
-There is an effective version without any need to compute the thresholds in the asymptotic estimates. Search successive $n$ beyond the old prefix with $T$ covering the clock and $2n+1\le T$. At each $n$ try all legal extensions through $T$ and check for error strictly greater than $1/3$ by finite enumeration of coin strings and bounded computations. Use only legal candidates and do not commit a prefix during the search. The construction above proves termination, irrespective of the existing legal prefix. The limit oracle is recursive, since the assigned lengths go to infinity. Together with Section 3 this proves the classical part of (1).
+The successive bounds grow strictly. Take the union of the prefixes, reading each bit once its length has been covered. Each constraint and each chosen failure involves only a bounded portion of the oracle, so all persist in the union. Every machine occurs infinitely often. Together with Section 3 this proves (1).
 
 ## 7. Coherent queries
 
-Here $\mathrm{BQP}$ uses polynomial-time uniform circuits over a fixed finite universal gate set, say Hadamard, controlled NOT, and the $\pi/8$ phase gate, with computational basis ancillas and standard bit-flip oracle gates. Each of these nonoracle gates has algebraic entries with efficient approximations. Interleave a second enumeration of polynomially clocked circuit generators over this gate alphabet, again repeating each infinitely often. We make no assertion about arbitrary computable transition amplitudes. Direct and $K$ access can be treated as queries to a single tagged oracle. Queries to any fixed NP set can be translated reversibly to $K$. The same holds if the uniform circuit generator has direct oracle access, since it can be simulated in a preliminary part of the computation. Use the standard unitary form with a final measurement.
+Fix any countable list of circuit families with polynomially bounded query counts and query lengths on the unary inputs. Interleave the list with the classical enumeration, repeating each entry infinitely often. Each entry specifies a finite circuit at every length, with a fixed initial state, isometries between oracle gates, bit-flip membership queries and a final acceptance subspace spanned by a subset of the computational basis. The list is fixed before the oracle. There is no size restriction on the oracle-independent computation.
 
 For the reference state before query $t$, let $w_{t,i}$ be the total squared amplitude on addresses where variant $i$ would differ from the reference. By Lemma 4, $\sum_i w_{t,i}\le B(n)$ at each step. The usual hybrid argument [Bennett et al.][BBBV] bounds the distance between final state vectors by $2\sum_t\sqrt{w_{t,i}}$. Indeed, replace queries one at a time with the reference used in the prefix. The suffix preserves distance, and the two query operators agree away from the differing addresses. The difference in acceptance probabilities is at most twice that distance by Cauchy–Schwarz. Thus for at most $T$ queries
 
@@ -230,13 +232,15 @@ $$
        \sum_i |p_i-p|^2\le 16 T^2 B(n).
 $$
 
-Again both initial bits have variants within $1/12$ of $p$, and the same choice of opposite output works. To make the search effective, enumerate syntactically valid clocked generators over a fixed standard universal gate set. In the finite search approximate all probabilities to within $1/100$ and retain a candidate when the resulting lower bound on error exceeds $1/3$. The $1/12$ choice gives actual error greater than $5/12$, so even after allowing $2/100$ for this lower bound there is strict slack. This does not affect the code property or the other diagonalizations.
+Again both initial bits have variants within $1/12$ of $p$, and the same choice of opposite output works. The resulting error is greater than $5/12$ on arbitrarily long unary inputs for each listed family. The prefix bound includes all labels, so all those failures persist.
+
+**Model remark.** For standard uniform $\mathrm{BQP}^{\mathrm{NP}}$, choose the list induced by clocked generators over a fixed universal gate alphabet, with computational basis ancillas and bit-flip membership queries. Direct and $K$ access can be treated as queries to a single tagged oracle. Queries to any fixed NP set can be translated reversibly to $K$. A generator with direct oracle access can itself be simulated in a preliminary part of the circuit. The [supplement](Details.md) explains the real representation used by the formal statement.
 
 ## 8. Scope
 
 The result uses a legal **variant** at every stage. The all-marked reference is only a device in an existence proof. Neither a detector for whether the reference is legal nor a flag for the exceptional row is included in the oracle. The lower-bound language is tally and so has a trivial nonuniform decision procedure with one advice bit. The lower bounds here are uniform. They do not contradict nonuniform consequences of a Boolean-hierarchy collapse.
 
-The [Lean proof](README.md) includes the approximation for the actual networks, prefix extension, and infinite diagonalization. The theorem [`Stack.world`](../TruthMines/BooleanOracle/World.lean) specializes the collapse, strict separation and randomized lower bound to clocked binary stack programs. `Stack.quantum_world` adds any prescribed countable list of polynomial-query circuit families. `Stack.recursive_world` additionally assumes computable tests on finite lists. The [supplement](Details.md) gives the simulations connecting the binary programs to standard machines, the choice of the uniform quantum list and the algorithms supplying the finite tests. Those last model comparisons and particular computability instances are paper arguments.
+The [Lean proof](README.md) includes the approximation for the actual networks, prefix extension, and infinite diagonalization. The theorem [`Stack.world`](../TruthMines/BooleanOracle/World.lean) specializes the collapse, strict separation and randomized lower bound to clocked binary stack programs. `Stack.quantum_world` adds any prescribed countable list of polynomial-query circuit families. The [supplement](Details.md) gives the paper simulations connecting these presentations to standard machines. The diagonal construction makes choices of extensions. We claim existence without a computability requirement on the resulting oracle.
 
 ### Sources
 
@@ -250,7 +254,7 @@ The [Lean proof](README.md) includes the approximation for the actual networks, 
 
 [HRZ]: https://hdl.handle.net/1802/646
 [F]: https://lance.fortnow.com/papers/files/open-oracle-survey.pdf
-[STATUS]: https://github.com/fortnow/AI-Papers/blob/main/oracle-questions-resolved.tex
+[STATUS]: https://github.com/fortnow/AI-Papers/blob/50ed034c9c1a9be7b08d3722eaa213108621b757/oracle-questions-resolved.tex#L157-L160
 [BF]: https://lance.fortnow.com/papers/files/queries.pdf
 [LMN]: https://doi.org/10.1145/174130.174138
 [T]: https://doi.org/10.4230/LIPIcs.CCC.2017.15
