@@ -942,7 +942,7 @@ private lemma padic3_isUnit_iff_toZMod_ne_zero (x : ℤ_[3]) :
 
 private lemma padic3_three_ne_zero : (3 : ℤ_[3]) ≠ 0 := by norm_num
 
-private lemma powerSeries_eq_three_mul_of_map_toZMod_eq_zero {g : PowerSeries ℤ_[3]}
+lemma powerSeries_eq_three_mul_of_map_toZMod_eq_zero {g : PowerSeries ℤ_[3]}
     (h : PowerSeries.map (PadicInt.toZMod (p := 3)) g = 0) :
     ∃ q : PowerSeries ℤ_[3], g = 3 * q := by
   have hdvd : ∀ k : ℕ, ∃ c : ℤ_[3], PowerSeries.coeff k g = 3 * c := by
@@ -974,7 +974,7 @@ private lemma one_add_X_pow_three_pow_mod3 :
         dsimp [Y]
         rw [← pow_mul, ← pow_succ]
 
-private lemma map_toZMod_towerCyclo_succ (m : ℕ) :
+lemma map_toZMod_towerCyclo_succ (m : ℕ) :
     PowerSeries.map (PadicInt.toZMod (p := 3)) (towerCyclo 3 (m + 1)) =
       PowerSeries.X ^ (2 * 3 ^ m) := by
   simp only [towerCyclo, Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add,
@@ -1475,13 +1475,13 @@ private lemma hasPiOrder_towerBasisB (n : ℕ) (eps : (ℤ_[3])ˣ) :
       (hasPiOrder_mul hF h3)
       (by omega)
 
-private def truncPS (M : ℕ) (f : PowerSeries ℤ_[3]) : PowerSeries ℤ_[3] :=
+def truncPS (M : ℕ) (f : PowerSeries ℤ_[3]) : PowerSeries ℤ_[3] :=
   PowerSeries.mk fun k => if k < M then PowerSeries.coeff k f else 0
 
-private def tailPS (M : ℕ) (f : PowerSeries ℤ_[3]) : PowerSeries ℤ_[3] :=
+def tailPS (M : ℕ) (f : PowerSeries ℤ_[3]) : PowerSeries ℤ_[3] :=
   PowerSeries.mk fun k => PowerSeries.coeff (M + k) f
 
-private lemma truncPS_add_tailPS (M : ℕ) (f : PowerSeries ℤ_[3]) :
+lemma truncPS_add_tailPS (M : ℕ) (f : PowerSeries ℤ_[3]) :
     f = truncPS M f + PowerSeries.X ^ M * tailPS M f := by
   ext k
   rw [map_add, coeff_X_pow_mul_general]
