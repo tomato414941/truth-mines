@@ -22,18 +22,26 @@ bound for named partial-injection actions.
 
 ## Relation to the literature
 
-The target is the fixed-alphabet upper-bound part of
-[Volkov, item B3](https://arxiv.org/html/2508.15655v4).
-[Almeida–Steinberg, Corollary 4.3](https://www.cmup.pt/cmup/jalmeida/preprints/Almeida-Steinberg-Matrix_mortality_and_Cerny-Pin_conjecture.pdf#page=9)
-gives $m(m+1)/2$ without restricting the alphabet; it is sharp
-when the alphabet grows with the number of states. The new
-upper bound is compatible with this lower bound and does not
-determine the optimal exponent for fixed alphabets. It does not
-settle the separate strong-connectivity question with arbitrary
-alphabets. Volkov's B1 and [Ananichev–Vorel](https://arxiv.org/abs/1701.07954)
-concern the larger sink class. [Don–Zantema–de Bondt](https://arxiv.org/abs/1609.06853)
-treat fixed alphabets without the EDS hypothesis. Live registry
-and project checks did not identify this EDS upper bound.
+[Volkov, item B3](https://arxiv.org/html/2508.15655v4#S2) identifies
+the EDS class, records the unrestricted reset bound $n(n-1)/2$, and
+highlights how little is known about lower bounds for fixed alphabets
+or for strongly connected automata. [Almeida–Steinberg, Corollary 4.3](https://www.cmup.pt/cmup/jalmeida/preprints/Almeida-Steinberg-Matrix_mortality_and_Cerny-Pin_conjecture.pdf#page=9)
+gives the unrestricted minimum-rank bound $m(m+1)/2$, which specializes
+to $n(n-1)/2$ when $r=1$. The reset bound is sharp without an alphabet
+restriction. The result here improves the upper bound for fixed alphabets;
+it gives no matching lower bound and does not determine the optimal
+exponent. It does not settle the case of strong connectivity with an
+unrestricted alphabet.
+
+The larger sink class in Volkov's B1 includes the quadratic binary
+lower bounds of [Ananichev–Vorel](https://doi.org/10.25596/jalc-2019-153).
+In the partial-automata formulation, the general unambiguous mortality
+bound of [Kiefer–Mascle, Theorem 1](https://doi.org/10.1137/19M1250893)
+is $n^5$. The binary quadratic lower-bound example in
+[Ryzhikov, Section 4](https://arxiv.org/html/2405.19622v4#S4) allows
+multiple live states to map to the same live state, unlike a partial
+injection. Live registry and project checks did not identify the
+fixed-alphabet EDS bound proved here.
 
 ## Partial-injection argument
 

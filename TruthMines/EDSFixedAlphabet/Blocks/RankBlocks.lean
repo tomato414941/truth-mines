@@ -105,24 +105,6 @@ theorem zero_mul_iff (a b : S) :
       (show R a (R b v)=0 from h ⟨v,rfl⟩)
 
 variable [FiniteDimensional K V]
-theorem range_ker_zero_or_disjoint (r : ℕ) (hm : ∀ z : S, R z≠0 → r≤rk R z)
-    {x y : S} (hx : rk R x=r) (hy : rk R y=r) :
-    LinearMap.range (R x) ≤ LinearMap.ker (R y) ∨
-      Disjoint (LinearMap.range (R x)) (LinearMap.ker (R y)) := by
-  by_cases H : R (y*x)=0
-  · exact Or.inl ((zero_mul_iff R _ _).mp H)
-  · right
-    have hh := (rangeker_of_min_sandwich R r hm (s:=1) hx hy (by simpa using H)).2
-    simp only [mul_one] at hh
-    rw [Submodule.disjoint_def]
-    intro v hv hk
-    obtain ⟨z,rfl⟩ := hv
-    have hz : z∈LinearMap.ker (R (y*x)) := by
-      change R (y*x) z=0
-      simpa using hk
-    rw [hh] at hz
-    exact hz
-
 theorem positive_power_rank_data (r : ℕ) (hm : ∀ z : S, R z≠0 → r≤rk R z)
     {x : S} (hx : rk R x=r) (transv : ¬ LinearMap.range (R x) ≤ LinearMap.ker (R x)) :
     ∀ n : ℕ, 0<n → LinearMap.range (R (x^n))=LinearMap.range (R x) ∧

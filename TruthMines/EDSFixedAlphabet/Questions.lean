@@ -10,8 +10,9 @@ public import TruthMines.Core.Automata.Basic
 # Fixed-alphabet rank reduction in EDS
 
 The target propositions specify partial-injection mortality and its
-consequence for the fixed-alphabet upper-bound part of Volkov's item B3.
-Their proofs are in `PartialBound.lean` and `Main.lean`.
+consequence: a fixed-alphabet improvement of the Almeida–Steinberg
+upper bound for the EDS class in Volkov's item B3. Their proofs are
+in `PartialBound.lean` and `Main.lean`.
 -/
 
 @[expose] public section
