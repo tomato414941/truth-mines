@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.CFILinearSymmetricIPS.Defs
+import TruthMines.CFILinearSymmetricIPS.Circuit
 
 /-!
 # Linear-Size Symmetric Linear IPS Refutations of the CFI Equations
@@ -62,8 +63,8 @@ theorem cfi_linear_sym_ips_refutation
     ∃ C : AlgebraicCircuit (CFIVar G ⊕ CFIAxiomIdx G) (ZMod 2),
       IsSymLinearIPSRefutation (cfiAxiom G u 1)
         (cfiActVar (G := G)) (cfiActAxiom (G := G)) C ∧
-      C.size ≤ 55 * Fintype.card V := by
-  sorry
+      C.size ≤ 55 * Fintype.card V :=
+  exists_cfi_linear_sym_ips_refutation G hreg u
 
 /-- Non-vacuity and soundness sanity check on `K₄`: `(⊤ : SimpleGraph (Fin 4))` satisfies the
 `3`-regularity hypothesis of `cfi_linear_sym_ips_refutation`, yielding a `Γ(K₄)`-symmetric
