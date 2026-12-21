@@ -51,6 +51,16 @@ theorem no_near (hf : TwoLevel.Family 0 (1+2*L)) (hL : ref ≤ L) (hl : L ≤ 0.
   · linarith only [col k,dk]
   · linarith only [avg,avg']
 
+theorem target_mono {t : ℝ} (hL : ref ≤ L) (ht : 0 ≤ t)
+    (hav : ∀ v, 0 ≤ a v) (hs : ∑ v, a v = 1)
+    (hx : ∀ i, 0 ≤ x i) (hh : ∀ i, 0 ≤ h i) (hb : ∀ i, 0 ≤ b i) :
+    target ref a x h b t ≤ target L a x h b t := by
+  apply mul_le_mul_of_nonneg_right hL
+  refine add_nonneg ht (sum_nonneg fun i _ => add_nonneg ?_ ?_)
+  · exact mul_nonneg (sub_nonneg.mpr (le_trans
+      (single_le_sum (f:=a) (fun v _ => hav v) (mem_univ i)) hs.le)) (hx i)
+  · exact mul_nonneg (hav i) (add_nonneg (hb i) (hh i))
+
 theorem exclude (hc : Certificate) (hf : TwoLevel.Family 0 (1+2*L))
     (hL : ref ≤ L) (hl : L ≤ 0.557)
     (ho : Valid O) (top : ∀ i, O i i = 0)
@@ -68,12 +78,7 @@ theorem exclude (hc : Certificate) (hf : TwoLevel.Family 0 (1+2*L))
         PrefixCheck a x h b u v w d c) : False := by
   have ht : 0 ≤ total u := sum_nonneg fun s _ => hu s
   have hav (v : I) := (ha v).le
-  have le : target ref a x h b (total u) ≤ target L a x h b (total u) := by
-    apply mul_le_mul_of_nonneg_right hL
-    refine add_nonneg ht (sum_nonneg fun i _ => add_nonneg ?_ ?_)
-    · exact mul_nonneg (sub_nonneg.mpr (le_trans
-        (single_le_sum (f:=a) (fun v _ => hav v) (mem_univ i)) hs.le)) (hx i)
-    · exact mul_nonneg (hav i) (add_nonneg (hb i) (hh i))
+  have le := target_mono hL ht hav hs hx hh hb
   refine no_near hf hL hl ho top hav hs hx hh hb hu hok col avg ?_
   exact hc O a x h b u ho top ha hs lead hx hh hb hu hok bs be
     (fun i => le.trans_lt (col i))
