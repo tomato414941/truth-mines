@@ -3,13 +3,16 @@ module
 public import TruthMines.PHPPseudoSolutions.ConflictAndRestrictedOmega
 
 /-!
-# Negative Resolution of Krajíček's Problem 4.4 PHP Pseudo-Solution Regimes
+# Negative Resolution of Krajíček's Problem 4.4 (Question 1) for Odd Primes
 
 Main theorems analyzing the candidate pigeonhole pseudo-solution family $\Omega_{n, \epsilon}$ of
 Jan Krajíček, *Extended Nullstellensatz proof systems*, Proceedings of the American Mathematical
-Society 152(11) (2024), 4881–4892 (`arXiv:2301.10617v3`), **Problem 4.4** (and its **Definition 4.2**
-candidate family with respect to **Problem 3.5** and the pseudo-solution hypothesis of
-**Theorem 3.2**; Problem 4.4 remains open in Krajíček, `arXiv:2609.35927v2`, Section 4).
+Society 152(11) (2024), 4881–4892 (`arXiv:2301.10617v3`, which fixes base-2 logarithms
+$\log = \log_2$ on p. 3), **Problem 4.4** (and its **Definition 4.2** candidate family with respect
+to **Problem 3.5** and the $(d_0, (2p + 1)\log_2 S, S^{-1})$-pseudo-solution hypothesis of
+**Theorem 3.2**; in `arXiv:2609.35927v2`, Section 4, Krajíček notes that "candidate
+pseudo-solutions were defined already in [8, Sec.4] but we left it there as an open [8, Problem 4.4]
+to show that they are indeed pseudo-solutions with the required properties").
 
 ## Context and closest prior results
 
@@ -18,7 +21,7 @@ candidate family with respect to **Problem 3.5** and the pseudo-solution hypothe
   Lemma 5.1 design-sampling error at least $((n - m) / n)(1 - (m + 1)m / (n(n - 1)))$, and
   `lemma4HoleSumTree_lemma5_1ExpectedError_ge` shows that `lemma4HoleSumTree` incurs error at least
   $(n - m) / n$.
-- Externally, the rank-obstruction record `gcy-p92-krajicek-rank-obstruction-v1-r3-3` establishes a
+- Externally, the rank-obstruction record `gcy-p92-krajicek-rank-obstruction-v1-r3-3` reports a
   conditional large-prime obstruction for Problem 3.5 while leaving small primes and the explicit
   restriction family $\Omega_{n, \epsilon}$ of Problem 4.4 open.
 
@@ -30,22 +33,25 @@ candidate family with respect to **Problem 3.5** and the pseudo-solution hypothe
     `(d₀, e, 1 / S)`-pseudo-solutions whenever `Nat.clog 2 S + 3 ≤ m` and
     `Nat.clog 2 S + Nat.clog 2 n + 3 ≤ e`.
   - `not_isPseudoSolution_omegaRestrictedWithHoles_odd_prime`: For **all odd primes $p \ge 3$**,
-    rules out `(d₀, e, 1 / S)`-pseudo-solutions whenever `2 * Nat.clog 2 S + 10 ≤ 3 * m` and
-    `2 * Nat.clog 2 S + 3 * Nat.clog 2 n + 10 ≤ 3 * e`.
+    rules out `(d₀, e, 1 / S)`-pseudo-solutions across the strictly wider range
+    `2 * Nat.clog 2 S + 10 ≤ 3 * m` and `2 * Nat.clog 2 S + 3 * Nat.clog 2 n + 10 ≤ 3 * e`.
 - **Asymptotic consequences for Problem 4.4 and the Theorem 3.2 pseudo-solution hypothesis**:
   - `refute_krajicek_2024_problem_4_4_odd_prime`: Negatively resolves **Problem 4.4 Question 1**
     (whether $\Omega_{n, \epsilon}$ solves **Problem 3.5** for every constant $r \ge 1$) for **all
     odd primes $p \ge 3$** and arbitrary even or odd remaining-hole schedules $m(n)$ with
     $2 d(n) \le m(n) \le n$ and $d(n) / \lceil \log_2 n \rceil \to \infty$. Specifically, for all
     integers $r \ge r_0 = 200$ (which suffices to refute the universal-$\forall r \ge 1$ statement
-    of Problem 3.5; note that $(\frac{2}{3}r + 1)\log_2 n < r \ln n$ holds asymptotically once
-    $r > (\ln 2 - 2/3)^{-1} \approx 37.24$, i.e. $r \ge 38$) and every height schedule
-    `e n ≥ (69 * r * Nat.log 2 n) / 100` (covering both natural $\lfloor r \ln n \rfloor$ and
-    base-2 $r \lfloor \log_2 n \rfloor$), `OmegaRestrictedWithHoles` is eventually not a
-    `(d₀ n, e n, 1 / n^r)`-pseudo-solution.
+    of Problem 3.5; note that $(\frac{2}{3}r + 1)\log_2 n < r \log_2 n$ holds for $r \ge 4$ and
+    $(\frac{2}{3}r + 1)\log_2 n < r \ln n$ holds once $r > (\ln 2 - 2/3)^{-1} \approx 37.76$, i.e.
+    $r \ge 38$) and every height schedule `e n ≥ (69 * r * Nat.log 2 n) / 100` (covering both the
+    published base-2 height $r \lfloor \log_2 n \rfloor$ and natural-log $\lfloor r \ln n \rfloor$),
+    `OmegaRestrictedWithHoles` is eventually not a `(d₀ n, e n, 1 / n^r)`-pseudo-solution. (For a
+    schedule such as $d_0(n) = \lceil (\log_2 n)^r \rceil$ satisfying $d_0(n) \le d(n)$ eventually,
+    passing `fun n => min (d₀ n) (d n)` satisfies `hdd` for all `n` and agrees with `d₀ n` for all
+    sufficiently large `n`.)
   - `refute_krajicek_2024_question_2_equal_exponent_odd_prime`: Rules out **Problem 4.4 Question 2**
-    in the unit-constant equal-exponent regime over **all odd primes $p \ge 3$**: whenever
-    `L n ≤ m n`, `L n ≤ e n`, and `3 * Nat.clog 2 n + 10 ≤ L n` eventually (covering
+    in the unit-constant equal-or-smaller exponent sub-regime over **all odd primes $p \ge 3$**:
+    whenever `L n ≤ m n`, `L n ≤ e n`, and `3 * Nat.clog 2 n + 10 ≤ L n` eventually (covering
     $L(n) = \lfloor n^{\delta_3} \rfloor \le e(n)$ and $m(n) = \lfloor n^\epsilon \rfloor$ for
     any $0 < \delta_3 \le \min(\delta_2, \epsilon)$), `OmegaRestrictedWithHoles` is eventually not a
     `(d₀ n, e n, 1 / 2^(L n))`-pseudo-solution.
@@ -53,8 +59,8 @@ candidate family with respect to **Problem 3.5** and the pseudo-solution hypothe
     $p = 2$), shows that `OmegaRestrictedWithHoles` is eventually not a `(d₀ n, e n, 1 / S n)`-pseudo-solution
     whenever `Nat.clog 2 (S n) + 3 ≤ m n` and `Nat.clog 2 (S n) + Nat.clog 2 n + 3 ≤ e n`
     eventually. In particular, $\Omega_{n, \epsilon}$ cannot serve as the
-    $(d_0(n), (2p + 1)\ln S(n), S(n)^{-1})$-pseudo-solution required by Theorem 3.2 for any
-    schedule $S(n) \ge n^2$ satisfying the remaining-hole capacity condition
+    $(d_0(n), (2p + 1)\log_2 S(n), S(n)^{-1})$-pseudo-solution required by Theorem 3.2 for any
+    schedule $S(n) \ge n^2$ satisfying this all-primes remaining-hole bound
     $\lceil \log_2 S(n) \rceil + 3 \le m(n) \le n$ (and likewise fails Problem 4.4 Question 2 across
     all strict-exponent triples $0 < \delta_3 < \min(\delta_2, \epsilon)$).
 -/
@@ -198,11 +204,13 @@ theorem not_isPseudoSolution_omegaRestrictedWithHoles_odd_prime
 For every odd prime `p ≥ 3` and every remaining-hole and degree schedule `m d : ℕ → ℕ` with
 `2 * d n ≤ m n ≤ n` eventually and `d n / Nat.clog 2 n → ∞` (covering arbitrary even or odd
 $m(n) = \lfloor n^\epsilon \rfloor$ with $d(n) = m(n) / 2$ in Definition 4.2), there exists
-`r₀ = 200 ≥ 1` such that for every integer `r ≥ r₀`, every query-degree schedule `2 ≤ d₀ n ≤ d n`
-(including $d_0(n) = \lfloor (\log n)^r \rfloor$ and $d_0(n) = d(n)$), and every height schedule
-`e n ≥ (69 * r * Nat.log 2 n) / 100` (covering **both** natural logarithm $\lfloor r \ln n \rfloor$,
-since $\ln 2 > 0.6931 > 69 / 100$, and base-2 logarithm $r \lfloor \log_2 n \rfloor$), for all
-sufficiently large `n`, `OmegaRestrictedWithHoles n p (m n) (d₀ n) (d n) (hdd n)` is **not** a
+`r₀ = 200 ≥ 1` such that for every integer `r ≥ r₀`, every query-degree schedule `d₀` with
+`hdd : ∀ n, d₀ n ≤ d n` and `2 ≤ d₀ n` eventually (for $d_0(n) = \lceil (\log_2 n)^r \rceil$, pass
+`fun n => min (d₀ n) (d n)`, which equals `d₀ n` for all sufficiently large `n`), and every height
+schedule `e n ≥ (69 * r * Nat.log 2 n) / 100` (covering both the published base-2 logarithm
+$r \lfloor \log_2 n \rfloor$ and natural logarithm $\lfloor r \ln n \rfloor$, since
+$\ln 2 > 0.6931 > 69 / 100$), for all sufficiently large `n`,
+`OmegaRestrictedWithHoles n p (m n) (d₀ n) (d n) (hdd n)` is **not** a
 `(d₀ n, e n, 1 / n^r)`-pseudo-solution of `negPHPSystem n p`. -/
 theorem refute_krajicek_2024_problem_4_4_odd_prime
     (p : ℕ) [Fact p.Prime] (hp : 3 ≤ p)
@@ -331,9 +339,12 @@ eventually, any remaining-hole and degree schedules `m d₀ d : ℕ → ℕ` wit
 and any tree-height schedule `e n ≥ Nat.clog 2 (S n) + Nat.clog 2 n + 3` eventually, for all
 sufficiently large `n`, `OmegaRestrictedWithHoles n p (m n) (d₀ n) (d n) (hdd n)` is **not** a
 `(d₀ n, e n, 1 / S n)`-pseudo-solution of `negPHPSystem n p`. In particular, $\Omega_{n, \epsilon}$
-cannot serve as the $(d_0(n), (2p + 1)\ln S(n), S(n)^{-1})$-pseudo-solution required by Theorem 3.2
-for schedules $S(n) \ge n^2$ satisfying $\lceil \log_2 S(n) \rceil + 3 \le m(n) \le n$, and fails
-Problem 4.4 Question 2 across all strict-exponent triples $0 < \delta_3 < \min(\delta_2, \epsilon)$. -/
+cannot serve as the $(d_0(n), (2p + 1)\log_2 S(n), S(n)^{-1})$-pseudo-solution required by
+Theorem 3.2 for schedules $S(n) \ge n^2$ satisfying the all-primes remaining-hole bound
+$\lceil \log_2 S(n) \rceil + 3 \le m(n) \le n$ (note that for odd primes $p \ge 3$,
+`not_isPseudoSolution_omegaRestrictedWithHoles_odd_prime` covers the wider range
+$2\lceil \log_2 S(n) \rceil + 10 \le 3 m(n)$), and fails Problem 4.4 Question 2 across all
+strict-exponent triples $0 < \delta_3 < \min(\delta_2, \epsilon)$. -/
 theorem not_isPseudoSolution_ens_and_subexp_all_primes
     (p : ℕ) [Fact p.Prime]
     (S m d₀ d e : ℕ → ℕ) (hdd : ∀ n, d₀ n ≤ d n)
