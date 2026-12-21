@@ -215,5 +215,19 @@ explicit formulas, the interval arithmetic and jet algorithms, the elementary
 Taylor and mean value estimates above, Python and its runtime. Running with
 two arithmetic backends helps detect arithmetic errors. Both paths share
 the same high-level translation and subdivision logic, which remain subject
-to review. The printed values are diagnostics. The decision uses the interval
+to review. To guard against formula-translation slips across `axRawRHS`,
+`localRhs`, `localTrace` and `seed`, `spot_check_rational_points()` in
+`verify.py` and the matching kernel-checked `example` at the end of
+`IntervalQueries.lean` evaluate both implementations at exact rational points
+spanning the central, outer-tail and inner graph-collar regimes:
+
+| Expression | Rational evaluation point | Exact value (Lean kernel & `verify.py`) |
+| --- | --- | --- |
+| `axRawRHS` / `ode` | $\rho=0$, $y=(3/20,0,5,15,-1/2)$ | $(0,\,215/24,\,-50,\,50/3,\,-5)$ |
+| `axRawRHS` / `ode` | $\rho=1$, $y=(2,1/2,1,3,-5/2)$ | $(1/2,\,-484669/10000,\,-16929/5000,\,-837/125,\,-27579/10000)$ |
+| `axRawRHS` / `ode` | $\rho=-2/5$, $y=(2/5,-1/2,2,4,5/2)$ | $(-1/2,\,-1235349/50000,\,16929/500,\,27909/500,\,-27579/2000)$ |
+| `localRhs`, `localTrace` / `graph` | $y=(2/5,-1/2,2,4,5/2)$, $u=4/5$, $v=1/2$ | $(-5816851/2500000,\,-4535601/781250)$ |
+| `(seedF, seedV, seedL)` / `seed` | $u=1/2$ | $(-26149543541/64000000000,\,-21316651/16000000000,\,-20348671/32000000000)$ |
+
+The printed values are diagnostics. The decision uses the interval
 inequalities and never compares rounded display strings.

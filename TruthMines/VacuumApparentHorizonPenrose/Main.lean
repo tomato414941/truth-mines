@@ -18,9 +18,6 @@ The external target is the pure vacuum case of Mars (2009), §3, equation (23),
 with future outer expansion H + tr_S k. The other future expansion is positive
 on this surface. No claim is made for minimizing enclosures, for a hypothesis
 excluding past marginal surfaces, or for evolution and cosmic censorship.
-
-The Schwarzschild equality check in `SchwarzschildCalibration` is independent
-of the numerical premises.
 -/
 
 @[expose] public section

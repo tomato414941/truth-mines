@@ -218,4 +218,50 @@ theorem VacuumIntervalCertificate.sound (h : VacuumIntervalCertificate) :
   have hq : Enclosure.MeetsQueries := fun _ ht => Enclosure.Covered.sound h ht
   exact ⟨hq.core_bounds,hq.graph_bounds⟩
 
+/-! ### Exact rational cross-check points shared with `verify.py` (`spot_check_rational_points`) -/
+
+example :
+    axRawRHS 0 (3 / 20) 0 5 15 (-1 / 2) =
+      axVec5Mk 0 (215 / 24) (-50) (50 / 3) (-5) ∧
+    axRawRHS 1 2 (1 / 2) 1 3 (-5 / 2) =
+      axVec5Mk (1 / 2) (-484669 / 10000) (-16929 / 5000) (-837 / 125) (-27579 / 10000) ∧
+    axRawRHS (-2 / 5) (2 / 5) (-1 / 2) 2 4 (5 / 2) =
+      axVec5Mk (-1 / 2) (-1235349 / 50000) (16929 / 500) (27909 / 500) (-27579 / 2000) ∧
+    Enclosure.localRhs (axVec5Mk (2 / 5) (-1 / 2) 2 4 (5 / 2)) (4 / 5) (1 / 2) =
+      -5816851 / 2500000 ∧
+    Enclosure.localTrace (axVec5Mk (2 / 5) (-1 / 2) 2 4 (5 / 2)) (4 / 5) (1 / 2) =
+      -4535601 / 781250 ∧
+    seedF (1 / 2) = -26149543541 / 64000000000 ∧
+    seedV (1 / 2) = -21316651 / 16000000000 ∧
+    seedL (1 / 2) = -20348671 / 32000000000 := by
+  have hs0 : axSCtrl 0 (-1 / 2) = 0 := by
+    unfold axSCtrl
+    have hg : Real.smoothTransition ((-20 * (-1 / 2 : ℝ) - 22) / 7) = 0 :=
+      Real.smoothTransition.zero_of_nonpos (by norm_num)
+    have hti : Real.smoothTransition ((-25 * (0 : ℝ) - 7 / 2) / 2) = 0 :=
+      Real.smoothTransition.zero_of_nonpos (by norm_num)
+    rw [hg, hti]
+    ring
+  have hs1 : axSCtrl 1 (-5 / 2) = -139 / 25 := by
+    rw [axSCtrl_eq_outer_tail (by norm_num) (by norm_num)]; norm_num
+  have hs2 : axSCtrl (-2 / 5) (5 / 2) = -139 / 25 := by
+    rw [axSCtrl_eq_inner_tail (by norm_num) (by norm_num)]; norm_num
+  have hsqrt : Real.sqrt (1 + Enclosure.localTilt (axVec5Mk (2 / 5) (-1 / 2) 2 4 (5 / 2))
+      (4 / 5) (1 / 2)) = 5 / 4 := by
+    have hz : 1 + Enclosure.localTilt (axVec5Mk (2 / 5) (-1 / 2) 2 4 (5 / 2))
+        (4 / 5) (1 / 2) = (5 / 4 : ℝ) ^ 2 := by
+      unfold Enclosure.localTilt axVec5Mk; norm_num
+    rw [hz, Real.sqrt_sq (by norm_num)]
+  refine ⟨?_, ?_, ?_, ?_, ?_, by unfold seedF; norm_num,
+    by unfold seedV; norm_num, by unfold seedL seedA seedV; norm_num⟩
+  · ext i; unfold axRawRHS; rw [hs0]; unfold axJ0 axA0 axA2 axVec5Mk; fin_cases i <;> norm_num
+  · ext i; unfold axRawRHS; rw [hs1]; unfold axJ0 axA0 axA2 axVec5Mk; fin_cases i <;> norm_num
+  · ext i; unfold axRawRHS; rw [hs2]; unfold axJ0 axA0 axA2 axVec5Mk; fin_cases i <;> norm_num
+  · dsimp only [Enclosure.localRhs]
+    rw [hsqrt]
+    unfold Enclosure.localTrace Enclosure.localTilt Enclosure.localS axA0 axA2 axVec5Mk
+    norm_num
+  · unfold Enclosure.localTrace Enclosure.localTilt Enclosure.localS axA0 axA2 axVec5Mk
+    norm_num
+
 end TruthMines.VacuumApparentHorizonPenrose

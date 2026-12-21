@@ -215,15 +215,17 @@ connected open exteriors containing the chosen end, with compact regular
 locally defined $C^2$ weak outer boundary. There is no condition on
 which side contains the other end. The graph and its exterior are path
 connected by radial parametrization. The union of the closed sides is
-exactly the graph's closed side, even when competitors are enlarged to
-`WeakOuterDomain` with local inward supports. Their relative frontier
-agrees with the frontier in the global definition. Competitors need no
-rotational symmetry, convexity, connected boundary or graph representation.
+exactly the graph's closed side (`selectedTrappedRegion g k = closedSide S_H`
+and `localTrappedRegion g k = closedSide S_H`), whereas the global
+defining-function union is the open strict interior
+(`futureOuterTrappedRegionP3 g k = S_H.interiorRegion`). All three regions
+have the exact same relative frontier $S_H$ in $\mathbb R^3\setminus\{0\}$.
+Competitors need no rotational symmetry, convexity, connected boundary or
+graph representation.
 
-The area in `Defs.lean` integrates the Riemannian surface Jacobian against
-two-dimensional Euclidean Hausdorff measure. The [Schwarzschild calibration](SchwarzschildCalibration.lean)
-checks the flux and area normalizations at every $m>0$, including the
-exact carrier $\|x\|=m/2$ and area $16\pi m^2$.
+The area in [`Defs.lean`](Defs.lean) integrates the Riemannian surface Jacobian
+against two-dimensional Euclidean Hausdorff measure, using [`SphereMeasure.lean`](SphereMeasure.lean)
+for the unit-sphere measure $4\pi$ and radial projection bound.
 
 For the graph, [`HorizonArea.lean`](HorizonArea.lean) includes the loss from
 radial projection. With $a=-0.40962$, $b=-0.4082$, $r_*=0.39655$ and

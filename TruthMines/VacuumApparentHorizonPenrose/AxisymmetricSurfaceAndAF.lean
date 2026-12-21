@@ -739,32 +739,6 @@ lemma meanCurvature3_axisymmetricDefiningFn {c_scale : ℝ} (hc : 0 < c_scale)
   dsimp only [ρ, fp0, fpp0] at hW_pos hW2_pos hr_pos ⊢
   field_simp [hW_pos.ne', hW2_pos.ne', hr_pos.ne']
 
-lemma futureOuterExpansion3_axisymmetricDefiningFn {c_scale : ℝ} (hc : 0 < c_scale)
-    {r rp f : ℝ → ℝ} (hr : IsAdmissibleRadialProfile r)
-    (hdr : ∀ ρ : ℝ, HasDerivAt r (rp ρ) ρ) (d q0 B S : ℝ → ℝ)
-    {x : Vec3} (hx : x ≠ 0) (hf_c2 : ContDiffAt ℝ 2 f (polarCos3 x)) :
-    futureOuterExpansion3 (axisymmetricG3 c_scale r) (axisymmetricK3 c_scale r d q0 B S)
-      (axisymmetricDefiningFn c_scale r f) x =
-      let ρ := isoRhoOfRadius c_scale r ‖x‖
-      let μ := polarCos3 x
-      let fp0 := deriv f μ
-      let fpp0 := deriv (deriv f) μ
-      let p2 := (1 - μ ^ 2) * fp0 ^ 2 / (r ρ) ^ 2
-      let s0 := S ρ * d ρ
-      let c0 := (q0 ρ + s0) / 2
-      let d0 := (q0 ρ - s0) / 2
-      let c2 := (d ρ - s0) / 2
-      ((2 + 3 * p2) * rp ρ / r ρ + (μ * fp0 * (2 + p2) - (1 - μ ^ 2) * fpp0) / (r ρ) ^ 2) /
-        (Real.sqrt (1 + p2)) ^ 3 +
-      ((p2 * (axA0 (d ρ) (q0 ρ) (B ρ) (S ρ) + axA2 (B ρ) (S ρ) * d ρ * μ ^ 2) -
-        2 * (1 - μ ^ 2) * μ * fp0 * B ρ * d ρ / r ρ + (c0 + c2 * μ ^ 2)) / (1 + p2) +
-       (d0 + (c0 + c2 - d0) * μ ^ 2)) := by
-  have hf_d1 : HasDerivAt f (deriv f (polarCos3 x)) (polarCos3 x) :=
-    (hf_c2.differentiableAt (by norm_num)).hasDerivAt
-  unfold futureOuterExpansion3
-  rw [meanCurvature3_axisymmetricDefiningFn hc hr hdr hx hf_c2,
-    surfaceTrace3_axisymmetricDefiningFn hc hr d q0 B S hx hf_d1]
-
 /-! ### 3. `axisymmetricBoundingSurfaceP3`, finite `μHE[2]` measure, and conformal area lower bound -/
 
 private lemma norm_basisVec3_two : ‖basisVec3 (2 : Fin 3)‖ = 1 := by

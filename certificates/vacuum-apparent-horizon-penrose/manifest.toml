@@ -9,12 +9,13 @@ tier = "standard"
 lean_reduction = [
   "TruthMines.VacuumApparentHorizonPenrose.PolynomialEnclosure.Enclosure.Covered.sound",
   "TruthMines.VacuumApparentHorizonPenrose.IntervalQueries.VacuumIntervalCertificate",
+  "TruthMines.VacuumApparentHorizonPenrose.Main.exists_vacuum_counterexample_with_local_frontier",
   "TruthMines.VacuumApparentHorizonPenrose.Main.exists_pure_vacuum_outermost_mots_violating_penrose_inequality",
 ]
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "eedbba33168b11813a40a45e0f9124bff3c69c0410783619be0ac3b49cfd5810"
+sha256 = "22c7ba2d3e7d5243166c6372bca74e1e3bf5d2aeb061e2cb3ae5508562052d7d"
 
 [[claims.inputs]]
 path = "dyadic.py"

@@ -139,6 +139,8 @@ def defect(x, h, c, p):
             bound += ((j + 1) * c[i][j + 1] - h * f0[i][j]).abs_upper()
         bounds.append(bound.upper())
     check(all(r.is_finite() for r in bounds), "nonfinite residual")
+    # Subdivision proposal heuristic only: reject coarse steps early so the tube
+    # stays tight. Soundness uses the certified `bounds` vector directly in `widths`.
     if any(r > R("1e-15") for r in bounds):
         raise Refine("defect")
     return bounds
@@ -379,6 +381,32 @@ def profile_error(profile, tamper_profile):
     print("maximum seed residual bound", top, flush=True)
 
 
+def spot_check_rational_points():
+    """Cross-check `ode`, `graph`, and `seed` at rational points verified in Lean."""
+    ode_cases = (
+        ("0", ("3/20", "0", "5", "15", "-1/2"),
+         ("0", "215/24", "-50", "50/3", "-5")),
+        ("1", ("2", "1/2", "1", "3", "-5/2"),
+         ("1/2", "-484669/10000", "-16929/5000", "-837/125", "-27579/10000")),
+        ("-2/5", ("2/5", "-1/2", "2", "4", "5/2"),
+         ("-1/2", "-1235349/50000", "16929/500", "27909/500", "-27579/2000")),
+    )
+    for t_s, y_s, exp_s in ode_cases:
+        vals = ode(Jet([R(t_s)], prec=1), [Jet([R(v)], prec=1) for v in y_s])
+        for got, want_s in zip(vals, exp_s):
+            check((got[0] - R(want_s)).abs_upper() < R("1e-40"), "ode spot check")
+    y_g = [R(v) for v in ("2/5", "-1/2", "2", "4", "5/2")]
+    g_val, tr_val = graph(y_g, R("4/5"), R("1/2"))
+    check((g_val - R("-5816851/2500000")).abs_upper() < R("1e-40"), "graph rhs spot check")
+    check((tr_val - R("-4535601/781250")).abs_upper() < R("1e-40"), "graph trace spot check")
+    sf, sv, sl = seed(R("1/2"))
+    for got, want_s in zip(
+        (sf, sv, sl),
+        ("-26149543541/64000000000", "-21316651/16000000000", "-20348671/32000000000"),
+    ):
+        check((got - R(want_s)).abs_upper() < R("1e-40"), "seed spot check")
+
+
 def verify():
     parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--dyadic", action="store_true", help="use integer interval arithmetic")
@@ -389,6 +417,7 @@ def verify():
     limit = R("96/250" if opts.tamper_mass else "38551/100000")
     check((-R(48)).exp() < R("1e-20") and 2504 * (-R(48)).exp() < R("1e-16"),
           "collar bounds")
+    spot_check_rational_points()
     if opts.tamper_mass:
         enclose(1, limit)
     profile = enclose(-1, limit, opts.tamper_face)

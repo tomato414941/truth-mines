@@ -14,8 +14,8 @@ This module proves:
    (including non-time-symmetric initial data) and arbitrary `C²` defining functions `F, Φ`
    without any symmetry, convexity, or graphicality restriction and without the Implicit Function
    Theorem.
-2. **`boundingSurface_le_of_barrier`**: Confinement of every weakly future outer trapped
-   `BoundingSurfaceP3` inside any regular `θ_+ > 0` barrier `Φ ≤ 0`.
+2. **`WeakOuterDomain.le_of_barrier`**: Confinement of every weak outer domain inside any regular
+   `θ_+ > 0` barrier `Φ ≤ 0`.
 3. **`isOutermostFutureMOTSP3_of_confinement`**: Any future MOTS `S_H` (`θ_+ = 0`) that confines
    all weakly future outer trapped `BoundingSurfaceP3` surfaces (`S.definingFn x ≤ 0 →
    S_H.definingFn x ≤ 0` on `ℝ³ \ {0}`) satisfies all four conditions of `IsOutermostFutureMOTSP3`,
@@ -34,20 +34,7 @@ namespace TruthMines.VacuumApparentHorizonPenrose
 
 open TruthMines.VacuumTrappedSurfaces
 
-/-! ### 1. Shift invariance of `futureOuterExpansion3` and Euclidean gradient vector `gradVec3` -/
-
-lemma pderiv3_sub_const (i : Fin 3) (Φ : Vec3 → ℝ) (c : ℝ) :
-    pderiv3 i (fun z => Φ z - c) = pderiv3 i Φ := by
-  ext x
-  unfold pderiv3
-  have hfn : (fun z => Φ z - c) = fun z => Φ z + (-c) := by
-    ext z; ring
-  rw [hfn, fderiv_add_const (-c)]
-
-lemma futureOuterExpansion3_sub_const (g k : Sym2Field3) (Φ : Vec3 → ℝ) (c : ℝ) (x : Vec3) :
-    futureOuterExpansion3 g k (fun z => Φ z - c) x = futureOuterExpansion3 g k Φ x := by
-  unfold futureOuterExpansion3 meanCurvature3 surfaceTrace3 tangentialProj3 unitNormal3 gradNorm3
-  simp_rw [pderiv3_sub_const]
+/-! ### 1. Euclidean gradient vector `gradVec3` -/
 
 /-- Euclidean gradient vector `∇F(x) = ∑_i (∂_i F(x)) e_i` in `Vec3`. -/
 def gradVec3 (F : Vec3 → ℝ) (x : Vec3) : Vec3 :=
@@ -687,26 +674,6 @@ theorem WeakOuterDomain.le_of_barrier {Ψ : ℝ → ℝ} {k : Sym2Field3} {D : S
       (hΨ ‖x‖ (norm_pos_iff.mpr hx0)) hc
       (hΦ_c2.contDiffAt (isOpen_puncturedSpace3.mem_nhds hx0)) hreg hr ht
     exact not_le_of_gt (hΦ_exp x hx' hpos') (hcomp.trans he)
-
-/-- The global defining-function version follows by taking the closed side. -/
-theorem boundingSurface_le_of_barrier
-    {Ψ : ℝ → ℝ} (k : Sym2Field3) (S : BoundingSurfaceP3)
-    {Φ : Vec3 → ℝ} {U : Set Vec3} {r_low : ℝ}
-    (hΨ : ∀ u : ℝ, 0 < u → 0 < Ψ u)
-    (hS_trapped : IsWeaklyFutureOuterTrappedP3 (conformalMetric3 Ψ) k S)
-    (hΦ_c2 : ContDiffOn ℝ 2 Φ puncturedSpace3)
-    (hr_low : 0 < r_low)
-    (hΦ_low : ∀ x ∈ puncturedSpace3, ‖x‖ ≤ r_low → Φ x ≤ 0)
-    (hU_sub : ∀ x ∈ puncturedSpace3, S.definingFn x ≤ 0 → 0 < Φ x → x ∈ U)
-    (hΦ_reg : ∀ x ∈ U, 0 < Φ x → ∑ i : Fin 3, (pderiv3 i Φ x) ^ 2 ≠ 0)
-    (hΦ_exp : ∀ x ∈ U, 0 < Φ x →
-      0 < futureOuterExpansion3 (conformalMetric3 Ψ) k Φ x) :
-    ∀ x ∈ puncturedSpace3, S.definingFn x ≤ 0 → Φ x ≤ 0 := by
-  intro x hx hle
-  have hD := closedSide_weakOuterDomain hS_trapped
-  exact hD.le_of_barrier hΨ hΦ_c2 hr_low hΦ_low
-    (fun y hy hp => hΦ_reg y (hU_sub y hy.1 hy.2 hp) hp)
-    (fun y hy hp => hΦ_exp y (hU_sub y hy.1 hy.2 hp) hp) x ⟨hx,hle⟩
 
 /-! ### 5. Topology of `BoundingSurfaceP3` and `isOutermostFutureMOTSP3_of_confinement` -/
 

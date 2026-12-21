@@ -13,9 +13,8 @@ public import TruthMines.VacuumApparentHorizonPenrose.SphereMeasure
 # Conformal Isotropic 3-Metrics on `ℝ³ \ {0}`: Curvature, ADM Flux, Area, Kelvin Pullback, and Completeness
 
 Universal geometric calculus for radially conformally flat metrics
-`conformalMetric3 Φ x := Φ(‖x‖) • I₃` on `puncturedSpace3 = ℝ³ \ {0}`, shared by both the
-Schwarzschild calibration theorem (`Φ(u) = (1 + m / (2u))⁴`) and the 5-state axisymmetric
-Einstein vacuum counterexample (`Φ(u) = (r(ρ(u)) / u)²`).
+`conformalMetric3 Φ x := Φ(‖x‖) • I₃` on `puncturedSpace3 = ℝ³ \ {0}` used in the 5-state
+axisymmetric Einstein vacuum construction (`Φ(u) = (r(ρ(u)) / u)²`).
 -/
 
 @[expose] public section
@@ -106,24 +105,6 @@ lemma riemannianAreaJacobian3_conformalMetric3
     rw [h1, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hΦ.le]
   rw [hdet_sqrt]
   field_simp [hepos.ne', hspos.ne']
-
-lemma riemannianSurfaceAreaP3_conformal_sphere
-    {Φ : ℝ → ℝ} {S : BoundingSurfaceP3} {R : ℝ}
-    (hR : 0 < R) (hcar : S.carrier = Metric.sphere (0 : Vec3) R) (hΦ : 0 < Φ R) :
-    riemannianSurfaceAreaP3 (conformalMetric3 Φ) S = 4 * Real.pi * R ^ 2 * Φ R := by
-  unfold riemannianSurfaceAreaP3
-  have heq : Set.EqOn (riemannianAreaJacobian3 (conformalMetric3 Φ) S.definingFn)
-      (fun _ => Φ R) S.carrier := by
-    intro x hx
-    have hnorm : ‖x‖ = R := by
-      have hx' : x ∈ Metric.sphere (0 : Vec3) R := hcar ▸ hx
-      simpa [Metric.mem_sphere, dist_zero_right] using hx'
-    rw [riemannianAreaJacobian3_conformalMetric3 (hnorm ▸ hΦ) (S.regular_carrier x hx), hnorm]
-  have hmeas : MeasurableSet S.carrier := by
-    rw [hcar]; exact isClosed_sphere.measurableSet
-  rw [setIntegral_congr_fun hmeas heq, hcar, setIntegral_const, smul_eq_mul,
-    Measure.real, euclideanHausdorffMeasure_sphere3 hR.le,
-    ENNReal.toReal_ofReal (by positivity)]
 
 lemma riemannianSurfaceAreaP3_conformal_lower_bound
     {Φ : ℝ → ℝ} {S : BoundingSurfaceP3} {R c_min : ℝ}
@@ -250,11 +231,6 @@ lemma pderiv3_norm3 (a : Fin 3) {x : Vec3} (hx : x ≠ 0) :
     (differentiableAt_radSqP3 x), pderiv3_radSqP3, ← norm_eq_sqrt_radSqP3]
   have hpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
   field_simp [hpos.ne']
-
-lemma differentiableAt_radial {Φ : ℝ → ℝ} {x : Vec3}
-    (hx : x ≠ 0) (hΦ : DifferentiableAt ℝ Φ ‖x‖) :
-    DifferentiableAt ℝ (fun z : Vec3 => Φ ‖z‖) x :=
-  hΦ.comp x (differentiableAt_norm3 hx)
 
 lemma pderiv3_radial (a : Fin 3) {Φ : ℝ → ℝ} {x : Vec3}
     (hx : x ≠ 0) (hΦ : DifferentiableAt ℝ Φ ‖x‖) :
@@ -1460,5 +1436,57 @@ theorem isGeodesicallyCompleteP3_conformalMetric3
     (Eventually.of_forall fun n => riemannianDistP3_nonneg g (hu_punc n) hx_punc) ?_
   filter_upwards [hev_ball] with n hn
   exact hdist_upper (u n) hn
+
+/-- Round `2`-sphere `{x ∈ ℝ³ \ {0} | ‖x‖² - R² = 0}` of radius `R > 0` as a `BoundingSurfaceP3`. -/
+def roundBoundingSurfaceP3 (R : ℝ) (hR : 0 < R) : BoundingSurfaceP3 where
+  definingFn := roundSphereDefiningFn3 R
+  contDiffOn_definingFn :=
+    ((contDiff_roundSphereDefiningFn3 R).of_le (by norm_num)).contDiffOn
+  subset_punctured := by
+    intro x hx
+    unfold roundSphereDefiningFn3 at hx
+    have hsq : ‖x‖ ^ 2 = R ^ 2 := sub_eq_zero.mp hx
+    have hpos : 0 < R ^ 2 := pow_pos hR 2
+    exact norm_pos_iff.mp (by nlinarith [norm_nonneg x])
+  compact_carrier := by
+    have heq : {x : Vec3 | roundSphereDefiningFn3 R x = 0} = Metric.sphere (0 : Vec3) R := by
+      ext x
+      simp only [Set.mem_ofPred_eq, roundSphereDefiningFn3, Metric.mem_sphere, dist_zero_right]
+      constructor
+      · intro h
+        have hsq : ‖x‖ ^ 2 = R ^ 2 := sub_eq_zero.mp h
+        exact sq_eq_iff_eq_of_nonneg (norm_nonneg x) hR.le hsq
+      · intro h; rw [h, sub_self]
+    rw [heq]
+    exact isCompact_sphere (0 : Vec3) R
+  nonempty_carrier := by
+    refine ⟨R • basisVec3 0, ?_⟩
+    change ‖R • basisVec3 0‖ ^ 2 - R ^ 2 = 0
+    have hb : ‖basisVec3 0‖ ^ 2 = 1 := by
+      rw [norm_sq_eq_sum_fin3]; simp [basisVec3_apply]
+    rw [norm_smul, mul_pow, Real.norm_eq_abs, sq_abs, hb, mul_one, sub_self]
+  regular_carrier := by
+    intro x hx
+    change roundSphereDefiningFn3 R x = 0 at hx
+    unfold roundSphereDefiningFn3 at hx
+    have hsq : ‖x‖ ^ 2 = R ^ 2 := sub_eq_zero.mp hx
+    change ∑ i : Fin 3, (pderiv3 i (fun y : Vec3 => ‖y‖ ^ 2 - R ^ 2) x) ^ 2 ≠ 0
+    simp_rw [pderiv3_norm_sq_sub]
+    rw [Fin.sum_univ_three]
+    have hsum : (2 * x 0) ^ 2 + (2 * x 1) ^ 2 + (2 * x 2) ^ 2 = 4 * R ^ 2 := by
+      have hn := norm_sq_eq_sum_fin3 x
+      linarith
+    rw [hsum]
+    positivity
+  inner_end_neg := by
+    refine ⟨R / 2, half_pos hR, fun x _ hx => ?_⟩
+    unfold roundSphereDefiningFn3
+    have hle : ‖x‖ ^ 2 ≤ (R / 2) ^ 2 := pow_le_pow_left₀ (norm_nonneg x) hx 2
+    linarith [pow_pos hR 2]
+  outer_end_pos := by
+    refine ⟨2 * R, by positivity, fun x hx => ?_⟩
+    unfold roundSphereDefiningFn3
+    have hge : (2 * R) ^ 2 ≤ ‖x‖ ^ 2 := pow_le_pow_left₀ (by positivity) hx 2
+    linarith [pow_pos hR 2]
 
 end TruthMines.VacuumApparentHorizonPenrose

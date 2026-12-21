@@ -183,12 +183,6 @@ Cabrera Pacheco–Wolff 2024 §2, `θ_+ = H + P`). -/
 def futureOuterExpansion3 (g k : Sym2Field3) (F : Vec3 → ℝ) (x : Vec3) : ℝ :=
   meanCurvature3 g F x + surfaceTrace3 g k F x
 
-/-- Future inner null expansion `θ_-(x) = -H_g(x) + tr_{S,g} k(x)` along the inward future null
-normal `-N_g + n` (`tr_{S,g} k - H_g < 0` for future trapped surfaces, matching `IsTrappedSurface3`
-in `TruthMines.VacuumTrappedSurfaces.Defs`). -/
-def futureInnerExpansion3 (g k : Sym2Field3) (F : Vec3 → ℝ) (x : Vec3) : ℝ :=
-  surfaceTrace3 g k F x - meanCurvature3 g F x
-
 /-- A `BoundingSurfaceP3` is a **weakly future outer trapped boundary** if `θ_+ ≤ 0` everywhere
 on `S` (Mars 2009 §3, p. 12–14). -/
 def IsWeaklyFutureOuterTrappedP3 (g k : Sym2Field3) (S : BoundingSurfaceP3) : Prop :=

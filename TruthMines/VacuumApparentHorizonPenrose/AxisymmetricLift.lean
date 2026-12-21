@@ -3,7 +3,6 @@ module
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import TruthMines.VacuumApparentHorizonPenrose.ConformalGeometry
 public import TruthMines.VacuumApparentHorizonPenrose.MaximumPrinciple
-public import TruthMines.VacuumApparentHorizonPenrose.SchwarzschildCalibration
 
 /-!
 # Isotropic coordinates and the vacuum constraint identities
@@ -87,13 +86,6 @@ lemma contDiff_isoLogU {r : ℝ → ℝ} (hr : IsAdmissibleRadialProfile r) :
       rw [hderiv_eq]
       exact (contDiff_inv_radialProfile hr).of_le (by simp)
     exact_mod_cast hcd
-
-lemma isoLogU_zero (r : ℝ → ℝ) : isoLogU r 0 = 0 := by
-  simp [isoLogU]
-
-lemma isoRadiusOfRho_zero (c_scale : ℝ) (r : ℝ → ℝ) :
-    isoRadiusOfRho c_scale r 0 = c_scale := by
-  simp [isoRadiusOfRho, isoLogU_zero]
 
 lemma isoRadiusOfRho_pos {c_scale : ℝ} (hc : 0 < c_scale) (r : ℝ → ℝ) (ρ : ℝ) :
     0 < isoRadiusOfRho c_scale r ρ :=
