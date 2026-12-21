@@ -28,6 +28,11 @@ posed:
 > **Conjecture 6.10 (`p. 35`).** *"`Π(L_R(Λ)) ⊂ 4 d_F ℤ` for every lattice `Λ`; hence Theorem 6.7
 > holds on every abelian fourfold with real multiplication."*
 
+In `§6.3, p. 37`, Saller proves the companion non-biquadratic bound (`Theorem 6.13`) under the same
+`Λ is locally split` hypothesis via `Theorem 6.5` alone (*"`χ` is even (Lemma 5.1) and
+`Π ∈ 4 d_F ℤ` by Theorem 6.5, which concerns all of `L_R(Λ)`. So `χ = a + b ≥ 2 √(a b) = 2 √Π ≥
+2 √(4 d_F)`"*, used jointly with `Theorem 6.7` in `Corollary 6.16, pp. 38–39`).
+
 Earlier, Bhattacharjee–Mandal–Bhattacharya (`DOI: 10.5281/zenodo.23227940, Lemma 19.35 &
 Proposition 19.36`; compare Bhattacharjee–Bhattacharya,
 `DOI: 10.20944/preprints202611.0672.v1, Lemma 27` and Saller `Remark 6.6, p. 34`) characterized
@@ -103,8 +108,10 @@ def scaleThetaMatrix {F : Type*} [Field F] [Algebra ℚ F] [FiniteDimensional �
     (f : F) (X : Matrix (Fin 3) (Fin 3) F) : Matrix (Fin 3) (Fin 3) F :=
   Matrix.of fun i j => f ^ i.val * qConj f ^ j.val * X i j
 
-/-- Untwisted secant matrix of `c₀ ∈ B(Θ, q)` for `q ∈ F` (`Saller §6, p. 36`, reducing to
-`Lemma 6.2(c), p. 32` when `q ∈ ℚ`): parameterized by `r = c₀₀ ∈ ℚ`, `c₁₁ ∈ ℚ`, and `c₀₁ ∈ F`. -/
+/-- Untwisted secant matrix of `c₀ ∈ B(Θ, q)` for `q ∈ F`, matching the displayed `3 × 3` matrix
+on `Saller §6.3, p. 36` (`[[c₀₀, c₀₁, -c₀₀ σ(q)/2], [σ(c₀₁), c₁₁, -σ(c₀₁ q)/2],
+[-c₀₀ q/2, -c₀₁ q/2, c₀₀ N(q)/4]]`, reducing to `Lemma 6.2(c), p. 32` when `q ∈ ℚ`):
+parameterized by `r = c₀₀ ∈ ℚ`, `c₁₁ ∈ ℚ`, and `c₀₁ ∈ F`. -/
 def untwistedCMSecantMatrix {F : Type*} [Field F] [Algebra ℚ F] [FiniteDimensional ℚ F]
     (q : F) (c₀₀ c₁₁ : ℚ) (c₀₁ : F) : Matrix (Fin 3) (Fin 3) F :=
   let r := algebraMap ℚ F c₀₀
@@ -183,7 +190,8 @@ theorem isTwistedCMSecantClass_iff_untwisted_mul_sq
     exact hmat
 
 /-- Membership `c ∈ e^{-L_h} B(Θ_f, q)` off the two twisted rational secant planes
-`e^{-L_h} (P ∪ P̃)` for `q ∈ ℚ_{>0}` (`Saller Theorem 6.7, pp. 34–35`). -/
+`e^{-L_h} (P ∪ P̃)` for `q ∈ ℚ_{>0}` (`Saller Lemma 6.2(c), p. 32`, where `r = x + z`,
+`v = z - x`, `c₁₁ = q v`, and `c₀₁ = σ(g)`, and `Theorem 6.7, pp. 34–35`). -/
 def IsTwistedRationalSecantOffPlanes {F : Type*} [Field F] [NumberField F]
     (f h : F) (q : ℚ) (c : HermitianModelClass F) : Prop :=
   ∃ (x z : ℚ) (g : F),
@@ -473,9 +481,11 @@ private lemma int_of_rat_monic_quad {a : ℚ} (S P : ℤ)
 
 /-- **All-Lattices Saller Theorem 6.7** (`DOI: 10.5281/zenodo.23682740, pp. 34–35`,
 removing the `Λ is locally split` hypothesis via `saller_conjecture_6_10`): on every full
-`ℤ`-lattice `Λ ⊂ F⁴` with positively oriented `ϖ > 0`, every integral class `c` of
-`e^{-L_h} B(Θ_f, q)` (`q ∈ ℚ_{>0}`, `f ≠ 0`) outside `e^{-L_h} (P ∪ P̃)` decomposes as
-`χ(c) = 2 (a' + b') ≥ 12` for positive integers `a', b' ≥ 1` with `d_F ∣ a' b'`. -/
+`ℤ`-lattice `Λ ⊂ F⁴` with positively oriented `ϖ > 0` (no loss of generality on `Λ`, since
+`ϖ ≠ 0` by `exists_rat_varpi_quarter` and swapping two `ℤ`-basis vectors flips the sign of `ϖ`
+without changing `Λ` or `IsIntegralOn`), every integral class `c` of `e^{-L_h} B(Θ_f, q)`
+(`q ∈ ℚ_{>0}`, `f ≠ 0`) outside `e^{-L_h} (P ∪ P̃)` decomposes as `χ(c) = 2 (a' + b') ≥ 12`
+for positive integers `a', b' ≥ 1` with `d_F ∣ a' b'`. -/
 theorem saller_theorem_6_7_all_lattices
     {F : Type*} [Field F] [NumberField F]
     (L : RMFourfoldLattice F) (hpos : 0 < L.varpi)
@@ -653,11 +663,12 @@ theorem saller_theorem_6_7_all_lattices
   linarith
 
 /-- **All-Lattices Saller Theorem 6.13** (`DOI: 10.5281/zenodo.23682740, p. 37`,
-removing the `Λ is locally split` hypothesis via `saller_conjecture_6_10`): on every full
-`ℤ`-lattice `Λ ⊂ F⁴` with positively oriented `ϖ > 0`, when `q ∈ F` is totally positive and `N(q)`
-is not a rational square (`K = F(√(-q))` non-biquadratic), every nonzero integral class `c` of
-`e^{-L_h} B(Θ_f, q)` (`f ≠ 0`) has `χ(c)` an even positive integer, `Π(c) ∈ 4 d_F ℤ_{>0}`, and
-`χ(c) ≥ 4 √d_F` (hence `χ(c) ≥ 10`). -/
+removing the `Λ is locally split` hypothesis via `saller_conjecture_6_10`, which replaces Saller's
+appeal to `Theorem 6.5` in the proof of `Theorem 6.13`): on every full `ℤ`-lattice `Λ ⊂ F⁴` with
+positively oriented `ϖ > 0` (achievable on any full lattice by basis orientation), when `q ∈ F` is
+totally positive and `N(q)` is not a rational square (`K = F(√(-q))` non-biquadratic), every
+nonzero integral class `c` of `e^{-L_h} B(Θ_f, q)` (`f ≠ 0`) has `χ(c)` an even positive integer,
+`Π(c) ∈ 4 d_F ℤ_{>0}`, and `χ(c) ≥ 4 √d_F` (hence `χ(c) ≥ 10`). -/
 theorem saller_theorem_6_13_all_lattices
     {F : Type*} [Field F] [NumberField F]
     (L : RMFourfoldLattice F) (hpos : 0 < L.varpi)

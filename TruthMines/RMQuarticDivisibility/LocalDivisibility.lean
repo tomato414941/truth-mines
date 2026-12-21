@@ -1165,10 +1165,11 @@ theorem local_ramified_deg4_isPIntegral (L : RMFourfoldLattice F)
 end LocalRamifiedFactorization
 
 /-- **Saller's Theorem 5.6 Across All Full `ℤ`-Lattices** (`DOI: 10.5281/zenodo.23682740, pp. 29–30`):
-for every real quadratic field `F`, every nondegenerate `F`-bilinear alternating form `E` on `F⁴`,
-every full `ℤ`-lattice `Λ ⊂ F⁴`, and every exterior-integral class `C ∈ L_R(Λ)`,
-`C.deg4Invariant L ∈ d_F ℤ` (since `deg4Invariant` and the `2 × 2` degree-`4` pairing evaluations
-depend only on `C.degreeForm L 2`). -/
+in Saller's notation `Q_m + ρ Θ₁ Θ₂` (`Q_m = σ₁(m) Θ₁² + σ₂(m) Θ₂²`, `m = C.mat 2 0`,
+`ρ = σ₁(C.mat 1 1)`), Saller proves `ϖ (4 N(m) - ρ²) ∈ 4 d_F ℤ`, i.e.,
+`C.deg4Invariant L = (ϖ / 4) (4 N(m) - ρ²) ∈ d_F ℤ`, for every real quadratic field `F`, every
+nondegenerate `F`-bilinear alternating form `E` on `F⁴`, every full `ℤ`-lattice `Λ ⊂ F⁴`, and
+every exterior-integral class `C ∈ L_R(Λ)` (`deg4Invariant` depends only on `C.degreeForm L 2`). -/
 theorem saller_theorem_5_6_deg4_divisibility
     {F : Type*} [Field F] [NumberField F]
     (L : RMFourfoldLattice F) (C : HermitianModelClass F)

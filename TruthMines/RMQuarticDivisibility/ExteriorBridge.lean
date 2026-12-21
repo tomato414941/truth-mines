@@ -8,24 +8,22 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import TruthMines.RMQuarticDivisibility.QuadraticField
 
 /-!
-# Exterior Contraction Bridge, Integrality, and Value-Subgroup Reduction
+# Exterior Contraction Bridge, Integrality, and One-Way `Π(c)` Reduction
 
-This module proves the exterior-algebraic bridge across **all** full `ℤ`-lattices `Λ ⊂ F⁴`
-(without any `𝓞_F`-module or local-splitting hypothesis):
+This module proves the exterior-algebraic integrality bridge across **all** full `ℤ`-lattices
+`Λ ⊂ F⁴` (without any `𝓞_F`-module or local-splitting hypothesis):
 
-* Exact volume formula `varpi_eq_four_mul_orthogSymp_det` on any orthogonal symplectic quadruple
-  `(e₁, f₁, e₂, f₂)` and rationality/nonvanishing `exists_rat_varpi_quarter` (`ϖ = 4 W_q`,
+* Volume formula `varpi_eq_four_mul_orthogSymp_det` on any orthogonal symplectic quadruple
+  `(e₁, f₁, e₂, f₂)` and rational nonvanishing `exists_rat_varpi_quarter` (`ϖ = 4 W_q`,
   `W_q ∈ ℚ \ {0}`).
-* Multilinearity and alternating permutation laws for `extWedge`, `extPow2`, `thetaMonomial`, and
-  `HermitianModelClass.degreeForm`, yielding the basis-tuple criterion `isIntegralOn_iff_basis`
-  and `ℤ`-module closure of `IsIntegralOn`.
-* Rational eigenvalue integrality `int_of_rat_real_eigenvalue` for integer matrices (`M ∈ M_n(ℤ)`),
-  applied to the `64 × 64` contraction operator `P_up * K_C * P_up * K_{#C} ∈ M_{64}(ℤ)` on
-  `Fin 8 × Fin 8` to establish `W b² ∈ ℤ` and `W a₁ a₂ ∈ ℤ` (hence `D(C) ∈ ℤ`) for all
-  exterior-integral classes.
+* Alternating multilinearity for `extWedge`, `extPow2`, `thetaMonomial`, and
+  `HermitianModelClass.degreeForm`, giving the basis criterion `isIntegralOn_iff_basis` and
+  `ℤ`-linear closure of `IsIntegralOn`.
+* Rational eigenvalue integrality `int_of_rat_real_eigenvalue` for integer matrices, applied to the
+  `64 × 64` contraction operator on `Fin 8 × Fin 8` to show `D(C) ∈ ℤ` for all `C ∈ L_R(Λ)`.
 * Poincaré-dual bivector `H = #U` identities (`∫ L_g ∧ U = 2(g₁ h₂ + g₂ h₁) ∈ ℤ`, `χ(c) ∈ 2ℤ`,
-  and exterior integrality of `E₀`, `E₁`, `G ∈ L_R⁴(Λ)`), proving the forward value-subgroup
-  reduction `Π(c) ∈ 4 · ⟨D(L_R⁴(Λ))⟩_ℤ` (`poincare_dual_bridge_core`).
+  and `E₀, E₁, G ∈ L_R⁴(Λ)`), specializing `quartic_determinant_polar_identity` to the one-way
+  inclusion `Π(c) ∈ 4 · ⟨D(L_R⁴(Λ))⟩_ℤ` (`poincare_dual_bridge_core`).
 -/
 
 @[expose] public section

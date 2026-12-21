@@ -30,9 +30,12 @@ This file sets up the exact exterior-algebraic and surface-model definitions fro
 * `surfaceEndomorphism`, `mukaiSelfPairing`, `quarticInvariant`: Saller's `4 × 4` surface-model
   operator `ε(c)` (`§6, p. 33`), Euler characteristic `χ(c) = (ϖ / 4) tr(ε(c)²)` (`Lemma 6.3`),
   and quartic invariant `Π(c) = (ϖ² / 4) det(ε(c))`.
-* `quartic_determinant_polar_identity`: kernel-checked identity decomposing `Π(c) / 4` into a
-  `ℤ`-combination of the degree-four quadratic form `D(C) = W (N(a) - b²)` and its polarizations
-  `[P, Q]_D = D(P + Q) - D(P) - D(Q)`.
+* `quartic_determinant_polar_identity`: real polynomial/rational identity valid for arbitrary real
+  parameters with `W ≠ 0`, expressing `Π(c) / 4` as `(r z - λ - ∫ L ∧ U) D(C)` plus two
+  `D`-polarizations `[C, G - z E₀ - r E₁]_D` and `[E₀, E₁]_D`. Specializing this real identity to
+  an exterior-integral class `c ∈ L_R(Λ)` yields an integer-linear combination of pure degree-four
+  `D`-values once `ExteriorBridge.lean` (`poincare_dual_bridge_core`) proves `r, z, λ, ∫ L ∧ U ∈ ℤ`
+  and `E₀, E₁, G ∈ L_R⁴(Λ)`.
 -/
 
 @[expose] public section
@@ -234,9 +237,12 @@ private lemma det_fin_four_expand (M : Matrix (Fin 4) (Fin 4) ℝ) :
   norm_num
   ring
 
-/-- **Kernel-checked quartic determinant decomposition**: for every `W ≠ 0`, `Π(c)` equals `4` times
-an explicit `ℤ`-linear combination of `D(C)` and two `D`-polarizations `[C, G - z E₀ - r E₁]_D` and
-`[E₀, E₁]_D`, with `λ = W b²` and `∫ L ∧ U = 2 (g₁ h₂ + g₂ h₁)`. -/
+/-- **Real algebraic quartic determinant-polarization identity**: for arbitrary real parameters
+with `W ≠ 0`, `Π(c)` equals `4` times `(r z - λ - ∫ L ∧ U) D(C)` plus the two `D`-polarizations
+`[C, G - z E₀ - r E₁]_D` and `[E₀, E₁]_D`, where `λ = W b²` and `∫ L ∧ U = 2 (g₁ h₂ + g₂ h₁)`.
+For general real parameters the scalar `r z - λ - ∫ L ∧ U` need not be an integer; integrality of
+the scalar and exterior integrality of `E₀`, `E₁`, and `G` for `c ∈ L_R(Λ)` are established
+separately in `ExteriorBridge.lean` (`poincare_dual_bridge_core`). -/
 theorem quartic_determinant_polar_identity
     (W r z a₁ a₂ b g₁ g₂ h₁ h₂ : ℝ) (hW : W ≠ 0) :
     let S : Matrix (Fin 4) (Fin 4) ℝ :=
