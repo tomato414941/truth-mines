@@ -88,6 +88,24 @@ theorem cycleSucc_cyclePred {n : ℕ} (i : Fin n) : cycleSucc (cyclePred i) = i 
   · rename_i h
     rw [show i.val - 1 + 1 = i.val by omega, Nat.mod_eq_of_lt hi]
 
+theorem cyclePred_cycleSucc {n : ℕ} (i : Fin n) : cyclePred (cycleSucc i) = i := by
+  apply Fin.ext
+  have hi := i.isLt
+  change (if (i.val + 1) % n = 0 then n - 1 else (i.val + 1) % n - 1) = i.val
+  by_cases h : i.val + 1 < n
+  · rw [Nat.mod_eq_of_lt h]
+    split <;> omega
+  · rw [show i.val + 1 = n by omega, Nat.mod_self]
+    simp
+    omega
+
+/-- The successor permutation on an arbitrary finite cyclic index set. -/
+def cycleEquiv (n : ℕ) : Fin n ≃ Fin n where
+  toFun := cycleSucc
+  invFun := cyclePred
+  left_inv := cyclePred_cycleSucc
+  right_inv := cycleSucc_cyclePred
+
 theorem cycle_neighbours_distinct {n : ℕ} (hn : 3 ≤ n) (i : Fin n) :
     cyclePred i ≠ cycleSucc i := by
   intro h
