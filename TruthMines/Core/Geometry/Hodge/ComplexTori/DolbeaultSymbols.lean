@@ -94,6 +94,7 @@ public def leftWedgeCLM (ξ : E →L[ℝ] ℂ) : Alt k E →L[ℂ] Alt (k+1) E :
         ring }
   exact W.mkContinuous (((k : ℝ)+1) * ‖ξ‖) (norm_leftWedge_le ξ)
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 /-- The continuous operator acts by ordinary exterior multiplication. -/
 public theorem leftWedgeCLM_apply (ξ : E →L[ℝ] ℂ) (a : Alt k E) :
     leftWedgeCLM ξ a = leftWedge ξ a := by
@@ -126,21 +127,9 @@ theorem norm_antiInterior_le (z : E) (a : Alt (k+1) E) :
       rw [norm_smul, Complex.norm_I, one_mul]
       linarith
 
-theorem complex_smul_components (c : ℂ) (z : E) :
-    c • z = c.re • z + c.im • (Complex.I • z) := by
-  calc
-    _ = ((c.re : ℂ) + (c.im : ℂ) * Complex.I) • z :=
-      congrArg (fun d : ℂ => d • z) (Complex.re_add_im c).symm
-    _ = _ := by
-      rw [add_smul, mul_smul]
-      have hr : (c.re : ℂ) • z = c.re • z := algebraMap_smul ℂ c.re z
-      have hi : (c.im : ℂ) • (Complex.I • z) = c.im • (Complex.I • z) :=
-        algebraMap_smul ℂ c.im (Complex.I • z)
-      rw [hr, hi]
-
 theorem I_smul_complex_components (c : ℂ) (z : E) :
     Complex.I • (c • z) = c.re • (Complex.I • z) - c.im • z := by
-  rw [complex_smul_components c z, smul_add,
+  rw [DerivativeTypes.complex_smul_components c z, smul_add,
     smul_comm Complex.I c.re z, smul_comm Complex.I c.im (Complex.I • z),
     smul_smul Complex.I Complex.I, Complex.I_mul_I, neg_one_smul, smul_neg, sub_eq_add_neg]
 
@@ -151,7 +140,7 @@ theorem antiInterior_smul_arg (c : ℂ) (z : E) (a : Alt (k+1) E) :
     antiInterior (c • z) a = (starRingEnd ℂ) c • antiInterior z a := by
   ext v
   simp only [antiInterior]
-  rw [I_smul_complex_components c z, complex_smul_components c z]
+  rw [I_smul_complex_components c z, DerivativeTypes.complex_smul_components c z]
   simp only [map_add, map_sub, map_smul, ContinuousAlternatingMap.smul_apply,
     ContinuousAlternatingMap.add_apply, ContinuousAlternatingMap.sub_apply,
     smul_eq_mul, Complex.real_smul, conj_components]
@@ -308,13 +297,14 @@ variable (b : Module.Basis ι ℤ L)
 @[expose]
 public def etaMode (m : ι → ℤ) : E →L[ℝ] ℂ := minusPart (modeLinear L b m)
 
+omit [FiniteDimensional ℝ E] in
 theorem smear_minusPart (l : E →L[ℝ] ℂ) (a : Alt k E) :
     minusPart (l.smulRight a) = (minusPart l).smulRight a := by
   apply ContinuousLinearMap.ext
   intro v
-  simp only [minusPart, _root_.smul_apply, ContinuousLinearMap.add_apply,
+  simp only [minusPart, _root_.smul_apply, _root_.add_apply,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.smulRight_apply, smul_add, add_smul,
-    smul_smul, smul_eq_mul, mul_add, mul_assoc]
+    smul_smul, smul_eq_mul, mul_add]
 
 /-- On a pure covector the projection of the symbol is wedge by its antiholomorphic part. -/
 public theorem boundedWeight_wedgeOne (p : ℕ) (hp : p ≤ k) (l : E →L[ℝ] ℂ)
@@ -332,7 +322,7 @@ public theorem boundedWeight_wedgeOne (p : ℕ) (hp : p ≤ k) (l : E →L[ℝ] 
   rw [heq, map_add, boundedWeight_eq, boundedWeight_eq,
     isolateWeight_eq_of_eigen K (k+1) p (p+1) (Nat.succ_le_succ hp) hpositive,
     isolateWeight_eq_of_eigen K (k+1) p p (Nat.le_succ_of_le hp) hnegative]
-  simp only [Nat.succ_ne_self, if_false, ite_true, zero_add]
+  simp only [Nat.succ_ne_self, ite_false, ite_true, zero_add]
   unfold B leftWedge
   rw [smear_minusPart]
 
@@ -361,6 +351,7 @@ def contractionDirection (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ) (m : ι → ℤ) : E :=
   (starRingEnd ℂ) ((eta m (modeDirection b m))⁻¹) • modeDirection b m
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem modeDirection_zero (b : Module.Basis ι ℝ E) :
     modeDirection b (0 : ι → ℤ) = 0 := by
   simp [modeDirection]
@@ -383,11 +374,13 @@ theorem abs_intCast_le_square (a : ℤ) : |(a : ℝ)| ≤ (a : ℝ)^2 := by
     _ ≤ |(a : ℝ)| * |(a : ℝ)| := mul_le_mul_of_nonneg_left hOne (abs_nonneg _)
     _ = (a : ℝ)^2 := by rw [← pow_two, sq_abs]
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem modeDirection_coord (b : Module.Basis ι ℝ E) (m : ι → ℤ) (j : ι) :
     b.coord j (modeDirection b m) = (m j : ℝ) := by
   classical
   simp [modeDirection, Module.Basis.coord_apply, Finsupp.single_apply]
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem modeDirection_norm_le (b : Module.Basis ι ℝ E) (m : ι → ℤ) :
     ‖modeDirection b m‖ ≤ squares m * basisNormSum b := by
   calc
@@ -487,7 +480,7 @@ theorem etaMode_I (m : ι → ℤ) (x : E) :
 
 theorem etaMode_im (m : ι → ℤ) (x : E) :
     (etaMode L b m x).im = Real.pi * (∑ j, (m j : ℝ) * (b.ofZLatticeBasis ℝ L).coord j x) := by
-  simp only [etaMode, minusPart, _root_.smul_apply, ContinuousLinearMap.add_apply,
+  simp only [etaMode, minusPart, _root_.smul_apply, _root_.add_apply,
     ContinuousLinearMap.comp_apply, Slots.J_apply, smul_eq_mul, Complex.mul_im, Complex.add_im,
     Complex.add_re, Complex.div_re, Complex.div_im, Complex.one_re, Complex.one_im,
     Complex.normSq_ofNat, Complex.I_re, Complex.I_im,
@@ -501,18 +494,18 @@ public theorem etaMode_zero : etaMode L b (0 : ι → ℤ) = 0 := by
   apply ContinuousLinearMap.ext
   intro x
   simp only [etaMode, modeLinear_zero, minusPart, _root_.smul_apply,
-    ContinuousLinearMap.add_apply, ContinuousLinearMap.comp_apply,
-    ContinuousLinearMap.zero_apply, smul_eq_mul, mul_zero, add_zero]
+    _root_.add_apply, ContinuousLinearMap.comp_apply,
+    _root_.zero_apply, smul_eq_mul, mul_zero, add_zero]
 
 theorem norm_etaMode_le (m : ι → ℤ) : ‖etaMode L b m‖ ≤ ‖modeLinear L b m‖ := by
   apply ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg _)
   intro x
   let T := modeLinear L b m
   have hs : ‖Complex.I • x‖ = ‖x‖ := by rw [norm_smul, Complex.norm_I, one_mul]
-  have hone : ‖(1/2 : ℂ)‖ = 1 / 2 := by simp [norm_div]
+  have hone : ‖(1/2 : ℂ)‖ = 1 / 2 := by simp
   calc
     ‖etaMode L b m x‖ = (1/2 : ℝ) * ‖T x + Complex.I * T (Complex.I • x)‖ := by
-      rw [etaMode, minusPart, _root_.smul_apply, ContinuousLinearMap.add_apply,
+      rw [etaMode, minusPart, _root_.smul_apply, _root_.add_apply,
         _root_.smul_apply, ContinuousLinearMap.comp_apply, Slots.J_apply, norm_smul, hone, smul_eq_mul]
     _ ≤ (1/2 : ℝ) * (‖T x‖ + ‖Complex.I * T (Complex.I • x)‖) :=
        mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)
@@ -529,9 +522,6 @@ public def contractionVector (m : ι → ℤ) : E :=
 theorem etaMode_contractionVector (m : ι → ℤ) (hm : m ≠ 0) :
     etaMode L b m (contractionVector L b m) = 1 :=
   eta_contractionDirection_eq_one _ _ (etaMode_im L b) (etaMode_antilinear L b) hm
-
-theorem contractionVector_zero : contractionVector L b 0 = 0 :=
-  contractionDirection_zero _ _
 
 theorem norm_contractionVector_le (m : ι → ℤ) :
     ‖contractionVector L b m‖ ≤ basisNormSum (b.ofZLatticeBasis ℝ L) / Real.pi :=
@@ -580,10 +570,11 @@ public theorem modeKoszul (m : ι → ℤ) (a : Alt (k+1) E) :
   classical
   rw [antiInterior_koszul (etaMode L b m) (etaMode_I L b m)]
   by_cases hm : m = 0
-  · simp only [hm, etaMode_zero, ContinuousLinearMap.zero_apply, ite_true]
+  · simp only [hm, etaMode_zero, _root_.zero_apply, ite_true]
     exact _root_.zero_smul ℂ a
   · simp [hm, etaMode_contractionVector L b m hm]
 
+omit [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
 theorem antiInterior_leftWedge_degreeZero (ξ : E →L[ℝ] ℂ)
     (hξ : ∀ z, ξ (Complex.I • z) = -Complex.I * ξ z) (a : Alt 0 E) (z : E) :
     antiInterior z (leftWedge ξ a) = ξ z • a := by
@@ -608,7 +599,7 @@ public theorem modeKoszul_degreeZero (m : ι → ℤ) (a : Alt 0 E) :
   classical
   rw [antiInterior_leftWedge_degreeZero (etaMode L b m) (etaMode_I L b m)]
   by_cases hm : m = 0
-  · simp only [hm, etaMode_zero, ContinuousLinearMap.zero_apply, ite_true]
+  · simp only [hm, etaMode_zero, _root_.zero_apply, ite_true]
     exact _root_.zero_smul ℂ a
   · simp [hm, etaMode_contractionVector L b m hm]
 

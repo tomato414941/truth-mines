@@ -5,7 +5,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap
 
 /-!
-# The smooth Dolbeault cochain homotopy
+# A smooth contraction for the Dolbeault complex
 
 The genuine smooth differential, Fourier analysis, and synthesis commute
 with the modewise symbol. The contracting identity is assembled in the
@@ -62,9 +62,11 @@ theorem lift_dbar_synthesize (p : ℕ) (hp : p ≤ k)
   rfl
 
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem formCoeff_rapid (a : TorusSmoothForm L k) : RapidDecay (formCoeff L b a) :=
   rapidDecay_torusCoeff L b (smoothCoverCoeff L a)
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 /-- The zero Fourier coefficient of a constant form is the original covector. -/
 public theorem formCoeff_constant_zero (c : Alt k E) :
     formCoeff L b (TorusSmoothForm.constant L k c) (0 : ι → ℤ) = c := by
@@ -97,6 +99,7 @@ public theorem coeff_dbar (p : ℕ) (hp : p ≤ k) (a : TorusSmoothForm L k)
   rw [hre] at hde
   rw [hde, coeff_synthesize]
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem term_summable (a : (ι → ℤ) → Alt k E) (ha : RapidDecay a) (x : E) :
     Summable (fun m => term (modeLinear L b m) (a m) x) :=
   summable_modes (modeLinear L b) a (modeLinear_re L b) (rapidDecay_norm_summable ha) x
@@ -126,6 +129,7 @@ public theorem contractForm_pure (p : ℕ) (a : TorusSmoothForm L (k+1)) (ha : a
     contractForm L b a ∈ torusPureForms L p :=
   synthesize_pure L b p _ _ (fun n => antiInterior_weight _ _ (coeff_pure L b p a ha n) _)
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 /-- The zero smooth form has zero coefficient at every frequency. -/
 public theorem formCoeff_zero (n : ι → ℤ) : formCoeff L b (0 : TorusSmoothForm L k) n = 0 := by
   change mFourierCoeff (fun q => (smoothCoverCoeff L (0 : TorusSmoothForm L k)).toFun
@@ -170,7 +174,7 @@ theorem add_constant_mode (a : TorusSmoothForm L k) (x : E) :
     ∑' n, term (modeLinear L b n) (A n) x
   rw [(term_summable L b A (formCoeff_rapid L b a) x).tsum_eq_add_tsum_ite 0]
   have hzero : term (modeLinear L b (0 : ι → ℤ)) (A 0) x = A 0 := by
-    simp only [modeLinear_zero, ContinuousLinearMap.zero_apply, term, Complex.exp_zero, one_smul]
+    simp only [modeLinear_zero, _root_.zero_apply, term, Complex.exp_zero, one_smul]
   have hcut (n : ι → ℤ) :
       term (modeLinear L b n) (if n = 0 then 0 else A n) x =
         if n = 0 then 0 else term (modeLinear L b n) (A n) x := by

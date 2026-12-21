@@ -65,7 +65,8 @@ public theorem sum_parts (B : E →L[ℝ] F) : plusPart B + minusPart B = B := b
     Slots.J_apply]
   module
 
-theorem complex_smul_components (c : ℂ) (z : E) :
+/-- Decompose complex scalar multiplication into two real components. -/
+public theorem complex_smul_components (c : ℂ) (z : E) :
     c • z = c.re • z + c.im • (Complex.I • z) := by
   calc
     _ = ((c.re : ℂ) + (c.im : ℂ) * Complex.I) • z :=

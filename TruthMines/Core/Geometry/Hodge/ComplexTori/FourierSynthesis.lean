@@ -40,6 +40,7 @@ public def term (l : E →L[ℝ] ℂ) (a : F) (x : E) : F :=
 public def derivativeCoefficient (l : E →L[ℝ] ℂ) (a : F) : E →L[ℝ] F :=
   l.smulRight a
 
+omit [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F] in
 theorem norm_term (l : E →L[ℝ] ℂ) (a : F) (x : E) (hx : (l x).re = 0) :
     ‖term l a x‖ = ‖a‖ := by
   simp only [term, norm_smul, Complex.norm_exp, hx, Real.exp_zero, one_mul]
@@ -73,6 +74,7 @@ public theorem summable_modes (l : ι → E →L[ℝ] ℂ) (a : ι → F)
     funext fun i => norm_term _ _ _ (hre i x)
   rwa [hEq]
 
+omit [CompleteSpace F] in
 theorem weighted_derivative_summable (l : ι → E →L[ℝ] ℂ) (a : ι → F)
     (n : ℕ) (h : Summable fun i => ‖l i‖ ^ (n+1) * ‖a i‖) :
     Summable fun i => ‖l i‖ ^ n * ‖derivativeCoefficient (l i) (a i)‖ := by
@@ -146,20 +148,7 @@ theorem smooth_series (l : ι → E →L[ℝ] ℂ) (a : ι → F)
 
 -- Both the bounded contraction (r=0) and the differential symbol (r=1)
 -- preserve the class of rapidly summable coefficient sequences.
-theorem weighted_summable_of_polynomial_bound (l : ι → E →L[ℝ] ℂ)
-    (a : ι → F) {G : Type*} [NormedAddCommGroup G] (b : ι → G)
-    (n r : ℕ) (C : ℝ)
-    (h : Summable fun i => ‖l i‖ ^ (n+r) * ‖a i‖)
-    (hb : ∀ i, ‖b i‖ ≤ C * (‖l i‖ ^ r * ‖a i‖)) :
-    Summable fun i => ‖l i‖ ^ n * ‖b i‖ := by
-  refine Summable.of_nonneg_of_le (fun _ => by positivity) ?_ (Summable.mul_left C h)
-  intro i
-  calc
-    _ ≤ ‖l i‖ ^ n * (C * (‖l i‖ ^ r * ‖a i‖)) :=
-      mul_le_mul_of_nonneg_left (hb i) (by positivity)
-    _ = C * (‖l i‖ ^ (n+r) * ‖a i‖) := by rw [pow_add]; ring
-
--- A lattice-generation argument can establish the character condition once.
+omit [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F] [CompleteSpace F] in
 theorem periodic_series (l : ι → E →L[ℝ] ℂ) (a : ι → F) (v : E)
     (hv : ∀ i, Complex.exp (l i v) = 1) :
     ∀ x : E, (∑' i, term (l i) (a i) (x + v)) = ∑' i, term (l i) (a i) x := by
@@ -168,16 +157,6 @@ theorem periodic_series (l : ι → E →L[ℝ] ℂ) (a : ι → F) (v : E)
   intro i
   simp only [term, map_add, Complex.exp_add, hv i, mul_one]
 
-theorem map_series (l : ι → E →L[ℝ] ℂ) (a : ι → F)
-    (hre : ∀ i x, (l i x).re = 0) (h0 : Summable (fun i => ‖a i‖))
-    {G : Type u} [NormedAddCommGroup G] [NormedSpace ℂ G] (T : F →L[ℂ] G) (x : E) :
-    T (∑' i, term (l i) (a i) x) = ∑' i, term (l i) (T (a i)) x := by
-  rw [T.map_tsum (summable_modes l a hre h0 x)]
-  apply tsum_congr
-  intro i
-  exact map_smul T _ _
-
--- Applying real-linear alternation (and then type projection) to the derivative is legitimate.
 -- The factor exp(l_i(x)) is only moved through the specific alternator after evaluating slots.
 /-- Apply a bounded linear map to the derivative of the exponential series, term by term. -/
 public theorem map_fderiv_series (l : ι → E →L[ℝ] ℂ) (a : ι → F)
@@ -254,7 +233,7 @@ public theorem modeLinear_zero : modeLinear L b (0 : ι → ℤ) = 0 := by
   apply ContinuousLinearMap.ext
   intro x
   simp only [modeLinear_apply, modeReal_apply, Pi.zero_apply, Int.cast_zero, zero_mul,
-    Finset.sum_const_zero, Complex.ofReal_zero, mul_zero, ContinuousLinearMap.zero_apply]
+    Finset.sum_const_zero, Complex.ofReal_zero, mul_zero, _root_.zero_apply]
 
 def coordNormSum : ℝ := ∑ i : ι, ‖coordinateCLM L b i‖
 
@@ -381,6 +360,7 @@ variable (b : Module.Basis ι ℤ L)
 public def formCoeff (a : TorusSmoothForm L k) (m : ι → ℤ) : Alt k E :=
   torusCoeff L b (smoothCoverCoeff L a).toFun m
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 /-- Analysis recovers the coefficients of a smooth Fourier synthesis. -/
 public theorem coeff_synthesize (a : (ι → ℤ) → Alt k E) (ha : RapidDecay a) (m : ι → ℤ) :
     formCoeff L b (synthesize L b a ha) m = a m := by

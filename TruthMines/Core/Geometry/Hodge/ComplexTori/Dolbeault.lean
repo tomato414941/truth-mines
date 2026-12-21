@@ -100,13 +100,15 @@ open TorusDolbeaultFourier TorusFourierSynthesis TorusDolbeaultModes TorusDolbea
 
 variable [FiniteDimensional ℝ E] [IsZLattice ℝ L]
 
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
 private theorem wedge_zero_frequency {k : ℕ} (c : Alt k E) :
     leftWedge (0 : E →L[ℝ] ℂ) c = 0 := by
   apply ContinuousAlternatingMap.ext
   intro v
   rw [leftWedge_apply]
-  simp only [ContinuousLinearMap.zero_apply, zero_mul, zsmul_eq_mul, mul_zero,
-    Finset.sum_const_zero] <;> rfl
+  simp only [_root_.zero_apply, zero_mul, zsmul_eq_mul, mul_zero,
+    Finset.sum_const_zero]
+  rfl
 
 private theorem exact_zero_coefficient {ι : Type*} [Fintype ι] (b : Module.Basis ι ℤ L)
     (p q : ℕ) (a : torusDolbeaultClosed L p q) (ha : a ∈ torusDolbeaultExact L p q) :

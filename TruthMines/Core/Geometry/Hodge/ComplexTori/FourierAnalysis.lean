@@ -367,6 +367,7 @@ theorem hasDerivAt_character_shift (m : ι → ℤ) (v : V) :
 public theorem continuous_equiv_symm : Continuous (fourierCoordinateEquiv L b).symm :=
   (fourierCoordinateHomeomorph L b).symm.continuous
 
+omit [CompleteSpace F] in
 theorem coefficient_directional (m : ι → ℤ) (f : ComplexTorus L → F) (v : V)
     (hf : ContDiff ℝ 1 (cover L f)) :
     torusCoeff L b (directional L f v hf) m = modeWeight L b m v • torusCoeff L b f m := by
@@ -667,8 +668,14 @@ public theorem rapidDecay_torusCoeff (f : SmoothFunction L (F := F)) :
       _ ≤ 2^k * C := mul_le_mul_of_nonneg_left (by simpa only [hi] using hpol m i) (by positivity)
       _ ≤ _ := le_max_right _ _
 
-private theorem scalarize_coeff (f : UnitAddTorus ι → F) (hf : Continuous f) (m : ι → ℤ)
-    (A : F →L[ℂ] ℂ) :
+section MapCoefficients
+
+variable {G : Type*} [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedSpace ℂ G]
+    [IsScalarTower ℝ ℂ G] [CompleteSpace G]
+
+/-- Bounded complex-linear maps commute with Fourier coefficients. -/
+public theorem fourierCoeff_map (f : UnitAddTorus ι → F) (hf : Continuous f) (m : ι → ℤ)
+    (A : F →L[ℂ] G) :
     mFourierCoeff (fun x => A (f x)) m = A (mFourierCoeff f m) := by
   rw [fourierCoeff_eq, fourierCoeff_eq]
   have hcont : Continuous (fun x => mFourier (-m) x • f x) :=
@@ -677,8 +684,9 @@ private theorem scalarize_coeff (f : UnitAddTorus ι → F) (hf : Continuous f) 
     hcont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   change (∫ x, mFourier (-m) x • A (f x)) = A (∫ x, mFourier (-m) x • f x)
   simp_rw [← map_smul A]
-  exact
-    (A.restrictScalars ℝ).integral_comp_comm hint
+  exact (A.restrictScalars ℝ).integral_comp_comm hint
+
+end MapCoefficients
 
 theorem vector_fourier_inversion (f : UnitAddTorus ι → F) (hf : Continuous f)
     (h : Summable fun m => ‖mFourierCoeff f m‖) (x : UnitAddTorus ι) :
@@ -690,7 +698,7 @@ theorem vector_fourier_inversion (f : UnitAddTorus ι → F) (hf : Continuous f)
     simpa only [norm_smul, character_norm_pointwise, one_mul] using h
   let g : C(UnitAddTorus ι, ℂ) := ⟨fun z => A (f z), A.continuous.comp hf⟩
   have hg (m : ι → ℤ) : mFourierCoeff g m = A (mFourierCoeff f m) :=
-    scalarize_coeff f hf m A
+    fourierCoeff_map f hf m A
   have hgs : Summable (mFourierCoeff g) := by
     refine Summable.of_norm_bounded (h.mul_left ‖A‖) ?_
     intro m
@@ -731,19 +739,6 @@ variable {ι F G : Type*} [Fintype ι] [NormedAddCommGroup F]
   [NormedSpace ℝ F] [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F] [CompleteSpace F]
   [NormedAddCommGroup G] [NormedSpace ℝ G] [NormedSpace ℂ G] [IsScalarTower ℝ ℂ G]
   [CompleteSpace G]
-
-/-- Bounded complex-linear maps commute with Fourier coefficients. -/
-public theorem fourierCoeff_map (f : UnitAddTorus ι → F) (hf : Continuous f) (m : ι → ℤ)
-    (A : F →L[ℂ] G) :
-    mFourierCoeff (fun x => A (f x)) m = A (mFourierCoeff f m) := by
-  rw [fourierCoeff_eq, fourierCoeff_eq]
-  have hcont : Continuous (fun x => mFourier (-m) x • f x) :=
-    (mFourier (-m)).continuous.smul hf
-  have hint : Integrable (fun x => mFourier (-m) x • f x) (volume : Measure (UnitAddTorus ι)) :=
-    hcont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  change (∫ x, mFourier (-m) x • A (f x)) = A (∫ x, mFourier (-m) x • f x)
-  simp_rw [← map_smul A]
-  exact (A.restrictScalars ℝ).integral_comp_comm hint
 
 theorem monomial_integral (m n : ι → ℤ) :
     (∫ x : UnitAddTorus ι, mFourier (-m) x * mFourier n x) = if m = n then 1 else 0 := by
@@ -788,6 +783,7 @@ public theorem fourierCoeff_const_zero (c : F) :
   simp only [neg_zero, mFourier_zero, ContinuousMap.one_apply, one_smul, integral_const,
     probReal_univ]
 
+omit [CompleteSpace F] in
 /-- The coefficient of the identically zero function is zero. -/
 public theorem fourierCoeff_zero (m : ι → ℤ) :
     mFourierCoeff (fun _ : UnitAddTorus ι => (0 : F)) m = 0 := by
