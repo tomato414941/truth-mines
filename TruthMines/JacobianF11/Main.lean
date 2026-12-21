@@ -1,4 +1,4 @@
-import TruthMines.JacobianF11.Profile
+import TruthMines.JacobianF11.Exclusion
 
 set_option autoImplicit false
 
@@ -14,6 +14,8 @@ theorem exclude_even_F11 [CharZero K] {P Q : MvPolynomial (Fin 2) K}
     {θ a b : K} (hθ : θ ≠ 0) (ha : a ≠ 0) (hb : b ≠ 0)
     (hP : Profile P m θ a) (hQ : Profile Q n θ b) :
     ¬ IsPlanarKellerPair P Q := by
-  sorry
+  intro hj
+  obtain ⟨_, _, _, _, _, _, _, _, h⟩ := hP.reduce hQ ⟨hm, hn⟩ hθ ha hb hj
+  exact h.impossible hm he
 
 end TruthMines.JacobianF11
