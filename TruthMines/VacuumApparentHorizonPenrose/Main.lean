@@ -10,7 +10,8 @@ public import TruthMines.VacuumApparentHorizonPenrose.SelectedEnd
 The single numerical premise is discharged by the independent interval
 verifier in `certificates/vacuum-apparent-horizon-penrose`. The Lean proof
 includes propagation through signed polynomial segments, the vacuum constraints,
-both asymptotic ends, the ADM limits, smooth existence at both poles, global outermostness and the area comparison.
+both asymptotic ends, the ADM limits, smooth existence at both poles,
+global outermostness and an area surplus greater than five percent.
 See the certificate documentation for the mathematical bridge to the verifier.
 
 The external target is the pure vacuum case of Mars (2009), §3, equation (23),

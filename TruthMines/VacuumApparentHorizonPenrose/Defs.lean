@@ -7,14 +7,12 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import TruthMines.VacuumTrappedSurfaces.Defs
 
 /-!
-# Complete Asymptotically Flat 3D Einstein Vacuum Initial Data, Outermost MOTS, and ADM Mass
+# Two-ended asymptotically flat vacuum data, future outer boundaries and ADM mass
 
-Core coordinate-free geometric definitions on the complete two-ended 3-manifold
-`puncturedSpace3 := {x ∈ ℝ³ | x ≠ 0} ≅ ℝ × S²` (the canonical topology of Schwarzschild,
-Kruskal, and Bowen–York initial data) and on the exterior one-ended manifold-with-boundary
-`{x ∈ ℝ³ \ {0} | 0 ≤ Σ_H.definingFn x}` for testing the **Apparent-Horizon / Outermost-MOTS
-Penrose Conjecture** in pure 4D Einstein vacuum (`R_g + (tr_g k)² - |k|_g² = 0`,
-`(div_g k)_i - ∂_i (tr_g k) = 0`).
+The coordinate formulas are on the punctured space `ℝ³ ∖ {0}`. We select the
+end at infinity, using a Kelvin chart for the second end. The global surfaces
+here separate the two ends. `SelectedEnd` also treats domains with only local
+defining functions and without any condition at the other end.
 -/
 
 @[expose] public section

@@ -1646,7 +1646,7 @@ private lemma tendsto_axR_atTop (hcore : AxisymmetricCoreBounds) :
   change 9 / 2 + (9 / 10) * (ρ + -7 / 2) ≤ axR ρ
   linarith
 
-/-- Outer Hawking-mass limit `axADM := sSup (M '' Ici (7/2))`. -/
+/-- Outer limit of the modified mass `axADM := sSup (M '' Ici (7/2))`. -/
 def axADM : ℝ :=
   sSup ((fun ρ : ℝ => axHawkingMass (axR ρ) (axRp ρ) (axD ρ) (axQ0 ρ)) '' Ici (7 / 2))
 

@@ -6,23 +6,14 @@ public import TruthMines.VacuumApparentHorizonPenrose.MaximumPrinciple
 public import TruthMines.VacuumApparentHorizonPenrose.SchwarzschildCalibration
 
 /-!
-# Axisymmetric Isotropic Lift, 6-Term Extrinsic Curvature, and Pure 3D Einstein Vacuum Identities
+# Isotropic coordinates and the vacuum constraint identities
 
-Given smooth radial profiles `(r, d, q0, B, S) : ℝ → ℝ` solving the 5-state pure-vacuum ODE system
-on `ρ ∈ ℝ` with `r(ρ) ≥ r_floor > 0` and linear growth `r(ρ) ≤ A + B_lin * |ρ|`, this module:
-
-1. Constructs the smooth isotropic radial diffeomorphism `isoRadiusOfRho c_scale r : ℝ → (0, ∞)`
-   (`u'(ρ) / u(ρ) = 1 / r(ρ)`) and its `C^∞` inverse `isoRhoOfRadius c_scale r : (0, ∞) → ℝ`
-   (`ρ'(u) = r(ρ(u)) / u`).
-2. Defines the conformally flat 3-metric `axisymmetricG3 c_scale r` and the division-free 6-term
-   Cartesian extrinsic curvature `axisymmetricK3 c_scale r d q0 B S` on `ℝ³ \ {0}`, proves `C^∞`
-   smoothness on `puncturedSpace3`, and proves `SatisfiesVacuumConstraints3 g k puncturedSpace3`.
-3. Proves the exact quasi-local Hawking-mass derivative identity
-   `M'(ρ) = (2 B(ρ)² + S(ρ)²) d(ρ)² r(ρ)² r'(ρ) / 18`, geodesic completeness, two-ended asymptotic
-   flatness (`HasStandardAFEndDecay3`), `P_ADM = 0`, and `E_ADM = m_ADM`.
-4. Derives the exact 1D reduction formulas for `gradNorm3`, `meanCurvature3`, `surfaceTrace3`, and
-   `futureOuterExpansion3` of axisymmetric level sets `F(x) = ρ(‖x‖) - f(x_2 / ‖x‖)` and round
-   spheres on `ℝ³ \ {0}`.
+Given a smooth radial profile bounded below by a positive constant and growing
+at most linearly, construct the isotropic coordinate and its smooth inverse.
+For the five-state ODE, the six Cartesian tensor terms are smooth at the
+axis. This file proves the Hamiltonian and momentum constraints and the
+derivative of the modified mass. Surface formulas and the two asymptotic
+ends are treated in `AxisymmetricSurfaceAndAF`.
 -/
 
 @[expose] public section
@@ -374,7 +365,7 @@ def axisymmetricConformalFactor (c_scale : ℝ) (r : ℝ → ℝ) (u : ℝ) : �
 def axisymmetricG3 (c_scale : ℝ) (r : ℝ → ℝ) : Sym2Field3 :=
   conformalMetric3 (axisymmetricConformalFactor c_scale r)
 
-/-- Exact division-free 6-term Cartesian extrinsic curvature `k_{ij}(x)` on `ℝ³ \ {0}`. -/
+/-- Six-term Cartesian extrinsic curvature `k_{ij}(x)` on `ℝ³ \ {0}`. -/
 def axisymmetricK3 (c_scale : ℝ) (r d q0 B S : ℝ → ℝ) : Sym2Field3 :=
   fun x =>
     let ρ := isoRhoOfRadius c_scale r ‖x‖
@@ -723,9 +714,9 @@ lemma pderiv3_comp_isoRhoOfRadius_norm (a : Fin 3) {c_scale : ℝ} (hc : 0 < c_s
     radSqP3_eq_norm_sq]
   field_simp [hu.ne']
 
-/-! ### 3. Quasi-local Hawking-mass identity and `SatisfiesVacuumConstraints3` -/
+/-! ### 3. Modified mass identity and `SatisfiesVacuumConstraints3` -/
 
-/-- Modified axisymmetric quasi-local Hawking mass
+/-- Modified mass using the square of the averaged tangential trace.
 `M(ρ) = (r / 2) * (1 - (r')² + (r² / 4) * (q₀ + d / 3)²)`. -/
 def axHawkingMass (r rp d q0 : ℝ) : ℝ :=
   (r / 2) * (1 - rp ^ 2 + (r ^ 2 / 4) * (q0 + d / 3) ^ 2)
