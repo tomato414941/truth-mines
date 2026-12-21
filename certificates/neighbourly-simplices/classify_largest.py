@@ -1,13 +1,21 @@
-"""Classify the triangle-free neighbourly k-codes with R words up to equivalence.
+"""Classify triangle-free neighbourly k-codes with R words up to equivalence.
 
-With --triangles it classifies all neighbourly k-codes with R words instead; side_max must
-then bound the sides by M_(k-1), the largest neighbourly (k-1)-code, not by T_(k-1).
+With --triangles, triangles are allowed.  For exhaustive coverage up to splitting
+pure shared columns, side_max must be at least M_(k-1) with --triangles or
+T_(k-1) without it.
 
-Equivalence: permuting words, permuting positions, and swapping 0 and 1 at a
-position.  Every cube (a, b) of largest_column_cubes.py is enumerated with
-blocking clauses, each solution is padded with private positions, and the
-classes are told apart by an exact canonical labeling of the coloured word/position graph.
-A cube with more than C solutions (default 10^6) is an error, so the output is always exhaustive.
+Equivalence allows permuting words, permuting positions, and swapping 0 and 1
+at a position.  Each cube (a, b) of largest_column_cubes.py is enumerated with
+blocking clauses, each solution is padded with private positions, and classes
+are distinguished by exact canonical labeling of the coloured word/position graph.
+A cube with more than C solutions (default 10^6) is an error, not a truncated result.
+
+The encoding need not represent every arrangement of pure shared columns.
+Splitting them into private positions (split_pure) preserves all conflicts and
+distinctness of supports and cannot create a triangle.  The remaining shared
+columns are mixed, so the largest-column bounds and the bound N apply to all
+of them.  Thus every code is covered up to split_pure, although the output may
+distinguish classes that coincide after splitting.
 
     python classify_largest.py k R side_max [--cap C] [--triangles]
 """

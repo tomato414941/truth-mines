@@ -111,7 +111,7 @@ sha256 = "73cac2d2f90e4e69c89484a9c689ec66143599b69607512c1a07139b993b436d"
 
 [[claims.inputs]]
 path = "classify_largest.py"
-sha256 = "c5d8eb7e1232d6026e40bbf71987d1929b9cd51396f03068a64b09c271c5ee29"
+sha256 = "bc877be08fbaba244435eb37effafb3b9bf538fe2bb77a907e9bf2115a0ea793"
 
 [[claims.inputs]]
 path = "cube_bounds.py"
@@ -273,7 +273,7 @@ tier = "standard"
 
 [[claims.inputs]]
 path = "classify_largest.py"
-sha256 = "c5d8eb7e1232d6026e40bbf71987d1929b9cd51396f03068a64b09c271c5ee29"
+sha256 = "bc877be08fbaba244435eb37effafb3b9bf538fe2bb77a907e9bf2115a0ea793"
 
 [[claims.inputs]]
 path = "rainbow_transversals.py"
