@@ -1,64 +1,252 @@
-# Pure 4D Einstein Vacuum Counterexample to the Future-Only Outermost-MOTS Penrose Inequality
+# Vacuum failure of the future-only apparent-horizon area bound
 
-## Problem Statement & External Context
+[`Main.lean`](Main.lean) and the [polynomial tube certificate](../../certificates/vacuum-apparent-horizon-penrose/README.md)
+give a smooth, complete, two-ended asymptotically flat vacuum initial data set
+on $\mathbb R^3\setminus\{0\}$. For the end at spatial infinity, the ADM
+momentum vanishes and the ADM energy equals a positive ADM mass $m$. The
+outermost future marginally outer trapped surface $S_H$ is smooth and satisfies
 
-In a 3-dimensional asymptotically flat initial data set $(\Sigma, g, k)$ with ADM mass $m_{\mathrm{ADM}}$ and future outer trapped region $T_\Sigma^+$ (the union of interior regions of all bounding closed $2$-surfaces $S$ with non-positive future outer null expansion $\theta_+(S) = H_g + \operatorname{tr}_{S,g} k \le 0$), two distinct area functionals arise in initial-data formulations of the spacetime Penrose inequality:
+$$
+H_g+\operatorname{tr}_{S_H}k=0,\qquad
+\operatorname{tr}_{S_H}k>0,\qquad
+|S_H|_g>\frac{21}{20}\,16\pi m^2.
+$$
 
-1. **Minimum enclosing area ($A_{\min}$ formulation)**:
-   $$m_{\mathrm{ADM}} \ge \sqrt{\frac{A_{\min}(\partial T_\Sigma^+)}{16\pi}},$$
-   where $A_{\min}(\partial T_\Sigma^+)$ is the infimum of areas of closed surfaces enclosing $\partial T_\Sigma^+$ (Marc Mars, *Class. Quantum Grav.* **26** (2009), 193001, `arXiv:0906.5566`, §3 eq. (22); settled under the dominant energy condition in `solved-problems.md`, entry `260`).
-2. **Future-only outermost-MOTS (apparent-horizon) area formulation** (without an exterior minimal-area enclosure):
-   $$m_{\mathrm{ADM}} \ge \sqrt{\frac{|\partial T_\Sigma^+|_g}{16\pi}} \qquad \text{(equivalently } m_{\mathrm{ADM}} \ge \sqrt{\frac{|\Sigma_H|_g}{16\pi}} \text{ for the outermost future MOTS } \Sigma_H = \partial T_\Sigma^+ \text{)},$$
-   discussed in Mars (*Class. Quantum Grav.* **26** (2009), 193001, §3 eq. (23), p. 13):
-   - **Ishai Ben-Dov** (*Phys. Rev. D* **70** (2004), 124031, `arXiv:gr-qc/0408066`, eq. (4)) constructed a **non-vacuum** spherically symmetric counterexample to $|\partial T_\Sigma^+|_g \le 16\pi m_{\mathrm{ADM}}^2$ by gluing two closed dust-filled FLRW matter shells ($\rho_{\mathrm{matter}} > 0$) to an intermediate Kruskal vacuum region. By Birkhoff's theorem, **no spherically symmetric vacuum counterexample can exist**: every spherically symmetric 4D Einstein vacuum initial data set is locally a slice of Kruskal/Schwarzschild, on which $|\partial T_\Sigma^+|_g = 16\pi m_{\mathrm{ADM}}^2$ holds identically.
-   - **Janusz Karkowski and Edward Malec** (*Acta Phys. Pol. B* **36** (2005), 59–73, `arXiv:gr-qc/0412100`, Abstract, §III, & §VIII) numerically tested non-spherical **vacuum** Bowen–York and Dain–Friedrich initial data sets and reported that $|\Sigma_H|_g \le 16\pi m_{\mathrm{ADM}}^2$ held across all tested vacuum configurations, breaking down in their tests only when matter violated the dominant energy condition.
-   - **Distinction from MITS-excluding and single-ended formulations**: Formulations that exclude *both* enclosing future MOTS ($\theta_+ = H_g + \operatorname{tr}_{S,g} k = 0$) and enclosing future MITS / past MOTS ($H_g - \operatorname{tr}_{S,g} k = 0$) in the exterior (see Armando J. Cabrera Pacheco and Markus Wolff, *J. Math. Phys.* **65** (2024), 072501, `arXiv:2310.13547`, §3 eq. (19), and Mars 2009 §3 eq. (25) for $\partial(T_\Sigma^+ \cup T_\Sigma^-)$), or that restrict to a single asymptotically flat end without an inner asymptotically flat end behind the horizon (Da Xu, `arXiv:2512.04137v5`, Assumption 2.10), impose strictly stronger topological or past-trapping hypotheses. In our pure-vacuum two-ended construction, $\operatorname{tr}_{\Sigma_H, g} k > 0$ on $\Sigma_H$ forces $H_g - \operatorname{tr}_{\Sigma_H, g} k < 0$, while large exterior coordinate spheres have $H_g - \operatorname{tr}_S k > 0$; thus an intervening past-MOTS / MITS ($H_g - \operatorname{tr}_S k = 0$) necessarily lies outside $\Sigma_H$, showing precisely why excluding only enclosing future MOTS fails to rescue $|\partial T_\Sigma^+|_g \le 16\pi m_{\mathrm{ADM}}^2$ even in **pure 4D Einstein vacuum** with $P_{\mathrm{ADM}} = 0$, strict Andersson–Mars–Simon MOTS stability ($\lambda_1(L_{\Sigma_H}) > 0$), and pointwise favorable trace $\operatorname{tr}_{\Sigma_H, g} k > 0$.
+This is a **mixed proof**. In Lean the theorem
+`exists_vacuum_counterexample_with_local_frontier` takes one explicit
+argument, `VacuumIntervalCertificate`. It proves the quantitative statement
+and identifies three relative frontiers. The original strict inequality
+and its negation-of-universality corollary follow in the same module.
+The numerical witness is independently verified outside the kernel. It
+consists of two finite chains of polynomial segments, checked with both
+Arb and integer interval arithmetic. The [certificate documentation](../../certificates/vacuum-apparent-horizon-penrose/README.md)
+details the nonformalized interval calculations. All propagation from local
+boxes to statements about the true solution, both infinite ends, the exact
+MOTS and the comparison against arbitrary competitors are proved in Lean.
 
-This package constructs an explicit, smooth ($C^\infty$), geodesically complete, two-ended asymptotically flat **pure 3D Einstein vacuum** initial data set $(\mathbb{R}^3 \setminus \{0\}, g, k)$ ($R_g + (\operatorname{tr}_g k)^2 - |k|_g^2 = 0$, $\operatorname{div}_g k - d(\operatorname{tr}_g k) = 0$ everywhere on $\mathbb{R}^3 \setminus \{0\}$, $P_{\mathrm{ADM}} = 0$, $m_{\mathrm{ADM}} = E_{\mathrm{ADM}} > 0$) whose outermost future MOTS $S_H = \partial T_\Sigma^+$ satisfies $\operatorname{tr}_{S_H, g} k > 0$ and $H_g - \operatorname{tr}_{S_H, g} k < 0$ pointwise everywhere on $S_H$ and **strictly violates** $|S_H|_g \le 16\pi m_{\mathrm{ADM}}^2$:
-$$|S_H|_g > 16\pi m_{\mathrm{ADM}}^2 \qquad \left(\text{radial-projection shell bound } \frac{|S_H|_g}{16\pi m_{\mathrm{ADM}}^2} \ge 1.0477 > 1,\quad \text{exact MOTS ratio } \approx 1.060473 > 1\right),$$
-while $A_{\min}(S_H) \le 4\pi r(0)^2 = \frac{9\pi}{100} \ll 16\pi m_{\mathrm{ADM}}^2$ remains strictly consistent with the minimum-enclosing-area Penrose inequality.
+## External question and scope
 
-## Complete 5-State Pure-Vacuum ODE, Rational Parameters, and Quantitative Mass Budget
+[Mars, §3, equation (23)](https://arxiv.org/pdf/0906.5566#page=13) discusses
+the bound using the area of the boundary of the future outer trapped region
+for a selected end. [Ben-Dov, equation (4) and §4](https://arxiv.org/pdf/gr-qc/0408066#page=3)
+already disproved the general version by a spherically symmetric construction
+with dust. The question here is whether imposing the **vacuum constraints
+everywhere** suffices. The construction replaces the matter mechanism by
+an angularly dependent second fundamental form on a radial three-metric.
 
-1. **Metric and 6-term axisymmetric extrinsic curvature**:
-   - Spatial 3-metric $g = d\rho^2 + r(\rho)^2 (d\theta^2 + \sin^2\theta\, d\varphi^2)$ on $\mathbb{R} \times S^2$, pulled back to globally conformally flat isotropic Cartesian coordinates $x = u(\rho)\omega \in \mathbb{R}^3 \setminus \{0\}$ via $u'(\rho)/u(\rho) = 1/r(\rho)$ ($u(0) = 1$, $g_{ij}(x) = (r(\rho)/u(\rho))^2 \delta_{ij}$, eliminating logarithmic radial terms at both ends).
-   - Orthonormal spherical components of $k$ ($\cos\theta = x_3 / \|x\|$):
-     $$k_{\rho\rho} = a_0 + a_2 \cos^2\theta,\quad k_{\rho\theta} = b \sin\theta\cos\theta,\quad k_{\theta\theta} = c_0 + c_2 \cos^2\theta,\quad k_{\varphi\varphi} = d_0 + (c_0 + c_2 - d_0)\cos^2\theta,$$
-     parameterized by $(q_0, d, B, S)$ via $b = B d$, $s = S d$, $c_0 = \frac{q_0 + s}{2}$, $d_0 = \frac{q_0 - s}{2}$, $c_2 = \frac{d - s}{2}$, $A_2 = \frac{S^2 - 4 B^2 - 1}{4}$, $a_2 = A_2 d$, and $a_0 = (-A_2 - \frac{1}{2}) q_0 + (B^2 - \frac{1}{2} S^2) d$. With this algebraic closure, $(\operatorname{tr}_g k)^2 - |k|_g^2$ is **identically independent of latitude $\theta$**:
-     $$(\operatorname{tr}_g k)^2 - |k|_g^2 = J_0(\rho) := 2 B^2 q_0 (q_0 + d) - \frac{1}{2} S^2 (q_0 + d)^2.$$
-2. **Exact 5-state polynomial evolution system** on $\rho \in \mathbb{R}$:
-   $$\begin{aligned}
-   r'' &= \frac{1 - (r')^2}{2 r} + \frac{r}{4} J_0, \\
-   d'  &= \frac{d}{r}\left(\left(-2 B^2 + \frac{1}{2} S^2 - \frac{3}{2}\right) r' + 3 B\right), \\
-   q_0' &= \frac{(2 a_0 - q_0) r' - B d}{r}, \\
-   B'  &= \frac{1}{r}\left(\left(2 B^3 - \frac{1}{2} B S^2 - \frac{3}{2} B\right) r' - B^2 - \frac{1}{2} S^2 - 2 S - \frac{1}{2}\right).
-   \end{aligned}$$
-3. **Exact rational initial data at $\rho = 0$ and smooth rational control $S(\rho, B)$**:
-   - Initial state at the minimal neck $\rho = 0$:
-     $$(r(0),\, r'(0),\, d(0),\, q_0(0),\, B(0)) = \left(\frac{3}{20},\, 0,\, 5,\, 15,\, -\frac{1}{2}\right).$$
-   - Using $\tau := \text{Real.smoothTransition}$, define the $C^\infty$ control $S(\rho, B)$ with pure rational coefficients:
-     $$\begin{aligned}
-     g_{\mathrm{neg}}(B) &= \tau\!\left(\frac{-11/10 - B}{7/20}\right), \qquad w_{\mathrm{out}}(B) = \tau\!\left(\frac{-7/4 - B}{9/20}\right), \qquad w_{\mathrm{in}}(B) = \tau\!\left(\frac{B - 3/2}{9/20}\right), \\
-     s_{\mathrm{out}}(B) &= g_{\mathrm{neg}}(B)\left((1 - w_{\mathrm{out}}(B))\left(-\frac{9}{5} B\right) + w_{\mathrm{out}}(B)\left(-\frac{139}{25} + \frac{14}{5}\left(B + \frac{5}{2}\right)\right)\right), \\
-     s_{\mathrm{in}}(\rho, B) &= \tau\!\left(\frac{-\rho - 7/50}{2/25}\right)\left((1 - w_{\mathrm{in}}(B))\frac{13}{10} + w_{\mathrm{in}}(B)\left(-\frac{139}{25} - \frac{14}{5}\left(B - \frac{5}{2}\right)\right)\right), \\
-     S(\rho, B) &= \left(1 - \tau\!\left(\frac{-\rho - 1/50}{1/25}\right)\right) s_{\mathrm{out}}(B) + s_{\mathrm{in}}(\rho, B).
-     \end{aligned}$$
-   - As $\rho \to \pm\infty$ ($r' \to \pm 1$), $B(\rho) \to \mp B_*$ ($B_* \approx 2.483370$), yielding $d(\rho) = O(|\rho|^{-6.085})$ and $q_0(\rho) = O(|\rho|^{-4.364})$ at both ends ($k_{ij} = O(\|x\|^{-4.364})$, implying $P_{\mathrm{ADM}} = 0$ and standard $\tau = 1$ asymptotic flatness).
-4. **Quasi-local Hawking-mass identity and asymmetric drain budget**:
-   - The modified Hawking mass $M(\rho) := \frac{r}{2}\left(1 - (r')^2 + \frac{r^2}{4}\left(q_0 + \frac{d}{3}\right)^2\right)$ satisfies the exact identity
-     $$M'(\rho) = \frac{(2 B^2 + S^2)\, d^2\, r^2\, r'(\rho)}{18}.$$
-   - Because $B(0) = -1/2 < 0$ breaks $\rho \leftrightarrow -\rho$ symmetry at the minimal neck $r'(0) = 0$ via $d'/d = 3 B / r = -10 < 0$:
-     - At $\rho = 0$: $M(0) = \frac{123}{640} = 0.1921875$ ($2 M(0) = \frac{123}{320} = 0.384375$).
-     - For $\rho > 0$ ($r' > 0$): $d(\rho)$ decays immediately while $S = 0$ until $B \le -11/10$, so the total outer mass gain is $\int_0^\infty M'(\rho)\, d\rho \approx 0.0005519 < 0.0018$, giving $m_{\mathrm{ADM}} \approx 0.1927394$ and $2 m_{\mathrm{ADM}} \approx 0.3854788 < \frac{97}{250} = 0.388$.
-     - For $\rho < 0$ ($r' < 0$): $d(\rho)$ is initially amplified as $\rho$ decreases from $0$ while $B(\rho)$ crosses $-1/2 \to +3/2$, draining $\int_{-0.406}^0 (-M'(\rho))\, d\rho \approx 0.0063 > 0.005$ (over $11\times$ the outer mass gain), and then decays to $d \approx 0.061$ on the spherical barrier shell $[\rho_1, \rho_2] = [-83/200, -203/500] = [-0.415, -0.406]$, where $r_{\min}([\rho_1, \rho_2]) \approx 0.39458 > \frac{98}{250} = 0.392 > \frac{97}{250} > 2 m_{\mathrm{ADM}}$.
-5. **Axisymmetric MOTS profile and shifted-leaf barrier across all arbitrary $C^2$ bounding surfaces**:
-   - In $u = \cos\theta = x_3 / \|x\| \in [-1, 1]$, the Sturm–Liouville shooting ODE $\frac{d}{du}((1 - u^2)\dot{f}_0) = -G(u, f_0, \dot{f}_0)$ has a unique even $C^\infty$ solution $f_0(u) \in (-83/200, -203/500)$ ($\approx [-0.409575, -0.408252]$) solving $\theta_+(S_H) = 0$ with $\operatorname{tr}_{S_H, g} k \in [3.318, 3.345] > 0$ and $H_g - \operatorname{tr}_{S_H, g} k \in [-6.689, -6.637] < 0$.
-   - The shifted-leaf foliation $\Sigma_c = \{\rho(\|x\|) - f_0(x_3 / \|x\|) = c\}_{c \in \mathbb{R}}$ satisfies $\partial_c \theta_+(\Sigma_c)|_{c=0} \in [+6.06, +6.86] > 0$, $\theta_+(\Sigma_c) < 0$ everywhere for all $c < 0$, and $\theta_+(\Sigma_c) > 0$ everywhere for all $c > 0$. Elementary second-derivative comparison at $c_{\max} = \max_{x \in S} S_H.\text{definingFn}(x)$ proves `IsOutermostFutureMOTSP3 g k S_H` across *all* arbitrary $C^2$ `BoundingSurfaceP3`, while radial projection onto `Metric.sphere 0 u_1` proves $|S_H|_g \ge 4\pi r_{\min}^2 > 16\pi m_{\mathrm{ADM}}^2$.
+[Karkowski, Koc and Swierczynski](https://arxiv.org/abs/gr-qc/9312003)
+and [Karkowski and Malec, §VIII](https://arxiv.org/pdf/gr-qc/0412100#page=8)
+reported successful numerical tests in the vacuum families they studied.
+Those tests concern specific families. The latter paper's observation about
+horizons bifurcating from outermost minimal surfaces is a more specific
+question. [Carrasco and Mars](https://arxiv.org/abs/0911.0883) treated
+a generalized apparent horizon using the absolute value of the tangential
+trace. Its equation has a different sign condition here.
 
-## Module Structure
+The minimum enclosing area in Mars (22) is a different quantity. Exterior exclusion of both MOTS and MITS is an additional hypothesis
+discussed by [Cabrera Pacheco and Wolff, §3](https://arxiv.org/pdf/2310.13547#page=9).
+Indeed $H_g-\operatorname{tr}_{S_H}k=-2\operatorname{tr}_{S_H}k<0$ on
+the witness. The data have two ends, whereas [Xu, Assumption 2.10](https://arxiv.org/pdf/2512.04137v5#page=11)
+imposes a single end. There is no claim about a one-ended realization,
+existence of a separate MITS, a stability eigenvalue, spacetime evolution
+or weak cosmic censorship.
 
-1. **`Defs.lean`**: Coordinate-free definitions of `IsCompleteTwoEndedAFVacuumData3`, `BoundingSurfaceP3`, `riemannianSurfaceAreaP3` (against 2D Euclidean Hausdorff measure `μHE[2]`), `futureOuterTrappedRegionP3`, and `IsOutermostFutureMOTSP3`.
-2. **`SphereMeasure.lean`**: Proof that `μHE[2] (Metric.sphere (0 : Vec3) R) = ENNReal.ofReal (4 * π * R²)` and radial-projection area lower bound `4 * π * r_min² ≤ riemannianSurfaceAreaP3 g S` for arbitrary `BoundingSurfaceP3` in a conformal shell, plus second-derivative maximum-principle comparison for `futureOuterExpansion3`.
-3. **`SchwarzschildCalibration.lean`**: Complete proof (`0 sorry`) of `schwarzschild_isotropic_saturates_apparent_horizon_penrose` including `S_throat.carrier = Metric.sphere 0 (m / 2)`.
-4. **`AxisymmetricVacuumODE.lean` & `ODEIntervalEnclosure.lean`**: Global 5-state ODE solution, Cartesian isotropic lift satisfying `SatisfiesVacuumConstraints3 g k puncturedSpace3`, Hawking-mass identity, rational interval enclosure on `[-1, 1]`, and invariant-tube tail bounds establishing $2 m_{\mathrm{ADM}} < 97/250 < 98/250 < r_{\min}([-83/200, -203/500])$.
-5. **`OutermostMOTSFoliation.lean` & `Main.lean`**: Smooth axisymmetric MOTS construction, shifted-leaf foliation barrier `IsOutermostFutureMOTSP3 g k S_H`, and `0 sorry` proofs of all headline theorems.
+## Data and radial system
+
+Write $\rho$ for signed proper distance, $r$ for area radius, $p=r'$,
+and $Y=(r,p,d,q,B)$. The five initial values at zero are
+$(3/20,0,5,15,-1/2)$. Write $\tau$ for the smooth transition which is
+zero on $(-\infty,0]$, one on $[1,\infty)$ and
+$e^{-1/t}/(e^{-1/t}+e^{-1/(1-t)})$ in between. The four arguments in
+`axSCtrl` are
+
+$$
+g_-=\tau((-20B-22)/7),\quad w_o=\tau((-20B-35)/9),\quad
+t_i=\tau((-50\rho-7)/4),\quad w_i=\tau((20B-30)/9).
+$$
+
+Set
+$$
+S=g_-\left[-9B/5+w_o(36+115B)/25\right]+
+ t_i\left[65+w_i(7-140B)\right]/50,
+$$
+$$
+a_2=(S^2-4B^2-1)/4,\quad a_0=(-a_2-1/2)q+(B^2-S^2/2)d,\quad
+J=2B^2q(q+d)-S^2(q+d)^2/2.
+$$
+
+The five equations are
+
+$$
+\begin{aligned}
+r' &= p, \\
+p' &= (1-p^2)/(2r)+rJ/4,\\
+d' &= (d/r)((-2B^2+S^2/2-3/2)p+3B),\\
+q' &= ((2a_0-q)p-Bd)/r,\\
+B' &= ((2B^3-BS^2/2-3B/2)p-B^2-S^2/2-2S-1/2)/r .
+\end{aligned}
+$$
+
+For the isotropic Euclidean radius $R=\|x\|$, use
+$R(\rho)=C\exp\int_0^\rho r^{-1}$ with $C$ chosen by the exterior limit
+$r/R\to1$. Let $n=x/R$, $e$ be the unit vector along the last coordinate
+and $u=n\cdot e$. In Cartesian components the tensor fields are
+
+$$
+g=(r/R)^2 I,\qquad k=(r/R)^2\left[(K_0+K_1 u^2)I+
+ (K_2+K_3u^2)n\otimes n+K_4e\otimes e+
+ K_5u(n\otimes e+e\otimes n)\right],
+$$
+$$
+K_0=(q-Sd)/2,\quad K_1=(1+S)d/2,\quad K_2=a_0-K_0,\quad
+K_3=(a_2+2B+(S-1)/2)d,\quad K_4=Sd,\quad K_5=-(S+B)d .
+$$
+
+These expressions are regular at the axis. [`AxisymmetricLift.lean`](AxisymmetricLift.lean)
+proves both vacuum constraints. [`AxisymmetricVacuumODE.lean`](AxisymmetricVacuumODE.lean)
+first constructs a smooth global solution for a clamped field. The interval
+comparison on $[-3,7/2]$ and a forward invariant region for each tail
+show that the original equations hold everywhere. The inner tail uses
+time $-\rho$ and reflected variables. [`AxisymmetricSurfaceAndAF.lean`](AxisymmetricSurfaceAndAF.lean)
+and [`ConformalGeometry.lean`](ConformalGeometry.lean) yield path-metric
+completeness, the two asymptotically flat charts, and the ADM sphere-flux
+limits. The inner chart uses a Kelvin inversion.
+
+### Why the mass comparison has a margin
+
+The modified mass uses the **square of the averaged tangential trace**,
+$(q+d/3)^2$. In the usual round-sphere Hawking mass the angular average
+of the square would contribute an additional $r^3d^2/90$. The argument
+uses the directly proved identity
+
+$$
+M=\frac r2\left(1-p^2+\frac{r^2}{4}(q+d/3)^2\right),\qquad
+M'=\frac{(2B^2+S^2)d^2r^2p}{18}.
+$$
+
+At $\rho=0$ one has $2M=0.384375$. The sign of $M'$ alone does not
+control the net change. At $7/2$ the verifier bounds $2M+10^{-4}/r$
+by $0.38551$. The tail proof bounds $2m$ by that corrected value and
+proves $m>0$. Thus $m-M(0)<0.0005675$. On the other side the corrected
+value at $-3$ is below $0.4$, providing the inner tail entry. In the
+horizon shell the separate certified lower bound $r\ge0.39655$ directly
+controls the area. No subtraction of two estimated integrals is required.
+
+## Solving the MOTS equation through the poles
+
+Put $v=f'(u)$, $z=(1-u^2)v^2/r^2$ and $L f=((1-u^2)f')'$. All radial
+coefficients in the following expressions are evaluated at $\rho$.
+Write $a=a_0+a_2du^2$ and $c=(q+Sd+(d-Sd)u^2)/2$. The tangential trace
+and the scalar equation use
+
+$$
+T=q+du^2+\frac{z(a-c)-2(1-u^2)uvBd/r}{1+z},\qquad
+G(\rho,u,v)=(2+3z)pr+uvz+r^2(1+z)^{3/2}T.
+$$
+
+[`GraphEquation.lean`](GraphEquation.lean) shows that the sign of the
+future expansion of the level function $\rho-f(u)$ is the sign of
+$G(\rho,u,f'(u))-Lf(u)$. Thus $Lf=G(f,u,f')$ on the MOTS. This identity
+also holds at $u=\pm1$.
+
+A contraction on continuous functions on $[0,9/8]$ corrects the seed
+$$
+f_0(u)=10^{-9}(-408252279-1342443u^2+20443u^4-369u^6).
+$$
+For a correction $h$ let $\bar h=\int_0^1h$, and set
+$$
+Qh(u)=\frac{\bar h-\int_0^1h(1+(u-1)t)\,dt}{1+u},\qquad
+Bh(u)=\int_{9/16}^u Qh.
+$$
+Extend $Qh$ oddly and $Bh$ evenly. Put $f=f_0-\bar h+Bh$ and
+$v=f_0'+Qh$. The map is $h\mapsto G(f,u,v)-Lf_0+\bar h$.
+Since $L(Bh)=h-\bar h$ on the nonnegative interval, a fixed point gives
+the equation. [`PoleIntegral.lean`](PoleIntegral.lean) proves the uniform
+operator bounds $1$ and $9/16$ for $Q$ and $B$.
+
+Subtract the identity in the radial variable before estimating the update.
+The certified bounds $|G_\rho-1|\le3/20$, $|G_v|\le17/100$ hold for
+$-0.411\le\rho\le-0.407$, $|v|\le1/250$, $0\le u\le9/8$. The Lipschitz
+constant is at most
+$$
+9/16+(3/20)(25/16)+17/100 < 97/100.
+$$
+The seed residual is at most $1/1500000$. These bounds preserve the
+closed ball $\|h\|_\infty\le1/40000$ and give a fixed point there.
+On the physical interval $[-1,1]$ the polynomial obeys
+$-0.409575\le f_0\le-0.408252$. The displacement is at most
+$25/(16\cdot40000)$, so $-0.40962\le f\le-0.4082$.
+
+To obtain smoothness, first differentiate the flux $(1-u^2)v$.
+[`PoleRegularity.lean`](PoleRegularity.lean) gains one derivative on
+every weighted power $(1-u^2)v^j$ before requiring another derivative
+of $v$ at a pole. All slope-dependent terms of the forcing are functions
+of those weighted powers. With $g_0$ the improved forcing, near either
+$c_0=\pm1$ one has
+$$
+ (u+c_0)v(u)=-\int_0^1g_0(c_0+(u-c_0)t)\,dt .
+$$
+[`PoleAverage.lean`](PoleAverage.lean) handles the value at the pole by
+continuity. The denominator $u+c_0$ stays away from zero there. Induction
+in [`GraphSolution.lean`](GraphSolution.lean) gives a smooth extension
+to $(-9/8,9/8)$, with the equation at the endpoints included.
+
+## Outermostness and area
+
+[`MaximumPrinciple.lean`](MaximumPrinciple.lean) uses a second-order contact
+comparison against a regular local defining function. A positive maximum of
+a barrier is attained away from the puncture and cannot occur in the interior
+or at a boundary point admitting a weak outer support. There are two barriers.
+
+1. Round spheres have positive future expansion for $\rho\ge-0.4$ by
+   the core lower bound and the exterior tail estimates. They confine
+   every weak region to $\rho\le-0.4$.
+2. On $[-0.411,-0.4]$ the trace is positive and $G_\rho>0$. If
+   $\rho>f(u)$ there, a translate of the graph has positive expansion.
+   [`OutermostMOTSFoliation.lean`](OutermostMOTSFoliation.lean) applies
+   this barrier to exclude the remaining exterior. No sign hypothesis on
+   all translates far inside the horizon is needed.
+
+[`Defs.lean`](Defs.lean) uses global regular defining functions separating
+the ends and takes a union of open interiors. This gives
+`IsOutermostFutureMOTSP3` with all four of its original fields.
+[`SelectedEnd.lean`](SelectedEnd.lean) also considers complements of
+connected open exteriors containing the chosen end, with compact regular
+locally defined $C^2$ weak outer boundary. There is no condition on
+which side contains the other end. The graph and its exterior are path
+connected by radial parametrization. The union of the closed sides is
+exactly the graph's closed side, even when competitors are enlarged to
+`WeakOuterDomain` with local inward supports. Their relative frontier
+agrees with the frontier in the global definition. Competitors need no
+rotational symmetry, convexity, connected boundary or graph representation.
+
+The area in `Defs.lean` integrates the Riemannian surface Jacobian against
+two-dimensional Euclidean Hausdorff measure. The [Schwarzschild calibration](SchwarzschildCalibration.lean)
+checks the flux and area normalizations at every $m>0$, including the
+exact carrier $\|x\|=m/2$ and area $16\pi m^2$.
+
+For the graph, [`HorizonArea.lean`](HorizonArea.lean) includes the loss from
+radial projection. With $a=-0.40962$, $b=-0.4082$, $r_*=0.39655$ and
+$r\ge r_*$ on $[a,b]$,
+$$
+\frac{|S_H|_g}{4\pi}
+ \ge r_*^2 \exp\left(-2\int_a^b\frac{d\rho}{r}\right)
+ \ge r_*(r_*-2(b-a))
+ =\frac{39655\cdot39371}{10^{10}}
+ >\frac{21}{20}\left(\frac{38551}{100000}\right)^2
+ >\frac{21}{20}(2m)^2.
+$$
+
+This bound uses only certified inequalities. No numerical quadrature of
+the horizon area is needed.
+
+## Verification
+
+Run the repository's [scoped build and compiled audit](../../CONTRIBUTING.md)
+and the certificate checks. For a direct check of the main reduction and
+the finite computation, use
+
+```sh
+lake build TruthMines.VacuumApparentHorizonPenrose.Main
+python3 -E -B -O tools/verify_certificates.py certificates/vacuum-apparent-horizon-penrose --tier all
+```
