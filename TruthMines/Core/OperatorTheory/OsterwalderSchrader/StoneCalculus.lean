@@ -45,7 +45,7 @@ theorem continuous_calculus (R : H →L[ℂ] H) (hR : R.IsPositive) (hn : ‖R�
   (cfcHom_continuous (R := ℂ) hR.isSelfAdjoint.isStarNormal).comp (ContinuousMap.continuous_precomp _)
 
 @[simp] theorem calculus_coord (R : H →L[ℂ] H) (hR : R.IsPositive) (hn : ‖R‖ ≤ 1) :
-    calculus R hR hn coord = R := by
+    calculus R hR hn complexTime = R := by
   unfold calculus
   rw [StarAlgHom.comp_apply]
   convert cfcHom_id (R := ℂ) hR.isSelfAdjoint.isStarNormal using 2

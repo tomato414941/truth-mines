@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.CyclicModel
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import Mathlib.Topology.ContinuousMap.Compact
@@ -19,8 +20,7 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.StoneEvolution
 
-/-- Complex-valued resolvent coordinate on the bounded spectral interval. -/
-def coord : C(unitInterval, ℂ) := ⟨fun s => ((s : ℝ) : ℂ), by fun_prop⟩
+open CyclicSpectrum (complexTime)
 
 /-- The singular frequency is assigned an arbitrary value at zero: the regularized
 phase vanishes there, independently of this value. -/
@@ -53,11 +53,11 @@ def phase : C(ℝ, C(unitInterval, ℂ)) := (⟨_, continuous_value⟩ :
 @[simp] theorem phase_apply (t : ℝ) (s : unitInterval) :
     phase t s = ((s : ℝ) : ℂ) * Complex.exp (((-(t * ((s : ℝ)⁻¹-1))) : ℝ) * Complex.I) := rfl
 
-@[simp] theorem phase_zero : phase 0 = coord := by ext s; simp [coord]
+@[simp] theorem phase_zero : phase 0 = complexTime := by ext s; simp [complexTime]
 
-theorem phase_add (t u : ℝ) : phase t * phase u = coord * phase (t+u) := by
+theorem phase_add (t u : ℝ) : phase t * phase u = complexTime * phase (t+u) := by
   ext s
-  simp only [ContinuousMap.mul_apply, phase_apply, coord, ContinuousMap.coe_mk]
+  simp only [ContinuousMap.mul_apply, phase_apply, complexTime, ContinuousMap.coe_mk]
   rw [add_mul, neg_add, Complex.ofReal_add, add_mul, Complex.exp_add]
   ring
 
@@ -65,7 +65,7 @@ theorem star_phase (t : ℝ) : star (phase t) = phase (-t) := by
   ext s
   simp [phase_apply, ← Complex.exp_conj]
 
-theorem phase_square (t : ℝ) : star (phase t) * phase t = coord * coord := by
+theorem phase_square (t : ℝ) : star (phase t) * phase t = complexTime * complexTime := by
   rw [star_phase, phase_add, neg_add_cancel, phase_zero]
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.StoneEvolution

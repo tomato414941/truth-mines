@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.HamiltonianResolvent
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.StoneGroup
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.StoneModel
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.StoneIntegral
@@ -88,13 +89,7 @@ include hR hn in
 /-- The forward Stone theorem for the maximal unbounded Hamiltonian encoded by
 an arbitrary injective positive contractive resolvent, without a pure-point assumption. -/
 theorem resolvent_stone_generator (hi : Function.Injective R) : HasResolventDynamics R := by
-  have hd : DenseRange R := by
-    change Dense (R.toLinearMap.range : Set H)
-    have hor : R.toLinearMap.rangeᗮ = ⊥ := by
-      rw [R.orthogonal_range, hR.isSelfAdjoint.adjoint_eq]
-      exact LinearMap.ker_eq_bot.mpr hi
-    exact Submodule.dense_iff_topologicalClosure_eq_top.mpr (by
-      rw [← Submodule.orthogonal_orthogonal_eq_closure, hor, Submodule.bot_orthogonal_eq_top])
+  have hd : DenseRange R := (LogHamiltonian.fromResolvent_selfAdjoint R hi hR.isSelfAdjoint).dense_domain
   let V := unitaryEvolution R hR hn hd hi
   let rep : AddChar ℝ (H ≃ₗᵢ[ℂ] H) :=
     { toFun := V
