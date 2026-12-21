@@ -1,12 +1,15 @@
 # Impossibility of $O(1)$-Locality `dynamic-LOCAL` 3-Coloring of Unrooted Trees
 
 This module negatively resolves Jukka Suomela's open problem on incremental `dynamic-LOCAL`
-vertex coloring of unrooted trees
+vertex coloring of unrestricted-degree unrooted trees
 ([*Open problems related to locality in distributed graph algorithms*](https://jukkasuomela.fi/open/),
 section *Dynamic-LOCAL and online-LOCAL models — Vertex coloring*, updated October 9, 2026:
 *"Can we find a 3-coloring in unrooted trees with locality $O(1)$ in `dynamic-LOCAL`?"*),
 establishing an explicit $\Omega(\log^* n)$ iterated-exponential tower lower bound on the
-locality radius $T$.
+locality radius $T$ (`n < exp2Tower (T + 2)`). Because the adversarial pairing construction
+attaches up to $\operatorname{exp2Tower}(T) + 1$ children to a root, the constructed trees have
+maximum degree growing with $T$; bounded-degree unrooted trees (such as $\Delta = 3$) and the
+gap between $\Omega(\log^* n)$ and $O(\log n)$ remain open.
 
 ## Model and Statement Fidelity
 
@@ -31,8 +34,8 @@ $L_i(v) = L_{i-1}(v)$. Because $G_{i-1} \subseteq G_i$ is a subgraph on a finite
 $B_{G_{i-1}}(v, T) \subseteq B_{G_i}(v, T)$ and
 $E(G_{i-1}[B_{G_{i-1}}(v, T)]) \subseteq E(G_i[B_{G_i}(v, T)])$, labeled induced-subgraph
 equality $G_i[B_{G_i}(v, T)] = G_{i-1}[B_{G_{i-1}}(v, T)]$ and abstract rooted-ball isomorphism
-$G_i[B_{G_i}(v, T)] \cong G_{i-1}[B_{G_{i-1}}(v, T)]$ coincide identically (having equal finite
-vertex and edge counts forces subgraph equality).
+$G_i[B_{G_i}(v, T)] \cong G_{i-1}[B_{G_{i-1}}(v, T)]$ coincide identically (equal finite vertex
+and edge counts force subgraph equality).
 
 To guarantee full fidelity to connected unrooted trees (rather than merely disconnected forests),
 [`DynamicLocalConnectedTreeAlg`](Defs.lean) restricts the algorithm's obligation exclusively to
@@ -47,14 +50,14 @@ $\operatorname{exp2Tower}(0) = 8$ and
 $\operatorname{exp2Tower}(k + 1) = 2^{\operatorname{exp2Tower}(k)}$.
 
 * [`exists_tree_completion`](Main.lean): for every $n > 0$, every valid incremental forest
-  history `P : ForestHistory n` satisfies `P.ExtendsToUnrootedTree` (activating any remaining
+  history `P : ForestHistory n` satisfies `P.ExtendsToUnrootedTree` (activating all remaining
   vertices in `Fin n` and linking disconnected tree components into a single spanning unrooted
   tree). Thus causal prefixes of connected $n$-vertex unrooted trees coincide with arbitrary
   incremental forest histories on `Fin n`.
 * [`nonempty_dynamicLocalThreeColorAlg_self`](Main.lean): **model satisfiability / non-vacuity
   witness** proving that for every $n \in \mathbb{N}$, locality radius $T = n$ admits a valid
-  `dynamic-LOCAL` 3-coloring (in fact 2-coloring) algorithm on all $n$-vertex dynamic forests
-  and connected unrooted trees.
+  `dynamic-LOCAL` 3-coloring (in fact `{0, 1}` component-flipping 2-coloring) algorithm on all
+  $n$-vertex dynamic forests and connected unrooted trees.
 * [`dynamic_tree_three_coloring_tower_lower_bound`](Main.lean): for all $n > 0$ and $T \in \mathbb{N}$,
   if `Nonempty (DynamicLocalConnectedTreeAlg n T)`, then
   $$n < \operatorname{exp2Tower}(T + 2),$$
@@ -68,76 +71,89 @@ $\operatorname{exp2Tower}(k + 1) = 2^{\operatorname{exp2Tower}(k)}$.
 ## Comparison with Existing Results and Scope
 
 * **Akbari et al. (*ICALP 2023*) and Bourreau et al. (`arXiv:2610.19710`, Oct 2026):**
-  Akbari et al. proved $O(1)$-locality 3-coloring in `online-LOCAL` (hence `dynamic-LOCAL`) for
-  paths, cycles, and *rooted* regular trees, and $O(\log n)$-locality 3-coloring for bipartite
-  graphs and unrooted trees; Bourreau et al. recently upgraded the $O(\log n)$ bipartite upper
-  bound from `online-LOCAL` to `dynamic-LOCAL` without degree bounds. Neither paper proved any
-  super-constant lower bound on acyclic graphs in `dynamic-LOCAL`.
+  Akbari et al. (§3) showed that `online-LOCAL` can simulate `dynamic-LOCAL`
+  ($\text{dynamic-LOCAL} \subseteq \text{online-LOCAL}$, so `online-LOCAL` lower bounds carry
+  over to `dynamic-LOCAL`, whereas `online-LOCAL` upper bounds do not automatically lift to
+  `dynamic-LOCAL`). They established $O(1)$-locality 3-coloring in `dynamic-LOCAL` for paths
+  and cycles (§5), $O(1)$-locality 3-coloring in `online-LOCAL` for *rooted* regular trees, and
+  $O(\log n)$-locality 3-coloring in `online-LOCAL` for bipartite graphs (including unrooted
+  trees). Bourreau et al. recently proved a matching $O(\log n)$-locality `dynamic-LOCAL`
+  3-coloring upper bound for arbitrary bipartite graphs without degree bounds. Neither work
+  established any super-constant lower bound on acyclic graphs in `dynamic-LOCAL`.
 * **Chang et al. (*PODC 2024*, `arXiv:2312.01384`) and Dhar et al. (*OPODIS 2024*, `arXiv:2409.13795`):**
   Chang et al. proved an $\Omega(\log n)$ `online-LOCAL` (hence `dynamic-LOCAL`) lower bound for
-  3-coloring 2D grids via topological winding around grid cycles, which does not apply to trees.
-  Dhar et al. classified LCL problems on trees across distributed models while leaving the
-  sub-logarithmic vs. logarithmic complexity of 3-coloring unrooted trees in `dynamic-LOCAL` and
-  `online-LOCAL` open.
+  3-coloring 2D grids via topological winding around grid cycles, which does not apply to
+  acyclic trees. Dhar et al. classified LCL problems on trees across distributed models while
+  leaving the sub-logarithmic vs. logarithmic complexity of 3-coloring unrooted trees in
+  `dynamic-LOCAL` and `online-LOCAL` open.
 * **Coiteux-Roy et al. (*STOC 2024*) and Fraigniaud, Magniez, and Ziccardi (`arXiv:2607.04852`, Jul 2026):**
   Coiteux-Roy et al. proved an $\Omega(\log n)$ lower bound for 3-coloring unrooted trees in the
   `non-signaling` / `quantum-LOCAL` model, which is incomparable with `dynamic-LOCAL` (for
   example, 3-coloring 2D grids takes $O(\log n)$ in `dynamic-LOCAL` vs. $\Omega(\sqrt{n})$ in
   `non-signaling`). Fraigniaud et al. used growing-degree $\Delta$-ary trees to obtain an
   $\Omega(\log^* n)$ bound for quantum 3-coloring of *rooted* trees; in contrast, in
-  `dynamic-LOCAL` with edge insertions between roots of unrooted tree components, our lower bound
-  rules out $O(1)$ locality on general (unbounded-degree) unrooted trees.
-* **Remaining open refinements:** Because the adversarial tree merges below attach up to
-  $\operatorname{exp2Tower}(T) + 1$ children to a root, the constructed unrooted trees have
-  maximum degree growing with $T$. Whether bounded-degree unrooted trees (such as subcubic trees
-  with $\Delta = 3$) admit $O(1)$-locality 3-coloring in `dynamic-LOCAL`, and whether the
-  true complexity on general unrooted trees is $\Theta(\log^* n)$ or $\Theta(\log n)$, remain
-  open.
+  `dynamic-LOCAL` with root-to-root edge insertions between unrooted tree components, our lower
+  bound rules out $O(1)$ locality on general (unrestricted-degree) unrooted trees.
+* **Remaining open refinements:** Because the adversarial pairing below attaches up to
+  $|\mathrm{RawProfile}(T)| + 1 \le \operatorname{exp2Tower}(T) + 1$ children to a root, the
+  constructed unrooted trees have maximum degree growing with $T$. Whether bounded-degree
+  unrooted trees (such as subcubic trees with $\Delta = 3$) admit $O(1)$-locality 3-coloring in
+  `dynamic-LOCAL`, and whether the true asymptotic locality on general unrooted trees is
+  $\Theta(\log^* n)$ or $\Theta(\log n)$, remain open.
 
-## Proof Architecture: The Diagonal Shift Lemma
+## Proof Architecture ([`ForestLemmas.lean`](ForestLemmas.lean), [`DiagonalShift.lean`](DiagonalShift.lean))
 
-Set $R = T + 1 \ge 1$. When an edge $\{u, w\}$ is added between the roots of two disjoint tree
-components $C_u, C_w$ of a forest state $S$, every vertex $v \in V(S)$ outside
-$B_S(u, T) \cup B_S(w, T)$—in particular every vertex in $C_u$ at graph distance $\ge R$ from
-$u$ and every vertex in $C_w$ at graph distance $\ge R$ from $w$, as well as every vertex in
-other components—cannot reach the new edge $\{u, w\}$ by any walk of length $\le T$ in the
-updated graph $S'$, so `NeighborhoodUnchanged T S S' v` holds and $v$'s color is frozen.
+1. **Forest-to-Tree Reduction and Locality Stability (`ForestLemmas.lean`):**
+   Adding an edge $\{u, w\}$ between unreachable active vertices preserves acyclicity
+   (`sup_singleEdgeGraph_isAcyclic`, `addEdgeOfNotReach`), and every active vertex $v$ outside
+   $B_S(u, T) \cup B_S(w, T)$ satisfies `NeighborhoodUnchanged T S s.apply v`
+   (`neighborhoodUnchanged_addEdge`) because any walk in $S \cup \{\{u, w\}\}$ traversing
+   $\{u, w\}$ yields a strictly shorter prefix walk in $S$ reaching $u$ or $w$. Given any
+   `DynamicLocalConnectedTreeAlg n T` ($n > 0$), `exists_tree_completionImpl` lifts it directly
+   to a total `DynamicLocalThreeColorAlg n T`.
 
-Define recursively the finite hierarchy of **colorless-interior profiles** `RawProfile k`:
-* `RawProfile 0 := Finset (Fin 3)` (cardinality $2^3 = 8 = \operatorname{exp2Tower}(0)$),
-  with available root colors `avail 0 A = A`.
-* `RawProfile (k + 1) := Finset (RawProfile k)` (cardinality $\operatorname{exp2Tower}(k + 1)$),
-  with available root colors
-  $$\operatorname{avail}(k + 1, K) = \{c \in \operatorname{Fin} 3 : \forall x \in K,\; \operatorname{avail}(k, x) \neq \{c\}\}.$$
+2. **Recursive Colorless-Interior Profiles and Self-Referential Non-Membership (`DiagonalShift.lean`):**
+   Define `RawProfile 0 := Fin 3` ($|\mathrm{RawProfile}(0)| = 3 \le 8 = \operatorname{exp2Tower}(0)$)
+   and `RawProfile (k + 1) := Finset (RawProfile k)` ($|\mathrm{RawProfile}(k)| \le \operatorname{exp2Tower}(k)$).
+   On an inductively constructed rooted tree `t : RTree n` (`single r` or `attach t₁ t₂`, rooted
+   at `t₁.root`), define its depth-$k$ colorless-interior profile $P_k(\mathrm{col}, t) \in \mathrm{RawProfile}(k)$
+   (`RTree.profile`) by:
+   * $P_0(\mathrm{col}, t) = \mathrm{col}(t.\mathrm{root})$,
+   * $P_{k+1}(\mathrm{col}, \mathrm{single}(r)) = \emptyset$,
+   * $P_{k+1}(\mathrm{col}, \mathrm{attach}(t_1, t_2)) = \{P_k(\mathrm{col}, t_2)\} \cup P_{k+1}(\mathrm{col}, t_1)$.
 
-For a rooted tree component $(C, r)$ of $S$ under proper 3-coloring $\mathrm{col}$, its
-depth-$R$ colorless-interior profile records ONLY the frozen colors of vertices at exact
-distance $R$ from $r$, grouped inductively as sets-of-sets along the tree levels $R - 1, \dots, 0$
-(completely forgetting all mutable colors at distances $< R$). When two disjoint components
-$(C_1, r_1)$ and $(C_2, r_2)$ with identical depth-$R$ profile $K \in \mathrm{RawProfile}(R)$ are
-joined by the root-to-root edge $\{r_1, r_2\}$:
+   Thus $x \in P_{m+1}(\mathrm{col}, t)$ holds if and only if $x = P_m(\mathrm{col}, u)$ for
+   some direct child subtree $u$ attached to $t$'s root (`RTree.mem_profileSet_iff`).
+   **Diagonal Shift Theorem (`RTree.profile_not_mem_succ`)**: for every depth $k \in \mathbb{N}$
+   and every properly 3-colored tree $t$,
+   $$P_k(\mathrm{col}, t) \notin P_{k+1}(\mathrm{col}, t).$$
+   * *Base $k = 0$*: every direct child $u$ of $t$ is adjacent to $t.\mathrm{root}$, so
+     $\mathrm{col}(t.\mathrm{root}) \neq \mathrm{col}(u.\mathrm{root})$.
+   * *Step $k + 1$*: if $P_{k+1}(\mathrm{col}, t) \in P_{k+2}(\mathrm{col}, t)$, some direct
+     child subtree $u$ of $t$ satisfies $P_{k+1}(\mathrm{col}, u) = P_{k+1}(\mathrm{col}, t)$.
+     Since $u$ is a direct child of $t$, $P_k(\mathrm{col}, u) \in P_{k+1}(\mathrm{col}, t) = P_{k+1}(\mathrm{col}, u)$,
+     contradicting the inductive hypothesis on $u$.
 
-1. In the updated proper 3-coloring $\mathrm{col}'$, the new root colors $c_1 = \mathrm{col}'(r_1)$
-   and $c_2 = \mathrm{col}'(r_2)$ satisfy $c_1 \neq c_2$, and all vertices at distance $\ge R$
-   from $r_1$ and $r_2$ keep their frozen colors.
-2. Viewing $r_2$ as a new depth-$1$ child of $r_1$, the subtree $C_2$ contributes a new
-   depth-$(R - 1)$ child profile $y \in \mathrm{RawProfile}(R - 1)$ to $r_1$'s depth-$R$ profile,
-   so the merged tree rooted at $r_1$ has depth-$R$ profile $K \cup \{y\}$.
-3. **Diagonal Shift Lemma (`not_mem_of_isShift`)**: every depth-$(R - 1)$ profile $y$ obtainable
-   from a depth-$R$ profile $K$ by a valid interior recoloring with root color $c_2$ satisfies
-   $y \notin K$!
-   * *Base $R = 1$*: each $A \in K \subseteq \mathcal{P}(\operatorname{Fin} 3)$ represents a
-     frozen leaf whose color $f(A) \in A$ differs from $c_2$, and the resulting available-color
-     set at $r_2$ is $y = \{d \in \operatorname{Fin} 3 : \forall A \in K,\; f(A) \neq d\}$. If
-     $y \in K$, then $f(y) \in y$ implies $f(y) \neq f(y)$, contradiction.
-   * *Step $R = k + 2$*: each child $z \in K$ is recolored with some root color $f_c(z) \neq c_2$
-     yielding a shifted depth-$k$ profile $f_y(z)$ satisfying the shift relation for $z$, and
-     $y = \{f_y(z) : z \in K\}$. If $y \in K$, then $f_y(y) \in y$, contradicting the inductive
-     hypothesis $f_y(y) \notin y$!
+3. **Pairwise-Disjoint Component Round Invariant (`pair_same_profile_batch`, `execute_pairing_rounds`):**
+   Set $R = T + 1$. When two disjoint closed tree components $t_1, t_2$ in a common history $P$
+   satisfy $P_{T+1}(\mathrm{col}, t_1) = P_{T+1}(\mathrm{col}, t_2)$ and are linked by
+   $\{t_1.\mathrm{root}, t_2.\mathrm{root}\}$ to form $P' = P.\mathrm{snoc}(s)$ with coloring
+   $\mathrm{col}'$:
+   * Every vertex in `atDepth tᵢ (T + 1)` has unique acyclic path distance $T + 1 > T$ from
+     $t_i.\mathrm{root}$ and is unreachable from the other root (`not_withinDist_root_of_atDepth_succ`),
+     so its color is frozen and $P_{T+1}(\mathrm{col}', t_i) = P_{T+1}(\mathrm{col}, t_i)$ for
+     $i \in \{1, 2\}$.
+   * Applying `profile_not_mem_succ` to $t_2$ under $\mathrm{col}'$ gives
+     $P_T(\mathrm{col}', t_2) \notin P_{T+1}(\mathrm{col}', t_2) = P_{T+1}(\mathrm{col}', t_1)$,
+     so $|P_{T+1}(\mathrm{col}', \mathrm{attach}(t_1, t_2))| = |P_{T+1}(\mathrm{col}, t_1)| + 1$
+     (`merge_matching_components`).
+   * Every other disjoint closed component $t$ is unreachable from both $t_1.\mathrm{root}$ and
+     $t_2.\mathrm{root}$, keeping its `ComponentEmb` structure and depth-$(T + 1)$ profile
+     unchanged (`preserve_untouched_component`).
 
-Consequently, pairing two components of identical depth-$R$ profile $K$ **strictly increases**
-$|K|$ by $1$ ($|K \cup \{y\}| = |K| + 1$). Starting from $N(T) = (2 M)^S < \operatorname{exp2Tower}(T + 2)$
-isolated vertices (where $M = |\mathrm{RawProfile}(R)| = \operatorname{exp2Tower}(T + 1)$ and
-$S = \operatorname{exp2Tower}(T) + 1$) and applying pigeonhole pairing over $S$ rounds produces
-at least one component of profile cardinality $\ge S > |\mathrm{RawProfile}(T)|$, an immediate
-cardinality contradiction.
+   Initializing $N_0 = (2 |\mathrm{RawProfile}(T + 1)|)^{|\mathrm{RawProfile}(T)| + 1} < \operatorname{exp2Tower}(T + 2)$
+   isolated single-vertex components (`init_isolated_trees`) and executing
+   $S_{\max} = |\mathrm{RawProfile}(T)| + 1$ pigeonhole-filter and sequential-pairing rounds
+   produces a component $t_{\mathrm{fin}}$ with
+   $|P_{T+1}(\mathrm{col}_{\mathrm{fin}}, t_{\mathrm{fin}})| \ge |\mathrm{RawProfile}(T)| + 1 > |\mathrm{RawProfile}(T)|$,
+   contradiction.
