@@ -5,11 +5,10 @@ import TruthMines.CaccettaHaggkvistGirth.RootedDeficit
 /-!
 # Four-step Caccetta–Häggkvist at independence number three
 
-The specification at the end is the unweighted conjectured order bound under the
-single extra assumption that there is no independent four-set. The proof is completed in `IndependenceThreeOverlap.lean`.  In particular
-its root is not assumed to attain the minimum degree.  The results preceding it
-extract the root and establish its intersection properties without assuming
-the specification.
+The unrooted specification at the end assumes only global independence at most
+three in addition to the standard four-step hypotheses. The proof selects a
+root after saturation; it is not a parameter of the theorem. The final
+overlap argument is in `IndependenceThreeOverlap.lean`.
 -/
 
 set_option autoImplicit false

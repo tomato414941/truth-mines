@@ -629,30 +629,6 @@ theorem outNeighbors_subset_two_layers {D : Digraph V} [DecidableRel D.Adj] {a x
   · have hya : y ≠ a := fun h => hxa (h ▸ hxy)
     exact Finset.mem_union_right _ (mem_strictSecondOut.mpr ⟨⟨x, hax, hxy⟩, hya, hay⟩)
 
-/-- A deficit in the strict second layer forces the same amount of first-layer
-output at *every* first-layer vertex. No independence restriction is needed. -/
-theorem deficit_le_internal_mass {D : Digraph V} [DecidableRel D.Adj]
-    (w : V → ℕ) {a x : V} {d s : ℕ} (hax : D.Adj a x) (hxa : ¬ D.Adj x a)
-    (hmin : d ≤ mass w (D.outNeighbors x)) (hdef : mass w (D.strictSecondOut a) + s ≤ d) :
-    s ≤ mass w (D.outNeighbors x ∩ D.outNeighbors a) := by
-  let T := D.outNeighbors x ∩ D.outNeighbors a
-  let A := D.strictSecondOut a
-  have hsub : D.outNeighbors x ⊆ T ∪ A := by
-    intro y hy
-    rcases Finset.mem_union.mp (outNeighbors_subset_two_layers hax hxa hy) with hy' | hy'
-    · exact Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨hy, hy'⟩)
-    · exact Finset.mem_union_right _ hy'
-  have hmono : mass w (D.outNeighbors x) ≤ mass w (T ∪ A) :=
-    Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
-  have hdis : Disjoint T A := by
-    rw [Finset.disjoint_left]
-    intro y hy hya
-    exact (mem_strictSecondOut.mp hya).2.2 (mem_outNeighbors.mp (Finset.mem_inter.mp hy).2)
-  have hsplit : mass w (T ∪ A) = mass w T + mass w A := Finset.sum_union hdis
-  change mass w A + s ≤ d at hdef
-  change s ≤ mass w T
-  omega
-
 /-- Split a weighted finite set according to membership in a second set. -/
 private theorem mass_split (w : V → ℕ) (S T : Finset V) :
     mass w (S \ T) + mass w (S ∩ T) = mass w S := by

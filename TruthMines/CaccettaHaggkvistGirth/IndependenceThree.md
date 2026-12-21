@@ -6,7 +6,7 @@
 
 **Theorem.** Let D be a finite nonempty simple digraph with no directed cycle of length at most four. If its underlying independence number is at most three and each vertex has at least d > 0 out-neighbors, then n ≥ 4d+1. Here an independent set consists of distinct vertices with neither arc between any two. All paths and cycles below are directed. Any positive closed walk of length at most four is impossible, whether or not its displayed vertices are distinct.
 
-For ordinary sharpness, the elementary classical construction is on the residues modulo 4d+1 with arcs advancing by 1 through d. Four such steps cannot wrap once, while four d-steps and one 1-step make a five-cycle. Consecutive cyclic gaps in an independent set are at least d+1, so its independence number is at most three (exactly three for d≥2).
+For ordinary sharpness, the known (not separately formalized here) cyclic construction is on the residues modulo 4d+1 with arcs advancing by 1 through d. Four such steps cannot wrap once, while four d-steps and one 1-step make a five-cycle. Consecutive cyclic gaps in an independent set are at least d+1, so its independence number is at most three (exactly three for d≥2).
 
 ## 1. Find a deficient root after saturation
 
@@ -85,4 +85,3 @@ For statement review, distinguish the original graph from the saturated extensio
 * [Lichiardopol, Discrete Mathematics 2013](https://doi.org/10.1016/j.disc.2013.03.019) proves the conjecture for global independence number two, including both the triangle and four-step thresholds.
 * [Hompe, Discrete Mathematics 2020, Theorem 2.3](https://doi.org/10.1016/j.disc.2020.112125) proves the k-step bound for independence at most (k+1)/2. This covers independence three at k≥5, but only independence two at k=4.
 * [Liang and Xu, Acta Mathematica Sinica 2013](https://doi.org/10.12386/A2013sxxb0049) give a four-step bound with minimum outdegree 0.28724n on general digraphs; that constant is above 1/4. [Razborov, Journal of Graph Theory](https://doi.org/10.1002/jgt.21707) studies other forbidden induced configurations at the triangle threshold.
-* The targeted registry check completed on 2026-12-21 at 02:35 UTC after the earlier rate limit. A subsequent automated reviewer run reported an HTTP 500 at one venue. Neither search proves exhaustive priority; the comparisons above concern the stated mathematical implications.
