@@ -20,21 +20,14 @@ open CyclicSpectrum
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
-private theorem calculus_nonneg (T : H →L[ℂ] H) (hT : T.IsPositive) (hn : ‖T‖ ≤ 1)
-    (f : C(unitInterval,ℝ)) (hf : ∀ t, 0 ≤ f t) : 0 ≤ realCalculus T hT hn f := by
-  change 0 ≤ cfcHom hT.isSelfAdjoint _
-  apply (cfcHom_nonneg_iff hT.isSelfAdjoint).2
-  intro t
-  exact hf ⟨t.val, spectrum_subset_unit T hT hn t.property⟩
-
 theorem boundedLogResolvent_positive (T : H →L[ℂ] H) (hT : T.IsPositive) (hn : ‖T‖ ≤ 1) :
     (boundedLogResolvent T hT hn).IsPositive :=
-  ContinuousLinearMap.nonneg_iff_isPositive.mp (calculus_nonneg T hT hn resolventCoordinate
+  ContinuousLinearMap.nonneg_iff_isPositive.mp (realCalculus_nonneg T hT hn resolventCoordinate
     (fun t => (logarithmicCoordinates t).property.1))
 
 theorem boundedLogResolvent_le_one (T : H →L[ℂ] H) (hT : T.IsPositive) (hn : ‖T‖ ≤ 1) :
     boundedLogResolvent T hT hn ≤ 1 := by
-  have h := calculus_nonneg T hT hn (1-resolventCoordinate)
+  have h := realCalculus_nonneg T hT hn (1-resolventCoordinate)
     (fun t => sub_nonneg.mpr (logarithmicCoordinates t).property.2)
   simpa [boundedLogResolvent, map_sub, map_one] using h
 

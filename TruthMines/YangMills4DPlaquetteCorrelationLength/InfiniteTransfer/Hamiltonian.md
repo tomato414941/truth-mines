@@ -8,7 +8,7 @@ On the **whole** supported Hilbert space S = (ker T)⊥, construct the unique po
 
 `(y,z) ∈ graph(A)  ↔  R(y+z) = y.`
 
-It follows that D(A) = R(S), that A(Rx)=x−Rx for x in S, and that (I+A)⁻¹=R on S. This is the logarithmic Hamiltonian in the resolvent form of the spectral calculus. Its zero-energy space consists exactly of vectors fixed by T; the Wilson vacuum has norm one and belongs to that space. No claim is made here about a new mass gap, continuum limit, compact resolvent, eigenbasis, or a strong-derivative Stone characterization not included in the theorem.
+It follows that D(A) = R(S), that A(Rx)=x−Rx for x in S, and that (I+A)⁻¹=R on S. This is the logarithmic Hamiltonian in the resolvent form of the spectral calculus. Uniqueness here is relative to the prescribed spectral resolvent R=r(T), not an assertion about an independently defined unbounded operator exponential. Its zero-energy space consists exactly of vectors fixed by T; the Wilson vacuum has norm one and belongs to that space. No claim is made here about a new mass gap, continuum limit, compact resolvent, eigenbasis, or a strong-derivative Stone characterization not included in the theorem.
 
 ## Why the domain is maximal
 
