@@ -110,3 +110,28 @@ These coefficient results are unconditional and import no Sprung module.
 They do not provide analytic continuation or assume equality to the
 Fourier coefficients of a modular form; that hypothesis remains with
 signed interpolation.
+
+## Mazur–Tate elements over the full finite unit groups
+
+[MazurTateElements.lean](LFunction/MazurTateElements.lean) uses the native
+group ring over the units of the residue ring modulo each power of p.
+For a weight-two integral eigensymbol its coefficient at a unit is the
+symbol from infinity to the corresponding rational cusp. Projection
+sums coefficients over a reduction fiber. Corestriction pulls coefficients
+back, equivalently sending each basis unit to the sum of its lifts.
+
+At an unramified prime, projection of the higher theta element equals the
+Hecke eigenvalue times the middle theta element minus corestriction of
+the lower theta element. This is the weight-two case of
+[Pollack–Weston, Proposition 2.5](https://math.bu.edu/people/rpollack/Papers/Mazur-Tate_elements_of_modular_forms.pdf#page=8)
+before decomposition into tame characters. No ordinarity is needed for
+this relation, and the full groups work at p = 2. We use the reverse
+overall orientation for symbols, which leaves the relation unchanged.
+
+The bottom projection has the factor a_p − 2 and a fiber of size p − 1.
+Unit-root stabilization is compatible at every positive conductor, gives
+the two trivial-character Euler factors at the bottom, and recovers
+exactly the cylinder masses of the existing ordinary-symbol measure on
+the units. This is a comparison of a finite group ring and a p-adic
+measure of the same eigensymbol. There is no comparison to complex
+periods or claim about a Selmer group.

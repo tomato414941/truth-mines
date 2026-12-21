@@ -39,10 +39,11 @@ open scoped BigOperators AbstractMeasure Topology
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.OrdinarySymbolMeasure
 
-private def children (p n : ℕ) : Fin (p ^ n) × Fin p ≃ Fin (p ^ (n + 1)) :=
+/-- Residue lifts, indexed by a residue and one new base-p digit. -/
+def children (p n : ℕ) : Fin (p ^ n) × Fin p ≃ Fin (p ^ (n + 1)) :=
   (Equiv.prodComm _ _).trans (finProdFinEquiv.trans (finCongr (pow_succ' p n).symm))
 
-private theorem children_val (p n : ℕ) (a : Fin (p ^ n)) (j : Fin p) :
+theorem children_val (p n : ℕ) (a : Fin (p ^ n)) (j : Fin p) :
     (children p n (a,j)).val = a.val + p ^ n * j.val := rfl
 
 variable {p : ℕ} [Fact p.Prime]
@@ -346,13 +347,15 @@ private theorem primeHeckeCusp_rational (i : Option (ZMod p)) (q : ℚ) :
   cases i <;> simp only [rationalCusp, OnePoint.map_some, Rat.cast_mul, Rat.cast_add,
     Rat.cast_div, Rat.cast_natCast]
 
-/-- Evaluate an integral p-adic symbol from infinity to a rational cusp. -/
-def symbolAt (N : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p]) (q : ℚ) :
-    ℤ_[p] :=
+/-- Evaluate a weight-two integral symbol from infinity to a rational cusp. -/
+def symbolAt {R : Type*} [AddCommGroup R] (N : ℕ)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (q : ℚ) : R :=
   φ (weightTwoCuspEdge N (maninCuspAt 1) (rationalCusp q))
 
-private theorem symbolAt_Hecke_eigenrelation {N : ℕ} (hcop : Nat.Coprime N p)
-    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p]) (a : ℤ_[p])
+/-- The unramified prime eigenrelation on rational cusp values, with no
+ordinarity or topological hypothesis on the coefficient ring. -/
+theorem symbolAt_Hecke_eigenrelation {R : Type*} [Ring R] {N : ℕ} (hcop : Nat.Coprime N p)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (a : R)
     (hφ : ∀ s, φ (weightTwoHecke N p (Fact.out : p.Prime).pos hcop s) = a * φ s)
     (q : ℚ) :
     a * symbolAt N φ q = symbolAt N φ ((p : ℚ) * q) +
@@ -384,7 +387,9 @@ private theorem translationCusp_infty (k : ℤ) :
   rw [translationCusp_val, maninCuspAt_one_val]
   rfl
 
-private theorem symbolAt_add_int (N : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] ℤ_[p])
+/-- The rational endpoint is considered modulo integral translations. -/
+theorem symbolAt_add_int {R : Type*} [AddCommGroup R] (N : ℕ)
+    (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
     (q : ℚ) (k : ℤ) : symbolAt N φ (q + k) = symbolAt N φ q := by
   have h := cuspQ_translAct N k
     (cuspDivisorFromInfty (rationalCusp q) - cuspDivisorFromInfty (maninCuspAt 1))
