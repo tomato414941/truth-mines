@@ -239,9 +239,9 @@ theorem norm_idealMatrix_sq_le {K ι : Type*} [Field K] [NumberField K] [Fintype
   entry_bound (idealMatrix_posSemidef a I hI) i j
 
 /-- The coefficient at the unit ideal is one, even off the matrix diagonal. -/
-@[simp] theorem idealMatrix_one_apply {K ι : Type*} [Field K] [NumberField K]
+@[simp] theorem idealMatrix_top_apply {K ι : Type*} [Field K] [NumberField K]
     (a : ι → Arith.FinPlace K → Multiset ℂ) (i j : ι) :
-    idealMatrix a 1 one_ne_zero i j = 1 := by
+    idealMatrix a ⊤ top_ne_bot i j = 1 := by
   classical
   simp [idealMatrix]
 
