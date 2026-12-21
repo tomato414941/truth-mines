@@ -52,7 +52,7 @@ theorem unit_eq (hu : UnitShift (values o P Q)) :
   rw [← he, D.ray.eq, ← add_assoc, add_comm _ M, add_assoc] at eq
   exact add_left_cancel eq
 
-private theorem small_split (hu : UnitShift (values o P Q)) (hlt : D.s (D.r-1) < D.d) :
+theorem small_split (hu : UnitShift (values o P Q)) (hlt : D.s (D.r-1) < D.d) :
     D.d = D.s (D.r-1) + 1 ∧ D.a + D.v = xyExp 1 1 := by
   obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_lt hlt
   have he := D.unit_eq hu
@@ -100,13 +100,9 @@ theorem full_of_small (hu : UnitShift (values o P Q)) (hlt : D.s (D.r-1) < D.d) 
     have hv' : D.v = xyExp 0 1 := by ext i; fin_cases i <;> simp <;> omega
     exact full_of_axes (ha' ▸ ha) (hv' ▸ hv)
 
-theorem cone (hu : UnitShift (values o P Q)) (hn : values o P Q ≠ Set.univ) :
+theorem cone (hu : UnitShift (values o P Q)) (hl : D.d < D.s (D.r-1)) :
     D.a 0 ≠ D.a 1 ∧
     ∀ z ∈ values o P Q, z ≠ 0 → ∃ n j : ℕ, 0 < n ∧ j ≤ n ∧ z = n • D.a + j • xyExp 1 1 := by
-  have hl : D.d < D.s (D.r-1) := by
-    rcases lt_or_gt_of_ne D.last_ne with h | h
-    · exact (hn (D.full_of_small hu h)).elim
-    · exact h
   let l := D.s (D.r-1) - D.d
   have hp : 0 < l := Nat.sub_pos_of_lt hl
   have he := D.unit_eq hu
@@ -131,6 +127,19 @@ theorem cone (hu : UnitShift (values o P Q)) (hn : values o P Q ≠ Set.univ) :
   have hjz : j = 0 := by omega
   exact hne (by rw [h, hjz, zero_smul, zero_smul, zero_add])
 
+theorem small_of_diagonal (hu : UnitShift (values o P Q)) {z : Exp}
+    (hz : z ∈ values o P Q) (hnz : z ≠ 0) (he : z 0 = z 1) :
+    D.s (D.r-1) < D.d := by
+  rcases lt_or_gt_of_ne D.last_ne with h | h
+  · exact h
+  exfalso
+  obtain ⟨ha, hc⟩ := D.cone hu h
+  obtain ⟨n, j, hpos, _, rfl⟩ := hc z hz hnz
+  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul] at he
+  have hxy : xyExp 1 1 0 = xyExp 1 1 1 := by simp
+  rw [hxy] at he
+  exact ha (Nat.mul_left_cancel hpos (Nat.add_right_cancel he))
+
 end Terminal
 
 /-- The nonzero lattice points of a proper image with unit shift all avoid
@@ -142,12 +151,6 @@ theorem full_of_diagonal [CharZero K] (hu : UnitShift (values o P Q)) {z : Exp}
     obtain ⟨_, _, _, _, f, _⟩ := hu
     exact f.nonzero
   obtain ⟨D⟩ := exists_terminal o hj
-  by_contra hn
-  obtain ⟨ha, hc⟩ := D.cone hu hn
-  obtain ⟨n, j, hpos, _, rfl⟩ := hc z hz hnz
-  simp only [Finsupp.add_apply, Finsupp.smul_apply, smul_eq_mul] at he
-  have hxy : xyExp 1 1 0 = xyExp 1 1 1 := by simp
-  rw [hxy] at he
-  exact ha (Nat.mul_left_cancel hpos (Nat.add_right_cancel he))
+  exact D.full_of_small hu (D.small_of_diagonal hu hz hnz he)
 
 end TruthMines.PlaneValueSemigroup

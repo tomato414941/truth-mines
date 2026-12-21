@@ -63,12 +63,15 @@ theorem Terminal.minimum (D : Terminal degLex P Q) (n : ℕ) :
     rw [total_eq, ← he]
     exact degLex_mono (D.triangular hh).2.1
 
+theorem Terminal.blocks_count (D : Terminal degLex P Q) :
+    P.totalDegree = D.g * Finsupp.degree D.a * D.r := by
+  rw [total_eq, D.ray.eq, map_nsmul, smul_eq_mul, ← D.rows.size]
+  ac_rfl
+
 theorem Terminal.degree_jump (D : Terminal degLex P Q) :
     minDegree P Q P.totalDegree + P.totalDegree =
       minDegree P Q (P.totalDegree - 1) + (jacobianBracket P Q).totalDegree + 2 := by
-  have he : P.totalDegree = D.g * Finsupp.degree D.a * D.r := by
-    rw [total_eq, D.ray.eq, map_nsmul, smul_eq_mul, ← D.rows.size]
-    ac_rfl
+  have he := D.blocks_count
   have hp : P.totalDegree ≠ 0 :=
     mt degLex.degree_eq_zero_iff_totalDegree_eq_zero.mpr D.p_ne
   have hk : 0 < D.g * Finsupp.degree D.a :=

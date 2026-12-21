@@ -1,4 +1,5 @@
-import TruthMines.PlaneValueSemigroup.Gap
+import TruthMines.PlaneValueSemigroup.Dependence
+import TruthMines.PlaneValueSemigroup.Measurement
 
 /-!
 # Recovering the leading exponent of the plane Jacobian
@@ -68,6 +69,56 @@ theorem inverse_iff_diagonal (o : MonomialOrder (Fin 2)) {P Q : Plane K}
     intro h
     have := DFunLike.congr_fun h 0
     simp [hn.ne'] at this
+
+/-- The Jacobian degree bounds the minimum at the first input degree from below.
+The estimate applies even to nonmonic competitors of unbounded coefficient degree. -/
+theorem minimum_bound {P Q : Plane K} (h : jacobianBracket P Q ≠ 0) :
+    (jacobianBracket P Q).totalDegree + 1 ≤ minDegree P Q P.totalDegree := by
+  obtain ⟨D⟩ := exists_terminal MonomialOrder.degLex h
+  have := D.prev_bound
+  have := degree_at_first_degree P Q h
+  omega
+
+/-- A proper Keller image leaves a gap above the inverse case. -/
+theorem minimum_gap {P Q : Plane K} (hk : IsPlanarKellerPair P Q)
+    (hn : ¬Function.Surjective (sub P Q)) : 3 ≤ minDegree P Q P.totalDegree := by
+  have hu := (keller_iff_unitShift MonomialOrder.degLex P Q).mp hk
+  obtain ⟨c, hc⟩ := hk
+  have h : jacobianBracket P Q ≠ 0 := by rw [hc]; exact MvPolynomial.C_ne_zero.mpr c.ne_zero
+  obtain ⟨D⟩ := exists_terminal MonomialOrder.degLex h
+  have := D.proper_bound hu (mt (surjective_iff_full MonomialOrder.degLex P Q).mpr hn)
+  have := degree_at_first_degree P Q h
+  omega
+
+/-- A single optimum distinguishes vanishing Jacobian from invertibility.
+No hypothesis on either input or on the Jacobian is needed. -/
+theorem minimum_test (P Q : Plane K) :
+    (minDegree P Q P.totalDegree = 0 ↔ jacobianBracket P Q = 0) ∧
+    (minDegree P Q P.totalDegree = 1 ↔ Function.Surjective (sub P Q)) := by
+  have hz : minDegree P Q P.totalDegree = 0 ↔ jacobianBracket P Q = 0 := by
+    refine ⟨fun he => ?_, zero_minimum⟩
+    by_contra h
+    have := minimum_bound h
+    omega
+  refine ⟨hz, ?_⟩
+  constructor
+  · intro he
+    have h : jacobianBracket P Q ≠ 0 := mt hz.mpr (by omega)
+    have hj := minimum_bound h
+    have hd := MonomialOrder.degLex.degree_eq_zero_iff_totalDegree_eq_zero.mpr
+      (show (jacobianBracket P Q).totalDegree = 0 by omega)
+    have hk : IsPlanarKellerPair P Q :=
+      ⟨Units.mk0 _ (MonomialOrder.degLex.leadingCoeff_ne_zero_iff.mpr h),
+        MonomialOrder.degLex.eq_C_of_degree_eq_zero hd⟩
+    by_contra hn
+    have := minimum_gap hk hn
+    omega
+  · intro hs
+    have hf := (surjective_iff_full MonomialOrder.degLex P Q).mp hs
+    have hu : UnitShift (values MonomialOrder.degLex P Q) := hf.symm ▸ unit_univ
+    obtain ⟨_, _, _, _, f, _⟩ := hu
+    obtain ⟨D⟩ := exists_terminal MonomialOrder.degLex f.nonzero
+    exact D.full_min hf
 
 /-- The plane conjecture is equivalent to a realization problem for initial semigroups. -/
 theorem plane_iff_realization (o : MonomialOrder (Fin 2)) :
