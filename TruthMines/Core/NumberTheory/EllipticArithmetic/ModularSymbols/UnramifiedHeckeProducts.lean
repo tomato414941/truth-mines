@@ -80,10 +80,6 @@ private def pairSigmaEquiv (m n : ℕ) :
   left_inv := by rintro ⟨⟨d,b⟩,⟨e,c⟩⟩; rfl
   right_inv := by rintro ⟨⟨d,e⟩,⟨b,c⟩⟩; rfl
 
-private theorem divisor_pos {m : ℕ} (d : ↥m.divisors) : 0 < d.val := by
-  obtain ⟨hd,hm⟩ := Nat.mem_divisors.mp d.property
-  exact Nat.pos_of_ne_zero (fun h => hm (by simpa [h] using hd))
-
 private theorem div_coprime_divisor (m n : ℕ) (h : Nat.Coprime m n)
     (d : ↥m.divisors) (e : ↥n.divisors) : Nat.Coprime (m/d.val) e.val :=
   (h.coprime_dvd_left ⟨d.val,(Nat.div_mul_cancel (Nat.mem_divisors.mp d.property).1).symm⟩).coprime_dvd_right
@@ -95,7 +91,7 @@ private noncomputable def coprimeHeckeIndexEquiv (m n : ℕ) (h : Nat.Coprime m 
     UnramifiedHeckeIndex m × UnramifiedHeckeIndex n ≃ UnramifiedHeckeIndex (m*n) :=
   (pairSigmaEquiv m n).trans (Equiv.sigmaCongr (divisorProductEquiv m n h)
     (fun d => residueProductEquiv (m/d.1.val) d.1.val d.2.val
-      (divisor_pos d.1) (divisor_pos d.2) (div_coprime_divisor m n h d.1 d.2)))
+      (Nat.pos_of_mem_divisors d.1.property) (Nat.pos_of_mem_divisors d.2.property) (div_coprime_divisor m n h d.1 d.2)))
 
 private theorem coprimeHecke_representative_mul (m n : ℕ) (h : Nat.Coprime m n)
     (i : UnramifiedHeckeIndex m) (j : UnramifiedHeckeIndex n) :
@@ -107,8 +103,8 @@ private theorem coprimeHecke_representative_mul (m n : ℕ) (h : Nat.Coprime m n
   let b := i.2.val
   let c := j.2.val
   let q := coprimeHeckeIndexEquiv m n h (i,j)
-  have hd : 0 < d := divisor_pos i.1
-  have he : 0 < e := divisor_pos j.1
+  have hd : 0 < d := Nat.pos_of_mem_divisors i.1.property
+  have he : 0 < e := Nat.pos_of_mem_divisors j.1.property
   have hva : q.1.val = d*e := rfl
   have hvb : q.2.val = ((m/d)*c+b*e) % (d*e) := rfl
   have hfac : m*n = ((m/d)*(n/e))*(d*e) := calc
@@ -129,20 +125,15 @@ private theorem coprimeHecke_representative_mul (m n : ℕ) (h : Nat.Coprime m n
   exact_mod_cast (hr.symm.trans (by ring))
 
 
-private def productMatAct (n : ℕ) (hn : 0 < n) (i : UnramifiedHeckeIndex n) :
-    Module.End ℤ CuspDegreeZero :=
-  matrixAct (unramifiedHeckeRepresentative n i)
-    (unramifiedHeckeRepresentative_det_ne_zero n hn i)
-
-private theorem cuspQ_productMatAct_mul_coprime (N m n : ℕ) (hm : 0 < m) (hn : 0 < n)
+private theorem cuspQ_unramifiedHeckeRepresentativeAct_mul_coprime (N m n : ℕ) (hm : 0 < m) (hn : 0 < n)
     (h : Nat.Coprime m n) (i : UnramifiedHeckeIndex m) (j : UnramifiedHeckeIndex n)
     (x : CuspDegreeZero) :
-    cuspQ N ((productMatAct m hm i * productMatAct n hn j) x) =
-      cuspQ N (productMatAct (m*n) (mul_pos hm hn) (coprimeHeckeIndexEquiv m n h (i,j)) x) := by
+    cuspQ N ((unramifiedHeckeRepresentativeAct m hm i * unramifiedHeckeRepresentativeAct n hn j) x) =
+      cuspQ N (unramifiedHeckeRepresentativeAct (m*n) (mul_pos hm hn) (coprimeHeckeIndexEquiv m n h (i,j)) x) := by
   let z : ℤ := ((((m/i.1.val)*j.2.val+i.2.val*j.1.val)/(i.1.val*j.1.val) : ℕ) : ℤ)
-  have hmats : productMatAct m hm i * productMatAct n hn j =
-      translAct z * productMatAct (m*n) (mul_pos hm hn) (coprimeHeckeIndexEquiv m n h (i,j)) := by
-    unfold productMatAct translAct
+  have hmats : unramifiedHeckeRepresentativeAct m hm i * unramifiedHeckeRepresentativeAct n hn j =
+      translAct z * unramifiedHeckeRepresentativeAct (m*n) (mul_pos hm hn) (coprimeHeckeIndexEquiv m n h (i,j)) := by
+    unfold unramifiedHeckeRepresentativeAct translAct
     rw [← matrixAct_mul, ← matrixAct_mul]
     exact matrixAct_eq _ _ (coprimeHecke_representative_mul m n h i j)
   rw [hmats]
@@ -163,13 +154,13 @@ theorem weightTwoHecke_mul_of_coprime (N m n : ℕ) (hm : 0 < m) (hn : 0 < n)
   rw [Finset.sum_comm]
   let e := coprimeHeckeIndexEquiv m n hmn
   calc
-    _ = ∑ i, ∑ j, cuspQ N (productMatAct (m*n) (mul_pos hm hn) (e (i,j)) x) :=
+    _ = ∑ i, ∑ j, cuspQ N (unramifiedHeckeRepresentativeAct (m*n) (mul_pos hm hn) (e (i,j)) x) :=
       Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ =>
-        cuspQ_productMatAct_mul_coprime N m n hm hn hmn i j x
+        cuspQ_unramifiedHeckeRepresentativeAct_mul_coprime N m n hm hn hmn i j x
     _ = ∑ q : UnramifiedHeckeIndex m × UnramifiedHeckeIndex n,
-        cuspQ N (productMatAct (m*n) (mul_pos hm hn) (e q) x) :=
-      (Fintype.sum_prod_type (fun q => cuspQ N (productMatAct (m*n) (mul_pos hm hn) (e q) x))).symm
-    _ = _ := Equiv.sum_comp e (fun k => cuspQ N (productMatAct (m*n) (mul_pos hm hn) k x))
+        cuspQ N (unramifiedHeckeRepresentativeAct (m*n) (mul_pos hm hn) (e q) x) :=
+      (Fintype.sum_prod_type (fun q => cuspQ N (unramifiedHeckeRepresentativeAct (m*n) (mul_pos hm hn) (e q) x))).symm
+    _ = _ := Equiv.sum_comp e (fun k => cuspQ N (unramifiedHeckeRepresentativeAct (m*n) (mul_pos hm hn) k x))
 
 end
 
