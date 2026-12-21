@@ -93,11 +93,19 @@ def hankel (e : Entry K) : Matrix (Fin 2) (Fin 3 × Fin 5) K :=
   Matrix.of fun i j => e ⟨j.1.val + i.val + 1, by omega⟩ j.2
 
 /-- `4 × 6` pure weight-space block `kernelBase u e` over `K` obtained from Bhattacharjee–Bhattacharya
-Theorem 41 (`https://www.preprints.org/manuscript/202611.0672`) by diagonal row/column rescaling
-over `K` without adjoining fourth roots of `12 u`: in Theorem 41's normalized parameter
-`κ = (12 u)^(1/4)`, scaling rows by `(κ⁻¹, κ⁻², κ, 1)` and pure columns by
-`(1, κ⁻¹, κ⁻², 12 u κ², 12 u κ, 12 u)` clears all fractional powers of `12 u` while preserving rank
-over any field `K` with `12 u ≠ 0`. -/
+Theorem 41(ii),(iv) (`https://www.preprints.org/manuscript/202611.0672`) by diagonal row/column
+rescaling without adjoining fourth roots to `K`: in Theorem 41, `θ_t^4 = 24 α_σ α_{σ̄}` and
+`ω_t^2 = (u_σ u_{σ̄} / 12) θ_t^4`, so our normalization `w₁^2 = u θ₁^4`, `w₂^2 = v θ₂^4`
+(`TwoPlaceBridge.lean`) corresponds to `u_σ u_{σ̄} = 12 u` at place `1` (`12 v` at place `2`) and
+Theorem 41(iv)'s torus parameter `κ₁^4 = (u_σ u_{σ̄})⁻¹ = (12 u)⁻¹`, `κ₂^4 = (12 v)⁻¹`
+(`κ₁⁻⁴ = 12 u`). Over an algebraic closure `K̄` with chosen `κ₁, κ₂ ∈ K̄ˣ` satisfying
+`κ₁^4 = (12 u)⁻¹` and `κ₂^4 = (12 v)⁻¹`, left-multiplying the rows of Theorem 41's normalized pure
+block `K⁰(κ₁^i κ₂^j e_{ij})` by `diag(κ₁⁻¹, κ₁⁻², κ₁, 1)` and right-multiplying its `6` columns by
+`diag(1, κ₁⁻¹, κ₁⁻², κ₁⁻², κ₁⁻³, κ₁⁻⁴)` yields `kernelBase u e` with entries in `K` (and
+right-multiplying the top and bottom `12` mixed Hankel columns `(j₁, j₂)` of `diag(H̃, H̃)` by
+`κ₁^{-j₁} κ₂^{-(j₂+1)}` and `κ₁^{-(j₁+2)} κ₂^{-(j₂+1)}` yields `kernelMatrix u e`); since
+invertible diagonal scaling over `K̄` and field extension `K ↪ K̄` preserve matrix rank,
+`rk_K (kernelMatrix u e) = R₁ - 4` holds over any field `K` with `12 u ≠ 0` and `12 v ≠ 0`. -/
 def kernelBase (u : K) (e : Entry K) : Matrix (Fin 4) (Fin 6) K :=
   !![ e 1 0, e 2 0, -e 3 0, 0, -6 * u, 0
     ; e 2 0, e 3 0, -e 4 0, -12 * u, 0, 0
@@ -127,19 +135,22 @@ open Classical in
 Hochschild contraction rank `hochschildContractionRank2 (quarticCMCharacter u v e)` whenever
 `u ≠ 0` and `v ≠ 0` in characteristic zero.
 
-In Bhattacharjee–Bhattacharya Theorem 41, the `15` general contraction-rank strata in `[80, 112]`
-are written as `64 + 16 μ + 4(ρ₁ + ρ₂) + R₁ + R₂`, where `64` counts the cross-place mixed block
-when `μ = 0` (`80` when `μ = 1`) and each local place rank decomposes as `R₁ = 4 + rk K₁`,
-`R₂ = 4 + rk K₂` (`4` independent pure Weil/polarization contraction directions per place, giving
-`64 + 4 + 4 = 72`; more precisely, `WeightBridge.lean` decomposes `120`-dimensional `HT²` into
-`inter02` of rank `48 + 16 μ`, two diagonal place blocks `diag0`, `diag1` of rank `6` each, and two
-coupled blocks `cross01`, `cross10` of ranks `6 + 2 rk H₁ + rk K₁` and `6 + 2 rk H₂ + rk K₂`,
-totaling `48 + 16 μ + 6 + 6 + 6 + 6 + 4(rk H₁ + rk H₂) + rk K₁ + rk K₂ = 72 + ...`, where each
-copy of `H_i` appears once in a pure cross sub-block of rank `2 rk H_i` and once with multiplicity
-`2` inside `cross`, contributing `4 rk H_i`). For rational characters (`Corollary 16(ii)`),
-the `9` rational numerical values (`10` profiles) are `{80, 88-lin, 88-exp, 94, 95, 96, 104, 110,
-111, 112}`, with `σ`-Hermitian Galois conjugacy `R₁ = R₂` ruling out the asymmetric values
-`95, 111`. -/
+In `WeightBridge.lean` (`hochschildContractionRank2_eq_three_base_blocks`, `finrank_inter02`,
+`finrank_diag0`, `finrank_cross01`), the `120`-dimensional space `⋀² HochschildGen K 8`
+(`64 + 24 + 32 = 120`) decomposes into `10` disjointly supported blocks: four `16`-dimensional
+inter-place blocks (`interCol`) of rank `12 + 4 μ` each (contributing `48 + 16 μ`), two
+`6`-dimensional diagonal blocks per place (`diagCol`) of ranks `3 + rk H₁` (twice) and `3 + rk H₂`
+(twice) (contributing `12 + 2(rk H₁ + rk H₂)`), and one `16`-dimensional coupled block per place
+(`crossCol`) of ranks `6 + 2 rk H₁ + rk K₁` and `6 + 2 rk H₂ + rk K₂` (contributing
+`12 + 2(rk H₁ + rk H₂) + rk K₁ + rk K₂`), summing to
+`72 + 16 μ + 4(rk H₁ + rk H₂) + rk K₁ + rk K₂`. This matches Bhattacharjee–Bhattacharya Theorem 41's
+`15` general contraction-rank values `8 + 16(3 + μ) + 4(1 + ρ₁) + 4(1 + ρ₂) + R₁ + R₂ =
+64 + 16 μ + 4(ρ₁ + ρ₂) + R₁ + R₂` in `[80, 112]` via `ρ_i = rk H_i` and `R_i = 4 + rk K_i`
+(`64 + 4 + 4 = 72`; for a constant polynomial `p`, `μ = ρ₁ = ρ₂ = 0` and `rk K₁ = rk K₂ = 4` give
+the pure Weil rank `72 + 8 = 80`). Under Galois conjugacy `e_{ji} = ι(e_{ij})` (`ρ₁ = ρ₂`),
+`Corollary 16(ii)` restricts `r(ch E)` to the `9` candidate ranks
+`{80, 88, 94, 95, 96, 104, 110, 111, 112}` (with `R₁ = R₂` when `v = σ(u)` via `map_block` also
+excluding `95` and `111`). -/
 def contractionNumber (u v : K) (e : Entry K) : ℕ :=
   72 + (if hasMix e then 16 else 0) +
     4 * ((hankel e).rank + (hankel e.transpose).rank) +

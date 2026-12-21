@@ -17,22 +17,28 @@ Hochschild–Kostant–Rosenberg contraction rank `hochschildContractionRank2`:
    that over any characteristic-zero field `K`, for all `u ≠ 0`, `v ≠ 0`, and
    `e : Matrix (Fin 5) (Fin 5) K`, the exterior-algebra degree-2 Hochschild contraction rank
    `hochschildContractionRank2 (quarticCMCharacter u v e)` equals the rescaled block-rank sum
-   `contractionNumber u v e = 72 + 16 μ + 4(rk H₁ + rk H₂) + rk K₁ + rk K₂` of
+   `contractionNumber u v e = 72 + 16 μ + 4(rk H₁ + rk H₂) + rk K₁ + rk K₂` matching
    Bhattacharjee–Bhattacharya, *Secant Objects for Weil Classes on Abelian Varieties*
-   (`https://www.preprints.org/manuscript/202611.0672`, Theorem 41, where the `15` general strata
-   `64 + 16 μ + 4(ρ₁ + ρ₂) + R₁ + R₂` satisfy `R_i = 4 + rk K_i`, and `Corollary 16(ii)` singles
-   out the `9` rational numerical values / `10` profiles
-   `{80, 88-lin, 88-exp, 94, 95, 96, 104, 110, 111, 112}`).
+   (`https://www.preprints.org/manuscript/202611.0672`, Theorem 41, where the `15` general values
+   `64 + 16 μ + 4(ρ₁ + ρ₂) + R₁ + R₂` satisfy `ρ_i = rk H_i` and `R_i = 4 + rk K_i`, and
+   `Corollary 16(ii)` restricts Galois-conjugate polynomial parts `e_{ji} = ι(e_{ij})` to the `9`
+   candidate ranks `{80, 88, 94, 95, 96, 104, 110, 111, 112}`).
 2. `quartic_cm_lci_forces_hochschild_rank_112`: Headline exterior-algebra classification theorem —
    over any characteristic-zero field `K` with ring equivalence `σ : K ≃+* K`, parameter `u : K`
    satisfying `∀ x : K, x ^ 2 + u ≠ 0`, and `σ`-Hermitian `5 × 5` matrix `e`, if a Chern series
    `c : ℕ → DolbeaultCohomology K 8` satisfying Newton's recursion
-   `IsChernSeriesThrough K 6 (quarticCMCharDeg u (σ u) e) c` obeys the codimension-two
-   regular-immersion Hankel identities `HasChernMinor c 3 3`, `HasChernMinor c 3 4`, and
-   `e 1 0 = 0 → HasChernMinor c 4 4`, then
-   `hochschildContractionRank2 (quarticCMCharacter u (σ u) e) = 112`, eliminating all sub-maximal
-   contraction strata unconditionally without assuming the semiregularity equality
-   `dim Ext² = r(γ)` used in Bhattacharjee–Bhattacharya Proposition 37.
+   `IsChernSeriesThrough K 6 (quarticCMCharDeg u (σ u) e) c` (taken through degree `6` to align with
+   `HasChernMinor c 3 5` in the witness below; in characteristic zero `c 6` is uniquely determined
+   by Newton's recursion from degrees `≤ 5`) obeys the codimension-two regular-immersion Hankel
+   identities `HasChernMinor c 3 3`, `HasChernMinor c 3 4`, and `e 1 0 = 0 → HasChernMinor c 4 4`,
+   then `hochschildContractionRank2 (quarticCMCharacter u (σ u) e) = 112`. Whereas
+   Bhattacharjee–Bhattacharya Proposition 37 proves via Weil tori that characters in the corner span
+   `span{θ₁^i θ₂^j : i, j ∈ {0, 4}}` (including the constant rank-`80`, corner rank-`88`, and corner
+   rank-`104` shapes) have non-injective semiregularity map and strict inequality
+   `dim Ext²(E, E) > r(ch E)` — and only restricts rank `88` to separated linear or exponential
+   shapes under the additional equality hypothesis `dim Ext²(E, E) = r(ch E) = 88` —
+   `quartic_cm_lci_forces_hochschild_rank_112` eliminates all sub-`112` contraction ranks directly
+   at the level of `r(γ)` without assuming `dim Ext² = r(γ)`.
 3. `qSqrt6_quartic_cm_lci_rank_112_witness`: Explicit algebraic sharpness and non-vacuity witness
    over the concrete quadratic field `QSqrt6` (`ℚ(√6)`) with Galois involution `qSqrt6Conj`,
    `qSqrt6ParamU = 1 / 12`, and `qSqrt6WitnessEntry` (`e 0 0 = 1`), satisfying all hypotheses of
