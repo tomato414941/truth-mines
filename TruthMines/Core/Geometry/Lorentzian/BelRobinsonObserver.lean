@@ -9,6 +9,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import Mathlib.LinearAlgebra.Multilinear.Basis
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 
 /-!
 # Bel–Robinson observer energy in dimension four
@@ -534,5 +535,222 @@ theorem observer_energy (g : LorentzianMetric I M) (hdim : Module.finrank ℝ E 
       linarith
 
 end BelRobinson
+
+namespace NontrivialWeyl
+
+open ObserverFrame BelRobinson TraceContraction
+open scoped BigOperators
+
+section Algebra
+
+variable {V : Type*} [AddCommGroup V] [Module ℝ V]
+
+private noncomputable def monomial (a b c d : Module.Dual ℝ V) : CovariantFour V :=
+  (MultilinearMap.mkPiAlgebra ℝ (Fin 4) ℝ).compLinearMap ![a, b, c, d]
+
+private theorem eval_monomial (a b c d : Module.Dual ℝ V) (u v w z : V) :
+    (monomial a b c d).eval u v w z = a u * b v * c w * d z := by
+  simp [monomial, CovariantFour.eval, MultilinearMap.compLinearMap_apply,
+    MultilinearMap.mkPiAlgebra_apply, Fin.prod_univ_four]
+
+private noncomputable def exteriorSquareTensor (a b : Module.Dual ℝ V) : CovariantFour V :=
+  monomial a b a b - monomial a b b a - monomial b a a b + monomial b a b a
+
+private theorem eval_sub (W U : CovariantFour V) (u v w z : V) :
+    (W - U).eval u v w z = W.eval u v w z - U.eval u v w z := rfl
+
+private theorem exterior_eval (a b : Module.Dual ℝ V) (u v w z : V) :
+    (exteriorSquareTensor a b).eval u v w z =
+      (a u * b v - b u * a v) * (a w * b z - b w * a z) := by
+  change (exteriorSquareTensor a b) ![u, v, w, z] = _
+  have hm (a b c d : Module.Dual ℝ V) :
+      (monomial a b c d) ![u, v, w, z] = a u * b v * c w * d z :=
+    eval_monomial a b c d u v w z
+  simp only [exteriorSquareTensor, add_apply, sub_apply, hm]
+  ring
+
+variable [FiniteDimensional ℝ V]
+
+private noncomputable def covectorPair (raise : Module.Dual ℝ V → V) (a b : Module.Dual ℝ V) : ℝ :=
+  traceContraction raise fun u v ↦ a u * b v
+
+private theorem trace_sub (raise : Module.Dual ℝ V → V) (F G : V → V → ℝ) :
+    traceContraction raise (fun a b ↦ F a b - G a b) =
+      traceContraction raise F - traceContraction raise G := by
+  simp [traceContraction, Finset.sum_sub_distrib]
+
+private theorem trace_exterior (raise : Module.Dual ℝ V → V) (a b : Module.Dual ℝ V) (u v : V) :
+    traceContraction raise (fun i j ↦ (exteriorSquareTensor a b).eval i u j v) =
+      b u * b v * covectorPair raise a a - b u * a v * covectorPair raise a b -
+        a u * b v * covectorPair raise b a + a u * a v * covectorPair raise b b := by
+  simp only [exterior_eval, covectorPair, traceContraction, Finset.mul_sum,
+    ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+  apply Finset.sum_congr rfl
+  intro i _
+  ring
+
+end Algebra
+
+section ActualFiber
+
+variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+variable [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+variable [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+variable {x : M}
+local notation "V" => TangentSpace I x
+
+/-- A nonzero test tensor: the difference of two decomposable squares with a common
+null covector and transverse orthonormal spacelike covectors. -/
+private theorem weyl_exists (g : LorentzianMetric I M) (hdim : Module.finrank ℝ E = 4)
+    (t : V) (ht : g.form x t t = -1) :
+    ∃ W : CovariantFour V, IsWeylAt g (x := x) W ∧ W ≠ 0 := by
+  classical
+  obtain ⟨b, _, hf⟩ := observer_basis_signed g hdim ht
+  let R : Module.Dual ℝ V →ₗ[ℝ] V := (g.toPseudoRiemannianMetric.musical x).symm.toLinearMap
+  have hR (i : Fin 4) : R (b.coord i) = weight i • b i := metric_raise_coord g b hf i
+  have pair_eval (a c : Module.Dual ℝ V) :
+      covectorPair R a c = ∑ i, weight i * a (b i) * c (b i) := by
+    rw [covectorPair, trace_contraction_product b R a c]
+    simp_rw [hR, map_smul, smul_eq_mul]
+    exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  let a : Module.Dual ℝ V := b.coord 0 + b.coord 1
+  let p := b.coord 2
+  let q := b.coord 3
+  have haa : covectorPair R a a = 0 := by
+    norm_num [pair_eval, a, weight, Fin.sum_univ_four, Module.Basis.coord_apply, Finsupp.single_apply]
+  have hap : covectorPair R a p = 0 := by
+    norm_num [pair_eval, a, p, weight, Fin.sum_univ_four, Module.Basis.coord_apply, Finsupp.single_apply]
+  have hpa : covectorPair R p a = 0 := by
+    norm_num [pair_eval, a, p, weight, Fin.sum_univ_four, Module.Basis.coord_apply, Finsupp.single_apply]
+  have haq : covectorPair R a q = 0 := by
+    norm_num [pair_eval, a, q, weight, Fin.sum_univ_four, Module.Basis.coord_apply, Finsupp.single_apply]
+  have hqa : covectorPair R q a = 0 := by
+    norm_num [pair_eval, a, q, weight, Fin.sum_univ_four, Module.Basis.coord_apply, Finsupp.single_apply]
+  have hpp : covectorPair R p p = 1 := by
+    norm_num [pair_eval, p, weight, Fin.sum_univ_four, Module.Basis.coord_apply, Finsupp.single_apply]
+  have hqq : covectorPair R q q = 1 := by
+    norm_num [pair_eval, q, weight, Fin.sum_univ_four, Module.Basis.coord_apply, Finsupp.single_apply]
+  let W := exteriorSquareTensor a p - exteriorSquareTensor a q
+  refine ⟨W, ⟨?_, ?_, ?_, ?_⟩, ?_⟩
+  · intro u v w z
+    simp only [W, eval_sub, exterior_eval]
+    ring
+  · intro u v w z
+    simp only [W, eval_sub, exterior_eval]
+    ring
+  · intro u v w z
+    simp only [W, eval_sub, exterior_eval]
+    ring
+  · intro u v
+    change traceContraction R (fun i j ↦ W.eval i u j v) = 0
+    simp [W, eval_sub, trace_sub, trace_exterior, haa, hap, hpa, haq, hqa, hpp, hqq]
+  · have hvalue : W.eval (b 0) (b 2) (b 0) (b 2) = 1 := by
+      norm_num [W, eval_sub, exterior_eval, a, p, q, Module.Basis.coord_apply, Finsupp.single_apply]
+    intro h0
+    rw [h0] at hvalue
+    simp [CovariantFour.eval] at hvalue
+
+end ActualFiber
+
+end NontrivialWeyl
+
+open Bundle FiberBundle
+open scoped BigOperators ContDiff Manifold
+
+namespace MinkowskiWitness
+
+private abbrev Spacetime (n : ℕ) := ℝ × (Fin n → ℝ)
+
+private def lorentzPair {n : ℕ} (v w : Spacetime n) : ℝ :=
+  -v.1 * w.1 + ∑ i, v.2 i * w.2 i
+
+private noncomputable def flatMetricTensor (n : ℕ) :
+    Spacetime n →L[ℝ] Spacetime n →L[ℝ] ℝ :=
+  (LinearMap.mk₂ ℝ lorentzPair
+    (fun x y z ↦ by simp [lorentzPair, add_mul, Finset.sum_add_distrib]; ring)
+    (fun c x y ↦ by
+      change -(c * x.1) * y.1 + ∑ i, (c * x.2 i) * y.2 i =
+        c * (-x.1 * y.1 + ∑ i, x.2 i * y.2 i)
+      rw [mul_add, Finset.mul_sum]
+      congr 1
+      · ring
+      · exact Finset.sum_congr rfl fun i _ ↦ by ring)
+    (fun x y z ↦ by simp [lorentzPair, mul_add, Finset.sum_add_distrib]; ring)
+    (fun c x y ↦ by
+      change -x.1 * (c * y.1) + ∑ i, x.2 i * (c * y.2 i) =
+        c * (-x.1 * y.1 + ∑ i, x.2 i * y.2 i)
+      rw [mul_add, Finset.mul_sum]
+      congr 1
+      · ring
+      · exact Finset.sum_congr rfl fun i _ ↦ by ring)).toContinuousBilinearMap
+
+private noncomputable def metricTensorAt (n : ℕ) (x : Spacetime n) :
+    TangentSpace 𝓘(ℝ, Spacetime n) x →L[ℝ] TangentSpace 𝓘(ℝ, Spacetime n) x →L[ℝ] ℝ :=
+  flatMetricTensor n
+
+private theorem metricTensorAt_eval (n : ℕ) (x : Spacetime n)
+    (u v : TangentSpace 𝓘(ℝ, Spacetime n) x) :
+    metricTensorAt n x u v = lorentzPair u v := rfl
+
+private noncomputable def flatMetric (n : ℕ) :
+    LorentzianMetric 𝓘(ℝ, Spacetime n) (Spacetime n) where
+  form := metricTensorAt n
+  smooth_form := by
+    intro x
+    rw [contMDiffAt_section]
+    convert (contMDiffAt_const (c := flatMetricTensor n)) using 1
+    funext y
+    apply ContinuousLinearMap.ext
+    intro u
+    apply ContinuousLinearMap.ext
+    intro v
+    simp [ContinuousLinearMap.inCoordinates, hom_trivializationAt_apply, metricTensorAt]
+    rfl
+  symmetric := by
+    intro x u v
+    simp only [metricTensorAt_eval]
+    simp [lorentzPair, mul_comm]
+  nondegenerate := by
+    intro x u v h
+    have he (w : Spacetime n) : lorentzPair u w = lorentzPair v w := DFunLike.congr_fun h w
+    apply Prod.ext
+    · have ht := he (1, 0)
+      simp [lorentzPair] at ht
+      exact ht
+    · funext i
+      classical
+      have hs := he (0, Pi.single i 1)
+      simpa [lorentzPair, Pi.single_apply, mul_ite] using hs
+  index_one := by
+    intro x
+    refine ⟨(1, 0), ?_, ?_⟩
+    · change lorentzPair ((1, 0) : Spacetime n) (1, 0) = -1
+      simp [lorentzPair]
+    · intro v h0 hv
+      change lorentzPair ((1, 0) : Spacetime n) v = 0 at h0
+      have hz : v.1 = 0 := by simpa [lorentzPair] using h0
+      classical
+      have he : ∃ i, v.2 i ≠ 0 := by
+        by_contra! hf
+        exact hv (Prod.ext hz (funext hf))
+      obtain ⟨i, hi⟩ := he
+      change 0 < lorentzPair v v
+      simp [lorentzPair, hz]
+      exact Finset.sum_pos' (fun j _ ↦ mul_self_nonneg _) ⟨i, Finset.mem_univ _, mul_self_pos.mpr hi⟩
+
+/-- The smooth four-dimensional Minkowski metric has a tangent fibre at the origin supporting
+nonzero algebraic Weyl tensors. The test tensor is not the curvature of the flat metric. -/
+example :
+    ∃ W : CovariantFour (TangentSpace 𝓘(ℝ, Spacetime 3) (0 : Spacetime 3)),
+      IsWeylAt (flatMetric 3) (x := (0 : Spacetime 3)) W ∧ W ≠ 0 := by
+  have hdim : Module.finrank ℝ (Spacetime 3) = 4 := by
+    norm_num [Spacetime, Module.finrank_prod, Module.finrank_fin_fun]
+  let t : TangentSpace 𝓘(ℝ, Spacetime 3) (0 : Spacetime 3) := (1, 0)
+  have ht : (flatMetric 3).form 0 t t = -1 := by
+    change lorentzPair ((1, 0) : Spacetime 3) (1, 0) = -1
+    simp [lorentzPair]
+  exact NontrivialWeyl.weyl_exists (flatMetric 3) hdim t ht
+
+end MinkowskiWitness
 
 end TruthMines.Core.Geometry.Lorentzian
