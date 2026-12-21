@@ -155,3 +155,24 @@ change the term in the coinvariants. Thus each determinant-$mn$
 representative contributes once on the actual integral module.
 
 See [Stein, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34).
+
+### Full unramified multiplication
+
+[UnramifiedHeckeAlgebra.lean](UnramifiedHeckeAlgebra.lean) proves
+the product law on the integral weight-two symbols for all positive
+indices prime to the level:
+$$
+T_mT_n=\sum_{d\mid \gcd(m,n)}d\,T_{mn/d^2}.
+$$
+In particular, these endomorphisms commute, without inverting any
+integer or removing torsion. The same-prime calculation is an induction
+using the established prime-power recurrence. The general calculation
+decomposes $mn$ into coprime prime-power blocks and factors the divisor
+sum across those blocks using the established coprime product law.
+
+The modular-form version is [Voight, *Quaternion Algebras*,
+Proposition 40.5.10](https://link.springer.com/chapter/10.1007/978-3-030-56694-4_40);
+the relevant modular-symbol operators and local relations are in
+[Stein, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34).
+This is a classical Foundation result on the existing symbol module,
+not a claim about newforms, ramified operators, or modularity.
