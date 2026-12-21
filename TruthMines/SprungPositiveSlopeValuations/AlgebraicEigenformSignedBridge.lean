@@ -4,35 +4,37 @@ public import TruthMines.SprungChromaticConjectures.CuspFormSignedExistence
 public import TruthMines.SprungPositiveSlopeValuations.CriticalSlopeFiniteInvariant
 
 /-!
-# Algebraic-Integer Hecke Eigenform Period Lifting, Positive-Slope Rigid-Analytic `Log_{α,β}`
-  Equivalence, and Cyclotomic Valuation Bridge on `CuspForm (Gamma0 N) 2`
+# Algebraic-Integer Hecke Eigenform Period Lifting, All-Units Tame-Character Projection,
+  and Closed-Form Cyclotomic Valuation Bridge on `CuspForm (Gamma0 N) 2`
 
 Bridges Mathlib's weight-2 cusp form space `CuspForm (CongruenceSubgroup.Gamma0 N) 2` with
-arbitrary algebraic-integer Hecke `T_p`-eigenvalue `a_p : ℂ` (`IsIntegral ℤ a_p`) and arbitrary
-fractional positive slope `0 < v_p(ι a_p) < ∞` (`ι a_p ≠ 0`, `‖ι a_p‖ < 1`) directly to the
-compact-coefficient uniform cyclotomic valuation engine and the critical-slope finite invariant
-`(First D k, offset D k)` (`0 sorry`):
+arbitrary algebraic-integer Hecke `T_p`-eigenvalue `a_p : ℂ` (`IsIntegral ℤ a_p`), arbitrary
+tame Dirichlet character `η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ`, and arbitrary finite positive
+slope `0 < v_p(ι a_p) < ∞` (`ι a_p ≠ 0`, `‖ι a_p‖ < 1`) directly to the closed-form asymptotic
+cyclotomic valuation theorem `ClosedFormAsymptoticValuation.closedForm_valuation_of_isCompact_coeffs`
+(`0 sorry`):
 
-1. **`PositiveSlopeRecoveryAndCubic`**: Extends Sprung's integral reciprocal-system recovery,
-   uniqueness, simultaneous nonvanishing, and 4-jet `ℂ_[p]`-linear independence from integer
-   `p`-divisible traces `(p : O p) ∣ a` to **all** positive-slope elements `a : O p` with
-   `0 < ‖inc p a‖ < 1` via upper-triangularization along the Frobenius roots of `Y^2 - a Y + p = 0`
-   in `ℂ_[p]`.
+1. **`PositiveSlopeRecovery`**: Extends integral reciprocal-system recovery and bounded-interpolant
+   uniqueness from `p`-divisible integer traces `(p : O p) ∣ a` to **all** positive-slope elements
+   `a : O p` with `‖inc p a‖ < 1` via upper-triangularization along the Frobenius roots of
+   `Y^2 - a Y + p = 0` in `ℂ_[p]`.
 2. **`CompactAlgebraicIntegerLift`**: Constructs for any `IsIntegral ℤ a_p` and `ι : ℂ →+* ℂ_[p]`
-   a compact `ℤ_[p]`-subring `R_sub ⊆ O p` containing `ι(ℤ[a_p])`, decomposes the finite-rank
-   `Γ₀(N)` modular-symbol `ℤ`-span over `ℚ(a_p)` with cleared denominators in `ℤ[a_p]`, lifts each
-   coordinate distribution via `SignedReciprocity.lift_exists` over `R_sub⟦X⟧`, and proves that all
-   coefficients of the resulting unique bounded signed pair `V ∈ ℂ_[p]⟦X⟧²` lie in a compact
-   period subset `Λ_per ⊂ ℂ_[p]`.
-3. **`PositiveSlopeRigidSprungLog`**: Extends Sprung's `2 × 2` rigid-analytic logarithm matrix
-   `Log_{α,β}(1 + X)` on `OpenUnitDiscSeries ℂ_[p]` to all positive slopes `‖a‖ < 1` using
-   divided-difference norm bounds `‖(A_const⁻¹)^n‖ ≤ p · ρ^n` (`1 ≤ ρ < p`), and proves the
-   two-way (`↔`) primitive-root evaluation equivalence with `InterpolationPos`.
-4. **`StepMatrixToCuspSignedBridge` & `AlgebraicEigenformPositiveSlope`**: Identifies
-   `(CuspSigned.product p a V (n + 1)).1` at every primitive `p^{n+1}`-th root `z = ι(e(u / p^{n+1}))`
-   with `UniformValuation.P a 1 z n (-V.1) (-V.2)`, combining `valuation_of_isCompact_coeffs`,
-   `FiniteInvariant.all_slopes`, `FiniteInvariant.tower_independence`, and
-   `FrickeForms.primitive_nonvanishing` directly on `f : CuspForm (CongruenceSubgroup.Gamma0 N) 2`.
+   a compact `ℤ_[p]`-subring `R_sub ⊆ O p` containing `ι(ℤ[a_p])`, decomposes any finite-rank
+   `ℤ`-spanned `T_p`-distribution table over `ℚ(a_p)` with cleared denominators in `ℤ[a_p]`, lifts
+   each coordinate distribution via `SignedReciprocity.lift_exists` over `R_sub⟦X⟧`, and proves
+   that all coefficients of the unique bounded signed pair `V ∈ ℂ_[p]⟦X⟧²` lie in a compact period
+   subset `Λ_per ⊂ ℂ_[p]`.
+3. **`StepMatrixToCuspSignedBridge`**: Identifies `(CuspSigned.product p a V (n + 1)).1` at every
+   primitive `p^{n+1}`-th root `z = ι(e(u / p^{n+1}))` with
+   `UniformValuation.P a 1 z n (coeff · (-V.1)) (coeff · (-V.2))`.
+4. **`AlgebraicEigenformPositiveSlope`**: Establishes for **every** prime `p ≥ 2` the multiplicative
+   tame section `tameSection p n : (ZMod (p ^ canonicalC p))ˣ →* (ZMod (p ^ (canonicalC p + n)))ˣ`
+   and all-units bijection `tameCoordEquiv p n`, defines the tame-projected modular-symbol table
+   `tameCuspTable p N f w η` and multiplicative Dirichlet character `fullTwistChar p η m u_idx`
+   summing over **all** units `(ZMod (p ^ (canonicalC p + m)))ˣ` (Sprung 2017, Example 2.9 &
+   Theorem 8.5), proves its finite `ℤ`-span and `T_p` distribution relation, discharges the
+   nonzero-twist premise unconditionally for `p ∈ {2, 3}`, and connects directly to
+   `closedFormPairVal` on `(coeff · V.1, coeff · V.2)`.
 -/
 
 @[expose] public section
@@ -51,9 +53,9 @@ open TruthMines.SprungChromaticConjectures.BoundedKernel
 open TruthMines.SprungChromaticConjectures.PeriodLift
 open TruthMines.SprungChromaticConjectures.CuspSigned
 
-/-! ## Section 1: Positive-Slope Recovery, Uniqueness, Nonvanishing, and 4-Jet Linear Independence -/
+/-! ## Section 1: Positive-Slope Recovery and Uniqueness -/
 
-namespace PositiveSlopeRecoveryAndCubic
+namespace PositiveSlopeRecovery
 
 variable {p : ℕ} [Fact p.Prime]
 
@@ -198,10 +200,10 @@ lemma recover_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1)
 lemma charZero_O (p : ℕ) [Fact p.Prime] : CharZero (O p) :=
   ⟨fun m n hm ↦ Nat.cast_injective (R := ℂ_[p]) (by simpa using congrArg (inc p) hm)⟩
 
-lemma system_jet_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1)
+lemma constantCoeff_eq_one_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1)
     {u : (O p)⟦X⟧} {w : (O p)⟦X⟧ × (O p)⟦X⟧}
     (h : System p a u w) (hb : vals w ≠ 0) :
-    constantCoeff u = 1 ∧ jet (p : O p) a (coeff 1 u) 1 w = 0 := by
+    constantCoeff u = 1 := by
   have hz := recover_of_norm_lt_one ha_lt
     (fun n ↦ (1 - constantCoeff u) • vals (walk p a w n))
     (by
@@ -212,24 +214,7 @@ lemma system_jet_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1)
       · simp [base])
     (fun _ ↦ both_low h)
   rw [walk] at hz
-  have hu := (sub_eq_zero.mp ((smul_eq_zero.mp hz).resolve_right hb)).symm
-  refine ⟨hu, ?_⟩
-  have hj := recover_of_norm_lt_one ha_lt
-    (fun n ↦ jet (p : O p) a (coeff 1 u) ((p : O p) ^ n) (walk p a w n))
-    (jet_step p a (coeff 1 u) w) (fun _ ↦ jet_div h hu)
-  rwa [pow_zero, walk] at hj
-
-theorem both_signed_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1) (ha0 : a ≠ 0)
-    {u f g : (O p)⟦X⟧} (h : System p a u (f, g)) (hn : f ≠ 0 ∨ g ≠ 0) :
-    f ≠ 0 ∧ g ≠ 0 := by
-  have _ : CharZero (O p) := charZero_O p
-  have hp : (p : O p) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  obtain ⟨r, b, c, rfl, rfl, hv, hs⟩ := strip hp h hn
-  have hh := starts hp ha0 (by norm_num) hv (system_jet_of_norm_lt_one ha_lt hs hv).2
-  have hb := ne_zero_of_coeff_zero_or_one_ne_zero hh.1
-  have hc := ne_zero_of_coeff_zero_or_one_ne_zero hh.2
-  have hx := pow_ne_zero r (PowerSeries.X_ne_zero (R := O p))
-  exact ⟨mul_ne_zero hx hb, mul_ne_zero hx hc⟩
+  exact (sub_eq_zero.mp ((smul_eq_zero.mp hz).resolve_right hb)).symm
 
 theorem homogeneous_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1) {V : Pair p}
     (h : ∀ m, ∀ z : ℂ_[p], ∀ hz : IsPrimitiveRoot z (p ^ (m + 1)),
@@ -247,8 +232,8 @@ theorem homogeneous_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1) {V : Pa
     by_contra! e
     exact hw (Prod.ext e.1 e.2)
   have hp : (p : O p) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  obtain ⟨r, b, c, _, _, hv, hs⟩ := strip hp hS hn
-  have he := (system_jet_of_norm_lt_one ha_lt hs hv).1
+  obtain ⟨_, _, _, _, _, hv, hs⟩ := strip hp hS hn
+  have he := constantCoeff_eq_one_of_norm_lt_one ha_lt hs hv
   simp at he
 
 theorem injection_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1) {V U : Pair p}
@@ -260,295 +245,7 @@ theorem injection_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1) {V U : Pa
   intro m z hz
   rw [BoundedKernel.row_sub, map_sub, h m z hz, sub_self]
 
-theorem nonzero_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1) (ha0 : a ≠ 0)
-    {u : (O p)⟦X⟧} {V : Pair p} (h : Reflection p a u V)
-    (hn : ∀ j, ∃ k, BoundedKernel.row p a V (j + 2 * k) ≠ 0) :
-    V.1 ≠ 0 ∧ V.2 ≠ 0 := by
-  obtain ⟨f, g⟩ := V
-  have hv : f ≠ 0 ∨ g ≠ 0 := by
-    obtain ⟨k, hk⟩ := hn 0
-    by_contra! hz
-    apply hk
-    rw [hz.1, hz.2]
-    have ht (i : ℕ) : walk p a (0, 0) i = 0 := by
-      induction i with
-      | zero => rfl
-      | succ i ih => simp [walk, ih]
-    simp only [BoundedKernel.row, ht, Prod.snd_zero, neg_zero]
-  exact both_signed_of_norm_lt_one ha_lt ha0 (reflect_system h) hv
-
-open SignedReciprocity.Cubic in
-lemma ell_O_ne_zero {a : O p} (ha_lt : ‖inc p a‖ < 1) :
-    ell (p : O p) a ≠ 0 := by
-  intro h0
-  have hC : inc p (ell (p : O p) a) = 0 := by rw [h0, map_zero]
-  have hp_lt : ‖(p : ℂ_[p])‖ < 1 := norm_p_lt_one p
-  let q : ℂ_[p] := p
-  let a' : ℂ_[p] := inc p a
-  have hexp : inc p (ell (p : O p) a) =
-      (1 + (q ^ 2 + q)) * (1 + (2 * q ^ 3 + q ^ 6 - a' ^ 2 * q ^ 2)) := by
-    simp only [ell, map_mul, map_add, map_sub, map_pow, map_one, map_natCast]
-    dsimp [q, a']
-    ring
-  rw [hexp] at hC
-  have h1_lt : ‖q ^ 2 + q‖ < ‖(1 : ℂ_[p])‖ := by
-    rw [norm_one]
-    refine (IsUltrametricDist.norm_add_le_max _ _).trans_lt (max_lt ?_ hp_lt)
-    rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hp_lt (by decide)
-  have hf1_ne : 1 + (q ^ 2 + q) ≠ 0 := by
-    intro hz
-    have hnorm := RootValues.dominant h1_lt
-    rw [add_comm, hz, norm_zero, norm_one] at hnorm
-    exact zero_ne_one hnorm
-  have h2_lt : ‖2 * q ^ 3 + q ^ 6 - a' ^ 2 * q ^ 2‖ < ‖(1 : ℂ_[p])‖ := by
-    rw [norm_one, sub_eq_add_neg]
-    refine (IsUltrametricDist.norm_add_le_max _ _).trans_lt (max_lt ?_ ?_)
-    · refine (IsUltrametricDist.norm_add_le_max _ _).trans_lt (max_lt ?_ ?_)
-      · rw [norm_mul, norm_pow]
-        have h2_le : ‖(2 : ℂ_[p])‖ ≤ 1 := norm_natCast_le_one_ultra (K := ℂ_[p]) 2
-        calc ‖(2 : ℂ_[p])‖ * ‖q‖ ^ 3 ≤ 1 * ‖q‖ ^ 3 :=
-              mul_le_mul_of_nonneg_right h2_le (by positivity)
-          _ < 1 := by rw [one_mul]; exact pow_lt_one₀ (norm_nonneg q) hp_lt (by decide)
-      · rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg q) hp_lt (by decide)
-    · rw [norm_neg, norm_mul, norm_pow, norm_pow]
-      have ha2 : ‖a'‖ ^ 2 ≤ 1 := pow_le_one₀ (norm_nonneg a') ha_lt.le
-      calc ‖a'‖ ^ 2 * ‖q‖ ^ 2 ≤ 1 * ‖q‖ ^ 2 :=
-            mul_le_mul_of_nonneg_right ha2 (by positivity)
-        _ < 1 := by rw [one_mul]; exact pow_lt_one₀ (norm_nonneg q) hp_lt (by decide)
-  have hf2_ne : 1 + (2 * q ^ 3 + q ^ 6 - a' ^ 2 * q ^ 2) ≠ 0 := by
-    intro hz
-    have hnorm := RootValues.dominant h2_lt
-    rw [add_comm, hz, norm_zero, norm_one] at hnorm
-    exact zero_ne_one hnorm
-  exact mul_ne_zero hf1_ne hf2_ne hC
-
-open SignedReciprocity.Cubic in
-lemma defect_O_ne_zero {a : O p} (ha_lt : ‖inc p a‖ < 1) :
-    defect (p : O p) a ≠ 0 := by
-  intro h0
-  have hC : inc p (defect (p : O p) a) = 0 := by rw [h0, map_zero]
-  have hp : p.Prime := Fact.out
-  have hp_lt : ‖(p : ℂ_[p])‖ < 1 := norm_p_lt_one p
-  have hval : inc p (defect (p : O p) a) = defect (p : ℂ_[p]) (inc p a) := by
-    simp [defect, l, m, map_ofNat]
-  rw [hval] at hC
-  by_cases hp2 : p = 2
-  · subst hp2
-    let a' : ℂ_[2] := inc 2 a
-    have hC2 : defect (2 : ℂ_[2]) a' = 0 := by simpa [a'] using hC
-    have hid : defect (2 : ℂ_[2]) a' =
-        (2 : ℂ_[2]) * ((-1 : ℂ_[2]) + ((2 : ℂ_[2]) * (-940 + 969 * a' ^ 2 - 28 * a' ^ 4))) := by
-      unfold defect l m; ring
-    rw [hid] at hC2
-    have h2_ne : (2 : ℂ_[2]) ≠ 0 := Nat.cast_ne_zero.mpr (by decide)
-    have hunit0 : (-1 : ℂ_[2]) + ((2 : ℂ_[2]) * (-940 + 969 * a' ^ 2 - 28 * a' ^ 4)) = 0 :=
-      (mul_eq_zero.mp hC2).resolve_left h2_ne
-    have ha'_lt : ‖a'‖ < 1 := ha_lt
-    have hrem_le : ‖(-940 : ℂ_[2]) + 969 * a' ^ 2 - 28 * a' ^ 4‖ ≤ 1 := by
-      rw [sub_eq_add_neg]
-      refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
-      · refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
-        · exact norm_intCast_le_one_ultra (K := ℂ_[2]) (-940)
-        · rw [norm_mul, norm_pow]
-          exact (mul_le_of_le_one_left (by positivity)
-            (norm_natCast_le_one_ultra (K := ℂ_[2]) 969)).trans
-            (pow_le_one₀ (norm_nonneg a') ha'_lt.le)
-      · rw [norm_neg, norm_mul, norm_pow]
-        exact (mul_le_of_le_one_left (by positivity)
-          (norm_natCast_le_one_ultra (K := ℂ_[2]) 28)).trans
-          (pow_le_one₀ (norm_nonneg a') ha'_lt.le)
-    have hlt : ‖(2 : ℂ_[2]) * (-940 + 969 * a' ^ 2 - 28 * a' ^ 4)‖ < ‖(-1 : ℂ_[2])‖ := by
-      rw [norm_neg, norm_one, norm_mul]
-      calc ‖(2 : ℂ_[2])‖ * ‖(-940 : ℂ_[2]) + 969 * a' ^ 2 - 28 * a' ^ 4‖
-          ≤ ‖(2 : ℂ_[2])‖ * 1 := mul_le_mul_of_nonneg_left hrem_le (norm_nonneg _)
-        _ < 1 := by rw [mul_one]; simpa using hp_lt
-    have hdom := RootValues.dominant hlt
-    rw [add_comm, hunit0, norm_zero, norm_neg, norm_one] at hdom
-    exact zero_ne_one hdom
-  · have hp_odd : ¬ 2 ∣ p := fun hd ↦
-      hp2 (((Nat.dvd_prime hp).mp hd).resolve_left (by decide)).symm
-    have h2_norm_one : ‖(2 : ℂ_[p])‖ = 1 := by
-      apply le_antisymm (norm_natCast_le_one_ultra (K := ℂ_[p]) 2)
-      have hnot_even : ¬ Even p := by rwa [even_iff_two_dvd]
-      obtain ⟨k, hk⟩ : ∃ k : ℕ, p = 2 * k + 1 := Nat.not_even_iff_odd.mp hnot_even
-      have h1 : (1 : ℂ_[p]) = (p : ℂ_[p]) - (2 : ℂ_[p]) * (k : ℂ_[p]) := by
-        have hp_eq : (p : ℂ_[p]) = 2 * (k : ℂ_[p]) + 1 := by exact_mod_cast hk
-        linear_combination -hp_eq
-      have hle : (1 : ℝ) ≤ max ‖(p : ℂ_[p])‖ (‖(2 : ℂ_[p])‖ * ‖(k : ℂ_[p])‖) := by
-        calc (1 : ℝ) = ‖(1 : ℂ_[p])‖ := norm_one.symm
-          _ = ‖(p : ℂ_[p]) + -((2 : ℂ_[p]) * (k : ℂ_[p]))‖ := by rw [h1, sub_eq_add_neg]
-          _ ≤ max ‖(p : ℂ_[p])‖ ‖-((2 : ℂ_[p]) * (k : ℂ_[p]))‖ :=
-              IsUltrametricDist.norm_add_le_max _ _
-          _ = max ‖(p : ℂ_[p])‖ (‖(2 : ℂ_[p])‖ * ‖(k : ℂ_[p])‖) := by rw [norm_neg, norm_mul]
-      rcases max_choice ‖(p : ℂ_[p])‖ (‖(2 : ℂ_[p])‖ * ‖(k : ℂ_[p])‖) with hm | hm
-      · rw [hm] at hle; linarith
-      · rw [hm] at hle
-        calc (1 : ℝ) ≤ ‖(2 : ℂ_[p])‖ * ‖(k : ℂ_[p])‖ := hle
-          _ ≤ ‖(2 : ℂ_[p])‖ * 1 :=
-              mul_le_mul_of_nonneg_left (norm_natCast_le_one_ultra (K := ℂ_[p]) k) (norm_nonneg _)
-          _ = ‖(2 : ℂ_[p])‖ := mul_one _
-    let qO : O p := (p : O p)
-    let l1O : O p := a ^ 2 * (qO ^ 3 + qO ^ 2 + qO) - qO ^ 5 + qO ^ 4 - 3 * qO ^ 3 - qO - 1
-    let m1O : O p :=
-      a ^ 2 * (qO ^ 4 + qO ^ 3 + qO ^ 2) - qO ^ 6 + qO ^ 5 - 2 * qO ^ 4 + qO ^ 3 - qO ^ 2 + 2 * qO - 2
-    let PO : O p :=
-      a ^ 2 * (l qO a) ^ 2 - qO * l qO a * m qO a + (m qO a) ^ 2 +
-        (1 - a ^ 2) * (-m1O + 2 * l1O + qO * l1O * m1O)
-    have hdef_O : defect qO a = (-2 : O p) + (2 * a ^ 2 + qO * PO) := by
-      have hl_O : l qO a = -1 + qO * l1O := by unfold l l1O; ring
-      have hm_O : m qO a = 2 + qO * m1O := by unfold m m1O; ring
-      dsimp [PO]; unfold defect; rw [hl_O, hm_O]; ring
-    have hdef_C := congrArg (inc p) hdef_O
-    have hinc_def : inc p (defect qO a) = defect (p : ℂ_[p]) (inc p a) := by
-      simp [defect, l, m, qO, map_ofNat]
-    rw [hinc_def] at hdef_C
-    simp only [map_add, map_neg, map_ofNat, map_mul, map_pow, map_natCast, qO] at hdef_C
-    rw [hdef_C] at hC
-    have hlt : ‖(2 : ℂ_[p]) * (inc p a) ^ 2 + (p : ℂ_[p]) * inc p PO‖ < ‖(-2 : ℂ_[p])‖ := by
-      rw [norm_neg, h2_norm_one]
-      refine (IsUltrametricDist.norm_add_le_max _ _).trans_lt (max_lt ?_ ?_)
-      · rw [norm_mul, h2_norm_one, one_mul, norm_pow]
-        exact pow_lt_one₀ (norm_nonneg _) ha_lt (by decide)
-      · rw [norm_mul]
-        calc ‖(p : ℂ_[p])‖ * ‖inc p PO‖
-            ≤ ‖(p : ℂ_[p])‖ * 1 := mul_le_mul_of_nonneg_left (inc_bound PO) (norm_nonneg _)
-          _ < 1 := by rw [mul_one]; exact hp_lt
-    have hdom := RootValues.dominant hlt
-    rw [add_comm, hC, norm_zero, norm_neg, h2_norm_one] at hdom
-    exact zero_ne_one hdom
-
-open SignedReciprocity.Cubic in
-lemma clear_proj_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1)
-    (f : J (O p) → O p) (hf : ∀ x : J (O p), ∀ d : O p, con d ∣ x → d ∣ f x)
-    (u : ℕ → J (O p) × J (O p))
-    (hu : ∀ n, proj f (u (n + 1)) = base (p : O p) a (proj f (u n)))
-    (hd : ∀ n, Both (con ((p : O p) ^ n)) (u n)) (n : ℕ) :
-    f (u n).1 = 0 ∧ f (u n).2 = 0 := by
-  have he : ∀ k, proj f (u k) = 0 := by
-    intro k
-    induction k with
-    | zero =>
-        exact recover_of_norm_lt_one ha_lt (fun i ↦ proj f (u i)) hu
-          (fun i ↦ ⟨hf _ _ (hd i).1, hf _ _ (hd i).2⟩)
-    | succ k ih => simp [hu, ih, base]
-  exact ⟨congrArg Prod.fst (he n), congrArg Prod.snd (he n)⟩
-
-open SignedReciprocity.Cubic in
-lemma recover_four_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1)
-    (u : ℕ → J (O p) × J (O p))
-    (hu : ∀ n, u (n + 1) = base (Cubic.factor (p : O p) ((p : O p) ^ n)) (con a) (u n))
-    (hd : ∀ n, Both (con ((p : O p) ^ n)) (u n)) : u 0 = 0 := by
-  have hb := clear_proj_of_norm_lt_one ha_lt J.b (fun x q h ↦ (con_dvd q x h).1) u (by
-    intro n; rw [hu]
-    simp only [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, Cubic.factor]) hd
-  have hd' := clear_proj_of_norm_lt_one ha_lt J.d (fun x q h ↦ (con_dvd q x h).2.1) u (by
-    intro n; rw [hu]
-    simp [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, Cubic.factor, (hb n).2]) hd
-  have he := clear_proj_of_norm_lt_one ha_lt J.e (fun x q h ↦ (con_dvd q x h).2.2.1) u (by
-    intro n; rw [hu]
-    simp [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, Cubic.factor, (hb n).2, (hd' n).2]) hd
-  have hh := clear_proj_of_norm_lt_one ha_lt J.h (fun x q h ↦ (con_dvd q x h).2.2.2) u (by
-    intro n; rw [hu]
-    simp [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, Cubic.factor, (hb n).2, (hd' n).2,
-      (he n).2]) hd
-  exact Prod.ext (J.ext (hb 0).1 (hd' 0).1 (he 0).1 (hh 0).1)
-    (J.ext (hb 0).2 (hd' 0).2 (he 0).2 (hh 0).2)
-
-open SignedReciprocity.Cubic in
-lemma transfer_wedge_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1)
-    {u : (O p)⟦X⟧} {w : (O p)⟦X⟧ × (O p)⟦X⟧}
-    (hw : System p a u w) (hv : vals w ≠ 0) (x y : O p)
-    (h : X ^ 4 ∣ C x * w.2 - C y * w.1) :
-    obstruction (p : O p) a x y = 0 := by
-  let vec n := mix (p : O p) a ((p : O p) ^ n) (left p a w n) (right p a u w n)
-  have hm0 := recover_four_of_norm_lt_one ha_lt vec (by
-    intro n; simp only [vec, pow_succ, left_step, right_step, mix_step])
-    (fun n ↦ mix_dvd _ _ _ _ _ (match_dvd (show Match p a u w w from hw) n))
-  have hm : mix (p : O p) a 1 (take w.1, take w.2) (take (u * rev w.1), take (u * rev w.2)) = 0 := by
-    simpa only [vec, pow_zero, left, right, walk] using hm0
-  have hr := take_four h
-  rw [map_sub, map_mul, map_mul, take_C, take_C] at hr
-  have hh : X ^ 4 ∣ rev (C x * w.2 - C y * w.1) := by
-    apply dvd_trans _ (map_dvd rev h)
-    rw [map_pow, revX, mul_pow]
-    exact dvd_mul_right _ _
-  have hs := take_four (dvd_mul_of_dvd_right hh u)
-  rw [map_sub, map_mul rev, map_mul rev, revC, revC, mul_sub,
-    mul_left_comm u, mul_left_comm u, map_sub, map_mul take (C x), map_mul take (C y),
-    take_C, take_C] at hs
-  have ho := wedge_id (con x) (con y) (con (scale (p : O p) a))
-    (take w.1) (take w.2) (take (u * rev w.1)) (take (u * rev w.2))
-    (v11 (p : O p) a 1) (v12 (p : O p) a 1) (v21 (p : O p) a 1) (v22 (p : O p) a 1)
-    (congrArg Prod.fst hm) (congrArg Prod.snd hm) hr hs
-  have hu := (system_jet_of_norm_lt_one ha_lt hw hv).1
-  by_cases hb : constantCoeff w.1 = 0
-  · refine J.cancel ?_ ho.2
-    change constantCoeff (u * rev w.2) ≠ 0
-    rw [map_mul, hu, one_mul, (rev_low _).1]
-    exact fun he ↦ hv (Prod.ext hb he)
-  · refine J.cancel ?_ ho.1
-    change constantCoeff (u * rev w.1) ≠ 0
-    rwa [map_mul, hu, one_mul, (rev_low _).1]
-
-open SignedReciprocity.Cubic in
-/-- 4-jet `RankTwo` `ℂ_[p]`-linear independence over `O p` for **all** positive slopes
-`0 < ‖inc p a‖ < 1`. -/
-theorem four_of_norm_lt_one {a : O p} (ha_lt : ‖inc p a‖ < 1) (ha' : a ≠ 0)
-    {u : (O p)⟦X⟧} {w : Pair p}
-    (h : System p a u w) (hn : w.1 ≠ 0 ∨ w.2 ≠ 0) : ∃ r, RankTwo w r := by
-  have _ : CharZero (O p) := charZero_O p
-  obtain ⟨f, g⟩ := w
-  have hp_prime : p.Prime := Fact.out
-  have hp : (p : O p) ≠ 0 := Nat.cast_ne_zero.mpr hp_prime.ne_zero
-  have hp2_1 : (p : O p) ^ 2 - 1 ≠ 0 := by
-    intro h0
-    have h1 : (p : O p) ^ 2 = 1 := sub_eq_zero.mp h0
-    have hnat : p ^ 2 = 1 := by exact_mod_cast h1
-    have := hp_prime.two_le
-    nlinarith
-  have hell : ell (p : O p) a ≠ 0 := ell_O_ne_zero ha_lt
-  have hdef : defect (p : O p) a ≠ 0 := defect_O_ne_zero ha_lt
-  obtain ⟨r, b, c, rfl, rfl, hv, hs⟩ := strip hp h hn
-  have hsep_rank : ∃ j : ℕ, j ≤ 3 ∧
-      constantCoeff b * coeff j c ≠ constantCoeff c * coeff j b := by
-    by_contra! hh
-    apply hv
-    have he : X ^ 4 ∣ C (constantCoeff b) * c - C (constantCoeff c) * b := by
-      apply X_pow_dvd_iff.mpr
-      intro i hi
-      rw [map_sub, coeff_C_mul, coeff_C_mul, hh i (by omega), sub_self]
-    have hobs := transfer_wedge_of_norm_lt_one ha_lt hs hv (constantCoeff b) (constantCoeff c) he
-    have h₁ := congrArg J.d hobs
-    rw [obstruction_one] at h₁
-    have hfirst : Cubic.first (p : O p) a (constantCoeff b) (constantCoeff c) = 0 :=
-      (mul_eq_zero.mp h₁).resolve_left (mul_ne_zero (by norm_num) hell)
-    have hy0 : constantCoeff c = 0 := by
-      by_contra hy
-      have h₃ := congrArg J.h hobs
-      rw [obstruction_three, hfirst, mul_zero, zero_add] at h₃
-      have hlast : last (p : O p) a (constantCoeff b) (constantCoeff c) = 0 :=
-        (mul_eq_zero.mp ((mul_eq_zero.mp h₃).resolve_left (by norm_num))).resolve_left
-          (mul_ne_zero (mul_ne_zero hp hp2_1) hy)
-      have hk := first_last (p : O p) a (constantCoeff b) (constantCoeff c)
-      rw [hfirst, hlast, mul_zero, mul_zero, zero_sub, neg_eq_zero] at hk
-      exact mul_ne_zero (mul_ne_zero (mul_ne_zero ha' hp) (pow_ne_zero 2 hy)) hdef hk
-    have hx0 : constantCoeff b = 0 := by
-      rw [hy0] at hfirst
-      have hx2 : a * constantCoeff b ^ 2 = 0 := by simpa [Cubic.first] using hfirst
-      have hsq0 : constantCoeff b * constantCoeff b = 0 := by
-        rw [← sq]
-        exact (mul_eq_zero.mp hx2).resolve_left ha'
-      exact mul_self_eq_zero.mp hsq0
-    exact Prod.ext hx0 hy0
-  obtain ⟨j, hj, he⟩ := hsep_rank
-  refine ⟨r, j, hj, ?_⟩
-  have hc (x : (O p)⟦X⟧) : coeff r (X ^ r * x) = constantCoeff x := by
-    simpa using coeff_X_pow_mul x r 0
-  dsimp only
-  rw [add_comm r j, hc, hc, coeff_X_pow_mul, coeff_X_pow_mul]
-  exact he
-
-end PositiveSlopeRecoveryAndCubic
+end PositiveSlopeRecovery
 
 /-! ## Section 2: Compact Algebraic-Integer Subring in `ℂ_[p]` and Denominator-Cleared Period Lifting -/
 
@@ -973,7 +670,7 @@ lemma iff_dataPos {F : Table p ℂ} {ι : ℂ →+* ℂ_[p]} {d : ℂ_[p]} {a : 
 theorem dataPos_unique {F : Table p ℂ} {ι : ℂ →+* ℂ_[p]} {d : ℂ_[p]} {a : O p}
     (ha_lt : ‖inc p a‖ < 1) {V U : Pair p}
     (hV : DataPos F ι d a V) (hU : DataPos F ι d a U) : V = U := by
-  apply PositiveSlopeRecoveryAndCubic.injection_of_norm_lt_one ha_lt
+  apply PositiveSlopeRecovery.injection_of_norm_lt_one ha_lt
   intro n z hz
   obtain ⟨u_idx, hu', rfl⟩ := as_character ι hz
   exact (hV n u_idx hu').trans (hU n u_idx hu').symm
@@ -1158,29 +855,16 @@ theorem lift_table_algebraic {S : Set ℂ} (hS : S.Finite) {F : Table p ℂ}
 
 end CompactAlgebraicIntegerLift
 
-/-! ## Section 3: Positive-Slope Rigid-Analytic `Log_{α,β}(1 + X)` on `OpenUnitDiscSeries ℂ_[p]` -/
+/-! ## Section 3: Exact Step-Matrix Evaluation Identity Between `CuspSigned.product` and
+  `UniformValuation.P` -/
 
-namespace PositiveSlopeRigidSprungLog
+namespace StepMatrixToCuspSignedBridge
 
-/-- Uncompleted basis-change matrix `Ỹ(a) = [[0, 1], [-1, -a]]` for arbitrary `a : ℂ_[p]`,
-matching `sprungYtilde` (`[w.1, w.2] * Ỹ(a) = [-w.2, w.1 - a w.2]`). -/
-def sprungYtildePos {p : ℕ} [Fact p.Prime] (a : ℂ_[p]) : Matrix (Fin 2) (Fin 2) ℂ_[p] :=
+variable {p : ℕ} [Fact p.Prime]
+
+/-- Uncompleted basis-change matrix `Ỹ(a) = [[0, 1], [-1, -a]]` for arbitrary `a : ℂ_[p]`. -/
+def sprungYtildePos (a : ℂ_[p]) : Matrix (Fin 2) (Fin 2) ℂ_[p] :=
   !![0, 1; -1, -a]
-
-/-- Constant limit step matrix `A_const(p, a) = [[a, p], [-1, 0]]` for arbitrary `a : ℂ_[p]`. -/
-def sprungConstMatrixPos (p : ℕ) [Fact p.Prime] (a : ℂ_[p]) : Matrix (Fin 2) (Fin 2) ℂ_[p] :=
-  !![a, (p : ℂ_[p]); -1, 0]
-
-/-- Inverse `A_const(p, a)⁻¹ = p⁻¹ [[0, -p], [1, a]]` for arbitrary `a : ℂ_[p]`. -/
-def sprungConstMatrixInvPos (p : ℕ) [Fact p.Prime] (a : ℂ_[p]) : Matrix (Fin 2) (Fin 2) ℂ_[p] :=
-  (p : ℂ_[p])⁻¹ • !![(0 : ℂ_[p]), -(p : ℂ_[p]); 1, a]
-
-lemma sprungConstMatrixPos_mul_inv (p : ℕ) [Fact p.Prime] (a : ℂ_[p]) :
-    sprungConstMatrixPos p a * sprungConstMatrixInvPos p a = 1 := by
-  have hp_ne : (p : ℂ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [sprungConstMatrixPos, sprungConstMatrixInvPos, Matrix.mul_apply, Fin.sum_univ_two, hp_ne]
 
 /-- Step matrix `A_{i+1}(X) = [[a, Φ_{i+1}(1 + X)], [-1, 0]] ∈ M₂(OpenUnitDiscSeries ℂ_[p])`. -/
 def sprungStepDiscPos (p : ℕ) [Fact p.Prime] (a : ℂ_[p]) (i : ℕ) :
@@ -1192,404 +876,6 @@ def sprungHnDiscPos (p : ℕ) [Fact p.Prime] (a : ℂ_[p]) :
     ℕ → Matrix (Fin 2) (Fin 2) (OpenUnitDiscSeries ℂ_[p])
   | 0 => (sprungYtildePos a).map discC
   | n + 1 => sprungHnDiscPos p a n * sprungStepDiscPos p a n
-
-/-- Normalized finite approximation `H_n(X) A_const(p, a)^{-n} ∈ M₂(OpenUnitDiscSeries ℂ_[p])`. -/
-def sprungH0ApproxPos (p : ℕ) [Fact p.Prime] (a : ℂ_[p]) (n : ℕ) :
-    Matrix (Fin 2) (Fin 2) (OpenUnitDiscSeries ℂ_[p]) :=
-  sprungHnDiscPos p a n * ((sprungConstMatrixInvPos p a) ^ n).map discC
-
-variable {p : ℕ} [Fact p.Prime]
-
-lemma discNorm_sprungStepDiscPos_le_one {a : ℂ_[p]} (ha_le : ‖a‖ ≤ 1) (i : ℕ)
-    {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (i₁ i₂ : Fin 2) :
-    discNorm (sprungStepDiscPos p a i i₁ i₂) r ≤ 1 := by
-  fin_cases i₁ <;> fin_cases i₂
-  · change discNorm (discC a) r ≤ 1
-    rw [discNorm_C _ hr0 hr1]; exact ha_le
-  · exact discNorm_sprungPhiDisc_le_one p i hr0 hr1
-  · change discNorm (-1 : OpenUnitDiscSeries ℂ_[p]) r ≤ 1
-    rw [discNorm_neg, discNorm_one hr0 hr1]
-  · change discNorm (0 : OpenUnitDiscSeries ℂ_[p]) r ≤ 1
-    rw [discNorm_zero]; exact zero_le_one
-
-lemma discNorm_sprungHnDiscPos_le_one {a : ℂ_[p]} (ha_le : ‖a‖ ≤ 1) (n : ℕ)
-    {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) (i₁ i₂ : Fin 2) :
-    discNorm (sprungHnDiscPos p a n i₁ i₂) r ≤ 1 := by
-  induction n generalizing i₁ i₂ with
-  | zero =>
-      fin_cases i₁ <;> fin_cases i₂ <;>
-        simp [sprungHnDiscPos, sprungYtildePos, discNorm_C _ hr0 hr1, ha_le]
-  | succ n ih =>
-      change discNorm (∑ k : Fin 2, sprungHnDiscPos p a n i₁ k * sprungStepDiscPos p a n k i₂) r ≤ 1
-      refine discNorm_sum_le _ _ hr0 hr1 zero_le_one fun k _ ↦ ?_
-      rw [discNorm_mul _ _ hr0 hr1]
-      calc discNorm (sprungHnDiscPos p a n i₁ k) r * discNorm (sprungStepDiscPos p a n k i₂) r
-          ≤ 1 * 1 := mul_le_mul (ih i₁ k) (discNorm_sprungStepDiscPos_le_one ha_le n hr0 hr1 k i₂)
-              (discNorm_nonneg _ hr0 hr1) zero_le_one
-        _ = 1 := one_mul 1
-
-private def divDiffSeq (ξ η : ℂ_[p]) : ℕ → ℂ_[p]
-  | 0 => 0
-  | n + 1 => ∑ j ∈ Finset.range (n + 1), ξ ^ j * η ^ (n - j)
-
-/-- Ultrametric divided-difference bound `‖(A_const(p, a)⁻¹)^n‖ ≤ p · ρ^n` with `1 ≤ ρ < p`
-for every positive-slope `a : ℂ_[p]` (`‖a‖ < 1`), valid whether or not the Frobenius roots are
-distinct. -/
-lemma exists_norm_sprungConstMatrixInvPos_pow_le {a : ℂ_[p]} (ha_lt : ‖a‖ < 1) :
-    ∃ ρ : ℝ, 1 ≤ ρ ∧ ρ < (p : ℝ) ∧
-      ∀ (n : ℕ) (i j : Fin 2), ‖(sprungConstMatrixInvPos p a ^ n) i j‖ ≤ (p : ℝ) * ρ ^ n := by
-  have hp : p.Prime := Fact.out
-  have hp_pos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp.pos
-  have hp_ge1 : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast hp.pos
-  have hp_ne : (p : ℂ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
-  have hnorm_pinv : ‖(p : ℂ_[p])⁻¹‖ = (p : ℝ) := by
-    rw [norm_inv, padicComplex_norm_p p, inv_inv]
-  obtain ⟨α, β, hsum, hprod, hα_ne, hβ_ne, hα_lt, hβ_lt⟩ :=
-    PositiveSlopeRecoveryAndCubic.exists_frobenius_roots_lt_one (p := p) ha_lt
-  let ξ : ℂ_[p] := α⁻¹
-  let η : ℂ_[p] := β⁻¹
-  have hξ_norm : ‖ξ‖ = (p : ℝ) * ‖β‖ := by
-    dsimp [ξ]
-    have hα_pos : (0 : ℝ) < ‖α‖ := norm_pos_iff.mpr hα_ne
-    have h1 : ‖α‖ * ‖β‖ = (p : ℝ)⁻¹ := by rw [← norm_mul, hprod, padicComplex_norm_p p]
-    rw [norm_inv]
-    apply mul_left_cancel₀ hα_pos.ne'
-    rw [mul_inv_cancel₀ hα_pos.ne']
-    calc (1 : ℝ) = (p : ℝ) * (p : ℝ)⁻¹ := (mul_inv_cancel₀ hp_pos.ne').symm
-      _ = (p : ℝ) * (‖α‖ * ‖β‖) := by rw [← h1]
-      _ = ‖α‖ * ((p : ℝ) * ‖β‖) := by ring
-  have hη_norm : ‖η‖ = (p : ℝ) * ‖α‖ := by
-    dsimp [η]
-    have hβ_pos : (0 : ℝ) < ‖β‖ := norm_pos_iff.mpr hβ_ne
-    have h1 : ‖α‖ * ‖β‖ = (p : ℝ)⁻¹ := by rw [← norm_mul, hprod, padicComplex_norm_p p]
-    rw [norm_inv]
-    apply mul_left_cancel₀ hβ_pos.ne'
-    rw [mul_inv_cancel₀ hβ_pos.ne']
-    calc (1 : ℝ) = (p : ℝ) * (p : ℝ)⁻¹ := (mul_inv_cancel₀ hp_pos.ne').symm
-      _ = (p : ℝ) * (‖α‖ * ‖β‖) := by rw [← h1]
-      _ = ‖β‖ * ((p : ℝ) * ‖α‖) := by ring
-  let ρ : ℝ := max ‖ξ‖ ‖η‖
-  have hρ_lt_p : ρ < (p : ℝ) := by
-    refine max_lt ?_ ?_
-    · rw [hξ_norm]; calc (p : ℝ) * ‖β‖ < (p : ℝ) * 1 := mul_lt_mul_of_pos_left hβ_lt hp_pos
-        _ = (p : ℝ) := mul_one _
-    · rw [hη_norm]; calc (p : ℝ) * ‖α‖ < (p : ℝ) * 1 := mul_lt_mul_of_pos_left hα_lt hp_pos
-        _ = (p : ℝ) := mul_one _
-  have hρ_ge1 : 1 ≤ ρ := by
-    by_contra! hlt1
-    have hξ_lt1 : ‖ξ‖ < 1 := (le_max_left _ _).trans_lt hlt1
-    have hη_lt1 : ‖η‖ < 1 := (le_max_right _ _).trans_lt hlt1
-    have hmul : ‖ξ‖ * ‖η‖ < 1 := by nlinarith [norm_nonneg ξ, norm_nonneg η]
-    have hprod_inv : ξ * η = (p : ℂ_[p])⁻¹ := by
-      dsimp [ξ, η]; rw [← mul_inv, hprod]
-    have hnorm_prod : ‖ξ‖ * ‖η‖ = (p : ℝ) := by rw [← norm_mul, hprod_inv, hnorm_pinv]
-    linarith
-  have hξ_sum : ξ + η = (p : ℂ_[p])⁻¹ * a := by
-    dsimp [ξ, η]; rw [← hprod, ← hsum]; field_simp [hα_ne, hβ_ne]; ring
-  have hξ_prod : ξ * η = (p : ℂ_[p])⁻¹ := by
-    dsimp [ξ, η]; rw [← mul_inv, hprod]
-  let X_mat := sprungConstMatrixInvPos p a
-  have hCH : X_mat ^ 2 = (ξ + η) • X_mat - (ξ * η) • (1 : Matrix (Fin 2) (Fin 2) ℂ_[p]) := by
-    rw [hξ_sum, hξ_prod, sq]
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      (simp [X_mat, sprungConstMatrixInvPos, Matrix.mul_apply, Fin.sum_univ_two];
-       try (field_simp [hp_ne]; ring))
-  let d_seq := divDiffSeq ξ η
-  let c_seq : ℕ → ℂ_[p] := fun n ↦ match n with
-    | 0 => 1
-    | m + 1 => -(ξ * η) * d_seq m
-  have hd_rec : ∀ n : ℕ, c_seq n + (ξ + η) * d_seq n = d_seq (n + 1) := by
-    intro n
-    cases n with
-    | zero => simp [c_seq, d_seq, divDiffSeq]
-    | succ m =>
-        change -(ξ * η) * d_seq m + (ξ + η) * (∑ j ∈ Finset.range (m + 1), ξ ^ j * η ^ (m - j)) =
-          ∑ j ∈ Finset.range (m + 2), ξ ^ j * η ^ (m + 1 - j)
-        have h1 : ξ * (∑ j ∈ Finset.range (m + 1), ξ ^ j * η ^ (m - j)) =
-            ∑ j ∈ Finset.range (m + 1), ξ ^ (j + 1) * η ^ (m + 1 - (j + 1)) := by
-          rw [Finset.mul_sum]
-          refine Finset.sum_congr rfl fun j _ ↦ ?_
-          rw [Nat.succ_sub_succ_eq_sub, ← mul_assoc, ← pow_succ']
-        have h2 : η * (∑ j ∈ Finset.range (m + 1), ξ ^ j * η ^ (m - j)) =
-            η ^ (m + 1) + ξ * η * d_seq m := by
-          rw [Finset.mul_sum, Finset.sum_range_succ']
-          simp only [pow_zero, one_mul, Nat.sub_zero]
-          have h3 : (∑ k ∈ Finset.range m, η * (ξ ^ (k + 1) * η ^ (m - (k + 1)))) =
-              ξ * η * d_seq m := by
-            cases m with
-            | zero => simp [d_seq, divDiffSeq]
-            | succ r =>
-                dsimp [d_seq, divDiffSeq]
-                rw [Finset.mul_sum]
-                refine Finset.sum_congr rfl fun k _ ↦ ?_
-                rw [Nat.succ_sub_succ_eq_sub, pow_succ']
-                ring
-          rw [h3, ← pow_succ', add_comm]
-        have h4 : ∑ j ∈ Finset.range (m + 2), ξ ^ j * η ^ (m + 1 - j) =
-            (∑ j ∈ Finset.range (m + 1), ξ ^ (j + 1) * η ^ (m + 1 - (j + 1))) + η ^ (m + 1) := by
-          rw [Finset.sum_range_succ']
-          simp
-        rw [add_mul, h1, h2, h4]
-        ring
-  have hpow_rep : ∀ n : ℕ,
-      X_mat ^ n = c_seq n • (1 : Matrix (Fin 2) (Fin 2) ℂ_[p]) + d_seq n • X_mat := by
-    intro n
-    induction n with
-    | zero => simp [c_seq, d_seq, divDiffSeq]
-    | succ n ih =>
-        rw [pow_succ, ih, Matrix.add_mul, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul,
-          ← sq, hCH, smul_sub, smul_smul, smul_smul, ← hd_rec n]
-        ext i j
-        simp [c_seq]
-        ring
-  have hd_norm : ∀ n : ℕ, ‖d_seq n‖ ≤ ρ ^ n := by
-    intro n
-    cases n with
-    | zero => simp [d_seq, divDiffSeq]
-    | succ m =>
-        dsimp [d_seq, divDiffSeq]
-        have hρ_pos : 0 ≤ ρ ^ (m + 1) := pow_nonneg (zero_le_one.trans hρ_ge1) _
-        refine IsUltrametricDist.norm_sum_le_of_forall_le_of_nonneg hρ_pos fun j hj ↦ ?_
-        rw [Finset.mem_range] at hj
-        rw [norm_mul, norm_pow, norm_pow]
-        calc ‖ξ‖ ^ j * ‖η‖ ^ (m - j)
-            ≤ ρ ^ j * ρ ^ (m - j) :=
-              mul_le_mul (pow_le_pow_left₀ (norm_nonneg _) (le_max_left _ _) j)
-                (pow_le_pow_left₀ (norm_nonneg _) (le_max_right _ _) (m - j))
-                (by positivity) (pow_nonneg (zero_le_one.trans hρ_ge1) j)
-          _ = ρ ^ m := by rw [← pow_add, Nat.add_sub_of_le (by omega)]
-          _ ≤ ρ ^ (m + 1) := pow_le_pow_right₀ hρ_ge1 (Nat.le_succ m)
-  have hc_norm : ∀ n : ℕ, ‖c_seq n‖ ≤ (p : ℝ) * ρ ^ n := by
-    intro n
-    cases n with
-    | zero =>
-        dsimp [c_seq]
-        rw [norm_one, pow_zero, mul_one]
-        exact hp_ge1
-    | succ m =>
-        dsimp [c_seq]
-        rw [norm_mul, norm_neg, hξ_prod, hnorm_pinv]
-        exact mul_le_mul_of_nonneg_left
-          ((hd_norm m).trans (pow_le_pow_right₀ hρ_ge1 (Nat.le_succ m))) hp_pos.le
-  have hX_norm : ∀ i j : Fin 2, ‖X_mat i j‖ ≤ (p : ℝ) := by
-    intro i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [Fin.zero_eta, Fin.mk_one, X_mat, sprungConstMatrixInvPos, Matrix.smul_apply,
-        Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_fin_one,
-        smul_eq_mul]
-    · simp [hp_pos.le]
-    · rw [mul_neg, inv_mul_cancel₀ hp_ne, norm_neg, norm_one]; exact hp_ge1
-    · rw [mul_one, hnorm_pinv]
-    · rw [norm_mul, hnorm_pinv]; exact mul_le_of_le_one_right hp_pos.le ha_lt.le
-  refine ⟨ρ, hρ_ge1, hρ_lt_p, fun n i j ↦ ?_⟩
-  rw [hpow_rep n]
-  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
-  · rw [norm_mul]
-    have h1_le : ‖(1 : Matrix (Fin 2) (Fin 2) ℂ_[p]) i j‖ ≤ 1 := by
-      fin_cases i <;> fin_cases j <;> simp
-    calc ‖c_seq n‖ * ‖(1 : Matrix (Fin 2) (Fin 2) ℂ_[p]) i j‖
-        ≤ ((p : ℝ) * ρ ^ n) * 1 := mul_le_mul (hc_norm n) h1_le (norm_nonneg _) (by positivity)
-      _ = (p : ℝ) * ρ ^ n := mul_one _
-  · rw [norm_mul]
-    calc ‖d_seq n‖ * ‖X_mat i j‖
-        ≤ ρ ^ n * (p : ℝ) := mul_le_mul (hd_norm n) (hX_norm i j) (norm_nonneg _)
-            (pow_nonneg (zero_le_one.trans hρ_ge1) n)
-      _ = (p : ℝ) * ρ ^ n := mul_comm _ _
-
-/-- **Positive-Slope Sprung Convergence Lemma**:
-for any `a : ℂ_[p]` with `‖a‖ < 1` (all positive slopes `0 < v_p(a) ≤ ∞`), `H_n(X) A_const(p, a)^{-n}`
-has summable `discNorm` increments on every closed subdisc `|z| ≤ r < 1`. -/
-theorem summable_sprungH0ApproxPos_diff {a : ℂ_[p]} (ha_lt : ‖a‖ < 1) (i j : Fin 2)
-    (r : ℝ) (hr0 : 0 < r) (hr1 : r < 1) :
-    Summable fun n : ℕ ↦
-      discNorm (sprungH0ApproxPos p a (n + 1) i j - sprungH0ApproxPos p a n i j) r := by
-  have hp : p.Prime := Fact.out
-  have hp_pos : (0 : ℝ) < (p : ℝ) := by exact_mod_cast hp.pos
-  have hp_inv_pos : (0 : ℝ) < (p : ℝ)⁻¹ := inv_pos.mpr hp_pos
-  have hp_inv_lt : (p : ℝ)⁻¹ < 1 := inv_lt_one_of_one_lt₀ (by exact_mod_cast hp.one_lt)
-  obtain ⟨ρ, hρ_ge1, hρ_lt_p, hA_bound⟩ := exists_norm_sprungConstMatrixInvPos_pow_le (p := p) ha_lt
-  have hdiff_le : ∀ n : ℕ,
-      discNorm (sprungH0ApproxPos p a (n + 1) i j - sprungH0ApproxPos p a n i j) r ≤
-        discNorm (discOmega (K := ℂ_[p]) p n) r * ((p : ℝ) * ρ ^ (n + 1)) := by
-    intro n
-    have hstep_eq :
-        sprungH0ApproxPos p a (n + 1) - sprungH0ApproxPos p a n =
-          sprungHnDiscPos p a n *
-            (sprungStepDiscPos p a n - (sprungConstMatrixPos p a).map discC) *
-            ((sprungConstMatrixInvPos p a) ^ (n + 1)).map discC := by
-      change sprungHnDiscPos p a n * sprungStepDiscPos p a n *
-          ((sprungConstMatrixInvPos p a) ^ (n + 1)).map discC -
-            sprungHnDiscPos p a n * ((sprungConstMatrixInvPos p a) ^ n).map discC = _
-      have hA_inv : (sprungConstMatrixPos p a).map (discC (K := ℂ_[p])) *
-          ((sprungConstMatrixInvPos p a) ^ (n + 1)).map (discC (K := ℂ_[p])) =
-            ((sprungConstMatrixInvPos p a) ^ n).map (discC (K := ℂ_[p])) := by
-        rw [pow_succ', matrix_map_discC_mul, ← Matrix.mul_assoc, ← matrix_map_discC_mul,
-          sprungConstMatrixPos_mul_inv p a]
-        have h1 : (1 : Matrix (Fin 2) (Fin 2) ℂ_[p]).map (discC (K := ℂ_[p])) = 1 := by
-          ext i₁ i₂; fin_cases i₁ <;> fin_cases i₂ <;> simp [discC]
-        rw [h1, Matrix.one_mul]
-      rw [Matrix.mul_sub, Matrix.sub_mul,
-        Matrix.mul_assoc (sprungHnDiscPos p a n) ((sprungConstMatrixPos p a).map discC), hA_inv]
-    have hentry :
-        sprungH0ApproxPos p a (n + 1) i j - sprungH0ApproxPos p a n i j =
-          sprungHnDiscPos p a n i 0 * (sprungPhiDisc p n - discC (p : ℂ_[p])) *
-            discC (((sprungConstMatrixInvPos p a) ^ (n + 1)) 1 j) := by
-      have h1 := congrFun (congrFun hstep_eq i) j
-      rw [Matrix.sub_apply] at h1
-      rw [h1]
-      simp [Matrix.mul_apply, Fin.sum_univ_two, sprungStepDiscPos, sprungConstMatrixPos, discC]
-    rw [hentry, discNorm_mul _ _ hr0 hr1, discNorm_mul _ _ hr0 hr1, discNorm_C _ hr0 hr1]
-    have hH := discNorm_sprungHnDiscPos_le_one (p := p) ha_lt.le n hr0 hr1 i 0
-    have hPhi := discNorm_sprungPhiDisc_sub_p_le (K := ℂ_[p]) p n hr0 hr1
-    have hA := hA_bound (n + 1) 1 j
-    calc discNorm (sprungHnDiscPos p a n i 0) r *
-          discNorm (sprungPhiDisc p n - discC (p : ℂ_[p])) r *
-          ‖(sprungConstMatrixInvPos p a ^ (n + 1)) 1 j‖
-        ≤ (1 * discNorm (discOmega (K := ℂ_[p]) p n) r) * ((p : ℝ) * ρ ^ (n + 1)) := by
-          refine mul_le_mul (mul_le_mul hH hPhi (discNorm_nonneg _ hr0 hr1) zero_le_one) hA
-            (norm_nonneg _) (mul_nonneg zero_le_one (discNorm_nonneg _ hr0 hr1))
-      _ = discNorm (discOmega (K := ℂ_[p]) p n) r * ((p : ℝ) * ρ ^ (n + 1)) := by rw [one_mul]
-  let q := max (p : ℝ)⁻¹ (r ^ (p - 1))
-  have hq0 : 0 ≤ q := le_max_of_le_left hp_inv_pos.le
-  have hq1 : q < 1 := max_lt hp_inv_lt (pow_lt_one₀ hr0.le hr1 (by have := hp.two_le; omega))
-  have hlim0 : Tendsto (fun k : ℕ ↦ q ^ k * r) atTop (nhds 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1).mul_const r
-  obtain ⟨N, hN_lt⟩ := Filter.eventually_atTop.mp
-    (hlim0.eventually (gt_mem_nhds (pow_pos hp_inv_pos 2)))
-  have hN : discNorm (discOmega (K := ℂ_[p]) p N) r ≤ ((p : ℝ)⁻¹) ^ 2 :=
-    (discNorm_discOmega_geometric_le hp (padicComplex_norm_p p) N hr0 hr1).trans (hN_lt N le_rfl).le
-  rw [← summable_nat_add_iff N]
-  let ratio : ℝ := ρ / (p : ℝ)
-  have hratio_nonneg : 0 ≤ ratio := div_nonneg (zero_le_one.trans hρ_ge1) hp_pos.le
-  have hratio_lt1 : ratio < 1 := (div_lt_one hp_pos).mpr hρ_lt_p
-  let C_const : ℝ := ((p : ℝ)⁻¹) ^ 2 * (p : ℝ) * ρ ^ (N + 1)
-  refine Summable.of_nonneg_of_le (fun _ ↦ discNorm_nonneg _ hr0 hr1) (fun t ↦ ?_)
-    ((summable_geometric_of_lt_one hratio_nonneg hratio_lt1).mul_left C_const)
-  have h1 := hdiff_le (t + N)
-  have h2 := discNorm_discOmega_phase2_le hp (padicComplex_norm_p p) hr0 hr1 hN t
-  calc discNorm (sprungH0ApproxPos p a (t + N + 1) i j - sprungH0ApproxPos p a (t + N) i j) r
-      ≤ discNorm (discOmega (K := ℂ_[p]) p (N + t)) r * ((p : ℝ) * ρ ^ (N + t + 1)) := by
-        simpa only [Nat.add_comm t N, Nat.add_assoc] using h1
-    _ ≤ ((p : ℝ)⁻¹) ^ (t + 2) * ((p : ℝ) * ρ ^ (N + t + 1)) :=
-        mul_le_mul_of_nonneg_right h2
-          (mul_nonneg hp_pos.le (pow_nonneg (zero_le_one.trans hρ_ge1) _))
-    _ = C_const * ratio ^ t := by
-        dsimp [C_const, ratio]
-        rw [pow_add ((p : ℝ)⁻¹) t 2, show N + t + 1 = (N + 1) + t by omega, pow_add ρ (N + 1) t,
-          div_pow, inv_pow]
-        field_simp [hp_pos.ne']
-
-/-- Unshifted positive-slope rigid-analytic limit matrix `H_0(X) = lim_{n → ∞} H_n(X) A^{-n}`. -/
-def sprungH0MatrixPos (p : ℕ) [Fact p.Prime] {a : ℂ_[p]} (ha_lt : ‖a‖ < 1) :
-    Matrix (Fin 2) (Fin 2) (OpenUnitDiscSeries ℂ_[p]) :=
-  fun i j ↦ discLimitOfSummableDiff (fun n ↦ sprungH0ApproxPos p a n i j)
-    (summable_sprungH0ApproxPos_diff ha_lt i j)
-
-/-- Positive-slope rigid-analytic matrix `H(X) = lim_{n → ∞} H_n(X) A^{-(n + c(p))}`. -/
-def sprungHMatrixPos (p : ℕ) [Fact p.Prime] {a : ℂ_[p]} (ha_lt : ‖a‖ < 1) :
-    Matrix (Fin 2) (Fin 2) (OpenUnitDiscSeries ℂ_[p]) :=
-  sprungH0MatrixPos p ha_lt * ((sprungConstMatrixInvPos p a) ^ sprungCExp p).map discC
-
-/-- Positive-slope `2 × 2` rigid-analytic logarithm matrix
-`Log_{α,β}(1 + X) = H(X) [[1, 1], [-α⁻¹, -β⁻¹]] ∈ M₂(OpenUnitDiscSeries ℂ_[p])`
-([Sprung 2012, Definition 6.8](https://arxiv.org/pdf/0903.3419#page=16);
-[Sprung 2017, §2–§3](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf)). -/
-def sprungLogMatrixPos (p : ℕ) [Fact p.Prime] {a : ℂ_[p]} (ha_lt : ‖a‖ < 1) (α β : ℂ_[p]) :
-    Matrix (Fin 2) (Fin 2) (OpenUnitDiscSeries ℂ_[p]) :=
-  sprungHMatrixPos p ha_lt * (!![(1 : ℂ_[p]), 1; -α⁻¹, -β⁻¹]).map discC
-
-theorem evalDisc_sprungH0MatrixPos_of_pow_eq_one {a : ℂ_[p]} (ha_lt : ‖a‖ < 1)
-    {m : ℕ} {ζ : ℂ_[p]} (hζ : ζ ^ (p ^ m) = 1) (hz : ‖ζ - 1‖ < 1) :
-    (sprungH0MatrixPos p ha_lt).map (evalDiscHom hz) =
-      (sprungHnDiscPos p a m).map (evalDiscHom hz) *
-        (sprungConstMatrixInvPos p a) ^ m := by
-  have hstep_eval : ∀ k : ℕ, m ≤ k →
-      (sprungStepDiscPos p a k).map (evalDiscHom hz) = sprungConstMatrixPos p a := by
-    intro k hmk
-    have hζk : ζ ^ (p ^ k) = 1 := by
-      have hk : k = m + (k - m) := (Nat.add_sub_of_le hmk).symm
-      rw [hk, pow_add, pow_mul, hζ, one_pow]
-    have hphi : evalDiscHom hz (sprungPhiDisc (K := ℂ_[p]) p k) = (p : ℂ_[p]) := by
-      unfold sprungPhiDisc
-      rw [map_sum]
-      have h1x : evalDiscHom hz (1 + discX ℂ_[p]) = ζ := by
-        rw [map_add, map_one, evalDiscHom_X]; ring
-      have hterm : ∀ h ∈ Finset.range p,
-          evalDiscHom hz ((1 + discX ℂ_[p]) ^ (p ^ k * h)) = (1 : ℂ_[p]) := by
-        intro h _
-        rw [map_pow, h1x, pow_mul, hζk, one_pow]
-      rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul, mul_one]
-    ext r s
-    fin_cases r <;> fin_cases s <;>
-      simp [sprungStepDiscPos, sprungConstMatrixPos, hphi]
-  have hconst_from_m : ∀ k : ℕ, m ≤ k →
-      (sprungH0ApproxPos p a k).map (evalDiscHom hz) =
-        (sprungHnDiscPos p a m).map (evalDiscHom hz) *
-          (sprungConstMatrixInvPos p a) ^ m := by
-    have hmap_const : ∀ M : Matrix (Fin 2) (Fin 2) ℂ_[p],
-        (M.map (discC (K := ℂ_[p]))).map (evalDiscHom hz) = M := by
-      intro M; ext r s; simp
-    intro k hmk
-    induction k, hmk using Nat.le_induction with
-    | base =>
-        unfold sprungH0ApproxPos
-        rw [matrix_map_ringHom_mul (evalDiscHom hz), hmap_const]
-    | succ k _ ih =>
-        change ((sprungHnDiscPos p a k * sprungStepDiscPos p a k) *
-          ((sprungConstMatrixInvPos p a) ^ (k + 1)).map discC).map (evalDiscHom hz) = _
-        rw [matrix_map_ringHom_mul (evalDiscHom hz), matrix_map_ringHom_mul (evalDiscHom hz),
-          hstep_eval k ‹m ≤ k›, hmap_const, pow_succ', ← Matrix.mul_assoc,
-          Matrix.mul_assoc _ (sprungConstMatrixPos p a),
-          sprungConstMatrixPos_mul_inv p a, Matrix.mul_one]
-        unfold sprungH0ApproxPos at ih
-        rw [matrix_map_ringHom_mul (evalDiscHom hz), hmap_const] at ih
-        exact ih
-  ext i j
-  have htend := tendsto_evalDisc_discLimit
-    (fun n ↦ sprungH0ApproxPos p a n i j)
-    (summable_sprungH0ApproxPos_diff ha_lt i j) hz
-  have hev : Tendsto (fun n ↦ evalDiscHom hz (sprungH0ApproxPos p a n i j)) atTop
-      (nhds (((sprungHnDiscPos p a m).map (evalDiscHom hz) *
-        (sprungConstMatrixInvPos p a) ^ m) i j)) := by
-    refine tendsto_nhds_of_eventually_eq (Filter.eventually_atTop.mpr ⟨m, fun k hmk ↦ ?_⟩)
-    simpa using congrFun (congrFun (hconst_from_m k hmk) i) j
-  unfold sprungH0MatrixPos
-  exact tendsto_nhds_unique htend hev
-
-lemma sprungConstMatrixInvPos_pow_eigenmatrix {a α β : ℂ_[p]}
-    (hsum : α + β = a) (hprod : α * β = (p : ℂ_[p])) :
-    ∀ k : ℕ,
-      (sprungConstMatrixInvPos p a) ^ k * !![(1 : ℂ_[p]), 1; -α⁻¹, -β⁻¹] =
-        !![(α⁻¹) ^ k, (β⁻¹) ^ k; -(α⁻¹) ^ (k + 1), -(β⁻¹) ^ (k + 1)] := by
-  have hp_ne : (p : ℂ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  have hα_ne : α ≠ 0 := fun h0 ↦ hp_ne (by rw [← hprod, h0, zero_mul])
-  have hβ_ne : β ≠ 0 := fun h0 ↦ hp_ne (by rw [← hprod, h0, mul_zero])
-  have hstep : ∀ u w : ℂ_[p],
-      sprungConstMatrixInvPos p a * !![u, w; -α⁻¹ * u, -β⁻¹ * w] =
-        !![α⁻¹ * u, β⁻¹ * w; -(α⁻¹ * (α⁻¹ * u)), -(β⁻¹ * (β⁻¹ * w))] := by
-    intro u w
-    ext i j
-    fin_cases i <;> fin_cases j
-    · simp [sprungConstMatrixInvPos, Matrix.mul_apply, Fin.sum_univ_two, hp_ne]
-    · simp [sprungConstMatrixInvPos, Matrix.mul_apply, Fin.sum_univ_two, hp_ne]
-    · simp [sprungConstMatrixInvPos, Matrix.mul_apply, Fin.sum_univ_two]
-      rw [← hprod, ← hsum]; field_simp [hα_ne, hβ_ne]; ring
-    · simp [sprungConstMatrixInvPos, Matrix.mul_apply, Fin.sum_univ_two]
-      rw [← hprod, ← hsum]; field_simp [hα_ne, hβ_ne]; ring
-  intro k
-  induction k with
-  | zero => ext i j; fin_cases i <;> fin_cases j <;> simp
-  | succ k ih =>
-      rw [pow_succ', Matrix.mul_assoc, ih]
-      have h1 := hstep ((α⁻¹) ^ k) ((β⁻¹) ^ k)
-      have hfmt :
-          !![(α⁻¹) ^ k, (β⁻¹) ^ k; -(α⁻¹) ^ (k + 1), -(β⁻¹) ^ (k + 1)] =
-            !![(α⁻¹) ^ k, (β⁻¹) ^ k; -α⁻¹ * (α⁻¹) ^ k, -β⁻¹ * (β⁻¹) ^ k] := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [pow_succ']
-      rw [hfmt, h1]
-      ext i j; fin_cases i <;> fin_cases j <;> simp [pow_succ']
 
 lemma row_mul_sprungHnDiscPos_val_eq_product (a : ℂ_[p])
     {V : SeriesPair p} (hB : Bounded V) (m : ℕ) :
@@ -1630,141 +916,6 @@ lemma row_mul_sprungHnDiscPos_val_eq_product (a : ℂ_[p])
       · simp [sprungStepDiscPos, vecMul, dotProduct, Fin.sum_univ_two, CuspSigned.product,
           sprungPhiSeries, SignedReciprocity.geom]
         rw [ih0]; ring
-
-/-- Rigid-analytic `sprungLogMatrixPos` evaluation predicate for `V` against `F` at positive slope
-`‖a‖ < 1` and Frobenius roots `(α, β)`. -/
-def RigidLogInterpolationPos
-    (F : Table p ℂ) (ι : ℂ →+* ℂ_[p]) {a : ℂ_[p]} (ha_lt : ‖a‖ < 1)
-    (α β : ℂ_[p]) (V : SeriesPair p) : Prop :=
-  ∃ hB : Bounded V,
-    ∀ (n : ℕ) (u_idx : ZMod (p ^ (n + 1))) (hu : IsUnit u_idx),
-      let hs := root_small
-        (((FrickeInterpolation.root_char u_idx hu).map_of_injective ι.injective).pow_eq_one)
-      ![evalDiscHom hs (boundedFirstToDisc hB),
-          evalDiscHom hs (boundedSecondToDisc hB)] ᵥ*
-          (sprungLogMatrixPos p ha_lt α β).map (evalDiscHom hs) =
-        ![(α⁻¹) ^ (n + 1 + sprungCExp p) * ι (FrickeInterpolation.dft (F (n + 1)) u_idx),
-          (β⁻¹) ^ (n + 1 + sprungCExp p) * ι (FrickeInterpolation.dft (F (n + 1)) u_idx)]
-
-/-- **Two-Way (`↔`) Primitive-Root Evaluation Equivalence for Positive-Slope `Log_{α,β}(1 + X)`**:
-for any `a : ℂ_[p]` with `‖a‖ < 1` and distinct roots `α, β ∈ ℂ_[p]` of `Y^2 - a Y + p = 0`,
-`InterpolationPos F ι a V` is equivalent to evaluation against `sprungLogMatrixPos` at all
-primitive `p^{n+1}`-th roots of unity. -/
-theorem rigid_sprungLogMatrixPos_bounded_interpolation_iff
-    {a : ℂ_[p]} (ha_lt : ‖a‖ < 1)
-    {F : Table p ℂ} {ι : ℂ →+* ℂ_[p]} {V : SeriesPair p}
-    {α β : ℂ_[p]} (hsum : α + β = a) (hprod : α * β = (p : ℂ_[p])) (hdiff : α ≠ β) :
-    CompactAlgebraicIntegerLift.InterpolationPos F ι a V ↔
-      RigidLogInterpolationPos F ι ha_lt α β V := by
-  unfold RigidLogInterpolationPos
-  have hp_ne : (p : ℂ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  have hα_ne : α ≠ 0 := fun h0 ↦ hp_ne (by rw [← hprod, h0, zero_mul])
-  have hβ_ne : β ≠ 0 := fun h0 ↦ hp_ne (by rw [← hprod, h0, mul_zero])
-  have hmap_const : ∀ {z : ℂ_[p]} (hs : ‖z - 1‖ < 1) (M : Matrix (Fin 2) (Fin 2) ℂ_[p]),
-      (M.map (discC (K := ℂ_[p]))).map (evalDiscHom hs) = M := by
-    intro z hs M; ext i j; simp
-  have hlog_eval : ∀ (n : ℕ) (z : ℂ_[p]) (hz : IsPrimitiveRoot z (p ^ (n + 1))),
-      let hs := root_small hz.pow_eq_one
-      (sprungLogMatrixPos p ha_lt α β).map (evalDiscHom hs) =
-        (sprungHnDiscPos p a (n + 1)).map (evalDiscHom hs) *
-          !![(α⁻¹) ^ (n + 1 + sprungCExp p), (β⁻¹) ^ (n + 1 + sprungCExp p);
-             -(α⁻¹) ^ (n + 1 + sprungCExp p + 1), -(β⁻¹) ^ (n + 1 + sprungCExp p + 1)] := by
-    intro n z hz hs
-    unfold sprungLogMatrixPos sprungHMatrixPos
-    rw [matrix_map_ringHom_mul (evalDiscHom hs), matrix_map_ringHom_mul (evalDiscHom hs),
-      hmap_const hs, hmap_const hs,
-      evalDisc_sprungH0MatrixPos_of_pow_eq_one ha_lt hz.pow_eq_one hs]
-    have hpow_comb :
-        ((sprungHnDiscPos p a (n + 1)).map (evalDiscHom hs) *
-            (sprungConstMatrixInvPos p a) ^ (n + 1)) *
-          (sprungConstMatrixInvPos p a) ^ sprungCExp p *
-          !![(1 : ℂ_[p]), 1; -α⁻¹, -β⁻¹] =
-        (sprungHnDiscPos p a (n + 1)).map (evalDiscHom hs) *
-          ((sprungConstMatrixInvPos p a) ^ (n + 1 + sprungCExp p) *
-            !![(1 : ℂ_[p]), 1; -α⁻¹, -β⁻¹]) := by
-      rw [pow_add (sprungConstMatrixInvPos p a) (n + 1) (sprungCExp p)]
-      simp only [Matrix.mul_assoc]
-    rw [hpow_comb, sprungConstMatrixInvPos_pow_eigenmatrix hsum hprod (n + 1 + sprungCExp p)]
-  have hrow_disc_eval : ∀ (hB : Bounded V) (n : ℕ) {z : ℂ_[p]} (hs : ‖z - 1‖ < 1),
-      ![evalDiscHom hs (boundedFirstToDisc hB), evalDiscHom hs (boundedSecondToDisc hB)] ᵥ*
-          (sprungHnDiscPos p a (n + 1)).map (evalDiscHom hs) =
-        ![evalDiscHom hs ((![boundedFirstToDisc hB, boundedSecondToDisc hB] ᵥ*
-            sprungHnDiscPos p a (n + 1)) 0),
-          evalDiscHom hs ((![boundedFirstToDisc hB, boundedSecondToDisc hB] ᵥ*
-            sprungHnDiscPos p a (n + 1)) 1)] := by
-    intro hB n z hs
-    ext j
-    fin_cases j <;> simp [vecMul, dotProduct, Fin.sum_univ_two]
-  constructor
-  · rintro ⟨hB, hAt⟩
-    refine ⟨hB, fun n u_idx hu ↦ ?_⟩
-    have hz : IsPrimitiveRoot (ι (ZMod.stdAddChar u_idx)) (p ^ (n + 1)) :=
-      (FrickeInterpolation.root_char u_idx hu).map_of_injective ι.injective
-    let hs := root_small hz.pow_eq_one
-    dsimp only
-    rw [hlog_eval n _ hz, ← Matrix.vecMul_vecMul, hrow_disc_eval hB n hs]
-    let R := ![boundedFirstToDisc hB, boundedSecondToDisc hB] ᵥ*
-      sprungHnDiscPos p a (n + 1)
-    obtain ⟨hr0, hr1⟩ := row_mul_sprungHnDiscPos_val_eq_product a hB (n + 1)
-    obtain ⟨h1, h2⟩ := hAt n u_idx hu
-    rw [← hr0, cuspSignedAt_iff_evalDiscHom (R 0) hs] at h1
-    rw [← hr1, cuspSignedAt_iff_evalDiscHom (R 1) hs] at h2
-    change ![evalDiscHom hs (R 0), evalDiscHom hs (R 1)] ᵥ* _ = _
-    rw [h1, h2]
-    ext j
-    fin_cases j <;> simp [vecMul, dotProduct, Fin.sum_univ_two, mul_comm]
-  · rintro ⟨hB, hlog⟩
-    refine ⟨hB, fun n u_idx hu ↦ ?_⟩
-    have hz : IsPrimitiveRoot (ι (ZMod.stdAddChar u_idx)) (p ^ (n + 1)) :=
-      (FrickeInterpolation.root_char u_idx hu).map_of_injective ι.injective
-    let hs := root_small hz.pow_eq_one
-    have heq := hlog n u_idx hu
-    dsimp only at heq
-    rw [hlog_eval n _ hz, ← Matrix.vecMul_vecMul, hrow_disc_eval hB n hs] at heq
-    let R := ![boundedFirstToDisc hB, boundedSecondToDisc hB] ᵥ*
-      sprungHnDiscPos p a (n + 1)
-    let k := n + 1 + sprungCExp p
-    let u₁ := evalDiscHom hs (R 0)
-    let u₂ := evalDiscHom hs (R 1)
-    let Fz := ι (FrickeInterpolation.dft (F (n + 1)) u_idx)
-    have hc0 : u₁ * (α⁻¹) ^ k + u₂ * (-(α⁻¹) ^ (k + 1)) = (α⁻¹) ^ k * Fz := by
-      simpa [u₁, u₂, Fz, R, k, vecMul, dotProduct, Fin.sum_univ_two] using congrFun heq 0
-    have hc1 : u₁ * (β⁻¹) ^ k + u₂ * (-(β⁻¹) ^ (k + 1)) = (β⁻¹) ^ k * Fz := by
-      simpa [u₁, u₂, Fz, R, k, vecMul, dotProduct, Fin.sum_univ_two] using congrFun heq 1
-    have hαk_ne : (α⁻¹) ^ k ≠ 0 := pow_ne_zero k (inv_ne_zero hα_ne)
-    have hβk_ne : (β⁻¹) ^ k ≠ 0 := pow_ne_zero k (inv_ne_zero hβ_ne)
-    have heqα : u₁ - α⁻¹ * u₂ = Fz := by
-      apply mul_left_cancel₀ hαk_ne
-      calc (α⁻¹) ^ k * (u₁ - α⁻¹ * u₂)
-          = u₁ * (α⁻¹) ^ k + u₂ * (-(α⁻¹) ^ (k + 1)) := by rw [pow_succ']; ring
-        _ = (α⁻¹) ^ k * Fz := hc0
-    have heqβ : u₁ - β⁻¹ * u₂ = Fz := by
-      apply mul_left_cancel₀ hβk_ne
-      calc (β⁻¹) ^ k * (u₁ - β⁻¹ * u₂)
-          = u₁ * (β⁻¹) ^ k + u₂ * (-(β⁻¹) ^ (k + 1)) := by rw [pow_succ']; ring
-        _ = (β⁻¹) ^ k * Fz := hc1
-    have hdiff_inv : α⁻¹ - β⁻¹ ≠ 0 :=
-      sub_ne_zero.mpr fun hinv ↦ hdiff (inv_injective hinv)
-    have hu₂ : u₂ = 0 := by
-      have hsub : (β⁻¹ - α⁻¹) * u₂ = 0 := by linear_combination heqα - heqβ
-      have hba : β⁻¹ - α⁻¹ ≠ 0 := fun h0 ↦ hdiff_inv (by linear_combination -h0)
-      exact (mul_eq_zero.mp hsub).resolve_left hba
-    have hu₁ : u₁ = Fz := by rw [hu₂, mul_zero, sub_zero] at heqα; exact heqα
-    obtain ⟨hr0, hr1⟩ := row_mul_sprungHnDiscPos_val_eq_product a hB (n + 1)
-    rw [← hr0, cuspSignedAt_iff_evalDiscHom (R 0) hs,
-      ← hr1, cuspSignedAt_iff_evalDiscHom (R 1) hs]
-    exact ⟨hu₁, hu₂⟩
-
-end PositiveSlopeRigidSprungLog
-
-/-! ## Section 4: Exact Step-Matrix Evaluation Identity Between `CuspSigned.product` and
-  `UniformValuation.P` -/
-
-namespace StepMatrixToCuspSignedBridge
-
-variable {p : ℕ} [Fact p.Prime]
-
-open PositiveSlopeRigidSprungLog
 
 lemma evalDiscHom_neg_eq_tailValue {g : OpenUnitDiscSeries ℂ_[p]} {z : ℂ_[p]} (hs : ‖z - 1‖ < 1) :
     TailEstimate.value z (fun k ↦ coeff k (-g.1)) = -evalDiscHom hs g := by
@@ -1907,19 +1058,22 @@ theorem uniformValuationP_eq_dft_of_interpolationPos
 
 end StepMatrixToCuspSignedBridge
 
-/-! ## Section 5: Canonical Unit Charts for All Primes `p ≥ 2` and Algebraic-Integer Hecke
-  Eigenforms on `CuspForm (CongruenceSubgroup.Gamma0 N) 2` -/
+/-! ## Section 4: All-Units Multiplicative Tame-Wild Decomposition and Positive-Slope Cusp-Form
+  Valuation Engine on `CuspForm (CongruenceSubgroup.Gamma0 N) 2` -/
 
 namespace AlgebraicEigenformPositiveSlope
 
 open CongruenceSubgroup UpperHalfPlane
-open CompactAlgebraicIntegerLift PositiveSlopeRigidSprungLog StepMatrixToCuspSignedBridge
+open CompactAlgebraicIntegerLift StepMatrixToCuspSignedBridge ClosedFormAsymptoticValuation
 
 /-- Canonical base exponent `c(p)` (`2` at `p = 2`, `1` at odd primes `p ≥ 3`). -/
-def canonicalC (p : ℕ) : ℕ := if p = 2 then 2 else 1
+abbrev canonicalC (p : ℕ) : ℕ := if p = 2 then 2 else 1
 
 /-- Canonical pro-`p` unit generator `g(p) = 1 + p^{c(p)}` (`5` at `p = 2`, `1 + p` at `p ≥ 3`). -/
-def canonicalG (p : ℕ) : ℕ := 1 + p ^ canonicalC p
+abbrev canonicalG (p : ℕ) : ℕ := 1 + p ^ canonicalC p
+
+lemma canonicalC_pos (p : ℕ) : 0 < canonicalC p := by
+  unfold canonicalC; split_ifs <;> decide
 
 lemma binomial_lte_all_primes (p : ℕ) [Fact p.Prime] (n : ℕ) :
     ∃ r : ℕ, (canonicalG p) ^ (p ^ n) = 1 + p ^ (canonicalC p + n) * (1 + p * r) := by
@@ -2007,18 +1161,401 @@ theorem canonical_chart_all_primes (p : ℕ) [Fact p.Prime] :
   have h3 := (Nat.dvd_add_left (dvd_mul_right p r)).mp h2
   exact False.elim (hp.not_dvd_one h3)
 
-/-- At `p ∈ {2, 3}`, `(canonicalC p)` satisfies `FrickeInterpolation.Small p (canonicalC p)`. -/
-lemma small_canonicalC {p : ℕ} (hp : p = 2 ∨ p = 3) :
-    FrickeInterpolation.Small p (canonicalC p) := by
-  rcases hp with rfl | rfl
-  · exact Or.inl ⟨rfl, rfl⟩
-  · exact Or.inr ⟨rfl, rfl⟩
+private lemma int_pow_p_pow_dvd_sub {p : ℕ} [Fact p.Prime] {a b : ℤ}
+    (hab : (p : ℤ) ∣ a - b) (n : ℕ) :
+    ((p : ℤ) ^ (n + 1)) ∣ a ^ (p ^ n) - b ^ (p ^ n) := by
+  induction n with
+  | zero => simpa using hab
+  | succ n ih =>
+      let A : ℤ := a ^ (p ^ n)
+      let B : ℤ := b ^ (p ^ n)
+      have hAB_pow : a ^ (p ^ (n + 1)) - b ^ (p ^ (n + 1)) = A ^ p - B ^ p := by
+        dsimp [A, B]
+        rw [pow_succ p n, pow_mul, pow_mul]
+      rw [hAB_pow, ← geom_sum₂_mul]
+      have hp1 : (p : ℤ) ∣ A - B :=
+        dvd_trans (by simpa only [pow_one] using pow_dvd_pow (p : ℤ) (Nat.succ_pos n)) ih
+      have hmod : (A : ZMod p) = (B : ZMod p) := by
+        apply sub_eq_zero.mp
+        rw [← Int.cast_sub, ZMod.intCast_zmod_eq_zero_iff_dvd]
+        exact hp1
+      have hsum_dvd : (p : ℤ) ∣ ∑ i ∈ Finset.range p, A ^ i * B ^ (p - 1 - i) := by
+        rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_sum]
+        have hterm : ∀ i ∈ Finset.range p,
+            ((A ^ i * B ^ (p - 1 - i) : ℤ) : ZMod p) = (B : ZMod p) ^ (p - 1) := by
+          intro i hi
+          rw [Finset.mem_range] at hi
+          push_cast
+          rw [hmod, ← pow_add, show i + (p - 1 - i) = p - 1 by omega]
+        rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_range, nsmul_eq_mul,
+          ZMod.natCast_self, zero_mul]
+      rw [pow_succ' (p : ℤ) (n + 1)]
+      exact mul_dvd_mul hsum_dvd ih
 
-/-- Intrinsic cyclotomic modular-symbol table attached to `f : CuspForm (Gamma0 N) 2` under
-Fricke eigenvalue `w`, parity sign `e`, and unit chart `(c, g)`. -/
-abbrev cuspSymbolTable (p N : ℕ) [Fact p.Prime] [NeZero N]
-    (f : CuspForm (Gamma0 N) 2) (w e : ℂ) (g c : ℕ) : Table p ℂ :=
-  PeriodLift.cuspTable p (FrickeForms.coeffs f) (FrickeForms.kappa N) w e N g c
+def rawLift (p n : ℕ) (x : ZMod (p ^ canonicalC p)) :
+    ZMod (p ^ (canonicalC p + n)) :=
+  (x.val : ZMod (p ^ (canonicalC p + n))) ^ (p ^ n)
+
+lemma rawLift_intCast {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (n : ℕ) (k : ℤ) :
+    rawLift p n (k : ZMod (p ^ canonicalC p)) =
+      (k : ZMod (p ^ (canonicalC p + n))) ^ (p ^ n) := by
+  have hc : canonicalC p = 1 := by unfold canonicalC; exact ite_eq_right hp2
+  have hpc : p ^ canonicalC p = p := by rw [hc, pow_one]
+  have hpcn : p ^ (canonicalC p + n) = p ^ (n + 1) := by rw [hc, Nat.add_comm]
+  unfold rawLift
+  have h1 : (((((k : ZMod (p ^ canonicalC p)).val : ℕ) : ℤ) - k : ℤ) :
+      ZMod (p ^ canonicalC p)) = 0 := by simp
+  have hdvd1 : (p : ℤ) ∣ (((k : ZMod (p ^ canonicalC p)).val : ℕ) : ℤ) - k :=
+    dvd_trans (by simp [hpc]) ((ZMod.intCast_zmod_eq_zero_iff_dvd _ (p ^ canonicalC p)).mp h1)
+  have hdvdn : ((p ^ (canonicalC p + n) : ℕ) : ℤ) ∣
+      (((k : ZMod (p ^ canonicalC p)).val : ℕ) : ℤ) ^ (p ^ n) - k ^ (p ^ n) := by
+    rw [hpcn]
+    simpa using int_pow_p_pow_dvd_sub hdvd1 n
+  have hz0 : ((((((k : ZMod (p ^ canonicalC p)).val : ℕ) : ℤ) ^ (p ^ n) -
+      k ^ (p ^ n) : ℤ) : ZMod (p ^ (canonicalC p + n)))) = 0 :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd _ (p ^ (canonicalC p + n))).mpr hdvdn
+  push_cast at hz0
+  exact sub_eq_zero.mp hz0
+
+private lemma zmod_pow_p_eq_self {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
+    (x : ZMod (p ^ canonicalC p)) : x ^ p = x := by
+  have hpc : p ^ canonicalC p = p := by
+    rw [show canonicalC p = 1 by unfold canonicalC; exact ite_eq_right hp2, pow_one]
+  let e : ZMod (p ^ canonicalC p) ≃+* ZMod p := ZMod.ringEquivCongr hpc
+  apply e.injective
+  rw [map_pow, ZMod.pow_card]
+
+def rawLiftMonoidHom {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (n : ℕ) :
+    ZMod (p ^ canonicalC p) →* ZMod (p ^ (canonicalC p + n)) where
+  toFun := rawLift p n
+  map_one' := by
+    have h1 := rawLift_intCast hp2 n 1
+    simpa using h1
+  map_mul' x y := by
+    have hx : rawLift p n x = ((x.val : ℤ) : ZMod (p ^ (canonicalC p + n))) ^ (p ^ n) := by
+      unfold rawLift; simp
+    have hy : rawLift p n y = ((y.val : ℤ) : ZMod (p ^ (canonicalC p + n))) ^ (p ^ n) := by
+      unfold rawLift; simp
+    have hxy : x * y = (((x.val : ℤ) * (y.val : ℤ) : ℤ) : ZMod (p ^ canonicalC p)) := by simp
+    rw [hxy, rawLift_intCast hp2 n ((x.val : ℤ) * (y.val : ℤ)), hx, hy]
+    push_cast
+    rw [mul_pow]
+
+lemma units_zmod_four_cases : ∀ u : (ZMod 4)ˣ, u = 1 ∨ u = -1 := by decide
+
+lemma units_zmod_three_cases : ∀ u : (ZMod 3)ˣ, u = 1 ∨ u = -1 := by decide
+
+/-- Canonical multiplicative tame section
+`tameSection p n : (ZMod (p ^ canonicalC p))ˣ →* (ZMod (p ^ (canonicalC p + n)))ˣ`
+splitting the reduction map `ZMod.unitsMap` for **every** prime `p ≥ 2` and level `n ≥ 0`
+(`±1` at `p = 2`, Teichmüller `p^n`-th power lift at odd primes `p ≥ 3`). -/
+def tameSection (p n : ℕ) [Fact p.Prime] :
+    (ZMod (p ^ canonicalC p))ˣ →* (ZMod (p ^ (canonicalC p + n)))ˣ := by
+  classical
+  exact if hp2 : p = 2 then
+    { toFun := fun τ ↦ if τ = 1 then 1 else -1
+      map_one' := by simp
+      map_mul' := fun τ₁ τ₂ ↦ by
+        subst hp2
+        have hne4 : (-1 : (ZMod 4)ˣ) ≠ 1 := by decide
+        have hsq4 : (-1 : (ZMod 4)ˣ) * (-1) = 1 := by decide
+        rcases units_zmod_four_cases τ₁ with rfl | rfl <;>
+          rcases units_zmod_four_cases τ₂ with rfl | rfl
+        · simp
+        · rw [one_mul, ite_eq_left rfl, one_mul, ite_eq_right hne4]
+        · rw [mul_one, ite_eq_left rfl, mul_one, ite_eq_right hne4]
+        · rw [hsq4, ite_eq_left rfl, ite_eq_right hne4]
+          apply Units.ext
+          push_cast
+          ring }
+  else
+    Units.map (rawLiftMonoidHom hp2 n)
+
+lemma tameSection_reduce (p n : ℕ) [Fact p.Prime] (τ : (ZMod (p ^ canonicalC p))ˣ) :
+    ZMod.unitsMap (pow_dvd_pow p (Nat.le_add_right (canonicalC p) n))
+        (tameSection p n τ) = τ := by
+  classical
+  unfold tameSection
+  split_ifs with hp2
+  · subst hp2
+    rcases units_zmod_four_cases τ with rfl | rfl
+    · simp
+    · have hne4 : (-1 : (ZMod 4)ˣ) ≠ 1 := by decide
+      simp only [MonoidHom.coe_mk, OneHom.coe_mk, ite_eq_right hne4]
+      apply Units.ext
+      simp [ZMod.unitsMap]
+  · apply Units.ext
+    change ZMod.castHom (pow_dvd_pow p (Nat.le_add_right (canonicalC p) n))
+        (ZMod (p ^ canonicalC p)) (rawLift p n τ.1) = τ.1
+    unfold rawLift
+    rw [map_pow, map_natCast, ZMod.natCast_zmod_val]
+    have hpow : ∀ m : ℕ, (τ.1 : ZMod (p ^ canonicalC p)) ^ (p ^ m) = τ.1 := by
+      intro m
+      induction m with
+      | zero => simp
+      | succ m ih => rw [pow_succ p m, pow_mul, ih, zmod_pow_p_eq_self hp2]
+    exact hpow n
+
+lemma tameSection_step (p n : ℕ) [Fact p.Prime] (τ : (ZMod (p ^ canonicalC p))ˣ) :
+    ZMod.unitsMap (pow_dvd_pow p (Nat.le_succ (canonicalC p + n)))
+        (tameSection p (n + 1) τ) = tameSection p n τ := by
+  classical
+  unfold tameSection
+  split_ifs with hp2
+  · by_cases h1 : τ = 1
+    · simp [h1]
+    · simp only [MonoidHom.coe_mk, OneHom.coe_mk, ite_eq_right h1]
+      apply Units.ext
+      simp [ZMod.unitsMap]
+  · apply Units.ext
+    change ZMod.castHom (pow_dvd_pow p (Nat.le_succ (canonicalC p + n)))
+        (ZMod (p ^ (canonicalC p + n))) (rawLift p (n + 1) τ.1) = rawLift p n τ.1
+    have hxp : (((τ.1.val : ℤ) ^ p : ℤ) : ZMod (p ^ canonicalC p)) = τ.1 := by
+      push_cast
+      rw [ZMod.natCast_zmod_val]
+      exact zmod_pow_p_eq_self hp2 τ.1
+    have hlift := rawLift_intCast hp2 n ((τ.1.val : ℤ) ^ p)
+    rw [hxp] at hlift
+    rw [hlift]
+    unfold rawLift
+    rw [map_pow, map_natCast]
+    push_cast
+    rw [← pow_mul, ← pow_succ' p n]
+
+lemma tameSection_neg_one (p n : ℕ) [Fact p.Prime] :
+    tameSection p n (-1) = -1 := by
+  classical
+  have hp : p.Prime := Fact.out
+  unfold tameSection
+  split_ifs with hp2
+  · subst hp2
+    have hne4 : (-1 : (ZMod 4)ˣ) ≠ 1 := by decide
+    simp only [MonoidHom.coe_mk, OneHom.coe_mk, ite_eq_right hne4]
+  · apply Units.ext
+    change rawLift p n (-1 : ZMod (p ^ canonicalC p)) = -1
+    have h1 := rawLift_intCast hp2 n (-1)
+    simpa [((hp.odd_of_ne_two hp2).pow (n := n)).neg_one_pow] using h1
+
+/-- All-units multiplicative tame-wild coordinate map
+`(τ, x) ↦ tameSection p n τ · (1 + p^{c(p)})^x ∈ (ZMod (p ^ (canonicalC p + n)))ˣ`. -/
+def tameCoord (p n : ℕ) [Fact p.Prime]
+    (z : (ZMod (p ^ canonicalC p))ˣ × ZMod (p ^ n)) :
+    (ZMod (p ^ (canonicalC p + n)))ˣ :=
+  tameSection p n z.1 * ((canonical_chart_all_primes p).unit z.2).unit
+
+lemma tameCoord_one (p n : ℕ) [Fact p.Prime] :
+    tameCoord p n (1, 0) = 1 := by
+  unfold tameCoord
+  rw [map_one, one_mul]
+  apply Units.ext
+  change FrickeInterpolation.coord (canonicalG p) (canonicalC p) (0 : ZMod (p ^ n)) = 1
+  simp [FrickeInterpolation.coord]
+
+lemma tameCoord_mul (p n : ℕ) [Fact p.Prime]
+    (τ₁ τ₂ : (ZMod (p ^ canonicalC p))ˣ) (x₁ x₂ : ZMod (p ^ n)) :
+    tameCoord p n (τ₁ * τ₂, x₁ + x₂) =
+      tameCoord p n (τ₁, x₁) * tameCoord p n (τ₂, x₂) := by
+  apply Units.ext
+  unfold tameCoord
+  rw [map_mul]
+  push_cast
+  have hmul := (canonical_chart_all_primes p).mul x₁ x₂
+  have hu1 : (((canonical_chart_all_primes p).unit x₁).unit :
+      ZMod (p ^ (canonicalC p + n))) =
+      FrickeInterpolation.coord (canonicalG p) (canonicalC p) x₁ :=
+    IsUnit.unit_spec _
+  have hu2 : (((canonical_chart_all_primes p).unit x₂).unit :
+      ZMod (p ^ (canonicalC p + n))) =
+      FrickeInterpolation.coord (canonicalG p) (canonicalC p) x₂ :=
+    IsUnit.unit_spec _
+  have hu12 : (((canonical_chart_all_primes p).unit (x₁ + x₂)).unit :
+      ZMod (p ^ (canonicalC p + n))) =
+      FrickeInterpolation.coord (canonicalG p) (canonicalC p) (x₁ + x₂) :=
+    IsUnit.unit_spec _
+  rw [hu1, hu2, hu12, hmul]
+  ring
+
+private lemma unitsMap_chart_unit_eq_one (p n : ℕ) [Fact p.Prime] (x : ZMod (p ^ n)) :
+    ZMod.unitsMap (pow_dvd_pow p (Nat.le_add_right (canonicalC p) n))
+        (((canonical_chart_all_primes p).unit x).unit) = 1 := by
+  apply Units.ext
+  have hbase := (canonical_chart_all_primes p).base x
+  have hu : (((canonical_chart_all_primes p).unit x).unit :
+      ZMod (p ^ (canonicalC p + n))) =
+      FrickeInterpolation.coord (canonicalG p) (canonicalC p) x :=
+    IsUnit.unit_spec _
+  change ZMod.castHom (pow_dvd_pow p (Nat.le_add_right (canonicalC p) n))
+      (ZMod (p ^ canonicalC p)) (((canonical_chart_all_primes p).unit x).unit :
+        ZMod (p ^ (canonicalC p + n))) = 1
+  rw [hu]
+  simpa [FrickeInterpolation.reduce] using hbase
+
+/-- For **every** prime `p ≥ 2` and every `n : ℕ`, `tameCoord p n` is a bijection onto **all**
+units `(ZMod (p ^ (canonicalC p + n)))ˣ`. -/
+theorem tameCoord_bijective (p n : ℕ) [Fact p.Prime] :
+    Function.Bijective (tameCoord p n) := by
+  have hp : p.Prime := Fact.out
+  have hc_pos : 0 < canonicalC p := canonicalC_pos p
+  let _ : NeZero (p ^ canonicalC p) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let _ : NeZero (p ^ n) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let _ : NeZero (p ^ (canonicalC p + n)) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  rw [Fintype.bijective_iff_injective_and_card]
+  refine ⟨?_, ?_⟩
+  · rintro ⟨τ₁, x₁⟩ ⟨τ₂, x₂⟩ h
+    have hred := congrArg
+      (ZMod.unitsMap (pow_dvd_pow p (Nat.le_add_right (canonicalC p) n))) h
+    unfold tameCoord at hred
+    rw [map_mul, map_mul, tameSection_reduce, tameSection_reduce,
+      unitsMap_chart_unit_eq_one, unitsMap_chart_unit_eq_one, mul_one, mul_one] at hred
+    subst hred
+    unfold tameCoord at h
+    have hg_eq : ((canonical_chart_all_primes p).unit x₁).unit =
+        ((canonical_chart_all_primes p).unit x₂).unit :=
+      mul_left_cancel h
+    have hval_eq := congrArg Units.val hg_eq
+    rw [IsUnit.unit_spec, IsUnit.unit_spec] at hval_eq
+    exact Prod.ext rfl ((canonical_chart_all_primes p).inj n hval_eq)
+  · rw [Fintype.card_prod, ZMod.card_units_eq_totient, ZMod.card,
+      ZMod.card_units_eq_totient,
+      Nat.totient_prime_pow hp hc_pos,
+      Nat.totient_prime_pow hp (by omega : 0 < canonicalC p + n)]
+    calc p ^ (canonicalC p - 1) * (p - 1) * p ^ n
+        = (p ^ (canonicalC p - 1) * p ^ n) * (p - 1) := by ring
+      _ = p ^ (canonicalC p - 1 + n) * (p - 1) := by rw [← pow_add]
+      _ = p ^ (canonicalC p + n - 1) * (p - 1) := by
+          rw [show canonicalC p - 1 + n = canonicalC p + n - 1 by omega]
+
+/-- Canonical equivalence `(ZMod (p ^ canonicalC p))ˣ × ZMod (p ^ n) ≃ (ZMod (p ^ (canonicalC p + n)))ˣ`
+covering **all** units at every prime `p ≥ 2` and level `n ≥ 0`. -/
+def tameCoordEquiv (p n : ℕ) [Fact p.Prime] :
+    (ZMod (p ^ canonicalC p))ˣ × ZMod (p ^ n) ≃ (ZMod (p ^ (canonicalC p + n)))ˣ :=
+  Equiv.ofBijective (tameCoord p n) (tameCoord_bijective p n)
+
+/-- Multiplicative tame projection `(ZMod (p ^ (canonicalC p + n)))ˣ →* (ZMod (p ^ canonicalC p))ˣ`. -/
+def tameProj (p n : ℕ) :
+    (ZMod (p ^ (canonicalC p + n)))ˣ →* (ZMod (p ^ canonicalC p))ˣ :=
+  ZMod.unitsMap (pow_dvd_pow p (Nat.le_add_right (canonicalC p) n))
+
+/-- Wild discrete-logarithm projection `(ZMod (p ^ (canonicalC p + n)))ˣ → ZMod (p ^ n)` in the
+canonical unit chart `1 + p^{c(p)}`. -/
+def wildLog (p n : ℕ) [Fact p.Prime]
+    (u : (ZMod (p ^ (canonicalC p + n)))ˣ) : ZMod (p ^ n) :=
+  ((tameCoordEquiv p n).symm u).2
+
+lemma tameProj_tameCoord (p n : ℕ) [Fact p.Prime]
+    (τ : (ZMod (p ^ canonicalC p))ˣ) (x : ZMod (p ^ n)) :
+    tameProj p n (tameCoord p n (τ, x)) = τ := by
+  unfold tameProj tameCoord
+  rw [map_mul, tameSection_reduce, unitsMap_chart_unit_eq_one, mul_one]
+
+lemma wildLog_tameCoord (p n : ℕ) [Fact p.Prime]
+    (τ : (ZMod (p ^ canonicalC p))ˣ) (x : ZMod (p ^ n)) :
+    wildLog p n (tameCoord p n (τ, x)) = x := by
+  unfold wildLog
+  change ((tameCoordEquiv p n).symm (tameCoordEquiv p n (τ, x))).2 = x
+  rw [Equiv.symm_apply_apply]
+
+lemma wildLog_one (p n : ℕ) [Fact p.Prime] :
+    wildLog p n 1 = 0 := by
+  rw [← tameCoord_one p n, wildLog_tameCoord]
+
+lemma wildLog_mul (p n : ℕ) [Fact p.Prime]
+    (u₁ u₂ : (ZMod (p ^ (canonicalC p + n)))ˣ) :
+    wildLog p n (u₁ * u₂) = wildLog p n u₁ + wildLog p n u₂ := by
+  obtain ⟨⟨τ₁, x₁⟩, rfl⟩ := (tameCoord_bijective p n).2 u₁
+  obtain ⟨⟨τ₂, x₂⟩, rfl⟩ := (tameCoord_bijective p n).2 u₂
+  rw [← tameCoord_mul, wildLog_tameCoord, wildLog_tameCoord, wildLog_tameCoord]
+
+lemma stdAddChar_ne_zero {m : ℕ} [NeZero m] (a : ZMod m) :
+    ZMod.stdAddChar a ≠ 0 := by
+  intro h0
+  have hn : ‖ZMod.stdAddChar a‖ = 1 := SplitSymbol.char_norm a
+  rw [h0, norm_zero] at hn
+  exact zero_ne_one hn
+
+/-- The full multiplicative Dirichlet character
+`χ_{η, u_idx} : (ZMod (p ^ (canonicalC p + m)))ˣ →* ℂˣ` attached to a tame character
+`η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ` and wild frequency `u_idx : ZMod (p ^ m)`:
+`χ_{η, u_idx}(tameSection(τ) · (1 + p^{c(p)})^x) = η(τ) · e(x · u_idx / p^m)`. -/
+def fullTwistChar (p : ℕ) [Fact p.Prime]
+    (η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ)
+    (m : ℕ) (u_idx : ZMod (p ^ m)) :
+    (ZMod (p ^ (canonicalC p + m)))ˣ →* ℂˣ :=
+  let _ : NeZero (p ^ m) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
+  { toFun := fun u ↦
+      η (tameProj p m u) *
+        Units.mk0 (ZMod.stdAddChar (wildLog p m u * u_idx))
+          (stdAddChar_ne_zero (wildLog p m u * u_idx))
+    map_one' := by
+      rw [map_one, map_one, one_mul, wildLog_one, zero_mul]
+      apply Units.ext
+      simp
+    map_mul' := fun u₁ u₂ ↦ by
+      apply Units.ext
+      simp only [Units.val_mul, Units.val_mk0, map_mul, wildLog_mul, add_mul,
+        AddChar.map_add_eq_mul]
+      ring }
+
+/-- Tame-character-projected modular-symbol table on `ZMod (p ^ n)` attached to
+`f : CuspForm (Gamma0 N) 2`, Fricke sign `w`, and tame character
+`η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ` (Sprung 2017, Example 2.9 & Theorem 8.5). -/
+def tameCuspTable (p N : ℕ) [Fact p.Prime] [NeZero N]
+    (f : CuspForm (Gamma0 N) 2) (w : ℂ)
+    (η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ) : Table p ℂ :=
+  fun n x ↦
+    let _ : NeZero (p ^ (canonicalC p + n)) :=
+      ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
+    ∑ τ : (ZMod (p ^ canonicalC p))ˣ,
+      (η τ : ℂ) *
+        FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa N) w
+          (FrickeInterpolation.fricke N (p ^ (canonicalC p + n)))
+          ((tameCoord p n (τ, x) : (ZMod (p ^ (canonicalC p + n)))ˣ) :
+            ZMod (p ^ (canonicalC p + n)))
+
+/-- Complete all-units character-twisted modular-symbol sum over `(ℤ / p^{c(p) + m} ℤ)ˣ`
+weighted by the multiplicative Dirichlet character `fullTwistChar p η m u_idx`. -/
+def fullCharacterTwistSum (p N : ℕ) [Fact p.Prime] [NeZero N]
+    (f : CuspForm (Gamma0 N) 2) (w : ℂ)
+    (η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ)
+    (m : ℕ) (u_idx : ZMod (p ^ m)) : ℂ :=
+  let _ : NeZero (p ^ (canonicalC p + m)) :=
+    ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
+  ∑ u : (ZMod (p ^ (canonicalC p + m)))ˣ,
+    (fullTwistChar p η m u_idx u : ℂ) *
+      FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa N) w
+        (FrickeInterpolation.fricke N (p ^ (canonicalC p + m)))
+        (u : ZMod (p ^ (canonicalC p + m)))
+
+/-- Exact all-units Fourier identity: for **every** prime `p ≥ 2`, tame character `η`, level `m`,
+and frequency `u_idx : ZMod (p ^ m)`, `dft (tameCuspTable p N f w η m) u_idx` equals the complete
+Dirichlet-character modular-symbol sum `fullCharacterTwistSum p N f w η m u_idx` over **all**
+units `(ZMod (p ^ (canonicalC p + m)))ˣ`. -/
+theorem dft_tameCuspTable_eq_fullCharacterTwistSum
+    (p N : ℕ) [Fact p.Prime] [NeZero N]
+    (f : CuspForm (Gamma0 N) 2) (w : ℂ)
+    (η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ)
+    (m : ℕ) (u_idx : ZMod (p ^ m)) :
+    let _ : NeZero (p ^ m) := ⟨pow_ne_zero _ (Fact.out : p.Prime).ne_zero⟩
+    FrickeInterpolation.dft (tameCuspTable p N f w η m) u_idx =
+      fullCharacterTwistSum p N f w η m u_idx := by
+  have hp : p.Prime := Fact.out
+  let _ : NeZero (p ^ m) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let _ : NeZero (p ^ canonicalC p) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let _ : NeZero (p ^ (canonicalC p + m)) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  unfold FrickeInterpolation.dft tameCuspTable fullCharacterTwistSum
+  simp only [Finset.sum_mul]
+  rw [Finset.sum_comm, ← Fintype.sum_prod_type']
+  refine Fintype.sum_equiv (tameCoordEquiv p m) _ _ fun ⟨τ, x⟩ ↦ ?_
+  have heq : (tameCoordEquiv p m (τ, x) : (ZMod (p ^ (canonicalC p + m)))ˣ) =
+      tameCoord p m (τ, x) := rfl
+  rw [heq]
+  have hchar : ((fullTwistChar p η m u_idx (tameCoord p m (τ, x)) : ℂˣ) : ℂ) =
+      (η τ : ℂ) * ZMod.stdAddChar (x * u_idx) := by
+    unfold fullTwistChar
+    simp only [MonoidHom.coe_mk, OneHom.coe_mk, Units.val_mul, Units.val_mk0,
+      tameProj_tameCoord, wildLog_tameCoord]
+  rw [hchar]
+  ring
 
 /-- Equivalence between textbook Fourier growth `‖c_m(f)‖^8 ≤ C^8 · m^5` on `qExpansion 1 f` and
 `SplitSymbol.Coeff (FrickeForms.coeffs f) C`. -/
@@ -2050,19 +1587,63 @@ lemma coeff_of_qExpansion_growth {N : ℕ} [NeZero N] {f : CuspForm (Gamma0 N) 2
           mul_le_mul_of_nonneg_right hm (by positivity)
       _ = C ^ 8 := by field_simp [hn1_pos.ne']
 
-/-- Complex-eigenvalue Hecke `T_p` distribution relation on `cuspSymbolTable` directly from the
-textbook `qExpansion 1 f` `T_p`-recurrence `c_{p m}(f) = a_p c_m(f) - 1_{p ∣ m} p c_{m / p}(f)`. -/
-lemma signed_trace_of_qExpansion_hecke {p N c g : ℕ} [Fact p.Prime] [NeZero N]
-    {f : CuspForm (Gamma0 N) 2} {C : ℝ} {w e a_p : ℂ}
+/-- Finite `ℤ`-span of `tameCuspTable p N f w η` across **all** primes `p ≥ 2` and **all** tame
+characters `η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ`. -/
+lemma tameCuspTable_finite_span {p N : ℕ} [Fact p.Prime] [NeZero N]
+    {f : CuspForm (Gamma0 N) 2} {C : ℝ} {w : ℂ}
+    (hf : FrickeForms.Fricke f w)
     (ha : SplitSymbol.Coeff (FrickeForms.coeffs f) C)
-    (hN : ¬ p ∣ N) (H : FrickeInterpolation.Chart p c g)
+    (hN : ¬ p ∣ N)
+    (η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ) :
+    ∃ S_η : Set ℂ, S_η.Finite ∧
+      ∀ n x, tameCuspTable p N f w η n x ∈ Submodule.span ℤ S_η := by
+  have hp : p.Prime := Fact.out
+  let _ : NeZero (p ^ canonicalC p) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  obtain ⟨S₀, hS₀, hb, hP⟩ := SymbolPeriods.period_span f ha (SymbolPeriods.offset f w)
+  let S_η : Set ℂ :=
+    Set.image2 (fun (τ : (ZMod (p ^ canonicalC p))ˣ) (s : ℂ) ↦ (η τ : ℂ) * s) Set.univ S₀
+  have hS_η_fin : S_η.Finite := Set.Finite.image2 _ Set.finite_univ hS₀
+  refine ⟨S_η, hS_η_fin, fun n x ↦ ?_⟩
+  let _ : NeZero (p ^ (canonicalC p + n)) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  unfold tameCuspTable
+  refine Submodule.sum_mem _ fun τ _ ↦ ?_
+  let u_val : ZMod (p ^ (canonicalC p + n)) := (tameCoord p n (τ, x)).1
+  have hu_unit : IsUnit u_val := (tameCoord p n (τ, x)).isUnit
+  obtain ⟨γ, hγ⟩ :=
+    SymbolPeriods.representative hf ha (FrickeInterpolation.fr_unit hN (canonicalC p + n)) hu_unit
+  have hraw_mem :
+      FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa N) w
+        (FrickeInterpolation.fricke N (p ^ (canonicalC p + n))) u_val ∈
+          Submodule.span ℤ S₀ := by
+    rw [hγ]
+    exact Submodule.add_mem _ (hP γ) hb
+  refine Submodule.span_induction
+    (p := fun z _ ↦ (η τ : ℂ) * z ∈ Submodule.span ℤ S_η)
+    ?_ ?_ ?_ ?_ hraw_mem
+  · intro s hs
+    exact Submodule.subset_span ⟨τ, Set.mem_univ τ, s, hs, rfl⟩
+  · rw [mul_zero]; exact Submodule.zero_mem _
+  · intro y₁ y₂ _ _ ih₁ ih₂
+    rw [mul_add]; exact Submodule.add_mem _ ih₁ ih₂
+  · intro r y _ ihy
+    rw [zsmul_eq_mul, mul_left_comm, ← zsmul_eq_mul]
+    exact Submodule.smul_mem _ r ihy
+
+/-- Complex-eigenvalue Hecke `T_p` distribution relation on `tameCuspTable p N f w η` for **every**
+prime `p ≥ 2` (`¬ p ∣ N`) and **every** tame character `η`. -/
+lemma tameCuspTable_distribution {p N : ℕ} [Fact p.Prime] [NeZero N]
+    {f : CuspForm (Gamma0 N) 2} {C : ℝ} {w a_p : ℂ}
+    (ha : SplitSymbol.Coeff (FrickeForms.coeffs f) C)
+    (hN : ¬ p ∣ N)
+    (η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ)
     (hhecke : ∀ m : ℕ, m ≠ 0 →
       coeff (p * m) (qExpansion 1 f) =
         a_p * coeff m (qExpansion 1 f) -
           if p ∣ m then (p : ℂ) * coeff (m / p) (qExpansion 1 f) else 0) :
-    HeckeTrace.Distribution p a_p (cuspSymbolTable p N f w e g c) := by
+    HeckeTrace.Distribution p a_p (tameCuspTable p N f w η) := by
   have hp : p.Prime := Fact.out
   have hp_C_ne : (p : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
+  let _ : NeZero (p ^ canonicalC p) := ⟨pow_ne_zero _ hp.ne_zero⟩
   have hpad : ∀ k : ℕ, (p : ℂ) * HeckeTrace.pad (FrickeForms.coeffs f) (p * k) =
       a_p * HeckeTrace.pad (FrickeForms.coeffs f) k -
         if p ∣ k then HeckeTrace.pad (FrickeForms.coeffs f) (k / p) else 0 := by
@@ -2077,7 +1658,8 @@ lemma signed_trace_of_qExpansion_hecke {p N c g : ℕ} [Fact p.Prime] [NeZero N]
         have hpad_lhs : (p : ℂ) * HeckeTrace.pad (FrickeForms.coeffs f) (p * (m + 1)) =
             coeff (p * (m + 1)) (qExpansion 1 f) / ((m + 1 : ℕ) : ℂ) := by
           rw [hr_pm]
-          change (p : ℂ) * FrickeForms.coeffs f r_pm = coeff (r_pm + 1) (qExpansion 1 f) / ((m + 1 : ℕ) : ℂ)
+          change (p : ℂ) * FrickeForms.coeffs f r_pm =
+            coeff (r_pm + 1) (qExpansion 1 f) / ((m + 1 : ℕ) : ℂ)
           unfold FrickeForms.coeffs
           have hcast : ((r_pm : ℂ) + 1) = (p : ℂ) * ((m + 1 : ℕ) : ℂ) := by
             have h1 : r_pm + 1 = p * (m + 1) := hr_pm.symm
@@ -2097,7 +1679,8 @@ lemma signed_trace_of_qExpansion_hecke {p N c g : ℕ} [Fact p.Prime] [NeZero N]
           rw [hdiv_eq]
           obtain ⟨q_pred, hq_pred⟩ := Nat.exists_eq_succ_of_ne_zero hq_ne
           rw [hq_pred]
-          change (a_p * coeff (m + 1) (qExpansion 1 f) - (p : ℂ) * coeff (q_pred + 1) (qExpansion 1 f)) /
+          change (a_p * coeff (m + 1) (qExpansion 1 f) -
+                (p : ℂ) * coeff (q_pred + 1) (qExpansion 1 f)) /
               ((m + 1 : ℕ) : ℂ) =
             a_p * (coeff (m + 1) (qExpansion 1 f) / ((m + 1 : ℕ) : ℂ)) -
               FrickeForms.coeffs f q_pred
@@ -2111,7 +1694,8 @@ lemma signed_trace_of_qExpansion_hecke {p N c g : ℕ} [Fact p.Prime] [NeZero N]
         · simp [mul_div_assoc]
   have hk_pos : 0 < FrickeForms.kappa N := FrickeForms.kappa_pos N
   have hdist_piece : ∀ {n : ℕ} (x : ZMod (p ^ (n + 1))),
-      ∑ y : ZMod p, HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) (HeckeTrace.up x y) =
+      ∑ y : ZMod p,
+          HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) (HeckeTrace.up x y) =
         a_p * HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) x -
           HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) (HeckeTrace.down p n x) := by
     intro n x
@@ -2132,12 +1716,15 @@ lemma signed_trace_of_qExpansion_hecke {p N c g : ℕ} [Fact p.Prime] [NeZero N]
     have hfn_inj : Function.Injective fn := fun i j he ↦
       HeckeTrace.up_right x
         (HeckeTrace.inverse_inj (HeckeTrace.up_unit hx i) (HeckeTrace.up_unit hx j) hN he)
-    have hfn_down : ∀ i : ZMod p, HeckeTrace.down p (n + 1) (fn i) = HeckeTrace.inversePoint N x := by
+    have hfn_down :
+        ∀ i : ZMod p, HeckeTrace.down p (n + 1) (fn i) = HeckeTrace.inversePoint N x := by
       intro i; dsimp [fn]; rw [HeckeTrace.inverse_down (HeckeTrace.up_unit hx i) hN, HeckeTrace.down_up]
-    change ∑ y : ZMod p, (HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) (HeckeTrace.up x y) +
-        w * HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) (fn y)) =
+    change ∑ y : ZMod p,
+          (HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) (HeckeTrace.up x y) +
+            w * HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) (fn y)) =
       a_p * (HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) x +
-          w * HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) (HeckeTrace.inversePoint N x)) -
+          w * HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N)
+            (HeckeTrace.inversePoint N x)) -
         (HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N) (HeckeTrace.down p n x) +
           w * HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N)
             (HeckeTrace.inversePoint N (HeckeTrace.down p n x)))
@@ -2146,47 +1733,165 @@ lemma signed_trace_of_qExpansion_hecke {p N c g : ℕ} [Fact p.Prime] [NeZero N]
         (HeckeTrace.piece (FrickeForms.coeffs f) (FrickeForms.kappa N)),
       hdist_piece x, hdist_piece (HeckeTrace.inversePoint N x), HeckeTrace.inverse_down hx hN]
     ring
+  have H := canonical_chart_all_primes p
   intro n x
-  unfold cuspSymbolTable PeriodLift.cuspTable FrickeInterpolation.baseValues
-    FrickeInterpolation.values FrickeInterpolation.parity
-  let fn := fun i ↦ FrickeInterpolation.coord g c (HeckeTrace.up x i)
-  have hfn_inj : Function.Injective fn := (H.inj _).comp (HeckeTrace.up_right x)
+  unfold tameCuspTable
+  rw [Finset.sum_comm, Finset.mul_sum, ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun τ _ ↦ ?_
+  rw [← Finset.mul_sum]
+  let fn : ZMod p → ZMod (p ^ (canonicalC p + (n + 2))) :=
+    fun i ↦ (tameCoord p (n + 2) (τ, HeckeTrace.up x i)).1
+  have hfn_inj : Function.Injective fn := by
+    intro i j hij
+    have hu : tameCoord p (n + 2) (τ, HeckeTrace.up x i) =
+        tameCoord p (n + 2) (τ, HeckeTrace.up x j) := Units.ext hij
+    have hpair := (tameCoord_bijective p (n + 2)).1 hu
+    exact HeckeTrace.up_right x (congrArg Prod.snd hpair)
+  have htame_down : ∀ m : ℕ,
+      HeckeTrace.down p (canonicalC p + m) ((tameSection p (m + 1) τ).1) =
+        (tameSection p m τ).1 := by
+    intro m
+    exact congrArg Units.val (tameSection_step p m τ)
+  have hcoord_down : ∀ (m : ℕ) (y : ZMod (p ^ (m + 1))),
+      HeckeTrace.down p (canonicalC p + m) ((tameCoord p (m + 1) (τ, y)).1) =
+        (tameCoord p m (τ, HeckeTrace.down p m y)).1 := by
+    intro m y
+    unfold tameCoord
+    push_cast
+    rw [map_mul, htame_down m, IsUnit.unit_spec, IsUnit.unit_spec, HeckeTrace.chart_down H]
   have hfn_down : ∀ i : ZMod p,
-      HeckeTrace.down p (c + (n + 1)) (fn i) = FrickeInterpolation.coord g c x := by
-    intro i; dsimp [fn]; rw [HeckeTrace.chart_down H, HeckeTrace.down_up]
-  have hfn_neg_inj : Function.Injective (fun i ↦ -fn i) := neg_injective.comp hfn_inj
-  have hfn_neg_down : ∀ i : ZMod p,
-      HeckeTrace.down p (c + (n + 1)) (-fn i) = -FrickeInterpolation.coord g c x := by
-    intro i; rw [map_neg, hfn_down]
-  let RF (k : ℕ) (y : ZMod (p ^ k)) :=
+      HeckeTrace.down p (canonicalC p + (n + 1)) (fn i) =
+        (tameCoord p (n + 1) (τ, x)).1 := by
+    intro i
+    dsimp [fn]
+    rw [hcoord_down (n + 1) (HeckeTrace.up x i), HeckeTrace.down_up]
+  let RF (k : ℕ) [NeZero (p ^ k)] (y : ZMod (p ^ k)) :=
     FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa N) w
-      (FrickeInterpolation.fricke N _) y
-  change ∑ i : ZMod p, (RF _ (fn i) + e * RF _ (-fn i)) =
-    a_p * (RF _ (FrickeInterpolation.coord g c x) + e * RF _ (-FrickeInterpolation.coord g c x)) -
-      (RF _ (FrickeInterpolation.coord g c (HeckeTrace.down p n x)) +
-        e * RF _ (-FrickeInterpolation.coord g c (HeckeTrace.down p n x)))
-  erw [Finset.sum_add_distrib, ← Finset.mul_sum,
-    HeckeTrace.spread _ _ hfn_inj hfn_down (RF _),
-    HeckeTrace.spread _ _ hfn_neg_inj hfn_neg_down (RF _)]
+      (FrickeInterpolation.fricke N (p ^ k)) y
+  let _ : NeZero (p ^ (canonicalC p + (n + 2))) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let _ : NeZero (p ^ (canonicalC p + (n + 1))) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  let _ : NeZero (p ^ (canonicalC p + n)) := ⟨pow_ne_zero _ hp.ne_zero⟩
+  have hspread :
+      ∑ i : ZMod p, RF (canonicalC p + (n + 2)) (fn i) =
+        ∑ i : ZMod p,
+          RF (canonicalC p + (n + 2))
+            (HeckeTrace.up ((tameCoord p (n + 1) (τ, x)).1) i) :=
+    HeckeTrace.spread _ fn hfn_inj hfn_down (RF (canonicalC p + (n + 2)))
+  change (η τ : ℂ) * (∑ i : ZMod p, RF (canonicalC p + (n + 2)) (fn i)) =
+    a_p * ((η τ : ℂ) * RF (canonicalC p + (n + 1)) ((tameCoord p (n + 1) (τ, x)).1)) -
+      (η τ : ℂ) * RF (canonicalC p + n) ((tameCoord p n (τ, HeckeTrace.down p n x)).1)
+  rw [hspread]
   dsimp [RF]
-  erw [hraw_trace _ (H.unit x), hraw_trace _ (H.unit x).neg, map_neg, HeckeTrace.chart_down H]
-  ring!
-
-lemma dataPos_reflect {p : ℕ} [Fact p.Prime] {F : Table p ℂ} {ι : ℂ →+* ℂ_[p]}
-    {d : ℂ_[p]} {a : O p} {V : Pair p} {u : ℤ_[p]⟦X⟧}
-    (h : DataPos F ι d a V) (hr : ∀ n, PeriodLift.Rel F ι u n) :
-    Reflection p a (PowerSeries.map (ofZ p) u) V := by
-  intro n z hz
-  obtain ⟨u_idx, hu, rfl⟩ := as_character ι hz
-  rw [map_sub, sub_eq_zero, map_mul]
-  change valueO _ _ = valueO _ _ * valueO _ _
-  rw [PeriodLift.extend_eval, eval_revO hz.pow_eq_one, ← map_inv₀, ← AddChar.map_neg_eq_inv,
-    h n u_idx hu, h n _ hu.neg, hr n u_idx hu]
+  have heq1 : canonicalC p + (n + 1) = (canonicalC p + n) + 1 := (Nat.add_assoc (canonicalC p) n 1).symm
+  have heq2 : canonicalC p + (n + 2) = (canonicalC p + n) + 2 := (Nat.add_assoc (canonicalC p) n 2).symm
+  have hraw_explicit :
+      ∑ y : ZMod p,
+          FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa N) w
+            (FrickeInterpolation.fricke N (p ^ (canonicalC p + (n + 2))))
+            (HeckeTrace.up ((tameCoord p (n + 1) (τ, x)).1) y) =
+        a_p * FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa N) w
+            (FrickeInterpolation.fricke N (p ^ (canonicalC p + (n + 1))))
+            ((tameCoord p (n + 1) (τ, x)).1) -
+          FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa N) w
+            (FrickeInterpolation.fricke N (p ^ (canonicalC p + n)))
+            (HeckeTrace.down p (canonicalC p + n) ((tameCoord p (n + 1) (τ, x)).1)) := by
+    have h0 := @hraw_trace (canonicalC p + n)
+    convert h0 (cast (congrArg (fun t ↦ ZMod (p ^ t)) heq1) ((tameCoord p (n + 1) (τ, x)).1))
+      (by
+        have hu := (tameCoord p (n + 1) (τ, x)).isUnit
+        clear * - heq1 hu
+        cases heq1
+        exact hu) using 1
+    · clear * - heq1 heq2
+      cases heq1
+      rfl
+    · clear * - heq1
+      cases heq1
+      rfl
+  rw [hraw_explicit, hcoord_down n x]
   ring
 
-/-- Non-triviality equivalence: for a positive-slope bounded signed interpolant `V`, `V ≠ (0, 0)`
-holds if and only if `(coeff · (-V.1)) ≠ 0 ∨ (coeff · (-V.2)) ≠ 0`, which holds if and only if at
-least one primitive cyclotomic twisted cusp-form sum `dft (F (n + 1)) u_idx` is nonzero. -/
+private lemma sign_eta_neg_one {p : ℕ} [Fact p.Prime]
+    (η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ) :
+    FrickeInterpolation.Sign ((η (-1) : ℂˣ) : ℂ) := by
+  have hsq : ((-1 : (ZMod (p ^ canonicalC p))ˣ) * (-1)) = 1 := by simp
+  have hη : ((η (-1) : ℂˣ) : ℂ) * ((η (-1) : ℂˣ) : ℂ) = 1 := by
+    rw [← Units.val_mul, ← map_mul, hsq, map_one, Units.val_one]
+  have hsub : (((η (-1) : ℂˣ) : ℂ) - 1) * (((η (-1) : ℂˣ) : ℂ) + 1) = 0 := by
+    linear_combination hη
+  rcases mul_eq_zero.mp hsub with h1 | h2
+  · exact Or.inl (sub_eq_zero.mp h1)
+  · exact Or.inr (eq_neg_of_add_eq_zero_left h2)
+
+/-- At `p ∈ {2, 3}`, `(ZMod (p ^ canonicalC p))ˣ = {1, -1}`, so `tameCuspTable p N f w η`
+coincides identically with `PeriodLift.cuspTable` for sign `e = η(-1) ∈ {±1}`. -/
+lemma tameCuspTable_eq_cuspTable_of_two_or_three {p N : ℕ} [Fact p.Prime] [NeZero N]
+    (hp : p = 2 ∨ p = 3)
+    (f : CuspForm (Gamma0 N) 2) (w : ℂ)
+    (η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ) (n : ℕ) (x : ZMod (p ^ n)) :
+    tameCuspTable p N f w η n x =
+      PeriodLift.cuspTable p (FrickeForms.coeffs f) (FrickeForms.kappa N) w
+        ((η (-1) : ℂˣ) : ℂ) N (canonicalG p) (canonicalC p) n x := by
+  have huniv : (Finset.univ : Finset (ZMod (p ^ canonicalC p))ˣ) = {1, -1} ∧
+      (1 : (ZMod (p ^ canonicalC p))ˣ) ≠ -1 := by
+    rcases hp with rfl | rfl
+    · refine ⟨?_, by decide⟩
+      ext u
+      change u ∈ (Finset.univ : Finset (ZMod 4)ˣ) ↔ u ∈ ({1, -1} : Finset (ZMod 4)ˣ)
+      rcases units_zmod_four_cases u with rfl | rfl <;> simp
+    · refine ⟨?_, by decide⟩
+      ext u
+      change u ∈ (Finset.univ : Finset (ZMod 3)ˣ) ↔ u ∈ ({1, -1} : Finset (ZMod 3)ˣ)
+      rcases units_zmod_three_cases u with rfl | rfl <;> simp
+  unfold tameCuspTable PeriodLift.cuspTable FrickeInterpolation.baseValues
+    FrickeInterpolation.values FrickeInterpolation.parity
+  dsimp only
+  rw [huniv.1, Finset.sum_pair huniv.2]
+  have ht1 : ((tameCoord p n (1, x) : (ZMod (p ^ (canonicalC p + n)))ˣ) :
+      ZMod (p ^ (canonicalC p + n))) =
+      FrickeInterpolation.coord (canonicalG p) (canonicalC p) x := by
+    unfold tameCoord
+    rw [map_one, one_mul, IsUnit.unit_spec]
+  have htm1 : ((tameCoord p n (-1, x) : (ZMod (p ^ (canonicalC p + n)))ˣ) :
+      ZMod (p ^ (canonicalC p + n))) =
+      -FrickeInterpolation.coord (canonicalG p) (canonicalC p) x := by
+    unfold tameCoord
+    rw [tameSection_neg_one]
+    push_cast
+    rw [neg_one_mul, IsUnit.unit_spec]
+  rw [map_one, Units.val_one, one_mul, ht1, htm1]
+
+/-- Unconditional discharge of the nonzero-twist premise at `p ∈ {2, 3}` via
+`FrickeForms.primitive_nonvanishing`. -/
+theorem exists_nonzero_fullCharacterTwistSum_of_two_or_three
+    {p N : ℕ} [Fact p.Prime] [NeZero N] (hp : p = 2 ∨ p = 3) (hN : ¬ p ∣ N)
+    {w : ℂ} (hw : FrickeInterpolation.Sign w)
+    {f : CuspForm (Gamma0 N) 2} (hf_fricke : FrickeForms.Fricke f w)
+    {C : ℝ} (ha_coeff : SplitSymbol.Coeff (FrickeForms.coeffs f) C)
+    (η : (ZMod (p ^ canonicalC p))ˣ →* ℂˣ) :
+    ∃ (m₀ : ℕ) (u₀ : ZMod (p ^ (m₀ + 1))), IsUnit u₀ ∧
+      fullCharacterTwistSum p N f w η (m₀ + 1) u₀ ≠ 0 := by
+  have hsmall : FrickeInterpolation.Small p (canonicalC p) := by
+    rcases hp with rfl | rfl
+    · exact Or.inl ⟨rfl, rfl⟩
+    · exact Or.inr ⟨rfl, rfl⟩
+  have H := canonical_chart_all_primes p
+  have he := sign_eta_neg_one η
+  obtain ⟨K, hK⟩ := FrickeForms.primitive_nonvanishing hsmall H hf_fricke ha_coeff hw he hN 0
+  obtain ⟨u₀, hu₀, hdft_ne⟩ := hK K (le_refl K) (9 + 0 + 64 * K) rfl
+  refine ⟨9 + 0 + 64 * K, u₀, hu₀, ?_⟩
+  rw [← dft_tameCuspTable_eq_fullCharacterTwistSum]
+  have hfun : tameCuspTable p N f w η (9 + 0 + 64 * K + 1) =
+      PeriodLift.cuspTable p (FrickeForms.coeffs f) (FrickeForms.kappa N) w
+        ((η (-1) : ℂˣ) : ℂ) N (canonicalG p) (canonicalC p) (9 + 0 + 64 * K + 1) := by
+    ext x
+    exact tameCuspTable_eq_cuspTable_of_two_or_three hp f w η _ x
+  rw [hfun]
+  exact hdft_ne
+
+/-- Non-triviality equivalence: for a positive-slope bounded signed interpolant `V`,
+`(coeff · (-V.1)) ≠ 0 ∨ (coeff · (-V.2)) ≠ 0` holds if and only if at least one primitive
+cyclotomic twisted sum `dft (F (n + 1)) u_idx` is nonzero. -/
 lemma seriesPair_nonvanishing_iff_exists_dft_ne_zero {p : ℕ} [Fact p.Prime]
     {F : Table p ℂ} {ι : ℂ →+* ℂ_[p]} {a' : ℂ_[p]} (ha_lt : ‖a'‖ < 1)
     {V : SeriesPair p} (hI : InterpolationPos F ι a' V) :
@@ -2242,48 +1947,40 @@ lemma positive_slope_of_norm_lt_one {p : ℕ} [Fact p.Prime] {a' : ℂ_[p]}
   have hv1 : RootValues.v (1 : ℂ_[p]) = 0 := by simp [RootValues.v]
   rwa [hv1] at h1
 
-lemma prediction_P_ne_zero {p n i j : ℕ} [Fact p.Prime] {a e z : ℂ_[p]} {f g : ℕ → ℂ_[p]}
-    (h : SprungStepValuation.Prediction p n a e z f g i j) :
-    UniformValuation.P a e z n f g ≠ 0 :=
-  h.1
+private lemma leading_neg_iff {p : ℕ} [Fact p.Prime] (f : ℕ → ℂ_[p]) (i : ℕ) :
+    TailEstimate.Leading (fun m ↦ -f m) i ↔ TailEstimate.Leading f i := by
+  constructor
+  · intro h
+    exact ⟨fun h0 ↦ h.nz (by simp [h0]),
+      fun m ↦ by simpa using h.max m,
+      fun m hm ↦ by simpa using h.first m hm⟩
+  · intro h
+    exact ⟨fun h0 ↦ h.nz (neg_eq_zero.mp h0),
+      fun m ↦ by simpa using h.max m,
+      fun m hm ↦ by simpa using h.first m hm⟩
 
-/-- Tower-independent finite critical-slope invariant package for any positive-slope `a' ∈ ℂ_[p]`
-(`a' ≠ 0`, `‖a'‖ < 1`). -/
-def CriticalSlopeInvariantPackage {p : ℕ} [Fact p.Prime] {a' : ℂ_[p]}
-    (ha_nz : a' ≠ 0) (ha_lt : ‖a'‖ < 1) : Prop :=
-  ∀ Z : SprungStepValuation.Tower p,
-    let D := SprungStepValuation.factors Z ha_nz
-      (positive_slope_of_norm_lt_one ha_nz ha_lt) (norm_one (α := ℂ_[p]))
-    (∀ k' : ℕ, 1 ≤ k' → 2 * RootValues.v D.a = RootValues.depth p k' →
-      FiniteInvariant.First D k') ∧
-    ∃ k : ℕ,
-      FiniteInvariant.First D k ∧
-      FiniteInvariant.Growth D k ∧
-      (∀ m m' : ℕ,
-        FiniteInvariant.offset D k = FrobeniusStep.L p (k + 2 * m + 2) →
-        FiniteInvariant.offset D k = FrobeniusStep.L p (k + 2 * m' + 2) → m = m') ∧
-      (FiniteInvariant.offset D k = 0 ↔ ∀ m : ℕ, CriticalDichotomy.Tie D (k + 2 * m)) ∧
-      (FiniteInvariant.offset D k = 0 ↔ ∃ᶠ m : ℕ in atTop, CriticalDichotomy.Tie D (k + 2 * m)) ∧
-      (∀ W : SprungStepValuation.Tower p,
-        let DW := SprungStepValuation.factors W ha_nz
-          (positive_slope_of_norm_lt_one ha_nz ha_lt) (norm_one (α := ℂ_[p]))
-        FiniteInvariant.First DW k ∧ FiniteInvariant.offset DW k = FiniteInvariant.offset D k)
+private lemma closedFormPairVal_neg {p : ℕ} [Fact p.Prime] (a : ℂ_[p]) (k : ℕ) (ℓ : ℝ)
+    (f g : ℕ → ℂ_[p]) (i j n : ℕ) :
+    closedFormPairVal p a k ℓ (fun m ↦ -f m) (fun m ↦ -g m) i j n =
+      closedFormPairVal p a k ℓ f g i j n := by
+  have hf0 : ((fun m ↦ -f m) = 0) ↔ (f = 0) := by
+    change (-f = 0) ↔ (f = 0); exact neg_eq_zero
+  have hg0 : ((fun m ↦ -g m) = 0) ↔ (g = 0) := by
+    change (-g = 0) ↔ (g = 0); exact neg_eq_zero
+  have hcong : ‖a * (-g i) - (-f i)‖ = ‖a * g i - f i‖ := by
+    rw [show a * (-g i) - (-f i) = -(a * g i - f i) by ring, norm_neg]
+  unfold closedFormPairVal
+  by_cases hf : f = 0
+  · rw [ite_eq_left (hf0.mpr hf), ite_eq_left hf, Continuants.vneg]
+  · rw [ite_eq_right (mt hf0.mp hf), ite_eq_right hf]
+    by_cases hg : g = 0
+    · rw [ite_eq_left (hg0.mpr hg), ite_eq_left hg, Continuants.vneg]
+    · rw [ite_eq_right (mt hg0.mp hg), ite_eq_right hg,
+        Continuants.vneg, Continuants.vneg, hcong, norm_neg]
 
-theorem criticalSlopeInvariantPackage_holds {p : ℕ} [Fact p.Prime] {a' : ℂ_[p]}
-    (ha_nz : a' ≠ 0) (ha_lt : ‖a'‖ < 1) :
-    CriticalSlopeInvariantPackage ha_nz ha_lt := by
-  intro Z
-  let hs_pos := positive_slope_of_norm_lt_one ha_nz ha_lt
-  obtain ⟨k, hk, hgrow, htest1, htest2⟩ :=
-    FiniteInvariant.all_slopes Z ha_nz hs_pos (norm_one (α := ℂ_[p]))
-  refine ⟨fun _ hk1 hcrit ↦ FiniteInvariant.critical hk1 hcrit,
-    k, hk, hgrow, fun _ _ hm hm' ↦ FiniteInvariant.unique_exception hm hm',
-    htest1, htest2, fun W ↦ ?_⟩
-  exact ⟨hk, (FiniteInvariant.tower_independence Z W ha_nz hs_pos (norm_one (α := ℂ_[p])) hk).symm⟩
-
-/-- Uniform cyclotomic `p`-adic valuation law from compact-coefficient signed interpolation on an
-arbitrary abstract symbol table `F : Table p ℂ`. -/
-lemma abstract_table_val_law
+/-- Closed-form asymptotic cyclotomic valuation law from compact-coefficient signed interpolation
+on an abstract table `F : Table p ℂ`, expressed directly in terms of `(coeff · V.1, coeff · V.2)`. -/
+theorem table_closedForm_valuation_law
     {p : ℕ} [Fact p.Prime] {F : Table p ℂ} {ι : ℂ →+* ℂ_[p]} {a' : ℂ_[p]}
     (ha_nz : a' ≠ 0) (ha_lt : ‖a'‖ < 1)
     {V : SeriesPair p} {Λ_per : Set ℂ_[p]} (hΛ_compact : IsCompact Λ_per)
@@ -2292,93 +1989,58 @@ lemma abstract_table_val_law
     (hΛ_neg2 : ∀ m : ℕ, coeff m (-V.2) ∈ Λ_per)
     (hP_eval : ∀ (n : ℕ) (u_idx : ZMod (p ^ (n + 1))), IsUnit u_idx →
       UniformValuation.P a' 1 (ι (ZMod.stdAddChar u_idx)) n
-        (fun k ↦ coeff k (-V.1)) (fun k ↦ coeff k (-V.2)) =
-          ι (FrickeInterpolation.dft (F (n + 1)) u_idx)) :
-    (∃ (m₀ : ℕ) (u₀ : ZMod (p ^ (m₀ + 1))), IsUnit u₀ ∧
-      FrickeInterpolation.dft (F (m₀ + 1)) u₀ ≠ 0) →
-    ∃ (i j N₀ : ℕ),
-      ((fun k ↦ coeff k (-V.1)) = 0 ∨ TailEstimate.Leading (fun k ↦ coeff k (-V.1)) i) ∧
-      ((fun k ↦ coeff k (-V.2)) = 0 ∨ TailEstimate.Leading (fun k ↦ coeff k (-V.2)) j) ∧
+        (fun m ↦ coeff m (-V.1)) (fun m ↦ coeff m (-V.2)) =
+          ι (FrickeInterpolation.dft (F (n + 1)) u_idx))
+    (hex_nz : ∃ (m₀ : ℕ) (u₀ : ZMod (p ^ (m₀ + 1))), IsUnit u₀ ∧
+      FrickeInterpolation.dft (F (m₀ + 1)) u₀ ≠ 0) :
+    let hs_pos := positive_slope_of_norm_lt_one ha_nz ha_lt
+    ∃ (k i j N₀ : ℕ) (ℓ : ℝ),
+      IsCriticalThreshold p (RootValues.v a') k ∧
+      0 ≤ ℓ ∧
+      (1 / (p : ℝ) ^ k < 2 * RootValues.v a' →
+        ℓ = 2 * RootValues.v a' - 1 / (p : ℝ) ^ k +
+          1 / (((p : ℝ) + 1) * (p : ℝ) ^ k)) ∧
+      (∀ Z : SprungStepValuation.Tower p,
+        let D := SprungStepValuation.factors Z ha_nz hs_pos (norm_one (α := ℂ_[p]))
+        FiniteInvariant.First D k ∧
+        FiniteInvariant.offset D k = ℓ ∧
+        (ℓ = 0 ↔ ∀ m : ℕ, CriticalDichotomy.Tie D (k + 2 * m))) ∧
+      ((fun m ↦ coeff m V.1) = 0 ∨ TailEstimate.Leading (fun m ↦ coeff m V.1) i) ∧
+      ((fun m ↦ coeff m V.2) = 0 ∨ TailEstimate.Leading (fun m ↦ coeff m V.2) j) ∧
       ∀ n ≥ N₀, ∀ u_idx : ZMod (p ^ (n + 1)), IsUnit u_idx →
         FrickeInterpolation.dft (F (n + 1)) u_idx ≠ 0 ∧
-        SprungStepValuation.Prediction p n a' 1 (ι (ZMod.stdAddChar u_idx))
-          (fun k ↦ coeff k (-V.1)) (fun k ↦ coeff k (-V.2)) i j ∧
-        ∀ u_idx' : ZMod (p ^ (n + 1)), IsUnit u_idx' →
-          RootValues.v (ι (FrickeInterpolation.dft (F (n + 1)) u_idx)) =
-            RootValues.v (ι (FrickeInterpolation.dft (F (n + 1)) u_idx')) := by
-  intro hex_nz
-  have hs_pos : 0 < RootValues.v a' := positive_slope_of_norm_lt_one ha_nz ha_lt
+        RootValues.v (ι (FrickeInterpolation.dft (F (n + 1)) u_idx)) =
+          closedFormPairVal p a' k ℓ
+            (fun m ↦ coeff m V.1) (fun m ↦ coeff m V.2) i j n := by
+  let hs_pos := positive_slope_of_norm_lt_one ha_nz ha_lt
   have hne_pair :
-      (fun k ↦ coeff k (-V.1)) ≠ 0 ∨ (fun k ↦ coeff k (-V.2)) ≠ 0 :=
+      (fun m ↦ coeff m (-V.1)) ≠ 0 ∨ (fun m ↦ coeff m (-V.2)) ≠ 0 :=
     (seriesPair_nonvanishing_iff_exists_dft_ne_zero ha_lt hI).mpr hex_nz
-  obtain ⟨i, j, N₀, hfi, hgj, hval⟩ :=
-    valuation_of_isCompact_coeffs ha_nz hs_pos (norm_one (α := ℂ_[p])) hΛ_compact
-      hΛ_neg1 hΛ_neg2 hne_pair
-  refine ⟨i, j, N₀, hfi, hgj, fun n hn u_idx hu ↦ ?_⟩
+  obtain ⟨k, i, j, N₀, ℓ, hcrit, hℓ_nn, hℓ_strict, hZ_inv, hfi_neg, hgj_neg, hval⟩ :=
+    closedForm_valuation_of_isCompact_coeffs ha_nz hs_pos (norm_one (α := ℂ_[p]))
+      hΛ_compact hΛ_neg1 hΛ_neg2 hne_pair
+  have hf_neg_fn : (fun m ↦ coeff m (-V.1)) = (fun m ↦ -coeff m V.1) := by ext m; simp
+  have hg_neg_fn : (fun m ↦ coeff m (-V.2)) = (fun m ↦ -coeff m V.2) := by ext m; simp
+  have hfi : (fun m ↦ coeff m V.1) = 0 ∨ TailEstimate.Leading (fun m ↦ coeff m V.1) i := by
+    rw [hf_neg_fn] at hfi_neg
+    rcases hfi_neg with h0 | hl
+    · exact Or.inl (neg_eq_zero.mp h0)
+    · exact Or.inr ((leading_neg_iff _ i).mp hl)
+  have hgj : (fun m ↦ coeff m V.2) = 0 ∨ TailEstimate.Leading (fun m ↦ coeff m V.2) j := by
+    rw [hg_neg_fn] at hgj_neg
+    rcases hgj_neg with h0 | hl
+    · exact Or.inl (neg_eq_zero.mp h0)
+    · exact Or.inr ((leading_neg_iff _ j).mp hl)
+  refine ⟨k, i, j, N₀, ℓ, hcrit, hℓ_nn, hℓ_strict, hZ_inv, hfi, hgj, fun n hn u_idx hu ↦ ?_⟩
   have hz := (FrickeInterpolation.root_char u_idx hu).map_of_injective ι.injective
-  obtain ⟨hpred, hunif⟩ := hval n hn _ hz
+  obtain ⟨hP_nz, hP_val⟩ := hval n hn _ hz
   have hP_eq := hP_eval n u_idx hu
   have hdft_nz : FrickeInterpolation.dft (F (n + 1)) u_idx ≠ 0 := by
     intro h0
-    refine prediction_P_ne_zero hpred ?_
+    apply hP_nz
     rw [hP_eq, h0, map_zero]
-  refine ⟨hdft_nz, hpred, fun u_idx' hu' ↦ ?_⟩
-  have hz' := (FrickeInterpolation.root_char u_idx' hu').map_of_injective ι.injective
-  rw [← hP_eq, ← hP_eval n u_idx' hu']
-  exact hunif _ hz'
-
-/-- Fractional positive-slope simultaneous chromatic nonvanishing and `ℂ_[p]`-linear independence
-from reflection coherence and co-final primitive nonvanishing on an abstract table `F : Table p ℂ`. -/
-lemma abstract_table_small_law
-    {p : ℕ} [Fact p.Prime] {F : Table p ℂ} {ι : ℂ →+* ℂ_[p]}
-    {d : ℂ_[p]} (hd : d ≠ 0) {aO : O p} (haO_lt : ‖inc p aO‖ < 1) (haO_ne : aO ≠ 0)
-    {U : Pair p} (hU_data : DataPos F ι d aO U)
-    {P_small : Prop}
-    (hcoh : P_small → ∃ u_mult : ℤ_[p]⟦X⟧, ∀ n, PeriodLift.Rel F ι u_mult n)
-    (hprim_small : P_small →
-      ∀ j : ℕ, ∃ K_cut : ℕ, ∀ k ≥ K_cut, ∀ n : ℕ, n = 9 + j + 64 * k →
-        ∃ u_idx : ZMod (p ^ (n + 1)), IsUnit u_idx ∧
-          FrickeInterpolation.dft (F (n + 1)) u_idx ≠ 0) :
-    P_small →
-      (upPair d U).1 ≠ 0 ∧ (upPair d U).2 ≠ 0 ∧
-      (∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
-        PowerSeries.C c₁ * (upPair d U).1 + PowerSeries.C c₂ * (upPair d U).2 ≠ 0) ∧
-      ∃ (m₀ : ℕ) (u₀ : ZMod (p ^ (m₀ + 1))), IsUnit u₀ ∧
-        FrickeInterpolation.dft (F (m₀ + 1)) u₀ ≠ 0 := by
-  intro hsmall
-  obtain ⟨u_mult, hu_rel⟩ := hcoh hsmall
-  have hrefl : Reflection p aO (PowerSeries.map (ofZ p) u_mult) U :=
-    dataPos_reflect hU_data hu_rel
-  have hhn : ∀ j : ℕ, ∃ k_step : ℕ, BoundedKernel.row p aO U (j + 2 * k_step) ≠ 0 := by
-    intro j
-    obtain ⟨K_cut, hK_cut⟩ := hprim_small hsmall j
-    obtain ⟨n, hn_def⟩ : ∃ n : ℕ, n = 9 + j + 64 * K_cut := ⟨9 + j + 64 * K_cut, rfl⟩
-    obtain ⟨u_idx, hu_unit, hdft_ne⟩ := hK_cut K_cut (le_refl _) n hn_def
-    have hx := mul_ne_zero hd ((map_ne_zero ι).mpr hdft_ne)
-    refine ⟨5 + 32 * K_cut, ?_⟩
-    rw [show j + 2 * (5 + 32 * K_cut) = n + 1 by omega]
-    intro hz0
-    apply hx
-    have heq := hU_data n u_idx hu_unit
-    have hs := root_small
-      ((FrickeInterpolation.root_char u_idx hu_unit).map_of_injective ι.injective).pow_eq_one
-    have heval0 : valueO (ι (ZMod.stdAddChar u_idx)) (BoundedKernel.row p aO U (n + 1)) = 0 := by
-      change evaluateO _ hs (BoundedKernel.row p aO U (n + 1)) = 0
-      rw [hz0]
-      exact map_zero (evaluateO _ hs)
-    exact heq.symm.trans heval0
-  obtain ⟨hU1, hU2⟩ :=
-    PositiveSlopeRecoveryAndCubic.nonzero_of_norm_lt_one haO_lt haO_ne hrefl hhn
-  have hsys : System p aO (PowerSeries.map (ofZ p) u_mult) U :=
-    BoundedKernel.reflect_system hrefl
-  obtain ⟨r_jet, hr_jet⟩ :=
-    PositiveSlopeRecoveryAndCubic.four_of_norm_lt_one haO_lt haO_ne hsys (Or.inl hU1)
-  obtain ⟨K0, hK0⟩ := hprim_small hsmall 0
-  obtain ⟨m0, hm0_def⟩ : ∃ m0 : ℕ, m0 = 9 + 0 + 64 * K0 := ⟨9 + 0 + 64 * K0, rfl⟩
-  obtain ⟨u0, hu0_unit, hdft0_ne⟩ := hK0 K0 (le_refl _) m0 hm0_def
-  exact ⟨CuspSigned.lift_ne_zero hd hU1, CuspSigned.lift_ne_zero hd hU2,
-    CuspSigned.linear_ne_zero_upPair hd hr_jet,
-    m0, u0, hu0_unit, hdft0_ne⟩
+  refine ⟨hdft_nz, ?_⟩
+  rw [← hP_eq, hP_val, hf_neg_fn, hg_neg_fn, closedFormPairVal_neg]
 
 end AlgebraicEigenformPositiveSlope
 

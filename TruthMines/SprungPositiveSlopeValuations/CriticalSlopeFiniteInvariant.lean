@@ -5,24 +5,28 @@ public import Mathlib.Algebra.CharP.Lemmas
 public import Mathlib.Tactic.LinearCombination
 
 /-!
-# Single-Step Tower-Independent Finite Invariant for All Positive Slopes (Including Sprung's
-  Critical Sporadic Locus)
+# Tower-Independent Critical-Slope Finite Invariant and Exact Closed-Form Asymptotic Valuations
 
-Resolves the positive-slope sporadic cancellation regime (`v = p^{-k} / 2` and
-`v₂ = p^{-k} (1 + p⁻¹ - p⁻²)`) excluded in
-[F. Sprung, *Algebra & Number Theory* **11**(4), 885–928 (2017), Remark 1.8, Definition 8.3, Theorem 8.5, Proposition 8.12 & Lemma 8.15](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=38)
+Resolves the positive-slope critical-tie matrix-valuation regime (`v = p^{-k} / 2` and
+`v₂ = p^{-k} (1 + p⁻¹ - p⁻²)` in Lemma 8.15, which forces the narrower positive-slope sporadic
+exclusion in Remark 1.8, Definition 8.3, Theorem 8.5, Corollary 8.6, and Proposition 8.12) of
+[F. Sprung, *Algebra & Number Theory* **11**(4), 885–928 (2017), Section 8](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=37)
 (`0 sorry`):
 
 1. **`TruncatedValuation` & `FrobeniusStep`**: Establishes truncated `p`-adic valuation loss
    invariance under `p²`-power Frobenius congruences on cyclotomic towers (`frob_phi`, `preserve`,
    `invariant`).
 2. **`CriticalDichotomy` & `FiniteInvariant`**: Defines the single finite invariant `offset D k`
-   (`ell D k` on the critical locus `2 v_p(a) = p^{-k}`), proves the closed-form all-layer
-   continuant valuation rule (`all_slopes`), uniqueness of any boundary break layer
-   (`unique_exception`), equivalence `offset D k = 0 ↔` infinite parity-alternating critical ties
+   (`ell D k` on the critical slope `2 v_p(a) = p^{-k}`, and `2 v_p(a) - p / ((p + 1) p^k) > 0`
+   on non-critical slopes `2 v_p(a) > p^{-k}`), proves the all-layer continuant valuation rule
+   (`all_slopes`), equivalence `offset D k = 0 ↔` infinite even-offset critical ties
    (`finite_test`), and strict independence of `offset D k` across compatible primitive-root towers
-   (`tower_independence`), resolving the positive-slope sporadic matrix inequality in Sprung (2017),
-   Remark 1.8, Definition 8.3, Theorem 8.5, Proposition 8.12, and Lemma 8.15.
+   (`tower_independence`).
+3. **`ClosedFormAsymptoticValuation`**: Combines `FiniteInvariant`, `UniformWeights.close_tower`,
+   `ContinuantSlope.tie_identity`, and `leading_of_isCompact_coeffs` into the single explicit
+   closed-form asymptotic valuation theorem `closedForm_valuation_of_isCompact_coeffs`, outputting
+   `v (P a e z n f g) = closedFormPairVal p a k ℓ f g i j n` for all `n ≥ N₀` and all primitive
+   `p^{n+1}`-th roots `z` with zero unresolved disjunctions.
 -/
 
 @[expose] public section
@@ -665,10 +669,6 @@ lemma before (hk : 1 ≤ k) (hi : ∀ i : ℕ, 1 ≤ i → i < k → D.B i < 0) 
     rw [Nat.cast_add,Nat.cast_one]
     linarith
 
-lemma critical (hk : 1 ≤ k) (he : 2*v D.a = depth p k) : First D k :=
-  ⟨hk,by rw [B,he,sub_self],fun i _ hi => by
-    rw [B,he]; exact sub_neg.mpr (depth_lt p hi)⟩
-
 lemma onwards (hk : First D k) (hj : k ≤ j) : 0 ≤ D.B j := by
   induction j, hj using Nat.le_induction with
   | base => exact hk.2.1
@@ -756,15 +756,6 @@ theorem finite_test (hc : Compatible D) (hk : First D k) :
   by_contra he
   exact h (end_ties hc hk (lt_of_le_of_ne (offset_nonneg hk) (Ne.symm he)))
 
-lemma unique_exception {m' : ℕ} (h : l = L p (k+2*m+2)) (h' : l = L p (k+2*m'+2)) :
-    m = m' := by
-  have he := h.symm.trans h'
-  rw [L,L,div_left_inj' (by positivity : (p:ℝ)+1 ≠ 0)] at he
-  rcases lt_trichotomy m m' with hm|hm|hm
-  · exact ((depth_lt p (by omega : k+2*m+2 < k+2*m'+2)).ne he.symm).elim
-  · exact hm
-  exact ((depth_lt p (by omega : k+2*m'+2 < k+2*m+2)).ne he).elim
-
 theorem all_slopes (Z : Tower p) (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1) :
     let D := factors Z ha hs he
     ∃ k, First D k ∧ Growth D k ∧
@@ -820,6 +811,406 @@ theorem tower_independence (Z W : Tower p) (ha : a ≠ 0) (hs : 0 < v a) (he : �
   exact (h'.ne (hN (k+2*m+1) (by omega))).elim
 
 end FiniteInvariant
+
+namespace ClosedFormAsymptoticValuation
+
+open Filter Topology IsUltrametricDist RootValues Continuants Continuants.Factors ContinuantSlope
+open TailEstimate SprungStepValuation UniformWeights UniformValuation
+open TruncatedValuation FrobeniusStep CriticalDichotomy FiniteInvariant
+
+/-- Purely arithmetic characterization of the unique critical slope threshold `k ≥ 1`:
+`p⁻ᵏ ≤ 2 · va` while `2 · va < p⁻ʳ` for all `1 ≤ r < k`. -/
+def IsCriticalThreshold (p : ℕ) (va : ℝ) (k : ℕ) : Prop :=
+  1 ≤ k ∧ 1 / (p : ℝ) ^ k ≤ 2 * va ∧ ∀ r : ℕ, 1 ≤ r → r < k → 2 * va < 1 / (p : ℝ) ^ r
+
+lemma first_iff_isCriticalThreshold {p : ℕ} [Fact p.Prime] {D : Factors p} {k : ℕ} :
+    First D k ↔ IsCriticalThreshold p (v D.a) k := by
+  unfold First IsCriticalThreshold B depth
+  refine ⟨fun ⟨h1, h2, h3⟩ ↦ ⟨h1, by linarith, fun r hr1 hrk ↦ by linarith [h3 r hr1 hrk]⟩,
+    fun ⟨h1, h2, h3⟩ ↦ ⟨h1, by linarith, fun r hr1 hrk ↦ by linarith [h3 r hr1 hrk]⟩⟩
+
+/-- Closed-form valuation of even-offset continuants `c_{k + 2m}` (`n ≡ k mod 2`). -/
+def evenContinuantVal (p : ℕ) (va : ℝ) (k n : ℕ) : ℝ :=
+  (k : ℝ) * va + (p : ℝ) / ((p : ℝ) ^ 2 - 1) * (1 / (p : ℝ) ^ k - 1 / (p : ℝ) ^ n)
+
+/-- Closed-form asymptotic continuant valuation `v_p(c_n)` across both parities of `n - k`
+in terms of the critical threshold `k` and the tower-independent invariant `ℓ = offset D k`. -/
+def continuantVal (p : ℕ) (va : ℝ) (k : ℕ) (ℓ : ℝ) (n : ℕ) : ℝ :=
+  if (n - k) % 2 = 0 then
+    evenContinuantVal p va k n
+  else
+    evenContinuantVal p va k (n - 1) + va +
+      if ℓ = 0 then
+        1 / (p : ℝ) ^ n - 1 / (p : ℝ) ^ (n + 1)
+      else
+        1 / (((p : ℝ) + 1) * (p : ℝ) ^ (n - 1)) - ℓ
+
+/-- Closed-form sharp-branch leading valuation at level `n + 1`. -/
+def sharpBranchVal (p : ℕ) (va : ℝ) (k : ℕ) (ℓ : ℝ) (muSharp : ℝ) (i n : ℕ) : ℝ :=
+  muSharp + (i : ℝ) / (((p : ℝ) - 1) * (p : ℝ) ^ n) + continuantVal p va k ℓ n
+
+/-- Closed-form flat-branch leading valuation at level `n + 1`. -/
+def flatBranchVal (p : ℕ) (va : ℝ) (k : ℕ) (ℓ : ℝ) (muFlat : ℝ) (j n : ℕ) : ℝ :=
+  muFlat + (j : ℝ) / (((p : ℝ) - 1) * (p : ℝ) ^ n) + 1 / (p : ℝ) ^ n +
+    continuantVal p va k ℓ (n - 1)
+
+/-- Single deterministic closed-form asymptotic valuation of `P a e z n f g` for all `n ≥ N₀`
+and all primitive `p^{n+1}`-th roots of unity `z`, resolving the tie vs. non-tie shift via
+`i = j ∧ ℓ = 0 ∧ (n - k) % 2 = 0 ∧ ‖a * g i - f i‖ < ‖f i‖`. -/
+def closedFormPairVal (p : ℕ) [Fact p.Prime] (a : ℂ_[p]) (k : ℕ) (ℓ : ℝ)
+    (f g : ℕ → ℂ_[p]) (i j n : ℕ) : ℝ :=
+  if f = 0 then
+    flatBranchVal p (v a) k ℓ (v (g j)) j n
+  else if g = 0 then
+    sharpBranchVal p (v a) k ℓ (v (f i)) i n
+  else
+    min (sharpBranchVal p (v a) k ℓ (v (f i)) i n)
+        (flatBranchVal p (v a) k ℓ (v (g j)) j n) +
+      if i = j ∧ ℓ = 0 ∧ (n - k) % 2 = 0 ∧ ‖a * g i - f i‖ < ‖f i‖ then
+        1 / (p : ℝ) ^ (n + 1) - 1 / (p : ℝ) ^ (n + 2)
+      else
+        0
+
+lemma offset_eq_of_strict {p : ℕ} [Fact p.Prime] {D : Factors p} {k : ℕ}
+    (hstrict : 1 / (p : ℝ) ^ k < 2 * v D.a) :
+    offset D k = 2 * v D.a - 1 / (p : ℝ) ^ k + 1 / (((p : ℝ) + 1) * (p : ℝ) ^ k) := by
+  have hB : D.B k ≠ 0 := by
+    unfold B depth
+    linarith
+  rw [offset, ite_eq_right hB]
+  unfold B L depth
+  rw [div_div, mul_comm ((p : ℝ) ^ k) ((p : ℝ) + 1)]
+
+lemma offset_le_B_add_L {p : ℕ} [Fact p.Prime] {D : Factors p} {k : ℕ} (hk : First D k) :
+    offset D k ≤ D.B k + L p k := by
+  unfold offset
+  split
+  next he =>
+    rw [he, zero_add]
+    obtain ⟨hg, hw, _⟩ := before hk.1 hk.2.2
+    have hw0 : D.w k = 0 := hw.trans he
+    have hL2_le : L p (k + 2) ≤ L p k := by
+      linarith [split_L p k, (small_defect p k).1]
+    by_cases hy : 1 - D.R k = 0
+    · rw [deep hk.1 hg hw0 (fun h ↦ (h hy).elim)]
+      exact hL2_le
+    · rcases lt_trichotomy (v (1 - D.R k)) (defect p k) with hlt | heq | hgt
+      · have hsh := (shallow hk.1 hg hw0 hy hlt).1
+        have hnn := (unit_step hk.1 hk.2.1 hg hw0 hy).2.2.1
+        linarith
+      · exact (tied hk.1 hg hw0 heq).trans hL2_le
+      · rw [deep hk.1 hg hw0 (fun _ ↦ hgt)]
+        exact hL2_le
+  next _ => exact le_rfl
+
+lemma eventually_continuantVal_and_tie {p : ℕ} [Fact p.Prime] {D : Factors p} {k : ℕ}
+    (hc : Compatible D) (hk : First D k) (hgrow : Growth D k) :
+    ∀ᶠ n in atTop,
+      k + 1 ≤ n ∧
+      D.c n ≠ 0 ∧
+      v (D.c n) = continuantVal p (v D.a) k (offset D k) n ∧
+      (Tie D n ↔ (offset D k = 0 ∧ (n - k) % 2 = 0)) := by
+  have hmain_eq : ∀ r : ℕ, mainValue D k r = evenContinuantVal p (v D.a) k r := by
+    intro r; rfl
+  have hL_eq : ∀ r : ℕ, L p r = 1 / (((p : ℝ) + 1) * (p : ℝ) ^ r) := by
+    intro r
+    unfold L depth
+    rw [div_div, mul_comm ((p : ℝ) ^ r) ((p : ℝ) + 1)]
+  rcases (offset_nonneg hk).eq_or_lt with hℓ0 | hℓ_pos
+  · filter_upwards [eventually_ge_atTop (k + 1)] with n hn
+    let m : ℕ := (n - k) / 2
+    rcases Nat.mod_two_eq_zero_or_one (n - k) with hpar | hpar
+    · have hnk : n = k + 2 * m := by omega
+      obtain ⟨hcnz, hcv, _⟩ := hgrow m
+      have htie : Tie D (k + 2 * m) := repeat_forever hc hk hℓ0.symm m
+      refine ⟨hn, hnk ▸ hcnz, ?_, ?_⟩
+      · rw [continuantVal, ite_eq_left hpar, ← hmain_eq, hnk, hcv]
+      · exact ⟨fun _ ↦ ⟨hℓ0.symm, hpar⟩, fun _ ↦ hnk ▸ htie⟩
+    · have hnk : n = k + 2 * m + 1 := by omega
+      have hn1 : n - 1 = k + 2 * m := by omega
+      obtain ⟨hcm_nz, hcm_v, hadj⟩ := hgrow m
+      have hupd : Updated D (k + 2 * m) (defect p (k + 2 * m)) :=
+        hadj.1 (by rw [← hℓ0]; exact pos p _)
+      have hdef_eq : defect p (k + 2 * m) = 1 / (p : ℝ) ^ n - 1 / (p : ℝ) ^ (n + 1) := by
+        unfold defect depth
+        rw [show k + 2 * m + 1 = n by omega, show k + 2 * m + 2 = n + 1 by omega]
+      have hnot_tie : ¬ Tie D (k + 2 * m + 1) := by
+        intro ht_odd
+        have hgood_odd : D.Good (k + 2 * m + 1) := ⟨hupd.1, hcm_nz⟩
+        have hw_odd := D.w_formula (by omega) hgood_odd
+        rw [Nat.add_sub_cancel, ht_odd.2.1, hupd.2] at hw_odd
+        have hBk : 0 ≤ D.B (k + 2 * m + 1) := onwards hk (by omega)
+        unfold B at hBk
+        linarith [(small_defect p (k + 2 * m)).1]
+      refine ⟨hn, hnk ▸ hupd.1, ?_, ?_⟩
+      · rw [continuantVal, ite_eq_right (by omega : (n - k) % 2 ≠ 0), ite_eq_left hℓ0.symm,
+          hn1, ← hmain_eq, ← hcm_v, ← hdef_eq, hnk, hupd.2]
+      · rw [hnk]
+        exact ⟨fun ht ↦ (hnot_tie ht).elim, fun ⟨_, hp0⟩ ↦ by omega⟩
+  · obtain ⟨M₁, hM₁⟩ := eventually_atTop.mp ((tend_L p).eventually (gt_mem_nhds hℓ_pos))
+    obtain ⟨M₂, hM₂⟩ := eventually_atTop.mp (end_ties hc hk hℓ_pos)
+    filter_upwards [eventually_ge_atTop (max (k + 1) (max M₁ (k + 2 * M₂)))] with n hn
+    have hnk1 : k + 1 ≤ n := le_trans (le_max_left _ _) hn
+    have hn_max2 : max M₁ (k + 2 * M₂) ≤ n := le_trans (le_max_right _ _) hn
+    have hnM1 : M₁ ≤ n := le_trans (le_max_left _ _) hn_max2
+    have hnM2 : k + 2 * M₂ ≤ n := le_trans (le_max_right _ _) hn_max2
+    let m : ℕ := (n - k) / 2
+    rcases Nat.mod_two_eq_zero_or_one (n - k) with hpar | hpar
+    · have hnk : n = k + 2 * m := by omega
+      have hmM2 : M₂ ≤ m := by omega
+      obtain ⟨hcnz, hcv, _⟩ := hgrow m
+      refine ⟨hnk1, hnk ▸ hcnz, ?_, ?_⟩
+      · rw [continuantVal, ite_eq_left hpar, ← hmain_eq, hnk, hcv]
+      · rw [hnk]
+        exact ⟨fun ht ↦ (hM₂ m hmM2 ht).elim, fun ⟨h0, _⟩ ↦ (hℓ_pos.ne' h0).elim⟩
+    · have hnk : n = k + 2 * m + 1 := by omega
+      have hn1 : n - 1 = k + 2 * m := by omega
+      obtain ⟨hcm_nz, hcm_v, hadj⟩ := hgrow m
+      have hL_lt : L p (k + 2 * m + 2) < offset D k :=
+        hM₁ (k + 2 * m + 2) (by omega)
+      have hupd : Updated D (k + 2 * m) (L p (k + 2 * m) - offset D k) :=
+        hadj.2.1 hL_lt
+      have hnot_tie : ¬ Tie D (k + 2 * m + 1) := by
+        intro ht_odd
+        have hgood_odd : D.Good (k + 2 * m + 1) := ⟨hupd.1, hcm_nz⟩
+        have hw_odd := D.w_formula (by omega) hgood_odd
+        rw [Nat.add_sub_cancel, ht_odd.2.1, hupd.2] at hw_odd
+        have hoff_le := offset_le_B_add_L hk
+        unfold B at hoff_le
+        have hdiff_L : depth p (k + 2 * m + 1) - L p (k + 2 * m) = L p (k + 2 * m + 1) := by
+          unfold L
+          rw [← depth_step p (k + 2 * m)]
+          have hp1 : (p : ℝ) + 1 ≠ 0 := by linarith [ppos p]
+          have hp0 : (p : ℝ) ≠ 0 := by linarith [ppos p]
+          field_simp [hp1, hp0]
+          ring
+        have hLk_diff : depth p k - L p k = (p : ℝ) * L p k := by
+          unfold L
+          have hp1 : (p : ℝ) + 1 ≠ 0 := by linarith [ppos p]
+          field_simp [hp1]
+          ring
+        have hL_mono : L p (k + 2 * m + 1) < L p k := by
+          unfold L
+          exact div_lt_div_of_pos_right (depth_lt p (by omega)) (by linarith [ppos p])
+        have hpL_gt : L p k < (p : ℝ) * L p k := by
+          have hLk_pos : 0 < L p k := pos p k
+          nlinarith [ppos p]
+        linarith
+      refine ⟨hnk1, hnk ▸ hupd.1, ?_, ?_⟩
+      · rw [continuantVal, ite_eq_right (by omega : (n - k) % 2 ≠ 0), ite_eq_right hℓ_pos.ne',
+          hn1, ← hmain_eq, ← hcm_v, ← hL_eq, hnk, hupd.2]
+      · rw [hnk]
+        exact ⟨fun ht ↦ (hnot_tie ht).elim, fun ⟨h0, _⟩ ↦ (hℓ_pos.ne' h0).elim⟩
+
+/-- **Single Closed-Form Asymptotic Positive-Slope Valuation Theorem for Compact-Coefficient Pairs**:
+for any `a, e ∈ ℂ_[p]` (`a ≠ 0`, `0 < v a`, `‖e‖ = 1`) and any compact-coefficient pair `(f, g) ≠ (0, 0)`,
+combines `leading_of_isCompact_coeffs`, `FiniteInvariant.all_slopes`, `FiniteInvariant.tower_independence`,
+`UniformWeights.close_tower`, and `ContinuantSlope.tie_identity` into a single deterministic
+closed-form asymptotic valuation formula `v (P a e z n f g) = closedFormPairVal p a k ℓ f g i j n`
+across all `n ≥ N₀` and all primitive `p^{n+1}`-th roots of unity `z`, without sporadic exclusions
+or unresolved disjunctions. -/
+theorem closedForm_valuation_of_isCompact_coeffs {p : ℕ} [Fact p.Prime] {a e : ℂ_[p]}
+    (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1)
+    {K : Set ℂ_[p]} (hK : IsCompact K) {f g : ℕ → ℂ_[p]}
+    (hfK : ∀ m, f m ∈ K) (hgK : ∀ m, g m ∈ K) (hne : f ≠ 0 ∨ g ≠ 0) :
+    ∃ (k i j N₀ : ℕ) (ℓ : ℝ),
+      IsCriticalThreshold p (v a) k ∧
+      0 ≤ ℓ ∧
+      (1 / (p : ℝ) ^ k < 2 * v a →
+        ℓ = 2 * v a - 1 / (p : ℝ) ^ k + 1 / (((p : ℝ) + 1) * (p : ℝ) ^ k)) ∧
+      (∀ Z : Tower p,
+        let D := factors Z ha hs he
+        First D k ∧ offset D k = ℓ ∧ (ℓ = 0 ↔ ∀ m : ℕ, Tie D (k + 2 * m))) ∧
+      (f = 0 ∨ Leading f i) ∧
+      (g = 0 ∨ Leading g j) ∧
+      ∀ n ≥ N₀, ∀ z : ℂ_[p], IsPrimitiveRoot z (p ^ (n + 1)) →
+        P a e z n f g ≠ 0 ∧
+        v (P a e z n f g) = closedFormPairVal p a k ℓ f g i j n := by
+  obtain ⟨Z₀⟩ := towers p
+  let D := factors Z₀ ha hs he
+  obtain ⟨k, hk, hgrow, htie_iff, _⟩ := all_slopes Z₀ ha hs he
+  let ℓ : ℝ := offset D k
+  obtain ⟨i, hfi⟩ := zero_or_leading_of_isCompact_coeffs hK hfK
+  obtain ⟨j, hgj⟩ := zero_or_leading_of_isCompact_coeffs hK hgK
+  have hc₀ : Compatible D := cyclotomic Z₀ ha hs he
+  have hev_c := eventually_continuantVal_and_tie hc₀ hk hgrow
+  have hev_c_prev : ∀ᶠ n in atTop,
+      D.c (n - 1) ≠ 0 ∧ v (D.c (n - 1)) = continuantVal p (v D.a) k ℓ (n - 1) := by
+    obtain ⟨M₀, hM₀⟩ := eventually_atTop.mp hev_c
+    filter_upwards [eventually_ge_atTop (M₀ + 1)] with n hn
+    have hprev := hM₀ (n - 1) (by omega)
+    exact ⟨hprev.2.1, hprev.2.2.1⟩
+  have htick_eq : ∀ (x : ℕ) (n : ℕ),
+      (x : ℝ) * tick p n = (x : ℝ) / (((p : ℝ) - 1) * (p : ℝ) ^ n) := by
+    intro x n
+    unfold tick depth
+    rw [div_div, mul_comm ((p : ℝ) ^ n) ((p : ℝ) - 1), mul_one_div]
+  have hev_Q : ∀ᶠ n in atTop, ∀ z : ℂ_[p], IsPrimitiveRoot z (p ^ (n + 1)) →
+      v (Q D n z f g i j) = closedFormPairVal p a k ℓ f g i j n := by
+    rcases hfi with rfl | hfi'
+    · have hgj' : Leading g j := hgj.resolve_left (hne.resolve_left (not_not.mpr rfl))
+      filter_upwards [hev_c, hev_c_prev] with n hn_c hn_prev z hz
+      have hn1 : 1 ≤ n := by have := hk.1; omega
+      have ht := nontrivial hz
+      have hv_z : v (z - 1) = tick p n := val_root hz
+      have hterm0 : term z (0 : ℕ → ℂ_[p]) i = 0 := by simp [term]
+      have hbc := mul_ne_zero (D.bn n hn1) hn_prev.1
+      have hgz := mul_ne_zero hgj'.nz (pow_ne_zero j ht)
+      rw [closedFormPairVal, ite_eq_left rfl]
+      unfold Q sharp flat
+      rw [hterm0, zero_mul, zero_sub, vneg]
+      unfold term
+      rw [vmul hgz hbc,
+        vmul hgj'.nz (pow_ne_zero j ht), vpow, hv_z, htick_eq,
+        vmul (D.bn n hn1) hn_prev.1, D.bd n hn1, hn_prev.2]
+      unfold flatBranchVal depth
+      change _ = _ + continuantVal p (v D.a) k ℓ (n - 1)
+      ring
+    · rcases hgj with rfl | hgj'
+      · filter_upwards [hev_c] with n hn_c z hz
+        have ht := nontrivial hz
+        have hv_z : v (z - 1) = tick p n := val_root hz
+        have hterm0 : term z (0 : ℕ → ℂ_[p]) j = 0 := by simp [term]
+        have hfz := mul_ne_zero hfi'.nz (pow_ne_zero i ht)
+        rw [closedFormPairVal, ite_eq_right (show f ≠ 0 from fun h0 ↦ hfi'.nz (by simp [h0])),
+          ite_eq_left rfl]
+        unfold Q sharp flat
+        rw [hterm0, zero_mul, sub_zero]
+        unfold term
+        rw [vmul hfz hn_c.2.1,
+          vmul hfi'.nz (pow_ne_zero i ht), vpow, hv_z, htick_eq, hn_c.2.2.1]
+        rfl
+      · have hf_ne : f ≠ 0 := fun h0 ↦ hfi'.nz (by simp [h0])
+        have hg_ne : g ≠ 0 := fun h0 ↦ hgj'.nz (by simp [h0])
+        let u_rat : ℂ_[p] := a * g i / f i
+        have hev_u : ∀ᶠ n in atTop, u_rat - 1 ≠ 0 → ‖u_rat - 1‖ < 1 →
+            defect p n < v (u_rat - 1) := by
+          by_cases hu1 : u_rat - 1 = 0
+          · exact Eventually.of_forall fun _ hne _ ↦ (hne hu1).elim
+          · by_cases hlt1 : ‖u_rat - 1‖ < 1
+            · have hv_pos : 0 < v (u_rat - 1) := by
+                have h1 := (vlt one_ne_zero hu1).mpr (by simpa using hlt1)
+                rwa [vone p] at h1
+              filter_upwards [(tends_defect p).eventually (gt_mem_nhds hv_pos)] with n hn _ _
+              exact hn
+            · exact Eventually.of_forall fun _ _ hlt ↦ (hlt1 hlt).elim
+        filter_upwards [hev_c, hev_c_prev, tie D (v (D.a * g j / f i)) j i, hev_u]
+          with n hn_c hn_prev htie_n hu_n z hz
+        have hn1 : 1 ≤ n := by have := hk.1; omega
+        have hd_good : D.Good n := ⟨hn_c.2.1, hn_prev.1⟩
+        have hsharp_eq : v (f i) + (i : ℝ) * tick p n + v (D.c n) =
+            sharpBranchVal p (v a) k ℓ (v (f i)) i n := by
+          rw [htick_eq, hn_c.2.2.1]
+          rfl
+        have hflat_eq : v (g j) + (j : ℝ) * tick p n + v (D.b n * D.c (n - 1)) =
+            flatBranchVal p (v a) k ℓ (v (g j)) j n := by
+          rw [htick_eq, vmul (D.bn n hn1) hn_prev.1, D.bd n hn1, hn_prev.2]
+          unfold flatBranchVal depth
+          change _ = _ + continuantVal p (v D.a) k ℓ (n - 1)
+          ring
+        rw [closedFormPairVal, ite_eq_right hf_ne, ite_eq_right hg_ne]
+        by_cases hw_eq : D.w n = test p (v (D.a * g j / f i)) j i n
+        · obtain ⟨hji, hM0, hw0, hR1_ne, hvR1⟩ := htie_n.2 hw_eq
+          have hij : i = j := hji.symm
+          subst hij
+          have h1R_ne : 1 - D.R n ≠ 0 := by
+            rw [← neg_sub]; exact neg_ne_zero.mpr hR1_ne
+          have hv1R : v (1 - D.R n) = defect p n := by
+            rw [← neg_sub, vneg]; exact hvR1
+          have hTie_n : Tie D n := ⟨hd_good, hw0, h1R_ne, hv1R⟩
+          obtain ⟨hℓ_zero, hpar_zero⟩ := hn_c.2.2.2.mp hTie_n
+          have ht := nontrivial hz
+          have hv_z : v (z - 1) = tick p n := val_root hz
+          have hbc := mul_ne_zero (D.bn n hn1) hn_prev.1
+          have h1z := mul_ne_zero hfi'.nz (pow_ne_zero i ht)
+          have hW_ne : f i * (z - 1) ^ i * (D.b n * D.c (n - 1)) / D.a ≠ 0 :=
+            div_ne_zero (mul_ne_zero h1z hbc) D.an
+          obtain ⟨he1, he2⟩ := tie_identity D hn1 hd_good hfi'.nz (z - 1) i (g i)
+          have hvW : v (f i * (z - 1) ^ i * (D.b n * D.c (n - 1)) / D.a) =
+              sharpBranchVal p (v a) k ℓ (v (f i)) i n := by
+            have hsh_val : v (sharp D n (f i * (z - 1) ^ i)) =
+                sharpBranchVal p (v a) k ℓ (v (f i)) i n := by
+              unfold sharp
+              rw [vmul h1z hn_c.2.1, vmul hfi'.nz (pow_ne_zero i ht), vpow, hv_z, hsharp_eq]
+            rw [he1, vmul hW_ne (D.r_nz hn1 hd_good)] at hsh_val
+            unfold Factors.w at hw0
+            linarith
+          have hmin_eq : min (sharpBranchVal p (v a) k ℓ (v (f i)) i n)
+              (flatBranchVal p (v a) k ℓ (v (g i)) i n) =
+              sharpBranchVal p (v a) k ℓ (v (f i)) i n := by
+            apply min_eq_left
+            rw [← hsharp_eq, ← hflat_eq]
+            have hw_f := D.w_formula hn1 hd_good
+            rw [vmul (D.bn n hn1) hn_prev.1, D.bd n hn1]
+            rw [vdiv (mul_ne_zero D.an hgj'.nz) hfi'.nz, vmul D.an hgj'.nz] at hM0
+            linarith
+          have hQ_eq : Q D n z f g i i =
+              (f i * (z - 1) ^ i * (D.b n * D.c (n - 1)) / D.a) * (D.R n - u_rat) := by
+            have hDa : D.a = a := rfl
+            simpa [Q, term, u_rat, hDa] using he2
+          have hu_iff : ‖a * g i - f i‖ < ‖f i‖ ↔ ‖u_rat - 1‖ < 1 := by
+            have hsub : u_rat - 1 = (a * g i - f i) / f i := by
+              dsimp [u_rat]; field_simp [hfi'.nz]
+            rw [hsub, norm_div, div_lt_one (norm_pos_iff.mpr hfi'.nz)]
+          rw [hQ_eq, hmin_eq]
+          by_cases hcong : ‖a * g i - f i‖ < ‖f i‖
+          · rw [ite_eq_left ⟨rfl, hℓ_zero, hpar_zero, hcong⟩]
+            have hlt1 : ‖u_rat - 1‖ < 1 := hu_iff.mp hcong
+            by_cases hu1 : u_rat - 1 = 0
+            · have hu_eq1 : u_rat = 1 := sub_eq_zero.mp hu1
+              rw [hu_eq1, vmul hW_ne hR1_ne, hvW, hvR1]
+              rfl
+            · have hdef_lt : defect p n < v (u_rat - 1) := hu_n hu1 hlt1
+              have hsplit : D.R n - u_rat = (D.R n - 1) - (u_rat - 1) := by ring
+              obtain ⟨hdiff_ne, hv_diff⟩ := left hR1_ne hu1 (hvR1.trans_lt hdef_lt)
+              rw [hsplit, vmul hW_ne hdiff_ne, hvW, hv_diff, hvR1]
+              rfl
+          · rw [ite_eq_right (fun h ↦ hcong h.2.2.2), add_zero]
+            have hnot_lt1 : ¬ ‖u_rat - 1‖ < 1 := fun h ↦ hcong (hu_iff.mpr h)
+            have hu1_ne : u_rat - 1 ≠ 0 := fun h0 ↦ hnot_lt1 (by rw [h0, norm_zero]; exact zero_lt_one)
+            have hu_nz : u_rat ≠ 0 := div_ne_zero (mul_ne_zero ha hgj'.nz) hfi'.nz
+            have hvu0 : v u_rat = 0 := hM0
+            have hv_ge0 : 0 ≤ v (u_rat - 1) := unit_bound hu_nz hu1_ne hvu0
+            have hv_le0 : v (u_rat - 1) ≤ 0 := by
+              by_contra! hpos
+              have hlt1 : ‖u_rat - 1‖ < 1 := by
+                have h1 := (vlt one_ne_zero hu1_ne).mp (by rwa [vone p])
+                simpa using h1
+              exact hnot_lt1 hlt1
+            have hvu1_0 : v (u_rat - 1) = 0 := le_antisymm hv_le0 hv_ge0
+            have hsplit : D.R n - u_rat = (D.R n - 1) - (u_rat - 1) := by ring
+            obtain ⟨hdiff_ne, hv_diff⟩ := lower hR1_ne hu1_ne
+              (by rw [hvu1_0, hvR1]; exact (small_defect p n).1)
+            rw [hsplit, vmul hW_ne hdiff_ne, hvW, hv_diff, hvu1_0, add_zero]
+        · have hnot_cond : ¬ (i = j ∧ ℓ = 0 ∧ (n - k) % 2 = 0 ∧ ‖a * g i - f i‖ < ‖f i‖) := by
+            rintro ⟨rfl, hℓ0, hpar0, hcong⟩
+            apply hw_eq
+            have hTie_n : Tie D n := (hn_c.2.2.2).mpr ⟨hℓ0, hpar0⟩
+            have hdom : ‖a * g i‖ = ‖f i‖ := by
+              have hd := dominant (x := a * g i - f i) (y := f i) hcong
+              rw [show (a * g i - f i) + f i = a * g i by ring] at hd
+              exact hd
+            have hM0 : v (D.a * g i / f i) = 0 := by
+              change v (a * g i / f i) = 0
+              rw [vdiv (mul_ne_zero ha hgj'.nz) hfi'.nz, v, hdom, ← v, sub_self]
+            rw [hTie_n.2.1, test, hM0]
+            simp
+          rw [ite_eq_right hnot_cond, add_zero,
+            unequal hn1 hd_good hw_eq hfi'.nz hgj'.nz hz, hsharp_eq, hflat_eq]
+  obtain ⟨N₀, hN₀⟩ := eventually_atTop.mp ((UniformValuation.all Z₀ ha hs he hfi hgj hne).and hev_Q)
+  refine ⟨k, i, j, N₀, ℓ, first_iff_isCriticalThreshold.mp hk, offset_nonneg hk,
+    fun hstr ↦ offset_eq_of_strict hstr,
+    fun Z ↦ ?_, hfi, hgj, fun n hn z hz ↦ ?_⟩
+  · have hkZ : First (factors Z ha hs he) k := hk
+    have hoffZ : offset (factors Z ha hs he) k = ℓ :=
+      tower_independence Z Z₀ ha hs he hkZ
+    have hcZ : Compatible (factors Z ha hs he) := cyclotomic Z ha hs he
+    exact ⟨hkZ, hoffZ, hoffZ ▸ (finite_test hcZ hkZ).1⟩
+  · obtain ⟨hPall, hQval⟩ := hN₀ n hn
+    obtain ⟨hPnz, hPQ⟩ := hPall z hz
+    exact ⟨hPnz, hPQ.trans (hQval z hz)⟩
+
+end ClosedFormAsymptoticValuation
 
 end TruthMines.SprungPositiveSlopeValuations
 end

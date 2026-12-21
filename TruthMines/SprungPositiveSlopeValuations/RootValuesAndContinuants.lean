@@ -14,9 +14,10 @@ public import Mathlib.Tactic.Positivity
 
 Formalizes normalized `p`-adic valuations `v : ℂ_[p] → ℝ` (`v p = 1`), primitive `p`-power
 cyclotomic root and `Φ_p` valuations, and the uncompleted weight-two continuant recursion
-`c₀ = 1, c₁ = a, c_{j+1} = a c_j - b_j c_{j-1}` of
-[F. Sprung, *Algebra & Number Theory* **11**(4), 885–928 (2017), Notation 2.12 & Lemma 8.12](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=15)
-across all finite positive slopes `0 < v a < ∞` (`0 sorry`).
+`c₀ = 1, c₁ = a, c_{j+1} = a c_j - b_j c_{j-1}` governing the step matrices of
+[F. Sprung, *Algebra & Number Theory* **11**(4), 885–928 (2017), Definition 8.1, Proposition 8.12 & Lemmas 8.13–8.16](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=37)
+across all finite positive slopes `0 < v a < ∞`, including the critical-tie matrix-valuation locus
+`v = p⁻ᵏ / 2`, `v₂ = p⁻ᵏ (1 + p⁻¹ - p⁻²)` of Lemma 8.15 (`0 sorry`).
 -/
 
 @[expose] public section

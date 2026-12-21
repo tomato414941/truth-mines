@@ -7,15 +7,15 @@ public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 /-!
-# All-Primitive-Root Uniform Positive-Slope Valuations and Ultrametric Compactness Attainment
+# Tower-Comparison Perturbation Bounds and Ultrametric Compactness Attainment
 
-Establishes the uniform all-primitive-root valuation rule for Sprung's uncompleted weight-two
-cyclotomic step product across all finite positive slopes `0 < v a < ∞` (`0 sorry`), removing
-the positive-slope sporadic exclusion of
-[F. Sprung, *Algebra & Number Theory* **11**(4), 885–928 (2017), Definition 8.3 & Theorem 8.5](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=37),
-together with ultrametric compactness attainment of first maximal-norm coefficients
-(`leading_of_isCompact_coeffs`) for power series whose coefficients lie in any compact subset of
-`ℂ_[p]`.
+Establishes primitive-root tower perturbation bounds (`UniformWeights.close_tower`), leading-term
+reduction `v (P a e z n f g) = v (Q D n z f g i j)` (`UniformValuation.all`), and ultrametric
+compactness attainment of first maximal-norm coefficients (`leading_of_isCompact_coeffs`) for
+Sprung's uncompleted weight-two cyclotomic step product across all finite positive slopes
+`0 < v a < ∞` (`0 sorry`), supplying the perturbation and compactness inputs for the closed-form
+asymptotic valuation theorem in `CriticalSlopeFiniteInvariant.lean` (cf.
+[F. Sprung, *Algebra & Number Theory* **11**(4), 885–928 (2017), Section 8](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=37)).
 -/
 
 @[expose] public section
@@ -204,13 +204,6 @@ def product (a e : ℂ_[p]) : ℕ → ℂ_[p] → Matrix (Fin 2) (Fin 2) ℂ_[p]
   | 0, _ => 1
   | n+1, z => step a e z * product a e n (z^p)
 
-lemma step_exact (a e z : ℂ_[p]) (i : ℕ) :
-    step a e (z^(p^i)) =
-      !![a,1; -(e * Polynomial.eval z (Polynomial.cyclotomic (p^(i+1)) ℂ_[p])),0] := by
-  rw [Polynomial.cyclotomic_prime_pow_eq_geom_sum (Fact.out : p.Prime),
-    Polynomial.eval_finsetSum]
-  simp [step,phi]
-
 lemma column (Z : Tower p) (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1)
     (hn : 1 ≤ n) :
     let D := factors Z ha hs he
@@ -225,16 +218,6 @@ lemma column (Z : Tower p) (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1)
     rw [product,Z.compatible,Matrix.mul_apply,Matrix.mul_apply, Fin.sum_univ_two, Fin.sum_univ_two,
       ih.1,ih.2,D.rec_step hn]
     simp [step,sub_eq_add_neg,factors,D]
-
-def Prediction (p n : ℕ) [Fact p.Prime] (a e z : ℂ_[p]) (f g : ℕ → ℂ_[p]) (i j : ℕ) : Prop :=
-  let M := product a e n z
-  let X := f i * (z-1)^i * M 0 0
-  let Y := g j * (z-1)^j * M 1 0
-  let P := value z f * M 0 0 + value z g * M 1 0
-  P ≠ 0 ∧ X+Y ≠ 0 ∧ v P = v (X+Y) ∧
-    (f ≠ 0 → g ≠ 0 → X ≠ 0 ∧ Y ≠ 0 ∧
-      (v P = min (v X) (v Y) ∨
-        v P = min (v X) (v Y) + (1/(p:ℝ)^(n+1) - 1/(p:ℝ)^(n+2))))
 
 end SprungStepValuation
 
@@ -472,7 +455,7 @@ lemma two (Z : Tower p) (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1)
     (hf : Leading f i) (hg : Leading g j) :
     let D := factors Z ha hs he
     ∀ᶠ n in atTop, ∀ z : ℂ_[p], IsPrimitiveRoot z (p^(n+1)) →
-      Prediction p n a e z f g i j ∧ v (P a e z n f g) = v (Q D n z f g i j) := by
+      P a e z n f g ≠ 0 ∧ v (P a e z n f g) = v (Q D n z f g i j) := by
   let D := factors Z ha hs he
   filter_upwards [close_tower Z ha hs he,monomial D hf.nz hg.nz i j,tail hf,tail hg]
     with n hc hm hf' hg'
@@ -484,17 +467,14 @@ lemma two (Z : Tower p) (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1)
     (scaled hx (term z f i)) (scaled hy (term z g j))
   obtain ⟨h0,he'⟩ := perturb h ht hv (multiply_tail (hf' z hz)) (multiply_tail (hg' z hz))
   simp only [Exact,mul_neg,sub_neg_eq_add,neg_ne_zero,vneg] at h h0 he' heq
-  refine ⟨⟨h0,h.2.2.1,he',fun _ _ => ⟨h.1,h.2.1,?_⟩⟩,he'.trans heq⟩
-  unfold term top bot at he'
-  rw [he']
-  exact h.2.2.2
+  exact ⟨h0,he'.trans heq⟩
 
 
 lemma all (Z : Tower p) (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1)
     (hf : f = 0 ∨ Leading f i) (hg : g = 0 ∨ Leading g j) (hne : f ≠ 0 ∨ g ≠ 0) :
     let D := factors Z ha hs he
     ∀ᶠ n in atTop, ∀ z : ℂ_[p], IsPrimitiveRoot z (p^(n+1)) →
-      Prediction p n a e z f g i j ∧ v (P a e z n f g) = v (Q D n z f g i j) := by
+      P a e z n f g ≠ 0 ∧ v (P a e z n f g) = v (Q D n z f g i j) := by
   let D := factors Z ha hs he
   have ht0 (z : ℂ_[p]) (i : ℕ) : term z 0 i = 0 := by simp [term]
   have hv0 (z : ℂ_[p]) : value z 0 = 0 := by simp [value,ht0]
@@ -511,7 +491,7 @@ lemma all (Z : Tower p) (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1)
       (mul_ne_zero (mul_ne_zero hg'.nz (pow_ne_zero _ (nontrivial hz))) hbc)).2.2
     rw [mul_neg,vneg] at hd
     constructor
-    · simpa [Prediction,bot,term,hv0] using hr
+    · simpa [P,hv0] using hr.1
     · simpa [P,Q,ht0,hv0,sharp,flat,vneg] using hr.2.2.trans hd
   rcases hg with e'|e'
   · subst g
@@ -522,21 +502,9 @@ lemma all (Z : Tower p) (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1)
     have hd := ((scaled hc (term z f i)).abs (small hz)
       (mul_ne_zero (mul_ne_zero h.nz (pow_ne_zero _ (nontrivial hz))) hn.1.1)).2.2
     constructor
-    · simpa [Prediction,top,term,hv0] using hr
+    · simpa [P,hv0] using hr.1
     · simpa [P,Q,ht0,hv0,sharp,flat] using hr.2.2.trans hd
   exact two Z ha hs he h e'
-
-
-lemma Q_norm {D : Factors p} (hx : IsPrimitiveRoot x (p^(n+1))) (hy : IsPrimitiveRoot y (p^(n+1)))
-    (h : f = 0 ∨ g = 0 ∨ i = j) :
-    ‖Q D n x f g i j‖ = ‖Q D n y f g i j‖ := by
-  unfold Q sharp flat term
-  rcases h with rfl|rfl|rfl
-  · simp [norm_mul,norm_pow,same hx hy]
-  · simp [norm_mul,norm_pow,same hx hy]
-  have hf (z : ℂ_[p]) : f i * (z-1)^i * D.c n - g i * (z-1)^i * (D.b n * D.c (n-1)) =
-      (f i * D.c n - g i * (D.b n * D.c (n-1))) * (z-1)^i := by ring
-  rw [hf x,hf y,norm_mul,norm_mul,norm_pow,norm_pow,same hx hy]
 
 lemma unequal {D : Factors p} (hn : 1 ≤ n) (hd : D.Good n)
     (hu : D.w n ≠ test p (v (D.a*g j/f i)) j i n)
@@ -566,32 +534,6 @@ lemma unequal {D : Factors p} (hn : 1 ≤ n) (hd : D.Good n)
   rcases lt_or_gt_of_ne hne with h|h
   · rw [(left h3 h4 h).2,min_eq_left h.le]
   · rw [(lower h3 h4 h).2,min_eq_right h.le]
-
-lemma independent (D : Factors p) (hf : f = 0 ∨ Leading f i) (hg : g = 0 ∨ Leading g j) :
-    ∀ᶠ n in atTop, ∀ x y : ℂ_[p], IsPrimitiveRoot x (p^(n+1)) → IsPrimitiveRoot y (p^(n+1)) →
-      v (Q D n x f g i j) = v (Q D n y f g i j) := by
-  by_cases h : f = 0 ∨ g = 0 ∨ i = j
-  · exact Eventually.of_forall (fun n x y hx hy => by rw [v,Q_norm hx hy h,v])
-  push Not at h
-  filter_upwards [eventually_ge_atTop 1,tie D (v (D.a*g j/f i)) j i] with n hn ht
-  intro x y hx hy
-  have hu := fun he => h.2.2 (ht.2 he).1.symm
-  have hq := fun {z : ℂ_[p]} (hz : IsPrimitiveRoot z (p^(n+1))) =>
-    unequal hn ht.1 hu (hf.resolve_left h.1).nz (hg.resolve_left h.2.1).nz hz
-  exact (hq hx).trans (hq hy).symm
-
-theorem valuation (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1)
-    (hf : f = 0 ∨ Leading f i) (hg : g = 0 ∨ Leading g j) (hne : f ≠ 0 ∨ g ≠ 0) :
-    ∃ N : ℕ, ∀ n ≥ N, ∀ x : ℂ_[p], IsPrimitiveRoot x (p^(n+1)) →
-      Prediction p n a e x f g i j ∧
-        ∀ y : ℂ_[p], IsPrimitiveRoot y (p^(n+1)) →
-          v (P a e x n f g) = v (P a e y n f g) := by
-  obtain ⟨Z⟩ := towers p
-  apply eventually_atTop.mp
-  filter_upwards [all Z ha hs he hf hg hne, independent (factors Z ha hs he) hf hg]
-    with n h h'
-  intro x hx
-  exact ⟨(h x hx).1,fun y hy => (h x hx).2.trans ((h' x y hx hy).trans (h y hy).2.symm)⟩
 
 end UniformValuation
 
@@ -657,22 +599,6 @@ theorem zero_or_leading_of_isCompact_coeffs {p : ℕ} [Fact p.Prime] {K : Set �
   · exact ⟨0, Or.inl hf⟩
   · obtain ⟨k, hk⟩ := leading_of_isCompact_coeffs hK hfK hf
     exact ⟨k, Or.inr hk⟩
-
-/-- **Uniform All-Primitive-Root Positive-Slope Valuation for Compact-Coefficient Series Pairs**:
-combines `leading_of_isCompact_coeffs` with `UniformValuation.valuation`. -/
-theorem valuation_of_isCompact_coeffs {p : ℕ} [Fact p.Prime] {a e : ℂ_[p]}
-    (ha : a ≠ 0) (hs : 0 < v a) (he : ‖e‖ = 1)
-    {K : Set ℂ_[p]} (hK : IsCompact K) {f g : ℕ → ℂ_[p]}
-    (hfK : ∀ i, f i ∈ K) (hgK : ∀ i, g i ∈ K) (hne : f ≠ 0 ∨ g ≠ 0) :
-    ∃ (i j N : ℕ), (f = 0 ∨ Leading f i) ∧ (g = 0 ∨ Leading g j) ∧
-      ∀ n ≥ N, ∀ x : ℂ_[p], IsPrimitiveRoot x (p ^ (n + 1)) →
-        Prediction p n a e x f g i j ∧
-          ∀ y : ℂ_[p], IsPrimitiveRoot y (p ^ (n + 1)) →
-            v (P a e x n f g) = v (P a e y n f g) := by
-  obtain ⟨i, hfi⟩ := zero_or_leading_of_isCompact_coeffs hK hfK
-  obtain ⟨j, hgj⟩ := zero_or_leading_of_isCompact_coeffs hK hgK
-  obtain ⟨N, hN⟩ := UniformValuation.valuation ha hs he hfi hgj hne
-  exact ⟨i, j, N, hfi, hgj, hN⟩
 
 end CompactCoefficients
 
