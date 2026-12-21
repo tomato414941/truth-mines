@@ -288,6 +288,63 @@ theorem curve37a1_positiveRankControlDatum_with_level2_jump_nonempty :
       D.baseRankMinusOne = 0 ∧
       D.traceAp = -3 ∧
       HasLayerCorankJump 3 (D.traceAp : ℤ_[3]) D.localCoordF 2 := by
-  sorry
+  have : Fact (Nat.Prime 3) := ⟨by decide⟩
+  let f₀ : PowerSeries ℤ_[3] :=
+    PowerSeries.X * ((1 + PowerSeries.X) ^ 3 + 2)
+  let layerIdeal : ℕ → Ideal (PowerSeries ℤ_[3]) := fun n =>
+    Ideal.span {PowerSeries.X * ∏ i ∈ Finset.Icc 1 n, towerCyclo 3 i}
+  let lr : ℕ → Type := fun n => PowerSeries ℤ_[3] ⧸ layerIdeal n
+  let proj : ∀ n : ℕ, PowerSeries ℤ_[3] →+* lr n := fun n => Ideal.Quotient.mk (layerIdeal n)
+  let sel : ℕ → Type := fun n =>
+    (Fin 1 → lr n) ⧸
+      LinearMap.range
+        (posRankSelmerMatrix 0 (proj n PowerSeries.X)
+          (proj n (towerRecurrenceU 3 ((-3 : ℤ) : ℤ_[3]) f₀ n))
+          (proj n (towerCyclo 3 n * towerRecurrenceU 3 ((-3 : ℤ) : ℤ_[3]) f₀ (n - 1)))).mulVecLin
+  refine ⟨{
+    odd_prime := by decide
+    baseRankMinusOne := 0
+    traceAp := -3
+    supersingular := ⟨-1, by norm_num⟩
+    RelaxedDual := PowerSeries ℤ_[3]
+    addCommGroupRelaxed := inferInstance
+    moduleRelaxed := inferInstance
+    relaxedGen := 1
+    relaxedNakayamaGen := fun y => ⟨y, by simp [smul_eq_mul]; ring⟩
+    relaxedNakayamaFree := fun a ha => by
+      have hmul : a * PowerSeries.X = 0 := by simpa [smul_eq_mul] using ha
+      ext n
+      have hc := congrArg (PowerSeries.coeff (n + 1)) hmul
+      simpa using hc
+    relaxedTorsionEquiv := {
+      toFun := fun _ => 0
+      invFun := fun _ => 0
+      left_inv := fun z => by
+        apply Subtype.ext
+        symm
+        have hmul : PowerSeries.X * z.1 = 0 := z.2
+        ext n
+        have hc := congrArg (PowerSeries.coeff (n + 1)) hmul
+        simpa using hc
+      right_inv := fun g => Subsingleton.elim _ _
+      map_add' := fun _ _ => (zero_add 0).symm
+    }
+    localCoordF := f₀
+    LayerRing := lr
+    commRingLayer := fun n => inferInstance
+    projLayer := proj
+    SelmerDual := sel
+    addCommGroupSelmer := fun n => inferInstance
+    moduleSelmer := fun n => inferInstance
+    splitPresentation := fun n _ => LinearEquiv.refl _ _
+  }, rfl, rfl, ⟨by decide, ?_⟩⟩
+  rw [Ideal.mem_span_singleton]
+  refine ⟨-1, ?_⟩
+  simp only [towerRecurrenceU, towerCyclo, Finset.sum_range_succ, Finset.range_zero,
+    Finset.sum_empty, zero_add, pow_zero, zero_mul, one_mul, f₀]
+  have hC : PowerSeries.C (((-3 : ℤ) : ℤ_[3])) = -(3 : PowerSeries ℤ_[3]) := by
+    simp [map_ofNat]
+  rw [hC]
+  ring
 
 end TruthMines.SupersingularPositiveRankJumpAndBsd
