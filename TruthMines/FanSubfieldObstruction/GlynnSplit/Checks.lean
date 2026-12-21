@@ -1,9 +1,11 @@
+import TruthMines.Core.Combinatorics.VanDerWaerden.BitWindows
 import TruthMines.FanSubfieldObstruction.GlynnFastWords
 import TruthMines.FanSubfieldObstruction.GlynnSplitWords
 
 namespace TruthMines.FanSubfieldObstruction.GlynnSplitInputs
 
 open GlynnFast GlynnSplitWords GlynnPacked
+open TruthMines.Core.Combinatorics.VanDerWaerden (low allBelow allBelow_spec)
 
 /-- The three simultaneous matrix products in a split-row witness. -/
 structure Products (a b q : Nat → Nat × Nat) (p undo l r : Nat → Nat) : Prop where
@@ -12,31 +14,10 @@ structure Products (a b q : Nat → Nat × Nat) (p undo l r : Nat → Nat) : Pro
   inverse_eq : ∀ j : Fin 77, checkRow 77 (undo j.val) (wide q) 1 (unitWord j)
   nonzero : ∀ j : Fin 77, coeff (l j.val) ≠ 0 ∨ coeff (r j.val) ≠ 0
 
-/-- Cover a finite row index by blocks of eight. The final block wraps. -/
-theorem of_blocks {n : Nat} [NeZero n] {P : Fin n → Prop}
-    (h : ∀ b : Fin ((n+7)/8), ∀ c : Fin 8, P (Fin.ofNat n (8*b.val+c.val))) :
-    ∀ i, P i := by
-  intro i
-  let b : Fin ((n+7)/8) := ⟨i.val/8, by have := i.isLt; omega⟩
-  let c : Fin 8 := ⟨i.val%8, Nat.mod_lt _ (by decide)⟩
-  have he : Fin.ofNat n (8*b.val+c.val) = i := Fin.ext (by
-    change (8*(i.val/8)+i.val%8)%n = i.val
-    rw [Nat.div_add_mod, Nat.mod_eq_of_lt i.isLt])
-  exact he ▸ h b c
-
-macro "check_rows" : tactic =>
-  `(tactic| (apply of_blocks; intro b; fin_cases b <;> decide))
-
 /-! ### SWAR bitmask primitives -/
 
-private def ones (w : Nat) : Nat := (1 <<< w) - 1
-
-private theorem ones_eq (w : Nat) : ones w = 2 ^ w - 1 := by
-  unfold ones; rw [Nat.shiftLeft_eq, Nat.one_mul]
-
-private theorem testBit_two_pow_sub_one (w b : Nat) :
-    (2 ^ w - 1).testBit b = decide (b < w) := by
-  rw [Nat.testBit_two_pow_sub_one]
+private theorem low_eq (w : Nat) : low w = 2 ^ w - 1 := by
+  rw [low, Nat.shiftLeft_eq, Nat.one_mul]
 
 private theorem lt_two_pow_of_testBit {x n : Nat} (h : ∀ b, n ≤ b → x.testBit b = false) :
     x < 2 ^ n := by
@@ -180,24 +161,24 @@ private def mS4   : Nat := rep2Ones% 1848 8 96 20 4
 private def mS2   : Nat := rep2Ones% 1848 8 48 39 2
 private def mS1   : Nat := rep2Ones% 1848 8 24 77 1
 
-private theorem m12_6_eq : m12_6 = repVal 12 77 (2 ^ 6 - 1) := by rw [← ones_eq]; rfl
-private theorem m12_4_eq : m12_4 = repVal 12 77 (2 ^ 4 - 1) := by rw [← ones_eq]; rfl
-private theorem m12_2_eq : m12_2 = repVal 12 77 (2 ^ 2 - 1) := by rw [← ones_eq]; rfl
-private theorem m12_1_eq : m12_1 = repVal 12 77 (2 ^ 1 - 1) := by rw [← ones_eq]; rfl
-private theorem m924_eq  : m924 = 2 ^ 924 - 1 := by rw [← ones_eq]; rfl
-private theorem m1848_eq : m1848 = 2 ^ 1848 - 1 := by rw [← ones_eq]; rfl
-private theorem m8x77_eq : m8x77 = repVal 308 8 (2 ^ 77 - 1) := by rw [← ones_eq]; rfl
-private theorem mRow4_eq : mRow4 = repVal 2464 1 (2 ^ 1232 - 1) := by rw [← ones_eq]; rfl
-private theorem mRow2_eq : mRow2 = repVal 7392 2 (2 ^ 616 - 1) := by rw [← ones_eq]; rfl
-private theorem mRow1_eq : mRow1 = repVal 3696 4 (2 ^ 308 - 1) := by rw [← ones_eq]; rfl
-private theorem mS128_eq : mS128 = repVal 1848 8 (repVal 3072 1 (2 ^ 128 - 1)) := by rw [← ones_eq]; rfl
-private theorem mS64_eq  : mS64  = repVal 1848 8 (repVal 1536 2 (2 ^ 64 - 1)) := by rw [← ones_eq]; rfl
-private theorem mS32_eq  : mS32  = repVal 1848 8 (repVal 768 3 (2 ^ 32 - 1)) := by rw [← ones_eq]; rfl
-private theorem mS16_eq  : mS16  = repVal 1848 8 (repVal 384 5 (2 ^ 16 - 1)) := by rw [← ones_eq]; rfl
-private theorem mS8_eq   : mS8   = repVal 1848 8 (repVal 192 10 (2 ^ 8 - 1)) := by rw [← ones_eq]; rfl
-private theorem mS4_eq   : mS4   = repVal 1848 8 (repVal 96 20 (2 ^ 4 - 1)) := by rw [← ones_eq]; rfl
-private theorem mS2_eq   : mS2   = repVal 1848 8 (repVal 48 39 (2 ^ 2 - 1)) := by rw [← ones_eq]; rfl
-private theorem mS1_eq   : mS1   = repVal 1848 8 (repVal 24 77 (2 ^ 1 - 1)) := by rw [← ones_eq]; rfl
+private theorem m12_6_eq : m12_6 = repVal 12 77 (2 ^ 6 - 1) := by rw [← low_eq]; rfl
+private theorem m12_4_eq : m12_4 = repVal 12 77 (2 ^ 4 - 1) := by rw [← low_eq]; rfl
+private theorem m12_2_eq : m12_2 = repVal 12 77 (2 ^ 2 - 1) := by rw [← low_eq]; rfl
+private theorem m12_1_eq : m12_1 = repVal 12 77 (2 ^ 1 - 1) := by rw [← low_eq]; rfl
+private theorem m924_eq  : m924 = 2 ^ 924 - 1 := by rw [← low_eq]; rfl
+private theorem m1848_eq : m1848 = 2 ^ 1848 - 1 := by rw [← low_eq]; rfl
+private theorem m8x77_eq : m8x77 = repVal 308 8 (2 ^ 77 - 1) := by rw [← low_eq]; rfl
+private theorem mRow4_eq : mRow4 = repVal 2464 1 (2 ^ 1232 - 1) := by rw [← low_eq]; rfl
+private theorem mRow2_eq : mRow2 = repVal 7392 2 (2 ^ 616 - 1) := by rw [← low_eq]; rfl
+private theorem mRow1_eq : mRow1 = repVal 3696 4 (2 ^ 308 - 1) := by rw [← low_eq]; rfl
+private theorem mS128_eq : mS128 = repVal 1848 8 (repVal 3072 1 (2 ^ 128 - 1)) := by rw [← low_eq]; rfl
+private theorem mS64_eq  : mS64  = repVal 1848 8 (repVal 1536 2 (2 ^ 64 - 1)) := by rw [← low_eq]; rfl
+private theorem mS32_eq  : mS32  = repVal 1848 8 (repVal 768 3 (2 ^ 32 - 1)) := by rw [← low_eq]; rfl
+private theorem mS16_eq  : mS16  = repVal 1848 8 (repVal 384 5 (2 ^ 16 - 1)) := by rw [← low_eq]; rfl
+private theorem mS8_eq   : mS8   = repVal 1848 8 (repVal 192 10 (2 ^ 8 - 1)) := by rw [← low_eq]; rfl
+private theorem mS4_eq   : mS4   = repVal 1848 8 (repVal 96 20 (2 ^ 4 - 1)) := by rw [← low_eq]; rfl
+private theorem mS2_eq   : mS2   = repVal 1848 8 (repVal 48 39 (2 ^ 2 - 1)) := by rw [← low_eq]; rfl
+private theorem mS1_eq   : mS1   = repVal 1848 8 (repVal 24 77 (2 ^ 1 - 1)) := by rw [← low_eq]; rfl
 
 /-! ### SWAR 8-row wide encoding verifier -/
 
@@ -276,7 +257,7 @@ private theorem testBit_m2 (s cnt : Nat) (hs : 0 < s) (hcnt : cnt < 256)
   have hu : 2 ^ s - 1 < 2 ^ (24 * s) := two_pow_sub_one_lt (by omega)
   have hinner : repVal (24 * s) cnt (2 ^ s - 1) < 2 ^ 1848 := by
     refine lt_two_pow_of_testBit fun t ht => ?_
-    rw [testBit_repVal (24 * s) cnt _ t hcnt hu, testBit_two_pow_sub_one]
+    rw [testBit_repVal (24 * s) cnt _ t hcnt hu, Nat.testBit_two_pow_sub_one]
     by_cases hlt : t < 24 * s * cnt
     · have hcnt_pos : 0 < cnt := by
         rcases cnt with _ | k
@@ -308,7 +289,7 @@ private theorem testBit_m2 (s cnt : Nat) (hs : 0 < s) (hcnt : cnt < 256)
     · simp [hlt]
   rw [testBit_repVal 1848 8 _ b (by decide) hinner,
       testBit_repVal (24 * s) cnt _ (b % 1848) hcnt hu,
-      testBit_two_pow_sub_one]
+      Nat.testBit_two_pow_sub_one]
   simp [Bool.and_assoc]
 
 private theorem testBit_spread_step (x : Nat) (s cnt : Nat) (hs : 0 < s) (hs128 : s ≤ 128)
@@ -592,7 +573,7 @@ private theorem testBit_row_expand (x0 : Nat) (f : Nat → Nat → Bool)
     intro b
     have hm4 : ∀ t, mRow4.testBit t = decide (t < 1232) := by
       intro t
-      rw [mRow4_eq, testBit_repVal 2464 1 _ t (by decide) (two_pow_sub_one_lt (by decide)), testBit_two_pow_sub_one]
+      rw [mRow4_eq, testBit_repVal 2464 1 _ t (by decide) (two_pow_sub_one_lt (by decide)), Nat.testBit_two_pow_sub_one]
       by_cases h1 : t < 1232
       · simp [h1, show t < 2464 by omega, Nat.mod_eq_of_lt (show t < 2464 by omega)]
       · by_cases h2 : t < 2464
@@ -634,7 +615,7 @@ private theorem testBit_row_expand (x0 : Nat) (f : Nat → Nat → Bool)
     intro b
     have hm2 : ∀ t, mRow2.testBit t = (decide (t < 14784) && decide (t % 7392 < 616)) := by
       intro t
-      rw [mRow2_eq, testBit_repVal 7392 2 _ t (by decide) (two_pow_sub_one_lt (by decide)), testBit_two_pow_sub_one]
+      rw [mRow2_eq, testBit_repVal 7392 2 _ t (by decide) (two_pow_sub_one_lt (by decide)), Nat.testBit_two_pow_sub_one]
     dsimp only [x2, spreadStep]
     rw [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_and,
         Nat.testBit_shiftRight, hx1, hx1, hm2, hm2]
@@ -688,7 +669,7 @@ private theorem testBit_row_expand (x0 : Nat) (f : Nat → Nat → Bool)
   intro b
   have hm1 : ∀ t, mRow1.testBit t = (decide (t < 14784) && decide (t % 3696 < 308)) := by
     intro t
-    rw [mRow1_eq, testBit_repVal 3696 4 _ t (by decide) (two_pow_sub_one_lt (by decide)), testBit_two_pow_sub_one]
+    rw [mRow1_eq, testBit_repVal 3696 4 _ t (by decide) (two_pow_sub_one_lt (by decide)), Nat.testBit_two_pow_sub_one]
   dsimp only [x3, spreadStep]
   rw [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft, Nat.testBit_and,
       Nat.testBit_shiftRight, hx2, hx2, hm1, hm1]
@@ -846,7 +827,7 @@ private theorem testBit_encode (v : Row 77) (b : Nat) :
 
 private theorem testBit_m8x77 (b : Nat) :
     m8x77.testBit b = (decide (b < 2464) && decide (b % 308 < 77)) := by
-  rw [m8x77_eq, testBit_repVal 308 8 _ b (by decide) (two_pow_sub_one_lt (by decide)), testBit_two_pow_sub_one]
+  rw [m8x77_eq, testBit_repVal 308 8 _ b (by decide) (two_pow_sub_one_lt (by decide)), Nat.testBit_two_pow_sub_one]
 
 /-- Soundness of the SWAR 8-row wide encoding verifier. -/
 theorem wide_eq_of_checkWideBlocks {n : Nat} (blocks : Nat → Nat × Nat)
@@ -1097,13 +1078,13 @@ private theorem bitsWord_12_and_rep (f : Nat → Nat) (w : Nat) (hw : w ≤ 12)
   intro b
   rw [Nat.testBit_and, testBit_bitsWord_12 f 77 hf,
       testBit_repVal 12 77 _ b (by decide) (two_pow_sub_one_lt hw),
-      testBit_two_pow_sub_one,
+      Nat.testBit_two_pow_sub_one,
       testBit_bitsWord_12 (fun j => f j &&& (2 ^ w - 1)) 77 (fun j _ => by
         rw [Nat.and_two_pow_sub_one_eq_mod]
         exact lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos w)) (Nat.pow_le_pow_right Nat.two_pos hw))]
   by_cases hb : b < 924
   · simp only [show 12 * 77 = 924 by rfl, hb, decide_true, Bool.true_and,
-               Nat.testBit_and, testBit_two_pow_sub_one]
+               Nat.testBit_and, Nat.testBit_two_pow_sub_one]
   · simp [show 12 * 77 = 924 by rfl, hb]
 
 private theorem bitsWord_12_shiftRight_and_rep (f : Nat → Nat) (s w : Nat) (hsw : s + w ≤ 12)
@@ -1114,7 +1095,7 @@ private theorem bitsWord_12_shiftRight_and_rep (f : Nat → Nat) (s w : Nat) (hs
   intro b
   rw [Nat.testBit_and, Nat.testBit_shiftRight, testBit_bitsWord_12 f 77 hf,
       testBit_repVal 12 77 _ b (by decide) (two_pow_sub_one_lt (by omega)),
-      testBit_two_pow_sub_one,
+      Nat.testBit_two_pow_sub_one,
       testBit_bitsWord_12 (fun j => (f j >>> s) &&& (2 ^ w - 1)) 77 (fun j _ => by
         rw [Nat.and_two_pow_sub_one_eq_mod]
         exact lt_of_lt_of_le (Nat.mod_lt _ (Nat.two_pow_pos w)) (Nat.pow_le_pow_right Nat.two_pos (show w ≤ 12 by omega)))]
@@ -1125,9 +1106,9 @@ private theorem bitsWord_12_shiftRight_and_rep (f : Nat → Nat) (s w : Nat) (hs
       have hs_mod : (s + b) % 12 = s + b % 12 := by omega
       simp only [show 12 * 77 = 924 by rfl, hb, hm, hs_lt, hs_div, hs_mod, decide_true,
                  Bool.true_and, Bool.and_true, Nat.testBit_and, Nat.testBit_shiftRight,
-                 testBit_two_pow_sub_one]
+                 Nat.testBit_two_pow_sub_one]
     · simp only [show 12 * 77 = 924 by rfl, hb, hm, decide_true, decide_false,
-                 Bool.and_false, Nat.testBit_and, testBit_two_pow_sub_one]
+                 Bool.and_false, Nat.testBit_and, Nat.testBit_two_pow_sub_one]
   · simp [show 12 * 77 = 924 by rfl, hb]
 
 private theorem bitsWord_12_and (f g : Nat → Nat) (hf : ∀ j < 77, f j < 4096)
@@ -1360,23 +1341,8 @@ def checkRowFast (n c : Nat) (A : Nat → Nat × Nat) (d y : Nat) : Bool :=
   let rhsIm := dr * yHi + di * yLo
   (swarMod3 reSum == swarMod3 rhsRe) && (swarMod3 imSum == swarMod3 rhsIm)
 
-private def allRangeChecksLin (p : Nat → Bool) (lo : Nat) : Nat → Bool
-  | 0 => true
-  | n + 1 => p (lo + n) && allRangeChecksLin p lo n
-
-private theorem allRangeChecksLin_sound {p : Nat → Bool} (lo len : Nat)
-    (h : allRangeChecksLin p lo len = true) : ∀ j, lo ≤ j → j < lo + len → p j = true := by
-  induction len with
-  | zero => intro j h1 h2; omega
-  | succ len ih =>
-    simp only [allRangeChecksLin, Bool.and_eq_true] at h
-    intro j h1 h2
-    by_cases heq : j = lo + len
-    · subst heq; exact h.1
-    · exact ih h.2 j h1 (by omega)
-
 private def allRangeChecksAux (p : Nat → Bool) : Nat → Nat → Nat → Bool
-  | 0, lo, len => allRangeChecksLin p lo len
+  | 0, lo, len => allBelow (fun i => p (lo + i)) len
   | fuel + 1, lo, len =>
     if len == 0 then true
     else if len == 1 then p lo
@@ -1388,7 +1354,9 @@ private theorem allRangeChecksAux_sound {p : Nat → Bool} :
     ∀ fuel lo len, allRangeChecksAux p fuel lo len = true → ∀ j, lo ≤ j → j < lo + len → p j = true := by
   intro fuel
   induction fuel with
-  | zero => intro lo len h; exact allRangeChecksLin_sound lo len h
+  | zero =>
+    intro lo len h j hj1 hj2
+    simpa [Nat.add_sub_of_le hj1] using allBelow_spec h (show j - lo < len by omega)
   | succ fuel ih =>
     intro lo len h j hj1 hj2
     unfold allRangeChecksAux at h
@@ -2167,7 +2135,7 @@ theorem mixed_eq_of_checkMixedBlocks (n : Nat) (basisWord : Nat → Nat → Nat)
         · simp only [h26, ↓reduceIte, beq_iff_eq] at hm ⊢; exact hm.1
   have hblk := hblk_at 27 h q hq
   have htb_shl_sub_one (n i : Nat) : ((1 <<< n) - 1).testBit i = decide (i < n) := by
-    rw [Nat.shiftLeft_eq, Nat.one_mul, testBit_two_pow_sub_one]
+    rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one]
   have hbit_eq (off : Nat) (hoff : off < 308) :
       (a q).1.testBit (308 * r + off) = (evalChartBlock8 n basisWord q).testBit (308 * r + off) := by
     by_cases h26 : q < 26
