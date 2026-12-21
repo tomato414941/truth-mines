@@ -227,26 +227,6 @@ private theorem cusp_add_one (u : F) (hu : u ≠ 0) (hm : u ≠ 1) (hp : u+1 ≠
   simp only [cusp, addX, addY, negAddY, negY, zero_mul, sub_zero, add_zero, one_pow, div_one]
   constructor <;> field_simp [hu,hp] <;> ring
 
-theorem nsmul_cusp_residue (n : ℕ) (hn : n ≠ 0) :
-    n • cuspPoint (1 : F) one_ne_zero = cuspPoint (n : F) (Nat.cast_ne_zero.mpr hn) := by
-  induction n with
-  | zero => exact (hn rfl).elim
-  | succ n ih =>
-      rcases n with _ | n
-      · simp
-      · have hn' : n + 1 ≠ 0 := Nat.succ_ne_zero n
-        rw [succ_nsmul, ih hn']
-        by_cases hz : n = 0
-        · subst n
-          simpa using (cusp_double (F:=F))
-        · have hn1 : (↑(n + 1) : F) ≠ 1 := by
-            exact_mod_cast (Nat.ne_of_gt (by omega : 1 < n + 1))
-          have hp : (↑(n + 1) : F) + 1 ≠ 0 := by
-            exact_mod_cast (Nat.succ_ne_zero (n+1))
-          simpa only [Nat.cast_succ, add_assoc, Nat.reduceAdd] using
-            (cusp_add_one (↑(n+1) : F) (Nat.cast_ne_zero.mpr hn') hn1 hp)
-
-
 end TruthMines.Core.NumberTheory.EllipticArithmetic
 
 open scoped PowerSeries LaurentSeries
@@ -685,10 +665,12 @@ private theorem constLaurent_eq_algebraMap :
   rw [LaurentSeries.algebraMap_apply]
   exact HahnSeries.ofPowerSeries_C a
 
+@[expose] public section
+
 /-- One Laurent point supplies finite nonvertical charts for all positive
 multiples of a characteristic-zero Weierstrass curve. Their abscissae are
 not constants. -/
-public theorem exists_laurent_multiplication_trace (W : WeierstrassCurve.Affine F) :
+theorem exists_laurent_multiplication_trace (W : WeierstrassCurve.Affine F) :
     ∃ (x y : ℕ → F⸨X⸩)
       (h : ∀ m, (W.map (algebraMap F F⸨X⸩)).Nonsingular (x m) (y m)),
       (∀ m, Point.some (x m) (y m) (h m) =
@@ -699,6 +681,8 @@ public theorem exists_laurent_multiplication_trace (W : WeierstrassCurve.Affine 
   have h := exists_laurent_affine_trace W
   simp only [constLaurent_eq_algebraMap] at h
   exact h
+
+end
 
 end
 

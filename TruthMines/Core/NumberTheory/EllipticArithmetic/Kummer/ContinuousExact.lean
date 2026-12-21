@@ -24,14 +24,6 @@ private abbrev classCoeffMap {A B : Rep.{w,w,w} k G} (f : A ⟶ B) :
     continuousClasses A →ₗ[k] continuousClasses B :=
   mapContinuous (MonoidHom.id G) continuous_id f
 
-omit [Group G] in
-private theorem locallyConstant_of_injective_comp {B C : Type*} {f : G → B} {g : B → C}
-    (hg : Function.Injective g) (hf : IsLocallyConstant (g ∘ f)) : IsLocallyConstant f := by
-  rw [IsLocallyConstant.iff_eventually_eq] at hf ⊢
-  intro x
-  filter_upwards [hf x] with y h
-  exact hg h
-
 private theorem class_preimage_of_injective
     {A B : Rep.{w,w,w} k G} (f : A ⟶ B) (hf : Function.Injective f.hom)
     (hB : ∀ b : B, IsLocallyConstant (fun g : G => B.ρ g b))
@@ -42,7 +34,7 @@ private theorem class_preimage_of_injective
   have hl := (cocycle_locallyConstant_iff_class B hB _).mp hy
   have he : IsLocallyConstant (f.hom ∘ (z : G → A)) := hl
   exact (mem_continuousClasses_iff A (H1π A z)).2
-    ⟨z,locallyConstant_of_injective_comp hf he,rfl⟩
+    ⟨z,IsLocallyConstant.desc _ f.hom he hf,rfl⟩
 
 private theorem class_exact
     {X : ShortComplex (Rep.{w,w,w} k G)} (hX : X.ShortExact)
@@ -84,7 +76,7 @@ private theorem connecting_mem_class
     exact (hB b).sub (IsLocallyConstant.const b)
   change groupCohomology.δ hX 0 1 rfl ((H0Iso X.X₃).inv a) ∈ continuousClasses X.X₁
   rw [δ₀_apply hX a b hb d he]
-  exact ⟨_,locallyConstant_of_injective_comp ((Rep.mono_iff_injective X.f).1 hX.mono_f) hLoc,rfl⟩
+  exact ⟨_,IsLocallyConstant.desc d X.f.hom hLoc ((Rep.mono_iff_injective X.f).1 hX.mono_f),rfl⟩
 
 private def classConnecting {X : ShortComplex (Rep.{w,w,w} k G)} (hX : X.ShortExact)
     (hB : ∀ b : X.X₂, IsLocallyConstant (fun g : G => X.X₂.ρ g b)) :
@@ -153,7 +145,7 @@ end TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 
-open CategoryTheory ShortComplex Rep
+open CategoryTheory ShortComplex Rep groupCohomology
 
 universe w
 
@@ -162,13 +154,19 @@ noncomputable section
 variable {k G : Type w} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 
+@[expose] public section
+
 /-- The connecting map from invariants to native continuous H¹, induced by the
 degree-zero connecting homomorphism on algebraic cochains. -/
-public def nativeConnecting {X : ShortComplex (Rep.{w,w,w} k G)} (hX : X.ShortExact)
+def nativeConnecting {X : ShortComplex (Rep.{w,w,w} k G)} (hX : X.ShortExact)
     (hA : ∀ a : X.X₁, IsLocallyConstant (fun g : G => X.X₁.ρ g a))
     (hB : ∀ b : X.X₂, IsLocallyConstant (fun g : G => X.X₂.ρ g b)) :
     X.X₃.ρ.invariants →ₗ[k] nativeH1 X.X₁ :=
-  (discreteH1Comparison X.X₁ hA).symm.toLinearMap.comp (classConnecting hX hB)
+  (discreteH1Comparison X.X₁ hA).symm.toLinearMap.comp
+    (((groupCohomology.δ hX 0 1 rfl).hom.comp (H0Iso X.X₃).inv.hom).codRestrict _
+      (by exact connecting_mem_class hX hB))
+
+end
 
 omit [TopologicalSpace k] [DiscreteTopology k] in
 private theorem exact_transport
@@ -191,10 +189,12 @@ private theorem exact_transport
     rw [map_zero,hg,hf]
     exact (he _).2 ⟨eU u,rfl⟩
 
+@[expose] public section
+
 /-- The first connecting segment of the continuous-cohomology sequence for
 discrete representations, as maps of Mathlib's native continuous H¹
 objects. -/
-public theorem nativeConnecting_exact
+theorem nativeConnecting_exact
     {X : ShortComplex (Rep.{w,w,w} k G)} (hX : X.ShortExact)
     (hA : ∀ a : X.X₁, IsLocallyConstant (fun g : G => X.X₁.ρ g a))
     (hB : ∀ b : X.X₂, IsLocallyConstant (fun g : G => X.X₂.ρ g b))
@@ -215,6 +215,8 @@ public theorem nativeConnecting_exact
     exact_transport (LinearEquiv.refl k _) e₀ e₁ hd hf (classConnecting_exact hX hB),
     exact_transport e₀ e₁ e₂ hf hg (class_exact hX hB)⟩
 
+
+end
 
 end
 

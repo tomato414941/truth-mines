@@ -25,7 +25,8 @@ open TruthMines.Core.NumberTheory.Transcendence
 open CategoryTheory groupCohomology Rep
 open scoped WeierstrassCurve.Affine
 
-public noncomputable section
+@[expose] public section
+noncomputable section
 
 variable {K : IntermediateField ℚ ℂ} [NumberField K]
 
@@ -136,13 +137,15 @@ private theorem pointKummer_ker (W : WeierstrassCurve K) [W.IsElliptic] (n : ℕ
 /-- The canonical Kummer map from the rational point quotient. -/
 def pointKummerInjection (W : WeierstrassCurve K) [W.IsElliptic] (n : ℕ) (hn : n ≠ 0) :
     KummerQuotient W n →ₗ[ℤ] nativeH1 (WTorsion W n) :=
-  (LinearMap.range (baseMul W n)).liftQ (pointKummerMap W n hn) (pointKummer_ker W n hn).ge
+  (LinearMap.range (baseMul W n)).liftQ (pointKummerMap W n hn)
+    (by exact (pointKummer_ker W n hn).ge)
 
 /-- The map to the killed-by-`n` subgroup of point cohomology. -/
 def pointKummerProjection (W : WeierstrassCurve K) [W.IsElliptic] (n : ℕ) (hn : n ≠ 0) :
     nativeH1 (WTorsion W n) →+ KummerTarget W n :=
-  (pointTorsionMap W n).hom.toLinearMap.toAddMonoidHom.codRestrict _ fun z =>
-    ((pointKummer_exact W n hn).2.2 _).2 ⟨z,rfl⟩
+  (pointTorsionMap W n).hom.toLinearMap.toAddMonoidHom.codRestrict _ (by
+    intro z
+    exact ((pointKummer_exact W n hn).2.2 _).2 ⟨z,rfl⟩)
 
 /-- The Kummer short exact sequence for every elliptic Weierstrass equation over
 a number field and every positive integer, on Mathlib's actual continuous
@@ -168,6 +171,7 @@ theorem pointKummer_shortExact (W : WeierstrassCurve K) [W.IsElliptic] (n : ℕ)
     exact ⟨y,Subtype.ext hy⟩
 
 
+end
 end
 end TruthMines.Core.NumberTheory.EllipticArithmetic
 

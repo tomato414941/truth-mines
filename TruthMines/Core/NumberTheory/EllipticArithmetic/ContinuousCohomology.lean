@@ -682,16 +682,20 @@ open CategoryTheory ShortComplex Rep
 
 universe w
 
-public noncomputable section
+noncomputable section
 
 variable {k G : Type w} [CommRing k] [TopologicalSpace k] [DiscreteTopology k]
   [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+
+@[expose] public section
 
 abbrev nativeH1 (A : Rep.{w,w,w} k G) := continuousCohomology (k := k) 1 (discreteTopRep A)
 
 /-- The native continuous-cohomology map induced by a morphism of discrete representations. -/
 def nativeCoeffMap {A B : Rep.{w,w,w} k G} (f : A ⟶ B) : nativeH1 A ⟶ nativeH1 B :=
   _root_.ContinuousCohomology.map (ContinuousMonoidHom.id G) (discreteTopHom f) 1
+
+end
 
 private theorem discCoeff_natural {A B : Rep.{w,w,w} k G} (f : A ⟶ B)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
@@ -701,11 +705,14 @@ private theorem discCoeff_natural {A B : Rep.{w,w,w} k G} (f : A ⟶ B)
     (discreteTopRep_action_continuous B hB) x
 
 
-/-- Comparison for a discrete coefficient module with locally constant orbit maps. -/
-def discreteH1Comparison (A : Rep.{w,w,w} k G)
+/-- Comparison for a discrete coefficient module with locally constant orbit maps.
+The choice of internal cochain representatives is kept behind this interface. -/
+public def discreteH1Comparison (A : Rep.{w,w,w} k G)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a)) :
     nativeH1 A ≃ₗ[k] continuousClasses A :=
   discComparison A hA
+
+@[expose] public section
 
 theorem discreteH1Comparison_natural {A B : Rep.{w,w,w} k G} (f : A ⟶ B)
     (hA : ∀ a : A, IsLocallyConstant (fun g : G => A.ρ g a))
@@ -713,6 +720,8 @@ theorem discreteH1Comparison_natural {A B : Rep.{w,w,w} k G} (f : A ⟶ B)
     discreteH1Comparison B hB (nativeCoeffMap f x) =
       mapContinuous (MonoidHom.id G) continuous_id f (discreteH1Comparison A hA x) :=
   discCoeff_natural f hA hB x
+
+end
 
 end
 

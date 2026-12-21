@@ -479,10 +479,12 @@ private theorem transcendental_of_nonscalar {x : K} (h : ∀ a : F, x ≠ algebr
 
 variable [CharZero F] [DecidableEq F]
 
+@[expose] public section
+
 /-- Multiplication by every positive integer on the points of an elliptic
 Weierstrass curve over an algebraically closed characteristic-zero field is
 surjective.  This is the geometric multiplication theorem used in Kummer theory. -/
-public theorem nsmul_surjective_algebraicallyClosed (W : WeierstrassCurve.Affine F) [W.IsElliptic]
+theorem nsmul_surjective_algebraicallyClosed (W : WeierstrassCurve.Affine F) [W.IsElliptic]
     (n : ℕ) (hn : n ≠ 0) : Function.Surjective (fun P : W.Point => n • P) := by
   classical
   cases n with
@@ -492,6 +494,8 @@ public theorem nsmul_surjective_algebraicallyClosed (W : WeierstrassCurve.Affine
     have ht := transcendental_of_nonscalar (hnon n)
     obtain ⟨S,hS,hS'⟩ := cofinite_x_image_of_laurent_trace W n x y h htrace htan hsec ht
     exact nsmul_surjective_of_cofinite_x_image W (n+1) hS hS'
+
+end
 
 
 end
