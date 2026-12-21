@@ -15,7 +15,7 @@ estimates used on good tiles in the 4D `SU(N)` weak-coupling Gaussian comparison
 
 1. **Determinant-`1` `𝔰𝔲(N)` Exponential Map** (`trace_hermitianBasis`,
    `det_unitaryExp_eq_one_of_trace_eq_zero`, `sunExp`):
-   Every traceless Hermitian `B ∈ M_N(ℂ)` generates a smooth curve `sunExp B hB htr t : SUN N`.
+   Every traceless Hermitian `B ∈ M_N(ℂ)` generates a one-parameter curve `sunExp B hB htr t : SUN N`.
 2. **Single-Link First- and Second-Order Unitary Exponential Remainder Bounds**
    (`hsNormSq_unitaryExp_sub_one_le`, `hsNormSq_unitaryExp_sub_one_sub_linear_le`):
    For every Hermitian `F ∈ M_N(ℂ)` and `s ∈ ℝ`,

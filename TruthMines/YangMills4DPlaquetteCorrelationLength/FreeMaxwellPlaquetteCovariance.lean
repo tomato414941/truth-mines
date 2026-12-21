@@ -14,10 +14,13 @@ Establishes the exact Gaussian free-field backbone of the 4D weak-coupling compa
 1. **Finite-Tile Orthogonal Projection Domination** (`projection_domination_of_range_subset`):
    Proves that whenever a symmetric positive contraction `Q` maps into the range of a symmetric
    idempotent projection `P`, `0 ≤ ⟨v, Q v⟩ ≤ ⟨v, P v⟩` (`0 ≼ Q ≼ P`).
-2. **Exact Time-Frequency Resolvent Identity** (`maxwellTimeBase_add_inv`,
-   `maxwellTimeBase_inv_sub`, `maxwellTimeResolvent_factor`):
-   Factors the 4D lattice Laplacian denominator `4 sin²(p₀ / 2) + Λ` as
-   `q⁻¹ * (1 - 2 q cos p₀ + q²)` with `q = (1 + Λ / 2 + √(Λ(4 + Λ)) / 2)⁻¹ ∈ (0, 1)`.
+2. **Exact Time-Frequency Resolvent Identity** (`maxwellTimeBase_pos`, `maxwellTimeBase_le_one`,
+   `maxwellTimeBase_lt_one`, `maxwellTimeBase_add_inv`, `maxwellTimeBase_inv_sub`,
+   `maxwellTimeResolvent_factor`):
+   Factors the 4D lattice Laplacian denominator `4 sin²(p₀ / 2) + Λ` (`Λ ≥ 0`) as
+   `q⁻¹ * (1 - 2 q cos p₀ + q²)` with `q = (1 + Λ / 2 + √(Λ(4 + Λ)) / 2)⁻¹ ∈ (0, 1]` for `Λ ≥ 0`
+   (`q = 1` at `Λ = 0`) and `q ∈ (0, 1)` (`q < 1`) strictly for `Λ > 0` (matching the separate
+   `Λ = 0` spatial zero-mode branch in `freeMaxwellIntegrand`).
 3. **Global Continuity and Non-Asymptotic `c₀ r⁻⁴` Propagator Lower Bound**
    (`continuous_freeMaxwellIntegrand`, `freeMaxwellAxialPropagator_ge_inv_r_pow_four`,
    `suNFreeMaxwellWickCovariance_ge_inv_r_pow_eight`):

@@ -110,7 +110,8 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
 - [PlaquetteLinearization.lean](PlaquetteLinearization.lean) and
   [SUNLieChartAndHaar.lean](SUNLieChartAndHaar.lean):
   orthonormal real $\mathfrak{su}(N)$ basis, determinant-$1$ exponential chart around $1 \in SU(N)$,
-  local Haar Jacobian $j(x) = 1 + O(\|x\|^2)$ and metric small-ball Haar lower bounds, and
+  continuous local Haar Lebesgue density factor $j(x)$ satisfying evenness $j(-x) = j(x)$ and
+  $|j(x) - 1| \le C_{\mathrm{jac}} \|x\|_2^2$, metric small-ball Haar lower bounds, and
   non-asymptotic four-exponential plaquette linearization bounds.
 - [GaussianMomentsAndWick.lean](GaussianMomentsAndWick.lean) and
   [GaussianTransportation.lean](GaussianTransportation.lean):
@@ -130,9 +131,12 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
   connected covariance lower bound `wilsonPeriodic_mesoscopic_plaquetteCovariance_lowerBound`:
   $$C_{N, L, \beta}(r) \ge \frac{c_{\mathrm{cov}}}{r^8} - C_{\mathrm{err}} \, \beta^{-1/48} (\log \beta)^{3/4}.$$
 - [Main.lean](Main.lean):
-  transfers the mesoscopic lower bound to every `IsEvenTimePeriodicLimit N β μ`, chooses the
-  mesoscopic test separation $r_*(\beta) = \lfloor \kappa \beta^{1/384}(\log \beta)^{-3/32}\rfloor$,
-  and proves the decay-rate vanishing and extended-real correlation-length divergence theorems.
+  transfers the mesoscopic lower bound to every `IsEvenTimePeriodicLimit N β μ`, balances the
+  $r^{-8}$ free-Maxwell Wick signal against the $\beta^{-1/48}(\log\beta)^{3/4}$ single-scale
+  ($n = \lfloor\beta^{1/24}\rfloor$) tile-coupling error at test separation
+  $r_*(\beta) = \lfloor \kappa \beta^{1/384}(\log \beta)^{-3/32}\rfloor$ (explaining the non-sharp
+  $1/384$ exponent), and proves the decay-rate vanishing and extended-real correlation-length
+  divergence theorems.
 
 ## Relation to External Literature and Formalizations
 
@@ -142,7 +146,7 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
   nearest-elementary-plaquette connected exponential decay rate $1/\xi(\beta) \in (0, \infty)$ for
   $W_p = \operatorname{Tr} U_p$ and (ii) weak-coupling divergence $\lim_{\beta \to \infty} \xi(\beta) = \infty$.
   This package advances Problem 5.1(ii) in the periodic, real-trace, coordinate-axis
-  elementary-plaquette `SU(N)` ($N \ge 2$) setting described above.
+  elementary-plaquette `SU(N)` ($N \ge 2$) variant described above.
 - [adambetka2/mathematics PR #22](https://github.com/adambetka2/mathematics/pull/22) formalizes for
   **$SU(2)$ ($N = 2$)** a strong-coupling refutation of the literal isotropic radial limit via
   lattice anisotropy and proves existence of the fixed-$\beta$ axial limit
@@ -161,15 +165,20 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
   transfer-matrix spectral gap does not imply vanishing of the exponential decay rate for the
   specific elementary-plaquette connected correlator (which could a priori have zero overlap with
   the gap-realizing sector); the present package machine-checks observable-specific real-trace
-  $(1, 2)$-plaquette decay-rate vanishing for all $SU(N)$ ($N \ge 2$).
+  $(1, 2)$-plaquette decay-rate vanishing for all $SU(N)$ ($N \ge 2$). Similarly, the unrefereed
+  Zenodo record [L. Eriksson, doi:10.5281/zenodo.25234412](https://doi.org/10.5281/zenodo.25234412)
+  discusses mixing-collapse and large-$N$ multi-plaquette decay bounds rather than fixed-$N \ge 2$
+  weak-coupling connected-plaquette lower bounds or correlation-length divergence.
 - [K. Osterwalder and E. Seiler, *Ann. Phys.* 110 (1978), 440–471](https://doi.org/10.1016/0003-4916(78)90039-8)
   establishes reflection positivity and strong-coupling ($\beta \ll 1$) cluster expansion decay.
 - [S. Chatterjee, *J. Funct. Anal.* 271 (2016), 2944–3005, arXiv:1602.01222](https://arxiv.org/abs/1602.01222)
   computes the leading weak-coupling free energy of $U(N)$ lattice gauge theory without separated
   two-plaquette connected correlation lower bounds, while
   [S. Chatterjee, *Comm. Math. Phys.* 377 (2020), 607–643, arXiv:1811.09770](https://arxiv.org/abs/1811.09770)
-  treats weak-coupling Wilson loops for **finite** gauge groups (where the decay rate diverges rather
-  than vanishing as $\beta \to \infty$).
+  (for the Ising gauge group $\mathbb{Z}_2$) and
+  [A. Adhikari and S. Cao, *Ann. Probab.* 53 (2025), Theorem 1.1, arXiv:2202.10375](https://arxiv.org/abs/2202.10375)
+  (for finite gauge groups) establish weak-coupling Wilson-loop / correlation decay rates that
+  diverge rather than vanish as $\beta \to \infty$.
 - [P. A. Faria da Veiga and M. O'Carroll, *Rep. Math. Phys.* 95 (2025), arXiv:2205.07376](https://arxiv.org/abs/2205.07376)
   proves multi-reflection **upper** bounds on scaled plaquette correlations and $r = 0$ coincidence
   scaling for $U(N)$, without separated $r \ge 1$ lower bounds or correlation-length divergence.

@@ -15,11 +15,14 @@ public import TruthMines.YangMills4DPlaquetteCorrelationLength.SUNHaar
 # Flat-Vector-Space `𝔰𝔲(N)` Exponential Chart and Quadratic `SU(N)` Haar Jacobian
 
 Constructs an explicit `(N² - 1)`-dimensional Hilbert–Schmidt orthonormal basis of the traceless
-Hermitian Lie algebra `𝔰𝔲(N)`, proves local bijectivity of the matrix exponential chart onto an
-open neighborhood of the identity `1 ∈ SU(N)` via the flat Inverse Function Theorem and strict
-differentiability of `Matrix.det` at `1`, and establishes the smooth `SU(N)` Haar Lebesgue density
-formula `c_haar * j_haar(x)` with inversion-symmetric quadratic bound `|j_haar(x) - 1| ≤ C_jac ‖x‖₂²`
-together with the Frobenius small-ball Haar lower bound `sunHaar_hsNormSq_ball_ge`.
+Hermitian Lie algebra `𝔰𝔲(N)`, proves local homeomorphism bijectivity (`Continuous Φ_inv`) of the
+matrix exponential chart `sunExpCoord` onto an open neighborhood `V_chart` of `1 ∈ SU(N)` via the
+flat Inverse Function Theorem and strict differentiability of `Matrix.det` at `1`, and establishes
+(`exists_sunHaar_localChart`) the local `SU(N)` Haar Lebesgue density representation
+`c_haar * j_haar(x)` on `{x | ∑ a, x_a² < r_chart²}` with a continuous factor `j_haar` satisfying
+local bounds `1 / 2 ≤ j_haar(x) ≤ 3 / 2`, evenness `j_haar(-x) = j_haar(x)`, and quadratic bound
+`|j_haar(x) - 1| ≤ C_jac * ∑ a, x_a²`, together with the Frobenius small-ball Haar lower bound
+`sunHaar_hsNormSq_ball_ge`.
 -/
 
 @[expose] public section
