@@ -2,6 +2,7 @@ module
 
 public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 public import Mathlib.MeasureTheory.Integral.Prod
+public import TruthMines.Core.MeasureTheory.GaugeTheory.FiniteVolumeWilsonMeasure
 public import TruthMines.Core.MeasureTheory.GaugeTheory.TimeReflectionAction
 
 /-!
@@ -414,55 +415,34 @@ theorem wilsonExpectationC_add {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L 
     (β : ℝ) {f g : GaugeConfig N L → ℂ} (hf : Continuous f) (hg : Continuous g) :
     wilsonExpectationC N L β (fun U => f U + g U) =
       wilsonExpectationC N L β f + wilsonExpectationC N L β g := by
-  unfold wilsonExpectationC
-  have hfi : Integrable (fun U => (boltzmannWeight β U : ℂ) * f U) (configHaar N L) :=
-    ((Complex.continuous_ofReal.comp (continuous_boltzmannWeight β)).mul hf).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hgi : Integrable (fun U => (boltzmannWeight β U : ℂ) * g U) (configHaar N L) :=
-    ((Complex.continuous_ofReal.comp (continuous_boltzmannWeight β)).mul hg).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  simp_rw [mul_add]
-  rw [integral_add hfi hgi, add_div]
+  simp only [← integral_wilsonMeasure_complex]
+  exact integral_add
+    (hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f))
+    (hg.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace g))
 
 theorem wilsonExpectationC_sub {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) {f g : GaugeConfig N L → ℂ} (hf : Continuous f) (hg : Continuous g) :
     wilsonExpectationC N L β (fun U => f U - g U) =
       wilsonExpectationC N L β f - wilsonExpectationC N L β g := by
-  unfold wilsonExpectationC
-  have hfi : Integrable (fun U => (boltzmannWeight β U : ℂ) * f U) (configHaar N L) :=
-    ((Complex.continuous_ofReal.comp (continuous_boltzmannWeight β)).mul hf).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hgi : Integrable (fun U => (boltzmannWeight β U : ℂ) * g U) (configHaar N L) :=
-    ((Complex.continuous_ofReal.comp (continuous_boltzmannWeight β)).mul hg).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  simp_rw [mul_sub]
-  rw [integral_sub hfi hgi, sub_div]
+  simp only [← integral_wilsonMeasure_complex]
+  exact integral_sub
+    (hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace f))
+    (hg.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace g))
 
 theorem wilsonExpectationC_const_mul {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) (c : ℂ) (f : GaugeConfig N L → ℂ) :
     wilsonExpectationC N L β (fun U => c * f U) = c * wilsonExpectationC N L β f := by
-  unfold wilsonExpectationC
-  have hcomm : ∀ U : GaugeConfig N L,
-      (boltzmannWeight β U : ℂ) * (c * f U) = c * ((boltzmannWeight β U : ℂ) * f U) :=
-    fun U => by ring
-  simp_rw [hcomm]
-  rw [integral_const_mul, mul_div_assoc]
+  simp only [← integral_wilsonMeasure_complex]
+  exact integral_const_mul c f
 
 theorem wilsonExpectationC_finsetSum {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {ι : Type*} (s : Finset ι) (β : ℝ) (f : ι → GaugeConfig N L → ℂ)
     (hf : ∀ i ∈ s, Continuous (f i)) :
     wilsonExpectationC N L β (fun U => ∑ i ∈ s, f i U) =
       ∑ i ∈ s, wilsonExpectationC N L β (f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty =>
-    unfold wilsonExpectationC
-    simp
-  | @insert a t ha ih =>
-    simp_rw [Finset.sum_insert ha]
-    rw [wilsonExpectationC_add β (hf a (Finset.mem_insert_self a t))
-      (continuous_finsetSum t fun i hi => hf i (Finset.mem_insert_of_mem hi)),
-      ih (fun i hi => hf i (Finset.mem_insert_of_mem hi))]
+  simp only [← integral_wilsonMeasure_complex]
+  exact integral_finsetSum s fun i hi =>
+    (hf i hi).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace (f i))
 
 theorem wilsonExpectationC_siteReflect_symm {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) (F G : GaugeConfig N L → ℂ) :
