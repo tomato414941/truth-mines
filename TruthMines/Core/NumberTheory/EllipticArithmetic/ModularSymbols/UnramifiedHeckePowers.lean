@@ -103,14 +103,6 @@ private theorem hecke_upper (N n : ℕ) (hn : 0 < n) (A : Mat2)
   · exact hc10
   · exact hdcast.symm
 
-private def integralTrans (b : ℤ) : SL(2, ℤ) :=
-  ⟨!![1,b;0,1], by simp [det_fin_two]⟩
-
-private theorem integralTrans_mem (N : ℕ) (b : ℤ) : integralTrans b ∈ Gamma0 N := by
-  apply Gamma0_mem.mpr
-  change (((0 : ℤ) : ZMod N)) = 0
-  simp
-
 /-- The standard representatives at every positive determinant prime to
 the level, with the upper right entry in [0,d). -/
 private theorem hecke_upper_normalized (N n : ℕ) (hn : 0 < n) (A : Mat2)
@@ -125,12 +117,12 @@ private theorem hecke_upper_normalized (N n : ℕ) (hn : 0 < n) (A : Mat2)
   have hlt : b' < d := by
     have hb : (b' : ℤ) < (d : ℤ) := hb'.symm ▸ Int.emod_lt_of_pos b hd'
     exact_mod_cast hb
-  refine ⟨integralTrans (-q)*g, a, d, b', (Gamma0 N).mul_mem (integralTrans_mem N _) hg,
+  refine ⟨translSL (-q)*g, a, d, b', (Gamma0 N).mul_mem (translSL_mem N _) hg,
     ha, hd, hlt, had, ?_⟩
   rw [Matrix.SpecialLinearGroup.coe_mul, mul_assoc, he]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [integralTrans, upperInt, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [translSL, translationMatrix, upperInt, Matrix.mul_apply, Fin.sum_univ_two]
   rw [hb']
   have hh := Int.emod_add_ediv_mul b (d : ℤ)
   dsimp [q]
@@ -197,9 +189,6 @@ theorem unramifiedHeckeRepresentative_eq (n : ℕ) (i : UnramifiedHeckeIndex n) 
 private theorem hnfAt_det (n : ℕ) (i : UnramifiedHeckeIndex n) : (unramifiedHeckeRepresentative n i).det = (n : ℤ) := by
   simp only [unramifiedHeckeRepresentative, upperInt, Matrix.det_fin_two_of, mul_zero, sub_zero]
   exact_mod_cast Nat.div_mul_cancel (Nat.mem_divisors.mp i.1.property).1
-
-private theorem hnfAt_dvd (N n : ℕ) (i : UnramifiedHeckeIndex n) : (N : ℤ) ∣ unramifiedHeckeRepresentative n i 1 0 := by
-  simp [unramifiedHeckeRepresentative, upperInt]
 
 private theorem hnfAt_diag_pos (n : ℕ) (i : UnramifiedHeckeIndex n) : 0 < n / i.1.val := by
   have ⟨hd, hn⟩ := Nat.mem_divisors.mp i.1.property

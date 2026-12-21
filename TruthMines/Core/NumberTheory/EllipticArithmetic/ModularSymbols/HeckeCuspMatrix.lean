@@ -202,9 +202,11 @@ theorem matrixAct_scale (b : ℤ) (A : Mat2) (hb : b ≠ 0) (hA : A.det ≠ 0) :
     _ = _ := by
       rw [matrixAct_mul _ A (det_smul_nonzero b 1 hb (by simp)) hA, matrixAct_scalar b hb, one_mul]
 
-private def translSL (b : ℤ) : SL(2, ℤ) := ⟨translationMatrix b, by simp [translationMatrix, det_fin_two]⟩
+/-- An integral translation as a determinant-one matrix. -/
+def translSL (b : ℤ) : SL(2, ℤ) := ⟨translationMatrix b, by simp [translationMatrix, det_fin_two]⟩
 
-private theorem translSL_mem (N : ℕ) (b : ℤ) : translSL b ∈ Gamma0 N := by
+/-- An integral translation belongs to every level subgroup. -/
+theorem translSL_mem (N : ℕ) (b : ℤ) : translSL b ∈ Gamma0 N := by
   apply Gamma0_mem.mpr
   change ((translationMatrix b) 1 0 : ZMod N) = 0
   simp [translationMatrix]
