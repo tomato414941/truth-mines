@@ -1,7 +1,13 @@
-import TruthMines.PlaneValueSemigroup.Defs
+import TruthMines.PlaneValueSemigroup.Frame
+import TruthMines.PlaneValueSemigroup.Minimum
+import TruthMines.PlaneValueSemigroup.Realization
 
 /-!
-# Recovering the plane Jacobian from initial exponents
+# Recovering the leading exponent of the plane Jacobian
+
+A single unmarked value set detects a constant nonzero Jacobian. This gives
+a realization problem for the planar Jacobian conjecture. It leaves open
+whether a proper subset of the lattice with unit shift can be realized.
 -/
 
 noncomputable section
@@ -18,23 +24,46 @@ theorem jacobian_shift (o : MonomialOrder (Fin 2)) (P Q : Plane K)
     (∃ v B M, Frame (values o P Q) (o.degree P) v B M) ∧
     ∀ u v B M, Frame (values o P Q) u v B M →
       M + o.degree (jacobianBracket P Q) + xyExp 1 1 = u + v := by
-  sorry
+  obtain ⟨D⟩ := exists_terminal o h
+  refine ⟨⟨_, _, _, D.frame⟩, ?_⟩
+  intro u v B M f
+  have he := D.frame.invariant f
+  rw [← D.shift] at he
+  apply add_left_cancel (a := D.s (D.r-1) • D.a)
+  rw [he]
+  ac_rfl
 
 /-- Exact change in the minimal total degree at the degree of the first polynomial. -/
 theorem degree_at_first_degree (P Q : Plane K) (h : jacobianBracket P Q ≠ 0) :
     minDegree P Q P.totalDegree + P.totalDegree =
       minDegree P Q (P.totalDegree - 1) + (jacobianBracket P Q).totalDegree + 2 := by
-  sorry
+  obtain ⟨D⟩ := exists_terminal MonomialOrder.degLex h
+  exact D.degree_jump
 
 /-- The unmarked value set for a single order detects the Keller condition. -/
 theorem keller_iff_unitShift (o : MonomialOrder (Fin 2)) (P Q : Plane K) :
     IsPlanarKellerPair P Q ↔ UnitShift (values o P Q) := by
-  sorry
+  constructor
+  · rintro ⟨c, hc⟩
+    have hj : jacobianBracket P Q ≠ 0 := by rw [hc]; exact MvPolynomial.C_ne_zero.mpr c.ne_zero
+    obtain ⟨⟨v, B, M, f⟩, h⟩ := jacobian_shift o P Q hj
+    refine ⟨_, _, _, _, f, ?_⟩
+    simpa only [hc, o.degree_C, add_zero] using h _ _ _ _ f
+  · rintro ⟨u, v, B, M, f, he⟩
+    have h := (jacobian_shift o P Q f.nonzero).2 _ _ _ _ f
+    rw [← he] at h
+    have hz := add_eq_left.mp (add_right_cancel h)
+    exact ⟨Units.mk0 _ (o.leadingCoeff_ne_zero_iff.mpr f.nonzero),
+      o.eq_C_of_degree_eq_zero hz⟩
 
 /-- The plane conjecture is equivalent to a realization problem for initial semigroups. -/
 theorem plane_iff_realization (o : MonomialOrder (Fin 2)) :
     (∀ P Q : Plane K, IsPlanarKellerPair P Q → Function.Surjective (sub P Q)) ↔
     (∀ P Q : Plane K, UnitShift (values o P Q) → values o P Q = Set.univ) := by
-  sorry
+  constructor
+  · intro h P Q hunit
+    exact (surjective_iff_full o P Q).mp (h P Q ((keller_iff_unitShift o P Q).mpr hunit))
+  · intro h P Q hk
+    exact (surjective_iff_full o P Q).mpr (h P Q ((keller_iff_unitShift o P Q).mp hk))
 
 end TruthMines.PlaneValueSemigroup
