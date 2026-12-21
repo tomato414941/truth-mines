@@ -1,0 +1,4 @@
+module
+
+public import TruthMines.FunctorialityProbeInjectivity.Defs
+public import TruthMines.FunctorialityProbeInjectivity.Main
