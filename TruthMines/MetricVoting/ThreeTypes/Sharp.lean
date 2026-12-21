@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MetricVoting.ThreeTypes.Checks
+public import TruthMines.MetricVoting.ThreeTypes.Upper
 import TruthMines.MetricVoting.TwoLevel.Sharp
 
 /-! # The sharp uniform threshold with at most three rankings -/
@@ -10,10 +10,6 @@ import TruthMines.MetricVoting.TwoLevel.Sharp
 namespace TruthMines.MetricVoting.ThreeTypes
 
 theorem necessary {D : ℝ} (h : Attainable D) : TwoLevel.Family 0 D := by
-  sorry
-
-theorem sufficient (hc : Certificate) {D : ℝ} (h : TwoLevel.Family 0 D) :
-    WeaklyAttainable D := by
   sorry
 
 theorem strict {D : ℝ} (h : WeaklyAttainable D) : Attainable D := by
