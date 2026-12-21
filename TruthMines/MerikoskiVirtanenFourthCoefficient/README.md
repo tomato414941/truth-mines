@@ -31,10 +31,13 @@ The real functional `z ↦ Re((−19+15i)z)` takes the value
 
 The formal target uses the actual matrix characteristic polynomial, a unitary
 change of basis, and the real convex hull of the 120 scalar fourth elementary
-symmetric functions. The direct rational calculation is not a kernel proof;
-its arithmetic is being transferred to Lean. Multiplying both spectra by 49
-clears the matrix denominators without changing separation, since the fourth
-coefficient is homogeneous of degree four.
+symmetric functions. The Lean theorem [`not_fourthCoefficientConjectureFive`](Counterexample.lean)
+negates this statement without extra hypotheses. The formal witness uses both
+spectra multiplied by 49 to clear matrix denominators. Kernel reduction
+checks the integer determinant evaluations and all injective five-tuples. A
+monic-quintic interpolation identity identifies the actual characteristic
+coefficient; convexity of the real half-plane finishes the proof. The scaled
+separation margin is 1525899366600. No external certificate is used.
 
 ## Relation to earlier results
 
