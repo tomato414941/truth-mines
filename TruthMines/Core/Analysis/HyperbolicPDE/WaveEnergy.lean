@@ -221,7 +221,8 @@ theorem hasDerivAt_energyDensity {T : Set ℝ} {u v b : ℝ → M → ℝ}
     rw [G.symm t x (spatialD I (v t) x) (spatialD I (u t) x)]
     ring
 
-private theorem continuous_slice {X : Type*} [TopologicalSpace X] {T : Set ℝ}
+/-- Restriction of a jointly continuous scalar field to one time slice. -/
+theorem continuous_spatial_slice {X : Type*} [TopologicalSpace X] {T : Set ℝ}
     {F : ℝ → X → ℝ} (hF : ContinuousOn (Function.uncurry F) (T ×ˢ Set.univ))
     {s : ℝ} (hs : s ∈ T) : Continuous (F s) := by
   apply continuousOn_univ.mp
@@ -230,7 +231,7 @@ private theorem continuous_slice {X : Type*} [TopologicalSpace X] {T : Set ℝ}
 
 /-- Differentiate a compact spatial integral on an arbitrary open time domain, deriving the
 local integrable majorant from continuity of the pointwise derivative on a compact time slab. -/
-private theorem hasDerivAt_compact_spatial_integral
+theorem hasDerivAt_compact_spatial_integral
     {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X] [CompactSpace X]
     (μ : Measure X) [IsFiniteMeasure μ] {T : Set ℝ} (hT : IsOpen T) {t : ℝ} (ht : t ∈ T)
     {F D : ℝ → X → ℝ} (hF : ContinuousOn (Function.uncurry F) (T ×ˢ Set.univ))
@@ -245,10 +246,10 @@ private theorem hasDerivAt_compact_spatial_integral
   refine (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := μ) (F := F) (F' := D)
     (bound := fun _ => C) hSn ?_ ?_ ?_ ?_ (integrable_const C) ?_).2
   · filter_upwards [hT.mem_nhds ht] with s hs
-    exact (continuous_slice hF hs).aestronglyMeasurable
-  · exact (continuous_slice hF ht).integrable_of_hasCompactSupport
+    exact (continuous_spatial_slice hF hs).aestronglyMeasurable
+  · exact (continuous_spatial_slice hF ht).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
-  · exact (continuous_slice hD ht).aestronglyMeasurable
+  · exact (continuous_spatial_slice hD ht).aestronglyMeasurable
   · exact Filter.Eventually.of_forall fun x s hs => hC (s,x) ⟨hs, mem_univ x⟩
   · exact Filter.Eventually.of_forall fun x s hs => hd s (hST hs) x
 
@@ -260,7 +261,7 @@ private theorem integrable_powerDensity
     Integrable (powerDensity G u v f t) μ := by
   have htest := hw t ht (v t) (hr.velocity_space t ht) (HasCompactSupport.of_compactSpace _)
   have ir : Integrable (rawRate G u v b t) μ :=
-    (continuous_slice hr.raw_cont ht).integrable_of_hasCompactSupport
+    (continuous_spatial_slice hr.raw_cont ht).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   apply (ir.sub ((htest.1.add htest.2.1).sub htest.2.2.1)).congr
   refine Filter.Eventually.of_forall fun x => ?_
@@ -278,7 +279,7 @@ theorem compactWaveEnergyTheorem : CompactWaveEnergyTheorem G μ := by
     (fun _s hs x => hasDerivAt_energyDensity G hreg hs x)
   have htest := (hw t ht (v t) (hreg.velocity_space t ht) (HasCompactSupport.of_compactSpace _)).2.2.2
   have ir : Integrable (rawRate G u v b t) μ :=
-    (continuous_slice hreg.raw_cont ht).integrable_of_hasCompactSupport
+    (continuous_spatial_slice hreg.raw_cont ht).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
   have ip := integrable_powerDensity G μ hreg hw ht
   have he : (∫ x, rawRate G u v b t x - powerDensity G u v f t x ∂μ) = 0 := by
@@ -300,7 +301,7 @@ theorem compactWaveEstimateTheorem : CompactWaveEstimateTheorem G μ := by
   have hp : ∀ r ∈ T, P r ≤ K * W r := by
     intro r hrT
     have ip := integrable_powerDensity G μ hr hw hrT
-    have ie := (continuous_slice hr.energy_cont hrT).integrable_of_hasCompactSupport
+    have ie := (continuous_spatial_slice hr.energy_cont hrT).integrable_of_hasCompactSupport
       (μ := μ) (HasCompactSupport.of_compactSpace _)
     calc
       P r ≤ ∫ x, K * energyDensity G u v r x ∂μ := by

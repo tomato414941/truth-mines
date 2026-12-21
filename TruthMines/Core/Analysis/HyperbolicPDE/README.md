@@ -33,6 +33,20 @@ bound, test the weak equation with the actual velocity, and subtract the two int
 For the exponential bound, apply the pointwise coefficient inequalities, integrate, and use
 the sign of the derivative of the integrating factor times the energy.
 
+## From spacetime tests to energy
+
+`SpacetimeWeak.lean` does not assume the equation on each time slice. In
+`IsSpacetimeWeakWaveOn`, test with any product `η(t) φ(x)`, where `η` is smooth with
+compact support inside `T` and `φ` is an arbitrary compactly supported C¹ spatial test.
+The time derivative acts on the **test**, not on the solution's momentum.
+For solutions with continuous primitive coefficient and solution contractions and a
+strong time jet, `weakWaveOn_of_spacetime` differentiates the spatial momentum integral,
+integrates by parts in time, and applies the distributional fundamental lemma.
+Continuity upgrades almost-everywhere equality to the equation at **every** time in
+`T`. Thus `spacetimeWaveEnergyBalance` proves the same work identity directly for
+this spacetime-tested formulation. Sufficiency of separated tests in this theorem is
+not a density claim about all test functions or a low-regularity existence theorem.
+
 ## Integration with the geometry side
 
 The common interface is in [the paired geometry PR #1005](https://github.com/tomato414941/truth-mines/pull/1005).
