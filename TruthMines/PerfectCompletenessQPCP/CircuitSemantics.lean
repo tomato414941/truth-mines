@@ -2151,10 +2151,6 @@ def embSimIntoDummy (q w L : ℕ) :
     dsimp only at hv
     split_ifs at hv <;> exact Fin.ext (by omega)
 
-@[simp]
-lemma embSimIntoDummy_val {q w L : ℕ} (i : Fin (simActiveWidth q w L + 1)) :
-    (embSimIntoDummy q w L i).val = embSimIntoDummyVal q w L i.val := rfl
-
 private lemma mergeWires_embSimIntoDummy {q w L : ℕ}
     (c : Bool) (ws : AdaptiveWorkspace L w) (P : Fin q → QubitBasis L)
     (u_sys : QubitBasis q) (v_env : ComplWires (embSimIntoDummy q w L) → Bool) :

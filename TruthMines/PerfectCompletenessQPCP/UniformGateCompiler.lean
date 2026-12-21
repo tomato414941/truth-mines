@@ -1514,7 +1514,7 @@ private lemma length_conj_rev_le {α : Type*} {b₁ b₂ : ℕ} {l₁ l₂ : Lis
 private lemma length_conj_inv_le {q L w N b₁ b₂ : ℕ} {l₁ l₂ : TemplateCircuit q L w N}
     (h₁ : l₁.length ≤ b₁) (h₂ : l₂.length ≤ b₂) :
     (l₁ ++ l₂ ++ invertTemplateCircuit l₁).length ≤ 2 * b₁ + b₂ := by
-  simp only [List.length_append, invertTemplateCircuit, List.length_map, List.length_reverse]
+  simp only [List.length_append, invertTemplateCircuit_length]
   omega
 
 private lemma length_eqBitBlockCircuit_le {q L w N K : ℕ}
@@ -1754,7 +1754,7 @@ theorem length_verifyTemplate_le (M q w L R T : ℕ) :
         (2 * (2 * (12 * (q * L) + 3) + 3) + 1) := by
     intro r
     unfold roundSimCircuit
-    simp only [List.length_append, List.length_reverse, invertTemplateCircuit, List.length_map]
+    simp only [List.length_append, List.length_reverse, invertTemplateCircuit_length]
     have h1 := hsched r
     have h2 := hroute r
     have h3 := length_flatMap_finRange_le T _ (fun k => ctrlJordanStepCircuit M q w L R T r k)

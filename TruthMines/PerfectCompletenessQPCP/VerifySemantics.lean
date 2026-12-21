@@ -3117,7 +3117,7 @@ private lemma mkFinalNAWorkspace_inj {M q w L R T : ℕ}
     rw [← decodeNAVerifyWires_symm_mkFinalNAWorkspace,
       ← decodeNAVerifyWires_symm_mkFinalNAWorkspace, h]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa using congrArg (verExtractDummy M q w L R T) hver
+  · simpa [verExtractDummy_mkVerState] using congrArg (verExtractDummy M q w L R T) hver
   · simpa using congrArg (verExtractEst M q w L R T) hver
   · simpa using congrArg (verExtractSimHist M q w L R T) hver
   · simpa using congrArg (verExtractFlag M q w L R T) hver

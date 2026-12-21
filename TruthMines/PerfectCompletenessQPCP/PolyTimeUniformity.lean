@@ -274,39 +274,6 @@ lemma stepAux_embedStmtL {K₁ K₂ : Type} [DecidableEq K₁] [DecidableEq K₂
   | goto _ => rfl
   | halt => rfl
 
-lemma evalsTo_embedStmtL (sub : FinTM2)
-    {K₂ : Type} [DecidableEq K₂] {Γ₂ : K₂ → Type} {Λ σ₂ : Type}
-    (M : Λ → Turing.TM2.Stmt (sumΓ sub.Γ Γ₂) Λ (sub.σ × σ₂))
-    (injΛ : sub.Λ → Λ) (doneΛ : Λ)
-    (hM : ∀ l : sub.Λ, M (injΛ l) = embedStmtL injΛ doneΛ (sub.m l)) :
-    ∀ (n : ℕ) (c c_end : Turing.TM2.Cfg sub.Γ sub.Λ sub.σ) (v₂ : σ₂) (S₂ : ∀ k, List (Γ₂ k)),
-      c_end.l = none →
-      (flip bind (Turing.TM2.step sub.m))^[n] (some c) = some c_end →
-      (flip bind (Turing.TM2.step M))^[n]
-        (some { l := Option.casesOn c.l (some doneΛ) (fun l => some (injΛ l))
-                var := (c.var, v₂)
-                stk := sumStk c.stk S₂ }) =
-      some { l := some doneΛ, var := (c_end.var, v₂), stk := sumStk c_end.stk S₂ }
-  | 0, c, c_end, v₂, S₂, hend, h => by
-      simp only [Function.iterate_zero_apply, Option.some.injEq] at h
-      subst h; simp [hend]
-  | n + 1, ⟨none, v₁, S₁⟩, c_end, v₂, S₂, _, h => by
-      let _ := sub.kDecidableEq
-      rw [Function.iterate_succ_apply, flip_bind_some] at h
-      have hnone : Turing.TM2.step sub.m ⟨none, v₁, S₁⟩ = none := rfl
-      rw [hnone, iterate_flip_bind_none] at h
-      cases h
-  | n + 1, ⟨some l, v₁, S₁⟩, c_end, v₂, S₂, hend, h => by
-      let _ := sub.kDecidableEq
-      rw [Function.iterate_succ_apply, flip_bind_some] at h
-      have hstep : Turing.TM2.step sub.m ⟨some l, v₁, S₁⟩ =
-          some (Turing.TM2.stepAux (sub.m l) v₁ S₁) := rfl
-      rw [hstep] at h
-      rw [Function.iterate_succ_apply, flip_bind_some]
-      dsimp only [Turing.TM2.step]
-      rw [hM l, stepAux_embedStmtL injΛ doneΛ (sub.m l) v₁ v₂ S₁ S₂]
-      exact evalsTo_embedStmtL sub M injΛ doneΛ hM n _ c_end v₂ S₂ hend h
-
 /-- Lift a `TM2.Stmt` on `(K₂, Γ₂, Λ₂, σ₂)` to `(K₁ ⊕ K₂, sumΓ Γ₁ Γ₂, Λ, σ₁ × σ₂)`,
 redirecting `halt` to `goto (fun _ => doneΛ)`. -/
 def embedStmtR {K₁ K₂ : Type} {Γ₁ : K₁ → Type} {Γ₂ : K₂ → Type}
