@@ -49,7 +49,7 @@ def AdelicGLRestrictedProductStatement (n : ℕ) (K : Type*) [Field K] [NumberFi
     e g v = GeneralLinearGroup.map (Adele.eval v).toRingHom g
 
 /-- Evaluate an adelic invertible matrix at a place. -/
-private def adelicGLEval (n : ℕ) (v : Place K) : AdelicGL n K →* PlaceGL n v :=
+def adelicGLEval (n : ℕ) (v : Place K) : AdelicGL n K →* PlaceGL n v :=
   GeneralLinearGroup.map (Adele.eval v).toRingHom
 
 /-- The reference subgroup requires integrality of a matrix and its inverse. -/
@@ -64,7 +64,7 @@ open Filter Topology
 variable {n : ℕ}
 
 /-- Placewise evaluation into the restricted product. -/
-private def adelicGLToPlaces (g : AdelicGL n K) : RestrictedAdelicGL n K :=
+def adelicGLToPlaces (g : AdelicGL n K) : RestrictedAdelicGL n K :=
   ⟨fun v => adelicGLEval n v g, by
     have h₁ : ∀ᶠ v : Place K in cofinite, ∀ i j, g i j v ∈ v.subring :=
       eventually_all.2 fun i => eventually_all.2 fun j => Adele.eventually_mem (g i j)
@@ -76,11 +76,12 @@ private def adelicGLToPlaces (g : AdelicGL n K) : RestrictedAdelicGL n K :=
     exact ⟨hv, hw⟩⟩
 
 /-- Assemble the matrix of adeles from the entries of the local matrices. -/
-private def adelicMatrixOfPlaces (x : RestrictedAdelicGL n K) : Matrix (Fin n) (Fin n) (Adele K) :=
-  fun i j => ⟨fun v => x v i j, x.property.mono fun _v hv => ((mem_placeGLSubgroup_iff _).1 hv).1 i j⟩
+def adelicMatrixOfPlaces (x : RestrictedAdelicGL n K) : Matrix (Fin n) (Fin n) (Adele K) :=
+  fun i j => ⟨fun v => x v i j, by
+    exact x.property.mono fun _v hv => ((mem_placeGLSubgroup_iff _).1 hv).1 i j⟩
 
 /-- Assemble both matrices of the global unit, using the local inverses. -/
-private def adelicGLFromPlaces (x : RestrictedAdelicGL n K) : AdelicGL n K where
+def adelicGLFromPlaces (x : RestrictedAdelicGL n K) : AdelicGL n K where
   val := adelicMatrixOfPlaces x
   inv := adelicMatrixOfPlaces x⁻¹
   val_inv := by
@@ -99,7 +100,7 @@ private def adelicGLFromPlaces (x : RestrictedAdelicGL n K) : AdelicGL n K where
     exact congrArg (fun M : Matrix (Fin n) (Fin n) v.Completion => M i j) (x v).inv_mul
 
 /-- The algebraic equivalence is the placewise evaluation map. -/
-private def adelicGLMulEquiv (n : ℕ) (K : Type*) [Field K] [NumberField K] :
+def adelicGLMulEquiv (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     AdelicGL n K ≃* RestrictedAdelicGL n K where
   toFun := adelicGLToPlaces
   invFun := adelicGLFromPlaces
@@ -181,8 +182,8 @@ and the restricted product of local general linear groups. -/
 def adelicGLRestrictedProductEquiv (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     AdelicGL n K ≃ₜ* RestrictedAdelicGL n K where
   __ := adelicGLMulEquiv n K
-  continuous_toFun := adelicGLToPlaces_continuous
-  continuous_invFun := adelicGLFromPlaces_continuous
+  continuous_toFun := by exact adelicGLToPlaces_continuous
+  continuous_invFun := by exact adelicGLFromPlaces_continuous
 
 /-- Placewise evaluation realizes the adelic restricted product with its usual topology. -/
 theorem adelicGLRestrictedProduct (n : ℕ) (K : Type*) [Field K] [NumberField K] :
