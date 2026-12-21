@@ -55,8 +55,6 @@ def phase : C(ℝ, C(unitInterval, ℂ)) := (⟨_, continuous_value⟩ :
 
 @[simp] theorem phase_zero : phase 0 = coord := by ext s; simp [coord]
 
-@[simp] theorem star_coord : star coord = coord := by ext s; simp [coord]
-
 theorem phase_add (t u : ℝ) : phase t * phase u = coord * phase (t+u) := by
   ext s
   simp only [ContinuousMap.mul_apply, phase_apply, coord, ContinuousMap.coe_mk]
