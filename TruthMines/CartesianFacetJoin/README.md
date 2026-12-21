@@ -27,6 +27,24 @@ own coordinates. Every vertex of a facet is omitted in some adjacency,
 and the two sets cannot overlap. These are the actual two factors, not just
 a factorization of incidence counts.
 
+## Local recognition
+
+[Local.lean](Local.lean) proves a stronger premise suffices. Color the
+dual edges in two directions, allowing a mixed two-edge path to be
+exchanged across an induced square with matching opposite colors. No
+Cartesian factorization or uniqueness of the square is assumed. A mixed
+square transports the omitted vertex labels. Exchanging adjacent moves
+orders any dual path with all moves of one color followed by all moves of
+the other. Thus every pair of coordinate simplices actually occurs, and the
+graph is a Cartesian product in the two given directions. The global
+factorization theorem is an application of this local result.
+
+This is the chordless two-class version of the
+[relaxed square property](https://arxiv.org/abs/1407.3164).
+On general graphs local square conditions can produce product-like
+quotients rather than an actual Cartesian product. Here the genuine
+simplex labels force the global product.
+
 ## Consequences and comparison
 
 For a **closed combinatorial manifold**, nontrivial graph factors give
