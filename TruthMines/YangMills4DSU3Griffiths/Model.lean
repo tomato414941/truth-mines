@@ -205,11 +205,6 @@ theorem unitWilsonAction3_eq_card_sub {M : ℕ} [NeZero M] (U : GaugeConfig3 M) 
   unfold unitWilsonAction3 totalPlaquetteRealTrace
   rw [Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
 
-theorem continuous_unitWilsonAction3 {M : ℕ} [NeZero M] :
-    Continuous (unitWilsonAction3 (M := M)) := by
-  unfold unitWilsonAction3
-  exact continuous_finsetSum _ fun p _ => continuous_const.sub (continuous_plaquetteRealTrace p)
-
 theorem continuous_totalPlaquetteRealTrace {M : ℕ} [NeZero M] :
     Continuous (totalPlaquetteRealTrace (M := M)) := by
   unfold totalPlaquetteRealTrace
@@ -224,15 +219,6 @@ theorem abs_totalPlaquetteRealTrace_le_card {M : ℕ} [NeZero M] (U : GaugeConfi
     _ ≤ ∑ _p : Plaquette4D M, (1 : ℝ) :=
         Finset.sum_le_sum fun p _ => abs_plaquetteRealTrace_le_one U p
     _ = (Fintype.card (Plaquette4D M) : ℝ) := by simp
-
-theorem abs_unitWilsonAction3_le_two_card {M : ℕ} [NeZero M] (U : GaugeConfig3 M) :
-    |unitWilsonAction3 U| ≤ 2 * (Fintype.card (Plaquette4D M) : ℝ) := by
-  rw [unitWilsonAction3_eq_card_sub]
-  have h1 := abs_sub ((Fintype.card (Plaquette4D M) : ℝ)) (totalPlaquetteRealTrace U)
-  have h2 := abs_totalPlaquetteRealTrace_le_card U
-  have h3 : |(Fintype.card (Plaquette4D M) : ℝ)| = (Fintype.card (Plaquette4D M) : ℝ) :=
-    abs_of_nonneg (Nat.cast_nonneg _)
-  linarith
 
 /-- Unnormalized Wilson Boltzmann factor `exp(-S_W(β, U))`. -/
 noncomputable abbrev boltzmannWeight3 {M : ℕ} [NeZero M] (β : ℝ) (U : GaugeConfig3 M) : ℝ :=

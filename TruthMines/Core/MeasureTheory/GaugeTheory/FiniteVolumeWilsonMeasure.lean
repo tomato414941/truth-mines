@@ -80,18 +80,6 @@ instance instIsProbabilityMeasureWilsonMeasure (N : ℕ) (L : Fin 4 → ℕ) [�
   have hZ : partitionFunction N L β ≠ 0 := ne_of_gt (partitionFunction_pos N L β)
   rw [show (∫ U : GaugeConfig N L, boltzmannWeight β U ∂configHaar N L) =
       partitionFunction N L β from rfl, div_self hZ] at h1
-  have hfin : (wilsonMeasure N L β) Set.univ ≠ ∞ := by
-    unfold wilsonMeasure wilsonDensityENN
-    rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
-    have hcont : Continuous (fun U : GaugeConfig N L =>
-        boltzmannWeight β U / partitionFunction N L β) :=
-      (continuous_boltzmannWeight β).div_const _
-    obtain ⟨C, hC⟩ := isCompact_univ.exists_bound_of_continuousOn hcont.continuousOn
-    refine ne_of_lt (lt_of_le_of_lt
-      (b := ∫⁻ _U : GaugeConfig N L, ENNReal.ofReal C ∂(configHaar N L))
-      (lintegral_mono fun U => ENNReal.ofReal_le_ofReal
-        ((Real.le_norm_self _).trans (hC U (Set.mem_univ U))))
-      (by simp))
   exact (ENNReal.toReal_eq_one_iff ((wilsonMeasure N L β) Set.univ)).mp h1
 
 end TruthMines.Core.MeasureTheory.GaugeTheory
