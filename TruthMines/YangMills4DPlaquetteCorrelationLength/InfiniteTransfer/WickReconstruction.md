@@ -9,10 +9,14 @@ integral at the cumulative times. No interpolation is fed in as a hypothesis.
 For a positive transfer contraction the one-step powers on any cyclic sector
 already have a [holomorphic continuation](ComplexTime.lean). This does not
 by itself produce one time evolution for a word containing different fields:
-an insertion can leave the preceding cyclic sector. In the proposed
-reconstruction, positive integer samples force the analytic vector evolutions
+an insertion can leave the preceding cyclic sector. The [global transfer proof](../../Core/OperatorTheory/OsterwalderSchrader/WickSemigroup.lean)
+uses positive integer samples to force the analytic vector evolutions
 from all sectors to agree under addition and scalar multiplication.
-This glues them into one dynamics before taking the vacuum coefficient.
+Two Schwarz estimates control the remainder uniformly in the input vector,
+so the glued evolution is holomorphic in operator norm, not merely on each
+vector. The [ordered calculus](../../Core/OperatorTheory/OsterwalderSchrader/WickWords.lean)
+proves joint holomorphy, the bound and continuous boundary for arbitrary
+bounded insertions before taking the vacuum coefficient.
 The existing [time-zero field construction](https://github.com/tomato414941/truth-mines/pull/1077)
 then gives the original Wilson product integrals without a new Hilbert space.
 
