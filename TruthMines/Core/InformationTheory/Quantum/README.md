@@ -55,6 +55,20 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   Data-Processing Monotonicity of Uhlmann Fidelity** (`QuantumChannel.rootFidelity_le`,
   `QuantumChannel.uhlmannFidelity_le`), and the **Fuchs–van de Graaf Upper Inequality**
   (`traceDistance_sq_add_uhlmannFidelity_le_one`, `traceDistance_le_sqrt_one_sub_uhlmannFidelity`).
+- **`GeometricMean.lean`**: Kubo–Ando operator geometric mean `geomMean`, Riccati identity,
+  **Pusz–Woronowicz Extremal Theorem**, and joint operator monotonicity and concavity
+  (`geomMean_mono`, `geomMean_concave`) on positive-definite matrices.
+- **`LiebConcavity.lean`**: **Lieb's Concavity Theorem** in operator Kronecker form
+  (`lieb_concavity_kronecker`) and trace form (`lieb_concavity_trace`), resolution of the
+  **Wigner–Yanase–Dyson Conjecture** (`wigner_yanase_dyson_trace_concave`), and the
+  **Löwner–Heinz Operator Monotonicity Theorem** (`loewner_heinz_rpow_mono`) with fractional-power
+  operator concavity (`rpow_operator_concave`).
+- **`RelativeEntropy.lean`**: Positive-definite Umegaki relative entropy
+  `posDefRelativeEntropy`, its joint convexity (`posDefRelativeEntropy_convex`),
+  partial-trace monotonicity (`posDefRelativeEntropy_partialTraceRight_le`,
+  `posDefRelativeEntropy_partialTraceLeft_le`), and **Klein's Inequality**
+  (`posDefRelativeEntropy_nonneg_of_trace_eq`). The extension to arbitrary
+  positive-semidefinite states and Lieb–Ruskai strong subadditivity is future work.
 
 ## Mathematical References
 
@@ -74,3 +88,11 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
 - Christopher A. Fuchs and Jeroen van de Graaf, *"Cryptographic distinguishability measures for
   quantum-mechanical states"*, IEEE Transactions on Information Theory **45** (1999), 1216–1227,
   <https://doi.org/10.1109/18.761271>.
+- Elliott H. Lieb, *"Convex trace functions and the Wigner–Yanase–Dyson conjecture"*, Advances
+  in Mathematics **11** (1973), 267–288, <https://doi.org/10.1016/0001-8708(73)90011-X>.
+- Tsuyoshi Ando, *"Concavity of certain maps on positive definite matrices and applications
+  to Hadamard products"*, Linear Algebra and its Applications **26** (1979), 203–241,
+  <https://doi.org/10.1016/0024-3795(79)90179-4>.
+- Hisaharu Umegaki, *"Conditional expectation in an operator algebra. IV. Entropy and
+  information"*, Kodai Mathematical Seminar Reports **14** (1962), 59–85,
+  <https://doi.org/10.2996/kmj/1138844604>.
