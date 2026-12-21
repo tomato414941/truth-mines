@@ -171,8 +171,24 @@ representative. No wave equation on the geometric fields is assumed. Pointwise
 positivity alone does not supply the Hilbert-space uniform estimates. This result
 does not claim strong-time endpoint regularity or nonlinear Einstein existence.
 
+For a concrete whole-space realization, [`CauchyEuclidean`](CauchyEuclidean.lean)
+takes the closed graph of genuine distributional directional derivatives in
+Lebesgue L². Displacement and gradient are the graph projections.
+[`CauchySobolevPivot`](CauchySobolevPivot.lean) recovers the **physical**
+order-zero field and each weak derivative of Mathlib's order-one Bessel
+potential space; its Schwartz core proves density of the displacement range.
+The order-one Bessel multiplier is not used as the physical value.
+[`CauchyGradientForms`](CauchyGradientForms.lean) derives the graph's
+Gårding and relative-growth bounds from coefficient bounds on their actual
+fibers. For any positive time-C¹ spatially homogeneous weights ρ, κ, only
+pointwise positivity on the **compact time interval** is supplied; the
+uniform bounds are proved. With a full orthonormal basis this realizes
+∂ₜ(ρ∂ₜu) − κΔu = f, for arbitrary finite-energy data and L² forcing,
+on a finite-dimensional Euclidean space. Complex fields are two real
+components. No boundary-value or strong-endpoint theorem is asserted here.
+
 Compare Lions–Magenes, *Non-Homogeneous Boundary Value Problems and Applications*,
 I, Ch. III, §8 (fixed inertia), and Gerken–Grützner,
-[*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), §2
+[*Dynamic Inverse Wave Problems*, Part I](https://arxiv.org/abs/1808.00804), §2, Lemma 2.1
 (varying inertia on a separable energy space). The result here is a formalization
 of classical linear hyperbolic theory, not a claim of a new PDE theorem.
