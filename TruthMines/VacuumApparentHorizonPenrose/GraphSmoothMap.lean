@@ -29,7 +29,8 @@ def weighted (v : ℝ → ℝ) (k : ℕ) (u : ℝ) : ℝ := weight u * v u ^ k
 lemma tilt_regular (hc : AxisymmetricCoreBounds) {ρ u v : ℝ}
     (hr : ρ ∈ graphBand) (hu : u ∈ Icc (-9 / 8 : ℝ) (9 / 8)) (hv : v ∈ slopeBand) :
     0 < 1 + axTilt ρ u v := by
-  have hmin := hc.horizon_band_r ρ hr
+  have hcore : ρ ∈ Icc (-3 : ℝ) (7 / 2) := ⟨by linarith [hr.1],by linarith [hr.2]⟩
+  have hmin := (hc.core_box ρ hcore).1
   have hr0 := (ax_admissible hc).pos ρ
   have hw : -(1 : ℝ) ≤ 1 - u ^ 2 := by nlinarith [hu.1,hu.2]
   have hv2 : v ^ 2 ≤ (1 / 250 : ℝ) ^ 2 := by

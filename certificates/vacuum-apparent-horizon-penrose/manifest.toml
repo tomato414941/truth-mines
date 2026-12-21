@@ -14,7 +14,7 @@ lean_reduction = [
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "4ee78b194c19575b5b3cab29ff36df48841673c99dd339939cfb4cd75b62cada"
+sha256 = "eedbba33168b11813a40a45e0f9124bff3c69c0410783619be0ac3b49cfd5810"
 
 [[claims.inputs]]
 path = "dyadic.py"

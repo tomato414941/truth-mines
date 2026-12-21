@@ -33,7 +33,7 @@ structure CoreQueries (ρ : ℝ) (y : AxVec5) : Prop where
   outer_d : ρ = (7 / 2) → ((y 0) ^ 4 * y 2) ^ 2 < (1 / 1000 : ℝ) ^ 2
   outer_q : ρ = (7 / 2) → ((y 0) ^ 3 * y 3) ^ 2 < (11 : ℝ) ^ 2
   outer_M : ρ = (7 / 2) → 2 * axHawkingMass (y 0) (y 1) (y 2) (y 3) +
-    (1 / 10000) / y 0 < 97 / 250
+    (1 / 10000) / y 0 < 38551 / 100000
   inner_r : ρ = (-3) → 23 / 10 < y 0
   inner_v : ρ = (-3) → 9 / 10 < -y 1 ∧ -y 1 < 1
   inner_b : ρ = (-3) → -59 / 20 < -y 4 ∧ -y 4 < -9 / 4
@@ -43,7 +43,7 @@ structure CoreQueries (ρ : ℝ) (y : AxVec5) : Prop where
     (1 / 10000) / y 0 < 2 / 5
   round_sphere_core : ρ ∈ Icc (-2 / 5 : ℝ) (7 / 2) →
     1 / 50 ≤ 2 * y 1 / y 0 + y 3 + min 0 (y 2)
-  horizon_band_r : ρ ∈ graphBand → 395 / 1000 ≤ y 0
+  horizon_band_r : ρ ∈ Icc (-40962 / 100000 : ℝ) (-4082 / 10000) → 39655 / 100000 ≤ y 0
 
 def localS (y : AxVec5) : ℝ := 36 / 25 - 14 / 5 * y 4
 
@@ -65,11 +65,11 @@ structure GraphQueries (ρ : ℝ) (y : AxVec5) : Prop where
   slope : ∀ u ∈ Icc (-9 / 8 : ℝ) (9 / 8), ∀ v ∈ slopeBand,
     0 < localTrace y u v ∧
     ∃ J : AxVec5 →L[ℝ] ℝ, HasFDerivAt (fun Z => localRhs Z u v) J y ∧
-      0 < J (rhs ρ y) ∧ (ρ ∈ graphBand → |J (rhs ρ y) - 1| ≤ 4 / 25)
+      0 < J (rhs ρ y) ∧ (ρ ∈ graphBand → |J (rhs ρ y) - 1| ≤ 3 / 20)
   tilt : ρ ∈ graphBand → ∀ u ∈ Icc (0 : ℝ) (9 / 8), ∀ v ∈ slopeBand,
     ∃ D : ℝ, HasDerivAt (localRhs y u) D v ∧ |D| ≤ 17 / 100
   residual : ∀ u ∈ Icc (0 : ℝ) (9 / 8), seedF u = ρ →
-    |localRhs y u (seedV u) - seedL u| ≤ 1 / 250000
+    |localRhs y u (seedV u) - seedL u| ≤ 1 / 1500000
 
 def queries (ρ : ℝ) (y : AxVec5) : Prop :=
   CoreQueries ρ y ∧ (ρ ∈ graphCollar → GraphQueries ρ y)
@@ -168,7 +168,7 @@ private lemma MeetsQueries.r_lower (h : MeetsQueries) {ρ : ℝ} (ht : ρ ∈ gr
 private lemma MeetsQueries.radial (h : MeetsQueries) {ρ u v : ℝ}
     (hρ : ρ ∈ graphCollar) (hu : u ∈ Icc (-9 / 8 : ℝ) (9 / 8)) (hv : v ∈ slopeBand) :
     0 < axGraphTrace ρ u v ∧ ∃ D : ℝ, HasDerivAt (fun x => axGraphRhs x u v) D ρ ∧
-      0 < D ∧ (ρ ∈ graphBand → |D - 1| ≤ 4 / 25) := by
+      0 < D ∧ (ρ ∈ graphBand → |D - 1| ≤ 3 / 20) := by
   obtain ⟨hbox,_,hg⟩ := h ρ (in_core hρ)
   obtain ⟨ht,J,hJ,hp,hr⟩ := (hg hρ).slope u hu v hv
   have he := h.control hρ

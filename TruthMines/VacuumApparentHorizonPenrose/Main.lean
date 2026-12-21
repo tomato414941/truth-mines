@@ -52,14 +52,14 @@ theorem exists_vacuum_counterexample_with_local_frontier
       (∀ x ∈ S_H.carrier, 0 < surfaceTrace3 g k S_H.definingFn x) ∧
       (∀ x ∈ S_H.carrier,
         meanCurvature3 g S_H.definingFn x - surfaceTrace3 g k S_H.definingFn x < 0) ∧
-      16 * Real.pi * m_ADM ^ 2 < riemannianSurfaceAreaP3 g S_H := by
+      21 / 20 * (16 * Real.pi * m_ADM ^ 2) < riemannianSurfaceAreaP3 g S_H := by
   obtain ⟨hc,hg⟩ := certificate.sound
   obtain ⟨f,hf⟩ := exists_ax_graph hc hg
   obtain ⟨hmots,hregion,hfront⟩ := hf.outermost hc hg
   obtain ⟨hp,hs,ht,hb⟩ := hf.selected hc hg
   refine ⟨axMetric,axTensor,axADM,hf.surface hc,(axADM_pos_and_bound hc).1,
     ax_isCompleteTwoEndedAFVacuumData3 hc,hf.smooth_level hc,hmots,hp,hs,ht,hb,
-    hregion,hfront,hf.trace_pos hc hg,?_,hf.area_gt hc⟩
+    hregion,hfront,hf.trace_pos hc hg,?_,hf.area_surplus hc⟩
   intro x hx
   have he := hmots.is_mots x hx
   unfold futureOuterExpansion3 at he
@@ -82,7 +82,8 @@ theorem exists_pure_vacuum_outermost_mots_violating_penrose_inequality
       16 * Real.pi * m_ADM ^ 2 < riemannianSurfaceAreaP3 g S_H := by
   obtain ⟨g,k,m,S,hm,hd,hs,ho,_,_,_,_,_,_,ht,hn,ha⟩ :=
     exists_vacuum_counterexample_with_local_frontier certificate
-  exact ⟨g,k,m,S,hm,hd,hs,ho,ht,hn,ha⟩
+  refine ⟨g,k,m,S,hm,hd,hs,ho,ht,hn,lt_trans ?_ ha⟩
+  linarith only [show 0 < 16 * Real.pi * m ^ 2 by positivity]
 
 /-- Future-only apparent-horizon inequality with nonnegative surface trace
     in the complete two-ended vacuum class. -/

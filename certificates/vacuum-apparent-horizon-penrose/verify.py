@@ -219,7 +219,7 @@ def tube_checks(a, b, tube):
     r, p, d, q, control = tube
     if -400000 <= b and not 2 * p / r + q + d.min(0) >= R("1/50"):
         raise Refine("sphere")
-    if -411000 <= b and a <= -407000 and not r >= R("395/1000"):
+    if -409620 <= b and a <= -408200 and not r >= R("39655/100000"):
         raise Refine("band")
     if -411000 <= b and a <= -400000 and not control > R("39/20"):
         raise Refine("graph regime")
@@ -255,7 +255,7 @@ def enclose(sign, outer_limit, tamper_face=False):
 
     if sign == -1:
         cuts = [50000, 100000, 140000, 220000, 275000, 350000, 395000, 400000,
-                407000, 409000, 410000, 411000, 419000, 500000, 700000, 1000000,
+                407000, 408175, 408200, 409000, 409620, 410000, 411000, 419000, 500000, 700000, 1000000,
                 1500000, 2000000, 2500000, 3000000]
     else:
         cuts = [50000, 100000, 110000, 120000, 130000, 140000, 150000, 160000,
@@ -290,7 +290,7 @@ def local_state(entry, x):
     a, b, c, w = entry
     z = (b - MILLION * x) / (b - a)
     y = [poly(k, z) + sym(err) for k, err in zip(c, w)]
-    check(y[0] > 0, "local radius")
+    check((y[0][0] if isinstance(y[0], Jet) else y[0]) > 0, "local radius")
     return y
 
 
@@ -327,7 +327,7 @@ def graph_bounds(profile):
                 if b <= -407000:
                     w, _ = graph(yy, u, Jet([v, 1], prec=2))
                     check(w.prec >= 2, "tilt jet truncated")
-                    check(abs(g[1] - 1) < R("4/25"), "radial slope")
+                    check(abs(g[1] - 1) < R("3/20"), "radial slope")
                     check(abs(w[1]) < R("17/100"), "tilt slope")
                     high = g[1].upper().max(high)
                     low = g[1].lower().min(low)
@@ -345,10 +345,10 @@ def seed(u):
 
 def profile_error(profile, tamper_profile):
     top = ZERO
-    cells = 16384
+    cells = 1024
     for i in range(cells):
         u = (R(9 * i) / (8 * cells)).union(R(9 * (i + 1)) / (8 * cells))
-        x, v, h = seed(u)
+        x, v, _ = seed(u)
         if tamper_profile:
             x += R("1/10000")
         check(R("-0.4102") <= x <= R("-0.4078") and abs(v) < R(".0035"),
@@ -359,23 +359,34 @@ def profile_error(profile, tamper_profile):
             if MILLION * x < a or MILLION * x > b:
                 continue  # skip only a provably disjoint pair of closed intervals
             hits += 1
-            y = local_state(entry, x)
-            g, _ = graph(y, u, v)
-            check(abs(g - h) <= R("1/250000"), "MOTS residual")
-            top = top.max((g - h).abs_upper())
+            # For fixed box displacement e, apply the mean value theorem
+            # to localRhs(P(s(seedF(u))) + e, u, seedV(u)) - seedL(u).
+            # Use the full u cell even if x crosses a segment endpoint.
+            mid = u.mid()
+            xm, vm, hm = seed(mid)
+            uj = Jet([u, 1], prec=2)
+            xj, vj, hj = seed(uj)
+            if tamper_profile:
+                xm += R("1/10000")
+                xj += R("1/10000")
+            gm, _ = graph(local_state(entry, xm), mid, vm)
+            gj, _ = graph(local_state(entry, xj), uj, vj)
+            check(gj.prec >= 2 and hj.prec >= 2, "residual jet truncated")
+            err = gm - hm + (u - mid) * (gj[1] - hj[1])
+            check(abs(err) <= R("1/1500000"), "MOTS residual")
+            top = top.max(err.abs_upper())
         check(hits > 0, "seed coverage")
     print("maximum seed residual bound", top, flush=True)
 
 
 def verify():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(allow_abbrev=False)
     parser.add_argument("--dyadic", action="store_true", help="use integer interval arithmetic")
     parser.add_argument("--tamper-mass", action="store_true")
     parser.add_argument("--tamper-profile", action="store_true")
     parser.add_argument("--tamper-face", action="store_true")
     opts = parser.parse_args()
-    check(opts.dyadic == ("--dyadic" in sys.argv[1:]), "ambiguous backend")
-    limit = R("96/250" if opts.tamper_mass else "97/250")
+    limit = R("96/250" if opts.tamper_mass else "38551/100000")
     check((-R(48)).exp() < R("1e-20") and 2504 * (-R(48)).exp() < R("1e-16"),
           "collar bounds")
     if opts.tamper_mass:

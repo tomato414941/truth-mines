@@ -62,6 +62,7 @@ end Pole
 structure SolvesAxGraph (f : ℝ → ℝ) : Prop where
   smooth : ContDiffOn ℝ ∞ f Pole.window
   band : ∀ u ∈ Icc (-1 : ℝ) 1, f u ∈ graphBand ∧ deriv f u ∈ slopeBand
+  narrow : ∀ u ∈ Icc (-1 : ℝ) 1, -40962 / 100000 ≤ f u ∧ f u ≤ -4082 / 10000
   equation : ∀ u ∈ Icc (-1 : ℝ) 1, sphereOp f u = axGraphRhs (f u) u (deriv f u)
 
 lemma unit_mem_window {u : ℝ} (hu : u ∈ Icc (-1 : ℝ) 1) : u ∈ Pole.window :=
@@ -72,12 +73,32 @@ lemma SolvesAxGraph.smoothAt {f : ℝ → ℝ} (hf : SolvesAxGraph f)
   hf.smooth.contDiffAt (Pole.window_open.mem_nhds (unit_mem_window hu))
 
 open Pole in
+private lemma narrow_profile {h : Corr} (hh : h ∈ ball) {u : ℝ} (hu : u ∈ Icc (-1 : ℝ) 1) :
+    -40962 / 100000 ≤ profile h u ∧ profile h u ≤ -4082 / 10000 := by
+  have hsq : u ^ 2 ≤ 1 := by nlinarith [hu.1,hu.2]
+  have h4 : u ^ 4 ≤ u ^ 2 := by nlinarith [sq_nonneg u]
+  have h6 : u ^ 6 ≤ 1 := by
+    nlinarith [mul_le_mul_of_nonneg_right h4 (sq_nonneg u)]
+  have hseed : -409575 / 1000000 ≤ seedF u ∧ seedF u ≤ -408252 / 1000000 := by
+    unfold seedF
+    constructor
+    · linarith only [hsq,h6,sq_nonneg (1 - u ^ 2)]
+    · linarith only [h4,sq_nonneg u,pow_nonneg (sq_nonneg u) 3]
+  have hd : |profile h u - seedF u| ≤ 25 / 16 * dist h 0 := by
+    rcases le_total 0 u with hp|hn
+    · simpa using profile_diff h 0 (u := u) ⟨hp,by linarith [hu.2]⟩
+    · have h0 := profile_diff h 0 (u := -u) ⟨neg_nonneg.mpr hn,by linarith [hu.1]⟩
+      rwa [profile_even,profile_even,profile_zero] at h0
+  rw [abs_le] at hd
+  constructor <;> linarith [hd.1,hd.2,hseed.1,hseed.2,mem_ball.mp hh]
+
+open Pole in
 theorem exists_ax_graph (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds) :
     ∃ f : ℝ → ℝ, SolvesAxGraph f := by
   obtain ⟨h,hh,hfix⟩ := exists_fixed hc hg
   have hv := velocity_smooth hc hg hh hfix
   have heq : deriv (profile h) = velocity h := funext fun u => (profile_deriv h u).deriv
-  refine ⟨profile h, ?_, ?_, ?_⟩
+  refine ⟨profile h, ?_, ?_, fun _ => narrow_profile hh, ?_⟩
   · apply contDiffOn_infty.mpr
     intro n
     have hsn := smooth_succ (contDiffOn_infty.mp hv n) (fun u _ => profile_deriv h u)

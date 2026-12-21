@@ -57,11 +57,11 @@ def slopeBand : Set ℝ := Icc (-1 / 250) (1 / 250)
 structure AxisymmetricGraphBounds : Prop where
   seed : ∀ u ∈ Icc (0 : ℝ) (9 / 8),
     seedF u ∈ Icc (-4102 / 10000) (-4078 / 10000) ∧ |seedV u| ≤ 35 / 10000 ∧
-    |axGraphRhs (seedF u) u (seedV u) - seedL u| ≤ 1 / 250000
+    |axGraphRhs (seedF u) u (seedV u) - seedL u| ≤ 1 / 1500000
   collar : ∀ u ∈ Icc (-9 / 8 : ℝ) (9 / 8), ∀ v ∈ slopeBand, ∀ ρ ∈ graphCollar,
     0 < axGraphTrace ρ u v ∧ ∃ D : ℝ, HasDerivAt (fun x => axGraphRhs x u v) D ρ ∧ 0 < D
   radial : ∀ u ∈ Icc (0 : ℝ) (9 / 8), ∀ v ∈ slopeBand, ∀ ρ ∈ graphBand,
-    ∃ D : ℝ, HasDerivAt (fun x => axGraphRhs x u v) D ρ ∧ |D - 1| ≤ 4 / 25
+    ∃ D : ℝ, HasDerivAt (fun x => axGraphRhs x u v) D ρ ∧ |D - 1| ≤ 3 / 20
   tilt : ∀ u ∈ Icc (0 : ℝ) (9 / 8), ∀ ρ ∈ graphBand, ∀ v ∈ slopeBand,
     ∃ D : ℝ, HasDerivAt (axGraphRhs ρ u) D v ∧ |D| ≤ 17 / 100
 
@@ -95,8 +95,8 @@ lemma AxisymmetricGraphBounds.estimate (h : AxisymmetricGraphBounds)
     {u x y v w : ℝ} (hu : u ∈ Icc (0 : ℝ) (9 / 8))
     (hx : x ∈ graphBand) (hy : y ∈ graphBand) (hv : v ∈ slopeBand) (hw : w ∈ slopeBand) :
     |(axGraphRhs x u v - x) - (axGraphRhs y u w - y)| ≤
-      4 / 25 * |x - y| + 17 / 100 * |v - w| := by
-  have h1 : |(axGraphRhs x u v - x) - (axGraphRhs y u v - y)| ≤ 4 / 25 * |x - y| := by
+      3 / 20 * |x - y| + 17 / 100 * |v - w| := by
+  have h1 : |(axGraphRhs x u v - x) - (axGraphRhs y u v - y)| ≤ 3 / 20 * |x - y| := by
     apply lipschitz_of_slope_bounds (f := fun t => axGraphRhs t u v - t)
       (s := graphBand) (convex_Icc _ _) _ hx hy
     intro t ht

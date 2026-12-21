@@ -14,7 +14,7 @@ pure-vacuum axisymmetric ODE system (`SatisfiesAxisymmetricVacuumODE`) with init
 certificate interface on the compact core `ρ ∈ [-3, 7/2]`, proves the unified invariant-tube
 asymptotic theorem on `[7/2, +∞)` and `(-∞, -3]`, and establishes
 `HasAxisymmetricTwoEndedAFAsymptotics` and `IsCompleteTwoEndedAFVacuumData3` with `0 < axADM` and
-`2 * axADM < 97 / 250`.
+`2 * axADM < 38551 / 100000`.
 -/
 
 @[expose] public section
@@ -1324,7 +1324,7 @@ structure AxisymmetricCoreBounds : Prop where
   outer_d : ((axR (7 / 2)) ^ 4 * axD (7 / 2)) ^ 2 < (1 / 1000 : ℝ) ^ 2
   outer_q : ((axR (7 / 2)) ^ 3 * axQ0 (7 / 2)) ^ 2 < (11 : ℝ) ^ 2
   outer_M : 2 * axHawkingMass (axR (7 / 2)) (axRp (7 / 2)) (axD (7 / 2)) (axQ0 (7 / 2)) +
-    (1 / 10000) / axR (7 / 2) < 97 / 250
+    (1 / 10000) / axR (7 / 2) < 38551 / 100000
   inner_r : 23 / 10 < axR (-3)
   inner_v : 9 / 10 < -axRp (-3) ∧ -axRp (-3) < 1
   inner_b : -59 / 20 < -axB (-3) ∧ -axB (-3) < -9 / 4
@@ -1334,7 +1334,7 @@ structure AxisymmetricCoreBounds : Prop where
     (1 / 10000) / axR (-3) < 2 / 5
   round_sphere_core : ∀ ρ ∈ Icc (-2 / 5 : ℝ) (7 / 2),
     1 / 50 ≤ 2 * axRp ρ / axR ρ + axQ0 ρ + min 0 (axD ρ)
-  horizon_band_r : ∀ ρ ∈ Icc (-411 / 1000 : ℝ) (-407 / 1000), 395 / 1000 ≤ axR ρ
+  horizon_band_r : ∀ ρ ∈ Icc (-40962 / 100000 : ℝ) (-4082 / 10000), 39655 / 100000 ≤ axR ρ
 
 /-- Pointwise component projection of `hasDerivAt_axState_unclamped`. -/
 private lemma hasDerivAt_axComponents_unclamped {ρ : ℝ}
@@ -1365,8 +1365,8 @@ lemma ax_outer_tail_bounds (hcore : AxisymmetricCoreBounds) {ρ : ℝ} (hρ : 7 
     (-59 / 20 ≤ axB ρ ∧ axB ρ ≤ -9 / 4) ∧
     (axR ρ) ^ 4 * |axD ρ| ≤ 1 / 1000 ∧
     (axR ρ) ^ 3 * |axQ0 ρ| ≤ 11 ∧
-    2 * axHawkingMass (axR ρ) (axRp ρ) (axD ρ) (axQ0 ρ) ≤ 97 / 250 := by
-  refine unified_tail_invariant_tube (t₀ := 7 / 2) (r_min := 9 / 2) (Q₀ := 11) (M_cap := 97 / 250)
+    2 * axHawkingMass (axR ρ) (axRp ρ) (axD ρ) (axQ0 ρ) ≤ 38551 / 100000 := by
+  refine unified_tail_invariant_tube (t₀ := 7 / 2) (r_min := 9 / 2) (Q₀ := 11) (M_cap := 38551 / 100000)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     ⟨contDiff_axR.continuous, contDiff_axRp.continuous, contDiff_axD.continuous,
       contDiff_axQ0.continuous, contDiff_axB.continuous⟩
@@ -1651,7 +1651,7 @@ def axADM : ℝ :=
   sSup ((fun ρ : ℝ => axHawkingMass (axR ρ) (axRp ρ) (axD ρ) (axQ0 ρ)) '' Ici (7 / 2))
 
 lemma axADM_pos_and_bound (hcore : AxisymmetricCoreBounds) :
-    0 < axADM ∧ 2 * axADM < 97 / 250 := by
+    0 < axADM ∧ 2 * axADM < 38551 / 100000 := by
   have hode := ax_satisfiesVacuumODE hcore
   let M : ℝ → ℝ := fun ρ => axHawkingMass (axR ρ) (axRp ρ) (axD ρ) (axQ0 ρ)
   have hM_mono : MonotoneOn M (Ici (7 / 2)) := by
@@ -1752,7 +1752,7 @@ lemma axADM_pos_and_bound (hcore : AxisymmetricCoreBounds) :
     refine csSup_le hne ?_
     rintro _ ⟨s, hs, rfl⟩
     exact hcap s hs
-  have hlt : M_env (7 / 2) < 97 / 250 := hcore.outer_M
+  have hlt : M_env (7 / 2) < 38551 / 100000 := hcore.outer_M
   exact ⟨lt_of_lt_of_le hM0_pos hADM_ge, by linarith⟩
 
 private lemma tendsto_axHawkingMass_atTop (hcore : AxisymmetricCoreBounds) :

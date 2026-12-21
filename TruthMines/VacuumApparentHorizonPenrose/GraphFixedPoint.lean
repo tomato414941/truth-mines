@@ -7,7 +7,7 @@ public import TruthMines.VacuumApparentHorizonPenrose.GraphSmoothMap
 
 Correct the polynomial seed by B h - mean h, with (B h)' the regular inverse
 slope and B h zero at 9/16. Subtracting the identity from the radial term
-gives the contraction bound 9/16 + (4/25)(25/16) + 17/100 = 393/400.
+gives the contraction bound 9/16 + (3/20)(25/16) + 17/100 < 97/100.
 -/
 
 @[expose] public section
@@ -30,9 +30,9 @@ def velocity (h : Corr) (u : ℝ) : ℝ := seedV u + slopeH h u
 def update (h : Corr) (u : ℝ) : ℝ :=
   axGraphRhs (profile h u) u (velocity h u) - seedL u + meanH h
 
-def ball : Set Corr := Metric.closedBall 0 (1 / 2500)
+def ball : Set Corr := Metric.closedBall 0 (1 / 40000)
 
-lemma mem_ball {h : Corr} : h ∈ ball ↔ dist h 0 ≤ 1 / 2500 := Metric.mem_closedBall
+lemma mem_ball {h : Corr} : h ∈ ball ↔ dist h 0 ≤ 1 / 40000 := Metric.mem_closedBall
 
 lemma zero_in_ball : (0 : Corr) ∈ ball := mem_ball.mpr (by simp)
 
@@ -102,7 +102,7 @@ lemma update_cont (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds)
 
 lemma update_diff (hg : AxisymmetricGraphBounds) {h k : Corr} (hh : h ∈ ball) (hk : k ∈ ball)
     {u : ℝ} (hu : u ∈ Icc (0 : ℝ) (9 / 8)) :
-    |update h u - update k u| ≤ 99 / 100 * dist h k := by
+    |update h u - update k u| ≤ 97 / 100 * dist h k := by
   obtain ⟨ha,hb⟩ := in_band_positive hg hh hu
   obtain ⟨ha',hb'⟩ := in_band_positive hg hk hu
   have hG := hg.estimate hu ha ha' hb hb'
@@ -121,11 +121,11 @@ def applyUpdate (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds) (h 
     ↥ball :=
   ⟨⟨fun u => update h.val u, (update_cont hc hg h.property).domRestrict⟩,by
     apply mem_ball.mpr
-    apply (ContinuousMap.dist_le (by norm_num : (0 : ℝ) ≤ 1 / 2500)).mpr
+    apply (ContinuousMap.dist_le (by norm_num : (0 : ℝ) ≤ 1 / 40000)).mpr
     intro u
     change dist (update h.val u) (0 : ℝ) ≤ _
     rw [Real.dist_eq, sub_zero]
-    have hbase : |update 0 u| ≤ 1 / 250000 := by
+    have hbase : |update 0 u| ≤ 1 / 1500000 := by
       simpa [update] using (hg.seed u u.property).2.2
     have hdiff := update_diff hg h.property zero_in_ball u.property
     calc
@@ -137,10 +137,10 @@ theorem exists_fixed (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds
   let : Nonempty (↥ball) := ⟨⟨0,zero_in_ball⟩⟩
   let : CompleteSpace (↥ball) :=
     (show IsClosed ball from Metric.isClosed_closedBall).isComplete.completeSpace_coe
-  have ht : ContractingWith (99 / 100 : ℝ≥0) (applyUpdate hc hg) := by
+  have ht : ContractingWith (97 / 100 : ℝ≥0) (applyUpdate hc hg) := by
     refine ⟨by norm_num, LipschitzWith.of_dist_le_mul fun x y => ?_⟩
     change dist (applyUpdate hc hg x).val (applyUpdate hc hg y).val ≤
-      ↑(99 / 100 : ℝ≥0) * dist x.val y.val
+      ↑(97 / 100 : ℝ≥0) * dist x.val y.val
     norm_num only [NNReal.coe_div,NNReal.coe_ofNat]
     apply (ContinuousMap.dist_le (by positivity)).mpr
     intro u
