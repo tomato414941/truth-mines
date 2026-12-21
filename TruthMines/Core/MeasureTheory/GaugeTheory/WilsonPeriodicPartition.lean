@@ -215,17 +215,15 @@ private def temporalLabel (S : Fin 3 → ℕ) :
   right_inv q := by
     exact Prod.ext rfl Fin.predAbove_zero_succ
 
-private def temporalSlabAction {N : ℕ} {S : Fin 3 → ℕ} [∀ j, NeZero (S j)]
-    (β : ℝ) (V V' : GaugeConfig N (lay 1 S)) (W : Site4D (lay 1 S) → SUN N) : ℝ :=
-  β * ∑ q : Site4D (lay 1 S) × Fin 3,
-    (1 - ((W q.1 * V' (q.1, q.2.succ) * (W (shiftSite q.1 q.2.succ))⁻¹ *
-      (V (q.1, q.2.succ))⁻¹).1.trace.re) / (N : ℝ))
-
 private def temporalSlabDefect {N : ℕ} {S : Fin 3 → ℕ}
     (V V' : GaugeConfig N (lay 1 S)) (W : Site4D (lay 1 S) → SUN N)
     (q : Site4D (lay 1 S) × Fin 3) : ℝ :=
   1 - ((W q.1 * V' (q.1, q.2.succ) * (W (shiftSite q.1 q.2.succ))⁻¹ *
       (V (q.1, q.2.succ))⁻¹).1.trace.re) / (N : ℝ)
+
+private def temporalSlabAction {N : ℕ} {S : Fin 3 → ℕ} [∀ j, NeZero (S j)]
+    (β : ℝ) (V V' : GaugeConfig N (lay 1 S)) (W : Site4D (lay 1 S) → SUN N) : ℝ :=
+  β * ∑ q : Site4D (lay 1 S) × Fin 3, temporalSlabDefect V V' W q
 
 private theorem actualLayerAction_twoParts {N T : ℕ} {S : Fin 3 → ℕ} [∀ j, NeZero (S j)]
     (β : ℝ) (U : GaugeConfig N (lay T S)) (t : ZMod T) :
@@ -380,7 +378,7 @@ private theorem temporalSlabAction_congr {N : ℕ} {S : Fin 3 → ℕ} [∀ j, N
     (β : ℝ) (V V' Y Y' : GaugeConfig N (lay 1 S)) (W : Site4D (lay 1 S) → SUN N)
     (hV : ∀ e, e.2 ≠ 0 → V e = V' e) (hY : ∀ e, e.2 ≠ 0 → Y e = Y' e) :
     temporalSlabAction β V Y W = temporalSlabAction β V' Y' W := by
-  unfold temporalSlabAction
+  unfold temporalSlabAction temporalSlabDefect
   refine congrArg (β * ·) (Finset.sum_congr rfl ?_)
   rintro ⟨x, j⟩ _
   rw [hV (x, j.succ) (Fin.succ_ne_zero _), hY (x, j.succ) (Fin.succ_ne_zero _)]
@@ -405,7 +403,7 @@ private theorem slab_eq_temporalSlab {N : ℕ} {S : Fin 3 → ℕ} [∀ j, NeZer
     apply Finset.sum_congr rfl
     intro q _
     simp only [spatialTimeOrder, Equiv.coe_fn_mk, sliceLift, dite_eq_left (Fin.succ_ne_zero _)]
-  unfold temporalSlabAction
+  unfold temporalSlabAction temporalSlabDefect
   rw [h]
 
 private theorem actualWeight_separated {N T : ℕ} {S : Fin 3 → ℕ} [NeZero T] [∀ j, NeZero (S j)]

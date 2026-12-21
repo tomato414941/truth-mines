@@ -68,3 +68,12 @@ function. The temporal links are Haar-integrated even for time extent one.
 This is the finite periodic partition trace in
 [Lüscher, p. 459, Eq. (2.13)](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=9),
 not a spatial-volume-uniform or continuum mass-gap statement.
+
+Lüscher's temporal field in Eq. (2.12) is the inverse of the temporal
+link used here. Invert each temporal vertex link under normalized Haar
+and then cyclically permute the matrix trace to obtain the plaquette
+orientation used in the formalization. The source uses the unnormalized
+real trace of the plaquette defect; ours divides it by `N`. Thus its
+double-layer action (Eq. (2.11)) agrees with ours at `β = 2N/g₀²`.
+The proof uses arbitrary positive spatial extents rather than requiring
+the source's three spatial lengths to be equal.
