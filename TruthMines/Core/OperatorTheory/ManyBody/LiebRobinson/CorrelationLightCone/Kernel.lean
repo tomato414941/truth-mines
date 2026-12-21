@@ -257,18 +257,16 @@ theorem nearest_neighbor_rate (G : SimpleGraph ι) [DecidableRel G.Adj]
     (hLocal : ∀ r ∈ Icc a b, ∀ Z i j, i ∈ Z → j ∈ Z → i ≠ j →
       ¬G.Adj i j → Φ.term Z r = 0) :
     ∃ K₀ : Matrix ι ι ℝ,
+      (∀ i j, 0 < K₀ i j ∧ K₀ i j = K₀ j i) ∧
       (∀ i, ∑ j, K₀ i j ≤ 6) ∧
       let K := fun i j => Real.exp (-η * dist i j) * K₀ i j
-      (∀ i j, 0 < K i j ∧ K i j = K j i) ∧
+      (∀ i j, 0 < K i j) ∧
       (∀ i j, ∑ z, K i z * K z j ≤ 12 * K i j) ∧
       (∀ r ∈ Icc a b, Φ.finiteRate K r ≤ J₀ * D * Real.exp η) := by
   obtain ⟨K₀, hK₀, hDiag, hEdge, hRow, hConv⟩ := graph_kernel G D hD hDeg
   let K := fun i j => Real.exp (-η * dist i j) * K₀ i j
-  have hK (i j : ι) : 0 < K i j ∧ K i j = K j i := by
-    refine ⟨mul_pos (Real.exp_pos _) (hK₀ i j).1, ?_⟩
-    dsimp only [K]
-    rw [dist_comm i j, (hK₀ i j).2]
-  refine ⟨K₀, hRow, hK, attenuated_convolution K₀ (fun i j => (hK₀ i j).1.le) hη.le hConv, ?_⟩
+  have hK (i j : ι) : 0 < K i j := mul_pos (Real.exp_pos _) (hK₀ i j).1
+  refine ⟨K₀, hK₀, hRow, hK, attenuated_convolution K₀ (fun i j => (hK₀ i j).1.le) hη.le hConv, ?_⟩
   intro r hr
   let T := J₀ * D * Real.exp η
   have hDp : 0 < D := by linarith
@@ -302,8 +300,8 @@ theorem nearest_neighbor_rate (G : SimpleGraph ι) [DecidableRel G.Adj]
         rw [hcancel] at hT'
         exact ((pair_le_self Φ i j r).trans (hBudget r hr i)).trans hT'
       · rw [pair_eq_zero Φ i j r (fun Z hi hj => hLocal r hr Z i j hi hj hij hG)]
-        exact mul_nonneg hT (hK i j).1.le
+        exact mul_nonneg hT (hK i j).le
   unfold Interaction.finiteRate
-  exact foldr_max_le _ _ hT fun p _ => (div_le_iff₀ (hK p.1 p.2).1).2 (hB p.1 p.2)
+  exact foldr_max_le _ _ hT fun p _ => (div_le_iff₀ (hK p.1 p.2)).2 (hB p.1 p.2)
 
 end TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.CorrelationLightCone

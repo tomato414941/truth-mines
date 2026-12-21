@@ -3,53 +3,62 @@
 **Foundation track:** quantum-many-body-info, k-local Hamiltonian spectral
 and locality theorems.
 
-Draft: the two `...Goal` declarations in
-[CorrelationLightCone.lean](../CorrelationLightCone.lean) are **unproved
-propositions**, not formalized theorems. They express the full physical
-endpoint of the correlation-generation argument of
+[CorrelationLightCone.lean](../CorrelationLightCone.lean) proves the
+finite-volume correlation bound of
 [Bravyi, Hastings and Verstraete](https://arxiv.org/pdf/quant-ph/0603121#page=3),
-equation (2) and the connected-correlation bound that follows it.
-No claim of mathematical novelty or an infinite-volume theorem is made.
+including the localization estimate underlying equation (2) and the
+optimization of the localization radius. These are classical results;
+no infinite-volume or optimal-velocity claim is made.
 
-The target uses the repository's actual time-continuous interaction with
-positive site dimensions, the actual two-time Schrödinger propagator,
-and its existing density matrix. The initial condition is an exponential
-bound on connected correlations for disjoint supports. The finite-rate
-form uses the integrated physical interaction rate. The graph form derives
-a volume-independent velocity from the graph degree and the per-site
-interaction budget. It applies to graph shortest-path metrics whenever
-finite, and to any metric in which graph edges have length at most one.
+Given an initial density matrix whose connected correlations decay as
+\(q_0\exp(-R/\chi)\) for normalized observables, the connected correlation
+after evolution from \(s\) to \(t\) is bounded by a support-size prefactor
+times the two operator norms and
+\[
+ \exp\!\left(-\frac{R-2q}{\chi+2/\eta}\right),
+ \qquad
+ q=\frac{2C}{\eta}\int_{\min(s,t)}^{\max(s,t)}\!\Phi.\mathrm{finiteRate}(K,r)\,dr.
+\]
+Here \(K(x,y)=e^{-\eta\,d(x,y)}K_0(x,y)\), \(C\) bounds its convolution,
+and \(K_0\) has a uniform row-sum bound. The evolution is the actual
+two-time unitary Schrödinger propagator of the continuous spin
+interaction, constructed in the conclusion.
 
-## Proof route and checked components
+The nearest-neighbor theorem supplies the kernel and uses
+\(q\le 24eJ_0D|t-s|\) with \(\eta=1\). The velocity depends only on the
+degree bound \(D\) and the per-site interaction budget \(J_0\), not the
+number of sites, the local Hilbert-space dimensions, or graph volume
+growth. The metric can be a finite graph shortest-path metric or any
+metric giving edges length at most one.
+
+## Proof route
 
 1. Use the physical [finite-volume Lieb–Robinson theorem](../FiniteRate.lean).
-   The fully proved [kernel module](Kernel.lean) constructs a positive
-   symmetric graph kernel with uniform convolution and row bounds and
-   bounds the actual interaction rate of a nearest-neighbor system.
-2. On the two neighborhoods, use the actual normalized complementary
-   partial trace of each evolved operator. [Localization.lean](Localization.lean)
-   defines it using the existing spin splitting and partial trace and proves
-   its exact support and fixed-point properties. The remaining norm argument
-   is to identify this map with a uniform average of signed-permutation
-   conjugations on the entire complementary tensor factor. Relabeling this
-   average makes it invariant under signs and permutations. Signs remove
-   off-diagonal complementary blocks; swaps equate the diagonal blocks;
-   invariance of the complementary trace identifies their normalization.
-   The real-time bound applies directly to these complementary unitaries.
-3. The physical density expectation and covariance perturbation estimate
-   are proved in the [main module](../CorrelationLightCone.lean). Apply them
-   to the two localized approximants and use their initial clustering bound.
-   [Balance.lean](Balance.lean) already proves the scalar radius optimization,
-   including the trivial bound inside the cone. The neighborhood geometry
-   and connection of these estimates to the target remain to be verified.
+   [Kernel.lean](Kernel.lean) constructs a positive symmetric kernel
+   with a volume-independent convolution bound and estimates the actual
+   finite interaction rate from nearest-neighbor locality and the budget.
+2. Localize each evolved operator by the actual normalized partial trace
+   over its neighborhood's complement. [Twirl.lean](Twirl.lean) proves
+   that this is the uniform average of conjugations by the entire
+   complementary signed-permutation family. Sign invariance kills
+   off-diagonal complementary entries, permutation invariance equalizes
+   the diagonal entries, and preservation of the partial trace fixes the
+   normalization. [Localization.lean](Localization.lean) uses the existing
+   spin splitting and partial trace to turn this identity into norm
+   contraction and a bound by commutators with complementary unitaries.
+3. Outside the effective cone, the two neighborhoods have separation
+   at least \(R-2r\). Use the initial clustering estimate on the localized
+   operators and the covariance perturbation estimate to handle the two
+   approximation errors. [Balance.lean](Balance.lean) equalizes the two
+   exponential factors, using the elementary covariance bound inside the
+   cone.
 
 ## Related implementations
 
 [QICLean GraphPropagation.lean](https://github.com/LionSR/QICLean/blob/9589affe9143f826d118469c772c744adbbfd29e/QICLean/ManyBody/Dynamics/GraphPropagation.lean)
-contains time-independent finite-graph propagation.
+proves time-independent finite-graph propagation.
 [QICLean Twirl.lean](https://github.com/LionSR/QICLean/blob/9589affe9143f826d118469c772c744adbbfd29e/QICLean/ManyBody/Sites/Twirl.lean)
-proves a local-expectation estimate from on-site commutators.
-Here the target is propagation of the connected correlation of an actual
-density matrix under a time-dependent interaction, with a volume-independent
-velocity. The repository's physical spin and partial-trace interfaces are
-used directly.
+bounds localized expectations from on-site commutators. Neither result is
+the connected-correlation bound proved here for a physical density
+operator and a nonautonomous interaction. The existing spin and
+partial-trace interfaces are used directly.
