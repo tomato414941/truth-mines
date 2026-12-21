@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.RingTheory.Ideal.Quotient.HasFiniteQuotients.Norm
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.RationalEuler
 public import TruthMines.Core.NumberTheory.Arith.Local.PadicResidue
 
@@ -37,21 +38,27 @@ theorem card_adicCompletionIntegers_rat_eq_prime (v : HeightOneSpectrum (𝓞 �
       (Rat.HeightOneSpectrum.adicCompletionIntegers.padicIntEquiv v).toRingEquiv).toEquiv]
   exact natCard_residueField_padicInt p.1
 
+private theorem card_adicCompletionIntegers_rat_eq_absNorm
+    (v : HeightOneSpectrum (𝓞 ℚ)) :
+    Nat.card (IsLocalRing.ResidueField (v.adicCompletionIntegers ℚ)) =
+      v.asIdeal.absNorm := by
+  rw [card_adicCompletionIntegers_rat_eq_prime]
+  let p := Rat.HeightOneSpectrum.natGenerator v
+  let J : Ideal ℤ := Ideal.span ({(p : ℤ)} : Set ℤ)
+  let e := Ideal.quotientEquiv v.asIdeal J (Rat.IsIntegralClosure.intEquiv (𝓞 ℚ))
+    (Rat.HeightOneSpectrum.span_natGenerator v)
+  change p = v.asIdeal.absNorm
+  calc
+    p = J.absNorm := by simp [J, Ideal.absNorm_span_singleton, Algebra.norm_self]
+    _ = v.asIdeal.absNorm := by
+      simp only [Ideal.absNorm_apply, Submodule.cardQuot_apply]
+      exact Nat.card_congr e.toEquiv.symm
+
 instance instNorthcottCardResidueAdicRat :
     Northcott (fun v : HeightOneSpectrum (𝓞 ℚ) ↦
-      Nat.card (IsLocalRing.ResidueField (v.adicCompletionIntegers ℚ))) where
-  finite_le B := by
-    let f : HeightOneSpectrum (𝓞 ℚ) → ℕ :=
-      fun v ↦ (Rat.HeightOneSpectrum.primesEquiv v).1
-    have hf_inj : Function.Injective f :=
-      Subtype.val_injective.comp (Rat.HeightOneSpectrum.primesEquiv (R := 𝓞 ℚ)).injective
-    have hset : {v : HeightOneSpectrum (𝓞 ℚ) |
-        Nat.card (IsLocalRing.ResidueField (v.adicCompletionIntegers ℚ)) ≤ B} =
-        f ⁻¹' Set.Iic B := by
-      ext v
-      simp [f, card_adicCompletionIntegers_rat_eq_prime]
-    rw [hset]
-    exact (Set.finite_Iic B).preimage hf_inj.injOn
+      Nat.card (IsLocalRing.ResidueField (v.adicCompletionIntegers ℚ))) := by
+  simpa only [card_adicCompletionIntegers_rat_eq_absNorm] using
+    (inferInstance : Northcott fun v : HeightOneSpectrum (𝓞 ℚ) ↦ v.asIdeal.absNorm)
 
 theorem dvr_constantCoeff_localPowerSeries
     (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]

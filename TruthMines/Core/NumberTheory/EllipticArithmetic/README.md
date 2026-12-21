@@ -95,10 +95,17 @@ interpolation no longer invalidate their separate Lean modules.
 `LFunction/RationalEulerCoefficients.lean` consolidates the existing
 multiplicativity and prime-power coefficient identity for Mathlib's
 `WeierstrassCurve.LFunction`, using the canonical p-adic factor proved
-in `LFunction.RationalEuler`. The original Sprung local-product theorem
-consumes both identities. The residue-field cardinality lemma has one
-home in `Core.NumberTheory.Arith.Local.PadicResidue` and is also used by
-the existing Sprung Hasse inequality. These coefficient results are
-unconditional and import no Sprung module. They do not provide analytic
-continuation or assume equality to the Fourier coefficients of a modular
-form; that hypothesis remains with signed interpolation.
+in `LFunction.RationalEuler`. The original Sprung definition
+`EulerBounds.globalCoeff` and theorem `WeierstrassSigned.local_product`
+remain in `SprungChromaticConjectures/EllipticModularLFunctionBridge.lean`;
+the latter now invokes these two Core results. The residue-field
+cardinality lemma has one home in `Core.NumberTheory.Arith.Local.PadicResidue`
+and is also used by the existing Sprung Hasse inequality. Finiteness of the set of places
+with bounded residue-field size is obtained from Mathlib's
+Northcott instance for absolute ideal norms, via the quotient equivalence
+induced by `𝓞 ℚ ≃+* ℤ`.
+
+These coefficient results are unconditional and import no Sprung module.
+They do not provide analytic continuation or assume equality to the
+Fourier coefficients of a modular form; that hypothesis remains with
+signed interpolation.
