@@ -85,4 +85,25 @@ theorem vacuum_spectrum_iff_connected_decay (T : H →L[ℂ] H) (hT : T.IsPositi
   simpa only [DenseSpectralCriterion, Function.comp_apply,
     centered_coefficient T hT.isSelfAdjoint Ω hn hΩ] using he
 
+/-- Equivalent mixed-channel formulation. Testing every diagonal is already sufficient;
+the operator bound then controls each pair by the product of the centered norms. -/
+theorem vacuum_spectrum_iff_mixed_connected_decay (T : H →L[ℂ] H) (hT : T.IsPositive)
+    (Ω : H) (hΩ : T Ω = Ω) (hn : ‖Ω‖ = 1) {ι : Type*} (q : ι → H) (hq : DenseRange q)
+    {r : ℝ} (hr : 0 < r) :
+    spectrum ℝ (vacuumRestriction T Ω) ⊆ Set.Icc 0 r ↔
+      ∀ i j : ι, ∃ C : ℝ, ∀ n : ℕ,
+        ‖inner ℂ (q i) ((T^n) (q j)) - star (inner ℂ Ω (q i)) * inner ℂ Ω (q j)‖ ≤ C * r^n := by
+  constructor
+  · intro h i j
+    let K := vacuumOrthogonal Ω
+    let xi := K.orthogonalProjectionOnto (q i)
+    let xj := K.orthogonalProjectionOnto (q j)
+    have hR := (real_spectrum_subset_iff_norm_le (vacuumRestriction T Ω)
+      (hT.orthogonalProjectionOnto_comp K) hr.le).mp h
+    refine ⟨‖xi‖ * ‖xj‖, fun n => ?_⟩
+    exact (congrArg norm (centered_coefficient T hT.isSelfAdjoint Ω hn hΩ (q i) (q j) n)).symm.le.trans
+      (coefficient_le_of_opNorm_le _ hR xi xj n)
+  · intro h
+    exact (vacuum_spectrum_iff_connected_decay T hT Ω hΩ hn q hq hr).mpr fun i => h i i
+
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader
