@@ -30,9 +30,9 @@ This file sets up the exact exterior-algebraic and surface-model definitions fro
 * `surfaceEndomorphism`, `mukaiSelfPairing`, `quarticInvariant`: Saller's `4 × 4` surface-model
   operator `ε(c)` (`§6, p. 33`), Euler characteristic `χ(c) = (ϖ / 4) tr(ε(c)²)` (`Lemma 6.3`),
   and quartic invariant `Π(c) = (ϖ² / 4) det(ε(c))`.
-* `quartic_determinant_polar_identity` and `quartic_converse_value_identity`: kernel-checked
-  identities decomposing `Π(c) / 4` into `ℤ`-combinations of the degree-four quadratic form
-  `D(C) = W (N(a) - b²)` and its polarizations `[P, Q]_D = D(P + Q) - D(P) - D(Q)`.
+* `quartic_determinant_polar_identity`: kernel-checked identity decomposing `Π(c) / 4` into a
+  `ℤ`-combination of the degree-four quadratic form `D(C) = W (N(a) - b²)` and its polarizations
+  `[P, Q]_D = D(P + Q) - D(P) - D(Q)`.
 -/
 
 @[expose] public section
@@ -125,19 +125,10 @@ namespace HermitianModelClass
 
 variable {F : Type*} [Field F] [NumberField F]
 
-instance : Zero (HermitianModelClass F) where
-  zero := ⟨0, fun _ _ => by simp [qConj]⟩
-
 instance : Add (HermitianModelClass F) where
   add c₁ c₂ :=
     ⟨c₁.mat + c₂.mat, fun i j => by
       simp [c₁.isHerm i j, c₂.isHerm i j, qConj]
-      ring⟩
-
-instance : Neg (HermitianModelClass F) where
-  neg c :=
-    ⟨-c.mat, fun i j => by
-      simp [c.isHerm i j, qConj]
       ring⟩
 
 /-- Degree-`2k` exterior component (`k ∈ {0, 1, 2, 3, 4}`) of `c ∈ R` as an alternating `2k`-form
@@ -280,34 +271,6 @@ theorem quartic_determinant_polar_identity
   rw [Matrix.det_mul, hbp, mul_one, det_fin_four_expand]
   dsimp only [S, quadD, polarD, k₁, k₂, E0_1, E0_2, E0_b, E1_1, E1_2, E1_b, G_1, G_2, G_b,
     lam, intLU]
-  simp
-  field_simp [hW]
-  ring
-
-/-- **Kernel-checked converse value-ideal identity**: `Π(1 + C + vol) - Π(C) = 4 D(C)`. -/
-theorem quartic_converse_value_identity
-    (W a₁ a₂ b : ℝ) (hW : W ≠ 0) :
-    let S₁ : Matrix (Fin 4) (Fin 4) ℝ :=
-      !![1, 0,  0,  b;
-         0, a₁, b,  0;
-         0, b,  a₂, 0;
-         b, 0,  0,  1 / W]
-    let S₀ : Matrix (Fin 4) (Fin 4) ℝ :=
-      !![0, 0,  0,  b;
-         0, a₁, b,  0;
-         0, b,  a₂, 0;
-         b, 0,  0,  0]
-    let varpi := 4 * W
-    ((varpi ^ 2 / 4) * Matrix.det (S₁ * HermitianModelClass.surfacePairingMatrix) -
-     (varpi ^ 2 / 4) * Matrix.det (S₀ * HermitianModelClass.surfacePairingMatrix)) =
-      4 * quadD W a₁ a₂ b := by
-  intro S₁ S₀ varpi
-  have hbp : Matrix.det HermitianModelClass.surfacePairingMatrix = 1 := by
-    rw [det_fin_four_expand]
-    simp [HermitianModelClass.surfacePairingMatrix]
-  dsimp only [varpi]
-  rw [Matrix.det_mul, Matrix.det_mul, hbp, mul_one, mul_one, det_fin_four_expand, det_fin_four_expand]
-  dsimp only [S₁, S₀, quadD]
   simp
   field_simp [hW]
   ring

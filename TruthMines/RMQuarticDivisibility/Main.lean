@@ -7,15 +7,26 @@ public import TruthMines.RMQuarticDivisibility.LocalDivisibility
 # Saller Conjecture 6.10 and Twisted-Secant Bounds Across All RM Lattices
 
 K. Saller (*The semiregularity step in Markman's approach to Weil classes for quartic CM fields*,
-`DOI: 10.5281/zenodo.23682740`, October 2026, Section 6) introduced the quartic invariant
-`Π(c) = (ϖ² / 4) det ε(c)` (`p. 33`) on the `9`-dimensional Hermitian space `R` of classes
-`c = ∑_{0 ≤ i, j ≤ 2} x_{ij} Θ₁^i Θ₂^j` (`x_{ji} = x̄_{ij}`) on an abelian fourfold `X` with real
-multiplication by a real quadratic field `F` of discriminant `d_F`, proved `Π(L_R(Λ)) ⊂ 4 d_F ℤ`
-when `Λ = H₁(X, ℤ)` is locally split (`Theorem 6.5, p. 34`), showed the existence of full lattices
-`Λ` that fail local splitting (`Lemma 6.9, p. 35`, `Λ = (ℤ + f 𝓞_F)⁴` for `f > 1`), and formulated:
+`DOI: 10.5281/zenodo.23682740`, October 2026, Sections 5–6) considers a real quadratic field `F`
+of discriminant `d_F` with embeddings `σ₁, σ₂ : F ↪ ℝ`, a nondegenerate `F`-bilinear alternating
+form `E` on `F⁴` with real `2`-forms `Θ_k(u, v) = σ_k(E(u, v))`, and a full `ℤ`-lattice `Λ ⊂ F⁴`
+with orientation scalar `ϖ = (Θ₁² ∧ Θ₂²)(b₀, …, b₇)` (`§2, p. 6; §5, p. 29`). On the
+`9`-dimensional `ℚ`-subspace `R ⊂ ⋀^{ev}(F⁴ ⊗_ℚ ℝ)*` of classes
+`c = ∑_{0 ≤ i, j ≤ 2} σ₁(x_{ij}) Θ₁^i ∧ Θ₂^j` (`x_{ji} = x̄_{ij}`), let
+`L_R(Λ) = R ∩ ⋀^{ev} Λ*` denote the subset of degreewise `ℤ`-valued classes on `Λ` (`§6.2, p. 34`).
+In the surface algebra `H_F = F[a₁, a₂]/(a₁², a₂²)` (`H = {c₀₀, c₁₁ ∈ ℚ, c₀₁ = c̄₁₀} ⊂ H_F`,
+pairing `b(1, a₁ a₂) = 1`, `b(a₁, a₂) = -1`, ring map `S(Θ_k) = a_k ⊗ 1 + 1 ⊗ a_k`), contracting
+`S(c) ∈ H ⊗ H` with `b` in the second factor defines `ε(c) ∈ End_ℚ(H)` and the quartic invariant
+(`§6.1, p. 33`, `Lemma 6.3`):
 
-> **Conjecture 6.10 (`p. 35`).** *`Π(L_R(Λ)) ⊂ 4 d_F ℤ` for every lattice `Λ`; hence Theorem 6.7
-> holds on every abelian fourfold with real multiplication.*
+  `Π(c) = (ϖ² / 4) det ε(c)`,   `χ(c) = (ϖ / 4) tr(ε(c)²)`.
+
+Saller proved `Π(L_R(Λ)) ⊂ 4 d_F ℤ` when `Λ` is locally split (`Theorem 6.5, p. 34`), exhibited
+full lattices `Λ = (ℤ + f 𝓞_F)⁴` (`f > 1`) that fail local splitting (`Lemma 6.9, p. 35`), and
+posed:
+
+> **Conjecture 6.10 (`p. 35`).** *"`Π(L_R(Λ)) ⊂ 4 d_F ℤ` for every lattice `Λ`; hence Theorem 6.7
+> holds on every abelian fourfold with real multiplication."*
 
 Earlier, Bhattacharjee–Mandal–Bhattacharya (`DOI: 10.5281/zenodo.23227940, Lemma 19.35 &
 Proposition 19.36`; compare Bhattacharjee–Bhattacharya,
@@ -26,13 +37,13 @@ fourfolds with real multiplication by the **maximal order** `𝓞_{F₀}` via th
 `d_{F₀} ∣ (N_{F₀/ℚ}(V_{20}) - V_{11}²)`), whereas Saller's `Theorem 6.5` extended `4 d_F ∣ Π(c)`
 to all locally split lattices.
 
-This module establishes the value-subgroup identity across **all** full `ℤ`-lattices `Λ ⊂ F⁴`
-(without assuming principal polarization, `𝓞_F`-stability, order-stability, or local splitting),
-proves **Conjecture 6.10**, and removes the `locally split` hypothesis from **Theorems 6.7 and
-6.13**:
+This module proves the forward value-subgroup reduction `Π(L_R(Λ)) ⊂ 4 ⟨D(L_R⁴(Λ))⟩_ℤ` across
+**all** full `ℤ`-lattices `Λ ⊂ F⁴` (without assuming principal polarization, `𝓞_F`-stability,
+order-stability, or local splitting), proves **Conjecture 6.10**, and removes the `locally split`
+hypothesis from **Theorems 6.7 and 6.13**:
 
-1. `quarticValueSubgroup_eq_four_smul_deg4ValueSubgroup` (from `ExteriorBridge`): integer
-   value-subgroup identity `⟨Π(L_R(Λ))⟩_ℤ = 4 ⟨D(L_R⁴(Λ))⟩_ℤ`.
+1. `poincare_dual_bridge_core` (from `ExteriorBridge`): forward value-subgroup reduction
+   `Π(c) = 4 m` with `m ∈ ⟨D(L_R⁴(Λ))⟩_ℤ` (and `χ(c) ∈ 2ℤ`) for every `c ∈ L_R(Λ)`.
 2. `saller_conjecture_6_10`: Proof of Saller's Conjecture 6.10 (`4 d_F ∣ Π(c)` for every
    `c ∈ L_R(Λ)` on every full `ℤ`-lattice `Λ ⊂ F⁴`).
 3. `scaleThetaMatrix`, `isTwistedCMSecantClass_iff_untwisted_mul_sq`,
@@ -60,9 +71,7 @@ theorem saller_conjecture_6_10
     (L : RMFourfoldLattice F) (c : HermitianModelClass F)
     (hint : c.IsIntegralOn L) :
     ∃ k : ℤ, c.quarticInvariant L = (4 * NumberField.discr F * k : ℝ) := by
-  obtain ⟨hmem, heq⟩ := quarticValueSubgroup_eq_four_smul_deg4ValueSubgroup L
-  obtain ⟨n, hn_eq, hn_mem⟩ := hmem c hint
-  obtain ⟨m, hm_mem, rfl⟩ := (heq n).mp hn_mem
+  obtain ⟨m, hm_mem, hm_eq⟩ := (poincare_dual_bridge_core L c hint).2
   have hdvd : NumberField.discr F ∣ m := by
     refine AddSubgroup.closure_induction
       (p := fun x _ => NumberField.discr F ∣ x)
@@ -75,7 +84,7 @@ theorem saller_conjecture_6_10
     exact ⟨k, Int.cast_injective hcast⟩
   rcases hdvd with ⟨k, rfl⟩
   refine ⟨k, ?_⟩
-  rw [hn_eq]
+  rw [hm_eq]
   push_cast
   ring
 

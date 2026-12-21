@@ -22,8 +22,8 @@ Theorem 5.6 and Conjecture 6.10:
 * Exact discriminant identities `(NumberField.discr F : ℝ) = (σ₁ ω - σ₂ ω) ^ 2`,
   `NumberField.discr F = t ^ 2 - 4 * n`, Stickelberger's congruence `d_F % 4 ∈ {0, 1}`, and
   `5 ≤ NumberField.discr F` for every real quadratic field `F`.
-* `ramified_prime_coord_den_not_dvd`: at every prime `p ∣ d_F`, if `u ∈ F` has `p`-integral norm
-  (`¬ (p : ℤ) ∣ (qNorm u).den`), then its `(1, ω)`-coordinates have denominators coprime to `p`.
+* `ramified_prime_coord_isPIntegral`: at every prime `p ∣ d_F`, if `u ∈ F` has `p`-integral norm
+  (`IsPIntegral p (qNorm u)`), then its `(1, ω)`-coordinates are `p`-integral.
 -/
 
 @[expose] public section
@@ -53,9 +53,6 @@ lemma qConj_ratCast (hdeg : Module.finrank ℚ F = 2) (q : ℚ) :
   simp only [qConj, trace_ratCast_of_finrank_two hdeg, map_mul, map_ofNat]
   ring
 
-lemma qConj_one (hdeg : Module.finrank ℚ F = 2) : qConj (1 : F) = 1 := by
-  simpa using qConj_ratCast hdeg 1
-
 lemma qConj_zero : qConj (0 : F) = 0 := by
   simp [qConj]
 
@@ -72,15 +69,6 @@ lemma qConj_mul_of_embeddings (σ₁ σ₂ : F →+* ℝ) (hconj : ∀ x : F, σ
     (x y : F) : qConj (x * y) = qConj x * qConj y := by
   apply σ₁.injective
   rw [← hconj (x * y), map_mul, map_mul, ← hconj x, ← hconj y]
-
-lemma qConj_pow_of_embeddings (σ₁ σ₂ : F →+* ℝ) (hconj : ∀ x : F, σ₂ x = σ₁ (qConj x))
-    (x : F) : ∀ n : ℕ, qConj (x ^ n) = (qConj x) ^ n
-  | 0 => by
-      apply σ₁.injective
-      rw [pow_zero, pow_zero, ← hconj 1, map_one, map_one]
-  | n + 1 => by
-      rw [pow_succ, pow_succ, qConj_mul_of_embeddings σ₁ σ₂ hconj,
-        qConj_pow_of_embeddings σ₁ σ₂ hconj x n]
 
 /-- Rational norm `N_{F/ℚ}(x) = (1/2) Tr_{F/ℚ}(x · qConj x) ∈ ℚ` of `x ∈ F`. -/
 def qNorm (x : F) : ℚ :=
@@ -515,12 +503,6 @@ lemma isPIntegral_intCast {p : ℕ} (hp : Nat.Prime p) (m : ℤ) : IsPIntegral p
 lemma isPIntegral_zero {p : ℕ} (hp : Nat.Prime p) : IsPIntegral p 0 :=
   hp.not_dvd_one
 
-lemma isPIntegral_one {p : ℕ} (hp : Nat.Prime p) : IsPIntegral p 1 :=
-  hp.not_dvd_one
-
-lemma IsPIntegral.neg {p : ℕ} {q : ℚ} (hq : IsPIntegral p q) : IsPIntegral p (-q) :=
-  hq
-
 lemma isPIntegral_of_int_mul_eq_int {p : ℕ} (hp : Nat.Prime p) {q : ℚ} (m : ℤ) (A : ℤ)
     (hm : ¬ (p : ℤ) ∣ m) (heq : (m : ℚ) * q = (A : ℚ)) : IsPIntegral p q := by
   intro hdvd
@@ -560,11 +542,6 @@ lemma IsPIntegral.add {p : ℕ} (hp : Nat.Prime p) {q₁ q₂ : ℚ}
       _ = (q₁.num : ℚ) * q₂.den + (q₂.num : ℚ) * q₁.den := by
           rw [Rat.mul_den_eq_num, Rat.mul_den_eq_num]
 
-lemma IsPIntegral.sub {p : ℕ} (hp : Nat.Prime p) {q₁ q₂ : ℚ}
-    (h₁ : IsPIntegral p q₁) (h₂ : IsPIntegral p q₂) : IsPIntegral p (q₁ - q₂) := by
-  rw [sub_eq_add_neg]
-  exact h₁.add hp h₂.neg
-
 lemma IsPIntegral.mul {p : ℕ} (hp : Nat.Prime p) {q₁ q₂ : ℚ}
     (h₁ : IsPIntegral p q₁) (h₂ : IsPIntegral p q₂) : IsPIntegral p (q₁ * q₂) := by
   refine isPIntegral_of_int_mul_eq_int hp ((q₁.den * q₂.den : ℕ) : ℤ)
@@ -587,16 +564,6 @@ lemma IsPIntegral.sum {p : ℕ} (hp : Nat.Prime p) {ι : Type*} (s : Finset ι) 
   | @insert a s ha ih =>
       rw [Finset.sum_insert ha]
       exact (hf a (Finset.mem_insert_self a s)).add hp
-        (ih (fun i hi => hf i (Finset.mem_insert_of_mem hi)))
-
-lemma IsPIntegral.prod {p : ℕ} (hp : Nat.Prime p) {ι : Type*} (s : Finset ι) (f : ι → ℚ)
-    (hf : ∀ i ∈ s, IsPIntegral p (f i)) : IsPIntegral p (∏ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using isPIntegral_one hp
-  | @insert a s ha ih =>
-      rw [Finset.prod_insert ha]
-      exact (hf a (Finset.mem_insert_self a s)).mul hp
         (ih (fun i hi => hf i (Finset.mem_insert_of_mem hi)))
 
 /-- Integer `p`-adic valuation of a nonzero rational `q`: `v_p(q.num.natAbs) - v_p(q.den)`. -/
