@@ -66,11 +66,8 @@ private def rationalDivisorAction (g : Gq) : CuspDivisors →ₗ[ℤ] CuspDiviso
 
 private theorem rationalDivisorAction_degree (g : Gq) (x : CuspDivisors) :
     cuspDegree (rationalDivisorAction g x) = cuspDegree x := by
-  have h : cuspDegree.comp (rationalDivisorAction g) = cuspDegree := by
-    apply Finsupp.lhom_ext
-    intro c n
-    simp [rationalDivisorAction, cuspDegree, Finsupp.linearCombination_single]
-  exact LinearMap.congr_fun h x
+  change (cuspDegree.comp (Finsupp.lmapDomain ℤ ℤ (rationalCuspTranslate g))) x = cuspDegree x
+  rw [cuspDegree_lmapDomain]
 
 @[no_expose] def rationalDegreeZeroRep : Representation ℤ Gq CuspDegreeZero where
   toFun g := (rationalDivisorAction g).restrict (fun x hx => by

@@ -192,6 +192,9 @@ The boundary is onto the degree-zero cusp-orbit divisors, and its
 kernel defines the cuspidal symbol module. It is equivariant for
 every unramified Hecke operator, so the operators restrict to
 cuspidal symbols. The symbol modules retain their integral torsion.
+For a bare use of the shared degree map with no ambient type, specify
+its domain of support explicitly, for example with
+`cuspDegree (α := ManinCusps)`.
 
 On the full cusp-orbit divisors, a cusp labelled by a divisor $d$ of
 $N$ and a unit $u$ modulo $t=\gcd(d,N/d)$ satisfies
@@ -207,9 +210,20 @@ $g\mid e$, the upper entries producing this content occur
 $\varphi(e/g)$ times. Summing these multiplicities over $e\mid n$
 gives $n/g=r$. This includes the case $t=1$.
 
+For example, at $N=25$ the layer $d=5$ has labels in $(\mathbb Z/5)^\times$.
+On $[5,1]$, the prime index $2$ gives $2[5,2]+[5,3]$.
+The composite index $4$ gives $5[5,4]+2[5,1]$, with the summands for
+$r=1$ and $r=4$ combining at the same label.
+
 For the weight-two boundary and its cuspidal kernel, see
 [Stein, *Modular Forms: A Computational Approach*, “Computing the
 Boundary Map”](https://wstein.org/books/modform/modform/weight_two.html#computing-the-boundary-map).
+Stein takes the torsion-free quotient of the ambient symbol module.
+Our boundary target is torsion-free, so every ambient torsion class
+lies in the displayed kernel. Consequently, the induced boundary after
+quotienting the ambient torsion has kernel equal to this kernel modulo
+that torsion, which explains the difference in convention. The Lean
+statements here are for the integral coinvariants before that quotient.
 For the prime cusp action, including the order of the coefficient and
 inverse-label term, see [Orton, Lemma 7.1](https://doi.org/10.4153/CJM-2004-018-4).
 The full determinant formula follows by using the existing normalized

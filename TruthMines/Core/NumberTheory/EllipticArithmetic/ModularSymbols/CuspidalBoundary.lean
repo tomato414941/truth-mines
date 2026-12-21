@@ -221,12 +221,6 @@ private theorem boundaryOrbit_invariant (N : ℕ) [NeZero N] (a : Gamma0Projecti
   rw [hz]
   exact gamma0CuspOrbitOfPoint_smul N g hg x
 
-private theorem cuspDegree_lmapDomain {α β : Type*} (f : α → β) :
-    (cuspDegree (α := β)).comp (Finsupp.lmapDomain ℤ ℤ f) = cuspDegree := by
-  apply Finsupp.lhom_ext
-  intro a n
-  simp [cuspDegree, Finsupp.linearCombination_single]
-
 /-- Integral divisors of degree zero on the actual Γ₀(N) cusp orbits. -/
 abbrev WeightTwoCuspBoundaryTarget (N : ℕ) :=
   (cuspDegree (α := Gamma0Cusps N)).ker
@@ -400,8 +394,9 @@ theorem weightTwoCuspBoundary_hecke (N n : ℕ) [NeZero N] (hn : 0 < n) (hcop : 
   simp only [Submodule.subtype_apply, weightTwoCuspBoundary_edge, one_smul,
     cuspOrbitTracePoint, Finset.sum_sub_distrib]
 
-/-- The actual cuspidal weight-two integral symbols are the kernel of the
-boundary to degree-zero divisors on the cusp quotient. -/
+/-- The cuspidal weight-two integral coinvariants are the kernel of the
+boundary to degree-zero divisors on the cusp quotient. This is the kernel
+before removing the ambient torsion. -/
 abbrev WeightTwoCuspidal (N : ℕ) [NeZero N] := (weightTwoCuspBoundary N).ker
 
 /-- The integral cuspidal symbols, all symbols, and degree-zero cusp

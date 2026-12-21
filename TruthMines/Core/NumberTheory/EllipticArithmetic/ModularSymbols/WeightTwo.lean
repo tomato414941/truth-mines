@@ -29,6 +29,13 @@ abbrev CuspDivisors := ManinCusps →₀ ℤ
 def cuspDegree {α : Type*} : (α →₀ ℤ) →ₗ[ℤ] ℤ :=
   Finsupp.linearCombination ℤ (fun _ => 1)
 
+/-- Passing a divisor along a map on its support preserves its total degree. -/
+theorem cuspDegree_lmapDomain {α β : Type*} (f : α → β) :
+    (cuspDegree (α := β)).comp (Finsupp.lmapDomain ℤ ℤ f) = cuspDegree := by
+  apply Finsupp.lhom_ext
+  intro a n
+  simp [cuspDegree, Finsupp.linearCombination_single]
+
 /-- Degree-zero divisors supported on the actual modular cusps. -/
 def CuspDegreeZero : Submodule ℤ CuspDivisors := cuspDegree.ker
 
