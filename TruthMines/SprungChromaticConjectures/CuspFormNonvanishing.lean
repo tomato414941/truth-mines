@@ -19,25 +19,22 @@ public import Mathlib.Tactic.Ring
 public import TruthMines.SprungChromaticConjectures.ReciprocalQueueAndInterpolant
 
 /-!
-# Analytic Cyclotomic Nonvanishing, Signed `p`-adic Nonvanishing, Cubic Independence,
-  and Two-Form Mixed-Sign Determinants on Mathlib `CuspForm (Gamma0 N) 2`
+# Co-Final Primitive Cyclotomic Nonvanishing on Mathlib `CuspForm (Gamma0 N) 2`
 
-Discharges both the Rohrlich-type cyclotomic nonvanishing premise and the functional-equation
-premise directly on Mathlib's weight-2 cusp form type `CuspForm (Gamma0 N) 2` at `p ∈ {2, 3}`
-(`p ∤ N`, `0 sorry`):
+Establishes co-final primitive cyclotomic nonvanishing and uniform Fricke-reciprocity multipliers
+directly on Mathlib's weight-2 cusp form space `CuspForm (Gamma0 N) 2` at `p ∈ {2, 3}` (`p ∤ N`,
+`0 sorry`):
 
 1. **`SplitSymbol`**: Stationary-phase oscillation bound `‖mean p (stdAddChar (a*u + b*u⁻¹))‖ ≤ 1/t`
    on `ZMod m` (`m = p^(10 + d + 64 k)`) and asymmetric two-radius Mellin tail bounds proving
    nontrivial fiber variation across all sufficiently high cyclotomic layers (`high_layers`).
 2. **`FrickeInterpolation`**: Canonical LTE unit charts (`Chart 2 2 5`, `Chart 3 1 4`), finite
-   Fourier inversion (`recover`, `fibre_const`, `lift_const`), compact pro-`p` reciprocity
-   extraction (`reciprocity`), infinite parity-stratified nonvanishing (`witnesses`), and
-   both-sign nonvanishing (`both`, covering both `A = 0` and `A ≠ 0`).
+   Fourier inversion (`recover`, `fibre_const`, `lift_const`), simultaneous Fricke sign shifts
+   (`simultaneous`, `multiplier`), and co-final parity-stratified primitive nonvanishing
+   (`frequent`).
 3. **`FrickeForms`**: Termwise differentiation of the cusp-form vertical Fourier expansion on
-   `(0, ∞)`, `Γ₀(N)` + Fricke `W_N` hyperbolic geometry on `ℍ` (`derived`, `from_vertical`),
-   Rohrlich-type cyclotomic primitive nonvanishing (`primitive_nonvanishing`), simultaneous signed
-   nonvanishing (`signed_cusp`), and two-cusp-form split mixed-sign determinant nonvanishing
-   `V^♯ W^♭ + V^♭ W^♯ ≠ 0` (`signed_cusp_two_form_mixed_sign_det`).
+   `(0, ∞)`, `Γ₀(N)` + Fricke `W_N` hyperbolic geometry on `ℍ` (`derived`, `from_vertical`), and
+   co-final cyclotomic primitive nonvanishing (`primitive_nonvanishing`).
 -/
 
 @[expose] public section
@@ -755,7 +752,6 @@ lemma Chart.inj (H : Chart p c g) (n : ℕ) :
   intro x y e
   exact ZMod.val_injective _ ((H n).pow_inj x.val_lt y.val_lt e)
 
-
 def reduce (p c : ℕ) {n k : ℕ} (h : k ≤ n) :
     ZMod (p^(c+n)) →+* ZMod (p^(c+k)) :=
   ZMod.castHom (pow_dvd_pow p (Nat.add_le_add_left h c)) _
@@ -803,7 +799,6 @@ lemma Chart.cover (H : Chart p c g) (hp : Small p c) (u : ZMod (p^(c+n))) (hu : 
   obtain ⟨⟨b,x⟩,he⟩ := ((Fintype.bijective_iff_injective_and_card f).mpr ⟨hi,hc⟩).2 hu.unit
   have h1 := congrArg Units.val he
   exact ⟨x, by cases b <;> simp [f] at h1 <;> simp [← h1]⟩
-
 
 def dft {m : ℕ} [NeZero m] (f : ZMod m → ℂ) (v : ZMod m) :=
   ∑ x, f x * stdAddChar (x*v)
@@ -874,7 +869,6 @@ lemma root_char {m : ℕ} [NeZero m] (v : ZMod m) (hv : IsUnit v) :
       hv.mul_left_inj, ZMod.natCast_eq_zero_iff]
   exact (IsPrimitiveRoot.iff_def _ _).mpr ⟨(e _).mpr (dvd_refl _), fun l => (e l).mp⟩
 
-
 variable {a : ℕ → ℂ} {L κ : ℝ} {w e : ℂ}
 
 def middle (κ : ℝ) (m : ℕ) := Real.exp (-(κ/m))
@@ -935,7 +929,6 @@ lemma scales (hp : 0 < p) (j k : ℕ) :
     pow_add (p : ℝ) 10, pow_add (p : ℝ) 12, mul_comm 64 k, pow_mul]
   field_simp
 
-
 lemma changeby (hp : 0 < c) (u : ZMod (p^(c+(n+1)))) (hu : IsUnit u) :
     let v := u + (↑((p^(c+(n+1)))/p) : ZMod (p^(c+(n+1))))
     IsUnit v ∧ reduce p c (Nat.le_succ n) u = reduce p c (Nat.le_succ n) v := by
@@ -991,7 +984,6 @@ theorem frequent (hp : Small p c) (H : Chart p c g) (ha : Coeff a L)
     hc u _ hu hv hr
   rw [use_split hpp hk hm hB _ hu, use_split hpp hk hm hB _ hv] at h0
   exact heq h0.symm
-
 
 variable {N : ℕ}
 
@@ -1066,15 +1058,8 @@ lemma dft_symm {m : ℕ} [NeZero m] {k : ℕ} {μ : ℂ} {F : ZMod m → ℂ}
     (fun x => (μ*stdAddChar v^k) * (F x * stdAddChar (x*(-v))))
     (fun x => F x * stdAddChar (x*v)) (fun x => (ht x).symm)
 
-
 variable {P : ℕ → ℤ_[p]⟦X⟧}
   {ι : ℂ →+* ℂ_[p]} {D : ℕ → ℂ_[p]}
-
-def Moments (a : ℕ → ℂ) (κ : ℝ) (w e : ℂ) (N g c : ℕ)
-    (ι : ℂ →+* ℂ_[p]) (D : ℕ → ℂ_[p]) (P : ℕ → ℤ_[p]⟦X⟧) : Prop :=
-  ∀ n : ℕ, ∀ v : ZMod (p^(n+1)), IsUnit v →
-    value (ι (stdAddChar v)) (P (n+1)) =
-      D (n+1) * ι (dft (baseValues a κ w e N g c) v)
 
 lemma multiplier (hμ : Sign w) (ι : ℂ →+* ℂ_[p]) (k : ℕ) :
     ∃ U : ℤ_[p]⟦X⟧, ∀ z : ℂ_[p], ‖z-1‖ < 1 → value z U = ι w * z^k := by
@@ -1086,65 +1071,9 @@ lemma multiplier (hμ : Sign w) (ι : ℂ →+* ℂ_[p]) (k : ℕ) :
     change evaluate z hz _ = _
     rw [map_neg, map_pow, eval_x, map_neg, map_one, neg_one_mul]
 
-lemma local_reciprocity (hp : Small p c) (H : Chart p c g)
-    (hN : ¬ p ∣ N) (hw : Sign w) (he : Sign e)
-    (h : Moments a κ w e N g c ι D P) (M : ℕ) :
-    ∃ U : ℤ_[p]⟦X⟧, ∀ n ≤ M, geom p (p^n) ∣ P (n+1) - U*rev (P (n+1)) := by
-  obtain ⟨k,μ,hm,hf⟩ := simultaneous (a := a) (κ := κ) hp H hN hw he (M+1)
-  obtain ⟨U,hU⟩ := multiplier hm ι k
-  refine ⟨U, fun n hn => ?_⟩
-  let v : ZMod (p^(n+1)) := 1
-  have hv : IsUnit v := isUnit_one
-  have hz := (root_char v hv).map_of_injective ι.injective
-  have hs := root_small hz.pow_eq_one
-  apply (value_zero hz _).mp
-  change evaluate _ hs _ = 0
-  rw [map_sub, sub_eq_zero]
-  change value (ι (stdAddChar v)) _ = value (ι (stdAddChar v)) _
-  rw [value_mul hs, hU _ hs, eval_rev hz.pow_eq_one,
-    ← map_inv₀, ← AddChar.map_neg_eq_inv, h n v hv, h n _ hv.neg,
-    dft_symm (hf _ (Nat.succ_le_succ hn)) v, map_mul, map_mul, map_pow]
-  ring
-
-theorem reciprocity (hp : Small p c) (H : Chart p c g)
-    (hN : ¬ p ∣ N) (hw : Sign w) (he : Sign e)
-    (h : Moments a κ w e N g c ι D P) :
-    ∃ U : ℤ_[p]⟦X⟧, ∀ n, geom p (p^n) ∣ P (n+1) - U*rev (P (n+1)) := by
-  let _ := series_compact (R := ℤ_[p])
-  let s (M : ℕ) := {U : ℤ_[p]⟦X⟧ | ∀ n ≤ M, geom p (p^n) ∣ P (n+1) - U*rev (P (n+1))}
-  have hs (M : ℕ) : IsClosed (s M) := by
-    simp only [s, Set.ofPred_forall]
-    apply isClosed_iInter
-    intro n
-    apply isClosed_iInter
-    intro _
-    exact (closed_dvd _).preimage (continuous_const.sub (continuous_id.mul continuous_const))
-  obtain ⟨U,hU⟩ := IsCompact.nonempty_iInter_of_sequence_nonempty_isCompact_isClosed s
-    (fun _ _ h0 i hi => h0 i (Nat.le_succ_of_le hi))
-    (local_reciprocity hp H hN hw he h) (hs 0).isCompact hs
-  exact ⟨U, fun n => (Set.mem_iInter.mp hU n) n (le_refl n)⟩
-
 def splitLevels (p c : ℕ) [Fact p.Prime] (a : ℕ → ℂ)
     (κ : ℝ) (w : ℂ) (N : ℕ) : Prop :=
   ∀ n : ℕ, Split a κ w (fricke N (p^(c+n)))
-
-theorem witnesses (hp : Small p c) (H : Chart p c g)
-    (ha : Coeff a L) (hk : 0 < κ) (hw : Sign w) (he : Sign e)
-    (hs : splitLevels p c a κ w N) (hD : ∀ n, D (n+1) ≠ 0)
-    (h : Moments a κ w e N g c ι D P) (j : ℕ) :
-    ∃ k, ¬ omega p (j+2*k) ∣ P (j+2*k) := by
-  obtain ⟨K,hK⟩ := frequent hp H ha hk hw he j
-  let n := 9+j+64*K
-  obtain ⟨v,hv,hf⟩ := hK K (le_refl _) n rfl _ (hs (n+1))
-  have hx := mul_ne_zero (hD n) ((map_ne_zero ι).mpr hf)
-  change D (n+1) * ι (dft (baseValues a κ w e N g c) v) ≠ 0 at hx
-  rw [← h n v hv] at hx
-  have hz := (root_char v hv).map_of_injective ι.injective
-  rw [ne_eq, value_zero hz] at hx
-  refine ⟨5+32*K, ?_⟩
-  rw [show j + 2*(5+32*K) = n+1 by unfold n; omega, omega_step]
-  exact fun hd => hx (dvd_trans (dvd_mul_left _ _) hd)
-
 
 variable {A : ℤ_[p]} {W : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
 
@@ -1154,38 +1083,6 @@ def output (p : ℕ) [Fact p.Prime] (A : ℤ_[p])
 lemma output_walk (n : ℕ) :
     output p A W n = (walk p A (-W) n).2 := by
   simp only [output, H_eq, walk_neg, Prod.snd_neg]
-
-lemma output_queue : Queue p A (output p A W) := by
-  have h : output p A W = fun n => (walk p A (-W) n).2 := funext output_walk
-  rw [h]
-  exact walk_queue _
-
-lemma output_interp : Interpolates p A (output p A W) W := by
-  apply interpolates_iff.mpr
-  intro n
-  rw [output_walk, sub_self]
-  exact dvd_zero _
-
-theorem both (hp : Small p c) (hg : Chart p c g) (ha : Coeff a L)
-    (hk : 0 < κ) (hw : Sign w) (he : Sign e) (hN : ¬ p ∣ N)
-    (hs : splitLevels p c a κ w N) (hD : ∀ n, D (n+1) ≠ 0)
-    (hA : (p : ℤ_[p]) ∣ A)
-    (h : Moments a κ w e N g c ι D (output p A W)) :
-    W.1 ≠ 0 ∧ W.2 ≠ 0 ∧
-      (A ≠ 0 → W.1.order ≤ W.2.order + 1 ∧ W.2.order ≤ W.1.order + 1) := by
-  have hn := witnesses hp hg ha hk hw he hs hD h
-  by_cases h0 : A = 0
-  · subst A
-    obtain ⟨h1,h2⟩ := interpolant_trace_zero output_queue (hn 1) (hn 0) output_interp
-    exact ⟨h1,h2,fun h' => (h' rfl).elim⟩
-  obtain ⟨U,hU⟩ := reciprocity hp hg hN hw he h
-  have hfe : FE p U (output p A W) := by
-    intro n z hz
-    have e0 := values_equal.mpr (hU n) z hz
-    rwa [value_mul (root_small hz.pow_eq_one), eval_rev hz.pow_eq_one] at e0
-  obtain ⟨k,hk'⟩ := hn 0
-  have h' := interpolant_nonzero hA h0 output_queue hfe ⟨_,hk'⟩ output_interp
-  exact ⟨h'.1,h'.2.1,fun _ => h'.2.2⟩
 
 end FrickeInterpolation
 
@@ -1250,7 +1147,6 @@ lemma series_deriv (ha : Coeff a C) (hx : 0 < x) (u : ZMod m) :
   exact mul_le_mul_of_nonneg_left (mul_le_mul (ha.low n)
     (pow_le_pow_left₀ (Real.exp_pos _).le h1 _) (by positivity) ha.pos.le) (by positivity)
 
-
 def VerticalEquation (a : ℕ → ℂ) (κ : ℝ) (w : ℂ) (B : ZMod m) : Prop :=
   ∀ u : ZMod m, IsUnit u → ∀ x : ℝ, 0 < x →
     vertical a u x = w * (↑((κ/m)^2/x^2) : ℂ) * vertical a (B*u⁻¹) ((κ/m)^2/x)
@@ -1287,7 +1183,6 @@ lemma from_vertical (ha : Coeff a C) (hk : 0 < κ)
   unfold F at e
   rw [h1,h2] at e
   exact e
-
 
 open UpperHalfPlane CongruenceSubgroup
 open scoped MatrixGroups
@@ -1328,7 +1223,6 @@ lemma fourier (f : S2 N) (z : ℍ) :
   have h1 : (n : ℂ)+1 ≠ 0 := by exact_mod_cast (Nat.succ_ne_zero n)
   unfold coeffs g
   rw [mul_div_cancel₀ _ h1]
-
 
 def spot (u : ZMod m) (x : ℝ) (hx : 0 < x) : ℍ :=
   ⟨(u.val : ℂ)/m + Complex.I * (x/(2*π)),
@@ -1376,7 +1270,6 @@ def W (N : ℕ) [NeZero N] (z : ℍ) : ℍ :=
 def Fricke (f : S2 N) (w : ℂ) : Prop :=
   ∀ z : ℍ, f (W N z) = -w * (N : ℂ) * (z : ℂ)^2 * f z
 
-
 def change (N m u v d : ℕ) (h : m * d = 1 + N*u*v) : SL(2,ℤ) :=
   ⟨!![(d : ℤ),u;↑N*↑v,m], by
     simp [Matrix.det_fin_two]
@@ -1404,7 +1297,6 @@ lemma frac {u v d : ℕ} (h : m*d = 1+N*u*v) (z : ℍ) :
       ((d : ℂ)*z+u)/((N : ℂ)*v*(z : ℂ)+m) := by
   rw [UpperHalfPlane.coe_specialLinearGroup_apply]
   simp [change]
-
 
 lemma geometry {N m t u v x y z r d P : ℂ}
     (hN : N ≠ 0) (hm : m ≠ 0) (ht : t ≠ 0) (hx : x ≠ 0)
@@ -1443,7 +1335,6 @@ lemma geometry {N m t u v x y z r d P : ℂ}
     change D^2 * _ = _
     rw [← h5]
     ring
-
 
 def kappa (N : ℕ) : ℝ := 2*π / Real.sqrt N
 
@@ -1507,7 +1398,6 @@ lemma derived (f : S2 N) (hf : Fricke f w) (hN : IsUnit (-(N : ZMod m))) :
   rw [hratio]
   exact h2
 
-
 variable {p c g : ℕ} [Fact p.Prime]
 
 theorem split_cusp {f : S2 N} (hf : Fricke f w) (ha : Coeff (coeffs f) C)
@@ -1518,17 +1408,6 @@ theorem split_cusp {f : S2 N} (hf : Fricke f w) (ha : Coeff (coeffs f) C)
 open SignedReciprocity
 open scoped PowerSeries.WithPiTopology
 
-theorem signed_cusp (hp : Small p c) (hg : Chart p c g)
-    {f : S2 N} (hf : Fricke f w) (ha : Coeff (coeffs f) C)
-    (hw : Sign w) (he : Sign e) (hN : ¬ p ∣ N)
-    {ι : ℂ →+* ℂ_[p]} {D : ℕ → ℂ_[p]} (hD : ∀ n, D (n+1) ≠ 0)
-    {A : ℤ_[p]} (hA : (p : ℤ_[p]) ∣ A)
-    {V : PowerSeries ℤ_[p] × PowerSeries ℤ_[p]}
-    (h : Moments (coeffs f) (kappa N) w e N g c ι D (output p A V)) :
-    V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
-      (A ≠ 0 → V.1.order ≤ V.2.order + 1 ∧ V.2.order ≤ V.1.order + 1) :=
-  both hp hg ha (kappa_pos N) hw he hN (split_cusp hf ha hN c) hD hA h
-
 theorem primitive_nonvanishing (hp : Small p c) (hg : Chart p c g)
     {f : S2 N} (hf : Fricke f w) (ha : Coeff (coeffs f) C)
     (hw : Sign w) (he : Sign e) (hN : ¬ p ∣ N) (j : ℕ) :
@@ -1538,56 +1417,7 @@ theorem primitive_nonvanishing (hp : Small p c) (hg : Chart p c g)
   obtain ⟨K,hK⟩ := frequent hp hg ha (kappa_pos N) hw he j
   exact ⟨K, fun k hk n hn => hK k hk n hn _ (split_cusp hf ha hN c _)⟩
 
-/-- **Two-Cusp-Form Split Mixed-Sign Determinant Nonvanishing (`V^♯ W^♭ + V^♭ W^♯ ≠ 0`) Directly on
-Mathlib `CuspForm (Gamma0 N₁) 2 × CuspForm (Gamma0 N₂) 2`**:
-for any two normalized Fricke weight-2 cusp forms `f₁ : S2 N₁` (`p ∤ N₁`) and `f₂ : S2 N₂` (`p ∤ N₂`)
-sharing the same nonzero supersingular trace `0 ≠ A ∈ p ℤ_[p]` (`(p, c) ∈ {(2, 2), (3, 1)}`), their
-signed interpolants `V, W ∈ ℤ_[p]⟦X⟧²` satisfy `V.1 * W.2 + V.2 * W.1 ≠ 0` with exact vanishing
-order in `{r + s, r + s + 1}`, with neither Rohrlich nonvanishing nor a functional equation assumed. -/
-theorem signed_cusp_two_form_mixed_sign_det
-    {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
-    {C₁ C₂ : ℝ} {w₁ w₂ e₁ e₂ : ℂ} {g₁ g₂ : ℕ}
-    (hp : Small p c) (hg₁ : Chart p c g₁) (hg₂ : Chart p c g₂)
-    {f₁ : S2 N₁} {f₂ : S2 N₂}
-    (hf₁ : Fricke f₁ w₁) (hf₂ : Fricke f₂ w₂)
-    (ha₁ : Coeff (coeffs f₁) C₁) (ha₂ : Coeff (coeffs f₂) C₂)
-    (hw₁ : Sign w₁) (hw₂ : Sign w₂) (he₁ : Sign e₁) (he₂ : Sign e₂)
-    (hN₁ : ¬ p ∣ N₁) (hN₂ : ¬ p ∣ N₂)
-    {ι : ℂ →+* ℂ_[p]} {D₁ D₂ : ℕ → ℂ_[p]}
-    (hD₁ : ∀ n, D₁ (n + 1) ≠ 0) (hD₂ : ∀ n, D₂ (n + 1) ≠ 0)
-    {A : ℤ_[p]} (hA : (p : ℤ_[p]) ∣ A) (hA_ne : A ≠ 0)
-    {V W_pair : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (h₁ : Moments (coeffs f₁) (kappa N₁) w₁ e₁ N₁ g₁ c ι D₁ (output p A V))
-    (h₂ : Moments (coeffs f₂) (kappa N₂) w₂ e₂ N₂ g₂ c ι D₂ (output p A W_pair)) :
-    V.1 * W_pair.2 + V.2 * W_pair.1 ≠ 0 ∧
-      ∃ r s : ℕ,
-        (∀ i < r, PowerSeries.coeff i V.1 = 0 ∧ PowerSeries.coeff i V.2 = 0) ∧
-        (PowerSeries.coeff r V.1 ≠ 0 ∨ PowerSeries.coeff r V.2 ≠ 0) ∧
-        (∀ j < s, PowerSeries.coeff j W_pair.1 = 0 ∧ PowerSeries.coeff j W_pair.2 = 0) ∧
-        (PowerSeries.coeff s W_pair.1 ≠ 0 ∨ PowerSeries.coeff s W_pair.2 ≠ 0) ∧
-        ((r + s : ℕ) : ℕ∞) ≤ (V.1 * W_pair.2 + V.2 * W_pair.1).order ∧
-        (V.1 * W_pair.2 + V.2 * W_pair.1).order ≤ ((r + s + 1 : ℕ) : ℕ∞) := by
-  have hp23 : p = 2 ∨ p = 3 := hp.bounds.1
-  obtain ⟨k₁, hk₁⟩ :=
-    witnesses hp hg₁ ha₁ (kappa_pos N₁) hw₁ he₁ (split_cusp hf₁ ha₁ hN₁ c) hD₁ h₁ 0
-  obtain ⟨k₂, hk₂⟩ :=
-    witnesses hp hg₂ ha₂ (kappa_pos N₂) hw₂ he₂ (split_cusp hf₂ ha₂ hN₂ c) hD₂ h₂ 0
-  obtain ⟨U₁, hU₁⟩ := reciprocity hp hg₁ hN₁ hw₁ he₁ h₁
-  obtain ⟨U₂, hU₂⟩ := reciprocity hp hg₂ hN₂ hw₂ he₂ h₂
-  have hfe₁ : FE p U₁ (output p A V) := by
-    intro n z hz
-    have e0 := values_equal.mpr (hU₁ n) z hz
-    rwa [value_mul (root_small hz.pow_eq_one), eval_rev hz.pow_eq_one] at e0
-  have hfe₂ : FE p U₂ (output p A W_pair) := by
-    intro n z hz
-    have e0 := values_equal.mpr (hU₂ n) z hz
-    rwa [value_mul (root_small hz.pow_eq_one), eval_rev hz.pow_eq_one] at e0
-  exact SignedReciprocity.TwoRowMixedSign.interpolant_mixed_sign_det_nonzero
-    hp23 hA hA_ne output_queue output_queue hfe₁ hfe₂ ⟨_, hk₁⟩ ⟨_, hk₂⟩
-    output_interp output_interp
-
 end FrickeForms
-
 
 end TruthMines.SprungChromaticConjectures
 end

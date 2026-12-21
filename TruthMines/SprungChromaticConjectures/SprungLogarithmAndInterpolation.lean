@@ -1325,7 +1325,6 @@ theorem evalDisc_sprungH0Matrix_of_pow_eq_one {p : ℕ} (hp : Nat.Prime p)
   unfold sprungH0Matrix
   exact tendsto_nhds_unique htend hev
 
-
 end CompleteSprungMatrix
 
 end SprungRigidLogarithm

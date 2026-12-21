@@ -11,12 +11,12 @@ public import TruthMines.SprungChromaticConjectures.EllipticCurveAndHasse
 public import TruthMines.SprungChromaticConjectures.CuspFormSignedExistence
 
 /-!
-# Direct `WeierstrassCurve.LFunction` Bridge to `CuspForm (Gamma0 N) 2`, Chromatic Signed
-  `p`-Adic `L`-Pairs, Two-Curve Mixed-Sign Determinants, and Concrete Elliptic Witnesses
+# Direct `WeierstrassCurve.LFunction` Bridge to `CuspForm (Gamma0 N) 2` and Period-Free
+  Chromatic Signed `p`-Adic `L`-Pairs
 
 Connects Mathlib's canonical global Euler product `WeierstrassCurve.LFunction` on any rational
-elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) directly to the period-free and
-period-normalized cusp-form signed interpolation engines (`0 sorry`):
+elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) directly to the period-free cusp-form
+signed interpolation engine (`0 sorry`):
 
 1. **`RationalEuler`**: Transports Mathlib's Dedekind-spectrum `localEulerFactor` across
    `Rat.HeightOneSpectrum.adicCompletion.padicEquiv` to `ℤ_[p]` minimal models and proves
@@ -31,12 +31,9 @@ period-normalized cusp-form signed interpolation engines (`0 sorry`):
    `f : CuspForm (Gamma0 N) 2`, `¬ p ∣ N`), constructs the unique bounded signed pair
    `V : ℂ_[p]⟦X⟧ × ℂ_[p]⟦X⟧` interpolating `W`'s intrinsic modular-symbol table
    `symbols W N w η` across all `(p, apTrace W p) ∈ {(2, ±2), (3, ±3)}` and all tame characters
-   `η : TameDelta p →* ℤ_[p]ˣ` (satisfying two-way `↔` rigid-analytic `sprungLogMatrix`
-   primitive-root evaluation equivalence), and proves `V.1 ≠ 0`, `V.2 ≠ 0`,
-   `|ord_X(V.1) - ord_X(V.2)| ≤ 1`, and cubic `ℂ_[p]`-linear independence
-   `ord_X(c₁ V.1 + c₂ V.2) ≤ r + 3`, together with the two-curve period-normalized mixed-sign
-   determinant theorem `V₁.1 * V₂.2 + V₁.2 * V₂.1 ≠ 0` and concrete `WeierstrassCurve ℚ`
-   witnesses `curve5077a1` and `curve17747` realizing all four nonzero supersingular regimes.
+   `η : TameDelta p →* ℤ_[p]ˣ`, proves two-way (`↔`) rigid-analytic `sprungLogMatrix`
+   primitive-root evaluation equivalence, and proves simultaneous nonvanishing (`V.1 ≠ 0`,
+   `V.2 ≠ 0`) and `ℂ_[p]`-linear independence (`exceptional_with_cubic`).
 -/
 
 @[expose] public section
@@ -1175,7 +1172,6 @@ end RationalEuler
 
 end RationalEulerSection
 
-
 section EulerBoundsSection
 
 open Finset PowerSeries
@@ -1516,7 +1512,6 @@ end EulerBounds
 
 end EulerBoundsSection
 
-
 section WeierstrassSignedSection
 
 open Finset PowerSeries Matrix RationalEuler EulerBounds UpperHalfPlane
@@ -1625,101 +1620,9 @@ theorem exceptional_with_cubic
   intro α β hsum hprod hdiff
   exact rigid_sprungLogMatrix_bounded_interpolation_iff hg.2 hsum hprod hdiff
 
-/-- **Two-Curve Period-Normalized Chromatic Signed Construction & Split Mixed-Sign Determinant
-Nonvanishing `V₁^♯ V₂^♭ + V₁^♭ V₂^♯ ≠ 0`** (`0` `Moments` hypothesis):
-given two modular rational elliptic curves `W₁, W₂ : WeierstrassCurve ℚ` (`[W₁.IsElliptic]`,
-`[W₂.IsElliptic]`) sharing the same nonzero supersingular trace
-`apTrace W₂ p = apTrace W₁ p ≠ 0` (`(p, a_p) ∈ {(2, ±2), (3, ±3)}`), with single-scalar
-period-normalized modular symbols `b₁, b₂ : ∀ n, ZMod (p^n) → ℤ_[p]` (`d₁, d₂ ≠ 0`), constructs
-both unique integral signed pairs `V₁, V₂ ∈ ℤ_[p]⟦X⟧²`, proves their two-way (`↔`)
-`sprungLogMatrix` evaluation equivalence, and proves `V₁.1 * V₂.2 + V₁.2 * V₂.1 ≠ 0` with exact
-vanishing order in `{r + s, r + s + 1}`. -/
-theorem two_curve_mixed_sign_det
-    {W₁ W₂ : WeierstrassCurve ℚ} [W₁.IsElliptic] [W₂.IsElliptic]
-    {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
-    (hss₁ : HasGoodSupersingularReductionAt W₁ p)
-    (hss₂ : HasGoodSupersingularReductionAt W₂ p)
-    (htrace : apTrace W₂ p = apTrace W₁ p) (hne : apTrace W₁ p ≠ 0)
-    (hN₁ : ¬ p ∣ N₁) (hN₂ : ¬ p ∣ N₂)
-    {f₁ : S2 N₁} {f₂ : S2 N₂} {w₁ w₂ : ℂ}
-    (hw₁ : Sign w₁) (hw₂ : Sign w₂)
-    (hf₁ : Fricke f₁ w₁) (hf₂ : Fricke f₂ w₂)
-    (hm₁ : ∀ j : ℕ, j ≠ 0 → PowerSeries.coeff j (qExpansion 1 f₁) = (W₁.LFunction j : ℂ))
-    (hm₂ : ∀ j : ℕ, j ≠ 0 → PowerSeries.coeff j (qExpansion 1 f₂) = (W₂.LFunction j : ℂ))
-    (η₁ η₂ : TameDelta p →* ℤ_[p]ˣ) (ι : ℂ →+* ℂ_[p])
-    {d₁ d₂ : ℂ_[p]} (hd₁ : d₁ ≠ 0) (hd₂ : d₂ ≠ 0)
-    {b₁ b₂ : ∀ n : ℕ, ZMod (p ^ n) → ℤ_[p]}
-    (hb₁ : ∀ n (x : ZMod (p ^ n)),
-      SignedReciprocity.includeZ p (b₁ n x) = d₁ * ι (symbols W₁ N₁ w₁ η₁ n x))
-    (hb₂ : ∀ n (x : ZMod (p ^ n)),
-      SignedReciprocity.includeZ p (b₂ n x) = d₂ * ι (symbols W₂ N₂ w₂ η₂ n x)) :
-    ∃ (V₁ V₂ : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧),
-      (SignedReciprocity.Interpolates p (apTrace W₁ p : ℤ_[p])
-          (fun i ↦ HeckeTrace.groupElement (b₁ i)) V₁ ∧
-        ∀ U₁, SignedReciprocity.Interpolates p (apTrace W₁ p : ℤ_[p])
-          (fun i ↦ HeckeTrace.groupElement (b₁ i)) U₁ → U₁ = V₁) ∧
-      (SignedReciprocity.Interpolates p (apTrace W₁ p : ℤ_[p])
-          (fun i ↦ HeckeTrace.groupElement (b₂ i)) V₂ ∧
-        ∀ U₂, SignedReciprocity.Interpolates p (apTrace W₁ p : ℤ_[p])
-          (fun i ↦ HeckeTrace.groupElement (b₂ i)) U₂ → U₂ = V₂) ∧
-      V₁.1 ≠ 0 ∧ V₁.2 ≠ 0 ∧ V₂.1 ≠ 0 ∧ V₂.2 ≠ 0 ∧
-      V₁.1 * V₂.2 + V₁.2 * V₂.1 ≠ 0 ∧
-      ∃ r s : ℕ,
-        (∀ i < r, PowerSeries.coeff i V₁.1 = 0 ∧ PowerSeries.coeff i V₁.2 = 0) ∧
-        (PowerSeries.coeff r V₁.1 ≠ 0 ∨ PowerSeries.coeff r V₁.2 ≠ 0) ∧
-        (∀ j < s, PowerSeries.coeff j V₂.1 = 0 ∧ PowerSeries.coeff j V₂.2 = 0) ∧
-        (PowerSeries.coeff s V₂.1 ≠ 0 ∨ PowerSeries.coeff s V₂.2 ≠ 0) ∧
-        ((r + s : ℕ) : ℕ∞) ≤ (V₁.1 * V₂.2 + V₁.2 * V₂.1).order ∧
-        (V₁.1 * V₂.2 + V₁.2 * V₂.1).order ≤ ((r + s + 1 : ℕ) : ℕ∞) := by
-  let c := if p = 2 then 2 else 1
-  have hp : FrickeInterpolation.Small p c := by
-    rcases nonzero_supersingular_trace_classification _ _ hss₁ hne with h' | h' <;>
-      simp [c, FrickeInterpolation.Small, h'.1]
-  have hg : Chart p c (1 + p ^ c) := canonical hp
-  have hm₁' : Matches W₁ f₁ := fun j hj ↦ by rw [hm₁ j hj, local_product W₁ hj]
-  have hm₂' : Matches W₂ f₂ := fun j hj ↦ by rw [hm₂ j hj, local_product W₂ hj]
-  have hF₁ : fromCurve W₁ = coeffs f₁ := by
-    funext j; rw [fromCurve, coeffs, hm₁ _ (Nat.succ_ne_zero j)]
-  have hF₂ : fromCurve W₂ = coeffs f₂ := by
-    funext j; rw [fromCurve, coeffs, hm₂ _ (Nat.succ_ne_zero j)]
-  have hper₁ : HeckeTrace.Periods (coeffs f₁) (kappa N₁) w₁ (tame η₁) N₁ (1 + p ^ c) c ι d₁ b₁ := by
-    intro n x
-    simpa [symbols, c, cuspTable, hF₁] using hb₁ n x
-  have hper₂ : HeckeTrace.Periods (coeffs f₂) (kappa N₂) w₂ (tame η₂) N₂ (1 + p ^ c) c ι d₂ b₂ := by
-    intro n x
-    simpa [symbols, c, cuspTable, hF₂] using hb₂ n x
-  have hA_dvd : (p : ℤ_[p]) ∣ (apTrace W₁ p : ℤ_[p]) := by
-    simpa using map_dvd (Int.castRingHom ℤ_[p]) hss₁.2
-  have hA_ne : (apTrace W₁ p : ℤ_[p]) ≠ 0 := Int.cast_ne_zero.mpr hne
-  have hhecke₁ : HeckeTrace.Hecke p (apTrace W₁ p) (coeffs f₁) := hm₁'.at_good hss₁.1
-  have hhecke₂ : HeckeTrace.Hecke p (apTrace W₁ p) (coeffs f₂) := by
-    rw [← htrace]; exact hm₂'.at_good hss₂.1
-  obtain ⟨V₁, ⟨hM₁, hV₁_1, hV₁_2, _⟩, hU₁⟩ :=
-    HeckeTrace.exists_unique hp hg hf₁ hm₁'.growth hw₁ (tame_sign η₁) hN₁ hhecke₁ hA_dvd hd₁ hper₁
-  obtain ⟨V₂, ⟨hM₂, hV₂_1, hV₂_2, _⟩, hU₂⟩ :=
-    HeckeTrace.exists_unique hp hg hf₂ hm₂'.growth hw₂ (tame_sign η₂) hN₂ hhecke₂ hA_dvd hd₂ hper₂
-  have hI₁ : SignedReciprocity.Interpolates p (apTrace W₁ p : ℤ_[p])
-      (fun i ↦ HeckeTrace.groupElement (b₁ i)) V₁ :=
-    hper₁.iff_moments.mpr hM₁
-  have hI₂ : SignedReciprocity.Interpolates p (apTrace W₁ p : ℤ_[p])
-      (fun i ↦ HeckeTrace.groupElement (b₂ i)) V₂ :=
-    hper₂.iff_moments.mpr hM₂
-  have hdet := FrickeForms.signed_cusp_two_form_mixed_sign_det
-    hp hg hg hf₁ hf₂ hm₁'.growth hm₂'.growth hw₁ hw₂ (tame_sign η₁) (tame_sign η₂)
-    hN₁ hN₂ (fun _ ↦ hd₁) (fun _ ↦ hd₂) hA_dvd hA_ne hM₁ hM₂
-  refine ⟨V₁, V₂, ⟨hI₁, fun U₁ hU ↦ ?_⟩, ⟨hI₂, fun U₂ hU ↦ ?_⟩,
-    hV₁_1, hV₁_2, hV₂_1, hV₂_2, hdet.1, hdet.2⟩
-  · have hMU₁ := hper₁.iff_moments.mp hU
-    exact (HeckeTrace.interpolant_unique hm₁'.growth (kappa_pos N₁) hhecke₁ hN₁ hg hA_dvd hper₁).unique
-      hMU₁ hM₁
-  · have hMU₂ := hper₂.iff_moments.mp hU
-    exact (HeckeTrace.interpolant_unique hm₂'.growth (kappa_pos N₂) hhecke₂ hN₂ hg hA_dvd hper₂).unique
-      hMU₂ hM₂
-
 end WeierstrassSigned
 
 end WeierstrassSignedSection
-
 
 section ConcreteEllipticWitnesses
 
@@ -1756,363 +1659,6 @@ private lemma padicInt_norm_eq_one_of_isUnit {p : ℕ} [Fact p.Prime] {x : ℤ_[
         mul_lt_mul_of_pos_right hlt hpos
       linarith
   exact le_antisymm hle1 hge1
-
-def variableChangeCoordEquiv {F : Type*} [CommRing F] (C : VariableChange F) :
-    (F × F) ≃ (F × F) where
-  toFun xy :=
-    ((C.u : F) ^ 2 * xy.1 + C.r,
-     (C.u : F) ^ 3 * xy.2 + (C.u : F) ^ 2 * C.s * xy.1 + C.t)
-  invFun xy :=
-    (((C.u⁻¹ : Fˣ) : F) ^ 2 * (xy.1 - C.r),
-     ((C.u⁻¹ : Fˣ) : F) ^ 3 * (xy.2 - C.s * (xy.1 - C.r) - C.t))
-  left_inv := by
-    rintro ⟨x, y⟩
-    have hu : ((C.u⁻¹ : Fˣ) : F) * (C.u : F) = 1 := Units.inv_mul C.u
-    ext
-    · dsimp
-      calc ((C.u⁻¹ : Fˣ) : F) ^ 2 * ((C.u : F) ^ 2 * x + C.r - C.r)
-          = (((C.u⁻¹ : Fˣ) : F) * (C.u : F)) ^ 2 * x := by ring
-        _ = x := by rw [hu, one_pow, one_mul]
-    · dsimp
-      calc ((C.u⁻¹ : Fˣ) : F) ^ 3 *
-            ((C.u : F) ^ 3 * y + (C.u : F) ^ 2 * C.s * x + C.t -
-              C.s * ((C.u : F) ^ 2 * x + C.r - C.r) - C.t)
-          = (((C.u⁻¹ : Fˣ) : F) * (C.u : F)) ^ 3 * y := by ring
-        _ = y := by rw [hu, one_pow, one_mul]
-  right_inv := by
-    rintro ⟨x, y⟩
-    have hu : (C.u : F) * ((C.u⁻¹ : Fˣ) : F) = 1 := Units.mul_inv C.u
-    ext
-    · dsimp
-      calc (C.u : F) ^ 2 * (((C.u⁻¹ : Fˣ) : F) ^ 2 * (x - C.r)) + C.r
-          = ((C.u : F) * ((C.u⁻¹ : Fˣ) : F)) ^ 2 * (x - C.r) + C.r := by ring
-        _ = x := by rw [hu, one_pow, one_mul, sub_add_cancel]
-    · dsimp
-      calc (C.u : F) ^ 3 * (((C.u⁻¹ : Fˣ) : F) ^ 3 * (y - C.s * (x - C.r) - C.t)) +
-            (C.u : F) ^ 2 * C.s * (((C.u⁻¹ : Fˣ) : F) ^ 2 * (x - C.r)) + C.t
-          = ((C.u : F) * ((C.u⁻¹ : Fˣ) : F)) ^ 3 * (y - C.s * (x - C.r) - C.t) +
-              ((C.u : F) * ((C.u⁻¹ : Fˣ) : F)) ^ 2 * (C.s * (x - C.r)) + C.t := by ring
-        _ = y := by rw [hu, one_pow, one_pow, one_mul, one_mul]; ring
-
-def affineEquationBool {R : Type*} [CommRing R] [DecidableEq R]
-    (W : WeierstrassCurve R) (xy : R × R) : Bool :=
-  decide (xy.2 ^ 2 + W.a₁ * xy.1 * xy.2 + W.a₃ * xy.2 =
-    xy.1 ^ 3 + W.a₂ * xy.1 ^ 2 + W.a₄ * xy.1 + W.a₆)
-
-lemma affineEquationBool_iff {R : Type*} [CommRing R] [DecidableEq R]
-    (W : WeierstrassCurve R) (xy : R × R) :
-    affineEquationBool W xy = true ↔ W.toAffine.Equation xy.1 xy.2 :=
-  decide_eq_true_iff.trans (WeierstrassCurve.Affine.equation_iff _ _).symm
-
-lemma equation_variableChange_iff_coordEquiv {F : Type*} [Field F]
-    (W : WeierstrassCurve F) (C : VariableChange F) (xy : F × F) :
-    (C • W).toAffine.Equation xy.1 xy.2 ↔
-      W.toAffine.Equation (variableChangeCoordEquiv C xy).1 (variableChangeCoordEquiv C xy).2 := by
-  rcases xy with ⟨x, y⟩
-  rw [WeierstrassCurve.Affine.equation_iff, WeierstrassCurve.Affine.equation_iff]
-  dsimp [variableChangeCoordEquiv]
-  rw [variableChange_a₁, variableChange_a₂, variableChange_a₃,
-    variableChange_a₄, variableChange_a₆]
-  have hu_ne : (C.u : F) ≠ 0 := C.u.ne_zero
-  have hu_inv : ((C.u⁻¹ : Fˣ) : F) = (C.u : F)⁻¹ := Units.val_inv_eq_inv_val C.u
-  rw [hu_inv]
-  constructor <;> intro h
-  · have h1 := congrArg (fun z : F ↦ (C.u : F) ^ 6 * z) h
-    field_simp [hu_ne] at h1 ⊢
-    linear_combination h1
-  · apply mul_left_cancel₀ (pow_ne_zero 6 hu_ne)
-    field_simp [hu_ne]
-    linear_combination h
-
-theorem integralCurve_goodReduction_and_apTrace (Wℤ : WeierstrassCurve ℤ)
-    (p : ℕ) [Fact p.Prime]
-    (hΔ_mod : (Wℤ.Δ : ZMod p) ≠ 0) :
-    let Wℚ : WeierstrassCurve ℚ := Wℤ.map (Int.castRingHom ℚ)
-    let W𝔽 : WeierstrassCurve (ZMod p) := Wℤ.map (Int.castRingHom (ZMod p))
-    HasGoodReductionAt Wℚ p ∧
-      apTrace Wℚ p =
-        (p : ℤ) -
-          (((Finset.univ : Finset (ZMod p × ZMod p)).filter
-            fun xy ↦ affineEquationBool W𝔽 xy = true).card : ℤ) := by
-  intro Wℚ W𝔽
-  let W_R : WeierstrassCurve ℤ_[p] := Wℤ.map (Int.castRingHom ℤ_[p])
-  let W_K : WeierstrassCurve ℚ_[p] := Wℚ.baseChange ℚ_[p]
-  have hWK_eq : W_K = W_R.baseChange ℚ_[p] := by
-    ext <;> simp [W_K, Wℚ, W_R, WeierstrassCurve.baseChange]
-  have hInt_WK : W_K.IsIntegral ℤ_[p] := ⟨⟨W_R, hWK_eq⟩⟩
-  have hWR_toZMod : PadicInt.toZMod W_R.Δ = (Wℤ.Δ : ZMod p) := by
-    have h1 : W_R.Δ = (Wℤ.Δ : ℤ_[p]) := by simp [W_R]
-    rw [h1, map_intCast]
-  have hΔR_unit : IsUnit W_R.Δ :=
-    padicInt_isUnit_of_toZMod_ne_zero (hWR_toZMod.symm ▸ hΔ_mod)
-  have hWK_Δ : W_K.Δ = algebraMap ℤ_[p] ℚ_[p] W_R.Δ := by
-    rw [hWK_eq]; simp [WeierstrassCurve.baseChange]
-  have hval_WK : valuation ℚ_[p] (maximalIdeal ℤ_[p]) W_K.Δ = 1 := by
-    rw [hWK_Δ]
-    exact padic_val_eq_one_of_isUnit hΔR_unit
-  let CK : VariableChange ℚ_[p] := (W_K.exists_isMinimal ℤ_[p]).choose
-  let W_min : WeierstrassCurve ℚ_[p] := W_K.minimal ℤ_[p]
-  have hWmin_def : W_min = CK • W_K := rfl
-  have hMin : W_min.IsMinimal ℤ_[p] := inferInstance
-  have hinv_smul : CK⁻¹ • W_min = W_K := by rw [hWmin_def, inv_smul_smul]
-  have hInt_inv : (CK⁻¹ • W_min).IsIntegral ℤ_[p] := hinv_smul.symm ▸ hInt_WK
-  have hval_Wmin : valuation ℚ_[p] (maximalIdeal ℤ_[p]) W_min.Δ = 1 := by
-    have hmax := hMin.val_Δ_maximal.2 hInt_inv
-    have haux_inv : (valuation_Δ_aux ℤ_[p] (CK⁻¹ • W_min)).1 = 1 := by
-      rw [hinv_smul, valuation_Δ_aux_eq_of_isIntegral ℤ_[p] W_K]
-      exact hval_WK
-    have haux_one_le : (valuation_Δ_aux ℤ_[p] ((1 : VariableChange ℚ_[p]) • W_min)).1 ≤ 1 :=
-      (valuation_Δ_aux ℤ_[p] ((1 : VariableChange ℚ_[p]) • W_min)).2
-    have hle_back :
-        valuation_Δ_aux ℤ_[p] ((1 : VariableChange ℚ_[p]) • W_min) ≤
-          valuation_Δ_aux ℤ_[p] (CK⁻¹ • W_min) := by
-      change (valuation_Δ_aux ℤ_[p] ((1 : VariableChange ℚ_[p]) • W_min)).1 ≤
-        (valuation_Δ_aux ℤ_[p] (CK⁻¹ • W_min)).1
-      rw [haux_inv]
-      exact haux_one_le
-    have hge := hmax hle_back
-    have heq_aux :
-        (valuation_Δ_aux ℤ_[p] ((1 : VariableChange ℚ_[p]) • W_min)).1 = 1 := by
-      apply le_antisymm haux_one_le
-      have : (valuation_Δ_aux ℤ_[p] (CK⁻¹ • W_min)).1 ≤
-          (valuation_Δ_aux ℤ_[p] ((1 : VariableChange ℚ_[p]) • W_min)).1 := hge
-      rwa [haux_inv] at this
-    simpa [one_smul, valuation_Δ_aux_eq_of_isIntegral ℤ_[p] W_min] using heq_aux
-  have hgood : HasGoodReductionAt Wℚ p :=
-    (WeierstrassCurve.hasGoodReduction_iff ℤ_[p] W_min).mpr ⟨hMin, hval_Wmin⟩
-  refine ⟨hgood, ?_⟩
-  have hImin_Δ : algebraMap ℤ_[p] ℚ_[p] (W_min.integralModel ℤ_[p]).Δ = W_min.Δ :=
-    WeierstrassCurve.integralModel_Δ_eq ℤ_[p] W_min
-  have hImin_unit : IsUnit (W_min.integralModel ℤ_[p]).Δ := by
-    apply IsLocalRing.notMem_maximalIdeal.mp
-    intro hmem
-    have hlt :
-        valuation ℚ_[p] (maximalIdeal ℤ_[p])
-          (algebraMap ℤ_[p] ℚ_[p] (W_min.integralModel ℤ_[p]).Δ) < 1 :=
-      (valuation_lt_one_iff_mem (maximalIdeal ℤ_[p]) _).mpr hmem
-    rw [hImin_Δ, hval_Wmin] at hlt
-    exact lt_irrefl 1 hlt
-  have hnorm_Wmin : ‖W_min.Δ‖ = 1 := by
-    rw [← hImin_Δ]
-    exact padicInt_norm_eq_one_of_isUnit hImin_unit
-  have hnorm_WK : ‖W_K.Δ‖ = 1 := by
-    rw [hWK_Δ]
-    exact padicInt_norm_eq_one_of_isUnit hΔR_unit
-  have hΔ_rel : W_min.Δ = ((CK.u⁻¹ : ℚ_[p]ˣ) : ℚ_[p]) ^ 12 * W_K.Δ := by
-    rw [hWmin_def, variableChange_Δ]
-  have hnorm_u_inv12 : ‖((CK.u⁻¹ : ℚ_[p]ˣ) : ℚ_[p])‖ ^ 12 = 1 := by
-    have h1 := congrArg norm hΔ_rel
-    rw [hnorm_Wmin, norm_mul, norm_pow, hnorm_WK, mul_one] at h1
-    exact h1.symm
-  have hnorm_u_inv : ‖((CK.u⁻¹ : ℚ_[p]ˣ) : ℚ_[p])‖ = 1 := by
-    apply (pow_left_inj₀ (norm_nonneg _) zero_le_one (by decide : 12 ≠ 0)).mp
-    rw [hnorm_u_inv12, one_pow]
-  have hnorm_u : ‖(CK.u : ℚ_[p])‖ = 1 := by
-    have h1 : ‖(CK.u : ℚ_[p])‖ * ‖((CK.u⁻¹ : ℚ_[p]ˣ) : ℚ_[p])‖ = 1 := by
-      rw [← norm_mul, Units.mul_inv, norm_one]
-    rw [hnorm_u_inv, mul_one] at h1
-    exact h1
-  let u_R : ℤ_[p]ˣ :=
-    { val := ⟨(CK.u : ℚ_[p]), hnorm_u.le⟩
-      inv := ⟨((CK.u⁻¹ : ℚ_[p]ˣ) : ℚ_[p]), hnorm_u_inv.le⟩
-      val_inv := Subtype.ext (Units.mul_inv CK.u)
-      inv_val := Subtype.ext (Units.inv_mul CK.u) }
-  have hu_R : algebraMap ℤ_[p] ℚ_[p] u_R = CK.u := rfl
-  obtain ⟨CR, hCR⟩ :=
-    WeierstrassCurve.variableChange_integral_of_u_integral (R := ℤ_[p]) (K := ℚ_[p])
-      (W := W_K) (W' := W_min) hWmin_def.symm hu_R
-  have hCR_model : CR • W_R = W_min.integralModel ℤ_[p] := by
-    have hbc1 : (CR • W_R).baseChange ℚ_[p] = CK • W_K := by
-      have hmap := W_R.map_variableChange CR (algebraMap ℤ_[p] ℚ_[p])
-      change (CR.baseChange ℚ_[p]) • (W_R.baseChange ℚ_[p]) = (CR • W_R).baseChange ℚ_[p] at hmap
-      rw [← hmap, hCR, ← hWK_eq]
-    have hbc2 : (W_min.integralModel ℤ_[p]).baseChange ℚ_[p] = CK • W_K := by
-      rw [WeierstrassCurve.baseChange_integralModel_eq ℤ_[p] W_min, hWmin_def]
-    have hinj : Function.Injective (algebraMap ℤ_[p] ℚ_[p]) := Subtype.val_injective
-    have heq_bc : (CR • W_R).baseChange ℚ_[p] = (W_min.integralModel ℤ_[p]).baseChange ℚ_[p] :=
-      hbc1.trans hbc2.symm
-    exact WeierstrassCurve.ext
-      (hinj (congrArg WeierstrassCurve.a₁ heq_bc))
-      (hinj (congrArg WeierstrassCurve.a₂ heq_bc))
-      (hinj (congrArg WeierstrassCurve.a₃ heq_bc))
-      (hinj (congrArg WeierstrassCurve.a₄ heq_bc))
-      (hinj (congrArg WeierstrassCurve.a₆ heq_bc))
-  let φ_res : ResidueField ℤ_[p] ≃+* ZMod p := PadicInt.residueField
-  let ψ : ℤ_[p] →+* ZMod p := φ_res.toRingHom.comp (residue ℤ_[p])
-  have hW_mod_eq : (W_min.reduction ℤ_[p]).map φ_res.toRingHom = (CR.map ψ) • W𝔽 := by
-    change ((W_min.integralModel ℤ_[p]).map (residue ℤ_[p])).map φ_res.toRingHom = _
-    rw [← hCR_model]
-    have hcomp : ((CR • W_R).map (residue ℤ_[p])).map φ_res.toRingHom = (CR • W_R).map ψ := by
-      ext <;> rfl
-    rw [hcomp, ← WeierstrassCurve.map_variableChange]
-    congr 1
-    ext <;> simp [W_R, W𝔽]
-  have _ : W_min.HasGoodReduction ℤ_[p] := hgood
-  have _ : (W_min.reduction ℤ_[p]).IsElliptic :=
-    (WeierstrassCurve.hasGoodReduction_iff_isElliptic_reduction ℤ_[p]).mp hgood
-  have hcard_red :
-      Nat.card (W_min.reduction ℤ_[p]).toAffine.Point =
-        1 + ((Finset.univ : Finset (ZMod p × ZMod p)).filter
-          fun xy ↦ affineEquationBool W𝔽 xy = true).card := by
-    rw [Nat.card_congr (W_min.reduction ℤ_[p]).toAffine.pointEquiv]
-    let ePair : (ResidueField ℤ_[p] × ResidueField ℤ_[p]) ≃ (ZMod p × ZMod p) :=
-      φ_res.toEquiv.prodCongr φ_res.toEquiv
-    let eTotal : (ResidueField ℤ_[p] × ResidueField ℤ_[p]) ≃ (ZMod p × ZMod p) :=
-      ePair.trans (variableChangeCoordEquiv (CR.map ψ))
-    have heq_pred : ∀ xy : ResidueField ℤ_[p] × ResidueField ℤ_[p],
-        (W_min.reduction ℤ_[p]).toAffine.Equation xy.1 xy.2 ↔
-          affineEquationBool W𝔽 (eTotal xy) = true := by
-      intro xy
-      rw [affineEquationBool_iff]
-      have hmap_eq :
-          (W_min.reduction ℤ_[p]).toAffine.Equation xy.1 xy.2 ↔
-            ((W_min.reduction ℤ_[p]).map φ_res.toRingHom).toAffine.Equation
-              (φ_res xy.1) (φ_res xy.2) := by
-        rw [WeierstrassCurve.Affine.equation_iff, WeierstrassCurve.Affine.equation_iff]
-        let W_red := W_min.reduction ℤ_[p]
-        change (xy.2 ^ 2 + W_red.a₁ * xy.1 * xy.2 + W_red.a₃ * xy.2 =
-            xy.1 ^ 3 + W_red.a₂ * xy.1 ^ 2 + W_red.a₄ * xy.1 + W_red.a₆) ↔
-          ((φ_res xy.2) ^ 2 + φ_res W_red.a₁ * φ_res xy.1 * φ_res xy.2 +
-              φ_res W_red.a₃ * φ_res xy.2 =
-            (φ_res xy.1) ^ 3 + φ_res W_red.a₂ * (φ_res xy.1) ^ 2 +
-              φ_res W_red.a₄ * φ_res xy.1 + φ_res W_red.a₆)
-        constructor
-        · intro h
-          have h1 := congrArg φ_res h
-          simpa only [map_add, map_mul, map_pow] using h1
-        · intro h
-          apply φ_res.injective
-          simpa only [map_add, map_mul, map_pow] using h
-      rw [hmap_eq, hW_mod_eq]
-      exact equation_variableChange_iff_coordEquiv W𝔽 (CR.map ψ) (ePair xy)
-    let eSub :
-        {xy : ResidueField ℤ_[p] × ResidueField ℤ_[p] //
-            (W_min.reduction ℤ_[p]).toAffine.Equation xy.1 xy.2} ≃
-          {uv : ZMod p × ZMod p // affineEquationBool W𝔽 uv = true} :=
-      { toFun := fun ⟨xy, hxy⟩ ↦ ⟨eTotal xy, (heq_pred xy).mp hxy⟩
-        invFun := fun ⟨uv, huv⟩ ↦
-          ⟨eTotal.symm uv, (heq_pred (eTotal.symm uv)).mpr (by simpa using huv)⟩
-        left_inv := fun ⟨xy, _⟩ ↦ Subtype.ext (eTotal.symm_apply_apply xy)
-        right_inv := fun ⟨uv, _⟩ ↦ Subtype.ext (eTotal.apply_symm_apply uv) }
-    change Nat.card (Option {xy : ResidueField ℤ_[p] × ResidueField ℤ_[p] //
-      (W_min.reduction ℤ_[p]).toAffine.Equation xy.1 xy.2}) = _
-    rw [Nat.card_congr (Equiv.optionCongr eSub)]
-    rw [Nat.card_eq_fintype_card, Fintype.card_option, Fintype.card_subtype, add_comm]
-  unfold apTrace
-  change (p : ℤ) + 1 - (Nat.card (W_min.reduction ℤ_[p]).toAffine.Point : ℤ) = _
-  rw [hcard_red]
-  push_cast
-  ring
-
-/-- Global minimal integer Weierstrass model `[0, 0, 1, -7, 6]` of the rank-3 prime-conductor
-elliptic curve `5077a1` (`y^2 + y = x^3 - 7 x + 6`, `Δ = 5077` prime). -/
-def curve5077a1Int : WeierstrassCurve ℤ :=
-  ⟨0, 0, 1, -7, 6⟩
-
-/-- Rational elliptic curve `5077a1` over `ℚ`. -/
-def curve5077a1 : WeierstrassCurve ℚ :=
-  curve5077a1Int.map (Int.castRingHom ℚ)
-
-/-- Global minimal integer Weierstrass model `[0, 0, 1, 5, -5]` of the prime-discriminant
-elliptic curve `curve17747` (`y^2 + y = x^3 + 5 x - 5`, `Δ = -17747`, `|Δ| = 17747` prime). -/
-def curve17747Int : WeierstrassCurve ℤ :=
-  ⟨0, 0, 1, 5, -5⟩
-
-/-- Rational elliptic curve `curve17747` over `ℚ`. -/
-def curve17747 : WeierstrassCurve ℚ :=
-  curve17747Int.map (Int.castRingHom ℚ)
-
-lemma curve5077a1Int_disc : curve5077a1Int.Δ = 5077 := by
-  decide
-
-lemma curve17747Int_disc : curve17747Int.Δ = -17747 := by
-  decide
-
-instance instIsEllipticCurve5077a1 : curve5077a1.IsElliptic where
-  isUnit := by
-    have hΔ : curve5077a1.Δ = (5077 : ℚ) := by
-      unfold curve5077a1
-      rw [WeierstrassCurve.map_Δ, curve5077a1Int_disc]
-      norm_num
-    rw [hΔ]
-    exact isUnit_iff_ne_zero.mpr (by norm_num)
-
-instance instIsEllipticCurve17747 : curve17747.IsElliptic where
-  isUnit := by
-    have hΔ : curve17747.Δ = (-17747 : ℚ) := by
-      unfold curve17747
-      rw [WeierstrassCurve.map_Δ, curve17747Int_disc]
-      norm_num
-    rw [hΔ]
-    exact isUnit_iff_ne_zero.mpr (by norm_num)
-
-theorem curve5077a1_good_supersingular_two :
-    letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    HasGoodSupersingularReductionAt curve5077a1 2 ∧ apTrace curve5077a1 2 = -2 := by
-  have hΔ : (curve5077a1Int.Δ : ZMod 2) ≠ 0 := by rw [curve5077a1Int_disc]; decide
-  have hcard :
-      ((Finset.univ : Finset (ZMod 2 × ZMod 2)).filter
-        fun xy ↦ affineEquationBool (curve5077a1Int.map (Int.castRingHom (ZMod 2))) xy = true).card =
-      4 := by
-    decide
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hgood, htrace⟩ := integralCurve_goodReduction_and_apTrace curve5077a1Int 2 hΔ
-  have hap : apTrace curve5077a1 2 = -2 := by
-    change apTrace (curve5077a1Int.map (Int.castRingHom ℚ)) 2 = -2
-    rw [htrace, hcard]
-    norm_num
-  exact ⟨⟨hgood, ⟨-1, by rw [hap]; norm_num⟩⟩, hap⟩
-
-theorem curve5077a1_good_supersingular_three :
-    letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    HasGoodSupersingularReductionAt curve5077a1 3 ∧ apTrace curve5077a1 3 = -3 := by
-  have hΔ : (curve5077a1Int.Δ : ZMod 3) ≠ 0 := by rw [curve5077a1Int_disc]; decide
-  have hcard :
-      ((Finset.univ : Finset (ZMod 3 × ZMod 3)).filter
-        fun xy ↦ affineEquationBool (curve5077a1Int.map (Int.castRingHom (ZMod 3))) xy = true).card =
-      6 := by
-    decide
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨hgood, htrace⟩ := integralCurve_goodReduction_and_apTrace curve5077a1Int 3 hΔ
-  have hap : apTrace curve5077a1 3 = -3 := by
-    change apTrace (curve5077a1Int.map (Int.castRingHom ℚ)) 3 = -3
-    rw [htrace, hcard]
-    norm_num
-  exact ⟨⟨hgood, ⟨-1, by rw [hap]; norm_num⟩⟩, hap⟩
-
-theorem curve17747_good_supersingular_two :
-    letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    HasGoodSupersingularReductionAt curve17747 2 ∧ apTrace curve17747 2 = 2 := by
-  have hΔ : (curve17747Int.Δ : ZMod 2) ≠ 0 := by rw [curve17747Int_disc]; decide
-  have hcard :
-      ((Finset.univ : Finset (ZMod 2 × ZMod 2)).filter
-        fun xy ↦ affineEquationBool (curve17747Int.map (Int.castRingHom (ZMod 2))) xy = true).card =
-      0 := by
-    decide
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hgood, htrace⟩ := integralCurve_goodReduction_and_apTrace curve17747Int 2 hΔ
-  have hap : apTrace curve17747 2 = 2 := by
-    change apTrace (curve17747Int.map (Int.castRingHom ℚ)) 2 = 2
-    rw [htrace, hcard]
-    norm_num
-  exact ⟨⟨hgood, ⟨1, by rw [hap]; norm_num⟩⟩, hap⟩
-
-theorem curve17747_good_supersingular_three :
-    letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    HasGoodSupersingularReductionAt curve17747 3 ∧ apTrace curve17747 3 = 3 := by
-  have hΔ : (curve17747Int.Δ : ZMod 3) ≠ 0 := by rw [curve17747Int_disc]; decide
-  have hcard :
-      ((Finset.univ : Finset (ZMod 3 × ZMod 3)).filter
-        fun xy ↦ affineEquationBool (curve17747Int.map (Int.castRingHom (ZMod 3))) xy = true).card =
-      0 := by
-    decide
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨hgood, htrace⟩ := integralCurve_goodReduction_and_apTrace curve17747Int 3 hΔ
-  have hap : apTrace curve17747 3 = 3 := by
-    change apTrace (curve17747Int.map (Int.castRingHom ℚ)) 3 = 3
-    rw [htrace, hcard]
-    norm_num
-  exact ⟨⟨hgood, ⟨1, by rw [hap]; norm_num⟩⟩, hap⟩
 
 end ConcreteEllipticWitnesses
 

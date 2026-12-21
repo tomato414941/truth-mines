@@ -20,26 +20,18 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Topology.Separation.Hausdorff
 
 /-!
-# Signed Reciprocal Queues, Sharp Vanishing-Order Bounds, Uniform Cubic Linear Independence,
-  and Two-Row Mixed-Sign Determinants
+# Signed Reciprocal Queues, Unique `ℂ_[p]` Primitive-Root Interpolants, and 4-Jet Cubic Transfer
 
 This module formalizes the integral power-series and `ℂ_[p]` primitive-root interpolation theory
 for reciprocal queues ([F. Sprung, *Algebra & Number Theory* **11**(4) (2017), Definition 2.7](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=15))
 with respect to Sprung's uncompleted cyclotomic matrix product
 ([F. Sprung, *J. Number Theory* **132**(7) (2012), Notation 3.7 and Proposition 6.5](https://arxiv.org/pdf/0903.3419#page=15)):
 
-1. **`SignedReciprocity`**: Existence and uniqueness of the integral interpolant
-   `W = (L^♯, L^♭) ∈ ℤ_[p]⟦X⟧²` (`interpolant`), simultaneous nonvanishing and sharp order-gap
-   bound `|ord_X(L^♯) - ord_X(L^♭)| ≤ 1` for nonzero `a ∈ p ℤ_[p]` (`interpolant_nonzero`),
-   order-gap sharpness `(1, 0)` (`interpolant_sharp`), and trace-zero parity nonvanishing
-   (`interpolant_trace_zero`).
-2. **`SignedReciprocity.Cubic`**: Uniform 4-jet cubic transfer and `GL₂(ℂ_[p])`-invariant
-   `ℂ_[p]`-linear independence `ord_X(c₁ L^♯ + c₂ L^♭) ≤ r + 3` (`four_general`, `independent`),
-   together with `p`-adic Hensel sharpness `ord_X(L^♭ - y L^♯) = 3` at `r = 0` (`sharp`).
-3. **`SignedReciprocity.TwoRowMixedSign`**: Two-row mixed-sign determinant nonvanishing
-   `W^♯ Z^♭ + W^♭ Z^♯ ≠ 0` with exact vanishing order in `{r + s, r + s + 1}` for `p ∈ {2, 3}`
-   and nonzero `a ∈ p ℤ_[p]`, allowing distinct functional-equation multipliers
-   (`interpolant_mixed_sign_det_nonzero`).
+1. **`SignedReciprocity`**: Differentiated linear-Taylor step recursion (`J_{n+1} = J_n C`,
+   `J_0 = 0`), compact pro-`p` lifting, and existence and uniqueness of the integral interpolant
+   `W ∈ ℤ_[p]⟦X⟧²` (`interpolant`).
+2. **`SignedReciprocity.Cubic`**: Uniform 4-jet cubic transfer over integral valuation rings
+   (`four_general`), supplying the `ℂ_[p]`-linear independence engine for `CuspSigned`.
 -/
 
 @[expose] public section
@@ -359,15 +351,6 @@ theorem both_signed {p : ℕ} {a : R} {u f g : R⟦X⟧}
 
 end SignedOrder
 
-/-- Over `ℤ_[p]⟦X⟧`, every nonzero reciprocal pair with `0 ≠ a ∈ p ℤ_[p]` has both components
-nonzero and vanishing orders differing by at most `1`. -/
-theorem padic_signed {p : ℕ} [Fact p.Prime] {a : ℤ_[p]} {u f g : ℤ_[p]⟦X⟧}
-    (ha : (p : ℤ_[p]) ∣ a) (hne : a ≠ 0)
-    (h : System p a u (f, g)) (hn : f ≠ 0 ∨ g ≠ 0) :
-    f ≠ 0 ∧ g ≠ 0 ∧ f.order ≤ g.order + 1 ∧ g.order ≤ f.order + 1 :=
-  both_signed (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
-    ha hne (by norm_num) (separated p) h hn
-
 def omega (p n : ℕ) : R⟦X⟧ := (1 + X) ^ (p ^ n) - 1
 
 lemma omega_geom (p n : ℕ) : omega (R := R) p n = X * geom (p ^ n) 1 := by
@@ -492,29 +475,6 @@ lemma rev_x : (1 + X : R⟦X⟧) * rev (1 + X) = 1 := by
   rw [map_add, map_one, revX]
   exact changeOfVariable
 
-lemma rev_omega_eq (p n : ℕ) :
-    rev (omega (R := R) p n) = omega p n * (-(rev (1 + X)) ^ (p ^ n)) := by
-  have hu := congrArg (fun x : R⟦X⟧ ↦ x ^ (p ^ n)) rev_x
-  rw [mul_pow, one_pow] at hu
-  rw [omega, map_sub, map_pow, map_one]
-  linear_combination hu
-
-lemma rev_omega (p n : ℕ) : omega (R := R) p n ∣ rev (omega p n) :=
-  ⟨_, rev_omega_eq p n⟩
-
-lemma lift_system {p : ℕ} {a : R} {P : ℕ → R⟦X⟧} {u : R⟦X⟧}
-    {w : R⟦X⟧ × R⟦X⟧} (hl : Lifts p a P w)
-    (he : ∀ n, Reciprocal p n u (P n)) : System p a u w := by
-  intro n
-  have hn : geom (p ^ n) 1 ∣ omega (R := R) p n := by
-    rw [omega_geom]; exact dvd_mul_left _ _
-  have hv := map_dvd rev (hl n)
-  rw [map_sub] at hv
-  have hs := dvd_mul_of_dvd_right (dvd_trans hn (dvd_trans (rev_omega p n) hv)) u
-  unfold Reciprocal
-  convert dvd_add (he n) (dvd_sub (dvd_trans hn (hl n)) hs) using 1
-  ring
-
 section PadicQueue
 
 variable {p : ℕ} [Fact p.Prime] {a : ℤ_[p]} {P : ℕ → ℤ_[p]⟦X⟧}
@@ -541,76 +501,9 @@ theorem unique_lift (ha : (p : ℤ_[p]) ∣ a) (h : Queue p a P) :
   rw [sub_sub_sub_cancel_right, omega_geom] at he
   exact dvd_trans (dvd_mul_left _ _) he
 
-theorem signed_queue {u : ℤ_[p]⟦X⟧} (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0)
-    (h : Queue p a P) (he : ∀ n, Reciprocal p n u (P n))
-    (hn : ∃ n, ¬ omega p n ∣ P n) :
-    ∃! w, Lifts p a P w ∧ w.1 ≠ 0 ∧ w.2 ≠ 0 ∧
-      w.1.order ≤ w.2.order + 1 ∧ w.2.order ≤ w.1.order + 1 := by
-  obtain ⟨⟨f, g⟩, hl, hi⟩ := unique_lift ha h
-  refine ⟨(f, g), ⟨hl, padic_signed ha ha' (lift_system hl he) ?_⟩, fun v hv ↦ hi v hv.1⟩
-  by_contra! hz
-  obtain ⟨n, hn⟩ := hn
-  have hzero : ∀ i, walk p a (f, g) i = 0 := by
-    intro i
-    induction i with
-    | zero => exact Prod.ext hz.1 hz.2
-    | succ i ih => simp [walk, ih]
-  have hh := hl n
-  simp [hzero] at hh
-  exact hn hh
-
 end PadicQueue
 
 section InvolutionProps
-
-lemma rev_twice (h : R⟦X⟧) : rev (rev h) = h := by
-  have hv := congrArg rev (rev_x (R := R))
-  rw [map_mul, map_one] at hv
-  have he := left_inv_eq_right_inv (rev_x (R := R)) hv
-  rw [map_add, map_one, map_add, map_one] at he
-  have hh : rev (rev X) = (X : R⟦X⟧) := (add_left_cancel he).symm
-  rw [revX] at hh
-  let hs : HasSubst (X * negInv : R⟦X⟧) := HasSubst.of_constantCoeff_zero' (by simp)
-  unfold rev at hh ⊢
-  simp only [coe_substAlgHom] at hh ⊢
-  rw [subst_comp_subst_apply hs hs, hh, X_subst]
-
-lemma rev_geom {p : ℕ} [IsDomain R] (hp : (p : R) ≠ 0) (n : ℕ) :
-    omega (R := R) p (n + 1) ∣ rev (geom p (p ^ n)) - geom p (p ^ n) := by
-  have hw : omega (R := R) p n ≠ 0 := by
-    rw [omega_geom]
-    apply mul_ne_zero PowerSeries.X_ne_zero
-    intro h
-    have hz := congrArg constantCoeff h
-    rw [geom_zero, Nat.cast_pow, map_zero] at hz
-    exact pow_ne_zero n hp hz
-  let y := rev (1 + X : R⟦X⟧)
-  have hy : (1 + X : R⟦X⟧) ^ (p ^ n) * y ^ (p ^ n) = 1 := by
-    rw [← mul_pow, show (1 + X : R⟦X⟧) * y = 1 from rev_x, one_pow]
-  have he := rev_omega_eq (R := R) p (n + 1)
-  rw [omega_step, map_mul, rev_omega_eq] at he
-  have e : rev (geom p (p ^ n)) =
-      geom (R := R) p (p ^ n) * ((1 + X) ^ (p ^ n) * y ^ (p ^ (n + 1))) := by
-    apply mul_left_cancel₀ hw
-    change omega p n * (-y ^ (p ^ n)) * rev (geom p (p ^ n)) =
-      omega p n * geom p (p ^ n) * (-y ^ (p ^ (n + 1))) at he
-    linear_combination -((1 + X) ^ (p ^ n)) * he - omega p n * rev (geom p (p ^ n)) * hy
-  rw [e]
-  have h₁ : omega p n ∣ (y ^ (p ^ (n + 1)) - 1) := by
-    have hd := rev_omega (R := R) p (n + 1)
-    have hd' : omega p n ∣ rev (omega (R := R) p (n + 1)) := by
-      apply dvd_trans _ hd
-      rw [omega_step]
-      exact dvd_mul_right _ _
-    conv_rhs at hd' => rw [omega, map_sub, map_pow, map_one]
-    exact hd'
-  have h₂ : omega p n ∣ ((1 + X) ^ (p ^ n) * y ^ (p ^ (n + 1)) - 1) := by
-    convert dvd_add (dvd_mul_of_dvd_right h₁ ((1 + X) ^ (p ^ n))) (dvd_refl (omega p n)) using 1
-    unfold omega
-    ring
-  rw [omega_step]
-  convert mul_dvd_mul h₂ (dvd_refl (geom p (p ^ n))) using 1
-  ring
 
 lemma geom_trace (p n : ℕ) :
     omega (R := R) p n ∣ geom p (p ^ n) - C (p : R) := by
@@ -639,30 +532,10 @@ section PadicInterpolant
 
 variable {p : ℕ} [Fact p.Prime] {a : ℤ_[p]} {P : ℕ → ℤ_[p]⟦X⟧}
 
-lemma Queue.transform (h : Queue p a P) (u : ℤ_[p]⟦X⟧) :
-    Queue p a (fun n ↦ P n - u * rev (P n)) := by
-  intro n
-  have hr := dvd_trans (rev_omega p (n + 1)) (map_dvd rev (h n))
-  simp only [map_sub, map_mul, revC] at hr
-  have hp : (p : ℤ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  have hd := dvd_mul_of_dvd_left (rev_geom hp n) (rev (P n))
-  convert dvd_sub (h n) (dvd_mul_of_dvd_right (dvd_sub hr hd) u) using 1
-  ring
-
 lemma walk_queue (w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧) :
     Queue p a (fun n ↦ (walk p a w n).2) := by
   intro n
   simp only [walk, sub_self, dvd_zero]
-
-lemma example_queue (a : ℤ_[p]) (b c : ℤ_[p]) :
-    ∃ P, Queue p a P ∧ (∀ n, rev (P n) = P n) ∧
-       constantCoeff (P 1) = 2 * b ∧ constantCoeff (P 0) = 2 * c := by
-  let P := fun n ↦ (walk p a (C b, C c) n).2
-  have e : Queue p a P := walk_queue _
-  refine ⟨_, e.transform (-1), ?_, ?_, ?_⟩
-  · intro n; simp [rev_twice, add_comm]
-  · simp [P, walk, revC, two_mul]
-  · simp [P, walk, revC, two_mul]
 
 lemma p_dvd_of_reduce {f : ℤ_[p]⟦X⟧} (h : PowerSeries.map PadicInt.toZMod f = 0) :
     C (p : ℤ_[p]) ∣ f := by
@@ -761,70 +634,6 @@ theorem primitive_iff_lifts (ha : (p : ℤ_[p]) ∣ a) (h : Queue p a P)
     exact ((walk_queue _).propagate hi n).1
   exact e.symm ▸ hv
 
-theorem primitive_signed {u : ℤ_[p]⟦X⟧}
-    (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0)
-    (h : Queue p a P) (he : ∀ n, geom p (p ^ n) ∣ P (n + 1) - u * rev (P (n + 1)))
-    (hn : ∃ n, ¬ omega p n ∣ P n) :
-    ∃! w, Primitive p a P w ∧ w.1 ≠ 0 ∧ w.2 ≠ 0 ∧
-      w.1.order ≤ w.2.order + 1 ∧ w.2.order ≤ w.1.order + 1 := by
-  simp only [primitive_iff_lifts ha h]
-  exact signed_queue ha ha' h (fun n ↦ ((h.transform u).propagate he n).1) hn
-
-lemma omega_const {n : ℕ} {h : ℤ_[p]⟦X⟧} (hd : omega p n ∣ h) :
-    constantCoeff h = 0 := by
-  rw [omega_geom] at hd
-  exact X_dvd_iff.mp (dvd_trans (dvd_mul_right _ _) hd)
-
-theorem optimal (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0) :
-    ∃ (P : ℕ → ℤ_[p]⟦X⟧) (w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧),
-      Queue p a P ∧ (∀ n, rev (P n) = P n) ∧ (¬ omega p 0 ∣ P 0) ∧
-      Primitive p a P w ∧ w.1.order = 1 ∧ w.2.order = 0 := by
-  obtain ⟨P, hP, he, he₁, he₀⟩ := example_queue a 0 1
-  have h₀ : constantCoeff (P 0) ≠ 0 := by rw [he₀]; norm_num
-  have hn : ¬ omega p 0 ∣ P 0 := fun hd ↦ h₀ (omega_const hd)
-  obtain ⟨w, ⟨hw, _, _, h₁, _⟩, _⟩ := primitive_signed (u := 1) ha ha' hP
-    (fun n ↦ by rw [he]; simp) ⟨0, hn⟩
-  have hl := (primitive_iff_lifts ha hP w).mp hw
-  have hf : constantCoeff w.1 = 0 := by
-    have e := omega_const (hl 1)
-    rw [map_sub, he₁, mul_zero, sub_zero] at e
-    exact e
-  have hg : w.2.order = 0 := by
-    have e := omega_const (hl 0)
-    rw [map_sub] at e
-    by_contra hg
-    exact h₀ ((sub_eq_zero.mp e).symm.trans (order_ne_zero_iff_constCoeff_eq_zero.mp hg))
-  rw [hg, zero_add] at h₁
-  exact ⟨P, w, hP, he, hn, hw, le_antisymm h₁ (one_le_order_iff_constCoeff_eq_zero.mpr hf), hg⟩
-
-lemma trace_zero_dvd (w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧) (i k : ℕ) :
-    (walk p 0 w i).2 ∣ (walk p 0 w (i + 2 * k)).2 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Nat.mul_succ, ← Nat.add_assoc]
-    change _ ∣ C (0 : ℤ_[p]) * (walk p 0 w (i + 2 * k)).1 -
-      geom p (p ^ (i + 2 * k)) * (walk p 0 w (i + 2 * k)).2
-    rw [map_zero, zero_mul, zero_sub, dvd_neg]
-    exact dvd_mul_of_dvd_right ih _
-
-theorem trace_zero (h : Queue p 0 P)
-    (hn : ∃ k, ¬ omega p (1 + 2 * k) ∣ P (1 + 2 * k))
-    (hm : ∃ k, ¬ omega p (0 + 2 * k) ∣ P (0 + 2 * k)) :
-    ∃! w, Primitive p 0 P w ∧ w.1 ≠ 0 ∧ w.2 ≠ 0 := by
-  obtain ⟨w, hw, hi⟩ := unique_lift (dvd_zero _) h
-  have he (i : ℕ) (e : ∃ k, ¬ omega p (i + 2 * k) ∣ P (i + 2 * k)) :
-      (walk p 0 w i).2 ≠ 0 := by
-    intro hz
-    obtain ⟨k, hk⟩ := e
-    have hd := trace_zero_dvd w i k
-    rw [hz, zero_dvd_iff] at hd
-    have ht := hw (i + 2 * k)
-    rw [hd, zero_sub, dvd_neg] at ht
-    exact hk ht
-  exact ⟨w, ⟨hw.primitive, he 1 hn, he 0 hm⟩, fun v hv ↦
-    hi v ((primitive_iff_lifts (dvd_zero _) h v).mp hv.1)⟩
-
 lemma root_small {z : ℂ_[p]} {n : ℕ} (hz : z ^ (p ^ n) = 1) : ‖z - 1‖ < 1 := by
   let v := NormedField.valuation (K := ℂ_[p])
   have hp : v (p : ℂ_[p]) < 1 := by
@@ -915,56 +724,6 @@ lemma eval_x {z : ℂ_[p]} (hz : ‖z - 1‖ < 1) :
     evaluate z hz (1 + X) = z := by
   rw [map_add, map_one, eval_X]
   ring
-
-lemma eval_bound {z : ℂ_[p]} (hz : ‖z - 1‖ < 1) (f : ℤ_[p]⟦X⟧) :
-    ‖evaluate z hz f‖ ≤ (1 - ‖z - 1‖)⁻¹ := by
-  refine (norm_tsum_le_tsum_norm (summable_term hz f)).trans ?_
-  have hg := summable_geometric_of_lt_one (norm_nonneg _) hz
-  rw [← tsum_geometric_of_lt_one (norm_nonneg _) hz]
-  apply (summable_term hz f).tsum_le_tsum _ hg
-  intro n
-  rw [term, norm_mul, norm_pow]
-  exact mul_le_of_le_one_left (by positivity) (norm_include _)
-
-lemma eval_rev {z : ℂ_[p]} {m : ℕ} (hz : z ^ (p ^ m) = 1) (f : ℤ_[p]⟦X⟧) :
-    value z (rev f) = value z⁻¹ f := by
-  have hn : z ≠ 0 := fun e ↦ by
-    rw [e, zero_pow (pow_ne_zero m (Fact.out : p.Prime).ne_zero)] at hz
-    exact zero_ne_one hz
-  have hi : (z⁻¹) ^ (p ^ m) = 1 := by rw [inv_pow, hz, inv_one]
-  have hs := root_small hz
-  have ht := root_small hi
-  have hx : evaluate z hs (rev X) = z⁻¹ - 1 := by
-    have he := congrArg (evaluate z hs) (rev_x (R := ℤ_[p]))
-    rw [map_mul, eval_x, map_one, map_add, map_one, map_add, map_one] at he
-    apply mul_left_cancel₀ hn
-    rw [mul_sub, mul_inv_cancel₀ hn]
-    linear_combination he
-  let d (g : ℤ_[p]⟦X⟧) := evaluate z hs (rev g) - evaluate z⁻¹ ht g
-  have step (k : ℕ) (g : ℤ_[p]⟦X⟧) : ∃ h, d g = (z⁻¹ - 1) ^ k * d h := by
-    induction k generalizing g with
-    | zero => exact ⟨g, by simp⟩
-    | succ k ih =>
-      obtain ⟨h, hh⟩ := X_dvd_iff.mpr
-        (show constantCoeff (g - C (constantCoeff g)) = 0 by simp)
-      have e := sub_eq_iff_eq_add.mp hh
-      generalize constantCoeff g = c at e
-      obtain ⟨l, hl⟩ := ih h
-      refine ⟨l, ?_⟩
-      rw [pow_succ', mul_assoc, ← hl, e]
-      simp only [d, map_add, map_mul, revC, eval_C, hx, eval_X]
-      ring
-  have hd : ‖d f‖ ≤ 0 := by
-    let M := (1 - ‖z - 1‖)⁻¹ + (1 - ‖z⁻¹ - 1‖)⁻¹
-    have hlim := (tendsto_pow_atTop_nhds_zero_of_lt_one (norm_nonneg _) ht).mul_const M
-    rw [zero_mul] at hlim
-    apply ge_of_tendsto' hlim
-    intro i
-    obtain ⟨h, he⟩ := step i f
-    rw [he, norm_mul, norm_pow]
-    apply mul_le_mul_of_nonneg_left _ (by positivity)
-    exact (norm_sub_le _ _).trans (add_le_add (eval_bound hs _) (eval_bound ht _))
-  exact sub_eq_zero.mp (norm_le_zero_iff.mp hd)
 
 lemma eval_geom {z : ℂ_[p]} {n : ℕ} (hz : IsPrimitiveRoot z (p ^ (n + 1))) :
     evaluate z (root_small hz.pow_eq_one) (geom p (p ^ n)) = 0 := by
@@ -1084,18 +843,6 @@ lemma interpolates_iff {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧} :
       rw [H]
       exact (value_zero hz _).mpr (dvd_mul_right _ _)
 
-/-- Primitive-root functional equation `P_{n+1}(z - 1) = u(z - 1) P_{n+1}(z⁻¹ - 1)` in `ℂ_[p]`. -/
-def FE (p : ℕ) [Fact p.Prime] (u : ℤ_[p]⟦X⟧) (P : ℕ → ℤ_[p]⟦X⟧) : Prop :=
-  ∀ (n : ℕ) (z : ℂ_[p]), IsPrimitiveRoot z (p ^ (n + 1)) →
-    value z (P (n + 1)) = value z u * value z⁻¹ (P (n + 1))
-
-lemma FE.primitive {u : ℤ_[p]⟦X⟧} (h : FE p u P) (n : ℕ) :
-    geom p (p ^ n) ∣ P (n + 1) - u * rev (P (n + 1)) := by
-  rw [← values_equal]
-  intro z hz
-  rw [value_mul (root_small hz.pow_eq_one), eval_rev hz.pow_eq_one]
-  exact h n z hz
-
 theorem interpolant (ha : (p : ℤ_[p]) ∣ a) (h : Queue p a P) :
     ∃! w, Interpolates p a P w := by
   obtain ⟨v, hv, hi⟩ := unique_lift ha h
@@ -1103,37 +850,6 @@ theorem interpolant (ha : (p : ℤ_[p]) ∣ a) (h : Queue p a P) :
   intro w hw
   have he := hi (-w) ((primitive_iff_lifts ha h _).mp (interpolates_iff.mp hw))
   exact neg_eq_iff_eq_neg.mp he
-
-theorem interpolant_nonzero {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0)
-    (h : Queue p a P) {u : ℤ_[p]⟦X⟧} (he : FE p u P)
-    (hn : ∃ n, ¬ omega p n ∣ P n) (hw : Interpolates p a P w) :
-    w.1 ≠ 0 ∧ w.2 ≠ 0 ∧ w.1.order ≤ w.2.order + 1 ∧ w.2.order ≤ w.1.order + 1 := by
-  obtain ⟨v, ⟨hv, hv'⟩, _⟩ := primitive_signed ha ha' h he.primitive hn
-  have e : w = -v :=
-    (interpolant ha h).unique hw (interpolates_iff.mpr (by simpa using hv))
-  simpa [e, PowerSeries.order_neg] using hv'
-
-theorem interpolant_sharp (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0) :
-    ∃ P w, Queue p a P ∧ FE p 1 P ∧ (¬ omega p 0 ∣ P 0) ∧ Interpolates p a P w ∧
-      w.1.order = 1 ∧ w.2.order = 0 := by
-  obtain ⟨Q, v, hq, he, hn, hv, hf, hg⟩ := optimal ha ha'
-  refine ⟨Q, -v, hq, ?_, hn, interpolates_iff.mpr (by simpa using hv), ?_⟩
-  · intro n z hz
-    have e := eval_rev hz.pow_eq_one (Q (n + 1))
-    rw [he] at e
-    have ho : value z 1 = 1 := (evaluate z (root_small hz.pow_eq_one)).map_one
-    rw [ho, one_mul, e]
-  · simp [PowerSeries.order_neg, hf, hg]
-
-theorem interpolant_trace_zero {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧} (h : Queue p 0 P)
-    (hn : ∃ k, ¬ omega p (1 + 2 * k) ∣ P (1 + 2 * k))
-    (hm : ∃ k, ¬ omega p (0 + 2 * k) ∣ P (0 + 2 * k))
-    (hw : Interpolates p 0 P w) : w.1 ≠ 0 ∧ w.2 ≠ 0 := by
-  obtain ⟨v, ⟨hv, hv'⟩, _⟩ := trace_zero h hn hm
-  have e : w = -v :=
-    (interpolant (dvd_zero _) h).unique hw (interpolates_iff.mpr (by simpa using hv))
-  simpa [e] using hv'
 
 end PadicInterpolant
 
@@ -1440,12 +1156,6 @@ lemma obstruction_one (q a x y : R) :
     v11, v12, v21, v22, first]
   ring
 
-lemma obstruction_two (q a x y : R) :
-    (obstruction q a x y).e = 72 * ell q a * first q a x y := by
-  simp only [obstruction, wedge, sq, sub_eq_add_neg, jAdd, jMul, jNeg, con_def,
-    v11, v12, v21, v22, first]
-  ring
-
 lemma obstruction_three (q a x y : R) :
     (obstruction q a x y).h =
       144 * (kappa q a * first q a x y + q * (q ^ 2 - 1) * y * last q a x y) := by
@@ -1503,7 +1213,6 @@ lemma RankTwo.bound {K : Type*} [CommRing K] [IsDomain K]
     linear_combination ι (coeff (r + j) g) * he₀ - ι (coeff r g) * he₁
   · apply mul_ne_zero hB hk
     linear_combination ι (coeff r f) * he₁ - ι (coeff (r + j) f) * he₀
-
 
 section GeneralDomainCubic
 
@@ -1643,82 +1352,6 @@ section PadicCubic
 
 variable {p : ℕ} [Fact p.Prime] {a : ℤ_[p]}
 
-lemma clear_proj (ha : (p : ℤ_[p]) ∣ a) (f : J ℤ_[p] → ℤ_[p])
-    (hf : ∀ x : J ℤ_[p], ∀ d : ℤ_[p], con d ∣ x → d ∣ f x)
-    (v : ℕ → J ℤ_[p] × J ℤ_[p])
-    (hv : ∀ n, proj f (v (n + 1)) = base (p : ℤ_[p]) a (proj f (v n)))
-    (hd : ∀ n, Both (con ((p : ℤ_[p]) ^ n)) (v n)) (n : ℕ) :
-    f (v n).1 = 0 ∧ f (v n).2 = 0 := by
-  have he : ∀ k, proj f (v k) = 0 := by
-    intro k
-    induction k with
-    | zero =>
-      exact recover (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero) ha (separated p)
-        (fun i ↦ proj f (v i)) hv
-        (fun i ↦ ⟨hf _ _ (hd i).1, hf _ _ (hd i).2⟩)
-    | succ k ih => simp [hv, ih, base]
-  exact ⟨congrArg Prod.fst (he n), congrArg Prod.snd (he n)⟩
-
-lemma recover_four (ha : (p : ℤ_[p]) ∣ a) (v : ℕ → J ℤ_[p] × J ℤ_[p])
-    (hv : ∀ n, v (n + 1) = base (factor (p : ℤ_[p]) ((p : ℤ_[p]) ^ n)) (con a) (v n))
-    (hd : ∀ n, Both (con ((p : ℤ_[p]) ^ n)) (v n)) : v 0 = 0 := by
-  have hb := clear_proj ha J.b (fun x q h ↦ (con_dvd q x h).1) v (by
-    intro n; rw [hv]
-    simp only [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, factor]) hd
-  have hd' := clear_proj ha J.d (fun x q h ↦ (con_dvd q x h).2.1) v (by
-    intro n; rw [hv]
-    simp [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, factor, (hb n).2]) hd
-  have he := clear_proj ha J.e (fun x q h ↦ (con_dvd q x h).2.2.1) v (by
-    intro n; rw [hv]
-    simp [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, factor, (hb n).2, (hd' n).2]) hd
-  have hh := clear_proj ha J.h (fun x q h ↦ (con_dvd q x h).2.2.2) v (by
-    intro n; rw [hv]
-    simp [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, factor, (hb n).2, (hd' n).2,
-      (he n).2]) hd
-  exact Prod.ext (J.ext (hb 0).1 (hd' 0).1 (he 0).1 (hh 0).1)
-    (J.ext (hb 0).2 (hd' 0).2 (he 0).2 (hh 0).2)
-
-theorem transfer {u : ℤ_[p]⟦X⟧} {w z : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (ha : (p : ℤ_[p]) ∣ a) (hw : Match p a u w z) :
-    mix (p : ℤ_[p]) a 1 (take w.1, take w.2)
-      (take (u * rev z.1), take (u * rev z.2)) = 0 := by
-  let v n := mix (p : ℤ_[p]) a ((p : ℤ_[p]) ^ n) (left p a w n) (right p a u z n)
-  have h := recover_four ha v (by
-    intro n; simp only [v, pow_succ, left_step, right_step, mix_step])
-    (fun n ↦ mix_dvd _ _ _ _ _ (match_dvd hw n))
-  simpa only [v, pow_zero, left, right, walk] using h
-
-lemma transfer_wedge {u : ℤ_[p]⟦X⟧} {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (ha : (p : ℤ_[p]) ∣ a) (hw : System p a u w)
-    (hv : vals w ≠ 0) (x y : ℤ_[p]) (h : X ^ 4 ∣ C x * w.2 - C y * w.1) :
-    obstruction (p : ℤ_[p]) a x y = 0 := by
-  have hm := transfer ha (show Match p a u w w from hw)
-  have hr := take_four h
-  rw [map_sub, map_mul, map_mul, take_C, take_C] at hr
-  have hh : X ^ 4 ∣ rev (C x * w.2 - C y * w.1) := by
-    apply dvd_trans _ (map_dvd rev h)
-    rw [map_pow, revX, mul_pow]
-    exact dvd_mul_right _ _
-  have hs := take_four (dvd_mul_of_dvd_right hh u)
-  rw [map_sub, map_mul rev, map_mul rev, revC, revC, mul_sub,
-    mul_left_comm u, mul_left_comm u, map_sub, map_mul take (C x), map_mul take (C y),
-    take_C, take_C] at hs
-  have ho := wedge_id (con x) (con y) (con (scale (p : ℤ_[p]) a))
-    (take w.1) (take w.2) (take (u * rev w.1)) (take (u * rev w.2))
-    (v11 (p : ℤ_[p]) a 1) (v12 (p : ℤ_[p]) a 1)
-    (v21 (p : ℤ_[p]) a 1) (v22 (p : ℤ_[p]) a 1)
-    (congrArg Prod.fst hm) (congrArg Prod.snd hm) hr hs
-  have hu := (system_jet (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
-    ha (separated p) hw hv).1
-  by_cases hb : constantCoeff w.1 = 0
-  · refine J.cancel ?_ ho.2
-    change constantCoeff (u * rev w.2) ≠ 0
-    rw [map_mul, hu, one_mul, (rev_low _).1]
-    exact fun he ↦ hv (Prod.ext hb he)
-  · refine J.cancel ?_ ho.1
-    change constantCoeff (u * rev w.1) ≠ 0
-    rwa [map_mul, hu, one_mul, (rev_low _).1]
-
 lemma defect_ne (ha : (p : ℤ_[p]) ∣ a) : defect (p : ℤ_[p]) a ≠ 0 := by
   intro h
   have he := defect_dvd ha
@@ -1743,207 +1376,6 @@ lemma constants (ha : (p : ℤ_[p]) ∣ a) :
   refine ⟨?_, ?_, ?_⟩ <;> intro h <;> have he := congrArg PadicInt.toZMod h <;>
     simp [ell, gap, er] at he
 
-lemma no_line (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0) (x y : ℤ_[p])
-    (h : obstruction (p : ℤ_[p]) a x y = 0) : x = 0 ∧ y = 0 := by
-  have hp : (p : ℤ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  have h₁ := congrArg J.d h
-  rw [obstruction_one] at h₁
-  have hh : first (p : ℤ_[p]) a x y = 0 :=
-    (mul_eq_zero.mp h₁).resolve_left (mul_ne_zero (by norm_num) (constants ha).1)
-  suffices hy : y = 0 by
-    rw [hy] at hh
-    simp [first, ha'] at hh
-    exact ⟨hh, hy⟩
-  by_contra hy
-  have h₃ := congrArg J.h h
-  rw [obstruction_three, hh, mul_zero, zero_add] at h₃
-  have hl : last (p : ℤ_[p]) a x y = 0 := by
-    exact (mul_eq_zero.mp ((mul_eq_zero.mp h₃).resolve_left (by norm_num))).resolve_left
-      (mul_ne_zero (mul_ne_zero hp (constants ha).2.2) hy)
-  have hk := first_last (p : ℤ_[p]) a x y
-  rw [hh, hl, mul_zero, mul_zero, zero_sub, neg_eq_zero] at hk
-  exact mul_ne_zero (mul_ne_zero (mul_ne_zero ha' hp) (pow_ne_zero 2 hy)) (defect_ne ha) hk
-
-lemma sep_four {u : ℤ_[p]⟦X⟧} {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0)
-    (h : System p a u w) (hv : vals w ≠ 0) (x y : ℤ_[p])
-    (hd : X ^ 4 ∣ C x * w.2 - C y * w.1) : x = 0 ∧ y = 0 :=
-  no_line ha ha' x y (transfer_wedge ha h hv x y hd)
-
-lemma sep_rank {u : ℤ_[p]⟦X⟧} {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0)
-    (h : System p a u w) (hv : vals w ≠ 0) :
-    ∃ j : ℕ, j ≤ 3 ∧
-    constantCoeff w.1 * coeff j w.2 ≠ constantCoeff w.2 * coeff j w.1 := by
-  by_contra! hh
-  apply hv
-  have he : X ^ 4 ∣ C (constantCoeff w.1) * w.2 - C (constantCoeff w.2) * w.1 := by
-    apply X_pow_dvd_iff.mpr
-    intro i hi
-    rw [map_sub, coeff_C_mul, coeff_C_mul, hh i (by omega), sub_self]
-  have e := sep_four ha ha' h hv _ _ he
-  exact Prod.ext e.1 e.2
-
-theorem four {u : ℤ_[p]⟦X⟧} {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0)
-    (h : System p a u w) (hn : w.1 ≠ 0 ∨ w.2 ≠ 0) : ∃ r, RankTwo w r := by
-  obtain ⟨f, g⟩ := w
-  have hp : (p : ℤ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  obtain ⟨r, b, c, rfl, rfl, hv, hs⟩ := strip hp h hn
-  obtain ⟨j, hj, he⟩ := sep_rank ha ha' hs hv
-  refine ⟨r, ?_, j, hj, ?_⟩
-  · intro i hi
-    exact ⟨X_pow_dvd_iff.mp (dvd_mul_right _ _) i hi, X_pow_dvd_iff.mp (dvd_mul_right _ _) i hi⟩
-  · have hc (x : ℤ_[p]⟦X⟧) : coeff r (X ^ r * x) = constantCoeff x := by
-      simpa using coeff_X_pow_mul x r 0
-    dsimp only
-    rw [add_comm r j, hc, hc, coeff_X_pow_mul, coeff_X_pow_mul]
-    exact he
-
-theorem rank_two {P : ℕ → ℤ_[p]⟦X⟧} {u : ℤ_[p]⟦X⟧} {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0) (h : Queue p a P)
-    (he : FE p u P) (hn : ∃ n, ¬ omega p n ∣ P n) (hw : Interpolates p a P w) :
-    ∃ r, RankTwo w r := by
-  have hl := (primitive_iff_lifts ha h _).mp (interpolates_iff.mp hw)
-  have hs := lift_system (u := u) hl (fun i ↦ ((h.transform u).propagate he.primitive i).1)
-  have hh : System p a u w := by
-    intro n
-    have ht := hs n
-    simp only [Reciprocal, walk_neg, Prod.snd_neg, map_neg, mul_neg,
-      ← neg_sub'] at ht
-    simpa [Reciprocal] using (dvd_neg.mpr ht)
-  exact four ha ha' hh (Or.inl (interpolant_nonzero ha ha' h he hn hw).1)
-
-lemma eigen (ha : (p : ℤ_[p]) ∣ a) : ∃ y, first (p : ℤ_[p]) a 1 y = 0 := by
-  let b := 1 - (p : ℤ_[p]) ^ 2 - a ^ 2
-  have hb : ‖b‖ = 1 := by
-    apply PadicInt.isUnit_iff.mp
-    by_contra h
-    have hd := (PadicInt.norm_lt_one_iff_dvd _).mp (PadicInt.not_isUnit_iff.mp h)
-    have hp : (p : ℤ_[p]) ∣ 1 := by
-      convert dvd_add (dvd_add hd (dvd_pow_self (p : ℤ_[p]) (by decide : 2 ≠ 0)))
-        (dvd_trans ha (dvd_pow_self a (by decide : 2 ≠ 0))) using 1
-      unfold b; ring
-    exact (show ¬ IsUnit (p : ℤ_[p]) from PadicInt.p_nonunit) (isUnit_of_dvd_one hp)
-  let F : Polynomial ℤ_[p] := Polynomial.C a + Polynomial.C b * Polynomial.X +
-    Polynomial.C (a * (p : ℤ_[p]) ^ 2) * Polynomial.X ^ 2
-  have h₀ : ‖F.aeval (0 : ℤ_[p])‖ < ‖F.derivative.aeval (0 : ℤ_[p])‖ ^ 2 := by
-    simpa [F, Polynomial.derivative_mul, hb] using (PadicInt.norm_lt_one_iff_dvd a).mpr ha
-  obtain ⟨y, hy, _⟩ := hensels_lemma h₀
-  exact ⟨y, by simpa [F, first, b] using hy⟩
-
-lemma cubic_order {f : ℤ_[p]⟦X⟧} {s : ℤ_[p]} (hs : s ≠ 0)
-    (h₀ : (con s * take f).b = 0) (h₁ : (con s * take f).d = 0)
-    (h₂ : (con s * take f).e = 0) (hn : con s * take f ≠ 0) :
-    f.order = 3 := by
-  have hc : constantCoeff f = 0 := by
-    simpa [con_def, take_def, aug, jMul, hs] using h₀
-  have hd : coeff 1 f = 0 := by
-    simp [con_def, take_def, aug, jMul, hs] at h₁; exact h₁
-  have he : coeff 2 f = 0 := by
-    simp [con_def, take_def, aug, jMul, hs, hd] at h₂; exact h₂
-  have hh : coeff 3 f ≠ 0 := by
-    intro h; apply hn
-    simp [take_def, aug, hc, hd, he, h, jZero, jMul]
-  have h3 : f.order = (↑(3 : ℕ) : ℕ∞) := by
-    apply order_eq_nat.mpr
-    refine ⟨hh, ?_⟩
-    intro i hi
-    have : i = 0 ∨ i = 1 ∨ i = 2 := by omega
-    rcases this with rfl | rfl | rfl
-    · rwa [coeff_zero_eq_constantCoeff_apply]
-    · exact hd
-    · exact he
-  exact h3
-
-lemma symmetric_jet {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧} (ha : (p : ℤ_[p]) ∣ a) (y : ℤ_[p])
-    (hw : Match p a 1 (w - (C 1, C y)) (C 1, C y)) :
-    con (scale (p : ℤ_[p]) a) * take (w.2 - C y * w.1) = obstruction (p : ℤ_[p]) a 1 y := by
-  have hr := transfer ha hw
-  simp only [Prod.fst_sub, Prod.snd_sub, one_mul, revC, map_sub, take_C, map_one] at hr
-  have he₁ := congrArg Prod.fst hr
-  have he₂ := congrArg Prod.snd hr
-  simp only [mix, Prod.fst_zero, Prod.snd_zero] at he₁ he₂
-  rw [map_sub, map_mul, take_C]
-  simp only [obstruction, wedge, map_one]
-  linear_combination he₂ - con y * he₁
-
-lemma optimal_order {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧} (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0)
-    (y : ℤ_[p]) (hy : first (p : ℤ_[p]) a 1 y = 0)
-    (hw : Match p a 1 (w - (C 1, C y)) (C 1, C y)) :
-    (w.2 - C y * w.1).order = 3 := by
-  have hs : scale (p : ℤ_[p]) a ≠ 0 := mul_ne_zero (constants ha).2.1 (constants ha).1
-  apply cubic_order hs
-  · rw [symmetric_jet ha y hw]
-    simp [obstruction, wedge, con_def, jMul, jAdd, sub_eq_add_neg, jNeg, v11, v12, v21, v22]
-  · rw [symmetric_jet ha y hw, obstruction_one, hy, mul_zero]
-  · rw [symmetric_jet ha y hw, obstruction_two, hy, mul_zero]
-  · rw [symmetric_jet ha y hw]
-    exact fun h ↦ one_ne_zero (no_line ha ha' 1 y h).1
-
-/-- Sharpness of the cubic order bound `r + 3` on reciprocal queues for every prime `p` and
-every nonzero `a ∈ p ℤ_[p]`. -/
-theorem sharp (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0) :
-    ∃ (Q : ℕ → ℤ_[p]⟦X⟧) (v : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧) (y : ℤ_[p]),
-      Queue p a Q ∧ FE p 1 Q ∧ (¬ omega p 1 ∣ Q 1) ∧ Interpolates p a Q v ∧
-      v.1.order = 0 ∧ (v.2 - C y * v.1).order = 3 := by
-  obtain ⟨y, hy⟩ := eigen ha
-  let b : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧ := (C 1, C y)
-  let S (n : ℕ) := (walk p a b n).2
-  let Q (n : ℕ) := S n - (-1) * rev (S n)
-  have hq : Queue p a Q := (show Queue p a S from walk_queue _).transform (-1)
-  obtain ⟨v, hv⟩ := lift_exists hq
-  have he : constantCoeff (Q 1) = 2 := by
-    rw [← one_add_one_eq_two]
-    simp [Q, S, b, walk]
-  have hn : ¬ omega p 1 ∣ Q 1 := by
-    intro hh
-    have h := omega_const hh
-    rw [he] at h
-    norm_num at h
-  have hm : Match p a 1 (v - b) b := by
-    intro n
-    have h := hv n
-    rw [omega_geom] at h
-    apply dvd_trans (dvd_mul_left _ _) at h
-    rw [walk_sub, Prod.snd_sub, one_mul]
-    convert h using 1
-    unfold Q S; ring
-  refine ⟨Q, -v, y, hq, ?_, hn, interpolates_iff.mpr (by simpa using hv.primitive), ?_, ?_⟩
-  · intro n z hz
-    have hr (k : ℕ) : rev (Q k) = Q k := by simp [Q, rev_twice, add_comm]
-    have e := eval_rev hz.pow_eq_one (Q (n + 1))
-    rw [hr] at e
-    have ho : value z 1 = 1 := (evaluate z (root_small hz.pow_eq_one)).map_one
-    rw [ho, one_mul, e]
-  · rw [Prod.fst_neg, order_neg]
-    by_contra hz
-    have hh := omega_const (hv 1)
-    rw [map_sub, he] at hh
-    have eg : constantCoeff v.1 = 2 := sub_eq_zero.mp hh
-    rw [order_ne_zero_iff_constCoeff_eq_zero.mp hz] at eg
-    norm_num at eg
-  · rw [Prod.fst_neg, Prod.snd_neg, mul_neg,
-      show -v.2 - -(C y * v.1) = -(v.2 - C y * v.1) by ring, order_neg]
-    exact optimal_order ha ha' y hy hm
-
-/-- **Uniform `ℂ_[p]`-Linear Independence and `r + 3` Order Bound**:
-for every prime `p`, every nonzero `a ∈ p ℤ_[p]`, and every nonzero reciprocal queue `P`, its
-unique signed interpolant `w = (L^♯, L^♭)` satisfies `ord_X(A L^♯ + B L^♭) ≤ r + 3` for all
-`(A, B) ∈ ℂ_[p]² \ {(0, 0)}`. -/
-theorem independent {P : ℕ → ℤ_[p]⟦X⟧} {u : ℤ_[p]⟦X⟧} {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0) (h : Queue p a P)
-    (he : FE p u P) (hn : ∃ n, ¬ omega p n ∣ P n) (hw : Interpolates p a P w) :
-    ∃ r, RankTwo w r ∧ ∀ A B : ℂ_[p], (A ≠ 0 ∨ B ≠ 0) →
-      (C A * PowerSeries.map (includeZ p) w.1 +
-       C B * PowerSeries.map (includeZ p) w.2).order ≤ ↑(r + 3) := by
-  obtain ⟨r, hr⟩ := rank_two ha ha' h he hn hw
-  have hi : Function.Injective (includeZ p) := by
-    intro x y he
-    have hh := (algebraMap ℚ_[p] ℂ_[p]).injective he
-    exact Subtype.ext hh
-  exact ⟨r, hr, RankTwo.bound (includeZ p) hi hr⟩
-
 end PadicCubic
 
 end SignedReciprocity.Cubic
@@ -1958,264 +1390,6 @@ open PowerSeries SignedReciprocity
 private lemma zmod3_unit_add_sq_ne_zero :
     ∀ u v : ZMod 3, IsUnit u → IsUnit v → u ^ 2 + v ^ 2 ≠ 0 := by
   decide
-
-lemma padicInt_add_sq_eq_zero_of_two_or_three {p : ℕ} [Fact p.Prime]
-    (hp23 : p = 2 ∨ p = 3) {x y : ℤ_[p]} (hxy : x ^ 2 + y ^ 2 = 0) :
-    x = 0 ∧ y = 0 := by
-  by_cases hx : x = 0
-  · subst hx
-    simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, zero_add,
-      sq_eq_zero_iff] at hxy
-    exact ⟨rfl, hxy⟩
-  · by_cases hy : y = 0
-    · subst hy
-      simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow, add_zero,
-        sq_eq_zero_iff] at hxy
-      exact ⟨hxy, rfl⟩
-    · exfalso
-      let ux : ℤ_[p]ˣ := x.unitCoeff hx
-      let uy : ℤ_[p]ˣ := y.unitCoeff hy
-      let kx : ℕ := x.valuation
-      let ky : ℕ := y.valuation
-      have hxk : x = (ux : ℤ_[p]) * (p : ℤ_[p]) ^ kx := PadicInt.unitCoeff_spec hx
-      have hyk : y = (uy : ℤ_[p]) * (p : ℤ_[p]) ^ ky := PadicInt.unitCoeff_spec hy
-      have hp_ne : (p : ℤ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-      have hval_eq : kx = ky := by
-        rcases lt_trichotomy kx ky with hlt | heq | hgt
-        · exfalso
-          obtain ⟨d, hd⟩ : ∃ d : ℕ, ky = kx + (d + 1) := ⟨ky - kx - 1, by omega⟩
-          have hpk_ne : ((p : ℤ_[p]) ^ kx) ^ 2 ≠ 0 := pow_ne_zero 2 (pow_ne_zero kx hp_ne)
-          have hrel : (ux : ℤ_[p]) ^ 2 +
-              (p : ℤ_[p]) * ((p : ℤ_[p]) ^ (2 * d + 1) * (uy : ℤ_[p]) ^ 2) = 0 := by
-            apply mul_left_cancel₀ hpk_ne
-            calc ((p : ℤ_[p]) ^ kx) ^ 2 *
-                  ((ux : ℤ_[p]) ^ 2 + (p : ℤ_[p]) * ((p : ℤ_[p]) ^ (2 * d + 1) * (uy : ℤ_[p]) ^ 2))
-                = ((ux : ℤ_[p]) * (p : ℤ_[p]) ^ kx) ^ 2 +
-                    ((uy : ℤ_[p]) * (p : ℤ_[p]) ^ (kx + (d + 1))) ^ 2 := by ring
-              _ = x ^ 2 + y ^ 2 := by rw [← hd, ← hxk, ← hyk]
-              _ = 0 := hxy
-              _ = ((p : ℤ_[p]) ^ kx) ^ 2 * 0 := (mul_zero _).symm
-          let ψ : ℤ_[p] →+* ZMod p := PadicInt.toZMod
-          have hmod := congrArg ψ hrel
-          rw [map_add, map_pow, map_mul, map_natCast, ZMod.natCast_self, zero_mul, add_zero,
-            map_zero] at hmod
-          exact (ux.isUnit.map ψ).ne_zero (sq_eq_zero_iff.mp hmod)
-        · exact heq
-        · exfalso
-          obtain ⟨d, hd⟩ : ∃ d : ℕ, kx = ky + (d + 1) := ⟨kx - ky - 1, by omega⟩
-          have hpk_ne : ((p : ℤ_[p]) ^ ky) ^ 2 ≠ 0 := pow_ne_zero 2 (pow_ne_zero ky hp_ne)
-          have hrel : (p : ℤ_[p]) * ((p : ℤ_[p]) ^ (2 * d + 1) * (ux : ℤ_[p]) ^ 2) +
-              (uy : ℤ_[p]) ^ 2 = 0 := by
-            apply mul_left_cancel₀ hpk_ne
-            calc ((p : ℤ_[p]) ^ ky) ^ 2 *
-                  ((p : ℤ_[p]) * ((p : ℤ_[p]) ^ (2 * d + 1) * (ux : ℤ_[p]) ^ 2) + (uy : ℤ_[p]) ^ 2)
-                = ((ux : ℤ_[p]) * (p : ℤ_[p]) ^ (ky + (d + 1))) ^ 2 +
-                    ((uy : ℤ_[p]) * (p : ℤ_[p]) ^ ky) ^ 2 := by ring
-              _ = x ^ 2 + y ^ 2 := by rw [← hd, ← hxk, ← hyk]
-              _ = 0 := hxy
-              _ = ((p : ℤ_[p]) ^ ky) ^ 2 * 0 := (mul_zero _).symm
-          let ψ : ℤ_[p] →+* ZMod p := PadicInt.toZMod
-          have hmod := congrArg ψ hrel
-          rw [map_add, map_pow, map_mul, map_natCast, ZMod.natCast_self, zero_mul, zero_add,
-            map_zero] at hmod
-          exact (uy.isUnit.map ψ).ne_zero (sq_eq_zero_iff.mp hmod)
-      have hpk_ne : ((p : ℤ_[p]) ^ kx) ^ 2 ≠ 0 := pow_ne_zero 2 (pow_ne_zero kx hp_ne)
-      have hunit_sq : (ux : ℤ_[p]) ^ 2 + (uy : ℤ_[p]) ^ 2 = 0 := by
-        apply mul_left_cancel₀ hpk_ne
-        calc ((p : ℤ_[p]) ^ kx) ^ 2 * ((ux : ℤ_[p]) ^ 2 + (uy : ℤ_[p]) ^ 2)
-            = ((ux : ℤ_[p]) * (p : ℤ_[p]) ^ kx) ^ 2 +
-                ((uy : ℤ_[p]) * (p : ℤ_[p]) ^ kx) ^ 2 := by ring
-          _ = ((ux : ℤ_[p]) * (p : ℤ_[p]) ^ kx) ^ 2 +
-                ((uy : ℤ_[p]) * (p : ℤ_[p]) ^ ky) ^ 2 := by rw [hval_eq]
-          _ = x ^ 2 + y ^ 2 := by rw [← hxk, ← hyk]
-          _ = 0 := hxy
-          _ = ((p : ℤ_[p]) ^ kx) ^ 2 * 0 := (mul_zero _).symm
-      rcases hp23 with rfl | rfl
-      · let φ : ℤ_[2] →+* ZMod (2 ^ 2) := PadicInt.toZModPow 2
-        have hxu : IsUnit (φ (ux : ℤ_[2])) := ux.isUnit.map φ
-        have hyu : IsUnit (φ (uy : ℤ_[2])) := uy.isUnit.map φ
-        have hmod := congrArg φ hunit_sq
-        rw [map_add, map_pow, map_pow, map_zero] at hmod
-        exact (by decide : ∀ u v : ZMod (2 ^ 2), IsUnit u → IsUnit v → u ^ 2 + v ^ 2 ≠ 0)
-          _ _ hxu hyu hmod
-      · let φ : ℤ_[3] →+* ZMod 3 := PadicInt.toZMod
-        have hxu : IsUnit (φ (ux : ℤ_[3])) := ux.isUnit.map φ
-        have hyu : IsUnit (φ (uy : ℤ_[3])) := uy.isUnit.map φ
-        have hmod := congrArg φ hunit_sq
-        rw [map_add, map_pow, map_pow, map_zero] at hmod
-        exact zmod3_unit_add_sq_ne_zero _ _ hxu hyu hmod
-
-lemma padicInt_sq_add_p_sq_mul_sq_ne_zero {p : ℕ} [Fact p.Prime]
-    (hp23 : p = 2 ∨ p = 3) {b₁ b₂ : ℤ_[p]} (hb : b₁ ≠ 0 ∨ b₂ ≠ 0) :
-    b₁ ^ 2 + (p : ℤ_[p]) ^ 2 * b₂ ^ 2 ≠ 0 := by
-  intro h0
-  have hsum : b₁ ^ 2 + ((p : ℤ_[p]) * b₂) ^ 2 = 0 := by
-    calc b₁ ^ 2 + ((p : ℤ_[p]) * b₂) ^ 2 = b₁ ^ 2 + (p : ℤ_[p]) ^ 2 * b₂ ^ 2 := by ring
-      _ = 0 := h0
-  obtain ⟨hb₁0, hpb₂0⟩ := padicInt_add_sq_eq_zero_of_two_or_three hp23 hsum
-  have hp_ne : (p : ℤ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  have hb₂0 : b₂ = 0 := (mul_eq_zero.mp hpb₂0).resolve_left hp_ne
-  exact hb.elim (fun h ↦ h hb₁0) (fun h ↦ h hb₂0)
-
-lemma mixed_jet_first_coeff_ne_zero {p : ℕ} [Fact p.Prime] (hp23 : p = 2 ∨ p = 3)
-    {a dw dz : ℤ_[p]} (ha' : a ≠ 0)
-    {b₁ b₂ c₁ c₂ : ℤ_[p]⟦X⟧}
-    (hb : vals (b₁, b₂) ≠ 0) (hc : vals (c₁, c₂) ≠ 0)
-    (hjb : jet (p : ℤ_[p]) a dw 1 (b₁, b₂) = 0)
-    (hjc : jet (p : ℤ_[p]) a dz 1 (c₁, c₂) = 0) :
-    constantCoeff (b₁ * c₂ + b₂ * c₁) ≠ 0 ∨ coeff 1 (b₁ * c₂ + b₂ * c₁) ≠ 0 := by
-  by_cases h0 : constantCoeff (b₁ * c₂ + b₂ * c₁) ≠ 0
-  · exact Or.inl h0
-  · right
-    have h0_eq : constantCoeff b₁ * constantCoeff c₂ +
-        constantCoeff b₂ * constantCoeff c₁ = 0 := by
-      have := not_ne_iff.mp h0
-      simpa only [map_add, map_mul] using this
-    have hjb1 := congrArg Prod.fst hjb
-    have hjb2 := congrArg Prod.snd hjb
-    have hjc1 := congrArg Prod.fst hjc
-    have hjc2 := congrArg Prod.snd hjc
-    simp only [jet, Prod.fst_zero, Prod.snd_zero] at hjb1 hjb2 hjc1 hjc2
-    let D := gap (p : ℤ_[p]) a
-    let b₁₀ := constantCoeff b₁
-    let b₂₀ := constantCoeff b₂
-    let c₁₀ := constantCoeff c₁
-    let c₂₀ := constantCoeff c₂
-    let g₁ := coeff 1 (b₁ * c₂ + b₂ * c₁)
-    have hg₁_expand : g₁ =
-        coeff 1 b₁ * c₂₀ + b₁₀ * coeff 1 c₂ + coeff 1 b₂ * c₁₀ + b₂₀ * coeff 1 c₁ := by
-      dsimp [g₁, b₁₀, b₂₀, c₁₀, c₂₀]
-      rw [map_add, coeff_one_mul, coeff_one_mul]
-      ring
-    have hcomb : 4 * D * g₁ = 4 * a * (b₁₀ * c₁₀ - (p : ℤ_[p]) ^ 2 * b₂₀ * c₂₀) := by
-      rw [hg₁_expand]
-      dsimp [D, b₁₀, b₂₀, c₁₀, c₂₀]
-      linear_combination
-        c₂₀ * hjb1 + b₁₀ * hjc2 + c₁₀ * hjb2 + b₂₀ * hjc1 +
-          (2 * gap (p : ℤ_[p]) a * (dw + dz) -
-            2 * (a ^ 2 - (p : ℤ_[p]) ^ 2 - 2 * (p : ℤ_[p]) - 1)) * h0_eq
-    have hb_or : b₁₀ ≠ 0 ∨ b₂₀ ≠ 0 := by
-      by_contra! hboth
-      exact hb (Prod.ext hboth.1 hboth.2)
-    have hc_or : c₁₀ ≠ 0 ∨ c₂₀ ≠ 0 := by
-      by_contra! hboth
-      exact hc (Prod.ext hboth.1 hboth.2)
-    have hnorm_b : b₁₀ ^ 2 + (p : ℤ_[p]) ^ 2 * b₂₀ ^ 2 ≠ 0 :=
-      padicInt_sq_add_p_sq_mul_sq_ne_zero hp23 hb_or
-    have hquad_ne : b₁₀ * c₁₀ - (p : ℤ_[p]) ^ 2 * b₂₀ * c₂₀ ≠ 0 := by
-      intro hq0
-      rcases hc_or with hc1 | hc2
-      · have hid1 : b₁₀ * (b₁₀ * c₁₀ - (p : ℤ_[p]) ^ 2 * b₂₀ * c₂₀) +
-            (p : ℤ_[p]) ^ 2 * b₂₀ * (b₁₀ * c₂₀ + b₂₀ * c₁₀) =
-              c₁₀ * (b₁₀ ^ 2 + (p : ℤ_[p]) ^ 2 * b₂₀ ^ 2) := by ring
-        change b₁₀ * c₂₀ + b₂₀ * c₁₀ = 0 at h0_eq
-        rw [hq0, h0_eq, mul_zero, mul_zero, add_zero] at hid1
-        exact mul_ne_zero hc1 hnorm_b hid1.symm
-      · have hid2 : -b₂₀ * (b₁₀ * c₁₀ - (p : ℤ_[p]) ^ 2 * b₂₀ * c₂₀) +
-            b₁₀ * (b₁₀ * c₂₀ + b₂₀ * c₁₀) =
-              c₂₀ * (b₁₀ ^ 2 + (p : ℤ_[p]) ^ 2 * b₂₀ ^ 2) := by ring
-        change b₁₀ * c₂₀ + b₂₀ * c₁₀ = 0 at h0_eq
-        rw [hq0, h0_eq, mul_zero, mul_zero, add_zero] at hid2
-        exact mul_ne_zero hc2 hnorm_b hid2.symm
-    have h4a_ne : 4 * a * (b₁₀ * c₁₀ - (p : ℤ_[p]) ^ 2 * b₂₀ * c₂₀) ≠ 0 :=
-      mul_ne_zero (mul_ne_zero (by norm_num) ha') hquad_ne
-    intro hg₁0
-    change g₁ = 0 at hg₁0
-    rw [hg₁0, mul_zero] at hcomb
-    exact h4a_ne hcomb.symm
-
-/-- **Two-Row Mixed-Sign Determinant Theorem on Reciprocal Systems (`p ∈ {2, 3}`, `0 ≠ a ∈ p ℤ_[p]`)**:
-for any two nonzero reciprocal rows `w = (w₁, w₂)` and `z = (z₁, z₂)` over `ℤ_[p]⟦X⟧` (allowing
-distinct multipliers `u_w, u_z`), `w₁ * z₂ + w₂ * z₁ ≠ 0` and its vanishing order lies in
-`{r + s, r + s + 1}` where `r, s` are the minimum row orders of `w, z`. -/
-theorem system_mixed_sign_det_nonzero {p : ℕ} [Fact p.Prime] (hp23 : p = 2 ∨ p = 3)
-    {a : ℤ_[p]} (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0)
-    {uw uz : ℤ_[p]⟦X⟧} {w z : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (hw_sys : System p a uw w) (hz_sys : System p a uz z)
-    (hw_ne : w.1 ≠ 0 ∨ w.2 ≠ 0) (hz_ne : z.1 ≠ 0 ∨ z.2 ≠ 0) :
-    w.1 * z.2 + w.2 * z.1 ≠ 0 ∧
-      ∃ r s : ℕ,
-        (∀ i < r, coeff i w.1 = 0 ∧ coeff i w.2 = 0) ∧
-        (coeff r w.1 ≠ 0 ∨ coeff r w.2 ≠ 0) ∧
-        (∀ j < s, coeff j z.1 = 0 ∧ coeff j z.2 = 0) ∧
-        (coeff s z.1 ≠ 0 ∨ coeff s z.2 ≠ 0) ∧
-        ((r + s : ℕ) : ℕ∞) ≤ (w.1 * z.2 + w.2 * z.1).order ∧
-        (w.1 * z.2 + w.2 * z.1).order ≤ ((r + s + 1 : ℕ) : ℕ∞) := by
-  have hp_ne : (p : ℤ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
-  obtain ⟨r, b₁, b₂, hw1, hw2, hvb, hsb⟩ := strip hp_ne hw_sys hw_ne
-  obtain ⟨s, c₁, c₂, hz1, hz2, hvc, hsc⟩ := strip hp_ne hz_sys hz_ne
-  have hjb := (system_jet hp_ne ha (separated p) hsb hvb).2
-  have hjc := (system_jet hp_ne ha (separated p) hsc hvc).2
-  have hg_start := mixed_jet_first_coeff_ne_zero hp23 ha' hvb hvc hjb hjc
-  have hg_start' : coeff 0 (b₁ * c₂ + b₂ * c₁) ≠ 0 ∨ coeff 1 (b₁ * c₂ + b₂ * c₁) ≠ 0 := by
-    rwa [coeff_zero_eq_constantCoeff_apply]
-  obtain ⟨hg_ne, hg_ord⟩ := order_bound hg_start'
-  have hdet_eq : w.1 * z.2 + w.2 * z.1 = X ^ (r + s) * (b₁ * c₂ + b₂ * c₁) := by
-    rw [hw1, hw2, hz1, hz2, pow_add]; ring
-  have hXrs_ne : (X : ℤ_[p]⟦X⟧) ^ (r + s) ≠ 0 := pow_ne_zero _ PowerSeries.X_ne_zero
-  refine ⟨by rw [hdet_eq]; exact mul_ne_zero hXrs_ne hg_ne, r, s, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · intro i hi
-    rw [hw1, hw2]
-    exact ⟨X_pow_dvd_iff.mp (dvd_mul_right _ _) i hi,
-      X_pow_dvd_iff.mp (dvd_mul_right _ _) i hi⟩
-  · rw [hw1, hw2]
-    have hc1 : coeff r (X ^ r * b₁) = constantCoeff b₁ := by simpa using coeff_X_pow_mul b₁ r 0
-    have hc2 : coeff r (X ^ r * b₂) = constantCoeff b₂ := by simpa using coeff_X_pow_mul b₂ r 0
-    rw [hc1, hc2]
-    by_contra! hboth
-    exact hvb (Prod.ext hboth.1 hboth.2)
-  · intro j hj
-    rw [hz1, hz2]
-    exact ⟨X_pow_dvd_iff.mp (dvd_mul_right _ _) j hj,
-      X_pow_dvd_iff.mp (dvd_mul_right _ _) j hj⟩
-  · rw [hz1, hz2]
-    have hc1 : coeff s (X ^ s * c₁) = constantCoeff c₁ := by simpa using coeff_X_pow_mul c₁ s 0
-    have hc2 : coeff s (X ^ s * c₂) = constantCoeff c₂ := by simpa using coeff_X_pow_mul c₂ s 0
-    rw [hc1, hc2]
-    by_contra! hboth
-    exact hvc (Prod.ext hboth.1 hboth.2)
-  · rw [hdet_eq, order_mul, order_X_pow]
-    exact le_self_add
-  · rw [hdet_eq, order_mul, order_X_pow]
-    simpa [Nat.cast_add] using add_le_add_left hg_ord ((r + s : ℕ) : ℕ∞)
-
-/-- **Two-Row Mixed-Sign Determinant Theorem for Signed Queue Interpolants**:
-at `p ∈ {2, 3}` with `0 ≠ a ∈ p ℤ_[p]`, the unique signed interpolants `W = (W^♯, W^♭)` and
-`Z = (Z^♯, Z^♭)` of any two nonzero reciprocal queues `P_W, P_Z` satisfy
-`W^♯ Z^♭ + W^♭ Z^♯ ≠ 0` with exact vanishing order in `{r + s, r + s + 1}`. -/
-theorem interpolant_mixed_sign_det_nonzero {p : ℕ} [Fact p.Prime] (hp23 : p = 2 ∨ p = 3)
-    {a : ℤ_[p]} (ha : (p : ℤ_[p]) ∣ a) (ha' : a ≠ 0)
-    {PW PZ : ℕ → ℤ_[p]⟦X⟧} {uw uz : ℤ_[p]⟦X⟧}
-    {W Z : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (hQW : Queue p a PW) (hQZ : Queue p a PZ)
-    (hFEW : FE p uw PW) (hFEZ : FE p uz PZ)
-    (hnW : ∃ n, ¬ omega p n ∣ PW n) (hnZ : ∃ n, ¬ omega p n ∣ PZ n)
-    (hIW : Interpolates p a PW W) (hIZ : Interpolates p a PZ Z) :
-    W.1 * Z.2 + W.2 * Z.1 ≠ 0 ∧
-      ∃ r s : ℕ,
-        (∀ i < r, coeff i W.1 = 0 ∧ coeff i W.2 = 0) ∧
-        (coeff r W.1 ≠ 0 ∨ coeff r W.2 ≠ 0) ∧
-        (∀ j < s, coeff j Z.1 = 0 ∧ coeff j Z.2 = 0) ∧
-        (coeff s Z.1 ≠ 0 ∨ coeff s Z.2 ≠ 0) ∧
-        ((r + s : ℕ) : ℕ∞) ≤ (W.1 * Z.2 + W.2 * Z.1).order ∧
-        (W.1 * Z.2 + W.2 * Z.1).order ≤ ((r + s + 1 : ℕ) : ℕ∞) := by
-  have hsysW : System p a uw W := by
-    have hl := (primitive_iff_lifts ha hQW _).mp (interpolates_iff.mp hIW)
-    have hs := lift_system (u := uw) hl (fun i ↦ ((hQW.transform uw).propagate hFEW.primitive i).1)
-    intro n
-    have ht := hs n
-    simp only [Reciprocal, walk_neg, Prod.snd_neg, map_neg, mul_neg, ← neg_sub'] at ht
-    simpa [Reciprocal] using (dvd_neg.mpr ht)
-  have hsysZ : System p a uz Z := by
-    have hl := (primitive_iff_lifts ha hQZ _).mp (interpolates_iff.mp hIZ)
-    have hs := lift_system (u := uz) hl (fun i ↦ ((hQZ.transform uz).propagate hFEZ.primitive i).1)
-    intro n
-    have ht := hs n
-    simp only [Reciprocal, walk_neg, Prod.snd_neg, map_neg, mul_neg, ← neg_sub'] at ht
-    simpa [Reciprocal] using (dvd_neg.mpr ht)
-  exact system_mixed_sign_det_nonzero hp23 ha ha' hsysW hsysZ
-    (Or.inl (interpolant_nonzero ha ha' hQW hFEW hnW hIW).1)
-    (Or.inl (interpolant_nonzero ha ha' hQZ hFEZ hnZ hIZ).1)
 
 end SignedReciprocity.TwoRowMixedSign
 

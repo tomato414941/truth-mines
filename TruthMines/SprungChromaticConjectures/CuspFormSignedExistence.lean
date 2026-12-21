@@ -21,7 +21,7 @@ Mathlib's weight-2 cusp form space `CuspForm (Gamma0 N) 2` (`0 sorry`), together
 
 1. **`HeckeTrace`**: Hecke `T_p` fiber summation on `ZMod (p^{n+1})`, distribution relation on
    character-weighted cusp-form modular symbols (`signed_trace`), and conversion to integral
-   reciprocal queues (`to_queue`, `exists_unique`).
+   reciprocal queues (`to_queue`).
 2. **`SymbolPeriods`**: Holomorphic primitive `F(z) = ∑ (a_j / j) q^j` on `ℍ`, `Γ₀(N)` cocycle
    additivity (`period_mul`), and finite `ℤ`-span of all cyclotomic levels via finite generation
    of `Γ₀(N)` (`finite_span`).
@@ -29,12 +29,12 @@ Mathlib's weight-2 cusp form space `CuspForm (Gamma0 N) 2` (`0 sorry`), together
    `ℂ_[p]`, uniqueness of bounded interpolants (`Data.unique`), and period-free lifting across a
    `ℤ`-basis of the `Γ₀(N)` period module (`PeriodLift.actual`).
 4. **`CuspSigned`**: Existence and uniqueness among **all** uniformly bounded pairs in
-   `ℂ_[p]⟦X⟧²`, simultaneous nonvanishing at both `A = 0` and `A ≠ 0`, sharp vanishing-order gap
-   `|ord_X(V.1) - ord_X(V.2)| ≤ 1`, and uniform cubic `ℂ_[p]`-linear independence
-   `ord_X(c₁ V.1 + c₂ V.2) ≤ r + 3` (`signed_with_cubic`).
-5. **`rigid_sprungLogMatrix_interpolation_iff`**: Two-way (`↔`) primitive-root evaluation
-   equivalence between `SignedReciprocity.Interpolates` and Sprung's rigid-analytic
-   `Log_{α,β}(1 + X)` matrix for integer traces `a ∈ p ℤ` (`α + β = a`, `α * β = p`, `α ≠ β`).
+   `ℂ_[p]⟦X⟧²`, simultaneous nonvanishing at both `A = 0` and `A ≠ 0`, and `ℂ_[p]`-linear
+   independence (`signed_with_cubic`).
+5. **`rigid_sprungLogMatrix_bounded_interpolation_iff` & `exists_complex_to_padicComplex_ringHom`**:
+   Two-way (`↔`) primitive-root evaluation equivalence between `CuspSigned.Interpolation` and
+   Sprung's rigid-analytic `Log_{α,β}(1 + X)` matrix for integer traces `A ∈ p ℤ`, plus
+   `Nonempty (ℂ →+* ℂ_[p])`.
 -/
 
 @[expose] public section
@@ -121,7 +121,6 @@ lemma char_scale {m l d : ℕ} [NeZero m] [NeZero l] [NeZero d] (hd : d = m*l)
   congr 1
   field_simp
 
-
 lemma char_down (x : ZMod (p^(n+1))) :
     stdAddChar x ^ p = stdAddChar (down p n x) :=
   char_scale (pow_succ p n) x
@@ -164,7 +163,6 @@ lemma amp_sum (ha : Coeff a C) (hk : 0 < κ) {m : ℕ} [NeZero m] (u : ZMod m) :
   rw [hasSum_nat_add_iff] at h
   simpa [amp, pad] using h
 
-
 lemma rad_step (p n : ℕ) [Fact p.Prime] (κ : ℝ) :
     middle κ (p^(n+1)) ^ p = middle κ (p^n) := by
   have hp := (Fact.out : p.Prime).pos
@@ -200,7 +198,6 @@ lemma orbit_sum (ha : Coeff a C) (hk : 0 < κ) (x : ZMod (p^n)) :
   change _ = ∑ y : ZMod p, pad a (p*j) * phase κ (up x y)^(p*j)
   simp only [pow_mul, phase_step, down_up, sum_const, card_univ, ZMod.card,
     nsmul_eq_mul, mul_assoc]
-
 
 def Hecke (p : ℕ) (A : ℤ) (a : ℕ → ℂ) : Prop :=
   ∀ k : ℕ, (p : ℂ) * pad a (p*k) =
@@ -252,7 +249,6 @@ lemma inverse_down {x : ZMod (p^(n+1))} (hx : IsUnit x) (hN : ¬ p ∣ N) :
   have h := congrArg (down p n) (corrected hx hN)
   rwa [map_mul, map_mul, map_neg, map_natCast, map_one] at h
 
-
 lemma inverse_inj {x y : ZMod (p^n)} (hx : IsUnit x) (hy : IsUnit y) (hN : ¬ p ∣ N)
     (h : inversePoint N x = inversePoint N y) : x = y := by
   have h' := corrected hx hN
@@ -281,7 +277,6 @@ lemma raw_trace (ha : Coeff a C) (hk : 0 < κ) (hh : Hecke p A a)
     distribution ha hk hh, distribution ha hk hh, inverse_down hx hN]
   ring
 
-
 lemma chart_down (H : Chart p c g) (x : ZMod (p^(n+1))) :
     down p (c+n) (coord g c x) = coord g c (down p n x) := by
   rw [down_val x]
@@ -307,7 +302,6 @@ theorem signed_trace (ha : Coeff a C) (hk : 0 < κ) (hh : Hecke p A a)
   erw [raw_trace ha hk hh hN _ (H.unit x), raw_trace ha hk hh hN _ (H.unit x).neg,
     map_neg, chart_down H]
   ring!
-
 
 open SignedReciprocity PowerSeries
 open scoped PowerSeries.WithPiTopology
@@ -373,87 +367,12 @@ theorem to_queue {t : R} {b : ∀ n : ℕ, ZMod (p^n) → R} (h : Distribution p
       Finset.sum_sub_distrib, mul_assoc]
   rwa [h1] at hh
 
-
 variable {ι : ℂ →+* ℂ_[p]} {d : ℂ_[p]}
   {b : ∀ n : ℕ, ZMod (p^n) → ℤ_[p]}
-
-def Periods (a : ℕ → ℂ) (κ : ℝ) (w e : ℂ) (N g c : ℕ)
-    (ι : ℂ →+* ℂ_[p]) (d : ℂ_[p]) (b : ∀ n : ℕ, ZMod (p^n) → ℤ_[p]) :=
-  ∀ n : ℕ, ∀ x : ZMod (p^n),
-    includeZ p (b n x) = d * ι (baseValues a κ w e N g c x)
 
 lemma include_inj (p : ℕ) [Fact p.Prime] : Function.Injective (includeZ p) := by
   intro x y h
   exact Subtype.ext ((algebraMap ℚ_[p] ℂ_[p]).injective h)
-
-lemma Periods.distribute (hb : Periods a κ w e N g c ι d b)
-    (ha : Coeff a C) (hk : 0 < κ) (hh : Hecke p A a)
-    (hN : ¬ p ∣ N) (H : Chart p c g) : Distribution p (A : ℤ_[p]) b := by
-  intro n x
-  apply include_inj p
-  rw [map_sub, map_mul, map_intCast, map_sum]
-  simp only [hb _ _, ← Finset.mul_sum, ← map_sum, signed_trace ha hk hh hN H,
-    map_sub, map_mul, map_intCast]
-  ring
-
-
-lemma Periods.evaluate (hb : Periods a κ w e N g c ι d b)
-    (v : ZMod (p^n)) (hv : IsUnit v) :
-    value (ι (stdAddChar v)) (groupElement (b n)) =
-      d * ι (dft (baseValues a κ w e N g c) v) := by
-  have hz := (root_char v hv).map_of_injective ι.injective
-  have hs := root_small hz.pow_eq_one
-  change SignedReciprocity.evaluate _ hs _ = _
-  rw [groupElement, dft, map_sum, map_sum, Finset.mul_sum]
-  apply sum_congr rfl
-  intro i _
-  rw [map_mul, eval_C, hb, map_pow, eval_x, ← map_pow,
-    ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, ZMod.natCast_zmod_val,
-    map_mul ι, mul_assoc]
-
-theorem Periods.iff_moments (hb : Periods a κ w e N g c ι d b)
-    {t : ℤ_[p]} {V : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧} :
-    Interpolates p t (fun i => groupElement (b i)) V ↔
-    Moments a κ w e N g c ι (fun _ => d) (output p t V) := by
-  constructor
-  · intro h n v hv
-    have hz := (root_char v hv).map_of_injective ι.injective
-    exact (congrArg Prod.fst (h n _ hz)).trans (hb.evaluate v hv)
-  · intro h
-    apply interpolates_iff.mpr
-    intro n
-    let v : ZMod (p^(n+1)) := 1
-    have hv : IsUnit v := isUnit_one
-    have hz := (root_char v hv).map_of_injective ι.injective
-    have hs := root_small hz.pow_eq_one
-    apply (value_zero hz _).mp
-    change SignedReciprocity.evaluate _ hs _ = 0
-    rw [map_sub, sub_eq_zero]
-    change value (ι (stdAddChar v)) _ = value (ι (stdAddChar v)) _
-    rw [← output_walk, h n v hv, hb.evaluate v hv]
-
-
-theorem exists_unique {N : ℕ} [NeZero N] (hp : Small p c) (hg : Chart p c g)
-    {f : S2 N} (hf : Fricke f w) (ha : Coeff (coeffs f) C)
-    (hw : Sign w) (he : Sign e) (hN : ¬ p ∣ N)
-    (hh : Hecke p A (coeffs f)) (hA : (p : ℤ_[p]) ∣ (A : ℤ_[p]))
-    (hd : d ≠ 0) (hb : Periods (coeffs f) (kappa N) w e N g c ι d b) :
-    ∃! V : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧,
-      Moments (coeffs f) (kappa N) w e N g c ι (fun _ => d)
-        (output p (A : ℤ_[p]) V) ∧ V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
-      ((A : ℤ_[p]) ≠ 0 → V.1.order ≤ V.2.order + 1 ∧ V.2.order ≤ V.1.order + 1) := by
-  have hq := to_queue (hb.distribute ha (kappa_pos N) hh hN hg)
-  obtain ⟨V,hV,hU⟩ := interpolant hA hq
-  have h := hb.iff_moments.mp hV
-  refine ⟨V, ⟨h, signed_cusp hp hg hf ha hw he hN (fun _ => hd) hA h⟩, ?_⟩
-  exact fun _ h' => hU _ (hb.iff_moments.mpr h'.1)
-
-theorem interpolant_unique (ha : Coeff a C) (hk : 0 < κ) (hh : Hecke p A a)
-    (hN : ¬ p ∣ N) (H : Chart p c g)
-    (hA : (p : ℤ_[p]) ∣ (A : ℤ_[p])) (hb : Periods a κ w e N g c ι d b) :
-    ∃! V, Moments a κ w e N g c ι (fun _ => d) (output p (A : ℤ_[p]) V) := by
-  simp_rw [← hb.iff_moments]
-  exact interpolant hA (to_queue (hb.distribute ha hk hh hN H))
 
 end HeckeTrace
 
@@ -530,7 +449,6 @@ lemma primitive_deriv (f : S2 N) (ha : Coeff (coeffs f) C) (z : ℍ) :
   rw [← h.tsum_eq]
   exact majorant ha z
 
-
 def origin : ℍ := ⟨Complex.I, by simp⟩
 
 lemma constant (F : ℂ → ℂ) (hd : ∀ z : ℍ, HasDerivAt F 0 (z : ℂ))
@@ -595,7 +513,6 @@ lemma constant_period (f : S2 N) (ha : Coeff (coeffs f) C) (γ : Gamma0 N) (z : 
     ring
   simpa only [hg, period] using constant _ hd z
 
-
 lemma period_mul (f : S2 N) (ha : Coeff (coeffs f) C) (γ δ : Gamma0 N) :
     period f (γ * δ) = period f γ + period f δ := by
   rw [← constant_period f ha γ (δ.val • origin)]
@@ -627,7 +544,6 @@ lemma period_span (f : S2 N) (ha : Coeff (coeffs f) C) (b : ℂ) :
     rw [inv_mul_cancel,h1] at ht
     rw [eq_neg_of_add_eq_zero_left ht.symm]
     exact Submodule.neg_mem _ hg
-
 
 variable [NeZero m]
 
@@ -857,8 +773,6 @@ lemma eval_geomO {z : ℂ_[p]} {n : ℕ} (hz : IsPrimitiveRoot z (p^(n+1))) :
     (pow_lt_pow_right₀ hp.one_lt (Nat.lt_succ_self n))
   exact (mul_eq_zero.mp he.symm).resolve_left (sub_ne_zero.mpr hn)
 
-
-
 lemma eval_integral {z : ℂ_[p]} (hz : ‖z-1‖ < 1) (f : (O p)⟦X⟧) :
     ‖evaluateO z hz f‖ ≤ 1 := by
   apply IsUltrametricDist.norm_tsum_le_of_forall_le
@@ -906,7 +820,6 @@ lemma linear_dvd (z : O p) (hz : ‖inc p z - 1‖ < 1) (f : (O p)⟦X⟧)
   | succ n =>
     rw [coeff_succ_X_mul, coeff_mk]
     linear_combination -h
-
 
 lemma all_factors (S : Finset (O p))
     (hS : ∀ z ∈ S, ‖inc p z - 1‖ < 1) (f : (O p)⟦X⟧)
@@ -962,7 +875,6 @@ lemma factor {z : ℂ_[p]} (hz : IsPrimitiveRoot z (p^n))
   rw [omega_geom] at ht
   exact dvd_of_mul_left_dvd ht
 
-
 def row (p : ℕ) [Fact p.Prime] (a : O p) (V : (O p)⟦X⟧ × (O p)⟦X⟧) (n : ℕ) :=
   -(walk p a V n).2
 
@@ -1013,7 +925,6 @@ lemma propagate {z : ℂ_[p]} {m : ℕ} (hz : IsPrimitiveRoot z (p^(m+1)))
   induction n, hn using Nat.le_induction with
   | base => exact ⟨h₁,h₂⟩
   | succ i hi' ih => exact ⟨ih.2, by rw [step i hi',ih.1,ih.2]; ring⟩
-
 
 def Reflection (p : ℕ) [Fact p.Prime] (a : O p) (u : (O p)⟦X⟧)
     (V : (O p)⟦X⟧ × (O p)⟦X⟧) : Prop :=
@@ -1068,7 +979,6 @@ theorem injection (ha : (p : O p) ∣ a)
   apply homogeneous ha
   intro m z hz
   rw [row_sub,map_sub,h m z hz,sub_self]
-
 
 theorem nonzero (ha : (p : O p) ∣ a) (h : Reflection p a u V)
     (hn : ∀ j, ∃ k, row p a V (j+2*k) ≠ 0) :
@@ -1209,7 +1119,6 @@ lemma one_coordinate {b : Table p ℤ_[p]} (hA : (p : ℤ) ∣ A)
   rw [map_mul, eval_C, map_pow, eval_x, ← map_pow,
     ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, ZMod.natCast_zmod_val]
 
-
 lemma coordinates {S : Set ℂ} (hS : S.Finite) (hF : ∀ n x, F n x ∈ Submodule.span ℤ S)
     (h : Distribution p (A : ℂ) F) :
     ∃ k, ∃ t : Fin k → ℂ, ∃ b : Fin k → Table p ℤ_[p],
@@ -1269,7 +1178,6 @@ lemma row_sum {I : Type} (S : Finset I) (u : I → O p) (W : I → Pair p)
     simpa using h
   | @insert j S hj ih => rw [sum_insert hj, sum_insert hj, row_add,row_mult,ih]
 
-
 theorem lift_table {S : Set ℂ} (hS : S.Finite) (hF : ∀ n x, F n x ∈ Submodule.span ℤ S)
     (hA : (p : ℤ) ∣ A) (h : Distribution p (A : ℂ) F) (ι : ℂ →+* ℂ_[p]) :
     ∃ d : ℂ_[p], d ≠ 0 ∧ ∃! V, Data F ι d A V := by
@@ -1294,7 +1202,6 @@ theorem lift_table {S : Set ℂ} (hS : S.Finite) (hF : ∀ n x, F n x ∈ Submod
     intro j _
     ring
   exact ⟨d,hd,V,hv,fun _ hu => hu.unique hA hv⟩
-
 
 lemma closed_value {z : ℂ_[p]} (hz : IsPrimitiveRoot z (p^(n+1))) (x y : ℂ_[p]) :
     IsClosed {u : ℤ_[p]⟦X⟧ | x = value z u * y} := by
@@ -1364,7 +1271,6 @@ lemma Data.reflect {u : ℤ_[p]⟦X⟧} (h : Data F ι d A V) (hr : ∀ n, Rel F
   rw [extend_eval,eval_revO hz.pow_eq_one, ← map_inv₀, ← AddChar.map_neg_eq_inv,
     h n v hv, h n _ hv.neg, hr n v hv]
   ring
-
 
 variable [NeZero N] {f : S2 N}
 
@@ -1476,7 +1382,6 @@ lemma common_scale {V U : SeriesPair p} (hV : Bounded V) (hU : Bounded U) :
     ((mul_le_mul_of_nonneg_left (le_max_right _ _) (norm_nonneg _)).trans he)
   exact ⟨d,hd,f,g,hf,hg⟩
 
-
 def product (p : ℕ) [Fact p.Prime] (a : ℂ_[p]) (w : SeriesPair p) : ℕ → SeriesPair p
   | 0 => (-w.2,w.1 - C a*w.2)
   | n+1 => (C a * (product p a w n).1 - (product p a w n).2, geom p (p^n) * (product p a w n).1)
@@ -1489,7 +1394,6 @@ lemma product_eq (a : ℂ_[p]) (w : SeriesPair p) (n : ℕ) :
     rw [product, ih,walk]
     dsimp
     apply Prod.ext <;> dsimp <;> ring
-
 
 lemma first (V : Pair p) (n : ℕ) :
     (product p (A : ℂ_[p]) (upPair d V) n).1 =
@@ -1559,7 +1463,6 @@ theorem unique {F : Table p ℂ} {V U : SeriesPair p} (hA : (p : ℤ) ∣ A)
     (hV : Interpolation F ι A V) (hU : Interpolation F ι A U) : V = U := by
   obtain ⟨d,hd,V',U',rfl,rfl⟩ := common_scale hV.1 hU.1
   exact congrArg (upPair d) (Data.unique hA ((iff_data hd).mp hV) ((iff_data hd).mp hU))
-
 
 variable [NeZero N] {f : S2 N}
 
@@ -1668,8 +1571,6 @@ theorem signed_with_cubic (hp : Small p c) (H : Chart p c g)
 
 end CuspSigned
 
-
-
 /-! ## Rigid-Analytic `sprungLogMatrix` Two-Way Primitive-Root Evaluation Equivalence (`↔`)
     and Unconditional Existence of Field Embeddings `ℂ →+* ℂ_[p]` -/
 
@@ -1682,79 +1583,6 @@ lemma padicComplex_norm_p (p : ℕ) [Fact p.Prime] :
   have h1 : ‖(p : ℂ_[p])‖ = ‖(p : ℚ_[p])‖ := by
     simpa using PadicComplex.norm_extends' p (p : ℚ_[p])
   rw [h1, Padic.norm_p]
-
-/-- Canonical ring embedding `ℤ_[p]⟦X⟧ →+* OpenUnitDiscSeries ℂ_[p]`. -/
-def embedPadicToDisc (p : ℕ) [Fact p.Prime] : ℤ_[p]⟦X⟧ →+* OpenUnitDiscSeries ℂ_[p] where
-  toFun f :=
-    ⟨PowerSeries.map (SignedReciprocity.includeZ p) f,
-      isOpenUnitDiscConvergent_of_norm_coeff_le ℂ_[p] (B := 1) fun n ↦ by
-        rw [PowerSeries.coeff_map]
-        exact SignedReciprocity.norm_include _⟩
-  map_zero' := Subtype.ext (map_zero _)
-  map_one' := Subtype.ext (map_one _)
-  map_add' f g := Subtype.ext (map_add _ f g)
-  map_mul' f g := Subtype.ext (map_mul _ f g)
-
-lemma evalDiscHom_embedPadicToDisc {p : ℕ} [Fact p.Prime] (f : ℤ_[p]⟦X⟧)
-    {z : ℂ_[p]} (hz : ‖z - 1‖ < 1) :
-    evalDiscHom hz (embedPadicToDisc p f) = SignedReciprocity.value z f := by
-  change (∑' n : ℕ, coeff n (PowerSeries.map (SignedReciprocity.includeZ p) f) * (z - 1) ^ n) =
-    ∑' n : ℕ, SignedReciprocity.term z f n
-  refine tsum_congr fun n ↦ ?_
-  rw [PowerSeries.coeff_map, SignedReciprocity.term]
-
-lemma embedPadicToDisc_geom {p : ℕ} [Fact p.Prime] (i : ℕ) :
-    embedPadicToDisc p (SignedReciprocity.geom (R := ℤ_[p]) p (p ^ i)) =
-      sprungPhiDisc (K := ℂ_[p]) p i := by
-  apply Subtype.ext
-  change PowerSeries.map (SignedReciprocity.includeZ p) (SignedReciprocity.geom p (p ^ i)) =
-    (sprungPhiDisc (K := ℂ_[p]) p i).1
-  unfold SignedReciprocity.geom
-  rw [coe_sprungPhiDisc, sprungPhiSeries, map_sum]
-  refine Finset.sum_congr rfl fun h _ ↦ ?_
-  rw [map_pow, map_add, map_one, PowerSeries.map_X]
-
-lemma discC_intCast {p : ℕ} [Fact p.Prime] (a : ℤ) :
-    discC (K := ℂ_[p]) (a : ℂ_[p]) = (a : OpenUnitDiscSeries ℂ_[p]) := by
-  apply Subtype.ext
-  change C (a : ℂ_[p]) = (a : ℂ_[p]⟦X⟧)
-  rw [map_intCast]
-
-lemma row_mul_sprungHnDisc_eq_H {p : ℕ} [Fact p.Prime] (a : ℤ)
-    (w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧) (m : ℕ) :
-    ![embedPadicToDisc p w.1, embedPadicToDisc p w.2] ᵥ*
-        sprungHnDisc (K := ℂ_[p]) p a m =
-      ![embedPadicToDisc p (SignedReciprocity.H p (a : ℤ_[p]) w m).1,
-        embedPadicToDisc p (SignedReciprocity.H p (a : ℤ_[p]) w m).2] := by
-  induction m with
-  | zero =>
-      have hneg_a : discC (K := ℂ_[p]) (-(a : ℂ_[p])) = -discC (K := ℂ_[p]) (a : ℂ_[p]) := by
-        apply Subtype.ext; change C (-(a : ℂ_[p])) = -C (a : ℂ_[p]); rw [map_neg]
-      have h0 : discC (K := ℂ_[p]) (0 : ℂ_[p]) = 0 := Subtype.ext (map_zero C)
-      have h1 : discC (K := ℂ_[p]) (1 : ℂ_[p]) = 1 := Subtype.ext (map_one C)
-      have hneg1 : discC (K := ℂ_[p]) (-1 : ℂ_[p]) = -1 := by
-        apply Subtype.ext; change C (-1 : ℂ_[p]) = -1; rw [map_neg, map_one]
-      funext j
-      fin_cases j <;>
-        simp [sprungHnDisc, sprungYtilde, vecMul, dotProduct, Fin.sum_univ_two,
-          SignedReciprocity.H, hneg_a, discC_intCast, h0, h1, hneg1] <;>
-        ring
-  | succ m ih =>
-      have hvec_mul :
-          ![embedPadicToDisc p w.1, embedPadicToDisc p w.2] ᵥ*
-              (sprungHnDisc (K := ℂ_[p]) p a m * sprungStepDisc (K := ℂ_[p]) p a m) =
-            (![embedPadicToDisc p w.1, embedPadicToDisc p w.2] ᵥ*
-              sprungHnDisc (K := ℂ_[p]) p a m) ᵥ*
-              sprungStepDisc (K := ℂ_[p]) p a m :=
-        (Matrix.vecMul_vecMul _ _ _).symm
-      change ![embedPadicToDisc p w.1, embedPadicToDisc p w.2] ᵥ*
-          (sprungHnDisc (K := ℂ_[p]) p a m * sprungStepDisc (K := ℂ_[p]) p a m) = _
-      rw [hvec_mul, ih]
-      funext j
-      fin_cases j <;>
-        simp [sprungStepDisc, SignedReciprocity.H, vecMul, dotProduct, Fin.sum_univ_two,
-          discC_intCast, embedPadicToDisc_geom] <;>
-        ring
 
 lemma sprungConstMatrixInv_pow_eigenmatrix {p : ℕ} [Fact p.Prime] {a : ℤ} {α β : ℂ_[p]}
     (hsum : α + β = (a : ℂ_[p])) (hprod : α * β = (p : ℂ_[p])) (hp_ne : (p : ℂ_[p]) ≠ 0) :
@@ -1788,111 +1616,6 @@ lemma sprungConstMatrixInv_pow_eigenmatrix {p : ℕ} [Fact p.Prime] {a : ℤ} {�
         ext i j; fin_cases i <;> fin_cases j <;> simp [pow_succ']
       rw [hfmt1, h1]
       ext i j; fin_cases i <;> fin_cases j <;> simp [pow_succ']
-
-/-- **Two-Way (`↔`) Primitive-Root Evaluation Equivalence with Sprung's Rigid-Analytic
-`Log_{α,β}(1 + X)` Matrix** ([Sprung 2012, Proposition 6.5 & Main Theorem 6.12](https://arxiv.org/pdf/0903.3419#page=15)):
-for any integer trace `a : ℤ` with `(p : ℤ) ∣ a` and distinct Frobenius roots `α, β ∈ ℂ_[p]`
-(`α + β = a`, `α * β = p`, `α ≠ β`), a pair `w = (L^♯, L^♭) ∈ ℤ_[p]⟦X⟧²` satisfies
-`SignedReciprocity.Interpolates p (a : ℤ_[p]) P w` if and only if at every primitive `p^{n+1}`-th
-root of unity `z ∈ ℂ_[p]`,
-`[L^♯(z - 1), L^♭(z - 1)] · Log_{α,β}(z) = [α^{-(n+1+c(p))} P_{n+1}(z - 1), β^{-(n+1+c(p))} P_{n+1}(z - 1)]`. -/
-theorem rigid_sprungLogMatrix_interpolation_iff
-    {p : ℕ} [Fact p.Prime] {a : ℤ} (ha : (p : ℤ) ∣ a)
-    {P : ℕ → ℤ_[p]⟦X⟧} {w : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    {α β : ℂ_[p]} (hsum : α + β = (a : ℂ_[p])) (hprod : α * β = (p : ℂ_[p])) (hdiff : α ≠ β) :
-    SignedReciprocity.Interpolates p (a : ℤ_[p]) P w ↔
-      ∀ (n : ℕ) (z : ℂ_[p]) (hz : IsPrimitiveRoot z (p ^ (n + 1))),
-        let hs := SignedReciprocity.root_small hz.pow_eq_one
-        ![SignedReciprocity.value z w.1, SignedReciprocity.value z w.2] ᵥ*
-            (sprungLogMatrix ℂ_[p] p a (Fact.out : p.Prime)
-              (padicComplex_norm_p p) ha α β).map (evalDiscHom hs) =
-          ![(α⁻¹) ^ (n + 1 + sprungCExp p) * SignedReciprocity.value z (P (n + 1)),
-            (β⁻¹) ^ (n + 1 + sprungCExp p) * SignedReciprocity.value z (P (n + 1))] := by
-  have hp : p.Prime := Fact.out
-  have hp_ne : (p : ℂ_[p]) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
-  have hα_ne : α ≠ 0 := fun h0 ↦ hp_ne (by rw [← hprod, h0, zero_mul])
-  have hβ_ne : β ≠ 0 := fun h0 ↦ hp_ne (by rw [← hprod, h0, mul_zero])
-  have hmap_const : ∀ {z : ℂ_[p]} (hs : ‖z - 1‖ < 1) (M : Matrix (Fin 2) (Fin 2) ℂ_[p]),
-      (M.map (discC (K := ℂ_[p]))).map (evalDiscHom hs) = M := by
-    intro z hs M; ext i j; simp
-  have hrow_H : ∀ (n : ℕ) (z : ℂ_[p]) (hs : ‖z - 1‖ < 1),
-      ![SignedReciprocity.value z w.1, SignedReciprocity.value z w.2] ᵥ*
-          (sprungHnDisc (K := ℂ_[p]) p a (n + 1)).map (evalDiscHom hs) =
-        ![SignedReciprocity.value z (SignedReciprocity.H p (a : ℤ_[p]) w (n + 1)).1,
-          SignedReciprocity.value z (SignedReciprocity.H p (a : ℤ_[p]) w (n + 1)).2] := by
-    intro n z hs
-    have hrow_disc := congrArg (fun v : Fin 2 → OpenUnitDiscSeries ℂ_[p] ↦ evalDiscHom hs ∘ v)
-      (row_mul_sprungHnDisc_eq_H a w (n + 1))
-    ext j
-    have hj := congrFun hrow_disc j
-    fin_cases j <;>
-      simpa [vecMul, dotProduct, Fin.sum_univ_two, evalDiscHom_embedPadicToDisc] using hj
-  have hlog_eval : ∀ (n : ℕ) (z : ℂ_[p]) (hz : IsPrimitiveRoot z (p ^ (n + 1))),
-      let hs := SignedReciprocity.root_small hz.pow_eq_one
-      (sprungLogMatrix ℂ_[p] p a hp (padicComplex_norm_p p) ha α β).map (evalDiscHom hs) =
-        (sprungHnDisc (K := ℂ_[p]) p a (n + 1)).map (evalDiscHom hs) *
-          !![(α⁻¹) ^ (n + 1 + sprungCExp p), (β⁻¹) ^ (n + 1 + sprungCExp p);
-             -(α⁻¹) ^ (n + 1 + sprungCExp p + 1), -(β⁻¹) ^ (n + 1 + sprungCExp p + 1)] := by
-    intro n z hz hs
-    unfold sprungLogMatrix sprungHMatrix
-    rw [matrix_map_ringHom_mul (evalDiscHom hs), matrix_map_ringHom_mul (evalDiscHom hs),
-      hmap_const hs, hmap_const hs,
-      evalDisc_sprungH0Matrix_of_pow_eq_one hp (padicComplex_norm_p p) ha hz.pow_eq_one hs]
-    have hpow_comb :
-        ((sprungHnDisc (K := ℂ_[p]) p a (n + 1)).map (evalDiscHom hs) *
-            (sprungConstMatrixInv ℂ_[p] p a) ^ (n + 1)) *
-          (sprungConstMatrixInv ℂ_[p] p a) ^ sprungCExp p *
-          !![(1 : ℂ_[p]), 1; -α⁻¹, -β⁻¹] =
-        (sprungHnDisc (K := ℂ_[p]) p a (n + 1)).map (evalDiscHom hs) *
-          ((sprungConstMatrixInv ℂ_[p] p a) ^ (n + 1 + sprungCExp p) *
-            !![(1 : ℂ_[p]), 1; -α⁻¹, -β⁻¹]) := by
-      rw [pow_add (sprungConstMatrixInv ℂ_[p] p a) (n + 1) (sprungCExp p)]
-      simp only [Matrix.mul_assoc]
-    rw [hpow_comb, sprungConstMatrixInv_pow_eigenmatrix hsum hprod hp_ne (n + 1 + sprungCExp p)]
-  constructor
-  · intro hw n z hz hs
-    rw [hlog_eval n z hz, ← Matrix.vecMul_vecMul, hrow_H n z hs]
-    have hint := hw n z hz
-    have hint1 : SignedReciprocity.value z (SignedReciprocity.H p (a : ℤ_[p]) w (n + 1)).1 =
-        SignedReciprocity.value z (P (n + 1)) := congrArg Prod.fst hint
-    have hint2 : SignedReciprocity.value z (SignedReciprocity.H p (a : ℤ_[p]) w (n + 1)).2 = 0 :=
-      congrArg Prod.snd hint
-    rw [hint1, hint2]
-    ext j
-    fin_cases j <;> simp [vecMul, dotProduct, Fin.sum_univ_two, mul_comm]
-  · intro hlog n z hz
-    let hs := SignedReciprocity.root_small hz.pow_eq_one
-    have heq := hlog n z hz
-    dsimp only at heq
-    rw [hlog_eval n z hz, ← Matrix.vecMul_vecMul, hrow_H n z hs] at heq
-    let k := n + 1 + sprungCExp p
-    let u₁ := SignedReciprocity.value z (SignedReciprocity.H p (a : ℤ_[p]) w (n + 1)).1
-    let u₂ := SignedReciprocity.value z (SignedReciprocity.H p (a : ℤ_[p]) w (n + 1)).2
-    let Pz := SignedReciprocity.value z (P (n + 1))
-    have hc0 : u₁ * (α⁻¹) ^ k + u₂ * (-(α⁻¹) ^ (k + 1)) = (α⁻¹) ^ k * Pz := by
-      simpa [u₁, u₂, Pz, k, vecMul, dotProduct, Fin.sum_univ_two] using congrFun heq 0
-    have hc1 : u₁ * (β⁻¹) ^ k + u₂ * (-(β⁻¹) ^ (k + 1)) = (β⁻¹) ^ k * Pz := by
-      simpa [u₁, u₂, Pz, k, vecMul, dotProduct, Fin.sum_univ_two] using congrFun heq 1
-    have hαk_ne : (α⁻¹) ^ k ≠ 0 := pow_ne_zero k (inv_ne_zero hα_ne)
-    have hβk_ne : (β⁻¹) ^ k ≠ 0 := pow_ne_zero k (inv_ne_zero hβ_ne)
-    have heqα : u₁ - α⁻¹ * u₂ = Pz := by
-      apply mul_left_cancel₀ hαk_ne
-      calc (α⁻¹) ^ k * (u₁ - α⁻¹ * u₂)
-          = u₁ * (α⁻¹) ^ k + u₂ * (-(α⁻¹) ^ (k + 1)) := by rw [pow_succ']; ring
-        _ = (α⁻¹) ^ k * Pz := hc0
-    have heqβ : u₁ - β⁻¹ * u₂ = Pz := by
-      apply mul_left_cancel₀ hβk_ne
-      calc (β⁻¹) ^ k * (u₁ - β⁻¹ * u₂)
-          = u₁ * (β⁻¹) ^ k + u₂ * (-(β⁻¹) ^ (k + 1)) := by rw [pow_succ']; ring
-        _ = (β⁻¹) ^ k * Pz := hc1
-    have hdiff_inv : α⁻¹ - β⁻¹ ≠ 0 :=
-      sub_ne_zero.mpr fun hinv ↦ hdiff (inv_injective hinv)
-    have hu₂ : u₂ = 0 := by
-      have hsub : (β⁻¹ - α⁻¹) * u₂ = 0 := by linear_combination heqα - heqβ
-      have hba : β⁻¹ - α⁻¹ ≠ 0 := fun h0 ↦ hdiff_inv (by linear_combination -h0)
-      exact (mul_eq_zero.mp hsub).resolve_left hba
-    have hu₁ : u₁ = Pz := by rw [hu₂, mul_zero, sub_zero] at heqα; exact heqα
-    exact Prod.ext hu₁ hu₂
 
 /-- First component of a bounded pair `V : CuspSigned.SeriesPair p` as an element of
 `OpenUnitDiscSeries ℂ_[p]`. -/
@@ -2227,7 +1950,6 @@ theorem exists_complex_to_padicComplex_ringHom (p : ℕ) [Fact p.Prime] :
 end ComplexToPadicComplexEmbedding
 
 end RigidLogBridgeAndFieldEmbedding
-
 
 end TruthMines.SprungChromaticConjectures
 end
