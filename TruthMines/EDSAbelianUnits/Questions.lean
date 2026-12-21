@@ -30,19 +30,6 @@ def AbelianUnitsEDSResetBound : Prop :=
     IsEDS ↥(transitionMonoid M) → HasAbelianTransitiveUnits M → M.IsSynchronizing →
       M.resetThreshold ≤ 2 * Fintype.card Q - 3
 
-/-- In a faithful, transitive Abelian permutation action,
-a permutation fixing one point is the identity. -/
-theorem abelian_transitive_fix_eq_one {G : Subgroup (Equiv.Perm Q)}
-    (hc : ∀ g h : G, g * h = h * g)
-    (ht : ∀ x y : Q, ∃ g : G, g.val x = y)
-    (g : G) {x : Q} (hg : g.val x = x) : g = 1 := by
-  apply Subtype.ext
-  ext y
-  obtain ⟨k,hk⟩ := ht x y
-  have e := congrArg (fun z : G => z.val x) (hc g k)
-  change g.val (k.val x) = k.val (g.val x) at e
-  simpa [hk,hg] using e
-
 theorem HasAbelianTransitiveUnits.stronglyConnected {M : Automaton Q α}
     (H : HasAbelianTransitiveUnits M) : M.IsStronglyConnected := by
   intro x y

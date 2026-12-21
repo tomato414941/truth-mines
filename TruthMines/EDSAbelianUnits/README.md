@@ -1,88 +1,83 @@
 # Linear reset bound for EDS automata with transitive Abelian units
 
-**Draft status.** The package defines the exact statement
-`AbelianUnitsEDSResetBound`. Lean now checks the congruence/debt
-induction once its direct geometric charge is supplied, the unit
-permutation action on block names, the abstract Abelian Cartesian
-amalgamation, the deletion-component return and floating source
-step, first loss of an active colour, and the factor-size budget.
-The remaining chart classification and direct geometric charge
-are author arguments, not yet an end-to-end kernel proof.
+## Result
 
-## Target
+[Main.lean](Main.lean) proves `abelian_units_reset_bound`. Let a
+complete synchronizing DFA on $n\ge1$ states have transition monoid in
+EDS. If the monoid contains a transitive Abelian subgroup of
+permutations, then the reset threshold is at most $2n-3$ for $n\ge2$,
+and zero if $n=1$. The alphabet size is unrestricted and the length
+counts only original letters.
 
-Let a complete synchronizing $n$-state DFA with arbitrary finite
-alphabet have transition monoid in EDS. Suppose the monoid contains a
-transitive Abelian subgroup of permutations. There is then a reset word
-of length at most $2n-3$ for $n\ge2$, and zero if $n=1$.
-In particular this includes every circular EDS DFA, even when its
-cycle is a word rather than a single letter. The bound counts only
-original letters. No matching lower bound for this subclass is claimed.
+[Circular.lean](Circular.lean) connects the standard circular
+hypothesis to this result: the full cycle may be an arbitrary word
+rather than a cycle letter. The bound is not asserted to be sharp
+within this subclass. The unrestricted strongly connected EDS linear
+upper bound remains open.
 
-This addresses the intersection of the strongly connected EDS regime
-in [Volkov, Item B3](https://arxiv.org/html/2508.15655v4#S2) and the
-classical circular/regular-group setting. It does not remove the
-logarithm for arbitrary strongly connected EDS automata.
+## Proof
 
-## Proof strategy and formalization
-
-1. Reuse the verified congruence induction in
-   [#960](https://github.com/tomato414941/truth-mines/pull/960). Starting
-   with debt $n-e$ for a stable equivalence, take a simple rational
-   head of its pair span. The EDS block action yields actual code
-   classes and one-coordinate Hamming components. The direct debt is
-   $q=r-c>0$ for $r$ codes in $c$ components; the two recursive
-   debts sum to $n-e-q$. The quotient inherits the unit hypothesis.
-2. On each component, use the Abelian chart stabilizer and the
-   linear transportation of chart differences. Aggregate blocks by
-   this action's orbits. The aggregate projections give Abelian
-   quotient groups. Connectedness generates the joint projection
-   by elements supported on single factors, so the component is the
-   Cartesian product of those factors. Transitivity makes the data
-   identical across components.
-3. On a factor with one block, adjacency is a clique. On a factor with
-   several blocks, compare the support of
-   $(L_b-I)(L_a v-v)=(L_a-I)(L_b v-v)$ for one-block edge gaps
-   $a,b$. The induced Abelian block action is regular. Taking a gap
-   moving a block forces all live gaps to be the same gap or its
-   inverse. Thus the factor is a chordless cycle of size (m_ige4)
-   with its block colours repeating; a clique has (m_ige2).
-4. Refine the return routing in #960 so a node records a connected
-   component after deleting one colour, not just a coordinate value.
-   Paths avoiding the unique feeder map to paths avoiding the watched
-   colour. The total active-node count is $c S$ with
-   (S=sum_i m_i). Take a freely located first letter dropping
-   some active output colour; one must exist, or every letter would
-   biject the active names and a reset could not have empty trace.
-   That first letter saves one return. A clique factor locks in one
-   cut, a cycle in two (cut to a path, then isolate an endpoint of
-   the actual image projection). Nested images preserve prior locks.
-   Let $D$ be the sum of these budgets, and (m=prod_i m_i).
-   Steer only once, after the prepends. The cost is at most
-   (c((D-1)S+1)le2q-1), since (2m-(D-1)Sge4). The latter
-   inequality holds at $m_i=2^{d_i}$ and is nondecreasing in each
-   $m_i$, where $d_i=1,2$ for clique and cycle.
-5. Add the disjoint costs using the same stable-equivalence induction.
-   From universal equivalence the total is at most $2n-3$.
-
-The remaining formal work is the one-orbit clique/cycle classification,
-its instantiation on the actual chart product, the count of deletion
-components and factor locking, and assembly of the direct charge.
+1. Reuse the stable-congruence induction of
+   [the strongly connected EDS log-linear bound](../EDSStrongLogLinear/README.md).
+   For state-equivalence debt $n-e$, take a simple rational head of the
+   span of differences. The EDS block action gives code classes and
+   connected coloured Hamming charts. If there are $r$ codes and $c$
+   charts, the direct charge is on $q=r-c>0$; the two recursive debts
+   sum to $n-e-q$. The quotient inherits the image of the Abelian unit
+   subgroup. [Debt.lean](Debt.lean) implements the induction with the
+   strict direct allowance $2q-1$, treating zero debt separately.
+2. Each chart stabilizer is transitive on its fibre. Aggregate the
+   coordinate names by its orbits. The quotient by each aggregate
+   stabilizer represents one projection, without assuming any action
+   on an aggregate is faithful. The one-name edge gaps generate the
+   joint image by axis elements, giving the full Cartesian product
+   [ChartProduct.lean](ChartProduct.lean). The nonconstant factors
+   are either one-colour cliques or cycles of size at least four.
+   The cycle classification compares the supports of the two
+   commuting edge-gap differences and shows that every live gap
+   is the same gap or its inverse on the factor
+   [ChartCycle.lean](ChartCycle.lean).
+3. A refined return node records a connected component after deleting
+   one colour, not merely a value of that colour. Paths avoid the
+   corresponding unique feeder when transported through the suffix.
+   In particular the next image lies in the selected component
+   **inside the actual old image**, not just in an ambient fibre
+   [Refined.lean](Refined.lean). The local count is at most $S$, the
+   sum of nonconstant factor sizes: in a clique the components are
+   points, and in a cycle a component is labelled by the next cut.
+   The other Cartesian factors remain connected, and translations
+   between charts give the global return-node bound $cS$
+   [TransportCount.lean](TransportCount.lean).
+4. Some original letter, acting from some chart, drops an active
+   colour of its output chart. Otherwise an active block trace
+   would survive every word, including a reset. This first letter
+   saves one refined return. Each clique locks in one cut; each
+   cycle locks in at most two, first to a proper projection and
+   then at a boundary of the actual projected image. Prepending
+   keeps the output images nested, so previous locks persist
+   [FactorLock.lean](FactorLock.lean).
+5. With $D$ the sum of factor lock budgets and $m$ the common chart
+   size, the cost is at most $c((D-1)S+1)$, including the first
+   letter and the final steer of length at most $c-1$.
+   [Budget.lean](Budget.lean) proves $2m-(D-1)S\ge4$ from each clique
+   having at least two vertices and each cycle at least four.
+   Thus the direct charge is at most $2c(m-1)-1=2q-1$. Summing
+   disjoint debts yields the claimed bound.
 
 ## Closest references
 
-- [Almeida and Steinberg, Corollary 4.3](https://www.cmup.pt/cmup/jalmeida/preprints/Almeida-Steinberg-Matrix_mortality_and_Cerny-Pin_conjecture.pdf)
-  bounds all EDS reset lengths by $n(n-1)/2$.
-- [Dubuc](https://www.numdam.org/item/ITA_1998__32_1-3_21_0/)
-  gives $(n-1)^2$ in the general circular class with a cycle letter,
-  without the EDS restriction.
-- [Wolf, Theorems 3–4](https://doi.org/10.5281/zenodo.24207620) gives the
-  exact bound for odd circular automata **without involutions**.
-  These hypotheses are different: an even full cycle has a power
-  swapping two states, and the current EDS theorem covers even
-  circular automata as well as noncyclic Abelian regular groups.
-  It does not claim to extend Wolf's result without EDS.
-- [#943](https://github.com/tomato414941/truth-mines/pull/943)
-  gives the distinct fixed-alphabet result; #960 gives the arbitrary
-  strongly connected (O(nlog n)) bound. Neither assumes a
-  permutational subgroup.
+- [Volkov, Item B3](https://arxiv.org/html/2508.15655v4#S2) distinguishes
+  strongly connected EDS automata. [Almeida and Steinberg,
+  Corollary 4.3](https://www.cmup.pt/cmup/jalmeida/preprints/Almeida-Steinberg-Matrix_mortality_and_Cerny-Pin_conjecture.pdf)
+  gives $n(n-1)/2$ for general EDS automata.
+- [Dubuc](https://www.numdam.org/item/ITA_1998__32_1-3_21_0/) gives
+  the quadratic bound $(n-1)^2$ for circular automata with a cycle
+  letter, without the EDS hypothesis.
+- [Wolf, Theorems 3–4, author version](https://doi.org/10.5281/zenodo.24207620)
+  ([concept DOI](https://doi.org/10.5281/zenodo.24207619)) gives an exact
+  bound for odd circular automata **without involutions**. A full
+  even cycle has a power swapping pairs of states. The EDS theorem
+  covers even circular automata and noncyclic Abelian regular
+  subgroups, and does not extend Wolf's result without EDS.
+- The [fixed-alphabet EDS rank bound](../EDSFixedAlphabet/README.md)
+  and the strong log-linear bound above have different scopes.
