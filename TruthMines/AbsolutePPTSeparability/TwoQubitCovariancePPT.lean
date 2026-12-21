@@ -93,8 +93,8 @@ private theorem normalizedPauli_trace_mul (a b : Fin 4) :
   rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul,
     Core.pauliMatrix_trace_mul]
   by_cases h : a = b
-  · simpa only [if_pos h, smul_eq_mul] using hs
-  · simp only [if_neg h, smul_zero]
+  · simpa only [ite_eq_left h, smul_eq_mul] using hs
+  · simp only [ite_eq_right h, smul_zero]
 
 theorem pauli3_isOrthonormalHermitianFamily : IsOrthonormalHermitianFamily pauli3 := by
   refine ⟨pauli3_isHermitian, fun a b => ?_⟩
