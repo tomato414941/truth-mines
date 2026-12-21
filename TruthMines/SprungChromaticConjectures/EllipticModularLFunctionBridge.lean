@@ -1494,19 +1494,14 @@ theorem elliptic_with_cubic (h : Matches W f) (hf : Fricke f w) (hw : Sign w) (h
       Interpolation F ι (apTrace W p) V ∧
       (∀ U, Interpolation F ι (apTrace W p) U → U = V) ∧
       V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
-      V.1.order ≤ V.2.order + 1 ∧ V.2.order ≤ V.1.order + 1 ∧
-      ∃ r : ℕ,
-        (∀ i < r, PowerSeries.coeff i V.1 = 0 ∧ PowerSeries.coeff i V.2 = 0) ∧
-        (PowerSeries.coeff r V.1 ≠ 0 ∨ PowerSeries.coeff r V.2 ≠ 0) ∧
-        ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
-          (C c₁ * V.1 + C c₂ * V.2).order ≤ ↑(r + 3) := by
+      ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
+        C c₁ * V.1 + C c₂ * V.2 ≠ 0 := by
   have hp : FrickeInterpolation.Small p (if p = 2 then 2 else 1) := by
     rcases nonzero_supersingular_trace_classification _ _ hss hn with h' | h' <;>
       simp [FrickeInterpolation.Small, h'.1]
   obtain ⟨V, hV, hU, h1, h2, h3⟩ := CuspSigned.signed_with_cubic hp (canonical hp) hf h.growth
     hw he hN (h.at_good hss.1) hss.2 ι
-  obtain ⟨ho1, ho2, hcub⟩ := h3 hn
-  exact ⟨V, hV, hU, h1, h2, ho1, ho2, hcub⟩
+  exact ⟨V, hV, hU, h1, h2, h3 hn⟩
 
 end EulerBounds
 
@@ -1564,15 +1559,9 @@ def symbols (W : WeierstrassCurve ℚ) (N : ℕ) (w : ℂ)
 
 variable [NeZero N] {f : S2 N} {w : ℂ}
 
-/-- **Period-Free Elliptic Chromatic Signed `p`-Adic `L`-Pair Theorem (Existence, Uniqueness Among
-All Bounded `ℂ_[p]`-Series Pairs, Two-Way `↔` Rigid-Analytic `Log_{α,β}` Equivalence, Simultaneous
-Nonvanishing, Sharp Order Gap `≤ 1`, and Uniform Cubic `ℂ_[p]`-Linear Independence `≤ r + 3`)**:
-under classical modularity alone (`∀ j ≠ 0, coeff j (qExpansion 1 f) = W.LFunction j` and
-`Fricke f w` on `f : CuspForm (Gamma0 N) 2`, `¬ p ∣ N`), every rational elliptic curve
-`W : WeierstrassCurve ℚ` (`[W.IsElliptic]`) with `HasGoodSupersingularReductionAt W p` and
-`apTrace W p ≠ 0` (`(p, apTrace W p) ∈ {(2, ±2), (3, ±3)}`) admits a unique bounded signed pair
-`V : ℂ_[p]⟦X⟧ × ℂ_[p]⟦X⟧` interpolating `symbols W N w η`, and `V` satisfies `V.1 ≠ 0`, `V.2 ≠ 0`,
-`|ord_X(V.1) - ord_X(V.2)| ≤ 1`, and `ord_X(c₁ V.1 + c₂ V.2) ≤ r + 3`. -/
+/-- Internal elliptic-curve bridge lemma connecting `W.LFunction` and a matching weight-2 Fricke
+cusp form `f : CuspForm (Gamma0 N) 2` (`¬ p ∣ N`) to `CuspSigned.signed_with_cubic` and
+`rigid_sprungLogMatrix_bounded_interpolation_iff`. -/
 theorem exceptional_with_cubic
     (hg : HasGoodSupersingularReductionAt W p) (hne : apTrace W p ≠ 0) (hN : ¬ p ∣ N)
     (hw : Sign w) (hf : Fricke f w)
@@ -1597,12 +1586,8 @@ theorem exceptional_with_cubic
                   (β⁻¹) ^ (m + 1 + sprungCExp p) *
                     ι (FrickeInterpolation.dft (symbols W N w η (m + 1)) v)])) ∧
       V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
-      V.1.order ≤ V.2.order + 1 ∧ V.2.order ≤ V.1.order + 1 ∧
-      ∃ r : ℕ,
-        (∀ i < r, PowerSeries.coeff i V.1 = 0 ∧ PowerSeries.coeff i V.2 = 0) ∧
-        (PowerSeries.coeff r V.1 ≠ 0 ∨ PowerSeries.coeff r V.2 ≠ 0) ∧
-        ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
-          (C c₁ * V.1 + C c₂ * V.2).order ≤ ↑(r + 3) := by
+      ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
+        C c₁ * V.1 + C c₂ * V.2 ≠ 0 := by
   refine ⟨tameDelta_eq_one_or_neg_one hg hne, ?_⟩
   have hm' : Matches W f := fun j hj => by rw [hm j hj, local_product W hj]
   have hF : fromCurve W = coeffs f := by
@@ -1613,54 +1598,16 @@ theorem exceptional_with_cubic
         (1 + p ^ (if p = 2 then 2 else 1)) (if p = 2 then 2 else 1) := by
     unfold symbols
     rw [hF]
-  obtain ⟨V, hV, hU, h1, h2, ho1, ho2, hcub⟩ :=
+  obtain ⟨V, hV, hU, h1, h2, hlin⟩ :=
     elliptic_with_cubic hm' hf hw (tame_sign η) hN hg hne ι
   rw [← hsym] at hV hU
-  refine ⟨V, hV, hU, ?_, h1, h2, ho1, ho2, hcub⟩
+  refine ⟨V, hV, hU, ?_, h1, h2, hlin⟩
   intro α β hsum hprod hdiff
   exact rigid_sprungLogMatrix_bounded_interpolation_iff hg.2 hsum hprod hdiff
 
 end WeierstrassSigned
 
 end WeierstrassSignedSection
-
-section ConcreteEllipticWitnesses
-
-open WeierstrassCurve IsDiscreteValuationRing IsLocalRing IsDedekindDomain.HeightOneSpectrum
-
-private lemma padicInt_isUnit_of_toZMod_ne_zero {p : ℕ} [Fact p.Prime] {x : ℤ_[p]}
-    (hx : PadicInt.toZMod x ≠ 0) : IsUnit x := by
-  by_contra hnu
-  obtain ⟨b, hb⟩ := (PadicInt.norm_lt_one_iff_dvd x).mp (PadicInt.not_isUnit_iff.mp hnu)
-  apply hx
-  rw [hb, map_mul, map_natCast, ZMod.natCast_self, zero_mul]
-
-private lemma padic_val_eq_one_of_isUnit {p : ℕ} [Fact p.Prime] {x : ℤ_[p]} (hx : IsUnit x) :
-    valuation ℚ_[p] (maximalIdeal ℤ_[p]) (algebraMap ℤ_[p] ℚ_[p] x) = 1 := by
-  have hle := valuation_le_one (K := ℚ_[p]) (maximalIdeal ℤ_[p]) x
-  have hnot_lt : ¬ valuation ℚ_[p] (maximalIdeal ℤ_[p]) (algebraMap ℤ_[p] ℚ_[p] x) < 1 := by
-    rw [valuation_lt_one_iff_mem]
-    exact IsLocalRing.notMem_maximalIdeal.mpr hx
-  exact le_antisymm hle (not_lt.mp hnot_lt)
-
-private lemma padicInt_norm_eq_one_of_isUnit {p : ℕ} [Fact p.Prime] {x : ℤ_[p]} (hx : IsUnit x) :
-    ‖(algebraMap ℤ_[p] ℚ_[p] x)‖ = 1 := by
-  rcases hx with ⟨u, rfl⟩
-  have h1 : ‖(u.val : ℤ_[p])‖ * ‖(u.inv : ℤ_[p])‖ = 1 := by
-    rw [← norm_mul, u.val_inv, norm_one]
-  have hle1 : ‖(u.val : ℤ_[p])‖ ≤ 1 := PadicInt.norm_le_one _
-  have hle2 : ‖(u.inv : ℤ_[p])‖ ≤ 1 := PadicInt.norm_le_one _
-  have hge1 : 1 ≤ ‖(u.val : ℤ_[p])‖ := by
-    by_contra! hlt
-    rcases eq_or_lt_of_le (norm_nonneg (u.inv : ℤ_[p])) with h0 | hpos
-    · rw [← h0, mul_zero] at h1
-      norm_num at h1
-    · have hlt_mul : ‖(u.val : ℤ_[p])‖ * ‖(u.inv : ℤ_[p])‖ < 1 * ‖(u.inv : ℤ_[p])‖ :=
-        mul_lt_mul_of_pos_right hlt hpos
-      linarith
-  exact le_antisymm hle1 hge1
-
-end ConcreteEllipticWitnesses
 
 end TruthMines.SprungChromaticConjectures
 end

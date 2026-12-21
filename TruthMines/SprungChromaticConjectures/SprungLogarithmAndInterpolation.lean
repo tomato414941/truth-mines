@@ -231,8 +231,7 @@ lemma discNorm_eq_zero_iff (f : OpenUnitDiscSeries K) {r : ℝ} (hr0 : 0 < r) (h
     simpa using norm_eq_zero.mp hnorm0
   · rintro rfl; exact discNorm_zero r
 
-/-! ## Section 2: Ultrametric Gauss's Lemma, Evaluation on `|z| < 1`, Linear Factor Division,
-    and Isometric Group-Like Inversion -/
+/-! ## Section 2: Ultrametric Gauss's Lemma and Evaluation on `|z| < 1` -/
 
 lemma discNorm_add_le (f g : OpenUnitDiscSeries K) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
     discNorm (f + g) r ≤ max (discNorm f r) (discNorm g r) := by
@@ -556,8 +555,7 @@ lemma sprungConstMatrix_mul_inv {p : ℕ} (hp : p ≠ 0) (a : ℤ) :
     simp [sprungConstMatrix, sprungConstMatrixInv, hpK]
 
 end SprungMatrices
-/-! ## Section 3: Primitive `p^n`-th Root Valuation, Convergence Lemma 4.4, Growth Lemma 4.8,
-    Interpolation Uniqueness Lemma 6.11, and Germ Shift Bridge -/
+/-! ## Section 3: Ultrametric Completeness, Convergence Lemma 4.4, and Root Stabilization -/
 
 section SprungRigidLogarithm
 
@@ -754,8 +752,7 @@ lemma tendsto_evalDisc_discLimit (F : ℕ → OpenUnitDiscSeries K)
 
 end DiscLimit
 
-/-! ### Sprung's Rigid-Analytic Logarithm Matrix `Log_{α,β}(1 + X)`, Convergence Lemma 4.4,
-    Growth Lemma 4.8, Interpolation Uniqueness Lemma 6.11, and Germ Shift Bridge -/
+/-! ### Sprung's Rigid-Analytic Logarithm Matrix `Log_{α,β}(1 + X)` and Convergence Lemma 4.4 -/
 
 /-- `(1 + X)^{p^k} - 1 ∈ OpenUnitDiscSeries K`. -/
 def discOmega (p k : ℕ) : OpenUnitDiscSeries K :=

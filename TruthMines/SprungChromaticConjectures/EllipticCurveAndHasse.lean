@@ -40,7 +40,7 @@ open scoped Classical
 namespace TruthMines.SprungChromaticConjectures
 
 
-/-! ## Section 6: Characteristic-Free Hasse Bound Over Arbitrary Finite Fields `𝔽_q` -/
+/-! ## Section 1: Characteristic-Free Hasse Bound Over Arbitrary Finite Fields `𝔽_q` -/
 
 section HasseBoundFiniteField
 
@@ -2522,8 +2522,8 @@ theorem hasse_bound_finiteField {F : Type*} [Field F] [Fintype F]
 end HasseBoundFiniteField
 
 
-/-! ## Good Supersingular Reduction on `WeierstrassCurve ℚ`, Strict Hasse Bound `a_p(W)² < 4 p`,
-    Exceptional Trace Classification `(p, a_p) ∈ {(2, ±2), (3, ±3)}`, and Tame Character Self-Inversion -/
+/-! ## Section 2: Good Supersingular Reduction on `WeierstrassCurve ℚ`, Strict Hasse Bound `a_p(W)² < 4 p`,
+    Exceptional Trace Classification `(p, a_p) ∈ {(2, ±2), (3, ±3)}`, and `TameDelta` -/
 
 /-- Frobenius trace `a_p(W) = p + 1 - #W̃_min(𝔽_p)` of a rational Weierstrass curve
 `W : WeierstrassCurve ℚ` at a prime `p`, computed on its `ℤ_[p]`-minimal model

@@ -7,7 +7,6 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.NumberTheory.Padics.Complex
-public import Mathlib.NumberTheory.Padics.Hensel
 public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Mathlib.NumberTheory.Padics.ProperSpace
 public import Mathlib.RingTheory.PowerSeries.Inverse
@@ -326,28 +325,22 @@ lemma strip {p : ℕ} {a : R} {u f g : R⟦X⟧} (hp : (p : R) ≠ 0)
     · exact ⟨0, f, g, by simp, by simp, hzero, by simpa using h⟩
 
 omit [IsDomain R] in
-lemma order_bound {f : R⟦X⟧} (h : coeff 0 f ≠ 0 ∨ coeff 1 f ≠ 0) :
-    f ≠ 0 ∧ f.order ≤ 1 := by
-  constructor
-  · rintro rfl; simp at h
-  · rcases h with h | h
-    · exact (PowerSeries.order_le 0 h).trans (by simp)
-    · simpa using PowerSeries.order_le 1 h
+lemma ne_zero_of_coeff_zero_or_one_ne_zero {f : R⟦X⟧}
+    (h : coeff 0 f ≠ 0 ∨ coeff 1 f ≠ 0) : f ≠ 0 := by
+  rintro rfl
+  simp at h
 
 theorem both_signed {p : ℕ} {a : R} {u f g : R⟦X⟧}
     (hp : (p : R) ≠ 0) (ha : (p : R) ∣ a) (hne : a ≠ 0) (ht : (2 : R) ≠ 0)
     (sep : ∀ y : R, (∀ d : ℕ, (p : R) ^ d ∣ y) → y = 0)
     (h : System p a u (f, g)) (hn : f ≠ 0 ∨ g ≠ 0) :
-    f ≠ 0 ∧ g ≠ 0 ∧ f.order ≤ g.order + 1 ∧ g.order ≤ f.order + 1 := by
+    f ≠ 0 ∧ g ≠ 0 := by
   obtain ⟨r, b, c, rfl, rfl, hv, hs⟩ := strip hp h hn
   have hh := starts hp hne ht hv (system_jet hp ha sep hs hv).2
-  obtain ⟨hb, hb'⟩ := order_bound hh.1
-  obtain ⟨hc, hc'⟩ := order_bound hh.2
+  have hb := ne_zero_of_coeff_zero_or_one_ne_zero hh.1
+  have hc := ne_zero_of_coeff_zero_or_one_ne_zero hh.2
   have hx := pow_ne_zero r (PowerSeries.X_ne_zero (R := R))
-  refine ⟨mul_ne_zero hx hb, mul_ne_zero hx hc, ?_⟩
-  rw [order_mul, order_mul, add_assoc, add_assoc]
-  exact ⟨add_le_add_right (hb'.trans le_add_self) _,
-    add_le_add_right (hc'.trans le_add_self) _⟩
+  exact ⟨mul_ne_zero hx hb, mul_ne_zero hx hc⟩
 
 end SignedOrder
 
@@ -855,8 +848,7 @@ end PadicInterpolant
 
 end SignedReciprocity
 
-/-! ## Part B: Uniform Cubic Transfer, `GL₂(ℂ_[p])`-Invariant Linear Independence (`≤ r + 3`),
-    and Hensel Sharpness (`= 3`) -/
+/-! ## Part B: Uniform 4-Jet Cubic Transfer and `GL₂(ℂ_[p])`-Invariant Linear Independence -/
 
 namespace SignedReciprocity.Cubic
 
@@ -1190,29 +1182,27 @@ lemma defect_dvd {q a : R} (ha : q ∣ a) : q ^ 2 ∣ defect q a + 2 - 4 * q := 
   ring
 
 def RankTwo (w : R⟦X⟧ × R⟦X⟧) (r : ℕ) : Prop :=
-  (∀ i < r, coeff i w.1 = 0 ∧ coeff i w.2 = 0) ∧
   ∃ j : ℕ, j ≤ 3 ∧
     coeff r w.1 * coeff (r + j) w.2 ≠ coeff r w.2 * coeff (r + j) w.1
 
-lemma RankTwo.bound {K : Type*} [CommRing K] [IsDomain K]
+lemma RankTwo.linear_ne_zero {K : Type*} [CommRing K] [IsDomain K]
     (ι : R →+* K) (hi : Function.Injective ι)
     {f g : R⟦X⟧} {r : ℕ} (hr : RankTwo (f, g) r) (A B : K) (hn : A ≠ 0 ∨ B ≠ 0) :
-    (C A * PowerSeries.map ι f + C B * PowerSeries.map ι g).order ≤ ↑(r + 3) := by
-  obtain ⟨j, hj, h⟩ := hr.2
+    C A * PowerSeries.map ι f + C B * PowerSeries.map ι g ≠ 0 := by
+  obtain ⟨j, _, h⟩ := hr
   have ht := hi.ne h
   dsimp only at ht
   rw [map_mul, map_mul] at ht
   have hk := sub_ne_zero.mpr ht
-  by_contra! he
-  have hh := coeff_of_lt_order (φ := C A * PowerSeries.map ι f + C B * PowerSeries.map ι g)
-  have he₀ := hh r (lt_of_le_of_lt (by exact_mod_cast Nat.le_add_right r 3) he)
-  have he₁ := hh (r + j) (lt_of_le_of_lt (by exact_mod_cast Nat.add_le_add_left hj r) he)
-  simp only [map_add, coeff_C_mul, coeff_map] at he₀ he₁
+  intro hzero
+  have he₀ := congrArg (coeff r) hzero
+  have he₁ := congrArg (coeff (r + j)) hzero
+  simp only [map_add, coeff_C_mul, coeff_map, map_zero] at he₀ he₁
   rcases hn with hA | hB
-  · apply mul_ne_zero hA hk
-    linear_combination ι (coeff (r + j) g) * he₀ - ι (coeff r g) * he₁
-  · apply mul_ne_zero hB hk
-    linear_combination ι (coeff r f) * he₁ - ι (coeff (r + j) f) * he₀
+  · exact mul_ne_zero hA hk
+      (by linear_combination ι (coeff (r + j) g) * he₀ - ι (coeff r g) * he₁)
+  · exact mul_ne_zero hB hk
+      (by linear_combination ι (coeff r f) * he₁ - ι (coeff (r + j) f) * he₀)
 
 section GeneralDomainCubic
 
@@ -1337,14 +1327,12 @@ theorem four_general {p : ℕ} [Fact p.Prime] {a : S}
       simpa [first, ha'] using hfirst
     exact Prod.ext hx0 hy0
   obtain ⟨j, hj, he⟩ := hsep_rank
-  refine ⟨r, ?_, j, hj, ?_⟩
-  · intro i hi
-    exact ⟨X_pow_dvd_iff.mp (dvd_mul_right _ _) i hi, X_pow_dvd_iff.mp (dvd_mul_right _ _) i hi⟩
-  · have hc (x : S⟦X⟧) : coeff r (X ^ r * x) = constantCoeff x := by
-      simpa using coeff_X_pow_mul x r 0
-    dsimp only
-    rw [add_comm r j, hc, hc, coeff_X_pow_mul, coeff_X_pow_mul]
-    exact he
+  refine ⟨r, j, hj, ?_⟩
+  have hc (x : S⟦X⟧) : coeff r (X ^ r * x) = constantCoeff x := by
+    simpa using coeff_X_pow_mul x r 0
+  dsimp only
+  rw [add_comm r j, hc, hc, coeff_X_pow_mul, coeff_X_pow_mul]
+  exact he
 
 end GeneralDomainCubic
 
@@ -1379,19 +1367,6 @@ lemma constants (ha : (p : ℤ_[p]) ∣ a) :
 end PadicCubic
 
 end SignedReciprocity.Cubic
-
-/-! ## Part C: Two-Row Mixed-Sign Determinant Nonvanishing (`W^♯ Z^♭ + W^♭ Z^♯ ≠ 0`) for
-    Adachi's 2-adic Conjecture 2.21 at Split Primes (`p ∈ {2, 3}`, `a = ±p`) -/
-
-namespace SignedReciprocity.TwoRowMixedSign
-
-open PowerSeries SignedReciprocity
-
-private lemma zmod3_unit_add_sq_ne_zero :
-    ∀ u v : ZMod 3, IsUnit u → IsUnit v → u ^ 2 + v ^ 2 ≠ 0 := by
-  decide
-
-end SignedReciprocity.TwoRowMixedSign
 
 end TruthMines.SprungChromaticConjectures
 end

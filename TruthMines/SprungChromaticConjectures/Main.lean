@@ -51,15 +51,16 @@ supersingular reduction at prime `p` and `apTrace W p ≠ 0`, every level `N` (`
 `f : CuspForm (CongruenceSubgroup.Gamma0 N) 2` satisfying `f(-1 / (N z)) = -w N z^2 f(z)` and
 `∀ j ≠ 0, coeff j (qExpansion 1 f) = (W.LFunction j : ℂ)`, and every tame character
 `η : TameDelta p →* ℤ_[p]ˣ`:
-1. `Nonempty (ℂ →+* ℂ_[p])`, `(p, apTrace W p) ∈ {(2, ±2), (3, ±3)}`, and every element of
-   `TameDelta p` is `1` or `-1`;
+1. Supporting setup facts: `Nonempty (ℂ →+* ℂ_[p])`, `(p, apTrace W p) ∈ {(2, ±2), (3, ±3)}`,
+   and every element of `TameDelta p` is `1` or `-1`;
 2. For every field embedding `ι : ℂ →+* ℂ_[p]`, there exists a unique bounded signed pair
    `V : ℂ_[p]⟦X⟧ × ℂ_[p]⟦X⟧` interpolating `WeierstrassSigned.symbols W N w η`, and for all
    distinct Frobenius roots `α, β ∈ ℂ_[p]` (`α + β = apTrace W p`, `α * β = p`, `α ≠ β`),
    `CuspSigned.Interpolation` is equivalent (`↔`) to Sprung's rigid-analytic `sprungLogMatrix`
    evaluation formula at all primitive `p^{m+1}`-th roots of unity;
-3. Both `V.1 ≠ 0` and `V.2 ≠ 0` (Sprung 2012, Conjecture 6.15), and `V.1`, `V.2` are
-   `ℂ_[p]`-linearly independent (`C c₁ * V.1 + C c₂ * V.2 ≠ 0` for all `(c₁, c₂) ≠ (0, 0)`). -/
+3. Main analytic conclusions: both `V.1 ≠ 0` and `V.2 ≠ 0` (Sprung 2012, Conjecture 6.15), and
+   `V.1`, `V.2` are `ℂ_[p]`-linearly independent (`C c₁ * V.1 + C c₂ * V.2 ≠ 0` for all
+   `(c₁, c₂) ≠ (0, 0)`). -/
 theorem headline_elliptic_sprung_6_15
     {W : WeierstrassCurve ℚ} [W.IsElliptic] {p N : ℕ} [Fact p.Prime] [NeZero N]
     (hss : HasGoodSupersingularReductionAt W p) (hne : apTrace W p ≠ 0) (hN : ¬ p ∣ N)
@@ -91,16 +92,11 @@ theorem headline_elliptic_sprung_6_15
                     (β⁻¹) ^ (m + 1 + sprungCExp p) *
                       ι (FrickeInterpolation.dft (WeierstrassSigned.symbols W N w η (m + 1)) v)])) ∧
         V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
-        ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) → C c₁ * V.1 + C c₂ * V.2 ≠ 0 := by
-  refine ⟨exists_complex_to_padicComplex_ringHom p,
+        ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) → C c₁ * V.1 + C c₂ * V.2 ≠ 0 :=
+  ⟨exists_complex_to_padicComplex_ringHom p,
     nonzero_supersingular_trace_classification W p hss hne,
-    WeierstrassSigned.tameDelta_eq_one_or_neg_one hss hne, fun ι ↦ ?_⟩
-  obtain ⟨V, hI, hU, hiff, hV1, hV2, _, _, r, _, _, hcub⟩ :=
-    (WeierstrassSigned.exceptional_with_cubic hss hne hN hw hf hm η ι).2
-  refine ⟨V, hI, hU, hiff, hV1, hV2, fun c₁ c₂ hc hzero ↦ ?_⟩
-  have hord := hcub c₁ c₂ hc
-  rw [hzero, PowerSeries.order_zero] at hord
-  exact ENat.natCast_ne_top (r + 3) (top_le_iff.mp hord)
+    WeierstrassSigned.tameDelta_eq_one_or_neg_one hss hne,
+    fun ι ↦ (WeierstrassSigned.exceptional_with_cubic hss hne hN hw hf hm η ι).2⟩
 
 end TruthMines.SprungChromaticConjectures
 end

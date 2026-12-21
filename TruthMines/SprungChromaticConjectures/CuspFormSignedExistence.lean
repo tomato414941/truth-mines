@@ -982,8 +982,7 @@ theorem injection (ha : (p : O p) ∣ a)
 
 theorem nonzero (ha : (p : O p) ∣ a) (h : Reflection p a u V)
     (hn : ∀ j, ∃ k, row p a V (j+2*k) ≠ 0) :
-    V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
-    (a ≠ 0 → V.1.order ≤ V.2.order + 1 ∧ V.2.order ≤ V.1.order + 1) := by
+    V.1 ≠ 0 ∧ V.2 ≠ 0 := by
   have hP : (p : O p) ≠ 0 := Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero
   obtain ⟨f,g⟩ := V
   by_cases h0 : a = 0
@@ -997,7 +996,7 @@ theorem nonzero (ha : (p : O p) ∣ a) (h : Reflection p a u V)
       | zero => simpa using h0
       | succ i ih =>
         rw [Nat.mul_succ, ← Nat.add_assoc, row_step, map_zero, zero_mul, ih, mul_zero, sub_zero]
-    refine ⟨?_, ?_, fun h => (h rfl).elim⟩
+    refine ⟨?_, ?_⟩
     · simpa [row, walk] using h1 1
     · simpa [row, walk] using h1 0
   have hv : f ≠ 0 ∨ g ≠ 0 := by
@@ -1010,8 +1009,7 @@ theorem nonzero (ha : (p : O p) ∣ a) (h : Reflection p a u V)
       | zero => rfl
       | succ i ih => simp [walk,ih]
     simp only [row,ht,Prod.snd_zero,neg_zero]
-  obtain ⟨hf,hg,h1,h2⟩ := both_signed hP ha h0 (by norm_num) (sep p) (reflect_system h) hv
-  exact ⟨hf,hg,fun _ => ⟨h1,h2⟩⟩
+  exact both_signed hP ha h0 (by norm_num) (sep p) (reflect_system h) hv
 
 def mult (r : O p) (V : (O p)⟦X⟧ × (O p)⟦X⟧) := (C r * V.1, C r * V.2)
 
@@ -1279,8 +1277,7 @@ theorem all_pairs (hp : Small p c) (H : Chart p c g)
     (hw : Sign w) (he : Sign e) (hN : ¬ p ∣ N)
     (hA : (p : ℤ) ∣ A) (hd : d ≠ 0)
     (h : Data (cuspTable p (coeffs f) (kappa N) w e N g c) ι d A V) :
-    V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
-      (A ≠ 0 → V.1.order ≤ V.2.order + 1 ∧ V.2.order ≤ V.1.order + 1) := by
+    V.1 ≠ 0 ∧ V.2 ≠ 0 := by
   obtain ⟨u,hu⟩ := coherent (a := coeffs f) (κ := kappa N) (ι := ι) hp H hN hw he
   have hn (j : ℕ) : ∃ k, row p (A : O p) V (j+2*k) ≠ 0 := by
     obtain ⟨K,hK⟩ := primitive_nonvanishing hp H hf ha hw he hN j
@@ -1295,8 +1292,7 @@ theorem all_pairs (hp : Small p c) (H : Chart p c g)
     rw [hz] at he
     have hs := root_small ((root_char v hv).map_of_injective ι.injective).pow_eq_one
     exact he.symm.trans (map_zero (evaluateO _ hs))
-  obtain ⟨hf,hg,ho⟩ := BoundedKernel.nonzero (divisible p hA) (h.reflect hu) hn
-  exact ⟨hf,hg,fun hx => ho (Int.cast_ne_zero.mpr hx)⟩
+  exact BoundedKernel.nonzero (divisible p hA) (h.reflect hu) hn
 
 theorem actual (hp : Small p c) (H : Chart p c g)
     (hf : Fricke f w) (ha : Coeff (coeffs f) L)
@@ -1305,8 +1301,7 @@ theorem actual (hp : Small p c) (H : Chart p c g)
     ∃ d : ℂ_[p], d ≠ 0 ∧ ∃ V : Pair p,
       Data (cuspTable p (coeffs f) (kappa N) w e N g c) ι d A V ∧
       (∀ U, Data (cuspTable p (coeffs f) (kappa N) w e N g c) ι d A U → U = V) ∧
-      V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
-      (A ≠ 0 → V.1.order ≤ V.2.order + 1 ∧ V.2.order ≤ V.1.order + 1) := by
+      V.1 ≠ 0 ∧ V.2 ≠ 0 := by
   obtain ⟨S,hS,hF⟩ := SymbolPeriods.finite_span hf ha he hN H
   let F := cuspTable p (coeffs f) (kappa N) w e N g c
   have ht : Distribution p (A : ℂ) F := fun _ x =>
@@ -1338,14 +1333,16 @@ lemma bounded (d : ℂ_[p]) (V : Pair p) : Bounded (upPair d V) := by
     exact mul_le_of_le_one_right (norm_nonneg _) (inc_bound _)
   exact ⟨‖d⁻¹‖,fun n => ⟨h _ n,h _ n⟩⟩
 
-lemma lift_order (hd : d ≠ 0) (f : (O p)⟦X⟧) :
-    (lift d f).order = f.order := by
-  have h (n : ℕ) : coeff n (lift d f) = 0 ↔ coeff n f = 0 := by
-    rw [lift,coeff_C_mul,coeff_map,mul_eq_zero,or_iff_right (inv_ne_zero hd)]
-    exact map_eq_zero_iff _ (inc_inj p)
-  exact le_antisymm
-    (PowerSeries.le_order _ _ fun i hi => (h i).mp (coeff_of_lt_order _ hi))
-    (PowerSeries.le_order _ _ fun i hi => (h i).mpr (coeff_of_lt_order _ hi))
+lemma lift_ne_zero (hd : d ≠ 0) {f : (O p)⟦X⟧} (hf : f ≠ 0) :
+    lift d f ≠ 0 := by
+  intro h0
+  apply hf
+  apply PowerSeries.ext
+  intro n
+  rw [map_zero]
+  have hn := congrArg (coeff n) h0
+  rw [lift, coeff_C_mul, coeff_map, map_zero, mul_eq_zero, or_iff_right (inv_ne_zero hd)] at hn
+  exact (map_eq_zero_iff _ (inc_inj p)).mp hn
 
 lemma normalize {V : SeriesPair p} {M : ℝ}
     (h : ∀ n, ‖coeff n V.1‖ ≤ M ∧ ‖coeff n V.2‖ ≤ M)
@@ -1471,47 +1468,27 @@ lemma ofZ_inj (p : ℕ) [Fact p.Prime] : Function.Injective (ofZ p) := by
   have h1 : inc p (ofZ p x) = inc p (ofZ p y) := congrArg (inc p) h
   exact HeckeTrace.include_inj p h1
 
-lemma rankTwo_upPair {U : Pair p} {r : ℕ} (hd : d ≠ 0)
+lemma linear_ne_zero_upPair {U : Pair p} {r : ℕ} (hd : d ≠ 0)
     (hr : SignedReciprocity.Cubic.RankTwo U r) :
-    (∀ i < r, coeff i (upPair d U).1 = 0 ∧ coeff i (upPair d U).2 = 0) ∧
-    (coeff r (upPair d U).1 ≠ 0 ∨ coeff r (upPair d U).2 ≠ 0) ∧
     ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
-      (C c₁ * (upPair d U).1 + C c₂ * (upPair d U).2).order ≤ ↑(r + 3) := by
+      C c₁ * (upPair d U).1 + C c₂ * (upPair d U).2 ≠ 0 := by
   have hd_inv : d⁻¹ ≠ 0 := inv_ne_zero hd
-  refine ⟨?_, ?_, ?_⟩
-  · intro i hi
-    obtain ⟨h1, h2⟩ := hr.1 i hi
-    simp [upPair, lift, coeff_C_mul, coeff_map, h1, h2]
-  · obtain ⟨j, _, hdet⟩ := hr.2
-    by_contra! hboth
-    have hU1 : coeff r U.1 = 0 := by
-      have h0 := hboth.1
-      simp only [upPair, lift, coeff_C_mul, coeff_map] at h0
-      exact (map_eq_zero_iff _ (inc_inj p)).mp ((mul_eq_zero.mp h0).resolve_left hd_inv)
-    have hU2 : coeff r U.2 = 0 := by
-      have h0 := hboth.2
-      simp only [upPair, lift, coeff_C_mul, coeff_map] at h0
-      exact (map_eq_zero_iff _ (inc_inj p)).mp ((mul_eq_zero.mp h0).resolve_left hd_inv)
-    rw [hU1, hU2, zero_mul, zero_mul] at hdet
-    exact hdet rfl
-  · intro c₁ c₂ hc
-    have hlin :
-        C c₁ * (upPair d U).1 + C c₂ * (upPair d U).2 =
-          C (c₁ * d⁻¹) * PowerSeries.map (inc p) U.1 +
-            C (c₂ * d⁻¹) * PowerSeries.map (inc p) U.2 := by
-      simp only [upPair, lift, ← mul_assoc, ← map_mul]
-    rw [hlin]
-    have hc' : c₁ * d⁻¹ ≠ 0 ∨ c₂ * d⁻¹ ≠ 0 := by
-      rcases hc with h1 | h2
-      · exact Or.inl (mul_ne_zero h1 hd_inv)
-      · exact Or.inr (mul_ne_zero h2 hd_inv)
-    exact hr.bound (inc p) (inc_inj p) (c₁ * d⁻¹) (c₂ * d⁻¹) hc'
+  intro c₁ c₂ hc
+  have hlin :
+      C c₁ * (upPair d U).1 + C c₂ * (upPair d U).2 =
+        C (c₁ * d⁻¹) * PowerSeries.map (inc p) U.1 +
+          C (c₂ * d⁻¹) * PowerSeries.map (inc p) U.2 := by
+    simp only [upPair, lift, ← mul_assoc, ← map_mul]
+  rw [hlin]
+  have hc' : c₁ * d⁻¹ ≠ 0 ∨ c₂ * d⁻¹ ≠ 0 := by
+    rcases hc with h1 | h2
+    · exact Or.inl (mul_ne_zero h1 hd_inv)
+    · exact Or.inr (mul_ne_zero h2 hd_inv)
+  exact hr.linear_ne_zero (inc p) (inc_inj p) (c₁ * d⁻¹) (c₂ * d⁻¹) hc'
 
-/-- **Period-Free & Interpolant-Free Existence, Uniqueness Among All Bounded `ℂ_[p]`-Series Pairs,
-Simultaneous Nonvanishing (`A = 0` and `A ≠ 0`), Sharp Order Gap `≤ 1`, and Uniform Cubic
-`ℂ_[p]`-Linear Independence `≤ r + 3` Directly on Mathlib `CuspForm (Gamma0 N) 2`**:
-establishes the uniform cubic `GL₂(ℂ_[p])`-invariant vanishing bound
-`ord_X(c₁ V.1 + c₂ V.2) ≤ r + 3` whenever `A ≠ 0`. -/
+/-- Internal cusp-form signed interpolation lemma establishing existence and uniqueness among all
+bounded `ℂ_[p]`-series pairs, simultaneous nonvanishing (`A = 0` and `A ≠ 0`), and `ℂ_[p]`-linear
+independence when `A ≠ 0` on `CuspForm (Gamma0 N) 2`. -/
 theorem signed_with_cubic (hp : Small p c) (H : Chart p c g)
     (hf : Fricke f w) (ha : Coeff (coeffs f) L)
     (hw : Sign w) (he : Sign e) (hN : ¬ p ∣ N)
@@ -1521,53 +1498,42 @@ theorem signed_with_cubic (hp : Small p c) (H : Chart p c g)
       (∀ U, Interpolation (cuspTable p (coeffs f) (kappa N) w e N g c) ι A U → U = V) ∧
       V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
       (A ≠ 0 →
-        V.1.order ≤ V.2.order + 1 ∧ V.2.order ≤ V.1.order + 1 ∧
-        ∃ r : ℕ,
-          (∀ i < r, coeff i V.1 = 0 ∧ coeff i V.2 = 0) ∧
-          (coeff r V.1 ≠ 0 ∨ coeff r V.2 ≠ 0) ∧
-          ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
-            (C c₁ * V.1 + C c₂ * V.2).order ≤ ↑(r + 3)) := by
-  obtain ⟨d, hd, U, hU_data, _, hU1, hU2, hU_ord⟩ :=
+        ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
+          C c₁ * V.1 + C c₂ * V.2 ≠ 0) := by
+  obtain ⟨d, hd, U, hU_data, _, hU1, hU2⟩ :=
     PeriodLift.actual hp H hf ha hw he hN hh hA ι
   have hI := (iff_data hd).mpr hU_data
-  refine ⟨upPair d U, hI, fun W hW ↦ unique hA hW hI, ?_, ?_, ?_⟩
-  · apply order_eq_top.not.mp
-    simp only [upPair, lift_order hd]
-    exact order_eq_top.not.mpr hU1
-  · apply order_eq_top.not.mp
-    simp only [upPair, lift_order hd]
-    exact order_eq_top.not.mpr hU2
-  · intro hA_ne
-    have ho := hU_ord hA_ne
-    simp only [upPair, lift_order hd]
-    obtain ⟨u, hu⟩ := PeriodLift.coherent (a := coeffs f) (κ := kappa N) (ι := ι) hp H hN hw he
-    have hsys : SignedReciprocity.System p (A : O p) (PowerSeries.map (ofZ p) u) U :=
-      BoundedKernel.reflect_system (hU_data.reflect hu)
-    have hA_Z : (p : ℤ_[p]) ∣ (A : ℤ_[p]) := by
-      simpa using map_dvd (Int.castRingHom ℤ_[p]) hA
-    have hell_Z : SignedReciprocity.Cubic.ell (p : ℤ_[p]) (A : ℤ_[p]) ≠ 0 :=
-      (SignedReciprocity.Cubic.constants hA_Z).1
-    have hdef_Z : SignedReciprocity.Cubic.defect (p : ℤ_[p]) (A : ℤ_[p]) ≠ 0 :=
-      SignedReciprocity.Cubic.defect_ne hA_Z
-    have hell_O : SignedReciprocity.Cubic.ell (p : O p) (A : O p) ≠ 0 := by
-      have heq : SignedReciprocity.Cubic.ell (p : O p) (A : O p) =
-          ofZ p (SignedReciprocity.Cubic.ell (p : ℤ_[p]) (A : ℤ_[p])) := by
-        simp [SignedReciprocity.Cubic.ell]
-      rw [heq]
-      exact (map_ne_zero_iff (ofZ p) (ofZ_inj p)).mpr hell_Z
-    have hdef_O : SignedReciprocity.Cubic.defect (p : O p) (A : O p) ≠ 0 := by
-      have heq : SignedReciprocity.Cubic.defect (p : O p) (A : O p) =
-          ofZ p (SignedReciprocity.Cubic.defect (p : ℤ_[p]) (A : ℤ_[p])) := by
-        simp [SignedReciprocity.Cubic.defect, SignedReciprocity.Cubic.l,
-          SignedReciprocity.Cubic.m, map_ofNat]
-      rw [heq]
-      exact (map_ne_zero_iff (ofZ p) (ofZ_inj p)).mpr hdef_Z
-    have _ : CharZero (O p) :=
-      ⟨fun m n h ↦ Nat.cast_injective (R := ℂ_[p]) (by simpa using congrArg (inc p) h)⟩
-    obtain ⟨r, hr⟩ := SignedReciprocity.Cubic.four_general
-      (PeriodLift.divisible p hA) (Int.cast_ne_zero.mpr hA_ne) (BoundedKernel.sep p)
-      hell_O hdef_O hsys (Or.inl hU1)
-    exact ⟨ho.1, ho.2, r, rankTwo_upPair hd hr⟩
+  refine ⟨upPair d U, hI, fun W hW ↦ unique hA hW hI,
+    lift_ne_zero hd hU1, lift_ne_zero hd hU2, ?_⟩
+  intro hA_ne
+  obtain ⟨u, hu⟩ := PeriodLift.coherent (a := coeffs f) (κ := kappa N) (ι := ι) hp H hN hw he
+  have hsys : SignedReciprocity.System p (A : O p) (PowerSeries.map (ofZ p) u) U :=
+    BoundedKernel.reflect_system (hU_data.reflect hu)
+  have hA_Z : (p : ℤ_[p]) ∣ (A : ℤ_[p]) := by
+    simpa using map_dvd (Int.castRingHom ℤ_[p]) hA
+  have hell_Z : SignedReciprocity.Cubic.ell (p : ℤ_[p]) (A : ℤ_[p]) ≠ 0 :=
+    (SignedReciprocity.Cubic.constants hA_Z).1
+  have hdef_Z : SignedReciprocity.Cubic.defect (p : ℤ_[p]) (A : ℤ_[p]) ≠ 0 :=
+    SignedReciprocity.Cubic.defect_ne hA_Z
+  have hell_O : SignedReciprocity.Cubic.ell (p : O p) (A : O p) ≠ 0 := by
+    have heq : SignedReciprocity.Cubic.ell (p : O p) (A : O p) =
+        ofZ p (SignedReciprocity.Cubic.ell (p : ℤ_[p]) (A : ℤ_[p])) := by
+      simp [SignedReciprocity.Cubic.ell]
+    rw [heq]
+    exact (map_ne_zero_iff (ofZ p) (ofZ_inj p)).mpr hell_Z
+  have hdef_O : SignedReciprocity.Cubic.defect (p : O p) (A : O p) ≠ 0 := by
+    have heq : SignedReciprocity.Cubic.defect (p : O p) (A : O p) =
+        ofZ p (SignedReciprocity.Cubic.defect (p : ℤ_[p]) (A : ℤ_[p])) := by
+      simp [SignedReciprocity.Cubic.defect, SignedReciprocity.Cubic.l,
+        SignedReciprocity.Cubic.m, map_ofNat]
+    rw [heq]
+    exact (map_ne_zero_iff (ofZ p) (ofZ_inj p)).mpr hdef_Z
+  have _ : CharZero (O p) :=
+    ⟨fun m n h ↦ Nat.cast_injective (R := ℂ_[p]) (by simpa using congrArg (inc p) h)⟩
+  obtain ⟨r, hr⟩ := SignedReciprocity.Cubic.four_general
+    (PeriodLift.divisible p hA) (Int.cast_ne_zero.mpr hA_ne) (BoundedKernel.sep p)
+    hell_O hdef_O hsys (Or.inl hU1)
+  exact linear_ne_zero_upPair hd hr
 
 end CuspSigned
 
