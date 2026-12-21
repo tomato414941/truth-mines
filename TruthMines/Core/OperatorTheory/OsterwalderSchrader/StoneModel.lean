@@ -29,12 +29,15 @@ def HasResolventDynamics (R : H →L[ℂ] H) : Prop :=
     ∀ t y z, R (y+z) = y ↔ R (U t y + U t z) = U t y
 
 
-/-- The actual one-parameter unitary group of a given partial Hamiltonian, with its maximal
-strong generator and invariance of its unbounded graph in both directions. -/
-def HasHamiltonianDynamics (A : H →ₗ.[ℂ] H) : Prop :=
-  ∃ U : AddChar ℝ (H ≃ₗᵢ[ℂ] H),
+/-- Strong continuity, the exact derivative graph, and invariance under the group. -/
+def IsHamiltonianDynamics (A : H →ₗ.[ℂ] H) (U : AddChar ℝ (H ≃ₗᵢ[ℂ] H)) : Prop :=
     (∀ x, Continuous (fun t => U t x)) ∧
     (∀ y z : H, HasDerivAt (fun t : ℝ => U t y) ((-Complex.I) • z) 0 ↔ (y,z) ∈ A.graph) ∧
     (∀ t (y z : H), (y,z) ∈ A.graph ↔ (U t y,U t z) ∈ A.graph)
+
+/-- A given partial Hamiltonian has a unique strongly continuous group with this maximal
+strong generator and invariant graph. -/
+def HasHamiltonianDynamics (A : H →ₗ.[ℂ] H) : Prop :=
+  ∃! U : AddChar ℝ (H ≃ₗᵢ[ℂ] H), IsHamiltonianDynamics A U
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader.StoneEvolution
