@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Topology.VectorBundle.Riemannian
+public import Mathlib.Geometry.Manifold.VectorBundle.Tangent
 public import Mathlib.Geometry.Manifold.ContMDiff.Basic
 public import Mathlib.Geometry.Manifold.MFDeriv.Basic
 public import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -29,8 +29,8 @@ See M. E. Taylor, *Partial Differential Equations I*, Ch. 2, §§5, 8; J. K. Hun
 @[expose] public section
 noncomputable section
 
-open Filter MeasureTheory Set
-open scoped Manifold Topology ContDiff Bundle
+open Bundle Filter MeasureTheory Set
+open scoped Manifold Topology ContDiff
 
 namespace TruthMines.Core.Analysis.HyperbolicPDE
 
@@ -43,7 +43,22 @@ abbrev SliceCovector (x : M) := TangentSpace I x →L[ℝ] ℝ
 /-- Spatial differential of a scalar test or solution at a point of the slice. -/
 def spatialD (u : M → ℝ) (x : M) : SliceCovector I x := mfderiv I 𝓘(ℝ, ℝ) u x
 
-variable [Bundle.RiemannianBundle (TangentSpace I : M → Type _)]
+variable [IsManifold I ∞ M]
+
+-- Normability of each real tangent fiber is transported by the actual tangent
+-- trivialization. Only time derivatives at fixed spatial points use a compatible norm.
+local instance tangentNormable (x : M) : IsNormableSpace ℝ (TangentSpace I x) :=
+  ((trivializationAt E (TangentSpace I) x).continuousLinearEquivAt ℝ x
+    (FiberBundle.mem_baseSet_trivializationAt' x)).isNormableSpace
+
+local instance tangentSeminorm (x : M) : SeminormedAddCommGroup (TangentSpace I x) :=
+  IsNormableSpace.toSeminormedAddCommGroup ℝ _
+local instance tangentNorm (x : M) : NormedAddCommGroup (TangentSpace I x) :=
+  NormedAddCommGroup.ofSeparation fun v hv =>
+    (Metric.inseparable_iff.2 (show dist v 0 = 0 by simpa using hv)).eq
+local instance tangentScalar (x : M) : NormedSpace ℝ (TangentSpace I x) :=
+  IsNormableSpace.toNormedSpace ℝ _
+
 
 /-- Positive kinetic density and positive symmetric contravariant principal coefficient.
 Weights are relative to the spatial integration measure, not built into a new volume model. -/
@@ -135,14 +150,14 @@ def HasWaveEnergyEstimateOn (T : Set ℝ) (u v : ℝ → M → ℝ) (K : ℝ) : 
 /-- Exact initial theorem interface on a compact spatial slice, in arbitrary dimension
 (in particular three). The weak equation quantifies over all spatial tests. -/
 def CompactWaveEnergyTheorem : Prop :=
-  CompactSpace M → T2Space M → BorelSpace M → IsFiniteMeasure μ → IsManifold I ∞ M →
+  CompactSpace M → T2Space M → BorelSpace M → IsFiniteMeasure μ →
     ∀ (T : Set ℝ), IsOpen T → ∀ (u v b f : ℝ → M → ℝ), WaveRegularityOn G T u v b f →
       IsWeakWaveOn G μ T u v b f → HasWaveEnergyBalanceOn G μ T u v f
 
 /-- Target estimate for time-dependent coefficients and vanishing forcing; it does not
 assert existence of a solution. -/
 def CompactWaveEstimateTheorem : Prop :=
-  CompactSpace M → T2Space M → BorelSpace M → IsFiniteMeasure μ → IsManifold I ∞ M →
+  CompactSpace M → T2Space M → BorelSpace M → IsFiniteMeasure μ →
     ∀ (T : Set ℝ), IsOpen T → ∀ (K : ℝ) (u v b : ℝ → M → ℝ), GrowthControlledOn G T K →
       WaveRegularityOn G T u v b (fun _ _ => 0) → IsWeakWaveOn G μ T u v b (fun _ _ => 0) →
       HasWaveEnergyEstimateOn G μ T u v K
@@ -202,7 +217,7 @@ private theorem hasDerivAt_compact_spatial_integral
 
 /-- Exact energy/work identity for the variable-density, divergence-form scalar wave. -/
 theorem compactWaveEnergyTheorem : CompactWaveEnergyTheorem G μ := by
-  intro hcomp hhaus hBorel hfin hman T hT u v b f hreg hw t ht
+  intro hcomp hhaus hBorel hfin T hT u v b f hreg hw t ht
   have hraw := hasDerivAt_compact_spatial_integral μ hT ht hreg.energy_cont hreg.raw_cont
     (fun _s hs x => hasDerivAt_energyDensity G hreg hs x)
   have htest := (hw t ht (v t) (hreg.velocity_space t ht) (HasCompactSupport.of_compactSpace _)).2.2.2
@@ -223,11 +238,11 @@ theorem compactWaveEnergyTheorem : CompactWaveEnergyTheorem G μ := by
 
 /-- Integrating-factor estimate for the homogeneous wave on every compact time subinterval. -/
 theorem compactWaveEstimateTheorem : CompactWaveEstimateTheorem G μ := by
-  intro hcomp hhaus hBorel hfin hman T hT K u v b hg hr hw s t hst hsub
+  intro hcomp hhaus hBorel hfin T hT K u v b hg hr hw s t hst hsub
   let W := waveEnergy G μ u v
   let P := fun r => ∫ x, powerDensity G u v (fun _ _ => 0) r x ∂μ
   have hbal : ∀ r ∈ T, HasDerivAt W (P r) r :=
-    compactWaveEnergyTheorem G μ hcomp hhaus hBorel hfin hman T hT u v b _ hr hw
+    compactWaveEnergyTheorem G μ hcomp hhaus hBorel hfin T hT u v b _ hr hw
   have hp : ∀ r ∈ T, P r ≤ K * W r := by
     intro r hrT
     have ip := (continuous_slice hr.power_cont hrT).integrable_of_hasCompactSupport
