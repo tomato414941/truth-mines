@@ -46,3 +46,12 @@ gives the original finite link-reflection positivity at even time extent
 `2*M` with `2 ≤ M` and nonnegative coupling, for continuous gauge-invariant
 observables supported on the link-positive half. The finite shifted-Hankel
 corollaries and the actual infinite Wilson limit remain downstream.
+
+[`WilsonTransferKernel.lean`](WilsonTransferKernel.lean) proves compactness
+and positivity of the actual Wilson link kernel on finite product Haar L².
+[`WilsonPhysicalTransfer.lean`](WilsonPhysicalTransfer.lean) compresses it
+to the gauge-invariant Hilbert subspace on a finite spatial torus. The
+continuous transfer kernel integrates the original temporal vertex links
+against normalized Haar, and the operator is strictly positive at positive
+coupling for `N ≥ 1`. This is finite volume; it gives neither a periodic
+trace identity nor a continuum mass-gap bound.
