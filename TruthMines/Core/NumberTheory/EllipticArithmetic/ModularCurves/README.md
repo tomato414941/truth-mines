@@ -7,6 +7,20 @@ modular-symbol work; before quotienting, the endpoints are individual
 cusps. The cusp periods are expressed in Mathlib's own
 `Subgroup.strictPeriods` and width definitions used for $q$-expansions.
 
+## Downstream interfaces
+
+- Weight-two Manin symbols use individual parabolic cusp points of the
+  full modular group. The map `gamma0CuspOrbitOfPoint` sends those same
+  points to the actual $\Gamma_0(N)$ orbit set. It is $\Gamma_0(N)$-invariant
+  and agrees with `gamma0Cusp` on integral coordinate matrices. An oriented
+  cusp edge therefore has the boundary obtained by applying this map
+  to its two endpoints and taking their difference.
+- `gamma0OrbitWidth` assigns a positive natural width directly to a cusp
+  orbit, using the denominator label. In any integral coordinate at that
+  cusp the actual `Subgroup.widthInfty` is its real cast. Thus an orbit
+  determines the period parameter used by Mathlib's cusp $q$-expansions;
+  a choice of cusp coordinate is still needed to translate the form.
+
 ## All-level classification and widths
 
 For every $N>0$, `gamma0CuspEquiv` identifies the real cusp orbits with pairs

@@ -632,6 +632,57 @@ theorem gamma0Cusp_widthInfty_eq_of_cusp_eq (N : ℕ) [NeZero N] (g h : SL(2, �
     (gamma0CuspCoordinate N g).widthInfty = (gamma0CuspCoordinate N h).widthInfty := by
   rw [gamma0Cusp_widthInfty, gamma0Cusp_widthInfty, gamma0CuspWidth_eq_of_cusp_eq N g h he]
 
+/-- The boundary map from individual modular cusps to Γ₀(N) cusp orbits.
+The source is the common cusp point type of the arithmetic groups. -/
+noncomputable def gamma0CuspOrbitOfPoint (N : ℕ) [NeZero N]
+    (x : {p : OnePoint ℝ // IsCusp p 𝒮ℒ}) : Gamma0Cusps N :=
+  ⟦⟨x.val, (Subgroup.IsArithmetic.isCusp_iff_isCusp_SL2Z
+      (Gamma0 N : Subgroup (GL (Fin 2) ℝ))).mpr x.property⟩⟧
+
+/-- The cusp boundary map agrees with the coset model on integral coordinates. -/
+theorem gamma0CuspOrbitOfPoint_matrix (N : ℕ) [NeZero N] (g : SL(2, ℤ)) :
+    gamma0CuspOrbitOfPoint N
+        ⟨mapGL ℝ g • ∞, isCusp_SL2Z_iff'.mpr ⟨g, rfl⟩⟩ = gamma0Cusp N g := by
+  simp [gamma0CuspOrbitOfPoint, gamma0Cusp, cosetToCuspOrbit_apply_mk]
+
+/-- The cusp boundary map is invariant under Γ₀(N) on the individual cusps. -/
+theorem gamma0CuspOrbitOfPoint_smul (N : ℕ) [NeZero N] (g : SL(2, ℤ))
+    (hg : g ∈ Gamma0 N) (x : {p : OnePoint ℝ // IsCusp p 𝒮ℒ}) :
+    gamma0CuspOrbitOfPoint N ⟨mapGL ℝ g • x.val, x.property.smul_of_mem ⟨g, rfl⟩⟩ =
+      gamma0CuspOrbitOfPoint N x := by
+  apply Quotient.sound
+  change MulAction.orbitRel (Gamma0 N : Subgroup (GL (Fin 2) ℝ))
+    (cuspsSubMulAction (Gamma0 N : Subgroup (GL (Fin 2) ℝ))) _ _
+  rw [MulAction.orbitRel_apply, MulAction.mem_orbit_iff]
+  exact ⟨⟨mapGL ℝ g, ⟨g, hg, rfl⟩⟩, Subtype.ext rfl⟩
+
+/-- The canonical integer width on Mathlib's actual cusp quotient, read
+directly from the denominator label without selecting a matrix. -/
+noncomputable def gamma0OrbitWidth (N : ℕ) [NeZero N] (x : Gamma0Cusps N) : ℕ :=
+  let d := (gamma0CuspEquiv N x).1.val
+  N / (d * Nat.gcd d (N / d))
+
+theorem gamma0OrbitWidth_matrix (N : ℕ) [NeZero N] (g : SL(2, ℤ)) :
+    (gamma0OrbitWidth N (gamma0Cusp N g) : ℤ) = gamma0CuspWidth N g := by
+  obtain ⟨d, u, hd, hu, _⟩ := gamma0CuspEquiv_label N g
+  unfold gamma0OrbitWidth
+  rw [hu, gamma0CuspWidth_eq_of_denom N g hd.symm]
+  exact Int.natCast_ediv _ _
+
+theorem gamma0OrbitWidth_pos (N : ℕ) [NeZero N] (x : Gamma0Cusps N) :
+    0 < gamma0OrbitWidth N x := by
+  obtain ⟨g, rfl⟩ := gamma0Cusp_surjective N x
+  exact_mod_cast (gamma0OrbitWidth_matrix N g).symm ▸ gamma0CuspWidth_pos N g
+
+/-- The canonical width computes the actual real analytic width in every
+integral coordinate representing the cusp orbit. -/
+theorem gamma0Cusp_widthInfty_eq_orbitWidth (N : ℕ) [NeZero N] (g : SL(2, ℤ)) :
+    (gamma0CuspCoordinate N g).widthInfty = (gamma0OrbitWidth N (gamma0Cusp N g) : ℝ) := by
+  rw [gamma0Cusp_widthInfty]
+  exact_mod_cast (gamma0OrbitWidth_matrix N g).symm
+
+#print axioms gamma0CuspOrbitOfPoint_smul
+#print axioms gamma0Cusp_widthInfty_eq_orbitWidth
 #print axioms gamma0CuspClassification
 #print axioms gamma0CuspEquiv_label
 #print axioms gamma0Cusp_card
