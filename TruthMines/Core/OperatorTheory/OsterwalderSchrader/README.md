@@ -10,6 +10,16 @@ This module formalizes classical operator quantization, not the Yang–Mills mas
 * `EuclideanMeasure` builds actual Koopman pullbacks on Mathlib `L²(μ)` and identifies every shifted correlation `∫ conjugate(F(θx)) G(τ_t x) dμ` with a matrix coefficient of the completed transfer. Here measure preservation, the original integral site positivity, invariance of the positive-time subspace forward, and strong continuity on ambient `L²` are inputs; none of the conclusions about the physical semigroup is assumed.
 * The downstream `YangMills4DPlaquetteCorrelationLength.SitePhysicalHilbert` constructs the completed Hilbert space of the actual SU(N) Wilson site reflection for all even temporal extents and real couplings, including a unit vacuum. It makes no translation-invariance claim for the positive half of a finite circle.
 
+### Time-zero multiplication and ordered fields
+
+[TimeZeroSharp](TimeZeroSharp.lean) constructs the unique unital star
+representation of the continuous boundary algebra on the reflected Hilbert
+space. Its operator norm is the essential supremum for the original measure;
+the norm on the unreflected ambient space alone would not prove this.
+The [Wilson application](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/TimeZeroReconstruction.md)
+recovers the original spatial-slice product integrals at every finite list of
+ordered lattice times, including ties, without assuming the Markov property.
+
 ### Cyclic spectral reconstruction
 
 For a positive discrete-time transfer, `CyclicMeasure` evaluates the real continuous
@@ -38,6 +48,8 @@ The finite positive half of a time circle need not be shift-invariant. [The actu
 
 [`SpacetimeCalculus`](SpacetimeCalculus.lean) represents a positive contraction and a commuting unitary action of ℤ³ by one continuous calculus on [0,1] × (S¹)³. [`SpacetimeCyclic`](SpacetimeCyclic.lean) specializes the common Gram extension to give the full multiplication model of each closed joint orbit. For the [actual Wilson theorem and its time marginal](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/SpacetimeSpectrum.md), the mixed moments are the original reflected integrals at every signed spatial displacement, not a pure-point spectral ansatz.
 
+[The Borel projection theorem](BorelProjectionTheorem.lean) passes from vector-wise cyclic models to one operator on the entire original Hilbert space for each Borel event. For every representation of C(K) on a complex Hilbert space, with K an arbitrary compact metric space, it constructs a unique normalized resolution by orthogonal projections, with strong countable additivity. The [Wilson theorem](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/JointProjections.md) identifies its diagonal event weights with the actual joint time and spatial momentum measures, including the zero-transfer slice.
+
 ## Vacuum spectrum and exponential temporal clustering
 
 Let T be the positive one-step transfer for any [actual even-periodic infinite-volume Wilson law](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/Theorem.lean), Ω its unit constant vacuum, and r > 0. The [Wilson specialization](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/SpectralGap.lean) identifies three equivalent statements:
@@ -53,3 +65,7 @@ Here C(F,G;n) is the reflected, shifted integral under the given Wilson measure 
 **Classical basis.** [Lüscher, *Selected Topics in Lattice Field Theory*, §2.1, pp. 460–461](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=11) gives the transfer-matrix interpretation and finite-spatial-volume spectral expansion. For the non-discrete case use [Teschl, *Mathematical Methods in Quantum Mechanics*, 2nd ed., §3.1, Theorems 3.7–3.8](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe.pdf#page=108). If an observable vector x has spectral weight above r+ε, its even moment is at least (r+ε)^(2n) times that weight. A bound C_x r^(2n) therefore forces the projection on [r+ε,∞) to annihilate x. A bounded projection annihilating a dense set is zero. This gives the converse for continuous as well as discrete spectra; no isolated eigenvalue is postulated. See [Osterwalder–Seiler, *Gauge field theories on a lattice*, DOI `10.1016/0003-4916(78)90039-8`](https://doi.org/10.1016/0003-4916%2878%2990039-8) for the gauge-theory framework.
 
 **Kernel-checked route.** `SpectralGap` identifies even moments with squared orbit norms; after rescaling by 1/r, the pointwise bounded-orbit argument gives ‖Tx‖ ≤ r‖x‖. `DenseSpectrum` passes to every vector by closedness and applies Mathlib's C*-norm/spectrum theorem. `VacuumSpectrum` projects to the actual vacuum complement. The Wilson specialization uses the single previously constructed Hilbert space, T, Ω, and exact measure correlations. No second Haar law, state space, transfer or approximation is introduced. The [finite-channel algebraic construction in #504](https://github.com/tomato414941/truth-mines/pull/504) is not used as a surrogate for this dense infinite-volume space.
+
+## The logarithmic Hamiltonian and real time
+
+[`nonnegative_selfAdjoint_stone`](StoneHamiltonian.lean) constructs the unique strongly continuous real-time unitary group for any nonnegative self-adjoint partial Hilbert operator. Its strong derivative exists exactly on the original maximal domain, and the group preserves the full graph. [`StoneLogarithm`](StoneLogarithm.lean) applies this to the logarithm of any positive contractive transfer on the orthogonal complement of its kernel. The [Wilson application and derivation](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StoneDynamics.md) use the actual lattice Hilbert space; no eigenbasis, continuum limit, or positive mass gap is assumed.
