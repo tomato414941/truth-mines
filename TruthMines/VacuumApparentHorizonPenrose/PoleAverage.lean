@@ -135,4 +135,3 @@ lemma avg_smooth {h : ℝ → ℝ} {c : ℝ} (hc : c ∈ window)
 end Pole
 
 end TruthMines.VacuumApparentHorizonPenrose
-

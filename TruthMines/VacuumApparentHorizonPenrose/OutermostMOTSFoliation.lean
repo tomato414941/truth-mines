@@ -150,4 +150,3 @@ theorem outermost (hf : SolvesAxGraph f) (hc : AxisymmetricCoreBounds)
 end SolvesAxGraph
 
 end TruthMines.VacuumApparentHorizonPenrose
-

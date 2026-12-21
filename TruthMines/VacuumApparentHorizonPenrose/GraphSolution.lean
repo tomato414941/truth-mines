@@ -96,4 +96,3 @@ theorem exists_ax_graph (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBou
     linarith
 
 end TruthMines.VacuumApparentHorizonPenrose
-

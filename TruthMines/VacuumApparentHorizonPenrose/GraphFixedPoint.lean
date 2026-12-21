@@ -156,4 +156,3 @@ theorem exists_fixed (hc : AxisymmetricCoreBounds) (hg : AxisymmetricGraphBounds
 end Pole
 
 end TruthMines.VacuumApparentHorizonPenrose
-

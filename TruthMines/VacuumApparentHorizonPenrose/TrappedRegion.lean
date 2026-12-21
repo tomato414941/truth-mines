@@ -77,4 +77,3 @@ theorem outermost_of_local_confinement {g k : Sym2Field3} {S : BoundingSurfaceP3
     ⟨hx,hle⟩)).2
 
 end TruthMines.VacuumApparentHorizonPenrose
-

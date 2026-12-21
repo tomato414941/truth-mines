@@ -110,4 +110,3 @@ lemma ax_expansion_test (hc : AxisymmetricCoreBounds) {f : ℝ → ℝ}
       exact pos_of_mul_pos_right hp hpos.le
 
 end TruthMines.VacuumApparentHorizonPenrose
-

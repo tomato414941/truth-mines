@@ -799,7 +799,77 @@ private lemma pderiv3_div_pow_radSqP3 (a : Fin 3) {N : Vec3 → ℝ} {x : Vec3} 
     field_simp [hQ.ne']
     ring
 
-set_option maxHeartbeats 1000000 in
+/-- Contract the three spatial sums before inserting the ODE. In this form
+    just two radial coefficients and one axial coefficient remain. -/
+private lemma momentum_reduce (x : Vec3) (Q r p : ℝ)
+    (F0 F1 F2 F3 F4 F5 F0' F1' F2' F3' F4' F5' T0 T2 T0' T2' : ℝ)
+    (hQ : Q ≠ 0) (hr : r ≠ 0) (he : Q = (x 0) ^ 2 + (x 1) ^ 2 + (x 2) ^ 2) :
+    let Γ := fun c a b : Fin 3 => (p - 1) / Q *
+      ((if b = c then 1 else 0) * x a + (if a = c then 1 else 0) * x b -
+        (if a = b then 1 else 0) * x c)
+    let K := fun b m : Fin 3 =>
+         (F0 * (if b = m then 1 else 0) * (Q) ^ 2 +
+          F1 * ((x 2) ^ 2 * (if b = m then 1 else 0) * Q) +
+          F2 * (x b * x m * Q) +
+          F3 * ((x 2) ^ 2 * x b * x m) +
+          F4 * ((if b = 2 then 1 else 0) * (if m = 2 then 1 else 0)) * (Q) ^ 2 +
+          F5 * (x 2 * (x b * (if m = 2 then 1 else 0) + x m * (if b = 2 then 1 else 0)) *
+            Q)) / Q ^ 3
+    let dK := fun a b m : Fin 3 =>
+        ((F0' * r * x a * (if b = m then 1 else 0) * (Q) ^ 2 +
+          F1' * r * x a * ((x 2) ^ 2 * (if b = m then 1 else 0) * Q) +
+          F2' * r * x a * (x b * x m * Q) +
+          F3' * r * x a * ((x 2) ^ 2 * x b * x m) +
+          F4' * r * x a *
+            ((if b = 2 then 1 else 0) * (if m = 2 then 1 else 0)) * (Q) ^ 2 +
+          F5' * r * x a *
+            (x 2 * (x b * (if m = 2 then 1 else 0) + x m * (if b = 2 then 1 else 0)) *
+              Q)) +
+         (F0 * (if b = m then 1 else 0) * (4 * Q * x a) +
+          F1 * (if b = m then 1 else 0) *
+            (2 * x 2 * (if (2 : Fin 3) = a then 1 else 0) * Q + (x 2) ^ 2 * (2 * x a)) +
+          F2 * (((if b = a then 1 else 0) * x m + x b * (if m = a then 1 else 0)) * Q +
+            x b * x m * (2 * x a)) +
+          F3 * (2 * x 2 * (if (2 : Fin 3) = a then 1 else 0) * x b * x m +
+            (x 2) ^ 2 * ((if b = a then 1 else 0) * x m + x b * (if m = a then 1 else 0))) +
+          F4 * ((if b = 2 then 1 else 0) * (if m = 2 then 1 else 0)) * (4 * Q * x a) +
+          F5 * (((if (2 : Fin 3) = a then 1 else 0) *
+              (x b * (if m = 2 then 1 else 0) + x m * (if b = 2 then 1 else 0)) +
+            x 2 * ((if b = a then 1 else 0) * (if m = 2 then 1 else 0) +
+              (if m = a then 1 else 0) * (if b = 2 then 1 else 0))) * Q +
+            x 2 * (x b * (if m = 2 then 1 else 0) + x m * (if b = 2 then 1 else 0)) *
+              (2 * x a))) * Q -
+         (F0 * (if b = m then 1 else 0) * (Q) ^ 2 +
+          F1 * ((x 2) ^ 2 * (if b = m then 1 else 0) * Q) +
+          F2 * (x b * x m * Q) +
+          F3 * ((x 2) ^ 2 * x b * x m) +
+          F4 * ((if b = 2 then 1 else 0) * (if m = 2 then 1 else 0)) * (Q) ^ 2 +
+          F5 * (x 2 * (x b * (if m = 2 then 1 else 0) + x m * (if b = 2 then 1 else 0)) *
+            Q)) * (6 * x a)) / (Q) ^ 4
+    let dT := fun idx : Fin 3 =>
+      ((T0' * r * x idx * Q + T2' * r * x idx * (x 2) ^ 2) +
+       (T0 * (2 * x idx) + T2 * (2 * x 2 * (if (2 : Fin 3) = idx then 1 else 0))) *
+         Q -
+       (T0 * Q + T2 * (x 2) ^ 2) * (2 * x idx)) / (Q) ^ 2
+    let X := r * (F0' + F2') - 2 * F0 + F5 + (p - 1) * (-2 * F0 - F4) - r ^ 3 * T0'
+    let Y := r * (F1' + F3' + F5') - 4 * F1 - 4 * F5 + (p - 1) * (-2 * F1 - F5) -
+      r ^ 2 * (r * T2' - 2 * T2)
+    let Z := 2 * F1 + r * (F4' + F5') - 2 * F4 + F5 + (p - 1) * (F4 + F5) -
+      r ^ 2 * (2 * T2)
+    ∀ i : Fin 3,
+      (∑ a : Fin 3, ∑ b : Fin 3, (if a = b then (r ^ 2 / Q)⁻¹ else 0) *
+        (dK a b i - (∑ c : Fin 3, Γ c a b * K c i) -
+          (∑ c : Fin 3, Γ c a i * K b c))) - dT i =
+        (x i * (Q * X + (x 2) ^ 2 * Y) + (if (2 : Fin 3) = i then 1 else 0) *
+          x 2 * Q * Z) / (Q ^ 2 * r ^ 2) := by
+  intro Γ K dK dT X Y Z
+  refine forall_fin3_ax ?_ ?_ ?_ <;>
+    (simp only [dK, dT, Γ, K, X, Y, Z, Fin.sum_univ_three, Fin.isValue, Fin.reduceEq, ↓reduceIte,
+       zero_mul, mul_zero, one_mul, mul_one, add_zero, zero_add, sub_zero, inv_div];
+     field_simp [hQ, hr];
+     rw [he];
+     ring)
+
 lemma momentum_axisymmetric_eq_zero {c_scale : ℝ} (hc : 0 < c_scale)
     {r rp d q0 B S : ℝ → ℝ} (hode : SatisfiesAxisymmetricVacuumODE r rp d q0 B S)
     {x : Vec3} (hx : x ≠ 0) (idx : Fin 3) :
@@ -1167,10 +1237,22 @@ lemma momentum_axisymmetric_eq_zero {c_scale : ℝ} (hc : 0 < c_scale)
   rw [hptr]
   clear hptr
   unfold covDiv3 axisymmetricG3
+  have hk : ∀ b m : Fin 3, axisymmetricK3 c_scale r d q0 B S x b m =
+         (F0 ρ * (if b = m then 1 else 0) * (radSqP3 x) ^ 2 +
+          F1 ρ * ((x 2) ^ 2 * (if b = m then 1 else 0) * radSqP3 x) +
+          F2 ρ * (x b * x m * radSqP3 x) +
+          F3 ρ * ((x 2) ^ 2 * x b * x m) +
+          F4 ρ * ((if b = 2 then 1 else 0) * (if m = 2 then 1 else 0)) * (radSqP3 x) ^ 2 +
+          F5 ρ * (x 2 * (x b * (if m = 2 then 1 else 0) + x m * (if b = 2 then 1 else 0)) *
+            radSqP3 x)) / (radSqP3 x) ^ 3 := by
+    intro b m
+    rw [axisymmetricK3_apply_div_Q3 c_scale r d q0 B S hx]
+    dsimp only [F0,F1,F2,F3,F4,F5,ρ]
+    ring
   simp_rw [conformalMetric3_inv_apply hΦ_pos.ne', hpk,
     christoffel3_conformalMetric3 hx hΦ_pos hdΦ,
     deriv_axisymmetricConformalFactor hc hode.admissible_r hode.deriv_r hu,
-    axisymmetricK3_apply_div_Q3 c_scale r d q0 B S hx]
+    hk]
   have hΦ_u : axisymmetricConformalFactor c_scale r ‖x‖ =
       (r (isoRhoOfRadius c_scale r ‖x‖)) ^ 2 / radSqP3 x :=
     axisymmetricConformalFactor_norm_eq r
@@ -1185,26 +1267,17 @@ lemma momentum_axisymmetric_eq_zero {c_scale : ℝ} (hc : 0 < c_scale)
     field_simp [hu.ne', hr_ne_u, hQ.ne']
     rw [hnorm4]
   simp_rw [hΦ_u, hnorm_div]
+  have hred := momentum_reduce x (radSqP3 x) (r ρ) (rp ρ)
+    (F0 ρ) (F1 ρ) (F2 ρ) (F3 ρ) (F4 ρ) (F5 ρ) F0' F1' F2' F3' F4' F5'
+    (T0 ρ) (T2 ρ) T0' T2' hQ.ne' hr_pos.ne' rfl idx
+  refine hred.trans ?_
   dsimp only [F0, F1, F2, F3, F4, F5, F0', F1', F2', F3', F4', F5', T0, T2, T0', T2',
-    dp0, q0p0, Bp0, ρ]
+    dp0, q0p0, Bp0]
   unfold axK0 axK1 axK2 axK3 axK4 axK5 axA0 axA2
-  have hQ_eq : radSqP3 x = (x 0) ^ 2 + (x 1) ^ 2 + (x 2) ^ 2 := rfl
-  generalize hQ_var : radSqP3 x = Qv at hQ hr_ne_u hQ_eq ⊢
-  generalize hr_var : r (isoRhoOfRadius c_scale r ‖x‖) = r0 at hr_ne_u ⊢
-  generalize rp (isoRhoOfRadius c_scale r ‖x‖) = rp0
-  generalize d (isoRhoOfRadius c_scale r ‖x‖) = d0
-  generalize q0 (isoRhoOfRadius c_scale r ‖x‖) = q0v
-  generalize B (isoRhoOfRadius c_scale r ‖x‖) = B0
-  generalize S (isoRhoOfRadius c_scale r ‖x‖) = S0
-  generalize Sp0 = Spv
-  have hQv_ne : Qv ≠ 0 := hQ.ne'
-  revert idx
-  refine forall_fin3_ax ?_ ?_ ?_ <;>
-    (simp only [Fin.sum_univ_three, Fin.isValue, Fin.reduceEq, ↓reduceIte,
-       zero_mul, mul_zero, one_mul, mul_one, add_zero, zero_add, sub_zero, inv_div];
-     field_simp [hQv_ne, hr_ne_u];
-     rw [hQ_eq];
-     ring)
+  apply div_eq_zero_iff.mpr
+  left
+  field_simp [hr_pos.ne']
+  ring
 
 theorem satisfiesVacuumConstraints3_axisymmetric {c_scale : ℝ} (hc : 0 < c_scale)
     {r rp d q0 B S : ℝ → ℝ} (hode : SatisfiesAxisymmetricVacuumODE r rp d q0 B S) :

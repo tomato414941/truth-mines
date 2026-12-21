@@ -109,4 +109,3 @@ lemma AxisymmetricGraphBounds.estimate (h : AxisymmetricGraphBounds)
     _ ≤ _ := (abs_add_le _ _).trans (add_le_add h1 h2)
 
 end TruthMines.VacuumApparentHorizonPenrose
-

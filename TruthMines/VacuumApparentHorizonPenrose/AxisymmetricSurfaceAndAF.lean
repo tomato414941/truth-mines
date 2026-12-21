@@ -313,8 +313,41 @@ private lemma forall_fin3_sf {P : Fin 3 → Prop} (h0 : P 0) (h1 : P 1) (h2 : P 
     ∀ i : Fin 3, P i := by
   intro i; fin_cases i; exacts [h0, h1, h2]
 
-set_option maxHeartbeats 600000 in
-set_option maxRecDepth 4000 in
+/-- Contract the projector against the six spatial coefficient tensors. The
+    special axis enters through the second coordinate of the normal numerator. -/
+private lemma projected_spatial_sum (x : Vec3) (R v K0 K1 K2 K3 K4 K5 : ℝ) :
+    let U := ‖x‖
+    let W := U ^ 2 * R ^ 2 + (U ^ 2 - (x 2) ^ 2) * v ^ 2
+    let D := fun c : Fin 3 => R * U * x c -
+      v * ((if (2 : Fin 3) = c then 1 else 0) * U ^ 2 - x 2 * x c)
+    (∑ a : Fin 3, ∑ b : Fin 3,
+      (((if a = b then (1 : ℝ) else 0) * U ^ 2 * W - D a * D b) *
+        (K0 * (if a = b then 1 else 0) * U ^ 4 +
+         K1 * (x 2) ^ 2 * (if a = b then 1 else 0) * U ^ 2 +
+         K2 * x a * x b * U ^ 2 +
+         K3 * (x 2) ^ 2 * x a * x b +
+         K4 * ((if a = 2 then 1 else 0) * (if b = 2 then 1 else 0)) * U ^ 4 +
+         K5 * x 2 * (x a * (if b = 2 then 1 else 0) + x b * (if a = 2 then 1 else 0)) *
+           U ^ 2))) =
+     2 * U ^ 2 * W * (K0 * U ^ 4 + K1 * (x 2) ^ 2 * U ^ 2) +
+     (U ^ 4 * W - (R * U ^ 3) ^ 2) * (K2 * U ^ 2 + K3 * (x 2) ^ 2) +
+     (U ^ 2 * W - D 2 ^ 2) * K4 * U ^ 4 +
+     (x 2 * U ^ 2 * W - R * U ^ 3 * D 2) * 2 * K5 * x 2 * U ^ 2 := by
+  intro U W D
+  have hx0_sq : (x 0) ^ 2 = U ^ 2 - (x 1) ^ 2 - (x 2) ^ 2 := by
+    dsimp only [U]
+    rw [norm_sq_eq_sum_fin3 x]
+    ring
+  have hx0_4 : (x 0) ^ 4 = (U ^ 2 - (x 1) ^ 2 - (x 2) ^ 2) ^ 2 := by
+    rw [← hx0_sq]
+    ring
+  simp only [D,W,Fin.sum_univ_three,Fin.isValue,Fin.reduceEq,↓reduceIte,
+    zero_mul,mul_zero,one_mul,mul_one,add_zero,zero_add]
+  ring_nf
+  repeat rw [hx0_4]
+  repeat rw [hx0_sq]
+  ring
+
 lemma surfaceTrace3_axisymmetricDefiningFn {c_scale : ℝ} (hc : 0 < c_scale)
     {r f : ℝ → ℝ} (hr : IsAdmissibleRadialProfile r) (d q0 B S : ℝ → ℝ)
     {x : Vec3} (hx : x ≠ 0) {fp0 : ℝ} (hf : HasDerivAt f fp0 (polarCos3 x)) :
@@ -371,10 +404,6 @@ lemma surfaceTrace3_axisymmetricDefiningFn {c_scale : ℝ} (hc : 0 < c_scale)
        ring)
   let r0 := r (isoRhoOfRadius c_scale r ‖x‖)
   let W_poly := ‖x‖ ^ 2 * r0 ^ 2 + (‖x‖ ^ 2 - (x 2) ^ 2) * fp0 ^ 2
-  have hx0_sq : (x 0) ^ 2 = ‖x‖ ^ 2 - (x 1) ^ 2 - (x 2) ^ 2 := by
-    rw [norm_sq_eq_sum_fin3 x]; ring
-  have hx0_4 : (x 0) ^ 4 = (‖x‖ ^ 2 - (x 1) ^ 2 - (x 2) ^ 2) ^ 2 := by
-    rw [← hx0_sq]; ring
   have h2_le : (x 2) ^ 2 ≤ ‖x‖ ^ 2 := by
     rw [norm_sq_eq_sum_fin3 x]; nlinarith [sq_nonneg (x 0), sq_nonneg (x 1)]
   have hW_poly_pos : 0 < W_poly := by
@@ -460,13 +489,15 @@ lemma surfaceTrace3_axisymmetricDefiningFn {c_scale : ℝ} (hc : 0 < c_scale)
       fp0 ^ 2 * (‖x‖ ^ 2 - (x 2) ^ 2) ≠ 0 := by linarith
   field_simp [hu.ne', hr_pos.ne', hW2_pos.ne', hW_poly_pos.ne', hden_r2]
   rw [← hS_lhs]
-  dsimp only [W_poly, dF_num, r0]
+  let t := isoRhoOfRadius c_scale r ‖x‖
+  have hs := projected_spatial_sum x (r t) fp0
+    (axK0 (d t) (q0 t) (S t)) (axK1 (d t) (S t)) (axK2 (d t) (q0 t) (B t) (S t))
+    (axK3 (d t) (B t) (S t)) (axK4 (d t) (S t)) (axK5 (d t) (B t) (S t))
+  dsimp only [W_poly,dF_num,r0]
+  dsimp only [t] at hs
+  rw [hs]
   unfold axK0 axK1 axK2 axK3 axK4 axK5 axA0 axA2
-  simp only [Fin.sum_univ_three, Fin.isValue, Fin.reduceEq, ↓reduceIte,
-    zero_mul, mul_zero, one_mul, mul_one, add_zero, zero_add]
-  ring_nf
-  repeat rw [hx0_4]
-  repeat rw [hx0_sq]
+  simp only [↓reduceIte]
   ring
 
 lemma pderiv3_pderiv3_polarCos3 (a b : Fin 3) {x : Vec3} (hx : x ≠ 0) :
@@ -519,7 +550,6 @@ lemma pderiv3_pderiv3_polarCos3 (a b : Fin 3) {x : Vec3} (hx : x ≠ 0) :
   field_simp [hu.ne']
   ring
 
-set_option maxHeartbeats 600000 in
 lemma meanCurvature3_axisymmetricDefiningFn {c_scale : ℝ} (hc : 0 < c_scale)
     {r rp f : ℝ → ℝ} (hr : IsAdmissibleRadialProfile r)
     (hdr : ∀ ρ : ℝ, HasDerivAt r (rp ρ) ρ)
@@ -1187,64 +1217,23 @@ private lemma abs_pderiv3_homog_div_radSq
         ≤ c_dH / ‖x‖ ^ 3 + (2 * (m : ℝ) * c_H) / ‖x‖ ^ 3 := add_le_add ht1 ht2
       _ = (c_dH + 2 * ((k + 2 : ℕ) : ℝ) * c_H) / ‖x‖ ^ 3 := by dsimp [m]; ring
 
-set_option maxHeartbeats 800000 in
-lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM : 1 ≤ M)
-    {r rp d q0 B S : ℝ → ℝ} (hode : SatisfiesAxisymmetricVacuumODE r rp d q0 B S)
-    {x : Vec3} (hx : x ≠ 0)
-    (hrp : |rp (isoRhoOfRadius c_scale r ‖x‖)| ≤ M)
-    (hB : |B (isoRhoOfRadius c_scale r ‖x‖)| ≤ M)
-    (hS : |S (isoRhoOfRadius c_scale r ‖x‖)| ≤ M)
-    (hdS_b : |r (isoRhoOfRadius c_scale r ‖x‖) * deriv S (isoRhoOfRadius c_scale r ‖x‖)| ≤ M)
-    (hd : |d (isoRhoOfRadius c_scale r ‖x‖)| ≤ M / (r (isoRhoOfRadius c_scale r ‖x‖)) ^ 2)
-    (hq0 : |q0 (isoRhoOfRadius c_scale r ‖x‖)| ≤ M / (r (isoRhoOfRadius c_scale r ‖x‖)) ^ 2) :
-    (∀ i j : Fin 3,
-      |axisymmetricK3 c_scale r d q0 B S x i j| ≤ (42 * M ^ 3) / ‖x‖ ^ 2) ∧
-    (∀ i j a : Fin 3,
-      |pderiv3 a (fun z => axisymmetricK3 c_scale r d q0 B S z i j) x| ≤
-        (2400 * M ^ 6) / ‖x‖ ^ 3) := by
-  have hu : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  let ρ := isoRhoOfRadius c_scale r ‖x‖
-  have hr_pos : 0 < r ρ := hode.admissible_r.pos ρ
-  have hM0 : 0 ≤ M := by linarith
-  have hM12 : M ≤ M ^ 2 := by nlinarith
-  have hM23 : M ^ 2 ≤ M ^ 3 := by nlinarith
-  have hM34 : M ^ 3 ≤ M ^ 4 := by nlinarith
-  have hM45 : M ^ 4 ≤ M ^ 5 := by nlinarith
-  have hM56 : M ^ 5 ≤ M ^ 6 := by nlinarith
-  have hdr2 : (r ρ) ^ 2 * |d ρ| ≤ M := by
-    calc (r ρ) ^ 2 * |d ρ| ≤ (r ρ) ^ 2 * (M / (r ρ) ^ 2) :=
-          mul_le_mul_of_nonneg_left hd (by positivity)
-      _ = M := by field_simp [hr_pos.ne']
-  have hqr2 : (r ρ) ^ 2 * |q0 ρ| ≤ M := by
-    calc (r ρ) ^ 2 * |q0 ρ| ≤ (r ρ) ^ 2 * (M / (r ρ) ^ 2) :=
-          mul_le_mul_of_nonneg_left hq0 (by positivity)
-      _ = M := by field_simp [hr_pos.ne']
-  have hB2 : (B ρ) ^ 2 ≤ M ^ 2 := by
-    have := pow_le_pow_left₀ (abs_nonneg _) hB 2; simpa [sq_abs] using this
-  have hS2 : (S ρ) ^ 2 ≤ M ^ 2 := by
-    have := pow_le_pow_left₀ (abs_nonneg _) hS 2; simpa [sq_abs] using this
-  have hA2_b : |axA2 (B ρ) (S ρ)| ≤ 2 * M ^ 2 := by
-    unfold axA2
-    rw [abs_le]
-    constructor <;> nlinarith [sq_nonneg (B ρ), sq_nonneg (S ρ)]
-  have hA0_b : (r ρ) ^ 2 * |axA0 (d ρ) (q0 ρ) (B ρ) (S ρ)| ≤ 5 * M ^ 3 := by
-    unfold axA0
-    have h1 : |-axA2 (B ρ) (S ρ) - 1 / 2| ≤ 3 * M ^ 2 := by
-      have := abs_le.mp hA2_b; rw [abs_le]; constructor <;> nlinarith
-    have h2 : |(B ρ) ^ 2 - (S ρ) ^ 2 / 2| ≤ 2 * M ^ 2 := by
-      rw [abs_le]; constructor <;> nlinarith [sq_nonneg (B ρ), sq_nonneg (S ρ)]
-    calc (r ρ) ^ 2 * |(-axA2 (B ρ) (S ρ) - 1 / 2) * q0 ρ + ((B ρ) ^ 2 - (S ρ) ^ 2 / 2) * d ρ|
-        ≤ (r ρ) ^ 2 * (|-axA2 (B ρ) (S ρ) - 1 / 2| * |q0 ρ| +
-            |(B ρ) ^ 2 - (S ρ) ^ 2 / 2| * |d ρ|) := by
-          gcongr
-          exact (abs_add_le _ _).trans (by rw [abs_mul, abs_mul])
-      _ = |-axA2 (B ρ) (S ρ) - 1 / 2| * ((r ρ) ^ 2 * |q0 ρ|) +
-          |(B ρ) ^ 2 - (S ρ) ^ 2 / 2| * ((r ρ) ^ 2 * |d ρ|) := by ring
-      _ ≤ (3 * M ^ 2) * M + (2 * M ^ 2) * M :=
-          add_le_add (mul_le_mul h1 hqr2 (by positivity) (by positivity))
-            (mul_le_mul h2 hdr2 (by positivity) (by positivity))
-      _ = 5 * M ^ 3 := by ring
-  -- Define `F0..F5` and their derivatives at `ρ`
+private lemma ax_scaled_coeff_bounds {ρ M : ℝ} (hM : 1 ≤ M)
+    {r d q0 B S : ℝ → ℝ} (hr_pos : 0 < r ρ) (hB : |B ρ| ≤ M) (hS : |S ρ| ≤ M)
+    (hdr2 : (r ρ) ^ 2 * |d ρ| ≤ M)
+    (hqr2 : (r ρ) ^ 2 * |q0 ρ| ≤ M)
+    (hA2_b : |axA2 (B ρ) (S ρ)| ≤ 2 * M ^ 2)
+    (hA0_b : (r ρ) ^ 2 * |axA0 (d ρ) (q0 ρ) (B ρ) (S ρ)| ≤ 5 * M ^ 3) :
+    |(r ρ) ^ 2 * axK0 (d ρ) (q0 ρ) (S ρ)| ≤ 6 * M ^ 3 ∧
+    |(r ρ) ^ 2 * axK1 (d ρ) (S ρ)| ≤ 6 * M ^ 3 ∧
+    |(r ρ) ^ 2 * axK2 (d ρ) (q0 ρ) (B ρ) (S ρ)| ≤ 6 * M ^ 3 ∧
+    |(r ρ) ^ 2 * axK3 (d ρ) (B ρ) (S ρ)| ≤ 6 * M ^ 3 ∧
+    |(r ρ) ^ 2 * axK4 (d ρ) (S ρ)| ≤ 6 * M ^ 3 ∧
+    |(r ρ) ^ 2 * axK5 (d ρ) (B ρ) (S ρ)| ≤ 6 * M ^ 3 := by
+  have hM0 : 0 ≤ M := zero_le_one.trans hM
+  have hM12 : M ≤ M ^ 2 := by
+    simpa using pow_le_pow_right₀ hM (show 1 ≤ 2 by decide)
+  have hM23 : M ^ 2 ≤ M ^ 3 := by
+    simpa using pow_le_pow_right₀ hM (show 2 ≤ 3 by decide)
   let F0 : ℝ → ℝ := fun s => (r s) ^ 2 * axK0 (d s) (q0 s) (S s)
   let F1 : ℝ → ℝ := fun s => (r s) ^ 2 * axK1 (d s) (S s)
   let F2 : ℝ → ℝ := fun s => (r s) ^ 2 * axK2 (d s) (q0 s) (B s) (S s)
@@ -1261,7 +1250,7 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
             mul_le_mul_of_nonneg_left ((abs_sub _ _).trans (by rw [abs_mul])) (by positivity)
         _ = (r ρ) ^ 2 * |q0 ρ| + |S ρ| * ((r ρ) ^ 2 * |d ρ|) := by ring
         _ ≤ M + M * M := add_le_add hqr2 (mul_le_mul hS hdr2 (by positivity) hM0)
-    nlinarith
+    linarith only [hM0,h1,hM12,hM23]
   have hBF1 : |F1 ρ| ≤ 6 * M ^ 3 := by
     dsimp [F1]; unfold axK1
     rw [abs_mul, abs_of_pos (pow_pos hr_pos 2), abs_div, h2_abs]
@@ -1271,7 +1260,7 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
             mul_le_mul_of_nonneg_left ((abs_add_le _ _).trans (by rw [abs_mul])) (by positivity)
         _ = (r ρ) ^ 2 * |d ρ| + |S ρ| * ((r ρ) ^ 2 * |d ρ|) := by ring
         _ ≤ M + M * M := add_le_add hdr2 (mul_le_mul hS hdr2 (by positivity) hM0)
-    nlinarith
+    linarith only [hM0,h1,hM12,hM23]
   have hBF2 : |F2 ρ| ≤ 6 * M ^ 3 := by
     have hrew : F2 ρ = (r ρ) ^ 2 * axA0 (d ρ) (q0 ρ) (B ρ) (S ρ) - F0 ρ := by
       dsimp [F2, F0]; unfold axK2 axK0; ring
@@ -1284,11 +1273,11 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
               mul_le_mul_of_nonneg_left ((abs_sub _ _).trans (by rw [abs_mul])) (by positivity)
           _ = (r ρ) ^ 2 * |q0 ρ| + |S ρ| * ((r ρ) ^ 2 * |d ρ|) := by ring
           _ ≤ M + M * M := add_le_add hqr2 (mul_le_mul hS hdr2 (by positivity) hM0)
-      nlinarith
+      linarith only [hM0,h1,hM12,hM23]
     rw [hrew]
     refine (abs_sub _ _).trans ?_
     rw [abs_mul, abs_of_pos (pow_pos hr_pos 2)]
-    linarith
+    linarith only [hA0_b,hF0_small]
   have hBF3 : |F3 ρ| ≤ 6 * M ^ 3 := by
     dsimp [F3]; unfold axK3
     rw [abs_mul, abs_of_pos (pow_pos hr_pos 2)]
@@ -1301,102 +1290,57 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
         exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hB zero_le_two) (abs_nonneg _)
       have hc1 : |(S ρ * d ρ - d ρ) / 2| ≤ ((M + 1) / 2) * |d ρ| := by
         rw [show S ρ * d ρ - d ρ = (S ρ - 1) * d ρ by ring, abs_div, abs_mul, h2_abs]
-        have hs1 : |S ρ - 1| ≤ M + 1 := (abs_sub _ _).trans (by norm_num; linarith)
+        have hs1 : |S ρ - 1| ≤ M + 1 := (abs_sub _ _).trans (by norm_num; linarith only [hS])
         calc |S ρ - 1| * |d ρ| / 2 ≤ ((M + 1) * |d ρ|) / 2 :=
               div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right hs1 (abs_nonneg _)) zero_le_two
           _ = ((M + 1) / 2) * |d ρ| := by ring
-      exact ((abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)).trans (by linarith)
+      exact ((abs_add_le _ _).trans (add_le_add (abs_add_le _ _) le_rfl)).trans (by linarith only [ha,hb,hc1])
     calc (r ρ) ^ 2 * |axA2 (B ρ) (S ρ) * d ρ + 2 * B ρ * d ρ + (S ρ * d ρ - d ρ) / 2|
         ≤ (r ρ) ^ 2 * ((2 * M ^ 2 + 2 * M + (M + 1) / 2) * |d ρ|) :=
           mul_le_mul_of_nonneg_left h1 (by positivity)
       _ = (2 * M ^ 2 + 2 * M + (M + 1) / 2) * ((r ρ) ^ 2 * |d ρ|) := by ring
       _ ≤ (2 * M ^ 2 + 2 * M + (M + 1) / 2) * M :=
           mul_le_mul_of_nonneg_left hdr2 (by positivity)
-      _ ≤ 6 * M ^ 3 := by nlinarith
+      _ ≤ 6 * M ^ 3 := by linarith only [hM0,hM12,hM23]
   have hBF4 : |F4 ρ| ≤ 6 * M ^ 3 := by
     dsimp [F4]; unfold axK4
     rw [abs_mul, abs_mul, abs_of_pos (pow_pos hr_pos 2)]
     calc (r ρ) ^ 2 * (|S ρ| * |d ρ|) = |S ρ| * ((r ρ) ^ 2 * |d ρ|) := by ring
       _ ≤ M * M := mul_le_mul hS hdr2 (by positivity) hM0
-      _ ≤ 6 * M ^ 3 := by nlinarith
+      _ ≤ 6 * M ^ 3 := by linarith only [hM0,hM12,hM23]
   have hBF5 : |F5 ρ| ≤ 6 * M ^ 3 := by
     dsimp [F5]; unfold axK5
     rw [abs_mul, abs_neg, abs_of_pos (pow_pos hr_pos 2)]
     calc (r ρ) ^ 2 * |S ρ * d ρ + B ρ * d ρ|
         ≤ (r ρ) ^ 2 * ((|S ρ| + |B ρ|) * |d ρ|) := by
-          gcongr; exact (abs_add_le _ _).trans (by rw [abs_mul, abs_mul]; linarith)
+          gcongr; exact (abs_add_le _ _).trans (by rw [abs_mul, abs_mul]; linarith only)
       _ = (|S ρ| + |B ρ|) * ((r ρ) ^ 2 * |d ρ|) := by ring
       _ ≤ (M + M) * M := mul_le_mul (add_le_add hS hB) hdr2 (by positivity) (by positivity)
-      _ ≤ 6 * M ^ 3 := by nlinarith
-  -- Derivatives of `F0..F5` at `ρ` and bounds on `|F_l' * r ρ| ≤ 160 * M ^ 6`
-  let Sp0 := deriv S ρ
-  have hdS : HasDerivAt S Sp0 ρ := (hode.smooth_S.differentiable (by simp) ρ).hasDerivAt
-  let dp0 := (d ρ / r ρ) * ((-2 * (B ρ) ^ 2 + (S ρ) ^ 2 / 2 - 3 / 2) * rp ρ + 3 * B ρ)
-  let q0p0 := ((2 * axA0 (d ρ) (q0 ρ) (B ρ) (S ρ) - q0 ρ) * rp ρ - B ρ * d ρ) / r ρ
-  let Bp0 := ((2 * (B ρ) ^ 3 - B ρ * (S ρ) ^ 2 / 2 - 3 * B ρ / 2) * rp ρ -
-      (B ρ) ^ 2 - (S ρ) ^ 2 / 2 - 2 * S ρ - 1 / 2) / r ρ
-  have hA2_d : HasDerivAt (fun s => axA2 (B s) (S s))
-      ((2 * S ρ * Sp0 - 8 * B ρ * Bp0) / 4) ρ := by
-    unfold axA2
-    have h1 := ((hdS.pow 2).sub (((hode.deriv_B ρ).pow 2).const_mul 4)).sub_const 1
-    convert h1.div_const 4 using 1; ring
-  let A0' := (-(2 * S ρ * Sp0 - 8 * B ρ * Bp0) / 4) * q0 ρ +
-      (-axA2 (B ρ) (S ρ) - 1 / 2) * q0p0 +
-      (2 * B ρ * Bp0 - S ρ * Sp0) * d ρ +
-      ((B ρ) ^ 2 - (S ρ) ^ 2 / 2) * dp0
-  have hA0_d : HasDerivAt (fun s => axA0 (d s) (q0 s) (B s) (S s)) A0' ρ := by
-    unfold axA0
-    have h1 : HasDerivAt
-        (fun s => (-axA2 (B s) (S s) - 1 / 2) * q0 s + ((B s) ^ 2 - (S s) ^ 2 / 2) * d s) _ ρ :=
-      ((hA2_d.neg.sub_const (1 / 2 : ℝ)).mul (hode.deriv_q0 ρ)).add
-        ((((hode.deriv_B ρ).pow 2).sub ((hdS.pow 2).div_const 2)).mul (hode.deriv_d ρ))
-    convert h1 using 1; dsimp [A0', q0p0, Bp0, dp0]; ring
-  have hSd_d : HasDerivAt (fun s => S s * d s) (Sp0 * d ρ + S ρ * dp0) ρ :=
-    hdS.mul (hode.deriv_d ρ)
-  have hBd_d : HasDerivAt (fun s => B s * d s) (Bp0 * d ρ + B ρ * dp0) ρ :=
-    (hode.deriv_B ρ).mul (hode.deriv_d ρ)
-  have hr2_d : HasDerivAt (fun s => (r s) ^ 2) (2 * r ρ * rp ρ) ρ := by
-    convert (hode.deriv_r ρ).pow 2 using 1; ring
-  let F0' := 2 * r ρ * rp ρ * axK0 (d ρ) (q0 ρ) (S ρ) +
-      (r ρ) ^ 2 * ((q0p0 - (Sp0 * d ρ + S ρ * dp0)) / 2)
-  let F1' := 2 * r ρ * rp ρ * axK1 (d ρ) (S ρ) +
-      (r ρ) ^ 2 * ((dp0 + (Sp0 * d ρ + S ρ * dp0)) / 2)
-  let F2' := 2 * r ρ * rp ρ * axK2 (d ρ) (q0 ρ) (B ρ) (S ρ) +
-      (r ρ) ^ 2 * (A0' - (q0p0 - (Sp0 * d ρ + S ρ * dp0)) / 2)
-  let F3' := 2 * r ρ * rp ρ * axK3 (d ρ) (B ρ) (S ρ) +
-      (r ρ) ^ 2 * (((2 * S ρ * Sp0 - 8 * B ρ * Bp0) / 4) * d ρ +
-        axA2 (B ρ) (S ρ) * dp0 + 2 * (Bp0 * d ρ + B ρ * dp0) +
-        ((Sp0 * d ρ + S ρ * dp0) - dp0) / 2)
-  let F4' := 2 * r ρ * rp ρ * axK4 (d ρ) (S ρ) + (r ρ) ^ 2 * (Sp0 * d ρ + S ρ * dp0)
-  let F5' := 2 * r ρ * rp ρ * axK5 (d ρ) (B ρ) (S ρ) -
-      (r ρ) ^ 2 * ((Sp0 * d ρ + S ρ * dp0) + (Bp0 * d ρ + B ρ * dp0))
-  have hdF0 : HasDerivAt F0 F0' ρ := by
-    dsimp [F0, F0']; unfold axK0
-    convert hr2_d.mul (((hode.deriv_q0 ρ).sub hSd_d).div_const 2) using 1
-  have hdF1 : HasDerivAt F1 F1' ρ := by
-    dsimp [F1, F1']; unfold axK1
-    convert hr2_d.mul (((hode.deriv_d ρ).add hSd_d).div_const 2) using 1
-  have hdF2 : HasDerivAt F2 F2' ρ := by
-    dsimp [F2, F2']; unfold axK2
-    convert hr2_d.mul (hA0_d.sub (((hode.deriv_q0 ρ).sub hSd_d).div_const 2)) using 1
-  have hdF3 : HasDerivAt F3 F3' ρ := by
-    dsimp [F3, F3']; unfold axK3
-    have h1 : HasDerivAt (fun s => (r s) ^ 2 *
-        (axA2 (B s) (S s) * d s + 2 * (B s * d s) + (S s * d s - d s) / 2)) _ ρ :=
-      hr2_d.mul (((hA2_d.mul (hode.deriv_d ρ)).add (hBd_d.const_mul 2)).add
-        ((hSd_d.sub (hode.deriv_d ρ)).div_const 2))
-    convert h1 using 1
-    · ext s; ring
-    · dsimp [dp0]; ring
-  have hdF4 : HasDerivAt F4 F4' ρ := by
-    dsimp [F4, F4']; unfold axK4; convert hr2_d.mul hSd_d using 1
-  have hdF5 : HasDerivAt F5 F5' ρ := by
-    dsimp [F5, F5']; unfold axK5
-    have h1 : HasDerivAt (fun s => (r s) ^ 2 * (-(S s * d s + B s * d s))) _ ρ :=
-      hr2_d.mul ((hSd_d.add hBd_d).neg)
-    convert h1 using 1
-    ring
-  -- Bounds on `(r ρ)^3 * |dp0|`, `(r ρ)^3 * |q0p0|`, `r ρ * |Bp0|`, `r ρ * |A2'|`, `(r ρ)^3 * |A0'|`
+      _ ≤ 6 * M ^ 3 := by linarith only [hM0,hM12,hM23]
+  exact ⟨hBF0,hBF1,hBF2,hBF3,hBF4,hBF5⟩
+
+private lemma ax_scaled_ode_bounds {ρ M : ℝ} (hM : 1 ≤ M)
+    {r rp d q0 B S : ℝ → ℝ} (hr_pos : 0 < r ρ) (hrp : |rp ρ| ≤ M)
+    (hB : |B ρ| ≤ M) (hS : |S ρ| ≤ M)
+    (hdr2 : (r ρ) ^ 2 * |d ρ| ≤ M)
+    (hqr2 : (r ρ) ^ 2 * |q0 ρ| ≤ M)
+    (hB2 : (B ρ) ^ 2 ≤ M ^ 2)
+    (hS2 : (S ρ) ^ 2 ≤ M ^ 2)
+    (hA0_b : (r ρ) ^ 2 * |axA0 (d ρ) (q0 ρ) (B ρ) (S ρ)| ≤ 5 * M ^ 3) :
+    let dp0 := (d ρ / r ρ) * ((-2 * (B ρ) ^ 2 + (S ρ) ^ 2 / 2 - 3 / 2) * rp ρ + 3 * B ρ)
+    let q0p0 := ((2 * axA0 (d ρ) (q0 ρ) (B ρ) (S ρ) - q0 ρ) * rp ρ - B ρ * d ρ) / r ρ
+    let Bp0 := ((2 * (B ρ) ^ 3 - B ρ * (S ρ) ^ 2 / 2 - 3 * B ρ / 2) * rp ρ -
+        (B ρ) ^ 2 - (S ρ) ^ 2 / 2 - 2 * S ρ - 1 / 2) / r ρ
+    (r ρ) ^ 3 * |dp0| ≤ 8 * M ^ 4 ∧ (r ρ) ^ 3 * |q0p0| ≤ 12 * M ^ 4 ∧ r ρ * |Bp0| ≤ 10 * M ^ 4 := by
+  intro dp0 q0p0 Bp0
+  have hM0 : 0 ≤ M := zero_le_one.trans hM
+  have hM12 : M ≤ M ^ 2 := by
+    simpa using pow_le_pow_right₀ hM (show 1 ≤ 2 by decide)
+  have hM23 : M ^ 2 ≤ M ^ 3 := by
+    simpa using pow_le_pow_right₀ hM (show 2 ≤ 3 by decide)
+  have hM34 : M ^ 3 ≤ M ^ 4 := by
+    simpa using pow_le_pow_right₀ hM (show 3 ≤ 4 by decide)
+  have h2_abs : |(2 : ℝ)| = 2 := by norm_num
   have hrdp_b : (r ρ) ^ 3 * |dp0| ≤ 8 * M ^ 4 := by
     have hrew : (r ρ) ^ 3 * |dp0| =
         ((r ρ) ^ 2 * |d ρ|) * |(-2 * (B ρ) ^ 2 + (S ρ) ^ 2 / 2 - 3 / 2) * rp ρ + 3 * B ρ| := by
@@ -1406,15 +1350,15 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
     rw [hrew]
     have hcoef : |(-2 * (B ρ) ^ 2 + (S ρ) ^ 2 / 2 - 3 / 2) * rp ρ + 3 * B ρ| ≤ 8 * M ^ 3 := by
       have h1 : |-2 * (B ρ) ^ 2 + (S ρ) ^ 2 / 2 - 3 / 2| ≤ 4 * M ^ 2 := by
-        rw [abs_le]; constructor <;> nlinarith [sq_nonneg (B ρ), sq_nonneg (S ρ)]
+        rw [abs_le]; constructor <;> linarith only [hB2,hS2,hM,hM12,sq_nonneg (B ρ),sq_nonneg (S ρ)]
       have h2 : |(-2 * (B ρ) ^ 2 + (S ρ) ^ 2 / 2 - 3 / 2) * rp ρ| ≤ 4 * M ^ 3 := by
         rw [abs_mul]
         calc |-2 * (B ρ) ^ 2 + (S ρ) ^ 2 / 2 - 3 / 2| * |rp ρ|
             ≤ (4 * M ^ 2) * M := mul_le_mul h1 hrp (by positivity) (by positivity)
           _ = 4 * M ^ 3 := by ring
       have h3 : |3 * B ρ| ≤ 3 * M := by
-        rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3)]; linarith
-      exact (abs_add_le _ _).trans (by nlinarith)
+        rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 3)]; linarith only [hB]
+      exact (abs_add_le _ _).trans (by linarith only [h2,h3,hM0,hM12,hM23])
     calc ((r ρ) ^ 2 * |d ρ|) * |(-2 * (B ρ) ^ 2 + (S ρ) ^ 2 / 2 - 3 / 2) * rp ρ + 3 * B ρ|
         ≤ M * (8 * M ^ 3) := mul_le_mul hdr2 hcoef (by positivity) hM0
       _ = 8 * M ^ 4 := by ring
@@ -1439,7 +1383,7 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
         rwa [abs_mul, abs_of_pos (pow_pos hr_pos 2)]
       refine (abs_sub _ _).trans ?_
       rw [abs_mul, abs_of_pos two_pos]
-      nlinarith
+      linarith only [ha,hq,hM12,hM23]
     have h2 : |(2 * ((r ρ) ^ 2 * axA0 (d ρ) (q0 ρ) (B ρ) (S ρ)) - (r ρ) ^ 2 * q0 ρ) * rp ρ| ≤
         11 * M ^ 4 := by
       rw [abs_mul]
@@ -1450,10 +1394,8 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
       rw [abs_mul, abs_mul, abs_of_pos (pow_pos hr_pos 2)]
       calc |B ρ| * ((r ρ) ^ 2 * |d ρ|) ≤ M * M := mul_le_mul hB hdr2 (by positivity) hM0
         _ = M ^ 2 := (sq M).symm
-    exact (abs_sub _ _).trans (by nlinarith)
+    exact (abs_sub _ _).trans (by linarith only [h2,h3,hM23,hM34])
   have h3_abs : |(3 : ℝ)| = 3 := by norm_num
-  have h4_abs : |(4 : ℝ)| = 4 := by norm_num
-  have h8_abs : |(8 : ℝ)| = 8 := by norm_num
   have hrBp_b : r ρ * |Bp0| ≤ 10 * M ^ 4 := by
     have hrew : r ρ * |Bp0| =
         |(2 * (B ρ) ^ 3 - B ρ * (S ρ) ^ 2 / 2 - 3 * B ρ / 2) * rp ρ -
@@ -1463,16 +1405,16 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
     have hB3 : |B ρ| ^ 3 ≤ M ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hB 3
     have h1 : |2 * (B ρ) ^ 3 - B ρ * (S ρ) ^ 2 / 2 - 3 * B ρ / 2| ≤ 5 * M ^ 3 := by
       have ha : |2 * (B ρ) ^ 3| ≤ 2 * M ^ 3 := by
-        rw [abs_mul, h2_abs, abs_pow]; linarith
+        rw [abs_mul, h2_abs, abs_pow]; linarith only [hB3]
       have hb : |B ρ * (S ρ) ^ 2 / 2| ≤ M ^ 3 := by
         rw [abs_div, abs_mul, h2_abs, abs_sq]
         have : |B ρ| * (S ρ) ^ 2 ≤ M * M ^ 2 :=
           mul_le_mul hB hS2 (sq_nonneg _) hM0
-        linarith
+        linarith only [this,hM0,hM12,hM23]
       have hc1 : |3 * B ρ / 2| ≤ 2 * M ^ 3 := by
         rw [abs_div, abs_mul, h2_abs, h3_abs]
-        linarith [hB, hM12, hM23]
-      exact ((abs_sub _ _).trans (add_le_add (abs_sub _ _) le_rfl)).trans (by linarith)
+        linarith only [hM0,hB,hM12,hM23]
+      exact ((abs_sub _ _).trans (add_le_add (abs_sub _ _) le_rfl)).trans (by linarith only [ha,hb,hc1])
     have h2 : |(2 * (B ρ) ^ 3 - B ρ * (S ρ) ^ 2 / 2 - 3 * B ρ / 2) * rp ρ| ≤ 5 * M ^ 4 := by
       rw [abs_mul]
       calc |2 * (B ρ) ^ 3 - B ρ * (S ρ) ^ 2 / 2 - 3 * B ρ / 2| * |rp ρ|
@@ -1481,14 +1423,49 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
     have htail : |(B ρ) ^ 2 + (S ρ) ^ 2 / 2 + 2 * S ρ + 1 / 2| ≤ 5 * M ^ 2 := by
       have hs_abs := abs_le.mp hS
       rw [abs_le]
-      constructor <;> linarith [hB2, hS2, hs_abs.1, hs_abs.2, hM, hM12, sq_nonneg (B ρ), sq_nonneg (S ρ)]
+      constructor <;> linarith only [hB2, hS2, hs_abs.1, hs_abs.2, hM, hM12, sq_nonneg (B ρ), sq_nonneg (S ρ)]
     have hsub_eq :
         (2 * (B ρ) ^ 3 - B ρ * (S ρ) ^ 2 / 2 - 3 * B ρ / 2) * rp ρ -
           (B ρ) ^ 2 - (S ρ) ^ 2 / 2 - 2 * S ρ - 1 / 2 =
         (2 * (B ρ) ^ 3 - B ρ * (S ρ) ^ 2 / 2 - 3 * B ρ / 2) * rp ρ -
           ((B ρ) ^ 2 + (S ρ) ^ 2 / 2 + 2 * S ρ + 1 / 2) := by ring
     rw [hsub_eq]
-    exact (abs_sub _ _).trans (by linarith [hM23, hM34])
+    exact (abs_sub _ _).trans (by linarith only [h2,htail,hM23,hM34])
+  exact ⟨hrdp_b,hrqp_b,hrBp_b⟩
+
+private lemma ax_scaled_aux_deriv_bounds {ρ M : ℝ} (hM : 1 ≤ M)
+    {r d q0 B S : ℝ → ℝ} {dp0 q0p0 Bp0 Sp0 : ℝ}
+    (hr_pos : 0 < r ρ) (hB : |B ρ| ≤ M) (hS : |S ρ| ≤ M)
+    (hdS_b : |r ρ * Sp0| ≤ M)
+    (hdr2 : (r ρ) ^ 2 * |d ρ| ≤ M)
+    (hqr2 : (r ρ) ^ 2 * |q0 ρ| ≤ M)
+    (hB2 : (B ρ) ^ 2 ≤ M ^ 2)
+    (hS2 : (S ρ) ^ 2 ≤ M ^ 2)
+    (hA2_b : |axA2 (B ρ) (S ρ)| ≤ 2 * M ^ 2)
+    (hrdp_b : (r ρ) ^ 3 * |dp0| ≤ 8 * M ^ 4)
+    (hrqp_b : (r ρ) ^ 3 * |q0p0| ≤ 12 * M ^ 4)
+    (hrBp_b : r ρ * |Bp0| ≤ 10 * M ^ 4) :
+    let A0' := (-(2 * S ρ * Sp0 - 8 * B ρ * Bp0) / 4) * q0 ρ +
+        (-axA2 (B ρ) (S ρ) - 1 / 2) * q0p0 +
+        (2 * B ρ * Bp0 - S ρ * Sp0) * d ρ +
+        ((B ρ) ^ 2 - (S ρ) ^ 2 / 2) * dp0
+    r ρ * |(2 * S ρ * Sp0 - 8 * B ρ * Bp0) / 4| ≤ 21 * M ^ 5 ∧
+    (r ρ) ^ 3 * |Sp0 * d ρ + S ρ * dp0| ≤ 9 * M ^ 5 ∧
+    (r ρ) ^ 3 * |Bp0 * d ρ + B ρ * dp0| ≤ 18 * M ^ 5 ∧
+    (r ρ) ^ 3 * |A0'| ≤ 94 * M ^ 6 := by
+  intro A0'
+  have hM0 : 0 ≤ M := zero_le_one.trans hM
+  have hM12 : M ≤ M ^ 2 := by
+    simpa using pow_le_pow_right₀ hM (show 1 ≤ 2 by decide)
+  have hM23 : M ^ 2 ≤ M ^ 3 := by
+    simpa using pow_le_pow_right₀ hM (show 2 ≤ 3 by decide)
+  have hM34 : M ^ 3 ≤ M ^ 4 := by
+    simpa using pow_le_pow_right₀ hM (show 3 ≤ 4 by decide)
+  have hM45 : M ^ 4 ≤ M ^ 5 := by
+    simpa using pow_le_pow_right₀ hM (show 4 ≤ 5 by decide)
+  have h2_abs : |(2 : ℝ)| = 2 := by norm_num
+  have h4_abs : |(4 : ℝ)| = 4 := by norm_num
+  have h8_abs : |(8 : ℝ)| = 8 := by norm_num
   have hrSp_b : r ρ * |Sp0| ≤ M := by
     have : |r ρ * Sp0| ≤ M := hdS_b
     rwa [abs_mul, abs_of_pos hr_pos] at this
@@ -1537,9 +1514,9 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
     dsimp [A0']
     have h1 : |-axA2 (B ρ) (S ρ) - 1 / 2| ≤ 3 * M ^ 2 := by
       have h_a2 := abs_le.mp hA2_b
-      rw [abs_le]; constructor <;> linarith [h_a2.1, h_a2.2, hM, hM12]
+      rw [abs_le]; constructor <;> linarith only [h_a2.1, h_a2.2, hM, hM12]
     have h2 : |(B ρ) ^ 2 - (S ρ) ^ 2 / 2| ≤ 2 * M ^ 2 := by
-      rw [abs_le]; constructor <;> linarith [hB2, hS2, sq_nonneg (B ρ), sq_nonneg (S ρ)]
+      rw [abs_le]; constructor <;> linarith only [hB2, hS2, sq_nonneg (B ρ), sq_nonneg (S ρ)]
     have h3 : r ρ * |2 * B ρ * Bp0 - S ρ * Sp0| ≤ 21 * M ^ 5 := by
       calc r ρ * |2 * B ρ * Bp0 - S ρ * Sp0|
           ≤ r ρ * (2 * |B ρ| * |Bp0| + |S ρ| * |Sp0|) := by
@@ -1584,7 +1561,57 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
             (mul_le_mul h3 hdr2 (by positivity) (by positivity)))
             (mul_le_mul h2 hrdp_b (by positivity) (by positivity))
       _ = 94 * M ^ 6 := by ring
-  -- Deduce `|F_l' * r ρ| ≤ 160 * M ^ 6` for `l = 0..5`
+  exact ⟨hrA2p_b,hrSd_b,hrBd_b,hrA0p_b⟩
+
+private lemma ax_scaled_coeff_derivs {ρ M : ℝ} (hM : 1 ≤ M)
+    {r rp d q0 B S : ℝ → ℝ} {dp0 q0p0 Bp0 Sp0 A0' : ℝ}
+    (hr_pos : 0 < r ρ) (hrp : |rp ρ| ≤ M)
+    (hdr2 : (r ρ) ^ 2 * |d ρ| ≤ M)
+    (hA2_b : |axA2 (B ρ) (S ρ)| ≤ 2 * M ^ 2)
+    (hrdp_b : (r ρ) ^ 3 * |dp0| ≤ 8 * M ^ 4)
+    (hrqp_b : (r ρ) ^ 3 * |q0p0| ≤ 12 * M ^ 4)
+    (hrA2p_b : r ρ * |(2 * S ρ * Sp0 - 8 * B ρ * Bp0) / 4| ≤ 21 * M ^ 5)
+    (hrSd_b : (r ρ) ^ 3 * |Sp0 * d ρ + S ρ * dp0| ≤ 9 * M ^ 5)
+    (hrBd_b : (r ρ) ^ 3 * |Bp0 * d ρ + B ρ * dp0| ≤ 18 * M ^ 5)
+    (hrA0p_b : (r ρ) ^ 3 * |A0'| ≤ 94 * M ^ 6)
+    (hBF0 : |(r ρ) ^ 2 * axK0 (d ρ) (q0 ρ) (S ρ)| ≤ 6 * M ^ 3)
+    (hBF1 : |(r ρ) ^ 2 * axK1 (d ρ) (S ρ)| ≤ 6 * M ^ 3)
+    (hBF2 : |(r ρ) ^ 2 * axK2 (d ρ) (q0 ρ) (B ρ) (S ρ)| ≤ 6 * M ^ 3)
+    (hBF3 : |(r ρ) ^ 2 * axK3 (d ρ) (B ρ) (S ρ)| ≤ 6 * M ^ 3)
+    (hBF4 : |(r ρ) ^ 2 * axK4 (d ρ) (S ρ)| ≤ 6 * M ^ 3)
+    (hBF5 : |(r ρ) ^ 2 * axK5 (d ρ) (B ρ) (S ρ)| ≤ 6 * M ^ 3) :
+    let F0' := 2 * r ρ * rp ρ * axK0 (d ρ) (q0 ρ) (S ρ) +
+        (r ρ) ^ 2 * ((q0p0 - (Sp0 * d ρ + S ρ * dp0)) / 2)
+    let F1' := 2 * r ρ * rp ρ * axK1 (d ρ) (S ρ) +
+        (r ρ) ^ 2 * ((dp0 + (Sp0 * d ρ + S ρ * dp0)) / 2)
+    let F2' := 2 * r ρ * rp ρ * axK2 (d ρ) (q0 ρ) (B ρ) (S ρ) +
+        (r ρ) ^ 2 * (A0' - (q0p0 - (Sp0 * d ρ + S ρ * dp0)) / 2)
+    let F3' := 2 * r ρ * rp ρ * axK3 (d ρ) (B ρ) (S ρ) +
+        (r ρ) ^ 2 * (((2 * S ρ * Sp0 - 8 * B ρ * Bp0) / 4) * d ρ +
+          axA2 (B ρ) (S ρ) * dp0 + 2 * (Bp0 * d ρ + B ρ * dp0) +
+          ((Sp0 * d ρ + S ρ * dp0) - dp0) / 2)
+    let F4' := 2 * r ρ * rp ρ * axK4 (d ρ) (S ρ) + (r ρ) ^ 2 * (Sp0 * d ρ + S ρ * dp0)
+    let F5' := 2 * r ρ * rp ρ * axK5 (d ρ) (B ρ) (S ρ) -
+        (r ρ) ^ 2 * ((Sp0 * d ρ + S ρ * dp0) + (Bp0 * d ρ + B ρ * dp0))
+    |F0' * r ρ| ≤ 160 * M ^ 6 ∧
+    |F1' * r ρ| ≤ 160 * M ^ 6 ∧
+    |F2' * r ρ| ≤ 160 * M ^ 6 ∧
+    |F3' * r ρ| ≤ 160 * M ^ 6 ∧
+    |F4' * r ρ| ≤ 160 * M ^ 6 ∧
+    |F5' * r ρ| ≤ 160 * M ^ 6 := by
+  intro F0' F1' F2' F3' F4' F5'
+  have hM0 : 0 ≤ M := zero_le_one.trans hM
+  have hM12 : M ≤ M ^ 2 := by
+    simpa using pow_le_pow_right₀ hM (show 1 ≤ 2 by decide)
+  have hM23 : M ^ 2 ≤ M ^ 3 := by
+    simpa using pow_le_pow_right₀ hM (show 2 ≤ 3 by decide)
+  have hM34 : M ^ 3 ≤ M ^ 4 := by
+    simpa using pow_le_pow_right₀ hM (show 3 ≤ 4 by decide)
+  have hM45 : M ^ 4 ≤ M ^ 5 := by
+    simpa using pow_le_pow_right₀ hM (show 4 ≤ 5 by decide)
+  have hM56 : M ^ 5 ≤ M ^ 6 := by
+    simpa using pow_le_pow_right₀ hM (show 5 ≤ 6 by decide)
+  have h2_abs : |(2 : ℝ)| = 2 := by norm_num
   have hlead : ∀ {K_val : ℝ}, |(r ρ) ^ 2 * K_val| ≤ 6 * M ^ 3 →
       |2 * r ρ * rp ρ * K_val * r ρ| ≤ 12 * M ^ 4 := by
     intro K_val hK
@@ -1683,6 +1710,339 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
       rwa [abs_mul, abs_of_pos (pow_pos hr_pos 3)]
     exact (abs_sub _ _).trans ((add_le_add le_rfl (abs_add_le _ _)).trans
       (by linarith [h1, h2a, h2b, hM45, hM56]))
+  exact ⟨hBdF0,hBdF1,hBdF2,hBdF3,hBdF4,hBdF5⟩
+
+private lemma ax_spatial_coeff_bounds {x : Vec3} (hx : x ≠ 0) :
+    let G0 : Fin 3 → Fin 3 → Vec3 → ℝ := fun i j z =>
+      (if i = j then (1 : ℝ) else 0) * (radSqP3 z)⁻¹
+    let G1 : Fin 3 → Fin 3 → Vec3 → ℝ := fun i j z =>
+      ((if i = j then (1 : ℝ) else 0) * (z 2) ^ 2) * ((radSqP3 z) ^ 2)⁻¹
+    let G2 : Fin 3 → Fin 3 → Vec3 → ℝ := fun i j z =>
+      (z i * z j) * ((radSqP3 z) ^ 2)⁻¹
+    let G3 : Fin 3 → Fin 3 → Vec3 → ℝ := fun i j z =>
+      ((z 2) ^ 2 * (z i * z j)) * ((radSqP3 z) ^ 3)⁻¹
+    let G4 : Fin 3 → Fin 3 → Vec3 → ℝ := fun i j z =>
+      ((if i = 2 then (1 : ℝ) else 0) * (if j = 2 then (1 : ℝ) else 0)) * (radSqP3 z)⁻¹
+    let G5 : Fin 3 → Fin 3 → Vec3 → ℝ := fun i j z =>
+      (z 2 * (z i * (if j = 2 then (1 : ℝ) else 0) + z j * (if i = 2 then (1 : ℝ) else 0))) *
+        ((radSqP3 z) ^ 2)⁻¹
+    ∀ i j a : Fin 3,
+      (DifferentiableAt ℝ (G0 i j) x ∧ |G0 i j x| ≤ 1 / ‖x‖ ^ 2 ∧
+        |pderiv3 a (G0 i j) x| ≤ 2 / ‖x‖ ^ 3) ∧
+      (DifferentiableAt ℝ (G1 i j) x ∧ |G1 i j x| ≤ 1 / ‖x‖ ^ 2 ∧
+        |pderiv3 a (G1 i j) x| ≤ 6 / ‖x‖ ^ 3) ∧
+      (DifferentiableAt ℝ (G2 i j) x ∧ |G2 i j x| ≤ 1 / ‖x‖ ^ 2 ∧
+        |pderiv3 a (G2 i j) x| ≤ 6 / ‖x‖ ^ 3) ∧
+      (DifferentiableAt ℝ (G3 i j) x ∧ |G3 i j x| ≤ 1 / ‖x‖ ^ 2 ∧
+        |pderiv3 a (G3 i j) x| ≤ 10 / ‖x‖ ^ 3) ∧
+      (DifferentiableAt ℝ (G4 i j) x ∧ |G4 i j x| ≤ 1 / ‖x‖ ^ 2 ∧
+        |pderiv3 a (G4 i j) x| ≤ 2 / ‖x‖ ^ 3) ∧
+      (DifferentiableAt ℝ (G5 i j) x ∧ |G5 i j x| ≤ 2 / ‖x‖ ^ 2 ∧
+        |pderiv3 a (G5 i j) x| ≤ 12 / ‖x‖ ^ 3) := by
+  intro G0 G1 G2 G3 G4 G5
+  have hu : 0 < ‖x‖ := norm_pos_iff.mpr hx
+  have h2_abs : |(2 : ℝ)| = 2 := by norm_num
+  intro i j a
+  have hdz2 := (hasFDerivAt_coord3 2 x).differentiableAt
+  have hdzi := (hasFDerivAt_coord3 i x).differentiableAt
+  have hdzj := (hasFDerivAt_coord3 j x).differentiableAt
+  have hx2 := abs_coord_le_norm3 x 2
+  have hxi := abs_coord_le_norm3 x i
+  have hxj := abs_coord_le_norm3 x j
+  have hx2_sq : (x 2) ^ 2 ≤ ‖x‖ ^ 2 := by
+    have := pow_le_pow_left₀ (abs_nonneg _) hx2 2; simpa [sq_abs] using this
+  have hp_z2_sq : pderiv3 a (fun z : Vec3 => (z 2) ^ 2) x =
+      2 * x 2 * (if (2 : Fin 3) = a then 1 else 0) := by
+    have hfn : (fun z : Vec3 => (z 2) ^ 2) = fun z => z 2 * z 2 := by ext z; ring
+    rw [hfn, pderiv3_mul hdz2 hdz2 a, pderiv3_coord]; ring
+  have hp_ij : pderiv3 a (fun z : Vec3 => z i * z j) x =
+      (if i = a then 1 else 0) * x j + x i * (if j = a then 1 else 0) := by
+    rw [pderiv3_mul hdzi hdzj a, pderiv3_coord, pderiv3_coord]
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have h0 := abs_pderiv3_const_div_radSq a (if i = j then (1 : ℝ) else 0) hx
+    have hc0 : |(if i = j then (1 : ℝ) else 0)| ≤ 1 := by split_ifs <;> norm_num
+    exact ⟨h0.1, h0.2.1.trans (div_le_div_of_nonneg_right hc0 (by positivity)),
+      h0.2.2.trans (div_le_div_of_nonneg_right (by linarith) (by positivity))⟩
+  · have hd_z2_sq : DifferentiableAt ℝ (fun z : Vec3 => (z 2) ^ 2) x := hdz2.pow 2
+    have hdH1 : DifferentiableAt ℝ (fun z : Vec3 => (if i = j then (1 : ℝ) else 0) * (z 2) ^ 2) x :=
+      hd_z2_sq.const_mul _
+    have h1 := abs_pderiv3_homog_div_radSq a hx hdH1 0 zero_le_one
+      (c_H := 1) (c_dH := 2)
+      (by
+        rw [abs_mul, abs_sq]
+        have hc : |(if i = j then (1 : ℝ) else 0)| ≤ 1 := by split_ifs <;> norm_num
+        simpa using mul_le_mul hc hx2_sq (sq_nonneg _) zero_le_one)
+      (by
+        rw [pderiv3_const_mul hd_z2_sq _ a, hp_z2_sq, abs_mul, abs_mul, abs_mul, h2_abs]
+        have hc1 : |(if i = j then (1 : ℝ) else 0)| ≤ 1 := by split_ifs <;> norm_num
+        have hc2 : |(if (2 : Fin 3) = a then (1 : ℝ) else 0)| ≤ 1 := by split_ifs <;> norm_num
+        have hle1 : |(if i = j then (1 : ℝ) else 0)| * (2 * |x 2| * |(if (2 : Fin 3) = a then (1 : ℝ) else 0)|) ≤
+            1 * (2 * ‖x‖ * 1) :=
+          mul_le_mul hc1 (mul_le_mul (mul_le_mul_of_nonneg_left hx2 zero_le_two) hc2
+            (abs_nonneg _) (by positivity)) (by positivity) zero_le_one
+        simpa using hle1)
+    refine ⟨h1.1, h1.2.1, h1.2.2.trans ?_⟩
+    norm_num
+  · have hdH2 : DifferentiableAt ℝ (fun z : Vec3 => z i * z j) x := hdzi.mul hdzj
+    have h2 := abs_pderiv3_homog_div_radSq a hx hdH2 0 zero_le_one
+      (c_H := 1) (c_dH := 2)
+      (by
+        dsimp only
+        rw [abs_mul]; simpa [sq] using mul_le_mul hxi hxj (abs_nonneg _) hu.le)
+      (by
+        rw [hp_ij]
+        have ha1 : |(if i = a then (1 : ℝ) else 0) * x j| ≤ ‖x‖ := by
+          split_ifs <;> simp [hxj, hu.le]
+        have ha2 : |x i * (if j = a then (1 : ℝ) else 0)| ≤ ‖x‖ := by
+          split_ifs <;> simp [hxi, hu.le]
+        simpa [two_mul] using (abs_add_le _ _).trans (add_le_add ha1 ha2))
+    refine ⟨h2.1, h2.2.1, h2.2.2.trans ?_⟩
+    norm_num
+  · have hd_z2_sq : DifferentiableAt ℝ (fun z : Vec3 => (z 2) ^ 2) x := hdz2.pow 2
+    have hd_ij : DifferentiableAt ℝ (fun z : Vec3 => z i * z j) x := hdzi.mul hdzj
+    have hdH3 : DifferentiableAt ℝ (fun z : Vec3 => (z 2) ^ 2 * (z i * z j)) x :=
+      hd_z2_sq.mul hd_ij
+    have h3 := abs_pderiv3_homog_div_radSq a hx hdH3 1 zero_le_one
+      (c_H := 1) (c_dH := 4)
+      (by
+        rw [abs_mul, abs_mul, abs_sq]
+        have hij : |x i| * |x j| ≤ ‖x‖ ^ 2 := by
+          simpa [sq] using mul_le_mul hxi hxj (abs_nonneg _) hu.le
+        calc (x 2) ^ 2 * (|x i| * |x j|) ≤ ‖x‖ ^ 2 * ‖x‖ ^ 2 :=
+              mul_le_mul hx2_sq hij (by positivity) (by positivity)
+          _ = 1 * ‖x‖ ^ (2 * (1 + 1)) := by ring)
+      (by
+        rw [pderiv3_mul hd_z2_sq hd_ij a, hp_z2_sq, hp_ij]
+        have htA : |(2 * x 2 * (if (2 : Fin 3) = a then 1 else 0)) * (x i * x j)| ≤
+            2 * ‖x‖ ^ 3 := by
+          rw [abs_mul, abs_mul, abs_mul, abs_mul, h2_abs]
+          have hc2 : |(if (2 : Fin 3) = a then (1 : ℝ) else 0)| ≤ 1 := by split_ifs <;> norm_num
+          have h1 : 2 * |x 2| * |(if (2 : Fin 3) = a then (1 : ℝ) else 0)| ≤ 2 * ‖x‖ := by
+            calc 2 * |x 2| * |(if (2 : Fin 3) = a then (1 : ℝ) else 0)|
+                ≤ (2 * ‖x‖) * 1 :=
+                  mul_le_mul (mul_le_mul_of_nonneg_left hx2 zero_le_two) hc2
+                    (abs_nonneg _) (by positivity)
+              _ = 2 * ‖x‖ := mul_one _
+          have h2 : |x i| * |x j| ≤ ‖x‖ ^ 2 := by
+            simpa [sq] using mul_le_mul hxi hxj (abs_nonneg _) hu.le
+          calc (2 * |x 2| * |(if (2 : Fin 3) = a then (1 : ℝ) else 0)|) * (|x i| * |x j|)
+              ≤ (2 * ‖x‖) * ‖x‖ ^ 2 := mul_le_mul h1 h2 (by positivity) (by positivity)
+            _ = 2 * ‖x‖ ^ 3 := by ring
+        have htB : |(x 2) ^ 2 * ((if i = a then 1 else 0) * x j + x i * (if j = a then 1 else 0))| ≤
+            2 * ‖x‖ ^ 3 := by
+          rw [abs_mul, abs_sq]
+          have ha1 : |(if i = a then (1 : ℝ) else 0) * x j| ≤ ‖x‖ := by
+            split_ifs <;> simp [hxj, hu.le]
+          have ha2 : |x i * (if j = a then (1 : ℝ) else 0)| ≤ ‖x‖ := by
+            split_ifs <;> simp [hxi, hu.le]
+          have h12 : |(if i = a then (1 : ℝ) else 0) * x j + x i * (if j = a then (1 : ℝ) else 0)| ≤
+              2 * ‖x‖ := (abs_add_le _ _).trans (by linarith)
+          calc (x 2) ^ 2 * |(if i = a then (1 : ℝ) else 0) * x j + x i * (if j = a then (1 : ℝ) else 0)|
+              ≤ ‖x‖ ^ 2 * (2 * ‖x‖) := mul_le_mul hx2_sq h12 (abs_nonneg _) (by positivity)
+            _ = 2 * ‖x‖ ^ 3 := by ring
+        exact (abs_add_le _ _).trans ((add_le_add htA htB).trans_eq (by ring)))
+    refine ⟨h3.1, h3.2.1, h3.2.2.trans ?_⟩
+    norm_num
+  · have h4 := abs_pderiv3_const_div_radSq a
+      ((if i = 2 then (1 : ℝ) else 0) * (if j = 2 then (1 : ℝ) else 0)) hx
+    have hc4 : |((if i = 2 then (1 : ℝ) else 0) * (if j = 2 then (1 : ℝ) else 0))| ≤ 1 := by
+      split_ifs <;> norm_num
+    exact ⟨h4.1, h4.2.1.trans (div_le_div_of_nonneg_right hc4 (by positivity)),
+      h4.2.2.trans (div_le_div_of_nonneg_right (by linarith) (by positivity))⟩
+  · let L5 : Vec3 → ℝ := fun z =>
+      z i * (if j = 2 then (1 : ℝ) else 0) + z j * (if i = 2 then (1 : ℝ) else 0)
+    have hdL5 : DifferentiableAt ℝ L5 x :=
+      (hdzi.mul_const _).fun_add (hdzj.mul_const _)
+    have hL5_x : |L5 x| ≤ 2 * ‖x‖ := by
+      dsimp [L5]
+      have ha1 : |x i * (if j = 2 then (1 : ℝ) else 0)| ≤ ‖x‖ := by
+        split_ifs <;> simp [hxi, hu.le]
+      have ha2 : |x j * (if i = 2 then (1 : ℝ) else 0)| ≤ ‖x‖ := by
+        split_ifs <;> simp [hxj, hu.le]
+      exact (abs_add_le _ _).trans (by linarith)
+    have hpL5 : |pderiv3 a L5 x| ≤ 2 := by
+      have hrew : L5 = fun z =>
+          (if j = 2 then (1 : ℝ) else 0) * z i + (if i = 2 then (1 : ℝ) else 0) * z j := by
+        ext z; dsimp [L5]; ring
+      rw [hrew,
+        pderiv3_add (hdzi.const_mul _) (hdzj.const_mul _) a,
+        pderiv3_const_mul hdzi _ a, pderiv3_const_mul hdzj _ a,
+        pderiv3_coord, pderiv3_coord]
+      have hc1 : |(if j = 2 then (1 : ℝ) else 0) * (if i = a then 1 else 0)| ≤ 1 := by
+        split_ifs <;> norm_num
+      have hc2 : |(if i = 2 then (1 : ℝ) else 0) * (if j = a then 1 else 0)| ≤ 1 := by
+        split_ifs <;> norm_num
+      exact (abs_add_le _ _).trans (by linarith)
+    have h5 := abs_pderiv3_homog_div_radSq a hx (hdz2.mul hdL5) 0 zero_le_two
+      (c_H := 2) (c_dH := 4)
+      (by
+        change |x 2 * L5 x| ≤ 2 * ‖x‖ ^ 2
+        rw [abs_mul]
+        calc |x 2| * |L5 x| ≤ ‖x‖ * (2 * ‖x‖) :=
+              mul_le_mul hx2 hL5_x (abs_nonneg _) hu.le
+          _ = 2 * ‖x‖ ^ 2 := by ring)
+      (by
+        change |pderiv3 a (fun z => z 2 * L5 z) x| ≤ 4 * ‖x‖ ^ 1
+        rw [pderiv3_mul hdz2 hdL5 a, pderiv3_coord, pow_one]
+        have ha1 : |(if (2 : Fin 3) = a then (1 : ℝ) else 0) * L5 x| ≤ 2 * ‖x‖ := by
+          split_ifs
+          · simpa using hL5_x
+          · simp [hu.le]
+        have ha2 : |x 2 * pderiv3 a L5 x| ≤ 2 * ‖x‖ := by
+          rw [abs_mul]
+          calc |x 2| * |pderiv3 a L5 x| ≤ ‖x‖ * 2 :=
+                mul_le_mul hx2 hpL5 (abs_nonneg _) hu.le
+            _ = 2 * ‖x‖ := by ring
+        exact (abs_add_le _ _).trans ((add_le_add ha1 ha2).trans_eq (by ring)))
+    refine ⟨h5.1, h5.2.1, h5.2.2.trans ?_⟩
+    norm_num
+
+lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM : 1 ≤ M)
+    {r rp d q0 B S : ℝ → ℝ} (hode : SatisfiesAxisymmetricVacuumODE r rp d q0 B S)
+    {x : Vec3} (hx : x ≠ 0)
+    (hrp : |rp (isoRhoOfRadius c_scale r ‖x‖)| ≤ M)
+    (hB : |B (isoRhoOfRadius c_scale r ‖x‖)| ≤ M)
+    (hS : |S (isoRhoOfRadius c_scale r ‖x‖)| ≤ M)
+    (hdS_b : |r (isoRhoOfRadius c_scale r ‖x‖) * deriv S (isoRhoOfRadius c_scale r ‖x‖)| ≤ M)
+    (hd : |d (isoRhoOfRadius c_scale r ‖x‖)| ≤ M / (r (isoRhoOfRadius c_scale r ‖x‖)) ^ 2)
+    (hq0 : |q0 (isoRhoOfRadius c_scale r ‖x‖)| ≤ M / (r (isoRhoOfRadius c_scale r ‖x‖)) ^ 2) :
+    (∀ i j : Fin 3,
+      |axisymmetricK3 c_scale r d q0 B S x i j| ≤ (42 * M ^ 3) / ‖x‖ ^ 2) ∧
+    (∀ i j a : Fin 3,
+      |pderiv3 a (fun z => axisymmetricK3 c_scale r d q0 B S z i j) x| ≤
+        (2400 * M ^ 6) / ‖x‖ ^ 3) := by
+  have hu : 0 < ‖x‖ := norm_pos_iff.mpr hx
+  let ρ := isoRhoOfRadius c_scale r ‖x‖
+  have hr_pos : 0 < r ρ := hode.admissible_r.pos ρ
+  have hM0 : 0 ≤ M := zero_le_one.trans hM
+  have hM12 : M ≤ M ^ 2 := by
+    simpa using pow_le_pow_right₀ hM (show 1 ≤ 2 by decide)
+  have hM23 : M ^ 2 ≤ M ^ 3 := by
+    simpa using pow_le_pow_right₀ hM (show 2 ≤ 3 by decide)
+  have hM34 : M ^ 3 ≤ M ^ 4 := by
+    simpa using pow_le_pow_right₀ hM (show 3 ≤ 4 by decide)
+  have hM45 : M ^ 4 ≤ M ^ 5 := by
+    simpa using pow_le_pow_right₀ hM (show 4 ≤ 5 by decide)
+  have hM56 : M ^ 5 ≤ M ^ 6 := by
+    simpa using pow_le_pow_right₀ hM (show 5 ≤ 6 by decide)
+  have hdr2 : (r ρ) ^ 2 * |d ρ| ≤ M := by
+    calc (r ρ) ^ 2 * |d ρ| ≤ (r ρ) ^ 2 * (M / (r ρ) ^ 2) :=
+          mul_le_mul_of_nonneg_left hd (by positivity)
+      _ = M := by field_simp [hr_pos.ne']
+  have hqr2 : (r ρ) ^ 2 * |q0 ρ| ≤ M := by
+    calc (r ρ) ^ 2 * |q0 ρ| ≤ (r ρ) ^ 2 * (M / (r ρ) ^ 2) :=
+          mul_le_mul_of_nonneg_left hq0 (by positivity)
+      _ = M := by field_simp [hr_pos.ne']
+  have hB2 : (B ρ) ^ 2 ≤ M ^ 2 := by
+    have := pow_le_pow_left₀ (abs_nonneg _) hB 2; simpa [sq_abs] using this
+  have hS2 : (S ρ) ^ 2 ≤ M ^ 2 := by
+    have := pow_le_pow_left₀ (abs_nonneg _) hS 2; simpa [sq_abs] using this
+  have hA2_b : |axA2 (B ρ) (S ρ)| ≤ 2 * M ^ 2 := by
+    unfold axA2
+    rw [abs_le]
+    constructor <;> linarith only [hB2,hS2,hM,hM12,sq_nonneg (B ρ),sq_nonneg (S ρ)]
+  have hA0_b : (r ρ) ^ 2 * |axA0 (d ρ) (q0 ρ) (B ρ) (S ρ)| ≤ 5 * M ^ 3 := by
+    unfold axA0
+    have h1 : |-axA2 (B ρ) (S ρ) - 1 / 2| ≤ 3 * M ^ 2 := by
+      have := abs_le.mp hA2_b; rw [abs_le]; constructor <;> linarith only [this.1,this.2,hM,hM12]
+    have h2 : |(B ρ) ^ 2 - (S ρ) ^ 2 / 2| ≤ 2 * M ^ 2 := by
+      rw [abs_le]; constructor <;> linarith only [hB2,hS2,hM,hM12,sq_nonneg (B ρ),sq_nonneg (S ρ)]
+    calc (r ρ) ^ 2 * |(-axA2 (B ρ) (S ρ) - 1 / 2) * q0 ρ + ((B ρ) ^ 2 - (S ρ) ^ 2 / 2) * d ρ|
+        ≤ (r ρ) ^ 2 * (|-axA2 (B ρ) (S ρ) - 1 / 2| * |q0 ρ| +
+            |(B ρ) ^ 2 - (S ρ) ^ 2 / 2| * |d ρ|) := by
+          gcongr
+          exact (abs_add_le _ _).trans (by rw [abs_mul, abs_mul])
+      _ = |-axA2 (B ρ) (S ρ) - 1 / 2| * ((r ρ) ^ 2 * |q0 ρ|) +
+          |(B ρ) ^ 2 - (S ρ) ^ 2 / 2| * ((r ρ) ^ 2 * |d ρ|) := by ring
+      _ ≤ (3 * M ^ 2) * M + (2 * M ^ 2) * M :=
+          add_le_add (mul_le_mul h1 hqr2 (by positivity) (by positivity))
+            (mul_le_mul h2 hdr2 (by positivity) (by positivity))
+      _ = 5 * M ^ 3 := by ring
+  -- Define `F0..F5` and their derivatives at `ρ`
+  let F0 : ℝ → ℝ := fun s => (r s) ^ 2 * axK0 (d s) (q0 s) (S s)
+  let F1 : ℝ → ℝ := fun s => (r s) ^ 2 * axK1 (d s) (S s)
+  let F2 : ℝ → ℝ := fun s => (r s) ^ 2 * axK2 (d s) (q0 s) (B s) (S s)
+  let F3 : ℝ → ℝ := fun s => (r s) ^ 2 * axK3 (d s) (B s) (S s)
+  let F4 : ℝ → ℝ := fun s => (r s) ^ 2 * axK4 (d s) (S s)
+  let F5 : ℝ → ℝ := fun s => (r s) ^ 2 * axK5 (d s) (B s) (S s)
+  obtain ⟨hBF0,hBF1,hBF2,hBF3,hBF4,hBF5⟩ :=
+    ax_scaled_coeff_bounds hM hr_pos hB hS hdr2 hqr2 hA2_b hA0_b
+  -- Derivatives of `F0..F5` at `ρ` and bounds on `|F_l' * r ρ| ≤ 160 * M ^ 6`
+  let Sp0 := deriv S ρ
+  have hdS : HasDerivAt S Sp0 ρ := (hode.smooth_S.differentiable (by simp) ρ).hasDerivAt
+  let dp0 := (d ρ / r ρ) * ((-2 * (B ρ) ^ 2 + (S ρ) ^ 2 / 2 - 3 / 2) * rp ρ + 3 * B ρ)
+  let q0p0 := ((2 * axA0 (d ρ) (q0 ρ) (B ρ) (S ρ) - q0 ρ) * rp ρ - B ρ * d ρ) / r ρ
+  let Bp0 := ((2 * (B ρ) ^ 3 - B ρ * (S ρ) ^ 2 / 2 - 3 * B ρ / 2) * rp ρ -
+      (B ρ) ^ 2 - (S ρ) ^ 2 / 2 - 2 * S ρ - 1 / 2) / r ρ
+  have hA2_d : HasDerivAt (fun s => axA2 (B s) (S s))
+      ((2 * S ρ * Sp0 - 8 * B ρ * Bp0) / 4) ρ := by
+    unfold axA2
+    have h1 := ((hdS.pow 2).sub (((hode.deriv_B ρ).pow 2).const_mul 4)).sub_const 1
+    convert h1.div_const 4 using 1; ring
+  let A0' := (-(2 * S ρ * Sp0 - 8 * B ρ * Bp0) / 4) * q0 ρ +
+      (-axA2 (B ρ) (S ρ) - 1 / 2) * q0p0 +
+      (2 * B ρ * Bp0 - S ρ * Sp0) * d ρ +
+      ((B ρ) ^ 2 - (S ρ) ^ 2 / 2) * dp0
+  have hA0_d : HasDerivAt (fun s => axA0 (d s) (q0 s) (B s) (S s)) A0' ρ := by
+    unfold axA0
+    have h1 : HasDerivAt
+        (fun s => (-axA2 (B s) (S s) - 1 / 2) * q0 s + ((B s) ^ 2 - (S s) ^ 2 / 2) * d s) _ ρ :=
+      ((hA2_d.neg.sub_const (1 / 2 : ℝ)).mul (hode.deriv_q0 ρ)).add
+        ((((hode.deriv_B ρ).pow 2).sub ((hdS.pow 2).div_const 2)).mul (hode.deriv_d ρ))
+    convert h1 using 1; dsimp [A0', q0p0, Bp0, dp0]; ring
+  have hSd_d : HasDerivAt (fun s => S s * d s) (Sp0 * d ρ + S ρ * dp0) ρ :=
+    hdS.mul (hode.deriv_d ρ)
+  have hBd_d : HasDerivAt (fun s => B s * d s) (Bp0 * d ρ + B ρ * dp0) ρ :=
+    (hode.deriv_B ρ).mul (hode.deriv_d ρ)
+  have hr2_d : HasDerivAt (fun s => (r s) ^ 2) (2 * r ρ * rp ρ) ρ := by
+    convert (hode.deriv_r ρ).pow 2 using 1; ring
+  let F0' := 2 * r ρ * rp ρ * axK0 (d ρ) (q0 ρ) (S ρ) +
+      (r ρ) ^ 2 * ((q0p0 - (Sp0 * d ρ + S ρ * dp0)) / 2)
+  let F1' := 2 * r ρ * rp ρ * axK1 (d ρ) (S ρ) +
+      (r ρ) ^ 2 * ((dp0 + (Sp0 * d ρ + S ρ * dp0)) / 2)
+  let F2' := 2 * r ρ * rp ρ * axK2 (d ρ) (q0 ρ) (B ρ) (S ρ) +
+      (r ρ) ^ 2 * (A0' - (q0p0 - (Sp0 * d ρ + S ρ * dp0)) / 2)
+  let F3' := 2 * r ρ * rp ρ * axK3 (d ρ) (B ρ) (S ρ) +
+      (r ρ) ^ 2 * (((2 * S ρ * Sp0 - 8 * B ρ * Bp0) / 4) * d ρ +
+        axA2 (B ρ) (S ρ) * dp0 + 2 * (Bp0 * d ρ + B ρ * dp0) +
+        ((Sp0 * d ρ + S ρ * dp0) - dp0) / 2)
+  let F4' := 2 * r ρ * rp ρ * axK4 (d ρ) (S ρ) + (r ρ) ^ 2 * (Sp0 * d ρ + S ρ * dp0)
+  let F5' := 2 * r ρ * rp ρ * axK5 (d ρ) (B ρ) (S ρ) -
+      (r ρ) ^ 2 * ((Sp0 * d ρ + S ρ * dp0) + (Bp0 * d ρ + B ρ * dp0))
+  have hdF0 : HasDerivAt F0 F0' ρ := by
+    dsimp [F0, F0']; unfold axK0
+    convert hr2_d.mul (((hode.deriv_q0 ρ).sub hSd_d).div_const 2) using 1
+  have hdF1 : HasDerivAt F1 F1' ρ := by
+    dsimp [F1, F1']; unfold axK1
+    convert hr2_d.mul (((hode.deriv_d ρ).add hSd_d).div_const 2) using 1
+  have hdF2 : HasDerivAt F2 F2' ρ := by
+    dsimp [F2, F2']; unfold axK2
+    convert hr2_d.mul (hA0_d.sub (((hode.deriv_q0 ρ).sub hSd_d).div_const 2)) using 1
+  have hdF3 : HasDerivAt F3 F3' ρ := by
+    dsimp [F3, F3']; unfold axK3
+    have h1 : HasDerivAt (fun s => (r s) ^ 2 *
+        (axA2 (B s) (S s) * d s + 2 * (B s * d s) + (S s * d s - d s) / 2)) _ ρ :=
+      hr2_d.mul (((hA2_d.mul (hode.deriv_d ρ)).add (hBd_d.const_mul 2)).add
+        ((hSd_d.sub (hode.deriv_d ρ)).div_const 2))
+    convert h1 using 1
+    · ext s; ring
+    · dsimp [dp0]; ring
+  have hdF4 : HasDerivAt F4 F4' ρ := by
+    dsimp [F4, F4']; unfold axK4; convert hr2_d.mul hSd_d using 1
+  have hdF5 : HasDerivAt F5 F5' ρ := by
+    dsimp [F5, F5']; unfold axK5
+    have h1 : HasDerivAt (fun s => (r s) ^ 2 * (-(S s * d s + B s * d s))) _ ρ :=
+      hr2_d.mul ((hSd_d.add hBd_d).neg)
+    convert h1 using 1
+    ring
+  obtain ⟨hrdp_b,hrqp_b,hrBp_b⟩ :=
+    ax_scaled_ode_bounds hM hr_pos hrp hB hS hdr2 hqr2 hB2 hS2 hA0_b
+  obtain ⟨hrA2p_b,hrSd_b,hrBd_b,hrA0p_b⟩ :=
+    ax_scaled_aux_deriv_bounds hM hr_pos hB hS hdS_b hdr2 hqr2 hB2 hS2 hA2_b
+      hrdp_b hrqp_b hrBp_b
+  obtain ⟨hBdF0,hBdF1,hBdF2,hBdF3,hBdF4,hBdF5⟩ :=
+    ax_scaled_coeff_derivs hM hr_pos hrp hdr2 hA2_b hrdp_b hrqp_b hrA2p_b
+      hrSd_b hrBd_b hrA0p_b hBF0 hBF1 hBF2 hBF3 hBF4 hBF5
   -- Spatial homogeneous functions `G0..G5`
   let G0 : Fin 3 → Fin 3 → Vec3 → ℝ := fun i j z =>
     (if i = j then (1 : ℝ) else 0) * (radSqP3 z)⁻¹
@@ -1697,173 +2057,7 @@ lemma axisymmetricK3_pointwise_bounds {c_scale M : ℝ} (hc : 0 < c_scale) (hM :
   let G5 : Fin 3 → Fin 3 → Vec3 → ℝ := fun i j z =>
     (z 2 * (z i * (if j = 2 then (1 : ℝ) else 0) + z j * (if i = 2 then (1 : ℝ) else 0))) *
       ((radSqP3 z) ^ 2)⁻¹
-  have hG_bounds : ∀ i j a : Fin 3,
-      (DifferentiableAt ℝ (G0 i j) x ∧ |G0 i j x| ≤ 1 / ‖x‖ ^ 2 ∧
-        |pderiv3 a (G0 i j) x| ≤ 2 / ‖x‖ ^ 3) ∧
-      (DifferentiableAt ℝ (G1 i j) x ∧ |G1 i j x| ≤ 1 / ‖x‖ ^ 2 ∧
-        |pderiv3 a (G1 i j) x| ≤ 6 / ‖x‖ ^ 3) ∧
-      (DifferentiableAt ℝ (G2 i j) x ∧ |G2 i j x| ≤ 1 / ‖x‖ ^ 2 ∧
-        |pderiv3 a (G2 i j) x| ≤ 6 / ‖x‖ ^ 3) ∧
-      (DifferentiableAt ℝ (G3 i j) x ∧ |G3 i j x| ≤ 1 / ‖x‖ ^ 2 ∧
-        |pderiv3 a (G3 i j) x| ≤ 10 / ‖x‖ ^ 3) ∧
-      (DifferentiableAt ℝ (G4 i j) x ∧ |G4 i j x| ≤ 1 / ‖x‖ ^ 2 ∧
-        |pderiv3 a (G4 i j) x| ≤ 2 / ‖x‖ ^ 3) ∧
-      (DifferentiableAt ℝ (G5 i j) x ∧ |G5 i j x| ≤ 2 / ‖x‖ ^ 2 ∧
-        |pderiv3 a (G5 i j) x| ≤ 12 / ‖x‖ ^ 3) := by
-    intro i j a
-    have hdz2 := (hasFDerivAt_coord3 2 x).differentiableAt
-    have hdzi := (hasFDerivAt_coord3 i x).differentiableAt
-    have hdzj := (hasFDerivAt_coord3 j x).differentiableAt
-    have hx2 := abs_coord_le_norm3 x 2
-    have hxi := abs_coord_le_norm3 x i
-    have hxj := abs_coord_le_norm3 x j
-    have hx2_sq : (x 2) ^ 2 ≤ ‖x‖ ^ 2 := by
-      have := pow_le_pow_left₀ (abs_nonneg _) hx2 2; simpa [sq_abs] using this
-    have hp_z2_sq : pderiv3 a (fun z : Vec3 => (z 2) ^ 2) x =
-        2 * x 2 * (if (2 : Fin 3) = a then 1 else 0) := by
-      have hfn : (fun z : Vec3 => (z 2) ^ 2) = fun z => z 2 * z 2 := by ext z; ring
-      rw [hfn, pderiv3_mul hdz2 hdz2 a, pderiv3_coord]; ring
-    have hp_ij : pderiv3 a (fun z : Vec3 => z i * z j) x =
-        (if i = a then 1 else 0) * x j + x i * (if j = a then 1 else 0) := by
-      rw [pderiv3_mul hdzi hdzj a, pderiv3_coord, pderiv3_coord]
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · have h0 := abs_pderiv3_const_div_radSq a (if i = j then (1 : ℝ) else 0) hx
-      have hc0 : |(if i = j then (1 : ℝ) else 0)| ≤ 1 := by split_ifs <;> norm_num
-      exact ⟨h0.1, h0.2.1.trans (div_le_div_of_nonneg_right hc0 (by positivity)),
-        h0.2.2.trans (div_le_div_of_nonneg_right (by linarith) (by positivity))⟩
-    · have hd_z2_sq : DifferentiableAt ℝ (fun z : Vec3 => (z 2) ^ 2) x := hdz2.pow 2
-      have hdH1 : DifferentiableAt ℝ (fun z : Vec3 => (if i = j then (1 : ℝ) else 0) * (z 2) ^ 2) x :=
-        hd_z2_sq.const_mul _
-      have h1 := abs_pderiv3_homog_div_radSq a hx hdH1 0 zero_le_one
-        (c_H := 1) (c_dH := 2)
-        (by
-          rw [abs_mul, abs_sq]
-          have hc : |(if i = j then (1 : ℝ) else 0)| ≤ 1 := by split_ifs <;> norm_num
-          simpa using mul_le_mul hc hx2_sq (sq_nonneg _) zero_le_one)
-        (by
-          rw [pderiv3_const_mul hd_z2_sq _ a, hp_z2_sq, abs_mul, abs_mul, abs_mul, h2_abs]
-          have hc1 : |(if i = j then (1 : ℝ) else 0)| ≤ 1 := by split_ifs <;> norm_num
-          have hc2 : |(if (2 : Fin 3) = a then (1 : ℝ) else 0)| ≤ 1 := by split_ifs <;> norm_num
-          have hle1 : |(if i = j then (1 : ℝ) else 0)| * (2 * |x 2| * |(if (2 : Fin 3) = a then (1 : ℝ) else 0)|) ≤
-              1 * (2 * ‖x‖ * 1) :=
-            mul_le_mul hc1 (mul_le_mul (mul_le_mul_of_nonneg_left hx2 zero_le_two) hc2
-              (abs_nonneg _) (by positivity)) (by positivity) zero_le_one
-          simpa using hle1)
-      refine ⟨h1.1, h1.2.1, h1.2.2.trans ?_⟩
-      norm_num
-    · have hdH2 : DifferentiableAt ℝ (fun z : Vec3 => z i * z j) x := hdzi.mul hdzj
-      have h2 := abs_pderiv3_homog_div_radSq a hx hdH2 0 zero_le_one
-        (c_H := 1) (c_dH := 2)
-        (by
-          dsimp only
-          rw [abs_mul]; simpa [sq] using mul_le_mul hxi hxj (abs_nonneg _) hu.le)
-        (by
-          rw [hp_ij]
-          have ha1 : |(if i = a then (1 : ℝ) else 0) * x j| ≤ ‖x‖ := by
-            split_ifs <;> simp [hxj, hu.le]
-          have ha2 : |x i * (if j = a then (1 : ℝ) else 0)| ≤ ‖x‖ := by
-            split_ifs <;> simp [hxi, hu.le]
-          simpa [two_mul] using (abs_add_le _ _).trans (add_le_add ha1 ha2))
-      refine ⟨h2.1, h2.2.1, h2.2.2.trans ?_⟩
-      norm_num
-    · have hd_z2_sq : DifferentiableAt ℝ (fun z : Vec3 => (z 2) ^ 2) x := hdz2.pow 2
-      have hd_ij : DifferentiableAt ℝ (fun z : Vec3 => z i * z j) x := hdzi.mul hdzj
-      have hdH3 : DifferentiableAt ℝ (fun z : Vec3 => (z 2) ^ 2 * (z i * z j)) x :=
-        hd_z2_sq.mul hd_ij
-      have h3 := abs_pderiv3_homog_div_radSq a hx hdH3 1 zero_le_one
-        (c_H := 1) (c_dH := 4)
-        (by
-          rw [abs_mul, abs_mul, abs_sq]
-          have hij : |x i| * |x j| ≤ ‖x‖ ^ 2 := by
-            simpa [sq] using mul_le_mul hxi hxj (abs_nonneg _) hu.le
-          calc (x 2) ^ 2 * (|x i| * |x j|) ≤ ‖x‖ ^ 2 * ‖x‖ ^ 2 :=
-                mul_le_mul hx2_sq hij (by positivity) (by positivity)
-            _ = 1 * ‖x‖ ^ (2 * (1 + 1)) := by ring)
-        (by
-          rw [pderiv3_mul hd_z2_sq hd_ij a, hp_z2_sq, hp_ij]
-          have htA : |(2 * x 2 * (if (2 : Fin 3) = a then 1 else 0)) * (x i * x j)| ≤
-              2 * ‖x‖ ^ 3 := by
-            rw [abs_mul, abs_mul, abs_mul, abs_mul, h2_abs]
-            have hc2 : |(if (2 : Fin 3) = a then (1 : ℝ) else 0)| ≤ 1 := by split_ifs <;> norm_num
-            have h1 : 2 * |x 2| * |(if (2 : Fin 3) = a then (1 : ℝ) else 0)| ≤ 2 * ‖x‖ := by
-              calc 2 * |x 2| * |(if (2 : Fin 3) = a then (1 : ℝ) else 0)|
-                  ≤ (2 * ‖x‖) * 1 :=
-                    mul_le_mul (mul_le_mul_of_nonneg_left hx2 zero_le_two) hc2
-                      (abs_nonneg _) (by positivity)
-                _ = 2 * ‖x‖ := mul_one _
-            have h2 : |x i| * |x j| ≤ ‖x‖ ^ 2 := by
-              simpa [sq] using mul_le_mul hxi hxj (abs_nonneg _) hu.le
-            calc (2 * |x 2| * |(if (2 : Fin 3) = a then (1 : ℝ) else 0)|) * (|x i| * |x j|)
-                ≤ (2 * ‖x‖) * ‖x‖ ^ 2 := mul_le_mul h1 h2 (by positivity) (by positivity)
-              _ = 2 * ‖x‖ ^ 3 := by ring
-          have htB : |(x 2) ^ 2 * ((if i = a then 1 else 0) * x j + x i * (if j = a then 1 else 0))| ≤
-              2 * ‖x‖ ^ 3 := by
-            rw [abs_mul, abs_sq]
-            have ha1 : |(if i = a then (1 : ℝ) else 0) * x j| ≤ ‖x‖ := by
-              split_ifs <;> simp [hxj, hu.le]
-            have ha2 : |x i * (if j = a then (1 : ℝ) else 0)| ≤ ‖x‖ := by
-              split_ifs <;> simp [hxi, hu.le]
-            have h12 : |(if i = a then (1 : ℝ) else 0) * x j + x i * (if j = a then (1 : ℝ) else 0)| ≤
-                2 * ‖x‖ := (abs_add_le _ _).trans (by linarith)
-            calc (x 2) ^ 2 * |(if i = a then (1 : ℝ) else 0) * x j + x i * (if j = a then (1 : ℝ) else 0)|
-                ≤ ‖x‖ ^ 2 * (2 * ‖x‖) := mul_le_mul hx2_sq h12 (abs_nonneg _) (by positivity)
-              _ = 2 * ‖x‖ ^ 3 := by ring
-          exact (abs_add_le _ _).trans ((add_le_add htA htB).trans_eq (by ring)))
-      refine ⟨h3.1, h3.2.1, h3.2.2.trans ?_⟩
-      norm_num
-    · have h4 := abs_pderiv3_const_div_radSq a
-        ((if i = 2 then (1 : ℝ) else 0) * (if j = 2 then (1 : ℝ) else 0)) hx
-      have hc4 : |((if i = 2 then (1 : ℝ) else 0) * (if j = 2 then (1 : ℝ) else 0))| ≤ 1 := by
-        split_ifs <;> norm_num
-      exact ⟨h4.1, h4.2.1.trans (div_le_div_of_nonneg_right hc4 (by positivity)),
-        h4.2.2.trans (div_le_div_of_nonneg_right (by linarith) (by positivity))⟩
-    · let L5 : Vec3 → ℝ := fun z =>
-        z i * (if j = 2 then (1 : ℝ) else 0) + z j * (if i = 2 then (1 : ℝ) else 0)
-      have hdL5 : DifferentiableAt ℝ L5 x :=
-        (hdzi.mul_const _).fun_add (hdzj.mul_const _)
-      have hL5_x : |L5 x| ≤ 2 * ‖x‖ := by
-        dsimp [L5]
-        have ha1 : |x i * (if j = 2 then (1 : ℝ) else 0)| ≤ ‖x‖ := by
-          split_ifs <;> simp [hxi, hu.le]
-        have ha2 : |x j * (if i = 2 then (1 : ℝ) else 0)| ≤ ‖x‖ := by
-          split_ifs <;> simp [hxj, hu.le]
-        exact (abs_add_le _ _).trans (by linarith)
-      have hpL5 : |pderiv3 a L5 x| ≤ 2 := by
-        have hrew : L5 = fun z =>
-            (if j = 2 then (1 : ℝ) else 0) * z i + (if i = 2 then (1 : ℝ) else 0) * z j := by
-          ext z; dsimp [L5]; ring
-        rw [hrew,
-          pderiv3_add (hdzi.const_mul _) (hdzj.const_mul _) a,
-          pderiv3_const_mul hdzi _ a, pderiv3_const_mul hdzj _ a,
-          pderiv3_coord, pderiv3_coord]
-        have hc1 : |(if j = 2 then (1 : ℝ) else 0) * (if i = a then 1 else 0)| ≤ 1 := by
-          split_ifs <;> norm_num
-        have hc2 : |(if i = 2 then (1 : ℝ) else 0) * (if j = a then 1 else 0)| ≤ 1 := by
-          split_ifs <;> norm_num
-        exact (abs_add_le _ _).trans (by linarith)
-      have h5 := abs_pderiv3_homog_div_radSq a hx (hdz2.mul hdL5) 0 zero_le_two
-        (c_H := 2) (c_dH := 4)
-        (by
-          change |x 2 * L5 x| ≤ 2 * ‖x‖ ^ 2
-          rw [abs_mul]
-          calc |x 2| * |L5 x| ≤ ‖x‖ * (2 * ‖x‖) :=
-                mul_le_mul hx2 hL5_x (abs_nonneg _) hu.le
-            _ = 2 * ‖x‖ ^ 2 := by ring)
-        (by
-          change |pderiv3 a (fun z => z 2 * L5 z) x| ≤ 4 * ‖x‖ ^ 1
-          rw [pderiv3_mul hdz2 hdL5 a, pderiv3_coord, pow_one]
-          have ha1 : |(if (2 : Fin 3) = a then (1 : ℝ) else 0) * L5 x| ≤ 2 * ‖x‖ := by
-            split_ifs
-            · simpa using hL5_x
-            · simp [hu.le]
-          have ha2 : |x 2 * pderiv3 a L5 x| ≤ 2 * ‖x‖ := by
-            rw [abs_mul]
-            calc |x 2| * |pderiv3 a L5 x| ≤ ‖x‖ * 2 :=
-                  mul_le_mul hx2 hpL5 (abs_nonneg _) hu.le
-              _ = 2 * ‖x‖ := by ring
-          exact (abs_add_le _ _).trans ((add_le_add ha1 ha2).trans_eq (by ring)))
-      refine ⟨h5.1, h5.2.1, h5.2.2.trans ?_⟩
-      norm_num
+  have hG_bounds := ax_spatial_coeff_bounds hx
   -- Decomposition of `axisymmetricK3` into `∑_{l=0}^5 F_l(ρ(‖z‖)) * G_l(z)`
   have hk_decomp : ∀ i j : Fin 3, ∀ z : Vec3, z ≠ 0 →
       axisymmetricK3 c_scale r d q0 B S z i j =
@@ -2803,7 +2997,6 @@ private lemma tendsto_admMomentumSphere3_axisymmetric
         mul_le_mul_of_nonneg_left hint_norm (by positivity)
     _ = (156 * M_out ^ 3) * R⁻¹ := by field_simp [Real.pi_ne_zero, hR_pos.ne']; ring
 
-set_option maxHeartbeats 400000 in
 theorem isCompleteTwoEndedAFVacuumData3_axisymmetric
     {c_scale m_ADM : ℝ} {r rp d q0 B S : ℝ → ℝ}
     (hode : SatisfiesAxisymmetricVacuumODE r rp d q0 B S)

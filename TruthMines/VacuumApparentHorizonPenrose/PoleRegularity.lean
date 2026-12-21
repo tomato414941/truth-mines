@@ -118,4 +118,3 @@ theorem weighted_smooth_succ {v g : ℝ → ℝ} {n : ℕ}
 end Pole
 
 end TruthMines.VacuumApparentHorizonPenrose
-

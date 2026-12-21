@@ -30,7 +30,7 @@ open TruthMines.VacuumTrappedSurfaces
 
 /-! ### 1. Smooth control profile `axSCtrl` and regime simplification lemmas -/
 
-/-- Smooth `C^∞` control profile `S(ρ, B)` with 9 disjoint transition regimes. -/
+/-- Smooth `C^∞` control profile `S(ρ, B)` with four smooth cutoff arguments. -/
 def axSCtrl (ρ B : ℝ) : ℝ :=
   let g_neg := Real.smoothTransition ((-20 * B - 22) / 7)
   let w_out := Real.smoothTransition ((-20 * B - 35) / 9)
@@ -817,7 +817,6 @@ private lemma tail_q3_perturb_bound {b v : ℝ}
   rw [abs_le]
   constructor <;> nlinarith [sq_nonneg b, sq_nonneg (36 / 25 + 14 / 5 * b)]
 
-set_option maxHeartbeats 600000 in
 /-- Unified positive-invariance theorem for both the outer tail (`t = ρ ≥ 7/2`) and the reflected
 inner tail (`t = -ρ ≥ 3`). -/
 theorem unified_tail_invariant_tube
@@ -1313,8 +1312,8 @@ theorem unified_tail_invariant_tube
 
 /-! ### 4. Core certificate interface `AxisymmetricCoreBounds` and global unclamped ODE solution -/
 
-/-- Rational bounds on the compact core `ρ ∈ [-3, 7/2]` discharged by rigorous integer interval
-enclosure in `ODEIntervalEnclosure.lean`.Note `outer_v` uses `axRp (7 / 2) < 1` (`< 21 / 20`),
+/-- Rational bounds on the compact core `ρ ∈ [-3, 7/2]` checked by the independent interval
+verifier in `certificates/vacuum-apparent-horizon-penrose`. Here `outer_v` uses `axRp (7 / 2) < 1` (`< 21 / 20`),
 which simultaneously provides tail entry and strict positivity `0 < axHawkingMass` at `ρ = 7 / 2`. -/
 structure AxisymmetricCoreBounds : Prop where
   core_box : ∀ ρ ∈ Icc (-3 : ℝ) (7 / 2),
@@ -2286,11 +2285,95 @@ lemma ax_inner_radius_prod_le_eight (hcore : AxisymmetricCoreBounds)
         mul_le_mul hc2_le_2ru hexp_diff (abs_nonneg _) (by positivity)
     _ = 8 * u := by field_simp [hr_pos.ne']; ring
 
-set_option maxHeartbeats 600000 in
+lemma ax_outer_dS_bound (hcore : AxisymmetricCoreBounds) (ρ : ℝ) (hρ : 7 / 2 ≤ ρ) :
+    |axR ρ * deriv axS ρ| ≤ 1000 := by
+  have hode := ax_satisfiesVacuumODE hcore
+  obtain ⟨hr, hv, hb, _, _, _⟩ := ax_outer_tail_bounds hcore hρ
+  have hr_pos : 0 < axR ρ := by linarith
+  have hev : axS =ᶠ[𝓝 ρ] fun s => 36 / 25 + 14 / 5 * axB s := by
+    have hb_lt : axB ρ < -11 / 5 := by linarith [hb.2]
+    have hρ_gt : -7 / 50 < ρ := by linarith
+    filter_upwards [contDiff_axB.continuous.continuousAt.eventually (gt_mem_nhds hb_lt),
+      lt_mem_nhds hρ_gt] with s hs_b hs_ρ
+    exact axSCtrl_eq_outer_tail hs_ρ.le hs_b.le
+  have hdS : HasDerivAt axS ((14 / 5) *
+      (((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
+        (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) / axR ρ)) ρ :=
+    (((hode.deriv_B ρ).const_mul (14 / 5)).const_add (36 / 25)).congr_of_eventuallyEq hev
+  rw [hdS.deriv]
+  have hrew : axR ρ * ((14 / 5) *
+      (((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
+        (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) / axR ρ)) =
+      (14 / 5) * ((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
+        (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) := by
+    field_simp [hr_pos.ne']
+  rw [hrew]
+  have hS_eq : axS ρ = 36 / 25 + 14 / 5 * axB ρ :=
+    axSCtrl_eq_outer_tail (by linarith) (by linarith [hb.2])
+  have hb2 : (axB ρ) ^ 2 ≤ 9 := by nlinarith [hb.1, hb.2]
+  have hb_abs : |axB ρ| ≤ 3 := by rw [abs_le]; constructor <;> linarith [hb.1, hb.2]
+  have hb3 : |axB ρ| ^ 3 ≤ 27 := by
+    calc |axB ρ| ^ 3 ≤ 3 ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hb_abs 3
+      _ = 27 := by norm_num
+  have hb3_le : |(axB ρ) ^ 3| ≤ 27 := by simpa [abs_pow] using hb3
+  have hS_abs : |axS ρ| ≤ 7 := by rw [hS_eq, abs_le]; constructor <;> linarith [hb.1, hb.2]
+  have hS2 : (axS ρ) ^ 2 ≤ 49 := by nlinarith [sq_abs (axS ρ)]
+  have hbs2_le : |axB ρ * (axS ρ) ^ 2| ≤ 147 := by
+    rw [abs_mul, abs_of_nonneg (sq_nonneg (axS ρ))]
+    nlinarith [hb_abs, hS2, abs_nonneg (axB ρ), sq_nonneg (axS ρ)]
+  rw [abs_le]
+  constructor <;> nlinarith [(abs_le.mp hb3_le).1, (abs_le.mp hb3_le).2,
+    (abs_le.mp hbs2_le).1, (abs_le.mp hbs2_le).2,
+    (abs_le.mp hS_abs).1, (abs_le.mp hS_abs).2, hb.1, hb.2, hv.1, hv.2,
+    sq_nonneg (axB ρ), sq_nonneg (axS ρ)]
+
+lemma ax_inner_dS_bound (hcore : AxisymmetricCoreBounds) (ρ : ℝ) (hρ : ρ ≤ -5) :
+    |axR ρ * deriv axS ρ| ≤ 1000 := by
+  have hode := ax_satisfiesVacuumODE hcore
+  obtain ⟨hr, hv, hb, _, _, _⟩ := ax_inner_tail_bounds hcore (by linarith)
+  have hr_pos : 0 < axR ρ := by linarith
+  have hev : axS =ᶠ[𝓝 ρ] fun s => 36 / 25 - 14 / 5 * axB s := by
+    have hb_gt : (39 / 20 : ℝ) < axB ρ := by linarith [hb.2]
+    have hρ_lt : ρ < -11 / 50 := by linarith
+    filter_upwards [contDiff_axB.continuous.continuousAt.eventually (lt_mem_nhds hb_gt),
+      gt_mem_nhds hρ_lt] with s hs_b hs_ρ
+    exact axSCtrl_eq_inner_tail hs_ρ.le hs_b.le
+  have hdS : HasDerivAt axS (-(14 / 5) *
+      (((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
+        (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) / axR ρ)) ρ := by
+    have h1 := ((hasDerivAt_const ρ (36 / 25 : ℝ)).sub
+      ((hode.deriv_B ρ).const_mul (14 / 5))).congr_of_eventuallyEq hev
+    convert h1 using 1; ring
+  rw [hdS.deriv]
+  have hrew : axR ρ * (-(14 / 5) *
+      (((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
+        (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) / axR ρ)) =
+      -(14 / 5) * ((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
+        (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) := by
+    field_simp [hr_pos.ne']
+  rw [hrew]
+  have hS_eq : axS ρ = 36 / 25 - 14 / 5 * axB ρ :=
+    axSCtrl_eq_inner_tail (by linarith) (by linarith [hb.2])
+  have hb2 : (axB ρ) ^ 2 ≤ 9 := by nlinarith [hb.1, hb.2]
+  have hb_abs : |axB ρ| ≤ 3 := by rw [abs_le]; constructor <;> linarith [hb.1, hb.2]
+  have hb3 : |axB ρ| ^ 3 ≤ 27 := by
+    calc |axB ρ| ^ 3 ≤ 3 ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hb_abs 3
+      _ = 27 := by norm_num
+  have hb3_le : |(axB ρ) ^ 3| ≤ 27 := by simpa [abs_pow] using hb3
+  have hS_abs : |axS ρ| ≤ 7 := by rw [hS_eq, abs_le]; constructor <;> linarith [hb.1, hb.2]
+  have hS2 : (axS ρ) ^ 2 ≤ 49 := by nlinarith [sq_abs (axS ρ)]
+  have hbs2_le : |axB ρ * (axS ρ) ^ 2| ≤ 147 := by
+    rw [abs_mul, abs_of_nonneg (sq_nonneg (axS ρ))]
+    nlinarith [hb_abs, hS2, abs_nonneg (axB ρ), sq_nonneg (axS ρ)]
+  rw [abs_le]
+  constructor <;> nlinarith [(abs_le.mp hb3_le).1, (abs_le.mp hb3_le).2,
+    (abs_le.mp hbs2_le).1, (abs_le.mp hbs2_le).2,
+    (abs_le.mp hS_abs).1, (abs_le.mp hS_abs).2, hb.1, hb.2, hv.1, hv.2,
+    sq_nonneg (axB ρ), sq_nonneg (axS ρ)]
+
 /-- Full `HasAxisymmetricTwoEndedAFAsymptotics` bundle for `(axR, axRp, axD, axQ0, axB, axS)`. -/
 def ax_hasTwoEndedAFAsymptotics (hcore : AxisymmetricCoreBounds) :
     HasAxisymmetricTwoEndedAFAsymptotics axCScale axADM axR axRp axD axQ0 axB axS := by
-  have hode := ax_satisfiesVacuumODE hcore
   have hADM := axADM_pos_and_bound hcore
   refine
     { c_scale_pos := axCScale_pos
@@ -2314,45 +2397,7 @@ def ax_hasTwoEndedAFAsymptotics (hcore : AxisymmetricCoreBounds) :
         have hS_eq : axS ρ = 36 / 25 + 14 / 5 * axB ρ :=
           axSCtrl_eq_outer_tail (by linarith) (by linarith [hb.2])
         rw [hS_eq, abs_le]; constructor <;> linarith [hb.1, hb.2]
-      outer_dS_bound := fun ρ hρ => by
-        obtain ⟨hr, hv, hb, _, _, _⟩ := ax_outer_tail_bounds hcore hρ
-        have hr_pos : 0 < axR ρ := by linarith
-        have hev : axS =ᶠ[𝓝 ρ] fun s => 36 / 25 + 14 / 5 * axB s := by
-          have hb_lt : axB ρ < -11 / 5 := by linarith [hb.2]
-          have hρ_gt : -7 / 50 < ρ := by linarith
-          filter_upwards [contDiff_axB.continuous.continuousAt.eventually (gt_mem_nhds hb_lt),
-            lt_mem_nhds hρ_gt] with s hs_b hs_ρ
-          exact axSCtrl_eq_outer_tail hs_ρ.le hs_b.le
-        have hdS : HasDerivAt axS ((14 / 5) *
-            (((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
-              (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) / axR ρ)) ρ :=
-          (((hode.deriv_B ρ).const_mul (14 / 5)).const_add (36 / 25)).congr_of_eventuallyEq hev
-        rw [hdS.deriv]
-        have hrew : axR ρ * ((14 / 5) *
-            (((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
-              (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) / axR ρ)) =
-            (14 / 5) * ((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
-              (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) := by
-          field_simp [hr_pos.ne']
-        rw [hrew]
-        have hS_eq : axS ρ = 36 / 25 + 14 / 5 * axB ρ :=
-          axSCtrl_eq_outer_tail (by linarith) (by linarith [hb.2])
-        have hb2 : (axB ρ) ^ 2 ≤ 9 := by nlinarith [hb.1, hb.2]
-        have hb_abs : |axB ρ| ≤ 3 := by rw [abs_le]; constructor <;> linarith [hb.1, hb.2]
-        have hb3 : |axB ρ| ^ 3 ≤ 27 := by
-          calc |axB ρ| ^ 3 ≤ 3 ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hb_abs 3
-            _ = 27 := by norm_num
-        have hb3_le : |(axB ρ) ^ 3| ≤ 27 := by simpa [abs_pow] using hb3
-        have hS_abs : |axS ρ| ≤ 7 := by rw [hS_eq, abs_le]; constructor <;> linarith [hb.1, hb.2]
-        have hS2 : (axS ρ) ^ 2 ≤ 49 := by nlinarith [sq_abs (axS ρ)]
-        have hbs2_le : |axB ρ * (axS ρ) ^ 2| ≤ 147 := by
-          rw [abs_mul, abs_of_nonneg (sq_nonneg (axS ρ))]
-          nlinarith [hb_abs, hS2, abs_nonneg (axB ρ), sq_nonneg (axS ρ)]
-        rw [abs_le]
-        constructor <;> nlinarith [(abs_le.mp hb3_le).1, (abs_le.mp hb3_le).2,
-          (abs_le.mp hbs2_le).1, (abs_le.mp hbs2_le).2,
-          (abs_le.mp hS_abs).1, (abs_le.mp hS_abs).2, hb.1, hb.2, hv.1, hv.2,
-          sq_nonneg (axB ρ), sq_nonneg (axS ρ)]
+      outer_dS_bound := ax_outer_dS_bound hcore
       outer_d_decay := fun ρ hρ => by
         obtain ⟨hr, _, _, hd4, _, _⟩ := ax_outer_tail_bounds hcore hρ
         have hr_pos : 0 < axR ρ := by linarith
@@ -2385,47 +2430,7 @@ def ax_hasTwoEndedAFAsymptotics (hcore : AxisymmetricCoreBounds) :
         have hS_eq : axS ρ = 36 / 25 - 14 / 5 * axB ρ :=
           axSCtrl_eq_inner_tail (by linarith) (by linarith [hb.2])
         rw [hS_eq, abs_le]; constructor <;> linarith [hb.1, hb.2]
-      inner_dS_bound := fun ρ hρ => by
-        obtain ⟨hr, hv, hb, _, _, _⟩ := ax_inner_tail_bounds hcore (by linarith)
-        have hr_pos : 0 < axR ρ := by linarith
-        have hev : axS =ᶠ[𝓝 ρ] fun s => 36 / 25 - 14 / 5 * axB s := by
-          have hb_gt : (39 / 20 : ℝ) < axB ρ := by linarith [hb.2]
-          have hρ_lt : ρ < -11 / 50 := by linarith
-          filter_upwards [contDiff_axB.continuous.continuousAt.eventually (lt_mem_nhds hb_gt),
-            gt_mem_nhds hρ_lt] with s hs_b hs_ρ
-          exact axSCtrl_eq_inner_tail hs_ρ.le hs_b.le
-        have hdS : HasDerivAt axS (-(14 / 5) *
-            (((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
-              (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) / axR ρ)) ρ := by
-          have h1 := ((hasDerivAt_const ρ (36 / 25 : ℝ)).sub
-            ((hode.deriv_B ρ).const_mul (14 / 5))).congr_of_eventuallyEq hev
-          convert h1 using 1; ring
-        rw [hdS.deriv]
-        have hrew : axR ρ * (-(14 / 5) *
-            (((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
-              (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) / axR ρ)) =
-            -(14 / 5) * ((2 * (axB ρ) ^ 3 - axB ρ * (axS ρ) ^ 2 / 2 - 3 * axB ρ / 2) * axRp ρ -
-              (axB ρ) ^ 2 - (axS ρ) ^ 2 / 2 - 2 * axS ρ - 1 / 2) := by
-          field_simp [hr_pos.ne']
-        rw [hrew]
-        have hS_eq : axS ρ = 36 / 25 - 14 / 5 * axB ρ :=
-          axSCtrl_eq_inner_tail (by linarith) (by linarith [hb.2])
-        have hb2 : (axB ρ) ^ 2 ≤ 9 := by nlinarith [hb.1, hb.2]
-        have hb_abs : |axB ρ| ≤ 3 := by rw [abs_le]; constructor <;> linarith [hb.1, hb.2]
-        have hb3 : |axB ρ| ^ 3 ≤ 27 := by
-          calc |axB ρ| ^ 3 ≤ 3 ^ 3 := pow_le_pow_left₀ (abs_nonneg _) hb_abs 3
-            _ = 27 := by norm_num
-        have hb3_le : |(axB ρ) ^ 3| ≤ 27 := by simpa [abs_pow] using hb3
-        have hS_abs : |axS ρ| ≤ 7 := by rw [hS_eq, abs_le]; constructor <;> linarith [hb.1, hb.2]
-        have hS2 : (axS ρ) ^ 2 ≤ 49 := by nlinarith [sq_abs (axS ρ)]
-        have hbs2_le : |axB ρ * (axS ρ) ^ 2| ≤ 147 := by
-          rw [abs_mul, abs_of_nonneg (sq_nonneg (axS ρ))]
-          nlinarith [hb_abs, hS2, abs_nonneg (axB ρ), sq_nonneg (axS ρ)]
-        rw [abs_le]
-        constructor <;> nlinarith [(abs_le.mp hb3_le).1, (abs_le.mp hb3_le).2,
-          (abs_le.mp hbs2_le).1, (abs_le.mp hbs2_le).2,
-          (abs_le.mp hS_abs).1, (abs_le.mp hS_abs).2, hb.1, hb.2, hv.1, hv.2,
-          sq_nonneg (axB ρ), sq_nonneg (axS ρ)]
+      inner_dS_bound := ax_inner_dS_bound hcore
       inner_d_decay := fun ρ hρ => by
         obtain ⟨hr, _, _, hd4, _, _⟩ := ax_inner_tail_bounds hcore (by linarith)
         have hr_pos : 0 < axR ρ := by linarith

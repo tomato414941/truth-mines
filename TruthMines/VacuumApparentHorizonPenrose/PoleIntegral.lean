@@ -165,4 +165,3 @@ lemma shiftH_even (h : Corr) (u : ℝ) : shiftH h (-u) = shiftH h u := by
 end Pole
 
 end TruthMines.VacuumApparentHorizonPenrose
-

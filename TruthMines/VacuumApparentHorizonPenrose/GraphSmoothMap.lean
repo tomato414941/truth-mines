@@ -117,4 +117,3 @@ theorem graph_smooth_of_weighted {n : ℕ} {f v : ℝ → ℝ} {x : ℝ}
 end Pole
 
 end TruthMines.VacuumApparentHorizonPenrose
-

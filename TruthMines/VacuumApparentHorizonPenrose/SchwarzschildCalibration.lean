@@ -5,7 +5,7 @@ public import TruthMines.VacuumApparentHorizonPenrose.MaximumPrinciple
 /-!
 # Schwarzschild Calibration and Non-Vacuity Theorem (`|S_throat|_g = 16 * π * m²`)
 
-Complete proof (`0 sorry`) that for every `m > 0`, the time-symmetric isotropic Schwarzschild
+Complete proof that for every `m > 0`, the time-symmetric isotropic Schwarzschild
 initial data `(isotropicSchwarzschildMetric3 m, zeroSym2Field3)` on `ℝ³ \ {0}` satisfies
 `IsCompleteTwoEndedAFVacuumData3 g 0 m 0 m` and admits the minimal throat `{‖x‖ = m / 2}` as an
 outermost future MOTS (`IsOutermostFutureMOTSP3`) whose intrinsic Riemannian area equals

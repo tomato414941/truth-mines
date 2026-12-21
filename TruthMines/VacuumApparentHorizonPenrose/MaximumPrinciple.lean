@@ -850,5 +850,3 @@ theorem isOutermostFutureMOTSP3_of_confinement
   · exact (h_sub_interior S hS).trans Set.subset_union_left
 
 end TruthMines.VacuumApparentHorizonPenrose
-
-

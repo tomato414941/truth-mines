@@ -112,4 +112,3 @@ theorem velocity_flux_deriv {h : Corr}
 end Pole
 
 end TruthMines.VacuumApparentHorizonPenrose
-
