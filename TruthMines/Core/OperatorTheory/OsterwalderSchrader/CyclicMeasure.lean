@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.DenseSpectrum
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Order
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
 public import Mathlib.Analysis.InnerProductSpace.StarOrder
@@ -33,11 +34,8 @@ def timeCoordinate : C(unitInterval, ℝ) :=
 
 /-- The real spectrum of a positive contraction fits the entire closed unit interval. -/
 theorem spectrum_subset_unit (T : H →L[ℂ] H) (hT : T.IsPositive) (hn : ‖T‖ ≤ 1) :
-    spectrum ℝ T ⊆ Set.Icc 0 1 := by
-  have hpos : 0 ≤ T := ContinuousLinearMap.nonneg_iff_isPositive.mpr hT
-  have hu := (CStarAlgebra.norm_le_iff_le_algebraMap T zero_le_one hpos).mp hn
-  exact fun z hz => ⟨spectrum_nonneg_of_nonneg hpos hz,
-    (le_algebraMap_iff_spectrum_le (R := ℝ) hT.isSelfAdjoint).mp hu z hz⟩
+    spectrum ℝ T ⊆ Set.Icc 0 1 :=
+  (real_spectrum_subset_iff_norm_le T hT zero_le_one).mpr hn
 
 /-- Real continuous functions of the transfer, as the genuine continuous functional calculus. -/
 def realCalculus (T : H →L[ℂ] H) (hT : T.IsPositive) (hn : ‖T‖ ≤ 1) :

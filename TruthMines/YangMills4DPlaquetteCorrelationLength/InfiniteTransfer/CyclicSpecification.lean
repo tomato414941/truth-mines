@@ -33,7 +33,7 @@ def HasWilsonTimeMoments (μ : ProbabilityMeasure (InfiniteGaugeConfig N))
 closed cyclic subspace of the actual Wilson transfer. No claim of ambient cyclicity. -/
 def WilsonObservableCyclicReconstruction : Prop :=
   ∀ {N : ℕ} {β : ℝ} {μ : ProbabilityMeasure (InfiniteGaugeConfig N)}
-    (hμ : IsEvenTimePeriodicLimit N β μ) (hβ : 0 ≤ β) (F : futureObservables (SUN N)),
+    (hμ : IsEvenTimePeriodicLimit N β μ) (_hβ : 0 ≤ β) (F : futureObservables (SUN N)),
     ∃ ν : FiniteMeasure unitInterval, HasWilsonTimeMoments μ F ν ∧
       (∀ η : FiniteMeasure unitInterval, HasWilsonTimeMoments μ F η → η = ν) ∧
       HasCyclicTimeModel (measureStep hμ).forward.transfer (localQ hμ F) (ν : Measure _)
