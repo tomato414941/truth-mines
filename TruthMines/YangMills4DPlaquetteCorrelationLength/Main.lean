@@ -1,52 +1,52 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.TileEntropyAndGaussianCoupling
 
 /-!
-# Weak-Coupling Axial Plaquette Decay-Rate Vanishing and Extended-Real Correlation-Length Divergence in 4D `SU(N)` Lattice Gauge Theory
+# Weak-Coupling Axial Real-Trace Plaquette Decay-Rate Vanishing and Extended-Real Correlation-Length Divergence in Periodic 4D `SU(N)` Lattice Gauge Theory
 
 Main entry point for `TruthMines.YangMills4DPlaquetteCorrelationLength`.
 
 For four-dimensional compact `SU(N)` (`N ≥ 2`) Wilson lattice gauge theory with normalized action
 `S_W(β, U) = β ∑_p (1 - (1 / N) Re Tr U_p)` (`β = 2 β_Ch` for `SU(2)`) and any even-time periodic
 infinite-volume weak limit `μ` (`IsEvenTimePeriodicLimit N β μ`, with arbitrary spatial torus side
-parities `L_k 1, L_k 2, L_k 3 → ∞`), let `B_x(ω) = β * (1 - (1 / N) Re Tr U_{x, 12}(ω))` and
+parities `L_k 1, L_k 2, L_k 3 → ∞`; non-vacuity certified by `exists_evenTimePeriodicLimit` in
+`PeriodicInfiniteVolumeLimit`), let `B_x(ω) = β * (1 - (1 / N) Re Tr U_{x, 12}(ω))` and
 `C_μ(r) = plaquetteAxialCorrelator β μ r = Cov_μ(B_0, B_{r e_0})` (`r ∈ ℕ`).
 
 Combining infinite-volume Osterwalder–Schrader site and link reflection positivity
 (`PeriodicInfiniteVolumeLimit`) with the weak-coupling mesoscopic tile-coupling lower bound
 (`TileEntropyAndGaussianCoupling` + `TileMaxwellComparison` + `FreeMaxwellPlaquetteCovariance`) at
-separation `r_*(β) = ⌊κ * β ^ (1 / 384) * (log β) ^ (-3 / 32)⌋₊` establishes:
+separation `r_*(β) = ⌊κ * β ^ (1 / 384) * (log β) ^ (-3 / 32)⌋₊` establishes partial progress on
+[Sourav Chatterjee, *Yang–Mills for probabilists*, Problem 5.1(ii), p. 9](https://arxiv.org/abs/1803.01950)
+in a periodic, real-trace, coordinate-axis elementary-plaquette `SU(N)` setting:
 
-1. **Non-Vacuity Across All-Even and Odd-Spatial Periodic Exhaustions**
-   (`exists_evenTimePeriodicLimit`, `exists_oddSpatialPeriodicLimit`):
-   Even-time periodic infinite-volume `SU(N)` Wilson limits exist unconditionally for every `N : ℕ`
-   and `β ∈ ℝ`, including both all-even hypercubes and `2(k + 2) × (2k + 3)³` mixed-parity boxes.
-2. **Quantitative Weak-Coupling Axial Decay-Rate Bound**
+1. **Quantitative Weak-Coupling Axial Real-Trace Decay-Rate Bound**
    (`plaquetteAxialCorrelator_pos_and_decayRate_le`):
    For every `N ≥ 2`, there exist `β₁ > 1` and `K > 0` such that for all `β ≥ β₁` and every
    `IsEvenTimePeriodicLimit N β μ`:
    - `∀ r : ℕ, 0 < plaquetteAxialCorrelator β μ r`,
    - `r ↦ C_μ(r + 1) / C_μ(r)` is monotone non-decreasing with limit `r_edge ∈ (0, 1]`,
    - `lim_{r → ∞} (-log C_μ(r)) / r = -log r_edge`, and
-   - `0 ≤ 1 - r_edge ≤ -log r_edge ≤ K * β ^ (-1 / 384) * (log β) ^ (35 / 32)`.
-3. **Uniform Weak-Coupling Vanishing of Axial Decay Rate & Divergence of Extended-Real Correlation Length**
+   - `0 ≤ 1 - r_edge ≤ -log r_edge ≤ K * β ^ (-1 / 384) * (log β) ^ (35 / 32)` (a non-sharp
+     quantitative rate used to prove qualitative vanishing as `β → ∞`).
+2. **Uniform Weak-Coupling Vanishing of Axial Decay Rate & Divergence of Extended-Real Correlation Length**
    (`plaquetteAxialDecayRate_uniform_tendsto_zero`, `axialCorrelationLengthENN`,
-   `plaquetteAxialCorrelationLengthENN_uniform_tendsto_top`):
+   `axialCorrelationLengthENN_one`, `plaquetteAxialCorrelationLengthENN_uniform_tendsto_top`):
    As `β → ∞`, the axial exponential decay rate `M_μ = -log r_edge` (and spectral gap `1 - r_edge`)
    converges to `0` uniformly over all even-time periodic infinite-volume limits `μ`, and the
    extended-nonnegative-real axial correlation length
    `axialCorrelationLengthENN r_edge = (ENNReal.ofReal (-log r_edge))⁻¹ : ℝ≥0∞` (with `0⁻¹ = ⊤`)
-   diverges uniformly to `⊤ : ℝ≥0∞` (resolving the axial elementary-plaquette weak-coupling subcase
-   of Chatterjee, `arXiv:1803.01950`, Problem 5.1(ii) for all `SU(N)`, `N ≥ 2`).
-4. **Unnormalized Plaquette Trace Corollary & Exact `SU(2)` Reality**
-   (`su2_trace_im_eq_zero`, `plaquetteTraceAxialCorrelator_pos_and_decayRate_le`):
-   Every `W ∈ SU(2)` has real trace (`W.1.trace.im = 0`), and for all `N ≥ 2` the unnormalized
-   trace correlator `Cov_μ(Re Tr U_{p_0}, Re Tr U_{p_{r e_0}})` is strictly positive at all `r ∈ ℕ`
-   with the identical asymptotic axial decay rate
-   `-log r_edge ≤ K * β ^ (-1 / 384) * (log β) ^ (35 / 32)`.
+   diverges uniformly to `⊤ : ℝ≥0∞`.
+
+**Scope relative to Chatterjee's Problem 5.1 (`arXiv:1803.01950`, pp. 4, 8–9).** Chatterjee states
+Problem 5.1 for general compact matrix gauge groups, full-trace Wilson loops `Tr U_γ`, and limits
+of finite hypercubes. The theorems here treat a restricted periodic, real-trace, coordinate-axis
+`SU(N)` (`N ≥ 2`) elementary-plaquette variant: for `N ≥ 3` the real-trace defect observable differs
+from the full complex trace `Tr U_p`, no equivalence between periodic-torus limits and finite-cube
+boundary-condition limits is proved, off-axis directions are not treated, and `M_μ = 0` at finite
+`β` (`r_edge = 1`, `ξ = ⊤`) is not excluded.
 -/
 
 @[expose] public section
@@ -58,41 +58,7 @@ namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 open MeasureTheory Filter Topology Set Finset Matrix
 open scoped BigOperators Matrix ENNReal NNReal
 
-/-! ## Section 1: Unconditional Zero-Lag Variance Ceiling and Exact `SU(2)` Trace Reality -/
-
-/-- Every matrix `W ∈ SU(2)` has real trace (`W.1.trace.im = 0`), so for `N = 2` the real-trace
-observable `infinitePlaquetteReTrace` coincides identically with the full unnormalized plaquette
-trace `Tr U_p`. -/
-theorem su2_trace_im_eq_zero (W : SUN 2) : W.1.trace.im = 0 := by
-  have hmem := Matrix.mem_specialUnitaryGroup_iff.mp W.2
-  have hU : W.1ᴴ * W.1 = 1 := Matrix.mem_unitaryGroup_iff'.mp hmem.1
-  have hdet : W.1.det = 1 := hmem.2
-  rw [Matrix.det_fin_two] at hdet
-  let C : Matrix (Fin 2) (Fin 2) ℂ := !![W.1 1 1, -W.1 0 1; -W.1 1 0, W.1 0 0]
-  have hWC : W.1 * C = 1 := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp only [C, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
-        Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.empty_val',
-        Matrix.cons_val_fin_one, Matrix.one_apply, Fin.zero_eta, Fin.mk_one,
-        Fin.isValue, ↓reduceIte, Fin.reduceEq]
-    · linear_combination hdet
-    · ring
-    · ring
-    · linear_combination hdet
-  have hC_eq : C = W.1ᴴ := by
-    calc
-      C = 1 * C := (Matrix.one_mul C).symm
-      _ = (W.1ᴴ * W.1) * C := by rw [hU]
-      _ = W.1ᴴ * (W.1 * C) := Matrix.mul_assoc _ _ _
-      _ = W.1ᴴ * 1 := by rw [hWC]
-      _ = W.1ᴴ := Matrix.mul_one _
-  have h11 : W.1 1 1 = star (W.1 0 0) := by
-    have h00 := congrFun (congrFun hC_eq 0) 0
-    simpa [C, Matrix.conjTranspose_apply] using h00
-  have htr : W.1.trace = W.1 0 0 + W.1 1 1 := by
-    simp [Matrix.trace, Matrix.diag, Fin.sum_univ_two]
-  rw [htr, h11, Complex.add_im, Complex.star_def, Complex.conj_im, add_neg_cancel]
+/-! ## Section 1: Unconditional Zero-Lag Plaquette Variance Ceiling -/
 
 /-- **Unconditional Zero-Lag Plaquette Variance Ceiling**:
 For every `N ≥ 1`, every `β ∈ ℝ`, and every probability measure `μ` on `InfiniteGaugeConfig N`,
@@ -520,8 +486,9 @@ theorem plaquetteAxialCorrelationLengthENN_uniform_tendsto_top {N : ℕ} (hN : 2
   have h_nn : 0 ≤ -Real.log r_edge :=
     neg_nonneg.mpr (Real.log_nonpos (le_of_lt hedge_pos) hedge_le1)
   rcases eq_or_lt_of_le h_nn with h0 | hm_pos
-  · unfold axialCorrelationLengthENN
-    rw [← h0, ENNReal.ofReal_zero, ENNReal.inv_zero]
+  · have hlog0 : Real.log r_edge = 0 := by linarith
+    have hr1 : r_edge = 1 := by simpa [hlog0] using (Real.exp_log hedge_pos).symm
+    rw [hr1, axialCorrelationLengthENN_one]
     exact ENNReal.coe_lt_top
   · unfold axialCorrelationLengthENN
     have hM1_lt : (M : ℝ) + 1 < (-Real.log r_edge)⁻¹ :=
@@ -529,63 +496,5 @@ theorem plaquetteAxialCorrelationLengthENN_uniform_tendsto_top {N : ℕ} (hN : 2
     have hM_lt : (M : ℝ) < (-Real.log r_edge)⁻¹ := by linarith only [hM1_lt]
     rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_inv_of_pos hm_pos]
     exact (ENNReal.ofReal_lt_ofReal_iff (inv_pos.mpr hm_pos)).mpr hM_lt
-
-/-- **Main Theorem 3 — Unnormalized Real Plaquette Trace Axial Correlator Corollary**:
-For every `N ≥ 2`, `β ≥ β₁`, and `IsEvenTimePeriodicLimit N β μ`, the unnormalized real plaquette
-trace connected correlation `plaquetteTraceAxialCorrelator μ r = Cov_μ(Re Tr U_{p_0}, Re Tr U_{p_{r e_0}})`
-(which for `SU(2)` is `Cov_μ(Tr U_{p_0}, Tr U_{p_{r e_0}})` by `su2_trace_im_eq_zero`) is strictly
-positive at all `r ∈ ℕ` and has the identical asymptotic axial exponential decay rate
-`-log r_edge ≤ K * β ^ (-1 / 384) * (log β) ^ (35 / 32)`. -/
-theorem plaquetteTraceAxialCorrelator_pos_and_decayRate_le {N : ℕ} (hN : 2 ≤ N) :
-    ∃ (β₁ K : ℝ),
-      1 < β₁ ∧ 0 < K ∧
-      ∀ {β : ℝ}, β₁ ≤ β →
-        ∀ {μ : ProbabilityMeasure (InfiniteGaugeConfig N)},
-          IsEvenTimePeriodicLimit N β μ →
-          (∀ r : ℕ, 0 < plaquetteTraceAxialCorrelator μ r) ∧
-          ∃ r_edge : ℝ,
-            0 < r_edge ∧ r_edge ≤ 1 ∧
-            Tendsto (fun r : ℕ =>
-              -Real.log (plaquetteTraceAxialCorrelator μ r) / (r : ℝ))
-              atTop (𝓝 (-Real.log r_edge)) ∧
-            0 ≤ 1 - r_edge ∧
-            1 - r_edge ≤ -Real.log r_edge ∧
-            -Real.log r_edge ≤
-              K * β ^ (-(1 : ℝ) / 384) * (Real.log β) ^ ((35 : ℝ) / 32) := by
-  obtain ⟨β₁, K, hβ₁, hK, hmain⟩ := plaquetteAxialCorrelator_pos_and_decayRate_le hN
-  refine ⟨β₁, K, hβ₁, hK, fun {β} hβ {μ} hμ => ?_⟩
-  have hN1 : 1 ≤ N := le_trans (by norm_num) hN
-  let c : ℝ := (β / (N : ℝ)) ^ (2 : ℕ)
-  have hc_pos : 0 < c := by
-    have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN1
-    have hβ_pos : 0 < β := lt_trans zero_lt_one (lt_of_lt_of_le hβ₁ hβ)
-    positivity
-  obtain ⟨hpos, _hlc, _hmono, r_edge, hedge_pos, hedge_le1, _hq, hlog, h1nn, h1le, hrate⟩ :=
-    hmain hβ hμ
-  have htr_pos : ∀ r : ℕ, 0 < plaquetteTraceAxialCorrelator μ r := by
-    intro r
-    have hrel := plaquetteAxialCorrelator_eq_sq_mul_traceCorrelator hN1 β μ r
-    have hp := hpos r
-    rw [hrel] at hp
-    exact (mul_pos_iff_of_pos_left hc_pos).mp hp
-  have htr_log : Tendsto (fun r : ℕ =>
-      -Real.log (plaquetteTraceAxialCorrelator μ r) / (r : ℝ))
-      atTop (𝓝 (-Real.log r_edge)) := by
-    have hshift_zero : Tendsto (fun r : ℕ => Real.log c * ((r : ℝ))⁻¹) atTop (𝓝 0) := by
-      simpa using (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop).const_mul (Real.log c)
-    have hsum := hlog.add hshift_zero
-    rw [add_zero] at hsum
-    refine hsum.congr' ?_
-    filter_upwards [eventually_ge_atTop 1] with r hr1
-    have hr_ne : (r : ℝ) ≠ 0 := ne_of_gt (Nat.cast_pos.mpr hr1)
-    have hrel := plaquetteAxialCorrelator_eq_sq_mul_traceCorrelator hN1 β μ r
-    change -Real.log (plaquetteAxialCorrelator β μ r) / (r : ℝ) +
-        Real.log c * ((r : ℝ))⁻¹ =
-      -Real.log (plaquetteTraceAxialCorrelator μ r) / (r : ℝ)
-    rw [hrel, show (β / (N : ℝ)) ^ (2 : ℕ) = c from rfl,
-      Real.log_mul (ne_of_gt hc_pos) (ne_of_gt (htr_pos r))]
-    field_simp [hr_ne]
-    ring
-  exact ⟨htr_pos, r_edge, hedge_pos, hedge_le1, htr_log, h1nn, h1le, hrate⟩
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength

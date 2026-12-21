@@ -5867,8 +5867,9 @@ private theorem boxTilePlaqL2Loss_on_ball_le
           exact add_le_add (mul_le_mul_of_nonneg_left hball.2.2.1 (by norm_num)) (le_refl _)
     _ = 1 / 2 + 2 * ∑ i, (w i - z i) ^ 2 := by ring
 
-/-- Talagrand `T₂(1)` transport and ball truncation for the cutoff Gaussian density `f` on
-the good region of a single tile, extracted so both halves stay well within default heartbeats. -/
+/-- Relaxed `2 Ent + 1` Gaussian quadratic-transport coupling (`stdNormalPi_talagrand_T2_coupling`)
+and ball truncation for the compactly supported cutoff Gaussian density `f` on the good region of a
+single tile (absorbing the `+ 1` additive constant into `(n : ℝ) ^ 3 * Real.log β`). -/
 private theorem exists_boxTile_goodPart_l2Coupling
     {N : ℕ} (hN : 2 ≤ N)
     {m : Fin 4 → ℕ} {n : ℕ} (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν ≤ 2 * n)
@@ -6059,7 +6060,8 @@ Given any continuous non-negative density `r_m` with respect to `boxTileProbMeas
 (`∫ r_m dμ_{m, 0} = 1`) satisfying `∫ r_m log r_m dμ_{m, 0} ≤ M_kl * n³ * log β` with
 `8 * (M_kl + 1) ≤ tileGoodCoeff N * n`, constructs an exact probability coupling `(Ω, P, π_V, π_Z)`
 between `r_m · μ_{m, 0}` and `stdNormalPi (Fin K × Fin D)` whose summed plaquette linearization and
-Talagrand `T₂(1)` transport `L²` discrepancy is bounded by `(1050 D + 20 M_kl + 50) n³ log β`. -/
+relaxed `2 Ent + 1` Gaussian quadratic-transport `L²` discrepancy is bounded by
+`(1050 D + 20 M_kl + 50) n³ log β`. -/
 theorem exists_boxTile_l2Coupling_of_kl_le
     {N : ℕ} (hN : 2 ≤ N)
     {m : Fin 4 → ℕ} {n : ℕ} (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν ≤ 2 * n)

@@ -18,10 +18,9 @@ Constructs the compact Polish configuration space `InfiniteGaugeConfig N := (ℤ
 embeds finite-torus Wilson Gibbs measures via periodic lifting `periodicLiftConfig`, and establishes:
 
 1. **Sequential Compactness & Non-Vacuity** (`exists_evenTimePeriodicLimit_of_torusSeq`,
-   `exists_evenTimePeriodicLimit`, `exists_oddSpatialPeriodicLimit`):
+   `exists_evenTimePeriodicLimit`):
    Every sequence of 4D periodic tori `L_k → ∞` with even temporal extent `L_k 0 = 2 * M_k`
-   (with arbitrary spatial parities `L_k 1, L_k 2, L_k 3`, covering both all-even hypercubes and
-   mixed-parity `2(k + 2) × (2k + 3)³` boxes) admits a weakly convergent subsequence in
+   (with arbitrary spatial parities `L_k 1, L_k 2, L_k 3`) admits a weakly convergent subsequence in
    `ProbabilityMeasure (InfiniteGaugeConfig N)`.
 2. **Infinite-Volume Osterwalder–Schrader Unit-Step Monotonicity & Log-Convexity**
    (`plaquetteAxialCorrelator_antitone_succ`, `plaquetteAxialCorrelator_unit_logConvex`):
@@ -87,8 +86,7 @@ noncomputable def infinitePlaquetteDefect {N : ℕ} (β : ℝ) (x : SiteZ4)
     (ω : InfiniteGaugeConfig N) : ℝ :=
   β * (1 - ((infinitePlaquetteHolonomy ω x 1 2).1.trace.re) / (N : ℝ))
 
-/-- Real part of the unnormalized elementary `(1, 2)`-plane plaquette trace `Re Tr U_{x, 12}(ω)`
-(equal to `Tr U_{x, 12}(ω)` for `SU(2)`). -/
+/-- Real part of the unnormalized elementary `(1, 2)`-plane plaquette trace `Re Tr U_{x, 12}(ω)`. -/
 noncomputable def infinitePlaquetteReTrace {N : ℕ} (x : SiteZ4)
     (ω : InfiniteGaugeConfig N) : ℝ :=
   (infinitePlaquetteHolonomy ω x 1 2).1.trace.re
@@ -273,29 +271,6 @@ theorem exists_evenTimePeriodicLimit (N : ℕ) (β : ℝ) :
     exists_evenTimePeriodicLimit_of_torusSeq N β L M hpos heven htend
   exact ⟨μ, hμ⟩
 
-/-- **Non-Vacuity Witness (Mixed-Parity `2(k + 2) × (2k + 3)³` Odd-Spatial Exhaustion)**:
-Even-time periodic infinite-volume limits also exist along odd-spatial periodic boxes
-`2(k + 2) × (2k + 3)³`. -/
-theorem exists_oddSpatialPeriodicLimit (N : ℕ) (β : ℝ) :
-    ∃ (μ : ProbabilityMeasure (InfiniteGaugeConfig N)) (φ : ℕ → ℕ),
-      StrictMono φ ∧
-      IsEvenTimePeriodicLimit N β μ ∧
-      Tendsto (fun j =>
-        @wilsonPeriodicProbMeasure N
-          (fun ν => if ν = 0 then 2 * (φ j + 2) else 2 * φ j + 3)
-          (fun ν => ⟨by by_cases h : ν = 0 <;> simp [h]⟩) β)
-        atTop (𝓝 μ) := by
-  let L : ℕ → Fin 4 → ℕ := fun k ν => if ν = 0 then 2 * (k + 2) else 2 * k + 3
-  let M : ℕ → ℕ := fun k => k + 2
-  have hpos : ∀ k ν, NeZero (L k ν) := fun k ν => ⟨by dsimp [L]; by_cases h : ν = 0 <;> simp [h]⟩
-  have heven : ∀ k, L k 0 = 2 * M k := fun _ => by simp [L, M]
-  have htend : ∀ ν : Fin 4, Tendsto (fun k => L k ν) atTop atTop :=
-    fun ν => tendsto_atTop_atTop.mpr fun b => ⟨b, fun k hk => by
-      dsimp [L]; by_cases h : ν = 0 <;> simp [h] <;> omega⟩
-  obtain ⟨μ, φ, hφ, hlim, hμ⟩ :=
-    exists_evenTimePeriodicLimit_of_torusSeq N β L M hpos heven htend
-  exact ⟨μ, φ, hφ, hμ, hlim⟩
-
 /-! ## Section 3: Infinite-Volume Axial Plaquette Correlator and OS Log-Convexity Transfer -/
 
 /-- Infinite-volume connected axial plaquette two-point correlation function
@@ -306,81 +281,6 @@ noncomputable def plaquetteAxialCorrelator {N : ℕ} (β : ℝ)
       infinitePlaquetteDefect β (timeAxisSiteZ4 r) ω ∂(μ : Measure (InfiniteGaugeConfig N))) -
     (∫ ω, infinitePlaquetteDefect β (timeAxisSiteZ4 0) ω ∂(μ : Measure (InfiniteGaugeConfig N))) *
       (∫ ω, infinitePlaquetteDefect β (timeAxisSiteZ4 r) ω ∂(μ : Measure (InfiniteGaugeConfig N)))
-
-/-- Infinite-volume connected axial two-point correlation of the unnormalized real plaquette trace
-`Cov_μ(Re Tr U_{p_0}, Re Tr U_{p_{r e_0}})`. -/
-noncomputable def plaquetteTraceAxialCorrelator {N : ℕ}
-    (μ : ProbabilityMeasure (InfiniteGaugeConfig N)) (r : ℕ) : ℝ :=
-  (∫ ω, infinitePlaquetteReTrace (timeAxisSiteZ4 0) ω *
-      infinitePlaquetteReTrace (timeAxisSiteZ4 r) ω ∂(μ : Measure (InfiniteGaugeConfig N))) -
-    (∫ ω, infinitePlaquetteReTrace (timeAxisSiteZ4 0) ω ∂(μ : Measure (InfiniteGaugeConfig N))) *
-      (∫ ω, infinitePlaquetteReTrace (timeAxisSiteZ4 r) ω ∂(μ : Measure (InfiniteGaugeConfig N)))
-
-theorem plaquetteAxialCorrelator_eq_sq_mul_traceCorrelator {N : ℕ} (hN : 1 ≤ N) (β : ℝ)
-    (μ : ProbabilityMeasure (InfiniteGaugeConfig N)) (r : ℕ) :
-    plaquetteAxialCorrelator β μ r =
-      (β / (N : ℝ)) ^ 2 * plaquetteTraceAxialCorrelator μ r := by
-  have _hNr : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  let ν : Measure (InfiniteGaugeConfig N) := (μ : Measure (InfiniteGaugeConfig N))
-  let W0 : InfiniteGaugeConfig N → ℝ := infinitePlaquetteReTrace (timeAxisSiteZ4 0)
-  let Wr : InfiniteGaugeConfig N → ℝ := infinitePlaquetteReTrace (timeAxisSiteZ4 r)
-  have hW0_int : Integrable W0 ν :=
-    (continuous_infinitePlaquetteReTrace _).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hWr_int : Integrable Wr ν :=
-    (continuous_infinitePlaquetteReTrace _).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hprod_int : Integrable (fun ω => W0 ω * Wr ω) ν :=
-    ((continuous_infinitePlaquetteReTrace _).mul
-      (continuous_infinitePlaquetteReTrace _)).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hdef : ∀ x : SiteZ4, ∀ ω : InfiniteGaugeConfig N,
-      infinitePlaquetteDefect β x ω = β - (β / (N : ℝ)) * infinitePlaquetteReTrace x ω := by
-    intro x ω
-    unfold infinitePlaquetteDefect infinitePlaquetteReTrace
-    ring
-  have h0_mean : ∫ ω, infinitePlaquetteDefect β (timeAxisSiteZ4 0) ω ∂ν =
-      β - (β / (N : ℝ)) * ∫ ω, W0 ω ∂ν := by
-    simp_rw [hdef (timeAxisSiteZ4 0)]
-    rw [integral_sub (integrable_const β) (hW0_int.const_mul _),
-      integral_const, probReal_univ, one_smul, integral_const_mul]
-  have hr_mean : ∫ ω, infinitePlaquetteDefect β (timeAxisSiteZ4 r) ω ∂ν =
-      β - (β / (N : ℝ)) * ∫ ω, Wr ω ∂ν := by
-    simp_rw [hdef (timeAxisSiteZ4 r)]
-    rw [integral_sub (integrable_const β) (hWr_int.const_mul _),
-      integral_const, probReal_univ, one_smul, integral_const_mul]
-  have h0r_prod : ∫ ω, infinitePlaquetteDefect β (timeAxisSiteZ4 0) ω *
-        infinitePlaquetteDefect β (timeAxisSiteZ4 r) ω ∂ν =
-      β ^ 2 - (β * (β / (N : ℝ))) * (∫ ω, W0 ω ∂ν) -
-        (β * (β / (N : ℝ))) * (∫ ω, Wr ω ∂ν) +
-        (β / (N : ℝ)) ^ 2 * (∫ ω, W0 ω * Wr ω ∂ν) := by
-    have hexp : ∀ ω, infinitePlaquetteDefect β (timeAxisSiteZ4 0) ω *
-          infinitePlaquetteDefect β (timeAxisSiteZ4 r) ω =
-        ((β ^ 2 - (β * (β / (N : ℝ))) * W0 ω) -
-          (β * (β / (N : ℝ))) * Wr ω) + (β / (N : ℝ)) ^ 2 * (W0 ω * Wr ω) := by
-      intro ω
-      rw [hdef (timeAxisSiteZ4 0) ω, hdef (timeAxisSiteZ4 r) ω]
-      dsimp only [W0, Wr]
-      ring
-    simp_rw [hexp]
-    have hi1 : Integrable (fun ω => β ^ 2 - (β * (β / (N : ℝ))) * W0 ω) ν :=
-      (integrable_const (β ^ 2)).sub (hW0_int.const_mul _)
-    have hi2 : Integrable (fun ω => (β ^ 2 - (β * (β / (N : ℝ))) * W0 ω) -
-        (β * (β / (N : ℝ))) * Wr ω) ν :=
-      hi1.sub (hWr_int.const_mul _)
-    rw [integral_add hi2 (hprod_int.const_mul _),
-      integral_sub hi1 (hWr_int.const_mul _),
-      integral_sub (integrable_const (β ^ 2)) (hW0_int.const_mul _),
-      integral_const, probReal_univ, one_smul,
-      integral_const_mul, integral_const_mul, integral_const_mul]
-  unfold plaquetteAxialCorrelator plaquetteTraceAxialCorrelator
-  change (∫ ω, infinitePlaquetteDefect β (timeAxisSiteZ4 0) ω *
-      infinitePlaquetteDefect β (timeAxisSiteZ4 r) ω ∂ν) -
-    (∫ ω, infinitePlaquetteDefect β (timeAxisSiteZ4 0) ω ∂ν) *
-      (∫ ω, infinitePlaquetteDefect β (timeAxisSiteZ4 r) ω ∂ν) =
-    (β / (N : ℝ)) ^ 2 * ((∫ ω, W0 ω * Wr ω ∂ν) - (∫ ω, W0 ω ∂ν) * (∫ ω, Wr ω ∂ν))
-  rw [h0r_prod, h0_mean, hr_mean]
-  ring
 
 theorem plaquetteAxialCorrelator_wilsonPeriodicProbMeasure {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ) (r : ℕ) :

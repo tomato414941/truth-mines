@@ -6,16 +6,25 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.GaussianMomentsAndWick
 
 /-!
-# Finite-Dimensional Gaussian `T₂(1)` Transportation Inequality via Knothe–Rosenblatt Rearrangement
+# Finite-Dimensional Relaxed Gaussian Quadratic-Transport Coupling (`2 Ent + 1`) via Knothe–Rosenblatt Rearrangement
 
-Proves Talagrand's quadratic Gaussian transportation inequality (`T₂(1)`) on
-`stdNormalPi ι` (`[Fintype ι]`) with **exact marginals** and zero weak-convergence limits:
+Constructs an exact-marginal quadratic transport coupling against `stdNormalPi ι` (`[Fintype ι]`)
+with a **relaxed `2 Ent + 1` cost bound** for continuous non-negative compactly supported densities:
 
-1. **Parametric 1D Monotone Quantile Map** (`transport1D`, `map_transport1D_stdNormalMeasure`,
-   `integral_sq_transport1D_sub_le`);
-2. **Knothe–Rosenblatt Multivariate Induction** (`knotheTransport`,
-   `map_knotheTransport_stdNormalPi`, `integral_normSq_knotheTransport_sub_le`);
-3. **Exact-Marginal Single-`ε` Rejection-Split Coupling** (`stdNormalPi_talagrand_T2_coupling`).
+1. **Parametric 1D Monotone Quantile Map on Strictly Positive Bounded Densities** (`transport1D`,
+   `map_transport1D_stdNormalMeasure`, `integral_sq_transport1D_sub_le`, proving the exact `2 Ent`
+   bound under `0 < c₁ ≤ g x ≤ c₂`);
+2. **Knothe–Rosenblatt Multivariate Induction on Strictly Positive Bounded Densities**
+   (`knotheTransport`, `map_knotheTransport_stdNormalPi`, `integral_normSq_knotheTransport_sub_le`,
+   proving the additive-constant-free `2 Ent` bound only when `f` is continuous and bounded strictly
+   away from zero and above, `0 < c₁ ≤ f x ≤ c₂`);
+3. **Relaxed `2 Ent + 1` Exact-Marginal Rejection-Split Coupling on Compactly Supported Densities**
+   (`stdNormalFin_talagrand_T2_coupling`, `stdNormalPi_talagrand_T2_coupling`): for continuous
+   non-negative compactly supported probability densities `f` (`∀ x, R² < ∑ i, x_i² → f x = 0`),
+   regularizes `f` away from zero via a single-`ε` mixture and establishes the relaxed transport
+   bound `E[‖W - Z‖²] ≤ 2 Ent_γ(f) + 1` (carrying an additive `+ 1` slack, unlike the standard
+   general Talagrand `T₂(1)` inequality without an additive constant). The downstream tile-entropy
+   estimate in `TileTreeGaugeAndEntropy` explicitly accounts for this `+ 1` term.
 -/
 
 @[expose] public section
@@ -27,7 +36,7 @@ namespace TruthMines.YangMills4DPlaquetteCorrelationLength
 open MeasureTheory ProbabilityTheory Filter Topology Set Finset
 open scoped BigOperators ENNReal NNReal
 
-/-! ## Section 1: Parametric 1D Monotone Quantile Map & 1D Gaussian `T₂` Bound -/
+/-! ## Section 1: Parametric 1D Monotone Quantile Map on Strictly Positive Bounded Densities -/
 
 /-- Standard normal Lebesgue density `φ(x) = (2π)^(-1/2) exp(-x² / 2)`. -/
 noncomputable abbrev stdNormalPDF (x : ℝ) : ℝ :=
@@ -744,7 +753,8 @@ private theorem abs_transport1D_sub_le {g : ℝ → ℝ} (hg_cont : Continuous g
       · have := h_up_le_negK z hKz; linarith
       · have := hT_mono hz; linarith
 
-/-- **1D Gaussian Talagrand `T₂(1)` Inequality**:
+/-- **1D Gaussian Quadratic-Transport Bound for Strictly Positive Bounded Continuous Densities**:
+For continuous `g : ℝ → [c₁, c₂]` bounded strictly away from zero (`0 < c₁`),
 `∫ (T_g(z) - z)² ∂γ₁(z) ≤ 2 ∫ g(y) log g(y) ∂γ₁(y)`. -/
 private theorem integral_sq_transport1D_sub_le {g : ℝ → ℝ} (hg_cont : Continuous g)
     {c₁ c₂ : ℝ} (hc₁ : 0 < c₁) (hg_low : ∀ x, c₁ ≤ g x) (hg_hi : ∀ x, g x ≤ c₂)
@@ -1452,9 +1462,9 @@ private theorem integrable_f_mul_log_stdNormalPi (m : ℕ)
     Real.norm_of_nonneg (mul_nonneg (le_of_lt hc₂_pos) (by positivity))]
   exact mul_le_mul (hf_hi x) habs_log (abs_nonneg _) (le_of_lt hc₂_pos)
 
-/-- **Multivariate Knothe–Rosenblatt Talagrand `T₂(1)` Bound**:
-For every continuous `f : (Fin m → ℝ) → [c₁, c₂]` (`0 < c₁`) with `∫ f ∂γ_m = 1`,
-`∫ ∑ i, (T_f(z)_i - z_i)² ∂γ_m(z) ≤ 2 ∫ f(x) log f(x) ∂γ_m(x)`. -/
+/-- **Multivariate Knothe–Rosenblatt `2 Ent` Transport Bound for Strictly Positive Bounded Densities**:
+For every continuous `f : (Fin m → ℝ) → [c₁, c₂]` bounded strictly away from zero (`0 < c₁`) with
+`∫ f ∂γ_m = 1`, `∫ ∑ i, (T_f(z)_i - z_i)² ∂γ_m(z) ≤ 2 ∫ f(x) log f(x) ∂γ_m(x)`. -/
 private theorem integral_normSq_knotheTransport_sub_le :
     ∀ (m : ℕ) {f : (Fin m → ℝ) → ℝ}, Continuous f →
       ∀ {c₁ c₂ : ℝ}, 0 < c₁ → (∀ x, c₁ ≤ f x) → (∀ x, f x ≤ c₂) →
@@ -1888,13 +1898,14 @@ theorem unitIntervalMeasure_Ioi {p : ℝ} (hp0 : 0 ≤ p) (_hp1 : p ≤ 1) :
     exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, le_trans hp0 (le_of_lt h.1), h.2⟩⟩
   rw [Measure.restrict_apply measurableSet_Ioi, hset, Real.volume_Ioc]
 
-/-- **Exact-Marginal Finite-Dimensional Talagrand `T₂(1)` Coupling (`Fin m → ℝ`)**:
+/-- **Relaxed `2 Ent + 1` Exact-Marginal Finite-Dimensional Gaussian Transport Coupling (`Fin m → ℝ`)**:
 For any continuous non-negative compactly supported probability density `f : (Fin m → ℝ) → ℝ`
 with respect to `γ_m = stdNormalPi (Fin m)` (`∀ x, R² < ∑ i, x_i² → f x = 0`, `∫ f ∂γ_m = 1`),
 there exist a Borel probability space `(Ω_T, P_T)` and measurable maps `Z, W : Ω_T → (Fin m → ℝ)`
 with **exact marginals** `MeasurePreserving Z P_T γ_m` and
-`P_T.map W = γ_m.withDensity (ENNReal.ofReal ∘ f)` satisfying
-`∫ ω, ∑ i, (W ω i - Z ω i)² ∂P_T ≤ 2 * ∫ x, f x * log (f x) ∂γ_m + 1`. -/
+`P_T.map W = γ_m.withDensity (ENNReal.ofReal ∘ f)` satisfying the relaxed quadratic transport bound
+`∫ ω, ∑ i, (W ω i - Z ω i)² ∂P_T ≤ 2 * ∫ x, f x * log (f x) ∂γ_m + 1` (with additive slack `+ 1`,
+in contrast to the standard unrelaxed `T₂(1)` bound without an additive constant). -/
 theorem stdNormalFin_talagrand_T2_coupling (m : ℕ)
     {f : (Fin m → ℝ) → ℝ} (hf_cont : Continuous f) (hf_nn : ∀ x, 0 ≤ f x)
     {R : ℝ} (hR : 0 ≤ R)
@@ -2519,9 +2530,10 @@ theorem stdNormalFin_talagrand_T2_coupling (m : ℕ)
     linarith
   exact ⟨Ω_T, inferInstance, P_T, hPT_prob, Z, W, hZ_meas, hW_meas, hZ_mp, hW_map, hl2_total⟩
 
-/-- **Exact-Marginal Finite-Dimensional Talagrand `T₂(1)` Coupling (`ι → ℝ`, `[Fintype ι]`)**:
-Transfers `stdNormalFin_talagrand_T2_coupling` along `Fintype.equivFin ι` to any finite index
-type `ι`. -/
+/-- **Relaxed `2 Ent + 1` Exact-Marginal Finite-Dimensional Gaussian Transport Coupling (`ι → ℝ`, `[Fintype ι]`)**:
+Transfers `stdNormalFin_talagrand_T2_coupling` along `Fintype.equivFin ι` to any finite index type `ι`
+for continuous non-negative compactly supported densities `f` (`∀ x, R² < ∑ i, x_i² → f x = 0`),
+yielding the relaxed quadratic cost bound `2 * Ent_γ(f) + 1` with additive constant `+ 1`. -/
 theorem stdNormalPi_talagrand_T2_coupling {ι : Type*} [Fintype ι]
     {f : (ι → ℝ) → ℝ} (hf_cont : Continuous f) (hf_nn : ∀ x, 0 ≤ f x)
     {R : ℝ} (hR : 0 ≤ R)
