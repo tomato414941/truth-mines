@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.MeanInequalities
 public import TruthMines.Core.InformationTheory.Quantum.TraceDistance
 
 /-!
@@ -7,9 +8,9 @@ public import TruthMines.Core.InformationTheory.Quantum.TraceDistance
 
 Shared formalization of Uhlmann fidelity, Uhlmann's purification theorem, and CPTP monotonicity of
 fidelity under the `quantum-many-body-info` Core track:
-- Spectral square root `posSemidefSqrt hA` of positive-semidefinite matrices and unitary polar
-  decomposition `exists_unitary_polar_right` (`M = posSemidefSqrt (M * Mᴴ) * W₀` with
-  `W₀ ∈ Matrix.unitaryGroup`);
+- Spectral characterization `cfc_sqrt_eq_spectral` of Mathlib's `CFC.sqrt` on positive-semidefinite
+  matrices and unitary polar decomposition `exists_unitary_polar_right` (`M = CFC.sqrt (M * Mᴴ) * W₀`
+  with `W₀ ∈ Matrix.unitaryGroup`);
 - Root fidelity `rootFidelity ρ σ = Tr √(√ρ σ √ρ)` and squared Uhlmann fidelity
   `uhlmannFidelity ρ σ = F(ρ, σ)²`;
 - **Uhlmann's Purification Theorem (Uhlmann 1976)**: for every finite environment `ε` and all
@@ -30,7 +31,7 @@ fidelity under the `quantum-many-body-info` Core track:
 
 set_option autoImplicit false
 
-open scoped BigOperators Matrix Kronecker ComplexOrder
+open scoped BigOperators Matrix MatrixOrder Kronecker ComplexOrder
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
@@ -40,65 +41,48 @@ section PolarDecomposition
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-/-- Hermitian positive-semidefinite square root `√A = U diag(√λ) Uᴴ` of `hA : A.PosSemidef`. -/
-noncomputable def posSemidefSqrt {A : Matrix ι ι ℂ} (hA : A.PosSemidef) : Matrix ι ι ℂ :=
-  (hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ) *
-    Matrix.diagonal (fun i => ((Real.sqrt (hA.isHermitian.eigenvalues i) : ℝ) : ℂ)) *
-    (hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)ᴴ
+/-- Spectral decomposition of Mathlib's `CFC.sqrt A` for a positive-semidefinite matrix `A`. -/
+theorem cfc_sqrt_eq_spectral {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
+    CFC.sqrt A =
+      (hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ) *
+        Matrix.diagonal (fun i => ((Real.sqrt (hA.isHermitian.eigenvalues i) : ℝ) : ℂ)) *
+        (hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)ᴴ := by
+  rw [CFC.sqrt_eq_cfc, cfc_nnreal_eq_real _ A, hA.isHermitian.cfc_eq,
+    Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
+  have hstar : (star hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ) =
+      (hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)ᴴ := rfl
+  rw [hstar]
+  congr 2
+  ext i j
+  by_cases hij : i = j
+  · subst hij
+    simp [max_eq_left (hA.eigenvalues_nonneg i)]
+  · simp [Matrix.diagonal, hij]
 
-theorem posSemidefSqrt_posSemidef {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
-    (posSemidefSqrt hA).PosSemidef := by
-  unfold posSemidefSqrt
-  refine (Matrix.posSemidef_diagonal_iff.mpr fun i => ?_).mul_mul_conjTranspose_same _
-  exact Complex.zero_le_real.mpr (Real.sqrt_nonneg _)
+theorem cfc_sqrt_isHermitian (A : Matrix ι ι ℂ) :
+    (CFC.sqrt A).IsHermitian :=
+  (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg A)).isHermitian
 
-theorem posSemidefSqrt_isHermitian {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
-    (posSemidefSqrt hA).IsHermitian :=
-  (posSemidefSqrt_posSemidef hA).isHermitian
+theorem cfc_sqrt_mul_self {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
+    CFC.sqrt A * CFC.sqrt A = A :=
+  CFC.sqrt_mul_sqrt_self A hA.nonneg
 
-theorem posSemidefSqrt_mul_self {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
-    posSemidefSqrt hA * posSemidefSqrt hA = A := by
-  let U : Matrix ι ι ℂ := (hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)
-  have hUU : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hA.isHermitian.eigenvectorUnitary.2
-  let D : Matrix ι ι ℂ :=
-    Matrix.diagonal (fun i => ((Real.sqrt (hA.isHermitian.eigenvalues i) : ℝ) : ℂ))
-  have hDD : D * D = Matrix.diagonal (RCLike.ofReal (K := ℂ) ∘ hA.isHermitian.eigenvalues) := by
-    rw [Matrix.diagonal_mul_diagonal]
-    ext i j
-    by_cases hij : i = j
-    · subst hij
-      simp only [Matrix.diagonal_apply_eq, Function.comp_apply]
-      change ((Real.sqrt (hA.isHermitian.eigenvalues i) : ℝ) : ℂ) *
-          ((Real.sqrt (hA.isHermitian.eigenvalues i) : ℝ) : ℂ) =
-        ((hA.isHermitian.eigenvalues i : ℝ) : ℂ)
-      rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hA.eigenvalues_nonneg i)]
-    · simp [Matrix.diagonal, hij]
-  have hspec := hA.isHermitian.spectral_theorem
-  rw [Unitary.conjStarAlgAut_apply] at hspec
-  have hstarU : (star hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ) = Uᴴ := rfl
-  rw [hstarU] at hspec
-  unfold posSemidefSqrt
-  calc U * D * Uᴴ * (U * D * Uᴴ)
-      = U * (D * (Uᴴ * U) * D) * Uᴴ := by simp only [Matrix.mul_assoc]
-    _ = U * (D * D) * Uᴴ := by rw [hUU, mul_one]
-    _ = A := by rw [hDD, ← hspec]
-
-theorem trace_posSemidefSqrt {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
-    (posSemidefSqrt hA).trace =
+theorem trace_cfc_sqrt {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
+    (CFC.sqrt A).trace =
       ∑ i : ι, ((Real.sqrt (hA.isHermitian.eigenvalues i) : ℝ) : ℂ) := by
   let U : Matrix ι ι ℂ := (hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)
   have hUU : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hA.isHermitian.eigenvectorUnitary.2
-  unfold posSemidefSqrt
-  rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul, Matrix.trace_diagonal]
+  rw [cfc_sqrt_eq_spectral hA, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul,
+    Matrix.trace_diagonal]
 
-theorem re_trace_posSemidefSqrt_nonneg {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
-    0 ≤ ((posSemidefSqrt hA).trace).re := by
-  rw [trace_posSemidefSqrt, Complex.re_sum]
+theorem re_trace_cfc_sqrt_nonneg {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
+    0 ≤ ((CFC.sqrt A).trace).re := by
+  rw [trace_cfc_sqrt hA, Complex.re_sum]
   exact Finset.sum_nonneg fun i _ => by simp
 
-theorem im_trace_posSemidefSqrt_eq_zero {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
-    ((posSemidefSqrt hA).trace).im = 0 := by
-  rw [trace_posSemidefSqrt, Complex.im_sum]
+theorem im_trace_cfc_sqrt_eq_zero {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
+    ((CFC.sqrt A).trace).im = 0 := by
+  rw [trace_cfc_sqrt hA, Complex.im_sum]
   exact Finset.sum_eq_zero fun i _ => by simp
 
 /-- **Right Polar Decomposition of a Complex Square Matrix**:
@@ -106,7 +90,7 @@ Every `M : Matrix ι ι ℂ` factors as `M = √(M Mᴴ) * W₀` for some unitar
 theorem exists_unitary_polar_right (M : Matrix ι ι ℂ) :
     ∃ W₀ : Matrix ι ι ℂ,
       W₀ ∈ Matrix.unitaryGroup ι ℂ ∧
-      M = posSemidefSqrt (Matrix.posSemidef_self_mul_conjTranspose M) * W₀ := by
+      M = CFC.sqrt (M * Mᴴ) * W₀ := by
   let hP := Matrix.posSemidef_self_mul_conjTranspose M
   let U : Matrix ι ι ℂ := (hP.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)
   have hU_mem : U ∈ Matrix.unitaryGroup ι ℂ := hP.isHermitian.eigenvectorUnitary.2
@@ -214,7 +198,7 @@ theorem exists_unitary_polar_right (M : Matrix ι ι ℂ) :
         one_mul]
   let W₀ : Matrix ι ι ℂ := U * Qᴴ
   refine ⟨W₀, Submonoid.mul_mem _ hU_mem hQH_mem, ?_⟩
-  unfold posSemidefSqrt
+  rw [cfc_sqrt_eq_spectral hP]
   calc M = (U * Uᴴ) * M := by rw [hUU_right, one_mul]
     _ = U * N := by simp only [N, Matrix.mul_assoc]
     _ = U * (Matrix.diagonal (fun i => ((Real.sqrt (lam i) : ℝ) : ℂ)) * Qᴴ) := by rw [hN_eq]
@@ -229,7 +213,7 @@ Euclidean norm at most `1`. -/
 theorem exists_subisometry_factor_of_mul_conjTranspose {ε : Type*} [Fintype ε]
     (A : Matrix ι ε ℂ) {ρ : Matrix ι ι ℂ} (hρ : ρ.PosSemidef) (hAA : A * Aᴴ = ρ) :
     ∃ V : Matrix ι ε ℂ,
-      A = posSemidefSqrt hρ * V ∧
+      A = CFC.sqrt ρ * V ∧
       ∀ {W : Matrix ι ι ℂ}, W ∈ Matrix.unitaryGroup ι ℂ →
         ∀ i : ι, ∑ e : ε, ‖(W * V) i e‖ ^ 2 ≤ 1 := by
   let U : Matrix ι ι ℂ := (hρ.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)
@@ -311,7 +295,7 @@ theorem exists_subisometry_factor_of_mul_conjTranspose {ε : Type*} [Fintype ε]
       · simp [hi, Matrix.diagonal, hij]
   let V : Matrix ι ε ℂ := U * R
   refine ⟨V, ?_, ?_⟩
-  · unfold posSemidefSqrt
+  · rw [cfc_sqrt_eq_spectral hρ]
     calc A = (U * Uᴴ) * A := by rw [hUU_right, Matrix.one_mul]
       _ = U * N := by simp only [N, Matrix.mul_assoc]
       _ = U * (Matrix.diagonal (fun i => ((Real.sqrt (lam i) : ℝ) : ℂ)) * R) := by rw [← hDR]
@@ -373,11 +357,6 @@ end PolarDecomposition
 
 section UhlmannTheoremAndMonotonicity
 
-theorem posSemidefSqrt_congr {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A B : Matrix ι ι ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) (h : A = B) :
-    posSemidefSqrt hA = posSemidefSqrt hB := by
-  subst h; rfl
-
 /-- Unit-ball inner-product bound: if `∑ ‖x_e‖² ≤ 1` and `∑ ‖y_e‖² ≤ 1`, then
 `‖∑ x_e * star y_e‖ ≤ 1`. -/
 theorem norm_sum_mul_star_le_one {ε : Type*} [Fintype ε]
@@ -395,28 +374,35 @@ theorem norm_sum_mul_star_le_one {ε : Type*} [Fintype ε]
     nlinarith [sq_nonneg (‖x e‖ - ‖y e‖)]
   linarith
 
-/-- Root Uhlmann fidelity `F(ρ, σ) = Tr √(√ρ σ √ρ)` between two quantum states `ρ, σ`. -/
+/-- Root Uhlmann fidelity `F(ρ, σ) = Tr √(√ρ σ √ρ)` between two quantum states `ρ, σ`,
+defined directly via Mathlib's `CFC.sqrt`. -/
 noncomputable def rootFidelity {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ρ σ : DensityMatrix ι) : ℝ :=
-  ((posSemidefSqrt (σ.posSemidef.mul_mul_conjTranspose_same (posSemidefSqrt ρ.posSemidef))).trace).re
+  ((CFC.sqrt (CFC.sqrt ρ.mat * σ.mat * CFC.sqrt ρ.mat)).trace).re
 
 /-- Squared Uhlmann fidelity `ℱ(ρ, σ) = F(ρ, σ)² = (Tr √(√ρ σ √ρ))²`. -/
 noncomputable def uhlmannFidelity {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ρ σ : DensityMatrix ι) : ℝ :=
   (rootFidelity ρ σ) ^ 2
 
-theorem trace_posSemidefSqrt_fidelity {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem fidelitySandwich_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ρ σ : DensityMatrix ι) :
-    (posSemidefSqrt (σ.posSemidef.mul_mul_conjTranspose_same (posSemidefSqrt ρ.posSemidef))).trace =
+    (CFC.sqrt ρ.mat * σ.mat * CFC.sqrt ρ.mat).PosSemidef := by
+  have h := σ.posSemidef.mul_mul_conjTranspose_same (CFC.sqrt ρ.mat)
+  rwa [(cfc_sqrt_isHermitian ρ.mat).eq] at h
+
+theorem trace_cfc_sqrt_fidelity {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (ρ σ : DensityMatrix ι) :
+    (CFC.sqrt (CFC.sqrt ρ.mat * σ.mat * CFC.sqrt ρ.mat)).trace =
       ((rootFidelity ρ σ : ℝ) : ℂ) := by
   apply Complex.ext
   · rw [Complex.ofReal_re]; rfl
-  · rw [im_trace_posSemidefSqrt_eq_zero, Complex.ofReal_im]
+  · rw [im_trace_cfc_sqrt_eq_zero (fidelitySandwich_posSemidef ρ σ), Complex.ofReal_im]
 
 theorem rootFidelity_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ρ σ : DensityMatrix ι) :
     0 ≤ rootFidelity ρ σ :=
-  re_trace_posSemidefSqrt_nonneg _
+  re_trace_cfc_sqrt_nonneg (fidelitySandwich_posSemidef ρ σ)
 
 theorem uhlmannFidelity_nonneg {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ρ σ : DensityMatrix ι) :
@@ -437,8 +423,8 @@ theorem norm_trace_purification_le_rootFidelity {ι ε : Type*}
     (ρ σ : DensityMatrix ι) (A B : Matrix ι ε ℂ)
     (hA : A * Aᴴ = ρ.mat) (hB : B * Bᴴ = σ.mat) :
     ‖(Aᴴ * B).trace‖ ≤ rootFidelity ρ σ := by
-  let Rρ : Matrix ι ι ℂ := posSemidefSqrt ρ.posSemidef
-  let Rσ : Matrix ι ι ℂ := posSemidefSqrt σ.posSemidef
+  let Rρ : Matrix ι ι ℂ := CFC.sqrt ρ.mat
+  let Rσ : Matrix ι ι ℂ := CFC.sqrt σ.mat
   obtain ⟨VA, hAVA, hVA_norm⟩ :=
     exists_subisometry_factor_of_mul_conjTranspose A ρ.posSemidef hA
   obtain ⟨VB, hBVB, hVB_norm⟩ :=
@@ -446,15 +432,12 @@ theorem norm_trace_purification_le_rootFidelity {ι ε : Type*}
   let M : Matrix ι ι ℂ := Rρ * Rσ
   obtain ⟨W₀, hW₀_mem, hMW₀⟩ := exists_unitary_polar_right M
   let hP := Matrix.posSemidef_self_mul_conjTranspose M
-  have hMM : M * Mᴴ = Rρ * σ.mat * Rρᴴ := by
+  have hMM : M * Mᴴ = Rρ * σ.mat * Rρ := by
     calc M * Mᴴ = Rρ * (Rσ * Rσᴴ) * Rρᴴ := by
           simp [M, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-      _ = Rρ * (Rσ * Rσ) * Rρᴴ := by rw [(posSemidefSqrt_isHermitian σ.posSemidef).eq]
-      _ = Rρ * σ.mat * Rρᴴ := by rw [posSemidefSqrt_mul_self σ.posSemidef]
-  have hP_eq :
-      posSemidefSqrt hP =
-        posSemidefSqrt (σ.posSemidef.mul_mul_conjTranspose_same Rρ) :=
-    posSemidefSqrt_congr hP (σ.posSemidef.mul_mul_conjTranspose_same Rρ) hMM
+      _ = Rρ * (Rσ * Rσ) * Rρ := by
+          rw [(cfc_sqrt_isHermitian σ.mat).eq, (cfc_sqrt_isHermitian ρ.mat).eq]
+      _ = Rρ * σ.mat * Rρ := by rw [cfc_sqrt_mul_self σ.posSemidef]
   let U : Matrix ι ι ℂ := (hP.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)
   have hU_mem : U ∈ Matrix.unitaryGroup ι ℂ := hP.isHermitian.eigenvectorUnitary.2
   have hUH_mem : Uᴴ ∈ Matrix.unitaryGroup ι ℂ := by
@@ -466,14 +449,16 @@ theorem norm_trace_purification_le_rootFidelity {ι ε : Type*}
   let D : Matrix ι ι ℂ := Matrix.diagonal (fun i => ((Real.sqrt (lam i) : ℝ) : ℂ))
   let X : Matrix ι ε ℂ := Uᴴ * VA
   let Y : Matrix ι ε ℂ := (Uᴴ * W₀) * VB
-  have hMW₀' : M = U * D * Uᴴ * W₀ := hMW₀
+  have hMW₀' : M = U * D * Uᴴ * W₀ := by
+    rw [cfc_sqrt_eq_spectral hP] at hMW₀
+    exact hMW₀
   have hAB_trace :
       (Aᴴ * B).trace = ∑ i : ι, ((Real.sqrt (lam i) : ℝ) : ℂ) * (Y * Xᴴ) i i := by
     have hAB : Aᴴ * B = Xᴴ * (D * Y) := by
       rw [hAVA, hBVB]
       change (Rρ * VA)ᴴ * (Rσ * VB) = (Uᴴ * VA)ᴴ * (D * ((Uᴴ * W₀) * VB))
       rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-        (posSemidefSqrt_isHermitian ρ.posSemidef).eq]
+        (cfc_sqrt_isHermitian ρ.mat).eq]
       calc VAᴴ * Rρ * (Rσ * VB)
           = VAᴴ * M * VB := by simp only [M, Matrix.mul_assoc]
         _ = VAᴴ * (U * D * Uᴴ * W₀) * VB := by rw [hMW₀']
@@ -489,8 +474,8 @@ theorem norm_trace_purification_le_rootFidelity {ι ε : Type*}
     exact norm_sum_mul_star_le_one (hRowY i) (hRowX i)
   have hRoot : rootFidelity ρ σ = ∑ i : ι, Real.sqrt (lam i) := by
     unfold rootFidelity
-    change ((posSemidefSqrt (σ.posSemidef.mul_mul_conjTranspose_same Rρ)).trace).re = _
-    rw [← hP_eq, trace_posSemidefSqrt hP, Complex.re_sum]
+    change ((CFC.sqrt (Rρ * σ.mat * Rρ)).trace).re = _
+    rw [← hMM, trace_cfc_sqrt hP, Complex.re_sum]
     exact Finset.sum_congr rfl fun i _ => Complex.ofReal_re _
   rw [hAB_trace, hRoot]
   calc ‖∑ i : ι, ((Real.sqrt (lam i) : ℝ) : ℂ) * (Y * Xᴴ) i i‖
@@ -522,8 +507,8 @@ theorem exists_purification_eq_rootFidelity {ι : Type*} [Fintype ι] [Decidable
       A₀ * A₀ᴴ = ρ.mat ∧
       B₀ * B₀ᴴ = σ.mat ∧
       (A₀ᴴ * B₀).trace = ((rootFidelity ρ σ : ℝ) : ℂ) := by
-  let Rρ : Matrix ι ι ℂ := posSemidefSqrt ρ.posSemidef
-  let Rσ : Matrix ι ι ℂ := posSemidefSqrt σ.posSemidef
+  let Rρ : Matrix ι ι ℂ := CFC.sqrt ρ.mat
+  let Rσ : Matrix ι ι ℂ := CFC.sqrt σ.mat
   let M : Matrix ι ι ℂ := Rρ * Rσ
   obtain ⟨W₀, hW₀_mem, hMW₀⟩ := exists_unitary_polar_right M
   have hW₀_left : W₀ᴴ * W₀ = 1 := (Matrix.mem_unitaryGroup_iff').mp hW₀_mem
@@ -532,30 +517,26 @@ theorem exists_purification_eq_rootFidelity {ι : Type*} [Fintype ι] [Decidable
   let B₀ : Matrix ι ι ℂ := Rσ * W₀ᴴ
   refine ⟨A₀, B₀, ?_, ?_, ?_⟩
   · change Rρ * Rρᴴ = ρ.mat
-    rw [(posSemidefSqrt_isHermitian ρ.posSemidef).eq, posSemidefSqrt_mul_self ρ.posSemidef]
+    rw [(cfc_sqrt_isHermitian ρ.mat).eq, cfc_sqrt_mul_self ρ.posSemidef]
   · change (Rσ * W₀ᴴ) * (Rσ * W₀ᴴ)ᴴ = σ.mat
     rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
     calc Rσ * W₀ᴴ * (W₀ * Rσᴴ) = Rσ * (W₀ᴴ * W₀) * Rσᴴ := by simp only [Matrix.mul_assoc]
       _ = Rσ * Rσ := by
-          rw [hW₀_left, mul_one, (posSemidefSqrt_isHermitian σ.posSemidef).eq]
-      _ = σ.mat := posSemidefSqrt_mul_self σ.posSemidef
-  · let hP := Matrix.posSemidef_self_mul_conjTranspose M
-    have hMM : M * Mᴴ = Rρ * σ.mat * Rρᴴ := by
+          rw [hW₀_left, mul_one, (cfc_sqrt_isHermitian σ.mat).eq]
+      _ = σ.mat := cfc_sqrt_mul_self σ.posSemidef
+  · have hMM : M * Mᴴ = Rρ * σ.mat * Rρ := by
       calc M * Mᴴ = Rρ * (Rσ * Rσᴴ) * Rρᴴ := by
             simp [M, Matrix.conjTranspose_mul, Matrix.mul_assoc]
-        _ = Rρ * (Rσ * Rσ) * Rρᴴ := by rw [(posSemidefSqrt_isHermitian σ.posSemidef).eq]
-        _ = Rρ * σ.mat * Rρᴴ := by rw [posSemidefSqrt_mul_self σ.posSemidef]
-    have hP_eq :
-        posSemidefSqrt hP =
-          posSemidefSqrt (σ.posSemidef.mul_mul_conjTranspose_same Rρ) :=
-      posSemidefSqrt_congr hP (σ.posSemidef.mul_mul_conjTranspose_same Rρ) hMM
+        _ = Rρ * (Rσ * Rσ) * Rρ := by
+            rw [(cfc_sqrt_isHermitian σ.mat).eq, (cfc_sqrt_isHermitian ρ.mat).eq]
+        _ = Rρ * σ.mat * Rρ := by rw [cfc_sqrt_mul_self σ.posSemidef]
     have hLHS : A₀ᴴ * B₀ = M * W₀ᴴ := by
       change Rρᴴ * (Rσ * W₀ᴴ) = (Rρ * Rσ) * W₀ᴴ
-      rw [(posSemidefSqrt_isHermitian ρ.posSemidef).eq, Matrix.mul_assoc]
-    have hProd : A₀ᴴ * B₀ = posSemidefSqrt (σ.posSemidef.mul_mul_conjTranspose_same Rρ) := by
-      rw [hLHS, hMW₀, Matrix.mul_assoc, hW₀_right, mul_one, hP_eq]
+      rw [(cfc_sqrt_isHermitian ρ.mat).eq, Matrix.mul_assoc]
+    have hProd : A₀ᴴ * B₀ = CFC.sqrt (Rρ * σ.mat * Rρ) := by
+      rw [hLHS, hMW₀, Matrix.mul_assoc, hW₀_right, mul_one, hMM]
     rw [hProd]
-    exact trace_posSemidefSqrt_fidelity ρ σ
+    exact trace_cfc_sqrt_fidelity ρ σ
 
 /-- Vector-state form of **Uhlmann's Purification Upper Bound**: for any pure bipartite unit
 vectors `ψ, φ : ι × ε → ℂ` whose left marginals are `ρ` and `σ`,
@@ -666,11 +647,11 @@ theorem rootFidelity_self {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ρ : DensityMatrix ι) :
     rootFidelity ρ ρ = 1 := by
   apply le_antisymm (rootFidelity_le_one ρ ρ)
-  let Rρ : Matrix ι ι ℂ := posSemidefSqrt ρ.posSemidef
+  let Rρ : Matrix ι ι ℂ := CFC.sqrt ρ.mat
   have hRR : Rρ * Rρᴴ = ρ.mat := by
-    rw [(posSemidefSqrt_isHermitian ρ.posSemidef).eq, posSemidefSqrt_mul_self ρ.posSemidef]
+    rw [(cfc_sqrt_isHermitian ρ.mat).eq, cfc_sqrt_mul_self ρ.posSemidef]
   have hRR' : Rρᴴ * Rρ = ρ.mat := by
-    rw [(posSemidefSqrt_isHermitian ρ.posSemidef).eq, posSemidefSqrt_mul_self ρ.posSemidef]
+    rw [(cfc_sqrt_isHermitian ρ.mat).eq, cfc_sqrt_mul_self ρ.posSemidef]
   have hle := norm_trace_purification_le_rootFidelity ρ ρ Rρ Rρ hRR hRR
   rwa [hRR', ρ.trace_one, norm_one] at hle
 
@@ -795,41 +776,6 @@ theorem uhlmannFidelity_conjUnitary {ι : Type*} [Fintype ι] [DecidableEq ι]
     (ρ σ : DensityMatrix ι) (U : Matrix ι ι ℂ) (hU : U ∈ Matrix.unitaryGroup ι ℂ) :
     uhlmannFidelity (ρ.conjUnitary U hU) (σ.conjUnitary U hU) = uhlmannFidelity ρ σ := by
   simp [uhlmannFidelity, rootFidelity_conjUnitary ρ σ U hU]
-
-/-- Finite real Cauchy–Schwarz inequality in square-root form via Lagrange's identity. -/
-private theorem sum_mul_le_sqrt_mul_sqrt {α : Type*} [Fintype α] (a b : α → ℝ) :
-    ∑ i : α, a i * b i ≤
-      Real.sqrt (∑ i : α, a i ^ 2) * Real.sqrt (∑ i : α, b i ^ 2) := by
-  have hLagrange :
-      0 ≤ 2 * ((∑ i : α, a i ^ 2) * (∑ j : α, b j ^ 2) - (∑ i : α, a i * b i) ^ 2) := by
-    have hnonneg : 0 ≤ ∑ i : α, ∑ j : α, (a i * b j - a j * b i) ^ 2 :=
-      Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => sq_nonneg _
-    have hexp :
-        (∑ i : α, ∑ j : α, (a i * b j - a j * b i) ^ 2) =
-          2 * ((∑ i : α, a i ^ 2) * (∑ j : α, b j ^ 2) - (∑ i : α, a i * b i) ^ 2) := by
-      have hterm : ∀ i j : α,
-          (a i * b j - a j * b i) ^ 2 =
-            a i ^ 2 * b j ^ 2 + a j ^ 2 * b i ^ 2 - 2 * ((a i * b i) * (a j * b j)) := by
-        intro i j; ring
-      simp_rw [hterm, Finset.sum_sub_distrib, Finset.sum_add_distrib]
-      have hA : (∑ x : α, ∑ y : α, a x ^ 2 * b y ^ 2) =
-          (∑ x : α, a x ^ 2) * ∑ y : α, b y ^ 2 := by
-        simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
-      have hB : (∑ x : α, ∑ y : α, a y ^ 2 * b x ^ 2) =
-          (∑ y : α, a y ^ 2) * ∑ x : α, b x ^ 2 := by
-        rw [Finset.sum_comm]
-        simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
-      have hC : (∑ x : α, ∑ y : α, 2 * ((a x * b x) * (a y * b y))) =
-          2 * (∑ x : α, a x * b x) ^ 2 := by
-        simp_rw [← Finset.mul_sum, ← Finset.sum_mul]
-        ring
-      rw [hA, hB, hC]
-      ring
-    rwa [← hexp]
-  have hsq : (∑ i : α, a i * b i) ^ 2 ≤ (∑ i : α, a i ^ 2) * ∑ j : α, b j ^ 2 := by
-    linarith
-  rw [← Real.sqrt_mul (Finset.sum_nonneg fun i _ => sq_nonneg (a i))]
-  exact Real.le_sqrt_of_sq_le hsq
 
 /-- **Fuchs–van de Graaf Quadratic Upper Bound (Fuchs & van de Graaf 1999)**:
 For any finite-dimensional quantum states `ρ, σ : DensityMatrix ι`,
@@ -1005,8 +951,8 @@ theorem traceDistance_sq_add_uhlmannFidelity_le_one {ι : Type*} [Fintype ι] [D
               _ = ∑ p : ι × ι, ‖u' p‖ * ‖v' p‖ := by
                   refine Finset.sum_congr rfl fun p _ => by rw [norm_mul, norm_star]
       _ ≤ x * y + x' * y' :=
-          add_le_add (sum_mul_le_sqrt_mul_sqrt (fun p => ‖u p‖) (fun p => ‖v p‖))
-            (sum_mul_le_sqrt_mul_sqrt (fun p => ‖u' p‖) (fun p => ‖v' p‖))
+          add_le_add (Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun p => ‖u p‖) (fun p => ‖v p‖))
+            (Real.sum_mul_le_sqrt_mul_sqrt Finset.univ (fun p => ‖u' p‖) (fun p => ‖v' p‖))
   have hF_sq : uhlmannFidelity ρ σ ≤ (x * y + x' * y') ^ 2 := by
     unfold uhlmannFidelity
     nlinarith [rootFidelity_nonneg ρ σ]

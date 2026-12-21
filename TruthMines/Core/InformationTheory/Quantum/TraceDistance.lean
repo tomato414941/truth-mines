@@ -3,23 +3,26 @@ module
 public import TruthMines.Core.InformationTheory.Quantum.Stinespring
 
 /-!
-# Trace Norm, Holevo–Helstrom Variational Duality, and Quantum Data-Processing Inequality
+# Trace Norm, Helstrom Variational Duality, and Quantum Data-Processing Inequality
 
-Shared formalization of the trace norm, trace distance, Holevo–Helstrom measurement duality, and
-CPTP contractivity under the `quantum-many-body-info` Core track:
+Shared formalization of the trace norm, trace distance, Helstrom measurement duality, and
+positive trace-preserving contractivity under the `quantum-many-body-info` Core track:
 - Spectral Jordan–Hahn decomposition of Hermitian matrices into orthogonal positive-semidefinite
-  parts `posPart` and `negPart`, positive spectral projector `posProj`, and `signUnitary`;
+  parts `hermitianPosPart` and `hermitianNegPart`, positive spectral projector `hermitianPosProj`,
+  and `hermitianSignUnitary`;
 - Hermitian trace norm `hermitianTraceNorm hH = ∑ i, |λ_i(H)|`, unitary trace duality
   `max_{W ∈ U(ι)} Re ⟨W, H⟩_{HS} = ‖H‖_1`, triangle inequality, and unitary invariance;
 - Trace distance `traceDistance ρ σ = ½ ‖ρ - σ‖_1` as a `[0, 1]`-bounded metric on
   `DensityMatrix ι`;
-- **Holevo–Helstrom Variational Theorem (Helstrom 1969)**: for every quantum effect `0 ≤ P ≤ 1`,
+- **Helstrom Variational Theorem (Helstrom 1969)**: for every quantum effect `0 ≤ P ≤ 1`,
   `Re ⟨P, ρ - σ⟩_{HS} ≤ traceDistance ρ σ`, with exact attainment at the spectral projector
-  `posProj` of `ρ - σ`;
-- **Quantum Data-Processing Inequality (Ruskai 1994)**: every positive trace-preserving map and
-  every CPTP `QuantumChannel` contracts Hermitian trace norm and `traceDistance`
-  (`Φ.traceDistance_le`), yielding marginal contractivity under `partialTraceRight` and
-  `partialTraceLeft`.
+  `hermitianPosProj` of `ρ - σ`;
+- **Quantum Data-Processing Inequality (Ruskai 1994)**: every positive map preserves Hermiticity
+  (`IsPositiveMap.isHermitian`), and every positive trace-preserving map (hence every CPTP
+  `QuantumChannel`) contracts both `hermitianTraceNorm` and `traceDistance`
+  (`hermitianTraceNorm_apply_le_of_positive_tracePreserving`,
+  `traceDistance_mapPositiveTracePreserving_le`, `QuantumChannel.traceDistance_le`), yielding
+  marginal contractivity under `partialTraceRight` and `partialTraceLeft`.
 -/
 
 @[expose] public section
@@ -640,14 +643,33 @@ theorem re_hsInner_posProj_sub_eq_traceDistance (ρ σ : DensityMatrix ι) :
       traceDistance ρ σ := by
   rw [hsInner_hermitianPosProj_eq_trace_posPart, re_trace_posPart_sub_eq_traceDistance]
 
+omit [DecidableEq κ] in
+/-- Every positive linear map between complex matrix algebras preserves Hermiticity. -/
+theorem IsPositiveMap.isHermitian
+    {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ} (hPos : IsPositiveMap Φ)
+    {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
+    (Φ H).IsHermitian := by
+  rw [← hermitianPosPart_sub_negPart hH, map_sub]
+  exact (hPos (hermitianPosPart_posSemidef hH)).isHermitian.sub
+    (hPos (hermitianNegPart_posSemidef hH)).isHermitian
+
+omit [DecidableEq ι] [DecidableEq κ] in
+/-- Action of an arbitrary positive trace-preserving linear map on a `DensityMatrix`. -/
+def DensityMatrix.mapPositiveTracePreserving
+    (ρ : DensityMatrix ι) {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ}
+    (hPos : IsPositiveMap Φ) (hTP : IsTracePreserving Φ) : DensityMatrix κ where
+  mat := Φ ρ.mat
+  posSemidef := hPos ρ.posSemidef
+  trace_one := by rw [hTP ρ.mat, ρ.trace_one]
+
 /-- **Trace-Norm Contractivity of Positive Trace-Preserving Maps (Ruskai 1994)**:
 Every positive trace-preserving linear map `Φ : M_ι(ℂ) → M_κ(ℂ)` satisfies `‖Φ(H)‖_1 ≤ ‖H‖_1`
 on Hermitian matrices. -/
 theorem hermitianTraceNorm_apply_le_of_positive_tracePreserving
     {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ}
     (hPos : IsPositiveMap Φ) (hTP : IsTracePreserving Φ)
-    {H : Matrix ι ι ℂ} (hH : H.IsHermitian) (hΦH : (Φ H).IsHermitian) :
-    hermitianTraceNorm hΦH ≤ hermitianTraceNorm hH := by
+    {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
+    hermitianTraceNorm (hPos.isHermitian hH) ≤ hermitianTraceNorm hH := by
   have hP : (Φ (hermitianPosPart hH)).PosSemidef := hPos (hermitianPosPart_posSemidef hH)
   have hN : (Φ (hermitianNegPart hH)).PosSemidef := hPos (hermitianNegPart_posSemidef hH)
   have hdecomp : Φ H = Φ (hermitianPosPart hH) + (-Φ (hermitianNegPart hH)) := by
@@ -659,9 +681,10 @@ theorem hermitianTraceNorm_apply_le_of_positive_tracePreserving
       (Φ (hermitianPosPart hH) + (-Φ (hermitianNegPart hH))).charpoly := by
     rw [hdecomp]
   have heig :=
-    (hΦH.eigenvalues_eq_eigenvalues_iff (hP.isHermitian.add hN.isHermitian.neg)).mpr hchar
+    ((hPos.isHermitian hH).eigenvalues_eq_eigenvalues_iff
+      (hP.isHermitian.add hN.isHermitian.neg)).mpr hchar
   have hnorm_eq :
-      hermitianTraceNorm hΦH =
+      hermitianTraceNorm (hPos.isHermitian hH) =
         hermitianTraceNorm (hP.isHermitian.add hN.isHermitian.neg) := by
     unfold hermitianTraceNorm
     rw [heig]
@@ -682,37 +705,52 @@ theorem hermitianTraceNorm_apply_le_of_positive_tracePreserving
         rw [hTP (hermitianPosPart hH), hTP (hermitianNegPart hH)]
     _ = hermitianTraceNorm hH := hsum_norm
 
+/-- **Trace-Distance Contractivity of Positive Trace-Preserving Maps (Ruskai 1994)**:
+Every positive trace-preserving linear map contracts trace distance between quantum states. -/
+theorem traceDistance_mapPositiveTracePreserving_le
+    {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ}
+    (hPos : IsPositiveMap Φ) (hTP : IsTracePreserving Φ)
+    (ρ σ : DensityMatrix ι) :
+    traceDistance (ρ.mapPositiveTracePreserving hPos hTP)
+      (σ.mapPositiveTracePreserving hPos hTP) ≤ traceDistance ρ σ := by
+  unfold traceDistance
+  refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
+  have hsub :
+      (ρ.mapPositiveTracePreserving hPos hTP).mat -
+        (σ.mapPositiveTracePreserving hPos hTP).mat = Φ (ρ.mat - σ.mat) :=
+    (map_sub Φ ρ.mat σ.mat).symm
+  have hchar :
+      ((ρ.mapPositiveTracePreserving hPos hTP).mat -
+        (σ.mapPositiveTracePreserving hPos hTP).mat).charpoly =
+      (Φ (ρ.mat - σ.mat)).charpoly := by
+    rw [hsub]
+  have heig :=
+    (((ρ.mapPositiveTracePreserving hPos hTP).isHermitian.sub
+      (σ.mapPositiveTracePreserving hPos hTP).isHermitian).eigenvalues_eq_eigenvalues_iff
+      (hPos.isHermitian (ρ.isHermitian.sub σ.isHermitian))).mpr hchar
+  have hnorm_eq :
+      hermitianTraceNorm ((ρ.mapPositiveTracePreserving hPos hTP).isHermitian.sub
+        (σ.mapPositiveTracePreserving hPos hTP).isHermitian) =
+      hermitianTraceNorm (hPos.isHermitian (ρ.isHermitian.sub σ.isHermitian)) := by
+    unfold hermitianTraceNorm
+    rw [heig]
+  rw [hnorm_eq]
+  exact hermitianTraceNorm_apply_le_of_positive_tracePreserving hPos hTP
+    (ρ.isHermitian.sub σ.isHermitian)
+
 /-- Every CPTP `QuantumChannel` contracts the Hermitian trace norm: `‖Φ(H)‖_1 ≤ ‖H‖_1`. -/
 theorem QuantumChannel.hermitianTraceNorm_le (Φ : QuantumChannel ι κ)
     {H : Matrix ι ι ℂ} (hH : H.IsHermitian) :
     hermitianTraceNorm (Φ.isHermitian hH) ≤ hermitianTraceNorm hH :=
   hermitianTraceNorm_apply_le_of_positive_tracePreserving Φ.isPositiveMap Φ.tp hH
-    (Φ.isHermitian hH)
 
 /-- **Quantum Data-Processing Inequality for Trace Distance (Ruskai 1994)**:
 Every CPTP quantum channel contracts trace distance between quantum states:
 `D_tr(Φ(ρ), Φ(σ)) ≤ D_tr(ρ, σ)`. -/
 theorem QuantumChannel.traceDistance_le (Φ : QuantumChannel ι κ)
     (ρ σ : DensityMatrix ι) :
-    traceDistance (Φ.applyDensity ρ) (Φ.applyDensity σ) ≤ traceDistance ρ σ := by
-  unfold traceDistance
-  refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
-  have hsub : (Φ.applyDensity ρ).mat - (Φ.applyDensity σ).mat = Φ (ρ.mat - σ.mat) :=
-    (map_sub Φ.map ρ.mat σ.mat).symm
-  have hchar : ((Φ.applyDensity ρ).mat - (Φ.applyDensity σ).mat).charpoly =
-      (Φ (ρ.mat - σ.mat)).charpoly := by
-    rw [hsub]
-  have heig :=
-    (((Φ.applyDensity ρ).isHermitian.sub
-      (Φ.applyDensity σ).isHermitian).eigenvalues_eq_eigenvalues_iff
-      (Φ.isHermitian (ρ.isHermitian.sub σ.isHermitian))).mpr hchar
-  have hnorm_eq :
-      hermitianTraceNorm ((Φ.applyDensity ρ).isHermitian.sub (Φ.applyDensity σ).isHermitian) =
-        hermitianTraceNorm (Φ.isHermitian (ρ.isHermitian.sub σ.isHermitian)) := by
-    unfold hermitianTraceNorm
-    rw [heig]
-  rw [hnorm_eq]
-  exact Φ.hermitianTraceNorm_le (ρ.isHermitian.sub σ.isHermitian)
+    traceDistance (Φ.applyDensity ρ) (Φ.applyDensity σ) ≤ traceDistance ρ σ :=
+  traceDistance_mapPositiveTracePreserving_le Φ.isPositiveMap Φ.tp ρ σ
 
 /-- Partial trace over the right subsystem contracts trace distance:
 `D_tr(Tr_B(ρ_{AB}), Tr_B(σ_{AB})) ≤ D_tr(ρ_{AB}, σ_{AB})`. -/

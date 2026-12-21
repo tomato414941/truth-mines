@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Basic
@@ -11,8 +12,8 @@ public import TruthMines.Core.LinearAlgebra.Unitary
 
 Shared foundational definitions and theorems for finite-dimensional quantum states under the
 `quantum-many-body-info` Core track:
-- Square-root factorization `posSemidef_iff_exists_mul_conjTranspose_self`, Kronecker positivity
-  `posSemidef_kronecker`, and Hilbert–Schmidt inner-product positivity `hsInner_posSemidef_nonneg`;
+- Hilbert–Schmidt inner-product positivity `hsInner_posSemidef_nonneg` (building on Mathlib's
+  `CStarAlgebra.nonneg_iff_eq_star_mul_self` and `Matrix.PosSemidef.kronecker`);
 - Bipartite partial traces `partialTraceRight` ($\operatorname{Tr}_B$) and `partialTraceLeft`
   ($\operatorname{Tr}_A$), their Hilbert–Schmidt adjoint identities against `A ⊗ₖ 1` and `1 ⊗ₖ B`,
   trace preservation, Kronecker action, and `Matrix.PosSemidef` preservation;
@@ -28,90 +29,35 @@ Shared foundational definitions and theorems for finite-dimensional quantum stat
 
 set_option autoImplicit false
 
-open scoped BigOperators Matrix Kronecker ComplexOrder
+open scoped BigOperators Matrix MatrixOrder Kronecker ComplexOrder
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
-/-! ## Positive-semidefinite factorizations, Kronecker products, and Hilbert–Schmidt pairing -/
+/-! ## Hilbert–Schmidt pairing on the positive-semidefinite cone -/
 
 section PosSemidefHelpers
 
-variable {ι κ : Type*} [Fintype ι] [Fintype κ]
-
-/-- Every complex positive-semidefinite matrix factors as `S * Sᴴ`. -/
-theorem posSemidef_exists_mul_conjTranspose_self [DecidableEq ι]
-    {A : Matrix ι ι ℂ} (hA : A.PosSemidef) :
-    ∃ S : Matrix ι ι ℂ, A = S * Sᴴ := by
-  let U : Matrix ι ι ℂ := (hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)
-  let D : Matrix ι ι ℂ :=
-    Matrix.diagonal fun i => ((Real.sqrt (hA.isHermitian.eigenvalues i) : ℝ) : ℂ)
-  refine ⟨U * D, ?_⟩
-  have hD_conj : Dᴴ = D := by
-    ext i j
-    by_cases hij : i = j
-    · subst hij
-      simp [D]
-    · simp [D, Matrix.diagonal, hij, Ne.symm hij]
-  have hDD : D * D = Matrix.diagonal (RCLike.ofReal ∘ hA.isHermitian.eigenvalues) := by
-    rw [Matrix.diagonal_mul_diagonal]
-    ext i j
-    by_cases hij : i = j
-    · subst hij
-      simp only [Matrix.diagonal_apply_eq, Function.comp_apply]
-      change ((Real.sqrt (hA.isHermitian.eigenvalues i) : ℝ) : ℂ) *
-          ((Real.sqrt (hA.isHermitian.eigenvalues i) : ℝ) : ℂ) =
-        ((hA.isHermitian.eigenvalues i : ℝ) : ℂ)
-      rw [← Complex.ofReal_mul, Real.mul_self_sqrt (hA.eigenvalues_nonneg i)]
-    · simp [Matrix.diagonal, hij]
-  have hspec := hA.isHermitian.spectral_theorem
-  rw [Unitary.conjStarAlgAut_apply] at hspec
-  have hstarU : (star hA.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ) = Uᴴ := rfl
-  rw [hstarU] at hspec
-  calc A = U * Matrix.diagonal (RCLike.ofReal ∘ hA.isHermitian.eigenvalues) * Uᴴ := hspec
-    _ = U * (D * D) * Uᴴ := by rw [hDD]
-    _ = (U * D) * (Dᴴ * Uᴴ) := by rw [hD_conj]; simp only [Matrix.mul_assoc]
-    _ = (U * D) * (U * D)ᴴ := by rw [Matrix.conjTranspose_mul]
-
-/-- Characterization of complex positive-semidefinite matrices as Gram products `S * Sᴴ`. -/
-theorem posSemidef_iff_exists_mul_conjTranspose_self [DecidableEq ι]
-    (A : Matrix ι ι ℂ) :
-    A.PosSemidef ↔ ∃ S : Matrix ι ι ℂ, A = S * Sᴴ := by
-  refine ⟨posSemidef_exists_mul_conjTranspose_self, ?_⟩
-  rintro ⟨S, rfl⟩
-  exact Matrix.posSemidef_self_mul_conjTranspose S
-
-/-- Kronecker product of complex positive-semidefinite matrices is positive semidefinite. -/
-theorem posSemidef_kronecker
-    {A : Matrix ι ι ℂ} {B : Matrix κ κ ℂ}
-    (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    (A ⊗ₖ B).PosSemidef := by
-  classical
-  obtain ⟨SA, rfl⟩ := posSemidef_exists_mul_conjTranspose_self hA
-  obtain ⟨SB, rfl⟩ := posSemidef_exists_mul_conjTranspose_self hB
-  have hEq : (SA * SAᴴ) ⊗ₖ (SB * SBᴴ) = (SA ⊗ₖ SB) * (SA ⊗ₖ SB)ᴴ := by
-    rw [kronecker_conjTranspose, kronecker_mul_kronecker]
-  rw [hEq]
-  exact Matrix.posSemidef_self_mul_conjTranspose (SA ⊗ₖ SB)
+variable {ι : Type*} [Fintype ι]
 
 /-- The Hilbert–Schmidt inner product of two positive-semidefinite matrices is real and nonnegative. -/
 theorem hsInner_posSemidef_nonneg
     {A B : Matrix ι ι ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
     0 ≤ (hsInner A B).re ∧ (hsInner A B).im = 0 := by
   classical
-  obtain ⟨SA, rfl⟩ := posSemidef_exists_mul_conjTranspose_self hA
-  obtain ⟨SB, rfl⟩ := posSemidef_exists_mul_conjTranspose_self hB
-  have hEq : hsInner (SA * SAᴴ) (SB * SBᴴ) = (hsNormSq (SAᴴ * SB) : ℂ) := by
+  obtain ⟨RA, hRA⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hA.nonneg
+  obtain ⟨RB, hRB⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hB.nonneg
+  have hEq : hsInner A B = (hsNormSq (RA * RBᴴ) : ℂ) := by
+    rw [hRA, hRB, Matrix.star_eq_conjTranspose, Matrix.star_eq_conjTranspose]
     unfold hsInner
-    have htr : ((SA * SAᴴ)ᴴ * (SB * SBᴴ)).trace = ((SAᴴ * SB)ᴴ * (SAᴴ * SB)).trace := by
-      rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-        Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
-      calc (SA * SAᴴ * (SB * SBᴴ)).trace
-          = ((SA * SAᴴ * SB) * SBᴴ).trace := by simp only [Matrix.mul_assoc]
-        _ = (SBᴴ * (SA * SAᴴ * SB)).trace := Matrix.trace_mul_comm _ _
-        _ = ((SBᴴ * SA) * (SAᴴ * SB)).trace := by simp only [Matrix.mul_assoc]
+    have htr : ((RAᴴ * RA)ᴴ * (RBᴴ * RB)).trace = ((RA * RBᴴ)ᴴ * (RA * RBᴴ)).trace := by
+      simp only [Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose]
+      calc (RAᴴ * RA * (RBᴴ * RB)).trace
+          = ((RAᴴ * RA * RBᴴ) * RB).trace := by simp only [Matrix.mul_assoc]
+        _ = (RB * (RAᴴ * RA * RBᴴ)).trace := Matrix.trace_mul_comm _ _
+        _ = ((RB * RAᴴ) * (RA * RBᴴ)).trace := by simp only [Matrix.mul_assoc]
     rw [htr, ← hsInner, hsInner_self_eq_hsNormSq]
   rw [hEq]
-  exact ⟨by simpa using hsNormSq_nonneg (SAᴴ * SB), by simp⟩
+  exact ⟨by simpa using hsNormSq_nonneg (RA * RBᴴ), by simp⟩
 
 end PosSemidefHelpers
 
@@ -453,7 +399,7 @@ def conjUnitary [DecidableEq ι] (ρ : DensityMatrix ι)
 /-- Tensor (Kronecker) product `ρ ⊗ₖ σ` of two density matrices. -/
 def kronecker (ρ : DensityMatrix ι) (σ : DensityMatrix κ) : DensityMatrix (ι × κ) where
   mat := ρ.mat ⊗ₖ σ.mat
-  posSemidef := posSemidef_kronecker ρ.posSemidef σ.posSemidef
+  posSemidef := ρ.posSemidef.kronecker σ.posSemidef
   trace_one := by rw [Matrix.trace_kronecker, ρ.trace_one, σ.trace_one, mul_one]
 
 /-- Left marginal state `Tr_B(ρ_{AB})` on subsystem `ι`. -/

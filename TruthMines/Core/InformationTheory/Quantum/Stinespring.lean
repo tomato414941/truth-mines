@@ -11,11 +11,15 @@ under the `quantum-many-body-info` Core track:
 - `IsIsometryMatrix V` (`Vᴴ * V = 1`), direct Stinespring map `stinespringSuperop V`
   (`X ↦ Tr_E(V X Vᴴ)`), complementary map `complementarySuperop V` (`X ↦ Tr_B(V X Vᴴ)`), and exact
   correspondence with slice Kraus operators;
-- **Stinespring Dilation Theorem (Stinespring 1955)**: complete characterization of completely
-  positive maps and CPTP quantum channels `M_ι(ℂ) → M_κ(ℂ)` via isometric dilations
-  `V : Matrix (κ × Fin r) ι ℂ` (`Vᴴ * V = 1`, `r ≤ |ι| * |κ|`);
-- **Unitary Environment Dilation**: every channel `Φ : QuantumChannel ι ι` dilates to a square
-  unitary `U ∈ Matrix.unitaryGroup (ι × Fin (m + 1)) ℂ` interacting with a pure environment state
+- **Stinespring Dilation of Completely Positive Maps (Stinespring 1955)**:
+  `isCompletelyPositive_iff_exists_stinespring` characterizing completely positive linear maps
+  `M_ι(ℂ) → M_κ(ℂ)` via `Φ X = Tr_E(V X Vᴴ)` for `V : Matrix (κ × Fin r) ι ℂ` (`r ≤ |ι| * |κ|`);
+- **Isometric Stinespring Characterization of CPTP Maps**:
+  `isCPTP_iff_exists_isometry_stinespring` showing that a linear map is completely positive and
+  trace-preserving if and only if it admits an isometric dilation `V : Matrix (κ × Fin r) ι ℂ` with
+  `Vᴴ * V = 1` (`r ≤ |ι| * |κ|`);
+- **Square-Unitary Environment Dilation**: every square channel `Φ : QuantumChannel ι ι` dilates to
+  `U ∈ Matrix.unitaryGroup (ι × Fin (r + 1)) ℂ` interacting with a pure environment state
   `|0⟩⟨0|` (`Φ X = Tr_E(U (X ⊗ |0⟩⟨0|) Uᴴ)`).
 -/
 

@@ -7,24 +7,24 @@ public import TruthMines.Core.InformationTheory.Quantum.DensityAndPartialTrace
 
 Shared formalization of finite-dimensional quantum channels and Choi's complete-positivity theorem
 under the `quantum-many-body-info` Core track:
-- Blockwise ancilla lifting `liftLeft α Φ` ($\mathrm{id}_{M_\alpha} \otimes \Phi$) and positivity /
-  complete-positivity / trace-preservation / unitality predicates;
+- Blockwise ancilla lifting `liftLeft α Φ` ($\mathrm{id}_{M_\alpha} \otimes \Phi$) and positivity
+  (`IsPositiveMap`), complete-positivity (`IsCompletelyPositive`), and trace-preservation
+  (`IsTracePreserving`) predicates;
 - The Choi–Jamiołkowski matrix `choiMatrix Φ` via the unnormalized maximally entangled state
   `maxEntProj ι`, with linear Choi inversion `apply_eq_sum_choiMatrix` and trace-preservation
   criterion `isTracePreserving_iff_partialTraceRight_choiMatrix`;
-- **Choi–Kraus Theorem (Choi 1975)**: complete three-way equivalence between
-  `IsCompletelyPositive Φ`, `(choiMatrix Φ).PosSemidef`, and existence of a finite Kraus
-  operator-sum representation `Φ X = ∑ r, K r * X * (K r)ᴴ` (with rank at most `|ι| * |κ|`),
-  together with `isTracePreserving_iff_sum_conjTranspose_mul_eq_one`;
+- **Choi–Kraus Theorem (Choi 1975)**: equivalences `isCompletelyPositive_iff_choiMatrix_posSemidef`
+  and `isCompletelyPositive_iff_exists_kraus` (`Φ X = ∑ s, K s * X * (K s)ᴴ` with Kraus rank
+  `r ≤ |ι| * |κ|`), together with `isTracePreserving_krausSuperop_iff` (`∑ r, (K r)ᴴ * K r = 1`);
 - `QuantumChannel ι κ` (CPTP linear maps), action on `DensityMatrix`, Hermiticity preservation, and
-  canonical channels (`id`, `comp`, `conjUnitary`, `partialTraceRight`, `partialTraceLeft`).
+  canonical channels (`id`, `comp`, `conjUnitary`, `ofPartialTraceRight`, `ofPartialTraceLeft`).
 -/
 
 @[expose] public section
 
 set_option autoImplicit false
 
-open scoped BigOperators Matrix Kronecker ComplexOrder
+open scoped BigOperators Matrix MatrixOrder Kronecker ComplexOrder
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
@@ -187,26 +187,13 @@ theorem choiMatrix_apply [DecidableEq ι] (Φ : Matrix ι ι ℂ →ₗ[ℂ] Mat
   simp [choiMatrix]
 
 omit [Fintype κ] in
-theorem matrix_eq_sum_single [DecidableEq ι] (X : Matrix ι ι ℂ) :
-    X = ∑ i : ι, ∑ j : ι, X i j • Matrix.single i j (1 : ℂ) := by
-  ext i' j'
-  simp only [Matrix.sum_apply, Matrix.smul_apply, Matrix.single, Matrix.of_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single i']
-  · rw [Finset.sum_eq_single j']
-    · simp
-    · intro j _ hj; simp [hj]
-    · intro h; exact (h (Finset.mem_univ j')).elim
-  · intro i _ hi
-    refine Finset.sum_eq_zero fun j _ => ?_
-    simp [hi]
-  · intro h; exact (h (Finset.mem_univ i')).elim
-
-omit [Fintype κ] in
 /-- Linear Choi inversion formula: `Φ(X)_{k₁, k₂} = ∑_{i, j} X_{i, j} J(Φ)_{(i, k₁), (j, k₂)}`. -/
 theorem apply_eq_sum_choiMatrix [DecidableEq ι]
     (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) (X : Matrix ι ι ℂ) (k₁ k₂ : κ) :
     Φ X k₁ k₂ = ∑ i : ι, ∑ j : ι, X i j * choiMatrix Φ (i, k₁) (j, k₂) := by
-  conv_lhs => rw [matrix_eq_sum_single X]
+  have hX : X = ∑ i : ι, ∑ j : ι, X i j • Matrix.single i j (1 : ℂ) := by
+    simpa only [Matrix.smul_single, smul_eq_mul, mul_one] using Matrix.matrix_eq_sum_single X
+  conv_lhs => rw [hX]
   simp only [map_sum, LinearMap.map_smul, Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul,
     choiMatrix_apply]
 
@@ -238,7 +225,9 @@ theorem isTracePreserving_iff_partialTraceRight_choiMatrix [DecidableEq ι]
       _ = (Matrix.single i j (1 : ℂ)).trace := hTP _
       _ = (1 : Matrix ι ι ℂ) i j := hsingle_tr i j
   · intro hJ X
-    conv_lhs => rw [matrix_eq_sum_single X]
+    have hX : X = ∑ i : ι, ∑ j : ι, X i j • Matrix.single i j (1 : ℂ) := by
+      simpa only [Matrix.smul_single, smul_eq_mul, mul_one] using Matrix.matrix_eq_sum_single X
+    conv_lhs => rw [hX]
     simp only [map_sum, LinearMap.map_smul, Matrix.trace_sum, Matrix.trace_smul, smul_eq_mul]
     have htr_ij : ∀ i j : ι, (Φ (Matrix.single i j (1 : ℂ))).trace = (1 : Matrix ι ι ℂ) i j := by
       intro i j
@@ -321,7 +310,10 @@ theorem exists_kraus_of_choiMatrix_posSemidef [DecidableEq ι]
     {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ} (hJ : (choiMatrix Φ).PosSemidef) :
     ∃ K : ι × κ → Matrix κ ι ℂ, Φ = krausSuperop K := by
   classical
-  obtain ⟨S, hS⟩ := posSemidef_exists_mul_conjTranspose_self hJ
+  obtain ⟨R, hR⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hJ.nonneg
+  let S : Matrix (ι × κ) (ι × κ) ℂ := Rᴴ
+  have hS : choiMatrix Φ = S * Sᴴ := by
+    simpa [S, Matrix.star_eq_conjTranspose] using hR
   let K : ι × κ → Matrix κ ι ℂ := fun r => Matrix.of fun k i => S (i, k) r
   refine ⟨K, ?_⟩
   ext X k₁ k₂

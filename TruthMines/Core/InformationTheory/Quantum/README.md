@@ -7,38 +7,45 @@ This directory implements Target 1 (*Quantum channels & data processing*) of the
 under namespace `TruthMines.Core.InformationTheory.Quantum`:
 
 - **`DensityAndPartialTrace.lean`**: Finite-dimensional density operators `DensityMatrix ι`
-  (with pure, basis, uniform, unitary-conjugated, Kronecker product, and marginal states),
-  bipartite partial traces `partialTraceRight` / `partialTraceLeft` with Hilbert–Schmidt adjoint
-  duality (`hsInner_partialTraceRight`, `hsInner_partialTraceLeft`) and positivity preservation,
-  and von Neumann spectral entropy `DensityMatrix.vonNeumannEntropy` bridged directly to
+  (with pure, basis, uniform, unitary-conjugated, Kronecker product via Mathlib's
+  `Matrix.PosSemidef.kronecker`, and marginal states), bipartite partial traces
+  `partialTraceRight` / `partialTraceLeft` with Hilbert–Schmidt adjoint duality
+  (`hsInner_partialTraceRight`, `hsInner_partialTraceLeft` — track interface for Target 2
+  relative-entropy and many-body local observable duality) and positivity preservation, and von
+  Neumann spectral entropy `DensityMatrix.vonNeumannEntropy` bridged directly to
   `TruthMines.Core.InformationTheory.Law` (`0 ≤ S(ρ) ≤ log |ι|`, unitary invariance, and
   `S(ρ) = 0 ↔ ρ² = ρ`).
-- **`ChoiKraus.lean`**: Positive, completely positive (`IsCompletelyPositive`), trace-preserving
-  (`IsTracePreserving`) superoperators, the Choi matrix `choiMatrix`,
-  Kraus superoperators `krausSuperop`, **Choi's Theorem**
-  (`isCompletelyPositive_iff_choiMatrix_posSemidef` and `isCompletelyPositive_iff_exists_kraus`
-  with Kraus rank `r ≤ |ι| · |κ|`), the Kraus trace-preservation criterion
-  `isTracePreserving_krausSuperop_iff` (`∑_r K_rᴴ K_r = I`), and packaged CPTP maps
-  `QuantumChannel ι κ` (closed under identity, composition, unitary conjugation, and partial trace).
+- **`ChoiKraus.lean`**: Positive (`IsPositiveMap`), completely positive (`IsCompletelyPositive`),
+  and trace-preserving (`IsTracePreserving`) superoperators, the Choi matrix `choiMatrix`, Kraus
+  superoperators `krausSuperop`, **Choi's Theorem** (`isCompletelyPositive_iff_choiMatrix_posSemidef`
+  and `isCompletelyPositive_iff_exists_kraus` with Kraus rank `r ≤ |ι| · |κ|`), the Kraus
+  trace-preservation criterion `isTracePreserving_krausSuperop_iff` (`∑_r K_rᴴ K_r = I`), and
+  packaged CPTP maps `QuantumChannel ι κ` (closed under identity, composition, unitary conjugation,
+  and partial trace).
 - **`Stinespring.lean`**: Isometric matrices `IsIsometryMatrix`, Stinespring dilation and
-  complementary superoperators (`stinespringSuperop`, `complementarySuperop`), **Stinespring's
-  Dilation Theorem** (`isCompletelyPositive_iff_exists_stinespring`,
-  `isCPTP_iff_exists_isometry_stinespring` with ancilla dimension `r ≤ |ι| · |κ|`), and
+  complementary superoperators (`stinespringSuperop`, `complementarySuperop`,
+  `QuantumChannel.complementaryOfStinespring` — track interface for degradable / coherent-information
+  channel capacity bounds), **Stinespring's Representation of Completely Positive Maps**
+  (`isCompletelyPositive_iff_exists_stinespring` with `r ≤ |ι| · |κ|`), **Isometric Stinespring
+  Dilation of CPTP Channels** (`isCPTP_iff_exists_isometry_stinespring` with `Vᴴ * V = 1`), and
   square-unitary environment dilation `QuantumChannel.exists_unitary_dilation`.
 - **`TraceDistance.lean`**: Spectral Jordan decomposition `X = X₊ - X₋` of Hermitian matrices,
   Hermitian trace norm `hermitianTraceNorm` with unitary variational characterization, quantum
   effects `IsQuantumEffect`, trace distance `traceDistance ρ σ = ½ ‖ρ - σ‖₁` (metric axioms,
   `[0, 1]` bound, **Helstrom's Theorem** `re_hsInner_effect_sub_le_traceDistance` /
-  `re_hsInner_posProj_sub_eq_traceDistance`), and **Ruskai's Trace-Norm and Trace-Distance
-  Contractivity** under arbitrary positive trace-preserving maps and CPTP `QuantumChannel`s
-  (`hermitianTraceNorm_apply_le_of_positive_tracePreserving`, `QuantumChannel.traceDistance_le`).
-- **`UhlmannFidelity.lean`**: Positive-semidefinite spectral square root `posSemidefSqrt`,
-  unitary polar decomposition `exists_unitary_polar_right`, root and squared Uhlmann fidelity
-  (`rootFidelity`, `uhlmannFidelity`), **Uhlmann's Purification Theorem** in both matrix and
-  vector forms (`norm_trace_purification_le_rootFidelity`, `exists_purification_eq_rootFidelity`,
+  `re_hsInner_posProj_sub_eq_traceDistance`), Hermiticity preservation of positive maps
+  `IsPositiveMap.isHermitian`, and **Ruskai's Trace-Norm and Trace-Distance Contractivity** for
+  arbitrary positive trace-preserving maps and CPTP `QuantumChannel`s
+  (`hermitianTraceNorm_apply_le_of_positive_tracePreserving`,
+  `traceDistance_mapPositiveTracePreserving_le`, `QuantumChannel.traceDistance_le`).
+- **`UhlmannFidelity.lean`**: Spectral characterization `cfc_sqrt_eq_spectral` of Mathlib's
+  `CFC.sqrt`, unitary polar decomposition `exists_unitary_polar_right`, root and squared Uhlmann
+  fidelity (`rootFidelity`, `uhlmannFidelity`) built directly on `CFC.sqrt`, **Uhlmann's
+  Purification Theorem** in both matrix and vector forms
+  (`norm_trace_purification_le_rootFidelity`, `exists_purification_eq_rootFidelity`,
   `norm_inner_vector_purification_le_rootFidelity`, `exists_vector_purification_eq_rootFidelity`),
-  symmetry, `[0, 1]` bounds, faithfulness `rootFidelity_self`, unitary invariance, and
-  **Quantum Data-Processing Monotonicity of Uhlmann Fidelity** (`QuantumChannel.rootFidelity_le`,
+  symmetry, `[0, 1]` bounds, faithfulness `rootFidelity_self`, unitary invariance, **Quantum
+  Data-Processing Monotonicity of Uhlmann Fidelity** (`QuantumChannel.rootFidelity_le`,
   `QuantumChannel.uhlmannFidelity_le`), and the **Fuchs–van de Graaf Upper Inequality**
   (`traceDistance_sq_add_uhlmannFidelity_le_one`, `traceDistance_le_sqrt_one_sub_uhlmannFidelity`).
 
