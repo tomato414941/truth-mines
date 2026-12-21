@@ -109,7 +109,7 @@ theorem isSelfAdjoint_transfer : IsSelfAdjoint U.transfer := by
     simp only [ContinuousLinearMap.completion_apply_coe, Completion.inner_coe]
     exact U.onDomain_symmetric x y
 
-/-- Neeb–Ólafsson, Prop. 2.5: existence and uniqueness on the completed Hilbert
+/-- Neeb–Ólafsson, Lemma 2.2 and Example 2.3: existence and uniqueness on the completed Hilbert
 space, even when the original physical form has a nontrivial radical. -/
 theorem quantization : U.Quantization := by
   refine ⟨U.transfer, ⟨U.transfer_q, U.isSelfAdjoint_transfer, U.norm_transfer_le_one⟩, ?_⟩

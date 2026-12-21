@@ -6,6 +6,8 @@ public import Mathlib.Analysis.InnerProductSpace.Positive
 /-!
 # OS quantization of a strongly continuous one-parameter unitary group
 
+Neeb–Ólafsson, Definition 3.1 and Proposition 3.2.
+
 For positive time the reflected group becomes a strongly continuous semigroup of
 positive self-adjoint contractions. Positivity here is an additional *conclusion*,
 from the existence of half-times, not a property of arbitrary discrete-time transfers.
