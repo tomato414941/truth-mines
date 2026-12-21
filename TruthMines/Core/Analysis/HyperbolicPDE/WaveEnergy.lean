@@ -18,9 +18,10 @@ public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 The spatial first derivative is the actual manifold differential. The positive density and
 symmetric positive cometric are the coefficients of a zero-shift wave operator on a foliation;
 no choice of spatial coordinates or second, unrelated spacetime metric enters the theorem.
-Spatial tests are compactly supported; on a slice with boundary their full class imposes natural
-zero flux. Integrability of each weak term is explicit, so the Bochner integral cannot silently
-turn an undefined pairing into a solution.
+Spatial tests are compactly supported. Testing all boundary values is a variational condition:
+an arbitrary finite Borel measure need not detect a classical boundary flux. Integrability of
+each weak term is explicit, so the Bochner integral cannot silently turn an undefined pairing
+into a solution.
 
 See M. E. Taylor, *Partial Differential Equations I*, Ch. 2, §§5, 8; J. K. Hunter,
 *Notes on Partial Differential Equations*, Ch. 7.
@@ -62,12 +63,49 @@ local instance tangentScalar (x : M) : NormedSpace ℝ (TangentSpace I x) :=
 
 /-- Positive kinetic density and positive symmetric contravariant principal coefficient.
 Weights are relative to the spatial integration measure, not built into a new volume model. -/
-structure WaveCoefficients where
-  mass : ℝ → M → ℝ
-  form : ℝ → (x : M) → SliceCovector I x →L[ℝ] SliceCovector I x →L[ℝ] ℝ
+structure WaveCoefficients (Time : Type := ℝ) where
+  mass : Time → M → ℝ
+  form : Time → (x : M) → SliceCovector I x →L[ℝ] SliceCovector I x →L[ℝ] ℝ
   mass_pos : ∀ t x, 0 < mass t x
   symm : ∀ t x a b, form t x a b = form t x b a
   pos : ∀ t x (a : SliceCovector I x), a ≠ 0 → 0 < form t x a a
+
+namespace WaveCoefficients
+
+/-- Extend coefficients given only on the time set by freezing them at a chosen reference
+time outside the set. No regularity at its boundary is asserted or needed. -/
+def extendTime {T : Set ℝ} (t₀ : T) (G : WaveCoefficients I (M := M) T) :
+    WaveCoefficients I (M := M) := by
+  classical
+  let τ : ℝ → T := fun t => if ht : t ∈ T then ⟨t,ht⟩ else t₀
+  exact { mass := fun t => G.mass (τ t)
+          form := fun t => G.form (τ t)
+          mass_pos := fun t => G.mass_pos (τ t)
+          symm := fun t => G.symm (τ t)
+          pos := fun t => G.pos (τ t) }
+
+omit [IsManifold I ∞ M] in
+@[simp] theorem extendTime_mass {T : Set ℝ} (t₀ : T)
+    (G : WaveCoefficients I (M := M) T) {t : ℝ} (ht : t ∈ T) (x : M) :
+    (extendTime I t₀ G).mass t x = G.mass ⟨t,ht⟩ x := by
+  simp [extendTime, ht]
+
+omit [IsManifold I ∞ M] in
+@[simp] theorem extendTime_form {T : Set ℝ} (t₀ : T)
+    (G : WaveCoefficients I (M := M) T) {t : ℝ} (ht : t ∈ T) (x : M) :
+    (extendTime I t₀ G).form t x = G.form ⟨t,ht⟩ x := by
+  simp [extendTime, ht]
+
+omit [IsManifold I ∞ M] in
+/-- Different off-domain choices agree near every time of the open domain. In particular
+a caller can compute time derivatives without choosing a positive extension near its boundary. -/
+theorem extendTime_eventually_eq {T : Set ℝ} (hT : IsOpen T) (a b : T)
+    (G : WaveCoefficients I (M := M) T) {t : ℝ} (ht : t ∈ T) :
+    (fun s => (extendTime I a G).mass s) =ᶠ[𝓝 t] (fun s => (extendTime I b G).mass s) ∧
+    (fun s => (extendTime I a G).form s) =ᶠ[𝓝 t] (fun s => (extendTime I b G).form s) := by
+  constructor <;> filter_upwards [hT.mem_nhds ht] with s hs <;> funext x <;> simp [extendTime, hs]
+
+end WaveCoefficients
 
 variable {I} (G : WaveCoefficients I (M := M))
 
@@ -119,7 +157,7 @@ def IsWeakWaveOn (T : Set ℝ) (u v b f : ℝ → M → ℝ) : Prop :=
 
 /-- Strong-in-time first spatial jet and ordinary continuity of the scalar contractions
 on a compact time slab. No derivative or bound for the integrated energy is a hypothesis. -/
-structure WaveRegularityOn (T : Set ℝ) (u v b f : ℝ → M → ℝ) : Prop where
+structure WaveRegularityOn (T : Set ℝ) (u v b : ℝ → M → ℝ) : Prop where
   velocity : ∀ t ∈ T, ∀ x, HasDerivAt (fun s => u s x) (v t x) t
   acceleration : ∀ t ∈ T, ∀ x, HasDerivAt (fun s => v s x) (b t x) t
   spatial_jet : ∀ t ∈ T, ∀ x, HasDerivAt (fun s => spatialD I (u s) x) (spatialD I (v t) x) t
@@ -129,7 +167,6 @@ structure WaveRegularityOn (T : Set ℝ) (u v b f : ℝ → M → ℝ) : Prop wh
   form_time : ∀ t ∈ T, ∀ x, DifferentiableAt ℝ (fun s => G.form s x) t
   energy_cont : ContinuousOn (Function.uncurry (energyDensity G u v)) (T ×ˢ Set.univ)
   raw_cont : ContinuousOn (Function.uncurry (rawRate G u v b)) (T ×ˢ Set.univ)
-  power_cont : ContinuousOn (Function.uncurry (powerDensity G u v f)) (T ×ˢ Set.univ)
 
 /-- Exact interface: a sufficiently regular weak wave satisfies the forcing/work identity. -/
 def HasWaveEnergyBalanceOn (T : Set ℝ) (u v f : ℝ → M → ℝ) : Prop :=
@@ -151,7 +188,7 @@ def HasWaveEnergyEstimateOn (T : Set ℝ) (u v : ℝ → M → ℝ) (K : ℝ) : 
 (in particular three). The weak equation quantifies over all spatial tests. -/
 def CompactWaveEnergyTheorem : Prop :=
   CompactSpace M → T2Space M → BorelSpace M → IsFiniteMeasure μ →
-    ∀ (T : Set ℝ), IsOpen T → ∀ (u v b f : ℝ → M → ℝ), WaveRegularityOn G T u v b f →
+    ∀ (T : Set ℝ), IsOpen T → ∀ (u v b f : ℝ → M → ℝ), WaveRegularityOn G T u v b →
       IsWeakWaveOn G μ T u v b f → HasWaveEnergyBalanceOn G μ T u v f
 
 /-- Target estimate for time-dependent coefficients and vanishing forcing; it does not
@@ -159,14 +196,14 @@ assert existence of a solution. -/
 def CompactWaveEstimateTheorem : Prop :=
   CompactSpace M → T2Space M → BorelSpace M → IsFiniteMeasure μ →
     ∀ (T : Set ℝ), IsOpen T → ∀ (K : ℝ) (u v b : ℝ → M → ℝ), GrowthControlledOn G T K →
-      WaveRegularityOn G T u v b (fun _ _ => 0) → IsWeakWaveOn G μ T u v b (fun _ _ => 0) →
+      WaveRegularityOn G T u v b → IsWeakWaveOn G μ T u v b (fun _ _ => 0) →
       HasWaveEnergyEstimateOn G μ T u v K
 
 
 omit [MeasurableSpace M] in
 /-- The product rule for the kinetic term and the pulled-back cotangent energy. -/
-theorem hasDerivAt_energyDensity {T : Set ℝ} {u v b f : ℝ → M → ℝ}
-    (h : WaveRegularityOn G T u v b f) {t : ℝ} (ht : t ∈ T) (x : M) :
+theorem hasDerivAt_energyDensity {T : Set ℝ} {u v b : ℝ → M → ℝ}
+    (h : WaveRegularityOn G T u v b) {t : ℝ} (ht : t ∈ T) (x : M) :
     HasDerivAt (fun s => energyDensity G u v s x) (rawRate G u v b t x) t := by
   let z := fun s => spatialD I (u s) x
   let z' := spatialD I (v t) x
@@ -215,6 +252,25 @@ private theorem hasDerivAt_compact_spatial_integral
   · exact Filter.Eventually.of_forall fun x s hs => hC (s,x) ⟨hs, mem_univ x⟩
   · exact Filter.Eventually.of_forall fun x s hs => hd s (hST hs) x
 
+/-- Power integrability is a consequence of the raw product rule and the three genuine
+weak pairings evaluated at the velocity; it is not an additional regularity assumption. -/
+private theorem integrable_powerDensity
+    [CompactSpace M] [BorelSpace M] [IsFiniteMeasure μ] {T : Set ℝ} {u v b f : ℝ → M → ℝ}
+    (hr : WaveRegularityOn G T u v b) (hw : IsWeakWaveOn G μ T u v b f) {t : ℝ} (ht : t ∈ T) :
+    Integrable (powerDensity G u v f t) μ := by
+  have htest := hw t ht (v t) (hr.velocity_space t ht) (HasCompactSupport.of_compactSpace _)
+  have ir : Integrable (rawRate G u v b t) μ :=
+    (continuous_slice hr.raw_cont ht).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  apply (ir.sub ((htest.1.add htest.2.1).sub htest.2.2.1)).congr
+  refine Filter.Eventually.of_forall fun x => ?_
+  change rawRate G u v b t x -
+    ((G.mass t x * b t x + massRate G t x * v t x) * v t x +
+      G.form t x (spatialD I (u t) x) (spatialD I (v t) x) - f t x * v t x) =
+        powerDensity G u v f t x
+  unfold rawRate powerDensity
+  ring
+
 /-- Exact energy/work identity for the variable-density, divergence-form scalar wave. -/
 theorem compactWaveEnergyTheorem : CompactWaveEnergyTheorem G μ := by
   intro hcomp hhaus hBorel hfin T hT u v b f hreg hw t ht
@@ -224,9 +280,7 @@ theorem compactWaveEnergyTheorem : CompactWaveEnergyTheorem G μ := by
   have ir : Integrable (rawRate G u v b t) μ :=
     (continuous_slice hreg.raw_cont ht).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)
-  have ip : Integrable (powerDensity G u v f t) μ :=
-    (continuous_slice hreg.power_cont ht).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
+  have ip := integrable_powerDensity G μ hreg hw ht
   have he : (∫ x, rawRate G u v b t x - powerDensity G u v f t x ∂μ) = 0 := by
     convert htest using 1
     apply integral_congr_ae
@@ -245,8 +299,7 @@ theorem compactWaveEstimateTheorem : CompactWaveEstimateTheorem G μ := by
     compactWaveEnergyTheorem G μ hcomp hhaus hBorel hfin T hT u v b _ hr hw
   have hp : ∀ r ∈ T, P r ≤ K * W r := by
     intro r hrT
-    have ip := (continuous_slice hr.power_cont hrT).integrable_of_hasCompactSupport
-      (μ := μ) (HasCompactSupport.of_compactSpace _)
+    have ip := integrable_powerDensity G μ hr hw hrT
     have ie := (continuous_slice hr.energy_cont hrT).integrable_of_hasCompactSupport
       (μ := μ) (HasCompactSupport.of_compactSpace _)
     calc

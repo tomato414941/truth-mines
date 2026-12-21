@@ -10,8 +10,9 @@ fixed finite Borel measure `μ`. A positive kinetic mass density `ρ(t,x)` and a
 spatial cometric `A(t,x)` act on the actual spatial differential. We use the sign convention
 `∂t(ρ ∂t u) − div_μ(A du) = f`. The equation is tested against **every** compactly supported
 C¹ scalar spatial test. Thus no pointwise divergence, integration-by-parts conclusion, or
-energy identity is an input. For a manifold with boundary, testing the full class imposes
-the corresponding natural zero-flux condition; this is not a Dirichlet theorem. Each of the three weak pairings must be integrable; a totalized Bochner integral of a nonintegrable expression cannot qualify.
+energy identity is an input. On a manifold with boundary this is a variational condition on the full test class; it does not imply classical zero normal flux for an arbitrary finite Borel measure, which may even vanish near the boundary. A classical Neumann interpretation additionally needs a suitable volume measure, trace regularity and an integration-by-parts theorem. Each of the three weak pairings must be integrable; totalization of a nonintegrable Bochner integral cannot qualify.
+
+Coefficients can be specified directly on every nonempty time domain. The reusable extension simply freezes them at a chosen time outside that domain; both coefficients agree pointwise inside it, so no exterior positivity or boundary extension has to be constructed by the caller.
 
 Write `v = ∂t u`. For a wave with one strongly time-differentiable spatial jet, the module proves
 
@@ -26,7 +27,7 @@ have opposite signs because it is *momentum* `ρ v`, not velocity alone, that is
 in the PDE. The statement is local in time and does not assume a global solution.
 
 **Proof route.** Differentiate the time-dependent bilinear form twice along the spatial jet.
-On a compact time neighborhood times the compact slice, the resulting continuous scalar
+Power integrability is derived from the three weak pairings at the velocity, not assumed separately. On a compact time neighborhood times the compact slice, the resulting continuous scalar
 derivative has a uniform integrable majorant. Differentiate the Bochner integral under that
 bound, test the weak equation with the actual velocity, and subtract the two integrands.
 For the exponential bound, apply the pointwise coefficient inequalities, integrate, and use
@@ -49,6 +50,8 @@ geometry module and our coefficient type. The coefficient-level variational proo
 second Lorentzian metric, duplicate cotangent bundle, or independently postulated connection.
 This module does not claim a shift-dependent formula or quasilinear local existence.
 
+Kernel-checked integration code is available [at the two-PR integration commit](https://github.com/autonomy414941/truth-mines/blob/0f696f7fa94e48be7d9c642c9ec155174f494134/TruthMines/Core/Analysis/HyperbolicPDE/NormalSlice.lean). It constructs the intrinsic lowering isomorphism from strict spacelikeness, the lapse from the proper-time speed, and the relative volume factor as the square root of the absolute determinant of the current spatial metric relative to the reference metric. It proves the temporal/spatial block decomposition and instantiates the two wave-energy theorems. The canonical reference-slice volume and the equivalence to a covariant spacetime differential operator are not part of that coefficient theorem.
+
 ## Literature and related Lean work
 
 - Michael E. Taylor, [*Partial Differential Equations I*](https://link.springer.com/book/10.1007/978-3-031-33859-5),
@@ -58,7 +61,7 @@ This module does not claim a shift-dependent formula or quasilinear local existe
 - Yvonne Choquet-Bruhat, [*Introduction to General Relativity, Black Holes, and Cosmology*, VIII.12.2](https://academic.oup.com/book/56195/chapter/443488559),
   wave energy on a sliced Lorentzian manifold.
 - [PDEAtlas, §7.2](https://lean-dojo.github.io/PDEAtlas/Hyperbolic-Equations/Transport-and-Classical-Waves/)
-  formalizes Euclidean classical energy identities; [§7.3](https://lean-dojo.github.io/PDEAtlas/Hyperbolic-Equations/Weak-Waves-and-Evolution/)
-  treats waves in an abstract Gelfand triple, including Galerkin energy for an autonomous
+  includes Theorem 7.50 for a Euclidean, autonomous semilinear energy; [§7.3](https://lean-dojo.github.io/PDEAtlas/Hyperbolic-Equations/Weak-Waves-and-Evolution/)
+  includes Theorem 7.72 on weak Galerkin existence in a Gelfand triple, and its Galerkin energy calculation for an autonomous
   stiffness form. The present target instead retains the derivatives of both the kinetic
   density and the spatial cometric on an actual manifold slice.
