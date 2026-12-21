@@ -32,3 +32,9 @@ The following modules give a direct proof for the networks needed here. The fini
 * [Spectral](../TruthMines/BooleanOracle/Spectral.lean), [Depth](../TruthMines/BooleanOracle/Depth.lean) and [Approximation](../TruthMines/BooleanOracle/Approximation.lean) handle layered positive tests and arbitrary input substitutions with short two-sided certificates. Truncation gives the mean absolute error estimate, and the local degree bound is preserved when grouping bits into words.
 * [Wires](../TruthMines/BooleanOracle/Wires.lean) and [Reference](../TruthMines/BooleanOracle/Reference.lean) implement the complete family of probes as layered tests. Location comparisons are carried separately. Every intermediate board is covered, including tests of headers not yet written.
 * [Budget](../TruthMines/BooleanOracle/Budget.lean) proves `short_fits`. It discharges `Fits` for arbitrary short queries and headers on a bit-word alphabet, subject only to a numerical inequality on the dimensions and parameters.
+
+## Parameters and the finite theorem
+
+* [Rates](../TruthMines/BooleanOracle/Rates.lean) and [Growth](../TruthMines/BooleanOracle/Growth.lean) derive a polynomial degree and a polynomial bound on the exceptional sets. For fixed depth and polynomial clock, the number of tests and addresses may be exponential in any polynomial.
+* [Profile](../TruthMines/BooleanOracle/Profile.lean) proves `feasible_eventually`. The dimension inequalities hold simultaneously for all sufficiently large n. The accuracy parameter depends on the dimensions, before any choice of checks, headers or outer machine. `Feasible.coding` has no approximation hypothesis.
+* [Outer](../TruthMines/BooleanOracle/Outer.lean) proves `Feasible.defeat`. On some legal assignment the error of the given outer machine exceeds 5/12. Its hypothesis `Controlled` on the acceptance map holds for both the randomized and coherent models, including after a rewiring of the input addresses.
