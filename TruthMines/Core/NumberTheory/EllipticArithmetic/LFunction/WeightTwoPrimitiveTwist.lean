@@ -671,7 +671,7 @@ theorem weightedCompletion_reflection (f : CuspForm (Gamma0 N) 2)
 
 /-- The entire completion of a primitive Dirichlet twist. At a primitive
 character its Gauss-sum denominator is nonzero and the function agrees
-with the completed Dirichlet series on the right half-plane. -/
+with the completed Dirichlet series for `2 < s.re`. -/
 def normalizedCompletion (f : CuspForm (Gamma0 N) 2) (ψ : DirichletCharacter ℂ q) (s : ℂ) : ℂ :=
   weightedCompletion f ψ⁻¹ s / gaussSum ψ⁻¹ ZMod.stdAddChar
 
@@ -713,6 +713,31 @@ private theorem gaussScalar_reflection (ψ : DirichletCharacter ℂ q) (hψ : ψ
   field_simp [hqn,(primitive_gauss_nonzero ψ hψ).2]
   linear_combination ψ (N : ZMod q) * hprod
 
+/-- The exact functional equation of the normalized primitive twist.
+The factor `N*q^2` is the scale in this equation, not an assertion
+about a least conductor. The weighted reflection itself does not
+require primitivity; primitivity is used to divide by the Gauss sum. -/
+theorem normalizedCompletion_functionalEquation (f : CuspForm (Gamma0 N) 2)
+    (hcop : Nat.Coprime q N) (ψ : DirichletCharacter ℂ q) (hψ : ψ.IsPrimitive) (s : ℂ) :
+    normalizedCompletion f ψ s =
+      twistRoot 2 (1 : DirichletCharacter ℂ N) ψ * ((N*q^2 : ℕ) : ℂ)^(1-s) *
+        normalizedCompletion (frickeMate f) ψ⁻¹ (2-s) := by
+  have hqu : IsUnit (q : ZMod N) := by simpa using (ZMod.unitOfCoprime q hcop).isUnit
+  have hroot : twistRoot 2 (1 : DirichletCharacter ℂ N) ψ =
+      Complex.I ^ (2 : ℕ) * ψ (N : ZMod q) * gaussSum ψ ZMod.stdAddChar ^ 2 / q := by
+    unfold twistRoot
+    rw [MulChar.one_apply hqu,mul_one]
+  rw [hroot]
+  calc
+    _ = (-ψ (-(N : ZMod q)) / gaussSum ψ⁻¹ ZMod.stdAddChar) *
+        ((N*q^2 : ℕ) : ℂ)^(1-s) * weightedCompletion (frickeMate f) ψ (2-s) := by
+      unfold normalizedCompletion
+      rw [weightedCompletion_reflection f hcop ψ]
+      ring
+    _ = _ := by
+      rw [gaussScalar_reflection ψ hψ, normalizedCompletion,inv_inv]
+      field_simp [(primitive_gauss_nonzero ψ hψ).1]
+
 /-- The forward primitive-twist equations for a weight-two cusp form on Gamma0(N).
 The actual cusp form and its normalized Fricke companion supply the entire
 paired completions, strip bounds, Dirichlet-series agreement, and exact
@@ -729,22 +754,11 @@ theorem pairedTwists_weightTwo_cuspForm (N : ℕ) [NeZero N] (f : CuspForm (Gamm
   · simpa only [inv_inv] using
       normalizedCompletion_eq_dirichletCompletion (frickeMate f) ψ⁻¹ (inverse_isPrimitive ψ hψ) hs
   · intro s
-    have hqu : IsUnit (q : ZMod N) := by simpa using (ZMod.unitOfCoprime q hcop').isUnit
-    have hroot : twistRoot 2 (1 : DirichletCharacter ℂ N) ψ =
-        Complex.I ^ (2 : ℕ) * ψ (N : ZMod q) * gaussSum ψ ZMod.stdAddChar ^ 2 / q := by
-      unfold twistRoot
-      rw [MulChar.one_apply hqu,mul_one]
-    rw [hroot,show ((2 : ℕ) : ℂ) / (2 : ℂ) = 1 by norm_num]
-    simp only [Nat.cast_ofNat]
-    calc
-      _ = (-ψ (-(N : ZMod q)) / gaussSum ψ⁻¹ ZMod.stdAddChar) *
-          ((N*q^2 : ℕ) : ℂ)^(1-s) * weightedCompletion (frickeMate f) ψ (2-s) := by
-        unfold normalizedCompletion
-        rw [weightedCompletion_reflection f hcop' ψ]
-        ring
-      _ = _ := by
-        rw [gaussScalar_reflection ψ hψ, normalizedCompletion,inv_inv]
-        field_simp [(primitive_gauss_nonzero ψ hψ).1]
+    change normalizedCompletion f ψ s =
+      twistRoot 2 (1 : DirichletCharacter ℂ N) ψ * ((N*q^2 : ℕ) : ℂ)^((2 : ℂ)/2-s) *
+        normalizedCompletion (frickeMate f) ψ⁻¹ (2-s)
+    rw [show (2 : ℂ) / 2 = 1 by norm_num]
+    exact normalizedCompletion_functionalEquation f hcop' ψ hψ s
 
 end Pairing
 
