@@ -58,7 +58,7 @@ def HasNebentypus {N : ℕ} (χ : DirichletCharacter ℂ N) (k : ℤ) (f : ℍ �
   ∀ γ : SL(2, ℤ), γ ∈ Gamma0 N →
     f ∣[k] γ = χ (γ 1 1 : ZMod N) • f
 
-/-- Exact unproved draft target: Weil's arbitrary-level holomorphic converse with the full
+/-- Weil's arbitrary-level holomorphic converse, proved in `Theorem.lean`, with the full
 family of primitive multiplicative twists coprime to the level and a fixed excluded integer.
 The concluding conditional is the additional cuspidality assertion of Satz 2. -/
 def WeilPrimitiveTwistConverse : Prop :=

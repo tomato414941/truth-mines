@@ -1,10 +1,10 @@
 # Weil's primitive-twist converse theorem
 
-**Scope and status.** This is an early foundation Draft in the approved
-[GL(n) automorphic, converse-theorem stage](../../../FOUNDATIONS.md).
-`WeilPrimitiveTwistConverse` in `Basic.lean`
-is the **precise unproved target**, not an independently checked proof of the
-full Weil converse theorem. The new theorem concerns arbitrary level $N$ over
+**Theorem.** This foundation for the approved
+[GL(n) automorphic, converse-theorem stage](../../../FOUNDATIONS.md) proves
+`weil_primitive_twist_converse : WeilPrimitiveTwistConverse` in
+[`Theorem.lean`](Theorem.lean), with the full statement in [`Basic.lean`](Basic.lean).
+This classical theorem concerns arbitrary level $N$ over
 $\mathbb Q$, positive integral weight $k$, and nebentypus $\chi$. It is
 not a restatement of the already proved conductor-one Hecke converse theorem
 and is not the full adelic GL(2) or GL(3) converse.
@@ -36,7 +36,7 @@ converges absolutely at $k-\delta$ for some $\delta>0$, the target also
 returns actual cusp forms. Entireness alone is not substituted for vanishing
 at every cusp.
 
-## Proof route and present evidence
+## Proof structure
 
 - `Basic.lean` reuses the upstream [Hecke analytic interfaces](../HeckeConverse/README.md),
   Mathlib Dirichlet characters, standard additive characters and Gauss sums.
@@ -70,8 +70,16 @@ at every cusp.
   `FrickeCharacter.lean` derive the full $\Gamma_0(N)$ character laws for
   both series. The extra absolute convergence is needed only for the
   all-cusp vanishing criterion. `Height.lean` bounds $y^s|f(x+iy)|$ from
-  absolute convergence at $s>0$. Holomorphy and conditional vanishing at
-  every cusp are not yet packaged or claimed as proved.
+  absolute convergence at $s>0$.
+- `StripBound.lean` gives the transported estimate
+  $|(f\vert_k A)(x+iy)|\ll y^{s-k}$ on a fixed-width strip when the lower-left
+  entry of $A$ is nonzero. At each cusp the translated slash-invariant form
+  has a positive period. Via the exponential cusp parameter, every polynomial
+  bound is $o(1/|q|)$ and the singularity is removable
+  (`RemovableCusp.lean`). For $s<k$ the same estimate tends to zero.
+  `AllCusps.lean` and `Theorem.lean` apply this both to $A=\gamma$ and
+  to $A=W_N\gamma$, using absolute convergence only for the first series.
+  For a zero lower-left entry the existing vanishing at infinity suffices.
 
 **Literature.** [A. Weil, *Über die Bestimmung Dirichletscher Reihen durch
 Funktionalgleichungen*, Math. Ann. 168 (1967), 149–156, Satz 2](https://link.springer.com/article/10.1007/BF01361551).
