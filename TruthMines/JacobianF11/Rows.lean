@@ -1,4 +1,3 @@
-import Mathlib.Tactic.IntervalCases
 import TruthMines.JacobianF11.Inversion
 
 /-!
@@ -84,7 +83,8 @@ theorem quadratic_split (hp : IsPolynomialSupport P) (hw : Bound 1 0 2 P) :
   · have lo : 0 ≤ i := hp _ hi
     have hu := hw _ hi
     simp only [weight, one_mul, zero_mul, add_zero] at hu ⊢
-    interval_cases i <;> norm_num
+    have hcases : i = 0 ∨ i = 1 ∨ i = 2 := by omega
+    rcases hcases with rfl | rfl | rfl <;> norm_num
   rw [Finsupp.notMem_support_iff] at hi
   simp [hi]
 

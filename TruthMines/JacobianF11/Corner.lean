@@ -35,12 +35,6 @@ theorem Corner.bound (h : Corner r s A N P) : Bound r s (r * A + s * N) P := by
   · subst p; exact le_rfl
   exact (h.strict p hp he).le
 
-theorem Corner.scaled (h : Corner r s (m * I) (m * J) P) :
-    Bound r s (m * (r * I + s * J)) P := by
-  apply h.bound.weaken
-  push_cast
-  exact le_of_eq (by ring)
-
 theorem Tip.face_ne (h : Tip A N P) (hr : r ≠ 0) (hw : r * A + s * N = d) :
     face r s d P ≠ 0 := by
   intro he
