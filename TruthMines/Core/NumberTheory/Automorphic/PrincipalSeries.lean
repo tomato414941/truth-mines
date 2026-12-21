@@ -60,6 +60,23 @@ def upperBorelDiagonal (n : ℕ) : upperBorel (F := F) n →* (Fin n → Fˣ) wh
 @[simp] theorem upperBorelDiagonal_val (b : upperBorel (F := F) n) (i : Fin n) :
     (upperBorelDiagonal n b i : F) = b.val i i := rfl
 
+
+/-- Embed a tuple of diagonal units into the upper Borel. -/
+def diagonalInBorel (a : Fin n → Fˣ) : upperBorel (F := F) n :=
+  let d := Units.map (Matrix.diagonalRingHom (Fin n) F).toMonoidHom (MulEquiv.piUnits.symm a)
+  ⟨d, ⟨by
+    intro i j h
+    exact Matrix.diagonal_apply_ne _ (ne_of_gt h), by
+    intro i j h
+    exact Matrix.diagonal_apply_ne _ (ne_of_gt h)⟩⟩
+
+@[simp] theorem upperBorelDiagonal_diagonalInBorel (a : Fin n → Fˣ) :
+    upperBorelDiagonal n (diagonalInBorel a) = a := by
+  funext i
+  apply Units.ext
+  change Matrix.diagonal (fun j => (a j : F)) i i = (a i : F)
+  exact Matrix.diagonal_apply_eq _ _
+
 variable {K : Type*} [Field K] [NumberField K]
 
 /-- An unramified torus character, pulled back to the Borel.
@@ -245,6 +262,11 @@ abbrev UnramifiedSphericalSpace :=
   ↥(sphericalInvariants (n := n) (V := UnramifiedPrincipalSeriesSpace v α) v
     (unramifiedPrincipalSeries v α))
 
+
+/-- Evaluate a hyperspecial fixed vector without unpacking the underlying submodules. -/
+def UnramifiedSphericalSpace.valueAt (f : UnramifiedSphericalSpace v α) (g : Gv) : ℂ :=
+  f.val.val.val g
+
 private theorem fixed_right_translate (f : UnramifiedSphericalSpace v α) (g : Gv) (k : Kv) :
     f.val.val.val (g * k.val) = f.val.val.val g := by
   have hk : unramifiedPrincipalSeries v α k.val f.val = f.val := f.property k
@@ -257,6 +279,14 @@ private theorem fixed_apply_bk (f : UnramifiedSphericalSpace v α) (b : Bv) (k :
   have h := f.val.val.property b (1 : Gv)
   change f.val.val.val (b.val * 1) = (χv b : ℂ) * f.val.val.val 1 at h
   simpa only [mul_one] using h
+
+
+/-- The value of any hyperspecial fixed vector on a Borel–integer product. -/
+theorem sphericalValue_mul (f : UnramifiedSphericalSpace v α)
+    (b : upperBorel (F := (Place.fin v).Completion) n) (k : finitePlaceIntegralSubgroup n v) :
+    f.valueAt v α (b.val * k.val) =
+      (normalizedUnramifiedCharacter v α b : ℂ) * sphericalEvaluation v α f :=
+  fixed_apply_bk v α f b k
 
 /-- Casselman's hyperspecial fixed-line theorem, expressed as bijectivity of evaluation. -/
 theorem sphericalEvaluation_bijective : SphericalPrincipalSeriesStatement v α := by
@@ -357,8 +387,25 @@ def normalizedSphericalVector (v : FinPlace K) (α : Fin n → ℂˣ) : Unramifi
 /-- The explicit normalized Casselman vector on a Borel–integer product. -/
 theorem normalizedSphericalVector_apply (v : FinPlace K) (α : Fin n → ℂˣ)
     (b : upperBorel (F := (Place.fin v).Completion) n) (k : finitePlaceIntegralSubgroup n v) :
-    (normalizedSphericalVector v α).val.val.val (b.val * k.val) =
+    (normalizedSphericalVector v α).valueAt v α (b.val * k.val) =
       (normalizedUnramifiedCharacter v α b : ℂ) := by
-  rw [fixed_apply_bk, sphericalEvaluation_normalizedSphericalVector, mul_one]
+  rw [sphericalValue_mul, sphericalEvaluation_normalizedSphericalVector, mul_one]
+
+
+/-- At rank two, the spherical vector at `diag(π,1)` has value `α₀/√q`.
+This checks both the uniformizer direction and the upper-Borel modulus sign. -/
+theorem normalizedSphericalVector_diag_uniformizer (v : FinPlace K) (α : Fin 2 → ℂˣ) :
+    (normalizedSphericalVector v α).valueAt v α
+      (diagonalInBorel (fun i : Fin 2 => if i = 0 then v.uniformizer else 1)).val =
+        (α 0 : ℂ) / (residueCardSqrt v : ℂ) := by
+  let d := diagonalInBorel (fun i : Fin 2 => if i = 0 then v.uniformizer else 1)
+  have hp : ((Finset.univ : Finset (Fin 2 × Fin 2)).filter (fun p => p.1 < p.2)) =
+      {(0, 1)} := by decide
+  have hχ : normalizedUnramifiedCharacter v α d = α 0 * (residueCardSqrt v)⁻¹ := by
+    simp [normalizedUnramifiedCharacter, unramifiedBorelCharacter, borelHalfModulus,
+      d, hp, Fin.prod_univ_two]
+  have h := normalizedSphericalVector_apply v α d (1 : finitePlaceIntegralSubgroup 2 v)
+  change (normalizedSphericalVector v α).valueAt v α (d.val * 1) = _ at h
+  simpa only [mul_one, hχ, Units.val_mul, Units.val_inv_eq_inv_val, div_eq_mul_inv] using h
 
 end TruthMines.Core.NumberTheory.Automorphic

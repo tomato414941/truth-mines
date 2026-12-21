@@ -40,9 +40,10 @@ Evaluation at identity is a linear isomorphism from the hyperspecial
 fixed space to the complex scalar line, the GL(n) case of
 [Casselman, Corollary 2.2 (1980)](https://www.numdam.org/item/CM_1980__40_3_387_0.pdf#page=9).
 `sphericalEvaluationEquiv` constructs the isomorphism, and
-`normalizedSphericalVector_apply` computes its normalized basis vector
-on every Borel–integer product. The proof uses the preceding Iwasawa
-decomposition. Compactness of the integer subgroup also proves open
+`sphericalValue_mul` computes any spherical vector on a Borel–integer
+product, using the public `valueAt` map. For the normalized vector, the
+checked rank-two calibration is `α₀ / √q` at `diag(π,1)`. The proof uses
+the preceding Iwasawa decomposition. Compactness of the subgroup proves open
 right stabilizers for all vectors in the locally constant model
 (`unramifiedPrincipalSeries_isSmooth`). No Satake classification or
 Hecke-algebra isomorphism is assumed here.
