@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Basic
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.FreeMaxwellPlaquetteCovariance
+public import TruthMines.YangMills4DPlaquetteCorrelationLength.PlaquetteLinearization
 
 /-!
 # Tile Spanning-Tree Bounds, Donsker–Varadhan Bad-Tail Control, and Mesoscopic Plaquette Coupling
