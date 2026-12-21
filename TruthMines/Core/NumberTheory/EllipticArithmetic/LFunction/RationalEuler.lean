@@ -223,45 +223,14 @@ def weierstrassPointEquivOfRingEquiv {F₁ F₂ : Type*} [Field F₁] [Field F�
   toFun
     | 0 => 0
     | Point.some x y h =>
-        Point.some (e x) (e y) (by
-          rw [WeierstrassCurve.Affine.nonsingular_iff] at h ⊢
-          rw [WeierstrassCurve.Affine.equation_iff] at h ⊢
-          rcases h with ⟨heq, hdx⟩
-          refine ⟨?_, ?_⟩
-          · have hm := congrArg e heq
-            simpa [WeierstrassCurve.map, map_ofNat] using hm
-          · rcases hdx with hx | hy
-            · left
-              intro h0
-              apply hx
-              apply e.injective
-              simpa [WeierstrassCurve.map, map_ofNat] using h0
-            · right
-              intro h0
-              apply hy
-              apply e.injective
-              simpa [WeierstrassCurve.map, map_ofNat] using h0)
+        Point.some (e x) (e y)
+          ((W.toAffine.map_nonsingular (f := e.toRingHom) e.injective x y).2 h)
   invFun
     | 0 => 0
     | Point.some x y h =>
-        Point.some (e.symm x) (e.symm y) (by
-          rw [WeierstrassCurve.Affine.nonsingular_iff] at h ⊢
-          rw [WeierstrassCurve.Affine.equation_iff] at h ⊢
-          rcases h with ⟨heq, hdx⟩
-          refine ⟨?_, ?_⟩
-          · have hm := congrArg e.symm heq
-            simpa [WeierstrassCurve.map, map_ofNat] using hm
-          · rcases hdx with hx | hy
-            · left
-              intro h0
-              apply hx
-              have hm := congrArg e h0
-              simpa [WeierstrassCurve.map, map_ofNat] using hm
-            · right
-              intro h0
-              apply hy
-              have hm := congrArg e h0
-              simpa [WeierstrassCurve.map, map_ofNat] using hm)
+        Point.some (e.symm x) (e.symm y)
+          ((W.toAffine.map_nonsingular (f := e.toRingHom) e.injective
+            (e.symm x) (e.symm y)).1 (by simpa using h))
   left_inv P := by
     rcases P with _ | ⟨x, y, h⟩
     · rfl
