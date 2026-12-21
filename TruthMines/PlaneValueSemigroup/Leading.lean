@@ -60,6 +60,10 @@ theorem logJ_ne_iff : logJ P Q ≠ 0 ↔ jacobianBracket P Q ≠ 0 :=
 
 variable (o : MonomialOrder (Fin 2))
 
+theorem left_ne_of_logJ (h : logJ P Q ≠ 0) : P ≠ 0 := by
+  rintro rfl
+  exact h (by simp [logJ, jacobianBracket])
+
 theorem logJ_degree (h : jacobianBracket P Q ≠ 0) :
     o.degree (logJ P Q) = o.degree (jacobianBracket P Q) + xyExp 1 1 := by
   rw [logJ, o.degree_mul (mul_ne_zero (X_ne_zero _) (X_ne_zero _)) h,

@@ -1,4 +1,5 @@
 import TruthMines.PlaneValueSemigroup.Triangular
+import Mathlib.Data.Finsupp.MonomialOrder.DegLex
 
 /-!
 # The exact minimum with arbitrary leading coefficient

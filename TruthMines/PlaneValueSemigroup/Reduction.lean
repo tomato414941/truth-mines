@@ -79,9 +79,7 @@ theorem Rows.exhaust (rows : Rows o P Q a d g r s W)
   push Not at done
   obtain ⟨t, ht, dv⟩ := done
   obtain ⟨i, hi, k, hk⟩ := rows.correction dv (h.radial_bound hp hj ht)
-  have hn : P ≠ 0 := by
-    intro he
-    exact hj (by rw [he, logJ_flip, logJ_zero_right, neg_zero])
+  have hn := left_ne_of_logJ hj
   have he : o.degree (sub P Q U) = s i • a + k • o.degree P := by
     rw [ht, hk, hp.eq, add_smul, mul_smul]
   obtain ⟨T, hT, hlt⟩ := h.reduce hn (rows.col _ hi) hi (slow _ hi) he

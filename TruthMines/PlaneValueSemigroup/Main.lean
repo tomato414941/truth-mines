@@ -4,9 +4,10 @@ import TruthMines.PlaneValueSemigroup.Measurement
 /-!
 # Recovering the leading exponent of the plane Jacobian
 
-A single unmarked value set detects a constant nonzero Jacobian. This gives
-a realization problem for the planar Jacobian conjecture. It leaves open
-whether a proper subset of the lattice with unit shift can be realized.
+The unmarked leading exponents detect a constant nonzero Jacobian. For such
+a pair, a single nonzero diagonal leading exponent detects surjectivity.
+A second test uses the minimum total degree at one prescribed outer degree
+and applies to all pairs. The existence of a proper Keller image remains open.
 -/
 
 noncomputable section

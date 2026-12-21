@@ -60,9 +60,7 @@ theorem Rows.expand [CharZero K] (rows : Rows o P Q a d g r s W)
     rw [he, add_assoc, ← mul_smul, ← add_smul] at hu'
     exact (Nat.le_add_right _ _).trans_lt (hu'.radial_bound hp hj hval)
   obtain ⟨i, hi, l, hl⟩ := rows.correction hdv hbound
-  have hn : P ≠ 0 := by
-    intro hz
-    exact hj (by rw [hz, logJ_flip, logJ_zero_right, neg_zero])
+  have hn := left_ne_of_logJ hj
   have hsize : i < (k+1)*r :=
     hi.trans_le (Nat.le_mul_of_pos_left _ (Nat.succ_pos _))
   have hrepr : o.degree (sub P Q (U ^ (k+1))) = s i • a + l • o.degree P := by

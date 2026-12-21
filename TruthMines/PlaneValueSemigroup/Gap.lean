@@ -70,13 +70,15 @@ theorem small_split (hu : UnitShift (values o P Q)) (hlt : D.s (D.r-1) < D.d) :
   subst k
   exact ⟨by omega, by simpa using hh.symm⟩
 
+theorem step_one (hd : D.d = D.s (D.r-1) + 1) : D.g ∣ 1 := by
+  have hgd : D.g ∣ D.d := ⟨D.r, by rw [mul_comm, D.rows.size]⟩
+  rw [hd] at hgd
+  exact (Nat.dvd_add_iff_right (D.rows.dvd _ (Nat.sub_lt D.rows.rpos Nat.one_pos))).mpr hgd
+
 theorem full_of_small (hu : UnitShift (values o P Q)) (hlt : D.s (D.r-1) < D.d) :
     values o P Q = Set.univ := by
   obtain ⟨hd, he⟩ := D.small_split hu hlt
-  have hg : D.g ∣ 1 := by
-    have hgd : D.g ∣ D.d := ⟨D.r, by rw [mul_comm, D.rows.size]⟩
-    rw [hd] at hgd
-    exact (Nat.dvd_add_iff_right (D.rows.dvd _ (Nat.sub_lt D.rows.rpos Nat.one_pos))).mpr hgd
+  have hg := D.step_one hd
   obtain ⟨i, hi, k, hk⟩ := D.rows.correction hg (by omega)
   have ha : D.a ∈ values o P Q := by
     apply (D.frame.cover _).mpr

@@ -1,7 +1,5 @@
 import TruthMines.JacobianConjecture.Defs
 import Mathlib.RingTheory.MvPolynomial.MonomialOrder
-import Mathlib.Data.Finsupp.MonomialOrder.DegLex
-import Mathlib.Algebra.Polynomial.Derivative
 
 /-!
 # The initial semigroup of a plane polynomial pair

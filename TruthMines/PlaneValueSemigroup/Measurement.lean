@@ -85,10 +85,7 @@ theorem full_min (hfull : values degLex P Q = Set.univ) :
   have hn : xyExp 1 1 ≠ 0 := fun h => by simpa using DFunLike.congr_fun h 0
   have hs := D.small_of_diagonal hu hdiag hn (by simp)
   obtain ⟨hd, he⟩ := D.small_split hu hs
-  have hg : D.g ∣ 1 := by
-    have hgd : D.g ∣ D.d := ⟨D.r, by rw [mul_comm, D.rows.size]⟩
-    rw [hd] at hgd
-    exact (Nat.dvd_add_iff_right (D.rows.dvd _ (Nat.sub_lt D.rows.rpos Nat.one_pos))).mpr hgd
+  have hg := D.step_one hd
   have hsum : Finsupp.degree D.a + Finsupp.degree D.v = 2 := by
     rw [← map_add, he]
     simp [Finsupp.degree_eq_sum, Fin.sum_univ_two]
