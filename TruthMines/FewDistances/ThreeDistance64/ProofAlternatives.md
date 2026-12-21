@@ -2,8 +2,9 @@
 
 These arguments give alternative proofs for two steps of [Proof.md](Proof.md),
 with the same theorem and no additional assumptions. They are author arguments.
-The Lean modules implement parts of the corresponding proof, not its entire
-continuum reduction.
+The Lean packing proof uses finite coordinate boxes in
+[BoxBuffer.lean](BoxBuffer.lean) and [SignedPacking.lean](SignedPacking.lean).
+The Lean terminal proof uses the separate angular route mapped in [README.md](README.md).
 
 ## Box content and its slice formula
 

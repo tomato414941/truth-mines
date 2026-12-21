@@ -12,12 +12,6 @@ open scoped BigOperators
 
 namespace TruthMines.FewDistances.ThreeDistance64
 
-/-- Any failure of the upper bound has an exactly sixty-five-mark
-subconfiguration, without a change of distance palette. -/
-theorem exists_exact_65_subset {X : Type*} [DecidableEq X] (S : Finset X) (h : ¬ S.card ≤ 64) :
-    ∃ T ⊆ S, T.card = 65 :=
-  Finset.exists_subset_card_eq (by omega)
-
 private theorem sum_counts_le_mul_card {ι : Type*} (F : Finset ι) (n : ι → ℕ) (b : ℕ)
     (h : ∀ i ∈ F, n i ≤ b) :
     ∑ i ∈ F, n i ≤ F.card * b := by

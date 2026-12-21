@@ -1,4 +1,4 @@
-import TruthMines.FewDistances.ThreeDistance64.ProjectionCycle
+import TruthMines.FewDistances.ThreeDistance64.ProjectionOrientation
 import TruthMines.FewDistances.ThreeDistance64.HexCoordinates
 
 /-! # Read the projected orientation directly in the hexagonal axes -/
@@ -86,31 +86,5 @@ theorem ExteriorPatch.hex_orientation_nonneg_of_center_pos
   rw [projectedArea_hexAxesMap,map_sub,map_sub]
   rw [map_sub,map_sub,planarTurn_triple_rev] at h
   linarith only [h]
-
-/-- A single traversal of the exteriors provides all determinant
-signs in the physical hex axes for both angular applications. -/
-theorem ExteriorPatch.exists_hex_traversal
-    (F : ExteriorPatch P U D S T R) (B : BipyramidBalance P U D lam α β)
-    (C : AxialChart P U D) (hT : T.Nonempty) :
-    ∃ K : E → ℝ,Set.InjOn K (T : Set E) ∧
-      ∀ a∈T,∀ b∈T,∀ c∈T,K a<K b → K b<K c →
-      0<projectedArea (C.hexProjected (fun _ => 0) (b-a)) (C.hexProjected (fun _ => 0) (c-a)) ∧
-      ∀ γ : Fin 3 → ℝ,(∑ i,γ i=0) → (∀ i,0≤lam i-α*γ i) → (∀ i,0≤lam i+β*γ i) →
-        0≤projectedArea (C.hexProjected γ (b-a)) (C.hexProjected γ (c-a)) := by
-  obtain ⟨K,hK,h⟩ := F.exists_traversal_compatible_with_all_tilts B C hT
-  refine ⟨fun x => -K x,fun a ha b hb he => hK ha hb (neg_injective he),?_⟩
-  intro a ha b hb c hc hab hbc
-  have hab' : K b<K a := by linarith only [hab]
-  have hbc' : K c<K b := by linarith only [hbc]
-  let p := C.projected (fun _ => 0)
-  have h₀ : 0<projectedArea (p (b-c)) (p (a-c)) := (h c hc b hb a ha hbc' hab').1
-  have hhex : 0<projectedArea (C.hexProjected (fun _ => 0) (b-a)) (C.hexProjected (fun _ => 0) (c-a)) := by
-    change 0<projectedArea (hexAxesMap (p (b-a))) (hexAxesMap (p (c-a)))
-    rw [projectedArea_hexAxesMap,map_sub,map_sub]
-    rw [map_sub,map_sub,planarTurn_triple_rev] at h₀
-    linarith only [h₀]
-  have neq (x y : E) (hxy : K x<K y) : x≠y := fun he => hxy.ne (congrArg K he)
-  exact ⟨hhex,fun γ hγ hGU hGD => F.hex_orientation_nonneg_of_center_pos B C γ hγ hGU hGD
-    ha hb hc (neq b a hab').symm (neq c b hbc').symm (neq c a (hbc'.trans hab')) hhex⟩
 
 end TruthMines.FewDistances.ThreeDistance64

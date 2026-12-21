@@ -3,7 +3,7 @@ module
 public import TruthMines.FewDistances.ThreeDistance64.GroupProfile
 public import Mathlib.Analysis.Normed.Group.Basic
 
-/-! # A large outer group contains a source equilateral pentad -/
+/-! # Site overflow produces a source equilateral pentad -/
 
 @[expose] public section
 
@@ -50,31 +50,5 @@ theorem exists_source_pentad_of_overflow (S : Finset E) (C : Finset (Finset E)) 
       obtain ⟨I,hI,rfl⟩ := Finset.mem_image.mp hx
       obtain ⟨J,hJ,rfl⟩ := Finset.mem_image.mp hy
       exact hout I (hDC hI) J (hDC hJ) (fun he => hxy (congrArg f he)) (f I) (hf I hI) (f J) (hf J hJ)
-
-/-- More than sixteen marks force too many sites or an overfull site. -/
-theorem source_overflow_of_card_gt16 (S : Finset E) (C : Finset (Finset E))
-    (hsize : 16 < S.card) (hcard : S.card = ∑ I ∈ C, I.card) :
-    (∃ I ∈ C, 5 ≤ I.card) ∨ 5 ≤ C.card := by
-  by_contra! h
-  have hSmall (I : Finset E) (hI : I ∈ C) : I.card≤4 := by
-    have H := h.1 I hI
-    omega
-  have hSum : (∑ I ∈ C, I.card)≤C.card*4 := by
-    calc
-      _ ≤ ∑ _I ∈ C, 4 := Finset.sum_le_sum hSmall
-      _ = _ := by simp
-  omega
-
-/-- A partition of more than sixteen marks produces an equilateral
-pentad at the fine or medium scale. This uses only the two partition
-distances and no geometric assumption on the cloud. -/
-theorem exists_source_pentad (S : Finset E) (C : Finset (Finset E)) {r b : ℝ} (hb : 0 < b)
-    (hsize : 16 < S.card) (hcard : S.card = ∑ I ∈ C, I.card)
-    (hne : ∀ I ∈ C, I.Nonempty) (hsub : ∀ I ∈ C, I ⊆ S)
-    (hin : ∀ I ∈ C, ∀ x ∈ I, ∀ y ∈ I, x ≠ y → ‖x-y‖ = r)
-    (hout : ∀ I ∈ C, ∀ J ∈ C, I ≠ J → ∀ x ∈ I, ∀ y ∈ J, ‖x-y‖ = b) :
-    ∃ P ⊆ S, P.card = 5 ∧ ∃ d : ℝ, (d = r ∨ d = b) ∧
-      ∀ x ∈ P, ∀ y ∈ P, x ≠ y → ‖x-y‖ = d := by
-  exact exists_source_pentad_of_overflow S C hb (source_overflow_of_card_gt16 S C hsize hcard) hne hsub hin hout
 
 end TruthMines.FewDistances.ThreeDistance64

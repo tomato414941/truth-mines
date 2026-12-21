@@ -1,5 +1,6 @@
 import TruthMines.FewDistances.ThreeDistance64.ExteriorWalk
 import TruthMines.FewDistances.ThreeDistance64.FullPhaseWalk
+import TruthMines.FewDistances.ThreeDistance64.ConvexTraversal
 
 /-! # Strictly convex exterior targets give their complete oriented hexagonal walk -/
 

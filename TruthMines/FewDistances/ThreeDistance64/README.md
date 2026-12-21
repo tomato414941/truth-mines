@@ -4,8 +4,7 @@
 `threeDistance64 : ThreeDistance64Statement`, the full upper bound
 stated in [Questions.lean](Questions.lean). [SharpGrid.lean](SharpGrid.lean)
 separately proves `grid64_witness`, a 64-point set with distances in
-`{1,2,3}` in the maximum norm. The kernel checks both results;
-independent review is pending.
+`{1,2,3}` in the maximum norm. The Lean kernel checks both results.
 
 [Proof.md](Proof.md) gives the author argument for mathematical review.
 [ProofAlternatives.md](ProofAlternatives.md) records alternative packing
@@ -18,7 +17,7 @@ The target is the cardinality part of
 three at three distances, also
 [Conjecture 15 of the later survey](https://arxiv.org/html/1702.00066#S8).
 Every finite subset of an arbitrary real three-dimensional normed space
-with at most three positive pairwise distances has at most 64 points. Unused palette entries are allowed. The grid \(\{0,1,2,3\}^3\)
+with at most three positive pairwise distances has at most 64 points. Unused palette entries are allowed. The grid `{0,1,2,3}^3`
 attains 64 in the maximum norm. No equality rigidity or result in other dimensions is claimed.
 
 The [two-distance result](https://hexagonmath.org/2612.04233v1)
@@ -32,10 +31,10 @@ priority claim is made.
 
 ## Author argument and review targets
 
-1. The signed-cell bound uses reflected lattice compression or, in the
-   alternative proof, finite coordinate-box content. Neither route
-   uses a Gaussian-to-volume implication. A signed transformation
-   rules out the non-ultrametric ratios.
+1. Lean proves the signed-cell bound using finite coordinate-box
+   content. The author argument in [Proof.md](Proof.md) instead uses
+   reflected lattice compression. Neither route uses a Gaussian-to-volume
+   implication. A signed transformation rules out the non-ultrametric ratios.
 2. In the strict ultrametric case an equilateral pentad at either
    internal scale would force the exterior onto a projected chain
    longer than the angular bounds allow. This yields at most four
@@ -86,8 +85,8 @@ geometric reference lemmas are already in
 - [StrictMetric.lean](StrictMetric.lean) connects the ratio reduction
   to the exact three-dimensional theorem. [StrictClusters.lean](StrictClusters.lean)
   checks the bounds of eight outer groups and twenty-seven points per
-  group, and extracts an equilateral pentad from any group of more
-  than sixteen points.
+  group, and extracts an equilateral pentad when a group has too
+  many sites or an overfull site.
 - [TiltCertificate.lean](TiltCertificate.lean) rules out a projected
   convex combination under the opposed normer signs. [ProjectionDet.lean](ProjectionDet.lean)
   verifies the determinant variation under tilt and its quantitative
@@ -105,8 +104,8 @@ geometric reference lemmas are already in
   ultrametric cardinality bound. [PlanarQuad.lean](PlanarQuad.lean)
   uses the bound for the exterior of a coplanar equilateral quadruple.
   [PentadSource.lean](PentadSource.lean) then obtains a source pentad with
-  every four vertices affinely independent from any group exceeding
-  sixteen marks in a sixty-five-mark configuration.
+  every four vertices affinely independent from an equilateral source
+  pentad in a sixty-five-mark configuration.
 - [ManyGroups.lean](ManyGroups.lean) proves that a strict configuration
   with six or more outer groups has at most forty-eight marks. The
   six-point split is applied pointwise; the fixed foreign relation and
@@ -133,8 +132,9 @@ geometric reference lemmas are already in
   half-gauge norm witness. [HexPhase.lean](HexPhase.lean) certifies the
   oriented phase comparison on the exact six-side chart, with the
   admissible base-edge tilts in [HexCoordinates.lean](HexCoordinates.lean).
-- [ProjectionCycle.lean](ProjectionCycle.lean) connects the cyclic
-  order to the weak signs for every admissible projection. The
+- [FullExteriorWalk.lean](FullExteriorWalk.lean) constructs the cyclic
+  walk, and [ProjectionOrientation.lean](ProjectionOrientation.lean)
+  preserves the weak signs for every admissible projection. The
   silhouette estimates in [LocalHeight.lean](LocalHeight.lean) and
   [LocalZeroHeight.lean](LocalZeroHeight.lean) prove both the local
   height inequality and the horizontal base-edge exception.

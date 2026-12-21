@@ -89,16 +89,4 @@ theorem central_foldl_credit_lt_eight (tags : List Bool) (u : ℝ)
   rw [centralThreshold, min_eq_right hh] at hk
   norm_num [centralNumerator] at hk
 
-theorem terminal_tail_constants :
-    let p : ℝ := 3 / 16
-    let T : ℝ := 35 / 32
-    let d : ℝ := 29 / 32
-    let eps : ℝ := 11 / 70
-    let H := T / (1 - 2 * eps)
-    let N := d - eps * H
-    let Q := T * (N - p) / d - p
-    let D := p + eps / (1 - eps) * T
-    4 * p ≤ d ∧ p ≤ eps * H ∧ (1 / 10) * (2 * H) < Q ∧ D / (1 + (1 / 10)) < Q := by
-  norm_num
-
 end TruthMines.FewDistances.ThreeDistance64

@@ -89,17 +89,6 @@ theorem StrictConfiguration.source_pentad_of_site_overflow {S G : Finset E} {b c
     exact different_sites_same_group_length h.middle h.top (hp.palette x hxG y hyG)
       (lt_of_not_ge (carrierCell_different_not_rel hR hI hJ hIJ hx hy)) (h.group_diameter hG x hxG y hyG)
 
-/-- A large strict outer group contains a source pentad at a scale of the
-same palette, with all the outside points at the top-scale distance. -/
-theorem StrictConfiguration.source_pentad_of_large_group {S G : Finset E} {b c : ℝ}
-    (h : StrictConfiguration S b c) (hG : G ∈ distanceCells S b) (hn : 16 < G.card) :
-    ∃ P ⊆ G, P.card = 5 ∧ ∃ d : ℝ, (d = 1 ∨ d = b) ∧
-      ∀ x ∈ P, ∀ y ∈ P, x ≠ y → ‖x-y‖ = d := by
-  have hp := h.restrict (carrierCell_subset hG)
-  have hR := hp.threshold_equivalence (show (0 : ℝ) ≤ 1 by norm_num)
-  exact h.source_pentad_of_site_overflow hG
-    (source_overflow_of_card_gt16 G _ hn (carrierCells_sum_card hR).symm)
-
 variable [NormedSpace ℝ E] [FiniteDimensional ℝ E]
 
 theorem StrictConfiguration.group_card_le27 {S G : Finset E} {b c : ℝ}

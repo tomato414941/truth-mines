@@ -1,6 +1,6 @@
 import TruthMines.FewDistances.ThreeDistance64.PlanarQuad
 
-/-! # A large strict group supplies a full-source equilateral pentad -/
+/-! # A source pentad in a strict outer group is in general position -/
 
 namespace TruthMines.FewDistances.ThreeDistance64
 
@@ -61,18 +61,5 @@ theorem StrictConfiguration.independent_source_pentad_of_exists
       (fun x hx y hy => (hdiam x (hsub hx) y (hsub hy)).trans_lt (by linarith [hd'.1,hd'.2]))
       hTpal hTU
   omega
-
-/-- In an exactly sixty-five mark strict configuration, a group exceeding
-sixteen marks supplies a pentad with every four vertices affinely independent.
-The exterior has at least thirty-eight marks, so an affine-dependent source
-quadruple would violate the planar exterior bound. -/
-theorem StrictConfiguration.independent_source_pentad_of_large_group
-    {S G : Finset E} {b c : ℝ} (h : StrictConfiguration S b c)
-    (hdim : Module.finrank ℝ E = 3) (hS : S.card = 65)
-    (hG : G ∈ distanceCells S b) (hbig : 16 < G.card) :
-    ∃ A : Fin 5 → E, ∃ d : ℝ, 0 < d ∧ 2*d < c ∧ (∀ i,A i ∈ G) ∧
-      (∀ i j,i≠j → ‖A i-A j‖=d) ∧
-      ∀ j : Fin 5, AffineIndependent ℝ (fun i : Fin 4 => A (j.succAbove i)) := by
-  exact h.independent_source_pentad_of_exists hdim hS hG (h.source_pentad_of_large_group hG hbig)
 
 end TruthMines.FewDistances.ThreeDistance64

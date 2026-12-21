@@ -97,13 +97,4 @@ theorem exists_planar_sweep_key (S : Finset (ℝ × ℝ)) (hS : S.Nonempty)
     change 0<planarTurn (planarShear q a) (planarShear q b) (planarShear q c) at H
     rwa [planarTurn_shear] at H
 
-/-- A finite set in strict convex position can be sorted by an
-injective real key so that each forward triple has positive area. -/
-theorem exists_planar_traversal_key (S : Finset (ℝ × ℝ)) (hS : S.Nonempty)
-    (hE : ∀ p∈S,p∉convexHull ℝ ((S : Set (ℝ × ℝ)) \ {p})) :
-    ∃ K : (ℝ × ℝ) → ℝ,Set.InjOn K (S : Set (ℝ × ℝ)) ∧
-      ∀ a∈S,∀ b∈S,∀ c∈S,K a<K b → K b<K c → 0<planarTurn a b c := by
-  obtain ⟨q,L,R,_,_,_,_,hK,hF⟩ := exists_planar_sweep_key S hS hE
-  exact ⟨fun p => chordTraversalKey L R (planarShear q p),hK,hF⟩
-
 end TruthMines.FewDistances.ThreeDistance64

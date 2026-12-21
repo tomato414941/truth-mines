@@ -1,7 +1,7 @@
 import TruthMines.FewDistances.ThreeDistance64.ProjectionOrientation
 import TruthMines.FewDistances.ThreeDistance64.UnitSourceNorms
 
-/-! # The first angular application comes from any group of size at least seventeen -/
+/-! # The first angular application uses an equilateral source pentad -/
 
 namespace TruthMines.FewDistances.ThreeDistance64
 
@@ -88,22 +88,5 @@ theorem StrictConfiguration.exists_source_angular_patch_of_pentad
       · exact hU
       · exact hD
     exact hExterior.source_support_of_equal_target_distances hx hy (hX p hpG x hx) (hX p hpG y hy)
-
-open Classical in
-/-- A large strict group gives an exact-radius source patch with
-at least thirty-eight targets. Every target chord is local to
-all five sources. -/
-theorem StrictConfiguration.exists_source_angular_patch
-    {S G : Finset E} {b c : ℝ} (h : StrictConfiguration S b c)
-    (hdim : Module.finrank ℝ E=3) (hS : S.card=65)
-    (hG : G∈distanceCells S b) (hbig : 16<G.card) :
-    ∃ (P : Fin 3 → E) (U D : E) (r : ℝ) (lam : Fin 3 → ℝ) (α β : ℝ),
-      EquilateralBipyramid P U D r ∧ BipyramidBalance P U D lam α β ∧
-      Nonempty (AxialChart P U D) ∧ 2*r<c ∧ 38≤(S\G).card ∧
-      ExteriorPatch P U D (S : Set E) (S\G) c ∧
-      ∀ p∈bipyramidMarks P U D,∀ x∈S\G,∀ y∈S\G,
-        ∃ f : StrongDual ℝ E, ‖f‖≤1 ∧ f (x-y)=0 ∧ (∀ z∈S,f z≤f p) ∧
-          0<f (p-(1/2 : ℝ) • (x+y)) := by
-  exact h.exists_source_angular_patch_of_pentad hdim hS hG (h.source_pentad_of_large_group hG hbig)
 
 end TruthMines.FewDistances.ThreeDistance64

@@ -74,13 +74,4 @@ theorem StrictConfiguration.card_le48_of_six_groups {S : Finset E} {b c : ℝ}
     _ = C.card*6 := by simp
     _ ≤ 48 := by omega
 
-/-- Any strict counterexample with at least sixty-five marks has at most
-five outer groups. -/
-theorem StrictConfiguration.group_count_le_five_of_large {S : Finset E} {b c : ℝ}
-    (h : StrictConfiguration S b c) (hdim : Module.finrank ℝ E=3)
-    (hS : 65 ≤ S.card) : (distanceCells S b).card ≤ 5 := by
-  by_contra! h6
-  have hc := h.card_le48_of_six_groups hdim h6
-  omega
-
 end TruthMines.FewDistances.ThreeDistance64

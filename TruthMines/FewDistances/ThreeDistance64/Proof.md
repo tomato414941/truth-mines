@@ -2,7 +2,7 @@
 
 **Statement.** A finite subset of a three-dimensional real normed space with at most three distinct positive distances has at most 64 points. The grid {0,1,2,3}³ in the maximum norm attains 64. No equality rigidity is claimed.
 
-**Draft author argument.** This is the complete mathematical argument submitted for review. The full statement is Lean-kernel checked in [MainThreeDistance64.lean](MainThreeDistance64.lean); independent review is pending. The alternative signed packing and terminal arguments are in [ProofAlternatives.md](ProofAlternatives.md).
+**Author argument.** The full statement is Lean-kernel checked in [MainThreeDistance64.lean](MainThreeDistance64.lean). This text uses a separate lattice argument for the signed-cell step. The alternative signed packing and terminal arguments are in [ProofAlternatives.md](ProofAlternatives.md).
 
 Assume at least 65 marks throughout; the exact size 65 will follow in the last surviving profile. Write K for the norm unit ball. A normer at a nonzero vector e is a real linear form of dual norm one with f(e)=||e||. We freely translate such a form in evaluations on points; use its linear part on difference vectors. In particular, if ||x−y|| is the diameter of a set containing x,y, a normer at x−y has x as a maximizer and y as a minimizer on that set.
 

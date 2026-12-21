@@ -67,23 +67,6 @@ private theorem four_consecutive_sector_budget (i : ℕ) :
   have hm3 : (i+3)%3=i%3 := by omega
   rcases hi with h|h|h <;> simp [smallSectorBaseCap,hm1,hm2,hm3,h]
 
-private theorem six_consecutive_sector_budget (i : ℕ) :
-    (∑ j ∈ Finset.Icc i (i+5),smallSectorBaseCap j)=42 := by
-  have hI : Finset.Icc i (i+5)={i,i+1,i+2,i+3,i+4,i+5} := by
-    ext x
-    simp only [Finset.mem_Icc,Finset.mem_insert,Finset.mem_singleton]
-    omega
-  rw [hI,Finset.sum_insert (by simp <;> omega),Finset.sum_insert (by simp <;> omega),
-    Finset.sum_insert (by simp <;> omega),Finset.sum_insert (by simp <;> omega),
-    Finset.sum_insert (by simp <;> omega),Finset.sum_singleton]
-  have hi : i%3=0 ∨ i%3=1 ∨ i%3=2 := by omega
-  have hm1 : (i+1)%3=(i%3+1)%3 := by omega
-  have hm2 : (i+2)%3=(i%3+2)%3 := by omega
-  have hm3 : (i+3)%3=i%3 := by omega
-  have hm4 : (i+4)%3=(i%3+1)%3 := by omega
-  have hm5 : (i+5)%3=(i%3+2)%3 := by omega
-  rcases hi with h|h|h <;> simp [smallSectorBaseCap,hm1,hm2,hm3,hm4,hm5,h]
-
 /-- A half-turn of local edges has at most thirty members once the
 tail and central sector caps have been established. -/
 theorem half_turn_card_le30_of_sector_caps {ι : Type*} (I : Finset ι) (s : ι → ℕ) (k : ℕ)
@@ -102,25 +85,5 @@ theorem half_turn_card_le30_of_sector_caps {ι : Type*} (I : Finset ι) (s : ι 
     simpa only [Nat.add_assoc] using four_consecutive_sector_budget k
   rw [hS]
   exact (Finset.sum_le_sum hcap).trans hi
-
-/-- Across six sectors an extra edge for each of at most three cross
-edges adds only three to the base budget of forty-two. -/
-theorem full_turn_card_le45_of_sector_caps {ι : Type*} (I : Finset ι) (s : ι → ℕ)
-    (cross : ι → Bool) (k : ℕ)
-    (hw : ∀ i∈I,k≤s i ∧ s i≤k+5) (hCross : (I.filter (fun i => cross i=true)).card≤3)
-    (hcap : ∀ j∈Finset.Icc k (k+5),(I.filter (fun i => s i=j)).card≤
-      smallSectorBaseCap j+((I.filter (fun i => cross i=true)).filter (fun i => s i=j)).card) :
-    I.card≤45 := by
-  let C := I.filter (fun i => cross i=true)
-  have hS : I.card=∑ j∈Finset.Icc k (k+5),(I.filter (fun i => s i=j)).card :=
-    Finset.card_eq_sum_card_fiberwise (fun i hi => Finset.mem_Icc.mpr (hw i hi))
-  have hC : C.card=∑ j∈Finset.Icc k (k+5),(C.filter (fun i => s i=j)).card :=
-    Finset.card_eq_sum_card_fiberwise (fun i hi => Finset.mem_Icc.mpr (hw i (Finset.mem_filter.mp hi).1))
-  have hle := Finset.sum_le_sum hcap
-  change (∑ j∈Finset.Icc k (k+5),(I.filter (fun i => s i=j)).card)≤
-    ∑ j∈Finset.Icc k (k+5),(smallSectorBaseCap j+(C.filter (fun i => s i=j)).card) at hle
-  rw [← hS,Finset.sum_add_distrib,six_consecutive_sector_budget,← hC] at hle
-  change C.card≤3 at hCross
-  omega
 
 end TruthMines.FewDistances.ThreeDistance64
