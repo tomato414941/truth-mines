@@ -2,10 +2,15 @@ module
 
 public import Mathlib.Analysis.Normed.Module.Alternating.Basic
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Normed.Module.Multilinear.Basic
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.RestrictScalars
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import Mathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap
+import Mathlib.Analysis.Calculus.Deriv.Prod
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
 # Bidegree weights on alternating covectors
@@ -487,6 +492,99 @@ public def KCLM : Alt k E →L[ℂ] Alt k E where
 public theorem KCLM_apply (a : Alt k E) : KCLM a = K a := by
   unfold KCLM
   rfl
+
+end
+end TruthMines.Core.Geometry.Hodge.TorusHodge
+
+namespace TruthMines.Core.Geometry.Hodge.TorusHodge
+
+open ContinuousAlternatingMap
+open Spectral
+
+noncomputable section
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
+    [IsScalarTower ℝ ℂ E] {k : ℕ}
+
+/-- Simultaneous rotation of the real tangent vectors by the indicated complex phase. -/
+@[expose]
+public def rotateSlots (v : Fin k → E) (t : ℝ) : Fin k → E :=
+  fun i => Complex.exp (t • Complex.I) • v i
+
+omit [NormedSpace ℝ E] [IsScalarTower ℝ ℂ E] in
+private theorem rotateSlots_zero (v : Fin k → E) : rotateSlots v 0 = v := by
+  funext i
+  simp [rotateSlots]
+
+private theorem hasDerivAt_rotateSlots (v : Fin k → E) (t : ℝ) :
+    HasDerivAt (rotateSlots v) (fun i => Slots.J E (rotateSlots v t i)) t := by
+  apply hasDerivAt_pi.2
+  intro i
+  have hc : HasDerivAt (fun s : ℝ => s • Complex.I) Complex.I t := by
+    simpa only [id_eq, one_smul] using (hasDerivAt_id t).smul_const Complex.I
+  change HasDerivAt (fun s : ℝ => Complex.exp (s • Complex.I) • v i)
+    (Slots.J E (Complex.exp (t • Complex.I) • v i)) t
+  have he : Slots.J E (Complex.exp (t • Complex.I) • v i) =
+      ((Complex.exp (t • Complex.I) * Complex.I) • v i) := by
+    change Complex.I • (Complex.exp (t • Complex.I) • v i) = _
+    rw [smul_smul, mul_comm]
+  rw [he]
+  exact hc.cexp.smul_const (v i)
+
+private theorem hasDerivAt_rotateEvaluation (a : Alt k E) (v : Fin k → E) (t : ℝ) :
+    HasDerivAt (fun s => a (rotateSlots v s)) (K a (rotateSlots v t)) t := by
+  have h := (a.hasFDerivAt (rotateSlots v t)).comp_hasDerivAt t (hasDerivAt_rotateSlots v t)
+  simpa only [Function.comp_def, ContinuousMultilinearMap.linearDeriv_apply, K_apply,
+    coe_toContinuousMultilinearMap] using h
+
+private theorem rotationCharacter_of_eigen (a : Alt k E) (lam : ℂ) (ha : K a = lam • a)
+    (v : Fin k → E) (t : ℝ) :
+    a (rotateSlots v t) = Complex.exp (t • lam) * a v := by
+  let f : ℝ → ℂ := fun s => a (rotateSlots v s)
+  let g : ℝ → ℂ := fun s => Complex.exp (s • -lam) * f s
+  have hF (s : ℝ) : HasDerivAt f (lam * f s) s := by
+    simpa only [f, ha, ContinuousAlternatingMap.smul_apply, smul_eq_mul] using
+      hasDerivAt_rotateEvaluation a v s
+  have hG (s : ℝ) : HasDerivAt g 0 s := by
+    have hx : HasDerivAt (fun r : ℝ => r • (-lam)) (-lam) s := by
+      simpa only [id_eq, one_smul] using (hasDerivAt_id s).smul_const (-lam)
+    convert hx.cexp.mul (hF s) using 1
+    ring
+  have hconst : g t = g 0 :=
+    is_const_of_deriv_eq_zero (fun x => (hG x).differentiableAt) (fun x => (hG x).deriv) t 0
+  have h0 : g 0 = a v := by simp [g, f, rotateSlots_zero]
+  have hs : Complex.exp (t • lam) * Complex.exp (t • -lam) = 1 := by
+    rw [← Complex.exp_add, ← smul_add, add_neg_cancel, smul_zero, Complex.exp_zero]
+  change f t = _
+  calc
+    _ = Complex.exp (t • lam) * g t := by
+      dsimp only [g]
+      rw [← mul_assoc, hs, one_mul]
+    _ = _ := by rw [hconst, h0]
+
+private theorem eigen_iff_rotationCharacter (a : Alt k E) (lam : ℂ) :
+    K a = lam • a ↔ ∀ (v : Fin k → E) (t : ℝ),
+      a (rotateSlots v t) = Complex.exp (t • lam) * a v := by
+  refine ⟨rotationCharacter_of_eigen a lam, fun h => ?_⟩
+  ext v
+  have hv : (fun t => a (rotateSlots v t)) = fun t : ℝ => Complex.exp (t • lam) * a v :=
+    funext (h v)
+  have ha := hasDerivAt_rotateEvaluation a v 0
+  rw [hv] at ha
+  have hL : HasDerivAt (fun t : ℝ => t • lam) lam 0 := by
+    simpa only [id_eq, one_smul] using (hasDerivAt_id (0 : ℝ)).smul_const lam
+  have hb := hL.cexp.mul_const (a v)
+  simpa only [rotateSlots_zero, zero_smul, Complex.exp_zero, one_mul,
+    ContinuousAlternatingMap.smul_apply, smul_eq_mul] using ha.unique hb
+
+/-- The total insertion weight is exactly the character of scalar circle rotation.
+In the usual bidegree convention the character of type `(p,k-p)` is
+`exp (t • (I * (2*p-k)))`: it has weight `+1` on holomorphic slots and
+`-1` on antiholomorphic slots. -/
+public theorem hodgeWeight_iff_rotationCharacter (a : Alt k E) (p : ℕ) :
+    K a = weight k p • a ↔ ∀ (v : Fin k → E) (t : ℝ),
+      a (rotateSlots v t) = Complex.exp (t • weight k p) * a v :=
+  eigen_iff_rotationCharacter a (weight k p)
 
 end
 end TruthMines.Core.Geometry.Hodge.TorusHodge

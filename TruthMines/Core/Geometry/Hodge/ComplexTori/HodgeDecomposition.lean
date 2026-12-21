@@ -55,6 +55,16 @@ public def torusPureForms (L : Submodule ℤ E) [DiscreteTopology L] (p : ℕ) :
     change K ((c • a).lift x) = weight k p • (c • a).lift x
     rw [TorusSmoothForm.lift_smul, Pi.smul_apply, map_smul, ha x, smul_comm c (weight k p)]
 
+/-- On an actual smooth form, type `(p,k-p)` is equivalently the usual
+`i(2p-k)` scalar-rotation character on the real tangent cover. -/
+public theorem torusPureForm_iff_rotationCharacter (L : Submodule ℤ E) [DiscreteTopology L]
+    (p : ℕ) (a : TorusSmoothForm L k) :
+    a ∈ torusPureForms L p ↔ ∀ (x : E) (v : Fin k → E) (t : ℝ),
+      a.lift x (rotateSlots v t) = Complex.exp (t • weight k p) * a.lift x v := by
+  change (∀ x, K (a.lift x) = weight k p • a.lift x) ↔ _
+  exact ⟨fun h x => (hodgeWeight_iff_rotationCharacter (a.lift x) p).1 (h x),
+    fun h x => (hodgeWeight_iff_rotationCharacter (a.lift x) p).2 (h x)⟩
+
 /-- The de Rham classes admitting actual closed representatives of pure type. -/
 public def torusPureClasses (L : Submodule ℤ E) [DiscreteTopology L] (p : ℕ) :
     Submodule ℂ (TorusDeRhamCohomology L k) :=
