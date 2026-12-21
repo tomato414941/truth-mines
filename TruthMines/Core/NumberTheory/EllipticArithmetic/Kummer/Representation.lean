@@ -17,10 +17,6 @@ variable {G : Type u} [Group G]
 def repMultiplication (A : Rep ℤ G) (n : ℕ) : A ⟶ A :=
   Rep.ofHom ⟨n • LinearMap.id, fun g => by ext a; simp [map_nsmul]⟩
 
-@[simp]
-theorem repMultiplication_apply (A : Rep ℤ G) (n : ℕ) (a : A) :
-    (repMultiplication A n).hom a = n • a := rfl
-
 abbrev multiplicationKernel (A : Rep ℤ G) (n : ℕ) :=
   LinearMap.ker (repMultiplication A n).hom.toLinearMap
 
