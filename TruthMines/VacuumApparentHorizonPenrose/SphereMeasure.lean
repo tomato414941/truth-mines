@@ -54,13 +54,6 @@ lemma _root_.LipschitzOnWith.euclideanHausdorffMeasure_image_le
           rw [ENNReal.rpow_natCast]
           ring
 
-lemma _root_.LipschitzWith.euclideanHausdorffMeasure_image_le
-    {X Y : Type*} [EMetricSpace X] [MeasurableSpace X] [BorelSpace X]
-    [EMetricSpace Y] [MeasurableSpace Y] [BorelSpace Y]
-    {K : ℝ≥0} {f : X → Y} (h : LipschitzWith K f) (d : ℕ) (s : Set X) :
-    (μHE[d] : Measure Y) (f '' s) ≤ (K : ℝ≥0∞) ^ d * (μHE[d] : Measure X) s :=
-  h.lipschitzOnWith.euclideanHausdorffMeasure_image_le d
-
 lemma norm_sq_vec2 (u : Vec2) :
     ‖u‖ ^ 2 = (u 0) ^ 2 + (u 1) ^ 2 := by
   rw [EuclideanSpace.norm_sq_eq]

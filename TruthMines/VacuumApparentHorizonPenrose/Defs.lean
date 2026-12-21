@@ -136,7 +136,9 @@ structure IsCompleteTwoEndedAFVacuumData3
 separates the inner end `0` (`definingFn x < 0` for `0 < ‖x‖ ≤ r_in`) from the chosen exterior
 asymptotically flat end `∞` (`0 < definingFn x` for `r_out ≤ ‖x‖`), oriented by its outward
 `g`-unit normal pointing into the exterior domain `{0 < definingFn x}`. No symmetry, convexity,
-connectedness, or graphicality restriction is imposed on `S`. -/
+connectedness, or graphicality restriction is imposed on `S`. For the broader Mars chosen-end
+convention without the two-end separation requirement, see `SelectedEndRegion` in
+`SelectedEnd.lean` and `WeakOuterDomain` in `TrappedRegion.lean`. -/
 structure BoundingSurfaceP3 where
   definingFn : Vec3 → ℝ
   contDiffOn_definingFn : ContDiffOn ℝ 2 definingFn puncturedSpace3

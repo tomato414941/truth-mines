@@ -657,14 +657,6 @@ def axS (ρ : ℝ) : ℝ := axSCtrl ρ (axB ρ)
 
 @[simp] lemma axR_zero : axR 0 = 3 / 20 := by
   change axState 0 0 = 3 / 20; rw [axState_zero]; rfl
-@[simp] lemma axRp_zero : axRp 0 = 0 := by
-  change axState 0 1 = 0; rw [axState_zero]; rfl
-@[simp] lemma axD_zero : axD 0 = 5 := by
-  change axState 0 2 = 5; rw [axState_zero]; rfl
-@[simp] lemma axQ0_zero : axQ0 0 = 15 := by
-  change axState 0 3 = 15; rw [axState_zero]; rfl
-@[simp] lemma axB_zero : axB 0 = -1 / 2 := by
-  change axState 0 4 = -1 / 2; rw [axState_zero]; rfl
 
 lemma contDiff_axR : ContDiff ℝ (⊤ : ℕ∞) axR := contDiff_axVec5_apply contDiff_axState 0
 lemma contDiff_axRp : ContDiff ℝ (⊤ : ℕ∞) axRp := contDiff_axVec5_apply contDiff_axState 1
