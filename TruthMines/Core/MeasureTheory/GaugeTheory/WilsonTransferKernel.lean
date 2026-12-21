@@ -2,10 +2,10 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.Normed.Operator.Compact.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exponential
 public import Mathlib.MeasureTheory.Function.L2Space
 public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionAction
 import Mathlib.Analysis.Normed.Operator.Mul
-import Mathlib.Analysis.SpecialFunctions.Exponential
 import Mathlib.MeasureTheory.Function.ContinuousMapDense
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.ContinuousMap.StoneWeierstrass
@@ -22,7 +22,7 @@ This is the kinetic step in Lüscher's transfer construction (DESY 76/54,
 Eq. (22)); the physical Gauss projection is in WilsonPhysicalTransfer.
 -/
 
-public section
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -550,7 +550,7 @@ abbrev WilsonLinkL2 (N : ℕ) (E : Type v) [Fintype E] :=
   Lp ℂ 2 (sunProductHaar N E)
 
 /-- The normalized Wilson kinetic energy between consecutive spatial link configurations. -/
-@[expose] def wilsonKernelEnergy {E : Type v} [Fintype E] {N : ℕ} (U V : E → SUN N) : ℝ :=
+def wilsonKernelEnergy {E : Type v} [Fintype E] {N : ℕ} (U V : E → SUN N) : ℝ :=
   ∑ e, (1 - (((U e) * (V e)⁻¹).1.trace).re / N)
 
 private theorem wilson_exponent {E : Type v} [Fintype E] {N : ℕ} (U V : E → SUN N) (β : ℝ) :
@@ -560,14 +560,16 @@ private theorem wilson_exponent {E : Type v} [Fintype E] {N : ℕ} (U V : E → 
     Finset.card_univ, nsmul_eq_mul, mul_one, ← Finset.sum_div]
   ring
 
-/-- The finite transfer with a continuous kernel representative on Haar-L² inputs. -/
-def wilsonTransferContinuous {E : Type v} [Fintype E] {N : ℕ} (β : ℝ)
+/-- The finite transfer with a continuous kernel representative on Haar-L² inputs.
+The regularizing series is internal; the public integral equation below
+characterizes the operator at nonnegative coupling. -/
+@[no_expose] def wilsonTransferContinuous {E : Type v} [Fintype E] {N : ℕ} (β : ℝ)
     (M : C(E → SUN N, ℂ)) : WilsonLinkL2 N E →L[ℂ] C(E → SUN N, ℂ) :=
   (Real.exp (-β * (Fintype.card E : ℝ)) : ℂ) •
     regularizingOperator (sunProductHaar N E) (@sunEntry E N) M (β / N)
 
 /-- The normalized Wilson kernel as a bounded operator on product Haar L². -/
-@[expose] def wilsonTransferL2 {E : Type v} [Fintype E] {N : ℕ} (β : ℝ)
+def wilsonTransferL2 {E : Type v} [Fintype E] {N : ℕ} (β : ℝ)
     (M : C(E → SUN N, ℂ)) : WilsonLinkL2 N E →L[ℂ] WilsonLinkL2 N E :=
   (ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N E) ℂ).comp (wilsonTransferContinuous β M)
 

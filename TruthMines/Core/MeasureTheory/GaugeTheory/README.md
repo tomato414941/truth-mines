@@ -53,5 +53,8 @@ and positivity of the actual Wilson link kernel on finite product Haar L².
 to the gauge-invariant Hilbert subspace on a finite spatial torus. The
 continuous transfer kernel integrates the original temporal vertex links
 against normalized Haar, and the operator is strictly positive at positive
-coupling for `N ≥ 1`. This is finite volume; it gives neither a periodic
-trace identity nor a continuum mass-gap bound.
+coupling for `N ≥ 1`. Public pointwise equations expose the actual spatial
+and temporal actions, the Haar-L² pullback, and the Gauss projection.
+A gauge-invariant continuous function represents a physical vector.
+This finite-volume statement gives neither a periodic trace identity nor
+a continuum mass-gap bound.

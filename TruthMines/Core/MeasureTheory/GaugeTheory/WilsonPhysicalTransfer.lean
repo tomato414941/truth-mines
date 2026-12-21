@@ -20,7 +20,7 @@ temporal vertex links (Lüscher, Les Houches, Eqs. (2.7)–(2.12)).
 No assertion about a periodic Hilbert trace or a uniform gap is made.
 -/
 
-public section
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -49,11 +49,11 @@ instance instNeZeroSliceLengths (S : Fin 3 → ℕ) [∀ j, NeZero (S j)] (i : F
     infer_instance
 
 /-- Embed a spatial link field into the original four-dimensional one-time geometry. -/
-@[expose] def sliceLift {S : Fin 3 → ℕ} {N : ℕ} (V : SliceSpace S N) :
+def sliceLift {S : Fin 3 → ℕ} {N : ℕ} (V : SliceSpace S N) :
     GaugeConfig N (sliceLengths S) :=
   fun e => if h : e.2 ≠ 0 then V ⟨e, h⟩ else 1
 
-private theorem continuous_sliceLift {S : Fin 3 → ℕ} {N : ℕ} :
+theorem continuous_sliceLift {S : Fin 3 → ℕ} {N : ℕ} :
     Continuous (sliceLift (S := S) (N := N)) := by
   refine continuous_pi fun e => ?_
   by_cases h : e.2 ≠ 0
@@ -63,12 +63,12 @@ private theorem continuous_sliceLift {S : Fin 3 → ℕ} {N : ℕ} :
     exact continuous_const
 
 /-- Restrict the existing plaquette action to spatial plaquettes. -/
-@[expose] def spatialActionOnSlice {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
+def spatialActionOnSlice {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
     (β : ℝ) (V : GaugeConfig N (sliceLengths S)) : ℝ :=
   β * ∑ p : {p : Plaquette4D (sliceLengths S) // p.1.2.1 ≠ 0},
     (1 - (plaquetteHolonomy V p.1).1.trace.re / (N : ℝ))
 
-private theorem continuous_spatialActionOnSlice {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
+theorem continuous_spatialActionOnSlice {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
     (β : ℝ) : Continuous (spatialActionOnSlice (S := S) (N := N) β) := by
   unfold spatialActionOnSlice
   refine continuous_const.mul (continuous_finsetSum _ fun p _ => continuous_const.sub ?_)
@@ -97,6 +97,11 @@ def sliceGauge {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
     (g : Site4D (sliceLengths S) → SUN N) (V : SliceSpace S N) : SliceSpace S N :=
   fun e => gaugeTransform g (sliceLift V) e.1
 
+theorem sliceGauge_apply {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
+    (g : Site4D (sliceLengths S) → SUN N) (V : SliceSpace S N) (e : SliceLink S) :
+    sliceGauge g V e = g e.1.1 * V e * (g (shiftSite e.1.1 e.1.2))⁻¹ := by
+  simp only [sliceGauge, gaugeTransform, sliceLift, dite_eq_left e.2]
+
 private theorem spatialActionOnSlice_sliceGauge {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
     (β : ℝ) (g : Site4D (sliceLengths S) → SUN N) (V : SliceSpace S N) :
     spatialActionOnSlice β (sliceLift (sliceGauge g V)) = spatialActionOnSlice β (sliceLift V) := by
@@ -114,11 +119,17 @@ def sliceWeight {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ} (β : ℝ) :
     Complex.continuous_ofReal.comp (Real.continuous_exp.comp
       (((continuous_spatialActionOnSlice β).comp continuous_sliceLift).div_const 2).neg)⟩
 
+theorem sliceWeight_apply {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ} (β : ℝ)
+    (V : SliceSpace S N) :
+    sliceWeight β V = (Real.exp (-(spatialActionOnSlice β (sliceLift V) / 2)) : ℂ) :=
+  rfl
+
 theorem sliceWeight_nonzero {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ} (β : ℝ)
     (U : SliceSpace S N) : sliceWeight β U ≠ 0 :=
   Complex.ofReal_ne_zero.mpr (Real.exp_pos _).ne'
 
-private def temporalEnergyWithLinks {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
+/-- The normalized temporal plaquette energy with the original temporal links. -/
+def temporalEnergyWithLinks {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
     (U V : SliceSpace S N) (W : Site4D (sliceLengths S) → SUN N) : ℝ :=
   ∑ e : SliceLink S, (1 -
     ((W e.1.1 * V e * (W (shiftSite e.1.1 e.1.2))⁻¹ * (U e)⁻¹).1.trace).re / (N : ℝ))
@@ -139,6 +150,22 @@ def slabWilsonWeight {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ} (β : �
     (U V : SliceSpace S N) (W : Site4D (sliceLengths S) → SUN N) : ℝ :=
   Real.exp (-(β * temporalEnergyWithLinks U V W +
     spatialActionOnSlice β (sliceLift U) / 2 + spatialActionOnSlice β (sliceLift V) / 2))
+
+/-- The slab action in the original Wilson plaquette and half-action conventions. -/
+theorem slabWilsonWeight_formula {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ} (β : ℝ)
+    (V V' : SliceSpace S N) (W : Site4D (sliceLengths S) → SUN N) :
+    slabWilsonWeight β V V' W = Real.exp (-(β *
+      (∑ q : SliceLink S,
+        (1 - ((W q.1.1 * V' q * (W (shiftSite q.1.1 q.1.2))⁻¹ *
+            (V q)⁻¹).1.trace).re / (N : ℝ))) +
+      spatialActionOnSlice β (sliceLift V) / 2 +
+      spatialActionOnSlice β (sliceLift V') / 2)) := by
+  rw [slabWilsonWeight, temporalEnergyWithLinks]
+
+theorem slabWilsonWeight_pos {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ} (β : ℝ)
+    (V V' : SliceSpace S N) (W : Site4D (sliceLengths S) → SUN N) :
+    0 < slabWilsonWeight β V V' W :=
+  Real.exp_pos _
 
 private theorem scalarWilsonKernel_eq_slab {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
     (β : ℝ) (U V : SliceSpace S N) (W : Site4D (sliceLengths S) → SUN N) :
@@ -196,7 +223,7 @@ abbrev vertexHaar (S : Fin 3 → ℕ) (N : ℕ) [∀ j, NeZero (S j)] :
     Measure (SliceGaugeGroup (S := S) (N := N)) :=
   Measure.pi (fun _ : Site4D (sliceLengths S) => sunHaar N)
 
-private theorem measurePreserving_sliceGauge (g : SliceGaugeGroup (S := S) (N := N)) :
+theorem measurePreserving_sliceGauge (g : SliceGaugeGroup (S := S) (N := N)) :
     MeasurePreserving (sliceGauge g) (sunProductHaar N (SliceLink S))
       (sunProductHaar N (SliceLink S)) := by
   have h := measurePreserving_leftRightMulPiEquiv
@@ -212,7 +239,7 @@ private theorem sliceGauge_mul (g h : SliceGaugeGroup (S := S) (N := N)) (V : Sl
   simp only [sliceGauge, gaugeTransform, sliceLift, dite_eq_left e.2, Pi.mul_apply, mul_inv_rev]
   group
 
-private theorem continuous_sliceGauge_pair :
+theorem continuous_sliceGauge_pair :
     Continuous (fun z : SliceGaugeGroup (S := S) (N := N) × SliceSpace S N =>
       sliceGauge z.1 z.2) := by
   refine continuous_pi fun e => ?_
@@ -225,11 +252,22 @@ def gaugePullLp (g : SliceGaugeGroup (S := S) (N := N)) :
     WilsonLinkL2 N (SliceLink S) →ₗᵢ[ℂ] WilsonLinkL2 N (SliceLink S) :=
   Lp.compMeasurePreservingₗᵢ ℂ (sliceGauge g) (measurePreserving_sliceGauge g)
 
-private def gaugePullContinuous
+theorem gaugePullLp_apply_ae (g : SliceGaugeGroup (S := S) (N := N))
+    (f : WilsonLinkL2 N (SliceLink S)) :
+    (gaugePullLp g f : SliceSpace S N → ℂ) =ᵐ[sunProductHaar N (SliceLink S)]
+      ⇑f ∘ sliceGauge g :=
+  Lp.coeFn_compMeasurePreserving f (measurePreserving_sliceGauge g)
+
+def gaugePullContinuous
     (g : SliceGaugeGroup (S := S) (N := N)) (f : C(SliceSpace S N, ℂ)) :
     C(SliceSpace S N, ℂ) :=
   f.comp ⟨sliceGauge g, (continuous_sliceGauge_pair (S := S) (N := N)).comp
     (continuous_const.prodMk continuous_id)⟩
+
+theorem gaugePullContinuous_apply (g : SliceGaugeGroup (S := S) (N := N))
+    (f : C(SliceSpace S N, ℂ)) (U : SliceSpace S N) :
+    gaugePullContinuous g f U = f (sliceGauge g U) :=
+  rfl
 
 private theorem continuous_gaugePullContinuous (f : C(SliceSpace S N, ℂ)) :
     Continuous (fun g => gaugePullContinuous g f) := by
@@ -240,7 +278,7 @@ abbrev sliceToLp :
     C(SliceSpace S N, ℂ) →L[ℂ] WilsonLinkL2 N (SliceLink S) :=
   ContinuousMap.toLp (2 : ℝ≥0∞) (sunProductHaar N (SliceLink S)) ℂ
 
-private theorem gaugePullLp_toLp (g : SliceGaugeGroup (S := S) (N := N))
+theorem gaugePullLp_toLp (g : SliceGaugeGroup (S := S) (N := N))
     (f : C(SliceSpace S N, ℂ)) :
     gaugePullLp g (sliceToLp f) = sliceToLp (gaugePullContinuous g f) := by
   let μ := sunProductHaar N (SliceLink S)
@@ -263,6 +301,15 @@ theorem mem_gaugeFixed {f : WilsonLinkL2 N (SliceLink S)} :
     change gaugePullLp g f - f = 0 ↔ _
     exact sub_eq_zero
 
+/-- Invariant continuous observables represent actual vectors of the Gauss-fixed space. -/
+theorem sliceToLp_mem_gaugeFixed_of_invariant (f : C(SliceSpace S N, ℂ))
+    (hf : ∀ g U, f (sliceGauge g U) = f U) :
+    sliceToLp f ∈ gaugeFixed (S := S) (N := N) := by
+  refine mem_gaugeFixed.2 fun g => ?_
+  rw [gaugePullLp_toLp]
+  exact congrArg (sliceToLp (S := S) (N := N))
+    (ContinuousMap.ext fun U => (gaugePullContinuous_apply g f U).trans (hf g U))
+
 theorem isClosed_gaugeFixed :
     IsClosed (gaugeFixed (S := S) (N := N) : Set (WilsonLinkL2 N (SliceLink S))) := by
   rw [gaugeFixed, Submodule.coe_iInf]
@@ -276,6 +323,14 @@ instance instCompleteSpaceGaugeFixed : CompleteSpace (gaugeFixed (S := S) (N := 
 def gaussProjection :
     WilsonLinkL2 N (SliceLink S) →L[ℂ] WilsonLinkL2 N (SliceLink S) :=
   (gaugeFixed (S := S) (N := N)).starProjection
+
+theorem gaussProjection_eq_starProjection :
+    gaussProjection (S := S) (N := N) = (gaugeFixed (S := S) (N := N)).starProjection :=
+  rfl
+
+theorem gaussProjection_mem_gaugeFixed (f : WilsonLinkL2 N (SliceLink S)) :
+    gaussProjection f ∈ gaugeFixed (S := S) (N := N) :=
+  ((gaugeFixed (S := S) (N := N)).orthogonalProjectionOnto f).2
 
 def gaussContinuous (f : C(SliceSpace S N, ℂ)) : C(SliceSpace S N, ℂ) :=
   ∫ g : SliceGaugeGroup (S := S) (N := N), gaugePullContinuous g f ∂(vertexHaar S N)
