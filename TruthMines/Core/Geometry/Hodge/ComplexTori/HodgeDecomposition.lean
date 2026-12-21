@@ -323,8 +323,8 @@ omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem conjCohom_mkQ (a : torusClosedForms L k) :
     torusConjCohom L ((torusExactForms L k).mkQ a) = (torusExactForms L k).mkQ (conjClosed L a) := rfl
 
-/-- On cohomology, conjugating twice is the identity. -/
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+/-- On cohomology, conjugating twice is the identity. -/
 public theorem torusConjCohom_involutive (q : TorusDeRhamCohomology L k) :
     torusConjCohom L (torusConjCohom L q) = q := by
   obtain ⟨a, rfl⟩ := (torusExactForms L k).mkQ_surjective q
