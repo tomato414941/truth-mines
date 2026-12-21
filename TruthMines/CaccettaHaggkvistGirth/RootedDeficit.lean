@@ -966,6 +966,47 @@ theorem common_children_cover_deficit {D : Digraph V} [DecidableRel D.Adj] (w : 
   change mass w (S \ P) + 4 * s + mass w (L 2) + mass w (L 3) ≤ mass w U
   omega
 
+/-- Sharp arbitrary-root common-child budget for any number of internally
+disjoint rows. The excess e of the root weight is paid only once; the
+unpacketed weight and both higher missing-input levels are retained. -/
+theorem packed_common_children_arbitrary_root {D : Digraph V} [DecidableRel D.Adj] (w : V → ℕ)
+    {a : V} {d s e k : ℕ} (f : Fin (k + 1) → V) (ha : ∀ i, D.Adj a (f i))
+    (hna : ∀ i, ¬ D.Adj (f i) a) (hmin : ∀ i, d ≤ mass w (D.outNeighbors (f i)))
+    (hroot : mass w (D.outNeighbors a) = d + e) (hdef : mass w (D.strictSecondOut a) + s = d)
+    (hpair : ∀ i j, i ≠ j → Disjoint (D.outNeighbors (f i) ∩ D.outNeighbors a)
+      (D.outNeighbors (f j) ∩ D.outNeighbors a)) :
+    let A := D.strictSecondOut a
+    let P := Finset.univ.biUnion (fun i => D.outNeighbors (f i) ∩ D.outNeighbors a)
+    let U := A.filter (fun c => D.missedParentCount f c = 0)
+    mass w (D.outNeighbors a \ P) + k * s +
+        mass w (A.filter (fun c => 2 ≤ D.missedParentCount f c)) +
+        mass w (A.filter (fun c => 3 ≤ D.missedParentCount f c)) ≤ mass w U + e := by
+  classical
+  let S := D.outNeighbors a
+  let A := D.strictSecondOut a
+  let P := Finset.univ.biUnion (fun i => D.outNeighbors (f i) ∩ S)
+  let U := A.filter (fun c => D.missedParentCount f c = 0)
+  let L := fun k => A.filter (fun c => k ≤ D.missedParentCount f c)
+  let b := ∑ i : Fin (k + 1), mass w (A \ D.outNeighbors (f i))
+  have hbudget := packed_missing_weight_budget w f ha hna hmin hdef.le hpair
+  change mass w (S \ P) + b + Fintype.card (Fin (k + 1)) * s ≤ mass w S at hbudget
+  rw [Fintype.card_fin, Nat.add_mul, Nat.one_mul] at hbudget
+  have hlevels : mass w (L 1) + mass w (L 2) + mass w (L 3) ≤ b :=
+    three_missing_levels_le D f w A
+  have he : A \ U = L 1 := by
+    ext c
+    simp only [U, L, Finset.mem_sdiff, Finset.mem_filter]
+    by_cases ha' : c ∈ A <;> simp [ha'] <;> omega
+  have hi : A ∩ U = U := by
+    ext c
+    simp [U]
+  have hsplit := mass_split w A U
+  rw [he, hi] at hsplit
+  change mass w S = d + e at hroot
+  change mass w A + s = d at hdef
+  change mass w (S \ P) + k * s + mass w (L 2) + mass w (L 3) ≤ mass w U + e
+  omega
+
 /-- The independent two-step chord of an induced pentagon, at any rotation. -/
 private theorem PentagonIn.neutral_gap {D : Digraph V} {T : Finset V}
     (F : D.PentagonIn T) (hfree : ¬ D.HasCycleAtMost 4) (k : Fin 5) :

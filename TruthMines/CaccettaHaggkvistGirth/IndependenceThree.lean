@@ -518,6 +518,81 @@ theorem exists_absorbing_pair_at_deficient_root (hf : ¬ D.HasCycleAtMost 4)
     (mem_outNeighbors.mp hz) h01 h0z h1z
   exact (hdom w hw).elim h₀ h₁
 
+/-- Extending the arc set never creates an independent four-set. -/
+theorem noIndependentFour_of_arc_extension {D E : Digraph V}
+    (he : ∀ x y, D.Adj x y → E.Adj x y) (hi : D.noIndependentFour) : E.noIndependentFour := by
+  have hdown {x y : V} (h : E.nonAdjacentPair x y) : D.nonAdjacentPair x y :=
+    ⟨h.1,fun j => h.2.1 (he _ _ j),fun j => h.2.2 (he _ _ j)⟩
+  intro i j k l hij hik hil hjk hjl hkl
+  exact hi i j k l (hdown hij) (hdown hik) (hdown hil) (hdown hjk) (hdown hjl) (hdown hkl)
+
+/-- Extending the arc set preserves a minimum-outdegree lower bound. -/
+theorem minOutDegree_of_arc_extension {D E : Digraph V} [DecidableRel D.Adj]
+    [DecidableRel E.Adj] (he : ∀ x y, D.Adj x y → E.Adj x y) {d : ℕ}
+    (hm : D.HasMinOutDegree d) : E.HasMinOutDegree d := by
+  intro x
+  refine (hm x).trans (Finset.card_le_card ?_)
+  intro y hy
+  exact mem_outNeighbors.mpr (he x y (mem_outNeighbors.mp hy))
+
+/-- Any putative counterexample, with no saturation or rooted assumptions,
+extends on the original vertex set to one with a maximal independent pair
+absorbing an entire out-neighborhood by paths of length at most two
+whose internal vertices also lie in that out-neighborhood. -/
+theorem counterexample_has_saturated_absorbing_pair [Nonempty V] (hf : ¬ D.HasCycleAtMost 4)
+    (hi : D.noIndependentFour) {d : ℕ} (hd : 0 < d) (hm : D.HasMinOutDegree d)
+    (hn : Fintype.card V ≤ 4*d) :
+    ∃ E : Digraph V, (∀ x y, D.Adj x y → E.Adj x y) ∧ ¬ E.HasCycleAtMost 4 ∧
+      E.fourSaturated ∧ ∃ a q₀ q₁, E.Adj a q₀ ∧ E.Adj a q₁ ∧ E.nonAdjacentPair q₀ q₁ ∧
+        (∀ x, E.Adj a x → ∃ q, (q = q₀ ∨ q = q₁) ∧ (x = q ∨ E.Adj x q ∨
+          ∃ u, E.Adj a u ∧ E.Adj x u ∧ E.Adj u q)) ∧
+        (∀ z, E.Adj a z → E.nonAdjacentPair q₀ z → ¬ E.nonAdjacentPair q₁ z) := by
+  classical
+  obtain ⟨E,he,hf',hs⟩ := exists_four_saturation D hf
+  have hi' := noIndependentFour_of_arc_extension he hi
+  have hm' := minOutDegree_of_arc_extension he hm
+  obtain ⟨a,ha⟩ := exists_deficient_two_layer_root hf' hn
+  obtain ⟨q₀,h₀,q₁,h₁,h01,hdom,hmax⟩ :=
+    exists_absorbing_pair_at_deficient_root hf' hs hi' hd hm' ha
+  refine ⟨E,he,hf',hs,a,q₀,q₁,mem_outNeighbors.mp h₀,mem_outNeighbors.mp h₁,h01,?_,?_⟩
+  · intro x hx
+    have htrans {q : V} (h : E.reachesWithinTwoOn (E.outNeighbors a) x q) :
+        x = q ∨ E.Adj x q ∨ ∃ u, E.Adj a u ∧ E.Adj x u ∧ E.Adj u q := by
+      rcases h with h | h | ⟨u,hu,hxu,huq⟩
+      · exact Or.inl h
+      · exact Or.inr (Or.inl h)
+      · exact Or.inr (Or.inr ⟨u,mem_outNeighbors.mp hu,hxu,huq⟩)
+    rcases hdom x (mem_outNeighbors.mpr hx) with h | h
+    · exact ⟨q₀,Or.inl rfl,htrans h⟩
+    · exact ⟨q₁,Or.inr rfl,htrans h⟩
+  · exact fun z hz => hmax z (mem_outNeighbors.mpr hz)
+
+/-- Opposite successor packets of an internally two-absorbing pair are
+disjoint and anticomplete, with no condition on vertices outside S. -/
+theorem absorbing_pair_packets_neutral (hf : ¬ D.HasCycleAtMost 4) {S : Finset V}
+    {q₀ q₁ x y : V} (hdom : ∀ v ∈ S, D.reachesWithinTwoOn S v q₀ ∨ D.reachesWithinTwoOn S v q₁)
+    (hx : x ∈ S) (hy : y ∈ S) (h0x : D.Adj q₀ x) (h1y : D.Adj q₁ y) :
+    D.nonAdjacentPair x y := by
+  have hno {v : V} (hv : v ∈ S) (h0 : D.reachesInTwo q₀ v) (h1 : D.reachesInTwo q₁ v) :
+      False := (hdom v hv).elim (not_absorbed_back hf h0) (not_absorbed_back hf h1)
+  refine ⟨?_,?_,?_⟩
+  · intro h
+    subst y
+    exact hno hx (Or.inl h0x) (Or.inl h1y)
+  · intro h
+    exact hno hy (Or.inr ⟨x,h0x,h⟩) (Or.inl h1y)
+  · intro h
+    exact hno hx (Or.inl h0x) (Or.inr ⟨y,h1y,h⟩)
+
+/-- At a maximal independent pair every residual vertex, outside the two
+anchors and their two successor packets, sends to an anchor. -/
+theorem residual_sends_to_absorbing_pair {S : Finset V} {q₀ q₁ x : V}
+    (hmax : ∀ z ∈ S, D.nonAdjacentPair q₀ z → ¬ D.nonAdjacentPair q₁ z) (hx : x ∈ S)
+    (hn₀ : q₀ ≠ x) (hn₁ : q₁ ≠ x) (h0x : ¬ D.Adj q₀ x) (h1x : ¬ D.Adj q₁ x) :
+    D.Adj x q₀ ∨ D.Adj x q₁ := by
+  by_contra! h
+  exact hmax x hx ⟨hn₀,h0x,h.1⟩ ⟨hn₁,h1x,h.2⟩
+
 end Digraph
 
 /-- **Unproved draft target.** A finite nonempty digraph with independence
@@ -529,4 +604,3 @@ def FourStepIndependenceThree : Prop :=
     D.noIndependentFour → D.HasMinOutDegree d → 4*d < Fintype.card V
 
 end TruthMines.CaccettaHaggkvistGirth
-
