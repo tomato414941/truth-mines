@@ -4,7 +4,6 @@ public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Pi
 
@@ -65,20 +64,14 @@ def Mixed (n h s r : ℕ) (E : Point n → Prop) : Prop :=
 def Covers (n h s r w : ℕ) (E : Fin w → Point n → Prop) : Prop :=
   (∀ i, Mixed n h s r (E i)) ∧ ∀ x : Point n, (∃ i, E i x) ↔ n ≤ 2*x.card
 
-/-- Number of bits of decay needed before extracting the first coefficient. -/
-def loss (b : ℕ) : ℕ := 32768*b
-
-def scale (b : ℕ) : ℕ := 32*loss b
+/-- One unit of exponential decay after r binary differences.
+This equals 1638400 times the square of 2^r times d. -/
+def block (r d : ℕ) : ℕ := 1638400 * (2^r*d)^2
 
 /-- Explicit size and degree regime. -/
-structure Regime (n r d b J : ℕ) : Prop where
-  hr : 1 ≤ r
+structure Regime (n r d b : ℕ) : Prop where
   hd : 1 ≤ d
-  hb : 1 ≤ b
-  hj : 2 ≤ J
-  sep : 2^28 * ((2:ℝ)^r * d)^2 * Real.log (2*J) ≤ (J:ℝ)^2
-  lower : J^4 * scale b ≤ n
-  upper : n ≤ 2*J^4 * scale b
+  room : (2*b+5) * (2 * block r d) ≤ n
 
 
 end TruthMines.MixedCut
