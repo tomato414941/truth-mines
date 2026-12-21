@@ -173,6 +173,12 @@ sum across those blocks using the established coprime product law.
 The modular-form version is [Voight, *Quaternion Algebras*,
 Proposition 40.5.10](https://link.springer.com/chapter/10.1007/978-3-030-56694-4_40);
 the relevant modular-symbol operators and local relations are in
-[Stein, §2.4.1](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34).
-This is a classical Foundation result on the existing symbol module,
-not a claim about newforms, ramified operators, or modularity.
+[Stein, §§2.4.1–2.4.2](https://wstein.org/papers/thesis/stein-thesis.pdf#page=34).
+Stein states those relations on a torsion-free quotient. The established
+Core matrix proofs hold before removing torsion, which is why the full
+relation here holds on the integral coinvariants themselves.
+This does not assert ramified relations, a newform theorem, or modularity.
+
+For example, at any level coprime to $6$ the common divisors of $12$ and
+$18$ are $1,2,3,6$, and the formula gives
+$T_{12}T_{18}=T_{216}+2T_{54}+3T_{24}+6T_6$.
