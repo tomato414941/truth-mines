@@ -86,10 +86,10 @@ theorem pauli3_tracelessPart (k : Fin 3) : tracelessPart (pauli3 k) = pauli3 k :
 private theorem normalizedPauli_trace_mul (a b : Fin 4) :
     ((((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.pauliMatrix a) *
       (((Real.sqrt 2 / 2 : ℝ) : ℂ) • Core.pauliMatrix b)).trace = if a = b then 1 else 0 := by
-  set s : ℂ := ((Real.sqrt 2 / 2 : ℝ) : ℂ)
   have hsR : (Real.sqrt 2 / 2) * (Real.sqrt 2 / 2 * 2) = 1 := by
     nlinarith only [sqrt2_sq]
-  have hs : s * (s * 2) = 1 := by exact_mod_cast hsR
+  have hs : ((Real.sqrt 2 / 2 : ℝ) : ℂ) * (((Real.sqrt 2 / 2 : ℝ) : ℂ) * 2) = 1 := by
+    exact_mod_cast hsR
   rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.trace_smul, Matrix.trace_smul,
     Core.pauliMatrix_trace_mul]
   by_cases h : a = b <;> simp [h, smul_eq_mul, hs]
@@ -122,15 +122,15 @@ theorem tracelessPart_eq_sum_pauli3 {X : Matrix (Fin 2) (Fin 2) ℂ} (hX : X.IsH
     apply Complex.ext <;> simp
   have hc0 : (X * pauli3 0).trace.re = Real.sqrt 2 * x := by
     simp only [pauli3_entries, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.of_apply, ↓reduceIte, one_ne_zero]
+      ↓reduceIte, one_ne_zero]
     rw [h01, h10]; simp [Complex.mul_re]; ring
   have hc1 : (X * pauli3 1).trace.re = -Real.sqrt 2 * y := by
     simp only [pauli3_entries, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.of_apply, ↓reduceIte, one_ne_zero]
+      ↓reduceIte, one_ne_zero]
     rw [h01, h10]; simp [Complex.mul_re]; ring
   have hc2 : (X * pauli3 2).trace.re = (Real.sqrt 2 / 2) * (r0 - r1) := by
     simp only [pauli3_entries, Matrix.trace, Matrix.diag, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.of_apply, ↓reduceIte, one_ne_zero]
+      ↓reduceIte, one_ne_zero]
     rw [h00, h11]; simp [Complex.mul_re]; ring
   have htr : X.trace.re = r0 + r1 := by
     simp [Matrix.trace, Fin.sum_univ_two, r0, r1]
@@ -139,7 +139,7 @@ theorem tracelessPart_eq_sum_pauli3 {X : Matrix (Fin 2) (Fin 2) ℂ} (hX : X.IsH
   simp only [tracelessPart, htr, hc0, hc1, hc2, Matrix.sub_apply, Matrix.add_apply,
     Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
   fin_cases i <;> fin_cases j <;>
-    simp only [pauli3_entries, Matrix.of_apply, ↓reduceIte, Fin.zero_eta, Fin.mk_one, one_ne_zero,
+    simp only [pauli3_entries, ↓reduceIte, Fin.zero_eta, Fin.mk_one, one_ne_zero,
       h00, h01, h10, h11] <;>
     (apply Complex.ext <;> simp [Complex.mul_re, Complex.mul_im] <;>
       ring_nf <;> simp only [sqrt2_sq] <;> ring)
@@ -1495,10 +1495,10 @@ theorem bellState_violates_covarianceMatrixCriterion :
     all_goals
       simp only [pauliBasis4, pauli3_entries, d4, Matrix.diagonal_apply, Matrix.trace, Matrix.diag,
         Matrix.mul_apply, Fintype.sum_prod_type, Fin.sum_univ_two, kron_apply, hbell_diag,
-        Matrix.smul_apply, Matrix.one_apply, Matrix.of_apply, smul_eq_mul, ↓reduceIte,
+        Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, ↓reduceIte,
         Fin.zero_eta, Fin.mk_one, Fin.isValue, one_ne_zero, zero_ne_one, and_self,
         and_false, false_and]
-      simp [Complex.mul_re, Complex.mul_im]
+      simp [pauli3_entries, Complex.mul_re, Complex.mul_im]
       try (ring_nf; (try rw [sqrt2_sq]); (try norm_num))
   have hgram4 : C4ᵀ * C4 =
       Matrix.diagonal (fun k : Fin 4 => if k = 0 then (0 : ℝ) else 1 / 4) := by

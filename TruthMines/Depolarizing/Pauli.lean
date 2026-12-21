@@ -59,7 +59,8 @@ variable [DecidableEq ι]
 theorem pauli_mul (P Q : Word ι) (i j : Bits ι) :
     (pauli P * pauli Q) i j =
       ∏ a, ∑ k, letter (P a) (i a) k * letter (Q a) k (j a) := by
-  simp only [pauli, Core.productOperator_mul, Core.productOperator_apply, Matrix.mul_apply]
+  unfold pauli
+  rw [Core.productOperator_mul] <;> rfl
 
 @[simp] theorem pauli_sq (P : Word ι) : pauli P * pauli P = 1 := by
   ext i j

@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Star.BigOperators
-public import Mathlib.Data.Complex.Basic
+public import Mathlib.Basic.Complex.Basic
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Matrix.Trace
 import Mathlib.Tactic.FinCases
@@ -30,7 +30,7 @@ def pauliMatrix (a : Fin 4) : Matrix (Fin 2) (Fin 2) ℂ :=
 
 theorem pauliMatrix_zero : pauliMatrix 0 = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [pauliMatrix, Matrix.one_apply]
+  fin_cases i <;> fin_cases j <;> simp [pauliMatrix]
 
 theorem pauliMatrix_conjTranspose (a : Fin 4) : (pauliMatrix a)ᴴ = pauliMatrix a := by
   ext i j
