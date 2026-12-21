@@ -1,830 +1,47 @@
 module
 
-public import TruthMines.StrongBsdAndTamagawa.Defs
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.AddSubMap
-public import Mathlib.Analysis.Analytic.IsolatedZeros
-public import Mathlib.Analysis.Complex.CauchyIntegral
+public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.FieldTheory.RatFunc.Degree
-public import Mathlib.NumberTheory.LSeries.Convolution
-public import Mathlib.NumberTheory.LSeries.Deriv
-public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import Mathlib.NumberTheory.Padics.PadicIntegers
+public import Mathlib.NumberTheory.Padics.RingHoms
 
 /-!
-# Analytic Continuation Uniqueness, Minimal-Model `L`-Series Invariance, and Period–Regulator Canonicity
+# Characteristic-Free Hasse Bound, Exceptional Supersingular Trace Classification, and Tame Character Self-Inversion
 
-Establishes the analytic and archimedean invariance foundations of
-`TruthMines.StrongBsdAndTamagawa` (`0 sorry`):
+Establishes the genuine elliptic-curve reduction invariants, characteristic-free Hasse inequality
+(including `char = 2, 3`), complete classification of nonzero supersingular Frobenius traces
+`(p, a_p) ∈ {(2, ±2), (3, ±3)}`, self-inversion `η⁻¹ = η` of all characters of the finite torsion
+subgroup `Δ` of `ℤ_p^×` at nonzero supersingular trace, and explicit rational elliptic-curve
+witnesses (`0 sorry`):
 
-* `HasEntireHasseWeilL.unique`: any two entire analytic continuations of `W.LSeries` agreeing on
-  the Hasse half-plane `{s ∈ ℂ | 3 / 2 < s.re}` are identically equal on `ℂ`.
-* `valuation_u_eq_one_and_integral_variableChange_of_isMinimal`: any `VariableChange K` between two
-  `R`-minimal Weierstrass models of a non-singular curve (`W.Δ ≠ 0`) over a discrete valuation ring
-  `R` has unit scaling factor `valuation K (maximalIdeal R) (CK.u : K) = 1` and descends to
-  `CR : VariableChange R`.
-* `localPolynomial_variableChange`, `localEulerFactor_variableChange`, `LFunction_variableChange`,
-  `LSeries_variableChange`, and `HasEntireHasseWeilL_iff_variableChange`: exact invariance of
-  Mathlib's minimal-model Hasse–Weil `L`-series under every `VariableChange`.
-* `realPeriod_pos` and `realPeriod_eq_of_isGlobalMinimalModelFor`: strict positivity of
-  `realPeriod W` (`[W.IsElliptic]`) and independence of `realPeriod W_min` from the choice of
-  global minimal Weierstrass model `W_min` for `W / ℚ`.
-* `rank_and_bsdRegulator_eq_of_isMordellWeilBasisModTorsion`: uniqueness of the Mordell–Weil rank
-  `r` and BSD regulator `bsdRegulator W P` across all `ℤ`-bases of `W(ℚ)` modulo torsion.
-* `adicCompletionResidueFieldEquiv`, `instFiniteResidueFieldAdicCompletionIntegers`,
-  `card_residueField_adicCompletionIntegers_eq_absNorm`, and
-  `northcott_card_residueField_adicCompletionIntegers`: canonically identifies the residue field of
-  `p.adicCompletionIntegers K` with `𝓞 K ⧸ p.asIdeal` and establishes finiteness and the `Northcott`
-  property for the local norm map.
 * `hasse_bound_finiteField`: characteristic-free proof of Hasse's inequality
   `((Nat.card F : ℤ) + 1 - (Nat.card W₀.toAffine.Point : ℤ)) ^ 2 ≤ 4 * (Nat.card F : ℤ)` for every
-  elliptic curve `W₀ : WeierstrassCurve F` over any finite field `F` (including `char F = 2, 3`) via
-  the projective `F[X]` height quadratic form on `W₀(K_W)`.
-* `abs_localPowerSeries_coeff_le`, `abs_LFunction_le_card_divisors_mul_sqrt`,
-  `abscissaOfAbsConv_LFunction_le`, and `analyticOnNhd_LSeries`: proves
-  `|(W.LFunction n : ℝ)| ≤ (n.divisors.card : ℝ) * Real.sqrt n`,
-  `LSeries.abscissaOfAbsConv ((↑) ∘ W.LFunction) ≤ 3 / 2`, and
-  `AnalyticOnNhd ℂ W.LSeries {s : ℂ | (3 : ℝ) / 2 < s.re}` for every `W : WeierstrassCurve ℚ`.
+  elliptic curve `W₀ : WeierstrassCurve F` over any finite field `F` (including `𝔽_2` and `𝔽_3`).
+* `apTrace`, `HasGoodReductionAt`, `HasGoodSupersingularReductionAt`: genuine `p`-adic minimal-model
+  Frobenius trace `a_p(W)` and good supersingular reduction (`p ∣ a_p(W)`) on `W : WeierstrassCurve ℚ`.
+* `apTrace_sq_le_four_mul_prime` and `apTrace_sq_lt_four_mul_prime`: proves `a_p(W)^2 < 4 p` for
+  every rational elliptic curve `W` with good reduction at prime `p` (including `p = 2, 3`).
+* `supersingular_trace_classification` and `nonzero_supersingular_trace_classification`: proves
+  that if `HasGoodSupersingularReductionAt W p` and `apTrace W p ≠ 0`, then
+  `(p = 2 ∧ (apTrace W p = 2 ∨ apTrace W p = -2)) ∨ (p = 3 ∧ (apTrace W p = 3 ∨ apTrace W p = -3))`.
+* `TameDelta` and `tameCharacter_self_inverse_of_nonzero_supersingular_trace`: defines the finite
+  torsion factor `Δ` of `ℤ_p^×` (`(ℤ/4ℤ)^×` at `p = 2`, `(ℤ/pℤ)^×` at odd `p`) and proves that
+  every character `η : TameDelta p →* M` is self-inverse (`η (g⁻¹) = η g` and `(η g)^2 = 1`)
+  whenever `W` has nonzero supersingular trace at `p`.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open Filter Topology Polynomial Matrix WeierstrassCurve WeierstrassCurve.Affine
+open Polynomial Matrix WeierstrassCurve WeierstrassCurve.Affine
 open scoped Classical
-open TruthMines.MultiplicativeBsdRegulator
-open TruthMines.UniversalBsdRegulatorAndPeriods
 
-namespace TruthMines.StrongBsdAndTamagawa
+namespace TruthMines.SprungChromaticConjectures
 
-/-! ## Section 1: Identity-Theorem Uniqueness of Entire Hasse–Weil Analytic Continuations -/
-
-/-- Any two entire analytic continuations `L₁, L₂ : ℂ → ℂ` of `W.LSeries` agreeing with
-`W.LSeries` on `{s ∈ ℂ | 3 / 2 < s.re}` coincide everywhere on `ℂ`. -/
-theorem HasEntireHasseWeilL.unique {W : WeierstrassCurve ℚ} {L₁ L₂ : ℂ → ℂ}
-    (h₁ : HasEntireHasseWeilL W L₁) (h₂ : HasEntireHasseWeilL W L₂) :
-    L₁ = L₂ := by
-  have hev : L₁ =ᶠ[𝓝 (2 : ℂ)] L₂ := by
-    have hopen : IsOpen {s : ℂ | (3 : ℝ) / 2 < s.re} :=
-      isOpen_lt continuous_const Complex.continuous_re
-    have hmem : (2 : ℂ) ∈ {s : ℂ | (3 : ℝ) / 2 < s.re} := by
-      change (3 : ℝ) / 2 < (2 : ℂ).re
-      norm_num
-    filter_upwards [hopen.mem_nhds hmem] with s hs
-    exact (h₁.2 s hs).trans (h₂.2 s hs).symm
-  funext s
-  exact h₁.1.eqOn_of_preconnected_of_eventuallyEq h₂.1 isPreconnected_univ
-    (Set.mem_univ (2 : ℂ)) hev (Set.mem_univ s)
-
-/-! ## Section 2: DVR Minimal-Model Isomorphisms and `VariableChange` Invariance of `W.LSeries` -/
-
-section MinimalDVRInvariance
-
-open IsDiscreteValuationRing IsLocalRing IsDedekindDomain.HeightOneSpectrum
-open WithZero Multiplicative
-
-variable (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-  {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
-
-/-- Any `CK : VariableChange K` carrying an `R`-minimal Weierstrass equation `W` (`W.Δ ≠ 0`) to
-another `R`-minimal Weierstrass equation `W' = CK • W` has unit scaling factor
-`valuation K (maximalIdeal R) (CK.u : K) = 1` and lifts to an integral variable change
-`CR : VariableChange R` with `CR.baseChange K = CK`. -/
-theorem valuation_u_eq_one_and_integral_variableChange_of_isMinimal
-    {W W' : WeierstrassCurve K} (hΔ : W.Δ ≠ 0)
-    [hW : WeierstrassCurve.IsMinimal R W] [hW' : WeierstrassCurve.IsMinimal R W']
-    {CK : VariableChange K} (hCK : CK • W = W') :
-    valuation K (IsDiscreteValuationRing.maximalIdeal R) (CK.u : K) = 1 ∧
-      ∃ CR : VariableChange R, CR.baseChange K = CK := by
-  let v := valuation K (IsDiscreteValuationRing.maximalIdeal R)
-  have hIntW : WeierstrassCurve.IsIntegral R W := inferInstance
-  have hIntW' : WeierstrassCurve.IsIntegral R W' := inferInstance
-  have hle1 : valuation_Δ_aux R (CK • W) ≤ valuation_Δ_aux R ((1 : VariableChange K) • W) := by
-    have hIntCK : WeierstrassCurve.IsIntegral R (CK • W) := hCK.symm ▸ hIntW'
-    by_contra hnot
-    have hlt : valuation_Δ_aux R ((1 : VariableChange K) • W) < valuation_Δ_aux R (CK • W) :=
-      lt_of_not_ge hnot
-    exact hlt.ne (le_antisymm hlt.le (hW.val_Δ_maximal.2 hIntCK hlt.le))
-  have hCK_inv : CK⁻¹ • W' = W := by rw [← hCK, inv_smul_smul]
-  have hle2 : valuation_Δ_aux R (CK⁻¹ • W') ≤ valuation_Δ_aux R ((1 : VariableChange K) • W') := by
-    have hIntInv : WeierstrassCurve.IsIntegral R (CK⁻¹ • W') := hCK_inv.symm ▸ hIntW
-    by_contra hnot
-    have hlt : valuation_Δ_aux R ((1 : VariableChange K) • W') < valuation_Δ_aux R (CK⁻¹ • W') :=
-      lt_of_not_ge hnot
-    exact hlt.ne (le_antisymm hlt.le (hW'.val_Δ_maximal.2 hIntInv hlt.le))
-  rw [one_smul, hCK] at hle1
-  rw [one_smul, hCK_inv] at hle2
-  have hval_aux_eq : valuation_Δ_aux R W' = valuation_Δ_aux R W := le_antisymm hle1 hle2
-  have hval_Δ_eq : v W'.Δ = v W.Δ := by
-    have h1 := congrArg Subtype.val hval_aux_eq
-    rwa [valuation_Δ_aux_eq_of_isIntegral R W', valuation_Δ_aux_eq_of_isIntegral R W] at h1
-  have hval_Δ_ne0 : v W.Δ ≠ 0 := (Valuation.ne_zero_iff _).mpr hΔ
-  have hval_u12 : (v (CK.u : K))⁻¹ ^ 12 = 1 := by
-    have hΔ_rel : W'.Δ = (↑CK.u⁻¹ : K) ^ 12 * W.Δ := by
-      rw [← hCK, variableChange_Δ]
-    rw [hΔ_rel, Valuation.map_mul, Valuation.map_pow, Units.val_inv_eq_inv_val, map_inv₀] at hval_Δ_eq
-    exact mul_right_cancel₀ hval_Δ_ne0 (hval_Δ_eq.trans (one_mul _).symm)
-  have hval_u_ne0 : v (CK.u : K) ≠ 0 := (Valuation.ne_zero_iff _).mpr CK.u.ne_zero
-  have hval_u_eq1 : v (CK.u : K) = 1 := by
-    rcases lt_trichotomy (v (CK.u : K)) 1 with hlt | heq | hgt
-    · have hgt_inv : (1 : ℤᵐ⁰) < (v (CK.u : K))⁻¹ :=
-        one_lt_inv_iff₀.mpr ⟨zero_lt_iff.mpr hval_u_ne0, hlt⟩
-      exact absurd hval_u12 (one_lt_pow' hgt_inv (by decide : 12 ≠ 0)).ne'
-    · exact heq
-    · have hlt_inv : (v (CK.u : K))⁻¹ < 1 := inv_lt_one_of_one_lt₀ hgt
-      have hpow_lt : (v (CK.u : K))⁻¹ ^ 12 < 1 ^ 12 :=
-        pow_lt_pow_left₀ hlt_inv zero_le (by decide : 12 ≠ 0)
-      rw [one_pow] at hpow_lt
-      exact absurd hval_u12 hpow_lt.ne
-  refine ⟨hval_u_eq1, ?_⟩
-  obtain ⟨u₀, hu₀⟩ := IsDiscreteValuationRing.exists_lift_of_le_one hval_u_eq1.le
-  have hinv1 : v (↑CK.u⁻¹ : K) ≤ 1 := by
-    rw [Units.val_inv_eq_inv_val, map_inv₀, hval_u_eq1, inv_one]
-  obtain ⟨v₀, hv₀⟩ := IsDiscreteValuationRing.exists_lift_of_le_one hinv1
-  have huv : u₀ * v₀ = 1 := by
-    apply IsFractionRing.injective R K
-    rw [map_mul, map_one, hu₀, hv₀, Units.mul_inv]
-  let u_unit : Rˣ := ⟨u₀, v₀, huv, mul_comm u₀ v₀ ▸ huv⟩
-  exact variableChange_integral_of_u_integral hCK (u := u_unit) hu₀
-
-omit [IsDomain R] [IsDiscreteValuationRing R] in
-/-- Explicit isomorphism between the integral models of two `R`-minimal Weierstrass equations
-linked by `CK • W = W'` (`CK = CR.baseChange K`). -/
-private theorem integralModel_smul_eq_of_baseChange
-    {W W' : WeierstrassCurve K} [WeierstrassCurve.IsIntegral R W]
-    [WeierstrassCurve.IsIntegral R W']
-    {CR : VariableChange R} (hCR : CR.baseChange K • W = W') :
-    CR • W.integralModel R = W'.integralModel R := by
-  have hinj := IsFractionRing.injective R K
-  have heq_map : (CR • W.integralModel R).baseChange K = (W'.integralModel R).baseChange K := by
-    calc (CR • W.integralModel R).baseChange K
-        = (CR.map (algebraMap R K)) • ((W.integralModel R).map (algebraMap R K)) :=
-            (WeierstrassCurve.map_variableChange (W.integralModel R) CR (algebraMap R K)).symm
-      _ = CR.baseChange K • (W.integralModel R).baseChange K := rfl
-      _ = W' := by rw [baseChange_integralModel_eq R W, hCR]
-      _ = (W'.integralModel R).baseChange K := (baseChange_integralModel_eq R W').symm
-  ext <;> apply hinj
-  · exact congrArg WeierstrassCurve.a₁ heq_map
-  · exact congrArg WeierstrassCurve.a₂ heq_map
-  · exact congrArg WeierstrassCurve.a₃ heq_map
-  · exact congrArg WeierstrassCurve.a₄ heq_map
-  · exact congrArg WeierstrassCurve.a₆ heq_map
-
-/-- Under an `R`-integral variable change `CR` (`CR • I = I'`), the split-multiplicative nodal
-tangent quadratic polynomial transforms by `(CR.u⁻¹)⁶` under `X ↦ u⁻¹ X - u⁻¹ s`, preserving
-`Polynomial.Splits` over `ResidueField R`. -/
-private theorem splits_tangentQuad_iff_of_integral_smul
-    {I I' : WeierstrassCurve R} {CR : VariableChange R} (hCR : CR • I = I') :
-    Polynomial.Splits (Polynomial.map (algebraMap R (ResidueField R))
-      (C I.c₄ * X ^ 2 + C (I.a₁ * I.c₄) * X - C (54 * I.b₆ - 3 * I.b₂ * I.b₄ + I.a₂ * I.c₄))) ↔
-    Polynomial.Splits (Polynomial.map (algebraMap R (ResidueField R))
-      (C I'.c₄ * X ^ 2 + C (I'.a₁ * I'.c₄) * X -
-        C (54 * I'.b₆ - 3 * I'.b₂ * I'.b₄ + I'.a₂ * I'.c₄))) := by
-  let Q₁ : R[X] :=
-    C I.c₄ * X ^ 2 + C (I.a₁ * I.c₄) * X - C (54 * I.b₆ - 3 * I.b₂ * I.b₄ + I.a₂ * I.c₄)
-  let Q₂ : R[X] :=
-    C I'.c₄ * X ^ 2 + C (I'.a₁ * I'.c₄) * X - C (54 * I'.b₆ - 3 * I'.b₂ * I'.b₄ + I'.a₂ * I'.c₄)
-  let L₁_R : R[X] := C (↑CR.u⁻¹ : R) * X - C ((↑CR.u⁻¹ : R) * CR.s)
-  let L₂_R : R[X] := C (CR.u : R) * X + C CR.s
-  have hrel_R : Q₂.comp L₁_R = C ((↑CR.u⁻¹ : R) ^ 6) * Q₁ := by
-    subst hCR
-    dsimp [Q₁, Q₂, L₁_R]
-    simp only [Polynomial.sub_comp, Polynomial.add_comp, Polynomial.mul_comp,
-      Polynomial.C_comp, Polynomial.X_comp, Polynomial.pow_comp]
-    simp only [WeierstrassCurve.c₄, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆,
-      variableChange_a₁, variableChange_a₂, variableChange_a₃, variableChange_a₄, variableChange_a₆]
-    simp only [map_sub, map_add, map_mul, map_pow, map_ofNat]
-    ring
-  have hL_inv_R : L₁_R.comp L₂_R = X := by
-    dsimp [L₁_R, L₂_R]
-    simp only [Polynomial.sub_comp, Polynomial.mul_comp, Polynomial.C_comp, Polynomial.X_comp]
-    rw [mul_add, ← mul_assoc, ← C_mul, Units.inv_mul, C_1, one_mul, ← C_mul, add_sub_cancel_right]
-  have hQ₂_R : Q₂ = C ((↑CR.u⁻¹ : R) ^ 6) * (Q₁.comp L₂_R) := by
-    have h : (Q₂.comp L₁_R).comp L₂_R = (C ((↑CR.u⁻¹ : R) ^ 6) * Q₁).comp L₂_R :=
-      congrArg (fun P : R[X] ↦ P.comp L₂_R) hrel_R
-    rw [Polynomial.comp_assoc, hL_inv_R, Polynomial.comp_X, Polynomial.mul_comp, C_comp] at h
-    exact h
-  have hQ₁_R : Q₁ = C ((CR.u : R) ^ 6) * (Q₂.comp L₁_R) := by
-    rw [hrel_R, ← mul_assoc, ← C_mul, ← mul_pow, Units.mul_inv, one_pow, C_1, one_mul]
-  let φ : R →+* ResidueField R := algebraMap R (ResidueField R)
-  have hdeg_lin : ∀ a b : ResidueField R, (C a * X + C b).degree ≤ 1 := fun a b ↦
-    (Polynomial.degree_add_le _ _).trans <| max_le
-      ((Polynomial.degree_mul_le _ _).trans <| by
-        simpa using add_le_add (Polynomial.degree_C_le (a := a))
-          (Polynomial.degree_X_le (R := ResidueField R)))
-      ((Polynomial.degree_C_le (a := b)).trans zero_le_one)
-  have hL₁_deg : (L₁_R.map φ).degree ≤ 1 := by
-    dsimp [L₁_R]
-    simp only [Polynomial.map_sub, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X]
-    rw [sub_eq_add_neg, ← C_neg]
-    exact hdeg_lin _ _
-  have hL₂_deg : (L₂_R.map φ).degree ≤ 1 := by
-    dsimp [L₂_R]
-    simp only [Polynomial.map_add, Polynomial.map_mul, Polynomial.map_C, Polynomial.map_X]
-    exact hdeg_lin _ _
-  change (Q₁.map φ).Splits ↔ (Q₂.map φ).Splits
-  constructor
-  · intro hsp₁
-    have hmap₂ := congrArg (Polynomial.map φ) hQ₂_R
-    simp only [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_comp] at hmap₂
-    rw [hmap₂]
-    exact Polynomial.Splits.mul (Polynomial.Splits.C _) (hsp₁.comp_of_degree_le_one hL₂_deg)
-  · intro hsp₂
-    have hmap₁ := congrArg (Polynomial.map φ) hQ₁_R
-    simp only [Polynomial.map_mul, Polynomial.map_C, Polynomial.map_comp] at hmap₁
-    rw [hmap₁]
-    exact Polynomial.Splits.mul (Polynomial.Splits.C _) (hsp₂.comp_of_degree_le_one hL₁_deg)
-
-/-- `WeierstrassCurve.localPolynomial R W` is invariant under every `CV : VariableChange K` when
-`W.Δ ≠ 0`. -/
-theorem localPolynomial_variableChange {W : WeierstrassCurve K} (hΔ : W.Δ ≠ 0)
-    (CV : VariableChange K) :
-    (CV • W).localPolynomial R = W.localPolynomial R := by
-  let v := valuation K (IsDiscreteValuationRing.maximalIdeal R)
-  let W₁ := W.minimal R
-  let W₂ := (CV • W).minimal R
-  let C₁ : VariableChange K := (W.exists_isMinimal R).choose
-  let C₂ : VariableChange K := ((CV • W).exists_isMinimal R).choose
-  have hW₁_eq : W₁ = C₁ • W := rfl
-  have hW₂_eq : W₂ = C₂ • (CV • W) := rfl
-  let CK : VariableChange K := C₂ * CV * C₁⁻¹
-  have hCK : CK • W₁ = W₂ := by
-    change ((C₂ * CV) * C₁⁻¹) • (C₁ • W) = C₂ • (CV • W)
-    rw [mul_smul, inv_smul_smul, mul_smul]
-  have hΔ₁ : W₁.Δ ≠ 0 := by
-    rw [hW₁_eq, variableChange_Δ]
-    exact mul_ne_zero (pow_ne_zero 12 (Units.ne_zero _)) hΔ
-  obtain ⟨hval_u, CR, hCR⟩ :=
-    valuation_u_eq_one_and_integral_variableChange_of_isMinimal R hΔ₁ hCK
-  have hIM : CR • W₁.integralModel R = W₂.integralModel R :=
-    integralModel_smul_eq_of_baseChange R (hCR.symm ▸ hCK)
-  have hred : (CR.map (residue R)) • W₁.reduction R = W₂.reduction R := by
-    dsimp [WeierstrassCurve.reduction]
-    rw [WeierstrassCurve.map_variableChange (W₁.integralModel R) CR (residue R), hIM]
-  have hcard : Nat.card (W₂.reduction R).toAffine.Point =
-      Nat.card (W₁.reduction R).toAffine.Point := by
-    rw [← hred]
-    exact Nat.card_congr (variableChangePointEquiv (CR.map (residue R)) (W₁.reduction R)).toEquiv
-  have hval_Δ12 : v W₂.Δ = v W₁.Δ := by
-    rw [← hCK, variableChange_Δ, Valuation.map_mul, Valuation.map_pow,
-      Units.val_inv_eq_inv_val, map_inv₀, hval_u, inv_one, one_pow, one_mul]
-  have hval_c4 : v W₂.c₄ = v W₁.c₄ := by
-    rw [← hCK, variableChange_c₄, Valuation.map_mul, Valuation.map_pow,
-      Units.val_inv_eq_inv_val, map_inv₀, hval_u, inv_one, one_pow, one_mul]
-  have hgood_iff : W₂.HasGoodReduction R ↔ W₁.HasGoodReduction R := by
-    rw [hasGoodReduction_iff, hasGoodReduction_iff]
-    change (_ ∧ v W₂.Δ = 1) ↔ (_ ∧ v W₁.Δ = 1)
-    rw [hval_Δ12]
-    exact ⟨fun ⟨_, h⟩ ↦ ⟨inferInstance, h⟩, fun ⟨_, h⟩ ↦ ⟨inferInstance, h⟩⟩
-  have hmult_iff : W₂.HasMultiplicativeReduction R ↔ W₁.HasMultiplicativeReduction R := by
-    rw [hasMultiplicativeReduction_iff, hasMultiplicativeReduction_iff]
-    change (_ ∧ v W₂.Δ < 1 ∧ v W₂.c₄ = 1) ↔ (_ ∧ v W₁.Δ < 1 ∧ v W₁.c₄ = 1)
-    rw [hval_Δ12, hval_c4]
-    exact ⟨fun ⟨_, h1, h2⟩ ↦ ⟨inferInstance, h1, h2⟩, fun ⟨_, h1, h2⟩ ↦ ⟨inferInstance, h1, h2⟩⟩
-  have hsplit_iff : W₂.HasSplitMultiplicativeReduction R ↔ W₁.HasSplitMultiplicativeReduction R := by
-    rw [hasSplitMultiplicativeReduction_iff, hasSplitMultiplicativeReduction_iff]
-    refine ⟨fun ⟨hm₂, hs₂⟩ ↦ ⟨hmult_iff.mp hm₂, ?_⟩, fun ⟨hm₁, hs₁⟩ ↦ ⟨hmult_iff.mpr hm₁, ?_⟩⟩
-    · convert (splits_tangentQuad_iff_of_integral_smul R hIM).mpr hs₂
-    · convert (splits_tangentQuad_iff_of_integral_smul R hIM).mp hs₁
-  dsimp only [W₁, W₂] at hcard hgood_iff hsplit_iff hmult_iff
-  simp only [WeierstrassCurve.localPolynomial, hcard, hgood_iff, hsplit_iff, hmult_iff]
-
-/-- `WeierstrassCurve.localEulerFactor R W` is invariant under `VariableChange K` (`W.Δ ≠ 0`). -/
-theorem localEulerFactor_variableChange {W : WeierstrassCurve K} (hΔ : W.Δ ≠ 0)
-    (CV : VariableChange K) :
-    (CV • W).localEulerFactor R = W.localEulerFactor R := by
-  unfold WeierstrassCurve.localEulerFactor WeierstrassCurve.localPowerSeries
-  simp only [localPolynomial_variableChange R hΔ CV]
-
-end MinimalDVRInvariance
-
-section NumberFieldLSeriesInvariance
-
-variable {K : Type*} [Field K] [NumberField K]
-
-/-- Over any number field `K`, the formal Dirichlet series `(CV • W).LFunction` coincides with
-`W.LFunction` for every elliptic curve `W : WeierstrassCurve K` (`[W.IsElliptic]`) and every
-`CV : VariableChange K`. -/
-theorem LFunction_variableChange (W : WeierstrassCurve K) [hW : W.IsElliptic]
-    (CV : VariableChange K) :
-    (CV • W).LFunction = W.LFunction := by
-  unfold WeierstrassCurve.LFunction
-  congr 1
-  funext p
-  let Kp := p.adicCompletion K
-  let Rp := p.adicCompletionIntegers K
-  have hbc : (CV • W).baseChange Kp = (CV.baseChange Kp) • (W.baseChange Kp) :=
-    (WeierstrassCurve.map_variableChange W CV (algebraMap K Kp)).symm
-  have hΔp : (W.baseChange Kp).Δ ≠ 0 := by
-    rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ]
-    exact (map_ne_zero (algebraMap K Kp)).mpr hW.1.ne_zero
-  rw [hbc]
-  exact localEulerFactor_variableChange Rp hΔp (CV.baseChange Kp)
-
-/-- Over any number field `K`, the Hasse–Weil `L`-series `(CV • W).LSeries` coincides identically
-with `W.LSeries` for every elliptic curve `W : WeierstrassCurve K` (`[W.IsElliptic]`) and every
-`CV : VariableChange K`. -/
-theorem LSeries_variableChange (W : WeierstrassCurve K) [W.IsElliptic]
-    (CV : VariableChange K) :
-    (CV • W).LSeries = W.LSeries := by
-  funext s
-  unfold WeierstrassCurve.LSeries
-  rw [LFunction_variableChange W CV]
-
-end NumberFieldLSeriesInvariance
-
-/-- `HasEntireHasseWeilL` is invariant under every rational Weierstrass change of variables
-`CV : VariableChange ℚ`. -/
-theorem HasEntireHasseWeilL_iff_variableChange (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    (CV : VariableChange ℚ) (L_an : ℂ → ℂ) :
-    HasEntireHasseWeilL (CV • W) L_an ↔ HasEntireHasseWeilL W L_an := by
-  unfold HasEntireHasseWeilL
-  rw [LSeries_variableChange W CV]
-
-/-! ## Section 3: Positivity and Global-Minimal-Model Uniqueness of `realPeriod` -/
-
-/-- For every elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`), the archimedean Néron
-real period `realPeriod W` is strictly positive (`0 < realPeriod W`). -/
-theorem realPeriod_pos (W : WeierstrassCurve ℚ) [W.IsElliptic] :
-    0 < realPeriod W := by
-  let CV := shortIntegralChange W
-  let A := shortIntegralA W
-  let B := shortIntegralB W
-  let E := shortWeierstrassCurve (A : ℚ) (B : ℚ)
-  have hEq : CV • W = E := shortIntegralChange_smul_eq W
-  let _ : E.IsElliptic := shortIntegralModel_isElliptic W
-  have hΔ : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0 := by
-    intro h0
-    have hΔE : E.Δ = -16 * ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : ℚ) := by
-      simp only [E, shortWeierstrassCurve, WeierstrassCurve.Δ, WeierstrassCurve.b₂,
-        WeierstrassCurve.b₄, WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-      push_cast; ring
-    rw [h0, Int.cast_zero, mul_zero] at hΔE
-    exact (shortIntegralModel_isElliptic W).1.ne_zero hΔE
-  obtain ⟨τ, q_r, ω₁, hqr0, hqr1, hω₁, hq_eq, hA_qr, hB_qr⟩ :=
-    exists_real_tate_uniformization_params_all A B hΔ
-  have hE_per : realPeriod E = (if 4 * A ^ 3 + 27 * B ^ 2 < 0 then (2 : ℝ) else 1) * ω₁ :=
-    realPeriod_shortIntegral_eq_mul_omega1 A B hqr0 hqr1 hω₁ hq_eq hA_qr hB_qr
-  have hE_pos : 0 < realPeriod E := by
-    rw [hE_per]
-    split_ifs <;> positivity
-  have hscale : realPeriod E = |((CV.u : ℚ) : ℝ)| * realPeriod W := by
-    rw [← hEq]; exact realPeriod_variableChange CV W
-  have hu_pos : 0 < |((CV.u : ℚ) : ℝ)| :=
-    abs_pos.mpr (Rat.cast_ne_zero.mpr CV.u.ne_zero)
-  exact pos_of_mul_pos_right (hscale ▸ hE_pos) hu_pos.le
-
-/-- Helper: in `ℚ_[p]`, an integer `n : ℤ` satisfies
-`valuation ℚ_[p] (maximalIdeal ℤ_[p]) (n : ℚ_[p]) < 1 ↔ (p : ℤ) ∣ n` and has valuation `= 1`
-whenever `¬ (p : ℤ) ∣ n`. -/
-private theorem padic_dvr_valuation_intCast (p : ℕ) [hp_fact : Fact p.Prime] (n : ℤ) :
-    (IsDedekindDomain.HeightOneSpectrum.valuation ℚ_[p]
-        (IsDiscreteValuationRing.maximalIdeal ℤ_[p]) (n : ℚ_[p]) < 1 ↔ (p : ℤ) ∣ n) ∧
-    (¬ (p : ℤ) ∣ n →
-      IsDedekindDomain.HeightOneSpectrum.valuation ℚ_[p]
-        (IsDiscreteValuationRing.maximalIdeal ℤ_[p]) (n : ℚ_[p]) = 1) := by
-  let m_p := IsDiscreteValuationRing.maximalIdeal ℤ_[p]
-  have halg : algebraMap ℤ_[p] ℚ_[p] (n : ℤ_[p]) = (n : ℚ_[p]) := by simp
-  have hlt_iff : m_p.valuation ℚ_[p] (n : ℚ_[p]) < 1 ↔ (p : ℤ) ∣ n := by
-    rw [← halg, IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_mem m_p (n : ℤ_[p])]
-    change (n : ℤ_[p]) ∈ IsLocalRing.maximalIdeal ℤ_[p] ↔ (p : ℤ) ∣ n
-    rw [PadicInt.maximalIdeal_eq_span_p, Ideal.mem_span_singleton]
-    constructor
-    · intro hdvd_zp
-      by_contra hnot_dvd
-      let k : ℕ := n.natAbs
-      have hcop_nat : Nat.Coprime p k :=
-        hp_fact.out.coprime_iff_not_dvd.mpr (mt Int.natCast_dvd.mpr hnot_dvd)
-      have hbez : (p : ℤ) * Nat.gcdA p k + (k : ℤ) * Nat.gcdB p k = 1 := by
-        have h := Nat.gcd_eq_gcd_ab p k
-        rw [hcop_nat.gcd_eq_one, Nat.cast_one] at h
-        exact h.symm
-      have hnk : n = (k : ℤ) ∨ n = -(k : ℤ) := Int.natAbs_eq n
-      obtain ⟨a, b, hab⟩ : ∃ a b : ℤ, a * (p : ℤ) + b * n = 1 := by
-        rcases hnk with hn | hn
-        · refine ⟨Nat.gcdA p k, Nat.gcdB p k, ?_⟩
-          rw [hn]; linarith
-        · refine ⟨Nat.gcdA p k, -Nat.gcdB p k, ?_⟩
-          rw [hn]; linarith
-      have h1_mem : (1 : ℤ_[p]) ∈ IsLocalRing.maximalIdeal ℤ_[p] := by
-        rw [PadicInt.maximalIdeal_eq_span_p, Ideal.mem_span_singleton]
-        obtain ⟨k, hk⟩ := hdvd_zp
-        refine ⟨(a : ℤ_[p]) + (b : ℤ_[p]) * k, ?_⟩
-        have hab_zp : (a : ℤ_[p]) * (p : ℤ_[p]) + (b : ℤ_[p]) * (n : ℤ_[p]) = 1 := by
-          exact_mod_cast hab
-        rw [← hab_zp, hk]
-        ring
-      exact (IsLocalRing.maximalIdeal.isMaximal ℤ_[p]).ne_top
-        ((Ideal.eq_top_iff_one _).mpr h1_mem)
-    · rintro ⟨k, rfl⟩
-      exact ⟨(k : ℤ_[p]), by push_cast; rfl⟩
-  refine ⟨hlt_iff, fun hnot ↦ ?_⟩
-  have hle : m_p.valuation ℚ_[p] (n : ℚ_[p]) ≤ 1 := by
-    rw [← halg]
-    exact IsDedekindDomain.HeightOneSpectrum.valuation_le_one m_p (n : ℤ_[p])
-  exact le_antisymm hle (not_lt.mp (mt hlt_iff.mp hnot))
-
-/-- Any nonzero rational number `q : ℚ` whose `p`-adic valuation (in `ℤ_[p]`) is `1` at every prime
-`p` satisfies `|q| = 1`. -/
-private theorem rat_abs_eq_one_of_padic_norm_eq_one {q : ℚ}
-    (hall : ∀ (p : ℕ) [Fact p.Prime],
-      IsDedekindDomain.HeightOneSpectrum.valuation ℚ_[p]
-        (IsDiscreteValuationRing.maximalIdeal ℤ_[p]) (q : ℚ_[p]) = 1) :
-    |q| = 1 := by
-  have hnum_abs : q.num.natAbs = 1 := by
-    by_contra hne
-    obtain ⟨p, hp, hdvd⟩ := Nat.exists_prime_and_dvd hne
-    let _ : Fact p.Prime := ⟨hp⟩
-    have hdvd_num : (p : ℤ) ∣ q.num := Int.natCast_dvd.mpr hdvd
-    have hnot_dvd_den : ¬ (p : ℤ) ∣ (q.den : ℤ) := by
-      rw [Int.natCast_dvd_natCast]
-      intro hden
-      have h1 : p ∣ Nat.gcd q.num.natAbs q.den := Nat.dvd_gcd hdvd hden
-      rw [q.reduced] at h1
-      exact hp.not_dvd_one h1
-    have hv_num_lt : (IsDiscreteValuationRing.maximalIdeal ℤ_[p]).valuation ℚ_[p]
-        (q.num : ℚ_[p]) < 1 :=
-      (padic_dvr_valuation_intCast p q.num).1.mpr hdvd_num
-    have hv_den_eq : (IsDiscreteValuationRing.maximalIdeal ℤ_[p]).valuation ℚ_[p]
-        ((q.den : ℤ) : ℚ_[p]) = 1 :=
-      (padic_dvr_valuation_intCast p (q.den : ℤ)).2 hnot_dvd_den
-    have hq_cast : (q : ℚ_[p]) = (q.num : ℚ_[p]) / ((q.den : ℤ) : ℚ_[p]) := by
-      conv_lhs => rw [← q.num_div_den]
-      push_cast
-      rfl
-    have hv_q : (IsDiscreteValuationRing.maximalIdeal ℤ_[p]).valuation ℚ_[p] (q : ℚ_[p]) < 1 := by
-      rw [hq_cast, map_div₀, hv_den_eq, div_one]
-      exact hv_num_lt
-    exact hv_q.ne (hall p)
-  have hden_eq1 : q.den = 1 := by
-    by_contra hne
-    obtain ⟨p, hp, hdvd⟩ := Nat.exists_prime_and_dvd hne
-    let _ : Fact p.Prime := ⟨hp⟩
-    have hdvd_den : (p : ℤ) ∣ (q.den : ℤ) := Int.natCast_dvd_natCast.mpr hdvd
-    have hnot_dvd_num : ¬ (p : ℤ) ∣ q.num := by
-      rw [Int.natCast_dvd, hnum_abs]
-      exact hp.not_dvd_one
-    have hv_den_lt : (IsDiscreteValuationRing.maximalIdeal ℤ_[p]).valuation ℚ_[p]
-        ((q.den : ℤ) : ℚ_[p]) < 1 :=
-      (padic_dvr_valuation_intCast p (q.den : ℤ)).1.mpr hdvd_den
-    have hv_num_eq : (IsDiscreteValuationRing.maximalIdeal ℤ_[p]).valuation ℚ_[p]
-        (q.num : ℚ_[p]) = 1 :=
-      (padic_dvr_valuation_intCast p q.num).2 hnot_dvd_num
-    have hq_cast : (q : ℚ_[p]) = (q.num : ℚ_[p]) / ((q.den : ℤ) : ℚ_[p]) := by
-      conv_lhs => rw [← q.num_div_den]
-      push_cast
-      rfl
-    have hv_inv : (IsDiscreteValuationRing.maximalIdeal ℤ_[p]).valuation ℚ_[p] (q : ℚ_[p])⁻¹ < 1 := by
-      rw [hq_cast, inv_div, map_div₀, hv_num_eq, div_one]
-      exact hv_den_lt
-    rw [map_inv₀, hall p, inv_one] at hv_inv
-    exact lt_irrefl 1 hv_inv
-  rw [← q.num_div_den, hden_eq1, Nat.cast_one, div_one]
-  rcases Int.natAbs_eq_iff.mp hnum_abs with h1 | hm1
-  · rw [h1]; norm_num
-  · rw [hm1]; norm_num
-
-/-- **Uniqueness of `realPeriod W_min` Across Global Minimal Models**:
-If `W₁` and `W₂` are any two global minimal Weierstrass models for `W : WeierstrassCurve ℚ`
-(`[W.IsElliptic]`), then `realPeriod W₁ = realPeriod W₂`. -/
-theorem realPeriod_eq_of_isGlobalMinimalModelFor
-    {W W₁ W₂ : WeierstrassCurve ℚ} [hW : W.IsElliptic]
-    (h₁ : IsGlobalMinimalModelFor W W₁) (h₂ : IsGlobalMinimalModelFor W W₂) :
-    realPeriod W₁ = realPeriod W₂ := by
-  obtain ⟨⟨C₁, hC₁⟩, _, hmin₁⟩ := h₁
-  obtain ⟨⟨C₂, hC₂⟩, _, hmin₂⟩ := h₂
-  let CV : VariableChange ℚ := C₂ * C₁⁻¹
-  have hCW : CV • W₁ = W₂ := by
-    dsimp [CV]
-    rw [← hC₁, ← hC₂, mul_smul, inv_smul_smul]
-  have hΔ₁ : W₁.Δ ≠ 0 := by
-    rw [← hC₁, variableChange_Δ]
-    exact mul_ne_zero (pow_ne_zero 12 (Units.ne_zero _)) hW.1.ne_zero
-  have hall_p : ∀ (p : ℕ) [Fact p.Prime],
-      IsDedekindDomain.HeightOneSpectrum.valuation ℚ_[p]
-        (IsDiscreteValuationRing.maximalIdeal ℤ_[p]) ((CV.u : ℚ) : ℚ_[p]) = 1 := by
-    intro p _
-    have : WeierstrassCurve.IsMinimal ℤ_[p] (W₁.baseChange ℚ_[p]) := hmin₁ p
-    have : WeierstrassCurve.IsMinimal ℤ_[p] (W₂.baseChange ℚ_[p]) := hmin₂ p
-    have hΔp : (W₁.baseChange ℚ_[p]).Δ ≠ 0 := by
-      rw [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ]
-      exact (map_ne_zero (algebraMap ℚ ℚ_[p])).mpr hΔ₁
-    have hCKp : (CV.baseChange ℚ_[p]) • (W₁.baseChange ℚ_[p]) = W₂.baseChange ℚ_[p] := by
-      rw [← hCW]
-      exact WeierstrassCurve.map_variableChange W₁ CV (algebraMap ℚ ℚ_[p])
-    exact (valuation_u_eq_one_and_integral_variableChange_of_isMinimal ℤ_[p] hΔp hCKp).1
-  have hu_abs : |(CV.u : ℚ)| = 1 := rat_abs_eq_one_of_padic_norm_eq_one hall_p
-  have hu_abs_R : |((CV.u : ℚ) : ℝ)| = 1 := by
-    rw [← Rat.cast_abs, hu_abs, Rat.cast_one]
-  rw [← hCW, realPeriod_variableChange, hu_abs_R, one_mul]
-
-/-! ## Section 4: Uniqueness of Mordell–Weil Rank `r` and `bsdRegulator` Modulo Torsion -/
-
-/-- `neronTatePairing W T Q = 0` whenever `T` is a torsion point (`IsOfFinAddOrder T`). -/
-private theorem neronTatePairing_torsion_left (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    {T : W.toAffine.Point} (hT : IsOfFinAddOrder T) (Q : W.toAffine.Point) :
-    neronTatePairing W T Q = 0 := by
-  obtain ⟨m, hm_pos, hm0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hT
-  have h1 : (m : ℝ) * neronTatePairing W T Q = 0 := by
-    have h_zsmul := neronTatePairing_zsmul_left W (m : ℤ) T Q
-    rw [natCast_zsmul, hm0, neronTatePairing_zero_left, Int.cast_natCast] at h_zsmul
-    exact h_zsmul.symm
-  exact (mul_eq_zero.mp h1).resolve_left (Nat.cast_ne_zero.mpr hm_pos.ne')
-
-/-- Bilinearity of `neronTatePairing` over finite `ℤ`-linear combinations plus torsion. -/
-private theorem neronTatePairing_torsion_add_sum_left (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    {r : ℕ} (P : Fin r → W.toAffine.Point)
-    {T : W.toAffine.Point} (hT : IsOfFinAddOrder T) (c : Fin r → ℤ) (R : W.toAffine.Point) :
-    neronTatePairing W (T + ∑ i : Fin r, c i • P i) R =
-      ∑ i : Fin r, (c i : ℝ) * neronTatePairing W (P i) R := by
-  rw [neronTatePairing_add_left, neronTatePairing_torsion_left W hT, zero_add]
-  induction r with
-  | zero => simp [neronTatePairing_zero_left]
-  | succ k ih =>
-    rw [Fin.sum_univ_castSucc, Fin.sum_univ_castSucc, neronTatePairing_add_left,
-      ih (fun i ↦ P i.castSucc) (fun i ↦ c i.castSucc), neronTatePairing_zsmul_left]
-
-/-- **Uniqueness of Mordell–Weil Rank `r` and `bsdRegulator` Modulo Torsion**:
-If `P : Fin r₁ → W.toAffine.Point` and `Q : Fin r₂ → W.toAffine.Point` are any two `ℤ`-bases of
-`W(ℚ)` modulo torsion (`[W.IsElliptic]`), then `r₁ = r₂` and `bsdRegulator W P = bsdRegulator W Q`. -/
-theorem rank_and_bsdRegulator_eq_of_isMordellWeilBasisModTorsion
-    (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    {r₁ r₂ : ℕ} {P : Fin r₁ → W.toAffine.Point} {Q : Fin r₂ → W.toAffine.Point}
-    (hP : IsMordellWeilBasisModTorsion W P) (hQ : IsMordellWeilBasisModTorsion W Q) :
-    r₁ = r₂ ∧ bsdRegulator W P = bsdRegulator W Q := by
-  have helper_left_inv : ∀ {m₁ m₂ : ℕ} {U : Fin m₁ → W.toAffine.Point}
-      {V : Fin m₂ → W.toAffine.Point},
-      LinearIndependent ℤ U →
-      ∀ (T_V : Fin m₂ → W.toAffine.Point) (C_V : Fin m₂ → Fin m₁ → ℤ)
-        (T_U : Fin m₁ → W.toAffine.Point) (C_U : Fin m₁ → Fin m₂ → ℤ),
-      (∀ j, IsOfFinAddOrder (T_V j)) → (∀ j, V j = T_V j + ∑ i, C_V j i • U i) →
-      (∀ i, IsOfFinAddOrder (T_U i)) → (∀ i, U i = T_U i + ∑ j, C_U i j • V j) →
-      Matrix.of (fun i j ↦ C_V j i) * Matrix.of (fun j i ↦ C_U i j) =
-        (1 : Matrix (Fin m₁) (Fin m₁) ℤ) := by
-    intro m₁ m₂ U V hU T_V C_V T_U C_U hTV hV_eq hTU hU_eq
-    ext i₀ i₁
-    have hUi₁ : U i₁ =
-        (T_U i₁ + ∑ j : Fin m₂, C_U i₁ j • T_V j) +
-          ∑ i : Fin m₁, (∑ j : Fin m₂, C_V j i * C_U i₁ j) • U i := by
-      calc U i₁ = T_U i₁ + ∑ j : Fin m₂, C_U i₁ j • V j := hU_eq i₁
-        _ = T_U i₁ + ∑ j : Fin m₂, C_U i₁ j • (T_V j + ∑ i : Fin m₁, C_V j i • U i) := by
-              congr 1; refine Finset.sum_congr rfl fun j _ ↦ by rw [← hV_eq j]
-        _ = (T_U i₁ + ∑ j : Fin m₂, C_U i₁ j • T_V j) +
-              ∑ j : Fin m₂, ∑ i : Fin m₁, (C_U i₁ j * C_V j i) • U i := by
-              rw [Finset.sum_congr rfl fun j _ ↦ smul_add (C_U i₁ j) (T_V j) _,
-                Finset.sum_add_distrib, ← add_assoc]
-              congr 1
-              refine Finset.sum_congr rfl fun j _ ↦ ?_
-              rw [Finset.smul_sum]
-              refine Finset.sum_congr rfl fun i _ ↦ smul_smul _ _ _
-        _ = (T_U i₁ + ∑ j : Fin m₂, C_U i₁ j • T_V j) +
-              ∑ i : Fin m₁, (∑ j : Fin m₂, C_V j i * C_U i₁ j) • U i := by
-              congr 1
-              rw [Finset.sum_comm]
-              refine Finset.sum_congr rfl fun i _ ↦ ?_
-              rw [← Finset.sum_smul]
-              congr 1
-              refine Finset.sum_congr rfl fun j _ ↦ mul_comm _ _
-    have hT_comb : IsOfFinAddOrder (T_U i₁ + ∑ j : Fin m₂, C_U i₁ j • T_V j) := by
-      refine (hTU i₁).add ?_
-      have hsum_tors : ∀ s : Finset (Fin m₂),
-          IsOfFinAddOrder (∑ j ∈ s, C_U i₁ j • T_V j) := by
-        intro s
-        induction s using Finset.induction_on with
-        | empty =>
-          rw [Finset.sum_empty]
-          exact isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨1, Nat.one_pos, smul_zero 1⟩
-        | @insert j s hj ih =>
-          rw [Finset.sum_insert hj]
-          refine IsOfFinAddOrder.add ?_ ih
-          obtain ⟨m, hm_pos, hm0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp (hTV j)
-          refine isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨m, hm_pos, ?_⟩
-          rw [← natCast_zsmul, smul_comm, natCast_zsmul, hm0, smul_zero]
-      exact hsum_tors Finset.univ
-    obtain ⟨m, hm_pos, hm0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hT_comb
-    let δ : Fin m₁ → ℤ := fun i ↦ if i = i₁ then 1 else 0
-    have hm_eq : (m : ℤ) • U i₁ =
-        ∑ i : Fin m₁, (m : ℤ) • ((∑ j : Fin m₂, C_V j i * C_U i₁ j) • U i) := by
-      calc (m : ℤ) • U i₁
-          = (m : ℤ) • ((T_U i₁ + ∑ j : Fin m₂, C_U i₁ j • T_V j) +
-              ∑ i : Fin m₁, (∑ j : Fin m₂, C_V j i * C_U i₁ j) • U i) :=
-            congrArg (fun X ↦ (m : ℤ) • X) hUi₁
-        _ = (m : ℤ) • (T_U i₁ + ∑ j : Fin m₂, C_U i₁ j • T_V j) +
-              (m : ℤ) • ∑ i : Fin m₁, (∑ j : Fin m₂, C_V j i * C_U i₁ j) • U i := by
-            rw [zsmul_add]
-        _ = ∑ i : Fin m₁, (m : ℤ) • ((∑ j : Fin m₂, C_V j i * C_U i₁ j) • U i) := by
-            rw [natCast_zsmul, hm0, zero_add, Finset.smul_sum]
-    have hlin : ∑ i : Fin m₁,
-        ((m : ℤ) * ((∑ j : Fin m₂, C_V j i * C_U i₁ j) - δ i)) • U i = 0 := by
-      have h_lhs : (m : ℤ) • U i₁ = ∑ i : Fin m₁, ((m : ℤ) * δ i) • U i := by
-        rw [Finset.sum_eq_single i₁]
-        · simp [δ]
-        · intro i _ hne; simp [δ, hne]
-        · intro hnot; exact (hnot (Finset.mem_univ i₁)).elim
-      have hsub := sub_eq_zero.mpr hm_eq.symm
-      rw [h_lhs, ← Finset.sum_sub_distrib] at hsub
-      refine Eq.trans (Finset.sum_congr rfl fun i _ ↦ ?_) hsub
-      rw [mul_sub, sub_smul, smul_smul]
-    have hcoeff0 := Fintype.linearIndependent_iff.mp hU _ hlin i₀
-    have hm_ne : (m : ℤ) ≠ 0 := Int.natCast_ne_zero.mpr hm_pos.ne'
-    have hdiff0 := (mul_eq_zero.mp hcoeff0).resolve_left hm_ne
-    change ∑ j : Fin m₂, C_V j i₀ * C_U i₁ j = δ i₀
-    exact sub_eq_zero.mp hdiff0
-  choose T_Q A hTQ_tors hQ_eq using fun j : Fin r₂ ↦ hP.2 (Q j)
-  choose T_P B hTP_tors hP_eq using fun i : Fin r₁ ↦ hQ.2 (P i)
-  let M_A : Matrix (Fin r₁) (Fin r₂) ℤ := Matrix.of (fun i j ↦ A j i)
-  let M_B : Matrix (Fin r₂) (Fin r₁) ℤ := Matrix.of (fun j i ↦ B i j)
-  have hAB : M_A * M_B = 1 :=
-    helper_left_inv hP.1 T_Q A T_P B hTQ_tors hQ_eq hTP_tors hP_eq
-  have hBA : M_B * M_A = 1 :=
-    helper_left_inv hQ.1 T_P B T_Q A hTP_tors hP_eq hTQ_tors hQ_eq
-  have hr_eq : r₁ = r₂ := by
-    have htr1 := congrArg Matrix.trace hAB
-    have htr2 := congrArg Matrix.trace hBA
-    rw [Matrix.trace_mul_comm M_B M_A] at htr2
-    have htr_int : Matrix.trace (1 : Matrix (Fin r₁) (Fin r₁) ℤ) =
-        Matrix.trace (1 : Matrix (Fin r₂) (Fin r₂) ℤ) := htr1.symm.trans htr2
-    simp only [Matrix.trace_one, Fintype.card_fin] at htr_int
-    exact Int.ofNat.inj htr_int
-  subst hr_eq
-  refine ⟨rfl, ?_⟩
-  have hdet_one : M_A.det * M_B.det = 1 := by
-    rw [← Matrix.det_mul, hAB, Matrix.det_one]
-  have hdet_sq_R : ((M_A.det : ℤ) : ℝ) ^ 2 = 1 := by
-    have hpm : M_A.det = 1 ∨ M_A.det = -1 := Int.eq_one_or_neg_one_of_mul_eq_one hdet_one
-    rcases hpm with h1 | hm1
-    · rw [h1]; norm_num
-    · rw [hm1]; norm_num
-  let M_AR : Matrix (Fin r₁) (Fin r₁) ℝ := M_A.map (Int.cast : ℤ → ℝ)
-  have hdet_MAR : M_AR.det = (M_A.det : ℝ) := by
-    dsimp [M_AR]
-    simpa using (RingHom.map_det (Int.castRingHom ℝ) M_A).symm
-  have hgram : bsdHeightMatrix W Q = M_AR.transpose * bsdHeightMatrix W P * M_AR := by
-    ext j₁ j₂
-    change neronTatePairing W (Q j₁) (Q j₂) = _
-    rw [hQ_eq j₁, neronTatePairing_torsion_add_sum_left W P (hTQ_tors j₁) (A j₁) (Q j₂)]
-    have h_inner : ∀ i₁ : Fin r₁,
-        neronTatePairing W (P i₁) (Q j₂) =
-          ∑ i₂ : Fin r₁, (A j₂ i₂ : ℝ) * neronTatePairing W (P i₁) (P i₂) := by
-      intro i₁
-      rw [neronTatePairing_comm W (P i₁) (Q j₂), hQ_eq j₂,
-        neronTatePairing_torsion_add_sum_left W P (hTQ_tors j₂) (A j₂) (P i₁)]
-      refine Finset.sum_congr rfl fun i₂ _ ↦ by
-        rw [neronTatePairing_comm W (P i₂) (P i₁)]
-    simp only [h_inner, Matrix.mul_apply, Matrix.transpose_apply, bsdHeightMatrix, M_AR,
-      Matrix.map_apply, Finset.mul_sum, Finset.sum_mul]
-    conv_rhs => rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun i₁ _ ↦ Finset.sum_congr rfl fun i₂ _ ↦ ?_
-    dsimp only [M_A]
-    simp only [Matrix.of_apply]
-    ring
-  unfold bsdRegulator
-  symm
-  rw [hgram, Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, hdet_MAR]
-  calc (M_A.det : ℝ) * (bsdHeightMatrix W P).det * (M_A.det : ℝ)
-      = ((M_A.det : ℝ) ^ 2) * (bsdHeightMatrix W P).det := by ring
-    _ = (bsdHeightMatrix W P).det := by rw [hdet_sq_R, one_mul]
-
-/-! ## Section 5: Adic-Completion Residue Fields and Rational Prime Places `HeightOneSpectrum (𝓞 ℚ)` -/
-
-section AdicCompletionResidue
-
-open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum IsLocalRing NumberField WithZero
-
-/-- Canonical ring isomorphism `(A ⧸ v.asIdeal) ≃+* IsLocalRing.ResidueField (v.adicCompletionIntegers K)`
-for any Dedekind domain `A`, fraction field `K`, and maximal ideal `v : HeightOneSpectrum A`. -/
-noncomputable def adicCompletionResidueFieldEquiv
-    (A : Type*) [CommRing A] [IsDedekindDomain A]
-    (K : Type*) [Field K] [Algebra A K] [IsFractionRing A K]
-    (v : HeightOneSpectrum A) :
-    (A ⧸ v.asIdeal) ≃+* IsLocalRing.ResidueField (v.adicCompletionIntegers K) := by
-  let R_v := v.adicCompletionIntegers K
-  let K_v := v.adicCompletion K
-  let φ : A →+* IsLocalRing.ResidueField R_v :=
-    (IsLocalRing.residue R_v).comp (algebraMap A R_v)
-  have hker : RingHom.ker φ = v.asIdeal := by
-    ext a
-    rw [RingHom.mem_ker]
-    change IsLocalRing.residue R_v (algebraMap A R_v a) = 0 ↔ a ∈ v.asIdeal
-    rw [residue_eq_zero_iff]
-    refine (Valuation.mem_maximalIdeal_iff _ _).trans ?_
-    change Valued.v ((algebraMap A K a : K) : K_v) < 1 ↔ a ∈ v.asIdeal
-    rw [v.valuedAdicCompletion_eq_valuation' (algebraMap A K a), v.valuation_lt_one_iff_mem a]
-  have hsurj : Function.Surjective φ := by
-    intro y
-    obtain ⟨x, rfl⟩ := Ideal.Quotient.mk_surjective y
-    have hnhds : {z : K_v | Valued.v (z - (x : K_v)) < 1} ∈ 𝓝 (x : K_v) := by
-      rw [Valued.mem_nhds]
-      refine ⟨1, fun z hz ↦ ?_⟩
-      exact (Valuation.restrict_lt_one_iff _).mp hz
-    obtain ⟨k, hk⟩ := (v.denseRange_algebraMap K).mem_nhds hnhds
-    change Valued.v ((k : K_v) - (x : K_v)) < 1 at hk
-    have hk_le : v.valuation K k ≤ 1 := by
-      rw [← v.valuedAdicCompletion_eq_valuation' k]
-      have hsum : (k : K_v) = ((k : K_v) - (x : K_v)) + (x : K_v) := by ring
-      rw [hsum]
-      exact (Valuation.map_add _ _ _).trans (max_le hk.le x.2)
-    obtain ⟨a, ha⟩ := v.exists_valuation_sub_lt_of_integer hk_le (1 : (ℤᵐ⁰)ˣ)
-    have ha_compl : Valued.v (((algebraMap A K a : K) : K_v) - (k : K_v)) < 1 := by
-      have hcoe : ((algebraMap A K a : K) : K_v) - (k : K_v) =
-          ((algebraMap A K a - k : K) : K_v) := by
-        change algebraMap K K_v (algebraMap A K a) - algebraMap K K_v k =
-          algebraMap K K_v (algebraMap A K a - k)
-        exact (map_sub (algebraMap K K_v) (algebraMap A K a) k).symm
-      rw [hcoe, v.valuedAdicCompletion_eq_valuation']
-      simpa using ha
-    have hdiff_lt : Valued.v (((algebraMap A R_v a - x : R_v) : K_v)) < 1 := by
-      have hsplit : ((algebraMap A R_v a - x : R_v) : K_v) =
-          (((algebraMap A K a : K) : K_v) - (k : K_v)) + ((k : K_v) - (x : K_v)) := by
-        change ((algebraMap A K a : K) : K_v) - (x : K_v) = _
-        ring
-      rw [hsplit]
-      exact (Valuation.map_add _ _ _).trans_lt (max_lt ha_compl hk)
-    have hmem : algebraMap A R_v a - x ∈ IsLocalRing.maximalIdeal R_v :=
-      (Valuation.mem_maximalIdeal_iff _ _).mpr hdiff_lt
-    refine ⟨a, ?_⟩
-    change IsLocalRing.residue R_v (algebraMap A R_v a) = IsLocalRing.residue R_v x
-    rw [← sub_eq_zero, ← map_sub]
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr hmem
-  exact (Ideal.quotEquivOfEq hker.symm).trans (RingHom.quotientKerEquivOfSurjective hsurj)
-
-@[simp]
-theorem adicCompletionResidueFieldEquiv_mk
-    (A : Type*) [CommRing A] [IsDedekindDomain A]
-    (K : Type*) [Field K] [Algebra A K] [IsFractionRing A K]
-    (v : HeightOneSpectrum A) (a : A) :
-    adicCompletionResidueFieldEquiv A K v (Ideal.Quotient.mk v.asIdeal a) =
-      IsLocalRing.residue (v.adicCompletionIntegers K)
-        (algebraMap A (v.adicCompletionIntegers K) a) := by
-  unfold adicCompletionResidueFieldEquiv
-  rfl
-
-instance instFiniteResidueFieldAdicCompletionIntegers
-    {K : Type*} [Field K] [NumberField K] (p : HeightOneSpectrum (𝓞 K)) :
-    Finite (IsLocalRing.ResidueField (p.adicCompletionIntegers K)) := by
-  have : Finite (𝓞 K ⧸ p.asIdeal) := Ring.HasFiniteQuotients.finiteQuotient p.ne_bot
-  exact Finite.of_equiv (𝓞 K ⧸ p.asIdeal)
-    (adicCompletionResidueFieldEquiv (𝓞 K) K p).toEquiv
-
-/-- The cardinality of the residue field of `p.adicCompletionIntegers K` equals the absolute ideal
-norm `p.asIdeal.absNorm`. -/
-theorem card_residueField_adicCompletionIntegers_eq_absNorm
-    {K : Type*} [Field K] [NumberField K] (p : HeightOneSpectrum (𝓞 K)) :
-    Nat.card (IsLocalRing.ResidueField (p.adicCompletionIntegers K)) = p.asIdeal.absNorm := by
-  rw [Nat.card_congr (adicCompletionResidueFieldEquiv (𝓞 K) K p).symm.toEquiv]
-  rfl
-
-/-- `Northcott` property for residue-field cardinalities across `p : HeightOneSpectrum (𝓞 K)`. -/
-theorem northcott_card_residueField_adicCompletionIntegers
-    (K : Type*) [Field K] [NumberField K] :
-    Northcott (fun p : HeightOneSpectrum (𝓞 K) ↦
-      Nat.card (IsLocalRing.ResidueField (p.adicCompletionIntegers K))) where
-  finite_le B := by
-    have : Infinite (𝓞 K) := Module.Free.infinite ℤ (𝓞 K)
-    simpa only [card_residueField_adicCompletionIntegers_eq_absNorm] using
-      Ring.HasFiniteQuotients.finite_absNorm_heightOneSpectrum_le (S := 𝓞 K) B
-
-/-- Over `ℚ`, every `v : HeightOneSpectrum (𝓞 ℚ)` has prime absolute ideal norm. -/
-theorem prime_absNorm_heightOneSpectrum_rat (v : HeightOneSpectrum (𝓞 ℚ)) :
-    v.asIdeal.absNorm.Prime := by
-  have _ : v.asIdeal.IsMaximal := v.isMaximal
-  obtain ⟨p, k, hk_pos, hp_mem, hp_prime, hnorm⟩ :=
-    Ideal.exists_prime_and_absNorm_eq_pow v.asIdeal
-  have hle : Ideal.span {(p : 𝓞 ℚ)} ≤ v.asIdeal :=
-    (Ideal.span_singleton_le_iff_mem v.asIdeal).mpr hp_mem
-  have hdvd : v.asIdeal.absNorm ∣ (Ideal.span {(p : 𝓞 ℚ)}).absNorm :=
-    Ideal.absNorm_dvd_absNorm_of_le hle
-  rw [Ideal.absNorm_span_natCast, RingOfIntegers.rank, Module.finrank_self, pow_one, hnorm] at hdvd
-  have hk1 : k = 1 := by
-    rcases (Nat.dvd_prime hp_prime).mp hdvd with h_one | h_eq
-    · exfalso
-      exact (ne_of_gt (one_lt_pow₀ hp_prime.one_lt hk_pos.ne')) h_one
-    · exact Nat.pow_right_injective hp_prime.one_lt (h_eq.trans (pow_one p).symm)
-  simpa [hnorm, hk1] using hp_prime
-
-/-- Over `ℚ`, `v ↦ v.asIdeal.absNorm` on `HeightOneSpectrum (𝓞 ℚ)` is injective. -/
-theorem absNorm_heightOneSpectrum_rat_injective :
-    Function.Injective (fun v : HeightOneSpectrum (𝓞 ℚ) ↦ v.asIdeal.absNorm) := by
-  intro v₁ v₂ hEq
-  dsimp only at hEq
-  have hp₁ : v₁.asIdeal.absNorm.Prime := prime_absNorm_heightOneSpectrum_rat v₁
-  have hp₂ : v₂.asIdeal.absNorm.Prime := prime_absNorm_heightOneSpectrum_rat v₂
-  have hcomap₁ := Ideal.span_singleton_absNorm hp₁
-  have hcomap₂ := Ideal.span_singleton_absNorm hp₂
-  rw [hEq] at hcomap₁
-  have hcomap_eq :
-      v₁.asIdeal.comap (algebraMap ℤ (𝓞 ℚ)) = v₂.asIdeal.comap (algebraMap ℤ (𝓞 ℚ)) :=
-    hcomap₁.symm.trans hcomap₂
-  have hsurj : Function.Surjective (algebraMap ℤ (𝓞 ℚ)) := by
-    intro x
-    refine ⟨Rat.ringOfIntegersEquiv x, ?_⟩
-    apply Rat.ringOfIntegersEquiv.injective
-    simp
-  ext x
-  obtain ⟨z, rfl⟩ := hsurj x
-  exact Ideal.ext_iff.mp hcomap_eq z
-
-end AdicCompletionResidue
 
 /-! ## Section 6: Characteristic-Free Hasse Bound Over Arbitrary Finite Fields `𝔽_q` -/
 
@@ -2091,13 +1308,6 @@ private noncomputable def toFuncField : WeierstrassPolyRing W₀ →+* Weierstra
   map_mul' z₁ z₂ := by
     ext <;> simp [weierstrassRatA, weierstrassRatB]
 
-private lemma toFuncField_injective :
-    Function.Injective (toFuncField (W₀ := W₀)) := by
-  intro z₁ z₂ h
-  apply WeierstrassPolyRing.ext
-  · exact RatFunc.algebraMap_injective F (congrArg WeierstrassFuncField.u h)
-  · exact RatFunc.algebraMap_injective F (congrArg WeierstrassFuncField.v h)
-
 end WeierstrassPolyRing
 
 /-- Fiber specialization ring `R_α = F[y] / (y² + A(α) y - B(α))` at `α ∈ F`. -/
@@ -3314,512 +2524,166 @@ theorem hasse_bound_finiteField {F : Type*} [Field F] [Fintype F]
 
 end HasseBoundFiniteField
 
-/-! ## Section 7: Euler-Product Deligne/Hasse Coefficient Bounds and `{3 / 2 < s.re}` Analyticity of `W.LSeries` -/
 
-section LSeriesConvergenceAndAnalyticity
+/-! ## Good Supersingular Reduction on `WeierstrassCurve ℚ`, Strict Hasse Bound `a_p(W)² < 4 p`,
+    Exceptional Trace Classification `(p, a_p) ∈ {(2, ±2), (3, ±3)}`, and Tame Character Self-Inversion -/
 
-open ArithmeticFunction IsDedekindDomain NumberField LSeries
-open scoped LSeries.notation
+/-- Frobenius trace `a_p(W) = p + 1 - #W̃_min(𝔽_p)` of a rational Weierstrass curve
+`W : WeierstrassCurve ℚ` at a prime `p`, computed on its `ℤ_[p]`-minimal model
+`(W.baseChange ℚ_[p]).minimal ℤ_[p]`. Note that Mathlib's `toAffine.Point` includes the point at
+infinity `0`. -/
+def apTrace (W : WeierstrassCurve ℚ) (p : ℕ) [Fact p.Prime] : ℤ :=
+  letI W_p := (W.baseChange ℚ_[p]).minimal ℤ_[p]
+  (p : ℤ) + 1 - (Nat.card (W_p.reduction ℤ_[p]).toAffine.Point : ℤ)
 
-/-- The constant coefficient of `W_loc.localPowerSeries R` is always `1`. -/
-lemma constantCoeff_localPowerSeries
-    (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-    {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
-    (W_loc : WeierstrassCurve K) :
-    (W_loc.localPowerSeries R).constantCoeff = 1 := by
-  rw [← PowerSeries.coeff_zero_eq_constantCoeff, WeierstrassCurve.localPowerSeries,
-    PowerSeries.coeff_invOfUnit]
-  simp
+/-- `W : WeierstrassCurve ℚ` has good reduction at `p` if its `ℤ_[p]`-minimal model has good
+reduction over `ℤ_[p]`. -/
+def HasGoodReductionAt (W : WeierstrassCurve ℚ) (p : ℕ) [Fact p.Prime] : Prop :=
+  ((W.baseChange ℚ_[p]).minimal ℤ_[p]).HasGoodReduction ℤ_[p]
 
-/-- The constant coefficient of `(W_loc.localPolynomial R : PowerSeries ℤ)` is always `1`. -/
-lemma constantCoeff_localPolynomial
-    (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-    {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
-    (W_loc : WeierstrassCurve K) :
-    PowerSeries.constantCoeff (W_loc.localPolynomial R : PowerSeries ℤ) = 1 := by
-  rw [Polynomial.constantCoeff_coe]
-  unfold WeierstrassCurve.localPolynomial
-  split_ifs <;> simp
+/-- `W : WeierstrassCurve ℚ` has good supersingular reduction at `p` if it has good reduction at
+`p` and `p ∣ a_p(W)` (covering both `a_p(W) = 0` and the exceptional traces `(p, a_p) = (2, ±2)`
+and `(3, ±3)`). -/
+def HasGoodSupersingularReductionAt (W : WeierstrassCurve ℚ) (p : ℕ) [Fact p.Prime] : Prop :=
+  HasGoodReductionAt W p ∧ (p : ℤ) ∣ apTrace W p
 
-/-- **Hasse Bound on Local Euler Power-Series Coefficients**:
-Over any DVR `R` with finite residue field of cardinality `q = Nat.card (ResidueField R)`, every
-Weierstrass curve `W_loc : WeierstrassCurve K` over the fraction field `K` satisfies
-`|((W_loc.localPowerSeries R).coeff k : ℝ)| ≤ (k + 1 : ℝ) * (Real.sqrt q) ^ k` for all `k : ℕ`. -/
-theorem abs_localPowerSeries_coeff_le
-    (R : Type*) [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-    [Finite (IsLocalRing.ResidueField R)]
-    {K : Type*} [Field K] [Algebra R K] [IsFractionRing R K]
-    (W_loc : WeierstrassCurve K) (k : ℕ) :
-    |((W_loc.localPowerSeries R).coeff k : ℝ)| ≤
-      ((k : ℝ) + 1) * (Real.sqrt (Nat.card (IsLocalRing.ResidueField R) : ℝ)) ^ k := by
-  let _ : Fintype (IsLocalRing.ResidueField R) := Fintype.ofFinite _
-  let q : ℕ := Nat.card (IsLocalRing.ResidueField R)
-  have hq_gt : 1 < q := by
-    dsimp [q]
-    rw [Nat.card_eq_fintype_card]
-    exact Fintype.one_lt_card
-  have hq_pos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (lt_trans Nat.zero_lt_one hq_gt)
-  have hsqrt_ge_one : (1 : ℝ) ≤ Real.sqrt (q : ℝ) := by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_le_sqrt (by exact_mod_cast hq_gt.le)
-  have hone_le_rhs : (1 : ℝ) ≤ ((k : ℝ) + 1) * (Real.sqrt (q : ℝ)) ^ k := by
-    have hk1 : (1 : ℝ) ≤ (k : ℝ) + 1 := by linarith [Nat.cast_nonneg (α := ℝ) k]
-    have hpow1 : (1 : ℝ) ≤ (Real.sqrt (q : ℝ)) ^ k := one_le_pow₀ hsqrt_ge_one
+/-- `Nat.card` of the residue field of `ℤ_[p]` equals `p`. -/
+theorem natCard_residueField_padicInt (p : ℕ) [Fact p.Prime] :
+    Nat.card (IsLocalRing.ResidueField ℤ_[p]) = p := by
+  rw [Nat.card_congr PadicInt.residueField.toEquiv, Nat.card_zmod]
+
+/-- **Hasse's Bound for Rational Elliptic Curves at Every Good Prime `p` (Including `p = 2, 3`)**:
+If `W : WeierstrassCurve ℚ` has good reduction at prime `p`, then `(apTrace W p)^2 ≤ 4 * p`. -/
+theorem apTrace_sq_le_four_mul_prime (W : WeierstrassCurve ℚ) (p : ℕ) [Fact p.Prime]
+    (hgood : HasGoodReductionAt W p) :
+    (apTrace W p) ^ 2 ≤ 4 * (p : ℤ) := by
+  let W_p := (W.baseChange ℚ_[p]).minimal ℤ_[p]
+  have _ : W_p.HasGoodReduction ℤ_[p] := hgood
+  have _ : (W_p.reduction ℤ_[p]).IsElliptic :=
+    (WeierstrassCurve.hasGoodReduction_iff_isElliptic_reduction (R := ℤ_[p])).mp hgood
+  have hbound :=
+    @hasse_bound_finiteField (IsLocalRing.ResidueField ℤ_[p]) _
+      (Fintype.ofEquiv (ZMod p) PadicInt.residueField.symm.toEquiv)
+      (W_p.reduction ℤ_[p]) ‹_›
+  rw [natCard_residueField_padicInt p] at hbound
+  exact hbound
+
+/-- For every prime `p`, `4 * p` is never a perfect square in `ℤ`. -/
+theorem four_mul_prime_ne_sq {p : ℕ} (hp : p.Prime) (a : ℤ) :
+    a ^ 2 ≠ 4 * (p : ℤ) := by
+  intro hsq
+  have h2dvd : (2 : ℤ) ∣ a ^ 2 := ⟨2 * (p : ℤ), by linarith⟩
+  have h2a : (2 : ℤ) ∣ a := Prime.dvd_of_dvd_pow Int.prime_two h2dvd
+  rcases h2a with ⟨b, rfl⟩
+  have hb2 : b ^ 2 = (p : ℤ) := by linarith
+  have hnat : b.natAbs ^ 2 = p := by
+    have : (b.natAbs : ℤ) ^ 2 = (p : ℤ) := by
+      rw [Int.natAbs_sq]; exact hb2
+    exact_mod_cast this
+  have hdvd : b.natAbs ∣ p := ⟨b.natAbs, by linarith [sq (b.natAbs)]⟩
+  rcases hp.eq_one_or_self_of_dvd b.natAbs hdvd with h1 | hp_eq
+  · rw [h1] at hnat
+    exact hp.ne_one hnat.symm
+  · rw [hp_eq] at hnat
+    have hgt : 1 < p := hp.one_lt
     nlinarith
-  let f : PowerSeries ℤ := W_loc.localPowerSeries R
-  have hf0 : f.coeff 0 = 1 := by
-    rw [PowerSeries.coeff_zero_eq_constantCoeff]
-    exact constantCoeff_localPowerSeries R W_loc
-  have hmul : f * (W_loc.localPolynomial R : PowerSeries ℤ) = 1 :=
-    PowerSeries.invOfUnit_mul (W_loc.localPolynomial R : PowerSeries ℤ) 1
-      (by simpa using constantCoeff_localPolynomial R W_loc)
-  let W' : WeierstrassCurve K := W_loc.minimal R
-  by_cases hgood : W'.HasGoodReduction R
-  · -- Good reduction: `(W'.reduction R)` is elliptic over `ResidueField R`, so Hasse's bound applies.
-    have _ : (W'.reduction R).IsElliptic :=
-      (WeierstrassCurve.hasGoodReduction_iff_isElliptic_reduction (R := R) (W := W')).mp hgood
-    let a : ℤ := (q : ℤ) + 1 - (Nat.card (W'.reduction R).toAffine.Point : ℤ)
-    have hhasse_int : a ^ 2 ≤ 4 * (q : ℤ) := hasse_bound_finiteField (W'.reduction R)
-    have hhasse_real : (a : ℝ) ^ 2 ≤ 4 * (q : ℝ) := by exact_mod_cast hhasse_int
-    have hpoly : W_loc.localPolynomial R =
-        1 - C a * Polynomial.X + C (q : ℤ) * Polynomial.X ^ 2 := by
-      unfold WeierstrassCurve.localPolynomial
-      exact ite_eq_left hgood
-    have hP_coe : (W_loc.localPolynomial R : PowerSeries ℤ) =
-        1 - PowerSeries.X * PowerSeries.C a +
-          PowerSeries.X ^ 2 * PowerSeries.C (q : ℤ) := by
-      rw [hpoly]
-      push_cast
-      ring
-    have hrel : f - (f * PowerSeries.X) * PowerSeries.C a +
-        (f * PowerSeries.X ^ 2) * PowerSeries.C (q : ℤ) = 1 := by
-      calc f - (f * PowerSeries.X) * PowerSeries.C a +
-              (f * PowerSeries.X ^ 2) * PowerSeries.C (q : ℤ)
-          = f * (1 - PowerSeries.X * PowerSeries.C a +
-              PowerSeries.X ^ 2 * PowerSeries.C (q : ℤ)) := by ring
-        _ = f * (W_loc.localPolynomial R : PowerSeries ℤ) := by rw [← hP_coe]
-        _ = 1 := hmul
-    have hf1 : f.coeff 1 = a := by
-      have hc1 := congrArg (PowerSeries.coeff 1) hrel
-      simp only [map_add, map_sub, PowerSeries.coeff_mul_C, PowerSeries.coeff_one,
-        ite_eq_right one_ne_zero] at hc1
-      have hx1 : PowerSeries.coeff 1 (f * PowerSeries.X) = f.coeff 0 := by
-        simp
-      have hx2 : PowerSeries.coeff 1 (f * PowerSeries.X ^ 2) = 0 := by
-        rw [PowerSeries.coeff_mul_X_pow', ite_eq_right (by decide)]
-      rw [hx1, hx2, hf0, one_mul, zero_mul, add_zero] at hc1
-      linarith
-    have hf_rec : ∀ m : ℕ, f.coeff (m + 2) = a * f.coeff (m + 1) - (q : ℤ) * f.coeff m := by
-      intro m
-      have hcm := congrArg (PowerSeries.coeff (m + 2)) hrel
-      simp only [map_add, map_sub, PowerSeries.coeff_mul_C, PowerSeries.coeff_one,
-        ite_eq_right (by omega : m + 2 ≠ 0)] at hcm
-      have hx1 : PowerSeries.coeff (m + 2) (f * PowerSeries.X) = f.coeff (m + 1) := by
-        simp
-      have hx2 : PowerSeries.coeff (m + 2) (f * PowerSeries.X ^ 2) = f.coeff m := by
-        simp
-      rw [hx1, hx2] at hcm
-      linarith
-    -- Factor `1 - a T + q T²` via complex conjugate roots `α, β` of norm `√q`.
-    let x₀ : ℝ := (a : ℝ) / 2
-    let y₀ : ℝ := Real.sqrt (4 * (q : ℝ) - (a : ℝ) ^ 2) / 2
-    let α : ℂ := (x₀ : ℂ) + (y₀ : ℂ) * Complex.I
-    let β : ℂ := (x₀ : ℂ) - (y₀ : ℂ) * Complex.I
-    have hα_add_β : α + β = (a : ℂ) := by
-      dsimp [α, β, x₀]
-      push_cast
-      ring
-    have hxy_sq : x₀ ^ 2 + y₀ ^ 2 = (q : ℝ) := by
-      dsimp [x₀, y₀]
-      have hdisc_nonneg : 0 ≤ 4 * (q : ℝ) - (a : ℝ) ^ 2 := sub_nonneg.mpr hhasse_real
-      have hsq : Real.sqrt (4 * (q : ℝ) - (a : ℝ) ^ 2) ^ 2 = 4 * (q : ℝ) - (a : ℝ) ^ 2 :=
-        Real.sq_sqrt hdisc_nonneg
-      linarith
-    have hα_mul_β : α * β = (q : ℂ) := by
-      calc α * β = ((x₀ : ℂ) ^ 2 - (y₀ : ℂ) ^ 2 * Complex.I ^ 2) := by dsimp [α, β]; ring
-        _ = ((x₀ ^ 2 + y₀ ^ 2 : ℝ) : ℂ) := by rw [Complex.I_sq]; push_cast; ring
-        _ = (q : ℂ) := by rw [hxy_sq]; norm_cast
-    have hβ_conj : β = starRingEnd ℂ α := by
-      dsimp [α, β]
-      simp [sub_eq_add_neg]
-    have hnorm_α : ‖α‖ = Real.sqrt (q : ℝ) := by
-      have hmul_c : (‖α‖ : ℂ) ^ 2 = (q : ℂ) := by
-        rw [← Complex.mul_conj' α, ← hβ_conj, hα_mul_β]
-      have hsq_r : ‖α‖ ^ 2 = (q : ℝ) :=
-        Complex.ofReal_injective (by simpa using hmul_c)
-      rw [← hsq_r, Real.sqrt_sq (norm_nonneg α)]
-    have hnorm_β : ‖β‖ = Real.sqrt (q : ℝ) := by
-      rw [hβ_conj, Complex.norm_conj, hnorm_α]
-    let S : ℕ → ℂ := fun m ↦ ∑ j ∈ Finset.range (m + 1), α ^ j * β ^ (m - j)
-    have hS_zero : S 0 = 1 := by simp [S]
-    have hS_one : S 1 = (a : ℂ) := by
-      simp only [S, Finset.sum_range_succ, Finset.range_one, Finset.sum_singleton,
-        Nat.sub_zero, pow_zero, one_mul, Nat.sub_self, pow_one, mul_one]
-      rw [add_comm, hα_add_β]
-    have hS_step : ∀ m : ℕ, S (m + 1) = β ^ (m + 1) + α * S m := by
-      intro m
-      dsimp [S]
-      rw [Finset.sum_range_succ', pow_zero, one_mul, Nat.sub_zero, add_comm, Finset.mul_sum]
-      congr 1
-      refine Finset.sum_congr rfl fun j _ ↦ ?_
-      rw [Nat.succ_sub_succ_eq_sub, pow_succ', mul_assoc]
-    have hS_rec : ∀ m : ℕ, S (m + 2) = (a : ℂ) * S (m + 1) - (q : ℂ) * S m := by
-      intro m
-      rw [← hα_add_β, ← hα_mul_β]
-      have h1 := hS_step (m + 1)
-      have h2 := hS_step m
-      calc S (m + 2) = β ^ (m + 2) + α * S (m + 1) := h1
-        _ = β * (S (m + 1) - α * S m) + α * S (m + 1) := by
-            have hβ_sub : S (m + 1) - α * S m = β ^ (m + 1) := sub_eq_of_eq_add h2
-            rw [hβ_sub, pow_succ']
-        _ = (α + β) * S (m + 1) - (α * β) * S m := by ring
-    have hc_eq_S : ∀ m : ℕ, ((f.coeff m : ℤ) : ℂ) = S m ∧
-        ((f.coeff (m + 1) : ℤ) : ℂ) = S (m + 1) := by
-      intro m
-      induction m with
-      | zero =>
-        refine ⟨?_, ?_⟩
-        · simp [hf0, hS_zero]
-        · simp [hf1, hS_one]
-      | succ n ih =>
-        refine ⟨ih.2, ?_⟩
-        rw [hf_rec n]
-        push_cast
-        rw [ih.1, ih.2, hS_rec n]
-    have hck : ((f.coeff k : ℤ) : ℂ) = S k := (hc_eq_S k).1
-    have hnorm_eq : |((f.coeff k : ℤ) : ℝ)| = ‖S k‖ := by
-      rw [← hck, ← Complex.ofReal_intCast, Complex.norm_real, Real.norm_eq_abs]
-    rw [hnorm_eq]
-    calc ‖S k‖ = ‖∑ j ∈ Finset.range (k + 1), α ^ j * β ^ (k - j)‖ := rfl
-      _ ≤ ∑ j ∈ Finset.range (k + 1), ‖α ^ j * β ^ (k - j)‖ := norm_sum_le _ _
-      _ = ∑ j ∈ Finset.range (k + 1), (Real.sqrt (q : ℝ)) ^ k := by
-          refine Finset.sum_congr rfl fun j hj ↦ ?_
-          have hj_le : j ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-          rw [norm_mul, norm_pow, norm_pow, hnorm_α, hnorm_β, ← pow_add,
-            Nat.add_sub_of_le hj_le]
-      _ = ((k : ℝ) + 1) * (Real.sqrt (q : ℝ)) ^ k := by
-          rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-          push_cast
-          rfl
-  · -- Bad reduction: `localPolynomial ∈ {1 - X, 1 + X, 1}`, so `|f.coeff k| ≤ 1`.
-    suffices h1 : |((f.coeff k : ℤ) : ℝ)| ≤ 1 from h1.trans hone_le_rhs
-    by_cases hsplit : W'.HasSplitMultiplicativeReduction R
-    · have hpoly : W_loc.localPolynomial R = 1 - Polynomial.X := by
-        unfold WeierstrassCurve.localPolynomial
-        rw [ite_eq_right hgood, ite_eq_left hsplit]
-      have hrel : f - f * PowerSeries.X = 1 := by
-        have hP : (W_loc.localPolynomial R : PowerSeries ℤ) = 1 - PowerSeries.X := by
-          rw [hpoly]; push_cast; rfl
-        calc f - f * PowerSeries.X = f * (1 - PowerSeries.X) := by ring
-          _ = 1 := hP ▸ hmul
-      have hall : ∀ m : ℕ, f.coeff m = 1 := by
-        intro m
-        induction m with
-        | zero => exact hf0
-        | succ n ih =>
-          have hc := congrArg (PowerSeries.coeff (n + 1)) hrel
-          simp only [map_sub, PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero n)] at hc
-          have hx : PowerSeries.coeff (n + 1) (f * PowerSeries.X) = f.coeff n := by
-            simp
-          rw [hx, ih] at hc
-          linarith
-      simp [hall k]
-    · by_cases hmult : W'.HasMultiplicativeReduction R
-      · have hpoly : W_loc.localPolynomial R = 1 + Polynomial.X := by
-          unfold WeierstrassCurve.localPolynomial
-          rw [ite_eq_right hgood, ite_eq_right hsplit, ite_eq_left hmult]
-        have hrel : f + f * PowerSeries.X = 1 := by
-          have hP : (W_loc.localPolynomial R : PowerSeries ℤ) = 1 + PowerSeries.X := by
-            rw [hpoly]; push_cast; rfl
-          calc f + f * PowerSeries.X = f * (1 + PowerSeries.X) := by ring
-            _ = 1 := hP ▸ hmul
-        have hall : ∀ m : ℕ, |((f.coeff m : ℤ) : ℝ)| = 1 := by
-          intro m
-          induction m with
-          | zero => simp [hf0]
-          | succ n ih =>
-            have hc := congrArg (PowerSeries.coeff (n + 1)) hrel
-            simp only [map_add, PowerSeries.coeff_one, ite_eq_right (Nat.succ_ne_zero n)] at hc
-            have hx : PowerSeries.coeff (n + 1) (f * PowerSeries.X) = f.coeff n := by
-              simp
-            rw [hx] at hc
-            have hneg : f.coeff (n + 1) = -f.coeff n := by linarith
-            rw [hneg, Int.cast_neg, abs_neg, ih]
-        exact (hall k).le
-      · have hpoly : W_loc.localPolynomial R = 1 := by
-          unfold WeierstrassCurve.localPolynomial
-          rw [ite_eq_right hgood, ite_eq_right hsplit, ite_eq_right hmult]
-        have hf_eq_one : f = 1 := by
-          have hP : (W_loc.localPolynomial R : PowerSeries ℤ) = 1 := by
-            rw [hpoly]; push_cast; rfl
-          simpa [hP] using hmul
-        rw [hf_eq_one, PowerSeries.coeff_one]
-        split_ifs <;> norm_num
 
-private lemma mul_card_divisors_le_of_coprime {u v : ℕ} (hcop : Nat.Coprime u v) :
-    u.divisors.card * v.divisors.card ≤ (u * v).divisors.card := by
-  by_cases huv : u = 0 ∨ v = 0
-  · rcases huv with rfl | rfl <;> simp
-  push Not at huv
-  rcases huv with ⟨hu, hv⟩
-  rw [← Finset.card_product]
-  refine Finset.card_le_card_of_injOn (fun p : ℕ × ℕ ↦ p.1 * p.2)
-    (fun p hp ↦ ?_) (fun p hp q hq heq ↦ ?_)
-  · rcases Finset.mem_product.mp hp with ⟨hp1, hp2⟩
-    exact Nat.mem_divisors.mpr
-      ⟨mul_dvd_mul (Nat.dvd_of_mem_divisors hp1) (Nat.dvd_of_mem_divisors hp2),
-       mul_ne_zero hu hv⟩
-  · rcases Finset.mem_product.mp hp with ⟨hp1, hp2⟩
-    rcases Finset.mem_product.mp hq with ⟨hq1, hq2⟩
-    have hd1 : p.1 ∣ q.1 := by
-      have hc : Nat.Coprime p.1 q.2 :=
-        (hcop.coprime_dvd_left (Nat.dvd_of_mem_divisors hp1)).coprime_dvd_right
-          (Nat.dvd_of_mem_divisors hq2)
-      exact hc.dvd_of_dvd_mul_right ⟨p.2, heq.symm⟩
-    have hd2 : q.1 ∣ p.1 := by
-      have hc : Nat.Coprime q.1 p.2 :=
-        (hcop.coprime_dvd_left (Nat.dvd_of_mem_divisors hq1)).coprime_dvd_right
-          (Nat.dvd_of_mem_divisors hp2)
-      exact hc.dvd_of_dvd_mul_right ⟨q.2, heq⟩
-    have heq1 : p.1 = q.1 := Nat.dvd_antisymm hd1 hd2
-    have hp1_ne : p.1 ≠ 0 := fun h0 ↦ by simp [h0] at hp1
-    dsimp at heq
-    have heq2 : p.2 = q.2 := mul_left_cancel₀ hp1_ne (heq1 ▸ heq)
-    exact Prod.ext heq1 heq2
+/-- **Strict Hasse Inequality `(apTrace W p)^2 < 4 * p`** at every prime `p` of good reduction
+(showing in particular that the Hecke polynomial `X^2 - a_p X + p` always has strictly negative
+discriminant `a_p^2 - 4 p < 0` and hence distinct conjugate roots `α ≠ β`). -/
+theorem apTrace_sq_lt_four_mul_prime (W : WeierstrassCurve ℚ) (p : ℕ) [hp : Fact p.Prime]
+    (hgood : HasGoodReductionAt W p) :
+    (apTrace W p) ^ 2 < 4 * (p : ℤ) :=
+  lt_of_le_of_ne (apTrace_sq_le_four_mul_prime W p hgood) (four_mul_prime_ne_sq hp.out (apTrace W p))
 
-/-- **Global Deligne/Hasse Coefficient Bound on `W.LFunction`**:
-For every `W : WeierstrassCurve ℚ` and every `n : ℕ`,
-`|(W.LFunction n : ℝ)| ≤ (n.divisors.card : ℝ) * Real.sqrt n`. -/
-theorem abs_LFunction_le_card_divisors_mul_sqrt (W : WeierstrassCurve ℚ) (n : ℕ) :
-    |((W.LFunction n : ℤ) : ℝ)| ≤ (n.divisors.card : ℝ) * Real.sqrt n := by
-  let q_fn : HeightOneSpectrum (𝓞 ℚ) → ℕ :=
-    fun p ↦ Nat.card (IsLocalRing.ResidueField (p.adicCompletionIntegers ℚ))
-  let f_fn : HeightOneSpectrum (𝓞 ℚ) → PowerSeries ℤ :=
-    fun p ↦ (W.baseChange (p.adicCompletion ℚ)).localPowerSeries (p.adicCompletionIntegers ℚ)
-  let E_fn : HeightOneSpectrum (𝓞 ℚ) → ArithmeticFunction ℤ :=
-    fun p ↦ ofPowerSeries (q_fn p) (f_fn p)
-  have hq_eq_norm : ∀ p : HeightOneSpectrum (𝓞 ℚ), q_fn p = Ideal.absNorm p.asIdeal :=
-    fun p ↦ card_residueField_adicCompletionIntegers_eq_absNorm p
-  have hq_prime : ∀ p : HeightOneSpectrum (𝓞 ℚ), (q_fn p).Prime :=
-    fun p ↦ (hq_eq_norm p).symm ▸ prime_absNorm_heightOneSpectrum_rat p
-  have hq_inj : Function.Injective q_fn := by
-    intro p₁ p₂ h
-    apply absNorm_heightOneSpectrum_rat_injective
-    change Ideal.absNorm p₁.asIdeal = Ideal.absNorm p₂.asIdeal
-    rwa [← hq_eq_norm p₁, ← hq_eq_norm p₂]
-  have hf_const : ∀ p : HeightOneSpectrum (𝓞 ℚ), (f_fn p).constantCoeff = 1 :=
-    fun p ↦ constantCoeff_localPowerSeries (p.adicCompletionIntegers ℚ)
-      (W.baseChange (p.adicCompletion ℚ))
-  -- Prove by Finset induction that every finite partial Euler product satisfies both the
-  -- prime-support invariant and the `d(m) √m` bound.
-  have hpartial : ∀ s : Finset (HeightOneSpectrum (𝓞 ℚ)),
-      (∀ m : ℕ, (∏ p ∈ s, E_fn p) m ≠ 0 → ∀ b : HeightOneSpectrum (𝓞 ℚ), b ∉ s → ¬ (q_fn b ∣ m)) ∧
-      (∀ m : ℕ, |(((∏ p ∈ s, E_fn p) m : ℤ) : ℝ)| ≤ (m.divisors.card : ℝ) * Real.sqrt m) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty =>
-      refine ⟨fun m hm b _ hdiv ↦ ?_, fun m ↦ ?_⟩
-      · rw [Finset.prod_empty] at hm
-        have hm1 : m = 1 := by
-          by_contra hne1
-          exact hm (ArithmeticFunction.one_apply_ne hne1)
-        rw [hm1] at hdiv
-        exact (hq_prime b).not_dvd_one hdiv
-      · rw [Finset.prod_empty]
-        by_cases hm1 : m = 1
-        · subst hm1; simp
-        · rw [ArithmeticFunction.one_apply_ne hm1]
-          simp only [Int.cast_zero, abs_zero]
-          exact mul_nonneg (Nat.cast_nonneg _) (Real.sqrt_nonneg _)
-    | @insert a s ha ih =>
-      rcases ih with ⟨ih_supp, ih_bound⟩
-      have hpa : (q_fn a).Prime := hq_prime a
-      have hqa_gt : 1 < q_fn a := hpa.one_lt
-      have hE_supp : ∀ u : ℕ, E_fn a u ≠ 0 → ∃ k : ℕ, (q_fn a) ^ k = u := by
-        intro u hu
-        by_contra hno
-        apply hu
-        dsimp [E_fn]
-        rw [ArithmeticFunction.ofPowerSeries_apply hqa_gt, Function.extend_apply' _ _ _ hno,
-          Pi.zero_apply]
-      -- At most one term `(u, v) ∈ m.divisorsAntidiagonal` has `E_fn a u * (∏ p ∈ s, E_fn p) v ≠ 0`.
-      have hunique_uv : ∀ {m : ℕ} {uv₁ uv₂ : ℕ × ℕ},
-          uv₁ ∈ m.divisorsAntidiagonal → uv₂ ∈ m.divisorsAntidiagonal →
-          E_fn a uv₁.1 * (∏ p ∈ s, E_fn p) uv₁.2 ≠ 0 →
-          E_fn a uv₂.1 * (∏ p ∈ s, E_fn p) uv₂.2 ≠ 0 → uv₁ = uv₂ := by
-        intro m uv₁ uv₂ hmem1 hmem2 hnz1 hnz2
-        obtain ⟨k₁, hk₁⟩ := hE_supp uv₁.1 (left_ne_zero_of_mul hnz1)
-        obtain ⟨k₂, hk₂⟩ := hE_supp uv₂.1 (left_ne_zero_of_mul hnz2)
-        have hndvd1 : ¬ (q_fn a ∣ uv₁.2) := ih_supp uv₁.2 (right_ne_zero_of_mul hnz1) a ha
-        have hndvd2 : ¬ (q_fn a ∣ uv₂.2) := ih_supp uv₂.2 (right_ne_zero_of_mul hnz2) a ha
-        have hmul_eq : (q_fn a) ^ k₁ * uv₁.2 = (q_fn a) ^ k₂ * uv₂.2 := by
-          rw [hk₁, hk₂, (Nat.mem_divisorsAntidiagonal.mp hmem1).1,
-            (Nat.mem_divisorsAntidiagonal.mp hmem2).1]
-        have hk_eq : k₁ = k₂ := by
-          rcases lt_trichotomy k₁ k₂ with hlt | heq | hgt
-          · exfalso
-            obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hlt
-            have hdiv : q_fn a ∣ uv₁.2 := by
-              have hcancel : uv₁.2 = (q_fn a) ^ (d + 1) * uv₂.2 := by
-                apply mul_left_cancel₀ (pow_ne_zero k₁ hpa.ne_zero)
-                calc (q_fn a) ^ k₁ * uv₁.2 = (q_fn a) ^ k₂ * uv₂.2 := hmul_eq
-                  _ = (q_fn a) ^ k₁ * ((q_fn a) ^ (d + 1) * uv₂.2) := by
-                      rw [hd, Nat.add_assoc, pow_add, mul_assoc]
-              exact ⟨(q_fn a) ^ d * uv₂.2, by rw [hcancel, pow_succ', mul_assoc]⟩
-            exact hndvd1 hdiv
-          · exact heq
-          · exfalso
-            obtain ⟨d, hd⟩ := Nat.exists_eq_add_of_lt hgt
-            have hdiv : q_fn a ∣ uv₂.2 := by
-              have hcancel : uv₂.2 = (q_fn a) ^ (d + 1) * uv₁.2 := by
-                apply mul_left_cancel₀ (pow_ne_zero k₂ hpa.ne_zero)
-                calc (q_fn a) ^ k₂ * uv₂.2 = (q_fn a) ^ k₁ * uv₁.2 := hmul_eq.symm
-                  _ = (q_fn a) ^ k₂ * ((q_fn a) ^ (d + 1) * uv₁.2) := by
-                      rw [hd, Nat.add_assoc, pow_add, mul_assoc]
-              exact ⟨(q_fn a) ^ d * uv₁.2, by rw [hcancel, pow_succ', mul_assoc]⟩
-            exact hndvd2 hdiv
-        subst hk_eq
-        have hu_eq : uv₁.1 = uv₂.1 := hk₁.symm.trans hk₂
-        have hv_eq : uv₁.2 = uv₂.2 :=
-          mul_left_cancel₀ (pow_ne_zero k₁ hpa.ne_zero) hmul_eq
-        exact Prod.ext hu_eq hv_eq
-      refine ⟨fun m hm b hb hdiv ↦ ?_, fun m ↦ ?_⟩
-      · rw [Finset.prod_insert ha, ArithmeticFunction.mul_apply] at hm
-        obtain ⟨uv, huv_mem, huv_nz⟩ := Finset.exists_ne_zero_of_sum_ne_zero hm
-        obtain ⟨k, hk⟩ := hE_supp uv.1 (left_ne_zero_of_mul huv_nz)
-        have hm_eq : (q_fn a) ^ k * uv.2 = m := by
-          rw [hk, (Nat.mem_divisorsAntidiagonal.mp huv_mem).1]
-        rw [← hm_eq] at hdiv
-        have hpb : (q_fn b).Prime := hq_prime b
-        rcases hpb.dvd_mul.mp hdiv with hd1 | hd2
-        · have hd_qa : q_fn b ∣ q_fn a := hpb.dvd_of_dvd_pow hd1
-          have heq_q : q_fn b = q_fn a := (Nat.dvd_prime hpa).mp hd_qa |>.resolve_left hpb.ne_one
-          exact hb (hq_inj heq_q ▸ Finset.mem_insert_self a s)
-        · exact ih_supp uv.2 (right_ne_zero_of_mul huv_nz) b
-            (fun hbs ↦ hb (Finset.mem_insert_of_mem hbs)) hd2
-      · rw [Finset.prod_insert ha, ArithmeticFunction.mul_apply]
-        by_cases hex : ∃ uv ∈ m.divisorsAntidiagonal,
-            E_fn a uv.1 * (∏ p ∈ s, E_fn p) uv.2 ≠ 0
-        · obtain ⟨uv, huv_mem, huv_nz⟩ := hex
-          have hsum_single :
-              (∑ x ∈ m.divisorsAntidiagonal, E_fn a x.1 * (∏ p ∈ s, E_fn p) x.2) =
-                E_fn a uv.1 * (∏ p ∈ s, E_fn p) uv.2 := by
-            refine Finset.sum_eq_single uv (fun x hx hne ↦ ?_) (fun hnot ↦ (hnot huv_mem).elim)
-            by_contra hx_nz
-            exact hne (hunique_uv hx huv_mem hx_nz huv_nz)
-          rw [hsum_single, Int.cast_mul, abs_mul]
-          obtain ⟨k, hk⟩ := hE_supp uv.1 (left_ne_zero_of_mul huv_nz)
-          have hndvd : ¬ (q_fn a ∣ uv.2) := ih_supp uv.2 (right_ne_zero_of_mul huv_nz) a ha
-          have hcop : Nat.Coprime uv.1 uv.2 := by
-            rw [← hk]
-            exact (hpa.coprime_iff_not_dvd.mpr hndvd).pow_left k
-          have hm_eq : uv.1 * uv.2 = m := (Nat.mem_divisorsAntidiagonal.mp huv_mem).1
-          have hEu : |((E_fn a uv.1 : ℤ) : ℝ)| ≤ ((k : ℝ) + 1) * (Real.sqrt (q_fn a : ℝ)) ^ k := by
-            rw [← hk]
-            dsimp [E_fn]
-            rw [ArithmeticFunction.ofPowerSeries_apply_pow hqa_gt]
-            exact abs_localPowerSeries_coeff_le (a.adicCompletionIntegers ℚ)
-              (W.baseChange (a.adicCompletion ℚ)) k
-          have hdiv_u : uv.1.divisors.card = k + 1 := by
-            rw [← hk, Nat.divisors_prime_pow hpa, Finset.card_map, Finset.card_range]
-          have hsqrt_u : (Real.sqrt (q_fn a : ℝ)) ^ k = Real.sqrt (uv.1 : ℝ) := by
-            rw [← hk, Nat.cast_pow]
-            have hpow_sqrt : ∀ (x : ℝ), 0 ≤ x → ∀ (m : ℕ), (Real.sqrt x) ^ m = Real.sqrt (x ^ m) := by
-              intro x hx m
-              induction m with
-              | zero => simp
-              | succ t iht =>
-                rw [pow_succ, pow_succ, iht, ← Real.sqrt_mul (pow_nonneg hx t)]
-            exact hpow_sqrt (q_fn a : ℝ) (Nat.cast_nonneg _) k
-          have hEu' : |((E_fn a uv.1 : ℤ) : ℝ)| ≤ (uv.1.divisors.card : ℝ) * Real.sqrt uv.1 := by
-            calc |((E_fn a uv.1 : ℤ) : ℝ)|
-                ≤ ((k : ℝ) + 1) * (Real.sqrt (q_fn a : ℝ)) ^ k := hEu
-              _ = (uv.1.divisors.card : ℝ) * Real.sqrt uv.1 := by
-                  rw [hdiv_u, hsqrt_u]; push_cast; rfl
-          have hEv := ih_bound uv.2
-          have hcard_mul : (uv.1.divisors.card : ℝ) * (uv.2.divisors.card : ℝ) ≤
-              (m.divisors.card : ℝ) := by
-            rw [← hm_eq]
-            exact_mod_cast mul_card_divisors_le_of_coprime hcop
-          have hsqrt_mul : Real.sqrt (uv.1 : ℝ) * Real.sqrt (uv.2 : ℝ) = Real.sqrt (m : ℝ) := by
-            rw [← Real.sqrt_mul (Nat.cast_nonneg _), ← Nat.cast_mul, hm_eq]
-          calc |((E_fn a uv.1 : ℤ) : ℝ)| * |(((∏ p ∈ s, E_fn p) uv.2 : ℤ) : ℝ)|
-              ≤ ((uv.1.divisors.card : ℝ) * Real.sqrt uv.1) *
-                  ((uv.2.divisors.card : ℝ) * Real.sqrt uv.2) :=
-                mul_le_mul hEu' hEv (abs_nonneg _)
-                  (mul_nonneg (Nat.cast_nonneg _) (Real.sqrt_nonneg _))
-            _ = ((uv.1.divisors.card : ℝ) * (uv.2.divisors.card : ℝ)) *
-                  (Real.sqrt uv.1 * Real.sqrt uv.2) := by ring
-            _ ≤ (m.divisors.card : ℝ) * Real.sqrt m := by
-                rw [hsqrt_mul]
-                exact mul_le_mul_of_nonneg_right hcard_mul (Real.sqrt_nonneg _)
-        · push Not at hex
-          rw [Finset.sum_eq_zero hex, Int.cast_zero, abs_zero]
-          exact mul_nonneg (Nat.cast_nonneg _) (Real.sqrt_nonneg _)
-  -- Pass from finite partial Euler products to `W.LFunction n` via `tendsTo_eulerProduct_ofPowerSeries`.
-  have _ : Northcott q_fn := northcott_card_residueField_adicCompletionIntegers ℚ
-  have hev := ArithmeticFunction.tendsTo_eulerProduct_ofPowerSeries q_fn f_fn hf_const n
-  obtain ⟨s, hs⟩ := hev.exists
-  have hLF_eq : W.LFunction n = (∏ p ∈ s, E_fn p) n := hs.symm
-  rw [hLF_eq]
-  exact (hpartial s).2 n
+/-- **Complete Classification of Nonzero Supersingular Traces over `ℚ`**:
+If `W : WeierstrassCurve ℚ` has good supersingular reduction at a prime `p` and `apTrace W p ≠ 0`,
+then either `p = 2` and `apTrace W p ∈ {2, -2}`, or `p = 3` and `apTrace W p ∈ {3, -3}`. -/
+theorem nonzero_supersingular_trace_classification (W : WeierstrassCurve ℚ) (p : ℕ)
+    [hp : Fact p.Prime] (hss : HasGoodSupersingularReductionAt W p) (hne : apTrace W p ≠ 0) :
+    (p = 2 ∧ (apTrace W p = 2 ∨ apTrace W p = -2)) ∨
+      (p = 3 ∧ (apTrace W p = 3 ∨ apTrace W p = -3)) := by
+  have hlt : (apTrace W p) ^ 2 < 4 * (p : ℤ) := apTrace_sq_lt_four_mul_prime W p hss.1
+  rcases hss.2 with ⟨k, hk⟩
+  have hk_ne : k ≠ 0 := by
+    intro hk0; apply hne; rw [hk, hk0, mul_zero]
+  have hp_pos : (0 : ℤ) < (p : ℤ) := Nat.cast_pos.mpr hp.out.pos
+  have hk2_ge : (1 : ℤ) ≤ k ^ 2 := by
+    have : k ≤ -1 ∨ 1 ≤ k := by omega
+    rcases this with h | h <;> nlinarith
+  have hp_lt_4 : (p : ℤ) * k ^ 2 < 4 := by
+    have h1 : (p : ℤ) * ((p : ℤ) * k ^ 2) < (p : ℤ) * 4 := by
+      calc (p : ℤ) * ((p : ℤ) * k ^ 2) = ((p : ℤ) * k) ^ 2 := by ring
+        _ = (apTrace W p) ^ 2 := by rw [← hk]
+        _ < 4 * (p : ℤ) := hlt
+        _ = (p : ℤ) * 4 := by ring
+    exact lt_of_mul_lt_mul_left h1 hp_pos.le
+  have hp_le_3 : p ≤ 3 := by
+    have : (p : ℤ) < 4 := by nlinarith
+    omega
+  have hp_ge_2 : 2 ≤ p := hp.out.two_le
+  have hp23 : p = 2 ∨ p = 3 := by omega
+  rcases hp23 with rfl | rfl
+  · left
+    refine ⟨rfl, ?_⟩
+    push_cast at hk hp_lt_4
+    have hk2_lt : k ^ 2 < 2 := by nlinarith
+    have hk_pm : k = 1 ∨ k = -1 := by
+      have : -1 ≤ k ∧ k ≤ 1 := ⟨by nlinarith, by nlinarith⟩
+      omega
+    rcases hk_pm with rfl | rfl
+    · left; linarith
+    · right; linarith
+  · right
+    refine ⟨rfl, ?_⟩
+    push_cast at hk hp_lt_4
+    have hk2_lt : k ^ 2 < 2 := by nlinarith
+    have hk_pm : k = 1 ∨ k = -1 := by
+      have : -1 ≤ k ∧ k ≤ 1 := ⟨by nlinarith, by nlinarith⟩
+      omega
+    rcases hk_pm with rfl | rfl
+    · left; linarith
+    · right; linarith
 
-/-- **Hasse Abscissa Bound for `W.LFunction`**:
-For every `W : WeierstrassCurve ℚ`, the abscissa of absolute convergence of `(↑) ∘ W.LFunction` is
-at most `3 / 2`. -/
-theorem abscissaOfAbsConv_LFunction_le (W : WeierstrassCurve ℚ) :
-    LSeries.abscissaOfAbsConv ((↑) ∘ W.LFunction) ≤ ((3 : ℝ) / 2 : ℝ) := by
-  refine LSeries.abscissaOfAbsConv_le_of_forall_lt_LSeriesSummable fun y hy ↦ ?_
-  let g : ℕ → ℂ := fun n ↦ ((Real.sqrt (n : ℝ) : ℝ) : ℂ)
-  have hg : LSeriesSummable g (y : ℂ) := by
-    refine LSeriesSummable_of_le_const_mul_rpow (x := (3 : ℝ) / 2)
-      (by simpa using hy) ⟨1, fun n _ ↦ ?_⟩
-    dsimp [g]
-    rw [Complex.norm_real, Real.norm_of_nonneg (Real.sqrt_nonneg _), one_mul,
-      show (3 : ℝ) / 2 - 1 = (1 : ℝ) / 2 by norm_num, ← Real.sqrt_eq_rpow]
-  have hg_conv : LSeriesSummable (g ⍟ g) (y : ℂ) := hg.convolution hg
-  refine Summable.of_norm_bounded hg_conv.norm fun n ↦ ?_
-  by_cases hn : n = 0
-  · subst hn
-    simp
-  · rw [LSeries.norm_term_eq, LSeries.norm_term_eq, ite_eq_right hn, ite_eq_right hn]
-    refine div_le_div_of_nonneg_right ?_ (Real.rpow_nonneg (Nat.cast_nonneg n) _)
-    have hconv_eq : (g ⍟ g) n =
-        (((n.divisorsAntidiagonal.card : ℝ) * Real.sqrt (n : ℝ) : ℝ) : ℂ) := by
-      rw [LSeries.convolution_def]
-      dsimp [g]
-      have hterm : ∀ uv ∈ n.divisorsAntidiagonal,
-          ((Real.sqrt (uv.1 : ℝ) : ℝ) : ℂ) * ((Real.sqrt (uv.2 : ℝ) : ℝ) : ℂ) =
-            ((Real.sqrt (n : ℝ) : ℝ) : ℂ) := by
-        intro uv huv
-        rw [← Complex.ofReal_mul, ← Real.sqrt_mul (Nat.cast_nonneg _),
-          ← Nat.cast_mul, (Nat.mem_divisorsAntidiagonal.mp huv).1]
-      rw [Finset.sum_congr rfl hterm, Finset.sum_const, nsmul_eq_mul]
-      push_cast
-      rfl
-    have hcard_le : n.divisors.card ≤ n.divisorsAntidiagonal.card := by
-      rw [← Nat.image_fst_divisorsAntidiagonal]
-      exact Finset.card_image_le
-    rw [hconv_eq, Complex.norm_real,
-      Real.norm_of_nonneg (mul_nonneg (Nat.cast_nonneg _) (Real.sqrt_nonneg _))]
-    have hnorm_LF : ‖(((↑) ∘ W.LFunction) n : ℂ)‖ = |((W.LFunction n : ℤ) : ℝ)| := by
-      change ‖((W.LFunction n : ℤ) : ℂ)‖ = _
-      rw [← Complex.ofReal_intCast, Complex.norm_real, Real.norm_eq_abs]
-    rw [hnorm_LF]
-    exact (abs_LFunction_le_card_divisors_mul_sqrt W n).trans
-      (mul_le_mul_of_nonneg_right (by exact_mod_cast hcard_le) (Real.sqrt_nonneg _))
+/-- The finite tame torsion subgroup `Δ` of `ℤ_p^×` in Sprung's decomposition `G_∞ ≅ Δ × Γ`
+([Sprung 2012, §2, p. 1487](https://arxiv.org/pdf/0903.3419#page=5)):
+`(ℤ/4ℤ)^×` of order `2` when `p = 2`, and `(ℤ/pℤ)^×` of order `p - 1` when `p` is odd. -/
+abbrev TameDelta (p : ℕ) : Type :=
+  (ZMod (if p = 2 then 4 else p))ˣ
 
-/-- **Analyticity of `W.LSeries` on `{s ∈ ℂ | 3 / 2 < s.re}`**:
-For every `W : WeierstrassCurve ℚ`, Mathlib's Hasse–Weil `L`-series `W.LSeries` is complex-analytic
-on a neighborhood of every point in the Hasse half-plane `{s : ℂ | (3 : ℝ) / 2 < s.re}`. -/
-theorem analyticOnNhd_LSeries (W : WeierstrassCurve ℚ) :
-    AnalyticOnNhd ℂ W.LSeries {s : ℂ | (3 : ℝ) / 2 < s.re} := by
-  change AnalyticOnNhd ℂ (LSeries ((↑) ∘ W.LFunction)) {s : ℂ | (3 : ℝ) / 2 < s.re}
-  refine (LSeries_analyticOnNhd ((↑) ∘ W.LFunction)).mono fun s hs ↦ ?_
-  exact lt_of_le_of_lt (abscissaOfAbsConv_LFunction_le W) (EReal.coe_lt_coe_iff.mpr hs)
+lemma sq_eq_one_tameDelta_two (g : TameDelta 2) : g ^ 2 = 1 := by
+  change g ^ 2 = (1 : (ZMod 4)ˣ)
+  revert g
+  decide
 
-end LSeriesConvergenceAndAnalyticity
+lemma sq_eq_one_tameDelta_three (g : TameDelta 3) : g ^ 2 = 1 := by
+  change g ^ 2 = (1 : (ZMod 3)ˣ)
+  revert g
+  decide
 
-end TruthMines.StrongBsdAndTamagawa
+/-- **Self-Inversion of Every Tame Character at Nonzero Supersingular Trace**:
+Whenever `W : WeierstrassCurve ℚ` has good supersingular reduction at `p` with `apTrace W p ≠ 0`
+(forcing `p ∈ {2, 3}`, including the sign character on `(ℤ/4ℤ)^×` at `p = 2`), every character
+`η : TameDelta p →* M` into any monoid/units group `M` satisfies `(η g)^2 = 1` for all
+`g : TameDelta p`, and when `M` is a group, `η (g⁻¹) = η g` and `(η g)⁻¹ = η g`. -/
+theorem tameCharacter_sq_eq_one_of_nonzero_supersingular_trace
+    {W : WeierstrassCurve ℚ} {p : ℕ} [Fact p.Prime]
+    (hss : HasGoodSupersingularReductionAt W p) (hne : apTrace W p ≠ 0)
+    {M : Type*} [Monoid M] (η : TameDelta p →* M) (g : TameDelta p) :
+    η g ^ 2 = 1 := by
+  rw [← map_pow]
+  rcases nonzero_supersingular_trace_classification W p hss hne with ⟨rfl, _⟩ | ⟨rfl, _⟩
+  · rw [sq_eq_one_tameDelta_two g, map_one]
+  · rw [sq_eq_one_tameDelta_three g, map_one]
 
-end
+theorem tameCharacter_self_inverse_of_nonzero_supersingular_trace
+    {W : WeierstrassCurve ℚ} {p : ℕ} [Fact p.Prime]
+    (hss : HasGoodSupersingularReductionAt W p) (hne : apTrace W p ≠ 0)
+    {G : Type*} [Group G] (η : TameDelta p →* G) (g : TameDelta p) :
+    (η g)⁻¹ = η g ∧ η (g⁻¹) = η g := by
+  have hsq : η g * η g = 1 := by
+    simpa [sq] using tameCharacter_sq_eq_one_of_nonzero_supersingular_trace hss hne η g
+  have hinv : (η g)⁻¹ = η g := inv_eq_of_mul_eq_one_right hsq
+  exact ⟨hinv, by rw [map_inv, hinv]⟩
+
+end TruthMines.SprungChromaticConjectures
