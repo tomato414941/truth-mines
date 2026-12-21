@@ -50,13 +50,17 @@ noncomputable def pairWeight (K : ι → ι → ℝ) (X Y : Finset ι) : ℝ :=
   ∑ x ∈ X, ∑ y ∈ Y, K x y
 
 /-- A two-time unitary solution of the nonautonomous Schrödinger equation. -/
-structure IsPropagator (Φ : Interaction d a b) (U : ℝ → ℝ → SpinOp d) : Prop where
+structure IsMatrixPropagator (H : ℝ → SpinOp d) (a b : ℝ)
+    (U : ℝ → ℝ → SpinOp d) : Prop where
   identity : ∀ t ∈ Icc a b, U t t = 1
   unitary : ∀ t ∈ Icc a b, ∀ s ∈ Icc a b, U t s ∈ Matrix.unitaryGroup (SpinWord d) ℂ
   hasDerivWithinAt : ∀ s ∈ Icc a b, ∀ t ∈ Icc a b,
-    HasDerivWithinAt (fun r => U r s) ((-Complex.I) • (Φ.hamiltonian t * U t s))
-      (Icc a b) t
+    HasDerivWithinAt (fun r => U r s) ((-Complex.I) • (H t * U t s)) (Icc a b) t
   comp : ∀ t ∈ Icc a b, ∀ r ∈ Icc a b, ∀ s ∈ Icc a b, U t r * U r s = U t s
+
+/-- The propagator of the interaction's actual Hamiltonian. -/
+abbrev IsPropagator (Φ : Interaction d a b) (U : ℝ → ℝ → SpinOp d) : Prop :=
+  IsMatrixPropagator Φ.hamiltonian a b U
 
 /-- Heisenberg evolution associated with the two-time propagator. -/
 def heisenberg (U : ℝ → ℝ → SpinOp d) (t s : ℝ) (A : SpinOp d) : SpinOp d :=

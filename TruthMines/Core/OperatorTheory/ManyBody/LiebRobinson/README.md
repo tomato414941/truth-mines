@@ -1,8 +1,9 @@
 # Time-dependent finite-volume Lieb–Robinson bound
 
-**Draft status:** the physical spin support, interaction, propagator specification,
-and exact target proposition are implemented and elaborate. The bound and the
-unitary propagator's existence are **not yet proved** in this Draft.
+**Draft status:** the physical spin support, interaction, and exact target
+proposition are implemented. The actual time-dependent unitary propagator is
+now proved in Lean (Interaction.exists_propagator). The commutator bound is
+**not yet proved** in this Draft.
 
 **Foundation track:** quantum-many-body-info, k-local Hamiltonian spectral and
 locality theorems.
