@@ -30,6 +30,9 @@ a definition, not a theorem or axiom.
   hold without a minimum-degree assumption on the shore. Greedily choosing
   the two least-risk successors is checked to realize the predicted
   number of depth leaves as an abstract binary exploration.
+- `ShortWalks.lean`: below the girth, a nonbacktracking walk is a path;
+  two distinct paths to the same endpoint cannot have total length below
+  the girth. This is the collision exclusion for the exterior trees.
 - `AdjustableTheta.lean`: three internally disjoint families of adjustable
   paths with compatible lengths and budgets give an actual simple cycle
   of a prescribed even length. Matching parity does not assume a
