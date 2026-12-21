@@ -389,12 +389,12 @@ theorem cmcLegendreWitness_pureProductState_nonneg
   rw [heq]
   exact hQ_nn
 
-theorem partialTraceB_posSemidef {α β : Type*} [Fintype α] [Fintype β] [DecidableEq β]
+theorem partialTraceB_posSemidef {α β : Type*} [Fintype α] [Fintype β]
     {ρ : Matrix (α × β) (α × β) ℂ} (hρ : ρ.PosSemidef) :
     (partialTraceB ρ).PosSemidef :=
   TruthMines.Core.InformationTheory.Quantum.posSemidef_partialTraceRight hρ
 
-theorem partialTraceA_posSemidef {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α]
+theorem partialTraceA_posSemidef {α β : Type*} [Fintype α] [Fintype β]
     {ρ : Matrix (α × β) (α × β) ℂ} (hρ : ρ.PosSemidef) :
     (partialTraceA ρ).PosSemidef :=
   TruthMines.Core.InformationTheory.Quantum.posSemidef_partialTraceLeft hρ

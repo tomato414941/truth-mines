@@ -291,7 +291,7 @@ theorem QuantumChannel.exists_unitary_dilation (Φ : QuantumChannel ι ι) :
     rw [h0, zero_add]
     refine Finset.sum_congr rfl fun t _ => ?_
     simp [Matrix.mul_apply, V]
-  rw [hconj, hpt, ← hV₀ X]
+  rw [hconj, hpt, ← hV₀ X, QuantumChannel.map_apply]
 
 end UnitaryStinespring
 

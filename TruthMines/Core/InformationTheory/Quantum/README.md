@@ -17,12 +17,16 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   directly to `TruthMines.Core.InformationTheory.Law` (`0 ≤ S(ρ) ≤ log |ι|`, unitary invariance,
   and `S(ρ) = 0 ↔ ρ² = ρ`).
 - **`ChoiKraus.lean`**: Positive (`IsPositiveMap`), completely positive (`IsCompletelyPositive`),
-  and trace-preserving (`IsTracePreserving`) superoperators, the Choi matrix `choiMatrix`, Kraus
-  superoperators `krausSuperop`, **Choi's Theorem** (`isCompletelyPositive_iff_choiMatrix_posSemidef`
-  and `isCompletelyPositive_iff_exists_kraus` with Kraus rank `r ≤ |ι| · |κ|`), the Kraus
-  trace-preservation criterion `isTracePreserving_krausSuperop_iff` (`∑_r K_rᴴ K_r = I`), and
-  packaged CPTP maps `QuantumChannel ι κ` (closed under identity, composition, unitary conjugation,
-  and partial trace).
+  and trace-preserving (`IsTracePreserving`) superoperators, the star-algebra block equivalence
+  `cstarBlockStarAlgEquiv` (`CStarMatrix α α (Matrix ι ι ℂ) ≃⋆ₐ[ℂ] Matrix (α × ι) (α × ι) ℂ`) and
+  exact interoperability equivalence `isCompletelyPositive_iff_exists_completelyPositiveMap` with
+  Mathlib's `CompletelyPositiveMap` (`Matrix ι ι ℂ →CP Matrix κ κ ℂ`), the Choi matrix `choiMatrix`,
+  Kraus superoperators `krausSuperop`, **Choi's Theorem**
+  (`isCompletelyPositive_iff_choiMatrix_posSemidef` and `isCompletelyPositive_iff_exists_kraus` with
+  Kraus rank `r ≤ |ι| · |κ|`), the Kraus trace-preservation criterion
+  `isTracePreserving_krausSuperop_iff` (`∑_r K_rᴴ K_r = I`), and packaged CPTP maps
+  `QuantumChannel ι κ` (implementing `LinearMapClass` and `CompletelyPositiveMapClass`, closed under
+  identity, composition, unitary conjugation, and partial trace).
 - **`Stinespring.lean`**: Isometric matrices `IsIsometryMatrix`, Stinespring dilation and
   complementary superoperators (`stinespringSuperop`, `complementarySuperop`,
   `QuantumChannel.complementaryOfStinespring` — track interface for degradable / coherent-information

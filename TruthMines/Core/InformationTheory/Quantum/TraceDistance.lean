@@ -422,6 +422,11 @@ theorem traceDistance_self (ρ : DensityMatrix ι) : traceDistance ρ ρ = 0 := 
     (hermitianTraceNorm_eq_zero_iff _).mpr (sub_self _)
   rw [h0, mul_zero]
 
+theorem hermitianTraceNorm_congr {A B : Matrix ι ι ℂ}
+    (hA : A.IsHermitian) (hB : B.IsHermitian) (h : A = B) :
+    hermitianTraceNorm hA = hermitianTraceNorm hB := by
+  subst h; rfl
+
 theorem traceDistance_eq_zero_iff (ρ σ : DensityMatrix ι) :
     traceDistance ρ σ = 0 ↔ ρ = σ := by
   unfold traceDistance
@@ -434,55 +439,25 @@ theorem traceDistance_symm (ρ σ : DensityMatrix ι) :
     traceDistance ρ σ = traceDistance σ ρ := by
   unfold traceDistance
   congr 1
-  have hneg : -(ρ.mat - σ.mat) = σ.mat - ρ.mat := neg_sub _ _
-  have hEq :
-      hermitianTraceNorm (ρ.isHermitian.sub σ.isHermitian).neg =
-        hermitianTraceNorm (σ.isHermitian.sub ρ.isHermitian) := by
-    have hchar : (-(ρ.mat - σ.mat)).charpoly = (σ.mat - ρ.mat).charpoly := by rw [hneg]
-    have heig :=
-      ((ρ.isHermitian.sub σ.isHermitian).neg.eigenvalues_eq_eigenvalues_iff
-        (σ.isHermitian.sub ρ.isHermitian)).mpr hchar
-    unfold hermitianTraceNorm
-    rw [heig]
-  rw [← hEq, hermitianTraceNorm_neg]
+  rw [← hermitianTraceNorm_neg (ρ.isHermitian.sub σ.isHermitian)]
+  exact hermitianTraceNorm_congr _ _ (neg_sub _ _)
 
 theorem traceDistance_triangle (ρ σ τ : DensityMatrix ι) :
     traceDistance ρ τ ≤ traceDistance ρ σ + traceDistance σ τ := by
   unfold traceDistance
   rw [← mul_add]
   refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
-  have hadd : (ρ.mat - σ.mat) + (σ.mat - τ.mat) = ρ.mat - τ.mat := sub_add_sub_cancel _ _ _
-  have hchar : ((ρ.mat - σ.mat) + (σ.mat - τ.mat)).charpoly = (ρ.mat - τ.mat).charpoly := by
-    rw [hadd]
-  have heig :=
-    (((ρ.isHermitian.sub σ.isHermitian).add
-      (σ.isHermitian.sub τ.isHermitian)).eigenvalues_eq_eigenvalues_iff
-      (ρ.isHermitian.sub τ.isHermitian)).mpr hchar
-  have hnorm_eq :
-      hermitianTraceNorm (ρ.isHermitian.sub τ.isHermitian) =
-        hermitianTraceNorm
-          ((ρ.isHermitian.sub σ.isHermitian).add (σ.isHermitian.sub τ.isHermitian)) := by
-    unfold hermitianTraceNorm
-    rw [heig]
-  rw [hnorm_eq]
+  rw [hermitianTraceNorm_congr (ρ.isHermitian.sub τ.isHermitian)
+      ((ρ.isHermitian.sub σ.isHermitian).add (σ.isHermitian.sub τ.isHermitian))
+      (sub_add_sub_cancel _ _ _).symm]
   exact hermitianTraceNorm_add_le _ _
 
 theorem traceDistance_le_one (ρ σ : DensityMatrix ι) :
     traceDistance ρ σ ≤ 1 := by
   unfold traceDistance
-  have hEq : ρ.mat - σ.mat = ρ.mat + (-σ.mat) := sub_eq_add_neg _ _
-  have hchar : (ρ.mat - σ.mat).charpoly = (ρ.mat + (-σ.mat)).charpoly := by rw [hEq]
-  have heig :=
-    ((ρ.isHermitian.sub σ.isHermitian).eigenvalues_eq_eigenvalues_iff
-      (ρ.isHermitian.add σ.isHermitian.neg)).mpr hchar
-  have hnorm :
-      hermitianTraceNorm (ρ.isHermitian.sub σ.isHermitian) =
-        hermitianTraceNorm (ρ.isHermitian.add σ.isHermitian.neg) := by
-    unfold hermitianTraceNorm
-    rw [heig]
-  have hle :
-      hermitianTraceNorm (ρ.isHermitian.sub σ.isHermitian) ≤ 2 := by
-    rw [hnorm]
+  have hle : hermitianTraceNorm (ρ.isHermitian.sub σ.isHermitian) ≤ 2 := by
+    rw [hermitianTraceNorm_congr (ρ.isHermitian.sub σ.isHermitian)
+        (ρ.isHermitian.add σ.isHermitian.neg) (sub_eq_add_neg _ _)]
     calc hermitianTraceNorm (ρ.isHermitian.add σ.isHermitian.neg)
         ≤ hermitianTraceNorm ρ.isHermitian + hermitianTraceNorm σ.isHermitian.neg :=
           hermitianTraceNorm_add_le _ _
@@ -504,11 +479,7 @@ theorem traceDistance_conjUnitary (ρ σ : DensityMatrix ι)
       U * (ρ.mat - σ.mat) * Uᴴ := by
     change U * ρ.mat * Uᴴ - U * σ.mat * Uᴴ = U * (ρ.mat - σ.mat) * Uᴴ
     rw [Matrix.mul_sub, Matrix.sub_mul]
-  have hcongr :
-      ∀ {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian),
-        A = B → hermitianTraceNorm hA = hermitianTraceNorm hB := by
-    intro A B hA hB h; subst h; rfl
-  rw [hcongr ((ρ.conjUnitary U hU).isHermitian.sub (σ.conjUnitary U hU).isHermitian) _ hsub]
+  rw [hermitianTraceNorm_congr _ _ hsub]
   exact hermitianTraceNorm_conjUnitary (ρ.isHermitian.sub σ.isHermitian) hU
 
 theorem re_trace_posPart_sub_eq_traceDistance (ρ σ : DensityMatrix ι) :
@@ -607,21 +578,12 @@ theorem hermitianTraceNorm_apply_le_of_positive_tracePreserving
     calc Φ H = Φ (H⁺ - H⁻) := by rw [CFC.posPart_sub_negPart H hH]
       _ = Φ (H⁺) - Φ (H⁻) := map_sub Φ _ _
       _ = Φ (H⁺) + (-Φ (H⁻)) := sub_eq_add_neg _ _
-  have hchar : (Φ H).charpoly = (Φ (H⁺) + (-Φ (H⁻))).charpoly := by
-    rw [hdecomp]
-  have heig :=
-    ((hPos.isHermitian hH).eigenvalues_eq_eigenvalues_iff
-      (hP.isHermitian.add hN.isHermitian.neg)).mpr hchar
-  have hnorm_eq :
-      hermitianTraceNorm (hPos.isHermitian hH) =
-        hermitianTraceNorm (hP.isHermitian.add hN.isHermitian.neg) := by
-    unfold hermitianTraceNorm
-    rw [heig]
   have hsum_norm :
       ((H⁺).trace).re + ((H⁻).trace).re = hermitianTraceNorm hH := by
     have := congrArg Complex.re (trace_posPart_add_trace_negPart hH)
     simpa using this
-  rw [hnorm_eq]
+  rw [hermitianTraceNorm_congr (hPos.isHermitian hH) (hP.isHermitian.add hN.isHermitian.neg)
+      hdecomp]
   calc hermitianTraceNorm (hP.isHermitian.add hN.isHermitian.neg)
       ≤ hermitianTraceNorm hP.isHermitian + hermitianTraceNorm hN.isHermitian.neg :=
         hermitianTraceNorm_add_le _ _
@@ -643,26 +605,11 @@ theorem traceDistance_mapPositiveTracePreserving_le
       (σ.mapPositiveTracePreserving hPos hTP) ≤ traceDistance ρ σ := by
   unfold traceDistance
   refine mul_le_mul_of_nonneg_left ?_ (by norm_num)
-  have hsub :
-      (ρ.mapPositiveTracePreserving hPos hTP).mat -
-        (σ.mapPositiveTracePreserving hPos hTP).mat = Φ (ρ.mat - σ.mat) :=
-    (map_sub Φ ρ.mat σ.mat).symm
-  have hchar :
-      ((ρ.mapPositiveTracePreserving hPos hTP).mat -
-        (σ.mapPositiveTracePreserving hPos hTP).mat).charpoly =
-      (Φ (ρ.mat - σ.mat)).charpoly := by
-    rw [hsub]
-  have heig :=
-    (((ρ.mapPositiveTracePreserving hPos hTP).isHermitian.sub
-      (σ.mapPositiveTracePreserving hPos hTP).isHermitian).eigenvalues_eq_eigenvalues_iff
-      (hPos.isHermitian (ρ.isHermitian.sub σ.isHermitian))).mpr hchar
-  have hnorm_eq :
-      hermitianTraceNorm ((ρ.mapPositiveTracePreserving hPos hTP).isHermitian.sub
-        (σ.mapPositiveTracePreserving hPos hTP).isHermitian) =
-      hermitianTraceNorm (hPos.isHermitian (ρ.isHermitian.sub σ.isHermitian)) := by
-    unfold hermitianTraceNorm
-    rw [heig]
-  rw [hnorm_eq]
+  rw [hermitianTraceNorm_congr
+      ((ρ.mapPositiveTracePreserving hPos hTP).isHermitian.sub
+        (σ.mapPositiveTracePreserving hPos hTP).isHermitian)
+      (hPos.isHermitian (ρ.isHermitian.sub σ.isHermitian))
+      (map_sub Φ ρ.mat σ.mat).symm]
   exact hermitianTraceNorm_apply_le_of_positive_tracePreserving hPos hTP
     (ρ.isHermitian.sub σ.isHermitian)
 

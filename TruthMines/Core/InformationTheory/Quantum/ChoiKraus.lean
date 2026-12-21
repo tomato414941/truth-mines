@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.CStarAlgebra.CompletelyPositiveMap
 public import TruthMines.Core.InformationTheory.Quantum.DensityAndPartialTrace
 
 /-!
@@ -7,16 +8,20 @@ public import TruthMines.Core.InformationTheory.Quantum.DensityAndPartialTrace
 
 Shared formalization of finite-dimensional quantum channels and Choi's complete-positivity theorem
 under the `quantum-many-body-info` Core track:
-- Blockwise ancilla lifting `liftLeft α Φ` ($\mathrm{id}_{M_\alpha} \otimes \Phi$) and positivity
+- Blockwise ancilla lifting `liftLeft α Φ` ($\mathrm{id}_{M_\alpha} \otimes \Phi$), positivity
   (`IsPositiveMap`), complete-positivity (`IsCompletelyPositive`), and trace-preservation
-  (`IsTracePreserving`) predicates;
+  (`IsTracePreserving`) predicates, together with the exact star-algebra equivalence
+  `cstarBlockStarAlgEquiv` between Mathlib's `CStarMatrix α α (Matrix ι ι ℂ)` and flattened
+  `Matrix (α × ι) (α × ι) ℂ` and full equivalence with Mathlib's `CompletelyPositiveMap`
+  (`Matrix ι ι ℂ →CP Matrix κ κ ℂ`);
 - The Choi–Jamiołkowski matrix `choiMatrix Φ` via the unnormalized maximally entangled state
   `maxEntProj ι`, with linear Choi inversion `apply_eq_sum_choiMatrix` and trace-preservation
   criterion `isTracePreserving_iff_partialTraceRight_choiMatrix`;
 - **Choi–Kraus Theorem (Choi 1975)**: equivalences `isCompletelyPositive_iff_choiMatrix_posSemidef`
   and `isCompletelyPositive_iff_exists_kraus` (`Φ X = ∑ s, K s * X * (K s)ᴴ` with Kraus rank
   `r ≤ |ι| * |κ|`), together with `isTracePreserving_krausSuperop_iff` (`∑ r, (K r)ᴴ * K r = 1`);
-- `QuantumChannel ι κ` (CPTP linear maps), action on `DensityMatrix`, Hermiticity preservation, and
+- `QuantumChannel ι κ` (CPTP linear maps implementing `LinearMapClass` and Mathlib's
+  `CompletelyPositiveMapClass`), action on `DensityMatrix`, Hermiticity preservation, and
   canonical channels (`id`, `comp`, `conjUnitary`, `ofPartialTraceRight`, `ofPartialTraceLeft`).
 -/
 
@@ -24,11 +29,12 @@ under the `quantum-many-body-info` Core track:
 
 set_option autoImplicit false
 
-open scoped BigOperators Matrix MatrixOrder Kronecker ComplexOrder
+open scoped BigOperators Matrix MatrixOrder Matrix.Norms.L2Operator Kronecker ComplexOrder
+  CStarAlgebra
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
-/-! ## Ancilla lifting and superoperator predicates -/
+/-! ## Ancilla lifting, Mathlib `CompletelyPositiveMap` interoperability, and predicates -/
 
 section Superoperators
 
@@ -67,20 +73,39 @@ theorem liftLeft_apply (α : Type*) (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ
     (M : Matrix (α × ι) (α × ι) ℂ) (a₁ a₂ : α) (k₁ k₂ : κ) :
     liftLeft α Φ M (a₁, k₁) (a₂, k₂) = Φ (blockSlice M a₁ a₂) k₁ k₂ := rfl
 
-theorem liftLeft_submatrix_prodCongrLeft {α β : Type*} (e : α ≃ β)
-    (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) (M : Matrix (β × ι) (β × ι) ℂ) :
-    liftLeft α Φ
-        (M.submatrix (Equiv.prodCongrLeft fun _ => e) (Equiv.prodCongrLeft fun _ => e)) =
-      (liftLeft β Φ M).submatrix
-        (Equiv.prodCongrLeft fun _ => e) (Equiv.prodCongrLeft fun _ => e) := by
-  ext ⟨a₁, k₁⟩ ⟨a₂, k₂⟩
-  have hblk :
-      blockSlice
-          (M.submatrix (Equiv.prodCongrLeft fun _ => e) (Equiv.prodCongrLeft fun _ => e)) a₁ a₂ =
-        blockSlice M (e a₁) (e a₂) := by
-    ext i₁ i₂
-    rfl
-  simp [hblk]
+/-- Star-algebra equivalence between Mathlib's block `CStarMatrix α α (Matrix ι ι ℂ)` and the
+flattened product-index matrix algebra `Matrix (α × ι) (α × ι) ℂ`. -/
+def cstarBlockStarAlgEquiv (α ι : Type*) [Fintype α] [Fintype ι] :
+    CStarMatrix α α (Matrix ι ι ℂ) ≃⋆ₐ[ℂ] Matrix (α × ι) (α × ι) ℂ where
+  toFun M := Matrix.of fun p q => M p.1 q.1 p.2 q.2
+  invFun N := CStarMatrix.ofMatrix fun a₁ a₂ => blockSlice N a₁ a₂
+  left_inv M := by ext a₁ a₂ i₁ i₂; rfl
+  right_inv N := by ext ⟨a₁, i₁⟩ ⟨a₂, i₂⟩; rfl
+  map_mul' M₁ M₂ := by
+    ext ⟨a₁, i₁⟩ ⟨a₂, i₂⟩
+    change (∑ a : α, M₁ a₁ a * M₂ a a₂) i₁ i₂ =
+      ∑ p : α × ι, M₁ a₁ p.1 i₁ p.2 * M₂ p.1 a₂ p.2 i₂
+    rw [Matrix.sum_apply, Fintype.sum_prod_type]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    simp [Matrix.mul_apply]
+  map_add' M₁ M₂ := by ext ⟨a₁, i₁⟩ ⟨a₂, i₂⟩; rfl
+  map_smul' c M := by ext ⟨a₁, i₁⟩ ⟨a₂, i₂⟩; rfl
+  map_star' M := by ext ⟨a₁, i₁⟩ ⟨a₂, i₂⟩; rfl
+
+@[simp]
+theorem cstarBlockStarAlgEquiv_map {α : Type*} [Fintype α] [Fintype ι] [Fintype κ]
+    (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) (M : CStarMatrix α α (Matrix ι ι ℂ)) :
+    cstarBlockStarAlgEquiv α κ (M.map Φ) = liftLeft α Φ (cstarBlockStarAlgEquiv α ι M) :=
+  rfl
+
+/-- Positivity of a block `CStarMatrix α α (Matrix ι ι ℂ)` agrees with `Matrix.PosSemidef` of its
+flattened `(α × ι) × (α × ι)` matrix. -/
+theorem cstarBlockStarAlgEquiv_nonneg_iff {α : Type*} [Fintype α] [Fintype ι] [DecidableEq ι]
+    (M : CStarMatrix α α (Matrix ι ι ℂ)) :
+    0 ≤ M ↔ (cstarBlockStarAlgEquiv α ι M).PosSemidef := by
+  rw [← Matrix.nonneg_iff_posSemidef]
+  exact ⟨map_nonneg (cstarBlockStarAlgEquiv α ι),
+    fun h => by simpa using map_nonneg (cstarBlockStarAlgEquiv α ι).symm h⟩
 
 /-- A linear map between complex matrix algebras is positive if it preserves `Matrix.PosSemidef`. -/
 def IsPositiveMap [Fintype ι] [Fintype κ] (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) : Prop :=
@@ -98,42 +123,75 @@ def IsTracePreserving [Fintype ι] [Fintype κ]
     (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) : Prop :=
   ∀ X : Matrix ι ι ℂ, (Φ X).trace = X.trace
 
-/-- Complete positivity lifts to any finite ancilla index type `α` in any universe. -/
+/-- Bundle an `IsCompletelyPositive` matrix superoperator as Mathlib's `CompletelyPositiveMap`
+(`Matrix ι ι ℂ →CP Matrix κ κ ℂ`). -/
+def IsCompletelyPositive.toCompletelyPositiveMap [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ] {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ}
+    (hΦ : IsCompletelyPositive Φ) : Matrix ι ι ℂ →CP Matrix κ κ ℂ where
+  toLinearMap := Φ
+  map_cstarMatrix_nonneg' k M hM := by
+    rw [cstarBlockStarAlgEquiv_nonneg_iff, cstarBlockStarAlgEquiv_map]
+    exact hΦ k ((cstarBlockStarAlgEquiv_nonneg_iff M).mp hM)
+
+@[simp]
+theorem IsCompletelyPositive.coe_toCompletelyPositiveMap_linearMap [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ] {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ}
+    (hΦ : IsCompletelyPositive Φ) :
+    (hΦ.toCompletelyPositiveMap : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) = Φ :=
+  rfl
+
+/-- Every Mathlib `CompletelyPositiveMap` between complex matrix algebras satisfies
+`IsCompletelyPositive`. -/
+theorem _root_.CompletelyPositiveMap.isCompletelyPositive [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ] (ψ : Matrix ι ι ℂ →CP Matrix κ κ ℂ) :
+    IsCompletelyPositive (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) := by
+  intro n M hM
+  let M₀ : CStarMatrix (Fin n) (Fin n) (Matrix ι ι ℂ) :=
+    (cstarBlockStarAlgEquiv (Fin n) ι).symm M
+  have hM₀ : 0 ≤ M₀ := by
+    rw [cstarBlockStarAlgEquiv_nonneg_iff, StarAlgEquiv.apply_symm_apply]
+    exact hM
+  have hmap : 0 ≤ M₀.map ψ := ψ.map_cstarMatrix_nonneg M₀ hM₀
+  rw [cstarBlockStarAlgEquiv_nonneg_iff] at hmap
+  have heq : M₀.map (ψ : Matrix ι ι ℂ → Matrix κ κ ℂ) =
+      M₀.map (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) := rfl
+  rw [heq, cstarBlockStarAlgEquiv_map, StarAlgEquiv.apply_symm_apply] at hmap
+  exact hmap
+
+/-- Exact equivalence between `IsCompletelyPositive` and Mathlib's `CompletelyPositiveMap`. -/
+theorem isCompletelyPositive_iff_exists_completelyPositiveMap [Fintype ι] [DecidableEq ι]
+    [Fintype κ] [DecidableEq κ] (Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) :
+    IsCompletelyPositive Φ ↔
+      ∃ ψ : Matrix ι ι ℂ →CP Matrix κ κ ℂ, (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) = Φ :=
+  ⟨fun hΦ => ⟨hΦ.toCompletelyPositiveMap, rfl⟩,
+    by rintro ⟨ψ, rfl⟩; exact ψ.isCompletelyPositive⟩
+
+/-- Complete positivity lifts to any finite ancilla index type `α` in any universe, via Mathlib's
+`CompletelyPositiveMap.map_cstarMatrix_nonneg`. -/
 theorem IsCompletelyPositive.liftLeft_posSemidef {α : Type*} [Fintype α] [Fintype ι] [Fintype κ]
     {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ} (hΦ : IsCompletelyPositive Φ)
     {M : Matrix (α × ι) (α × ι) ℂ} (hM : M.PosSemidef) :
     (liftLeft α Φ M).PosSemidef := by
-  let e : Fin (Fintype.card α) ≃ α := (Fintype.equivFin α).symm
-  let ep : Fin (Fintype.card α) × ι ≃ α × ι := Equiv.prodCongrLeft fun _ => e
-  let eq : Fin (Fintype.card α) × κ ≃ α × κ := Equiv.prodCongrLeft fun _ => e
-  have hMe : (M.submatrix ep ep).PosSemidef := hM.submatrix ep
-  have hL : (liftLeft (Fin (Fintype.card α)) Φ (M.submatrix ep ep)).PosSemidef :=
-    hΦ (Fintype.card α) hMe
-  have hEq :
-      liftLeft (Fin (Fintype.card α)) Φ (M.submatrix ep ep) =
-        (liftLeft α Φ M).submatrix eq eq :=
-    liftLeft_submatrix_prodCongrLeft e Φ M
-  rw [hEq, Matrix.posSemidef_submatrix_equiv eq] at hL
-  exact hL
+  classical
+  let ψ : Matrix ι ι ℂ →CP Matrix κ κ ℂ := hΦ.toCompletelyPositiveMap
+  let M₀ : CStarMatrix α α (Matrix ι ι ℂ) := (cstarBlockStarAlgEquiv α ι).symm M
+  have hM₀ : 0 ≤ M₀ := by
+    rw [cstarBlockStarAlgEquiv_nonneg_iff, StarAlgEquiv.apply_symm_apply]
+    exact hM
+  have hmap : 0 ≤ M₀.map ψ := ψ.map_cstarMatrix_nonneg M₀ hM₀
+  rw [cstarBlockStarAlgEquiv_nonneg_iff] at hmap
+  have heq : M₀.map (ψ : Matrix ι ι ℂ → Matrix κ κ ℂ) = M₀.map Φ := rfl
+  rw [heq, cstarBlockStarAlgEquiv_map, StarAlgEquiv.apply_symm_apply] at hmap
+  exact hmap
 
-/-- Every completely positive map is positive. -/
+/-- Every completely positive map is positive (via Mathlib's `OrderHomClass` on
+`CompletelyPositiveMap`). -/
 theorem IsCompletelyPositive.isPositiveMap [Fintype ι] [Fintype κ]
     {Φ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ} (hΦ : IsCompletelyPositive Φ) :
     IsPositiveMap Φ := by
+  classical
   intro X hX
-  let e₁ : ι ≃ Unit × ι := (Equiv.punitProd ι).symm
-  let e₂ : κ ≃ Unit × κ := (Equiv.punitProd κ).symm
-  have hXU : (X.submatrix e₁.symm e₁.symm).PosSemidef := hX.submatrix e₁.symm
-  have hL : (liftLeft Unit Φ (X.submatrix e₁.symm e₁.symm)).PosSemidef :=
-    hΦ.liftLeft_posSemidef hXU
-  have hEq : (liftLeft Unit Φ (X.submatrix e₁.symm e₁.symm)).submatrix e₂ e₂ = Φ X := by
-    ext k₁ k₂
-    have hblk : blockSlice (X.submatrix e₁.symm e₁.symm) () () = X := by
-      ext i₁ i₂
-      rfl
-    simp [e₂, hblk]
-  rw [← hEq]
-  exact hL.submatrix e₂
+  exact Matrix.nonneg_iff_posSemidef.mp (map_nonneg hΦ.toCompletelyPositiveMap hX.nonneg)
 
 end Superoperators
 
@@ -437,17 +495,57 @@ structure QuantumChannel (ι κ : Type*) [Fintype ι] [Fintype κ] where
 
 namespace QuantumChannel
 
-instance : CoeFun (QuantumChannel ι κ) (fun _ => Matrix ι ι ℂ → Matrix κ κ ℂ) where
+instance : FunLike (QuantumChannel ι κ) (Matrix ι ι ℂ) (Matrix κ κ ℂ) where
   coe Φ := Φ.map
+  coe_injective Φ Ψ h := by
+    cases Φ; cases Ψ
+    congr 1
+    exact DFunLike.coe_injective h
+
+@[simp]
+theorem map_apply (Φ : QuantumChannel ι κ) (X : Matrix ι ι ℂ) : Φ.map X = Φ X := rfl
+
+@[simp]
+theorem mk_apply (m : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ)
+    (hcp : IsCompletelyPositive m) (htp : IsTracePreserving m) (X : Matrix ι ι ℂ) :
+    (QuantumChannel.mk m hcp htp) X = m X := rfl
+
+instance : LinearMapClass (QuantumChannel ι κ) ℂ (Matrix ι ι ℂ) (Matrix κ κ ℂ) where
+  map_add Φ := map_add Φ.map
+  map_smulₛₗ Φ := map_smulₛₗ Φ.map
+
+instance [DecidableEq ι] [DecidableEq κ] :
+    CompletelyPositiveMapClass (QuantumChannel ι κ) (Matrix ι ι ℂ) (Matrix κ κ ℂ) where
+  map_cstarMatrix_nonneg' Φ := Φ.cp.toCompletelyPositiveMap.map_cstarMatrix_nonneg'
+
+/-- View a `QuantumChannel ι κ` as a Mathlib `CompletelyPositiveMap` (`Matrix ι ι ℂ →CP Matrix κ κ ℂ`). -/
+noncomputable def toCompletelyPositiveMap [DecidableEq ι] [DecidableEq κ]
+    (Φ : QuantumChannel ι κ) : Matrix ι ι ℂ →CP Matrix κ κ ℂ :=
+  (Φ : Matrix ι ι ℂ →CP Matrix κ κ ℂ)
+
+@[simp]
+theorem coe_toCompletelyPositiveMap_linearMap [DecidableEq ι] [DecidableEq κ]
+    (Φ : QuantumChannel ι κ) :
+    (Φ.toCompletelyPositiveMap : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ) = Φ.map :=
+  rfl
+
+/-- Construct a `QuantumChannel ι κ` from a Mathlib `CompletelyPositiveMap` and trace preservation. -/
+noncomputable def ofCompletelyPositiveMap [DecidableEq ι] [DecidableEq κ]
+    (ψ : Matrix ι ι ℂ →CP Matrix κ κ ℂ)
+    (htp : IsTracePreserving (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ)) :
+    QuantumChannel ι κ where
+  map := (ψ : Matrix ι ι ℂ →ₗ[ℂ] Matrix κ κ ℂ)
+  cp := ψ.isCompletelyPositive
+  tp := htp
 
 @[ext]
-theorem ext {Φ Ψ : QuantumChannel ι κ} (h : ∀ X, Φ X = Ψ X) : Φ = Ψ := by
-  cases Φ; cases Ψ
-  congr 1
-  exact LinearMap.ext h
+theorem ext {Φ Ψ : QuantumChannel ι κ} (h : ∀ X, Φ X = Ψ X) : Φ = Ψ :=
+  DFunLike.ext Φ Ψ h
 
-theorem isPositiveMap (Φ : QuantumChannel ι κ) : IsPositiveMap Φ.map :=
-  Φ.cp.isPositiveMap
+theorem isPositiveMap (Φ : QuantumChannel ι κ) : IsPositiveMap Φ.map := by
+  classical
+  intro X hX
+  exact Matrix.nonneg_iff_posSemidef.mp (map_nonneg Φ.toCompletelyPositiveMap hX.nonneg)
 
 theorem posSemidef (Φ : QuantumChannel ι κ) {X : Matrix ι ι ℂ} (hX : X.PosSemidef) :
     (Φ X).PosSemidef :=
@@ -480,11 +578,9 @@ theorem applyDensity_mat (Φ : QuantumChannel ι κ) (ρ : DensityMatrix ι) :
 def id (ι : Type*) [Fintype ι] : QuantumChannel ι ι where
   map := LinearMap.id
   cp := by
-    intro n M hM
-    have hEq : liftLeft (Fin n) (LinearMap.id : Matrix ι ι ℂ →ₗ[ℂ] Matrix ι ι ℂ) M = M := by
-      ext ⟨a₁, i₁⟩ ⟨a₂, i₂⟩
-      rfl
-    rwa [hEq]
+    classical
+    exact (ofCompletelyPositiveMap
+      (StarAlgHom.id ℂ (Matrix ι ι ℂ) : Matrix ι ι ℂ →CP Matrix ι ι ℂ) (fun _ => rfl)).cp
   tp := fun _ => rfl
 
 /-- Composition `Ψ ∘ Φ` of two quantum channels. -/
