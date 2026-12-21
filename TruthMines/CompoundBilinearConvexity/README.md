@@ -10,7 +10,7 @@ In **every dimension at least five**, some real orthogonal `U` and two real inte
 xᵀ C(U) y = -711960/2401 < -296 ≤ xᵀ P(σ) y    for every permutation σ.
 ```
 
-The fixed matrix is a rational five-by-five block plus the identity. Permutations are not required to preserve the block: the proof collapses all outside images to one symbol and proves the lower bound under the remaining injectivity constraints. Both the minors and the final real convex-hull nonmembership are evaluated in the Lean kernel, without an external certificate. See [Boundary.lean](Boundary.lean), theorem `real_bilinear_exterior`.
+The fixed matrix is a rational five-by-five block plus the identity. Permutations are not required to preserve the block: the proof collapses all outside images to one symbol and proves the lower bound under the remaining injectivity constraints. Both the minors and the final real convex-hull nonmembership are evaluated in the Lean kernel, without an external certificate. See [Boundary.lean](Boundary.lean), theorem `real_bilinear_exterior`. In [StandardWitness.lean](StandardWitness.lean), `compoundPair_witness` and `permutationPair_witness` identify the sparse evaluation with the full subset sums, and `exists_unitary_not_real_bilinear_support` exhibits a matrix satisfying both unitary identities and failing the unrestricted all-real test in each such dimension.
 
 ## Comparison and scope
 
@@ -26,9 +26,11 @@ The fixed matrix is a rational five-by-five block plus the identity. Permutation
 
 [CompoundIdentity.lean](CompoundIdentity.lean) proves the spectator-minor identity from actual determinants, including unmatched spectator subsets of equal total size. [SubsetSlices.lean](SubsetSlices.lean) splits arbitrary ambient coefficient vectors into their `2^r` slices. Conversely, the finite-family perturbation in [Stabilization.lean](Stabilization.lean) and [PermutationFace.lean](PermutationFace.lean) adds a large singleton marker and forces every added label to be fixed by a maximizing permutation.
 
+With one added coordinate, [ComplexSupport.lean](ComplexSupport.lean), theorem `one_identity_iff_complex`, identifies the stabilized real support test with membership of **every original complex bilinear payoff** in the real convex hull of the complex permutation payoffs. The two old real outer products are the real–real and imaginary–imaginary terms in the real part of a complex pairing; all phases and separation in the complex plane give convex containment. Thus Kovačec’s published order-four complex obstruction at every unitary outside the common-permutation hull gives a real obstruction after adjoining one identity coordinate. The abstract transfer and the explicit witnesses above are proved here without assuming that published result.
+
 ## Reproduction
 
 ```sh
-lake build TruthMines.CompoundBilinearConvexity.Boundary
-python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/CompoundBilinearConvexity/Boundary.lean
+lake build TruthMines.CompoundBilinearConvexity.StandardWitness TruthMines.CompoundBilinearConvexity.ComplexSupport
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/CompoundBilinearConvexity/*.lean
 ```
