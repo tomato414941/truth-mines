@@ -36,8 +36,10 @@ remaining vanishing condition.
 `ExtendedRiemannHypothesis.Rectangle` API. `LevelOneConverse` is the
 precise **unproved target**. The norm of the Gaussian contour kernel, the
 finite rectangle shift from Cauchy's theorem, and the assembly from
-the two generator laws and cusp decay are proved. They are not presented
-as a proof of the converse or as a separate result.
+the two generator laws and cusp decay are proved. `Contour.lean` proves
+`mellinInv_line_shift`, the unregularized line shift using only strip
+boundedness and endpoint vertical integrability, by Gaussian damping and
+dominated convergence. These are not a proof of the full converse.
 
 **References.** Keith Conrad, [*Modular Forms*, §9](https://ctnt-summer.math.uconn.edu/wp-content/uploads/sites/1632/2016/02/CTNTmodularforms.pdf#page=36);
 [Stanford converse-theorem seminar, lecture 1](https://math.stanford.edu/~conrad/conversesem/Notes/L1.pdf).
