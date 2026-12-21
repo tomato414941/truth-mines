@@ -23,21 +23,34 @@ matrix `e : Entry K`, the genuine degree-2 Hochschild contraction rank
 
 The proof proceeds in four stages:
 1. Expressing `LinearMap.range (hochschildContraction 2 γ)` under `dolbeaultGrassmannEquiv K 8` as
-   the span of the `120` ordered Grassmann operator pairs `grassGenOp K 8 p ∘ grassGenOp K 8 q`
+   the span of the `120` ordered Grassmann operator pairs `grassGenOp16 K p ∘ grassGenOp16 K q`
    (`0 ≤ p < q < 16`).
 2. Constructing the Koszul unshuffle equivalence `unshuffleEquiv : GrassmannSpace K 16 ≃ₗ[K]
    (Mask8 × Mask8 → K)`, which intertwines place-`0` and place-`1` creation/annihilation operators
    with `8`-bit single-place operators (evaluated via integer quadratic polynomials `QuadZ`) and
    factorizes `toGrassmann K 8 (placeBasisForm u 0 a * placeBasisForm v 1 b)` as a pure tensor
    product.
-3. Partitioning the `120` pairs by `4`-block weight shift `delta16 : Mask8 × Mask8 → (Fin 4 → ℤ)`
-   into `10` pairwise disjoint-support subspaces (`finrank_iSup_of_disjoint_support`), and reducing
-   all `10` blocks via signed sub-block transposition (`signedSwap8`) and place transposition
-   (`flipTwoPlace`) to three base blocks: `Inter02` (`16` columns), `Diag0` (`6` columns), and
-   `Cross01` (`16` columns).
-4. Computing the exact kernel dimension of each base block via explicit `K`-linear equivalences onto
-   `LinearMap.ker (hankel e).transpose.mulVecLin` and
-   `LinearMap.ker (kernelMatrix u e).transpose.mulVecLin`.
+3. Partitioning the `120` pairs by `4`-block weight shift
+   `delta16 : TwoPlaceMask → (ℤ × ℤ) × (ℤ × ℤ)` (`TwoPlaceMask = Mask8 × Mask8`) into `10`
+   pairwise disjoint-support subspaces (`finrank_iSup_of_disjoint_support`), and reducing all `10`
+   blocks via signed sub-block transposition (`swapFirstEquiv`, `swapSecondEquiv`) and place
+   transposition (`flipTwoPlace`) to three base blocks: `Inter02` (`16` columns), `Diag0` (`6`
+   columns), and `Cross01` (`16` columns).
+4. Computing the exact kernel dimension of each base block (`finrank_inter02`, `finrank_diag0`,
+   `finrank_cross01`):
+   * `Inter02` (`16` columns): `LinearMap.ker (linCombMap (interCol u v e 0 0))` has dimension `0`
+     when `hasMix e` holds (rank `16`) and dimension `4` when `¬ hasMix e` (rank `12`).
+   * `Diag0` (`6` columns): `LinearMap.ker (linCombMap (diagCol u v e 0))` is `K`-linearly
+     isomorphic to `K × LinearMap.ker (hankel e).transpose.mulVecLin`, giving rank `3 + rk H₁` and
+     retaining `1` unavoidable kernel dimension per diagonal block (`4 × 1 = 4` across the four
+     diagonal blocks).
+   * `Cross01` (`16` columns): `LinearMap.ker (linCombMap (crossCol u v e))` is `K`-linearly
+     isomorphic via `crossKerMap` to `(Fin 2 → K) × LinearMap.ker (hankel e).transpose.mulVecLin ×
+     LinearMap.ker (hankel e).transpose.mulVecLin ×
+     LinearMap.ker (kernelMatrix u e).transpose.mulVecLin`, giving rank `6 + 2 rk H₁ + rk K₁` and
+     retaining `2` unavoidable kernel dimensions per coupled block (`2 × 2 = 4` across the two
+     coupled blocks; together `4 + 4 = 8 = 120 - 112` account for the eight unavoidable kernel
+     dimensions at full matrix rank).
 -/
 
 @[expose] public section

@@ -12,12 +12,13 @@ public import TruthMines.QuarticCMHochschildRank.Basic
 /-!
 # Two-Place `36`-Dimensional Subalgebra and Weight-Space Rank Matrices
 
-This module sets up the `36`-dimensional two-place cohomology subalgebra
-`TwoPlaceCoh K = Fin 6 → Fin 6 → K` (with basis `θ₁^i θ₂^j` for `0 ≤ i, j ≤ 4` and Weil classes
-`w₁, w₂` at index `5`), its canonical embedding `twoPlaceEmbed` into Mathlib's
-`DolbeaultCohomology K 8 = ExteriorAlgebra K (CotangentSpace K 8)`, and the Theorem 41
-weight-space matrices (`hankel`, `kernelBase`, `kernelMatrix`, `contractionNumber`) together with
-Galois-conjugacy symmetry of full-rank strata (`map_hankel`, `map_block`, `both_full`,
+This module sets up the `36`-dimensional two-place cohomology table
+`TwoPlaceCoh K = Fin 6 → Fin 6 → K` (representing basis coordinates `θ₁^i θ₂^j` for `0 ≤ i, j ≤ 4`
+and Weil classes `w₁, w₂` at index `5`), its canonical `K`-linear map `twoPlaceEmbed u v` into
+Mathlib's `DolbeaultCohomology K 8 = ExteriorAlgebra K (CotangentSpace K 8)` (proved injective in
+`TwoPlaceBridge.lean` over any characteristic-zero field `K` whenever `u ≠ 0` and `v ≠ 0`), and the
+Theorem 41 weight-space matrices (`hankel`, `kernelBase`, `kernelMatrix`, `contractionNumber`)
+together with Galois-conjugacy symmetry of full-rank strata (`map_hankel`, `map_block`, `both_full`,
 `maximal_of_full`).
 -/
 
@@ -54,7 +55,9 @@ variable {K : Type*} [Field K]
 def placeBasisForm (u : K) (off : Fin 2) (a : Place) : DolbeaultCohomology K 8 :=
   if a.val < 5 then placeThetaForm u off ^ a.val else placeWeilForm u off
 
-/-- Canonical `K`-linear embedding of `TwoPlaceCoh K` into `DolbeaultCohomology K 8`. -/
+/-- Canonical `K`-linear map from `TwoPlaceCoh K` into `DolbeaultCohomology K 8` (proved injective
+in `twoPlaceEmbed_injective` over any characteristic-zero field `K` whenever `u ≠ 0` and `v ≠ 0`;
+for `u = 0` or `v = 0` the corresponding Weil form `placeWeilForm 0 off` vanishes). -/
 def twoPlaceEmbed (u v : K) : TwoPlaceCoh K →ₗ[K] DolbeaultCohomology K 8 where
   toFun f := ∑ a : Place, ∑ b : Place, f a b • (placeBasisForm u 0 a * placeBasisForm v 1 b)
   map_add' f g := by

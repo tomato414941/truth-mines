@@ -180,10 +180,11 @@ def placeThetaForm (u : K) (off : Fin 2) : DolbeaultCohomology K 8 :=
   (3 * u) • (holGen ⟨o + 2, by omega⟩ * antiGen ⟨o + 2, by omega⟩) +
             (holGen ⟨o + 3, by omega⟩ * antiGen ⟨o + 3, by omega⟩)
 
-/-- Rational `(2,2)` `F`-Weil form `w_p(u)` at place `p` (with coordinate offset `0` or `4`) in
+/-- Rational `(2,2)` `F`-Weil form `w_p(u)` at place `off` (with coordinate offset `0` or `4`) in
 `DolbeaultCohomology K 8`, defined over `K` as the normalized imaginary part of the
-`K[α]/(α² + 3u)`-determinant `4`-form so that `placeThetaForm u p * placeWeilForm u p = 0` and
-`placeWeilForm u p * placeWeilForm u p = u • (placeThetaForm u p) ^ 4`. -/
+`K[α]/(α² + 3u)`-determinant `4`-form so that `placeThetaForm u off * placeWeilForm u off = 0` and
+`placeWeilForm u off * placeWeilForm u off = (216 * u ^ 3) • placeTopForm off`
+(`= u • (placeThetaForm u off) ^ 4`, proved in `PlaceRelations.lean` and `TwoPlaceBridge.lean`). -/
 def placeWeilForm (u : K) (off : Fin 2) : DolbeaultCohomology K 8 :=
   let o : ℕ := 4 * off.val
   let a0 := holGen (K := K) (d := 8) ⟨o + 0, by omega⟩
@@ -223,9 +224,8 @@ def IsChernSeriesThrough (K : Type*) [CommRing K] {A : Type*} [Ring A] [Algebra 
     (k : K) • c k = ∑ i ∈ Finset.range k,
       ((-1 : K) ^ i * ((i + 1).factorial : K)) • (γ_deg (i + 1) * c (k - 1 - i))
 
-/-- Codimension-two regular-immersion Hankel identity `c_i * c_j = c_{i-1} * c_{j+1}` in `A`
-(expressing self-intersection `i_* B^{i-2} · i_* B^{j-2} = i_* B^{i-3} · i_* B^{j-1}` for the
-twisted normal determinant `B = c₁(N_{Z/A}) - i^* c₁(L)` of `E = I_Z ⊗ L`). -/
+/-- Algebraic Hankel minor identity `c_i * c_j = c_{i-1} * c_{j+1}` for a sequence `c : ℕ → A`
+(motivated geometrically by codimension-two regular immersions; see `Main.lean` for scope). -/
 def HasChernMinor {A : Type*} [Mul A] (c : ℕ → A) (i j : ℕ) : Prop :=
   c i * c j = c (i - 1) * c (j + 1)
 
