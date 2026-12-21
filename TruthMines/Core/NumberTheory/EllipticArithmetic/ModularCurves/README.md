@@ -2,8 +2,9 @@
 
 Foundation track: [elliptic-iwasawa](../../../FOUNDATIONS.md). The cusp set is
 Mathlib's `CuspOrbits` of the real image of `CongruenceSubgroup.Gamma0`,
-not a parallel quotient. These orbits are the endpoint set for later
-modular-symbol work; the cusp periods are expressed in Mathlib's own
+not a parallel quotient. These orbits are the boundary labels for later
+modular-symbol work; before quotienting, the endpoints are individual
+cusps. The cusp periods are expressed in Mathlib's own
 `Subgroup.strictPeriods` and width definitions used for $q$-expansions.
 
 ## All-level classification and widths
@@ -39,7 +40,7 @@ integral preimage.
   and the totient count (classical results recalled in their work).
 - [Saha, *The Manin constant and p-adic bounds on denominators of the Fourier coefficients of newforms at cusps*, “Some facts on cusps”](https://www.kurims.kyoto-u.ac.jp/~kyodo/kokyuroku/contents/pdf/2230-17.pdf):
   the width formula used here.
-- External Lean precedent: the FLT translation project proves
+- External Lean precedent: the FLT translation project contains solutions for
   [classification](https://github.com/tianyipeng/fermats-last-theorem/blob/9e5f05a13048588eeef806e16f4cb2161801bc8a/P2M/Sol/S_ModularCurve_CuspSpace_classification.lean)
   and the [integral width test](https://github.com/tianyipeng/fermats-last-theorem/blob/9e5f05a13048588eeef806e16f4cb2161801bc8a/P2M/Sol/S_ModularCurve_CuspSpace_conj_T_zpow_mem_Gamma0_iff.lean)
   for its rational cusp model. This module does not use or copy that code.
