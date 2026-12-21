@@ -1,14 +1,14 @@
 # Classification of the fixed-coefficient conjectures (E_m): a counterexample for every m >= 4
 
-**Target and evidence.** Merikoski--Virtanen (1992), [original paper](https://dml.cz/handle/10338.dmlcz/128332), states (E_m) for complex normal summands in every n>=m. Their positive cases are m=1,2,3. The following single family gives a counterexample for every m>=4 in dimension n=m+1. Thus these fixed-coefficient conjectures hold for every dimension **if and only if m<=3**. This is not a counterexample to the Marcus--de Oliveira determinant. Evidence for this uniform extension: argument and exact rational arithmetic, not yet a Lean theorem. Upstream #966 formally handles m=4, n=5 only.
+**Target and evidence.** Merikoski--Virtanen (1992), [original paper](https://dml.cz/handle/10338.dmlcz/128332), states (E_m) for complex normal summands in every n>=m. Their positive cases are m=1,2,3. The following single family gives a counterexample for every m>=4 in dimension n=m+1. Thus these fixed-coefficient conjectures hold for every dimension **if and only if m<=3**. This is not a counterexample to the Marcus--de Oliveira determinant. The negative range is proved by [`allHigherFixedOrdersFail`](AllOrdersCounterexample.lean) in Lean. The positive cases cited here are from the literature, not newly formalized. The separately verified order-five instance in [#966](https://github.com/tomato414941/truth-mines/pull/966) proves only m=4.
 
 ## Construction
 
 Write q=m-3 (q>=1) and u=1/q, so n=q+4. Use the four core spectra
 `a=(67-34i,33-46i,39-24i,71+6i)` and `b=(8+18i,-10-20i,-6-8i,6-8i)`.
-Take the same real orthogonal change of basis Q/7 in the four-core as in #966, and identity on the q additional dimensions. Let c0=-31+13i, c=q*c0. Append q copies of T to A and q copies of c-T to B. For q<=3 choose T=135-100i. For q>=4 choose T=(8-116i)+(600+230i)u. All spectra are Gaussian rational.
+Take the same real orthogonal change of basis Q/7 in the four-core as in #966, and identity on the q additional dimensions. Let c0=-31+13i, c=q*c0. Append q copies of T to A and q copies of c-T to B. For q<=7 choose T=135-100i. For q>=8 choose T=(8-116i)+(600+230i)u. All spectra are Gaussian rational.
 
-Use the supporting real functional f(z)=Re((-19+15i)z). Divide *all* fourth-core/matching outputs of order n-1 by the same nonzero factor q*c^(q-1) before applying f. If C is the physical four-by-four core sum, the resulting physical value is f(e4(C)+c0*e3(C))=-741619234207/2401, independent of q, by the block product and the verified order-five calculation. For matchings not crossing between core and extra coordinates the same identity has the ordinary permuted core in place of C. The largest such value is -309144007, by #966.
+Use the supporting real functional f(z)=Re((-19+15i)z). Divide *all* fourth-core/matching outputs of order n-1 by the same nonzero factor q*c^(q-1) before applying f. If C is the physical four-by-four core sum, the resulting physical value is f(e4(C)+c0*e3(C))=-741619234207/2401, independent of q, by the block product and the four-core characteristic coefficients. For matchings not crossing between core and extra coordinates the same identity has the ordinary permuted core in place of C. The largest such value is -309144007, by #966.
 
 ## Exhaustion of arbitrary matchings
 
@@ -23,14 +23,33 @@ V_p(u) = ((1-t*u)*product(Y)+c0*e3(Y))*D
 ```
 No division by the individual eigenvalue sums is involved.
 
-## Strict bounds and reproducible verification
+## Kernel verification
 
-The following checks use rational complex arithmetic. Enumerate all 185 words with t>0 by the rule above. For q=1,2,3 evaluate the displayed expression with the constant T, retaining t<=q. The exact maxima of f(V_p) are respectively
-`-4196531205`, `-443398227065/226` and `-782175531731/565`.
-For q>=4 use the affine formula for T. The polynomial f(V_p) has degree at most 3t+1 (4,7,10,13). Certify on 0<=u<=1/8 and 1/8<=u<=1/4, both intervals of width **1/8**. Given a power-basis polynomial P, expand P(l+x)=sum_j d_j x^j for the left endpoint l. Its j-th Bernstein coefficient on the interval of width h=1/8 is
-```
-sum_{k=0}^j binom(j,k)/binom(deg P,k) * h^k * d_k .
-```
-The maximum over every coefficient of every crossing word is exactly **-346172800** on the first interval, and **-53834692869/113** on the second. The Bernstein basis is nonnegative and sums to one, so all crossing words lie below -309144007. All 24 noncrossing words satisfy that same bound. This separates the normalized actual coefficient by **635526600/2401** for *every* q>=1. Two rational intervals cover the whole infinite range; there is no extrapolation from sampled matrix sizes.
+The bound is verified without interval sampling, external certificates or
+unchecked computation. For q=1,...,7, the kernel checks the real bound for
+every valid word with t≤q. For q≥8 put q=8+x. Clearing the expression for
+`-309144007 - (-19+15i)*V_p` by the real factor `1130^4*q^13` gives a
+Gaussian-integer polynomial in x. For every valid word the real part of
+each coefficient is nonnegative. Since x≥0, the bound follows for all q≥8.
+The polynomial is *computed* from the same matching recipe inside Lean, not
+supplied as a trusted list.
 
-**Reopening/next formal step:** establish the general diagonal-repetition and word-compression identities for the ordinary characteristic coefficient; kernel-check the small Bernstein table with exact integer numerators; then combine with #966's four-core projection. Do not use the general family as if already kernel checked.
+- [MatchingCodes](MatchingCodes.lean) and [MatchingProduct](MatchingProduct.lean)
+  prove the combinatorial compression for an arbitrary permutation.
+- [FirstJet](FirstJet.lean) and [VertexModel](VertexModel.lean) identify the
+  model with the coefficient of X of the actual diagonal matching polynomial.
+  No individual sum is assumed nonzero.
+- [AllOrdersChecks](AllOrdersChecks.lean), [DenseSound](DenseSound.lean) and
+  [ClearModel](ClearModel.lean) give the arithmetic bounds and prove that their
+  interpretation is precisely the positive-denominator clearing above.
+- [CoreBlock](CoreBlock.lean) and [PaddedWitness](PaddedWitness.lean) use an
+  actual unitary matrix, compute the two required coefficients of its physical
+  core, and show that the normalized physical value does not depend on q.
+- [AllOrdersCounterexample](AllOrdersCounterexample.lean) separates that
+  value strictly from the convex hull of all scalar matchings. As in the
+  order-five proof, the formal matrices use a common spectral factor 49 to
+  clear matrix denominators; the scale of the functional is adjusted accordingly.
+
+The unscaled strict gap is **635526600/2401** in every dimension of the
+family. This proves existence in n=m+1 for every m≥4, not failure in *every*
+larger dimension for each m. It makes no claim about m=n.
