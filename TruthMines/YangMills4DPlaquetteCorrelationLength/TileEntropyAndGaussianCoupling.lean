@@ -1711,7 +1711,7 @@ theorem torusPartRatio_le {N : ℕ} (hN : 2 ≤ N)
 
 /-- **Multi-Tile Relative-Entropy Subadditivity & Good-Tile Selection**:
 Selects a tile `α_* : TileIdx L n` whose exact torus marginal density `r_m` with respect to
-`boxTileProbMeasure N (tileSide L n α_*) β` is continuous, strictly positive, integrates to `1`,
+`boxTileProbMeasure N (tileSide L n α_*) β` is continuous, non-negative, integrates to `1`,
 computes the exact `wilsonExpectation N L β` of every gauge-invariant observable depending only on
 tile `α_*`, and satisfies
 `∫ v, r_m v * Real.log (r_m v) ∂(boxTileProbMeasure N (tileSide L n α_*) β) ≤

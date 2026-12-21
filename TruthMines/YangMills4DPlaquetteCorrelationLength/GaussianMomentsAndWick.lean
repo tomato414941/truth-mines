@@ -1073,11 +1073,14 @@ private theorem hsNormSq_sub_le_two_mul_add {N : ℕ} (A B : Matrix (Fin N) (Fin
   linarith
 
 /-- **Master Fourth-Moment-Free `L²`-Coupling Plaquette Covariance Lower Bound**:
-On any probability space `(Ω, P)` carrying a `stdNormalPi (ι × Fin D)` Gaussian projection `π_Z`,
-bounded entrywise-measurable rescaled plaquette deviations `u₀, u_r : Ω → Matrix (Fin N) (Fin N) ℂ`,
-and a continuous isometric embedding `Φ : (Fin D → ℝ) → Matrix (Fin N) (Fin N) ℂ` satisfying
-`hsNormSq (Φ g) = N * ∑ a, g_a²`, if the `L²` curvature coupling errors satisfy
-`(1 / N) * ∫ hsNormSq (u_p - Φ (G_p)) ≤ ε²` (`0 ≤ ε ≤ 1`), then
+On any probability space `(Ω, P)` (`1 ≤ N`) carrying a `stdNormalPi (ι × Fin D)` Gaussian
+projection `π_Z`, entrywise-measurable rescaled plaquette deviations
+`u₀, u_r : Ω → Matrix (Fin N) (Fin N) ℂ` uniformly bounded by `hsNormSq (u₀ ω) ≤ M_bd` and
+`hsNormSq (u_r ω) ≤ M_bd`, coefficient vectors `v₀, v_r : ι → ℝ` satisfying
+`∑ i, (v₀ i)² ≤ 1` and `∑ i, (v_r i)² ≤ 1`, and a continuous isometric embedding
+`Φ : (Fin D → ℝ) → Matrix (Fin N) (Fin N) ℂ` satisfying `hsNormSq (Φ g) = N * ∑ a, g_a²`,
+if `G_p(ω) = colorGaussianVec D v_p (π_Z ω)` (`p ∈ {0, r}`) and the `L²` curvature coupling
+errors satisfy `(1 / N) * ∫ hsNormSq (u_p - Φ (G_p)) ≤ ε²` with `0 ≤ ε ≤ 1`, then
 `Cov_P(B₀, B_r) ≥ (D / 2) * (∑ i, v₀ i * v_r i)² - 8 * (D + 1)² * ε`,
 where `B_p(ω) = (1 / (2 N)) * hsNormSq (u_p ω)` — requiring **no fourth-moment bound** on `u_p`. -/
 theorem covariance_ge_wick_sub_of_l2Coupling

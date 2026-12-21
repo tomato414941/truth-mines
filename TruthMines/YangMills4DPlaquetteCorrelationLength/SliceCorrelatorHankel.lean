@@ -8,10 +8,12 @@ public import TruthMines.YangMills4DPlaquetteCorrelationLength.TimeShiftAndZeroS
 Establishes across **all couplings `β ∈ ℝ`** and all `N` on even-time 4D periodic tori `L 0 = 2 * M`:
 - **Uniform Zero-Time Gibbs Variance Ceiling & Even-Time Spectral Positivity**
   (`abs_sliceConnectedCorrelator_le_zero`, `sliceConnectedCorrelator_even_nonneg`):
-  `|C_O(τ)| ≤ C_O(0)` for all `τ : ℕ`, and `0 ≤ C_O(2t) ≤ C_O(0)` for all `t ≤ M`;
+  `|C_O(τ)| ≤ C_O(0)` for every continuous `O` and `τ : ℕ`, and `0 ≤ C_O(2t) ≤ C_O(0)` for every
+  continuous zero-slice spatial observable `O` and `t ≤ M`;
 - **Two-Point Site-Reflection Hankel Cauchy–Schwarz**
   (`sliceConnectedCorrelator_hankel_cauchy_schwarz`):
-  `C_O(a + b)² ≤ C_O(2a) * C_O(2b)` for `a, b ≤ M`;
+  `C_O(a + b)² ≤ C_O(2a) * C_O(2b)` for every continuous zero-slice spatial observable `O` and
+  `a, b ≤ M`;
 - **Gauge-Invariant Zero-Slice Spatial `(1, 2)`-Plaquette Observable**
   (`zeroSliceSpatialPlaquette`, `continuous_zeroSliceSpatialPlaquette`,
   `zeroSliceSpatialPlaquette_gaugeTransform`,

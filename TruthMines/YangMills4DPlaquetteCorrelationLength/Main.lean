@@ -9,7 +9,8 @@ public import TruthMines.YangMills4DPlaquetteCorrelationLength.TileEntropyAndGau
 Main entry point for `TruthMines.YangMills4DPlaquetteCorrelationLength`.
 
 For four-dimensional compact `SU(N)` (`N ≥ 2`) Wilson lattice gauge theory with normalized action
-`S_W(β, U) = β ∑_p (1 - (1 / N) Re Tr U_p)` (`β = 2 β_Ch` for `SU(2)`) and any even-time periodic
+`S_W(β, U) = β ∑_p (1 - (1 / N) Re Tr U_p)` (`β = N β_Ch` relative to Chatterjee's unnormalized
+trace coupling, so `β = 2 β_Ch` for `SU(2)`) and any even-time periodic
 infinite-volume weak limit `μ` (`IsEvenTimePeriodicLimit N β μ`, with arbitrary spatial torus side
 parities `L_k 1, L_k 2, L_k 3 → ∞`; non-vacuity certified by `exists_evenTimePeriodicLimit` in
 `PeriodicInfiniteVolumeLimit`), let `B_x(ω) = β * (1 - (1 / N) Re Tr U_{x, 12}(ω))` and

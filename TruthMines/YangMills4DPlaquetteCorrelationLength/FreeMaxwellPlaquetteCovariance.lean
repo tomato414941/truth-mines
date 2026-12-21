@@ -505,7 +505,7 @@ theorem suNFreeMaxwellWickConst_pos {N : ℕ} (hN : 2 ≤ N) :
   positivity
 
 /-- **Non-Asymptotic `c_N r⁻⁸` Lower Bound for the 4D `𝔰𝔲(N)` Free Maxwell Plaquette Covariance**:
-For all `N ≥ 2` and all integer separations `r ≥ 1`,
+For all `N : ℕ` (`suNFreeMaxwellWickConst N > 0` when `N ≥ 2`) and all integer separations `r ≥ 1`,
 `suNFreeMaxwellWickConst N / r⁸ ≤ suNFreeMaxwellWickCovariance N r`. -/
 theorem suNFreeMaxwellWickCovariance_ge_inv_r_pow_eight {N : ℕ}
     {r : ℕ} (hr : 1 ≤ r) :

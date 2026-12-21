@@ -18,7 +18,7 @@ the coordinate-ordered spanning tree `isBoxTreeLink`, the finite-tile orthogonal
 1. **Exact Tree Dimension & `O(n³)` Boundary Euler Trace Cancellation**:
    - `card_boxNonTreeLink_cast`: `(card (BoxNonTreeLink m) : ℝ) = card (BoxLink m) - card (BoxSite m) + 1`
    - `boxEuler_boundary_deficit_le`: `(|E_B| - |V_B| + 1) - |P_B| / 2 ≤ 16 * n³ + 1` for `m ν ≤ 2n`.
-2. **3-Strip Tree-Gauge Telescoping (Linear `ℝ` and Unitary `SU(N)`)**:
+2. **3-Strip Tree-Gauge Telescoping (Linear `ℝ` and Unitary `SU(N)`, `1 ≤ m ν ≤ 2n`)**:
    - `boxNonTree_coord_sq_le`: `(ξ e)² ≤ 6n * ∑ p, (d_B ξ p)²` for `ξ|_{T_B} = 0` (`ker d_{B, nonTree} = ⊥`)
    - `boxNonTree_unitary_hsNormSq_le`: `‖1 - U e‖_HS² ≤ 6n * ∑ p, ‖1 - U_p‖_HS²` for `U|_{T_B} = 1`.
 3. **Finite-Tile vs. Infinite-Volume 4D Maxwell Positive-Semidefinite Comparison**:

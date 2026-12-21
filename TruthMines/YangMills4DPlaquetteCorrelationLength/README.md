@@ -7,7 +7,7 @@ lattice gauge theory, providing partial progress on
 
 For `N ≥ 2`, inverse coupling `β > 0` in the normalized action
 $$S_W(\beta, U) = \beta \sum_{p} \Bigl(1 - \frac{1}{N}\operatorname{Re}\operatorname{Tr} U_p\Bigr)$$
-(so $\beta = 2 \beta_{\mathrm{Ch}}$ for $SU(2)$ relative to the unnormalized trace action), and any
+(so $\beta = N \beta_{\mathrm{Ch}}$ for $SU(N)$ relative to Chatterjee's unnormalized trace action, specializing to $\beta = 2 \beta_{\mathrm{Ch}}$ for $SU(2)$), and any
 weak subsequential infinite-volume limit $\mu$ (`IsEvenTimePeriodicLimit N β μ`) of finite periodic
 4D tori $(\mathbb{Z}/L_{k,0}\mathbb{Z})\times\cdots\times(\mathbb{Z}/L_{k,3}\mathbb{Z})$ with even
 temporal extent $L_{k,0} = 2 M_k$ and $L_{k,\nu} \to \infty$ (with **no parity restriction** on the
@@ -86,8 +86,9 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
   site-hyperplane reflection positivity ($L_0 = 2 M$ with $M \ge 1$, all $\beta \in \mathbb{R}$,
   giving $|C_O(\tau)| \le C_O(0)$ and even-lag non-negativity $0 \le C_O(2t) \le C_O(0)$ for
   $t \le M$), and link-hyperplane Osterwalder–Seiler reflection positivity ($L_0 = 2 M$ with
-  $M \ge 2$ and $\beta \ge 0$, arbitrary spatial side parities) yielding all-lag non-negativity
-  $0 \le C_O(\tau)$ ($\tau \in \mathbb{N}$), **half-torus** unit-step log-convexity
+  $M \ge 2$ and $\beta \ge 0$, arbitrary spatial side parities) yielding **half-torus** sampled
+  shifted Hankel positivity ($C_O(\tau_i + \tau_j + 1)$ for $\tau_j + 1 \le M$), all-lag
+  non-negativity $0 \le C_O(\tau)$ ($\tau \in \mathbb{N}$), **half-torus** unit-step log-convexity
   $C_O(\tau)^2 \le C_O(\tau-1) C_O(\tau+1)$ ($1 \le \tau \le M$), and **half-torus** unit-step
   monotonicity $C_O(\tau_2) \le C_O(\tau_1)$ ($\tau_1 \le \tau_2 \le M$).
 - [PeriodicInfiniteVolumeLimit.lean](PeriodicInfiniteVolumeLimit.lean):
@@ -117,7 +118,8 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
   [GaussianTransportation.lean](GaussianTransportation.lean):
   exact multi-color Gaussian quadratic Wick covariance identity, full connected-covariance
   perturbation bound `covariance_ge_wick_sub_of_l2Coupling` (controlling both uncentered product and
-  subtracted one-point expectations under an $L^2$ coupling), Knothe–Rosenblatt `2 Ent` transport
+  subtracted one-point expectations under an $L^2$ coupling with $\|v_0\|_2^2 \le 1$, $\|v_r\|_2^2 \le 1$,
+  and $0 \le \varepsilon \le 1$), Knothe–Rosenblatt `2 Ent` transport
   bound (`integral_normSq_knotheTransport_sub_le`) for continuous densities bounded strictly away
   from zero and above, and the exported exact-marginal relaxed `2 Ent + 1` Gaussian transport
   coupling (`stdNormalPi_relaxed_T2_coupling`, carrying an additive `+ 1` slack unlike standard
@@ -174,11 +176,14 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
 - [S. Chatterjee, *J. Funct. Anal.* 271 (2016), 2944–3005, arXiv:1602.01222](https://arxiv.org/abs/1602.01222)
   computes the leading weak-coupling free energy of $U(N)$ lattice gauge theory without separated
   two-plaquette connected correlation lower bounds, while
-  [S. Chatterjee, *Comm. Math. Phys.* 377 (2020), 607–643, arXiv:1811.09770](https://arxiv.org/abs/1811.09770)
-  (for the Ising gauge group $\mathbb{Z}_2$) and
+  [S. Chatterjee, *Comm. Math. Phys.* 377 (2020), Theorem 1.1, 607–643, arXiv:1811.09770](https://arxiv.org/abs/1811.09770)
+  approximates weak-coupling Wilson-loop expectations for the Ising gauge group $\mathbb{Z}_2$ by
+  $\exp(-2 \ell e^{-12\beta})$ (whose perimeter coefficient $2 e^{-12\beta} \to 0$ as $\beta \to \infty$,
+  without separated two-loop connected correlation lower bounds), whereas
   [A. Adhikari and S. Cao, *Ann. Probab.* 53 (2025), Theorem 1.1, arXiv:2202.10375](https://arxiv.org/abs/2202.10375)
-  (for finite gauge groups) establish weak-coupling Wilson-loop / correlation decay rates that
-  diverge rather than vanish as $\beta \to \infty$.
+  proves for finite gauge groups that separated connected Wilson-loop correlations decay
+  exponentially in the separation with a decay coefficient growing linearly in $\beta$ as
+  $\beta \to \infty$ (diverging rather than vanishing at weak coupling).
 - [P. A. Faria da Veiga and M. O'Carroll, *Rep. Math. Phys.* 95 (2025), arXiv:2205.07376](https://arxiv.org/abs/2205.07376)
   proves multi-reflection **upper** bounds on scaled plaquette correlations and $r = 0$ coincidence
   scaling for $U(N)$, without separated $r \ge 1$ lower bounds or correlation-length divergence.

@@ -25,10 +25,12 @@ Complements site-hyperplane reflection (`siteReflectConfig` across `x_0 = 0` and
    `sliceConnectedCorrelator_nonneg_all_times`,
    `sliceConnectedCorrelator_unit_logConvex`,
    `sliceConnectedCorrelator_unit_antitone`):
-   Every gauge-invariant continuous zero-slice spatial observable `O` satisfies shifted
-   (`C_O(τ_i + τ_j + 1)`) all-order Hankel positivity, `0 ≤ C_O(τ)` at all times `τ : ℕ`,
-   unit-step log-convexity `C_O(τ)² ≤ C_O(τ - 1) * C_O(τ + 1)` (`1 ≤ τ ≤ M`), and unit-step
-   monotonicity `C_O(τ₂) ≤ C_O(τ₁)` (`τ₁ ≤ τ₂ ≤ M`).
+   For `β ≥ 0` on an even-time 4D torus `L 0 = 2 * M` (`2 ≤ M`), every gauge-invariant
+   continuous zero-slice spatial observable `O` satisfies sampled all-order shifted
+   (`C_O(τ_i + τ_j + 1)`) Hankel positivity under the half-torus sample bound `∀ j, τ_j + 1 ≤ M`,
+   all-time non-negativity `0 ≤ C_O(τ)` (`τ : ℕ`), half-torus unit-step log-convexity
+   `C_O(τ)² ≤ C_O(τ - 1) * C_O(τ + 1)` (`1 ≤ τ ≤ M`), and half-torus unit-step monotonicity
+   `C_O(τ₂) ≤ C_O(τ₁)` (`τ₁ ≤ τ₂ ≤ M`).
 -/
 
 @[expose] public section

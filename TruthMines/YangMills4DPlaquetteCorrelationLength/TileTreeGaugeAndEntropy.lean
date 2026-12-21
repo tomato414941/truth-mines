@@ -1999,8 +1999,8 @@ noncomputable def boxLinearPlaqMat {N : ℕ} {m : Fin 4 → ℕ} (hm : ∀ ν, 1
   suLinearPlaquetteMap N
     (colorGaussianVec (N ^ 2 - 1) (fun k => boxImBasisVec hm k p) z)
 
-/-- Parseval identity for the linearized tile action:
-`∑_{p ∈ BoxPlaquette m} (1 / (2 N)) * hsNormSq (boxLinearPlaqMat hm p z) = (1 / 2) * ∑ i, (z i)²`. -/
+/-- Parseval identity for the linearized tile plaquette norm sum (`1 ≤ N`, `∀ ν, 1 ≤ m ν`):
+`∑_{p ∈ BoxPlaquette m} (1 / N) * hsNormSq (boxLinearPlaqMat hm p z) = ∑ i, (z i)²`. -/
 theorem sum_hsNormSq_boxLinearPlaqMat {N : ℕ} (hN1 : 1 ≤ N) {m : Fin 4 → ℕ} (hm : ∀ ν, 1 ≤ m ν)
     (z : Fin (Fintype.card (BoxNonTreeLink m)) × Fin (N ^ 2 - 1) → ℝ) :
     (∑ p : BoxPlaquette m,
@@ -2049,11 +2049,10 @@ theorem sum_hsNormSq_boxLinearPlaqMat {N : ℕ} (hN1 : 1 ≤ N) {m : Fin 4 → �
   · intro k _ hkj; simp [Ne.symm hkj]
   · intro h; exact (h (Finset.mem_univ j)).elim
 
-/-- Pointwise single-plaquette nonlinear-vs-linear discrepancy bound on `boxExpMap`:
-for every `z` and every `p : BoxPlaquette m`, if all 4 links of `p` satisfy
-`∑ a, (ξ_full z e_j a)² ≤ B_ξ`, then
+/-- Pointwise single-plaquette nonlinear-vs-linear discrepancy bound on `boxExpMap`
+(`1 ≤ N`, `1 ≤ m ν ≤ 2 * n`, `0 < β`): for every `z` and every `p : BoxPlaquette m`,
 `hsNormSq (boxPlaqScaledMat β m (boxExpMap hN1 hm β z) p - boxLinearPlaqMat hm p z) ≤
-  (6 / β) * (4 * N * B_ξ) ^ 2`. -/
+  (6 / β) * (24 * N * n * ∑ i, (z i)²) ^ 2`. -/
 theorem hsNormSq_boxPlaqScaledMat_sub_linear_le {N : ℕ} (hN1 : 1 ≤ N)
     {m : Fin 4 → ℕ} {n : ℕ} (hm : ∀ ν, 1 ≤ m ν) (hm_le : ∀ ν, m ν ≤ 2 * n)
     {β : ℝ} (hβ : 0 < β)
