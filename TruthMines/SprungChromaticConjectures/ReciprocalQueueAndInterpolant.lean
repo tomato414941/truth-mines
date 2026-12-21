@@ -20,40 +20,26 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Topology.Separation.Hausdorff
 
 /-!
-# Integral Reciprocal Queues, Unique `ℂ_[p]` Signed Interpolants, Sharp Cubic Independence,
-  Two-Row Mixed-Sign Determinants, and the Dyadic Hatted Factorization Obstruction
+# Signed Reciprocal Queues, Sharp Vanishing-Order Bounds, Uniform Cubic Linear Independence,
+  and Two-Row Mixed-Sign Determinants
 
-This module establishes the integral Iwasawa-algebra (`ℤ_[p]⟦X⟧`) and `ℂ_[p]` primitive-root
-interpolation theory underlying Sprung's Conjectures 6.15 and 7.15 and Adachi's 2-adic
-Conjecture 2.21, together with the universal pointwise counterexample/obstruction to the printed
-`p = 2` completed (`hatted`) factorization of Sprung (2017):
+This module formalizes the integral power-series and `ℂ_[p]` primitive-root interpolation theory
+for reciprocal queues ([F. Sprung, *Algebra & Number Theory* **11**(4) (2017), Definition 2.7](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=15))
+with respect to Sprung's uncompleted cyclotomic matrix product
+([F. Sprung, *J. Number Theory* **132**(7) (2012), Notation 3.7 and Proposition 6.5](https://arxiv.org/pdf/0903.3419#page=15)):
 
-1. **Existence, Uniqueness, and Sharp Order-Gap `≤ 1` (`SignedReciprocity`)**:
-   - `interpolant`: Every queue `P_n ∈ ℤ_[p]⟦X⟧` (`P_{n+2} ≡ a P_{n+1} - Φ_{p^{n+1}}(1+X) P_n`
-     modulo `(1+X)^{p^{n+1}} - 1`, `a ∈ p ℤ_[p]`) admits a **unique** pair
-     `W = (L^♯, L^♭) ∈ ℤ_[p]⟦X⟧²` interpolating `(P_m(z - 1), 0)` against Sprung's literal ordered
-     uncompleted matrix product `Ỹ A_1 ⋯ A_m` at all primitive `p^m`-th roots of unity `z ∈ ℂ_[p]`.
-   - `interpolant_nonzero` & `interpolant_sharp`: When `a ≠ 0`, `P` is nonzero at some finite
-     level, and `P_m(z - 1) = u(z - 1) P_m(z⁻¹ - 1)` for a multiplier `u ∈ ℤ_[p]⟦X⟧`, both
-     `L^♯ ≠ 0` and `L^♭ ≠ 0` with `|ord_X(L^♯) - ord_X(L^♭)| ≤ 1`, and `(1, 0)` is sharp.
-   - `interpolant_trace_zero`: At `a = 0`, nonvanishing of one odd and one even level quotient
-     implies `L^♯ ≠ 0` and `L^♭ ≠ 0`.
-2. **Uniform Cubic Transfer and `GL₂(ℂ_[p])`-Invariant Linear Independence `≤ r + 3`
-   (`SignedReciprocity.Cubic`)**:
-   - `independent` & `sharp`: For every prime `p`, `0 ≠ a ∈ p ℤ_[p]`, and nonzero reciprocal
-     queue, `ord_X(A L^♯ + B L^♭) ≤ r + 3` for all `(A, B) ∈ ℂ_[p]² \ {(0, 0)}`, and `r + 3` is
-     sharp by `p`-adic Hensel lifting.
-3. **Two-Row Mixed-Sign Determinant Nonvanishing (`SignedReciprocity.TwoRowMixedSign`)**:
-   - `interpolant_mixed_sign_det_nonzero`: At `p ∈ {2, 3}` with `0 ≠ a ∈ p ℤ_[p]`, any two nonzero
-     reciprocal queues `P_W, P_Z` (even with distinct multipliers `u_W, u_Z`) have
-     `W^♯ Z^♭ + W^♭ Z^♯ ≠ 0` with exact order `∈ {r + s, r + s + 1}`, supplying the split-prime
-     mixed-sign local determinant required for Adachi's Conjecture 2.21 over `ℚ(√D)` when `a_2 = ±2`.
-4. **Universal Pointwise Obstruction to the Printed `p = 2` Hatted Completion
-   (`DyadicHattedCompletion`)**:
-   - `obstruction`, `boundedObstruction`, `firstLayer`: For every nonzero integral queue at `p = 2`
-     with `a = ±2`, the printed hatted product of Sprung (*Algebra & Number Theory* **11**(4), 2017,
-     Definition 4.1 & Theorem 2.14(a)) fails pointwise primitive-root interpolation at all but at
-     most one level.
+1. **`SignedReciprocity`**: Existence and uniqueness of the integral interpolant
+   `W = (L^♯, L^♭) ∈ ℤ_[p]⟦X⟧²` (`interpolant`), simultaneous nonvanishing and sharp order-gap
+   bound `|ord_X(L^♯) - ord_X(L^♭)| ≤ 1` for nonzero `a ∈ p ℤ_[p]` (`interpolant_nonzero`),
+   order-gap sharpness `(1, 0)` (`interpolant_sharp`), and trace-zero parity nonvanishing
+   (`interpolant_trace_zero`).
+2. **`SignedReciprocity.Cubic`**: Uniform 4-jet cubic transfer and `GL₂(ℂ_[p])`-invariant
+   `ℂ_[p]`-linear independence `ord_X(c₁ L^♯ + c₂ L^♭) ≤ r + 3` (`four_general`, `independent`),
+   together with `p`-adic Hensel sharpness `ord_X(L^♭ - y L^♯) = 3` at `r = 0` (`sharp`).
+3. **`SignedReciprocity.TwoRowMixedSign`**: Two-row mixed-sign determinant nonvanishing
+   `W^♯ Z^♭ + W^♭ Z^♯ ≠ 0` with exact vanishing order in `{r + s, r + s + 1}` for `p ∈ {2, 3}`
+   and nonzero `a ∈ p ℤ_[p]`, allowing distinct functional-equation multipliers
+   (`interpolant_mixed_sign_det_nonzero`).
 -/
 
 @[expose] public section
@@ -1518,6 +1504,141 @@ lemma RankTwo.bound {K : Type*} [CommRing K] [IsDomain K]
   · apply mul_ne_zero hB hk
     linear_combination ι (coeff r f) * he₁ - ι (coeff (r + j) f) * he₀
 
+
+section GeneralDomainCubic
+
+variable {S : Type*} [CommRing S] [IsDomain S] [CharZero S]
+
+lemma clear_proj_general {p : ℕ} [Fact p.Prime] {a : S}
+    (ha : (p : S) ∣ a) (hsep : ∀ y : S, (∀ d : ℕ, (p : S) ^ d ∣ y) → y = 0)
+    (f : J S → S) (hf : ∀ x : J S, ∀ d : S, con d ∣ x → d ∣ f x)
+    (v : ℕ → J S × J S)
+    (hv : ∀ n, proj f (v (n + 1)) = base (p : S) a (proj f (v n)))
+    (hd : ∀ n, Both (con ((p : S) ^ n)) (v n)) (n : ℕ) :
+    f (v n).1 = 0 ∧ f (v n).2 = 0 := by
+  have he : ∀ k, proj f (v k) = 0 := by
+    intro k
+    induction k with
+    | zero =>
+      exact recover (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero) ha hsep
+        (fun i ↦ proj f (v i)) hv
+        (fun i ↦ ⟨hf _ _ (hd i).1, hf _ _ (hd i).2⟩)
+    | succ k ih => simp [hv, ih, base]
+  exact ⟨congrArg Prod.fst (he n), congrArg Prod.snd (he n)⟩
+
+lemma recover_four_general {p : ℕ} [Fact p.Prime] {a : S}
+    (ha : (p : S) ∣ a) (hsep : ∀ y : S, (∀ d : ℕ, (p : S) ^ d ∣ y) → y = 0)
+    (v : ℕ → J S × J S)
+    (hv : ∀ n, v (n + 1) = base (factor (p : S) ((p : S) ^ n)) (con a) (v n))
+    (hd : ∀ n, Both (con ((p : S) ^ n)) (v n)) : v 0 = 0 := by
+  have hb := clear_proj_general ha hsep J.b (fun x q h ↦ (con_dvd q x h).1) v (by
+    intro n; rw [hv]
+    simp only [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, factor]) hd
+  have hd' := clear_proj_general ha hsep J.d (fun x q h ↦ (con_dvd q x h).2.1) v (by
+    intro n; rw [hv]
+    simp [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, factor, (hb n).2]) hd
+  have he := clear_proj_general ha hsep J.e (fun x q h ↦ (con_dvd q x h).2.2.1) v (by
+    intro n; rw [hv]
+    simp [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, factor, (hb n).2, (hd' n).2]) hd
+  have hh := clear_proj_general ha hsep J.h (fun x q h ↦ (con_dvd q x h).2.2.2) v (by
+    intro n; rw [hv]
+    simp [proj, base, sub_eq_add_neg, jAdd, jNeg, jMul, con_def, factor, (hb n).2, (hd' n).2,
+      (he n).2]) hd
+  exact Prod.ext (J.ext (hb 0).1 (hd' 0).1 (he 0).1 (hh 0).1)
+    (J.ext (hb 0).2 (hd' 0).2 (he 0).2 (hh 0).2)
+
+lemma transfer_wedge_general {p : ℕ} [Fact p.Prime] {a : S}
+    {u : S⟦X⟧} {w : S⟦X⟧ × S⟦X⟧}
+    (ha : (p : S) ∣ a) (hsep : ∀ y : S, (∀ d : ℕ, (p : S) ^ d ∣ y) → y = 0)
+    (hw : System p a u w) (hv : vals w ≠ 0) (x y : S)
+    (h : X ^ 4 ∣ C x * w.2 - C y * w.1) :
+    obstruction (p : S) a x y = 0 := by
+  let v n := mix (p : S) a ((p : S) ^ n) (left p a w n) (right p a u w n)
+  have hm0 := recover_four_general ha hsep v (by
+    intro n; simp only [v, pow_succ, left_step, right_step, mix_step])
+    (fun n ↦ mix_dvd _ _ _ _ _ (match_dvd (show Match p a u w w from hw) n))
+  have hm : mix (p : S) a 1 (take w.1, take w.2) (take (u * rev w.1), take (u * rev w.2)) = 0 := by
+    simpa only [v, pow_zero, left, right, walk] using hm0
+  have hr := take_four h
+  rw [map_sub, map_mul, map_mul, take_C, take_C] at hr
+  have hh : X ^ 4 ∣ rev (C x * w.2 - C y * w.1) := by
+    apply dvd_trans _ (map_dvd rev h)
+    rw [map_pow, revX, mul_pow]
+    exact dvd_mul_right _ _
+  have hs := take_four (dvd_mul_of_dvd_right hh u)
+  rw [map_sub, map_mul rev, map_mul rev, revC, revC, mul_sub,
+    mul_left_comm u, mul_left_comm u, map_sub, map_mul take (C x), map_mul take (C y),
+    take_C, take_C] at hs
+  have ho := wedge_id (con x) (con y) (con (scale (p : S) a))
+    (take w.1) (take w.2) (take (u * rev w.1)) (take (u * rev w.2))
+    (v11 (p : S) a 1) (v12 (p : S) a 1) (v21 (p : S) a 1) (v22 (p : S) a 1)
+    (congrArg Prod.fst hm) (congrArg Prod.snd hm) hr hs
+  have hu := (system_jet (Nat.cast_ne_zero.mpr (Fact.out : p.Prime).ne_zero)
+    ha hsep hw hv).1
+  by_cases hb : constantCoeff w.1 = 0
+  · refine J.cancel ?_ ho.2
+    change constantCoeff (u * rev w.2) ≠ 0
+    rw [map_mul, hu, one_mul, (rev_low _).1]
+    exact fun he ↦ hv (Prod.ext hb he)
+  · refine J.cancel ?_ ho.1
+    change constantCoeff (u * rev w.1) ≠ 0
+    rwa [map_mul, hu, one_mul, (rev_low _).1]
+
+theorem four_general {p : ℕ} [Fact p.Prime] {a : S}
+    {u : S⟦X⟧} {w : S⟦X⟧ × S⟦X⟧}
+    (ha : (p : S) ∣ a) (ha' : a ≠ 0)
+    (hsep : ∀ y : S, (∀ d : ℕ, (p : S) ^ d ∣ y) → y = 0)
+    (hell : ell (p : S) a ≠ 0) (hdef : defect (p : S) a ≠ 0)
+    (h : System p a u w) (hn : w.1 ≠ 0 ∨ w.2 ≠ 0) : ∃ r, RankTwo w r := by
+  obtain ⟨f, g⟩ := w
+  have hp_prime : p.Prime := Fact.out
+  have hp : (p : S) ≠ 0 := Nat.cast_ne_zero.mpr hp_prime.ne_zero
+  have hp2_1 : (p : S) ^ 2 - 1 ≠ 0 := by
+    intro h0
+    have h1 : (p : S) ^ 2 = 1 := sub_eq_zero.mp h0
+    have hnat : p ^ 2 = 1 := by exact_mod_cast h1
+    have := hp_prime.two_le
+    nlinarith
+  obtain ⟨r, b, c, rfl, rfl, hv, hs⟩ := strip hp h hn
+  have hsep_rank : ∃ j : ℕ, j ≤ 3 ∧
+      constantCoeff b * coeff j c ≠ constantCoeff c * coeff j b := by
+    by_contra! hh
+    apply hv
+    have he : X ^ 4 ∣ C (constantCoeff b) * c - C (constantCoeff c) * b := by
+      apply X_pow_dvd_iff.mpr
+      intro i hi
+      rw [map_sub, coeff_C_mul, coeff_C_mul, hh i (by omega), sub_self]
+    have hobs := transfer_wedge_general ha hsep hs hv (constantCoeff b) (constantCoeff c) he
+    have h₁ := congrArg J.d hobs
+    rw [obstruction_one] at h₁
+    have hfirst : first (p : S) a (constantCoeff b) (constantCoeff c) = 0 :=
+      (mul_eq_zero.mp h₁).resolve_left (mul_ne_zero (by norm_num) hell)
+    have hy0 : constantCoeff c = 0 := by
+      by_contra hy
+      have h₃ := congrArg J.h hobs
+      rw [obstruction_three, hfirst, mul_zero, zero_add] at h₃
+      have hlast : last (p : S) a (constantCoeff b) (constantCoeff c) = 0 :=
+        (mul_eq_zero.mp ((mul_eq_zero.mp h₃).resolve_left (by norm_num))).resolve_left
+          (mul_ne_zero (mul_ne_zero hp hp2_1) hy)
+      have hk := first_last (p : S) a (constantCoeff b) (constantCoeff c)
+      rw [hfirst, hlast, mul_zero, mul_zero, zero_sub, neg_eq_zero] at hk
+      exact mul_ne_zero (mul_ne_zero (mul_ne_zero ha' hp) (pow_ne_zero 2 hy)) hdef hk
+    have hx0 : constantCoeff b = 0 := by
+      rw [hy0] at hfirst
+      simpa [first, ha'] using hfirst
+    exact Prod.ext hx0 hy0
+  obtain ⟨j, hj, he⟩ := hsep_rank
+  refine ⟨r, ?_, j, hj, ?_⟩
+  · intro i hi
+    exact ⟨X_pow_dvd_iff.mp (dvd_mul_right _ _) i hi, X_pow_dvd_iff.mp (dvd_mul_right _ _) i hi⟩
+  · have hc (x : S⟦X⟧) : coeff r (X ^ r * x) = constantCoeff x := by
+      simpa using coeff_X_pow_mul x r 0
+    dsimp only
+    rw [add_comm r j, hc, hc, coeff_X_pow_mul, coeff_X_pow_mul]
+    exact he
+
+end GeneralDomainCubic
+
 section PadicCubic
 
 variable {p : ℕ} [Fact p.Prime] {a : ℤ_[p]}
@@ -2097,331 +2218,6 @@ theorem interpolant_mixed_sign_det_nonzero {p : ℕ} [Fact p.Prime] (hp23 : p = 
     (Or.inl (interpolant_nonzero ha ha' hQZ hFEZ hnZ hIZ).1)
 
 end SignedReciprocity.TwoRowMixedSign
-
-/-! ## Part D: Universal Pointwise Obstruction to the Printed `p = 2` Hatted Completion
-    ([Sprung 2017, Definition 4.1 & Theorem 2.14(a)](https://msp.org/ant/2017/11-4/ant-v11-n4-p04-p.pdf#page=17)) -/
-
-namespace DyadicHattedCompletion
-
-open Filter
-open scoped Topology
-
-variable {K : Type*} [Field K] [CharZero K]
-
-def symbol (P : ℕ → ℕ → ℤ) (k : ℕ) (z : K) : K :=
-  ∑ j ∈ Finset.range (2 ^ k), (P k j : K) * z ^ j
-
-def Queue (a : ℤ) (P : ℕ → ℕ → ℤ) : Prop :=
-  ∀ n j : ℕ, j < 2 ^ (n + 1) →
-    P (n + 2) j + P (n + 2) (2 ^ (n + 1) + j) = a * P (n + 1) j - P n (j % 2 ^ n)
-
-lemma fold [IsAlgClosed K] (P : ℕ → ℕ → ℤ) (n : ℕ)
-    (h : ∀ z : K, z ^ (2 ^ n) = -1 → symbol P (n + 1) z = 0) :
-    ∀ j : ℕ, j < 2 ^ n → P (n + 1) j = P (n + 1) (2 ^ n + j) := by
-  obtain ⟨z, hz⟩ := IsAlgClosed.exists_pow_nat_eq (-1 : K) (n := 2 ^ n) (by positivity)
-  have hz0 : z ≠ 0 := by
-    intro he
-    rw [he, zero_pow (by positivity)] at hz
-    exact neg_ne_zero.mpr one_ne_zero hz.symm
-  have : NeZero ((2 : ℕ) : K) := ⟨by norm_num⟩
-  obtain ⟨w, hw⟩ := HasEnoughRootsOfUnity.exists_isPrimitiveRoot K (2 ^ n)
-  let f : Fin (2 ^ n) → K := fun j ↦ z * w ^ j.val
-  have hf : Function.Injective f := by
-    intro i j h'
-    exact Fin.ext (hw.pow_inj i.isLt j.isLt (mul_left_cancel₀ hz0 h'))
-  have hr (i : Fin (2 ^ n)) : f i ^ (2 ^ n) = -1 := by
-    dsimp [f]
-    rw [mul_pow, hz, ← pow_mul, mul_comm i.val, pow_mul, hw.pow_eq_one, one_pow, mul_one]
-  let v : Fin (2 ^ n) → K := fun j ↦ (P (n + 1) j.val : K) - P (n + 1) (2 ^ n + j.val)
-  have hv : v = 0 := by
-    apply Matrix.eq_zero_of_forall_index_sum_mul_pow_eq_zero hf
-    intro i
-    have hi := h (f i) (hr i)
-    unfold symbol at hi
-    rw [pow_succ, mul_two, Finset.sum_range_add, ← Finset.sum_add_distrib] at hi
-    dsimp [v]
-    rw [Fin.sum_univ_eq_sum_range
-      (fun j : ℕ ↦ ((P (n + 1) j : K) - P (n + 1) (2 ^ n + j)) * f i ^ j)]
-    refine Eq.trans (Finset.sum_congr rfl ?_) hi
-    intro j _
-    rw [pow_add, hr]
-    ring
-  intro j hj
-  have hh := congrFun hv ⟨j, hj⟩
-  change (P (n + 1) j : K) - P (n + 1) (2 ^ n + j) = 0 at hh
-  exact_mod_cast (sub_eq_zero.mp hh)
-
-section ParityPropagation
-
-variable {P : ℕ → ℕ → ℤ} {a : ℤ} {n : ℕ}
-
-def OddLayer (P : ℕ → ℕ → ℤ) (n : ℕ) : Prop :=
-  ∃ j : ℕ, j < 2 ^ n ∧ ¬ 2 ∣ P n j
-
-def Missing (P : ℕ → ℕ → ℤ) (m : ℕ) : Prop :=
-  ∀ j : ℕ, j < 2 ^ m → P (m + 1) j = P (m + 1) (2 ^ m + j)
-
-lemma skew (ha : a = 2 ∨ a = -2) (hq : Queue a P) (h : OddLayer P n) :
-    ∃ j : ℕ, j < 2 ^ (n + 1) ∧ ¬ 2 ∣ P (n + 2) j - P (n + 2) (2 ^ (n + 1) + j) := by
-  obtain ⟨j, hj, ho⟩ := h
-  have hi : j < 2 ^ (n + 1) := by rw [pow_succ]; omega
-  have he := hq n j hi
-  rw [Nat.mod_eq_of_lt hj] at he
-  refine ⟨j, hi, ?_⟩
-  rcases ha with rfl | rfl <;> omega
-
-lemma propagate (ha : a = 2 ∨ a = -2) (hq : Queue a P) (h : OddLayer P n) (k : ℕ) :
-    OddLayer P (n + 2 * k) := by
-  induction k with
-  | zero => simpa using h
-  | succ k ih =>
-    rw [Nat.mul_succ, ← Nat.add_assoc]
-    obtain ⟨j, hj, ho⟩ := skew ha hq ih
-    let b := n + 2 * k
-    change j < 2 ^ (b + 1) at hj
-    change ¬ 2 ∣ P (b + 2) j - P (b + 2) (2 ^ (b + 1) + j) at ho
-    have he : 2 ^ (b + 2) = 2 ^ (b + 1) * 2 := pow_succ _ _
-    by_cases hd : 2 ∣ P (b + 2) j
-    · exact ⟨2 ^ (b + 1) + j, by change _ < 2 ^ (b + 2); omega,
-        fun hc ↦ ho (dvd_sub hd hc)⟩
-    · exact ⟨j, by change _ < 2 ^ (b + 2); omega, hd⟩
-
-lemma cannotMiss (ha : a = 2 ∨ a = -2) (hq : Queue a P) (h : OddLayer P n) :
-    ¬ Missing P (n + 1) := by
-  intro bad
-  obtain ⟨j, hj, ho⟩ := skew ha hq h
-  exact ho (by rw [bad j hj, sub_self]; exact dvd_zero _)
-
-lemma otherParity (ha : a = 2 ∨ a = -2) (hq : Queue a P) (h : OddLayer P n)
-    (hm : Missing P (n + 2)) : OddLayer P (n + 3) := by
-  obtain ⟨j, hj, ho⟩ := skew ha hq h
-  have he : 2 ^ (n + 2) = 2 ^ (n + 1) * 2 := pow_succ _ _
-  have he' : 2 ^ (n + 3) = 2 ^ (n + 2) * 2 := pow_succ _ _
-  have hj' : j < 2 ^ (n + 2) := by omega
-  have ht : 2 ^ (n + 1) + j < 2 ^ (n + 2) := by omega
-  have h₁ := hq (n + 1) j hj'
-  have h₂ := hq (n + 1) (2 ^ (n + 1) + j) ht
-  change P (n + 3) j + P (n + 3) (2 ^ (n + 2) + j) =
-    a * P (n + 2) j - P (n + 1) (j % 2 ^ (n + 1)) at h₁
-  change P (n + 3) (2 ^ (n + 1) + j) + P (n + 3) (2 ^ (n + 2) + (2 ^ (n + 1) + j)) =
-    a * P (n + 2) (2 ^ (n + 1) + j) - P (n + 1) ((2 ^ (n + 1) + j) % 2 ^ (n + 1)) at h₂
-  rw [← hm j hj', Nat.mod_eq_of_lt hj] at h₁
-  rw [← hm _ ht, Nat.add_mod_left, Nat.mod_eq_of_lt hj] at h₂
-  by_cases hd : 2 ∣ P (n + 3) j
-  · refine ⟨2 ^ (n + 1) + j, by omega, ?_⟩
-    intro hc
-    apply ho
-    rcases ha with rfl | rfl
-    · rw [show P (n + 2) j - P (n + 2) (2 ^ (n + 1) + j) =
-        P (n + 3) j - P (n + 3) (2 ^ (n + 1) + j) by
-          apply mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by decide)
-          linear_combination h₂ - h₁]
-      exact dvd_sub hd hc
-    · rw [show P (n + 2) j - P (n + 2) (2 ^ (n + 1) + j) =
-        P (n + 3) (2 ^ (n + 1) + j) - P (n + 3) j by
-          apply mul_left_cancel₀ (show (2 : ℤ) ≠ 0 by decide)
-          linear_combination h₁ - h₂]
-      exact dvd_sub hc hd
-  · exact ⟨j, by omega, hd⟩
-
-lemma location (ha : a = 2 ∨ a = -2) (hq : Queue a P) (h : OddLayer P n)
-    {m : ℕ} (hm : n < m) (he : Missing P m) :
-    ∃ k : ℕ, m = n + 2 * k + 2 := by
-  by_cases h' : m = n + 2 * ((m - n - 1) / 2) + 1
-  · rw [h'] at he
-    exact (cannotMiss ha hq (propagate ha hq h _) he).elim
-  · exact ⟨(m - n - 2) / 2, by omega⟩
-
-theorem atMostOne (ha : a = 2 ∨ a = -2) (hq : Queue a P) (h : OddLayer P n)
-    {m l : ℕ} (hm : n < m) (hl : m < l) (he : Missing P m) : ¬ Missing P l := by
-  intro he'
-  obtain ⟨k, rfl⟩ := location ha hq h hm he
-  obtain ⟨j, rfl⟩ := location ha hq h (hm.trans hl) he'
-  have hop := otherParity ha hq (propagate ha hq h k) he
-  obtain ⟨i, hi⟩ := location ha hq hop (by omega : n + 2 * k + 3 < n + 2 * j + 2) he'
-  omega
-
-lemma normalize (hq : Queue a P) (hne : ∃ i j : ℕ, j < 2 ^ i ∧ P i j ≠ 0) :
-    ∃ (Q : ℕ → ℕ → ℤ) (c : ℤ) (n : ℕ), c ≠ 0 ∧ Queue a Q ∧ OddLayer Q n ∧
-      ∀ i j : ℕ, j < 2 ^ i → P i j = c * Q i j := by
-  classical
-  let E (k : ℕ) := ∃ i j : ℕ, j < 2 ^ i ∧ ¬ (2 : ℤ) ^ k ∣ P i j
-  have ex : ∃ k, E k := by
-    obtain ⟨i, j, hj, hn⟩ := hne
-    refine ⟨(P i j).natAbs, i, j, hj, fun hd ↦ hn ?_⟩
-    exact Int.eq_zero_of_dvd_of_natAbs_lt_natAbs hd
-      (by simpa using (Nat.lt_two_pow_self (n := (P i j).natAbs)))
-  generalize hk : Nat.find ex = m
-  have hm := Nat.find_spec ex
-  rw [hk] at hm
-  obtain ⟨n, j, hj, hnd⟩ := hm
-  cases m with
-  | zero => simp at hnd
-  | succ k =>
-    let c : ℤ := 2 ^ k
-    let Q (r i : ℕ) := P r i / c
-    have hc : c ≠ 0 := by unfold c; positivity
-    have he (r i : ℕ) (hi : i < 2 ^ r) : P r i = c * Q r i := by
-      have hd : c ∣ P r i := by
-        by_contra h
-        exact Nat.find_min ex (show k < Nat.find ex by omega) ⟨r, i, hi, h⟩
-      exact (Int.mul_ediv_cancel' hd).symm
-    refine ⟨Q, c, n, hc, ?_, ⟨j, hj, ?_⟩, he⟩
-    · intro r i hi
-      have hpow : 2 ^ (r + 2) = 2 ^ (r + 1) * 2 := pow_succ _ _
-      have h := hq r i hi
-      rw [he (r + 2) i (by omega), he (r + 2) _ (by omega), he _ _ hi,
-        he r _ (Nat.mod_lt _ (by positivity)), mul_left_comm a c,
-        ← mul_add, ← mul_sub] at h
-      exact mul_left_cancel₀ hc h
-    · intro hd
-      apply hnd
-      rw [he _ _ hj, pow_succ]
-      exact mul_dvd_mul_left c hd
-
-lemma atMostOneScaled (ha : a = 2 ∨ a = -2) (hq : Queue a P)
-    (hne : ∃ i j : ℕ, j < 2 ^ i ∧ P i j ≠ 0) :
-    ∃ n : ℕ, ∀ m l : ℕ, n < m → m < l → Missing P m → ¬ Missing P l := by
-  obtain ⟨Q, c, n, hc, hq', ho, he⟩ := normalize hq hne
-  have ht (m : ℕ) (hm : Missing P m) : Missing Q m := by
-    intro i hi
-    have hpow : 2 ^ (m + 1) = 2 ^ m * 2 := pow_succ _ _
-    have h := hm i hi
-    rw [he (m + 1) i (by omega), he (m + 1) _ (by omega)] at h
-    exact mul_left_cancel₀ hc h
-  exact ⟨n, fun m l hm hl h₁ h₂ ↦ atMostOne ha hq' ho hm hl (ht m h₁) (ht l h₂)⟩
-
-end ParityPropagation
-
-/-- Zero-based printed dyadic factor from Sprung (2017), Definition 4.1 (`Φ̂_2 = Φ_2`,
-`Φ̂_{2^{i+2}}(z) = z^{-2^i} (1 + z^{2^{i+1}})`). -/
-def phi (z : K) : ℕ → K
-  | 0 => 1 + z
-  | i + 1 => (1 + z ^ (2 ^ (i + 1))) / z ^ (2 ^ i)
-
-/-- Right multiplication by the first `m` hatted `2 × 2` factors. -/
-def row (a z : K) (v : K × K) : ℕ → K × K
-  | 0 => v
-  | i + 1 => (a * (row a z v i).1 - phi z i * (row a z v i).2, (row a z v i).1)
-
-def eigen (a r : K) (w : K × K) : K := -w.1 + (a - r) * w.2
-
-def approx (a z r : K) (v : K × K) (m : ℕ) : K :=
-  eigen a r (row a z v m) / r ^ (m + 3)
-
-omit [CharZero K] in
-lemma atRoot {n : ℕ} {z : K} (hz : z ^ (2 ^ n) = -1) : phi z n = 0 := by
-  cases n with
-  | zero => simp [phi] at hz ⊢; rw [hz]; ring
-  | succ n => simp [phi, hz]
-
-lemma afterRoot {n : ℕ} {z : K} (hz : z ^ (2 ^ n) = -1) : phi z (n + 1) = -2 := by
-  rw [phi, pow_succ, pow_mul, hz]
-  norm_num
-
-lemma pastRoot {n m : ℕ} {z : K} (hz : z ^ (2 ^ n) = -1) (h : n + 2 ≤ m) :
-    phi z m = 2 := by
-  have hp (j : ℕ) (hj : n + 1 ≤ j) : z ^ (2 ^ j) = 1 := by
-    induction j, hj using Nat.le_induction with
-    | base => rw [pow_succ, pow_mul, hz]; norm_num
-    | succ j _ ih => rw [pow_succ, pow_mul, ih, one_pow]
-  cases m with
-  | zero => omega
-  | succ i => rw [phi, hp (i + 1) (by omega), hp i (by omega)]; norm_num
-
-lemma evaluate {a r z : K} {n : ℕ} (hz : z ^ (2 ^ n) = -1)
-    (hr : r * (a - r) = 2) (v : K × K) :
-    eigen a r (row a z v (n + 2)) = -(r ^ 2 + 4) * (row a z v n).1 := by
-  simp only [eigen, row, atRoot hz, afterRoot hz]
-  linear_combination -(row a z v n).1 * hr
-
-lemma stationary {a r z : K} {n : ℕ} (hz : z ^ (2 ^ n) = -1)
-    (hr : r * (a - r) = 2) (v : K × K) (m : ℕ) (h : n + 2 ≤ m) :
-    approx a z r v m = -(r ^ 2 + 4) * (row a z v n).1 / r ^ (n + 2 + 3) := by
-  induction m, h using Nat.le_induction with
-  | base => exact congrArg (fun y ↦ y / r ^ (n + 2 + 3)) (evaluate hz hr v)
-  | succ m hm ih =>
-    have hr0 : r ≠ 0 := by intro e; rw [e] at hr; norm_num at hr
-    have he : eigen a r (row a z v (m + 1)) = r * eigen a r (row a z v m) := by
-      rw [row, pastRoot hz hm]
-      simp only [eigen]
-      linear_combination -(row a z v m).2 * hr
-    rw [← ih]
-    unfold approx
-    rw [he, show m + 1 + 3 = (m + 3) + 1 by omega, pow_succ']
-    exact mul_div_mul_left _ _ hr0
-
-section HausdorffObstruction
-
-variable [TopologicalSpace K] [T2Space K]
-
-lemma forced {n : ℕ} {z a r y : K} (hz : z ^ (2 ^ n) = -1)
-    (hr : r * (a - r) = 2) (v : K × K)
-    (h : Tendsto (approx a z r v) atTop (𝓝 (y / r ^ (n + 3)))) :
-    -(r ^ 2 + 4) * (row a z v n).1 = r ^ 2 * y := by
-  have hr0 : r ≠ 0 := by intro e; rw [e] at hr; norm_num at hr
-  have hu : Tendsto (approx a z r v) atTop
-      (𝓝 (-(r ^ 2 + 4) * (row a z v n).1 / r ^ (n + 2 + 3))) :=
-    tendsto_nhds_of_eventually_eq (eventually_atTop.mpr ⟨n + 2, stationary hz hr v⟩)
-  have he := (div_eq_iff (pow_ne_zero (n + 2 + 3) hr0)).mp (tendsto_nhds_unique hu h)
-  rw [he, show n + 2 + 3 = 2 + (n + 3) by omega, pow_add r 2 (n + 3)]
-  rw [← mul_assoc, mul_comm (_ / _) _, mul_assoc, div_mul_cancel₀ _ (pow_ne_zero _ hr0)]
-
-lemma incompatible {n : ℕ} {z a α β y : K} (hz : z ^ (2 ^ n) = -1)
-    (ha : a ≠ 0) (hs : α + β = a) (hp : α * β = 2) (hd : α ≠ β)
-    (hy : y ≠ 0) (v : K × K)
-    (hα : Tendsto (approx a z α v) atTop (𝓝 (y / α ^ (n + 3))))
-    (hβ : Tendsto (approx a z β v) atTop (𝓝 (y / β ^ (n + 3)))) : False := by
-  have h₁ := forced hz (r := α) (a := a) (by rw [← hs, add_sub_cancel_left, hp]) v hα
-  have h₂ := forced hz (r := β) (a := a) (by rw [← hs, add_sub_cancel_right, mul_comm, hp]) v hβ
-  have h₃ : 4 * (α - β) * a * y = 0 := by
-    rw [← hs]
-    linear_combination -(β ^ 2 + 4) * h₁ + (α ^ 2 + 4) * h₂
-  exact (mul_ne_zero (mul_ne_zero (mul_ne_zero (by norm_num) (sub_ne_zero.mpr hd)) ha) hy) h₃
-
-def Conflict (P : ℕ → ℕ → ℤ) (a : ℤ) (α β : K) (m : ℕ) : Prop :=
-  ∃ z : K, z ^ (2 ^ m) = -1 ∧ symbol P (m + 1) z ≠ 0 ∧
-    ∀ (c : K), c ≠ 0 → ∀ (v : K × K),
-      ¬ (Tendsto (approx (a : K) z α v) atTop (𝓝 (c * symbol P (m + 1) z / α ^ (m + 3))) ∧
-         Tendsto (approx (a : K) z β v) atTop (𝓝 (c * symbol P (m + 1) z / β ^ (m + 3))))
-
-lemma missed [IsAlgClosed K] {P : ℕ → ℕ → ℤ} {a : ℤ} (ha : a ≠ 0)
-    {α β : K} (hs : α + β = (a : K)) (hp : α * β = 2) (hd : α ≠ β)
-    {m : ℕ} (h : ¬ Conflict P a α β m) : Missing P m := by
-  apply fold (K := K)
-  intro z hz
-  by_contra hy
-  apply h
-  refine ⟨z, hz, hy, ?_⟩
-  rintro c hc v ⟨hα, hβ⟩
-  exact incompatible hz (by exact_mod_cast ha) hs hp hd (mul_ne_zero hc hy) v hα hβ
-
-theorem obstruction [IsAlgClosed K] {P : ℕ → ℕ → ℤ} {a : ℤ}
-    (ha : a = 2 ∨ a = -2) (hq : Queue a P)
-    (hne : ∃ i j : ℕ, j < 2 ^ i ∧ P i j ≠ 0)
-    {α β : K} (hs : α + β = (a : K)) (hp : α * β = 2) (hd : α ≠ β) :
-    ∃ n : ℕ, ∀ m l : ℕ, n < m → m < l → Conflict P a α β m ∨ Conflict P a α β l := by
-  obtain ⟨n, h⟩ := atMostOneScaled ha hq hne
-  have hn : a ≠ 0 := by omega
-  refine ⟨n, ?_⟩
-  intro m l hm hl
-  by_contra! hh
-  exact h m l hm hl (missed hn hs hp hd hh.1) (missed hn hs hp hd hh.2)
-
-theorem firstLayer {P : ℕ → ℕ → ℤ} {α β : K} (hs : α + β = (-2 : K))
-    (hp : α * β = 2) (hd : α ≠ β) (hp₀ : P 1 0 = 1) (hp₁ : P 1 1 = -1) :
-    Conflict P (-2) α β 0 := by
-  have hz : (-1 : K) ^ (2 ^ 0) = -1 := by norm_num
-  have hy : symbol P 1 (-1 : K) ≠ 0 := by
-    norm_num [symbol, Finset.sum_range_succ, hp₀, hp₁]
-  refine ⟨-1, hz, hy, ?_⟩
-  rintro c hc v ⟨hα, hβ⟩
-  exact incompatible hz (a := ((-2 : ℤ) : K)) (by norm_num) (by simpa using hs)
-    hp hd (mul_ne_zero hc hy) v hα hβ
-
-end HausdorffObstruction
-
-end DyadicHattedCompletion
 
 end TruthMines.SprungChromaticConjectures
 end

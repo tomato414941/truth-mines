@@ -36,8 +36,7 @@ premise directly on Mathlib's weight-2 cusp form type `CuspForm (Gamma0 N) 2` at
 3. **`FrickeForms`**: Termwise differentiation of the cusp-form vertical Fourier expansion on
    `(0, ∞)`, `Γ₀(N)` + Fricke `W_N` hyperbolic geometry on `ℍ` (`derived`, `from_vertical`),
    Rohrlich-type cyclotomic primitive nonvanishing (`primitive_nonvanishing`), simultaneous signed
-   nonvanishing (`signed_cusp`), full Sprung Conjecture 6.15 cubic independence on `CuspForm (Gamma0 N) 2`
-   (`signed_cusp_sprung_6_15`), and two-cusp-form split mixed-sign determinant nonvanishing
+   nonvanishing (`signed_cusp`), and two-cusp-form split mixed-sign determinant nonvanishing
    `V^♯ W^♭ + V^♭ W^♯ ≠ 0` (`signed_cusp_two_form_mixed_sign_det`).
 -/
 
@@ -680,12 +679,6 @@ theorem high_layers (hp : p = 2 ∨ p = 3) (ha : Coeff a C) (hb : 0 < b) :
   obtain ⟨x,hx⟩ := distinct_on_fibre _ hn ↑D hd0
   refine ⟨rep p x, rep_unit l x, ?_⟩
   rwa [show rep p x + ↑(m / p) = rep p (x + ↑D) by rw [hv]; push_cast; unfold rep; ring]
-
-lemma witness : Coeff (fun n => if n = 0 then (1 : ℂ) else 0) 1 := by
-  refine ⟨by norm_num, by simp, fun n => ?_⟩
-  by_cases e : n = 0
-  · simp [e]
-  · simp [e]
 
 end SplitSymbol
 
@@ -1544,36 +1537,6 @@ theorem primitive_nonvanishing (hp : Small p c) (hg : Chart p c g)
         dft (baseValues (coeffs f) (kappa N) w e N g c) v ≠ 0 := by
   obtain ⟨K,hK⟩ := frequent hp hg ha (kappa_pos N) hw he j
   exact ⟨K, fun k hk n hn => hK k hk n hn _ (split_cusp hf ha hN c _)⟩
-
-/-- **Full Sprung Conjecture 6.15 (Simultaneous Nonvanishing, Sharp Order Gap `≤ 1`, and Uniform
-Cubic `ℂ_[p]`-Linear Independence `≤ r + 3`) Directly on Mathlib `CuspForm (Gamma0 N) 2`**:
-no Rohrlich nonvanishing premise and no functional-equation premise are assumed; both are proved
-from `f : CuspForm (Gamma0 N) 2`, Fricke involution `hf`, and Fourier growth `ha`. -/
-theorem signed_cusp_sprung_6_15 (hp : Small p c) (hg : Chart p c g)
-    {f : S2 N} (hf : Fricke f w) (ha : Coeff (coeffs f) C)
-    (hw : Sign w) (he : Sign e) (hN : ¬ p ∣ N)
-    {ι : ℂ →+* ℂ_[p]} {D : ℕ → ℂ_[p]} (hD : ∀ n, D (n + 1) ≠ 0)
-    {A : ℤ_[p]} (hA : (p : ℤ_[p]) ∣ A) (hA_ne : A ≠ 0)
-    {V : ℤ_[p]⟦X⟧ × ℤ_[p]⟦X⟧}
-    (h : Moments (coeffs f) (kappa N) w e N g c ι D (output p A V)) :
-    V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
-      V.1.order ≤ V.2.order + 1 ∧ V.2.order ≤ V.1.order + 1 ∧
-      ∃ r : ℕ, SignedReciprocity.Cubic.RankTwo V r ∧
-        ∀ c₁ c₂ : ℂ_[p], (c₁ ≠ 0 ∨ c₂ ≠ 0) →
-          (PowerSeries.C c₁ * PowerSeries.map (SignedReciprocity.includeZ p) V.1 +
-            PowerSeries.C c₂ * PowerSeries.map (SignedReciprocity.includeZ p) V.2).order ≤
-            ↑(r + 3) := by
-  have hsc := signed_cusp hp hg hf ha hw he hN hD hA h
-  have hn := witnesses hp hg ha (kappa_pos N) hw he (split_cusp hf ha hN c) hD h
-  obtain ⟨U, hU⟩ := reciprocity hp hg hN hw he h
-  have hfe : FE p U (output p A V) := by
-    intro n z hz
-    have e0 := values_equal.mpr (hU n) z hz
-    rwa [value_mul (root_small hz.pow_eq_one), eval_rev hz.pow_eq_one] at e0
-  obtain ⟨k, hk'⟩ := hn 0
-  obtain ⟨r, hr, hcub⟩ :=
-    SignedReciprocity.Cubic.independent hA hA_ne output_queue hfe ⟨_, hk'⟩ output_interp
-  exact ⟨hsc.1, hsc.2.1, (hsc.2.2 hA_ne).1, (hsc.2.2 hA_ne).2, r, hr, hcub⟩
 
 /-- **Two-Cusp-Form Split Mixed-Sign Determinant Nonvanishing (`V^♯ W^♭ + V^♭ W^♯ ≠ 0`) Directly on
 Mathlib `CuspForm (Gamma0 N₁) 2 × CuspForm (Gamma0 N₂) 2`**:

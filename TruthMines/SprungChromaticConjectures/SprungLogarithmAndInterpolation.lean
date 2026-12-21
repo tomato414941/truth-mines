@@ -1325,7 +1325,6 @@ theorem evalDisc_sprungH0Matrix_of_pow_eq_one {p : ℕ} (hp : Nat.Prime p)
   unfold sprungH0Matrix
   exact tendsto_nhds_unique htend hev
 
-/-! ### Sprung's Interpolation Uniqueness Lemma 6.11 (`0 ≤ h < 1` / `q < p`) -/
 
 end CompleteSprungMatrix
 

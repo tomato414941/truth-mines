@@ -9,28 +9,25 @@ public import Mathlib.NumberTheory.Padics.PadicIntegers
 public import Mathlib.NumberTheory.Padics.RingHoms
 
 /-!
-# Characteristic-Free Hasse Bound, Exceptional Supersingular Trace Classification, and Tame Character Self-Inversion
+# Characteristic-Free Hasse Bound and Nonzero Supersingular Trace Classification
 
-Establishes the genuine elliptic-curve reduction invariants, characteristic-free Hasse inequality
-(including `char = 2, 3`), complete classification of nonzero supersingular Frobenius traces
-`(p, a_p) ∈ {(2, ±2), (3, ±3)}`, self-inversion `η⁻¹ = η` of all characters of the finite torsion
-subgroup `Δ` of `ℤ_p^×` at nonzero supersingular trace, and explicit rational elliptic-curve
-witnesses (`0 sorry`):
+Supporting elliptic-curve reduction invariants, characteristic-free Hasse inequality over finite
+fields (including `char = 2, 3`), strict prime-field Hasse bound `a_p(W)^2 < 4 p`, and complete
+classification of nonzero supersingular Frobenius traces `(p, a_p(W)) ∈ {(2, ±2), (3, ±3)}`
+(`0 sorry`):
 
-* `hasse_bound_finiteField`: characteristic-free proof of Hasse's inequality
+* `hasse_bound_finiteField`: non-strict Hasse inequality
   `((Nat.card F : ℤ) + 1 - (Nat.card W₀.toAffine.Point : ℤ)) ^ 2 ≤ 4 * (Nat.card F : ℤ)` for every
   elliptic curve `W₀ : WeierstrassCurve F` over any finite field `F` (including `𝔽_2` and `𝔽_3`).
-* `apTrace`, `HasGoodReductionAt`, `HasGoodSupersingularReductionAt`: genuine `p`-adic minimal-model
+* `apTrace`, `HasGoodReductionAt`, `HasGoodSupersingularReductionAt`: `p`-adic minimal-model
   Frobenius trace `a_p(W)` and good supersingular reduction (`p ∣ a_p(W)`) on `W : WeierstrassCurve ℚ`.
-* `apTrace_sq_le_four_mul_prime` and `apTrace_sq_lt_four_mul_prime`: proves `a_p(W)^2 < 4 p` for
-  every rational elliptic curve `W` with good reduction at prime `p` (including `p = 2, 3`).
-* `supersingular_trace_classification` and `nonzero_supersingular_trace_classification`: proves
-  that if `HasGoodSupersingularReductionAt W p` and `apTrace W p ≠ 0`, then
-  `(p = 2 ∧ (apTrace W p = 2 ∨ apTrace W p = -2)) ∨ (p = 3 ∧ (apTrace W p = 3 ∨ apTrace W p = -3))`.
-* `TameDelta` and `tameCharacter_self_inverse_of_nonzero_supersingular_trace`: defines the finite
-  torsion factor `Δ` of `ℤ_p^×` (`(ℤ/4ℤ)^×` at `p = 2`, `(ℤ/pℤ)^×` at odd `p`) and proves that
-  every character `η : TameDelta p →* M` is self-inverse (`η (g⁻¹) = η g` and `(η g)^2 = 1`)
-  whenever `W` has nonzero supersingular trace at `p`.
+* `apTrace_sq_le_four_mul_prime` and `apTrace_sq_lt_four_mul_prime`: proves `a_p(W)^2 ≤ 4 p` and
+  strict `a_p(W)^2 < 4 p` over prime residue fields `𝔽_p` for every rational elliptic curve `W`
+  with good reduction at prime `p` (used by `EulerBounds` and trace classification).
+* `nonzero_supersingular_trace_classification` and `TameDelta`: proves that if
+  `HasGoodSupersingularReductionAt W p` and `apTrace W p ≠ 0`, then
+  `(p = 2 ∧ (apTrace W p = 2 ∨ apTrace W p = -2)) ∨ (p = 3 ∧ (apTrace W p = 3 ∨ apTrace W p = -3))`,
+  and defines the tame torsion factor `TameDelta p` (`(ℤ/4ℤ)^×` at `p = 2`, `(ℤ/pℤ)^×` at odd `p`).
 -/
 
 @[expose] public section
@@ -2651,39 +2648,5 @@ theorem nonzero_supersingular_trace_classification (W : WeierstrassCurve ℚ) (p
 abbrev TameDelta (p : ℕ) : Type :=
   (ZMod (if p = 2 then 4 else p))ˣ
 
-lemma sq_eq_one_tameDelta_two (g : TameDelta 2) : g ^ 2 = 1 := by
-  change g ^ 2 = (1 : (ZMod 4)ˣ)
-  revert g
-  decide
-
-lemma sq_eq_one_tameDelta_three (g : TameDelta 3) : g ^ 2 = 1 := by
-  change g ^ 2 = (1 : (ZMod 3)ˣ)
-  revert g
-  decide
-
-/-- **Self-Inversion of Every Tame Character at Nonzero Supersingular Trace**:
-Whenever `W : WeierstrassCurve ℚ` has good supersingular reduction at `p` with `apTrace W p ≠ 0`
-(forcing `p ∈ {2, 3}`, including the sign character on `(ℤ/4ℤ)^×` at `p = 2`), every character
-`η : TameDelta p →* M` into any monoid/units group `M` satisfies `(η g)^2 = 1` for all
-`g : TameDelta p`, and when `M` is a group, `η (g⁻¹) = η g` and `(η g)⁻¹ = η g`. -/
-theorem tameCharacter_sq_eq_one_of_nonzero_supersingular_trace
-    {W : WeierstrassCurve ℚ} {p : ℕ} [Fact p.Prime]
-    (hss : HasGoodSupersingularReductionAt W p) (hne : apTrace W p ≠ 0)
-    {M : Type*} [Monoid M] (η : TameDelta p →* M) (g : TameDelta p) :
-    η g ^ 2 = 1 := by
-  rw [← map_pow]
-  rcases nonzero_supersingular_trace_classification W p hss hne with ⟨rfl, _⟩ | ⟨rfl, _⟩
-  · rw [sq_eq_one_tameDelta_two g, map_one]
-  · rw [sq_eq_one_tameDelta_three g, map_one]
-
-theorem tameCharacter_self_inverse_of_nonzero_supersingular_trace
-    {W : WeierstrassCurve ℚ} {p : ℕ} [Fact p.Prime]
-    (hss : HasGoodSupersingularReductionAt W p) (hne : apTrace W p ≠ 0)
-    {G : Type*} [Group G] (η : TameDelta p →* G) (g : TameDelta p) :
-    (η g)⁻¹ = η g ∧ η (g⁻¹) = η g := by
-  have hsq : η g * η g = 1 := by
-    simpa [sq] using tameCharacter_sq_eq_one_of_nonzero_supersingular_trace hss hne η g
-  have hinv : (η g)⁻¹ = η g := inv_eq_of_mul_eq_one_right hsq
-  exact ⟨hinv, by rw [map_inv, hinv]⟩
 
 end TruthMines.SprungChromaticConjectures
