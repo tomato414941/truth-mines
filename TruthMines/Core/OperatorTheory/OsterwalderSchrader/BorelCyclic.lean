@@ -26,6 +26,13 @@ variable {K H : Type*} [MetricSpace K] [CompactSpace K] [MeasurableSpace K] [Bor
 
 local notation "Rep" => C(K,ℂ) →⋆ₐ[ℂ] (H →L[ℂ] H)
 
+/-- A global resolution with exact diagonal event weights and all continuous
+matrix coefficients. Packaging the interface also permits direct specializations
+to large concrete Hilbert types without re-elaborating the entire construction. -/
+def HasProjectionCalculus (Φ : Rep) : Prop :=
+  (∃! P : Family K H, IsResolution (vectorMeasure Φ) P) ∧
+    ∀ (x : H) (g : C(K,ℂ)), (∫ k, g k ∂(vectorMeasure Φ x)) = inner ℂ x (Φ g x)
+
 /-- Every scalar spectral L² space embeds isometrically through its original vector. -/
 theorem exists_state_embedding (Φ : Rep) (x : H) :
     ∃ W : Lp ℂ 2 (vectorMeasure Φ x) →ₗᵢ[ℂ] H,

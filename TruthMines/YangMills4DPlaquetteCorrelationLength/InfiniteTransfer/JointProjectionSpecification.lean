@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.BorelProjectionModel
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.BorelCyclic
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.SpacetimeSpectrum
 
 /-! # One joint spectral projection on the full physical Hilbert space per Borel event -/
@@ -26,7 +26,7 @@ def WilsonJointProjectionValuedMeasure : Prop :=
     ∃ Φ : C(SpectralBox, ℂ) →⋆ₐ[ℂ] (H →L[ℂ] H),
       Φ lambda = T ∧
       (∀ a : Fin 3 → ℤ, Φ (character a) = (U a).toContinuousLinearEquiv.toContinuousLinearMap) ∧
-      (∃! P : BorelResolution.Family SpectralBox H, BorelResolution.IsResolution (vectorMeasure Φ) P) ∧
+      BorelResolution.HasProjectionCalculus Φ ∧
       ∀ F : futureObservables (SUN N),
         HasWilsonSpacetimeMoments μ F ⟨vectorMeasure Φ (localQ hμ F),inferInstance⟩
 

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Star.StarProjection
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.MeasureTheory.Measure.Basic
@@ -42,6 +43,13 @@ structure IsResolution (μ : H → Measure K) (P : Family K H) : Prop where
       (P ⟨⋃ i, (b i).val, MeasurableSet.iUnion (fun i => (b i).property)⟩ x)
   diagonal : ∀ (x : H) (b : Event K),
     inner ℂ x (P b x) = (((μ x) b.val).toReal : ℂ)
+
+/-- Each event operator is an orthogonal projection in Mathlib's standard sense. -/
+theorem IsResolution.starProjection {μ : H → Measure K} {P : Family K H}
+    (h : IsResolution μ P) (b : Event K) : IsStarProjection (P b) := by
+  have same : (⟨b.val ∩ b.val,b.property.inter b.property⟩ : Event K) = b :=
+    Subtype.ext (Set.inter_self _)
+  exact ⟨(h.inter b b).trans (congrArg P same),h.selfAdjoint b⟩
 
 omit [CompleteSpace H] in
 /-- The scalar diagonal laws determine the operator family even before asserting
