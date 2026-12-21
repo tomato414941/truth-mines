@@ -3,6 +3,8 @@ module
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.Converse
 public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+public import Mathlib.Geometry.Manifold.MFDeriv.Defs
+import Mathlib.Geometry.Manifold.MFDeriv.Atlas
 
 /-!
 # The complex structures on the actual quotients
@@ -23,33 +25,43 @@ noncomputable section
 variable {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V]
 variable {L : Submodule ℤ V} [DiscreteTopology L]
 
-private theorem contDiffOn_of_lattice_displacement {W : Type*}
-    [NormedAddCommGroup W] [NormedSpace ℂ W]
+omit [NormedSpace ℂ V] in
+private theorem eventually_eq_add_of_lattice_displacement {W : Type*} [TopologicalSpace W]
     {s : Set W} (hs : IsOpen s) {f g : W → V}
-    (hf : ContinuousOn f s) (hg : ContDiffOn ℂ ω g s)
-    (hL : ∀ x ∈ s, f x - g x ∈ L) : ContDiffOn ℂ ω f s := by
-  intro x hx
+    (hf : ContinuousOn f s) (hg : ContinuousOn g s)
+    (hL : ∀ x ∈ s, f x - g x ∈ L) {x : W} (hx : x ∈ s) :
+    f =ᶠ[𝓝 x] fun y => g y + (f x - g x) := by
   let δ : s → L := fun y => ⟨f y - g y, hL y y.property⟩
   have hδ : Continuous δ :=
-    (hf.domRestrict.sub (hg.continuousOn.domRestrict)).subtype_mk _
+    (hf.domRestrict.sub hg.domRestrict).subtype_mk _
   let U : Set s := δ ⁻¹' {δ ⟨x, hx⟩}
   have hU : IsOpen U := (isOpen_discrete _).preimage hδ
   have hU' : IsOpen (Subtype.val '' U : Set W) := hs.isOpenMap_subtype_val _ hU
   have hxU : x ∈ (Subtype.val '' U : Set W) := ⟨⟨x, hx⟩, rfl, rfl⟩
-  have heq : f =ᶠ[𝓝 x] fun y => g y + (f x - g x) := by
-    filter_upwards [hU'.mem_nhds hxU] with y hy
-    obtain ⟨y',hy',rfl⟩ := hy
-    have hd : f (y' : W) - g (y' : W) = f x - g x := congrArg Subtype.val hy'
-    rw [← hd, add_sub_cancel]
-  have h : ContDiffWithinAt ℂ ω (fun y : W => g y + (f x - g x)) s x :=
+  filter_upwards [hU'.mem_nhds hxU] with y hy
+  obtain ⟨y',hy',rfl⟩ := hy
+  have hd : f (y' : W) - g (y' : W) = f x - g x := congrArg Subtype.val hy'
+  rw [← hd, add_sub_cancel]
+
+omit [NormedSpace ℂ V] in
+private theorem contDiffOn_of_lattice_displacement {𝕜 : Type*} [NontriviallyNormedField 𝕜]
+    [NormedSpace 𝕜 V] {r : ℕ∞ω} {W : Type*} [NormedAddCommGroup W] [NormedSpace 𝕜 W]
+    {s : Set W} (hs : IsOpen s) {f g : W → V}
+    (hf : ContinuousOn f s) (hg : ContDiffOn 𝕜 r g s)
+    (hL : ∀ x ∈ s, f x - g x ∈ L) : ContDiffOn 𝕜 r f s := by
+  intro x hx
+  have heq := eventually_eq_add_of_lattice_displacement hs hf hg.continuousOn hL hx
+  have h : ContDiffWithinAt 𝕜 r (fun y : W => g y + (f x - g x)) s x :=
     (hg x hx).add contDiffWithinAt_const
   exact h.congr_of_eventuallyEq_of_mem (heq.filter_mono nhdsWithin_le_nhds) hx
 
-private theorem chart_transition
+omit [NormedSpace ℂ V] in
+private theorem chart_transition (𝕜 : Type*) [NontriviallyNormedField 𝕜]
+    [NormedSpace 𝕜 V] (r : ℕ∞ω)
     (e f : OpenPartialHomeomorph (ComplexTorus L) V)
     (he : (e.symm : V → ComplexTorus L) = QuotientAddGroup.mk)
     (hf : (f.symm : V → ComplexTorus L) = QuotientAddGroup.mk) :
-    ContDiffOn ℂ ω (e.symm.trans f) (e.symm.trans f).source := by
+    ContDiffOn 𝕜 r (e.symm.trans f) (e.symm.trans f).source := by
   let p := QuotientAddGroup.mk' L.toAddSubgroup
   have hr (x : V) (hx : x ∈ (e.symm.trans f).source) :
       p ((e.symm.trans f) x) = p x := by
@@ -81,22 +93,61 @@ private theorem torus_atlas_inverse (L : Submodule ℤ V) [DiscreteTopology L] :
   rw [chartAt_self_eq, OpenPartialHomeomorph.trans_refl]
   exact hf.localInverseAt_symm (lift q)
 
-/-- Every change of charts on the actual quotient is locally translation by a lattice vector. -/
-public theorem torus_isManifold (L : Submodule ℤ V) [DiscreteTopology L] :
+omit [NormedSpace ℂ V] in
+/-- Every chosen local lift in the covering atlas has the quotient projection as inverse. -/
+public theorem torus_chartAt_symm (L : Submodule ℤ V) [DiscreteTopology L] (q : ComplexTorus L) :
+    let _ := torusChartedSpace L
+    ((chartAt V q).symm : V → ComplexTorus L) = QuotientAddGroup.mk := by
+  let _ := torusChartedSpace L
+  exact torus_atlas_inverse L _ (chart_mem_atlas V q)
+
+omit [NormedSpace ℂ V] in
+private theorem torus_isManifold_of_scalar (𝕜 : Type*) [NontriviallyNormedField 𝕜]
+    [NormedSpace 𝕜 V] (r : ℕ∞ω) (L : Submodule ℤ V) [DiscreteTopology L] :
     let charts := torusChartedSpace L
-    @IsManifold ℂ _ V _ _ V _ 𝓘(ℂ, V) ω (ComplexTorus L) _ charts := by
+    @IsManifold 𝕜 _ V _ _ V _ 𝓘(𝕜, V) r (ComplexTorus L) _ charts := by
   let _ := torusChartedSpace L
   apply isManifold_of_contDiffOn
   intro e f he hf'
-  have h := chart_transition e f (torus_atlas_inverse L e he) (torus_atlas_inverse L f hf')
+  have h := chart_transition 𝕜 r e f (torus_atlas_inverse L e he) (torus_atlas_inverse L f hf')
   simpa [Function.comp_def, ModelWithCorners.Boundaryless.range_eq_univ] using h
 
-/-- The covering projection of a discrete complex lattice quotient is analytic. -/
-public theorem torus_projection_analytic (L : Submodule ℤ V) [DiscreteTopology L] :
+/-- Every change of charts on the actual quotient is locally translation by a lattice vector. -/
+public theorem torus_isManifold (L : Submodule ℤ V) [DiscreteTopology L] :
+    let charts := torusChartedSpace L
+    @IsManifold ℂ _ V _ _ V _ 𝓘(ℂ, V) ω (ComplexTorus L) _ charts :=
+  torus_isManifold_of_scalar ℂ ω L
+
+omit [NormedSpace ℂ V] in
+/-- The same covering atlas supplies the underlying real smooth manifold. -/
+public theorem torus_isRealManifold [NormedSpace ℝ V] (L : Submodule ℤ V) [DiscreteTopology L] :
+    let charts := torusChartedSpace L
+    @IsManifold ℝ _ V _ _ V _ 𝓘(ℝ, V) ∞ (ComplexTorus L) _ charts :=
+  torus_isManifold_of_scalar ℝ ∞ L
+
+omit [NormedSpace ℂ V] in
+private theorem chart_projection_displacement (L : Submodule ℤ V) [DiscreteTopology L]
+    (q : ComplexTorus L) (x : V) :
     let _ := torusChartedSpace L
-    ContMDiff 𝓘(ℂ, V) 𝓘(ℂ, V) ω (QuotientAddGroup.mk (s := L.toAddSubgroup)) := by
+    QuotientAddGroup.mk x ∈ (chartAt V q).source →
+      chartAt V q (QuotientAddGroup.mk x) - x ∈ L := by
   let _ := torusChartedSpace L
-  let _ := torus_isManifold L
+  let p := QuotientAddGroup.mk' L.toAddSubgroup
+  dsimp only
+  intro hx
+  change chartAt V q (p x) - x ∈ L.toAddSubgroup
+  apply (QuotientAddGroup.eq_zero_iff _).1
+  show p (chartAt V q (p x) - x) = 0
+  rw [map_sub, sub_eq_zero]
+  exact (congrFun (torus_chartAt_symm L q) _).symm.trans ((chartAt V q).left_inv hx)
+
+omit [NormedSpace ℂ V] in
+private theorem torus_projection_contMDiff (𝕜 : Type*) [NontriviallyNormedField 𝕜]
+    [NormedSpace 𝕜 V] (r : ℕ∞ω) (L : Submodule ℤ V) [DiscreteTopology L] :
+    let _ := torusChartedSpace L
+    ContMDiff 𝓘(𝕜, V) 𝓘(𝕜, V) r (QuotientAddGroup.mk (s := L.toAddSubgroup)) := by
+  let _ := torusChartedSpace L
+  let _ := torus_isManifold_of_scalar 𝕜 r L
   let p := QuotientAddGroup.mk' L.toAddSubgroup
   have hp : Continuous p := QuotientAddGroup.continuous_mk
   apply contMDiff_iff_target.2
@@ -107,17 +158,53 @@ public theorem torus_projection_analytic (L : Submodule ℤ V) [DiscreteTopology
   simp only [extChartAt, OpenPartialHomeomorph.extend, modelWithCornersSelf_partialEquiv,
     PartialEquiv.trans_refl]
   rw [contMDiffOn_iff_contDiffOn]
-  change ContDiffOn ℂ ω (e ∘ p) U
+  change ContDiffOn 𝕜 r (e ∘ p) U
   have hU : IsOpen U := e.open_source.preimage hp
-  have he := torus_atlas_inverse L e (chart_mem_atlas V y)
   apply contDiffOn_of_lattice_displacement (L := L) hU
     (e.continuousOn.comp hp.continuousOn (fun _ hx => hx)) contDiff_id.contDiffOn
-  intro x hx
-  change e (p x) - x ∈ L.toAddSubgroup
-  apply (QuotientAddGroup.eq_zero_iff _).1
-  show p (e (p x) - x) = 0
-  rw [map_sub, sub_eq_zero]
-  exact (congrFun he _).symm.trans (e.left_inv hx)
+  exact fun x hx => chart_projection_displacement L y x hx
+
+/-- The covering projection of a discrete complex lattice quotient is analytic. -/
+public theorem torus_projection_analytic (L : Submodule ℤ V) [DiscreteTopology L] :
+    let _ := torusChartedSpace L
+    ContMDiff 𝓘(ℂ, V) 𝓘(ℂ, V) ω (QuotientAddGroup.mk (s := L.toAddSubgroup)) :=
+  torus_projection_contMDiff ℂ ω L
+
+omit [NormedSpace ℂ V] in
+/-- The covering projection is smooth for the very same atlas over the real scalars. -/
+public theorem torus_projection_smooth [NormedSpace ℝ V] (L : Submodule ℤ V) [DiscreteTopology L] :
+    let _ := torusChartedSpace L
+    ContMDiff 𝓘(ℝ, V) 𝓘(ℝ, V) ∞ (QuotientAddGroup.mk (s := L.toAddSubgroup)) :=
+  torus_projection_contMDiff ℝ ∞ L
+
+omit [NormedSpace ℂ V] in
+/-- The genuine manifold derivative of the projection is the identity in the tangent
+coordinates of this covering atlas. In particular these coordinates are the same at
+every possible lift of a point. -/
+public theorem torus_mfderiv_projection [NormedSpace ℝ V] (L : Submodule ℤ V)
+    [DiscreteTopology L] (x : V) :
+    let _ := torusChartedSpace L
+    mfderiv 𝓘(ℝ, V) 𝓘(ℝ, V) (QuotientAddGroup.mk (s := L.toAddSubgroup)) x =
+      ContinuousLinearMap.id ℝ V := by
+  let _ := torusChartedSpace L
+  let p := QuotientAddGroup.mk' L.toAddSubgroup
+  let e := chartAt V (p x)
+  let U := p ⁻¹' e.source
+  have hp : Continuous p := QuotientAddGroup.continuous_mk
+  have hU : IsOpen U := e.open_source.preimage hp
+  have hx : x ∈ U := mem_chart_source V (p x)
+  have hloc := eventually_eq_add_of_lattice_displacement (L := L) (g := id) hU
+    (e.continuousOn.comp hp.continuousOn (fun _ hy => hy)) continuous_id.continuousOn
+    (fun y hy => chart_projection_displacement L (p x) y hy) hx
+  have hd : HasFDerivAt (e ∘ p) (ContinuousLinearMap.id ℝ V) x := by
+    apply ((hasFDerivAt_id x).add_const ((e ∘ p) x - x)).congr_of_eventuallyEq
+    simpa only [id_eq] using hloc
+  apply HasMFDerivAt.mfderiv
+  refine ⟨hp.continuousAt, ?_⟩
+  simp only [writtenInExtChartAt, extChartAt,
+    OpenPartialHomeomorph.extend, modelWithCornersSelf_partialEquiv, PartialEquiv.trans_refl,
+    ModelWithCorners.Boundaryless.range_eq_univ]
+  exact hd.hasFDerivWithinAt
 
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℂ W]
 
