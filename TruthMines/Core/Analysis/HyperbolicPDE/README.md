@@ -130,7 +130,9 @@ globally hyperbolic spacetime.
 
 
 For the local argument see B. Yan, [*Partial Differential Equations*](https://users.math.msu.edu/users/yanb/849-full-note.pdf),
-§4.5, Theorem 4.19 (variable-coefficient domains of dependence).
+§4.5, Theorem 4.19. Its proof uses the subcharacteristic bound (4.29); its stated theorem
+specializes to the eikonal equality (4.30) away from the vertex. Our fronts are globally C¹,
+so no singular distance function at a cone vertex is claimed.
 C. Bär, N. Ginoux and F. Pfäffle, [*Wave equations on Lorentzian manifolds and quantization*](https://arxiv.org/abs/0806.1036),
 Theorem 3.2.11, give the broader existence, uniqueness and causal-support theorem.
 For the flat Euclidean result in Lean, compare [PDEAtlas, §7.2](https://lean-dojo.github.io/PDEAtlas/Hyperbolic-Equations/Transport-and-Classical-Waves/).
