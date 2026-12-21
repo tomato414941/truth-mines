@@ -44,29 +44,30 @@ noncomputable def musical : TangentSpace I x ≃ₗ[ℝ] Module.Dual ℝ (Tangen
 
 end PseudoRiemannianMetric
 
-/-- A covariant `(0, 4)` tensor on the actual tangent fibre. -/
-abbrev CovariantFour (I : ModelWithCorners ℝ E H) (x : M) :=
-  MultilinearMap ℝ (fun _ : Fin 4 ↦ TangentSpace I x) ℝ
-
 section Contraction
 
-variable {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
+variable {V : Type*} [AddCommGroup V] [Module ℝ V]
 
-/-- Contract a pair of slots against a raising map, via the basis and its algebraic dual.
-For bilinear slots this is the canonical contraction: it is the trace and is independent
-of the basis. -/
+/-- A covariant `(0, 4)` tensor. The geometric definitions use the ambient tangent fibre
+for `V`. -/
+abbrev CovariantFour (V : Type*) [AddCommGroup V] [Module ℝ V] :=
+  MultilinearMap ℝ (fun _ : Fin 4 ↦ V) ℝ
+
+/-- Evaluate a four-tensor on successive vectors. -/
+def CovariantFour.eval (W : CovariantFour V) (a b c d : V) : ℝ :=
+  W ![a, b, c, d]
+
+variable [FiniteDimensional ℝ V]
+
+/-- Contract a pair of slots against a raising map, via a basis and its algebraic dual.
+For a linear raising map and bilinear slots this is an intrinsic trace. -/
 noncomputable def traceContraction (raise : Module.Dual ℝ V → V) (f : V → V → ℝ) : ℝ :=
   let b := Module.finBasis ℝ V
   ∑ i, f (b i) (raise (b.coord i))
 
-variable {x : M}
-
-def CovariantFour.eval (W : CovariantFour I x) (a b c d : TangentSpace I x) : ℝ :=
-  W ![a, b, c, d]
-
-noncomputable def CovariantFour.contractedSquare
-    (raise : Module.Dual ℝ (TangentSpace I x) → TangentSpace I x)
-    (W : CovariantFour I x) : ℝ :=
+/-- Fully contract two copies of the tensor after raising all indices in the second one. -/
+noncomputable def CovariantFour.contractedSquare (W : CovariantFour V)
+    (raise : Module.Dual ℝ V → V) : ℝ :=
   traceContraction raise fun a a' ↦ traceContraction raise fun b b' ↦
     traceContraction raise fun c c' ↦ traceContraction raise fun d d' ↦
       W.eval a b c d * W.eval a' b' c' d'
@@ -76,7 +77,7 @@ end Contraction
 variable {x : M}
 
 /-- Algebraic Weyl symmetries and the vanishing of the metric trace. -/
-structure IsWeylAt (g : LorentzianMetric I M) (W : CovariantFour I x) : Prop where
+structure IsWeylAt (g : LorentzianMetric I M) (W : CovariantFour (TangentSpace I x)) : Prop where
   alternating_first : ∀ a b c d, W.eval a b c d = - W.eval b a c d
   exchange_pairs : ∀ a b c d, W.eval a b c d = W.eval c d a b
   cyclic : ∀ a b c d,
@@ -87,7 +88,7 @@ structure IsWeylAt (g : LorentzianMetric I M) (W : CovariantFour I x) : Prop whe
 
 /-- The basic super-energy formula for the Weyl tensor, i.e. the Bel–Robinson tensor in
 four dimensions. All repeated indices use the inverse of the ambient metric. -/
-noncomputable def belRobinson (g : LorentzianMetric I M) (W : CovariantFour I x)
+noncomputable def belRobinson (g : LorentzianMetric I M) (W : CovariantFour (TangentSpace I x))
     (u v w z : TangentSpace I x) : ℝ :=
   let raise : Module.Dual ℝ (TangentSpace I x) → TangentSpace I x :=
     (g.toPseudoRiemannianMetric.musical x).symm
@@ -106,16 +107,7 @@ noncomputable def belRobinson (g : LorentzianMetric I M) (W : CovariantFour I x)
 /-- For a unit timelike observer `t`, this is the square contraction using the positive
 observer metric `g + 2 t♭ ⊗ t♭`. Its inverse is `g⁻¹ + 2 t ⊗ t`. -/
 noncomputable def observerSquaredNorm (g : LorentzianMetric I M)
-    (W : CovariantFour I x) (t : TangentSpace I x) : ℝ :=
+    (W : CovariantFour (TangentSpace I x)) (t : TangentSpace I x) : ℝ :=
   W.contractedSquare (fun f ↦ (g.toPseudoRiemannianMetric.musical x).symm f + (2 * f t) • t)
-
-/-- Draft proposition, not a theorem: the four-dimensional observer-energy identity,
-nonnegativity, and the rigidity of the zero-energy case. -/
-def BelRobinsonObserverGoal (g : LorentzianMetric I M) (x : M) : Prop :=
-  Module.finrank ℝ E = 4 →
-  ∀ (W : CovariantFour I x) (t : TangentSpace I x),
-    IsWeylAt g W → g.form x t t = -1 →
-      8 * belRobinson g W t t t t = observerSquaredNorm g W t ∧
-        0 ≤ belRobinson g W t t t t ∧ (belRobinson g W t t t t = 0 ↔ W = 0)
 
 end TruthMines.Core.Geometry.Lorentzian
