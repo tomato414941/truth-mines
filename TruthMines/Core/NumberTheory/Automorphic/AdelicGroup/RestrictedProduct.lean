@@ -185,14 +185,21 @@ def adelicGLRestrictedProductEquiv (n : ℕ) (K : Type*) [Field K] [NumberField 
   continuous_toFun := by exact adelicGLToPlaces_continuous
   continuous_invFun := by exact adelicGLFromPlaces_continuous
 
+/-- At every place the topological equivalence is the usual evaluation map. -/
+@[simp] theorem adelicGLRestrictedProductEquiv_apply (g : AdelicGL n K) (v : Place K) :
+    adelicGLRestrictedProductEquiv n K g v =
+      GeneralLinearGroup.map (Adele.eval v).toRingHom g := rfl
+
 /-- Placewise evaluation realizes the adelic restricted product with its usual topology. -/
 theorem adelicGLRestrictedProduct (n : ℕ) (K : Type*) [Field K] [NumberField K] :
     AdelicGLRestrictedProductStatement n K :=
-  ⟨adelicGLRestrictedProductEquiv n K, fun _ _ => rfl⟩
+  ⟨adelicGLRestrictedProductEquiv n K, adelicGLRestrictedProductEquiv_apply⟩
 
 /-- The all-place comparison specializes to the existing finite-place evaluation. -/
 @[simp] theorem adelicGLRestrictedProductEquiv_apply_fin (n : ℕ) (g : AdelicGL n K) (v : FinPlace K) :
-    adelicGLRestrictedProductEquiv n K g (Place.fin v) = finitePlaceEval n v g := rfl
+    adelicGLRestrictedProductEquiv n K g (Place.fin v) = finitePlaceEval n v g := by
+  rw [adelicGLRestrictedProductEquiv_apply]
+  rfl
 
 /-- At rank one, scalar matrix evaluation is exactly Core's existing idelic comparison. -/
 theorem adelicGLRestrictedProductEquiv_rankOne (a : (Adele K)ˣ) (v : Place K) :
