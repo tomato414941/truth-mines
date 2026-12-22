@@ -3,7 +3,6 @@ module
 public import TruthMines.BlackHoleUniqueness.Calculus4
 public import TruthMines.Core.Geometry.Lorentzian.ConnectionFormBianchi
 public import Mathlib.Analysis.Matrix.Normed
-import Mathlib.Tactic.NoncommRing
 
 /-!
 # Differential and once-contracted Bianchi identities, in native `Vec4` components

@@ -44,7 +44,8 @@ theorem nativeVacuumInEveryChart (g : LorentzianMetric I₄ M) (hv : g.IsVacuum)
     exact h.symm
 
 /-- Source-free physical Riemann curvature for the given metric: the universal
-open-set test is on its original connection and uses no coordinate frame. -/
+open-set test is on one compatible torsion-free Levi–Civita connection and
+uses no coordinate frame. -/
 def HasSourceFreeCurvature4 (g : LorentzianMetric I₄ M) : Prop :=
   ∃ D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _),
     g.toPseudoRiemannianMetric.Compatible D ∧ ∃ ht : D.torsion = 0,
