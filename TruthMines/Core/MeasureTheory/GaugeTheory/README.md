@@ -42,6 +42,24 @@ projection identity, with the identification exposed as
 any finite oriented graph. It does not assert a choice of irreducible orthonormal basis, a continuum limit,
 or a volume-uniform gap.
 
+## Irreducible finite-graph spin-network basis
+
+[`IrreducibleSpinNetworkBasis.lean`](IrreducibleSpinNetworkBasis.lean)
+constructs the Hilbert basis of Baez, Section 2, Lemma 3, on a finite
+oriented graph over a compact matrix group. It chooses an irreducible
+unitary label for each edge and an orthonormal invariant tensor at each
+vertex. The Fourier coordinates satisfy Schur orthogonality. The actual
+Haar averages act on the individual vertex tensors, and the previously
+established tensor-word dense span gives completeness after expanding
+unitary coefficients into irreducibles.
+
+[`WilsonIrreducibleSpinBasis.lean`](WilsonIrreducibleSpinBasis.lean)
+transports the basis to the original `SUN N` spatial Gauss-fixed space.
+This is transport along `graphGaugeFixed_eq_WilsonGaugeFixed`.
+The generic theorem `irreducibleSpinNetworkHilbertBasis_apply`
+identifies the individual basis vectors with their spin tensor observables. Neither
+a continuum reconstruction nor a mass-gap conclusion is claimed.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
