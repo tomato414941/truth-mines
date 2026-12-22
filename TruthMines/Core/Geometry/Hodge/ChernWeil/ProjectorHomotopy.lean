@@ -367,3 +367,69 @@ public theorem projectorChernClass_of_isomorphic_images
 
 end
 end TruthMines.Core.Geometry.Hodge.SmoothFormMatrix
+
+namespace TruthMines.Core.Geometry.Hodge.SmoothFormMatrix
+
+open scoped DirectSum ContDiff Manifold
+
+noncomputable section
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [TopologicalSpace M] [ChartedSpace E M] [FiniteDimensional ℝ E]
+
+private theorem wedgeZero_assoc {l m n o : Type*} [Fintype m] [Fintype n]
+    (a : Matrix l m (SmoothForm E M 0)) (b : Matrix m n (SmoothForm E M 0))
+    (c : Matrix n o (SmoothForm E M 0)) :
+    wedge (wedge a b) c = wedge a (wedge b c) := by
+  apply ofHomogeneous_injective
+  change ofHomogeneous (wedge (wedge a b) c) = ofHomogeneous (wedge a (wedge b c))
+  simp only [ofHomogeneous_wedge, Matrix.mul_assoc]
+
+variable [IsManifold 𝓘(ℝ, E) ∞ M]
+variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+
+/-- Algebraically equivalent smooth idempotents have identical Chern-character
+components. Two rectangular factorizations of the projectors suffice; the
+factors can be normalized to have support in the projector images. -/
+public theorem projectorChernClass_of_rectangular_factorization
+    {p : Matrix ι ι (SmoothForm E M 0)} {q : Matrix κ κ (SmoothForm E M 0)}
+    (hp : wedge p p = p) (hq : wedge q q = q)
+    (u : Matrix κ ι (SmoothForm E M 0)) (v : Matrix ι κ (SmoothForm E M 0))
+    (huv : wedge u v = q) (hvu : wedge v u = p) (n : ℕ) :
+    projectorChernClass p hp n = projectorChernClass q hq n := by
+  let U := wedge u p
+  let V := wedge v q
+  have hu : wedge q u = wedge u p := by
+    rw [← huv, ← hvu, wedgeZero_assoc]
+  have hv : wedge p v = wedge v q := by
+    rw [← hvu, ← huv, wedgeZero_assoc]
+  have huP : wedge U p = U := by
+    dsimp only [U]
+    rw [wedgeZero_assoc, hp]
+  have hqU : wedge q U = U := by
+    dsimp only [U]
+    rw [← wedgeZero_assoc, hu, wedgeZero_assoc, hp]
+  have hpV : wedge p V = V := by
+    dsimp only [V]
+    rw [← wedgeZero_assoc, hv, wedgeZero_assoc, hq]
+  have hvQ : wedge V q = V := by
+    dsimp only [V]
+    rw [wedgeZero_assoc, hq]
+  have hUV : wedge U V = q := by
+    calc
+      _ = wedge u (wedge (wedge p v) q) := by
+        dsimp only [U, V]
+        rw [wedgeZero_assoc, wedgeZero_assoc p v q]
+      _ = wedge u (wedge v q) := by rw [hv, wedgeZero_assoc, hq]
+      _ = q := by rw [← wedgeZero_assoc, huv, hq]
+  have hVU : wedge V U = p := by
+    calc
+      _ = wedge v (wedge (wedge q u) p) := by
+        dsimp only [V, U]
+        rw [wedgeZero_assoc, wedgeZero_assoc q u p]
+      _ = wedge v (wedge u p) := by rw [hu, wedgeZero_assoc, hp]
+      _ = p := by rw [← wedgeZero_assoc, hvu, hp]
+  exact projectorChernClass_of_isomorphic_images hp hq U V huP hqU hpV hvQ hUV hVU n
+
+end
+end TruthMines.Core.Geometry.Hodge.SmoothFormMatrix
