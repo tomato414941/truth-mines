@@ -28,7 +28,7 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.CompactGraph
 noncomputable section
 
 variable {E V G : Type*} [Group G]
-  [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+  [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
 
 section GaugeAverage
 
@@ -40,7 +40,7 @@ acts inversely on the right. See `edgeAction_inv_swap` for Baez's convention. -/
 def edgeAction (s t : E → V) (g : V → G) (u : E → G) : E → G :=
   fun e => g (s e) * u e * (g (t e))⁻¹
 
-omit [CompactSpace G] [T2Space G] [Fintype E] [Fintype V]
+omit [CompactSpace G] [Fintype E] [Fintype V]
   [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] in
 theorem continuous_edgeAction (s t : E → V) :
     Continuous (fun z : (V → G) × (E → G) => edgeAction s t z.1 z.2) := by
@@ -49,7 +49,7 @@ theorem continuous_edgeAction (s t : E → V) :
     ((continuous_apply e).comp continuous_snd)).mul
     (((continuous_apply (t e)).comp continuous_fst).inv)
 
-omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [Fintype E] [Fintype V] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] in
 theorem edgeAction_mul (s t : E → V) (g h : V → G) (u : E → G) :
     edgeAction s t (g*h) u = edgeAction s t g (edgeAction s t h u) := by
@@ -57,7 +57,7 @@ theorem edgeAction_mul (s t : E → V) (g h : V → G) (u : E → G) :
   simp only [edgeAction, Pi.mul_apply, mul_inv_rev]
   group
 
-omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
   [Fintype E] [Fintype V] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] in
 /-- Edgewise inversion identifies Baez's target-first configuration action
 with the Wilson source-first action, including on loops. -/
@@ -74,7 +74,7 @@ def edgePullContinuous (s t : E → V) (g : V → G) :
   fun f => f.comp ⟨edgeAction s t g, (continuous_edgeAction s t).comp
     (continuous_const.prodMk continuous_id)⟩
 
-omit [CompactSpace G] [T2Space G] [Fintype E] [Fintype V] [SecondCountableTopology G]
+omit [CompactSpace G] [Fintype E] [Fintype V] [SecondCountableTopology G]
   [MeasurableSpace G] [BorelSpace G] in
 theorem continuous_gaugeOrbit (s t : E → V) (F : C(E → G, ℂ)) :
     Continuous (fun g : V → G => edgePullContinuous s t g F) := by
@@ -87,18 +87,16 @@ local notation "GaugeHaar" => Measure.pi (fun _ : V => μ)
 def vertexAverage (s t : E → V) (F : C(E → G, ℂ)) : C(E → G, ℂ) :=
   ∫ g : V → G, edgePullContinuous s t g F ∂GaugeHaar
 
-omit [T2Space G] [Fintype E] in
+omit [Fintype E] in
 theorem integrable_vertexOrbit (s t : E → V) (F : C(E → G, ℂ)) :
     Integrable (fun g : V → G => edgePullContinuous s t g F) GaugeHaar :=
   (continuous_gaugeOrbit s t F).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
-omit [T2Space G] in
 theorem vertexAverage_apply (s t : E → V) (F : C(E → G, ℂ)) (u : E → G) :
     vertexAverage μ s t F u = ∫ g : V → G, F (edgeAction s t g u) ∂GaugeHaar :=
   ((ContinuousMap.evalCLM ℂ u).integral_comp_comm (integrable_vertexOrbit μ s t F)).symm
 
-omit [T2Space G] in
 theorem vertexAverage_invariant [Measure.IsMulRightInvariant μ]
     (s t : E → V) (F : C(E → G, ℂ)) (h : V → G) (u : E → G) :
     vertexAverage μ s t F (edgeAction s t h u) = vertexAverage μ s t F u := by
@@ -108,7 +106,7 @@ theorem vertexAverage_invariant [Measure.IsMulRightInvariant μ]
   have hp : MeasurePreserving e GaugeHaar GaugeHaar := measurePreserving_mul_right _ h
   exact hp.integral_comp' (fun g : V → G => F (edgeAction s t g u))
 
-omit [Fintype V] [CompactSpace G] [T2Space G] in
+omit [Fintype V] [CompactSpace G] in
 theorem measurePreserving_edgeAction [Measure.IsMulLeftInvariant μ] [Measure.IsMulRightInvariant μ]
     (s t : E → V) (g : V → G) :
     MeasurePreserving (edgeAction s t g) (Measure.pi (fun _ : E => μ)) (Measure.pi (fun _ : E => μ)) := by
@@ -129,7 +127,7 @@ def edgePullL2 (s t : E → V) (g : V → G) :
 abbrev graphToL2 : C(E → G, ℂ) →L[ℂ] GraphLinkL2 (E := E) μ :=
   ContinuousMap.toLp 2 LinkHaar ℂ
 
-omit [T2Space G] [Fintype V] in
+omit [Fintype V] in
 theorem edgePullL2_toL2 (s t : E → V) (g : V → G) (F : C(E → G, ℂ)) :
     edgePullL2 μ s t g (graphToL2 μ F) = graphToL2 μ (edgePullContinuous s t g F) := by
   apply Lp.ext
@@ -145,7 +143,7 @@ def graphGaugeFixed (s t : E → V) : Submodule ℂ (GraphLinkL2 (E := E) μ) :=
   ⨅ g : V → G,
     ((edgePullL2 μ s t g).toContinuousLinearMap - ContinuousLinearMap.id ℂ _).ker
 
-omit [CompactSpace G] [T2Space G] [Fintype V] in
+omit [CompactSpace G] [Fintype V] in
 theorem mem_graphGaugeFixed (s t : E → V) {f : GraphLinkL2 (E := E) μ} :
     f ∈ graphGaugeFixed μ s t ↔ ∀ g : V → G, edgePullL2 μ s t g f = f := by
   rw [graphGaugeFixed, Submodule.mem_iInf]
@@ -153,7 +151,7 @@ theorem mem_graphGaugeFixed (s t : E → V) {f : GraphLinkL2 (E := E) μ} :
     change edgePullL2 μ s t g f - f = 0 ↔ _
     exact sub_eq_zero
 
-omit [CompactSpace G] [T2Space G] [Fintype V] in
+omit [CompactSpace G] [Fintype V] in
 theorem isClosed_graphGaugeFixed (s t : E → V) :
     IsClosed (graphGaugeFixed μ s t : Set (GraphLinkL2 (E := E) μ)) := by
   rw [graphGaugeFixed, Submodule.coe_iInf]

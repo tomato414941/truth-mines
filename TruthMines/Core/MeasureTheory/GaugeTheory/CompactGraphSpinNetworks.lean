@@ -59,9 +59,9 @@ theorem coefficientPolynomials_separatesPoints
   refine ⟨F, ⟨F, ?_, rfl⟩, hj⟩
   exact StarAlgebra.subset_adjoin ℂ _ ⟨(e,i,j), rfl⟩
 
+omit [IsTopologicalGroup G] in
 /-- The coefficient algebra is dense for any actual faithful embedding into
 a finite-dimensional compact unitary matrix group. -/
-omit [IsTopologicalGroup G] in
 theorem coefficientPolynomials_dense
     (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ)
     (hfaithful : Function.Injective ρ) :
