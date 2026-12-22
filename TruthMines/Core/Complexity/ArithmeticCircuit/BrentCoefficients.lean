@@ -128,9 +128,9 @@ noncomputable def innerAdd (A : Tagged d 1 t a) (B : Tagged d 0 t b) (R : Port d
     AffineBlock d a (b + f) 2 (max t u + 1) := by
   let S := addLive R B
   have hs : b + f = f + b := add_comm _ _
+  refine ⟨S.ext.relax (by decide) (by omega), (A.keep S.ext.toBuilder).later (by omega), ?_⟩
   rw [hs]
-  refine ⟨S.ext.relax (by decide) (by omega), (A.keep S.ext.toBuilder).later (by omega),
-    .live (S.port.later (by omega))⟩
+  exact .live (S.port.later (by omega))
 
 /-- Extend the inner affine pair by multiplying by a common sibling. The two
 required products can run in the same tick and consume the same sibling port. -/
@@ -138,9 +138,10 @@ noncomputable def innerMul (A : Tagged d 1 t a) (B : Tagged d 0 t b) (R : Port d
     AffineBlock d (a * f) (b * f) 2 (max t u + 1) := by
   let X := scaleLive A R
   let Y := scaleBias (.live (R.keep X.ext.toBuilder)) (B.keep X.ext.toBuilder)
-  rw [mul_comm b f]
   refine ⟨(X.ext.follow Y.ext).relax (by decide) (by omega),
-    .live ((X.port.keep Y.ext.toBuilder).later (by omega)), Y.port.later (by omega)⟩
+    .live ((X.port.keep Y.ext.toBuilder).later (by omega)), ?_⟩
+  rw [mul_comm b f]
+  exact Y.port.later (by omega)
 
 end TruthMines.Core.Complexity.DivisionFree.Brent
 
@@ -184,9 +185,9 @@ noncomputable def composeAdd (A : Tagged d 1 t a) (B : Tagged d 0 t b)
   let QMY := QM.follow Y.ext
   let X := slopes (A.keep QMY.toBuilder) (I.keep QMY.toBuilder)
   have heq : a * (j + r) + b = a * (r + j) + b := by ring
+  refine ⟨(QMY.follow X.ext).relax (by decide) (by omega), X.port.later (by omega), ?_⟩
   rw [heq]
-  exact ⟨(QMY.follow X.ext).relax (by decide) (by omega), X.port.later (by omega),
-    .live ((Y.port.keep X.ext.toBuilder).later (by omega))⟩
+  exact .live ((Y.port.keep X.ext.toBuilder).later (by omega))
 
 /-- General multiplicative split. `M.port` is a single computed wire for
 `a*r`; the new slope and the scaled inner bias both use precisely that port. -/
@@ -201,9 +202,10 @@ noncomputable def composeMul (A : Tagged d 1 t a) (B : Tagged d 0 t b)
   let Y := biases Q.port (B.keep MXQ.toBuilder)
   have ha : a * (i * r) = i * (a * r) := by ring
   have hb : a * (j * r) + b = (a * r) * j + b := by ring
-  rw [ha, hb]
-  exact ⟨(MXQ.follow Y.ext).relax (by decide) (by omega),
-    .live ((X.port.keep (Q.ext.follow Y.ext).toBuilder).later (by omega)),
-    Y.port.later (by omega)⟩
+  refine ⟨(MXQ.follow Y.ext).relax (by decide) (by omega), ?_, ?_⟩
+  · rw [ha]
+    exact .live ((X.port.keep (Q.ext.follow Y.ext).toBuilder).later (by omega))
+  · rw [hb]
+    exact Y.port.later (by omega)
 
 end TruthMines.Core.Complexity.DivisionFree.Brent
