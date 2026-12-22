@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.ExteriorRing
 import Mathlib.Tactic.Abel
+import Mathlib.Tactic.NormNum
 
 /-!
 # The differential on the exterior ring of smooth forms
@@ -118,6 +119,93 @@ public theorem smoothExteriorDifferential_sq (x : SmoothExteriorRing E M) :
         SmoothForm.ext a.exteriorDerivative_exteriorDerivative, map_zero]
   · intro u v hu hv
     simp only [map_add, hu, hv, add_zero]
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
+private theorem of_smul_form {k : ℕ} (r : ℝ) (a : SmoothForm E M k) :
+    DirectSum.of (SmoothForm E M) k (r • a) =
+      r • DirectSum.of (SmoothForm E M) k a :=
+  (DirectSum.lof ℝ ℕ (SmoothForm E M) k).map_smul r a
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
+public theorem smoothExteriorParity_involutive (a : SmoothExteriorRing E M) :
+    smoothExteriorParity (smoothExteriorParity a) = a := by
+  refine DirectSum.induction_on a ?_ ?_ ?_
+  · simp
+  · intro k x
+    simp only [smoothExteriorParity_of, smul_smul, ← mul_pow]
+    norm_num
+  · intro x y hx hy
+    simp only [map_add, hx, hy]
+
+public theorem smoothExteriorDifferential_parity (a : SmoothExteriorRing E M) :
+    smoothExteriorDifferential (smoothExteriorParity a) =
+      -(smoothExteriorParity (smoothExteriorDifferential a)) := by
+  refine DirectSum.induction_on a ?_ ?_ ?_
+  · simp
+  · intro k x
+    have h (r : ℝ) : (r • x).exteriorDerivative = r • x.exteriorDerivative :=
+      (SmoothForm.exteriorDerivativeLinear (E := E) (M := M) k).map_smul r x
+    simp only [smoothExteriorParity_of, smoothExteriorDifferential_of, h, ← map_neg]
+    have hsign : ((-1 : ℝ) ^ (k + 1)) • x.exteriorDerivative =
+        -(((-1 : ℝ) ^ k) • x.exteriorDerivative) := by
+      rw [pow_succ', ← smul_smul]
+      exact neg_one_smul ℝ (((-1 : ℝ) ^ k) • x.exteriorDerivative)
+    rw [hsign]
+    exact congrArg _ (neg_neg (((-1 : ℝ) ^ k) • x.exteriorDerivative)).symm
+  · intro x y hx hy
+    simp only [map_add, hx, hy, neg_add]
+
+/-- The exterior differential in the direct sum is real-linear. -/
+public def smoothExteriorDifferentialLinear : SmoothExteriorRing E M →ₗ[ℝ] SmoothExteriorRing E M where
+  __ := smoothExteriorDifferential
+  map_smul' r a := by
+    change smoothExteriorDifferential (r • a) = r • smoothExteriorDifferential a
+    refine DirectSum.induction_on a ?_ ?_ ?_
+    · simp
+    · intro k x
+      have h : (r • x).exteriorDerivative = r • x.exteriorDerivative :=
+        (SmoothForm.exteriorDerivativeLinear (E := E) (M := M) k).map_smul r x
+      simp only [← of_smul_form, smoothExteriorDifferential_of, h]
+    · intro x y hx hy
+      simp only [smul_add, map_add, hx, hy]
+
+@[simp] public theorem smoothExteriorDifferentialLinear_apply (a : SmoothExteriorRing E M) :
+    smoothExteriorDifferentialLinear a = smoothExteriorDifferential a := by
+  unfold smoothExteriorDifferentialLinear
+  rfl
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [FiniteDimensional ℝ E] in
+public theorem smoothExteriorComponent_of (i j : ℕ) (x : SmoothForm E M j) :
+    DirectSum.component ℝ ℕ (SmoothForm E M) i (DirectSum.of (SmoothForm E M) j x) =
+      if h : j = i then h ▸ x else 0 := DirectSum.component.of (R := ℝ) (M := SmoothForm E M) i j x
+
+/-- Projection of the exterior differential to degree zero is zero. -/
+public theorem smoothExteriorDifferential_component_zero (a : SmoothExteriorRing E M) :
+    DirectSum.component ℝ ℕ (SmoothForm E M) 0 (smoothExteriorDifferential a) = 0 := by
+  refine DirectSum.induction_on a ?_ ?_ ?_
+  · simp
+  · intro k x
+    rw [smoothExteriorDifferential_of, smoothExteriorComponent_of, dite_eq_right (Nat.succ_ne_zero k)]
+  · intro x y hx hy
+    simp [hx, hy]
+
+/-- The exterior differential at the successor degree is the geometric degreewise derivative. -/
+public theorem smoothExteriorDifferential_component_succ (a : SmoothExteriorRing E M) (k : ℕ) :
+    DirectSum.component ℝ ℕ (SmoothForm E M) (k + 1) (smoothExteriorDifferential a) =
+      (DirectSum.component ℝ ℕ (SmoothForm E M) k a).exteriorDerivative := by
+  change _ = (SmoothForm.exteriorDerivativeLinear (E := E) (M := M) k) _
+  refine DirectSum.induction_on a ?_ ?_ ?_
+  · simp only [map_zero]
+  · intro j x
+    rw [smoothExteriorDifferential_of, smoothExteriorComponent_of, smoothExteriorComponent_of]
+    by_cases h : j = k
+    · subst j
+      simp [SmoothForm.exteriorDerivativeLinear_apply]
+    · have hs : j + 1 ≠ k + 1 := fun e => h (Nat.add_right_cancel e)
+      simp only [dite_eq_right h, dite_eq_right hs, map_zero]
+  · intro x y hx hy
+    simp only [map_add, hx, hy]
+
 
 end
 

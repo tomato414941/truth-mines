@@ -45,15 +45,6 @@ public theorem ofHomogeneous_kronecker {k l : ℕ}
   exact (smoothExterior_of_mul (a i.1 j.1) (b i.2 j.2)).symm
 
 omit [FiniteDimensional ℝ E] in
-private theorem ofHomogeneous_injective {k : ℕ} :
-    Function.Injective (fun x : Matrix ι κ (SmoothForm E M k) => ofHomogeneous x) := by
-  intro a b h
-  apply Matrix.ext
-  intro i j
-  apply DirectSum.of_injective (β := SmoothForm E M) k
-  simpa only [ofHomogeneous_apply] using congrArg (fun x => x i j) h
-
-omit [FiniteDimensional ℝ E] in
 private theorem of_cast_degree {k l : ℕ} (h : k = l) (a : SmoothForm E M k) :
     DirectSum.of (SmoothForm E M) l (cast (congrArg (SmoothForm E M) h) a) =
       DirectSum.of (SmoothForm E M) k a := by

@@ -67,6 +67,16 @@ omit [IsManifold 𝓘(ℝ, E) ∞ M] [FiniteDimensional ℝ E] in
     ofHomogeneous a i j = DirectSum.of (SmoothForm E M) k (a i j) := by
   simp [ofHomogeneous]
 
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- A homogeneous matrix form is recovered from its grading component. -/
+public theorem ofHomogeneous_injective {k : ℕ} :
+    Function.Injective (fun x : Matrix ι κ (SmoothForm E M k) => ofHomogeneous x) := by
+  intro a b h
+  apply Matrix.ext
+  intro i j
+  apply DirectSum.of_injective (β := SmoothForm E M) k
+  simpa only [ofHomogeneous_apply] using congrArg (fun x => x i j) h
+
 omit [IsManifold 𝓘(ℝ, E) ∞ M] in
 /-- Homogeneous inclusion of form matrices preserves addition. -/
 public theorem ofHomogeneous_add {k : ℕ} (a b : Matrix ι κ (SmoothForm E M k)) :
