@@ -5,6 +5,10 @@ public import TruthMines.ModularCorrelation.Correlation
 
 /-!
 # Exponential correlation decay for modular functions
+
+The statements hold for every finite field and every period nonzero in it.
+The cases not covered by earlier work are those of odd characteristic with
+a character of odd order at least three. The README lists the earlier work.
 -/
 
 @[expose] public section
@@ -53,7 +57,8 @@ theorem modular_correlation (hm : 2 ≤ m) (hunit : (m : K) ≠ 0) (hd : 1 ≤ d
   exact h
 
 /-- A nontrivial character of the Hamming residue against any bounded
-table of one polynomial over a finite field. -/
+table of one polynomial over a finite field. Any root `ω ≠ 1` of
+`ω ^ m = 1` is allowed, primitive or not. -/
 theorem weight_character (hm : 2 ≤ m) (hunit : (m : K) ≠ 0) (hd : 1 ≤ d)
     (P : MvPolynomial (Fin n) K) (hP : P.totalDegree ≤ d)
     (f : K → ℂ) (hf : ∀ a, ‖f a‖ ≤ 1)
