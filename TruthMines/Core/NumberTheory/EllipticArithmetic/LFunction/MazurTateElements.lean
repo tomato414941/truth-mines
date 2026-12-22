@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.OrdinarySymbolMeasure
 public import Mathlib.Algebra.MonoidAlgebra.MapDomain
+public import Mathlib.Data.ZMod.Units
 import Mathlib.LinearAlgebra.Finsupp.Defs
 import Mathlib.Data.Nat.Totient
 import Mathlib.Tactic.FieldSimp
@@ -47,8 +48,8 @@ private theorem pPos : 0 < p := (Fact.out : p.Prime).pos
 private instance powerNeZero (n : ℕ) : NeZero (p^n) := ⟨pow_ne_zero n (pPos p).ne'⟩
 
 /-- Canonical reduction of cyclotomic unit groups. -/
-def reduce (n : ℕ) : CycUnits p (n+1) →* CycUnits p n :=
-  Units.map (ZMod.castHom (pow_dvd_pow p (Nat.le_succ n)) (ZMod (p^n))).toMonoidHom
+abbrev reduce (n : ℕ) : CycUnits p (n+1) →* CycUnits p n :=
+  ZMod.unitsMap (pow_dvd_pow p (Nat.le_succ n))
 
 private theorem reduce_coe (n : ℕ) (u : CycUnits p (n+1)) :
     (reduce p n u : ZMod (p^n)) = ((u : ZMod (p^(n+1))).val : ZMod (p^n)) := by
