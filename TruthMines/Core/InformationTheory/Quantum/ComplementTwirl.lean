@@ -245,15 +245,12 @@ private theorem prodTwirl_supported [Nonempty n] (A : Matrix (m × n) (m × n) �
     simpa [B] using prodTwirl_diag A i i' j j₀
   · simp [h, prodTwirl_offDiag A i i' j j' h]
 
-private def retainedBlock (A : Matrix (m × n) (m × n) ℂ) (i k : m) : Matrix n n ℂ :=
-  Matrix.of fun j l => A (i, j) (k, l)
-
 omit [DecidableEq n] in
 private theorem retainedBlock_mul_complTensor (A : Matrix (m × n) (m × n) ℂ)
     (U : Matrix n n ℂ) (i k : m) :
-    retainedBlock (A * complTensor U) i k = retainedBlock A i k * U := by
+    blockSlice (A * complTensor U) i k = blockSlice A i k * U := by
   ext j l
-  simp only [retainedBlock, Matrix.of_apply, Matrix.mul_apply, Fintype.sum_prod_type,
+  simp only [blockSlice, Matrix.of_apply, Matrix.mul_apply, Fintype.sum_prod_type,
     complTensor, Matrix.kronecker_apply, Matrix.one_apply]
   rw [Finset.sum_eq_single k]
   · simp
@@ -265,9 +262,9 @@ private theorem retainedBlock_mul_complTensor (A : Matrix (m × n) (m × n) ℂ)
 omit [DecidableEq n] in
 private theorem retainedBlock_complTensor_mul (A : Matrix (m × n) (m × n) ℂ)
     (U : Matrix n n ℂ) (i k : m) :
-    retainedBlock (complTensor U * A) i k = U * retainedBlock A i k := by
+    blockSlice (complTensor U * A) i k = U * blockSlice A i k := by
   ext j l
-  simp only [retainedBlock, Matrix.of_apply, Matrix.mul_apply, Fintype.sum_prod_type,
+  simp only [blockSlice, Matrix.of_apply, Matrix.mul_apply, Fintype.sum_prod_type,
     complTensor, Matrix.kronecker_apply, Matrix.one_apply]
   rw [Finset.sum_eq_single i]
   · simp
@@ -280,11 +277,11 @@ private theorem partialTraceRight_complConj (A : Matrix (m × n) (m × n) ℂ)
     (U : Matrix n n ℂ) (hU : U ∈ Matrix.unitaryGroup n ℂ) :
     partialTraceRight (complTensor U * A * star (complTensor U)) = partialTraceRight A := by
   ext i k
-  change Matrix.trace (retainedBlock (complTensor U * A * star (complTensor U)) i k) =
-    Matrix.trace (retainedBlock A i k)
+  change Matrix.trace (blockSlice (complTensor U * A * star (complTensor U)) i k) =
+    Matrix.trace (blockSlice A i k)
   rw [complTensor_star, retainedBlock_mul_complTensor, retainedBlock_complTensor_mul]
   calc
-    _ = Matrix.trace (star U * (U * retainedBlock A i k)) := Matrix.trace_mul_comm _ _
+    _ = Matrix.trace (star U * (U * blockSlice A i k)) := Matrix.trace_mul_comm _ _
     _ = _ := by rw [← Matrix.mul_assoc, Unitary.star_mul_self_of_mem hU, one_mul]
 
 private theorem label_card_ne_zero : (Fintype.card (SignedLabel n) : ℂ) ≠ 0 := by

@@ -34,6 +34,15 @@ open scoped BigOperators Matrix MatrixOrder Kronecker ComplexOrder
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
+/-- The `(a₁, a₂)`-block of a bipartite matrix `M : Matrix (α × ι) (α × ι) ℂ`. -/
+def blockSlice {ι : Type*} {α : Type*} (M : Matrix (α × ι) (α × ι) ℂ) (a₁ a₂ : α) : Matrix ι ι ℂ :=
+  Matrix.of fun i₁ i₂ => M (a₁, i₁) (a₂, i₂)
+
+@[simp]
+theorem blockSlice_apply {ι : Type*} {α : Type*} (M : Matrix (α × ι) (α × ι) ℂ)
+    (a₁ a₂ : α) (i₁ i₂ : ι) :
+    blockSlice M a₁ a₂ i₁ i₂ = M (a₁, i₁) (a₂, i₂) := rfl
+
 /-! ## Hilbert–Schmidt pairing on the positive-semidefinite cone -/
 
 section PosSemidefHelpers

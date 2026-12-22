@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
+public import Mathlib.Analysis.Convex.Jensen
+public import Mathlib.Data.Matrix.PEquiv
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
 public import TruthMines.Core.InformationTheory.Quantum.LiebConcavity
 public import TruthMines.Core.InformationTheory.Quantum.ComplementTwirl
@@ -135,6 +137,11 @@ no singular-state convention or extended-real interpretation is imposed here. -/
 noncomputable def posDefRelativeEntropy (A B : Matrix ι ι ℂ) : ℝ :=
   (A * (CFC.log A - CFC.log B)).trace.re
 
+private theorem trace_re_real_smul {m : Type*} [Fintype m] (a : ℝ) (X : Matrix m m ℂ) :
+    (a • X).trace.re = a * X.trace.re := by
+  rw [RCLike.real_smul_eq_coe_smul (K := ℂ), Matrix.trace_smul, smul_eq_mul]
+  simp [Complex.mul_re]
+
 private theorem cfc_rpow_sub_one_eq {X : Matrix ι ι ℂ} (hX : X.PosDef) (h : ℝ) :
     cfc (fun x : ℝ => h⁻¹ * (x ^ h - 1)) X = h⁻¹ • (X ^ h - (1 : Matrix ι ι ℂ)) := by
   let h1 := hX.posSemidef.isHermitian
@@ -207,12 +214,7 @@ theorem tendsto_rpow_diff_posDefRelativeEntropy
         h⁻¹ • (A - (A ^ (1 - h)) * (B ^ h)) := by
     rw [← smul_sub, Matrix.mul_smul, sub_sub_sub_cancel_right, Matrix.mul_sub, hA_split]
   rw [hAlg]
-  have hsmul_re : ∀ (r : ℝ) (M : Matrix ι ι ℂ), (r • M).trace.re = r * M.trace.re := by
-    intro r M
-    have hrc : r • M = ((r : ℝ) : ℂ) • M := by ext i j; simp [Complex.real_smul]
-    rw [hrc, Matrix.trace_smul, smul_eq_mul]
-    simp [Complex.mul_re]
-  rw [hsmul_re, Matrix.trace_sub, Complex.sub_re]
+  rw [trace_re_real_smul, Matrix.trace_sub, Complex.sub_re]
 
 /-- **Joint Convexity of Umegaki Quantum Relative Entropy on Positive-Definite Operators
 (Lieb & Ruskai 1973; Lindblad 1974)**:
@@ -247,12 +249,8 @@ theorem posDefRelativeEntropy_convex
   have hexp : 1 - (1 - h) = h := by ring
   rw [hexp] at hlieb
   have htrA : A.trace.re = (1 - t) * A₁.trace.re + t * A₂.trace.re := by
-    have hsm : ∀ (r : ℝ) (M : Matrix ι ι ℂ), (r • M).trace.re = r * M.trace.re := by
-      intro r M
-      have hrc : r • M = ((r : ℝ) : ℂ) • M := by ext i j; simp [Complex.real_smul]
-      rw [hrc, Matrix.trace_smul, smul_eq_mul]; simp [Complex.mul_re]
     dsimp [A]
-    rw [Matrix.trace_add, Complex.add_re, hsm, hsm]
+    rw [Matrix.trace_add, Complex.add_re, trace_re_real_smul, trace_re_real_smul]
   have hsub :
       A.trace.re - ((A ^ (1 - h)) * (B ^ h)).trace.re ≤
         (1 - t) * (A₁.trace.re - ((A₁ ^ (1 - h)) * (B₁ ^ h)).trace.re) +
@@ -277,88 +275,52 @@ theorem posDefRelativeEntropy_uniform_sum_le
         ((Fintype.card γ : ℝ)⁻¹ • ∑ g : γ, B g) ≤
       (Fintype.card γ : ℝ)⁻¹ * ∑ g : γ, posDefRelativeEntropy (A g) (B g) := by
   classical
-  suffices hfin : ∀ (s : Finset γ), s.Nonempty →
-      ((s.card : ℝ)⁻¹ • ∑ g ∈ s, A g).PosDef ∧
-      ((s.card : ℝ)⁻¹ • ∑ g ∈ s, B g).PosDef ∧
-      posDefRelativeEntropy
-          ((s.card : ℝ)⁻¹ • ∑ g ∈ s, A g)
-          ((s.card : ℝ)⁻¹ • ∑ g ∈ s, B g) ≤
-        (s.card : ℝ)⁻¹ * ∑ g ∈ s, posDefRelativeEntropy (A g) (B g) by
-    exact (hfin Finset.univ Finset.univ_nonempty).2.2
-  intro s
-  induction s using Finset.induction_on with
-  | empty =>
-    intro hne
-    exact (Finset.not_nonempty_empty hne).elim
-  | @insert g₀ s hg₀ ih =>
-    intro _
-    by_cases hs : s.Nonempty
-    · obtain ⟨hAs, hBs, hDs⟩ := ih hs
-      let n : ℝ := s.card
-      have hn_pos : 0 < n := Nat.cast_pos.mpr hs.card_pos
-      have hn1_pos : 0 < n + 1 := by linarith
-      let t : ℝ := (n + 1)⁻¹
-      have ht0 : 0 ≤ t := by positivity
-      have ht1 : t ≤ 1 := by
-        dsimp [t]
-        exact inv_le_one_of_one_le₀ (by linarith)
-      have h1t : 1 - t = n * (n + 1)⁻¹ := by
-        dsimp [t]
-        field_simp
-        ring
-      have hcard : ((insert g₀ s).card : ℝ) = n + 1 := by
-        rw [Finset.card_insert_of_notMem hg₀]
-        push_cast [n]
-        ring
-      have hcomb : ∀ F : γ → Matrix ι ι ℂ,
-          ((insert g₀ s).card : ℝ)⁻¹ • ∑ g ∈ insert g₀ s, F g =
-            (1 - t) • ((s.card : ℝ)⁻¹ • ∑ g ∈ s, F g) + t • F g₀ := by
-        intro F
-        rw [Finset.sum_insert hg₀, hcard, h1t, smul_smul]
-        have hmul_n : n * (n + 1)⁻¹ * (s.card : ℝ)⁻¹ = t := by
-          dsimp [t, n]
-          field_simp [hn_pos.ne', hn1_pos.ne']
-        rw [hmul_n]
-        change t • (F g₀ + ∑ g ∈ s, F g) = t • ∑ g ∈ s, F g + t • F g₀
-        rw [smul_add, add_comm]
-      rw [hcomb A, hcomb B]
-      refine ⟨posDef_convex_comb hAs (hA g₀) ht0 ht1,
-        posDef_convex_comb hBs (hB g₀) ht0 ht1, ?_⟩
-      have hstep1 := posDefRelativeEntropy_convex hAs (hA g₀) hBs (hB g₀) ht0 ht1
-      have hstep2 :
-          (1 - t) * posDefRelativeEntropy
-              ((s.card : ℝ)⁻¹ • ∑ g ∈ s, A g) ((s.card : ℝ)⁻¹ • ∑ g ∈ s, B g) ≤
-            (1 - t) * ((s.card : ℝ)⁻¹ * ∑ g ∈ s, posDefRelativeEntropy (A g) (B g)) :=
-        mul_le_mul_of_nonneg_left hDs (sub_nonneg.mpr ht1)
-      have hstep3 :
-          (1 - t) * ((s.card : ℝ)⁻¹ * ∑ g ∈ s, posDefRelativeEntropy (A g) (B g)) +
-              t * posDefRelativeEntropy (A g₀) (B g₀) =
-            ((insert g₀ s).card : ℝ)⁻¹ *
-              ∑ g ∈ insert g₀ s, posDefRelativeEntropy (A g) (B g) := by
-        rw [Finset.sum_insert hg₀, hcard, h1t]
-        dsimp [t, n]
-        field_simp [hn_pos.ne', hn1_pos.ne']
-        ring
-      linarith
-    · rw [Finset.not_nonempty_iff_eq_empty.mp hs]
-      simp [hA g₀, hB g₀]
+  let S : Set (Matrix ι ι ℂ × Matrix ι ι ℂ) := {p | p.1.PosDef ∧ p.2.PosDef}
+  let F : Matrix ι ι ℂ × Matrix ι ι ℂ → ℝ := fun p => posDefRelativeEntropy p.1 p.2
+  have hS : Convex ℝ S := by
+    intro x hx y hy a b ha hb hab
+    have hb1 : b ≤ 1 := by linarith
+    have ha' : a=1-b := by linarith
+    subst a
+    exact ⟨posDef_convex_comb hx.1 hy.1 hb hb1, posDef_convex_comb hx.2 hy.2 hb hb1⟩
+  have hF : ConvexOn ℝ S F := by
+    refine ⟨hS, ?_⟩
+    intro x hx y hy a b ha hb hab
+    have hb1 : b ≤ 1 := by linarith
+    have ha' : a=1-b := by linarith
+    subst a
+    exact posDefRelativeEntropy_convex hx.1 hy.1 hx.2 hy.2 hb hb1
+  let c : ℝ := (Fintype.card γ : ℝ)⁻¹
+  have hc : ∑ _ : γ, c = 1 := by
+    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+    exact mul_inv_cancel₀ (Nat.cast_ne_zero.mpr Fintype.card_ne_zero)
+  have hj := hF.map_sum_le (t := Finset.univ) (p := fun g => (A g, B g))
+    (fun _ _ => inv_nonneg.mpr (Nat.cast_nonneg _)) hc (fun g _ => ⟨hA g,hB g⟩)
+  simp only [F, Prod.fst_sum, Prod.snd_sum, Prod.smul_fst, Prod.smul_snd, ← Finset.smul_sum] at hj
+  simpa only [smul_eq_mul] using hj
+
+/-- Relative entropy is preserved by a common isometric embedding. -/
+private theorem posDefRelativeEntropy_conj_isometry
+    (V : Matrix κ ι ℂ) (hVV : Vᴴ * V = 1)
+    {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
+    posDefRelativeEntropy (V * A * Vᴴ) (V * B * Vᴴ) = posDefRelativeEntropy A B := by
+  unfold posDefRelativeEntropy
+  rw [cfc_log_conj_isometry V hVV hA, cfc_log_conj_isometry V hVV hB,
+    ← Matrix.sub_mul, ← Matrix.mul_sub]
+  have hmul :
+      (V * A * Vᴴ) * (V * (CFC.log A - CFC.log B) * Vᴴ) =
+        V * (A * (CFC.log A - CFC.log B)) * Vᴴ := by
+    calc V * A * Vᴴ * (V * (CFC.log A - CFC.log B) * Vᴴ)
+        = V * (A * (Vᴴ * V) * (CFC.log A - CFC.log B)) * Vᴴ := by simp only [Matrix.mul_assoc]
+      _ = V * (A * (CFC.log A - CFC.log B)) * Vᴴ := by rw [hVV, mul_one]
+  rw [hmul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hVV, one_mul]
 
 /-- Unitary invariance of `posDefRelativeEntropy`. -/
 theorem posDefRelativeEntropy_conj_unitary
     {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGroup ι ℂ)
     {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
-    posDefRelativeEntropy (U * A * Uᴴ) (U * B * Uᴴ) = posDefRelativeEntropy A B := by
-  have hUU : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp hU
-  unfold posDefRelativeEntropy
-  rw [cfc_log_conj_isometry U hUU hA, cfc_log_conj_isometry U hUU hB,
-    ← Matrix.sub_mul, ← Matrix.mul_sub]
-  have hmul :
-      (U * A * Uᴴ) * (U * (CFC.log A - CFC.log B) * Uᴴ) =
-        U * (A * (CFC.log A - CFC.log B)) * Uᴴ := by
-    calc U * A * Uᴴ * (U * (CFC.log A - CFC.log B) * Uᴴ)
-        = U * (A * (Uᴴ * U) * (CFC.log A - CFC.log B)) * Uᴴ := by simp only [Matrix.mul_assoc]
-      _ = U * (A * (CFC.log A - CFC.log B)) * Uᴴ := by rw [hUU, mul_one]
-  rw [hmul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul]
+    posDefRelativeEntropy (U * A * Uᴴ) (U * B * Uᴴ) = posDefRelativeEntropy A B :=
+  posDefRelativeEntropy_conj_isometry U ((Matrix.mem_unitaryGroup_iff').mp hU) hA hB
 
 /-- Scaling and tensoring with the maximally mixed identity on a nonempty ancilla `κ` preserves
 `posDefRelativeEntropy`. -/
@@ -419,32 +381,19 @@ theorem posDefRelativeEntropy_partialTraceRight_le
     have hU_unit (g : G) : U g ∈ Matrix.unitaryGroup (ι × κ) ℂ :=
       TruthMines.Core.kronecker_mem_unitaryGroup
         (Matrix.mem_unitaryGroup_iff.mpr (by simp)) (hW g)
-    have hleftScale (a : ℝ) (X : Matrix (ι × κ) (ι × κ) ℂ) :
-        a • X = (a : ℂ) • X := by
-      ext i j
-      simp [Complex.real_smul]
-    have hrightScale (a : ℝ) (X : Matrix ι ι ℂ) : a • X = (a : ℂ) • X := by
-      ext i j
-      simp [Complex.real_smul]
     have htwirl (M : Matrix (ι × κ) (ι × κ) ℂ) :
         (Fintype.card G : ℝ)⁻¹ • ∑ g : G, U g * M * (U g)ᴴ =
           ((Fintype.card κ : ℝ)⁻¹ • partialTraceRight M) ⊗ₖ (1 : Matrix κ κ ℂ) := by
-      rw [hleftScale, hrightScale]
-      simpa only [Complex.ofReal_inv, Complex.ofReal_natCast,
+      rw [RCLike.real_smul_eq_coe_smul (K := ℂ) ((Fintype.card G : ℝ)⁻¹),
+        RCLike.real_smul_eq_coe_smul (K := ℂ) ((Fintype.card κ : ℝ)⁻¹)]
+      simpa only [RCLike.ofReal_inv, RCLike.ofReal_natCast,
         Matrix.star_eq_conjTranspose, G, U] using (hAvg M).symm
     have hUG_posDef : ∀ (X : Matrix (ι × κ) (ι × κ) ℂ),
         X.PosDef → ∀ g : G, (U g * X * (U g)ᴴ).PosDef := by
       intro X hX g
-      refine hX.mul_mul_conjTranspose_same ?_
-      intro v₁ v₂ hv
-      have hUg_r : U g * (U g)ᴴ = 1 := (Matrix.mem_unitaryGroup_iff).mp (hU_unit g)
-      have hv' : (v₁ ᵥ* U g) ᵥ* (U g)ᴴ = (v₂ ᵥ* U g) ᵥ* (U g)ᴴ :=
-        congrArg (fun w => w ᵥ* (U g)ᴴ) hv
-      calc v₁ = v₁ ᵥ* (U g * (U g)ᴴ) := by rw [hUg_r, Matrix.vecMul_one]
-        _ = (v₁ ᵥ* U g) ᵥ* (U g)ᴴ := (Matrix.vecMul_vecMul _ _ _).symm
-        _ = (v₂ ᵥ* U g) ᵥ* (U g)ᴴ := hv'
-        _ = v₂ ᵥ* (U g * (U g)ᴴ) := Matrix.vecMul_vecMul _ _ _
-        _ = v₂ := by rw [hUg_r, Matrix.vecMul_one]
+      have hunit : IsUnit (U g) :=
+        Unitary.isUnit_coe (U := ⟨U g, hU_unit g⟩)
+      exact (Matrix.IsUnit.posDef_star_right_conjugate_iff hunit).mpr hX
     calc posDefRelativeEntropy (partialTraceRight A) (partialTraceRight B)
         = posDefRelativeEntropy
             (((Fintype.card κ : ℝ)⁻¹ • partialTraceRight A) ⊗ₖ (1 : Matrix κ κ ℂ))
@@ -481,40 +430,21 @@ theorem posDefRelativeEntropy_submatrix_equiv (e : κ ≃ ι)
     {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     posDefRelativeEntropy (A.submatrix e e) (B.submatrix e e) =
       posDefRelativeEntropy A B := by
-  let V : Matrix κ ι ℂ := Matrix.of fun k i => if e k = i then 1 else 0
+  let V : Matrix κ ι ℂ := e.toPEquiv.toMatrix
+  have hVstar : Vᴴ = (e.symm.toPEquiv.toMatrix : Matrix ι κ ℂ) := by
+    ext i j
+    simp [V, Matrix.conjTranspose_apply, PEquiv.toMatrix_apply, Equiv.eq_symm_apply, eq_comm]
   have hV_iso : Vᴴ * V = 1 := by
-    ext i₁ i₂
-    simp only [V, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.of_apply, Matrix.one_apply]
-    rw [Finset.sum_eq_single (e.symm i₁)]
-    · by_cases hi : i₁ = i₂ <;> simp [hi]
-    · intro k _ hk
-      have hne : e k ≠ i₁ := fun h => hk (e.injective (by simp [h]))
-      simp [hne]
-    · intro h; exact (h (Finset.mem_univ _)).elim
-  have hsub : ∀ X : Matrix ι ι ℂ, X.submatrix e e = V * X * Vᴴ := by
-    intro X
-    ext k₁ k₂
-    simp only [V, Matrix.submatrix_apply, Matrix.mul_apply, Matrix.conjTranspose_apply,
-      Matrix.of_apply]
-    rw [Finset.sum_eq_single (e k₂)]
-    · simp only [↓reduceIte, star_one, mul_one]
-      rw [Finset.sum_eq_single (e k₁)]
-      · simp
-      · intro i _ hi; simp [Ne.symm hi]
-      · intro h; exact (h (Finset.mem_univ _)).elim
-    · intro i _ hi; simp [Ne.symm hi]
-    · intro h; exact (h (Finset.mem_univ _)).elim
+    rw [hVstar, PEquiv.toMatrix_toPEquiv_mul]
+    ext i j
+    simp [V, Matrix.submatrix_apply, PEquiv.toMatrix_apply, Matrix.one_apply]
+  have hsub (X : Matrix ι ι ℂ) : X.submatrix e e = V * X * Vᴴ := by
+    rw [hVstar]
+    unfold V
+    rw [PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
+    rfl
   rw [hsub A, hsub B]
-  unfold posDefRelativeEntropy
-  rw [cfc_log_conj_isometry V hV_iso hA, cfc_log_conj_isometry V hV_iso hB,
-    ← Matrix.sub_mul, ← Matrix.mul_sub]
-  have hmul :
-      (V * A * Vᴴ) * (V * (CFC.log A - CFC.log B) * Vᴴ) =
-        V * (A * (CFC.log A - CFC.log B)) * Vᴴ := by
-    calc V * A * Vᴴ * (V * (CFC.log A - CFC.log B) * Vᴴ)
-        = V * (A * (Vᴴ * V) * (CFC.log A - CFC.log B)) * Vᴴ := by simp only [Matrix.mul_assoc]
-      _ = V * (A * (CFC.log A - CFC.log B)) * Vᴴ := by rw [hV_iso, mul_one]
-  rw [hmul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV_iso, one_mul]
+  exact posDefRelativeEntropy_conj_isometry V hV_iso hA hB
 
 /-- Left partial-trace monotonicity of `posDefRelativeEntropy`:
 `D(Tr_ι A ‖ Tr_ι B) ≤ D(A ‖ B)` for positive-definite `A, B ∈ M_{ι × κ}(ℂ)`. -/
@@ -550,3 +480,5 @@ theorem posDefRelativeEntropy_nonneg_of_trace_eq
   rwa [hzero] at hle
 
 end PosDefRelativeEntropyAndTwirling
+
+end TruthMines.Core.InformationTheory.Quantum

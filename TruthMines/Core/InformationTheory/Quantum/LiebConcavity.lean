@@ -140,25 +140,20 @@ theorem cfc_sqrt_kronecker {X : Matrix ι ι ℂ} {Y : Matrix κ κ ℂ}
     rw [← Matrix.mul_kronecker_mul, CFC.sqrt_mul_sqrt_self X hX, CFC.sqrt_mul_sqrt_self Y hY]
   exact CFC.sqrt_unique hsq hnn
 
+-- The bisection uses arbitrary exponents, including the zero cases excluded by the CFC lemmas.
 private theorem ringInverse_rpow_of_posDef {A : Matrix ι ι ℂ} (hA : A.PosDef) (p : ℝ) :
     Ring.inverse (A ^ p) = A ^ (-p) := by
-  have hAp : (A ^ p).PosDef := posDef_rpow_of_posDef hA p
-  obtain ⟨u, hu⟩ := hAp.isUnit
-  have hmul : A ^ p * A ^ (-p) = 1 := CFC.rpow_mul_rpow_neg p hA.isStrictlyPositive
-  have hinv_u : (↑u⁻¹ : Matrix ι ι ℂ) = A ^ (-p) := by
-    have hm : (u : Matrix ι ι ℂ) * A ^ (-p) = 1 := by rwa [hu]
-    calc (↑u⁻¹ : Matrix ι ι ℂ)
-        = (↑u⁻¹ : Matrix ι ι ℂ) * ((u : Matrix ι ι ℂ) * A ^ (-p)) := by rw [hm, mul_one]
-      _ = ((↑u⁻¹ : Matrix ι ι ℂ) * (u : Matrix ι ι ℂ)) * A ^ (-p) := by rw [Matrix.mul_assoc]
-      _ = A ^ (-p) := by simp
-  rw [← hu, Ring.inverse_unit, hinv_u]
+  by_cases hp : p = 0
+  · subst p
+    rw [neg_zero, CFC.rpow_zero A hA.posSemidef.nonneg, Ring.inverse_one]
+  · exact CFC.inverse_rpow A p hp hA.isStrictlyPositive
 
 private theorem cfc_sqrt_rpow_of_posDef {A : Matrix ι ι ℂ} (hA : A.PosDef) (p : ℝ) :
     CFC.sqrt (A ^ p) = A ^ (p / 2) := by
-  have hsq : A ^ (p / 2) * A ^ (p / 2) = A ^ p := by
-    rw [← CFC.rpow_add hA.isUnit]
-    ring_nf
-  exact CFC.sqrt_unique hsq CFC.rpow_nonneg
+  by_cases hp : p = 0
+  · subst p
+    rw [zero_div, CFC.rpow_zero A hA.posSemidef.nonneg, CFC.sqrt_one]
+  · exact CFC.sqrt_rpow hA.isUnit hp
 
 /-- **Geometric-Mean Exponent Bisection on Kronecker Powers**:
 For positive-definite `A ∈ M_ι(ℂ)` and `B ∈ M_κ(ℂ)` and any `p, q ∈ ℝ`,

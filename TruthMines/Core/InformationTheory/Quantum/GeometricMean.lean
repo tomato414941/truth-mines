@@ -20,7 +20,7 @@ Neumann entropy*) of the approved `quantum-many-body-info` Core track:
   `2 Re⟨x, W y⟩ ≤ Re⟨x, A x⟩ + Re⟨y, B y⟩` for all vectors `x, y`);
 - **Joint Operator Monotonicity** (`geomMean_mono`) and **Joint Operator Concavity**
   (`geomMean_concave`) of `(A, B) ↦ geomMean A B` on positive-definite matrices, together with
-  closed-form evaluation `geomMean_eq_of_conjSqrt_sq` for commuting spectral factors.
+  square-root evaluation rule `geomMean_eq_of_conjSqrt_sq` without a commutation hypothesis.
 -/
 
 @[expose] public section
