@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.BorelResolution
 
-open MeasureTheory SpacetimeSpectrum
+open _root_.MeasureTheory SpacetimeSpectrum
 open scoped ENNReal
 
 variable {K H : Type*} [MetricSpace K] [CompactSpace K] [MeasurableSpace K] [BorelSpace K]

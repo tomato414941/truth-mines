@@ -10,7 +10,7 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.BorelResolution
 
-open MeasureTheory SpacetimeSpectrum Filter
+open _root_.MeasureTheory SpacetimeSpectrum Filter
 open scoped Topology ENNReal
 
 variable {K H : Type*} [MetricSpace K] [CompactSpace K] [MeasurableSpace K] [BorelSpace K]

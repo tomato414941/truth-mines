@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 
-open MeasureTheory
+open _root_.MeasureTheory
 open scoped Pointwise BigOperators
 
 theorem character_apply (a : Fin 3 → ℤ) (p : SpectralBox) :

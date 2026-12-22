@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 
-open MeasureTheory
+open _root_.MeasureTheory
 open scoped CompactlySupported ComplexOrder CStarAlgebra
 
 variable {K : Type*} [MetricSpace K]
