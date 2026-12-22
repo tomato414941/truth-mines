@@ -181,6 +181,17 @@ The fixed-space trace calculation in
 [`CompactHaarRepresentationTrace.lean`](CompactHaarRepresentationTrace.lean)
 also supplies the existing finite-graph vertex projection.
 
+[`CompactGroupHausdorffYoung.lean`](CompactGroupHausdorffYoung.lean)
+proves the compact-group Hausdorff–Young inequality for every normalized
+left Haar probability on a compact Hausdorff group. The output is the
+dimension-weighted sum of the q-th powers of the actual block singular
+values, with q = p/(p−1) for 1 < p ≤ 2. The p = 1 bound is the operator-norm
+estimate for the same Fourier blocks in
+[`CompactGroupConvolutionSymbol.lean`](CompactGroupConvolutionSymbol.lean).
+[`CompactHaarFourierLp.lean`](CompactHaarFourierLp.lean) handles genuinely
+measurable Haar Lᵖ classes and the Peter–Weyl square norm bound; the finite
+scalar interpolation step uses Mathlib's complex three-lines theorem.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
