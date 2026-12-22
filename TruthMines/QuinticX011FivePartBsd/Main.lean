@@ -99,7 +99,7 @@ theorem quintic_twist_eisenstein_mod_one_sub_zeta5_and_cup_product_square
     (ℓ : ℕ) [Fact ℓ.Prime] (hℓ5 : ℓ % 5 = 1) (hℓ11 : ℓ ≠ 11)
     (χ : DirichletCharacter ℂ ℓ) (hχ_ne : χ ≠ 1) (hχ_pow : χ ^ 5 = 1) :
     letI : NeZero ℓ := ⟨(Fact.out : ℓ.Prime).ne_zero⟩
-    25 ∣ Nat.card (curve11a1.baseChange (ZMod ℓ)).toAffine.Point ∧
+    25 ∣ Nat.card (intCurve11a1.baseChange (ZMod ℓ)).toAffine.Point ∧
       ∃ (L₁ L₂ L₃ : ℂ → ℂ) (α_χ : 𝓞 CyclotomicFiveSubfield),
         HasEntireDirichletTwistedL curve11a1 χ L₁ ∧
           HasEntireDirichletTwistedL curve11a2 χ L₂ ∧
@@ -107,7 +107,7 @@ theorem quintic_twist_eisenstein_mod_one_sub_zeta5_and_cup_product_square
           birchStevensAlgLValue curve11a3 χ L₃ = ((α_χ : CyclotomicFiveSubfield) : ℂ) ∧
           birchStevensAlgLValue curve11a1 χ L₁ = 5 * ((α_χ : CyclotomicFiveSubfield) : ℂ) ∧
           birchStevensAlgLValue curve11a2 χ L₂ = 25 * ((α_χ : CyclotomicFiveSubfield) : ℂ) ∧
-          α_χ - (((-((Nat.card (curve11a1.baseChange (ZMod ℓ)).toAffine.Point / 25 : ℕ) : ℤ) +
+          α_χ - (((-((Nat.card (intCurve11a1.baseChange (ZMod ℓ)).toAffine.Point / 25 : ℕ) : ℤ) +
               (((ℓ - 1) / 5 : ℕ) : ℤ) * ((modElevenLog5 ℓ).val : ℤ)) : ℤ) :
             𝓞 CyclotomicFiveSubfield) ∈ primeOneSubZeta5 ∧
           (ElevenSplitsInQuintic ℓ →
