@@ -298,14 +298,6 @@ section MarginalSpectra
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
 
-private theorem nsmul_singleton_eq_replicate (n : ℕ) (a : ℂ) :
-    n • ({a} : Multiset ℂ) = Multiset.replicate n a := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-      rw [succ_nsmul, ih, Multiset.replicate_succ,
-        add_comm (Multiset.replicate k a) {a}, Multiset.singleton_add]
-
 /-- The von Neumann entropy of a density matrix is the sum of `Real.negMulLog`
 over the roots (with multiplicity) of its characteristic polynomial. -/
 theorem DensityMatrix.vonNeumannEntropy_eq_roots_sum (ρ : DensityMatrix ι) :
@@ -348,7 +340,7 @@ theorem DensityMatrix.filter_ne_zero_roots_marginalLeft_pureVec {ψ : ι × κ �
     | zero => simp
     | succ k ih => rw [Multiset.replicate_succ, Multiset.filter_cons]; simp [ih]
   have h := congrArg (Multiset.filter (· ≠ 0)) (roots_add_marginalLeft_pureVec hψ)
-  simp only [Multiset.filter_add, nsmul_singleton_eq_replicate] at h
+  simp only [Multiset.filter_add, Multiset.nsmul_singleton] at h
   rw [hf, hf, zero_add, zero_add] at h
   exact h
 
@@ -360,7 +352,7 @@ theorem DensityMatrix.vonNeumannEntropy_marginalLeft_pureVec {ψ : ι × κ → 
       (DensityMatrix.pureVec hψ).marginalRight.vonNeumannEntropy := by
   have h := congrArg (fun t : Multiset ℂ => (t.map (fun z => Real.negMulLog z.re)).sum)
     (roots_add_marginalLeft_pureVec hψ)
-  simp only [Multiset.map_add, Multiset.sum_add, nsmul_singleton_eq_replicate,
+  simp only [Multiset.map_add, Multiset.sum_add, Multiset.nsmul_singleton,
     Multiset.map_replicate, Multiset.sum_replicate] at h
   simpa [DensityMatrix.vonNeumannEntropy_eq_roots_sum] using h
 
