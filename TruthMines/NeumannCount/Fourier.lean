@@ -51,7 +51,8 @@ private lemma indicator_int (hΩ : MeasurableSet Ω) (hv : volume Ω ≠ ⊤) :
 theorem overlap_continuous (hΩ : MeasurableSet Ω) (hv : volume Ω ≠ ⊤) :
     Continuous (overlap Ω) := fourier_cont (indicator_int hΩ hv)
 
-private lemma fourier_agree {f : Space d → ℂ} (hf : Integrable f) (hf₂ : MemLp f 2) :
+/-- The pointwise and Hilbert space transforms agree almost everywhere on `L¹ ∩ L²`. -/
+lemma fourier_agree {f : Space d → ℂ} (hf : Integrable f) (hf₂ : MemLp f 2) :
     (fun x : Space d => (𝓕 (hf₂.toLp f) : Lp (α := Space d) ℂ 2 volume) x) =ᵐ[volume] 𝓕 f := by
   apply ae_eq_of_integral_contDiff_smul_eq
     ((Lp.memLp _).locallyIntegrable (by norm_num)) (fourier_cont hf).locallyIntegrable
