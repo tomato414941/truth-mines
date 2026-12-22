@@ -185,11 +185,13 @@ oriented top-form integration on the actual smooth quotient as a Haar
 integral times the positive lattice-cell volume. The genuine exterior
 derivative has zero Fourier coefficient at zero frequency, which proves
 its top-degree integral vanishes. The integral on cohomology agrees with
-the integral of every closed representative.
+the integral of every closed representative and is independent of both
+the integral lattice basis and the complex frame.
 
 [ComplexTori/HodgeRiemann.lean](ComplexTori/HodgeRiemann.lean) uses
 Mathlib's shuffle product and the flat Kähler action to give the
-signed geometric pairing. The draft states, but does not yet prove,
-the orthogonality and primitive positivity clauses of
+signed geometric pairing and proves that it vanishes on noncomplementary
+Hodge types. The draft states, but does not yet prove, primitive positivity
+from
 [Arapura, Theorem 13.1.3](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=50)
 for flat compact complex tori.

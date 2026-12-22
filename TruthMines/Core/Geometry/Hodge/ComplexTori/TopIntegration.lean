@@ -1,6 +1,9 @@
 module
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.Lefschetz
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultHomotopy
+public import Mathlib.Algebra.Module.ZLattice.Covolume
+import Mathlib.RingTheory.Complex
+import Mathlib.RingTheory.Norm.Transitivity
 
 /-!
 # Top-form integration on flat compact complex tori
@@ -163,6 +166,12 @@ and the (positive) volume of the cell. -/
 def topIntegral (a : TorusSmoothForm L (n*2)) : ℂ :=
   (cellVolume L B v : ℂ) * (formCoeff L v a 0) (realFrame B)
 
+/-- The integral of a constant top form is its oriented coefficient times the cell volume. -/
+theorem topIntegral_constant (a : Alt (n*2) E) :
+    topIntegral L B v (TorusSmoothForm.constant L (n*2) a) =
+      (cellVolume L B v : ℂ) * a (realFrame B) := by
+  rw [topIntegral, TorusDolbeaultFourier.formCoeff_constant_zero]
+
 /-- The torus Stokes identity for actual smooth exact top forms. -/
 theorem topIntegral_exact {k : ℕ} (h : k+1=n*2) (a : TorusSmoothForm L k) :
     topIntegral L B v (h ▸ TorusSmoothForm.exteriorD L k a) = 0 := by
@@ -208,6 +217,95 @@ theorem topIntegral_geometric (a : TorusSmoothForm L (n*2)) :
   rw [formCoeff_mean]
   congr 1
   exact ((evalAlt (realFrame B)).integral_comp_comm hh).symm
+
+section BasisIndependence
+
+variable (C : Basis (Fin n) ℂ E) (w : Basis (Fin (n*2)) ℤ L)
+
+section Measure
+
+variable [MeasurableSpace E] [BorelSpace E]
+
+set_option maxHeartbeats 450000 in
+/-- The coordinate cell volume is Mathlib’s lattice covolume in the associated real frame. -/
+theorem cellVolume_eq_covolume :
+    cellVolume L B v = ZLattice.covolume L (realFrame B).addHaar := by
+  let R := realFrame B
+  let μ := R.addHaar
+  have hμ : μ (ZSpan.fundamentalDomain R) = 1 := by
+    rw [measure_congr (ZSpan.fundamentalDomain_ae_parallelepiped R μ)]
+    exact R.addHaar_self
+  have hr : μ.real (ZSpan.fundamentalDomain R) = 1 := by
+    simp [Measure.real,hμ]
+  have hc := ZLattice.covolume_eq_det_mul_measureReal L μ v R
+  change cellVolume L B v = ZLattice.covolume L μ
+  rw [hc, hr, mul_one, cellVolume]
+  have hf : (⇑(v.ofZLatticeBasis ℝ L) : Fin (n*2) → E) = ((↑) : L → E) ∘ v :=
+    funext (fun i => v.ofZLatticeBasis_apply ℝ L i)
+  rw [hf]
+
+end Measure
+
+/-- The oriented top-class integral does not depend on the integral basis used for Haar coordinates. -/
+theorem classIntegral_lattice_basis_independent (q : TorusDeRhamCohomology L (n*2)) :
+    orientedIntegralOnCohom L B v q = orientedIntegralOnCohom L B w q := by
+  letI : MeasurableSpace E := borel E
+  letI : BorelSpace E := ⟨rfl⟩
+  have he : cellVolume L B v = cellVolume L B w :=
+    (cellVolume_eq_covolume (L := L) (B := B) (v := v)).trans
+      (cellVolume_eq_covolume (L := L) (B := B) (v := w)).symm
+  simp only [orientedIntegralOnCohom, he]
+
+private theorem realFrame_apply_I (i : Fin n) (j : Bool) :
+    realFrame B (pairIndex n (i,j)) = Complex.basisOneI (boolToFin j) • B i := by
+  have h : finProdFinEquiv.symm (pairIndex n (i,j)) = (i,boolToFin j) :=
+    finProdFinEquiv.symm_apply_apply (i,boolToFin j)
+  rw [realFrame, Basis.reindex_apply, h, Basis.smulTower'_apply]
+
+private theorem det_realFrame_pos : 0 < (realFrame B).det (realFrame C) := by
+  let f := B.equiv C (Equiv.refl (Fin n))
+  have hf : ⇑(realFrame C) = (f.restrictScalars ℝ).toLinearMap ∘ realFrame B := by
+    funext j
+    obtain ⟨⟨i,b⟩,rfl⟩ := (pairIndex n).surjective j
+    rw [realFrame_apply_I C, Function.comp_apply, realFrame_apply_I B]
+    change _ = f (Complex.basisOneI (boolToFin b) • B i)
+    simp [f]
+  rw [hf, Basis.det_comp, Basis.det_self, mul_one]
+  change 0 < (f.toLinearMap.restrictScalars ℝ).det
+  rw [LinearMap.det_restrictScalars, Algebra.norm_complex_apply]
+  rw [← LinearEquiv.coe_det f]
+  exact Complex.normSq_pos.mpr (LinearEquiv.det f).ne_zero
+
+private theorem top_eval_det (R : Basis (Fin (n*2)) ℝ E) (a : Alt (n*2) E)
+    (x : Fin (n*2) → E) :
+    a x = (R.det x) • a R := by
+  let A : E [⋀^Fin (n*2)]→ₗ[ℝ] ℂ :=
+    (LinearMap.toSpanSingleton ℝ ℂ (a R)).compAlternatingMap R.det
+  have hA : a.toAlternatingMap = A := by
+    apply Basis.ext_alternating R
+    intro i hi
+    let σ : Equiv.Perm (Fin (n*2)) := Equiv.ofBijective i (Finite.injective_iff_bijective.mp hi)
+    change a.toAlternatingMap (R ∘ σ) = A (R ∘ σ)
+    rw [AlternatingMap.map_perm, AlternatingMap.map_perm]
+    congr 1
+    simp [A, Basis.det_self]
+  exact DFunLike.congr_fun hA x
+
+/-- The oriented top-class integral does not depend on the complex frame. -/
+theorem classIntegral_frame_independent (q : TorusDeRhamCohomology L (n*2)) :
+    orientedIntegralOnCohom L B v q = orientedIntegralOnCohom L C v q := by
+  let R := realFrame B
+  let S := realFrame C
+  let a := (torusDeRhamEquiv L (n*2)).symm q
+  have hpos : 0 < R.det S := det_realFrame_pos B C
+  have hd := R.det_mul_det S (v.ofZLatticeBasis ℝ L)
+  have he : R.det S * cellVolume L C v = cellVolume L B v := by
+    simpa only [cellVolume, abs_mul, abs_of_pos hpos] using congrArg abs hd
+  change (cellVolume L B v : ℂ) * a R = (cellVolume L C v : ℂ) * a S
+  rw [top_eval_det R a S, Complex.real_smul, ← mul_assoc, ← Complex.ofReal_mul]
+  rw [show cellVolume L C v * R.det S = cellVolume L B v by rw [mul_comm, he]]
+
+end BasisIndependence
 
 end
 
