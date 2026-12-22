@@ -57,7 +57,6 @@ theorem coefficientPolynomials_separatesPoints
   refine ⟨F, ⟨F, ?_, rfl⟩, hj⟩
   exact StarAlgebra.subset_adjoin ℂ _ ⟨(e,i,j), rfl⟩
 
-omit [T2Space G] in
 /-- The coefficient algebra is dense for any actual faithful embedding into
 a finite-dimensional compact unitary matrix group. -/
 theorem coefficientPolynomials_dense

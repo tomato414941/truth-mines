@@ -32,7 +32,8 @@ legs and incoming dual legs, including both legs of a loop.
 
 [`WilsonSpinNetworks.lean`](WilsonSpinNetworks.lean) identifies this
 space and projection with the existing special-unitary Wilson ones.
-The result is a dense span on any finite oriented graph. It does not
+The Wilson Gauss projection itself now specializes the shared graph
+projection identity. The result is a dense span on any finite oriented graph. It does not
 assert a choice of irreducible orthonormal basis, a continuum limit,
 or a volume-uniform gap.
 

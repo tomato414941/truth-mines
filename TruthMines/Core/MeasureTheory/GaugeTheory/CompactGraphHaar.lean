@@ -77,6 +77,7 @@ theorem integrable_vertexOrbit (s t : E → V) (F : C(E → G, ℂ)) :
   (continuous_gaugeOrbit s t F).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
+omit [T2Space G] in
 theorem vertexAverage_apply (s t : E → V) (F : C(E → G, ℂ)) (u : E → G) :
     vertexAverage μ s t F u = ∫ g : V → G, F (edgeAction s t g u) ∂GaugeHaar :=
   ((ContinuousMap.evalCLM ℂ u).integral_comp_comm (integrable_vertexOrbit μ s t F)).symm
@@ -90,40 +91,7 @@ theorem vertexAverage_invariant [Measure.IsMulRightInvariant μ]
   have hp : MeasurePreserving e GaugeHaar GaugeHaar := measurePreserving_mul_right _ h
   exact hp.integral_comp' (fun g : V → G => F (edgeAction s t g u))
 
-omit [T2Space G] [Fintype E] in
-theorem integrable_edgeEvaluation (s t : E → V) (F : C(E → G, ℂ)) (u : E → G) :
-    Integrable (fun g : V → G => F (edgeAction s t g u)) GaugeHaar :=
-  ((F.continuous.comp ((continuous_edgeAction s t).comp
-    (continuous_id.prodMk continuous_const))).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _))
-
-/-- The genuine vertex-by-vertex Haar contraction in the uniform norm. -/
-def vertexAverageCLM (s t : E → V) : C(E → G, ℂ) →L[ℂ] C(E → G, ℂ) :=
-  ({ toFun := vertexAverage μ s t
-     map_add' := fun f h => by
-       apply ContinuousMap.ext
-       intro u
-       simp only [vertexAverage_apply, ContinuousMap.add_apply]
-       exact integral_add (integrable_edgeEvaluation μ s t f u) (integrable_edgeEvaluation μ s t h u)
-     map_smul' := fun a f => by
-       apply ContinuousMap.ext
-       intro u
-       simp only [vertexAverage_apply, ContinuousMap.smul_apply, RingHom.id_apply]
-       exact integral_smul a _ } : C(E → G, ℂ) →ₗ[ℂ] C(E → G, ℂ)).mkContinuous 1 (by
-    intro f
-    rw [one_mul]
-    apply (ContinuousMap.norm_le _ (norm_nonneg _)).2
-    intro x
-    change ‖vertexAverage μ s t f x‖ ≤ ‖f‖
-    rw [vertexAverage_apply]
-    simpa only [measureReal_def, measure_univ, ENNReal.toReal_one, mul_one] using
-      (norm_integral_le_of_norm_le_const (μ := GaugeHaar)
-        (Eventually.of_forall fun g => f.norm_coe_le_norm (edgeAction s t g x))))
-
-theorem vertexAverageCLM_apply (s t : E → V) (F : C(E → G, ℂ)) :
-    vertexAverageCLM μ s t F = vertexAverage μ s t F := rfl
-
-omit [Fintype V] in
+omit [Fintype V] [CompactSpace G] [T2Space G] in
 theorem measurePreserving_edgeAction [Measure.IsMulLeftInvariant μ] [Measure.IsMulRightInvariant μ]
     (s t : E → V) (g : V → G) :
     MeasurePreserving (edgeAction s t g) (Measure.pi (fun _ : E => μ)) (Measure.pi (fun _ : E => μ)) := by

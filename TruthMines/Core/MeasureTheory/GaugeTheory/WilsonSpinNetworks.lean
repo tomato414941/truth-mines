@@ -39,37 +39,6 @@ theorem injective_sunUnitaryInclusion (N : ℕ) : Function.Injective (sunUnitary
 
 variable {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
 
-def sliceSource (e : SliceLink S) : Site4D (sliceLengths S) := e.1.1
-
-def sliceTarget (e : SliceLink S) : Site4D (sliceLengths S) :=
-  shiftSite e.1.1 e.1.2
-
-theorem edgeAction_eq_sliceGauge (g : SliceGaugeGroup (S := S) (N := N)) :
-    edgeAction (sliceSource (S := S)) sliceTarget g = sliceGauge g := by
-  funext u e
-  simp only [edgeAction, sliceSource, sliceTarget, sliceGauge, gaugeTransform, sliceLift,
-    dite_eq_left e.2]
-
-theorem edgePullL2_eq_WilsonGaugePull (g : SliceGaugeGroup (S := S) (N := N)) :
-    edgePullL2 (sunHaar N) (sliceSource (S := S)) sliceTarget g = gaugePullLp g := by
-  change Lp.compMeasurePreservingₗᵢ ℂ (edgeAction sliceSource sliceTarget g) _ =
-    Lp.compMeasurePreservingₗᵢ ℂ (sliceGauge g) _
-  congr 1
-  exact edgeAction_eq_sliceGauge g
-
-theorem graphGaugeFixed_eq_WilsonGaugeFixed :
-    graphGaugeFixed (sunHaar N) (sliceSource (S := S)) sliceTarget =
-      gaugeFixed (S := S) (N := N) := by
-  ext f
-  rw [mem_graphGaugeFixed, mem_gaugeFixed]
-  simp_rw [edgePullL2_eq_WilsonGaugePull]
-
-theorem vertexAverage_eq_WilsonGaussAverage (F : C(SliceSpace S N, ℂ)) :
-    vertexAverage (sunHaar N) (sliceSource (S := S)) sliceTarget F = gaussContinuous F := by
-  ext u
-  rw [vertexAverage_apply, gaussContinuous_apply]
-  simp_rw [edgeAction_eq_sliceGauge]
-
 /-- The spin networks are dense in the repository's existing physical
 Wilson space, with the same Haar measure and Gauss projection. -/
 theorem dense_span_WilsonSpinNetworks :
@@ -79,19 +48,14 @@ theorem dense_span_WilsonSpinNetworks :
           (continuous_sunUnitaryInclusion N) w))} :
       Set (gaugeFixed (S := S) (N := N))) := by
   let μ := sunHaar N
-  let s := sliceSource (S := S)
-  let t := sliceTarget (S := S)
+  let s := sliceGraphSource (S := S)
+  let t := sliceGraphTarget (S := S)
   let P := graphGaugeFixed μ s t
   let R := sunUnitaryInclusion N
   have hR := continuous_sunUnitaryInclusion N
   have hP : P = gaugeFixed (S := S) (N := N) := graphGaugeFixed_eq_WilsonGaugeFixed
-  have hProj (K L : Submodule ℂ (GraphLinkL2 (E := SliceLink S) μ))
-      [K.HasOrthogonalProjection] [L.HasOrthogonalProjection] (hKL : K = L) :
-      K.starProjection = L.starProjection := by
-    subst L
-    rfl
   have hA : P.starProjection = gaussProjection (S := S) (N := N) :=
-    (hProj P _ hP).trans gaussProjection_eq_starProjection.symm
+    graphProjection_eq_WilsonGaussProjection
   have hV {n : ℕ} (w : Fin n → CoefficientLetter (SliceLink S) (Fin N)) :
       (graphSpinNetworkVector μ R hR s t w : GraphLinkL2 μ) =
         gaussProjection (sliceToLp (linkCoefficientWord R hR w)) := by
