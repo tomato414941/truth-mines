@@ -171,8 +171,9 @@ theorem wilsonNormalizedCoeff_spin_zero {β : ℝ} (hβ : 0 ≤ β) :
 
 theorem wilsonNormalizedCoeff_pos (m : ℕ) {β : ℝ} (hβ : 0 < β) :
     0 < wilsonNormalizedCoeff m β := by
-  rw [wilsonNormalizedCoeff_eq_normalizedRatio m hβ.le]
-  exact normalizedRatio_pos m hβ
+  unfold wilsonNormalizedCoeff
+  exact div_pos (wilsonCharacterCoeff_pos m hβ)
+    (mul_pos (by positivity) (wilsonCharacterCoeff_pos 0 hβ))
 
 /-- Strictly increasing with positive coupling for every positive spin. -/
 theorem wilsonNormalizedCoeff_strictMono (m : ℕ) (hm : 0 < m) :

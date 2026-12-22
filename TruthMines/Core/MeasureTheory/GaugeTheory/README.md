@@ -497,7 +497,8 @@ References: Billò–Caselle–D’Adda–Panzeri,
 [Eqs. (12), (14), (19)](https://arxiv.org/abs/hep-lat/9601020);
 the DLMF [cosine integral](https://dlmf.nist.gov/10.32.E3),
 [recurrence](https://dlmf.nist.gov/10.29.E1), and
-[adjacent continued fraction](https://dlmf.nist.gov/10.33.E1); Segura,
-[iterated Bessel ratio inequalities](https://www.sciencedirect.com/science/article/pii/S0022247X10007742).
+[adjacent continued fraction](https://dlmf.nist.gov/10.33.E1); J. Segura,
+[Bounds for ratios of modified Bessel functions and associated Turán-type inequalities](https://www.sciencedirect.com/science/article/pii/S0022247X10007742),
+*J. Math. Anal. Appl.* **374** (2011), 516–528.
 This supplies finite Wilson coefficient estimates, not a mass gap or a
 continuum-limit argument.

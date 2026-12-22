@@ -133,7 +133,7 @@ theorem angularMoment_zero_pos (n : ℕ) (β : ℝ) : 0 < angularMoment n 0 β :
   · refine ⟨Real.pi / 2, ⟨by linarith [Real.pi_pos], by linarith [Real.pi_pos]⟩, ?_⟩
     simp [angularWeight, Real.cos_pi_div_two, Real.sin_pi_div_two]
 
-theorem angularMoment_first_lt_zero (n : ℕ) (β : ℝ) :
+theorem angularMoment_first_lt_zeroth (n : ℕ) (β : ℝ) :
     angularMoment n 1 β < angularMoment n 0 β := by
   apply intervalIntegral.integral_lt_integral_of_continuousOn_of_le_of_exists_lt
     Real.pi_pos (continuous_momentIntegrand n 1 β).continuousOn (continuous_momentIntegrand n 0 β).continuousOn
@@ -183,7 +183,7 @@ theorem adjacentRatio_pos (n : ℕ) {β : ℝ} (hb : 0 < β) : 0 < adjacentRatio
   exact mul_pos hb (angularMoment_zero_pos (n+1) β)
 
 theorem adjacentRatio_lt_one (n : ℕ) (β : ℝ) : adjacentRatio n β < 1 :=
-  (div_lt_one (angularMoment_zero_pos n β)).mpr (angularMoment_first_lt_zero n β)
+  (div_lt_one (angularMoment_zero_pos n β)).mpr (angularMoment_first_lt_zeroth n β)
 
 theorem adjacentRatio_eq_cf (n : ℕ) {β : ℝ} :
     adjacentRatio n β = β / (2 * ((n + 1 : ℕ) : ℝ) + β * adjacentRatio (n + 1) β) := by

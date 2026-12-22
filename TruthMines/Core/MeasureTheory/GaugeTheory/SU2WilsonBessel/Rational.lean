@@ -95,12 +95,7 @@ private theorem adjacentRationalBounds_inv (x : ℚ) (n d : ℕ) (hx : 0 ≤ x) 
         rw [adjacentRatio_eq_cf n]
         exact realStep_anti n hxR hL hLs
 
-theorem adjacentRatio_mem_rationalBounds {x : ℚ} (hx : 0 ≤ x) (n d : ℕ) :
-    let p := adjacentRationalBounds x n d
-    adjacentRatio n (x : ℝ) ∈ Icc (p.1 : ℝ) (p.2 : ℝ) :=
-  ⟨(adjacentRationalBounds_inv x n d hx).2.1, (adjacentRationalBounds_inv x n d hx).2.2.1⟩
-
-/-- Product of squared worst-case Lipschitz factors from the first `d`
+/-- Product of the worst-case Lipschitz constants from the first `d`
 substitutions. At depth zero the starting interval has width one. -/
 noncomputable def adjacentWidthBound (x : ℝ) (n : ℕ) : ℕ → ℝ
   | 0 => 1
@@ -214,22 +209,25 @@ private theorem adjacentWidthBound_mono {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ 
       exact mul_le_mul (pow_le_pow_left₀ (div_nonneg hx hn.le) hquot 2)
         (ih (Nat.succ_le_succ hrn)) (adjacentWidthBound_nonneg x (n+1) d) (sq_nonneg _)
 
-/-- Uniform depth-ten width certificate over the interval [0, 4]. In
-particular, the normalized spin-half coefficient has pointwise error
-less than `7 / 10^10` throughout this interval. -/
-theorem normalizedRationalBounds_midcoupling_width {x : ℚ} (hx : 0 ≤ x) (hx4 : x ≤ 4) (m : ℕ) :
-    let p := normalizedRationalBounds x 10 m
-    (p.2 : ℝ) - (p.1 : ℝ) ≤ (m : ℝ) * (16 / 24312605625) := by
+private theorem normalizedWidthBudget_midcoupling {x : ℚ} (hx : 0 ≤ x) (hx4 : x ≤ 4) (m : ℕ) :
+    (∑ k ∈ Finset.range m, adjacentWidthBound (x : ℝ) (k+1) 10) ≤
+      (m : ℝ) * (16 / 24312605625) := by
   have hxR : (0 : ℝ) ≤ x := by exact_mod_cast hx
   have hx4R : (x : ℝ) ≤ 4 := by exact_mod_cast hx4
   have hunit : adjacentWidthBound 4 1 10 = (16 / 24312605625 : ℝ) := by
     norm_num [adjacentWidthBound]
-  refine (normalizedRationalBounds_width hx 10 m).trans ?_
   calc
     _ ≤ ∑ _k ∈ Finset.range m, (16 / 24312605625 : ℝ) :=
       Finset.sum_le_sum fun k _ => (adjacentWidthBound_mono hxR hx4R (by omega) 10).trans_eq hunit
     _ = _ := by simp [nsmul_eq_mul]
 
+/-- Uniform depth-ten width certificate over the interval [0, 4]. In
+particular, the normalized spin-half coefficient has pointwise enclosure width
+less than `7 / 10^10` throughout this interval. -/
+theorem normalizedRationalBounds_midcoupling_width {x : ℚ} (hx : 0 ≤ x) (hx4 : x ≤ 4) (m : ℕ) :
+    let p := normalizedRationalBounds x 10 m
+    (p.2 : ℝ) - (p.1 : ℝ) ≤ (m : ℝ) * (16 / 24312605625) :=
+  (normalizedRationalBounds_width hx 10 m).trans (normalizedWidthBudget_midcoupling hx hx4 m)
 
 /-- Total width for an uncertain coupling: the point enclosure errors at the
 two endpoints plus the explicit input-variation term `m * (y-x) / 4`. -/
@@ -263,16 +261,9 @@ theorem normalizedRationalInterval_midcoupling_width {x y : ℚ}
     ((normalizedRationalBounds y 10 m).2 : ℝ) -
       ((normalizedRationalBounds x 10 m).1 : ℝ) ≤
       (m : ℝ) * (((y : ℝ)-(x : ℝ)) / 4 + 32 / 24312605625) := by
-  have hy := hx.trans hxy
-  have hxR : (0 : ℝ) ≤ x := by exact_mod_cast hx
-  have hxyR : (x : ℝ) ≤ (y : ℝ) := by exact_mod_cast hxy
-  have hRx := normalizedRatio_mem_rationalBounds hx 10 m
-  have hRy := normalizedRatio_mem_rationalBounds hy 10 m
-  have ex := (sub_le_sub_right hRx.2 _).trans
-    (normalizedRationalBounds_midcoupling_width hx (hxy.trans hy4) m)
-  have ey := (sub_le_sub_left hRy.1 _).trans
-    (normalizedRationalBounds_midcoupling_width hy hy4 m)
-  have hvar := normalizedRatio_increment_le m hxR hxyR
-  linarith only [ex, ey, hvar]
+  have h := normalizedRationalInterval_width hx hxy 10 m
+  have hxW := normalizedWidthBudget_midcoupling hx (hxy.trans hy4) m
+  have hyW := normalizedWidthBudget_midcoupling (hx.trans hxy) hy4 m
+  linarith only [h, hxW, hyW]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel
