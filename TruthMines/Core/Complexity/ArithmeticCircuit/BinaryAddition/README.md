@@ -1,36 +1,53 @@
 # Forward addition of two supplied binary words
 
-This early foundation Draft targets [Ladner and Fischer, *Parallel Prefix
-Computation*, J. ACM 27 (1980), §4, observation (1)](https://doi.org/10.1145/322217.322232).
-For every positive width n, the proposed single hardware graph produces
-the ordinary n low sum bits and the final carry of two **supplied**
-`BitVec n` operands, with zero incoming carry. The published bounds are
-at most **14n binary gates** and physical depth at most **2⌈log₂ n⌉+2**.
-The [explicit target](Target.lean), `SuppliedBinaryAdder`, is a
-proposition, **not yet proved** in this initial revision.
+The [proved theorem `suppliedBinaryAdder`](Theorem.lean) realizes
+[Ladner and Fischer, *Parallel Prefix Computation* (J. ACM 27, 1980), §4,
+observation (1)](https://doi.org/10.1145/322217.322232). For **every n > 0**,
+one circuit independent of its two supplied `BitVec n` operands computes
+all n low bits of their sum and the final carry, with zero incoming carry.
+It uses at most **14n binary XOR/AND gates** and physical depth at most
+**2⌈log₂ n⌉+2**. This is an upper bound for the actual shared array,
+not an exact count, a lower bound, a bound on compilation, or an assertion
+about translating the result to a different gate basis.
 
-The graph is the existing [scalar-free arithmetic gate array](../README.md)
-over `ZMod 2`: one addition is one Boolean XOR, and one multiplication is
-one Boolean AND. The published numerical bounds are for these binary gates;
-no equivalence to the size of an AND-only array is claimed. Standard
-`BitVec` addition and numerical carry give the output specification. No
-conversion of arbitrary state machines or formula-solving machinery is
-part of this module.
+The [target](Target.lean) uses the existing
+[arithmetic DAG](../README.md) over `ZMod 2`: a single addition is XOR
+and a single multiplication is AND. All operands and outputs are primary
+inputs or earlier gate indices; there are no hidden scalar inputs.
+`BitVec.getLsbD_add` and `BitVec.carry` specify ordinary numerical
+addition independently of the network. We use XOR rather than the paper's
+OR for the generate coordinate: generate and propagate are disjoint for
+the given binary digits. The [carry proof](Carry.lean) establishes the
+ordered composition directly against the native carry; OR and XOR need
+not coincide on arbitrary pairs of Booleans.
 
-**Verified pieces.** [Carry](Carry.lean) proves the ordered
-generate/propagate combination and its agreement at every width with
-the standard carry and sum of the two words. Digit zero may use the
-known zero incoming carry. [Marked](Marked.lean) proves that the n−1
-nontrivial ordered prefix outputs give n−1 *distinct real gate indices*
-whose source words contain digit zero. It counts physical gates rather
-than copies of words.
+## Where the physical bounds come from
 
-**Remaining assembly.** Start with the [proved ordered-prefix
-network](../Prefix/README.md). Represent a known-zero propagate by
-absence of a wire. A general pair combination uses at most three gates
-in two levels; a gate containing digit zero saves a multiplication.
-Input generate/XOR preparation takes 2n gates; the first sum bit is
-already present, so the sum readout needs at most n−1 more. The proof
-must realize those savings in the existing actual gate array while
-preserving its physical horizon; identities of Boolean functions alone
-do not establish the target.
+1. The [input layer](Inputs.lean) uses at most 2n gates. A digit's
+   unmodified XOR is saved. The first propagate is structurally absent
+   because the incoming carry is zero, independent of either operand.
+2. Translate the actual [ordered prefix DAG](../Prefix/README.md).
+   A [packet of real wires](Signal.lean) records an ordered group, the
+   generate wire and, optionally, its propagate wire. Absence means
+   exactly that this group's *source positions* contain digit zero;
+   an ordinary propagate wire can still evaluate to false.
+   [Combining groups](Combine.lean) for a present right propagate costs
+   one AND and one XOR for the generate coordinate and one more AND only
+   if both propagates exist. If the right propagate is absent, reuse its
+   generate wire and add no gate. The [actual-array induction](Compile.lean)
+   bounds the time of every translated original wire by twice its
+   original arrival plus one; old gate outputs are lifted, not copied.
+3. [At least n−1 distinct source gates](Marked.lean) contain the first
+   digit. The [work account](Budget.lean) saves at least one gate at
+   each. [Readout](Readout.lean) adds no XOR for digit zero and at most
+   n−1 final XORs overall. For a source with c gates and horizon d,
+   [`assemble`](Theorem.lean) gives target size plus the number of marked
+   gates at most 2n + 3c + (n−1), and target horizon at most 2d+2.
+   Combining this with c < 4n and d = ⌈log₂ n⌉ proves the headline.
+
+```lean
+import TruthMines.Core.Complexity.ArithmeticCircuit.BinaryAddition.Theorem
+open TruthMines.Core.Complexity.DivisionFree.BinaryAddition
+#check suppliedBinaryAdder
+#check assemble
+```
