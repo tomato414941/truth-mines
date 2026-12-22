@@ -27,7 +27,7 @@ noncomputable section
 private abbrev lay (T : ℕ) (S : Fin 3 → ℕ) : Fin 4 → ℕ :=
   Fin.cons T S
 
-instance layNeZero (T : ℕ) (S : Fin 3 → ℕ) [NeZero T]
+scoped instance instNeZeroConsExtent (T : ℕ) (S : Fin 3 → ℕ) [NeZero T]
     [∀ i, NeZero (S i)] (i : Fin 4) : NeZero ((Fin.cons T S : Fin 4 → ℕ) i) := by
   refine Fin.cases ?_ (fun j => ?_) i
   · change NeZero T
@@ -555,7 +555,7 @@ private theorem partitionFunction_hasSum_consExtent
     {N T : ℕ} [NeZero T] {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {β : ℝ} (hβ : 0 ≤ β)
     {ι : Type*} (e : HilbertBasis ι ℂ (gaugeFixed (S := S) (N := N))) :
     HasSum (fun j => ⟪e j, (spatialPhysicalWilsonTransfer β ^ T) (e j)⟫_ℂ)
-      (@partitionFunction N (Fin.cons T S) (layNeZero T S) β : ℂ) := by
+      (@partitionFunction N (Fin.cons T S) (instNeZeroConsExtent T S) β : ℂ) := by
   cases T with
   | zero => exact ((NeZero.ne 0) rfl).elim
   | succ n =>

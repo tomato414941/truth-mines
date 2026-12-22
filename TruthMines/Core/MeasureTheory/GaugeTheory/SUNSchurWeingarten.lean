@@ -307,7 +307,9 @@ instance instIsIrreducibleSUNFundamental (N : ℕ) [NeZero N] :
         W.toSubmodule.smul_mem (w k) (hall_single k)
 
 /-- Bundled `CompactGraph.IrrepModel` for the `N`-dimensional fundamental representation
-`CompactGraph.sunUnitaryInclusion N` of `SU(N)` (`N ≥ 1`). -/
+`CompactGraph.sunUnitaryInclusion N` of `SU(N)` (`N ≥ 1`), packaging `instIsIrreducibleSUNFundamental`
+for downstream `WilsonSpinNetworks` / `IrreducibleSpinNetworkBasis` and central character-expansion
+applications. -/
 def sunFundamentalIrrepModel : (N : ℕ) → [NeZero N] → CompactGraph.IrrepModel (SUN N)
   | 0, h => False.elim (h.out rfl)
   | n + 1, _ =>
@@ -498,55 +500,49 @@ theorem integral_sunHaar_trace_conj
     (N : ℕ) [NeZero N] (A B : Matrix (Fin N) (Fin N) ℂ) :
     (∫ g : SUN N, (A * g.1 * B * (g⁻¹).1).trace ∂(sunHaar N)) =
       ((1 : ℂ) / (N : ℂ)) * A.trace * B.trace := by
-  let c : ℂ := B.trace / (N : ℂ)
-  let X : Matrix (Fin N) (Fin N) ℂ := B - c • (1 : Matrix (Fin N) (Fin N) ℂ)
-  have hN_ne : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-  have hXtr : X.trace = 0 := by
-    dsimp only [X, c]
-    rw [Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul,
-      div_mul_cancel₀ _ hN_ne, sub_self]
-  have hpt : ∀ g : SUN N,
-      (A * g.1 * B * (g⁻¹).1).trace =
-        (∑ i : Fin N, ∑ j : Fin N, A i j * (g.1 * X * (g⁻¹).1) j i) + c * A.trace := by
-    intro g
-    have hB : B = X + c • (1 : Matrix (Fin N) (Fin N) ℂ) := by
-      dsimp only [X]; abel
-    have hmul : A * g.1 * B * (g⁻¹).1 = A * (g.1 * X * (g⁻¹).1) + c • A := by
-      have hassoc : A * g.1 * B * (g⁻¹).1 = A * (g.1 * B * (g⁻¹).1) := by
-        simp only [Matrix.mul_assoc]
-      rw [hassoc, hB, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
-        Matrix.mul_one]
-      have hgg : g.1 * (g⁻¹).1 = 1 := by
-        change (g * g⁻¹).1 = 1; rw [mul_inv_cancel]; rfl
-      rw [hgg, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one]
-    rw [hmul, Matrix.trace_add, Matrix.trace_smul, smul_eq_mul]
-    rfl
   have horb_cont := CompactGraph.continuous_orbit
     (CompactGraph.sunUnitaryInclusion N) (CompactGraph.sunUnitaryInclusion N)
     (CompactGraph.continuous_sunUnitaryInclusion N)
-    (CompactGraph.continuous_sunUnitaryInclusion N) X
+    (CompactGraph.continuous_sunUnitaryInclusion N) B
   have hint : ∀ i j : Fin N,
-      Integrable (fun g : SUN N => A i j * (g.1 * X * (g⁻¹).1) j i) (sunHaar N) :=
+      Integrable (fun g : SUN N => A i j * (g.1 * B * (g⁻¹).1) j i) (sunHaar N) :=
     fun i j =>
       (continuous_const.mul ((continuous_apply i).comp
         ((continuous_apply j).comp horb_cont))).integrable_of_hasCompactSupport
         (HasCompactSupport.of_compactSpace _)
+  have hpt : ∀ g : SUN N,
+      (A * g.1 * B * (g⁻¹).1).trace =
+        ∑ i : Fin N, ∑ j : Fin N, A i j * (g.1 * B * (g⁻¹).1) j i := by
+    intro g
+    have hassoc : A * g.1 * B * (g⁻¹).1 = A * (g.1 * B * (g⁻¹).1) := by
+      simp only [Matrix.mul_assoc]
+    rw [hassoc]; rfl
   simp_rw [hpt]
-  rw [integral_add
-      (integrable_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint i j)
-      (integrable_const _),
-    integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint i j,
-    integral_const]
-  have hsum0 : (∑ i : Fin N, ∫ g : SUN N, (∑ j : Fin N, A i j * (g.1 * X * (g⁻¹).1) j i)
-      ∂(sunHaar N)) = 0 := by
-    refine Finset.sum_eq_zero fun i _ => ?_
-    rw [integral_finsetSum _ fun j _ => hint i j]
-    refine Finset.sum_eq_zero fun j _ => ?_
-    rw [integral_const_mul, integral_sunHaar_conj_entry_eq_zero hXtr j i, mul_zero]
-  have huniv : (sunHaar N).real Set.univ = 1 := by simp [Measure.real, measure_univ]
-  rw [hsum0, zero_add, huniv, one_smul]
-  dsimp only [c]
-  ring
+  rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint i j]
+  have havg_eq := CompactGraph.averagedMatrix_eq_trace_smul (sunHaar N)
+    (CompactGraph.sunUnitaryInclusion N) (CompactGraph.continuous_sunUnitaryInclusion N) B
+  have hentry : ∀ j i : Fin N,
+      (∫ g : SUN N, (g.1 * B * (g⁻¹).1) j i ∂(sunHaar N)) =
+        if j = i then B.trace / (N : ℂ) else 0 := by
+    intro j i
+    have h1 := CompactGraph.averagedMatrix_apply (sunHaar N)
+      (CompactGraph.sunUnitaryInclusion N) (CompactGraph.sunUnitaryInclusion N)
+      (CompactGraph.continuous_sunUnitaryInclusion N)
+      (CompactGraph.continuous_sunUnitaryInclusion N) B j i
+    have h2 := congrFun (congrFun havg_eq j) i
+    simpa [CompactGraph.orbit, CompactGraph.sunUnitaryInclusion, Fintype.card_fin, Matrix.one_apply]
+      using h1.symm.trans h2
+  calc (∑ i : Fin N, ∫ g : SUN N, (∑ j : Fin N, A i j * (g.1 * B * (g⁻¹).1) j i) ∂(sunHaar N))
+      = ∑ i : Fin N, ∑ j : Fin N, A i j * (if j = i then B.trace / (N : ℂ) else 0) := by
+          refine Finset.sum_congr rfl fun i _ => ?_
+          rw [integral_finsetSum _ fun j _ => hint i j]
+          refine Finset.sum_congr rfl fun j _ => ?_
+          rw [integral_const_mul, hentry j i]
+    _ = ∑ i : Fin N, A i i * (B.trace / (N : ℂ)) := by simp
+    _ = ((1 : ℂ) / (N : ℂ)) * A.trace * B.trace := by
+          rw [← Finset.sum_mul]
+          change A.trace * (B.trace / (N : ℂ)) = _
+          ring
 
 /-- Exact `SU(N)` Weingarten squared trace second-moment identity:
 `∫ g : SUN N, Complex.normSq ((g.1 * J).trace) ∂(sunHaar N) = (1 / N) * ∑ a, ∑ b, Complex.normSq (J a b)`. -/

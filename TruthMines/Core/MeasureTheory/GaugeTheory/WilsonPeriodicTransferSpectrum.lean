@@ -5,17 +5,19 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPeriodicPartition
 public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.CompactPositiveEigenbasis
 
 /-!
-# Periodic 4D Wilson Axis Symmetry, Physical Transfer Eigenvalue Series, and Pressure Monotonicity
+# Periodic 4D Wilson Physical Transfer Eigenvalue Series and Pressure Monotonicity
 
-Classical hypercubic axis-permutation symmetry, nonnegative physical transfer eigenvalue trace
-expansion (Osterwalder–Seiler, *Ann. Physics* **110** (1978), 440–471, Section II; Lüscher,
-*Selected Topics in Lattice Field Theory*, Les Houches Session XLIX (1988), Section 2.1, p. 459,
-Eq. (2.13)), and periodic axis-doubling submultiplicativity derived from the nonnegative transfer
-eigenvalue series for 4D `SU(N)` Wilson lattice gauge theory on finite periodic tori:
+Nonnegative physical transfer eigenvalue trace expansion (Osterwalder–Seiler, *Ann. Physics* **110**
+(1978), 440–471, Section II; Lüscher, *Selected Topics in Lattice Field Theory*, Les Houches
+Session XLIX (1988), Section 2.1, p. 459, Eq. (2.13)) and periodic axis-doubling
+submultiplicativity derived from the nonnegative transfer eigenvalue series and the shared `S₄`
+coordinate-permutation transport in `LinkReflectionAction.lean` for 4D `SU(N)` Wilson lattice gauge
+theory on finite periodic tori:
 
-1. **4D Hypercubic Axis-Permutation Invariance (`partitionFunction_comp_perm`)**:
+1. **4D Hypercubic Axis-Permutation Corollary (`partitionFunction_comp_perm`)**:
    - `partitionFunction N (L ∘ σ) β = partitionFunction N L β` for every `σ : Equiv.Perm (Fin 4)`
-     and every `β : ℝ`, reusing `re_trace_sun_inv` for reversed plaquette orientations.
+     and every `β : ℝ`, derived directly from `partitionFunction_spacetimePerm N σ.symm L β` in
+     `LinkReflectionAction.lean` (shared with `FourAxisPlaquetteChessboard.lean`).
 2. **Nonnegative Physical Transfer Eigenvalue Series
    (`exists_hilbertBasis_eigenvalues_spatialPhysicalWilsonTransfer`)**:
    - Diagonalizes the compact positive self-adjoint physical transfer operator
@@ -48,108 +50,27 @@ open WilsonTransfer
 
 /-! ## Section 1: 4D Hypercubic Axis-Permutation Invariance of `partitionFunction` -/
 
-instance instNeZeroCompPerm (L : Fin 4 → ℕ) [hL : ∀ μ, NeZero (L μ)]
+scoped instance instNeZeroCompPerm (L : Fin 4 → ℕ) [hL : ∀ μ, NeZero (L μ)]
     (σ : Equiv.Perm (Fin 4)) (i : Fin 4) : NeZero ((L ∘ σ) i) :=
   hL (σ i)
 
-instance instNeZeroUpdate (L : Fin 4 → ℕ) [hL : ∀ ν, NeZero (L ν)]
+scoped instance instNeZeroUpdate (L : Fin 4 → ℕ) [hL : ∀ ν, NeZero (L ν)]
     (μ : Fin 4) (m : ℕ) [NeZero m] (ν : Fin 4) :
     NeZero (Function.update L μ m ν) := by
   by_cases h : ν = μ
   · subst h; rw [Function.update_self]; infer_instance
   · rw [Function.update_of_ne h]; exact hL ν
 
-/-- Site equivalence `Site4D (L ∘ σ) ≃ Site4D L` induced by an axis permutation `σ`. -/
-def permSiteEquiv (L : Fin 4 → ℕ) (σ : Equiv.Perm (Fin 4)) :
-    Site4D (L ∘ σ) ≃ Site4D L :=
-  (Equiv.piCongrLeft' (fun μ : Fin 4 => ZMod (L μ)) σ.symm).symm
-
-private theorem permSiteEquiv_symm_shiftSite {L : Fin 4 → ℕ}
-    (σ : Equiv.Perm (Fin 4)) (z : Site4D L) (i : Fin 4) :
-    shiftSite ((permSiteEquiv L σ).symm z) i =
-      (permSiteEquiv L σ).symm (shiftSite z (σ i)) := by
-  funext j
-  change Function.update (fun k => z (σ k)) i (z (σ i) + 1) j =
-    Function.update z (σ i) (z (σ i) + 1) (σ j)
-  by_cases hji : j = i
-  · subst hji
-    rw [Function.update_self, Function.update_self]
-  · have hσ : σ j ≠ σ i := σ.injective.ne hji
-    rw [Function.update_of_ne hji, Function.update_of_ne hσ]
-
-/-- Exact 4D hypercubic axis-permutation invariance of the periodic Wilson partition function:
-`partitionFunction N (L ∘ σ) β = partitionFunction N L β` for every `σ : Equiv.Perm (Fin 4)`. -/
+/-- Exact 4D hypercubic axis-permutation invariance of the periodic Wilson partition function
+(`partitionFunction N (L ∘ σ) β = partitionFunction N L β`), derived as an immediate corollary of
+`partitionFunction_spacetimePerm` from `LinkReflectionAction.lean` at `σ.symm`. -/
 theorem partitionFunction_comp_perm (N : ℕ) (σ : Equiv.Perm (Fin 4))
     (L : Fin 4 → ℕ) [hL : ∀ μ, NeZero (L μ)] (β : ℝ) :
     partitionFunction N (L ∘ σ) β = partitionFunction N L β := by
-  let e_site : Site4D (L ∘ σ) ≃ Site4D L := permSiteEquiv L σ
-  let e_link : Link4D (L ∘ σ) ≃ Link4D L := e_site.prodCongr σ
-  let e_cfg : GaugeConfig N L ≃ᵐ GaugeConfig N (L ∘ σ) :=
-    (MeasurableEquiv.piCongrLeft (fun _ : Link4D L => SUN N) e_link).symm
-  have hmp : MeasurePreserving e_cfg (configHaar N L) (configHaar N (L ∘ σ)) :=
-    (measurePreserving_piCongrLeft (fun _ : Link4D L => sunHaar N) e_link).symm _
-  let e_plaq : Plaquette4D (L ∘ σ) ≃ Plaquette4D L :=
-    { toFun := fun ⟨⟨y, i, j⟩, hij⟩ =>
-        if h : σ i < σ j then ⟨(e_site y, σ i, σ j), h⟩
-        else ⟨(e_site y, σ j, σ i),
-          lt_of_le_of_ne (not_lt.mp h) (σ.injective.ne (ne_of_lt hij)).symm⟩
-      invFun := fun ⟨⟨z, μ, ν⟩, hμν⟩ =>
-        if h : σ.symm μ < σ.symm ν then ⟨(e_site.symm z, σ.symm μ, σ.symm ν), h⟩
-        else ⟨(e_site.symm z, σ.symm ν, σ.symm μ),
-          lt_of_le_of_ne (not_lt.mp h) (σ.symm.injective.ne (ne_of_lt hμν)).symm⟩
-      left_inv := fun ⟨⟨y, i, j⟩, hij⟩ => by
-        by_cases h : σ i < σ j
-        · simp [h, hij]
-        · have hnot : ¬(j < i) := not_lt.mpr (le_of_lt hij)
-          simp [h, hnot]
-      right_inv := fun ⟨⟨z, μ, ν⟩, hμν⟩ => by
-        by_cases h : σ.symm μ < σ.symm ν
-        · simp [h, hμν]
-        · have hnot : ¬(ν < μ) := not_lt.mpr (le_of_lt hμν)
-          simp [h, hnot] }
-  have hact : ∀ U : GaugeConfig N L, wilsonAction β (e_cfg U) = wilsonAction β U := by
-    intro U
-    unfold wilsonAction
-    congr 1
-    rw [← Equiv.sum_comp e_plaq (fun q : Plaquette4D L =>
-      1 - ((plaquetteHolonomy U q).1.trace.re) / (N : ℝ))]
-    refine Finset.sum_congr rfl fun ⟨⟨y, i, j⟩, hij⟩ _ => ?_
-    let z : Site4D L := e_site y
-    have hy : y = e_site.symm z := (e_site.symm_apply_apply y).symm
-    have happly : ∀ (x : Site4D (L ∘ σ)) (k : Fin 4),
-        e_cfg U (x, k) = U (e_site x, σ k) := fun _ _ => rfl
-    have hsh_i : e_site (shiftSite y i) = shiftSite z (σ i) := by
-      rw [hy, permSiteEquiv_symm_shiftSite, e_site.apply_symm_apply]
-    have hsh_j : e_site (shiftSite y j) = shiftSite z (σ j) := by
-      rw [hy, permSiteEquiv_symm_shiftSite, e_site.apply_symm_apply]
-    by_cases h : σ i < σ j
-    · have he_plaq : e_plaq ⟨(y, i, j), hij⟩ = ⟨(e_site y, σ i, σ j), h⟩ := by
-        simp [e_plaq, h]
-      have hp : plaquetteHolonomy (e_cfg U) ⟨(y, i, j), hij⟩ =
-          plaquetteHolonomy U (e_plaq ⟨(y, i, j), hij⟩) := by
-        rw [he_plaq]
-        unfold plaquetteHolonomy
-        dsimp only [z] at hsh_i hsh_j ⊢
-        rw [happly, happly, happly, happly, hsh_i, hsh_j]
-      rw [hp]
-    · have hji : σ j < σ i :=
-        lt_of_le_of_ne (not_lt.mp h) (σ.injective.ne (ne_of_lt hij)).symm
-      have he_plaq : e_plaq ⟨(y, i, j), hij⟩ = ⟨(e_site y, σ j, σ i), hji⟩ := by
-        simp [e_plaq, h]
-      have hp : plaquetteHolonomy (e_cfg U) ⟨(y, i, j), hij⟩ =
-          (plaquetteHolonomy U (e_plaq ⟨(y, i, j), hij⟩))⁻¹ := by
-        rw [he_plaq]
-        unfold plaquetteHolonomy
-        dsimp only [z] at hsh_i hsh_j ⊢
-        rw [happly, happly, happly, happly, hsh_i, hsh_j]
-        group
-      rw [hp, re_trace_sun_inv]
-  unfold partitionFunction
-  rw [← hmp.integral_comp' (fun W => boltzmannWeight β W)]
-  refine integral_congr_ae (Eventually.of_forall fun U => ?_)
-  dsimp only
-  unfold boltzmannWeight
-  rw [hact U]
+  have hdim : spacetimePermDim σ.symm L = L ∘ σ := by
+    funext μ; simp [spacetimePermDim]
+  exact (partitionFunction_congr hdim β).symm.trans
+    (partitionFunction_spacetimePerm N σ.symm L β).symm
 
 /-! ## Section 2: Nonnegative Eigenvalue Series of `spatialPhysicalWilsonTransfer` -/
 

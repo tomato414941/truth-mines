@@ -285,8 +285,11 @@ infinite-volume arguments remain in their original package.
 [`LinkReflectionGeometry.lean`](LinkReflectionGeometry.lean) contains the
 existing link-plane reflection, crossing links, paired configurations,
 and Haar changes of variables. [`LinkReflectionAction.lean`](LinkReflectionAction.lean)
-splits the Wilson action and expresses the time-like crossing contribution
-in matrix entries. [`LinkReflectionPositivity.lean`](LinkReflectionPositivity.lean)
+splits the Wilson action, expresses the time-like crossing contribution
+in matrix entries, and provides the shared four-dimensional `S₄`
+coordinate-permutation transport (`spacetimePermDim`, `pullSpacetimePerm`,
+`partitionFunction_spacetimePerm`, `wilsonExpectation_pullSpacetimePerm`).
+[`LinkReflectionPositivity.lean`](LinkReflectionPositivity.lean)
 gives the original finite link-reflection positivity at even time extent
 `2*M` with `2 ≤ M` and nonnegative coupling, for continuous gauge-invariant
 observables supported on the link-positive half. The finite shifted-Hankel
@@ -399,7 +402,8 @@ infinite-volume cluster bounds.
 
 [`FourAxisPlaquetteChessboard.lean`](FourAxisPlaquetteChessboard.lean) iterates
 those one-axis site-hyperplane and link-hyperplane chessboard bounds across all
-four Euclidean axes via internal `S₄` coordinate permutations (using
+four Euclidean axes via the shared `S₄` coordinate-permutation transport in
+[`LinkReflectionAction.lean`](LinkReflectionAction.lean) (using
 `re_trace_sun_inv` on reversed plaquettes). For `1 ≤ N`, `0 ≤ β`, and a fixed
 plaquette plane `(μ, ν)` (`μ < ν`) on a periodic torus `L` whose side lengths are
 all even (`∀ α, Even (L α)`) with length at least `4` on the two axes
@@ -476,9 +480,10 @@ Eqs. (22)–(23), and unit `L²` norm of right translates of the fundamental
 character.
 
 [`WilsonPeriodicTransferSpectrum.lean`](WilsonPeriodicTransferSpectrum.lean)
-proves four-dimensional hypercubic axis-permutation invariance of the periodic
-Wilson partition function and combines [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean)
-with the compact positive operator eigenbasis theorem in
+combines [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean) and the
+`S₄` axis-permutation transport `partitionFunction_spacetimePerm` in
+[`LinkReflectionAction.lean`](LinkReflectionAction.lean) with the compact
+positive operator eigenbasis theorem in
 [`CompactPositiveEigenbasis.lean`](../../OperatorTheory/OsterwalderSchrader/CompactPositiveEigenbasis.lean)
 to expand `Z_N(Fin.cons T S; β)` (`T ≥ 1`, `β ≥ 0`) as a convergent series
 `∑' j, (λ j) ^ T` of real nonnegative eigenvalues of
