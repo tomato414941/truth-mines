@@ -80,6 +80,32 @@ abbrev PointsModTorsion (W : WeierstrassCurve K) :=
 abbrev modTorsion (W : WeierstrassCurve K) : W.toAffine.Point →+ PointsModTorsion W :=
   QuotientAddGroup.mk' (AddCommGroup.torsion (W.toAffine.Point))
 
+omit [NumberField K] in
+/-- Integral independence is unchanged by passing to the torsion-free point group.
+A relation downstairs lifts to a torsion point; a positive integer annihilating
+it produces a relation with rescaled coefficients upstairs. -/
+theorem linearIndependent_modTorsion_iff (W : WeierstrassCurve K) {r : ℕ}
+    (P : Fin r → W.toAffine.Point) :
+    LinearIndependent ℤ (modTorsion W ∘ P) ↔ LinearIndependent ℤ P := by
+  simp only [Fintype.linearIndependent_iff, Function.comp_apply]
+  constructor
+  · intro h c hc
+    apply h c
+    have hc' := congrArg (modTorsion W) hc
+    simpa only [map_sum, map_zsmul, map_zero] using hc'
+  · intro h c hc i
+    have hq : modTorsion W (∑ j, c j • P j) = modTorsion W 0 := by
+      simpa only [map_sum, map_zsmul, map_zero] using hc
+    have ht : IsOfFinAddOrder (∑ j, c j • P j) := by
+      have hm := QuotientAddGroup.eq_iff_sub_mem.mp hq
+      exact (AddCommGroup.mem_torsion _).mp (by simpa only [sub_zero] using hm)
+    obtain ⟨n,hn,hkill⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp ht
+    have hc' : ∑ j, ((n : ℤ) * c j) • P j = 0 := by
+      calc
+        _ = (n : ℤ) • ∑ j, c j • P j := by rw [Finset.smul_sum]; simp only [mul_smul]
+        _ = 0 := by simpa only [Nat.cast_smul_eq_nsmul ℤ] using hkill
+    exact (mul_eq_zero.mp (h _ hc' i)).resolve_left (by exact_mod_cast hn.ne')
+
 /-- The height pairing depends only on the first point's class modulo torsion. -/
 theorem numberFieldNeronTatePairing_congr_left (W : WeierstrassCurve K) [W.IsElliptic]
     {P P' : W.toAffine.Point} (h : modTorsion W P = modTorsion W P') (Q : W.toAffine.Point) :
@@ -178,7 +204,7 @@ elliptic points modulo torsion. The coordinate matrix is obtained from the
 subgroup inclusion, not supplied as an extra hypothesis. -/
 theorem numberFieldBsdRegulator_eq_relIndex_sq_of_le (W : WeierstrassCurve K) [W.IsElliptic]
     {r : ℕ} (P Q : Fin r → W.toAffine.Point)
-    (hP : LinearIndependent ℤ (modTorsion W ∘ P)) (hQ : LinearIndependent ℤ (modTorsion W ∘ Q))
+    (hP : LinearIndependent ℤ P) (hQ : LinearIndependent ℤ Q)
     (hle : pointLattice W Q ≤ pointLattice W P) :
     numberFieldBsdRegulator W Q =
       ((pointLattice W Q).relIndex (pointLattice W P) : ℝ)^2 * numberFieldBsdRegulator W P := by
@@ -197,20 +223,22 @@ theorem numberFieldBsdRegulator_eq_relIndex_sq_of_le (W : WeierstrassCurve K) [W
   have hcomp := coordinateMap_comp_matrix W P Q A hQ'
   have hAinj : Function.Injective A.mulVecLin := by
     intro x y hxy
-    apply linearIndependent_iff_injective_fintypeLinearCombination.mp hQ
+    apply linearIndependent_iff_injective_fintypeLinearCombination.mp
+      ((linearIndependent_modTorsion_iff W Q).2 hQ)
     change coordinateMap W Q x = coordinateMap W Q y
     rw [← hcomp]
     exact congrArg (coordinateMap W P) hxy
   have hA : A.det ≠ 0 := fun hzero ↦
     (LinearMap.det_eq_zero_iff_ker_ne_bot.mp ((LinearMap.det_toLin' A).trans hzero))
       (LinearMap.ker_eq_bot.mpr hAinj)
-  exact numberFieldBsdRegulator_eq_relIndex_sq W P Q A hP hA hQ'
+  exact numberFieldBsdRegulator_eq_relIndex_sq W P Q A
+    ((linearIndependent_modTorsion_iff W P).2 hP) hA hQ'
 
 /-- In particular, the regulator of a point lattice does not depend on a choice
 of basis or of lifts of that basis to actual points. -/
 theorem numberFieldBsdRegulator_eq_of_pointLattice_eq (W : WeierstrassCurve K) [W.IsElliptic]
     {r : ℕ} (P Q : Fin r → W.toAffine.Point)
-    (hP : LinearIndependent ℤ (modTorsion W ∘ P)) (hQ : LinearIndependent ℤ (modTorsion W ∘ Q))
+    (hP : LinearIndependent ℤ P) (hQ : LinearIndependent ℤ Q)
     (h : pointLattice W Q = pointLattice W P) :
     numberFieldBsdRegulator W Q = numberFieldBsdRegulator W P := by
   rw [numberFieldBsdRegulator_eq_relIndex_sq_of_le W P Q hP hQ h.le, h,

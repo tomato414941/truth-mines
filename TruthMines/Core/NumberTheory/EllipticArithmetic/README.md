@@ -57,13 +57,14 @@ square-index comparison for two same-rank lattices of points modulo torsion:
 the regulator of the smaller lattice is the actual subgroup index squared
 times the regulator of the larger lattice. The main statement needs only
 independent generating families and the inclusion of their generated
-lattices; it constructs the integer coordinate matrix. Equal lattices
+lattices; it constructs the integer coordinate matrix and uses the same
+independence hypothesis as the height positivity theorem. Equal lattices
 therefore have the same regulator regardless of basis or of the torsion
 representatives chosen. The proof uses the native height pairing and
 Mathlib's determinant-index theorem.
 
 References: [Silverman, *The Arithmetic of Elliptic Curves*, VIII.9](https://www.pdmi.ras.ru/~lowdimma/BSD/Silverman-Arithmetic_of_EC.pdf#page=268)
-and [Connell, *Elliptic Curve Handbook*, Proposition 3.5.2](https://nzdr.ru/data/media/biblio/kolxoz/M/MT/Connell%20I.%20Elliptic%20curve%20handbook%20%28lecture%20notes%2Cweb%20draft%2C%201999%29%28327s%29_MT_.pdf#page=180).
+and [Connell, *Elliptic Curve Handbook*, Proposition 3.5.2(d), p. 327](https://www.math.rug.nl/~top/ian.pdf).
 This does not assert finite generation or the BSD leading-term formula.
 
 ## Agreed boundary for the modular side
