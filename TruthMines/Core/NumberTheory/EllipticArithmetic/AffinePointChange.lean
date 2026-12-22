@@ -320,6 +320,15 @@ theorem variableChangePointFun_add [DecidableEq F] (C : VariableChange F) (W : W
             variableChange_a₃, hu_inv]
           field_simp [hu]; ring
 
+/-- A change of Weierstrass coordinates gives a bijection of nonsingular points
+over any field; the statement does not require decidable equality. -/
+def variableChangeAffinePointEquiv (C : VariableChange F) (W : WeierstrassCurve F) :
+    (C • W).toAffine.Point ≃ W.toAffine.Point where
+  toFun := variableChangePointFun C W
+  invFun := variableChangePointInvFun C W
+  left_inv := variableChangePointFun_left_inv C W
+  right_inv := variableChangePointFun_right_inv C W
+
 /-- Group isomorphism `(C • W).toAffine.Point ≃+ W.toAffine.Point` induced by `C : VariableChange F`. -/
 def variableChangePointEquiv [DecidableEq F] (C : VariableChange F) (W : WeierstrassCurve F) :
     (C • W).toAffine.Point ≃+ W.toAffine.Point where
@@ -352,7 +361,7 @@ def affineCurveEqPointEquiv [DecidableEq F] {W₁ W₂ : WeierstrassCurve.Affine
 
 end FieldVariableChange
 
-/-- Canonical short Weierstrass model `y² = x³ + A x + B` (`A, B ∈ ℤ`) over `ℚ`. -/
+/-- The short Weierstrass equation `y² = x³ + A x + B` over a commutative ring. -/
 def shortWeierstrassCurve {R : Type*} [CommRing R] (A B : R) : WeierstrassCurve R :=
   ⟨0, 0, 0, A, B⟩
 

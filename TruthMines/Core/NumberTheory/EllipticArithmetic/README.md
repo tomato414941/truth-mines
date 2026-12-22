@@ -50,7 +50,9 @@ or assert finiteness of Selmer or Tate–Shafarevich groups.
 additive equivalence on nonsingular Weierstrass points under a change of
 variables, the equality transport for affine equations, and the short model
 constructor. The original multiplicative BSD module re-exports these
-declarations and continues to use them.
+declarations and continues to use them. The minimal local polynomial module
+uses and re-exports the same coordinate proofs and field-only point
+bijection, so its point count requires no extra decidable equality.
 
 ## Néron–Tate heights and regulator lattices
 
