@@ -45,28 +45,35 @@ def HasPoissonHamiltonianMeasurements (hμ : IsEvenTimePeriodicLimit N β μ)
           inner ℂ Ω (wordVector (fun s x => (U s (T.kerᗮ.orthogonalProjectionOnto x):H)) Ω n O t)
         Integrable trace law ∧ (∫ t, trace t ∂law) = ordinaryGapSamples μ f d
 
-set_option maxHeartbeats 800000 in
+private theorem transfer_trace {n : ℕ} (c : (Fin n → ℕ) → ℂ) (G : (Fin n → ℂ) → ℂ)
+    (w : (Fin n → ℝ) → ℂ) (hP : HasProductPoissonTrace G)
+    (hm : ∀ d : Fin n → ℕ,
+      (∫ t : Fin n → ℝ, G (fun i => timePoint 0 (t i)) ∂(Measure.pi fun i =>
+        cauchyMeasure 0 ((d i+1:ℕ):ℝ≥0))) = c d)
+    (hw : ∀ t : Fin n → ℝ, G (fun i => timePoint 0 (t i)) = w t) :
+    ∀ d : Fin n → ℕ, let law := Measure.pi fun i => cauchyMeasure 0 ((d i+1:ℕ):ℝ≥0)
+      Integrable w law ∧ (∫ t, w t ∂law) = c d := by
+  intro d
+  let a := fun i => ((d i+1:ℕ):ℝ≥0)
+  let law := Measure.pi fun i => cauchyMeasure 0 (a i)
+  have e : (fun t : Fin n → ℝ => G (fun i => timePoint 0 (t i))) =ᵐ[law] w := Filter.Eventually.of_forall hw
+  exact ⟨((hP a (fun _ => 0)).1).congr e,(integral_congr_ae e).symm.trans (hm d)⟩
+
+set_option maxHeartbeats 550000 in
 private theorem inverse_measurements (hμ : IsEvenTimePeriodicLimit N β μ) (hβ : 0 ≤ β)
     (U : AddChar ℝ (((measureStep hμ).forward.transfer.kerᗮ) ≃ₗᵢ[ℂ]
       ((measureStep hμ).forward.transfer.kerᗮ)))
     (tr : HasMeasuredHamiltonianTraces hμ U) : HasPoissonHamiltonianMeasurements hμ U := by
-  let H := (measureData hμ).space.PhysicalHilbert
-  let T := (measureStep hμ).forward.transfer
-  let Ω := localQ hμ (vacuumObservable (SUN N))
   intro n f hf hf0
-  obtain ⟨O,hO,⟨G,hG,hGc⟩,htr⟩ := tr n f hf hf0
-  refine ⟨O,hO,?_⟩
-  intro d
-  let a := fun i => ((d i+1:ℕ):ℝ≥0)
-  let law := Measure.pi fun i => cauchyMeasure 0 (a i)
-  let w := fun t : Fin n → ℝ =>
-    inner ℂ Ω (wordVector (fun s x => (U s (T.kerᗮ.orthogonalProjectionOnto x):H)) Ω n O t)
-  have same (t : Fin n → ℝ) : G (fun i => timePoint 0 (t i)) = w t := by
-    simpa only [timePoint,Complex.ofReal_zero,zero_add,w,T,H,Ω] using htr G hG hGc t
-  have hp := (wilson_product_poisson_reconstruction hμ hβ n f hf hf0).2 G hG hGc
-  have he : (fun t : Fin n → ℝ => G (fun i => timePoint 0 (t i))) =ᵐ[law] w :=
-    Filter.Eventually.of_forall same
-  exact ⟨((hp.1 a (fun _ => 0)).1).congr he,(integral_congr_ae he).symm.trans (hp.2 d)⟩
+  refine Exists.elim (tr n f hf hf0) ?_
+  intro O ho
+  refine ⟨O,ho.1,?_⟩
+  refine Exists.elim ho.2.1 ?_
+  intro G hg
+  have hp := (wilson_product_poisson_reconstruction hμ hβ n f hf hf0).2 G hg.1 hg.2
+  apply transfer_trace (ordinaryGapSamples μ f) G _ hp.1 hp.2
+  intro t
+  simpa only [timePoint,Complex.ofReal_zero,zero_add] using ho.2.2 G hg.1 hg.2 t
 
 /-- The unique logarithmic Hamiltonian and its unique Stone group reproduce the raw
 positive-gap Wilson expectations, not just the boundary of an interpolant. -/
@@ -80,10 +87,16 @@ theorem wilson_measurements_from_stone_group (hμ : IsEvenTimePeriodicLimit N β
   let T := (measureStep hμ).forward.transfer
   let hT := wilson_transfer_positive hμ hβ
   let hn := (measureStep hμ).forward.norm_transfer_le_one
-  obtain ⟨A,⟨hA,U,⟨hU,htr⟩,hu⟩,_⟩ := wilson_wick_hamiltonian_boundary hμ hβ
+  refine Exists.elim (wilson_wick_hamiltonian_boundary hμ hβ) ?_
+  intro A a
+  have hA := a.1.1
+  refine Exists.elim a.1.2 ?_
+  intro U u
+  have hU := u.1.1
+  have htr := u.1.2
   refine ⟨A,⟨hA,U,⟨hU,htr,inverse_measurements hμ hβ U htr⟩,?_⟩,?_⟩
   · intro V hv
-    exact hu V ⟨hv.1,hv.2.1⟩
+    exact u.2 V ⟨hv.1,hv.2.1⟩
   · intro A' hv
     exact (global_log_hamiltonian T hT hn).2.unique hv.1 hA
 

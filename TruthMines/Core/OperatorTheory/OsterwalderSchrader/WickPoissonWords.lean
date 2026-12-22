@@ -48,7 +48,8 @@ private theorem word_on_boundary_continuous (x : H) (n : ℕ) (O : Fin n → H �
   have h := (vector_word_continuous _ (global_supported_evolution T hT hn) x n O).comp_continuous hc hz
   exact h.congr fun u => (word_reparam (evolution T hT hn) (timePoint 0) x n O u).symm
 
-private theorem word_on_boundary_integrable (x : H) (n : ℕ) (O : Fin n → H →L[ℂ] H)
+/-- The true vector-valued boundary word is integrable against every finite Borel law. -/
+theorem word_on_boundary_integrable (x : H) (n : ℕ) (O : Fin n → H →L[ℂ] H)
     (μ : Measure (Fin n → ℝ)) [IsFiniteMeasure μ] :
     Integrable (wordVector (fun u : ℝ => evolution T hT hn (timePoint 0 u)) x n O) μ := by
   apply Integrable.of_bound (word_on_boundary_continuous T hT hn x n O).aestronglyMeasurable ((∏ i, ‖O i‖)*‖x‖)
@@ -58,7 +59,7 @@ private theorem word_on_boundary_integrable (x : H) (n : ℕ) (O : Fin n → H �
 
 /-- The entire closed complex-time tube is an explicit product Poisson integral of the
 real-time ordered vectors on the same Hilbert space, for arbitrary noncommuting fields. -/
-theorem ordered_poisson (x : H) (n : ℕ) (O : Fin n → H →L[ℂ] H)
+private theorem ordered_poisson_integral (x : H) (n : ℕ) (O : Fin n → H →L[ℂ] H)
     (a : Fin n → ℝ≥0) (t : Fin n → ℝ) :
     (∫ u : Fin n → ℝ, wordVector (fun r : ℝ => evolution T hT hn (timePoint 0 r)) x n O u
       ∂(Measure.pi fun i => cauchyMeasure (t i) (a i))) =
@@ -85,6 +86,17 @@ theorem ordered_poisson (x : H) (n : ℕ) (O : Fin n → H →L[ℂ] H)
         simpa only [wordVector,Fin.cons_zero,Fin.cons_succ,g,tail,μ] using hinner s
       _ = _ := (strong_poisson T hT hn (a 0) (t 0) (O 0 v)).2
 
+/-- Integrability and the product-Poisson identity for ordered vectors on the original
+Hilbert space, even when insertions do not preserve the transfer support. -/
+theorem ordered_poisson (x : H) (n : ℕ) (O : Fin n → H →L[ℂ] H)
+    (a : Fin n → ℝ≥0) (t : Fin n → ℝ) :
+    Integrable (wordVector (fun r : ℝ => evolution T hT hn (timePoint 0 r)) x n O)
+      (Measure.pi fun i => cauchyMeasure (t i) (a i)) ∧
+    (∫ u : Fin n → ℝ, wordVector (fun r : ℝ => evolution T hT hn (timePoint 0 r)) x n O u
+      ∂(Measure.pi fun i => cauchyMeasure (t i) (a i))) =
+    wordVector (fun z : ℂ => evolution T hT hn z) x n O (fun i => timePoint (a i) (t i)) :=
+  ⟨word_on_boundary_integrable T hT hn x n O _,ordered_poisson_integral T hT hn x n O a t⟩
+
 theorem scalar_poisson (x y : H) (n : ℕ) (O : Fin n → H →L[ℂ] H)
     (a : Fin n → ℝ≥0) (t : Fin n → ℝ) :
     Integrable (fun u : Fin n → ℝ => inner ℂ y (wordVector (fun r : ℝ => evolution T hT hn (timePoint 0 r)) x n O u))
@@ -94,7 +106,7 @@ theorem scalar_poisson (x y : H) (n : ℕ) (O : Fin n → H →L[ℂ] H)
     inner ℂ y (wordVector (fun z : ℂ => evolution T hT hn z) x n O (fun i => timePoint (a i) (t i))) :=
   ⟨(innerSL ℂ y).integrable_comp (word_on_boundary_integrable T hT hn x n O _),
     ((innerSL ℂ y).integral_comp_comm (word_on_boundary_integrable T hT hn x n O _)).trans
-      (congrArg (inner ℂ y) (ordered_poisson T hT hn x n O a t))⟩
+      (congrArg (inner ℂ y) (ordered_poisson T hT hn x n O a t).2)⟩
 
 /-- The actual independent Cauchy probability kernels used to recover every closed-tube
 value from its real-time data, including zero width as a Dirac measure. -/

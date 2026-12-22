@@ -40,7 +40,7 @@ theorem wilson_product_poisson_reconstruction {N : ℕ} {β : ℝ}
   let hT := wilson_transfer_positive hμ hβ
   let hn := (measureStep hμ).forward.norm_transfer_le_one
   let Ω := localQ hμ (vacuumObservable (SUN N))
-  obtain ⟨O,hex,hword⟩ := measured_wick_words hμ hβ n f hf hf0
+  obtain ⟨O,_hact,hex,hword⟩ := measured_wick_words hμ hβ n f hf hf0
   refine ⟨hex,?_⟩
   intro G hG hGc
   have values := hword G hG hGc

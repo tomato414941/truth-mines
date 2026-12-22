@@ -50,6 +50,8 @@ theorem measured_wick_words {N : ℕ} {β : ℝ}
     let Ω := localQ hμ (vacuumObservable (SUN N))
     let c := ordinaryGapSamples μ f
     ∃ O : Fin n → (measureData hμ).space.PhysicalHilbert →L[ℂ] (measureData hμ).space.PhysicalHilbert,
+      (∀ i (v : futureObservables (SUN N)), ∃ w : futureObservables (SUN N),
+        w.val = f i * v.val ∧ O i (localQ hμ v) = localQ hμ w) ∧
       (∃ F, IsInterpolation c F ∧ ContinuousOn F (tube closedHalf n)) ∧
       ∀ G, IsInterpolation c G → ContinuousOn G (tube closedHalf n) → ∀ z ∈ tube closedHalf n,
         G z = inner ℂ Ω (wordVector (fun r => evolution T hT hn r) Ω n O z) := by
@@ -64,7 +66,7 @@ theorem measured_wick_words {N : ℕ} {β : ℝ}
   let F := fun z => inner ℂ Ω (wordVector (fun r => B r) Ω n O z)
   have hF : IsInterpolation c F := hO.2.1
   have hFc : ContinuousOn F (tube closedHalf n) := hO.2.2.1
-  refine ⟨O,⟨F,hF,hFc⟩,?_⟩
+  refine ⟨O,hO.1,⟨F,hF,hFc⟩,?_⟩
   intro G hG hGc z hz
   exact (closed_trace_unique hG hF hGc hFc hz).trans
     (congrArg (inner ℂ Ω) (supported_word T hT hn B hB.1 hB.2.1 Ω n O z hz))
