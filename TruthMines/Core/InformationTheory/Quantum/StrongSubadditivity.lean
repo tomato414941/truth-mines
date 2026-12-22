@@ -21,7 +21,7 @@ marginal is the same convex mixture with its own uniform state. The scalar funct
 The second inequality follows by purifying the state, applying the first inequality to three
 of the four subsystems, and using equality of complementary pure-state marginal entropies.
 Both inequalities also hold for unnormalized positive semidefinite matrices: normalization
-changes each trace entropy by the same affine correction.
+scales all four entropies by the same positive factor and adds a common term that cancels.
 
 Reference: E. H. Lieb and M. B. Ruskai, *Proof of the strong subadditivity of quantum-mechanical
 entropy*, J. Math. Phys. **14** (1973), 1938–1941, Theorem 2(i)–(ii).
@@ -304,7 +304,9 @@ private theorem entropy_trace_using_mathlib [DecidableEq ι] (ρ : DensityMatrix
   rw [← hprod, trace_realCfc_spectrum ρ.isHermitian, ρ.vonNeumannEntropy_eq_sum_negMulLog]
   simp [Real.negMulLog_def]
 
-private theorem entropy_reindex [DecidableEq ι] [DecidableEq κ] (ρ : DensityMatrix ι) (e : κ ≃ ι) :
+/-- Changing the index labels of a density matrix preserves its von Neumann entropy. -/
+theorem DensityMatrix.vonNeumannEntropy_reindex [DecidableEq ι] [DecidableEq κ]
+    (ρ : DensityMatrix ι) (e : κ ≃ ι) :
     (ρ.reindex e).vonNeumannEntropy = ρ.vonNeumannEntropy := by
   rw [DensityMatrix.vonNeumannEntropy_eq_roots_sum, DensityMatrix.vonNeumannEntropy_eq_roots_sum]
   have h : (ρ.reindex e).mat.charpoly = ρ.mat.charpoly :=
@@ -447,7 +449,7 @@ private theorem weakTripartiteEntropy_from_SSA_and_pureAncilla [DecidableEq A] [
   have h := hSSA τ
   change τ.vonNeumannEntropy + τ.marginalLeft.marginalRight.vonNeumannEntropy ≤
     τ.marginalLeft.vonNeumannEntropy + ad.vonNeumannEntropy at h
-  rw [hSW, hC, hA, hBA, entropy_reindex, hAD, hSV, hBC] at h
+  rw [hSW, hC, hA, hBA, DensityMatrix.vonNeumannEntropy_reindex, hAD, hSV, hBC] at h
   exact (add_comm _ _).ge.trans h
 
 /-- **Lieb–Ruskai weak monotonicity** (1973, Theorem 2(ii)).
@@ -510,7 +512,8 @@ private theorem normalized_positiveMatrix (M : Matrix ι ι ℂ) (hM : M.PosSemi
   change M = M.trace.re • ((M.trace.re)⁻¹ • M)
   rw [smul_smul, mul_inv_cancel₀ hr.ne', one_smul]
 
-private theorem spectralEntropy_density (ρ : DensityMatrix ι) :
+/-- Matrix trace entropy agrees with the existing state entropy on trace-one matrices. -/
+theorem DensityMatrix.matrixVonNeumannTraceEntropy_mat (ρ : DensityMatrix ι) :
     matrixVonNeumannTraceEntropy ρ.mat = ρ.vonNeumannEntropy := by
   rw [matrixVonNeumannTraceEntropy, trace_realCfc_spectrum ρ.isHermitian,
     ρ.vonNeumannEntropy_eq_sum_negMulLog]
@@ -518,12 +521,14 @@ private theorem spectralEntropy_density (ρ : DensityMatrix ι) :
 private theorem spectralEntropy_scaled_density (ρ : DensityMatrix ι)
     {r : ℝ} (hr : 0 < r) :
     matrixVonNeumannTraceEntropy (r • ρ.mat) = r * ρ.vonNeumannEntropy - r * Real.log r := by
-  rw [spectralEntropy_smul _ ρ.isHermitian hr, spectralEntropy_density,
+  rw [spectralEntropy_smul _ ρ.isHermitian hr, ρ.matrixVonNeumannTraceEntropy_mat,
     ρ.trace_one, Complex.one_re, mul_one]
 
 /-- **Lieb–Ruskai inequalities for arbitrary positive semidefinite matrices** (1973,
 Theorem 2(i)–(ii), finite-dimensional version). There is no trace-one assumption.
-Normalizing by the common marginal trace only adds the same correction to every entropy. -/
+For a density matrix `ρ` and `r > 0`, trace entropy satisfies `S(rρ) = r S(ρ) - r log r`.
+The common additive terms cancel and the positive factor `r` preserves both inequalities.
+A separate zero-matrix case also covers empty register types. -/
 theorem matrixVonNeumannTraceEntropy_liebRuskai
     [DecidableEq A] [DecidableEq B] [DecidableEq C]
     (M : Matrix ((A × B) × C) ((A × B) × C) ℂ) (hM : M.PosSemidef) :
