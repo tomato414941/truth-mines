@@ -201,8 +201,11 @@ arbitrary `N`. It proves cyclic `ℤ_N` center character sum vanishing for
 orthogonality `∫ g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` (Creutz,
 *J. Math. Phys.* 19, 1978, Eq. (6)), complex linear trace vanishing for `N ≥ 2`,
 single-link trace sewing and splitting (Eqs. (8)–(9)), and unit `L²` norm of
-the fundamental character. It covers only the fundamental representation rather
-than general irreducible representations or Peter–Weyl completeness.
+the fundamental character. Unlike [`CompactGraphFourier.lean`](CompactGraphFourier.lean),
+which assumes `[Representation.IsIrreducible]` for general representations,
+this module establishes concrete `SU(N)` fundamental matrix orthogonality and
+traceless adjoint annihilation directly on `SUN N` without `RepresentationTheory`
+imports.
 
 [`WilsonPeriodicTransferSpectrum.lean`](WilsonPeriodicTransferSpectrum.lean)
 proves four-dimensional hypercubic axis-permutation invariance of the periodic
