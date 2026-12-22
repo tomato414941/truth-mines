@@ -7,7 +7,12 @@ import TruthMines.BlackHoleUniqueness.WeylErnstPullback
 /-!
 # Vanishing of the intrinsic Ricci tensor in a Weyl–Papapetrou vacuum chart
 
-The existing Ernst/quadrature theorem gives zero coordinate components. The intrinsic trace identity on the same chart and basis extensionality imply that the whole bilinear Ricci tensor vanishes. Only local agreement with the ansatz is required.
+The existing Ernst/quadrature theorem gives zero coordinate components. The
+intrinsic trace identity and the chart tangent basis then show that the full
+bilinear Ricci tensor vanishes. The metric need agree with the ansatz only
+on a neighborhood. The inherited `IsWeylPapapetrouTripleOn` assumes smoothness
+and nonvanishing on its stated domain, but requires the three potentials to
+depend only on coordinates 1 and 2 throughout `Vec4`.
 -/
 
 @[expose] public noncomputable section
@@ -23,7 +28,9 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace Vec4 M] [IsManifold I₄
 
 /-- The five actual Weyl–Papapetrou residual conditions at a point imply
 vanishing of the entire bilinear geometric Ricci tensor. Equality with the
-ansatz is local to a neighborhood, not imposed outside the chart. -/
+ansatz is local to a neighborhood, not imposed outside the chart. As in the
+existing coordinate theorem, the potentials themselves are globally independent
+of coordinates 0 and 3, not merely independent inside that neighborhood. -/
 theorem ricciTensor4_weylPapapetrou_zero (g : PseudoRiemannianMetric I₄ M)
     (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)) (hg : g.Compatible D) (ht : D.torsion = 0)
     (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M)
