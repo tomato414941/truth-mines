@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.LinearAlgebra.QuadraticForm.Basic
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+import Mathlib.Algebra.CharP.Invertible
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Analysis.Real.Sqrt
@@ -94,7 +96,6 @@ theorem normalized_timelike_of_spacelike_frame (B : LinearMap.BilinForm ℝ V) (
 
 
 open Module
-variable {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
 
 /-- An actual semi-orthogonal basis beginning with the specified timelike observer.
 It is obtained from the orthogonal basis of the positive subspace in Mathlib. -/

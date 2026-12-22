@@ -2,6 +2,7 @@ module
 
 public import TruthMines.BlackHoleUniqueness.ManifoldCurvature
 import TruthMines.BlackHoleUniqueness.WeylErnstPullback
+import Mathlib.LinearAlgebra.Matrix.BilinearForm
 
 /-!
 # Vacuum as the vanishing of the intrinsic Ricci tensor in a chart germ
@@ -40,7 +41,8 @@ theorem ricci_zero_iff_coordinate_germ (g : PseudoRiemannianMetric I₄ M)
     apply ContinuousLinearMap.toBilinForm_injective
     apply (LinearMap.BilinForm.toMatrix b).injective
     ext i j
-    exact (comp i j).trans (hR i j)
+    simpa only [LinearMap.BilinForm.toMatrix_apply, ContinuousLinearMap.toBilinForm_apply,
+      ContinuousLinearMap.zero_apply] using (comp i j).trans (hR i j)
 
 
 end TruthMines.BlackHoleUniqueness.ManifoldCurvature
