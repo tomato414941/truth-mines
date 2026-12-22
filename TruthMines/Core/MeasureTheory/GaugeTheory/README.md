@@ -470,6 +470,10 @@ is `I_{m+1}(β)/I₁(β)` for `β > 0`. It is positive, strictly decreasing in
 `m`, and strictly increasing in positive `β` for `m > 0`; spin zero is
 identically 1. At `β = 0`, the actual normalized Haar coefficient is 1 for
 spin zero and 0 otherwise; no use is made of the quotient `0/0`.
+The character-angle identity and the conventions `χ₀ = 1` and
+`χ₁ = Re Tr` are public. This package proves the Haar coefficient
+formulas, not an identification with an abstract representation-trace API
+or convergence of the full character expansion.
 
 The brackets start at `[0,1]` for each adjacent ratio `I_{n+1}/I_n`.
 One substitution `t ↦ x/(2(n+1)+xt)` exchanges the endpoints;
@@ -478,11 +482,16 @@ the error bound by `(x/(2(n+1)))²` at that order. Product enclosure
 errors add because every factor is in `[0,1]`. At depth ten and
 `0 ≤ x ≤ 4`, the spin-`m/2` bracket width at a point is at most
 `m · 16/24312605625`, with no floating-point error assumption.
+For an uncertain coupling in `[x,y] ⊆ [0,4]`, the total interval width
+is at most `m · ((y-x)/4 + 32/24312605625)`; the variation term is
+different from, and in addition to, the two endpoint evaluation errors.
 The [exact arithmetic examples](SU2WilsonBessel/Examples.lean) give,
 at `β = 2.4`, the bounds `[0.4935127840,0.4935127841]`,
 `[0.1774786932,0.1774786933]`, and `[0.0114251897,0.0114251898]`
-for spins `1/2, 1, 2` respectively, and an enclosure when the input coupling
-is only known to lie in `[2.399,2.401]`.
+for spins `1/2, 1, 2` respectively. Other regressions cover an input range
+including zero, uncertain input `[2.399,2.401]`, and spin six at depth eighteen
+with a width of `10^-22` at `β = 2.4`. The closed rational comparisons
+are checked by kernel reduction.
 
 References: Billò–Caselle–D’Adda–Panzeri,
 [Eqs. (12), (14), (19)](https://arxiv.org/abs/hep-lat/9601020);

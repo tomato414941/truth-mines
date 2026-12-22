@@ -49,11 +49,27 @@ in the Wilson expansion. This definition also works at zero coupling. -/
 def wilsonNormalizedCoeff (m : ℕ) (β : ℝ) : ℝ :=
   wilsonCharacterCoeff m β / (((m+1 : ℕ) : ℝ) * wilsonCharacterCoeff 0 β)
 
-private theorem spinCharacter_angle (m : ℕ) (θ : ℝ) :
+theorem spinCharacter_angle (m : ℕ) (θ : ℝ) :
     (Polynomial.Chebyshev.U ℝ (m : ℤ)).eval (Real.cos θ) * Real.sin θ =
       Real.sin (((m+1 : ℕ) : ℝ)*θ) := by
   simpa only [Int.cast_natCast, Int.cast_add, Int.cast_one, Nat.cast_add, Nat.cast_one] using
     Polynomial.Chebyshev.U_real_cos θ (m : ℤ)
+
+
+@[simp] theorem spinCharacter_zero (U : SUN 2) : spinCharacter 0 U = 1 := by
+  simp [spinCharacter]
+
+@[simp] theorem spinCharacter_one (U : SUN 2) : spinCharacter 1 U = U.1.trace.re := by
+  simp [spinCharacter, halfTrace]
+  ring
+
+/-- The character as a function of the conjugacy angle, including the
+endpoints in this denominator-free form. -/
+theorem spinCharacter_mul_sin_of_halfTrace_eq_cos (m : ℕ) (U : SUN 2) {θ : ℝ}
+    (hθ : halfTrace U = Real.cos θ) :
+    spinCharacter m U * Real.sin θ = Real.sin (((m+1 : ℕ) : ℝ)*θ) := by
+  rw [spinCharacter, hθ]
+  exact spinCharacter_angle m θ
 
 theorem wilsonCharacterCoeff_eq_besselDifference (m : ℕ) (β : ℝ) :
     wilsonCharacterCoeff m β =
@@ -137,6 +153,12 @@ theorem wilsonNormalizedCoeff_eq_normalizedRatio (m : ℕ) {β : ℝ} (hβ : 0 �
     have he := (Real.exp_pos (-β)).ne'
     norm_num
     field_simp [hm, hI, he, hb.ne']
+
+
+/-- All positive-spin coefficients vanish at zero coupling. -/
+theorem wilsonNormalizedCoeff_beta_zero {m : ℕ} (hm : m ≠ 0) :
+    wilsonNormalizedCoeff m 0 = 0 :=
+  (wilsonNormalizedCoeff_eq_normalizedRatio m le_rfl).trans (normalizedRatio_beta_zero hm)
 
 theorem wilsonNormalizedCoeff_eq_besselRatio (m : ℕ) {β : ℝ} (hβ : 0 < β) :
     wilsonNormalizedCoeff m β = modifiedBesselI (m+1) β / modifiedBesselI 1 β :=

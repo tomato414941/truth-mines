@@ -423,4 +423,77 @@ theorem normalizedRatio_monoOn_nonneg (m : ℕ) :
   · exact (normalizedRatio_strictMono m (Nat.pos_of_ne_zero hm) hpos
       (hpos.trans hlt) hlt).le
 
+
+theorem adjacentRatio_monoOn_nonneg (n : ℕ) :
+    MonotoneOn (adjacentRatio n) (Ici (0 : ℝ)) := by
+  intro x hx y hy hxy
+  obtain rfl | hlt := hxy.eq_or_lt
+  · rfl
+  rcases (show 0 ≤ x from hx).eq_or_lt with h | hpos
+  · rw [← h, adjacentRatio_beta_zero]
+    exact adjacentRatio_nonneg n hy
+  · exact (adjacentRatio_strictMono n hpos (hpos.trans hlt) hlt).le
+
+/-- Increasing the coupling by `δ` changes the adjacent ratio by at most
+`δ / (2(n+1))`. This follows from monotonicity of the next denominator. -/
+theorem adjacentRatio_increment_le (n : ℕ) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
+    adjacentRatio n y - adjacentRatio n x ≤ (y-x) / (2 * ((n+1 : ℕ) : ℝ)) := by
+  let a : ℝ := 2 * ((n+1 : ℕ) : ℝ)
+  let dx := a + x * adjacentRatio (n+1) x
+  let dy := a + y * adjacentRatio (n+1) y
+  have ha : 0 < a := by dsimp [a]; positivity
+  have hy := hx.trans hxy
+  have hxn := adjacentRatio_nonneg (n+1) hx
+  have hyn := adjacentRatio_nonneg (n+1) hy
+  have hdx : 0 < dx := ha.trans_le (le_add_of_nonneg_right (mul_nonneg hx hxn))
+  have hdy : a ≤ dy := le_add_of_nonneg_right (mul_nonneg hy hyn)
+  have hdxy : dx ≤ dy := add_le_add (le_refl _)
+    (mul_le_mul hxy (adjacentRatio_monoOn_nonneg (n+1) hx hy hxy) hxn hy)
+  rw [adjacentRatio_eq_cf n (β := y), adjacentRatio_eq_cf n (β := x)]
+  change y/dy - x/dx ≤ (y-x)/a
+  calc
+    _ ≤ y/dy - x/dy := sub_le_sub_left (div_le_div_of_nonneg_left hx hdx hdxy) _
+    _ = (y-x)/dy := (sub_div _ _ _).symm
+    _ ≤ _ := div_le_div_of_nonneg_left (sub_nonneg.mpr hxy) ha hdy
+
+theorem normalizedRatio_nonneg (m : ℕ) {x : ℝ} (hx : 0 ≤ x) :
+    0 ≤ normalizedRatio m x :=
+  Finset.prod_nonneg fun k _ => adjacentRatio_nonneg (k+1) hx
+
+theorem normalizedRatio_le_one (m : ℕ) {x : ℝ} (hx : 0 ≤ x) :
+    normalizedRatio m x ≤ 1 := by
+  induction m with
+  | zero => simp
+  | succ m ih =>
+      rw [show normalizedRatio (m+1) x = normalizedRatio m x * adjacentRatio (m+1) x
+        from Finset.prod_range_succ _ _]
+      exact (mul_le_of_le_one_right (normalizedRatio_nonneg m hx) (adjacentRatio_lt_one _ _).le).trans ih
+
+/-- The variation of the normalized coefficient when the input coupling
+is not exact. Unlike the depth error, this term need not vanish with depth. -/
+theorem normalizedRatio_increment_le (m : ℕ) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
+    normalizedRatio m y - normalizedRatio m x ≤ (m : ℝ) * (y-x) / 4 := by
+  have hy := hx.trans hxy
+  induction m with
+  | zero => simp
+  | succ m ih =>
+      rw [show normalizedRatio (m+1) y = normalizedRatio m y * adjacentRatio (m+1) y
+        from Finset.prod_range_succ _ _,
+        show normalizedRatio (m+1) x = normalizedRatio m x * adjacentRatio (m+1) x
+        from Finset.prod_range_succ _ _]
+      have hΔ := sub_nonneg.mpr (normalizedRatio_monoOn_nonneg m hx hy hxy)
+      have hδ := sub_nonneg.mpr (adjacentRatio_monoOn_nonneg (m+1) hx hy hxy)
+      have h4 : (4 : ℝ) ≤ 2 * (((m+1)+1 : ℕ) : ℝ) := by push_cast; linarith [Nat.cast_nonneg (α := ℝ) m]
+      have hb := (adjacentRatio_increment_le (m+1) hx hxy).trans
+        (div_le_div_of_nonneg_left (sub_nonneg.mpr hxy) (by norm_num) h4)
+      calc
+        _ = (normalizedRatio m y - normalizedRatio m x) * adjacentRatio (m+1) x +
+            normalizedRatio m y * (adjacentRatio (m+1) y - adjacentRatio (m+1) x) := by ring
+        _ ≤ (normalizedRatio m y - normalizedRatio m x) +
+            (adjacentRatio (m+1) y - adjacentRatio (m+1) x) := add_le_add
+          (mul_le_of_le_one_right hΔ (adjacentRatio_lt_one _ _).le)
+          (mul_le_of_le_one_left hδ (normalizedRatio_le_one m hy))
+        _ ≤ (m : ℝ) * (y-x) / 4 + (y-x) / 4 := add_le_add ih hb
+        _ = _ := by push_cast; ring
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel

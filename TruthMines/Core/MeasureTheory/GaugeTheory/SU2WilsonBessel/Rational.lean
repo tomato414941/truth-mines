@@ -230,4 +230,49 @@ theorem normalizedRationalBounds_midcoupling_width {x : ℚ} (hx : 0 ≤ x) (hx4
       Finset.sum_le_sum fun k _ => (adjacentWidthBound_mono hxR hx4R (by omega) 10).trans_eq hunit
     _ = _ := by simp [nsmul_eq_mul]
 
+
+/-- Total width for an uncertain coupling: the point enclosure errors at the
+two endpoints plus the explicit input-variation term `m * (y-x) / 4`. -/
+theorem normalizedRationalInterval_width {x y : ℚ} (hx : 0 ≤ x) (hxy : x ≤ y) (d m : ℕ) :
+    (((normalizedRationalBounds y d m).2 : ℚ) : ℝ) -
+        (((normalizedRationalBounds x d m).1 : ℚ) : ℝ) ≤
+      (∑ k ∈ Finset.range m, adjacentWidthBound (x : ℝ) (k+1) d) +
+      (∑ k ∈ Finset.range m, adjacentWidthBound (y : ℝ) (k+1) d) +
+      (m : ℝ) * ((y : ℝ)-(x : ℝ)) / 4 := by
+  have hy := hx.trans hxy
+  have hxR : (0 : ℝ) ≤ x := by exact_mod_cast hx
+  have hxyR : (x : ℝ) ≤ (y : ℝ) := by exact_mod_cast hxy
+  have hRx := normalizedRatio_mem_rationalBounds hx d m
+  have hRy := normalizedRatio_mem_rationalBounds hy d m
+  have hxW := normalizedRationalBounds_width hx d m
+  have hyW := normalizedRationalBounds_width hy d m
+  have hvar := normalizedRatio_increment_le m hxR hxyR
+  have ex : normalizedRatio m (x : ℝ) - ((normalizedRationalBounds x d m).1 : ℝ) ≤
+      ∑ k ∈ Finset.range m, adjacentWidthBound (x : ℝ) (k+1) d :=
+    (sub_le_sub_right hRx.2 _).trans hxW
+  have ey : ((normalizedRationalBounds y d m).2 : ℝ) - normalizedRatio m (y : ℝ) ≤
+      ∑ k ∈ Finset.range m, adjacentWidthBound (y : ℝ) (k+1) d :=
+    (sub_le_sub_left hRy.1 _).trans hyW
+  linarith only [ex, ey, hvar]
+
+
+/-- At depth ten in [0,4], the total width consists of two explicit point
+error bounds plus the input-variation term. -/
+theorem normalizedRationalInterval_midcoupling_width {x y : ℚ}
+    (hx : 0 ≤ x) (hxy : x ≤ y) (hy4 : y ≤ 4) (m : ℕ) :
+    ((normalizedRationalBounds y 10 m).2 : ℝ) -
+      ((normalizedRationalBounds x 10 m).1 : ℝ) ≤
+      (m : ℝ) * (((y : ℝ)-(x : ℝ)) / 4 + 32 / 24312605625) := by
+  have hy := hx.trans hxy
+  have hxR : (0 : ℝ) ≤ x := by exact_mod_cast hx
+  have hxyR : (x : ℝ) ≤ (y : ℝ) := by exact_mod_cast hxy
+  have hRx := normalizedRatio_mem_rationalBounds hx 10 m
+  have hRy := normalizedRatio_mem_rationalBounds hy 10 m
+  have ex := (sub_le_sub_right hRx.2 _).trans
+    (normalizedRationalBounds_midcoupling_width hx (hxy.trans hy4) m)
+  have ey := (sub_le_sub_left hRy.1 _).trans
+    (normalizedRationalBounds_midcoupling_width hy hy4 m)
+  have hvar := normalizedRatio_increment_le m hxR hxyR
+  linarith only [ex, ey, hvar]
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel

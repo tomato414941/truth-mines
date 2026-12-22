@@ -27,18 +27,9 @@ local notation "E₃" => EuclideanSpace ℝ (Fin 3)
 def halfTrace (U : SUN 2) : ℝ := U.1.trace.re / 2
 
 theorem continuous_halfTrace : Continuous halfTrace := by
-  have hsum : (fun U : SUN 2 => U.1.trace.re) =
-      fun U => ∑ i : Fin 2, (U.1 i i).re := by
-    funext U
-    change Complex.reAddGroupHom (∑ i : Fin 2, U.1 i i) = _
-    exact map_sum Complex.reAddGroupHom _ _
   unfold halfTrace
-  apply Continuous.div_const _ 2
-  change Continuous (fun U : SUN 2 => U.1.trace.re)
-  rw [hsum]
-  refine continuous_finsetSum _ fun i _ => ?_
-  exact Complex.continuous_re.comp ((continuous_apply i).comp
-    ((continuous_apply i).comp continuous_subtype_val))
+  exact (Complex.continuous_re.comp
+    (continuous_subtype_val.matrix_trace : Continuous (fun U : SUN 2 => U.1.trace))).div_const _
 
 private theorem radial_ball_integral (f : ℝ → ℝ) :
     (∫ u in Metric.ball (0 : E₃) 1, f ‖u‖ ∂volume) =
