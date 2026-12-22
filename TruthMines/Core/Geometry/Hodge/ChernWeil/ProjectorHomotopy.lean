@@ -236,3 +236,134 @@ public theorem projectorChernClass_zero (h : wedge (0 : Matrix ι ι (SmoothForm
 
 end
 end TruthMines.Core.Geometry.Hodge.SmoothFormMatrix
+
+namespace TruthMines.Core.Geometry.Hodge.SmoothFormMatrix
+
+open scoped DirectSum ContDiff Manifold Polynomial
+open Matrix Polynomial
+noncomputable section
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [TopologicalSpace M] [ChartedSpace E M] [FiniteDimensional ℝ E]
+
+private def degreeZeroSubring : Subring (SmoothExteriorRing E M) where
+  carrier := Set.range (DirectSum.of (SmoothForm E M) 0)
+  zero_mem' := ⟨0, map_zero _⟩
+  one_mem' := ⟨constantZeroForm 1, by rw [← smoothExteriorConstants_apply, map_one]⟩
+  add_mem' := by
+    rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
+    exact ⟨a + b, map_add _ _ _⟩
+  mul_mem' := by
+    rintro _ _ ⟨a, rfl⟩ ⟨b, rfl⟩
+    exact ⟨a.wedge b, (smoothExterior_of_mul a b).symm⟩
+  neg_mem' := by
+    rintro _ ⟨a, rfl⟩
+    exact ⟨-a, (DirectSum.of (SmoothForm E M) 0).map_neg a⟩
+
+private local instance degreeZeroCommRing : CommRing ↥(degreeZeroSubring (E := E) (M := M)) where
+  __ := Subring.toRing (degreeZeroSubring (E := E) (M := M))
+  mul_comm x y := by
+    obtain ⟨a, ha⟩ := x.property
+    apply Subtype.ext
+    change x.val * y.val = y.val * x.val
+    rw [← ha]
+    exact (zeroForm_commute a y.val).eq
+
+private def degreeZeroIncl : ↥(degreeZeroSubring (E := E) (M := M)) →+* SmoothExteriorRing E M :=
+  (degreeZeroSubring (E := E) (M := M)).subtype
+
+local notation "zIncl" => degreeZeroIncl (E := E) (M := M)
+
+private def toDegreeZero (a : SmoothForm E M 0) : ↥(degreeZeroSubring (E := E) (M := M)) :=
+  ⟨DirectSum.of (SmoothForm E M) 0 a, ⟨a, rfl⟩⟩
+
+private theorem map_toDegreeZero_subtype {ι κ : Type*} (A : Matrix ι κ (SmoothForm E M 0)) :
+    (A.map (toDegreeZero (E := E) (M := M))).map zIncl = ofHomogeneous A := by
+  ext1 i j
+  exact (ofHomogeneous_apply A i j).symm
+
+private theorem toDegreeZero_wedge {ι κ ν : Type*} [Fintype κ]
+    (A : Matrix ι κ (SmoothForm E M 0)) (B : Matrix κ ν (SmoothForm E M 0)) :
+    A.map (toDegreeZero (E := E) (M := M)) * B.map (toDegreeZero (E := E) (M := M)) = (wedge A B).map (toDegreeZero (E := E) (M := M)) := by
+  have h : (A.map (toDegreeZero (E := E) (M := M)) * B.map (toDegreeZero (E := E) (M := M))).map zIncl =
+      ((wedge A B).map (toDegreeZero (E := E) (M := M))).map zIncl := by
+    rw [Matrix.map_mul, map_toDegreeZero_subtype, map_toDegreeZero_subtype, map_toDegreeZero_subtype,
+      ofHomogeneous_wedge]
+  ext1 i j
+  exact Subtype.ext (congrArg (fun x => x i j) h)
+
+private theorem toDegreeZero_of_wedge_eq {i j k : Type*} [Fintype j]
+    {s : Matrix i j (SmoothForm E M 0)} {t : Matrix j k (SmoothForm E M 0)}
+    {r : Matrix i k (SmoothForm E M 0)} (h : wedge s t = r) :
+    s.map (toDegreeZero (E := E) (M := M)) * t.map (toDegreeZero (E := E) (M := M)) = r.map (toDegreeZero (E := E) (M := M)) := by
+  rw [toDegreeZero_wedge, h]
+
+variable [IsManifold 𝓘(ℝ, E) ∞ M]
+variable {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
+private theorem wedge_zero_projector {α : Type*} [Fintype α] :
+    wedge (0 : Matrix α α (SmoothForm E M 0)) (0 : Matrix α α (SmoothForm E M 0)) = 0 := by
+  ext1 i j
+  simp only [wedge_apply, Matrix.zero_apply]
+  have h : (0 : SmoothForm E M 0).wedge 0 = 0 := (SmoothForm.wedgeFixedRight (0 : SmoothForm E M 0) (k := 0)).map_zero
+  simp only [h, Finset.sum_const_zero]
+
+set_option maxHeartbeats 650000 in
+/-- Smooth projectors related by smooth mutually inverse maps of their image
+bundles have the identical genuine de Rham Chern character. This formulation
+records the maps as rectangular smooth matrices supported by the projectors. -/
+public theorem projectorChernClass_of_isomorphic_images
+    {p : Matrix ι ι (SmoothForm E M 0)} {q : Matrix κ κ (SmoothForm E M 0)}
+    (hp : wedge p p = p) (hq : wedge q q = q)
+    (u : Matrix κ ι (SmoothForm E M 0)) (v : Matrix ι κ (SmoothForm E M 0))
+    (hup : wedge u p = u) (hqu : wedge q u = u) (hpv : wedge p v = v) (hvq : wedge v q = v)
+    (huv : wedge u v = q) (hvu : wedge v u = p) (n : ℕ) :
+    projectorChernClass p hp n = projectorChernClass q hq n := by
+  let A := ↥(degreeZeroSubring (E := E) (M := M))
+  let f : A →+* SmoothExteriorRing E M := zIncl
+  let G := Polynomial.mapRingHom f
+  obtain ⟨Q, hQ, he₀, he₁⟩ :=
+    polynomial_stabilized_projector_path (p.map (toDegreeZero (E := E) (M := M))) (q.map (toDegreeZero (E := E) (M := M)))
+      (u.map (toDegreeZero (E := E) (M := M))) (v.map (toDegreeZero (E := E) (M := M))) (toDegreeZero_of_wedge_eq hp) (toDegreeZero_of_wedge_eq hq)
+      (toDegreeZero_of_wedge_eq hup) (toDegreeZero_of_wedge_eq hqu) (toDegreeZero_of_wedge_eq hpv) (toDegreeZero_of_wedge_eq hvq) (toDegreeZero_of_wedge_eq huv) (toDegreeZero_of_wedge_eq hvu)
+  let P : Matrix (ι ⊕ κ) (ι ⊕ κ) (Polynomial (SmoothExteriorRing E M)) := Q.map G
+  have hP : P * P = P := by
+    change Q.map G * Q.map G = Q.map G
+    rw [← Matrix.map_mul (f := G), hQ]
+  have hc (i j : ι ⊕ κ) (k : ℕ) : ∃ a : SmoothForm E M 0,
+      DirectSum.of (SmoothForm E M) 0 a = (P i j).coeff k := by
+    change ∃ a : SmoothForm E M 0, DirectSum.of (SmoothForm E M) 0 a = ((Q i j).map f).coeff k
+    rw [coeff_map]
+    exact ((Q i j).coeff k).property
+  let p₀ : Matrix (ι ⊕ κ) (ι ⊕ κ) (SmoothForm E M 0) := fromBlocks p 0 0 0
+  let p₁ : Matrix (ι ⊕ κ) (ι ⊕ κ) (SmoothForm E M 0) := fromBlocks 0 0 0 q
+  have he₀' (i j : ι ⊕ κ) : (P i j).eval 0 = ofHomogeneous p₀ i j := by
+    change ((Q i j).map f).eval 0 = _
+    rw [eval_zero_map]
+    have he := congrArg (fun m => m i j) he₀
+    change (Q i j).eval 0 = _ at he
+    rw [he]
+    cases i <;> cases j <;> simp [p₀, Matrix.fromBlocks, ofHomogeneous_apply, f, degreeZeroIncl, toDegreeZero]
+    rfl
+  have he₁' (i j : ι ⊕ κ) : (P i j).eval 1 = ofHomogeneous p₁ i j := by
+    change ((Q i j).map f).eval 1 = _
+    rw [eval_one_map]
+    have he := congrArg (fun m => m i j) he₁
+    change (Q i j).eval 1 = _ at he
+    rw [he]
+    cases i <;> cases j <;> simp [p₁, Matrix.fromBlocks, ofHomogeneous_apply, f, degreeZeroIncl, toDegreeZero]
+    rfl
+  have hzero₀ : wedge (0 : Matrix ι ι (SmoothForm E M 0)) (0 : Matrix ι ι (SmoothForm E M 0)) = 0 := wedge_zero_projector
+  have hzero₁ : wedge (0 : Matrix κ κ (SmoothForm E M 0)) (0 : Matrix κ κ (SmoothForm E M 0)) = 0 := wedge_zero_projector
+  have hp₀ : wedge p₀ p₀ = p₀ := wedge_projector_blockDiagonal hp hzero₁
+  have hp₁ : wedge p₁ p₁ = p₁ := wedge_projector_blockDiagonal hzero₀ hq
+  have ht := projectorChernClass_polynomialPath p₀ p₁ hp₀ hp₁ P hP hc he₀' he₁' n
+  have hk₀ : projectorChernClass p₀ hp₀ n = projectorChernClass p hp n := by
+    rw [projectorChernClass_blockDiagonal hp hzero₁ n, projectorChernClass_zero, add_zero]
+  have hk₁ : projectorChernClass p₁ hp₁ n = projectorChernClass q hq n := by
+    rw [projectorChernClass_blockDiagonal hzero₀ hq n, projectorChernClass_zero, zero_add]
+  exact hk₀.symm.trans (ht.symm.trans hk₁)
+
+end
+end TruthMines.Core.Geometry.Hodge.SmoothFormMatrix
