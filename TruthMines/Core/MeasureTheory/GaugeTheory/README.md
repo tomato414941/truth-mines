@@ -74,6 +74,63 @@ The generic theorem `irreducibleSpinNetworkHilbertBasis_apply`
 identifies the individual basis vectors with their spin tensor observables. Neither
 a continuum reconstruction nor a mass-gap conclusion is claimed.
 
+## Compact-group Fourier convolution
+
+[`CompactHaarFourierBasis.lean`](CompactHaarFourierBasis.lean) groups the
+existing orthonormal irreducible Haar coefficients by row in Mathlib's
+Hilbert sum. [`CompactHaarConvolution.lean`](CompactHaarConvolution.lean)
+integrates the strongly continuous right regular action on actual Haar
+L² vectors. For `R(g)u(x) = u(xg)` the symbol is
+`Aρ(f) = ∫ f(g)ρ(g) dg`, using the representation, not its adjoint.
+Inversion relates this convention to the left regular action.
+
+[`CompactGroupConvolutionCompleteness.lean`](CompactGroupConvolutionCompleteness.lean)
+proves that for every compact Hausdorff group, the norm closure of
+these convolution operators is exactly the image of the c₀ direct sum
+of irreducible matrix blocks under the concrete isometric *-representation.
+The headline `compactHausdorffGroupConvolutionC0` also specifies the
+symbol intertwining and norm-nullness. It does not assume a faithful
+finite-dimensional representation: the
+[point-separation theorem](CompactGroupPointSeparation.lean) proves that
+finite-dimensional continuous unitary representations separate points.
+The general theorem takes a weakly regular, bi-invariant Borel
+probability Haar measure explicitly. Its Peter–Weyl row decomposition
+is also available directly as
+`isHilbertSum_haarFourier_of_dense μ (dense_irrepCoefficientSpan_compactHausdorff μ)`.
+The earlier matrix-group API `compactGroupConvolutionC0` remains available.
+`rightConvolution_eq_fourierBlocksRepresentation` identifies the action
+of every continuous kernel. For arbitrary compact Hausdorff groups, the
+general theorem's c₀ membership and `mem_c0Blocks_iff` say that only
+finitely many symbol blocks have norm at least any given positive
+threshold. The earlier `compactGroupFourierVanishing` lemma is the
+matrix-group version of this finite-threshold statement. For the matrix unit in row `i`,
+column `j`, the kernel is `dim ρ · conj(ρᵢⱼ)`: the action takes the
+basis vector `j` to `i`, without a transpose. This is the reduced
+C*-algebra conclusion of
+[Raum, Theorem 8.3.11](https://sven.raum-brothers.eu/data/teaching/2016-17/AHA/aha-lecture-notes-2017-05-18.pdf#page=53)
+for compact Hausdorff groups, independent of Wilson transfer operators.
+In the usual reduced group C*-algebra, continuous kernels give the same
+norm closure as L¹ kernels because they are dense in L¹ and the
+integrated regular representation is L¹-contractive.
+
+[`CompactGroupBochner.lean`](CompactGroupBochner.lean) proves the
+[compact-group Bochner theorem](https://bharathsv.github.io/groups_nips2008.pdf#page=6)
+(Theorem 11, citing
+[Hewitt–Ross, *Abstract Harmonic Analysis II*, §34.10](https://link.springer.com/book/10.1007/978-3-662-26755-4))
+for groups admitting a faithful finite-dimensional continuous unitary
+representation. For a continuous complex function, positivity of all
+finite Gram matrices is equivalent to positivity of its actual Haar
+Fourier blocks. For a positive-type function, the dimension-weighted
+trace series is absolutely summable as a series of continuous maps in
+the uniform norm, recovers the function, and gives the trace sum at the
+identity. Each positive block's trace term attains its sup norm at the
+identity. Its norm is the real dimension-weighted trace, which also
+equals the dimension-weighted trace norm because the block is positive.
+The repository's block of `f` is the reference's transform of
+`g ↦ f(g⁻¹)`; equivalently, the right-regular reconstruction uses the
+adjoint matrix. The proof includes both directions of finite Gram
+positivity versus the Haar product integral.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
