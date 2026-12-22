@@ -192,7 +192,7 @@ private theorem basis_eq_trace (b : Module.Basis ι ℝ V) (raise : Module.Dual 
   rw [LinearMap.trace_eq_matrix_trace ℝ b.dualBasis]
   simp [Matrix.trace, LinearMap.toMatrix_apply, Module.Basis.coe_dualBasis]
 
-private theorem trace_contraction_in_basis (b : Module.Basis ι ℝ V)
+theorem trace_contraction_in_basis (b : Module.Basis ι ℝ V)
     (raise : Module.Dual ℝ V →ₗ[ℝ] V) (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) :
     traceContraction raise (fun a b ↦ B a b) = ∑ i, B (b i) (raise (b.coord i)) := by
   exact (basis_eq_trace (Module.finBasis ℝ V) raise B).trans (basis_eq_trace b raise B).symm
@@ -300,7 +300,7 @@ theorem square_in_basis :
     slot1 b raise W, trace_contraction_sum, slot0 b raise W]
 
 omit [FiniteDimensional ℝ V] in
-private theorem eval_smul (u v w z : V) (a b c d : ℝ) :
+theorem eval_smul (u v w z : V) (a b c d : ℝ) :
     W.eval (a • u) (b • v) (c • w) (d • z) = (a * b * c * d) * W.eval u v w z := by
   unfold CovariantFour.eval
   have hp : (![a • u, b • v, c • w, d • z] : Fin 4 → V) =
