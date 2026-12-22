@@ -33,16 +33,17 @@ theorem factors {X Y : Type} (f : X → Y) (g : X → Bool)
       exact hx ((h x y hy.symm).trans he)
     simp [hn, hx]
 
-/-- The input scale is multiplied by J, a unit modulo q. The test on
+/-- The weight of a switched input is J times the weight of the data
+and padding. The target may be any function of the weight. The test on
 the entire record is arbitrary even though the top acceptance pattern
 need not be a product under the Chinese remainder theorem. -/
 theorem recover [Fact p.Prime] (hcop : Nat.Coprime (p^a) L)
     (ht : t = copies (p^a) (p^c)) (e : Layout t N q n)
-    {C : Bank n s (p^c)} {A : ZMod (p^a*L) → Bool} {R : ZMod q → Bool}
-    (h : Computes C A R) (z : Point q) :
+    {C : Bank n s (p^c)} {A : ZMod (p^a*L) → Bool} {g : ℕ → Bool}
+    (h : ∀ x : Point n, A (C.total x : ZMod (p^a*L)) = g x.card) (z : Point q) :
     ∃ F : (Mask t (p^a*p^c) → ZMod L) → Bool, ∀ x : Point N,
       F (record L (fun S : Mask t (p^a*p^c) => asData e C S.val z) x) =
-      R ((p^a*p^c*(x.card+z.card) : ℕ) : ZMod q) := by
+      g (p^a*p^c*(x.card+z.card)) := by
   apply factors
   intro x y hv
   obtain ⟨S, hS, hp⟩ := collision a ht (asSwitches_empty e C x y z)
