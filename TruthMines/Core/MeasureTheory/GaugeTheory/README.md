@@ -150,14 +150,20 @@ original interface.
 
 [`CompactGroupFourierAlgebra.lean`](CompactGroupFourierAlgebra.lean) identifies
 the compact Fourier algebra by summable dimension-weighted trace norms of
-the actual Haar Fourier blocks. Equivalently a function is one coefficient
-of the right regular representation on Haar L². The weighted sum is the
-minimum product of the two vector norms; balanced factors attain it. The
-Fourier series converges absolutely in the uniform norm. The same trace
-coefficients pair with the actual bounded Fourier multipliers identified
-in `CompactGroupVonNeumann.lean`. The finite rank-one factorization and
-optimal trace-norm estimate use Mathlib singular values in
-`CompactFourierTraceNorm.lean`.
+the actual Haar Fourier blocks, for any normalized left Haar probability.
+Equivalently a function is one coefficient of the right regular representation
+on Haar L². The weighted sum is the minimum product of the two vector norms;
+balanced factors attain it. The Fourier series converges absolutely in the
+uniform norm. The same trace coefficients pair with the actual bounded Fourier
+multipliers identified in `CompactGroupVonNeumann.lean`. Our blocks are
+$\int f(g)\rho(g)\,d\mu(g)$ and the coefficient at $g$ uses $R(g^{-1})$
+with the inner product linear in the second argument. In the convention with
+$\rho(g)^*$ in the transform this is the transform of
+$\widetilde f(g)=f(g^{-1})$. Pairing against the translation blocks
+$\rho(g)$ gives $f(g^{-1})$, proved on the actual Haar regular action.
+The finite rank-one factorization uses Mathlib singular values
+(`CompactFourierTraceNorm.lean`); the derived right invariance is shared with
+Bochner's theorem (`CompactHaarProbability.lean`).
 
 ## Periodic Wilson lattice
 

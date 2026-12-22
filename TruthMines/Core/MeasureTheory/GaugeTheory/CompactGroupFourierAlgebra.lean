@@ -9,7 +9,8 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Real
 /-!
 # The Fourier algebra of a compact Hausdorff group
 
-A continuous function has summable dimension-weighted trace norms of its Haar
+For normalized left Haar probability on a compact Hausdorff group, a
+continuous function has summable dimension-weighted trace norms of its Haar
 Fourier blocks exactly when it is a single coefficient of the right regular
 representation on Haar L². The weighted sum is the minimum product of the
 two vector norms, attained by balanced factors. The Fourier series then
@@ -136,36 +137,52 @@ private theorem rowCoefficient_norm_le (a : IrrepClass G) (u v : IrrepCarrier a)
   change ‖⟪u, irrepActionCLM a g⁻¹ v⟫_ℂ‖ ≤ _
   exact (norm_inner_le_norm _ _).trans_eq (by rw [norm_irrepActionCLM_apply])
 
+/-- The bounded Fourier symbol of right translation by g. -/
+def irrepTranslationBlocks (g : G) : CompactDualLinf G :=
+  ⟨fun a => irrepActionCLM a g, memℓp_infty_iff.mpr ⟨1, by
+    rintro _ ⟨a,rfl⟩
+    exact norm_irrepActionCLM_le_one a g⟩⟩
 
 variable [MeasurableSpace G] [BorelSpace G]
 variable (μ : Measure G) [IsProbabilityMeasure μ] [Measure.IsMulLeftInvariant μ]
-  [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular]
+
+omit [Measure.IsMulLeftInvariant μ] in
+def rightHaarCoefficient [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular] (u v : HaarL2 μ) : C(G, ℂ) :=
+  ⟨fun g => ⟪u, rightRegular μ g⁻¹ v⟫_ℂ,
+    continuous_const.inner ((continuous_rightRegular μ v).comp continuous_inv)⟩
+
+/-- The same inverse right Haar coefficient, with regularity and right
+invariance inferred from normalized left Haar measure. -/
+abbrev compactHaarCoefficient [T2Space G] (u v : HaarL2 μ) : C(G, ℂ) :=
+  let _ : μ.WeaklyRegular := inferInstance
+  let _ : Measure.IsMulRightInvariant μ := compactProbability_isMulRightInvariant μ
+  rightHaarCoefficient μ u v
+
+section Regular
+
+variable [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular]
 variable (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ))
+
+omit [μ.WeaklyRegular] in
+private theorem fourierBlocksRepresentation_irrepTranslationBlocks (g : G) :
+    (rightRegular μ g).toContinuousLinearMap =
+      fourierBlocksRepresentation μ h (irrepTranslationBlocks g) := by
+  apply haarFourierRows_ext μ h
+  intro r x
+  rw [fourierBlocksRepresentation_apply_row]
+  exact rightRegular_haarFourierEmbed μ r g x
 
 omit [μ.WeaklyRegular] in
 private theorem haarFourierCoordinates_rightRegular
     (g : G) (v : HaarL2 μ) (r : HaarFourierRow G) :
     h.linearIsometryEquiv (rightRegular μ g v) r =
       irrepActionCLM r.1 g (h.linearIsometryEquiv v r) := by
-  let A : CompactDualLinf G := ⟨fun a => irrepActionCLM a g, memℓp_infty_iff.mpr ⟨1, by
-    rintro _ ⟨a,rfl⟩
-    exact norm_irrepActionCLM_le_one a g⟩⟩
-  have he : (rightRegular μ g).toContinuousLinearMap = fourierBlocksRepresentation μ h A := by
-    apply haarFourierRows_ext μ h
-    intro r x
-    rw [fourierBlocksRepresentation_apply_row]
-    exact rightRegular_haarFourierEmbed μ r g x
   change h.linearIsometryEquiv ((rightRegular μ g).toContinuousLinearMap v) r = _
-  rw [he]
+  rw [fourierBlocksRepresentation_irrepTranslationBlocks μ h]
   change h.linearIsometryEquiv (h.linearIsometryEquiv.symm
-    (blockOperator (repeatFourierBlocks A) (h.linearIsometryEquiv v))) r = _
+    (blockOperator (repeatFourierBlocks (irrepTranslationBlocks g)) (h.linearIsometryEquiv v))) r = _
   rw [LinearIsometryEquiv.apply_symm_apply]
   rfl
-
-omit [Measure.IsMulLeftInvariant μ] in
-def rightHaarCoefficient (u v : HaarL2 μ) : C(G, ℂ) :=
-  ⟨fun g => ⟪u, rightRegular μ g⁻¹ v⟫_ℂ,
-    continuous_const.inner ((continuous_rightRegular μ v).comp continuous_inv)⟩
 
 private theorem rightHaarCoefficient_hasSum_rows (u v : HaarL2 μ) :
     HasSum (fun r : HaarFourierRow G =>
@@ -413,43 +430,6 @@ private theorem exists_balancedHaarCoefficient_of_weightedTrace [T2Space G] (f :
     rw [(h.linearIsometryEquiv.symm).norm_map, he]
     simpa only [tsum_fintype, hy] using hsy.tsum_sigma
 
-/-- The compact Fourier algebra in the actual right Haar convention:
-trace-norm summability, optimal two-vector coefficients, and
-absolute uniform Fourier inversion. -/
-theorem compactHausdorffFourierAlgebra [T2Space G] (f : C(G, ℂ)) :
-    (Summable (weightedFourierTraceSize μ f) ↔
-      ∃ u v : HaarL2 μ, f = rightHaarCoefficient μ u v) ∧
-    (∀ u v : HaarL2 μ, f = rightHaarCoefficient μ u v →
-      ∑' a, weightedFourierTraceSize μ f a ≤ ‖u‖ * ‖v‖) ∧
-    (Summable (weightedFourierTraceSize μ f) →
-      (∃ u v : HaarL2 μ, f = rightHaarCoefficient μ u v ∧
-        ‖u‖ ^ 2 = ∑' a, weightedFourierTraceSize μ f a ∧
-        ‖v‖ ^ 2 = ∑' a, weightedFourierTraceSize μ f a) ∧
-      Summable (fun a => ‖inverseFourierBlock a (fourierIrrepBlock μ f a)‖) ∧
-      HasSum (fun a => inverseFourierBlock a (fourierIrrepBlock μ f a)) f) := by
-  let H := isHilbertSum_haarFourier_of_dense μ (dense_irrepCoefficientSpan_compactHausdorff μ)
-  constructor
-  · constructor
-    · intro hs
-      obtain ⟨u,v,hf,_,_⟩ := exists_balancedHaarCoefficient_of_weightedTrace μ H f hs
-      exact ⟨u,v,hf⟩
-    · rintro ⟨u,v,rfl⟩
-      exact (weightedFourierTraceSize_rightHaarCoefficient μ H u v).1
-  constructor
-  · rintro u v rfl
-    exact (weightedFourierTraceSize_rightHaarCoefficient μ H u v).2
-  · intro hs
-    obtain ⟨u,v,hf,hu,hv⟩ := exists_balancedHaarCoefficient_of_weightedTrace μ H f hs
-    refine ⟨⟨u,v,hf,hu,hv⟩, ?_, ?_⟩
-    · exact hs.of_norm_bounded (fun a => by
-        rw [Real.norm_of_nonneg (norm_nonneg _)]
-        exact norm_inverseFourierBlock_le_traceSize a _)
-    · have hB (a) : coefficientBlock a (H.linearIsometryEquiv u) (H.linearIsometryEquiv v) =
-          fourierIrrepBlock μ f a := by
-        rw [hf, fourierBlock_rightHaarCoefficient μ H]
-      simpa only [hB, ← hf] using rightHaarCoefficient_hasSum_blocks μ H u v
-
-
 omit [CompactSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in
 private theorem trace_pair_coefficientBlock (a : IrrepClass G)
     (u v : lp (HaarFourierRowSpace (G := G)) 2) (B : IrrepCarrier a →L[ℂ] IrrepCarrier a) :
@@ -492,9 +472,62 @@ theorem weightedFourierTracePair_hasSum (u v : HaarL2 μ) (B : CompactDualLinf G
   rw [weightedFourierTracePair, fourierBlock_rightHaarCoefficient μ h, trace_pair_coefficientBlock]
   exact hasSum_fintype _
 
+end Regular
+
+/-- The compact Fourier algebra in the actual right Haar convention:
+trace-norm summability, optimal two-vector coefficients, and
+absolute uniform Fourier inversion, all from normalized left Haar measure. -/
+theorem compactHausdorffFourierAlgebra [T2Space G] (f : C(G, ℂ)) :
+    (Summable (weightedFourierTraceSize μ f) ↔
+      ∃ u v : HaarL2 μ, f = compactHaarCoefficient μ u v) ∧
+    (∀ u v : HaarL2 μ, f = compactHaarCoefficient μ u v →
+      ∑' a, weightedFourierTraceSize μ f a ≤ ‖u‖ * ‖v‖) ∧
+    (Summable (weightedFourierTraceSize μ f) →
+      (∃ u v : HaarL2 μ, f = compactHaarCoefficient μ u v ∧
+        ‖u‖ ^ 2 = ∑' a, weightedFourierTraceSize μ f a ∧
+        ‖v‖ ^ 2 = ∑' a, weightedFourierTraceSize μ f a) ∧
+      Summable (fun a => ‖inverseFourierBlock a (fourierIrrepBlock μ f a)‖) ∧
+      HasSum (fun a => inverseFourierBlock a (fourierIrrepBlock μ f a)) f) := by
+  let _ : μ.WeaklyRegular := inferInstance
+  let _ : Measure.IsMulRightInvariant μ := compactProbability_isMulRightInvariant μ
+  let H := isHilbertSum_haarFourier_of_dense μ (dense_irrepCoefficientSpan_compactHausdorff μ)
+  constructor
+  · constructor
+    · intro hs
+      obtain ⟨u,v,hf,_,_⟩ := exists_balancedHaarCoefficient_of_weightedTrace μ H f hs
+      exact ⟨u,v,hf⟩
+    · rintro ⟨u,v,rfl⟩
+      exact (weightedFourierTraceSize_rightHaarCoefficient μ H u v).1
+  constructor
+  · rintro u v rfl
+    exact (weightedFourierTraceSize_rightHaarCoefficient μ H u v).2
+  · intro hs
+    obtain ⟨u,v,hf,hu,hv⟩ := exists_balancedHaarCoefficient_of_weightedTrace μ H f hs
+    refine ⟨⟨u,v,hf,hu,hv⟩, ?_, ?_⟩
+    · exact hs.of_norm_bounded (fun a => by
+        rw [Real.norm_of_nonneg (norm_nonneg _)]
+        exact norm_inverseFourierBlock_le_traceSize a _)
+    · have hB (a) : coefficientBlock a (H.linearIsometryEquiv u) (H.linearIsometryEquiv v) =
+          fourierIrrepBlock μ f a := by
+        rw [hf, fourierBlock_rightHaarCoefficient μ H]
+      simpa only [hB, ← hf] using rightHaarCoefficient_hasSum_blocks μ H u v
+
+/-- In the trace pairing the translation symbol at g evaluates the coefficient at g⁻¹.
+This checks the inversion against the actual right regular action. -/
+theorem weightedFourierTracePair_hasSum_translation [T2Space G] (u v : HaarL2 μ) (g : G) :
+    HasSum (weightedFourierTracePair μ (compactHaarCoefficient μ u v) (irrepTranslationBlocks g))
+      (compactHaarCoefficient μ u v g⁻¹) := by
+  let _ : μ.WeaklyRegular := inferInstance
+  let _ : Measure.IsMulRightInvariant μ := compactProbability_isMulRightInvariant μ
+  let H := isHilbertSum_haarFourier_of_dense μ (dense_irrepCoefficientSpan_compactHausdorff μ)
+  have hh := weightedFourierTracePair_hasSum μ H u v (irrepTranslationBlocks g)
+  rw [← fourierBlocksRepresentation_irrepTranslationBlocks μ H] at hh
+  change HasSum _ ⟪u, rightRegular μ g v⟫_ℂ at hh
+  simpa only [compactHaarCoefficient, rightHaarCoefficient, ContinuousMap.coe_mk, inv_inv] using hh
+
 theorem isLeast_HaarCoefficient_norm_product [T2Space G] (f : C(G, ℂ))
     (hf : Summable (weightedFourierTraceSize μ f)) :
-    IsLeast {m : ℝ | ∃ u v : HaarL2 μ, f = rightHaarCoefficient μ u v ∧ m = ‖u‖ * ‖v‖}
+    IsLeast {m : ℝ | ∃ u v : HaarL2 μ, f = compactHaarCoefficient μ u v ∧ m = ‖u‖ * ‖v‖}
       (∑' a, weightedFourierTraceSize μ f a) := by
   have hh := compactHausdorffFourierAlgebra μ f
   obtain ⟨⟨u,v,he,hu,hv⟩,_,_⟩ := hh.2.2 hf
@@ -506,6 +539,5 @@ theorem isLeast_HaarCoefficient_norm_product [T2Space G] (f : C(G, ℂ))
   · rintro m ⟨u',v',he',hm⟩
     rw [hm]
     exact hh.2.1 u' v' he'
-
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic
