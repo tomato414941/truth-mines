@@ -159,9 +159,12 @@ section PosDefRelativeEntropyAndTwirling
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- The Umegaki expression `Re Tr(A (log A - log B))` on complex matrices.
-This definition models quantum relative entropy only when both arguments are positive definite;
-no singular-state convention or extended-real interpretation is imposed here. -/
+/-- The real trace-log expression `Re Tr(A (log A - log B))` on complex matrices.
+It gives the finite value of `matrixUmegakiRelativeEntropy` for positive semidefinite pairs
+whose first support is contained in the reference support, including singular supported
+pairs. For unsupported pairs this expression does not represent relative entropy: use the
+extended-real definition in `RelativeEntropyDataProcessing.lean`, which returns positive
+infinity there. -/
 noncomputable def posDefRelativeEntropy (A B : Matrix ι ι ℂ) : ℝ :=
   (A * (CFC.log A - CFC.log B)).trace.re
 

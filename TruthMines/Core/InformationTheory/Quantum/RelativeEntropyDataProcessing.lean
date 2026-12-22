@@ -39,11 +39,27 @@ def relativeEntropySupported (P Q : Matrix ι ι ℂ) : Prop :=
   ∀ v : ι → ℂ, Q *ᵥ v = 0 → P *ᵥ v = 0
 
 open scoped Classical in
-/-- Umegaki relative entropy of finite positive semidefinite matrices. On the supported
-branch this is the trace-log expression, interpreted with the scalar logarithm set to zero
-at zero eigenvalues; off that branch it is positive infinity. -/
+/-- Umegaki relative entropy on positive semidefinite matrices. The definition is total on
+complex square matrices, but its entropy interpretation and data-processing theorem apply
+to positive semidefinite inputs. On supported pairs its value is the real trace-log
+expression, with the scalar logarithm set to zero at zero eigenvalues. Otherwise its value
+is positive infinity, not the real trace-log calculation. -/
 noncomputable def matrixUmegakiRelativeEntropy (P Q : Matrix ι ι ℂ) : EReal :=
   if relativeEntropySupported P Q then (posDefRelativeEntropy P Q : EReal) else ⊤
+
+/-- On a supported pair the extended-real entropy is its finite trace-log value. -/
+theorem matrixUmegakiRelativeEntropy_of_supported {P Q : Matrix ι ι ℂ}
+    (h : relativeEntropySupported P Q) :
+    matrixUmegakiRelativeEntropy P Q = (posDefRelativeEntropy P Q : EReal) := by
+  classical
+  simp [matrixUmegakiRelativeEntropy, h]
+
+/-- A support mismatch gives positive infinity. -/
+theorem matrixUmegakiRelativeEntropy_of_not_supported {P Q : Matrix ι ι ℂ}
+    (h : ¬ relativeEntropySupported P Q) :
+    matrixUmegakiRelativeEntropy P Q = ⊤ := by
+  classical
+  simp [matrixUmegakiRelativeEntropy, h]
 
 private theorem cfc_shift {M : Matrix ι ι ℂ} (hM : M.IsHermitian) (f : ℝ → ℝ) (t : ℝ) :
     cfc f (M + t • (1 : Matrix ι ι ℂ)) = cfc (fun x : ℝ => f (x + t)) M := by
@@ -390,12 +406,11 @@ private theorem regularizedRelativeEntropy_eq_matrixUmegakiRelativeEntropy {P Q 
     (hP : P.PosSemidef) (hQ : Q.PosSemidef) :
     regularizedRelativeEntropy P Q = matrixUmegakiRelativeEntropy P Q := by
   classical
-  unfold matrixUmegakiRelativeEntropy
   by_cases h : relativeEntropySupported P Q
-  · rw [ite_eq_left h]
+  · rw [matrixUmegakiRelativeEntropy_of_supported h]
     exact regularizedRelativeEntropy_eq_raw_of_weight_zero hP hQ
       ((kernelWeight_zero_iff_supportedOn hP hQ.isHermitian).mpr h)
-  · rw [ite_eq_right h]
+  · rw [matrixUmegakiRelativeEntropy_of_not_supported h]
     apply regularizedRelativeEntropy_eq_top_of_weight_pos hP hQ
     exact lt_of_le_of_ne (kernelWeight_nonneg hP hQ.isHermitian) (by
       intro he
