@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPhysicalTransfer
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSliceObservables
 import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
@@ -508,6 +508,156 @@ theorem partitionFunction_hasSum_physicalWilsonTransfer
   have hZ := partitionFunction_congr (N := N) hL β
   have h := partitionFunction_hasSum_consExtent (T := L 0) (S := S) hβ e
   exact (congrArg Complex.ofReal hZ) ▸ h
+
+/-- Restrict an original periodic link field to its spatial links on the
+given time slice. The incoming configuration and the slice Haar coordinates
+are the actual Wilson lattices, not new configuration types. -/
+@[expose] def spatialSliceAt {N : ℕ} {L : Fin 4 → ℕ}
+    (U : GaugeConfig N L) (t : ZMod (L 0)) :
+    SliceSpace (fun j : Fin 3 => L j.succ) N :=
+  fun p => U (Fin.cons (α := fun i : Fin 4 => ZMod (L i)) t (fun j => p.1.1 j.succ), p.1.2)
+
+theorem continuous_spatialSliceAt {N : ℕ} {L : Fin 4 → ℕ} (t : ZMod (L 0)) :
+    Continuous (fun U : GaugeConfig N L => spatialSliceAt U t) :=
+  continuous_pi fun _ => continuous_apply _
+
+private theorem spatialSliceAt_lay {N T : ℕ} {S : Fin 3 → ℕ} (U : GaugeConfig N (lay T S))
+    (t : ZMod T) :
+    spatialSliceAt U t = (blockField N T S U).2 t := by
+  funext p
+  let q : SliceLink S := p
+  let u : Site4D (lay T S) := Fin.cons t (fun j => q.1.1 j.succ)
+  have hx : timeSite T S u = (t, q.1.1) := by
+    apply Prod.ext
+    · rw [timeSite_fst]
+      rfl
+    · funext j
+      refine Fin.cases ?_ (fun k => ?_) j
+      · change ((timeSite T S u).2 0 : ZMod 1) = q.1.1 0
+        exact @Subsingleton.elim (ZMod 1) inferInstance _ _
+      · rw [timeSite_succ]
+        rfl
+  have hLink : timeLink T S (u, q.1.2) = (t, q.1) := by
+    change ((timeSite T S u).1, (timeSite T S u).2, q.1.2) = (t, q.1)
+    rw [hx]
+  change U (u, q.1.2) = (blockField N T S U).2 t q
+  rw [existingSpatialFieldProjection (N := N) (T := T) (S := S) U t q]
+  change U (u, q.1.2) =
+    (MeasurableEquiv.piCongrLeft (fun _ => SUN N) (timeLink T S) U) (t, q.1)
+  rw [constPiCongrApply, ← hLink, Equiv.symm_apply_apply]
+
+/-- The product of the prescribed spatial observables on the original
+periodic configuration, with unobserved slices assigned the unit. -/
+@[expose] def spatialWilsonPeriodicObservable {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]
+    (F : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ)) :
+    GaugeConfig N L → ℂ :=
+  fun U => ∏ t : ZMod (L 0), F t (spatialSliceAt U t)
+
+private theorem continuous_spatialWilsonPeriodicObservable {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ i, NeZero (L i)] (F : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ)) :
+    Continuous (spatialWilsonPeriodicObservable F) :=
+  continuous_finsetProd _ fun t _ => (F t).continuous.comp (continuous_spatialSliceAt t)
+
+set_option maxHeartbeats 1000000 in
+private theorem actualWilsonObservable_cyclicProjectedKernel {N T : ℕ} {S : Fin 3 → ℕ}
+    [NeZero T] [∀ j, NeZero (S j)] (β : ℝ) (F : ZMod T → C(SliceSpace S N, ℂ)) :
+    (∫ U : GaugeConfig N (lay T S),
+      (boltzmannWeight β U : ℂ) * spatialWilsonPeriodicObservable F U ∂(configHaar N (lay T S))) =
+      ∫ V : ZMod T → SliceSpace S N, ∏ t : ZMod T, F t (V t) *
+        (∫ W : SliceGaugeGroup (S := S) (N := N),
+          (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) ∂(vertexHaar S N))
+        ∂(Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)) := by
+  let Wt := ZMod T → Site4D (lay 1 S) → SUN N
+  let Vt := ZMod T → SliceSpace S N
+  let μW : Measure Wt := Measure.pi fun _ : ZMod T => Measure.pi fun _ : Site4D (lay 1 S) => sunHaar N
+  let μV : Measure Vt := Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)
+  let H : Wt × Vt → ℂ := fun z =>
+    ∏ t : ZMod T, (slabWilsonWeight β (z.2 t) (z.2 (t + 1)) (z.1 t) : ℂ) * F t (z.2 t)
+  have hPres : MeasurePreserving (blockField N T S) (configHaar N (lay T S)) (μW.prod μV) :=
+    existingProductHaar_reindexes_time_space
+  have hExact : H ∘ blockField N T S =
+      fun U => (boltzmannWeight β U : ℂ) * spatialWilsonPeriodicObservable F U := by
+    funext U
+    let z := blockField N T S U
+    change (∏ t : ZMod T, (slabWilsonWeight β (z.2 t) (z.2 (t + 1)) (z.1 t) : ℂ) * F t (z.2 t)) =
+      (boltzmannWeight β U : ℂ) * ∏ t : ZMod T, F t (spatialSliceAt U t)
+    rw [Finset.prod_mul_distrib, ← Complex.ofReal_prod, ← actualWeight_separated β U]
+    simp only [spatialSliceAt_lay, z]
+  have hInt : Integrable H (μW.prod μV) := by
+    apply (hPres.integrable_comp_emb (blockField N T S).measurableEmbedding).mp
+    rw [hExact]
+    exact ((Complex.continuous_ofReal.comp (continuous_boltzmannWeight β)).mul
+      (continuous_spatialWilsonPeriodicObservable (N := N) (L := lay T S) F)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+  calc
+    _ = ∫ U, H (blockField N T S U) ∂(configHaar N (lay T S)) :=
+      integral_congr_ae (Filter.Eventually.of_forall fun U => (congrFun hExact U).symm)
+    _ = ∫ z, H z ∂(μW.prod μV) := hPres.integral_comp' H
+    _ = ∫ V, ∫ W, H (W, V) ∂μW ∂μV := integral_prod_symm H hInt
+    _ = _ := by
+      apply integral_congr_ae
+      refine Filter.Eventually.of_forall fun V => ?_
+      change (∫ W, ∏ t : ZMod T, (slabWilsonWeight β (V t) (V (t + 1)) (W t) : ℂ) *
+        F t (V t) ∂μW) = _
+      rw [integral_fintype_prod_eq_prod
+        (fun t W => (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) * F t (V t))]
+      refine Finset.prod_congr rfl fun t _ => ?_
+      rw [integral_mul_const, mul_comm]
+
+private theorem periodicExtents_cases {P : (Fin 4 → ℕ) → Prop} (L : Fin 4 → ℕ)
+    (h : ∀ (T : ℕ) (S : Fin 3 → ℕ), P (Fin.cons T S)) : P L := by
+  have hL : (Fin.cons (L 0) (fun j : Fin 3 => L j.succ) : Fin 4 → ℕ) = L := by
+    funext i
+    refine Fin.cases ?_ (fun j => ?_) i
+    · exact Fin.cons_zero _ _
+    · exact Fin.cons_succ _ _ _
+  exact hL ▸ h (L 0) (fun j => L j.succ)
+
+set_option maxHeartbeats 900000 in
+private theorem wilsonExpectationC_hasSum_orderedCons
+    {N T : ℕ} {S : Fin 3 → ℕ} [NeZero T] [∀ j, NeZero (S j)] {β : ℝ} (hβ : 0 ≤ β)
+    (F : ZMod T → C(SliceSpace S N, ℂ)) (hF : ∀ t g U, F t (sliceGauge g U) = F t U)
+    {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := S) (N := N))) :
+    HasSum (fun j => ⟪e j, spatialWilsonOrderedTransfer β F hF (e j)⟫_ℂ /
+      (partitionFunction N (lay T S) β : ℂ))
+      (wilsonExpectationC N (lay T S) β (spatialWilsonPeriodicObservable F)) := by
+  cases T with
+  | zero => exact ((NeZero.ne 0) rfl).elim
+  | succ n =>
+    have ht := spatialWilsonOrderedTransfer_hasSum_periodicKernel (S := S) (N := N) hβ n F hF e
+    have hC := actualWilsonObservable_cyclicProjectedKernel (N := N) (T := n + 1) (S := S) β F
+    unfold wilsonExpectationC
+    rw [hC, div_eq_mul_inv]
+    simpa only [div_eq_mul_inv] using ht.mul_right ((partitionFunction N (lay (n + 1) S) β : ℂ)⁻¹)
+
+set_option maxHeartbeats 900000 in
+/-- The genuine periodic Wilson Gibbs correlation of any family of
+continuous gauge-invariant spatial observables is the normalized trace
+of their ordered physical multipliers and one-step transfers. This is the
+finite spatial-observable part of Lüscher's transfer-matrix formula. -/
+theorem wilsonExpectationC_hasSum_spatialWilsonOrderedTransfer
+    {N : ℕ} {L : Fin 4 → ℕ} [hL : ∀ i, NeZero (L i)] {β : ℝ} (hβ : 0 ≤ β)
+    (F : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ))
+    (hF : ∀ t g U, F t (sliceGauge g U) = F t U)
+    {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => L j.succ) (N := N))) :
+    HasSum (fun j => ⟪e j, spatialWilsonOrderedTransfer β F hF (e j)⟫_ℂ /
+      (partitionFunction N L β : ℂ)) (wilsonExpectationC N L β (spatialWilsonPeriodicObservable F)) := by
+  let P (M : Fin 4 → ℕ) : Prop :=
+    ∀ [hM : ∀ i, NeZero (M i)]
+      (F' : ZMod (M 0) → C(SliceSpace (fun j : Fin 3 => M j.succ) N, ℂ))
+      (hF' : ∀ t g U, F' t (sliceGauge g U) = F' t U)
+      (e' : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => M j.succ) (N := N))),
+        HasSum (fun j => ⟪e' j, spatialWilsonOrderedTransfer β F' hF' (e' j)⟫_ℂ /
+          (partitionFunction N M β : ℂ)) (wilsonExpectationC N M β (spatialWilsonPeriodicObservable F'))
+  have h : P L := by
+    refine periodicExtents_cases (P := P) L ?_
+    intro T S
+    dsimp only [P]
+    intro hTS F' hF' e'
+    have hT : NeZero T := hTS 0
+    have hS : ∀ j, NeZero (S j) := fun j => hTS j.succ
+    exact @wilsonExpectationC_hasSum_orderedCons N T S hT hS β hβ F' hF' J e'
+  exact @h hL F hF e
 
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer

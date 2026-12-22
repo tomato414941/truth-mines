@@ -77,3 +77,14 @@ real trace of the plaquette defect; ours divides it by `N`. Thus its
 double-layer action (Eq. (2.11)) agrees with ours at `β = 2N/g₀²`.
 The proof uses arbitrary positive spatial extents rather than requiring
 the source's three spatial lengths to be equal.
+
+[`WilsonSliceObservables.lean`](WilsonSliceObservables.lean) restricts
+Haar-L² multiplication by a continuous gauge-invariant spatial observable
+to the physical space. With one observable at each slice (the unit on
+unused slices), the normalized Hilbert trace of the ordered physical
+multipliers and transfers agrees with the original complex Wilson Gibbs
+correlation in [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean).
+This is the spatial-slice case of
+[Lüscher, Les Houches, Eqs. (2.14)–(2.15)](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=10),
+including any number of insertions and a time extent of one. An observable
+that involves temporal links is not a spatial multiplication operator.
