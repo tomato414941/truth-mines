@@ -161,7 +161,9 @@ theorem measurePreserving_indexedBalancedTubeEquiv {N : ℕ}
 
 /-! ## Section 2: Algebraic `SU(2)` Matrix Square Root -/
 
-private theorem su2_entries_conj (A : SUN 2) :
+/-- Entrywise quaternion conjugation relations for `A ∈ SU(2)`:
+`A₁₁ = star A₀₀` and `A₁₀ = -star A₀₁`. -/
+theorem su2_entries_conj (A : SUN 2) :
     A.1 1 1 = star (A.1 0 0) ∧ A.1 1 0 = -star (A.1 0 1) := by
   rcases Matrix.mem_specialUnitaryGroup_iff.mp A.2 with ⟨hU, hdet⟩
   have hstar_mul : A.1ᴴ * A.1 = 1 := (Matrix.mem_unitaryGroup_iff'.mp hU)

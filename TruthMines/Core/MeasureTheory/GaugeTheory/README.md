@@ -244,7 +244,7 @@ UV-stability bounds.
 [`WilsonChessboard.lean`](WilsonChessboard.lean) proves the real-valued periodic
 dihedral reflection chessboard inequality on `ZMod (2 * M)` for arbitrary `1 ≤ M`
 (Fröhlich–Lieb, Section II.B, Theorem 2.2(1); Fröhlich–Israel–Lieb–Simon,
-Section 4, Theorem 4.1, Eq. (4.3); Biskup, Section 5.2, Theorem 5.8) without
+Section 4, Theorem 4.1, Eq. (4.3); Biskup, Section 5.3, Theorem 5.8) without
 restricting the circumference `2 * M` to powers of two or asserting the
 additional multilinear seminorm statement of Fröhlich–Israel–Lieb–Simon
 Theorem 4.1, and instantiates it with both reflection-positivity planes on the
@@ -260,3 +260,29 @@ Peierls exponential-moment and `wilsonMeasure` large-field tail bounds in terms
 of `(partitionFunction N L β)⁻¹` and `exp (-β * δ)`. These are finite-volume
 periodic correlation and large-field inequalities rather than continuum or
 infinite-volume cluster bounds.
+
+## Euclidean unit-ball SU(2) Haar integration and quantitative Wilson bounds
+
+[`SU2GeodesicMidpointMeasure.lean`](SU2GeodesicMidpointMeasure.lean) parametrizes
+the non-antipodal bulk of `SU(2)` over the open Euclidean unit three-ball
+`Metric.ball 0 1` via `su2OfUnitBall u = √(1 - ‖u‖²) I₂ + i (u · σ)` so that the
+closed-form balancing map `su2GeodesicMidpoint` from
+[`BalancedTubeBlockSpin.lean`](BalancedTubeBlockSpin.lean) satisfies
+`su2GeodesicMidpoint ((su2OfUnitBall u) ^ 2) = su2OfUnitBall u` and
+`1 - Re Tr ((su2OfUnitBall u) ^ 2) / 2 = 2 ‖u‖²`. Pushing forward Lebesgue
+measure on `Metric.ball 0 1` weighted by `(4 / π²) √(1 - ‖u‖²)` under
+`u ↦ (su2OfUnitBall u) ^ 2` recovers `sunHaar 2`, reducing Banach-valued `SU(2)`
+Haar integrals and balanced-tube detail Boltzmann integrals to Euclidean
+three-ball integrals (Weyl, *The Classical Groups*, Ch. VII; Simon,
+*Representations of Finite and Compact Groups*, §IX.1; Creutz, *Quarks, Gluons
+and Lattices*, Ch. 8, Eq. (8.12)). Integrating over concentric Euclidean balls
+yields explicit two-sided geodesic-ball `SU(2)` Haar volume bounds
+`(16 / (3 π)) √(1 - r²) r³ ≤ (sunHaar 2).real {Ξ | 1 - Re Tr Ξ / 2 ≤ 2 r²} ≤ (16 / (3 π)) r³`
+for `0 ≤ r ≤ 1`. Combining the lower bound with maximal-tree gauge fixing from
+[`TreeGaugeFixing.lean`](TreeGaugeFixing.lean) (`3 |Λ| + 1` independent chord
+links) and telescoping matrix Frobenius norms across the four-link plaquette
+holonomies yields an explicit positive lower bound on `partitionFunction 2 L β`
+and discharges `(partitionFunction 2 L β)⁻¹` in the multi-slab chessboard
+Peierls tail bound of [`WilsonChessboard.lean`](WilsonChessboard.lean). These
+are finite-volume `SU(2)` measure, partition-function, and large-field estimates
+rather than multiscale renormalization or continuum-limit bounds.
