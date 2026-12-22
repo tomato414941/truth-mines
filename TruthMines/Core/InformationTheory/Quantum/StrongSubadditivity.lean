@@ -19,8 +19,9 @@ marginal is the same convex mixture with its own uniform state. The scalar funct
 `Real.negMulLog` is continuous even at zero.
 
 The second inequality follows by purifying the state, applying the first inequality to three
-of the four subsystems, and using equality of complementary pure-state marginal entropies. Both inequalities also hold for unnormalized positive semidefinite matrices:
-normalization changes each trace entropy by the same affine correction.
+of the four subsystems, and using equality of complementary pure-state marginal entropies.
+Both inequalities also hold for unnormalized positive semidefinite matrices: normalization
+changes each trace entropy by the same affine correction.
 
 Reference: E. H. Lieb and M. B. Ruskai, *Proof of the strong subadditivity of quantum-mechanical
 entropy*, J. Math. Phys. **14** (1973), 1938–1941, Theorem 2(i)–(ii).
@@ -281,6 +282,17 @@ private theorem extendTripartiteEntropyFromFaithful [DecidableEq A] [DecidableEq
   exact le_of_tendsto_of_tendsto (hABC.add hB) (hAB.add hBC) <|
     Filter.Eventually.of_forall fun n => hfaith (σ n) (affineUniform_faithful ρ (ht0 n) (ht1 n))
 
+private theorem trace_realCfc_spectrum [DecidableEq ι] {M : Matrix ι ι ℂ}
+    (hM : M.IsHermitian) (g : ℝ → ℝ) :
+    (cfc g M).trace.re = ∑ i, g (hM.eigenvalues i) := by
+  rw [hM.cfc_eq, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
+  let U : Matrix ι ι ℂ := ↑hM.eigenvectorUnitary
+  have hUU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hM.eigenvectorUnitary.2
+  have hstar : (star hM.eigenvectorUnitary : Matrix ι ι ℂ) = Uᴴ := rfl
+  rw [hstar, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul, Matrix.trace_diagonal,
+    Complex.re_sum]
+  simp [Function.comp_apply]
+
 private theorem entropy_trace_using_mathlib [DecidableEq ι] (ρ : DensityMatrix ι) :
     (ρ.mat * CFC.log ρ.mat).trace.re = -ρ.vonNeumannEntropy := by
   have hlogCont : ContinuousOn Real.log (spectrum ℝ ρ.mat) :=
@@ -289,14 +301,8 @@ private theorem entropy_trace_using_mathlib [DecidableEq ι] (ρ : DensityMatrix
     rw [cfc_mul (f := fun x : ℝ => x) (g := Real.log) ρ.mat continuous_id.continuousOn hlogCont,
       cfc_id' ℝ ρ.mat ρ.isHermitian.isSelfAdjoint]
     rfl
-  rw [← hprod, ρ.vonNeumannEntropy_eq_sum_negMulLog, ρ.isHermitian.cfc_eq,
-    Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
-  let U : Matrix ι ι ℂ := ↑ρ.isHermitian.eigenvectorUnitary
-  have hUU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp ρ.isHermitian.eigenvectorUnitary.2
-  have hstar : (star ρ.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ) = Uᴴ := rfl
-  rw [hstar, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul, Matrix.trace_diagonal,
-    Complex.re_sum]
-  simp [Function.comp_apply, Real.negMulLog_def]
+  rw [← hprod, trace_realCfc_spectrum ρ.isHermitian, ρ.vonNeumannEntropy_eq_sum_negMulLog]
+  simp [Real.negMulLog_def]
 
 private theorem entropy_reindex [DecidableEq ι] [DecidableEq κ] (ρ : DensityMatrix ι) (e : κ ≃ ι) :
     (ρ.reindex e).vonNeumannEntropy = ρ.vonNeumannEntropy := by
@@ -506,14 +512,8 @@ private theorem normalized_positiveMatrix (M : Matrix ι ι ℂ) (hM : M.PosSemi
 
 private theorem spectralEntropy_density (ρ : DensityMatrix ι) :
     matrixVonNeumannTraceEntropy ρ.mat = ρ.vonNeumannEntropy := by
-  rw [matrixVonNeumannTraceEntropy, ρ.vonNeumannEntropy_eq_sum_negMulLog, ρ.isHermitian.cfc_eq,
-    Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
-  let U : Matrix ι ι ℂ := ↑ρ.isHermitian.eigenvectorUnitary
-  have hUU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp ρ.isHermitian.eigenvectorUnitary.2
-  have hstar : (star ρ.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ) = Uᴴ := rfl
-  rw [hstar, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul, Matrix.trace_diagonal,
-    Complex.re_sum]
-  simp [Function.comp_apply]
+  rw [matrixVonNeumannTraceEntropy, trace_realCfc_spectrum ρ.isHermitian,
+    ρ.vonNeumannEntropy_eq_sum_negMulLog]
 
 private theorem spectralEntropy_scaled_density (ρ : DensityMatrix ι)
     {r : ℝ} (hr : 0 < r) :
