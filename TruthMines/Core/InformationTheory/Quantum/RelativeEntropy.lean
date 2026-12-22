@@ -15,10 +15,9 @@ Finite-dimensional formalization of **Umegaki quantum relative entropy** for
 positive-definite operators, towards Target 2 (*Lieb concavity & strong subadditivity of von
 Neumann entropy*) of the approved `quantum-many-body-info` Core track. This module proves the
 positive-definite theory (joint convexity, partial-trace monotonicity, and Klein's
-inequality). The extension of relative entropy to arbitrary positive-semidefinite
-states and general CPTP data processing are not covered here.
-`StrongSubadditivity.lean` uses the positive-definite theory to prove Lieb–Ruskai
-strong subadditivity for all finite tripartite states.
+inequality). `StrongSubadditivity.lean` uses this theory for the Lieb–Ruskai entropy inequalities.
+`RelativeEntropyDataProcessing.lean` extends the entropy to arbitrary positive
+semidefinite matrices and proves data processing under general CPTP maps.
 
 Results in this module:
 - Functional-calculus bridges for isometric conjugation and right tensoring with the identity
@@ -125,6 +124,32 @@ theorem cfc_kronecker_one_right {H : Matrix ι ι ℂ} (hH : H.IsHermitian) (f :
     change (H ⊗ₖ (1 : Matrix κ κ ℂ))ᴴ = H ⊗ₖ (1 : Matrix κ κ ℂ)
     rw [Matrix.conjTranspose_kronecker, hH.eq, Matrix.conjTranspose_one]
   exact (StarAlgHomClass.map_cfc (S := ℝ) φ f H hcont_f hcont_φ hH.isSelfAdjoint hφH).symm
+
+/-- The real trace of a real function of a Hermitian matrix is the sum of its values at
+the eigenvalues. -/
+theorem trace_realCfc_spectrum {M : Matrix ι ι ℂ}
+    (hM : M.IsHermitian) (g : ℝ → ℝ) :
+    (cfc g M).trace.re = ∑ i, g (hM.eigenvalues i) := by
+  rw [hM.cfc_eq, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
+  let U : Matrix ι ι ℂ := ↑hM.eigenvectorUnitary
+  have hUU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hM.eigenvectorUnitary.2
+  have hstar : (star hM.eigenvectorUnitary : Matrix ι ι ℂ) = Uᴴ := rfl
+  rw [hstar, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul, Matrix.trace_diagonal,
+    Complex.re_sum]
+  simp [Function.comp_apply]
+
+/-- The product `M * log M` agrees with the negative scalar entropy functional calculus,
+including at zero eigenvalues. -/
+theorem mul_cfc_log_eq_neg_cfc_negMulLog {M : Matrix ι ι ℂ} (hM : M.IsHermitian) :
+    M * CFC.log M = -cfc Real.negMulLog M := by
+  have hprod : cfc (fun x : ℝ => x * Real.log x) M = M * CFC.log M := by
+    rw [cfc_mul (f := fun x : ℝ => x) (g := Real.log) M continuous_id.continuousOn
+      (M.finite_real_spectrum.continuousOn _), cfc_id' ℝ M hM.isSelfAdjoint]
+    rfl
+  have hform : (fun x : ℝ => -(Real.negMulLog x)) = (fun x : ℝ => x * Real.log x) := by
+    funext x
+    simp [Real.negMulLog_def]
+  rw [← cfc_neg, hform, hprod]
 
 end FunctionalCalculusBridges
 
@@ -302,8 +327,9 @@ theorem posDefRelativeEntropy_uniform_sum_le
   simp only [F, Prod.fst_sum, Prod.snd_sum, Prod.smul_fst, Prod.smul_snd, ← Finset.smul_sum] at hj
   simpa only [smul_eq_mul] using hj
 
-/-- Relative entropy is preserved by a common isometric embedding. -/
-private theorem posDefRelativeEntropy_conj_isometry
+/-- The real trace-log expression is invariant under a common isometric embedding of
+Hermitian matrices. -/
+theorem posDefRelativeEntropy_conj_isometry
     (V : Matrix κ ι ℂ) (hVV : Vᴴ * V = 1)
     {A B : Matrix ι ι ℂ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     posDefRelativeEntropy (V * A * Vᴴ) (V * B * Vᴴ) = posDefRelativeEntropy A B := by
