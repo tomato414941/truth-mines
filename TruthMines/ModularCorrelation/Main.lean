@@ -52,17 +52,14 @@ theorem modular_correlation (hm : 2 ≤ m) (hunit : (m : K) ≠ 0) (hd : 1 ≤ d
   rw [Fintype.card_finset,Fintype.card_fin,Nat.cast_pow,Nat.cast_ofNat] at h
   exact h
 
-/-- The ordinary complex character version for binary polynomials.
-The logarithmic-degree problem already occurs for m = 3. -/
-theorem binary_character (hm : 2 ≤ m) (hodd : Odd m) (hd : 1 ≤ d)
-    (P : MvPolynomial (Fin n) (ZMod 2)) (hP : P.totalDegree ≤ d)
+/-- A nontrivial character of the Hamming residue against any bounded
+table of one polynomial over a finite field. -/
+theorem weight_character (hm : 2 ≤ m) (hunit : (m : K) ≠ 0) (hd : 1 ≤ d)
+    (P : MvPolynomial (Fin n) K) (hP : P.totalDegree ≤ d)
+    (f : K → ℂ) (hf : ∀ a, ‖f a‖ ≤ 1)
     (ω : ℂ) (hw : ω ^ m = 1) (hne : ω ≠ 1) :
-    ‖∑ s : Finset (Fin n), (-1:ℂ) ^ (value P s).val * ω ^ s.card‖ ≤
-      2^n * ((m-1 : ℝ) * (31/32) ^ (n / (512*m^2*d^2))) := by
-  have hunit : (m : ZMod 2) ≠ 0 := by
-    rw [Ne,ZMod.natCast_eq_zero_iff,← even_iff_two_dvd]
-    exact Nat.not_even_iff_odd.mpr hodd
-  let f (a : ZMod 2) := (-1:ℂ)^a.val
+    ‖∑ s : Finset (Fin n), f (value P s) * ω ^ s.card‖ ≤
+      2^n * decay n m ((Fintype.card K - 1) * d) := by
   let u (a : ZMod m) := ω^a.val
   have hp (a : ℕ) : u a = ω^a := by
     unfold u
@@ -83,10 +80,27 @@ theorem binary_character (hm : 2 ≤ m) (hodd : Odd m) (hd : 1 ≤ d)
         (hp (a.val+1)).symm
     exact (mul_eq_zero.mp (show (∑ a, u a) * (ω-1) = 0 by
       rw [mul_sub,he,mul_one,sub_self])).resolve_right (sub_ne_zero.mpr hne)
-  have h := modular_correlation hm hunit hd P hP f u
-    (fun a => by simp [f,norm_pow]) (fun a => by simp [u,norm_pow,hn]) hz
-  have hL : width m d = 512*m^2*d^2 := by unfold width; ring
-  simpa only [phaseSum,hp,f,decay,ZMod.card,show (2:ℕ)-1 = 1 by decide,one_mul,hL] using h
+  have h := modular_correlation hm hunit hd P hP f u hf
+    (fun a => by simp [u,norm_pow,hn]) hz
+  simpa only [phaseSum,hp] using h
+
+/-- The classical exponential sum for coprime periods: an additive
+character of a polynomial over a prime field against a nontrivial
+character of the weight. The block length is 2(16m(p-1)d)^2. -/
+theorem prime_field_sum {p : ℕ} [Fact p.Prime] (hm : 2 ≤ m) (hpm : ¬ p ∣ m) (hd : 1 ≤ d)
+    (P : MvPolynomial (Fin n) (ZMod p)) (hP : P.totalDegree ≤ d)
+    (ζ ω : ℂ) (hζ : ζ ^ p = 1) (hw : ω ^ m = 1) (hne : ω ≠ 1) :
+    ‖∑ s : Finset (Fin n), ζ ^ (value P s).val * ω ^ s.card‖ ≤
+      2^n * ((m-1 : ℝ) * (31/32) ^ (n / (2*(16*m*((p-1)*d))^2))) := by
+  have hunit : (m : ZMod p) ≠ 0 := by
+    rw [Ne,ZMod.natCast_eq_zero_iff]
+    exact hpm
+  have hn : ‖ζ‖ = 1 := by
+    apply (pow_eq_one_iff_of_nonneg (norm_nonneg _) (Fact.out : p.Prime).ne_zero).mp
+    rw [← norm_pow,hζ,norm_one]
+  have h := weight_character hm hunit hd P hP (fun a => ζ^a.val)
+    (fun a => by simp [norm_pow,hn]) ω hw hne
+  simpa only [decay,width,ZMod.card] using h
 
 
 end TruthMines.ModularCorrelation

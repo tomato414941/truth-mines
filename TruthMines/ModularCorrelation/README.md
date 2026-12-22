@@ -1,10 +1,10 @@
-# Exponential correlation bounds for modular functions
+# Exponential correlation bounds for modular counting over finite fields
 
 ## Statement
 
-Let $K$ be a finite field of size $p$ and let $m\ge2$ be an integer nonzero in $K$. Let $P$ be any polynomial over $K$ of degree at most $d$, $d\ge1$, on $n$ inputs. Take $x$ uniformly in $\{0,1\}^n$ and put $R=|x|\bmod m$. Set
+Let $K$ be a finite field of size $q$ and let $m\ge2$ be an integer nonzero in $K$. Let $P$ be any polynomial over $K$ of degree at most $d$, $d\ge1$, on $n$ inputs. Take $x$ uniformly in $\{0,1\}^n$ and put $R=|x|\bmod m$. Set
 $$
- D=(p-1)d,\qquad L=2(16mD)^2,\qquad
+ D=(q-1)d,\qquad L=2(16mD)^2,\qquad
  \epsilon=(m-1)(31/32)^{\lfloor n/L\rfloor}.
 $$
 We prove the two inequalities
@@ -14,22 +14,31 @@ $$
  |\mathbb E f(P(x))u(R)|&\le\epsilon .
  \end{aligned}
 $$
-Here $g:K\to\mathbb Z/m\mathbb Z$ is arbitrary. The complex tests $f,u$ have absolute value at most one and $\sum_{j=0}^{m-1}u(j)=0$. In particular for any binary polynomial and fixed odd $m>1$,
+Here $g:K\to\mathbb Z/m\mathbb Z$ is arbitrary. The complex tests $f,u$ have absolute value at most one and $\sum_{j=0}^{m-1}u(j)=0$. There is no symmetry or sparsity condition on $P$.
+
+In particular take a prime $p$ not dividing $m$, a polynomial $P$ over the field with $p$ elements, and roots of unity $\zeta^p=1$, $\omega^m=1$, $\omega\ne1$. Then
 $$
- \left|\mathbb E (-1)^{P(x)}\exp(2\pi\mathrm i |x|/m)\right|
- \le (m-1)(31/32)^{\lfloor n/(512m^2 d^2)\rfloor}.
+ \left|\mathbb E\,\zeta^{P(x)}\omega^{|x|}\right|
+ \le (m-1)(31/32)^{\lfloor n/(2(16m(p-1)d)^2)\rfloor}.
 $$
-There is no symmetry or sparsity condition on $P$. For $m=3$ the block length is $4608d^2$.
+For $p=3$ and $m=5$ the block length is $51200d^2$.
 
 ## Context
 
-The main new case is **unrestricted polynomials over the binary field against the ternary weight character**. [Ivanov, Pavlovic and Viola, §7 immediately before Theorem 42](https://arxiv.org/pdf/2311.09370#page=35) point out the longstanding problem of obtaining exponential decay at logarithmic degree. Their Theorem 42 gives the quadratic degree dependence in the exponent for **symmetric** binary polynomials, with a prefactor $2md$. Our bound gives this dependence for all binary polynomials, including at every fixed power of $\log n$, with a prefactor independent of the degree. We do not determine the exact maximizer in their Conjecture 2. For the unrestricted comparison see [their §§1.2–1.3](https://arxiv.org/pdf/2311.09370#page=3). The classical exponential sum estimate against the ternary character has $4^d$ in the denominator of the exponent. The estimate of order $d/\sqrt n$ alone does not give exponential decay.
+**The classical sums.** For coprime periods these are the exponential sums of [Bourgain](https://doi.org/10.1016/j.crma.2005.03.008) and of [Green, Roy and Straubing](https://doi.org/10.1016/j.crma.2005.07.011). The bound of [Chattopadhyay](https://eccc.weizmann.ac.il/report/2006/107/) for a polynomial of degree $d$ modulo $p$ against counting modulo $m$ is $\exp(-\Omega(n/(p2^{p-1})^d))$. These bounds give nothing once $d\ge\log_2 n$. [Ivanov, Pavlovic and Viola, §7 immediately before Theorem 42](https://arxiv.org/pdf/2311.09370#page=35) call exponential decay at logarithmic degree a long-standing open problem. They treat binary polynomials against the ternary weight character. See also [their §§1.2–1.3](https://arxiv.org/pdf/2311.09370#page=3).
 
-Our proof builds on the basis rewriting method of [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola, §2 and Theorem 3.3](https://arxiv.org/pdf/2609.28839#page=4) for the XOR of versatile functions. **The case $m=2$ is already covered** by [their Lemma 3.2 and Corollary 3.4](https://arxiv.org/pdf/2609.28839#page=8) for arbitrary Boolean tables of one polynomial over a finite field of odd characteristic. Their version has better constants in that case.
+**Two recent results cover part of the range, with better constants.**
 
-For the ternary problem the block does not split into two halves interpolated by the same Hamming ball. In fact the three residue classes cannot even have equal size. We use a common **partial** list of monomials independent on each of the $m$ residue classes, with enough room inside that list for multiplication. The prefix condition below gives that list. We can complete the basis arbitrarily. A second change is to measure room by two constraints. A predictor for the whole residue then lets us retain only one of $m$ labels on a selected block.
+- *Period two.* [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola, Theorem 3.3](https://arxiv.org/pdf/2609.28839#page=8) prove $\exp(-\Omega(n/d^2))$ for the XOR of versatile functions on disjoint blocks. Parity is versatile in odd characteristic by their Lemma 3.2. Their Corollary 3.4 then gives the case $m=2$ of our statement for arbitrary Boolean tables of one polynomial.
+- *Characteristic two.* [Hosseini and Viola, Theorem 1](https://arxiv.org/pdf/2612.35411#page=2), posted on 21 December 2026, determine the maximum of $|\mathbb E(-1)^{P(x)}e^{i\theta|x|}|$ over binary polynomials of degree at most $d$ up to the factor $2/\pi$, for every angle. For fixed $m$ not a power of two and $d=o(\sqrt n)$ this maximum is $\exp(-\Theta_m(n/d^2))$. This settles the conjecture of Ivanov, Pavlovic and Viola up to a constant factor. **For the two-element field our inequality is weaker than theirs and we do not claim it as new.** A Boolean table of a polynomial over a larger field of characteristic two is a binary polynomial of degree at most $(q-1)d$, so their theorem applies there as well.
 
-The theorem concerns one polynomial over a field. It does not settle the composite-modulus circuit problem or make any assertion for a polynomial over a composite residue ring.
+**The remaining range is odd characteristic with $m\ge3$.** Examples are polynomials over the three-element field against period five or four, and polynomials over the five-element field against period three. For these pairs we know of no earlier bound beyond the classical one above. We last searched on 22 December 2026. One argument here handles every coprime pair.
+
+Our proof builds on the basis rewriting method of [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola, §2](https://arxiv.org/pdf/2609.28839#page=4). The argument of Hosseini and Viola is different. It reduces to counting modulo a power of two, where the sign can be absorbed into the phase.
+
+For $m\ge3$ the block does not split into two halves interpolated by the same Hamming ball. In fact the $m$ residue classes need not even have equal size. We use a common **partial** list of monomials independent on each of the $m$ residue classes, with enough room inside that list for multiplication. The prefix condition below gives that list. We can complete the basis arbitrarily. A second change is to measure room by two constraints. A predictor for the whole residue then lets us retain only one of $m$ labels on a selected block.
+
+The theorem concerns one polynomial over a field. It does not settle the composite-modulus circuit problem or make any assertion for a polynomial over a composite residue ring. We do not determine exact maximizers.
 
 ## 1. Common monomials on the residue classes
 
@@ -89,7 +98,7 @@ After the multiplication each resulting term has score at least $w-2s$, with an 
 
 ## 3. Rewriting the products
 
-Partition the inputs into $k=\lfloor n/L\rfloor$ full blocks and fix all remaining bits. Write $H=g(P(x))$ with the weight contribution of the fixed bits subtracted modulo $m$. Each indicator $1_{\{H=a\}}$ is a polynomial over $K$ of degree at most $D$ in the free bits. If the fixed support has size $t$, sum $1-(P-c)^{p-1}$ over $c\in K$ with $g(c)=a+t\bmod m$. Each original variable reads a block bit or a constant. Substitution and reduction of positive powers of Boolean bits to first powers cannot increase the degree.
+Partition the inputs into $k=\lfloor n/L\rfloor$ full blocks and fix all remaining bits. Write $H=g(P(x))$ with the weight contribution of the fixed bits subtracted modulo $m$. Each indicator $1_{\{H=a\}}$ is a polynomial over $K$ of degree at most $D$ in the free bits. If the fixed support has size $t$, sum $1-(P-c)^{q-1}$ over $c\in K$ with $g(c)=a+t\bmod m$. Each original variable reads a block bit or a constant. Substitution and reduction of positive powers of Boolean bits to first powers cannot increase the degree.
 
 Work on the agreement set $E$ where $H$ equals the sum of the block residues. Take all products of the block bases. Retain the product when all blocks are high, or when the **first** low label is plain. These products span every function on $E$.
 
@@ -116,7 +125,7 @@ This proves the second bound.
 
 ## Lean guide
 
-[Main.lean](Main.lean) states the results using unnormalized counts and sums, with all $2^n$ supports present once. [Defs.lean](Defs.lean) defines these statistics. The two general theorems are `residue_prediction` and `modular_correlation`. The character specialization `binary_character` takes a nontrivial $m$-th root of unity.
+[Main.lean](Main.lean) states the results using unnormalized counts and sums, with all $2^n$ supports present once. [Defs.lean](Defs.lean) defines these statistics. The two general theorems are `residue_prediction` and `modular_correlation`. The specialization `weight_character` takes a nontrivial $m$-th root of unity and any bounded table. `prime_field_sum` is the classical sum of two characters over a prime field.
 
 - [Independent.lean](Independent.lean) proves simultaneous independence by combining [the short-degree argument](Short.lean), [pair differences](Pair.lean) and [prefix control](Walk.lean).
 - [Band.lean](Band.lean), [Room.lean](Room.lean) and [Fraction.lean](Fraction.lean) give the count and margin estimates. [Block.lean](Block.lean) extends the partial family to a basis.
