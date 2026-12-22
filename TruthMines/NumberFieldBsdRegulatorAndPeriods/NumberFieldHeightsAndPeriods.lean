@@ -104,6 +104,7 @@ export TruthMines.Core.NumberTheory.EllipticArithmetic (
   numberFieldBsdRegulator_variableChange
 )
 
+@[simp]
 theorem numberFieldNeronTateHeight_rat_eq (W : WeierstrassCurve ℚ) [W.IsElliptic]
     (P : W.toAffine.Point) :
     numberFieldNeronTateHeight W P = neronTateHeight W P := rfl
@@ -121,10 +122,22 @@ section NumberFieldBaseChangeScaling
 
 open scoped Classical
 
-export TruthMines.Core.NumberTheory.Arith (
-  sum_infinitePlace_mult_mul_eq_sum_embeddings
-  logHeight₁_algebraMap_eq_finrank_mul
-)
+/-- Rewriting weighted sums over `InfinitePlace F` as unweighted sums over complex embeddings
+`φ : F →+* ℂ`. -/
+theorem sum_infinitePlace_mult_mul_eq_sum_embeddings
+    {F : Type*} [Field F] [NumberField F] (g : ℝ → ℝ) (x : F) :
+    ∑ w : InfinitePlace F, (w.mult : ℝ) * g (w x) = ∑ φ : F →+* ℂ, g ‖φ x‖ := by
+  rw [← Finset.univ.sum_fiberwise (fun φ : F →+* ℂ ↦ InfinitePlace.mk φ)]
+  refine Finset.sum_congr rfl fun w _ ↦ ?_
+  have hcongr :
+      ∑ φ ∈ Finset.univ.filter (fun φ : F →+* ℂ ↦ InfinitePlace.mk φ = w), g ‖φ x‖ =
+        ∑ _φ ∈ Finset.univ.filter (fun φ : F →+* ℂ ↦ InfinitePlace.mk φ = w), g (w x) := by
+    refine Finset.sum_congr rfl fun φ hφ ↦ ?_
+    have hw : InfinitePlace.mk φ = w := (Finset.mem_filter.mp hφ).2
+    rw [← hw, InfinitePlace.apply]
+  rw [hcongr, Finset.sum_const, InfinitePlace.card_filter_mk_eq, nsmul_eq_mul]
+
+export TruthMines.Core.NumberTheory.Arith (logHeight₁_algebraMap_eq_finrank_mul)
 
 export TruthMines.Core.NumberTheory.EllipticArithmetic (
   baseChange_isElliptic

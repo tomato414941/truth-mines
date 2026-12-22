@@ -81,7 +81,9 @@ This does not assert finite generation or the BSD leading-term formula.
 
 [AffinePointBaseChange.lean](AffinePointBaseChange.lean) supplies the
 existing native point-group map under base extension. The scalar
-[relative Weil height comparison](../Arith/AlgHeight/NumberFieldExtension.lean) and
+[relative Weil height comparison](../Arith/AlgHeight/NumberFieldExtension.lean)
+is obtained by clearing denominators in Core's normalized-height
+embedding invariance. The comparison and
 [canonical height transport](Heights/Transport.lean) retain their
 existing number-field BSD callers.
 
