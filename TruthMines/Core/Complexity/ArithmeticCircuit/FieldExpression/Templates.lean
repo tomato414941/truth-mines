@@ -43,6 +43,36 @@ def deadline (t : ℕ → ℕ) : Expr → ℕ
   | .add l r | .mul l r => max (deadline t l) (deadline t r) + 1
   | _ => 0
 
+/-- A physically unissued operation costs no tick. This sharper variant also
+controls the small-size base constructions without ever using a unit-time
+estimate for a gate that was removed. -/
+def foldedDeadline (k : ℕ → Kind) (t : ℕ → ℕ) : Expr → ℕ
+  | .var i => t i
+  | .add l r => max (foldedDeadline k t l) (foldedDeadline k t r) +
+      price false (statistics k l).kind (statistics k r).kind
+  | .mul l r => max (foldedDeadline k t l) (foldedDeadline k t r) +
+      price true (statistics k l).kind (statistics k r).kind
+  | _ => 0
+
+private theorem price_le (b : Bool) (x y : Kind) : price b x y ≤ 1 := by
+  unfold price; split <;> decide
+
+theorem folded_le {e : Expr} {n : ℕ} {f : MvPolynomial ℕ K} (H : Expression K e n f)
+    (k : ℕ → Kind) (t : ℕ → ℕ) : foldedDeadline k t e ≤ deadline t e := by
+  induction H with
+  | atom i => exact le_rfl
+  | add a b hl hr | mul a b hl hr =>
+    exact Nat.add_le_add (max_le_max hl hr) (price_le _ _ _)
+
+theorem folded_work {e : Expr} {n : ℕ} {f : MvPolynomial ℕ K} (H : Expression K e n f)
+    (k : ℕ → Kind) (t : ℕ → ℕ) (B : ℕ) (ht : ∀ i, t i ≤ B) :
+    foldedDeadline k t e ≤ B + (statistics k e).work := by
+  induction H with
+  | atom i => exact ht i
+  | add a b hl hr | mul a b hl hr =>
+    simp only [foldedDeadline, statistics, Statistics.join]
+    omega
+
 /-- All five assertions refer to the very same prefix-preserving gate extension. -/
 structure Witness (d : CircuitDag K V m) (f : MvPolynomial V K) (k : Kind) (w t : ℕ) where
   step : GateStep d
@@ -57,7 +87,7 @@ variable {f g : MvPolynomial V K} {k j : Kind} {w s t u : ℕ}
 noncomputable def Witness.join (b : Bool) (P : Witness d f k w t)
     (Q : Witness P.step.ext.dag g j s u) :
     Witness d ((binaryOp b).applyPoly f g) (outputKind b k j)
-      (w+s+price b k j) (max t u + 1) := by
+      (w+s+price b k j) (max t u + price b k j) := by
   let x := P.step.out.keep Q.step.ext
   let y := Q.step.out
   let Z := combine b x y
@@ -69,7 +99,9 @@ noncomputable def Witness.join (b : Bool) (P : Witness d f k w t)
   have hyk : y.kind = j := Q.kind
   have hyt : y.time ≤ u := Q.ready
   obtain ⟨hzt, hzh⟩ := combine_clock b x y
-  have hbnd : max x.time y.time + 1 ≤ max t u + 1 := Nat.succ_le_succ (max_le_max hxt hyt)
+  rw [hxk, hyk] at hzt hzh
+  have hbnd : max x.time y.time + price b k j ≤ max t u + price b k j :=
+    Nat.add_le_add_right (max_le_max hxt hyt) _
   refine ⟨⟨E,Z.out⟩, ?_, ?_, ?_, hzt.trans hbnd, ?_⟩
   · exact (combine_value b x y).trans (congrArg₂ (binaryOp b).applyPoly hxv hyv)
   · simpa [hxk, hyk] using combine_kind b x y
@@ -77,9 +109,9 @@ noncomputable def Witness.join (b : Bool) (P : Witness d f k w t)
     rw [combine_size, hxk, hyk, Q.cost, P.cost]
     omega
   · change horizon (combine b x y).ext.dag ≤ _
-    have hp : horizon P.step.ext.dag ≤ max (horizon d) (max t u + 1) :=
+    have hp : horizon P.step.ext.dag ≤ max (horizon d) (max t u + price b k j) :=
       P.span.trans (max_le_max_left _ (by omega))
-    have hq : horizon Q.step.ext.dag ≤ max (horizon d) (max t u + 1) :=
+    have hq : horizon Q.step.ext.dag ≤ max (horizon d) (max t u + price b k j) :=
       Q.span.trans (max_le hp (by omega))
     exact hzh.trans (max_le hq (hbnd.trans (le_max_right _ _)))
 
@@ -91,7 +123,7 @@ theorem realize_template {e : Expr} {n : ℕ} {h : MvPolynomial ℕ K}
     ∀ {m : ℕ} (d : CircuitDag K V m) (env : ℕ → Reg d),
       (∀ j, (env j).value = v j) → (∀ j, (env j).kind = ks j) → (∀ j, (env j).time ≤ ts j) →
       Nonempty (Witness d (MvPolynomial.bind₁ v h) (statistics ks e).kind
-        (statistics ks e).work (deadline ts e)) := by
+        (statistics ks e).work (foldedDeadline ks ts e)) := by
   induction tree with
   | atom i =>
     intro m d env hv hk ht
@@ -105,7 +137,7 @@ theorem realize_template {e : Expr} {n : ℕ} {h : MvPolynomial ℕ K}
       (fun j => (Reg.keep_value _ _).trans (hv j)) hk
       (fun j => (Reg.keep_time _ _).le.trans (ht j))
     first
-    | exact ⟨by simpa [statistics, Statistics.join, deadline, binaryOp, GateOp.applyPoly] using (Witness.join false P Q)⟩
-    | exact ⟨by simpa [statistics, Statistics.join, deadline, binaryOp, GateOp.applyPoly] using (Witness.join true P Q)⟩
+    | exact ⟨by simpa [statistics, Statistics.join, foldedDeadline, binaryOp, GateOp.applyPoly] using (Witness.join false P Q)⟩
+    | exact ⟨by simpa [statistics, Statistics.join, foldedDeadline, binaryOp, GateOp.applyPoly] using (Witness.join true P Q)⟩
 
 end TruthMines.Core.Complexity.DivisionFree.Brent.FieldExpression

@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.Complexity.ArithmeticCircuit.FieldExpression.Templates
 public import TruthMines.Core.Complexity.ArithmeticCircuit.FieldExpression.Budget
-public import TruthMines.Core.Complexity.ArithmeticCircuit.FieldExpression.Elementary
+public import TruthMines.Core.Complexity.ArithmeticCircuit.FieldExpression.Decomposition
 
 /-!
 # Four-entry stencil: exact work, literal folding and unequal input clocks
@@ -80,6 +80,12 @@ def entryCost (o : PathOp) (A I : Shape) (atom : Bool) (i j : Fin 2) :=
 def fourCost (o : PathOp) (A I : Shape) (atom : Bool) :=
   entryCost o A I atom 0 0 + entryCost o A I atom 0 1 +
     entryCost o A I atom 1 0 + entryCost o A I atom 1 1
+
+theorem entryCost_le_sum (o : PathOp) (A I : Shape) (atom : Bool) (i j : Fin 2) :
+    entryCost o A I atom i j ≤ fourCost o A I atom := by
+  have hi : i = 0 ∨ i = 1 := by fin_cases i <;> decide
+  have hj : j = 0 ∨ j = 1 := by fin_cases j <;> decide
+  rcases hi with rfl | rfl <;> rcases hj with rfl | rfl <;> unfold fourCost <;> omega
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 650000 in

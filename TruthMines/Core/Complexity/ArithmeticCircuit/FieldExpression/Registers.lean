@@ -183,16 +183,16 @@ theorem combine_value (b : Bool) (x y : Reg d) :
 /-- A neutral step never delays an input; a real gate costs exactly one layer.
 The entire enlarged array, including any earlier independent work, is also bounded. -/
 theorem combine_clock (b : Bool) (x y : Reg d) :
-    (combine b x y).out.time ≤ max x.time y.time + 1 ∧
-    horizon (combine b x y).ext.dag ≤ max (horizon d) (max x.time y.time + 1) := by
-  unfold combine
+    (combine b x y).out.time ≤ max x.time y.time + price b x.kind y.kind ∧
+    horizon (combine b x y).ext.dag ≤ max (horizon d) (max x.time y.time + price b x.kind y.kind) := by
+  unfold combine price
   cases action b x.kind y.kind
   · change (Reg.literal d false).time ≤ _ ∧ horizon d ≤ _
     simp
   · change x.time ≤ _ ∧ horizon d ≤ _
-    exact ⟨by omega, le_max_left _ _⟩
+    exact ⟨le_max_left _ _, le_max_left _ _⟩
   · change y.time ≤ _ ∧ horizon d ≤ _
-    exact ⟨by omega, le_max_left _ _⟩
+    exact ⟨le_max_right _ _, le_max_left _ _⟩
   · change (GateStep.emit b x y).out.time ≤ _ ∧ horizon (GateStep.emit b x y).ext.dag ≤ _
     rw [GateStep.emit_time]
     exact ⟨le_rfl, le_rfl⟩

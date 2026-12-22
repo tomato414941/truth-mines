@@ -30,7 +30,7 @@ def node (o : Op 2) (x y : Term V) : Term V :=
     occurrences (node o x y) = occurrences x + occurrences y := by
   cases o <;> rfl
 
-private theorem node_ext (o : Op 2) (xs : Fin 2 → Term V) :
+theorem node_ext (o : Op 2) (xs : Fin 2 → Term V) :
     FirstOrder.Language.Term.func (L := lang) o xs = node o (xs 0) (xs 1) := by
   unfold node FirstOrder.Language.Functions.apply₂
   congr 1
@@ -146,7 +146,7 @@ def Frame.pathOp (f : Frame V) : PathOp :=
 
 def asVec (x : S × S) : Fin 2 → S := ![x.1, x.2]
 
-private theorem realize_node (op : Op 2) (x y : Term V) (v : V → S × S) :
+theorem realize_node (op : Op 2) (x y : Term V) (v : V → S × S) :
     (node op x y).realize v = homogeneous op ![x.realize v, y.realize v] := by
   unfold node; exact FirstOrder.Language.Term.realize_functions_apply₂
 
