@@ -6,7 +6,6 @@ import Mathlib.Algebra.MonoidAlgebra.Module
 public import Mathlib.Data.ZMod.Units
 import Mathlib.LinearAlgebra.Finsupp.Defs
 import Mathlib.Data.Nat.Totient
-import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Ring
 
 /-!
@@ -83,7 +82,7 @@ private theorem reduce_liftDigit (n : ℕ) (hn : 0 < n) (u : CycUnits p n) (j : 
   rw [reduce_val, liftDigit_val,Nat.add_mul_mod_self_left,Nat.mod_eq_of_lt (ZMod.val_lt _)]
 
 /-- Over a positive-depth unit, every lift is obtained once by a base-p digit. -/
-@[no_expose] def fiberEquiv (n : ℕ) (hn : 0 < n) (u : CycUnits p n) :
+private def fiberEquiv (n : ℕ) (hn : 0 < n) (u : CycUnits p n) :
     Fin p ≃ {v : CycUnits p (n+1) // reduce p n v = u} := by
   let e (j : Fin p) : {v : CycUnits p (n+1) // reduce p n v = u} :=
     ⟨liftDigit p n hn u j,reduce_liftDigit p n hn u j⟩
@@ -108,12 +107,6 @@ private theorem reduce_liftDigit (n : ℕ) (hn : 0 < n) (u : CycUnits p n) (j : 
     apply ZMod.val_injective _
     rw [liftDigit_val,← hcast]
     exact Nat.mod_add_div _ _
-
-theorem fiberEquiv_val (n : ℕ) (hn : 0 < n) (u : CycUnits p n) (j : Fin p) :
-    ((fiberEquiv p n hn u j).val : ZMod (p^(n+1))).val =
-      (u : ZMod (p^n)).val + p^n * j.val := by
-  unfold fiberEquiv
-  exact liftDigit_val p n hn u j
 
 variable (R : Type*) [CommRing R]
 
