@@ -512,7 +512,7 @@ theorem partitionFunction_hasSum_physicalWilsonTransfer
 /-- Restrict an original periodic link field to its spatial links on the
 given time slice. The incoming configuration and the slice Haar coordinates
 are the actual Wilson lattices, not new configuration types. -/
-@[expose] def spatialSliceAt {N : ℕ} {L : Fin 4 → ℕ}
+def spatialSliceAt {N : ℕ} {L : Fin 4 → ℕ}
     (U : GaugeConfig N L) (t : ZMod (L 0)) :
     SliceSpace (fun j : Fin 3 => L j.succ) N :=
   fun p => U (Fin.cons (α := fun i : Fin 4 => ZMod (L i)) t (fun j => p.1.1 j.succ), p.1.2)
@@ -548,7 +548,7 @@ private theorem spatialSliceAt_lay {N T : ℕ} {S : Fin 3 → ℕ} (U : GaugeCon
 
 /-- The product of the prescribed spatial observables on the original
 periodic configuration, with unobserved slices assigned the unit. -/
-@[expose] def spatialWilsonPeriodicObservable {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]
+def spatialWilsonPeriodicObservable {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)]
     (F : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ)) :
     GaugeConfig N L → ℂ :=
   fun U => ∏ t : ZMod (L 0), F t (spatialSliceAt U t)
