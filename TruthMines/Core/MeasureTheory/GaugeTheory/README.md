@@ -85,12 +85,15 @@ L² vectors. For `R(g)u(x) = u(xg)` the symbol is
 Inversion relates this convention to the left regular action.
 
 [`CompactGroupConvolutionCompleteness.lean`](CompactGroupConvolutionCompleteness.lean)
-proves that for a compact group with a faithful finite-dimensional
-continuous unitary realization, the norm closure of these convolution
-operators is exactly the image of the c₀ direct sum of irreducible
-matrix blocks under the concrete isometric *-representation. The headline
-`compactGroupConvolutionC0` specifies this very map and its symbol
-intertwining as well as its image.
+proves that for every compact Hausdorff group, the norm closure of
+these convolution operators is exactly the image of the c₀ direct sum
+of irreducible matrix blocks under the concrete isometric *-representation.
+The headline `compactHausdorffGroupConvolutionC0` also specifies the
+symbol intertwining and norm-nullness. It does not assume a faithful
+finite-dimensional representation: the
+[point-separation theorem](CompactGroupPointSeparation.lean) proves that
+finite-dimensional continuous unitary representations separate points.
+The earlier matrix-group API `compactGroupConvolutionC0` remains available.
 `rightConvolution_eq_fourierBlocksRepresentation` identifies the action
 of every continuous kernel, and `compactGroupFourierVanishing` states
 that only finitely many symbol blocks have norm at least any given
@@ -99,7 +102,7 @@ column `j`, the kernel is `dim ρ · conj(ρᵢⱼ)`: the action takes the
 basis vector `j` to `i`, without a transpose. This is the reduced
 C*-algebra conclusion of
 [Raum, Theorem 8.3.11](https://sven.raum-brothers.eu/data/teaching/2016-17/AHA/aha-lecture-notes-2017-05-18.pdf#page=53)
-for compact matrix groups, independent of Wilson transfer operators.
+for compact Hausdorff groups, independent of Wilson transfer operators.
 In the usual reduced group C*-algebra, continuous kernels give the same
 norm closure as L¹ kernels because they are dense in L¹ and the
 integrated regular representation is L¹-contractive.
