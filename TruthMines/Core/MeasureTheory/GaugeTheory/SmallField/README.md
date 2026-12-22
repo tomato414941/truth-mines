@@ -25,8 +25,8 @@ The present change does not migrate any existing caller.
 functional calculus and scalar complex logarithm bound.
 [OrderedExponentials.lean](OrderedExponentials.lean) controls the
 ordered quadratic product. [FourFactorBCH.lean](FourFactorBCH.lean)
-combines these ingredients on the half unit ball: if (s) is the sum
-of the four generator norms, the BCH log remainder is at most (3s^3).
+combines these ingredients on the half unit ball: if `s` is the sum
+of the four generator norms, the BCH log remainder is at most `3s^3`.
 
 ## Why the logarithm and action estimates fit together
 
@@ -44,7 +44,7 @@ rank-independent operator-norm ball need not be traceless. For the
 plaquette product, keep all four link fields on the straight
 exponential path. The path never reaches the branch cut under the
 smallness hypothesis. The trace of the logarithm is continuous and,
-by the determinant relation, always an integer multiple of (2\pi i).
+by the determinant relation, always an integer multiple of $2\pi i$.
 It is zero at the identity.
 
 [Examples.lean](Examples.lean) checks the actual one-site torus with
@@ -73,6 +73,12 @@ model; the present interface uses the native Wilson model and
 explicit operator-norm radius and error instead. No first
 formalization or continuum/mass-gap claim is made.
 
-For a later small-field integral, the quadratic form must be used on
-a sector with its zero modes removed. The resulting determinant and
-Gaussian normalization are not claimed by this draft.
+The periodic quadratic form can have zero modes. A normalized Gaussian
+on the entire field space therefore cannot be inferred: one can keep a
+finite cutoff in the zero modes or pass to a complementary sector.
+No Gaussian integral or normalization is asserted by this package.
+
+Build the theorem and its Pauli regression with:
+```sh
+lake build TruthMines.Core.MeasureTheory.GaugeTheory.SmallField.Examples
+```
