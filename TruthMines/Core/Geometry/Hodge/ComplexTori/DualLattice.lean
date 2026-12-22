@@ -22,7 +22,8 @@ Mathlib quotients with finite kernel: the lattice-level polarization
 isogeny. Identifying `V ⧸ L̂` with the dual abelian variety `Pic⁰`
 is not asserted; that requires the Appell–Humbert theorem.
 
-Reference: Birkenhake–Lange, *Complex Abelian Varieties*, Ch. 3, §1;
+References: Birkenhake–Lange, *Complex Abelian Varieties*, Ch. 2, §4 and
+Ch. 4, §1 (1st ed.);
 Mumford, *Abelian Varieties*, II, §6.
 -/
 
