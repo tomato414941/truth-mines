@@ -232,6 +232,8 @@ with normalized left Haar measure. Invariance on the right and regularity
 are consequences, not hypotheses of this theorem. -/
 theorem compactHausdorffGroupBochner [T2Space G]
     (f : C(G, ℂ)) : CompactGroupBochnerTarget μ f := by
+  -- Compact left-invariant finite measures are regular (Haar uniqueness).
+  let _ : μ.WeaklyRegular := inferInstance
   let _ : Measure.IsMulRightInvariant μ := compactProb_isMulRightInvariant μ
   let h := isHilbertSum_haarFourier_of_dense μ (dense_irrepCoefficientSpan_compactHausdorff μ)
   exact compactGroupBochner_of_blockPositivity μ
