@@ -48,40 +48,4 @@ structure CircuitDag.ProcessorSchedule (d : CircuitDag K V m) (processors ticks 
   inBounds : ∀ i, start i < ticks
   exclusive : Function.Injective fun i => (start i, processor i)
 
-private theorem WireRef.sequential_ready (w : WireRef K V m) :
-    w.readyAt (fun i => i.val) ≤ m := by
-  rcases w with v | (k | i)
-  · exact Nat.zero_le _
-  · exact Nat.zero_le _
-  · exact i.isLt
-
-/-- The original topological order is a one-processor schedule without free gates.
-In particular the scheduler's precedence and capacity conditions are jointly inhabited. -/
-def CircuitDag.sequential (d : CircuitDag K V m) : d.ProcessorSchedule 1 m where
-  start i := i.val
-  processor _ := 0
-  respects := by
-    induction d with
-    | nil => trivial
-    | snoc prev op l r ih =>
-      exact ⟨ih, l.sequential_ready, r.sequential_ready⟩
-  inBounds i := i.isLt
-  exclusive := by
-    intro i j h
-    exact Fin.ext (congrArg Prod.fst h)
-
-/-- More physical processors do not invalidate a legal schedule. -/
-def CircuitDag.ProcessorSchedule.more {d : CircuitDag K V m}
-    (S : d.ProcessorSchedule p t) {q : ℕ} (hpq : p ≤ q) : d.ProcessorSchedule q t where
-  start := S.start
-  processor i := (S.processor i).castLE hpq
-  respects := S.respects
-  inBounds := S.inBounds
-  exclusive := by
-    intro i j h
-    apply S.exclusive
-    apply Prod.ext
-    · exact congrArg (fun z : ℕ × Fin q => z.1) h
-    · exact Fin.ext (congrArg (fun z : ℕ × Fin q => z.2.val) h)
-
 end TruthMines.Core.Complexity.DivisionFree

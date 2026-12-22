@@ -20,13 +20,19 @@ This module does not define the [different notion of a circuit in an algebraic m
 Lean's addition/multiplication expression syntax with counted atom occurrences. Its
 formal polynomial agrees with the standard evaluator on every supplied input.
 The result must be one shared circuit, chosen before any input values or number of
-processors, using only the primary atoms and addition/multiplication gates.
+processors. Its variable type contains only atom names that occur syntactically
+in that particular expression (including occurrences canceled by ring arithmetic);
+adding gates cannot request an unrelated input. Only +/× gates are permitted.
 
 [ProcessorSchedule.lean](ProcessorSchedule.lean) checks actual predecessor wires and
 distinct hardware slots. [LayerScheduling.lean](LayerScheduling.lean) proves that a
 schedule of `m` gates in `t` unrestricted layers can be run on every `p > 0`
 processors in `u` ticks with `u * p ≤ m + (p - 1) * t`.
 This is the scheduling part of [Brent, 1974, §5, Theorem 2](https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf).
+[BrentDecomposition.lean](BrentDecomposition.lean) proves both balanced-cut lemmas
+with their formal polynomial identities. [BrentTimeBudget.lean](BrentTimeBudget.lean)
+proves the five-, three- and four-tick reserves with exact integer inequalities,
+and checks the final comparison with the real logarithm.
 What remains is the construction of a single circuit with at most `2(n-1)` gates
 and depth at most `4 log₂ n` for **every** expression. The intended proof follows
 the paired value/affine-coefficient construction in [Brent, 1973, §§2, 4](https://maths-people.anu.edu.au/~brent/pd/rpb018i.pdf).

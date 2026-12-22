@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Mathlib.Algebra.MvPolynomial.Rename
 public import Mathlib.Algebra.Ring.GrindInstances
 public import Init.Grind.Ring.CommSolver
 public import TruthMines.Core.Complexity.ArithmeticCircuit.LayerScheduling
@@ -25,6 +26,17 @@ set_option autoImplicit false
 namespace TruthMines.Core.Complexity.DivisionFree.Brent
 
 abbrev Expr := Lean.Grind.CommRing.Expr
+
+/-- Syntactic input names, regardless of cancellation in a particular ring.
+This is a property of the expression, not of its normalized polynomial. -/
+def atomNames : Expr → Finset ℕ
+  | .var i => {i}
+  | .neg e | .pow e _ => atomNames e
+  | .add a b | .sub a b | .mul a b => atomNames a ∪ atomNames b
+  | .num _ | .natCast _ | .intCast _ => ∅
+
+/-- Every gate and the output can request only these input locations. -/
+abbrev Atom (e : Expr) := {i : ℕ // i ∈ atomNames e}
 
 /-- The addition/multiplication fragment of the standard expression type,
 indexed by its number of atom occurrences and its formal polynomial. -/
@@ -53,6 +65,26 @@ theorem Expression.eval_denote (h : Expression K e n f)
     rw [map_mul, ha, hb]
     rfl
 
+/-- Every expression in the source fragment has at least one syntactic atom. -/
+theorem Expression.hasAtom (h : Expression K e n f) : (atomNames e).Nonempty := by
+  induction h with
+  | atom => simp [atomNames]
+  | add l r ih _ => exact ih.mono Finset.subset_union_left
+  | mul l r ih _ => exact ih.mono Finset.subset_union_left
+
+/-- A renaming that fixes the syntactic inputs fixes the expression's formal
+polynomial, even in characteristics where its polynomial support is smaller. -/
+theorem Expression.rename_fixed (h : Expression K e n f) (ρ : ℕ → ℕ)
+    (fixes : ∀ i ∈ atomNames e, ρ i = i) : MvPolynomial.rename ρ f = f := by
+  induction h with
+  | atom i => rw [MvPolynomial.rename_X, fixes i (by simp [atomNames])]
+  | add l r hl hr =>
+    rw [map_add, hl (fun i hi => fixes i (Finset.mem_union_left _ hi)),
+      hr (fun i hi => fixes i (Finset.mem_union_right _ hi))]
+  | mul l r hl hr =>
+    rw [map_mul, hl (fun i hi => fixes i (Finset.mem_union_left _ hi)),
+      hr (fun i hi => fixes i (Finset.mem_union_right _ hi))]
+
 /-- Primary atoms and earlier gate outputs are the only wires needed by the
 original arithmetic model. In particular no ring-specific precomputed scalar
 is a free source of information. -/
@@ -73,8 +105,8 @@ is counted; it must be scheduled on one of the actual processors. No subtraction
 division, or tests on the data are available. -/
 def FiniteProcessorEvaluation (K : Type*) [CommRing K] : Prop :=
   ∀ (e : Expr) (n : ℕ) (f : MvPolynomial ℕ K), Expression K e n f →
-    ∃ c : ArithmeticCircuit K ℕ,
-      c.eval = f ∧ c.dag.AddMulOnly ∧ atomicGates c.dag ∧ atomOrGate c.output ∧
+    ∃ c : ArithmeticCircuit K (Atom e),
+      MvPolynomial.rename Subtype.val c.eval = f ∧ c.dag.AddMulOnly ∧ atomicGates c.dag ∧ atomOrGate c.output ∧
       c.size ≤ 2 * (n - 1) ∧
         ∀ p : ℕ, 0 < p → ∃ t : ℕ, Nonempty (c.dag.ProcessorSchedule p t) ∧
           (t : ℝ) ≤ 4 * Real.logb 2 (n : ℝ) + 2 * ((n - 1 : ℕ) : ℝ) / (p : ℝ)
@@ -84,7 +116,7 @@ omit [CommRing K] in
 scheduler. A *single* shared circuit with the two required bounds supplies all
 processor counts by the actual layer batching theorem. The construction of such
 a circuit for every expression is the remaining part of Brent's result. -/
-theorem finite_of_shared_layers (c : ArithmeticCircuit K ℕ)
+theorem finite_of_shared_layers {V : Type*} (c : ArithmeticCircuit K V)
     (hsize : c.size ≤ 2 * (n - 1)) (levels : Fin c.size → ℕ) (t : ℕ)
     (hwire : c.dag.RespectsWires levels) (hlayers : ∀ i, levels i < t)
     (hdepth : (t : ℝ) ≤ 4 * Real.logb 2 (n : ℝ)) (p : ℕ) (hp : 0 < p) :
