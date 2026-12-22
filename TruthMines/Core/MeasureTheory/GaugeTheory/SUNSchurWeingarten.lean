@@ -124,31 +124,17 @@ theorem det_unitaryExp_eq_one_of_trace_eq_zero {N : ℕ}
     {B : Matrix (Fin N) (Fin N) ℂ} (hBH : B.IsHermitian) (hBtr : B.trace = 0) (t : ℝ) :
     (TruthMines.Core.unitaryExp B t).det = 1 := by
   let U : Matrix (Fin N) (Fin N) ℂ := (hBH.eigenvectorUnitary : Matrix (Fin N) (Fin N) ℂ)
-  let W : (Matrix (Fin N) (Fin N) ℂ)ˣ := Unitary.toUnits hBH.eigenvectorUnitary
-  let lam : Fin N → ℂ := fun k => (hBH.eigenvalues k : ℂ)
-  have hU : IsUnit U := ⟨W, rfl⟩
-  have hUinv : U⁻¹ = star U := (Matrix.coe_units_inv W).symm
   have hUUh : U * star U = 1 := Matrix.mem_unitaryGroup_iff.mp hBH.eigenvectorUnitary.2
-  have hUhU : star U * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hBH.eigenvectorUnitary.2
-  have hB_spec : B = U * Matrix.diagonal lam * star U := hBH.spectral_theorem
   let z : ℂ := (t : ℂ) * Complex.I
   have hsmul : t • (Complex.I • B) = z • B := by
     ext i j; simp [z, Complex.real_smul, mul_assoc]
-  have hzB : z • B = U * Matrix.diagonal (fun k => z * lam k) * star U := by
-    calc
-      z • B = z • (U * Matrix.diagonal lam * star U) := congrArg (z • ·) hB_spec
-      _ = U * Matrix.diagonal (fun k => z * lam k) * star U := by
-        rw [← smul_mul_assoc, ← mul_smul_comm, ← Matrix.diagonal_smul]; rfl
-  have hexp : TruthMines.Core.unitaryExp B t =
-      U * Matrix.diagonal (fun k => Complex.exp (z * lam k)) * star U := by
-    unfold TruthMines.Core.unitaryExp
-    rw [hsmul, hzB, ← hUinv, Matrix.exp_conj _ _ hU, hUinv, Matrix.exp_diagonal]
-    simp only [Complex.exp_eq_exp_ℂ, Pi.exp_def]
-  rw [hexp, Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul, hUUh,
-    Matrix.det_one, one_mul, Matrix.det_diagonal, ← Complex.exp_sum]
-  have hsum_lam : (∑ k : Fin N, lam k) = B.trace := by
-    rw [hB_spec, Matrix.trace_mul_cycle, hUhU, Matrix.one_mul, Matrix.trace_diagonal]
-  rw [← Finset.mul_sum, hsum_lam, hBtr, mul_zero, Complex.exp_zero]
+  unfold TruthMines.Core.unitaryExp
+  have hsum : (∑ k : Fin N, (hBH.eigenvalues k : ℂ)) = B.trace := by
+    simpa using hBH.trace_eq_sum_eigenvalues.symm
+  rw [hsmul, TruthMines.Core.exp_smul_isHermitian_eq_conj_diagonal hBH z,
+    Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul, hUUh,
+    Matrix.det_one, one_mul, Matrix.det_diagonal, ← Complex.exp_sum, ← Finset.mul_sum,
+    hsum, hBtr, mul_zero, Complex.exp_zero]
 
 /-- `exp(t i B)` as an element of `SU(N)` for traceless Hermitian `B`. -/
 noncomputable def sunExp {N : ℕ} (B : Matrix (Fin N) (Fin N) ℂ)
@@ -405,13 +391,8 @@ theorem integral_sunHaar_trace_mul_eq_zero
 theorem integral_sunHaar_entry_eq_zero
     {N : ℕ} (hN : 2 ≤ N) (i j : Fin N) :
     (∫ g : SUN N, g.1 i j ∂(sunHaar N)) = 0 := by
-  have hpt : ∀ g : SUN N, (g.1 * Matrix.single j i (1 : ℂ)).trace = g.1 i j := by
-    intro g
-    rw [Matrix.trace_mul_comm, Matrix.trace, Finset.sum_eq_single j]
-    · simp [Matrix.diag, Matrix.single_mul_apply_same]
-    · intro b _ hbj
-      simp [Matrix.diag, Matrix.single_mul_apply_of_ne (1 : ℂ) j i b b hbj]
-    · simp
+  have hpt : ∀ g : SUN N, (g.1 * Matrix.single j i (1 : ℂ)).trace = g.1 i j :=
+    fun g => by simpa using Matrix.trace_mul_single g.1 j i (1 : ℂ)
   simpa only [hpt] using integral_sunHaar_trace_mul_eq_zero hN (Matrix.single j i (1 : ℂ))
 
 /-- Exact sesquilinear `SU(N)` Weingarten trace pairing:
@@ -480,9 +461,8 @@ theorem integral_sunHaar_trace_mul_conj_trace_eq
     rw [hk_sum]
     simp
   simp_rw [h1]
-  have htrAB : (A * Bᴴ).trace = ∑ j : Fin N, ∑ i : Fin N, A j i * star (B j i) := by
-    simp [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
-  rw [htrAB, Finset.sum_comm, Finset.mul_sum]
+  rw [Matrix.trace_mul_comm A Bᴴ, show (Bᴴ * A).trace = TruthMines.Core.hsInner B A from rfl,
+    TruthMines.Core.hsInner_eq_sum, Finset.sum_comm, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => by ring
@@ -599,10 +579,10 @@ theorem integral_sunHaar_normSq_trace_mul_eq
   rw [integral_sunHaar_trace_mul_conj_trace_eq N J J]
   have hsum_real : (J * Jᴴ).trace =
       (((∑ a : Fin N, ∑ b : Fin N, Complex.normSq (J a b)) : ℝ) : ℂ) := by
-    simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.conjTranspose_apply]
-    push_cast
-    refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => ?_
-    rw [Complex.star_def, Complex.mul_conj]
+    rw [Matrix.trace_mul_comm, show (Jᴴ * J).trace = TruthMines.Core.hsInner J J from rfl,
+      TruthMines.Core.hsInner_self_eq_hsNormSq]
+    unfold TruthMines.Core.hsNormSq
+    simp_rw [Complex.normSq_eq_norm_sq]
   rw [hsum_real]
   have hdiv_real : ((1 : ℂ) / (N : ℂ)) = (((1 / (N : ℝ)) : ℝ) : ℂ) := by push_cast; rfl
   rw [hdiv_real, ← Complex.ofReal_mul, Complex.ofReal_re]
