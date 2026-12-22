@@ -19,7 +19,9 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
 open Complex NormedSpace Unitary selfAdjoint
 
-private theorem cfc_log_eq_arg_smul {A : Type*} [CStarAlgebra A] (u : unitary A)
+/-- On the cut-free unitary ball, the principal logarithm is
+`I` times the canonical self-adjoint argument. -/
+theorem cfc_log_eq_arg_smul {A : Type*} [CStarAlgebra A] (u : unitary A)
     (hu : ‖(u : A) - 1‖ < 2) :
     cfc Complex.log (u : A) = Complex.I • (Unitary.argSelfAdjoint u : A) := by
   have harg : ContinuousOn (fun z : ℂ => (z.arg : ℂ)) (spectrum ℂ (u : A)) :=
