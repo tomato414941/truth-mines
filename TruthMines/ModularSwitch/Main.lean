@@ -249,19 +249,4 @@ theorem majority_exponential {p r a b c n k s : ℕ} [Fact p.Prime] [Fact r.Prim
   exact threshold_exponential (θ := (n+1)/2) hpr hb hc (by omega) (by omega) hn C A
     (fun x => (h x).trans (decide_eq_decide.mpr (by omega)))
 
-/-- Every threshold against modulus six over modulus three, for every
-accepting set at the top and every table at the bottom. Majority is
-the case θ = (n+1)/2, AND is θ = n and OR is θ = 1. -/
-theorem threshold_six_three {n k θ s : ℕ} (hθ : 0 < θ) (hθn : θ ≤ n)
-    (hn : 111540*(k+3) ≤ n + 1) (C : Bank n s 3) (A : ZMod 6 → Bool)
-    (h : ∀ x : Point n, A (C.total x : ZMod 6) = decide (θ ≤ x.card)) : 2^k ≤ s := by
-  have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  have : Fact (Nat.Prime 2) := ⟨by decide⟩
-  have ht : tests 3 3 = 715 := by decide
-  have hcp : copies 3 3 = 13 := by decide
-  refine threshold_exponential (p := 3) (r := 2) (a := 1) (b := 1) (c := 1)
-    (by decide) (by decide) (by decide) hθ hθn ?_ C A h
-  norm_num [hcp, ht]
-  omega
-
 end TruthMines.ModularSwitch
