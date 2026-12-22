@@ -25,20 +25,20 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic.Homogeneous
 open CompactGraph
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G]
+  [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
 variable (H : Subgroup G)
 
 abbrev subgroupFixed (a : IrrepClass G) : Submodule ℂ (IrrepCarrier a) :=
   Representation.invariants ((euclideanMatrixRep a.representative.matrices).comp H.subtype)
 
-omit [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
+omit [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 theorem irrepAction_apply_mul (a : IrrepClass G) (x y : G) (w : IrrepCarrier a) :
     irrepActionCLM a (x * y) w = irrepActionCLM a x (irrepActionCLM a y w) := by
   change (euclideanMatrixRep a.representative.matrices) (x * y) w = _
   rw [map_mul]
   rfl
 
-omit [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
+omit [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 theorem irrepAction_inner (a : IrrepClass G) (x : G) (v w : IrrepCarrier a) :
     ⟪irrepActionCLM a x v, irrepActionCLM a x w⟫_ℂ = ⟪v, w⟫_ℂ :=
   euclideanMatrixRep_preservesInner a.representative.matrices x v w
@@ -60,7 +60,7 @@ def fixedCoefficient (a : IrrepClass G) (u : subgroupFixed H a) (v : IrrepCarrie
     (continuous_const.inner ((ContinuousLinearMap.apply ℂ (IrrepCarrier a) v).continuous.comp
       ((continuous_irrepActionCLM a).comp continuous_inv)))
 
-omit [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
+omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 theorem fixedCoefficient_inverseCoset (a : IrrepClass G) (u : subgroupFixed H a) (v : IrrepCarrier a)
     (g : G) :
     fixedCoefficient H a u v (inverseCoset H g) = ⟪(u : IrrepCarrier a), irrepActionCLM a g v⟫_ℂ := by
@@ -87,7 +87,6 @@ instance : IsProbabilityMeasure (subgroupHaar H) :=
 instance : Measure.IsMulLeftInvariant (subgroupHaar H) :=
   inferInstanceAs (Measure.IsMulLeftInvariant (Measure.haarMeasure _))
 
-omit [T2Space G] in
 theorem integrable_vectorTranslate (a : IrrepClass G) (v : IrrepCarrier a) :
     Integrable (fun h : H => irrepActionCLM a (h : G) v) (subgroupHaar H) :=
   ((ContinuousLinearMap.apply ℂ (IrrepCarrier a) v).continuous.comp
@@ -109,7 +108,6 @@ def subgroupTranslate (f : C(G, ℂ)) : C(H, C(G, ℂ)) :=
   ContinuousMap.curry ⟨fun p : H × G => f ((p.1 : G)⁻¹ * p.2),
     f.continuous.comp (((continuous_subtype_val.comp continuous_fst).inv).mul continuous_snd)⟩
 
-omit [T2Space G] in
 theorem integrable_subgroupTranslate (f : C(G, ℂ)) :
     Integrable (subgroupTranslate H f) (subgroupHaar H) :=
   (subgroupTranslate H f).continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
@@ -117,7 +115,6 @@ theorem integrable_subgroupTranslate (f : C(G, ℂ)) :
 def subgroupAverage (f : C(G, ℂ)) : C(G, ℂ) :=
   ∫ h : H, subgroupTranslate H f h ∂subgroupHaar H
 
-omit [T2Space G] in
 theorem subgroupAverage_apply (f : C(G, ℂ)) (x : G) :
     subgroupAverage H f x = ∫ h : H, f ((h : G)⁻¹ * x) ∂subgroupHaar H := by
   let L : C(G, ℂ) →L[ℂ] ℂ := ContinuousMap.evalCLM ℂ x
@@ -145,7 +142,7 @@ def descendInverseCoset (f : C(G, ℂ)) (hf : ∀ (k : H) (x : G), f ((k : G) * 
   continuous_toFun := (QuotientGroup.isQuotientMap_mk H).continuous_iff.mpr
     (f.continuous.comp continuous_inv)
 
-omit [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] [IsClosed (H : Set G)] in
+omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsClosed (H : Set G)] in
 theorem descendInverseCoset_apply (f : C(G, ℂ)) (hf : ∀ (k : H) (x : G), f ((k : G) * x) = f x)
     (x : G) : descendInverseCoset H f hf (inverseCoset H x) = f x := by
   change f (x⁻¹)⁻¹ = f x
@@ -166,7 +163,6 @@ theorem cosetAverageFn_apply (f : C(G, ℂ)) (x : G) :
     cosetAverageFn H f (inverseCoset H x) = ∫ h : H, f ((h : G)⁻¹ * x) ∂subgroupHaar H := by
   rw [cosetAverageFn, descendInverseCoset_apply, subgroupAverage_apply]
 
-omit [T2Space G] in
 theorem integrable_pullAlongSubgroup (f : C(G, ℂ)) (x : G) :
     Integrable (fun h : H => f ((h : G)⁻¹ * x)) (subgroupHaar H) :=
   (f.continuous.comp ((continuous_subtype_val.inv).mul continuous_const)).integrable_of_hasCompactSupport
@@ -197,7 +193,7 @@ def cosetAverage : C(G, ℂ) →L[ℂ] C(G ⧸ H, ℂ) :=
           (integrable_pullAlongSubgroup H f x).norm (integrable_const _) (fun _ => f.norm_coe_le_norm _)
         _ = ‖f‖ := by simp)
 
-omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] [IsClosed (H : Set G)] in
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] [IsClosed (H : Set G)] in
 theorem inverseCoset_subgroup_mul (h : H) (x : G) :
     inverseCoset H ((h : G)⁻¹ * x) = inverseCoset H x := by
   change QuotientGroup.mk (((h : G)⁻¹ * x)⁻¹) = QuotientGroup.mk x⁻¹
@@ -216,20 +212,20 @@ theorem cosetAverage_surjective : Function.Surjective (cosetAverage H) := by
   simp only [ContinuousMap.comp_apply, ContinuousMap.coe_mk, inverseCoset_subgroup_mul, integral_const,
     Measure.real_def, measure_univ, ENNReal.toReal_one, one_smul]
 
-omit [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
+omit [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 theorem irrepAction_apply_one (a : IrrepClass G) (v : IrrepCarrier a) :
     irrepActionCLM a 1 v = v := by
   change (euclideanMatrixRep a.representative.matrices) 1 v = _
   rw [map_one]
   rfl
 
-omit [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
+omit [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 theorem irrepAction_inner_inv (a : IrrepClass G) (g : G) (v w : IrrepCarrier a) :
     ⟪v, irrepActionCLM a g⁻¹ w⟫_ℂ = ⟪irrepActionCLM a g v, w⟫_ℂ := by
   rw [← irrepAction_inner a g v (irrepActionCLM a g⁻¹ w), ← irrepAction_apply_mul,
     mul_inv_cancel, irrepAction_apply_one]
 
-omit [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
+omit [IsTopologicalGroup G] [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 theorem normalizedCoefficient_inner (a : IrrepClass G) (i j : Fin a.dimension) (x : G) :
     normalizedCoefficient a i j x = irrepCoefficientScale a *
       ⟪EuclideanSpace.basisFun (Fin a.dimension) ℂ i,

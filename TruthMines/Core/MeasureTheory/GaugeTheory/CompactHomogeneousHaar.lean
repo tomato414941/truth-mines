@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarConvolution
+public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarProbability
 public import Mathlib.Topology.Algebra.ProperAction.Basic
 
 /-!
@@ -22,16 +23,16 @@ open scoped InnerProductSpace ENNReal Topology ComplexConjugate
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic.Homogeneous
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G]
+  [MeasurableSpace G] [BorelSpace G]
 variable (H : Subgroup G)
 
 abbrev inverseCoset (x : G) : G ⧸ H := QuotientGroup.mk x⁻¹
 
-omit [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
+omit [MeasurableSpace G] [BorelSpace G] in
 theorem continuous_inverseCoset : Continuous (inverseCoset H) :=
   QuotientGroup.continuous_mk.comp continuous_inv
 
-omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
+omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in
 theorem inverseCoset_mul (x g : G) :
     inverseCoset H (x * g) = g⁻¹ • inverseCoset H x := by
   simp only [inverseCoset, mul_inv_rev]
@@ -43,7 +44,6 @@ variable [MeasurableSpace (G ⧸ H)] [BorelSpace (G ⧸ H)] (μ : Measure G)
 
 def homogeneousMeasure : Measure (G ⧸ H) := μ.map (inverseCoset H)
 
-omit [CompactSpace G] [T2Space G] in
 theorem measurePreserving_inverseCoset :
     MeasurePreserving (inverseCoset H) μ (homogeneousMeasure H μ) :=
   ⟨(continuous_inverseCoset H).measurable, rfl⟩
@@ -87,7 +87,7 @@ theorem homogeneousPullback_commute [Measure.IsMulRightInvariant μ] (g : G)
 
 end Measure
 
-omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
+omit [TopologicalSpace G] [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in
 theorem inverseCoset_surj : Function.Surjective (inverseCoset H) := by
   intro z
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective z
@@ -95,8 +95,40 @@ theorem inverseCoset_surj : Function.Surjective (inverseCoset H) := by
   change QuotientGroup.mk ((x⁻¹)⁻¹) = QuotientGroup.mk x
   rw [inv_inv]
 
+section NormalizedHaar
+
+variable [CompactSpace G] [MeasurableSpace (G ⧸ H)] [BorelSpace (G ⧸ H)]
+variable (μ : Measure G) [IsProbabilityMeasure μ] [Measure.IsMulLeftInvariant μ]
+
+/-- The inverse-coset pushforward is the usual quotient Haar probability:
+inversion preserves normalized compact Haar measure. -/
+theorem homogeneousMeasure_eq_quotient_pushforward :
+    homogeneousMeasure H μ = μ.map (QuotientGroup.mk : G → G ⧸ H) := by
+  have : Measure.IsMulRightInvariant μ := compactProbability_isMulRightInvariant μ
+  have : IsProbabilityMeasure μ.inv := ⟨by simp [Measure.inv_apply]⟩
+  have : μ.IsOpenPosMeasure :=
+    isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ) Set.univ isCompact_univ (by simp)
+  have : μ.inv.IsOpenPosMeasure :=
+    isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ.inv) Set.univ isCompact_univ (by simp)
+  have : μ.IsHaarMeasure := ⟨⟩
+  have : μ.inv.IsHaarMeasure := ⟨⟩
+  have hi : μ.map (Inv.inv : G → G) = μ :=
+    Measure.isHaarMeasure_eq_of_isProbabilityMeasure μ.inv μ
+  rw [homogeneousMeasure, show inverseCoset H = (QuotientGroup.mk : G → G ⧸ H) ∘ Inv.inv from rfl,
+    ← Measure.map_map QuotientGroup.continuous_mk.measurable measurable_inv, hi]
+
+/-- The quotient's actual left action under normalized left Haar assumptions.
+Right invariance used in its pullback construction follows from compactness. -/
+def homogeneousHaarLeftRegular (g : G) :
+    Lp ℂ 2 (homogeneousMeasure H μ) →ₗᵢ[ℂ] Lp ℂ 2 (homogeneousMeasure H μ) := by
+  letI : Measure.IsMulRightInvariant μ := compactProbability_isMulRightInvariant μ
+  exact homogeneousLeftRegular H μ g
+
+end NormalizedHaar
+
 section PushRegular
 
+variable [CompactSpace G] [T2Space G]
 variable [MeasurableSpace (G ⧸ H)] [BorelSpace (G ⧸ H)] [IsClosed (H : Set G)]
   (μ : Measure G) [IsProbabilityMeasure μ] [μ.WeaklyRegular]
 

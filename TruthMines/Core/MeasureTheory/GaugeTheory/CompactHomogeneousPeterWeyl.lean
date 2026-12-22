@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHomogeneousCoefficients
-public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarProbability
 
 /-!
 # Peter–Weyl for compact homogeneous spaces
@@ -26,7 +25,7 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic.Homogeneous
 open CompactGraph
 
 variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-  [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G]
+  [CompactSpace G] [MeasurableSpace G] [BorelSpace G]
 variable (H : Subgroup G)
 
 section Rows
@@ -125,6 +124,7 @@ def subgroupFixedBasis (a : IrrepClass G) :
     OrthonormalBasis (Fin (Module.finrank ℂ (subgroupFixed H a))) ℂ (subgroupFixed H a) :=
   stdOrthonormalBasis ℂ (↥(subgroupFixed H a))
 
+omit [CompactSpace G] [MeasurableSpace G] [BorelSpace G] in
 theorem normalizedFixedCoefficient_expansion (a : IrrepClass G)
     (u : subgroupFixed H a) (v : IrrepCarrier a) :
     normalizedFixedCoefficient H a u v =
@@ -177,16 +177,19 @@ theorem orthogonalFamily_homogeneousFourierEmbed :
     simp [hb, hji]
   · exact homogeneousRowMap_inner_ne H μ a b hab _ _ v w
 
-theorem homogeneousFourierEmbed_leftRegular [Measure.IsMulRightInvariant μ]
+/-- Each Peter–Weyl row intertwines the actual quotient left action. -/
+theorem homogeneousFourierEmbed_leftRegular
     (r : HomogeneousRow H) (g : G) (v : IrrepCarrier r.1) :
-    homogeneousLeftRegular H μ g (homogeneousFourierEmbed H μ r v) =
+    homogeneousHaarLeftRegular H μ g (homogeneousFourierEmbed H μ r v) =
       homogeneousFourierEmbed H μ r (irrepActionCLM r.1 g v) := by
+  have : Measure.IsMulRightInvariant μ := compactProbability_isMulRightInvariant μ
+  change homogeneousLeftRegular H μ g (homogeneousFourierEmbed H μ r v) = _
   apply (homogeneousPullback H μ).injective
   rw [homogeneousPullback_commute, homogeneousFourierEmbed_apply, homogeneousFourierEmbed_apply,
     homogeneousRowMap_pullback, homogeneousRowMap_pullback]
   simp only [map_sum, map_smul, rightRegular_haarFourierEmbed]
 
-variable [IsClosed (H : Set G)] [μ.WeaklyRegular]
+variable [T2Space G] [IsClosed (H : Set G)]
 
 /-- The Peter–Weyl decomposition of the actual compact quotient: each irreducible
 appears once for each element of an orthonormal basis of its subgroup-fixed space. -/
