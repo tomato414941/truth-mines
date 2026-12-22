@@ -307,7 +307,8 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [ChartedSpace E M] [FiniteDimensional ℝ E]
 
 omit [FiniteDimensional ℝ E] in
-private theorem smoothForm_cast_field {n p : ℕ} (h : n = p) (alpha : SmoothForm E M n)
+/-- Transport of an exterior degree acts by the canonical reindexing of slots. -/
+public theorem SmoothForm.cast_field_apply {n p : ℕ} (h : n = p) (alpha : SmoothForm E M n)
     (x : M) (v : Fin p → TangentSpace 𝓘(ℝ, E) x) :
     (cast (congrArg (SmoothForm E M) h) alpha).field x v =
       alpha.field x (v ∘ finCongr h) := by
@@ -322,7 +323,7 @@ public theorem SmoothForm.wedge_assoc {k l m : ℕ} (alpha : SmoothForm E M k)
   apply SmoothForm.ext
   funext x
   refine ContinuousAlternatingMap.ext (fun v => ?_)
-  rw [smoothForm_cast_field]
+  rw [SmoothForm.cast_field_apply]
   exact TorusHodgeRiemann.wedgeCovector_assoc_eval (alpha.field x) (beta.field x) (gamma.field x) v
 
 /-- Graded commutativity of the exterior product on genuine smooth forms. -/
@@ -333,7 +334,7 @@ public theorem SmoothForm.wedge_swap {k l : ℕ} (alpha : SmoothForm E M k)
   apply SmoothForm.ext
   funext x
   refine ContinuousAlternatingMap.ext (fun v => ?_)
-  rw [smoothForm_cast_field]
+  rw [SmoothForm.cast_field_apply]
   exact TorusHodgeRiemann.wedgeCovector_swap_eval (alpha.field x) (beta.field x) v
 
 end TruthMines.Core.Geometry.Hodge
