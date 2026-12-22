@@ -426,89 +426,6 @@ private theorem actualWeight_separated {N T : ℕ} {S : Fin 3 → ℕ} [NeZero T
     spatialActionOnSlice_congr β _ _ (hAt (t + 1))]
 
 
-private theorem actualWilsonPartition_cyclicProjectedKernel {N T : ℕ} {S : Fin 3 → ℕ}
-    [NeZero T] [∀ j, NeZero (S j)] (β : ℝ) :
-    partitionFunction N (lay T S) β =
-      ∫ V : ZMod T → SliceSpace S N,
-        ∏ t : ZMod T, (∫ W : SliceGaugeGroup (S := S) (N := N), slabWilsonWeight β (V t) (V (t + 1)) W ∂(vertexHaar S N))
-        ∂(Measure.pi fun _ : ZMod T => Measure.pi fun _ : SliceLink S => sunHaar N) := by
-  let Wt := ZMod T → Site4D (lay 1 S) → SUN N
-  let Vt := ZMod T → SliceSpace S N
-  let μW : Measure Wt := Measure.pi fun _ : ZMod T => Measure.pi fun _ : Site4D (lay 1 S) => sunHaar N
-  let μV : Measure Vt := Measure.pi fun _ : ZMod T => Measure.pi fun _ : SliceLink S => sunHaar N
-  let H : Wt × Vt → ℝ := fun z =>
-    ∏ t : ZMod T, slabWilsonWeight β (z.2 t) (z.2 (t + 1)) (z.1 t)
-  have hPres : MeasurePreserving (blockField N T S) (configHaar N (lay T S)) (μW.prod μV) :=
-    existingProductHaar_reindexes_time_space
-  have hExact : H ∘ blockField N T S = boltzmannWeight (N := N) (L := lay T S) β :=
-    funext fun U => (actualWeight_separated β U).symm
-  have hInt : Integrable H (μW.prod μV) := by
-    apply (hPres.integrable_comp_emb (blockField N T S).measurableEmbedding).mp
-    rw [hExact]
-    exact (continuous_boltzmannWeight (N := N) (L := lay T S) β).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  unfold partitionFunction
-  calc
-    ∫ U, boltzmannWeight β U ∂(configHaar N (lay T S)) =
-        ∫ U, H (blockField N T S U) ∂(configHaar N (lay T S)) := by
-      exact integral_congr_ae (Filter.Eventually.of_forall (actualWeight_separated β))
-    _ = ∫ z, H z ∂(μW.prod μV) := hPres.integral_comp' H
-    _ = ∫ V, ∫ W, H (W, V) ∂μW ∂μV := integral_prod_symm H hInt
-    _ = _ := by
-      apply integral_congr_ae
-      apply Filter.Eventually.of_forall
-      intro V
-      exact integral_fintype_prod_eq_prod (fun t W => slabWilsonWeight β (V t) (V (t + 1)) W)
-
-
-private theorem partitionFunction_hasSum_consExtent
-    {N T : ℕ} [NeZero T] {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {β : ℝ} (hβ : 0 ≤ β)
-    {ι : Type*} (e : HilbertBasis ι ℂ (gaugeFixed (S := S) (N := N))) :
-    HasSum (fun j => ⟪e j, (spatialPhysicalWilsonTransfer β ^ T) (e j)⟫_ℂ)
-      (@partitionFunction N (Fin.cons T S) (layNeZero T S) β : ℂ) := by
-  cases T with
-  | zero => exact ((NeZero.ne 0) rfl).elim
-  | succ n =>
-    have ht := spatialPhysicalWilsonTransfer_hasSum_periodicKernel hβ n e
-    have hc := congrArg Complex.ofReal (actualWilsonPartition_cyclicProjectedKernel
-      (N := N) (T := n + 1) (S := S) β)
-    have hd : (@partitionFunction N (Fin.cons (n + 1) S) (layNeZero (n + 1) S) β : ℂ) =
-        ∫ V : ZMod (n + 1) → SliceSpace S N, ∏ t : ZMod (n + 1),
-          (∫ W : SliceGaugeGroup (S := S) (N := N),
-            (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) ∂(vertexHaar S N))
-          ∂(Measure.pi fun _ : ZMod (n + 1) => sunProductHaar N (SliceLink S)) := by
-      rw [hc, ← integral_complex_ofReal]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
-      simp only [Complex.ofReal_prod, integral_complex_ofReal]
-    exact hd.symm ▸ ht
-
-
-private theorem partitionFunction_congr {N : ℕ} {L₁ L₂ : Fin 4 → ℕ}
-    [∀ i, NeZero (L₁ i)] [∀ i, NeZero (L₂ i)] (h : L₁ = L₂) (β : ℝ) :
-    partitionFunction N L₁ β = partitionFunction N L₂ β := by
-  subst L₂
-  rfl
-
-/-- The genuine finite periodic Wilson partition function equals the trace
-of the corresponding power of the finite physical transfer. The trace is
-expressed as its summable diagonal for every Hilbert basis; the original
-temporal links, including their wrap-around, remain Haar integrated. -/
-theorem partitionFunction_hasSum_physicalWilsonTransfer
-    {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)] {β : ℝ} (hβ : 0 ≤ β)
-    {ι : Type*} (e : HilbertBasis ι ℂ
-      (gaugeFixed (S := fun j : Fin 3 => L j.succ) (N := N))) :
-    HasSum (fun j => ⟪e j, (spatialPhysicalWilsonTransfer β ^ L 0) (e j)⟫_ℂ)
-      (partitionFunction N L β : ℂ) := by
-  let S : Fin 3 → ℕ := fun j => L j.succ
-  have hL : (Fin.cons (L 0) S : Fin 4 → ℕ) = L := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · exact Fin.cons_zero _ _
-    · exact Fin.cons_succ _ _ _
-  have hZ := partitionFunction_congr (N := N) hL β
-  have h := partitionFunction_hasSum_consExtent (T := L 0) (S := S) hβ e
-  exact (congrArg Complex.ofReal hZ) ▸ h
-
 /-- Restrict an original periodic link field to its spatial links on the
 given time slice. The incoming configuration and the slice Haar coordinates
 are the actual Wilson lattices, not new configuration types. -/
@@ -604,6 +521,70 @@ private theorem actualWilsonObservable_cyclicProjectedKernel {N T : ℕ} {S : Fi
       refine Finset.prod_congr rfl fun t _ => ?_
       rw [integral_mul_const, mul_comm]
 
+/-- The uninserted reduction is the unit-observable case of the same
+product-Haar computation and uses precisely the same slab convention. -/
+private theorem actualWilsonPartition_cyclicProjectedKernel {N T : ℕ} {S : Fin 3 → ℕ}
+    [NeZero T] [∀ j, NeZero (S j)] (β : ℝ) :
+    (partitionFunction N (lay T S) β : ℂ) =
+      ∫ V : ZMod T → SliceSpace S N,
+        ∏ t : ZMod T, (∫ W : SliceGaugeGroup (S := S) (N := N),
+          (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) ∂(vertexHaar S N))
+        ∂(Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)) := by
+  unfold partitionFunction
+  rw [← integral_complex_ofReal]
+  calc
+    _ = ∫ U : GaugeConfig N (lay T S), (boltzmannWeight β U : ℂ) *
+        spatialWilsonPeriodicObservable
+          (N := N) (L := lay T S) (fun _ => 1) U ∂configHaar N (lay T S) := by
+      apply integral_congr_ae
+      filter_upwards with U
+      have hOne : (∏ _ : ZMod T, (1 : ℂ)) = 1 := Finset.prod_const_one
+      change (boltzmannWeight β U : ℂ) = (boltzmannWeight β U : ℂ) * (∏ _ : ZMod T, (1 : ℂ))
+      rw [hOne, mul_one]
+    _ = ∫ V : ZMod T → SliceSpace S N,
+        ∏ t : ZMod T, (1 : ℂ) * (∫ W : SliceGaugeGroup (S := S) (N := N),
+          (slabWilsonWeight β (V t) (V (t + 1)) W : ℂ) ∂(vertexHaar S N))
+        ∂(Measure.pi fun _ : ZMod T => sunProductHaar N (SliceLink S)) :=
+      actualWilsonObservable_cyclicProjectedKernel (N := N) (T := T) (S := S) β (fun _ => 1)
+    _ = _ := by simp only [one_mul]
+
+private theorem partitionFunction_hasSum_consExtent
+    {N T : ℕ} [NeZero T] {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {β : ℝ} (hβ : 0 ≤ β)
+    {ι : Type*} (e : HilbertBasis ι ℂ (gaugeFixed (S := S) (N := N))) :
+    HasSum (fun j => ⟪e j, (spatialPhysicalWilsonTransfer β ^ T) (e j)⟫_ℂ)
+      (@partitionFunction N (Fin.cons T S) (layNeZero T S) β : ℂ) := by
+  cases T with
+  | zero => exact ((NeZero.ne 0) rfl).elim
+  | succ n =>
+    rw [actualWilsonPartition_cyclicProjectedKernel (N := N) (T := n + 1) (S := S) β]
+    exact spatialPhysicalWilsonTransfer_hasSum_periodicKernel hβ n e
+
+private theorem partitionFunction_congr {N : ℕ} {L₁ L₂ : Fin 4 → ℕ}
+    [∀ i, NeZero (L₁ i)] [∀ i, NeZero (L₂ i)] (h : L₁ = L₂) (β : ℝ) :
+    partitionFunction N L₁ β = partitionFunction N L₂ β := by
+  subst L₂
+  rfl
+
+/-- The genuine finite periodic Wilson partition function equals the trace
+of the corresponding power of the finite physical transfer. The trace is
+expressed as its summable diagonal for every Hilbert basis; the original
+temporal links, including their wrap-around, remain Haar integrated. -/
+theorem partitionFunction_hasSum_physicalWilsonTransfer
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)] {β : ℝ} (hβ : 0 ≤ β)
+    {ι : Type*} (e : HilbertBasis ι ℂ
+      (gaugeFixed (S := fun j : Fin 3 => L j.succ) (N := N))) :
+    HasSum (fun j => ⟪e j, (spatialPhysicalWilsonTransfer β ^ L 0) (e j)⟫_ℂ)
+      (partitionFunction N L β : ℂ) := by
+  let S : Fin 3 → ℕ := fun j => L j.succ
+  have hL : (Fin.cons (L 0) S : Fin 4 → ℕ) = L := by
+    funext i
+    refine Fin.cases ?_ (fun j => ?_) i
+    · exact Fin.cons_zero _ _
+    · exact Fin.cons_succ _ _ _
+  have hZ := partitionFunction_congr (N := N) hL β
+  have h := partitionFunction_hasSum_consExtent (T := L 0) (S := S) hβ e
+  exact (congrArg Complex.ofReal hZ) ▸ h
+
 private theorem periodicExtents_cases {P : (Fin 4 → ℕ) → Prop} (L : Fin 4 → ℕ)
     (h : ∀ (T : ℕ) (S : Fin 3 → ℕ), P (Fin.cons T S)) : P L := by
   have hL : (Fin.cons (L 0) (fun j : Fin 3 => L j.succ) : Fin 4 → ℕ) = L := by
@@ -658,6 +639,42 @@ theorem wilsonExpectationC_hasSum_spatialWilsonOrderedTransfer
     have hS : ∀ j, NeZero (S j) := fun j => hTS j.succ
     exact @wilsonExpectationC_hasSum_orderedCons N T S hT hS β hβ F' hF' J e'
   exact @h hL F hF e
+
+private theorem star_wilsonReal (x : ℝ) : star (x : ℂ) = (x : ℂ) :=
+  Complex.conj_ofReal x
+
+/-- The same true Wilson correlation is the normalized trace of the
+source-oriented word. The adjoint reverses all factors; conjugating the
+insertions is exactly cancelled by the real Wilson density. This is not
+a trace-cyclicity assertion about the two noncommutative words. -/
+theorem wilsonExpectationC_hasSum_sourceOrderedTransfer
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ i, NeZero (L i)] {β : ℝ} (hβ : 0 ≤ β)
+    (F : ZMod (L 0) → C(SliceSpace (fun j : Fin 3 => L j.succ) N, ℂ))
+    (hF : ∀ t g U, F t (sliceGauge g U) = F t U)
+    {J : Type*} (e : HilbertBasis J ℂ (gaugeFixed (S := fun j : Fin 3 => L j.succ) (N := N))) :
+    HasSum (fun j => ⟪e j, spatialWilsonSourceOrderedTransfer β F hF (e j)⟫_ℂ /
+      (partitionFunction N L β : ℂ)) (wilsonExpectationC N L β (spatialWilsonPeriodicObservable F)) := by
+  let F' := fun t => star (F t)
+  have hF' : ∀ t g U, F' t (sliceGauge g U) = F' t U := fun t => starSliceObservable_gauge (F t) (hF t)
+  have h := (wilsonExpectationC_hasSum_spatialWilsonOrderedTransfer hβ F' hF' e).star
+  have hObs : star (wilsonExpectationC N L β (spatialWilsonPeriodicObservable F')) =
+      wilsonExpectationC N L β (spatialWilsonPeriodicObservable F) := by
+    rw [wilsonExpectationC, wilsonExpectationC, star_div₀, star_wilsonReal]
+    change (starRingEnd ℂ) (∫ U, (boltzmannWeight β U : ℂ) *
+      spatialWilsonPeriodicObservable F' U ∂configHaar N L) / _ = _
+    rw [← integral_conj]
+    congr 1
+    apply integral_congr_ae
+    filter_upwards with U
+    simp only [starRingEnd_apply, star_mul, star_wilsonReal, spatialWilsonPeriodicObservable,
+      star_prod, F', ContinuousMap.star_apply, star_star]
+    exact mul_comm _ _
+  rw [hObs] at h
+  convert h using 1
+  funext j
+  rw [spatialWilsonSourceOrderedTransfer_eq_star hβ, ContinuousLinearMap.star_eq_adjoint,
+    ContinuousLinearMap.adjoint_inner_right, star_div₀, star_wilsonReal]
+  exact congrArg (fun z : ℂ => z / (partitionFunction N L β : ℂ)) (inner_conj_symm _ _).symm
 
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer
