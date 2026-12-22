@@ -4,7 +4,8 @@ This is [Track 7, `circuit-and-proof-complexity`, item 2](../../../FOUNDATIONS.m
 The theorem formalizes two-stage addition of two **supplied** words in
 [B. Parhami, IEEE Transactions on Computers 39 (1990), §III,
 Algorithm 1 and Theorem 1](https://ccdc.ece.ucsb.edu/Faculty/Parhami/pubs_folder/parh90-ieeetc-gsd-red-numb.pdf#page=4)
-([DOI 10.1109/12.46283](https://doi.org/10.1109/12.46283)).
+([DOI 10.1109/12.46283](https://doi.org/10.1109/12.46283),
+[alternate scan](https://userpages.cs.umbc.edu/phatak/645/supl/parhami-GSD-article-1990.pdf#page=4)).
 It claims no new arithmetic algorithm or external open-problem result.
 
 ## Exact applicability and complete numerical result
@@ -30,7 +31,7 @@ ordinary integer sum, including negative inputs and sums.
 ## The same actual circuit provides every position
 
 [Theorem](Theorem.lean) proves `parhamiSuppliedDigits`,
-`canonicalAdderBound`, `carryFreeCircuit` and `circuit_outputs_sum`. For a fixed digit
+`canonicalAdderBound` and the end-to-end `canonicalAdderSum`. For a fixed digit
 alphabet of size A, one existing `MultiCircuit ℤ` works on every input
 pair of a given width n. It has at most **(5A²+1)n+1** arithmetic
 operations and physical horizon at most **5A²+1**, independent of n.
@@ -53,7 +54,9 @@ These are certified upper bounds, not claims of optimal resource use.
   readout gate is an operand of another readout gate.
 
 The input encoding supplies the usual one-hot coordinates; outputs
-are **integer-valued digits**, not one-hot outputs. The theorem does not
+are **only the n+1 integer-valued digits**, not one-hot outputs or a
+separate scalar sum. The full sum is their mathematically interpreted
+radix value, not another wire on the circuit. The theorem does not
 charge, supply or analyze an encoding conversion or re-encoding for
 another circuit. The resource bounds are for the existing binary
 integer arithmetic gates and permitted scalar leaves of that model,
@@ -64,5 +67,5 @@ ordinary binary adder is not modified.
 import TruthMines.Core.Complexity.ArithmeticCircuit.SignedDigitAddition.Theorem
 open TruthMines.Core.Complexity.DivisionFree.SignedDigitAddition
 #check parhamiSuppliedDigits
-#check circuit_outputs_sum
+#check canonicalAdderSum
 ```

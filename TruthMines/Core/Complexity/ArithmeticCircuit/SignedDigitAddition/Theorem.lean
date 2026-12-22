@@ -59,18 +59,15 @@ theorem carryFreeCircuit : CarryFreeCircuit := by
 /-- The actual physical outputs are legal signed digits. Evaluating
 them with the original radix weights yields the ordinary integer sum
 without wraparound, including for negative supplied values. -/
-theorem circuit_outputs_sum (r a b : ℤ) (hr : 2<r) (ha : 0≤a) (hb : 0≤b)
-    (hρ : 2≤redundancy r a b) (hs : a=1 ∨ b=1 → 3≤redundancy r a b) :
-    ∃ W T : ℕ, ∀ n : ℕ, ∃ C : MultiCircuit ℤ (Inputs n a b) (Fin (n+1)),
-      C.size≤W*n+1 ∧ horizon C.dag≤T ∧
+theorem canonicalAdderSum (r a b : ℤ) (hr : 2<r) (ha : 0≤a) (hb : 0≤b)
+    (hρ : 2≤redundancy r a b) (hs : a=1 ∨ b=1 → 3≤redundancy r a b) (n : ℕ) :
+    ∃ C : MultiCircuit ℤ (Inputs n a b) (Fin (n+1)),
+      C.size≤(localBudget a b+1)*n+1 ∧ horizon C.dag≤localBudget a b+1 ∧
       ∀ x y : Fin n → Digit a b,
         let out := fun i => MvPolynomial.eval (inputValues x y) (C.eval i)
         (∀ i, out i∈Set.Icc (-a) b) ∧
           value r out = value r (fun i => (x i).val)+value r (fun i => (y i).val) := by
-  obtain ⟨W,T,exist⟩ := carryFreeCircuit r a b hr ha hb hρ hs
-  refine ⟨W,T,?_⟩
-  intro n
-  obtain ⟨C,hw,ht,he⟩ := exist n
+  obtain ⟨C,hw,ht,he⟩ := canonicalAdderBound r a b n
   refine ⟨C,hw,ht,?_⟩
   intro x y
   let h := canonical_twoStage hr ha hb hρ hs
@@ -84,5 +81,17 @@ theorem circuit_outputs_sum (r a b : ℤ) (hr : 2<r) (ha : 0≤a) (hb : 0≤b)
     exact (z i).property
   · rw [agree]
     exact addWords_value h x y
+
+/-- An interface that only needs a width-independent rather than an
+explicit resource constant; the same physical circuit supplies the digits. -/
+theorem circuit_outputs_sum (r a b : ℤ) (hr : 2<r) (ha : 0≤a) (hb : 0≤b)
+    (hρ : 2≤redundancy r a b) (hs : a=1 ∨ b=1 → 3≤redundancy r a b) :
+    ∃ W T : ℕ, ∀ n : ℕ, ∃ C : MultiCircuit ℤ (Inputs n a b) (Fin (n+1)),
+      C.size≤W*n+1 ∧ horizon C.dag≤T ∧
+      ∀ x y : Fin n → Digit a b,
+        let out := fun i => MvPolynomial.eval (inputValues x y) (C.eval i)
+        (∀ i, out i∈Set.Icc (-a) b) ∧
+          value r out = value r (fun i => (x i).val)+value r (fun i => (y i).val) :=
+  ⟨localBudget a b+1,localBudget a b+1,canonicalAdderSum r a b hr ha hb hρ hs⟩
 
 end TruthMines.Core.Complexity.DivisionFree.SignedDigitAddition

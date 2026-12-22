@@ -67,8 +67,7 @@ def coefficient (r : ℤ) (side : Bool) (p : Pairs a b) : ℤ :=
 
 /-- One coordinate uses the existing weighted input combiner. -/
 noncomputable def readCoordinate (r : ℤ) (side : Bool) : ArithmeticCircuit ℤ (Pairs a b) :=
-  let e := (Fintype.equivFin (Pairs a b)).symm
-  linearVarsCircuit (pairCount a b) (fun j => coefficient r side (e j)) e
+  linearFormCircuit (coefficient r side)
 
 private theorem readCoordinate_size (r : ℤ) (side : Bool) :
     (readCoordinate (a:=a) (b:=b) r side).size=2*pairCount a b := by
@@ -78,13 +77,8 @@ private theorem readCoordinate_eval (r : ℤ) (side : Bool) (p : Pairs a b) :
     MvPolynomial.eval (fun q => if q=p then (1:ℤ) else 0)
       (readCoordinate r side).eval = coefficient r side p := by
   unfold readCoordinate
-  rw [eval_linearVarsCircuit]
-  simp only [map_sum,map_mul,MvPolynomial.eval_C,MvPolynomial.eval_X]
-  let w (q : Pairs a b) := coefficient r side q * (if q=p then (1:ℤ) else 0)
-  change (∑ j : Fin (pairCount a b), w ((Fintype.equivFin _).symm j)) = _
-  have e := Fintype.sum_equiv (Fintype.equivFin (Pairs a b)).symm _ w (fun _ => rfl)
-  rw [e]
-  simp [w,mul_ite]
+  rw [eval_linearFormCircuit]
+  simp [mul_ite]
 
 /-- Both coordinates with the same supplied pair weights. -/
 noncomputable def coordinates (r : ℤ) :

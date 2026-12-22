@@ -48,8 +48,7 @@ theorem eval_incomingWire (P : Packed n r a b n) (x y : Fin n → Digit a b) (i 
     exact lane_eval r j true x y
 
 structure Finished (P : Packed n r a b n) (k : ℕ) where
-  ext : DagExt P.dag
-  old_arrival : ∀ w, arrival ext.dag (ext.lift w)=arrival P.dag w
+  ext : ClockExt P.dag
   work : ext.size≤P.size+k
   clock : horizon ext.dag≤localBudget a b+1
   wire : ∀ i : Fin (n+1), i.val<k → WireRef ℤ (Inputs n a b) ext.size
@@ -61,7 +60,7 @@ theorem finish (P : Packed n r a b n) (k : ℕ) (hk : k≤n+1) :
     Nonempty (Finished P k) := by
   induction k with
   | zero =>
-    refine ⟨⟨DagExt.refl P.dag,fun _ => rfl,by simp [DagExt.refl],?_,?_,?_⟩⟩
+    refine ⟨⟨ClockExt.ident P.dag,by simp [ClockExt.ident,DagExt.refl],?_,?_,?_⟩⟩
     · exact P.clock.trans (by omega)
     · intro i h; exact False.elim (by omega)
     · intro i h; exact False.elim (by omega)
@@ -70,17 +69,14 @@ theorem finish (P : Packed n r a b n) (k : ℕ) (hk : k≤n+1) :
     let j : Fin (n+1) := ⟨k,by omega⟩
     let L := R.ext.lift (interimWire P j)
     let U := R.ext.lift (incomingWire P j)
-    let E := R.ext.snocGate .add L U
-    have old (w) : arrival E.dag (E.lift w)=arrival P.dag w := by
-      change arrival (.snoc R.ext.dag .add L U) (WireRef.weaken (R.ext.lift w))=_
-      rw [arrival_weaken,R.old_arrival]
+    let E := R.ext.follow (ClockExt.append R.ext.dag .add (by decide) L U)
     have depth : horizon E.dag≤localBudget a b+1 := by
       change max (horizon R.ext.dag) (max (arrival R.ext.dag L) (arrival R.ext.dag U)+1)≤_
       have h₁ : arrival R.ext.dag L≤localBudget a b := calc
-        _ = arrival P.dag (interimWire P j) := R.old_arrival _
+        _ = arrival P.dag (interimWire P j) := R.ext.liftTime _
         _ ≤ _ := (Prefix.arrival_le_end _ _).trans P.clock
       have h₂ : arrival R.ext.dag U≤localBudget a b := calc
-        _ = arrival P.dag (incomingWire P j) := R.old_arrival _
+        _ = arrival P.dag (incomingWire P j) := R.ext.liftTime _
         _ ≤ _ := (Prefix.arrival_le_end _ _).trans P.clock
       have h₃ := R.clock
       omega
@@ -90,10 +86,10 @@ theorem finish (P : Packed n r a b n) (k : ℕ) (hk : k≤n+1) :
       omega
     let wire (i : Fin (n+1)) (_ : i.val<k+1) : WireRef ℤ (Inputs n a b) E.size :=
       if h : i.val<k then WireRef.weaken (R.wire i h) else .inr (.inr (Fin.last R.ext.size))
-    refine ⟨⟨E,old,cost,depth,wire,?_⟩⟩
+    refine ⟨⟨E,cost,depth,wire,?_⟩⟩
     intro i hi
     change evalWire (.snoc R.ext.dag .add L U) (wire i hi)=_
-    dsimp only [wire,E,DagExt.snocGate]
+    dsimp only [wire,E,ClockExt.follow,ClockExt.append,DagExt.snocGate,DagExt.refl]
     by_cases h : i.val<k
     · rw [dite_eq_left h,evalWire_weaken,R.evalWire_eq]
     · rw [dite_eq_right h,evalWire_last]
