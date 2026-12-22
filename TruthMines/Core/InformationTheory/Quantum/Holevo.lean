@@ -230,6 +230,7 @@ private theorem conditionalJoint_entropy (p : Law X) (q : X → Law Y) :
       simp_rw [negLog_mass_mul, Finset.sum_add_distrib, ← Finset.mul_sum, (q x).total, mul_one]
     _ = _ := Finset.sum_add_distrib
 
+omit [DecidableEq Y] in
 /-- For a joint law specified by a prior and conditional laws, the mutual information
 is the entropy of the outcome marginal minus the mean conditional entropy. -/
 theorem classicalMutualInformation_conditionalJoint (p : Law X) (q : X → Law Y) :
