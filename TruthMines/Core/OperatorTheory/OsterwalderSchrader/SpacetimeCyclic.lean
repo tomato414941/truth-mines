@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 
-open _root_.MeasureTheory
+open MeasureTheory
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 

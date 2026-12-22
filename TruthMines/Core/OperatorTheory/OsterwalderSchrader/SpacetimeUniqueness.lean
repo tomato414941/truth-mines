@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 
-open _root_.MeasureTheory
+open MeasureTheory
 open scoped CStarAlgebra
 
 theorem dense_span_atoms : Dense (Submodule.span ℂ (Set.range atom) : Set C(SpectralBox, ℂ)) := by

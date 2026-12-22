@@ -4,7 +4,7 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonSliceObservables
 import Mathlib.MeasureTheory.Integral.Pi
 
 /-!
-# Periodic Wilson partition function as the true physical transfer trace
+# Physical transfer traces for the periodic Wilson partition and spatial correlations
 The original finite four-dimensional action splits over time slabs with
 half of each spatial boundary action. Its product Haar law reindexes
 exactly as the temporal-vertex/spatial-link product. This identifies the
@@ -568,6 +568,13 @@ private theorem partitionFunction_congr {N : ℕ} {L₁ L₂ : Fin 4 → ℕ}
   subst L₂
   rfl
 
+private theorem periodicExtents_eta (L : Fin 4 → ℕ) :
+    (Fin.cons (L 0) (fun j : Fin 3 => L j.succ) : Fin 4 → ℕ) = L := by
+  funext i
+  refine Fin.cases ?_ (fun j => ?_) i
+  · exact Fin.cons_zero _ _
+  · exact Fin.cons_succ _ _ _
+
 /-- The genuine finite periodic Wilson partition function equals the trace
 of the corresponding power of the finite physical transfer. The trace is
 expressed as its summable diagonal for every Hilbert basis; the original
@@ -579,23 +586,14 @@ theorem partitionFunction_hasSum_physicalWilsonTransfer
     HasSum (fun j => ⟪e j, (spatialPhysicalWilsonTransfer β ^ L 0) (e j)⟫_ℂ)
       (partitionFunction N L β : ℂ) := by
   let S : Fin 3 → ℕ := fun j => L j.succ
-  have hL : (Fin.cons (L 0) S : Fin 4 → ℕ) = L := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · exact Fin.cons_zero _ _
-    · exact Fin.cons_succ _ _ _
+  have hL : (Fin.cons (L 0) S : Fin 4 → ℕ) = L := periodicExtents_eta L
   have hZ := partitionFunction_congr (N := N) hL β
   have h := partitionFunction_hasSum_consExtent (T := L 0) (S := S) hβ e
   exact (congrArg Complex.ofReal hZ) ▸ h
 
 private theorem periodicExtents_cases {P : (Fin 4 → ℕ) → Prop} (L : Fin 4 → ℕ)
     (h : ∀ (T : ℕ) (S : Fin 3 → ℕ), P (Fin.cons T S)) : P L := by
-  have hL : (Fin.cons (L 0) (fun j : Fin 3 => L j.succ) : Fin 4 → ℕ) = L := by
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · exact Fin.cons_zero _ _
-    · exact Fin.cons_succ _ _ _
-  exact hL ▸ h (L 0) (fun j => L j.succ)
+  exact periodicExtents_eta L ▸ h (L 0) (fun j => L j.succ)
 
 set_option maxHeartbeats 900000 in
 private theorem wilsonExpectationC_hasSum_orderedCons

@@ -11,7 +11,7 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.BorelResolution
 
-open _root_.MeasureTheory SpacetimeSpectrum
+open MeasureTheory SpacetimeSpectrum
 
 variable {K H : Type*} [MetricSpace K] [CompactSpace K] [MeasurableSpace K] [BorelSpace K]
   [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]

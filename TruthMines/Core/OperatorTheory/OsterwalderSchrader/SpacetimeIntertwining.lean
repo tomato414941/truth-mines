@@ -16,8 +16,8 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 
-open _root_.MeasureTheory
-open TruthMines.Core.MeasureTheory (continuousL2Multiplier continuousL2Multiplier_toLp)
+open MeasureTheory
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader (continuousL2Multiplier continuousL2Multiplier_toLp)
 open scoped CStarAlgebra
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]

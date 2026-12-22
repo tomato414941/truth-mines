@@ -15,8 +15,8 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.BorelResolution
 
-open _root_.MeasureTheory SpacetimeSpectrum Filter
-open TruthMines.Core.MeasureTheory (continuousL2Multiplier continuousL2Multiplier_ae
+open MeasureTheory SpacetimeSpectrum Filter
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader (continuousL2Multiplier continuousL2Multiplier_ae
   continuousL2Multiplier_toLp)
 open scoped Topology ENNReal
 

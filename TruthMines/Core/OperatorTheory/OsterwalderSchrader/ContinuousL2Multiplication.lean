@@ -18,7 +18,7 @@ enters the construction or the representative formulas.
 
 noncomputable section
 
-namespace TruthMines.Core.MeasureTheory
+namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader
 
 open _root_.MeasureTheory
 open scoped ENNReal
@@ -47,4 +47,4 @@ theorem continuousL2Multiplier_toLp (ν : Measure K) [IsFiniteMeasure ν] (g h :
     ContinuousMap.coeFn_toLp (p := 2) ν (𝕜 := ℂ) (g*h)] with p hm hh hk
   exact hm.trans ((congrArg (g p * ·) hh).trans hk.symm)
 
-end TruthMines.Core.MeasureTheory
+end TruthMines.Core.OperatorTheory.OsterwalderSchrader

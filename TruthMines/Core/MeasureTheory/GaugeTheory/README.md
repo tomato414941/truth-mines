@@ -100,6 +100,6 @@ kernel-oriented word with conjugated insertions. The real Wilson density
 cancels that conjugation in the expectation. The separate
 `wilsonExpectationC_hasSum_sourceOrderedTransfer` theorem verifies this
 identity for arbitrary complex families, not just the displayed example.
-It uses the shared [continuous L² multiplier](../ContinuousL2Multiplication.lean)
+It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderSchrader/ContinuousL2Multiplication.lean)
 also used by the joint spectral construction. The normalized formula
 includes circumference one, where the product has a single step.

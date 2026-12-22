@@ -4,7 +4,7 @@ public import Mathlib.MeasureTheory.Group.Circle
 public import Mathlib.Topology.UnitInterval
 public import Mathlib.Analysis.Normed.Module.Span
 public import Mathlib.Analysis.Normed.Operator.Mul
-public import TruthMines.Core.MeasureTheory.ContinuousL2Multiplication
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.ContinuousL2Multiplication
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Function.LpSpace.ContinuousFunctions
 public import Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap
@@ -22,8 +22,8 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 
-open _root_.MeasureTheory
-open TruthMines.Core.MeasureTheory (continuousL2Multiplier)
+open MeasureTheory
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader (continuousL2Multiplier)
 open scoped ENNReal BigOperators
 
 /-- Transfer parameter and three unit-circle momenta. -/

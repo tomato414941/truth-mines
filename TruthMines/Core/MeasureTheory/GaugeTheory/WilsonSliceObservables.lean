@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPhysicalTransfer
-public import TruthMines.Core.MeasureTheory.ContinuousL2Multiplication
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.ContinuousL2Multiplication
 import Mathlib.Data.List.OfFn
 
 /-!
@@ -17,7 +17,7 @@ the finite periodic time-ordered path integrals.
 set_option autoImplicit false
 
 open MeasureTheory InnerProductSpace
-open TruthMines.Core.MeasureTheory (continuousL2Multiplier continuousL2Multiplier_ae
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader (continuousL2Multiplier continuousL2Multiplier_ae
   continuousL2Multiplier_toLp)
 open scoped BigOperators InnerProductSpace ENNReal
 
