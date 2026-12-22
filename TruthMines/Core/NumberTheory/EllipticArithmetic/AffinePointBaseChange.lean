@@ -37,6 +37,30 @@ def baseChangePointHom {K : Type*} [Field K] [DecidableEq K]
         (by ext <;> simp [Affine.baseChange] :
           W.toAffine = Affine.baseChange W.toAffine K)).toAddMonoidHom)
 
+/-- The Core base-change map and the native Mathlib map have the same image.
+The source coordinate transport is an equivalence, and the target transport
+along the definitional equality does not change the point. -/
+theorem baseChangePointHom_range_eq {K : Type*} [Field K] [DecidableEq K]
+    (L : Type*) [Field L] [DecidableEq L] [Algebra K L]
+    (W : WeierstrassCurve K) :
+    (baseChangePointHom L W).range = (Point.baseChange (W' := W.toAffine) K L).range := by
+  let E := affineCurveEqPointEquiv (F := K)
+    (by ext <;> simp [Affine.baseChange] :
+      W.toAffine = Affine.baseChange W.toAffine K)
+  let f := Point.baseChange (W' := W.toAffine) K L
+  have he (P : W.toAffine.Point) : baseChangePointHom L W P = f (E P) := by
+    change affineCurveEqPointEquiv (F := L)
+      (rfl : (W.baseChange L).toAffine = (W.baseChange L).toAffine) (f (E P)) = f (E P)
+    cases f (E P) <;> rfl
+  ext P
+  constructor
+  · rintro ⟨Q, hQ⟩
+    exact ⟨E Q, (he Q).symm.trans hQ⟩
+  · rintro ⟨Q, hQ⟩
+    refine ⟨E.symm Q, ?_⟩
+    rw [he, AddEquiv.apply_symm_apply]
+    exact hQ
+
 theorem baseChangePointHom_some {K : Type*} [Field K] [DecidableEq K]
     (L : Type*) [Field L] [DecidableEq L] [Algebra K L]
     (W : WeierstrassCurve K) {x y : K} (hns : W.toAffine.Nonsingular x y) :

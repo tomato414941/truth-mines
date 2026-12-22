@@ -265,7 +265,7 @@ private theorem short_twist_two_decomposition
 def short_twist_sum
     [DecidableEq K] (A B e : K) (s : L) (hs0 : s ≠ 0) (hs : s ^ 2 = algebraMap K L e) :
     AddSubgroup ((shortWeierstrassCurve A B).baseChange L).toAffine.Point :=
-  (Point.baseChange (W' := (shortWeierstrassCurve A B).toAffine) K L).range ⊔
+  (baseChangePointHom L (shortWeierstrassCurve A B)).range ⊔
     ((short_twist_transport A B e s hs0 hs).symm.toAddMonoidHom.comp
       (baseChangePointHom L (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)))).range
 
@@ -282,8 +282,13 @@ theorem short_twist_quotient_two_torsion
   refine Quotient.inductionOn z ?_
   intro P
   obtain ⟨Q,R,h⟩ := short_twist_two_decomposition d g hg A B e he s hs0 hsg hs P
+  have hbase :
+      Point.baseChange (W' := (shortWeierstrassCurve A B).toAffine) K L Q ∈
+        (baseChangePointHom L (shortWeierstrassCurve A B)).range := by
+    rw [baseChangePointHom_range_eq]
+    exact ⟨Q, rfl⟩
   have hm : (2 : ℕ) • P ∈ H :=
-    AddSubgroup.mem_sup.mpr ⟨_, ⟨Q, rfl⟩, _, ⟨R, rfl⟩, h⟩
+    AddSubgroup.mem_sup.mpr ⟨_, hbase, _, ⟨R, rfl⟩, h⟩
   change (2 : ℕ) • (QuotientAddGroup.mk' H P) = 0
   rw [← map_nsmul]
   exact (QuotientAddGroup.eq_zero_iff ((2 : ℕ) • P)).mpr hm
@@ -425,8 +430,10 @@ def model_twist_joined [DecidableEq K] {r n : ℕ}
     short_twist_joined A B e s hs0 hs ((curve_model_equiv C hm).symm ∘ P) Q
 
 omit [DecidableEq L] in
-/-- A quadratic Galois extension admits a nonzero anti-fixed square root of a base element. -/
-theorem quadratic_generator [FiniteDimensional K L] [Algebra.IsSeparable K L]
+/-- A separable quadratic extension admits a nonzero square root of a base
+element that is negated by the nontrivial involution. In characteristic two
+this means it is fixed, not that it generates the extension. -/
+theorem quadratic_extension_anti_fixed_sqrt [FiniteDimensional K L] [Algebra.IsSeparable K L]
     (d : Module.finrank K L = 2) :
     ∃ g : L ≃ₐ[K] L, g ≠ 1 ∧ ∃ (s : L) (e : K),
       s ≠ 0 ∧ e ≠ 0 ∧ g s = -s ∧ s ^ 2 = algebraMap K L e := by

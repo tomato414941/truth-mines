@@ -89,9 +89,14 @@ existing number-field BSD callers.
 fixed and anti-fixed point images and proves that their full-image
 quotient is annihilated by two. For specified nested lattices,
 [Heights/QuadraticRegulator.lean](Heights/QuadraticRegulator.lean) gives the
-exact regulator comparison: the relative heights scale by the degree on
-each orthogonal block, and the actual subgroup index enters squared.
-There is no finite generation or BSD leading-term claim.
+exact regulator comparison. On each of the two orthogonal Gram blocks
+the relative Néron–Tate pairing is multiplied by the extension degree
+(two), giving the determinant factor 2^(r+n) for block sizes r and n.
+Separately, passing from the joined lattice to the ambient lattice
+divides its regulator by the square of the actual subgroup index.
+See [Dokchitser–Evans–Wiersema, Lemma 36(2)–(3)](https://doi.org/10.1515/crelle-2020-0036)
+for the relative pairing and index correction. This does not assert
+finite generation or the BSD leading-term formula.
 
 ## Agreed boundary for the modular side
 
