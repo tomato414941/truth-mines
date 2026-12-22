@@ -53,6 +53,19 @@ Haar averages act on the individual vertex tensors, and the previously
 established tensor-word dense span gives completeness after expanding
 unitary coefficients into irreducibles.
 
+The irreducible vertex tensors put the conjugate label at the source and
+the original label at the target. Under the inverse-link change
+`U = A⁻¹` checked by `edgeAction_inv_swap`, the matrix coefficients of
+`ρ(U)` are the transposed coefficients of the contragredient on `A`.
+Thus the Wilson edge label `ρ` corresponds to Baez's dual edge label.
+This is the finite-graph orthonormal basis after fixing vertex frames,
+not a basis on a continuum space of connections. The local orthonormal
+basis is chosen, not canonical. For a single loop, both slots occur at
+one vertex: the invariant endomorphism is scalar by Schur's lemma, and
+the norm of the identity is `√dim ρ`. Its normalization cancels the
+`√dim ρ` edge factor, so the spin network is the character up to the
+unit phase of the chosen basis vector.
+
 [`WilsonIrreducibleSpinBasis.lean`](WilsonIrreducibleSpinBasis.lean)
 transports the basis to the original `SUN N` spatial Gauss-fixed space.
 This is transport along `graphGaugeFixed_eq_WilsonGaugeFixed`.
