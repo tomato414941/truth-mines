@@ -6,7 +6,13 @@ ordered products of all nonempty prefixes of a supplied sequence. For
 every width `n > 0`, the shared binary product circuit proved here has
 **fewer than 4n gates** and physical depth **exactly ⌈log₂ n⌉**.
 
-**Use the result.** [`parallelPrefixEvaluation`](Theorem.lean) returns an
+**Use the result.** [`evaluate_together`](Evaluation.lean) supplies one circuit
+with both the polynomial and arbitrary-semigroup specifications, retaining
+its ordered words and scalar-free guarantee. This is the track’s
+forward-evaluation interface for sharing ordered intermediate products
+across output ports instead of duplicating an expression tree per output.
+
+[`parallelPrefixEvaluation`](Theorem.lean) returns an
 existing `MultiCircuit K (Fin n) (Fin n)`, chosen before any input values.
 The ordered word read from output `i` is precisely the first `i+1` names.
 No constants, padding inputs, copies of subcircuits or idle timing layers

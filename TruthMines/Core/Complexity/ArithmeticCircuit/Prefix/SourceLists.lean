@@ -33,9 +33,8 @@ theorem scanFrom_standard (a : List V) (xs : List (List V)) :
 
 @[simp] theorem length_scanFrom (a : List V) (xs : List (List V)) :
     (scanFrom a xs).length=xs.length := by
-  induction xs generalizing a with
-  | nil => rfl
-  | cons x xs ih => simp [scanFrom,ih]
+  have h := congrArg List.length (scanFrom_standard a xs)
+  simpa only [List.length_cons,List.length_scanl,Nat.add_left_inj] using h
 
 theorem scanFrom_append (a : List V) (xs ys : List (List V)) :
     scanFrom a (xs++ys) = scanFrom a xs ++ scanFrom (a++xs.flatten) ys := by

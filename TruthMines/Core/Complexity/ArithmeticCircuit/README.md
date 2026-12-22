@@ -70,6 +70,8 @@ original defined inputs. Two polynomial outputs share a single gate array;
 for a non-atomic term the last division is charged, and one atom costs zero.
 See [the proved finite-processor and supplied-input statements](FieldExpression/Theorem.lean).
 
+## Ordered parallel prefix products
+
 The [Ladner–Fischer ordered prefix evaluator](Prefix/README.md) uses one existing
 product DAG to produce all prefixes of a supplied semigroup sequence, in strictly
 fewer than 4n gates and depth exactly ⌈log₂ n⌉, with no scalar padding.

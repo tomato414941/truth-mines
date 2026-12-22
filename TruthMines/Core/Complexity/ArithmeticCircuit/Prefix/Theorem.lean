@@ -82,12 +82,14 @@ theorem parallelPrefixEvaluation (K : Type*) [CommRing K] : ParallelPrefixEvalua
 /-- The very same graph evaluated by the original `MultiCircuit.eval`
 returns the corresponding prefix products of every supplied ring context. -/
 theorem evaluate_supplied (K : Type*) [CommRing K] (n : ℕ) (hn : 0<n) :
-    ∃ c : MultiCircuit K (Fin n) (Fin n),
+    ∃ c : MultiCircuit K (Fin n) (Fin n), ProductOnly c.dag ∧ atomicGates c.dag ∧
+      (∀ i, atomOrGate (c.outs i)) ∧
+      (∀ i, word c.dag (c.outs i) = (List.finRange n).take (i.val+1)) ∧
       c.size < 4*n ∧ horizon c.dag=Nat.clog 2 n ∧
       ∀ (v : Fin n → K) (i : Fin n),
         MvPolynomial.eval v (c.eval i)=(((List.finRange n).take (i.val+1)).map v).prod := by
   obtain ⟨c,hp,ha,ho,hw,hs,ht⟩ := parallelPrefixEvaluation K n hn
-  refine ⟨c,hs,ht,?_⟩
+  refine ⟨c,hp,ha,ho,hw,hs,ht,?_⟩
   intro v i
   change MvPolynomial.eval v (evalWire c.dag (c.outs i))=_
   rw [word_to_polynomial c.dag hp ha _ (ho i),hw]
