@@ -100,10 +100,8 @@ section NormalizedHaar
 variable [CompactSpace G] [MeasurableSpace (G ⧸ H)] [BorelSpace (G ⧸ H)]
 variable (μ : Measure G) [IsProbabilityMeasure μ] [Measure.IsMulLeftInvariant μ]
 
-/-- The inverse-coset pushforward is the usual quotient Haar probability:
-inversion preserves normalized compact Haar measure. -/
-theorem homogeneousMeasure_eq_quotient_pushforward :
-    homogeneousMeasure H μ = μ.map (QuotientGroup.mk : G → G ⧸ H) := by
+/-- Normalized Haar probability on a compact group is preserved by inversion. -/
+theorem compactHaarInvInvariant : μ.IsInvInvariant := by
   have : Measure.IsMulRightInvariant μ := compactProbability_isMulRightInvariant μ
   have : IsProbabilityMeasure μ.inv := ⟨by simp [Measure.inv_apply]⟩
   have : μ.IsOpenPosMeasure :=
@@ -112,8 +110,14 @@ theorem homogeneousMeasure_eq_quotient_pushforward :
     isOpenPosMeasure_of_mulLeftInvariant_of_compact (μ := μ.inv) Set.univ isCompact_univ (by simp)
   have : μ.IsHaarMeasure := ⟨⟩
   have : μ.inv.IsHaarMeasure := ⟨⟩
-  have hi : μ.map (Inv.inv : G → G) = μ :=
-    Measure.isHaarMeasure_eq_of_isProbabilityMeasure μ.inv μ
+  exact ⟨Measure.isHaarMeasure_eq_of_isProbabilityMeasure μ.inv μ⟩
+
+/-- The inverse-coset pushforward is the usual quotient Haar probability:
+inversion preserves normalized compact Haar measure. -/
+theorem homogeneousMeasure_eq_quotient_pushforward :
+    homogeneousMeasure H μ = μ.map (QuotientGroup.mk : G → G ⧸ H) := by
+  have : μ.IsInvInvariant := compactHaarInvInvariant μ
+  have hi : μ.map (Inv.inv : G → G) = μ := (compactHaarInvInvariant μ).inv_eq_self
   rw [homogeneousMeasure, show inverseCoset H = (QuotientGroup.mk : G → G ⧸ H) ∘ Inv.inv from rfl,
     ← Measure.map_map QuotientGroup.continuous_mk.measurable measurable_inv, hi]
 

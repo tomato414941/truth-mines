@@ -216,9 +216,13 @@ of each ambient matrix coefficient.
 
 The inverse-coset pushforward equals the ordinary quotient Haar
 pushforward, as proved by homogeneousMeasure_eq_quotient_pushforward.
-For a subgroup-fixed vector u, a row evaluated at xH is the normalized
-coefficient ⟪u, ρ(x⁻¹)v⟫, linear in v with Mathlib's inner-product
-convention.
+For a unit vector u from the chosen orthonormal basis of the subgroup-fixed
+space, the isometric row evaluated at xH sends v to the normalized
+coefficient √(dim ρ) · ⟪u, ρ(x⁻¹)v⟫. Mathlib's inner product is linear in
+v here; it equals √(dim ρ) · ⟪ρ(x)u, v⟫ by unitarity. This uses the
+conjugate coefficient convention relative to [Farashahi, Eq. (4.7)
+and Cor. 4.1](https://etamaths.com/ijaa/article/13-1-p22/ijaa-13-2017-22-31.pdf).
+The subgroup vector average uses the shared Haar representation projector.
 
 For a downstream use, install the quotient's Borel structure explicitly.
 With canonical Haar probability, no separate right-invariance or

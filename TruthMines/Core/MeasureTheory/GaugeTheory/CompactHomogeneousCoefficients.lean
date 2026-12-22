@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHomogeneousHaar
+public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarRepresentationTrace
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGroupConvolutionAction
 public import Mathlib.RepresentationTheory.Invariants
 
@@ -93,16 +94,33 @@ theorem integrable_vectorTranslate (a : IrrepClass G) (v : IrrepCarrier a) :
     ((continuous_irrepActionCLM a).comp continuous_subtype_val)).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
-def averageVector (a : IrrepClass G) (v : IrrepCarrier a) : subgroupFixed H a :=
-  ⟨∫ h : H, irrepActionCLM a (h : G) v ∂subgroupHaar H, by
-    intro k
-    change irrepActionCLM a (k : G) (∫ h : H, irrepActionCLM a (h : G) v ∂subgroupHaar H) = _
-    rw [← (irrepActionCLM a (k : G)).integral_comp_comm (integrable_vectorTranslate H a v)]
-    calc
-      _ = ∫ h : H, irrepActionCLM a (↑(k * h) : G) v ∂subgroupHaar H :=
-        integral_congr_ae (.of_forall (fun h => (irrepAction_apply_mul a (k : G) (h : G) v).symm))
-      _ = _ := integral_mul_left_eq_self (μ := subgroupHaar H)
-        (fun h : H => irrepActionCLM a (h : G) v) k⟩
+/-- The existing Core Haar projector applied to the restriction of the irreducible. -/
+def averageVector (a : IrrepClass G) (v : IrrepCarrier a) : subgroupFixed H a := by
+  letI : CompactSpace H :=
+    isCompact_iff_compactSpace.mp (inferInstance : IsClosed (H : Set G)).isCompact
+  letI : Measure.IsMulRightInvariant (subgroupHaar H) :=
+    compactProbability_isMulRightInvariant (subgroupHaar H)
+  let R : Representation ℂ H (IrrepCarrier a) :=
+    (euclideanMatrixRep a.representative.matrices).comp H.subtype
+  let hR (x : IrrepCarrier a) : Continuous (fun h : H => R h x) :=
+    (euclideanMatrixRep_continuousOrbits a.representative.matrices
+      a.representative.continuous_matrices x).comp continuous_subtype_val
+  exact ⟨HaarRepresentation.haarRepAverage R (subgroupHaar H) v,
+    HaarRepresentation.haarRepAverage_mem R (subgroupHaar H) hR v⟩
+
+/-- The projector agrees with the direct, rather than inverse, Haar average. -/
+theorem averageVector_apply (a : IrrepClass G) (v : IrrepCarrier a) :
+    (averageVector H a v : IrrepCarrier a) =
+      ∫ h : H, irrepActionCLM a (h : G) v ∂subgroupHaar H := by
+  let R : Representation ℂ H (IrrepCarrier a) :=
+    (euclideanMatrixRep a.representative.matrices).comp H.subtype
+  let hR (x : IrrepCarrier a) : Continuous (fun h : H => R h x) :=
+    (euclideanMatrixRep_continuousOrbits a.representative.matrices
+      a.representative.continuous_matrices x).comp continuous_subtype_val
+  have : (subgroupHaar H).IsInvInvariant := compactHaarInvInvariant (subgroupHaar H)
+  change HaarRepresentation.haarRepAverage R (subgroupHaar H) v = _
+  rw [HaarRepresentation.haarRepAverage_apply R (subgroupHaar H) hR]
+  exact integral_inv_eq_self (fun h : H => irrepActionCLM a (h : G) v) (subgroupHaar H)
 
 def subgroupTranslate (f : C(G, ℂ)) : C(H, C(G, ℂ)) :=
   ContinuousMap.curry ⟨fun p : H × G => f ((p.1 : G)⁻¹ * p.2),
@@ -254,7 +272,7 @@ theorem cosetAverage_normalizedCoefficient (a : IrrepClass G) (i j : Fin a.dimen
   have hi := congrArg (fun z : ℂ => conj z)
     (integral_inner (integrable_vectorTranslate H a (e i)) (irrepActionCLM a x (e j)))
   rw [← integral_conj] at hi
-  simpa only [inner_conj_symm, e, averageVector, Subtype.coe_mk] using hi
+  simpa only [inner_conj_symm, e, averageVector_apply] using hi
 
 end Projection
 
