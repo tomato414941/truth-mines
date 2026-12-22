@@ -77,6 +77,22 @@ References: [Silverman, *The Arithmetic of Elliptic Curves*, VIII.9](https://www
 and [Connell, *Elliptic Curve Handbook*, Proposition 3.5.2(d), p. 327](https://www.math.rug.nl/~top/ian.pdf).
 This does not assert finite generation or the BSD leading-term formula.
 
+## Quadratic extensions and regulators
+
+[AffinePointBaseChange.lean](AffinePointBaseChange.lean) supplies the
+existing native point-group map under base extension. The scalar
+[relative Weil height comparison](../Arith/AlgHeight/NumberFieldExtension.lean) and
+[canonical height transport](Heights/Transport.lean) retain their
+existing number-field BSD callers.
+
+[QuadraticTwistPoints.lean](QuadraticTwistPoints.lean) identifies the
+fixed and anti-fixed point images and proves that their full-image
+quotient is annihilated by two. For specified nested lattices,
+[Heights/QuadraticRegulator.lean](Heights/QuadraticRegulator.lean) gives the
+exact regulator comparison: the relative heights scale by the degree on
+each orthogonal block, and the actual subgroup index enters squared.
+There is no finite generation or BSD leading-term claim.
+
 ## Agreed boundary for the modular side
 
 The following paths give the shared organization for follow-up PRs;
