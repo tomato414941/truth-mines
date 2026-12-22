@@ -340,9 +340,12 @@ rather than multiscale renormalization or continuum-limit bounds.
 
 [`SUNSchurWeingarten.lean`](SUNSchurWeingarten.lean) consolidates the
 determinant-one `𝔰𝔲(N)` exponential map `sunExp` from the four-dimensional
-plaquette-correlation package, connects the concrete `SU(N)` fundamental
-representation `sunToUnitary N` to [`CompactGraphFourier.lean`](CompactGraphFourier.lean)
-via algebraic irreducibility (`instIsIrreducibleSUNFundamental`) and the bundled
+plaquette-correlation package, connects the canonical `SU(N)` fundamental
+representation `CompactGraph.sunUnitaryInclusion N` (shared in
+[`SUNHaar.lean`](SUNHaar.lean) with [`WilsonSpinNetworks.lean`](WilsonSpinNetworks.lean)
+and [`WilsonIrreducibleSpinBasis.lean`](WilsonIrreducibleSpinBasis.lean)) to
+[`CompactGraphFourier.lean`](CompactGraphFourier.lean) via algebraic
+irreducibility (`instIsIrreducibleSUNFundamental`) and the bundled
 `sunFundamentalIrrepModel : CompactGraph.IrrepModel (SUN N)`, and generalizes
 the `SU(3)` cyclic center embedding (`ZMod.stdAddChar k • 1`) and fundamental
 Haar moment identities of the `SU(3)` Griffiths package to arbitrary `N`. From

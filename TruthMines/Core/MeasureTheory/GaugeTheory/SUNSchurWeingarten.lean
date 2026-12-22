@@ -27,11 +27,11 @@ generalizing the `SU(3)` center embedding and fundamental Haar moment calculus t
 2. **Determinant-`1` `𝔰𝔲(N)` Exponential Curves, Fundamental Irreducibility, and Adjoint Schur
    Annihilation**:
    - `trace_hermitianBasis`, `det_unitaryExp_eq_one_of_trace_eq_zero`, and `sunExp B hBH hBtr t`;
-   - Unitary inclusion `sunToUnitary`, algebraic irreducibility `instIsIrreducibleSUNFundamental`,
-     and `sunFundamentalIrrepModel : CompactGraph.IrrepModel (SUN N)`;
-   - Adjoint action `sunAdjoint`, `sunAdjoint_trace`, and `integral_sunHaar_conj_entry_eq_zero`
-     (`∫_{SU(N)} (g X g⁻¹)_{ab} dμ = 0` whenever `Tr(X) = 0`), derived directly from
-     `CompactGraph.averagedMatrix_eq_trace_smul`.
+   - Algebraic irreducibility `instIsIrreducibleSUNFundamental` of
+     `CompactGraph.sunUnitaryInclusion N` and
+     `sunFundamentalIrrepModel : CompactGraph.IrrepModel (SUN N)`;
+   - `integral_sunHaar_conj_entry_eq_zero` (`∫_{SU(N)} (g X g⁻¹)_{ab} dμ = 0` whenever
+     `Tr(X) = 0`), derived directly from `CompactGraph.averagedMatrix_eq_trace_smul`.
 3. **Fundamental-Representation `SU(N)` Schur–Weingarten Orthogonality and Trace Contractions**:
    - Matrix-coefficient orthogonality `integral_sunHaar_entry_mul_conj_eq`
      (`∫_{SU(N)} g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` for all `N ≥ 1`; Creutz 1978,
@@ -157,15 +157,6 @@ noncomputable def sunExp {N : ℕ} (B : Matrix (Fin N) (Fin N) ℂ)
     ⟨TruthMines.Core.unitaryExp_mem_unitaryGroup hBH t,
       det_unitaryExp_eq_one_of_trace_eq_zero hBH hBtr t⟩⟩
 
-/-- Canonical unitary inclusion homomorphism `SU(N) ↪ U(N)`. -/
-def sunToUnitary (N : ℕ) : SUN N →* Matrix.unitaryGroup (Fin N) ℂ where
-  toFun g := ⟨g.1, (Matrix.mem_specialUnitaryGroup_iff.mp g.2).1⟩
-  map_one' := rfl
-  map_mul' _ _ := rfl
-
-theorem continuous_sunToUnitary (N : ℕ) : Continuous (sunToUnitary N) :=
-  Continuous.subtype_mk continuous_subtype_val _
-
 private def sunPhasePair {N : ℕ} (a b : Fin N) (hab : a ≠ b) : SUN N :=
   ⟨Matrix.diagonal (fun c => if c = a then Complex.I else if c = b then -Complex.I else 1), by
     rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff]
@@ -211,15 +202,18 @@ private def sunSignedSwap {N : ℕ} (a b : Fin N) (hab : a ≠ b) : SUN N :=
         Finset.prod_eq_one fun c hc => by simp [(Finset.mem_erase.mp hc).1]
       simp [hrest]⟩
 
-/-- The fundamental representation of `SU(N)` on `ℂ^N` is irreducible for every `N ≥ 1`. -/
+/-- The fundamental representation `CompactGraph.sunUnitaryInclusion N` of `SU(N)` on `ℂ^N` is
+irreducible for every `N ≥ 1`. -/
 instance instIsIrreducibleSUNFundamental (N : ℕ) [NeZero N] :
-    Representation.IsIrreducible (CompactGraph.asRepresentation (sunToUnitary N)) where
+    Representation.IsIrreducible
+      (CompactGraph.asRepresentation (CompactGraph.sunUnitaryInclusion N)) where
   exists_pair_ne := by
     let i₀ : Fin N := ⟨0, Nat.pos_of_ne_zero (NeZero.ne N)⟩
     let v₀ : Fin N → ℂ := Pi.single i₀ 1
     refine ⟨⊥, ⊤, fun h => ?_⟩
     have hmem : v₀ ∈
-        (⊤ : Subrepresentation (CompactGraph.asRepresentation (sunToUnitary N))).toSubmodule :=
+        (⊤ : Subrepresentation
+          (CompactGraph.asRepresentation (CompactGraph.sunUnitaryInclusion N))).toSubmodule :=
       Submodule.mem_top
     rw [← h] at hmem
     have hmem' : v₀ ∈ (⊥ : Submodule ℂ (Fin N → ℂ)) := hmem
@@ -249,15 +243,17 @@ instance instIsIrreducibleSUNFundamental (N : ℕ) [NeZero N] :
         · push Not at hall
           obtain ⟨b, hb⟩ := hall
           let P := sunPhasePair j₀ b hb.symm
-          have hPv : (CompactGraph.asRepresentation (sunToUnitary N)) P v ∈ W.toSubmodule :=
+          have hPv : (CompactGraph.asRepresentation (CompactGraph.sunUnitaryInclusion N)) P v ∈
+              W.toSubmodule :=
             W.apply_mem_toSubmodule P hvW
-          have hPiv : (CompactGraph.asRepresentation (sunToUnitary N)) P⁻¹ v ∈ W.toSubmodule :=
+          have hPiv : (CompactGraph.asRepresentation (CompactGraph.sunUnitaryInclusion N)) P⁻¹ v ∈
+              W.toSubmodule :=
             W.apply_mem_toSubmodule P⁻¹ hvW
           let u : Fin N → ℂ :=
             ((1 : ℂ) / 2) • v - ((1 + Complex.I) / 4) •
-              ((CompactGraph.asRepresentation (sunToUnitary N)) P v) -
+              ((CompactGraph.asRepresentation (CompactGraph.sunUnitaryInclusion N)) P v) -
             ((1 - Complex.I) / 4) •
-              ((CompactGraph.asRepresentation (sunToUnitary N)) P⁻¹ v)
+              ((CompactGraph.asRepresentation (CompactGraph.sunUnitaryInclusion N)) P⁻¹ v)
           have huW : u ∈ W.toSubmodule :=
             W.toSubmodule.sub_mem
               (W.toSubmodule.sub_mem (W.toSubmodule.smul_mem _ hvW)
@@ -296,7 +292,7 @@ instance instIsIrreducibleSUNFundamental (N : ℕ) [NeZero N] :
         · subst hk; exact hj₀_mem
         · let S := sunSignedSwap k j₀ hk
           have hSj := W.apply_mem_toSubmodule S hj₀_mem
-          have hS_eq : (CompactGraph.asRepresentation (sunToUnitary N)) S
+          have hS_eq : (CompactGraph.asRepresentation (CompactGraph.sunUnitaryInclusion N)) S
               (Pi.single j₀ (1 : ℂ)) = (-1 : ℂ) • Pi.single k (1 : ℂ) := by
             change S.1 *ᵥ Pi.single j₀ (1 : ℂ) = (-1 : ℂ) • Pi.single k (1 : ℂ)
             dsimp only [S, sunSignedSwap]
@@ -324,59 +320,32 @@ instance instIsIrreducibleSUNFundamental (N : ℕ) [NeZero N] :
       exact Submodule.sum_mem W.toSubmodule fun k _ =>
         W.toSubmodule.smul_mem (w k) (hall_single k)
 
-/-- Bundled `CompactGraph.IrrepModel` for the `N`-dimensional fundamental representation of
-`SU(N)` (`N ≥ 1`). -/
+/-- Bundled `CompactGraph.IrrepModel` for the `N`-dimensional fundamental representation
+`CompactGraph.sunUnitaryInclusion N` of `SU(N)` (`N ≥ 1`). -/
 def sunFundamentalIrrepModel : (N : ℕ) → [NeZero N] → CompactGraph.IrrepModel (SUN N)
   | 0, h => False.elim (h.out rfl)
   | n + 1, _ =>
     { dimensionMinusOne := n
-      matrices := sunToUnitary (n + 1)
-      continuous_matrices := continuous_sunToUnitary (n + 1)
+      matrices := CompactGraph.sunUnitaryInclusion (n + 1)
+      continuous_matrices := CompactGraph.continuous_sunUnitaryInclusion (n + 1)
       irreducible_matrices := inferInstance }
-
-/-- Adjoint action `Ad(g)(X) = g X g⁻¹` of `g : SUN N` on `N × N` complex matrices. -/
-def sunAdjoint {N : ℕ} (g : SUN N) (X : Matrix (Fin N) (Fin N) ℂ) :
-    Matrix (Fin N) (Fin N) ℂ :=
-  g.1 * X * (g⁻¹).1
-
-private theorem continuous_sunAdjoint_entry {N : ℕ} (X : Matrix (Fin N) (Fin N) ℂ) (a b : Fin N) :
-    Continuous (fun g : SUN N => sunAdjoint g X a b) := by
-  have hpt : (fun g : SUN N => sunAdjoint g X a b) =
-      fun g : SUN N => ∑ l : Fin N, (∑ k : Fin N, g.1 a k * X k l) * (g⁻¹).1 l b := by
-    funext g
-    simp [sunAdjoint, Matrix.mul_apply]
-  rw [hpt]
-  refine continuous_finsetSum _ fun l _ => ?_
-  have hc1 : Continuous (fun g : SUN N => ∑ k : Fin N, g.1 a k * X k l) :=
-    continuous_finsetSum _ fun k _ => (continuous_subtype_val.matrix_elem a k).mul continuous_const
-  have hc2 : Continuous (fun g : SUN N => (g⁻¹).1 l b) :=
-    (continuous_subtype_val.matrix_elem l b).comp continuous_inv
-  exact hc1.mul hc2
-
-theorem sunAdjoint_trace {N : ℕ} (g : SUN N) (X : Matrix (Fin N) (Fin N) ℂ) :
-    (sunAdjoint g X).trace = X.trace := by
-  unfold sunAdjoint
-  rw [Matrix.trace_mul_cycle]
-  have hinv : (g⁻¹).1 * g.1 = (1 : Matrix (Fin N) (Fin N) ℂ) := by
-    change (g⁻¹ * g).1 = 1
-    rw [inv_mul_cancel]
-    rfl
-  rw [hinv, Matrix.one_mul]
 
 /-- Schur's lemma on the traceless adjoint representation of `SU(N)`:
 for every traceless `N × N` complex matrix `X` (`X.trace = 0`), averaging `g X g⁻¹` over
 `sunHaar N` yields `0` on every matrix entry. -/
 theorem integral_sunHaar_conj_entry_eq_zero {N : ℕ}
     {X : Matrix (Fin N) (Fin N) ℂ} (hXtr : X.trace = 0) (a b : Fin N) :
-    ∫ g : SUN N, sunAdjoint g X a b ∂(sunHaar N) = 0 := by
+    ∫ g : SUN N, (g.1 * X * (g⁻¹).1) a b ∂(sunHaar N) = 0 := by
   by_cases hN0 : N = 0
   · subst hN0; exact Fin.elim0 a
   have : NeZero N := ⟨hN0⟩
-  have havg := CompactGraph.averagedMatrix_apply (sunHaar N) (sunToUnitary N) (sunToUnitary N)
-    (continuous_sunToUnitary N) (continuous_sunToUnitary N) X a b
+  have havg := CompactGraph.averagedMatrix_apply (sunHaar N)
+    (CompactGraph.sunUnitaryInclusion N) (CompactGraph.sunUnitaryInclusion N)
+    (CompactGraph.continuous_sunUnitaryInclusion N)
+    (CompactGraph.continuous_sunUnitaryInclusion N) X a b
   have hsc := congrFun (congrFun (CompactGraph.averagedMatrix_eq_trace_smul (sunHaar N)
-    (sunToUnitary N) (continuous_sunToUnitary N) X) a) b
-  simpa [CompactGraph.orbit, sunToUnitary, sunAdjoint, hXtr] using havg.symm.trans hsc
+    (CompactGraph.sunUnitaryInclusion N) (CompactGraph.continuous_sunUnitaryInclusion N) X) a) b
+  simpa [CompactGraph.orbit, CompactGraph.sunUnitaryInclusion, hXtr] using havg.symm.trans hsc
 
 /-! ## Section 3: Fundamental `SU(N)` Schur–Weingarten Orthogonality and Trace Contractions -/
 
@@ -388,8 +357,8 @@ theorem integral_sunHaar_entry_mul_conj_eq
     (N : ℕ) [NeZero N] (i j k l : Fin N) :
     (∫ g : SUN N, g.1 i j * star (g.1 k l) ∂(sunHaar N)) =
       if i = k ∧ j = l then (1 : ℂ) / (N : ℂ) else 0 := by
-  have h := CompactGraph.schurCoefficients_self (sunHaar N) (sunToUnitary N)
-    (continuous_sunToUnitary N) k l i j
+  have h := CompactGraph.schurCoefficients_self (sunHaar N)
+    (CompactGraph.sunUnitaryInclusion N) (CompactGraph.continuous_sunUnitaryInclusion N) k l i j
   rw [Fintype.card_fin, ite_div, zero_div] at h
   exact h
 
@@ -558,11 +527,11 @@ theorem integral_sunHaar_trace_conj
       div_mul_cancel₀ _ hN_ne, sub_self]
   have hpt : ∀ g : SUN N,
       (A * g.1 * B * (g⁻¹).1).trace =
-        (∑ i : Fin N, ∑ j : Fin N, A i j * sunAdjoint g X j i) + c * A.trace := by
+        (∑ i : Fin N, ∑ j : Fin N, A i j * (g.1 * X * (g⁻¹).1) j i) + c * A.trace := by
     intro g
     have hB : B = X + c • (1 : Matrix (Fin N) (Fin N) ℂ) := by
       dsimp only [X]; abel
-    have hmul : A * g.1 * B * (g⁻¹).1 = A * sunAdjoint g X + c • A := by
+    have hmul : A * g.1 * B * (g⁻¹).1 = A * (g.1 * X * (g⁻¹).1) + c • A := by
       have hassoc : A * g.1 * B * (g⁻¹).1 = A * (g.1 * B * (g⁻¹).1) := by
         simp only [Matrix.mul_assoc]
       rw [hassoc, hB, Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
@@ -570,13 +539,17 @@ theorem integral_sunHaar_trace_conj
       have hgg : g.1 * (g⁻¹).1 = 1 := by
         change (g * g⁻¹).1 = 1; rw [mul_inv_cancel]; rfl
       rw [hgg, Matrix.mul_add, Matrix.mul_smul, Matrix.mul_one]
-      rfl
     rw [hmul, Matrix.trace_add, Matrix.trace_smul, smul_eq_mul]
     rfl
+  have horb_cont := CompactGraph.continuous_orbit
+    (CompactGraph.sunUnitaryInclusion N) (CompactGraph.sunUnitaryInclusion N)
+    (CompactGraph.continuous_sunUnitaryInclusion N)
+    (CompactGraph.continuous_sunUnitaryInclusion N) X
   have hint : ∀ i j : Fin N,
-      Integrable (fun g : SUN N => A i j * sunAdjoint g X j i) (sunHaar N) :=
+      Integrable (fun g : SUN N => A i j * (g.1 * X * (g⁻¹).1) j i) (sunHaar N) :=
     fun i j =>
-      (continuous_const.mul (continuous_sunAdjoint_entry X j i)).integrable_of_hasCompactSupport
+      (continuous_const.mul ((continuous_apply i).comp
+        ((continuous_apply j).comp horb_cont))).integrable_of_hasCompactSupport
         (HasCompactSupport.of_compactSpace _)
   simp_rw [hpt]
   rw [integral_add
@@ -584,7 +557,7 @@ theorem integral_sunHaar_trace_conj
       (integrable_const _),
     integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ => hint i j,
     integral_const]
-  have hsum0 : (∑ i : Fin N, ∫ g : SUN N, (∑ j : Fin N, A i j * sunAdjoint g X j i)
+  have hsum0 : (∑ i : Fin N, ∫ g : SUN N, (∑ j : Fin N, A i j * (g.1 * X * (g⁻¹).1) j i)
       ∂(sunHaar N)) = 0 := by
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [integral_finsetSum _ fun j _ => hint i j]
