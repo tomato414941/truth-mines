@@ -125,6 +125,7 @@ open scoped ENNReal
 /-- Actual distributional temporal spectral condition, not just scalar analyticity
 or finiteness of the vacuum two-point spectral measure. -/
 def PositiveEnergyBoundary (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℂ) : Prop :=
+  (∀ q : 𝓢(EuclideanSpace ℝ (Fin n),ℂ), Integrable (fun t => q t * f t)) ∧
   ∃! W : 𝓢'(EuclideanSpace ℝ (Fin n),ℂ),
     (∀ q : 𝓢(EuclideanSpace ℝ (Fin n),ℂ), W q = ∫ t, q t * f t) ∧
     Distribution.dsupport (fun q : 𝓢(EuclideanSpace ℝ (Fin n),ℂ) => (𝓕⁻ W) q) ⊆ {t | ∀ i, 0 ≤ t i}
@@ -132,6 +133,9 @@ def PositiveEnergyBoundary (n : ℕ) (f : EuclideanSpace ℝ (Fin n) → ℂ) : 
 theorem actual_temporal_spectral_condition (u v : H) (n : ℕ) (O : Fin n → H →L[ℂ] H) :
     PositiveEnergyBoundary n (coefficient T hT hn 0 u v n O) := by
   let f := coefficient T hT hn 0 u v n O
+  refine ⟨fun q => q.integrable.mul_bdd
+    (coefficient_continuous T hT hn 0 le_rfl u v n O).aestronglyMeasurable
+    (Filter.Eventually.of_forall (coefficient_bound T hT hn 0 le_rfl u v n O)),?_⟩
   have hf : MemLp f ∞ volume := memLp_top_of_bound
     (coefficient_continuous T hT hn 0 le_rfl u v n O).aestronglyMeasurable _
     (Filter.Eventually.of_forall (coefficient_bound T hT hn 0 le_rfl u v n O))

@@ -104,10 +104,12 @@ theorem wilson_reduced_temporal_spectral_condition {N : ℕ} {β : ℝ}
     let c := fun d : Fin (n+1) → ℕ => ∫ u, ∏ i, f i (translate
       (∑ j ∈ Finset.Iic i, ((d j+1:ℕ):ℤ)) u) ∂(μ : Measure _)
     (∃ F, IsInterpolation c F ∧ ContinuousOn F (tube closedHalf (n+1))) ∧
-    ∀ G, IsInterpolation c G → ContinuousOn G (tube closedHalf (n+1)) →
-      ∃ w : EuclideanSpace ℝ (Fin n) → ℂ, PositiveEnergyBoundary n w ∧
+    ∃! w : EuclideanSpace ℝ (Fin n) → ℂ, PositiveEnergyBoundary n w ∧
+      ∀ G, IsInterpolation c G → ContinuousOn G (tube closedHalf (n+1)) →
         ∀ (τ : ℝ) (t : EuclideanSpace ℝ (Fin n)),
           G (fun i => ((Fin.cons (α:=fun _ : Fin (n+1) => ℝ) τ (fun j => t j) i : ℝ):ℂ)*Complex.I) = w t := by
+  let c := fun d : Fin (n+1) → ℕ => ∫ u, ∏ i, f i (translate
+    (∑ j ∈ Finset.Iic i, ((d j+1:ℕ):ℤ)) u) ∂(μ : Measure _)
   obtain ⟨O,hex,he⟩ := measured_coefficients hμ hβ (n+1) f hf hf0
   let T := (measureStep hμ).forward.transfer
   let hT := wilson_transfer_positive hμ hβ
@@ -115,11 +117,16 @@ theorem wilson_reduced_temporal_spectral_condition {N : ℕ} {β : ℝ}
   let Ω := localQ hμ (vacuumObservable (SUN N))
   have fixed : T Ω = Ω := (transfer_localQ hμ (vacuumObservable (SUN N))).trans
     (congrArg (localQ hμ) forwardObservable_vacuum)
-  refine ⟨hex,?_⟩
-  intro G hG hGc
-  refine ⟨_,actual_temporal_spectral_condition T hT hn ((O 0).adjoint Ω) Ω n (fun i => O i.succ),?_⟩
-  intro τ t
-  exact (congrFun (he G hG hGc) (WithLp.toLp 2 (Fin.cons (α:=fun _ : Fin (n+1) => ℝ) τ (fun j => t j)))).trans
-    (remove_initial_gap T hT hn fixed Ω n O τ t)
+  let w := coefficient T hT hn 0 ((O 0).adjoint Ω) Ω n (fun i => O i.succ)
+  have eval (G) (hG : IsInterpolation c G) (hGc : ContinuousOn G (tube closedHalf (n+1)))
+      (τ : ℝ) (t : EuclideanSpace ℝ (Fin n)) :
+      G (fun i => ((Fin.cons (α:=fun _ : Fin (n+1) => ℝ) τ (fun j => t j) i : ℝ):ℂ)*Complex.I) = w t :=
+    (congrFun (he G hG hGc) (WithLp.toLp 2 (Fin.cons (α:=fun _ : Fin (n+1) => ℝ) τ (fun j => t j)))).trans
+      (remove_initial_gap T hT hn fixed Ω n O τ t)
+  refine ⟨hex,w,⟨actual_temporal_spectral_condition T hT hn ((O 0).adjoint Ω) Ω n (fun i => O i.succ),eval⟩,?_⟩
+  intro v hv
+  obtain ⟨F,hF,hFc⟩ := hex
+  funext t
+  exact ((hv.2 F hF hFc 0 t).symm).trans (eval F hF hFc 0 t)
 
 end TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
