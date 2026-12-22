@@ -49,7 +49,7 @@ omit [IsTopologicalGroup G] [Measure.IsMulLeftInvariant μ] in
 private theorem fourierIrrepBlock_atom_sq {f : G → ℂ} (hf : MemLp f 2 μ)
     (a : IrrepClass G) (i j : Fin a.dimension) :
     ‖⟪haarFourierAtom μ ⟨a,i,j⟩, (memLp_conj μ hf).toLp (fun g => conj (f g))⟫_ℂ‖^2 =
-      (a.dimension : ℝ) * ‖fourierIrrepBlock μ f a (EuclideanSpace.basisFun (Fin a.dimension) ℂ j) i‖^2 := by
+      (a.dimension : ℝ) * ‖fourierIrrepBlockOfFunction μ f a (EuclideanSpace.basisFun (Fin a.dimension) ℂ j) i‖^2 := by
   have hInt : Integrable f μ := hf.integrable (by norm_num)
   rw [fourierIrrepBlock_entry_of_integrable μ hInt a i j, L2.inner_def]
   have he : (∫ g, ⟪haarFourierAtom μ ⟨a,i,j⟩ g,
@@ -69,7 +69,7 @@ theorem fourierIrrepBlock_weightedEntryBessel {f : G → ℂ} (hf : MemLp f 2 μ
     (s : Finset (IrrepClass G)) :
     ∑ a ∈ s, (a.dimension : ℝ) *
       ∑ i : Fin a.dimension, ∑ j : Fin a.dimension,
-        ‖fourierIrrepBlock μ f a (EuclideanSpace.basisFun (Fin a.dimension) ℂ j) i‖^2 ≤ ‖hf.toLp f‖^2 := by
+        ‖fourierIrrepBlockOfFunction μ f a (EuclideanSpace.basisFun (Fin a.dimension) ℂ j) i‖^2 ≤ ‖hf.toLp f‖^2 := by
   classical
   let S : Finset (HaarFourierIndex G) := s.sigma (fun a => Finset.univ)
   have hB := (orthonormal_haarFourierAtom μ).sum_inner_products_le
@@ -113,17 +113,17 @@ variable (u : ∀ a : s, Fin a.val.dimension → IrrepCarrier a.val)
 def sliceWeight (k : FourierSlice s) : ℝ := (k.1.val.dimension : ℝ)
 
 def sliceFourier (f : G → ℂ) (k : FourierSlice s) : ℂ :=
-  ⟪u k.1 k.2, fourierIrrepBlock μ f k.1.val (v k.1 k.2)⟫_ℂ
+  ⟪u k.1 k.2, fourierIrrepBlockOfFunction μ f k.1.val (v k.1 k.2)⟫_ℂ
 
 omit [CompactSpace G] [IsTopologicalGroup G] [IsProbabilityMeasure μ] [Measure.IsMulLeftInvariant μ] in
 theorem norm_sliceFourier_le {f : G → ℂ} (hf : Integrable f μ)
     (hu : ∀ a i, ‖u a i‖ ≤ 1) (k : FourierSlice s) :
     ‖sliceFourier μ s v u f k‖ ≤ ∫ x, ‖f x‖ ∂μ := by
   calc
-    _ ≤ ‖u k.1 k.2‖ * ‖fourierIrrepBlock μ f k.1.val (v k.1 k.2)‖ := norm_inner_le_norm _ _
-    _ ≤ ‖fourierIrrepBlock μ f k.1.val (v k.1 k.2)‖ := mul_le_of_le_one_left (norm_nonneg _) (hu _ _)
-    _ ≤ ‖fourierIrrepBlock μ f k.1.val‖ * ‖v k.1 k.2‖ := (fourierIrrepBlock μ f k.1.val).le_opNorm _
-    _ = ‖fourierIrrepBlock μ f k.1.val‖ := by rw [(v k.1).orthonormal.norm_eq_one k.2, mul_one]
+    _ ≤ ‖u k.1 k.2‖ * ‖fourierIrrepBlockOfFunction μ f k.1.val (v k.1 k.2)‖ := norm_inner_le_norm _ _
+    _ ≤ ‖fourierIrrepBlockOfFunction μ f k.1.val (v k.1 k.2)‖ := mul_le_of_le_one_left (norm_nonneg _) (hu _ _)
+    _ ≤ ‖fourierIrrepBlockOfFunction μ f k.1.val‖ * ‖v k.1 k.2‖ := (fourierIrrepBlockOfFunction μ f k.1.val).le_opNorm _
+    _ = ‖fourierIrrepBlockOfFunction μ f k.1.val‖ := by rw [(v k.1).orthonormal.norm_eq_one k.2, mul_one]
     _ ≤ _ := norm_fourierIrrepBlock_le_integral_norm μ _ hf
 
 theorem sq_sum_sliceFourier_le {f : G → ℂ} (hf : MemLp f 2 μ)
@@ -132,25 +132,25 @@ theorem sq_sum_sliceFourier_le {f : G → ℂ} (hf : MemLp f 2 μ)
   classical
   rw [Fintype.sum_sigma]
   have he (a : s) :
-      (∑ j, ‖fourierIrrepBlock μ f a.val (v a j)‖^2) = ∑ i : Fin a.val.dimension,
+      (∑ j, ‖fourierIrrepBlockOfFunction μ f a.val (v a j)‖^2) = ∑ i : Fin a.val.dimension,
         ∑ j : Fin a.val.dimension,
-          ‖fourierIrrepBlock μ f a.val (EuclideanSpace.basisFun (Fin a.val.dimension) ℂ j) i‖^2 := by
+          ‖fourierIrrepBlockOfFunction μ f a.val (EuclideanSpace.basisFun (Fin a.val.dimension) ℂ j) i‖^2 := by
     rw [sum_sq_norm_action_change_basis _ (v a) (EuclideanSpace.basisFun _ _), Finset.sum_comm]
     refine Finset.sum_congr rfl (fun j _ => ?_)
     simpa only [EuclideanSpace.basisFun_inner] using
       ((EuclideanSpace.basisFun (Fin a.val.dimension) ℂ).sum_sq_norm_inner_right
-        (fourierIrrepBlock μ f a.val (EuclideanSpace.basisFun (Fin a.val.dimension) ℂ j))).symm
+        (fourierIrrepBlockOfFunction μ f a.val (EuclideanSpace.basisFun (Fin a.val.dimension) ℂ j))).symm
   have hh := fourierIrrepBlock_weightedEntryBessel μ hf s
   have hp : (∑ a : s, (a.val.dimension : ℝ) * ∑ i : Fin a.val.dimension,
         ∑ j : Fin a.val.dimension,
-          ‖fourierIrrepBlock μ f a.val (EuclideanSpace.basisFun (Fin a.val.dimension) ℂ j) i‖^2) ≤ ‖hf.toLp f‖^2 := by
+          ‖fourierIrrepBlockOfFunction μ f a.val (EuclideanSpace.basisFun (Fin a.val.dimension) ℂ j) i‖^2) ≤ ‖hf.toLp f‖^2 := by
     rw [Finset.sum_subtype s (fun a => Finset.mem_coe)] at hh
     exact hh
   refine le_trans (Finset.sum_le_sum (fun a _ => ?_)) hp
   rw [← he a, Finset.mul_sum]
   refine Finset.sum_le_sum (fun i _ => ?_)
-  change (a.val.dimension : ℝ) * ‖⟪u a i, fourierIrrepBlock μ f a.val (v a i)⟫_ℂ‖^2 ≤ _
-  have h := (norm_inner_le_norm (𝕜 := ℂ) (u a i) (fourierIrrepBlock μ f a.val (v a i))).trans
+  change (a.val.dimension : ℝ) * ‖⟪u a i, fourierIrrepBlockOfFunction μ f a.val (v a i)⟫_ℂ‖^2 ≤ _
+  have h := (norm_inner_le_norm (𝕜 := ℂ) (u a i) (fourierIrrepBlockOfFunction μ f a.val (v a i))).trans
     (mul_le_of_le_one_left (norm_nonneg _) (hu a i))
   exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) h 2)
     (Nat.cast_nonneg a.val.dimension)
@@ -162,7 +162,7 @@ variable (p : ℝ≥0∞) [Fact (1 ≤ p)]
 
 omit [CompactSpace G] [IsTopologicalGroup G] [Measure.IsMulLeftInvariant μ] in
 private theorem fourierIrrepBlock_norm_Lp_le (a : IrrepClass G) (f : Lp ℂ p μ) :
-    ‖fourierIrrepBlock μ f a‖ ≤ ‖f‖ := by
+    ‖fourierIrrepBlockOfFunction μ f a‖ ≤ ‖f‖ := by
   calc
     _ ≤ ∫ g, ‖f g‖ ∂μ := norm_fourierIrrepBlock_le_integral_norm μ a ((Lp.memLp f).integrable (Fact.out : 1 ≤ p))
     _ = lpNorm f 1 μ := (lpNorm_one_eq_integral_norm (Lp.memLp f).aestronglyMeasurable).symm
@@ -173,12 +173,12 @@ private theorem fourierIrrepBlock_norm_Lp_le (a : IrrepClass G) (f : Lp ℂ p μ
 
 def fourierIrrepBlockLp (a : IrrepClass G) : Lp ℂ p μ →L[ℂ] (IrrepCarrier a →L[ℂ] IrrepCarrier a) :=
   LinearMap.mkContinuous
-    { toFun := fun f => fourierIrrepBlock μ f a
+    { toFun := fun f => fourierIrrepBlockOfFunction μ f a
       map_add' := by
         intro f g
         have hf := (Lp.memLp f).integrable (Fact.out : 1 ≤ p)
         have hg := (Lp.memLp g).integrable (Fact.out : 1 ≤ p)
-        unfold fourierIrrepBlock
+        unfold fourierIrrepBlockOfFunction
         rw [← integral_add (integrable_fourierIrrepKernel μ hf a) (integrable_fourierIrrepKernel μ hg a)]
         apply integral_congr_ae
         filter_upwards [Lp.coeFn_add f g] with x hx
@@ -188,8 +188,8 @@ def fourierIrrepBlockLp (a : IrrepClass G) : Lp ℂ p μ →L[ℂ] (IrrepCarrier
         exact add_smul (f x) (g x) (irrepActionCLM a x)
       map_smul' := by
         intro c f
-        change fourierIrrepBlock μ (c • f : Lp ℂ p μ) a = c • fourierIrrepBlock μ f a
-        unfold fourierIrrepBlock
+        change fourierIrrepBlockOfFunction μ (c • f : Lp ℂ p μ) a = c • fourierIrrepBlockOfFunction μ f a
+        unfold fourierIrrepBlockOfFunction
         rw [← integral_smul]
         apply integral_congr_ae
         filter_upwards [Lp.coeFn_smul c f] with x hx
@@ -201,9 +201,9 @@ def fourierIrrepBlockLp (a : IrrepClass G) : Lp ℂ p μ →L[ℂ] (IrrepCarrier
 
 omit [CompactSpace G] [IsTopologicalGroup G] [Measure.IsMulLeftInvariant μ] in
 theorem fourierIrrepBlockLp_toLp {f : G → ℂ} (hf : MemLp f p μ) (a : IrrepClass G) :
-    fourierIrrepBlockLp μ p a (hf.toLp f) = fourierIrrepBlock μ f a := by
-  change fourierIrrepBlock μ (hf.toLp f) a = _
-  unfold fourierIrrepBlock
+    fourierIrrepBlockLp μ p a (hf.toLp f) = fourierIrrepBlockOfFunction μ f a := by
+  change fourierIrrepBlockOfFunction μ (hf.toLp f) a = _
+  unfold fourierIrrepBlockOfFunction
   apply integral_congr_ae
   filter_upwards [hf.coeFn_toLp] with x hx
   rw [hx]

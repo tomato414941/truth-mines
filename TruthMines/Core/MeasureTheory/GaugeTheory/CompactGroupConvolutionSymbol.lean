@@ -62,15 +62,22 @@ theorem integrable_fourierIrrepKernel {f : G → ℂ} (hf : Integrable f μ) (a 
     rw [norm_smul]
     exact (mul_le_mul_of_nonneg_left (norm_irrepActionCLM_le_one a g) (norm_nonneg _)).trans_eq (mul_one _)
 
-/-- The same actual Fourier matrix for continuous or integrable kernels. -/
-def fourierIrrepBlock (f : G → ℂ) (a : IrrepClass G) :
+/-- The actual Fourier block of a scalar function. The non-adjoint convention
+agrees with the existing right-translation action. The Bochner integral is
+meaningful for any integrable kernel. -/
+def fourierIrrepBlockOfFunction (f : G → ℂ) (a : IrrepClass G) :
     IrrepCarrier a →L[ℂ] IrrepCarrier a :=
   ∫ g, f g • irrepActionCLM a g ∂μ
+
+/-- Fourier blocks on continuous kernels, with the original continuous-map API. -/
+def fourierIrrepBlock (f : C(G, ℂ)) (a : IrrepClass G) :
+    IrrepCarrier a →L[ℂ] IrrepCarrier a :=
+  fourierIrrepBlockOfFunction μ f a
 
 omit [CompactSpace G] [IsProbabilityMeasure μ] in
 theorem fourierIrrepBlock_apply_of_integrable {f : G → ℂ} (hf : Integrable f μ)
     (a : IrrepClass G) (v : IrrepCarrier a) :
-    fourierIrrepBlock μ f a v = ∫ g, f g • irrepActionCLM a g v ∂μ := by
+    fourierIrrepBlockOfFunction μ f a v = ∫ g, f g • irrepActionCLM a g v ∂μ := by
   let ev := ContinuousLinearMap.apply ℂ (IrrepCarrier a) v
   change ev (∫ g, f g • irrepActionCLM a g ∂μ) = _
   rw [← ev.integral_comp_comm (integrable_fourierIrrepKernel μ hf a)]
@@ -83,7 +90,7 @@ theorem fourierIrrepBlock_apply (f : C(G, ℂ)) (a : IrrepClass G) (v : IrrepCar
 
 omit [CompactSpace G] [IsProbabilityMeasure μ] in
 theorem norm_fourierIrrepBlock_le_integral_norm {f : G → ℂ} (a : IrrepClass G) (hf : Integrable f μ) :
-    ‖fourierIrrepBlock μ f a‖ ≤ ∫ g, ‖f g‖ ∂μ := by
+    ‖fourierIrrepBlockOfFunction μ f a‖ ≤ ∫ g, ‖f g‖ ∂μ := by
   apply (norm_integral_le_integral_norm _).trans
   apply integral_mono (integrable_fourierIrrepKernel μ hf a).norm hf.norm
   intro g
@@ -102,7 +109,7 @@ theorem norm_fourierIrrepBlock_le (f : C(G, ℂ)) (a : IrrepClass G) :
 
 /-- The actual bounded Fourier symbol of an arbitrary integrable kernel. -/
 def integrableFourierSymbol (f : G → ℂ) (hf : Integrable f μ) : CompactDualLinf G :=
-  ⟨fourierIrrepBlock μ f, memℓp_infty_iff.mpr ⟨∫ g, ‖f g‖ ∂μ, by
+  ⟨fourierIrrepBlockOfFunction μ f, memℓp_infty_iff.mpr ⟨∫ g, ‖f g‖ ∂μ, by
     rintro _ ⟨a,rfl⟩
     exact norm_fourierIrrepBlock_le_integral_norm μ a hf⟩⟩
 
@@ -134,7 +141,7 @@ theorem integrable_fourierIrrep_apply (f : C(G, ℂ)) (a : IrrepClass G)
 omit [CompactSpace G] [IsProbabilityMeasure μ] in
 theorem fourierIrrepBlock_entry_of_integrable {f : G → ℂ} (hf : Integrable f μ) (a : IrrepClass G)
     (i j : Fin a.dimension) :
-    fourierIrrepBlock μ f a (EuclideanSpace.basisFun (Fin a.dimension) ℂ j) i =
+    fourierIrrepBlockOfFunction μ f a (EuclideanSpace.basisFun (Fin a.dimension) ℂ j) i =
       ∫ g, f g * (a.representative.matrices g).1 i j ∂μ := by
   let Pi₀ : IrrepCarrier a →ₗ[ℂ] ℂ :=
     (LinearMap.proj i).comp (WithLp.linearEquiv 2 ℂ (Fin a.dimension → ℂ)).toLinearMap

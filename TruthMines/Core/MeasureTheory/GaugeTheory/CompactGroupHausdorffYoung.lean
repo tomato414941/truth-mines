@@ -200,8 +200,8 @@ theorem sliceFiberMatrix_transform (c : fiberIndex F → ℂ) (j : FourierSlice 
 
 theorem sliceFourier_HY_simple
     (hu : ∀ a i, ‖u a i‖ ≤ 1)
-    (p q θ : ℝ) (hp : 0 < p) (hq : 2 ≤ q) (hqP : (q-1)*p=q) (hθ : θ ∈ Set.Icc 0 1)
-    (hparam : p * (1 - θ / 2) = 1) :
+    (p : ℝ) (hp : 1 < p) (hp₂ : p ≤ 2) :
+    let q := p / (p - 1)
     (∑ j, sliceWeight s j * ‖sliceFourier μ s v u F j‖^q)^q⁻¹ ≤
       (∫ g, ‖F g‖^p ∂μ)^p⁻¹ := by
   classical
@@ -235,7 +235,7 @@ theorem sliceFourier_HY_simple
     rw [Hm] at H
     simpa only [he] using H
   simpa only [he, ← hmom c p, b, c, fiberApply] using
-    weightedFiniteHausdorffYoung M a b ha hb h1 h2 p q θ hp hq hqP hθ hparam c
+    weightedFiniteHausdorffYoung M a b ha hb h1 h2 p hp hp₂ c
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic
@@ -272,11 +272,14 @@ theorem sliceLp_toLp {f : G → ℂ} (hf : MemLp f p₀ μ) (j : FourierSlice s)
 
 theorem sliceFourier_HY_all
     (hu : ∀ a i, ‖u a i‖ ≤ 1)
-    (p q θ : ℝ) (hp : 0 < p) (hp₀ : p₀ = ENNReal.ofReal p)
-    (hq : 2 ≤ q) (hqP : (q-1)*p=q) (hθ : θ ∈ Set.Icc 0 1)
-    (hparam : p * (1 - θ / 2) = 1) (f : Lp ℂ p₀ μ) :
+    (p : ℝ) (hp : 1 < p) (hp₂ : p ≤ 2) (hp₀ : p₀ = ENNReal.ofReal p)
+    (f : Lp ℂ p₀ μ) :
+    let q := p / (p - 1)
     (∑ j, sliceWeight s j * ‖sliceLp μ s v u p₀ f j‖^q)^q⁻¹ ≤ ‖f‖ := by
   classical
+  intro q
+  have hp0 : 0 < p := zero_lt_one.trans hp
+  have hq0 : 0 < q := div_pos hp0 (sub_pos.mpr hp)
   let H (x : Lp ℂ p₀ μ) := (∑ j, sliceWeight s j * ‖sliceLp μ s v u p₀ x j‖^q)^q⁻¹
   let S := {x : Lp ℂ p₀ μ | H x ≤ ‖x‖}
   have hH : Continuous H := by
@@ -284,9 +287,9 @@ theorem sliceFourier_HY_all
     · apply continuous_finsetSum
       intro j _
       exact continuous_const.mul ((continuous_sliceLp μ s v u p₀ j).norm.rpow_const
-        (fun _ => Or.inr (by linarith)))
+        (fun _ => Or.inr hq0.le))
     · intro _
-      exact Or.inr (inv_nonneg.mpr (by linarith))
+      exact Or.inr (inv_nonneg.mpr hq0.le)
   have hClosed : IsClosed S := isClosed_le hH continuous_norm
   have hsub : (Lp.simpleFunc ℂ p₀ μ : Set (Lp ℂ p₀ μ)) ⊆ S := by
     intro x hx
@@ -297,12 +300,12 @@ theorem sliceFourier_HY_all
     change H x ≤ ‖x‖
     rw [← he]
     simp only [H, sliceLp_toLp]
-    have hreal : p₀.toReal = p := by rw [hp₀, ENNReal.toReal_ofReal hp.le]
+    have hreal : p₀.toReal = p := by rw [hp₀, ENNReal.toReal_ofReal hp0.le]
     rw [Lp.norm_toLp, toReal_eLpNorm, lpNorm_eq_integral_norm_rpow_toReal
-      (by rw [hp₀]; exact (ENNReal.ofReal_pos.mpr hp).ne')
+      (by rw [hp₀]; exact (ENNReal.ofReal_pos.mpr hp0).ne')
       (by rw [hp₀]; exact ENNReal.ofReal_ne_top) hf.aestronglyMeasurable,
       hreal]
-    exact sliceFourier_HY_simple μ s v u F hu p q θ hp hq hqP hθ hparam
+    exact sliceFourier_HY_simple μ s v u F hu p hp hp₂
   have hd := Lp.simpleFunc.dense (E := ℂ) (μ := μ) (p := p₀)
     (hp₀.trans_ne ENNReal.ofReal_ne_top)
   have hf : f ∈ closure (Lp.simpleFunc ℂ p₀ μ : Set (Lp ℂ p₀ μ)) := by
@@ -315,7 +318,7 @@ end Density
 section Final
 
 def weightedSchattenPower (f : G → ℂ) (q : ℝ) (a : IrrepClass G) : ℝ :=
-  (a.dimension : ℝ) * ∑ j : Fin a.dimension, (fourierIrrepBlock μ f a).toLinearMap.singularValues j ^ q
+  (a.dimension : ℝ) * ∑ j : Fin a.dimension, (fourierIrrepBlockOfFunction μ f a).toLinearMap.singularValues j ^ q
 
 theorem compactHausdorffGroupHausdorffYoung (p : ℝ) (hp : 1 < p) (hp₂ : p ≤ 2)
     {f : G → ℂ} (hf : MemLp f (ENNReal.ofReal p) μ) :
@@ -324,43 +327,31 @@ theorem compactHausdorffGroupHausdorffYoung (p : ℝ) (hp : 1 < p) (hp₂ : p �
       (∑' a, weightedSchattenPower μ f q a) ^ q⁻¹ ≤ lpNorm f (ENNReal.ofReal p) μ := by
   classical
   intro q
-  let θ := 2 * (1 - p⁻¹)
   let p₀ := ENNReal.ofReal p
-  have hp0 : 0 < p := by linarith
-  have hp₁ : 0 < p - 1 := sub_pos.mpr hp
-  have hq : 2 ≤ q := (le_div_iff₀ hp₁).2 (by linarith)
-  have hq0 : 0 < q := by linarith
-  have hqP : (q-1)*p=q := by dsimp [q]; field_simp; ring
-  have hθ : θ ∈ Set.Icc 0 1 := by
-    constructor
-    · have hInv : p⁻¹ ≤ 1 := by simpa only [one_div, div_one] using one_div_le_one_div_of_le (by norm_num : 0 < (1:ℝ)) hp.le
-      dsimp [θ]; linarith
-    · have hInv : (2:ℝ)⁻¹ ≤ p⁻¹ := inv_le_inv₀ (by positivity) hp0 |>.mpr hp₂
-      dsimp [θ]; norm_num at hInv; linarith
-  have hparam : p * (1 - θ / 2) = 1 := by dsimp [θ]; field_simp; ring
+  have hq0 : 0 < q := div_pos (zero_lt_one.trans hp) (sub_pos.mpr hp)
   let _ : Fact (1 ≤ p₀) := ⟨by simpa [p₀, ENNReal.ofReal_le_ofReal_iff] using hp.le⟩
   have hnorm : ‖hf.toLp f‖ = lpNorm f p₀ μ := Lp.norm_toLp _ _
   have hpos (a : IrrepClass G) : 0 ≤ weightedSchattenPower μ f q a := by
     unfold weightedSchattenPower
     exact mul_nonneg (Nat.cast_nonneg _) (Finset.sum_nonneg (fun j _ =>
-      Real.rpow_nonneg ((fourierIrrepBlock μ f a).toLinearMap.singularValues_nonneg _) _))
+      Real.rpow_nonneg ((fourierIrrepBlockOfFunction μ f a).toLinearMap.singularValues_nonneg _) _))
   have hfin (s : Finset (IrrepClass G)) :
       (∑ a ∈ s, weightedSchattenPower μ f q a)^q⁻¹ ≤ lpNorm f p₀ μ := by
     choose v u huv huEq using fun a : s =>
-      finiteSingularDirections (fourierIrrepBlock μ f a.val)
+      finiteSingularDirections (fourierIrrepBlockOfFunction μ f a.val)
         (show finrank ℂ (IrrepCarrier a.val) = a.val.dimension by simp [IrrepCarrier])
-    have hSlice := sliceFourier_HY_all μ s v u p₀ huv p q θ hp0 rfl hq hqP hθ hparam (hf.toLp f)
+    have hSlice := sliceFourier_HY_all μ s v u p₀ huv p hp hp₂ rfl (hf.toLp f)
     rw [hnorm] at hSlice
     have hEq (j : FourierSlice s) : sliceLp μ s v u p₀ (hf.toLp f) j =
-        ((fourierIrrepBlock μ f j.1.val).toLinearMap.singularValues j.2 : ℂ) := by
+        ((fourierIrrepBlockOfFunction μ f j.1.val).toLinearMap.singularValues j.2 : ℂ) := by
       rw [sliceLp_toLp]
       exact huEq j.1 j.2
     have hsum : (∑ j, sliceWeight s j * ‖sliceLp μ s v u p₀ (hf.toLp f) j‖^q) =
         ∑ a ∈ s, weightedSchattenPower μ f q a := by
       have hnormEq (j : FourierSlice s) : ‖sliceLp μ s v u p₀ (hf.toLp f) j‖ =
-          (fourierIrrepBlock μ f j.1.val).toLinearMap.singularValues j.2 := by
+          (fourierIrrepBlockOfFunction μ f j.1.val).toLinearMap.singularValues j.2 := by
         rw [hEq j, Complex.norm_real, Real.norm_of_nonneg
-          ((fourierIrrepBlock μ f j.1.val).toLinearMap.singularValues_nonneg _)]
+          ((fourierIrrepBlockOfFunction μ f j.1.val).toLinearMap.singularValues_nonneg _)]
       simp only [hnormEq]
       rw [Fintype.sum_sigma]
       have hsub : (∑ a : s, weightedSchattenPower μ f q a.val) =
@@ -369,7 +360,8 @@ theorem compactHausdorffGroupHausdorffYoung (p : ℝ) (hp : 1 < p) (hp₂ : p �
         exact Finset.sum_subtype s (fun a => Finset.mem_coe) _
       rw [← hsub]
       simp only [sliceWeight, weightedSchattenPower, Finset.mul_sum]
-    simpa only [hsum] using hSlice
+    rw [← hsum]
+    exact hSlice
   have hFin (s : Finset (IrrepClass G)) : ∑ a ∈ s, weightedSchattenPower μ f q a ≤ (lpNorm f p₀ μ)^q := by
     have h := Real.rpow_le_rpow (Real.rpow_nonneg (Finset.sum_nonneg (fun a _ => hpos a)) _) (hfin s) hq0.le
     rwa [← Real.rpow_mul (Finset.sum_nonneg (fun a _ => hpos a)), inv_mul_cancel₀ hq0.ne', Real.rpow_one] at h

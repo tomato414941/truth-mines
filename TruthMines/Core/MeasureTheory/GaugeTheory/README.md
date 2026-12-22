@@ -192,6 +192,15 @@ estimate for the same Fourier blocks in
 measurable Haar Lᵖ classes and the Peter–Weyl square norm bound; the finite
 scalar interpolation step uses Mathlib's complex three-lines theorem.
 
+The block convention is ∫ f(g)ρ(g) dμ(g), matching Core's right regular
+action. Under normalized compact Haar measure this is the adjoint-convention
+transform of g ↦ f(g⁻¹), which has the same Lᵖ norm. The scalar inequality
+and usual normalization are stated in [García-Cuerva–Parcet, Lemma 5.1
+(part 1)](https://arxiv.org/abs/math/0312241) and the original general
+result is due to [Kunze](https://doi.org/10.1090/S0002-9947-1958-0100235-1).
+The original continuous-map block API is a wrapper of the same integral
+used for arbitrary integrable kernels.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite

@@ -74,7 +74,7 @@ private theorem bounded_ray (p : ℝ) (hp : 0 < p) (w z : ℂ)
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 
-def finitePair (B : ι → κ → ℂ) (x : ι → ℂ) (y : κ → ℂ) : ℂ :=
+private def finitePair (B : ι → κ → ℂ) (x : ι → ℂ) (y : κ → ℂ) : ℂ :=
   ∑ i, ∑ j, B i j * x i * y j
 
 private theorem weightedFiniteStrip (B : ι → κ → ℂ) (a : ι → ℝ) (b : κ → ℝ)
@@ -154,7 +154,7 @@ private theorem finitePair_scale (B : ι → κ → ℂ) (x : ι → ℂ) (y : �
   refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))
   ring
 
-theorem weightedFiniteBilinearInterpolation (B : ι → κ → ℂ) (a : ι → ℝ) (b : κ → ℝ)
+private theorem weightedFiniteBilinearInterpolation (B : ι → κ → ℂ) (a : ι → ℝ) (b : κ → ℝ)
     (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, 0 ≤ b j)
     (h1 : ∀ x y, ‖finitePair B x y‖ ≤ (∑ i, a i * ‖x i‖) * (∑ j, b j * ‖y j‖))
     (h2 : ∀ x y, ‖finitePair B x y‖ ≤
@@ -212,7 +212,7 @@ private theorem finitePair_weightedColumn (B : ι → κ → ℂ) (b : κ → �
   refine Finset.sum_congr rfl (fun i _ => ?_)
   ring
 
-theorem weightedFiniteHausdorffYoung (B : ι → κ → ℂ) (a : ι → ℝ) (b : κ → ℝ)
+private theorem weightedFiniteHausdorffYoung_of_theta (B : ι → κ → ℂ) (a : ι → ℝ) (b : κ → ℝ)
     (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, 0 ≤ b j)
     (h1 : ∀ (x : ι → ℂ) (y : κ → ℂ), ‖∑ j, (b j : ℂ) * (finiteTransform B x j * y j)‖ ≤
       (∑ i, a i * ‖x i‖) * (∑ j, b j * ‖y j‖))
@@ -264,5 +264,32 @@ theorem weightedFiniteHausdorffYoung (B : ι → κ → ℂ) (a : ι → ℝ) (b
     nlinarith [hqP]
   rw [hi, Real.rpow_sub hUp, Real.rpow_one]
   exact (div_le_iff₀ (Real.rpow_pos_of_pos hUp _)).2 hB
+
+/-- Weighted finite Hausdorff–Young, with the conjugate exponent determined by p.
+Nonnegative weights allow zero-mass fibres. -/
+theorem weightedFiniteHausdorffYoung (B : ι → κ → ℂ) (a : ι → ℝ) (b : κ → ℝ)
+    (ha : ∀ i, 0 ≤ a i) (hb : ∀ j, 0 ≤ b j)
+    (h1 : ∀ (x : ι → ℂ) (y : κ → ℂ), ‖∑ j, (b j : ℂ) * (finiteTransform B x j * y j)‖ ≤
+      (∑ i, a i * ‖x i‖) * (∑ j, b j * ‖y j‖))
+    (h2 : ∀ (x : ι → ℂ) (y : κ → ℂ), ‖∑ j, (b j : ℂ) * (finiteTransform B x j * y j)‖ ≤
+      Real.sqrt (∑ i, a i * ‖x i‖^2) * Real.sqrt (∑ j, b j * ‖y j‖^2))
+    (p : ℝ) (hp : 1 < p) (hp₂ : p ≤ 2) (x : ι → ℂ) :
+    let q := p / (p - 1)
+    (∑ j, b j * ‖finiteTransform B x j‖ ^ q) ^ q⁻¹ ≤ (∑ i, a i * ‖x i‖ ^ p) ^ p⁻¹ := by
+  intro q
+  let θ := 2 * (1 - p⁻¹)
+  have hp0 : 0 < p := by linarith
+  have hp₁ : 0 < p - 1 := sub_pos.mpr hp
+  have hq : 2 ≤ q := (le_div_iff₀ hp₁).2 (by linarith)
+  have hqP : (q - 1) * p = q := by dsimp [q]; field_simp; ring
+  have hθ : θ ∈ Set.Icc 0 1 := by
+    constructor
+    · have hInv : p⁻¹ ≤ 1 := by
+        simpa only [one_div, div_one] using one_div_le_one_div_of_le (by norm_num : 0 < (1 : ℝ)) hp.le
+      dsimp [θ]; linarith
+    · have hInv : (2 : ℝ)⁻¹ ≤ p⁻¹ := inv_le_inv₀ (by positivity) hp0 |>.mpr hp₂
+      dsimp [θ]; norm_num at hInv; linarith
+  have hparam : p * (1 - θ / 2) = 1 := by dsimp [θ]; field_simp; ring
+  exact weightedFiniteHausdorffYoung_of_theta B a b ha hb h1 h2 p q θ hp0 hq hqP hθ hparam x
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.FourierInterpolation
