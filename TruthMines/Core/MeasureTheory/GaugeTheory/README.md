@@ -452,3 +452,43 @@ nonnegative lower bound on `partitionFunction 2 L β` for `0 ≤ β` and
 Peierls tail bound of [`WilsonChessboard.lean`](WilsonChessboard.lean). These
 are finite-volume `SU(2)` measure, partition-function, and large-field estimates
 rather than multiscale renormalization or continuum-limit bounds.
+
+## Rational intervals for the SU(2) Wilson character expansion
+
+Import [`SU2WilsonBessel.lean`](SU2WilsonBessel.lean) for the theorem
+`SU2WilsonBessel.wilsonNormalizedCoeff_mem_rationalInterval`. It encloses the
+actual normalized Haar coefficient when the coupling is any real number in a
+nonnegative rational interval. Use `wilsonNormalizedCoeff_mem_checkedInterval`
+to widen the computed endpoints to convenient rationals using exact arithmetic.
+
+For spin `m/2` the character is `Uₘ(Re Tr(g)/2)`, with the second-kind
+Chebyshev polynomial `Uₘ`. The class-integration formula reuses `sunHaar 2`
+and its unit-ball pushforward. The kernel is the one-plaquette factor
+`exp(-β (1 - Re Tr(g)/2))`; its product is the existing `boltzmannWeight`.
+After dividing the Haar pairing by `m+1` and the trivial pairing, the coefficient
+is `I_{m+1}(β)/I₁(β)` for `β > 0`. It is positive, strictly decreasing in
+`m`, and strictly increasing in positive `β` for `m > 0`; spin zero is
+identically 1. At `β = 0`, the actual normalized Haar coefficient is 1 for
+spin zero and 0 otherwise; no use is made of the quotient `0/0`.
+
+The brackets start at `[0,1]` for each adjacent ratio `I_{n+1}/I_n`.
+One substitution `t ↦ x/(2(n+1)+xt)` exchanges the endpoints;
+the new upper endpoint may be clamped at one. Each substitution multiplies
+the error bound by `(x/(2(n+1)))²` at that order. Product enclosure
+errors add because every factor is in `[0,1]`. At depth ten and
+`0 ≤ x ≤ 4`, the spin-`m/2` bracket width at a point is at most
+`m · 16/24312605625`, with no floating-point error assumption.
+The [exact arithmetic examples](SU2WilsonBessel/Examples.lean) give,
+at `β = 2.4`, the bounds `[0.4935127840,0.4935127841]`,
+`[0.1774786932,0.1774786933]`, and `[0.0114251897,0.0114251898]`
+for spins `1/2, 1, 2` respectively, and an enclosure when the input coupling
+is only known to lie in `[2.399,2.401]`.
+
+References: Billò–Caselle–D’Adda–Panzeri,
+[Eqs. (12), (14), (19)](https://arxiv.org/abs/hep-lat/9601020);
+the DLMF [cosine integral](https://dlmf.nist.gov/10.32.E3),
+[recurrence](https://dlmf.nist.gov/10.29.E1), and
+[adjacent continued fraction](https://dlmf.nist.gov/10.33.E1); Segura,
+[iterated Bessel ratio inequalities](https://www.sciencedirect.com/science/article/pii/S0022247X10007742).
+This supplies finite Wilson coefficient estimates, not a mass gap or a
+continuum-limit argument.
