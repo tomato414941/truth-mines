@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.Periods
+public import Mathlib.Algebra.Module.Torsion.Basic
 public import Mathlib.Data.ZMod.Basic
 
 section
@@ -15,10 +16,13 @@ and its kernel `torusTorsion n L` (the `n`-torsion subgroup
 `(V ⧸ L)[n]`) is identified, via the coordinates in any integral basis
 of `L` scaled by `1 / n`, with `(ZMod n) ^ ι` as an additive group.
 In particular `|(V ⧸ L)[n]| = n ^ (2g)` where `g = finrank ℂ V`, so
-`[n]` is an isogeny of degree `n ^ (2g)`.
+this gives the fiber-cardinality formula for the classical isogeny `[n]`.
+Analyticity is not separately formalized here. The case `n = 0` is
+excluded because its kernel is the entire torus.
 
-Reference: Birkenhake–Lange, *Complex Abelian Varieties*, Ch. 2, §1;
-Mumford, *Abelian Varieties*, II, §6.
+References: Birkenhake–Lange, *Complex Abelian Varieties*, Ch. 1
+(Complex Tori); Andrew Snowden, *Lecture 3: Abelian varieties (analytic theory)*,
+the example following the definition of an isogeny.
 -/
 
 namespace TruthMines.Core.Geometry.Hodge
@@ -31,22 +35,9 @@ variable [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
 
 @[expose] public section
 
-/-- The `n`-torsion subgroup of the actual torus quotient: the kernel
-of multiplication by `n`, written `(V ⧸ L)[n]` in the literature. -/
-def torusTorsion (n : ℕ) (L : Submodule ℤ V) : AddSubgroup (ComplexTorus L) where
-  carrier := {p | n • p = 0}
-  add_mem' hp hq := by
-    simp only [Set.mem_ofPred_eq] at hp hq ⊢
-    rw [nsmul_add, hp, hq, add_zero]
-  zero_mem' := smul_zero n
-  neg_mem' hp := by
-    simp only [Set.mem_ofPred_eq] at hp ⊢
-    rw [smul_neg, hp, neg_zero]
-
-omit [NormedSpace ℂ V] [NormedSpace ℝ V] [IsScalarTower ℝ ℂ V]
-  [FiniteDimensional ℝ V] [Fintype ι] [DecidableEq ι] in
-theorem mem_torusTorsion {n : ℕ} {L : Submodule ℤ V} {p : ComplexTorus L} :
-    p ∈ torusTorsion n L ↔ n • p = 0 := Iff.rfl
+/-- The native Mathlib torsion subgroup on the actual torus quotient. -/
+abbrev torusTorsion (n : ℕ) (L : Submodule ℤ V) : AddSubgroup (ComplexTorus L) :=
+  AddSubgroup.torsionBy (ComplexTorus L) (n : ℤ)
 
 omit [NormedSpace ℂ V] [NormedSpace ℝ V] [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V] in
 private theorem nsmul_mk {L : Submodule ℤ V} (n : ℕ) (v : V) :
@@ -158,7 +149,7 @@ private theorem nsmul_torsionLift_mem {n : ℕ} (p : torusTorsion n L) :
     n • torsionLift p ∈ L := by
   have h : (QuotientAddGroup.mk (n • torsionLift p) : ComplexTorus L) = 0 := by
     rw [← nsmul_mk, mk_torsionLift]
-    exact p.2
+    exact AddSubgroup.torsionBy.nsmul_iff.mp p.property
   exact (QuotientAddGroup.eq_zero_iff _).1 h
 
 /-- Coordinates of `n` times a lift of a torsion point, reduced
@@ -263,7 +254,7 @@ subgroup of the complex torus. -/
 private def torsionAddEquivAux (b : Module.Basis ι ℤ L) {n : ℕ} (hn : 0 < n) :
     (ι → ZMod n) ≃+ torusTorsion n L where
   toFun a := ⟨QuotientAddGroup.mk (scaledPoint b n a), by
-    rw [mem_torusTorsion, nsmul_mk]
+    rw [AddSubgroup.torsionBy.nsmul_iff, nsmul_mk]
     exact (QuotientAddGroup.eq_zero_iff _).2 (nsmul_scaledPoint_mem (b := b) hn a)⟩
   invFun := torsionCoord b
   left_inv a := torsionCoord_scaledPoint (b := b) hn a rfl
@@ -341,8 +332,10 @@ theorem natCard_fiber_torus_nsmul {n : ℕ} (hn : 0 < n) (p : ComplexTorus L) :
   have hx₀' : n • x₀ = p := hx₀
   have e : {x : ComplexTorus L // n • x = p} ≃ torusTorsion n L :=
     { toFun := fun x => ⟨x.1 - x₀, by
-        rw [mem_torusTorsion, nsmul_sub, x.2, hx₀', sub_self]⟩
-      invFun := fun t => ⟨x₀ + t.1, by rw [nsmul_add, hx₀', t.2, add_zero]⟩
+        rw [AddSubgroup.torsionBy.nsmul_iff, nsmul_sub, x.2, hx₀', sub_self]⟩
+      invFun := fun t => ⟨x₀ + t.1, by
+        have ht : n • (t : ComplexTorus L) = 0 := AddSubgroup.torsionBy.nsmul_iff.mp t.property
+        rw [nsmul_add, hx₀', ht, add_zero]⟩
       left_inv := fun x => by
         apply Subtype.ext
         show x₀ + (x.1 - x₀) = x.1
