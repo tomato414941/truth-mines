@@ -2,7 +2,7 @@ module
 
 public import TruthMines.BlackHoleUniqueness.Calculus4
 public import TruthMines.Core.Geometry.Lorentzian.ChartFrame
-public import TruthMines.Core.Geometry.Lorentzian.ChartIndex
+public import TruthMines.Core.Geometry.Lorentzian.MetricConnection
 import Mathlib.Tactic.Ring
 
 /-!
@@ -212,5 +212,16 @@ theorem christoffel4_inChart_contDiffOn (g : PseudoRiemannianMetric I₄ M)
   exact contDiffOn_christoffel4 c.open_target
     (fun a b z hz => (metricInChart4_contDiffAt g c hchart a b hz).contDiffWithinAt)
     (fun z hz => isUnit_iff_ne_zero.mp (metricInChart4_isUnit_det g c hchart hz)) k i j
+
+/-- A single actual connection realizes the original coefficients on every smooth
+chart; neither the connection nor any compatibility law is hypothesized. The
+separate smooth-connection statement additionally concerns arbitrary fields. -/
+theorem exists_connection_with_chart_coefficients (g : PseudoRiemannianMetric I₄ M) :
+    ∃ D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _),
+      g.Compatible D ∧ D.torsion = 0 ∧ ∀ (c : OpenPartialHomeomorph M Vec4),
+        c ∈ IsManifold.maximalAtlas I₄ ∞ M → ∀ p ∈ c.source, ∀ k i j : Fin 4,
+        connectionComponent4 D c p k i j = christoffel4 (metricInChart4 g c) (c p) k i j := by
+  obtain ⟨D,hg,ht⟩ := AtlasConnection.existsCompatibleTorsionFree g
+  exact ⟨D,hg,ht,fun _ hc _ hp => connectionComponent4_eq_christoffel4 g D hg ht _ hc hp⟩
 
 end TruthMines.BlackHoleUniqueness.ManifoldConnection
