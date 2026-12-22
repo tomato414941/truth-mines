@@ -544,3 +544,34 @@ the DLMF [cosine integral](https://dlmf.nist.gov/10.32.E3),
 *J. Math. Anal. Appl.* **374** (2011), 516–528.
 This supplies finite Wilson coefficient estimates, not a mass gap or a
 continuum-limit argument.
+
+## Certified SU(2) Wilson character synthesis and spin cutoff
+
+[`SU2WilsonBessel/CharacterExpansion.lean`](SU2WilsonBessel/CharacterExpansion.lean)
+proves the full Wilson plaquette character expansion in
+[Billò–Caselle–D’Adda–Panzeri, Eq. (19)](https://arxiv.org/abs/hep-lat/9601020).
+The existing normalized Haar class law gives exact character orthogonality.
+The Chebyshev recurrence spans all real polynomials, and Weierstrass approximation
+then shows that the Haar pairings determine the continuous kernel on the
+actual group. The factorial coefficient estimate and `|χₘ| ≤ m+1` give the
+summable majorant `(m+1)(β/2)^m/m!` for the normalized expansion term.
+For `2β ≤ N+1`, the error from retaining the sectors `m < N` is at most
+`2(N+1)(β/2)^N/N!`, uniformly in the holonomy.
+
+Import [`SU2WilsonBessel/Truncation.lean`](SU2WilsonBessel/Truncation.lean)
+and call `wilsonRationalCharacterTruncation_error` for a finite approximation
+with rational coefficients and an exact rational error budget. For any real
+coupling in the input rational interval, it sums the spin tail and the
+weighted half-widths of the retained coefficient brackets. The latter
+include variation of the coupling across that interval. The budget does not
+account for uncertainty in the holonomy or floating-point rounding. At
+`β = 2.4`, using the first sixteen spin sectors and depth twelve, the actual
+normalized Wilson factor is uniformly within `31/10^12` of this
+approximation, as proved by `wilsonRationalCharacterTruncation_twoPointFour`.
+The closed budget comparison is checked by kernel reduction.
+
+This is the one-plaquette character series, not the separate physical
+transfer-eigenvalue series or a continuum mass-gap assertion. It uses the
+canonical SU(2) Haar/Wilson data and the Weyl character polynomials; it
+does not identify those polynomials with traces in an abstract
+representation-theory API.
