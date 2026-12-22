@@ -14,6 +14,11 @@ eigenvalue is at least
 \]
 The bound is independent of \(m\) for fixed \(n\). It is strictly
 positive as soon as the local lower bound exceeds \(6/(n(n+1))\).
+When the Hamiltonian is nonzero, the bound applies to its smallest
+positive eigenvalue. If the Hamiltonian is zero, the bound on every
+positive eigenvalue is vacuous; no smallest positive eigenvalue is
+asserted. Equivalently, the empty positive spectrum has extended gap
+`+∞`.
 
 ## Public statements
 
@@ -26,7 +31,8 @@ positive as soon as the local lower bound exceeds \(6/(n(n+1))\).
   the positive eigenvalues of a positive semidefinite Hamiltonian is
   equivalent to this certificate.
 - [PhysicalWindow.lean](PhysicalWindow.lean) puts the local hypothesis
-  on the isolated \(n\)-site space, not the full ring. The original
+  on the isolated \(n\)-site space, not the full ring. The active set
+  has exactly \(n\) sites by `openSites_card`. The original
   open-window sum equals its tensor lift, and the gap certificate is
   equivalent before and after tensoring by the spectator identity.
 
