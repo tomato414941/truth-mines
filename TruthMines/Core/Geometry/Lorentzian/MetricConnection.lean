@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.AtlasReference
-public import TruthMines.Core.Geometry.Lorentzian.ChartIndex
+public import TruthMines.Core.Geometry.Lorentzian.BelRobinson
 public import TruthMines.Core.Geometry.Lorentzian.MetricAdjustment
 import Mathlib.Geometry.Manifold.VectorBundle.Tensoriality
 import Mathlib.Tactic.Linarith
@@ -10,7 +10,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Existence of the compatible torsion-free connection at the algebraic level
 
-Musical duality comes from the nondegenerate Gram matrix. The covariant
+The existing algebraic musical isomorphism is carried to the continuous dual. The covariant
 derivative of the actual metric is tensorial in the tested fields. Adding its
 metric-dual three-term permutation to a reference connection gives a genuine
 compatible torsion-free covariant derivative, without any sign assumption or
@@ -22,35 +22,23 @@ regularity statement.
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Set Bundle
-open scoped ContDiff Manifold Matrix
+open scoped ContDiff Manifold
 open TruthMines.Core.Geometry.Lorentzian
 namespace TruthMines.Core.Geometry.Lorentzian.PseudoRiemannianMetric
 variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
-theorem flat_bijective (g : PseudoRiemannianMetric I M) (p : M) : Function.Bijective (g.form p) := by
-  classical
-  refine ⟨g.nondegenerate p,?_⟩
-  intro f
-  let b := Module.finBasis ℝ (TangentSpace I p)
-  let m := ChartMetricGram.gram g p b
-  let v := b.equivFun.symm (m⁻¹ *ᵥ fun i => f (b i))
-  refine ⟨v,?_⟩
-  have h1 := ChartMetricGram.gram_mul g p b v
-  change m *ᵥ b.equivFun (b.equivFun.symm (m⁻¹ *ᵥ fun i => f (b i))) = _ at h1
-  rw [b.equivFun.apply_symm_apply,Matrix.mulVec_mulVec,Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp (ChartMetricGram.gram_unit g p b)),Matrix.one_mulVec] at h1
-  have hbase (i) : g.form p v (b i) = f (b i) := (congrFun h1 i).symm
+omit [CompleteSpace E] in
+/-- The existing algebraic musical isomorphism gives an inverse to the same
+metric pairing on the continuous dual of a finite-dimensional tangent space. -/
+theorem form_isInvertible (g : PseudoRiemannianMetric I M) (p : M) : (g.form p).IsInvertible := by
+  let dual : Module.Dual ℝ (TangentSpace I p) ≃ₗ[ℝ] (TangentSpace I p →L[ℝ] ℝ) :=
+    LinearMap.toContinuousLinearMap
+  refine ⟨((g.musical p).trans dual).toContinuousLinearEquiv, ?_⟩
   apply ContinuousLinearMap.ext
-  intro w
-  calc
-    g.form p v w = g.form p v (∑ i, b.repr w i • b i) := congrArg (g.form p v) (b.sum_repr w).symm
-    _ = f (∑ i, b.repr w i • b i) := by simp only [map_sum,map_smul,hbase]
-    _ = f w := congrArg f (b.sum_repr w)
-
-theorem flat_isInvertible (g : PseudoRiemannianMetric I M) (p : M) : (g.form p).IsInvertible := by
-  let e := LinearEquiv.ofBijective (g.form p).toLinearMap (g.flat_bijective p)
-  refine ⟨e.toContinuousLinearEquiv,?_⟩
-  ext x
+  intro u
+  apply ContinuousLinearMap.ext
+  intro v
   rfl
 
 end TruthMines.Core.Geometry.Lorentzian.PseudoRiemannianMetric
@@ -62,6 +50,7 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpa
     [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 variable (g : PseudoRiemannianMetric I M)
+/-- The scalar function obtained by pairing two tangent fields. -/
 def pairField (Y Z : TangentField I M) (p : M) : ℝ := g.form p (Y p) (Z p)
 theorem pairField_mdifferentiableAt (Y Z : TangentField I M) (p : M)
     (hY : MDiffAt (T% Y) p) (hZ : MDiffAt (T% Z) p) : MDifferentiableAt I 𝓘(ℝ,ℝ) (g.pairField Y Z) p := by
@@ -180,10 +169,10 @@ theorem adjusted_compatible : g.Compatible (g.adjusted D) := by
   intro p Y Z hY hZ v
   let C := MetricAdjustment.correction (g.form p) (g.metricDerivative D p)
   have sym (a b : TangentSpace I p) : C a b = C b a :=
-    MetricAdjustment.correction_symmetric _ (g.flat_isInvertible p) _ (g.metricDerivative_symm D p) _ _
+    MetricAdjustment.correction_symmetric _ (g.form_isInvertible p) _ (g.metricDerivative_symm D p) _ _
   have h : g.form p (C v (Y p)) (Z p) + g.form p (C v (Z p)) (Y p) =
       g.metricDerivative D p (Y p) (Z p) v :=
-    MetricAdjustment.correction_metric_identity _ (g.flat_isInvertible p) _ (g.metricDerivative_symm D p) _ _ _
+    MetricAdjustment.correction_metric_identity _ (g.form_isInvertible p) _ (g.metricDerivative_symm D p) _ _ _
   rw [sym v (Y p),sym v (Z p),g.metricDerivative_apply D p v Y Z hY hZ] at h
   change _ + _ = (mvfderiv I (g.pairField Y Z) p) v - g.form p (Z p) (D Y p v) - g.form p (Y p) (D Z p v) at h
   rw [g.symmetric p (Z p) (D Y p v),g.symmetric p (Y p) (D Z p v)] at h
@@ -197,7 +186,7 @@ theorem adjusted_torsion_free (ht : D.torsion = 0) : (g.adjusted D).torsion = 0 
   intro X Y p hX hY
   let C := MetricAdjustment.correction (g.form p) (g.metricDerivative D p)
   have sym : C (Y p) (X p) = C (X p) (Y p) :=
-    MetricAdjustment.correction_symmetric _ (g.flat_isInvertible p) _ (g.metricDerivative_symm D p) _ _
+    MetricAdjustment.correction_symmetric _ (g.form_isInvertible p) _ (g.metricDerivative_symm D p) _ _
   change D Y p (X p) + C (Y p) (X p) - (D X p (Y p) + C (X p) (Y p)) = _
   rw [sym,add_sub_add_right_eq_sub]
   exact D.torsion_eq_zero_iff.mp ht hX hY

@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
+public import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 public import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Invertible
 import Mathlib.Tactic.Ring
 
@@ -19,24 +19,11 @@ namespace TruthMines.Core.Geometry.Lorentzian.MetricAdjustment
 variable {T : Type*} [AddCommGroup T] [TopologicalSpace T] [IsTopologicalAddGroup T]
   [Module ℝ T] [ContinuousSMul ℝ T] [T2Space T] [FiniteDimensional ℝ T]
 
-/-- Curried finite-dimensional bilinearity without choosing a tangent-fiber norm. -/
-def bilinearMap {U : Type*} [AddCommGroup U] [TopologicalSpace U] [IsTopologicalAddGroup U]
-    [Module ℝ U] [ContinuousSMul ℝ U] (f : T → T → U)
-    (hu : ∀ x x' y, f (x+x') y = f x y + f x' y)
-    (hcu : ∀ (a : ℝ) x y, f (a • x) y = a • f x y)
-    (hv : ∀ x y y', f x (y+y') = f x y + f x y')
-    (hcv : ∀ (a : ℝ) x y, f x (a • y) = a • f x y) : T →L[ℝ] T →L[ℝ] U :=
-  LinearMap.toContinuousLinearMap {
-    toFun := fun x => LinearMap.toContinuousLinearMap {
-      toFun := f x
-      map_add' := hv x
-      map_smul' := fun a y => hcv a x y }
-    map_add' := fun x x' => ContinuousLinearMap.ext (hu x x')
-    map_smul' := fun a x => ContinuousLinearMap.ext (hcu a x) }
-
+/-- Lowered three-term metric defect, evaluated in direction `w`. -/
 def lowerNum (Q : T →L[ℝ] T →L[ℝ] T →L[ℝ] ℝ) (u v w : T) : ℝ :=
   (1/2:ℝ) * (Q v w u + Q u w v - Q u v w)
 
+/-- The lowered correction as a continuous covector in its last argument. -/
 def lower (Q : T →L[ℝ] T →L[ℝ] T →L[ℝ] ℝ) (u v : T) : T →L[ℝ] ℝ :=
   LinearMap.toContinuousLinearMap {
     toFun := lowerNum Q u v
@@ -46,7 +33,7 @@ def lower (Q : T →L[ℝ] T →L[ℝ] T →L[ℝ] ℝ) (u v : T) : T →L[ℝ] 
 /-- If Q(Y,Z)(X) = (∇_X g)(Y,Z), the correction to a torsion-free reference
 connection is the metric dual of the three-term permutation. -/
 def correction (b : T →L[ℝ] T →L[ℝ] ℝ) (Q : T →L[ℝ] T →L[ℝ] T →L[ℝ] ℝ) : T →L[ℝ] T →L[ℝ] T :=
-  bilinearMap (fun u v => b.inverse (lower Q u v))
+  (LinearMap.mk₂ ℝ (fun u v => b.inverse (lower Q u v))
     (fun x y v => by
       rw [←map_add]; apply congrArg b.inverse; ext w
       change lowerNum Q (x+y) v w = lowerNum Q x v w + lowerNum Q y v w
@@ -62,7 +49,7 @@ def correction (b : T →L[ℝ] T →L[ℝ] ℝ) (Q : T →L[ℝ] T →L[ℝ] T 
     (fun a u x => by
       rw [←map_smul]; apply congrArg b.inverse; ext w
       change lowerNum Q u (a • x) w = a * lowerNum Q u x w
-      simp [lowerNum,map_smul,smul_eq_mul]; ring)
+      simp [lowerNum,map_smul,smul_eq_mul]; ring)).toContinuousBilinearMap
 
 theorem correction_lower (b : T →L[ℝ] T →L[ℝ] ℝ) (hi : b.IsInvertible)
     (Q : T →L[ℝ] T →L[ℝ] T →L[ℝ] ℝ) (u v w : T) :

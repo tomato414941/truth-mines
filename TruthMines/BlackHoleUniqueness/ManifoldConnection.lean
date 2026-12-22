@@ -2,6 +2,7 @@ module
 
 public import TruthMines.BlackHoleUniqueness.Calculus4
 public import TruthMines.Core.Geometry.Lorentzian.ChartFrame
+public import TruthMines.Core.Geometry.Lorentzian.ChartIndex
 public import TruthMines.Core.Geometry.Lorentzian.MetricConnection
 public import TruthMines.Core.Geometry.Lorentzian.ConnectionRegularity
 import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
