@@ -15,6 +15,158 @@ packages use this same implementation. The latter takes
 `sunHaar 3`; the previous specialized construction was definitionally
 equal to that specialization.
 
+## Finite-graph spin networks
+
+[`CompactGraphHaar.lean`](CompactGraphHaar.lean) identifies the original
+vertex Haar average with the orthogonal projection in link-field L².
+[`CompactGraphSpinNetworks.lean`](CompactGraphSpinNetworks.lean) proves
+the tensor-word form of the finite-graph spanning result of
+[Baez, Section 2, Lemma 3](https://arxiv.org/pdf/gr-qc/9411007#page=5).
+For a continuous faithful finite-dimensional unitary representation of
+a compact matrix group, link matrix entries and their conjugates separate
+configurations. The corresponding words are uniformly dense after linear
+combination, and their vertex projections have dense **linear span** in
+the Gauss-fixed Haar-L² space. Each projection is exactly the contraction
+of the individual vertex Haar tensors, with outgoing representation
+legs and incoming dual legs, including both legs of a loop. The public
+`vertexTensorEntry_apply` formula gives both products in matrix entries.
+The Wilson convention takes `U(e) = A(e)⁻¹` in Baez's target-first
+configuration action; `edgeAction_inv_swap` checks this orientation
+change. Direct pullback on functions reverses composition.
+
+[`WilsonSpinNetworks.lean`](WilsonSpinNetworks.lean) identifies this
+space and projection with the existing special-unitary Wilson ones.
+The Wilson Gauss projection itself now specializes the shared graph
+projection identity, with the identification exposed as
+`graphProjection_eq_WilsonGaussProjection`. The result is a dense span on
+any finite oriented graph. It does not assert a choice of irreducible orthonormal basis, a continuum limit,
+or a volume-uniform gap.
+
+## Irreducible finite-graph spin-network basis
+
+[`IrreducibleSpinNetworkBasis.lean`](IrreducibleSpinNetworkBasis.lean)
+constructs the Hilbert basis of Baez, Section 2, Lemma 3, on a finite
+oriented graph over a compact matrix group. It chooses an irreducible
+unitary label for each edge and an orthonormal invariant tensor at each
+vertex. The vertex space is Mathlib's `Representation.invariants` for
+the tensor representation. The Fourier coordinates satisfy Schur orthogonality. The actual
+Haar averages act on the individual vertex tensors, and the previously
+established tensor-word dense span gives completeness after expanding
+unitary coefficients into irreducibles.
+
+The irreducible vertex tensors put the conjugate label at the source and
+the original label at the target. Under the inverse-link change
+`U = A⁻¹` checked by `edgeAction_inv_swap`, the matrix coefficients of
+`ρ(U)` are the transposed coefficients of the contragredient on `A`.
+Thus the Wilson edge label `ρ` corresponds to Baez's dual edge label.
+This is the finite-graph orthonormal basis after fixing vertex frames,
+not a basis on a continuum space of connections. The local orthonormal
+basis is chosen, not canonical. For a single loop, both slots occur at
+one vertex: the invariant endomorphism is scalar by Schur's lemma, and
+the norm of the identity is `√dim ρ`. Its normalization cancels the
+`√dim ρ` edge factor, so the spin network is the character up to the
+unit phase of the chosen basis vector.
+
+[`WilsonIrreducibleSpinBasis.lean`](WilsonIrreducibleSpinBasis.lean)
+transports the basis to the original `SUN N` spatial Gauss-fixed space.
+This is transport along `graphGaugeFixed_eq_WilsonGaugeFixed`.
+The generic theorem `irreducibleSpinNetworkHilbertBasis_apply`
+identifies the individual basis vectors with their spin tensor observables. Neither
+a continuum reconstruction nor a mass-gap conclusion is claimed.
+
+## Compact-group Fourier convolution
+
+[`CompactHaarFourierBasis.lean`](CompactHaarFourierBasis.lean) groups the
+existing orthonormal irreducible Haar coefficients by row in Mathlib's
+Hilbert sum. [`CompactHaarConvolution.lean`](CompactHaarConvolution.lean)
+integrates the strongly continuous right regular action on actual Haar
+L² vectors. For `R(g)u(x) = u(xg)` the symbol is
+`Aρ(f) = ∫ f(g)ρ(g) dg`, using the representation, not its adjoint.
+Inversion relates this convention to the left regular action.
+
+[`CompactGroupVonNeumann.lean`](CompactGroupVonNeumann.lean) identifies the
+bicommutant of the actual right translations on Haar L² for every compact
+Hausdorff group. Its image consists of all bounded irreducible block
+families, with the same block on each multiplicity row, not just the c₀
+families giving the reduced group C*-algebra. The headline
+`compactHausdorffGroupRightVonNeumann` identifies the Mathlib concrete
+von Neumann algebra, with the very same Fourier representation and its
+operator-norm isometry.
+
+[`CompactGroupConvolutionCompleteness.lean`](CompactGroupConvolutionCompleteness.lean)
+proves that for every compact Hausdorff group, the norm closure of
+these convolution operators is exactly the image of the c₀ direct sum
+of irreducible matrix blocks under the concrete isometric *-representation.
+The headline `compactHausdorffGroupConvolutionC0` also specifies the
+symbol intertwining and norm-nullness. It does not assume a faithful
+finite-dimensional representation: the
+[point-separation theorem](CompactGroupPointSeparation.lean) proves that
+finite-dimensional continuous unitary representations separate points.
+The general theorem takes a weakly regular, bi-invariant Borel
+probability Haar measure explicitly. Its Peter–Weyl row decomposition
+is also available directly as
+`isHilbertSum_haarFourier_of_dense μ (dense_irrepCoefficientSpan_compactHausdorff μ)`.
+The earlier matrix-group API `compactGroupConvolutionC0` remains available.
+`rightConvolution_eq_fourierBlocksRepresentation` identifies the action
+of every continuous kernel. For arbitrary compact Hausdorff groups, the
+general theorem's c₀ membership and `mem_c0Blocks_iff` say that only
+finitely many symbol blocks have norm at least any given positive
+threshold. The earlier `compactGroupFourierVanishing` lemma is the
+matrix-group version of this finite-threshold statement. For the matrix unit in row `i`,
+column `j`, the kernel is `dim ρ · conj(ρᵢⱼ)`: the action takes the
+basis vector `j` to `i`, without a transpose. This is the reduced
+C*-algebra conclusion of
+[Raum, Theorem 8.3.11](https://sven.raum-brothers.eu/data/teaching/2016-17/AHA/aha-lecture-notes-2017-05-18.pdf#page=53)
+for compact Hausdorff groups, independent of Wilson transfer operators.
+In the usual reduced group C*-algebra, continuous kernels give the same
+norm closure as L¹ kernels because they are dense in L¹ and the
+integrated regular representation is L¹-contractive.
+
+[`CompactGroupBochner.lean`](CompactGroupBochner.lean) proves the
+compact-group Bochner theorem
+([Hewitt–Ross, *Abstract Harmonic Analysis II*, Theorems 34.10 and 34.12](https://link.springer.com/chapter/10.1007/978-3-662-26755-4_3))
+for arbitrary compact Hausdorff groups (no matrix realization or
+second countability). The headline
+`compactHausdorffGroupBochner` takes normalized left-invariant Borel Haar
+measure; right invariance follows from Mathlib's uniqueness theorem and
+weak regularity is inferred from compactness and finite left Haar measure
+before introducing right invariance. For a continuous complex function,
+positivity of all finite Gram matrices is equivalent to positivity of its
+actual Haar Fourier blocks (Theorem 34.12 in the continuous case). For a positive-type function, the dimension-weighted
+trace series is absolutely summable as a series of continuous maps in
+the uniform norm, recovers the function, and gives the trace sum at the
+identity (Theorem 34.10). Each positive block's trace term attains its sup norm at the
+identity. Its norm is the real dimension-weighted trace, which also
+equals the dimension-weighted trace norm because the block is positive.
+The repository's block of `f` is the reference's transform of
+`g ↦ f(g⁻¹)`; equivalently, the right-regular reconstruction uses the
+adjoint matrix. The proof includes both directions of finite Gram
+positivity versus the Haar product integral. The proof uses the genuine
+product sigma field: finite separated sums approximate any continuous
+kernel uniformly, hence this kernel is measurable even when no equality
+with the Borel sigma field of the product is available. The previous
+matrix-group theorem `compactGroupBochner` remains available with its
+original interface.
+
+[`CompactGroupFourierAlgebra.lean`](CompactGroupFourierAlgebra.lean) identifies
+the compact Fourier algebra by summable dimension-weighted trace norms of
+the actual Haar Fourier blocks, for any normalized left Haar probability.
+Equivalently a function is one coefficient of the right regular representation
+on Haar L². The weighted sum is the minimum product of the two vector norms;
+balanced factors attain it. The Fourier series converges absolutely in the
+uniform norm. The same trace coefficients pair with the actual bounded Fourier
+multipliers identified in `CompactGroupVonNeumann.lean`. Our blocks are
+$\int f(g)\rho(g)\,d\mu(g)$ and the coefficient at $g$ uses $R(g^{-1})$
+with the inner product linear in the second argument. In the convention with
+$\rho(g)^*$ in the transform this is the transform of
+$\widetilde f(g)=f(g^{-1})$. Pairing against the translation blocks
+$\rho(g)$ gives $f(g^{-1})$, proved on the actual Haar regular action.
+The finite rank-one factorization uses Mathlib singular values
+(`CompactFourierTraceNorm.lean`); the derived right invariance is shared with
+Bochner's theorem (`CompactHaarProbability.lean`).
+
+## Periodic Wilson lattice
+
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
 periodic geometry, Wilson action, and real and complex expectations.
 [`FiniteVolumeWilsonMeasure.lean`](FiniteVolumeWilsonMeasure.lean) contains
@@ -77,3 +229,77 @@ real trace of the plaquette defect; ours divides it by `N`. Thus its
 double-layer action (Eq. (2.11)) agrees with ours at `β = 2N/g₀²`.
 The proof uses arbitrary positive spatial extents rather than requiring
 the source's three spatial lengths to be equal.
+
+[`WilsonSliceObservables.lean`](WilsonSliceObservables.lean) restricts
+Haar-L² multiplication by a continuous gauge-invariant spatial observable
+to the physical space. With one observable at each slice (the unit on
+unused slices), the normalized Hilbert trace of the ordered physical
+multipliers and transfers agrees with the original complex Wilson Gibbs
+correlation in [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean).
+This is the spatial-slice case of
+[Lüscher, Les Houches, Eqs. (2.14)–(2.15)](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=10),
+including any number of insertions and a time extent of one. An observable
+that involves temporal links is not a spatial multiplication operator.
+
+The kernel-oriented product places the observed factor at the output of
+each transfer. For three distinct insertions it gives
+`M₀ T^a M₁ T^b M₂ T^c` in increasing time index, with the rightmost
+factor acting first. Lüscher's source-oriented convention is the reversed
+word `T^c M₂ T^b M₁ T^a M₀`. These need not be cyclic rotations.
+Self-adjointness of the projected transfer and the adjoint rule
+`M(F)* = M(conj F)` turn the reversed word into the adjoint of the
+kernel-oriented word with conjugated insertions. The real Wilson density
+cancels that conjugation in the expectation. The separate
+`wilsonExpectationC_hasSum_sourceOrderedTransfer` theorem verifies this
+identity for arbitrary complex families, not just the displayed example.
+It uses the shared [continuous L² multiplier](../../OperatorTheory/OsterwalderSchrader/ContinuousL2Multiplication.lean)
+also used by the joint spectral construction. The normalized formula
+includes circumference one, where the product has a single step.
+
+## Ranked-forest gauge fixing and periodic one-axis coarsening
+
+[`TreeGaugeFixing.lean`](TreeGaugeFixing.lean) reduces Banach-valued product-Haar
+integrals, the Wilson partition function, and real and complex Gibbs expectations
+of gauge-invariant observables on the periodic four-dimensional torus to the
+chord variables outside any ranked acyclic forest of links. It provides two
+concrete ranked forests: an explicit coordinate-ordered maximal axial spanning
+comb tree of cardinality `|Λ| - 1` (classical finite-lattice maximal-tree gauge
+fixing) and a periodic even-slice intra-pair matching forest along any
+even-length axis. The finite-tile forest gauge in the four-dimensional
+plaquette-correlation package specializes this shared reduction.
+
+[`BalancedTubeBlockSpin.lean`](BalancedTubeBlockSpin.lean) combines the
+even-slice matching forest with a product-Haar skew-product change of variables
+(`MeasurePreserving.skew_product`) to express the periodic partition function as
+a coarse product-Haar integral of a strictly positive one-axis coarse weight on
+the halved torus, invariant under coarse local `SU(N)` gauge transformations
+whenever the balancing map is conjugation-equivariant. General continuous
+gauge-invariant observables reduce to iterated coarse-plus-detail Haar integrals,
+and two-step longitudinal holonomy observables factor out against the coarse
+weight. For `SU(2)`, the closed-form matrix square root
+`(2 + Re Tr Ξ)^{-1/2} (I₂ + Ξ)` (`I₂` at `-I₂`) supplies a Borel-measurable
+conjugation-equivariant balancing map. These are exact finite-volume
+change-of-variables identities rather than multiscale renormalization or
+UV-stability bounds.
+
+## Periodic chessboard inequalities and multi-slab large-field bounds
+
+[`WilsonChessboard.lean`](WilsonChessboard.lean) proves the real-valued periodic
+dihedral reflection chessboard inequality on `ZMod (2 * M)` for arbitrary `1 ≤ M`
+(Fröhlich–Lieb, Section II.B, Theorem 2.2(1); Fröhlich–Israel–Lieb–Simon,
+Section 4, Theorem 4.1, Eq. (4.3); Biskup, Section 5.2, Theorem 5.8) without
+restricting the circumference `2 * M` to powers of two or asserting the
+additional multilinear seminorm statement of Fröhlich–Israel–Lieb–Simon
+Theorem 4.1, and instantiates it with both reflection-positivity planes on the
+periodic four-dimensional Wilson lattice. Across site hyperplanes (`1 ≤ M`,
+arbitrary real `β`), continuous temporal-slab observables satisfy the
+`2 * M`-power chessboard bound against their alternating slab-reflected tilings,
+reducing to homogeneous slab tilings for slab-reflection-symmetric observables.
+Across link hyperplanes (`2 ≤ M`, `0 ≤ β`), continuous gauge-invariant
+spatial-slice observables satisfy the homogeneous `2 * M`-power chessboard bound
+directly. Applying the symmetric temporal-slab chessboard bound to
+`exp (β * temporalSlabDefect t U)` for `1 ≤ N` and `0 ≤ β` gives multi-slab
+Peierls exponential-moment and `wilsonMeasure` large-field tail bounds in terms
+of `(partitionFunction N L β)⁻¹` and `exp (-β * δ)`. These are finite-volume
+periodic correlation and large-field inequalities rather than continuum or
+infinite-volume cluster bounds.

@@ -78,7 +78,7 @@ theorem edge_psd (P : PeriodicProjectorChain m d) (i : ZMod m) : (P.edge i).PosS
   simpa only [P.idempotent i] using square_psd (P.hermitian i)
 
 theorem hamiltonian_psd (P : PeriodicProjectorChain m d) : P.hamiltonian.PosSemidef :=
-  psd_sum Finset.univ _ fun i _ => edge_psd P i
+  Matrix.posSemidef_sum Finset.univ fun i _ => edge_psd P i
 
 /-- The weighted deformation of the open window with ℓ edges. -/
 noncomputable def PeriodicProjectorChain.weightedWindow (P : PeriodicProjectorChain m d)
@@ -88,17 +88,17 @@ noncomputable def PeriodicProjectorChain.weightedWindow (P : PeriodicProjectorCh
 theorem openWindow_psd (P : PeriodicProjectorChain m d) (k : ZMod m) (ℓ : ℕ) :
     (P.openWindow k (ℓ + 1)).PosSemidef := by
   rw [PeriodicProjectorChain.openWindow, Nat.add_sub_cancel]
-  exact psd_sum _ _ fun _ _ => edge_psd P _
+  exact Matrix.posSemidef_sum _ fun _ _ => edge_psd P _
 
 theorem weightedWindow_psd (P : PeriodicProjectorChain m d) (k : ZMod m) (ℓ : ℕ) :
     (P.weightedWindow k ℓ).PosSemidef := by
-  exact psd_sum _ _ fun j hj => (edge_psd P _).smul (weight_pos (Finset.mem_range.mp hj)).le
+  exact Matrix.posSemidef_sum _ fun j hj => (edge_psd P _).smul (weight_pos (Finset.mem_range.mp hj)).le
 
 theorem weightedWindow_domination (P : PeriodicProjectorChain m d) (k : ZMod m) (ℓ : ℕ) :
     (((ℓ : ℝ) ^ 2) • P.openWindow k (ℓ + 1) - P.weightedWindow k ℓ).PosSemidef := by
   rw [PeriodicProjectorChain.openWindow, Nat.add_sub_cancel, PeriodicProjectorChain.weightedWindow,
     Finset.smul_sum, ← Finset.sum_sub_distrib]
-  apply psd_sum
+  apply Matrix.posSemidef_sum
   intro j hj
   have hj' := Finset.mem_range.mp hj
   have h₁ : (j : ℝ) + 1 ≤ ℓ := by exact_mod_cast Nat.succ_le_of_lt hj'

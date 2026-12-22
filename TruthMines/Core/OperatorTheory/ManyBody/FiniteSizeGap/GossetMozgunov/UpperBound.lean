@@ -131,9 +131,9 @@ theorem weightedSquares_upper (P : PeriodicProjectorChain m d) {ℓ : ℕ}
   change (β • (P.hamiltonian * P.hamiltonian) + (α - β) • P.hamiltonian -
       ∑ k, P.weightedWindow k ℓ * P.weightedWindow k ℓ).PosSemidef
   rw [he]
-  apply psd_sum
+  apply Matrix.posSemidef_sum
   intro i _
-  apply psd_sum
+  apply Matrix.posSemidef_sum
   intro δ hδ
   have hδ₀ : δ ≠ 0 := Finset.ne_of_mem_erase hδ
   by_cases hδ₁ : δ = 1

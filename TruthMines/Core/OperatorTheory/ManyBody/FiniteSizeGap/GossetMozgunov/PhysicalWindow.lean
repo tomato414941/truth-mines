@@ -35,17 +35,6 @@ theorem openSites_card {n : ℕ} (hn : n ≤ m) : (openSites m n).card = n := by
   have hj' := (Finset.mem_range.mp hj).trans_le hn
   simpa only [ZMod.val_cast_of_lt hi', ZMod.val_cast_of_lt hj'] using congrArg ZMod.val hij
 
-private theorem supportedOn_sum {κ : Type*} (S : Finset κ) (X : Finset (ZMod m))
-    (F : κ → SpinOp (fun _ : ZMod m => d)) (h : ∀ i ∈ S, SupportedOn X (F i)) :
-    SupportedOn X (∑ i ∈ S, F i) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simpa using supportedOn_zero (d := fun _ => d) X
-  | insert i S hi ih =>
-    rw [Finset.sum_insert hi]
-    exact supportedOn_add (h i (Finset.mem_insert_self i S))
-      (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
-
 theorem openWindow_supported (P : PeriodicProjectorChain m d) (n : ℕ) :
     SupportedOn (openSites m n) (P.openWindow 0 n) := by
   unfold PeriodicProjectorChain.openWindow
@@ -73,7 +62,7 @@ theorem isolatedWindow_lift [NeZero d] (P : PeriodicProjectorChain m d) (n : ℕ
 theorem isolatedWindow_psd [NeZero d] (P : PeriodicProjectorChain m d) (n : ℕ) :
     (P.isolatedWindow n).PosSemidef := by
   have h : (P.openWindow 0 n).PosSemidef :=
-    psd_sum _ _ fun j _ => edge_psd P (0 + (j : ZMod m))
+    Matrix.posSemidef_sum _ fun j _ => edge_psd P (0 + (j : ZMod m))
   exact h.submatrix (fun x => (splitSpinSites (fun _ => d) (openSites m n)).symm (x, fun _ => 0))
 
 /-- Tensoring the isolated window by the identity preserves exactly

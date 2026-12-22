@@ -15,16 +15,6 @@ namespace TruthMines.Core.OperatorTheory.ManyBody.FiniteSizeGap.GossetMozgunov
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-omit [Fintype ι] [DecidableEq ι] in
-theorem psd_sum {κ : Type*} (I : Finset κ) (M : κ → Matrix ι ι ℂ)
-    (h : ∀ i ∈ I, (M i).PosSemidef) : (∑ i ∈ I, M i).PosSemidef := by
-  classical
-  induction I using Finset.induction_on with
-  | empty => simpa using (Matrix.PosSemidef.zero (n := ι) (R := ℂ))
-  | insert i S hi ih =>
-    rw [Finset.sum_insert hi]
-    exact (h i (Finset.mem_insert_self i S)).add (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
-
 omit [DecidableEq ι] in
 theorem square_psd {M : Matrix ι ι ℂ} (hM : M.IsHermitian) : (M * M).PosSemidef := by
   simpa only [hM.eq] using Matrix.posSemidef_conjTranspose_mul_self M
@@ -100,8 +90,8 @@ theorem gap_iff_positive_eigenvalues (A : Matrix ι ι ℂ) (hA : A.PosSemidef) 
       · exact mul_nonneg (sub_nonneg.mpr (h i hpos)) hi
     exact_mod_cast hh
 
-/-- The positive spectral projection of a local Hamiltonian is dominated
-by the Hamiltonian divided by its certified gap. -/
+/-- For the positive spectral support projection `Q` of `A`, the certified
+operator comparison is `ε • Q ≤ A`, including when `ε = 0`. -/
 theorem exists_dominated_support_projection (A : Matrix ι ι ℂ) (hA : A.PosSemidef)
     (ε : ℝ) (hGap : (A * A - ε • A).PosSemidef) :
     ∃ Q : Matrix ι ι ℂ, Q.IsHermitian ∧ Q * Q = Q ∧ A * Q = A ∧
@@ -188,9 +178,9 @@ theorem sum_deformed_squares_lower {κ : Type*} [Fintype κ]
     (hDom : ∀ k, (M • A k - B k).PosSemidef)
     (hSumA : ∑ k, A k = L • H) (hSumB : ∑ k, B k = S • H) :
     (L ^ 2 • (∑ k, B k * B k) - (L * ε * S ^ 2) • H).PosSemidef := by
-  have h := psd_sum Finset.univ
-    (fun k => L ^ 2 • (B k * B k) - (2 * L * ε * S) • B k + (ε * S ^ 2) • A k)
-    (fun k _ => deformed_square_lower hε (hA k) (hB k) (hGap k) (hDom k))
+  have h := Matrix.posSemidef_sum
+    (x := fun k => L ^ 2 • (B k * B k) - (2 * L * ε * S) • B k + (ε * S ^ 2) • A k)
+    Finset.univ (fun k _ => deformed_square_lower hε (hA k) (hB k) (hGap k) (hDom k))
   simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.smul_sum,
     hSumA, hSumB, smul_smul] at h
   convert h using 1
