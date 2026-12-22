@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.Complexity.ArithmeticCircuit.Prefix.Semantics
 
 /-!
-# Two prefix-network modes: exact work and the one-tick reserve
+# Two prefix-network modes: work budgets and the one-tick reserve
 
 Only modes zero and one of the Ladner--Fischer family are necessary for
 their minimum-depth forward prefix circuit. A tight node scans two halves;
@@ -20,13 +20,13 @@ namespace TruthMines.Core.Complexity.DivisionFree.Prefix
 missing outputs. The last odd singleton is already a recursive output. -/
 def pairWork (n : ℕ) := if n%2=0 then n-1 else n-2
 
-/-- Exact sizes of the tight and relaxed gate arrays, for every width. -/
+/-- Work budgets of the tight and relaxed gate arrays, for every width. -/
 def counts (n : ℕ) : ℕ × ℕ :=
-  if h : n≤1 then (0,0)
+  if _h : n≤1 then (0,0)
   else let lo := (n+1)/2; let hi := n/2
        ((counts lo).2 + (counts hi).1 + hi, (counts lo).1 + pairWork n)
 termination_by n
-decreasing_by all_goals simp_wf; omega
+decreasing_by all_goals omega
 
 theorem counts_step {n : ℕ} (hn : 2≤n) :
     counts n =

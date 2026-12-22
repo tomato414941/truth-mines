@@ -1,44 +1,45 @@
 # Forward parallel prefix products
 
-This is an early foundation Draft for [Ladner and Fischer, *Parallel Prefix
-Computation*, J. ACM 27 (1980), §2](https://doi.org/10.1145/322217.322232).
-It concerns **forward evaluation on given inputs** in the circuit normal-form
-part of the existing circuit-and-proof-complexity track.
+[Ladner and Fischer, *Parallel Prefix Computation*, J. ACM 27 (1980),
+§2](https://doi.org/10.1145/322217.322232) construct a single graph for the
+ordered products of all nonempty prefixes of a supplied sequence. For
+every width `n > 0`, the shared binary product circuit proved here has
+**fewer than 4n gates** and physical depth **exactly ⌈log₂ n⌉**.
 
-## Target, not yet proved
+**Use the result.** [`parallelPrefixEvaluation`](Theorem.lean) returns an
+existing `MultiCircuit K (Fin n) (Fin n)`, chosen before any input values.
+The ordered word read from output `i` is precisely the first `i+1` names.
+No constants, padding inputs, copies of subcircuits or idle timing layers
+are hidden in the count. [`evaluate_semigroup`](Evaluation.lean) evaluates
+every real gate on supplied elements of any semigroup, without assuming
+an identity or commutativity; `WithOne` is used only in stating the
+comparison to the list product. The existing commutative polynomial
+evaluator specializes to the same prefix products via
+[`evaluate_supplied`](Theorem.lean).
 
-[`ParallelPrefixEvaluation K`](Semantics.lean) is an explicit **unproved
-proposition**, not a completed statement of this Draft. For every nonempty
-input of width n, it asks for one real scalar-free product gate array with
-one output per prefix, **strictly fewer than 4n product gates**, and actual
-depth **exactly ⌈log₂ n⌉**. The formal word on output i must be the ordered
-list of the first i+1 input names. Concatenation retains order even for
-noncommutative input products; in particular, testing only conjunction on
-Boolean variables would not certify the general statement. The primitive
-graph is the existing `CircuitDag` / `MultiCircuit`, not a new cost model.
+**How the bounds are met.** The tight construction scans a ceiling left
+half in relaxed mode and a floor right half in tight mode. The last left
+port reaches its tight deadline, so one further level suffices to prepend
+it to every right prefix. The relaxed construction scans consecutive
+pairs, carrying an odd final singleton unchanged, then fills the missing
+ports. Its last output is passed through from the grouped scan. Earlier
+ports in both constructions are lifted along the real shared DAG rather
+than recomputed.
 
-## What is already verified
+* [Bounds](Bounds.lean) proves simultaneous upper work budgets for the two
+  modes at every width. These are upper bounds, not an assertion that an
+  existential network has exactly that many gates.
+* [Batch](Batch.lean) and [Layer](Layer.lean) preserve the absolute physical
+  clocks and ordered words on every real port, including pass-throughs.
+* [SourceLists](SourceLists.lean), [Construction](Construction.lean) and
+  [Reconstruction](Reconstruction.lean) prove the split and fill
+  identities. [Networks](Networks.lean) proves the two modes together
+  over arbitrary nonempty lists of live input wires. The lower bound on
+  this graph's actual depth follows just from its last word of length
+  `n` and binary growth along real paths; the proof does not use a
+  processor schedule to manufacture equality.
+* [Regression](Regression.lean) checks the actual fill requests, their
+  words, and the last pass-through at widths 1, 2, 3, 5 and 8.
 
-* [Semantics](Semantics.lean) checks ordered words of actual wires against
-  the original formal polynomial evaluation for multiplication-only circuits
-  with no scalar wires; the physical arrival of a wire bounds its word length.
-* [Bounds](Bounds.lean) defines the exact size recurrences for the tight
-  and one-extra-layer variants. The two independent linear estimates hold
-  **for every positive width**, not just powers of two. It also checks the
-  exact integer half-size clock step.
-* [Batch](Batch.lean) realizes any list of pass-through and binary-product
-  requests on one pre-existing physical array, preserving **both** the word
-  and earliest arrival for every returned port. Unrelated outputs in a
-  batch do not wait for each other.
-
-## Remaining constructive proof
-
-The tight construction divides the actual input into a ceiling left half
-and floor right half. The left block is allowed one extra layer except on
-its last port; that port is prepended to every tight right prefix. The
-relaxed construction groups consecutive pairs (an odd final input is carried
-unchanged), scans them in tight mode, and fills the missing positions on
-the actual wires. Source words, bounds on all ports, and a sharper bound on
-the last port must be maintained simultaneously. The physical assembly
-and its final all-width theorem are not yet claimed. No layout/area or
-fan-out estimate is part of this result.
+This formalizes a published forward-evaluation theorem. It does not
+address optimal sizes, fan-out restrictions, layout or transducer simulation.
