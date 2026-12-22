@@ -27,7 +27,7 @@
 | [Algebra/MixedDifferences.lean](Algebra/MixedDifferences.lean) | MIT | Mixed differences and divisibility of integer linear functionals |
 | [Algebra/PartitionRank.lean](Algebra/PartitionRank.lean) | MIT | Coordinate higher-order tensor partition rank (`Tensor`, `Cut`, `Piece`, `rank`, `contract`), division-free ordered pivot elimination and cut avoidance (`solve`, `avoid`, `lower`), Lagrange extension-tower copies (`Copies`, `tower`, `block`), slotwise Leibniz derivatives, and partition extraction (`diff`, `recover`, `extract`, `multilinear`) |
 | [Algebra/PolynomialStrength.lean](Algebra/PolynomialStrength.lean) | MIT | Homogeneous monomial single-variable peeling and linear-form evaluation (`peel`, `eval_one`), split hyperbolic symmetric bilinear pairings and orthogonal dimension bounds (`Hyper`, `pair`, `pair_symm`, `nondegenerate`, `dimension`, `orthogonal_bound`), and quartic `(1, 3) + (2, 2)` polynomial strength and coefficientwise Zariski-closure border strength (`Quartic.Splits`, `Quartic.strength`, `Quartic.BorderAtMost`, `Quartic.quadrics`) |
-| [Algebra/Polynomial/Circuit.lean](Algebra/Polynomial/Circuit.lean) | Apache-2.0 | Algebraic matroid circuit equation for multivariate polynomials |
+| [Algebra/Polynomial/Circuit.lean](Algebra/Polynomial/Circuit.lean) | Apache-2.0 | Algebraic matroid circuit equation for multivariate polynomials. For division-free arithmetic gate DAGs and their formal evaluation, see [Complexity/ArithmeticCircuit/](Complexity/ArithmeticCircuit/README.md) (MIT). |
 | [Algebra/Polynomial/WronskianOrders.lean](Algebra/Polynomial/WronskianOrders.lean) | Apache-2.0 | Determinants with prescribed leading Wronskian coefficients |
 | [Algebra/PowerSeries/LinearSystem.lean](Algebra/PowerSeries/LinearSystem.lean) | Apache-2.0 | Initial-value problem for formal power-series matrix differential equations |
 | [Algebra/SliceRank.lean](Algebra/SliceRank.lean) | MIT | Higher-order multilinear subspace-box slice rank (`form`, `change`, `Box`, `cost`, `Vanishes`, `HasCover`, `sliceRank`, `sliceRank_le`, `optimal`) and slotwise coordinate splitting / partial linear functionals (`Rest`, `plug`, `functional`, `functional_apply`) |
@@ -83,6 +83,12 @@
 | [Combinatorics/Words/RauzyMarking.lean](Combinatorics/Words/RauzyMarking.lean) | MIT | Short-transition overlap links (`Links`), Rauzy branching markings (`Marking`), gap bounds, and forced-gap compression lookup tables |
 | [Combinatorics/Words/SubwordComplexity.lean](Combinatorics/Words/SubwordComplexity.lean) | MIT | Infinite-word subword complexity, radix-$b$ fractional digit blocks, free ultrafilter scale sampling (`Sampling`), and finite $q$-kernel automatic sequences |
 
+### Complexity
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [Complexity/FiniteStackTM2/](Complexity/FiniteStackTM2/README.md) | MIT | Existing finite-stack machine simulation, polynomial-time composition, symbol mapping and encoding transport on Mathlib's `Turing.FinTM2` and `Turing.TM2ComputableInPolyTime` |
+
 ### Distributed Computing
 
 | Module | License | Summary |
@@ -118,7 +124,7 @@
 | [Geometry/TorusSpectralDual.lean](Geometry/TorusSpectralDual.lean) | MIT | Multidimensional torus Parseval autocorrelation, scale-derivative Bessel-ladder transfer, isotropic planar rotation frames, planar hypermetric cuts, and radial dual density bounds in $\mathbb{R}^d$ |
 | [Geometry/SphericalRotationalAverage.lean](Geometry/SphericalRotationalAverage.lean) | MIT | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, and `unitDistanceSupremeDensity_le_of_sphericalLadder` for $d \ge 2$ |
 | [Geometry/SphericalBesselProfiles.lean](Geometry/SphericalBesselProfiles.lean) | MIT | Bochner positive semidefiniteness (`sphericalOmega_matrix_posSemidef`), dimension-generic quadratic-quartic and second-order Taylor remainder envelopes (`abs_taylor1_of_deriv2_le`, `abs_sphericalOmega_taylor1_sub_le`), ultraspherical integrals, odd-dimensional closed forms and tail bounds ($d \in \{3, 5, 7, 9, 11\}$), and alternating trigonometric Taylor envelopes through degree 12 |
-| [Geometry/Hodge/](Geometry/Hodge/README.md) | MIT | Principally polarized complex tori: forward and converse Riemann period relations, analytic atlas, genus-one period bridge, holomorphic morphism classification, analytic Poincaré complete reducibility, and the all-degree smooth de Rham computation |
+| [Geometry/Hodge/](Geometry/Hodge/README.md) | MIT | Principally polarized complex tori: forward and converse Riemann period relations, analytic atlas, genus-one period bridge, holomorphic morphism classification, analytic Poincaré complete reducibility, and the all-degree smooth de Rham computation; multiplication by a positive integer and its torsion kernel (`natCard_torusTorsion`) |
 | [Geometry/Lorentzian/](Geometry/Lorentzian/) | MIT | Smooth pseudo-Riemannian and Lorentzian metrics on Mathlib manifolds (`PseudoRiemannianMetric`, `LorentzianMetric`), Bel–Robinson observer superenergy, and dominant-energy inequalities |
 
 ### Information Theory

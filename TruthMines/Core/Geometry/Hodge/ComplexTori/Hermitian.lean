@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.Periods
 public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
+import TruthMines.Core.Geometry.Hodge.ComplexScalar
 
 /-!
 # Riemann forms as Hermitian polarizations
@@ -54,16 +55,9 @@ private theorem bilin_I_right_comm (u v : V) :
     R.bilin u (I • v) = R.bilin v (I • u) := by
   rw [← R.alternating.neg_eq (I • v) u, R.bilin_smul_I_left, neg_neg]
 
-private theorem complex_smul_decomp (c : ℂ) (u : V) :
-    c • u = c.re • u + c.im • (I • u) := by
-  conv_lhs => rw [← Complex.re_add_im c]
-  simp only [RCLike.real_smul_eq_coe_smul (K := ℂ)]
-  rw [add_smul, mul_smul]
-  rfl
-
 private theorem bilin_complex_smul_left (c : ℂ) (u v : V) :
     R.bilin (c • u) v = c.re * R.bilin u v - c.im * R.bilin u (I • v) := by
-  rw [complex_smul_decomp, map_add, LinearMap.add_apply, map_smul, map_smul,
+  rw [DerivativeTypes.complex_smul_components, map_add, LinearMap.add_apply, map_smul, map_smul,
     LinearMap.smul_apply, LinearMap.smul_apply, R.bilin_smul_I_left]
   simp only [smul_eq_mul]
   ring
