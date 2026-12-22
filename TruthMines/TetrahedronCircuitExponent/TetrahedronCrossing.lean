@@ -1,3 +1,4 @@
+import TruthMines.Core.Complexity.ArithmeticCircuit.Composition
 import TruthMines.Core.NumberTheory.Transcendence.Shared.SpectralBooks.Extraction
 import TruthMines.Core.NumberTheory.Transcendence.Shared.SpectralBooks.Energy
 import TruthMines.TetrahedronCircuitExponent.RectangularMatMul
@@ -21,6 +22,8 @@ to `≈ 0.04408152` (nearly `230×`, `≈ 229.99×`).
 set_option autoImplicit false
 
 namespace TruthMines.TetrahedronCircuitExponent
+
+open TruthMines.Core.Complexity.DivisionFree
 
 open scoped BigOperators Classical
 open Filter Topology

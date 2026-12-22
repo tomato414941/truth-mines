@@ -1,3 +1,4 @@
+import TruthMines.Core.Complexity.ArithmeticCircuit.Composition
 import TruthMines.TetrahedronCircuitExponent.TetrahedronCrossing
 
 /-!
@@ -20,6 +21,8 @@ Khoruzhii's fourth-order asymptotic tensor rank barrier `σ₄(K) = 2` from
 set_option autoImplicit false
 
 namespace TruthMines.TetrahedronCircuitExponent
+
+open TruthMines.Core.Complexity.DivisionFree
 
 open scoped BigOperators Classical
 open Filter Topology

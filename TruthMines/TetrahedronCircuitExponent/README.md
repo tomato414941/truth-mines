@@ -36,7 +36,7 @@ This package establishes two unconditional closed-form upper bounds over every f
 
 | Module | Contents |
 | --- | --- |
-| [`Circuit.lean`](Circuit.lean) | Formal `MvPolynomial`-valued division-free `{+, -, ×}` circuit DAGs (`ArithmeticCircuit`, `MultiCircuit`), `coeffPoly`, `kroneckerPower`, `circuitSize`, `asymptoticCircuitSize`, non-vacuity (`exists_circuit_eval`, `isBoundedUnder_circuitRoot`), and `asymptoticCircuitSize_le_of_eventually_pow` |
+| [`Circuit.lean`](Circuit.lean) | Tensor-specific constructions using the [shared division-free formal-polynomial DAG and composition](../Core/Complexity/ArithmeticCircuit/README.md): `coeffPoly`, `kroneckerPower`, `circuitSize`, `asymptoticCircuitSize`, non-vacuity (`exists_circuit_eval`, `isBoundedUnder_circuitRoot`), and `asymptoticCircuitSize_le_of_eventually_pow` |
 | [`RectangularMatMul.lean`](RectangularMatMul.lean) | Rectangular matrix multiplication rank bound `matMulTensor_asymptoticRank_le` ($\widetilde{R}_K(\langle P, Q, P\rangle) \le 2^{2 a + (2 b - a)^2/(4 b)}$ over every field $K$) and $L$-level block-recursive shared-DAG matrix multiplication circuits (`blockMatMulCircuit`, `paddedMatMulCircuit`) |
 | [`TetrahedronCrossing.lean`](TetrahedronCrossing.lean) | Unit-weight tetrahedron tensor `tetrahedronTensor`, Kronecker scale invariance, integral shifted fermionic crossing circuit decomposition, and `tetrahedron_asymptoticCircuitSize_le` / `tetrahedronCircuitExponent_le` |
 | [`FourthOrderUniversal.lean`](FourthOrderUniversal.lean) | Alphabet zero-padding, complete-graph $4$-star substitution into $\mathsf{GT}_{Q^2}(K_4)$, Yates layer-by-layer circuit `kroneckerVecCircuit`, monotone Kronecker projection, and uniform-format bound `uniformFourthOrder_asymptoticCircuitSize_le` |

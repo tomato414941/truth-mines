@@ -1,3 +1,4 @@
+import TruthMines.Core.Complexity.ArithmeticCircuit.Composition
 import TruthMines.OddTensorRank.Pairwise
 import TruthMines.OddTensorRank.RealPrice
 import TruthMines.TetrahedronCircuitExponent.Circuit
@@ -29,6 +30,8 @@ arithmetic circuits:
 set_option autoImplicit false
 
 namespace TruthMines.TetrahedronCircuitExponent
+
+open TruthMines.Core.Complexity.DivisionFree
 
 open scoped BigOperators Classical
 open TruthMines.Core.NumberTheory.Transcendence
