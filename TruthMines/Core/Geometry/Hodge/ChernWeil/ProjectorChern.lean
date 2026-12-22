@@ -57,8 +57,16 @@ public def ofHomogeneous {k : ℕ} (a : Matrix ι κ (SmoothForm E M k)) :
     Matrix ι κ (SmoothExteriorRing E M) :=
   a.map (DirectSum.of (SmoothForm E M) k)
 
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [FiniteDimensional ℝ E] in
+/-- Extracting an entry of the homogeneous matrix inserts the same form in the exterior ring. -/
+@[simp] public theorem ofHomogeneous_apply {k : ℕ} (a : Matrix ι κ (SmoothForm E M k))
+    (i : ι) (j : κ) :
+    ofHomogeneous a i j = DirectSum.of (SmoothForm E M) k (a i j) := by
+  simp [ofHomogeneous]
+
 omit [IsManifold 𝓘(ℝ, E) ∞ M] in
-private theorem ofHomogeneous_add {k : ℕ} (a b : Matrix ι κ (SmoothForm E M k)) :
+/-- Homogeneous inclusion of form matrices preserves addition. -/
+public theorem ofHomogeneous_add {k : ℕ} (a b : Matrix ι κ (SmoothForm E M k)) :
     ofHomogeneous (a + b) = ofHomogeneous a + ofHomogeneous b := by
   apply Matrix.ext
   intro i j
@@ -102,13 +110,15 @@ public theorem exteriorDerivative_projector [Fintype ι]
   simpa only [e] using h
 
 omit [IsManifold 𝓘(ℝ, E) ∞ M] in
-private theorem ofHomogeneous_projector [Fintype ι] [DecidableEq ι]
+/-- A geometric idempotent remains idempotent in the exterior ring. -/
+public theorem ofHomogeneous_projector [Fintype ι] [DecidableEq ι]
     {p : Matrix ι ι (SmoothForm E M 0)} (hp : wedge p p = p) :
     ofHomogeneous p * ofHomogeneous p = ofHomogeneous p := by
   exact (ofHomogeneous_wedge p p).symm.trans (congrArg (fun z => ofHomogeneous z) hp)
 
 set_option maxHeartbeats 600000 in
-private theorem ofHomogeneous_derivative_projector [Fintype ι] [DecidableEq ι]
+/-- The projector derivative is off-diagonal in the actual matrix exterior ring. -/
+public theorem ofHomogeneous_derivative_projector [Fintype ι] [DecidableEq ι]
     {p : Matrix ι ι (SmoothForm E M 0)} (hp : wedge p p = p) :
     let q := ofHomogeneous p
     let t := ofHomogeneous (exteriorDerivative p)
