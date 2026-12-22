@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.OrdinarySymbolMeasure
 public import Mathlib.Algebra.MonoidAlgebra.MapDomain
+import Mathlib.Algebra.MonoidAlgebra.Module
 public import Mathlib.Data.ZMod.Units
 import Mathlib.LinearAlgebra.Finsupp.Defs
 import Mathlib.Data.Nat.Totient
@@ -18,8 +19,9 @@ same sign but does not change the norm relation.
 
 The native finite group-ring projection and corestriction give the
 classical three-term formula of Pollack–Weston, *Mazur–Tate elements of
-nonordinary modular forms*, Proposition 2.5, in weight two. We keep the
-full unit groups, including p = 2, and include the bottom conductor.
+non-ordinary modular forms*, Proposition 2.5, in weight two. We keep the
+full unit groups. The cases p = 2 and n = 0 (lower conductor one)
+are extensions proved here, not part of Proposition 2.5 as stated.
 Stabilization at a unit root gives exact finite norm compatibility and
 its coefficients are the existing ordinary-symbol cylinder masses.
 No algebraic period, complex special-value comparison, or assumption
@@ -27,8 +29,6 @@ of ordinarity is used for the original three-term relation.
 -/
 
 @[expose] public section
-
-set_option autoImplicit false
 
 noncomputable section
 
@@ -51,18 +51,9 @@ private instance powerNeZero (n : ℕ) : NeZero (p^n) := ⟨pow_ne_zero n (pPos 
 abbrev reduce (n : ℕ) : CycUnits p (n+1) →* CycUnits p n :=
   ZMod.unitsMap (pow_dvd_pow p (Nat.le_succ n))
 
-private theorem reduce_coe (n : ℕ) (u : CycUnits p (n+1)) :
-    (reduce p n u : ZMod (p^n)) = ((u : ZMod (p^(n+1))).val : ZMod (p^n)) := by
-  let f := ZMod.castHom (pow_dvd_pow p (Nat.le_succ n)) (ZMod (p^n))
-  change f (u : ZMod (p^(n+1))) = _
-  calc
-    _ = f (((u : ZMod (p^(n+1))).val : ℕ) : ZMod (p^(n+1))) :=
-      congrArg f (ZMod.natCast_zmod_val (u : ZMod (p^(n+1)))).symm
-    _ = _ := by rw [map_natCast]
-
 theorem reduce_val (n : ℕ) (u : CycUnits p (n+1)) :
     (reduce p n u : ZMod (p^n)).val = (u : ZMod (p^(n+1))).val % p^n := by
-  rw [reduce_coe p n u, ZMod.val_natCast]
+  rw [reduce, ZMod.unitsMap_val, ← ZMod.natCast_val, ZMod.val_natCast]
 
 private def lowerDigit (n : ℕ) (u : CycUnits p n) : Fin (p^n) :=
   ⟨(u : ZMod (p^n)).val, ZMod.val_lt _⟩
@@ -118,6 +109,12 @@ private theorem reduce_liftDigit (n : ℕ) (hn : 0 < n) (u : CycUnits p n) (j : 
     rw [liftDigit_val,← hcast]
     exact Nat.mod_add_div _ _
 
+theorem fiberEquiv_val (n : ℕ) (hn : 0 < n) (u : CycUnits p n) (j : Fin p) :
+    ((fiberEquiv p n hn u j).val : ZMod (p^(n+1))).val =
+      (u : ZMod (p^n)).val + p^n * j.val := by
+  unfold fiberEquiv
+  exact liftDigit_val p n hn u j
+
 variable (R : Type*) [CommRing R]
 
 /-- The finite group-ring projection along reduction of units. -/
@@ -132,6 +129,7 @@ coefficients it is pullback under reduction. -/
   map_add' x y := by ext v; rfl
   map_smul' a x := by ext v; rfl
 
+omit [Fact p.Prime] in
 @[simp] theorem corestrict_coeff (n : ℕ) (x : MonoidAlgebra R (CycUnits p n)) (v : CycUnits p (n+1)) :
     (corestrict p R n x).coeff v = x.coeff (reduce p n v) := by
   unfold corestrict
@@ -143,6 +141,7 @@ coefficients it is pullback under reduction. -/
   MonoidAlgebra.ofCoeff (Finsupp.equivFunOnFinite.symm fun u ↦
     symbolAt N φ (((u : ZMod (p^n)).val : ℚ)/(p : ℚ)^n))
 
+omit [Fact p.Prime] in
 @[simp] theorem theta_coeff (N n : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
     (u : CycUnits p n) :
     (theta p R N n φ).coeff u = symbolAt N φ (((u : ZMod (p^n)).val : ℚ)/(p : ℚ)^n) := by
@@ -170,35 +169,16 @@ private theorem project_coeff_digits (n : ℕ) (hn : 0 < n)
 private theorem rat_liftDigit (n : ℕ) (hn : 0 < n) (u : CycUnits p n) (j : Fin p) :
     ((liftDigit p n hn u j : ZMod (p^(n+1))).val : ℚ)/(p : ℚ)^(n+1) =
       ((((u : ZMod (p^n)).val : ℚ)/(p : ℚ)^n)+(j.val : ℚ))/(p : ℚ) := by
-  rw [liftDigit_val,Nat.cast_add,Nat.cast_mul,Nat.cast_pow,pow_succ]
-  have hp : (p : ℚ) ≠ 0 := by exact_mod_cast (pPos p).ne'
-  field_simp
-
-private theorem rat_mul_eq_reduce (n : ℕ) (u : CycUnits p (n+1)) :
-    (p : ℚ) * ((u : ZMod (p^(n+1))).val : ℚ)/(p : ℚ)^(n+1) =
-      (((reduce p n u : ZMod (p^n)).val : ℚ)/(p : ℚ)^n) +
-        (((u : ZMod (p^(n+1))).val / p^n : ℕ) : ℚ) := by
-  let m := (u : ZMod (p^(n+1))).val
-  have hp : (p : ℚ) ≠ 0 := by exact_mod_cast (pPos p).ne'
-  have hn : (p : ℚ)^n ≠ 0 := pow_ne_zero _ hp
-  rw [reduce_val]
-  change (p : ℚ)*(m : ℚ)/(p : ℚ)^(n+1) =
-    ((m % p^n : ℕ) : ℚ)/(p : ℚ)^n + ((m / p^n : ℕ) : ℚ)
-  rw [pow_succ]
-  have h : ((m % p^n : ℕ) : ℚ) + (p : ℚ)^n * ((m / p^n : ℕ) : ℚ) = (m : ℚ) := by
-    exact_mod_cast Nat.mod_add_div m (p^n)
-  calc
-    _ = (m : ℚ)/(p : ℚ)^n := by field_simp
-    _ = _ := by rw [← h,add_div,mul_comm ((p : ℚ)^n),mul_div_cancel_right₀ _ hn]
+  rw [liftDigit_val]
+  simpa only [residueChildren_val, lowerDigit] using
+    (residueChild_fraction (p := p) n (lowerDigit p n u) j)
 
 private theorem theta_coeff_reduce (N n : ℕ)
     (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R) (u : CycUnits p (n+1)) :
     (theta p R N n φ).coeff (reduce p n u) =
       symbolAt N φ ((p : ℚ) * (((u : ZMod (p^(n+1))).val : ℚ)/(p : ℚ)^(n+1))) := by
-  rw [theta_coeff,← mul_div_assoc,rat_mul_eq_reduce]
-  simpa only [Int.cast_natCast] using
-    (symbolAt_add_int N φ (((reduce p n u : ZMod (p^n)).val : ℚ)/(p : ℚ)^n)
-      (((u : ZMod (p^(n+1))).val / p^n : ℕ) : ℤ)).symm
+  rw [theta_coeff]
+  exact (symbolAt_scaled_eq_previous φ n (u : ZMod (p^(n+1)))).symm
 
 /-- The weight-two Mazur–Tate three-term norm relation on the full
 cyclotomic unit groups, including descent to the conductor-one element.
@@ -217,17 +197,7 @@ theorem project_theta (N n : ℕ) (hcop : Nat.Coprime N p)
   let q : ℚ := ((u : ZMod (p^(n+1))).val : ℚ)/(p : ℚ)^(n+1)
   change (∑ j : Fin p, symbolAt N φ ((q + j.val)/p)) =
     a * symbolAt N φ q - symbolAt N φ ((p : ℚ)*q)
-  have h := symbolAt_Hecke_eigenrelation hcop φ a hφ q
-  have heq : (∑ b : ZMod p, symbolAt N φ ((q+b.val)/p)) =
-      ∑ j : Fin p, symbolAt N φ ((q+j.val)/p) := by
-    have hsum := Equiv.sum_comp (ZMod.finEquiv p).toEquiv (fun b : ZMod p ↦ symbolAt N φ ((q+b.val)/p))
-    have hz (j : Fin p) : ((ZMod.finEquiv p).toEquiv j).val = j.val := by
-      cases p with
-      | zero => exact (Fin.elim0 j)
-      | succ p => rfl
-    simpa only [hz] using hsum.symm
-  rw [heq] at h
-  exact (eq_sub_iff_add_eq).mpr ((add_comm _ _).trans h.symm)
+  exact symbolAt_Hecke_digit_sum hcop φ a hφ q
 
 private def firstLevelEquiv : CycUnits p 1 ≃ {b : ZMod p // b ≠ 0} :=
   (Units.mapEquiv (ZMod.ringEquivCongr (pow_one p)).toMulEquiv).toEquiv.trans {
@@ -241,6 +211,7 @@ private theorem firstLevelEquiv_val (u : CycUnits p 1) :
   change (ZMod.ringEquivCongr (pow_one p) (u : ZMod (p^1))).val = _
   exact ZMod.ringEquivCongr_val _ _
 
+omit [Fact p.Prime] in
 private theorem theta_zero_coeff (N : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
     (u : CycUnits p 0) : (theta p R N 0 φ).coeff u = symbolAt N φ 0 := by
   have h0 : (u : ZMod (p^0)).val = 0 := by
@@ -288,11 +259,10 @@ theorem project_theta_one (N : ℕ) (hcop : Nat.Coprime N p)
     simpa only [mul_zero,zero_add,Ψ] using h
   linear_combination hs-h'
 
+omit [Fact p.Prime] in
 theorem project_smul (n : ℕ) (x : MonoidAlgebra R (CycUnits p (n+1))) (a : R) :
     project p R n (a • x) = a • project p R n x := by
-  ext u
-  rw [project_coeff,MonoidAlgebra.coeff_smul_apply,smul_eq_mul,project_coeff,Finset.mul_sum]
-  simp only [MonoidAlgebra.coeff_smul_apply,smul_eq_mul]
+  exact MonoidAlgebra.mapDomain_smul (reduce p n) a x
 
 /-- On positive conductor layers the composition of a transfer and
 projection has exactly p lifts in each fiber. -/
@@ -335,6 +305,19 @@ private theorem unit_root_relation (a : R) (α : Rˣ)
     (α : Rˣ) : MonoidAlgebra R (CycUnits p (n+1)) :=
   (((α⁻¹ : Rˣ) : R)^(n+1)) • (theta p R N (n+1) φ -
     ((α⁻¹ : Rˣ) : R) • corestrict p R n (theta p R N n φ))
+
+/-- The coefficient formula for stabilization over the same general coefficient ring. -/
+theorem stabilizedTheta_coeff (N n : ℕ) (φ : WeightTwoSymbols (Gamma0Projective N) →ₗ[ℤ] R)
+    (α : Rˣ) (u : CycUnits p (n+1)) :
+    (stabilizedTheta p R N n φ α).coeff u =
+      ((α⁻¹ : Rˣ) : R)^(n+1) *
+        (symbolAt N φ (((u : ZMod (p^(n+1))).val : ℚ)/(p : ℚ)^(n+1)) -
+         ((α⁻¹ : Rˣ) : R) *
+           symbolAt N φ ((p : ℚ) * (((u : ZMod (p^(n+1))).val : ℚ)/(p : ℚ)^(n+1)))) := by
+  unfold stabilizedTheta
+  simp only [MonoidAlgebra.coeff_smul,MonoidAlgebra.coeff_sub,Finsupp.smul_apply,
+    Finsupp.sub_apply,smul_eq_mul,corestrict_coeff]
+  rw [theta_coeff_reduce,theta_coeff]
 
 /-- The classical stabilization yields projectively compatible finite
 group-ring elements on all positive conductor layers. -/
@@ -380,9 +363,6 @@ theorem stabilizedTheta_coeff_eq_ordinaryMass (N n : ℕ)
     (u : CycUnits p (n+1)) :
     (stabilizedTheta p ℤ_[p] N n φ α).coeff u = ordinarySymbolMass N φ α (n+1)
       ⟨(u : ZMod (p^(n+1))).val,ZMod.val_lt _⟩ := by
-  unfold stabilizedTheta ordinarySymbolMass
-  simp only [MonoidAlgebra.coeff_smul,MonoidAlgebra.coeff_sub,Finsupp.smul_apply,Finsupp.sub_apply,
-    smul_eq_mul,corestrict_coeff]
-  rw [theta_coeff_reduce,theta_coeff]
+  exact stabilizedTheta_coeff p ℤ_[p] N n φ α u
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.MazurTate

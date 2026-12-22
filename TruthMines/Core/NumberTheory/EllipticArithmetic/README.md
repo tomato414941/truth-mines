@@ -176,7 +176,10 @@ Hecke eigenvalue times the middle theta element minus corestriction of
 the lower theta element. This is the weight-two case of
 [Pollack–Weston, Proposition 2.5](https://math.bu.edu/people/rpollack/Papers/Mazur-Tate_elements_of_modular_forms.pdf#page=8)
 before decomposition into tame characters. No ordinarity is needed for
-this relation, and the full groups work at p = 2. We use the reverse
+this relation. Both the prime p = 2 and the n = 0 relation with lower
+conductor one are extensions of the cited statement proved here. The
+finite norm uses the same rational cusp reduction as character interpolation
+and the same finite Hecke digit sum as the ordinary measure. We use the reverse
 overall orientation for symbols, which leaves the relation unchanged.
 
 The bottom projection has the factor a_p − 2 and a fiber of size p − 1.
