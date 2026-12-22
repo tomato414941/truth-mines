@@ -79,6 +79,8 @@ theorem rightConvolution_haarFourierEmbed (f : C(G, ℂ)) (r : HaarFourierRow G)
   rw [rightRegular_haarFourierEmbed, map_smul]
   rfl
 
+/-- The actual right regular integral acts by the computed Fourier block
+on each copy of the corresponding irreducible space. -/
 theorem rightConvolution_eq_fourierBlocksRepresentation
     (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) (f : C(G, ℂ)) :
     rightConvolution μ f = fourierBlocksRepresentation μ h (compactGroupFourierSymbol μ f) := by

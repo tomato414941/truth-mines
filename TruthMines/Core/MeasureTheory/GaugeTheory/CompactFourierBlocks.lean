@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.InnerProductSpace.l2Space
 public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.Normed.Lp.lpHolder
 public import Mathlib.Algebra.Star.NonUnitalSubalgebra
 
 /-!
@@ -27,27 +28,11 @@ abbrev BoundedBlocks (H : I → Type*) [∀ i, NormedAddCommGroup (H i)]
     [∀ i, InnerProductSpace ℂ (H i)] :=
   lp (fun i => H i →L[ℂ] H i) ∞
 
-theorem norm_fiber_le (A : BoundedBlocks H) (i : I) (v : H i) :
-    ‖A i v‖ ≤ ‖(‖A‖ : ℂ) • v‖ := by
-  have hc : ‖(‖A‖ : ℂ)‖ = ‖A‖ := by simp
-  rw [norm_smul, hc]
-  exact (ContinuousLinearMap.le_opNorm _ _).trans
-    (mul_le_mul_of_nonneg_right (lp.norm_apply_le_norm ENNReal.top_ne_zero A i) (norm_nonneg v))
-
-def blockOperatorₗ (A : BoundedBlocks H) : lp H 2 →ₗ[ℂ] lp H 2 where
-  toFun v := ⟨fun i => A i (v i),
-    (lp.memℓp ((‖A‖ : ℂ) • v)).mono' (fun i => by
-      change ‖A i (v i)‖ ≤ ‖(‖A‖ : ℂ) • v i‖
-      exact norm_fiber_le A i (v i))⟩
-  map_add' v w := lp.ext (funext fun i => map_add (A i) (v i) (w i))
-  map_smul' c v := lp.ext (funext fun i => map_smul (A i) c (v i))
-
+/-- The Mathlib coordinatewise operator at exponent two, with the
+uniform bound supplied by the bounded field of fibers. -/
 def blockOperator (A : BoundedBlocks H) : lp H 2 →L[ℂ] lp H 2 :=
-  (blockOperatorₗ A).mkContinuous ‖A‖ (fun v => by
-    calc
-      ‖blockOperatorₗ A v‖ ≤ ‖(‖A‖ : ℂ) • v‖ :=
-        lp.norm_mono (by norm_num : (2 : ℝ≥0∞) ≠ 0) (fun i => norm_fiber_le A i (v i))
-      _ = ‖A‖ * ‖v‖ := by rw [norm_smul]; simp)
+  lp.mapCLM 2 (fun i => A i) (norm_nonneg A)
+    (lp.norm_apply_le_norm ENNReal.top_ne_zero A)
 
 @[simp] theorem blockOperator_apply (A : BoundedBlocks H) (v : lp H 2) (i : I) :
     blockOperator A v i = A i (v i) :=
@@ -65,11 +50,8 @@ def blockOperator (A : BoundedBlocks H) : lp H 2 →L[ℂ] lp H 2 :=
 @[simp] theorem norm_blockOperator (A : BoundedBlocks H) :
     ‖blockOperator A‖ = ‖A‖ := by
   apply le_antisymm
-  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg A) (fun v => ?_)
-    calc
-      ‖blockOperator A v‖ ≤ ‖(‖A‖ : ℂ) • v‖ :=
-        lp.norm_mono (by norm_num : (2 : ℝ≥0∞) ≠ 0) (fun i => norm_fiber_le A i (v i))
-      _ = ‖A‖ * ‖v‖ := by rw [norm_smul]; simp
+  · exact lp.norm_mapCLM_le 2 (fun i => A i) (norm_nonneg A)
+      (lp.norm_apply_le_norm ENNReal.top_ne_zero A)
   · classical
     apply lp.norm_le_of_forall_le (f := A) (C := ‖blockOperator A‖) (norm_nonneg (blockOperator A))
     intro i

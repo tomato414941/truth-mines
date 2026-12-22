@@ -4,6 +4,7 @@ public import Mathlib.MeasureTheory.Function.ContinuousMapDense
 public import Mathlib.MeasureTheory.Function.L2Space
 public import Mathlib.MeasureTheory.Group.Integral
 import Mathlib.Topology.ContinuousMap.Compact
+import Mathlib.MeasureTheory.Function.LpSpace.ContinuousCompMeasurePreserving
 
 /-!
 # The integrated right regular representation of a compact group
@@ -43,44 +44,18 @@ theorem rightRegular_haarToL2 (g : G) (F : C(G, ℂ)) :
     rightRegular μ g (haarToL2 μ F) = haarToL2 μ (rightTranslate g F) := by
   rfl
 
-private theorem continuous_regular_toL2 (F : C(G, ℂ)) :
-    Continuous (fun g : G => rightRegular μ g (haarToL2 μ F)) := by
-  let A : C(G, C(G, ℂ)) := ContinuousMap.curry
-    (F.comp ⟨fun p : G × G => p.2 * p.1, continuous_snd.mul continuous_fst⟩)
-  have h : (fun g : G => rightRegular μ g (haarToL2 μ F)) = fun g => haarToL2 μ (A g) := by
-    funext g
-    rw [rightRegular_haarToL2]
-    rfl
-  rw [h]
-  exact (haarToL2 μ).continuous.comp A.continuous
-
 variable [μ.WeaklyRegular]
 
 theorem continuous_rightRegular (v : HaarL2 μ) :
     Continuous (fun g : G => rightRegular μ g v) := by
-  apply continuous_iff_continuousAt.mpr
-  intro g
-  rw [ContinuousAt, Metric.tendsto_nhds]
-  intro ε hε
-  have hδ : 0 < ε / 3 := by positivity
-  have hDense : DenseRange (haarToL2 μ) :=
-    ContinuousMap.toLp_denseRange (p := 2) ℂ μ ℂ (by norm_num)
-  obtain ⟨u, hu, hv⟩ := Metric.mem_closure_iff.mp (hDense v) (ε / 3) hδ
-  obtain ⟨F, rfl⟩ := hu
-  have hc : ∀ᶠ y in 𝓝 g, dist (rightRegular μ y (haarToL2 μ F))
-      (rightRegular μ g (haarToL2 μ F)) < ε / 3 :=
-    Metric.tendsto_nhds.mp (continuous_regular_toL2 μ F).continuousAt _ hδ
-  filter_upwards [hc] with y hy
-  calc
-    dist (rightRegular μ y v) (rightRegular μ g v) ≤
-        dist (rightRegular μ y v) (rightRegular μ y (haarToL2 μ F)) +
-        dist (rightRegular μ y (haarToL2 μ F)) (rightRegular μ g (haarToL2 μ F)) +
-        dist (rightRegular μ g (haarToL2 μ F)) (rightRegular μ g v) :=
-      dist_triangle4 _ _ _ _
-    _ < ε := by
-      rw [(rightRegular μ y).isometry.dist_eq, (rightRegular μ g).isometry.dist_eq]
-      rw [dist_comm (haarToL2 μ F) v]
-      linarith
+  let inst : μ.InnerRegularCompactLTTop := ⟨fun _ hs r hr => by
+    obtain ⟨F, hFs, hF, hrF⟩ := Measure.WeaklyRegular.innerRegular_measurable
+      (μ := μ) hs r hr
+    exact ⟨F, hFs, hF.isCompact, hrF⟩⟩
+  let R : C(G, C(G, G)) :=
+    ContinuousMap.curry ⟨fun p : G × G => p.2 * p.1, continuous_snd.mul continuous_fst⟩
+  have hPres (g : G) : MeasurePreserving (R g) μ μ := measurePreserving_mul_right μ g
+  exact (continuous_const (y := v)).compMeasurePreservingLp R.continuous hPres (by norm_num)
 
 private theorem integrable_weightedRight (f : C(G, ℂ)) (v : HaarL2 μ) :
     Integrable (fun g => f g • rightRegular μ g v) μ :=

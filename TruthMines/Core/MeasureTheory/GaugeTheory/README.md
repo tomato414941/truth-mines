@@ -94,12 +94,15 @@ intertwining as well as its image.
 `rightConvolution_eq_fourierBlocksRepresentation` identifies the action
 of every continuous kernel, and `compactGroupFourierVanishing` states
 that only finitely many symbol blocks have norm at least any given
-positive threshold. For the off-diagonal matrix unit in row `i`,
+positive threshold. For the matrix unit in row `i`,
 column `j`, the kernel is `dim ρ · conj(ρᵢⱼ)`: the action takes the
 basis vector `j` to `i`, without a transpose. This is the reduced
 C*-algebra conclusion of
 [Raum, Theorem 8.3.11](https://sven.raum-brothers.eu/data/teaching/2016-17/AHA/aha-lecture-notes-2017-05-18.pdf#page=53)
 for compact matrix groups, independent of Wilson transfer operators.
+In the usual reduced group C*-algebra, continuous kernels give the same
+norm closure as L¹ kernels because they are dense in L¹ and the
+integrated regular representation is L¹-contractive.
 
 ## Periodic Wilson lattice
 

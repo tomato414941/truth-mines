@@ -178,6 +178,8 @@ private theorem allKernels_mem_fourierC0Range {I : Type*} [Fintype I] [Decidable
   have hf := hDense f
   rwa [hClosed.closure_eq] at hf
 
+/-- The c₀ matrix fields give exactly the operator-norm closure of
+convolution by continuous kernels. -/
 theorem fourierConvImage_eq_closure {I : Type*} [Fintype I] [DecidableEq I]
     (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hfaithful : Function.Injective ρ)
     (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) :
