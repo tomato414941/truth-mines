@@ -8,14 +8,14 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionGeometry
 # Maximal-Tree and Acyclic-Forest Gauge Fixing on Finite 4D `SU(N)` Wilson Lattices
 
 Classical tree and forest gauge-fixing equivalence on finite periodic 4D `SU(N)` lattice gauge
-theories (Creutz, *Phys. Rev. D* 15 (1977), 1128–1136, §II; Seiler, *Gauge Theories as a Problem
+theories (Creutz, *Phys. Rev. D* 15 (1977), 1128–1136; Seiler, *Gauge Theories as a Problem
 of Constructive Quantum Field Theory and Statistical Mechanics*, Lecture Notes in Physics 159,
 Springer, 1982, §III.A):
 
 1. **General Ranked Acyclic Forest Gauge Fixing (`IsRankedForest`)**:
    - Any subset `T : Finset (Link4D L)` equipped with a site ranking `rank : Site4D L → ℕ` that
      strictly increases along every link in `T` (`rank e.1 < rank (shiftSite e.1 e.2)`) and enters
-     each target site at most once (`target_inj`) admits a continuous path-ordered site gauge
+     each target site at most once (`target_inj`) admits an explicit path-ordered site gauge
      transformation `forestGauge T rank uT : Site4D L → SUN N` depending solely on the tree links
      `uT : { e // e ∈ T } → SUN N` and pinning every link in `T` identically to `1 : SUN N`.
    - For every integrable (in particular, every continuous) gauge-invariant observable `G`, the
@@ -24,13 +24,12 @@ Springer, 1982, §III.A):
      `wilsonExpectationC N L β F`, and `∫ U, F U ∂(wilsonMeasure N L β)` reduce identically to the
      chord space `{ e : Link4D L // e ∉ T } → SUN N` with all links in `T` set to `1`.
 2. **Canonical Maximal Axial Spanning Comb Tree (`maximalAxialCombTree L`)**:
-   - Explicit acyclic spanning tree on `Site4D L` of exact cardinality
-     `Fintype.card (Site4D L) - 1 = L 0 * L 1 * L 2 * L 3 - 1`, reducing the `4 |Λ|` link degrees
-     of freedom to the exact cyclomatic chord count `3 |Λ| + 1`.
+   - Explicit coordinate-ordered acyclic spanning tree on `Site4D L` of exact cardinality
+     `Fintype.card (Site4D L) - 1 = L 0 * L 1 * L 2 * L 3 - 1`, realizing maximal-tree gauge
+     fixing and reducing the `4 |Λ|` link degrees of freedom to `3 |Λ| + 1` chords.
 3. **Canonical Periodic Even-Slice Intra-Pair Dimer Forest (`evenIntraPairForest L μ₀`)**:
-   - Explicit acyclic matching forest along any even-length axis `μ₀` (`L μ₀ = 2 * M`) of exact
-     cardinality `|Λ| / 2`, pinning all intra-pair longitudinal links `2 y → 2 y + 1` to `1` for
-     multiscale 1-axis block-spin coarsening.
+   - Explicit acyclic matching forest along any even-length axis `μ₀` (`L μ₀ = 2 * M`), pinning all
+     intra-pair longitudinal links `2 y → 2 y + 1` to `1` for 1-axis periodic coarsening.
 -/
 
 @[expose] public section
@@ -167,27 +166,6 @@ noncomputable def forestGaugeAux {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (
         forestGaugeAux T uT k e.1.1 * uT e
       else 1
 
-theorem continuous_forestGaugeAux {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (T : Finset (Link4D L)) :
-    ∀ (k : ℕ) (y : Site4D L),
-      Continuous (fun uT : ForestLinkSub T → SUN N => forestGaugeAux T uT k y)
-  | 0, _ => by
-      simpa [forestGaugeAux] using (continuous_const : Continuous fun _ : ForestLinkSub T → SUN N => (1 : SUN N))
-  | k + 1, y => by
-      by_cases h : (incomingForestLinks T y).Nonempty
-      · have hfn : (fun uT : ForestLinkSub T → SUN N => forestGaugeAux T uT (k + 1) y) =
-            fun uT => forestGaugeAux T uT k h.choose.1.1 * uT h.choose := by
-          funext uT
-          simp [forestGaugeAux, h]
-        rw [hfn]
-        exact (continuous_forestGaugeAux T k _).mul (continuous_apply _)
-      · have hfn : (fun uT : ForestLinkSub T → SUN N => forestGaugeAux T uT (k + 1) y) =
-            fun _ => 1 := by
-          funext uT
-          simp [forestGaugeAux, h]
-        rw [hfn]
-        exact continuous_const
-
 private theorem forestGaugeAux_stabilize {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {T : Finset (Link4D L)} {rank : Site4D L → ℕ} (hT : IsRankedForest T rank)
     (uT : ForestLinkSub T → SUN N) :
@@ -236,17 +214,12 @@ private theorem forestGaugeAux_stabilize {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, 
 def forestMaxDepth {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (rank : Site4D L → ℕ) : ℕ :=
   (Finset.univ.sup rank) + 1
 
-/-- Constructive continuous site gauge field `g_T : Site4D L → SUN N` depending solely on the
+/-- Constructive path-ordered site gauge field `g_T : Site4D L → SUN N` depending solely on the
 forest links `uT` and pinning every link in `T` identically to `1`. -/
 noncomputable def forestGauge {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (T : Finset (Link4D L)) (rank : Site4D L → ℕ)
     (uT : ForestLinkSub T → SUN N) : Site4D L → SUN N :=
   forestGaugeAux T uT (forestMaxDepth rank)
-
-theorem continuous_forestGauge {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (T : Finset (Link4D L)) (rank : Site4D L → ℕ) (y : Site4D L) :
-    Continuous (fun uT : ForestLinkSub T → SUN N => forestGauge T rank uT y) :=
-  continuous_forestGaugeAux T (forestMaxDepth rank) y
 
 theorem forestGauge_target_eq {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {T : Finset (Link4D L)} {rank : Site4D L → ℕ} (hT : IsRankedForest T rank)
@@ -442,19 +415,14 @@ theorem integral_wilsonMeasure_eq_chordHaar
 def axialSiteRank {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (x : Site4D L) : ℕ :=
   ∑ μ : Fin 4, (x μ).val
 
-/-- Classical Creutz maximal axial spanning comb tree on `Site4D L`:
+/-- Explicit coordinate-ordered maximal axial spanning comb tree on `Site4D L` realizing
+maximal-tree gauge fixing (cf. Creutz, *Phys. Rev. D* 15 (1977), 1128–1136; Seiler,
+*Lecture Notes in Physics* 159, Springer, 1982, §III.A):
 link `(x, μ)` belongs to `maximalAxialCombTree L` iff stepping along `μ` does not wrap around
 `L μ` (`(x μ).val + 1 < L μ`) and all higher-index coordinates vanish (`∀ ν > μ, x ν = 0`). -/
 def maximalAxialCombTree (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] : Finset (Link4D L) :=
   Finset.univ.filter fun e =>
     (e.1 e.2).val + 1 < L e.2 ∧ ∀ ν : Fin 4, e.2 < ν → e.1 ν = 0
-
-private theorem val_shiftSite_self_of_lt {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {x : Site4D L} {μ : Fin 4} (hlt : (x μ).val + 1 < L μ) :
-    ((shiftSite x μ) μ).val = (x μ).val + 1 := by
-  have hcast : (shiftSite x μ) μ = (((x μ).val + 1 : ℕ) : ZMod (L μ)) := by
-    simp [shiftSite]
-  rw [hcast, ZMod.val_natCast_of_lt hlt]
 
 theorem isRankedForest_maximalAxialCombTree (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
     IsRankedForest (maximalAxialCombTree L) axialSiteRank where
@@ -503,7 +471,8 @@ theorem isRankedForest_maximalAxialCombTree (L : Fin 4 → ℕ) [∀ μ, NeZero 
     · have hs := congrFun hshift ν
       simpa [shiftSite, Function.update_of_ne hν] using hs
 
-/-- Exact cardinality `|Λ| - 1` of the Creutz maximal axial spanning comb tree on `Site4D L`. -/
+/-- Exact cardinality `|Λ| - 1` of the coordinate-ordered maximal axial spanning comb tree on
+`Site4D L`. -/
 theorem card_maximalAxialCombTree (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
     (maximalAxialCombTree L).card = Fintype.card (Site4D L) - 1 := by
   have hbij : (maximalAxialCombTree L).card = (Finset.univ.erase (0 : Site4D L)).card := by
@@ -564,7 +533,7 @@ theorem card_maximalAxialCombTree (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
         · simp [shiftSite, x, Function.update_of_ne hν]
   rw [hbij, Finset.card_erase_of_mem (Finset.mem_univ (0 : Site4D L)), Finset.card_univ]
 
-/-! ## Section 4: Canonical Periodic Even-Slice Intra-Pair Dimer Forest (`|Λ| / 2` Links) -/
+/-! ## Section 4: Canonical Periodic Even-Slice Intra-Pair Dimer Forest -/
 
 /-- Binary parity rank `(x μ₀).val % 2 ∈ {0, 1}` along spacetime axis `μ₀`. -/
 def evenOddSiteRank {L : Fin 4 → ℕ} (μ₀ : Fin 4) (x : Site4D L) : ℕ :=
@@ -604,65 +573,5 @@ theorem isRankedForest_evenIntraPairForest {L : Fin 4 → ℕ} [∀ μ, NeZero (
       exact add_right_cancel hs
     · have hs := congrFun hshift ν
       simpa [shiftSite, Function.update_of_ne hν] using hs
-
-/-- Exact cardinality `2 * |evenIntraPairForest L μ₀| = |Site4D L|` when `L μ₀ = 2 * M`. -/
-theorem two_mul_card_evenIntraPairForest {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {μ₀ : Fin 4} {M : ℕ} (heven : L μ₀ = 2 * M) :
-    2 * (evenIntraPairForest L μ₀).card = Fintype.card (Site4D L) := by
-  let evenSites : Finset (Site4D L) := Finset.univ.filter fun x => (x μ₀).val % 2 = 0
-  let oddSites : Finset (Site4D L) := Finset.univ.filter fun x => ¬((x μ₀).val % 2 = 0)
-  have hcard_forest : (evenIntraPairForest L μ₀).card = evenSites.card := by
-    refine Finset.card_bij (fun e _ => e.1) ?_ ?_ ?_
-    · intro ⟨x, μ⟩ he
-      simp only [evenIntraPairForest, Finset.mem_filter, Finset.mem_univ, true_and] at he
-      simp [evenSites, he.2]
-    · intro ⟨x₁, μ₁⟩ h₁ ⟨x₂, μ₂⟩ h₂ hx
-      dsimp only at hx
-      simp only [evenIntraPairForest, Finset.mem_filter, Finset.mem_univ, true_and] at h₁ h₂
-      rw [hx, h₁.1, h₂.1]
-    · intro x hx
-      simp only [evenSites, Finset.mem_filter, Finset.mem_univ, true_and] at hx
-      exact ⟨(x, μ₀), by simp [evenIntraPairForest, hx], rfl⟩
-  have hcard_odd : evenSites.card = oddSites.card := by
-    refine Finset.card_bij (fun x _ => shiftSite x μ₀) ?_ ?_ ?_
-    · intro x hx
-      simp only [evenSites, Finset.mem_filter, Finset.mem_univ, true_and] at hx
-      have hlt_L : (x μ₀).val < L μ₀ := ZMod.val_lt (x μ₀)
-      have hlt1 : (x μ₀).val + 1 < L μ₀ := by omega
-      simp only [oddSites, Finset.mem_filter, Finset.mem_univ, true_and]
-      rw [val_shiftSite_self_of_lt hlt1]
-      omega
-    · intro x₁ _ x₂ _ hsh
-      ext ν
-      by_cases hν : ν = μ₀
-      · subst hν
-        have hs := congrFun hsh ν
-        simp only [shiftSite, Function.update_self] at hs
-        exact add_right_cancel hs
-      · have hs := congrFun hsh ν
-        simpa [shiftSite, Function.update_of_ne hν] using hs
-    · intro y hy
-      simp only [oddSites, Finset.mem_filter, Finset.mem_univ, true_and] at hy
-      let x : Site4D L := Function.update y μ₀ (y μ₀ - 1)
-      refine ⟨x, ?_, ?_⟩
-      · simp only [evenSites, Finset.mem_filter, Finset.mem_univ, true_and]
-        have hy_pos : 0 < (y μ₀).val := by omega
-        have hx_eq : x μ₀ = (((y μ₀).val - 1 : ℕ) : ZMod (L μ₀)) := by
-          simp only [x, Function.update_self]
-          have hadd : ((((y μ₀).val - 1 : ℕ) : ZMod (L μ₀)) + 1) = y μ₀ := by
-            rw [Nat.cast_sub hy_pos, Nat.cast_one, sub_add_cancel, ZMod.natCast_zmod_val]
-          exact (eq_sub_of_add_eq hadd).symm
-        have hlt_L : (y μ₀).val < L μ₀ := ZMod.val_lt (y μ₀)
-        rw [hx_eq, ZMod.val_natCast_of_lt (by omega)]
-        omega
-      · ext ν
-        by_cases hν : ν = μ₀
-        · subst hν; simp [shiftSite, x]
-        · simp [shiftSite, x, Function.update_of_ne hν]
-  have hsum : evenSites.card + oddSites.card = Fintype.card (Site4D L) := by
-    simpa [evenSites, oddSites] using
-      (Finset.card_filter_add_card_filter_not (s := (Finset.univ : Finset (Site4D L)))
-        (p := fun x : Site4D L => (x μ₀).val % 2 = 0))
-  rw [hcard_forest, ← hsum, hcard_odd, two_mul]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

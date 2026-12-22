@@ -46,6 +46,13 @@ theorem shiftSite_comm {L : Fin 4 → ℕ} (x : Site4D L) (μ ν : Fin 4) :
     rw [Function.update_of_ne (Ne.symm h), Function.update_of_ne h]
     exact Function.update_comm h _ _ x
 
+theorem val_shiftSite_self_of_lt {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {x : Site4D L} {μ : Fin 4} (hlt : (x μ).val + 1 < L μ) :
+    ((shiftSite x μ) μ).val = (x μ).val + 1 := by
+  have hcast : (shiftSite x μ) μ = (((x μ).val + 1 : ℕ) : ZMod (L μ)) := by
+    simp [shiftSite]
+  rw [hcast, ZMod.val_natCast_of_lt hlt]
+
 /-- Directed links `(x, μ)` of the 4D torus. -/
 abbrev Link4D (L : Fin 4 → ℕ) := Site4D L × Fin 4
 

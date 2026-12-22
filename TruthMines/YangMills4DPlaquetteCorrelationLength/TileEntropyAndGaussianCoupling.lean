@@ -678,27 +678,9 @@ instance instIsProbabilityMeasureTileNonTreeHaar (N : ℕ) (L : Fin 4 → ℕ) (
     IsProbabilityMeasure (tileNonTreeHaar N L n) := by
   unfold tileNonTreeHaar boxTileHaar; infer_instance
 
-instance instIsMulLeftInvariantTileNonTreeHaar (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) :
-    Measure.IsMulLeftInvariant (tileNonTreeHaar N L n) := by
-  unfold tileNonTreeHaar boxTileHaar; infer_instance
-
-instance instIsMulRightInvariantTileNonTreeHaar (N : ℕ) (L : Fin 4 → ℕ) (n : ℕ) :
-    Measure.IsMulRightInvariant (tileNonTreeHaar N L n) := by
-  unfold tileNonTreeHaar boxTileHaar; infer_instance
-
 instance instIsProbabilityMeasureCrossTileHaar (N : ℕ) {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
     {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
     IsProbabilityMeasure (crossTileHaar N hn hL) := by
-  unfold crossTileHaar; infer_instance
-
-instance instIsMulLeftInvariantCrossTileHaar (N : ℕ) {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
-    {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
-    Measure.IsMulLeftInvariant (crossTileHaar N hn hL) := by
-  unfold crossTileHaar; infer_instance
-
-instance instIsMulRightInvariantCrossTileHaar (N : ℕ) {L : Fin 4 → ℕ} [∀ ν, NeZero (L ν)]
-    {n : ℕ} (hn : 1 ≤ n) (hL : ∀ ν, 2 * n ≤ L ν) :
-    Measure.IsMulRightInvariant (crossTileHaar N hn hL) := by
   unfold crossTileHaar; infer_instance
 
 /-- Reassembles a 4D torus gauge configuration `GaugeConfig N L` from tile tree links `W`,

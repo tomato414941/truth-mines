@@ -5,46 +5,41 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import TruthMines.Core.MeasureTheory.GaugeTheory.TreeGaugeFixing
 
 /-!
-# Balanced-Tube Block-Spin Haar Equivalences, `SU(2)` Geodesic Midpoints, and Periodic 1-Axis Coarsening
+# Indexed Balanced-Tube Haar Equivalences, `SU(2)` Geodesic Square Roots, and Periodic 1-Axis Coarsening
 
 Supporting product-Haar skew-product reparametrization machinery for multiscale finite-lattice
 gauge coarsening (motivated by block-spin lattice gauge renormalization, cf. T. Balaban,
 *Commun. Math. Phys.* 95 (1984), 17–40 and 96 (1984), 223–250; E. Seiler, *Lecture Notes in
-Physics* 159, Springer, 1982):
+Physics* 159, Springer, 1982, §III.A):
 
-1. **Indexed & Single-Tube Balanced Block-Spin Haar Equivalences (`indexedBalancedTubeEquiv`, `balancedTubeEquiv`)**:
+1. **Indexed Balanced-Tube Product-Haar Equivalence (`indexedBalancedTubeEquiv`)**:
    - For finite index types `Base`, `Detail`, projection `proj : Detail → Base`, and any measurable
      family of balancing factors `ψ : (Detail → SUN N) → Base → SUN N`, the nonlinear skew-product
      reparametrization
      `(V, Ξ) ↦ (fun b => (ψ Ξ b)⁻¹ * V b, fun d => Ξ d * ((ψ Ξ (proj d))⁻¹ * V (proj d)))`
      is a bijective measurable equivalence preserving product Haar probability measure identically
      (`measurePreserving_indexedBalancedTubeEquiv`, via Mathlib's `MeasurePreserving.skew_product`).
-   - Specializing to a single base link (`Base = Unit`, `Detail = ι`) gives `balancedTubeEquiv`,
-     `measurePreserving_balancedTubeEquiv`, intra-tube relative holonomy
-     `W_i * W₀⁻¹ = Ξ_i` (`balancedTubeEquiv_relativeHolonomy`), and endpoint gauge covariance
-     `balancedTubeEquiv_symm_gaugeCovariant` under conjugation-equivariant `φ`.
-2. **Algebraic `SU(2)` Geodesic Square Root (`su2GeodesicMidpoint`)**:
-   - Closed-form cutoff-free square root `φ_{1/2}(Ξ) = (2 + Re Tr Ξ)^{-1/2} (I_2 + Ξ)`
-     (`I_2` at `Ξ = -I_2`) on `SUN 2`, satisfying `SU(2)` conjugation equivariance everywhere on
-     `SUN 2`, `(su2GeodesicMidpoint Ξ)^2 = Ξ` for all `Ξ ≠ su2NegOne`, and the pointwise trace
-     inequality `Re Tr(Ξ⁻¹) - Re Tr(su2GeodesicMidpoint Ξ) ≤ 0` across all `Ξ ∈ SUN 2`
-     (`re_trace_inv_sub_su2GeodesicMidpoint_le_zero`), with equality iff `Ξ = 1`
-     (`re_trace_inv_sub_su2GeodesicMidpoint_eq_zero_iff`).
+2. **Algebraic `SU(2)` Matrix Square Root (`su2GeodesicMidpoint`)**:
+   - Closed-form square root `φ_{1/2}(Ξ) = (2 + Re Tr Ξ)^{-1/2} (I_2 + Ξ)` (`I_2` at
+     `Ξ = su2NegOne = -I_2`) on `SUN 2`, satisfying Borel measurability
+     (`measurable_su2GeodesicMidpoint`), `SU(2)` conjugation equivariance everywhere on `SUN 2`
+     (`su2GeodesicMidpoint_conj`), and `(su2GeodesicMidpoint Ξ) * (su2GeodesicMidpoint Ξ) = Ξ` for
+     all `Ξ ≠ su2NegOne` (`su2GeodesicMidpoint_sq`).
 3. **Periodic 4D 1-Axis Block-Spin Coarse-Detail Fubini Factorization**:
    - Combining `evenIntraPairForest L μ₀` (`L μ₀ = 2 * M`) with `indexedBalancedTubeEquiv` across
-     all transverse directions `ν ≠ μ₀` expresses `partitionFunction N L β` as the integral over
-     `GaugeConfig N (halveAxisDim L μ₀ M)` of a strictly positive, locally `SU(N)`-gauge-invariant
-     coarse weight `periodicAxisCoarseWeight`.
-   - For arbitrary continuous gauge-invariant fine observables `F`,
-     `wilsonExpectation_eq_coarseAxisIntegral` gives an iterated coarse-plus-detail Haar integral
-     (keeping `F` inside the detail integral), while `wilsonExpectation_coarseLongitudinal_eq`
-     factors `periodicAxisCoarseWeight` out of the detail integral for observables of the two-step
-     longitudinal holonomies `coarseLongitudinalLink`.
-   - Every even longitudinal fine plaquette evaluates identically to the detail variable `Ξ`
-     (`plaquetteHolonomy_reconstructPeriodicAxisCfg_even`), and on `SU(2)` at an antipodal coarse
-     `2 × 1` loop with trivial neighbor detail link, `su2GeodesicMidpoint` raises the two-plaquette
-     defect sum above or equal to the constant unbalanced value `2` for all `Ξ ≠ su2NegOne`, with
-     equality iff `Ξ = 1` (`su2_reconstructPeriodicAxisCfg_antipodal_twoPlaquette_defect`).
+     all transverse directions `ν ≠ μ₀`: for any Borel-measurable map `φ : SUN N → SUN N`,
+     `partitionFunction N L β` equals the integral over `GaugeConfig N (halveAxisDim L μ₀ M)` of a
+     strictly positive coarse weight `periodicAxisCoarseWeight` (`partitionFunction_eq_coarseAxisIntegral`,
+     `periodicAxisCoarseWeight_pos`); when `φ` is conjugation-equivariant, `periodicAxisCoarseWeight`
+     is invariant under coarse 4D local `SU(N)` gauge transformations
+     (`periodicAxisCoarseWeight_gaugeTransform`).
+   - For any continuous gauge-invariant fine observable `F`, `wilsonExpectation_eq_coarseAxisIntegral`
+     gives an iterated coarse-plus-detail Haar integral (retaining `F` inside the detail integral),
+     while `wilsonExpectation_coarseLongitudinal_eq` factors `periodicAxisCoarseWeight` out of the
+     detail integral for observables of the two-step longitudinal holonomies `coarseLongitudinalLink`.
+   - Specializing `φ` to `su2GeodesicMidpoint` yields the unconditional `SU(2)` 1-axis periodic
+     coarsening and coarse gauge-invariance identity
+     `partitionFunction_su2_eq_geodesicMidpoint_coarseAxisIntegral`.
 -/
 
 @[expose] public section
@@ -120,18 +115,6 @@ theorem indexedBalancedTubeEquiv_apply {N : ℕ}
         fun d => p.2 d * ((ψ p.2 (proj d))⁻¹ * p.1 (proj d))) :=
   rfl
 
-@[simp]
-theorem indexedBalancedTubeEquiv_symm_apply {N : ℕ}
-    {Base Detail : Type*} [Fintype Base] [Fintype Detail]
-    (proj : Detail → Base)
-    (ψ : (Detail → SUN N) → Base → SUN N)
-    (hψ : ∀ b : Base, Measurable (fun Ξ : Detail → SUN N => ψ Ξ b))
-    (r : (Base → SUN N) × (Detail → SUN N)) :
-    (indexedBalancedTubeEquiv proj ψ hψ).symm r =
-      (fun b => ψ (fun d => r.2 d * (r.1 (proj d))⁻¹) b * r.1 b,
-        fun d => r.2 d * (r.1 (proj d))⁻¹) :=
-  rfl
-
 /-- **Exact Product-Haar Preservation of `indexedBalancedTubeEquiv`**:
 Follows directly from Mathlib's `MeasurePreserving.skew_product` applied to the two skew
 translation factors. -/
@@ -176,85 +159,9 @@ theorem measurePreserving_indexedBalancedTubeEquiv {N : ℕ}
         exact h.map_eq)
   exact hmp2.comp hmp1
 
-/-- **Single-Tube Balanced Block-Spin Measurable Equivalence**:
-Specialization of `indexedBalancedTubeEquiv` to a single base link (`Base = Unit`, `Detail = ι`),
-mapping `(V_coarse, Ξ_detail) ∈ SUN N × (ι → SUN N)` to
-`((φ Ξ)⁻¹ * V, fun i => Ξ i * ((φ Ξ)⁻¹ * V))`. -/
-noncomputable def balancedTubeEquiv {N : ℕ} {ι : Type*} [Fintype ι]
-    (φ : (ι → SUN N) → SUN N) (hφ : Measurable φ) :
-    (SUN N × (ι → SUN N)) ≃ᵐ (SUN N × (ι → SUN N)) :=
-  (((MeasurableEquiv.funUnique Unit (SUN N)).symm).prodCongr (MeasurableEquiv.refl _)).trans
-    ((indexedBalancedTubeEquiv (fun _ : ι => ()) (fun Ξ _ => φ Ξ) (fun _ => hφ)).trans
-      ((MeasurableEquiv.funUnique Unit (SUN N)).prodCongr (MeasurableEquiv.refl _)))
+/-! ## Section 2: Algebraic `SU(2)` Matrix Square Root -/
 
-@[simp]
-theorem balancedTubeEquiv_apply {N : ℕ} {ι : Type*} [Fintype ι]
-    (φ : (ι → SUN N) → SUN N) (hφ : Measurable φ)
-    (p : SUN N × (ι → SUN N)) :
-    balancedTubeEquiv φ hφ p = ((φ p.2)⁻¹ * p.1, fun i => p.2 i * ((φ p.2)⁻¹ * p.1)) :=
-  rfl
-
-@[simp]
-theorem balancedTubeEquiv_symm_apply {N : ℕ} {ι : Type*} [Fintype ι]
-    (φ : (ι → SUN N) → SUN N) (hφ : Measurable φ)
-    (q : SUN N × (ι → SUN N)) :
-    (balancedTubeEquiv φ hφ).symm q =
-      (φ (fun i => q.2 i * q.1⁻¹) * q.1, fun i => q.2 i * q.1⁻¹) :=
-  rfl
-
-/-- **Exact Product-Haar Preservation of `balancedTubeEquiv`**:
-Immediate `Base = Unit` specialization of `measurePreserving_indexedBalancedTubeEquiv`. -/
-theorem measurePreserving_balancedTubeEquiv {N : ℕ} {ι : Type*} [Fintype ι]
-    (φ : (ι → SUN N) → SUN N) (hφ : Measurable φ) :
-    MeasurePreserving (balancedTubeEquiv φ hφ)
-      ((sunHaar N).prod (Measure.pi fun _ : ι => sunHaar N))
-      ((sunHaar N).prod (Measure.pi fun _ : ι => sunHaar N)) := by
-  have hfun : MeasurePreserving (MeasurableEquiv.funUnique Unit (SUN N))
-      (Measure.pi fun _ : Unit => sunHaar N) (sunHaar N) :=
-    measurePreserving_funUnique (α := Unit) (sunHaar N)
-  have hleft : MeasurePreserving
-      ((((MeasurableEquiv.funUnique Unit (SUN N)).symm).prodCongr (MeasurableEquiv.refl _)))
-      ((sunHaar N).prod (Measure.pi fun _ : ι => sunHaar N))
-      ((Measure.pi fun _ : Unit => sunHaar N).prod (Measure.pi fun _ : ι => sunHaar N)) :=
-    hfun.symm.prod (MeasurePreserving.id _)
-  have hright : MeasurePreserving
-      (((MeasurableEquiv.funUnique Unit (SUN N)).prodCongr (MeasurableEquiv.refl _)))
-      ((Measure.pi fun _ : Unit => sunHaar N).prod (Measure.pi fun _ : ι => sunHaar N))
-      ((sunHaar N).prod (Measure.pi fun _ : ι => sunHaar N)) :=
-    hfun.prod (MeasurePreserving.id _)
-  exact (hleft.trans (measurePreserving_indexedBalancedTubeEquiv
-    (fun _ : ι => ()) (fun Ξ _ => φ Ξ) (fun _ => hφ))).trans hright
-
-/-- Intra-tube fine-plaquette holonomy `W_i * W₀⁻¹ = Ξ_i` holds independently of `φ` and `V`. -/
-theorem balancedTubeEquiv_relativeHolonomy {N : ℕ} {ι : Type*} [Fintype ι]
-    (φ : (ι → SUN N) → SUN N) (hφ : Measurable φ)
-    (V : SUN N) (Ξ : ι → SUN N) (i : ι) :
-    (balancedTubeEquiv φ hφ (V, Ξ)).2 i * ((balancedTubeEquiv φ hφ (V, Ξ)).1)⁻¹ = Ξ i := by
-  simp only [balancedTubeEquiv_apply]
-  group
-
-/-- **Exact Coarse Gauge Covariance of Balanced-Tube Block-Spin Variables**:
-Whenever `φ` is conjugation-equivariant, left-right gauge transformations `W ↦ g_L * W * g_R⁻¹`
-on all parallel links transform the coarse block link as `V ↦ g_L * V * g_R⁻¹` and detail fibers
-by adjoint conjugation `Ξ_i ↦ g_L * Ξ_i * g_L⁻¹`. -/
-theorem balancedTubeEquiv_symm_gaugeCovariant {N : ℕ} {ι : Type*} [Fintype ι]
-    (φ : (ι → SUN N) → SUN N) (hφ : Measurable φ)
-    (hconj : ∀ (g : SUN N) (Ξ : ι → SUN N), φ (fun i => g * Ξ i * g⁻¹) = g * φ Ξ * g⁻¹)
-    (gL gR W₀ : SUN N) (W : ι → SUN N) :
-    (balancedTubeEquiv φ hφ).symm (gL * W₀ * gR⁻¹, fun i => gL * W i * gR⁻¹) =
-      (gL * ((balancedTubeEquiv φ hφ).symm (W₀, W)).1 * gR⁻¹,
-        fun i => gL * ((balancedTubeEquiv φ hφ).symm (W₀, W)).2 i * gL⁻¹) := by
-  simp only [balancedTubeEquiv_symm_apply]
-  have hrel : (fun i : ι => (gL * W i * gR⁻¹) * (gL * W₀ * gR⁻¹)⁻¹) =
-      fun i : ι => gL * (W i * W₀⁻¹) * gL⁻¹ := by
-    funext i; group
-  rw [hrel, hconj gL (fun i => W i * W₀⁻¹)]
-  exact Prod.ext (by group) rfl
-/-! ## Section 2: Algebraic `SU(2)` Geodesic Square Root -/
-
-/-- Quaternion / Cramér symmetry of `2 × 2` special unitary matrices:
-every `A ∈ SUN 2` satisfies `A_{1, 1} = conj(A_{0, 0})` and `A_{1, 0} = -conj(A_{0, 1})`. -/
-theorem su2_entries_conj (A : SUN 2) :
+private theorem su2_entries_conj (A : SUN 2) :
     A.1 1 1 = star (A.1 0 0) ∧ A.1 1 0 = -star (A.1 0 1) := by
   rcases Matrix.mem_specialUnitaryGroup_iff.mp A.2 with ⟨hU, hdet⟩
   have hstar_mul : A.1ᴴ * A.1 = 1 := (Matrix.mem_unitaryGroup_iff'.mp hU)
@@ -278,8 +185,7 @@ theorem su2_entries_conj (A : SUN 2) :
     Matrix.conjTranspose_apply] at h00 h10
   exact ⟨h00, by linear_combination -h10⟩
 
-/-- The trace of any `A ∈ SUN 2` is purely real (`A.1.trace = (A.1.trace.re : ℂ)`). -/
-theorem su2_trace_eq_ofReal_re (A : SUN 2) :
+private theorem su2_trace_eq_ofReal_re (A : SUN 2) :
     A.1.trace = (A.1.trace.re : ℂ) := by
   rcases su2_entries_conj A with ⟨h11, _⟩
   have htr : A.1.trace = A.1 0 0 + star (A.1 0 0) := by
@@ -287,8 +193,7 @@ theorem su2_trace_eq_ofReal_re (A : SUN 2) :
   rw [htr, Complex.star_def]
   apply Complex.ext <;> simp
 
-/-- Cayley–Hamilton Hermitian sum identity `A + Aᴴ = (Re Tr A) • I₂` for `A ∈ SUN 2`. -/
-theorem su2_add_conjTranspose_eq (A : SUN 2) :
+private theorem su2_add_conjTranspose_eq (A : SUN 2) :
     A.1 + A.1ᴴ = (A.1.trace.re : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   rcases su2_entries_conj A with ⟨h11, h10⟩
   have htr : (A.1.trace.re : ℂ) = A.1 0 0 + star (A.1 0 0) := by
@@ -301,14 +206,14 @@ theorem su2_add_conjTranspose_eq (A : SUN 2) :
   · simp [h10]
   · simp [htr, h11, add_comm]
 
-theorem su2_two_add_re_trace_nonneg (A : SUN 2) :
+private theorem su2_two_add_re_trace_nonneg (A : SUN 2) :
     0 ≤ 2 + A.1.trace.re := by
   have habs : |A.1.trace.re| ≤ (2 : ℝ) := by
     simpa using abs_re_trace_le_dim_of_mem_unitaryGroup
       ((Matrix.mem_specialUnitaryGroup_iff.mp A.2).1)
   linarith [(abs_le.mp habs).1]
 
-/-- Note `-1 ∈ SUN 2` since `(-I₂)(-I₂)ᴴ = I₂` and `det(-I₂) = (-1)² = 1`. -/
+/-- Antipodal center element `-I₂ ∈ SUN 2` (`(-I₂)(-I₂)ᴴ = I₂`, `det(-I₂) = (-1)² = 1`). -/
 def su2NegOne : SUN 2 :=
   ⟨-(1 : Matrix (Fin 2) (Fin 2) ℂ), by
     rw [Matrix.mem_specialUnitaryGroup_iff]
@@ -317,7 +222,7 @@ def su2NegOne : SUN 2 :=
       simp
     · simp [Matrix.det_fin_two]⟩
 
-theorem su2_two_add_re_trace_le_zero_iff (A : SUN 2) :
+private theorem su2_two_add_re_trace_le_zero_iff (A : SUN 2) :
     2 + A.1.trace.re ≤ 0 ↔ A = su2NegOne := by
   constructor
   · intro hle
@@ -547,135 +452,6 @@ theorem su2GeodesicMidpoint_sq {Ξ : SUN 2} (hΞ : Ξ ≠ su2NegOne) :
     exact_mod_cast hcoeffR
   rw [hcoeff, one_smul]
 
-/-- An `SU(2)` matrix has real trace `2` if and only if it is the identity matrix `1`. -/
-theorem su2_re_trace_eq_two_iff (A : SUN 2) :
-    A.1.trace.re = 2 ↔ A = 1 := by
-  constructor
-  · intro htr
-    rcases su2_entries_conj A with ⟨h11, h10⟩
-    have hre00 : (A.1 0 0).re = 1 := by
-      have h1 : A.1.trace = A.1 0 0 + star (A.1 0 0) := by
-        simp [Matrix.trace, Fin.sum_univ_two, h11]
-      have h2 := congrArg Complex.re h1
-      simp only [Complex.add_re, Complex.star_def, Complex.conj_re] at h2
-      linarith
-    rcases Matrix.mem_specialUnitaryGroup_iff.mp A.2 with ⟨hU, _⟩
-    have hunit_mat : A.1 * A.1ᴴ = 1 := by
-      simpa [Matrix.star_eq_conjTranspose] using (Matrix.mem_unitaryGroup_iff.mp hU)
-    have hunit00 := congrFun (congrFun hunit_mat 0) 0
-    simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
-      Matrix.one_apply_eq] at hunit00
-    have hnorm_sum : (A.1 0 0).re ^ 2 + (A.1 0 0).im ^ 2 +
-        ((A.1 0 1).re ^ 2 + (A.1 0 1).im ^ 2) = 1 := by
-      have hre := congrArg Complex.re hunit00
-      simp only [Complex.add_re, Complex.mul_re, Complex.star_def, Complex.conj_re,
-        Complex.conj_im, Complex.one_re] at hre
-      linarith
-    rw [hre00] at hnorm_sum
-    have him00 : (A.1 0 0).im = 0 := by
-      nlinarith [sq_nonneg (A.1 0 0).im, sq_nonneg (A.1 0 1).re, sq_nonneg (A.1 0 1).im]
-    have hre01 : (A.1 0 1).re = 0 := by
-      nlinarith [sq_nonneg (A.1 0 0).im, sq_nonneg (A.1 0 1).re, sq_nonneg (A.1 0 1).im]
-    have him01 : (A.1 0 1).im = 0 := by
-      nlinarith [sq_nonneg (A.1 0 0).im, sq_nonneg (A.1 0 1).re, sq_nonneg (A.1 0 1).im]
-    have hA00 : A.1 0 0 = 1 := by
-      apply Complex.ext <;> simp [hre00, him00]
-    have hA01 : A.1 0 1 = 0 := by
-      apply Complex.ext <;> simp [hre01, him01]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [hA00, hA01, h11, h10]
-  · rintro rfl
-    simp [Matrix.trace]
-
-/-- Pointwise trace inequality on `SUN 2`: for every `Ξ ∈ SUN 2`,
-`Re Tr(Ξ⁻¹) - Re Tr(su2GeodesicMidpoint Ξ) ≤ 0`. -/
-theorem re_trace_inv_sub_su2GeodesicMidpoint_le_zero (Ξ : SUN 2) :
-    (Ξ⁻¹).1.trace.re - (su2GeodesicMidpoint Ξ).1.trace.re ≤ 0 := by
-  have hinv_tr : (Ξ⁻¹).1.trace.re = Ξ.1.trace.re := by
-    change (Ξ.1ᴴ).trace.re = Ξ.1.trace.re
-    rw [Matrix.trace_conjTranspose, Complex.star_def, Complex.conj_re]
-  rw [hinv_tr]
-  by_cases h : 2 + Ξ.1.trace.re ≤ 0
-  · have hge := su2_two_add_re_trace_nonneg Ξ
-    have htr : Ξ.1.trace.re = -2 := by linarith
-    have hmid_eq : su2GeodesicMidpoint Ξ = 1 := by
-      unfold su2GeodesicMidpoint; simp [h]
-    have hmid : (su2GeodesicMidpoint Ξ).1.trace.re = 2 := by
-      rw [hmid_eq]; simp [Matrix.trace]
-    linarith
-  · have hpos : 0 < 2 + Ξ.1.trace.re := lt_of_not_ge h
-    set s : ℝ := Real.sqrt (2 + Ξ.1.trace.re)
-    have hs_pos : 0 < s := Real.sqrt_pos.mpr hpos
-    have hs_sq : s ^ 2 = 2 + Ξ.1.trace.re := Real.sq_sqrt hpos.le
-    have htr_ub : Ξ.1.trace.re ≤ 2 := by
-      simpa using re_trace_le_dim_of_mem_unitaryGroup
-        ((Matrix.mem_specialUnitaryGroup_iff.mp Ξ.2).1)
-    have hs_le : s ≤ 2 := by
-      nlinarith [hs_pos, hs_sq, htr_ub]
-    have hmid_mat : (su2GeodesicMidpoint Ξ).1 =
-        (((s⁻¹ : ℝ) : ℂ) • ((1 : Matrix (Fin 2) (Fin 2) ℂ) + Ξ.1)) := by
-      unfold su2GeodesicMidpoint
-      simp only [h, ↓reduceDIte]
-      rfl
-    have hmid : (su2GeodesicMidpoint Ξ).1.trace.re = s := by
-      rw [hmid_mat, Matrix.trace_smul, Matrix.trace_add]
-      have h1_tr : (1 : Matrix (Fin 2) (Fin 2) ℂ).trace = 2 := by simp [Matrix.trace]
-      rw [h1_tr, su2_trace_eq_ofReal_re Ξ]
-      have hre : ((((s⁻¹ : ℝ) : ℂ) • ((2 : ℂ) + (Ξ.1.trace.re : ℂ)))).re =
-          s⁻¹ * (2 + Ξ.1.trace.re) := by
-        simp [Complex.mul_re]
-      rw [hre, ← hs_sq]
-      field_simp [ne_of_gt hs_pos]
-    rw [hmid]
-    nlinarith [hs_pos, hs_sq, hs_le]
-
-/-- Equality characterization for `re_trace_inv_sub_su2GeodesicMidpoint_le_zero`:
-`Re Tr(Ξ⁻¹) - Re Tr(su2GeodesicMidpoint Ξ) = 0` holds if and only if `Ξ = 1`. -/
-theorem re_trace_inv_sub_su2GeodesicMidpoint_eq_zero_iff (Ξ : SUN 2) :
-    (Ξ⁻¹).1.trace.re - (su2GeodesicMidpoint Ξ).1.trace.re = 0 ↔ Ξ = 1 := by
-  constructor
-  · intro heq
-    have hinv_tr : (Ξ⁻¹).1.trace.re = Ξ.1.trace.re := by
-      change (Ξ.1ᴴ).trace.re = Ξ.1.trace.re
-      rw [Matrix.trace_conjTranspose, Complex.star_def, Complex.conj_re]
-    rw [hinv_tr] at heq
-    by_cases h : 2 + Ξ.1.trace.re ≤ 0
-    · have hge := su2_two_add_re_trace_nonneg Ξ
-      have hmid_eq : su2GeodesicMidpoint Ξ = 1 := by
-        unfold su2GeodesicMidpoint; simp [h]
-      have hmid : (su2GeodesicMidpoint Ξ).1.trace.re = 2 := by
-        rw [hmid_eq]; simp [Matrix.trace]
-      linarith
-    · have hpos : 0 < 2 + Ξ.1.trace.re := lt_of_not_ge h
-      set s : ℝ := Real.sqrt (2 + Ξ.1.trace.re)
-      have hs_pos : 0 < s := Real.sqrt_pos.mpr hpos
-      have hs_sq : s ^ 2 = 2 + Ξ.1.trace.re := Real.sq_sqrt hpos.le
-      have hmid_mat : (su2GeodesicMidpoint Ξ).1 =
-          (((s⁻¹ : ℝ) : ℂ) • ((1 : Matrix (Fin 2) (Fin 2) ℂ) + Ξ.1)) := by
-        unfold su2GeodesicMidpoint; simp only [h, ↓reduceDIte]; rfl
-      have hmid : (su2GeodesicMidpoint Ξ).1.trace.re = s := by
-        rw [hmid_mat, Matrix.trace_smul, Matrix.trace_add]
-        have h1_tr : (1 : Matrix (Fin 2) (Fin 2) ℂ).trace = 2 := by simp [Matrix.trace]
-        rw [h1_tr, su2_trace_eq_ofReal_re Ξ]
-        have hre : ((((s⁻¹ : ℝ) : ℂ) • ((2 : ℂ) + (Ξ.1.trace.re : ℂ)))).re =
-            s⁻¹ * (2 + Ξ.1.trace.re) := by
-          simp [Complex.mul_re]
-        rw [hre, ← hs_sq]
-        field_simp [ne_of_gt hs_pos]
-      rw [hmid] at heq
-      have hs_eq : s = 2 := by nlinarith [hs_pos, hs_sq, heq]
-      have htr2 : Ξ.1.trace.re = 2 := by nlinarith [hs_sq, hs_eq]
-      exact (su2_re_trace_eq_two_iff Ξ).mp htr2
-  · rintro rfl
-    have hle := re_trace_inv_sub_su2GeodesicMidpoint_le_zero 1
-    have h1 : ((1 : SUN 2)⁻¹).1.trace.re = 2 := by
-      change (1 : Matrix (Fin 2) (Fin 2) ℂ).trace.re = 2
-      simp [Matrix.trace]
-    have hub : (su2GeodesicMidpoint 1).1.trace.re ≤ 2 := by
-      simpa using re_trace_le_dim_of_mem_unitaryGroup
-        ((Matrix.mem_specialUnitaryGroup_iff.mp (su2GeodesicMidpoint 1).2).1)
-    linarith
-
 /-! ## Section 3: Periodic 4D 1-Axis Block-Spin Coarse-Detail Fubini Factorization -/
 
 /-- Coarse 4D periodic torus dimensions obtained by replacing `L μ₀` (`= 2 * M`) with `M`. -/
@@ -827,14 +603,10 @@ private theorem projectCoarseSite_shiftSite_even {L : Fin 4 → ℕ} [∀ μ, Ne
     projectCoarseSite μ₀ M (shiftSite x μ₀) = projectCoarseSite μ₀ M x := by
   have hx_lt : (x μ₀).val < L μ₀ := ZMod.val_lt (x μ₀)
   have hlt1 : (x μ₀).val + 1 < L μ₀ := by omega
-  have hsh_val : ((shiftSite x μ₀) μ₀).val = (x μ₀).val + 1 := by
-    have hcast : (shiftSite x μ₀) μ₀ = (((x μ₀).val + 1 : ℕ) : ZMod (L μ₀)) := by
-      simp [shiftSite]
-    rw [hcast, ZMod.val_natCast_of_lt hlt1]
   ext ν
   by_cases hν : ν = μ₀
   · subst hν
-    simp only [projectCoarseSite, ↓reduceIte, hsh_val]
+    simp only [projectCoarseSite, ↓reduceIte, val_shiftSite_self_of_lt hlt1]
     congr 1; omega
   · simp [projectCoarseSite, hν, shiftSite]
 
@@ -1352,227 +1124,6 @@ theorem wilsonExpectation_coarseLongitudinal_eq
     exact coarseLongitudinalLink_reconstructPeriodicAxisCfg heven φ V Ξ y
   simp_rw [hconst, integral_const_mul]
   rfl
-
-private theorem shiftSite_liftCoarseEvenSite_self {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {μ₀ : Fin 4} {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
-    (y : Site4D (halveAxisDim L μ₀ M)) :
-    shiftSite (liftCoarseEvenSite μ₀ M y) μ₀ = liftCoarseOddSite μ₀ M y := by
-  have hev : ((liftCoarseEvenSite μ₀ M y) μ₀).val % 2 = 0 := by
-    rw [val_liftCoarseEvenSite_self heven y]; omega
-  have hy_lt : (y μ₀).val < M := by simpa [halveAxisDim] using ZMod.val_lt (y μ₀)
-  have hsh_val : ((shiftSite (liftCoarseEvenSite μ₀ M y) μ₀) μ₀).val = 2 * (y μ₀).val + 1 := by
-    have hlt : ((liftCoarseEvenSite μ₀ M y) μ₀).val + 1 < L μ₀ := by
-      rw [val_liftCoarseEvenSite_self heven y]; omega
-    have hc : (shiftSite (liftCoarseEvenSite μ₀ M y) μ₀) μ₀ =
-        ((((liftCoarseEvenSite μ₀ M y) μ₀).val + 1 : ℕ) : ZMod (L μ₀)) := by
-      simp [shiftSite]
-    rw [hc, ZMod.val_natCast_of_lt hlt, val_liftCoarseEvenSite_self heven y]
-  have hodd : ¬(((shiftSite (liftCoarseEvenSite μ₀ M y) μ₀) μ₀).val % 2 = 0) := by
-    rw [hsh_val]; omega
-  have hproj : projectCoarseSite μ₀ M (shiftSite (liftCoarseEvenSite μ₀ M y) μ₀) = y := by
-    rw [projectCoarseSite_shiftSite_even heven hev, projectCoarseSite_liftEven heven y]
-  rw [← liftOdd_projectCoarseSite heven hodd, hproj]
-
-private theorem shiftSite_liftCoarseOddSite_self {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {μ₀ : Fin 4} {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
-    (y : Site4D (halveAxisDim L μ₀ M)) :
-    shiftSite (liftCoarseOddSite μ₀ M y) μ₀ = liftCoarseEvenSite μ₀ M (shiftSite y μ₀) := by
-  have hodd : ¬(((liftCoarseOddSite μ₀ M y) μ₀).val % 2 = 0) := by
-    rw [val_liftCoarseOddSite_self heven y]; omega
-  have hy_lt : (y μ₀).val < M := by simpa [halveAxisDim] using ZMod.val_lt (y μ₀)
-  have hev : ((shiftSite (liftCoarseOddSite μ₀ M y) μ₀) μ₀).val % 2 = 0 := by
-    by_cases hw : 2 * (y μ₀).val + 2 < L μ₀
-    · have hlt : ((liftCoarseOddSite μ₀ M y) μ₀).val + 1 < L μ₀ := by
-        rw [val_liftCoarseOddSite_self heven y]; omega
-      have hc : (shiftSite (liftCoarseOddSite μ₀ M y) μ₀) μ₀ =
-          ((((liftCoarseOddSite μ₀ M y) μ₀).val + 1 : ℕ) : ZMod (L μ₀)) := by
-        simp [shiftSite]
-      rw [hc, ZMod.val_natCast_of_lt hlt, val_liftCoarseOddSite_self heven y]
-      omega
-    · have htop : ((liftCoarseOddSite μ₀ M y) μ₀).val + 1 = L μ₀ := by
-        rw [val_liftCoarseOddSite_self heven y]; omega
-      have hc : (shiftSite (liftCoarseOddSite μ₀ M y) μ₀) μ₀ = 0 := by
-        have h1 : (shiftSite (liftCoarseOddSite μ₀ M y) μ₀) μ₀ =
-            ((((liftCoarseOddSite μ₀ M y) μ₀).val + 1 : ℕ) : ZMod (L μ₀)) := by
-          simp [shiftSite]
-        rw [h1, htop, ZMod.natCast_self]
-      rw [hc, ZMod.val_zero]
-  have hproj : projectCoarseSite μ₀ M (shiftSite (liftCoarseOddSite μ₀ M y) μ₀) =
-      shiftSite y μ₀ := by
-    rw [projectCoarseSite_shiftSite_odd heven hodd, projectCoarseSite_liftOdd heven y]
-  rw [← liftEven_projectCoarseSite heven hev, hproj]
-
-/-- **Exact Even Longitudinal Plaquette Identity on `reconstructPeriodicAxisCfg`**:
-For every `N`, every balancing map `φ`, and every longitudinal plane `(μ₀, ν)` (`μ₀ < ν`),
-the even fine plaquette at `liftCoarseEvenSite μ₀ M y` evaluates identically to the transverse
-detail variable `Ξ ⟨(y, ν), ne_of_gt hlt⟩`, independently of `V` and `φ`. -/
-theorem plaquetteHolonomy_reconstructPeriodicAxisCfg_even
-    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {μ₀ ν : Fin 4} (hlt : μ₀ < ν) {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
-    (φ : SUN N → SUN N)
-    (V : GaugeConfig N (halveAxisDim L μ₀ M))
-    (Ξ : TransverseCoarseLink L μ₀ M → SUN N)
-    (y : Site4D (halveAxisDim L μ₀ M)) :
-    plaquetteHolonomy (reconstructPeriodicAxisCfg φ μ₀ M V Ξ)
-      ⟨(liftCoarseEvenSite μ₀ M y, (μ₀, ν)), hlt⟩ =
-      Ξ ⟨(y, ν), ne_of_gt hlt⟩ := by
-  have hν : ν ≠ μ₀ := ne_of_gt hlt
-  let xe := liftCoarseEvenSite μ₀ M y
-  let xo := liftCoarseOddSite μ₀ M y
-  have hsh0 : shiftSite xe μ₀ = xo := shiftSite_liftCoarseEvenSite_self heven y
-  have hev_xe : (xe μ₀).val % 2 = 0 := by
-    dsimp [xe]; rw [val_liftCoarseEvenSite_self heven y]; omega
-  have hodd_xo : ¬((xo μ₀).val % 2 = 0) := by
-    dsimp [xo]; rw [val_liftCoarseOddSite_self heven y]; omega
-  have hmem1 : (xe, μ₀) ∈ evenIntraPairForest L μ₀ := by
-    simp [evenIntraPairForest, hev_xe]
-  have hmem3 : (shiftSite xe ν, μ₀) ∈ evenIntraPairForest L μ₀ := by
-    simp [evenIntraPairForest, shiftSite, Function.update_of_ne (Ne.symm hν), hev_xe]
-  have hnot2 : (xo, ν) ∉ evenIntraPairForest L μ₀ := by
-    simp [evenIntraPairForest, hν]
-  have hnot4 : (xe, ν) ∉ evenIntraPairForest L μ₀ := by
-    simp [evenIntraPairForest, hν]
-  unfold plaquetteHolonomy reconstructPeriodicAxisCfg
-  dsimp only
-  change forestChordEmbed (evenIntraPairForest L μ₀) (reconstructAxisChordCfg φ μ₀ M V Ξ) (xe, μ₀) *
-      forestChordEmbed (evenIntraPairForest L μ₀) (reconstructAxisChordCfg φ μ₀ M V Ξ)
-        (shiftSite xe μ₀, ν) *
-      (forestChordEmbed (evenIntraPairForest L μ₀) (reconstructAxisChordCfg φ μ₀ M V Ξ)
-        (shiftSite xe ν, μ₀))⁻¹ *
-      (forestChordEmbed (evenIntraPairForest L μ₀) (reconstructAxisChordCfg φ μ₀ M V Ξ)
-        (xe, ν))⁻¹ = _
-  rw [hsh0, forestChordEmbed_mem _ _ hmem1, forestChordEmbed_notMem _ _ hnot2,
-    forestChordEmbed_mem _ _ hmem3, forestChordEmbed_notMem _ _ hnot4]
-  dsimp only [reconstructAxisChordCfg]
-  simp only [hν, ↓reduceDIte, hev_xe, hodd_xo, ↓reduceIte,
-    show projectCoarseSite μ₀ M xo = y from projectCoarseSite_liftOdd heven y,
-    show projectCoarseSite μ₀ M xe = y from projectCoarseSite_liftEven heven y]
-  group
-
-private theorem plaquetteHolonomy_reconstructPeriodicAxisCfg_odd
-    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {μ₀ ν : Fin 4} (hlt : μ₀ < ν) {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
-    (φ : SUN N → SUN N)
-    (V : GaugeConfig N (halveAxisDim L μ₀ M))
-    (Ξ : TransverseCoarseLink L μ₀ M → SUN N)
-    (y : Site4D (halveAxisDim L μ₀ M)) :
-    plaquetteHolonomy (reconstructPeriodicAxisCfg φ μ₀ M V Ξ)
-      ⟨(liftCoarseOddSite μ₀ M y, (μ₀, ν)), hlt⟩ =
-      V (y, μ₀) *
-        ((φ (Ξ ⟨(shiftSite y μ₀, ν), ne_of_gt hlt⟩))⁻¹ * V (shiftSite y μ₀, ν)) *
-        (V (shiftSite y ν, μ₀))⁻¹ *
-        (Ξ ⟨(y, ν), ne_of_gt hlt⟩ *
-          ((φ (Ξ ⟨(y, ν), ne_of_gt hlt⟩))⁻¹ * V (y, ν)))⁻¹ := by
-  have hν : ν ≠ μ₀ := ne_of_gt hlt
-  let xo := liftCoarseOddSite μ₀ M y
-  let xe_next := liftCoarseEvenSite μ₀ M (shiftSite y μ₀)
-  have hsh0 : shiftSite xo μ₀ = xe_next := shiftSite_liftCoarseOddSite_self heven y
-  have hodd_xo : ¬((xo μ₀).val % 2 = 0) := by
-    dsimp [xo]; rw [val_liftCoarseOddSite_self heven y]; omega
-  have hev_next : (xe_next μ₀).val % 2 = 0 := by
-    dsimp [xe_next]; rw [val_liftCoarseEvenSite_self heven (shiftSite y μ₀)]; omega
-  have hodd_shν : ¬(((shiftSite xo ν) μ₀).val % 2 = 0) := by
-    simpa [shiftSite, Function.update_of_ne (Ne.symm hν)] using hodd_xo
-  have hnot1 : (xo, μ₀) ∉ evenIntraPairForest L μ₀ := by
-    simp [evenIntraPairForest, hodd_xo]
-  have hnot2 : (xe_next, ν) ∉ evenIntraPairForest L μ₀ := by
-    simp [evenIntraPairForest, hν]
-  have hnot3 : (shiftSite xo ν, μ₀) ∉ evenIntraPairForest L μ₀ := by
-    simp [evenIntraPairForest, hodd_shν]
-  have hnot4 : (xo, ν) ∉ evenIntraPairForest L μ₀ := by
-    simp [evenIntraPairForest, hν]
-  unfold plaquetteHolonomy reconstructPeriodicAxisCfg
-  dsimp only
-  change forestChordEmbed (evenIntraPairForest L μ₀) (reconstructAxisChordCfg φ μ₀ M V Ξ) (xo, μ₀) *
-      forestChordEmbed (evenIntraPairForest L μ₀) (reconstructAxisChordCfg φ μ₀ M V Ξ)
-        (shiftSite xo μ₀, ν) *
-      (forestChordEmbed (evenIntraPairForest L μ₀) (reconstructAxisChordCfg φ μ₀ M V Ξ)
-        (shiftSite xo ν, μ₀))⁻¹ *
-      (forestChordEmbed (evenIntraPairForest L μ₀) (reconstructAxisChordCfg φ μ₀ M V Ξ)
-        (xo, ν))⁻¹ = _
-  rw [hsh0, forestChordEmbed_notMem _ _ hnot1, forestChordEmbed_notMem _ _ hnot2,
-    forestChordEmbed_notMem _ _ hnot3, forestChordEmbed_notMem _ _ hnot4]
-  dsimp only [reconstructAxisChordCfg]
-  simp only [↓reduceDIte, hν, hev_next, hodd_xo, ↓reduceIte,
-    show projectCoarseSite μ₀ M xo = y from projectCoarseSite_liftOdd heven y,
-    show projectCoarseSite μ₀ M xe_next = shiftSite y μ₀ from
-      projectCoarseSite_liftEven heven (shiftSite y μ₀),
-    show projectCoarseSite μ₀ M (shiftSite xo ν) = shiftSite y ν by
-      rw [projectCoarseSite_shiftSite_trans hν M xo, projectCoarseSite_liftOdd heven y]]
-
-/-- **Antipodal Coarse `2 × 1` Two-Plaquette Defect Comparison on `SU(2)`**:
-At an antipodal coarse `2 × 1` loop (`V(y, μ₀) * V(y + e_{μ₀}, ν) * V(y + e_ν, μ₀)⁻¹ * V(y, ν)⁻¹ = -I₂`)
-with trivial neighbor detail link `Ξ (y + e_{μ₀}, ν) = 1`, the unbalanced map `φ = fun _ => 1`
-gives constant two-plaquette defect sum `2` for every `Ξ_{y, ν}`, whereas `su2GeodesicMidpoint`
-gives two-plaquette defect sum `≥ 2` for every `Ξ_{y, ν} ≠ su2NegOne`, with equality iff
-`Ξ_{y, ν} = 1`. -/
-theorem su2_reconstructPeriodicAxisCfg_antipodal_twoPlaquette_defect
-    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    {μ₀ ν : Fin 4} (hlt : μ₀ < ν) {M : ℕ} [NeZero M] (heven : L μ₀ = 2 * M)
-    (V : GaugeConfig 2 (halveAxisDim L μ₀ M))
-    (Ξ : TransverseCoarseLink L μ₀ M → SUN 2)
-    (y : Site4D (halveAxisDim L μ₀ M))
-    (hantip : V (y, μ₀) * V (shiftSite y μ₀, ν) *
-        (V (shiftSite y ν, μ₀))⁻¹ * (V (y, ν))⁻¹ = su2NegOne)
-    (hnext : Ξ ⟨(shiftSite y μ₀, ν), ne_of_gt hlt⟩ = 1)
-    (hΞ : Ξ ⟨(y, ν), ne_of_gt hlt⟩ ≠ su2NegOne) :
-    let pEven : Plaquette4D L := ⟨(liftCoarseEvenSite μ₀ M y, (μ₀, ν)), hlt⟩
-    let pOdd : Plaquette4D L := ⟨(liftCoarseOddSite μ₀ M y, (μ₀, ν)), hlt⟩
-    let Uunbal := reconstructPeriodicAxisCfg (fun _ : SUN 2 => (1 : SUN 2)) μ₀ M V Ξ
-    let Umid := reconstructPeriodicAxisCfg su2GeodesicMidpoint μ₀ M V Ξ
-    ((1 - (plaquetteHolonomy Uunbal pEven).1.trace.re / 2) +
-        (1 - (plaquetteHolonomy Uunbal pOdd).1.trace.re / 2) = 2) ∧
-      (2 ≤ (1 - (plaquetteHolonomy Umid pEven).1.trace.re / 2) +
-        (1 - (plaquetteHolonomy Umid pOdd).1.trace.re / 2)) ∧
-      (((1 - (plaquetteHolonomy Umid pEven).1.trace.re / 2) +
-          (1 - (plaquetteHolonomy Umid pOdd).1.trace.re / 2) = 2) ↔
-        Ξ ⟨(y, ν), ne_of_gt hlt⟩ = 1) := by
-  let et : TransverseCoarseLink L μ₀ M := ⟨(y, ν), ne_of_gt hlt⟩
-  have hmid1 : su2GeodesicMidpoint 1 = 1 := by
-    have h0 := (re_trace_inv_sub_su2GeodesicMidpoint_eq_zero_iff 1).mpr rfl
-    have htr1 : ((1 : SUN 2)⁻¹).1.trace.re = 2 := by simp [Matrix.trace]
-    rw [htr1] at h0
-    exact (su2_re_trace_eq_two_iff (su2GeodesicMidpoint 1)).mp (by linarith)
-  have hinv_tr : ∀ A : SUN 2, (A⁻¹).1.trace.re = A.1.trace.re := fun A => by
-    change (A.1ᴴ).trace.re = A.1.trace.re
-    rw [Matrix.trace_conjTranspose, Complex.star_def, Complex.conj_re]
-  have hneg_mul : ∀ A : SUN 2, (su2NegOne * A).1.trace.re = -A.1.trace.re := fun A => by
-    change ((-(1 : Matrix (Fin 2) (Fin 2) ℂ)) * A.1).trace.re = _
-    simp [Matrix.trace]
-  dsimp only
-  rw [plaquetteHolonomy_reconstructPeriodicAxisCfg_even hlt heven,
-    plaquetteHolonomy_reconstructPeriodicAxisCfg_odd hlt heven,
-    plaquetteHolonomy_reconstructPeriodicAxisCfg_even hlt heven,
-    plaquetteHolonomy_reconstructPeriodicAxisCfg_odd hlt heven, hnext, hmid1]
-  have hunbal_grp :
-      V (y, μ₀) * ((1 : SUN 2)⁻¹ * V (shiftSite y μ₀, ν)) * (V (shiftSite y ν, μ₀))⁻¹ *
-        (Ξ et * ((1 : SUN 2)⁻¹ * V (y, ν)))⁻¹ =
-      (V (y, μ₀) * V (shiftSite y μ₀, ν) * (V (shiftSite y ν, μ₀))⁻¹ * (V (y, ν))⁻¹) *
-        (Ξ et)⁻¹ := by
-    group
-  have hmid_sq_inv : su2GeodesicMidpoint (Ξ et) * (Ξ et)⁻¹ = (su2GeodesicMidpoint (Ξ et))⁻¹ := by
-    have hsq := su2GeodesicMidpoint_sq hΞ
-    calc
-      su2GeodesicMidpoint (Ξ et) * (Ξ et)⁻¹
-          = su2GeodesicMidpoint (Ξ et) *
-              (su2GeodesicMidpoint (Ξ et) * su2GeodesicMidpoint (Ξ et))⁻¹ := by rw [hsq]
-      _ = (su2GeodesicMidpoint (Ξ et))⁻¹ := by group
-  have hmid_grp :
-      V (y, μ₀) * ((1 : SUN 2)⁻¹ * V (shiftSite y μ₀, ν)) * (V (shiftSite y ν, μ₀))⁻¹ *
-        (Ξ et * ((su2GeodesicMidpoint (Ξ et))⁻¹ * V (y, ν)))⁻¹ =
-      (V (y, μ₀) * V (shiftSite y μ₀, ν) * (V (shiftSite y ν, μ₀))⁻¹ * (V (y, ν))⁻¹) *
-        (su2GeodesicMidpoint (Ξ et) * (Ξ et)⁻¹) := by
-    group
-  rw [hunbal_grp, hmid_grp, hantip, hmid_sq_inv,
-    hneg_mul (Ξ et)⁻¹, hneg_mul (su2GeodesicMidpoint (Ξ et))⁻¹,
-    hinv_tr (Ξ et), hinv_tr (su2GeodesicMidpoint (Ξ et))]
-  have hle := re_trace_inv_sub_su2GeodesicMidpoint_le_zero (Ξ et)
-  rw [hinv_tr (Ξ et)] at hle
-  have hiff := re_trace_inv_sub_su2GeodesicMidpoint_eq_zero_iff (Ξ et)
-  rw [hinv_tr (Ξ et)] at hiff
-  refine ⟨by ring, by linarith, ?_⟩
-  rw [← hiff]
-  constructor <;> intro h <;> linarith
 
 /-- **Concrete 4D `SU(2)` Periodic 1-Axis Coarsening Theorem via `su2GeodesicMidpoint`**:
 Unconditional specialization of `partitionFunction_eq_coarseAxisIntegral` and
