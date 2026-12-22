@@ -346,6 +346,7 @@ def graphSpinNetworkVector (hρ : Continuous ρ) (s t : E → V)
     (w : Fin k → CoefficientLetter E I) : graphGaugeFixed μ s t :=
   (graphGaugeFixed μ s t).orthogonalProjectionOnto (graphToL2 μ (linkCoefficientWord ρ hρ w))
 
+omit [T2Space G] in
 theorem graphSpinNetworkVector_coe (hρ : Continuous ρ) (s t : E → V)
     (w : Fin k → CoefficientLetter E I) :
     (graphSpinNetworkVector μ ρ hρ s t w : GraphLinkL2 μ) =
