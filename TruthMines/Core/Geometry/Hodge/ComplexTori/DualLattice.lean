@@ -13,18 +13,19 @@ For a Riemann form `E` on a lattice `L` in a finite-dimensional complex
 vector space `V`, the dual lattice is
 `L̂ = {v ∈ V | E(v, L) ⊆ ℤ}`, Mathlib's `BilinForm.dualSubmodule`.
 Positivity of `E` makes it nondegenerate. We prove that `L ⊆ L̂`,
-that `L̂` is again a discrete full lattice (spanned over `ℤ` by the
-dual basis of any lattice basis), that the bidual of `L` is `L`,
-that the Gram determinant `d` satisfies `d • L̂ ⊆ L`, and that a
-principal marking forces `L̂ = L`. Finally, the identity of `V`
+that `L̂` is again a discrete full lattice, that the bidual of `L` is
+`L`, that some nonzero integer `d` satisfies `d • L̂ ⊆ L`, and
+that a principal marking forces `L̂ = L`. The multiplier proof uses a
+Gram determinant as its witness. Finally, the identity of `V`
 descends to a surjective analytic map `V ⧸ L → V ⧸ L̂` of the actual
 Mathlib quotients with finite kernel: the lattice-level polarization
-isogeny. Identifying `V ⧸ L̂` with the dual abelian variety `Pic⁰`
-is not asserted; that requires the Appell–Humbert theorem.
+isogeny. The construction does not identify `V ⧸ L̂` with the
+quotient of conjugate-linear functionals, nor with the Picard variety
+`Pic⁰`.
 
 References: Birkenhake–Lange, *Complex Abelian Varieties*, Ch. 2, §4 and
-Ch. 4, §1 (1st ed.);
-Mumford, *Abelian Varieties*, II, §6.
+Ch. 4, §1 (1st ed.); Andrew Snowden, *Abelian varieties (analytic theory)*,
+Lecture 3, "Maps of tori" and "The dual torus."
 -/
 
 namespace TruthMines.Core.Geometry.Hodge
@@ -150,10 +151,9 @@ theorem RiemannForm.dualSubmodule_dualLattice (R : RiemannForm L) :
     R.bilin_nondegenerate e, heL]
 
 omit [IsScalarTower ℝ ℂ V] in
-/-- The Gram determinant of a Riemann form on a lattice basis is a
-nonzero integer `d` with `d • L̂ ⊆ L`; in particular `L` has finite
-index in its dual lattice. The proof is Cramer's rule for the dual
-basis coordinates. -/
+/-- Some nonzero integer `d` satisfies `d • L̂ ⊆ L`. The proof takes
+the Gram determinant for a chosen lattice basis as its witness, using
+Cramer's rule for the dual-basis coordinates. -/
 theorem RiemannForm.exists_smul_dualLattice_le (R : RiemannForm L) :
     ∃ d : ℤ, d ≠ 0 ∧ ∀ v ∈ R.dualLattice, d • v ∈ L := by
   classical

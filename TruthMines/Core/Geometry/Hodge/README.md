@@ -26,6 +26,12 @@ period lattice with the pair of periods and exponential membership
 criterion used by the BSD regulator. The previous period-set API is the
 carrier of the native integer submodule.
 
+`ComplexTori/Torsion.lean` proves that multiplication by any positive
+integer `n` on the actual quotient is surjective and identifies its
+native Mathlib kernel, `AddSubgroup.torsionBy (ComplexTorus L) n`, with
+`(ZMod n) ^ ι` via the `1/n`-scaled coordinates of any integral basis.
+Every fiber has `n ^ (2 * finrank ℂ V)` points.
+
 This development states the period theorem for a marked lattice. It does
 not assert the algebraicity of the torus, existence of a polarizing line
 bundle, or any Hodge-cohomology theorem.
@@ -58,15 +64,17 @@ Operators*, Chapter 13, Theorem 13.3.8.
 `L̂ = {v | E(v, L) ⊆ ℤ}` of a Riemann form using Mathlib's
 `BilinForm.dualSubmodule`. It proves nondegeneracy of the form,
 `L ⊆ L̂`, the discrete full lattice structure on `L̂`, biduality,
-the Gram determinant bound `d • L̂ ⊆ L`, and `L̂ = L` for a principal
-marking. The identity on the covering complex vector space induces a
-surjective analytic homomorphism of the actual torus quotients
+some nonzero integer multiplier `d` with `d • L̂ ⊆ L`, and
+`L̂ = L` for a principal marking. The proof chooses a Gram determinant
+as the multiplier. The identity on the covering complex vector space
+induces a surjective analytic map of the actual torus quotients
 `V ⧸ L → V ⧸ L̂` with finite kernel.
 
-This is the lattice-level polarization isogeny, not an identification
-of the target with the Picard variety. See Birkenhake and Lange,
-*Complex Abelian Varieties*, Ch. 2, §4 and Ch. 4, §1 (1st ed.); and Mumford, *Abelian Varieties*,
-II, §6.
+This is the lattice-level polarization isogeny. Neither identification
+with the conjugate-linear-functional dual torus nor with the Picard
+variety is asserted. See Birkenhake and Lange, *Complex Abelian
+Varieties*, Ch. 2, §4 and Ch. 4, §1 (1st ed.), and
+[Snowden's analytic notes](https://public.websites.umich.edu/asnowden/teaching/2013/679/L03.html).
 
 ## The smooth de Rham complex of a compact torus
 
