@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Geometry.Hodge.CovectorWedge
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.Lefschetz
 public import Mathlib.LinearAlgebra.Alternating.DomCoprod
 public import Mathlib.Order.Hom.PowersetCard
@@ -27,38 +28,6 @@ open TorusLefschetzFrame
 open Module
 
 noncomputable section
-
-section Covectors
-variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
-  [IsScalarTower ℝ ℂ E]
-
-/-- The algebraic shuffle product of two continuous alternating covectors. -/
-def wedgeAlt {k l : ℕ} (a : Alt k E) (b : Alt l E) :
-    E [⋀^Fin (k+l)]→ₗ[ℝ] ℂ :=
-  (LinearMap.mul' ℝ ℂ).compAlternatingMap
-    ((a.toAlternatingMap.domCoprod b.toAlternatingMap).domDomCongr finSumFinEquiv)
-
-/-- The ordinary exterior product of covectors, using the Mathlib shuffle product. -/
-def wedgeCovector {k l : ℕ} (a : Alt k E) (b : Alt l E) : Alt (k+l) E :=
-  { (wedgeAlt a b) with
-    cont := by
-      classical
-      change Continuous (fun v => wedgeAlt a b v)
-      simp only [wedgeAlt, LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
-        AlternatingMap.domCoprod_apply, MultilinearMap.sum_apply, map_sum]
-      apply continuous_finset_sum
-      intro q _
-      induction q using Quotient.inductionOn' with
-      | _ σ =>
-        simp only [AlternatingMap.domCoprod.summand_mk'', MultilinearMap.smul_apply,
-          MultilinearMap.domDomCongr_apply, MultilinearMap.domCoprod_apply, map_zsmul_unit,
-          LinearMap.mul'_apply, Function.comp_apply, ContinuousAlternatingMap.coe_toAlternatingMap]
-        refine Continuous.const_smul ?_ _
-        apply Continuous.mul
-        · exact a.cont.comp (continuous_pi fun _ => continuous_apply _)
-        · exact b.cont.comp (continuous_pi fun _ => continuous_apply _) }
-
-end Covectors
 
 section Subsets
 open Set Equiv Function
