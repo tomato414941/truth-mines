@@ -8,7 +8,7 @@ public import Mathlib.Data.Fintype.EquivFin
 /-!
 # Composition of division-free arithmetic circuits
 
-Splicing, pairing, finite products, and output reindexing of the existing shared gate DAGs. The evaluation identities use substitution of formal multivariate polynomials; scalar inputs alone are not a replacement for that semantics.
+Splicing, pairing, finite products, output reindexing, and weighted input combinations for the existing shared gate DAGs. The evaluation identities use substitution of formal multivariate polynomials; scalar inputs alone are not a replacement for that semantics.
 
 Consolidated from the existing tetrahedron tensor circuit implementation.
 -/
@@ -312,5 +312,41 @@ lemma MultiCircuit.size_reindexOut {K V O₁ O₂ : Type*}
 lemma MultiCircuit.eval_reindexOut {K V O₁ O₂ : Type*} [CommRing K]
     (C : MultiCircuit K V O₁) (f : O₂ → O₁) (o₂ : O₂) :
     (C.reindexOut f).eval o₂ = C.eval (f o₂) := rfl
+
+/-! ## Weighted input combinations -/
+
+/-- Linear combination `∑ i : Fin n, C (c i) * X (f i)` using `2 * n` gates. -/
+def linearVarsCircuit {K V : Type*} [Zero K] :
+    (n : ℕ) → (Fin n → K) → (Fin n → V) → ArithmeticCircuit K V
+  | 0, _, _ => ⟨0, .nil, .inr (.inl 0)⟩
+  | n + 1, c, f =>
+      let prev := linearVarsCircuit n (fun j => c j.castSucc) (fun j => f j.castSucc)
+      let d₁ := CircuitDag.snoc prev.dag .mul
+        (.inr (.inl (c (Fin.last n)))) (.inl (f (Fin.last n)))
+      let d₂ := CircuitDag.snoc d₁ .add
+        (WireRef.weaken prev.output) (.inr (.inr (Fin.last prev.size)))
+      ⟨prev.size + 2, d₂, .inr (.inr (Fin.last (prev.size + 1)))⟩
+
+@[simp]
+lemma size_linearVarsCircuit {K V : Type*} [Zero K] :
+    (n : ℕ) → (c : Fin n → K) → (f : Fin n → V) →
+      (linearVarsCircuit n c f).size = 2 * n
+  | 0, _, _ => rfl
+  | n + 1, c, f => by
+      change (linearVarsCircuit n (fun j => c j.castSucc) (fun j => f j.castSucc)).size + 2 =
+        2 * (n + 1)
+      rw [size_linearVarsCircuit n]
+      omega
+
+@[simp]
+lemma eval_linearVarsCircuit {K V : Type*} [CommRing K] :
+    (n : ℕ) → (c : Fin n → K) → (f : Fin n → V) →
+      (linearVarsCircuit n c f).eval =
+        ∑ i : Fin n, MvPolynomial.C (c i) * MvPolynomial.X (f i)
+  | 0, _, _ => by simp [linearVarsCircuit, ArithmeticCircuit.eval]
+  | n + 1, c, f => by
+      have ih := eval_linearVarsCircuit n (fun j => c j.castSucc) (fun j => f j.castSucc)
+      dsimp [ArithmeticCircuit.eval] at ih
+      simp [linearVarsCircuit, ArithmeticCircuit.eval, GateOp.applyPoly, ih, Fin.sum_univ_castSucc]
 
 end TruthMines.Core.Complexity.DivisionFree

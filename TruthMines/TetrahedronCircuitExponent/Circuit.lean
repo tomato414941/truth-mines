@@ -81,40 +81,6 @@ lemma eval_sumCircuit (K I : Type*) [CommRing K] [Fintype I] :
   rw [eval_sumVarsCircuit]
   exact Fintype.sum_equiv (Fintype.equivFin I).symm _ _ (fun _ => rfl)
 
-/-- Linear combination `∑ i : Fin n, C (c i) * X (f i)` using `2 * n` gates. -/
-def linearVarsCircuit {K V : Type*} [Zero K] :
-    (n : ℕ) → (Fin n → K) → (Fin n → V) → ArithmeticCircuit K V
-  | 0, _, _ => ⟨0, .nil, .inr (.inl 0)⟩
-  | n + 1, c, f =>
-      let prev := linearVarsCircuit n (fun j => c j.castSucc) (fun j => f j.castSucc)
-      let d₁ := CircuitDag.snoc prev.dag .mul
-        (.inr (.inl (c (Fin.last n)))) (.inl (f (Fin.last n)))
-      let d₂ := CircuitDag.snoc d₁ .add
-        (WireRef.weaken prev.output) (.inr (.inr (Fin.last prev.size)))
-      ⟨prev.size + 2, d₂, .inr (.inr (Fin.last (prev.size + 1)))⟩
-
-@[simp]
-lemma size_linearVarsCircuit {K V : Type*} [Zero K] :
-    (n : ℕ) → (c : Fin n → K) → (f : Fin n → V) →
-      (linearVarsCircuit n c f).size = 2 * n
-  | 0, _, _ => rfl
-  | n + 1, c, f => by
-      change (linearVarsCircuit n (fun j => c j.castSucc) (fun j => f j.castSucc)).size + 2 =
-        2 * (n + 1)
-      rw [size_linearVarsCircuit n]
-      omega
-
-@[simp]
-lemma eval_linearVarsCircuit {K V : Type*} [CommRing K] :
-    (n : ℕ) → (c : Fin n → K) → (f : Fin n → V) →
-      (linearVarsCircuit n c f).eval =
-        ∑ i : Fin n, MvPolynomial.C (c i) * MvPolynomial.X (f i)
-  | 0, _, _ => by simp [linearVarsCircuit, ArithmeticCircuit.eval]
-  | n + 1, c, f => by
-      have ih := eval_linearVarsCircuit n (fun j => c j.castSucc) (fun j => f j.castSucc)
-      dsimp [ArithmeticCircuit.eval] at ih
-      simp [linearVarsCircuit, ArithmeticCircuit.eval, GateOp.applyPoly, ih, Fin.sum_univ_castSucc]
-
 /-- Single linear form `∑ u : U, C (c u) * X u` using `2 * Fintype.card U` gates. -/
 noncomputable def linearFormCircuit {K U : Type*} [CommRing K] [Fintype U]
     (c : U → K) : ArithmeticCircuit K U :=
