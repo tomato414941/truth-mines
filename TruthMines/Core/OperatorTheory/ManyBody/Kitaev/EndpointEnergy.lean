@@ -35,6 +35,12 @@ theorem vectorNormSq_eq_norm (ψ : ι → ℂ) :
 theorem vectorNormSq_nonneg (ψ : ι → ℂ) : 0 ≤ vectorNormSq ψ :=
   sum_nonneg fun _ _ => sq_nonneg _
 
+/-- The two orientations of a displacement have the same squared norm. -/
+theorem vectorNormSq_sub_rev (v w : ι → ℂ) :
+    vectorNormSq (v - w) = vectorNormSq (w - v) :=
+  sum_congr rfl fun _ _ => by
+    rw [Pi.sub_apply, Pi.sub_apply, norm_sub_rev]
+
 theorem vectorNormSq_eq_zero (ψ : ι → ℂ) : vectorNormSq ψ = 0 ↔ ψ = 0 := by
   rw [vectorNormSq_eq_norm, sq_eq_zero_iff, norm_eq_zero]
   exact ⟨fun h => (WithLp.toLp_injective 2) (by simpa using h),

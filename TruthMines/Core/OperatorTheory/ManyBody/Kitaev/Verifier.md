@@ -12,12 +12,10 @@ test is the diagonal projector onto the final physical clock bit being one
 and the data output bit being zero. This definition includes illegal clock
 words; they are not removed by a hypothesis.
 
-## Lean status
+## Lean statements
 
-[Verifier.lean](Verifier.lean) defines the physical matrix and proves that
-each term is positive semidefinite and acts on at most five native qubits.
-The declaration ‘VerifierCorrectness’ is the exact target proposition, not
-yet a theorem. It asserts:
+Import [Verifier.lean](Verifier.lean). The native
+`finite_physical_verifier_hamiltonian_correctness` theorem establishes:
 
 * For a normalized allowed witness, its normalized history has energy
   exactly its rejection probability divided by the number of legal clock
@@ -26,12 +24,20 @@ yet a theorem. It asserts:
   norm, with 0 ≤ b < 1, every vector on the full binary clock and data
   registers has energy at least (1−b)/(25(T+1)²) times its squared norm.
 
-## Proof strategy
+`verifierTerm_posSemidef` and `verifierTerm_local` prove that every summand is
+positive semidefinite and supported on at most five physical qubits.
+`readoutPenalty_local` gives the two-site support for the final test.
+The native Hermitian eigenvalue corollaries give an eigenvalue below or
+equal to the completeness threshold for any supplied allowed witness, and
+bound every eigenvalue below by the soundness threshold in the rejecting
+case.
+
+## Proof
 
 The legal slices of the normalized history are the propagated input divided
 by √(T+1); illegal slices are zero. Consecutive slices cancel each physical
-propagation term. The clock and input penalties vanish, and the output test
-reads only legal time T. This gives the exact completeness formula.
+propagation term. The clock and input penalties vanish. The output test reads only legal
+time T on the history because every illegal amplitude is zero. This gives the exact completeness formula.
 
 For soundness, let E be the energy of an arbitrary full-space vector, and
 write F(t) for its legal-time slices transported back by the prefix circuit.
@@ -52,7 +58,7 @@ add the illegal mass; 25(T+1)²E bounds the weighted full-space mass.
 [Kitaev, Shen and Vyalyi, Classical and Quantum Computation](https://doi.org/10.1090/gsm/047),
 chapter 14, and [Kempe–Regev](https://arxiv.org/abs/quant-ph/0302079) describe
 the verifier-to-Hamiltonian construction. [Bausch–Crosson, Quantum 2:94
-(2018)](https://doi.org/10.22331/q-2018-09-19-94), Theorem 7 and Appendix A.2,
+(2018)](https://doi.org/10.22331/q-2018-09-19-94), Theorem 7 and §5.2.2,
 give quadratic UNSAT-penalty scaling for the uniform path as well. The
 constant above is deliberately nonoptimal and uses this project's
 half-weight propagation normalization. No new asymptotic bound or full
@@ -60,7 +66,11 @@ formal QMA-completeness theorem is claimed.
 
 [Cslib Frontier's KitaevSpectral](https://www.cslib.io/cslib-frontier/CslibFrontier/Foundations/Quantum/KitaevSpectral.html)
 already formalizes the Geometrical Lemma, an abstract legal-clock Poincaré
-estimate, and endpoint-projection soundness. The present target connects the
+estimate, and a lower bound of (1−√b)/(2(T+1)³) for endpoint projections.
+Its [verifier API](https://www.cslib.io/cslib-frontier/CslibFrontier/Computability/Circuit/Quantum/Verifier.html)
+defines uniform circuit families and acceptance probabilities, while its
+[LocalHamiltonian](https://www.cslib.io/cslib-frontier/CslibFrontier/Foundations/Quantum/LocalHamiltonian.html)
+module concerns check Hamiltonians and the toric code. The present theorem connects the
 soundness promise to actual initialized and measured qubits of this
 repository's existing physical circuit, produces a quadratic energy bound
 on the full register, and includes the exact history-state energy. It
