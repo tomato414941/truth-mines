@@ -301,9 +301,11 @@ geodesic-ball `SU(2)` Haar volume bounds (asymptotically sharp as `r → 0`)
 `(16 / (3 π)) √(1 - r²) r³ ≤ (sunHaar 2).real {Ξ | 1 - Re Tr Ξ / 2 ≤ 2 r²} ≤ (16 / (3 π)) r³`
 for `0 ≤ r ≤ 1`. Combining the lower bound with maximal-tree gauge fixing from
 [`TreeGaugeFixing.lean`](TreeGaugeFixing.lean) (`3 |Λ| + 1` independent chord
-links) and telescoping matrix Frobenius norms across the four-link plaquette
-holonomies yields an explicit positive lower bound on `partitionFunction 2 L β`
-and discharges `(partitionFunction 2 L β)⁻¹` in the multi-slab chessboard
+links) and four-link unitary Frobenius telescoping from
+[`Unitary.lean`](../../LinearAlgebra/Unitary.lean) yields an explicit
+nonnegative lower bound on `partitionFunction 2 L β` for `0 ≤ β` and
+`0 ≤ r ≤ 1` (strictly positive for `0 < r < 1`), discharging
+`(partitionFunction 2 L β)⁻¹` for `0 < r < 1` in the multi-slab chessboard
 Peierls tail bound of [`WilsonChessboard.lean`](WilsonChessboard.lean). These
 are finite-volume `SU(2)` measure, partition-function, and large-field estimates
 rather than multiscale renormalization or continuum-limit bounds.

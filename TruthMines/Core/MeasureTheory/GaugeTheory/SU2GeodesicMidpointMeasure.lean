@@ -344,13 +344,6 @@ private theorem su2RadialProj_su2LeftIsometry (g : SUN 2)
     (g.1 * quatMat ((‖q‖⁻¹ • q).ofLp)) i j
   rw [quatMat_qmul_swap, show quatMat (quatVecOfSU2 g).ofLp = g.1 from quatMat_quatOfMat_su2 g]
 
-private theorem volume_unitBall_fin_four :
-    volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 4)) 1) =
-      ENNReal.ofReal (Real.pi ^ 2 / 2) := by
-  have h := InnerProductSpace.volume_ball_of_dim_even (E := EuclideanSpace ℝ (Fin 4))
-    (k := 2) (by simp) 0 1
-  simpa [Nat.factorial] using h
-
 private theorem sunHaar_two_eq_map_ball4 :
     sunHaar 2 =
       (ENNReal.ofReal (2 / Real.pi ^ 2) •
@@ -360,7 +353,9 @@ private theorem sunHaar_two_eq_map_ball4 :
   let μ4 : Measure (SUN 2) := ν.map su2RadialProj
   have hν_univ : ν Set.univ = 1 := by
     change ENNReal.ofReal (2 / Real.pi ^ 2) * (volume.restrict B4) Set.univ = 1
-    rw [Measure.restrict_apply_univ, volume_unitBall_fin_four,
+    rw [Measure.restrict_apply_univ,
+      ← Measure.addHaar_closedBall_eq_addHaar_ball,
+      TruthMines.QuaternionRotation.volume_closedBall_four_one 0,
       ← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 2 / Real.pi ^ 2)]
     have hpi : Real.pi ^ 2 ≠ 0 := pow_ne_zero 2 Real.pi_ne_zero
     have h1 : (2 / Real.pi ^ 2) * (Real.pi ^ 2 / 2) = 1 := by field_simp [hpi]
@@ -806,17 +801,22 @@ private theorem lintegral_Ioo_eight_mul_cube :
   rw [hftc]
   norm_num
 
+/-- Weighted Lebesgue probability measure `(4 / π²) √(1 - ‖u‖²) du` on the open Euclidean unit
+3-ball `Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1`, whose pushforward under
+`u ↦ (su2OfUnitBall u) ^ 2` equals `sunHaar 2`. -/
+noncomputable def su2UnitBallMeasure : Measure (EuclideanSpace ℝ (Fin 3)) :=
+  (volume.restrict (Metric.ball 0 1)).withDensity
+    (fun u => ENNReal.ofReal ((4 / Real.pi ^ 2) * Real.sqrt (1 - ‖u‖ ^ 2)))
+
 /-- **Exact Euclidean Unit-3-Ball Pushforward Characterization of `sunHaar 2`**
 (Weyl, *The Classical Groups*, Ch. VII; Simon, *Representations of Finite and Compact Groups*,
 §IX.1):
 Normalized Haar measure `sunHaar 2` on `SU(2)` equals the pushforward under
-`u ↦ (su2OfUnitBall u) ^ 2` of `(4 / π²) √(1 - ‖u‖²) du` on the open Euclidean unit 3-ball
-`Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1`. -/
+`u ↦ (su2OfUnitBall u) ^ 2` of `su2UnitBallMeasure` (`(4 / π²) √(1 - ‖u‖²) du` on
+`Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1`). -/
 theorem sunHaar_two_eq_map_sq_su2OfUnitBall :
-    sunHaar 2 =
-      ((volume.restrict (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1)).withDensity
-        (fun u => ENNReal.ofReal ((4 / Real.pi ^ 2) * Real.sqrt (1 - ‖u‖ ^ 2)))).map
-        (fun u => (su2OfUnitBall u) ^ 2) := by
+    sunHaar 2 = su2UnitBallMeasure.map (fun u => (su2OfUnitBall u) ^ 2) := by
+  dsimp only [su2UnitBallMeasure]
   have hsq_meas : Measurable (fun u : EuclideanSpace ℝ (Fin 3) => (su2OfUnitBall u) ^ 2) :=
     measurable_su2OfUnitBall.pow_const 2
   have hdens_meas : Measurable (fun u : EuclideanSpace ℝ (Fin 3) =>
@@ -1052,14 +1052,14 @@ theorem integral_sunHaar_two_eq_unitBall_integral
   have hsq_meas : Measurable (fun u : EuclideanSpace ℝ (Fin 3) => (su2OfUnitBall u) ^ 2) :=
     measurable_su2OfUnitBall.pow_const 2
   have hFm : AEStronglyMeasurable F
-      (((volume.restrict B3).withDensity (fun u => ENNReal.ofReal (ρ u))).map
-        (fun u => (su2OfUnitBall u) ^ 2)) := by
+      (su2UnitBallMeasure.map (fun u => (su2OfUnitBall u) ^ 2)) := by
     rwa [← sunHaar_two_eq_map_sq_su2OfUnitBall]
   have hρ_enn_meas : Measurable (fun u => ENNReal.ofReal (ρ u)) :=
     ENNReal.measurable_ofReal.comp hρ_meas
   rw [sunHaar_two_eq_map_sq_su2OfUnitBall,
-    integral_map hsq_meas.aemeasurable hFm,
-    integral_withDensity_eq_integral_toReal_smul hρ_enn_meas
+    integral_map hsq_meas.aemeasurable hFm]
+  dsimp only [su2UnitBallMeasure]
+  rw [integral_withDensity_eq_integral_toReal_smul hρ_enn_meas
       (ae_of_all _ fun u => ENNReal.ofReal_lt_top)]
   have hcongr : ∀ u : EuclideanSpace ℝ (Fin 3),
       (ENNReal.ofReal (ρ u)).toReal • F ((su2OfUnitBall u) ^ 2) =
@@ -1067,14 +1067,6 @@ theorem integral_sunHaar_two_eq_unitBall_integral
     intro u
     rw [ENNReal.toReal_ofReal (hρ_nn u), smul_smul]
   simp_rw [hcongr, integral_smul]
-  rfl
-
-/-- Weighted Lebesgue probability measure `(4 / π²) √(1 - ‖u‖²) du` on the open Euclidean unit
-3-ball `Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1`, whose pushforward under
-`u ↦ (su2OfUnitBall u) ^ 2` equals `sunHaar 2`. -/
-noncomputable def su2UnitBallMeasure : Measure (EuclideanSpace ℝ (Fin 3)) :=
-  (volume.restrict (Metric.ball 0 1)).withDensity
-    (fun u => ENNReal.ofReal ((4 / Real.pi ^ 2) * Real.sqrt (1 - ‖u‖ ^ 2)))
 
 instance instIsProbabilityMeasureSu2UnitBallMeasure :
     IsProbabilityMeasure su2UnitBallMeasure := by
@@ -1268,8 +1260,9 @@ theorem sunHaar_two_defectBall_bounds {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤
       linarith
   have hhaar_eq : (sunHaar 2) S = ∫⁻ u in (B3 ∩ Metric.closedBall 0 r), ρ u ∂volume := by
     rw [sunHaar_two_eq_map_sq_su2OfUnitBall,
-      Measure.map_apply hsq_meas hS_meas,
-      withDensity_apply _ (hsq_meas hS_meas),
+      Measure.map_apply hsq_meas hS_meas]
+    dsimp only [su2UnitBallMeasure]
+    rw [withDensity_apply _ (hsq_meas hS_meas),
       Measure.restrict_restrict (hsq_meas hS_meas),
       Set.inter_comm, hpre_eq]
   have hE_meas : MeasurableSet (B3 ∩ Metric.closedBall 0 r) :=
@@ -1344,106 +1337,6 @@ theorem sunHaar_two_defectBall_bounds {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤
     rwa [ENNReal.toReal_ofReal (by positivity)] at htr
 
 /-! ## Section 3: Maximal-Tree Gauge-Fixed `SU(2)` Partition-Function Lower Bound and Self-Contained Multi-Slab Chessboard Peierls Tail Bound -/
-
-private theorem hsNormSq_sub_one_sun_two (U : SUN 2) :
-    TruthMines.Core.hsNormSq (U.1 - 1) = 4 * (1 - (U.1.trace.re) / 2) := by
-  have hU : U.1 ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
-    (Matrix.mem_specialUnitaryGroup_iff.mp U.2).1
-  have hUU : U.1ᴴ * U.1 = 1 := Matrix.mem_unitaryGroup_iff'.mp hU
-  have hC := (TruthMines.Core.hsInner_self_eq_hsNormSq (U.1 - 1)).symm
-  unfold TruthMines.Core.hsInner at hC
-  have hprod : (U.1 - 1)ᴴ * (U.1 - 1) = (1 : Matrix (Fin 2) (Fin 2) ℂ) - U.1 - U.1ᴴ + 1 := by
-    rw [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, sub_mul, mul_sub, mul_sub,
-      hUU, mul_one, one_mul, one_mul]
-    abel
-  rw [hprod, Matrix.trace_add, Matrix.trace_sub, Matrix.trace_sub,
-    Matrix.trace_conjTranspose] at hC
-  have hre := congrArg Complex.re hC
-  have htr1 : ((1 : Matrix (Fin 2) (Fin 2) ℂ).trace).re = 2 := by
-    simp
-  simp only [Complex.ofReal_re, Complex.add_re, Complex.sub_re, Complex.star_def,
-    Complex.conj_re, htr1] at hre
-  linarith
-
-private theorem hsNormSq_neg {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
-    TruthMines.Core.hsNormSq (-A) = TruthMines.Core.hsNormSq A := by
-  have h : (-A) = (-1 : ℂ) • A := by simp
-  rw [h, TruthMines.Core.hsNormSq_smul]
-  simp
-
-private theorem hsNormSq_inv_sub_one {N : ℕ} (g : SUN N) :
-    TruthMines.Core.hsNormSq ((g⁻¹).1 - 1) = TruthMines.Core.hsNormSq (g.1 - 1) := by
-  have hinv_U : (g⁻¹).1 ∈ Matrix.unitaryGroup (Fin N) ℂ :=
-    (Matrix.mem_specialUnitaryGroup_iff.mp (g⁻¹).2).1
-  have hmul : (g⁻¹).1 * g.1 = 1 := by
-    change (g⁻¹ * g).1 = (1 : SUN N).1
-    rw [inv_mul_cancel]
-  have hrel : (g⁻¹).1 - 1 = -((g⁻¹).1 * (g.1 - 1)) := by
-    rw [mul_sub, hmul, mul_one, neg_sub]
-  rw [hrel, hsNormSq_neg, TruthMines.Core.hsNormSq_mul_left_unitary hinv_U]
-
-private theorem hsNormSq_add_four_le {N : ℕ}
-    (A₁ A₂ A₃ A₄ : Matrix (Fin N) (Fin N) ℂ) :
-    TruthMines.Core.hsNormSq (A₁ + A₂ + A₃ + A₄) ≤
-      4 * (TruthMines.Core.hsNormSq A₁ + TruthMines.Core.hsNormSq A₂ +
-        TruthMines.Core.hsNormSq A₃ + TruthMines.Core.hsNormSq A₄) := by
-  unfold TruthMines.Core.hsNormSq
-  simp only [← Finset.sum_add_distrib, Finset.mul_sum]
-  refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
-  simp only [Matrix.add_apply]
-  have htri : ‖A₁ i j + A₂ i j + A₃ i j + A₄ i j‖ ≤
-      ‖A₁ i j‖ + ‖A₂ i j‖ + ‖A₃ i j‖ + ‖A₄ i j‖ :=
-    calc
-      ‖A₁ i j + A₂ i j + A₃ i j + A₄ i j‖ ≤
-          ‖A₁ i j + A₂ i j + A₃ i j‖ + ‖A₄ i j‖ := norm_add_le _ _
-      _ ≤ (‖A₁ i j + A₂ i j‖ + ‖A₃ i j‖) + ‖A₄ i j‖ :=
-          add_le_add (norm_add_le _ _) le_rfl
-      _ ≤ ‖A₁ i j‖ + ‖A₂ i j‖ + ‖A₃ i j‖ + ‖A₄ i j‖ :=
-          add_le_add (add_le_add (norm_add_le _ _) le_rfl) le_rfl
-  have hnn : 0 ≤ ‖A₁ i j + A₂ i j + A₃ i j + A₄ i j‖ := norm_nonneg _
-  nlinarith [sq_nonneg (‖A₁ i j‖ - ‖A₂ i j‖), sq_nonneg (‖A₁ i j‖ - ‖A₃ i j‖),
-    sq_nonneg (‖A₁ i j‖ - ‖A₄ i j‖), sq_nonneg (‖A₂ i j‖ - ‖A₃ i j‖),
-    sq_nonneg (‖A₂ i j‖ - ‖A₄ i j‖), sq_nonneg (‖A₃ i j‖ - ‖A₄ i j‖)]
-
-private theorem su2_plaquetteDefect_le_four_mul_sum_links {L : Fin 4 → ℕ}
-    (U : GaugeConfig 2 L) (p : Plaquette4D L) :
-    1 - ((plaquetteHolonomy U p).1.trace.re) / 2 ≤
-      4 * ((1 - ((U (p.1.1, p.1.2.1)).1.trace.re) / 2) +
-        (1 - ((U (shiftSite p.1.1 p.1.2.1, p.1.2.2)).1.trace.re) / 2) +
-        (1 - ((U (shiftSite p.1.1 p.1.2.2, p.1.2.1)).1.trace.re) / 2) +
-        (1 - ((U (p.1.1, p.1.2.2)).1.trace.re) / 2)) := by
-  let g₁ := U (p.1.1, p.1.2.1)
-  let g₂ := U (shiftSite p.1.1 p.1.2.1, p.1.2.2)
-  let g₃ := U (shiftSite p.1.1 p.1.2.2, p.1.2.1)
-  let g₄ := U (p.1.1, p.1.2.2)
-  have htel : (plaquetteHolonomy U p).1 - 1 =
-      (g₁.1 - 1) + g₁.1 * (g₂.1 - 1) + (g₁ * g₂).1 * ((g₃⁻¹).1 - 1) +
-        (g₁ * g₂ * g₃⁻¹).1 * ((g₄⁻¹).1 - 1) := by
-    change g₁.1 * g₂.1 * (g₃⁻¹).1 * (g₄⁻¹).1 - 1 =
-      (g₁.1 - 1) + g₁.1 * (g₂.1 - 1) + (g₁.1 * g₂.1) * ((g₃⁻¹).1 - 1) +
-        (g₁.1 * g₂.1 * (g₃⁻¹).1) * ((g₄⁻¹).1 - 1)
-    simp only [mul_sub, mul_one]
-    abel
-  have hU₁ : g₁.1 ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
-    (Matrix.mem_specialUnitaryGroup_iff.mp g₁.2).1
-  have hU₁₂ : (g₁ * g₂).1 ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
-    (Matrix.mem_specialUnitaryGroup_iff.mp (g₁ * g₂).2).1
-  have hU₁₂₃ : (g₁ * g₂ * g₃⁻¹).1 ∈ Matrix.unitaryGroup (Fin 2) ℂ :=
-    (Matrix.mem_specialUnitaryGroup_iff.mp (g₁ * g₂ * g₃⁻¹).2).1
-  have h4 := hsNormSq_add_four_le (g₁.1 - 1) (g₁.1 * (g₂.1 - 1))
-    ((g₁ * g₂).1 * ((g₃⁻¹).1 - 1)) ((g₁ * g₂ * g₃⁻¹).1 * ((g₄⁻¹).1 - 1))
-  rw [← htel,
-    TruthMines.Core.hsNormSq_mul_left_unitary hU₁,
-    TruthMines.Core.hsNormSq_mul_left_unitary hU₁₂,
-    TruthMines.Core.hsNormSq_mul_left_unitary hU₁₂₃,
-    hsNormSq_inv_sub_one g₃, hsNormSq_inv_sub_one g₄,
-    hsNormSq_sub_one_sun_two (plaquetteHolonomy U p),
-    hsNormSq_sub_one_sun_two g₁, hsNormSq_sub_one_sun_two g₂,
-    hsNormSq_sub_one_sun_two g₃, hsNormSq_sub_one_sun_two g₄] at h4
-  change 4 * (1 - ((plaquetteHolonomy U p).1.trace.re) / 2) ≤
-    4 * (4 * (1 - (g₁.1.trace.re) / 2) + 4 * (1 - (g₂.1.trace.re) / 2) +
-      4 * (1 - (g₃.1.trace.re) / 2) + 4 * (1 - (g₄.1.trace.re) / 2)) at h4
-  linarith
 
 private theorem card_plaquette4D (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
     Fintype.card (Plaquette4D L) = 6 * Fintype.card (Site4D L) := by
@@ -1520,14 +1413,32 @@ theorem su2_partitionFunction_ge_of_defectBall
           nlinarith
         · rw [forestChordEmbed_notMem T uC he]
           exact huC ⟨e, he⟩ (Set.mem_univ _)
+      have hlink_hs : ∀ e : Link4D L,
+          TruthMines.Core.hsNormSq (((forestChordEmbed T uC e : SUN 2) :
+            Matrix (Fin 2) (Fin 2) ℂ) - 1) ≤ 8 * r ^ 2 := by
+        intro e
+        have hdef_e := hlink_le e
+        have hunit_e := TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
+          (Matrix.mem_specialUnitaryGroup_iff.mp (forestChordEmbed T uC e).2).1
+        rw [hunit_e]
+        push_cast
+        linarith
       have hplaq_le : ∀ p : Plaquette4D L,
           1 - (((plaquetteHolonomy (forestChordEmbed T uC) p).1.trace.re) / 2) ≤ 32 * r ^ 2 := by
         intro p
-        have h4 := su2_plaquetteDefect_le_four_mul_sum_links (forestChordEmbed T uC) p
-        have h1 := hlink_le (p.1.1, p.1.2.1)
-        have h2 := hlink_le (shiftSite p.1.1 p.1.2.1, p.1.2.2)
-        have h3 := hlink_le (shiftSite p.1.1 p.1.2.2, p.1.2.1)
-        have h4' := hlink_le (p.1.1, p.1.2.2)
+        have h4 := TruthMines.Core.hsNormSq_fourLink_holonomy_sub_one_le
+          (hlink_hs (p.1.1, p.1.2.1))
+          (hlink_hs (shiftSite p.1.1 p.1.2.1, p.1.2.2))
+          (hlink_hs (shiftSite p.1.1 p.1.2.2, p.1.2.1))
+          (hlink_hs (p.1.1, p.1.2.2))
+        have hhol : TruthMines.Core.hsNormSq
+            (((plaquetteHolonomy (forestChordEmbed T uC) p : SUN 2) :
+              Matrix (Fin 2) (Fin 2) ℂ) - 1) ≤ 16 * (8 * r ^ 2) := by
+          simpa only [plaquetteHolonomy] using h4
+        rw [TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect
+          (Matrix.mem_specialUnitaryGroup_iff.mp
+            (plaquetteHolonomy (forestChordEmbed T uC) p).2).1] at hhol
+        push_cast at hhol
         linarith
       have hsum_le : (∑ p : Plaquette4D L,
           (1 - (((plaquetteHolonomy (forestChordEmbed T uC) p).1.trace.re) / (2 : ℝ)))) ≤
