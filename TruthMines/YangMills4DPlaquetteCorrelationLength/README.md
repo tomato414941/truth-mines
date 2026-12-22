@@ -11,6 +11,11 @@ sufficiently large $\beta$, after subtracting $\lim_{n\to\infty} C_\mu(n)$,
 the strictly positive remainder has an exponential decay rate bounded above
 by $O_N(\beta^{-1/360}(\log\beta)^{2/15})$ in lattice units.
 
+In contrast, `SU(2)` in a box with two short directions of fixed lattice size and one unit of 't Hooft
+flux through them has a transfer-matrix gap that is bounded below for all large $\beta$, uniformly in
+the length `b` of the other spatial direction, on the states without electric flux along `b`: see
+[TwoAxis](TwoAxis/README.md).
+
 For `N ≥ 2`, inverse coupling `β > 0` in the normalized action
 $$S_W(\beta, U) = \beta \sum_{p} \Bigl(1 - \frac{1}{N}\operatorname{Re}\operatorname{Tr} U_p\Bigr)$$
 (so $\beta = N \beta_{\mathrm{Ch}}$ for $SU(N)$ relative to Chatterjee's unnormalized trace action, specializing to $\beta = 2 \beta_{\mathrm{Ch}}$ for $SU(2)$), and any
