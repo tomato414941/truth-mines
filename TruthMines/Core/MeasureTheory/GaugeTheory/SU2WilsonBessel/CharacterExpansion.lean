@@ -455,23 +455,59 @@ private theorem normalizedKernelClass_eval_eq_tsum {β : ℝ} (hβ : 0 ≤ β) (
   change normalizedKernelClass β (halfTraceClass U) - s (halfTraceClass U) = 0 at hR
   exact (sub_eq_zero.mp hR).trans heval
 
-/-- Absolute convergence and exact reconstruction of the normalized SU(2)
-Wilson plaquette kernel from the canonical Haar/Weyl coefficients. -/
+
+/-- The normalized Wilson kernel as a continuous function on the actual group. -/
+def wilsonNormalizedKernelContinuous (β : ℝ) : C(SUN 2, ℝ) := by
+  refine ⟨fun U => (wilsonCharacterCoeff 0 β)⁻¹ * wilsonPlaquetteKernel β U,
+    continuous_const.mul ?_⟩
+  unfold wilsonPlaquetteKernel
+  exact Real.continuous_exp.comp (continuous_const.mul (continuous_const.sub continuous_halfTrace))
+
+/-- One continuous term of the relative character expansion on actual SU(2). -/
+def wilsonNormalizedCharacterTermContinuous (β : ℝ) (m : ℕ) : C(SUN 2, ℝ) := by
+  refine ⟨fun U => (((m+1 : ℕ) : ℝ) * wilsonNormalizedCoeff m β) * spinCharacter m U,
+    continuous_const.mul ?_⟩
+  unfold spinCharacter
+  exact (Polynomial.Chebyshev.U ℝ (m : ℤ)).continuous.comp continuous_halfTrace
+
+/-- Uniform convergence on the actual compact group. In particular, any
+continuous linear functional of the kernel can be applied term by term. -/
+theorem hasSum_wilsonNormalizedCharacterExpansion_uniform {β : ℝ} (hβ : 0 ≤ β) :
+    HasSum (wilsonNormalizedCharacterTermContinuous β) (wilsonNormalizedKernelContinuous β) := by
+  have hs : Summable (wilsonNormalizedCharacterTermContinuous β) := by
+    refine Summable.of_norm_bounded (summable_wilsonSpinMajorant hβ) (fun m => ?_)
+    apply (ContinuousMap.norm_le _ (wilsonSpinMajorant_nonneg hβ m)).mpr
+    intro U
+    change ‖normalizedTermClass β m (halfTraceClass U)‖ ≤ _
+    exact (ContinuousMap.norm_coe_le_norm (normalizedTermClass β m) (halfTraceClass U)).trans
+      (norm_normalizedTermClass_le hβ m)
+  have he : wilsonNormalizedKernelContinuous β = ∑' m, wilsonNormalizedCharacterTermContinuous β m := by
+    ext U
+    let ev : C(SUN 2, ℝ) →L[ℝ] ℝ := ContinuousMap.evalCLM (R := ℝ) U
+    change normalizedKernelClass β (halfTraceClass U) = ev (∑' m, wilsonNormalizedCharacterTermContinuous β m)
+    rw [ContinuousLinearMap.map_tsum _ hs]
+    exact normalizedKernelClass_eval_eq_tsum hβ U
+  rw [he]
+  exact hs.hasSum
+
+/-- Pointwise reconstruction of the normalized SU(2) Wilson plaquette kernel
+from the canonical Haar/Weyl coefficients. -/
 theorem hasSum_wilsonNormalizedCharacterExpansion {β : ℝ} (hβ : 0 ≤ β) (U : SUN 2) :
     HasSum (fun m : ℕ => ((m+1 : ℕ) : ℝ) *
       wilsonNormalizedCoeff m β * spinCharacter m U)
         (wilsonPlaquetteKernel β U / wilsonCharacterCoeff 0 β) := by
-  have hs := (ContinuousMap.evalCLM (R := ℝ) (halfTraceClass U)).summable
-    (summable_normalizedTermClass hβ)
+  let ev : C(SUN 2, ℝ) →L[ℝ] ℝ := ContinuousMap.evalCLM (R := ℝ) U
+  have hu := hasSum_wilsonNormalizedCharacterExpansion_uniform hβ
+  have hs : Summable (fun m : ℕ => ev (wilsonNormalizedCharacterTermContinuous β m)) :=
+    ev.summable hu.summable
+  have he : (∑' m, ev (wilsonNormalizedCharacterTermContinuous β m)) = ev (wilsonNormalizedKernelContinuous β) := by
+    rw [← ContinuousLinearMap.map_tsum _ hu.summable, hu.tsum_eq]
   have h := hs.hasSum
-  change HasSum (fun m => normalizedTermClass β m (halfTraceClass U))
-    (∑' m, normalizedTermClass β m (halfTraceClass U)) at h
-  rw [← normalizedKernelClass_eval_eq_tsum hβ U] at h
-  simpa [normalizedTermClass, normalizedKernelClass, spinClass, spinPoly, kernelClass,
+  rw [he] at h
+  simpa [ev, wilsonNormalizedCharacterTermContinuous, wilsonNormalizedKernelContinuous,
+    normalizedTermClass, normalizedKernelClass, spinClass, spinPoly, kernelClass,
     wilsonPlaquetteKernel, spinCharacter, halfTraceClass, div_eq_mul_inv, mul_comm, mul_left_comm,
     mul_assoc] using h
-
-
 
 /-- Uniform spin truncation of the actual normalized Wilson plaquette factor.
 The bound is finite for all couplings; take `N ≥ 7` uniformly on `[0,4]`. -/

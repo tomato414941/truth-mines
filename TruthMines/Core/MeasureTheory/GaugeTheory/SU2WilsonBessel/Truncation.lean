@@ -135,4 +135,20 @@ theorem wilsonRationalCharacterTruncation_twoPointFour (U : SUN 2) :
   simpa using h.trans hR
 
 
+/-- The same approximation works for a coupling only known within
+`[2.399,2.401]`. The larger budget includes actual coupling uncertainty. -/
+theorem wilsonRationalCharacterTruncation_uncertainCoupling {β : ℝ}
+    (hβ : β ∈ Icc (2399/1000 : ℝ) (2401/1000 : ℝ)) (U : SUN 2) :
+    |wilsonPlaquetteKernel β U / wilsonCharacterCoeff 0 β -
+      wilsonRationalCharacterTruncation (2399/1000) (2401/1000) 10 12 U| ≤ (3/1000 : ℝ) := by
+  have h := wilsonRationalCharacterTruncation_error (x := (2399/1000 : ℚ)) (y := (2401/1000 : ℚ))
+    (by norm_num) (β := β) (by simpa using hβ) 10 12 (by norm_num) U
+  have hq : wilsonRationalCharacterError (2399/1000) (2401/1000) 10 12 ≤ (3/1000 : ℚ) := by
+    decide +kernel
+  have hCast : (wilsonRationalCharacterError (2399/1000) (2401/1000) 10 12 : ℝ) ≤
+      ((3/1000 : ℚ) : ℝ) := by exact_mod_cast hq
+  have hR : (wilsonRationalCharacterError (2399/1000) (2401/1000) 10 12 : ℝ) ≤
+      (3/1000 : ℝ) := by simpa using hCast
+  exact h.trans hR
+
 end TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel
