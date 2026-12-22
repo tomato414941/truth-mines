@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.IrreducibleCoefficientAlgebra
+public import Mathlib.RepresentationTheory.Invariants
 
 /-!
 # The actual vertex tensor representation of a finite graph
@@ -120,15 +121,14 @@ theorem continuous_vertexTensorRep : Continuous (vertexTensorRep a s t v) := by
     (continuous_apply (p j)).comp hM
   exact (continuous_apply (q j)).comp hRow
 
-def vertexInvariantSpace :
+abbrev vertexInvariantSpace :
     Submodule ℂ (EuclideanSpace ℂ (VertexSlot a s t v)) :=
-  ⨅ g : G, ((euclideanMatrixRep (vertexTensorRep a s t v)) g - LinearMap.id).ker
+  (euclideanMatrixRep (vertexTensorRep a s t v)).invariants
 
 theorem mem_vertexInvariantSpace {x : EuclideanSpace ℂ (VertexSlot a s t v)} :
     x ∈ vertexInvariantSpace a s t v ↔
-      ∀ g : G, (euclideanMatrixRep (vertexTensorRep a s t v)) g x = x := by
-  rw [vertexInvariantSpace, Submodule.mem_iInf]
-  exact forall_congr' fun g => sub_eq_zero
+      ∀ g : G, (euclideanMatrixRep (vertexTensorRep a s t v)) g x = x :=
+  Representation.mem_invariants _ x
 
 theorem vertexTensorRep_apply_pointwise (g : G)
     (x : EuclideanSpace ℂ (VertexSlot a s t v)) (q : VertexSlot a s t v) :

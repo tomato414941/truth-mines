@@ -48,7 +48,8 @@ or a volume-uniform gap.
 constructs the Hilbert basis of Baez, Section 2, Lemma 3, on a finite
 oriented graph over a compact matrix group. It chooses an irreducible
 unitary label for each edge and an orthonormal invariant tensor at each
-vertex. The Fourier coordinates satisfy Schur orthogonality. The actual
+vertex. The vertex space is Mathlib's `Representation.invariants` for
+the tensor representation. The Fourier coordinates satisfy Schur orthogonality. The actual
 Haar averages act on the individual vertex tensors, and the previously
 established tensor-word dense span gives completeness after expanding
 unitary coefficients into irreducibles.
