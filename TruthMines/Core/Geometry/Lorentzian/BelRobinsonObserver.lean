@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.BelRobinson
+public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonMultilinear
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -227,68 +227,28 @@ theorem slot0 (b₁ b₁' c c' d d' : V) :
       ∑ j, W.eval (b j) b₁ c d * W.eval (raise (b.coord j)) b₁' c' d' := by
   let L := W.toLinearMap ![0, b₁, c, d] 0
   let R := W.toLinearMap ![0, b₁', c', d'] 0
-  have hL (u : V) : L u = W.eval u b₁ c d := by
-    change W (Function.update ![0, b₁, c, d] 0 u) = W ![u, b₁, c, d]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval v b₁' c' d' := by
-    change W (Function.update ![0, b₁', c', d'] 0 v) = W ![v, b₁', c', d']
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot0] using trace_contraction_product b raise L R
 
 theorem slot1 (a a' c c' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval a u c d * W.eval a' v c' d') =
       ∑ j, W.eval a (b j) c d * W.eval a' (raise (b.coord j)) c' d' := by
   let L := W.toLinearMap ![a, 0, c, d] 1
   let R := W.toLinearMap ![a', 0, c', d'] 1
-  have hL (u : V) : L u = W.eval a u c d := by
-    change W (Function.update ![a, 0, c, d] 1 u) = W ![a, u, c, d]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval a' v c' d' := by
-    change W (Function.update ![a', 0, c', d'] 1 v) = W ![a', v, c', d']
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot1] using trace_contraction_product b raise L R
 
 theorem slot2 (a a' b₁ b₁' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval a b₁ u d * W.eval a' b₁' v d') =
       ∑ j, W.eval a b₁ (b j) d * W.eval a' b₁' (raise (b.coord j)) d' := by
   let L := W.toLinearMap ![a, b₁, 0, d] 2
   let R := W.toLinearMap ![a', b₁', 0, d'] 2
-  have hL (u : V) : L u = W.eval a b₁ u d := by
-    change W (Function.update ![a, b₁, 0, d] 2 u) = W ![a, b₁, u, d]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval a' b₁' v d' := by
-    change W (Function.update ![a', b₁', 0, d'] 2 v) = W ![a', b₁', v, d']
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot2] using trace_contraction_product b raise L R
 
 theorem slot3 (a a' b₁ b₁' c c' : V) :
     traceContraction raise (fun u v ↦ W.eval a b₁ c u * W.eval a' b₁' c' v) =
       ∑ j, W.eval a b₁ c (b j) * W.eval a' b₁' c' (raise (b.coord j)) := by
   let L := W.toLinearMap ![a, b₁, c, 0] 3
   let R := W.toLinearMap ![a', b₁', c', 0] 3
-  have hL (u : V) : L u = W.eval a b₁ c u := by
-    change W (Function.update ![a, b₁, c, 0] 3 u) = W ![a, b₁, c, u]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval a' b₁' c' v := by
-    change W (Function.update ![a', b₁', c', 0] 3 v) = W ![a', b₁', c', v]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot3] using trace_contraction_product b raise L R
 
 theorem square_in_basis :
     W.contractedSquare raise =

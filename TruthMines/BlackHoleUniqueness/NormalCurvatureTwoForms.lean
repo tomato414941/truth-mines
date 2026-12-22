@@ -47,7 +47,6 @@ theorem lowered_firstJet (g : PseudoRiemannianMetric I₄ M)
   simp [zX,zY,zZ,zV,R]
 
 open TruthMines.BlackHoleUniqueness.ManifoldVacuumBianchi
-def scalarRate (f : M → ℝ) (p : M) (t : TangentSpace I₄ p) : ℝ := mfderiv I₄ 𝓘(ℝ,ℝ) f p t
 
 /-- In a signed orthonormal tangent basis the genuine algebraic tangent trace
 is a contraction with the inverse Lorentzian metric. -/
@@ -81,7 +80,7 @@ theorem curvature_co_closed (g : LorentzianMetric I₄ M)
     (hf : ∀ i, ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (F i q)) U)
     (hpF : ∀ i, F i p = b i) (hz : ∀ i, D (F i) p = 0) (i c d : Fin 4) :
     let W := loweredRiemann g.toPseudoRiemannianMetric D (leviCivita_contMDiffOn g.toPseudoRiemannianMetric D hg ht) ht
-    ∑ a : Fin 4, BelRobinson.weight a * scalarRate
+    ∑ a : Fin 4, BelRobinson.weight a * mvfderiv I₄
       (fun q => (W q).eval (F a q) (F i q) (F c q) (F d q)) p (b a) = 0 := by
   classical
   let reg := leviCivita_contMDiffOn g.toPseudoRiemannianMetric D hg ht
@@ -98,9 +97,8 @@ theorem curvature_co_closed (g : LorentzianMetric I₄ M)
     have sym := loweredRiemann_isWeylAt g D reg ht hg q (hR q)
     exact (sym.alternating_first (F a q) (F i q) (F c q) (F d q)).trans
       (congrArg Neg.neg (sym.exchange_pairs (F i q) (F a q) (F c q) (F d q)))
-  have result (a : Fin 4) : scalarRate (L a i c d) p (b a) = -(g.form p (A (b a)) (b a)) := by
-    unfold scalarRate
-    rw [perm a,mfderiv_neg]
+  have result (a : Fin 4) : mvfderiv I₄ (L a i c d) p (b a) = -(g.form p (A (b a)) (b a)) := by
+    rw [perm a,mvfderiv_neg]
     change -(mfderiv I₄ 𝓘(ℝ,ℝ) (L c d i a) p (b a)) = _
     apply congrArg Neg.neg
     have e := lowered_firstJet g.toPseudoRiemannianMetric D hg ht zchart cz cp (F c) (F d) (F i) (F a)
@@ -108,7 +106,7 @@ theorem curvature_co_closed (g : LorentzianMetric I₄ M)
     simpa only [hpF] using e
   have tr : LinearMap.trace ℝ _ A.toLinearMap = 0 :=
     curvatureDivergence_eq_zero_of_ricciFlat g D hg ht reg hR o hp (F c) (F d) (F i) (hf c) (hf d) (hf i)
-  change (∑ a : Fin 4, BelRobinson.weight a * scalarRate (L a i c d) p (b a)) = 0
+  change (∑ a : Fin 4, BelRobinson.weight a * mvfderiv I₄ (L a i c d) p (b a)) = 0
   simp_rw [result,mul_neg]
   rw [Finset.sum_neg_distrib,signed_trace g b hb A,tr,neg_zero]
 
@@ -121,12 +119,12 @@ theorem curvature_closed (g : PseudoRiemannianMetric I₄ M)
     (df : ∀ i, MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (F i q)) p)
     (hz : ∀ i, D (F i) p = 0) (i j k b a : Fin 4) :
     let W := loweredRiemann g D (leviCivita_contMDiffOn g D hg ht) ht
-    let U (i j k b a : Fin 4) := scalarRate
+    let U (i j k b a : Fin 4) := mvfderiv I₄
       (fun q => (W q).eval (F j q) (F k q) (F b q) (F a q)) p (F i p)
     U i j k b a + U j k i b a + U k i j b a = 0 := by
   let Q := fun j k b => covariantCurvatureEndomorphism D (leviCivita_contMDiffOn g D hg ht) ht (F j) (F k) (F b) p
   let W := loweredRiemann g D (leviCivita_contMDiffOn g D hg ht) ht
-  let U (i j k b a : Fin 4) := scalarRate (fun q => (W q).eval (F j q) (F k q) (F b q) (F a q)) p (F i p)
+  let U (i j k b a : Fin 4) := mvfderiv I₄ (fun q => (W q).eval (F j q) (F k q) (F b q) (F a q)) p (F i p)
   have e (i j k : Fin 4) : U i j k b a = g.form p (Q j k b (F i p)) (F a p) :=
     lowered_firstJet g D hg ht c hc hp (F j) (F k) (F b) (F a) (df j) (df k) (df b) (df a)
       (hz j) (hz k) (hz b) (hz a) (F i p)
