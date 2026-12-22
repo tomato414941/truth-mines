@@ -148,6 +148,17 @@ with the Borel sigma field of the product is available. The previous
 matrix-group theorem `compactGroupBochner` remains available with its
 original interface.
 
+[`CompactGroupFourierAlgebra.lean`](CompactGroupFourierAlgebra.lean) identifies
+the compact Fourier algebra by summable dimension-weighted trace norms of
+the actual Haar Fourier blocks. Equivalently a function is one coefficient
+of the right regular representation on Haar L². The weighted sum is the
+minimum product of the two vector norms; balanced factors attain it. The
+Fourier series converges absolutely in the uniform norm. The same trace
+coefficients pair with the actual bounded Fourier multipliers identified
+in `CompactGroupVonNeumann.lean`. The finite rank-one factorization and
+optimal trace-norm estimate use Mathlib singular values in
+`CompactFourierTraceNorm.lean`.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
