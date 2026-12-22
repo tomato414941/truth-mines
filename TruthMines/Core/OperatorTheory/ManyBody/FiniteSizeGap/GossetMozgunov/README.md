@@ -1,52 +1,80 @@
 # Gosset–Mozgunov finite-size spectral-gap threshold
 
-**Foundation track:** quantum-many-body-info, frustration-free local
-Hamiltonian spectral theorems.
+**Foundation track:** quantum-many-body-info, spectral theorems for
+frustration-free local Hamiltonians.
 
-This Draft targets the complete periodic-chain result of
-[Gosset and Mozgunov, Theorem 3](https://arxiv.org/pdf/1512.00088#page=5).
-For an open \(n\)-site gap lower bound \(\epsilon\), \(n>2\), and a ring
-of length \(m>2n\), the asserted periodic gap is at least
+[Gosset–Mozgunov, Theorem 3](https://arxiv.org/pdf/1512.00088#page=5)
+relates the positive spectrum of a translation-invariant periodic
+nearest-neighbor projector Hamiltonian to the gap of a short open chain.
+For an open \(n\)-site gap lower bound \(\epsilon\geq0\), \(n>2\), and a
+ring of length \(m>2n\), the theorem proves that every positive periodic
+eigenvalue is at least
 \[
  \frac56\,\frac{n^2+n}{n^2-4}\left(\epsilon-\frac6{n(n+1)}\right).
 \]
-[OptimalGapGoal](../GossetMozgunov.lean) is an **unproved proposition**.
-It uses the existing physical spin matrices, projections genuinely
-supported on adjacent tensor factors, and cyclic translation by their
-actual permutation matrix. The gap certificate is the operator
-inequality \(H^2\geq\gamma H\) for a positive semidefinite Hamiltonian.
+The bound is independent of \(m\) for fixed \(n\). It is strictly
+positive as soon as the local lower bound exceeds \(6/(n(n+1))\).
 
-## Proof route
+## Public statements
 
-1. Put \(\ell=n-1\) and deform the local open windows with the paper's
-   quadratic weights \(w_j=(j+1)(\ell-j)\). [Weights.lean](Weights.lean)
-   checks the exact sums and the decrease of the overlap coefficients.
-   For offset \(k\), set \(s=\ell-k\). The coefficient is the square sum
-   for the shorter window plus \(k(\ell+1)\) times its ordinary sum, so
-   the decrease follows from a nonnegative polynomial difference.
-2. Expand the sum of the weighted window squares and count their exact
-   cyclic coefficients. Nonneighboring edge projections commute by
-   tensor support, so their products are positive; adjacent terms have
-   exactly matching coefficients in the upper comparison with \(H^2\).
-3. Let \(Q_j\) project onto the positive spectrum of the unweighted
-   window \(A_j\). Its local gap gives \(A_j\geq\epsilon Q_j\), and the
-   weighted window \(B_j\) vanishes on the kernel of \(A_j\). The square
-   \((\ell B_j-\epsilon S Q_j)^2\), plus
-   \(\epsilon S^2(A_j-\epsilon Q_j)\), is positive, where \(S=\sum w_i\).
-   Summing this operator inequality supplies the weighted lower
-   comparison directly. Translation transports the single open-window
-   gap certificate to every window.
-4. Combine the two operator inequalities and evaluate the exact
-   quadratic-weight coefficients to obtain the stated spectral bound.
+- `gosset_mozgunov_gap` ([Lean source](../GossetMozgunov.lean)) asserts
+  both zero ground energy and the lower bound on each positive
+  eigenvalue. The frustration-free assumption gives a common kernel
+  vector for the physical edge projections.
+- `gosset_mozgunov_gap_certificate` exposes the operator form
+  \(H^2-\gamma H\succeq0\) for the same \(\gamma\). The lower bound on
+  the positive eigenvalues of a positive semidefinite Hamiltonian is
+  equivalent to this certificate.
+- [PhysicalWindow.lean](PhysicalWindow.lean) puts the local hypothesis
+  on the isolated \(n\)-site space, not the full ring. The original
+  open-window sum equals its tensor lift, and the gap certificate is
+  equivalent before and after tensoring by the spectator identity.
+
+The matrices, exact tensor-factor support, and spectator embedding
+reuse the [Core spin framework](../../LiebRobinson/SpinSupport.lean).
+The physical translation is the permutation of the spin sites,
+implemented by Mathlib's permutation matrix. The spectral statements
+use Mathlib's complex Hermitian eigenvalues and positive semidefinite
+order.
+
+## Proof
+
+1. For \(\ell=n-1\), use the quadratic weights
+   \(w_j=(j+1)(\ell-j)\), \(0\leq j<\ell\). [Weights.lean](Weights.lean)
+   proves the exact ordinary and square sums and the decrease of the
+   overlap coefficients. For offset \(k\), substituting \(s=\ell-k\)
+   reduces the overlap to the square sum for the shorter window plus
+   \(k(\ell+1)\) times its ordinary sum.
+2. [CycleCounts.lean](CycleCounts.lean) and [UpperBound.lean](UpperBound.lean)
+   expand the sum of the weighted window squares using their exact
+   cyclic coefficients. Nonadjacent edge projections commute because
+   they act on disjoint tensor factors. Their products are positive,
+   while adjacent terms have matching coefficients and cancel in the
+   upper comparison with \(H^2\).
+3. In [WindowBound.lean](WindowBound.lean), let \(Q_j\) project onto
+   the positive spectrum of the open-window sum \(A_j\). Its local
+   gap gives \(A_j-\epsilon Q_j\succeq0\). The weighted sum \(B_j\)
+   vanishes on the kernel of \(A_j\) by positive operator domination.
+   With \(S=\sum_i w_i\), the sum of the square
+   \((\ell B_j-\epsilon S Q_j)^2\) and
+   \(\epsilon S^2(A_j-\epsilon Q_j)\) is positive. Applying the exact
+   window sums in [Chain.lean](Chain.lean) supplies the lower
+   comparison. Translation transports the single local hypothesis to
+   every window.
+4. Combining the two comparisons and evaluating the exact weight
+   sums gives \(\gamma\). No upper or lower operator comparison, or
+   scalar version of either, is assumed by the theorem.
+
+## Related formalizations
 
 [TNLean's finite-range Knabe comparison](https://github.com/LionSR/TNLean/blob/main/TNLean/MPS/ParentHamiltonian/Gap/Comparison/FiniteRangeKnabeGap.lean)
-uses a different threshold for parent Hamiltonians. The endpoint here is
-the optimized deformed-window threshold \(6/(n(n+1))\), not the
-unweighted Knabe estimate.
+proves a different threshold for finite-range MPS parent Hamiltonians.
+The endpoint here is the optimized deformed-window threshold
+\(6/(n(n+1))\).
 
-[Omega Principia's integer calculation](https://github.com/drakestapleton/omega-principia/blob/main/proofs/QuantumSpinKnabeLaw.lean)
-also checks the optimized threshold's arithmetic, including the square
-method under scalar hypotheses. Its general weighted theorem assumes the
-two energy expansions, noncommuting/commuting coefficient comparison,
-operator-square bound, and local-gap comparison. The present endpoint
-derives all of those from the actual complex spin matrices.
+[Omega Principia's Knabe arithmetic](https://github.com/drakestapleton/omega-principia/blob/main/proofs/QuantumSpinKnabeLaw.lean)
+has the optimized scalar formula and the square method under integer
+hypotheses. Its weighted theorem assumes the two energy expansions,
+the coefficient comparison, the square bound, and local-gap comparison.
+Here these statements are proved for the actual complex spin matrices
+and the isolated open-chain spectrum.
