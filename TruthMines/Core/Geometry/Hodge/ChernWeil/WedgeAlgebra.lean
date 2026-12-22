@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.DeRhamWedge
+import Mathlib.GroupTheory.Perm.Fin
 
 /-!
 # Graded identities for the geometric exterior product
@@ -104,6 +105,79 @@ private theorem altMulFin_assoc {k l m : ℕ} (a : E [⋀^Fin k]→ₗ[ℝ] ℂ)
   obtain ⟨C, rfl⟩ := exists_alternatization_eq c
   simp_rw [← alt_rawMulFin, ← alt_reindex, rawMulFin_assoc]
 
+private def blockPerm (k l : ℕ) : Equiv.Perm (Fin (k + l)) :=
+  (finSumFinEquiv.symm.trans (Equiv.sumComm (Fin k) (Fin l))).trans
+    (finSumFinEquiv.trans (finCongr (Nat.add_comm l k)))
+
+private theorem blockPerm_left {k l : ℕ} (i : Fin k) :
+    blockPerm k l (Fin.castAdd l i) = finCongr (Nat.add_comm l k) (Fin.natAdd l i) := by
+  rw [← finSumFinEquiv_apply_left]
+  simp [blockPerm]
+
+private theorem blockPerm_right {k l : ℕ} (i : Fin l) :
+    blockPerm k l (Fin.natAdd k i) = finCongr (Nat.add_comm l k) (Fin.castAdd k i) := by
+  rw [← finSumFinEquiv_apply_right]
+  simp [blockPerm]
+
+private theorem rotate_pow_val {n : ℕ} (i : Fin n) (j : ℕ) :
+    (((finRotate n) ^ j) i : ℕ) = (i.val + j) % n := by
+  have := i.neZero
+  induction j with
+  | zero => simp [Nat.mod_eq_of_lt i.isLt]
+  | succ j ih =>
+    rw [pow_succ', Equiv.Perm.mul_apply, finRotate_apply, Fin.val_add, ih]
+    change ((i.val + j) % n + 1 % n) % n = (i.val + (j + 1)) % n
+    rw [← Nat.add_mod, Nat.add_assoc]
+
+private theorem blockPerm_eq_rotate_pow (k l : ℕ) :
+    blockPerm k l = (finRotate (k + l)) ^ l := by
+  apply Equiv.ext
+  intro i
+  obtain ⟨u, rfl⟩ := finSumFinEquiv.surjective i
+  cases u with
+  | inl i =>
+    rw [finSumFinEquiv_apply_left, blockPerm_left]
+    apply Fin.ext
+    rw [rotate_pow_val]
+    change l + i.val = (i.val + l) % (k + l)
+    rw [Nat.mod_eq_of_lt (Nat.add_lt_add_right i.isLt l), Nat.add_comm]
+  | inr i =>
+    rw [finSumFinEquiv_apply_right, blockPerm_right]
+    apply Fin.ext
+    rw [rotate_pow_val]
+    change i.val = (k + i.val + l) % (k + l)
+    rw [show k + i.val + l = i.val + (k + l) by omega, Nat.add_mod_right,
+      Nat.mod_eq_of_lt (show i.val < k + l by omega)]
+
+private theorem blockPerm_sign (k l : ℕ) :
+    Equiv.Perm.sign (blockPerm k l) = (-1) ^ (k * l) := by
+  rw [blockPerm_eq_rotate_pow, map_pow, sign_finRotate, ← pow_mul]
+  cases l with
+  | zero => simp
+  | succ l =>
+    have h : (-1 : ℤˣ) ^ (l * (l + 1)) = 1 := by
+      obtain ⟨t, ht⟩ := Nat.even_mul_succ_self l
+      rw [ht, ← two_mul, pow_mul]
+      simp [show (-1 : ℤˣ) ^ 2 = 1 by decide]
+    rw [show k + (l + 1) - 1 = k + l by omega, Nat.add_mul, pow_add, h, mul_one]
+
+private theorem rawMulFin_swap {k l : ℕ} (a : Raw (Fin k) E) (b : Raw (Fin l) E) :
+    (rawMulFin b a).domDomCongr (finCongr (Nat.add_comm l k)) =
+      (rawMulFin a b).domDomCongr (blockPerm k l) := by
+  refine MultilinearMap.ext (fun v => ?_)
+  simp only [MultilinearMap.domDomCongr_apply, rawMulFin_apply, Function.comp_def,
+    blockPerm_left, blockPerm_right, mul_comm]
+
+private theorem altMulFin_swap {k l : ℕ} (a : E [⋀^Fin k]→ₗ[ℝ] ℂ)
+    (b : E [⋀^Fin l]→ₗ[ℝ] ℂ) :
+    (altMulFin b a).domDomCongr (finCongr (Nat.add_comm l k)) =
+      ((-1 : ℝ) ^ (k * l)) • altMulFin a b := by
+  obtain ⟨A, rfl⟩ := exists_alternatization_eq a
+  obtain ⟨B, rfl⟩ := exists_alternatization_eq b
+  rw [← alt_rawMulFin, ← alt_reindex, rawMulFin_swap, alt_reindex, AlternatingMap.domDomCongr_perm,
+    blockPerm_sign, alt_rawMulFin, Units.smul_def, ← Int.cast_smul_eq_zsmul ℝ]
+  norm_num
+
 section
 
 variable [TopologicalSpace E]
@@ -114,6 +188,13 @@ public theorem wedgeCovector_assoc_eval {k l m : ℕ} (a : E [⋀^Fin k]→L[ℝ
     wedgeCovector (wedgeCovector a b) c (v ∘ finCongr (Nat.add_assoc k l m)) =
       wedgeCovector a (wedgeCovector b c) v :=
   DFunLike.congr_fun (altMulFin_assoc a.toAlternatingMap b.toAlternatingMap c.toAlternatingMap) v
+
+/-- Graded commutativity of the covector wedge, with the canonical slot cast. -/
+public theorem wedgeCovector_swap_eval {k l : ℕ} (a : E [⋀^Fin k]→L[ℝ] ℂ)
+    (b : E [⋀^Fin l]→L[ℝ] ℂ) (v : Fin (k + l) → E) :
+    wedgeCovector b a (v ∘ finCongr (Nat.add_comm l k)) =
+      ((-1 : ℝ) ^ (k * l)) • wedgeCovector a b v :=
+  DFunLike.congr_fun (altMulFin_swap a.toAlternatingMap b.toAlternatingMap) v
 
 end
 
@@ -146,5 +227,16 @@ public theorem SmoothForm.wedge_assoc {k l m : ℕ} (alpha : SmoothForm E M k)
   refine ContinuousAlternatingMap.ext (fun v => ?_)
   rw [smoothForm_cast_field]
   exact TorusHodgeRiemann.wedgeCovector_assoc_eval (alpha.field x) (beta.field x) (gamma.field x) v
+
+/-- Graded commutativity of the exterior product on genuine smooth forms. -/
+public theorem SmoothForm.wedge_swap {k l : ℕ} (alpha : SmoothForm E M k)
+    (beta : SmoothForm E M l) :
+    cast (congrArg (SmoothForm E M) (Nat.add_comm l k)) (beta.wedge alpha) =
+      ((-1 : ℝ) ^ (k * l)) • alpha.wedge beta := by
+  apply SmoothForm.ext
+  funext x
+  refine ContinuousAlternatingMap.ext (fun v => ?_)
+  rw [smoothForm_cast_field]
+  exact TorusHodgeRiemann.wedgeCovector_swap_eval (alpha.field x) (beta.field x) v
 
 end TruthMines.Core.Geometry.Hodge
