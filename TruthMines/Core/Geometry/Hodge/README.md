@@ -177,3 +177,19 @@ and vanishing hypotheses below the middle dimension. Here both inputs
 are proved for the genuine smooth de Rham quotient, and the morphisms
 and the high-degree formulas refer to that same quotient. No
 Hodge–Riemann positivity or cohomology comparison is claimed.
+
+## Hodge–Riemann bilinear relations (draft)
+
+[ComplexTori/TopIntegration.lean](ComplexTori/TopIntegration.lean) computes
+oriented top-form integration on the actual smooth quotient as a Haar
+integral times the positive lattice-cell volume. The genuine exterior
+derivative has zero Fourier coefficient at zero frequency, which proves
+its top-degree integral vanishes. The integral on cohomology agrees with
+the integral of every closed representative.
+
+[ComplexTori/HodgeRiemann.lean](ComplexTori/HodgeRiemann.lean) uses
+Mathlib's shuffle product and the flat Kähler action to give the
+signed geometric pairing. The draft states, but does not yet prove,
+the orthogonality and primitive positivity clauses of
+[Arapura, Theorem 13.1.3](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=50)
+for flat compact complex tori.
