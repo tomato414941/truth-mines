@@ -508,11 +508,33 @@ theorem extendPenalties_sum (Q : Fin (n-1) → SpinOp d) :
   rw [← Fin.sum_univ_eq_sum_range (extendPenalties Q)]
   exact Finset.sum_congr rfl fun i _ => dite_eq_left i.isLt
 
-/-- The fine ground projector for a chain with one penalty per physical bond. -/
+private theorem extendPenalties_supported (Q : Fin (n-1) → SpinOp d)
+    (hs : ∀ i, SupportedOn (bondSites n i.val) (Q i)) (i : ℕ) :
+    SupportedOn (bondSites n i) (extendPenalties Q i) := by
+  by_cases hi : i<n-1
+  · rw [extendPenalties, dite_eq_left hi]
+    exact hs ⟨i,hi⟩
+  · rw [extendPenalties, dite_eq_right hi]
+    exact supportedOn_zero _
+
+private theorem extendPenalties_idempotent (Q : Fin (n-1) → SpinOp d)
+    (hQ : ∀ i, IsStarProjection (Q i)) (i : ℕ) :
+    extendPenalties Q i * extendPenalties Q i = extendPenalties Q i := by
+  by_cases hi : i<n-1
+  · rw [extendPenalties, dite_eq_left hi]
+    exact (hQ ⟨i,hi⟩).isIdempotentElem
+  · simp [extendPenalties,hi]
+
+/-- The fine orthogonal kernel projector for a chain with one penalty per physical bond. -/
 noncomputable def finiteChainGround (Q : Fin (n-1) → SpinOp d)
     (hQ : ∀ i, IsStarProjection (Q i)) (hd : ∀ x, 0 < d x) : SpinOp d :=
   chainGround (extendPenalties Q) (extendPenalties_psd Q hQ) hd
 
+/-- The constructed ground operator is an orthogonal projection. -/
+theorem finiteChainGround_projection (Q : Fin (n-1) → SpinOp d)
+    (hQ : ∀ i, IsStarProjection (Q i)) (hd : ∀ x, 0 < d x) :
+    IsStarProjection (finiteChainGround Q hQ hd) :=
+  chainGround_projection (extendPenalties Q) (extendPenalties_psd Q hQ) hd
 
 /-- The actual Eq. (8) projector penalties for windows of even width
 `2*q`, indexed by the two staggered partitions of the open chain. -/
@@ -585,9 +607,19 @@ private theorem finite_fine_sum_ground_iff (Q : Fin (n-1) → SpinOp d)
     simpa only [extendPenalties, dite_eq_left j.isLt] using
       hv j.val (Finset.mem_range.mpr j.isLt)
 
+/-- A vector is fixed by the constructed orthogonal projection precisely
+when it lies in the kernel of the original finite Hamiltonian. -/
+theorem finiteChainGround_fixed_iff (Q : Fin (n-1) → SpinOp d)
+    (hQ : ∀ i, IsStarProjection (Q i)) (hd : ∀ x, 0 < d x)
+    (hs : ∀ i, SupportedOn (bondSites n i.val) (Q i)) (v : SpinWord d → ℂ) :
+    finiteChainGround Q hQ hd *ᵥ v = v ↔ (∑ i, Q i) *ᵥ v = 0 :=
+  (finite_fine_sum_ground_iff Q hQ hd (extendPenalties_supported Q hs)
+    (extendPenalties_idempotent Q hQ) v).symm
+
 /-- The finite open-chain form of AAV16, Theorem 1 and Eq. (8), with the
 same original kernel and the printed exponential gap for every even width.
-The input gap is the standard Loewner comparison on the excited subspace. -/
+The input is a matrix-order bound on the orthogonal complement of the
+kernel. No nonzero-kernel assumption is needed for this formulation. -/
 theorem finite_chain_spectral_gap_amplification (q : ℕ) (hq : 0 < q)
     (Q : Fin (n-1) → SpinOp d)
     (hQ : ∀ i, IsStarProjection (Q i)) (hd : ∀ x, 0 < d x)
@@ -597,17 +629,8 @@ theorem finite_chain_spectral_gap_amplification (q : ℕ) (hq : 0 < q)
       ≤ finiteCoarseHamiltonian q Q hQ hd) ∧
       (∀ v : SpinWord d → ℂ, finiteCoarseHamiltonian q Q hQ hd *ᵥ v = 0 ↔
         (∑ i, Q i) *ᵥ v = 0) := by
-  have hs' (i : ℕ) : SupportedOn (bondSites n i) (extendPenalties Q i) := by
-    by_cases hi : i<n-1
-    · rw [extendPenalties, dite_eq_left hi]
-      exact hs ⟨i,hi⟩
-    · rw [extendPenalties, dite_eq_right hi]
-      exact supportedOn_zero _
-  have hi' (i : ℕ) : extendPenalties Q i * extendPenalties Q i = extendPenalties Q i := by
-    by_cases hi : i<n-1
-    · rw [extendPenalties, dite_eq_left hi]
-      exact (hQ ⟨i,hi⟩).isIdempotentElem
-    · simp [extendPenalties,hi]
+  have hs' := extendPenalties_supported Q hs
+  have hi' := extendPenalties_idempotent Q hQ
   have hout (i : ℕ) (hi : n ≤ i+1) : extendPenalties Q i=0 :=
     dite_eq_right (by omega)
   have hg : γ • (1-chainGround (extendPenalties Q) (extendPenalties_psd Q hQ) hd) ≤
@@ -619,7 +642,7 @@ theorem finite_chain_spectral_gap_amplification (q : ℕ) (hq : 0 < q)
     hd hs' hi' hout hγ hg,
     fun v =>
       (staggered_hamiltonian_same_kernel q hq (extendPenalties Q) (extendPenalties_psd Q hQ)
-        hd hs' hi' v).trans (finite_fine_sum_ground_iff Q hQ hd hs' hi' v).symm⟩
+        hd hs' hi' v).trans (finiteChainGround_fixed_iff Q hQ hd hs v)⟩
 
 end Detectability
 
