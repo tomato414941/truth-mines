@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyEuclidean
 public import Mathlib.MeasureTheory.Function.Holder
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
@@ -173,6 +174,8 @@ def roughPrincipalForms {n:ℕ} (e:Fin n→E) (s t:ℝ)
     exact ⟨c,hc,fun r hr=>physicalMatrixForm_lower _ _ (hx r hr)⟩
 
 
+/-- A medium on the slab. The coefficient paths are C¹ on ℝ with values in
+spatial L∞; symmetry and both uniform lower bounds are required only on [s,t]. -/
 structure Medium (E:Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     [MeasurableSpace E] [BorelSpace E] (n:ℕ) (s t:ℝ) where
   rho : ℝ→Coefficient E
@@ -184,21 +187,93 @@ structure Medium (E:Type*) [NormedAddCommGroup E] [InnerProductSpace ℝ E] [Fin
   elliptic : ∃c:ℝ,0<c ∧ ∀r∈Icc s t,∀ᵐ x,∀z:Fin n→ℝ,
     c*(∑ i,(z i)^2)≤∑i,∑j,A r i j x*(z i*z j)
 
+/-- Extend a Banach-valued C¹ path from a nondegenerate closed interval without
+changing its values or either one-sided endpoint derivative. Only the derivative
+is clamped; integrating gives the appropriate affine tails for the path. -/
+theorem exists_c1_extension_Icc {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+    [CompleteSpace F] {s t : ℝ} (hst : s < t) {v : ℝ → F} (hv : ContDiffOn ℝ 1 v (Icc s t)) :
+    ∃ g : ℝ → F, ContDiff ℝ 1 g ∧ EqOn g v (Icc s t) ∧
+      EqOn (deriv g) (derivWithin v (Icc s t)) (Icc s t) := by
+  let d := IccExtend hst.le fun x : Icc s t => derivWithin v (Icc s t) x
+  have cd : Continuous d := (continuous_IccExtend_iff (h := hst.le)).2
+    (continuousOn_iff_continuous_domRestrict.mp (hv.continuousOn_derivWithin (uniqueDiffOn_Icc hst) le_rfl))
+  have ed {x : ℝ} (hx : x ∈ Icc s t) : d x = derivWithin v (Icc s t) x :=
+    IccExtend_of_mem _ _ hx
+  let g := fun r : ℝ => v s + ∫ y in s..r, d y
+  have dg (r : ℝ) : HasDerivAt g (d r) r :=
+    (intervalIntegral.integral_hasDerivAt_right (cd.intervalIntegrable s r)
+      cd.aestronglyMeasurable.stronglyMeasurableAtFilter cd.continuousAt).const_add _
+  have de : deriv g = d := funext fun r => (dg r).deriv
+  refine ⟨g, contDiff_one_iff_deriv.mpr ⟨fun r => (dg r).differentiableAt, de ▸ cd⟩,
+    ?_, fun x hx => (congrFun de x).trans (ed hx)⟩
+  intro r hr
+  have ih : (∫ y in s..r, d y) = v r - v s := by
+    apply intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hr.1
+      (hv.continuousOn.mono (fun x hx => ⟨hx.1, hx.2.trans hr.2⟩)) _ (cd.intervalIntegrable s r)
+    intro x hx
+    have xt := hx.2.trans_le hr.2
+    have xm : x ∈ Icc s t := ⟨hx.1.le, xt.le⟩
+    rw [ed xm]
+    exact (hv.differentiableOn_one x xm).hasDerivWithinAt.hasDerivAt (Icc_mem_nhds hx.1 xt)
+  change v s + (∫ y in s..r, d y) = v r
+  rw [ih, add_comm (v s), sub_add_cancel]
+
 variable {n:ℕ} {s t:ℝ}
+
+/-- Construct a physical medium using coefficient regularity only on the closed
+time slab, preserving the local values and the intrinsic time derivatives. -/
+theorem Medium.exists_of_contDiffOn (hst : s < t) (rho : ℝ → Coefficient E)
+    (A : ℝ → Fin n → Fin n → Coefficient E) (hrho : ContDiffOn ℝ 1 rho (Icc s t))
+    (hA : ∀ i j, ContDiffOn ℝ 1 (fun r => A r i j) (Icc s t))
+    (hsym : ∀ r ∈ Icc s t, ∀ᵐ x, ∀ i j, A r i j x = A r j i x)
+    (hmass : ∃ c : ℝ, 0 < c ∧ ∀ r ∈ Icc s t, ∀ᵐ x, c ≤ rho r x)
+    (hell : ∃ c : ℝ, 0 < c ∧ ∀ r ∈ Icc s t, ∀ᵐ x, ∀ z : Fin n → ℝ,
+      c * (∑ i, (z i) ^ 2) ≤ ∑ i, ∑ j, A r i j x * (z i * z j)) :
+    ∃ M : Medium E n s t, EqOn M.rho rho (Icc s t) ∧ EqOn M.A A (Icc s t) ∧
+      EqOn (deriv M.rho) (derivWithin rho (Icc s t)) (Icc s t) ∧
+      ∀ i j, EqOn (deriv (fun r => M.A r i j)) (derivWithin (fun r => A r i j) (Icc s t)) (Icc s t) := by
+  obtain ⟨m, cm, em, dm⟩ := exists_c1_extension_Icc hst hrho
+  choose a ca ea da using fun i j => exists_c1_extension_Icc hst (hA i j)
+  have eA {r : ℝ} (hr : r ∈ Icc s t) : (fun i j => a i j r) = A r :=
+    funext fun i => funext fun j => ea i j hr
+  let M : Medium E n s t := {
+    rho := m, A := fun r i j => a i j r, trho := cm, tA := ca
+    sym := fun r hr => by simpa only [← eA hr] using hsym r hr
+    massLower := by
+      obtain ⟨c, hc, h⟩ := hmass
+      exact ⟨c, hc, fun r hr => (em hr) ▸ h r hr⟩
+    elliptic := by
+      obtain ⟨c, hc, h⟩ := hell
+      refine ⟨c, hc, fun r hr => ?_⟩
+      simpa only [← eA hr] using h r hr }
+  exact ⟨M, em, fun r hr => eA hr, dm, da⟩
+
 def Medium.forms (M:Medium E n s t) (e:Fin n→E) :
     PrincipalForms (V:=energyDomain e) (H:=Pivot E) (value e) s t :=
   roughPrincipalForms e s t M.rho M.A M.trho M.tA M.sym M.massLower M.elliptic
+
+/-- The mixed physical inertia pairing, including nonidentical test and velocity. -/
+theorem Medium.mass_pairing (M : Medium E n s t) (e : Fin n → E) (r : ℝ)
+    (w z : Pivot E) :
+    (M.forms e).mass r w z = ∫ x, M.rho r x * inner ℝ (w x) (z x) :=
+  physicalForm_pairing _ _ _
+
+/-- The mixed divergence-form stiffness pairing with the two actual weak gradients. -/
+theorem Medium.stiffness_pairing (M : Medium E n s t) (e : Fin n → E) (r : ℝ)
+    (u v : energyDomain e) :
+    (M.forms e).stiffness r u v = ∫ x, ∑ i, ∑ j, M.A r i j x *
+      inner ℝ ((gradient e u i) x) ((gradient e v j) x) :=
+  physicalMatrixForm_pairing _ _ _
 
 def massIntegral (a:Coefficient E) (w:Pivot E) : ℝ := ∫ x,a x*‖w x‖^2
 def stiffnessIntegral (a:Fin n→Fin n→Coefficient E) (v:Derivatives E n) : ℝ :=
   ∫ x,∑i,∑j,a i j x*inner ℝ ((v i) x) ((v j) x)
 theorem mass_pair (M:Medium E n s t) (e:Fin n→E) (r:ℝ) (w:Pivot E) :
     (M.forms e).mass r w w = massIntegral (M.rho r) w := by
-  change physicalForm (M.rho r) w w = _
-  simp only [physicalForm_pairing,massIntegral,real_inner_self_eq_norm_sq]
+  simp only [Medium.mass_pairing, massIntegral, real_inner_self_eq_norm_sq]
 theorem stiffness_pair (M:Medium E n s t) (e:Fin n→E) (r:ℝ) (u:energyDomain e) :
     (M.forms e).stiffness r u u = stiffnessIntegral (M.A r) (gradient e u) :=
-  physicalMatrixForm_pairing _ _ _
+  M.stiffness_pairing e r u u
 
 theorem massRate_pair (M:Medium E n s t) (e:Fin n→E) (r:ℝ) (w:Pivot E) :
     (deriv (M.forms e).mass r) w w = massIntegral (deriv M.rho r) w := by

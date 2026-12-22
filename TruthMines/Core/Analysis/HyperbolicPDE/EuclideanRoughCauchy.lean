@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Analysis.HyperbolicPDE.EuclideanSobolevGraph
 public import TruthMines.Core.Analysis.HyperbolicPDE.EuclideanRoughForms
 public import TruthMines.Core.Analysis.HyperbolicPDE.CauchyCoordinates
+import TruthMines.Core.Analysis.HyperbolicPDE.CauchySpacetime
 
 /-!
 # The physical H¹ × L² Cauchy theorem for spatially rough anisotropic waves
@@ -44,8 +45,8 @@ def roughEuclideanWaveCauchy (E : Type*) [NormedAddCommGroup E] [InnerProductSpa
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] : Prop :=
   ∀ {n : ℕ} {s t : ℝ} (b : OrthonormalBasis (Fin n) ℝ E) (st : s < t) (M : Medium E n s t),
     let e:=fun i=>b i
-    ∃ (L:BesselPotentialSpace E ℂ 1 2 ≃L[ℝ] energyDomain e)
-      (S:(BesselPotentialSpace E ℂ 1 2 × Pivot E × TimeL2 (Pivot E) s t) →L[ℝ]
+    let L := besselEnergyGraph b
+    ∃ (S:(BesselPotentialSpace E ℂ 1 2 × Pivot E × TimeL2 (Pivot E) s t) →L[ℝ]
           C(Icc s t,BesselPotentialSpace E ℂ 1 2) × C(Icc s t,Pivot E)),
       (∀u,(value e (L u):𝓢'(E,ℂ))=u.toDistr) ∧
       ∀ (u₀:BesselPotentialSpace E ℂ 1 2) (w₀:Pivot E) (f:TimeL2 (Pivot E) s t),
@@ -66,16 +67,32 @@ set_option maxHeartbeats 600000 in
 theorem roughEuclideanWaveCauchy_holds : roughEuclideanWaveCauchy E := by
   intro n s t b st M
   let e:=fun i:Fin n=>b i
-  obtain ⟨L,hL⟩ := energyGraphBesselEquiv b
+  let L := besselEnergyGraph b
   let G := M.forms e
   have result := waveOnGraph (B₀:=BesselPotentialSpace E ℂ 1 2) (E:=E) (s:=s) (t:=t) e L st G
   obtain ⟨S,solution⟩ := result
-  refine ⟨L,S,hL,?_⟩
+  refine ⟨S, besselEnergyGraph_value b, ?_⟩
   intro u₀ w₀ f
   obtain ⟨hu,hw,hsol,velocity,work⟩ := solution u₀ w₀ f
   refine ⟨hu,hw,hsol,velocity,?_⟩
   intro a ha z hz
   dsimp only [G] at work
   simpa only [mass_pair,stiffness_pair,massRate_pair,stiffnessRate_pair,physicalEnergy,physicalPower,L2.inner_def] using work a ha z hz
+
+/-- Interior momentum conservation in the spatial integral formulation. This tests
+with any energy-space function and a compactly supported scalar time factor. -/
+theorem Medium.weak_momentum (M : Medium E n s t) (e : Fin n → E)
+    {u₀ : energyDomain e} {w₀ : Pivot E} {f w : TimeL2 (Pivot E) s t}
+    {u : TimeL2 (energyDomain e) s t} (h : IsEnergySolution (M.forms e) u₀ w₀ f u w)
+    (q : energyDomain e) {η : ℝ → ℝ} (hη : ContDiff ℝ 1 η) (hsupp : tsupport η ⊆ Ioo s t) :
+    let mass (r : ℝ) := ∫ x, M.rho r x * inner ℝ ((w r) x) (value e q x)
+    let spatial (r : ℝ) := ∫ x, ∑ i, ∑ j, M.A r i j x *
+      inner ℝ ((gradient e (u r) i) x) ((gradient e q j) x)
+    let load (r : ℝ) := ∫ x, inner ℝ ((f r) x) (value e q x)
+    Integrable (fun r => deriv η r * mass r) ∧
+      Integrable (fun r => η r * (spatial r - load r)) ∧
+      (∫ r, deriv η r * mass r) = ∫ r, η r * (spatial r - load r) := by
+  simpa only [Medium.mass_pairing, Medium.stiffness_pairing, L2.inner_def]
+    using energySolution_separated h q hη hsupp
 
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational.EuclideanWave.Rough

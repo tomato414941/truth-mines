@@ -120,4 +120,17 @@ theorem energyGraphBesselEquiv {n:ℕ} (b:OrthonormalBasis (Fin n) ℝ E) :
   let L := ContinuousLinearEquiv.ofBijective S (LinearMap.ker_eq_bot.mpr hinj)
     (LinearMap.range_eq_top.mpr sur)
   exact ⟨L,j⟩
+
+/-- The spatial coordinate map for native H¹. It depends only on the orthonormal
+basis, so all media and all time slabs in that basis use identical physical coordinates. -/
+def besselEnergyGraph {n : ℕ} (b : OrthonormalBasis (Fin n) ℝ E) :
+    BesselPotentialSpace E ℂ 1 2 ≃L[ℝ] energyDomain (fun i => b i) :=
+  Classical.choose (energyGraphBesselEquiv b)
+
+/-- The value in these fixed coordinates is the original tempered distribution. -/
+theorem besselEnergyGraph_value {n : ℕ} (b : OrthonormalBasis (Fin n) ℝ E)
+    (u : BesselPotentialSpace E ℂ 1 2) :
+    (value (fun i => b i) (besselEnergyGraph b u) : 𝓢'(E, ℂ)) = u.toDistr :=
+  Classical.choose_spec (energyGraphBesselEquiv b) u
+
 end TruthMines.Core.Analysis.HyperbolicPDE.Variational.EuclideanWave
