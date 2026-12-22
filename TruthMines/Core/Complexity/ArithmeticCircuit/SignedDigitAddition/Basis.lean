@@ -51,8 +51,11 @@ private theorem products_eval (i : Fin n) (p : Pairs a b) (x y : Fin n → Digit
   rw [evalWire_last]
   simp only [GateOp.applyPoly,evalWire_inl,map_mul,MvPolynomial.eval_X,inputValues,Bool.false_eq_true,
     ite_false,ite_true,bit]
-  by_cases ex : x i=p.1 <;> by_cases ey : y i=p.2 <;>
-    (simp [Prod.ext_iff,ex,ey] <;> grind)
+  have ep : p=(x i,y i) ↔ x i=p.1 ∧ y i=p.2 :=
+    ⟨fun h => ⟨(congrArg Prod.fst h).symm,(congrArg Prod.snd h).symm⟩,
+      fun h => Prod.ext h.1.symm h.2.symm⟩
+  simp only [ep]
+  by_cases ex : x i=p.1 <;> by_cases ey : y i=p.2 <;> simp [ex,ey]
 
 /-- First-stage output indexed by false for interim and true for transfer. -/
 def firstValue (r a b : ℤ) (side : Bool) (p : ℤ) : ℤ :=
