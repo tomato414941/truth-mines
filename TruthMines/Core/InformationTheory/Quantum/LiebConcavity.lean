@@ -6,10 +6,10 @@ public import TruthMines.Core.InformationTheory.Quantum.GeometricMean
 /-!
 # Lieb's Concavity Theorem and the Wigner–Yanase–Dyson Conjecture
 
-Unconditional finite-dimensional proof of **Lieb's Concavity Theorem** (Lieb 1973, *Adv. Math.*
-**11**, 267–288, Theorem 1) for Target 2 (*Lieb concavity & strong subadditivity of von Neumann
-entropy*) of the approved `quantum-many-body-info` Core track, via the Kubo–Ando geometric-mean
-bisection method (Ando 1979) with zero numerical integration or custom axioms:
+Unconditional finite-dimensional proof of the complementary-exponent case of **Lieb's joint
+concavity theorem** (Lieb 1973, *Adv. Math.* **11**, 267–288, Corollary 1.1). The proof uses the
+Kubo–Ando geometric-mean bisection method (Ando 1979) without numerical integration or custom
+axioms, and serves Target 2 of the `quantum-many-body-info` Core track:
 - Spectral and continuity properties of Mathlib's `CFC.rpow` on complex matrices
   (`cfc_rpow_eq_spectral`, `continuous_rpow_exp_of_posDef`, `continuousOn_matrix_rpow_of_pos`,
   `transpose_rpow`);
@@ -22,9 +22,8 @@ bisection method (Ando 1979) with zero numerical integration or custom axioms:
 - **Lieb's Concavity Theorem — Trace Form (`lieb_concavity_trace`, `lieb_concavity_trace_mul`)** and
   **Resolution of the Wigner–Yanase–Dyson Conjecture (`wigner_yanase_dyson_trace_concave`)**: for
   every rectangular `K : Matrix ι κ ℂ` and `p ∈ [0, 1]`,
-  `(A, B) ↦ Re Tr(Kᴴ A^p K B^{1-p})` is jointly concave on `M_ι(ℂ)_+ × M_κ(ℂ)_+`;
-- **Operator Concavity (`rpow_operator_concave`)** and the **Löwner–Heinz Operator Monotonicity
-  Theorem (`loewner_heinz_rpow_mono`)** for matrix fractional powers `A ↦ A^p` (`p ∈ [0, 1]`).
+  `(A, B) ↦ Re Tr(Kᴴ A^p K B^{1-p})` is jointly concave on `M_ι(ℂ)_+ × M_κ(ℂ)_+`; setting
+  `B = A` gives the trace concavity underlying Wigner–Yanase–Dyson skew information.
 -/
 
 @[expose] public section
@@ -304,30 +303,6 @@ private theorem mem_of_closed_midpoint_Icc {S : Set ℝ}
   exact hClosed.mem_of_tendsto hseq_tendsto (Eventually.of_forall hseq_mem)
 
 omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-private theorem smul_kronecker_right_real (r : ℝ) (X : Matrix ι ι ℂ) (Y : Matrix κ κ ℂ) :
-    X ⊗ₖ (r • Y) = r • (X ⊗ₖ Y) := by
-  ext ⟨i₁, k₁⟩ ⟨i₂, k₂⟩
-  simp [Complex.real_smul, mul_left_comm]
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-private theorem smul_kronecker_left_real (r : ℝ) (X : Matrix ι ι ℂ) (Y : Matrix κ κ ℂ) :
-    (r • X) ⊗ₖ Y = r • (X ⊗ₖ Y) := by
-  ext ⟨i₁, k₁⟩ ⟨i₂, k₂⟩
-  simp [Complex.real_smul, mul_assoc]
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-private theorem kronecker_add_right (X : Matrix ι ι ℂ) (Y₁ Y₂ : Matrix κ κ ℂ) :
-    X ⊗ₖ (Y₁ + Y₂) = X ⊗ₖ Y₁ + X ⊗ₖ Y₂ := by
-  ext ⟨i₁, k₁⟩ ⟨i₂, k₂⟩
-  simp [mul_add]
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-private theorem kronecker_add_left (X₁ X₂ : Matrix ι ι ℂ) (Y : Matrix κ κ ℂ) :
-    (X₁ + X₂) ⊗ₖ Y = X₁ ⊗ₖ Y + X₂ ⊗ₖ Y := by
-  ext ⟨i₁, k₁⟩ ⟨i₂, k₂⟩
-  simp [add_mul]
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
 private theorem continuous_kronecker_pair :
     Continuous (fun P : Matrix ι ι ℂ × Matrix κ κ ℂ => P.1 ⊗ₖ P.2) := by
   refine continuous_matrix fun p q => ?_
@@ -373,7 +348,7 @@ theorem lieb_concavity_kronecker_posDef
       CFC.rpow_zero A₁ hA₁.posSemidef.nonneg, CFC.rpow_one B₁ hB₁.posSemidef.nonneg,
       CFC.rpow_zero A₂ hA₂.posSemidef.nonneg, CFC.rpow_one B₂ hB₂.posSemidef.nonneg,
       CFC.rpow_zero A hA.posSemidef.nonneg, CFC.rpow_one B hB.posSemidef.nonneg,
-      ← smul_kronecker_right_real, ← smul_kronecker_right_real, ← kronecker_add_right]
+      ← Matrix.kronecker_smul, ← Matrix.kronecker_smul, ← Matrix.kronecker_add]
   have hOne : (1 : ℝ) ∈ {q : ℝ | LHS q ≤ RHS q} := by
     change LHS 1 ≤ RHS 1
     dsimp [LHS, RHS]
@@ -381,7 +356,7 @@ theorem lieb_concavity_kronecker_posDef
       CFC.rpow_one A₁ hA₁.posSemidef.nonneg, CFC.rpow_zero B₁ hB₁.posSemidef.nonneg,
       CFC.rpow_one A₂ hA₂.posSemidef.nonneg, CFC.rpow_zero B₂ hB₂.posSemidef.nonneg,
       CFC.rpow_one A hA.posSemidef.nonneg, CFC.rpow_zero B hB.posSemidef.nonneg,
-      ← smul_kronecker_left_real, ← smul_kronecker_left_real, ← kronecker_add_left]
+      ← Matrix.smul_kronecker, ← Matrix.smul_kronecker, ← Matrix.add_kronecker]
   have hMid : ∀ {q₁ q₂ : ℝ},
       q₁ ∈ {q : ℝ | LHS q ≤ RHS q} → q₂ ∈ {q : ℝ | LHS q ≤ RHS q} →
         (q₁ + q₂) / 2 ∈ {q : ℝ | LHS q ≤ RHS q} := by
@@ -443,7 +418,9 @@ private theorem tendsto_rpow_add_inv_smul_one {α : Type*} [Fintype α] [Decidab
   exact hcont.tendsto.comp (tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _
     hpert (Eventually.of_forall hmem))
 
-/-- **Lieb's Concavity Theorem — Kronecker Operator Form (Lieb 1973, Theorem 1)**:
+/-- **Kronecker operator form of complementary-exponent Lieb concavity**.
+This is the operator form of the trace inequality in the case `p + q = 1` of Lieb (1973),
+Corollary 1.1.
 For every `p ∈ [0, 1]`, `t ∈ [0, 1]`, and positive-semidefinite `A₁, A₂ ∈ M_ι(ℂ)_+`,
 `B₁, B₂ ∈ M_κ(ℂ)_+`,
 `(1 - t) (A₁^p ⊗ B₁^{1-p}) + t (A₂^p ⊗ B₂^{1-p}) ≤ ((1 - t) A₁ + t A₂)^p ⊗ ((1 - t) B₁ + t B₂)^{1-p}`. -/
@@ -462,13 +439,13 @@ theorem lieb_concavity_kronecker
       CFC.rpow_zero A₁ hA₁, CFC.rpow_one B₁ hB₁,
       CFC.rpow_zero A₂ hA₂, CFC.rpow_one B₂ hB₂,
       CFC.rpow_zero _ hA, CFC.rpow_one _ hB,
-      ← smul_kronecker_right_real, ← smul_kronecker_right_real, ← kronecker_add_right]
+      ← Matrix.kronecker_smul, ← Matrix.kronecker_smul, ← Matrix.kronecker_add]
   rcases eq_or_lt_of_le hp1 with rfl | hp_lt1
   · rw [sub_self,
       CFC.rpow_one A₁ hA₁, CFC.rpow_zero B₁ hB₁,
       CFC.rpow_one A₂ hA₂, CFC.rpow_zero B₂ hB₂,
       CFC.rpow_one _ hA, CFC.rpow_zero _ hB,
-      ← smul_kronecker_left_real, ← smul_kronecker_left_real, ← kronecker_add_left]
+      ← Matrix.smul_kronecker, ← Matrix.smul_kronecker, ← Matrix.add_kronecker]
   · have hq_pos : 0 < 1 - p := sub_pos.mpr hp_lt1
     let ε : ℕ → ℝ := fun n => ((n : ℝ) + 1)⁻¹
     have hε_pos : ∀ n : ℕ, 0 < ε n := fun n => by dsimp [ε]; positivity
@@ -555,7 +532,8 @@ theorem vec_dotProduct_kronecker_transpose
     _ = ∑ k₂ : κ, ∑ i₂ : ι, ∑ i₁ : ι, star (K i₁ k₁) * X i₁ i₂ * K i₂ k₂ * Y k₂ k₁ :=
         Finset.sum_comm
 
-/-- **Lieb's Concavity Theorem — Rectangular Trace Form (Lieb 1973, Theorem 1)**:
+/-- **Rectangular trace form of Lieb's joint concavity theorem** (Lieb 1973, Corollary 1.1,
+complementary exponents `p` and `1 - p`).
 For every rectangular matrix `K : Matrix ι κ ℂ`, `p ∈ [0, 1]`, `t ∈ [0, 1]`, and
 positive-semidefinite `A₁, A₂ ∈ M_ι(ℂ)_+`, `B₁, B₂ ∈ M_κ(ℂ)_+`,
 `(1 - t) Re Tr(Kᴴ A₁^p K B₁^{1-p}) + t Re Tr(Kᴴ A₂^p K B₂^{1-p}) ≤ Re Tr(Kᴴ ((1 - t) A₁ + t A₂)^p K ((1 - t) B₁ + t B₂)^{1-p})`. -/
@@ -608,7 +586,8 @@ theorem lieb_concavity_trace_mul
       (((1 - t) • A₁ + t • A₂) ^ p * ((1 - t) • B₁ + t • B₂) ^ (1 - p)).trace.re := by
   simpa using lieb_concavity_trace (1 : Matrix ι ι ℂ) hA₁ hA₂ hB₁ hB₂ hp0 hp1 ht0 ht1
 
-/-- **Resolution of the Wigner–Yanase–Dyson Conjecture (Lieb 1973, Corollary 1.1)**:
+/-- **Trace concavity in the Wigner–Yanase–Dyson conjecture** (the diagonal specialization
+of complementary-exponent Lieb joint concavity).
 For every `K : Matrix ι ι ℂ` and `p ∈ [0, 1]`, the Wigner–Yanase–Dyson correlation functional
 `ρ ↦ Re Tr(Kᴴ ρ^p K ρ^{1-p})` is concave on `{ρ : Matrix ι ι ℂ | 0 ≤ ρ}`. -/
 theorem wigner_yanase_dyson_trace_concave
@@ -618,150 +597,6 @@ theorem wigner_yanase_dyson_trace_concave
         t * (Kᴴ * (ρ₂ ^ p) * K * (ρ₂ ^ (1 - p))).trace.re ≤
       (Kᴴ * (((1 - t) • ρ₁ + t • ρ₂) ^ p) * K * (((1 - t) • ρ₁ + t • ρ₂) ^ (1 - p))).trace.re :=
   lieb_concavity_trace K hρ₁ hρ₂ hρ₁ hρ₂ hp0 hp1 ht0 ht1
-
-/-- Geometric-mean exponent bisection on a single positive-definite operator:
-`geomMean (A ^ p) (A ^ q) = A ^ ((p + q) / 2)` for every `p, q ∈ ℝ`. -/
-theorem geomMean_rpow_self_of_posDef {A : Matrix ι ι ℂ} (hA : A.PosDef) (p q : ℝ) :
-    geomMean (A ^ p) (A ^ q) = A ^ ((p + q) / 2) := by
-  let M : Matrix ι ι ℂ := A ^ ((q - p) / 2)
-  have hM_nn : 0 ≤ M := CFC.rpow_nonneg (a := A) (y := (q - p) / 2)
-  have hsqrtX : CFC.sqrt (A ^ p) = A ^ (p / 2) := cfc_sqrt_rpow_of_posDef hA p
-  have hsqrtX_inv : CFC.sqrt (Ring.inverse (A ^ p)) = A ^ (-p / 2) := by
-    rw [ringInverse_rpow_of_posDef hA p, cfc_sqrt_rpow_of_posDef hA (-p)]
-  have hM_sq : M * M = CFC.conjSqrt (Ring.inverse (A ^ p)) (A ^ q) := by
-    simp only [CFC.conjSqrt_apply, hsqrtX_inv, M]
-    rw [← CFC.rpow_add hA.isUnit, ← CFC.rpow_add hA.isUnit, ← CFC.rpow_add hA.isUnit]
-    have he : (q - p) / 2 + (q - p) / 2 = -p / 2 + q + -p / 2 := by ring
-    rw [he]
-  rw [geomMean_eq_of_conjSqrt_sq hM_nn hM_sq]
-  simp only [CFC.conjSqrt_apply, hsqrtX, M]
-  rw [← CFC.rpow_add hA.isUnit, ← CFC.rpow_add hA.isUnit]
-  have hf : p / 2 + (q - p) / 2 + p / 2 = (p + q) / 2 := by ring
-  rw [hf]
-
-private theorem loewner_heinz_rpow_mono_posDef
-    {A B : Matrix ι ι ℂ} (hA : A.PosDef) (hB : B.PosDef) (hAB : A ≤ B)
-    {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    A ^ p ≤ B ^ p := by
-  let S : Set ℝ := {r : ℝ | A ^ r ≤ B ^ r}
-  have hClosed : IsClosed S :=
-    isClosed_le (continuous_rpow_exp_of_posDef hA) (continuous_rpow_exp_of_posDef hB)
-  have h0 : (0 : ℝ) ∈ S := by
-    change A ^ (0 : ℝ) ≤ B ^ (0 : ℝ)
-    rw [CFC.rpow_zero A hA.posSemidef.nonneg, CFC.rpow_zero B hB.posSemidef.nonneg]
-  have h1 : (1 : ℝ) ∈ S := by
-    change A ^ (1 : ℝ) ≤ B ^ (1 : ℝ)
-    rw [CFC.rpow_one A hA.posSemidef.nonneg, CFC.rpow_one B hB.posSemidef.nonneg]
-    exact hAB
-  have hMid : ∀ {r s : ℝ}, r ∈ S → s ∈ S → (r + s) / 2 ∈ S := by
-    intro r s hr hs
-    change A ^ ((r + s) / 2) ≤ B ^ ((r + s) / 2)
-    rw [← geomMean_rpow_self_of_posDef hA r s, ← geomMean_rpow_self_of_posDef hB r s]
-    exact geomMean_mono (posDef_rpow_of_posDef hA r) (posDef_rpow_of_posDef hB r)
-      (posDef_rpow_of_posDef hA s) (posDef_rpow_of_posDef hB s) hr hs
-  exact mem_of_closed_midpoint_Icc hClosed h0 h1 hMid hp0 hp1
-
-/-- **Löwner–Heinz Operator Monotonicity Theorem (Löwner 1934; Heinz 1951)**:
-For every `p ∈ [0, 1]` and positive-semidefinite matrices `0 ≤ A ≤ B` in `M_ι(ℂ)`,
-`A ^ p ≤ B ^ p`. -/
-theorem loewner_heinz_rpow_mono
-    {A B : Matrix ι ι ℂ} (hA : 0 ≤ A) (hAB : A ≤ B) {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
-    A ^ p ≤ B ^ p := by
-  have hB : 0 ≤ B := le_trans hA hAB
-  rcases eq_or_lt_of_le hp0 with rfl | hp_pos
-  · rw [CFC.rpow_zero A hA, CFC.rpow_zero B hB]
-  · have hA_psd : A.PosSemidef := Matrix.nonneg_iff_posSemidef.mp hA
-    have hB_psd : B.PosSemidef := Matrix.nonneg_iff_posSemidef.mp hB
-    refine le_of_tendsto_of_tendsto
-      (tendsto_rpow_add_inv_smul_one hA hp_pos)
-      (tendsto_rpow_add_inv_smul_one hB hp_pos)
-      (Filter.Eventually.of_forall fun n : ℕ => ?_)
-    have hε : (0 : ℝ) < ((n : ℝ) + 1)⁻¹ := by positivity
-    have hAB_n :
-        A + ((n : ℝ) + 1)⁻¹ • (1 : Matrix ι ι ℂ) ≤
-          B + ((n : ℝ) + 1)⁻¹ • (1 : Matrix ι ι ℂ) := by
-      rw [← sub_nonneg, add_sub_add_right_eq_sub, sub_nonneg]
-      exact hAB
-    exact loewner_heinz_rpow_mono_posDef
-      (posDef_add_pos_smul_one hA_psd hε)
-      (posDef_add_pos_smul_one hB_psd hε)
-      hAB_n
-      hp0 hp1
-
-private theorem rpow_operator_concave_posDef
-    {A₁ A₂ : Matrix ι ι ℂ} (hA₁ : A₁.PosDef) (hA₂ : A₂.PosDef)
-    {p t : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
-    (1 - t) • (A₁ ^ p) + t • (A₂ ^ p) ≤ ((1 - t) • A₁ + t • A₂) ^ p := by
-  let A : Matrix ι ι ℂ := (1 - t) • A₁ + t • A₂
-  have hA : A.PosDef := posDef_convex_comb hA₁ hA₂ ht0 ht1
-  let S : Set ℝ := {r : ℝ | (1 - t) • (A₁ ^ r) + t • (A₂ ^ r) ≤ A ^ r}
-  have hClosed : IsClosed S := by
-    refine isClosed_le ?_ (continuous_rpow_exp_of_posDef hA)
-    exact ((continuous_rpow_exp_of_posDef hA₁).const_smul (1 - t)).add
-      ((continuous_rpow_exp_of_posDef hA₂).const_smul t)
-  have h0 : (0 : ℝ) ∈ S := by
-    change (1 - t) • (A₁ ^ (0 : ℝ)) + t • (A₂ ^ (0 : ℝ)) ≤ A ^ (0 : ℝ)
-    rw [CFC.rpow_zero A₁ hA₁.posSemidef.nonneg, CFC.rpow_zero A₂ hA₂.posSemidef.nonneg,
-      CFC.rpow_zero A hA.posSemidef.nonneg, ← add_smul, sub_add_cancel, one_smul]
-  have h1 : (1 : ℝ) ∈ S := by
-    change (1 - t) • (A₁ ^ (1 : ℝ)) + t • (A₂ ^ (1 : ℝ)) ≤ A ^ (1 : ℝ)
-    rw [CFC.rpow_one A₁ hA₁.posSemidef.nonneg, CFC.rpow_one A₂ hA₂.posSemidef.nonneg,
-      CFC.rpow_one A hA.posSemidef.nonneg]
-  have hMid : ∀ {r s : ℝ}, r ∈ S → s ∈ S → (r + s) / 2 ∈ S := by
-    intro r s hr hs
-    change (1 - t) • (A₁ ^ ((r + s) / 2)) + t • (A₂ ^ ((r + s) / 2)) ≤ A ^ ((r + s) / 2)
-    rw [← geomMean_rpow_self_of_posDef hA₁ r s, ← geomMean_rpow_self_of_posDef hA₂ r s,
-      ← geomMean_rpow_self_of_posDef hA r s]
-    have h₁ := geomMean_concave
-      (posDef_rpow_of_posDef hA₁ r) (posDef_rpow_of_posDef hA₂ r)
-      (posDef_rpow_of_posDef hA₁ s) (posDef_rpow_of_posDef hA₂ s) ht0 ht1
-    have h₂ := geomMean_mono
-      (posDef_convex_comb (posDef_rpow_of_posDef hA₁ r) (posDef_rpow_of_posDef hA₂ r) ht0 ht1)
-      (posDef_rpow_of_posDef hA r)
-      (posDef_convex_comb (posDef_rpow_of_posDef hA₁ s) (posDef_rpow_of_posDef hA₂ s) ht0 ht1)
-      (posDef_rpow_of_posDef hA s) hr hs
-    exact le_trans h₁ h₂
-  exact mem_of_closed_midpoint_Icc hClosed h0 h1 hMid hp0 hp1
-
-/-- **Operator Concavity of Matrix Fractional Powers `A ↦ A ^ p` (`p ∈ [0, 1]`)**:
-For every `p ∈ [0, 1]`, `t ∈ [0, 1]`, and positive-semidefinite `A₁, A₂ ∈ M_ι(ℂ)_+`,
-`(1 - t) A₁ ^ p + t A₂ ^ p ≤ ((1 - t) A₁ + t A₂) ^ p`. -/
-theorem rpow_operator_concave
-    {A₁ A₂ : Matrix ι ι ℂ} (hA₁ : 0 ≤ A₁) (hA₂ : 0 ≤ A₂)
-    {p t : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
-    (1 - t) • (A₁ ^ p) + t • (A₂ ^ p) ≤ ((1 - t) • A₁ + t • A₂) ^ p := by
-  have hA : 0 ≤ (1 - t) • A₁ + t • A₂ :=
-    add_nonneg (smul_nonneg (sub_nonneg.mpr ht1) hA₁) (smul_nonneg ht0 hA₂)
-  rcases eq_or_lt_of_le hp0 with rfl | hp_pos
-  · rw [CFC.rpow_zero A₁ hA₁, CFC.rpow_zero A₂ hA₂, CFC.rpow_zero _ hA, ← add_smul,
-      sub_add_cancel, one_smul]
-  · have hA₁_psd : A₁.PosSemidef := Matrix.nonneg_iff_posSemidef.mp hA₁
-    have hA₂_psd : A₂.PosSemidef := Matrix.nonneg_iff_posSemidef.mp hA₂
-    have htL :
-        Tendsto (fun n : ℕ =>
-            (1 - t) • ((A₁ + ((n : ℝ) + 1)⁻¹ • (1 : Matrix ι ι ℂ)) ^ p) +
-              t • ((A₂ + ((n : ℝ) + 1)⁻¹ • (1 : Matrix ι ι ℂ)) ^ p))
-          atTop (𝓝 ((1 - t) • (A₁ ^ p) + t • (A₂ ^ p))) :=
-      ((tendsto_rpow_add_inv_smul_one hA₁ hp_pos).const_smul (1 - t)).add
-        ((tendsto_rpow_add_inv_smul_one hA₂ hp_pos).const_smul t)
-    have htR :
-        Tendsto (fun n : ℕ =>
-            (((1 - t) • A₁ + t • A₂) + ((n : ℝ) + 1)⁻¹ • (1 : Matrix ι ι ℂ)) ^ p)
-          atTop (𝓝 (((1 - t) • A₁ + t • A₂) ^ p)) :=
-      tendsto_rpow_add_inv_smul_one hA hp_pos
-    refine le_of_tendsto_of_tendsto htL htR (Filter.Eventually.of_forall fun n : ℕ => ?_)
-    have hε : (0 : ℝ) < ((n : ℝ) + 1)⁻¹ := by positivity
-    have hconv_id :
-        (1 - t) • (A₁ + ((n : ℝ) + 1)⁻¹ • (1 : Matrix ι ι ℂ)) +
-            t • (A₂ + ((n : ℝ) + 1)⁻¹ • (1 : Matrix ι ι ℂ)) =
-          ((1 - t) • A₁ + t • A₂) + ((n : ℝ) + 1)⁻¹ • (1 : Matrix ι ι ℂ) := by
-      rw [smul_add, smul_add, add_add_add_comm, ← add_smul, sub_add_cancel, one_smul]
-    dsimp only
-    rw [← hconv_id]
-    exact rpow_operator_concave_posDef
-      (posDef_add_pos_smul_one hA₁_psd hε)
-      (posDef_add_pos_smul_one hA₂_psd hε)
-      hp0 hp1 ht0 ht1
 
 end LiebConcavityTheorem
 

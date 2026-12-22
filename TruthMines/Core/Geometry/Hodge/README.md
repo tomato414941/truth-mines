@@ -26,12 +26,34 @@ period lattice with the pair of periods and exponential membership
 criterion used by the BSD regulator. The previous period-set API is the
 carrier of the native integer submodule.
 
+`ComplexTori/Torsion.lean` proves that multiplication by any positive
+integer `n` on the actual quotient is surjective and identifies its
+native Mathlib kernel, `AddSubgroup.torsionBy (ComplexTorus L) n`, with
+`(ZMod n) ^ ι` via the `1/n`-scaled coordinates of any integral basis.
+Every fiber has `n ^ (2 * finrank ℂ V)` points.
+
 This development states the period theorem for a marked lattice. It does
 not assert the algebraicity of the torus, existence of a polarizing line
 bundle, or any Hodge-cohomology theorem.
 
 Reference: Birkenhake and Lange, *Complex Abelian Varieties*, Ch. 4, §2,
 "The Riemann Relations."
+
+## Hermitian polarizations
+
+`ComplexTori/Hermitian.lean` proves that Riemann forms on a lattice
+correspond bijectively to positive definite Hermitian sesquilinear forms
+whose imaginary part is integral on the lattice, via
+`H(u, v) = E(u, iv) + iE(u, v)` and `E(u, v) = Im H(u, v)`.
+Both round trips are the identity
+(`riemannFormEquivHermitianPolarization`). The Hermitian side uses Mathlib
+sesquilinear forms with conjugate-linearity in the first argument.
+On a full discrete lattice this is the Hermitian form attached to its
+complex-torus polarization; the construction does not assert a
+polarizing line bundle.
+
+Reference: Birkenhake and Lange, *Complex Abelian Varieties*,
+Ch. 2, §1 and Ch. 4, §1.
 
 ## Maps and polarized complements
 
@@ -51,3 +73,183 @@ or comparison with scheme or sheaf cohomology.
 
 Reference: Ribet and Stein, *Lectures on Modular Forms and Hecke
 Operators*, Chapter 13, Theorem 13.3.8.
+
+## Dual lattices and polarization isogenies
+
+`ComplexTori/DualLattice.lean` identifies the dual lattice
+`L̂ = {v | E(v, L) ⊆ ℤ}` of a Riemann form using Mathlib's
+`BilinForm.dualSubmodule`. It proves nondegeneracy of the form,
+`L ⊆ L̂`, the discrete full lattice structure on `L̂`, biduality,
+some nonzero integer multiplier `d` with `d • L̂ ⊆ L`, and
+`L̂ = L` for a principal marking. The proof chooses a Gram determinant
+as the multiplier. The identity on the covering complex vector space
+induces a surjective analytic map of the actual torus quotients
+`V ⧸ L → V ⧸ L̂` with finite kernel.
+
+This is the lattice-level polarization isogeny. Neither identification
+with the conjugate-linear-functional dual torus nor with the Picard
+variety is asserted. See Birkenhake and Lange, *Complex Abelian
+Varieties*, Ch. 2, §4 and Ch. 4, §1 (1st ed.), and
+[Snowden's analytic notes](https://public.websites.umich.edu/asnowden/teaching/2013/679/L03.html).
+
+## The smooth de Rham complex of a compact torus
+
+`ComplexTori/DeRhamForms.lean` uses the real tangent spaces of the same
+quotient atlas. Smooth complex-valued forms pull back to the cover;
+periodic smooth forms descend, and the pullback is faithful.
+
+`ComplexTori/DeRham.lean` gives the ordinary exterior derivative in
+these covering coordinates and its closed-modulo-exact cohomology.
+The theorem `torusDeRhamEquiv` says that, in every degree, each class
+on a compact torus has a unique translation-invariant representative.
+The theorem `torusDeRham_unique_translationInvariant` states this using
+the actual manifold pullback by every quotient translation; those
+translations have identity derivative in the covering atlas.
+`mem_torusExactForms_succ_iff` identifies exactness with existence of
+a smooth primitive. The complex-linear map sends the constant alternating covector to
+the class of the corresponding descended form. The proof averages
+along an integral period basis and explicitly constructs a smooth
+primitive for the difference. No polarization is needed.
+
+Reference: [Meinrenken, *Group Actions on Manifolds*, Proposition 4.8](https://www.math.utoronto.ca/mein/teaching/LectureNotes/action.pdf#page=41)
+for the compact-group result. This formalization computes the smooth
+complex-valued de Rham groups; it does not prove a graded-ring or
+singular, algebraic, Dolbeault, or sheaf cohomology comparison.
+
+## Hodge decomposition on the smooth de Rham quotient
+
+`ComplexTori/HodgeDecomposition.lean` identifies the `(p,k-p)` summand
+with the classes admitting actual closed smooth forms of that type.
+`torusDeRham_type_iff_constant` shows that the unique invariant
+representative detects this condition. `torusHodgeDecomposition` is the
+canonical complex-linear map from the internal direct sum of these
+subspaces to the same degree-`k` quotient. `torusConjCohom_pure_iff`
+proves Hodge symmetry for the conjugation induced by actual smooth forms.
+
+At a real tangent space, the weight operator inserts its complex structure
+into each slot and sums. After complexification these insertions count
+the (+i) and (-i) directions separately, so its (i(2p-k))-eigenspace
+is the usual type ((p,k-p)). The proof splits the individual slots
+and projects using polynomials in the total action, which preserve
+alternation. Continuous linearity of period averaging proves that this
+pointwise condition passes to the invariant representative, without
+having to choose a metric or identify a different cohomology theory.
+
+References: [Kaloghiros, *Hodge Theory Lecture Notes*, Theorem 0.1 and §4.2](https://people.brunel.ac.uk/~mastaak/Hodge_lectures.pdf)
+and [Birkenhake–Lange, *Complex Abelian Varieties*, §1.4](https://doi.org/10.1007/978-3-662-06307-1_3).
+
+## Smooth Dolbeault cohomology on compact tori
+
+`ComplexTori/DolbeaultDifferential.lean` projects the actual exterior
+derivative to its antiholomorphic component on the existing smooth pure
+forms. It proves the bidegree split and the square-zero identity.
+`ComplexTori/Dolbeault.lean` computes the genuine quotient of smooth
+closed forms by smooth boundaries: `torusDolbeaultEquiv` maps a constant
+pure alternating covector to its class, and every class has exactly
+one representative of this form.
+
+The proof uses Mathlib's Fourier system on a product of real circles.
+`FourierAnalysis.lean` and `FourierSynthesis.lean` justify the Fourier
+analysis, rapid coefficient decay, and smooth synthesis on the actual
+quotient. `DolbeaultSymbols.lean` and `DolbeaultHomotopy.lean` assemble
+the bounded contraction of the nonzero modes, including the bottom
+antiholomorphic degree. The invariant representative is independent of
+the auxiliary lattice basis. No polarization, singular cohomology,
+or sheaf or algebraic comparison is assumed or proved.
+
+Reference: Mumford, *Abelian Varieties*, Ch. I, §1(E), pp. 4–8 (the
+Fourier proof credited there to C. P. Ramanujam); see also
+[Schnell, *Lecture 3*, Lemma 3.2](https://www.math.stonybrook.edu/~cschnell/mat615/lectures/lecture3.pdf#page=2).
+
+## Hard Lefschetz for flat Hermitian metrics
+
+[ComplexTori/Lefschetz.lean](ComplexTori/Lefschetz.lean) proves Hard Lefschetz on the same smooth complex
+de Rham cohomology for every compact complex torus with a flat Hermitian
+metric, in all degrees. For k ≤ n, the (n-k)-fold exterior multiplication
+by the Kähler form gives a complex-linear equivalence from degree k to
+degree 2n-k. The form is the imaginary part of the Hermitian inner product,
+written in any orthonormal frame, and the action does not depend on the
+choice of that frame.
+
+For different flat metrics on one fixed torus, choose a complex frame
+for each metric and use the basis-parametrized theorem
+TorusLefschetz.torusHardLefschetz. Each frame determines the metric for
+which it is orthonormal; the ambient norm, lattice, and cohomology type
+stay fixed. Orthonormal-frame independence compares frames for the
+same metric, not arbitrary Kähler classes.
+
+The proof descends smooth wedge multiplication to the closed-modulo-exact
+quotient, then uses the unique translation-invariant representatives and
+Mathlib's basis of exterior powers. The product on smooth forms is the
+ordinary two-form shuffle product. No comparison to singular or algebraic
+cohomology, polarization of the torus, or extension to non-flat metrics is
+assumed or asserted. The [primitive decomposition](#primitive-lefschetz-decomposition)
+is proved in the following module.
+
+Reference: [Arapura, Algebraic Geometry over the Complex Numbers,
+Theorem 13.1.1](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=49),
+its complementary-degree isomorphism for compact complex tori with flat metrics. Related formal
+linear algebra appears in [the Markman/Weil-classes development](https://github.com/vltanh/lean4-markman25-hodge-abelian-fourfolds/blob/main/WeilClasses/AbelianVariety/Lemmas.lean);
+that work treats wedge powers in an exterior algebra model rather than the
+smooth de Rham quotient used here.
+
+## Primitive Lefschetz decomposition
+
+[ComplexTori/PrimitiveDecomposition.lean](ComplexTori/PrimitiveDecomposition.lean)
+uses the actual Kähler action on the same smooth complex de Rham quotient.
+The primitive subspace in degree i ≤ n is the kernel of the power n-i+1
+of that action, and is zero above the middle degree. It does not depend
+on the choice of orthonormal frame. For every degree k ≤ n, the direct-sum map from the
+primitive spaces in degrees k-2j is the literal sum of their j-fold
+Kähler powers, and is an equivalence. For n ≤ k ≤ 2n, transport the
+degree-(2n-k) decomposition by the complementary-degree isomorphism;
+the formal evaluation formula also specifies the resulting powers.
+Cohomology above degree 2n vanishes.
+
+This uses the primitive decomposition part of
+[Arapura, Theorem 13.1.1](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=49)
+for flat compact complex tori. The principal step is splitting the
+kernel of L^(n-k+1) along the image of L from degree k-2 using the
+already verified Hard Lefschetz isomorphism. The
+[abstract rational Hodge-package formalization](https://github.com/Masa202611/hodge_conjecture_lean/blob/main/HodgeConjectureLean/Frontier/LefschetzSl2AndMotivatedCycles.lean)
+proves related existence and uniqueness from abstract Hard Lefschetz
+and vanishing hypotheses below the middle dimension. Here both inputs
+are proved for the genuine smooth de Rham quotient, and the morphisms
+and the high-degree formulas refer to that same quotient. No
+Hodge–Riemann positivity or cohomology comparison is claimed.
+
+## Hodge–Riemann bilinear relations
+
+[ComplexTori/TopIntegration.lean](ComplexTori/TopIntegration.lean) constructs
+oriented top-form integration on the actual smooth quotient as a Haar
+integral times the positive lattice-cell volume. The genuine exterior
+derivative has zero Fourier coefficient at zero frequency, which proves
+the torus Stokes identity. Integration of a top-degree class agrees with
+integration of every closed representative and is independent of both
+the integral lattice basis and the complex frame.
+
+[ComplexTori/HodgeRiemann.lean](ComplexTori/HodgeRiemann.lean) proves
+the Hodge–Riemann relations on the same smooth complex de Rham
+cohomology for every flat Hermitian metric. In each degree k ≤ n,
+the signed geometric bilinear pairing vanishes on noncomplementary
+types. For a nonzero primitive class of type (p,k-p), multiplying
+its conjugate square by the Weil phase i^(2p-k) gives a real, strictly
+positive number. In an orthonormal frame the exact formula is the
+positive lattice-cell volume times (n-k)! times the sum of squared
+absolute values of its invariant real-frame coefficients.
+
+Orthogonality follows from the full rotation characters and the zero
+Hodge weight in top degree. For positivity,
+[ComplexTori/PrimitivePairCoefficients.lean](ComplexTori/PrimitivePairCoefficients.lean)
+computes the complementary Kähler coefficient by lowering and
+inclusion–exclusion, and
+[ComplexTori/ExteriorShuffle.lean](ComplexTori/ExteriorShuffle.lean)
+computes the native wedge and tangent-rotation signs. The sign,
+factorial, conjugation, and Haar normalization all refer to the
+same geometric pairing.
+
+Reference: [Arapura, Algebraic Geometry over the Complex Numbers,
+Theorem 13.1.3, p. 128](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=50),
+specialized to flat compact complex tori. No projectivity or integral
+polarization hypothesis, sheaf comparison, or extension to general
+compact Kähler manifolds is claimed.

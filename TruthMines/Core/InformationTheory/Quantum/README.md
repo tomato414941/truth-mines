@@ -55,20 +55,31 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   Data-Processing Monotonicity of Uhlmann Fidelity** (`QuantumChannel.rootFidelity_le`,
   `QuantumChannel.uhlmannFidelity_le`), and the **Fuchs–van de Graaf Upper Inequality**
   (`traceDistance_sq_add_uhlmannFidelity_le_one`, `traceDistance_le_sqrt_one_sub_uhlmannFidelity`).
-- **`GeometricMean.lean`**: Kubo–Ando operator geometric mean `geomMean`, Riccati identity,
-  **Pusz–Woronowicz Extremal Theorem**, and joint operator monotonicity and concavity
-  (`geomMean_mono`, `geomMean_concave`) on positive-definite matrices.
-- **`LiebConcavity.lean`**: **Lieb's Concavity Theorem** in operator Kronecker form
-  (`lieb_concavity_kronecker`) and trace form (`lieb_concavity_trace`), resolution of the
-  **Wigner–Yanase–Dyson Conjecture** (`wigner_yanase_dyson_trace_concave`), and the
-  **Löwner–Heinz Operator Monotonicity Theorem** (`loewner_heinz_rpow_mono`) with fractional-power
-  operator concavity (`rpow_operator_concave`).
-- **`RelativeEntropy.lean`**: Positive-definite Umegaki relative entropy
-  `posDefRelativeEntropy`, its joint convexity (`posDefRelativeEntropy_convex`),
-  partial-trace monotonicity (`posDefRelativeEntropy_partialTraceRight_le`,
-  `posDefRelativeEntropy_partialTraceLeft_le`), and **Klein's Inequality**
-  (`posDefRelativeEntropy_nonneg_of_trace_eq`). The extension to arbitrary
-  positive-semidefinite states and Lieb–Ruskai strong subadditivity is future work.
+- **`SchmidtDecomposition.lean`**: Matrix singular value decomposition
+  (`Matrix.exists_svd`: `A = W * diagonal s * Uᴴ` with `U` unitary, `s ≥ 0`,
+  `Wᴴ * W` the diagonal support projection of `s`, and
+  `Aᴴ * A = U * diagonal (s ^ 2) * Uᴴ`), the **Schmidt Decomposition** of a
+  bipartite vector (`exists_schmidt_decomposition`), identification of the
+  marginals of a pure bipartite state with the Gram matrices of its coefficient
+  matrix (`DensityMatrix.marginalLeft_pureVec`, `DensityMatrix.marginalRight_pureVec`),
+  equality of their nonzero eigenvalues with multiplicity
+  (`DensityMatrix.filter_ne_zero_roots_marginalLeft_pureVec`), and equality of
+  their von Neumann entropies (`DensityMatrix.vonNeumannEntropy_marginalLeft_pureVec`),
+  so the entanglement entropy of a pure bipartite state is well defined.
+
+- **`GeometricMean.lean`**: Kubo–Ando operator geometric mean `geomMean`, its Riccati identity,
+  the Pusz–Woronowicz extremal theorem, and joint monotonicity and concavity on positive-definite
+  matrices (`geomMean_mono`, `geomMean_concave`).
+- **`LiebConcavity.lean`**: the complementary-exponent case of Lieb's joint concavity theorem
+  (Lieb 1973, Corollary 1.1), in Kronecker operator and rectangular trace forms
+  (`lieb_concavity_kronecker`, `lieb_concavity_trace`), and its Wigner–Yanase–Dyson trace
+  specialization (`wigner_yanase_dyson_trace_concave`).
+- **`RelativeEntropy.lean`**: Umegaki relative entropy on positive-definite matrices
+  (`posDefRelativeEntropy`), joint convexity (`posDefRelativeEntropy_convex`), monotonicity under
+  either partial trace (`posDefRelativeEntropy_partialTraceRight_le`,
+  `posDefRelativeEntropy_partialTraceLeft_le`), and the equal-trace case of Klein's inequality
+  (`posDefRelativeEntropy_nonneg_of_trace_eq`). General quantum-channel data processing
+  and Lieb–Ruskai strong subadditivity are not proved in this module.
 
 ## Mathematical References
 
@@ -88,6 +99,10 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
 - Christopher A. Fuchs and Jeroen van de Graaf, *"Cryptographic distinguishability measures for
   quantum-mechanical states"*, IEEE Transactions on Information Theory **45** (1999), 1216–1227,
   <https://doi.org/10.1109/18.761271>.
+- Erhard Schmidt, *"Zur Theorie der linearen und nichtlinearen Integralgleichungen"*,
+  Mathematische Annalen **63** (1907), 433–476.
+- Michael A. Nielsen and Isaac L. Chuang, *Quantum Computation and Quantum Information*,
+  Cambridge University Press (2010), Theorem 2.5 and §2.5.
 - Elliott H. Lieb, *"Convex trace functions and the Wigner–Yanase–Dyson conjecture"*, Advances
   in Mathematics **11** (1973), 267–288, <https://doi.org/10.1016/0001-8708(73)90011-X>.
 - Tsuyoshi Ando, *"Concavity of certain maps on positive definite matrices and applications

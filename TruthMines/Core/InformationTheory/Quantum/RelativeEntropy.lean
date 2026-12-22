@@ -4,7 +4,7 @@ public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continu
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
 public import Mathlib.Data.ZMod.Basic
 public import TruthMines.Core.InformationTheory.Quantum.LiebConcavity
-public import TruthMines.Core.InformationTheory.Quantum.Stinespring
+public import TruthMines.Core.InformationTheory.Quantum.DensityAndPartialTrace
 
 /-!
 # Positive-Definite Umegaki Quantum Relative Entropy: Joint Convexity and Klein's Inequality
@@ -16,16 +16,14 @@ positive-definite theory (joint convexity, partial-trace monotonicity, and Klein
 inequality); the extension to arbitrary positive-semidefinite states, general CPTP
 data processing, and Lieb–Ruskai strong subadditivity remain future work built on this
 positive-definite core:
-- Functional-calculus bridges for `CFC.log` and `Real.negMulLog` under isometric conjugation
-  (`cfc_conj_isometry`, `vonNeumannEntropy_conjIsometry`), Kronecker identity embeddings
-  (`cfc_kronecker_one_right`, `cfc_one_kronecker_left`), and norm continuity of
-  `vonNeumannEntropy` (`continuousOn_cfc_negMulLog`);
+- Functional-calculus bridges for isometric conjugation and right tensoring with the identity
+  (`cfc_log_conj_isometry`, `cfc_kronecker_one_right`);
 - Positive-definite Umegaki relative entropy
   `posDefRelativeEntropy A B = Re Tr(A (CFC.log A - CFC.log B))`, its `h → 0⁺` power-difference
   limit from `LiebConcavity.lieb_concavity_trace_mul`, **Joint Convexity**
   (`posDefRelativeEntropy_convex`), discrete sign-shift Weyl–Heisenberg unitary twirling,
   **Partial-Trace Monotonicity** (`posDefRelativeEntropy_partialTraceRight_le`,
-  `posDefRelativeEntropy_partialTraceLeft_le`), and **Klein's Inequality**
+  `posDefRelativeEntropy_partialTraceLeft_le`), and the **equal-trace case of Klein's inequality**
   (`posDefRelativeEntropy_nonneg_of_trace_eq`).
 -/
 
@@ -38,27 +36,12 @@ open Filter Topology
 
 namespace TruthMines.Core.InformationTheory.Quantum
 
-/-! ## Functional-calculus bridges for `CFC.log`, isometries, and `vonNeumannEntropy` -/
+/-! ## Functional calculus for isometric conjugation and tensoring with the identity -/
 
 section FunctionalCalculusBridges
 
 variable {ι κ α : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
   [Fintype α] [DecidableEq α]
-
-omit [DecidableEq ι] in
-/-- Every quantum state `ρ : DensityMatrix ι` forces the index type `ι` to be nonempty
-(since `Tr(ρ) = 1 ≠ 0`). -/
-theorem DensityMatrix.nonempty (ρ : DensityMatrix ι) : Nonempty ι := by
-  by_contra h
-  have : IsEmpty ι := not_nonempty_iff.mp h
-  have htr : ρ.mat.trace = 0 := by simp [Matrix.trace]
-  exact one_ne_zero (ρ.trace_one.symm.trans htr)
-
-omit [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ] in
-private theorem conjTranspose_kronecker (X : Matrix ι ι ℂ) (Y : Matrix κ κ ℂ) :
-    (X ⊗ₖ Y)ᴴ = Xᴴ ⊗ₖ Yᴴ := by
-  ext ⟨i₁, k₁⟩ ⟨i₂, k₂⟩
-  simp [Matrix.conjTranspose_apply]
 
 private def isometryNonUnitalStarAlgHom (V : Matrix α ι ℂ) (hV : Vᴴ * V = 1) :
     Matrix ι ι ℂ →⋆ₙₐ[ℝ] Matrix α α ℂ where
@@ -109,81 +92,6 @@ theorem cfc_log_conj_isometry (V : Matrix α ι ℂ) (hV : Vᴴ * V = 1)
     CFC.log (V * H * Vᴴ) = V * CFC.log H * Vᴴ :=
   cfc_conj_isometry V hV hH Real.log_zero
 
-/-- Unitary conjugation commutes with `cfc f` for every `f : ℝ → ℝ` on Hermitian matrices. -/
-theorem cfc_conj_unitary {U : Matrix ι ι ℂ} (hU : U ∈ Matrix.unitaryGroup ι ℂ)
-    {H : Matrix ι ι ℂ} (hH : H.IsHermitian) (f : ℝ → ℝ) :
-    cfc f (U * H * Uᴴ) = U * cfc f H * Uᴴ := by
-  let ψ : Matrix ι ι ℂ →⋆ₐ[ℝ] Matrix ι ι ℂ :=
-    (Unitary.conjStarAlgAut ℂ (Matrix ι ι ℂ) ⟨U, hU⟩).toStarAlgHom.restrictScalars ℝ
-  have hcont : ContinuousOn f (spectrum ℝ H) := by
-    rw [continuousOn_iff_continuous_domRestrict]; fun_prop
-  have hcont_ψ : Continuous ψ := by
-    change Continuous (fun M : Matrix ι ι ℂ => U * M * Uᴴ)
-    fun_prop
-  have hψH : IsSelfAdjoint (ψ H) := by
-    change (U * H * Uᴴ)ᴴ = U * H * Uᴴ
-    rw [Matrix.conjTranspose_mul, Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose,
-      hH.eq, Matrix.mul_assoc]
-  simpa [ψ, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using
-    (StarAlgHomClass.map_cfc (S := ℝ) ψ f H hcont hcont_ψ hH.isSelfAdjoint hψH).symm
-
-/-- `cfc f` on a real diagonal matrix applies `f` entrywise along the diagonal. -/
-theorem cfc_diagonal_real (d : ι → ℝ) (f : ℝ → ℝ) :
-    cfc f (Matrix.diagonal (fun i => (d i : ℂ))) =
-      Matrix.diagonal (fun i => (f (d i) : ℂ)) := by
-  by_cases hι : Nonempty ι
-  · let D : Matrix ι ι ℂ := Matrix.diagonal (fun i => (d i : ℂ))
-    have hD : D.IsHermitian := by
-      ext i j
-      by_cases h : i = j
-      · subst h; simp [D]
-      · simp [D, Matrix.diagonal, h, Ne.symm h]
-    have hmem : ∀ i : ι, d i ∈ spectrum ℝ D := by
-      intro i
-      rw [spectrum.mem_iff]
-      change ¬IsUnit (algebraMap ℝ (Matrix ι ι ℂ) (d i) - D)
-      rw [Matrix.isUnit_iff_isUnit_det]
-      have hdiag : algebraMap ℝ (Matrix ι ι ℂ) (d i) - D =
-          Matrix.diagonal (fun j => ((d i - d j : ℝ) : ℂ)) := by
-        ext r s
-        by_cases hrs : r = s
-        · subst hrs; simp [D, Algebra.algebraMap_eq_smul_one]
-        · simp [D, Matrix.diagonal, hrs, Algebra.algebraMap_eq_smul_one]
-      rw [hdiag, Matrix.det_diagonal]
-      rw [Finset.prod_eq_zero (Finset.mem_univ i) (by simp)]
-      exact not_isUnit_zero
-    let φ : C(spectrum ℝ D, ℝ) →⋆ₐ[ℝ] Matrix ι ι ℂ :=
-      { toFun := fun g => Matrix.diagonal (fun i => ((g ⟨d i, hmem i⟩ : ℝ) : ℂ))
-        map_zero' := by ext i j; by_cases h : i = j <;> simp [Matrix.diagonal, h]
-        map_one' := by simp [Matrix.diagonal_one]
-        map_mul' := fun g₁ g₂ => by simp [Matrix.diagonal_mul_diagonal]
-        map_add' := fun g₁ g₂ => by simp [Matrix.diagonal_add]
-        commutes' := fun r => by
-          ext i j; by_cases h : i = j <;> simp [Matrix.diagonal, h, Algebra.algebraMap_eq_smul_one]
-        map_star' := fun g => by
-          ext i j
-          by_cases h : i = j
-          · subst h; simp
-          · simp [Matrix.diagonal, h, Ne.symm h] }
-    have hcont_φ : Continuous φ := by
-      change Continuous (fun g : C(spectrum ℝ D, ℝ) =>
-        Matrix.diagonal (fun i => ((g ⟨d i, hmem i⟩ : ℝ) : ℂ)))
-      refine continuous_matrix fun i j => ?_
-      by_cases hij : i = j
-      · subst hij
-        simp only [Matrix.diagonal_apply_eq]
-        exact Complex.continuous_ofReal.comp
-          (continuous_eval_const (⟨d i, hmem i⟩ : spectrum ℝ D))
-      · simp [Matrix.diagonal, hij, continuous_const]
-    have hid_φ : φ (.restrict (spectrum ℝ D) (.id ℝ)) = D := rfl
-    have hEq := cfcHom_eq_of_continuous_of_map_id hD.isSelfAdjoint φ hcont_φ hid_φ
-    change cfc f D = _
-    rw [cfc_apply f D hD.isSelfAdjoint (by rw [continuousOn_iff_continuous_domRestrict]; fun_prop),
-      hEq]
-    rfl
-  · have : IsEmpty ι := not_nonempty_iff.mp hι
-    exact Subsingleton.elim _ _
-
 /-- Right tensoring with the identity `H ↦ H ⊗ₖ 1` commutes with `cfc f` on Hermitian matrices. -/
 theorem cfc_kronecker_one_right {H : Matrix ι ι ℂ} (hH : H.IsHermitian) (f : ℝ → ℝ) :
     cfc f (H ⊗ₖ (1 : Matrix κ κ ℂ)) = cfc f H ⊗ₖ (1 : Matrix κ κ ℂ) := by
@@ -210,147 +118,8 @@ theorem cfc_kronecker_one_right {H : Matrix ι ι ℂ} (hH : H.IsHermitian) (f :
     rw [continuousOn_iff_continuous_domRestrict]; fun_prop
   have hφH : IsSelfAdjoint (φ H) := by
     change (H ⊗ₖ (1 : Matrix κ κ ℂ))ᴴ = H ⊗ₖ (1 : Matrix κ κ ℂ)
-    rw [conjTranspose_kronecker, hH.eq, Matrix.conjTranspose_one]
+    rw [Matrix.conjTranspose_kronecker, hH.eq, Matrix.conjTranspose_one]
   exact (StarAlgHomClass.map_cfc (S := ℝ) φ f H hcont_f hcont_φ hH.isSelfAdjoint hφH).symm
-
-/-- Left tensoring with the identity `H ↦ 1 ⊗ₖ H` commutes with `cfc f` on Hermitian matrices. -/
-theorem cfc_one_kronecker_left {H : Matrix κ κ ℂ} (hH : H.IsHermitian) (f : ℝ → ℝ) :
-    cfc f ((1 : Matrix ι ι ℂ) ⊗ₖ H) = (1 : Matrix ι ι ℂ) ⊗ₖ cfc f H := by
-  let φ : Matrix κ κ ℂ →⋆ₐ[ℝ] Matrix (ι × κ) (ι × κ) ℂ :=
-    { toFun := fun Y => (1 : Matrix ι ι ℂ) ⊗ₖ Y
-      map_one' := Matrix.one_kronecker_one
-      map_mul' := fun X Y => by rw [← Matrix.mul_kronecker_mul, mul_one]
-      map_zero' := Matrix.kronecker_zero _
-      map_add' := fun X Y => by ext ⟨i₁, k₁⟩ ⟨i₂, k₂⟩; simp [mul_add]
-      commutes' := fun r => by
-        ext ⟨i₁, k₁⟩ ⟨i₂, k₂⟩
-        simp [Algebra.algebraMap_eq_smul_one, Complex.real_smul, Matrix.one_apply, Prod.ext_iff]
-        by_cases hi : i₁ = i₂ <;> by_cases hk : k₁ = k₂ <;> simp [hi, hk]
-      map_star' := fun Y => by
-        ext ⟨i₁, k₁⟩ ⟨i₂, k₂⟩
-        by_cases hi : i₁ = i₂
-        · subst hi; simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply]
-        · simp [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_apply, hi, Ne.symm hi] }
-  have hcont_φ : Continuous φ := by
-    change Continuous (fun Y : Matrix κ κ ℂ => (1 : Matrix ι ι ℂ) ⊗ₖ Y)
-    refine continuous_matrix fun p q => ?_
-    exact (continuous_const.mul ((continuous_apply q.2).comp (continuous_apply p.2)))
-  have hcont_f : ContinuousOn f (spectrum ℝ H) := by
-    rw [continuousOn_iff_continuous_domRestrict]; fun_prop
-  have hφH : IsSelfAdjoint (φ H) := by
-    change ((1 : Matrix ι ι ℂ) ⊗ₖ H)ᴴ = (1 : Matrix ι ι ℂ) ⊗ₖ H
-    rw [conjTranspose_kronecker, Matrix.conjTranspose_one, hH.eq]
-  exact (StarAlgHomClass.map_cfc (S := ℝ) φ f H hcont_f hcont_φ hH.isSelfAdjoint hφH).symm
-
-/-- Functional-calculus representation of von Neumann entropy:
-`S(ρ) = Re Tr(cfc Real.negMulLog ρ.mat)`. -/
-theorem DensityMatrix.vonNeumannEntropy_eq_trace_cfc_negMulLog (ρ : DensityMatrix ι) :
-    ρ.vonNeumannEntropy = (cfc Real.negMulLog ρ.mat).trace.re := by
-  rw [ρ.vonNeumannEntropy_eq_sum_negMulLog, ρ.isHermitian.cfc_eq, Matrix.IsHermitian.cfc,
-    Unitary.conjStarAlgAut_apply]
-  let U : Matrix ι ι ℂ := (ρ.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ)
-  have hUU : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp ρ.isHermitian.eigenvectorUnitary.2
-  have hstar : (star ρ.isHermitian.eigenvectorUnitary : Matrix ι ι ℂ) = Uᴴ := rfl
-  rw [hstar, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul, Matrix.trace_diagonal,
-    Complex.re_sum]
-  simp [Function.comp_apply]
-
-/-- For every quantum state `ρ`, `Re Tr(ρ · CFC.log ρ) = -S(ρ)` (using `Real.log 0 = 0`). -/
-theorem DensityMatrix.trace_mul_cfc_log_eq_neg_vonNeumannEntropy (ρ : DensityMatrix ι) :
-    (ρ.mat * CFC.log ρ.mat).trace.re = -ρ.vonNeumannEntropy := by
-  rw [ρ.vonNeumannEntropy_eq_trace_cfc_negMulLog]
-  have hEq : ρ.mat * CFC.log ρ.mat = -cfc Real.negMulLog ρ.mat := by
-    let h1 := ρ.isHermitian
-    let U : Matrix ι ι ℂ := (h1.eigenvectorUnitary : Matrix ι ι ℂ)
-    have hUU : Uᴴ * U = 1 := (Matrix.mem_unitaryGroup_iff').mp h1.eigenvectorUnitary.2
-    have hspec : ρ.mat = U * Matrix.diagonal (RCLike.ofReal ∘ h1.eigenvalues) * Uᴴ := by
-      have hs := h1.spectral_theorem
-      rw [Unitary.conjStarAlgAut_apply] at hs
-      exact hs
-    have hlog : CFC.log ρ.mat =
-        U * Matrix.diagonal (RCLike.ofReal ∘ Real.log ∘ h1.eigenvalues) * Uᴴ := by
-      change cfc Real.log ρ.mat = _
-      rw [h1.cfc_eq Real.log, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
-      rfl
-    have hneg : cfc Real.negMulLog ρ.mat =
-        U * Matrix.diagonal (RCLike.ofReal ∘ Real.negMulLog ∘ h1.eigenvalues) * Uᴴ := by
-      rw [h1.cfc_eq Real.negMulLog, Matrix.IsHermitian.cfc, Unitary.conjStarAlgAut_apply]
-      rfl
-    rw [hlog, hneg]
-    calc ρ.mat *
-            (U * Matrix.diagonal (RCLike.ofReal ∘ Real.log ∘ h1.eigenvalues) * Uᴴ)
-        = (U * Matrix.diagonal (RCLike.ofReal ∘ h1.eigenvalues) * Uᴴ) *
-            (U * Matrix.diagonal (RCLike.ofReal ∘ Real.log ∘ h1.eigenvalues) * Uᴴ) :=
-            congrArg (· * (U * Matrix.diagonal (RCLike.ofReal ∘ Real.log ∘ h1.eigenvalues) * Uᴴ))
-              hspec
-      _ = U * (Matrix.diagonal (RCLike.ofReal ∘ h1.eigenvalues) * (Uᴴ * U) *
-            Matrix.diagonal (RCLike.ofReal ∘ Real.log ∘ h1.eigenvalues)) * Uᴴ := by
-            simp only [Matrix.mul_assoc]
-      _ = U * (Matrix.diagonal (RCLike.ofReal ∘ h1.eigenvalues) *
-            Matrix.diagonal (RCLike.ofReal ∘ Real.log ∘ h1.eigenvalues)) * Uᴴ := by
-            rw [hUU, mul_one]
-      _ = -(U * Matrix.diagonal (RCLike.ofReal ∘ Real.negMulLog ∘ h1.eigenvalues) *
-            Uᴴ) := by
-            rw [Matrix.diagonal_mul_diagonal, ← Matrix.neg_mul, ← Matrix.mul_neg]
-            congr 2
-            ext i j
-            by_cases hij : i = j
-            · subst hij
-              simp only [Matrix.diagonal_apply_eq, Matrix.neg_apply, Function.comp_apply,
-                Real.negMulLog_def]
-              change ((h1.eigenvalues i : ℝ) : ℂ) * ((Real.log (h1.eigenvalues i) : ℝ) : ℂ) =
-                -((-(h1.eigenvalues i) * Real.log (h1.eigenvalues i) : ℝ) : ℂ)
-              push_cast
-              ring
-            · simp [Matrix.diagonal, hij]
-  rw [hEq, Matrix.trace_neg, Complex.neg_re]
-
-/-- Continuity of `H ↦ cfc Real.negMulLog H` on Hermitian matrices. -/
-theorem continuousOn_cfc_negMulLog :
-    ContinuousOn (fun H : Matrix ι ι ℂ => cfc Real.negMulLog H) {H | IsSelfAdjoint H} := by
-  by_cases hι : Nonempty ι
-  · have : Nonempty ι := hι
-    have hmulLog : Continuous Real.negMulLog := by
-      have hEq : Real.negMulLog = fun x : ℝ => -(x * Real.log x) := by
-        ext x; simp [Real.negMulLog_def]
-      rw [hEq]
-      exact Real.continuous_mul_log.neg
-    refine ContinuousOn.cfc (s := fun H₀ => Metric.closedBall (0 : ℝ) (‖H₀‖ + 1))
-      Real.negMulLog (a := id) (t := {H : Matrix ι ι ℂ | IsSelfAdjoint H})
-      (fun H₀ _ => isCompact_closedBall 0 (‖H₀‖ + 1)) continuousOn_id ?_ (fun _ hH => hH)
-      (fun _ _ => hmulLog.continuousOn)
-    intro H₀ _
-    refine nhdsWithin_le_nhds ?_
-    filter_upwards [Metric.ball_mem_nhds H₀ zero_lt_one] with H hH z hz
-    rw [Metric.mem_closedBall, dist_zero_right]
-    have hz_le : ‖z‖ ≤ ‖H‖ := spectrum.norm_le_norm_of_mem hz
-    have hH_lt : ‖H‖ < ‖H₀‖ + 1 := by
-      have hd : ‖H - H₀‖ < 1 := by rwa [Metric.mem_ball, dist_eq_norm] at hH
-      linarith [norm_sub_norm_le H H₀]
-    linarith
-  · have : IsEmpty ι := not_nonempty_iff.mp hι
-    have hconst : (fun H : Matrix ι ι ℂ => cfc Real.negMulLog H) = fun _ => 0 := by
-      ext H i j; exact IsEmpty.elim inferInstance i
-    rw [hconst]
-    exact continuousOn_const
-
-omit [DecidableEq ι] [DecidableEq α] in
-/-- Action of an isometric embedding `V : Matrix α ι ℂ` (`Vᴴ * V = 1`) on a `DensityMatrix`. -/
-def DensityMatrix.conjIsometry (ρ : DensityMatrix ι) (V : Matrix α ι ℂ)
-    (hV : IsIsometryMatrix V) : DensityMatrix α where
-  mat := V * ρ.mat * Vᴴ
-  posSemidef := ρ.posSemidef.mul_mul_conjTranspose_same V
-  trace_one := by
-    rw [Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV, one_mul, ρ.trace_one]
-
-/-- Von Neumann entropy is invariant under every isometric embedding `V` (`Vᴴ * V = 1`). -/
-theorem DensityMatrix.vonNeumannEntropy_conjIsometry (ρ : DensityMatrix ι)
-    (V : Matrix α ι ℂ) (hV : IsIsometryMatrix V) :
-    (ρ.conjIsometry V hV).vonNeumannEntropy = ρ.vonNeumannEntropy := by
-  rw [vonNeumannEntropy_eq_trace_cfc_negMulLog, vonNeumannEntropy_eq_trace_cfc_negMulLog]
-  change (cfc Real.negMulLog (V * ρ.mat * Vᴴ)).trace.re = _
-  rw [cfc_conj_isometry V hV ρ.isHermitian Real.negMulLog_zero,
-    Matrix.trace_mul_comm, ← Matrix.mul_assoc, hV, one_mul]
 
 end FunctionalCalculusBridges
 
@@ -360,7 +129,9 @@ section PosDefRelativeEntropyAndTwirling
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
-/-- Umegaki relative entropy `D(A ‖ B) = Re Tr(A (log A - log B))` on complex matrices. -/
+/-- The Umegaki expression `Re Tr(A (log A - log B))` on complex matrices.
+This definition models quantum relative entropy only when both arguments are positive definite;
+no singular-state convention or extended-real interpretation is imposed here. -/
 noncomputable def posDefRelativeEntropy (A B : Matrix ι ι ℂ) : ℝ :=
   (A * (CFC.log A - CFC.log B)).trace.re
 
@@ -589,53 +360,6 @@ theorem posDefRelativeEntropy_conj_unitary
       _ = U * (A * (CFC.log A - CFC.log B)) * Uᴴ := by rw [hUU, mul_one]
   rw [hmul, Matrix.trace_mul_comm, ← Matrix.mul_assoc, hUU, one_mul]
 
-private theorem cfc_log_pos_smul {X : Matrix ι ι ℂ} (hX : X.PosDef) {c : ℝ} (hc : 0 < c) :
-    CFC.log (c • X) = Real.log c • (1 : Matrix ι ι ℂ) + CFC.log X := by
-  let h1 := hX.posSemidef.isHermitian
-  let U : Matrix ι ι ℂ := (h1.eigenvectorUnitary : Matrix ι ι ℂ)
-  have hU : U ∈ Matrix.unitaryGroup ι ℂ := h1.eigenvectorUnitary.2
-  have hUU_r : U * Uᴴ = 1 := (Matrix.mem_unitaryGroup_iff).mp hU
-  have hspec : X = U * Matrix.diagonal (fun i => ((h1.eigenvalues i : ℝ) : ℂ)) * Uᴴ := by
-    have hs := h1.spectral_theorem
-    rw [Unitary.conjStarAlgAut_apply] at hs
-    exact hs
-  have hcX : c • X = U * Matrix.diagonal (fun i => ((c * h1.eigenvalues i : ℝ) : ℂ)) * Uᴴ := by
-    conv_lhs => rw [hspec]
-    rw [← Matrix.smul_mul, ← Matrix.mul_smul]
-    congr 2
-    ext i j
-    by_cases hij : i = j <;> simp [Matrix.diagonal, hij, Complex.real_smul]
-  change cfc Real.log (c • X) = Real.log c • (1 : Matrix ι ι ℂ) + cfc Real.log X
-  have hD : (Matrix.diagonal (fun i => ((c * h1.eigenvalues i : ℝ) : ℂ))).IsHermitian := by
-    ext i j
-    by_cases hij : i = j
-    · subst hij; simp
-    · simp [Matrix.diagonal, hij, Ne.symm hij]
-  have hD₀ : (Matrix.diagonal (fun i => ((h1.eigenvalues i : ℝ) : ℂ))).IsHermitian := by
-    ext i j
-    by_cases hij : i = j
-    · subst hij; simp
-    · simp [Matrix.diagonal, hij, Ne.symm hij]
-  have hlogX : cfc Real.log X =
-      U * Matrix.diagonal (fun i => ((Real.log (h1.eigenvalues i) : ℝ) : ℂ)) * Uᴴ := by
-    conv_lhs => rw [hspec]
-    rw [cfc_conj_unitary hU hD₀ Real.log, cfc_diagonal_real]
-  rw [hcX, cfc_conj_unitary hU hD Real.log, cfc_diagonal_real, hlogX]
-  have hid : Real.log c • (1 : Matrix ι ι ℂ) =
-      U * Matrix.diagonal (fun _ : ι => ((Real.log c : ℝ) : ℂ)) * Uᴴ := by
-    have hd : Matrix.diagonal (fun _ : ι => ((Real.log c : ℝ) : ℂ)) =
-        Real.log c • (1 : Matrix ι ι ℂ) := by
-      ext i j; by_cases hij : i = j <;> simp [Matrix.diagonal, hij, Complex.real_smul]
-    rw [hd, Matrix.mul_smul, Matrix.smul_mul, mul_one, hUU_r]
-  rw [hid, ← Matrix.add_mul, ← Matrix.mul_add, Matrix.diagonal_add]
-  congr 2
-  ext i j
-  by_cases hij : i = j
-  · subst hij
-    simp only [Matrix.diagonal_apply_eq]
-    rw [Real.log_mul hc.ne' (hX.eigenvalues_pos i).ne', Complex.ofReal_add]
-  · simp [Matrix.diagonal, hij]
-
 /-- Scaling and tensoring with the maximally mixed identity on a nonempty ancilla `κ` preserves
 `posDefRelativeEntropy`. -/
 theorem posDefRelativeEntropy_inv_card_kronecker_one [Nonempty κ]
@@ -660,7 +384,8 @@ theorem posDefRelativeEntropy_inv_card_kronecker_one [Nonempty κ]
       (CFC.log (c • A)) ⊗ₖ (1 : Matrix κ κ ℂ) - (CFC.log (c • B)) ⊗ₖ (1 : Matrix κ κ ℂ) =
         (CFC.log A - CFC.log B) ⊗ₖ (1 : Matrix κ κ ℂ) := by
     have hdiff : CFC.log (c • A) - CFC.log (c • B) = CFC.log A - CFC.log B := by
-      rw [cfc_log_pos_smul hA hc_pos, cfc_log_pos_smul hB hc_pos]
+      rw [CFC.log_smul' A hc_pos hA.isStrictlyPositive,
+        CFC.log_smul' B hc_pos hB.isStrictlyPositive]
       abel
     rw [← hdiff]
     ext ⟨i₁, k₁⟩ ⟨i₂, k₂⟩
@@ -720,7 +445,7 @@ theorem posDefRelativeEntropy_partialTraceRight_le
       intro g
       rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose]
       dsimp [U]
-      rw [conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
+      rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
         Matrix.conjTranspose_one, one_mul, ← Matrix.star_eq_conjTranspose,
         (Matrix.mem_unitaryGroup_iff').mp (hW_unit g.1 g.2),
         Matrix.one_kronecker_one]
@@ -987,8 +712,8 @@ theorem posDefRelativeEntropy_partialTraceLeft_le
   exact posDefRelativeEntropy_partialTraceRight_le (hA.submatrix e.injective)
     (hB.submatrix e.injective)
 
-/-- **Klein's Inequality for Positive-Definite Operators (Klein 1931)**:
-If `A, B ∈ M_ι(ℂ)` are positive definite with `Tr(A) = Tr(B)`, then `0 ≤ D(A ‖ B)`. -/
+/-- **Equal-trace case of Klein's inequality**: if `A, B ∈ M_ι(ℂ)` are positive definite
+with `Tr(A) = Tr(B)`, then `0 ≤ D(A ‖ B)`. -/
 theorem posDefRelativeEntropy_nonneg_of_trace_eq
     {A B : Matrix ι ι ℂ} (hA : A.PosDef) (hB : B.PosDef) (htr : A.trace = B.trace) :
     0 ≤ posDefRelativeEntropy A B := by
