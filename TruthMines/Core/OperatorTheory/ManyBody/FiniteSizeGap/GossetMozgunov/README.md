@@ -78,3 +78,9 @@ hypotheses. Its weighted theorem assumes the two energy expansions,
 the coefficient comparison, the square bound, and local-gap comparison.
 Here these statements are proved for the actual complex spin matrices
 and the isolated open-chain spectrum.
+
+[Hughes's four-site and conflict-graph formalization](https://github.com/mathdiscoveries/optimal-frustration-free-gap-thresholds)
+gives a sharper four-site threshold and applies without translation
+invariance in that case. It addresses the fixed window size \(n=4\)
+and a different family of conflict-graph estimates, rather than the
+Gosset–Mozgunov criterion for arbitrary \(n>2\).
