@@ -8,9 +8,9 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionGeometry
 # Maximal-Tree and Acyclic-Forest Gauge Fixing on Finite 4D `SU(N)` Wilson Lattices
 
 Classical tree and forest gauge-fixing equivalence on finite periodic 4D `SU(N)` lattice gauge
-theories (Creutz, *Phys. Rev. D* 15 (1977), 1128–1136; Seiler, *Gauge Theories as a Problem of
-Constructive Quantum Field Theory and Statistical Mechanics*, Lecture Notes in Physics 159,
-Springer, 1982, Ch. 2):
+theories (Creutz, *Phys. Rev. D* 15 (1977), 1128–1136, §II; Seiler, *Gauge Theories as a Problem
+of Constructive Quantum Field Theory and Statistical Mechanics*, Lecture Notes in Physics 159,
+Springer, 1982, §III.A):
 
 1. **General Ranked Acyclic Forest Gauge Fixing (`IsRankedForest`)**:
    - Any subset `T : Finset (Link4D L)` equipped with a site ranking `rank : Site4D L → ℕ` that
