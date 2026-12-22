@@ -1,46 +1,49 @@
 # Exponential correlation bounds for modular counting over finite fields
 
+This module is the base case of [MixedCut](../MixedCut/README.md). It claims no new result. For every fixed period its statement follows from published work, as explained under Context. It is proved here directly so that the bound for mixed covers of majority has a complete formal proof.
+
 ## Statement
 
 Let $K$ be a finite field of size $q$ and let $m\ge2$ be an integer nonzero in $K$. Let $P$ be any polynomial over $K$ of degree at most $d$, $d\ge1$, on $n$ inputs. Take $x$ uniformly in $\{0,1\}^n$ and put $R=|x|\bmod m$. Set
+
 $$
  D=(q-1)d,\qquad L=2(16mD)^2,\qquad
  \epsilon=(m-1)(31/32)^{\lfloor n/L\rfloor}.
 $$
+
 We prove the two inequalities
+
 $$
  \begin{aligned}
  m\Pr[g(P(x))=R]&\le1+\epsilon,\\
  |\mathbb E f(P(x))u(R)|&\le\epsilon .
  \end{aligned}
 $$
-Here $g:K\to\mathbb Z/m\mathbb Z$ is arbitrary. The complex tests $f,u$ have absolute value at most one and $\sum_{j=0}^{m-1}u(j)=0$. There is no symmetry or sparsity condition on $P$.
 
-In particular take a prime $p$ not dividing $m$, a polynomial $P$ over the field with $p$ elements, and roots of unity $\zeta^p=1$, $\omega^m=1$, $\omega\ne1$. Then
-$$
- \left|\mathbb E\,\zeta^{P(x)}\omega^{|x|}\right|
- \le (m-1)(31/32)^{\lfloor n/(2(16m(p-1)d)^2)\rfloor}.
-$$
-For $p=3$ and $m=5$ the block length is $51200d^2$.
+Here $g:K\to\mathbb Z/m\mathbb Z$ is arbitrary. The complex tests $f,u$ have absolute value at most one and $\sum_{j=0}^{m-1}u(j)=0$. For instance $u(j)=\omega^j$ for a root of unity $\omega\ne1$ with $\omega^m=1$. There is no symmetry or sparsity condition on $P$. For $q=3$ and $m=5$ the block length is $51200d^2$. This is the case that MixedCut uses.
 
 ## Context
 
-**The classical sums.** For coprime periods these are the exponential sums of [Bourgain](https://doi.org/10.1016/j.crma.2005.03.008) and of [Green, Roy and Straubing](https://doi.org/10.1016/j.crma.2005.07.011). The bound of [Chattopadhyay](https://eccc.weizmann.ac.il/report/2006/107/) for a polynomial of degree $d$ modulo $p$ against counting modulo $m$ is $\exp(-\Omega(n/(p2^{p-1})^d))$. These bounds give nothing once $d\ge\log_2 n$. [Chattopadhyay and Lovett, in the paragraph after their Theorem 6](https://www.tcs.tifr.res.in/~arkadev/linear_composite_1-4-11_full.pdf#page=5), state the problem: to find exponentially small upper bounds for this sum when the degree exceeds $\log n$, even when the modulus of the polynomial is prime. [Ivanov, Pavlovic and Viola, §7 immediately before Theorem 42](https://arxiv.org/pdf/2311.09370#page=35) call exponential decay at logarithmic degree a long-standing open problem. They treat binary polynomials against the ternary weight character. See also [their §§1.2–1.3](https://arxiv.org/pdf/2311.09370#page=3).
+**The classical sums.** For coprime periods these are the exponential sums of [Bourgain](https://doi.org/10.1016/j.crma.2005.03.008) and of [Green, Roy and Straubing](https://doi.org/10.1016/j.crma.2005.07.011). The bound of [Chattopadhyay](https://eccc.weizmann.ac.il/report/2006/107/) for a polynomial of degree $d$ modulo $p$ against counting modulo $m$ is $\exp(-\Omega(n/(p2^{p-1})^d))$. These bounds give nothing once $d\ge\log_2 n$. [Chattopadhyay and Lovett, in the paragraph after their Theorem 6](https://www.tcs.tifr.res.in/~arkadev/linear_composite_1-4-11_full.pdf#page=5), asked for exponentially small upper bounds when the degree exceeds $\log n$, even when the modulus of the polynomial is prime.
 
-**Recent results cover four parts of the range.** In the first three the constants are better than ours.
+**The barrier was broken in 2026.** [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola, Theorem 3.3 and Corollary 3.4](https://arxiv.org/pdf/2609.28839#page=8) prove that the XOR of $k$ copies of a versatile function on blocks of $\ell$ bits has correlation at most $(4D/\sqrt\ell)^k$ with every Boolean table of a polynomial of degree $d$ over a finite field, where $D=(q-1)d$. A Boolean function on $\ell=2t+1$ bits is versatile when both of its level sets are interpolating sets for the polynomials of degree at most $t$ (their Lemma 3.1). Majority is versatile over every field, and parity is versatile in odd characteristic (their Lemma 3.2). The second fact is the case $m=2$ of the statement above.
 
-- *Period two.* [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola, Theorem 3.3](https://arxiv.org/pdf/2609.28839#page=8) prove $\exp(-\Omega(n/d^2))$ for the XOR of versatile functions on disjoint blocks. Parity is versatile in odd characteristic by their Lemma 3.2. Their Corollary 3.4 then gives the case $m=2$ of our statement for arbitrary Boolean tables of one polynomial.
-- *Characters of even order.* These reduce to period two by a restriction, as a reviewer of [#1187](https://github.com/tomato414941/truth-mines/pull/1187) pointed out for period four. Let $\omega$ have order $2g$. Split the coordinates into blocks of $g$, condition on which blocks are constant, and fix all other coordinates. A constant block is one uniform bit $y$ repeated, and it contributes $\omega^{gy}=(-1)^y$. The restricted polynomial still has degree at most $d$. A block is constant with probability $2^{1-g}$, so outside an exponentially small event a constant fraction of the blocks is constant, and the period-two bound gives $\exp(-\Omega_g(n/d^2))$. **Thus period four, and every character of even order, is not new.**
-- *Characteristic two.* [Hosseini and Viola, Theorem 1](https://arxiv.org/pdf/2612.35411#page=2), posted on 21 December 2026, determine the maximum of $|\mathbb E(-1)^{P(x)}e^{i\theta|x|}|$ over binary polynomials of degree at most $d$ up to the factor $2/\pi$, for every angle. For fixed $m$ not a power of two and $d=o(\sqrt n)$ this maximum is $\exp(-\Theta_m(n/d^2))$. This settles the conjecture of Ivanov, Pavlovic and Viola up to a constant factor. **For the two-element field our inequality is weaker than theirs and we do not claim it as new.** A Boolean table of a polynomial over a larger field of characteristic two is a binary polynomial of degree at most $(q-1)d$, so their theorem applies there as well.
-- *Large periods.* The two remarks in this item are ours. They are not formalized and are not part of the proved statement. Let $h$ be a Boolean table of degree at most $D$ over any field. Expanding the phase in characters, the Fourier growth bound of [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola, Corollary 4.2](https://arxiv.org/pdf/2609.28839#page=17) gives $|\mathbb E(-1)^{h(x)}e^{i\theta|x|}|\le\cos^n(\theta/2)\sum_k(16D\tan(\theta/2))^k$. For $\theta=2\pi/m$ and $m\ge101D$ this is at most $2\cos^n(\pi/m)$. In characteristic $p$ the base $p$ digits of the weight are polynomials by Lucas's theorem. Splitting by them seems to extend this to the phase $e^{2\pi i|x|/m}$ for a fixed period $m$ of at least about $200$. Neither remark reaches a small period.
+**Every fixed period follows from that theorem.** A reviewer of [#1187](https://github.com/tomato414941/truth-mines/pull/1187) gave the following reduction. It is not formalized here. Let $r\ge2$ be coprime to the characteristic, let $\omega$ have order $r$, and let $U$ be the polynomials of degree at most $t$ on a block of $\ell=2t+1$ bits.
 
-**The remaining range is odd characteristic with a character of odd order at least three.** For an odd period every nontrivial character is of this kind. Examples are polynomials over the three-element field against period five or seven, and polynomials over the five-element field against period three. The restriction above cannot help here: fixing coordinates or identifying them with a bit or its complement turns $\omega^{|x|}$ into a product of powers of $\omega$, and a power of a root of odd order is never $-1$. For these pairs we know of no earlier bound beyond the classical one above. We last searched on 22 December 2026. One argument here handles every coprime pair and every nontrivial character.
+1. Every residue class of the weight modulo $r$ is an independent set of evaluation points for $U$. Over an extension field with a primitive $r$-th root of unity $\lambda$ the products $\lambda^{\sum_{i\in S}x_i}$ form a basis of all functions. On one residue class the product for $S$ is a scalar times the inverse product for the complement of $S$, and one of the two sets has at most $t$ elements.
+2. $U$ is its own orthogonal complement for the pairing $\sum_x(-1)^{|x|}u(x)v(x)$. Hence the complement of an interpolating set is interpolating.
+3. Rotate the phase $\varphi=\omega^{|x|}$ so that its most frequent value is $1$. Choose an interpolating set greedily in decreasing order of $\operatorname{Re}\varphi$. It contains the whole first residue class, and every initial segment of the order has at least half of its points in the set. Let $h$ be $+1$ on the set and $-1$ off it. Then $h$ is versatile, and summation by parts gives $\operatorname{Re}\mathbb E[h\varphi]\ge c$ with $c=(1-\cos(2\pi/r))/r$.
+4. Write $\varphi=ch+R$. Then $\mathbb E|R|\le\sqrt{1-c^2}$. Expand the product of the block phases, fix the blocks that carry $R$, and apply the XOR theorem to the others. For a Boolean table the correlation is at most $(\sqrt{1-c^2}+4cD/\sqrt\ell)^k$. A bounded complex table is an average of Boolean ones in its real and imaginary parts.
 
-Our proof builds on the basis rewriting method of [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola, §2](https://arxiv.org/pdf/2609.28839#page=4). The argument of Hosseini and Viola is different. It reduces to counting modulo a power of two, where the sign can be absorbed into the phase.
+With $\ell\ge256D^2/c^2$ the block factor is at most $1-c^2/4$, so the sum is $\exp(-\Omega_r(n/D^2))$. This holds in every characteristic coprime to $r$, including two.
 
-For $m\ge3$ the block does not split into two halves interpolated by the same Hamming ball. In fact the $m$ residue classes need not even have equal size. We use a common **partial** list of monomials independent on each of the $m$ residue classes, with enough room inside that list for multiplication. The prefix condition below gives that list. We can complete the basis arbitrarily. A second change is to measure room by two constraints. A predictor for the whole residue then lets us retain only one of $m$ labels on a selected block.
+**Characteristic two.** [Hosseini and Viola, Theorem 1](https://arxiv.org/pdf/2612.35411#page=2), posted on 21 December 2026, determine the maximum of $|\mathbb E(-1)^{P(x)}e^{i\theta|x|}|$ over binary polynomials of degree at most $d$ up to the factor $2/\pi$, for every angle. Their introduction says that the six authors above "also obtain an exponential upper bound with modular counting functions" and cites the first revision of ECCC report TR26-208. We could not read that revision: the ECCC server was unavailable on 22 December 2026. Version 2 on arXiv, of 11 October 2026, states only the case of parity. Nothing here depends on the answer, since the reduction above uses only the published lemmas.
 
-The theorem concerns one polynomial over a field. It does not settle the composite-modulus circuit problem or make any assertion for a polynomial over a composite residue ring. We do not determine exact maximizers.
+**How the statement proved here compares.** The reduction gives block length about $256D^2/c^2$ and block factor $1-c^2/4$. For period three this is $1024D^2$ and $15/16$, which is better than our $4608D^2$ and $31/32$. From period five on our constants are better, because $c$ is about $2\pi^2/r^3$: in the exponent the reduction loses about $r^{12}$ where we lose $m^2$. For a fixed period this is a difference of constants. We do not claim it as a result.
+
+Our proof adapts the basis rewriting method of [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola, §2](https://arxiv.org/pdf/2609.28839#page=4) to $m$ residue classes at once, without passing through a versatile function. For $m\ge3$ the block does not split into two halves interpolated by the same Hamming ball, and the $m$ residue classes need not have equal size. We use a common **partial** list of monomials independent on each of the $m$ residue classes, with enough room inside that list for multiplication. The prefix condition below gives that list. We can complete the basis arbitrarily. A second change is to measure room by two constraints. A predictor for the whole residue then lets us retain only one of $m$ labels on a selected block.
+
+The theorem concerns one polynomial over a field. It makes no assertion for a polynomial over a composite residue ring.
 
 ## 1. Common monomials on the residue classes
 
@@ -127,7 +130,7 @@ This proves the second bound.
 
 ## Lean guide
 
-[Main.lean](Main.lean) states the results using unnormalized counts and sums, with all $2^n$ supports present once. [Defs.lean](Defs.lean) defines these statistics. The two general theorems are `residue_prediction` and `modular_correlation`. The specialization `weight_character` takes a nontrivial $m$-th root of unity and any bounded table. `prime_field_sum` is the classical sum of two characters over a prime field.
+[Main.lean](Main.lean) states the results using unnormalized counts and sums, with all $2^n$ supports present once. [Defs.lean](Defs.lean) defines these statistics. The two theorems are `residue_prediction` and `modular_correlation`. MixedCut uses the second one.
 
 - [Independent.lean](Independent.lean) proves simultaneous independence by combining [the short-degree argument](Short.lean), [pair differences](Pair.lean) and [prefix control](Walk.lean).
 - [Band.lean](Band.lean), [Room.lean](Room.lean) and [Fraction.lean](Fraction.lean) give the count and margin estimates. [Block.lean](Block.lean) extends the partial family to a basis.

@@ -175,46 +175,58 @@ theorem circuit_majority {l : ℕ} (hl : 1 ≤ l)
   classical
   exact cover_count (fun i u hz => circuit_boundary hl hs hp (he.1 i) u hz) he.2
 
+/-- One explicit choice of the parameters in `circuit_majority`: linear
+binary equations and ternary circuits of depth at most two with at most
+2^54 AND and OR gates. At n = 5125 * 2^55 this is more than 6 * 10^9 terms. -/
+theorem circuit_instance (hn : 5125 * 2^55 ≤ n)
+    {E : Fin w → Point n → Prop} (he : CircuitCovers n 2 (2^54) 1 w E) :
+    2^100 ≤ (n+1)*w :=
+  circuit_majority (l := 256) (by norm_num) (by norm_num)
+    ⟨by norm_num, le_trans (by norm_num [block]) hn⟩ he
 
-/-- Covers in the circuit model exist with the smallest parameters: one
-term for each set of n - n/2 coordinates, with one linear binary equation
-for each coordinate of the set and a circuit that outputs one of them. So
-the hypotheses of `circuit_majority` hold for actual covers. -/
-theorem exists_circuit_cover (hn : 1 ≤ n) :
-    ∃ (w : ℕ) (E : Fin w → Point n → Prop), CircuitCovers n 0 0 1 w E := by
+
+/-- The linear binary equations that fix every coordinate of a set to one. -/
+def pins (S : Point n) (j : Fin n) : Poly n 2 :=
+  if j ∈ S then MvPolynomial.X j + 1 else 0
+
+lemma pins_degree (S : Point n) (hr : 1 ≤ r) (j : Fin n) :
+    (pins S j).totalDegree ≤ r := by
+  unfold pins
+  split_ifs
+  · refine (MvPolynomial.totalDegree_add _ _).trans ?_
+    rw [MvPolynomial.totalDegree_X, MvPolynomial.totalDegree_one]
+    exact max_le hr (Nat.zero_le r)
+  · simp
+
+lemma pins_zero (S x : Point n) : (∀ j, value (pins S j) x = 0) ↔ S ⊆ x := by
+  constructor
+  · intro hall j hj
+    have h := hall j
+    simp only [pins, hj, ite_true, value, map_add, MvPolynomial.eval_X, map_one] at h
+    by_contra hjx
+    simp [hjx] at h
+  · intro hsub j
+    by_cases hj : j ∈ S
+    · simp only [pins, hj, ite_true, value, map_add, MvPolynomial.eval_X, hsub hj, map_one]
+      decide
+    · simp [pins, hj, value]
+
+/-- A point has majority weight exactly when it contains one of the sets
+of n - n/2 coordinates. -/
+lemma half_sets (hn : 1 ≤ n) :
+    ∃ (w : ℕ) (S : Fin w → Point n), (∀ i, (S i).Nonempty) ∧
+      ∀ x : Point n, (∃ i, S i ⊆ x) ↔ n ≤ 2*x.card := by
   classical
   let u := n - n/2
   let T := (univ : Point n).powersetCard u
   let e := T.equivFin
   have hcard (i : Fin T.card) : (e.symm i).1.card = u :=
     (mem_powersetCard.mp (e.symm i).2).2
-  refine ⟨T.card, fun i x => (e.symm i).1 ⊆ x, fun i => ?_, fun x => ?_⟩
-  · obtain ⟨i0, hi0⟩ : (e.symm i).1.Nonempty := by
-      apply card_pos.mp
-      rw [hcard i]
-      unfold u
-      omega
-    refine ⟨n, fun j => if j ∈ (e.symm i).1 then MvPolynomial.X j + 1 else 0,
-      ⟨0, .nil, .inl i0⟩, fun j => ?_, le_rfl, le_rfl, fun x => ?_⟩
-    · beta_reduce
-      split_ifs
-      · refine (MvPolynomial.totalDegree_add _ _).trans ?_
-        rw [MvPolynomial.totalDegree_X, MvPolynomial.totalDegree_one]
-        exact max_le le_rfl (Nat.zero_le 1)
-      · simp
-    · constructor
-      · intro hsub
-        refine ⟨fun j => ?_, ?_⟩
-        · by_cases hj : j ∈ (e.symm i).1
-          · simp only [hj, ite_true, value, map_add, MvPolynomial.eval_X, hsub hj, map_one]
-            decide
-          · simp [hj, value]
-        · simp [Core.Complexity.ACC.Circuit.eval, bits, hsub hi0]
-      · rintro ⟨hall, -⟩ j hj
-        have h := hall j
-        simp only [hj, ite_true, value, map_add, MvPolynomial.eval_X, map_one] at h
-        by_contra hjx
-        simp [hjx] at h
+  refine ⟨T.card, fun i => (e.symm i).1, fun i => ?_, fun x => ?_⟩
+  · apply card_pos.mp
+    rw [hcard i]
+    unfold u
+    omega
   · constructor
     · rintro ⟨i, hi⟩
       have h := card_le_card hi
@@ -225,6 +237,37 @@ theorem exists_circuit_cover (hn : 1 ≤ n) :
       obtain ⟨S, hSx, hSc⟩ := exists_subset_card_eq (show u ≤ x.card by unfold u; omega)
       have hST : S ∈ T := mem_powersetCard.mpr ⟨subset_univ _, hSc⟩
       exact ⟨e ⟨S, hST⟩, by simpa using hSx⟩
+
+/-- Covers in the circuit model exist for every depth bound and every size
+bound as soon as linear binary equations are allowed: one term for each set
+of n - n/2 coordinates, with the equations fixing these coordinates to one
+and a circuit that outputs one of them. So the hypotheses of
+`circuit_majority` hold for actual covers whenever r is at least one. -/
+theorem exists_circuit_cover (hn : 1 ≤ n) (hr : 1 ≤ r) :
+    ∃ (w : ℕ) (E : Fin w → Point n → Prop), CircuitCovers n h s r w E := by
+  obtain ⟨w, S, hne, hcov⟩ := half_sets hn
+  refine ⟨w, fun i x => S i ⊆ x, fun i => ?_, hcov⟩
+  obtain ⟨i0, hi0⟩ := hne i
+  refine ⟨n, pins (S i), ⟨0, .nil, .inl i0⟩, pins_degree (S i) hr, Nat.zero_le _,
+    Nat.zero_le _, fun x => ?_⟩
+  rw [pins_zero]
+  constructor
+  · intro hsub
+    exact ⟨hsub, by simp [Core.Complexity.ACC.Circuit.eval, bits, hsub hi0]⟩
+  · exact fun hx => hx.1
+
+/-- Covers in the formula model exist for every depth bound, every size
+bound at least one and every r at least one. The ternary part of each term
+is the zero leaf. So the hypotheses of `mixed_majority` hold for actual
+covers in this range. A formula has size at least one. -/
+theorem exists_cover (hn : 1 ≤ n) (hr : 1 ≤ r) (hs : 1 ≤ s) :
+    ∃ (w : ℕ) (E : Fin w → Point n → Prop), Covers n h s r w E := by
+  obtain ⟨w, S, -, hcov⟩ := half_sets hn
+  refine ⟨w, fun i x => S i ⊆ x, fun i => ?_, hcov⟩
+  refine ⟨n, pins (S i), value (0 : Poly n 3), pins_degree (S i) hr,
+    (Three.leaf 0 (by simp)).weaken (Nat.zero_le h) hs, fun x => ?_⟩
+  rw [pins_zero]
+  simp [value]
 
 
 end TruthMines.MixedCut
