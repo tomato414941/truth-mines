@@ -49,22 +49,63 @@ theorem chartForm_apply {k : ℕ} (alpha : FormField E M k) (x : M) (y : E)
         (fun i => mfderiv (𝓘(ℝ, E)) (𝓘(ℝ, E)) ((chartAt E x).symm : E → M) y (v i)) :=
   rfl
 
-/-- A genuine smooth complex-valued differential form, expressed by its
-tangent tensor field and smoothness in every actual chart. -/
-structure SmoothForm (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [TopologicalSpace M] [ChartedSpace E M] (k : ℕ) where
-  /-- Values in the actual tangent fibers. -/
-  field : FormField E M k
-  /-- Smoothness of the coordinate expression on each open chart target. -/
-  smooth_chart : ∀ x : M, ContDiffOn ℝ ∞ (chartForm field x) (chartAt E x).target
+
+/-- Pullback into a fixed actual chart as a real-linear map on form fields. -/
+def chartFormLinear {k : ℕ} (x : M) :
+    FormField E M k →ₗ[ℝ] (E → E [⋀^Fin k]→L[ℝ] ℂ) where
+  toFun alpha := chartForm alpha x
+  map_add' a b := by
+    funext y
+    exact ContinuousAlternatingMap.ext (fun _ => rfl)
+  map_smul' c a := by
+    funext y
+    exact ContinuousAlternatingMap.ext (fun _ => rfl)
+
+@[simp]
+theorem chartFormLinear_apply {k : ℕ} (x : M) (alpha : FormField E M k) :
+    chartFormLinear x alpha = chartForm alpha x :=
+  rfl
+
+/-- Actual smooth forms are a real submodule of the native tangent fields:
+smoothness means smooth coordinate expressions in every genuine chart. -/
+def smoothFormSubmodule (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [ChartedSpace E M] (k : ℕ) : Submodule ℝ (FormField E M k) where
+  carrier := {alpha | ∀ x : M, ContDiffOn ℝ ∞ (chartForm alpha x) (chartAt E x).target}
+  zero_mem' := by
+    intro x
+    change ContDiffOn ℝ ∞ (chartFormLinear x (0 : FormField E M k)) (chartAt E x).target
+    rw [map_zero]
+    exact contDiffOn_const
+  add_mem' := by
+    intro a b ha hb x
+    change ContDiffOn ℝ ∞ (chartFormLinear x (a + b)) (chartAt E x).target
+    rw [map_add]
+    exact (ha x).add (hb x)
+  smul_mem' := by
+    intro c a ha x
+    change ContDiffOn ℝ ∞ (chartFormLinear x (c • a)) (chartAt E x).target
+    rw [map_smul]
+    exact contDiffOn_const.smul (ha x)
+
+/-- The type of genuine smooth complex-valued differential forms on a real
+manifold, with its real linear structure. -/
+abbrev SmoothForm (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [ChartedSpace E M] (k : ℕ) : Type _ :=
+  ↥(smoothFormSubmodule E M k)
+
+/-- Values of a smooth form on the actual tangent spaces. -/
+abbrev SmoothForm.field {k : ℕ} (alpha : SmoothForm E M k) : FormField E M k :=
+  alpha.val
+
+/-- The coordinate expression of a smooth form is smooth on each chart. -/
+theorem SmoothForm.smooth_chart {k : ℕ} (alpha : SmoothForm E M k) (x : M) :
+    ContDiffOn ℝ ∞ (chartForm alpha.field x) (chartAt E x).target :=
+  alpha.property x
 
 @[ext]
-theorem SmoothForm.ext {k : ℕ} {alpha beta : SmoothForm E M k} (h : alpha.field = beta.field) :
-    alpha = beta := by
-  cases alpha
-  cases beta
-  cases h
-  rfl
+theorem SmoothForm.ext {k : ℕ} {alpha beta : SmoothForm E M k}
+    (h : alpha.field = beta.field) : alpha = beta :=
+  Subtype.ext h
 
 /-- Smooth forms have a smooth representative at each point of an open chart. -/
 theorem SmoothForm.contDiffAt_chartForm {k : ℕ} (alpha : SmoothForm E M k) (x : M)
@@ -186,12 +227,11 @@ theorem chartForm_exteriorDerivativeField {k : ℕ} (alpha : SmoothForm E M k)
 
 /-- The genuine exterior derivative of a smooth differential form. -/
 def SmoothForm.exteriorDerivative {k : ℕ} (alpha : SmoothForm E M k) : SmoothForm E M (k + 1) :=
-  { field := exteriorDerivativeField alpha
-    smooth_chart := fun x => by
-      have h : ContDiffOn ℝ ∞ (extDeriv (chartForm alpha.field x)) (chartAt E x).target :=
-        fun _ hy => (contDiffAt_flatExteriorDerivative
-          (alpha.contDiffAt_chartForm x hy)).contDiffWithinAt
-      exact h.congr (fun _ hy => chartForm_exteriorDerivativeField alpha x hy) }
+  ⟨exteriorDerivativeField alpha, fun x => by
+    have h : ContDiffOn ℝ ∞ (extDeriv (chartForm alpha.field x)) (chartAt E x).target :=
+      fun _ hy => (contDiffAt_flatExteriorDerivative
+        (alpha.contDiffAt_chartForm x hy)).contDiffWithinAt
+    exact h.congr (fun _ hy => chartForm_exteriorDerivativeField alpha x hy)⟩
 
 /-- The actual smooth exterior derivative squares to zero. -/
 theorem SmoothForm.exteriorDerivative_exteriorDerivative {k : ℕ} (alpha : SmoothForm E M k) :
