@@ -695,6 +695,18 @@ theorem nativeSmoothGaugeMeasure_fiber_haar (W : WeierstrassCurve K)
   nativeSmoothGaugeMeasure_fiber W valuationIntegerHaar valuationIntegerHaar_univ
     valuationMaximalIdeal_measurable q
 
+
+/-- In the canonical integer-Haar normalization, a measurable assignment
+in any smooth chart has the advertised differential integral. -/
+theorem nativeSmoothGaugeMeasure_chart_image_haar (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (q : (W.reduction O).toAffine.Point)
+    {s : Set {t : O // t ∈ nativeSmoothFiberChartSet W q}} (hs : MeasurableSet s) :
+    nativeSmoothGaugeMeasure W valuationIntegerHaar (nativeSmoothResidueChart W q '' s) =
+      ∫⁻ t in Subtype.val '' s, nativeSmoothChartDensity W q t ∂valuationIntegerHaar :=
+  nativeSmoothGaugeMeasure_chart_image W valuationIntegerHaar q
+    (nativeSmoothFiberChartSet_mass W valuationIntegerHaar valuationIntegerHaar_univ
+      valuationMaximalIdeal_measurable q).1 hs
+
 private theorem nativeSmoothChartVolume_eq_localEuler_haar (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] :
     nativeSmoothChartVolume W valuationIntegerHaar =

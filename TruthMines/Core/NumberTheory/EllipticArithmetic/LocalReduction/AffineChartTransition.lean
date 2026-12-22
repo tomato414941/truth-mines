@@ -144,7 +144,6 @@ private theorem residueBall_center_invariant
     isOpen_ball.measurableSet.nullMeasurableSet
 
 omit [CompleteSpace K] in
-omit [CompleteSpace K] in
 private theorem residueChart_measurePreserving_of_isometricEquiv
     [MeasurableSpace O] [BorelSpace O] [SecondCountableTopology O] [MeasurableAdd O] (μ : Measure O)
     [Measure.IsAddLeftInvariant μ] (hμ : μ Set.univ = 1)

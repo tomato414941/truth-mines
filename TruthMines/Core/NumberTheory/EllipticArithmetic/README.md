@@ -200,7 +200,10 @@ signed interpolation.
 the formal residue chart and its differential on the native points.
 [LocalReduction/SmoothSpecialization.lean](LocalReduction/SmoothSpecialization.lean)
 constructs the actual specialization map onto the smooth points of the
-minimal reduction. [LocalReduction/GaugeMeasure.lean](LocalReduction/GaugeMeasure.lean)
+minimal reduction. Its two finite charts use the existing Core simple-root
+Hensel lifting and uniqueness; the non-monic infinity equation is handled
+by the formal disk contraction.
+[LocalReduction/GaugeMeasure.lean](LocalReduction/GaugeMeasure.lean)
 uses the charts to transport normalized additive Haar to that domain. On
 every measurable chart subset, the measure of its image is the integral
 of the invariant differential density in those coordinates. Each smooth

@@ -1,7 +1,7 @@
 module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.InfinityChart
-import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Tactic.LinearCombination
+import TruthMines.Core.NumberTheory.Arith.Local.Adic
+import Mathlib.Tactic.ComputeDegree
 import Mathlib.Tactic.Ring
 
 /-!
@@ -24,103 +24,16 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 open WeierstrassCurve Filter Set Metric
 open TruthMines.Core.NumberTheory.Arith.Local
-  (integers mem_integers residue_eq_zero_iff_norm isUnit_iff_norm)
+  (integers mem_integers exists_simple_lift eq_of_simple)
 open scoped Topology Classical
 
 variable {K : Type*} [NontriviallyNormedField K] [IsUltrametricDist K] [CompleteSpace K]
 
-private def cubicRootStep (a b c d z : K) : K := -((d + b*z^2 + c*z^3) / a)
-
-omit [CompleteSpace K] in
-private theorem cubicRootStep_contract {a b c d x y : K} (ha : ‖a‖ = 1)
-    (hb : ‖b‖ ≤ 1) (hc : ‖c‖ ≤ 1) {r : ℝ} (hr : r ≤ 1)
-    (hx : ‖x‖ ≤ r) (hy : ‖y‖ ≤ r) :
-    ‖cubicRootStep a b c d x - cubicRootStep a b c d y‖ ≤ r * ‖x-y‖ := by
-  have he : cubicRootStep a b c d x - cubicRootStep a b c d y =
-      -((b*(x^2 - y^2) + c*(x^3 - y^3))/a) := by
-    unfold cubicRootStep
-    ring
-  rw [he, norm_neg, norm_div, ha, div_one]
-  apply add_norm_bound
-  · rw [norm_mul]
-    exact (mul_le_of_le_one_left (norm_nonneg _) hb).trans (norm_sq_gap hx hy)
-  · rw [norm_mul]
-    have hr' : 0 ≤ r := (norm_nonneg _).trans hx
-    have hr₂ : r^2 ≤ r := by
-      rw [pow_two]
-      exact mul_le_of_le_one_right hr' hr
-    exact (mul_le_of_le_one_left (norm_nonneg _) hc).trans
-      ((norm_cube_gap hx hy).trans (mul_le_mul_of_nonneg_right hr₂ (norm_nonneg _)))
-
-omit [IsUltrametricDist K] [CompleteSpace K] in
-private theorem cubicRootStep_iff {a b c d z : K} (ha : a ≠ 0) :
-    cubicRootStep a b c d z = z ↔ d + a*z + b*z^2 + c*z^3 = 0 := by
-  unfold cubicRootStep
-  rw [← neg_div, div_eq_iff ha]
-  constructor <;> intro h <;> linear_combination -h
-
-/-- The disk of a simple residual zero contains a unique root of any
-integral cubic. No separation of residue characteristics is needed. -/
-private theorem existsUnique_cubicRoot_in_disk {a b c d : K} (ha : ‖a‖ = 1)
-    (hb : ‖b‖ ≤ 1) (hc : ‖c‖ ≤ 1) (hd : ‖d‖ < 1) :
-    ∃! z : K, ‖z‖ < 1 ∧ d + a*z + b*z^2 + c*z^3 = 0 := by
-  have ha0 : a ≠ 0 := norm_pos_iff.mp (ha.symm ▸ zero_lt_one)
-  let r := ‖d‖
-  let B : Set K := {z | ‖z‖ ≤ r}
-  have hzero : (0 : K) ∈ B := by simp [B, r]
-  have hBc : IsClosed B := isClosed_le continuous_norm continuous_const
-  let _ : CompleteSpace B := hBc.completeSpace_coe
-  let _ : Nonempty B := ⟨⟨0,hzero⟩⟩
-  have hF : MapsTo (cubicRootStep a b c d) B B := by
-    intro z hz
-    have h := cubicRootStep_contract (d := d) ha hb hc hd.le hz hzero
-    rw [sub_zero] at h
-    have h1 : ‖cubicRootStep a b c d z-cubicRootStep a b c d 0‖ ≤ r :=
-      h.trans ((mul_le_of_le_one_left (norm_nonneg z) hd.le).trans hz)
-    have h2 : ‖cubicRootStep a b c d 0‖ ≤ r := by
-      simp [cubicRootStep, norm_div, ha, r]
-    change ‖cubicRootStep a b c d z‖ ≤ r
-    simpa only [sub_add_cancel] using add_norm_bound h1 h2
-  let f : B → B := hF.restrict (cubicRootStep a b c d) B B
-  have hC : ContractingWith ⟨r,norm_nonneg d⟩ f := by
-    refine ⟨hd, LipschitzWith.of_dist_le_mul (fun x y ↦ ?_)⟩
-    change dist (cubicRootStep a b c d x.val) (cubicRootStep a b c d y.val) ≤
-      r * dist x.val y.val
-    simpa only [dist_eq_norm] using cubicRootStep_contract (d := d) ha hb hc hd.le x.property y.property
-  let z := ContractingWith.fixedPoint f hC
-  have hz : cubicRootStep a b c d z.val = z.val :=
-    congrArg Subtype.val (ContractingWith.fixedPoint_isFixedPt hC)
-  refine ⟨z.val, ⟨z.property.trans_lt hd, (cubicRootStep_iff ha0).mp hz⟩, ?_⟩
-  rintro y ⟨hy, hy'⟩
-  set s := max ‖y‖ ‖z.val‖
-  have hs : s < 1 := max_lt hy (z.property.trans_lt hd)
-  have he := cubicRootStep_contract (d := d) ha hb hc hs.le
-    (le_max_left ‖y‖ ‖z.val‖) (le_max_right ‖y‖ ‖z.val‖)
-  rw [(cubicRootStep_iff ha0).mpr hy', hz] at he
-  by_contra h
-  exact (not_lt_of_ge he) (mul_lt_of_lt_one_left (norm_pos_iff.mpr (sub_ne_zero.mpr h)) hs)
-
 section NativeResidue
 
-open IsLocalRing
+open IsLocalRing Polynomial
 
 local notation "O" => integers K
-
-private theorem integralCubic_simpleRoot {a b c d : O}
-    (ha : residue O a ≠ 0) (hd : residue O d = 0) :
-    ∃! z : O, residue O z = 0 ∧ d + a*z + b*z^2 + c*z^3 = 0 := by
-  obtain ⟨u, hu, huniq⟩ := existsUnique_cubicRoot_in_disk
-    (isUnit_iff_norm.mp ((IsLocalRing.residue_ne_zero_iff_isUnit a).mp ha))
-    (mem_integers.mp b.property) (mem_integers.mp c.property)
-    ((residue_eq_zero_iff_norm (x := d)).mp hd)
-  let z : O := ⟨u, mem_integers.mpr hu.1.le⟩
-  refine ⟨z, ⟨(residue_eq_zero_iff_norm (x := z)).mpr hu.1, ?_⟩, ?_⟩
-  · apply Subtype.ext
-    exact hu.2
-  · intro v hv
-    apply Subtype.ext
-    exact huniq (v : K) ⟨(residue_eq_zero_iff_norm (x := v)).mp hv.1,
-      congrArg (fun x : O => (x : K)) hv.2⟩
 
 def affineError {A : Type*} [CommRing A] (V : WeierstrassCurve A) (x y : A) : A :=
   y^2+V.a₁*x*y+V.a₃*y - (x^3+V.a₂*x^2+V.a₄*x+V.a₆)
@@ -144,16 +57,19 @@ theorem affineGradientY_map {A B : Type*} [CommRing A] [CommRing B] (g : A →+*
     g (affineGradientY V x y) = affineGradientY (V.map g) (g x) (g y) := by
   simp [affineGradientY, show g (2 : A) = 2 from map_natCast g 2]
 
-private theorem affineError_shiftY {A : Type*} [CommRing A] (V : WeierstrassCurve A) (x y z : A) :
-    affineError V x (y+z) = affineError V x y + affineGradientY V x y * z + z^2 := by
-  unfold affineError affineGradientY
-  ring
 
-private theorem affineError_shiftX {A : Type*} [CommRing A] (V : WeierstrassCurve A) (x y z : A) :
-    affineError V (x+z) y = affineError V x y + affineGradientX V x y * z
-      + (-(3*x+V.a₂))*z^2 + (-1)*z^3 := by
-  unfold affineError affineGradientX
-  ring
+/-- This packages the two existing Core Hensel lemmas in the form used
+by the coordinate charts. Its proof performs no independent lifting. -/
+private theorem existsUnique_monic_simple_lift {R : Type*} [CommRing R] [HenselianLocalRing R]
+    {f : Polynomial R} (hf : f.Monic) (r : ResidueField R) (hroot : aeval r f = 0)
+    (hnz : aeval r f.derivative ≠ 0) : ∃! z : R, residue R z = r ∧ f.eval z = 0 := by
+  obtain ⟨z,hz,hr⟩ := exists_simple_lift hf r hroot hnz
+  have hunit : IsUnit (f.derivative.eval z) := by
+    apply (residue_ne_zero_iff_isUnit _).mp
+    rw [← eval₂_at_apply, hr]
+    exact hnz
+  exact ⟨z,⟨hr,hz⟩, fun y hy =>
+    (eq_of_simple hz hy.2 (hr.trans hy.1.symm) hunit).symm⟩
 
 /-- The Y-unramified residue disk is parameterized by the exact X residue
 fiber. Both the equation and the residue constraints are native. -/
@@ -161,23 +77,29 @@ theorem affineSmooth_chartY (V : WeierstrassCurve O) {xbar ybar : ResidueField O
     (he : (V.map (residue O)).toAffine.Equation xbar ybar)
     (hg : affineGradientY (V.map (residue O)) xbar ybar ≠ 0) (x : O) (hx : residue O x = xbar) :
     ∃! y : O, residue O y = ybar ∧ V.toAffine.Equation x y := by
-  obtain ⟨y0, hy0⟩ := IsLocalRing.residue_surjective (R := O) ybar
-  have ha : residue O (affineGradientY V x y0) ≠ 0 := by
-    rwa [affineGradientY_map, hx, hy0]
-  have hd : residue O (affineError V x y0) = 0 := by
-    rw [affineError_map, hx, hy0]
-    exact (affineError_zero_iff _ _ _).mpr he
-  obtain ⟨z, hz, huniq⟩ := integralCubic_simpleRoot (b := (1 : O)) (c := 0) ha hd
-  refine ⟨y0+z, ⟨by simp [hy0, hz.1], ?_⟩, ?_⟩
-  · apply (affineError_zero_iff V x (y0+z)).mp
-    rw [affineError_shiftY]
-    simpa using hz.2
-  · rintro y ⟨hy, hyEq⟩
-    have h' : y-y0 = z := huniq (y-y0) ⟨by simp [hy, hy0], by
-      have hh := (affineError_zero_iff V x y).mpr hyEq
-      rw [show y = y0 + (y-y0) by ring, affineError_shiftY] at hh
-      simpa using hh⟩
-    exact (sub_eq_iff_eq_add.mp h').trans (add_comm _ _)
+  let f : Polynomial O := X^2 + (C (V.a₁*x + V.a₃)*X + C (-(x^3+V.a₂*x^2+V.a₄*x+V.a₆)))
+  have hf : f.Monic := by
+    dsimp only [f]
+    apply monic_X_pow_add
+    compute_degree!
+  have hroot : aeval ybar f = 0 := by
+    change f.eval₂ (residue O) ybar = 0
+    calc
+      _ = affineError (V.map (residue O)) xbar ybar := by simp [f,affineError,hx,eval₂_pow]; ring
+      _ = 0 := (affineError_zero_iff _ _ _).mpr he
+  have hnz : aeval ybar f.derivative ≠ 0 := by
+    change f.derivative.eval₂ (residue O) ybar ≠ 0
+    have hder : f.derivative.eval₂ (residue O) ybar =
+        affineGradientY (V.map (residue O)) xbar ybar := by
+      simp [f, affineGradientY, hx, derivative_pow, map_ofNat]; ring
+    rwa [hder]
+  have heval (y : O) : f.eval y = 0 ↔ V.toAffine.Equation x y := by
+    rw [← affineError_zero_iff]
+    have hv : f.eval y = affineError V x y := by simp [f,affineError]; ring
+    rw [hv]
+  obtain ⟨z,hz,huniq⟩ := existsUnique_monic_simple_lift hf ybar hroot hnz
+  exact ⟨z,⟨hz.1,(heval z).mp hz.2⟩, fun y hy =>
+    huniq y ⟨hy.1,(heval y).mpr hy.2⟩⟩
 
 /-- The X-unramified residue disk is parameterized by the exact Y residue
 fiber, so vertical tangent charts and residue characteristics 2 and 3
@@ -186,24 +108,30 @@ theorem affineSmooth_chartX (V : WeierstrassCurve O) {xbar ybar : ResidueField O
     (he : (V.map (residue O)).toAffine.Equation xbar ybar)
     (hg : affineGradientX (V.map (residue O)) xbar ybar ≠ 0) (y : O) (hy : residue O y = ybar) :
     ∃! x : O, residue O x = xbar ∧ V.toAffine.Equation x y := by
-  obtain ⟨x0, hx0⟩ := IsLocalRing.residue_surjective (R := O) xbar
-  have ha : residue O (affineGradientX V x0 y) ≠ 0 := by
-    rwa [affineGradientX_map, hx0, hy]
-  have hd : residue O (affineError V x0 y) = 0 := by
-    rw [affineError_map, hx0, hy]
-    exact (affineError_zero_iff _ _ _).mpr he
-  obtain ⟨z, hz, huniq⟩ := integralCubic_simpleRoot (b := -(3*x0+V.a₂)) (c := -1) ha hd
-  refine ⟨x0+z, ⟨by simp [hx0, hz.1], ?_⟩, ?_⟩
-  · apply (affineError_zero_iff V (x0+z) y).mp
-    rw [affineError_shiftX]
-    exact hz.2
-  · rintro x ⟨hx, hxEq⟩
-    have h' : x-x0 = z := huniq (x-x0) ⟨by simp [hx, hx0], by
-      have hh := (affineError_zero_iff V x y).mpr hxEq
-      rw [show x = x0 + (x-x0) by ring, affineError_shiftX] at hh
-      exact hh⟩
-    exact (sub_eq_iff_eq_add.mp h').trans (add_comm _ _)
-
+  let f : Polynomial O := X^3 + (C V.a₂ * X^2 + C (V.a₄ - V.a₁*y)*X + C (V.a₆ - y^2 - V.a₃*y))
+  have hf : f.Monic := by
+    dsimp only [f]
+    apply monic_X_pow_add
+    compute_degree!
+  have hroot : aeval xbar f = 0 := by
+    change f.eval₂ (residue O) xbar = 0
+    calc
+      _ = -affineError (V.map (residue O)) xbar ybar := by simp [f,affineError,hy,eval₂_pow]; ring
+      _ = 0 := by rw [(affineError_zero_iff _ _ _).mpr he, neg_zero]
+  have hnz : aeval xbar f.derivative ≠ 0 := by
+    change f.derivative.eval₂ (residue O) xbar ≠ 0
+    have hder : f.derivative.eval₂ (residue O) xbar =
+        -affineGradientX (V.map (residue O)) xbar ybar := by
+      simp [f, affineGradientX, hy, derivative_pow, eval₂_pow, map_ofNat]; ring
+    rw [hder]
+    exact neg_ne_zero.mpr hg
+  have heval (x : O) : f.eval x = 0 ↔ V.toAffine.Equation x y := by
+    rw [← affineError_zero_iff]
+    have hv : f.eval x = -affineError V x y := by simp [f,affineError]; ring
+    rw [hv,neg_eq_zero]
+  obtain ⟨z,hz,huniq⟩ := existsUnique_monic_simple_lift hf xbar hroot hnz
+  exact ⟨z,⟨hz.1,(heval z).mp hz.2⟩, fun x hx =>
+    huniq x ⟨hx.1,(heval x).mpr hx.2⟩⟩
 
 omit [CompleteSpace K] in
 theorem nativePoint_nonsingular_of_integral_equation (W : WeierstrassCurve K)
