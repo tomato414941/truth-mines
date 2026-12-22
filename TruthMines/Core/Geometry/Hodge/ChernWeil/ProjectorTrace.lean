@@ -13,7 +13,8 @@ needed by the closed geometric Chern–Weil representative.
 
 namespace TruthMines.Core.Geometry.Hodge
 
-private theorem commute_sq_of_anti {R : Type*} [Ring R] {p s : R}
+/-- The off-diagonal identity makes every square commute with the projector. -/
+public theorem projector_square_commute {R : Type*} [Ring R] {p s : R}
     (h : p * s + s * p = s) : Commute p (s ^ 2) := by
   show p * s ^ 2 = s ^ 2 * p
   apply add_right_cancel (b := s * p * s)
@@ -26,7 +27,7 @@ private theorem commute_sq_of_anti {R : Type*} [Ring R] {p s : R}
 private theorem odd_pow_anti {R : Type*} [Ring R] {p s : R}
     (h : p * s + s * p = s) (n : ℕ) :
     p * s ^ (2 * n + 1) + s ^ (2 * n + 1) * p = s ^ (2 * n + 1) := by
-  have hc := (commute_sq_of_anti h).pow_right n
+  have hc := (projector_square_commute h).pow_right n
   have hpow : s ^ (2 * n + 1) = s * (s ^ 2) ^ n := by rw [pow_succ', pow_mul]
   rw [hpow]
   calc
@@ -35,7 +36,8 @@ private theorem odd_pow_anti {R : Type*} [Ring R] {p s : R}
     _ = (p * s + s * p) * (s ^ 2) ^ n := by rw [← hc.eq]; noncomm_ring
     _ = s * (s ^ 2) ^ n := by rw [h]
 
-private theorem projector_offDiagonal_cross {R : Type*} [Ring R] {p x : R}
+/-- The corner of an off-diagonal element vanishes. -/
+public theorem projector_offDiagonal_cross {R : Type*} [Ring R] {p x : R}
     (hp : p * p = p) (hx : p * x + x * p = x) : p * x * p = 0 := by
   have h := congrArg (p * ·) hx
   change p * (p * x + x * p) = p * x at h

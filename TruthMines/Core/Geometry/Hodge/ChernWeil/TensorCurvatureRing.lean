@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.KroneckerForms
+public import TruthMines.Core.Geometry.Hodge.ChernWeil.ProjectorTrace
+public import Mathlib.Data.Nat.Choose.Sum
 import Mathlib.Tactic.NoncommRing
 
 /-!
@@ -25,13 +27,6 @@ public theorem kronecker_mul_of_commuting_middle {R I J K I' J' K' : Type*} [Rin
     mul_kronecker_mul_of_cross_sign a b c d 1 (by
       intro i j k l
       exact (h i j k l).eq.trans (one_zsmul _).symm)
-
-private theorem offDiag_cross {R : Type*} [Ring R] {p s : R}
-    (hp : p * p = p) (hs : p * s + s * p = s) : p * s * p = 0 := by
-  have h := congrArg (p * ·) hs
-  change p * (p * s + s * p) = p * s at h
-  rw [mul_add, ← mul_assoc p p s, hp, ← mul_assoc p s p] at h
-  exact add_left_cancel (h.trans (add_zero _).symm)
 
 /-- The curvature of a tensor-product projector is the sum of the two factor
 curvatures. The hypotheses are the idempotent and scalar Koszul identities
@@ -77,14 +72,14 @@ public theorem kronecker_projector_curvature {R ι κ : Type*} [Ring R]
         rw [hXY]
         exact kronecker_mul_of_commuting_middle p q (s * p) (q * t)
           (fun i j k l => hqc i j ((s * p) k l))
-      _ = _ := by rw [← mul_assoc p s p, offDiag_cross hp hs, Matrix.zero_kronecker]
+      _ = _ := by rw [← mul_assoc p s p, projector_offDiagonal_cross hp hs, Matrix.zero_kronecker]
   have h₄ : P * (Y * X) = 0 := by
     calc
       P * (Y * X) = -((p * (p * s)) ⊗ₖ (q * (t * q))) := by
         rw [hYX, mul_neg]
         exact congrArg Neg.neg (kronecker_mul_of_commuting_middle p q (p * s) (t * q)
           (fun i j k l => hqc i j ((p * s) k l)))
-      _ = _ := by rw [← mul_assoc q t q, offDiag_cross hq ht, Matrix.kronecker_zero, neg_zero]
+      _ = _ := by rw [← mul_assoc q t q, projector_offDiagonal_cross hq ht, Matrix.kronecker_zero, neg_zero]
   change P * (X + Y) ^ 2 = _
   calc
     P * (X + Y) ^ 2 = (P * (X * X) + P * (X * Y)) + (P * (Y * X) + P * (Y * Y)) := by
@@ -117,5 +112,92 @@ public theorem projected_kronecker_powers {R ι κ : Type*} [Ring R]
     rw [pow_succ, ← mul_assoc, ih,
       kronecker_mul_of_commuting_middle _ _ p g (fun u v w z => (hpc w z _).symm),
       h, pow_succ, mul_assoc]
+
+/-- The binomial trace formula in the tensor-product corner. -/
+public theorem projected_kronecker_trace_binomial {R ι κ : Type*} [Ring R]
+    [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+    (p f : Matrix ι ι R) (q g : Matrix κ κ R)
+    (hp : p * p = p) (hq : q * q = q)
+    (hpc : ∀ i j z, Commute (p i j) z) (hqc : ∀ i j z, Commute (q i j) z)
+    (hpf : Commute p f) (hfg : Commute (f ⊗ₖ q) (p ⊗ₖ g)) (n : ℕ) :
+    Matrix.trace ((p ⊗ₖ q) * ((f ⊗ₖ q) + (p ⊗ₖ g)) ^ n) =
+      ∑ m ∈ Finset.antidiagonal n, n.choose m.1 •
+        (Matrix.trace (p * f ^ m.1) * Matrix.trace (q * g ^ m.2)) := by
+  rw [hfg.add_pow', Finset.mul_sum]
+  change Matrix.traceAddMonoidHom (ι × κ) R
+      (∑ m ∈ Finset.antidiagonal n, (p ⊗ₖ q) * (n.choose m.1 • ((f ⊗ₖ q) ^ m.1 * (p ⊗ₖ g) ^ m.2))) =
+    _
+  rw [map_sum]
+  apply Finset.sum_congr rfl
+  intro m _
+  rw [mul_smul_comm, map_nsmul]
+  apply congrArg (fun z : R => n.choose m.1 • z)
+  change Matrix.trace ((p ⊗ₖ q) * ((f ⊗ₖ q) ^ m.1 * (p ⊗ₖ g) ^ m.2)) = _
+  rw [← mul_assoc, projected_kronecker_powers p f q g hp hq hpc hqc hpf m.1 m.2,
+    Matrix.trace_kronecker]
+
+private theorem projector_mul_own_pow {R : Type*} [Ring R] {p : R} (hp : p * p = p) (n : ℕ) :
+    p * p ^ n = p := by
+  induction n with
+  | zero => simp
+  | succ n ih => rw [pow_succ, ← mul_assoc, ih, hp]
+
+private theorem projected_mul_pow {R : Type*} [Ring R] {p a : R}
+    (hp : p * p = p) (hpa : Commute p a) (n : ℕ) :
+    p * (p * a) ^ n = p * a ^ n := by
+  rw [hpa.mul_pow, ← mul_assoc, projector_mul_own_pow hp]
+
+/-- The unnormalized even trace formula behind tensor multiplicativity of the
+Chern character. All its commutations come from the actual zero/even forms
+and the degree-one sign in the geometric application. -/
+public theorem trace_even_tensor_projector {R ι κ : Type*} [Ring R]
+    [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
+    (p s : Matrix ι ι R) (q t : Matrix κ κ R)
+    (hp : p * p = p) (hq : q * q = q)
+    (hs : p * s + s * p = s) (ht : q * t + t * q = t)
+    (hpc : ∀ i j z, Commute (p i j) z) (hqc : ∀ i j z, Commute (q i j) z)
+    (hst : ∀ i j k l, t i j * s k l = -(s k l * t i j))
+    (hfg : ∀ i j k l, Commute ((q * t ^ 2) i j) ((p * s ^ 2) k l))
+    (hanti : (p ⊗ₖ q) * ((s ⊗ₖ q) + (p ⊗ₖ t)) +
+      ((s ⊗ₖ q) + (p ⊗ₖ t)) * (p ⊗ₖ q) = (s ⊗ₖ q) + (p ⊗ₖ t)) (n : ℕ) :
+    Matrix.trace ((p ⊗ₖ q) * ((s ⊗ₖ q) + (p ⊗ₖ t)) ^ (2 * n)) =
+      ∑ m ∈ Finset.antidiagonal n, n.choose m.1 •
+        (Matrix.trace (p * s ^ (2 * m.1)) * Matrix.trace (q * t ^ (2 * m.2))) := by
+  let P := p ⊗ₖ q
+  let S := (s ⊗ₖ q) + (p ⊗ₖ t)
+  let F := p * s ^ 2
+  let G := q * t ^ 2
+  have hpF : Commute p (s ^ 2) := projector_square_commute hs
+  have hqG : Commute q (t ^ 2) := projector_square_commute ht
+  have hpF' : Commute p F := (Commute.refl p).mul_right hpF
+  have hFp : F * p = F := by
+    change p * s ^ 2 * p = p * s ^ 2
+    rw [mul_assoc, ← hpF.eq, ← mul_assoc, hp]
+  have hpF0 : p * F = F := by
+    change p * (p * s ^ 2) = p * s ^ 2
+    rw [← mul_assoc, hp]
+  have hGq : G * q = G := by
+    change q * t ^ 2 * q = q * t ^ 2
+    rw [mul_assoc, ← hqG.eq, ← mul_assoc, hq]
+  have hqG0 : q * G = G := by
+    change q * (q * t ^ 2) = q * t ^ 2
+    rw [← mul_assoc, hq]
+  have hpq : P * P = P := by
+    change (p ⊗ₖ q) * (p ⊗ₖ q) = p ⊗ₖ q
+    rw [kronecker_mul_of_commuting_middle p q p q (fun i j k l => hqc i j _), hp, hq]
+  have hPQ : Commute P (S ^ 2) := projector_square_commute hanti
+  have hc : P * S ^ 2 = (F ⊗ₖ q) + (p ⊗ₖ G) :=
+    kronecker_projector_curvature p s q t hp hq hs ht hpc hqc hst
+  have hc' : Commute (F ⊗ₖ q) (p ⊗ₖ G) := by
+    show (F ⊗ₖ q) * (p ⊗ₖ G) = (p ⊗ₖ G) * (F ⊗ₖ q)
+    rw [kronecker_mul_of_commuting_middle F q p G (fun i j k l => hqc i j _),
+      kronecker_mul_of_commuting_middle p G F q hfg, hFp, hqG0, hpF0, hGq]
+  change Matrix.trace (P * S ^ (2 * n)) = _
+  rw [pow_mul S 2 n, ← projected_mul_pow hpq hPQ n, hc,
+    projected_kronecker_trace_binomial p F q G hp hq hpc hqc hpF' hc']
+  apply Finset.sum_congr rfl
+  intro m _
+  rw [projected_mul_pow hp hpF m.1, projected_mul_pow hq hqG m.2,
+    ← pow_mul, ← pow_mul]
 
 end TruthMines.Core.Geometry.Hodge

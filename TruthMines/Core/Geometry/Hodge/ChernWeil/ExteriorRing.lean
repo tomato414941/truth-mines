@@ -87,6 +87,23 @@ public theorem smoothExterior_of_mul {k l : ℕ} (a : SmoothForm E M k) (b : Smo
       DirectSum.of (SmoothForm E M) (k + l) (a.wedge b) :=
   DirectSum.of_mul_of a b
 
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- Complex scalars enter the exterior ring as genuine degree-zero constant forms. -/
+public def smoothExteriorConstants : ℂ →+* SmoothExteriorRing E M where
+  toFun z := DirectSum.of (SmoothForm E M) 0 (constantZeroForm z)
+  map_zero' := by rw [constantZeroForm_zero, map_zero]
+  map_one' := (DirectSum.one_def (SmoothForm E M)).symm
+  map_add' z w := by rw [constantZeroForm_add, map_add]
+  map_mul' z w := by rw [smoothExterior_of_mul, constantZeroForm_wedge_constant]
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- Evaluation of the scalar embedding retains a constant zero-form. -/
+@[simp] public theorem smoothExteriorConstants_apply (z : ℂ) :
+    smoothExteriorConstants (E := E) (M := M) z =
+      DirectSum.of (SmoothForm E M) 0 (constantZeroForm z) := by
+  simp [smoothExteriorConstants]
+
 end
 
 end TruthMines.Core.Geometry.Hodge

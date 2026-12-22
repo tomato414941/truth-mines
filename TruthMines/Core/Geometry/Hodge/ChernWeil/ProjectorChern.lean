@@ -4,6 +4,9 @@ public import TruthMines.Core.Geometry.Hodge.ChernWeil.ExteriorRing
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.MatrixForms
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.ProjectorTrace
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Data.Nat.Choose.Basic
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 
 /-!
 # Chern–Weil representatives of smooth projectors
@@ -262,10 +265,11 @@ private theorem cast_closed_form {k l : ℕ} (h : k = l) (a : SmoothForm E M k)
   cases h
   exact ha
 
-/-- The canonical projector-curvature form is closed in every degree. -/
-public theorem projectorCurvatureForm_closed [Fintype ι] [DecidableEq ι]
+private theorem projectorCurvatureForm_data [Fintype ι] [DecidableEq ι]
     {p : Matrix ι ι (SmoothForm E M 0)} (hp : wedge p p = p) (n : ℕ) :
-    (projectorCurvatureForm p n).exteriorDerivative = 0 := by
+    (projectorCurvatureForm p n).exteriorDerivative = 0 ∧
+      DirectSum.of (SmoothForm E M) (2 * n) (projectorCurvatureForm p n) =
+        Matrix.trace (ofHomogeneous p * (ofHomogeneous (exteriorDerivative p)) ^ (2 * n)) := by
   obtain ⟨a, ha, he⟩ := projector_curvature_trace_closed hp n
   let h := Nat.zero_add (2 * n)
   let b : SmoothForm E M (2 * n) := cast (congrArg (SmoothForm E M) h) a
@@ -275,17 +279,78 @@ public theorem projectorCurvatureForm_closed [Fintype ι] [DecidableEq ι]
   have hre : projectorCurvatureForm p n = b := by
     simpa [projectorCurvatureForm] using hcoef.symm
   rw [hre]
-  exact cast_closed_form h a ha
+  exact ⟨cast_closed_form h a ha, hb⟩
 
-/-- The normalized `n`th Chern–Weil class of a smooth projector, with the
-normalization (1/(n!(2\pi i)^n)) of Karoubi's idempotent formula. -/
+/-- The canonical projector-curvature form is closed in every degree. -/
+public theorem projectorCurvatureForm_closed [Fintype ι] [DecidableEq ι]
+    {p : Matrix ι ι (SmoothForm E M 0)} (hp : wedge p p = p) (n : ℕ) :
+    (projectorCurvatureForm p n).exteriorDerivative = 0 :=
+  (projectorCurvatureForm_data hp n).1
+
+/-- The coefficient form gives the entire homogeneous projector-curvature trace. -/
+public theorem of_projectorCurvatureForm [Fintype ι] [DecidableEq ι]
+    {p : Matrix ι ι (SmoothForm E M 0)} (hp : wedge p p = p) (n : ℕ) :
+    DirectSum.of (SmoothForm E M) (2 * n) (projectorCurvatureForm p n) =
+      Matrix.trace (ofHomogeneous p * (ofHomogeneous (exteriorDerivative p)) ^ (2 * n)) :=
+  (projectorCurvatureForm_data hp n).2
+
+/-- Karoubi's normalization for the homogeneous component of degree twice `n`. -/
+public def chernNormalization (n : ℕ) : ℂ :=
+  ((n.factorial : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) ^ n)⁻¹
+
+private theorem normalization_mul_choose (c : ℂ) (hc : c ≠ 0) (i j : ℕ) :
+    (((i + j).factorial : ℂ) * c ^ (i + j))⁻¹ * ((i + j).choose i : ℂ) =
+      ((i.factorial : ℂ) * c ^ i)⁻¹ * ((j.factorial : ℂ) * c ^ j)⁻¹ := by
+  have h : (↑((i + j).choose i) : ℂ) * (i.factorial : ℂ) * (j.factorial : ℂ) =
+      ((i + j).factorial : ℂ) := by
+    exact_mod_cast
+      (show (i + j).choose i * i.factorial * j.factorial = (i + j).factorial from by
+        simpa only [Nat.add_sub_cancel_left] using
+          Nat.choose_mul_factorial_mul_factorial (Nat.le_add_right i j))
+  rw [pow_add]
+  have hf (k : ℕ) : (k.factorial : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
+  field_simp [hc, hf i, hf j, hf (i + j)]
+  linear_combination h
+
+/-- The factorial normalization absorbs precisely the tensor binomial coefficient. -/
+public theorem chernNormalization_mul_choose (i j : ℕ) :
+    chernNormalization (i + j) * ((i + j).choose i : ℂ) =
+      chernNormalization i * chernNormalization j := by
+  have hp : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  exact normalization_mul_choose (2 * (Real.pi : ℂ) * Complex.I)
+    (mul_ne_zero (mul_ne_zero (by norm_num) hp) Complex.I_ne_zero) i j
+
+/-- The closed normalized form of degree twice `n` belonging to a smooth projector. -/
+public def projectorChernClosedForm [Fintype ι] [DecidableEq ι]
+    (p : Matrix ι ι (SmoothForm E M 0)) (hp : wedge p p = p) (n : ℕ) :
+    ↥(closedForms (E := E) (M := M) (2 * n)) :=
+  cast (congrArg (fun k => ↥(closedForms (E := E) (M := M) k)) (Nat.zero_add (2 * n)))
+    (closedWedge (closedConstantZeroForm (chernNormalization n))
+      ⟨projectorCurvatureForm p n, LinearMap.mem_ker.mpr (projectorCurvatureForm_closed hp n)⟩)
+
+/-- In the exterior ring, normalization is multiplication by the complex constant. -/
+public theorem of_projectorChernClosedForm [Fintype ι] [DecidableEq ι]
+    (p : Matrix ι ι (SmoothForm E M 0)) (hp : wedge p p = p) (n : ℕ) :
+    DirectSum.of (SmoothForm E M) (2 * n) (projectorChernClosedForm p hp n).val =
+      smoothExteriorConstants (chernNormalization n) *
+        Matrix.trace (ofHomogeneous p * (ofHomogeneous (exteriorDerivative p)) ^ (2 * n)) := by
+  unfold projectorChernClosedForm
+  rw [cast_closedForm_val (Nat.zero_add (2 * n)), of_cast_degree (Nat.zero_add (2 * n)),
+    closedWedge_val, closedConstantZeroForm_val, ← smoothExterior_of_mul,
+    ← smoothExteriorConstants_apply, of_projectorCurvatureForm hp n]
+
+/-- The normalized Chern–Weil class of a smooth projector in genuine de Rham cohomology. -/
 public def projectorChernClass [Fintype ι] [DecidableEq ι]
     (p : Matrix ι ι (SmoothForm E M 0)) (hp : wedge p p = p) (n : ℕ) :
     SmoothDeRhamCohomology (E := E) (M := M) (2 * n) :=
-  cast (congrArg (SmoothDeRhamCohomology (E := E) (M := M)) (Nat.zero_add (2 * n)))
-    (deRhamCup (deRhamConstant (((n.factorial : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) ^ n)⁻¹))
-      (deRhamClass ⟨projectorCurvatureForm p n,
-        LinearMap.mem_ker.mpr (projectorCurvatureForm_closed hp n)⟩))
+  deRhamClass (projectorChernClosedForm p hp n)
+
+
+/-- The Chern class is represented by the normalized closed projector form. -/
+@[simp] public theorem projectorChernClass_eq [Fintype ι] [DecidableEq ι]
+    (p : Matrix ι ι (SmoothForm E M 0)) (hp : wedge p p = p) (n : ℕ) :
+    projectorChernClass p hp n = deRhamClass (projectorChernClosedForm p hp n) := by
+  simp [projectorChernClass]
 
 end
 

@@ -59,6 +59,12 @@ public def closedWedge {k l : ℕ} (a : ↥(closedForms (E := E) (M := M) k))
       zero_wedge, wedge_zero, cast_smoothForm_zero (Nat.add_right_comm k 1 l),
       cast_smoothForm_zero (Nat.add_assoc k l 1).symm, smul_zero, add_zero])⟩
 
+/-- The form underlying a closed wedge is the geometric wedge of its representatives. -/
+@[simp] public theorem closedWedge_val {k l : ℕ} (a : ↥(closedForms (E := E) (M := M) k))
+    (b : ↥(closedForms (E := E) (M := M) l)) :
+    (closedWedge a b).val = a.val.wedge b.val := by
+  simp [closedWedge]
+
 private theorem closedWedge_sub_left {k l : ℕ} (a a' : Closed E M k) (b : Closed E M l) :
     closedWedge (a - a') b = closedWedge a b - closedWedge a' b := by
   apply Subtype.ext
@@ -74,8 +80,11 @@ private theorem closedWedge_sub_right {k l : ℕ} (a : Closed E M k) (b b' : Clo
   exact _root_.map_sub F b.val b'.val
 
 omit [FiniteDimensional ℝ E] in
-private theorem cast_closedForm_val {k l : ℕ} (h : k = l) (a : Closed E M k) :
-    ((cast (congrArg (Closed E M) h) a) : Closed E M l).val =
+/-- Reindexing a closed degree transports its underlying smooth form. -/
+public theorem cast_closedForm_val {k l : ℕ} (h : k = l)
+    (a : ↥(closedForms (E := E) (M := M) k)) :
+    ((cast (congrArg (fun j => ↥(closedForms (E := E) (M := M) j)) h) a) :
+      ↥(closedForms (E := E) (M := M) l)).val =
       cast (congrArg (SmoothForm E M) h) a.val := by
   cases h
   rfl
@@ -149,9 +158,10 @@ public theorem deRhamCup_class {k l : ℕ} (a : ↥(closedForms (E := E) (M := M
   simp [deRhamCup, deRhamClass, Submodule.Quotient.mk]
 
 omit [FiniteDimensional ℝ E] in
-private theorem cast_deRhamClass {k l : ℕ} (h : k = l) (a : Closed E M k) :
+/-- Transport of the degree of a de Rham class is transport of its closed representative. -/
+public theorem cast_deRhamClass {k l : ℕ} (h : k = l) (a : ↥(closedForms (E := E) (M := M) k)) :
     cast (congrArg (SmoothDeRhamCohomology (E := E) (M := M)) h) (deRhamClass a) =
-      deRhamClass (cast (congrArg (Closed E M) h) a) := by
+      deRhamClass (cast (congrArg (fun j => ↥(closedForms (E := E) (M := M) j)) h) a) := by
   cases h
   rfl
 
@@ -237,6 +247,36 @@ private theorem chartForm_constantZeroField (z : ℂ) (x : M) :
 public def constantZeroForm (z : ℂ) : SmoothForm E M 0 :=
   ⟨constantZeroField z, fun x => by rw [chartForm_constantZeroField]; exact contDiffOn_const⟩
 
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- The constant zero function is the zero form. -/
+@[simp] public theorem constantZeroForm_zero :
+    constantZeroForm (E := E) (M := M) 0 = 0 := by
+  apply SmoothForm.ext
+  funext x
+  exact ContinuousAlternatingMap.ext (fun _ => rfl)
+
+omit [FiniteDimensional ℝ E] [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- Addition of complex constants is addition of the associated zero-forms. -/
+public theorem constantZeroForm_add (z w : ℂ) :
+    constantZeroForm (E := E) (M := M) (z + w) = constantZeroForm z + constantZeroForm w := by
+  apply SmoothForm.ext
+  funext x
+  exact ContinuousAlternatingMap.ext (fun _ => rfl)
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- Exterior multiplication of constant zero-forms is ordinary complex multiplication. -/
+public theorem constantZeroForm_wedge_constant (z w : ℂ) :
+    (constantZeroForm (E := E) (M := M) z).wedge (constantZeroForm w) = constantZeroForm (z * w) := by
+  apply SmoothForm.ext
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  change wedgeCovector (ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) z)
+    (ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) w)
+    (v ∘ finCongr (Nat.zero_add 0)) = z * w
+  rw [wedgeCovector_degreeZero_eval (F := TangentSpace 𝓘(ℝ, E) x)]
+  rfl
+
 /-- Constant zero-forms are closed. -/
 public def closedConstantZeroForm (z : ℂ) : ↥(closedForms (E := E) (M := M) 0) :=
   ⟨constantZeroForm z, LinearMap.mem_ker.mpr (by
@@ -252,6 +292,12 @@ public def closedConstantZeroForm (z : ℂ) : ↥(closedForms (E := E) (M := M) 
       (fun i => mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x : M → E) x (v i)) = 0
     rw [chartForm_constantZeroField, hc]
     rfl)⟩
+
+omit [FiniteDimensional ℝ E] in
+/-- The underlying form of a constant closed zero-form is the constant form. -/
+@[simp] public theorem closedConstantZeroForm_val (z : ℂ) :
+    (closedConstantZeroForm (E := E) (M := M) z).val = constantZeroForm z := by
+  simp [closedConstantZeroForm]
 
 omit [FiniteDimensional ℝ E] in
 /-- The actual exterior derivative of a constant zero-form is zero. -/
@@ -308,24 +354,8 @@ public theorem deRhamCup_constant_mul (z w : ℂ) :
   rw [deRhamCup_class]
   apply congrArg deRhamClass
   apply Subtype.ext
-  apply SmoothForm.ext
-  funext x
-  apply ContinuousAlternatingMap.ext
-  intro v
-  change wedgeCovector (ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) z)
-    (ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) w)
-    (v ∘ finCongr (Nat.zero_add 0)) = z * w
-  rw [wedgeCovector_degreeZero_eval (F := TangentSpace 𝓘(ℝ, E) x)]
-  rfl
-
-
-/-- The class of the constant function one is also the right cup unit. -/
-public theorem deRhamCup_one_right {k : ℕ} (a : SmoothDeRhamCohomology (E := E) (M := M) k) :
-    deRhamCup a (deRhamConstant 1) = a := by
-  have h := deRhamCup_swap (deRhamConstant (E := E) (M := M) 1) a
-  have hc := congrArg
-    (cast (congrArg (SmoothDeRhamCohomology (E := E) (M := M)) (Nat.zero_add k))) h
-  simpa only [Nat.zero_mul, pow_zero, one_smul, cast_cast, cast_eq, deRhamCup_one_left] using hc
+  simpa only [closedWedge_val, closedConstantZeroForm_val] using
+    constantZeroForm_wedge_constant (E := E) (M := M) z w
 
 end
 
