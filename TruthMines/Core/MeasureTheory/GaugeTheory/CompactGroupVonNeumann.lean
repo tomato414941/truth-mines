@@ -41,22 +41,6 @@ private abbrev rightTranslationOp (g : G) : Op :=
 def rightTranslationSet : Set Op :=
   Set.range (fun g : G => (rightRegular μ g).toContinuousLinearMap)
 
-omit [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular] in
-private theorem opExtRows (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ))
-    {S T : Op} (he : ∀ r (v : HaarFourierRowSpace r),
-      S (haarFourierEmbed μ r v) = T (haarFourierEmbed μ r v)) : S = T := by
-  apply ContinuousLinearMap.ext
-  intro x
-  have hs : HasSum (fun r => haarFourierEmbed μ r (h.linearIsometryEquiv x r)) x := by
-    simpa only [LinearIsometryEquiv.symm_apply_apply] using
-      h.hasSum_linearIsometryEquiv_symm (h.linearIsometryEquiv x)
-  have hS := hs.map S.toLinearMap.toAddMonoidHom S.continuous
-  have hT := hs.map T.toLinearMap.toAddMonoidHom T.continuous
-  calc
-    S x = ∑' r, S (haarFourierEmbed μ r (h.linearIsometryEquiv x r)) := hS.tsum_eq.symm
-    _ = ∑' r, T (haarFourierEmbed μ r (h.linearIsometryEquiv x r)) := tsum_congr (fun r => he r _)
-    _ = T x := hT.tsum_eq
-
 variable (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ))
 
 omit [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular] in
@@ -72,25 +56,18 @@ private theorem rowRead_norm_le (r : HaarFourierRow G) (x : HaarL2 μ) :
     (h.linearIsometryEquiv.norm_map x)
 
 omit [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular] in
-private theorem hilbertCoord_embed [DecidableEq (HaarFourierRow G)] (s : HaarFourierRow G)
-    (x : HaarFourierRowSpace s) :
-    h.linearIsometryEquiv (haarFourierEmbed μ s x) = lp.single 2 s x := by
-  apply h.linearIsometryEquiv.symm.injective
-  rw [LinearIsometryEquiv.symm_apply_apply, h.linearIsometryEquiv_symm_apply_single]
-
-omit [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular] in
 private theorem rowRead_on_self (r : HaarFourierRow G) (x : HaarFourierRowSpace r) :
     rowRead μ h r (haarFourierEmbed μ r x) = x := by
   classical
   change h.linearIsometryEquiv (haarFourierEmbed μ r x) r = x
-  rw [hilbertCoord_embed μ h, lp.single_apply_self]
+  rw [haarFourierCoordinates_embed μ h, lp.single_apply_self]
 
 omit [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular] in
 private theorem rowRead_on_ne {r s : HaarFourierRow G} (hrs : r ≠ s) (x : HaarFourierRowSpace s) :
     rowRead μ h r (haarFourierEmbed μ s x) = 0 := by
   classical
   change h.linearIsometryEquiv (haarFourierEmbed μ s x) r = 0
-  rw [hilbertCoord_embed μ h, lp.single_apply_ne 2 s x hrs]
+  rw [haarFourierCoordinates_embed μ h, lp.single_apply_ne 2 s x hrs]
 
 omit [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular] in
 private def rowTransfer (a : IrrepClass G) (i j : Fin a.dimension) : Op :=
@@ -100,7 +77,7 @@ omit [μ.WeaklyRegular] in
 private theorem rowTransfer_commutes (a : IrrepClass G) (i j : Fin a.dimension) :
     rowTransfer μ h a i j ∈ Set.centralizer (rightTranslationSet μ) := by
   rintro _ ⟨g,rfl⟩
-  apply opExtRows μ h
+  apply haarFourierRows_ext μ h
   intro r v
   by_cases hr : r = (⟨a,j⟩ : HaarFourierRow G)
   · subst r
@@ -136,7 +113,7 @@ private theorem mem_range_of_mem_rightTranslationBicommutant {T : Op}
     (hT : T ∈ Set.centralizer (Set.centralizer (rightTranslationSet μ))) :
     T ∈ Set.range (fourierBlocksRepresentation μ h) := by
   refine ⟨recoverBlocks μ h T, ?_⟩
-  apply opExtRows μ h
+  apply haarFourierRows_ext μ h
   rintro ⟨a,i⟩ v
   rw [fourierBlocksRepresentation_apply_row]
   let S := rowTransfer μ h a i (firstRow a)
@@ -190,7 +167,7 @@ private theorem rightConvolution_inverseFourierBlock [DecidableEq (IrrepClass G)
 private theorem mem_rightTranslationBicommutant_of_range (A : CompactDualLinf G) :
     fourierBlocksRepresentation μ h A ∈ Set.centralizer (Set.centralizer (rightTranslationSet μ)) := by
   intro S hS
-  apply opExtRows μ h
+  apply haarFourierRows_ext μ h
   intro r v
   classical
   let F := fourierBlocksRepresentation μ h
@@ -213,6 +190,8 @@ private theorem mem_rightTranslationBicommutant_of_range (A : CompactDualLinf G)
   have hC : F C * S = S * F C := by
     rw [← rightConvolution_inverseFourierBlock μ h]
     exact rightConvolution_commutes μ hS _
+  -- The one-block identity fixes x, and also S x because it commutes with S.
+  -- This localization avoids a norm-limit argument for the bounded family A.
   have hx : F B x = x := by
     change fourierBlocksRepresentation μ h B (haarFourierEmbed μ r v) = _
     rw [fourierBlocksRepresentation_apply_row]
