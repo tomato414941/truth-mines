@@ -72,8 +72,6 @@ theorem mean_ternary (y : Fin k → ZMod 3) :
 
 def sign (y : ZMod 2) : ℂ := if y = 0 then 1 else -1
 
-@[simp] theorem sign_zero : sign 0 = 1 := by simp [sign]
-
 theorem sign_norm (y : ZMod 2) : ‖sign y‖ = 1 := by
   by_cases h : y = 0 <;> simp [sign, h]
 

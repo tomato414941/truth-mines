@@ -27,8 +27,8 @@ variable {n p m : ℕ}
 def value (P : Poly n p) (x : Point n) : ZMod p :=
   MvPolynomial.eval (fun i => if i ∈ x then 1 else 0) P
 
-/-- This is the specialization of modular_correlation in #1002 to the
-field with three elements. The statement uses unnormalized sums. -/
+/-- The statement of `ModularCorrelation.modular_correlation` at the field
+with three elements, proved as `ternary_bound`. It uses unnormalized sums. -/
 def TernaryBound : Prop :=
   ∀ {n m d : ℕ} [NeZero m], 2 ≤ m → (m : ZMod 3) ≠ 0 → 1 ≤ d →
     ∀ (P : Poly n 3), P.totalDegree ≤ d →
