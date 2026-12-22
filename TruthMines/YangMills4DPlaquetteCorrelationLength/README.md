@@ -76,13 +76,18 @@ periodic, real-trace, coordinate-axis `SU(N)` ($N \ge 2$) variant of Problem 5.1
 
 ## Proof Architecture
 
-- [Core/MeasureTheory/GaugeTheory/SUNHaar.lean](../Core/MeasureTheory/GaugeTheory/SUNHaar.lean), [Lattice4DWilson.lean](Lattice4DWilson.lean),
-  [TimeReflectionAction.lean](TimeReflectionAction.lean),
-  [OSReflectionPositivity.lean](OSReflectionPositivity.lean),
+- [Core/MeasureTheory/GaugeTheory/SUNHaar.lean](../Core/MeasureTheory/GaugeTheory/SUNHaar.lean),
+  [Core/MeasureTheory/GaugeTheory/Lattice4DWilson.lean](../Core/MeasureTheory/GaugeTheory/Lattice4DWilson.lean),
+  [TimeReflectionAction.lean](../Core/MeasureTheory/GaugeTheory/TimeReflectionAction.lean),
+  [OSReflectionPositivity.lean](../Core/MeasureTheory/GaugeTheory/OSReflectionPositivity.lean),
+  [TimeShift.lean](../Core/MeasureTheory/GaugeTheory/TimeShift.lean),
   [TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean),
   [SliceCorrelatorHankel.lean](SliceCorrelatorHankel.lean),
-  [LinkReflectionPositivity.lean](LinkReflectionPositivity.lean):
-  compact `SU(N)` bi-invariant probability Haar measure, 4D periodic Wilson Gibbs expectations,
+  [LinkReflectionGeometry.lean](../Core/MeasureTheory/GaugeTheory/LinkReflectionGeometry.lean),
+  [LinkReflectionAction.lean](../Core/MeasureTheory/GaugeTheory/LinkReflectionAction.lean),
+  [Core LinkReflectionPositivity.lean](../Core/MeasureTheory/GaugeTheory/LinkReflectionPositivity.lean), and
+  [link reflection correlators](LinkReflectionPositivity.lean):
+  compact `SU(N)` bi-invariant probability Haar measure, [4D periodic Wilson Gibbs law](../Core/MeasureTheory/GaugeTheory/FiniteVolumeWilsonMeasure.lean),
   site-hyperplane reflection positivity ($L_0 = 2 M$ with $M \ge 1$, all $\beta \in \mathbb{R}$,
   giving $|C_O(\tau)| \le C_O(0)$ and even-lag non-negativity $0 \le C_O(2t) \le C_O(0)$ for
   $t \le M$), and link-hyperplane Osterwalder–Seiler reflection positivity ($L_0 = 2 M$ with

@@ -50,16 +50,9 @@ section RiemannFormLemmas
 variable (R : RiemannForm L)
 
 omit [IsScalarTower ℝ ℂ V] in
-private theorem bilin_I_left (u v : V) :
-    R.bilin (I • u) v = -R.bilin u (I • v) := by
-  have h := R.compatible u (I • v)
-  rw [smul_smul, I_mul_I, neg_one_smul, map_neg] at h
-  exact neg_eq_iff_eq_neg.mp h
-
-omit [IsScalarTower ℝ ℂ V] in
 private theorem bilin_I_right_comm (u v : V) :
     R.bilin u (I • v) = R.bilin v (I • u) := by
-  rw [← R.alternating.neg_eq (I • v) u, bilin_I_left, neg_neg]
+  rw [← R.alternating.neg_eq (I • v) u, R.bilin_smul_I_left, neg_neg]
 
 private theorem complex_smul_decomp (c : ℂ) (u : V) :
     c • u = c.re • u + c.im • (I • u) := by
@@ -71,7 +64,7 @@ private theorem complex_smul_decomp (c : ℂ) (u : V) :
 private theorem bilin_complex_smul_left (c : ℂ) (u v : V) :
     R.bilin (c • u) v = c.re * R.bilin u v - c.im * R.bilin u (I • v) := by
   rw [complex_smul_decomp, map_add, LinearMap.add_apply, map_smul, map_smul,
-    LinearMap.smul_apply, LinearMap.smul_apply, bilin_I_left]
+    LinearMap.smul_apply, LinearMap.smul_apply, R.bilin_smul_I_left]
   simp only [smul_eq_mul]
   ring
 
