@@ -1,10 +1,12 @@
 module
 
-public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.Normed.Algebra.MatrixExponential
 public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import TruthMines.Core.LinearAlgebra.Unitary
+public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactGraphFourier
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 
 /-!
@@ -13,22 +15,27 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 Shared Haar-moment and Lie-exponential foundations on
 `SUN N := Matrix.specialUnitaryGroup (Fin N) ℂ` with normalized bi-invariant probability Haar
 measure `sunHaar N`, consolidating the `𝔰𝔲(N)` exponential map from the 4D plaquette-correlation
-package and generalizing the `SU(3)` center embedding and fundamental Haar moment calculus to
-arbitrary `N` (Schur 1905; Weyl, *The Classical Groups* (1939); Creutz, *J. Math. Phys.* **19**
-(1978), 2043–2046, Eqs. (22)–(23), p. 2045; Collins–Śniady, *Commun. Math. Phys.* **264** (2006),
+package, connecting the `SU(N)` fundamental representation to `CompactGraphFourier`, and
+generalizing the `SU(3)` center embedding and fundamental Haar moment calculus to arbitrary `N`
+(Schur 1905; Weyl, *The Classical Groups* (1939); Creutz, *J. Math. Phys.* **19** (1978),
+2043–2046, Eqs. (22)–(23), p. 2045; Collins–Śniady, *Commun. Math. Phys.* **264** (2006),
 773–795):
 
 1. **Cyclic Center Embedding `ℤ_N ↪ SU(N)` via `ZMod.stdAddChar`**:
    - `centerPhase N k : SUN N` (`ZMod.stdAddChar k • 1`), `centerPhase_zero`, `centerPhase_mul`,
      and `centerPhase_inv`.
-2. **Determinant-`1` `𝔰𝔲(N)` Exponential Curves and Adjoint Schur Annihilation**:
+2. **Determinant-`1` `𝔰𝔲(N)` Exponential Curves, Fundamental Irreducibility, and Adjoint Schur
+   Annihilation**:
    - `trace_hermitianBasis`, `det_unitaryExp_eq_one_of_trace_eq_zero`, and `sunExp B hBH hBtr t`;
+   - Unitary inclusion `sunToUnitary`, algebraic irreducibility `instIsIrreducibleSUNFundamental`,
+     and `sunFundamentalIrrepModel : CompactGraph.IrrepModel (SUN N)`;
    - Adjoint action `sunAdjoint`, `sunAdjoint_trace`, and `integral_sunHaar_conj_entry_eq_zero`
-     (`∫_{SU(N)} (g X g⁻¹)_{ab} dμ = 0` whenever `Tr(X) = 0`).
+     (`∫_{SU(N)} (g X g⁻¹)_{ab} dμ = 0` whenever `Tr(X) = 0`), derived directly from
+     `CompactGraph.averagedMatrix_eq_trace_smul`.
 3. **Fundamental-Representation `SU(N)` Schur–Weingarten Orthogonality and Trace Contractions**:
    - Matrix-coefficient orthogonality `integral_sunHaar_entry_mul_conj_eq`
      (`∫_{SU(N)} g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` for all `N ≥ 1`; Creutz 1978,
-     Eqs. (22)–(23), p. 2045), providing the fundamental-representation case of Track 5 Item 1;
+     Eqs. (22)–(23), p. 2045), derived directly from `CompactGraph.schurCoefficients_self`;
    - First-moment vanishing `integral_sunHaar_trace_mul_eq_zero` (`∫_{SU(N)} Tr(g J) dμ = 0` for
      `N ≥ 2`) and `integral_sunHaar_entry_eq_zero`;
    - Second-moment trace pairing, sewing, and splitting identities derived by trace contraction
@@ -83,7 +90,7 @@ theorem centerPhase_inv (N : ℕ) [NeZero N] (k : ZMod N) :
   apply inv_eq_of_mul_eq_one_right
   rw [← centerPhase_mul, add_neg_cancel, centerPhase_zero]
 
-/-! ## Section 2: Determinant-`1` `𝔰𝔲(N)` Exponential Curves and Adjoint Schur Annihilation -/
+/-! ## Section 2: Determinant-`1` `𝔰𝔲(N)` Exponential Curves and Fundamental Irreducibility -/
 
 /-- Trace of the orthonormal `N × N` Hermitian basis matrices `TruthMines.Core.hermitianBasis N`. -/
 theorem trace_hermitianBasis (N : ℕ) (α : Fin N × Fin N) :
@@ -117,162 +124,31 @@ theorem det_unitaryExp_eq_one_of_trace_eq_zero {N : ℕ}
     {B : Matrix (Fin N) (Fin N) ℂ} (hBH : B.IsHermitian) (hBtr : B.trace = 0) (t : ℝ) :
     (TruthMines.Core.unitaryExp B t).det = 1 := by
   let U : Matrix (Fin N) (Fin N) ℂ := (hBH.eigenvectorUnitary : Matrix (Fin N) (Fin N) ℂ)
-  have hU_mem : U ∈ Matrix.unitaryGroup (Fin N) ℂ := hBH.eigenvectorUnitary.2
-  have hUUh : U * Uᴴ = 1 := Matrix.mem_unitaryGroup_iff.mp hU_mem
-  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hU_mem
-  let lam : Fin N → ℂ := Complex.ofReal ∘ hBH.eigenvalues
-  have hB_spec : B = U * Matrix.diagonal lam * Uᴴ := by
-    have hs := hBH.spectral_theorem
-    simpa [U, lam, Unitary.conjStarAlgAut_apply, star_eq_conjTranspose] using hs
-  let g : ℝ → Matrix (Fin N) (Fin N) ℂ := fun s =>
-    U * Matrix.diagonal (fun k => Complex.exp ((s : ℂ) * Complex.I * lam k)) * Uᴴ
-  have hg_mul : ∀ s₁ s₂ : ℝ, g s₁ * g s₂ = g (s₁ + s₂) := by
-    intro s₁ s₂
-    dsimp only [g]
+  let W : (Matrix (Fin N) (Fin N) ℂ)ˣ := Unitary.toUnits hBH.eigenvectorUnitary
+  let lam : Fin N → ℂ := fun k => (hBH.eigenvalues k : ℂ)
+  have hU : IsUnit U := ⟨W, rfl⟩
+  have hUinv : U⁻¹ = star U := (Matrix.coe_units_inv W).symm
+  have hUUh : U * star U = 1 := Matrix.mem_unitaryGroup_iff.mp hBH.eigenvectorUnitary.2
+  have hUhU : star U * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hBH.eigenvectorUnitary.2
+  have hB_spec : B = U * Matrix.diagonal lam * star U := hBH.spectral_theorem
+  let z : ℂ := (t : ℂ) * Complex.I
+  have hsmul : t • (Complex.I • B) = z • B := by
+    ext i j; simp [z, Complex.real_smul, mul_assoc]
+  have hzB : z • B = U * Matrix.diagonal (fun k => z * lam k) * star U := by
     calc
-      (U * Matrix.diagonal (fun k => Complex.exp ((s₁ : ℂ) * Complex.I * lam k)) * Uᴴ) *
-          (U * Matrix.diagonal (fun k => Complex.exp ((s₂ : ℂ) * Complex.I * lam k)) * Uᴴ)
-          = U * (Matrix.diagonal (fun k => Complex.exp ((s₁ : ℂ) * Complex.I * lam k)) *
-              ((Uᴴ * U) *
-                Matrix.diagonal (fun k => Complex.exp ((s₂ : ℂ) * Complex.I * lam k)))) * Uᴴ := by
-            simp only [Matrix.mul_assoc]
-      _ = U * Matrix.diagonal (fun k =>
-            Complex.exp (((s₁ + s₂ : ℝ) : ℂ) * Complex.I * lam k)) * Uᴴ := by
-            rw [hUhU, Matrix.one_mul, Matrix.diagonal_mul_diagonal]
-            have hdiag : (fun i => Complex.exp ((s₁ : ℂ) * Complex.I * lam i) *
-                Complex.exp ((s₂ : ℂ) * Complex.I * lam i)) =
-                (fun k => Complex.exp (((s₁ + s₂ : ℝ) : ℂ) * Complex.I * lam k)) := by
-              funext k
-              rw [← Complex.exp_add]
-              push_cast
-              ring_nf
-            rw [hdiag]
-  have hg_zero : g 0 = 1 := by
-    dsimp only [g]
-    simp [hUUh]
-  have hg_deriv : ∀ (s : ℝ) (i j : Fin N),
-      HasDerivAt (fun r => g (-r) i j) ((-((Complex.I • B) * g (-s))) i j) s := by
-    intro s i j
-    have hprod : (Complex.I • B) * g (-s) =
-        U * Matrix.diagonal (fun k =>
-          Complex.I * lam k * Complex.exp (((-s : ℝ) : ℂ) * Complex.I * lam k)) * Uᴴ := by
-      dsimp only [g]
-      rw [Matrix.smul_mul, hB_spec]
-      calc
-        Complex.I • ((U * Matrix.diagonal lam * Uᴴ) *
-            (U * Matrix.diagonal (fun k =>
-              Complex.exp (((-s : ℝ) : ℂ) * Complex.I * lam k)) * Uᴴ))
-            = Complex.I • (U * (Matrix.diagonal lam *
-                ((Uᴴ * U) * Matrix.diagonal (fun k =>
-                  Complex.exp (((-s : ℝ) : ℂ) * Complex.I * lam k)))) * Uᴴ) := by
-              simp only [Matrix.mul_assoc]
-        _ = U * Matrix.diagonal (fun k =>
-              Complex.I * lam k * Complex.exp (((-s : ℝ) : ℂ) * Complex.I * lam k)) * Uᴴ := by
-              rw [hUhU, Matrix.one_mul, Matrix.diagonal_mul_diagonal]
-              have hsm : Complex.I • (U * Matrix.diagonal (fun k =>
-                  lam k * Complex.exp (((-s : ℝ) : ℂ) * Complex.I * lam k)) * Uᴴ) =
-                  U * (Complex.I • Matrix.diagonal (fun k =>
-                    lam k * Complex.exp (((-s : ℝ) : ℂ) * Complex.I * lam k))) * Uᴴ := by
-                rw [Matrix.mul_smul, Matrix.smul_mul]
-              rw [hsm]
-              congr 2
-              ext a b
-              simp only [Matrix.smul_apply, Matrix.diagonal_apply, smul_eq_mul, mul_ite, mul_zero]
-              split_ifs <;> ring
-    have hentry : ∀ r : ℝ, g (-r) i j =
-        ∑ k : Fin N, U i k * Complex.exp (((-r : ℝ) : ℂ) * Complex.I * lam k) * (Uᴴ) k j := by
-      intro r
-      dsimp only [g]
-      simp [Matrix.mul_apply, Matrix.diagonal_apply]
-    simp_rw [hentry]
-    have hrhs : (-((Complex.I • B) * g (-s))) i j =
-        ∑ k : Fin N, U i k *
-          ((-Complex.I * lam k) * Complex.exp (((-s : ℝ) : ℂ) * Complex.I * lam k)) *
-          (Uᴴ) k j := by
-      rw [Matrix.neg_apply, hprod, Matrix.mul_apply, ← Finset.sum_neg_distrib]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      simp only [Matrix.mul_apply, Matrix.diagonal_apply, mul_ite, mul_zero,
-        Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
-      ring
-    rw [hrhs]
-    refine HasDerivAt.fun_sum fun k _ => ?_
-    have hexp : HasDerivAt (fun r : ℝ => Complex.exp (((-r : ℝ) : ℂ) * Complex.I * lam k))
-        ((-Complex.I * lam k) * Complex.exp (((-s : ℝ) : ℂ) * Complex.I * lam k)) s := by
-      have h1 := hasDerivAt_exp_smul_const (-Complex.I * lam k) s
-      have hfn : (fun r : ℝ => NormedSpace.exp (r • (-Complex.I * lam k))) =
-          fun r : ℝ => Complex.exp (((-r : ℝ) : ℂ) * Complex.I * lam k) := by
-        funext r
-        rw [Complex.exp_eq_exp_ℂ]
-        congr 1
-        simp only [Complex.real_smul]
-        push_cast
-        ring
-      have hval : NormedSpace.exp (s • (-Complex.I * lam k)) * (-Complex.I * lam k) =
-          (-Complex.I * lam k) * Complex.exp (((-s : ℝ) : ℂ) * Complex.I * lam k) := by
-        rw [Complex.exp_eq_exp_ℂ, mul_comm]
-        congr 2
-        simp only [Complex.real_smul]
-        push_cast
-        ring
-      rwa [hfn, hval] at h1
-    simpa [mul_assoc] using (hexp.const_mul (U i k)).mul_const ((Uᴴ) k j)
-  have hf_eq_g : TruthMines.Core.unitaryExp B t = g t := by
-    let H : ℝ → Matrix (Fin N) (Fin N) ℂ := fun r => TruthMines.Core.unitaryExp B r * g (-r)
-    have hH_const : ∀ i j : Fin N, H t i j = H 0 i j := by
-      intro i j
-      have hH_deriv : ∀ s : ℝ, HasDerivAt (fun r => H r i j) 0 s := by
-        intro s
-        have hentry : (fun r => H r i j) =
-            fun r => ∑ k : Fin N, TruthMines.Core.unitaryExp B r i k * g (-r) k j := by
-          funext r
-          simp [H, Matrix.mul_apply]
-        rw [hentry]
-        have hsum : HasDerivAt
-            (fun r => ∑ k : Fin N, TruthMines.Core.unitaryExp B r i k * g (-r) k j)
-            (∑ k : Fin N,
-              ((TruthMines.Core.unitaryExp B s * (Complex.I • B)) i k * g (-s) k j +
-                TruthMines.Core.unitaryExp B s i k * (-((Complex.I • B) * g (-s))) k j)) s := by
-          refine HasDerivAt.fun_sum fun k _ => ?_
-          have hd1 : HasDerivAt (fun r => TruthMines.Core.unitaryExp B r i k)
-              ((TruthMines.Core.unitaryExp B s * (Complex.I • B)) i k) s := by
-            have hcurve := TruthMines.Core.hasDerivAt_unitaryExpCurve_entry 1 B i k s
-            simpa [TruthMines.Core.unitaryExpCurve] using hcurve
-          exact hd1.mul (hg_deriv s k j)
-        have hzero : (∑ k : Fin N,
-              ((TruthMines.Core.unitaryExp B s * (Complex.I • B)) i k * g (-s) k j +
-                TruthMines.Core.unitaryExp B s i k * (-((Complex.I • B) * g (-s))) k j)) = 0 := by
-          rw [Finset.sum_add_distrib]
-          have hleft : (∑ k : Fin N,
-              (TruthMines.Core.unitaryExp B s * (Complex.I • B)) i k * g (-s) k j) =
-              ((TruthMines.Core.unitaryExp B s * (Complex.I • B)) * g (-s)) i j := by
-            simp only [Matrix.mul_apply]
-          have hright : (∑ k : Fin N,
-              TruthMines.Core.unitaryExp B s i k * (-((Complex.I • B) * g (-s))) k j) =
-              -(TruthMines.Core.unitaryExp B s * ((Complex.I • B) * g (-s))) i j := by
-            simp [Matrix.mul_apply, ← Finset.sum_neg_distrib]
-          rw [hleft, hright, Matrix.mul_assoc, add_neg_cancel]
-        rwa [hzero] at hsum
-      exact is_const_of_deriv_eq_zero (𝕜 := ℝ) (fun s => (hH_deriv s).differentiableAt)
-        (fun s => (hH_deriv s).deriv) t 0
-    have hH_eq : H t = 1 := by
-      ext i j
-      rw [hH_const i j]
-      simp [H, hg_zero, TruthMines.Core.unitaryExp_zero]
-    calc
-      TruthMines.Core.unitaryExp B t = TruthMines.Core.unitaryExp B t * (g (-t) * g t) := by
-        rw [hg_mul, neg_add_cancel, hg_zero, Matrix.mul_one]
-      _ = H t * g t := by rw [← Matrix.mul_assoc]
-      _ = g t := by rw [hH_eq, Matrix.one_mul]
-  rw [hf_eq_g]
-  dsimp only [g]
-  rw [Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul, hUUh, Matrix.det_one,
-    one_mul, Matrix.det_diagonal, ← Complex.exp_sum]
+      z • B = z • (U * Matrix.diagonal lam * star U) := congrArg (z • ·) hB_spec
+      _ = U * Matrix.diagonal (fun k => z * lam k) * star U := by
+        rw [← smul_mul_assoc, ← mul_smul_comm, ← Matrix.diagonal_smul]; rfl
+  have hexp : TruthMines.Core.unitaryExp B t =
+      U * Matrix.diagonal (fun k => Complex.exp (z * lam k)) * star U := by
+    unfold TruthMines.Core.unitaryExp
+    rw [hsmul, hzB, ← hUinv, Matrix.exp_conj _ _ hU, hUinv, Matrix.exp_diagonal]
+    simp only [Complex.exp_eq_exp_ℂ, Pi.exp_def]
+  rw [hexp, Matrix.det_mul, Matrix.det_mul, mul_right_comm, ← Matrix.det_mul, hUUh,
+    Matrix.det_one, one_mul, Matrix.det_diagonal, ← Complex.exp_sum]
   have hsum_lam : (∑ k : Fin N, lam k) = B.trace := by
     rw [hB_spec, Matrix.trace_mul_cycle, hUhU, Matrix.one_mul, Matrix.trace_diagonal]
-  have hexp_sum : (∑ k : Fin N, (t : ℂ) * Complex.I * lam k) =
-      (t : ℂ) * Complex.I * (∑ k : Fin N, lam k) := by
-    rw [Finset.mul_sum]
-  rw [hexp_sum, hsum_lam, hBtr, mul_zero, Complex.exp_zero]
+  rw [← Finset.mul_sum, hsum_lam, hBtr, mul_zero, Complex.exp_zero]
 
 /-- `exp(t i B)` as an element of `SU(N)` for traceless Hermitian `B`. -/
 noncomputable def sunExp {N : ℕ} (B : Matrix (Fin N) (Fin N) ℂ)
@@ -280,6 +156,183 @@ noncomputable def sunExp {N : ℕ} (B : Matrix (Fin N) (Fin N) ℂ)
   ⟨TruthMines.Core.unitaryExp B t, Matrix.mem_specialUnitaryGroup_iff.mpr
     ⟨TruthMines.Core.unitaryExp_mem_unitaryGroup hBH t,
       det_unitaryExp_eq_one_of_trace_eq_zero hBH hBtr t⟩⟩
+
+/-- Canonical unitary inclusion homomorphism `SU(N) ↪ U(N)`. -/
+def sunToUnitary (N : ℕ) : SUN N →* Matrix.unitaryGroup (Fin N) ℂ where
+  toFun g := ⟨g.1, (Matrix.mem_specialUnitaryGroup_iff.mp g.2).1⟩
+  map_one' := rfl
+  map_mul' _ _ := rfl
+
+theorem continuous_sunToUnitary (N : ℕ) : Continuous (sunToUnitary N) :=
+  Continuous.subtype_mk continuous_subtype_val _
+
+private def sunPhasePair {N : ℕ} (a b : Fin N) (hab : a ≠ b) : SUN N :=
+  ⟨Matrix.diagonal (fun c => if c = a then Complex.I else if c = b then -Complex.I else 1), by
+    rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff]
+    refine ⟨?_, ?_⟩
+    · rw [star_eq_conjTranspose, Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
+      ext r s
+      by_cases hrs : r = s
+      · subst hrs
+        simp only [Matrix.diagonal_apply_eq, Pi.star_apply, Matrix.one_apply_eq]
+        split_ifs <;> simp
+      · simp [hrs]
+    · rw [Matrix.det_diagonal, ← Finset.mul_prod_erase _ _ (Finset.mem_univ a)]
+      have hb_mem : b ∈ Finset.univ.erase a :=
+        Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩
+      rw [← Finset.mul_prod_erase _ _ hb_mem]
+      have hrest : ∏ c ∈ (Finset.univ.erase a).erase b,
+          (if c = a then Complex.I else if c = b then -Complex.I else (1 : ℂ)) = 1 := by
+        refine Finset.prod_eq_one fun c hc => ?_
+        have hcb : c ≠ b := (Finset.mem_erase.mp hc).1
+        have hca : c ≠ a := (Finset.mem_erase.mp (Finset.mem_erase.mp hc).2).1
+        simp [hca, hcb]
+      simp [hab.symm, hrest]⟩
+
+private def sunSignedSwap {N : ℕ} (a b : Fin N) (hab : a ≠ b) : SUN N :=
+  ⟨(Equiv.swap a b).permMatrix ℂ *
+      Matrix.diagonal (fun c => if c = b then (-1 : ℂ) else 1), by
+    rw [Matrix.mem_specialUnitaryGroup_iff]
+    refine ⟨Submonoid.mul_mem _ ?_ ?_, ?_⟩
+    · rw [Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose, Matrix.conjTranspose_permMatrix,
+        ← Matrix.permMatrix_mul, inv_mul_cancel, Matrix.permMatrix_one]
+    · rw [Matrix.mem_unitaryGroup_iff, star_eq_conjTranspose, Matrix.diagonal_conjTranspose,
+        Matrix.diagonal_mul_diagonal]
+      ext r s
+      by_cases hrs : r = s
+      · subst hrs
+        simp only [Matrix.diagonal_apply_eq, Pi.star_apply, Matrix.one_apply_eq]
+        split_ifs <;> norm_num
+      · simp [hrs]
+    · rw [Matrix.det_mul, Matrix.det_permutation, Equiv.Perm.sign_swap hab,
+        Matrix.det_diagonal, ← Finset.mul_prod_erase _ _ (Finset.mem_univ b)]
+      have hrest : ∏ c ∈ Finset.univ.erase b,
+          (if c = b then (-1 : ℂ) else 1) = 1 :=
+        Finset.prod_eq_one fun c hc => by simp [(Finset.mem_erase.mp hc).1]
+      simp [hrest]⟩
+
+/-- The fundamental representation of `SU(N)` on `ℂ^N` is irreducible for every `N ≥ 1`. -/
+instance instIsIrreducibleSUNFundamental (N : ℕ) [NeZero N] :
+    Representation.IsIrreducible (CompactGraph.asRepresentation (sunToUnitary N)) where
+  exists_pair_ne := by
+    let i₀ : Fin N := ⟨0, Nat.pos_of_ne_zero (NeZero.ne N)⟩
+    let v₀ : Fin N → ℂ := Pi.single i₀ 1
+    refine ⟨⊥, ⊤, fun h => ?_⟩
+    have hmem : v₀ ∈
+        (⊤ : Subrepresentation (CompactGraph.asRepresentation (sunToUnitary N))).toSubmodule :=
+      Submodule.mem_top
+    rw [← h] at hmem
+    have hmem' : v₀ ∈ (⊥ : Submodule ℂ (Fin N → ℂ)) := hmem
+    have h0 : v₀ = 0 := (Submodule.mem_bot ℂ).mp hmem'
+    have h10 : (1 : ℂ) = 0 := by simpa [v₀] using congrFun h0 i₀
+    exact one_ne_zero h10
+  eq_bot_or_eq_top W := by
+    by_cases hbot : W = ⊥
+    · exact Or.inl hbot
+    · refine Or.inr (Subrepresentation.toSubmodule_injective (eq_top_iff.mpr fun w _ => ?_))
+      have hne : W.toSubmodule ≠ ⊥ :=
+        fun h => hbot (Subrepresentation.toSubmodule_injective h)
+      have hv_ex : ∃ v ∈ W.toSubmodule, v ≠ 0 := by
+        by_contra! hall0
+        exact hne (eq_bot_iff.mpr fun x hx => (Submodule.mem_bot ℂ).mpr (hall0 x hx))
+      obtain ⟨v, hvW, hv0⟩ := hv_ex
+      obtain ⟨j₀, hvj₀_raw⟩ := Function.ne_iff.mp hv0
+      have hvj₀ : v j₀ ≠ 0 := hvj₀_raw
+      have hj₀_mem : Pi.single j₀ (1 : ℂ) ∈ W.toSubmodule := by
+        by_cases hall : ∀ b : Fin N, b = j₀
+        · have hv_eq : (v j₀)⁻¹ • v = Pi.single j₀ (1 : ℂ) := by
+            ext c
+            rw [hall c]
+            simp [inv_mul_cancel₀ hvj₀]
+          rw [← hv_eq]
+          exact W.toSubmodule.smul_mem (v j₀)⁻¹ hvW
+        · push Not at hall
+          obtain ⟨b, hb⟩ := hall
+          let P := sunPhasePair j₀ b hb.symm
+          have hPv : (CompactGraph.asRepresentation (sunToUnitary N)) P v ∈ W.toSubmodule :=
+            W.apply_mem_toSubmodule P hvW
+          have hPiv : (CompactGraph.asRepresentation (sunToUnitary N)) P⁻¹ v ∈ W.toSubmodule :=
+            W.apply_mem_toSubmodule P⁻¹ hvW
+          let u : Fin N → ℂ :=
+            ((1 : ℂ) / 2) • v - ((1 + Complex.I) / 4) •
+              ((CompactGraph.asRepresentation (sunToUnitary N)) P v) -
+            ((1 - Complex.I) / 4) •
+              ((CompactGraph.asRepresentation (sunToUnitary N)) P⁻¹ v)
+          have huW : u ∈ W.toSubmodule :=
+            W.toSubmodule.sub_mem
+              (W.toSubmodule.sub_mem (W.toSubmodule.smul_mem _ hvW)
+                (W.toSubmodule.smul_mem _ hPv))
+              (W.toSubmodule.smul_mem _ hPiv)
+          have hPinv_coe : (P⁻¹ : SUN N).1 = (P.1)ᴴ := by
+            change (star P).1 = (P.1)ᴴ
+            simp [Matrix.star_eq_conjTranspose]
+          have hu_eq : u = v j₀ • Pi.single j₀ (1 : ℂ) := by
+            ext c
+            change ((1 : ℂ) / 2) * v c -
+              ((1 + Complex.I) / 4) * (P.1 *ᵥ v) c -
+              ((1 - Complex.I) / 4) * ((P⁻¹).1 *ᵥ v) c =
+              v j₀ * (Pi.single j₀ (1 : ℂ) : Fin N → ℂ) c
+            rw [hPinv_coe]
+            dsimp only [P, sunPhasePair]
+            rw [Matrix.diagonal_conjTranspose, Matrix.mulVec_diagonal, Matrix.mulVec_diagonal]
+            have hstarI : star Complex.I = -Complex.I := by simp
+            by_cases hcj : c = j₀
+            · subst hcj
+              simp only [↓reduceIte, Pi.star_apply, hstarI, Pi.single_eq_same, mul_one]
+              ring_nf; rw [Complex.I_sq]; ring
+            · by_cases hcb : c = b
+              · subst hcb
+                simp only [hcj, ↓reduceIte, Pi.star_apply, star_neg, hstarI, neg_neg,
+                  Pi.single_eq_of_ne hcj, mul_zero]
+                ring_nf; rw [Complex.I_sq]; ring
+              · simp only [hcj, hcb, ↓reduceIte, Pi.star_apply, star_one,
+                  Pi.single_eq_of_ne hcj, mul_zero]
+                ring
+          have hsmul := W.toSubmodule.smul_mem (v j₀)⁻¹ huW
+          rwa [hu_eq, smul_smul, inv_mul_cancel₀ hvj₀, one_smul] at hsmul
+      have hall_single : ∀ k : Fin N, Pi.single k (1 : ℂ) ∈ W.toSubmodule := by
+        intro k
+        by_cases hk : k = j₀
+        · subst hk; exact hj₀_mem
+        · let S := sunSignedSwap k j₀ hk
+          have hSj := W.apply_mem_toSubmodule S hj₀_mem
+          have hS_eq : (CompactGraph.asRepresentation (sunToUnitary N)) S
+              (Pi.single j₀ (1 : ℂ)) = (-1 : ℂ) • Pi.single k (1 : ℂ) := by
+            change S.1 *ᵥ Pi.single j₀ (1 : ℂ) = (-1 : ℂ) • Pi.single k (1 : ℂ)
+            dsimp only [S, sunSignedSwap]
+            rw [← Matrix.mulVec_mulVec, Matrix.diagonal_mulVec_single, ite_eq_left rfl, mul_one,
+              Matrix.permMatrix_mulVec]
+            ext c
+            simp only [Function.comp_apply, Pi.smul_apply, smul_eq_mul]
+            by_cases hck : c = k
+            · subst hck
+              simp [Equiv.swap_apply_left]
+            · have hne_j : Equiv.swap k j₀ c ≠ j₀ := by
+                intro h
+                apply hck
+                have h2 := congrArg (Equiv.swap k j₀) h
+                simpa [Equiv.swap_apply_right] using h2
+              simp [Pi.single_eq_of_ne hne_j, Pi.single_eq_of_ne hck]
+          have hneg := W.toSubmodule.smul_mem (-1 : ℂ) hSj
+          rw [hS_eq, smul_smul] at hneg
+          norm_num at hneg
+          exact hneg
+      have hw_sum : w = ∑ k : Fin N, w k • Pi.single k (1 : ℂ) := by
+        ext c
+        simp [Finset.sum_apply, Pi.single_apply]
+      rw [hw_sum]
+      exact Submodule.sum_mem W.toSubmodule fun k _ =>
+        W.toSubmodule.smul_mem (w k) (hall_single k)
+
+/-- Bundled `CompactGraph.IrrepModel` for the `N`-dimensional fundamental representation of
+`SU(N)` (`N ≥ 1`). -/
+def sunFundamentalIrrepModel : (N : ℕ) → [NeZero N] → CompactGraph.IrrepModel (SUN N)
+  | 0, h => False.elim (h.out rfl)
+  | n + 1, _ =>
+    { dimensionMinusOne := n
+      matrices := sunToUnitary (n + 1)
+      continuous_matrices := continuous_sunToUnitary (n + 1)
+      irreducible_matrices := inferInstance }
 
 /-- Adjoint action `Ad(g)(X) = g X g⁻¹` of `g : SUN N` on `N × N` complex matrices. -/
 def sunAdjoint {N : ℕ} (g : SUN N) (X : Matrix (Fin N) (Fin N) ℂ) :
@@ -318,201 +371,14 @@ theorem integral_sunHaar_conj_entry_eq_zero {N : ℕ}
     ∫ g : SUN N, sunAdjoint g X a b ∂(sunHaar N) = 0 := by
   by_cases hN0 : N = 0
   · subst hN0; exact Fin.elim0 a
-  let M : Matrix (Fin N) (Fin N) ℂ := fun r c =>
-    ∫ g : SUN N, sunAdjoint g X r c ∂(sunHaar N)
-  change M a b = 0
-  have hint : ∀ r c : Fin N, Integrable (fun g : SUN N => sunAdjoint g X r c) (sunHaar N) :=
-    fun r c => (continuous_sunAdjoint_entry X r c).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hconj_M : ∀ h : SUN N, h.1 * M = M * h.1 := by
-    intro h
-    have h1 : h.1 * M * (h⁻¹).1 = M := by
-      ext r c
-      have hmul : (h.1 * M * (h⁻¹).1) r c =
-          ∑ k : Fin N, ∑ l : Fin N, h.1 r k * (M k l * (h⁻¹).1 l c) := by
-        simp only [Matrix.mul_apply, Finset.sum_mul, mul_assoc]
-        rw [Finset.sum_comm]
-      rw [hmul]
-      have hpush : (∑ k : Fin N, ∑ l : Fin N, h.1 r k * (M k l * (h⁻¹).1 l c)) =
-          ∫ g : SUN N,
-            (∑ k : Fin N, ∑ l : Fin N, h.1 r k * (sunAdjoint g X k l * (h⁻¹).1 l c))
-            ∂(sunHaar N) := by
-        rw [integral_finsetSum _ fun k _ => integrable_finsetSum _ fun l _ =>
-          ((hint k l).mul_const _).const_mul _]
-        refine Finset.sum_congr rfl fun k _ => ?_
-        rw [integral_finsetSum _ fun l _ => ((hint k l).mul_const _).const_mul _]
-        refine Finset.sum_congr rfl fun l _ => ?_
-        rw [integral_const_mul, integral_mul_const]
-      rw [hpush]
-      have hpt : (fun g : SUN N =>
-          ∑ k : Fin N, ∑ l : Fin N, h.1 r k * (sunAdjoint g X k l * (h⁻¹).1 l c)) =
-          fun g : SUN N => sunAdjoint (h * g) X r c := by
-        funext g
-        have hm : (h.1 * sunAdjoint g X * (h⁻¹).1) r c =
-            ∑ k : Fin N, ∑ l : Fin N, h.1 r k * (sunAdjoint g X k l * (h⁻¹).1 l c) := by
-          simp only [Matrix.mul_apply, Finset.sum_mul, mul_assoc]
-          rw [Finset.sum_comm]
-        rw [← hm]
-        unfold sunAdjoint
-        have hinv_mul : ((h * g)⁻¹).1 = (g⁻¹).1 * (h⁻¹).1 := by
-          rw [_root_.mul_inv_rev]; rfl
-        have hmul_coe : (h * g).1 = h.1 * g.1 := rfl
-        rw [hmul_coe, hinv_mul]
-        simp only [Matrix.mul_assoc]
-      rw [hpt, integral_mul_left_eq_self (μ := sunHaar N) (fun u => sunAdjoint u X r c) h]
-    calc
-      h.1 * M = (h.1 * M * (h⁻¹).1) * h.1 := by
-        have hh : (h⁻¹).1 * h.1 = 1 := by
-          change (h⁻¹ * h).1 = 1; rw [inv_mul_cancel]; rfl
-        rw [Matrix.mul_assoc, hh, Matrix.mul_one]
-      _ = M * h.1 := by rw [h1]
-  have hcomm_lie : ∀ (B : Matrix (Fin N) (Fin N) ℂ),
-      B.IsHermitian → B.trace = 0 → B * M = M * B := by
-    intro B hBH hBtr
-    ext r c
-    have heq_t : ∀ t : ℝ,
-        (TruthMines.Core.unitaryExp B t * M) r c = (M * TruthMines.Core.unitaryExp B t) r c :=
-      fun t => congrFun (congrFun (hconj_M (sunExp B hBH hBtr t)) r) c
-    have hd_lhs : HasDerivAt
-        (fun t : ℝ => (TruthMines.Core.unitaryExp B t * M) r c)
-        (Complex.I * (B * M) r c) 0 := by
-      have hpt : (fun t : ℝ => (TruthMines.Core.unitaryExp B t * M) r c) =
-          fun t : ℝ => ∑ k : Fin N, TruthMines.Core.unitaryExp B t r k * M k c := by
-        funext t; simp [Matrix.mul_apply]
-      rw [hpt]
-      have hd := HasDerivAt.fun_sum (u := Finset.univ) fun k _ => by
-        have h1 : HasDerivAt (fun t : ℝ => TruthMines.Core.unitaryExp B t r k)
-            ((TruthMines.Core.unitaryExp B 0 * (Complex.I • B)) r k) 0 := by
-          simpa [TruthMines.Core.unitaryExpCurve] using
-            TruthMines.Core.hasDerivAt_unitaryExpCurve_entry 1 B r k 0
-        exact h1.mul_const (M k c)
-      convert hd using 1
-      rw [TruthMines.Core.unitaryExp_zero, Matrix.one_mul]
-      simp [Matrix.mul_apply, Finset.mul_sum, mul_assoc]
-    have hd_rhs : HasDerivAt
-        (fun t : ℝ => (M * TruthMines.Core.unitaryExp B t) r c)
-        (Complex.I * (M * B) r c) 0 := by
-      have hpt : (fun t : ℝ => (M * TruthMines.Core.unitaryExp B t) r c) =
-          fun t : ℝ => ∑ k : Fin N, M r k * TruthMines.Core.unitaryExp B t k c := by
-        funext t; simp [Matrix.mul_apply]
-      rw [hpt]
-      have hd := HasDerivAt.fun_sum (u := Finset.univ) fun k _ => by
-        have h1 : HasDerivAt (fun t : ℝ => TruthMines.Core.unitaryExp B t k c)
-            ((TruthMines.Core.unitaryExp B 0 * (Complex.I • B)) k c) 0 := by
-          simpa [TruthMines.Core.unitaryExpCurve] using
-            TruthMines.Core.hasDerivAt_unitaryExpCurve_entry 1 B k c 0
-        exact h1.const_mul (M r k)
-      convert hd using 1
-      rw [TruthMines.Core.unitaryExp_zero, Matrix.one_mul]
-      simp only [Matrix.mul_apply, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
-      refine Finset.sum_congr rfl fun k _ => by ring
-    have hd_lhs' : HasDerivAt
-        (fun t : ℝ => (M * TruthMines.Core.unitaryExp B t) r c)
-        (Complex.I * (B * M) r c) 0 := by
-      simpa only [funext heq_t] using hd_lhs
-    have hI_eq := hd_lhs'.unique hd_rhs
-    exact mul_left_cancel₀ Complex.I_ne_zero hI_eq
-  have hoff : ∀ i j : Fin N, i ≠ j → M i j = 0 := by
-    intro i j hij
-    have hji : j ≠ i := Ne.symm hij
-    let B₁ : Matrix (Fin N) (Fin N) ℂ :=
-      Matrix.diagonal (fun k => if k = i then 1 else if k = j then -1 else 0)
-    have hB₁_H : B₁.IsHermitian := by
-      ext r c
-      simp only [B₁, Matrix.conjTranspose_apply, Matrix.diagonal_apply]
-      by_cases hrc : r = c
-      · subst hrc; split_ifs <;> simp
-      · simp [hrc, Ne.symm hrc]
-    have hB₁_tr : B₁.trace = 0 := by
-      dsimp only [B₁]
-      rw [Matrix.trace_diagonal, ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-      have hj_mem : j ∈ Finset.univ.erase i :=
-        Finset.mem_erase.mpr ⟨hji, Finset.mem_univ j⟩
-      rw [← Finset.add_sum_erase _ _ hj_mem]
-      simp only [↓reduceIte, hji]
-      have hrest : ∑ x ∈ (Finset.univ.erase i).erase j,
-          (if x = i then (1 : ℂ) else if x = j then -1 else 0) = 0 := by
-        refine Finset.sum_eq_zero fun x hx => ?_
-        have hxj : x ≠ j := (Finset.mem_erase.mp hx).1
-        have hxi : x ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1
-        simp [hxi, hxj]
-      rw [hrest]; ring
-    have hc := congrFun (congrFun (hcomm_lie B₁ hB₁_H hB₁_tr) i) j
-    simp only [B₁, Matrix.mul_diagonal, Matrix.diagonal_mul, ↓reduceIte, hji] at hc
-    have h2 : (2 : ℂ) * M i j = 0 := by linear_combination hc
-    exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
-  have hdiag_eq : ∀ i j : Fin N, M i i = M j j := by
-    intro i j
-    by_cases hij : i = j
-    · subst hij; rfl
-    · let B₂ : Matrix (Fin N) (Fin N) ℂ := fun r c =>
-        if (r = i ∧ c = j) ∨ (r = j ∧ c = i) then 1 else 0
-      have hB₂_H : B₂.IsHermitian := by
-        ext r c
-        rw [Matrix.conjTranspose_apply]
-        dsimp only [B₂]
-        by_cases h : (c = i ∧ r = j) ∨ (c = j ∧ r = i)
-        · have h' : (r = i ∧ c = j) ∨ (r = j ∧ c = i) := by tauto
-          simp only [h, h', ↓reduceIte, star_one]
-        · have h' : ¬((r = i ∧ c = j) ∨ (r = j ∧ c = i)) := by tauto
-          simp only [h, h', ↓reduceIte, star_zero]
-      have hB₂_tr : B₂.trace = 0 := by
-        unfold Matrix.trace Matrix.diag
-        refine Finset.sum_eq_zero fun k _ => ?_
-        dsimp only [B₂]
-        have hk : ¬((k = i ∧ k = j) ∨ (k = j ∧ k = i)) := by
-          rintro (⟨rfl, h⟩ | ⟨rfl, h⟩)
-          · exact hij h
-          · exact hij h.symm
-        simp only [hk, ↓reduceIte]
-      have hc := congrFun (congrFun (hcomm_lie B₂ hB₂_H hB₂_tr) i) j
-      have hlhs : (B₂ * M) i j = M j j := by
-        rw [Matrix.mul_apply, Finset.sum_eq_single j]
-        · simp [B₂]
-        · intro k _ hkj
-          simp [B₂, hkj, hij]
-        · intro hj; exact False.elim (hj (Finset.mem_univ j))
-      have hrhs : (M * B₂) i j = M i i := by
-        rw [Matrix.mul_apply, Finset.sum_eq_single i]
-        · simp [B₂]
-        · intro k _ hki
-          simp [B₂, hki, Ne.symm hij]
-        · intro hi; exact False.elim (hi (Finset.mem_univ i))
-      rw [hlhs, hrhs] at hc
-      exact hc.symm
-  have htr_M : M.trace = 0 := by
-    unfold Matrix.trace Matrix.diag
-    dsimp only [M]
-    rw [← integral_finsetSum _ fun k _ => hint k k]
-    have hpt : (fun g : SUN N => ∑ k : Fin N, sunAdjoint g X k k) = fun _ => (0 : ℂ) := by
-      funext g
-      change (sunAdjoint g X).trace = 0
-      rw [sunAdjoint_trace, hXtr]
-    rw [hpt, integral_zero]
-  by_cases hab : a = b
-  · subst hab
-    have hsum : M.trace = (N : ℂ) * M a a := by
-      unfold Matrix.trace Matrix.diag
-      have hconst : ∀ k : Fin N, M k k = M a a := fun k => hdiag_eq k a
-      simp_rw [hconst, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    rw [htr_M] at hsum
-    have hNc : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hN0
-    exact (mul_eq_zero.mp hsum.symm).resolve_left hNc
-  · exact hoff a b hab
+  have : NeZero N := ⟨hN0⟩
+  have havg := CompactGraph.averagedMatrix_apply (sunHaar N) (sunToUnitary N) (sunToUnitary N)
+    (continuous_sunToUnitary N) (continuous_sunToUnitary N) X a b
+  have hsc := congrFun (congrFun (CompactGraph.averagedMatrix_eq_trace_smul (sunHaar N)
+    (sunToUnitary N) (continuous_sunToUnitary N) X) a) b
+  simpa [CompactGraph.orbit, sunToUnitary, sunAdjoint, hXtr] using havg.symm.trans hsc
 
 /-! ## Section 3: Fundamental `SU(N)` Schur–Weingarten Orthogonality and Trace Contractions -/
-
-private theorem sunAdjoint_single_apply {N : ℕ} (g : SUN N) (i j k l : Fin N) :
-    sunAdjoint g (Matrix.single j l (1 : ℂ)) i k = g.1 i j * star (g.1 k l) := by
-  have hinv_eq : (g⁻¹).1 = (g.1)ᴴ := by
-    change (star g).1 = (g.1)ᴴ
-    simp [Matrix.star_eq_conjTranspose]
-  unfold sunAdjoint
-  rw [hinv_eq, Matrix.mul_assoc, Matrix.mul_apply, Finset.sum_eq_single j]
-  · rw [Matrix.single_mul_apply_same, one_mul, Matrix.conjTranspose_apply]
-  · intro b _ hbj
-    rw [Matrix.single_mul_apply_of_ne (1 : ℂ) j l b k hbj, mul_zero]
-  · simp
 
 /-- Exact fundamental-representation `SU(N)` Schur–Weingarten matrix-coefficient orthogonality
 (Creutz, *J. Math. Phys.* **19** (1978), Eqs. (22)–(23), p. 2045):
@@ -522,57 +388,10 @@ theorem integral_sunHaar_entry_mul_conj_eq
     (N : ℕ) [NeZero N] (i j k l : Fin N) :
     (∫ g : SUN N, g.1 i j * star (g.1 k l) ∂(sunHaar N)) =
       if i = k ∧ j = l then (1 : ℂ) / (N : ℂ) else 0 := by
-  let c : ℂ := (if j = l then (1 : ℂ) else 0) / (N : ℂ)
-  let X : Matrix (Fin N) (Fin N) ℂ :=
-    Matrix.single j l (1 : ℂ) - c • (1 : Matrix (Fin N) (Fin N) ℂ)
-  have hN_ne : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-  have htr_single : (Matrix.single j l (1 : ℂ)).trace = if j = l then (1 : ℂ) else 0 := by
-    by_cases hjl : j = l
-    · subst hjl; simp [Matrix.trace_single_eq_same]
-    · simp [hjl, Matrix.trace_single_eq_of_ne j l (1 : ℂ) hjl]
-  have hXtr : X.trace = 0 := by
-    dsimp only [X, c]
-    rw [Matrix.trace_sub, htr_single, Matrix.trace_smul, Matrix.trace_one,
-      Fintype.card_fin, smul_eq_mul, div_mul_cancel₀ _ hN_ne, sub_self]
-  have hzero := integral_sunHaar_conj_entry_eq_zero (N := N) hXtr i k
-  have hpt : ∀ g : SUN N,
-      sunAdjoint g X i k =
-        g.1 i j * star (g.1 k l) - (if i = k ∧ j = l then (1 : ℂ) / (N : ℂ) else 0) := by
-    intro g
-    have hsub : sunAdjoint g X =
-        sunAdjoint g (Matrix.single j l (1 : ℂ)) - c • (1 : Matrix (Fin N) (Fin N) ℂ) := by
-      unfold sunAdjoint
-      dsimp only [X]
-      rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
-        Matrix.mul_one]
-      have hgg : g.1 * (g⁻¹).1 = 1 := by
-        change (g * g⁻¹).1 = 1; rw [mul_inv_cancel]; rfl
-      rw [hgg]
-    have happly := congrFun (congrFun hsub i) k
-    change sunAdjoint g X i k =
-      sunAdjoint g (Matrix.single j l (1 : ℂ)) i k - c * (1 : Matrix (Fin N) (Fin N) ℂ) i k
-      at happly
-    rw [happly, sunAdjoint_single_apply]
-    congr 1
-    dsimp only [c]
-    by_cases hik : i = k
-    · subst hik
-      simp only [Matrix.one_apply_eq, mul_one, true_and]
-      split_ifs with hjl
-      · rfl
-      · simp
-    · have h1 : (1 : Matrix (Fin N) (Fin N) ℂ) i k = 0 := Matrix.one_apply_ne hik
-      rw [h1, mul_zero]
-      simp [hik]
-  have hint1 : Integrable (fun g : SUN N => g.1 i j * star (g.1 k l)) (sunHaar N) := by
-    have hc := continuous_sunAdjoint_entry (Matrix.single j l (1 : ℂ)) i k
-    simpa only [sunAdjoint_single_apply] using
-      hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  simp_rw [hpt] at hzero
-  rw [integral_sub hint1 (integrable_const _), integral_const] at hzero
-  have huniv : (sunHaar N).real Set.univ = 1 := by simp [Measure.real, measure_univ]
-  rw [huniv, one_smul] at hzero
-  exact sub_eq_zero.mp hzero
+  have h := CompactGraph.schurCoefficients_self (sunHaar N) (sunToUnitary N)
+    (continuous_sunToUnitary N) k l i j
+  rw [Fintype.card_fin, ite_div, zero_div] at h
+  exact h
 
 /-- First-moment Haar vanishing of the complex linear trace `Tr(g J)` on `SU(N)` for `N ≥ 2`. -/
 theorem integral_sunHaar_trace_mul_eq_zero

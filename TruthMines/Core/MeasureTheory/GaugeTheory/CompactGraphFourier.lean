@@ -39,10 +39,10 @@ variable [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G]
 variable (μ : Measure G) [IsProbabilityMeasure μ] [Measure.IsMulLeftInvariant μ]
 variable (ρ : G →* Matrix.unitaryGroup I ℂ) (σ : G →* Matrix.unitaryGroup J ℂ)
 
-private def orbit (F : Matrix I J ℂ) (g : G) : Matrix I J ℂ :=
+def orbit (F : Matrix I J ℂ) (g : G) : Matrix I J ℂ :=
   (ρ g : Matrix I I ℂ) * F * (σ g⁻¹ : Matrix J J ℂ)
 
-private def orbitEntries (F : Matrix I J ℂ) (g : G) (i : I) (j : J) : ℂ :=
+def orbitEntries (F : Matrix I J ℂ) (g : G) (i : I) (j : J) : ℂ :=
   orbit ρ σ F g i j
 
 private def multiplyCLM (L : Matrix I I ℂ) (R : Matrix J J ℂ) :
@@ -72,10 +72,18 @@ private theorem integrable_orbit (hρ : Continuous ρ) (hσ : Continuous σ) (F 
     Integrable (orbitEntries ρ σ F) μ :=
   (continuous_orbit ρ σ hρ hσ F).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
 
-private def averagedMatrix (F : Matrix I J ℂ) : Matrix I J ℂ :=
+def averagedMatrix (F : Matrix I J ℂ) : Matrix I J ℂ :=
   fun i j => (∫ g : G, orbitEntries ρ σ F g ∂μ) i j
 
-private theorem averagedMatrix_fixed (hρ : Continuous ρ) (hσ : Continuous σ) (F : Matrix I J ℂ) (h : G) :
+omit [Measure.IsMulLeftInvariant μ] in
+theorem averagedMatrix_apply (hρ : Continuous ρ) (hσ : Continuous σ) (F : Matrix I J ℂ)
+    (i : I) (j : J) :
+    averagedMatrix μ ρ σ F i j = ∫ g : G, orbit ρ σ F g i j ∂μ := by
+  let Ej : (J → ℂ) →L[ℂ] ℂ := ContinuousLinearMap.proj j
+  let Ei : (I → J → ℂ) →L[ℂ] (J → ℂ) := ContinuousLinearMap.proj i
+  exact ((Ej.comp Ei).integral_comp_comm (integrable_orbit μ ρ σ hρ hσ F)).symm
+
+theorem averagedMatrix_fixed (hρ : Continuous ρ) (hσ : Continuous σ) (F : Matrix I J ℂ) (h : G) :
     orbit ρ σ (averagedMatrix μ ρ σ F) h = averagedMatrix μ ρ σ F := by
   let L := multiplyCLM (ρ h : Matrix I I ℂ) (σ h⁻¹ : Matrix J J ℂ)
   calc
@@ -110,7 +118,7 @@ private def averagedIntertwiner (hρ : Continuous ρ) (hσ : Continuous σ) (F :
     rw [← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hc']
 
 omit [Measure.IsMulLeftInvariant μ] in
-private theorem trace_averagedMatrix (hρ : Continuous ρ) (F : Matrix I I ℂ) :
+theorem trace_averagedMatrix (hρ : Continuous ρ) (F : Matrix I I ℂ) :
     (averagedMatrix μ ρ ρ F).trace = F.trace := by
   let L : (I → I → ℂ) →ₗ[ℂ] ℂ := Matrix.traceLinearMap I ℂ ℂ
   let C := L.toContinuousLinearMap
@@ -154,7 +162,7 @@ private theorem averagedMatrix_scalar_of_irreducible
       (asRepresentation ρ) (asRepresentation ρ)).toLinearMap = LinearMap.id := rfl
   simpa [Algebra.algebraMap_eq_smul_one, T, averagedIntertwiner, Matrix.toLin'_one, h1] using h
 
-private theorem averagedMatrix_eq_trace_smul [Nonempty I]
+theorem averagedMatrix_eq_trace_smul [Nonempty I]
     [Representation.IsIrreducible (asRepresentation ρ)]
     (hρ : Continuous ρ) (F : Matrix I I ℂ) :
     averagedMatrix μ ρ ρ F =
@@ -169,7 +177,7 @@ private theorem averagedMatrix_eq_trace_smul [Nonempty I]
   rw [hz, (eq_div_iff hc).2 ht]
 
 omit [Measure.IsMulLeftInvariant μ] in
-private theorem averagedMatrix_single_eq_integral
+theorem averagedMatrix_single_eq_integral
     (hρ : Continuous ρ) (hσ : Continuous σ) (i j : I) (k l : J) :
     averagedMatrix μ σ ρ (Matrix.single l j (1 : ℂ)) k i =
       ∫ g : G, (σ g : Matrix J J ℂ) k l * star ((ρ g : Matrix I I ℂ) i j) ∂μ := by

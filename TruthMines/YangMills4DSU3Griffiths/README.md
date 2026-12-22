@@ -118,7 +118,8 @@ Every declaration in this package lies in the transitive dependency closure of
   from
   [`SUNSchurWeingarten.lean`](../Core/MeasureTheory/GaugeTheory/SUNSchurWeingarten.lean) and
   proves the cubic $SU(3)$ identity $\int \operatorname{Tr}(g)\operatorname{Tr}(g^2) = -1$ (via
-  diagonal $SU(3)$ reflections and 3-cycle permutations), together with $\mathbb{Z}_3$ center
+  diagonal $SU(3)$ reflections/phases including `diagI3`, signed pair-swaps `signedSwap*Mat`, and
+  3-cycle permutations), together with $\mathbb{Z}_3$ center
   link-twist vanishing and multi-trace merge/split/seam rules.
 - [`MinimalSurfaceCert.lean`](MinimalSurfaceCert.lean) — Kernel-reduced (`:= rfl`, zero
   `native_decide`) certificate tables in $B_{4,4}$: 176 sparse $\mathbb{Z}_3$ dual packing

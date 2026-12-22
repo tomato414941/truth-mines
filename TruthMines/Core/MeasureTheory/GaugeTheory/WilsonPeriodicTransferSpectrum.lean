@@ -8,10 +8,10 @@ public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.CompactPositive
 # Periodic 4D Wilson Axis Symmetry, Physical Transfer Eigenvalue Series, and Pressure Monotonicity
 
 Classical hypercubic axis-permutation symmetry, nonnegative physical transfer eigenvalue trace
-expansion, and periodic doubling submultiplicativity for 4D `SU(N)` Wilson lattice gauge theory on
-finite periodic tori (Osterwalder–Seiler, *Ann. Physics* **110** (1978), 440–471, Section II;
-Lüscher, *Selected Topics in Lattice Field Theory*, Les Houches Session XLIX (1988), Section 2.1,
-p. 459, Eq. (2.13)):
+expansion (Osterwalder–Seiler, *Ann. Physics* **110** (1978), 440–471, Section II; Lüscher,
+*Selected Topics in Lattice Field Theory*, Les Houches Session XLIX (1988), Section 2.1, p. 459,
+Eq. (2.13)), and periodic axis-doubling submultiplicativity derived from the nonnegative transfer
+eigenvalue series for 4D `SU(N)` Wilson lattice gauge theory on finite periodic tori:
 
 1. **4D Hypercubic Axis-Permutation Invariance (`partitionFunction_comp_perm`)**:
    - `partitionFunction N (L ∘ σ) β = partitionFunction N L β` for every `σ : Equiv.Perm (Fin 4)`

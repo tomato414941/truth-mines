@@ -291,19 +291,20 @@ infinite-volume cluster bounds.
 
 [`SUNSchurWeingarten.lean`](SUNSchurWeingarten.lean) consolidates the
 determinant-one `𝔰𝔲(N)` exponential map `sunExp` from the four-dimensional
-plaquette-correlation package and generalizes the `SU(3)` cyclic center
-embedding (`ZMod.stdAddChar k • 1`) and fundamental Haar moment identities of
-the `SU(3)` Griffiths package to arbitrary `N`. It proves traceless adjoint Haar
-annihilation, entrywise fundamental orthogonality
-`∫ g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` (Creutz, *J. Math. Phys.* 19,
-1978, Eqs. (22)–(23), p. 2045), complex linear trace and entry vanishing for
-`N ≥ 2` via `ZMod.stdAddChar`, single-link trace pairing, sewing, and splitting
-derived by trace contraction from Eqs. (22)–(23), and unit `L²` norm of right
-translates of the fundamental character. Unlike [`CompactGraphFourier.lean`](CompactGraphFourier.lean),
-which assumes `[Representation.IsIrreducible]` for general representations,
-this module establishes concrete `SU(N)` fundamental matrix orthogonality and
-traceless adjoint annihilation directly on `SUN N` without `RepresentationTheory`
-imports.
+plaquette-correlation package, connects the concrete `SU(N)` fundamental
+representation `sunToUnitary N` to [`CompactGraphFourier.lean`](CompactGraphFourier.lean)
+via algebraic irreducibility (`instIsIrreducibleSUNFundamental`) and the bundled
+`sunFundamentalIrrepModel : CompactGraph.IrrepModel (SUN N)`, and generalizes
+the `SU(3)` cyclic center embedding (`ZMod.stdAddChar k • 1`) and fundamental
+Haar moment identities of the `SU(3)` Griffiths package to arbitrary `N`. From
+`CompactGraph.averagedMatrix_eq_trace_smul` and `CompactGraph.schurCoefficients_self`
+it derives traceless adjoint Haar annihilation and entrywise fundamental
+orthogonality `∫ g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` (Creutz,
+*J. Math. Phys.* 19, 1978, Eqs. (22)–(23), p. 2045), together with complex
+linear trace and entry vanishing for `N ≥ 2` via `ZMod.stdAddChar`, single-link
+trace pairing, sewing, and splitting derived by trace contraction from
+Eqs. (22)–(23), and unit `L²` norm of right translates of the fundamental
+character.
 
 [`WilsonPeriodicTransferSpectrum.lean`](WilsonPeriodicTransferSpectrum.lean)
 proves four-dimensional hypercubic axis-permutation invariance of the periodic

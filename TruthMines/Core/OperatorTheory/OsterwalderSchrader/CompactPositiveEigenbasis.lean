@@ -9,10 +9,13 @@ public import Mathlib.LinearAlgebra.Eigenspace.ContinuousLinearMap
 # Orthonormal Eigenbasis of a Compact Positive Hilbert-Space Operator
 
 Combines Mathlib's eigenspace orthogonal-complement completeness for compact symmetric operators
-(`ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot`) with eigenspace Hilbert bases
-to construct a global orthonormal `HilbertBasis` of eigenvectors with real nonnegative eigenvalues
-for any compact positive continuous linear operator on a complex Hilbert space
-(Reed–Simon, *Methods of Modern Mathematical Physics I: Functional Analysis* (1980), Theorem VI.16).
+(`ContinuousLinearMap.orthogonalComplement_iSup_eigenspaces_eq_bot`), sigma-indexed eigenspace
+orthonormality (`OrthogonalFamily.orthonormal_sigma_orthonormal`), and symmetric/nonnegative
+eigenvalue lemmas (`LinearMap.IsSymmetric.conj_eigenvalue_eq_self`,
+`eigenvalue_nonneg_of_nonneg`) to construct a global orthonormal `HilbertBasis` of eigenvectors
+with real nonnegative eigenvalues for any compact positive continuous linear operator on a complex
+Hilbert space (Reed–Simon, *Methods of Modern Mathematical Physics I: Functional Analysis* (1980),
+Theorem VI.16).
 -/
 
 @[expose] public section
@@ -22,7 +25,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader
 
 open Set InnerProductSpace
-open scoped InnerProductSpace
+open scoped InnerProductSpace ComplexConjugate
 
 /-- Every compact positive continuous linear operator `T` on a complex Hilbert space `E` admits
 an orthonormal `HilbertBasis ι ℂ E` of eigenvectors with real nonnegative eigenvalues `λ j ≥ 0`. -/
@@ -37,26 +40,11 @@ theorem exists_hilbertBasis_eigenvectors_of_isCompact_isPositive.{u}
     fun μ => (T.isClosed_eigenspace μ).completeSpace_coe
   choose w b _ using fun μ : ℂ =>
     @exists_hilbertBasis ℂ _ (eigSub μ) _ _ (hcomp_sub μ)
-  let ι : Type u := ULift.{0} (Σ μ : ℂ, w μ)
-  let v : ι → E := fun j => (b j.down.1 j.down.2 : E)
-  have hv_ortho : Orthonormal ℂ v := by
-    rw [orthonormal_iff_ite]
-    rintro ⟨⟨μ₁, x₁⟩⟩ ⟨⟨μ₂, x₂⟩⟩
-    by_cases hμ : μ₁ = μ₂
-    · subst hμ
-      have h1 := (orthonormal_iff_ite.mp (b μ₁).orthonormal) x₁ x₂
-      by_cases hx : x₁ = x₂
-      · subst hx
-        simpa [v] using h1
-      · have hne : (⟨⟨μ₁, x₁⟩⟩ : ι) ≠ ⟨⟨μ₁, x₂⟩⟩ := fun h => hx (by simpa using h)
-        simp only [hne, ↓reduceIte]
-        simpa [v, hx] using h1
-    · have hneq : (⟨⟨μ₁, x₁⟩⟩ : ι) ≠ ⟨⟨μ₂, x₂⟩⟩ :=
-        fun h => hμ (congrArg (fun q : ι => q.down.1) h)
-      simp only [hneq, ↓reduceIte]
-      have horth := hT_pos.isSymmetric.orthogonalFamily_eigenspaces.pairwise hμ
-        (b μ₁ x₁).2 _ (b μ₂ x₂).2
-      exact inner_eq_zero_symm.mp horth
+  let ι : Type u := Σ μ : ℂ, w μ
+  let v : ι → E := fun j => (eigSub j.1).subtypeₗᵢ (b j.1 j.2)
+  have hv_ortho : Orthonormal ℂ v :=
+    hT_pos.isSymmetric.orthogonalFamily_eigenspaces.orthonormal_sigma_orthonormal
+      (fun μ => (b μ).orthonormal)
   have hv_bot : (Submodule.span ℂ (Set.range v))ᗮ = ⊥ := by
     rw [Submodule.eq_bot_iff]
     intro z hz
@@ -72,8 +60,8 @@ theorem exists_hilbertBasis_eigenvectors_of_isCompact_isPositive.{u}
         apply inner_eq_zero_symm.mp
         dsimp only [z_μ]
         rw [(eigSub μ).inner_orthogonalProjectionOnto_eq_of_mem_right (b μ x) z]
-        have hmem : v ⟨⟨μ, x⟩⟩ ∈ Submodule.span ℂ (Set.range v) :=
-          Submodule.subset_span ⟨⟨⟨μ, x⟩⟩, rfl⟩
+        have hmem : v ⟨μ, x⟩ ∈ Submodule.span ℂ (Set.range v) :=
+          Submodule.subset_span ⟨⟨μ, x⟩, rfl⟩
         exact inner_eq_zero_symm.mp ((Submodule.mem_orthogonal _ _).mp hz _ hmem)
       have hzy : ⟪z, y⟫_ℂ = 0 := by
         have hproj : ⟪z_μ, (⟨y, hy⟩ : eigSub μ)⟫_ℂ = ⟪z, y⟫_ℂ :=
@@ -96,33 +84,24 @@ theorem exists_hilbertBasis_eigenvectors_of_isCompact_isPositive.{u}
   let e : HilbertBasis ι ℂ E := HilbertBasis.mkOfOrthogonalEqBot hv_ortho hv_bot
   have he_apply : ∀ j : ι, e j = v j := fun j =>
     congrFun (HilbertBasis.coe_mkOfOrthogonalEqBot hv_ortho hv_bot) j
-  have heig_C : ∀ j : ι, T (e j) = j.down.1 • (e j) := by
-    rintro ⟨⟨μ, x⟩⟩
+  have hev : ∀ j : ι, Module.End.HasEigenvector (T : Module.End ℂ E) j.1 (e j) := by
+    rintro ⟨μ, x⟩
+    refine ⟨?_, e.orthonormal.ne_zero ⟨μ, x⟩⟩
     rw [he_apply]
-    exact Module.End.mem_eigenspace_iff.mp (b μ x).2
-  let lam : ι → ℝ := fun j => j.down.1.re
-  refine ⟨ι, e, lam, ?_, ?_⟩
-  · intro j
-    have hpos_j := ((ContinuousLinearMap.isPositive_iff_complex T).mp hT_pos (e j)).2
-    have hnorm : ⟪e j, e j⟫_ℂ = 1 := by
-      rw [inner_self_eq_norm_sq_to_K, e.orthonormal.1 j]
-      norm_num
-    rw [heig_C j, inner_smul_left, hnorm, mul_one] at hpos_j
-    simpa [lam] using hpos_j
-  · intro j
-    have hreal_j := ((ContinuousLinearMap.isPositive_iff_complex T).mp hT_pos (e j)).1
-    have hnorm : ⟪e j, e j⟫_ℂ = 1 := by
-      rw [inner_self_eq_norm_sq_to_K, e.orthonormal.1 j]
-      norm_num
-    rw [heig_C j, inner_smul_left, hnorm, mul_one] at hreal_j
-    have hj_eq : j.down.1 = (lam j : ℂ) := by
-      have him0 : j.down.1.im = 0 := by
-        have him := congrArg Complex.im hreal_j
-        simp at him
-        exact him
-      apply Complex.ext
-      · rfl
-      · simpa using him0
-    rw [heig_C j, hj_eq]
+    exact (b μ x).2
+  let lam : ι → ℝ := fun j => j.1.re
+  have hreal : ∀ j : ι, ((lam j : ℝ) : ℂ) = j.1 := fun j =>
+    RCLike.conj_eq_iff_re.mp
+      (hT_pos.isSymmetric.conj_eigenvalue_eq_self (Module.End.hasEigenvalue_of_hasEigenvector (hev j)))
+  have hnn_quad : ∀ x : E, 0 ≤ RCLike.re ⟪x, (T : Module.End ℂ E) x⟫_ℂ := fun x => by
+    have h1 := (hT_pos.re_inner_nonneg_right x)
+    simpa using h1
+  refine ⟨ι, e, lam, fun j => ?_, fun j => ?_⟩
+  · have heig_re : Module.End.HasEigenvalue (T : Module.End ℂ E) ((lam j : ℝ) : ℂ) := by
+      rw [hreal j]
+      exact Module.End.hasEigenvalue_of_hasEigenvector (hev j)
+    exact eigenvalue_nonneg_of_nonneg heig_re hnn_quad
+  · rw [hreal j]
+    exact Module.End.mem_eigenspace_iff.mp (hev j).1
 
 end TruthMines.Core.OperatorTheory.OsterwalderSchrader
