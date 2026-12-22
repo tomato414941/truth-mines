@@ -22,7 +22,7 @@ noncomputable section
 
 namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader.SpacetimeSpectrum
 
-open MeasureTheory
+open _root_.MeasureTheory
 open TruthMines.Core.MeasureTheory (continuousL2Multiplier)
 open scoped ENNReal BigOperators
 
