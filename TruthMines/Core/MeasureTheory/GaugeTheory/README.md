@@ -104,6 +104,21 @@ In the usual reduced group C*-algebra, continuous kernels give the same
 norm closure as L¹ kernels because they are dense in L¹ and the
 integrated regular representation is L¹-contractive.
 
+[`CompactGroupBochner.lean`](CompactGroupBochner.lean) proves the
+[compact-group Bochner theorem](https://bharathsv.github.io/groups_nips2008.pdf#page=6)
+(Theorem 11, citing
+[Hewitt–Ross, *Abstract Harmonic Analysis II*, §34.10](https://link.springer.com/book/10.1007/978-3-662-26755-4))
+for groups admitting a faithful finite-dimensional continuous unitary
+representation. For a continuous complex function, positivity of all
+finite Gram matrices is equivalent to positivity of its actual Haar
+Fourier blocks. For a positive-type function, the dimension-weighted
+trace series is absolutely summable as a series of continuous maps in
+the uniform norm, recovers the function, and gives the trace sum at the
+identity. The Fourier blocks use the integrated right regular
+convention from the convolution modules above; inversion changes this
+to the opposite convention in the reference. The proof includes both
+directions of finite Gram positivity versus the Haar product integral.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
