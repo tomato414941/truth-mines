@@ -33,13 +33,18 @@ inductive PathOp
 
 variable {S : Type*} [CommSemiring S]
 
+/-- The same elementary wiring, used for positions, polynomial entries, and
+compile-time tags. It only needs the distinguished zero and no arithmetic at all. -/
+def elementaryMatrix {α : Type*} (z : α) (o : PathOp) (r : α × α) : Matrix (Fin 2) (Fin 2) α :=
+  match o with
+  | .plus => !![r.2, r.1; z, r.2]
+  | .times => !![r.1, z; z, r.2]
+  | .holeDivSide => !![r.2, z; z, r.1]
+  | .sideDivHole => !![z, r.1; r.2, z]
+
 /-- Matrix for one node above a hole, given the two sibling coordinates. -/
 def pathMatrix (o : PathOp) (r : S × S) : Matrix (Fin 2) (Fin 2) S :=
-  match o with
-  | .plus => !![r.2, r.1; 0, r.2]
-  | .times => !![r.1, 0; 0, r.2]
-  | .holeDivSide => !![r.2, 0; 0, r.1]
-  | .sideDivHole => !![0, r.1; r.2, 0]
+  elementaryMatrix 0 o r
 
 /-- Interpret the node with the ordered children from the source syntax. -/
 def pathAction (o : PathOp) (x r : S × S) : S × S :=
@@ -55,22 +60,26 @@ theorem pathMatrix_mulVec (o : PathOp) (x r : S × S) :
     (pathMatrix o r).mulVec ![x.1,x.2] = ![(pathAction o x r).1, (pathAction o x r).2] := by
   ext i
   fin_cases i <;> cases o <;>
-    simp [pathMatrix, pathAction, homogeneous, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+    simp [pathMatrix, elementaryMatrix, pathAction, homogeneous, Matrix.mulVec, dotProduct, Fin.sum_univ_two] <;> ring
+
+/-- The late-sibling entry stencil, over arbitrary binary operations. The wire
+compiler and the polynomial interpretation use precisely the same arithmetic expression. -/
+def entryOver {α : Type*} (add mul : α → α → α) (o : PathOp) (a b c d f g : α) : α :=
+  match o with
+  | .plus => add (mul (add (mul a c) (mul b d)) g) (mul (mul a d) f)
+  | .times => add (mul (mul a c) f) (mul (mul b d) g)
+  | .holeDivSide => add (mul (mul a c) g) (mul (mul b d) f)
+  | .sideDivHole => add (mul (mul a d) f) (mul (mul b c) g)
 
 /-- A form arranged so that all products involving one late sibling coordinate
 are done only after the early outer and inner factors have been combined. -/
 def lateEntry (o : PathOp) (A I : Matrix (Fin 2) (Fin 2) S) (r : S × S) (i j : Fin 2) : S :=
-  let a := A i 0; let b := A i 1; let c := I 0 j; let d := I 1 j
-  match o with
-  | .plus => (a*c+b*d)*r.2+(a*d)*r.1
-  | .times => (a*c)*r.1+(b*d)*r.2
-  | .holeDivSide => (a*c)*r.2+(b*d)*r.1
-  | .sideDivHole => (a*d)*r.1+(b*c)*r.2
+  entryOver (·+·) (·*·) o (A i 0) (A i 1) (I 0 j) (I 1 j) r.1 r.2
 
 /-- One ordered matrix product accounts for all four matrix entries of the
 outer context, binary arithmetic node, and inner context together. -/
 theorem lateEntry_eq (o : PathOp) (A I : Matrix (Fin 2) (Fin 2) S) (r : S × S)
     (i j : Fin 2) : lateEntry o A I r i j = (A * pathMatrix o r * I) i j := by
-  cases o <;> simp [lateEntry, pathMatrix, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+  cases o <;> simp [lateEntry, entryOver, pathMatrix, elementaryMatrix, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
 
 end TruthMines.Core.Complexity.DivisionFree.Brent.FieldExpression

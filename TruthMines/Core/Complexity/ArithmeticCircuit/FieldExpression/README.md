@@ -34,6 +34,20 @@ processor count. The final division, when present, is included in both bounds.
   outer/node/inner matrix product so the sibling coordinates can arrive two
   gate layers later than the two context matrices.
 
+- `Decomposition.lean` gives exact reconstruction of the original ordered term
+  after a subtree cut or a cut on a designated root-to-occurrence path, and
+  identifies the matrix action for the complete path. Repeated names do not
+  identify two different occurrences.
+- `Budget.lean` proves the integer work recurrences and the separate four-
+  and two-tick reserves for the field version, then applies the actual layer
+  scheduler and adds one last division tick.
+- `Registers.lean`, `Templates.lean`, `Packing.lean`, `Stencils.lean`,
+  and `MatrixAssembly.lean` compile all four entries onto the same existing
+  physical gate array. The generic, one-elementary-context, one-identity,
+  and two-identity combinations respectively need at most 28, 12, 8, and
+  zero new gates. `Elementary.lean` also gives the exact four returned wires
+  in the zero-gate case, on any previously computed sibling.
+
 The domain implication is deliberately one-way: on the supplied atom values
 1 and 0, the partial expression `1/(1/0)` is undefined, although its
 homogeneous output is `(0,1)`. A final nonzero-denominator test is insufficient.
@@ -52,7 +66,7 @@ matrices. Prove and compose the gate budgets
 layer scheduler and add the final division tick, rather than counting an
 unscheduled readout as free.
 
-The shared DAGs, the work bounds, and the logarithmic timing bound still need
-a kernel-checked construction for arbitrary terms. No division-elimination
+The arbitrary-size value and marked-context synthesis induction, including
+its exact small-size base constructions, is not yet kernel-checked. No division-elimination
 identity, numerical stability, or sharper time bound on undefined inputs is
 claimed.
