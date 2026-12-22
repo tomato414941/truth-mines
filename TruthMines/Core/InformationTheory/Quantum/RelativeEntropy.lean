@@ -445,67 +445,11 @@ theorem posDefRelativeEntropy_partialTraceRight_le
         _ = (v₂ ᵥ* U g) ᵥ* (U g)ᴴ := hv'
         _ = v₂ ᵥ* (U g * (U g)ᴴ) := Matrix.vecMul_vecMul _ _ _
         _ = v₂ := by rw [hUg_r, Matrix.vecMul_one]
-    have hPT_posDef : ∀ (X : Matrix (ι × κ) (ι × κ) ℂ),
-        X.PosDef → (partialTraceRight X).PosDef := by
-      intro X hX
-      refine Matrix.PosDef.of_dotProduct_mulVec_pos (isHermitian_partialTraceRight hX.isHermitian)
-        fun {x} hx => ?_
-      obtain ⟨k₀⟩ := hκ
-      let xk : κ → (ι × κ → ℂ) := fun k p => if p.2 = k then x p.1 else 0
-      have hx0 : xk k₀ ≠ 0 := by
-        intro h0
-        apply hx
-        ext i
-        have hi := congrFun h0 (i, k₀)
-        simpa [xk] using hi
-      have hsum :
-          (star x ⬝ᵥ (partialTraceRight X *ᵥ x)).re =
-            ∑ k : κ, (star (xk k) ⬝ᵥ (X *ᵥ xk k)).re := by
-        have hterm : ∀ k : κ,
-            star (xk k) ⬝ᵥ (X *ᵥ xk k) =
-              ∑ i₁ : ι, star (x i₁) * (∑ i₂ : ι, X (i₁, k) (i₂, k) * x i₂) := by
-          intro k
-          change (∑ p : ι × κ, star (xk k p) * (∑ q : ι × κ, X p q * xk k q)) = _
-          simp only [Fintype.sum_prod_type, xk]
-          rw [Finset.sum_comm, Finset.sum_eq_single k]
-          · simp only [↓reduceIte]
-            refine Finset.sum_congr rfl fun i₁ _ => ?_
-            congr 1
-            refine Finset.sum_congr rfl fun i₂ _ => ?_
-            rw [Finset.sum_eq_single k]
-            · simp
-            · intro k' _ hk'; simp [hk']
-            · intro h; exact (h (Finset.mem_univ k)).elim
-          · intro k' _ hk'; simp [hk']
-          · intro h; exact (h (Finset.mem_univ k)).elim
-        have hc :
-            star x ⬝ᵥ (partialTraceRight X *ᵥ x) =
-              ∑ k : κ, star (xk k) ⬝ᵥ (X *ᵥ xk k) := by
-          simp_rw [hterm]
-          rw [Finset.sum_comm]
-          change (∑ i₁ : ι, star (x i₁) * (∑ i₂ : ι, partialTraceRight X i₁ i₂ * x i₂)) = _
-          simp only [partialTraceRight_apply]
-          refine Finset.sum_congr rfl fun i₁ _ => ?_
-          rw [← Finset.mul_sum]
-          congr 1
-          rw [Finset.sum_comm]
-          exact Finset.sum_congr rfl fun i₂ _ => Finset.sum_mul _ _ _
-        rw [hc, Complex.re_sum]
-      have hpos : 0 < (star (xk k₀) ⬝ᵥ (X *ᵥ xk k₀)).re :=
-        (RCLike.pos_iff.mp (hX.dotProduct_mulVec_pos hx0)).1
-      have hnn : ∀ k ∈ Finset.univ.erase k₀, 0 ≤ (star (xk k) ⬝ᵥ (X *ᵥ xk k)).re :=
-        fun k _ => (RCLike.nonneg_iff.mp (hX.posSemidef.dotProduct_mulVec_nonneg (xk k))).1
-      have hre_pos : 0 < (star x ⬝ᵥ (partialTraceRight X *ᵥ x)).re := by
-        rw [hsum, ← Finset.add_sum_erase _ _ (Finset.mem_univ k₀)]
-        linarith [Finset.sum_nonneg hnn]
-      have him : (star x ⬝ᵥ (partialTraceRight X *ᵥ x)).im = 0 :=
-        (RCLike.nonneg_iff.mp ((posSemidef_partialTraceRight hX.posSemidef).dotProduct_mulVec_nonneg x)).2
-      exact RCLike.pos_iff.mpr ⟨hre_pos, him⟩
     calc posDefRelativeEntropy (partialTraceRight A) (partialTraceRight B)
         = posDefRelativeEntropy
             (((Fintype.card κ : ℝ)⁻¹ • partialTraceRight A) ⊗ₖ (1 : Matrix κ κ ℂ))
             (((Fintype.card κ : ℝ)⁻¹ • partialTraceRight B) ⊗ₖ (1 : Matrix κ κ ℂ)) :=
-          (posDefRelativeEntropy_inv_card_kronecker_one (hPT_posDef A hA) (hPT_posDef B hB)).symm
+          (posDefRelativeEntropy_inv_card_kronecker_one (posDef_partialTraceRight hA) (posDef_partialTraceRight hB)).symm
       _ = posDefRelativeEntropy
             ((Fintype.card G : ℝ)⁻¹ • ∑ g : G, U g * A * (U g)ᴴ)
             ((Fintype.card G : ℝ)⁻¹ • ∑ g : G, U g * B * (U g)ᴴ) := by

@@ -146,19 +146,6 @@ private theorem complTensor_star (U : Matrix n n ℂ) :
   simp only [Matrix.star_eq_conjTranspose, complTensor,
     TruthMines.Core.kronecker_conjTranspose, Matrix.conjTranspose_one]
 
-omit [Fintype m] [Fintype n] in
-private theorem complTensor_one :
-    complTensor (m := m) (1 : Matrix n n ℂ) = 1 := by
-  ext ⟨i, j⟩ ⟨i', j'⟩
-  by_cases hi : i = i' <;> by_cases hj : j = j' <;>
-    simp [complTensor, Matrix.one_apply, Prod.ext_iff, hi, hj]
-
-private theorem complTensor_unitary (U : Matrix n n ℂ) (hU : U ∈ Matrix.unitaryGroup n ℂ) :
-    complTensor (m := m) U ∈ Matrix.unitaryGroup (m × n) ℂ := by
-  apply Matrix.mem_unitaryGroup_iff.mpr
-  change complTensor (m := m) U * star (complTensor U) = 1
-  rw [complTensor_star, ← complTensor_mul, Unitary.mul_star_self_of_mem hU, complTensor_one]
-
 private noncomputable def prodTwirl (A : Matrix (m × n) (m × n) ℂ) :
     Matrix (m × n) (m × n) ℂ :=
   (Fintype.card (SignedLabel n) : ℂ)⁻¹ •

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.Rpow.Isometric
+public import Mathlib.LinearAlgebra.Matrix.Vec
 public import TruthMines.Core.InformationTheory.Quantum.GeometricMean
 
 /-!
@@ -139,28 +140,6 @@ theorem cfc_sqrt_kronecker {X : Matrix ι ι ℂ} {Y : Matrix κ κ ℂ}
     rw [← Matrix.mul_kronecker_mul, CFC.sqrt_mul_sqrt_self X hX, CFC.sqrt_mul_sqrt_self Y hY]
   exact CFC.sqrt_unique hsq hnn
 
-/-- `Ring.inverse` distributes over Kronecker products of positive-definite matrices. -/
-theorem ringInverse_kronecker_of_posDef {X : Matrix ι ι ℂ} {Y : Matrix κ κ ℂ}
-    (hX : X.PosDef) (hY : Y.PosDef) :
-    Ring.inverse (X ⊗ₖ Y) = Ring.inverse X ⊗ₖ Ring.inverse Y := by
-  have hXY : (X ⊗ₖ Y).PosDef := hX.kronecker hY
-  obtain ⟨u, hu⟩ := hXY.isUnit
-  have hmul : (X ⊗ₖ Y) * (Ring.inverse X ⊗ₖ Ring.inverse Y) = 1 := by
-    rw [← Matrix.mul_kronecker_mul, Ring.mul_inverse_cancel X hX.isUnit,
-      Ring.mul_inverse_cancel Y hY.isUnit, Matrix.one_kronecker_one]
-  have hinv_u : (↑u⁻¹ : Matrix (ι × κ) (ι × κ) ℂ) = Ring.inverse X ⊗ₖ Ring.inverse Y := by
-    have hm : (u : Matrix (ι × κ) (ι × κ) ℂ) * (Ring.inverse X ⊗ₖ Ring.inverse Y) = 1 := by
-      rwa [hu]
-    calc (↑u⁻¹ : Matrix (ι × κ) (ι × κ) ℂ)
-        = (↑u⁻¹ : Matrix (ι × κ) (ι × κ) ℂ) *
-            ((u : Matrix (ι × κ) (ι × κ) ℂ) * (Ring.inverse X ⊗ₖ Ring.inverse Y)) := by
-            rw [hm, mul_one]
-      _ = ((↑u⁻¹ : Matrix (ι × κ) (ι × κ) ℂ) * (u : Matrix (ι × κ) (ι × κ) ℂ)) *
-            (Ring.inverse X ⊗ₖ Ring.inverse Y) := by
-            rw [Matrix.mul_assoc]
-      _ = Ring.inverse X ⊗ₖ Ring.inverse Y := by simp
-  rw [← hu, Ring.inverse_unit, hinv_u]
-
 private theorem ringInverse_rpow_of_posDef {A : Matrix ι ι ℂ} (hA : A.PosDef) (p : ℝ) :
     Ring.inverse (A ^ p) = A ^ (-p) := by
   have hAp : (A ^ p).PosDef := posDef_rpow_of_posDef hA p
@@ -203,7 +182,10 @@ theorem geomMean_kronecker_rpow_of_posDef
       cfc_sqrt_rpow_of_posDef hA p, cfc_sqrt_rpow_of_posDef hB (1 - p)]
   have hsqrtX_inv : CFC.sqrt (Ring.inverse X) = (A ^ (-p / 2)) ⊗ₖ (B ^ (-(1 - p) / 2)) := by
     change CFC.sqrt (Ring.inverse ((A ^ p) ⊗ₖ (B ^ (1 - p)))) = _
-    rw [ringInverse_kronecker_of_posDef hAp hBp,
+    have hinv : Ring.inverse ((A ^ p) ⊗ₖ (B ^ (1 - p))) =
+        Ring.inverse (A ^ p) ⊗ₖ Ring.inverse (B ^ (1 - p)) := by
+      simpa only [Matrix.nonsing_inv_eq_ringInverse] using Matrix.inv_kronecker (A ^ p) (B ^ (1 - p))
+    rw [hinv,
       ringInverse_rpow_of_posDef hA p, ringInverse_rpow_of_posDef hB (1 - p),
       cfc_sqrt_kronecker (CFC.rpow_nonneg (a := A) (y := -p))
         (CFC.rpow_nonneg (a := B) (y := -(1 - p))),
@@ -392,13 +374,7 @@ theorem lieb_concavity_kronecker_posDef
 private theorem posDef_add_pos_smul_one {α : Type*} [Fintype α] [DecidableEq α]
     {M : Matrix α α ℂ} (hM : M.PosSemidef) {δ : ℝ} (hδ : 0 < δ) :
     (M + δ • (1 : Matrix α α ℂ)).PosDef := by
-  have h1 : (δ • (1 : Matrix α α ℂ)).PosDef := by
-    have hEq : δ • (1 : Matrix α α ℂ) =
-        Matrix.diagonal (fun _ : α => ((δ : ℝ) : ℂ)) := by
-      ext i j
-      by_cases hij : i = j <;> simp [Matrix.diagonal, hij, Complex.real_smul]
-    rw [hEq]
-    exact Matrix.posDef_diagonal_iff.mpr fun _ => Complex.zero_lt_real.mpr hδ
+  have h1 : (δ • (1 : Matrix α α ℂ)).PosDef := Matrix.PosDef.one.smul hδ
   rw [add_comm]
   exact h1.add_posSemidef hM
 
@@ -499,37 +475,14 @@ theorem vec_dotProduct_kronecker_transpose
     (K : Matrix ι κ ℂ) (X : Matrix ι ι ℂ) (Y : Matrix κ κ ℂ) :
     star (fun q : ι × κ => K q.1 q.2) ⬝ᵥ ((X ⊗ₖ Yᵀ) *ᵥ fun q : ι × κ => K q.1 q.2) =
       (Kᴴ * X * K * Y).trace := by
-  have hL :
-      star (fun q : ι × κ => K q.1 q.2) ⬝ᵥ ((X ⊗ₖ Yᵀ) *ᵥ fun q : ι × κ => K q.1 q.2) =
-        ∑ k₁ : κ, ∑ i₁ : ι, ∑ i₂ : ι, ∑ k₂ : κ,
-          star (K i₁ k₁) * X i₁ i₂ * K i₂ k₂ * Y k₂ k₁ := by
-    simp only [dotProduct, Matrix.mulVec, Matrix.kronecker_apply, Matrix.transpose_apply,
-      Pi.star_apply, Fintype.sum_prod_type]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun k₁ _ => Finset.sum_congr rfl fun i₁ _ => ?_
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i₂ _ => ?_
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun k₂ _ => by ring
-  have hR :
-      (Kᴴ * X * K * Y).trace =
-        ∑ k₁ : κ, ∑ k₂ : κ, ∑ i₂ : ι, ∑ i₁ : ι,
-          star (K i₁ k₁) * X i₁ i₂ * K i₂ k₂ * Y k₂ k₁ := by
-    simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.conjTranspose_apply]
-    refine Finset.sum_congr rfl fun k₁ _ => Finset.sum_congr rfl fun k₂ _ => ?_
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun i₂ _ => ?_
-    rw [Finset.sum_mul]
-    exact Finset.sum_mul _ _ _
-  rw [hL, hR]
-  refine Finset.sum_congr rfl fun k₁ _ => ?_
-  calc (∑ i₁ : ι, ∑ i₂ : ι, ∑ k₂ : κ, star (K i₁ k₁) * X i₁ i₂ * K i₂ k₂ * Y k₂ k₁)
-      = ∑ i₂ : ι, ∑ i₁ : ι, ∑ k₂ : κ, star (K i₁ k₁) * X i₁ i₂ * K i₂ k₂ * Y k₂ k₁ :=
-        Finset.sum_comm
-    _ = ∑ i₂ : ι, ∑ k₂ : κ, ∑ i₁ : ι, star (K i₁ k₁) * X i₁ i₂ * K i₂ k₂ * Y k₂ k₁ :=
-        Finset.sum_congr rfl fun _ _ => Finset.sum_comm
-    _ = ∑ k₂ : κ, ∑ i₂ : ι, ∑ i₁ : ι, star (K i₁ k₁) * X i₁ i₂ * K i₂ k₂ * Y k₂ k₁ :=
-        Finset.sum_comm
+  change star (Matrix.vec Kᵀ) ⬝ᵥ ((X ⊗ₖ Yᵀ) *ᵥ Matrix.vec Kᵀ) = _
+  rw [Matrix.kronecker_mulVec_vec, Matrix.star_vec_dotProduct_vec]
+  have htr : ((Kᵀ)ᴴ)ᵀ = Kᴴ := by ext i j; rfl
+  calc
+    _ = ((((Kᵀ)ᴴ) * (Yᵀ * Kᵀ * Xᵀ))ᵀ).trace := (Matrix.trace_transpose _).symm
+    _ = ((X * (K * Y)) * Kᴴ).trace := by
+      simp only [Matrix.transpose_mul, Matrix.transpose_transpose, htr]
+    _ = _ := by simpa only [Matrix.mul_assoc] using Matrix.trace_mul_comm (X * (K * Y)) Kᴴ
 
 /-- **Rectangular trace form of Lieb's joint concavity theorem** (Lieb 1973, Corollary 1.1,
 complementary exponents `p` and `1 - p`).

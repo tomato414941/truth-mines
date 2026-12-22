@@ -52,28 +52,15 @@ theorem geomMean_posSemidef (A B : Matrix ι ι ℂ) : (geomMean A B).PosSemidef
 theorem geomMean_isHermitian (A B : Matrix ι ι ℂ) : (geomMean A B).IsHermitian :=
   (geomMean_posSemidef A B).isHermitian
 
-theorem cfc_sqrt_inverse_eq_rpow_neg_half_of_posDef {X : Matrix ι ι ℂ} (hX : X.PosDef) :
-    CFC.sqrt (Ring.inverse X) = X ^ (-(1 / 2 : ℝ)) := by
-  have hX' : IsStrictlyPositive X := hX.isStrictlyPositive
-  have hsq : X ^ (-(1 / 2 : ℝ)) * X ^ (-(1 / 2 : ℝ)) = Ring.inverse X := by
-    rw [← CFC.rpow_add hX.isUnit, CFC.inverse_eq_rpow_neg_one hX']
-    norm_num
-  exact CFC.sqrt_unique hsq CFC.rpow_nonneg
-
-theorem cfc_sqrt_mul_sqrt_inverse {X : Matrix ι ι ℂ} (hX : X.PosDef) :
+private theorem cfc_sqrt_mul_sqrt_inverse {X : Matrix ι ι ℂ} (hX : X.PosDef) :
     CFC.sqrt X * CFC.sqrt (Ring.inverse X) = 1 := by
-  rw [CFC.sqrt_eq_rpow (a := X), cfc_sqrt_inverse_eq_rpow_neg_half_of_posDef hX]
-  exact CFC.rpow_mul_rpow_neg (1 / 2 : ℝ) hX.isStrictlyPositive
+  rw [CFC.sqrt_ringInverse]
+  exact Ring.mul_inverse_cancel _ (IsStrictlyPositive.sqrt _ hX.isStrictlyPositive).isUnit
 
-theorem cfc_sqrt_inverse_mul_sqrt {X : Matrix ι ι ℂ} (hX : X.PosDef) :
+private theorem cfc_sqrt_inverse_mul_sqrt {X : Matrix ι ι ℂ} (hX : X.PosDef) :
     CFC.sqrt (Ring.inverse X) * CFC.sqrt X = 1 := by
-  rw [CFC.sqrt_eq_rpow (a := X), cfc_sqrt_inverse_eq_rpow_neg_half_of_posDef hX]
-  exact CFC.rpow_neg_mul_rpow (1 / 2 : ℝ) hX.isStrictlyPositive
-
-theorem posDef_cfc_sqrt {X : Matrix ι ι ℂ} (hX : X.PosDef) : (CFC.sqrt X).PosDef := by
-  have hnn : (CFC.sqrt X).PosSemidef := Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg X)
-  rw [hnn.posDef_iff_isUnit]
-  exact IsUnit.of_mul_eq_one _ (cfc_sqrt_mul_sqrt_inverse hX)
+  rw [CFC.sqrt_ringInverse]
+  exact Ring.inverse_mul_cancel _ (IsStrictlyPositive.sqrt _ hX.isStrictlyPositive).isUnit
 
 theorem posDef_ringInverse {X : Matrix ι ι ℂ} (hX : X.PosDef) : (Ring.inverse X).PosDef :=
   Matrix.isStrictlyPositive_iff_posDef.mp hX.isStrictlyPositive.ringInverse
@@ -84,7 +71,8 @@ theorem posDef_conjSqrt {X Y : Matrix ι ι ℂ} (hX : X.PosDef) (hY : Y.PosDef)
 
 theorem geomMean_posDef {A B : Matrix ι ι ℂ} (hA : A.PosDef) (hB : B.PosDef) :
     (geomMean A B).PosDef :=
-  posDef_conjSqrt hA (posDef_cfc_sqrt (posDef_conjSqrt (posDef_ringInverse hA) hB))
+  posDef_conjSqrt hA (Matrix.isStrictlyPositive_iff_posDef.mp
+    (IsStrictlyPositive.sqrt _ (posDef_conjSqrt (posDef_ringInverse hA) hB).isStrictlyPositive))
 
 /-- **Riccati Equation of the Operator Geometric Mean**:
 For positive-definite `A, B`, `(A # B) B⁻¹ (A # B) = A`. -/
@@ -128,16 +116,8 @@ theorem le_geomMean_of_riccati {A B W : Matrix ι ι ℂ}
     simpa only [map_zero] using CFC.conjSqrt_le_conjSqrt (c := Ring.inverse A) hW
   have hstep1 : W' * Ring.inverse C * W' ≤ 1 := by
     have hconj := CFC.conjSqrt_le_conjSqrt (c := Ring.inverse A) hRic
-    have hRHS : CFC.conjSqrt (Ring.inverse A) A = 1 := by
-      simp only [CFC.conjSqrt_apply]
-      have hA_sq : CFC.sqrt A * CFC.sqrt A = A := CFC.sqrt_mul_sqrt_self A hA.posSemidef.nonneg
-      calc CFC.sqrt (Ring.inverse A) * A * CFC.sqrt (Ring.inverse A)
-          = CFC.sqrt (Ring.inverse A) * (CFC.sqrt A * CFC.sqrt A) * CFC.sqrt (Ring.inverse A) := by
-            rw [hA_sq]
-        _ = (CFC.sqrt (Ring.inverse A) * CFC.sqrt A) *
-              (CFC.sqrt A * CFC.sqrt (Ring.inverse A)) := by
-            simp only [Matrix.mul_assoc]
-        _ = 1 := by rw [cfc_sqrt_inverse_mul_sqrt hA, cfc_sqrt_mul_sqrt_inverse hA, mul_one]
+    have hRHS : CFC.conjSqrt (Ring.inverse A) A = 1 :=
+      CFC.conjSqrt_ringInverse_self A hA.isStrictlyPositive
     have hLHS : W' * Ring.inverse C * W' =
         CFC.conjSqrt (Ring.inverse A) (W * Ring.inverse B * W) := by
       rw [CFC.ringInverse_conjSqrt (Ring.inverse A) B hA.isStrictlyPositive.ringInverse,
@@ -179,12 +159,8 @@ theorem le_geomMean_of_riccati {A B W : Matrix ι ι ℂ}
     rwa [CFC.sqrt_mul_self Z hZ] at hsqrt
   have hW'_le : W' ≤ CFC.sqrt C := by
     have hconj := CFC.conjSqrt_le_conjSqrt (c := C) hZ_le
-    have hLHS : CFC.conjSqrt C Z = W' := by
-      simp only [Z, CFC.conjSqrt_apply]
-      calc CFC.sqrt C * (CFC.sqrt (Ring.inverse C) * W' * CFC.sqrt (Ring.inverse C)) * CFC.sqrt C
-          = (CFC.sqrt C * CFC.sqrt (Ring.inverse C)) * W' *
-              (CFC.sqrt (Ring.inverse C) * CFC.sqrt C) := by simp only [Matrix.mul_assoc]
-        _ = W' := by rw [cfc_sqrt_mul_sqrt_inverse hC, cfc_sqrt_inverse_mul_sqrt hC, one_mul, mul_one]
+    have hLHS : CFC.conjSqrt C Z = W' :=
+      CFC.conjSqrt_conjSqrt_ringInverse C W' hC.isStrictlyPositive
     have hRHS : CFC.conjSqrt C (CFC.sqrt (Ring.inverse C)) = CFC.sqrt C := by
       simp only [CFC.conjSqrt_apply]
       calc CFC.sqrt C * CFC.sqrt (Ring.inverse C) * CFC.sqrt C
@@ -192,12 +168,8 @@ theorem le_geomMean_of_riccati {A B W : Matrix ι ι ℂ}
         _ = CFC.sqrt C := by rw [cfc_sqrt_mul_sqrt_inverse hC, one_mul]
     rwa [hLHS, hRHS] at hconj
   have hW_le := CFC.conjSqrt_le_conjSqrt (c := A) hW'_le
-  have hLHS : CFC.conjSqrt A W' = W := by
-    simp only [W', CFC.conjSqrt_apply]
-    calc CFC.sqrt A * (CFC.sqrt (Ring.inverse A) * W * CFC.sqrt (Ring.inverse A)) * CFC.sqrt A
-        = (CFC.sqrt A * CFC.sqrt (Ring.inverse A)) * W *
-            (CFC.sqrt (Ring.inverse A) * CFC.sqrt A) := by simp only [Matrix.mul_assoc]
-      _ = W := by rw [cfc_sqrt_mul_sqrt_inverse hA, cfc_sqrt_inverse_mul_sqrt hA, one_mul, mul_one]
+  have hLHS : CFC.conjSqrt A W' = W :=
+    CFC.conjSqrt_conjSqrt_ringInverse A W hA.isStrictlyPositive
   rwa [hLHS] at hW_le
 
 /-- **Quadratic-Form Characterization of the Riccati Inequality**:
@@ -343,26 +315,13 @@ theorem geomMean_mono {A₁ A₂ B₁ B₂ : Matrix ι ι ℂ}
     linarith
   linarith [h1 x y]
 
+omit [Fintype ι] [DecidableEq ι] in
 theorem posDef_convex_comb {X₁ X₂ : Matrix ι ι ℂ}
     (hX₁ : X₁.PosDef) (hX₂ : X₂.PosDef) {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     ((1 - t) • X₁ + t • X₂).PosDef := by
   rcases eq_or_lt_of_le ht0 with rfl | ht_pos
   · simpa using hX₁
-  · have h2 : (t • X₂).PosDef := by
-      have hEq : t • X₂ = (((Real.sqrt t : ℝ) : ℂ) • (1 : Matrix ι ι ℂ)) * X₂ *
-          (((Real.sqrt t : ℝ) : ℂ) • (1 : Matrix ι ι ℂ))ᴴ := by
-        rw [Matrix.conjTranspose_smul, Matrix.conjTranspose_one, Complex.star_def,
-          Complex.conj_ofReal, Matrix.smul_mul, Matrix.mul_smul, one_mul, mul_one, smul_smul,
-          ← Complex.ofReal_mul, Real.mul_self_sqrt ht0]
-        ext i j; simp [Complex.real_smul]
-      rw [hEq]
-      refine hX₂.mul_mul_conjTranspose_same ?_
-      intro v₁ v₂ hv
-      have hne : ((Real.sqrt t : ℝ) : ℂ) ≠ 0 :=
-        Complex.ofReal_ne_zero.mpr (Real.sqrt_pos.mpr ht_pos).ne'
-      have hv' : ((Real.sqrt t : ℝ) : ℂ) • v₁ = ((Real.sqrt t : ℝ) : ℂ) • v₂ := by
-        simpa [Matrix.vecMul_smul] using hv
-      exact smul_right_injective _ hne hv'
+  · have h2 : (t • X₂).PosDef := hX₂.smul ht_pos
     have h1 : ((1 - t) • X₁).PosSemidef := hX₁.posSemidef.smul (sub_nonneg.mpr ht1)
     rw [add_comm]
     exact h2.add_posSemidef h1

@@ -16,7 +16,8 @@ Shared foundational definitions and theorems for finite-dimensional quantum stat
   `CStarAlgebra.nonneg_iff_eq_star_mul_self` and `Matrix.PosSemidef.kronecker`);
 - Bipartite partial traces `partialTraceRight` ($\operatorname{Tr}_B$) and `partialTraceLeft`
   ($\operatorname{Tr}_A$), their Hilbert–Schmidt adjoint identities against `A ⊗ₖ 1` and `1 ⊗ₖ B`,
-  trace preservation, Kronecker action, and `Matrix.PosSemidef` preservation;
+  trace preservation, Kronecker action, `Matrix.PosSemidef` preservation, and preservation of positive
+  definiteness under the right partial trace over a nonempty factor;
 - Finite-dimensional `DensityMatrix ι`, non-vacuity witnesses (`pureVec`, `pureBasis`, `uniform`),
   unitary conjugation, tensor products, and bipartite marginals;
 - Direct spectral bridge `DensityMatrix.spectrumLaw : InformationTheory.Law (Fin (Fintype.card ι))`
@@ -239,19 +240,21 @@ theorem isHermitian_partialTraceLeft {M : Matrix (ι × κ) (ι × κ) ℂ} (hM 
     (partialTraceLeft M).IsHermitian := by
   rw [Matrix.IsHermitian, partialTraceLeft_conjTranspose, hM.eq]
 
-/-- Partial trace over the right subsystem preserves positive semidefiniteness. -/
-theorem posSemidef_partialTraceRight {M : Matrix (ι × κ) (ι × κ) ℂ} (hM : M.PosSemidef) :
-    (partialTraceRight M).PosSemidef := by
+private noncomputable def partialTraceRightSliceVec (x : ι → ℂ) (k : κ) (p : ι × κ) : ℂ := by
   classical
-  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (isHermitian_partialTraceRight hM.isHermitian)
-    fun x => ?_
-  let xk : κ → (ι × κ → ℂ) := fun k p => if p.2 = k then x p.1 else 0
+  exact if p.2 = k then x p.1 else 0
+
+private theorem partialTraceRight_quadraticForm (M : Matrix (ι × κ) (ι × κ) ℂ) (x : ι → ℂ) :
+    let xk := partialTraceRightSliceVec (κ := κ) x
+    star x ⬝ᵥ (partialTraceRight M *ᵥ x) = ∑ k : κ, star (xk k) ⬝ᵥ (M *ᵥ xk k) := by
+  classical
+  intro xk
   have hterm : ∀ k : κ,
       star (xk k) ⬝ᵥ (M *ᵥ xk k) =
         ∑ i₁ : ι, star (x i₁) * (∑ i₂ : ι, M (i₁, k) (i₂, k) * x i₂) := by
     intro k
     change (∑ p : ι × κ, star (xk k p) * (∑ q : ι × κ, M p q * xk k q)) = _
-    simp only [Fintype.sum_prod_type, xk]
+    simp only [Fintype.sum_prod_type, xk, partialTraceRightSliceVec]
     rw [Finset.sum_comm]
     rw [Finset.sum_eq_single k]
     · simp only [↓reduceIte]
@@ -275,8 +278,35 @@ theorem posSemidef_partialTraceRight {M : Matrix (ι × κ) (ι × κ) ℂ} (hM 
     rw [Finset.sum_comm]
     refine Finset.sum_congr rfl fun i₂ _ => ?_
     rw [Finset.sum_mul]
-  rw [hsum]
+  exact hsum
+
+/-- Partial trace over the right subsystem preserves positive semidefiniteness. -/
+theorem posSemidef_partialTraceRight {M : Matrix (ι × κ) (ι × κ) ℂ} (hM : M.PosSemidef) :
+    (partialTraceRight M).PosSemidef := by
+  classical
+  refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg (isHermitian_partialTraceRight hM.isHermitian)
+    fun x => ?_
+  let xk := partialTraceRightSliceVec (κ := κ) x
+  rw [partialTraceRight_quadraticForm M x]
   exact Finset.sum_nonneg fun k _ => hM.dotProduct_mulVec_nonneg (xk k)
+
+/-- Partial trace over a nonempty right subsystem preserves positive definiteness. -/
+theorem posDef_partialTraceRight [Nonempty κ] {M : Matrix (ι × κ) (ι × κ) ℂ} (hM : M.PosDef) :
+    (partialTraceRight M).PosDef := by
+  classical
+  refine Matrix.PosDef.of_dotProduct_mulVec_pos (isHermitian_partialTraceRight hM.isHermitian)
+    fun {x} hx => ?_
+  let k₀ : κ := Classical.choice ‹Nonempty κ›
+  let xk := partialTraceRightSliceVec (κ := κ) x
+  have hx0 : xk k₀ ≠ 0 := by
+    intro h0
+    apply hx
+    ext i
+    have hi := congrFun h0 (i, k₀)
+    simpa [xk, partialTraceRightSliceVec] using hi
+  rw [partialTraceRight_quadraticForm M x]
+  exact Finset.sum_pos' (fun k _ => hM.posSemidef.dotProduct_mulVec_nonneg (xk k))
+    ⟨k₀, Finset.mem_univ _, hM.dotProduct_mulVec_pos hx0⟩
 
 /-- Partial trace over the left subsystem preserves positive semidefiniteness. -/
 theorem posSemidef_partialTraceLeft {M : Matrix (ι × κ) (ι × κ) ℂ} (hM : M.PosSemidef) :

@@ -13,7 +13,8 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   `partialTraceRight` / `partialTraceLeft` (reused directly by
   `TruthMines/AbsolutePPTSeparability`) with Hilbert–Schmidt adjoint duality
   (`hsInner_partialTraceRight`, `hsInner_partialTraceLeft` — track interface for Target 2
-  relative-entropy and many-body local observable duality) and positivity preservation, and
+  relative-entropy and many-body local observable duality), positivity preservation
+  (including positive definiteness under the right partial trace over a nonempty factor), and
   Target 2 groundwork for von Neumann spectral entropy `DensityMatrix.vonNeumannEntropy` bridged
   directly to `TruthMines.Core.InformationTheory.Law` (`0 ≤ S(ρ) ≤ log |ι|`, unitary invariance,
   and `S(ρ) = 0 ↔ ρ² = ρ`).
