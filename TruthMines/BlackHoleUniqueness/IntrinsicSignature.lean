@@ -2,7 +2,9 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.TimelikeFrame
 public import TruthMines.BlackHoleUniqueness.OpenMetricRealization
+public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonObserver
 import TruthMines.BlackHoleUniqueness.WeylErnstVacuum
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -75,31 +77,32 @@ def lorentzianOfComponents (U : TopologicalSpace.Opens Vec4) (h : Sym2Field4)
     (fun z hz => ne_of_lt (hL z hz).det_neg)
   index_one := fun x => matrix4_index_one _ (hL x x.prop)
 
-/-- In every four-dimensional basis, intrinsic index one gives the full original
-matrix certificate, including the strict determinant sign and a codimension-one positive frame. -/
-theorem matrix4_of_index_one {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
-    (B : LinearMap.BilinForm ℝ V) (hB : B.IsSymm) (b : Module.Basis (Fin 4) ℝ V)
-    {t : V} (ht : B t t = -1) (hp : ∀ v : V, B t v = 0 → v ≠ 0 → 0 < B v v) :
-    IsLorentzianMatrix4 (B.toMatrix b) := by
-  have hd : Module.finrank ℝ V = 3+1 := by simp [Module.finrank_eq_card_basis b]
-  obtain ⟨e,he0,heo,hep⟩ := Inertia.exists_adapted_timelike_basis B hB hd ht hp
-  let a₁ := B (e 1) (e 1)
-  let a₂ := B (e 2) (e 2)
-  let a₃ := B (e 3) (e 3)
-  have h1 : 0 < a₁ := hep 0
-  have h2 : 0 < a₂ := hep 1
-  have h3 : 0 < a₃ := hep 2
-  have h0 : B (e 0) (e 0) = -1 := by simpa only [he0] using ht
-  let G : Matrix (Fin 4) (Fin 4) ℝ := !![-1,0,0,0; 0,a₁,0,0; 0,0,a₂,0; 0,0,0,a₃]
-  have hG : B.toMatrix e = G := by
+/-- In every tangent basis on a four-dimensional Lorentzian manifold, the full native
+matrix certificate holds. Reuse the existing normalized Core observer frame, then
+the application's own invariance under nonsingular changes of basis. -/
+theorem matrix4_of_index_one {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    (g : LorentzianMetric I M) (hd : Module.finrank ℝ E = 4) (p : M)
+    (b : Module.Basis (Fin 4) ℝ (TangentSpace I p)) :
+    IsLorentzianMatrix4 (ChartMetricGram.gram g.toPseudoRiemannianMetric p b) := by
+  obtain ⟨t,ht,_⟩ := g.index_one p
+  obtain ⟨e,_,he⟩ := ObserverFrame.observer_basis_signed g hd ht
+  let B := (g.form p).toBilinForm
+  let G : Matrix (Fin 4) (Fin 4) ℝ := !![-1,0,0,0; 0,1,0,0; 0,0,1,0; 0,0,0,1]
+  have signed : B.toMatrix e = G := by
     ext i j
     rw [LinearMap.BilinForm.toMatrix_apply]
-    fin_cases i <;> fin_cases j <;> first | exact h0 | exact heo (by decide) | rfl
-  have hl : IsLorentzianMatrix4 G :=
-    isLorentzianMatrix4_block211 (p := -1) (q₀ := 0) (s := a₃) (g₁ := a₁) (g₂ := a₂)
-      (by linarith) h1 h2
-  have hJ : IsUnit (e.toMatrix b).det := e.isUnit_det b
-  rw [← LinearMap.BilinForm.toMatrix_mul_basis_toMatrix e b B, hG]
-  exact isLorentzianMatrix4_conj hl hJ
+    change g.form p (e i) (e j) = _
+    rw [he]
+    fin_cases i <;> fin_cases j <;> norm_num [G]
+  have hG : IsLorentzianMatrix4 G :=
+    isLorentzianMatrix4_block211 (p := -1) (q₀ := 0) (s := 1) (g₁ := 1) (g₂ := 1)
+      (by norm_num) (by norm_num) (by norm_num)
+  have gram : B.toMatrix b = ChartMetricGram.gram g.toPseudoRiemannianMetric p b := by
+    ext i j
+    exact LinearMap.BilinForm.toMatrix_apply b B i j
+  rw [← gram, ← LinearMap.BilinForm.toMatrix_mul_basis_toMatrix e b B, signed]
+  exact isLorentzianMatrix4_conj hG (e.isUnit_det b)
 
 end TruthMines.BlackHoleUniqueness.ManifoldVacuum

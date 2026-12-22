@@ -24,14 +24,14 @@ equations in any maximal smooth chart; components may be given by any local exte
 theorem ricci_zero_iff_coordinate_germ (g : PseudoRiemannianMetric I₄ M)
     (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)) (hg : g.Compatible D) (ht : D.torsion = 0)
     (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M)
-    {p : M} (hp : p ∈ c.source) {U : Set Vec4} (hU : IsOpen U) (hpc : c p ∈ U)
-    {h : Sym2Field4} (hrep : ∀ z ∈ U, metricInChart4 g c z = h z) :
+    {p : M} (hp : p ∈ c.source) {h : Sym2Field4} (hrep : metricInChart4 g c =ᶠ[𝓝 (c p)] h) :
     ricciTensor D (leviCivita_contMDiffOn g D hg ht) ht p = 0 ↔ ∀ i j, ricci4 h (c p) i j = 0 := by
+  obtain ⟨U, hEq, hU, hpc⟩ := mem_nhds_iff.mp hrep
   let R := ricciTensor D (leviCivita_contMDiffOn g D hg ht) ht p
   obtain ⟨b,hb,_⟩ := exists_chartBasis4 c hc hp
   have comp (i j : Fin 4) : R (b i) (b j) = ricci4 h (c p) i j := by
     rw [hb i, hb j]
-    exact (ricciTensor4_chart g D hg ht c hc hp i j).trans (ricci4_congr_open hU hrep hpc i j)
+    exact (ricciTensor4_chart g D hg ht c hc hp i j).trans (ricci4_congr_open hU (fun _ hz => hEq hz) hpc i j)
   change R = 0 ↔ _
   constructor
   · intro hR i j
@@ -42,7 +42,7 @@ theorem ricci_zero_iff_coordinate_germ (g : PseudoRiemannianMetric I₄ M)
     apply (LinearMap.BilinForm.toMatrix b).injective
     ext i j
     simpa only [LinearMap.BilinForm.toMatrix_apply, ContinuousLinearMap.toBilinForm_apply,
-      ContinuousLinearMap.zero_apply] using (comp i j).trans (hR i j)
+      zero_apply] using (comp i j).trans (hR i j)
 
 
 end TruthMines.BlackHoleUniqueness.ManifoldCurvature

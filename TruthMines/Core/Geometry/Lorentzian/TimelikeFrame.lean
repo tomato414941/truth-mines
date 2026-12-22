@@ -1,23 +1,20 @@
 module
 
-public import Mathlib.LinearAlgebra.QuadraticForm.Basic
-public import Mathlib.LinearAlgebra.BilinearForm.Properties
-import Mathlib.Algebra.CharP.Invertible
-import Mathlib.LinearAlgebra.Dual.Lemmas
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.LinearAlgebra.BilinearForm.Properties
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Timelike orthogonal complements and adapted Lorentz frames
+# Spacelike frames and timelike orthogonal complements
 
 A spacelike subspace of codimension one forces positivity on the complement
-of every timelike vector. Conversely, an intrinsic normalized observer extends
-to an orthogonal basis with positive remaining directions. This is the
-linear-algebraic observer decomposition; no global time orientation is chosen.
+of every timelike vector. Unlike the existing observer-frame theorem, no
+pre-existing Lorentzian metric or index-one witness is assumed. There is no
+global time orientation.
 -/
 
 @[expose] public noncomputable section
@@ -94,63 +91,6 @@ theorem normalized_timelike_of_spacelike_frame (B : LinearMap.BilinForm ℝ V) (
       simpa [map_smul, hs.ne', smul_eq_mul] using orth
     exact positive_on_timelike_orthogonal B hB S hdim hS ht v orth' hv
 
-
-open Module
-
-/-- An actual semi-orthogonal basis beginning with the specified timelike observer.
-It is obtained from the orthogonal basis of the positive subspace in Mathlib. -/
-theorem exists_adapted_timelike_basis (B : LinearMap.BilinForm ℝ V) (hB : B.IsSymm)
-    {n : ℕ} (hd : Module.finrank ℝ V = n+1) {t : V} (ht : B t t = -1)
-    (hp : ∀ v : V, B t v = 0 → v ≠ 0 → 0 < B v v) :
-    ∃ b : Basis (Fin (n+1)) ℝ V, b 0 = t ∧ B.IsOrthoᵢ b ∧ ∀ i : Fin n, 0 < B (b i.succ) (b i.succ) := by
-  let K := LinearMap.ker (B t)
-  have hn : B t ≠ 0 := by
-    intro h
-    simp [h] at ht
-  have hk : Module.finrank ℝ K = n := by
-    have H := Module.Dual.finrank_ker_add_one_of_ne_zero hn
-    rw [hd] at H
-    exact Nat.succ.inj H
-  let C := B.domRestrict₁₂ K K
-  have hC : C.IsSymm := ⟨fun x y => hB.eq x.val y.val⟩
-  have bk : ∃ e : Basis (Fin n) ℝ K, C.IsOrthoᵢ e := by
-    rw [← hk]
-    exact LinearMap.BilinForm.exists_orthogonal_basis hC
-  obtain ⟨e,he⟩ := bk
-  have hli (a : ℝ) (x : V) (hx : x ∈ K) (H : a • t + x = 0) : a = 0 := by
-    change B t x = 0 at hx
-    have hh := congrArg (B t) H
-    simpa [ht,hx,smul_eq_mul] using hh
-  have hspan (x : V) : ∃ a : ℝ, x + a • t ∈ K := by
-    refine ⟨B t x,?_⟩
-    change B t (x + (B t x) • t) = 0
-    simp [ht,smul_eq_mul]
-  let b := Basis.mkFinCons t e hli hspan
-  have h0 : b 0 = t := by simp [b,Basis.coe_mkFinCons]
-  have heval (i : Fin n) : b i.succ = (e i : V) := by simp [b,Basis.coe_mkFinCons]
-  refine ⟨b,h0,?_,?_⟩
-  · intro i j
-    refine Fin.cases ?_ (fun i => ?_) i
-    · refine Fin.cases ?_ (fun j => ?_) j
-      · intro h; exact (h rfl).elim
-      · intro _
-        change B (b 0) (b j.succ) = 0
-        rw [h0,heval]
-        exact (e j).prop
-    · refine Fin.cases ?_ (fun j => ?_) j
-      · intro _
-        change B (b i.succ) (b 0) = 0
-        rw [h0,heval,hB.eq]
-        exact (e i).prop
-      · intro hij
-        change B (b i.succ) (b j.succ) = 0
-        rw [heval,heval]
-        exact he (ne_of_apply_ne Fin.succ hij)
-  · intro i
-    rw [heval]
-    apply hp _ (e i).prop
-    intro h
-    exact e.ne_zero i (Subtype.ext h)
 
 
 end TruthMines.Core.Geometry.Lorentzian.Inertia
