@@ -28,66 +28,6 @@ theorem ternary_bound : TernaryBound := by
 
 variable {n r b t h s w : ℕ}
 
-/-- The mixed exponential sum with no hypothesis: the sign of a binary
-polynomial and the indicator of a simultaneous ternary system against a
-nontrivial character of period five. -/
-theorem mixed_sum {q d : ℕ} {ω : ℂ} (hd : 1 ≤ d) (hw : Fifth ω)
-    {P : Poly n 2} (hP : P.totalDegree ≤ r)
-    {Q : Fin q → Poly n 3} (hQ : ∀ i, (Q i).totalDegree ≤ d) :
-    ‖𝔼 x, sign (value P x) * bit (vals Q x = 0) * ω^x.card‖ ≤ 16 * rate r d ^ n :=
-  mixed_estimate ternary_bound hd r hw hP hQ
-
-/-- The two prime components of a polynomial modulo six: a binary sign
-and a ternary phase against a nontrivial character of period five. -/
-theorem phase_sum {d : ℕ} {ω ζ : ℂ} (hd : 1 ≤ d) (hw : Fifth ω) (hζ : ζ^3 = 1)
-    {P : Poly n 2} (hP : P.totalDegree ≤ r) {Q : Poly n 3} (hQ : Q.totalDegree ≤ d) :
-    ‖𝔼 x, sign (value P x) * ζ^(value Q x).val * ω^x.card‖ ≤ 48 * rate r d ^ n := by
-  have hn : ‖ζ‖ = 1 := by
-    apply (pow_eq_one_iff_of_nonneg (norm_nonneg _) (by decide : (3:ℕ) ≠ 0)).mp
-    rw [← norm_pow, hζ, norm_one]
-  let S (a : ZMod 3) : Fin 1 → Poly n 3 := fun _ => Q - MvPolynomial.C a
-  have hS (a : ZMod 3) : ∀ i, (S a i).totalDegree ≤ d := by
-    intro i
-    refine (MvPolynomial.totalDegree_sub _ _).trans ?_
-    rw [MvPolynomial.totalDegree_C]
-    exact max_le hQ (Nat.zero_le d)
-  have hv (a : ZMod 3) (x : Point n) : vals (S a) x = 0 ↔ value Q x = a := by
-    rw [vals_zero]
-    constructor
-    · intro h
-      have h0 := h 0
-      simpa [S, value, sub_eq_zero] using h0
-    · intro h i
-      simp [S, value, ← h]
-  have hb (a : ZMod 3) (x : Point n) :
-      bit (vals (S a) x = 0) = if value Q x = a then 1 else 0 := by
-    unfold bit
-    exact if_congr (hv a x) rfl rfl
-  have he (x : Point n) : sign (value P x) * ζ^(value Q x).val * ω^x.card =
-      ∑ a : ZMod 3, ζ^a.val * (sign (value P x) * bit (vals (S a) x = 0) * ω^x.card) := by
-    simp only [hb]
-    rw [sum_eq_single (value Q x)]
-    · simp only [ite_true, mul_one]
-      ring
-    · intro a _ ha
-      simp [Ne.symm ha]
-    · intro hx
-      exact (hx (mem_univ _)).elim
-  simp only [he]
-  rw [expect_sum_comm]
-  calc
-    _ ≤ ∑ a : ZMod 3, ‖𝔼 x, ζ^a.val *
-          (sign (value P x) * bit (vals (S a) x = 0) * ω^x.card)‖ := norm_sum_le _ _
-    _ ≤ ∑ _a : ZMod 3, 16 * rate r d ^ n := by
-      apply sum_le_sum
-      intro a _
-      rw [← mul_expect, norm_mul, norm_pow, hn, one_pow, one_mul]
-      exact mixed_sum hd hw hP (hS a)
-    _ = 48 * rate r d ^ n := by
-      rw [sum_const, card_univ, ZMod.card, nsmul_eq_mul]
-      norm_num
-      ring
-
 /-- A single term with no false positives below a cut has exponentially
 small mass on the cut. There is no assumption on values above the cut. -/
 theorem boundary (ht : 1 ≤ t)

@@ -50,7 +50,7 @@ The motivating question is majority against constant-depth circuits with a compo
 
 **What is claimed.** The cover bound for terms that contain binary equations together with a ternary circuit of depth at least two. The polynomial that replaces such a circuit with error $2^{-n^{\beta}}$ has degree a power of $n$, where the classical exponential sum bounds say nothing.
 
-**What is not claimed.** The bound for ternary polynomials against period five, which is the base case of the proof. It is proved in [ModularCorrelation](../ModularCorrelation/README.md). For a fixed period it follows from the 2026 theorem on XORs of versatile functions by a reduction described there. Estimate (1) below adds the classical differencing step on the binary component, as in the proofs of the classical bounds. So (1) and `phase_sum` combine a ternary degree beyond $\log n$, which the bounds of 2026 allow, with a binary degree below $\frac12\log_2 n$, which the classical step allows. We state them because they are the form in which the question of Chattopadhyay and Lovett arises for the modulus six and the period five. They are steps of the proof and not separate results. For ternary degree $d=n^{c}$ and $r\le\rho\log_2 n$ the bound in (1) is $\exp(-\Theta(n^{1-2\rho-2c}))$. This is exponentially small in a power of $n$ and not $2^{-\Omega(n)}$. **The sum with both components of degree beyond $\log n$ is not addressed.**
+**What is not claimed.** The bound for ternary polynomials against period five, which is the base case of the proof. It is proved in [ModularCorrelation](../ModularCorrelation/README.md). For a fixed period it follows from the 2026 theorem on XORs of versatile functions by a reduction described there. Estimate (1) below adds the classical differencing step on the binary component, as in the proofs of the classical bounds. So (1) combines a ternary degree beyond $\log n$, which the bounds of 2026 allow, with a binary degree below $\frac12\log_2 n$, which the classical step allows. It is a step of the proof and not a separate result. For ternary degree $d=n^{c}$ and $r\le\rho\log_2 n$ the bound in (1) is $\exp(-\Theta(n^{1-2\rho-2c}))$. This is exponentially small in a power of $n$ and not $2^{-\Omega(n)}$. **The sum with both components of degree beyond $\log n$ is not addressed.**
 
 The period must have a prime factor other than two and three: the weight modulo a power of two is a function of binary polynomials of bounded degree, and likewise for three, so a character whose order has no other prime factor correlates with a mixed phase of bounded degree. Five is the least admissible period and the only one treated here.
 
@@ -71,11 +71,7 @@ For the step, square the left side and write two independent points as $x,x\oplu
 
 Averaging the signs of all linear combinations of the binary equations gives the indicator of their simultaneous vanishing. Thus the same estimate holds with the binary sign replaced by the indicator of any simultaneous system of binary equations of degree at most $r$.
 
-The estimate (1) is `mixed_sum`. A ternary phase is a combination of three zero tests. For $\zeta^3=1$ and a single ternary polynomial $Q$ of degree at most $d$ this gives `phase_sum`,
-$$
- \left|\mathbb E(-1)^{P(x)}\zeta^{Q(x)}\omega^{|x|}\right|\le48(1-1/L)^n .
-$$
-By the Chinese remainder theorem the left side is the exponential sum of a polynomial modulo six against period five, with the degrees of its two components separated.
+The estimate (1) is `mixed_estimate` in [Estimate.lean](Estimate.lean), applied to the field bound. A ternary phase $\zeta^{Q(x)}$ with $\zeta^3=1$ is a combination of three zero tests. So (1) also bounds, with $48$ in place of $16$, the exponential sum of a polynomial modulo six against period five when the degrees of its two prime components are separated as above. This corollary is not used and is not part of the Lean development.
 
 ## 2. A pair on the boundary
 
@@ -100,7 +96,7 @@ Replacing $G$ by the resulting exact system in (2) changes the expectation by at
 
 ## Lean guide
 
-[Defs.lean](Defs.lean) defines the two models: circuit terms `CircuitTerm` and their covers `CircuitCovers`, ternary formulas `Three`, formula terms `Mixed` and their covers `Covers`, and the hypotheses `Regime`. [Main.lean](Main.lean) states `mixed_sum` and `phase_sum`, the single-term bounds `circuit_boundary` and `boundary`, and the cover bounds `circuit_majority` and `mixed_majority`. None of them has a hypothesis beyond the explicit inequalities. `circuit_instance` is one explicit choice of the parameters: for $n\ge5125\cdot2^{55}$, linear binary equations and ternary circuits of depth at most two with at most $2^{54}$ AND and OR gates, a cover has $(n+1)w\ge2^{100}$. At the least such $n$ this is more than $6\cdot10^{9}$ terms.
+[Defs.lean](Defs.lean) defines the two models: circuit terms `CircuitTerm` and their covers `CircuitCovers`, ternary formulas `Three`, formula terms `Mixed` and their covers `Covers`, and the hypotheses `Regime`. [Main.lean](Main.lean) states the single-term bounds `circuit_boundary` and `boundary`, and the cover bounds `circuit_majority` and `mixed_majority`. None of them has a hypothesis beyond the explicit inequalities. `circuit_instance` is one explicit choice of the parameters: for $n\ge5125\cdot2^{55}$, linear binary equations and ternary circuits of depth at most two with at most $2^{54}$ AND and OR gates, a cover has $(n+1)w\ge2^{100}$. At the least such $n$ this is more than $6\cdot10^{9}$ terms.
 
 **Existence of covers.** `exists_circuit_cover` shows that covers in the circuit model exist for every $n\ge1$, every depth bound $h$, every size bound $s$ and every $r\ge1$: one term for each set of $\lceil n/2\rceil$ coordinates, with linear binary equations fixing these coordinates to one. `exists_cover` shows the same for the formula model when also $s\ge1$. A formula has size at least one. So in these ranges the cover bounds constrain actual covers. For $r=0$ no witness is given, and there the hypotheses can be unsatisfiable: with $r=0$ and $h=s=0$ a circuit term is empty or a single literal, so no cover exists for $n\ge3$.
 
