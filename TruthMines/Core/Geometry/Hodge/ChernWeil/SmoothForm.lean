@@ -1,0 +1,214 @@
+module
+
+public import Mathlib.Analysis.Calculus.DifferentialForm.Basic
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Geometry.Manifold.ContMDiff.Atlas
+public import Mathlib.Geometry.Manifold.ContMDiff.NormedSpace
+public import Mathlib.Geometry.Manifold.MFDeriv.Atlas
+public import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
+
+/-!
+# Smooth differential forms on a manifold
+
+Forms are fields of native continuous alternating maps on the tangent
+spaces. Smoothness is tested by pulling these fields back through the
+actual manifold charts. The chart coordinates of a form are determined
+by its values on tangent spaces, and not by a choice of extension off
+a chart.
+-/
+
+namespace TruthMines.Core.Geometry.Hodge
+
+open Filter IsManifold
+open scoped ContDiff Manifold Topology
+
+noncomputable section
+
+variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+  [TopologicalSpace M] [ChartedSpace E M]
+
+@[expose] public section
+
+/-- A complex-valued alternating tensor field on the actual tangent spaces
+of a real manifold. -/
+abbrev FormField (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [ChartedSpace E M] (k : ℕ) :=
+  (x : M) → (TangentSpace 𝓘(ℝ, E) x) [⋀^Fin k]→L[ℝ] ℂ
+
+/-- Pull a form field back to the model space using a genuine chart inverse. -/
+def chartForm {k : ℕ} (alpha : FormField E M k) (x : M) (y : E) :
+    E [⋀^Fin k]→L[ℝ] ℂ :=
+  (alpha ((chartAt E x).symm y)).compContinuousLinearMap
+    (mfderiv (𝓘(ℝ, E)) (𝓘(ℝ, E)) ((chartAt E x).symm : E → M) y)
+
+@[simp]
+theorem chartForm_apply {k : ℕ} (alpha : FormField E M k) (x : M) (y : E)
+    (v : Fin k → E) :
+    chartForm alpha x y v =
+      alpha ((chartAt E x).symm y)
+        (fun i => mfderiv (𝓘(ℝ, E)) (𝓘(ℝ, E)) ((chartAt E x).symm : E → M) y (v i)) :=
+  rfl
+
+/-- A genuine smooth complex-valued differential form, expressed by its
+tangent tensor field and smoothness in every actual chart. -/
+structure SmoothForm (E M : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [TopologicalSpace M] [ChartedSpace E M] (k : ℕ) where
+  /-- Values in the actual tangent fibers. -/
+  field : FormField E M k
+  /-- Smoothness of the coordinate expression on each open chart target. -/
+  smooth_chart : ∀ x : M, ContDiffOn ℝ ∞ (chartForm field x) (chartAt E x).target
+
+@[ext]
+theorem SmoothForm.ext {k : ℕ} {alpha beta : SmoothForm E M k} (h : alpha.field = beta.field) :
+    alpha = beta := by
+  cases alpha
+  cases beta
+  cases h
+  rfl
+
+/-- Smooth forms have a smooth representative at each point of an open chart. -/
+theorem SmoothForm.contDiffAt_chartForm {k : ℕ} (alpha : SmoothForm E M k) (x : M)
+    {y : E} (hy : y ∈ (chartAt E x).target) :
+    ContDiffAt ℝ ∞ (chartForm alpha.field x) y :=
+  (alpha.smooth_chart x y hy).contDiffAt ((chartAt E x).open_target.mem_nhds hy)
+
+/-- The actual coordinate change from the chart at `z` to the chart at `x`. -/
+def chartTransition (x z : M) : OpenPartialHomeomorph E E :=
+  (chartAt E z).symm.trans (chartAt E x)
+
+omit [NormedSpace ℝ E] in
+theorem chartTransition_source {x z : M} {y : E}
+    (h : y ∈ (chartTransition (E := E) x z).source) :
+    y ∈ (chartAt E z).target ∧ (chartAt E z).symm y ∈ (chartAt E x).source := by
+  simpa [chartTransition, OpenPartialHomeomorph.trans_source] using h
+
+omit [NormedSpace ℝ E] in
+theorem chartTransition_apply (x z : M) (y : E) :
+    chartTransition (E := E) x z y = chartAt E x ((chartAt E z).symm y) :=
+  rfl
+
+variable [IsManifold 𝓘(ℝ, E) ∞ M]
+
+/-- The actual change of coordinates is smooth at every point of its domain. -/
+theorem contMDiffAt_chartTransition {x z : M} {y : E}
+    (h : y ∈ (chartTransition (E := E) x z).source) :
+    ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (chartTransition (E := E) x z) y := by
+  obtain ⟨hz, hx⟩ := chartTransition_source h
+  have h₁ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (chartAt E x)
+      ((chartAt E z).symm y) :=
+    contMDiffAt_of_mem_maximalAtlas (chart_mem_maximalAtlas x) hx
+  have h₂ : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ((chartAt E z).symm : E → M) y :=
+    contMDiffAt_symm_of_mem_maximalAtlas (chart_mem_maximalAtlas z) hz
+  exact h₁.comp y h₂
+
+theorem contDiffAt_chartTransition {x z : M} {y : E}
+    (h : y ∈ (chartTransition (E := E) x z).source) :
+    ContDiffAt ℝ ∞ (chartTransition (E := E) x z) y :=
+  contMDiffAt_iff_contDiffAt.mp (contMDiffAt_chartTransition h)
+
+/-- Smoothness of the native exterior derivative in a coordinate chart. -/
+theorem contDiffAt_flatExteriorDerivative {k : ℕ} {alpha : E → E [⋀^Fin k]→L[ℝ] ℂ}
+    {y : E} (h : ContDiffAt ℝ ∞ alpha y) : ContDiffAt ℝ ∞ (extDeriv alpha) y := by
+  have hd : ContDiffAt ℝ ∞ (fderiv ℝ alpha) y := h.fderiv_right (by simp)
+  exact (ContinuousAlternatingMap.alternatizeUncurryFinCLM ℝ E ℂ).contDiff.contDiffAt.comp y hd
+
+/-- The coordinate expressions of an actual tangent tensor field agree on
+chart overlaps by pullback along the genuine coordinate change. -/
+theorem chartForm_transition {k : ℕ} (alpha : FormField E M k)
+    {x z : M} {y : E} (h : y ∈ (chartTransition (E := E) x z).source) :
+    chartForm alpha z y =
+      (chartForm alpha x (chartTransition (E := E) x z y)).compContinuousLinearMap
+        (fderiv ℝ (chartTransition (E := E) x z : E → E) y) := by
+  let g : E → E := chartTransition (E := E) x z
+  have hg : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ g y :=
+    contMDiffAt_chartTransition h
+  have hyx : g y ∈ (chartAt E x).target :=
+    (chartAt E x).map_source (chartTransition_source h).2
+  have hi : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ((chartAt E x).symm : E → M) (g y) :=
+    contMDiffAt_symm_of_mem_maximalAtlas (chart_mem_maximalAtlas x) hyx
+  have heq : ((chartAt E x).symm : E → M) ∘ g =ᶠ[𝓝 y] ((chartAt E z).symm : E → M) := by
+    filter_upwards [(chartTransition (E := E) x z).open_source.mem_nhds h] with w hw
+    exact (chartAt E x).left_inv (chartTransition_source hw).2
+  have hpoint : (chartAt E x).symm (g y) = (chartAt E z).symm y :=
+    heq.eq_of_nhds
+  have hd := heq.mfderiv_eq (I := 𝓘(ℝ, E)) (I' := 𝓘(ℝ, E))
+  rw [mfderiv_comp y (hi.mdifferentiableAt (by simp)) (hg.mdifferentiableAt (by simp)),
+    mfderiv_eq_fderiv] at hd
+  refine ContinuousAlternatingMap.ext (fun v => ?_)
+  simp only [chartForm_apply, ContinuousAlternatingMap.compContinuousLinearMap_apply]
+  change alpha ((chartAt E z).symm y)
+      (fun i => mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ((chartAt E z).symm : E → M) y (v i)) =
+    alpha ((chartAt E x).symm (g y))
+      (fun i => mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ((chartAt E x).symm : E → M) (g y)
+        (fderiv ℝ g y (v i)))
+  rw [hpoint]
+  congr 1
+  funext i
+  exact (DFunLike.congr_fun hd (v i)).symm
+
+/-- The tangent field obtained by computing the native exterior derivative
+in a chart and pushing it to the actual tangent space at its center. -/
+def exteriorDerivativeField {k : ℕ} (alpha : SmoothForm E M k) : FormField E M (k + 1) :=
+  fun x =>
+    (extDeriv (chartForm alpha.field x) (chartAt E x x)).compContinuousLinearMap
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x : M → E) x)
+
+/-- The tangent definition of the derivative agrees with the native local
+exterior derivative in every chart, not just in the selected chart. -/
+theorem chartForm_exteriorDerivativeField {k : ℕ} (alpha : SmoothForm E M k)
+    (x : M) {y : E} (hy : y ∈ (chartAt E x).target) :
+    chartForm (exteriorDerivativeField alpha) x y = extDeriv (chartForm alpha.field x) y := by
+  let z : M := (chartAt E x).symm y
+  let g : E → E := chartTransition (E := E) z x
+  have hz : z ∈ (chartAt E z).source := mem_chart_source E z
+  have hg : y ∈ (chartTransition (E := E) z x).source := by
+    rw [chartTransition, OpenPartialHomeomorph.trans_source]
+    exact ⟨hy, hz⟩
+  have heq : chartForm alpha.field x =ᶠ[𝓝 y]
+      (fun u => (chartForm alpha.field z (g u)).compContinuousLinearMap (fderiv ℝ g u)) := by
+    filter_upwards [(chartTransition (E := E) z x).open_source.mem_nhds hg] with w hw
+    exact chartForm_transition alpha.field hw
+  have hi : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ ((chartAt E x).symm : E → M) y :=
+    contMDiffAt_symm_of_mem_maximalAtlas (chart_mem_maximalAtlas x) hy
+  have hc : ContMDiffAt 𝓘(ℝ, E) 𝓘(ℝ, E) ∞ (chartAt E z : M → E) z :=
+    contMDiffAt_of_mem_maximalAtlas (chart_mem_maximalAtlas z) hz
+  have hf : fderiv ℝ g y =
+      (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E z : M → E) z).comp
+        (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) ((chartAt E x).symm : E → M) y) := by
+    have hd := mfderiv_comp y (hc.mdifferentiableAt (by simp)) (hi.mdifferentiableAt (by simp))
+    rw [mfderiv_eq_fderiv] at hd
+    exact hd
+  have hlocal : DifferentiableAt ℝ (chartForm alpha.field z) (g y) :=
+    (alpha.contDiffAt_chartForm z ((chartAt E z).map_source hz)).differentiableAt (by simp)
+  rw [heq.extDeriv_eq, extDeriv_pullback hlocal (contDiffAt_chartTransition hg) (by simp),
+    hf]
+  exact ContinuousAlternatingMap.ext (fun _ => rfl)
+
+/-- The genuine exterior derivative of a smooth differential form. -/
+def SmoothForm.exteriorDerivative {k : ℕ} (alpha : SmoothForm E M k) : SmoothForm E M (k + 1) :=
+  { field := exteriorDerivativeField alpha
+    smooth_chart := fun x => by
+      have h : ContDiffOn ℝ ∞ (extDeriv (chartForm alpha.field x)) (chartAt E x).target :=
+        fun _ hy => (contDiffAt_flatExteriorDerivative
+          (alpha.contDiffAt_chartForm x hy)).contDiffWithinAt
+      exact h.congr (fun _ hy => chartForm_exteriorDerivativeField alpha x hy) }
+
+/-- The actual smooth exterior derivative squares to zero. -/
+theorem SmoothForm.exteriorDerivative_exteriorDerivative {k : ℕ} (alpha : SmoothForm E M k) :
+    alpha.exteriorDerivative.exteriorDerivative.field = 0 := by
+  funext x
+  let y := chartAt E x x
+  have hy : y ∈ (chartAt E x).target := (chartAt E x).map_source (mem_chart_source E x)
+  have h : chartForm alpha.exteriorDerivative.field x =ᶠ[𝓝 y] extDeriv (chartForm alpha.field x) := by
+    filter_upwards [(chartAt E x).open_target.mem_nhds hy] with z hz
+    exact chartForm_exteriorDerivativeField alpha x hz
+  change (extDeriv (chartForm alpha.exteriorDerivative.field x) y).compContinuousLinearMap
+    (mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x : M → E) x) = 0
+  rw [h.extDeriv_eq, extDeriv_extDeriv_apply (alpha.contDiffAt_chartForm x hy) (by simp)]
+  exact ContinuousAlternatingMap.ext (fun _ => rfl)
+
+end
+
+end
+
+end TruthMines.Core.Geometry.Hodge
