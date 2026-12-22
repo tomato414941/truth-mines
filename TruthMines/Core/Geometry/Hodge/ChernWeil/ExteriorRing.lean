@@ -73,6 +73,14 @@ public abbrev SmoothExteriorRing
     [TopologicalSpace M] [ChartedSpace E M] :=
   ⨁ k, SmoothForm E M k
 
+/-- The ring is Mathlib's direct-sum ring, using the additive groups of the
+native smooth-form submodules in each degree. -/
+public instance smoothExteriorRingRing : Ring (SmoothExteriorRing E M) := by
+  letI : ∀ k : ℕ, AddCommGroup (SmoothForm E M k) := fun k =>
+    Submodule.addCommGroup (R := ℝ) (M := FormField E M k) (smoothFormSubmodule E M k)
+  exact DirectSum.ring (SmoothForm E M)
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
 /-- This ring's homogeneous multiplication is the geometric exterior product. -/
 public theorem smoothExterior_of_mul {k l : ℕ} (a : SmoothForm E M k) (b : SmoothForm E M l) :
     DirectSum.of (SmoothForm E M) k a * DirectSum.of (SmoothForm E M) l b =

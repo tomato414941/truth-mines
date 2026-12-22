@@ -28,6 +28,12 @@ public def wedge {k l : ℕ} [Fintype κ]
     Matrix ι ν (SmoothForm E M (k + l)) :=
   Matrix.of (fun i j => ∑ h, (a i h).wedge (b h j))
 
+/-- Each entry of a homogeneous matrix product is a sum of wedges. -/
+@[simp] public theorem wedge_apply {k l : ℕ} [Fintype κ]
+    (a : Matrix ι κ (SmoothForm E M k)) (b : Matrix κ ν (SmoothForm E M l)) (i : ι) (j : ν) :
+    wedge a b i j = ∑ h, (a i h).wedge (b h j) := by
+  simp [wedge]
+
 /-- Matrix wedge is additive in the right factor. -/
 public theorem wedge_add_right {k l : ℕ} [Fintype κ]
     (a : Matrix ι κ (SmoothForm E M k)) (b c : Matrix κ ν (SmoothForm E M l)) :
@@ -103,6 +109,13 @@ variable [IsManifold 𝓘(ℝ, E) ∞ M]
 public def exteriorDerivative {k : ℕ} (a : Matrix ι κ (SmoothForm E M k)) :
     Matrix ι κ (SmoothForm E M (k + 1)) :=
   a.map SmoothForm.exteriorDerivative
+
+omit [FiniteDimensional ℝ E] in
+/-- Entrywise derivative is the derivative of each form entry. -/
+@[simp] public theorem exteriorDerivative_apply {k : ℕ}
+    (a : Matrix ι κ (SmoothForm E M k)) (i : ι) (j : κ) :
+    exteriorDerivative a i j = (a i j).exteriorDerivative := by
+  simp [exteriorDerivative]
 
 omit [FiniteDimensional ℝ E] in
 /-- Trace commutes with the exterior derivative. -/

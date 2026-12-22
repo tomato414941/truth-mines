@@ -253,6 +253,12 @@ public def closedConstantZeroForm (z : ℂ) : ↥(closedForms (E := E) (M := M) 
     rw [chartForm_constantZeroField, hc]
     rfl)⟩
 
+omit [FiniteDimensional ℝ E] in
+/-- The actual exterior derivative of a constant zero-form is zero. -/
+public theorem constantZeroForm_exteriorDerivative (z : ℂ) :
+    (constantZeroForm (E := E) (M := M) z).exteriorDerivative = 0 :=
+  LinearMap.mem_ker.mp (closedConstantZeroForm (E := E) (M := M) z).property
+
 /-- The de Rham class of a constant complex zero-form. -/
 public def deRhamConstant (z : ℂ) : SmoothDeRhamCohomology (E := E) (M := M) 0 :=
   deRhamClass (closedConstantZeroForm z)
