@@ -2,6 +2,7 @@ module
 
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+public import TruthMines.Core.Geometry.QuaternionRotation
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Core.MeasureTheory.OrthogonalHaar
 public import TruthMines.Core.MeasureTheory.GaugeTheory.BalancedTubeBlockSpin
@@ -14,27 +15,34 @@ Formalizes the classical quaternion `S³ ≅ SU(2)` normalized Haar measure repr
 (H. Weyl, *The Classical Groups*, Princeton University Press, 1939, Chapter VII; B. Simon,
 *Representations of Finite and Compact Groups*, AMS Graduate Studies in Mathematics **10**, 1996,
 Section IX.1; M. Creutz, *Quarks, Gluons and Lattices*, Cambridge University Press, 1983,
-Chapter 8, Eq. (8.12)), derives from it the Euclidean unit-3-ball pushforward formula under the
-geodesic square-root parametrization `Ξ = (su2OfUnitBall u)²` paired with `su2GeodesicMidpoint`
-(`BalancedTubeBlockSpin.lean`), and combines the resulting two-sided geodesic-ball Haar volume
-bounds with maximal-tree gauge fixing (`TreeGaugeFixing.lean`, after M. Creutz, *Phys. Rev. D*
-**15** (1977), 1128–1136, Section II, and E. Seiler, *Lecture Notes in Physics* **159**, Springer,
-1982, Section 2.a, Lemma 2.1) and the periodic chessboard multi-slab inequality
-(`WilsonChessboard.lean`, after J. Fröhlich, R. Israel, E. H. Lieb, and B. Simon,
-*Commun. Math. Phys.* **62** (1978), Section 4, Theorem 4.1, and J. Glimm and A. Jaffe,
-*Quantum Physics*, 2nd ed., Springer, 1987, Section 10.6) to obtain explicit `SU(2)` Wilson
-partition-function lower bounds and self-contained multi-slab Peierls tail bounds:
+Chapter 8, Eqs. (8.26)–(8.27)), derives from it the Euclidean unit-3-ball pushforward formula under
+the geodesic square-root parametrization `Ξ = (su2OfUnitBall u)²` paired with `su2GeodesicMidpoint`
+and its finite-product extension for `periodicAxisCoarseWeight` (`BalancedTubeBlockSpin.lean`), and
+combines the resulting two-sided geodesic-ball Haar volume bounds (asymptotically sharp as `r → 0`)
+with maximal-tree gauge fixing (`TreeGaugeFixing.lean`, after M. Creutz, *Phys. Rev. D* **15**
+(1977), 1128–1136, Section II, and E. Seiler, *Lecture Notes in Physics* **159**, Springer, 1982,
+Section 2.a, Lemma 2.1) and the periodic chessboard multi-slab inequality (`WilsonChessboard.lean`,
+after J. Fröhlich, R. Israel, E. H. Lieb, and B. Simon, *Commun. Math. Phys.* **62** (1978),
+Section 4, Theorem 4.1, and J. Glimm and A. Jaffe, *Quantum Physics*, 2nd ed., Springer, 1987,
+Section 10.6) to obtain explicit `SU(2)` Wilson partition-function lower bounds and self-contained
+multi-slab Peierls tail bounds:
 
-1. **Euclidean Unit-Ball `SU(2)` Haar Measure & `su2GeodesicMidpoint` Pushforward
-   (`sunHaar_two_eq_map_sq_su2OfUnitBall`, `integral_sunHaar_two_eq_unitBall_integral`,
-   `integral_sunHaar_two_boltzmann_su2GeodesicMidpoint`)**:
-   - The squaring map `u ↦ (su2OfUnitBall u)²` pushes the weighted Lebesgue measure
-     `(4 / π²) √(1 - ‖u‖²) du` on the open Euclidean unit 3-ball
-     `Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1` forward to the normalized Haar probability
+1. **Euclidean Unit-Ball `SU(2)` Haar Measure & Product Balanced-Tube Coarse-Weight Pushforward
+   (`su2UnitBallMeasure`, `sunHaar_two_eq_map_sq_su2OfUnitBall`,
+   `integral_sunHaar_two_eq_unitBall_integral`,
+   `transverseDetailHaar_two_eq_map_pi_sq_su2OfUnitBall`, `reconstructPeriodicAxisUnitBallCfg`,
+   `periodicAxisCoarseWeight_su2GeodesicMidpoint_eq_unitBall_integral`)**:
+   - The squaring map `u ↦ (su2OfUnitBall u)²` pushes the weighted Lebesgue probability measure
+     `su2UnitBallMeasure` (`(4 / π²) √(1 - ‖u‖²) du` on
+     `Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1`) forward to the normalized Haar probability
      measure `sunHaar 2`, with `su2GeodesicMidpoint ((su2OfUnitBall u)²) = su2OfUnitBall u` and
-     `1 - Re Tr ((su2OfUnitBall u)²) / 2 = 2 ‖u‖²`.
+     `1 - Re Tr ((su2OfUnitBall u)²) / 2 = 2 ‖u‖²`, and pushes the finite product measure
+     `Measure.pi (fun _ : TransverseCoarseLink L μ₀ M => su2UnitBallMeasure)` forward to
+     `transverseDetailHaar 2 L μ₀ M`, reducing
+     `periodicAxisCoarseWeight su2GeodesicMidpoint μ₀ M β V` directly to a product unit-3-ball
+     integral over `reconstructPeriodicAxisUnitBallCfg μ₀ M V u`.
 2. **Two-Sided Explicit `SU(2)` Geodesic-Ball Haar Volume Bounds (`sunHaar_two_defectBall_bounds`)**:
-   - For every `r ∈ [0, 1]`,
+   - For every `r ∈ [0, 1]` (asymptotically sharp as `r → 0`),
      `(16 / (3 * π)) * √(1 - r²) * r³ ≤ (sunHaar 2).real { Ξ | 1 - Re Tr Ξ / 2 ≤ 2 r² } ≤
        (16 / (3 * π)) * r³`.
 3. **Maximal-Tree Gauge-Fixed `SU(2)` Partition-Function Lower Bound & Self-Contained Multi-Slab
@@ -72,11 +80,6 @@ private theorem quatNormSq_eq (q : Fin 4 → ℝ) :
     quatNormSq q = (q 0) ^ 2 + (q 1) ^ 2 + (q 2) ^ 2 + (q 3) ^ 2 := by
   simp only [quatNormSq, Fin.sum_univ_four]
 
-private theorem quatOfMat_quatMat (q : Fin 4 → ℝ) :
-    quatOfMat (quatMat q) = q := by
-  ext i
-  fin_cases i <;> simp [quatOfMat, quatMat]
-
 private theorem quatMat_mul_conjTranspose (q : Fin 4 → ℝ) :
     quatMat q * (quatMat q)ᴴ = (quatNormSq q : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
   rw [quatNormSq_eq]
@@ -98,14 +101,6 @@ private theorem quatMat_quatOfMat_su2 (g : SUN 2) :
   fin_cases i <;> fin_cases j <;>
     simp [quatMat, quatOfMat, h11, h10] <;>
     apply Complex.ext <;> simp
-
-private theorem quatMat_quatOfMat_su2_mul (g : SUN 2) (q : Fin 4 → ℝ) :
-    quatMat (quatOfMat (g.1 * quatMat q)) = g.1 * quatMat q := by
-  rcases su2_entries_conj g with ⟨h11, h10⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [quatMat, quatOfMat, Matrix.mul_apply, Fin.sum_univ_two, h11, h10] <;>
-    apply Complex.ext <;> simp <;> ring
 
 private theorem quatMat_mem_SUN_of_normSq_eq_one {q : Fin 4 → ℝ} (hq : quatNormSq q = 1) :
     quatMat q ∈ SUN 2 := by
@@ -260,92 +255,31 @@ theorem su2GeodesicMidpoint_sq_su2OfUnitBall
 
 /-! ### Step 1A: `4`-Ball Orthogonal Equivariance and `sunHaar 2` Characterization -/
 
-private def su2LeftAct (g : SUN 2) (q : EuclideanSpace ℝ (Fin 4)) : EuclideanSpace ℝ (Fin 4) :=
-  WithLp.toLp 2 (quatOfMat (g.1 * quatMat q.ofLp))
-
-private theorem quatMat_su2LeftAct (g : SUN 2) (q : EuclideanSpace ℝ (Fin 4)) :
-    quatMat (su2LeftAct g q).ofLp = g.1 * quatMat q.ofLp :=
-  quatMat_quatOfMat_su2_mul g q.ofLp
-
-private theorem quatMat_add (q₁ q₂ : Fin 4 → ℝ) :
-    quatMat (q₁ + q₂) = quatMat q₁ + quatMat q₂ := by
+private theorem quatMat_qmul_swap (p q : EuclideanSpace ℝ (Fin 4)) :
+    quatMat (TruthMines.QuaternionRotation.qmul q p).ofLp =
+      quatMat p.ofLp * quatMat q.ofLp := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [quatMat] <;> ring
+  fin_cases i <;> fin_cases j <;>
+    simp [quatMat, TruthMines.QuaternionRotation.qmul, TruthMines.QuaternionRotation.mk4,
+      Matrix.mul_apply, Fin.sum_univ_two] <;>
+    apply Complex.ext <;> simp <;> ring
 
-private theorem quatMat_smul (c : ℝ) (q : Fin 4 → ℝ) :
-    quatMat (c • q) = (c : ℂ) • quatMat q := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [quatMat] <;> ring
+private noncomputable def quatVecOfSU2 (g : SUN 2) : EuclideanSpace ℝ (Fin 4) :=
+  WithLp.toLp 2 (quatOfMat g.1)
 
-private theorem su2LeftAct_add (g : SUN 2) (q₁ q₂ : EuclideanSpace ℝ (Fin 4)) :
-    su2LeftAct g (q₁ + q₂) = su2LeftAct g q₁ + su2LeftAct g q₂ := by
-  have hmat : quatMat (su2LeftAct g (q₁ + q₂)).ofLp =
-      quatMat (su2LeftAct g q₁ + su2LeftAct g q₂).ofLp := by
-    change quatMat (su2LeftAct g (q₁ + q₂)).ofLp =
-      quatMat ((su2LeftAct g q₁).ofLp + (su2LeftAct g q₂).ofLp)
-    rw [quatMat_su2LeftAct, quatMat_add, quatMat_su2LeftAct, quatMat_su2LeftAct]
-    change g.1 * quatMat (q₁.ofLp + q₂.ofLp) = _
-    rw [quatMat_add, Matrix.mul_add]
-  have hof := congrArg quatOfMat hmat
-  rw [quatOfMat_quatMat, quatOfMat_quatMat] at hof
-  exact (WithLp.ofLp_injective 2) hof
-
-private theorem su2LeftAct_smul (g : SUN 2) (c : ℝ) (q : EuclideanSpace ℝ (Fin 4)) :
-    su2LeftAct g (c • q) = c • su2LeftAct g q := by
-  have hmat : quatMat (su2LeftAct g (c • q)).ofLp =
-      quatMat (c • su2LeftAct g q).ofLp := by
-    change quatMat (su2LeftAct g (c • q)).ofLp = quatMat (c • (su2LeftAct g q).ofLp)
-    rw [quatMat_su2LeftAct, quatMat_smul, quatMat_su2LeftAct]
-    change g.1 * quatMat (c • q.ofLp) = _
-    rw [quatMat_smul, Matrix.mul_smul]
-  have hof := congrArg quatOfMat hmat
-  rw [quatOfMat_quatMat, quatOfMat_quatMat] at hof
-  exact (WithLp.ofLp_injective 2) hof
-
-private theorem su2LeftAct_one (q : EuclideanSpace ℝ (Fin 4)) :
-    su2LeftAct 1 q = q := by
-  have hmat : quatMat (su2LeftAct 1 q).ofLp = quatMat q.ofLp := by
-    rw [quatMat_su2LeftAct]
-    simp
-  have hof := congrArg quatOfMat hmat
-  rw [quatOfMat_quatMat, quatOfMat_quatMat] at hof
-  exact (WithLp.ofLp_injective 2) hof
-
-private theorem su2LeftAct_mul (g h : SUN 2) (q : EuclideanSpace ℝ (Fin 4)) :
-    su2LeftAct (g * h) q = su2LeftAct g (su2LeftAct h q) := by
-  have hmat : quatMat (su2LeftAct (g * h) q).ofLp =
-      quatMat (su2LeftAct g (su2LeftAct h q)).ofLp := by
-    rw [quatMat_su2LeftAct, quatMat_su2LeftAct, quatMat_su2LeftAct]
-    change (g.1 * h.1) * quatMat q.ofLp = g.1 * (h.1 * quatMat q.ofLp)
-    rw [Matrix.mul_assoc]
-  have hof := congrArg quatOfMat hmat
-  rw [quatOfMat_quatMat, quatOfMat_quatMat] at hof
-  exact (WithLp.ofLp_injective 2) hof
-
-private theorem norm_su2LeftAct (g : SUN 2) (q : EuclideanSpace ℝ (Fin 4)) :
-    ‖su2LeftAct g q‖ = ‖q‖ := by
+private theorem norm_quatVecOfSU2 (g : SUN 2) :
+    ‖quatVecOfSU2 g‖ = 1 := by
   have hdet_g : g.1.det = 1 := (Matrix.mem_specialUnitaryGroup_iff.mp g.2).2
-  have hsqC : ((‖su2LeftAct g q‖ ^ 2 : ℝ) : ℂ) = ((‖q‖ ^ 2 : ℝ) : ℂ) := by
-    rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum,
-      TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum]
-    change (quatNormSq (su2LeftAct g q).ofLp : ℂ) = (quatNormSq q.ofLp : ℂ)
-    rw [← det_quatMat, ← det_quatMat, quatMat_su2LeftAct, Matrix.det_mul, hdet_g, one_mul]
-  have hsq : ‖su2LeftAct g q‖ ^ 2 = ‖q‖ ^ 2 := Complex.ofReal_injective hsqC
-  nlinarith [norm_nonneg (su2LeftAct g q), norm_nonneg q]
+  have hsqC : ((‖quatVecOfSU2 g‖ ^ 2 : ℝ) : ℂ) = 1 := by
+    rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum]
+    change (quatNormSq (quatOfMat g.1) : ℂ) = 1
+    rw [← det_quatMat, quatMat_quatOfMat_su2, hdet_g]
+  have hsq : ‖quatVecOfSU2 g‖ ^ 2 = 1 := by exact_mod_cast hsqC
+  nlinarith [norm_nonneg (quatVecOfSU2 g)]
 
 private noncomputable def su2LeftIsometry (g : SUN 2) :
-    EuclideanSpace ℝ (Fin 4) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 4) where
-  toLinearEquiv :=
-    LinearEquiv.ofLinearMap
-      { toFun := su2LeftAct g
-        map_add' := su2LeftAct_add g
-        map_smul' := su2LeftAct_smul g }
-      { toFun := su2LeftAct g⁻¹
-        map_add' := su2LeftAct_add g⁻¹
-        map_smul' := su2LeftAct_smul g⁻¹ }
-      (LinearMap.ext fun q => by dsimp; rw [← su2LeftAct_mul, mul_inv_cancel, su2LeftAct_one])
-      (LinearMap.ext fun q => by dsimp; rw [← su2LeftAct_mul, inv_mul_cancel, su2LeftAct_one])
-  norm_map' := norm_su2LeftAct g
+    EuclideanSpace ℝ (Fin 4) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 4) :=
+  TruthMines.QuaternionRotation.rightMulIsometry (quatVecOfSU2 g) (norm_quatVecOfSU2 g)
 
 private noncomputable def su2RadialProj (q : EuclideanSpace ℝ (Fin 4)) : SUN 2 :=
   if h : q = 0 then 1
@@ -405,10 +339,10 @@ private theorem su2RadialProj_su2LeftIsometry (g : SUN 2)
   ext i j
   change (su2RadialProj (su2LeftIsometry g q)).1 i j = (g.1 * (su2RadialProj q).1) i j
   simp only [su2RadialProj, hq, hne', ↓reduceDIte, hnorm]
-  have hsmul : ‖q‖⁻¹ • su2LeftIsometry g q = su2LeftAct g (‖q‖⁻¹ • q) := by
-    change ‖q‖⁻¹ • su2LeftAct g q = su2LeftAct g (‖q‖⁻¹ • q)
-    exact (su2LeftAct_smul g ‖q‖⁻¹ q).symm
-  rw [hsmul, quatMat_su2LeftAct]
+  rw [← (su2LeftIsometry g).map_smul]
+  change (quatMat (TruthMines.QuaternionRotation.qmul (‖q‖⁻¹ • q) (quatVecOfSU2 g)).ofLp) i j =
+    (g.1 * quatMat ((‖q‖⁻¹ • q).ofLp)) i j
+  rw [quatMat_qmul_swap, show quatMat (quatVecOfSU2 g).ofLp = g.1 from quatMat_quatOfMat_su2 g]
 
 private theorem volume_unitBall_fin_four :
     volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 4)) 1) =
@@ -1135,25 +1069,149 @@ theorem integral_sunHaar_two_eq_unitBall_integral
   simp_rw [hcongr, integral_smul]
   rfl
 
-/-- **Euclidean Unit-3-Ball Haar Integration for `su2GeodesicMidpoint`-Coupled Integrands**:
-For every Banach space `E` and every function `G : SUN 2 → SUN 2 → E` such that
-`Ξ ↦ G Ξ (su2GeodesicMidpoint Ξ)` is a.e. strongly measurable under `sunHaar 2` (in particular,
-any balanced-tube block-spin Boltzmann integrand from `BalancedTubeBlockSpin.lean`),
-`∫ Ξ : SUN 2, G Ξ (su2GeodesicMidpoint Ξ) ∂(sunHaar 2) =
-  (4 / π²) • ∫ u in Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1,
-    √(1 - ‖u‖²) • G ((su2OfUnitBall u)²) (su2OfUnitBall u) ∂volume`. -/
-theorem integral_sunHaar_two_boltzmann_su2GeodesicMidpoint
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {G : SUN 2 → SUN 2 → E}
-    (hG : AEStronglyMeasurable (fun Ξ => G Ξ (su2GeodesicMidpoint Ξ)) (sunHaar 2)) :
-    ∫ Ξ : SUN 2, G Ξ (su2GeodesicMidpoint Ξ) ∂(sunHaar 2) =
-      (4 / Real.pi ^ 2) •
-        ∫ u in Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1,
-          Real.sqrt (1 - ‖u‖ ^ 2) • G ((su2OfUnitBall u) ^ 2) (su2OfUnitBall u) ∂volume := by
-  rw [integral_sunHaar_two_eq_unitBall_integral hG]
-  refine congrArg ((4 / Real.pi ^ 2) • ·) ?_
-  refine setIntegral_congr_fun Metric.isOpen_ball.measurableSet fun u hu => ?_
-  rw [(su2GeodesicMidpoint_sq_su2OfUnitBall hu).1]
+/-- Weighted Lebesgue probability measure `(4 / π²) √(1 - ‖u‖²) du` on the open Euclidean unit
+3-ball `Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1`, whose pushforward under
+`u ↦ (su2OfUnitBall u) ^ 2` equals `sunHaar 2`. -/
+noncomputable def su2UnitBallMeasure : Measure (EuclideanSpace ℝ (Fin 3)) :=
+  (volume.restrict (Metric.ball 0 1)).withDensity
+    (fun u => ENNReal.ofReal ((4 / Real.pi ^ 2) * Real.sqrt (1 - ‖u‖ ^ 2)))
+
+instance instIsProbabilityMeasureSu2UnitBallMeasure :
+    IsProbabilityMeasure su2UnitBallMeasure := by
+  refine ⟨?_⟩
+  have hsq_meas : Measurable (fun u : EuclideanSpace ℝ (Fin 3) => (su2OfUnitBall u) ^ 2) :=
+    measurable_su2OfUnitBall.pow_const 2
+  have hmap : su2UnitBallMeasure.map (fun u => (su2OfUnitBall u) ^ 2) = sunHaar 2 :=
+    sunHaar_two_eq_map_sq_su2OfUnitBall.symm
+  have huniv := congrArg (fun μ : Measure (SUN 2) => μ Set.univ) hmap
+  rw [Measure.map_apply hsq_meas MeasurableSet.univ, Set.preimage_univ, sunHaar_univ 2] at huniv
+  exact huniv
+
+/-- **Product Euclidean Unit-3-Ball Pushforward for Balanced-Tube Detail Haar Measure**:
+For every 4D periodic torus `L`, coarsening axis `μ₀`, and coarse extent `M ≥ 1`, pushing the
+finite product measure `Measure.pi (fun _ : TransverseCoarseLink L μ₀ M => su2UnitBallMeasure)`
+forward coordinatewise under `u ↦ (fun e => (su2OfUnitBall (u e)) ^ 2)` recovers
+`transverseDetailHaar 2 L μ₀ M`. -/
+theorem transverseDetailHaar_two_eq_map_pi_sq_su2OfUnitBall
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (μ₀ : Fin 4) (M : ℕ) [NeZero M] :
+    transverseDetailHaar 2 L μ₀ M =
+      (Measure.pi fun _ : TransverseCoarseLink L μ₀ M => su2UnitBallMeasure).map
+        (fun u e => (su2OfUnitBall (u e)) ^ 2) := by
+  have hmp : MeasurePreserving
+      (fun (u : TransverseCoarseLink L μ₀ M → EuclideanSpace ℝ (Fin 3)) e =>
+        (su2OfUnitBall (u e)) ^ 2)
+      (Measure.pi fun _ : TransverseCoarseLink L μ₀ M => su2UnitBallMeasure)
+      (transverseDetailHaar 2 L μ₀ M) :=
+    MeasureTheory.measurePreserving_pi _ _ fun _ =>
+      ⟨measurable_su2OfUnitBall.pow_const 2, sunHaar_two_eq_map_sq_su2OfUnitBall.symm⟩
+  exact hmp.map_eq.symm
+
+/-- Fine `SU(2)` 4D gauge configuration reconstructed directly from a coarse configuration `V` and
+Euclidean unit-3-ball detail vectors `u : TransverseCoarseLink L μ₀ M → EuclideanSpace ℝ (Fin 3)`,
+setting intra-pair forest links to `1`, odd longitudinal chords to `V (y, μ₀)`, even transverse
+wires to `(su2OfUnitBall (u e))⁻¹ * V e`, and odd transverse wires to `su2OfUnitBall (u e) * V e`. -/
+noncomputable def reconstructPeriodicAxisUnitBallCfg {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (μ₀ : Fin 4) (M : ℕ) [NeZero M]
+    (V : GaugeConfig 2 (halveAxisDim L μ₀ M))
+    (u : TransverseCoarseLink L μ₀ M → EuclideanSpace ℝ (Fin 3)) : GaugeConfig 2 L :=
+  forestChordEmbed (evenIntraPairForest L μ₀) fun ec =>
+    let y := projectCoarseSite μ₀ M ec.1.1
+    if hμ : ec.1.2 = μ₀ then
+      V (y, μ₀)
+    else if (ec.1.1 μ₀).val % 2 = 0 then
+      (su2OfUnitBall (u ⟨(y, ec.1.2), hμ⟩))⁻¹ * V (y, ec.1.2)
+    else
+      su2OfUnitBall (u ⟨(y, ec.1.2), hμ⟩) * V (y, ec.1.2)
+
+private theorem reconstructPeriodicAxisCfg_eq_unitBallCfg_of_mem_ball
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (μ₀ : Fin 4) (M : ℕ) [NeZero M]
+    (V : GaugeConfig 2 (halveAxisDim L μ₀ M))
+    {u : TransverseCoarseLink L μ₀ M → EuclideanSpace ℝ (Fin 3)}
+    (hu : ∀ e : TransverseCoarseLink L μ₀ M, u e ∈ Metric.ball 0 1) :
+    reconstructPeriodicAxisCfg su2GeodesicMidpoint μ₀ M V
+      (fun e => (su2OfUnitBall (u e)) ^ 2) =
+      reconstructPeriodicAxisUnitBallCfg μ₀ M V u := by
+  funext e
+  by_cases hmem : e ∈ evenIntraPairForest L μ₀
+  · rw [reconstructPeriodicAxisCfg, reconstructPeriodicAxisUnitBallCfg,
+      forestChordEmbed_mem _ _ hmem, forestChordEmbed_mem _ _ hmem]
+  · rw [reconstructPeriodicAxisCfg, reconstructPeriodicAxisUnitBallCfg,
+      forestChordEmbed_notMem _ _ hmem, forestChordEmbed_notMem _ _ hmem]
+    dsimp only [reconstructAxisChordCfg]
+    by_cases hμ : e.2 = μ₀
+    · simp only [hμ, ↓reduceDIte]
+    · simp only [hμ, ↓reduceDIte]
+      have hmid :
+          su2GeodesicMidpoint
+              ((su2OfUnitBall (u ⟨(projectCoarseSite μ₀ M e.1, e.2), hμ⟩)) ^ 2) =
+            su2OfUnitBall (u ⟨(projectCoarseSite μ₀ M e.1, e.2), hμ⟩) :=
+        (su2GeodesicMidpoint_sq_su2OfUnitBall
+          (hu ⟨(projectCoarseSite μ₀ M e.1, e.2), hμ⟩)).1
+      by_cases hp : (e.1 μ₀).val % 2 = 0
+      · simp only [hp, ↓reduceIte]
+        rw [hmid]
+      · simp only [hp, ↓reduceIte]
+        rw [hmid, pow_two]
+        set g : SUN 2 := su2OfUnitBall (u ⟨(projectCoarseSite μ₀ M e.1, e.2), hμ⟩)
+        calc
+          (g * g) * (g⁻¹ * V (projectCoarseSite μ₀ M e.1, e.2)) =
+              g * (g * g⁻¹) * V (projectCoarseSite μ₀ M e.1, e.2) := by
+            simp only [mul_assoc]
+          _ = g * V (projectCoarseSite μ₀ M e.1, e.2) := by
+            rw [mul_inv_cancel, mul_one]
+
+/-- **Product Euclidean Unit-3-Ball Integral Representation of `periodicAxisCoarseWeight`**:
+On any 4D periodic `SU(2)` torus `L`, the 1-axis balanced-tube coarse effective Boltzmann weight
+`periodicAxisCoarseWeight su2GeodesicMidpoint μ₀ M β V` equals the product integral over
+`Measure.pi (fun _ : TransverseCoarseLink L μ₀ M => su2UnitBallMeasure)` of
+`boltzmannWeight β (reconstructPeriodicAxisUnitBallCfg μ₀ M V u)`. -/
+theorem periodicAxisCoarseWeight_su2GeodesicMidpoint_eq_unitBall_integral
+    (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (μ₀ : Fin 4) (M : ℕ) [NeZero M]
+    (β : ℝ) (V : GaugeConfig 2 (halveAxisDim L μ₀ M)) :
+    periodicAxisCoarseWeight su2GeodesicMidpoint μ₀ M β V =
+      ∫ u : TransverseCoarseLink L μ₀ M → EuclideanSpace ℝ (Fin 3),
+        boltzmannWeight β (reconstructPeriodicAxisUnitBallCfg μ₀ M V u)
+        ∂(Measure.pi fun _ : TransverseCoarseLink L μ₀ M => su2UnitBallMeasure) := by
+  let μ_pi : Measure (TransverseCoarseLink L μ₀ M → EuclideanSpace ℝ (Fin 3)) :=
+    Measure.pi fun _ => su2UnitBallMeasure
+  let sqPi : (TransverseCoarseLink L μ₀ M → EuclideanSpace ℝ (Fin 3)) →
+      (TransverseCoarseLink L μ₀ M → SUN 2) :=
+    fun u e => (su2OfUnitBall (u e)) ^ 2
+  have hsqPi_meas : Measurable sqPi :=
+    measurable_pi_iff.mpr fun e =>
+      (measurable_su2OfUnitBall.pow_const 2).comp (measurable_pi_apply e)
+  have hB_meas : Measurable (fun Ξ : TransverseCoarseLink L μ₀ M → SUN 2 =>
+      boltzmannWeight β (reconstructPeriodicAxisCfg su2GeodesicMidpoint μ₀ M V Ξ)) :=
+    (continuous_boltzmannWeight β).measurable.comp
+      (measurable_reconstructPeriodicAxisCfg su2GeodesicMidpoint measurable_su2GeodesicMidpoint
+        μ₀ M V)
+  unfold periodicAxisCoarseWeight
+  have hB_aesm : AEStronglyMeasurable
+      (fun Ξ : TransverseCoarseLink L μ₀ M → SUN 2 =>
+        boltzmannWeight β (reconstructPeriodicAxisCfg su2GeodesicMidpoint μ₀ M V Ξ))
+      (μ_pi.map sqPi) := by
+    rw [← transverseDetailHaar_two_eq_map_pi_sq_su2OfUnitBall L μ₀ M]
+    exact hB_meas.aestronglyMeasurable
+  rw [transverseDetailHaar_two_eq_map_pi_sq_su2OfUnitBall L μ₀ M,
+    integral_map hsqPi_meas.aemeasurable hB_aesm]
+  have hball_null : su2UnitBallMeasure (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1)ᶜ = 0 := by
+    dsimp only [su2UnitBallMeasure]
+    rw [withDensity_apply _ Metric.isOpen_ball.measurableSet.compl,
+      Measure.restrict_restrict Metric.isOpen_ball.measurableSet.compl,
+      Set.compl_inter_self, Measure.restrict_empty, lintegral_zero_measure]
+  have hae_ball : ∀ᵐ u ∂μ_pi,
+      ∀ e : TransverseCoarseLink L μ₀ M, u e ∈ Metric.ball 0 1 := by
+    rw [Filter.eventually_all]
+    intro e
+    have hmp_ev := MeasureTheory.measurePreserving_eval
+      (fun _ : TransverseCoarseLink L μ₀ M => su2UnitBallMeasure) e
+    rw [ae_iff]
+    change μ_pi ((fun u => u e) ⁻¹' (Metric.ball 0 1)ᶜ) = 0
+    rw [hmp_ev.measure_preimage Metric.isOpen_ball.measurableSet.compl.nullMeasurableSet]
+    exact hball_null
+  refine integral_congr_ae (hae_ball.mono fun u hu => ?_)
+  exact congrArg (boltzmannWeight β)
+    (reconstructPeriodicAxisCfg_eq_unitBallCfg_of_mem_ball μ₀ M V hu)
 
 /-! ## Section 2: Two-Sided Explicit `SU(2)` Geodesic-Ball Haar Volume Bounds -/
 
@@ -1174,37 +1232,10 @@ private theorem measurableSet_su2DefectBall (r : ℝ) :
     MeasurableSet { Ξ : SUN 2 | 1 - (Ξ.1.trace.re) / 2 ≤ 2 * r ^ 2 } :=
   (isClosed_le continuous_su2Defect continuous_const).measurableSet
 
-private theorem volume_ball_fin_three {r : ℝ} (hr : 0 ≤ r) :
-    volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) r) =
-      ENNReal.ofReal ((4 * Real.pi / 3) * r ^ 3) := by
-  have h := InnerProductSpace.volume_ball_of_dim_odd
-    (E := EuclideanSpace ℝ (Fin 3)) (k := 1) (by simp) 0 r
-  have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 3 := by simp
-  rw [h, hfin]
-  change ENNReal.ofReal r ^ 3 * ENNReal.ofReal (Real.pi ^ 1 * 2 ^ 2 / ↑(3 : ℕ).doubleFactorial) = _
-  have hdf : (3 : ℕ).doubleFactorial = 3 := rfl
-  rw [hdf, ← ENNReal.ofReal_pow hr 3, ← ENNReal.ofReal_mul (pow_nonneg hr 3)]
-  congr 1
-  push_cast
-  ring
-
-private theorem volume_closedBall_fin_three {r : ℝ} (hr : 0 ≤ r) :
-    volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) r) =
-      ENNReal.ofReal ((4 * Real.pi / 3) * r ^ 3) := by
-  have h := InnerProductSpace.volume_closedBall_of_dim_odd
-    (E := EuclideanSpace ℝ (Fin 3)) (k := 1) (by simp) 0 r
-  have hfin : Module.finrank ℝ (EuclideanSpace ℝ (Fin 3)) = 3 := by simp
-  rw [h, hfin]
-  change ENNReal.ofReal r ^ 3 * ENNReal.ofReal (Real.pi ^ 1 * 2 ^ 2 / ↑(3 : ℕ).doubleFactorial) = _
-  have hdf : (3 : ℕ).doubleFactorial = 3 := rfl
-  rw [hdf, ← ENNReal.ofReal_pow hr 3, ← ENNReal.ofReal_mul (pow_nonneg hr 3)]
-  congr 1
-  push_cast
-  ring
-
 /-- **Two-Sided Explicit `SU(2)` Geodesic-Ball Haar Volume Bounds**:
 For every `r ∈ [0, 1]`, the normalized `SU(2)` Haar measure of the closed defect ball
-`{ Ξ ∈ SU(2) | 1 - Re Tr(Ξ) / 2 ≤ 2 r² }` satisfies the sharp two-sided bounds
+`{ Ξ ∈ SU(2) | 1 - Re Tr(Ξ) / 2 ≤ 2 r² }` satisfies the two-sided bounds (asymptotically sharp as
+`r → 0`)
 `(16 / (3 * π)) * √(1 - r²) * r³ ≤ (sunHaar 2).real { Ξ | 1 - Re Tr(Ξ) / 2 ≤ 2 r² } ≤
   (16 / (3 * π)) * r³`. -/
 theorem sunHaar_two_defectBall_bounds {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤ 1) :
@@ -1272,7 +1303,10 @@ theorem sunHaar_two_defectBall_bounds {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤
         ring
       _ = ∫⁻ _u in Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) r,
             ENNReal.ofReal ((4 / Real.pi ^ 2) * Real.sqrt (1 - r ^ 2)) ∂volume := by
-        rw [setLIntegral_const, volume_ball_fin_three hr₀]
+        rw [setLIntegral_const, EuclideanSpace.volume_ball_fin_three,
+          ← ENNReal.ofReal_pow hr₀ 3, ← ENNReal.ofReal_mul (pow_nonneg hr₀ 3)]
+        congr 2
+        ring
       _ ≤ ∫⁻ u in Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) r, ρ u ∂volume :=
         setLIntegral_mono' Metric.isOpen_ball.measurableSet hconst_le
       _ ≤ ∫⁻ u in (B3 ∩ Metric.closedBall 0 r), ρ u ∂volume :=
@@ -1298,7 +1332,7 @@ theorem sunHaar_two_defectBall_bounds {r : ℝ} (hr₀ : 0 ≤ r) (hr₁ : r ≤
       _ = ENNReal.ofReal (4 / Real.pi ^ 2) * volume (Metric.closedBall (0 : EuclideanSpace ℝ (Fin 3)) r) :=
         setLIntegral_const _ _
       _ = ENNReal.ofReal ((16 / (3 * Real.pi)) * r ^ 3) := by
-        rw [volume_closedBall_fin_three hr₀,
+        rw [TruthMines.QuaternionRotation.volume_closedBall_three 0 hr₀,
           ← ENNReal.ofReal_mul (by positivity : (0 : ℝ) ≤ 4 / Real.pi ^ 2)]
         congr 1
         field_simp [hpi_ne]

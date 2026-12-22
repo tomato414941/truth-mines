@@ -269,14 +269,18 @@ the non-antipodal bulk of `SU(2)` over the open Euclidean unit three-ball
 closed-form balancing map `su2GeodesicMidpoint` from
 [`BalancedTubeBlockSpin.lean`](BalancedTubeBlockSpin.lean) satisfies
 `su2GeodesicMidpoint ((su2OfUnitBall u) ^ 2) = su2OfUnitBall u` and
-`1 - Re Tr ((su2OfUnitBall u) ^ 2) / 2 = 2 ‖u‖²`. Pushing forward Lebesgue
-measure on `Metric.ball 0 1` weighted by `(4 / π²) √(1 - ‖u‖²)` under
-`u ↦ (su2OfUnitBall u) ^ 2` recovers `sunHaar 2`, reducing Banach-valued `SU(2)`
-Haar integrals and balanced-tube detail Boltzmann integrals to Euclidean
-three-ball integrals (Weyl, *The Classical Groups*, Ch. VII; Simon,
-*Representations of Finite and Compact Groups*, §IX.1; Creutz, *Quarks, Gluons
-and Lattices*, Ch. 8, Eq. (8.12)). Integrating over concentric Euclidean balls
-yields explicit two-sided geodesic-ball `SU(2)` Haar volume bounds
+`1 - Re Tr ((su2OfUnitBall u) ^ 2) / 2 = 2 ‖u‖²`. Pushing forward the weighted
+Lebesgue probability measure `su2UnitBallMeasure` (`(4 / π²) √(1 - ‖u‖²) du` on
+`Metric.ball 0 1`) under `u ↦ (su2OfUnitBall u) ^ 2` recovers `sunHaar 2`
+(reducing single-variable Banach-valued `SU(2)` Haar integrals to `Metric.ball 0 1`;
+Weyl, *The Classical Groups*, Ch. VII; Simon, *Representations of Finite and
+Compact Groups*, §IX.1; Creutz, *Quarks, Gluons and Lattices*, Ch. 8,
+Eqs. (8.26)–(8.27)), and pushing forward its finite product measure across
+`TransverseCoarseLink L μ₀ M` recovers `transverseDetailHaar 2 L μ₀ M`, expressing
+`periodicAxisCoarseWeight su2GeodesicMidpoint μ₀ M β V` directly as a product
+unit-three-ball integral over `reconstructPeriodicAxisUnitBallCfg μ₀ M V u`.
+Integrating over concentric Euclidean balls yields explicit two-sided
+geodesic-ball `SU(2)` Haar volume bounds (asymptotically sharp as `r → 0`)
 `(16 / (3 π)) √(1 - r²) r³ ≤ (sunHaar 2).real {Ξ | 1 - Re Tr Ξ / 2 ≤ 2 r²} ≤ (16 / (3 π)) r³`
 for `0 ≤ r ≤ 1`. Combining the lower bound with maximal-tree gauge fixing from
 [`TreeGaugeFixing.lean`](TreeGaugeFixing.lean) (`3 |Λ| + 1` independent chord
