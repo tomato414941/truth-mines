@@ -104,6 +104,7 @@ public def exteriorDerivative {k : ℕ} (a : Matrix ι κ (SmoothForm E M k)) :
     Matrix ι κ (SmoothForm E M (k + 1)) :=
   a.map SmoothForm.exteriorDerivative
 
+omit [FiniteDimensional ℝ E] in
 /-- Trace commutes with the exterior derivative. -/
 public theorem trace_exteriorDerivative {k : ℕ} [Fintype ι] (a : Matrix ι ι (SmoothForm E M k)) :
     Matrix.trace (exteriorDerivative a) = (Matrix.trace a).exteriorDerivative := by

@@ -257,18 +257,34 @@ public def closedConstantZeroForm (z : ℂ) : ↥(closedForms (E := E) (M := M) 
 public def deRhamConstant (z : ℂ) : SmoothDeRhamCohomology (E := E) (M := M) 0 :=
   deRhamClass (closedConstantZeroForm z)
 
-private theorem closedWedge_constOne {k : ℕ} (a : Closed E M k) :
-    cast (congrArg (Closed E M) (Nat.zero_add k)) (closedWedge (closedConstantZeroForm 1) a) = a := by
-  apply Subtype.ext
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- The constant function one as a smooth zero-form is the left wedge unit. -/
+public theorem constantZeroForm_wedge_one_left {k : ℕ} (a : SmoothForm E M k) :
+    cast (congrArg (SmoothForm E M) (Nat.zero_add k)) ((constantZeroForm 1).wedge a) = a := by
   apply SmoothForm.ext
   funext x
   apply ContinuousAlternatingMap.ext
   intro v
-  rw [cast_closedForm_val (Nat.zero_add k), SmoothForm.cast_field_apply (Nat.zero_add k)]
+  rw [SmoothForm.cast_field_apply (Nat.zero_add k)]
   change wedgeCovector (ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) 1)
-    (a.val.field x) (v ∘ finCongr (Nat.zero_add k)) = a.val.field x v
+    (a.field x) (v ∘ finCongr (Nat.zero_add k)) = a.field x v
   rw [wedgeCovector_degreeZero_eval (F := TangentSpace 𝓘(ℝ, E) x)]
   exact one_mul _
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] in
+/-- The constant function one as a smooth zero-form is the right wedge unit. -/
+public theorem constantZeroForm_wedge_one_right {k : ℕ} (a : SmoothForm E M k) :
+    a.wedge (constantZeroForm 1) = a := by
+  have h := SmoothForm.wedge_swap (constantZeroForm 1) a
+  have hc := congrArg (cast (congrArg (SmoothForm E M) (Nat.zero_add k))) h
+  simpa only [Nat.zero_mul, pow_zero, one_smul, cast_cast, cast_eq,
+    constantZeroForm_wedge_one_left] using hc
+
+private theorem closedWedge_constOne {k : ℕ} (a : Closed E M k) :
+    cast (congrArg (Closed E M) (Nat.zero_add k)) (closedWedge (closedConstantZeroForm 1) a) = a := by
+  apply Subtype.ext
+  rw [cast_closedForm_val (Nat.zero_add k)]
+  exact constantZeroForm_wedge_one_left a.val
 
 /-- The class of the constant function (1) is the left cup unit. -/
 public theorem deRhamCup_one_left {k : ℕ} (a : SmoothDeRhamCohomology (E := E) (M := M) k) :
