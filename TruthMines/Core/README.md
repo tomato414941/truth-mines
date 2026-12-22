@@ -49,7 +49,7 @@
 | [Analysis/TransportGauge.lean](Analysis/TransportGauge.lean) | MIT | Increasing transport cost gauges between power laws |
 | [Analysis/TransportPlans.lean](Analysis/TransportPlans.lean) | MIT | Simultaneous moment constraints on compact transport plans |
 | [Analysis/RadialDecay.lean](Analysis/RadialDecay.lean) | MIT | Polynomial radial decay and its integrability threshold |
-| [Analysis/HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) | MIT | Forced scalar wave-energy identity, growth estimates, and finite propagation in moving sublevels on compact manifold slices, including the shared normal Lorentzian metric action |
+| [Analysis/HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) | MIT | Scalar energy and finite propagation on compact manifold slices with a shared Lorentzian metric application; variational wave Cauchy well-posedness, strong traces and exact energy balance on closed time slabs |
 
 ### Automata
 
@@ -174,6 +174,9 @@
 | [OperatorTheory/Resolvent.lean](OperatorTheory/Resolvent.lean) | MIT | Bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas |
 | [OperatorTheory/ManyBody/Kitaev/](OperatorTheory/ManyBody/Kitaev/README.md) | MIT | Five-local unary history-state Hamiltonian, unique initialized history state, and the [uniform inverse-square interpolation gap](OperatorTheory/ManyBody/Kitaev/Interpolation.md) |
 | [OperatorTheory/ManyBody/LiebRobinson/](OperatorTheory/ManyBody/LiebRobinson/README.md) | MIT | Time-dependent finite-volume Lieb–Robinson bound with the two interaction boundaries and the finite interaction norm |
+| [OperatorTheory/ManyBody/LiebRobinson/ImaginaryTime/](OperatorTheory/ManyBody/LiebRobinson/ImaginaryTime/README.md) | MIT | Finite-volume ground-state exponential clustering on the full positive-imaginary-time window, with both physical interaction boundaries |
+| [OperatorTheory/ManyBody/LiebRobinson/CorrelationLightCone/](OperatorTheory/ManyBody/LiebRobinson/CorrelationLightCone/README.md) | MIT | Connected-correlation propagation for time-dependent spin interactions, with a volume-uniform nearest-neighbor light cone |
+| [OperatorTheory/ManyBody/LiebRobinson/OverlapDecomposition/](OperatorTheory/ManyBody/LiebRobinson/OverlapDecomposition/README.md) | MIT | Haah–Hastings–Kothari–Low overlap decomposition of local evolution, with boundary-only error for time-dependent interactions |
 | [OperatorTheory/CoupledBlocks/Blocks.lean](OperatorTheory/CoupledBlocks/Blocks.lean) | Apache-2.0 | Cyclic nilpotent blocks and weighted polynomial ideals $I_1^{(k)}$ |
 | [OperatorTheory/CoupledBlocks/Multipliers.lean](OperatorTheory/CoupledBlocks/Multipliers.lean) | Apache-2.0 | Root-of-unity polynomial multipliers with prescribed slot divisibility |
 | [OperatorTheory/CoupledBlocks/Slots.lean](OperatorTheory/CoupledBlocks/Slots.lean) | Apache-2.0 | Orthogonal slot direct sums $K^D$ |

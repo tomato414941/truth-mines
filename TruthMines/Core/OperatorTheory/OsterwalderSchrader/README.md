@@ -69,3 +69,11 @@ Here C(F,G;n) is the reflected, shifted integral under the given Wilson measure 
 ## The logarithmic Hamiltonian and real time
 
 [`nonnegative_selfAdjoint_stone`](StoneHamiltonian.lean) constructs the unique strongly continuous real-time unitary group for any nonnegative self-adjoint partial Hilbert operator. Its strong derivative exists exactly on the original maximal domain, and the group preserves the full graph. [`StoneLogarithm`](StoneLogarithm.lean) applies this to the logarithm of any positive contractive transfer on the orthogonal complement of its kernel. The [Wilson application and derivation](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/StoneDynamics.md) use the actual lattice Hilbert space; no eigenbasis, continuum limit, or positive mass gap is assumed.
+
+### Identifying the Wick boundary with this Hamiltonian
+
+[WickStoneIdentification](WickStoneIdentification.lean) identifies the boundary of *every* supported holomorphic interpolation of the positive integer transfer powers with the unique Stone group of the original logarithm. For arbitrary x, the boundary at it is U(t)P x on the original Hilbert space, where P projects orthogonally onto the transfer support. [WickHamiltonianPhase](WickHamiltonianPhase.lean) proves the resolvent-weighted operator identity used to pass from continuous spectral calculus to this entire group. The [measured Wilson multipoint statement](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/WickHamiltonianBoundary.md) retains the projections between all inserted fields and fixes every continuous imaginary-axis trace of the actual Euclidean data.
+
+### Temporal spectral condition of all ordered fields
+
+[WickEnergySpectrum](WickEnergySpectrum.lean) constructs the unique tempered distribution of arbitrary bounded ordered field coefficients of the positive transfer and proves that its inverse Fourier support is contained in the closed positive orthant. The [Wilson specialization](../../../YangMills4DPlaquetteCorrelationLength/InfiniteTransfer/TemporalSpectralCondition.md) starts from the original periodic-limit measurements and removes the absolute vacuum time before treating all remaining time differences jointly. This states time-energy positivity only, not a relativistic momentum cone or a mass gap.
