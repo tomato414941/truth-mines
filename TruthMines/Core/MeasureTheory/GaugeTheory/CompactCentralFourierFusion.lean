@@ -234,13 +234,6 @@ section Convolution
 
 variable [T2Space G]
 
-omit [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] [T2Space G] in
-private theorem normalizedCharacterSynthesis_summableNorm (c : CompactDualL1 G) :
-    Summable (fun a => ‖c a • normalizedCharacter a‖) :=
-  (compactDualL1_summable_norm c).of_nonneg_of_le (fun _ => norm_nonneg _) (fun a => by
-      rw [norm_smul]
-      exact (mul_le_mul_of_nonneg_left (norm_normalizedCharacter_le_one a) (norm_nonneg _)).trans_eq (mul_one _))
-
 def dualFusionConvolution (c d : CompactDualL1 G) : CompactDualL1 G :=
   ∑' z : IrrepClass G × IrrepClass G, (c z.1 * d z.2) • fusionBasis μ z.1 z.2
 
@@ -304,6 +297,32 @@ theorem dualFusionConvolution_comm (c d : CompactDualL1 G) :
     dualFusionConvolution μ c d = dualFusionConvolution μ d c := by
   apply normalizedCharacterSynthesis_injective μ
   simp only [normalizedCharacterSynthesis_convolution, mul_comm]
+
+/-- Fusion as a bounded bilinear map, without changing the Mathlib ℓ¹ multiplication. -/
+def dualFusionConvolutionCLM : CompactDualL1 G →L[ℂ] CompactDualL1 G →L[ℂ] CompactDualL1 G := by
+  let S : CompactDualL1 G →L[ℂ] C(G, ℂ) := normalizedCharacterSynthesisCLM
+  have hadd (x y : CompactDualL1 G) : normalizedCharacterSynthesis (x + y) =
+      normalizedCharacterSynthesis x + normalizedCharacterSynthesis y := S.map_add x y
+  have hsmul (z : ℂ) (x : CompactDualL1 G) : normalizedCharacterSynthesis (z • x) =
+      z • normalizedCharacterSynthesis x := S.map_smul z x
+  refine (LinearMap.mk₂ ℂ (dualFusionConvolution μ) ?_ ?_ ?_ ?_).mkContinuous₂ 1 ?_
+  · intro x y z
+    apply normalizedCharacterSynthesis_injective μ
+    simp only [normalizedCharacterSynthesis_convolution, hadd, add_mul]
+  · intro z x y
+    apply normalizedCharacterSynthesis_injective μ
+    simp only [normalizedCharacterSynthesis_convolution, hsmul, smul_mul_assoc]
+  · intro x y z
+    apply normalizedCharacterSynthesis_injective μ
+    simp only [normalizedCharacterSynthesis_convolution, hadd, mul_add]
+  · intro z x y
+    apply normalizedCharacterSynthesis_injective μ
+    simp only [normalizedCharacterSynthesis_convolution, hsmul, mul_smul_comm]
+  · intro x y
+    simpa only [one_mul, LinearMap.mk₂_apply] using norm_dualFusionConvolution_le μ x y
+
+@[simp] theorem dualFusionConvolutionCLM_apply (c d : CompactDualL1 G) :
+    dualFusionConvolutionCLM μ c d = dualFusionConvolution μ c d := rfl
 
 section Unit
 

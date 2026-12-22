@@ -256,11 +256,21 @@ theorem compactDualL1_summable_norm (c : CompactDualL1 G) :
     ((lp.memℓp c).summable (by norm_num : 0 < (1 : ℝ≥0∞).toReal))
 
 omit [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in
+private theorem norm_smul_normalizedCharacter_le (z : ℂ) (a : IrrepClass G) :
+    ‖z • normalizedCharacter a‖ ≤ ‖z‖ := by
+  rw [norm_smul]
+  exact (mul_le_mul_of_nonneg_left (norm_normalizedCharacter_le_one a) (norm_nonneg _)).trans_eq (mul_one _)
+
+omit [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in
+theorem normalizedCharacterSynthesis_summableNorm (c : CompactDualL1 G) :
+    Summable (fun a => ‖c a • normalizedCharacter a‖) :=
+  (compactDualL1_summable_norm c).of_nonneg_of_le (fun _ => norm_nonneg _)
+    (fun a => norm_smul_normalizedCharacter_le (c a) a)
+
+omit [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in
 theorem normalizedCharacterSynthesis_hasSum (c : CompactDualL1 G) :
     HasSum (fun a => c a • normalizedCharacter a) (normalizedCharacterSynthesis c) :=
-  ((compactDualL1_summable_norm c).of_norm_bounded (fun a => by
-    rw [norm_smul]
-    exact (mul_le_mul_of_nonneg_left (norm_normalizedCharacter_le_one a) (norm_nonneg _)).trans_eq (mul_one _))).hasSum
+  (normalizedCharacterSynthesis_summableNorm c).of_norm.hasSum
 
 omit [MeasurableSpace G] [BorelSpace G] in
 theorem normalizedCharacterSynthesis_central (c : CompactDualL1 G) :
@@ -354,18 +364,13 @@ theorem compactCentralFourierAlgebra [T2Space G] (f : C(G, ℂ)) (hc : IsCentral
 omit [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in
 theorem normalizedCharacterSynthesis_norm_le (c : CompactDualL1 G) :
     ‖normalizedCharacterSynthesis c‖ ≤ ‖c‖ := by
-  have hsum : Summable (fun a : IrrepClass G => ‖c a • normalizedCharacter a‖) :=
-    (compactDualL1_summable_norm c).of_nonneg_of_le (fun _ => norm_nonneg _) (fun a => by
-    rw [norm_smul]
-    exact (mul_le_mul_of_nonneg_left (norm_normalizedCharacter_le_one a) (norm_nonneg _)).trans_eq (mul_one _))
+  have hsum := normalizedCharacterSynthesis_summableNorm c
   have hnorm : ‖c‖ = ∑' a, ‖c a‖ := by
     simpa only [ENNReal.toReal_one, Real.rpow_one] using
       lp.norm_rpow_eq_tsum (by norm_num : 0 < (1 : ℝ≥0∞).toReal) c
   rw [hnorm]
   refine (norm_tsum_le_tsum_norm hsum).trans ?_
-  exact hsum.tsum_le_tsum (fun a => by
-    rw [norm_smul]
-    exact (mul_le_mul_of_nonneg_left (norm_normalizedCharacter_le_one a) (norm_nonneg _)).trans_eq (mul_one _))
+  exact hsum.tsum_le_tsum (fun a => norm_smul_normalizedCharacter_le (c a) a)
     (compactDualL1_summable_norm c)
 
 omit [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in

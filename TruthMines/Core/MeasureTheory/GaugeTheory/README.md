@@ -167,11 +167,16 @@ Bochner's theorem (`CompactHaarProbability.lean`).
 
 [`CompactCentralFourierAlgebra.lean`](CompactCentralFourierAlgebra.lean)
 identifies the central Fourier algebra with absolute sums of normalized
-irreducible characters. The ℓ¹ norm of their unique coefficient sequence is
-the dimension-weighted trace norm of the actual class function.
+irreducible characters. In our Fourier convention the basis function is the
+character at the inverse group element, divided by its dimension d.
+The scalar Haar block z·I contributes mass d²z to the coefficient sequence,
+not a density for the dimension-squared weight. The ℓ¹ norm of these unique
+masses is the dimension-weighted trace norm of the original class function.
 [`CompactCentralFourierFusion.lean`](CompactCentralFourierFusion.lean) uses
 actual tensor-product intertwiner dimensions for the character-product
-weights and identifies pointwise multiplication with the induced convolution.
+weights. The explicit `dualFusionConvolution`, or its bounded bilinear map
+`dualFusionConvolutionCLM`, realizes pointwise multiplication of class
+functions. Ordinary Mathlib ℓ¹ multiplication is not used for fusion.
 The fixed-space trace calculation in
 [`CompactHaarRepresentationTrace.lean`](CompactHaarRepresentationTrace.lean)
 also supplies the existing finite-graph vertex projection.
