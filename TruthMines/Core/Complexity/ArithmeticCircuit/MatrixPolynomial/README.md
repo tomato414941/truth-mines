@@ -1,52 +1,60 @@
 # Paterson–Stockmeyer matrix-polynomial evaluation
 
-Foundation track: `circuit-and-proof-complexity` (established forward arithmetic
-on supplied numerical data). This is Algorithm B in
-[Paterson and Stockmeyer, SIAM J. Comput. 2 (1973), §3.2](https://doi.org/10.1137/0202007),
-in the matrix setting for which they motivate counting separately the expensive
-matrix-matrix products. [Schwartz and Toledo, §3, equation (1)](https://www.tau.ac.il/~stoledo/Bib/Pubs/PolyEvalPPAM2017.pdf)
-also give the explicit matrix partition and discuss the cost. This is the
-unpreprocessed blocked Horner algorithm, not Algorithm C or any lower bound.
+Foundation track: `circuit-and-proof-complexity`. This is forward arithmetic on
+supplied real data, not a claimed new external result.
 
-## Exact goal and model
+[Paterson and Stockmeyer, SIAM J. Comput. 2 (1973), §3.2, Algorithm B](https://doi.org/10.1137/0202007)
+use an outer Horner evaluation after gathering consecutive coefficient blocks.
+[Hoffman, Schwartz, and Toledo, §2, equation (1) and the ensuing paragraph](https://www.tau.ac.il/~stoledo/Bib/Pubs/PolyEvalPPAM2017.pdf#page=3)
+give its matrix interpretation and count `(p−1)+(s−1)` matrix products for
+block width `p` and `s` blocks. Here `p=k` and `s=floor(d/k)+1`. A final
+short block is padded with explicit zero literals. The implementation charges
+all its actual additions and scalar multiplications separately from the
+matrix-product count. Result statements cover Algorithm B only.
 
-For every coefficient range `0,…,d` and every block width `k > 0`, one
-existing `ArithmeticCircuit` should evaluate the polynomial of the given
-real coefficients at the given real square matrix, in any finite dimension.
-The circuit is chosen before the coefficients and matrix. The unchanged
-`CircuitDag` tracks every instruction and every reused wire; `matrixProducts`
-charges a multiplication unless one operand is syntactically a coefficient
-input or scalar literal. Such operands really are scalar matrices, so the
-uncharged products are matrix scales. Reading an intermediate wire via the
-polynomial specialization gives the usual native matrix gate, not an abstract
-matrix-power oracle.
+## Statement
 
-[Statement.lean](Statement.lean) defines the exact proposition and proves these
-interpretation facts. The target count is at most `(k−1) + floor(d/k)` charged
-products, with a separate bound for all instructions. Taking
-`k = floor(sqrt(d)) + 1` then gives at most `2 floor(sqrt(d))` for every degree
-bound including zero. This is exact arithmetic and not a statement about
-roundoff, bit complexity, or recovering unknown inputs.
+[Theorem.lean](Theorem.lean) proves `supplied`: for every degree bound
+`d ≥ 0` and every block width `k > 0`, one existing `ArithmeticCircuit`
+evaluates the polynomial of the given ordinary real coefficients at the given
+real square matrix of any finite dimension. The circuit depends only on
+`d,k`, not on the coefficients, the matrix, or its dimension. It has at most
 
-## Proof plan
+- `(k−1) + floor(d/k)` genuine matrix-matrix multiplication gates;
+- `(k−1) + 2k(floor(d/k)+1) + 2 floor(d/k)` gates in total in this implementation.
 
-1. Append one common chain for `A²,…,Aᵏ`; `1` and `A` are original leaves.
-   Track the physical power ports through each extension.
-2. For each block, replace the inputs of the shared `mulAddInputs` template by
-   the actual coefficient and already available power wires using `spliceDag`.
-   The two appended instructions per coefficient position are a scale and an
-   addition; positions beyond `d` are literal zero rather than extra inputs.
-3. Run Horner over the block values, from the top down, with the single
-   previously computed port for `Aᵏ`. Charge one product and one addition per
-   step. No power chain is duplicated. Unfold the block recurrence and use the
-   ordinary quotient/remainder bijection on the padded coefficient array to
-   recover the original polynomial.
-4. Apply the existing polynomial algebra homomorphisms to get the numerical
-   matrix result and specialize the width. Test both complete and incomplete
-   final blocks, including the degree-zero case.
+The same circuit at `k = floor(sqrt(d)) + 1` has at most
+`2 floor(sqrt(d))` matrix-matrix multiplication gates and
+`2d + 5 floor(sqrt(d)) + 2` total gates. There is no assumption that any
+coefficient, matrix, or matrix power is nonzero or invertible.
 
-The shared multiplication circuits compute a product of two matrices, and
-Brent's general circuit evaluates an arithmetic expression; neither on its own
-gives this separate bound on genuine matrix products with shared powers. Mathlib
-already supplies matrix multiplication and `Polynomial.aeval`; they are reused
-as definitions here, not reimplemented. No new external result is claimed.
+`evaluate_polynomial` applies the identical construction to the
+coefficients of a native Mathlib `Polynomial ℝ` and returns its native
+`Polynomial.aeval A` using the supplied `Matrix I I ℝ`. These are
+exact arithmetic statements, not floating-point error or bit-complexity
+estimates.
+
+## From the shared DAG to the matrix value
+
+* [Statement](Statement.lean): specializes the original
+  multivariate-polynomial circuit in the scalar coefficients and then uses
+  Mathlib's polynomial algebra homomorphism into matrices. Each binary gate
+  is its native matrix operation. A product is not charged as a matrix
+  product only if it takes a supplied coefficient or scalar literal as an
+  input, in which case the gate is proved to be an actual matrix scale.
+* [Powers](Powers.lean): one common chain supplies the actual wires for
+  `I,A,…,A^k`. The identity and matrix input are leaves, not new gates.
+* [Block](Block.lean): each degree block directly splices the existing
+  `mulAddInputs` onto those shared wires. Its cost proof checks that a
+  scalar input is still the same syntactic scalar wire after every extension;
+  an equation between polynomials alone would not justify ignoring a product.
+* [Horner](Horner.lean) and [Grouped](Grouped.lean): Horner steps read the same
+  `A^k` wire, with no duplicated powers. The standard finite-product
+  quotient/remainder equivalence checks the complete polynomial, including
+  a short final block and degree zero.
+
+The shared rectangular multiplication module computes a product of two
+matrices. Brent's general formula theorem does not give this separate bound
+on actual matrix products for the dense matrix-polynomial evaluator. Mathlib
+already supplies matrices, their multiplication and polynomial evaluation;
+no duplicate matrix, polynomial, or generic circuit type is introduced.

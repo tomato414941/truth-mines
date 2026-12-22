@@ -36,10 +36,6 @@ def scalarOperand : WireRef ℝ (Inputs n) t → Bool
   | .inl (some _) | .inr (.inl _) => true
   | _ => false
 
-private lemma scalarOperand_weaken (w : WireRef ℝ (Inputs n) t) :
-    scalarOperand (WireRef.weaken w) = scalarOperand w := by
-  rcases w with (_ | _) | (_ | _) <;> rfl
-
 /-- Actual count of multiplication instructions for which neither operand is
 a numerical scalar input. All other instructions are addition, subtraction,
 or multiplication by a scalar input (or scalar literal). -/
