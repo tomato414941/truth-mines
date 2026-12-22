@@ -176,4 +176,55 @@ theorem circuit_majority {l : ℕ} (hl : 1 ≤ l)
   exact cover_count (fun i u hz => circuit_boundary hl hs hp (he.1 i) u hz) he.2
 
 
+/-- Covers in the circuit model exist with the smallest parameters: one
+term for each set of n - n/2 coordinates, with one linear binary equation
+for each coordinate of the set and a circuit that outputs one of them. So
+the hypotheses of `circuit_majority` hold for actual covers. -/
+theorem exists_circuit_cover (hn : 1 ≤ n) :
+    ∃ (w : ℕ) (E : Fin w → Point n → Prop), CircuitCovers n 0 0 1 w E := by
+  classical
+  let u := n - n/2
+  let T := (univ : Point n).powersetCard u
+  let e := T.equivFin
+  have hcard (i : Fin T.card) : (e.symm i).1.card = u :=
+    (mem_powersetCard.mp (e.symm i).2).2
+  refine ⟨T.card, fun i x => (e.symm i).1 ⊆ x, fun i => ?_, fun x => ?_⟩
+  · obtain ⟨i0, hi0⟩ : (e.symm i).1.Nonempty := by
+      apply card_pos.mp
+      rw [hcard i]
+      unfold u
+      omega
+    refine ⟨n, fun j => if j ∈ (e.symm i).1 then MvPolynomial.X j + 1 else 0,
+      ⟨0, .nil, .inl i0⟩, fun j => ?_, le_rfl, le_rfl, fun x => ?_⟩
+    · beta_reduce
+      split_ifs
+      · refine (MvPolynomial.totalDegree_add _ _).trans ?_
+        rw [MvPolynomial.totalDegree_X, MvPolynomial.totalDegree_one]
+        exact max_le le_rfl (Nat.zero_le 1)
+      · simp
+    · constructor
+      · intro hsub
+        refine ⟨fun j => ?_, ?_⟩
+        · by_cases hj : j ∈ (e.symm i).1
+          · simp only [hj, ite_true, value, map_add, MvPolynomial.eval_X, hsub hj, map_one]
+            decide
+          · simp [hj, value]
+        · simp [Core.Complexity.ACC.Circuit.eval, bits, hsub hi0]
+      · rintro ⟨hall, -⟩ j hj
+        have h := hall j
+        simp only [hj, ite_true, value, map_add, MvPolynomial.eval_X, map_one] at h
+        by_contra hjx
+        simp [hjx] at h
+  · constructor
+    · rintro ⟨i, hi⟩
+      have h := card_le_card hi
+      rw [hcard i] at h
+      unfold u at h
+      omega
+    · intro hx
+      obtain ⟨S, hSx, hSc⟩ := exists_subset_card_eq (show u ≤ x.card by unfold u; omega)
+      have hST : S ∈ T := mem_powersetCard.mpr ⟨subset_univ _, hSc⟩
+      exact ⟨e ⟨S, hST⟩, by simpa using hSx⟩
+
+
 end TruthMines.MixedCut

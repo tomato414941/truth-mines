@@ -98,7 +98,7 @@ Replacing $G$ by the resulting exact system in (2) changes the expectation by at
 
 ## Lean guide
 
-[Defs.lean](Defs.lean) defines the two models: circuit terms `CircuitTerm` and their covers `CircuitCovers`, ternary formulas `Three`, formula terms `Mixed` and their covers `Covers`, and the hypotheses `Regime`. [Main.lean](Main.lean) states `mixed_sum` and `phase_sum`, the single-term bounds `circuit_boundary` and `boundary`, and the cover bounds `circuit_majority` and `mixed_majority`. None of them has a hypothesis beyond the explicit inequalities.
+[Defs.lean](Defs.lean) defines the two models: circuit terms `CircuitTerm` and their covers `CircuitCovers`, ternary formulas `Three`, formula terms `Mixed` and their covers `Covers`, and the hypotheses `Regime`. [Main.lean](Main.lean) states `mixed_sum` and `phase_sum`, the single-term bounds `circuit_boundary` and `boundary`, and the cover bounds `circuit_majority` and `mixed_majority`. None of them has a hypothesis beyond the explicit inequalities. `exists_circuit_cover` shows that covers in the circuit model exist for every $n\ge1$ already with $h=0$, $s=0$ and $r=1$: one term for each set of $\lceil n/2\rceil$ coordinates. The parameters $h$, $s$ and $r$ are upper bounds, so the cover bounds constrain actual covers whenever the numerical hypotheses hold.
 
 `TernaryBound` in Defs.lean is the statement of `ModularCorrelation.modular_correlation` at the three-element field. The files before Main.lean take it as an argument, and `ternary_bound` in Main.lean proves it.
 
