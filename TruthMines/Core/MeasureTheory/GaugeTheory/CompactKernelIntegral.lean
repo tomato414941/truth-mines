@@ -12,10 +12,12 @@ public import Mathlib.Topology.ContinuousMap.Algebra
 /-!
 # Positive kernels and their integral quadratic forms
 
-On a compact Hausdorff space, finite Gram matrix positivity of a
-continuous kernel implies positivity of its integral quadratic form.
-The approximation uses actual finite Gram matrices and a continuous
-partition of unity in the uniform norm, not an atomicity hypothesis.
+For a second-countable compact Hausdorff space with a Borel probability
+measure, finite Gram matrix positivity of a continuous kernel implies
+positivity of its integral quadratic form. The approximation uses a
+continuous partition of unity in the uniform norm, not an atomicity
+hypothesis. The reverse implication uses normalized localizers and
+requires the measure to be positive on every nonempty open set.
 -/
 
 @[expose] public section

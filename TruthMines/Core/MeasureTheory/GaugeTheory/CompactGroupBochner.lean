@@ -43,6 +43,32 @@ theorem bochnerFourierTerm_apply (f : C(G, ℂ)) (a : IrrepClass G) (g : G) :
         (fourierIrrepBlock μ f a).toLinearMap * (a.representative.matrices g).1ᴴ) :=
   inverseFourierBlock_apply a _ g
 
+/-- The dimension-weighted trace of one actual Haar Fourier block. -/
+def bochnerWeightedTrace (f : C(G, ℂ)) (a : IrrepClass G) : ℂ :=
+  (a.dimension : ℂ) * Matrix.trace (LinearMap.toMatrix (irrepCoordinateBasis a)
+    (irrepCoordinateBasis a) (fourierIrrepBlock μ f a).toLinearMap)
+
+omit [IsTopologicalGroup G] [CompactSpace G] [BorelSpace G] [IsProbabilityMeasure μ]
+  [μ.IsMulLeftInvariant] [μ.IsMulRightInvariant] in
+theorem bochnerFourierTerm_at_one (f : C(G, ℂ)) (a : IrrepClass G) :
+    bochnerFourierTerm μ f a 1 = bochnerWeightedTrace μ f a := by
+  unfold bochnerWeightedTrace
+  rw [bochnerFourierTerm_apply, map_one]
+  change _ * Matrix.trace (_ * (1 : Matrix _ _ ℂ)ᴴ) = _
+  rw [Matrix.conjTranspose_one, mul_one]
+
+omit [IsTopologicalGroup G] [MeasurableSpace G] [BorelSpace G] in
+/-- A continuous positive-type function attains its uniform norm at the identity. -/
+theorem IsPositiveType.uniformNorm_eq_at_one {f : C(G, ℂ)} (hf : IsPositiveType f) :
+    ‖f‖ = (f 1).re := by
+  have h := Complex.nonneg_iff.mp hf.one_nonneg
+  apply le_antisymm ((ContinuousMap.norm_le f h.1).2 hf.norm_le_at_one)
+  have he : f 1 = ((f 1).re : ℂ) := Complex.ext rfl h.2.symm
+  calc
+    _ = ‖((f 1).re : ℂ)‖ := by rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg h.1]
+    _ = ‖f 1‖ := congrArg norm he.symm
+    _ ≤ ‖f‖ := f.norm_coe_le_norm 1
+
 omit [μ.IsMulRightInvariant] in
 private theorem block_truncation [DecidableEq (IrrepClass G)]
     (f : C(G, ℂ)) (s : Finset (IrrepClass G)) (b : IrrepClass G) :
@@ -68,7 +94,8 @@ variable {I : Type*} [Fintype I] [DecidableEq I]
 private theorem bochner_summable_hasSum
     (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hfaithful : Function.Injective ρ)
     (f : C(G, ℂ)) (hf : IsPositiveType f) :
-    Summable (fun a => ‖bochnerFourierTerm μ f a‖) ∧ HasSum (bochnerFourierTerm μ f) f := by
+    (∀ a, ‖bochnerFourierTerm μ f a‖ = (bochnerWeightedTrace μ f a).re) ∧
+      Summable (fun a => ‖bochnerFourierTerm μ f a‖) ∧ HasSum (bochnerFourierTerm μ f) f := by
   classical
   have hBlocks (g : C(G, ℂ)) :
       IsPositiveType g ↔ ∀ a, (fourierIrrepBlockCLM μ a g).IsPositive :=
@@ -97,18 +124,19 @@ private theorem bochner_summable_hasSum
       exact ContinuousLinearMap.isPositive_zero
     · rw [sub_zero]
       exact hF b
-  have hnorm (a : IrrepClass G) : ‖bochnerFourierTerm μ f a‖ ≤ (bochnerFourierTerm μ f a 1).re :=
-    (ContinuousMap.norm_le _ (Complex.nonneg_iff.mp (hTerm a).one_nonneg).1).2
-      (hTerm a).norm_le_at_one
+  have hnormAtOne (a : IrrepClass G) : ‖bochnerFourierTerm μ f a‖ = (bochnerFourierTerm μ f a 1).re :=
+    (hTerm a).uniformNorm_eq_at_one
+  have hnorm (a : IrrepClass G) : ‖bochnerFourierTerm μ f a‖ = (bochnerWeightedTrace μ f a).re := by
+    rw [hnormAtOne, bochnerFourierTerm_at_one]
   have hsum : Summable (fun a => ‖bochnerFourierTerm μ f a‖) := by
     apply summable_of_sum_le (c := (f 1).re) (fun a => norm_nonneg _)
     intro s
-    apply (Finset.sum_le_sum (fun a _ => hnorm a)).trans
+    apply (Finset.sum_le_sum (fun a _ => (hnormAtOne a).le)).trans
     apply sub_nonneg.mp
     have hh := (Complex.nonneg_iff.mp (hR s).one_nonneg).1
     simpa only [ContinuousMap.sub_apply, ContinuousMap.sum_apply, Complex.sub_re, Complex.re_sum]
       using hh
-  refine ⟨hsum, ?_⟩
+  refine ⟨hnorm, hsum, ?_⟩
   let S : C(G, ℂ) := ∑' a, bochnerFourierTerm μ f a
   have hS : HasSum (bochnerFourierTerm μ f) S := hsum.of_norm.hasSum
   have hSym (a : IrrepClass G) : fourierIrrepBlockCLM μ a S = fourierIrrepBlockCLM μ a f := by
@@ -156,28 +184,21 @@ and, for positive type, the absolutely uniformly summable trace
 expansion with its identity normalization. -/
 def CompactGroupBochnerTarget (f : C(G, ℂ)) : Prop :=
   (IsPositiveType f ↔ ∀ a, (fourierIrrepBlock μ f a).IsPositive) ∧
-    (IsPositiveType f → Summable (fun a => ‖bochnerFourierTerm μ f a‖) ∧
+    (IsPositiveType f →
+      (∀ a, ‖bochnerFourierTerm μ f a‖ = (bochnerWeightedTrace μ f a).re) ∧
+      Summable (fun a => ‖bochnerFourierTerm μ f a‖) ∧
       HasSum (bochnerFourierTerm μ f) f ∧
-      HasSum (fun a => (a.dimension : ℂ) * Matrix.trace
-        (LinearMap.toMatrix (irrepCoordinateBasis a) (irrepCoordinateBasis a)
-          (fourierIrrepBlock μ f a).toLinearMap)) (f 1))
+      HasSum (bochnerWeightedTrace μ f) (f 1))
 
 theorem compactGroupBochner
     (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hfaithful : Function.Injective ρ)
     (f : C(G, ℂ)) : CompactGroupBochnerTarget μ f := by
   refine ⟨isPositiveType_iff_fourierIrrepBlock_isPositive μ ρ hρ hfaithful f, fun hf => ?_⟩
-  obtain ⟨hsum, hS⟩ := bochner_summable_hasSum μ ρ hρ hfaithful f hf
-  refine ⟨hsum, hS, ?_⟩
+  obtain ⟨hnorm, hsum, hS⟩ := bochner_summable_hasSum μ ρ hρ hfaithful f hf
+  refine ⟨hnorm, hsum, hS, ?_⟩
   let E : C(G, ℂ) →L[ℂ] ℂ := ContinuousMap.evalCLM ℂ (1 : G)
   have h1 := hS.map E.toLinearMap.toAddMonoidHom E.continuous
-  have he (a : IrrepClass G) :
-      bochnerFourierTerm μ f a 1 = (a.dimension : ℂ) * Matrix.trace
-        (LinearMap.toMatrix (irrepCoordinateBasis a) (irrepCoordinateBasis a)
-          (fourierIrrepBlock μ f a).toLinearMap) := by
-    rw [bochnerFourierTerm_apply, map_one]
-    change _ * Matrix.trace (_ * (1 : Matrix _ _ ℂ)ᴴ) = _
-    rw [Matrix.conjTranspose_one, mul_one]
   change HasSum (fun a => bochnerFourierTerm μ f a 1) (f 1) at h1
-  simpa only [he] using h1
+  simpa only [bochnerFourierTerm_at_one] using h1
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic

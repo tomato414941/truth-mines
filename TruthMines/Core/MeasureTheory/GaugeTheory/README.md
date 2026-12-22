@@ -114,10 +114,13 @@ finite Gram matrices is equivalent to positivity of its actual Haar
 Fourier blocks. For a positive-type function, the dimension-weighted
 trace series is absolutely summable as a series of continuous maps in
 the uniform norm, recovers the function, and gives the trace sum at the
-identity. The Fourier blocks use the integrated right regular
-convention from the convolution modules above; inversion changes this
-to the opposite convention in the reference. The proof includes both
-directions of finite Gram positivity versus the Haar product integral.
+identity. Each positive block's trace term attains its sup norm at the
+identity. Its norm is the real dimension-weighted trace, which also
+equals the dimension-weighted trace norm because the block is positive.
+The repository's block of `f` is the reference's transform of
+`g ↦ f(g⁻¹)`; equivalently, the right-regular reconstruction uses the
+adjoint matrix. The proof includes both directions of finite Gram
+positivity versus the Haar product integral.
 
 ## Periodic Wilson lattice
 
