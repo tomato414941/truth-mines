@@ -21,6 +21,7 @@ variable {E H M ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 variable (g : PseudoRiemannianMetric I M) (p : M) (b : Module.Basis ι ℝ (TangentSpace I p))
 def gram : Matrix ι ι ℝ := fun i j => g.form p (b i) (b j)
 
+omit [DecidableEq ι] in
 /-- The Gram matrix is the matrix of the actual index-lowering map. -/
 theorem gram_mul (v : TangentSpace I p) : (gram g p b) *ᵥ b.equivFun v =
     fun i => g.form p v (b i) := by

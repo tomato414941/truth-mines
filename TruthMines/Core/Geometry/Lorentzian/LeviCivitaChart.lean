@@ -56,23 +56,36 @@ theorem koszul (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
     tor Y Z X hy hz,tor X Z Y hx hz,tor X Y Z hx hy]
   ring
 
+/-- Intrinsic existence, with genuine smoothness and genuine Mathlib torsion.
+This is the remaining construction, not a postulate or a coordinate identity. -/
+def SmoothLeviCivitaExists : Prop :=
+  ∃ cov : CovariantDerivative I E (TangentSpace I : M → Type _),
+    cov.ContMDiffCovariantDerivative ∞ ∧ g.Compatible cov ∧ cov.torsion = 0
+
+omit [CompleteSpace E] [FiniteDimensional ℝ E] in
+/-- To compare two candidate outputs at one point, test their lowered Koszul
+pairings on local differentiable fields. No globally defined connection is needed. -/
+theorem eq_of_local_koszul_tests (g : PseudoRiemannianMetric I M) (p : M) {a b : TangentSpace I p}
+    (h : ∀ Z : TangentField I M, MDiffAt (T% Z) p →
+        2 * g.form p a (Z p) = 2 * g.form p b (Z p)) : a = b := by
+  apply g.eq_of_form_eq
+  intro w
+  have hh := h (FiberBundle.extend E w) (FiberBundle.mdifferentiableAt_extend I E w)
+  simpa using hh
+
 /-- Nondegeneracy makes the geometric connection unique on differentiable
 fields. Values on pathological nondifferentiable sections are not asserted equal. -/
 theorem compatible_torsionFree_unique (a b : CovariantDerivative I E (TangentSpace I : M → Type _))
     (ha : g.Compatible a) (hb : g.Compatible b) (ta : a.torsion = 0) (tb : b.torsion = 0)
     (p : M) (Y : TangentField I M) (hY : MDiffAt (T% Y) p) (v : TangentSpace I p) :
     a Y p v = b Y p v := by
-  apply g.eq_of_form_eq
-  intro w
+  apply g.eq_of_local_koszul_tests p
+  intro Z hZ
   let X := FiberBundle.extend E v
-  let Z := FiberBundle.extend E w
   have hX : MDiffAt (T% X) p := FiberBundle.mdifferentiableAt_extend I E v
-  have hZ : MDiffAt (T% Z) p := FiberBundle.mdifferentiableAt_extend I E w
-  have Ha := g.koszul a ha ta p X Y Z hX hY hZ
-  have Hb := g.koszul b hb tb p X Y Z hX hY hZ
-  have eq := Ha.trans Hb.symm
-  simp [X,Z] at eq
-  linarith
+  have ha' := g.koszul a ha ta p X Y Z hX hY hZ
+  have hb' := g.koszul b hb tb p X Y Z hX hY hZ
+  simpa [X] using ha'.trans hb'.symm
 
 end PseudoRiemannianMetric
 end TruthMines.Core.Geometry.Lorentzian
