@@ -6,23 +6,27 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.LinkReflectionPositivity
 /-!
 # Periodic Dihedral Chessboard Inequalities and Multi-Slab Large-Field Bounds on 4D Wilson Lattices
 
-Formalizes the classical periodic reflection-positivity chessboard correlation inequality
-(J. Fröhlich and E. H. Lieb, *Phase transitions in anisotropic lattice spin systems*, Commun. Math.
-Phys. **60** (1978), 233–267, Appendix A, Theorem A.1; J. Fröhlich, R. Israel, E. H. Lieb, and
-B. Simon, *Phase transitions and reflection positivity. I. General theory and long range lattice
-models*, Commun. Math. Phys. **62** (1978), 1–34, Section 2, Theorem 2.2) and applies it to both
-site-hyperplane and link-hyperplane reflection positivity on 4D periodic `SU(N)` Wilson lattices
-(K. Osterwalder and E. Seiler, *Gauge field theories on the lattice*, Ann. Phys. **110** (1978),
-440–471, Section III; E. Seiler, *Gauge Theories as a Problem of Constructive Quantum Field Theory
-and Statistical Mechanics*, Lecture Notes in Physics **159**, Springer, 1982, Part I, Section 2):
+Formalizes the classical real-valued periodic reflection-positivity chessboard correlation
+inequality (J. Fröhlich and E. H. Lieb, *Phase transitions in anisotropic lattice spin systems*,
+Commun. Math. Phys. **60** (1978), 233–267, Section II.B, Theorem 2.2(1); J. Fröhlich, R. Israel,
+E. H. Lieb, and B. Simon, *Phase transitions and reflection positivity. I. General theory and long
+range lattice models*, Commun. Math. Phys. **62** (1978), 1–34, Section 4, Theorem 4.1, Eq. (4.3);
+see also M. Biskup, *Reflection positivity and phase transitions in lattice spin models*, Lecture
+Notes in Mathematics **1988**, Springer, 2009 / `arXiv:math-ph/0610025`, Section 5.2, Theorem 5.8)
+and applies it to both site-hyperplane and link-hyperplane reflection positivity on 4D periodic
+`SU(N)` Wilson lattices (K. Osterwalder and E. Seiler, *Gauge field theories on the lattice*, Ann.
+Phys. **110** (1978), 440–471, Section III; E. Seiler, *Gauge Theories as a Problem of Constructive
+Quantum Field Theory and Statistical Mechanics*, Lecture Notes in Physics **159**, Springer, 1982,
+Part I, Section 2):
 
 1. **Abstract Periodic Dihedral Chessboard Theorem on `ZMod (2 * M)` (`abs_chessboard_zmod_two_mul_pow_le`)**:
    - For every `M ≥ 1` (arbitrary even circumference `2 * M`, not restricted to powers of `2`), any
      involution `conj : α → α`, and any real functional `Z : (ZMod (2 * M) → α) → ℝ` invariant under
-     unit cyclic shift `t ↦ t + 1` and satisfying reflection positivity and Cauchy–Schwarz across
+     unit cyclic shift `t ↦ t + 1` and satisfying reflection nonnegativity and Cauchy–Schwarz across
      `{0, …, M - 1} | {M, …, 2 * M - 1}` (`(Z w)^2 ≤ Z (reflectPosWord conj w) * Z (reflectNegWord conj w)`),
-     every configuration `w : ZMod (2 * M) → α` satisfies
-     `|Z w| ^ (2 * M) ≤ ∏ t : ZMod (2 * M), Z (homAltWord conj (w t))`.
+     every configuration `w : ZMod (2 * M) → α` satisfies the real-valued periodic chessboard bound
+     `|Z w| ^ (2 * M) ≤ ∏ t : ZMod (2 * M), Z (homAltWord conj (w t))` (without asserting the
+     additional multilinear seminorm conclusion of Fröhlich–Israel–Lieb–Simon Theorem 4.1).
 2. **Site-Hyperplane Temporal-Slab Chessboard Inequality (`abs_wilsonExpectation_slabChessboard_pow_le`)**:
    - On any 4D periodic `SU(N)` Wilson torus with `L 0 = 2 * M` (`1 ≤ M`) and any real coupling
      `β ∈ ℝ`, continuous observables `f_0, …, f_{2M-1}` supported on temporal slab `0`
@@ -72,14 +76,35 @@ def homAltWord {α : Type*} {M : ℕ} [NeZero M] (conj : α → α)
     (a : α) (t : ZMod (2 * M)) : α :=
   if t.val % 2 = 0 then a else conj a
 
-private instance instNeZeroTwoMul (M : ℕ) [NeZero M] : NeZero (2 * M) :=
-  ⟨by have := NeZero.pos M; omega⟩
-
 private theorem zmod_two_mul_neg_sub_one_lt_iff {M : ℕ} [NeZero M] (t : ZMod (2 * M)) :
     (-t - 1).val < M ↔ ¬(t.val < M) := by
   have hlt : t.val < 2 * M := ZMod.val_lt t
   rw [zmod_val_neg_sub_one]
   omega
+
+private theorem prod_filter_lt_neg_sub_one {M : ℕ} [NeZero M] (φ : ZMod (2 * M) → ℝ) :
+    (∏ s ∈ Finset.univ.filter (fun s : ZMod (2 * M) => s.val < M), φ (-s - 1)) =
+      ∏ t ∈ Finset.univ.filter (fun t : ZMod (2 * M) => ¬(t.val < M)), φ t := by
+  refine Finset.prod_bij (fun s _ => -s - 1) ?_ ?_ ?_ ?_
+  · intro s hs
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
+    intro hlt
+    exact ((zmod_two_mul_neg_sub_one_lt_iff s).mp hlt) hs
+  · intro s₁ _ s₂ _ heq
+    calc
+      s₁ = -(-s₁ - 1) - 1 := by ring
+      _ = -(-s₂ - 1) - 1 := by rw [heq]
+      _ = s₂ := by ring
+  · intro t ht
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ht ⊢
+    exact ⟨-t - 1, (zmod_two_mul_neg_sub_one_lt_iff t).mpr ht, by ring⟩
+  · intros; rfl
+
+private theorem prod_filter_not_lt_neg_sub_one {M : ℕ} [NeZero M] (φ : ZMod (2 * M) → ℝ) :
+    (∏ t ∈ Finset.univ.filter (fun t : ZMod (2 * M) => ¬(t.val < M)), φ (-t - 1)) =
+      ∏ s ∈ Finset.univ.filter (fun s : ZMod (2 * M) => s.val < M), φ s := by
+  simpa only [show ∀ s : ZMod (2 * M), -(-s - 1) - 1 = s by intro s; ring] using
+    (prod_filter_lt_neg_sub_one (M := M) (fun s => φ (-s - 1))).symm
 
 private theorem zmod_two_mul_shift_invariant {α : Type*} {M : ℕ} [NeZero M]
     {Z : (ZMod (2 * M) → α) → ℝ}
@@ -172,41 +197,6 @@ private theorem prod_denom_reflect {α : Type*} {M : ℕ} [NeZero M]
   have hsplit : ∀ f : ZMod (2 * M) → ℝ,
       (∏ t : ZMod (2 * M), f t) = (∏ t ∈ P, f t) * (∏ t ∈ Q, f t) := fun f =>
     (Finset.prod_filter_mul_prod_filter_not Finset.univ (fun t : ZMod (2 * M) => t.val < M) f).symm
-  have hbijP_Q : ∀ f : ZMod (2 * M) → ℝ,
-      (∏ t ∈ Q, f (-t - 1)) = ∏ s ∈ P, f s := by
-    intro f
-    refine Finset.prod_bij (fun t _ => -t - 1) ?_ ?_ ?_ ?_
-    · intro t ht
-      simp only [Q, P, Finset.mem_filter, Finset.mem_univ, true_and] at ht ⊢
-      exact (zmod_two_mul_neg_sub_one_lt_iff t).mpr ht
-    · intro t₁ _ t₂ _ heq
-      calc
-        t₁ = -(-t₁ - 1) - 1 := by ring
-        _ = -(-t₂ - 1) - 1 := by rw [heq]
-        _ = t₂ := by ring
-    · intro s hs
-      simp only [P, Q, Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
-      refine ⟨-s - 1, ?_, by ring⟩
-      intro hlt
-      exact ((zmod_two_mul_neg_sub_one_lt_iff s).mp hlt) hs
-    · intros; rfl
-  have hbijQ_P : ∀ f : ZMod (2 * M) → ℝ,
-      (∏ t ∈ P, f (-t - 1)) = ∏ s ∈ Q, f s := by
-    intro f
-    refine Finset.prod_bij (fun t _ => -t - 1) ?_ ?_ ?_ ?_
-    · intro t ht
-      simp only [P, Q, Finset.mem_filter, Finset.mem_univ, true_and] at ht ⊢
-      intro hlt
-      exact ((zmod_two_mul_neg_sub_one_lt_iff t).mp hlt) ht
-    · intro t₁ _ t₂ _ heq
-      calc
-        t₁ = -(-t₁ - 1) - 1 := by ring
-        _ = -(-t₂ - 1) - 1 := by rw [heq]
-        _ = t₂ := by ring
-    · intro s hs
-      simp only [Q, P, Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
-      exact ⟨-s - 1, (zmod_two_mul_neg_sub_one_lt_iff s).mpr hs, by ring⟩
-    · intros; rfl
   have hPos : (∏ t : ZMod (2 * M), d (reflectPosWord conj u t)) = (∏ t ∈ P, d (u t)) ^ 2 := by
     rw [hsplit]
     have h1 : (∏ t ∈ P, d (reflectPosWord conj u t)) = ∏ t ∈ P, d (u t) := by
@@ -218,7 +208,7 @@ private theorem prod_denom_reflect {α : Type*} {M : ℕ} [NeZero M]
         refine Finset.prod_congr rfl fun t ht => ?_
         simp only [Q, Finset.mem_filter, Finset.mem_univ, true_and] at ht
         simp [reflectPosWord, ht, hd_conj]
-      rw [hq, hbijP_Q (fun x => d (u x))]
+      rw [hq, prod_filter_not_lt_neg_sub_one (fun x => d (u x))]
     rw [h1, h2, sq]
   have hNeg : (∏ t : ZMod (2 * M), d (reflectNegWord conj u t)) = (∏ t ∈ Q, d (u t)) ^ 2 := by
     rw [hsplit]
@@ -227,7 +217,7 @@ private theorem prod_denom_reflect {α : Type*} {M : ℕ} [NeZero M]
         refine Finset.prod_congr rfl fun t ht => ?_
         simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at ht
         simp [reflectNegWord, ht, hd_conj]
-      rw [hp, hbijQ_P (fun x => d (u x))]
+      rw [hp, prod_filter_lt_neg_sub_one (fun x => d (u x))]
     have h2 : (∏ t ∈ Q, d (reflectNegWord conj u t)) = ∏ t ∈ Q, d (u t) := by
       refine Finset.prod_congr rfl fun t ht => ?_
       simp only [Q, Finset.mem_filter, Finset.mem_univ, true_and] at ht
@@ -453,14 +443,17 @@ private theorem chessboard_fintype_pow_le {α : Type*} [Fintype α] [Nonempty α
   exact ge_of_tendsto' htend fun n => heps _ (by positivity)
 
 /-- **Abstract Periodic Dihedral Chessboard Theorem on `ZMod (2 * M)`**
-(Fröhlich–Lieb, *Commun. Math. Phys.* **60** (1978), Theorem A.1; Fröhlich–Israel–Lieb–Simon,
-*Commun. Math. Phys.* **62** (1978), Theorem 2.2):
+(Fröhlich–Lieb, *Commun. Math. Phys.* **60** (1978), Section II.B, Theorem 2.2(1);
+Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), Section 4, Theorem 4.1, Eq. (4.3);
+Biskup, *Lecture Notes in Mathematics* **1988** (2009) / `arXiv:math-ph/0610025`, Section 5.2,
+Theorem 5.8):
 For every `M ≥ 1` (arbitrary even circumference `2 * M`), any involution `conj : α → α`, and any
 real functional `Z : (ZMod (2 * M) → α) → ℝ` invariant under unit cyclic shift `t ↦ t + 1` and
-satisfying reflection positivity `0 ≤ Z (reflectPosWord conj w)` and reflection Cauchy–Schwarz
+satisfying reflection nonnegativity `0 ≤ Z (reflectPosWord conj w)` and reflection Cauchy–Schwarz
 `(Z w)^2 ≤ Z (reflectPosWord conj w) * Z (reflectNegWord conj w)`, every word
-`w : ZMod (2 * M) → α` satisfies
-`|Z w| ^ (2 * M) ≤ ∏ t : ZMod (2 * M), Z (homAltWord conj (w t))`. -/
+`w : ZMod (2 * M) → α` satisfies the real-valued periodic chessboard inequality
+`|Z w| ^ (2 * M) ≤ ∏ t : ZMod (2 * M), Z (homAltWord conj (w t))` (without the additional
+multilinear seminorm assertion of Fröhlich–Israel–Lieb–Simon Theorem 4.1). -/
 theorem abs_chessboard_zmod_two_mul_pow_le {α : Type*} {M : ℕ} [NeZero M]
     (conj : α → α) (hconj : ∀ a, conj (conj a) = a)
     (Z : (ZMod (2 * M) → α) → ℝ)
@@ -504,17 +497,6 @@ theorem abs_chessboard_zmod_two_mul_pow_le {α : Type*} {M : ℕ} [NeZero M]
   simpa only [Zs, u₀, decode, Bool.false_eq_true, ↓reduceIte, hZs_hom] using hres
 
 /-! ## Section 2: Site-Hyperplane Temporal-Slab Chessboard Inequality on `Lattice4DWilson` -/
-
-private def zmodCongrAddEquiv {n m : ℕ} (h : n = m) : ZMod n ≃+ ZMod m :=
-  h ▸ AddEquiv.refl (ZMod n)
-
-private theorem zmodCongrAddEquiv_val {n m : ℕ} (h : n = m) (t : ZMod n) :
-    (zmodCongrAddEquiv h t).val = t.val := by
-  subst h; rfl
-
-private theorem zmodCongrAddEquiv_one {n m : ℕ} (h : n = m) :
-    zmodCongrAddEquiv h 1 = 1 := by
-  subst h; rfl
 
 private theorem wilsonExpectationC_ofReal {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) (H : GaugeConfig N L → ℝ) :
@@ -601,21 +583,21 @@ private theorem slabReflectObs_supp {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZer
 private theorem slabReflectObs_timeShift_siteReflect {N : ℕ} {L : Fin 4 → ℕ}
     {M : ℕ} (heven : L 0 = 2 * M)
     (f : GaugeConfig N L → ℝ) (s : ZMod (2 * M)) (U : GaugeConfig N L) :
-    slabReflectObs f (timeShiftConfig (zmodCongrAddEquiv heven.symm s) (siteReflectConfig U)) =
-      f (timeShiftConfig (zmodCongrAddEquiv heven.symm (-s - 1)) U) := by
-  let ecfg := zmodCongrAddEquiv heven.symm
+    slabReflectObs f (timeShiftConfig (ZMod.ringEquivCongr heven.symm s) (siteReflectConfig U)) =
+      f (timeShiftConfig (ZMod.ringEquivCongr heven.symm (-s - 1)) U) := by
+  let ecfg := ZMod.ringEquivCongr heven.symm
   unfold slabReflectObs
   rw [siteReflectConfig_timeShiftConfig, siteReflectConfig_involutive, timeShiftConfig_add]
   have hidx : -ecfg s + (-1 : ZMod (L 0)) = ecfg (-s - 1) := by
-    rw [show -s - 1 = -s + (-1) by ring, map_add, map_neg, map_neg, zmodCongrAddEquiv_one]
+    rw [show -s - 1 = -s + (-1) by ring, map_add, map_neg, map_neg, map_one]
   rw [hidx]
 
 private theorem isClosedPosHalfLink_timeShift_of_slabZero
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} [NeZero M] (heven : L 0 = 2 * M)
     {s : ZMod (2 * M)} (hs : s.val < M) {e : Link4D L} (he : IsTemporalSlabZeroLink e) :
-    IsClosedPosHalfLink M (timeShiftSite (zmodCongrAddEquiv heven.symm s) e.1, e.2) := by
-  let τ := zmodCongrAddEquiv heven.symm s
-  have hτ_val : τ.val = s.val := zmodCongrAddEquiv_val heven.symm s
+    IsClosedPosHalfLink M (timeShiftSite (ZMod.ringEquivCongr heven.symm s) e.1, e.2) := by
+  let τ := ZMod.ringEquivCongr heven.symm s
+  have hτ_val : τ.val = s.val := ZMod.ringEquivCongr_val heven.symm s
   rcases e with ⟨x, μ⟩
   by_cases hμ : μ = 0
   · subst hμ
@@ -640,8 +622,8 @@ private theorem isClosedPosHalfLink_timeShift_of_slabZero
       omega
 
 /-- **Site-Hyperplane Periodic Temporal-Slab Chessboard Inequality on `Lattice4DWilson`**
-(Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), Theorem 2.2; Osterwalder–Seiler,
-*Ann. Phys.* **110** (1978), §III):
+(Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), Section 4, Theorem 4.1, Eq. (4.3);
+Osterwalder–Seiler, *Ann. Phys.* **110** (1978), §III):
 On any 4D periodic `SU(N)` torus `L` with `L 0 = 2 * M` (`1 ≤ M`) and any real coupling `β ∈ ℝ`,
 every family of continuous temporal-slab-`0` observables `f : ZMod (L 0) → GaugeConfig N L → ℝ`
 satisfies
@@ -660,7 +642,7 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
         wilsonExpectation N L β
           (fun U => ∏ s : ZMod (L 0),
             (if s.val % 2 = 0 then f t else slabReflectObs (f t)) (timeShiftConfig s U)) := by
-  let ecfg := zmodCongrAddEquiv heven.symm
+  let ecfg := ZMod.ringEquivCongr heven.symm
   let SlabSub := { g : GaugeConfig N L → ℝ //
     Continuous g ∧ ∀ U₁ U₂ : GaugeConfig N L,
       (∀ e : Link4D L, IsTemporalSlabZeroLink e → U₁ e = U₂ e) → g U₁ = g U₂ }
@@ -686,23 +668,6 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
     rcases e with ⟨x, μ⟩
     rw [timeShiftConfig_apply, timeShiftConfig_apply]
     exact hEq _ (isClosedPosHalfLink_timeShift_of_slabZero heven hs he)
-  have hbijP_Q : ∀ g : ZMod (2 * M) → ℝ,
-      (∏ s ∈ P, g (-s - 1)) = ∏ t ∈ Q, g t := by
-    intro g
-    refine Finset.prod_bij (fun s _ => -s - 1) ?_ ?_ ?_ ?_
-    · intro s hs
-      simp only [P, Q, Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
-      intro hlt
-      exact ((zmod_two_mul_neg_sub_one_lt_iff s).mp hlt) hs
-    · intro s₁ _ s₂ _ heq
-      calc
-        s₁ = -(-s₁ - 1) - 1 := by ring
-        _ = -(-s₂ - 1) - 1 := by rw [heq]
-        _ = s₂ := by ring
-    · intro t ht
-      simp only [Q, P, Finset.mem_filter, Finset.mem_univ, true_and] at ht ⊢
-      exact ⟨-t - 1, (zmod_two_mul_neg_sub_one_lt_iff t).mpr ht, by ring⟩
-    · intros; rfl
   have hfactor : ∀ (u : ZMod (2 * M) → SlabSub) (U : GaugeConfig N L),
       (∏ t : ZMod (2 * M), (u t).1 (timeShiftConfig (ecfg t) U)) =
         posProd (fun s => conjS (u (-s - 1))) (siteReflectConfig U) * posProd u U := by
@@ -712,11 +677,34 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
       (fun t => (u t).1 (timeShiftConfig (ecfg t) U))]
     have hQ : (∏ t ∈ Q, (u t).1 (timeShiftConfig (ecfg t) U)) =
         posProd (fun s => conjS (u (-s - 1))) (siteReflectConfig U) := by
-      rw [← hbijP_Q (fun t => (u t).1 (timeShiftConfig (ecfg t) U))]
+      rw [← prod_filter_lt_neg_sub_one (fun t => (u t).1 (timeShiftConfig (ecfg t) U))]
       refine Finset.prod_congr rfl fun s _ => ?_
       exact (slabReflectObs_timeShift_siteReflect heven (u (-s - 1)).1 s U).symm
     dsimp only [posProd, P, Q] at hQ ⊢
     rw [hQ, mul_comm]
+  have hPos_prod : ∀ u : ZMod (2 * M) → SlabSub,
+      (fun U : GaugeConfig N L =>
+        ∏ t : ZMod (2 * M), (reflectPosWord conjS u t).1 (timeShiftConfig (ecfg t) U)) =
+        fun U => posProd u (siteReflectConfig U) * posProd u U := by
+    intro u
+    funext U
+    rw [hfactor (reflectPosWord conjS u) U]
+    have hL : posProd (fun s => conjS (reflectPosWord conjS u (-s - 1))) (siteReflectConfig U) =
+        posProd u (siteReflectConfig U) := by
+      refine Finset.prod_congr rfl fun s hs => ?_
+      simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hs
+      have hge : ¬((-s - 1).val < M) := fun hlt =>
+        ((zmod_two_mul_neg_sub_one_lt_iff s).mp hlt) hs
+      have h1 : reflectPosWord conjS u (-s - 1) = conjS (u s) := by
+        unfold reflectPosWord
+        simp only [hge, ↓reduceIte, show -(-s - 1) - 1 = s by ring]
+      dsimp only
+      rw [h1, hconjS]
+    have hR : posProd (reflectPosWord conjS u) U = posProd u U := by
+      refine Finset.prod_congr rfl fun s hs => ?_
+      simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hs
+      simp [reflectPosWord, hs]
+    rw [hL, hR]
   have hrot : ∀ u : ZMod (2 * M) → SlabSub, Z (fun t => u (t + 1)) = Z u := by
     intro u
     dsimp only [Z]
@@ -738,31 +726,10 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
     have hF_supp : ∀ U₁ U₂, (∀ e, IsClosedPosHalfLink M e → U₁ e = U₂ e) → F U₁ = F U₂ :=
       fun U₁ U₂ hEq => congrArg Complex.ofReal (hpos_supp u U₁ U₂ hEq)
     have hposC := (wilsonExpectationC_siteReflect_pos heven β hF_cont hF_supp).2
-    have hEq_prod : (fun U : GaugeConfig N L =>
-        ∏ t : ZMod (2 * M), (reflectPosWord conjS u t).1 (timeShiftConfig (ecfg t) U)) =
-        fun U => posProd u (siteReflectConfig U) * posProd u U := by
-      funext U
-      rw [hfactor (reflectPosWord conjS u) U]
-      have hL : posProd (fun s => conjS (reflectPosWord conjS u (-s - 1))) (siteReflectConfig U) =
-          posProd u (siteReflectConfig U) := by
-        refine Finset.prod_congr rfl fun s hs => ?_
-        simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hs
-        have hge : ¬((-s - 1).val < M) := fun hlt =>
-          ((zmod_two_mul_neg_sub_one_lt_iff s).mp hlt) hs
-        have h1 : reflectPosWord conjS u (-s - 1) = conjS (u s) := by
-          unfold reflectPosWord
-          simp only [hge, ↓reduceIte, show -(-s - 1) - 1 = s by ring]
-        dsimp only
-        rw [h1, hconjS]
-      have hR : posProd (reflectPosWord conjS u) U = posProd u U := by
-        refine Finset.prod_congr rfl fun s hs => ?_
-        simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hs
-        simp [reflectPosWord, hs]
-      rw [hL, hR]
     have hC_eq : wilsonExpectationC N L β (fun U => star (F (siteReflectConfig U)) * F U) =
         (Z (reflectPosWord conjS u) : ℂ) := by
       dsimp only [Z, F]
-      rw [hEq_prod, ← wilsonExpectationC_ofReal]
+      rw [hPos_prod u, ← wilsonExpectationC_ofReal]
       congr 1; funext U
       simp [Complex.conj_ofReal]
     rw [hC_eq, Complex.ofReal_re] at hposC
@@ -791,28 +758,7 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
     have hGG : wilsonExpectationC N L β (fun U => star (G () (siteReflectConfig U)) * G () U) =
         (Z (reflectPosWord conjS u) : ℂ) := by
       dsimp only [Z, G]
-      have hEq_prod : (fun U : GaugeConfig N L =>
-          ∏ t : ZMod (2 * M), (reflectPosWord conjS u t).1 (timeShiftConfig (ecfg t) U)) =
-          fun U => posProd u (siteReflectConfig U) * posProd u U := by
-        funext U
-        rw [hfactor (reflectPosWord conjS u) U]
-        have hL : posProd (fun s => conjS (reflectPosWord conjS u (-s - 1)))
-            (siteReflectConfig U) = posProd u (siteReflectConfig U) := by
-          refine Finset.prod_congr rfl fun s hs => ?_
-          simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hs
-          have hge : ¬((-s - 1).val < M) := fun hlt =>
-            ((zmod_two_mul_neg_sub_one_lt_iff s).mp hlt) hs
-          have h1 : reflectPosWord conjS u (-s - 1) = conjS (u s) := by
-            unfold reflectPosWord
-            simp only [hge, ↓reduceIte, show -(-s - 1) - 1 = s by ring]
-          dsimp only
-          rw [h1, hconjS]
-        have hR : posProd (reflectPosWord conjS u) U = posProd u U := by
-          refine Finset.prod_congr rfl fun s hs => ?_
-          simp only [P, Finset.mem_filter, Finset.mem_univ, true_and] at hs
-          simp [reflectPosWord, hs]
-        rw [hL, hR]
-      rw [hEq_prod, ← wilsonExpectationC_ofReal]
+      rw [hPos_prod u, ← wilsonExpectationC_ofReal]
       congr 1; funext U
       simp [Complex.conj_ofReal]
     have hFF : wilsonExpectationC N L β (fun U => star (F () (siteReflectConfig U)) * F () U) =
@@ -856,7 +802,7 @@ theorem abs_wilsonExpectation_slabChessboard_pow_le
             (timeShiftConfig σ U) := by
     intro t U
     refine Fintype.prod_equiv ecfg.toEquiv _ _ fun s => ?_
-    have hv : (ecfg.toEquiv s).val = s.val := zmodCongrAddEquiv_val heven.symm s
+    have hv : (ecfg.toEquiv s).val = s.val := ZMod.ringEquivCongr_val heven.symm s
     unfold homAltWord
     rw [hv]
     split_ifs <;> rfl
@@ -1049,8 +995,8 @@ def IsSpatialSliceZeroLink {L : Fin 4 → ℕ} (e : Link4D L) : Prop :=
   e.2 ≠ 0 ∧ e.1 0 = 0
 
 /-- **Link-Hyperplane Periodic Spatial-Slice Chessboard Inequality on `Lattice4DWilson`**
-(Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), Theorem 2.2; Osterwalder–Seiler,
-*Ann. Phys.* **110** (1978), §III):
+(Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), Section 4, Theorem 4.1, Eq. (4.3);
+Osterwalder–Seiler, *Ann. Phys.* **110** (1978), §III):
 On any 4D periodic `SU(N)` torus `L` with `L 0 = 2 * M` (`2 ≤ M`) and ferromagnetic coupling
 `0 ≤ β`, every family of continuous gauge-invariant spatial-slice-`0` observables
 `g : ZMod (L 0) → GaugeConfig N L → ℝ` satisfies the homogeneous chessboard inequality
@@ -1071,7 +1017,7 @@ theorem abs_wilsonExpectation_spatialSliceChessboard_pow_le
         wilsonExpectation N L β
           (fun U => ∏ s : ZMod (L 0), g t (timeShiftConfig s U)) := by
   have : NeZero M := ⟨by omega⟩
-  let ecfg := zmodCongrAddEquiv heven.symm
+  let ecfg := ZMod.ringEquivCongr heven.symm
   let SliceSub := { h : GaugeConfig N L → ℝ //
     Continuous h ∧
     (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), h (gaugeTransform γ U) = h U) ∧
@@ -1103,7 +1049,7 @@ theorem abs_wilsonExpectation_spatialSliceChessboard_pow_le
     rw [timeShiftConfig_apply, timeShiftConfig_apply]
     refine hEq _ ?_
     simp only [IsLinkPosHalf, hμ, ↓reduceIte, timeShiftSite, Function.update_self, hx0, zero_add]
-    have hval1 : (ecfg (s + 1)).val = (s + 1).val := zmodCongrAddEquiv_val heven.symm (s + 1)
+    have hval1 : (ecfg (s + 1)).val = (s + 1).val := ZMod.ringEquivCongr_val heven.symm (s + 1)
     have hcast : s + 1 = (((s.val + 1 : ℕ) : ZMod (2 * M))) := by simp
     have hval2 : (s + 1).val = s.val + 1 := by
       rw [hcast, ZMod.val_natCast_of_lt (by omega)]
@@ -1125,26 +1071,9 @@ theorem abs_wilsonExpectation_spatialSliceChessboard_pow_le
     by_cases hν : ν = 0
     · subst hν
       simp only [linkReflectSite, timeShiftSite, siteReflect, Function.update_self, hx0]
-      rw [show -s - 1 + 1 = -s by ring, map_add, map_neg, zmodCongrAddEquiv_one]
+      rw [show -s - 1 + 1 = -s by ring, map_add, map_neg, map_one]
       ring
     · simp [linkReflectSite, timeShiftSite, siteReflect, Function.update_of_ne hν]
-  have hbijP_Q : ∀ φ : ZMod (2 * M) → ℝ,
-      (∏ s ∈ P, φ (-s - 1)) = ∏ t ∈ Q, φ t := by
-    intro φ
-    refine Finset.prod_bij (fun s _ => -s - 1) ?_ ?_ ?_ ?_
-    · intro s hs
-      simp only [P, Q, Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
-      intro hlt
-      exact ((zmod_two_mul_neg_sub_one_lt_iff s).mp hlt) hs
-    · intro s₁ _ s₂ _ heq
-      calc
-        s₁ = -(-s₁ - 1) - 1 := by ring
-        _ = -(-s₂ - 1) - 1 := by rw [heq]
-        _ = s₂ := by ring
-    · intro t ht
-      simp only [Q, P, Finset.mem_filter, Finset.mem_univ, true_and] at ht ⊢
-      exact ⟨-t - 1, (zmod_two_mul_neg_sub_one_lt_iff t).mpr ht, by ring⟩
-    · intros; rfl
   have hfactor : ∀ (u : ZMod (2 * M) → SliceSub) (U : GaugeConfig N L),
       (∏ t : ZMod (2 * M), (u t).1 (timeShiftConfig (ecfg (t + 1)) U)) =
         posProd (fun s => u (-s - 1)) (linkReflectConfig U) * posProd u U := by
@@ -1154,7 +1083,7 @@ theorem abs_wilsonExpectation_spatialSliceChessboard_pow_le
       (fun t => (u t).1 (timeShiftConfig (ecfg (t + 1)) U))]
     have hQ : (∏ t ∈ Q, (u t).1 (timeShiftConfig (ecfg (t + 1)) U)) =
         posProd (fun s => u (-s - 1)) (linkReflectConfig U) := by
-      rw [← hbijP_Q (fun t => (u t).1 (timeShiftConfig (ecfg (t + 1)) U))]
+      rw [← prod_filter_lt_neg_sub_one (fun t => (u t).1 (timeShiftConfig (ecfg (t + 1)) U))]
       refine Finset.prod_congr rfl fun s _ => ?_
       exact (hlink_shift (u (-s - 1)) s U).symm
     dsimp only [posProd, P, Q] at hQ ⊢
@@ -1422,7 +1351,7 @@ private theorem mul_sum_temporalSlabDefect_le_wilsonAction
     (fun p _ _ => plaquetteDefect_nonneg hN U p)
 
 /-- **Multi-Slab Peierls Large-Field Exponential Moment Bound via Chessboard Reflection**
-(Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), Section 2; J. Glimm and A. Jaffe,
+(Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), Section 4; J. Glimm and A. Jaffe,
 *Quantum Physics: A Functional Integral Point of View*, 2nd ed., Springer, 1987, Section 10.6):
 For `1 ≤ N`, `0 ≤ β`, `L 0 = 2 * M` (`1 ≤ M`), and any subset `S : Finset (ZMod (L 0))` of temporal
 slabs,
@@ -1518,27 +1447,12 @@ theorem wilsonExpectation_prod_exp_temporalSlabDefect_pow_le
     simp only [Finset.prod_const_one, ← integral_wilsonMeasure, integral_const,
       Measure.real, measure_univ, ENNReal.toReal_one, one_smul]
   refine hcb.trans ?_
-  have hprod_mono : ∀ (A : Finset (ZMod (L 0))) (φ ψ : ZMod (L 0) → ℝ),
-      (∀ t ∈ A, 0 ≤ φ t) → (∀ t ∈ A, φ t ≤ ψ t) → (∏ t ∈ A, φ t) ≤ ∏ t ∈ A, ψ t := by
-    intro A φ ψ h0 hle
-    induction A using Finset.cons_induction with
-    | empty => simp
-    | cons a s ha ih =>
-        rw [Finset.prod_cons, Finset.prod_cons]
-        have hψa : 0 ≤ ψ a := (h0 a (Finset.mem_cons_self a s)).trans
-          (hle a (Finset.mem_cons_self a s))
-        have hφs : 0 ≤ ∏ t ∈ s, φ t :=
-          Finset.prod_nonneg fun t ht => h0 t (Finset.mem_cons_of_mem ht)
-        exact mul_le_mul (hle a (Finset.mem_cons_self a s))
-          (ih (fun t ht => h0 t (Finset.mem_cons_of_mem ht))
-            (fun t ht => hle t (Finset.mem_cons_of_mem ht)))
-          hφs hψa
   have hRHS : (∏ t : ZMod (L 0),
       wilsonExpectation N L β
         (fun U => ∏ s : ZMod (L 0), f t (timeShiftConfig s U))) ≤
       ∏ t : ZMod (L 0),
         (if t ∈ S then (partitionFunction N L β)⁻¹ else 1) := by
-    refine hprod_mono Finset.univ _ _ ?_ ?_
+    refine Finset.prod_le_prod₀ ?_ ?_
     · intro t _
       rw [← integral_wilsonMeasure]
       refine integral_nonneg fun U => Finset.prod_nonneg fun s _ => ?_

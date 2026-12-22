@@ -161,19 +161,22 @@ UV-stability bounds.
 
 ## Periodic chessboard inequalities and multi-slab large-field bounds
 
-[`WilsonChessboard.lean`](WilsonChessboard.lean) proves the periodic dihedral
-reflection chessboard inequality on `ZMod (2 * M)` for arbitrary `1 ≤ M`
-(Fröhlich–Lieb, Appendix A, Theorem A.1; Fröhlich–Israel–Lieb–Simon, Section 2,
-Theorem 2.2) without restricting the circumference `2 * M` to powers of two, and
-instantiates it with both reflection-positivity planes on the periodic
-four-dimensional Wilson lattice. Across site hyperplanes (`1 ≤ M`, arbitrary real
-`β`), continuous temporal-slab observables satisfy the `2 * M`-power chessboard
-bound against their alternating slab-reflected tilings, reducing to homogeneous
-slab tilings for slab-reflection-symmetric observables. Across link hyperplanes
-(`2 ≤ M`, `0 ≤ β`), continuous gauge-invariant spatial-slice observables satisfy
-the homogeneous `2 * M`-power chessboard bound directly. Applying the symmetric
-temporal-slab chessboard bound to `exp (β * temporalSlabDefect t U)` for `1 ≤ N`
-and `0 ≤ β` gives multi-slab Peierls exponential-moment and `wilsonMeasure`
-large-field tail bounds in terms of `(partitionFunction N L β)⁻¹` and
-`exp (-β * δ)`. These are finite-volume periodic correlation and large-field
-inequalities rather than continuum or infinite-volume cluster bounds.
+[`WilsonChessboard.lean`](WilsonChessboard.lean) proves the real-valued periodic
+dihedral reflection chessboard inequality on `ZMod (2 * M)` for arbitrary `1 ≤ M`
+(Fröhlich–Lieb, Section II.B, Theorem 2.2(1); Fröhlich–Israel–Lieb–Simon,
+Section 4, Theorem 4.1, Eq. (4.3); Biskup, Section 5.2, Theorem 5.8) without
+restricting the circumference `2 * M` to powers of two or asserting the
+additional multilinear seminorm statement of Fröhlich–Israel–Lieb–Simon
+Theorem 4.1, and instantiates it with both reflection-positivity planes on the
+periodic four-dimensional Wilson lattice. Across site hyperplanes (`1 ≤ M`,
+arbitrary real `β`), continuous temporal-slab observables satisfy the
+`2 * M`-power chessboard bound against their alternating slab-reflected tilings,
+reducing to homogeneous slab tilings for slab-reflection-symmetric observables.
+Across link hyperplanes (`2 ≤ M`, `0 ≤ β`), continuous gauge-invariant
+spatial-slice observables satisfy the homogeneous `2 * M`-power chessboard bound
+directly. Applying the symmetric temporal-slab chessboard bound to
+`exp (β * temporalSlabDefect t U)` for `1 ≤ N` and `0 ≤ β` gives multi-slab
+Peierls exponential-moment and `wilsonMeasure` large-field tail bounds in terms
+of `(partitionFunction N L β)⁻¹` and `exp (-β * δ)`. These are finite-volume
+periodic correlation and large-field inequalities rather than continuum or
+infinite-volume cluster bounds.
