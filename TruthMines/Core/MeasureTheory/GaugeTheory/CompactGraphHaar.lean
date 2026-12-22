@@ -12,6 +12,8 @@ public import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 
 The configuration type is the product of the original link groups, and
 vertex gauge transformations multiply oriented source and target ends.
+The Wilson source-first convention is the edgewise inverse of the
+target-first convention of Baez (arXiv:gr-qc/9411007, Section 2).
 The vertex Haar average on continuous functions is the true orthogonal
 projection to the Gauss-fixed subspace of the original Haar-L² space.
 -/
@@ -33,6 +35,8 @@ section GaugeAverage
 variable [Fintype E] [Fintype V] [SecondCountableTopology G]
   [MeasurableSpace G] [BorelSpace G]
 
+/-- The Wilson convention: the source acts on the left and the target
+acts inversely on the right. See `edgeAction_inv_swap` for Baez's convention. -/
 def edgeAction (s t : E → V) (g : V → G) (u : E → G) : E → G :=
   fun e => g (s e) * u e * (g (t e))⁻¹
 
@@ -53,6 +57,18 @@ theorem edgeAction_mul (s t : E → V) (g h : V → G) (u : E → G) :
   simp only [edgeAction, Pi.mul_apply, mul_inv_rev]
   group
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+  [Fintype E] [Fintype V] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] in
+/-- Edgewise inversion identifies Baez's target-first configuration action
+with the Wilson source-first action, including on loops. -/
+theorem edgeAction_inv_swap (s t : E → V) (g : V → G) (u : E → G) :
+    (fun e => (edgeAction t s g u e)⁻¹) = edgeAction s t g (fun e => (u e)⁻¹) := by
+  funext e
+  simp only [edgeAction, mul_inv_rev, inv_inv, mul_assoc]
+
+/-- Direct pullback on functions reverses composition of the configuration
+actions. It has the same common fixed space and Haar average as inverse
+pullback. -/
 def edgePullContinuous (s t : E → V) (g : V → G) :
     C(E → G, ℂ) → C(E → G, ℂ) :=
   fun f => f.comp ⟨edgeAction s t g, (continuous_edgeAction s t).comp

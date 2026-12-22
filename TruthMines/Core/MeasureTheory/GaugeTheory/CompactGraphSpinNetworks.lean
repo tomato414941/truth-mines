@@ -5,6 +5,8 @@ public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Topology.ContinuousMap.StoneWeierstrass
 public import Mathlib.MeasureTheory.Integral.Pi
 
+import Mathlib.Topology.Metrizable.Urysohn
+
 /-!
 # Tensor-word spin networks on a finite oriented graph
 
@@ -79,7 +81,7 @@ local notation "LinkHaar" => Measure.pi (fun _ : E => μ)
 
 /-- Vertex-averaged matrix-coordinate polynomials are dense in the true
 Gauss-invariant Hilbert space on the finite oriented graph. -/
-theorem dense_vertexAveragedCoeffPolynomials [Measure.WeaklyRegular (Measure.pi fun _ : E => μ)] (s t : E → V)
+theorem dense_vertexAveragedCoeffPolynomials (s t : E → V)
     (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ) (hfaithful : Function.Injective ρ) :
     DenseRange (fun p : coefficientPolynomials (E := E) ρ hρ =>
       (⟨graphToL2 μ (vertexAverage μ s t p.1), by
@@ -172,6 +174,24 @@ incoming leg. The inverse makes the incoming action contragredient. -/
   exact (∏ q, if v = s (w q).edge then outgoingLeg ρ w a q g else 1) *
     (∏ q, if v = t (w q).edge then incomingLeg ρ w a q g else 1)
 
+omit [TopologicalSpace G] [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
+  [Fintype E] [Fintype V] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G] in
+/-- Expose the local tensor in ordinary matrix entries. A loop contributes
+in both products using the very same vertex variable `g`; the incoming
+entry is from the inverse (conjugate transpose) matrix. -/
+theorem vertexTensorEntry_apply (s t : E → V) (w : Fin k → CoefficientLetter E I)
+    (a : Fin k → I × I) (v : V) (g : G) :
+    vertexTensorEntry ρ s t w a v g = (by
+      classical
+      exact (∏ q, if v = s (w q).edge then
+          coefficientTwist (w q).antilinear ((ρ g : Matrix I I ℂ) (w q).row (a q).2)
+          else 1) *
+        (∏ q, if v = t (w q).edge then
+          coefficientTwist (w q).antilinear ((ρ g⁻¹ : Matrix I I ℂ) (a q).1 (w q).col)
+          else 1)) := by
+  classical
+  rfl
+
 private theorem product_by_vertex {Q W R : Type*} [Fintype Q] [Fintype W] [DecidableEq W]
     [CommMonoid R] (c : Q → W) (f : Q → W → R) :
     (∏ v, ∏ q, if v = c q then f q v else 1) = ∏ q, f q (c q) := by
@@ -212,7 +232,7 @@ theorem continuous_vertexTensorEntry (hρ : Continuous ρ)
   have hM : Continuous (fun g : G => (ρ g : Matrix I I ℂ)) := continuous_subtype_val.comp hρ
   have hEntry (i j : I) : Continuous (fun g => (ρ g : Matrix I I ℂ) i j) :=
     (continuous_apply j).comp ((continuous_apply i).comp hM)
-  unfold vertexTensorEntry
+  simp only [vertexTensorEntry_apply]
   apply Continuous.mul
   · refine continuous_finsetProd _ fun q _ => ?_
     by_cases h : v = s (w q).edge
@@ -335,7 +355,7 @@ theorem graphSpinNetworkVector_coe (hρ : Continuous ρ) (s t : E → V)
 space. Tensor-word labels suffice for compact matrix groups with a
 faithful defining representation; no classification of irreducibles
 or separate kinematical Hilbert-space model is used. -/
-theorem dense_span_graphSpinNetworks [Measure.WeaklyRegular (Measure.pi fun _ : E => μ)]
+theorem dense_span_graphSpinNetworks
     (hρ : Continuous ρ) (hfaithful : Function.Injective ρ) (s t : E → V) :
     Dense (Submodule.span ℂ {f : graphGaugeFixed μ s t |
       ∃ (n : ℕ) (w : Fin n → CoefficientLetter E I), f = graphSpinNetworkVector μ ρ hρ s t w} :

@@ -39,7 +39,7 @@ theorem injective_sunUnitaryInclusion (N : ℕ) : Function.Injective (sunUnitary
 
 variable {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
 
-/-- The spin networks are dense in the repository's existing physical
+/-- The spin networks have dense linear span in the existing physical
 Wilson space, with the same Haar measure and Gauss projection. -/
 theorem dense_span_WilsonSpinNetworks :
     Dense (Submodule.span ℂ {f : gaugeFixed (S := S) (N := N) |
