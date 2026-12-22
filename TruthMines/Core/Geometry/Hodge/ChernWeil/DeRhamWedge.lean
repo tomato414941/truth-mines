@@ -15,7 +15,8 @@ namespace TruthMines.Core.Geometry.Hodge
 
 open scoped ContDiff Manifold
 open TorusHodgeRiemann (wedgeCovector contDiff_wedgeCovector
-  wedgeCovector_compContinuousLinearMap)
+  wedgeCovector_compContinuousLinearMap wedgeCovector_add_left wedgeCovector_add_right
+  wedgeCovector_smul_left wedgeCovector_smul_right)
 
 noncomputable section
 
@@ -53,6 +54,32 @@ theorem SmoothForm.wedge_field {k l : ℕ} (alpha : SmoothForm E M k) (beta : Sm
     (x : M) :
     (alpha.wedge beta).field x = wedgeCovector (alpha.field x) (beta.field x) :=
   rfl
+
+/-- Wedge with a fixed form on the left is real-linear. -/
+def SmoothForm.wedgeFixedLeft {k l : ℕ} (a : SmoothForm E M k) :
+    SmoothForm E M l →ₗ[ℝ] SmoothForm E M (k + l) where
+  toFun b := a.wedge b
+  map_add' b c := by
+    apply SmoothForm.ext
+    funext x
+    exact wedgeCovector_add_right (a.field x) (b.field x) (c.field x)
+  map_smul' r b := by
+    apply SmoothForm.ext
+    funext x
+    exact wedgeCovector_smul_right r (a.field x) (b.field x)
+
+/-- Wedge with a fixed form on the right is real-linear. -/
+def SmoothForm.wedgeFixedRight {k l : ℕ} (b : SmoothForm E M l) :
+    SmoothForm E M k →ₗ[ℝ] SmoothForm E M (k + l) where
+  toFun a := a.wedge b
+  map_add' a c := by
+    apply SmoothForm.ext
+    funext x
+    exact wedgeCovector_add_left (a.field x) (c.field x) (b.field x)
+  map_smul' r a := by
+    apply SmoothForm.ext
+    funext x
+    exact wedgeCovector_smul_left r (a.field x) (b.field x)
 
 end
 

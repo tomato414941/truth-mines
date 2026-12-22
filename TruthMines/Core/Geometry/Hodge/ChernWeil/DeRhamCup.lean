@@ -23,35 +23,11 @@ noncomputable section
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
   [TopologicalSpace M] [ChartedSpace E M] [FiniteDimensional ℝ E]
 
-private def wedgeFixedLeft {k l : ℕ} (a : SmoothForm E M k) :
-    SmoothForm E M l →ₗ[ℝ] SmoothForm E M (k + l) where
-  toFun b := a.wedge b
-  map_add' b c := by
-    apply SmoothForm.ext
-    funext x
-    exact wedgeCovector_add_right (a.field x) (b.field x) (c.field x)
-  map_smul' r b := by
-    apply SmoothForm.ext
-    funext x
-    exact wedgeCovector_smul_right r (a.field x) (b.field x)
-
-private def wedgeFixedRight {k l : ℕ} (b : SmoothForm E M l) :
-    SmoothForm E M k →ₗ[ℝ] SmoothForm E M (k + l) where
-  toFun a := a.wedge b
-  map_add' a c := by
-    apply SmoothForm.ext
-    funext x
-    exact wedgeCovector_add_left (a.field x) (c.field x) (b.field x)
-  map_smul' r a := by
-    apply SmoothForm.ext
-    funext x
-    exact wedgeCovector_smul_left r (a.field x) (b.field x)
-
 @[simp] private theorem wedge_zero {k l : ℕ} (a : SmoothForm E M k) :
-    a.wedge (0 : SmoothForm E M l) = 0 := (wedgeFixedLeft a).map_zero
+    a.wedge (0 : SmoothForm E M l) = 0 := (SmoothForm.wedgeFixedLeft a).map_zero
 
 @[simp] private theorem zero_wedge {k l : ℕ} (b : SmoothForm E M l) :
-    (0 : SmoothForm E M k).wedge b = 0 := (wedgeFixedRight b).map_zero
+    (0 : SmoothForm E M k).wedge b = 0 := (SmoothForm.wedgeFixedRight b).map_zero
 
 omit [FiniteDimensional ℝ E] in
 private theorem cast_smoothForm_zero {k l : ℕ} (h : k = l) :
@@ -86,14 +62,14 @@ public def closedWedge {k l : ℕ} (a : ↥(closedForms (E := E) (M := M) k))
 private theorem closedWedge_sub_left {k l : ℕ} (a a' : Closed E M k) (b : Closed E M l) :
     closedWedge (a - a') b = closedWedge a b - closedWedge a' b := by
   apply Subtype.ext
-  let F := wedgeFixedRight (k := k) b.val
+  let F := SmoothForm.wedgeFixedRight (k := k) b.val
   change F (a.val - a'.val) = F a.val - F a'.val
   exact _root_.map_sub F a.val a'.val
 
 private theorem closedWedge_sub_right {k l : ℕ} (a : Closed E M k) (b b' : Closed E M l) :
     closedWedge a (b - b') = closedWedge a b - closedWedge a b' := by
   apply Subtype.ext
-  let F := wedgeFixedLeft (l := l) a.val
+  let F := SmoothForm.wedgeFixedLeft (l := l) a.val
   change F (b.val - b'.val) = F b.val - F b'.val
   exact _root_.map_sub F b.val b'.val
 
