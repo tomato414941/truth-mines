@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactFourierC0
 public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarFourierBasis
+import TruthMines.Core.OperatorTheory.Resolvent
 
 /-!
 # Fourier decomposition of the reduced group C*-algebra
@@ -81,24 +82,18 @@ theorem fourierBlocksRepresentation_apply_row
     (h.linearIsometryEquiv (haarFourierEmbed μ r v))) = _
   rw [hv, blockOperator_single, h.linearIsometryEquiv_symm_apply_single, repeatFourierBlocks_apply]
 
-private theorem norm_conjugation
-    {U W : Type*} [NormedAddCommGroup U] [InnerProductSpace ℂ U] [CompleteSpace U]
-    [NormedAddCommGroup W] [InnerProductSpace ℂ W] [CompleteSpace W]
-    (e : U ≃ₗᵢ[ℂ] W) (T : U →L[ℂ] U) : ‖e.conjStarAlgEquiv T‖ = ‖T‖ := by
-  apply le_antisymm
-  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg T) (fun w => ?_)
-    rw [LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, e.norm_map]
-    simpa only [e.symm.norm_map] using ContinuousLinearMap.le_opNorm T (e.symm w)
-  · refine ContinuousLinearMap.opNorm_le_bound _ (norm_nonneg (e.conjStarAlgEquiv T)) (fun u => ?_)
-    have ht := ContinuousLinearMap.le_opNorm (e.conjStarAlgEquiv T) (e u)
-    simpa only [LinearIsometryEquiv.conjStarAlgEquiv_apply_apply,
-      LinearIsometryEquiv.symm_apply_apply, e.norm_map] using ht
-
 @[simp] theorem norm_fourierBlocksRepresentation
     (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) (A : CompactDualLinf G) :
     ‖fourierBlocksRepresentation μ h A‖ = ‖A‖ := by
-  change ‖h.linearIsometryEquiv.symm.conjStarAlgEquiv (blockOperator (repeatFourierBlocks A))‖ = _
-  rw [norm_conjugation, norm_blockOperator, norm_repeatFourierBlocks]
+  let U := h.linearIsometryEquiv.symm
+  let T := blockOperator (repeatFourierBlocks A)
+  change ‖U.conjStarAlgEquiv T‖ = ‖A‖
+  have he : U.conjStarAlgEquiv T = TruthMines.Core.conjIsometry U T := by
+    apply ContinuousLinearMap.ext
+    intro v
+    rw [LinearIsometryEquiv.conjStarAlgEquiv_apply_apply, TruthMines.Core.conjIsometry_apply]
+  rw [he, TruthMines.Core.norm_conjIsometry]
+  exact (norm_blockOperator _).trans (norm_repeatFourierBlocks A)
 
 theorem isometry_fourierBlocksRepresentation
     (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) :
