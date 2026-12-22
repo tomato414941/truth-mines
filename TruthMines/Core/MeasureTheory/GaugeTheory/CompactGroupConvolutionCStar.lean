@@ -9,8 +9,8 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.CompactHaarFourierBasis
 The finite-dimensional blocks are all inequivalent irreducible unitary
 representations. The norm closure is in the actual bounded operators on
 normalized Haar L², using the integrated right regular representation.
-This is the c₀ summand of Raum, Theorem 8.3.11, with the initial proof
-planned for compact groups admitting a faithful unitary matrix model.
+The concrete convolution identification for compact groups admitting a
+faithful unitary matrix model is in `CompactGroupConvolutionCompleteness`.
 -/
 
 @[expose] public section
@@ -104,17 +104,5 @@ theorem isometry_fourierBlocksRepresentation
     (h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ)) :
     Isometry (fourierBlocksRepresentation μ h) :=
   AddMonoidHomClass.isometry_of_norm _ (norm_fourierBlocksRepresentation μ h)
-
-variable [Measure.IsMulRightInvariant μ] [μ.WeaklyRegular]
-
-/-- Every norm-null block field acts by its irreducible right multipliers,
-with the operator norm, and the image is exactly the closure of the
-integrated continuous kernels. -/
-def CompactGroupConvolutionC0Target : Prop :=
-  (∃ (n : ℕ) (ρ : G →* Matrix.unitaryGroup (Fin n) ℂ),
-      Continuous ρ ∧ Function.Injective ρ) →
-    ∃ F : CompactDualLinf G →⋆ₙₐ[ℂ] (HaarL2 μ →L[ℂ] HaarL2 μ),
-      Isometry F ∧ F '' (CompactDualC0 G : Set (CompactDualLinf G)) =
-        closure (Set.range (rightConvolution μ))
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic

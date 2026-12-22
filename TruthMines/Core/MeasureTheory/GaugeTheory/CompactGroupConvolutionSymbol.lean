@@ -94,7 +94,7 @@ private theorem continuous_irrep_apply (a : IrrepClass G) (x : IrrepCarrier a) :
     Continuous (fun g => irrepActionCLM a g x) :=
   (ContinuousLinearMap.apply ℂ (IrrepCarrier a) x).continuous.comp (continuous_irrepActionCLM a)
 
-private theorem integrable_fourierIrrep_apply (f : C(G, ℂ)) (a : IrrepClass G)
+theorem integrable_fourierIrrep_apply (f : C(G, ℂ)) (a : IrrepClass G)
     (v : IrrepCarrier a) : Integrable (fun g => f g • irrepActionCLM a g v) μ :=
   (f.continuous.smul (continuous_irrep_apply a v)).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)

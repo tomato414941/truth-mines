@@ -70,14 +70,9 @@ theorem rightConvolution_haarFourierEmbed (f : C(G, ℂ)) (r : HaarFourierRow G)
     rightConvolution μ f (haarFourierEmbed μ r v) =
       haarFourierEmbed μ r (fourierIrrepBlock μ f r.1 v) := by
   let L := (haarFourierEmbed μ r).toContinuousLinearMap
-  have hc : Continuous (fun g => irrepActionCLM r.1 g v) :=
-    (ContinuousLinearMap.apply ℂ (IrrepCarrier r.1) v).continuous.comp
-      (continuous_irrepActionCLM r.1)
-  have hi : Integrable (fun g => f g • irrepActionCLM r.1 g v) μ :=
-    (f.continuous.smul hc).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   rw [rightConvolution_apply, fourierIrrepBlock_apply]
   change _ = L (∫ g, f g • irrepActionCLM r.1 g v ∂μ)
-  rw [← L.integral_comp_comm hi]
+  rw [← L.integral_comp_comm (integrable_fourierIrrep_apply μ f r.1 v)]
   refine integral_congr_ae (Filter.Eventually.of_forall fun g => ?_)
   change f g • rightRegular μ g (haarFourierEmbed μ r v) =
     L (f g • irrepActionCLM r.1 g v)

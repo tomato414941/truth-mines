@@ -41,12 +41,12 @@ def finitelySupportedBlocks : NonUnitalStarSubalgebra ℂ (BoundedBlocks H) wher
   smul_mem' c {A} hA := hA.subset (fun i hi h => hi (show c • A i = 0 by simp [h]))
   star_mem' {A} hA := hA.subset (fun i hi h => hi (show star (A i) = 0 by simp [h]))
 
-instance continuousStarBoundedBlocks : ContinuousStar (BoundedBlocks H) :=
-  ⟨(Isometry.of_dist_eq (fun A B : BoundedBlocks H => by
-    rw [dist_eq_norm, dist_eq_norm, ← star_sub A B, norm_star])).continuous⟩
-
-def c0Blocks : NonUnitalStarSubalgebra ℂ (BoundedBlocks H) :=
-  NonUnitalStarSubalgebra.topologicalClosure (R := ℂ) (A := BoundedBlocks H)
+def c0Blocks : NonUnitalStarSubalgebra ℂ (BoundedBlocks H) := by
+  -- Use the inherited Mathlib instance explicitly: typeclass search does
+  -- not unfold the bundled lp carrier for the generic ContinuousStar target.
+  letI : ContinuousStar (BoundedBlocks H) :=
+    NormedStarGroup.to_continuousStar (E := BoundedBlocks H)
+  exact NonUnitalStarSubalgebra.topologicalClosure (R := ℂ) (A := BoundedBlocks H)
     (finitelySupportedBlocks H)
 
 variable {H}

@@ -214,12 +214,28 @@ theorem compactGroupFourierVanishing {I : Type*} [Fintype I] [DecidableEq I]
   rw [he] at hA
   exact (mem_c0Blocks_iff _).1 hA ε hε
 
+/-- In the compact matrix-group scope, the actual Fourier multiplier map
+is isometric, intertwines continuous convolution kernels with their
+computed Fourier symbols, and carries the c₀ direct sum onto the
+operator-norm closure of the integrated continuous kernels.
+Its action on each labelled row is `fourierBlocksRepresentation_apply_row`. -/
+def CompactGroupConvolutionC0Target : Prop :=
+  (∃ (n : ℕ) (ρ : G →* Matrix.unitaryGroup (Fin n) ℂ),
+      Continuous ρ ∧ Function.Injective ρ) →
+    ∃ h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ),
+      Isometry (fourierBlocksRepresentation μ h) ∧
+      (∀ f : C(G, ℂ),
+        fourierBlocksRepresentation μ h (compactGroupFourierSymbol μ f) = rightConvolution μ f) ∧
+      fourierBlocksRepresentation μ h '' (CompactDualC0 G : Set (CompactDualLinf G)) =
+        closure (Set.range (rightConvolution μ))
+
 /-- The concrete reduced compact-group convolution algebra is the c₀
 direct sum of its Fourier matrix blocks, in the compact matrix-group scope. -/
 theorem compactGroupConvolutionC0 : CompactGroupConvolutionC0Target μ := by
   rintro ⟨n,ρ,hρ,hfaithful⟩
   let h := isHilbertSum_haarFourier μ ρ hρ hfaithful
-  exact ⟨fourierBlocksRepresentation μ h, isometry_fourierBlocksRepresentation μ h,
+  exact ⟨h, isometry_fourierBlocksRepresentation μ h,
+    fun f => (rightConvolution_eq_fourierBlocksRepresentation μ h f).symm,
     fourierConvImage_eq_closure μ ρ hρ hfaithful h⟩
 
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic

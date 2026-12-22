@@ -106,9 +106,4 @@ def blockOperatorHom : BoundedBlocks H →⋆ₙₐ[ℂ] (lp H 2 →L[ℂ] lp H 
   map_mul' _A _B := ContinuousLinearMap.ext (fun _v => lp.ext (funext fun _ => rfl))
   map_star' := blockOperator_star
 
-theorem isometry_blockOperator : Isometry (blockOperator (H := H)) := by
-  change Isometry (blockOperatorHom (H := H))
-  exact AddMonoidHomClass.isometry_of_norm (blockOperatorHom (H := H)) (fun A =>
-    norm_blockOperator A)
-
 end TruthMines.Core.MeasureTheory.GaugeTheory.CompactHarmonic

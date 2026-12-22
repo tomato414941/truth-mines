@@ -119,14 +119,6 @@ theorem norm_rightConvolution_le (f : C(G, ℂ)) : ‖rightConvolution μ f‖ �
     rw [rightConvolution_apply]
     exact norm_rightIntegral_le μ f v)
 
-theorem rightConvolution_sub (f h : C(G, ℂ)) :
-    rightConvolution μ (f - h) = rightConvolution μ f - rightConvolution μ h := by
-  apply ContinuousLinearMap.ext
-  intro v
-  change rightConvolution μ (f - h) v = rightConvolution μ f v - rightConvolution μ h v
-  simp only [rightConvolution_apply, ContinuousMap.sub_apply, sub_smul]
-  exact integral_sub (integrable_weightedRight μ f v) (integrable_weightedRight μ h v)
-
 def rightConvolutionₗ : C(G, ℂ) →ₗ[ℂ] (HaarL2 μ →L[ℂ] HaarL2 μ) where
   toFun := rightConvolution μ
   map_add' f h := by

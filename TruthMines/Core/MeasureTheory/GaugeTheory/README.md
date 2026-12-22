@@ -88,7 +88,9 @@ Inversion relates this convention to the left regular action.
 proves that for a compact group with a faithful finite-dimensional
 continuous unitary realization, the norm closure of these convolution
 operators is exactly the image of the c₀ direct sum of irreducible
-matrix blocks under the concrete isometric *-representation.
+matrix blocks under the concrete isometric *-representation. The headline
+`compactGroupConvolutionC0` specifies this very map and its symbol
+intertwining as well as its image.
 `rightConvolution_eq_fourierBlocksRepresentation` identifies the action
 of every continuous kernel, and `compactGroupFourierVanishing` states
 that only finitely many symbol blocks have norm at least any given
@@ -96,7 +98,7 @@ positive threshold. For the off-diagonal matrix unit in row `i`,
 column `j`, the kernel is `dim ρ · conj(ρᵢⱼ)`: the action takes the
 basis vector `j` to `i`, without a transpose. This is the reduced
 C*-algebra conclusion of
-[Raum, Theorem 8.3.11](https://sven.raum-brothers.eu/data/teaching/2016-17/AHA/aha-lecture-notes-2017-05-18.pdf#page=54)
+[Raum, Theorem 8.3.11](https://sven.raum-brothers.eu/data/teaching/2016-17/AHA/aha-lecture-notes-2017-05-18.pdf#page=53)
 for compact matrix groups, independent of Wilson transfer operators.
 
 ## Periodic Wilson lattice
