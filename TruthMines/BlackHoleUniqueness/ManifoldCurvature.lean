@@ -153,27 +153,18 @@ theorem curvature_operator_eq_riemann4 (g : PseudoRiemannianMetric I₄ M)
   rw [Finset.sum_sub_distrib]
   ring
 
-private theorem frame_covariant_derivative_differentiable (g : PseudoRiemannianMetric I₄ M)
-    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)) (hg : g.Compatible D) (ht : D.torsion = 0)
-    (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M)
-    {p : M} (hp : p ∈ c.source) (u : Vec4) :
-    MDifferentiableAt I₄ ((𝓘(ℝ,Vec4)).prod 𝓘(ℝ,Vec4 →L[ℝ] Vec4)) (fun q =>
-      TotalSpace.mk' (Vec4 →L[ℝ] Vec4) q (D (AtlasChart.field c u) q)) p := by
-  exact covAction_mdifferentiable D c.open_source (leviCivita_contMDiffOn g D hg ht _ c.open_source) hp
-    (AtlasChart.field c u) (fun q hq => (AtlasChart.field_smooth c hc u hq).contMDiffWithinAt)
-
 /-- The ordinary trace of u ↦ R(u,Eν)Eμ is the original `ricci4 μ ν`, with
 the contracted slots σ,μ,σ,ν in precisely that order. -/
-theorem ricciTrace_eq_ricci4 (g : PseudoRiemannianMetric I₄ M)
+private theorem ricciTrace_eq_ricci4 (g : PseudoRiemannianMetric I₄ M)
     (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)) (hg : g.Compatible D) (ht : D.torsion = 0)
     (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M)
-    {p : M} (hp : p ∈ c.source) (μ ν : Fin 4) :
-    ricciTrace D p (AtlasChart.field c (basisVec4 μ)) (AtlasChart.field c (basisVec4 ν))
-      (frame_covariant_derivative_differentiable g D hg ht c hc hp (basisVec4 μ)) =
+    {p : M} (hp : p ∈ c.source) (μ ν : Fin 4)
+    (hreg : MDifferentiableAt I₄ ((𝓘(ℝ,Vec4)).prod 𝓘(ℝ,Vec4 →L[ℝ] Vec4)) (fun q =>
+      TotalSpace.mk' (Vec4 →L[ℝ] Vec4) q (D (AtlasChart.field c (basisVec4 μ)) q)) p) :
+    ricciTrace D p (AtlasChart.field c (basisVec4 μ)) (AtlasChart.field c (basisVec4 ν)) hreg =
         ricci4 (metricInChart4 g c) (c p) μ ν := by
   classical
   let s := fun i : Fin 4 => AtlasChart.field c (basisVec4 i)
-  let hreg := frame_covariant_derivative_differentiable g D hg ht c hc hp (basisVec4 μ)
   let R := firstEndomorphism D p (s ν) (s μ) hreg
   obtain ⟨b,hb,rep⟩ := exists_chartBasis4 c hc hp
   change LinearMap.trace ℝ (TangentSpace I₄ p) R.toLinearMap = _
@@ -213,7 +204,8 @@ theorem ricciTensor4_chart (g : PseudoRiemannianMetric I₄ M)
   have h (i : Fin 4) : ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (AtlasChart.field c (basisVec4 i) q)) c.source :=
     fun _ hq => (AtlasChart.field_smooth c hc _ hq).contMDiffWithinAt
   exact (ricciTensor_on_fields D (leviCivita_contMDiffOn g D hg ht) ht c.open_source hp _ _ (h μ) (h ν)).trans
-    (ricciTrace_eq_ricci4 g D hg ht c hc hp μ ν)
+    (ricciTrace_eq_ricci4 g D hg ht c hc hp μ ν
+      (covAction_mdifferentiable D c.open_source (leviCivita_contMDiffOn g D hg ht _ c.open_source) hp _ (h μ)))
 
 /-- On every smooth four-manifold, every smooth pseudo-Riemannian metric has
 a smooth Levi–Civita connection whose intrinsic multilinear Riemann tensor
