@@ -60,6 +60,7 @@ def fixedCoefficient (a : IrrepClass G) (u : subgroupFixed H a) (v : IrrepCarrie
     (continuous_const.inner ((ContinuousLinearMap.apply ℂ (IrrepCarrier a) v).continuous.comp
       ((continuous_irrepActionCLM a).comp continuous_inv)))
 
+omit [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
 theorem fixedCoefficient_inverseCoset (a : IrrepClass G) (u : subgroupFixed H a) (v : IrrepCarrier a)
     (g : G) :
     fixedCoefficient H a u v (inverseCoset H g) = ⟪(u : IrrepCarrier a), irrepActionCLM a g v⟫_ℂ := by
@@ -116,6 +117,7 @@ theorem integrable_subgroupTranslate (f : C(G, ℂ)) :
 def subgroupAverage (f : C(G, ℂ)) : C(G, ℂ) :=
   ∫ h : H, subgroupTranslate H f h ∂subgroupHaar H
 
+omit [T2Space G] in
 theorem subgroupAverage_apply (f : C(G, ℂ)) (x : G) :
     subgroupAverage H f x = ∫ h : H, f ((h : G)⁻¹ * x) ∂subgroupHaar H := by
   let L : C(G, ℂ) →L[ℂ] ℂ := ContinuousMap.evalCLM ℂ x
@@ -221,6 +223,7 @@ theorem irrepAction_apply_one (a : IrrepClass G) (v : IrrepCarrier a) :
   rw [map_one]
   rfl
 
+omit [IsTopologicalGroup G] [CompactSpace G] [T2Space G] [MeasurableSpace G] [BorelSpace G] in
 theorem irrepAction_inner_inv (a : IrrepClass G) (g : G) (v w : IrrepCarrier a) :
     ⟪v, irrepActionCLM a g⁻¹ w⟫_ℂ = ⟪irrepActionCLM a g v, w⟫_ℂ := by
   rw [← irrepAction_inner a g v (irrepActionCLM a g⁻¹ w), ← irrepAction_apply_mul,

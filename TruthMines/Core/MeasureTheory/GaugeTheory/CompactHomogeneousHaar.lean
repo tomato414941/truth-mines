@@ -43,6 +43,7 @@ variable [MeasurableSpace (G ⧸ H)] [BorelSpace (G ⧸ H)] (μ : Measure G)
 
 def homogeneousMeasure : Measure (G ⧸ H) := μ.map (inverseCoset H)
 
+omit [CompactSpace G] [T2Space G] in
 theorem measurePreserving_inverseCoset :
     MeasurePreserving (inverseCoset H) μ (homogeneousMeasure H μ) :=
   ⟨(continuous_inverseCoset H).measurable, rfl⟩
