@@ -2,39 +2,50 @@
 
 **Foundation track:** quantum-many-body-info, k-local Hamiltonian locality.
 
-This Draft targets
-[Haah, Hastings, Kothari and Low, Lemma 6](https://arxiv.org/pdf/1801.03922#page=9)
-for physical time-dependent finite spin interactions.
-[PhysicalOverlapGoal](../OverlapDecomposition.lean) is an **unproved
-proposition**. It compares the full Schrödinger evolution on \(ABC\) to
-the unitaries on \(AB,B,BC\) combined as \(U_{AB}U_B^\dagger U_{BC}\).
-The proposed bound is exponential in the distance between \(A\) and
-\(C\), times the integral of the actual boundary interaction norms
-across \(AB|C\). The constants depend only on degree, local norm budget,
-and elapsed time.
+[physical_overlap_decomposition](../OverlapDecomposition.lean) proves the
+finite-volume overlap decomposition of
+[Haah, Hastings, Kothari and Low, Lemma 6 / Eq. (6)](https://arxiv.org/pdf/1801.03922#page=9)
+for time-dependent nearest-neighbor spin interactions. The four
+propagators solve the actual Schrödinger equations of the restricted
+Hamiltonians; each is supported on its stated block.
 
-## Proof route
+Let \(R\) be a lower bound on the distance between \(A\) and \(C\), let
+\(T=t-s\geq0\), let \(D\) bound the graph degree, and let \(J_0\) bound
+the per-site interaction strength. Write \(b(r)\) for the sum of
+\(\|\Phi_Z(r)\|\) over the supports crossing \(AB|C\). The norm of
+\(U_{AB}(t,s)U_B(t,s)^\dagger U_{BC}(t,s)-U_{ABC}(t,s)\) is at most
+\[
+ \left[2+(D+1)J_0T\,e^{24eJ_0DT}\right]e^{2-R}
+                 \int_s^t b(r)\,dr.
+\]
+The constants do not depend on the number of sites. In the static case,
+the integral is \(T\,b\); for fixed time this is the boundary-only
+\(O(e^{-R})\,b\) form of Eq. (6).
 
-1. Restrict the existing physical interaction by deleting terms outside
-   each region. [Regions.lean](Regions.lean) verifies these restrictions,
-   their monotonicity for the pair interaction norm, and the identity
-   for the generator difference after subtracting the overlap.
-2. Differentiate \(W(r)=U_{AB}(r,s)U_B(r,s)^\dagger\) and
-   \(V(r)=W(r)U_{BC}(r,s)\). The generator of \(V\) differs from the full
-   generator by the boundary conjugation error and the direct \(A\)-\(C\)
-   interaction. Terms entirely in \(C\) are unchanged under conjugation
-   by \(W\), since they commute with the two generators on \(AB,B\).
-3. For well-separated \(A,C\), the direct terms vanish by locality. For
-   each instantaneous crossing term \(O\), differentiate its conjugation
-   by \(F(u)=U_{AB}(r,u)U_B(u,r)\) at fixed \(r\). The derivative is a
-   unitary conjugate of the commutator with the evolved left generator
-   difference. Use the physical finite-rate Lieb–Robinson theorem and the
-   checked degree-uniform kernel. Interchange the sum over left terms and
-   sites so the row bound and the per-site budget give an error independent
-   of the volume. At small separation use the direct boundary-norm
-   estimate; integrate the generator error in both regimes.
+## Proof
 
-[Qatlib's closest overlap result](https://github.com/quantum-atlas-ai/qatlib/blob/main/Qatlib/Papers/LatticeHam18/MainResults/LatticeSimulation/OverlapPatching.lean)
-proves a static conditional bound with the interaction-picture
-comparison supplied as a hypothesis. The target here is the physical
-time-dependent bound with that comparison derived from locality.
+1. [Regions.lean](Regions.lean) connects the physical region-restricted
+   interactions to the internal Hamiltonians and splits the source
+   boundary budget into the surviving \(B|C\) terms and the direct
+   \(A\)-\(C\) terms. The generator identity uses
+   \(H_{ABC}-H_{AB}-(H_{BC}-H_B)\), so no zero-site scalar assumption is
+   needed.
+2. [Evolution.lean](Evolution.lean) differentiates the actual relative
+   propagator and the product of the three local propagators. The
+   fixed-final-time relative path uses adjoints of propagators whose
+   first argument varies, by the proved time reciprocity. It fixes terms
+   wholly in \(C\) by actual disjoint tensor support.
+3. [Spatial.lean](Spatial.lean) and [Quantitative.lean](Quantitative.lean)
+   interchange the sums over terms and sites in the Lieb–Robinson
+   estimate. The row bound \(6\) cancels the \(2/12\) coefficient, leaving
+   the per-site budget rather than a bulk-size factor. For \(R>2\) the
+   direct terms vanish and the nonzero left and right supports are
+   separated by \(R-2\); for \(R\leq2\) the elementary boundary-norm
+   estimate gives the bound. Integrating the generator difference
+   finishes the comparison.
+
+[Qatlib's overlap patching](https://github.com/quantum-atlas-ai/qatlib/blob/main/Qatlib/Papers/LatticeHam18/MainResults/LatticeSimulation/OverlapPatching.lean)
+proves a static conditional bound assuming the interaction-picture
+comparison and commutation. Here both are consequences of the physical
+hypotheses, with the standard time-dependent propagator and explicit
+spatial decay.
