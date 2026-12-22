@@ -1,4 +1,4 @@
-import TruthMines.Core.Complexity.ArithmeticCircuit.Composition
+import TruthMines.Core.Complexity.ArithmeticCircuit.Accumulation
 import Mathlib.Algebra.MvPolynomial.Basic
 import Mathlib.Algebra.MvPolynomial.CommRing
 import Mathlib.Algebra.MvPolynomial.Monad
@@ -39,30 +39,20 @@ open Filter Topology
 /-! ## Elementary linear, bilinear, sum, and product circuit gadgets -/
 
 /-- Direct structural sum of `n` specified input variables in `V`. -/
-def sumVarsCircuit {K V : Type*} [Zero K] :
-    (n : ℕ) → (Fin n → V) → ArithmeticCircuit K V
-  | 0, _ => ⟨0, .nil, .inr (.inl 0)⟩
-  | n + 1, f =>
-      let prev := sumVarsCircuit n (fun j => f j.castSucc)
-      ⟨prev.size + 1,
-       .snoc prev.dag .add prev.output (.inl (f (Fin.last n))),
-       .inr (.inr (Fin.last prev.size))⟩
+def sumVarsCircuit {K V : Type*} [Zero K] (n : ℕ) (f : Fin n → V) :
+    ArithmeticCircuit K V := foldInputs .add 0 n f
 
-@[simp]
-lemma size_sumVarsCircuit {K V : Type*} [Zero K] :
-    (n : ℕ) → (f : Fin n → V) → (sumVarsCircuit (K := K) n f).size = n
-  | 0, _ => rfl
-  | n + 1, f => congrArg (· + 1) (size_sumVarsCircuit n (fun j => f j.castSucc))
+@[simp] lemma size_sumVarsCircuit {K V : Type*} [Zero K] (n : ℕ) (f : Fin n → V) :
+    (sumVarsCircuit (K := K) n f).size = n := size_foldInputs _ _ _ _
 
-@[simp]
-lemma eval_sumVarsCircuit {K V : Type*} [CommRing K] :
+@[simp] lemma eval_sumVarsCircuit {K V : Type*} [CommRing K] :
     (n : ℕ) → (f : Fin n → V) →
       (sumVarsCircuit (K := K) n f).eval = ∑ i : Fin n, MvPolynomial.X (f i)
-  | 0, _ => by simp [sumVarsCircuit, ArithmeticCircuit.eval]
-  | n + 1, f => by
-      have ih := eval_sumVarsCircuit (K := K) n (fun j => f j.castSucc)
-      dsimp [ArithmeticCircuit.eval] at ih
-      simp [sumVarsCircuit, ArithmeticCircuit.eval, GateOp.applyPoly, ih, Fin.sum_univ_castSucc]
+  | 0, f => by simp [sumVarsCircuit]
+  | n+1, f => by
+      rw [sumVarsCircuit, eval_foldInputs_succ, Fin.sum_univ_castSucc]
+      change (sumVarsCircuit (K := K) n (fun j => f j.castSucc)).eval + _ = _
+      rw [eval_sumVarsCircuit n]
 
 /-- Sum of all input variables in a `Fintype` `I`, using `Fintype.card I` gates. -/
 noncomputable def sumCircuit (K I : Type*) [CommRing K] [Fintype I] :
@@ -80,24 +70,6 @@ lemma eval_sumCircuit (K I : Type*) [CommRing K] [Fintype I] :
   dsimp [sumCircuit]
   rw [eval_sumVarsCircuit]
   exact Fintype.sum_equiv (Fintype.equivFin I).symm _ _ (fun _ => rfl)
-
-/-- Single linear form `∑ u : U, C (c u) * X u` using `2 * Fintype.card U` gates. -/
-noncomputable def linearFormCircuit {K U : Type*} [CommRing K] [Fintype U]
-    (c : U → K) : ArithmeticCircuit K U :=
-  let e := Fintype.equivFin U
-  linearVarsCircuit (Fintype.card U) (fun j => c (e.symm j)) e.symm
-
-@[simp]
-lemma size_linearFormCircuit {K U : Type*} [CommRing K] [Fintype U] (c : U → K) :
-    (linearFormCircuit c).size = 2 * Fintype.card U :=
-  size_linearVarsCircuit _ _ _
-
-@[simp]
-lemma eval_linearFormCircuit {K U : Type*} [CommRing K] [Fintype U] (c : U → K) :
-    (linearFormCircuit c).eval = ∑ u : U, MvPolynomial.C (c u) * MvPolynomial.X u := by
-  dsimp [linearFormCircuit]
-  rw [eval_linearVarsCircuit]
-  exact Fintype.sum_equiv (Fintype.equivFin U).symm _ _ (fun _ => rfl)
 
 /-- Multi-output linear transformation `o ↦ ∑ u : U, C (M o u) * X u` using
 `2 * Fintype.card O * Fintype.card U` gates. -/
@@ -118,38 +90,17 @@ lemma eval_linearMapCircuit {K U O : Type*} [CommRing K] [Fintype U] [Fintype O]
     (linearMapCircuit M).eval o = ∑ u : U, MvPolynomial.C (M o u) * MvPolynomial.X u := by
   simp [linearMapCircuit]
 
-/-- Bilinear inner product `∑ i : Fin n, X (f i) * X (g i)` using `2 * n` gates. -/
-def dotVarsCircuit {K V : Type*} [Zero K] :
-    (n : ℕ) → (Fin n → V) → (Fin n → V) → ArithmeticCircuit K V
-  | 0, _, _ => ⟨0, .nil, .inr (.inl 0)⟩
-  | n + 1, f, g =>
-      let prev := dotVarsCircuit n (fun j => f j.castSucc) (fun j => g j.castSucc)
-      let d₁ := CircuitDag.snoc prev.dag .mul
-        (.inl (f (Fin.last n))) (.inl (g (Fin.last n)))
-      let d₂ := CircuitDag.snoc d₁ .add
-        (WireRef.weaken prev.output) (.inr (.inr (Fin.last prev.size)))
-      ⟨prev.size + 2, d₂, .inr (.inr (Fin.last (prev.size + 1)))⟩
+/-- Bilinear inner product of the supplied variables, in their original gate order. -/
+def dotVarsCircuit {K V : Type*} [Zero K] (n : ℕ) (f g : Fin n → V) :
+    ArithmeticCircuit K V := mulAddInputs n (fun i => .inl (f i)) g
 
-@[simp]
-lemma size_dotVarsCircuit {K V : Type*} [Zero K] :
-    (n : ℕ) → (f g : Fin n → V) → (dotVarsCircuit (K := K) n f g).size = 2 * n
-  | 0, _, _ => rfl
-  | n + 1, f, g => by
-      change (dotVarsCircuit (K := K) n (fun j => f j.castSucc) (fun j => g j.castSucc)).size + 2 =
-        2 * (n + 1)
-      rw [size_dotVarsCircuit n]
-      omega
+@[simp] lemma size_dotVarsCircuit {K V : Type*} [Zero K] (n : ℕ) (f g : Fin n → V) :
+    (dotVarsCircuit (K := K) n f g).size = 2 * n := size_mulAddInputs _ _ _
 
-@[simp]
-lemma eval_dotVarsCircuit {K V : Type*} [CommRing K] :
-    (n : ℕ) → (f g : Fin n → V) →
-      (dotVarsCircuit (K := K) n f g).eval =
-        ∑ i : Fin n, MvPolynomial.X (f i) * MvPolynomial.X (g i)
-  | 0, _, _ => by simp [dotVarsCircuit, ArithmeticCircuit.eval]
-  | n + 1, f, g => by
-      have ih := eval_dotVarsCircuit (K := K) n (fun j => f j.castSucc) (fun j => g j.castSucc)
-      dsimp [ArithmeticCircuit.eval] at ih
-      simp [dotVarsCircuit, ArithmeticCircuit.eval, GateOp.applyPoly, ih, Fin.sum_univ_castSucc]
+@[simp] lemma eval_dotVarsCircuit {K V : Type*} [CommRing K] (n : ℕ) (f g : Fin n → V) :
+    (dotVarsCircuit (K := K) n f g).eval =
+      ∑ i : Fin n, MvPolynomial.X (f i) * MvPolynomial.X (g i) := by
+  simp [dotVarsCircuit]
 
 /-- Bilinear inner product `∑ i : I, X (.inl i) * X (.inr i)` using `2 * Fintype.card I` gates. -/
 noncomputable def dotProductCircuit (K I : Type*) [CommRing K] [Fintype I] :
@@ -170,33 +121,22 @@ lemma eval_dotProductCircuit (K I : Type*) [CommRing K] [Fintype I] :
   rw [eval_dotVarsCircuit]
   exact Fintype.sum_equiv (Fintype.equivFin I).symm _ _ (fun _ => rfl)
 
-/-- Scaled monomial `C c * ∏ i : Fin n, X (f i)` using `n` multiplication gates. -/
-def scaledProdVarsCircuit {K V : Type*} (c : K) :
-    (n : ℕ) → (Fin n → V) → ArithmeticCircuit K V
-  | 0, _ => ⟨0, .nil, .inr (.inl c)⟩
-  | n + 1, f =>
-      let prev := scaledProdVarsCircuit c n (fun j => f j.castSucc)
-      ⟨prev.size + 1,
-       .snoc prev.dag .mul prev.output (.inl (f (Fin.last n))),
-       .inr (.inr (Fin.last prev.size))⟩
+/-- Scaled monomial with the supplied original left-to-right order of factors. -/
+def scaledProdVarsCircuit {K V : Type*} (c : K) (n : ℕ) (f : Fin n → V) :
+    ArithmeticCircuit K V := foldInputs .mul c n f
 
-@[simp]
-lemma size_scaledProdVarsCircuit {K V : Type*} (c : K) :
-    (n : ℕ) → (f : Fin n → V) → (scaledProdVarsCircuit c n f).size = n
-  | 0, _ => rfl
-  | n + 1, f => congrArg (· + 1) (size_scaledProdVarsCircuit c n (fun j => f j.castSucc))
+@[simp] lemma size_scaledProdVarsCircuit {K V : Type*} (c : K) (n : ℕ) (f : Fin n → V) :
+    (scaledProdVarsCircuit c n f).size = n := size_foldInputs _ _ _ _
 
-@[simp]
-lemma eval_scaledProdVarsCircuit {K V : Type*} [CommRing K] (c : K) :
+@[simp] lemma eval_scaledProdVarsCircuit {K V : Type*} [CommRing K] (c : K) :
     (n : ℕ) → (f : Fin n → V) →
       (scaledProdVarsCircuit c n f).eval =
         MvPolynomial.C c * ∏ i : Fin n, MvPolynomial.X (f i)
-  | 0, _ => by simp [scaledProdVarsCircuit, ArithmeticCircuit.eval]
-  | n + 1, f => by
-      have ih := eval_scaledProdVarsCircuit c n (fun j => f j.castSucc)
-      dsimp [ArithmeticCircuit.eval] at ih
-      simp [scaledProdVarsCircuit, ArithmeticCircuit.eval, GateOp.applyPoly, ih,
-        Fin.prod_univ_castSucc, mul_assoc]
+  | 0, f => by simp [scaledProdVarsCircuit]
+  | n+1, f => by
+      rw [scaledProdVarsCircuit, eval_foldInputs_succ, Fin.prod_univ_castSucc]
+      change (scaledProdVarsCircuit c n (fun j => f j.castSucc)).eval * _ = _
+      rw [eval_scaledProdVarsCircuit c n, mul_assoc]
 
 /-! ## Formal tensor coefficient polynomials and asymptotic circuit complexity -/
 

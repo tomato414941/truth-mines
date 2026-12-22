@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Complexity.ArithmeticCircuit.Composition
+public import TruthMines.Core.Complexity.ArithmeticCircuit.Accumulation
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Pi
 import Mathlib.Tactic.Ring
@@ -21,13 +21,6 @@ namespace TruthMines.TetrahedronCircuitExponent
 
 open TruthMines.Core.Complexity.DivisionFree
 open scoped BigOperators Classical
-
-/-- Equivalence `(α × (Fin M → α)) ≃ (Fin (M + 1) → α)` splitting off index `0` via `Fin.cons`. -/
-def consFunEquiv (α : Type*) (M : ℕ) : (α × (Fin M → α)) ≃ (Fin (M + 1) → α) where
-  toFun p := Fin.cons p.1 p.2
-  invFun f := (f 0, fun l => f l.succ)
-  left_inv := fun ⟨_, _⟩ => by ext <;> rfl
-  right_inv f := funext fun i => Fin.cases rfl (fun _ => rfl) i
 
 /-- Inductive Yates `MultiCircuit` computing all `|Ω|^M` Kronecker inner-product linear forms
 `u ↦ ∑ d : Fin M → Fin n, C (∏ l : Fin M, W (u l) (d l)) * X d` simultaneously. -/
@@ -113,10 +106,10 @@ lemma eval_kroneckerVecCircuit {K Ω : Type*} [CommRing K] [Fintype Ω] {n : ℕ
           MultiCircuit.eval_ofLeaves, Sum.elim_inl]
       simp_rw [hstep, Finset.mul_sum]
       rw [← Fintype.sum_prod_type']
-      apply Fintype.sum_equiv (consFunEquiv (Fin n) M)
+      apply Fintype.sum_equiv (Fin.consEquiv (fun _ : Fin (M + 1) => Fin n))
       intro ⟨d₀, d'⟩
       rw [Fin.prod_univ_succ]
-      dsimp only [consFunEquiv, Equiv.coe_fn_mk]
+      dsimp only [Fin.consEquiv, Equiv.coe_fn_mk]
       simp only [Fin.cons_zero, Fin.cons_succ, map_mul, mul_assoc]
 
 end TruthMines.TetrahedronCircuitExponent

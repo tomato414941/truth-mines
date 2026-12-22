@@ -1,4 +1,5 @@
-import TruthMines.Core.Complexity.ArithmeticCircuit.Composition
+import TruthMines.TetrahedronCircuitExponent.Circuit
+import TruthMines.Core.Complexity.ArithmeticCircuit.Accumulation
 import TruthMines.Core.NumberTheory.Transcendence.Shared.SpectralBooks.Extraction
 import TruthMines.Core.NumberTheory.Transcendence.Shared.SpectralBooks.Energy
 import TruthMines.TetrahedronCircuitExponent.RectangularMatMul

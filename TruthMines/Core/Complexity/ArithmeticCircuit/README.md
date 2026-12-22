@@ -6,12 +6,12 @@ now available without importing that application. The namespace is
 `TruthMines.Core.Complexity.DivisionFree`.
 
 * [Basic.lean](Basic.lean) defines the topologically ordered gate DAG, wires, formal multivariate-polynomial semantics, and single- and multiple-output circuits over the same DAG. A wire may be reused; evaluating the formal polynomial is stronger than comparing it as a function on the base ring.
-* [Composition.lean](Composition.lean) gives the original splice, pairing, finite combination, output-reindexing and weighted-input combination operations, together with their formal values and gate counts. It imports no tensor application.
+* [Composition.lean](Composition.lean) gives the original splice, pairing, finite combination and output-reindexing operations with their formal values and gate counts.
+* [Accumulation.lean](Accumulation.lean) supplies the two recurrences already used by the four accumulator programs: append a gate for the sum or scaled product, or append a multiply/add pair for the weighted sum or dot product. A weighted linear form over any finite variable type is obtained from the same multiply/add program. The previous gate order, wires and output are preserved, not just the final polynomial.
 
-Over a commutative ring `K`, evaluate a shared single-output circuit `c` at supplied inputs `v : V → K` with Mathlib's `MvPolynomial.eval v c.eval`. For ordinary Boolean and-inverter graphs, Lean's [`Std.Sat.AIG.denote assignment entry`](https://github.com/leanprover/lean4/blob/v4.35.0/src/Std/Sat/AIG/Basic.lean) already provides evaluation. With an assignment supplied, the [existing bit encoding](../../Probability/ProbabilisticPolynomials.lean) maps the value of an AND gate to the product of its two input bits in any commutative ring. This is a statement about the specified inputs, not an identification of different formal polynomials: over the two-element field, for example, `X²` and `X` agree on all points. No duplicate Boolean graph, evaluator, or conversion of whole circuits is introduced here.
+Over a commutative ring `K`, evaluate a shared single-output circuit `c` at supplied inputs `v : V → K` with Mathlib's `MvPolynomial.eval v c.eval`. For ordinary Boolean and-inverter graphs, Lean's [`Std.Sat.AIG.denote assignment entry`](https://github.com/leanprover/lean4/blob/v4.35.0/src/Std/Sat/AIG/Basic.lean) already provides evaluation. The [existing bit encoding](../../Probability/ProbabilisticPolynomials.lean) sends a supplied Boolean AND value to multiplication of the input bits; no graph or evaluator is redefined.
 
 This module does not define the [different notion of a circuit in an algebraic matroid](../../Algebra/Polynomial/Circuit.lean).
-
 
 ## Migration from the tensor application
 
@@ -26,4 +26,4 @@ open TruthMines.Core.Complexity.DivisionFree
 #check MultiCircuit.eval_splice
 ```
 
-The existing [Kronecker vector circuit](../../../TetrahedronCircuitExponent/KroneckerVectorCircuit.lean) uses this smaller interface directly; importing its program and formal evaluation proof no longer imports any tensor-rank or tensor-exponent theorem. Its original application namespace and declaration names have not changed.
+The existing [Kronecker vector circuit](../../../TetrahedronCircuitExponent/KroneckerVectorCircuit.lean) uses this smaller interface directly; importing its program and formal evaluation proof no longer imports any tensor-rank or tensor-exponent theorem. It uses Mathlib's `Fin.consEquiv` directly rather than maintaining a second copy. The existing [rectangular matrix multiplication module](../../../TetrahedronCircuitExponent/RectangularMatMul.lean) imports the shared circuit layer for weighted forms and composition; it no longer depends on the application file that also defines the asymptotic circuit exponent.

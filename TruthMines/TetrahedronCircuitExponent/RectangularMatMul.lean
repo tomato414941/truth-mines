@@ -1,7 +1,6 @@
-import TruthMines.Core.Complexity.ArithmeticCircuit.Composition
+import TruthMines.Core.Complexity.ArithmeticCircuit.Accumulation
 import TruthMines.OddTensorRank.Pairwise
 import TruthMines.OddTensorRank.RealPrice
-import TruthMines.TetrahedronCircuitExponent.Circuit
 
 /-!
 # Rectangular Matrix Multiplication Rank Bound and Block-Recursive Circuits
