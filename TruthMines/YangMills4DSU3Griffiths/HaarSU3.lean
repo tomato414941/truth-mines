@@ -442,7 +442,7 @@ private theorem stepHolonomy_centerTwist {M : ℕ} [DecidableEq (Link4D M)]
         omega3Pow 1 • (U e).1
       rw [Matrix.smul_mul, Matrix.one_mul]
   · cases b <;>
-      simp [stepHolonomy, he, Pi.mul_apply, omega3Pow_zero]
+      simp [stepHolonomy, he, Pi.mul_apply]
 
 private theorem loopHolonomy_centerTwist {M : ℕ} [DecidableEq (Link4D M)]
     (e₀ : Link4D M) (U : GaugeConfig3 M) (w : List (OrientedLink4D M)) :
@@ -450,7 +450,7 @@ private theorem loopHolonomy_centerTwist {M : ℕ} [DecidableEq (Link4D M)]
       omega3Pow (wordLinkFlux e₀ w) • (loopHolonomy U w).1 := by
   induction w with
   | nil =>
-    simp [loopHolonomy, wordLinkFlux, omega3Pow_zero]
+    simp [loopHolonomy, wordLinkFlux]
   | cons oe rest ih =>
     have hcons : ∀ V : GaugeConfig3 M,
         (loopHolonomy V (oe :: rest)).1 = (stepHolonomy V oe).1 * (loopHolonomy V rest).1 :=
@@ -465,7 +465,7 @@ private theorem multiTrace_centerTwist {M : ℕ} [DecidableEq (Link4D M)]
       omega3Pow (totalLinkFlux e₀ words) * multiTrace U words := by
   induction words with
   | nil =>
-    simp [multiTrace, totalLinkFlux, omega3Pow_zero]
+    simp [multiTrace, totalLinkFlux]
   | cons w rest ih =>
     rw [multiTrace_cons, multiTrace_cons, loopHolonomy_centerTwist, Matrix.trace_smul,
       smul_eq_mul, ih]

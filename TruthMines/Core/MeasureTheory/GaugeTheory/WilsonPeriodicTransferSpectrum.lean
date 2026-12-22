@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPeriodicPartition
-public import TruthMines.Core.OperatorTheory.CompactPositiveEigenbasis
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.CompactPositiveEigenbasis
 
 /-!
 # Periodic 4D Wilson Axis Symmetry, Physical Transfer Eigenvalue Series, and Pressure Monotonicity
@@ -12,8 +12,6 @@ expansion, and periodic doubling submultiplicativity for 4D `SU(N)` Wilson latti
 finite periodic tori (Wilson, *Phys. Rev. D* **10** (1974), 2445–2459, Section II;
 Osterwalder–Seiler, *Ann. Physics* **110** (1978), 440–471, Section II;
 Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), 1–34, Section 2;
-Seiler, *Gauge Theories as a Problem of Constructive Quantum Field Theory and Statistical
-Mechanics*, LNP **159** (1982), Section II.A & Theorem 2.3;
 Lüscher, *Selected Topics in Lattice Field Theory*, Les Houches Session XLIX (1988), Section 2.2,
 Eq. (2.13)):
 
@@ -24,8 +22,8 @@ Eq. (2.13)):
    (`exists_hilbertBasis_eigenvalues_spatialPhysicalWilsonTransfer`)**:
    - Diagonalizes the compact positive self-adjoint physical transfer operator
      `spatialPhysicalWilsonTransfer β` (`β ≥ 0`) on `gaugeFixed (S := S) (N := N)` via
-     `TruthMines.Core.OperatorTheory.exists_hilbertBasis_eigenvectors_of_isCompact_isPositive` and
-     identifies `partitionFunction N (Fin.cons T S) β = ∑' j, (λ j) ^ T` (`λ j ≥ 0`) for every
+     `TruthMines.Core.OperatorTheory.OsterwalderSchrader.exists_hilbertBasis_eigenvectors_of_isCompact_isPositive`
+     and identifies `partitionFunction N (Fin.cons T S) β = ∑' j, (λ j) ^ T` (`λ j ≥ 0`) for every
      temporal extent `T ≥ 1`.
 3. **Periodic Axis-Doubling Submultiplicativity and Pressure Monotonicity**:
    - `partitionFunction_update_two_mul_le_sq`:
@@ -45,7 +43,7 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory
 open _root_.MeasureTheory Set Finset Matrix Filter Topology InnerProductSpace
 open scoped BigOperators Matrix ComplexConjugate InnerProductSpace
 
-open TruthMines.Core.OperatorTheory
+open TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open WilsonTransfer
 
 /-! ## Section 1: 4D Hypercubic Axis-Permutation Invariance of `partitionFunction` -/
@@ -54,23 +52,12 @@ instance instNeZeroCompPerm (L : Fin 4 → ℕ) [hL : ∀ μ, NeZero (L μ)]
     (σ : Equiv.Perm (Fin 4)) (i : Fin 4) : NeZero ((L ∘ σ) i) :=
   hL (σ i)
 
-instance instNeZeroFinCons (T : ℕ) [NeZero T] (S : Fin 3 → ℕ) [hS : ∀ j, NeZero (S j)]
-    (i : Fin 4) : NeZero ((Fin.cons T S : Fin 4 → ℕ) i) := by
-  refine Fin.cases ?_ (fun j => ?_) i
-  · change NeZero T
-    infer_instance
-  · change NeZero (S j)
-    exact hS j
-
 instance instNeZeroUpdate (L : Fin 4 → ℕ) [hL : ∀ ν, NeZero (L ν)]
     (μ : Fin 4) (m : ℕ) [NeZero m] (ν : Fin 4) :
     NeZero (Function.update L μ m ν) := by
   by_cases h : ν = μ
   · subst h; rw [Function.update_self]; infer_instance
   · rw [Function.update_of_ne h]; exact hL ν
-
-instance instNeZeroTwoMulNat (b : ℕ) [NeZero b] : NeZero (2 * b) :=
-  ⟨Nat.mul_ne_zero (by decide) (NeZero.ne b)⟩
 
 /-- Site equivalence `Site4D (L ∘ σ) ≃ Site4D L` induced by an axis permutation `σ`. -/
 def permSiteEquiv (L : Fin 4 → ℕ) (σ : Equiv.Perm (Fin 4)) :
@@ -164,11 +151,6 @@ theorem partitionFunction_comp_perm (N : ℕ) (σ : Equiv.Perm (Fin 4))
   unfold boltzmannWeight
   rw [hact U]
 
-theorem partitionFunction_congr_dim (N : ℕ) {L₁ L₂ : Fin 4 → ℕ}
-    [∀ μ, NeZero (L₁ μ)] [∀ μ, NeZero (L₂ μ)] (h : L₁ = L₂) (β : ℝ) :
-    partitionFunction N L₁ β = partitionFunction N L₂ β := by
-  subst h; rfl
-
 /-! ## Section 2: Nonnegative Eigenvalue Series of `spatialPhysicalWilsonTransfer` -/
 
 private theorem clm_pow_eigenvector {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
@@ -243,7 +225,7 @@ private theorem hasSum_update_axis_eigenvalues
       partitionFunction N (Function.update L μ m) β := by
     calc partitionFunction N (Fin.cons m S) β
         = partitionFunction N ((Function.update L μ m) ∘ σ) β :=
-            partitionFunction_congr_dim N hdim_eq β
+            partitionFunction_congr hdim_eq β
       _ = partitionFunction N (Function.update L μ m) β :=
             partitionFunction_comp_perm N σ (Function.update L μ m) β
   rw [← hZ]
@@ -291,7 +273,7 @@ theorem torusPressure_update_two_mul_le
   have hZ2_pos := partitionFunction_pos N (Function.update L μ (2 * L μ)) β
   have hle := partitionFunction_update_two_mul_le_sq N L μ (L μ) hβ
   have hself : Function.update L μ (L μ) = L := Function.update_eq_self μ L
-  rw [partitionFunction_congr_dim N hself β] at hle
+  rw [partitionFunction_congr hself β] at hle
   have hlog := Real.log_le_log hZ2_pos hle
   rw [Real.log_pow] at hlog
   push_cast at hlog

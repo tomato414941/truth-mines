@@ -18,7 +18,7 @@ for any compact positive continuous linear operator on a complex Hilbert space
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.OperatorTheory
+namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader
 
 open Set InnerProductSpace
 open scoped InnerProductSpace
@@ -138,4 +138,4 @@ theorem exists_hilbertBasis_eigenvectors_of_isCompact_isPositive.{u}
       · simpa using him0
     rw [heig_C j, hj_eq]
 
-end TruthMines.Core.OperatorTheory
+end TruthMines.Core.OperatorTheory.OsterwalderSchrader

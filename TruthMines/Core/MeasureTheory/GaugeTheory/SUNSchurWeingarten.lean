@@ -2,38 +2,38 @@ module
 
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Matrix.Spectrum
+public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
 
 /-!
-# `SU(N)` Center Characters, `𝔰𝔲(N)` Exponential Curves, and Fundamental Schur–Weingarten Moments
+# `SU(N)` Center Embeddings, `𝔰𝔲(N)` Exponential Curves, and Fundamental Schur–Weingarten Moments
 
-Shared representation-theoretic and Haar-moment foundations on
+Shared Haar-moment and Lie-exponential foundations on
 `SUN N := Matrix.specialUnitaryGroup (Fin N) ℂ` with normalized bi-invariant probability Haar
 measure `sunHaar N`, consolidating the `𝔰𝔲(N)` exponential map from the 4D plaquette-correlation
-package and generalizing the `SU(3)` center and fundamental Haar moment calculus to arbitrary `N`
-(Schur 1905; Weyl, *The Classical Groups* (1939); Creutz, *J. Math. Phys.* **19** (1978),
-2043–2046, Eqs. (6)–(10); Collins–Śniady, *Commun. Math. Phys.* **264** (2006), 773–795):
+package and generalizing the `SU(3)` center embedding and fundamental Haar moment calculus to
+arbitrary `N` (Schur 1905; Weyl, *The Classical Groups* (1939); Creutz, *J. Math. Phys.* **19**
+(1978), 2043–2046, Eqs. (22)–(23), p. 2045; Collins–Śniady, *Commun. Math. Phys.* **264** (2006),
+773–795):
 
-1. **Cyclic Center `ℤ_N ↪ SU(N)` and Character Sum Vanishing**:
-   - `centerScalar N k` (`exp(2πi k / N)`), `centerScalar_zero`, `centerScalar_add`,
-     `centerScalar_eq_one_iff`, `sum_centerScalar_eq_zero` (`∑ k : ZMod N, centerScalar N k = 0`
-     for `N ≥ 2`), and the center subgroup embedding `centerPhase N k : SUN N` with
-     `centerPhase_zero`, `centerPhase_mul`, and `centerPhase_inv`.
+1. **Cyclic Center Embedding `ℤ_N ↪ SU(N)` via `ZMod.stdAddChar`**:
+   - `centerPhase N k : SUN N` (`ZMod.stdAddChar k • 1`), `centerPhase_zero`, `centerPhase_mul`,
+     and `centerPhase_inv`.
 2. **Determinant-`1` `𝔰𝔲(N)` Exponential Curves and Adjoint Schur Annihilation**:
    - `trace_hermitianBasis`, `det_unitaryExp_eq_one_of_trace_eq_zero`, and `sunExp B hBH hBtr t`;
    - Adjoint action `sunAdjoint`, `sunAdjoint_trace`, and `integral_sunHaar_conj_entry_eq_zero`
      (`∫_{SU(N)} (g X g⁻¹)_{ab} dμ = 0` whenever `Tr(X) = 0`).
-3. **Fundamental-Representation `SU(N)` Schur–Weingarten Orthogonality and Creutz Trace Identities**:
+3. **Fundamental-Representation `SU(N)` Schur–Weingarten Orthogonality and Trace Contractions**:
    - Matrix-coefficient orthogonality `integral_sunHaar_entry_mul_conj_eq`
-     (`∫_{SU(N)} g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` for all `N ≥ 1`), providing the
-     fundamental-representation case of Track 5 Item 1;
-   - First-moment vanishing `integral_sunHaar_entry_eq_zero` and
-     `integral_sunHaar_trace_mul_eq_zero` (`∫_{SU(N)} Tr(g J) dμ = 0` for `N ≥ 2`);
-   - Second-moment trace pairing, sewing, and splitting identities
-     `integral_sunHaar_trace_mul_conj_trace_eq`, `integral_sunHaar_trace_mul_trace_inv`,
-     `integral_sunHaar_trace_conj`, `integral_sunHaar_normSq_trace_mul_eq`, `sum_normSq_sun_eq`,
+     (`∫_{SU(N)} g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` for all `N ≥ 1`; Creutz 1978,
+     Eqs. (22)–(23), p. 2045), providing the fundamental-representation case of Track 5 Item 1;
+   - First-moment vanishing `integral_sunHaar_trace_mul_eq_zero` (`∫_{SU(N)} Tr(g J) dμ = 0` for
+     `N ≥ 2`) and `integral_sunHaar_entry_eq_zero`;
+   - Second-moment trace pairing, sewing, and splitting identities derived by trace contraction
+     (`integral_sunHaar_trace_mul_conj_trace_eq`, `integral_sunHaar_trace_mul_trace_inv`,
+     `integral_sunHaar_trace_conj`), `integral_sunHaar_normSq_trace_mul_eq`, `sum_normSq_sun_eq`,
      and fundamental character normalization `integral_sunHaar_normSq_trace_mul_sun_eq_one`.
 -/
 
@@ -46,132 +46,41 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory
 open _root_.MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
 
-/-! ## Section 1: Cyclic Center `ℤ_N ↪ SU(N)` and Character Sum Vanishing -/
+/-! ## Section 1: Cyclic Center Embedding `ℤ_N ↪ SU(N)` via `ZMod.stdAddChar` -/
 
-/-- The scalar `N`-th root of unity `ω^k = exp(2πi k / N)` for `k : ZMod N`. -/
-noncomputable def centerScalar (N : ℕ) (k : ZMod N) : ℂ :=
-  Complex.exp (2 * ↑Real.pi * Complex.I * (k.val : ℂ) / (N : ℂ))
-
-theorem centerScalar_zero (N : ℕ) [NeZero N] : centerScalar N 0 = 1 := by
-  simp [centerScalar]
-
-private theorem norm_centerScalar (N : ℕ) (k : ZMod N) : ‖centerScalar N k‖ = 1 := by
-  unfold centerScalar
-  have hre : (2 * ↑Real.pi * Complex.I * (k.val : ℂ) / (N : ℂ)) =
-      (((2 * Real.pi * (k.val : ℝ) / (N : ℝ) : ℝ) : ℂ) * Complex.I) := by
-    push_cast
-    ring
-  rw [hre, Complex.norm_exp_ofReal_mul_I]
-
-private theorem centerScalar_conj_mul (N : ℕ) (k : ZMod N) :
-    star (centerScalar N k) * centerScalar N k = 1 := by
-  rw [TruthMines.Core.complex_star_mul_eq_norm_sq, norm_centerScalar]
-  norm_num
-
-private theorem centerScalar_pow_eq_one (N : ℕ) [NeZero N] (k : ZMod N) :
-    centerScalar N k ^ N = 1 := by
-  unfold centerScalar
-  rw [← Complex.exp_nat_mul]
-  have hN : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-  have harg : (N : ℂ) * (2 * ↑Real.pi * Complex.I * (k.val : ℂ) / (N : ℂ)) =
-      (k.val : ℂ) * (2 * ↑Real.pi * Complex.I) := by
-    field_simp [hN]
-  rw [harg, Complex.exp_nat_mul_two_pi_mul_I]
-
-theorem centerScalar_add (N : ℕ) [NeZero N] (j k : ZMod N) :
-    centerScalar N (j + k) = centerScalar N j * centerScalar N k := by
-  unfold centerScalar
-  rw [← Complex.exp_add]
-  have hN : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-  have hmod : ((j + k).val : ℕ) + N * ((j.val + k.val) / N) = j.val + k.val := by
-    rw [ZMod.val_add]
-    exact Nat.mod_add_div (j.val + k.val) N
-  set q : ℕ := (j.val + k.val) / N
-  have hcast : (((j + k).val : ℂ) + (N : ℂ) * (q : ℂ)) = (j.val : ℂ) + (k.val : ℂ) := by
-    exact_mod_cast hmod
-  have hdiff : 2 * ↑Real.pi * Complex.I * ((j.val : ℂ) + (k.val : ℂ)) / (N : ℂ) =
-      2 * ↑Real.pi * Complex.I * ((j + k).val : ℂ) / (N : ℂ) +
-      (q : ℂ) * (2 * ↑Real.pi * Complex.I) := by
-    rw [← hcast]
-    field_simp [hN]
-  have hsum : 2 * ↑Real.pi * Complex.I * (j.val : ℂ) / (N : ℂ) +
-      2 * ↑Real.pi * Complex.I * (k.val : ℂ) / (N : ℂ) =
-      2 * ↑Real.pi * Complex.I * ((j.val : ℂ) + (k.val : ℂ)) / (N : ℂ) := by
-    ring
-  rw [hsum, hdiff, Complex.exp_add, Complex.exp_nat_mul, Complex.exp_two_pi_mul_I, one_pow,
-    mul_one]
-
-theorem centerScalar_eq_one_iff {N : ℕ} [NeZero N] (k : ZMod N) :
-    centerScalar N k = 1 ↔ k = 0 := by
-  constructor
-  · intro hk
-    unfold centerScalar at hk
-    rw [Complex.exp_eq_one_iff] at hk
-    rcases hk with ⟨m, hm⟩
-    have hN_ne : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
-    have hpi_ne : (2 * ↑Real.pi * Complex.I : ℂ) ≠ 0 := by
-      simp [Real.pi_ne_zero, Complex.I_ne_zero]
-    have hm' : (k.val : ℂ) = (m : ℂ) * (N : ℂ) := by
-      apply mul_left_cancel₀ hpi_ne
-      calc
-        (2 * ↑Real.pi * Complex.I : ℂ) * (k.val : ℂ) =
-            (2 * ↑Real.pi * Complex.I * (k.val : ℂ) / (N : ℂ)) * (N : ℂ) := by
-          field_simp [hN_ne]
-        _ = ((m : ℂ) * (2 * ↑Real.pi * Complex.I)) * (N : ℂ) := by rw [hm]
-        _ = (2 * ↑Real.pi * Complex.I) * ((m : ℂ) * (N : ℂ)) := by ring
-    have hmz : (k.val : ℤ) = m * (N : ℤ) := by exact_mod_cast hm'
-    have hk_lt : (k.val : ℤ) < (N : ℤ) := by exact_mod_cast ZMod.val_lt k
-    have hk_nn : (0 : ℤ) ≤ (k.val : ℤ) := Int.natCast_nonneg k.val
-    have hN_pos : (0 : ℤ) < (N : ℤ) := by exact_mod_cast NeZero.pos N
-    have hm0 : m = 0 := by nlinarith
-    rw [hm0, zero_mul] at hmz
-    have hval0 : k.val = 0 := by exact_mod_cast hmz
-    exact (ZMod.val_eq_zero k).mp hval0
-  · rintro rfl
-    exact centerScalar_zero N
-
-/-- Embedding of the cyclic center `ℤ_N` into `SU(N)` via `k ↦ ω^k I_N`. -/
+/-- Embedding of the cyclic center `ℤ_N` into `SU(N)` via `k ↦ ZMod.stdAddChar k • I_N`. -/
 noncomputable def centerPhase (N : ℕ) [NeZero N] (k : ZMod N) : SUN N :=
-  ⟨centerScalar N k • (1 : Matrix (Fin N) (Fin N) ℂ), by
+  ⟨(ZMod.stdAddChar k : ℂ) • (1 : Matrix (Fin N) (Fin N) ℂ), by
     rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff']
     refine ⟨?_, ?_⟩
-    · rw [star_eq_conjTranspose, Matrix.conjTranspose_smul, Matrix.conjTranspose_one,
-        Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul,
-        centerScalar_conj_mul, one_smul]
-    · rw [Matrix.det_smul, Fintype.card_fin, Matrix.det_one, mul_one, centerScalar_pow_eq_one]⟩
+    · have hnorm : star (ZMod.stdAddChar k) * ZMod.stdAddChar k = 1 := by
+        rw [TruthMines.Core.complex_star_mul_eq_norm_sq, ZMod.stdAddChar_apply,
+          Circle.norm_coe]
+        norm_num
+      rw [star_eq_conjTranspose, Matrix.conjTranspose_smul, Matrix.conjTranspose_one,
+        Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, hnorm, one_smul]
+    · have hpow : (ZMod.stdAddChar k) ^ N = 1 := by
+        rw [← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul,
+          AddChar.map_zero_eq_one]
+      rw [Matrix.det_smul, Fintype.card_fin, Matrix.det_one, mul_one, hpow]⟩
 
 theorem centerPhase_zero (N : ℕ) [NeZero N] : centerPhase N 0 = 1 := by
   apply Subtype.ext
-  simp [centerPhase, centerScalar_zero]
+  simp [centerPhase, AddChar.map_zero_eq_one]
 
 theorem centerPhase_mul (N : ℕ) [NeZero N] (j k : ZMod N) :
     centerPhase N (j + k) = centerPhase N j * centerPhase N k := by
   apply Subtype.ext
   ext a b
-  change (centerScalar N (j + k) • (1 : Matrix (Fin N) (Fin N) ℂ)) a b =
-    ((centerScalar N j • (1 : Matrix (Fin N) (Fin N) ℂ)) *
-      (centerScalar N k • (1 : Matrix (Fin N) (Fin N) ℂ))) a b
-  rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, centerScalar_add]
+  change (ZMod.stdAddChar (j + k) • (1 : Matrix (Fin N) (Fin N) ℂ)) a b =
+    ((ZMod.stdAddChar j • (1 : Matrix (Fin N) (Fin N) ℂ)) *
+      (ZMod.stdAddChar k • (1 : Matrix (Fin N) (Fin N) ℂ))) a b
+  rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, AddChar.map_add_eq_mul]
 
 theorem centerPhase_inv (N : ℕ) [NeZero N] (k : ZMod N) :
     (centerPhase N k)⁻¹ = centerPhase N (-k) := by
   apply inv_eq_of_mul_eq_one_right
   rw [← centerPhase_mul, add_neg_cancel, centerPhase_zero]
-
-theorem sum_centerScalar_eq_zero {N : ℕ} [NeZero N] (hN : 2 ≤ N) :
-    ∑ k : ZMod N, centerScalar N k = 0 := by
-  have h1_ne : centerScalar N 1 ≠ 1 := by
-    rw [Ne, centerScalar_eq_one_iff]
-    let _ : Fact (1 < N) := ⟨by omega⟩
-    exact one_ne_zero
-  have hshift : centerScalar N 1 * (∑ k : ZMod N, centerScalar N k) =
-      ∑ k : ZMod N, centerScalar N k := by
-    rw [Finset.mul_sum]
-    simp_rw [← centerScalar_add]
-    exact Fintype.sum_equiv (Equiv.addLeft (1 : ZMod N)) _ _ (fun _ => rfl)
-  have hzero : (centerScalar N 1 - 1) * (∑ k : ZMod N, centerScalar N k) = 0 := by
-    rw [sub_mul, one_mul, hshift, sub_self]
-  exact (mul_eq_zero.mp hzero).resolve_left (sub_ne_zero.mpr h1_ne)
 
 /-! ## Section 2: Determinant-`1` `𝔰𝔲(N)` Exponential Curves and Adjoint Schur Annihilation -/
 
@@ -597,41 +506,22 @@ theorem integral_sunHaar_conj_entry_eq_zero {N : ℕ}
     exact (mul_eq_zero.mp hsum.symm).resolve_left hNc
   · exact hoff a b hab
 
-/-! ## Section 3: Fundamental `SU(N)` Schur–Weingarten Orthogonality and Creutz Trace Identities -/
+/-! ## Section 3: Fundamental `SU(N)` Schur–Weingarten Orthogonality and Trace Contractions -/
 
-private def sunMatrixUnit {N : ℕ} (j l : Fin N) : Matrix (Fin N) (Fin N) ℂ :=
-  fun r c => if r = j ∧ c = l then 1 else 0
-
-private theorem trace_sunMatrixUnit {N : ℕ} (j l : Fin N) :
-    (sunMatrixUnit j l).trace = if j = l then (1 : ℂ) else 0 := by
-  change (∑ r : Fin N, if r = j ∧ r = l then (1 : ℂ) else 0) = _
-  by_cases hjl : j = l
-  · subst hjl; simp
-  · simp only [hjl, ↓reduceIte]
-    refine Finset.sum_eq_zero fun r _ => ?_
-    have hnot : ¬(r = j ∧ r = l) := fun ⟨h1, h2⟩ => hjl (h1.symm.trans h2)
-    simp [hnot]
-
-private theorem sunAdjoint_sunMatrixUnit_apply {N : ℕ} (g : SUN N) (i j k l : Fin N) :
-    sunAdjoint g (sunMatrixUnit j l) i k = g.1 i j * star (g.1 k l) := by
+private theorem sunAdjoint_single_apply {N : ℕ} (g : SUN N) (i j k l : Fin N) :
+    sunAdjoint g (Matrix.single j l (1 : ℂ)) i k = g.1 i j * star (g.1 k l) := by
   have hinv_eq : (g⁻¹).1 = (g.1)ᴴ := by
     change (star g).1 = (g.1)ᴴ
     simp [Matrix.star_eq_conjTranspose]
   unfold sunAdjoint
-  rw [hinv_eq]
-  simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, sunMatrixUnit]
-  have hinner : ∀ m : Fin N,
-      (∑ n : Fin N, g.1 i n * (if n = j ∧ m = l then (1 : ℂ) else 0)) =
-        if m = l then g.1 i j else 0 := by
-    intro m
-    by_cases hml : m = l
-    · subst hml; simp
-    · simp [hml]
-  simp_rw [hinner]
-  simp
+  rw [hinv_eq, Matrix.mul_assoc, Matrix.mul_apply, Finset.sum_eq_single j]
+  · rw [Matrix.single_mul_apply_same, one_mul, Matrix.conjTranspose_apply]
+  · intro b _ hbj
+    rw [Matrix.single_mul_apply_of_ne (1 : ℂ) j l b k hbj, mul_zero]
+  · simp
 
 /-- Exact fundamental-representation `SU(N)` Schur–Weingarten matrix-coefficient orthogonality
-(Creutz, *J. Math. Phys.* **19** (1978), Eq. (6)):
+(Creutz, *J. Math. Phys.* **19** (1978), Eqs. (22)–(23), p. 2045):
 for every `N ≥ 1` and `i, j, k, l : Fin N`,
 `∫ g : SUN N, g.1 i j * star (g.1 k l) ∂(sunHaar N) = if i = k ∧ j = l then 1 / N else 0`. -/
 theorem integral_sunHaar_entry_mul_conj_eq
@@ -639,11 +529,16 @@ theorem integral_sunHaar_entry_mul_conj_eq
     (∫ g : SUN N, g.1 i j * star (g.1 k l) ∂(sunHaar N)) =
       if i = k ∧ j = l then (1 : ℂ) / (N : ℂ) else 0 := by
   let c : ℂ := (if j = l then (1 : ℂ) else 0) / (N : ℂ)
-  let X : Matrix (Fin N) (Fin N) ℂ := sunMatrixUnit j l - c • (1 : Matrix (Fin N) (Fin N) ℂ)
+  let X : Matrix (Fin N) (Fin N) ℂ :=
+    Matrix.single j l (1 : ℂ) - c • (1 : Matrix (Fin N) (Fin N) ℂ)
   have hN_ne : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne N)
+  have htr_single : (Matrix.single j l (1 : ℂ)).trace = if j = l then (1 : ℂ) else 0 := by
+    by_cases hjl : j = l
+    · subst hjl; simp [Matrix.trace_single_eq_same]
+    · simp [hjl, Matrix.trace_single_eq_of_ne j l (1 : ℂ) hjl]
   have hXtr : X.trace = 0 := by
     dsimp only [X, c]
-    rw [Matrix.trace_sub, trace_sunMatrixUnit, Matrix.trace_smul, Matrix.trace_one,
+    rw [Matrix.trace_sub, htr_single, Matrix.trace_smul, Matrix.trace_one,
       Fintype.card_fin, smul_eq_mul, div_mul_cancel₀ _ hN_ne, sub_self]
   have hzero := integral_sunHaar_conj_entry_eq_zero (N := N) hXtr i k
   have hpt : ∀ g : SUN N,
@@ -651,7 +546,7 @@ theorem integral_sunHaar_entry_mul_conj_eq
         g.1 i j * star (g.1 k l) - (if i = k ∧ j = l then (1 : ℂ) / (N : ℂ) else 0) := by
     intro g
     have hsub : sunAdjoint g X =
-        sunAdjoint g (sunMatrixUnit j l) - c • (1 : Matrix (Fin N) (Fin N) ℂ) := by
+        sunAdjoint g (Matrix.single j l (1 : ℂ)) - c • (1 : Matrix (Fin N) (Fin N) ℂ) := by
       unfold sunAdjoint
       dsimp only [X]
       rw [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul,
@@ -661,8 +556,9 @@ theorem integral_sunHaar_entry_mul_conj_eq
       rw [hgg]
     have happly := congrFun (congrFun hsub i) k
     change sunAdjoint g X i k =
-      sunAdjoint g (sunMatrixUnit j l) i k - c * (1 : Matrix (Fin N) (Fin N) ℂ) i k at happly
-    rw [happly, sunAdjoint_sunMatrixUnit_apply]
+      sunAdjoint g (Matrix.single j l (1 : ℂ)) i k - c * (1 : Matrix (Fin N) (Fin N) ℂ) i k
+      at happly
+    rw [happly, sunAdjoint_single_apply]
     congr 1
     dsimp only [c]
     by_cases hik : i = k
@@ -675,40 +571,14 @@ theorem integral_sunHaar_entry_mul_conj_eq
       rw [h1, mul_zero]
       simp [hik]
   have hint1 : Integrable (fun g : SUN N => g.1 i j * star (g.1 k l)) (sunHaar N) := by
-    have hc := continuous_sunAdjoint_entry (sunMatrixUnit j l) i k
-    simpa only [sunAdjoint_sunMatrixUnit_apply] using
+    have hc := continuous_sunAdjoint_entry (Matrix.single j l (1 : ℂ)) i k
+    simpa only [sunAdjoint_single_apply] using
       hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   simp_rw [hpt] at hzero
   rw [integral_sub hint1 (integrable_const _), integral_const] at hzero
   have huniv : (sunHaar N).real Set.univ = 1 := by simp [Measure.real, measure_univ]
   rw [huniv, one_smul] at hzero
   exact sub_eq_zero.mp hzero
-
-/-- First-moment Haar vanishing of every matrix entry `g_{ij}` on `SU(N)` for `N ≥ 2`. -/
-theorem integral_sunHaar_entry_eq_zero
-    {N : ℕ} (hN : 2 ≤ N) (i j : Fin N) :
-    (∫ g : SUN N, g.1 i j ∂(sunHaar N)) = 0 := by
-  have : NeZero N := ⟨by omega⟩
-  let I_c : ℂ := ∫ g : SUN N, g.1 i j ∂(sunHaar N)
-  have hshift : ∀ k : ZMod N, centerScalar N k * I_c = I_c := by
-    intro k
-    have hmul_eq : ∀ g : SUN N, (centerPhase N k * g).1 i j = centerScalar N k * g.1 i j := by
-      intro g
-      have hcp : (centerPhase N k).1 = centerScalar N k • (1 : Matrix (Fin N) (Fin N) ℂ) := rfl
-      change ((centerPhase N k).1 * g.1) i j = _
-      rw [hcp, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_apply, smul_eq_mul]
-    calc centerScalar N k * I_c
-        = ∫ g : SUN N, centerScalar N k * g.1 i j ∂(sunHaar N) := (integral_const_mul _ _).symm
-      _ = ∫ g : SUN N, (centerPhase N k * g).1 i j ∂(sunHaar N) := by simp_rw [hmul_eq]
-      _ = I_c := integral_mul_left_eq_self (μ := sunHaar N) (fun g : SUN N => g.1 i j)
-            (centerPhase N k)
-  have hsum : (∑ k : ZMod N, centerScalar N k) * I_c = (N : ℂ) * I_c := by
-    rw [Finset.sum_mul]
-    simp_rw [hshift]
-    simp [ZMod.card N]
-  rw [sum_centerScalar_eq_zero hN, zero_mul] at hsum
-  have hN_ne : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  exact (mul_eq_zero.mp hsum.symm).resolve_left hN_ne
 
 /-- First-moment Haar vanishing of the complex linear trace `Tr(g J)` on `SU(N)` for `N ≥ 2`. -/
 theorem integral_sunHaar_trace_mul_eq_zero
@@ -717,29 +587,50 @@ theorem integral_sunHaar_trace_mul_eq_zero
   have : NeZero N := ⟨by omega⟩
   let I_c : ℂ := ∫ g : SUN N, (g.1 * J).trace ∂(sunHaar N)
   change I_c = 0
-  have hshift : ∀ k : ZMod N, centerScalar N k * I_c = I_c := by
+  have hshift : ∀ k : ZMod N, (ZMod.stdAddChar k : ℂ) * I_c = I_c := by
     intro k
     have hmul_eq : ∀ g : SUN N,
-        (((centerPhase N k * g).1) * J).trace = centerScalar N k * (g.1 * J).trace := by
+        (((centerPhase N k * g).1) * J).trace = (ZMod.stdAddChar k : ℂ) * (g.1 * J).trace := by
       intro g
-      have hcp : (centerPhase N k).1 = centerScalar N k • (1 : Matrix (Fin N) (Fin N) ℂ) := rfl
+      have hcp : (centerPhase N k).1 =
+          (ZMod.stdAddChar k : ℂ) • (1 : Matrix (Fin N) (Fin N) ℂ) := rfl
       change ((centerPhase N k).1 * g.1 * J).trace = _
       rw [hcp, Matrix.smul_mul, Matrix.one_mul, Matrix.smul_mul, Matrix.trace_smul, smul_eq_mul]
-    calc centerScalar N k * I_c
-        = ∫ g : SUN N, centerScalar N k * (g.1 * J).trace ∂(sunHaar N) :=
+    calc (ZMod.stdAddChar k : ℂ) * I_c
+        = ∫ g : SUN N, (ZMod.stdAddChar k : ℂ) * (g.1 * J).trace ∂(sunHaar N) :=
             (integral_const_mul _ _).symm
       _ = ∫ g : SUN N, (((centerPhase N k * g).1) * J).trace ∂(sunHaar N) := by
             simp_rw [hmul_eq]
       _ = I_c :=
             integral_mul_left_eq_self (μ := sunHaar N) (fun g : SUN N => (g.1 * J).trace)
               (centerPhase N k)
-  have hsum : (∑ k : ZMod N, centerScalar N k) * I_c = (N : ℂ) * I_c := by
+  have hsum : (∑ k : ZMod N, (ZMod.stdAddChar k : ℂ)) * I_c = (N : ℂ) * I_c := by
     rw [Finset.sum_mul]
     simp_rw [hshift]
     simp [ZMod.card N]
-  rw [sum_centerScalar_eq_zero hN, zero_mul] at hsum
+  have hne : (ZMod.stdAddChar : AddChar (ZMod N) ℂ) ≠ 0 := by
+    intro h0
+    have h10 : (ZMod.stdAddChar : AddChar (ZMod N) ℂ) 1 =
+        (ZMod.stdAddChar : AddChar (ZMod N) ℂ) 0 := by
+      rw [h0, AddChar.zero_apply, AddChar.zero_apply]
+    let _ : Fact (1 < N) := ⟨by omega⟩
+    exact one_ne_zero (ZMod.injective_stdAddChar h10)
+  rw [AddChar.sum_eq_zero_iff_ne_zero.mpr hne, zero_mul] at hsum
   have hN_ne : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
   exact (mul_eq_zero.mp hsum.symm).resolve_left hN_ne
+
+/-- First-moment Haar vanishing of every matrix entry `g_{ij}` on `SU(N)` for `N ≥ 2`. -/
+theorem integral_sunHaar_entry_eq_zero
+    {N : ℕ} (hN : 2 ≤ N) (i j : Fin N) :
+    (∫ g : SUN N, g.1 i j ∂(sunHaar N)) = 0 := by
+  have hpt : ∀ g : SUN N, (g.1 * Matrix.single j i (1 : ℂ)).trace = g.1 i j := by
+    intro g
+    rw [Matrix.trace_mul_comm, Matrix.trace, Finset.sum_eq_single j]
+    · simp [Matrix.diag, Matrix.single_mul_apply_same]
+    · intro b _ hbj
+      simp [Matrix.diag, Matrix.single_mul_apply_of_ne (1 : ℂ) j i b b hbj]
+    · simp
+  simpa only [hpt] using integral_sunHaar_trace_mul_eq_zero hN (Matrix.single j i (1 : ℂ))
 
 /-- Exact sesquilinear `SU(N)` Weingarten trace pairing:
 `∫ g : SUN N, Tr(g A) * conj(Tr(g B)) ∂(sunHaar N) = (1 / N) * Tr(A * Bᴴ)`. -/
@@ -814,8 +705,9 @@ theorem integral_sunHaar_trace_mul_conj_trace_eq
   rw [Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => by ring
 
-/-- Creutz single-link trace-sewing identity on `SU(N)`
-(Creutz, *J. Math. Phys.* **19** (1978), Eq. (8)):
+/-- Single-link trace-sewing identity on `SU(N)`
+(derived by trace contraction from Creutz, *J. Math. Phys.* **19** (1978), Eqs. (22)–(23),
+p. 2045):
 `∫ g : SUN N, Tr(A g) * Tr(g⁻¹ B) ∂(sunHaar N) = (1 / N) * Tr(A B)`. -/
 theorem integral_sunHaar_trace_mul_trace_inv
     (N : ℕ) [NeZero N] (A B : Matrix (Fin N) (Fin N) ℂ) :
@@ -836,8 +728,9 @@ theorem integral_sunHaar_trace_mul_trace_inv
   simp_rw [hpt]
   rw [integral_sunHaar_trace_mul_conj_trace_eq N A Bᴴ, Matrix.conjTranspose_conjTranspose]
 
-/-- Creutz single-link trace-splitting identity on `SU(N)`
-(Creutz, *J. Math. Phys.* **19** (1978), Eq. (9)):
+/-- Single-link trace-splitting identity on `SU(N)`
+(derived by trace contraction from Creutz, *J. Math. Phys.* **19** (1978), Eqs. (22)–(23),
+p. 2045):
 `∫ g : SUN N, Tr(A g B g⁻¹) ∂(sunHaar N) = (1 / N) * Tr(A) * Tr(B)`. -/
 theorem integral_sunHaar_trace_conj
     (N : ℕ) [NeZero N] (A B : Matrix (Fin N) (Fin N) ℂ) :

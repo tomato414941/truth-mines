@@ -27,8 +27,8 @@ noncomputable section
 private abbrev lay (T : ℕ) (S : Fin 3 → ℕ) : Fin 4 → ℕ :=
   Fin.cons T S
 
-private instance layNeZero (T : ℕ) (S : Fin 3 → ℕ) [NeZero T]
-    [∀ i, NeZero (S i)] (i : Fin 4) : NeZero (lay T S i) := by
+instance layNeZero (T : ℕ) (S : Fin 3 → ℕ) [NeZero T]
+    [∀ i, NeZero (S i)] (i : Fin 4) : NeZero ((Fin.cons T S : Fin 4 → ℕ) i) := by
   refine Fin.cases ?_ (fun j => ?_) i
   · change NeZero T
     infer_instance
@@ -562,7 +562,7 @@ private theorem partitionFunction_hasSum_consExtent
     rw [actualWilsonPartition_cyclicProjectedKernel (N := N) (T := n + 1) (S := S) β]
     exact spatialPhysicalWilsonTransfer_hasSum_periodicKernel hβ n e
 
-private theorem partitionFunction_congr {N : ℕ} {L₁ L₂ : Fin 4 → ℕ}
+theorem partitionFunction_congr {N : ℕ} {L₁ L₂ : Fin 4 → ℕ}
     [∀ i, NeZero (L₁ i)] [∀ i, NeZero (L₂ i)] (h : L₁ = L₂) (β : ℝ) :
     partitionFunction N L₁ β = partitionFunction N L₂ β := by
   subst L₂

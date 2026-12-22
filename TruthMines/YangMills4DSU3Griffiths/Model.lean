@@ -38,8 +38,7 @@ set_option autoImplicit false
 namespace TruthMines.YangMills4DSU3Griffiths
 
 open TruthMines.Core.MeasureTheory.GaugeTheory
-  (SUN centerScalar centerScalar_zero centerScalar_add centerScalar_eq_one_iff
-    centerPhase centerPhase_inv)
+  (SUN centerPhase centerPhase_inv)
 
 open MeasureTheory Set Finset Matrix Filter Topology
 open scoped BigOperators Matrix
@@ -49,18 +48,24 @@ abbrev SU3 := SUN 3
 
 /-! ## Section 2: Algebraic `ℤ₃` Center Subgroup `Z(SU(3))` -/
 
-/-- Center character `k ↦ exp(2πi k / 3)` on `ZMod 3`, specializing `centerScalar 3`. -/
+/-- Center character `k ↦ exp(2πi k / 3)` on `ZMod 3`, aliasing Mathlib's `ZMod.stdAddChar`. -/
 noncomputable abbrev omega3Pow (k : ZMod 3) : ℂ :=
-  centerScalar 3 k
+  ZMod.stdAddChar k
 
 theorem omega3Pow_zero : omega3Pow 0 = 1 :=
-  centerScalar_zero 3
+  AddChar.map_zero_eq_one ZMod.stdAddChar
 
 theorem omega3Pow_add (a b : ZMod 3) : omega3Pow (a + b) = omega3Pow a * omega3Pow b :=
-  centerScalar_add 3 a b
+  AddChar.map_add_eq_mul ZMod.stdAddChar a b
 
-theorem omega3Pow_eq_one_iff (k : ZMod 3) : omega3Pow k = 1 ↔ k = 0 :=
-  centerScalar_eq_one_iff k
+theorem omega3Pow_eq_one_iff (k : ZMod 3) : omega3Pow k = 1 ↔ k = 0 := by
+  constructor
+  · intro hk
+    apply ZMod.injective_stdAddChar
+    rw [AddChar.map_zero_eq_one]
+    exact hk
+  · rintro rfl
+    exact omega3Pow_zero
 
 /-- Center element `exp(2πi k / 3) I₃ ∈ SU(3)` for `k : ZMod 3`, specializing `centerPhase 3`. -/
 noncomputable abbrev centerPhase3 (k : ZMod 3) : SU3 :=

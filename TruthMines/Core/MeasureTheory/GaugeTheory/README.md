@@ -182,26 +182,50 @@ even-slice matching forest with a product-Haar skew-product change of variables
 (`MeasurePreserving.skew_product`) to express the periodic partition function as
 a coarse product-Haar integral of a strictly positive one-axis coarse weight on
 the halved torus, invariant under coarse local `SU(N)` gauge transformations
-whenever the balancing map is conjugation-equivariant. General gauge-invariant
-observables reduce to iterated coarse-plus-detail Haar integrals, and
-two-step longitudinal holonomy observables factor out against the coarse weight.
-For `SU(2)`, the closed-form matrix square root `(2 + Re Tr Ξ)^{-1/2} (I₂ + Ξ)`
-(`I₂` at `-I₂`) supplies a Borel-measurable conjugation-equivariant balancing
-map. These are exact finite-volume change-of-variables identities rather than
-multiscale renormalization or UV-stability bounds.
+whenever the balancing map is conjugation-equivariant. General continuous
+gauge-invariant observables reduce to iterated coarse-plus-detail Haar integrals,
+and two-step longitudinal holonomy observables factor out against the coarse
+weight. For `SU(2)`, the closed-form matrix square root
+`(2 + Re Tr Ξ)^{-1/2} (I₂ + Ξ)` (`I₂` at `-I₂`) supplies a Borel-measurable
+conjugation-equivariant balancing map. These are exact finite-volume
+change-of-variables identities rather than multiscale renormalization or
+UV-stability bounds.
+
+## Periodic chessboard inequalities and multi-slab large-field bounds
+
+[`WilsonChessboard.lean`](WilsonChessboard.lean) proves the real-valued periodic
+dihedral reflection chessboard inequality on `ZMod (2 * M)` for arbitrary `1 ≤ M`
+(Fröhlich–Lieb, Section II.B, Theorem 2.2(1); Fröhlich–Israel–Lieb–Simon,
+Section 4, Theorem 4.1, Eq. (4.3); Biskup, Section 5.2, Theorem 5.8) without
+restricting the circumference `2 * M` to powers of two or asserting the
+additional multilinear seminorm statement of Fröhlich–Israel–Lieb–Simon
+Theorem 4.1, and instantiates it with both reflection-positivity planes on the
+periodic four-dimensional Wilson lattice. Across site hyperplanes (`1 ≤ M`,
+arbitrary real `β`), continuous temporal-slab observables satisfy the
+`2 * M`-power chessboard bound against their alternating slab-reflected tilings,
+reducing to homogeneous slab tilings for slab-reflection-symmetric observables.
+Across link hyperplanes (`2 ≤ M`, `0 ≤ β`), continuous gauge-invariant
+spatial-slice observables satisfy the homogeneous `2 * M`-power chessboard bound
+directly. Applying the symmetric temporal-slab chessboard bound to
+`exp (β * temporalSlabDefect t U)` for `1 ≤ N` and `0 ≤ β` gives multi-slab
+Peierls exponential-moment and `wilsonMeasure` large-field tail bounds in terms
+of `(partitionFunction N L β)⁻¹` and `exp (-β * δ)`. These are finite-volume
+periodic correlation and large-field inequalities rather than continuum or
+infinite-volume cluster bounds.
 
 ## Fundamental `SU(N)` Schur–Weingarten moments and periodic transfer spectrum
 
 [`SUNSchurWeingarten.lean`](SUNSchurWeingarten.lean) consolidates the
 determinant-one `𝔰𝔲(N)` exponential map `sunExp` from the four-dimensional
-plaquette-correlation package and generalizes the `SU(3)` cyclic center and
-fundamental Haar moment identities of the `SU(3)` Griffiths package to
-arbitrary `N`. It proves cyclic `ℤ_N` center character sum vanishing for
-`N ≥ 2`, traceless adjoint Haar annihilation, entrywise fundamental
-orthogonality `∫ g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` (Creutz,
-*J. Math. Phys.* 19, 1978, Eq. (6)), complex linear trace vanishing for `N ≥ 2`,
-single-link trace sewing and splitting (Eqs. (8)–(9)), and unit `L²` norm of
-the fundamental character. Unlike [`CompactGraphFourier.lean`](CompactGraphFourier.lean),
+plaquette-correlation package and generalizes the `SU(3)` cyclic center
+embedding (`ZMod.stdAddChar k • 1`) and fundamental Haar moment identities of
+the `SU(3)` Griffiths package to arbitrary `N`. It proves traceless adjoint Haar
+annihilation, entrywise fundamental orthogonality
+`∫ g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` (Creutz, *J. Math. Phys.* 19,
+1978, Eqs. (22)–(23), p. 2045), complex linear trace and entry vanishing for
+`N ≥ 2` via `ZMod.stdAddChar`, single-link trace pairing, sewing, and splitting
+derived by trace contraction from Eqs. (22)–(23), and unit `L²` norm of the
+fundamental character. Unlike [`CompactGraphFourier.lean`](CompactGraphFourier.lean),
 which assumes `[Representation.IsIrreducible]` for general representations,
 this module establishes concrete `SU(N)` fundamental matrix orthogonality and
 traceless adjoint annihilation directly on `SUN N` without `RepresentationTheory`
@@ -211,11 +235,12 @@ imports.
 proves four-dimensional hypercubic axis-permutation invariance of the periodic
 Wilson partition function and combines [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean)
 with the compact positive operator eigenbasis theorem in
-[`CompactPositiveEigenbasis.lean`](../../OperatorTheory/CompactPositiveEigenbasis.lean)
+[`CompactPositiveEigenbasis.lean`](../../OperatorTheory/OsterwalderSchrader/CompactPositiveEigenbasis.lean)
 to expand `Z_N(Fin.cons T S; β)` (`T ≥ 1`, `β ≥ 0`) as a convergent series
 `∑' j, (λ j) ^ T` of real nonnegative eigenvalues of
 `spatialPhysicalWilsonTransfer β` on `gaugeFixed` (Lüscher, Les Houches 1988,
 Eq. (2.13)). From this nonnegative spectral series it derives periodic
 axis-doubling submultiplicativity `Z_N(L[μ := 2 b]; β) ≤ Z_N(L[μ := b]; β)^2`
-and finite-volume pressure monotonicity under doubling any periodic axis. No
+and finite-volume pressure monotonicity under doubling any periodic axis
+(Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* 62, 1978, Section 2). No
 volume-uniform or continuum spectral-gap statement is claimed.
