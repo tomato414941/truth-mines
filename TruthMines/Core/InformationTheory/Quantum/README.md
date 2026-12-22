@@ -2,7 +2,8 @@
 
 ## Scope and Track Alignment
 
-This directory implements Target 1 (*Quantum channels & data processing*) of the approved
+This directory covers Target 1 (*Quantum channels & data processing*) and shared results
+toward Target 2 (*Lieb concavity & strong subadditivity of von Neumann entropy*) of the approved
 `quantum-many-body-info` foundation track in [`TruthMines/Core/FOUNDATIONS.md`](../../FOUNDATIONS.md)
 under namespace `TruthMines.Core.InformationTheory.Quantum`:
 
@@ -16,6 +17,10 @@ under namespace `TruthMines.Core.InformationTheory.Quantum`:
   Target 2 groundwork for von Neumann spectral entropy `DensityMatrix.vonNeumannEntropy` bridged
   directly to `TruthMines.Core.InformationTheory.Law` (`0 ≤ S(ρ) ≤ log |ι|`, unitary invariance,
   and `S(ρ) = 0 ↔ ρ² = ρ`).
+- **`ComplementTwirl.lean`**: A single family of signed-permutation unitaries realizes the
+  normalized complementary partial trace as an average of unitary conjugations, uniformly
+  for every input matrix. Both relative-entropy monotonicity and finite-volume observable
+  localization use this same theorem.
 - **`ChoiKraus.lean`**: Positive (`IsPositiveMap`), completely positive (`IsCompletelyPositive`),
   and trace-preserving (`IsTracePreserving`) superoperators, the star-algebra block equivalence
   `cstarBlockStarAlgEquiv` (`CStarMatrix α α (Matrix ι ι ℂ) ≃⋆ₐ[ℂ] Matrix (α × ι) (α × ι) ℂ`) and

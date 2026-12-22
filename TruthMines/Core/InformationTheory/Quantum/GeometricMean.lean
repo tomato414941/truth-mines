@@ -323,7 +323,7 @@ theorem geomMean_mono {A₁ A₂ B₁ B₂ : Matrix ι ι ℂ}
     (hA₁ : A₁.PosDef) (hA₂ : A₂.PosDef) (hB₁ : B₁.PosDef) (hB₂ : B₂.PosDef)
     (hA : A₁ ≤ A₂) (hB : B₁ ≤ B₂) :
     geomMean A₁ B₁ ≤ geomMean A₂ B₂ := by
-  apply le_geomMean_of_riccati hA₂ hB₂ (geomMean_nonneg A₁ B₁)
+  apply le_geomMean_of_riccati hA₂ hB₂ (geomMean_posDef hA₁ hB₁).posSemidef.nonneg
   rw [riccati_le_iff_quadForm hA₂ hB₂ (geomMean_isHermitian A₁ B₁)]
   have h1 : geomMean A₁ B₁ * Ring.inverse B₁ * geomMean A₁ B₁ ≤ A₁ := by
     rw [geomMean_riccati hA₁ hB₁]

@@ -165,8 +165,7 @@ private theorem ringInverse_rpow_of_posDef {A : Matrix ι ι ℂ} (hA : A.PosDef
     Ring.inverse (A ^ p) = A ^ (-p) := by
   have hAp : (A ^ p).PosDef := posDef_rpow_of_posDef hA p
   obtain ⟨u, hu⟩ := hAp.isUnit
-  have hmul : A ^ p * A ^ (-p) = 1 := by
-    rw [← CFC.rpow_add hA.isUnit, add_neg_cancel, CFC.rpow_zero A hA.posSemidef.nonneg]
+  have hmul : A ^ p * A ^ (-p) = 1 := CFC.rpow_mul_rpow_neg p hA.isStrictlyPositive
   have hinv_u : (↑u⁻¹ : Matrix ι ι ℂ) = A ^ (-p) := by
     have hm : (u : Matrix ι ι ℂ) * A ^ (-p) = 1 := by rwa [hu]
     calc (↑u⁻¹ : Matrix ι ι ℂ)

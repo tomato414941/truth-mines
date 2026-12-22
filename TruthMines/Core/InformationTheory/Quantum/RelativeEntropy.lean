@@ -2,9 +2,9 @@ module
 
 public import Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Continuity
 public import Mathlib.Analysis.SpecialFunctions.ContinuousFunctionalCalculus.ExpLog.Order
-public import Mathlib.Data.ZMod.Basic
 public import TruthMines.Core.InformationTheory.Quantum.LiebConcavity
-public import TruthMines.Core.InformationTheory.Quantum.DensityAndPartialTrace
+public import TruthMines.Core.InformationTheory.Quantum.ComplementTwirl
+public import TruthMines.Core.LinearAlgebra.Unitary
 
 /-!
 # Positive-Definite Umegaki Quantum Relative Entropy: Joint Convexity and Klein's Inequality
@@ -21,7 +21,7 @@ positive-definite core:
 - Positive-definite Umegaki relative entropy
   `posDefRelativeEntropy A B = Re Tr(A (CFC.log A - CFC.log B))`, its `h → 0⁺` power-difference
   limit from `LiebConcavity.lieb_concavity_trace_mul`, **Joint Convexity**
-  (`posDefRelativeEntropy_convex`), discrete sign-shift Weyl–Heisenberg unitary twirling,
+  (`posDefRelativeEntropy_convex`), signed-permutation unitary twirling from `ComplementTwirl`,
   **Partial-Trace Monotonicity** (`posDefRelativeEntropy_partialTraceRight_le`,
   `posDefRelativeEntropy_partialTraceLeft_le`), and the **equal-trace case of Klein's inequality**
   (`posDefRelativeEntropy_nonneg_of_trace_eq`).
@@ -413,151 +413,25 @@ theorem posDefRelativeEntropy_partialTraceRight_le
       posDefRelativeEntropy A B := by
   by_cases hκ : Nonempty κ
   · have : Nonempty κ := hκ
-    let d : ℕ := Fintype.card κ
-    have : NeZero d := ⟨Fintype.card_ne_zero⟩
-    let e : κ ≃ ZMod d := Fintype.equivOfCardEq (by rw [ZMod.card])
-    let sgn : Bool → ℂ := fun b => if b then -1 else 1
-    have hsgn_star : ∀ b : Bool, star (sgn b) = sgn b := by rintro (_ | _) <;> simp [sgn]
-    have hsgn_sq : ∀ b : Bool, sgn b * sgn b = 1 := by rintro (_ | _) <;> simp [sgn]
-    let W : (κ → Bool) → ZMod d → Matrix κ κ ℂ := fun s c =>
-      Matrix.of fun k₁ k₂ => if e k₁ = e k₂ + c then sgn (s k₁) else 0
-    have hW_unit : ∀ (s : κ → Bool) (c : ZMod d), W s c ∈ Matrix.unitaryGroup κ ℂ := by
-      intro s c
-      rw [Matrix.mem_unitaryGroup_iff']
-      ext k₁ k₂
-      simp only [W, Matrix.mul_apply, Matrix.of_apply, Matrix.one_apply]
-      rw [Finset.sum_eq_single (e.symm (e k₁ + c))]
-      · by_cases hk : k₁ = k₂
-        · subst hk
-          simp [hsgn_star, hsgn_sq]
-        · simp [hk]
-      · intro k _ hk
-        have hne : e k ≠ e k₁ + c := by
-          intro h
-          apply hk
-          apply e.injective
-          rw [Equiv.apply_symm_apply, h]
-        simp [hne]
-      · intro h; exact (h (Finset.mem_univ _)).elim
-    let G := (κ → Bool) × ZMod d
-    let U : G → Matrix (ι × κ) (ι × κ) ℂ := fun g => (1 : Matrix ι ι ℂ) ⊗ₖ W g.1 g.2
-    have hU_unit : ∀ g : G, U g ∈ Matrix.unitaryGroup (ι × κ) ℂ := by
-      intro g
-      rw [Matrix.mem_unitaryGroup_iff', Matrix.star_eq_conjTranspose]
-      dsimp [U]
-      rw [Matrix.conjTranspose_kronecker, ← Matrix.mul_kronecker_mul,
-        Matrix.conjTranspose_one, one_mul, ← Matrix.star_eq_conjTranspose,
-        (Matrix.mem_unitaryGroup_iff').mp (hW_unit g.1 g.2),
-        Matrix.one_kronecker_one]
-    have hsgn_sum : ∀ k₁ k₂ : κ,
-        (∑ s : κ → Bool, sgn (s k₁) * sgn (s k₂)) =
-          if k₁ = k₂ then (Fintype.card (κ → Bool) : ℂ) else 0 := by
-      intro k₁ k₂
-      by_cases hk : k₁ = k₂
-      · subst hk
-        simp [hsgn_sq]
-      · let flip : (κ → Bool) ≃ (κ → Bool) :=
-          { toFun := fun s => Function.update s k₁ (!s k₁)
-            invFun := fun s => Function.update s k₁ (!s k₁)
-            left_inv := fun s => by ext k; by_cases h : k = k₁ <;> simp [Function.update, h]
-            right_inv := fun s => by ext k; by_cases h : k = k₁ <;> simp [Function.update, h] }
-        have hneg :
-            (∑ s : κ → Bool, sgn (s k₁) * sgn (s k₂)) =
-              -(∑ s : κ → Bool, sgn (s k₁) * sgn (s k₂)) := by
-          conv_lhs =>
-            rw [← Equiv.sum_comp flip]
-          rw [← Finset.sum_neg_distrib]
-          refine Finset.sum_congr rfl fun s _ => ?_
-          have h1 : flip s k₁ = !s k₁ := by simp [flip]
-          have h2 : flip s k₂ = s k₂ := by simp [flip, Ne.symm hk]
-          rw [h1, h2]
-          cases s k₁ <;> cases s k₂ <;> simp [sgn]
-        simp only [hk, ↓reduceIte]
-        exact CharZero.eq_neg_self_iff.mp hneg
-    have htwirl : ∀ M : Matrix (ι × κ) (ι × κ) ℂ,
+    obtain ⟨W, hW, hAvg⟩ := exists_complement_twirl (m := ι) (n := κ)
+    let G := Equiv.Perm κ × (κ → Bool)
+    let U : G → Matrix (ι × κ) (ι × κ) ℂ := fun g => (1 : Matrix ι ι ℂ) ⊗ₖ W g
+    have hU_unit (g : G) : U g ∈ Matrix.unitaryGroup (ι × κ) ℂ :=
+      TruthMines.Core.kronecker_mem_unitaryGroup
+        (Matrix.mem_unitaryGroup_iff.mpr (by simp)) (hW g)
+    have hleftScale (a : ℝ) (X : Matrix (ι × κ) (ι × κ) ℂ) :
+        a • X = (a : ℂ) • X := by
+      ext i j
+      simp [Complex.real_smul]
+    have hrightScale (a : ℝ) (X : Matrix ι ι ℂ) : a • X = (a : ℂ) • X := by
+      ext i j
+      simp [Complex.real_smul]
+    have htwirl (M : Matrix (ι × κ) (ι × κ) ℂ) :
         (Fintype.card G : ℝ)⁻¹ • ∑ g : G, U g * M * (U g)ᴴ =
           ((Fintype.card κ : ℝ)⁻¹ • partialTraceRight M) ⊗ₖ (1 : Matrix κ κ ℂ) := by
-      intro M
-      ext ⟨i₁, k₁⟩ ⟨i₂, k₂⟩
-      have hentry : ∀ (s : κ → Bool) (c : ZMod d),
-          (U (s, c) * M * (U (s, c))ᴴ) (i₁, k₁) (i₂, k₂) =
-            sgn (s k₁) * sgn (s k₂) * M (i₁, e.symm (e k₁ - c)) (i₂, e.symm (e k₂ - c)) := by
-        intro s c
-        simp only [U, W, Matrix.mul_apply, Matrix.conjTranspose_apply, Matrix.kronecker_apply,
-          Matrix.one_apply, Matrix.of_apply, Fintype.sum_prod_type]
-        rw [Finset.sum_eq_single i₂]
-        · rw [Finset.sum_eq_single (e.symm (e k₂ - c))]
-          · have he2 : e (e.symm (e k₂ - c)) + c = e k₂ := by simp
-            rw [he2]
-            simp only [↓reduceIte, hsgn_star, one_mul]
-            rw [Finset.sum_eq_single i₁]
-            · rw [Finset.sum_eq_single (e.symm (e k₁ - c))]
-              · have he1 : e (e.symm (e k₁ - c)) + c = e k₁ := by simp
-                rw [he1]
-                simp only [↓reduceIte, one_mul]
-                ring
-              · intro k' _ hk'
-                have hne : e k₁ ≠ e k' + c := by
-                  intro h; apply hk'; apply e.injective; simp [h]
-                simp [hne]
-              · intro h; exact (h (Finset.mem_univ _)).elim
-            · intro i' _ hi'
-              exact Finset.sum_eq_zero fun _ _ => by simp [Ne.symm hi']
-            · intro h; exact (h (Finset.mem_univ _)).elim
-          · intro k' _ hk'
-            have hne : e k₂ ≠ e k' + c := by
-              intro h; apply hk'; apply e.injective; simp [h]
-            simp [hne]
-          · intro h; exact (h (Finset.mem_univ _)).elim
-        · intro i' _ hi'
-          exact Finset.sum_eq_zero fun _ _ => by simp [Ne.symm hi']
-        · intro h; exact (h (Finset.mem_univ _)).elim
-      have hsumG :
-          (∑ g : G, (U g * M * (U g)ᴴ) (i₁, k₁) (i₂, k₂)) =
-            if k₁ = k₂ then
-              (Fintype.card (κ → Bool) : ℂ) * partialTraceRight M i₁ i₂
-            else 0 := by
-        rw [Fintype.sum_prod_type]
-        simp_rw [hentry]
-        have hfactor :
-            (∑ s : κ → Bool, ∑ c : ZMod d,
-                sgn (s k₁) * sgn (s k₂) *
-                  M (i₁, e.symm (e k₁ - c)) (i₂, e.symm (e k₂ - c))) =
-              (∑ s : κ → Bool, sgn (s k₁) * sgn (s k₂)) *
-                ∑ c : ZMod d, M (i₁, e.symm (e k₁ - c)) (i₂, e.symm (e k₂ - c)) := by
-          rw [Finset.sum_mul]
-          refine Finset.sum_congr rfl fun s _ => ?_
-          rw [← Finset.mul_sum]
-        rw [hfactor, hsgn_sum]
-        by_cases hk : k₁ = k₂
-        · subst hk
-          simp only [↓reduceIte, partialTraceRight_apply]
-          congr 1
-          let ψ : ZMod d ≃ κ :=
-            { toFun := fun c => e.symm (e k₁ - c)
-              invFun := fun k => e k₁ - e k
-              left_inv := fun c => by simp
-              right_inv := fun k => by simp }
-          exact Equiv.sum_comp ψ (fun k => M (i₁, k) (i₂, k))
-        · simp [hk]
-      simp only [Matrix.smul_apply, Matrix.sum_apply, Matrix.kronecker_apply, Matrix.one_apply,
-        Complex.real_smul, hsumG]
-      have hcardG : (Fintype.card G : ℝ) =
-          (Fintype.card (κ → Bool) : ℝ) * (Fintype.card κ : ℝ) := by
-        dsimp [G, d]
-        rw [Fintype.card_prod, ZMod.card]
-        push_cast
-        ring
-      have hb_ne : (Fintype.card (κ → Bool) : ℂ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-      have hk_ne : (Fintype.card κ : ℂ) ≠ 0 :=
-        Nat.cast_ne_zero.mpr Fintype.card_ne_zero
-      by_cases hk : k₁ = k₂
-      · subst hk
-        simp only [↓reduceIte, mul_one, hcardG]
-        push_cast
-        field_simp [hb_ne, hk_ne]
-      · simp [hk]
+      rw [hleftScale, hrightScale]
+      simpa only [Complex.ofReal_inv, Complex.ofReal_natCast,
+        Matrix.star_eq_conjTranspose, G, U] using (hAvg M).symm
     have hUG_posDef : ∀ (X : Matrix (ι × κ) (ι × κ) ℂ),
         X.PosDef → ∀ g : G, (U g * X * (U g)ᴴ).PosDef := by
       intro X hX g

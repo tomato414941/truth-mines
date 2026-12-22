@@ -11,9 +11,7 @@ set_option autoImplicit false
 
 open scoped BigOperators Kronecker Matrix Matrix.Norms.L2Operator
 open Matrix
-open TruthMines.Core.InformationTheory.Quantum
-
-namespace TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.CorrelationLightCone
+namespace TruthMines.Core.InformationTheory.Quantum
 
 section SignedPermutations
 
@@ -316,14 +314,17 @@ private theorem prodTwirl_partialTraceRight (A : Matrix (m × n) (m × n) ℂ) :
     inv_mul_cancel₀ (label_card_ne_zero (n := n)), one_smul]
 
 /-- The normalized complementary partial trace, lifted back to the product,
-is a uniform average of conjugations by unitaries on the complementary factor. -/
-theorem exists_complement_twirl [Nonempty n] (A : Matrix (m × n) (m × n) ℂ) :
+is a uniform average of conjugations by unitaries on the complementary factor.
+The same family works for every input matrix. -/
+theorem exists_complement_twirl [Nonempty n] :
     ∃ W : (Equiv.Perm n × (n → Bool)) → Matrix n n ℂ,
       (∀ l, W l ∈ Matrix.unitaryGroup n ℂ) ∧
+      ∀ A : Matrix (m × n) (m × n) ℂ,
       ((Fintype.card n : ℂ)⁻¹ • partialTraceRight A) ⊗ₖ (1 : Matrix n n ℂ) =
         (Fintype.card (Equiv.Perm n × (n → Bool)) : ℂ)⁻¹ •
           ∑ l, ((1 : Matrix m m ℂ) ⊗ₖ W l) * A * star ((1 : Matrix m m ℂ) ⊗ₖ W l) := by
   refine ⟨signedPerm, signedPerm_unitary, ?_⟩
+  intro A
   change ((Fintype.card n : ℂ)⁻¹ • partialTraceRight A) ⊗ₖ (1 : Matrix n n ℂ) = prodTwirl A
   obtain ⟨B, hB⟩ := prodTwirl_supported A
   have htr := prodTwirl_partialTraceRight A
@@ -333,4 +334,4 @@ theorem exists_complement_twirl [Nonempty n] (A : Matrix (m × n) (m × n) ℂ) 
 
 end TensorTwirl
 
-end TruthMines.Core.OperatorTheory.ManyBody.LiebRobinson.CorrelationLightCone
+end TruthMines.Core.InformationTheory.Quantum
