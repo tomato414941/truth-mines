@@ -200,12 +200,6 @@ theorem metricInChart4_contDiffAt (g : PseudoRiemannianMetric I₄ M) (c : OpenP
     contMDiffAt_symm_of_mem_maximalAtlas hchart hz
   exact ((smooth_metric_frame g c hchart (basisVec4 j) (basisVec4 k) hp).comp z hi).contDiffAt
 
-theorem partial_metricInChart4_contDiffAt (g : PseudoRiemannianMetric I₄ M) (c : OpenPartialHomeomorph M Vec4) (hchart : c ∈ IsManifold.maximalAtlas I₄ ∞ M) (i j k : Fin 4)
-    {z : Vec4} (hz : z ∈ c.target) :
-    ContDiffAt ℝ ∞ (pderiv4 i (fun y => metricInChart4 g c y j k)) z := by
-  exact ((metricInChart4_contDiffAt g c hchart j k hz).fderiv_right (m := ∞) (by simp)).clm_apply contDiffAt_const
-
-
 /-- The existing application theorem supplies smoothness of the actual
 Christoffel symbols, using only intrinsic metric regularity and nondegeneracy. -/
 theorem christoffel4_inChart_contDiffOn (g : PseudoRiemannianMetric I₄ M)
