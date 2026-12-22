@@ -57,7 +57,7 @@ theorem koszul (cov : CovariantDerivative I E (TangentSpace I : M → Type _))
   ring
 
 /-- Intrinsic existence, with genuine smoothness and genuine Mathlib torsion.
-This is the remaining construction, not a postulate or a coordinate identity. -/
+The four-dimensional application proves this property, rather than postulating it. -/
 def SmoothLeviCivitaExists : Prop :=
   ∃ cov : CovariantDerivative I E (TangentSpace I : M → Type _),
     cov.ContMDiffCovariantDerivative ∞ ∧ g.Compatible cov ∧ cov.torsion = 0

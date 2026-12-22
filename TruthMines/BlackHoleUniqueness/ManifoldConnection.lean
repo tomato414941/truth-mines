@@ -3,6 +3,9 @@ module
 public import TruthMines.BlackHoleUniqueness.Calculus4
 public import TruthMines.Core.Geometry.Lorentzian.ChartFrame
 public import TruthMines.Core.Geometry.Lorentzian.MetricConnection
+public import TruthMines.Core.Geometry.Lorentzian.ConnectionRegularity
+import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
+import Mathlib.Geometry.Manifold.Algebra.Monoid
 import Mathlib.Tactic.Ring
 
 /-!
@@ -223,5 +226,102 @@ theorem exists_connection_with_chart_coefficients (g : PseudoRiemannianMetric I�
         connectionComponent4 D c p k i j = christoffel4 (metricInChart4 g c) (c p) k i j := by
   obtain ⟨D,hg,ht⟩ := AtlasConnection.existsCompatibleTorsionFree g
   exact ⟨D,hg,ht,fun _ hc _ hp => connectionComponent4_eq_christoffel4 g D hg ht _ hc hp⟩
+
+open scoped Topology
+
+/-- Bundle the application's scalar Christoffel symbols into their actual
+bilinear chart action; the differentiated field occupies the first slot. -/
+def symbolMap4 (g : PseudoRiemannianMetric I₄ M) (c : OpenPartialHomeomorph M Vec4) (q : M) :
+    Vec4 →L[ℝ] Vec4 →L[ℝ] Vec4 :=
+  ∑ j : Fin 4, ∑ i : Fin 4, ∑ k : Fin 4,
+    christoffel4 (metricInChart4 g c) (c q) k i j •
+      (EuclideanSpace.proj j).smulRight ((EuclideanSpace.proj i).smulRight (basisVec4 k))
+
+theorem symbolMap4_basis (g : PseudoRiemannianMetric I₄ M) (c : OpenPartialHomeomorph M Vec4)
+    (q : M) (j i k : Fin 4) :
+    (symbolMap4 g c q (basisVec4 j) (basisVec4 i)) k = christoffel4 (metricInChart4 g c) (c q) k i j := by
+  classical
+  change (EuclideanSpace.proj k) ((symbolMap4 g c q (basisVec4 j)) (basisVec4 i)) = _
+  have ev (a b : Fin 4) : (EuclideanSpace.proj a) (basisVec4 b) = if a = b then (1:ℝ) else 0 :=
+    basisVec4_apply b a
+  simp [symbolMap4,ContinuousLinearMap.smulRight_apply,ev,map_sum,map_smul,
+    smul_eq_mul]
+
+theorem symbolMap4_smooth (g : PseudoRiemannianMetric I₄ M) (c : OpenPartialHomeomorph M Vec4)
+    (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M) {p : M} (hp : p ∈ c.source) :
+    ContMDiffAt I₄ 𝓘(ℝ,Vec4 →L[ℝ] Vec4 →L[ℝ] Vec4) ∞ (symbolMap4 g c) p := by
+  unfold symbolMap4
+  apply contMDiffAt_finsetSum
+  intro j _
+  apply contMDiffAt_finsetSum
+  intro i _
+  apply contMDiffAt_finsetSum
+  intro k _
+  let a : Vec4 →L[ℝ] ℝ := EuclideanSpace.proj j
+  let b : Vec4 →L[ℝ] ℝ := EuclideanSpace.proj i
+  let K : Vec4 →L[ℝ] Vec4 →L[ℝ] Vec4 := a.smulRight (b.smulRight (basisVec4 k))
+  have h := (christoffel4_inChart_contDiffOn g c hc k i j).contDiffAt (c.open_target.mem_nhds (c.map_source hp))
+  have hs : ContMDiffAt I₄ 𝓘(ℝ,ℝ) ∞ (fun q => christoffel4 (metricInChart4 g c) (c q) k i j) p :=
+    h.contMDiffAt.comp p (contMDiffAt_of_mem_maximalAtlas hc hp)
+  have hL : ContDiff ℝ ∞ (fun t : ℝ => t • K) := by
+    apply contDiff_clm_apply_iff.mpr
+    intro u
+    apply contDiff_clm_apply_iff.mpr
+    intro v
+    change ContDiff ℝ ∞ (fun t : ℝ => t • (K u v))
+    exact contDiff_id.smul contDiff_const
+  exact (show ContMDiffAt 𝓘(ℝ,ℝ) 𝓘(ℝ,Vec4 →L[ℝ] Vec4 →L[ℝ] Vec4) ∞ (fun t : ℝ => t • K)
+    (christoffel4 (metricInChart4 g c) (c p) k i j) from hL.contDiffAt.contMDiffAt).comp p hs
+
+theorem connection_eq_symbol_chart (g : PseudoRiemannianMetric I₄ M)
+    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)) (hh : ∀ (c : OpenPartialHomeomorph M Vec4),
+      c ∈ IsManifold.maximalAtlas I₄ ∞ M → ∀ p ∈ c.source, ∀ k i j : Fin 4,
+      connectionComponent4 D c p k i j = christoffel4 (metricInChart4 g c) (c p) k i j)
+    (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M) {p : M} (hp : p ∈ c.source)
+    (Y : PseudoRiemannianMetric.TangentField I₄ M) (hY : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (Y q)) p) :
+    D Y p = AtlasConnection.connectionFromCoefficients c (symbolMap4 g c) Y p := by
+  obtain ⟨b,hb,_⟩ := exists_chartBasis4 c hc hp
+  let s := fun i : Fin 4 => AtlasChart.field c (basisVec4 i)
+  apply AtlasConnection.operation_eq_of_frame hp D (AtlasConnection.connectionFromCoefficients c (symbolMap4 g c))
+    D.isCovariantDerivativeOn (AtlasConnection.connectionFromCoefficients_isCovariant c _ hc) b s hb
+    (fun i => AtlasChart.field_mdifferentiable c hc (basisVec4 i) hp) _ Y hY
+  intro i j
+  obtain ⟨e,he⟩ := AtlasConnection.chartForward_invertible c hc hp
+  apply e.injective
+  change e.toContinuousLinearMap _ = e.toContinuousLinearMap _
+  rw [he]
+  ext k
+  change connectionComponent4 D c p k i j = _
+  rw [hh c hc p hp k i j]
+  have hframe := AtlasConnection.chartAction_frame c hc (symbolMap4 g c) p hp (basisVec4 j) (basisVec4 i)
+  exact (symbolMap4_basis g c p j i k).symm.trans (congrArg (fun w : Vec4 => w k) hframe.symm)
+
+theorem smooth_of_chart_symbols4 (g : PseudoRiemannianMetric I₄ M)
+    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _)) (hh : ∀ (c : OpenPartialHomeomorph M Vec4),
+      c ∈ IsManifold.maximalAtlas I₄ ∞ M → ∀ p ∈ c.source, ∀ k i j : Fin 4,
+      connectionComponent4 D c p k i j = christoffel4 (metricInChart4 g c) (c p) k i j) :
+    D.ContMDiffCovariantDerivative ∞ := by
+  refine ⟨⟨?_⟩⟩
+  intro Y hY p _
+  let c := chartAt Vec4 p
+  have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M := IsManifold.chart_mem_maximalAtlas p
+  have hp : p ∈ c.source := mem_chart_source Vec4 p
+  have hYg := contMDiffOn_univ.mp hY
+  have hYs : ContMDiffAt I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (Y q)) p := by
+    simpa using hYg p
+  have hs := AtlasConnection.connectionFromCoefficients_smooth_at p (symbolMap4 g c) (symbolMap4_smooth g c hc hp) Y hYs
+  have eq : (fun q => TotalSpace.mk' (Vec4 →L[ℝ] Vec4) q (D Y q)) =ᶠ[𝓝 p]
+      (fun q => TotalSpace.mk' (Vec4 →L[ℝ] Vec4) q (AtlasConnection.connectionFromCoefficients c (symbolMap4 g c) Y q)) := by
+    filter_upwards [c.open_source.mem_nhds hp] with q hq
+    rw [connection_eq_symbol_chart g D hh c hc hq Y ((hYg q).mdifferentiableAt (by simp))]
+  exact (hs.congr_of_eventuallyEq eq).contMDiffWithinAt
+
+/-- The fundamental theorem in real dimension four, in the original
+black-hole chart interface, including genuine smoothness and uniqueness. -/
+theorem intrinsicChartLeviCivita4_holds : intrinsicChartLeviCivita4 M := by
+  apply intrinsicChartLeviCivita4_iff_exists.mpr
+  intro g
+  obtain ⟨D,hg,ht,hh⟩ := exists_connection_with_chart_coefficients g
+  exact ⟨D,smooth_of_chart_symbols4 g D hh,hg,ht⟩
 
 end TruthMines.BlackHoleUniqueness.ManifoldConnection

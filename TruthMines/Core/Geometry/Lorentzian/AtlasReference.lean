@@ -121,18 +121,21 @@ theorem frame_velocity (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) (p : M) (
   rw [he]
   exact velocity_frame c hc _ hp
 
-theorem chartFlat_frame (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) (p : M) (hp : p ∈ c.source) (u : E) :
-    connectionFromCoefficients c 0 (AtlasChart.field c u) p = 0 := by
+theorem coordinateVelocity_frame_derivative (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M)
+    (p : M) (hp : p ∈ c.source) (u : E) :
+    mvfderiv I₀ (coordinateVelocity c (AtlasChart.field c u)) p = 0 := by
   have eq : coordinateVelocity c (AtlasChart.field c u) =ᶠ[𝓝 p] fun _ => u := by
     filter_upwards [c.open_source.mem_nhds hp] with q hq
     exact velocity_frame c hc u hq
-  have der : mvfderiv I₀ (coordinateVelocity c (AtlasChart.field c u)) p = 0 := by
-    trans mvfderiv I₀ (fun _ : M => u) p
-    · unfold mvfderiv
-      rw [eq.mfderiv_eq (I := I₀) (I' := I₀)]
-      rfl
-    · exact mvfderiv_const u
-  simp [connectionFromCoefficients,der]
+  trans mvfderiv I₀ (fun _ : M => u) p
+  · unfold mvfderiv
+    rw [eq.mfderiv_eq (I := I₀) (I' := I₀)]
+    rfl
+  · exact mvfderiv_const u
+
+theorem chartFlat_frame (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) (p : M) (hp : p ∈ c.source) (u : E) :
+    connectionFromCoefficients c 0 (AtlasChart.field c u) p = 0 := by
+  simp [connectionFromCoefficients,coordinateVelocity_frame_derivative c hc p hp u]
 
 /-- A pointwise torsion-free reference connection. No regularity of this
 choice as one changes the base point is asserted or needed. -/
