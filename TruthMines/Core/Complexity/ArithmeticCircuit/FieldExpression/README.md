@@ -47,9 +47,11 @@ parallel evaluator for parsing, compilation, communications or bit operations.
   before the output; the sibling only needs to arrive two ticks before it.
   The [stencil work table](Stencils.lean) bounds the generic case by 28 gates;
   one elementary context needs at most 12, one identity at most 8, and two
-  identities **zero**. [`oneFrame_ext`](SynthesisPorts.lean) gives literal
-  equality of the underlying prefix for a one-frame context, including a
-  four-atom sibling in the five-atom boundary case.
+  identities **zero**. At any size, the [actual one-frame branch in
+  `assemble_large_context`](Compile.lean) bypasses the matrix stencils
+  altogether: [`oneFrame_ext`](SynthesisPorts.lean) transfers the sibling's
+  size and depth using literal equality of the entire prefix. This includes
+  a four-atom sibling in the five-atom identity/identity boundary case.
 * [ValueAssembly](ValueAssembly.lean) compiles both coordinates of a binary
   node and both rows of the matrix/vector action. [SmallBases](SmallBases.lean)
   realizes the sharpened one- to four-leaf bases. [Compile](Compile.lean)
