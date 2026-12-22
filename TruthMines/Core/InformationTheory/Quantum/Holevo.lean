@@ -109,7 +109,9 @@ private theorem raw_for_state (ρ : DensityMatrix I) (Q : Matrix I I ℂ) :
       -ρ.vonNeumannEntropy - (ρ.mat * CFC.log Q).trace.re := by
   rw [posDefRelativeEntropy, mul_sub, Matrix.trace_sub, Complex.sub_re, trace_log_state]
 
-theorem holevoChi_eq_mean_raw (p : Law X) (ρ : X → DensityMatrix I) :
+-- This algebraic identity uses the total trace-log expression. Zero prior weights
+-- multiply it by zero, even when the corresponding component is not supported.
+private theorem holevoChi_eq_mean_raw (p : Law X) (ρ : X → DensityMatrix I) :
     holevoChi p ρ = p.mean (fun x => posDefRelativeEntropy (ρ x).mat (meanState p ρ).mat) := by
   simp only [holevoChi, Law.mean, raw_for_state, mul_sub, mul_neg, Finset.sum_sub_distrib,
     Finset.sum_neg_distrib, ← trace_re_mean_mul, trace_log_state]
@@ -228,13 +230,19 @@ private theorem conditionalJoint_entropy (p : Law X) (q : X → Law Y) :
       simp_rw [negLog_mass_mul, Finset.sum_add_distrib, ← Finset.mul_sum, (q x).total, mul_one]
     _ = _ := Finset.sum_add_distrib
 
+/-- For a joint law specified by a prior and conditional laws, the mutual information
+is the entropy of the outcome marginal minus the mean conditional entropy. -/
+theorem classicalMutualInformation_conditionalJoint (p : Law X) (q : X → Law Y) :
+    classicalMutualInformation (conditionalJoint p q) =
+      ((conditionalJoint p q).observe Prod.snd).entropy - p.mean (fun x => (q x).entropy) := by
+  rw [classicalMutualInformation, conditionalJoint_observe_fst, conditionalJoint_entropy]
+  ring
+
 private theorem holevoChi_lawDensity (p : Law X) (q : X → Law Y) :
     holevoChi p (fun x => lawDensity (q x)) =
       classicalMutualInformation (conditionalJoint p q) := by
-  rw [holevoChi, meanState_lawDensity, lawDensity_entropy, classicalMutualInformation,
-    conditionalJoint_observe_fst, conditionalJoint_entropy]
+  rw [holevoChi, meanState_lawDensity, lawDensity_entropy, classicalMutualInformation_conditionalJoint]
   simp_rw [lawDensity_entropy]
-  ring
 
 end Classical
 
