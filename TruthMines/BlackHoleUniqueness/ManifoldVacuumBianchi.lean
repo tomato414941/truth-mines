@@ -3,6 +3,8 @@ module
 public import TruthMines.BlackHoleUniqueness.IntrinsicVacuumRealization
 public import TruthMines.BlackHoleUniqueness.DifferentialBianchi4
 public import TruthMines.Core.Geometry.Lorentzian.CurvatureDivergence
+public import TruthMines.BlackHoleUniqueness.ManifoldCurvatureDerivative
+import TruthMines.Core.Geometry.Lorentzian.CurvatureDerivativeTensorial
 
 /-!
 # Source-free differential Bianchi equation of genuine vacuum curvature
@@ -41,21 +43,88 @@ theorem nativeVacuumInEveryChart (g : LorentzianMetric I₄ M) (hv : g.IsVacuum)
     rw [c.right_inv hz,hr (c.symm z)] at h
     exact h.symm
 
+/-- Source-free physical Riemann curvature for the given metric: the universal
+open-set test is on its original connection and uses no coordinate frame. -/
+def HasSourceFreeCurvature4 (g : LorentzianMetric I₄ M) : Prop :=
+  ∃ D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _),
+    g.toPseudoRiemannianMetric.Compatible D ∧ ∃ ht : D.torsion = 0,
+    ∃ hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U,
+      (∀ p : M, ricciTensor D hs ht p = 0) ∧
+      ∀ U : Set M, IsOpen U → ∀ p ∈ U,
+        ∀ X Y Z : PseudoRiemannianMetric.TangentField I₄ M,
+          ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (X q)) U →
+          ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (Y q)) U →
+          ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (Z q)) U →
+          curvatureDivergence D hs ht X Y Z p = 0
+
 /-- Every true four-dimensional vacuum metric has one compatible torsion-free
 connection whose actual curvature has identically vanishing divergence, tested
 against arbitrary smooth vector field germs on any open set. -/
 def VacuumDifferentialBianchi4.{u} : Prop :=
   ∀ {N : Type u} [TopologicalSpace N] [ChartedSpace Vec4 N] [IsManifold I₄ ∞ N]
-    (g : LorentzianMetric I₄ N), g.IsVacuum →
-    ∃ D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : N → Type _),
-      g.toPseudoRiemannianMetric.Compatible D ∧ ∃ ht : D.torsion = 0,
-      ∃ hs : ∀ U : Set N, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U,
-        (∀ p : N, ricciTensor D hs ht p = 0) ∧
-        ∀ U : Set N, IsOpen U → ∀ p ∈ U,
-          ∀ X Y Z : PseudoRiemannianMetric.TangentField I₄ N,
-            ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (X q)) U →
-            ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (Y q)) U →
-            ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (Z q)) U →
-            curvatureDivergence D hs ht X Y Z p = 0
+    (g : LorentzianMetric I₄ N), g.IsVacuum → HasSourceFreeCurvature4 g
+
+/-- A tensorial scalar expression vanishes on all differentiable fields if it
+vanishes on the true chart basis at the point. -/
+private theorem tensorial_zero_of_chart_frame
+    (c : OpenPartialHomeomorph M Vec4) (hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M)
+    {p : M} (hp : p ∈ c.source) (Φ : PseudoRiemannianMetric.TangentField I₄ M → ℝ)
+    (hΦ : TensorialAt I₄ Vec4 Φ p)
+    (hz : ∀ n : Fin 4, Φ (AtlasChart.field c (basisVec4 n)) = 0)
+    (X : PseudoRiemannianMetric.TangentField I₄ M)
+    (hX : MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (X q)) p) : Φ X = 0 := by
+  let L := TensorialAt.mkHom Φ p hΦ
+  have applyX : L (X p) = Φ X := TensorialAt.mkHom_apply hΦ hX
+  rw [← applyX,ManifoldCurvatureDerivative.chartFrameExpansion c hc hp (X p),map_sum]
+  apply Finset.sum_eq_zero
+  intro n _
+  have e : L (AtlasChart.field c (basisVec4 n) p) = Φ (AtlasChart.field c (basisVec4 n)) :=
+    TensorialAt.mkHom_apply hΦ (AtlasChart.field_mdifferentiable c hc (basisVec4 n) hp)
+  rw [map_smul,e,hz,smul_zero]
+
+private theorem trace_tensorial {p : M}
+    (Ψ : PseudoRiemannianMetric.TangentField I₄ M → TangentSpace I₄ p →L[ℝ] TangentSpace I₄ p)
+    (hΨ : TensorialAt I₄ Vec4 Ψ p) :
+    TensorialAt I₄ Vec4 (fun X => LinearMap.trace ℝ (TangentSpace I₄ p) (Ψ X).toLinearMap) p := by
+  constructor
+  · intro f X hf hX
+    rw [hΨ.smul hf hX]
+    exact map_smul (LinearMap.trace ℝ (TangentSpace I₄ p)) (f p) (Ψ X).toLinearMap
+  · intro X Y hX hY
+    rw [hΨ.add hX hY]
+    exact map_add (LinearMap.trace ℝ (TangentSpace I₄ p)) (Ψ X).toLinearMap (Ψ Y).toLinearMap
+
+/-- The curvature of an arbitrary genuine four-dimensional vacuum metric is
+source-free. No Bianchi or divergence assumption is made on its connection. -/
+theorem vacuumDifferentialBianchi4_holds.{u} : VacuumDifferentialBianchi4.{u} := by
+  intro N _ _ _ g hv
+  obtain ⟨D,hg,ht,_,hRic⟩ := hv
+  let reg := leviCivita_contMDiffOn g.toPseudoRiemannianMetric D hg ht
+  refine ⟨D,hg,ht,reg,hRic,?_⟩
+  intro U o p hp X Y Z hX hY hZ
+  let c := chartAt Vec4 p
+  have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ N := IsManifold.chart_mem_maximalAtlas p
+  have cp : p ∈ c.source := mem_chart_source Vec4 p
+  let s := fun a : Fin 4 => AtlasChart.field c (basisVec4 a)
+  let DS (A : PseudoRiemannianMetric.TangentField I₄ N) :=
+    MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (A q)) p
+  have d (i : Fin 4) : DS (s i) := AtlasChart.field_mdifferentiable c hc _ cp
+  have dx : DS X := ((hX p hp).contMDiffAt (o.mem_nhds hp)).mdifferentiableAt (by simp)
+  have dy : DS Y := ((hY p hp).contMDiffAt (o.mem_nhds hp)).mdifferentiableAt (by simp)
+  have dz : DS Z := ((hZ p hp).contMDiffAt (o.mem_nhds hp)).mdifferentiableAt (by simp)
+  have vchart := nativeVacuumInEveryChart g (show g.IsVacuum from ⟨D,hg,ht,reg,hRic⟩) c hc
+  have nat (i j k : Fin 4) : curvatureDivergence D reg ht (s i) (s j) (s k) p = 0 :=
+    (ManifoldCurvatureDerivative.curvatureDivergence_chart_frame g.toPseudoRiemannianMetric D hg ht c hc cp k i j).trans
+      (DifferentialBianchi4.vacuumDivergence vchart (c.map_source cp) k i j)
+  have gr := ManifoldCurvatureDerivative.riemannOnFields_mdifferentiableAt g.toPseudoRiemannianMetric D hg ht c hc cp
+  refine tensorial_zero_of_chart_frame c hc cp (fun A => curvatureDivergence D reg ht A Y Z p)
+    (trace_tensorial _ (covariantCurvatureEndomorphism_tensorial_first D reg ht gr Y Z dy dz)) ?_ X dx
+  intro i
+  refine tensorial_zero_of_chart_frame c hc cp (fun A => curvatureDivergence D reg ht (s i) A Z p)
+    (trace_tensorial _ (covariantCurvatureEndomorphism_tensorial_second D reg ht gr (s i) Z (d i) dz)) ?_ Y dy
+  intro j
+  refine tensorial_zero_of_chart_frame c hc cp (fun A => curvatureDivergence D reg ht (s i) (s j) A p)
+    (trace_tensorial _ (covariantCurvatureEndomorphism_tensorial_third D reg ht gr (s i) (s j) (d i) (d j))) ?_ Z dz
+  exact nat i j
 
 end TruthMines.BlackHoleUniqueness.ManifoldVacuumBianchi
