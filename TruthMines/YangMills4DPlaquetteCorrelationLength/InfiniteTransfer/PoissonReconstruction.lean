@@ -62,7 +62,8 @@ theorem wilson_product_poisson_reconstruction {N : ℕ} {β : ℝ}
   exact (hP (fun i => ((d i+1:ℕ):ℝ≥0)) (fun _ => 0)).2.trans ((congrArg G e).trans (hG.2.2 d))
 
 /-- Equality of all real-time values of the reconstructed continuations, without
-choosing a preferred interpolant or assuming that an interpolant exists. -/
+choosing a preferred interpolant. For arbitrary sample data this predicate alone
+does not assert existence; the Wilson theorem below proves existence for both laws. -/
 def EqualRealTimeTraces {n : ℕ} (c d : (Fin n → ℕ) → ℂ) : Prop :=
   ∀ G V, IsInterpolation c G → IsInterpolation d V → ContinuousOn G (tube closedHalf n) →
     ContinuousOn V (tube closedHalf n) → ∀ u : Fin n → ℝ,
@@ -108,8 +109,9 @@ private theorem consecutive_of_boundary {N : ℕ} {β γ : ℝ} {μ ν : Probabi
   simpa only [ordinaryGapSamples,Nat.zero_add,Nat.cast_one,clock] using congrFun es (fun _ => 0)
 
 /-- Equality of the real-time measurements identifies the original observable sectors
-by a unique unitary preserving the vacuum, transfer, and compressed fields. Both
-representations agree with true multiplication of the local Wilson observables. -/
+by a unique unitary preserving the vacuum, transfer, and orthogonal compressions
+of the fields. The original fields act by multiplication on the ambient local states;
+the theorem does not assert that those fields preserve the sectors. -/
 theorem wilson_observable_sector_of_real_time {N : ℕ} {β γ : ℝ}
     {μ ν : ProbabilityMeasure (InfiniteGaugeConfig N)}
     (hμ : IsEvenTimePeriodicLimit N β μ) (hν : IsEvenTimePeriodicLimit N γ ν)
