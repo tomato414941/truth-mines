@@ -17,7 +17,7 @@ one endpoint is valid because the largest position sum is bounded.
 set_option autoImplicit false
 namespace TruthMines.Core.Complexity.DivisionFree.SignedDigitAddition
 
-/-- Parhami's local transfer with the largest admissible quotient,
+/-- A local transfer realizing Parhami's first stage with the largest admissible quotient,
 clipped at the last transfer digit. Only the supplied position sum
 is read at run time. -/
 def localTransfer (r a l u p : ℤ) : ℤ := min u ((p+a-l)/r)
@@ -38,7 +38,7 @@ theorem twoStage_endpoints {r a b l u : ℤ} {t : ℤ→ℤ} (hr : 2≤r)
     (show a≤r*l-l ∧ b≤r*u-u by omega)
 
 theorem twoStage_width {r a b l u : ℤ} {t : ℤ→ℤ} (hr : 2≤r)
-    (ha : 0≤a) (hb : 0≤b) (hab : r≤a+b) (h : TwoStage r a b l u t) :
+    (_ha : 0≤a) (_hb : 0≤b) (hab : r≤a+b) (h : TwoStage r a b l u t) :
     l+u≤redundancy r a b := by
   obtain ⟨hl,hla,hu,_,h⟩ := h
   let p := r-1-a+l

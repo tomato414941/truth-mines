@@ -21,6 +21,45 @@ namespace TruthMines.Core.Complexity.DivisionFree.SignedDigitAddition
 
 variable {n : ℕ}
 
+/-- The raw position-sum interval is exact: it is not an enlarged
+domain beyond the sums of the allowed supplied digits. -/
+theorem position_sums_exact {a b p : ℤ} (ha : 0≤a) (hb : 0≤b) :
+    (∃ x y : Digit a b, p=x.val+y.val) ↔ -2*a≤p ∧ p≤2*b := by
+  constructor
+  · rintro ⟨x,y,rfl⟩
+    have hx : -a≤x.val ∧ x.val≤b := x.property
+    have hy : -a≤y.val ∧ y.val≤b := y.property
+    omega
+  · rintro ⟨hl,hu⟩
+    let x := max (-a) (p-b)
+    let y := p-x
+    have hxlo : -a≤x := le_max_left _ _
+    have hxhi : x≤b := max_le (by omega) (by omega)
+    have hylo : -a≤y := by dsimp [y]; have : x≤p+a := max_le (by omega) (by omega); omega
+    have hyhi : y≤b := by dsimp [y]; have : p-b≤x := le_max_right _ _; omega
+    exact ⟨⟨x,hxlo,hxhi⟩,⟨y,hylo,hyhi⟩,by dsimp [y]; omega⟩
+
+/-- The two-stage rule stated using the actual two supplied digits. -/
+def TwoStageOnDigits (r a b l u : ℤ) (t : ℤ→ℤ) : Prop :=
+  0≤l ∧ l≤a ∧ 0≤u ∧ u≤b ∧ ∀ x y : Digit a b,
+    let p := x.val+y.val
+    (-l≤t p) ∧ t p≤u ∧
+      ∀ q : ℤ, -l≤q → q≤u → -a≤p-r*t p+q ∧ p-r*t p+q≤b
+
+/-- The interval condition is exactly the condition tested on actual
+supplied digit pairs and every allowed incoming transfer. -/
+theorem twoStage_iff_supplied_pairs {r a b l u : ℤ} {t : ℤ→ℤ} (ha : 0≤a) (hb : 0≤b) :
+    TwoStage r a b l u t ↔ TwoStageOnDigits r a b l u t := by
+  constructor
+  · rintro ⟨hl,hla,hu,hub,h⟩
+    refine ⟨hl,hla,hu,hub,fun x y => ?_⟩
+    have hp := (position_sums_exact ha hb).mp ⟨x,y,rfl⟩
+    exact h _ hp.1 hp.2
+  · rintro ⟨hl,hla,hu,hub,h⟩
+    refine ⟨hl,hla,hu,hub,fun p hp hp' => ?_⟩
+    obtain ⟨x,y,rfl⟩ := (position_sums_exact ha hb).mpr ⟨hp,hp'⟩
+    exact h x y
+
 /-- Exact signed numerical interpretation, least significant digit first. -/
 def value (r : ℤ) (p : Fin n → ℤ) : ℤ := ∑ i : Fin n, r^i.val*p i
 
