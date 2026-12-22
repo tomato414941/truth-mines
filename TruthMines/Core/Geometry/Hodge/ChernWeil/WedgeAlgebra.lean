@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.DeRhamWedge
+public import TruthMines.Core.Geometry.Hodge.CovectorShuffle
 import Mathlib.GroupTheory.Perm.Fin
 
 /-!
@@ -199,6 +200,102 @@ public theorem wedgeCovector_swap_eval {k l : ℕ} (a : E [⋀^Fin k]→L[ℝ] �
 end
 
 end
+
+section OneCovector
+
+open Equiv Set Function
+
+noncomputable section
+
+private def oneTailEquiv (k : ℕ) : Fin 1 ⊕ Fin k ≃ Fin (k + 1) :=
+  finSumFinEquiv.trans (finCongr (Nat.add_comm 1 k))
+
+private theorem oneTailEquiv_left {k : ℕ} (i : Fin 1) :
+    oneTailEquiv k (Sum.inl i) = 0 := by
+  rw [Subsingleton.elim i 0]
+  rfl
+
+private theorem oneTailEquiv_right {k : ℕ} (i : Fin k) :
+    oneTailEquiv k (Sum.inr i) = i.succ := by
+  apply Fin.ext
+  simp [oneTailEquiv]
+
+private def oneShuffle {k : ℕ} (i : Fin (k + 1)) : Perm (Fin 1 ⊕ Fin k) :=
+  (oneTailEquiv k).symm.permCongr i.cycleRange.symm
+
+private theorem oneShuffle_left {k : ℕ} (i : Fin (k + 1)) (j : Fin 1) :
+    oneTailEquiv k (oneShuffle i (Sum.inl j)) = i := by
+  simp [oneShuffle, Equiv.permCongr_apply, oneTailEquiv_left, Fin.cycleRange_symm_zero]
+
+private theorem oneShuffle_right {k : ℕ} (i : Fin (k + 1)) (j : Fin k) :
+    oneTailEquiv k (oneShuffle i (Sum.inr j)) = i.succAbove j := by
+  simp [oneShuffle, Equiv.permCongr_apply, oneTailEquiv_right, Fin.cycleRange_symm_succ]
+
+private theorem oneShuffle_sign {k : ℕ} (i : Fin (k + 1)) :
+    (oneShuffle i).sign = (-1 : ℤˣ) ^ i.val := by
+  rw [oneShuffle, Perm.sign_permCongr]
+  change Perm.sign ((Fin.cycleRange i)⁻¹) = _
+  rw [Perm.sign_inv, Fin.sign_cycleRange]
+
+private def oneSlots (k : ℕ) : Fin (k + 1) ≃ powersetCard (Fin (1 + k)) 1 :=
+  Equiv.ofBijective (fun i => ⟨{(finCongr (Nat.add_comm 1 k)).symm i}, by simp⟩) (by
+    constructor
+    · intro i j h
+      have h' : ({(finCongr (Nat.add_comm 1 k)).symm i} : Finset _) =
+          {(finCongr (Nat.add_comm 1 k)).symm j} := congrArg Subtype.val h
+      simpa using h'
+    · intro s
+      obtain ⟨j, hj⟩ := Finset.card_eq_one.mp s.property
+      refine ⟨finCongr (Nat.add_comm 1 k) j, Subtype.ext ?_⟩
+      simpa using hj.symm)
+
+private def oneShuffleEquiv (k : ℕ) : Fin (k + 1) ≃ Perm.ModSumCongr (Fin 1) (Fin k) :=
+  (oneSlots k).trans shuffleEquiv.symm
+
+private theorem oneShuffleEquiv_apply {k : ℕ} (i : Fin (k + 1)) :
+    oneShuffleEquiv k i = Quotient.mk'' (oneShuffle i) := by
+  apply shuffleEquiv.injective
+  rw [oneShuffleEquiv, Equiv.trans_apply, Equiv.apply_symm_apply]
+  apply Subtype.ext
+  ext z
+  rw [mem_shuffleEquiv_mk]
+  change z ∈ ({(finCongr (Nat.add_comm 1 k)).symm i} : Finset _) ↔ _
+  rw [Finset.mem_singleton, Equiv.eq_symm_apply]
+  constructor
+  · intro hz
+    refine ⟨0, (finCongr (Nat.add_comm 1 k)).injective ?_⟩
+    change oneTailEquiv k (oneShuffle i (Sum.inl 0)) = _
+    rw [oneShuffle_left, hz]
+  · rintro ⟨j, rfl⟩
+    exact oneShuffle_left i j
+
+/-- The first-slot expansion of the exterior product with a one-covector. -/
+public theorem wedgeCovector_one_eval
+    {E : Type*} [TopologicalSpace E] [AddCommGroup E] [Module ℝ E] {k : ℕ}
+    (a : E [⋀^Fin 1]→L[ℝ] ℂ) (b : E [⋀^Fin k]→L[ℝ] ℂ) (v : Fin (k + 1) → E) :
+    wedgeCovector a b (v ∘ finCongr (Nat.add_comm 1 k)) =
+      ∑ i : Fin (k + 1), (-1 : ℂ) ^ i.val * (a (fun _ => v i) * b (v ∘ i.succAbove)) := by
+  classical
+  change wedgeAlt a b (v ∘ finCongr (Nat.add_comm 1 k)) = _
+  simp only [wedgeAlt, LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
+    AlternatingMap.domCoprod_apply, sum_apply, map_sum]
+  refine (Equiv.sum_comp (oneShuffleEquiv k) _).symm.trans ?_
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [oneShuffleEquiv_apply, AlternatingMap.domCoprod.summand_mk'']
+  simp only [smul_apply, MultilinearMap.domDomCongr_apply,
+    MultilinearMap.domCoprod_apply, map_zsmul_unit, LinearMap.mul'_apply,
+    Function.comp_def]
+  change (oneShuffle i).sign •
+    (a (fun j => v (oneTailEquiv k (oneShuffle i (Sum.inl j)))) *
+      b (fun j => v (oneTailEquiv k (oneShuffle i (Sum.inr j))))) = _
+  simp only [oneShuffle_left, oneShuffle_right, oneShuffle_sign, Units.smul_def,
+    Units.val_pow_eq_pow_val, Units.val_neg, Units.val_one, zsmul_eq_mul, Int.cast_pow,
+    Int.cast_neg, Int.cast_one]
+
+end
+
+end OneCovector
 
 end TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
 
