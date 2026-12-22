@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Data.Fintype.Pi
+public import TruthMines.Core.Complexity.ACC.Circuit
 
 /-!
 # A mixed model for an OR cover of majority
@@ -63,6 +64,21 @@ def Mixed (n h s r : ℕ) (E : Point n → Prop) : Prop :=
 
 def Covers (n h s r w : ℕ) (E : Fin w → Point n → Prop) : Prop :=
   (∀ i, Mixed n h s r (E i)) ∧ ∀ x : Point n, (∃ i, E i x) ↔ n ≤ 2*x.card
+
+/-- The Boolean input vector of a point. -/
+def bits (x : Point n) : Fin n → Bool := fun i => decide (i ∈ x)
+
+/-- A term whose ternary part is a circuit of the standard model: NOT gates
+and unbounded AND, OR and MOD 3 gates with any accepting set, with reuse of
+wires. The term accepts at a simultaneous zero of the binary polynomials on
+which the circuit outputs true. Only the AND and OR gates are counted. -/
+def CircuitTerm (n h s r : ℕ) (E : Point n → Prop) : Prop :=
+  ∃ (k : ℕ) (P : Fin k → Poly n 2) (C : Core.Complexity.ACC.Circuit 3 n),
+    (∀ j, (P j).totalDegree ≤ r) ∧ C.depth ≤ h ∧ C.andOrCount ≤ s ∧
+    ∀ x, E x ↔ (∀ j, value (P j) x = 0) ∧ C.eval (bits x) = true
+
+def CircuitCovers (n h s r w : ℕ) (E : Fin w → Point n → Prop) : Prop :=
+  (∀ i, CircuitTerm n h s r (E i)) ∧ ∀ x : Point n, (∃ i, E i x) ↔ n ≤ 2*x.card
 
 /-- One unit of exponential decay after r binary differences.
 This equals 1638400 times the square of 2^r times d. -/

@@ -5,19 +5,25 @@
 Take an OR of $w$ terms. A term on $n$ bits accepts if both of the following hold.
 
 1. **Any number** of equations $P_i(x)=0$ hold simultaneously. These are arbitrary polynomials over the two-element field of degree at most $r$.
-2. A ternary formula of depth at most $h$ and size at most $s$ outputs zero.
+2. A ternary computation of depth at most $h$ and size at most $s$ accepts.
 
-An input to the formula may be any affine form over the three-element field. At a gate one can test *any number* of affine equations on the child values simultaneously and return one fixed field element on success and another on failure. Ordinary unbounded AND, OR, NOT and MOD 3 gates on Boolean values are included. Size counts gates and leaves. There is no charge for the number of equations within a gate. Both sides of the term may read **all** the inputs.
+Both parts of a term may read **all** the inputs. Two models of the ternary computation are treated by the same proof.
 
-Take $t\ge1$, $b,r\ge0$, and write
+**Circuits.** The circuit model of [Core/Complexity/ACC](../Core/Complexity/ACC/README.md) at modulus three: NOT gates and unbounded AND, OR and MOD 3 gates, where a MOD 3 gate may have any accepting set. Wires may be reused. Depth counts the AND, OR and MOD gates on a path. The size $s$ counts **only the AND and OR gates**. Take $\ell\ge1$ and
 $$
- d=(2t)^h,\qquad L=1638400(2^r d)^2.
+ d=(2\ell)^h,\qquad s2^{2b+2}\le 2^\ell .
 $$
-The [finite hypotheses](Defs.lean) are
+
+**Formulas with affine tests.** An input to the formula may be any affine form over the three-element field. At a gate one can test *any number* of affine equations on the child values simultaneously and return one fixed field element on success and another on failure. This includes AND, OR, NOT and MOD 3 gates on Boolean values. Size counts gates and leaves. There is no charge for the number of equations within a gate. The term accepts when the formula outputs zero. Take $t\ge1$ and
 $$
- s2^{2b+2}\le 3^t,\qquad (2b+5)\,2L\le n.
+ d=(2t)^h,\qquad s2^{2b+2}\le 3^t .
 $$
-If a term $G$ accepts no input of weight below $u$, then
+
+In both models let $b,r\ge0$ and
+$$
+ L=1638400(2^r d)^2,\qquad (2b+5)\,2L\le n.
+$$
+These are the [finite hypotheses](Defs.lean). If a term $G$ accepts no input of weight below $u$, then
 $$
  2^{-n}\#\{x: G(x)=1,\ |x|=u\}\le 2^{-b}.
 $$
@@ -30,15 +36,19 @@ For example let $h$ be fixed and $r\le \rho\log_2 n$ for any fixed $0\le\rho<1/2
 $$
  w\ \ge\ \frac{2^{\lfloor n^\beta\rfloor}}{n+1}.
 $$
-Take $b=\lfloor n^\beta\rfloor$ and $t=5b$. Indeed $s2^{2b+2}\le 2^{5b}\le 3^t$ for $b\ge1$, and $(2b+5)\,2L=O_h(n^{2\rho+(2h+1)\beta})=o(n)$. Fixed-depth polynomial-size $\mathsf{AC}^0[3]$ circuits can be unfolded to polynomial-size formulas, retaining the depth. Repeated wires may first be reduced by idempotence or modulo three. The asymptotic illustration here is by argument. The Lean statement uses the explicit finite inequalities.
+Take $b=\lfloor n^\beta\rfloor$ and, for circuits, $\ell=3b+2$. Then $s2^{2b+2}\le 2^{3b+2}=2^\ell$ and $(2b+5)\,2L=O_h(n^{2\rho+(2h+1)\beta})=o(n)$. For formulas take $t=5b$, since $s2^{2b+2}\le 2^{5b}\le 3^t$ for $b\ge1$. The asymptotic illustration here is by argument. The Lean statements use the explicit finite inequalities.
 
 ## Relation to earlier results
 
-The motivating question is majority against composite-modulus circuits, the modulus-six case of [TCS-1056](https://prove2.me/theorems/0243b7c9-cfcc-5197-8d58-c10414226570). The model permits a whole system of simultaneous residue-zero tests modulo six via its binary and ternary projections. It also permits an arbitrary fixed depth of ternary computation on the same input bits. It does **not** allow arbitrary feedback between the two types of gates. In particular the ternary formula does not take the values of the binary polynomials as additional free inputs.
+The motivating question is majority against constant-depth circuits with a composite modulus, the modulus-six case of [TCS-1056](https://prove2.me/theorems/0243b7c9-cfcc-5197-8d58-c10414226570). That problem is open and this module does not solve it. A binary equation of degree $r$ is a MOD 2 gate over ANDs of at most $r$ inputs, and MOD 2 and MOD 3 gates are MOD 6 gates with repeated wires. So a cover as above is a circuit over AND, OR, NOT and MOD 6 gates whose depth exceeds $h$ by a bounded amount. It has a special shape: the top gate is an OR, and below each AND the binary gates and the ternary circuit do not feed into each other. In particular the ternary circuit does not take the values of the binary polynomials as inputs.
 
-**Closest known bounds.** A system of polynomial equations modulo six is a binary system together with a ternary system. [Chattopadhyay and Wigderson, §3, Theorem 6](https://www.ias.edu/sites/default/files/math/csdm/08-09/achattopadhyay_linear_systems_over_composite_moduli.pdf#page=7) treat such systems of degree $o(\log n)$ against counting modulo a coprime period. They expand the system into characters and apply the [classical exponential sum bound](https://eccc.weizmann.ac.il/report/2006/107/) $\exp(-\beta^d n)$, their Theorem 4. Their main theorem allows generalized linear equations. In all of these each prime component has degree $O(\log n)$. Over a single prime, majority needs exponential size at every fixed depth by Razborov and Smolensky.
+**Closest known bounds.**
 
-**What is new here.** In (1) below the ternary component may have degree as large as a power of $n$, together with binary degree up to $\rho\log_2 n$ for $\rho<1/2$. A ternary formula of fixed depth needs this range after approximation. The input is the bound of [ModularCorrelation](../ModularCorrelation/README.md) for polynomials over the three-element field against period five. Period two cannot be used, since a parity character is itself a binary polynomial and becomes trivial at the first binary difference. The interpolation of [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola](https://arxiv.org/pdf/2609.28839#page=4) for XORs of versatile functions covers period two, and the [bounds of Hosseini and Viola](https://arxiv.org/pdf/2612.35411#page=2) cover binary polynomials. Neither applies to the ternary side at period five.
+- *Linear systems.* [Chattopadhyay and Wigderson](https://www.ias.edu/sites/default/files/math/csdm/08-09/achattopadhyay_linear_systems_over_composite_moduli.pdf) (Theorem 1, squarefree modulus with at most two prime factors) and [Chattopadhyay and Lovett](https://doi.org/10.1109/CCC.2011.25) (Theorem 1, every fixed modulus) bound by $2^{-\Omega(n)}$ the correlation between counting modulo a coprime $q$ and the solution set of any system of linear equations with arbitrary accepting sets. As the reviewers of [#929](https://github.com/tomato414941/truth-mines/pull/929) observed, this gives $2^{\Omega(n)}$ for majority when every term is such a system: the conjunction of a term with the complemented copy of another term is again such a system and accepts inputs of one weight only, so its correlation with a counting function is its density. **For such terms the bound of this module is weaker and is not new.**
+- *Polynomial systems of low degree.* A system of polynomial equations modulo six is a binary system together with a ternary system. [Chattopadhyay and Wigderson, §3, Theorem 6](https://www.ias.edu/sites/default/files/math/csdm/08-09/achattopadhyay_linear_systems_over_composite_moduli.pdf#page=7) treat such systems of degree $o(\log n)$. They expand the system into characters and apply the [classical exponential sum bound](https://eccc.weizmann.ac.il/report/2006/107/) $\exp(-\beta^d n)$, their Theorem 4, which says nothing once the degree exceeds a constant multiple of $\log n$.
+- *One prime.* Over a single prime, majority needs exponential size at every fixed depth by Razborov and Smolensky, formalized in [Core/Complexity/ACC](../Core/Complexity/ACC/README.md). An OR of $w$ ternary circuits of depth $h$ is one ternary circuit of depth $h+1$. **With no binary equations the cover bound of this module is therefore of known type and is not new.** The same holds for binary equations alone.
+
+**What is new here.** Terms that contain binary equations together with a ternary circuit of depth at least two. The polynomial that replaces such a circuit with error $2^{-n^{\beta}}$ has degree a power of $n$, where the exponential sum bounds above say nothing. In (1) below the ternary component may have degree as large as a power of $n$, together with binary degree up to $\rho\log_2 n$ for $\rho<1/2$. The input is the bound of [ModularCorrelation](../ModularCorrelation/README.md) for polynomials over the three-element field against period five. Period two cannot be used, since a parity character is itself a binary polynomial and becomes trivial at the first binary difference. The interpolation of [Chattopadhyay, Hatami, Lee, Lovett, Tal and Viola](https://arxiv.org/pdf/2609.28839#page=4) for XORs of versatile functions covers period two, and the [bounds of Hosseini and Viola](https://arxiv.org/pdf/2612.35411#page=2) cover binary polynomials. Neither applies to the ternary side at period five.
 
 ## 1. Mixed exponential sums
 
@@ -76,18 +86,20 @@ Indeed any contributing pair has both weights equal to $u$.
 
 First bound the right hand side with $G$ replaced by the indicator of any exact system of binary and ternary equations as in (1), **whether or not it has false positives**. Change variables to $x,y=x\oplus z$. Conditional on $y$ and the common outside assignment $B$, the total weight is $|y|+2|B|$. Thus its indicator is constant as the bits on the support of $y$ vary. The two copies of each field system still have the same degree bound on those free bits, since $z$ complements them. By (1) the conditional absolute value is at most $16(1-1/L)^{|y|}$. Averaging over $y$ gives $16(1-1/(2L))^n\le 2^{-2b-1}$. The last inequality uses $(1-1/(2L))^{2L}\le 1/2$ and the room assumption.
 
-## 3. Approximating a formula
+## 3. Approximating a formula or a circuit
 
 At a ternary gate, form the affine equations on the **already approximated** child values. Choose one linear combination of the equations that detects at least two thirds of the inputs on which the vector of values is nonzero. Such a row exists by averaging. Repeat on the inputs still undetected, using $t$ rows in all. Each zero test is $1-v^2$ in the ternary field. Take the product of the tests and interpolate affinely between the two output values. The degree increases by a factor of at most $2t$. The new fraction of mistakes is at most $3^{-t}$ plus the sum of child error fractions. This constructs a [deterministic polynomial](Formula.lean) of degree at most $d$ with disagreement probability at most $s3^{-t}\le2^{-2b-2}$.
 
-Replacing $G$ by the resulting exact system in (2) changes the expectation by at most $2s3^{-t}$ by the union bound on the two inputs. Thus $\delta^2\le 2^{-2b-1}+2^{-2b-1}=2^{-2b}$. For a cover of majority, sum over the terms at the first winning weight and use $\binom{n}{\lceil n/2\rceil}\ge2^n/(n+1)$.
+For a circuit, [Gates.lean](Gates.lean) takes instead one sample of Razborov's probabilistic polynomial, as proved in [Core/Complexity/ACC](../Core/Complexity/ACC/Approximation.lean) with $\ell$ random tests at each AND and OR gate. Its degree is at most $(2\ell)^h$, and some sample disagrees with the circuit on at most a fraction $s2^{-\ell}\le 2^{-2b-2}$ of the inputs.
+
+Replacing $G$ by the resulting exact system in (2) changes the expectation by at most twice the disagreement fraction, by the union bound on the two inputs. Thus $\delta^2\le 2^{-2b-1}+2^{-2b-1}=2^{-2b}$. For a cover of majority, sum over the terms at the first winning weight and use $\binom{n}{\lceil n/2\rceil}\ge2^n/(n+1)$.
 
 ## Lean guide
 
-[Defs.lean](Defs.lean) defines the model: ternary formulas `Three`, terms `Mixed`, covers of majority `Covers` and the hypotheses `Regime`. [Main.lean](Main.lean) states `mixed_sum`, `phase_sum`, the single-term bound `boundary` and the cover bound `mixed_majority`. None of them has a hypothesis beyond the explicit inequalities.
+[Defs.lean](Defs.lean) defines the two models: circuit terms `CircuitTerm` and their covers `CircuitCovers`, ternary formulas `Three`, formula terms `Mixed` and their covers `Covers`, and the hypotheses `Regime`. [Main.lean](Main.lean) states `mixed_sum` and `phase_sum`, the single-term bounds `circuit_boundary` and `boundary`, and the cover bounds `circuit_majority` and `mixed_majority`. None of them has a hypothesis beyond the explicit inequalities.
 
 `TernaryBound` in Defs.lean is the statement of `ModularCorrelation.modular_correlation` at the three-element field. The files before Main.lean take it as an argument, and `ternary_bound` in Main.lean proves it.
 
 - [Estimate.lean](Estimate.lean) proves (1) by induction on the binary degree, with [Base.lean](Base.lean) for degree zero and [Phase.lean](Phase.lean), [Restrict.lean](Restrict.lean), [Difference.lean](Difference.lean), [Degree.lean](Degree.lean) for the step.
 - [Pair.lean](Pair.lean), [Boundary.lean](Boundary.lean) and [Decay.lean](Decay.lean) carry out the pair argument at the boundary layer.
-- [Shrink.lean](Shrink.lean) and [Formula.lean](Formula.lean) approximate a ternary formula by one polynomial. [Combine.lean](Combine.lean) puts the parts together.
+- [Shrink.lean](Shrink.lean) and [Formula.lean](Formula.lean) approximate a ternary formula by one polynomial, and [Gates.lean](Gates.lean) does the same for a circuit. [Combine.lean](Combine.lean) puts the parts together for any term whose ternary part is approximated by one polynomial (`approx_pairs`).

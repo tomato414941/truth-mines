@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MixedCut.Combine
+public import TruthMines.MixedCut.Gates
 public import TruthMines.ModularCorrelation.Main
 public import Mathlib.Data.Nat.Choose.Sum
 
@@ -108,25 +108,25 @@ theorem middle (n : ℕ) :
     _ ≤ ∑ _i ∈ range (n+1), n.choose (n/2) := sum_le_sum fun i _ => Nat.choose_le_middle i n
     _ = _ := by rw [sum_const, card_range, smul_eq_mul]
 
-/-- If w terms cover majority exactly then w is at least 2^b/(n+1).
-The binary systems have no size bound, even within a single term. -/
-theorem mixed_majority (ht : 1 ≤ t)
-    (hs : s * 2^(2*b+2) ≤ 3^t) (hp : Regime n r ((2*t)^h) b)
-    {E : Fin w → Point n → Prop} (he : Covers n h s r w E) :
+/-- A cover of majority by sets, each with small mass on any layer below
+which it is empty, has many members. -/
+theorem cover_count {E : Fin w → Point n → Prop} [∀ i, DecidablePred (E i)]
+    (hb : ∀ i (u : ℕ), (∀ x, E i x → u ≤ x.card) →
+      2^b * (univ.filter fun x : Point n => E i x ∧ x.card = u).card ≤ 2^n)
+    (hc : ∀ x : Point n, (∃ i, E i x) ↔ n ≤ 2*x.card) :
     2^b ≤ (n+1)*w := by
-  classical
   let u := n - n/2
   let S := (univ : Point n).powersetCard u
   let V := fun i => univ.filter fun x : Point n => E i x ∧ x.card = u
   have sub : S ⊆ univ.biUnion V := by
     intro x hx
     have hx' : x.card = u := (mem_powersetCard.mp hx).2
-    obtain ⟨i, hi⟩ := (he.2 x).mpr (by unfold u at hx'; omega)
+    obtain ⟨i, hi⟩ := (hc x).mpr (by unfold u at hx'; omega)
     exact mem_biUnion.mpr ⟨i, mem_univ _, mem_filter.mpr ⟨mem_univ _, hi, hx'⟩⟩
   have bound (i : Fin w) : 2^b * (V i).card ≤ 2^n := by
-    apply boundary ht hs hp (he.1 i) u
+    apply hb i u
     intro x hx
-    have hh := (he.2 x).mp ⟨i, hx⟩
+    have hh := (hc x).mp ⟨i, hx⟩
     unfold u
     omega
   have mass : 2^b * S.card ≤ w * 2^n := by
@@ -142,6 +142,38 @@ theorem mixed_majority (ht : 1 ≤ t)
     _ = (n+1)*(2^b * S.card) := by ring
     _ ≤ (n+1)*(w * 2^n) := Nat.mul_le_mul_left _ mass
     _ = _ := by ring
+
+/-- If w terms cover majority exactly then w is at least 2^b/(n+1).
+The binary systems have no size bound, even within a single term. -/
+theorem mixed_majority (ht : 1 ≤ t)
+    (hs : s * 2^(2*b+2) ≤ 3^t) (hp : Regime n r ((2*t)^h) b)
+    {E : Fin w → Point n → Prop} (he : Covers n h s r w E) :
+    2^b ≤ (n+1)*w := by
+  classical
+  exact cover_count (fun i u hz => boundary ht hs hp (he.1 i) u hz) he.2
+
+/-- The single-term bound when the ternary part is a circuit of depth at
+most h with at most s AND and OR gates. NOT and MOD 3 gates are free. -/
+theorem circuit_boundary {l : ℕ} (hl : 1 ≤ l)
+    (hs : s * 2^(2*b+2) ≤ 2^l) (hp : Regime n r ((2*l)^h) b)
+    {E : Point n → Prop} [DecidablePred E] (he : CircuitTerm n h s r E)
+    (u : ℕ) (hz : ∀ x, E x → u ≤ x.card) :
+    2^b * (univ.filter fun x : Point n => E x ∧ x.card = u).card ≤ 2^n := by
+  obtain ⟨ω, hw⟩ := exists_fifth
+  have hbound := circuit_pairs ternary_bound hw hl hs hp he u
+  rw [boundary_mass hw E u hz] at hbound
+  exact mass_to_card hbound
+
+/-- An OR of w terms, each a system of binary polynomial equations of degree
+at most r together with a circuit over AND, OR, NOT and MOD 3 gates of depth
+at most h with at most s AND and OR gates, needs w at least 2^b/(n+1) to
+compute majority. -/
+theorem circuit_majority {l : ℕ} (hl : 1 ≤ l)
+    (hs : s * 2^(2*b+2) ≤ 2^l) (hp : Regime n r ((2*l)^h) b)
+    {E : Fin w → Point n → Prop} (he : CircuitCovers n h s r w E) :
+    2^b ≤ (n+1)*w := by
+  classical
+  exact cover_count (fun i u hz => circuit_boundary hl hs hp (he.1 i) u hz) he.2
 
 
 end TruthMines.MixedCut
