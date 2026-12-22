@@ -14,7 +14,7 @@ formal polynomial semantics, and a tick/processor assignment to all its gates.
 Only addition and multiplication take an arithmetic step. An atom is supplied
 independently of the compiled program; equal occurrences may have the same name.
 
-The final proposition below is the target, not a claim that it has been proved.
+The specification is proved in the companion module `Brent`, without assuming a compiler or a scheduling theorem.
 See R. P. Brent, *The Parallel Evaluation of General Arithmetic Expressions*,
 J. ACM 21 (1974), 201–206, §5, Theorem 2.
 -/
@@ -115,7 +115,7 @@ omit [CommRing K] in
 /-- The finite-processor part needs no additional hypothesis about a processor
 scheduler. A *single* shared circuit with the two required bounds supplies all
 processor counts by the actual layer batching theorem. The construction of such
-a circuit for every expression is the remaining part of Brent's result. -/
+a circuit for every expression is the separate simultaneous synthesis proved in `Brent`. -/
 theorem finite_of_shared_layers {V : Type*} (c : ArithmeticCircuit K V)
     (hsize : c.size ≤ 2 * (n - 1)) (levels : Fin c.size → ℕ) (t : ℕ)
     (hwire : c.dag.RespectsWires levels) (hlayers : ∀ i, levels i < t)
@@ -133,5 +133,106 @@ theorem finite_of_shared_layers {V : Type*} (c : ArithmeticCircuit K V)
     _ = 2 * ((n - 1 : ℕ) : ℝ) / p + t := by rw [add_div, mul_div_cancel_right₀ _ hp'.ne']
     _ = (t : ℝ) + 2 * ((n - 1 : ℕ) : ℝ) / p := add_comm _ _
     _ ≤ _ := add_le_add_left hdepth _
+
+end TruthMines.Core.Complexity.DivisionFree.Brent
+
+/-! ## Restricting all actual input locations -/
+
+namespace TruthMines.Core.Complexity.DivisionFree.Brent
+
+variable {K V U : Type*} {n : ℕ}
+
+/-- Reindex only variable wires; scalar and gate indices are unchanged. -/
+def renameWire (ρ : V → U) : WireRef K V n → WireRef K U n
+  | .inl v => .inl (ρ v)
+  | .inr w => .inr w
+
+/-- Rename primary locations while leaving each operation and every gate index fixed.
+Unlike splicing an arbitrary input program this requires no extension or new gate. -/
+def renameDag (ρ : V → U) : {n : ℕ} → CircuitDag K V n → CircuitDag K U n
+  | 0, .nil => .nil
+  | _ + 1, .snoc d op l r => .snoc (renameDag ρ d) op (renameWire ρ l) (renameWire ρ r)
+
+@[simp] theorem renameWire_ready (ρ : V → U) (w : WireRef K V n) (a : Fin n → ℕ) :
+    (renameWire ρ w).readyAt a = w.readyAt a := by rcases w with v | (k | i) <;> rfl
+
+@[simp] theorem renameWire_atomic (ρ : V → U) (w : WireRef K V n) :
+    atomOrGate (renameWire ρ w) ↔ atomOrGate w := by rcases w with v | (k | i) <;> rfl
+
+@[simp] theorem renameDag_allowed (ρ : V → U) (d : CircuitDag K V n) :
+    (renameDag ρ d).AddMulOnly ↔ d.AddMulOnly := by
+  induction d <;> simp [renameDag, CircuitDag.AddMulOnly, *]
+
+@[simp] theorem renameDag_atomic (ρ : V → U) (d : CircuitDag K V n) :
+    atomicGates (renameDag ρ d) ↔ atomicGates d := by
+  induction d <;> simp [renameDag, atomicGates, *]
+
+@[simp] theorem renameDag_respects (ρ : V → U) (d : CircuitDag K V n) (a : Fin n → ℕ) :
+    (renameDag ρ d).RespectsWires a ↔ d.RespectsWires a := by
+  induction d <;> simp [renameDag, CircuitDag.RespectsWires, *]
+
+variable [CommRing K]
+
+/-- The renamed circuit computes exactly the renamed formal polynomial on each wire. -/
+theorem renameWire_eval (ρ : V → U) (d : CircuitDag K V n) (w : WireRef K V n) :
+    evalWire (renameDag ρ d) (renameWire ρ w) = MvPolynomial.rename ρ (evalWire d w) := by
+  induction d with
+  | nil =>
+    rcases w with v | (k | i)
+    · simp [renameWire]
+    · simp [renameWire]
+    · exact i.elim0
+  | @snoc k prev op l r ih =>
+    rcases w with v | (x | i)
+    · simp [renameWire]
+    · simp [renameWire]
+    · induction i using Fin.lastCases with
+      | last =>
+        change evalWire (.snoc (renameDag ρ prev) op (renameWire ρ l) (renameWire ρ r))
+          (.inr (.inr (Fin.last k))) = MvPolynomial.rename ρ
+            (evalWire (.snoc prev op l r) (.inr (.inr (Fin.last k))))
+        rw [evalWire_last, evalWire_last, ih l, ih r]
+        exact (op.map_applyPoly (φ := (MvPolynomial.rename (R := K) ρ).toRingHom) _ _).symm
+      | cast j =>
+        change evalWire (.snoc (renameDag ρ prev) op (renameWire ρ l) (renameWire ρ r))
+          (WireRef.weaken (.inr (.inr j))) =
+          MvPolynomial.rename ρ (evalWire (.snoc prev op l r) (WireRef.weaken (.inr (.inr j))))
+        simp only [evalWire_weaken]
+        exact ih (.inr (.inr j))
+
+/-- Resolve any auxiliary location to a genuine syntactic occurrence. The choice
+outside the syntax is immaterial for the source polynomial. -/
+noncomputable def onAtoms (e : Expr) (h : (atomNames e).Nonempty) (i : ℕ) : Atom e :=
+  if hi : i ∈ atomNames e then ⟨i, hi⟩ else ⟨h.choose, h.choose_spec⟩
+
+@[simp] theorem onAtoms_of_mem (e : Expr) (h : (atomNames e).Nonempty) {i : ℕ}
+    (hi : i ∈ atomNames e) : (onAtoms e h i).val = i := by simp [onAtoms, hi]
+
+/-- For an expression on its syntactic locations, extending and then restricting
+the labels fixes its polynomial exactly, even if ring cancellation erases a variable. -/
+theorem Expression.rename_onAtoms {e : Expr} {f : MvPolynomial ℕ K} (h : Expression K e n f) :
+    MvPolynomial.rename Subtype.val (MvPolynomial.rename (onAtoms e h.hasAtom) f) = f := by
+  rw [MvPolynomial.rename_rename]
+  exact h.rename_fixed _ fun i hi => onAtoms_of_mem e h.hasAtom hi
+
+/-- Instantiating an unrestricted-label intermediate realization on the *actual*
+input interface leaves the number of gates, any legal level assignment, and the
+required polynomial intact. The resulting circuit no longer has any outside
+input port, referenced or otherwise. -/
+theorem Expression.restrict_circuit {e : Expr} {f : MvPolynomial ℕ K}
+    (h : Expression K e n f) (c : ArithmeticCircuit K ℕ) (hc : c.eval = f)
+    (hop : c.dag.AddMulOnly) (hat : atomicGates c.dag) (hout : atomOrGate c.output)
+    (level : Fin c.size → ℕ) (hl : c.dag.RespectsWires level) (t : ℕ)
+    (ht : ∀ i, level i < t) :
+    ∃ d : ArithmeticCircuit K (Atom e), MvPolynomial.rename Subtype.val d.eval = f ∧
+      d.dag.AddMulOnly ∧ atomicGates d.dag ∧ atomOrGate d.output ∧ d.size = c.size ∧
+      ∃ level' : Fin d.size → ℕ, d.dag.RespectsWires level' ∧ ∀ i, level' i < t := by
+  let ρ := onAtoms e h.hasAtom
+  let b : ArithmeticCircuit K (Atom e) := ⟨c.size, renameDag ρ c.dag, renameWire ρ c.output⟩
+  refine ⟨b, ?_, (renameDag_allowed _ _).2 hop, (renameDag_atomic _ _).2 hat,
+    (renameWire_atomic _ _).2 hout, rfl, level, (renameDag_respects _ _ _).2 hl, ht⟩
+  change MvPolynomial.rename Subtype.val (evalWire (renameDag ρ c.dag) (renameWire ρ c.output)) = f
+  rw [renameWire_eval, show evalWire c.dag c.output = f from hc]
+  exact h.rename_onAtoms
 
 end TruthMines.Core.Complexity.DivisionFree.Brent

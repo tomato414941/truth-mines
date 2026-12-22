@@ -13,29 +13,39 @@ Over a commutative ring `K`, evaluate a shared single-output circuit `c` at supp
 
 This module does not define the [different notion of a circuit in an algebraic matroid](../../Algebra/Polynomial/Circuit.lean).
 
-## Parallel evaluation of a supplied arithmetic expression (in progress)
+## Brent's finite-processor theorem
 
-[BrentEvaluation.lean](BrentEvaluation.lean) gives the exact finite-processor target as
-`Brent.FiniteProcessorEvaluation`, a **proposition, not yet a theorem**. The input is
-Lean's addition/multiplication expression syntax with counted atom occurrences. Its
-formal polynomial agrees with the standard evaluator on every supplied input.
-The result must be one shared circuit, chosen before any input values or number of
-processors. Its variable type contains only atom names that occur syntactically
-in that particular expression (including occurrences canceled by ring arithmetic);
-adding gates cannot request an unrelated input. Only +/× gates are permitted.
+[Brent.lean](Brent.lean) proves the division-free theorem in
+[R. P. Brent, J. ACM 21 (1974), §5, Theorem 2](https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf).
+For any addition/multiplication expression with `n` atom occurrences over a
+commutative ring, one shared circuit with at most **2(n−1) gates** can be
+evaluated on every **p ≥ 1 processors** in at most **4 log₂ n + 2(n−1)/p ticks**.
+The input values and processor count do not change the circuit.
 
-[ProcessorSchedule.lean](ProcessorSchedule.lean) checks actual predecessor wires and
-distinct hardware slots. [LayerScheduling.lean](LayerScheduling.lean) proves that a
-schedule of `m` gates in `t` unrestricted layers can be run on every `p > 0`
-processors in `u` ticks with `u * p ≤ m + (p - 1) * t`.
-This is the scheduling part of [Brent, 1974, §5, Theorem 2](https://maths-people.anu.edu.au/~brent/pd/rpb022.pdf).
-[BrentDecomposition.lean](BrentDecomposition.lean) proves both balanced-cut lemmas
-with their formal polynomial identities. [BrentTimeBudget.lean](BrentTimeBudget.lean)
-proves the five-, three- and four-tick reserves with exact integer inequalities,
-and checks the final comparison with the real logarithm.
-What remains is the construction of a single circuit with at most `2(n-1)` gates
-and depth at most `4 log₂ n` for **every** expression. The intended proof follows
-the paired value/affine-coefficient construction in [Brent, 1973, §§2, 4](https://maths-people.anu.edu.au/~brent/pd/rpb018i.pdf).
+* `Brent.finiteProcessorEvaluation` proves [the exact specification](BrentEvaluation.lean):
+  the circuit computes the same formal polynomial and can use only the names occurring
+  **syntactically** in the source, even when ring cancellation erases an input.
+  [Atom reindexing](BrentEvaluation.lean) preserves all gate indices, wires and timings.
+* `Brent.evaluate_supplied` connects the same circuit and schedules to the original
+  standard Lean `Expr.denote` on every supplied context. The cost is arithmetic
+  evaluation, not parsing, compilation, communication or bit complexity.
+* [Processor schedules](ProcessorSchedule.lean) check both actual predecessor wires
+  and distinct processor slots. [Layer batching](LayerScheduling.lean) proves
+  `u p ≤ m + (p−1)t` for `m` gates in `t` unrestricted layers.
+* The construction follows [Brent 1973, Theorems 2.1 and 4.1](https://maths-people.anu.edu.au/~brent/pd/rpb018i.pdf):
+  [value and marked-path cuts](BrentDecomposition.lean), [integer timing margins](BrentTimeBudget.lean),
+  [clock-preserving gate extensions](BrentProgram.lean), [tagged affine coefficients and shared composition](BrentCoefficients.lean), and
+  [the base cases and bounded induction steps](BrentBalancedSteps.lean). The outer multiplier
+  times the side value is one gate wire used by both outputs; zero and one coefficients
+  are tags, not free external scalar inputs.
+
+```lean
+import TruthMines.Core.Complexity.ArithmeticCircuit.Brent
+
+open TruthMines.Core.Complexity.DivisionFree.Brent
+#check finiteProcessorEvaluation
+#check evaluate_supplied
+```
 
 ## Migration from the tensor application
 
