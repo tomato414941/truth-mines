@@ -132,4 +132,19 @@ theorem covariantCurvatureEndomorphism_tensorial_third
     simp only [add_apply,Pi.add_apply,map_add]
     abel
 
+/-- On differentiable germs, all three field extensions can be replaced
+simultaneously by any germs with the same tangent values. -/
+theorem covariantCurvatureEndomorphism_eq_of_values
+    (X Y Z X' Y' Z' : PseudoRiemannianMetric.TangentField I M)
+    (hX : MDiffAt (T% X) p) (hY : MDiffAt (T% Y) p) (hZ : MDiffAt (T% Z) p)
+    (hX' : MDiffAt (T% X') p) (hY' : MDiffAt (T% Y') p) (hZ' : MDiffAt (T% Z') p)
+    (ex : X p = X' p) (ey : Y p = Y' p) (ez : Z p = Z' p) :
+    covariantCurvatureEndomorphism D hs ht X Y Z p = covariantCurvatureEndomorphism D hs ht X' Y' Z' p := by
+  calc
+    _ = covariantCurvatureEndomorphism D hs ht X' Y Z p :=
+      (covariantCurvatureEndomorphism_tensorial_first D hs ht hreg Y Z hY hZ).pointwise hX hX' ex
+    _ = covariantCurvatureEndomorphism D hs ht X' Y' Z p :=
+      (covariantCurvatureEndomorphism_tensorial_second D hs ht hreg X' Z hX' hZ).pointwise hY hY' ey
+    _ = _ := (covariantCurvatureEndomorphism_tensorial_third D hs ht hreg X' Y' hX' hY').pointwise hZ hZ' ez
+
 end TruthMines.Core.Geometry.Lorentzian.CurvatureOperator

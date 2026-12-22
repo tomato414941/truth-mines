@@ -94,19 +94,25 @@ private theorem trace_tensorial {p : M}
     rw [hΨ.add hX hY]
     exact map_add (LinearMap.trace ℝ (TangentSpace I₄ p)) (Ψ X).toLinearMap (Ψ Y).toLinearMap
 
-/-- The curvature of an arbitrary genuine four-dimensional vacuum metric is
-source-free. No Bianchi or divergence assumption is made on its connection. -/
-theorem vacuumDifferentialBianchi4_holds.{u} : VacuumDifferentialBianchi4.{u} := by
-  intro N _ _ _ g hv
-  obtain ⟨D,hg,ht,_,hRic⟩ := hv
+/-- Source-free curvature for the *supplied* physical connection. A caller
+already carrying the Levi–Civita connection can use this result directly,
+without replacing its curvature with another existential witness. -/
+theorem curvatureDivergence_eq_zero_of_ricciFlat (g : LorentzianMetric I₄ M)
+    (D : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
+    (hg : g.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn Vec4 ∞ D.toFun U)
+    (hRic : ∀ q : M, ricciTensor D hs ht q = 0)
+    {U : Set M} (o : IsOpen U) {p : M} (hp : p ∈ U) (X Y Z : PseudoRiemannianMetric.TangentField I₄ M)
+    (hX : ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (X q)) U)
+    (hY : ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (Y q)) U)
+    (hZ : ContMDiffOn I₄ (𝓘(ℝ,Vec4)).tangent ∞ (fun q => TotalSpace.mk' Vec4 q (Z q)) U) :
+    curvatureDivergence D hs ht X Y Z p = 0 := by
   let reg := leviCivita_contMDiffOn g.toPseudoRiemannianMetric D hg ht
-  refine ⟨D,hg,ht,reg,hRic,?_⟩
-  intro U o p hp X Y Z hX hY hZ
   let c := chartAt Vec4 p
-  have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ N := IsManifold.chart_mem_maximalAtlas p
+  have hc : c ∈ IsManifold.maximalAtlas I₄ ∞ M := IsManifold.chart_mem_maximalAtlas p
   have cp : p ∈ c.source := mem_chart_source Vec4 p
   let s := fun a : Fin 4 => AtlasChart.field c (basisVec4 a)
-  let DS (A : PseudoRiemannianMetric.TangentField I₄ N) :=
+  let DS (A : PseudoRiemannianMetric.TangentField I₄ M) :=
     MDifferentiableAt I₄ (𝓘(ℝ,Vec4)).tangent (fun q => TotalSpace.mk' Vec4 q (A q)) p
   have d (i : Fin 4) : DS (s i) := AtlasChart.field_mdifferentiable c hc _ cp
   have dx : DS X := ((hX p hp).contMDiffAt (o.mem_nhds hp)).mdifferentiableAt (by simp)
@@ -126,5 +132,14 @@ theorem vacuumDifferentialBianchi4_holds.{u} : VacuumDifferentialBianchi4.{u} :=
   refine tensorial_zero_of_chart_frame c hc cp (fun A => curvatureDivergence D reg ht (s i) (s j) A p)
     (trace_tensorial _ (covariantCurvatureEndomorphism_tensorial_third D reg ht gr (s i) (s j) (d i) (d j))) ?_ Z dz
   exact nat i j
+
+/-- The curvature of an arbitrary genuine four-dimensional vacuum metric is
+source-free. No Bianchi or divergence assumption is made on its connection. -/
+theorem vacuumDifferentialBianchi4_holds.{u} : VacuumDifferentialBianchi4.{u} := by
+  intro N _ _ _ g hv
+  obtain ⟨D,hg,ht,hs,hRic⟩ := hv
+  refine ⟨D,hg,ht,hs,hRic,?_⟩
+  intro U o p hp X Y Z hX hY hZ
+  exact curvatureDivergence_eq_zero_of_ricciFlat g D hg ht hs hRic o hp X Y Z hX hY hZ
 
 end TruthMines.BlackHoleUniqueness.ManifoldVacuumBianchi
