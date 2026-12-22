@@ -201,6 +201,18 @@ result is due to [Kunze](https://doi.org/10.1090/S0002-9947-1958-0100235-1).
 The original continuous-map block API is a wrapper of the same integral
 used for arbitrary integrable kernels.
 
+
+[`CompactHomogeneousPeterWeyl.lean`](CompactHomogeneousPeterWeyl.lean)
+proves Peter–Weyl on the actual compact left-coset space `G ⧸ H` for
+any closed subgroup, with every irreducible appearing exactly
+`finrank ℂ (subgroupFixed H a)` times. The rows intertwine the left
+regular action and the same Core irreducibles as on the ambient group.
+[`CompactHomogeneousHaar.lean`](CompactHomogeneousHaar.lean) supplies the
+pushforward Haar probability and its isometric L² pullback;
+[`CompactHomogeneousCoefficients.lean`](CompactHomogeneousCoefficients.lean)
+uses Mathlib's invariant submodules and computes the subgroup average
+of each ambient matrix coefficient.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
