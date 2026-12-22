@@ -11,13 +11,15 @@ J. Fröhlich and E. H. Lieb, *Phase transitions in anisotropic lattice spin syst
 Phys. **60** (1978), 233–267, Section II.B, Theorem 2.2(1); J. Fröhlich, R. Israel, E. H. Lieb,
 and B. Simon, *Phase transitions and reflection positivity. I. General theory and long range
 lattice models*, Commun. Math. Phys. **62** (1978), 1–34, Section 4, Theorem 4.1, Eq. (4.3);
+M. Biskup, *Reflection positivity and phase transitions in lattice spin models*, Lecture Notes in
+Mathematics **1970**, Springer, 2009 (`arXiv:math-ph/0610025`), Section 5;
 K. Osterwalder and E. Seiler, *Gauge field theories on the lattice*, Ann. Phys. **110** (1978),
 440–471, Section III; E. Seiler, *Gauge Theories as a Problem of Constructive Quantum Field Theory
-and Statistical Mechanics*, Lecture Notes in Physics **159**, Springer, 1982, Section 2.b) across
-all four Euclidean torus axes via internal `S₄` coordinate-axis permutations, and combines the
-resulting `|Site4D L|`-power bounds with `SU2GeodesicMidpointMeasure.su2_partitionFunction_ge_of_defectBall`
-to derive volume-independent quantitative `SU(2)` single-plaquette and multi-plaquette contour
-large-field probability bounds:
+and Statistical Mechanics*, Lecture Notes in Physics **159**, Springer, 1982, Part I, Section 2)
+across all four Euclidean torus axes via internal `S₄` coordinate-axis permutations, and combines
+the resulting `|Site4D L|`-power bounds with
+`SU2GeodesicMidpointMeasure.su2_partitionFunction_ge_of_defectBall` to derive volume-independent
+quantitative `SU(2)` single-plaquette and multi-plaquette contour large-field probability bounds:
 
 1. **Full `|Site4D L|`-Power Four-Axis Plaquette & Contour Chessboard Bounds (`wilsonExpectation_prod_exp_orientedPlaquetteDefect_pow_le`, `wilsonMeasure_forall_orientedPlaquetteDefect_ge_pow_le`, `wilsonMeasure_forall_plaquetteDefect_ge_pow_le`)**:
    - Derived from `WilsonChessboard` by transporting any plaquette plane `(μ, ν)` (`μ < ν`) onto
