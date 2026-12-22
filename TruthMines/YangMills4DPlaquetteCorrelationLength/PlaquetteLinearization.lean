@@ -554,22 +554,8 @@ theorem hsNormSq_unitaryExp_sub_one_le {N : ℕ}
   have hU := TruthMines.Core.unitaryExp_mem_unitaryGroup hF s
   have hdef : TruthMines.Core.hsNormSq (TruthMines.Core.unitaryExp F s - 1) =
       2 * ((N : ℝ) - (TruthMines.Core.unitaryExp F s).trace.re) := by
-    have hneg : TruthMines.Core.unitaryExp F s - 1 = -(1 - TruthMines.Core.unitaryExp F s) := by
-      abel
-    rw [hneg, TruthMines.Core.hsNormSq_neg]
-    have hWW : (TruthMines.Core.unitaryExp F s)ᴴ * TruthMines.Core.unitaryExp F s = 1 :=
-      Matrix.mem_unitaryGroup_iff'.mp hU
-    have hre := congrArg Complex.re
-      (TruthMines.Core.hsInner_self_eq_hsNormSq (1 - TruthMines.Core.unitaryExp F s))
-    rw [Complex.ofReal_re] at hre
-    rw [← hre]
-    unfold TruthMines.Core.hsInner
-    simp only [Matrix.conjTranspose_sub, Matrix.conjTranspose_one, Matrix.sub_mul,
-      Matrix.mul_sub, Matrix.one_mul, Matrix.mul_one, hWW,
-      Matrix.trace_sub, Matrix.trace_one, Fintype.card_fin,
-      Matrix.trace_conjTranspose, Complex.sub_re, Complex.star_def, Complex.conj_re,
-      Complex.natCast_re]
-    ring
+    simpa only [Fintype.card_fin] using
+      TruthMines.Core.unitary_hsNormSq_sub_one_eq_two_mul_defect hU
   rw [hdef]
   by_cases hs : 0 ≤ s
   · have h := (unitaryExp_trace_taylor_nonneg hF hs).1

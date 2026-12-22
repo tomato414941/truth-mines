@@ -599,17 +599,6 @@ private theorem ball4_diff_polarSqMap_subset_hyperplane :
     simp only [p, vec4_val_zero, vec4_val_three]
     field_simp [hr_ne, hs_ne]
 
-private theorem volume_coord_zero_fin_four :
-    (volume : Measure (Fin 4 → ℝ)) { q : Fin 4 → ℝ | q 1 = 0 } = 0 := by
-  have hmp := volume_preserving_piFinSuccAbove (fun _ : Fin 4 => ℝ) 1
-  have hpre : { q : Fin 4 → ℝ | q 1 = 0 } =
-      (MeasurableEquiv.piFinSuccAbove (fun _ : Fin 4 => ℝ) 1) ⁻¹'
-        (({0} : Set ℝ) ×ˢ Set.univ) := by
-    ext q
-    simp [MeasurableEquiv.piFinSuccAbove, Fin.insertNthEquiv]
-  rw [hpre, hmp.measure_preimage ((measurableSet_singleton 0).prod MeasurableSet.univ).nullMeasurableSet,
-    Measure.volume_eq_prod, Measure.prod_prod, Real.volume_singleton, zero_mul]
-
 private noncomputable def polarSqFDeriv (p : Fin 4 → ℝ) : (Fin 4 → ℝ) →L[ℝ] (Fin 4 → ℝ) :=
   let π := fun k : Fin 4 => ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) k
   let s := polarSqSqrt p
@@ -870,7 +859,8 @@ theorem sunHaar_two_eq_map_sq_su2OfUnitBall :
   have himg_meas : MeasurableSet (polarSqMap '' polarSqDom) :=
     measurable_image_of_fderivWithin isOpen_polarSqDom.measurableSet hfderiv_dom injOn_polarSqMap
   have hnull_diff : volume (B4_flat \ (polarSqMap '' polarSqDom)) = 0 :=
-    measure_mono_null ball4_diff_polarSqMap_subset_hyperplane volume_coord_zero_fin_four
+    measure_mono_null ball4_diff_polarSqMap_subset_hyperplane
+      (Measure.pi_hyperplane (μ := fun _ : Fin 4 => (volume : Measure ℝ)) (1 : Fin 4) (0 : ℝ))
   have hstep2 : (∫⁻ q in B4_flat, S.indicator 1 (fFlat q) ∂volume) =
       ∫⁻ q in polarSqMap '' polarSqDom,
         S.indicator 1 (fFlat q) ∂volume := by
