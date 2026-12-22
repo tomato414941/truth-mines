@@ -484,6 +484,40 @@ theorem three_local_verifier_eigenvalue_completeness {n : ℕ} (hT : 0 < T) (G :
   exact ⟨i, by simpa only [hnH, he, mul_one] using hb⟩
 
 
+/-- For an amplified acceptance promise, the explicit three-local decomposition
+has strictly separated native spectral thresholds in the YES and NO cases. -/
+theorem three_local_verifier_spectral_promise {n : ℕ} (hT : 0 < T) (G : Circuit T n)
+    (ancilla : Finset (Fin n)) (out : Fin n) (p b J : ℝ) (hb₀ : 0 ≤ b) (hb₁ : b < 1)
+    (hgap : 1 - p < (1 - b) / (50 * ((T : ℝ) + 1)))
+    (hJ : computationalBudget T ancilla + rejectionRate T b / 2 +
+      2 * (computationalBudget T ancilla) ^ 2 / rejectionRate T b ≤ J) :
+    let eigenvalues := (threeVerifierHamiltonian_hermitian hT G ancilla out J).eigenvalues
+    (∑ q, threeVerifierTerm hT G ancilla out J q) =
+      threeVerifierHamiltonian hT G ancilla out J ∧
+    (∀ q, (threeVerifierTerm hT G ancilla out J q).IsHermitian ∧
+      IsLocal 3 (threeVerifierTerm hT G ancilla out J q)) ∧
+    (1 - p) / ((T : ℝ) + 1) < rejectionRate T b / 2 ∧
+    (∀ w : Data n → ℂ, isVerifierInput ancilla w → vectorNormSq w = 1 →
+      p ≤ verifierAcceptMass G out w →
+      ∃ i, eigenvalues i ≤ (1 - p) / ((T : ℝ) + 1)) ∧
+    ((∀ w : Data n → ℂ, isVerifierInput ancilla w →
+        verifierAcceptMass G out w ≤ b * vectorNormSq w) →
+      ∀ i, rejectionRate T b / 2 ≤ eigenvalues i) := by
+  have hd : 0 < (T : ℝ) + 1 := by positivity
+  have hrate :
+      ((1 - b) / (50 * ((T : ℝ) + 1))) / ((T : ℝ) + 1) = rejectionRate T b / 2 := by
+    rw [div_div, rejectionRate, div_div]
+    congr 1
+    ring
+  refine ⟨threeVerifierHamiltonian_sum hT G ancilla out J, fun q => ⟨
+      threeVerifierTerm_hermitian hT G ancilla out J q, threeVerifierTerm_local hT G ancilla out J q⟩,
+    hrate ▸ div_lt_div_of_pos_right hgap hd, ?_, ?_⟩
+  · intro w hw hn hp
+    obtain ⟨i, hi⟩ := three_local_verifier_eigenvalue_completeness hT G ancilla out J w hw hn
+    exact ⟨i, hi.trans (div_le_div_of_nonneg_right (sub_le_sub_left hp 1) hd.le)⟩
+  · exact fun hpromise =>
+      three_local_verifier_eigenvalue_soundness hT G ancilla out b J hb₀ hb₁ hpromise hJ
+
 -- In the usual padded regime the literal Kempe–Regev scale T^12 is enough.
 /-- The literal clock coefficient T^12 suffices in the usual padded regime. -/
 theorem literal_kr_scale {n : ℕ} (ancilla : Finset (Fin n)) (b : ℝ)
