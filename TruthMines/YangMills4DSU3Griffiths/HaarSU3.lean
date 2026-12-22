@@ -192,7 +192,7 @@ private theorem integral_su3_trace_cubed :
     (∫ g : SU3, g.1.trace ^ 3 ∂(sunHaar 3)) = 1 := by
   set J : ℂ := ∫ g : SU3, g.1 0 0 * g.1 1 1 * g.1 2 2 ∂(sunHaar 3)
   have hc3 : ∀ i j : Fin 3, Continuous (fun g : SU3 => g.1 i j) :=
-    fun i j => continuous_sun_matrix_entry i j
+    fun i j => continuous_subtype_val.matrix_elem i j
   have hJ_cyc1 : (∫ g : SU3, g.1 0 2 * g.1 1 0 * g.1 2 1 ∂(sunHaar 3)) = J := by
     have hs := integral_mul_right_eq_self (μ := (sunHaar 3))
       (fun g : SU3 => g.1 0 0 * g.1 1 1 * g.1 2 2) cycle3Mat

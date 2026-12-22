@@ -153,15 +153,6 @@ theorem partitionFunction_comp_perm (N : ℕ) (σ : Equiv.Perm (Fin 4))
 
 /-! ## Section 2: Nonnegative Eigenvalue Series of `spatialPhysicalWilsonTransfer` -/
 
-private theorem clm_pow_eigenvector {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (T : E →L[ℂ] E) (v : E) (c : ℝ) (hv : T v = (c : ℂ) • v) (n : ℕ) :
-    (T ^ n) v = ((c ^ n : ℝ) : ℂ) • v := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-      rw [pow_succ', ContinuousLinearMap.mul_def, ContinuousLinearMap.comp_apply, ih,
-        map_smul, hv, smul_smul, pow_succ, ← Complex.ofReal_mul]
-
 /-- Exact nonnegative spectral trace series for the periodic 4D `SU(N)` Wilson partition function
 (Lüscher, Les Houches Session XLIX (1988), Section 2.1, p. 459, Eq. (2.13)):
 for every `N : ℕ`, spatial torus `S : Fin 3 → ℕ` (`S j ≥ 1`), and `β ≥ 0`, there exists an
@@ -188,10 +179,18 @@ theorem exists_hilbertBasis_eigenvalues_spatialPhysicalWilsonTransfer
       ⟪e j, (spatialPhysicalWilsonTransfer (S := S) (N := N) β ^ T) (e j)⟫_ℂ =
         (((lam j) ^ T : ℝ) : ℂ) := by
     intro j
-    rw [clm_pow_eigenvector _ (e j) (lam j) (heig j) T, inner_smul_right]
-    have hnorm : ⟪e j, e j⟫_ℂ = 1 := by
-      rw [inner_self_eq_norm_sq_to_K, e.orthonormal.1 j]; norm_num
-    rw [hnorm, mul_one]
+    have hev : Module.End.HasEigenvector
+        (spatialPhysicalWilsonTransfer (S := S) (N := N) β : Module.End ℂ _) (lam j : ℂ) (e j) :=
+      ⟨Module.End.mem_eigenspace_iff.mpr (heig j), e.orthonormal.ne_zero j⟩
+    have hpow : (spatialPhysicalWilsonTransfer (S := S) (N := N) β ^ T) (e j) =
+        (((lam j) ^ T : ℝ) : ℂ) • e j := by
+      change ((spatialPhysicalWilsonTransfer (S := S) (N := N) β ^ T :
+        gaugeFixed (S := S) (N := N) →L[ℂ] gaugeFixed (S := S) (N := N)) :
+        Module.End ℂ _) (e j) = _
+      rw [ContinuousLinearMap.toLinearMap_pow, hev.pow_apply T, Complex.ofReal_pow]
+    rw [hpow]
+    exact (inner_smul_right (e j) (e j) (((lam j) ^ T : ℝ) : ℂ)).trans (by
+      rw [inner_self_eq_norm_sq_to_K, e.orthonormal.1 j]; norm_num)
   simp_rw [hterm] at hC
   have hre := Complex.reCLM.hasSum hC
   simp only [Complex.reCLM_apply, Complex.ofReal_re] at hre

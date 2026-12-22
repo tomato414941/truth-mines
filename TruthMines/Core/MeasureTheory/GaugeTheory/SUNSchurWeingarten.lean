@@ -286,14 +286,6 @@ def sunAdjoint {N : ℕ} (g : SUN N) (X : Matrix (Fin N) (Fin N) ℂ) :
     Matrix (Fin N) (Fin N) ℂ :=
   g.1 * X * (g⁻¹).1
 
-/-- Continuity of the `(a, b)` matrix entry `g ↦ g.1 a b` on `SUN N`. -/
-theorem continuous_sun_matrix_entry {N : ℕ} (a b : Fin N) :
-    Continuous (fun g : SUN N => g.1 a b) := by
-  have hm : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M a b) := by
-    change Continuous (fun M : Fin N → Fin N → ℂ => M a b)
-    exact (continuous_apply b).comp (continuous_apply a)
-  exact hm.comp continuous_subtype_val
-
 private theorem continuous_sunAdjoint_entry {N : ℕ} (X : Matrix (Fin N) (Fin N) ℂ) (a b : Fin N) :
     Continuous (fun g : SUN N => sunAdjoint g X a b) := by
   have hpt : (fun g : SUN N => sunAdjoint g X a b) =
@@ -303,9 +295,9 @@ private theorem continuous_sunAdjoint_entry {N : ℕ} (X : Matrix (Fin N) (Fin N
   rw [hpt]
   refine continuous_finsetSum _ fun l _ => ?_
   have hc1 : Continuous (fun g : SUN N => ∑ k : Fin N, g.1 a k * X k l) :=
-    continuous_finsetSum _ fun k _ => (continuous_sun_matrix_entry a k).mul continuous_const
+    continuous_finsetSum _ fun k _ => (continuous_subtype_val.matrix_elem a k).mul continuous_const
   have hc2 : Continuous (fun g : SUN N => (g⁻¹).1 l b) :=
-    (continuous_sun_matrix_entry l b).comp continuous_inv
+    (continuous_subtype_val.matrix_elem l b).comp continuous_inv
   exact hc1.mul hc2
 
 theorem sunAdjoint_trace {N : ℕ} (g : SUN N) (X : Matrix (Fin N) (Fin N) ℂ) :
@@ -666,8 +658,8 @@ theorem integral_sunHaar_trace_mul_conj_trace_eq
     intro i j k l
     have hc : Continuous (fun g : SUN N =>
         (A j i * star (B l k)) * (g.1 i j * star (g.1 k l))) :=
-      continuous_const.mul ((continuous_sun_matrix_entry i j).mul
-        (continuous_star.comp (continuous_sun_matrix_entry k l)))
+      continuous_const.mul ((continuous_subtype_val.matrix_elem i j).mul
+        (continuous_star.comp (continuous_subtype_val.matrix_elem k l)))
     exact hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   simp_rw [hF_expand]
   rw [integral_finsetSum _ fun i _ => integrable_finsetSum _ fun j _ =>
@@ -802,7 +794,7 @@ theorem integral_sunHaar_normSq_trace_mul_eq
       funext g; simp [Matrix.trace, Matrix.diag, Matrix.mul_apply]
     rw [hpt]
     exact continuous_finsetSum _ fun a _ => continuous_finsetSum _ fun b _ =>
-      (continuous_sun_matrix_entry a b).mul continuous_const
+      (continuous_subtype_val.matrix_elem a b).mul continuous_const
   have hint_F : Integrable F (sunHaar N) :=
     (htr_c.mul (continuous_star.comp htr_c)).integrable_of_hasCompactSupport
       (HasCompactSupport.of_compactSpace _)

@@ -3,6 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.Positive
 public import Mathlib.Analysis.InnerProductSpace.Spectrum
 public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.LinearAlgebra.Eigenspace.ContinuousLinearMap
 
 /-!
 # Orthonormal Eigenbasis of a Compact Positive Hilbert-Space Operator
@@ -32,15 +33,8 @@ theorem exists_hilbertBasis_eigenvectors_of_isCompact_isPositive.{u}
       (∀ j, 0 ≤ lam j) ∧ (∀ j, T (e j) = (lam j : ℂ) • e j) := by
   classical
   let eigSub (μ : ℂ) : Submodule ℂ E := Module.End.eigenspace (T : Module.End ℂ E) μ
-  have hclosed : ∀ μ : ℂ, IsClosed (eigSub μ : Set E) := by
-    intro μ
-    have hker : eigSub μ =
-        LinearMap.ker ((T - μ • ContinuousLinearMap.id ℂ E : E →L[ℂ] E) : E →ₗ[ℂ] E) := by
-      dsimp only [eigSub]; rw [Module.End.eigenspace_def]; rfl
-    rw [hker]
-    exact (T - μ • ContinuousLinearMap.id ℂ E).isClosed_ker
   have hcomp_sub : ∀ μ : ℂ, CompleteSpace (eigSub μ) :=
-    fun μ => (hclosed μ).completeSpace_coe
+    fun μ => (T.isClosed_eigenspace μ).completeSpace_coe
   choose w b _ using fun μ : ℂ =>
     @exists_hilbertBasis ℂ _ (eigSub μ) _ _ (hcomp_sub μ)
   let ι : Type u := ULift.{0} (Σ μ : ℂ, w μ)

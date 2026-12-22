@@ -115,7 +115,7 @@ Every declaration in this package lies in the transitive dependency closure of
   and trace-splitting identities
   $\int \operatorname{Tr}(Ag)\operatorname{Tr}(g^{-1}B) = \frac{1}{3}\operatorname{Tr}(AB)$ and
   $\int \operatorname{Tr}(AgBg^{-1}) = \frac{1}{3}\operatorname{Tr}(A)\operatorname{Tr}(B)$
-  (and matrix-entry continuity) from
+  from
   [`SUNSchurWeingarten.lean`](../Core/MeasureTheory/GaugeTheory/SUNSchurWeingarten.lean) and
   proves the cubic $SU(3)$ identity $\int \operatorname{Tr}(g)\operatorname{Tr}(g^2) = -1$ (via
   diagonal $SU(3)$ reflections and 3-cycle permutations), together with $\mathbb{Z}_3$ center
