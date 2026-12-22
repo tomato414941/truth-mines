@@ -253,11 +253,12 @@ theorem compactGroupConvolutionC0 : CompactGroupConvolutionC0Target μ := by
     fun f => (rightConvolution_eq_fourierBlocksRepresentation μ h f).symm,
     fourierConvImage_eq_closure μ ρ hρ hfaithful h⟩
 
-/-- The concrete reduced group C*-algebra of an arbitrary compact
-Hausdorff group, with no faithful finite-dimensional model assumed, is
-the c₀ direct sum of its irreducible Fourier matrix blocks. Its actual
-continuous-kernel symbols intertwine with Haar convolution and vanish
-in operator norm at infinity. -/
+/-- For a compact Hausdorff group equipped with a weakly regular,
+bi-invariant Borel probability Haar measure, the concrete reduced group
+C*-algebra is the c₀ direct sum of its irreducible Fourier matrices.
+No faithful finite-dimensional model is assumed. The continuous-kernel
+symbols intertwine with Haar convolution and vanish in operator norm
+at infinity. -/
 theorem compactHausdorffGroupConvolutionC0 [T2Space G] :
     ∃ h : IsHilbertSum ℂ HaarFourierRowSpace (haarFourierEmbed μ),
       Isometry (fourierBlocksRepresentation μ h) ∧

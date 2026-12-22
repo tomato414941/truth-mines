@@ -93,11 +93,17 @@ symbol intertwining and norm-nullness. It does not assume a faithful
 finite-dimensional representation: the
 [point-separation theorem](CompactGroupPointSeparation.lean) proves that
 finite-dimensional continuous unitary representations separate points.
+The general theorem takes a weakly regular, bi-invariant Borel
+probability Haar measure explicitly. Its Peter–Weyl row decomposition
+is also available directly as
+`isHilbertSum_haarFourier_of_dense μ (dense_irrepCoefficientSpan_compactHausdorff μ)`.
 The earlier matrix-group API `compactGroupConvolutionC0` remains available.
 `rightConvolution_eq_fourierBlocksRepresentation` identifies the action
-of every continuous kernel, and `compactGroupFourierVanishing` states
-that only finitely many symbol blocks have norm at least any given
-positive threshold. For the matrix unit in row `i`,
+of every continuous kernel. For arbitrary compact Hausdorff groups, the
+general theorem's c₀ membership and `mem_c0Blocks_iff` say that only
+finitely many symbol blocks have norm at least any given positive
+threshold. The earlier `compactGroupFourierVanishing` lemma is the
+matrix-group version of this finite-threshold statement. For the matrix unit in row `i`,
 column `j`, the kernel is `dim ρ · conj(ρᵢⱼ)`: the action takes the
 basis vector `j` to `i`, without a transpose. This is the reduced
 C*-algebra conclusion of
