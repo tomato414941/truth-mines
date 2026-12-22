@@ -176,6 +176,7 @@
 
 | Module | License | Summary |
 | --- | --- | --- |
+| [OperatorTheory/CompactPositiveEigenbasis.lean](OperatorTheory/CompactPositiveEigenbasis.lean) | MIT | Orthonormal `HilbertBasis` of eigenvectors with real nonnegative eigenvalues for any compact positive operator on a complex Hilbert space |
 | [OperatorTheory/Kreiss.lean](OperatorTheory/Kreiss.lean) | MIT | Discrete-time Kreiss constants and arbitrary-norm multipliers (`IsKreissBounded`, `kreissConstant`, `arbitraryNormKreissConstant`), divided differences, Banach first-power Cauchy bound, and nilpotent shift lower bounds |
 | [OperatorTheory/Resolvent.lean](OperatorTheory/Resolvent.lean) | MIT | Bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas |
 | [OperatorTheory/ManyBody/Kitaev/](OperatorTheory/ManyBody/Kitaev/README.md) | MIT | Five-local unary history-state Hamiltonian, unique initialized history state, and the [uniform inverse-square interpolation gap](OperatorTheory/ManyBody/Kitaev/Interpolation.md) |

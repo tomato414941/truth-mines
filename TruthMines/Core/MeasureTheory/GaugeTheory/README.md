@@ -157,3 +157,30 @@ For `SU(2)`, the closed-form matrix square root `(2 + Re Tr Ξ)^{-1/2} (I₂ + �
 (`I₂` at `-I₂`) supplies a Borel-measurable conjugation-equivariant balancing
 map. These are exact finite-volume change-of-variables identities rather than
 multiscale renormalization or UV-stability bounds.
+
+## Fundamental `SU(N)` Schur–Weingarten moments and periodic transfer spectrum
+
+[`SUNSchurWeingarten.lean`](SUNSchurWeingarten.lean) consolidates the
+determinant-one `𝔰𝔲(N)` exponential map `sunExp` from the four-dimensional
+plaquette-correlation package and generalizes the `SU(3)` cyclic center and
+fundamental Haar moment identities of the `SU(3)` Griffiths package to
+arbitrary `N`. It proves cyclic `ℤ_N` center character sum vanishing for
+`N ≥ 2`, traceless adjoint Haar annihilation, entrywise fundamental
+orthogonality `∫ g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` (Creutz,
+*J. Math. Phys.* 19, 1978, Eq. (6)), complex linear trace vanishing for `N ≥ 2`,
+single-link trace sewing and splitting (Eqs. (8)–(9)), and unit `L²` norm of
+the fundamental character. It covers only the fundamental representation rather
+than general irreducible representations or Peter–Weyl completeness.
+
+[`WilsonPeriodicTransferSpectrum.lean`](WilsonPeriodicTransferSpectrum.lean)
+proves four-dimensional hypercubic axis-permutation invariance of the periodic
+Wilson partition function and combines [`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean)
+with the compact positive operator eigenbasis theorem in
+[`CompactPositiveEigenbasis.lean`](../../OperatorTheory/CompactPositiveEigenbasis.lean)
+to expand `Z_N(Fin.cons T S; β)` (`T ≥ 1`, `β ≥ 0`) as a convergent series
+`∑' j, (λ j) ^ T` of real nonnegative eigenvalues of
+`spatialPhysicalWilsonTransfer β` on `gaugeFixed` (Lüscher, Les Houches 1988,
+Eq. (2.13)). From this nonnegative spectral series it derives periodic
+axis-doubling submultiplicativity `Z_N(L[μ := 2 b]; β) ≤ Z_N(L[μ := b]; β)^2`
+and finite-volume pressure monotonicity under doubling any periodic axis. No
+volume-uniform or continuum spectral-gap statement is claimed.
