@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPhysicalTransfer
-import Mathlib.MeasureTheory.Function.Holder
+public import TruthMines.Core.MeasureTheory.ContinuousL2Multiplication
 import Mathlib.Data.List.OfFn
 
 /-!
@@ -17,6 +17,8 @@ the finite periodic time-ordered path integrals.
 set_option autoImplicit false
 
 open MeasureTheory InnerProductSpace
+open TruthMines.Core.MeasureTheory (continuousL2Multiplier continuousL2Multiplier_ae
+  continuousL2Multiplier_toLp)
 open scoped BigOperators InnerProductSpace ENNReal
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonTransfer
@@ -25,42 +27,14 @@ noncomputable section
 
 variable {S : Fin 3 → ℕ} [∀ j, NeZero (S j)] {N : ℕ}
 
-private def ambientSliceMultiplier (F : C(SliceSpace S N, ℂ)) :
-    WilsonLinkL2 N (SliceLink S) →L[ℂ] WilsonLinkL2 N (SliceLink S) :=
-  (ContinuousLinearMap.mul ℂ ℂ).holderL (sunProductHaar N (SliceLink S)) ⊤ 2 2
-    (ContinuousMap.toLp ⊤ (sunProductHaar N (SliceLink S)) ℂ F)
-
-private theorem ambientSliceMultiplier_ae (F : C(SliceSpace S N, ℂ))
-    (f : WilsonLinkL2 N (SliceLink S)) :
-    (ambientSliceMultiplier F f : SliceSpace S N → ℂ) =ᵐ[sunProductHaar N (SliceLink S)]
-      fun U => F U * f U := by
-  rw [ambientSliceMultiplier, ContinuousLinearMap.holderL_apply_apply]
-  refine (ContinuousLinearMap.coeFn_holder _ _ _).trans ?_
-  filter_upwards [ContinuousMap.coeFn_toLp (p := ⊤)
-    (sunProductHaar N (SliceLink S)) (𝕜 := ℂ) F] with U hU
-  change ((ContinuousMap.toLp ⊤ (sunProductHaar N (SliceLink S)) ℂ F :
-    SliceSpace S N → ℂ) U) * f U = F U * f U
-  rw [hU]
-
-private theorem ambientSliceMultiplier_toLp (F f : C(SliceSpace S N, ℂ)) :
-    ambientSliceMultiplier F (sliceToLp f) = sliceToLp (F * f) := by
-  let μ := sunProductHaar N (SliceLink S)
-  apply Lp.ext
-  filter_upwards [ambientSliceMultiplier_ae F (sliceToLp f),
-    ContinuousMap.coeFn_toLp (p := (2 : ℝ≥0∞)) μ (𝕜 := ℂ) f,
-    ContinuousMap.coeFn_toLp (p := (2 : ℝ≥0∞)) μ (𝕜 := ℂ) (F * f)] with U h1 h2 h3
-  change (sliceToLp f : SliceSpace S N → ℂ) U = f U at h2
-  change (sliceToLp (F * f) : SliceSpace S N → ℂ) U = (F * f) U at h3
-  rw [h1, h2, h3, ContinuousMap.mul_apply]
-
-private theorem ambientSliceMultiplier_gauge (F : C(SliceSpace S N, ℂ))
+private theorem continuousL2Multiplier_commutes_gauge (F : C(SliceSpace S N, ℂ))
     (hF : ∀ g U, F (sliceGauge g U) = F U) (g : SliceGaugeGroup (S := S) (N := N))
     (f : WilsonLinkL2 N (SliceLink S)) :
-    gaugePullLp g (ambientSliceMultiplier F f) = ambientSliceMultiplier F (gaugePullLp g f) := by
-  have h1 := gaugePullLp_apply_ae g (ambientSliceMultiplier F f)
+    gaugePullLp g (continuousL2Multiplier (sunProductHaar N (SliceLink S)) F f) = continuousL2Multiplier (sunProductHaar N (SliceLink S)) F (gaugePullLp g f) := by
+  have h1 := gaugePullLp_apply_ae g (continuousL2Multiplier (sunProductHaar N (SliceLink S)) F f)
   have h2 := (measurePreserving_sliceGauge g).quasiMeasurePreserving.ae_eq_comp
-    (ambientSliceMultiplier_ae F f)
-  have h3 := ambientSliceMultiplier_ae F (gaugePullLp g f)
+    (continuousL2Multiplier_ae (sunProductHaar N (SliceLink S)) F f)
+  have h3 := continuousL2Multiplier_ae (sunProductHaar N (SliceLink S)) F (gaugePullLp g f)
   have h4 := gaugePullLp_apply_ae g f
   apply Lp.ext
   refine (h1.trans h2).trans ?_
@@ -74,24 +48,24 @@ The bounded operator is the restriction of the actual Haar-L² multiplier. -/
     (hF : ∀ g U, F (sliceGauge g U) = F U) :
     gaugeFixed (S := S) (N := N) →L[ℂ] gaugeFixed (S := S) (N := N) := by
   let V := gaugeFixed (S := S) (N := N)
-  exact ((ambientSliceMultiplier F).comp V.subtypeL).codRestrict V fun f =>
+  exact ((continuousL2Multiplier (sunProductHaar N (SliceLink S)) F).comp V.subtypeL).codRestrict V fun f =>
     (mem_gaugeFixed).2 fun g => by
-      change gaugePullLp g (ambientSliceMultiplier F f.1) = ambientSliceMultiplier F f.1
-      rw [ambientSliceMultiplier_gauge F hF, (mem_gaugeFixed.1 f.2) g]
+      change gaugePullLp g (continuousL2Multiplier (sunProductHaar N (SliceLink S)) F f.1) = continuousL2Multiplier (sunProductHaar N (SliceLink S)) F f.1
+      rw [continuousL2Multiplier_commutes_gauge F hF, (mem_gaugeFixed.1 f.2) g]
 
 theorem physicalSliceMultiplier_apply_ae (F : C(SliceSpace S N, ℂ))
     (hF : ∀ g U, F (sliceGauge g U) = F U) (f : gaugeFixed (S := S) (N := N)) :
     ((physicalSliceMultiplier F hF f).1 : SliceSpace S N → ℂ) =ᵐ[sunProductHaar N (SliceLink S)]
       fun U => F U * f.1 U :=
-  ambientSliceMultiplier_ae F f.1
+  continuousL2Multiplier_ae (sunProductHaar N (SliceLink S)) F f.1
 
 theorem physicalSliceMultiplier_toLp (F q : C(SliceSpace S N, ℂ))
     (hF : ∀ g U, F (sliceGauge g U) = F U) (f : gaugeFixed (S := S) (N := N))
     (hf : f.1 = sliceToLp q) :
     (physicalSliceMultiplier F hF f).1 = sliceToLp (F * q) := by
-  change ambientSliceMultiplier F f.1 = sliceToLp (F * q)
+  change continuousL2Multiplier (sunProductHaar N (SliceLink S)) F f.1 = sliceToLp (F * q)
   rw [hf]
-  exact ambientSliceMultiplier_toLp F q
+  exact continuousL2Multiplier_toLp (sunProductHaar N (SliceLink S)) F q
 
 /-- Increasing-index operator word `M₀ T M₁ T ⋯ M_{r-1} T` for
 the oriented kernel acting from its input to its output. The rightmost
@@ -124,33 +98,6 @@ theorem physicalSliceMultiplier_adjoint (F : C(SliceSpace S N, ℂ))
   rw [hq, hf]
   simp only [RCLike.inner_apply, ContinuousMap.star_apply, map_mul, starRingEnd_apply, star_star]
   ring
-
-private theorem physicalSliceMultiplier_one :
-    physicalSliceMultiplier (S := S) (N := N) (1 : C(SliceSpace S N, ℂ))
-      (fun _ _ => rfl) = 1 := by
-  apply ContinuousLinearMap.ext
-  intro f
-  apply Subtype.ext
-  apply Lp.ext
-  filter_upwards [physicalSliceMultiplier_apply_ae (1 : C(SliceSpace S N, ℂ))
-    (fun _ _ => rfl) f] with U hU
-  simpa only [ContinuousMap.one_apply, one_mul, one_apply_eq_self] using hU
-
-/-- Unit insertions recover exactly the ordinary transfer power. -/
-theorem spatialWilsonOrderedTransfer_one {r : ℕ} [NeZero r] (β : ℝ) :
-    spatialWilsonOrderedTransfer (S := S) (N := N) (r := r) β (fun _ => 1)
-      (fun _ _ _ => rfl) = spatialPhysicalWilsonTransfer β ^ r := by
-  simp only [spatialWilsonOrderedTransfer, physicalSliceMultiplier_one, one_mul,
-    List.ofFn_const, List.prod_replicate]
-
-/-- The length-one torus has exactly one multiplier and one transfer. -/
-theorem spatialWilsonOrderedTransfer_period_one (β : ℝ)
-    (F : ZMod 1 → C(SliceSpace S N, ℂ))
-    (hF : ∀ t g U, F t (sliceGauge g U) = F t U) :
-    spatialWilsonOrderedTransfer β F hF =
-      physicalSliceMultiplier (F 0) (hF 0) * spatialPhysicalWilsonTransfer β := by
-  have h0 : ZMod.finEquiv 1 (0 : Fin 1) = 0 := Subsingleton.elim _ _
-  simp [spatialWilsonOrderedTransfer, List.ofFn_succ, h0]
 
 /-- Source-oriented word `T M_{r-1} ⋯ T M₀`. The rightmost factor acts
 first, so the observable at time zero acts before the first transfer. -/

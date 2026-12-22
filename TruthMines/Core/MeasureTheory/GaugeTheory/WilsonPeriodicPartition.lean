@@ -9,6 +9,9 @@ The original finite four-dimensional action splits over time slabs with
 half of each spatial boundary action. Its product Haar law reindexes
 exactly as the temporal-vertex/spatial-link product. This identifies the
 basis-independent trace with the original periodic partition function.
+For inserted continuous spatial observables the same normalized
+correlation has both the kernel-oriented and the source-oriented trace
+formulas, related by adjoints and conjugation.
 -/
 
 @[expose] public section
