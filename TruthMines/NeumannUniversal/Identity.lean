@@ -53,9 +53,6 @@ lemma B_sub_right (u v w : V) : M.B u (v - w) = M.B u v - M.B u w := by
 lemma B_add_left (u v w : V) : M.B (u + v) w = M.B u w + M.B v w := by
   simp only [B, map_add, inner_add_left, Finset.sum_add_distrib]; ring
 
-lemma B_add_right (u v w : V) : M.B u (v + w) = M.B u v + M.B u w := by
-  simp only [B, map_add, inner_add_right, Finset.sum_add_distrib]; ring
-
 lemma B_smul_left (c : ℂ) (v w : V) : M.B (c • v) w = conj c * M.B v w := by
   simp only [B, map_smul, inner_smul_left, ← Finset.mul_sum]; ring
 
