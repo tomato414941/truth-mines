@@ -45,4 +45,20 @@ without global orientability, global time orientation or a supplied Weyl tensor.
 def VacuumCurvatureSuperenergyTheorem (g : LorentzianMetric I₀ M) : Prop :=
   Module.finrank ℝ E = 4 → g.IsVacuum → VacuumCurvatureSuperenergy g
 
+/-- The physical superenergy theorem with no independently assumed algebraic
+curvature: take the very connection that witnesses intrinsic vacuum. -/
+theorem vacuumCurvatureSuperenergy_holds (g : LorentzianMetric I₀ M) :
+    VacuumCurvatureSuperenergyTheorem g := by
+  rintro hdim ⟨D,hc,ht,hs,hRic⟩
+  refine ⟨D,hc,ht,hs,?_⟩
+  intro p
+  let W := loweredRiemann g.toPseudoRiemannianMetric D hs ht p
+  have hW : IsWeylAt g W := loweredRiemann_isWeylAt g D hs ht hc p (hRic p)
+  refine ⟨hRic p,hW,?_,?_⟩
+  · intro t htim
+    exact (BelRobinson.observer_energy g hdim W t hW htim).2.2.trans
+      (loweredRiemann_eq_zero_iff g.toPseudoRiemannianMetric D hs ht p)
+  · intro t u v w z htim hu hv hw hz
+    exact BelRobinson.dominant_property g hdim W t u v w z hW htim hu hv hw hz
+
 end TruthMines.Core.Geometry.Lorentzian

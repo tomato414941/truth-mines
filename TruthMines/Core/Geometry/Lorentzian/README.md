@@ -24,7 +24,7 @@
 
 ## Superenergy of actual vacuum curvature
 
-* [MetricCurvatureSymmetry.lean](MetricCurvatureSymmetry.lean) proves skew-adjointness of the actual curvature endomorphism using metric compatibility in commuting chart fields. [LoweredRiemann.lean](LoweredRiemann.lean) lowers the real trilinear curvature to the project's Weyl tensor interface and identifies its inverse-metric contraction, including its sign and slot order. [VacuumSuperenergy.lean](VacuumSuperenergy.lean) specifies the pointwise dominant inequality and observer-energy rigidity for the actual curvature of a vacuum spacetime.
+* [MetricCurvatureSymmetry.lean](MetricCurvatureSymmetry.lean) proves skew-adjointness of the actual curvature endomorphism using metric compatibility in commuting chart fields. [LoweredRiemann.lean](LoweredRiemann.lean) lowers the real trilinear curvature to the project's Weyl tensor interface and identifies its inverse-metric contraction, including its sign and slot order. [VacuumSuperenergy.lean](VacuumSuperenergy.lean) proves the full future-causal dominant inequality and the pointwise equivalence between zero observer energy and zero actual Riemann curvature for a vacuum spacetime.
 
 ## Intrinsic Killing fields
 
