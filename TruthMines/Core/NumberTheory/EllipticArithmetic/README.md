@@ -66,6 +66,23 @@ appears. Later compatibility can use the existing Core places, adele,
 and local/global arithmetic interfaces, and the Automorphic namespace
 once available.
 
+## Weight-two rational additive twists
+
+[WeightTwoAdditiveTwist.lean](LFunction/WeightTwoAdditiveTwist.lean)
+identifies the Mellin continuation of the rational additive twist of a
+Mathlib weight-two cusp form and proves equality to its phased Fourier
+Dirichlet series on the certified range `Re(s) > 2`. The vertical limit
+of the normalized primitive at each rational point is the central
+value of the corresponding twist times the strict width, which is one
+on Gamma0. The completed additive twist at `a/c` satisfies the
+functional equation with the slashed form at `-d/c`, with the
+explicit denominator factor and weight-two sign. For an integral Γ₀(N)
+cusp representative, the companion is on the existing real cusp
+coordinate, with its Fourier expansion measured using the proven cusp
+width. The shift uses the same slash-translation identity as Core's
+Weil converse theorem. No modularity,
+algebraic period, or p-adic comparison is assumed or asserted.
+
 ## Rational local Euler factors
 
 [LocalMinimalPolynomials.lean](LFunction/LocalMinimalPolynomials.lean)
@@ -110,3 +127,37 @@ These coefficient results are unconditional and import no Sprung module.
 They do not provide analytic continuation or assume equality to the
 Fourier coefficients of a modular form; that hypothesis remains with
 signed interpolation.
+
+## Finite-character interpolation of the ordinary symbol measure
+
+**LFunction/OrdinaryCharacterInterpolation.lean** evaluates the native
+measure on all Mathlib Dirichlet characters of positive p-power level,
+independently of the chosen residue depth. At exact conductor p^k > 1
+the moment is the finite sum of the original modular symbols against the
+primitive character, multiplied by the inverse unit root to the k-th power.
+At conductor one, one tests on the units, obtaining the two unit-root
+factors. Comparison with complex L-values requires algebraic period
+normalization. See [Pollack, §2.12](https://swc-math.github.io/aws/2011/2011PollackNotes.pdf#page=13)
+and [Pollack–Weston, Proposition 2.3](https://math.bu.edu/people/rpollack/Papers/Mazur-Tate_elements_of_modular_forms.pdf#page=8).
+
+Over an algebraic closure of the p-adic field, native finite character
+orthogonality recovers every cylinder on the units from its character
+moments. Thus the measure supported on the units is uniquely determined
+by the symbolic interpolation identities, without fixing any cylinder
+masses in its uniqueness statement. See
+[Pollack–Stevens, §6.2](https://math.bu.edu/people/rpollack/Papers/Overconvergent_modular_symbols_and_padic_Lfunctions.pdf) for the classical uniqueness context.
+
+## Forward primitive Dirichlet twists
+
+**LFunction/WeightTwoPrimitiveTwist.lean** constructs the existing
+`WeilConverse.PairedTwists` data directly from a native weight-two cusp form
+on Gamma0(N) and its normalized Fricke companion. At all primitive character
+conductors coprime to N it supplies entire completions, vertical-strip
+bounds and the exact Gauss-sum root factor. The explicitly certified
+series range is `Re(s) > 2` in `normalizedCompletion_eq_dirichletCompletion`;
+`normalizedCompletion_functionalEquation` states the exact reflection
+without unpacking `PairedTwists`. The scale `N*q²` in that reflection
+does not assert a least conductor. The weighted reflection works for
+arbitrary characters prime to the level; dividing by the Gauss sum
+to normalize the series uses primitivity. The proof reuses the
+determinant-one Fricke factorization and the completed rational additive twists.

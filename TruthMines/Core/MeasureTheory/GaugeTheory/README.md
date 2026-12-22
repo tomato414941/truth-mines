@@ -37,12 +37,43 @@ The site statement applies to closed positive-half observables; its Wilson
 coupling need not be nonnegative. The correlator-specific zero-slice and
 infinite-volume arguments remain in their original package.
 
-[`LinkReflectionGeometry.lean`](LinkReflectionGeometry.lean) gives the
-existing finite link-plane reflection, crossing links, positive-half
-support, paired configurations, and product-Haar change of variables.
-[`LinkReflectionAction.lean`](LinkReflectionAction.lean) gives the exact
-crossing plaquette action split and its matrix-entry expansion. The
-existing finite link-reflection proof uses both shared modules, and the
-infinite-volume Wilson observables directly use the shared geometry.
-The finite link positivity proof remains in the plaquette package at
-this stage.
+[`LinkReflectionGeometry.lean`](LinkReflectionGeometry.lean) contains the
+existing link-plane reflection, crossing links, paired configurations,
+and Haar changes of variables. [`LinkReflectionAction.lean`](LinkReflectionAction.lean)
+splits the Wilson action and expresses the time-like crossing contribution
+in matrix entries. [`LinkReflectionPositivity.lean`](LinkReflectionPositivity.lean)
+gives the original finite link-reflection positivity at even time extent
+`2*M` with `2 ≤ M` and nonnegative coupling, for continuous gauge-invariant
+observables supported on the link-positive half. The finite shifted-Hankel
+corollaries and the actual infinite Wilson limit remain downstream.
+
+[`WilsonTransferKernel.lean`](WilsonTransferKernel.lean) proves compactness
+and positivity of the actual Wilson link kernel on finite product Haar L².
+[`WilsonPhysicalTransfer.lean`](WilsonPhysicalTransfer.lean) compresses it
+to the gauge-invariant Hilbert subspace on a finite spatial torus. The
+continuous transfer kernel integrates the original temporal vertex links
+against normalized Haar, and the operator is strictly positive at positive
+coupling for `N ≥ 1`. Public pointwise equations expose the actual spatial
+and temporal actions, the Haar-L² pullback, and the Gauss projection.
+A gauge-invariant continuous function represents a physical vector.
+
+[`FiniteKernelTrace.lean`](FiniteKernelTrace.lean) turns the absolutely
+summable Wilson rank-one expansion into a closed-path Hilbert trace.
+[`WilsonPeriodicPartition.lean`](WilsonPeriodicPartition.lean) identifies
+that closed path with the existing four-dimensional periodic partition
+function. For nonnegative coupling and positive temporal and spatial
+extents, the summable diagonal of the temporal power of the physical
+transfer, in every physical Hilbert basis, sums to the original partition
+function. The temporal links are Haar-integrated even for time extent one.
+This is the finite periodic partition trace in
+[Lüscher, p. 459, Eq. (2.13)](https://luscher.web.cern.ch/luscher/lectures/LesHouches88.pdf#page=9),
+not a spatial-volume-uniform or continuum mass-gap statement.
+
+Lüscher's temporal field in Eq. (2.12) is the inverse of the temporal
+link used here. Invert each temporal vertex link under normalized Haar
+and then cyclically permute the matrix trace to obtain the plaquette
+orientation used in the formalization. The source uses the unnormalized
+real trace of the plaquette defect; ours divides it by `N`. Thus its
+double-layer action (Eq. (2.11)) agrees with ours at `β = 2N/g₀²`.
+The proof uses arbitrary positive spatial extents rather than requiring
+the source's three spatial lengths to be equal.
