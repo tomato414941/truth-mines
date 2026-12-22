@@ -148,6 +148,39 @@ with the Borel sigma field of the product is available. The previous
 matrix-group theorem `compactGroupBochner` remains available with its
 original interface.
 
+[`CompactGroupFourierAlgebra.lean`](CompactGroupFourierAlgebra.lean) identifies
+the compact Fourier algebra by summable dimension-weighted trace norms of
+the actual Haar Fourier blocks, for any normalized left Haar probability.
+Equivalently a function is one coefficient of the right regular representation
+on Haar L². The weighted sum is the minimum product of the two vector norms;
+balanced factors attain it. The Fourier series converges absolutely in the
+uniform norm. The same trace coefficients pair with the actual bounded Fourier
+multipliers identified in `CompactGroupVonNeumann.lean`. Our blocks are
+$\int f(g)\rho(g)\,d\mu(g)$ and the coefficient at $g$ uses $R(g^{-1})$
+with the inner product linear in the second argument. In the convention with
+$\rho(g)^*$ in the transform this is the transform of
+$\widetilde f(g)=f(g^{-1})$. Pairing against the translation blocks
+$\rho(g)$ gives $f(g^{-1})$, proved on the actual Haar regular action.
+The finite rank-one factorization uses Mathlib singular values
+(`CompactFourierTraceNorm.lean`); the derived right invariance is shared with
+Bochner's theorem (`CompactHaarProbability.lean`).
+
+[`CompactCentralFourierAlgebra.lean`](CompactCentralFourierAlgebra.lean)
+identifies the central Fourier algebra with absolute sums of normalized
+irreducible characters. In our Fourier convention the basis function is the
+character at the inverse group element, divided by its dimension d.
+The scalar Haar block z·I contributes mass d²z to the coefficient sequence,
+not a density for the dimension-squared weight. The ℓ¹ norm of these unique
+masses is the dimension-weighted trace norm of the original class function.
+[`CompactCentralFourierFusion.lean`](CompactCentralFourierFusion.lean) uses
+actual tensor-product intertwiner dimensions for the character-product
+weights. The explicit `dualFusionConvolution`, or its bounded bilinear map
+`dualFusionConvolutionCLM`, realizes pointwise multiplication of class
+functions. Ordinary Mathlib ℓ¹ multiplication is not used for fusion.
+The fixed-space trace calculation in
+[`CompactHaarRepresentationTrace.lean`](CompactHaarRepresentationTrace.lean)
+also supplies the existing finite-graph vertex projection.
+
 ## Periodic Wilson lattice
 
 [`Lattice4DWilson.lean`](Lattice4DWilson.lean) contains the existing finite
@@ -270,7 +303,7 @@ UV-stability bounds.
 [`WilsonChessboard.lean`](WilsonChessboard.lean) proves the real-valued periodic
 dihedral reflection chessboard inequality on `ZMod (2 * M)` for arbitrary `1 ≤ M`
 (Fröhlich–Lieb, Section II.B, Theorem 2.2(1); Fröhlich–Israel–Lieb–Simon,
-Section 4, Theorem 4.1, Eq. (4.3); Biskup, Section 5.2, Theorem 5.8) without
+Section 4, Theorem 4.1, Eq. (4.3); Biskup, Section 5.3, Theorem 5.8) without
 restricting the circumference `2 * M` to powers of two or asserting the
 additional multilinear seminorm statement of Fröhlich–Israel–Lieb–Simon
 Theorem 4.1, and instantiates it with both reflection-positivity planes on the
@@ -286,3 +319,35 @@ Peierls exponential-moment and `wilsonMeasure` large-field tail bounds in terms
 of `(partitionFunction N L β)⁻¹` and `exp (-β * δ)`. These are finite-volume
 periodic correlation and large-field inequalities rather than continuum or
 infinite-volume cluster bounds.
+
+## Euclidean unit-ball SU(2) Haar integration and quantitative Wilson bounds
+
+[`SU2GeodesicMidpointMeasure.lean`](SU2GeodesicMidpointMeasure.lean) parametrizes
+the non-antipodal bulk of `SU(2)` over the open Euclidean unit three-ball
+`Metric.ball 0 1` via `su2OfUnitBall u = √(1 - ‖u‖²) I₂ + i (u · σ)` so that the
+closed-form balancing map `su2GeodesicMidpoint` from
+[`BalancedTubeBlockSpin.lean`](BalancedTubeBlockSpin.lean) satisfies
+`su2GeodesicMidpoint ((su2OfUnitBall u) ^ 2) = su2OfUnitBall u` and
+`1 - Re Tr ((su2OfUnitBall u) ^ 2) / 2 = 2 ‖u‖²`. Pushing forward the weighted
+Lebesgue probability measure `su2UnitBallMeasure` (`(4 / π²) √(1 - ‖u‖²) du` on
+`Metric.ball 0 1`) under `u ↦ (su2OfUnitBall u) ^ 2` recovers `sunHaar 2`
+(reducing single-variable Banach-valued `SU(2)` Haar integrals to `Metric.ball 0 1`;
+Weyl, *The Classical Groups*, Ch. VII; Simon, *Representations of Finite and
+Compact Groups*, §IX.1; Creutz, *Quarks, Gluons and Lattices*, Ch. 8,
+Eqs. (8.26)–(8.27)), and pushing forward its finite product measure across
+`TransverseCoarseLink L μ₀ M` recovers `transverseDetailHaar 2 L μ₀ M`, expressing
+`periodicAxisCoarseWeight su2GeodesicMidpoint μ₀ M β V` directly as a product
+unit-three-ball integral over `reconstructPeriodicAxisUnitBallCfg μ₀ M V u`.
+Integrating over concentric Euclidean balls yields explicit two-sided
+geodesic-ball `SU(2)` Haar volume bounds (asymptotically sharp as `r → 0`)
+`(16 / (3 π)) √(1 - r²) r³ ≤ (sunHaar 2).real {Ξ | 1 - Re Tr Ξ / 2 ≤ 2 r²} ≤ (16 / (3 π)) r³`
+for `0 ≤ r ≤ 1`. Combining the lower bound with maximal-tree gauge fixing from
+[`TreeGaugeFixing.lean`](TreeGaugeFixing.lean) (`3 |Λ| + 1` independent chord
+links) and four-link unitary Frobenius telescoping from
+[`Unitary.lean`](../../LinearAlgebra/Unitary.lean) yields an explicit
+nonnegative lower bound on `partitionFunction 2 L β` for `0 ≤ β` and
+`0 ≤ r ≤ 1` (strictly positive for `0 < r < 1`), discharging
+`(partitionFunction 2 L β)⁻¹` for `0 < r < 1` in the multi-slab chessboard
+Peierls tail bound of [`WilsonChessboard.lean`](WilsonChessboard.lean). These
+are finite-volume `SU(2)` measure, partition-function, and large-field estimates
+rather than multiscale renormalization or continuum-limit bounds.
