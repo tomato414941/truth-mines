@@ -2738,23 +2738,195 @@ lemma generalTameTable_eq_cuspTable_of_two_or_three {p N : ℕ} [Fact p.Prime]
     map_one (teichLift p n), Units.val_one, one_mul, teichLift_neg_one,
     Units.val_neg, Units.val_one, neg_one_mul, htame_eq]
 
-/-- **Unified General-Prime Bounded Central Interpolation Theorem**:
-for every prime `p`, every modular rational elliptic curve `W / ℚ` with good supersingular
-reduction at `p`, every tame character `η : TameDelta p →* ℤ_[p]ˣ`, every embedding
-`ι : ℂ →+* ℂ_[p]`, every nonzero period `Ω ∈ ℂ`, and distinct Frobenius roots `α, β ∈ ℂ_[p]`
-(`α + β = apTrace W p`, `α * β = p`, `α ≠ β`), there exists a bounded pair `V : SeriesPair p`
-with `V.1 ≠ 0` and `V.2 ≠ 0` whose rigid-analytic product with `sprungLogMatrix` interpolates all
-primitive twisted Hasse–Weil central values with tame component `η`. -/
-theorem general_central_interpolation
-    {W : WeierstrassCurve ℚ} [W.IsElliptic] {p : ℕ} [Fact p.Prime]
-    (hss : HasGoodSupersingularReductionAt W p)
-    (hmod : HasModularFormAwayFrom W p)
+/-- **Constant-Term (`X = 0`) Evaluation of `CuspSigned.Interpolation`**:
+whenever `F : PeriodLift.Table p ℂ` lies in a finitely generated `ℤ`-submodule of `ℂ` and satisfies
+`HeckeTrace.Distribution p (A : ℂ) F` (`(p : ℤ) ∣ A`), the unique bounded pair `V` satisfying
+`CuspSigned.Interpolation F ι A V` has `X = 0` values
+`(constantCoeff V.1, constantCoeff V.2) = (-ι (∑ x : ZMod (p ^ 1), F 1 x), -ι (F 0 0))`. -/
+theorem constantCoeff_cuspSigned_interpolation
+    {p : ℕ} [Fact p.Prime] {A : ℤ} (hA : (p : ℤ) ∣ A)
+    {F : PeriodLift.Table p ℂ} {S : Set ℂ} (hS : S.Finite)
+    (hF : ∀ n x, F n x ∈ Submodule.span ℤ S)
+    (hdist : HeckeTrace.Distribution p (A : ℂ) F)
+    (ι : ℂ →+* ℂ_[p]) {V : CuspSigned.SeriesPair p}
+    (hV : CuspSigned.Interpolation F ι A V) :
+    PowerSeries.constantCoeff V.1 = -ι (∑ x : ZMod (p ^ 1), F 1 x) ∧
+    PowerSeries.constantCoeff V.2 = -ι (F 0 0) := by
+  obtain ⟨k, t, b, hb, ht⟩ := PeriodLift.coordinates (ι := ι) hS hF hdist
+  choose W hW using fun j ↦ SignedReciprocity.lift_exists (HeckeTrace.to_queue (hb j))
+  let U_j : Fin k → PeriodLift.Pair p := fun j ↦ PeriodLift.extend (-W j)
+  have hUj_eval : ∀ (j : Fin k) (n : ℕ) (v : ZMod (p ^ (n + 1))), IsUnit v →
+      BoundedKernel.valueO (ι (stdAddChar v))
+        (BoundedKernel.row p (A : BoundedKernel.O p) (U_j j) (n + 1)) =
+      ∑ x, SignedReciprocity.includeZ p (b j (n + 1) x) * ι (stdAddChar (x * v)) := by
+    intro j n v hv
+    have hz := (root_char v hv).map_of_injective ι.injective
+    have hs := SignedReciprocity.root_small hz.pow_eq_one
+    dsimp [U_j]
+    rw [PeriodLift.extend_row, PeriodLift.extend_eval, FrickeInterpolation.output_walk, neg_neg]
+    obtain ⟨B_q, hBq⟩ := hW j (n + 1)
+    have hv' := congrArg (SignedReciprocity.evaluate _ hs) hBq
+    rw [map_sub, map_mul, SignedReciprocity.omega, map_sub, map_pow,
+      SignedReciprocity.eval_x, map_one, hz.pow_eq_one, sub_self, zero_mul, sub_eq_zero] at hv'
+    refine hv'.trans ?_
+    change SignedReciprocity.evaluate _ hs (HeckeTrace.groupElement _) = _
+    rw [HeckeTrace.groupElement, map_sum]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    rw [map_mul, SignedReciprocity.eval_C, map_pow, SignedReciprocity.eval_x,
+      ← map_pow, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, ZMod.natCast_zmod_val]
+  obtain ⟨d, hd, u, hu⟩ := PeriodLift.rescale (fun j ↦ ι (t j))
+  let U_sum : PeriodLift.Pair p := ∑ j : Fin k, BoundedKernel.mult (u j) (U_j j)
+  have hU_data : PeriodLift.Data F ι d A U_sum := by
+    intro n v hv
+    have hz := (root_char v hv).map_of_injective ι.injective
+    have hs := SignedReciprocity.root_small hz.pow_eq_one
+    change BoundedKernel.evaluateO _ hs
+      (BoundedKernel.row p (A : BoundedKernel.O p) U_sum (n + 1)) = _
+    dsimp [U_sum]
+    rw [PeriodLift.row_sum, map_sum]
+    have he (j : Fin k) :
+        BoundedKernel.evaluateO _ hs
+          (BoundedKernel.row p (A : BoundedKernel.O p) (U_j j) (n + 1)) =
+        ∑ x, SignedReciprocity.includeZ p (b j (n + 1) x) * ι (stdAddChar (x * v)) :=
+      hUj_eval j n v hv
+    simp only [map_mul, BoundedKernel.eval_CO, hu, he, dft, map_sum, ht,
+      Finset.sum_mul, Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
+  have hV_eq : V = CuspSigned.upPair d U_sum :=
+    CuspSigned.unique hA hV ((CuspSigned.iff_data hd).mpr hU_data)
+  have homega_zero : ∀ m : ℕ,
+      PowerSeries.constantCoeff (SignedReciprocity.omega (R := ℤ_[p]) p m) = 0 := by
+    intro m
+    simp [SignedReciprocity.omega]
+  have hgroup_zero : ∀ (m : ℕ) (g : ZMod (p ^ m) → ℤ_[p]),
+      PowerSeries.constantCoeff (HeckeTrace.groupElement g) = ∑ x : ZMod (p ^ m), g x := by
+    intro m g
+    unfold HeckeTrace.groupElement
+    rw [map_sum]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    simp
+  have hWj_1 : ∀ j : Fin k,
+      PowerSeries.constantCoeff (W j).1 = ∑ x : ZMod (p ^ 1), b j 1 x := by
+    intro j
+    obtain ⟨Q, hQ⟩ := hW j 1
+    have hc := congrArg PowerSeries.constantCoeff hQ
+    rw [map_sub, map_mul, homega_zero 1, zero_mul, sub_eq_zero, hgroup_zero 1] at hc
+    simpa [SignedReciprocity.walk] using hc
+  have hWj_2 : ∀ j : Fin k,
+      PowerSeries.constantCoeff (W j).2 = b j 0 0 := by
+    intro j
+    obtain ⟨Q, hQ⟩ := hW j 0
+    have hc := congrArg PowerSeries.constantCoeff hQ
+    rw [map_sub, map_mul, homega_zero 0, zero_mul, sub_eq_zero, hgroup_zero 0] at hc
+    have huniv0 : (Finset.univ : Finset (ZMod (p ^ 0))) = {0} := by
+      ext x
+      simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
+      have hlt1 : x.val < 1 := lt_of_lt_of_eq x.val_lt (pow_zero p)
+      have h0val : (0 : ZMod (p ^ 0)).val = 0 := ZMod.val_zero
+      exact ZMod.val_injective _ (by omega : x.val = (0 : ZMod (p ^ 0)).val)
+    rw [huniv0, Finset.sum_singleton] at hc
+    simpa [SignedReciprocity.walk] using hc
+  have hUsum_fst :
+      BoundedKernel.inc p (PowerSeries.constantCoeff U_sum.1) =
+        -d * ι (∑ x : ZMod (p ^ 1), F 1 x) := by
+    have hfst : U_sum.1 = ∑ j : Fin k, PowerSeries.C (u j) * (U_j j).1 := by
+      dsimp [U_sum]
+      induction (Finset.univ : Finset (Fin k)) using Finset.induction_on with
+      | empty => rfl
+      | @insert a s ha_mem ih =>
+        rw [Finset.sum_insert ha_mem, Finset.sum_insert ha_mem, Prod.fst_add, ih]
+        rfl
+    rw [hfst, map_sum, map_sum]
+    have hterm : ∀ j : Fin k,
+        BoundedKernel.inc p (PowerSeries.constantCoeff (PowerSeries.C (u j) * (U_j j).1)) =
+          -(d * ι (t j) * ∑ x : ZMod (p ^ 1), SignedReciprocity.includeZ p (b j 1 x)) := by
+      intro j
+      rw [map_mul, PowerSeries.constantCoeff_C, map_mul, hu j]
+      dsimp [U_j, PeriodLift.extend]
+      rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map,
+        map_neg, PowerSeries.coeff_zero_eq_constantCoeff_apply, hWj_1 j]
+      change (d * ι (t j)) *
+          BoundedKernel.inc p (BoundedKernel.ofZ p (-(∑ x : ZMod (p ^ 1), b j 1 x))) = _
+      rw [map_neg, map_neg, map_sum, map_sum]
+      change (d * ι (t j)) * -(∑ x : ZMod (p ^ 1), SignedReciprocity.includeZ p (b j 1 x)) = _
+      ring
+    simp only [hterm]
+    calc (∑ j : Fin k, -(d * ι (t j) * ∑ x : ZMod (p ^ 1), SignedReciprocity.includeZ p (b j 1 x)))
+        = ∑ j : Fin k, ∑ x : ZMod (p ^ 1), (-d) * (ι (t j) * SignedReciprocity.includeZ p (b j 1 x)) := by
+          refine Finset.sum_congr rfl fun j _ ↦ ?_
+          rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
+          exact Finset.sum_congr rfl fun x _ ↦ by ring
+      _ = ∑ x : ZMod (p ^ 1), ∑ j : Fin k, (-d) * (ι (t j) * SignedReciprocity.includeZ p (b j 1 x)) :=
+          Finset.sum_comm
+      _ = -d * ι (∑ x : ZMod (p ^ 1), F 1 x) := by
+          rw [map_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun x _ ↦ ?_
+          rw [ht 1 x, Finset.mul_sum]
+  have hUsum_snd :
+      BoundedKernel.inc p (PowerSeries.constantCoeff U_sum.2) = -d * ι (F 0 0) := by
+    have hsnd : U_sum.2 = ∑ j : Fin k, PowerSeries.C (u j) * (U_j j).2 := by
+      dsimp [U_sum]
+      induction (Finset.univ : Finset (Fin k)) using Finset.induction_on with
+      | empty => rfl
+      | @insert a s ha_mem ih =>
+        rw [Finset.sum_insert ha_mem, Finset.sum_insert ha_mem, Prod.snd_add, ih]
+        rfl
+    rw [hsnd, map_sum, map_sum]
+    have hterm : ∀ j : Fin k,
+        BoundedKernel.inc p (PowerSeries.constantCoeff (PowerSeries.C (u j) * (U_j j).2)) =
+          -(d * ι (t j) * SignedReciprocity.includeZ p (b j 0 0)) := by
+      intro j
+      rw [map_mul, PowerSeries.constantCoeff_C, map_mul, hu j]
+      dsimp [U_j, PeriodLift.extend]
+      rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map,
+        map_neg, PowerSeries.coeff_zero_eq_constantCoeff_apply, hWj_2 j,
+        map_neg, map_neg]
+      change (d * ι (t j)) * -(SignedReciprocity.includeZ p (b j 0 0)) = _
+      ring
+    simp only [hterm, ht 0 0]
+    rw [Finset.sum_neg_distrib, Finset.mul_sum, ← Finset.sum_neg_distrib]
+    refine Finset.sum_congr rfl fun j _ ↦ by ring
+  rw [hV_eq]
+  constructor
+  · change PowerSeries.constantCoeff (CuspSigned.lift d U_sum.1) = _
+    unfold CuspSigned.lift
+    rw [map_mul, PowerSeries.constantCoeff_C,
+      ← PowerSeries.coeff_zero_eq_constantCoeff_apply (PowerSeries.map _ _),
+      PowerSeries.coeff_map, PowerSeries.coeff_zero_eq_constantCoeff_apply, hUsum_fst]
+    field_simp [hd]
+  · change PowerSeries.constantCoeff (CuspSigned.lift d U_sum.2) = _
+    unfold CuspSigned.lift
+    rw [map_mul, PowerSeries.constantCoeff_C,
+      ← PowerSeries.coeff_zero_eq_constantCoeff_apply (PowerSeries.map _ _),
+      PowerSeries.coeff_map, PowerSeries.coeff_zero_eq_constantCoeff_apply, hUsum_snd]
+    field_simp [hd]
+
+
+/-- **Explicit-Form Bounded Central Interpolation with `X = 0` Constant-Term Formula**:
+refines `general_central_interpolation` for a specific matching Fricke eigenform
+`f : FrickeForms.S2 N` (`¬ p ∣ N`), exposing the exact `X = 0` evaluation of `(V.1, V.2)` in terms
+of levels `0` and `1` of `generalTameTable`. -/
+theorem general_central_interpolation_of_form
+    {W : WeierstrassCurve ℚ} [W.IsElliptic] {p N : ℕ} [Fact p.Prime] [NeZero N]
+    (hss : HasGoodSupersingularReductionAt W p) (hN : ¬ p ∣ N)
+    {w : ℂ} {f : FrickeForms.S2 N}
+    (hw : FrickeInterpolation.Sign w) (hf : FrickeForms.Fricke f w)
+    (hm : ∀ j : ℕ, j ≠ 0 →
+      PowerSeries.coeff j (UpperHalfPlane.qExpansion 1 f) = (W.LFunction j : ℂ))
     (η : TameDelta p →* ℤ_[p]ˣ) (ι : ℂ →+* ℂ_[p])
     {Ω : ℂ} (hΩ : Ω ≠ 0)
     {α β : ℂ_[p]} (hsum : α + β = (apTrace W p : ℂ_[p]))
     (hprod : α * β = (p : ℂ_[p])) (hdiff : α ≠ β) :
     ∃ (V : CuspSigned.SeriesPair p) (hB : CuspSigned.Bounded V),
       V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
+      PowerSeries.constantCoeff V.1 =
+        -(ι (((tameComplexLift ι η (-1) : ℂˣ) : ℂ) * Ω))⁻¹ *
+          ι (∑ x : ZMod (p ^ 1),
+            generalTameTable p (coeffs f) (kappa N) w (tameComplexLift ι η) N 1 x) ∧
+      PowerSeries.constantCoeff V.2 =
+        -(ι (((tameComplexLift ι η (-1) : ℂˣ) : ℂ) * Ω))⁻¹ *
+          ι (generalTameTable p (coeffs f) (kappa N) w (tameComplexLift ι η) N 0 0) ∧
       ∀ (n : ℕ) (χ : DirichletCharacter ℂ (p ^ (sprungCExp p + (n + 1)))),
         χ.IsPrimitive → HasTameComponent p (n + 1) ι η χ →
           (∃ L_an : ℂ → ℂ, ContinuesTwistedCurveL W χ L_an) ∧
@@ -2771,8 +2943,6 @@ theorem general_central_interpolation
               (β⁻¹) ^ (n + 1 + sprungCExp p) *
                 ι ((((p ^ (sprungCExp p + (n + 1)) : ℕ) : ℂ) /
                   gaussSum χ⁻¹ ZMod.stdAddChar) * (L_an 1 / Ω))] := by
-  obtain ⟨N, hNeZero, hN, w, f, hw, hf, hm⟩ := hmod
-  let _ : NeZero N := hNeZero
   have hmatch : EulerBounds.Matches W f := fun j hj ↦ by
     rw [hm j hj, WeierstrassSigned.local_product W hj]
   have ha := hmatch.growth
@@ -2825,7 +2995,14 @@ theorem general_central_interpolation
       mul_le_mul_of_nonneg_left (hM i).2 (norm_nonneg _)⟩
   have hC_ne : (PowerSeries.C s_scale : ℂ_[p]⟦X⟧) ≠ 0 := fun hz ↦
     hs_ne (by simpa using congrArg (PowerSeries.coeff 0) hz)
-  refine ⟨V, hB, mul_ne_zero hC_ne hV_raw1, mul_ne_zero hC_ne hV_raw2, ?_⟩
+  obtain ⟨hcc1, hcc2⟩ :=
+    constantCoeff_cuspSigned_interpolation hss.2 hS_fin hF_span hdist ι hI_raw
+  have hV_cc1 : PowerSeries.constantCoeff V.1 =
+      -s_scale * ι (∑ x : ZMod (p ^ 1), F 1 x) := by
+    dsimp [V]; rw [map_mul, PowerSeries.constantCoeff_C, hcc1]; ring
+  have hV_cc2 : PowerSeries.constantCoeff V.2 = -s_scale * ι (F 0 0) := by
+    dsimp [V]; rw [map_mul, PowerSeries.constantCoeff_C, hcc2]; ring
+  refine ⟨V, hB, mul_ne_zero hC_ne hV_raw1, mul_ne_zero hC_ne hV_raw2, hV_cc1, hV_cc2, ?_⟩
   intro n χ hχ htame
   have hp : p.Prime := Fact.out
   let _ : NeZero (p ^ (sprungCExp p + (n + 1))) := ⟨pow_ne_zero _ hp.ne_zero⟩
@@ -3040,169 +3217,45 @@ theorem general_central_interpolation
     rw [div_eq_mul_inv]
     ring
 
-/-- **Constant-Term (`X = 0`) Evaluation of `CuspSigned.Interpolation`**:
-whenever `F : PeriodLift.Table p ℂ` lies in a finitely generated `ℤ`-submodule of `ℂ` and satisfies
-`HeckeTrace.Distribution p (A : ℂ) F` (`(p : ℤ) ∣ A`), the unique bounded pair `V` satisfying
-`CuspSigned.Interpolation F ι A V` has `X = 0` values
-`(constantCoeff V.1, constantCoeff V.2) = (-ι (∑ x : ZMod (p ^ 1), F 1 x), -ι (F 0 0))`. -/
-theorem constantCoeff_cuspSigned_interpolation
-    {p : ℕ} [Fact p.Prime] {A : ℤ} (hA : (p : ℤ) ∣ A)
-    {F : PeriodLift.Table p ℂ} {S : Set ℂ} (hS : S.Finite)
-    (hF : ∀ n x, F n x ∈ Submodule.span ℤ S)
-    (hdist : HeckeTrace.Distribution p (A : ℂ) F)
-    (ι : ℂ →+* ℂ_[p]) {V : CuspSigned.SeriesPair p}
-    (hV : CuspSigned.Interpolation F ι A V) :
-    PowerSeries.constantCoeff V.1 = -ι (∑ x : ZMod (p ^ 1), F 1 x) ∧
-    PowerSeries.constantCoeff V.2 = -ι (F 0 0) := by
-  obtain ⟨k, t, b, hb, ht⟩ := PeriodLift.coordinates (ι := ι) hS hF hdist
-  choose W hW using fun j ↦ SignedReciprocity.lift_exists (HeckeTrace.to_queue (hb j))
-  let U_j : Fin k → PeriodLift.Pair p := fun j ↦ PeriodLift.extend (-W j)
-  have hUj_eval : ∀ (j : Fin k) (n : ℕ) (v : ZMod (p ^ (n + 1))), IsUnit v →
-      BoundedKernel.valueO (ι (stdAddChar v))
-        (BoundedKernel.row p (A : BoundedKernel.O p) (U_j j) (n + 1)) =
-      ∑ x, SignedReciprocity.includeZ p (b j (n + 1) x) * ι (stdAddChar (x * v)) := by
-    intro j n v hv
-    have hz := (root_char v hv).map_of_injective ι.injective
-    have hs := SignedReciprocity.root_small hz.pow_eq_one
-    dsimp [U_j]
-    rw [PeriodLift.extend_row, PeriodLift.extend_eval, FrickeInterpolation.output_walk, neg_neg]
-    obtain ⟨B_q, hBq⟩ := hW j (n + 1)
-    have hv' := congrArg (SignedReciprocity.evaluate _ hs) hBq
-    rw [map_sub, map_mul, SignedReciprocity.omega, map_sub, map_pow,
-      SignedReciprocity.eval_x, map_one, hz.pow_eq_one, sub_self, zero_mul, sub_eq_zero] at hv'
-    refine hv'.trans ?_
-    change SignedReciprocity.evaluate _ hs (HeckeTrace.groupElement _) = _
-    rw [HeckeTrace.groupElement, map_sum]
-    refine Finset.sum_congr rfl fun x _ ↦ ?_
-    rw [map_mul, SignedReciprocity.eval_C, map_pow, SignedReciprocity.eval_x,
-      ← map_pow, ← AddChar.map_nsmul_eq_pow, nsmul_eq_mul, ZMod.natCast_zmod_val]
-  obtain ⟨d, hd, u, hu⟩ := PeriodLift.rescale (fun j ↦ ι (t j))
-  let U_sum : PeriodLift.Pair p := ∑ j : Fin k, BoundedKernel.mult (u j) (U_j j)
-  have hU_data : PeriodLift.Data F ι d A U_sum := by
-    intro n v hv
-    have hz := (root_char v hv).map_of_injective ι.injective
-    have hs := SignedReciprocity.root_small hz.pow_eq_one
-    change BoundedKernel.evaluateO _ hs
-      (BoundedKernel.row p (A : BoundedKernel.O p) U_sum (n + 1)) = _
-    dsimp [U_sum]
-    rw [PeriodLift.row_sum, map_sum]
-    have he (j : Fin k) :
-        BoundedKernel.evaluateO _ hs
-          (BoundedKernel.row p (A : BoundedKernel.O p) (U_j j) (n + 1)) =
-        ∑ x, SignedReciprocity.includeZ p (b j (n + 1) x) * ι (stdAddChar (x * v)) :=
-      hUj_eval j n v hv
-    simp only [map_mul, BoundedKernel.eval_CO, hu, he, dft, map_sum, ht,
-      Finset.sum_mul, Finset.mul_sum]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun j _ ↦ by ring
-  have hV_eq : V = CuspSigned.upPair d U_sum :=
-    CuspSigned.unique hA hV ((CuspSigned.iff_data hd).mpr hU_data)
-  have homega_zero : ∀ m : ℕ,
-      PowerSeries.constantCoeff (SignedReciprocity.omega (R := ℤ_[p]) p m) = 0 := by
-    intro m
-    simp [SignedReciprocity.omega]
-  have hgroup_zero : ∀ (m : ℕ) (g : ZMod (p ^ m) → ℤ_[p]),
-      PowerSeries.constantCoeff (HeckeTrace.groupElement g) = ∑ x : ZMod (p ^ m), g x := by
-    intro m g
-    unfold HeckeTrace.groupElement
-    rw [map_sum]
-    refine Finset.sum_congr rfl fun x _ ↦ ?_
-    simp
-  have hWj_1 : ∀ j : Fin k,
-      PowerSeries.constantCoeff (W j).1 = ∑ x : ZMod (p ^ 1), b j 1 x := by
-    intro j
-    obtain ⟨Q, hQ⟩ := hW j 1
-    have hc := congrArg PowerSeries.constantCoeff hQ
-    rw [map_sub, map_mul, homega_zero 1, zero_mul, sub_eq_zero, hgroup_zero 1] at hc
-    simpa [SignedReciprocity.walk] using hc
-  have hWj_2 : ∀ j : Fin k,
-      PowerSeries.constantCoeff (W j).2 = b j 0 0 := by
-    intro j
-    obtain ⟨Q, hQ⟩ := hW j 0
-    have hc := congrArg PowerSeries.constantCoeff hQ
-    rw [map_sub, map_mul, homega_zero 0, zero_mul, sub_eq_zero, hgroup_zero 0] at hc
-    have huniv0 : (Finset.univ : Finset (ZMod (p ^ 0))) = {0} := by
-      ext x
-      simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
-      have hlt1 : x.val < 1 := lt_of_lt_of_eq x.val_lt (pow_zero p)
-      have h0val : (0 : ZMod (p ^ 0)).val = 0 := ZMod.val_zero
-      exact ZMod.val_injective _ (by omega : x.val = (0 : ZMod (p ^ 0)).val)
-    rw [huniv0, Finset.sum_singleton] at hc
-    simpa [SignedReciprocity.walk] using hc
-  have hUsum_fst :
-      BoundedKernel.inc p (PowerSeries.constantCoeff U_sum.1) =
-        -d * ι (∑ x : ZMod (p ^ 1), F 1 x) := by
-    have hfst : U_sum.1 = ∑ j : Fin k, PowerSeries.C (u j) * (U_j j).1 := by
-      dsimp [U_sum]
-      induction (Finset.univ : Finset (Fin k)) using Finset.induction_on with
-      | empty => rfl
-      | @insert a s ha_mem ih =>
-        rw [Finset.sum_insert ha_mem, Finset.sum_insert ha_mem, Prod.fst_add, ih]
-        rfl
-    rw [hfst, map_sum, map_sum]
-    have hterm : ∀ j : Fin k,
-        BoundedKernel.inc p (PowerSeries.constantCoeff (PowerSeries.C (u j) * (U_j j).1)) =
-          -(d * ι (t j) * ∑ x : ZMod (p ^ 1), SignedReciprocity.includeZ p (b j 1 x)) := by
-      intro j
-      rw [map_mul, PowerSeries.constantCoeff_C, map_mul, hu j]
-      dsimp [U_j, PeriodLift.extend]
-      rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map,
-        map_neg, PowerSeries.coeff_zero_eq_constantCoeff_apply, hWj_1 j]
-      change (d * ι (t j)) *
-          BoundedKernel.inc p (BoundedKernel.ofZ p (-(∑ x : ZMod (p ^ 1), b j 1 x))) = _
-      rw [map_neg, map_neg, map_sum, map_sum]
-      change (d * ι (t j)) * -(∑ x : ZMod (p ^ 1), SignedReciprocity.includeZ p (b j 1 x)) = _
-      ring
-    simp only [hterm]
-    calc (∑ j : Fin k, -(d * ι (t j) * ∑ x : ZMod (p ^ 1), SignedReciprocity.includeZ p (b j 1 x)))
-        = ∑ j : Fin k, ∑ x : ZMod (p ^ 1), (-d) * (ι (t j) * SignedReciprocity.includeZ p (b j 1 x)) := by
-          refine Finset.sum_congr rfl fun j _ ↦ ?_
-          rw [Finset.mul_sum, ← Finset.sum_neg_distrib]
-          exact Finset.sum_congr rfl fun x _ ↦ by ring
-      _ = ∑ x : ZMod (p ^ 1), ∑ j : Fin k, (-d) * (ι (t j) * SignedReciprocity.includeZ p (b j 1 x)) :=
-          Finset.sum_comm
-      _ = -d * ι (∑ x : ZMod (p ^ 1), F 1 x) := by
-          rw [map_sum, Finset.mul_sum]
-          refine Finset.sum_congr rfl fun x _ ↦ ?_
-          rw [ht 1 x, Finset.mul_sum]
-  have hUsum_snd :
-      BoundedKernel.inc p (PowerSeries.constantCoeff U_sum.2) = -d * ι (F 0 0) := by
-    have hsnd : U_sum.2 = ∑ j : Fin k, PowerSeries.C (u j) * (U_j j).2 := by
-      dsimp [U_sum]
-      induction (Finset.univ : Finset (Fin k)) using Finset.induction_on with
-      | empty => rfl
-      | @insert a s ha_mem ih =>
-        rw [Finset.sum_insert ha_mem, Finset.sum_insert ha_mem, Prod.snd_add, ih]
-        rfl
-    rw [hsnd, map_sum, map_sum]
-    have hterm : ∀ j : Fin k,
-        BoundedKernel.inc p (PowerSeries.constantCoeff (PowerSeries.C (u j) * (U_j j).2)) =
-          -(d * ι (t j) * SignedReciprocity.includeZ p (b j 0 0)) := by
-      intro j
-      rw [map_mul, PowerSeries.constantCoeff_C, map_mul, hu j]
-      dsimp [U_j, PeriodLift.extend]
-      rw [← PowerSeries.coeff_zero_eq_constantCoeff_apply, PowerSeries.coeff_map,
-        map_neg, PowerSeries.coeff_zero_eq_constantCoeff_apply, hWj_2 j,
-        map_neg, map_neg]
-      change (d * ι (t j)) * -(SignedReciprocity.includeZ p (b j 0 0)) = _
-      ring
-    simp only [hterm, ht 0 0]
-    rw [Finset.sum_neg_distrib, Finset.mul_sum, ← Finset.sum_neg_distrib]
-    refine Finset.sum_congr rfl fun j _ ↦ by ring
-  rw [hV_eq]
-  constructor
-  · change PowerSeries.constantCoeff (CuspSigned.lift d U_sum.1) = _
-    unfold CuspSigned.lift
-    rw [map_mul, PowerSeries.constantCoeff_C,
-      ← PowerSeries.coeff_zero_eq_constantCoeff_apply (PowerSeries.map _ _),
-      PowerSeries.coeff_map, PowerSeries.coeff_zero_eq_constantCoeff_apply, hUsum_fst]
-    field_simp [hd]
-  · change PowerSeries.constantCoeff (CuspSigned.lift d U_sum.2) = _
-    unfold CuspSigned.lift
-    rw [map_mul, PowerSeries.constantCoeff_C,
-      ← PowerSeries.coeff_zero_eq_constantCoeff_apply (PowerSeries.map _ _),
-      PowerSeries.coeff_map, PowerSeries.coeff_zero_eq_constantCoeff_apply, hUsum_snd]
-    field_simp [hd]
+
+/-- **Unified General-Prime Bounded Central Interpolation Theorem**:
+for every prime `p`, every modular rational elliptic curve `W / ℚ` with good supersingular
+reduction at `p`, every tame character `η : TameDelta p →* ℤ_[p]ˣ`, every embedding
+`ι : ℂ →+* ℂ_[p]`, every nonzero period `Ω ∈ ℂ`, and distinct Frobenius roots `α, β ∈ ℂ_[p]`
+(`α + β = apTrace W p`, `α * β = p`, `α ≠ β`), there exists a bounded pair `V : SeriesPair p`
+with `V.1 ≠ 0` and `V.2 ≠ 0` whose rigid-analytic product with `sprungLogMatrix` interpolates all
+primitive twisted Hasse–Weil central values with tame component `η`. -/
+theorem general_central_interpolation
+    {W : WeierstrassCurve ℚ} [W.IsElliptic] {p : ℕ} [Fact p.Prime]
+    (hss : HasGoodSupersingularReductionAt W p)
+    (hmod : HasModularFormAwayFrom W p)
+    (η : TameDelta p →* ℤ_[p]ˣ) (ι : ℂ →+* ℂ_[p])
+    {Ω : ℂ} (hΩ : Ω ≠ 0)
+    {α β : ℂ_[p]} (hsum : α + β = (apTrace W p : ℂ_[p]))
+    (hprod : α * β = (p : ℂ_[p])) (hdiff : α ≠ β) :
+    ∃ (V : CuspSigned.SeriesPair p) (hB : CuspSigned.Bounded V),
+      V.1 ≠ 0 ∧ V.2 ≠ 0 ∧
+      ∀ (n : ℕ) (χ : DirichletCharacter ℂ (p ^ (sprungCExp p + (n + 1)))),
+        χ.IsPrimitive → HasTameComponent p (n + 1) ι η χ →
+          (∃ L_an : ℂ → ℂ, ContinuesTwistedCurveL W χ L_an) ∧
+          ∀ L_an : ℂ → ℂ, ContinuesTwistedCurveL W χ L_an →
+            let hs := wildGen_eval_norm_lt_one p n ι χ
+            ![TruthMines.SupersingularPadicLTranscendence.evalDiscHom hs (boundedPairFirstDisc hB),
+                TruthMines.SupersingularPadicLTranscendence.evalDiscHom hs (boundedPairSecondDisc hB)] ᵥ*
+              (TruthMines.SupersingularPadicLTranscendence.sprungLogMatrix ℂ_[p] p (apTrace W p)
+                (Fact.out : p.Prime) (padicComplex_norm_p p) hss.2 α β).map
+                (TruthMines.SupersingularPadicLTranscendence.evalDiscHom hs) =
+            ![(α⁻¹) ^ (n + 1 + sprungCExp p) *
+                ι ((((p ^ (sprungCExp p + (n + 1)) : ℕ) : ℂ) /
+                  gaussSum χ⁻¹ ZMod.stdAddChar) * (L_an 1 / Ω)),
+              (β⁻¹) ^ (n + 1 + sprungCExp p) *
+                ι ((((p ^ (sprungCExp p + (n + 1)) : ℕ) : ℂ) /
+                  gaussSum χ⁻¹ ZMod.stdAddChar) * (L_an 1 / Ω))] := by
+  obtain ⟨N, hNeZero, hN, w, f, hw, hf, hm⟩ := hmod
+  let _ : NeZero N := hNeZero
+  obtain ⟨V, hB, h1, h2, _, _, hinterp⟩ :=
+    general_central_interpolation_of_form hss hN hw hf hm η ι hΩ hsum hprod hdiff
+  exact ⟨V, hB, h1, h2, hinterp⟩
 
 end GeneralPrimeNonvanishingAndCentralInterpolation
 

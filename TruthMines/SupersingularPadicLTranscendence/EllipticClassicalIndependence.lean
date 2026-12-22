@@ -40,6 +40,7 @@ noncomputable section
 open scoped Matrix PowerSeries BigOperators Topology Cardinal
 open Filter PowerSeries IntermediateField WeierstrassCurve
 open TruthMines.SprungChromaticConjectures
+open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 namespace TruthMines.SupersingularPadicLTranscendence
 
@@ -846,6 +847,31 @@ def ClassicalSupersingularField (p : ℕ) [Fact p.Prime] (ι : ℂ →+* ℂ_[p]
     IntermediateField ℂ_[p] (MeromorphicDiscField ℂ_[p]) :=
   (BoundedMeromorphicField ℂ_[p]).adjoinSet (classicalSupersingularSet p ι)
 
+/-- The restricted classical supersingular elliptic `p`-adic `L`-set generated over `(W₁, W₂)` alone. -/
+def twoCurveSupersingularSet (W₁ W₂ : WeierstrassCurve ℚ) (p : ℕ) [Fact p.Prime]
+    (ι : ℂ →+* ℂ_[p]) : Set (MeromorphicDiscField ℂ_[p]) :=
+  { x | ∃ (W : WeierstrassCurve ℚ) (_ : W = W₁ ∨ W = W₂) (_ : W.IsElliptic)
+      (_ : HasGoodSupersingularReductionAt W p) (_ : HasModularFormAwayFrom W p)
+      (η : TameDelta p →* ℤ_[p]ˣ) (Ω : ℂ) (_ : Ω ≠ 0)
+      (α β : ℂ_[p]) (_ : α + β = (apTrace W p : ℂ_[p])) (_ : α * β = (p : ℂ_[p]))
+      (F : OpenUnitDiscSeries ℂ_[p]),
+      IsClassicalSupersingularLFunction W p η ι Ω α F ∧ x = toMero F }
+
+/-- The restricted classical supersingular elliptic `p`-adic `L`-field generated over
+`BoundedMeromorphicField ℂ_[p]` strictly by the two named curves `W₁` and `W₂`. -/
+def TwoCurveSupersingularField (W₁ W₂ : WeierstrassCurve ℚ) (p : ℕ) [Fact p.Prime]
+    (ι : ℂ →+* ℂ_[p]) : IntermediateField ℂ_[p] (MeromorphicDiscField ℂ_[p]) :=
+  (BoundedMeromorphicField ℂ_[p]).adjoinSet (twoCurveSupersingularSet W₁ W₂ p ι)
+
+lemma twoCurveSupersingularField_le_classical (W₁ W₂ : WeierstrassCurve ℚ)
+    (p : ℕ) [Fact p.Prime] (ι : ℂ →+* ℂ_[p]) :
+    TwoCurveSupersingularField W₁ W₂ p ι ≤ ClassicalSupersingularField p ι := by
+  rw [TwoCurveSupersingularField, IntermediateField.adjoinSet_le_iff]
+  refine ⟨IntermediateField.le_adjoinSet _ _, ?_⟩
+  rintro x ⟨W, _, hEll, hss, hmod, η, Ω, hΩ, α, β, hsum, hprod, F, hF, hx⟩
+  exact IntermediateField.subset_adjoinSet _ _
+    ⟨W, hEll, hss, hmod, η, Ω, hΩ, α, β, hsum, hprod, F, hF, hx⟩
+
 /-- **Unconditional Universal Multi-Curve Upper Bound**:
 for every prime `p` and embedding `ι : ℂ →+* ℂ_[p]`, the universal classical supersingular field
 `ClassicalSupersingularField p ι` has transcendence degree at most `5` over
@@ -1410,6 +1436,889 @@ theorem multi_curve_classical_supersingular_degree_two_ge_five
           IntermediateField.relDegree_mono hsub_field
   exact le_antisymm hle2 hge2
 
+/-! ### Helper Lemmas for Concrete `p = 2` (`11a1 + 27a1`) and `p = 3` (`26b1 + 32a1`)
+    Degree-`5` Realizations -/
+
+private lemma padicResidue_intCast_eq_zero_of_dvd {p : ℕ} [Fact p.Prime] {m : ℤ}
+    (hdvd : (p : ℤ) ∣ m) :
+    IsLocalRing.residue ℤ_[p] (m : ℤ_[p]) = 0 := by
+  apply PadicInt.residueField.injective
+  have hm : PadicInt.residueField (IsLocalRing.residue ℤ_[p] (m : ℤ_[p])) = (m : ZMod p) := by
+    simp
+  rw [hm, map_zero]
+  exact (ZMod.intCast_zmod_eq_zero_iff_dvd m p).mpr hdvd
+
+private lemma integralCurve_splitMultiplicative_part_eq_one (W_Z : WeierstrassCurve ℤ)
+    {W : WeierstrassCurve ℚ} [W.IsElliptic]
+    (hW : W = W_Z.map (Int.castRingHom ℚ))
+    (p : ℕ) [Fact p.Prime]
+    (hΔ_ne0 : W_Z.Δ ≠ 0) (hdvd_Δ : (p : ℤ) ∣ W_Z.Δ) (hndvd_c4 : ¬ (p : ℤ) ∣ W_Z.c₄)
+    (hdvd_node : (p : ℤ) ∣ (54 * W_Z.b₆ - 3 * W_Z.b₂ * W_Z.b₄ + W_Z.a₂ * W_Z.c₄)) :
+    ∀ k : ℕ, EulerBounds.part W p k = 1 := by
+  let W_Zp : WeierstrassCurve ℤ_[p] := W_Z.map (Int.castRingHom ℤ_[p])
+  let W_p : WeierstrassCurve ℚ_[p] := W.baseChange ℚ_[p]
+  have hbc : W_Zp.baseChange ℚ_[p] = W_p := by
+    dsimp [W_Zp, W_p]; rw [hW]
+    ext <;> simp [WeierstrassCurve.baseChange, WeierstrassCurve.map]
+  have hInt_Wp : W_p.IsIntegral ℤ_[p] := ⟨W_Zp, hbc.symm⟩
+  let _ : W_p.IsIntegral ℤ_[p] := hInt_Wp
+  let v := (IsDiscreteValuationRing.maximalIdeal ℤ_[p]).valuation ℚ_[p]
+  have hΔ_eq : W_p.Δ = algebraMap ℤ_[p] ℚ_[p] (W_Z.Δ : ℤ_[p]) := by
+    dsimp [W_p]; rw [hW]; simp [WeierstrassCurve.baseChange, WeierstrassCurve.map_Δ]
+  have hc4_eq : W_p.c₄ = (W_Z.c₄ : ℚ_[p]) := by
+    dsimp [W_p]; rw [hW]; simp [WeierstrassCurve.baseChange, WeierstrassCurve.map_c₄]
+  have hvc4 : v W_p.c₄ = 1 := hc4_eq ▸ padicValuation_intCast_eq_one_of_not_dvd hndvd_c4
+  have hΔ_ne : W_p.Δ ≠ 0 := by
+    rw [hΔ_eq, map_intCast]; exact Int.cast_ne_zero.mpr hΔ_ne0
+  have hMin_Wp : W_p.IsMinimal ℤ_[p] := by
+    rw [WeierstrassCurve.isMinimal_iff]
+    refine ⟨by dsimp only; rw [one_smul]; exact hInt_Wp, fun C hIntC _ ↦ ?_⟩
+    dsimp only at hIntC ⊢
+    rw [one_smul, ← Subtype.coe_le_coe,
+      WeierstrassCurve.valuation_Δ_aux_eq_of_isIntegral ℤ_[p] (C • W_p),
+      WeierstrassCurve.valuation_Δ_aux_eq_of_isIntegral ℤ_[p] W_p,
+      WeierstrassCurve.variableChange_Δ]
+    obtain ⟨I_C, hI_C⟩ := hIntC
+    have hIM_c4 : algebraMap ℤ_[p] ℚ_[p] I_C.c₄ = (C • W_p).c₄ := by
+      simpa [WeierstrassCurve.baseChange, WeierstrassCurve.map_c₄] using
+        (congrArg WeierstrassCurve.c₄ hI_C).symm
+    have hvc4_le : v (C • W_p).c₄ ≤ 1 := by
+      rw [← hIM_c4, IsDedekindDomain.HeightOneSpectrum.valuation_of_algebraMap]
+      exact IsDedekindDomain.HeightOneSpectrum.intValuation_le_one _ _
+    rw [WeierstrassCurve.variableChange_c₄, Valuation.map_mul, Valuation.map_pow, hvc4,
+      mul_one] at hvc4_le
+    have hu12_le : v ((C.u⁻¹ : ℚ_[p]ˣ) : ℚ_[p]) ^ 12 ≤ 1 := by
+      rw [show (12 : ℕ) = 4 * 3 by rfl, pow_mul]
+      exact pow_le_one' hvc4_le 3
+    rw [Valuation.map_mul, Valuation.map_pow]
+    exact mul_le_of_le_one_left' hu12_le
+  let _ : W_p.IsMinimal ℤ_[p] := hMin_Wp
+  have hvΔ_lt : v W_p.Δ < 1 := by
+    rw [hΔ_eq]
+    exact (IsDedekindDomain.HeightOneSpectrum.valuation_lt_one_iff_mem _ _).mpr
+      ((IsLocalRing.residue_eq_zero_iff _).mp (padicResidue_intCast_eq_zero_of_dvd hdvd_Δ))
+  have hMult : W_p.HasMultiplicativeReduction ℤ_[p] := ⟨hvΔ_lt, hvc4⟩
+  have hIM_eq : W_p.integralModel ℤ_[p] = W_Zp := by
+    ext
+    · change algebraMap ℤ_[p] ℚ_[p] (W_p.integralModel ℤ_[p]).a₁ = (W_Zp.baseChange ℚ_[p]).a₁
+      rw [WeierstrassCurve.integralModel_a₁_eq, hbc]
+    · change algebraMap ℤ_[p] ℚ_[p] (W_p.integralModel ℤ_[p]).a₂ = (W_Zp.baseChange ℚ_[p]).a₂
+      rw [WeierstrassCurve.integralModel_a₂_eq, hbc]
+    · change algebraMap ℤ_[p] ℚ_[p] (W_p.integralModel ℤ_[p]).a₃ = (W_Zp.baseChange ℚ_[p]).a₃
+      rw [WeierstrassCurve.integralModel_a₃_eq, hbc]
+    · change algebraMap ℤ_[p] ℚ_[p] (W_p.integralModel ℤ_[p]).a₄ = (W_Zp.baseChange ℚ_[p]).a₄
+      rw [WeierstrassCurve.integralModel_a₄_eq, hbc]
+    · change algebraMap ℤ_[p] ℚ_[p] (W_p.integralModel ℤ_[p]).a₆ = (W_Zp.baseChange ℚ_[p]).a₆
+      rw [WeierstrassCurve.integralModel_a₆_eq, hbc]
+  have hSplit : W_p.HasSplitMultiplicativeReduction ℤ_[p] := by
+    refine { toHasMultiplicativeReduction := hMult, splitMultiplicativeReduction := ?_ }
+    rw [hIM_eq]
+    have hconst_eq : 54 * W_Zp.b₆ - 3 * W_Zp.b₂ * W_Zp.b₄ + W_Zp.a₂ * W_Zp.c₄ =
+        ((54 * W_Z.b₆ - 3 * W_Z.b₂ * W_Z.b₄ + W_Z.a₂ * W_Z.c₄ : ℤ) : ℤ_[p]) := by
+      dsimp [W_Zp]
+      simp [WeierstrassCurve.map, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+        WeierstrassCurve.b₆, WeierstrassCurve.c₄]
+    have hres0 : algebraMap ℤ_[p] (IsLocalRing.ResidueField ℤ_[p])
+        (54 * W_Zp.b₆ - 3 * W_Zp.b₂ * W_Zp.b₄ + W_Zp.a₂ * W_Zp.c₄) = 0 := by
+      rw [hconst_eq]
+      exact padicResidue_intCast_eq_zero_of_dvd hdvd_node
+    simp only [Polynomial.map_sub, Polynomial.map_add, Polynomial.map_mul, Polynomial.map_pow,
+      Polynomial.map_C, Polynomial.map_X, hres0, Polynomial.C_0, sub_zero]
+    let c4_bar := (algebraMap ℤ_[p] (IsLocalRing.ResidueField ℤ_[p])) W_Zp.c₄
+    let a1_bar := (algebraMap ℤ_[p] (IsLocalRing.ResidueField ℤ_[p])) W_Zp.a₁
+    have hfac : Polynomial.C c4_bar * Polynomial.X ^ 2 +
+        Polynomial.C (a1_bar * c4_bar) * Polynomial.X =
+        Polynomial.C c4_bar * Polynomial.X * (Polynomial.X + Polynomial.C a1_bar) := by
+      rw [Polynomial.C_mul]; ring
+    change Polynomial.Splits (Polynomial.C c4_bar * Polynomial.X ^ 2 +
+      Polynomial.C (a1_bar * c4_bar) * Polynomial.X)
+    rw [hfac]
+    exact ((Polynomial.Splits.C c4_bar).mul Polynomial.Splits.X).mul
+      (Polynomial.Splits.X_add_C a1_bar)
+  have hpoly : W_p.localPolynomial ℤ_[p] = 1 - Polynomial.X := by
+    rw [RationalEuler.dvr_localPolynomial_eq_of_isMinimal ℤ_[p] W_p hΔ_ne,
+      ite_eq_right hMult.not_hasGoodReduction, ite_eq_left hSplit]
+  have hrec : EulerBounds.Rec (EulerBounds.part W p) 1 0 := by
+    rw [EulerBounds.part_eq, WeierstrassCurve.localPowerSeries]
+    refine EulerBounds.rec_inv ?_
+    rw [hpoly]; simp
+  intro k
+  induction k using Nat.twoStepInduction with
+  | zero => exact hrec.1
+  | one => exact hrec.2.1
+  | more k ih0 ih1 => rw [hrec.2.2 k, ih0, ih1]; ring
+
+private lemma abs_lFunction_le_sq (W : WeierstrassCurve ℚ) [W.IsElliptic] {n : ℕ} (hn : n ≠ 0) :
+    |(W.LFunction n : ℝ)| ≤ (n : ℝ) ^ 2 := by
+  rw [WeierstrassSigned.local_product W hn, EulerBounds.globalCoeff, Int.cast_prod,
+    Finset.abs_prod]
+  have hprod_eq : (∏ q ∈ n.primeFactors, (q : ℝ) ^ (n.factorization q)) = (n : ℝ) := by
+    exact_mod_cast (Nat.prod_primeFactors_pow_factorization hn).symm
+  rw [← hprod_eq, ← Finset.prod_pow]
+  refine Finset.prod_le_prod₀ (fun _ _ ↦ abs_nonneg _) fun q hq ↦ ?_
+  have hq_prime : q.Prime := Nat.prime_of_mem_primeFactors hq
+  let _ : Fact q.Prime := ⟨hq_prime⟩
+  let k := n.factorization q
+  have hk_bound : ((k : ℝ) + 1) ≤ (q : ℝ) ^ k := by
+    have hk_nat : k + 1 ≤ q ^ k :=
+      (Nat.lt_two_pow_self (n := k)).trans_le (Nat.pow_le_pow_left hq_prime.two_le k)
+    exact_mod_cast hk_nat
+  have hsqrt_le : Real.sqrt (q : ℝ) ≤ (q : ℝ) := by
+    have hq1 : (1 : ℝ) ≤ (q : ℝ) := by exact_mod_cast hq_prime.one_le
+    rw [Real.sqrt_le_left (by positivity)]
+    nlinarith
+  calc |(EulerBounds.part W q k : ℝ)|
+      ≤ ((k : ℝ) + 1) * (Real.sqrt (q : ℝ)) ^ k := EulerBounds.part_bound W q k
+    _ ≤ (q : ℝ) ^ k * (q : ℝ) ^ k :=
+        mul_le_mul hk_bound (pow_le_pow_left₀ (Real.sqrt_nonneg _) hsqrt_le k)
+          (by positivity) (by positivity)
+    _ = ((q : ℝ) ^ k) ^ 2 := (sq ((q : ℝ) ^ k)).symm
+
+private lemma eleven_add_le_geom (k : ℕ) :
+    (11 + (k : ℝ)) ≤ 11 * ((12 : ℝ) / 11) ^ k := by
+  induction k with
+  | zero => norm_num
+  | succ k ih =>
+    push_cast
+    calc (11 : ℝ) + ((k : ℝ) + 1)
+        ≤ (12 / 11) * (11 + (k : ℝ)) := by linarith
+      _ ≤ (12 / 11) * (11 * ((12 : ℝ) / 11) ^ k) := by linarith
+      _ = 11 * ((12 : ℝ) / 11) ^ (k + 1) := by rw [pow_succ]; ring
+
+private lemma eleven_add_sq_le_geom (k : ℕ) :
+    (11 + (k : ℝ)) ^ 2 ≤ 121 * ((144 : ℝ) / 121) ^ k := by
+  calc (11 + (k : ℝ)) ^ 2
+      ≤ (11 * ((12 : ℝ) / 11) ^ k) ^ 2 :=
+        pow_le_pow_left₀ (by positivity) (eleven_add_le_geom k) 2
+    _ = 11 ^ 2 * (((12 : ℝ) / 11) ^ 2) ^ k := by
+        rw [mul_pow, ← pow_mul, mul_comm k 2, pow_mul]
+    _ = 121 * ((144 : ℝ) / 121) ^ k := by norm_num
+
+private lemma exp_neg_two_pi_div_sqrt_mem {R s_lo s_hi q_lo q_hi : ℝ}
+    (hs_lo_pos : 0 < s_lo) (hs_hi_pos : 0 < s_hi)
+    (hR_gt : s_lo ^ 2 < R) (hR_lt : R < s_hi ^ 2)
+    (hx_hi_le : 2 * 3.1416 / s_lo ≤ 128)
+    (hq_lo : q_lo ≤ (1 - (2 * 3.1416 / s_lo) / 128) ^ 128)
+    (hq_hi : ((1 + (2 * 3.1415 / s_hi) / 128) ^ 128)⁻¹ ≤ q_hi) :
+    q_lo ≤ Real.exp (-(2 * Real.pi / Real.sqrt R)) ∧
+      Real.exp (-(2 * Real.pi / Real.sqrt R)) ≤ q_hi := by
+  have hR_pos : 0 < R := (sq_pos_of_pos hs_lo_pos).trans hR_gt
+  have hsqrt_gt : s_lo < Real.sqrt R := by
+    rw [← Real.sqrt_sq hs_lo_pos.le]
+    exact Real.sqrt_lt_sqrt (sq_nonneg _) hR_gt
+  have hsqrt_lt : Real.sqrt R < s_hi := by
+    rw [← Real.sqrt_sq hs_hi_pos.le]
+    exact Real.sqrt_lt_sqrt hR_pos.le hR_lt
+  let x := 2 * Real.pi / Real.sqrt R
+  let x_lo := 2 * 3.1415 / s_hi
+  let x_hi := 2 * 3.1416 / s_lo
+  have hx_ge : x_lo ≤ x :=
+    div_le_div₀ (by linarith [Real.pi_gt_d4]) (by linarith [Real.pi_gt_d4])
+      (Real.sqrt_pos.mpr hR_pos) hsqrt_lt.le
+  have hx_le : x ≤ x_hi :=
+    div_le_div₀ (by norm_num) (by linarith [Real.pi_lt_d4]) hs_lo_pos hsqrt_gt.le
+  constructor
+  · refine hq_lo.trans ?_
+    have hbase0 : 0 ≤ 1 - x_hi / 128 := by dsimp [x_hi]; linarith
+    have hstep : 1 - x_hi / 128 ≤ Real.exp (-x / 128) := by
+      have h1 : 1 - x_hi / 128 ≤ -x / 128 + 1 := by linarith
+      exact h1.trans (Real.add_one_le_exp (-x / 128))
+    calc (1 - x_hi / 128) ^ 128
+        ≤ (Real.exp (-x / 128)) ^ 128 := pow_le_pow_left₀ hbase0 hstep 128
+      _ = Real.exp (-x) := by
+          rw [← Real.exp_nat_mul]
+          congr 1; ring
+  · refine le_trans ?_ hq_hi
+    rw [Real.exp_neg]
+    have hx_lo_pos : 0 < x_lo := by dsimp [x_lo]; positivity
+    have hbase_pos : 0 < (1 + x_lo / 128) ^ 128 := by positivity
+    have hstep : 1 + x_lo / 128 ≤ Real.exp (x / 128) := by
+      have h1 : 1 + x_lo / 128 ≤ x / 128 + 1 := by linarith
+      exact h1.trans (Real.add_one_le_exp (x / 128))
+    have hexp_ge : (1 + x_lo / 128) ^ 128 ≤ Real.exp x := by
+      calc (1 + x_lo / 128) ^ 128
+          ≤ (Real.exp (x / 128)) ^ 128 := pow_le_pow_left₀ (by positivity) hstep 128
+        _ = Real.exp x := by
+            rw [← Real.exp_nat_mul]
+            congr 1; ring
+    exact inv_anti₀ hbase_pos hexp_ge
+
+private lemma tsum_pos_of_head10_and_geom_tail (c : ℕ → ℝ) {q q_lo q_hi M α : ℝ}
+    (hq_lo0 : 0 ≤ q_lo) (hq_lo : q_lo ≤ q) (hq_hi : q ≤ q_hi)
+    (hM0 : 0 ≤ M) (hα0 : 0 ≤ α) (hαq : α * q_hi < 1)
+    (htail : ∀ k : ℕ, |c (k + 10)| ≤ M * α ^ k)
+    (hpos : M * q_hi ^ 11 / (1 - α * q_hi) <
+      ∑ j ∈ Finset.range 10, c j * (if 0 ≤ c j then q_lo ^ (j + 1) else q_hi ^ (j + 1))) :
+    Summable (fun n : ℕ ↦ c n * q ^ (n + 1)) ∧ 0 < ∑' n : ℕ, c n * q ^ (n + 1) := by
+  have hq0 : 0 ≤ q := hq_lo0.trans hq_lo
+  have hq_hi0 : 0 ≤ q_hi := hq0.trans hq_hi
+  have hmaj : ∀ k : ℕ, ‖c (k + 10) * q ^ (k + 10 + 1)‖ ≤ (M * q_hi ^ 11) * (α * q_hi) ^ k := by
+    intro k
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (pow_nonneg hq0 _),
+      show k + 10 + 1 = 11 + k by omega]
+    calc |c (k + 10)| * q ^ (11 + k)
+        ≤ (M * α ^ k) * q_hi ^ (11 + k) :=
+          mul_le_mul (htail k) (pow_le_pow_left₀ hq0 hq_hi _)
+            (pow_nonneg hq0 _) (mul_nonneg hM0 (pow_nonneg hα0 k))
+      _ = (M * q_hi ^ 11) * (α * q_hi) ^ k := by rw [pow_add, mul_pow]; ring
+  have hgeom : HasSum (fun k : ℕ ↦ (M * q_hi ^ 11) * (α * q_hi) ^ k)
+      (M * q_hi ^ 11 / (1 - α * q_hi)) := by
+    rw [div_eq_mul_inv]
+    exact (hasSum_geometric_of_lt_one (mul_nonneg hα0 hq_hi0) hαq).mul_left (M * q_hi ^ 11)
+  have hs_shift : Summable (fun k : ℕ ↦ c (k + 10) * q ^ (k + 10 + 1)) :=
+    Summable.of_norm_bounded hgeom.summable hmaj
+  have hs : Summable (fun n : ℕ ↦ c n * q ^ (n + 1)) :=
+    (summable_nat_add_iff 10).mp hs_shift
+  refine ⟨hs, ?_⟩
+  have htail_norm : ‖∑' k : ℕ, c (k + 10) * q ^ (k + 10 + 1)‖ ≤
+      M * q_hi ^ 11 / (1 - α * q_hi) := by
+    calc ‖∑' k : ℕ, c (k + 10) * q ^ (k + 10 + 1)‖
+        ≤ ∑' k : ℕ, ‖c (k + 10) * q ^ (k + 10 + 1)‖ := norm_tsum_le_tsum_norm hs_shift.norm
+      _ ≤ ∑' k : ℕ, (M * q_hi ^ 11) * (α * q_hi) ^ k :=
+          hs_shift.norm.tsum_le_tsum hmaj hgeom.summable
+      _ = M * q_hi ^ 11 / (1 - α * q_hi) := hgeom.tsum_eq
+  rw [Real.norm_eq_abs] at htail_norm
+  have htail_ge : -(M * q_hi ^ 11 / (1 - α * q_hi)) ≤
+      ∑' k : ℕ, c (k + 10) * q ^ (k + 10 + 1) := neg_le_of_abs_le htail_norm
+  have hhead_ge :
+      (∑ j ∈ Finset.range 10, c j * (if 0 ≤ c j then q_lo ^ (j + 1) else q_hi ^ (j + 1))) ≤
+        ∑ j ∈ Finset.range 10, c j * q ^ (j + 1) := by
+    refine Finset.sum_le_sum fun j _ ↦ ?_
+    by_cases hcj : 0 ≤ c j
+    · rw [ite_eq_left hcj]
+      exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hq_lo0 hq_lo _) hcj
+    · rw [ite_eq_right hcj]
+      exact mul_le_mul_of_nonpos_left (pow_le_pow_left₀ hq0 hq_hi _) (le_of_not_ge hcj)
+  rw [← hs.sum_add_tsum_nat_add 10]
+  linarith
+
+private def chi4Int (j : ℕ) : ℤ :=
+  if j % 4 = 1 then 1 else if j % 4 = 3 then -1 else 0
+
+private def chi3Int (j : ℕ) : ℤ :=
+  if j % 3 = 1 then 1 else if j % 3 = 2 then -1 else 0
+
+private lemma abs_chi4Int_le_one (j : ℕ) : |(chi4Int j : ℝ)| ≤ 1 := by
+  unfold chi4Int
+  split_ifs <;> norm_num
+
+private lemma abs_chi3Int_le_one (j : ℕ) : |(chi3Int j : ℝ)| ≤ 1 := by
+  unfold chi3Int
+  split_ifs <;> norm_num
+
+private lemma zmod4_stdAddChar_sub_neg (j : ℕ) :
+    ZMod.stdAddChar (j : ZMod 4) - ZMod.stdAddChar (-(j : ZMod 4)) =
+      (chi4Int j : ℂ) * (ZMod.stdAddChar (1 : ZMod 4) - ZMod.stdAddChar (-1 : ZMod 4)) := by
+  rw [← ZMod.natCast_mod j 4]
+  have hr : j % 4 = 0 ∨ j % 4 = 1 ∨ j % 4 = 2 ∨ j % 4 = 3 := by omega
+  rcases hr with h | h | h | h
+  · simp [chi4Int, h]
+  · simp [chi4Int, h]
+  · have h2 : (-2 : ZMod 4) = (2 : ZMod 4) := by decide
+    simp [chi4Int, h, h2]
+  · have h3 : ((3 : ℕ) : ZMod 4) = (-1 : ZMod 4) := by decide
+    simp only [chi4Int, h, show ¬3 = 1 by decide, ↓reduceIte, Int.cast_neg, Int.cast_one, h3,
+      neg_neg]
+    ring
+
+private lemma zmod3_stdAddChar_sub_neg (j : ℕ) :
+    ZMod.stdAddChar (j : ZMod 3) - ZMod.stdAddChar (-(j : ZMod 3)) =
+      (chi3Int j : ℂ) * (ZMod.stdAddChar (1 : ZMod 3) - ZMod.stdAddChar (-1 : ZMod 3)) := by
+  rw [← ZMod.natCast_mod j 3]
+  have hr : j % 3 = 0 ∨ j % 3 = 1 ∨ j % 3 = 2 := by omega
+  rcases hr with h | h | h
+  · simp [chi3Int, h]
+  · simp [chi3Int, h]
+  · have h2 : ((2 : ℕ) : ZMod 3) = (-1 : ZMod 3) := by decide
+    simp only [chi3Int, h, show ¬2 = 1 by decide, ↓reduceIte, Int.cast_neg, Int.cast_one, h2,
+      neg_neg]
+    ring
+
+private def c11Nat : ℕ → ℤ
+  | 0 => 1 | 1 => -2 | 2 => -1 | 3 => 2 | 4 => 1
+  | 5 => 2 | 6 => -2 | 7 => 0 | 8 => -2 | _ => -2
+
+private def c26Nat : ℕ → ℤ
+  | 0 => 1 | 1 => 1 | 2 => -3 | 3 => 1 | 4 => -1
+  | 5 => -3 | 6 => 1 | 7 => 1 | 8 => 6 | _ => -1
+
+private lemma curve11a1_good_and_lFunction10 :
+    letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    HasGoodSupersingularReductionAt curve11a1 2 ∧
+    apTrace curve11a1 2 = -2 ∧
+    (∀ j < 10, curve11a1.LFunction (j + 1) = c11Nat j) := by
+  let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
+  let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
+  let W11_Z : WeierstrassCurve ℤ := { a₁ := 0, a₂ := -1, a₃ := 1, a₄ := -10, a₆ := -20 }
+  have hW11 : curve11a1 = W11_Z.map (Int.castRingHom ℚ) := by
+    ext <;> simp [curve11a1, W11_Z, WeierstrassCurve.map]
+  have hΔ11 : W11_Z.Δ = -161051 := by
+    norm_num [W11_Z, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+      WeierstrassCurve.b₆, WeierstrassCurve.b₈]
+  obtain ⟨hg2, ha2_eq⟩ :=
+    integralCurve_goodReduction_and_apTrace W11_Z hW11 2 (by rw [hΔ11]; decide)
+  obtain ⟨hg3, ha3_eq⟩ :=
+    integralCurve_goodReduction_and_apTrace W11_Z hW11 3 (by rw [hΔ11]; decide)
+  obtain ⟨hg5, ha5_eq⟩ :=
+    integralCurve_goodReduction_and_apTrace W11_Z hW11 5 (by rw [hΔ11]; decide)
+  obtain ⟨hg7, ha7_eq⟩ :=
+    integralCurve_goodReduction_and_apTrace W11_Z hW11 7 (by rw [hΔ11]; decide)
+  have ha2 : apTrace curve11a1 2 = -2 := ha2_eq.trans (by decide)
+  have ha3 : apTrace curve11a1 3 = -1 := ha3_eq.trans (by decide)
+  have ha5 : apTrace curve11a1 5 = 1 := ha5_eq.trans (by decide)
+  have ha7 : apTrace curve11a1 7 = -2 := ha7_eq.trans (by decide)
+  have hss2 : HasGoodSupersingularReductionAt curve11a1 2 :=
+    ⟨hg2, by rw [ha2]; exact ⟨-1, by norm_num⟩⟩
+  have hg1 : EulerBounds.globalCoeff curve11a1 1 = 1 := by simp [EulerBounds.globalCoeff]
+  have hg_2 : EulerBounds.globalCoeff curve11a1 2 = -2 := by
+    simpa [hg1, ha2] using EulerBounds.relation hg2 (n := 1) (by decide)
+  have hg_3 : EulerBounds.globalCoeff curve11a1 3 = -1 := by
+    simpa [hg1, ha3] using EulerBounds.relation hg3 (n := 1) (by decide)
+  have hg_4 : EulerBounds.globalCoeff curve11a1 4 = 2 := by
+    simpa [hg_2, hg1, ha2] using EulerBounds.relation hg2 (n := 2) (by decide)
+  have hg_5 : EulerBounds.globalCoeff curve11a1 5 = 1 := by
+    simpa [hg1, ha5] using EulerBounds.relation hg5 (n := 1) (by decide)
+  have hg_6 : EulerBounds.globalCoeff curve11a1 6 = 2 := by
+    simpa [hg_3, ha2] using EulerBounds.relation hg2 (n := 3) (by decide)
+  have hg_7 : EulerBounds.globalCoeff curve11a1 7 = -2 := by
+    simpa [hg1, ha7] using EulerBounds.relation hg7 (n := 1) (by decide)
+  have hg_8 : EulerBounds.globalCoeff curve11a1 8 = 0 := by
+    simpa [hg_4, hg_2, ha2] using EulerBounds.relation hg2 (n := 4) (by decide)
+  have hg_9 : EulerBounds.globalCoeff curve11a1 9 = -2 := by
+    simpa [hg_3, hg1, ha3] using EulerBounds.relation hg3 (n := 3) (by decide)
+  have hg_10 : EulerBounds.globalCoeff curve11a1 10 = -2 := by
+    simpa [hg_5, ha2] using EulerBounds.relation hg2 (n := 5) (by decide)
+  refine ⟨hss2, ha2, fun j hj ↦ ?_⟩
+  rw [WeierstrassSigned.local_product curve11a1 (Nat.succ_ne_zero j)]
+  interval_cases j <;> simp [c11Nat, hg1, hg_2, hg_3, hg_4, hg_5, hg_6, hg_7, hg_8, hg_9, hg_10]
+
+private lemma curve26b1_good_and_lFunction10 :
+    letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+    HasGoodSupersingularReductionAt curve26b1 3 ∧
+    apTrace curve26b1 3 = -3 ∧
+    (∀ j < 10, curve26b1.LFunction (j + 1) = c26Nat j) := by
+  let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  let _ : Fact (Nat.Prime 5) := ⟨by decide⟩
+  let _ : Fact (Nat.Prime 7) := ⟨by decide⟩
+  let W26_Z : WeierstrassCurve ℤ := { a₁ := 1, a₂ := -1, a₃ := 1, a₄ := -3, a₆ := 3 }
+  have hW26 : curve26b1 = W26_Z.map (Int.castRingHom ℚ) := by
+    ext <;> simp [curve26b1, W26_Z, WeierstrassCurve.map]
+  have hΔ26 : W26_Z.Δ = -1664 := by
+    norm_num [W26_Z, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+      WeierstrassCurve.b₆, WeierstrassCurve.b₈]
+  have hc4_26 : W26_Z.c₄ = 129 := by
+    norm_num [W26_Z, WeierstrassCurve.c₄, WeierstrassCurve.b₂, WeierstrassCurve.b₄]
+  have hnode_26 : 54 * W26_Z.b₆ - 3 * W26_Z.b₂ * W26_Z.b₄ + W26_Z.a₂ * W26_Z.c₄ = 528 := by
+    norm_num [W26_Z, WeierstrassCurve.b₂, WeierstrassCurve.b₄, WeierstrassCurve.b₆,
+      WeierstrassCurve.c₄]
+  obtain ⟨hg3, ha3_eq⟩ :=
+    integralCurve_goodReduction_and_apTrace W26_Z hW26 3 (by rw [hΔ26]; decide)
+  obtain ⟨hg5, ha5_eq⟩ :=
+    integralCurve_goodReduction_and_apTrace W26_Z hW26 5 (by rw [hΔ26]; decide)
+  obtain ⟨hg7, ha7_eq⟩ :=
+    integralCurve_goodReduction_and_apTrace W26_Z hW26 7 (by rw [hΔ26]; decide)
+  have ha3 : apTrace curve26b1 3 = -3 := ha3_eq.trans (by decide)
+  have ha5 : apTrace curve26b1 5 = -1 := ha5_eq.trans (by decide)
+  have ha7 : apTrace curve26b1 7 = 1 := ha7_eq.trans (by decide)
+  have hss3 : HasGoodSupersingularReductionAt curve26b1 3 :=
+    ⟨hg3, by rw [ha3]; exact ⟨-1, by norm_num⟩⟩
+  have hpart2 : ∀ k : ℕ, EulerBounds.part curve26b1 2 k = 1 :=
+    integralCurve_splitMultiplicative_part_eq_one W26_Z hW26 2
+      (by rw [hΔ26]; decide) (by rw [hΔ26]; decide)
+      (by rw [hc4_26]; decide) (by rw [hnode_26]; decide)
+  have hmul2 : ∀ {m : ℕ}, m ≠ 0 →
+      EulerBounds.globalCoeff curve26b1 (2 * m) = EulerBounds.globalCoeff curve26b1 m := by
+    intro m hm
+    rw [EulerBounds.decompose curve26b1 2 (2 * m) (mul_ne_zero (by decide) hm),
+      EulerBounds.decompose curve26b1 2 m hm, hpart2, hpart2, one_mul, one_mul,
+      EulerBounds.away_mul curve26b1 2 hm]
+  have hg1 : EulerBounds.globalCoeff curve26b1 1 = 1 := by simp [EulerBounds.globalCoeff]
+  have hg_2 : EulerBounds.globalCoeff curve26b1 2 = 1 := (hmul2 (m := 1) (by decide)).trans hg1
+  have hg_3 : EulerBounds.globalCoeff curve26b1 3 = -3 := by
+    simpa [hg1, ha3] using EulerBounds.relation hg3 (n := 1) (by decide)
+  have hg_4 : EulerBounds.globalCoeff curve26b1 4 = 1 := (hmul2 (m := 2) (by decide)).trans hg_2
+  have hg_5 : EulerBounds.globalCoeff curve26b1 5 = -1 := by
+    simpa [hg1, ha5] using EulerBounds.relation hg5 (n := 1) (by decide)
+  have hg_6 : EulerBounds.globalCoeff curve26b1 6 = -3 := (hmul2 (m := 3) (by decide)).trans hg_3
+  have hg_7 : EulerBounds.globalCoeff curve26b1 7 = 1 := by
+    simpa [hg1, ha7] using EulerBounds.relation hg7 (n := 1) (by decide)
+  have hg_8 : EulerBounds.globalCoeff curve26b1 8 = 1 := (hmul2 (m := 4) (by decide)).trans hg_4
+  have hg_9 : EulerBounds.globalCoeff curve26b1 9 = 6 := by
+    simpa [hg_3, hg1, ha3] using EulerBounds.relation hg3 (n := 3) (by decide)
+  have hg_10 : EulerBounds.globalCoeff curve26b1 10 = -1 := (hmul2 (m := 5) (by decide)).trans hg_5
+  refine ⟨hss3, ha3, fun j hj ↦ ?_⟩
+  rw [WeierstrassSigned.local_product curve26b1 (Nat.succ_ne_zero j)]
+  interval_cases j <;> simp [c26Nat, hg1, hg_2, hg_3, hg_4, hg_5, hg_6, hg_7, hg_8, hg_9, hg_10]
+
+private lemma kappa_div_eq_two_pi_div_sqrt (N m : ℕ) :
+    FrickeForms.kappa N / (m : ℝ) = 2 * Real.pi / Real.sqrt ((N : ℝ) * (m : ℝ) ^ 2) := by
+  unfold FrickeForms.kappa
+  rw [Real.sqrt_mul (Nat.cast_nonneg N), Real.sqrt_sq (Nat.cast_nonneg m), div_div]
+
+private lemma fricke_sign_and_central_raw_ne_zero
+    {W : WeierstrassCurve ℚ} [W.IsElliptic] {N m : ℕ} [NeZero N] [NeZero m]
+    {w : ℂ} {f : FrickeForms.S2 N}
+    (_hw : FrickeInterpolation.Sign w) (hf : FrickeForms.Fricke f w)
+    (hm : ∀ j : ℕ, j ≠ 0 →
+      PowerSeries.coeff j (UpperHalfPlane.qExpansion 1 f) = (W.LFunction j : ℂ))
+    (hB1 : FrickeInterpolation.fricke N m = (1 : ZMod m))
+    (χ_int : ℕ → ℤ) {ζ : ℂ} (hζ : ζ ≠ 0)
+    (hchar : ∀ j : ℕ,
+      ZMod.stdAddChar (j : ZMod m) - ZMod.stdAddChar (-(j : ZMod m)) = (χ_int j : ℂ) * ζ)
+    (hpos_vert : 0 < ∑' n : ℕ, (W.LFunction (n + 1) : ℝ) *
+      (Real.exp (-FrickeForms.kappa N)) ^ (n + 1))
+    (hpos_raw : 0 < ∑' n : ℕ, ((W.LFunction (n + 1) : ℝ) / ((n : ℝ) + 1)) *
+      (Real.exp (-FrickeForms.kappa N)) ^ (n + 1))
+    (hpos_tw : 0 < ∑' n : ℕ,
+      (((W.LFunction (n + 1) * χ_int (n + 1) : ℤ) : ℝ) / ((n : ℝ) + 1)) *
+      (Real.exp (-(FrickeForms.kappa N / (m : ℝ)))) ^ (n + 1)) :
+    w = 1 ∧
+    FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa N) 1
+      (FrickeInterpolation.fricke N 1) (0 : ZMod 1) ≠ 0 ∧
+    FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa N) 1
+      (FrickeInterpolation.fricke N m) (1 : ZMod m) -
+      FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa N) 1
+        (FrickeInterpolation.fricke N m) (-1 : ZMod m) ≠ 0 := by
+  have hmatch : EulerBounds.Matches W f := fun j hj ↦ by
+    rw [hm j hj, WeierstrassSigned.local_product W hj]
+  have ha := hmatch.growth
+  have hc_eq : ∀ n : ℕ, FrickeForms.coeffs f n = (W.LFunction (n + 1) : ℂ) / ((n : ℂ) + 1) := by
+    intro n; rw [FrickeForms.coeffs, hm _ (Nat.succ_ne_zero n)]
+  have hN1 : IsUnit (-(N : ZMod 1)) := by
+    have : (-(N : ZMod 1)) = 1 := Subsingleton.elim _ _; rw [this]; exact isUnit_one
+  have hu0 : IsUnit (0 : ZMod 1) := by
+    have : (0 : ZMod 1) = 1 := Subsingleton.elim _ _; rw [this]; exact isUnit_one
+  have hV0_eq : FrickeForms.vertical (FrickeForms.coeffs f) (0 : ZMod 1) (FrickeForms.kappa N) =
+      ((∑' n : ℕ, (W.LFunction (n + 1) : ℝ) *
+        (Real.exp (-FrickeForms.kappa N)) ^ (n + 1) : ℝ) : ℂ) := by
+    unfold FrickeForms.vertical
+    rw [Complex.ofReal_tsum]
+    refine tsum_congr fun n ↦ ?_
+    have hn_ne : ((n : ℂ) + 1) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
+    have hz0 : (((n : ZMod 1) + 1) * (0 : ZMod 1)) = 0 := Subsingleton.elim _ _
+    unfold FrickeForms.mode FrickeForms.term
+    rw [hc_eq n, hz0, AddChar.map_zero_eq_one, mul_one, ← mul_assoc, mul_div_cancel₀ _ hn_ne]
+    push_cast
+    rfl
+  have hV0_ne :
+      FrickeForms.vertical (FrickeForms.coeffs f) (0 : ZMod 1) (FrickeForms.kappa N) ≠ 0 := by
+    rw [hV0_eq]; exact Complex.ofReal_ne_zero.mpr hpos_vert.ne'
+  have hveq := FrickeForms.derived f hf hN1 (0 : ZMod 1) hu0
+    (FrickeForms.kappa N) (FrickeForms.kappa_pos N)
+  have hk_ne : FrickeForms.kappa N ≠ 0 := (FrickeForms.kappa_pos N).ne'
+  have hrat1 : (FrickeForms.kappa N / (1 : ℕ)) ^ 2 / (FrickeForms.kappa N) ^ 2 = 1 := by
+    simp [div_self (pow_ne_zero 2 hk_ne)]
+  have hrat2 : (FrickeForms.kappa N / (1 : ℕ)) ^ 2 / FrickeForms.kappa N = FrickeForms.kappa N := by
+    simp [sq, mul_div_cancel_right₀ _ hk_ne]
+  have hz1 : FrickeInterpolation.fricke N 1 * (0 : ZMod 1)⁻¹ = (0 : ZMod 1) :=
+    Subsingleton.elim _ _
+  rw [hrat1, hrat2, hz1, Complex.ofReal_one, mul_one] at hveq
+  have hw1 : w = 1 := mul_right_cancel₀ hV0_ne (by rw [one_mul]; exact hveq.symm)
+  refine ⟨hw1, ?_, ?_⟩
+  · have hexp0 :
+        SplitSymbol.expansion (FrickeForms.coeffs f)
+          (FrickeInterpolation.middle (FrickeForms.kappa N) 1) (0 : ZMod 1) =
+          ((∑' n : ℕ, ((W.LFunction (n + 1) : ℝ) / ((n : ℝ) + 1)) *
+            (Real.exp (-FrickeForms.kappa N)) ^ (n + 1) : ℝ) : ℂ) := by
+      unfold SplitSymbol.expansion FrickeInterpolation.middle
+      rw [Complex.ofReal_tsum]
+      refine tsum_congr fun n ↦ ?_
+      have hz0 : (((n : ZMod 1) + 1) * (0 : ZMod 1)) = 0 := Subsingleton.elim _ _
+      simp [hc_eq n, hz0]
+    unfold FrickeInterpolation.raw SplitSymbol.symbol
+    rw [hz1, one_mul, hexp0, ← two_mul]
+    exact mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr hpos_raw.ne')
+  · have hkm_pos : 0 < FrickeForms.kappa N / (m : ℝ) :=
+      div_pos (FrickeForms.kappa_pos N) (Nat.cast_pos.mpr (NeZero.pos m))
+    have hs1 := FrickeForms.summable_terms ha hkm_pos (1 : ZMod m)
+    have hsm1 := FrickeForms.summable_terms ha hkm_pos (-1 : ZMod m)
+    have hsub_exp :
+        SplitSymbol.expansion (FrickeForms.coeffs f)
+            (FrickeInterpolation.middle (FrickeForms.kappa N) m) (1 : ZMod m) -
+          SplitSymbol.expansion (FrickeForms.coeffs f)
+            (FrickeInterpolation.middle (FrickeForms.kappa N) m) (-1 : ZMod m) =
+        ζ * ((∑' n : ℕ, (((W.LFunction (n + 1) * χ_int (n + 1) : ℤ) : ℝ) / ((n : ℝ) + 1)) *
+          (Real.exp (-(FrickeForms.kappa N / (m : ℝ)))) ^ (n + 1) : ℝ) : ℂ) := by
+      have h1_eq : SplitSymbol.expansion (FrickeForms.coeffs f)
+          (FrickeInterpolation.middle (FrickeForms.kappa N) m) (1 : ZMod m) =
+          ∑' n : ℕ, FrickeForms.term (FrickeForms.coeffs f) (1 : ZMod m) n
+            (FrickeForms.kappa N / (m : ℝ)) := rfl
+      have hm1_eq : SplitSymbol.expansion (FrickeForms.coeffs f)
+          (FrickeInterpolation.middle (FrickeForms.kappa N) m) (-1 : ZMod m) =
+          ∑' n : ℕ, FrickeForms.term (FrickeForms.coeffs f) (-1 : ZMod m) n
+            (FrickeForms.kappa N / (m : ℝ)) := rfl
+      rw [h1_eq, hm1_eq, ← (hs1.hasSum.sub hsm1.hasSum).tsum_eq,
+        Complex.ofReal_tsum, ← tsum_mul_left]
+      refine tsum_congr fun n ↦ ?_
+      unfold FrickeForms.term
+      rw [← mul_sub, show ((n : ZMod m) + 1) * 1 = ((n + 1 : ℕ) : ZMod m) by push_cast; ring,
+        show ((n : ZMod m) + 1) * (-1 : ZMod m) = -((n + 1 : ℕ) : ZMod m) by push_cast; ring,
+        hchar (n + 1), hc_eq n]
+      push_cast
+      ring
+    have hinv1 : (1 : ZMod m)⁻¹ = 1 :=
+      ZMod.inv_eq_of_mul_eq_one m 1 1 (one_mul 1)
+    have hneg_inv : (-1 : ZMod m)⁻¹ = (-1 : ZMod m) :=
+      ZMod.inv_eq_of_mul_eq_one m (-1) (-1) (by ring)
+    unfold FrickeInterpolation.raw SplitSymbol.symbol
+    rw [hB1, one_mul, one_mul, one_mul, one_mul, hinv1, hneg_inv]
+    have htwo :
+        (SplitSymbol.expansion (FrickeForms.coeffs f)
+            (FrickeInterpolation.middle (FrickeForms.kappa N) m) (1 : ZMod m) +
+          SplitSymbol.expansion (FrickeForms.coeffs f)
+            (FrickeInterpolation.middle (FrickeForms.kappa N) m) (1 : ZMod m)) -
+        (SplitSymbol.expansion (FrickeForms.coeffs f)
+            (FrickeInterpolation.middle (FrickeForms.kappa N) m) (-1 : ZMod m) +
+          SplitSymbol.expansion (FrickeForms.coeffs f)
+            (FrickeInterpolation.middle (FrickeForms.kappa N) m) (-1 : ZMod m)) =
+        2 * (SplitSymbol.expansion (FrickeForms.coeffs f)
+            (FrickeInterpolation.middle (FrickeForms.kappa N) m) (1 : ZMod m) -
+          SplitSymbol.expansion (FrickeForms.coeffs f)
+            (FrickeInterpolation.middle (FrickeForms.kappa N) m) (-1 : ZMod m)) := by ring
+    rw [htwo, hsub_exp]
+    exact mul_ne_zero two_ne_zero
+      (mul_ne_zero hζ (Complex.ofReal_ne_zero.mpr hpos_tw.ne'))
+
+private def signTameHom {p : ℕ} [Fact p.Prime] (hp23 : p = 2 ∨ p = 3) :
+    TameDelta p →* ℤ_[p]ˣ where
+  toFun u := if u = 1 then 1 else -1
+  map_one' := ite_eq_left rfl
+  map_mul' u v := by
+    have hunits : ∀ x : TameDelta p, x = 1 ∨ x = -1 := by
+      rcases hp23 with rfl | rfl
+      · exact (by decide : ∀ x : TameDelta 2, x = 1 ∨ x = -1)
+      · exact (by decide : ∀ x : TameDelta 3, x = 1 ∨ x = -1)
+    have hneg_ne : (-1 : TameDelta p) ≠ 1 := by
+      rcases hp23 with rfl | rfl
+      · exact (by decide : (-1 : TameDelta 2) ≠ 1)
+      · exact (by decide : (-1 : TameDelta 3) ≠ 1)
+    rcases hunits u with rfl | rfl <;> rcases hunits v with rfl | rfl
+    · simp
+    · simp [hneg_ne]
+    · simp [hneg_ne]
+    · have hsq : (-1 : TameDelta p) * (-1 : TameDelta p) = 1 := by
+        rw [neg_one_mul, neg_neg]
+      simp [hneg_ne, hsq]
+
+private lemma signTameHom_tame_and_lift {p : ℕ} [Fact p.Prime] (hp23 : p = 2 ∨ p = 3)
+    (ι : ℂ →+* ℂ_[p]) :
+    WeierstrassSigned.tame (1 : TameDelta p →* ℤ_[p]ˣ) = 1 ∧
+    ((tameComplexLift ι (1 : TameDelta p →* ℤ_[p]ˣ) (-1) : ℂˣ) : ℂ) = 1 ∧
+    WeierstrassSigned.tame (signTameHom hp23) = -1 ∧
+    ((tameComplexLift ι (signTameHom hp23) (-1) : ℂˣ) : ℂ) = -1 := by
+  have hneg_ne : (-1 : TameDelta p) ≠ 1 := by
+    rcases hp23 with rfl | rfl
+    · exact (by decide : (-1 : TameDelta 2) ≠ 1)
+    · exact (by decide : (-1 : TameDelta 3) ≠ 1)
+  have hsign_neg : signTameHom hp23 (-1) = -1 := by
+    unfold signTameHom
+    exact ite_eq_right hneg_ne
+  have hpadic_neg_ne : (-1 : ℤ_[p]ˣ) ≠ 1 := by
+    intro hEq
+    have hval : (-1 : ℤ_[p]) = 1 := by simpa using congrArg Units.val hEq
+    have h20 : (2 : ℤ_[p]) = 0 := by linear_combination -hval
+    exact (two_ne_zero : (2 : ℤ_[p]) ≠ 0) h20
+  have ht_neg : WeierstrassSigned.tame (signTameHom hp23) = -1 := by
+    unfold WeierstrassSigned.tame
+    exact ite_eq_right (hsign_neg ▸ hpadic_neg_ne)
+  refine ⟨by simp [WeierstrassSigned.tame], ?_, ht_neg, ?_⟩
+  · apply ι.injective
+    rw [iota_tameComplexLift]; simp
+  · apply ι.injective
+    rw [iota_tameComplexLift, hsign_neg]
+    change SignedReciprocity.includeZ p ((-1 : ℤ_[p]ˣ) : ℤ_[p]) = ι (-1)
+    rw [Units.val_neg, Units.val_one, map_neg, map_one, map_neg, map_one]
+
+private lemma twoCurveField_vecMul_normLog_mem
+    {W W₁ W₂ : WeierstrassCurve ℚ} [W.IsElliptic] {p : ℕ} [Fact p.Prime]
+    (hW_mem : W = W₁ ∨ W = W₂)
+    (hss : HasGoodSupersingularReductionAt W p)
+    (hmodW : HasModularFormAwayFrom W p)
+    (η : TameDelta p →* ℤ_[p]ˣ) (ι : ℂ →+* ℂ_[p])
+    {α β : ℂ_[p]} (hsum : α + β = (apTrace W p : ℂ_[p]))
+    (hprod : α * β = (p : ℂ_[p])) (hdiff : α ≠ β)
+    {V : CuspSigned.SeriesPair p} (hB : CuspSigned.Bounded V)
+    (hinterp : ∀ (n : ℕ) (χ : DirichletCharacter ℂ (p ^ (sprungCExp p + (n + 1)))),
+      χ.IsPrimitive → HasTameComponent p (n + 1) ι η χ →
+        (∃ L_an : ℂ → ℂ, ContinuesTwistedCurveL W χ L_an) ∧
+        ∀ L_an : ℂ → ℂ, ContinuesTwistedCurveL W χ L_an →
+          let hs := wildGen_eval_norm_lt_one p n ι χ
+          ![evalDiscHom hs (boundedPairFirstDisc hB),
+              evalDiscHom hs (boundedPairSecondDisc hB)] ᵥ*
+            (sprungLogMatrix ℂ_[p] p (apTrace W p)
+              (Fact.out : p.Prime) (padicComplex_norm_p p) hss.2 α β).map
+              (evalDiscHom hs) =
+          ![(α⁻¹) ^ (n + 1 + sprungCExp p) *
+              ι ((((p ^ (sprungCExp p + (n + 1)) : ℕ) : ℂ) /
+                gaussSum χ⁻¹ ZMod.stdAddChar) * (L_an 1 / 1)),
+            (β⁻¹) ^ (n + 1 + sprungCExp p) *
+              ι ((((p ^ (sprungCExp p + (n + 1)) : ℕ) : ℂ) /
+                gaussSum χ⁻¹ ZMod.stdAddChar) * (L_an 1 / 1))]) :
+    let u := ![toMero (boundedPairFirstDisc hB), toMero (boundedPairSecondDisc hB)] ᵥ*
+      (normLogMatrix ℂ_[p] p (apTrace W p) (Fact.out : p.Prime) (padicComplex_norm_p p) hss.2).map
+        toMero
+    u 0 ∈ TwoCurveSupersingularField W₁ W₂ p ι ∧
+      u 1 ∈ TwoCurveSupersingularField W₁ W₂ p ι := by
+  let hp : p.Prime := Fact.out
+  let hp_norm := padicComplex_norm_p p
+  let B := BoundedMeromorphicField ℂ_[p]
+  let S_norm := normLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2
+  let S_log := sprungLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2 α β
+  let M_const : Matrix (Fin 2) (Fin 2) ℂ_[p] :=
+    (sprungYtilde ℂ_[p] (apTrace W p)) *
+      (sprungConstMatrixInv ℂ_[p] p (apTrace W p)) ^ sprungCExp p *
+      !![(1 : ℂ_[p]), 1; -α⁻¹, -β⁻¹]
+  have hM_unit : IsUnit M_const.det :=
+    sprungRightMatrix_isUnit_det (apTrace W p) hprod hdiff
+  let L_vec := ![boundedPairFirstDisc hB, boundedPairSecondDisc hB] ᵥ* S_log
+  let L : OpenUnitDiscSeries ℂ_[p] × OpenUnitDiscSeries ℂ_[p] := (L_vec 0, L_vec 1)
+  have hvec_eval : ∀ (n : ℕ)
+      (χ : DirichletCharacter ℂ (p ^ (sprungCExp p + (n + 1)))),
+      let hs := wildGen_eval_norm_lt_one p n ι χ
+      ![evalDiscHom hs L.1, evalDiscHom hs L.2] =
+        ![evalDiscHom hs (boundedPairFirstDisc hB),
+            evalDiscHom hs (boundedPairSecondDisc hB)] ᵥ*
+          S_log.map (evalDiscHom hs) := by
+    intro n χ hs; ext j; fin_cases j <;>
+      simp [L, L_vec, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+  have hLPair : IsClassicalSupersingularLPair W p η ι 1 α β L :=
+    ⟨⟨isLittleOLogGrowth_bounded_vecMul_sprungLogMatrix p hss.2 hB α β 0,
+        fun n χ hχ ht ↦ ⟨(hinterp n χ hχ ht).1, fun L_an hL ↦
+          by simpa using congrFun ((hvec_eval n χ).trans ((hinterp n χ hχ ht).2 L_an hL)) 0⟩⟩,
+      ⟨isLittleOLogGrowth_bounded_vecMul_sprungLogMatrix p hss.2 hB α β 1,
+        fun n χ hχ ht ↦ ⟨(hinterp n χ hχ ht).1, fun L_an hL ↦
+          by simpa using congrFun ((hvec_eval n χ).trans ((hinterp n χ hχ ht).2 L_an hL)) 1⟩⟩⟩
+  have hL1_mem : toMero L.1 ∈ TwoCurveSupersingularField W₁ W₂ p ι :=
+    IntermediateField.subset_adjoinSet B _
+      ⟨W, hW_mem, inferInstance, hss, hmodW, η, 1, one_ne_zero, α, β, hsum, hprod, L.1,
+        hLPair.1, rfl⟩
+  have hL2_mem : toMero L.2 ∈ TwoCurveSupersingularField W₁ W₂ p ι :=
+    IntermediateField.subset_adjoinSet B _
+      ⟨W, hW_mem, inferInstance, hss, hmodW, η, 1, one_ne_zero, β, α,
+        by rw [add_comm]; exact hsum, by rw [mul_comm]; exact hprod, L.2, hLPair.2, rfl⟩
+  let u := ![toMero (boundedPairFirstDisc hB), toMero (boundedPairSecondDisc hB)] ᵥ*
+    S_norm.map toMero
+  have hl_eq : ![toMero L.1, toMero L.2] =
+      u ᵥ* M_const.map (algebraMap ℂ_[p] (MeromorphicDiscField ℂ_[p])) := by
+    have htoMero_C : ∀ c : ℂ_[p],
+        toMero (discC c) = algebraMap ℂ_[p] (MeromorphicDiscField ℂ_[p]) c := fun c ↦
+      (IsScalarTower.algebraMap_apply ℂ_[p] (OpenUnitDiscSeries ℂ_[p])
+        (MeromorphicDiscField ℂ_[p]) c).symm
+    ext j; fin_cases j <;>
+      simp [L, L_vec, S_log, sprungLogMatrix, S_norm, u, M_const,
+        Matrix.vecMul, Matrix.mul_apply, dotProduct, Fin.sum_univ_two, htoMero_C] <;>
+      ring
+  have hadj_eq : B.adjoinSet {toMero L.1, toMero L.2} = B.adjoinSet {u 0, u 1} := by
+    have h1 := adjoinSet_vecMul_invertible_const u M_const hM_unit ∅
+    rw [← congrFun hl_eq 0, ← congrFun hl_eq 1] at h1
+    simpa using h1
+  have hle_F : B.adjoinSet {u 0, u 1} ≤ TwoCurveSupersingularField W₁ W₂ p ι := by
+    rw [← hadj_eq, IntermediateField.adjoinSet_le_iff]
+    refine ⟨IntermediateField.le_adjoinSet B _, ?_⟩
+    rintro x (rfl | hx1)
+    · exact hL1_mem
+    · rw [Set.mem_singleton_iff.mp hx1]; exact hL2_mem
+  exact ⟨hle_F (IntermediateField.subset_adjoinSet B _ (Or.inl rfl)),
+    hle_F (IntermediateField.subset_adjoinSet B _ (Or.inr rfl))⟩
+
+private lemma twoCurveField_pollackHalfLogs_mem
+    {W₁ W₀ : WeierstrassCurve ℚ} [W₀.IsElliptic] {p : ℕ} [Fact p.Prime]
+    (hss₀ : HasGoodSupersingularReductionAt W₀ p)
+    (hA₀ : apTrace W₀ p = 0)
+    (hmod₀ : HasModularFormAwayFrom W₀ p)
+    (ι : ℂ →+* ℂ_[p]) :
+    toMero (pollackPlusHalfLog ℂ_[p] p (Fact.out : p.Prime) (padicComplex_norm_p p)) ∈
+      TwoCurveSupersingularField W₁ W₀ p ι ∧
+    toMero (pollackMinusHalfLog ℂ_[p] p (Fact.out : p.Prime) (padicComplex_norm_p p)) ∈
+      TwoCurveSupersingularField W₁ W₀ p ι := by
+  let hp : p.Prime := Fact.out
+  let hp_norm := padicComplex_norm_p p
+  let B := BoundedMeromorphicField ℂ_[p]
+  obtain ⟨⟨α₀, β₀, hsum₀, hprod₀, hdiff₀⟩, _⟩ := exists_supersingular_frobenius_roots W₀ p hss₀.1
+  obtain ⟨V₀, hB₀, hV₀1, hV₀2, hinterp₀⟩ :=
+    general_central_interpolation hss₀ hmod₀ 1 ι one_ne_zero hsum₀ hprod₀ hdiff₀
+  obtain ⟨hu0_F, hu1_F⟩ :=
+    twoCurveField_vecMul_normLog_mem (W₁ := W₁) (W₂ := W₀) (Or.inr rfl)
+      hss₀ hmod₀ 1 ι hsum₀ hprod₀ hdiff₀ hB₀ hinterp₀
+  obtain ⟨hv₀0_B, hv₀1_B⟩ := toMero_boundedPair_mem hB₀
+  obtain ⟨hv₀0_ne, hv₀1_ne⟩ := toMero_boundedPair_ne_zero hB₀ hV₀1 hV₀2
+  let S_norm₀ := normLogMatrix ℂ_[p] p (apTrace W₀ p) hp hp_norm hss₀.2
+  let u₀ := ![toMero (boundedPairFirstDisc hB₀), toMero (boundedPairSecondDisc hB₀)] ᵥ*
+    S_norm₀.map toMero
+  have hS0 : S_norm₀ = !![pollackPlusHalfLog ℂ_[p] p hp hp_norm, 0;
+      0, pollackMinusHalfLog ℂ_[p] p hp hp_norm] := by
+    have hcongr : S_norm₀ = normLogMatrix ℂ_[p] p 0 hp hp_norm (dvd_zero _) := by
+      dsimp [S_norm₀]; congr 1
+    rw [hcongr, normLogMatrix_zero_trace hp hp_norm]
+  have hu0_eq : u₀ 0 = toMero (boundedPairFirstDisc hB₀) *
+      toMero (pollackPlusHalfLog ℂ_[p] p hp hp_norm) := by
+    simp [u₀, hS0, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+  have hu1_eq : u₀ 1 = toMero (boundedPairSecondDisc hB₀) *
+      toMero (pollackMinusHalfLog ℂ_[p] p hp hp_norm) := by
+    simp [u₀, hS0, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+  have hBF : B ≤ TwoCurveSupersingularField W₁ W₀ p ι := IntermediateField.le_adjoinSet B _
+  have hs1 : toMero (pollackPlusHalfLog ℂ_[p] p hp hp_norm) =
+      (toMero (boundedPairFirstDisc hB₀))⁻¹ * u₀ 0 := by
+    rw [hu0_eq, inv_mul_cancel_left₀ hv₀0_ne]
+  have hs2 : toMero (pollackMinusHalfLog ℂ_[p] p hp hp_norm) =
+      (toMero (boundedPairSecondDisc hB₀))⁻¹ * u₀ 1 := by
+    rw [hu1_eq, inv_mul_cancel_left₀ hv₀1_ne]
+  exact ⟨hs1 ▸ mul_mem (inv_mem (hBF hv₀0_B)) hu0_F,
+    hs2 ▸ mul_mem (inv_mem (hBF hv₀1_B)) hu1_F⟩
+
+private lemma twoCurve_and_classicalField_relDegree_eq_five_of_det_table
+    {W W₀ : WeierstrassCurve ℚ} [W.IsElliptic] [W₀.IsElliptic]
+    {p N : ℕ} [Fact p.Prime] [NeZero N]
+    (hp23 : p = 2 ∨ p = 3)
+    (hss : HasGoodSupersingularReductionAt W p)
+    (_hA_eq : apTrace W p = -(p : ℤ))
+    (hN : ¬ p ∣ N) {f : FrickeForms.S2 N}
+    (hf : FrickeForms.Fricke f 1)
+    (hm : ∀ j : ℕ, j ≠ 0 →
+      PowerSeries.coeff j (UpperHalfPlane.qExpansion 1 f) = (W.LFunction j : ℂ))
+    (hss₀ : HasGoodSupersingularReductionAt W₀ p)
+    (hA₀ : apTrace W₀ p = 0)
+    (hmod₀ : HasModularFormAwayFrom W₀ p)
+    (ι : ℂ →+* ℂ_[p])
+    (hdet_table :
+      let F_pos := PeriodLift.cuspTable p (FrickeForms.coeffs f) (FrickeForms.kappa N) 1 1 N
+        (1 + p ^ sprungCExp p) (sprungCExp p)
+      let F_neg := PeriodLift.cuspTable p (FrickeForms.coeffs f) (FrickeForms.kappa N) 1 (-1) N
+        (1 + p ^ sprungCExp p) (sprungCExp p)
+      (∑ x : ZMod (p ^ 1), F_pos 1 x) * F_neg 0 0 -
+        F_pos 0 0 * (∑ x : ZMod (p ^ 1), F_neg 1 x) ≠ 0) :
+    (BoundedMeromorphicField ℂ_[p]).relDegree (TwoCurveSupersingularField W W₀ p ι) = 5 ∧
+    (BoundedMeromorphicField ℂ_[p]).relDegree (ClassicalSupersingularField p ι) = 5 := by
+  let hp : p.Prime := Fact.out
+  let hp_norm := padicComplex_norm_p p
+  let B := BoundedMeromorphicField ℂ_[p]
+  let F₂ := TwoCurveSupersingularField W W₀ p ι
+  have hle5 : B.relDegree (ClassicalSupersingularField p ι) ≤ 5 :=
+    (relDegree_classicalSupersingularField_le p ι).1 hp23
+  obtain ⟨⟨α, β, hsum, hprod, hdiff⟩, _⟩ := exists_supersingular_frobenius_roots W p hss.1
+  have hmodW : HasModularFormAwayFrom W p := ⟨N, inferInstance, hN, 1, f, Or.inl rfl, hf, hm⟩
+  let eta_pos : TameDelta p →* ℤ_[p]ˣ := 1
+  let eta_neg : TameDelta p →* ℤ_[p]ˣ := signTameHom hp23
+  obtain ⟨ht_pos, hlift_pos, ht_neg, hlift_neg⟩ := signTameHom_tame_and_lift hp23 ι
+  obtain ⟨V_pos, hB_pos, _, _, hcc1_pos, hcc2_pos, hinterp_pos⟩ :=
+    general_central_interpolation_of_form hss hN (Or.inl rfl) hf hm eta_pos ι one_ne_zero
+      hsum hprod hdiff
+  obtain ⟨V_neg, hB_neg, _, _, hcc1_neg, hcc2_neg, hinterp_neg⟩ :=
+    general_central_interpolation_of_form hss hN (Or.inl rfl) hf hm eta_neg ι one_ne_zero
+      hsum hprod hdiff
+  obtain ⟨hu_pos0, hu_pos1⟩ :=
+    twoCurveField_vecMul_normLog_mem (W₁ := W) (W₂ := W₀) (Or.inl rfl)
+      hss hmodW eta_pos ι hsum hprod hdiff hB_pos hinterp_pos
+  obtain ⟨hu_neg0, hu_neg1⟩ :=
+    twoCurveField_vecMul_normLog_mem (W₁ := W) (W₂ := W₀) (Or.inl rfl)
+      hss hmodW eta_neg ι hsum hprod hdiff hB_neg hinterp_neg
+  obtain ⟨hv_pos0_B, hv_pos1_B⟩ := toMero_boundedPair_mem hB_pos
+  obtain ⟨hv_neg0_B, hv_neg1_B⟩ := toMero_boundedPair_mem hB_neg
+  let S_norm := normLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2
+  let v₀₀ := toMero (boundedPairFirstDisc hB_pos)
+  let v₀₁ := toMero (boundedPairSecondDisc hB_pos)
+  let v₁₀ := toMero (boundedPairFirstDisc hB_neg)
+  let v₁₁ := toMero (boundedPairSecondDisc hB_neg)
+  let d := v₀₀ * v₁₁ - v₀₁ * v₁₀
+  have hBF : B ≤ F₂ := IntermediateField.le_adjoinSet B _
+  have hd_F : d ∈ F₂ :=
+    hBF (sub_mem (mul_mem hv_pos0_B hv_neg1_B) (mul_mem hv_pos1_B hv_neg0_B))
+  have hd_ne : d ≠ 0 := by
+    let D_disc : OpenUnitDiscSeries ℂ_[p] :=
+      boundedPairFirstDisc hB_pos * boundedPairSecondDisc hB_neg -
+        boundedPairSecondDisc hB_pos * boundedPairFirstDisc hB_neg
+    have hd_map : d = toMero D_disc := by
+      dsimp [d, v₀₀, v₀₁, v₁₀, v₁₁, D_disc]; simp [map_sub, map_mul]
+    rw [hd_map]
+    refine (map_ne_zero_iff _ (IsFractionRing.injective _ _)).mpr fun hD0 ↦ ?_
+    have hccD : PowerSeries.constantCoeff D_disc.1 =
+        PowerSeries.constantCoeff V_pos.1 * PowerSeries.constantCoeff V_neg.2 -
+          PowerSeries.constantCoeff V_pos.2 * PowerSeries.constantCoeff V_neg.1 := by
+      change PowerSeries.constantCoeff (V_pos.1 * V_neg.2 - V_pos.2 * V_neg.1) = _
+      simp [map_sub, map_mul]
+    have h0_cc : PowerSeries.constantCoeff D_disc.1 = 0 := by
+      rw [hD0]; exact map_zero PowerSeries.constantCoeff
+    rw [h0_cc] at hccD
+    have htab_pos := generalTameTable_eq_cuspTable_of_two_or_three (N := N) hp23
+      (FrickeForms.coeffs f) (FrickeForms.kappa N) 1 ι eta_pos
+    have htab_neg := generalTameTable_eq_cuspTable_of_two_or_three (N := N) hp23
+      (FrickeForms.coeffs f) (FrickeForms.kappa N) 1 ι eta_neg
+    rw [ht_pos] at htab_pos; rw [ht_neg] at htab_neg
+    rw [hcc1_pos, hcc2_pos, hcc1_neg, hcc2_neg, hlift_pos, hlift_neg,
+      htab_pos, htab_neg] at hccD
+    simp only [mul_one, map_one, map_neg, inv_one, inv_neg, neg_neg] at hccD
+    have hmap_det :
+        ι ((∑ x : ZMod (p ^ 1),
+              PeriodLift.cuspTable p (FrickeForms.coeffs f) (FrickeForms.kappa N) 1 1 N
+                (1 + p ^ sprungCExp p) (sprungCExp p) 1 x) *
+            PeriodLift.cuspTable p (FrickeForms.coeffs f) (FrickeForms.kappa N) 1 (-1) N
+              (1 + p ^ sprungCExp p) (sprungCExp p) 0 0 -
+          PeriodLift.cuspTable p (FrickeForms.coeffs f) (FrickeForms.kappa N) 1 1 N
+              (1 + p ^ sprungCExp p) (sprungCExp p) 0 0 *
+            (∑ x : ZMod (p ^ 1),
+              PeriodLift.cuspTable p (FrickeForms.coeffs f) (FrickeForms.kappa N) 1 (-1) N
+                (1 + p ^ sprungCExp p) (sprungCExp p) 1 x)) = 0 := by
+      rw [map_sub, map_mul, map_mul]; linear_combination hccD
+    exact hdet_table ((map_eq_zero_iff ι ι.injective).mp hmap_det)
+  have hS_mem : ∀ i j : Fin 2, toMero (S_norm i j) ∈ F₂ := by
+    intro i j
+    let u_pos := ![v₀₀, v₀₁] ᵥ* S_norm.map toMero
+    let u_neg := ![v₁₀, v₁₁] ᵥ* S_norm.map toMero
+    have hu_pos_j : u_pos j ∈ F₂ := by
+      fin_cases j
+      · exact hu_pos0
+      · exact hu_pos1
+    have hu_neg_j : u_neg j ∈ F₂ := by
+      fin_cases j
+      · exact hu_neg0
+      · exact hu_neg1
+    have hu_pos_def : u_pos j = v₀₀ * toMero (S_norm 0 j) + v₀₁ * toMero (S_norm 1 j) := by
+      simp [u_pos, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+    have hu_neg_def : u_neg j = v₁₀ * toMero (S_norm 0 j) + v₁₁ * toMero (S_norm 1 j) := by
+      simp [u_neg, Matrix.vecMul, dotProduct, Fin.sum_univ_two]
+    fin_cases i
+    · have h0 : toMero (S_norm 0 j) = d⁻¹ * (v₁₁ * u_pos j - v₀₁ * u_neg j) := by
+        rw [show v₁₁ * u_pos j - v₀₁ * u_neg j = d * toMero (S_norm 0 j) by
+          rw [hu_pos_def, hu_neg_def]; dsimp [d]; ring, inv_mul_cancel_left₀ hd_ne]
+      change toMero (S_norm 0 j) ∈ F₂
+      rw [h0]; exact mul_mem (inv_mem hd_F)
+        (sub_mem (mul_mem (hBF hv_neg1_B) hu_pos_j) (mul_mem (hBF hv_pos1_B) hu_neg_j))
+    · have h1 : toMero (S_norm 1 j) = d⁻¹ * (v₀₀ * u_neg j - v₁₀ * u_pos j) := by
+        rw [show v₀₀ * u_neg j - v₁₀ * u_pos j = d * toMero (S_norm 1 j) by
+          rw [hu_pos_def, hu_neg_def]; dsimp [d]; ring, inv_mul_cancel_left₀ hd_ne]
+      change toMero (S_norm 1 j) ∈ F₂
+      rw [h1]; exact mul_mem (inv_mem hd_F)
+        (sub_mem (mul_mem (hBF hv_pos0_B) hu_neg_j) (mul_mem (hBF hv_neg0_B) hu_pos_j))
+  obtain ⟨hs₁_F, hs₂_F⟩ := twoCurveField_pollackHalfLogs_mem (W₁ := W) hss₀ hA₀ hmod₀ ι
+  have ha_dvd : (p : ℤ) ∣ -(p : ℤ) := dvd_neg.mpr (dvd_refl _)
+  have hS_congr : S_norm = normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm ha_dvd := by
+    dsimp [S_norm]; congr 1
+  have hsix_le : B.adjoinSet (Set.range (sixLogEntries p (-(p : ℤ)) ha_dvd)) ≤ F₂ := by
+    rw [IntermediateField.adjoinSet_le_iff]
+    refine ⟨hBF, ?_⟩
+    rintro _ ⟨k, rfl⟩
+    fin_cases k
+    · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm ha_dvd 0 0) ∈ _
+      rw [← hS_congr]; exact hS_mem 0 0
+    · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm ha_dvd 0 1) ∈ _
+      rw [← hS_congr]; exact hS_mem 0 1
+    · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm ha_dvd 1 0) ∈ _
+      rw [← hS_congr]; exact hS_mem 1 0
+    · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm ha_dvd 1 1) ∈ _
+      rw [← hS_congr]; exact hS_mem 1 1
+    · exact hs₁_F
+    · exact hs₂_F
+  have hge5_two : (5 : Cardinal) ≤ B.relDegree F₂ := by
+    rw [← relDegree_sixLogEntries_eq_five hp23 (Or.inr rfl) ha_dvd]
+    exact IntermediateField.relDegree_mono hsix_le
+  have htwo_le_all : B.relDegree F₂ ≤ B.relDegree (ClassicalSupersingularField p ι) :=
+    IntermediateField.relDegree_mono (twoCurveSupersingularField_le_classical W W₀ p ι)
+  exact ⟨le_antisymm (htwo_le_all.trans hle5) hge5_two,
+    le_antisymm hle5 (hge5_two.trans htwo_le_all)⟩
+
 theorem multi_curve_classical_supersingular_degree_five_at_two :
     letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     HasGoodSupersingularReductionAt curve11a1 2 ∧
@@ -1420,15 +2329,227 @@ theorem multi_curve_classical_supersingular_degree_five_at_two :
       FrickeInterpolation.Sign w → FrickeForms.Fricke f w →
       (∀ j : ℕ, j ≠ 0 →
         PowerSeries.coeff j (UpperHalfPlane.qExpansion 1 f) = (curve11a1.LFunction j : ℂ)) →
-      w = 1) ∧
+      w = 1 ∧
+      FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa 11) 1
+        (FrickeInterpolation.fricke 11 1) (0 : ZMod 1) ≠ 0 ∧
+      FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa 11) 1
+        (FrickeInterpolation.fricke 11 4) (1 : ZMod 4) -
+        FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa 11) 1
+          (FrickeInterpolation.fricke 11 4) (-1 : ZMod 4) ≠ 0) ∧
     (∀ (ι : ℂ →+* ℂ_[2]),
       (∃ (w : ℂ) (f : FrickeForms.S2 11),
         FrickeInterpolation.Sign w ∧ FrickeForms.Fricke f w ∧
         ∀ j : ℕ, j ≠ 0 →
           PowerSeries.coeff j (UpperHalfPlane.qExpansion 1 f) = (curve11a1.LFunction j : ℂ)) →
       HasModularFormAwayFrom curve27a1 2 →
+      (BoundedMeromorphicField ℂ_[2]).relDegree
+        (TwoCurveSupersingularField curve11a1 curve27a1 2 ι) = 5 ∧
       (BoundedMeromorphicField ℂ_[2]).relDegree (ClassicalSupersingularField 2 ι) = 5) := by
-  sorry
+  let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨hss11, ha11, hL11⟩ := curve11a1_good_and_lFunction10
+  let W27_Z : WeierstrassCurve ℤ := { a₁ := 0, a₂ := 0, a₃ := 1, a₄ := 0, a₆ := -7 }
+  have hW27 : curve27a1 = W27_Z.map (Int.castRingHom ℚ) := by
+    ext <;> simp [curve27a1, W27_Z, WeierstrassCurve.map]
+  have hΔ27 : W27_Z.Δ = -19683 := by
+    norm_num [W27_Z, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+      WeierstrassCurve.b₆, WeierstrassCurve.b₈]
+  obtain ⟨hg27, ha27_eq⟩ :=
+    integralCurve_goodReduction_and_apTrace W27_Z hW27 2 (by rw [hΔ27]; decide)
+  have ha27 : apTrace curve27a1 2 = 0 := ha27_eq.trans (by decide)
+  have hss27 : HasGoodSupersingularReductionAt curve27a1 2 := ⟨hg27, by rw [ha27]; exact dvd_zero _⟩
+  have hq11 : (147 : ℝ) / 1000 ≤ Real.exp (-FrickeForms.kappa 11) ∧
+      Real.exp (-FrickeForms.kappa 11) ≤ (77 : ℝ) / 500 := by
+    unfold FrickeForms.kappa
+    exact exp_neg_two_pi_div_sqrt_mem
+      (R := (11 : ℕ)) (s_lo := 3316 / 1000) (s_hi := 3317 / 1000)
+      (q_lo := 147 / 1000) (q_hi := 77 / 500)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num)
+  have hq176 : (31 : ℝ) / 50 ≤ Real.exp (-(FrickeForms.kappa 11 / ((4 : ℕ) : ℝ))) ∧
+      Real.exp (-(FrickeForms.kappa 11 / ((4 : ℕ) : ℝ))) ≤ (5 : ℝ) / 8 := by
+    rw [kappa_div_eq_two_pi_div_sqrt 11 4, show ((11 : ℕ) : ℝ) * ((4 : ℕ) : ℝ) ^ 2 = 176 by norm_num]
+    exact exp_neg_two_pi_div_sqrt_mem
+      (R := 176) (s_lo := 13266 / 1000) (s_hi := 13267 / 1000)
+      (q_lo := 31 / 50) (q_hi := 5 / 8)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num)
+  have hpos_vert : 0 < ∑' n : ℕ, (curve11a1.LFunction (n + 1) : ℝ) *
+      (Real.exp (-FrickeForms.kappa 11)) ^ (n + 1) := by
+    refine (tsum_pos_of_head10_and_geom_tail
+      (fun n ↦ (curve11a1.LFunction (n + 1) : ℝ))
+      (by norm_num) hq11.1 hq11.2 (M := 121) (α := 144 / 121)
+      (by norm_num) (by norm_num) (by norm_num) (fun k ↦ ?_) ?_).2
+    · calc |(curve11a1.LFunction (k + 10 + 1) : ℝ)|
+          ≤ ((k + 10 + 1 : ℕ) : ℝ) ^ 2 := abs_lFunction_le_sq curve11a1 (by omega)
+        _ = (11 + (k : ℝ)) ^ 2 := by push_cast; ring
+        _ ≤ 121 * ((144 : ℝ) / 121) ^ k := eleven_add_sq_le_geom k
+    · have hsum_eq :
+          (∑ j ∈ Finset.range 10, (curve11a1.LFunction (j + 1) : ℝ) *
+            (if (0 : ℝ) ≤ (curve11a1.LFunction (j + 1) : ℝ) then ((147 : ℝ) / 1000) ^ (j + 1)
+             else ((77 : ℝ) / 500) ^ (j + 1))) =
+          ∑ j ∈ Finset.range 10, (c11Nat j : ℝ) *
+            (if (0 : ℝ) ≤ (c11Nat j : ℝ) then ((147 : ℝ) / 1000) ^ (j + 1)
+             else ((77 : ℝ) / 500) ^ (j + 1)) :=
+        Finset.sum_congr rfl fun j hj ↦ by rw [hL11 j (Finset.mem_range.mp hj)]
+      rw [hsum_eq]
+      norm_num [Finset.sum_range_succ, c11Nat]
+  have hpos_raw : 0 < ∑' n : ℕ, ((curve11a1.LFunction (n + 1) : ℝ) / ((n : ℝ) + 1)) *
+      (Real.exp (-FrickeForms.kappa 11)) ^ (n + 1) := by
+    refine (tsum_pos_of_head10_and_geom_tail
+      (fun n ↦ (curve11a1.LFunction (n + 1) : ℝ) / ((n : ℝ) + 1))
+      (by norm_num) hq11.1 hq11.2 (M := 11) (α := 12 / 11)
+      (by norm_num) (by norm_num) (by norm_num) (fun k ↦ ?_) ?_).2
+    · have hden_pos : (0 : ℝ) < ((k + 10 : ℕ) : ℝ) + 1 := by positivity
+      rw [abs_div, abs_of_pos hden_pos]
+      calc |(curve11a1.LFunction (k + 10 + 1) : ℝ)| / (((k + 10 : ℕ) : ℝ) + 1)
+          ≤ ((k + 10 + 1 : ℕ) : ℝ) ^ 2 / (((k + 10 : ℕ) : ℝ) + 1) :=
+            div_le_div_of_nonneg_right (abs_lFunction_le_sq curve11a1 (by omega)) hden_pos.le
+        _ = 11 + (k : ℝ) := by
+            have h1 : ((k + 10 + 1 : ℕ) : ℝ) = 11 + (k : ℝ) := by push_cast; ring
+            have h2 : ((k + 10 : ℕ) : ℝ) + 1 = 11 + (k : ℝ) := by push_cast; ring
+            rw [h1, h2, sq, mul_div_cancel_right₀ _ (by positivity)]
+        _ ≤ 11 * ((12 : ℝ) / 11) ^ k := eleven_add_le_geom k
+    · have hsum_eq :
+          (∑ j ∈ Finset.range 10, ((curve11a1.LFunction (j + 1) : ℝ) / ((j : ℝ) + 1)) *
+            (if (0 : ℝ) ≤ (curve11a1.LFunction (j + 1) : ℝ) / ((j : ℝ) + 1)
+             then ((147 : ℝ) / 1000) ^ (j + 1) else ((77 : ℝ) / 500) ^ (j + 1))) =
+          ∑ j ∈ Finset.range 10, ((c11Nat j : ℝ) / ((j : ℝ) + 1)) *
+            (if (0 : ℝ) ≤ (c11Nat j : ℝ) / ((j : ℝ) + 1)
+             then ((147 : ℝ) / 1000) ^ (j + 1) else ((77 : ℝ) / 500) ^ (j + 1)) :=
+        Finset.sum_congr rfl fun j hj ↦ by rw [hL11 j (Finset.mem_range.mp hj)]
+      rw [hsum_eq]
+      norm_num [Finset.sum_range_succ, c11Nat]
+  have hpos_tw : 0 < ∑' n : ℕ,
+      (((curve11a1.LFunction (n + 1) * chi4Int (n + 1) : ℤ) : ℝ) / ((n : ℝ) + 1)) *
+      (Real.exp (-(FrickeForms.kappa 11 / ((4 : ℕ) : ℝ)))) ^ (n + 1) := by
+    refine (tsum_pos_of_head10_and_geom_tail
+      (fun n ↦ ((curve11a1.LFunction (n + 1) * chi4Int (n + 1) : ℤ) : ℝ) / ((n : ℝ) + 1))
+      (by norm_num) hq176.1 hq176.2 (M := 11) (α := 12 / 11)
+      (by norm_num) (by norm_num) (by norm_num) (fun k ↦ ?_) ?_).2
+    · have hden_pos : (0 : ℝ) < ((k + 10 : ℕ) : ℝ) + 1 := by positivity
+      rw [Int.cast_mul, abs_div, abs_mul, abs_of_pos hden_pos]
+      have hnum : |(curve11a1.LFunction (k + 10 + 1) : ℝ)| * |(chi4Int (k + 10 + 1) : ℝ)| ≤
+          ((k + 10 + 1 : ℕ) : ℝ) ^ 2 := by
+        calc |(curve11a1.LFunction (k + 10 + 1) : ℝ)| * |(chi4Int (k + 10 + 1) : ℝ)|
+            ≤ |(curve11a1.LFunction (k + 10 + 1) : ℝ)| * 1 :=
+              mul_le_mul_of_nonneg_left (abs_chi4Int_le_one _) (abs_nonneg _)
+          _ = |(curve11a1.LFunction (k + 10 + 1) : ℝ)| := mul_one _
+          _ ≤ ((k + 10 + 1 : ℕ) : ℝ) ^ 2 := abs_lFunction_le_sq curve11a1 (by omega)
+      calc (|(curve11a1.LFunction (k + 10 + 1) : ℝ)| * |(chi4Int (k + 10 + 1) : ℝ)|) /
+              (((k + 10 : ℕ) : ℝ) + 1)
+          ≤ ((k + 10 + 1 : ℕ) : ℝ) ^ 2 / (((k + 10 : ℕ) : ℝ) + 1) :=
+            div_le_div_of_nonneg_right hnum hden_pos.le
+        _ = 11 + (k : ℝ) := by
+            have h1 : ((k + 10 + 1 : ℕ) : ℝ) = 11 + (k : ℝ) := by push_cast; ring
+            have h2 : ((k + 10 : ℕ) : ℝ) + 1 = 11 + (k : ℝ) := by push_cast; ring
+            rw [h1, h2, sq, mul_div_cancel_right₀ _ (by positivity)]
+        _ ≤ 11 * ((12 : ℝ) / 11) ^ k := eleven_add_le_geom k
+    · have hsum_eq :
+          (∑ j ∈ Finset.range 10,
+            (((curve11a1.LFunction (j + 1) * chi4Int (j + 1) : ℤ) : ℝ) / ((j : ℝ) + 1)) *
+            (if (0 : ℝ) ≤ ((curve11a1.LFunction (j + 1) * chi4Int (j + 1) : ℤ) : ℝ) / ((j : ℝ) + 1)
+             then ((31 : ℝ) / 50) ^ (j + 1) else ((5 : ℝ) / 8) ^ (j + 1))) =
+          ∑ j ∈ Finset.range 10,
+            (((c11Nat j * chi4Int (j + 1) : ℤ) : ℝ) / ((j : ℝ) + 1)) *
+            (if (0 : ℝ) ≤ ((c11Nat j * chi4Int (j + 1) : ℤ) : ℝ) / ((j : ℝ) + 1)
+             then ((31 : ℝ) / 50) ^ (j + 1) else ((5 : ℝ) / 8) ^ (j + 1)) :=
+        Finset.sum_congr rfl fun j hj ↦ by rw [hL11 j (Finset.mem_range.mp hj)]
+      rw [hsum_eq]
+      norm_num [Finset.sum_range_succ, c11Nat, chi4Int]
+  have hζ4 : ZMod.stdAddChar (1 : ZMod 4) - ZMod.stdAddChar (-1 : ZMod 4) ≠ 0 :=
+    sub_ne_zero.mpr fun h ↦ (by decide : (1 : ZMod 4) ≠ -1) (ZMod.injective_stdAddChar h)
+  have hB1_4 : FrickeInterpolation.fricke 11 4 = (1 : ZMod 4) :=
+    ZMod.inv_eq_of_mul_eq_one 4 (-(11 : ZMod 4)) 1 (by decide)
+  refine ⟨hss11, ha11, hss27, ha27, fun w f hw hf hm ↦
+    fricke_sign_and_central_raw_ne_zero hw hf hm hB1_4 chi4Int hζ4
+      zmod4_stdAddChar_sub_neg hpos_vert hpos_raw hpos_tw, ?_⟩
+  rintro ι ⟨w, f, hw, hf, hm⟩ hmod27
+  obtain ⟨hw1, hr1_ne, hr4_diff_ne⟩ :=
+    fricke_sign_and_central_raw_ne_zero hw hf hm hB1_4 chi4Int hζ4
+      zmod4_stdAddChar_sub_neg hpos_vert hpos_raw hpos_tw
+  subst hw1
+  refine twoCurve_and_classicalField_relDegree_eq_five_of_det_table (Or.inl rfl) hss11 ha11
+    (by decide : ¬ 2 ∣ 11) hf hm hss27 ha27 hmod27 ι ?_
+  have hmatch : EulerBounds.Matches curve11a1 f := fun j hj ↦ by
+    rw [hm j hj, WeierstrassSigned.local_product curve11a1 hj]
+  have ha_gr := hmatch.growth
+  have hh := hmatch.at_good hss11.1
+  rw [ha11] at hh
+  let r₁ := FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa 11) 1
+    (FrickeInterpolation.fricke 11 1) (0 : ZMod 1)
+  let r₂ : ZMod (2 ^ 1) → ℂ := FrickeInterpolation.raw (FrickeForms.coeffs f)
+    (FrickeForms.kappa 11) 1 (FrickeInterpolation.fricke 11 (2 ^ 1))
+  let r₄ : ZMod (2 ^ (1 + 1)) → ℂ := FrickeInterpolation.raw (FrickeForms.coeffs f)
+    (FrickeForms.kappa 11) 1 (FrickeInterpolation.fricke 11 (2 ^ (1 + 1)))
+  let r₈ : ZMod (2 ^ (1 + 1 + 1)) → ℂ := FrickeInterpolation.raw (FrickeForms.coeffs f)
+    (FrickeForms.kappa 11) 1 (FrickeInterpolation.fricke 11 (2 ^ (1 + 1 + 1)))
+  have hr2_eq : r₂ 1 = (-4 : ℂ) * r₁ := by
+    have hsum_u := sum_units_raw_prime_eq (p := 2) (N := 11) (A := -2)
+      hf ha_gr (by decide) hh
+    have huniv_u : (Finset.univ : Finset (ZMod 2)ˣ) = {1} := by decide
+    rw [huniv_u, Finset.sum_singleton, Units.val_one] at hsum_u
+    change r₂ 1 = ((-2 : ℤ) - 2 : ℂ) * r₁ at hsum_u
+    linear_combination hsum_u
+  have htr1 : r₈ 1 + r₈ 5 = (-2 : ℂ) * r₄ 1 - r₂ 1 := by
+    have ht := HeckeTrace.raw_trace (p := 2) (n := 1) (N := 11) (w := 1) (A := -2)
+      ha_gr (FrickeForms.kappa_pos 11) hh (by decide) (1 : ZMod (2 ^ (1 + 1))) isUnit_one
+    have huniv2 : (Finset.univ : Finset (ZMod 2)) = {0, 1} := by decide
+    rw [huniv2, Finset.sum_pair (by decide)] at ht
+    have hup0 : HeckeTrace.up (p := 2) (n := 2) (1 : ZMod (2 ^ 2)) 0 = (1 : ZMod (2 ^ 3)) := by decide
+    have hup1 : HeckeTrace.up (p := 2) (n := 2) (1 : ZMod (2 ^ 2)) 1 = (5 : ZMod (2 ^ 3)) := by decide
+    have hdn : HeckeTrace.down 2 1 (1 : ZMod (2 ^ 2)) = (1 : ZMod (2 ^ 1)) := by decide
+    change r₈ (HeckeTrace.up (p := 2) (n := 2) 1 0) + r₈ (HeckeTrace.up (p := 2) (n := 2) 1 1) =
+      ((-2 : ℤ) : ℂ) * r₄ 1 - r₂ (HeckeTrace.down 2 1 1) at ht
+    rw [hup0, hup1, hdn] at ht
+    simpa using ht
+  have htr_neg1 : r₈ 3 + r₈ 7 = (-2 : ℂ) * r₄ (-1) - r₂ 1 := by
+    have ht := HeckeTrace.raw_trace (p := 2) (n := 1) (N := 11) (w := 1) (A := -2)
+      ha_gr (FrickeForms.kappa_pos 11) hh (by decide) (-1 : ZMod (2 ^ (1 + 1))) isUnit_one.neg
+    have huniv2 : (Finset.univ : Finset (ZMod 2)) = {0, 1} := by decide
+    rw [huniv2, Finset.sum_pair (by decide)] at ht
+    have hup0 : HeckeTrace.up (p := 2) (n := 2) (-1 : ZMod (2 ^ 2)) 0 = (3 : ZMod (2 ^ 3)) := by decide
+    have hup1 : HeckeTrace.up (p := 2) (n := 2) (-1 : ZMod (2 ^ 2)) 1 = (7 : ZMod (2 ^ 3)) := by decide
+    have hdn : HeckeTrace.down 2 1 (-1 : ZMod (2 ^ 2)) = (1 : ZMod (2 ^ 1)) := by decide
+    change r₈ (HeckeTrace.up (p := 2) (n := 2) (-1) 0) +
+        r₈ (HeckeTrace.up (p := 2) (n := 2) (-1) 1) =
+      ((-2 : ℤ) : ℂ) * r₄ (-1) - r₂ (HeckeTrace.down 2 1 (-1)) at ht
+    rw [hup0, hup1, hdn] at ht
+    simpa using ht
+  dsimp only [sprungCExp, ↓reduceIte]
+  change (∑ x : ZMod (2 ^ 1),
+      PeriodLift.cuspTable 2 (FrickeForms.coeffs f) (FrickeForms.kappa 11) 1 1 11 5 2 1 x) *
+    PeriodLift.cuspTable 2 (FrickeForms.coeffs f) (FrickeForms.kappa 11) 1 (-1) 11 5 2 0 0 -
+    PeriodLift.cuspTable 2 (FrickeForms.coeffs f) (FrickeForms.kappa 11) 1 1 11 5 2 0 0 *
+    (∑ x : ZMod (2 ^ 1),
+      PeriodLift.cuspTable 2 (FrickeForms.coeffs f) (FrickeForms.kappa 11) 1 (-1) 11 5 2 1 x) ≠ 0
+  have huniv2 : (Finset.univ : Finset (ZMod (2 ^ 1))) = {0, 1} := by decide
+  rw [huniv2, Finset.sum_pair (by decide), Finset.sum_pair (by decide)]
+  unfold PeriodLift.cuspTable FrickeInterpolation.baseValues FrickeInterpolation.values
+    FrickeInterpolation.parity
+  have hc00 : FrickeInterpolation.coord (p := 2) (n := 0) 5 2 0 = (1 : ZMod (2 ^ (2 + 0))) := by
+    decide
+  have hc10 : FrickeInterpolation.coord (p := 2) (n := 1) 5 2 0 = (1 : ZMod (2 ^ (2 + 1))) := by
+    decide
+  have hc11 : FrickeInterpolation.coord (p := 2) (n := 1) 5 2 1 = (5 : ZMod (2 ^ (2 + 1))) := by
+    decide
+  rw [hc00, hc10, hc11]
+  have hn1 : -(1 : ZMod (2 ^ 3)) = (7 : ZMod (2 ^ 3)) := by decide
+  have hn5 : -(5 : ZMod (2 ^ 3)) = (3 : ZMod (2 ^ 3)) := by decide
+  change (((r₈ 1 + 1 * r₈ (-(1 : ZMod (2 ^ 3)))) + (r₈ 5 + 1 * r₈ (-(5 : ZMod (2 ^ 3))))) *
+      (r₄ 1 + (-1) * r₄ (-1)) -
+    (r₄ 1 + 1 * r₄ (-1)) *
+      ((r₈ 1 + (-1) * r₈ (-(1 : ZMod (2 ^ 3)))) + (r₈ 5 + (-1) * r₈ (-(5 : ZMod (2 ^ 3)))))) ≠ 0
+  rw [hn1, hn5]
+  have hdet_alg :
+      (((r₈ 1 + 1 * r₈ 7) + (r₈ 5 + 1 * r₈ 3)) * (r₄ 1 + (-1) * r₄ (-1)) -
+        (r₄ 1 + 1 * r₄ (-1)) * ((r₈ 1 + (-1) * r₈ 7) + (r₈ 5 + (-1) * r₈ 3))) =
+      (8 : ℂ) * r₁ * (r₄ 1 - r₄ (-1)) := by
+    rw [show (r₈ 1 + 1 * r₈ 7) + (r₈ 5 + 1 * r₈ 3) = (r₈ 1 + r₈ 5) + (r₈ 3 + r₈ 7) by ring,
+      show (r₈ 1 + (-1) * r₈ 7) + (r₈ 5 + (-1) * r₈ 3) = (r₈ 1 + r₈ 5) - (r₈ 3 + r₈ 7) by ring,
+      htr1, htr_neg1, hr2_eq]
+    ring
+  rw [hdet_alg]
+  exact mul_ne_zero (mul_ne_zero (by norm_num) hr1_ne) hr4_diff_ne
 
 theorem multi_curve_classical_supersingular_degree_five_at_three :
     letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -1440,15 +2561,237 @@ theorem multi_curve_classical_supersingular_degree_five_at_three :
       FrickeInterpolation.Sign w → FrickeForms.Fricke f w →
       (∀ j : ℕ, j ≠ 0 →
         PowerSeries.coeff j (UpperHalfPlane.qExpansion 1 f) = (curve26b1.LFunction j : ℂ)) →
-      w = 1) ∧
+      w = 1 ∧
+      FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa 26) 1
+        (FrickeInterpolation.fricke 26 1) (0 : ZMod 1) ≠ 0 ∧
+      FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa 26) 1
+        (FrickeInterpolation.fricke 26 3) (1 : ZMod 3) -
+        FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa 26) 1
+          (FrickeInterpolation.fricke 26 3) (-1 : ZMod 3) ≠ 0) ∧
     (∀ (ι : ℂ →+* ℂ_[3]),
       (∃ (w : ℂ) (f : FrickeForms.S2 26),
         FrickeInterpolation.Sign w ∧ FrickeForms.Fricke f w ∧
         ∀ j : ℕ, j ≠ 0 →
           PowerSeries.coeff j (UpperHalfPlane.qExpansion 1 f) = (curve26b1.LFunction j : ℂ)) →
       HasModularFormAwayFrom curve32a1 3 →
+      (BoundedMeromorphicField ℂ_[3]).relDegree
+        (TwoCurveSupersingularField curve26b1 curve32a1 3 ι) = 5 ∧
       (BoundedMeromorphicField ℂ_[3]).relDegree (ClassicalSupersingularField 3 ι) = 5) := by
-  sorry
+  let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  obtain ⟨hss26, ha26, hL26⟩ := curve26b1_good_and_lFunction10
+  let W32_Z : WeierstrassCurve ℤ := { a₁ := 0, a₂ := 0, a₃ := 0, a₄ := -1, a₆ := 0 }
+  have hW32 : curve32a1 = W32_Z.map (Int.castRingHom ℚ) := by
+    ext <;> simp [curve32a1, W32_Z, WeierstrassCurve.map]
+  have hΔ32 : W32_Z.Δ = 64 := by
+    norm_num [W32_Z, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+      WeierstrassCurve.b₆, WeierstrassCurve.b₈]
+  obtain ⟨hg32, ha32_eq⟩ :=
+    integralCurve_goodReduction_and_apTrace W32_Z hW32 3 (by rw [hΔ32]; decide)
+  have ha32 : apTrace curve32a1 3 = 0 := ha32_eq.trans (by decide)
+  have hss32 : HasGoodSupersingularReductionAt curve32a1 3 := ⟨hg32, by rw [ha32]; exact dvd_zero _⟩
+  have hq26 : (287 : ℝ) / 1000 ≤ Real.exp (-FrickeForms.kappa 26) ∧
+      Real.exp (-FrickeForms.kappa 26) ≤ (59 : ℝ) / 200 := by
+    unfold FrickeForms.kappa
+    exact exp_neg_two_pi_div_sqrt_mem
+      (R := (26 : ℕ)) (s_lo := 5099 / 1000) (s_hi := 5100 / 1000)
+      (q_lo := 287 / 1000) (q_hi := 59 / 200)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num)
+  have hq234 : (33 : ℝ) / 50 ≤ Real.exp (-(FrickeForms.kappa 26 / ((3 : ℕ) : ℝ))) ∧
+      Real.exp (-(FrickeForms.kappa 26 / ((3 : ℕ) : ℝ))) ≤ (133 : ℝ) / 200 := by
+    rw [kappa_div_eq_two_pi_div_sqrt 26 3, show ((26 : ℕ) : ℝ) * ((3 : ℕ) : ℝ) ^ 2 = 234 by norm_num]
+    exact exp_neg_two_pi_div_sqrt_mem
+      (R := 234) (s_lo := 15297 / 1000) (s_hi := 15298 / 1000)
+      (q_lo := 33 / 50) (q_hi := 133 / 200)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (by norm_num) (by norm_num)
+  have hpos_vert : 0 < ∑' n : ℕ, (curve26b1.LFunction (n + 1) : ℝ) *
+      (Real.exp (-FrickeForms.kappa 26)) ^ (n + 1) := by
+    refine (tsum_pos_of_head10_and_geom_tail
+      (fun n ↦ (curve26b1.LFunction (n + 1) : ℝ))
+      (by norm_num) hq26.1 hq26.2 (M := 121) (α := 144 / 121)
+      (by norm_num) (by norm_num) (by norm_num) (fun k ↦ ?_) ?_).2
+    · calc |(curve26b1.LFunction (k + 10 + 1) : ℝ)|
+          ≤ ((k + 10 + 1 : ℕ) : ℝ) ^ 2 := abs_lFunction_le_sq curve26b1 (by omega)
+        _ = (11 + (k : ℝ)) ^ 2 := by push_cast; ring
+        _ ≤ 121 * ((144 : ℝ) / 121) ^ k := eleven_add_sq_le_geom k
+    · have hsum_eq :
+          (∑ j ∈ Finset.range 10, (curve26b1.LFunction (j + 1) : ℝ) *
+            (if (0 : ℝ) ≤ (curve26b1.LFunction (j + 1) : ℝ) then ((287 : ℝ) / 1000) ^ (j + 1)
+             else ((59 : ℝ) / 200) ^ (j + 1))) =
+          ∑ j ∈ Finset.range 10, (c26Nat j : ℝ) *
+            (if (0 : ℝ) ≤ (c26Nat j : ℝ) then ((287 : ℝ) / 1000) ^ (j + 1)
+             else ((59 : ℝ) / 200) ^ (j + 1)) :=
+        Finset.sum_congr rfl fun j hj ↦ by rw [hL26 j (Finset.mem_range.mp hj)]
+      rw [hsum_eq]
+      norm_num [Finset.sum_range_succ, c26Nat]
+  have hpos_raw : 0 < ∑' n : ℕ, ((curve26b1.LFunction (n + 1) : ℝ) / ((n : ℝ) + 1)) *
+      (Real.exp (-FrickeForms.kappa 26)) ^ (n + 1) := by
+    refine (tsum_pos_of_head10_and_geom_tail
+      (fun n ↦ (curve26b1.LFunction (n + 1) : ℝ) / ((n : ℝ) + 1))
+      (by norm_num) hq26.1 hq26.2 (M := 11) (α := 12 / 11)
+      (by norm_num) (by norm_num) (by norm_num) (fun k ↦ ?_) ?_).2
+    · have hden_pos : (0 : ℝ) < ((k + 10 : ℕ) : ℝ) + 1 := by positivity
+      rw [abs_div, abs_of_pos hden_pos]
+      calc |(curve26b1.LFunction (k + 10 + 1) : ℝ)| / (((k + 10 : ℕ) : ℝ) + 1)
+          ≤ ((k + 10 + 1 : ℕ) : ℝ) ^ 2 / (((k + 10 : ℕ) : ℝ) + 1) :=
+            div_le_div_of_nonneg_right (abs_lFunction_le_sq curve26b1 (by omega)) hden_pos.le
+        _ = 11 + (k : ℝ) := by
+            have h1 : ((k + 10 + 1 : ℕ) : ℝ) = 11 + (k : ℝ) := by push_cast; ring
+            have h2 : ((k + 10 : ℕ) : ℝ) + 1 = 11 + (k : ℝ) := by push_cast; ring
+            rw [h1, h2, sq, mul_div_cancel_right₀ _ (by positivity)]
+        _ ≤ 11 * ((12 : ℝ) / 11) ^ k := eleven_add_le_geom k
+    · have hsum_eq :
+          (∑ j ∈ Finset.range 10, ((curve26b1.LFunction (j + 1) : ℝ) / ((j : ℝ) + 1)) *
+            (if (0 : ℝ) ≤ (curve26b1.LFunction (j + 1) : ℝ) / ((j : ℝ) + 1)
+             then ((287 : ℝ) / 1000) ^ (j + 1) else ((59 : ℝ) / 200) ^ (j + 1))) =
+          ∑ j ∈ Finset.range 10, ((c26Nat j : ℝ) / ((j : ℝ) + 1)) *
+            (if (0 : ℝ) ≤ (c26Nat j : ℝ) / ((j : ℝ) + 1)
+             then ((287 : ℝ) / 1000) ^ (j + 1) else ((59 : ℝ) / 200) ^ (j + 1)) :=
+        Finset.sum_congr rfl fun j hj ↦ by rw [hL26 j (Finset.mem_range.mp hj)]
+      rw [hsum_eq]
+      norm_num [Finset.sum_range_succ, c26Nat]
+  have hpos_tw : 0 < ∑' n : ℕ,
+      (((curve26b1.LFunction (n + 1) * chi3Int (n + 1) : ℤ) : ℝ) / ((n : ℝ) + 1)) *
+      (Real.exp (-(FrickeForms.kappa 26 / ((3 : ℕ) : ℝ)))) ^ (n + 1) := by
+    refine (tsum_pos_of_head10_and_geom_tail
+      (fun n ↦ ((curve26b1.LFunction (n + 1) * chi3Int (n + 1) : ℤ) : ℝ) / ((n : ℝ) + 1))
+      (by norm_num) hq234.1 hq234.2 (M := 11) (α := 12 / 11)
+      (by norm_num) (by norm_num) (by norm_num) (fun k ↦ ?_) ?_).2
+    · have hden_pos : (0 : ℝ) < ((k + 10 : ℕ) : ℝ) + 1 := by positivity
+      rw [Int.cast_mul, abs_div, abs_mul, abs_of_pos hden_pos]
+      have hnum : |(curve26b1.LFunction (k + 10 + 1) : ℝ)| * |(chi3Int (k + 10 + 1) : ℝ)| ≤
+          ((k + 10 + 1 : ℕ) : ℝ) ^ 2 := by
+        calc |(curve26b1.LFunction (k + 10 + 1) : ℝ)| * |(chi3Int (k + 10 + 1) : ℝ)|
+            ≤ |(curve26b1.LFunction (k + 10 + 1) : ℝ)| * 1 :=
+              mul_le_mul_of_nonneg_left (abs_chi3Int_le_one _) (abs_nonneg _)
+          _ = |(curve26b1.LFunction (k + 10 + 1) : ℝ)| := mul_one _
+          _ ≤ ((k + 10 + 1 : ℕ) : ℝ) ^ 2 := abs_lFunction_le_sq curve26b1 (by omega)
+      calc (|(curve26b1.LFunction (k + 10 + 1) : ℝ)| * |(chi3Int (k + 10 + 1) : ℝ)|) /
+              (((k + 10 : ℕ) : ℝ) + 1)
+          ≤ ((k + 10 + 1 : ℕ) : ℝ) ^ 2 / (((k + 10 : ℕ) : ℝ) + 1) :=
+            div_le_div_of_nonneg_right hnum hden_pos.le
+        _ = 11 + (k : ℝ) := by
+            have h1 : ((k + 10 + 1 : ℕ) : ℝ) = 11 + (k : ℝ) := by push_cast; ring
+            have h2 : ((k + 10 : ℕ) : ℝ) + 1 = 11 + (k : ℝ) := by push_cast; ring
+            rw [h1, h2, sq, mul_div_cancel_right₀ _ (by positivity)]
+        _ ≤ 11 * ((12 : ℝ) / 11) ^ k := eleven_add_le_geom k
+    · have hsum_eq :
+          (∑ j ∈ Finset.range 10,
+            (((curve26b1.LFunction (j + 1) * chi3Int (j + 1) : ℤ) : ℝ) / ((j : ℝ) + 1)) *
+            (if (0 : ℝ) ≤ ((curve26b1.LFunction (j + 1) * chi3Int (j + 1) : ℤ) : ℝ) / ((j : ℝ) + 1)
+             then ((33 : ℝ) / 50) ^ (j + 1) else ((133 : ℝ) / 200) ^ (j + 1))) =
+          ∑ j ∈ Finset.range 10,
+            (((c26Nat j * chi3Int (j + 1) : ℤ) : ℝ) / ((j : ℝ) + 1)) *
+            (if (0 : ℝ) ≤ ((c26Nat j * chi3Int (j + 1) : ℤ) : ℝ) / ((j : ℝ) + 1)
+             then ((33 : ℝ) / 50) ^ (j + 1) else ((133 : ℝ) / 200) ^ (j + 1)) :=
+        Finset.sum_congr rfl fun j hj ↦ by rw [hL26 j (Finset.mem_range.mp hj)]
+      rw [hsum_eq]
+      norm_num [Finset.sum_range_succ, c26Nat, chi3Int]
+  have hζ3 : ZMod.stdAddChar (1 : ZMod 3) - ZMod.stdAddChar (-1 : ZMod 3) ≠ 0 :=
+    sub_ne_zero.mpr fun h ↦ (by decide : (1 : ZMod 3) ≠ -1) (ZMod.injective_stdAddChar h)
+  have hB1_3 : FrickeInterpolation.fricke 26 3 = (1 : ZMod 3) :=
+    ZMod.inv_eq_of_mul_eq_one 3 (-(26 : ZMod 3)) 1 (by decide)
+  refine ⟨hss26, ha26, hss32, ha32, fun w f hw hf hm ↦
+    fricke_sign_and_central_raw_ne_zero hw hf hm hB1_3 chi3Int hζ3
+      zmod3_stdAddChar_sub_neg hpos_vert hpos_raw hpos_tw, ?_⟩
+  rintro ι ⟨w, f, hw, hf, hm⟩ hmod32
+  obtain ⟨hw1, hr1_ne, hr3_diff_ne⟩ :=
+    fricke_sign_and_central_raw_ne_zero hw hf hm hB1_3 chi3Int hζ3
+      zmod3_stdAddChar_sub_neg hpos_vert hpos_raw hpos_tw
+  subst hw1
+  refine twoCurve_and_classicalField_relDegree_eq_five_of_det_table (Or.inr rfl) hss26 ha26
+    (by decide : ¬ 3 ∣ 26) hf hm hss32 ha32 hmod32 ι ?_
+  have hmatch : EulerBounds.Matches curve26b1 f := fun j hj ↦ by
+    rw [hm j hj, WeierstrassSigned.local_product curve26b1 hj]
+  have ha_gr := hmatch.growth
+  have hh := hmatch.at_good hss26.1
+  rw [ha26] at hh
+  let r₁ := FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa 26) 1
+    (FrickeInterpolation.fricke 26 (3 ^ 0)) (0 : ZMod (3 ^ 0))
+  let r₃ : ZMod (3 ^ (0 + 1)) → ℂ := FrickeInterpolation.raw (FrickeForms.coeffs f)
+    (FrickeForms.kappa 26) 1 (FrickeInterpolation.fricke 26 (3 ^ (0 + 1)))
+  let r₉ : ZMod (3 ^ (0 + 1 + 1)) → ℂ := FrickeInterpolation.raw (FrickeForms.coeffs f)
+    (FrickeForms.kappa 26) 1 (FrickeInterpolation.fricke 26 (3 ^ (0 + 1 + 1)))
+  have huniv3 : (Finset.univ : Finset (ZMod 3)) = {0, 1, 2} := by decide
+  have hsum3 : ∀ g : ZMod 3 → ℂ, ∑ y : ZMod 3, g y = g 0 + g 1 + g 2 := by
+    intro g
+    rw [huniv3, Finset.sum_insert (by decide), Finset.sum_pair (by decide), add_assoc]
+  have htr1 : r₉ 1 + r₉ 4 + r₉ 7 = (-3 : ℂ) * r₃ 1 - r₁ := by
+    have ht := HeckeTrace.raw_trace (p := 3) (n := 0) (N := 26) (w := 1) (A := -3)
+      ha_gr (FrickeForms.kappa_pos 26) hh (by decide) (1 : ZMod (3 ^ (0 + 1))) isUnit_one
+    rw [hsum3] at ht
+    have hup0 : HeckeTrace.up (p := 3) (n := 1) (1 : ZMod (3 ^ 1)) 0 = (1 : ZMod (3 ^ 2)) := by decide
+    have hup1 : HeckeTrace.up (p := 3) (n := 1) (1 : ZMod (3 ^ 1)) 1 = (4 : ZMod (3 ^ 2)) := by decide
+    have hup2 : HeckeTrace.up (p := 3) (n := 1) (1 : ZMod (3 ^ 1)) 2 = (7 : ZMod (3 ^ 2)) := by decide
+    have hdn : HeckeTrace.down 3 0 (1 : ZMod (3 ^ 1)) = (0 : ZMod (3 ^ 0)) := by decide
+    change (r₉ (HeckeTrace.up (p := 3) (n := 1) 1 0) + r₉ (HeckeTrace.up (p := 3) (n := 1) 1 1) +
+        r₉ (HeckeTrace.up (p := 3) (n := 1) 1 2)) =
+      ((-3 : ℤ) : ℂ) * r₃ 1 -
+        FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa 26) 1
+          (FrickeInterpolation.fricke 26 (3 ^ 0)) (HeckeTrace.down 3 0 1) at ht
+    rw [hup0, hup1, hup2, hdn] at ht
+    simpa [r₁] using ht
+  have htr_neg1 : r₉ 2 + r₉ 5 + r₉ 8 = (-3 : ℂ) * r₃ (-1) - r₁ := by
+    have ht := HeckeTrace.raw_trace (p := 3) (n := 0) (N := 26) (w := 1) (A := -3)
+      ha_gr (FrickeForms.kappa_pos 26) hh (by decide) (-1 : ZMod (3 ^ (0 + 1))) isUnit_one.neg
+    rw [hsum3] at ht
+    have hup0 : HeckeTrace.up (p := 3) (n := 1) (-1 : ZMod (3 ^ 1)) 0 = (2 : ZMod (3 ^ 2)) := by decide
+    have hup1 : HeckeTrace.up (p := 3) (n := 1) (-1 : ZMod (3 ^ 1)) 1 = (5 : ZMod (3 ^ 2)) := by decide
+    have hup2 : HeckeTrace.up (p := 3) (n := 1) (-1 : ZMod (3 ^ 1)) 2 = (8 : ZMod (3 ^ 2)) := by decide
+    have hdn : HeckeTrace.down 3 0 (-1 : ZMod (3 ^ 1)) = (0 : ZMod (3 ^ 0)) := by decide
+    change (r₉ (HeckeTrace.up (p := 3) (n := 1) (-1) 0) +
+        r₉ (HeckeTrace.up (p := 3) (n := 1) (-1) 1) +
+        r₉ (HeckeTrace.up (p := 3) (n := 1) (-1) 2)) =
+      ((-3 : ℤ) : ℂ) * r₃ (-1) -
+        FrickeInterpolation.raw (FrickeForms.coeffs f) (FrickeForms.kappa 26) 1
+          (FrickeInterpolation.fricke 26 (3 ^ 0)) (HeckeTrace.down 3 0 (-1)) at ht
+    rw [hup0, hup1, hup2, hdn] at ht
+    simpa [r₁] using ht
+  have hnot32 : ¬ (3 : ℕ) = 2 := by decide
+  dsimp only [sprungCExp]
+  rw [ite_eq_right hnot32]
+  change (∑ x : ZMod (3 ^ 1),
+      PeriodLift.cuspTable 3 (FrickeForms.coeffs f) (FrickeForms.kappa 26) 1 1 26 4 1 1 x) *
+    PeriodLift.cuspTable 3 (FrickeForms.coeffs f) (FrickeForms.kappa 26) 1 (-1) 26 4 1 0 0 -
+    PeriodLift.cuspTable 3 (FrickeForms.coeffs f) (FrickeForms.kappa 26) 1 1 26 4 1 0 0 *
+    (∑ x : ZMod (3 ^ 1),
+      PeriodLift.cuspTable 3 (FrickeForms.coeffs f) (FrickeForms.kappa 26) 1 (-1) 26 4 1 1 x) ≠ 0
+  have hsum3_pow : ∀ g : ZMod (3 ^ 1) → ℂ, ∑ y : ZMod (3 ^ 1), g y = g 0 + g 1 + g 2 := hsum3
+  rw [hsum3_pow, hsum3_pow]
+  unfold PeriodLift.cuspTable FrickeInterpolation.baseValues FrickeInterpolation.values
+    FrickeInterpolation.parity
+  have hc00 : FrickeInterpolation.coord (p := 3) (n := 0) 4 1 0 = (1 : ZMod (3 ^ (1 + 0))) := by
+    decide
+  have hc10 : FrickeInterpolation.coord (p := 3) (n := 1) 4 1 0 = (1 : ZMod (3 ^ (1 + 1))) := by
+    decide
+  have hc11 : FrickeInterpolation.coord (p := 3) (n := 1) 4 1 1 = (4 : ZMod (3 ^ (1 + 1))) := by
+    decide
+  have hc12 : FrickeInterpolation.coord (p := 3) (n := 1) 4 1 2 = (7 : ZMod (3 ^ (1 + 1))) := by
+    decide
+  rw [hc00, hc10, hc11, hc12]
+  have hn1 : -(1 : ZMod (3 ^ 2)) = (8 : ZMod (3 ^ 2)) := by decide
+  have hn4 : -(4 : ZMod (3 ^ 2)) = (5 : ZMod (3 ^ 2)) := by decide
+  have hn7 : -(7 : ZMod (3 ^ 2)) = (2 : ZMod (3 ^ 2)) := by decide
+  change (((r₉ 1 + 1 * r₉ (-(1 : ZMod (3 ^ 2)))) + (r₉ 4 + 1 * r₉ (-(4 : ZMod (3 ^ 2)))) +
+          (r₉ 7 + 1 * r₉ (-(7 : ZMod (3 ^ 2))))) *
+        (r₃ 1 + (-1) * r₃ (-1)) -
+      (r₃ 1 + 1 * r₃ (-1)) *
+        ((r₉ 1 + (-1) * r₉ (-(1 : ZMod (3 ^ 2)))) + (r₉ 4 + (-1) * r₉ (-(4 : ZMod (3 ^ 2)))) +
+          (r₉ 7 + (-1) * r₉ (-(7 : ZMod (3 ^ 2)))))) ≠ 0
+  rw [hn1, hn4, hn7]
+  have hdet_alg :
+      (((r₉ 1 + 1 * r₉ 8) + (r₉ 4 + 1 * r₉ 5) + (r₉ 7 + 1 * r₉ 2)) * (r₃ 1 + (-1) * r₃ (-1)) -
+        (r₃ 1 + 1 * r₃ (-1)) * ((r₉ 1 + (-1) * r₉ 8) + (r₉ 4 + (-1) * r₉ 5) + (r₉ 7 + (-1) * r₉ 2))) =
+      (-2 : ℂ) * r₁ * (r₃ 1 - r₃ (-1)) := by
+    rw [show (r₉ 1 + 1 * r₉ 8) + (r₉ 4 + 1 * r₉ 5) + (r₉ 7 + 1 * r₉ 2) =
+          (r₉ 1 + r₉ 4 + r₉ 7) + (r₉ 2 + r₉ 5 + r₉ 8) by ring,
+      show (r₉ 1 + (-1) * r₉ 8) + (r₉ 4 + (-1) * r₉ 5) + (r₉ 7 + (-1) * r₉ 2) =
+          (r₉ 1 + r₉ 4 + r₉ 7) - (r₉ 2 + r₉ 5 + r₉ 8) by ring,
+      htr1, htr_neg1]
+    ring
+  rw [hdet_alg]
+  exact mul_ne_zero (mul_ne_zero (by norm_num) hr1_ne) hr3_diff_ne
 
 end ClassicalEllipticSupersingularStatements
 
