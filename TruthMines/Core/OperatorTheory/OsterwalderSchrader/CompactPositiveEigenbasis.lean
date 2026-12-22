@@ -23,15 +23,6 @@ namespace TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open Set InnerProductSpace
 open scoped InnerProductSpace
 
-private theorem eigenspace_eq_ker_clm {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    (T : E →L[ℂ] E) (μ : ℂ) :
-    Module.End.eigenspace (T : Module.End ℂ E) μ =
-      LinearMap.ker ((T - μ • ContinuousLinearMap.id ℂ E : E →L[ℂ] E) : E →ₗ[ℂ] E) := by
-  ext x
-  rw [Module.End.mem_eigenspace_iff, LinearMap.mem_ker]
-  change T x = μ • x ↔ T x - μ • x = 0
-  exact sub_eq_zero.symm
-
 /-- Every compact positive continuous linear operator `T` on a complex Hilbert space `E` admits
 an orthonormal `HilbertBasis ι ℂ E` of eigenvectors with real nonnegative eigenvalues `λ j ≥ 0`. -/
 theorem exists_hilbertBasis_eigenvectors_of_isCompact_isPositive.{u}
@@ -43,8 +34,10 @@ theorem exists_hilbertBasis_eigenvectors_of_isCompact_isPositive.{u}
   let eigSub (μ : ℂ) : Submodule ℂ E := Module.End.eigenspace (T : Module.End ℂ E) μ
   have hclosed : ∀ μ : ℂ, IsClosed (eigSub μ : Set E) := by
     intro μ
-    dsimp only [eigSub]
-    rw [eigenspace_eq_ker_clm T μ]
+    have hker : eigSub μ =
+        LinearMap.ker ((T - μ • ContinuousLinearMap.id ℂ E : E →L[ℂ] E) : E →ₗ[ℂ] E) := by
+      dsimp only [eigSub]; rw [Module.End.eigenspace_def]; rfl
+    rw [hker]
     exact (T - μ • ContinuousLinearMap.id ℂ E).isClosed_ker
   have hcomp_sub : ∀ μ : ℂ, CompleteSpace (eigSub μ) :=
     fun μ => (hclosed μ).completeSpace_coe

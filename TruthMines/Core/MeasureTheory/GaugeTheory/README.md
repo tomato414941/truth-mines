@@ -224,8 +224,8 @@ annihilation, entrywise fundamental orthogonality
 `∫ g_{ij} conj(g_{kl}) dμ = δ_{ik} δ_{jl} / N` (Creutz, *J. Math. Phys.* 19,
 1978, Eqs. (22)–(23), p. 2045), complex linear trace and entry vanishing for
 `N ≥ 2` via `ZMod.stdAddChar`, single-link trace pairing, sewing, and splitting
-derived by trace contraction from Eqs. (22)–(23), and unit `L²` norm of the
-fundamental character. Unlike [`CompactGraphFourier.lean`](CompactGraphFourier.lean),
+derived by trace contraction from Eqs. (22)–(23), and unit `L²` norm of right
+translates of the fundamental character. Unlike [`CompactGraphFourier.lean`](CompactGraphFourier.lean),
 which assumes `[Representation.IsIrreducible]` for general representations,
 this module establishes concrete `SU(N)` fundamental matrix orthogonality and
 traceless adjoint annihilation directly on `SUN N` without `RepresentationTheory`
@@ -239,8 +239,9 @@ with the compact positive operator eigenbasis theorem in
 to expand `Z_N(Fin.cons T S; β)` (`T ≥ 1`, `β ≥ 0`) as a convergent series
 `∑' j, (λ j) ^ T` of real nonnegative eigenvalues of
 `spatialPhysicalWilsonTransfer β` on `gaugeFixed` (Lüscher, Les Houches 1988,
-Eq. (2.13)). From this nonnegative spectral series it derives periodic
-axis-doubling submultiplicativity `Z_N(L[μ := 2 b]; β) ≤ Z_N(L[μ := b]; β)^2`
-and finite-volume pressure monotonicity under doubling any periodic axis
-(Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* 62, 1978, Section 2). No
-volume-uniform or continuum spectral-gap statement is claimed.
+Section 2.1, p. 459, Eq. (2.13)). From this nonnegative spectral series it
+derives periodic axis-doubling submultiplicativity
+`Z_N(L[μ := 2 b]; β) ≤ Z_N(L[μ := b]; β)^2` and finite-volume pressure
+monotonicity under doubling any periodic axis via `∑ c_j² ≤ (∑ c_j)²`
+(`Finset.sum_sq_le_sq_sum_of_nonneg`). No volume-uniform or continuum
+spectral-gap statement is claimed.

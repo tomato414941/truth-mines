@@ -10,9 +10,6 @@ public import TruthMines.YangMills4DSU3Griffiths.Model
 Exact `SU(3)` Haar integrals on `sunHaar 3`, specializing the shared `SU(N)` fundamental moments
 from `TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten` and adding the `SU(3)`-specific
 cubic determinant-transposition sign law:
-- Entrywise fundamental Haar covariance
-  `∫ g : SU3, g_{i j} * star(g_{k l}) dμ = (1 / 3) δ_{i k} δ_{j l}` (`integral_su3_entry_mul_conj`,
-  specializing `integral_sunHaar_entry_mul_conj_eq 3`);
 - Trace-sewing and trace-splitting identities
   `∫ Tr(A g) Tr(g⁻¹ B) dμ = (1 / 3) Tr(A B)` and `∫ Tr(A g B g⁻¹) dμ = (1 / 3) Tr(A) Tr(B)`
   (specializing `integral_sunHaar_trace_mul_trace_inv 3` and `integral_sunHaar_trace_conj 3`);
@@ -35,7 +32,7 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 open MeasureTheory Set Finset Matrix
 open scoped BigOperators Matrix
 
-/-! ## Section 1: Symmetry Elements in `SU(3)` and Entrywise Haar Covariance -/
+/-! ## Section 1: Symmetry Elements in `SU(3)` -/
 
 /-- Diagonal reflection in `SU(3)` fixing index `i₀` (`+1`) and negating the other two (`-1`). -/
 def diagSign3 (i₀ : Fin 3) : SU3 :=
@@ -57,20 +54,6 @@ def cycle3Mat : SU3 :=
       fin_cases a <;> fin_cases b <;>
         simp [Matrix.mul_apply, Fin.sum_univ_three]
     · simp [Matrix.det_fin_three]⟩
-
-private theorem continuous_su3_entry (i j : Fin 3) :
-    Continuous (fun g : SU3 => g.1 i j) := by
-  have hentry : Continuous (fun M : Matrix (Fin 3) (Fin 3) ℂ => M i j) := by
-    change Continuous (fun M : Fin 3 → Fin 3 → ℂ => M i j)
-    exact (continuous_apply j).comp (continuous_apply i)
-  exact hentry.comp continuous_subtype_val
-
-/-- Exact fundamental `SU(3)` Haar covariance, specializing `integral_sunHaar_entry_mul_conj_eq 3`:
-`∫_{SU(3)} g_{i j} * star(g_{k l}) dμ = (1 / 3) δ_{i k} δ_{j l}`. -/
-theorem integral_su3_entry_mul_conj (i j k l : Fin 3) :
-    (∫ g : SU3, g.1 i j * star (g.1 k l) ∂(sunHaar 3)) =
-      if i = k ∧ j = l then (1 / 3 : ℂ) else 0 := by
-  simpa using integral_sunHaar_entry_mul_conj_eq 3 i j k l
 
 /-! ## Section 2: Trace-Sewing, Trace-Splitting, and Determinant-Permutation Sign Integral -/
 
@@ -208,7 +191,8 @@ private theorem integral_su3_diag_sq_mul_eq_zero {i j : Fin 3} (hij : i ≠ j) :
 private theorem integral_su3_trace_cubed :
     (∫ g : SU3, g.1.trace ^ 3 ∂(sunHaar 3)) = 1 := by
   set J : ℂ := ∫ g : SU3, g.1 0 0 * g.1 1 1 * g.1 2 2 ∂(sunHaar 3)
-  have hc3 := continuous_su3_entry
+  have hc3 : ∀ i j : Fin 3, Continuous (fun g : SU3 => g.1 i j) :=
+    fun i j => continuous_sun_matrix_entry i j
   have hJ_cyc1 : (∫ g : SU3, g.1 0 2 * g.1 1 0 * g.1 2 1 ∂(sunHaar 3)) = J := by
     have hs := integral_mul_right_eq_self (μ := (sunHaar 3))
       (fun g : SU3 => g.1 0 0 * g.1 1 1 * g.1 2 2) cycle3Mat

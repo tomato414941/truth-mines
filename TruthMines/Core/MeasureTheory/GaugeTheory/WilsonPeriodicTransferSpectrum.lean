@@ -9,11 +9,9 @@ public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.CompactPositive
 
 Classical hypercubic axis-permutation symmetry, nonnegative physical transfer eigenvalue trace
 expansion, and periodic doubling submultiplicativity for 4D `SU(N)` Wilson lattice gauge theory on
-finite periodic tori (Wilson, *Phys. Rev. D* **10** (1974), 2445–2459, Section II;
-Osterwalder–Seiler, *Ann. Physics* **110** (1978), 440–471, Section II;
-Fröhlich–Israel–Lieb–Simon, *Commun. Math. Phys.* **62** (1978), 1–34, Section 2;
-Lüscher, *Selected Topics in Lattice Field Theory*, Les Houches Session XLIX (1988), Section 2.2,
-Eq. (2.13)):
+finite periodic tori (Osterwalder–Seiler, *Ann. Physics* **110** (1978), 440–471, Section II;
+Lüscher, *Selected Topics in Lattice Field Theory*, Les Houches Session XLIX (1988), Section 2.1,
+p. 459, Eq. (2.13)):
 
 1. **4D Hypercubic Axis-Permutation Invariance (`partitionFunction_comp_perm`)**:
    - `partitionFunction N (L ∘ σ) β = partitionFunction N L β` for every `σ : Equiv.Perm (Fin 4)`
@@ -26,6 +24,8 @@ Eq. (2.13)):
      and identifies `partitionFunction N (Fin.cons T S) β = ∑' j, (λ j) ^ T` (`λ j ≥ 0`) for every
      temporal extent `T ≥ 1`.
 3. **Periodic Axis-Doubling Submultiplicativity and Pressure Monotonicity**:
+   - Derived directly from the nonnegative transfer-eigenvalue series via `∑ c_j² ≤ (∑ c_j)²`
+     (`Finset.sum_sq_le_sq_sum_of_nonneg`):
    - `partitionFunction_update_two_mul_le_sq`:
      `partitionFunction N (Function.update L μ (2 * b)) β ≤ (partitionFunction N (Function.update L μ b) β) ^ 2`
      for every spacetime direction `μ : Fin 4`, extent `b ≥ 1`, and coupling `β ≥ 0`;
@@ -163,7 +163,7 @@ private theorem clm_pow_eigenvector {E : Type*} [NormedAddCommGroup E] [InnerPro
         map_smul, hv, smul_smul, pow_succ, ← Complex.ofReal_mul]
 
 /-- Exact nonnegative spectral trace series for the periodic 4D `SU(N)` Wilson partition function
-(Lüscher, Les Houches Session XLIX (1988), Section 2.2, Eq. (2.13)):
+(Lüscher, Les Houches Session XLIX (1988), Section 2.1, p. 459, Eq. (2.13)):
 for every `N : ℕ`, spatial torus `S : Fin 3 → ℕ` (`S j ≥ 1`), and `β ≥ 0`, there exists an
 orthonormal `HilbertBasis` `e` of `gaugeFixed (S := S) (N := N)` with real nonnegative eigenvalues
 `λ j ≥ 0` of `spatialPhysicalWilsonTransfer β` such that
@@ -247,17 +247,8 @@ theorem partitionFunction_update_two_mul_le_sq
     funext j; dsimp only [c]; rw [← pow_mul, mul_comm]
   have h2_c : HasSum (fun j => (c j) ^ 2)
       (partitionFunction N (Function.update L μ (2 * b)) β) := hfn2 ▸ h2
-  have hfin : ∀ F : Finset ι, (∑ j ∈ F, (c j) ^ 2) ≤ (∑ j ∈ F, c j) ^ 2 := by
-    classical
-    intro F
-    induction F using Finset.induction_on with
-    | empty => simp
-    | @insert a s ha ih =>
-        rw [Finset.sum_insert ha, Finset.sum_insert ha]
-        have hs_nn : 0 ≤ ∑ j ∈ s, c j := Finset.sum_nonneg fun j _ => hc_nn j
-        have hcross : 0 ≤ 2 * c a * (∑ j ∈ s, c j) :=
-          mul_nonneg (mul_nonneg (by norm_num) (hc_nn a)) hs_nn
-        nlinarith
+  have hfin : ∀ F : Finset ι, (∑ j ∈ F, (c j) ^ 2) ≤ (∑ j ∈ F, c j) ^ 2 :=
+    fun F => Finset.sum_sq_le_sq_sum_of_nonneg fun j _ => hc_nn j
   exact le_of_tendsto_of_tendsto h2_c (h1.pow 2) (Eventually.of_forall hfin)
 
 /-- Specific-volume periodic torus pressure `(∏ μ, L μ)⁻¹ log Z_N(L; β)`. -/

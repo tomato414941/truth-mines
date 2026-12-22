@@ -34,7 +34,8 @@ arbitrary `N` (Schur 1905; Weyl, *The Classical Groups* (1939); Creutz, *J. Math
    - Second-moment trace pairing, sewing, and splitting identities derived by trace contraction
      (`integral_sunHaar_trace_mul_conj_trace_eq`, `integral_sunHaar_trace_mul_trace_inv`,
      `integral_sunHaar_trace_conj`), `integral_sunHaar_normSq_trace_mul_eq`, `sum_normSq_sun_eq`,
-     and fundamental character normalization `integral_sunHaar_normSq_trace_mul_sun_eq_one`.
+     and unit `L²` norm `integral_sunHaar_normSq_trace_mul_sun_eq_one` of right translates of the
+     fundamental character.
 -/
 
 @[expose] public section
@@ -285,7 +286,8 @@ def sunAdjoint {N : ℕ} (g : SUN N) (X : Matrix (Fin N) (Fin N) ℂ) :
     Matrix (Fin N) (Fin N) ℂ :=
   g.1 * X * (g⁻¹).1
 
-private theorem continuous_sun_matrix_entry {N : ℕ} (a b : Fin N) :
+/-- Continuity of the `(a, b)` matrix entry `g ↦ g.1 a b` on `SUN N`. -/
+theorem continuous_sun_matrix_entry {N : ℕ} (a b : Fin N) :
     Continuous (fun g : SUN N => g.1 a b) := by
   have hm : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M a b) := by
     change Continuous (fun M : Fin N → Fin N → ℂ => M a b)
@@ -830,8 +832,8 @@ theorem sum_normSq_sun_eq (N : ℕ) (M : SUN N) :
   simp_rw [Complex.normSq_eq_norm_sq]
   simpa [Fintype.card_fin] using hhs
 
-/-- Unit `L²(sunHaar N)` norm of the fundamental character `g ↦ Tr(g M)` for any `M : SUN N`
-(`N ≥ 1`): `∫ g : SUN N, Complex.normSq ((g * M).1.trace) ∂(sunHaar N) = 1`. -/
+/-- Unit `L²(sunHaar N)` norm of the right translate `g ↦ Tr(g M)` of the fundamental character
+for any `M : SUN N` (`N ≥ 1`): `∫ g : SUN N, Complex.normSq ((g * M).1.trace) ∂(sunHaar N) = 1`. -/
 theorem integral_sunHaar_normSq_trace_mul_sun_eq_one
     (N : ℕ) [NeZero N] (M : SUN N) :
     (∫ g : SUN N, Complex.normSq ((g * M).1.trace) ∂(sunHaar N)) = 1 := by

@@ -111,10 +111,11 @@ Every declaration in this package lies in the transitive dependency closure of
   specialized to `sunHaar 3`; provides $\mathbb{Z}_3$ center phases, 4D periodic torus $(\mathbb{Z}/M\mathbb{Z})^4$, Wilson
   action `wilsonAction3`, Gibbs expectation `wilsonExpectation3`, fluctuation–dissipation identity
   `hasDerivAt_wilsonExpectation3`, and simple closed loops `IsSimpleClosedLoop`.
-- [`HaarSU3.lean`](HaarSU3.lean) — Specializes the shared fundamental $SU(N)$ Haar identities
-  $\int U_{ij}\overline{U_{kl}} = \frac{1}{3}\delta_{ik}\delta_{jl}$,
-  $\int \operatorname{Tr}(Ag)\operatorname{Tr}(g^{-1}B) = \frac{1}{3}\operatorname{Tr}(AB)$, and
-  $\int \operatorname{Tr}(AgBg^{-1}) = \frac{1}{3}\operatorname{Tr}(A)\operatorname{Tr}(B)$ from
+- [`HaarSU3.lean`](HaarSU3.lean) — Specializes the shared fundamental $SU(N)$ Haar trace-sewing
+  and trace-splitting identities
+  $\int \operatorname{Tr}(Ag)\operatorname{Tr}(g^{-1}B) = \frac{1}{3}\operatorname{Tr}(AB)$ and
+  $\int \operatorname{Tr}(AgBg^{-1}) = \frac{1}{3}\operatorname{Tr}(A)\operatorname{Tr}(B)$
+  (and matrix-entry continuity) from
   [`SUNSchurWeingarten.lean`](../Core/MeasureTheory/GaugeTheory/SUNSchurWeingarten.lean) and
   proves the cubic $SU(3)$ identity $\int \operatorname{Tr}(g)\operatorname{Tr}(g^2) = -1$ (via
   diagonal $SU(3)$ reflections and 3-cycle permutations), together with $\mathbb{Z}_3$ center

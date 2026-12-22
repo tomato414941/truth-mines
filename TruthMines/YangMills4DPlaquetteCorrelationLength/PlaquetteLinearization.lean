@@ -3,7 +3,6 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Convex.Deriv
-public import Mathlib.Analysis.Matrix.Spectrum
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.FreeMaxwellPlaquetteCovariance
@@ -372,7 +371,7 @@ private theorem unitaryExp_trace_taylor_nonneg {N : ℕ}
             (TruthMines.Core.hsNormSq F / 2) * s ^ 2 := by ring
     rwa [hrew0] at h0_fine
 
-/-! ## Section 3: Single-Link and Four-Link Plaquette Product Linearization -/
+/-! ## Section 2: Single-Link and Four-Link Plaquette Product Linearization -/
 
 /-- **First-Order Unitary Exponential Chord Bound**:
 `hsNormSq (unitaryExp F s - 1) ≤ s² * hsNormSq F` for all Hermitian `F` and `s ∈ ℝ`. -/
