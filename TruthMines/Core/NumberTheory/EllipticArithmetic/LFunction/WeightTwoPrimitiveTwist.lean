@@ -63,6 +63,7 @@ theorem gauss_product_primitive {n : ℕ} [NeZero n]
   simpa only [smul_eq_mul,mul_comm] using
     hcoef.symm.trans (congrFun (ZMod.dft_dft (χ : ZMod n → ℂ)) 1)
 
+/-- The unit -1/(N*a) that labels the opposite cusp after Fricke. -/
 def oppositeResidueUnit {N q : ℕ} [NeZero q] (hcop : Nat.Coprime q N)
     (a : (ZMod q)ˣ) : (ZMod q)ˣ :=
   (-1) * (a * ZMod.unitOfCoprime N hcop.symm)⁻¹
@@ -304,10 +305,12 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.WeightTwoAdditiveTwist
 
 namespace FrickeCompanion
 
+/-- The rational Fricke representative with entries (0,-1;N,0). -/
 def rationalFricke (N : ℕ) [NeZero N] : GL (Fin 2) ℚ :=
   mkOfDetNeZero !![0,-1; (N : ℚ),0] (by
     simpa [Matrix.det_fin_two_of] using (Nat.cast_ne_zero.mpr (NeZero.ne N) : (N : ℚ) ≠ 0))
 
+/-- The real image of the rational Fricke representative, before rescaling to determinant one. -/
 def rawFricke (N : ℕ) [NeZero N] : GL (Fin 2) ℝ :=
   (rationalFricke N).map (Rat.castHom ℝ)
 
@@ -448,16 +451,6 @@ namespace AnalyticCompletion
 
 def atResidue {q : ℕ} (x : ZMod q) : ℚ := (x.val : ℚ) / q
 
-theorem inverse_isPrimitive {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q)
-    (hχ : χ.IsPrimitive) : (χ⁻¹).IsPrimitive := by
-  obtain ⟨hd,ψ,hrel⟩ := (χ⁻¹).factorsThrough_conductor
-  have hf : χ.FactorsThrough (χ⁻¹).conductor := by
-    refine ⟨hd,ψ⁻¹,?_⟩
-    simpa only [inv_inv,map_inv] using congrArg Inv.inv hrel
-  have hd' := χ.conductor_dvd_of_mem_conductorSet hf
-  change χ.conductor = q at hχ
-  exact Nat.dvd_antisymm (χ⁻¹).conductor_dvd_level ((dvd_of_eq hχ.symm).trans hd')
-
 private theorem qParam_atResidue {q : ℕ} [NeZero q] (x : ZMod q) :
     qParam 1 (atResidue x : ℂ) = ZMod.stdAddChar x := by
   have h : ZMod.stdAddChar x = Complex.exp (2 * (Real.pi : ℂ) * Complex.I * x.val / q) := by
@@ -479,6 +472,7 @@ variable {N q : ℕ} [NeZero N] [NeZero q]
 /-- The level-Gamma0 Fourier coefficients at infinity, whose width is one. -/
 def weightTwoCoeffs (f : CuspForm (Gamma0 N) 2) (n : ℕ) : ℂ := (qExpansion 1 f).coeff n
 
+/-- The character-weighted sum of completed rational additive twists. -/
 def weightedCompletion (f : CuspForm (Gamma0 N) 2) (ψ : DirichletCharacter ℂ q) (s : ℂ) : ℂ :=
   ∑ x : ZMod q, ψ x * ModularForm.Λ (by norm_num : (0 : ℤ) < 2) (additiveTranslate f (atResidue x)) s
 
@@ -634,6 +628,7 @@ private theorem trivial_nebentypus {N : ℕ} [NeZero N] (f : CuspForm (Gamma0 N)
 
 variable {N q : ℕ} [NeZero N] [NeZero q]
 
+/-- The character-weighted sum of rational translates on the upper half-plane. -/
 def weightedForm (f : CuspForm (Gamma0 N) 2) (ψ : DirichletCharacter ℂ q) : ℍ → ℂ :=
   fun z ↦ ∑ x : ZMod q, ψ x * additiveTranslate f (atResidue x) z
 
@@ -647,6 +642,8 @@ private theorem weightedForm_eq_sum (f : CuspForm (Gamma0 N) 2) (ψ : DirichletC
   simpa only [atResidue,Rat.cast_div,Rat.cast_natCast] using
     congrArg (ψ x * ·) (additiveTranslate_apply f (atResidue x) z)
 
+/-- The weighted additive reflection for any character of modulus coprime
+to the level. This step does not divide by a Gauss sum or use primitivity. -/
 theorem weightedCompletion_reflection (f : CuspForm (Gamma0 N) 2)
     (hcop : Nat.Coprime q N) (ψ : DirichletCharacter ℂ q) (s : ℂ) :
     weightedCompletion f ψ⁻¹ s =
@@ -685,7 +682,7 @@ theorem normalizedCompletion_eq_dirichletCompletion (f : CuspForm (Gamma0 N) 2)
     (ψ : DirichletCharacter ℂ q) (hψ : ψ.IsPrimitive) {s : ℂ} (hs : 2 < s.re) :
     normalizedCompletion f ψ s = dirichletCompletion (twist ψ (weightTwoCoeffs f)) s := by
   unfold normalizedCompletion
-  rw [weightedCompletion_eq_dirichletCompletion f ψ⁻¹ (inverse_isPrimitive ψ hψ) hs,inv_inv]
+  rw [weightedCompletion_eq_dirichletCompletion f ψ⁻¹ (ψ.conductor_inv.trans hψ) hs,inv_inv]
   exact mul_div_cancel_left₀ _ (primitive_gauss_nonzero ψ hψ).2
 
 theorem differentiable_normalizedCompletion (f : CuspForm (Gamma0 N) 2) (ψ : DirichletCharacter ℂ q) :
@@ -752,7 +749,7 @@ theorem pairedTwists_weightTwo_cuspForm (N : ℕ) [NeZero N] (f : CuspForm (Gamm
     boundedVerticalStrips_normalizedCompletion f ψ, boundedVerticalStrips_normalizedCompletion _ _,
     ⟨2,fun s hs ↦ ⟨normalizedCompletion_eq_dirichletCompletion f ψ hψ hs,?_⟩⟩,?_⟩
   · simpa only [inv_inv] using
-      normalizedCompletion_eq_dirichletCompletion (frickeMate f) ψ⁻¹ (inverse_isPrimitive ψ hψ) hs
+      normalizedCompletion_eq_dirichletCompletion (frickeMate f) ψ⁻¹ (ψ.conductor_inv.trans hψ) hs
   · intro s
     change normalizedCompletion f ψ s =
       twistRoot 2 (1 : DirichletCharacter ℂ N) ψ * ((N*q^2 : ℕ) : ℂ)^((2 : ℂ)/2-s) *
