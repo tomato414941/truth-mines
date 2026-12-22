@@ -138,7 +138,8 @@ theorem input_controls_anchor (hT : 0 < T) (G : Circuit T n) (ψ : Basis T n →
     _ = ∑ j : Fin n, ∑ y : Data n, if y j = 1 then ‖ψ (x, y)‖ ^ 2 else 0 := sum_comm
     _ ≤ _ := sum_le_sum fun j _ => hnode j
 
-private theorem step_norm_eq (G : Circuit T n) (ψ : Basis T n → ℂ) (k : Fin T) :
+/-- The guarded propagation cost contains the actual legal gauge increment. -/
+theorem step_norm_eq (G : Circuit T n) (ψ : Basis T n → ℂ) (k : Fin T) :
     vectorNormSq (gauge G ψ k.succ - gauge G ψ k.castSucc) =
       vectorNormSq (dataSlice (propagationDifference G k *ᵥ ψ) (unary k.castSucc)) := by
   classical

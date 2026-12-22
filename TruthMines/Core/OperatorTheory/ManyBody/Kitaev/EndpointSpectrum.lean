@@ -52,7 +52,7 @@ private theorem history_illegal (G : Circuit T n) (x : Clock T) (hx : ¬ IsLegal
   classical
   have h (t : Fin (T + 1)) : x ≠ unary t := fun ht => hx ⟨t, ht⟩
   funext j
-  simp [history, dataSlice, h]
+  simp [history, historyOf, dataSlice, h]
 
 private theorem overlap_inputZero (φ : Data n → ℂ) : overlap (inputZero n) φ = φ (zeroWord n) := by
   classical
@@ -179,7 +179,7 @@ theorem endpoint_annihilates_history (hT : 0 < T) (G : Circuit T n) :
   · change inputPenalty hT j *ᵥ history G = 0
     funext p
     rcases p with ⟨x, y⟩
-    rw [inputPenalty, Matrix.mulVec_diagonal]
+    rw [inputPenalty, endpointBitPenalty, Matrix.mulVec_diagonal]
     by_cases h : x ⟨0, hT⟩ = 0 ∧ y j = 1
     · by_cases hx : IsLegal x
       · rcases hx with ⟨t, rfl⟩
