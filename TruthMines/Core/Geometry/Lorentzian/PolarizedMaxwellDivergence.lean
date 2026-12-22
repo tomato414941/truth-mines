@@ -84,4 +84,52 @@ theorem sourceLaw (e : ι → ℝ) (F G : ι → ι → ℝ) (H K : ι → ι �
   unfold polarizationDivergence
   rw [sourceTerm_eq,sourceTerm_eq]
   linarith only [twice_flux_eq e F K f k dk b,twice_flux_eq e G H g h dh b]
+/-- First derivative of the polarized stress, with signed orthonormal Gram
+matrix frozen at the point (not on a whole neighbourhood). -/
+def stressRate [DecidableEq ι] (e : ι → ℝ) (F G : ι → ι → ℝ) (H K : ι → ι → ι → ℝ)
+    (t a b : ι) : ℝ :=
+  (∑ i, e i * (H t a i * G b i + F a i * K t b i + K t a i * F b i + G a i * H t b i)) -
+    (if a = b then e a else 0) / 2 *
+      ∑ r, ∑ s, e r * e s * (H t r s * G r s + F r s * K t r s)
+
+theorem contract_stressRate [DecidableEq ι] (e : ι → ℝ) (esq : ∀ i, e i * e i = 1)
+    (F G : ι → ι → ℝ) (H K : ι → ι → ι → ℝ) (b : ι) :
+    (∑ a, e a * stressRate e F G H K a a b) = polarizationDivergence e F G H K b := by
+  let P (a i : ι) := e i * (H a a i * G b i + F a i * K a b i + K a a i * F b i + G a i * H a b i)
+  let T (t : ι) := ∑ r, ∑ s, e r * e s * (H t r s * G r s + F r s * K t r s)
+  have col : (∑ a, e a * ((if a=b then e a else 0) / 2 * T a)) = T b / 2 := by
+    rw [Finset.sum_eq_single b]
+    · rw [ite_eq_left rfl]
+      calc
+        e b * (e b / 2 * T b) = (e b * e b) * (T b / 2) := by ring
+        _ = T b / 2 := by rw [esq,one_mul]
+    · intro i _ hi
+      rw [ite_eq_right hi]; ring
+    · simp
+  have first : (∑ a, e a * ∑ i, P a i) =
+      sourceTerm e G H b + flux e F K b + sourceTerm e F K b + flux e G H b := by
+    unfold sourceTerm flux
+    simp_rw [Finset.mul_sum]
+    repeat rw [←Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    repeat rw [←Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro j _
+    dsimp [P]
+    ring
+  have last : T b = metricTerm e F K b + metricTerm e G H b := by
+    unfold T metricTerm
+    rw [←Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [←Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl
+    intro j _
+    ring
+  change (∑ a, e a * ((∑ i, P a i) - (if a=b then e a else 0)/2 * T a)) = _
+  simp_rw [mul_sub,Finset.sum_sub_distrib]
+  rw [first,col,last]
+  rfl
+
 end TruthMines.Core.Geometry.Lorentzian.PolarizedMaxwell

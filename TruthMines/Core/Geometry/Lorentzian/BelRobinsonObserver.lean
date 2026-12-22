@@ -222,7 +222,7 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
 variable {ι : Type*} [Fintype ι]
 variable (b : Module.Basis ι ℝ V) (raise : Module.Dual ℝ V →ₗ[ℝ] V) (W : CovariantFour V)
 
-private theorem slot0 (b₁ b₁' c c' d d' : V) :
+theorem slot0 (b₁ b₁' c c' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval u b₁ c d * W.eval v b₁' c' d') =
       ∑ j, W.eval (b j) b₁ c d * W.eval (raise (b.coord j)) b₁' c' d' := by
   let L := W.toLinearMap ![0, b₁, c, d] 0
@@ -239,7 +239,7 @@ private theorem slot0 (b₁ b₁' c c' d d' : V) :
     fin_cases i <;> simp
   simpa only [hL, hR] using trace_contraction_product b raise L R
 
-private theorem slot1 (a a' c c' d d' : V) :
+theorem slot1 (a a' c c' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval a u c d * W.eval a' v c' d') =
       ∑ j, W.eval a (b j) c d * W.eval a' (raise (b.coord j)) c' d' := by
   let L := W.toLinearMap ![a, 0, c, d] 1
@@ -256,7 +256,7 @@ private theorem slot1 (a a' c c' d d' : V) :
     fin_cases i <;> simp
   simpa only [hL, hR] using trace_contraction_product b raise L R
 
-private theorem slot2 (a a' b₁ b₁' d d' : V) :
+theorem slot2 (a a' b₁ b₁' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval a b₁ u d * W.eval a' b₁' v d') =
       ∑ j, W.eval a b₁ (b j) d * W.eval a' b₁' (raise (b.coord j)) d' := by
   let L := W.toLinearMap ![a, b₁, 0, d] 2
@@ -273,7 +273,7 @@ private theorem slot2 (a a' b₁ b₁' d d' : V) :
     fin_cases i <;> simp
   simpa only [hL, hR] using trace_contraction_product b raise L R
 
-private theorem slot3 (a a' b₁ b₁' c c' : V) :
+theorem slot3 (a a' b₁ b₁' c c' : V) :
     traceContraction raise (fun u v ↦ W.eval a b₁ c u * W.eval a' b₁' c' v) =
       ∑ j, W.eval a b₁ c (b j) * W.eval a' b₁' c' (raise (b.coord j)) := by
   let L := W.toLinearMap ![a, b₁, c, 0] 3
@@ -290,7 +290,7 @@ private theorem slot3 (a a' b₁ b₁' c c' : V) :
     fin_cases i <;> simp
   simpa only [hL, hR] using trace_contraction_product b raise L R
 
-private theorem square_in_basis :
+theorem square_in_basis :
     W.contractedSquare raise =
       ∑ l, ∑ k, ∑ j, ∑ i,
         W.eval (b i) (b j) (b k) (b l) *
