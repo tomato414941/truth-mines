@@ -1,6 +1,7 @@
 module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.LocalMinimalPolynomials
 import Mathlib.SetTheory.Cardinal.NatCard
+import Mathlib.FieldTheory.Perfect
 import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
 
 /-!
@@ -122,25 +123,12 @@ private theorem card_normalizedSingularPoint_add_tangentRoots [Finite F] (a b : 
     Nat.card {t : F // tangentValue a b t ≠ 0} = Nat.card F at hsplit
   omega
 
-private theorem square_surj_of_two_eq_zero [Finite F] (h2 : (2 : F) = 0) :
-    Function.Surjective (fun x : F ↦ x ^ 2) := by
-  apply Finite.surjective_of_injective
-  intro x y h
-  apply sub_eq_zero.mp
-  by_contra hne
-  apply pow_ne_zero 2 hne
-  change x ^ 2 = y ^ 2 at h
-  linear_combination h + (y ^ 2 - x * y) * h2
-
-private theorem cube_surj_of_three_eq_zero [Finite F] (h3 : (3 : F) = 0) :
-    Function.Surjective (fun x : F ↦ x ^ 3) := by
-  apply Finite.surjective_of_injective
-  intro x y h
-  apply sub_eq_zero.mp
-  by_contra hne
-  apply pow_ne_zero 3 hne
-  change x ^ 3 = y ^ 3 at h
-  linear_combination h - x * y * (x - y) * h3
+private theorem prime_power_surj_of_natCast_eq_zero [Finite F] {p : ℕ}
+    (hp : p.Prime) (hzero : (p : F) = 0) :
+    Function.Surjective (fun x : F ↦ x ^ p) := by
+  have : CharP F p := (CharP.charP_iff_prime_eq_zero (R := F) hp).mpr hzero
+  have : Fact p.Prime := ⟨hp⟩
+  exact surjective_frobenius F p
 
 private theorem tangent_roots_eq_pair {a b t : F} (ht : tangentValue a b t = 0) :
     ({x : F | tangentValue a b x = 0} : Set F) = {t, -a - t} := by
@@ -162,7 +150,7 @@ private theorem tangent_exists_double_of_discr_eq_zero [Finite F] {a b : F}
   by_cases h2 : (2 : F) = 0
   · have ha2 : a ^ 2 = 0 := by linear_combination hd - 2 * b * h2
     have ha : a = 0 := by by_contra h; exact pow_ne_zero 2 h ha2
-    obtain ⟨t, ht⟩ := square_surj_of_two_eq_zero h2 b
+    obtain ⟨t, ht⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_two h2 b
     refine ⟨t, ?_, ?_⟩
     · change t ^ 2 = b at ht
       simp [tangentValue, ha, ht]
@@ -223,8 +211,8 @@ private theorem exists_affine_singular_of_discr_eq_zero [Finite F]
     by_cases ha : V.a₁ = 0
     · have ha3pow : V.a₃ ^ 4 = 0 := by simpa [V.Δ_of_char_two, ha] using hΔ
       have ha₃ : V.a₃ = 0 := by by_contra hn; exact pow_ne_zero 4 hn ha3pow
-      obtain ⟨x, hx⟩ := square_surj_of_two_eq_zero htwo V.a₄
-      obtain ⟨y, hy⟩ := square_surj_of_two_eq_zero htwo
+      obtain ⟨x, hx⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_two htwo V.a₄
+      obtain ⟨y, hy⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_two htwo
         (x ^ 3 + V.a₂ * x ^ 2 + V.a₄ * x + V.a₆)
       change x ^ 2 = V.a₄ at hx
       change y ^ 2 = x ^ 3 + V.a₂ * x ^ 2 + V.a₄ * x + V.a₆ at hy
@@ -280,7 +268,7 @@ private theorem exists_affine_singular_of_discr_eq_zero [Finite F]
       by_cases hA : A = 0
       · have hB3 : B ^ 3 = 0 := by simpa [hA] using hd
         have hB : B = 0 := by by_contra hn; exact pow_ne_zero 3 hn hB3
-        obtain ⟨r, hr⟩ := cube_surj_of_three_eq_zero hthree (-C)
+        obtain ⟨r, hr⟩ := prime_power_surj_of_natCast_eq_zero Nat.prime_three hthree (-C)
         change r ^ 3 = -C at hr
         exact sendBack T r 0 (singularPoint_of_charNeTwoNF W r
           (by change r ^ 3 + A * r ^ 2 + B * r + C = 0; simp [hA,hB,hr])
@@ -335,28 +323,16 @@ private theorem exists_affine_singular_of_discr_eq_zero [Finite F]
 
 open Polynomial
 
-private def nodeConstant {S : Type*} [CommRing S] (V : WeierstrassCurve S) : S :=
-  54 * V.b₆ - 3 * V.b₂ * V.b₄ + V.a₂ * V.c₄
-
-private def actualNodePolynomial {S : Type*} [CommRing S] (V : WeierstrassCurve S) : S[X] :=
-  C V.c₄ * X ^ 2 + C (V.a₁ * V.c₄) * X - C (nodeConstant V)
-
-private theorem actualNodePolynomial_map {S T : Type*} [CommRing S] [CommRing T]
-    (f : S →+* T) (V : WeierstrassCurve S) :
-    Polynomial.map f (actualNodePolynomial V) = actualNodePolynomial (V.map f) := by
-  simp [actualNodePolynomial, nodeConstant, map_c₄, map_a₁, map_a₂, map_b₂, map_b₄,
-    map_b₆, map_ofNat]
-
-private theorem nodeConstant_shift (V : WeierstrassCurve F) (x y : F) :
-    nodeConstant (singularShift x y • V) = nodeConstant V := by
-  simp only [nodeConstant, singularShift, variableChange_c₄, variableChange_a₂, variableChange_b₂,
+private theorem localNodeConstant_shift (V : WeierstrassCurve F) (x y : F) :
+    localNodeConstant (singularShift x y • V) = localNodeConstant V := by
+  simp only [localNodeConstant, singularShift, variableChange_c₄, variableChange_a₂, variableChange_b₂,
     variableChange_b₄, variableChange_b₆, inv_one, Units.val_one, one_pow, one_mul]
   unfold WeierstrassCurve.c₄
   ring
 
 private theorem nodePolynomial_shift (V : WeierstrassCurve F) (x y : F) :
-    actualNodePolynomial (singularShift x y • V) = actualNodePolynomial V := by
-  rw [actualNodePolynomial, nodeConstant_shift, actualNodePolynomial]
+    localNodePolynomial (singularShift x y • V) = localNodePolynomial V := by
+  rw [localNodePolynomial, localNodeConstant_shift, localNodePolynomial]
   simp [singularShift, variableChange_c₄, variableChange_a₁]
 
 private theorem isOrigin_of_singular {V : WeierstrassCurve F} {x y : F}
@@ -379,13 +355,13 @@ private theorem origin_c₄ (a b : F) : (singularOriginCurve a b).c₄ = (a ^ 2 
   simp [singularOriginCurve, WeierstrassCurve.c₄, b₂, b₄]
 
 private theorem nodePolynomial_splits_origin {a b : F} (hc : (singularOriginCurve a b).c₄ ≠ 0) :
-    (actualNodePolynomial (singularOriginCurve a b)).Splits ↔ ∃ t, tangentValue a b t = 0 := by
+    (localNodePolynomial (singularOriginCurve a b)).Splits ↔ ∃ t, tangentValue a b t = 0 := by
   change (C (singularOriginCurve a b).c₄ * X ^ 2 +
       C ((singularOriginCurve a b).a₁ * (singularOriginCurve a b).c₄) * X -
-      C (nodeConstant (singularOriginCurve a b))).Splits ↔ _
+      C (localNodeConstant (singularOriginCurve a b))).Splits ↔ _
   rw [quadratic_splits_iff_exists_root hc]
-  have hconst : nodeConstant (singularOriginCurve a b) = b * (singularOriginCurve a b).c₄ := by
-    simp [nodeConstant, singularOriginCurve, b₄, b₆]
+  have hconst : localNodeConstant (singularOriginCurve a b) = b * (singularOriginCurve a b).c₄ := by
+    simp [localNodeConstant, singularOriginCurve, b₄, b₆]
   rw [hconst]
   constructor
   · rintro ⟨t, ht⟩
@@ -407,7 +383,7 @@ private theorem card_smooth_singularWeierstrass [Finite F]
     (V : WeierstrassCurve F) (hΔ : V.Δ = 0) :
     (Nat.card V.toAffine.Point : ℤ) =
       if V.c₄ = 0 then (Nat.card F : ℤ)
-      else if (actualNodePolynomial V).Splits then Nat.card F - 1 else Nat.card F + 1 := by
+      else if (localNodePolynomial V).Splits then Nat.card F - 1 else Nat.card F + 1 := by
   obtain ⟨x, y, hE, hNS⟩ := exists_affine_singular_of_discr_eq_zero V hΔ
   let T := singularShift x y
   let a := (T • V).a₁
@@ -416,7 +392,7 @@ private theorem card_smooth_singularWeierstrass [Finite F]
   have hc4 : (singularOriginCurve a b).c₄ = V.c₄ := by
     rw [← hT]
     simp [T, singularShift, variableChange_c₄]
-  have hN : actualNodePolynomial (singularOriginCurve a b) = actualNodePolynomial V := by
+  have hN : localNodePolynomial (singularOriginCurve a b) = localNodePolynomial V := by
     rw [← hT, nodePolynomial_shift]
   have hcard : Nat.card (singularOriginCurve a b).toAffine.Point = Nat.card V.toAffine.Point := by
     rw [← hT]
@@ -475,17 +451,6 @@ private theorem red_mult_iff {W : WeierstrassCurve K} [W.IsMinimal R]
   exact ⟨fun h ↦ hc4.mp h.multiplicativeReduction, fun h ↦
     ⟨hbad, hc4.mpr h⟩⟩
 
-omit [Finite (ResidueField R)] in
-private theorem red_split_iff {W : WeierstrassCurve K} [W.IsMinimal R]
-    (hm : W.HasMultiplicativeReduction R) :
-    W.HasSplitMultiplicativeReduction R ↔ (actualNodePolynomial (W.reduction R)).Splits := by
-  have hp : actualNodePolynomial (W.reduction R) =
-      (actualNodePolynomial (W.integralModel R)).map (algebraMap R (ResidueField R)) :=
-    (actualNodePolynomial_map _ _).symm
-  rw [hp]
-  have : W.HasMultiplicativeReduction R := hm
-  exact ⟨fun h ↦ h.splitMultiplicativeReduction, fun h ↦ ⟨h⟩⟩
-
 /-- Nonsingular-reduction mass factor: the actual local Euler polynomial at the inverse residue
 cardinality counts the actual smooth reduction points divided by that cardinality. This is
 the geometric factor in the normalized local Tamagawa measure, not the component-group index. -/
@@ -521,7 +486,7 @@ theorem localEulerPolynomial_inverse_card_eq_smooth_mass_of_isMinimal
     have hm := red_mult_iff R hd
     have hcount := card_smooth_singularWeierstrass V hd
     by_cases hmul : W.HasMultiplicativeReduction R
-    · have hs := red_split_iff R hmul
+    · have hs := hasSplitMultiplicativeReduction_iff_nodePolynomial_splits R hmul
       rw [ite_eq_right (hm.mp hmul), ← hs] at hcount
       by_cases hsplit : W.HasSplitMultiplicativeReduction R
       · rw [ite_eq_left hsplit] at hcount ⊢
@@ -549,7 +514,7 @@ theorem localEulerPolynomial_inverse_card_eq_smooth_mass_of_isMinimal
         exact_mod_cast hcount
       rw [hcQ, div_self hq]
 
-/-- The same identity for the canonical minimal model chosen by Mathlib over the local ring. -/
+/-- The same identity for the minimal model chosen by Mathlib over the local ring. -/
 theorem localEulerPolynomial_inverse_card_eq_smooth_mass
     (W : WeierstrassCurve K) (hΔ : W.Δ ≠ 0) :
     let q : ℚ := Nat.card (ResidueField R)
