@@ -1059,7 +1059,7 @@ def curve27a1 : WeierstrassCurve ℚ :=
 def curve26b1 : WeierstrassCurve ℚ :=
   { a₁ := 1, a₂ := -1, a₃ := 1, a₄ := -3, a₆ := 3 }
 
-/-- Cremona curve `32a2` (LMFDB `32.a2`, `y² = x³ - x`, conductor `32`, discriminant `64`,
+/-- Cremona curve `32a2` (LMFDB `32.a3`, `y² = x³ - x`, conductor `32`, discriminant `64`,
 CM by `ℤ[i]`, `a₃ = 0`). -/
 def curve32a2 : WeierstrassCurve ℚ :=
   { a₁ := 0, a₂ := 0, a₃ := 0, a₄ := -1, a₆ := 0 }

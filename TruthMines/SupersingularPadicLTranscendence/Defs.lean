@@ -1524,7 +1524,7 @@ def normLogMatrix (K : Type*) [NormedField K] [IsUltrametricDist K] [CompleteSpa
 
 /-- Pollack's normalized even-level (`+`) half-logarithm
 `s₁(X) = S_0(X)_{0, 0} = ∏_{j ≥ 0} (Φ_p((1 + X)^{p^{2j+1}}) / p) ∈ OpenUnitDiscSeries K`
-([Pollack 2003, Definition 4.1](https://math.bu.edu/people/rpollack/Papers/On_the_padic_Lfunction_of_a_modular_form_at_a_ss_prime.pdf#page=13)). -/
+([Pollack 2003, §4.1, Lemma 4.1](https://projecteuclid.org/journals/duke-mathematical-journal/volume-118/issue-3/On-the-p-adic-L-function-of-a-modular-form/10.1215/S0012-7094-03-11835-9)). -/
 def pollackPlusHalfLog (K : Type*) [NormedField K] [IsUltrametricDist K]
     [CompleteSpace K] [CharZero K] (p : ℕ) (hp : Nat.Prime p)
     (hp_norm : ‖(p : K)‖ = (p : ℝ)⁻¹) : OpenUnitDiscSeries K :=
@@ -1532,7 +1532,7 @@ def pollackPlusHalfLog (K : Type*) [NormedField K] [IsUltrametricDist K]
 
 /-- Pollack's normalized odd-level (`-`) half-logarithm
 `s₂(X) = S_0(X)_{1, 1} = ∏_{j ≥ 0} (Φ_p((1 + X)^{p^{2j}}) / p) ∈ OpenUnitDiscSeries K`
-([Pollack 2003, Definition 4.1](https://math.bu.edu/people/rpollack/Papers/On_the_padic_Lfunction_of_a_modular_form_at_a_ss_prime.pdf#page=13)). -/
+([Pollack 2003, §4.1, Lemma 4.1](https://projecteuclid.org/journals/duke-mathematical-journal/volume-118/issue-3/On-the-p-adic-L-function-of-a-modular-form/10.1215/S0012-7094-03-11835-9)). -/
 def pollackMinusHalfLog (K : Type*) [NormedField K] [IsUltrametricDist K]
     [CompleteSpace K] [CharZero K] (p : ℕ) (hp : Nat.Prime p)
     (hp_norm : ‖(p : K)‖ = (p : ℝ)⁻¹) : OpenUnitDiscSeries K :=

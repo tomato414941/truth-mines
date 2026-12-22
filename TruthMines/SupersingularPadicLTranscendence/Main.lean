@@ -47,7 +47,7 @@ Exports the unified theorem `headline_supersingular_padic_l_transcendence` (`0 s
    Realizations (under explicit modularity premises)**:
    under `(∀ W [W.IsElliptic], HasGoodSupersingularReductionAt W p → HasModularFormAwayFrom W p)`,
    `ℬ_p.relDegree (ClassicalSupersingularField p ι) ≤ 5` for `p ∈ {2, 3}` and `≤ 2` for `p ≥ 5`;
-   unconditionally Cremona curves `11a1`, `27a1`, `26b1`, and `32a2` (LMFDB `32.a2`) satisfy the
+   unconditionally Cremona curves `11a1`, `27a1`, `26b1`, and `32a2` (LMFDB `32.a3`) satisfy the
    stated good supersingular reduction, trace, Fricke sign `w = 1`, and untwisted and
    quadratic-twisted central modular-symbol difference nonvanishing properties (for conductors `4`
    and `3`); given the matching weight-`2` Fricke modular forms for the named pairs (`S2 11` +
