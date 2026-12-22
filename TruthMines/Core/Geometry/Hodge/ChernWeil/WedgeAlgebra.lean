@@ -29,10 +29,6 @@ private abbrev Raw (ι : Type*) (E : Type*) [AddCommGroup E] [Module ℝ E] :=
 private def rawMul (a : Raw ι E) (b : Raw κ E) : Raw (ι ⊕ κ) E :=
   (LinearMap.mul' ℝ ℂ).compMultilinearMap (a.domCoprod b)
 
-private theorem rawMul_apply (a : Raw ι E) (b : Raw κ E) (v : ι ⊕ κ → E) :
-    rawMul a b v = a (v ∘ Sum.inl) * b (v ∘ Sum.inr) :=
-  rfl
-
 private theorem alt_rawMul [Fintype ι] [Fintype κ] [DecidableEq ι] [DecidableEq κ]
     (a : Raw ι E) (b : Raw κ E) :
     (rawMul a b).alternatization =

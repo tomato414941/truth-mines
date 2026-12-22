@@ -347,16 +347,6 @@ public theorem deRhamCup_one_left {k : ℕ} (a : SmoothDeRhamCohomology (E := E)
     (deRhamCup (deRhamClass (closedConstantZeroForm 1)) (deRhamClass x)) = deRhamClass x
   rw [deRhamCup_class, cast_deRhamClass (Nat.zero_add k), closedWedge_constOne]
 
-/-- Multiplication of constant classes is genuine complex multiplication. -/
-public theorem deRhamCup_constant_mul (z w : ℂ) :
-    deRhamCup (deRhamConstant (E := E) (M := M) z) (deRhamConstant w) = deRhamConstant (z * w) := by
-  unfold deRhamConstant
-  rw [deRhamCup_class]
-  apply congrArg deRhamClass
-  apply Subtype.ext
-  simpa only [closedWedge_val, closedConstantZeroForm_val] using
-    constantZeroForm_wedge_constant (E := E) (M := M) z w
-
 end
 
 end TruthMines.Core.Geometry.Hodge

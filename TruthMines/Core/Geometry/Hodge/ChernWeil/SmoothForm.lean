@@ -123,11 +123,6 @@ theorem chartTransition_source {x z : M} {y : E}
     y ∈ (chartAt E z).target ∧ (chartAt E z).symm y ∈ (chartAt E x).source := by
   simpa [chartTransition, OpenPartialHomeomorph.trans_source] using h
 
-omit [NormedSpace ℝ E] in
-theorem chartTransition_apply (x z : M) (y : E) :
-    chartTransition (E := E) x z y = chartAt E x ((chartAt E z).symm y) :=
-  rfl
-
 variable [IsManifold 𝓘(ℝ, E) ∞ M]
 
 /-- The actual change of coordinates is smooth at every point of its domain. -/

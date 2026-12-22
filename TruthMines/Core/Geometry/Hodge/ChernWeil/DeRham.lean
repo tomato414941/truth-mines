@@ -45,8 +45,8 @@ def SmoothForm.exteriorDerivativeLinear (k : ℕ) : SmoothForm E M k →ₗ[ℝ]
     apply SmoothForm.ext
     funext x
     let y := chartAt E x x
-    have hc : chartForm (c • alpha.field) x = c • chartForm alpha.field x :=
-      (chartFormLinear x).map_smul c alpha.field
+    have hc : chartForm (c • alpha.field) x = c • chartForm alpha.field x := by
+      simpa only [chartFormLinear_apply] using (chartFormLinear x).map_smul c alpha.field
     let L := mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x : M → E) x
     change (extDeriv (chartForm (c • alpha.field) x) y).compContinuousLinearMap L =
       c • (extDeriv (chartForm alpha.field x) y).compContinuousLinearMap L
@@ -57,13 +57,6 @@ def SmoothForm.exteriorDerivativeLinear (k : ℕ) : SmoothForm E M k →ₗ[ℝ]
 theorem SmoothForm.exteriorDerivativeLinear_apply {k : ℕ} (alpha : SmoothForm E M k) :
     exteriorDerivativeLinear k alpha = alpha.exteriorDerivative :=
   rfl
-
-/-- Consecutive exterior derivatives compose to zero. -/
-theorem SmoothForm.exteriorDerivativeLinear_comp (k : ℕ) :
-    (exteriorDerivativeLinear (E := E) (M := M) (k + 1)).comp (exteriorDerivativeLinear k) = 0 := by
-  apply LinearMap.ext
-  intro alpha
-  exact SmoothForm.ext alpha.exteriorDerivative_exteriorDerivative
 
 /-- The kernel of the actual exterior derivative. -/
 def closedForms (k : ℕ) : Submodule ℝ (SmoothForm E M k) :=
