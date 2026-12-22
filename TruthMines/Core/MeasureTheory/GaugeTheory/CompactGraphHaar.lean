@@ -98,6 +98,7 @@ theorem vertexAverage_apply (s t : E → V) (F : C(E → G, ℂ)) (u : E → G) 
     vertexAverage μ s t F u = ∫ g : V → G, F (edgeAction s t g u) ∂GaugeHaar :=
   ((ContinuousMap.evalCLM ℂ u).integral_comp_comm (integrable_vertexOrbit μ s t F)).symm
 
+omit [T2Space G] in
 theorem vertexAverage_invariant [Measure.IsMulRightInvariant μ]
     (s t : E → V) (F : C(E → G, ℂ)) (h : V → G) (u : E → G) :
     vertexAverage μ s t F (edgeAction s t h u) = vertexAverage μ s t F u := by
@@ -128,7 +129,7 @@ def edgePullL2 (s t : E → V) (g : V → G) :
 abbrev graphToL2 : C(E → G, ℂ) →L[ℂ] GraphLinkL2 (E := E) μ :=
   ContinuousMap.toLp 2 LinkHaar ℂ
 
-omit [Fintype V] in
+omit [T2Space G] [Fintype V] in
 theorem edgePullL2_toL2 (s t : E → V) (g : V → G) (F : C(E → G, ℂ)) :
     edgePullL2 μ s t g (graphToL2 μ F) = graphToL2 μ (edgePullContinuous s t g F) := by
   apply Lp.ext
@@ -144,7 +145,7 @@ def graphGaugeFixed (s t : E → V) : Submodule ℂ (GraphLinkL2 (E := E) μ) :=
   ⨅ g : V → G,
     ((edgePullL2 μ s t g).toContinuousLinearMap - ContinuousLinearMap.id ℂ _).ker
 
-omit [Fintype V] in
+omit [CompactSpace G] [T2Space G] [Fintype V] in
 theorem mem_graphGaugeFixed (s t : E → V) {f : GraphLinkL2 (E := E) μ} :
     f ∈ graphGaugeFixed μ s t ↔ ∀ g : V → G, edgePullL2 μ s t g f = f := by
   rw [graphGaugeFixed, Submodule.mem_iInf]
@@ -152,7 +153,7 @@ theorem mem_graphGaugeFixed (s t : E → V) {f : GraphLinkL2 (E := E) μ} :
     change edgePullL2 μ s t g f - f = 0 ↔ _
     exact sub_eq_zero
 
-omit [Fintype V] in
+omit [CompactSpace G] [T2Space G] [Fintype V] in
 theorem isClosed_graphGaugeFixed (s t : E → V) :
     IsClosed (graphGaugeFixed μ s t : Set (GraphLinkL2 (E := E) μ)) := by
   rw [graphGaugeFixed, Submodule.coe_iInf]

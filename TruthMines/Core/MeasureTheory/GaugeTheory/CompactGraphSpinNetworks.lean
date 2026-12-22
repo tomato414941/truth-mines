@@ -61,6 +61,7 @@ theorem coefficientPolynomials_separatesPoints
 
 /-- The coefficient algebra is dense for any actual faithful embedding into
 a finite-dimensional compact unitary matrix group. -/
+omit [IsTopologicalGroup G] in
 theorem coefficientPolynomials_dense
     (ρ : G →* Matrix.unitaryGroup I ℂ) (hρ : Continuous ρ)
     (hfaithful : Function.Injective ρ) :
@@ -232,7 +233,7 @@ theorem continuous_vertexTensorEntry (hρ : Continuous ρ)
   have hM : Continuous (fun g : G => (ρ g : Matrix I I ℂ)) := continuous_subtype_val.comp hρ
   have hEntry (i j : I) : Continuous (fun g => (ρ g : Matrix I I ℂ) i j) :=
     (continuous_apply j).comp ((continuous_apply i).comp hM)
-  simp only [vertexTensorEntry_apply]
+  rw [funext (fun g => vertexTensorEntry_apply ρ s t w a v g)]
   apply Continuous.mul
   · refine continuous_finsetProd _ fun q _ => ?_
     by_cases h : v = s (w q).edge
