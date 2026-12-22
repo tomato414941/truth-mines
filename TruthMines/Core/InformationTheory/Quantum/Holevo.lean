@@ -23,7 +23,7 @@ Communication Channel*, Probl. Inf. Transm. **9** (1973), 177–183, §3, inequa
 <https://www.mathnet.ru/eng/ppi/v9/i3/p3>.
 -/
 
-@[expose] public section
+public section
 
 set_option autoImplicit false
 
@@ -38,7 +38,7 @@ variable {X : Type} [Fintype X]
 variable {I J : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
 
 /-- The density matrix obtained by averaging an ensemble with the given finite law. -/
-noncomputable def meanState (p : Law X) (ρ : X → DensityMatrix I) : DensityMatrix I where
+@[expose] noncomputable def meanState (p : Law X) (ρ : X → DensityMatrix I) : DensityMatrix I where
   mat := ∑ x, p.w x • (ρ x).mat
   posSemidef := Matrix.posSemidef_sum Finset.univ fun x _ => (ρ x).posSemidef.smul (p.nonneg x)
   trace_one := by
@@ -87,7 +87,7 @@ theorem component_supportedOn_mean (p : Law X) (ρ : X → DensityMatrix I)
   exact Matrix.posSemidef_sum _ fun y _ => (ρ y).posSemidef.smul (p.nonneg y)
 
 /-- The Holevo quantity of a finite ensemble, measured in nats. -/
-noncomputable def holevoChi (p : Law X) (ρ : X → DensityMatrix I) : ℝ :=
+@[expose] noncomputable def holevoChi (p : Law X) (ρ : X → DensityMatrix I) : ℝ :=
   (meanState p ρ).vonNeumannEntropy - p.mean (fun x => (ρ x).vonNeumannEntropy)
 
 omit [DecidableEq I] in
@@ -136,7 +136,7 @@ section Classical
 variable {X Y : Type} [Fintype X] [Fintype Y] [DecidableEq X] [DecidableEq Y]
 
 /-- The diagonal density operator of a finite probability law. -/
-def lawDensity (p : Law X) : DensityMatrix X where
+@[expose] def lawDensity (p : Law X) : DensityMatrix X where
   mat := Matrix.diagonal fun x => (p.w x : ℂ)
   posSemidef := Matrix.posSemidef_diagonal_iff.mpr (fun x => by
     simpa using p.nonneg x)
@@ -150,7 +150,7 @@ theorem lawDensity_entropy (p : Law X) : (lawDensity p).vonNeumannEntropy = p.en
   simp only [Law.entropy, Law.mean, Real.negMulLog_def, mul_neg, neg_mul]
 
 /-- A joint law that draws the second component from the conditional law of the first. -/
-def conditionalJoint (p : Law X) (q : X → Law Y) : Law (X × Y) where
+@[expose] def conditionalJoint (p : Law X) (q : X → Law Y) : Law (X × Y) where
   w xy := p.w xy.1 * (q xy.1).w xy.2
   nonneg xy := mul_nonneg (p.nonneg _) ((q _).nonneg _)
   total := by
@@ -158,7 +158,7 @@ def conditionalJoint (p : Law X) (q : X → Law Y) : Law (X × Y) where
     simp only [← Finset.mul_sum, fun x => (q x).total, mul_one, p.total]
 
 /-- The classical mutual information of a native finite joint law, in nats. -/
-noncomputable def classicalMutualInformation (r : Law (X × Y)) : ℝ :=
+@[expose] noncomputable def classicalMutualInformation (r : Law (X × Y)) : ℝ :=
   (r.observe Prod.fst).entropy + (r.observe Prod.snd).entropy - r.entropy
 
 omit [DecidableEq X] in
@@ -310,7 +310,7 @@ theorem channel_apply (E : FinitePOVM Y I) (M : Matrix I I ℂ) :
     have hn : ¬(k = y ∧ l = y) := fun h' => h (h'.1.trans h'.2.symm)
     simp [hn]
 
-def outcomeLaw (E : FinitePOVM Y I) (ρ : DensityMatrix I) : Law Y where
+@[expose] def outcomeLaw (E : FinitePOVM Y I) (ρ : DensityMatrix I) : Law Y where
   w y := ((E.effect y * ρ.mat).trace).re
   nonneg y := by
     have h := (hsInner_posSemidef_nonneg (E.positive y) ρ.posSemidef).1
