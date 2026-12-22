@@ -55,7 +55,7 @@ lemma cls_eq {f : Space n → ℂ} (hf : Continuous f) {g : S.L} (h : g =ᵐ[S.�
 
 lemma norm_cls (f : Space n → ℂ) (hf : Continuous f) :
     ‖S.cls f hf‖ ^ 2 = ∫ x in S.Ω, ‖f x‖ ^ 2 := by
-  have h := inner_self_eq_norm_sq_to_K (𝕜 := ℂ) (S.cls f hf)
+  have h := inner_self_eq_norm_sq (𝕜 := ℂ) (S.cls f hf)
   rw [L2.inner_def] at h
   have h2 : ∫ x, ⟪S.cls f hf x, S.cls f hf x⟫_ℂ ∂S.μ = ((∫ x in S.Ω, ‖f x‖ ^ 2 : ℝ) : ℂ) := by
     rw [← integral_complex_ofReal]
@@ -63,37 +63,42 @@ lemma norm_cls (f : Space n → ℂ) (hf : Continuous f) :
     filter_upwards [S.cls_ae f hf] with x hx
     rw [hx, inner_self_eq_norm_sq_to_K]; simp
   rw [h2] at h
-  exact_mod_cast h.symm
+  exact h.symm.trans (Complex.ofReal_re _)
+
+lemma mul_bound (m : Space n → ℝ) (hm : Continuous m) (g : S.L) :
+    ∀ᵐ x ∂S.μ, ‖(m x : ℂ) * g x‖ ≤ (S.bound hm).choose * ‖g x‖ :=
+  ae_restrict_of_forall_mem S.meas fun x hx => by
+    rw [norm_mul, Complex.norm_real]
+    exact mul_le_mul_of_nonneg_right ((S.bound hm).choose_spec.2 x hx) (norm_nonneg _)
+
+lemma mul_memLp (m : Space n → ℝ) (hm : Continuous m) (g : S.L) :
+    MemLp (fun x => (m x : ℂ) * g x) 2 S.μ :=
+  (Lp.memLp g).of_le_mul ((Complex.continuous_ofReal.comp hm).aestronglyMeasurable.mul
+    (Lp.aestronglyMeasurable g)) (S.mul_bound m hm g)
 
 /-- Multiplication by a continuous real function. -/
 def mul (m : Space n → ℝ) (hm : Continuous m) : S.L →L[ℂ] S.L :=
-  have hC := (S.bound hm).choose_spec
-  have hb : ∀ g : S.L, ∀ᵐ x ∂S.μ, ‖(m x : ℂ) * g x‖ ≤ (S.bound hm).choose * ‖g x‖ := fun g =>
-    ae_restrict_of_forall_mem S.meas fun x hx => by
-      rw [norm_mul, Complex.norm_real]; exact mul_le_mul_of_nonneg_right (hC.2 x hx) (norm_nonneg _)
-  have hmem : ∀ g : S.L, MemLp (fun x => (m x : ℂ) * g x) 2 S.μ := fun g =>
-    (Lp.memLp g).of_le_mul ((Complex.continuous_ofReal.comp hm).aestronglyMeasurable.mul
-      (Lp.aestronglyMeasurable g)) (hb g)
   LinearMap.mkContinuous
-    { toFun := fun g => (hmem g).toLp _
+    { toFun := fun g => (S.mul_memLp m hm g).toLp _
       map_add' := fun g h => Lp.ext <| by
-        filter_upwards [(hmem (g + h)).coeFn_toLp, (hmem g).coeFn_toLp, (hmem h).coeFn_toLp,
-          Lp.coeFn_add g h, Lp.coeFn_add ((hmem g).toLp _) ((hmem h).toLp _)] with x h1 h2 h3 h4 h5
+        filter_upwards [(S.mul_memLp m hm (g + h)).coeFn_toLp, (S.mul_memLp m hm g).coeFn_toLp, (S.mul_memLp m hm h).coeFn_toLp,
+          Lp.coeFn_add g h, Lp.coeFn_add ((S.mul_memLp m hm g).toLp _) ((S.mul_memLp m hm h).toLp _)] with x h1 h2 h3 h4 h5
         rw [h1, h5, Pi.add_apply, h2, h3, h4, Pi.add_apply, mul_add]
       map_smul' := fun c g => Lp.ext <| by
-        filter_upwards [(hmem (c • g)).coeFn_toLp, (hmem g).coeFn_toLp,
-          Lp.coeFn_smul c g, Lp.coeFn_smul c ((hmem g).toLp _)] with x h1 h2 h3 h4
+        filter_upwards [(S.mul_memLp m hm (c • g)).coeFn_toLp, (S.mul_memLp m hm g).coeFn_toLp,
+          Lp.coeFn_smul c g, Lp.coeFn_smul c ((S.mul_memLp m hm g).toLp _)] with x h1 h2 h3 h4
         rw [h1, RingHom.id_apply, h4, Pi.smul_apply, h2, h3, Pi.smul_apply, smul_eq_mul,
           smul_eq_mul]
         ring }
     (S.bound hm).choose fun g => by
       refine Lp.norm_le_mul_norm_of_ae_le_mul ?_
-      filter_upwards [hb g, (hmem g).coeFn_toLp] with x h1 h2
-      change ‖(hmem g).toLp _ x‖ ≤ _
+      filter_upwards [S.mul_bound m hm g, (S.mul_memLp m hm g).coeFn_toLp] with x h1 h2
+      change ‖(S.mul_memLp m hm g).toLp _ x‖ ≤ _
       rw [h2]; exact h1
 
 lemma mul_ae (m : Space n → ℝ) (hm : Continuous m) (g : S.L) :
-    S.mul m hm g =ᵐ[S.μ] fun x => (m x : ℂ) * g x := MemLp.coeFn_toLp _
+    S.mul m hm g =ᵐ[S.μ] fun x => (m x : ℂ) * g x :=
+  (S.mul_memLp m hm g).coeFn_toLp
 
 lemma mul_symm (m : Space n → ℝ) (hm : Continuous m) (g h : S.L) :
     ⟪S.mul m hm g, h⟫_ℂ = ⟪g, S.mul m hm h⟫_ℂ := by
@@ -120,9 +125,11 @@ lemma cls_smul (c : ℂ) (f : Space n → ℂ) (hf : Continuous f) (h : Continuo
 /-- Smooth complex functions on the whole space. -/
 def smooth (n : ℕ) : Submodule ℂ (Space n → ℂ) where
   carrier := {u | ContDiff ℝ ∞ u}
-  add_mem' h1 h2 := ContDiff.add h1 h2
-  zero_mem' := contDiff_const
-  smul_mem' c _ h := contDiff_const.smul h
+  add_mem' {u v} (h1 : ContDiff ℝ ∞ u) (h2 : ContDiff ℝ ∞ v) := ContDiff.add h1 h2
+  zero_mem' := (contDiff_const : ContDiff ℝ ∞ fun _ : Space n => (0 : ℂ))
+  smul_mem' c u (h : ContDiff ℝ ∞ u) := h.const_smul c
+
+lemma smooth_cont (u : smooth n) : Continuous u.1 := ContDiff.continuous (n := ∞) u.2
 
 lemma pd_cont (a : Fin n) (u : smooth n) : Continuous (pd a u.1) := by
   have h : ContDiff ℝ ∞ u.1 := u.2
@@ -137,13 +144,15 @@ abbrev G := PiLp 2 fun _ : Option (Fin n) => S.L
 /-- A smooth function with its scaled gradient. -/
 def jet : smooth n →ₗ[ℂ] S.G where
   toFun u := WithLp.toLp 2 fun o => match o with
-    | none => S.cls u.1 (ContDiff.continuous (n := ∞) u.2)
+    | none => S.cls u.1 (smooth_cont u)
     | some a => ((S.s⁻¹ : ℝ) : ℂ) • S.cls (pd a u.1) (pd_cont a u)
   map_add' u v := by
     ext1 o
     rcases o with _ | a
-    · exact S.cls_add _ _ _ _ _
-    · change _ • S.cls _ _ = _ • S.cls _ _ + _ • S.cls _ _
+    · exact S.cls_add u.1 v.1 (smooth_cont u) (smooth_cont v) (smooth_cont (u + v))
+    · change ((S.s⁻¹ : ℝ) : ℂ) • S.cls (pd a (u + v).1) (pd_cont a (u + v)) =
+        ((S.s⁻¹ : ℝ) : ℂ) • S.cls (pd a u.1) (pd_cont a u) +
+          ((S.s⁻¹ : ℝ) : ℂ) • S.cls (pd a v.1) (pd_cont a v)
       rw [← smul_add, ← S.cls_add _ _ _ _ ((pd_cont a u).add (pd_cont a v))]
       congr 2
       funext x
@@ -152,8 +161,9 @@ def jet : smooth n →ₗ[ℂ] S.G where
   map_smul' c u := by
     ext1 o
     rcases o with _ | a
-    · exact S.cls_smul c _ _ _
-    · change _ • S.cls _ _ = c • _ • S.cls _ _
+    · exact S.cls_smul c u.1 (smooth_cont u) (smooth_cont (c • u))
+    · change ((S.s⁻¹ : ℝ) : ℂ) • S.cls (pd a (c • u).1) (pd_cont a (c • u)) =
+        c • ((S.s⁻¹ : ℝ) : ℂ) • S.cls (pd a u.1) (pd_cont a u)
       rw [smul_comm, ← S.cls_smul c _ _ ((pd_cont a u).const_smul c)]
       congr 2
       funext x
@@ -161,7 +171,7 @@ def jet : smooth n →ₗ[ℂ] S.G where
       rw [fderiv_const_smul (pd_diff u x)]; rfl
 
 lemma jet_none (u : smooth n) :
-    S.jet u none = S.cls u.1 (ContDiff.continuous (n := ∞) u.2) := rfl
+    S.jet u none = S.cls u.1 (smooth_cont u) := rfl
 
 lemma jet_some (u : smooth n) (a : Fin n) :
     S.jet u (some a) = ((S.s⁻¹ : ℝ) : ℂ) • S.cls (pd a u.1) (pd_cont a u) := rfl
@@ -173,20 +183,27 @@ instance : CompleteSpace S.V := Submodule.topologicalClosure.completeSpace _
 
 lemma coord_cont (a : Fin n) : Continuous fun x : Space n => S.s * x a := by fun_prop
 
+/-- Component of the graph space. -/
+abbrev comp (o : Option (Fin n)) : S.G →L[ℂ] S.L :=
+  PiLp.proj 2 (fun _ : Option (Fin n) => S.L) o
+
+/-- Components of coordinate multiplication on the graph space. -/
+def shiftComp (a : Fin n) : Option (Fin n) → (S.G →L[ℂ] S.L)
+  | none => S.mul _ (S.coord_cont a) ∘L S.comp none
+  | some b => S.mul _ (S.coord_cont a) ∘L S.comp (some b) + if b = a then S.comp none else 0
+
 /-- Coordinate multiplication on the graph space. -/
 def shift (a : Fin n) : S.G →L[ℂ] S.G :=
   (PiLp.continuousLinearEquiv 2 ℂ fun _ : Option (Fin n) => S.L).symm.toContinuousLinearMap ∘L
-    ContinuousLinearMap.pi fun o => match o with
-      | none => S.mul _ (S.coord_cont a) ∘L PiLp.proj 2 _ none
-      | some b => S.mul _ (S.coord_cont a) ∘L PiLp.proj 2 _ (some b) +
-          if b = a then PiLp.proj 2 _ none else 0
+    ContinuousLinearMap.pi (S.shiftComp a)
 
-lemma shift_none (a : Fin n) (g : S.G) : S.shift a g none = S.mul _ (S.coord_cont a) (g none) := rfl
+lemma shift_none (a : Fin n) (g : S.G) :
+    S.shift a g none = S.mul _ (S.coord_cont a) (g none) := rfl
 
 lemma shift_some (a b : Fin n) (g : S.G) : S.shift a g (some b) =
     S.mul _ (S.coord_cont a) (g (some b)) + if b = a then g none else 0 := by
-  change (S.mul _ (S.coord_cont a) ∘L PiLp.proj 2 _ (some b) +
-    if b = a then PiLp.proj 2 _ none else 0) g = _
+  change (S.mul _ (S.coord_cont a) ∘L S.comp (some b) +
+    if b = a then S.comp none else 0) g = _
   split_ifs <;> simp
 
 /-- Smooth function times a scaled coordinate. -/
@@ -203,7 +220,7 @@ lemma pd_coordMul (a b : Fin n) (u : smooth n) : pd b (S.coordMul a u).1 =
     Complex.ofRealCLM.hasFDerivAt.comp x
       (((EuclideanSpace.proj a : Space n →L[ℝ] ℝ).hasFDerivAt).const_smul S.s)
   have h2 := h1.mul (pd_diff u x).hasFDerivAt
-  change fderiv ℝ (fun x : Space n => ((S.s * x a : ℝ) : ℂ) * u.1 x) x (dir b) = _
+  change fderiv ℝ ((fun x : Space n => ((S.s * x a : ℝ) : ℂ)) * u.1) x (dir b) = _
   rw [h2.fderiv]
   by_cases hba : b = a
   · subst hba; simp [pd]; ring
@@ -214,7 +231,7 @@ lemma shift_jet (a : Fin n) (u : smooth n) : S.shift a (S.jet u) = S.jet (S.coor
   rcases o with _ | b
   · rw [shift_none, jet_none, jet_none, mul_cls]; rfl
   · rw [shift_some, jet_some, jet_some, jet_none, map_smul, mul_cls]
-    have hu : Continuous u.1 := ContDiff.continuous (n := ∞) u.2
+    have hu : Continuous u.1 := smooth_cont u
     have hp := pd_cont b u
     by_cases hba : b = a
     · have h1 : pd b (S.coordMul a u).1 =
@@ -242,7 +259,9 @@ lemma amp_sq : S.amp ^ 2 = (volume.real S.Ω)⁻¹ := by
 
 /-- Normalized plane wave as a smooth function. -/
 def planeWave (ξ : Space n) : smooth n :=
-  ⟨(S.amp : ℂ) • osc S.s ξ, contDiff_const.smul ((osc_contDiff S.s ξ).of_le le_top)⟩
+  ⟨(S.amp : ℂ) • osc S.s ξ, by
+    have h : ContDiff ℝ ∞ (osc S.s ξ) := (osc_contDiff S.s ξ).of_le le_top
+    exact h.const_smul (S.amp : ℂ)⟩
 
 lemma pd_planeWave (a : Fin n) (ξ : Space n) : pd a (S.planeWave ξ).1 =
     ((S.s : ℂ) * (Complex.I * (ξ a : ℂ))) • (S.planeWave ξ).1 := by
@@ -258,10 +277,8 @@ lemma pd_planeWave (a : Fin n) (ξ : Space n) : pd a (S.planeWave ξ).1 =
 
 /-- The Neumann model. -/
 def model : WaveModel n S.V S.L where
-  J := (PiLp.proj 2 (fun _ : Option (Fin n) => S.L) none : S.G →L[ℂ] S.L).toLinearMap ∘ₗ
-    S.V.subtype
-  D a := (PiLp.proj 2 (fun _ : Option (Fin n) => S.L) (some a) : S.G →L[ℂ] S.L).toLinearMap ∘ₗ
-    S.V.subtype
+  J := (S.comp none).toLinearMap ∘ₗ S.V.subtype
+  D a := (S.comp (some a)).toLinearMap ∘ₗ S.V.subtype
   X a := ((S.shift a).toLinearMap ∘ₗ S.V.subtype).codRestrict S.V (S.shift_mem a)
   x a := (S.mul _ (S.coord_cont a)).toLinearMap
   x_symm a := S.mul_symm _ _
@@ -270,18 +287,18 @@ def model : WaveModel n S.V S.L where
   W ξ := ⟨S.jet (S.planeWave ξ), Submodule.le_topologicalClosure _ ⟨_, rfl⟩⟩
   D_W a ξ := by
     change S.jet (S.planeWave ξ) (some a) = _ • S.jet (S.planeWave ξ) none
-    have hc : Continuous (S.planeWave ξ).1 := ContDiff.continuous (n := ∞) (S.planeWave ξ).2
+    have hc : Continuous (S.planeWave ξ).1 := smooth_cont _
     have h : S.cls _ (pd_cont a (S.planeWave ξ)) =
         S.cls (((S.s : ℂ) * (Complex.I * (ξ a : ℂ))) • (S.planeWave ξ).1) (by fun_prop) := by
       congr 1; exact S.pd_planeWave a ξ
     rw [jet_some, jet_none, h, S.cls_smul _ _ hc, smul_smul]
     congr 1
-    have := S.s_pos.ne'
+    have : (S.s : ℂ) ≠ 0 := by exact_mod_cast S.s_pos.ne'
     push_cast
     field_simp
   norm_W ξ := by
-    change ‖S.cls (S.planeWave ξ).1 _‖ = 1
-    have h := S.norm_cls (S.planeWave ξ).1 (ContDiff.continuous (n := ∞) (S.planeWave ξ).2)
+    change ‖S.cls (S.planeWave ξ).1 (smooth_cont _)‖ = 1
+    have h := S.norm_cls (S.planeWave ξ).1 (smooth_cont _)
     have h2 : ∀ x, ‖(S.planeWave ξ).1 x‖ ^ 2 = (volume.real S.Ω)⁻¹ := fun x => by
       simp only [planeWave, Pi.smul_apply, norm_smul, norm_osc, Complex.norm_real, mul_one]
       rw [Real.norm_eq_abs, sq_abs, amp_sq]
@@ -294,10 +311,10 @@ def kap : ℝ := (volume.real S.Ω)⁻¹ * (2 * π / S.s) ^ n
 
 lemma inner_wave (g : S.L) (ξ : Space n) :
     ⟪g, S.model.J (S.model.W ξ)⟫_ℂ = (S.amp : ℂ) * pair S.Ω S.s g ξ := by
-  change ⟪g, S.cls (S.planeWave ξ).1 _⟫_ℂ = _
+  change ⟪g, S.cls (S.planeWave ξ).1 (smooth_cont _)⟫_ℂ = _
   rw [L2.inner_def, pair, ← integral_const_mul]
   refine integral_congr_ae ?_
-  filter_upwards [S.cls_ae (S.planeWave ξ).1 (ContDiff.continuous (n := ∞) (S.planeWave ξ).2)]
+  filter_upwards [S.cls_ae (S.planeWave ξ).1 (smooth_cont _)]
     with x hx
   rw [hx, RCLike.inner_apply]
   simp only [planeWave, Pi.smul_apply, smul_eq_mul]
@@ -313,15 +330,14 @@ lemma calculus : WaveCalculus S.model S.kap where
   deriv g a ξ := by
     obtain ⟨R, -, hR⟩ := S.bound (f := fun x : Space n => x) continuous_id
     have h := pair_deriv ((Lp.memLp g).integrable (by norm_num)) S.meas S.s hR a ξ
-    have h2 : HasLineDerivAt ℝ (fun η => ⟪g, S.model.J (S.model.W η)⟫_ℂ) _ ξ (dir a) := by
-      simp_rw [inner_wave]
-      exact HasDerivAt.const_mul (S.amp : ℂ) h
-    refine HasDerivAt.congr_deriv h2 ?_
-    change _ = Complex.I * ⟪g, S.mul _ (S.coord_cont a) (S.cls (S.planeWave ξ).1 _)⟫_ℂ
+    simp_rw [inner_wave]
+    refine HasDerivAt.congr_deriv (HasDerivAt.const_mul (S.amp : ℂ) h) ?_
+    change _ = Complex.I * ⟪g, S.mul _ (S.coord_cont a)
+      (S.cls (S.planeWave ξ).1 (smooth_cont _))⟫_ℂ
     rw [mul_cls, L2.inner_def, ← integral_const_mul, ← integral_const_mul]
     refine integral_congr_ae ?_
     filter_upwards [S.cls_ae (fun x => ((S.s * x a : ℝ) : ℂ) * (S.planeWave ξ).1 x) (by
-      have : Continuous (S.planeWave ξ).1 := ContDiff.continuous (n := ∞) (S.planeWave ξ).2
+      have : Continuous (S.planeWave ξ).1 := smooth_cont _
       fun_prop)] with x hx
     rw [hx, RCLike.inner_apply]
     simp only [planeWave, Pi.smul_apply, smul_eq_mul]
