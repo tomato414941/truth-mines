@@ -201,18 +201,26 @@ the formal residue chart and its differential on the native points.
 [LocalReduction/SmoothSpecialization.lean](LocalReduction/SmoothSpecialization.lean)
 constructs the actual specialization map onto the smooth points of the
 minimal reduction. [LocalReduction/GaugeMeasure.lean](LocalReduction/GaugeMeasure.lean)
-uses the charts to transport the normalized additive Haar measure to that
-domain. Each smooth specialization fiber has mass $1/q$ and the total
-mass is the existing local Euler polynomial at $1/q$, for every
-reduction type.
+uses the charts to transport normalized additive Haar to that domain. On
+every measurable chart subset, the measure of its image is the integral
+of the invariant differential density in those coordinates. Each smooth
+specialization fiber has mass $1/q$ and the total mass is the existing
+local Euler polynomial at $1/q$, for every reduction type.
+
+[LocalReduction/AffineChartTransition.lean](LocalReduction/AffineChartTransition.lean)
+proves that the two affine chart choices, where both partial derivatives
+are units, are isometric and preserve the normalized additive measures
+on the parameter disks.
 
 [LocalReduction/PadicGaugeMeasure.lean](LocalReduction/PadicGaugeMeasure.lean)
 specializes the construction to Mathlib’s p-adic field and its integer
 ring; the residue cardinality there is $p$.
 
-This is the smooth-locus gauge measure, not an identification with
-translation-invariant Haar measure on the full local elliptic point group.
-No Tamagawa subgroup index is computed.
+The measurable structure is the one transported from the residue atlas.
+The results do not compare it to an independently constructed ambient
+Borel structure on the full local elliptic point group, identify its
+translation-invariant Haar measure, or compute the Tamagawa subgroup
+index.
 
 ## Finite-character interpolation of the ordinary symbol measure
 

@@ -17,9 +17,11 @@ differential has absolute chart density one in every smooth residue disk.
 With mass one for the valuation ring, each fiber has mass `1/q`, and
 the total equals the existing local Euler polynomial at `1/q`.
 See Gaitsgory–Lurie, *Weil's Conjecture for Function Fields I*,
-Construction 1.2.3.5 and Variant 1.2.3.10.
+Construction 1.2.3.5 and Example 1.2.3.8, applied to the smooth locus.
 
-The measurable structure is explicitly transported from these charts.
+For arbitrary measurable chart subsets, the measure of their image is the
+integral of the displayed gauge coefficient. The measurable structure
+is explicitly transported from the atlas.
 There is no assertion that the measure extends to invariant Haar
 measure on the full elliptic point group, or that its subgroup index
 (the local Tamagawa number) has been computed.
@@ -72,35 +74,6 @@ private theorem maximalIdeal_normalized_measure
 
 local notation "O" => integers K
 
-/-- With additive mass one on the integer ring, integrating the absolute
-invariant density on the projective formal chart gives precisely 1/#k. -/
-private theorem nativeFormalDisk_density_mass (W : WeierstrassCurve K)
-    [WeierstrassCurve.IsIntegral O W]
-    [MeasurableSpace O] [MeasurableAdd O] [Finite (ResidueField O)]
-    (μ : Measure O) [Measure.IsAddLeftInvariant μ]
-    (hμ : μ Set.univ = 1)
-    (hm : MeasurableSet ((maximalIdeal O : Ideal O) : Set O)) :
-    (∫⁻ t in ((maximalIdeal O : Ideal O) : Set O),
-      ENNReal.ofReal ‖(fwJacobian W (t : K)
-        (formalDiscW W (normIntegral_of_isIntegral W) (t : K)))⁻¹‖ ∂μ) =
-      (Nat.card (ResidueField O) : ENNReal)⁻¹ := by
-  let d : O → ENNReal := fun t =>
-    ENNReal.ofReal ‖(fwJacobian W (t : K)
-      (formalDiscW W (normIntegral_of_isIntegral W) (t : K)))⁻¹‖
-  change (∫⁻ t in ((maximalIdeal O : Ideal O) : Set O), d t ∂μ) = _
-  have hd : EqOn d (fun _ : O => 1) ((maximalIdeal O : Ideal O) : Set O) := by
-    intro t ht
-    have ht' : ‖(t : K)‖ < 1 :=
-      (residue_eq_zero_iff_norm (x := t)).mp ((IsLocalRing.residue_eq_zero_iff t).mpr ht)
-    have hw := (formalDiscW_spec W (normIntegral_of_isIntegral W) ht').1
-    change ENNReal.ofReal ‖(fwJacobian W (t : K)
-      (formalDiscW W (normIntegral_of_isIntegral W) (t : K)))⁻¹‖ = _
-    rw [norm_inv, formalJacobian_norm W (normIntegral_of_isIntegral W) ht' hw,
-      inv_one, ENNReal.ofReal_one]
-  rw [setLIntegral_congr_fun hm hd, setLIntegral_const, one_mul]
-  exact maximalIdeal_normalized_measure μ hμ hm
-
-
 def residueFiber {R : Type*} [CommRing R] [IsLocalRing R] (r : ResidueField R) : Set R :=
   {x | residue R x = r}
 
@@ -146,18 +119,6 @@ theorem affineChosenX_spec (V : WeierstrassCurve O) {xbar ybar : ResidueField O}
       V.toAffine.Equation (affineChosenX V he hg y) y := by
   simp only [affineChosenX, dite_eq_left hy]
   exact (affineSmooth_chartX V he hg y hy).exists.choose_spec
-
-omit [CompleteSpace K] in
-private theorem integral_unitGradient_eq_measure [MeasurableSpace O] (μ : Measure O)
-    {A : Set O} (ha : MeasurableSet A) {d : O → O} (hd : ∀ z : O, z ∈ A → residue O (d z) ≠ 0) :
-    (∫⁻ z in A, ENNReal.ofReal ‖((d z : O) : K)⁻¹‖ ∂μ) = μ A := by
-  have hh : EqOn (fun z => ENNReal.ofReal ‖((d z : O) : K)⁻¹‖) (fun _ => 1) A := by
-    intro z hz
-    change ENNReal.ofReal ‖((d z : O) : K)⁻¹‖ = 1
-    have hunit : ‖((d z : O) : K)‖ = 1 :=
-      isUnit_iff_norm.mp ((IsLocalRing.residue_ne_zero_iff_isUnit (d z)).mp (hd z hz))
-    rw [norm_inv, hunit, inv_one, ENNReal.ofReal_one]
-  rw [setLIntegral_congr_fun ha hh, setLIntegral_const, one_mul]
 
 section OnSmoothReduction
 
@@ -296,60 +257,105 @@ def nativeSmoothFiberAtlas (W : WeierstrassCurve K)
       rw [ite_eq_right hy]
       exact (affineXChartEquiv V hh.1 (hh.2.resolve_right hy)).trans (nativeIntegralAffineFiberEquiv W h)
 
-/-- Gauge-differential volume of the actual residue disk over Q: use t at
-infinity, x where F_y is a unit, and y otherwise (where F_x is a unit).
-The fibers of projective specialization do not overlap. -/
-def nativeSmoothFiberVolume (W : WeierstrassCurve K) [W.IsMinimal O] (μ : Measure O) :
-    (W.reduction O).toAffine.Point → ENNReal
-  | .zero =>
-      ∫⁻ t in ((maximalIdeal O : Ideal O) : Set O),
-        ENNReal.ofReal ‖(fwJacobian W (t : K)
-          (formalDiscW W (normIntegral_of_isIntegral W) (t : K)))⁻¹‖ ∂μ
-  | .some xbar ybar h =>
+
+/-- Absolute coefficient of the regular gauge differential in the chosen
+parameter of each smooth residue chart. It is one on the chart domain
+but is defined by the native Jacobian or affine partial derivative. -/
+def nativeSmoothChartDensity (W : WeierstrassCurve K) [W.IsMinimal O] :
+    (W.reduction O).toAffine.Point → O → ENNReal
+  | .zero, t =>
+      ENNReal.ofReal ‖(fwJacobian W (t : K)
+        (formalDiscW W (normIntegral_of_isIntegral W) (t : K)))⁻¹‖
+  | .some xbar ybar h, t =>
     let V := W.integralModel O
     let h' : (V.map (residue O)).toAffine.Nonsingular xbar ybar := h
     let hh := ((V.map (residue O)).toAffine.nonsingular_iff' xbar ybar).mp h'
     if hg : affineGradientY (V.map (residue O)) xbar ybar ≠ 0 then
-      ∫⁻ x in residueFiber xbar,
-        ENNReal.ofReal ‖((affineGradientY V x (affineChosenY V hh.1 hg x) : O) : K)⁻¹‖ ∂μ
+      ENNReal.ofReal ‖((affineGradientY V t (affineChosenY V hh.1 hg t) : O) : K)⁻¹‖
     else
       let hg' : affineGradientX (V.map (residue O)) xbar ybar ≠ 0 := hh.2.resolve_right hg
-      ∫⁻ y in residueFiber ybar,
-        ENNReal.ofReal ‖((affineGradientX V (affineChosenX V hh.1 hg' y) y : O) : K)⁻¹‖ ∂μ
+      ENNReal.ofReal ‖((affineGradientX V (affineChosenX V hh.1 hg' t) t : O) : K)⁻¹‖
+
+omit [MeasurableSpace (integers K)] in
+private theorem nativeSmoothChartDensity_eq_one (W : WeierstrassCurve K) [W.IsMinimal O]
+    (q : (W.reduction O).toAffine.Point) {t : O} (ht : t ∈ nativeSmoothFiberChartSet W q) :
+    nativeSmoothChartDensity W q t = 1 := by
+  cases q with
+  | zero =>
+    change t ∈ maximalIdeal O at ht
+    have ht' : ‖(t : K)‖ < 1 := (residue_eq_zero_iff_norm (x := t)).mp
+      ((IsLocalRing.residue_eq_zero_iff t).mpr ht)
+    have hw := (formalDiscW_spec W (normIntegral_of_isIntegral W) ht').1
+    change ENNReal.ofReal ‖(fwJacobian W (t : K)
+      (formalDiscW W (normIntegral_of_isIntegral W) (t : K)))⁻¹‖ = 1
+    rw [norm_inv, formalJacobian_norm W (normIntegral_of_isIntegral W) ht' hw,
+      inv_one, ENNReal.ofReal_one]
+  | some xbar ybar h =>
+    let V := W.integralModel O
+    let hh := ((V.map (residue O)).toAffine.nonsingular_iff' xbar ybar).mp h
+    change t ∈ (if affineGradientY (V.map (residue O)) xbar ybar ≠ 0 then
+      residueFiber xbar else residueFiber ybar) at ht
+    unfold nativeSmoothChartDensity
+    dsimp only
+    by_cases hg : affineGradientY (V.map (residue O)) xbar ybar ≠ 0
+    · rw [ite_eq_left hg] at ht
+      rw [dite_eq_left hg]
+      have hres : residue O (affineGradientY V t (affineChosenY V hh.1 hg t)) ≠ 0 := by
+        change residue O t = xbar at ht
+        rwa [affineGradientY_map, ht, (affineChosenY_spec V hh.1 hg t ht).1]
+      have hn := isUnit_iff_norm.mp ((IsLocalRing.residue_ne_zero_iff_isUnit _).mp hres)
+      rw [norm_inv, show ‖((affineGradientY V t (affineChosenY V hh.1 hg t) : O) : K)‖ =
+        1 from hn, inv_one, ENNReal.ofReal_one]
+    · rw [ite_eq_right hg] at ht
+      rw [dite_eq_right hg]
+      let hg' : affineGradientX (V.map (residue O)) xbar ybar ≠ 0 := hh.2.resolve_right hg
+      have hres : residue O (affineGradientX V (affineChosenX V hh.1 hg' t) t) ≠ 0 := by
+        change residue O t = ybar at ht
+        rwa [affineGradientX_map, ht, (affineChosenX_spec V hh.1 hg' t ht).1]
+      have hn := isUnit_iff_norm.mp ((IsLocalRing.residue_ne_zero_iff_isUnit _).mp hres)
+      rw [norm_inv, show ‖((affineGradientX V (affineChosenX V hh.1 hg' t) t : O) : K)‖ =
+        1 from hn, inv_one, ENNReal.ofReal_one]
+
+private theorem nativeSmoothChartDensity_lintegral (W : WeierstrassCurve K) [W.IsMinimal O]
+    (μ : Measure O) (q : (W.reduction O).toAffine.Point) {s : Set O}
+    (hs : MeasurableSet s) (hsub : s ⊆ nativeSmoothFiberChartSet W q) :
+    (∫⁻ t in s, nativeSmoothChartDensity W q t ∂μ) = μ s := by
+  have h : EqOn (nativeSmoothChartDensity W q) (fun _ => 1) s :=
+    fun _ ht => nativeSmoothChartDensity_eq_one W q (hsub ht)
+  rw [setLIntegral_congr_fun hs h, setLIntegral_const, one_mul]
+
+/-- Gauge-differential volume of the actual residue disk over q. -/
+def nativeSmoothFiberVolume (W : WeierstrassCurve K) [W.IsMinimal O] (μ : Measure O)
+    (q : (W.reduction O).toAffine.Point) : ENNReal :=
+  ∫⁻ t in nativeSmoothFiberChartSet W q, nativeSmoothChartDensity W q t ∂μ
 
 variable [MeasurableAdd (integers K)] [Finite (ResidueField (integers K))]
+
+omit [CompleteSpace K] in
+private theorem nativeSmoothFiberChartSet_mass (W : WeierstrassCurve K)
+    [W.IsMinimal O] (μ : Measure O) [Measure.IsAddLeftInvariant μ] (hμ : μ Set.univ = 1)
+    (hm : MeasurableSet ((maximalIdeal O : Ideal O) : Set O)) (q : (W.reduction O).toAffine.Point) :
+    MeasurableSet (nativeSmoothFiberChartSet W q) ∧
+      μ (nativeSmoothFiberChartSet W q) = (Nat.card (ResidueField O) : ENNReal)⁻¹ := by
+  cases q with
+  | zero => exact ⟨hm, maximalIdeal_normalized_measure μ hμ hm⟩
+  | some xr yr h =>
+    change MeasurableSet (if affineGradientY (W.reduction O) xr yr ≠ 0 then
+      residueFiber xr else residueFiber yr) ∧ μ (if affineGradientY (W.reduction O) xr yr ≠ 0 then
+      residueFiber xr else residueFiber yr) = _
+    split_ifs
+    · exact residueFiber_normalized μ hμ hm xr
+    · exact residueFiber_normalized μ hμ hm yr
+
 
 /-- Every smooth specialization fiber, whether or not reduction is good,
 has normalized gauge volume 1/q. -/
 private theorem nativeSmoothFiberVolume_eq_inverse_card (W : WeierstrassCurve K)
     [W.IsMinimal O] (μ : Measure O) [Measure.IsAddLeftInvariant μ] (hμ : μ Set.univ = 1)
-    (hm : MeasurableSet ((maximalIdeal O : Ideal O) : Set O)) (Q : (W.reduction O).toAffine.Point) :
-    nativeSmoothFiberVolume W μ Q = (Nat.card (ResidueField O) : ENNReal)⁻¹ := by
-  cases Q with
-  | zero => exact nativeFormalDisk_density_mass W μ hμ hm
-  | some xbar ybar h =>
-    let V := W.integralModel O
-    let hh := ((V.map (residue O)).toAffine.nonsingular_iff' xbar ybar).mp h
-    by_cases hg : affineGradientY (V.map (residue O)) xbar ybar ≠ 0
-    · unfold nativeSmoothFiberVolume
-      dsimp only
-      rw [dite_eq_left hg]
-      obtain ⟨hxMeasure,hxMass⟩ := residueFiber_normalized μ hμ hm xbar
-      rw [integral_unitGradient_eq_measure μ hxMeasure]
-      · exact hxMass
-      · intro x hx
-        change residue O x = xbar at hx
-        rwa [affineGradientY_map, hx, (affineChosenY_spec _ hh.1 hg x hx).1]
-    · let hg' : affineGradientX (V.map (residue O)) xbar ybar ≠ 0 := hh.2.resolve_right hg
-      unfold nativeSmoothFiberVolume
-      dsimp only
-      rw [dite_eq_right hg]
-      obtain ⟨hyMeasure,hyMass⟩ := residueFiber_normalized μ hμ hm ybar
-      rw [integral_unitGradient_eq_measure μ hyMeasure]
-      · exact hyMass
-      · intro y hy
-        change residue O y = ybar at hy
-        rwa [affineGradientX_map, hy, (affineChosenX_spec _ hh.1 hg' y hy).1]
+    (hm : MeasurableSet ((maximalIdeal O : Ideal O) : Set O)) (q : (W.reduction O).toAffine.Point) :
+    nativeSmoothFiberVolume W μ q = (Nat.card (ResidueField O) : ENNReal)⁻¹ := by
+  obtain ⟨hc,hv⟩ := nativeSmoothFiberChartSet_mass W μ hμ hm q
+  exact (nativeSmoothChartDensity_lintegral W μ q hc Subset.rfl).trans hv
 
 scoped instance nativeAffinePointFinite {A : Type*} [Field A] [Finite A]
     (V : WeierstrassCurve A) : Finite V.toAffine.Point := by
@@ -443,6 +449,64 @@ private theorem nativeAtlas_sigmaMk_measurable (W : WeierstrassCurve K)
   apply measurable_iff_le_map.mpr
   exact iInf_le _ q
 
+
+/-- The canonical injection of a parameter chart into the native smooth
+specialization domain. -/
+def nativeSmoothResidueChart (W : WeierstrassCurve K) [W.IsElliptic] [W.IsMinimal O]
+    (q : (W.reduction O).toAffine.Point) (t : {t : O // t ∈ nativeSmoothFiberChartSet W q}) :
+    NativeSmoothDomain W :=
+  nativeSmoothGlobalAtlas W ⟨q,t⟩
+
+omit [MeasurableAdd (integers K)] [Finite (ResidueField (integers K))] in
+private theorem nativeSmoothGlobalAtlas_measurableEmbedding (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] : MeasurableEmbedding (nativeSmoothGlobalAtlas W) := by
+  let e := nativeSmoothGlobalAtlas W
+  refine ⟨e.injective, nativeSmoothGlobalAtlas_measurable W, ?_⟩
+  intro s hs
+  change @MeasurableSet (NativeSmoothDomain W)
+    (MeasurableSpace.comap (e.symm : NativeSmoothDomain W → NativeAtlas W)
+      (inferInstance : MeasurableSpace (NativeAtlas W))) (e '' s)
+  rw [MeasurableSpace.measurableSet_comap]
+  refine ⟨s, hs, ?_⟩
+  ext p
+  constructor
+  · intro hp
+    exact ⟨e.symm p, hp, e.apply_symm_apply p⟩
+  · rintro ⟨x,hx,rfl⟩
+    change e.symm (e x) ∈ s
+    rwa [e.symm_apply_apply]
+
+private theorem sigmaMk_measurableEmbedding {I : Type*} {A : I → Type*}
+    [∀ i, MeasurableSpace (A i)] (q : I) :
+    MeasurableEmbedding (Sigma.mk q : A q → Sigma A) := by
+  refine ⟨sigma_mk_injective, measurable_iff_le_map.mpr (iInf_le _ q), ?_⟩
+  intro s hs
+  change @MeasurableSet (Sigma A)
+    (⨅ r : I, MeasurableSpace.map (Sigma.mk r : A r → Sigma A) inferInstance) _
+  rw [MeasurableSpace.measurableSet_iInf]
+  intro r
+  change MeasurableSet ((Sigma.mk r : A r → Sigma A) ⁻¹' ((Sigma.mk q : A q → Sigma A) '' s))
+  by_cases h : r = q
+  · subst r
+    rwa [sigma_mk_injective.preimage_image]
+  · have hem : (Sigma.mk r : A r → Sigma A) ⁻¹' ((Sigma.mk q : A q → Sigma A) '' s) = ∅ := by
+      ext t
+      constructor
+      · rintro ⟨u,_,he⟩
+        exact (h (congrArg Sigma.fst he).symm).elim
+      · exact False.elim
+    rw [hem]
+    exact MeasurableSet.empty
+
+omit [MeasurableAdd (integers K)] [Finite (ResidueField (integers K))] in
+/-- Chosen chart injections are embeddings for the measure structure
+transported by the disjoint atlas. -/
+theorem nativeSmoothResidueChart_measurableEmbedding (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (q : (W.reduction O).toAffine.Point) :
+    MeasurableEmbedding (nativeSmoothResidueChart W q) :=
+  (nativeSmoothGlobalAtlas_measurableEmbedding W).comp (sigmaMk_measurableEmbedding q)
+
+
 /-- The gauge measure on the actual smooth-specialization domain: transport
 the additive chart measures along the disjoint residue charts.
 All of their differential weights are identically one. -/
@@ -453,21 +517,46 @@ def nativeSmoothGaugeMeasure (W : WeierstrassCurve K)
       (fun t : {t : O // t ∈ nativeSmoothFiberChartSet W q} => (⟨q,t⟩ : NativeAtlas W))
     Measure.map f (Measure.comap Subtype.val μ)
 
-omit [CompleteSpace K] in
-private theorem nativeSmoothFiberChartSet_mass (W : WeierstrassCurve K)
-    [W.IsMinimal O] (μ : Measure O) [Measure.IsAddLeftInvariant μ] (hμ : μ Set.univ = 1)
-    (hm : MeasurableSet ((maximalIdeal O : Ideal O) : Set O)) (q : (W.reduction O).toAffine.Point) :
-    MeasurableSet (nativeSmoothFiberChartSet W q) ∧
-      μ (nativeSmoothFiberChartSet W q) = (Nat.card (ResidueField O) : ENNReal)⁻¹ := by
-  cases q with
-  | zero => exact ⟨hm, maximalIdeal_normalized_measure μ hμ hm⟩
-  | some xr yr h =>
-    change MeasurableSet (if affineGradientY (W.reduction O) xr yr ≠ 0 then
-      residueFiber xr else residueFiber yr) ∧ μ (if affineGradientY (W.reduction O) xr yr ≠ 0 then
-      residueFiber xr else residueFiber yr) = _
-    split_ifs
-    · exact residueFiber_normalized μ hμ hm xr
-    · exact residueFiber_normalized μ hμ hm yr
+
+omit [MeasurableAdd (integers K)] [Finite (ResidueField (integers K))] in
+/-- On every measurable set within a residue chart, the measure of its
+image in the native point domain is the integral of the genuine gauge
+density in that chart. No comparison with an ambient point-group
+Borel structure is assumed. -/
+theorem nativeSmoothGaugeMeasure_chart_image (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (μ : Measure O) (q : (W.reduction O).toAffine.Point)
+    (hchart : MeasurableSet (nativeSmoothFiberChartSet W q))
+    {s : Set {t : O // t ∈ nativeSmoothFiberChartSet W q}} (hs : MeasurableSet s) :
+    nativeSmoothGaugeMeasure W μ (nativeSmoothResidueChart W q '' s) =
+      ∫⁻ t in Subtype.val '' s, nativeSmoothChartDensity W q t ∂μ := by
+  let C := fun r : (W.reduction O).toAffine.Point => {t : O // t ∈ nativeSmoothFiberChartSet W r}
+  let f := nativeSmoothResidueChart W
+  let N := fun r => Measure.map (f r) (Measure.comap (fun v : C r => (v : O)) μ)
+  let S := f q '' s
+  have hmeas : MeasurableSet S := (nativeSmoothResidueChart_measurableEmbedding W q).measurableSet_image.mpr hs
+  change Measure.sum N S = _
+  rw [Measure.sum_apply _ hmeas, tsum_eq_single q]
+  · change Measure.map (f q) _ S = _
+    have hf := nativeSmoothResidueChart_measurableEmbedding W q
+    have hv := MeasurableEmbedding.subtype_coe hchart
+    rw [Measure.map_apply hf.measurable hmeas, hf.injective.preimage_image,
+      Measure.comap_apply _ hv.injective (fun t ht => hv.measurableSet_image.mpr ht) _ hs]
+    exact (nativeSmoothChartDensity_lintegral W μ q (hv.measurableSet_image.mpr hs)
+      (fun _ hz ↦ by obtain ⟨t,_,rfl⟩ := hz; exact t.prop)).symm
+  · intro r hr
+    change Measure.map (f r) _ S = 0
+    rw [Measure.map_apply (nativeSmoothResidueChart_measurableEmbedding W r).measurable hmeas]
+    have he : f r ⁻¹' S = ∅ := by
+      ext t
+      constructor
+      · rintro ⟨u,_,hu⟩
+        have h :=
+          (nativeSmoothGlobalAtlas W).injective
+            (show nativeSmoothGlobalAtlas W ⟨q,u⟩ = nativeSmoothGlobalAtlas W ⟨r,t⟩ from hu)
+        exact (hr (congrArg Sigma.fst h).symm).elim
+      · exact False.elim
+    rw [he, measure_empty]
+
 
 /-- The smooth-locus gauge measure is not merely a point count:
 the weighted chart sum is the mass of the actual locally measured points. -/
@@ -596,13 +685,15 @@ private theorem valuationMaximalIdeal_measurable :
   rw [hs]
   exact (isOpen_lt (continuous_norm.comp continuous_subtype_val) continuous_const).measurableSet
 
-/-- The identity fiber has volume q⁻¹ for the canonical additive Haar
-normalization of the integer ring; all smooth fibers have the same value. -/
-private theorem nativeSmoothFiberHaarVolume (W : WeierstrassCurve K)
-    [W.IsMinimal O] (Q : (W.reduction O).toAffine.Point) :
-    nativeSmoothFiberVolume W valuationIntegerHaar Q = (Nat.card (ResidueField O) : ENNReal)⁻¹ :=
-  nativeSmoothFiberVolume_eq_inverse_card W valuationIntegerHaar valuationIntegerHaar_univ
-    valuationMaximalIdeal_measurable Q
+/-- The actual smooth specialization fiber has mass q⁻¹ with the
+canonical normalization of additive Haar on the integer ring. -/
+theorem nativeSmoothGaugeMeasure_fiber_haar (W : WeierstrassCurve K)
+    [W.IsElliptic] [W.IsMinimal O] (q : (W.reduction O).toAffine.Point) :
+    nativeSmoothGaugeMeasure W valuationIntegerHaar
+      {p : NativeSmoothDomain W | nativeSmoothReduction W p = q} =
+      (Nat.card (ResidueField O) : ENNReal)⁻¹ :=
+  nativeSmoothGaugeMeasure_fiber W valuationIntegerHaar valuationIntegerHaar_univ
+    valuationMaximalIdeal_measurable q
 
 private theorem nativeSmoothChartVolume_eq_localEuler_haar (W : WeierstrassCurve K)
     [W.IsElliptic] [W.IsMinimal O] :

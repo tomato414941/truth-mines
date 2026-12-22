@@ -381,15 +381,6 @@ private theorem formalJacobian_as_affine_gradient (W : WeierstrassCurve K) {t w 
   rw [hcurve,sub_self,mul_zero] at hpoly
   exact mul_right_cancel₀ hw (sub_eq_zero.mp hpoly)
 
-omit [CompleteSpace K] in
-private theorem normalized_affine_gradient_density (W : WeierstrassCurve K) (hW : NormIntegral W)
-    {t w : K} (ht : ‖t‖ < 1) (hw : ‖w‖ < 1) (hn : w ≠ 0)
-    (hcurve : fw W t w = w) :
-    ‖(w * (affineGradientY W (t/w) (-(w⁻¹)) - t * affineGradientX W (t/w) (-(w⁻¹))))⁻¹‖ = 1 := by
-  rw [← formalJacobian_as_affine_gradient W hn hcurve, norm_inv,
-    formalJacobian_norm W hW ht hw, inv_one]
-
-
 def formalDiscW (W : WeierstrassCurve K) (hW : NormIntegral W) (t : K) : K :=
   if ht : ‖t‖ < 1 then (formalW_existsUnique W hW ht).exists.choose else 0
 
