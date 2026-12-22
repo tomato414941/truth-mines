@@ -24,18 +24,14 @@ Foundational definitions and `0`-`sorry` rigid-analytic theorems for
   power series convergent on `|z| < 1` and uniformly coefficient-bounded power series.
 * `MeromorphicDiscField K := FractionRing (OpenUnitDiscSeries K)` and
   `BoundedMeromorphicField K : IntermediateField K (MeromorphicDiscField K)`, together with the
-  canonical ring isomorphism `boundedMeromorphicEquiv : FractionRing (BoundedPowerSeries K) ≃+*
-  BoundedMeromorphicField K` and quotient characterization `mem_boundedMeromorphicField_iff`.
+  quotient characterization `mem_boundedMeromorphicField_iff`.
 * `normLogMatrix K p a` (`S_a(X) = lim_{n → ∞} C₁(X) ⋯ C_n(X) C_a^{-n}`), Pollack's normalized
-  half-logarithms `pollackEvenHalfLog` (`s₁`) and `pollackOddHalfLog` (`s₂`), `padicLogDivX`, and
-  `padicLog`, with exact `0`-`sorry` proofs of:
+  half-logarithms `pollackPlusHalfLog` (`s₁`) and `pollackMinusHalfLog` (`s₂`), and
+  `padicLogDisc`, with exact `0`-`sorry` proofs of:
   - `normLogMatrix_zero_trace`: `S_0(X) = diag(s₁(X), s₂(X))`;
   - `det_normLogMatrix_eq_mul_halfLogs`: `det S_a(X) = s₁(X) * s₂(X)` for all `a ∈ p ℤ`;
   - `normLogMatrix_neg_trace`: `S_{-a}(X) = diag(1, -1) * S_a(X) * diag(1, -1)`;
-  - `evalDisc_normLogMatrix_of_pow_eq_one`: finite stabilization at `p^m`-th roots of unity
-    (and `evalDisc_normLogMatrix_zero : S_a(0) = 1`);
-  - `sprungLogMatrix_eq_normLogMatrix_mul`: exact matrix factorization connecting `S_a(X)` to
-    Sprung's logarithm matrix `Log_{α,β}(1 + X)` ([Sprung 2012, Definition 6.8](https://arxiv.org/pdf/0903.3419#page=16)).
+  - `evalDisc_normLogMatrix_of_pow_eq_one`: finite stabilization at `p^m`-th roots of unity.
 -/
 
 @[expose] public section
@@ -274,11 +270,6 @@ power series:
 def BoundedMeromorphicField : IntermediateField K (MeromorphicDiscField K) :=
   (fracBoundedToMeroAlgHom K).fieldRange
 
-/-- Explicit `K`-algebra isomorphism `FractionRing (BoundedPowerSeries K) ≃ₐ[K] BoundedMeromorphicField K`. -/
-def boundedMeromorphicAlgEquiv :
-    FractionRing (BoundedPowerSeries K) ≃ₐ[K] BoundedMeromorphicField K :=
-  AlgEquiv.ofInjectiveField (fracBoundedToMeroAlgHom K)
-
 /-- Characterization of `BoundedMeromorphicField K` inside `MeromorphicDiscField K` as quotients
 `f / g` (`g ≠ 0`) of uniformly coefficient-bounded series in `BoundedPowerSeries K`. -/
 theorem mem_boundedMeromorphicField_iff (x : MeromorphicDiscField K) :
@@ -343,8 +334,6 @@ lemma discC_one : discC (1 : K) = 1 := map_one _
 
 @[simp]
 lemma discC_neg (c : K) : discC (-c) = -discC c := map_neg _ c
-
-lemma discC_mul (a b : K) : discC (a * b) = discC a * discC b := map_mul _ a b
 
 /-- Coordinate variable `X ∈ BoundedPowerSeries K`. -/
 def bddX (K : Type*) [NormedField K] [IsUltrametricDist K] : BoundedPowerSeries K :=
@@ -1085,11 +1074,7 @@ def sprungYtilde (K : Type*) [Field K] (a : ℤ) : Matrix (Fin 2) (Fin 2) K :=
 def sprungStepDisc (p : ℕ) (a : ℤ) (k : ℕ) : Matrix (Fin 2) (Fin 2) (OpenUnitDiscSeries K) :=
   !![discC (a : K), phiStepDisc p k; -1, 0]
 
-/-- Sprung's constant matrix `A_a = [[a, p], [-1, 0]]` and explicit inverse `A_a⁻¹`. -/
-def sprungConstMatrix (K : Type*) [Field K] (p : ℕ) (a : ℤ) : Matrix (Fin 2) (Fin 2) K :=
-  !![(a : K), (p : K); -1, 0]
-
-/-- Explicit inverse `A_a⁻¹ = p⁻¹ [[0, -p], [1, a]]`. -/
+/-- Explicit inverse `A_a⁻¹ = p⁻¹ [[0, -p], [1, a]]` of Sprung's constant matrix `A_a = [[a, p], [-1, 0]]`. -/
 def sprungConstMatrixInv (K : Type*) [Field K] (p : ℕ) (a : ℤ) : Matrix (Fin 2) (Fin 2) K :=
   (p : K)⁻¹ • !![(0 : K), -(p : K); 1, (a : K)]
 
@@ -1131,13 +1116,6 @@ lemma inv_mul_colConstMatrix [CharZero K] {p : ℕ} (hp : p ≠ 0) (a : ℤ) :
   have hpK : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp
   ext i j; fin_cases i <;> fin_cases j <;>
     (simp [colConstMatrix, colConstMatrixInv, hpK]; try (field_simp [hpK]; ring))
-
-omit [IsUltrametricDist K] in
-lemma sprungConstMatrix_mul_inv [CharZero K] {p : ℕ} (hp : p ≠ 0) (a : ℤ) :
-    sprungConstMatrix K p a * sprungConstMatrixInv K p a = 1 := by
-  have hpK : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp
-  ext i j; fin_cases i <;> fin_cases j <;>
-    simp [sprungConstMatrix, sprungConstMatrixInv, hpK]
 
 lemma discX_mul_phiStepDisc_zero (p : ℕ) :
     discX K * phiStepDisc p 0 = (1 + discX K) ^ p - 1 := by
@@ -1775,30 +1753,6 @@ lemma normLogApprox_zero_trace_even {p : ℕ} (hp : p ≠ 0) (m : ℕ) :
             rw [ih, hdiag_mul]
             simp only [pollackPlusApprox, pollackMinusApprox, Finset.prod_range_succ]
 
-lemma tendsto_pollackPlusApprox {p : ℕ} (hp : Nat.Prime p)
-    (hp_norm : ‖(p : K)‖ = (p : ℝ)⁻¹) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
-    Tendsto (fun m : ℕ ↦ discNorm (pollackPlusHalfLog K p hp hp_norm -
-      pollackPlusApprox K p m) r) atTop (nhds 0) := by
-  have hev : Tendsto (fun m : ℕ ↦ 2 * m) atTop atTop :=
-    tendsto_atTop_mono (f := id) (fun m ↦ by dsimp; omega) tendsto_id
-  have hsub := (tendsto_normLogApprox p 0 hp hp_norm (dvd_zero _) 0 0 hr0 hr1).comp hev
-  refine hsub.congr fun m ↦ ?_
-  dsimp [Function.comp_def, pollackPlusHalfLog]
-  rw [normLogApprox_zero_trace_even hp.ne_zero m]
-  rfl
-
-lemma tendsto_pollackMinusApprox {p : ℕ} (hp : Nat.Prime p)
-    (hp_norm : ‖(p : K)‖ = (p : ℝ)⁻¹) {r : ℝ} (hr0 : 0 < r) (hr1 : r < 1) :
-    Tendsto (fun m : ℕ ↦ discNorm (pollackMinusHalfLog K p hp hp_norm -
-      pollackMinusApprox K p m) r) atTop (nhds 0) := by
-  have hev : Tendsto (fun m : ℕ ↦ 2 * m) atTop atTop :=
-    tendsto_atTop_mono (f := id) (fun m ↦ by dsimp; omega) tendsto_id
-  have hsub := (tendsto_normLogApprox p 0 hp hp_norm (dvd_zero _) 1 1 hr0 hr1).comp hev
-  refine hsub.congr fun m ↦ ?_
-  dsimp [Function.comp_def, pollackMinusHalfLog]
-  rw [normLogApprox_zero_trace_even hp.ne_zero m]
-  rfl
-
 /-- **Trace-Zero Diagonalization of `S_0(X)`**:
 `S_0(X) = diag(s₁(X), s₂(X))`. -/
 theorem normLogMatrix_zero_trace {p : ℕ} (hp : Nat.Prime p)
@@ -2356,30 +2310,6 @@ theorem sprungHn_mul_inv_eq_normLogApprox_mul_ytilde {p : ℕ} (hp : p ≠ 0) (a
   unfold normLogApprox
   rw [hcol_inter n, Matrix.mul_assoc, ← matrix_map_discC_mul, hinv_inter n,
     matrix_map_discC_mul, Matrix.mul_assoc]
-
-/-- Exact constant-matrix factorization of Sprung's `Log_{α,β}(1 + X)` through `S_a(X)`:
-`Log_{α,β}(1 + X) = S_a(X) C_a^{-c(p)} Y_a [[1, 1], [-α⁻¹, -β⁻¹]]`. -/
-theorem sprungLogMatrix_eq_normLogMatrix_mul {p : ℕ} (hp : Nat.Prime p)
-    (hp_norm : ‖(p : K)‖ = (p : ℝ)⁻¹) {a : ℤ} (ha : (p : ℤ) ∣ a) (α β : K) :
-    sprungLogMatrix K p a hp hp_norm ha α β =
-      normLogMatrix K p a hp hp_norm ha *
-        ((colConstMatrixInv K p a) ^ sprungCExp p * sprungYtilde K a *
-          !![(1 : K), 1; -α⁻¹, -β⁻¹]).map discC := by
-  have hpK : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
-  have h1 : sprungYtilde K a * sprungConstMatrixInv K p a =
-      colConstMatrixInv K p a * sprungYtilde K a := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      simp [sprungYtilde, sprungConstMatrixInv, colConstMatrixInv, Matrix.mul_apply,
-        Fin.sum_univ_two, hpK] <;> ring
-  have hpow : ∀ m : ℕ, sprungYtilde K a * (sprungConstMatrixInv K p a) ^ m =
-      (colConstMatrixInv K p a) ^ m * sprungYtilde K a := by
-    intro m
-    induction m with
-    | zero => simp
-    | succ m ih =>
-        rw [pow_succ, ← Matrix.mul_assoc, ih, Matrix.mul_assoc, h1, ← Matrix.mul_assoc, ← pow_succ]
-  unfold sprungLogMatrix
-  rw [hpow (sprungCExp p)]
 
 end CompleteNormLogMatrix
 

@@ -218,11 +218,6 @@ def teichLift (p n : ℕ) [Fact p.Prime] :
 def IsLittleOLogGrowth {p : ℕ} [Fact p.Prime] (F : OpenUnitDiscSeries ℂ_[p]) : Prop :=
   Tendsto (fun r : ℝ ↦ (1 - r) * discNorm F r) (𝓝[<] (1 : ℝ)) (𝓝 0)
 
-lemma isLittleOLogGrowth_zero {p : ℕ} [Fact p.Prime] :
-    IsLittleOLogGrowth (p := p) (0 : OpenUnitDiscSeries ℂ_[p]) := by
-  unfold IsLittleOLogGrowth
-  simp [discNorm_zero]
-
 lemma IsLittleOLogGrowth.neg {p : ℕ} [Fact p.Prime] {F : OpenUnitDiscSeries ℂ_[p]}
     (hF : IsLittleOLogGrowth (p := p) F) :
     IsLittleOLogGrowth (p := p) (-F) := by

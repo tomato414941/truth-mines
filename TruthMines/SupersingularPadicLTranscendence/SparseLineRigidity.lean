@@ -424,39 +424,9 @@ private lemma natDegree_linForm_le {R : Type*} [CommRing R] (a b : R) :
       (by rw [Polynomial.natDegree_C, zero_add]; exact Polynomial.natDegree_X_le)
   · rw [Polynomial.natDegree_C]; exact Nat.zero_le 1
 
-private lemma natDegree_compHomogPoly_le {R : Type*} [CommRing R] {d : ℕ}
-    (c : Fin (d + 1) → R) (M : Matrix (Fin 2) (Fin 2) R) :
-    (compHomogPoly c M).natDegree ≤ d := by
-  refine (Polynomial.natDegree_sum_le _ _).trans ?_
-  rw [Finset.fold_max_le]
-  refine ⟨Nat.zero_le d, fun k _ ↦ ?_⟩
-  dsimp
-  rw [mul_assoc]
-  refine Polynomial.natDegree_C_mul_le _ _ |>.trans ?_
-  refine Polynomial.natDegree_mul_le.trans ?_
-  have h0 : ((Polynomial.C (M 0 0) * Polynomial.X + Polynomial.C (M 1 0)) ^ k.1).natDegree ≤ k.1 :=
-    Polynomial.natDegree_pow_le.trans
-      ((Nat.mul_le_mul_left k.1 (natDegree_linForm_le (M 0 0) (M 1 0))).trans (Nat.mul_one k.1).le)
-  have h1 : ((Polynomial.C (M 0 1) * Polynomial.X + Polynomial.C (M 1 1)) ^ (d - k.1)).natDegree ≤
-      d - k.1 :=
-    Polynomial.natDegree_pow_le.trans
-      ((Nat.mul_le_mul_left (d - k.1) (natDegree_linForm_le (M 0 1) (M 1 1))).trans
-        (Nat.mul_one (d - k.1)).le)
-  omega
-
 private def compHomog {R : Type*} [CommRing R] {d : ℕ}
     (c : Fin (d + 1) → R) (M : Matrix (Fin 2) (Fin 2) R) : Fin (d + 1) → R :=
   fun j ↦ (compHomogPoly c M).coeff j.1
-
-private lemma toAffinePoly_compHomog {R : Type*} [CommRing R] {d : ℕ}
-    (c : Fin (d + 1) → R) (M : Matrix (Fin 2) (Fin 2) R) :
-    toAffinePoly (compHomog c M) = compHomogPoly c M := by
-  ext i
-  rw [coeff_toAffinePoly]
-  split_ifs with hi
-  · rfl
-  · exact (Polynomial.coeff_eq_zero_of_natDegree_lt
-      ((natDegree_compHomogPoly_le c M).trans_lt (by omega))).symm
 
 private lemma evalHomog_compHomog {R S : Type*} [CommRing R] [CommRing S] {d : ℕ}
     (φ : R →+* S) (c : Fin (d + 1) → R) (M : Matrix (Fin 2) (Fin 2) R) (u : Fin 2 → S) :
@@ -2633,17 +2603,6 @@ private lemma map_phiStepRing {R S : Type*} [CommRing R] [CommRing S]
     (φ : R →+* S) (p k : ℕ) :
     PowerSeries.map φ (phiStepRing R p k) = phiStepRing S p k := by
   simp [phiStepRing]
-
-private lemma map_colHnRing {R S : Type*} [CommRing R] [CommRing S]
-    (φ : R →+* S) (p : ℕ) (a_R : R) (n : ℕ) :
-    (colHnRing p a_R n).map (PowerSeries.map φ) = colHnRing p (φ a_R) n := by
-  induction n with
-  | zero =>
-    ext i j; fin_cases i <;> fin_cases j <;> simp [colHnRing]
-  | succ n ih =>
-    simp only [colHnRing, matrix_map_ringHom_mul, ih]
-    congr 1
-    ext i j; fin_cases i <;> fin_cases j <;> simp [colStepRing, map_phiStepRing]
 
 private lemma constantCoeff_phiStepRing {R : Type*} [CommRing R] (p k : ℕ) :
     PowerSeries.constantCoeff (phiStepRing R p k) = (p : R) := by

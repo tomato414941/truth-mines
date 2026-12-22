@@ -1515,48 +1515,6 @@ private lemma extract_noncollinear_finset {k : Type*} [Field k] :
       · obtain ⟨w, hwR, huw⟩ := hR_cov u huS
         exact ⟨w, Finset.mem_insert_of_mem hwR, huw⟩
 
-private lemma hasFiniteLineOrbit_of_finite_sl2 {k : Type*} [Field k]
-    {S : Set (Fin 4 → k)} (hS_sl2 : S ⊆ SL2Points k)
-    (h1 : ![(1 : k), 0, 0, 1] ∈ S)
-    (hmul : ∀ s₁ ∈ S, ∀ s₂ ∈ S, matToVec4 (vec4ToMat s₁ * vec4ToMat s₂) ∈ S)
-    (hfin : S.Finite) :
-    HasFiniteLineOrbit { vec4ToMat s | s ∈ S } := by
-  classical
-  let e₀ : Fin 2 → k := ![1, 0]
-  have he₀_ne : e₀ ≠ 0 := fun h ↦ one_ne_zero (congrFun h 0)
-  let orb : Finset (Fin 2 → k) := hfin.toFinset.image fun s ↦ vec4ToMat s *ᵥ e₀
-  have horb_ne0 : ∀ u ∈ orb, u ≠ 0 := by
-    intro u hu
-    obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hu
-    have hs_det : Matrix.det (vec4ToMat s) = 1 := by
-      rw [det_vec4ToMat]; exact hS_sl2 (hfin.mem_toFinset.mp hs)
-    intro h0
-    have h1_mul : adjMat2 (vec4ToMat s) *ᵥ (vec4ToMat s *ᵥ e₀) = 0 := by rw [h0, Matrix.mulVec_zero]
-    rw [Matrix.mulVec_mulVec, adjMat2_mul, hs_det, one_smul, Matrix.one_mulVec] at h1_mul
-    exact he₀_ne h1_mul
-  have horb_nonempty : orb.Nonempty :=
-    ⟨vec4ToMat ![(1 : k), 0, 0, 1] *ᵥ e₀,
-      Finset.mem_image.mpr ⟨![1, 0, 0, 1], hfin.mem_toFinset.mpr h1, rfl⟩⟩
-  obtain ⟨R, hR_sub, hR_ne, hR_pair, hR_cov⟩ := extract_noncollinear_finset orb horb_ne0
-  have hd_pos : 1 ≤ R.card := Finset.card_pos.mpr (hR_ne horb_nonempty)
-  let eFin : Fin R.card ≃ ↥R := R.equivFin.symm
-  refine ⟨R.card, hd_pos, fun i ↦ (eFin i).1,
-    fun i ↦ horb_ne0 _ (hR_sub (eFin i).2),
-    fun i j hij ↦ hR_pair _ (eFin i).2 _ (eFin j).2 fun hval ↦ hij (eFin.injective (Subtype.ext hval)),
-    ?_⟩
-  rintro _ ⟨s, hsS, rfl⟩ i
-  obtain ⟨s_i, hsi_fin, hsi_eq⟩ := Finset.mem_image.mp (hR_sub (eFin i).2)
-  have hprod_S : matToVec4 (vec4ToMat s * vec4ToMat s_i) ∈ S :=
-    hmul s hsS s_i (hfin.mem_toFinset.mp hsi_fin)
-  have hmem_orb : vec4ToMat s *ᵥ (eFin i).1 ∈ orb := by
-    rw [← hsi_eq, Matrix.mulVec_mulVec]
-    refine Finset.mem_image.mpr ⟨matToVec4 (vec4ToMat s * vec4ToMat s_i),
-      hfin.mem_toFinset.mpr hprod_S, ?_⟩
-    rw [vec4ToMat_matToVec4]
-  obtain ⟨w, hwR, hcol⟩ := hR_cov _ hmem_orb
-  refine ⟨R.equivFin ⟨w, hwR⟩, ?_⟩
-  simpa [eFin] using hcol
-
 private lemma exists_ker_vec_of_det_zero {k : Type*} [Field k]
     {A : Matrix (Fin 2) (Fin 2) k} (hdet : Matrix.det A = 0) (hA_ne : A ≠ 0) :
     ∃ v₀ : Fin 2 → k, v₀ ≠ 0 ∧ A *ᵥ v₀ = 0 ∧
@@ -3910,10 +3868,6 @@ lemma finiteDimensional_le_kSubfield (p : ℕ) [Fact p.Prime]
 instance instAlgebraPadicMero (p : ℕ) [Fact p.Prime] :
     Algebra ℚ_[p] (MeromorphicDiscField ℂ_[p]) :=
   ((algebraMap ℂ_[p] (MeromorphicDiscField ℂ_[p])).comp (algebraMap ℚ_[p] ℂ_[p])).toAlgebra
-lemma lBounded_mono {p : ℕ} [Fact p.Prime]
-    {L₁ L₂ : IntermediateField ℚ_[p] ℂ_[p]} (h : L₁ ≤ L₂)
-    (f : LBoundedPowerSeries p L₁) : (f : BoundedPowerSeries ℂ_[p]) ∈ LBoundedPowerSeries p L₂ :=
-  fun n ↦ h (f.2 n)
 
 def lBoundedInclusion {p : ℕ} [Fact p.Prime]
     {L₁ L₂ : IntermediateField ℚ_[p] ℂ_[p]} (h : L₁ ≤ L₂) :
@@ -4514,9 +4468,6 @@ lemma toMero_phiStepDisc_zero_ne_zero (p : ℕ) [Fact p.Prime] :
 
 def phiZeroAlgBdd (p : ℕ) [Fact p.Prime] : AlgBoundedMeroField p :=
   ⟨toMero (phiStepDisc (K := ℂ_[p]) p 0), toMero_phiStepDisc_zero_mem_algBounded p⟩
-
-lemma phiZeroAlgBdd_ne_zero (p : ℕ) [Fact p.Prime] : phiZeroAlgBdd p ≠ 0 :=
-  fun h0 ↦ toMero_phiStepDisc_zero_ne_zero p (congrArg Subtype.val h0)
 
 def algBddToL'Hom (p : ℕ) [Fact p.Prime] (a : ℤ) (ha : (p : ℤ) ∣ a) :
     AlgBoundedMeroField p →+* sixLogAdjoinField p a ha :=

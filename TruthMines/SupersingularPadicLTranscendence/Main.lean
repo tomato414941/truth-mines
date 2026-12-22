@@ -42,19 +42,23 @@ Exports the unified theorem `headline_supersingular_padic_l_transcendence` (`0 s
    `(toMero L.1, toMero L.2)` are algebraically independent over `ℬ_p`, remain algebraically
    independent over `ℬ_p(log_p(1 + X))` when `apTrace W p ≠ 0`, and have exact relative
    transcendence degree `1` over `ℬ_p(log_p(1 + X))` when `apTrace W p = 0`.
-5. **Unconditional Multi-Curve Upper Bounds (`≤ 5` at `p ∈ {2, 3}`, `≤ 2` at `p ≥ 5`) and Exact
-   Two-Curve & Universal Multi-Curve Realizations (under explicit modularity hypotheses)**:
-   unconditionally `ℬ_p.relDegree (ClassicalSupersingularField p ι) ≤ 5` for `p ∈ {2, 3}` and
-   `≤ 2` for `p ≥ 5`; unconditionally `11a1`, `27a1`, `26b1`, `32a1` satisfy the stated good
-   supersingular reduction, trace, Fricke sign `w = 1`, and central modular-symbol nonvanishing
-   properties (with `32a1` good supersingular for all `p ≥ 5` with `p % 4 = 3` and `27a1` for all
-   `p ≥ 5` with `p % 3 = 2`); and given the matching weight-`2` Fricke modular forms (`S2 11` +
-   `HasModularFormAwayFrom curve27a1 2` at `p = 2`, `S2 26` + `HasModularFormAwayFrom curve32a1 3`
-   at `p = 3`, and existence of one good supersingular curve satisfying `HasModularFormAwayFrom` at
-   `p ≥ 5`), both the restricted two-curve subfields `TwoCurveSupersingularField curve11a1 curve27a1 2 ι`
-   and `TwoCurveSupersingularField curve26b1 curve32a1 3 ι` and the universal fields
-   `ClassicalSupersingularField p ι` achieve the exact upper bounds (`5` at `p ∈ {2, 3}` and `2`
-   at `p ≥ 5`).
+5. **Multi-Curve Transcendence Upper Bounds (`≤ 5` at `p ∈ {2, 3}`, `≤ 2` at `p ≥ 5`), Unconditional
+   Explicit Curve Reduction & Modular-Symbol Certificates, and Exact Two-Curve & Multi-Curve
+   Realizations (under explicit modularity premises)**:
+   under `(∀ W [W.IsElliptic], HasGoodSupersingularReductionAt W p → HasModularFormAwayFrom W p)`,
+   `ℬ_p.relDegree (ClassicalSupersingularField p ι) ≤ 5` for `p ∈ {2, 3}` and `≤ 2` for `p ≥ 5`;
+   unconditionally Cremona curves `11a1`, `27a1`, `26b1`, and `32a2` (LMFDB `32.a2`) satisfy the
+   stated good supersingular reduction, trace, Fricke sign `w = 1`, and untwisted and
+   quadratic-twisted central modular-symbol difference nonvanishing properties (for conductors `4`
+   and `3`); given the matching weight-`2` Fricke modular forms for the named pairs (`S2 11` +
+   `HasModularFormAwayFrom curve27a1 2` at `p = 2`, and `S2 26` +
+   `HasModularFormAwayFrom curve32a2 3` at `p = 3`), the restricted two-curve subfields
+   `TwoCurveSupersingularField curve11a1 curve27a1 2 ι` and
+   `TwoCurveSupersingularField curve26b1 curve32a2 3 ι` achieve exact transcendence degree `5`
+   (and `ClassicalSupersingularField p ι` likewise achieves `5` under modularity of good
+   supersingular curves at `p`); and for `p ≥ 5`, under modularity of good supersingular curves at
+   `p` and existence of one rational elliptic curve with good supersingular reduction at `p`,
+   `ClassicalSupersingularField p ι` achieves exact transcendence degree `2`.
 -/
 
 @[expose] public section
@@ -133,11 +137,13 @@ theorem headline_supersingular_padic_l_transcendence :
                 let Blog := (BoundedMeromorphicField ℂ_[p]).adjoinSet
                   {toMero (padicLogDisc ℂ_[p] (Fact.out : p.Prime) (padicComplex_norm_p p))}
                 Blog.relDegree (Blog.adjoinSet {toMero L.1, toMero L.2}) = 1))) ∧
-    -- (V) Universal multi-curve transcendence upper bounds (`≤ 5` at `p ∈ {2, 3}`, `≤ 2` at `p ≥ 5`)
-    --     and exact two-curve & universal multi-curve realizations (`= 5` at `p = 2` via
-    --     `11a1` + `27a1`, `= 5` at `p = 3` via `26b1` + `32a1`, and `= 2` at `p ≥ 5` given a
-    --     modular good supersingular curve)
+    -- (V) Multi-curve transcendence upper bounds (`≤ 5` at `p ∈ {2, 3}`, `≤ 2` at `p ≥ 5` under
+    --     explicit modularity of good supersingular curves at `p`), explicit reduction &
+    --     modular-symbol certificates, and exact two-curve & multi-curve realizations (`= 5` at
+    --     `p = 2` via `11a1` + `27a1`, `= 5` at `p = 3` via `26b1` + `32a2`, and `= 2` at `p ≥ 5`)
     ((∀ (p : ℕ) [Fact p.Prime] (ι : ℂ →+* ℂ_[p]),
+        (∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+          HasGoodSupersingularReductionAt W p → HasModularFormAwayFrom W p) →
         ((p = 2 ∨ p = 3) →
           (BoundedMeromorphicField ℂ_[p]).relDegree (ClassicalSupersingularField p ι) ≤ 5) ∧
         (5 ≤ p →
@@ -166,12 +172,14 @@ theorem headline_supersingular_padic_l_transcendence :
          HasModularFormAwayFrom curve27a1 2 →
          (BoundedMeromorphicField ℂ_[2]).relDegree
            (TwoCurveSupersingularField curve11a1 curve27a1 2 ι) = 5 ∧
-         (BoundedMeromorphicField ℂ_[2]).relDegree (ClassicalSupersingularField 2 ι) = 5)) ∧
+         ((∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+             HasGoodSupersingularReductionAt W 2 → HasModularFormAwayFrom W 2) →
+           (BoundedMeromorphicField ℂ_[2]).relDegree (ClassicalSupersingularField 2 ι) = 5))) ∧
       (letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
        HasGoodSupersingularReductionAt curve26b1 3 ∧
        apTrace curve26b1 3 = -3 ∧
-       HasGoodSupersingularReductionAt curve32a1 3 ∧
-       apTrace curve32a1 3 = 0 ∧
+       HasGoodSupersingularReductionAt curve32a2 3 ∧
+       apTrace curve32a2 3 = 0 ∧
        (∀ (w : ℂ) (f : FrickeForms.S2 26),
          FrickeInterpolation.Sign w → FrickeForms.Fricke f w →
          (∀ j : ℕ, j ≠ 0 →
@@ -188,19 +196,18 @@ theorem headline_supersingular_padic_l_transcendence :
            FrickeInterpolation.Sign w ∧ FrickeForms.Fricke f w ∧
            ∀ j : ℕ, j ≠ 0 →
              PowerSeries.coeff j (UpperHalfPlane.qExpansion 1 f) = (curve26b1.LFunction j : ℂ)) →
-         HasModularFormAwayFrom curve32a1 3 →
+         HasModularFormAwayFrom curve32a2 3 →
          (BoundedMeromorphicField ℂ_[3]).relDegree
-           (TwoCurveSupersingularField curve26b1 curve32a1 3 ι) = 5 ∧
-         (BoundedMeromorphicField ℂ_[3]).relDegree (ClassicalSupersingularField 3 ι) = 5)) ∧
-      (∀ (p : ℕ) [Fact p.Prime], 5 ≤ p →
+           (TwoCurveSupersingularField curve26b1 curve32a2 3 ι) = 5 ∧
+         ((∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+             HasGoodSupersingularReductionAt W 3 → HasModularFormAwayFrom W 3) →
+           (BoundedMeromorphicField ℂ_[3]).relDegree (ClassicalSupersingularField 3 ι) = 5))) ∧
+      (∀ (p : ℕ) [Fact p.Prime], 5 ≤ p → ∀ (ι : ℂ →+* ℂ_[p]),
         (∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
-          HasGoodSupersingularReductionAt W p → apTrace W p = 0) ∧
-        (p % 4 = 3 → HasGoodSupersingularReductionAt curve32a1 p) ∧
-        (p % 3 = 2 → HasGoodSupersingularReductionAt curve27a1 p) ∧
-        (∀ (ι : ℂ →+* ℂ_[p]),
-          (∃ (W : WeierstrassCurve ℚ) (_ : W.IsElliptic),
-            HasGoodSupersingularReductionAt W p ∧ HasModularFormAwayFrom W p) →
-          (BoundedMeromorphicField ℂ_[p]).relDegree (ClassicalSupersingularField p ι) = 2))) := by
+          HasGoodSupersingularReductionAt W p → HasModularFormAwayFrom W p) →
+        (∃ (W : WeierstrassCurve ℚ) (_ : W.IsElliptic),
+          HasGoodSupersingularReductionAt W p) →
+        (BoundedMeromorphicField ℂ_[p]).relDegree (ClassicalSupersingularField p ι) = 2)) := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro p _
     exact ⟨pollackHalfLogs_algebraicIndependent p,
@@ -216,10 +223,11 @@ theorem headline_supersingular_padic_l_transcendence :
     refine ⟨(exists_supersingular_frobenius_roots W p hss.1).1, ?_⟩
     intro η ι Ω hΩ α β hsum hprod
     exact single_curve_classical_supersingular_transcendence hss hmod η ι hΩ hsum hprod
-  · exact ⟨fun p _ ι ↦ relDegree_classicalSupersingularField_le p ι,
+  · exact ⟨fun p _ ι hmod_all ↦ relDegree_classicalSupersingularField_le p ι hmod_all,
       multi_curve_classical_supersingular_degree_five_at_two,
       multi_curve_classical_supersingular_degree_five_at_three,
-      fun p _ hp5 ↦ multi_curve_classical_supersingular_degree_two_ge_five p hp5⟩
+      fun p _ hp5 ι hmod_all hex ↦
+        multi_curve_classical_supersingular_degree_two_ge_five p hp5 ι hmod_all hex⟩
 
 end TruthMines.SupersingularPadicLTranscendence
 

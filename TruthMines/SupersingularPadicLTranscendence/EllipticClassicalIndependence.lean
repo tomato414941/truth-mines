@@ -26,9 +26,10 @@ supersingular `p`-adic `L`-functions of modular rational elliptic curves (`0 sor
   every tame character `η`, every `ι : ℂ →+* ℂ_[p]`, and every nonzero period `Ω ∈ ℂ`, remaining
   algebraically independent over `ℬ_p(log_p(1 + X))` when `apTrace W p ≠ 0` and dropping to exact
   relative transcendence degree `1` when `apTrace W p = 0`.
-* `ClassicalSupersingularField`, `relDegree_classicalSupersingularField_le`, and exact multi-curve
-  realizations (`= 5` at `p = 2` via `11a1` + `27a1`, `= 5` at `p = 3` via `26b1` + `32a1`, and
-  `= 2` at every `p ≥ 5`).
+* `ClassicalSupersingularField`, `TwoCurveSupersingularField`,
+  `relDegree_classicalSupersingularField_le` (under explicit modularity of good supersingular
+  curves at `p`), and exact two-curve and multi-curve realizations (`= 5` at `p = 2` via
+  `11a1` + `27a1`, `= 5` at `p = 3` via `26b1` + `32a2`, and `= 2` at `p ≥ 5`).
 -/
 
 @[expose] public section
@@ -829,29 +830,30 @@ theorem single_curve_classical_supersingular_transcendence
   exact ⟨L, hLPair, hL_uniq, hai_pair, hcase_nz, hcase_zero_deg⟩
 
 /-- The set of all classical supersingular elliptic `p`-adic `L`-functions (in
-`MeromorphicDiscField ℂ_[p]`) across all modular rational elliptic curves `W / ℚ` with good
-supersingular reduction at `p`, all tame characters `η`, all nonzero periods `Ω`, and all
-Frobenius roots `α`. -/
+`MeromorphicDiscField ℂ_[p]`) across all rational elliptic curves `W / ℚ` with good supersingular
+reduction at `p`, all tame characters `η`, all nonzero periods `Ω`, and all Frobenius roots `α`
+(with no modularity hypothesis baked into the set). -/
 def classicalSupersingularSet (p : ℕ) [Fact p.Prime] (ι : ℂ →+* ℂ_[p]) :
     Set (MeromorphicDiscField ℂ_[p]) :=
   { x | ∃ (W : WeierstrassCurve ℚ) (_ : W.IsElliptic)
-      (_ : HasGoodSupersingularReductionAt W p) (_ : HasModularFormAwayFrom W p)
+      (_ : HasGoodSupersingularReductionAt W p)
       (η : TameDelta p →* ℤ_[p]ˣ) (Ω : ℂ) (_ : Ω ≠ 0)
       (α β : ℂ_[p]) (_ : α + β = (apTrace W p : ℂ_[p])) (_ : α * β = (p : ℂ_[p]))
       (F : OpenUnitDiscSeries ℂ_[p]),
       IsClassicalSupersingularLFunction W p η ι Ω α F ∧ x = toMero F }
 
-/-- The universal classical supersingular elliptic `p`-adic `L`-field `ℱ_p(ι)` obtained by
+/-- The multi-curve classical supersingular elliptic `p`-adic `L`-field `ℱ_p(ι)` obtained by
 adjoining `classicalSupersingularSet p ι` to `BoundedMeromorphicField ℂ_[p]`. -/
 def ClassicalSupersingularField (p : ℕ) [Fact p.Prime] (ι : ℂ →+* ℂ_[p]) :
     IntermediateField ℂ_[p] (MeromorphicDiscField ℂ_[p]) :=
   (BoundedMeromorphicField ℂ_[p]).adjoinSet (classicalSupersingularSet p ι)
 
-/-- The restricted classical supersingular elliptic `p`-adic `L`-set generated over `(W₁, W₂)` alone. -/
+/-- The restricted classical supersingular elliptic `p`-adic `L`-set generated over `(W₁, W₂)`
+alone (with no modularity hypothesis baked into the set). -/
 def twoCurveSupersingularSet (W₁ W₂ : WeierstrassCurve ℚ) (p : ℕ) [Fact p.Prime]
     (ι : ℂ →+* ℂ_[p]) : Set (MeromorphicDiscField ℂ_[p]) :=
   { x | ∃ (W : WeierstrassCurve ℚ) (_ : W = W₁ ∨ W = W₂) (_ : W.IsElliptic)
-      (_ : HasGoodSupersingularReductionAt W p) (_ : HasModularFormAwayFrom W p)
+      (_ : HasGoodSupersingularReductionAt W p)
       (η : TameDelta p →* ℤ_[p]ˣ) (Ω : ℂ) (_ : Ω ≠ 0)
       (α β : ℂ_[p]) (_ : α + β = (apTrace W p : ℂ_[p])) (_ : α * β = (p : ℂ_[p]))
       (F : OpenUnitDiscSeries ℂ_[p]),
@@ -863,124 +865,156 @@ def TwoCurveSupersingularField (W₁ W₂ : WeierstrassCurve ℚ) (p : ℕ) [Fac
     (ι : ℂ →+* ℂ_[p]) : IntermediateField ℂ_[p] (MeromorphicDiscField ℂ_[p]) :=
   (BoundedMeromorphicField ℂ_[p]).adjoinSet (twoCurveSupersingularSet W₁ W₂ p ι)
 
-lemma twoCurveSupersingularField_le_classical (W₁ W₂ : WeierstrassCurve ℚ)
-    (p : ℕ) [Fact p.Prime] (ι : ℂ →+* ℂ_[p]) :
-    TwoCurveSupersingularField W₁ W₂ p ι ≤ ClassicalSupersingularField p ι := by
-  rw [TwoCurveSupersingularField, IntermediateField.adjoinSet_le_iff]
-  refine ⟨IntermediateField.le_adjoinSet _ _, ?_⟩
-  rintro x ⟨W, _, hEll, hss, hmod, η, Ω, hΩ, α, β, hsum, hprod, F, hF, hx⟩
-  exact IntermediateField.subset_adjoinSet _ _
-    ⟨W, hEll, hss, hmod, η, Ω, hΩ, α, β, hsum, hprod, F, hF, hx⟩
+private lemma classicalSupersingularLFunction_mem_span
+    {p : ℕ} [Fact p.Prime] {ι : ℂ →+* ℂ_[p]}
+    {W : WeierstrassCurve ℚ} [W.IsElliptic]
+    (hss : HasGoodSupersingularReductionAt W p)
+    (hmod : HasModularFormAwayFrom W p)
+    {η : TameDelta p →* ℤ_[p]ˣ} {Ω : ℂ} (hΩ : Ω ≠ 0)
+    {α β : ℂ_[p]} (hsum : α + β = (apTrace W p : ℂ_[p])) (hprod : α * β = (p : ℂ_[p]))
+    {F : OpenUnitDiscSeries ℂ_[p]} (hF : IsClassicalSupersingularLFunction W p η ι Ω α F)
+    (E : IntermediateField ℂ_[p] (MeromorphicDiscField ℂ_[p]))
+    (hBE : BoundedMeromorphicField ℂ_[p] ≤ E)
+    (hS_mem : ∀ i j : Fin 2,
+      toMero (normLogMatrix ℂ_[p] p (apTrace W p)
+        (Fact.out : p.Prime) (padicComplex_norm_p p) hss.2 i j) ∈ E) :
+    toMero F ∈ E := by
+  let hp : p.Prime := Fact.out
+  let hp_norm := padicComplex_norm_p p
+  have hdiff : α ≠ β := (exists_supersingular_frobenius_roots W p hss.1).2 α β hsum hprod
+  obtain ⟨V, hB, _, _, hinterp⟩ :=
+    general_central_interpolation hss hmod η ι hΩ hsum hprod hdiff
+  let S_log := sprungLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2 α β
+  let F₀ : OpenUnitDiscSeries ℂ_[p] :=
+    (![boundedPairFirstDisc hB, boundedPairSecondDisc hB] ᵥ* S_log) 0
+  have hF₀ : IsClassicalSupersingularLFunction W p η ι Ω α F₀ := by
+    refine ⟨isLittleOLogGrowth_bounded_vecMul_sprungLogMatrix p hss.2 hB α β 0,
+      fun n χ hχ htame ↦ ?_⟩
+    obtain ⟨hex, hall⟩ := hinterp n χ hχ htame
+    refine ⟨hex, fun L_an hL_an ↦ ?_⟩
+    have h0 := congrFun (hall L_an hL_an) 0
+    simpa [F₀, Matrix.vecMul, dotProduct, Fin.sum_univ_two] using h0
+  rw [isClassicalSupersingularLFunction_unique hF hF₀]
+  obtain ⟨hv₀_mem, hv₁_mem⟩ := toMero_boundedPair_mem hB
+  have hC_mem : ∀ c : ℂ_[p], toMero (discC c) ∈ E := fun c ↦ hBE ((BoundedMeromorphicField ℂ_[p]).algebraMap_mem c)
+  dsimp [F₀, S_log, sprungLogMatrix]
+  simp only [Matrix.vecMul, Matrix.mul_apply, dotProduct, Fin.sum_univ_two, Matrix.map_apply,
+    map_add, map_mul]
+  exact add_mem
+    (mul_mem (hBE hv₀_mem)
+      (add_mem (mul_mem (hS_mem 0 0) (hC_mem _)) (mul_mem (hS_mem 0 1) (hC_mem _))))
+    (mul_mem (hBE hv₁_mem)
+      (add_mem (mul_mem (hS_mem 1 0) (hC_mem _)) (mul_mem (hS_mem 1 1) (hC_mem _))))
 
-/-- **Unconditional Universal Multi-Curve Upper Bound**:
-for every prime `p` and embedding `ι : ℂ →+* ℂ_[p]`, the universal classical supersingular field
-`ClassicalSupersingularField p ι` has transcendence degree at most `5` over
+private lemma normLogMatrix_entry_mem_sixLogSpan
+    {p : ℕ} [Fact p.Prime] (W : WeierstrassCurve ℚ) [W.IsElliptic]
+    (hss : HasGoodSupersingularReductionAt W p) (i j : Fin 2) :
+    toMero (normLogMatrix ℂ_[p] p (apTrace W p)
+      (Fact.out : p.Prime) (padicComplex_norm_p p) hss.2 i j) ∈
+      (BoundedMeromorphicField ℂ_[p]).adjoinSet
+        (Set.range (sixLogEntries p (p : ℤ) (dvd_refl (p : ℤ)))) := by
+  let B := BoundedMeromorphicField ℂ_[p]
+  let F₅ := B.adjoinSet (Set.range (sixLogEntries p (p : ℤ) (dvd_refl (p : ℤ))))
+  let hp : p.Prime := Fact.out
+  let hp_norm := padicComplex_norm_p p
+  by_cases hA0 : apTrace W p = 0
+  · have hcongr : normLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2 =
+        normLogMatrix ℂ_[p] p 0 hp hp_norm (dvd_zero _) := by congr 1
+    rw [hcongr, normLogMatrix_zero_trace]
+    fin_cases i <;> fin_cases j
+    · exact IntermediateField.subset_adjoinSet B _ ⟨4, rfl⟩
+    · simp
+    · simp
+    · exact IntermediateField.subset_adjoinSet B _ ⟨5, rfl⟩
+  · have ha_pm : apTrace W p = (p : ℤ) ∨ apTrace W p = -(p : ℤ) := by
+      rcases nonzero_supersingular_trace_classification W p hss hA0 with ⟨rfl, h2⟩ | ⟨rfl, h3⟩
+      · exact h2
+      · exact h3
+    rcases ha_pm with hpos | hneg
+    · have hcongr : normLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2 =
+          normLogMatrix ℂ_[p] p (p : ℤ) hp hp_norm (dvd_refl _) := by congr 1
+      rw [hcongr]
+      fin_cases i <;> fin_cases j
+      · exact IntermediateField.subset_adjoinSet B _ ⟨0, rfl⟩
+      · exact IntermediateField.subset_adjoinSet B _ ⟨1, rfl⟩
+      · exact IntermediateField.subset_adjoinSet B _ ⟨2, rfl⟩
+      · exact IntermediateField.subset_adjoinSet B _ ⟨3, rfl⟩
+    · have hcongr : normLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2 =
+          normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm (dvd_neg.mpr (dvd_refl (p : ℤ))) := by
+        congr 1
+      rw [hcongr]
+      have hneg_mat := normLogMatrix_neg_trace (K := ℂ_[p]) hp hp_norm (dvd_refl (p : ℤ))
+      let Sp := normLogMatrix ℂ_[p] p (p : ℤ) hp hp_norm (dvd_refl (p : ℤ))
+      have he00 : normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm
+          (dvd_neg.mpr (dvd_refl (p : ℤ))) 0 0 = Sp 0 0 := by
+        rw [hneg_mat]; simp [Sp, Matrix.mul_apply, Fin.sum_univ_two, discC]
+      have he01 : normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm
+          (dvd_neg.mpr (dvd_refl (p : ℤ))) 0 1 = -Sp 0 1 := by
+        rw [hneg_mat]; simp [Sp, Matrix.mul_apply, Fin.sum_univ_two, discC]; ring
+      have he10 : normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm
+          (dvd_neg.mpr (dvd_refl (p : ℤ))) 1 0 = -Sp 1 0 := by
+        rw [hneg_mat]; simp [Sp, Matrix.mul_apply, Fin.sum_univ_two, discC]; ring
+      have he11 : normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm
+          (dvd_neg.mpr (dvd_refl (p : ℤ))) 1 1 = Sp 1 1 := by
+        rw [hneg_mat]; simp [Sp, Matrix.mul_apply, Fin.sum_univ_two, discC]; ring
+      fin_cases i <;> fin_cases j
+      · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm _ 0 0) ∈ F₅
+        rw [he00]; exact IntermediateField.subset_adjoinSet B _ ⟨0, rfl⟩
+      · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm _ 0 1) ∈ F₅
+        rw [he01, map_neg]; exact neg_mem (IntermediateField.subset_adjoinSet B _ ⟨1, rfl⟩)
+      · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm _ 1 0) ∈ F₅
+        rw [he10, map_neg]; exact neg_mem (IntermediateField.subset_adjoinSet B _ ⟨2, rfl⟩)
+      · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm _ 1 1) ∈ F₅
+        rw [he11]; exact IntermediateField.subset_adjoinSet B _ ⟨3, rfl⟩
+
+private lemma relDegree_twoCurveSupersingularField_le_five
+    {W₁ W₂ : WeierstrassCurve ℚ} [W₁.IsElliptic] [W₂.IsElliptic]
+    {p : ℕ} [Fact p.Prime] (hp23 : p = 2 ∨ p = 3) (ι : ℂ →+* ℂ_[p])
+    (hmod₁ : HasModularFormAwayFrom W₁ p) (hmod₂ : HasModularFormAwayFrom W₂ p) :
+    (BoundedMeromorphicField ℂ_[p]).relDegree (TwoCurveSupersingularField W₁ W₂ p ι) ≤ 5 := by
+  let B := BoundedMeromorphicField ℂ_[p]
+  let F₅ := B.adjoinSet (Set.range (sixLogEntries p (p : ℤ) (dvd_refl (p : ℤ))))
+  have hle : TwoCurveSupersingularField W₁ W₂ p ι ≤ F₅ := by
+    rw [TwoCurveSupersingularField, IntermediateField.adjoinSet_le_iff]
+    refine ⟨IntermediateField.le_adjoinSet B _, ?_⟩
+    rintro x ⟨W, hW_eq, hEll, hss, η, Ω, hΩ, α, β, hsum, hprod, F, hF, rfl⟩
+    let _ : W.IsElliptic := hEll
+    have hmod : HasModularFormAwayFrom W p := by
+      rcases hW_eq with rfl | rfl
+      · exact hmod₁
+      · exact hmod₂
+    exact classicalSupersingularLFunction_mem_span hss hmod hΩ hsum hprod hF F₅
+      (IntermediateField.le_adjoinSet B _) (normLogMatrix_entry_mem_sixLogSpan W hss)
+  calc B.relDegree (TwoCurveSupersingularField W₁ W₂ p ι)
+      ≤ B.relDegree F₅ := IntermediateField.relDegree_mono hle
+    _ = 5 := relDegree_sixLogEntries_eq_five hp23 (Or.inl rfl) (dvd_refl _)
+
+/-- **Multi-Curve Transcendence Upper Bound (under explicit modularity of good supersingular
+curves at `p`)**:
+for every prime `p` and embedding `ι : ℂ →+* ℂ_[p]`, assuming every rational elliptic curve `W / ℚ`
+with good supersingular reduction at `p` satisfies `HasModularFormAwayFrom W p`, the multi-curve
+field `ClassicalSupersingularField p ι` has transcendence degree at most `5` over
 `BoundedMeromorphicField ℂ_[p]` when `p ∈ {2, 3}`, and at most `2` when `p ≥ 5`. -/
 theorem relDegree_classicalSupersingularField_le
-    (p : ℕ) [Fact p.Prime] (ι : ℂ →+* ℂ_[p]) :
+    (p : ℕ) [Fact p.Prime] (ι : ℂ →+* ℂ_[p])
+    (hmod_all : ∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+      HasGoodSupersingularReductionAt W p → HasModularFormAwayFrom W p) :
     let B := BoundedMeromorphicField ℂ_[p]
     ((p = 2 ∨ p = 3) → B.relDegree (ClassicalSupersingularField p ι) ≤ 5) ∧
     (5 ≤ p → B.relDegree (ClassicalSupersingularField p ι) ≤ 2) := by
   intro B
-  have hp : p.Prime := Fact.out
-  have hp_norm := padicComplex_norm_p p
-  have hmem_span : ∀ {x : MeromorphicDiscField ℂ_[p]}, x ∈ classicalSupersingularSet p ι →
-      ∀ E : IntermediateField ℂ_[p] (MeromorphicDiscField ℂ_[p]), B ≤ E →
-      (∀ (W : WeierstrassCurve ℚ) [W.IsElliptic]
-        (hss : HasGoodSupersingularReductionAt W p) (i j : Fin 2),
-        toMero (normLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2 i j) ∈ E) →
-      x ∈ E := by
-    rintro x ⟨W, hEll, hss, hmod, η, Ω, hΩ, α, β, hsum, hprod, F, hF, rfl⟩ E hBE hS_mem
-    let _ : W.IsElliptic := hEll
-    have hdiff : α ≠ β := (exists_supersingular_frobenius_roots W p hss.1).2 α β hsum hprod
-    obtain ⟨V, hB, _, _, hinterp⟩ :=
-      general_central_interpolation hss hmod η ι hΩ hsum hprod hdiff
-    let S_log := sprungLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2 α β
-    let F₀ : OpenUnitDiscSeries ℂ_[p] :=
-      (![boundedPairFirstDisc hB, boundedPairSecondDisc hB] ᵥ* S_log) 0
-    have hF₀ : IsClassicalSupersingularLFunction W p η ι Ω α F₀ := by
-      refine ⟨isLittleOLogGrowth_bounded_vecMul_sprungLogMatrix p hss.2 hB α β 0,
-        fun n χ hχ htame ↦ ?_⟩
-      obtain ⟨hex, hall⟩ := hinterp n χ hχ htame
-      refine ⟨hex, fun L_an hL_an ↦ ?_⟩
-      have h0 := congrFun (hall L_an hL_an) 0
-      simpa [F₀, Matrix.vecMul, dotProduct, Fin.sum_univ_two] using h0
-    have hF_eq : F = F₀ := isClassicalSupersingularLFunction_unique hF hF₀
-    rw [hF_eq]
-    obtain ⟨hv₀_mem, hv₁_mem⟩ := toMero_boundedPair_mem hB
-    have hC_mem : ∀ c : ℂ_[p], toMero (discC c) ∈ E := fun c ↦ hBE (B.algebraMap_mem c)
-    dsimp [F₀, S_log, sprungLogMatrix]
-    simp only [Matrix.vecMul, Matrix.mul_apply, dotProduct, Fin.sum_univ_two, Matrix.map_apply,
-      map_add, map_mul]
-    exact add_mem
-      (mul_mem (hBE hv₀_mem)
-        (add_mem (mul_mem (hS_mem W hss 0 0) (hC_mem _))
-          (mul_mem (hS_mem W hss 0 1) (hC_mem _))))
-      (mul_mem (hBE hv₁_mem)
-        (add_mem (mul_mem (hS_mem W hss 1 0) (hC_mem _))
-          (mul_mem (hS_mem W hss 1 1) (hC_mem _))))
+  let hp : p.Prime := Fact.out
+  let hp_norm := padicComplex_norm_p p
   constructor
   · intro hp23
     let F₅ := B.adjoinSet (Set.range (sixLogEntries p (p : ℤ) (dvd_refl (p : ℤ))))
     have hle : ClassicalSupersingularField p ι ≤ F₅ := by
       rw [ClassicalSupersingularField, IntermediateField.adjoinSet_le_iff]
-      refine ⟨IntermediateField.le_adjoinSet B _, fun x hx ↦
-        hmem_span hx F₅ (IntermediateField.le_adjoinSet B _) ?_⟩
-      intro W _ hss i j
-      by_cases hA0 : apTrace W p = 0
-      · have hcongr : normLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2 =
-            normLogMatrix ℂ_[p] p 0 hp hp_norm (dvd_zero _) := by congr 1
-        rw [hcongr, normLogMatrix_zero_trace]
-        fin_cases i <;> fin_cases j
-        · exact IntermediateField.subset_adjoinSet B _ ⟨4, rfl⟩
-        · simp
-        · simp
-        · exact IntermediateField.subset_adjoinSet B _ ⟨5, rfl⟩
-      · have ha_pm : apTrace W p = (p : ℤ) ∨ apTrace W p = -(p : ℤ) := by
-          rcases nonzero_supersingular_trace_classification W p hss hA0 with
-            ⟨rfl, h2⟩ | ⟨rfl, h3⟩
-          · exact h2
-          · exact h3
-        rcases ha_pm with hpos | hneg
-        · have hcongr : normLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2 =
-              normLogMatrix ℂ_[p] p (p : ℤ) hp hp_norm (dvd_refl _) := by congr 1
-          rw [hcongr]
-          fin_cases i <;> fin_cases j
-          · exact IntermediateField.subset_adjoinSet B _ ⟨0, rfl⟩
-          · exact IntermediateField.subset_adjoinSet B _ ⟨1, rfl⟩
-          · exact IntermediateField.subset_adjoinSet B _ ⟨2, rfl⟩
-          · exact IntermediateField.subset_adjoinSet B _ ⟨3, rfl⟩
-        · have hcongr : normLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2 =
-              normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm (dvd_neg.mpr (dvd_refl (p : ℤ))) := by
-            congr 1
-          rw [hcongr]
-          have hneg_mat := normLogMatrix_neg_trace (K := ℂ_[p]) hp hp_norm (dvd_refl (p : ℤ))
-          let Sp := normLogMatrix ℂ_[p] p (p : ℤ) hp hp_norm (dvd_refl (p : ℤ))
-          have he00 : normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm
-              (dvd_neg.mpr (dvd_refl (p : ℤ))) 0 0 = Sp 0 0 := by
-            rw [hneg_mat]; simp [Sp, Matrix.mul_apply, Fin.sum_univ_two, discC]
-          have he01 : normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm
-              (dvd_neg.mpr (dvd_refl (p : ℤ))) 0 1 = -Sp 0 1 := by
-            rw [hneg_mat]; simp [Sp, Matrix.mul_apply, Fin.sum_univ_two, discC]; ring
-          have he10 : normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm
-              (dvd_neg.mpr (dvd_refl (p : ℤ))) 1 0 = -Sp 1 0 := by
-            rw [hneg_mat]; simp [Sp, Matrix.mul_apply, Fin.sum_univ_two, discC]; ring
-          have he11 : normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm
-              (dvd_neg.mpr (dvd_refl (p : ℤ))) 1 1 = Sp 1 1 := by
-            rw [hneg_mat]; simp [Sp, Matrix.mul_apply, Fin.sum_univ_two, discC]; ring
-          fin_cases i <;> fin_cases j
-          · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm _ 0 0) ∈ F₅
-            rw [he00]
-            exact IntermediateField.subset_adjoinSet B _ ⟨0, rfl⟩
-          · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm _ 0 1) ∈ F₅
-            rw [he01, map_neg]
-            exact neg_mem (IntermediateField.subset_adjoinSet B _ ⟨1, rfl⟩)
-          · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm _ 1 0) ∈ F₅
-            rw [he10, map_neg]
-            exact neg_mem (IntermediateField.subset_adjoinSet B _ ⟨2, rfl⟩)
-          · change toMero (normLogMatrix ℂ_[p] p (-(p : ℤ)) hp hp_norm _ 1 1) ∈ F₅
-            rw [he11]
-            exact IntermediateField.subset_adjoinSet B _ ⟨3, rfl⟩
+      refine ⟨IntermediateField.le_adjoinSet B _, ?_⟩
+      rintro x ⟨W, hEll, hss, η, Ω, hΩ, α, β, hsum, hprod, F, hF, rfl⟩
+      let _ : W.IsElliptic := hEll
+      exact classicalSupersingularLFunction_mem_span hss (hmod_all W hss) hΩ hsum hprod hF F₅
+        (IntermediateField.le_adjoinSet B _) (normLogMatrix_entry_mem_sixLogSpan W hss)
     calc B.relDegree (ClassicalSupersingularField p ι)
         ≤ B.relDegree F₅ := IntermediateField.relDegree_mono hle
       _ = 5 := relDegree_sixLogEntries_eq_five hp23 (Or.inl rfl) (dvd_refl _)
@@ -989,9 +1023,11 @@ theorem relDegree_classicalSupersingularField_le
       toMero (pollackMinusHalfLog ℂ_[p] p hp hp_norm)}
     have hle : ClassicalSupersingularField p ι ≤ F₂ := by
       rw [ClassicalSupersingularField, IntermediateField.adjoinSet_le_iff]
-      refine ⟨IntermediateField.le_adjoinSet B _, fun x hx ↦
-        hmem_span hx F₂ (IntermediateField.le_adjoinSet B _) ?_⟩
-      intro W _ hss i j
+      refine ⟨IntermediateField.le_adjoinSet B _, ?_⟩
+      rintro x ⟨W, hEll, hss, η, Ω, hΩ, α, β, hsum, hprod, F, hF, rfl⟩
+      let _ : W.IsElliptic := hEll
+      refine classicalSupersingularLFunction_mem_span hss (hmod_all W hss) hΩ hsum hprod hF F₂
+        (IntermediateField.le_adjoinSet B _) fun i j ↦ ?_
       have hA0 : apTrace W p = 0 := by
         by_contra hne
         rcases nonzero_supersingular_trace_classification W p hss hne with ⟨h2, _⟩ | ⟨h3, _⟩ <;>
@@ -1009,9 +1045,9 @@ theorem relDegree_classicalSupersingularField_le
       _ = 2 := relDegree_pollackHalfLogs_eq_two p
 
 /-! ## Section 3: Explicit Integral Curve Reduction, `p ≥ 5` Exact Degree `2`, and Concrete
-    Multi-Curve Realizations at `p = 2` (`11a1 + 27a1`) and `p = 3` (`26b1 + 32a1`) -/
+    Multi-Curve Realizations at `p = 2` (`11a1 + 27a1`) and `p = 3` (`26b1 + 32a2`) -/
 
-/-- Cremona curve `11a1` (`y² - y = x³ - x² - 10 x - 20`, conductor `11`, `a₂ = -2`). -/
+/-- Cremona curve `11a1` (`y² + y = x³ - x² - 10 x - 20`, conductor `11`, `a₂ = -2`). -/
 def curve11a1 : WeierstrassCurve ℚ :=
   { a₁ := 0, a₂ := -1, a₃ := 1, a₄ := -10, a₆ := -20 }
 
@@ -1023,8 +1059,9 @@ def curve27a1 : WeierstrassCurve ℚ :=
 def curve26b1 : WeierstrassCurve ℚ :=
   { a₁ := 1, a₂ := -1, a₃ := 1, a₄ := -3, a₆ := 3 }
 
-/-- Cremona curve `32a1` (`y² = x³ - x`, conductor `32`, CM by `ℤ[i]`, `a₃ = 0`). -/
-def curve32a1 : WeierstrassCurve ℚ :=
+/-- Cremona curve `32a2` (LMFDB `32.a2`, `y² = x³ - x`, conductor `32`, discriminant `64`,
+CM by `ℤ[i]`, `a₃ = 0`). -/
+def curve32a2 : WeierstrassCurve ℚ :=
   { a₁ := 0, a₂ := 0, a₃ := 0, a₄ := -1, a₆ := 0 }
 
 lemma isElliptic_curve11a1 : curve11a1.IsElliptic := by
@@ -1037,9 +1074,9 @@ lemma isElliptic_curve27a1 : curve27a1.IsElliptic := by
   norm_num [curve27a1, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
     WeierstrassCurve.b₆, WeierstrassCurve.b₈]
 
-lemma isElliptic_curve32a1 : curve32a1.IsElliptic := by
+lemma isElliptic_curve32a2 : curve32a2.IsElliptic := by
   rw [WeierstrassCurve.isElliptic_iff, isUnit_iff_ne_zero]
-  norm_num [curve32a1, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
+  norm_num [curve32a2, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
     WeierstrassCurve.b₆, WeierstrassCurve.b₈]
 
 lemma isElliptic_curve26b1 : curve26b1.IsElliptic := by
@@ -1048,7 +1085,7 @@ lemma isElliptic_curve26b1 : curve26b1.IsElliptic := by
     WeierstrassCurve.b₆, WeierstrassCurve.b₈]
 
 attribute [instance] isElliptic_curve11a1 isElliptic_curve27a1
-  isElliptic_curve26b1 isElliptic_curve32a1
+  isElliptic_curve26b1 isElliptic_curve32a2
 
 private lemma padicValuation_intCast_eq_one_of_not_dvd {p : ℕ} [Fact p.Prime] {m : ℤ}
     (hndvd : ¬ (p : ℤ) ∣ m) :
@@ -1197,228 +1234,34 @@ lemma integralCurve_goodReduction_and_apTrace (W_Z : WeierstrassCurve ℤ)
   push_cast
   ring
 
-/-- **Exact Universal Multi-Curve Transcendence Degree `2` for All Primes `p ≥ 5`**:
-for every prime `p ≥ 5`, every rational elliptic curve with good supersingular reduction at `p`
-necessarily has `apTrace W p = 0`, and the existence of at least one modular rational elliptic
-curve with good supersingular reduction at `p` (guaranteed unconditionally in particular by
-`curve32a1` whenever `p % 4 = 3` and by `curve27a1` whenever `p % 3 = 2`, and for all `p ≥ 5` by
-Waterhouse 1969 + Wiles/BCDT) yields exact transcendence degree
-`(BoundedMeromorphicField ℂ_[p]).relDegree (ClassicalSupersingularField p ι) = 2`. -/
+/-- **Exact Multi-Curve Transcendence Degree `2` for Primes `p ≥ 5` (under explicit modularity)**:
+for every prime `p ≥ 5` and embedding `ι : ℂ →+* ℂ_[p]`, assuming every rational elliptic curve
+with good supersingular reduction at `p` satisfies `HasModularFormAwayFrom W p` and at least one
+rational elliptic curve has good supersingular reduction at `p`, the field
+`ClassicalSupersingularField p ι` has exact transcendence degree `2` over
+`BoundedMeromorphicField ℂ_[p]`. -/
 theorem multi_curve_classical_supersingular_degree_two_ge_five
-    (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p) :
-    (∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
-      HasGoodSupersingularReductionAt W p → apTrace W p = 0) ∧
-    (p % 4 = 3 → HasGoodSupersingularReductionAt curve32a1 p) ∧
-    (p % 3 = 2 → HasGoodSupersingularReductionAt curve27a1 p) ∧
-    (∀ (ι : ℂ →+* ℂ_[p]),
-      (∃ (W : WeierstrassCurve ℚ) (_ : W.IsElliptic),
-        HasGoodSupersingularReductionAt W p ∧ HasModularFormAwayFrom W p) →
-      (BoundedMeromorphicField ℂ_[p]).relDegree (ClassicalSupersingularField p ι) = 2) := by
-  have hp : p.Prime := Fact.out
-  have hp_norm := padicComplex_norm_p p
-  have hall_trace_zero : ∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
-      HasGoodSupersingularReductionAt W p → apTrace W p = 0 := by
-    intro W _ hss
-    by_contra hne
-    rcases nonzero_supersingular_trace_classification W p hss hne with ⟨h2, _⟩ | ⟨h3, _⟩ <;>
-      omega
-  have h32a1_ss : p % 4 = 3 → HasGoodSupersingularReductionAt curve32a1 p := by
-    intro hmod4
-    let W32_Z : WeierstrassCurve ℤ := { a₁ := 0, a₂ := 0, a₃ := 0, a₄ := -1, a₆ := 0 }
-    have hW32 : curve32a1 = W32_Z.map (Int.castRingHom ℚ) := by
-      ext <;> simp [curve32a1, W32_Z, WeierstrassCurve.map]
-    have hΔ32 : W32_Z.Δ = 64 := by
-      norm_num [W32_Z, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-        WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-    have hndvd32 : ¬ (p : ℤ) ∣ W32_Z.Δ := by
-      rw [hΔ32]
-      intro hdvd
-      have hd_nat : p ∣ 64 := Int.natCast_dvd_natCast.mp hdvd
-      have h64 : (64 : ℕ) = 2 ^ 6 := by decide
-      rw [h64] at hd_nat
-      have hp_dvd2 : p ∣ 2 := hp.dvd_of_dvd_pow hd_nat
-      have hp_le2 : p ≤ 2 := Nat.le_of_dvd (by decide) hp_dvd2
-      omega
-    obtain ⟨hgood, hap_eq⟩ := integralCurve_goodReduction_and_apTrace W32_Z hW32 p hndvd32
-    refine ⟨hgood, ?_⟩
-    suffices hap0 : apTrace curve32a1 p = 0 by rw [hap0]; exact dvd_zero _
-    rw [hap_eq]
-    have heq_iff : ∀ xy : ZMod p × ZMod p,
-        zmodWeierstrassEq W32_Z p xy ↔ xy.2 ^ 2 = xy.1 ^ 3 - xy.1 := by
-      intro xy
-      dsimp [zmodWeierstrassEq, W32_Z]
-      simp [sub_eq_add_neg]
-    have h2_ne : (2 : ZMod p) ≠ 0 := by
-      have hcast : ((2 : ℕ) : ZMod p) = (2 : ZMod p) := Nat.cast_ofNat
-      rw [← hcast, ne_eq, ZMod.natCast_eq_zero_iff]
-      intro hd; have := Nat.le_of_dvd (by decide) hd; omega
-    let m4 : ℕ := p / 4
-    have hp_decomp : p - 1 = 2 * (2 * m4 + 1) := by dsimp [m4]; omega
-    have hnot_sq_neg1 : ¬ IsSquare (-1 : ZMod p) := by
-      rintro ⟨r, hr⟩
-      have hr0 : r ≠ 0 := fun h0 ↦ by simp [h0] at hr
-      have hflt := ZMod.pow_card_sub_one_eq_one hr0
-      rw [hp_decomp, pow_mul, sq, ← hr, Odd.neg_one_pow ⟨m4, rfl⟩] at hflt
-      apply h2_ne
-      linear_combination -hflt
-    let fib (x : ZMod p) : Finset (ZMod p) :=
-      Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = x ^ 3 - x
-    have hcard_pair : ∀ x : ZMod p, (fib x).card + (fib (-x)).card = 2 := by
-      intro x
-      let u : ZMod p := x ^ 3 - x
-      have hneg_u : (-x) ^ 3 - (-x) = -u := by dsimp [u]; ring
-      have hfib_sq : ∀ {c : ZMod p}, c ≠ 0 → IsSquare c →
-          (Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = c).card = 2 := by
-        intro c hc0 ⟨r, hr⟩
-        have hr0 : r ≠ 0 := fun h0 ↦ hc0 (by rw [hr, h0, mul_zero])
-        have hne_neg : r ≠ -r := fun heq ↦ hr0 (mul_left_cancel₀ h2_ne (by
-          calc (2 : ZMod p) * r = r + r := two_mul r
-            _ = -r + r := by nth_rw 1 [heq]
-            _ = 0 := neg_add_cancel r
-            _ = 2 * 0 := (mul_zero 2).symm))
-        have hset : (Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = c) = {r, -r} := by
-          ext y
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert,
-            Finset.mem_singleton]
-          rw [hr, ← sq, sq_eq_sq_iff_eq_or_eq_neg]
-        rw [hset, Finset.card_pair hne_neg]
-      have hfib_nonsq : ∀ {c : ZMod p}, ¬ IsSquare c →
-          (Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = c).card = 0 := by
-        intro c hns
-        rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-        intro y _ hy
-        exact hns ⟨y, by rw [← hy, sq]⟩
-      by_cases hu0 : u = 0
-      · have h0 : (Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = 0) = {0} := by
-          ext y; simp
-        dsimp [fib]
-        change (Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = u).card +
-          (Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = (-x) ^ 3 - (-x)).card = 2
-        rw [hneg_u, hu0, neg_zero, h0, Finset.card_singleton]
-      · by_cases hsq_u : IsSquare u
-        · have hns_negu : ¬ IsSquare (-u) := by
-            rintro ⟨s, hs⟩
-            obtain ⟨r, hr⟩ := hsq_u
-            have hr0 : r ≠ 0 := fun h0 ↦ hu0 (by rw [hr, h0, mul_zero])
-            apply hnot_sq_neg1
-            refine ⟨s * r⁻¹, ?_⟩
-            have hmul : (s * r⁻¹) * (s * r⁻¹) = (s * s) * (r * r)⁻¹ := by
-              rw [mul_inv, mul_mul_mul_comm]
-            rw [hmul, ← hs, ← hr, neg_mul, mul_inv_cancel₀ hu0]
-          dsimp [fib]
-          change (Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = u).card +
-            (Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = (-x) ^ 3 - (-x)).card = 2
-          rw [hneg_u, hfib_sq hu0 hsq_u, hfib_nonsq hns_negu]
-        · have hsq_negu : IsSquare (-u) := by
-            have heuler_sq : (u ^ (2 * m4 + 1)) ^ 2 = 1 := by
-              rw [← pow_mul, mul_comm _ 2, ← hp_decomp]
-              exact ZMod.pow_card_sub_one_eq_one hu0
-            have hroot_alt : (u ^ (m4 + 1)) * (u ^ (m4 + 1)) = u * u ^ (2 * m4 + 1) := by
-              rw [← pow_add, show (m4 + 1) + (m4 + 1) = 1 + (2 * m4 + 1) by omega, pow_add,
-                pow_one]
-            rcases sq_eq_one_iff.mp heuler_sq with hpos1 | hneg1
-            · exfalso
-              exact hsq_u ⟨u ^ (m4 + 1), by rw [hroot_alt, hpos1, mul_one]⟩
-            · exact ⟨u ^ (m4 + 1), by rw [hroot_alt, hneg1, mul_neg, mul_one]⟩
-          dsimp [fib]
-          change (Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = u).card +
-            (Finset.univ.filter fun y : ZMod p ↦ y ^ 2 = (-x) ^ 3 - (-x)).card = 2
-          rw [hneg_u, hfib_nonsq hsq_u, hfib_sq (neg_ne_zero.mpr hu0) hsq_negu]
-    have htotal_pts :
-        ((Finset.univ : Finset (ZMod p × ZMod p)).filter (zmodWeierstrassEq W32_Z p)).card = p := by
-      have hsum_fib :
-          ((Finset.univ : Finset (ZMod p × ZMod p)).filter (zmodWeierstrassEq W32_Z p)).card =
-            ∑ x : ZMod p, (fib x).card := by
-        simp only [fib, Finset.card_eq_sum_ones, Finset.sum_filter]
-        have hcongr : (∑ xy : ZMod p × ZMod p, if zmodWeierstrassEq W32_Z p xy then 1 else 0) =
-            ∑ xy : ZMod p × ZMod p, if xy.2 ^ 2 = xy.1 ^ 3 - xy.1 then 1 else 0 :=
-          Finset.sum_congr rfl fun xy _ ↦ by simp [heq_iff xy]
-        rw [hcongr]
-        exact Fintype.sum_prod_type fun xy ↦ if xy.2 ^ 2 = xy.1 ^ 3 - xy.1 then 1 else 0
-      rw [hsum_fib]
-      have hdouble : 2 * ∑ x : ZMod p, (fib x).card = 2 * p := by
-        calc 2 * ∑ x : ZMod p, (fib x).card
-            = (∑ x : ZMod p, (fib x).card) + ∑ x : ZMod p, (fib (-x)).card := by
-                rw [two_mul]
-                congr 1
-                exact Fintype.sum_equiv (Equiv.neg (ZMod p))
-                  (fun x ↦ (fib x).card) (fun x ↦ (fib (-x)).card)
-                  (fun x ↦ by simp [Equiv.neg_apply])
-          _ = ∑ x : ZMod p, ((fib x).card + (fib (-x)).card) := Finset.sum_add_distrib.symm
-          _ = ∑ _x : ZMod p, 2 := Finset.sum_congr rfl fun x _ ↦ hcard_pair x
-          _ = 2 * p := by simp [ZMod.card, mul_comm]
-      omega
-    rw [htotal_pts, sub_self]
-  have h27a1_ss : p % 3 = 2 → HasGoodSupersingularReductionAt curve27a1 p := by
-    intro hmod3
-    let W27_Z : WeierstrassCurve ℤ := { a₁ := 0, a₂ := 0, a₃ := 1, a₄ := 0, a₆ := -7 }
-    have hW27 : curve27a1 = W27_Z.map (Int.castRingHom ℚ) := by
-      ext <;> simp [curve27a1, W27_Z, WeierstrassCurve.map]
-    have hΔ27 : W27_Z.Δ = -19683 := by
-      norm_num [W27_Z, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-        WeierstrassCurve.b₆, WeierstrassCurve.b₈]
-    have hndvd27 : ¬ (p : ℤ) ∣ W27_Z.Δ := by
-      rw [hΔ27]
-      intro hdvd
-      have hd_pos : (p : ℤ) ∣ (19683 : ℤ) := dvd_neg.mp hdvd
-      have hd_nat : p ∣ 19683 := Int.natCast_dvd_natCast.mp hd_pos
-      have h19683 : (19683 : ℕ) = 3 ^ 9 := by decide
-      rw [h19683] at hd_nat
-      have hp_dvd3 : p ∣ 3 := hp.dvd_of_dvd_pow hd_nat
-      have hp_le3 : p ≤ 3 := Nat.le_of_dvd (by decide) hp_dvd3
-      omega
-    obtain ⟨hgood, hap_eq⟩ := integralCurve_goodReduction_and_apTrace W27_Z hW27 p hndvd27
-    refine ⟨hgood, ?_⟩
-    suffices hap0 : apTrace curve27a1 p = 0 by rw [hap0]; exact dvd_zero _
-    rw [hap_eq]
-    let e_exp : ℕ := (2 * p - 1) / 3
-    have hexp_eq : 3 * e_exp = (p - 1) * 2 + 1 := by
-      dsimp [e_exp]; omega
-    have hcube_inv : ∀ u : ZMod p, (u ^ e_exp) ^ 3 = u := by
-      intro u
-      rw [← pow_mul, mul_comm, hexp_eq, pow_add, pow_one, pow_mul]
-      by_cases hu0 : u = 0
-      · subst hu0; simp
-      · rw [ZMod.pow_card_sub_one_eq_one hu0, one_pow, one_mul]
-    have hcube_left : ∀ x : ZMod p, (x ^ 3) ^ e_exp = x := by
-      intro x
-      rw [← pow_mul, hexp_eq, pow_add, pow_one, pow_mul]
-      by_cases hx0 : x = 0
-      · subst hx0; simp
-      · rw [ZMod.pow_card_sub_one_eq_one hx0, one_pow, one_mul]
-    let φ : ZMod p → {xy : ZMod p × ZMod p // zmodWeierstrassEq W27_Z p xy} :=
-      fun y ↦ ⟨((y ^ 2 + y + 7) ^ e_exp, y), by
-        dsimp [zmodWeierstrassEq, W27_Z]
-        rw [hcube_inv (y ^ 2 + y + 7)]
-        ring⟩
-    let ψ : {xy : ZMod p × ZMod p // zmodWeierstrassEq W27_Z p xy} → ZMod p :=
-      fun xy ↦ xy.1.2
-    have hbij : Function.Bijective φ := by
-      refine Function.bijective_iff_has_inverse.mpr ⟨ψ, fun y ↦ rfl, ?_⟩
-      rintro ⟨⟨x, y⟩, hxy⟩
-      apply Subtype.ext
-      dsimp [zmodWeierstrassEq, W27_Z] at hxy
-      have hx3 : x ^ 3 = y ^ 2 + y + 7 := by linear_combination -hxy
-      dsimp [φ, ψ]
-      rw [← hx3, hcube_left x]
-    have htotal_pts :
-        ((Finset.univ : Finset (ZMod p × ZMod p)).filter (zmodWeierstrassEq W27_Z p)).card = p := by
-      rw [← Fintype.card_subtype, ← Fintype.card_of_bijective hbij, ZMod.card]
-    rw [htotal_pts, sub_self]
-  refine ⟨hall_trace_zero, h32a1_ss, h27a1_ss, fun ι ⟨W, hEll, hss, hmod⟩ ↦ ?_⟩
+    (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p) (ι : ℂ →+* ℂ_[p])
+    (hmod_all : ∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+      HasGoodSupersingularReductionAt W p → HasModularFormAwayFrom W p)
+    (hex : ∃ (W : WeierstrassCurve ℚ) (_ : W.IsElliptic),
+      HasGoodSupersingularReductionAt W p) :
+    (BoundedMeromorphicField ℂ_[p]).relDegree (ClassicalSupersingularField p ι) = 2 := by
+  rcases hex with ⟨W, hEll, hss⟩
   let _ : W.IsElliptic := hEll
   let B := BoundedMeromorphicField ℂ_[p]
   have hle2 : B.relDegree (ClassicalSupersingularField p ι) ≤ 2 :=
-    (relDegree_classicalSupersingularField_le p ι).2 hp5
+    (relDegree_classicalSupersingularField_le p ι hmod_all).2 hp5
   obtain ⟨⟨α, β, hsum, hprod, _⟩, _⟩ := exists_supersingular_frobenius_roots W p hss.1
   obtain ⟨L, hLPair, _, hai_pair, _, _⟩ :=
-    single_curve_classical_supersingular_transcendence hss hmod 1 ι one_ne_zero hsum hprod
+    single_curve_classical_supersingular_transcendence hss (hmod_all W hss) 1 ι one_ne_zero
+      hsum hprod
   have hL1_mem : toMero L.1 ∈ ClassicalSupersingularField p ι :=
     IntermediateField.subset_adjoinSet B _
-      ⟨W, hEll, hss, hmod, 1, 1, one_ne_zero, α, β, hsum, hprod, L.1, hLPair.1, rfl⟩
+      ⟨W, hEll, hss, 1, 1, one_ne_zero, α, β, hsum, hprod, L.1, hLPair.1, rfl⟩
   have hL2_mem : toMero L.2 ∈ ClassicalSupersingularField p ι :=
     IntermediateField.subset_adjoinSet B _
-      ⟨W, hEll, hss, (by exact hmod), 1, 1, one_ne_zero, β, α,
+      ⟨W, hEll, hss, 1, 1, one_ne_zero, β, α,
         by rw [add_comm]; exact hsum, by rw [mul_comm]; exact hprod, L.2, hLPair.2, rfl⟩
   have hsub_field : B.adjoinSet (Set.range ![toMero L.1, toMero L.2]) ≤
       ClassicalSupersingularField p ι := by
@@ -1436,7 +1279,7 @@ theorem multi_curve_classical_supersingular_degree_two_ge_five
           IntermediateField.relDegree_mono hsub_field
   exact le_antisymm hle2 hge2
 
-/-! ### Helper Lemmas for Concrete `p = 2` (`11a1 + 27a1`) and `p = 3` (`26b1 + 32a1`)
+/-! ### Helper Lemmas for Concrete `p = 2` (`11a1 + 27a1`) and `p = 3` (`26b1 + 32a2`)
     Degree-`5` Realizations -/
 
 private lemma padicResidue_intCast_eq_zero_of_dvd {p : ℕ} [Fact p.Prime] {m : ℤ}
@@ -2036,7 +1879,6 @@ private lemma twoCurveField_vecMul_normLog_mem
     {W W₁ W₂ : WeierstrassCurve ℚ} [W.IsElliptic] {p : ℕ} [Fact p.Prime]
     (hW_mem : W = W₁ ∨ W = W₂)
     (hss : HasGoodSupersingularReductionAt W p)
-    (hmodW : HasModularFormAwayFrom W p)
     (η : TameDelta p →* ℤ_[p]ˣ) (ι : ℂ →+* ℂ_[p])
     {α β : ℂ_[p]} (hsum : α + β = (apTrace W p : ℂ_[p]))
     (hprod : α * β = (p : ℂ_[p])) (hdiff : α ≠ β)
@@ -2093,11 +1935,10 @@ private lemma twoCurveField_vecMul_normLog_mem
           by simpa using congrFun ((hvec_eval n χ).trans ((hinterp n χ hχ ht).2 L_an hL)) 1⟩⟩⟩
   have hL1_mem : toMero L.1 ∈ TwoCurveSupersingularField W₁ W₂ p ι :=
     IntermediateField.subset_adjoinSet B _
-      ⟨W, hW_mem, inferInstance, hss, hmodW, η, 1, one_ne_zero, α, β, hsum, hprod, L.1,
-        hLPair.1, rfl⟩
+      ⟨W, hW_mem, inferInstance, hss, η, 1, one_ne_zero, α, β, hsum, hprod, L.1, hLPair.1, rfl⟩
   have hL2_mem : toMero L.2 ∈ TwoCurveSupersingularField W₁ W₂ p ι :=
     IntermediateField.subset_adjoinSet B _
-      ⟨W, hW_mem, inferInstance, hss, hmodW, η, 1, one_ne_zero, β, α,
+      ⟨W, hW_mem, inferInstance, hss, η, 1, one_ne_zero, β, α,
         by rw [add_comm]; exact hsum, by rw [mul_comm]; exact hprod, L.2, hLPair.2, rfl⟩
   let u := ![toMero (boundedPairFirstDisc hB), toMero (boundedPairSecondDisc hB)] ᵥ*
     S_norm.map toMero
@@ -2142,7 +1983,7 @@ private lemma twoCurveField_pollackHalfLogs_mem
     general_central_interpolation hss₀ hmod₀ 1 ι one_ne_zero hsum₀ hprod₀ hdiff₀
   obtain ⟨hu0_F, hu1_F⟩ :=
     twoCurveField_vecMul_normLog_mem (W₁ := W₁) (W₂ := W₀) (Or.inr rfl)
-      hss₀ hmod₀ 1 ι hsum₀ hprod₀ hdiff₀ hB₀ hinterp₀
+      hss₀ 1 ι hsum₀ hprod₀ hdiff₀ hB₀ hinterp₀
   obtain ⟨hv₀0_B, hv₀1_B⟩ := toMero_boundedPair_mem hB₀
   obtain ⟨hv₀0_ne, hv₀1_ne⟩ := toMero_boundedPair_ne_zero hB₀ hV₀1 hV₀2
   let S_norm₀ := normLogMatrix ℂ_[p] p (apTrace W₀ p) hp hp_norm hss₀.2
@@ -2191,15 +2032,17 @@ private lemma twoCurve_and_classicalField_relDegree_eq_five_of_det_table
       (∑ x : ZMod (p ^ 1), F_pos 1 x) * F_neg 0 0 -
         F_pos 0 0 * (∑ x : ZMod (p ^ 1), F_neg 1 x) ≠ 0) :
     (BoundedMeromorphicField ℂ_[p]).relDegree (TwoCurveSupersingularField W W₀ p ι) = 5 ∧
-    (BoundedMeromorphicField ℂ_[p]).relDegree (ClassicalSupersingularField p ι) = 5 := by
+    ((∀ (W' : WeierstrassCurve ℚ) [W'.IsElliptic],
+        HasGoodSupersingularReductionAt W' p → HasModularFormAwayFrom W' p) →
+      (BoundedMeromorphicField ℂ_[p]).relDegree (ClassicalSupersingularField p ι) = 5) := by
   let hp : p.Prime := Fact.out
   let hp_norm := padicComplex_norm_p p
   let B := BoundedMeromorphicField ℂ_[p]
   let F₂ := TwoCurveSupersingularField W W₀ p ι
-  have hle5 : B.relDegree (ClassicalSupersingularField p ι) ≤ 5 :=
-    (relDegree_classicalSupersingularField_le p ι).1 hp23
   obtain ⟨⟨α, β, hsum, hprod, hdiff⟩, _⟩ := exists_supersingular_frobenius_roots W p hss.1
   have hmodW : HasModularFormAwayFrom W p := ⟨N, inferInstance, hN, 1, f, Or.inl rfl, hf, hm⟩
+  have hle5_two : B.relDegree F₂ ≤ 5 :=
+    relDegree_twoCurveSupersingularField_le_five hp23 ι hmodW hmod₀
   let eta_pos : TameDelta p →* ℤ_[p]ˣ := 1
   let eta_neg : TameDelta p →* ℤ_[p]ˣ := signTameHom hp23
   obtain ⟨ht_pos, hlift_pos, ht_neg, hlift_neg⟩ := signTameHom_tame_and_lift hp23 ι
@@ -2211,10 +2054,10 @@ private lemma twoCurve_and_classicalField_relDegree_eq_five_of_det_table
       hsum hprod hdiff
   obtain ⟨hu_pos0, hu_pos1⟩ :=
     twoCurveField_vecMul_normLog_mem (W₁ := W) (W₂ := W₀) (Or.inl rfl)
-      hss hmodW eta_pos ι hsum hprod hdiff hB_pos hinterp_pos
+      hss eta_pos ι hsum hprod hdiff hB_pos hinterp_pos
   obtain ⟨hu_neg0, hu_neg1⟩ :=
     twoCurveField_vecMul_normLog_mem (W₁ := W) (W₂ := W₀) (Or.inl rfl)
-      hss hmodW eta_neg ι hsum hprod hdiff hB_neg hinterp_neg
+      hss eta_neg ι hsum hprod hdiff hB_neg hinterp_neg
   obtain ⟨hv_pos0_B, hv_pos1_B⟩ := toMero_boundedPair_mem hB_pos
   obtain ⟨hv_neg0_B, hv_neg1_B⟩ := toMero_boundedPair_mem hB_neg
   let S_norm := normLogMatrix ℂ_[p] p (apTrace W p) hp hp_norm hss.2
@@ -2314,10 +2157,16 @@ private lemma twoCurve_and_classicalField_relDegree_eq_five_of_det_table
   have hge5_two : (5 : Cardinal) ≤ B.relDegree F₂ := by
     rw [← relDegree_sixLogEntries_eq_five hp23 (Or.inr rfl) ha_dvd]
     exact IntermediateField.relDegree_mono hsix_le
-  have htwo_le_all : B.relDegree F₂ ≤ B.relDegree (ClassicalSupersingularField p ι) :=
-    IntermediateField.relDegree_mono (twoCurveSupersingularField_le_classical W W₀ p ι)
-  exact ⟨le_antisymm (htwo_le_all.trans hle5) hge5_two,
-    le_antisymm hle5 (hge5_two.trans htwo_le_all)⟩
+  have htwo_le_all : F₂ ≤ ClassicalSupersingularField p ι := by
+    dsimp only [F₂]
+    rw [TwoCurveSupersingularField, IntermediateField.adjoinSet_le_iff]
+    refine ⟨IntermediateField.le_adjoinSet _ _, ?_⟩
+    rintro x ⟨W', _, hEll', hss', η', Ω', hΩ', α', β', hsum', hprod', F', hF', hx'⟩
+    exact IntermediateField.subset_adjoinSet _ _
+      ⟨W', hEll', hss', η', Ω', hΩ', α', β', hsum', hprod', F', hF', hx'⟩
+  refine ⟨le_antisymm hle5_two hge5_two, fun hmod_all ↦
+    le_antisymm ((relDegree_classicalSupersingularField_le p ι hmod_all).1 hp23)
+      (hge5_two.trans (IntermediateField.relDegree_mono htwo_le_all))⟩
 
 theorem multi_curve_classical_supersingular_degree_five_at_two :
     letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -2344,7 +2193,9 @@ theorem multi_curve_classical_supersingular_degree_five_at_two :
       HasModularFormAwayFrom curve27a1 2 →
       (BoundedMeromorphicField ℂ_[2]).relDegree
         (TwoCurveSupersingularField curve11a1 curve27a1 2 ι) = 5 ∧
-      (BoundedMeromorphicField ℂ_[2]).relDegree (ClassicalSupersingularField 2 ι) = 5) := by
+      ((∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+          HasGoodSupersingularReductionAt W 2 → HasModularFormAwayFrom W 2) →
+        (BoundedMeromorphicField ℂ_[2]).relDegree (ClassicalSupersingularField 2 ι) = 5)) := by
   let _ : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hss11, ha11, hL11⟩ := curve11a1_good_and_lFunction10
   let W27_Z : WeierstrassCurve ℤ := { a₁ := 0, a₂ := 0, a₃ := 1, a₄ := 0, a₆ := -7 }
@@ -2555,8 +2406,8 @@ theorem multi_curve_classical_supersingular_degree_five_at_three :
     letI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     HasGoodSupersingularReductionAt curve26b1 3 ∧
     apTrace curve26b1 3 = -3 ∧
-    HasGoodSupersingularReductionAt curve32a1 3 ∧
-    apTrace curve32a1 3 = 0 ∧
+    HasGoodSupersingularReductionAt curve32a2 3 ∧
+    apTrace curve32a2 3 = 0 ∧
     (∀ (w : ℂ) (f : FrickeForms.S2 26),
       FrickeInterpolation.Sign w → FrickeForms.Fricke f w →
       (∀ j : ℕ, j ≠ 0 →
@@ -2573,22 +2424,24 @@ theorem multi_curve_classical_supersingular_degree_five_at_three :
         FrickeInterpolation.Sign w ∧ FrickeForms.Fricke f w ∧
         ∀ j : ℕ, j ≠ 0 →
           PowerSeries.coeff j (UpperHalfPlane.qExpansion 1 f) = (curve26b1.LFunction j : ℂ)) →
-      HasModularFormAwayFrom curve32a1 3 →
+      HasModularFormAwayFrom curve32a2 3 →
       (BoundedMeromorphicField ℂ_[3]).relDegree
-        (TwoCurveSupersingularField curve26b1 curve32a1 3 ι) = 5 ∧
-      (BoundedMeromorphicField ℂ_[3]).relDegree (ClassicalSupersingularField 3 ι) = 5) := by
+        (TwoCurveSupersingularField curve26b1 curve32a2 3 ι) = 5 ∧
+      ((∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
+          HasGoodSupersingularReductionAt W 3 → HasModularFormAwayFrom W 3) →
+        (BoundedMeromorphicField ℂ_[3]).relDegree (ClassicalSupersingularField 3 ι) = 5)) := by
   let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hss26, ha26, hL26⟩ := curve26b1_good_and_lFunction10
   let W32_Z : WeierstrassCurve ℤ := { a₁ := 0, a₂ := 0, a₃ := 0, a₄ := -1, a₆ := 0 }
-  have hW32 : curve32a1 = W32_Z.map (Int.castRingHom ℚ) := by
-    ext <;> simp [curve32a1, W32_Z, WeierstrassCurve.map]
+  have hW32 : curve32a2 = W32_Z.map (Int.castRingHom ℚ) := by
+    ext <;> simp [curve32a2, W32_Z, WeierstrassCurve.map]
   have hΔ32 : W32_Z.Δ = 64 := by
     norm_num [W32_Z, WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
       WeierstrassCurve.b₆, WeierstrassCurve.b₈]
   obtain ⟨hg32, ha32_eq⟩ :=
     integralCurve_goodReduction_and_apTrace W32_Z hW32 3 (by rw [hΔ32]; decide)
-  have ha32 : apTrace curve32a1 3 = 0 := ha32_eq.trans (by decide)
-  have hss32 : HasGoodSupersingularReductionAt curve32a1 3 := ⟨hg32, by rw [ha32]; exact dvd_zero _⟩
+  have ha32 : apTrace curve32a2 3 = 0 := ha32_eq.trans (by decide)
+  have hss32 : HasGoodSupersingularReductionAt curve32a2 3 := ⟨hg32, by rw [ha32]; exact dvd_zero _⟩
   have hq26 : (287 : ℝ) / 1000 ≤ Real.exp (-FrickeForms.kappa 26) ∧
       Real.exp (-FrickeForms.kappa 26) ≤ (59 : ℝ) / 200 := by
     unfold FrickeForms.kappa
