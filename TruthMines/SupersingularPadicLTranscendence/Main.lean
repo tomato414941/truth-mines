@@ -47,12 +47,14 @@ Exports the unified theorem `headline_supersingular_padic_l_transcendence` (`0 s
    Realizations (under explicit modularity premises)**:
    under `(∀ W [W.IsElliptic], HasGoodSupersingularReductionAt W p → HasModularFormAwayFrom W p)`,
    `ℬ_p.relDegree (ClassicalSupersingularField p ι) ≤ 5` for `p ∈ {2, 3}` and `≤ 2` for `p ≥ 5`;
-   unconditionally Cremona curves `11a1`, `27a1`, `26b1`, and `32a2` (LMFDB `32.a3`) satisfy the
-   stated good supersingular reduction, trace, Fricke sign `w = 1`, and untwisted and
-   quadratic-twisted central modular-symbol difference nonvanishing properties (for conductors `4`
-   and `3`); given the matching weight-`2` Fricke modular forms for the named pairs (`S2 11` +
-   `HasModularFormAwayFrom curve27a1 2` at `p = 2`, and `S2 26` +
-   `HasModularFormAwayFrom curve32a2 3` at `p = 3`), the restricted two-curve subfields
+   unconditionally Cremona curves `11a1`, `27a1`, `26b1`, and `32a2` (LMFDB `32.a3`) have good
+   supersingular reduction with the stated traces (`a_2 = -2`, `a_2 = 0`, `a_3 = -3`, `a_3 = 0`),
+   and any matching weight-`2` Fricke eigenform for `11a1` (in `S2 11`) or `26b1` (in `S2 26`) has
+   forced Fricke sign `w = 1`, nonzero untwisted central modular symbol `raw_1(0) ≠ 0`, and
+   nonzero quadratic-twisted central modular-symbol difference `raw_m(1) - raw_m(-1) ≠ 0` (at
+   conductors `m = 4` and `m = 3`, respectively); given the matching weight-`2` Fricke modular
+   forms for the named pairs (`S2 11` + `HasModularFormAwayFrom curve27a1 2` at `p = 2`, and
+   `S2 26` + `HasModularFormAwayFrom curve32a2 3` at `p = 3`), the restricted two-curve subfields
    `TwoCurveSupersingularField curve11a1 curve27a1 2 ι` and
    `TwoCurveSupersingularField curve26b1 curve32a2 3 ι` achieve exact transcendence degree `5`
    (and `ClassicalSupersingularField p ι` likewise achieves `5` under modularity of good

@@ -6,7 +6,8 @@ public import Mathlib.Topology.MetricSpace.ProperSpace
 public import TruthMines.SupersingularPadicLTranscendence.PollackHalfLogIndependence
 
 /-!
-# Complete Discrete Valuation Structure and Valuation-Subring Power Series over `𝒪_L⟦X⟧`
+# Complete Discrete Valuation Structure, Non-Archimedean Weierstrass Preparation over `𝒪_L⟦X⟧`,
+  and Ingleton Contractive `ℚ_p`-Linear Retractions
 
 For any prime `p` and any finite extension `L : IntermediateField ℚ_[p] ℂ_[p]`
 (`[FiniteDimensional ℚ_[p] L]`):
@@ -15,7 +16,12 @@ For any prime `p` and any finite extension `L : IntermediateField ℚ_[p] ℂ_[p
    `{‖x‖ | x ∈ L, ‖x‖ < 1}` (`0 < ‖ϖ‖ < 1`), and proves `∀ x : L, x ≠ 0 → ∃ k : ℤ, ‖x‖ = ‖ϖ‖ ^ k`,
    so every nonempty norm-bounded set of nonzero elements of `L` attains its maximum norm.
 2. Defines `OLRing p L = {x : L | ‖x‖ ≤ 1}` and characterizes units of `OLRing p L` and
-   `(OLRing p L)⟦X⟧` by norm `1` (`0 sorry`).
+   `(OLRing p L)⟦X⟧` by norm `1`.
+3. Proves non-archimedean Weierstrass preparation (`weierstrass_preparation_OL`) factoring any
+   regular series in `(OLRing p L)⟦X⟧` into a monic distinguished polynomial times a unit power
+   series, deducing open-disc root finiteness on `{|X|_p ≤ r}`.
+4. Proves Ingleton's non-archimedean Hahn–Banach step (`ingleton_step_padic`) and finite-dimensional
+   contractive `ℚ_[p]`-linear retraction on `ℂ_[p]` (`0 sorry`).
 -/
 
 @[expose] public section
