@@ -1,16 +1,17 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.PrimitiveDecomposition
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.PrimitivePairCoefficients
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.ExteriorShuffle
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.TopIntegration
-public import Mathlib.LinearAlgebra.Alternating.DomCoprod
 
 /-!
 # Hodge–Riemann pairing for flat compact complex tori
 
 The pairing integrates the actual wedge product of invariant smooth
 representatives with the flat Kähler power. The orthogonality clause follows from the
-full rotation characters. Primitive positivity is the remaining part of
-Arapura, Theorem 13.1.3.
+full rotation characters. Primitive positivity is the signed
+complementary-coefficient formula for the same geometric integral.
+This is Arapura, Theorem 13.1.3, for flat compact complex tori.
 -/
 
 @[expose] public section
@@ -21,38 +22,12 @@ open TruthMines.Core.Geometry.Hodge.TorusHodge
 open TorusLefschetz TorusLefschetzFrame TorusIntegration
 open TorusLefschetzCoefficients TorusLefschetzWedge
 open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
-open Module Set Function
+open Module Set Function TorusPrimitiveCoefficients TorusLefschetzPairs
 
 noncomputable section
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
   [IsScalarTower ℝ ℂ E]
-
-/-- The algebraic shuffle product of two continuous alternating covectors. -/
-def wedgeAlt {k l : ℕ} (a : Alt k E) (b : Alt l E) :
-    E [⋀^Fin (k+l)]→ₗ[ℝ] ℂ :=
-  (LinearMap.mul' ℝ ℂ).compAlternatingMap
-    ((a.toAlternatingMap.domCoprod b.toAlternatingMap).domDomCongr finSumFinEquiv)
-
-/-- The ordinary exterior product of covectors, using the Mathlib shuffle product. -/
-def wedgeCovector {k l : ℕ} (a : Alt k E) (b : Alt l E) : Alt (k+l) E :=
-  { (wedgeAlt a b) with
-    cont := by
-      classical
-      change Continuous (fun v => wedgeAlt a b v)
-      simp only [wedgeAlt, LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
-        AlternatingMap.domCoprod_apply, MultilinearMap.sum_apply, map_sum]
-      apply continuous_finset_sum
-      intro q _
-      induction q using Quotient.inductionOn' with
-      | _ σ =>
-        simp only [AlternatingMap.domCoprod.summand_mk'', MultilinearMap.smul_apply,
-          MultilinearMap.domDomCongr_apply, MultilinearMap.domCoprod_apply, map_zsmul_unit,
-          LinearMap.mul'_apply, Function.comp_apply, ContinuousAlternatingMap.coe_toAlternatingMap]
-        refine Continuous.const_smul ?_ _
-        apply Continuous.mul
-        · exact a.cont.comp (continuous_pi fun _ => continuous_apply _)
-        · exact b.cont.comp (continuous_pi fun _ => continuous_apply _) }
 
 variable [FiniteDimensional ℝ E]
 variable {n : ℕ} (B : Basis (Fin n) ℂ E)
@@ -77,8 +52,7 @@ def torusHodgeSquare (k : ℕ) (hk : k ≤ n) (p : Fin (k+1))
     (a : TorusDeRhamCohomology L k) : ℂ :=
   Complex.I ^ (2 * (p.val : ℤ) - (k : ℤ)) * torusHodgePairing B L v k hk a (torusConjCohom L a)
 
-/-- Geometric Hodge–Riemann orthogonality and primitive positivity.
-The orthogonality clause is proved below; the conjunction is still the draft target. -/
+/-- Geometric Hodge–Riemann orthogonality and primitive positivity on the smooth torus. -/
 def TorusHodgeRiemannStatement : Prop :=
   (∀ (k : ℕ) (hk : k ≤ n) (p r : Fin (k+1)) (a b : TorusDeRhamCohomology L k),
     a ∈ torusPureClasses L p.val → b ∈ torusPureClasses L r.val → p.val+r.val ≠ k →
@@ -143,22 +117,6 @@ private theorem iterCov_rotation {k : ℕ} (r : ℕ) (a : Alt k E) (t : ℝ) (A 
     rw [hΩ, omega_rotate, hv, ih]
     simp only [zsmul_eq_mul]
     ring
-
-private theorem realFrame_apply (i : Fin n) (j : Bool) :
-    realFrame B (pairIndex n (i,j)) = Complex.basisOneI (boolToFin j) • B i := by
-  have h : finProdFinEquiv.symm (pairIndex n (i,j)) = (i,boolToFin j) :=
-    finProdFinEquiv.symm_apply_apply (i,boolToFin j)
-  rw [realFrame, Basis.reindex_apply, h, Basis.smulTower'_apply]
-
-private theorem J_frame_left (i : Fin n) :
-    Slots.J E (realFrame B (pairIndex n (i,false))) = realFrame B (pairIndex n (i,true)) := by
-  rw [Slots.J_apply, realFrame_apply B i false, realFrame_apply B i true]
-  simp
-
-private theorem J_frame_right (i : Fin n) :
-    Slots.J E (realFrame B (pairIndex n (i,true))) = (-1 : ℝ) • realFrame B (pairIndex n (i,false)) := by
-  rw [Slots.J_apply, realFrame_apply B i false, realFrame_apply B i true]
-  simp [smul_smul]
 
 private theorem topValue_injective :
     Injective (fun a : Alt (n*2) E => a (realFrame B)) := by
@@ -236,6 +194,201 @@ theorem torusHodgePairing_orthogonal (k : ℕ) (hk : k ≤ n) (p r : Fin (k+1))
   rw [torusHodgePairing, he, hz, map_zero, topIntegral,
     TorusDolbeaultFourier.formCoeff_zero]
   simp
+
+private theorem weilPhase (k p : ℕ) :
+    Complex.exp ((Real.pi/2 : ℝ) • weight k p) = Complex.I ^ (2*(p:ℤ)-(k:ℤ)) := by
+  have he : (Real.pi/2 : ℝ) • weight k p =
+      (((2*(p:ℤ)-(k:ℤ)) : ℤ) : ℂ) * ((Real.pi : ℂ)/2 * Complex.I) := by
+    simp only [Complex.real_smul, Complex.ofReal_div, Complex.ofReal_ofNat,
+      Int.cast_sub, Int.cast_mul, Int.cast_ofNat, Int.cast_natCast, weight]
+    ring
+  rw [he, Complex.exp_int_mul, Complex.exp_pi_div_two_mul_I]
+
+variable {k : ℕ}
+
+private def pairedIndices (s : powersetCard (Fin (n*2)) k) : Finset (Index (Fin n)) :=
+  s.val.map (pairIndex n).symm.toEmbedding
+
+private theorem pairedIndices_card (s : powersetCard (Fin (n*2)) k) :
+    (pairedIndices s).card=k := by rw [pairedIndices, Finset.card_map, s.property]
+
+private theorem pairedIndices_back (s : powersetCard (Fin (n*2)) k) :
+    (pairedIndices s).map (pairIndex n).toEmbedding = s.val := by
+  ext y
+  simp [pairedIndices]
+
+private theorem pairedIndices_compl_back (s : powersetCard (Fin (n*2)) k) :
+    (pairedIndices s)ᶜ.map (pairIndex n).toEmbedding = s.valᶜ := by
+  ext y
+  simp [pairedIndices]
+
+private theorem pairedIndices_flip (s : powersetCard (Fin (n*2)) k) :
+    (pairedIndices (swapped s)).map flipLabel.toEmbedding = pairedIndices s := by
+  ext ⟨i,j⟩
+  simp [pairedIndices, swapped, flipLabel, swapSlots_symm_pair]
+
+private theorem pairedBlocks_card (s : powersetCard (Fin (n*2)) k) :
+    fullPairCount (pairedIndices (swapped s)) = (completePairs s).card := by
+  unfold fullPairCount
+  congr 1
+  ext i
+  simp [completePairs, full, pairedIndices, swapped, swapSlots_symm_pair, and_comm]
+
+private theorem actual_complementary_coeff (a : Alt k E) (hk : k ≤ n)
+    (ha : down (encoded B k a) = 0) (s : powersetCard (Fin (n*2)) k) :
+    iterCov B k (n-k) a
+        (realFrame B ∘ takeComplement (by omega : k+(k+2*(n-k))=n*2) s) =
+      ((n-k).factorial : ℂ) * ((-1 : ℂ)^(completePairs s).card *
+        a (selectedCovTuple B (swapped s))) := by
+  have hc : (pairedIndices s)ᶜ.card = k+2*(n-k) := by
+    rw [Finset.card_compl,full_rank_count, Fintype.card_fin, pairedIndices_card]
+    omega
+  have h := paired_primitive_complement (encoded B k a) k (encode B k a).property
+    (by simpa only [Fintype.card_fin] using hk) ha _ (pairedIndices_card (swapped s))
+  rw [Fintype.card_fin, pairedIndices_flip, pairedBlocks_card, ← encoded_iterCov] at h
+  have e₁ : ((pairedIndices s)ᶜ.map (pairIndex n).toEmbedding).orderEmbOfFin
+      (by rw [Finset.card_map,hc]) = s.valᶜ.orderEmbOfFin (by
+        rw [Finset.card_compl,Fintype.card_fin,s.property]; omega) := by
+    congr 1
+    exact pairedIndices_compl_back s
+  have e₂ : ((pairedIndices (swapped s)).map (pairIndex n).toEmbedding).orderEmbOfFin
+      (by rw [Finset.card_map,pairedIndices_card]) =
+        (swapped s).val.orderEmbOfFin (swapped s).property := by
+    congr 1
+    exact pairedIndices_back (swapped s)
+  simpa only [encoded_apply, encode_apply, dif_pos hc, dif_pos (pairedIndices_card (swapped s)),
+    e₁,e₂, selectedCovTuple,takeSorted,takeComplement] using h
+
+
+
+private theorem encoded_conj (q : TorusDeRhamCohomology L k) (T : Finset (Index (Fin n))) :
+    encoded B k ((torusDeRhamEquiv L k).symm (torusConjCohom L q)) T =
+      (starRingEnd ℂ) (encoded B k ((torusDeRhamEquiv L k).symm q) T) := by
+  by_cases h : T.card=k
+  · simp only [encoded_apply, encode_apply, dif_pos h, torusDeRhamEquiv_symm_conj_apply]
+  · simp [encoded_apply, encode_apply, h]
+
+private theorem primitive_conjugate_down (q : TorusDeRhamCohomology L k) (hk : k ≤ n)
+    (hp : q ∈ torusPrimitiveSubmodule L B k) :
+    down (encoded B k ((torusDeRhamEquiv L k).symm (torusConjCohom L q))) = 0 := by
+  let a := (torusDeRhamEquiv L k).symm q
+  let b := (torusDeRhamEquiv L k).symm (torusConjCohom L q)
+  have h0 : down (encoded B k a) = 0 := actual_primitive_down L B k hk ⟨q,hp⟩
+  suffices h : ∀ S, down (encoded B k b) S = (starRingEnd ℂ) (down (encoded B k a) S) by
+    funext S
+    rw [h,h0]
+    simp
+  intro S
+  simp only [down, LinearMap.sum_apply, coeff_sum_apply, downOne_apply, map_sum]
+  apply Finset.sum_congr rfl
+  intro i _
+  by_cases hi : empty i S
+  · simp only [hi, if_true, a,b,encoded_conj]
+  · simp [hi]
+
+private theorem phase_cancel (p : Fin (k+1)) :
+    Complex.I ^ (2*(p.val:ℤ)-(k:ℤ)) *
+      Complex.exp ((Real.pi/2 : ℝ) • weight k (k-p.val)) = 1 := by
+  have hp : p.val ≤ k := by omega
+  rw [← weilPhase, ← Complex.exp_add, ← smul_add]
+  have hw : weight k p.val + weight k (k-p.val) = 0 := by
+    simp only [weight, Nat.cast_sub hp]
+    ring
+  rw [hw, smul_zero, Complex.exp_zero]
+
+private theorem phase_conjugate_coeff (q : TorusDeRhamCohomology L k) (p : Fin (k+1))
+    (hq : q ∈ torusPureClasses L p.val) (s : powersetCard (Fin (n*2)) k) :
+    let b := (torusDeRhamEquiv L k).symm (torusConjCohom L q)
+    Complex.I ^ (2*(p.val:ℤ)-(k:ℤ)) *
+      ((-1 : ℂ)^(∑ j : Fin k, (takeSorted s j).val) *
+        ((-1 : ℂ)^(completePairs s).card * b (selectedCovTuple B (swapped s)))) =
+      (starRingEnd ℂ) (((torusDeRhamEquiv L k).symm q) (selectedCovTuple B s)) := by
+  intro b
+  have hp : p.val ≤ k := by omega
+  let p' : Fin (k+1) := ⟨k-p.val, by omega⟩
+  have htype : torusConjCohom L q ∈ torusPureClasses L p'.val :=
+    (torusConjCohom_pure_iff L hp q).2 hq
+  have hb : K b = weight k p'.val • b :=
+    (torusDeRham_type_iff_constant L p' (torusConjCohom L q)).1 htype
+  have hc := (hodgeWeight_iff_rotationCharacter b p'.val).1 hb (selectedCovTuple B s) (Real.pi/2)
+  rw [← rotated_selected_coeff, hc, ← mul_assoc]
+  change Complex.I ^ (2*(p.val:ℤ)-(k:ℤ)) *
+      Complex.exp ((Real.pi/2 : ℝ) • weight k (k-p.val)) * b (selectedCovTuple B s) = _
+  rw [phase_cancel p,one_mul]
+  exact torusDeRhamEquiv_symm_conj_apply L q _
+
+/-- The Weil-corrected geometric square is the factorial times the cell volume times the sum
+of squared absolute values of the invariant coefficients. -/
+theorem primitive_pairing_formula (q : TorusDeRhamCohomology L k) (hk : k ≤ n)
+    (p : Fin (k+1)) (hType : q ∈ torusPureClasses L p.val) (hP : q ∈ torusPrimitiveSubmodule L B k) :
+    torusHodgeSquare B L v k hk p q =
+      ((cellVolume L B v * ((n-k).factorial : ℝ) *
+        ∑ s : powersetCard (Fin (n*2)) k, Complex.normSq
+          (((torusDeRhamEquiv L k).symm q) (selectedCovTuple B s)) : ℝ) : ℂ) := by
+  let A := (torusDeRhamEquiv L k).symm q
+  let b := (torusDeRhamEquiv L k).symm (torusConjCohom L q)
+  let D := iterCov B k (n-k) b
+  let phase : ℂ := Complex.I ^ (2*(p.val:ℤ)-(k:ℤ))
+  let vol : ℂ := (cellVolume L B v : ℂ)
+  have h := signed_wedge_formula (by omega : k+(k+2*(n-k))=n*2) A D (realFrame B)
+  have hsum : phase *
+      (∑ s : powersetCard (Fin (n*2)) k, (-1 : ℂ)^(∑ j : Fin k, (takeSorted s j).val) *
+        (A (selectedCovTuple B s) *
+          D (realFrame B ∘ takeComplement (by omega : k+(k+2*(n-k))=n*2) s))) =
+      ((n-k).factorial : ℂ) * (∑ s : powersetCard (Fin (n*2)) k,
+        (Complex.normSq (A (selectedCovTuple B s)) : ℂ)) := by
+    simp only [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro s _
+    change phase * (_ * (A (selectedCovTuple B s) * iterCov B k (n-k) b _)) = _
+    rw [actual_complementary_coeff B b hk (primitive_conjugate_down B L q hk hP) s]
+    let Sg : ℂ := (-1 : ℂ)^(∑ j : Fin k, (takeSorted s j).val)
+    let Pg : ℂ := (-1 : ℂ)^(completePairs s).card
+    have he : phase * (Sg * (Pg * b (selectedCovTuple B (swapped s)))) =
+        (starRingEnd ℂ) (A (selectedCovTuple B s)) :=
+      phase_conjugate_coeff B L q p hType s
+    change phase * (Sg * (A (selectedCovTuple B s) *
+      (((n-k).factorial : ℂ) * (Pg * b (selectedCovTuple B (swapped s)))))) = _
+    calc
+      _ = ((n-k).factorial : ℂ) * (A (selectedCovTuple B s) *
+        (phase * (Sg * (Pg * b (selectedCovTuple B (swapped s)))))) := by ring
+      _ = _ := by rw [he, Complex.mul_conj]
+  unfold torusHodgeSquare torusHodgePairing pairingTopForm
+  rw [topIntegral_constant]
+  change phase * ((-1 : ℂ)^(k*(k-1)/2) * (vol *
+    (cast (congrArg (fun j => Alt j E) (by omega : k+(k+2*(n-k))=n*2)) (wedgeCovector A D))
+      (realFrame B))) = _
+  simp only [selectedCovTuple] at hsum
+  rw [mul_left_comm ((-1 : ℂ)^(k*(k-1)/2)) vol, mul_left_comm phase vol, h, hsum]
+  simp only [Complex.ofReal_mul, Complex.ofReal_natCast, Complex.ofReal_sum, A, vol, selectedCovTuple]
+  ring
+
+/-- Primitive pure nonzero classes have real, strictly positive corrected square. -/
+theorem primitive_pairing_positive (q : TorusDeRhamCohomology L k) (hk : k ≤ n)
+    (p : Fin (k+1)) (hType : q ∈ torusPureClasses L p.val) (hP : q ∈ torusPrimitiveSubmodule L B k)
+    (hqn : q ≠ 0) :
+    (torusHodgeSquare B L v k hk p q).im=0 ∧ 0 < (torusHodgeSquare B L v k hk p q).re := by
+  rw [primitive_pairing_formula B L v q hk p hType hP]
+  simp only [Complex.ofReal_im, Complex.ofReal_re, true_and]
+  let A := (torusDeRhamEquiv L k).symm q
+  have hn : A ≠ 0 := fun h => hqn ((torusDeRhamEquiv L k).symm.injective (h.trans
+    ((torusDeRhamEquiv L k).symm.map_zero).symm))
+  have hS : ∃ s, A (selectedCovTuple B s) ≠ 0 := by
+    by_contra h
+    push_neg at h
+    apply hn
+    apply TorusLefschetzCoefficients.coeffLinear_injective (realFrame B)
+    funext s
+    exact h s
+  refine mul_pos (mul_pos (cellVolume_pos L B v) (by exact_mod_cast Nat.factorial_pos (n-k))) ?_
+  obtain ⟨s,hs⟩ := hS
+  exact Finset.sum_pos' (fun _ _ => Complex.normSq_nonneg _) ⟨s,Finset.mem_univ _,
+    Complex.normSq_pos.mpr hs⟩
+
+/-- The Hodge–Riemann bilinear relations for every flat Hermitian metric on a compact complex torus. -/
+theorem torusHodgeRiemann : TorusHodgeRiemannStatement B L v :=
+  ⟨fun k hk p r a b ha hb h => torusHodgePairing_orthogonal B L v k hk p r a b ha hb h,
+    fun k hk p a ht hp hn => primitive_pairing_positive B L v a hk p ht hp hn⟩
 
 end
 

@@ -178,20 +178,38 @@ are proved for the genuine smooth de Rham quotient, and the morphisms
 and the high-degree formulas refer to that same quotient. No
 Hodge–Riemann positivity or cohomology comparison is claimed.
 
-## Hodge–Riemann bilinear relations (draft)
+## Hodge–Riemann bilinear relations
 
-[ComplexTori/TopIntegration.lean](ComplexTori/TopIntegration.lean) computes
+[ComplexTori/TopIntegration.lean](ComplexTori/TopIntegration.lean) constructs
 oriented top-form integration on the actual smooth quotient as a Haar
 integral times the positive lattice-cell volume. The genuine exterior
 derivative has zero Fourier coefficient at zero frequency, which proves
-its top-degree integral vanishes. The integral on cohomology agrees with
-the integral of every closed representative and is independent of both
+the torus Stokes identity. Integration of a top-degree class agrees with
+integration of every closed representative and is independent of both
 the integral lattice basis and the complex frame.
 
-[ComplexTori/HodgeRiemann.lean](ComplexTori/HodgeRiemann.lean) uses
-Mathlib's shuffle product and the flat Kähler action to give the
-signed geometric pairing and proves that it vanishes on noncomplementary
-Hodge types. The draft states, but does not yet prove, primitive positivity
-from
-[Arapura, Theorem 13.1.3](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=50)
-for flat compact complex tori.
+[ComplexTori/HodgeRiemann.lean](ComplexTori/HodgeRiemann.lean) proves
+the Hodge–Riemann relations on the same smooth complex de Rham
+cohomology for every flat Hermitian metric. In each degree k ≤ n,
+the signed geometric bilinear pairing vanishes on noncomplementary
+types. For a nonzero primitive class of type (p,k-p), multiplying
+its conjugate square by the Weil phase i^(2p-k) gives a real, strictly
+positive number. In an orthonormal frame the exact formula is the
+positive lattice-cell volume times (n-k)! times the sum of squared
+absolute values of its invariant real-frame coefficients.
+
+Orthogonality follows from the full rotation characters and the zero
+Hodge weight in top degree. For positivity,
+[ComplexTori/PrimitivePairCoefficients.lean](ComplexTori/PrimitivePairCoefficients.lean)
+computes the complementary Kähler coefficient by lowering and
+inclusion–exclusion, and
+[ComplexTori/ExteriorShuffle.lean](ComplexTori/ExteriorShuffle.lean)
+computes the native wedge and tangent-rotation signs. The sign,
+factorial, conjugation, and Haar normalization all refer to the
+same geometric pairing.
+
+Reference: [Arapura, Algebraic Geometry over the Complex Numbers,
+Theorem 13.1.3, p. 128](https://www.math.purdue.edu/~arapura/preprints/partII.pdf#page=50),
+specialized to flat compact complex tori. No projectivity or integral
+polarization hypothesis, sheaf comparison, or extension to general
+compact Kähler manifolds is claimed.
