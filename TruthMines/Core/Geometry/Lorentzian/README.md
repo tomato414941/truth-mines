@@ -20,4 +20,4 @@
 ## Intrinsic Killing fields
 
 * [KillingEquation.lean](KillingEquation.lean) identifies the metric Lie derivative with the symmetrized covariant derivative of a differentiable field. It gives a bilinear vanishing criterion on arbitrary local tests.
-* [The chart comparison](../../../BlackHoleUniqueness/ManifoldKilling.lean) identifies this condition with the existing four-dimensional Killing equation, without assuming a coordinate identity.
+* [The chart comparison](../../../BlackHoleUniqueness/ManifoldKilling.lean) identifies this condition with the existing four-dimensional Killing equation, without assuming a coordinate identity. The [polar realization](../../../BlackHoleUniqueness/IntrinsicPolarKilling.lean) constructs the two chartwise smooth metrics from their actual distorted-Kerr coefficients.

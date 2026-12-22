@@ -59,39 +59,26 @@ theorem open_smooth_bilinear {A : U → Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ}
   · rfl
   · exact False.elim (hc ⟨mem_chart_source Vec4 y, Set.mem_univ _⟩)
 
-
-private abbrev euclideanBasis := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
-
 /-- The Mathlib Gram-matrix equivalence, interpreted as a continuous map to fibre bilinear forms. -/
 def matrixPair4 : (Fin 4 → Fin 4 → ℝ) →L[ℝ] Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ :=
-  LinearMap.toContinuousLinearMap
-    { toFun := fun A => (Matrix.toBilin euclideanBasis A).toContinuousBilinearMap
-      map_add' := by
-        intro A B
-        apply ContinuousLinearMap.ext
-        intro u
-        apply ContinuousLinearMap.ext
-        intro v
-        change (Matrix.toBilin _ (A + B)) u v = (Matrix.toBilin _ A) u v + (Matrix.toBilin _ B) u v
-        rw [map_add]
-        rfl
-      map_smul' := by
-        intro t A
-        apply ContinuousLinearMap.ext
-        intro u
-        apply ContinuousLinearMap.ext
-        intro v
-        change (Matrix.toBilin _ (t • A)) u v = t • ((Matrix.toBilin _ A) u v)
-        rw [map_smul]
-        rfl }
+  let b := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis
+  let c : (Vec4 →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (Vec4 →L[ℝ] ℝ) := LinearMap.toContinuousLinearMap
+  let d : (Vec4 →ₗ[ℝ] Vec4 →L[ℝ] ℝ) ≃ₗ[ℝ] (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) :=
+    LinearMap.toContinuousLinearMap
+  let inner : (Vec4 →ₗ[ℝ] Vec4 →ₗ[ℝ] ℝ) ≃ₗ[ℝ] (Vec4 →ₗ[ℝ] Vec4 →L[ℝ] ℝ) :=
+    LinearEquiv.congrRight c
+  let L : (Fin 4 → Fin 4 → ℝ) →ₗ[ℝ] (Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ) :=
+    (((Matrix.toBilin b).trans inner).trans d).toLinearMap
+  (LinearMap.toContinuousLinearMap (𝕜 := ℝ) (E := Fin 4 → Fin 4 → ℝ)
+    (F' := Vec4 →L[ℝ] Vec4 →L[ℝ] ℝ)) L
 
 /-- The universal matrix pairing evaluates to its original coefficients. -/
 theorem matrixPair4_on_basis (A : Matrix (Fin 4) (Fin 4) ℝ) (i j : Fin 4) :
     matrixPair4 A (basisVec4 i) (basisVec4 j) = A i j := by
   have h := congrArg (fun B : Matrix (Fin 4) (Fin 4) ℝ => B i j)
-    (LinearMap.BilinForm.toMatrix_toBilin euclideanBasis A)
-  change (Matrix.toBilin _ A) _ _ = _
-  have hB (k : Fin 4) : euclideanBasis k = basisVec4 k :=
+    (LinearMap.BilinForm.toMatrix_toBilin ((EuclideanSpace.basisFun (Fin 4) ℝ).toBasis) A)
+  change (Matrix.toBilin (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis A) (basisVec4 i) (basisVec4 j) = A i j
+  have hB (k : Fin 4) : ((EuclideanSpace.basisFun (Fin 4) ℝ).toBasis) k = basisVec4 k :=
     EuclideanSpace.basisFun_apply (Fin 4) ℝ k
   simpa only [LinearMap.BilinForm.toMatrix_apply, hB] using h
 
@@ -112,10 +99,10 @@ def metricOfComponents (h : Sym2Field4)
     exact hL.contMDiff.comp hh
   symmetric := by
     intro x u v
-    exact ((Matrix.isSymm_toBilin_iff_isSymm euclideanBasis).2 (hSym x x.prop)).eq u v
+    exact ((Matrix.isSymm_toBilin_iff_isSymm ((EuclideanSpace.basisFun (Fin 4) ℝ).toBasis)).2 (hSym x x.prop)).eq u v
   nondegenerate := by
     intro x u v huv
-    have hB := (Matrix.nondegenerate_of_det_ne_zero (hDet x x.prop)).toBilin euclideanBasis
+    have hB := (Matrix.nondegenerate_of_det_ne_zero (hDet x x.prop)).toBilin ((EuclideanSpace.basisFun (Fin 4) ℝ).toBasis)
     apply (LinearMap.ker_eq_bot.mp (LinearMap.separatingLeft_iff_ker_eq_bot.mp hB.1))
     apply LinearMap.ext
     intro w
