@@ -38,9 +38,7 @@ def metricInChart4 (g : PseudoRiemannianMetric I₄ M) (c : OpenPartialHomeomorp
 /-- True component of a geometric connection applied to two coordinate fields. -/
 def connectionComponent4 (cov : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
     (c : OpenPartialHomeomorph M Vec4) (x : M) (k i j : Fin 4) : ℝ :=
-  (NormedSpace.fromTangentSpace (𝕜 := ℝ) (c x)
-    (mfderiv I₄ I₄ c x
-      (cov (AtlasChart.field c (basisVec4 j)) x (AtlasChart.field c (basisVec4 i) x)))) k
+  (mvfderiv I₄ c x (cov (AtlasChart.field c (basisVec4 j)) x (AtlasChart.field c (basisVec4 i) x))) k
 
 /-- A single smooth intrinsic connection, with the project coordinate formula in
 every member of the maximal smooth atlas, on its source. This proposition
@@ -73,23 +71,14 @@ a tangent basis, including its coordinates on arbitrary tangent vectors. -/
 theorem exists_chartBasis4 (c : OpenPartialHomeomorph M Vec4) (hchart : c ∈ IsManifold.maximalAtlas I₄ ∞ M) {p : M} (hp : p ∈ c.source) :
     ∃ B : Module.Basis (Fin 4) ℝ (TangentSpace I₄ p),
       (∀ a, B a = AtlasChart.field c (basisVec4 a) p) ∧ ∀ v k, B.equivFun v k =
-        (NormedSpace.fromTangentSpace (𝕜 := ℝ) (c p)
-          (mfderiv I₄ I₄ c p v)) k := by
-  let x := c p
-  let L := mfderiv I₄ I₄ c p
-  have hL : L.IsInvertible :=
-    AtlasChart.deriv_invertible c hchart hp
-  obtain ⟨e, he⟩ := hL
-  let C : TangentSpace I₄ p ≃L[ℝ] Vec4 := e.trans (NormedSpace.fromTangentSpace (𝕜 := ℝ) x)
+        (mvfderiv I₄ c p v) k := by
+  obtain ⟨C, hC⟩ := AtlasConnection.mvfderiv_chart_isInvertible c hchart hp
   let B := (EuclideanSpace.basisFun (Fin 4) ℝ).toBasis.map C.symm.toLinearEquiv
   let frame := fun n : Fin 4 => AtlasChart.field c (basisVec4 n)
   have push (n : Fin 4) : C (frame n p) = basisVec4 n := by
-    change NormedSpace.fromTangentSpace (𝕜 := ℝ) x (e.toContinuousLinearMap (frame n p)) = _
-    rw [he]
-    change NormedSpace.fromTangentSpace (𝕜 := ℝ) x (mfderiv I₄ I₄ c p
-      (AtlasChart.field c (basisVec4 n) p)) = _
-    rw [AtlasChart.push_field c hchart _ hp]
-    rfl
+    change C.toContinuousLinearMap (frame n p) = _
+    rw [hC]
+    exact AtlasChart.push_field c hchart _ hp
   have basis_eq (n : Fin 4) : B n = frame n p := by
     apply C.injective
     rw [push]
@@ -103,8 +92,8 @@ theorem exists_chartBasis4 (c : OpenPartialHomeomorph M Vec4) (hchart : c ∈ Is
   refine ⟨B,basis_eq,?_⟩
   intro v k
   rw [repr_eq]
-  change (NormedSpace.fromTangentSpace (𝕜 := ℝ) x (e.toContinuousLinearMap v)) k = _
-  rw [he]
+  change (C.toContinuousLinearMap v) k = _
+  rw [hC]
 
 /-- In such a tangent basis the application metric is literally the intrinsic Gram matrix. -/
 theorem metricInChart4_eq_gram (g : PseudoRiemannianMetric I₄ M) (c : OpenPartialHomeomorph M Vec4) {p : M}
@@ -157,7 +146,7 @@ theorem connectionComponent4_eq_christoffel4 (g : PseudoRiemannianMetric I₄ M)
     exact h
   have recover := congrFun (ChartMetricGram.raise_components g p B v) k
   rw [repr_eq] at recover
-  change (NormedSpace.fromTangentSpace (𝕜 := ℝ) x (mfderiv I₄ I₄ c p v)) k = _
+  change (mvfderiv I₄ c p v) k = _
   rw [←recover]
   unfold christoffel4
   change (∑ a, (ChartMetricGram.gram g p B)⁻¹ k a * g.form p v (B a)) = (1/2:ℝ) * ∑ a,
@@ -281,10 +270,7 @@ theorem connection_eq_symbol_chart (g : PseudoRiemannianMetric I₄ M)
     D.isCovariantDerivativeOn (AtlasConnection.connectionFromCoefficients_isCovariant c _ hc) b s hb
     (fun i => AtlasChart.field_mdifferentiable c hc (basisVec4 i) hp) _ Y hY
   intro i j
-  obtain ⟨e,he⟩ := AtlasConnection.chartForward_invertible c hc hp
-  apply e.injective
-  change e.toContinuousLinearMap _ = e.toContinuousLinearMap _
-  rw [he]
+  apply (AtlasConnection.mvfderiv_chart_isInvertible c hc hp).injective
   ext k
   change connectionComponent4 D c p k i j = _
   rw [hh c hc p hp k i j]

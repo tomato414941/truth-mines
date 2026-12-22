@@ -50,8 +50,6 @@ variable {E H M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpa
     [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 variable (g : PseudoRiemannianMetric I M)
-/-- The scalar function obtained by pairing two tangent fields. -/
-def pairField (Y Z : TangentField I M) (p : M) : ℝ := g.form p (Y p) (Z p)
 theorem pairField_mdifferentiableAt (Y Z : TangentField I M) (p : M)
     (hY : MDiffAt (T% Y) p) (hZ : MDiffAt (T% Z) p) : MDifferentiableAt I 𝓘(ℝ,ℝ) (g.pairField Y Z) p := by
   have hpair : MDifferentiableAt I (I.prod 𝓘(ℝ,ℝ)) (fun q =>
@@ -139,16 +137,8 @@ theorem metricDerivative_apply (p : M) (v : TangentSpace I p) (Y Z : TangentFiel
 
 theorem metricDerivative_symm (p : M) (u v w : TangentSpace I p) :
     g.metricDerivative D p u v w = g.metricDerivative D p v u w := by
-  let Y := extend E u
-  let Z := extend E v
-  have hY : MDiffAt (T% Y) p := mdifferentiableAt_extend ..
-  have hZ : MDiffAt (T% Z) p := mdifferentiableAt_extend ..
-  have hy : Y p = u := by simp [Y]
-  have hz : Z p = v := by simp [Z]
-  calc
-    g.metricDerivative D p u v w = g.metricDerivative D p (Y p) (Z p) w := by rw [hy,hz]
-    _ = g.metricDerivative D p (Z p) (Y p) w := by rw [g.metricDerivative_apply D p w Y Z hY hZ,g.metricDerivative_apply D p w Z Y hZ hY,g.metricDefect_symm D p Y Z]
-    _ = _ := by rw [hy,hz]
+  simpa only [metricDerivative, TensorialAt.mkHom₂_apply_eq_extend] using
+    DFunLike.congr_fun (g.metricDefect_symm D p (extend E u) (extend E v)) w
 end TruthMines.Core.Geometry.Lorentzian.PseudoRiemannianMetric
 
 open Bundle

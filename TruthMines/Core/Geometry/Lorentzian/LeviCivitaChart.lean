@@ -25,16 +25,19 @@ variable (g : PseudoRiemannianMetric I M)
 abbrev TangentField (I : ModelWithCorners ℝ E H) (M : Type*) [TopologicalSpace M] [ChartedSpace H M] :=
   (p : M) → TangentSpace I p
 
+/-- The scalar function obtained by pairing two tangent fields. -/
+def pairField (Y Z : TangentField I M) (p : M) : ℝ := g.form p (Y p) (Z p)
+
 /-- Directional derivative of the scalar field given by the indefinite metric
 pairing. Direction is the first vector field. -/
 def metricRate (X Y Z : TangentField I M) (p : M) : ℝ :=
-  mfderiv I 𝓘(ℝ,ℝ) (fun q => g.form q (Y q) (Z q)) p (X p)
+  mfderiv I 𝓘(ℝ,ℝ) (g.pairField Y Z) p (X p)
 
 /-- Metric preservation is the Leibniz identity for the actual directional
 derivative. It does not assume the coordinate Christoffel formula. -/
 def Compatible (cov : CovariantDerivative I E (TangentSpace I : M → Type _)) : Prop :=
   ∀ (p : M) (Y Z : TangentField I M), MDiffAt (T% Y) p → MDiffAt (T% Z) p →
-    ∀ v : TangentSpace I p, mfderiv I 𝓘(ℝ,ℝ) (fun q => g.form q (Y q) (Z q)) p v =
+    ∀ v : TangentSpace I p, mfderiv I 𝓘(ℝ,ℝ) (g.pairField Y Z) p v =
       g.form p (cov Y p v) (Z p) + g.form p (cov Z p v) (Y p)
 
 /-- Koszul's six-term formula on differentiable fields, with Mathlib's

@@ -39,8 +39,8 @@ theorem coordinateVelocity_smooth (c : OpenPartialHomeomorph M E)
 
 /-- In the preferred chart the actual chart map on each tangent space is
 precisely Mathlib's underlying tangent bundle trivialization. -/
-theorem chartForward_trivialization (p q : M) (hq : q ∈ (chartAt E p).source) :
-    chartForward (chartAt E p) q = (trivializationAt E (TangentSpace I₀) p).continuousLinearMapAt ℝ q := by
+theorem mvfderiv_chart_trivialization (p q : M) (hq : q ∈ (chartAt E p).source) :
+    mvfderiv I₀ (chartAt E p) q = (trivializationAt E (TangentSpace I₀) p).continuousLinearMapAt ℝ q := by
   rw [TangentBundle.continuousLinearMapAt_trivializationAt_eq_core hq]
   exact mfderiv_chartAt_eq_tangentCoordChange (I := I₀) hq
 
@@ -63,8 +63,8 @@ theorem connection_in_preferred_coordinates (p q : M) (hq : q ∈ (chartAt E p).
   let t := trivializationAt E (TangentSpace I₀) p
   have htq : q ∈ t.baseSet := hq
   let e := t.continuousLinearEquivAt ℝ q htq
-  have hj : chartForward (chartAt E p) q = e.toContinuousLinearMap :=
-    (chartForward_trivialization p q hq).trans (t.coe_continuousLinearEquivAt_eq' htq).symm
+  have hj : mvfderiv I₀ (chartAt E p) q = e.toContinuousLinearMap :=
+    (mvfderiv_chart_trivialization p q hq).trans (t.coe_continuousLinearEquivAt_eq' htq).symm
   rw [inCoordinates_eq htq htq,derivative_in_preferred_coordinates]
   change e.toContinuousLinearMap.comp ((connectionFromCoefficients _ Γ Y q).comp e.symm.toContinuousLinearMap) = _
   have hv : t.symmL ℝ q = e.symm.toContinuousLinearMap := (t.symm_continuousLinearEquivAt_eq' htq).symm
@@ -102,15 +102,14 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace
 local notation "I₀" => 𝓘(ℝ,E)
 theorem chartAction_frame (c : OpenPartialHomeomorph M E) (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M)
     (Γ : M → E →L[ℝ] E →L[ℝ] E) (p : M) (hp : p ∈ c.source) (u v : E) :
-    chartForward c p (connectionFromCoefficients c Γ (AtlasChart.field c u) p (AtlasChart.field c v p)) = Γ p u v := by
+    mvfderiv I₀ c p (connectionFromCoefficients c Γ (AtlasChart.field c u) p (AtlasChart.field c v p)) = Γ p u v := by
   have h := coordinateVelocity_frame_derivative c hc p hp u
-  obtain ⟨e,he⟩ := chartForward_invertible c hc hp
+  have hu : coordinateVelocity c (AtlasChart.field c u) p = u := AtlasChart.push_field c hc u hp
   unfold connectionFromCoefficients
-  rw [h,zero_add,velocity_frame c hc u hp]
+  rw [h,zero_add,hu]
   simp only [ContinuousLinearMap.comp_apply]
-  rw [show chartForward c p (AtlasChart.field c v p) = v from velocity_frame c hc v hp,
-    ←he,ContinuousLinearMap.inverse_equiv]
-  exact e.apply_symm_apply _
+  rw [(mvfderiv_chart_isInvertible c hc hp).self_apply_inverse,
+    show mvfderiv I₀ c p (AtlasChart.field c v p) = v from AtlasChart.push_field c hc v hp]
 
 /-- The difference of two actual local covariant derivatives is tensorial:
 at a point it suffices to compare their entries in a differentiable frame. -/
@@ -123,21 +122,15 @@ theorem operation_eq_of_frame {p : M} {U : Set M} (hp : p ∈ U)
     (Y : PseudoRiemannianMetric.TangentField I₀ M) (hY : MDiffAt (T% Y) p) : A Y p = B Y p := by
   classical
   let δ := hA.difference hB p
-  have hδ (j : ι) : δ (b j) = 0 := by
-    ext1 v
-    have bz (i : ι) : δ (b j) (b i) = 0 := by
-      rw [hb i,hb j]
-      change (hA.difference hB p (s j p)) (s i p) = _
-      rw [IsCovariantDerivativeOn.difference_apply hA hB hp (hs j)]
-      change A (s j) p (s i p) - B (s j) p (s i p) = 0
-      exact sub_eq_zero.mpr (h i j)
-    calc
-      δ (b j) v = δ (b j) (∑ i, b.repr v i • b i) := congrArg (δ (b j)) (b.sum_repr v).symm
-      _ = 0 := by simp only [map_sum,map_smul,bz,smul_zero,Finset.sum_const_zero]
-  have hd : δ (Y p) = 0 := by
-    calc
-      δ (Y p) = δ (∑ i, b.repr (Y p) i • b i) := congrArg δ (b.sum_repr (Y p)).symm
-      _ = 0 := by simp only [map_sum,map_smul,hδ,smul_zero,Finset.sum_const_zero]
+  have onBasis (j i : ι) : δ (b j) (b i) = 0 := by
+    rw [hb i,hb j]
+    change (hA.difference hB p (s j p)) (s i p) = _
+    rw [IsCovariantDerivativeOn.difference_apply hA hB hp (hs j)]
+    exact sub_eq_zero.mpr (h i j)
+  have row (j : ι) : (δ (b j)).toLinearMap = 0 := b.ext (onBasis j)
+  have zero : δ.toLinearMap = 0 :=
+    b.ext fun j => ContinuousLinearMap.ext fun v => DFunLike.congr_fun (row j) v
+  have hd : δ (Y p) = 0 := DFunLike.congr_fun zero (Y p)
   apply sub_eq_zero.mp
   exact (IsCovariantDerivativeOn.difference_apply hA hB hp hY).symm.trans hd
 end TruthMines.Core.Geometry.Lorentzian.AtlasConnection

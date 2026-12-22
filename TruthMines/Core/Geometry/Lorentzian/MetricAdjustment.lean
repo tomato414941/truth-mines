@@ -55,20 +55,13 @@ theorem correction_lower (b : T →L[ℝ] T →L[ℝ] ℝ) (hi : b.IsInvertible)
     (Q : T →L[ℝ] T →L[ℝ] T →L[ℝ] ℝ) (u v w : T) :
     b (correction b Q u v) w = (1/2:ℝ) * (Q v w u + Q u w v - Q u v w) := by
   change b (b.inverse (lower Q u v)) w = _
-  obtain ⟨e,he⟩ := hi
-  rw [←he,ContinuousLinearMap.inverse_equiv]
-  change (e (e.symm _)) w = _
-  rw [e.apply_symm_apply]
+  rw [hi.self_apply_inverse]
   rfl
 
 theorem correction_symmetric (b : T →L[ℝ] T →L[ℝ] ℝ) (hi : b.IsInvertible)
     (Q : T →L[ℝ] T →L[ℝ] T →L[ℝ] ℝ) (hs : ∀ x y v, Q x y v = Q y x v)
     (u v : T) : correction b Q u v = correction b Q v u := by
-  have inj : Function.Injective b := by
-    obtain ⟨e,he⟩ := hi
-    rw [←he]
-    exact e.injective
-  apply inj
+  apply hi.injective
   ext1 w
   rw [correction_lower b hi,correction_lower b hi,hs u v w]
   ring

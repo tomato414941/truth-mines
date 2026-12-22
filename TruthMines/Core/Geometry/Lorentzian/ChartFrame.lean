@@ -22,15 +22,15 @@ namespace TruthMines.Core.Geometry.Lorentzian.ChartFrame
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E]
     [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
 local notation "I₀" => 𝓘(ℝ,E)
-def constVector (v : E) : (p : E) → TangentSpace I₀ p := fun _ => v
 
 omit [CompleteSpace E] [FiniteDimensional ℝ E] in
-theorem constVector_mdifferentiable (v : E) (x : E) : MDiffAt (T% (constVector v)) x := by
-  have co : ContDiffAt ℝ 1 (constVector v) x := contDiffAt_const
+theorem constVector_mdifferentiable (v : E) (x : E) : MDifferentiableAt I₀ (𝓘(ℝ,E)).tangent
+    (fun q : E => TotalSpace.mk' E (E := TangentSpace I₀) q v) x := by
+  have co : ContDiffAt ℝ 1 (Function.const E v) x := contDiffAt_const
   exact (contMDiffAt_vectorSpace_iff_contDiffAt.mpr co).mdifferentiableAt one_ne_zero
 
 omit [CompleteSpace E] [FiniteDimensional ℝ E] in
-theorem constVector_bracket (v w : E) : VectorField.mlieBracket I₀ (constVector v) (constVector w) = 0 := by
+theorem constVector_bracket (v w : E) : VectorField.mlieBracket I₀ (Function.const E v) (Function.const E w) = 0 := by
   rw [← VectorField.mlieBracketWithin_univ, VectorField.mlieBracketWithin_eq_lieBracketWithin]
   ext x
   change (fderivWithin ℝ (fun _ : E => w) Set.univ x) v - (fderivWithin ℝ (fun _ : E => v) Set.univ x) w = 0
@@ -47,7 +47,7 @@ variable (e : OpenPartialHomeomorph M E)
 
 /-- Pull back a constant model vector through this actual atlas chart. -/
 def field (v : E) : (q : M) → TangentSpace I₀ q :=
-  VectorField.mpullback I₀ I₀ e (constVector v)
+  VectorField.mpullback I₀ I₀ e (Function.const E v)
 
 omit [CompleteSpace E] [FiniteDimensional ℝ E] [IsManifold I₀ ∞ M] in
 theorem deriv_invertible (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) {p : M} (hp : p ∈ e.source) :
@@ -57,7 +57,7 @@ theorem deriv_invertible (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) {p : M}
 
 theorem field_smooth (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) (u : E) {p : M} (hp : p ∈ e.source) :
     ContMDiffAt I₀ (𝓘(ℝ,E)).tangent ∞ (fun q => TotalSpace.mk' E q (field e u q)) p := by
-  have hh : ContDiffAt ℝ ∞ (constVector u) (e p) := contDiffAt_const
+  have hh : ContDiffAt ℝ ∞ (Function.const E u) (e p) := contDiffAt_const
   exact (contMDiffAt_vectorSpace_iff_contDiffAt.mpr hh).mpullback_vectorField_preimage
     (contMDiffAt_of_mem_maximalAtlas he hp) (deriv_invertible e he hp) (by simp)
 
@@ -67,7 +67,8 @@ theorem field_mdifferentiable (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) (u
 theorem field_bracket (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) (v w : E) {p : M} (hp : p ∈ e.source) :
     VectorField.mlieBracket I₀ (field e v) (field e w) p = 0 := by
   let : IsManifold I₀ (minSmoothness ℝ 2) M := by simpa only [minSmoothness_of_isRCLikeNormedField] using (inferInstance : IsManifold I₀ 2 M)
-  have nat := VectorField.mpullback_mlieBracket (I := I₀) (I' := I₀)
+  have nat := VectorField.mpullback_mlieBracket (I := I₀) (I' := I₀) (f := e)
+    (V := Function.const E v) (W := Function.const E w)
     (constVector_mdifferentiable v _) (constVector_mdifferentiable w _)
     (contMDiffAt_of_mem_maximalAtlas he hp) (by simp)
   unfold field
@@ -77,12 +78,7 @@ theorem field_bracket (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) (v w : E) 
 
 theorem push_field (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) (u : E) {p : M} (hp : p ∈ e.source) :
     mfderiv I₀ I₀ e p (field e u p) = u := by
-  let L := mfderiv I₀ I₀ e p
-  have hi : L.IsInvertible := deriv_invertible e he hp
-  obtain ⟨h,hh⟩ := hi
-  change L (L.inverse u) = u
-  rw [←hh,ContinuousLinearMap.inverse_equiv]
-  exact h.apply_symm_apply _
+  exact (deriv_invertible e he hp).self_apply_inverse u
 
 /-- Lowered Christoffels from the Koszul identity in any maximal-atlas chart. -/
 theorem koszul (he : e ∈ IsManifold.maximalAtlas I₀ ∞ M) (g : PseudoRiemannianMetric I₀ M)

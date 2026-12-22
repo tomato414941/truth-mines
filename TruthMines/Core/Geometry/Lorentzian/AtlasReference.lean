@@ -21,20 +21,14 @@ open scoped ContDiff Manifold
 namespace TruthMines.Core.Geometry.Lorentzian.AtlasConnection
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
 local notation "I₀" => 𝓘(ℝ,E)
-/-- The actual chart differential, with fixed model-space codomain. -/
-def chartForward (c : OpenPartialHomeomorph M E) (p : M) : TangentSpace I₀ p →L[ℝ] E :=
-  (NormedSpace.fromTangentSpace (𝕜 := ℝ) (c p)).toContinuousLinearMap.comp (mfderiv I₀ I₀ c p)
+/-- The coordinate components of a tangent field on an arbitrary atlas chart. -/
 def coordinateVelocity (c : OpenPartialHomeomorph M E) (Y : PseudoRiemannianMetric.TangentField I₀ M)
-    (p : M) : E := chartForward c p (Y p)
+    (p : M) : E := mvfderiv I₀ c p (Y p)
 
-theorem chartForward_invertible (c : OpenPartialHomeomorph M E)
+theorem mvfderiv_chart_isInvertible (c : OpenPartialHomeomorph M E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) {p : M} (hp : p ∈ c.source) :
-    (chartForward c p).IsInvertible := by
-  obtain ⟨e,he⟩ := TruthMines.Core.Geometry.Lorentzian.AtlasChart.deriv_invertible c hc hp
-  refine ⟨e.trans (NormedSpace.fromTangentSpace (𝕜 := ℝ) (c p)),?_⟩
-  unfold chartForward
-  rw [←he]
-  rfl
+    (mvfderiv I₀ c p).IsInvertible := by
+  exact ContinuousLinearMap.isInvertible_equiv.comp (AtlasChart.deriv_invertible c hc hp)
 
 theorem coordinateVelocity_mdifferentiable (c : OpenPartialHomeomorph M E)
     (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) {p : M} (hp : p ∈ c.source)
@@ -51,10 +45,11 @@ theorem coordinateVelocity_mdifferentiable (c : OpenPartialHomeomorph M E)
   have hfin := (ho.mdifferentiableAt one_ne_zero).comp (f := (tangentMap I₀ I₀ c) ∘ sec) p hmid
   exact hfin
 
+/-- The chart derivative plus the bilinear coefficient action; the first coefficient slot is the differentiated field. -/
 def connectionFromCoefficients (c : OpenPartialHomeomorph M E) (Γ : M → E →L[ℝ] E →L[ℝ] E)
     (Y : PseudoRiemannianMetric.TangentField I₀ M) (p : M) : TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p :=
-  (chartForward c p).inverse.comp (mvfderiv I₀ (coordinateVelocity c Y) p +
-    (Γ p (coordinateVelocity c Y p)).comp (chartForward c p))
+  (mvfderiv I₀ c p).inverse.comp (mvfderiv I₀ (coordinateVelocity c Y) p +
+    (Γ p (coordinateVelocity c Y p)).comp (mvfderiv I₀ c p))
 
 theorem coordinateVelocity_add (c : OpenPartialHomeomorph M E) (Y Z : PseudoRiemannianMetric.TangentField I₀ M) :
     coordinateVelocity c (Y + Z) = coordinateVelocity c Y + coordinateVelocity c Z :=
@@ -63,8 +58,8 @@ theorem coordinateVelocity_add (c : OpenPartialHomeomorph M E) (Y Z : PseudoRiem
 theorem coordinateVelocity_smul (c : OpenPartialHomeomorph M E) (s : M → ℝ) (Y : PseudoRiemannianMetric.TangentField I₀ M) :
     coordinateVelocity c (s • Y) = s • coordinateVelocity c Y :=
   funext fun q => by
-    change chartForward c q (s q • Y q) = s q • chartForward c q (Y q)
-    exact map_smul (chartForward c q) (s q) (Y q)
+    change mvfderiv I₀ c q (s q • Y q) = s q • mvfderiv I₀ c q (Y q)
+    exact map_smul (mvfderiv I₀ c q) (s q) (Y q)
 
 /-- The chart formula really satisfies the connection addition and Leibniz
 laws on this chart; its definition did not postulate either law. -/
@@ -83,18 +78,15 @@ theorem connectionFromCoefficients_isCovariant (c : OpenPartialHomeomorph M E) (
       ContinuousLinearMap.comp_apply,add_apply,Pi.add_apply,map_add]
     abel
   · intro Y s p hY hs hp
-    obtain ⟨e,he⟩ := chartForward_invertible c hc hp
-    have hj : (chartForward c p).inverse (coordinateVelocity c Y p) = Y p := by
-      unfold coordinateVelocity
-      rw [←he,ContinuousLinearMap.inverse_equiv]
-      exact e.symm_apply_apply _
+    have hj : (mvfderiv I₀ c p).inverse (coordinateVelocity c Y p) = Y p :=
+      (mvfderiv_chart_isInvertible c hc hp).inverse_apply_self _
     have hder : mvfderiv I₀ (coordinateVelocity c (s • Y)) p =
         s p • mvfderiv I₀ (coordinateVelocity c Y) p + (mvfderiv I₀ s p).smulRight (coordinateVelocity c Y p) := by
       rw [coordinateVelocity_smul]
       exact mvfderiv_smul hs (coordinateVelocity_mdifferentiable c hc hp Y hY)
     have hvp : coordinateVelocity c (s • Y) p = s p • coordinateVelocity c Y p := by
       unfold coordinateVelocity
-      exact map_smul (chartForward c p) (s p) (Y p)
+      exact map_smul (mvfderiv I₀ c p) (s p) (Y p)
     ext1 v
     unfold connectionFromCoefficients
     rw [hder,hvp]
@@ -111,22 +103,16 @@ namespace TruthMines.Core.Geometry.Lorentzian.AtlasConnection
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
 local notation "I₀" => 𝓘(ℝ,E)
 variable (c : OpenPartialHomeomorph M E)
-theorem velocity_frame (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) (u : E) {p : M} (hp : p ∈ c.source) : coordinateVelocity c (AtlasChart.field c u) p = u := AtlasChart.push_field c hc u hp
-
 theorem frame_velocity (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M) (p : M) (hp : p ∈ c.source) (u : TangentSpace I₀ p) :
-    AtlasChart.field c (chartForward c p u) p = u := by
-  obtain ⟨e,he⟩ := chartForward_invertible c hc hp
-  apply e.injective
-  change e.toContinuousLinearMap _ = e.toContinuousLinearMap _
-  rw [he]
-  exact velocity_frame c hc _ hp
+    AtlasChart.field c (mvfderiv I₀ c p u) p = u :=
+  (AtlasChart.deriv_invertible c hc hp).inverse_apply_self u
 
 theorem coordinateVelocity_frame_derivative (hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M)
     (p : M) (hp : p ∈ c.source) (u : E) :
     mvfderiv I₀ (coordinateVelocity c (AtlasChart.field c u)) p = 0 := by
   have eq : coordinateVelocity c (AtlasChart.field c u) =ᶠ[𝓝 p] fun _ => u := by
     filter_upwards [c.open_source.mem_nhds hp] with q hq
-    exact velocity_frame c hc u hq
+    exact AtlasChart.push_field c hc u hq
   trans mvfderiv I₀ (fun _ : M => u) p
   · unfold mvfderiv
     rw [eq.mfderiv_eq (I := I₀) (I' := I₀)]
@@ -152,8 +138,8 @@ theorem chosenFlat_torsion : (chosenFlat (E := E) (M := M)).torsion = 0 := by
   let c := chartAt E p
   have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := IsManifold.chart_mem_maximalAtlas p
   have hp : p ∈ c.source := mem_chart_source E p
-  let a := chartForward c p u
-  let b := chartForward c p v
+  let a := mvfderiv I₀ c p u
+  let b := mvfderiv I₀ c p v
   have ea : AtlasChart.field c a p = u := frame_velocity c hc p hp u
   have eb : AtlasChart.field c b p = v := frame_velocity c hc p hp v
   calc
