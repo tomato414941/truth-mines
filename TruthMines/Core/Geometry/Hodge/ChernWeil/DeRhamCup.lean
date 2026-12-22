@@ -215,6 +215,120 @@ public theorem deRhamCup_swap {k l : ℕ}
   exact Submodule.Quotient.mk_smul (p := exactForms (E := E) (M := M) (k + l))
     ((-1 : ℝ) ^ (k * l)) (closedWedge x y)
 
+private theorem wedgeCovector_degreeZero_eval {F : Type*} [TopologicalSpace F]
+    [AddCommGroup F] [Module ℝ F] {k : ℕ}
+    (a : F [⋀^Fin 0]→L[ℝ] ℂ) (b : F [⋀^Fin k]→L[ℝ] ℂ) (v : Fin k → F) :
+    wedgeCovector a b (v ∘ finCongr (Nat.zero_add k)) = a Fin.elim0 * b v := by
+  classical
+  let q₀ : Equiv.Perm.ModSumCongr (Fin 0) (Fin k) := Quotient.mk'' 1
+  have only_q (q : Equiv.Perm.ModSumCongr (Fin 0) (Fin k)) : q = q₀ := by
+    apply shuffleEquiv.injective
+    apply Subtype.ext
+    exact (Finset.card_eq_zero.mp (shuffleEquiv q).property).trans
+      (Finset.card_eq_zero.mp (shuffleEquiv q₀).property).symm
+  change wedgeAlt a b (v ∘ finCongr (Nat.zero_add k)) = _
+  simp only [wedgeAlt, LinearMap.compAlternatingMap_apply, AlternatingMap.domDomCongr_apply,
+    AlternatingMap.domCoprod_apply, _root_.sum_apply, map_sum]
+  rw [Finset.sum_eq_single q₀]
+  · simp only [q₀, AlternatingMap.domCoprod.summand_mk'',
+      MultilinearMap.domDomCongr_apply, MultilinearMap.domCoprod_apply,
+      Equiv.Perm.sign_one, one_smul, LinearMap.mul'_apply, Equiv.Perm.one_apply]
+    have hleft : (v ∘ finCongr (Nat.zero_add k) ∘ finSumFinEquiv ∘ Sum.inl) = Fin.elim0 := by
+      funext i
+      exact Fin.elim0 i
+    have hright : (v ∘ finCongr (Nat.zero_add k) ∘ finSumFinEquiv ∘ Sum.inr) = v := by
+      funext j
+      apply congrArg v
+      simp [finSumFinEquiv_apply_right]
+    change a (v ∘ finCongr (Nat.zero_add k) ∘ finSumFinEquiv ∘ Sum.inl) *
+      b (v ∘ finCongr (Nat.zero_add k) ∘ finSumFinEquiv ∘ Sum.inr) = _
+    rw [hleft, hright]
+  · intro q _ hn
+    exact (hn (only_q q)).elim
+  · simp
+
+private def constantZeroField (z : ℂ) : FormField E M 0 :=
+  fun x => ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) z
+
+omit [IsManifold 𝓘(ℝ, E) ∞ M] [FiniteDimensional ℝ E] in
+private theorem chartForm_constantZeroField (z : ℂ) (x : M) :
+    chartForm (constantZeroField z) x =
+      fun _ => ContinuousAlternatingMap.constOfIsEmpty ℝ E (Fin 0) z := by
+  funext y
+  exact ContinuousAlternatingMap.ext (fun _ => rfl)
+
+/-- The genuine constant smooth zero-form with a complex value. -/
+public def constantZeroForm (z : ℂ) : SmoothForm E M 0 :=
+  ⟨constantZeroField z, fun x => by rw [chartForm_constantZeroField]; exact contDiffOn_const⟩
+
+/-- Constant zero-forms are closed. -/
+public def closedConstantZeroForm (z : ℂ) : ↥(closedForms (E := E) (M := M) 0) :=
+  ⟨constantZeroForm z, LinearMap.mem_ker.mpr (by
+    apply SmoothForm.ext
+    funext x
+    have hc : extDeriv (fun _ : E => ContinuousAlternatingMap.constOfIsEmpty ℝ E (Fin 0) z)
+        (chartAt E x x) = 0 := by
+      rw [extDeriv_constOfIsEmpty, show fderiv ℝ (fun _ : E => z) (chartAt E x x) = 0 by simp]
+      exact ContinuousAlternatingMap.ext (fun _ => rfl)
+    apply ContinuousAlternatingMap.ext
+    intro v
+    change extDeriv (chartForm (constantZeroField z) x) (chartAt E x x)
+      (fun i => mfderiv 𝓘(ℝ, E) 𝓘(ℝ, E) (chartAt E x : M → E) x (v i)) = 0
+    rw [chartForm_constantZeroField, hc]
+    rfl)⟩
+
+/-- The de Rham class of a constant complex zero-form. -/
+public def deRhamConstant (z : ℂ) : SmoothDeRhamCohomology (E := E) (M := M) 0 :=
+  deRhamClass (closedConstantZeroForm z)
+
+private theorem closedWedge_constOne {k : ℕ} (a : Closed E M k) :
+    cast (congrArg (Closed E M) (Nat.zero_add k)) (closedWedge (closedConstantZeroForm 1) a) = a := by
+  apply Subtype.ext
+  apply SmoothForm.ext
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  rw [cast_closedForm_val (Nat.zero_add k), SmoothForm.cast_field_apply (Nat.zero_add k)]
+  change wedgeCovector (ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) 1)
+    (a.val.field x) (v ∘ finCongr (Nat.zero_add k)) = a.val.field x v
+  rw [wedgeCovector_degreeZero_eval (F := TangentSpace 𝓘(ℝ, E) x)]
+  exact one_mul _
+
+/-- The class of the constant function (1) is the left cup unit. -/
+public theorem deRhamCup_one_left {k : ℕ} (a : SmoothDeRhamCohomology (E := E) (M := M) k) :
+    cast (congrArg (SmoothDeRhamCohomology (E := E) (M := M)) (Nat.zero_add k))
+      (deRhamCup (deRhamConstant 1) a) = a := by
+  refine Quotient.inductionOn a (fun x => ?_)
+  change cast (congrArg (SmoothDeRhamCohomology (E := E) (M := M)) (Nat.zero_add k))
+    (deRhamCup (deRhamClass (closedConstantZeroForm 1)) (deRhamClass x)) = deRhamClass x
+  rw [deRhamCup_class, cast_deRhamClass (Nat.zero_add k), closedWedge_constOne]
+
+/-- Multiplication of constant classes is genuine complex multiplication. -/
+public theorem deRhamCup_constant_mul (z w : ℂ) :
+    deRhamCup (deRhamConstant (E := E) (M := M) z) (deRhamConstant w) = deRhamConstant (z * w) := by
+  unfold deRhamConstant
+  rw [deRhamCup_class]
+  apply congrArg deRhamClass
+  apply Subtype.ext
+  apply SmoothForm.ext
+  funext x
+  apply ContinuousAlternatingMap.ext
+  intro v
+  change wedgeCovector (ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) z)
+    (ContinuousAlternatingMap.constOfIsEmpty ℝ (TangentSpace 𝓘(ℝ, E) x) (Fin 0) w)
+    (v ∘ finCongr (Nat.zero_add 0)) = z * w
+  rw [wedgeCovector_degreeZero_eval (F := TangentSpace 𝓘(ℝ, E) x)]
+  rfl
+
+
+/-- The class of the constant function one is also the right cup unit. -/
+public theorem deRhamCup_one_right {k : ℕ} (a : SmoothDeRhamCohomology (E := E) (M := M) k) :
+    deRhamCup a (deRhamConstant 1) = a := by
+  have h := deRhamCup_swap (deRhamConstant (E := E) (M := M) 1) a
+  have hc := congrArg
+    (cast (congrArg (SmoothDeRhamCohomology (E := E) (M := M)) (Nat.zero_add k))) h
+  simpa only [Nat.zero_mul, pow_zero, one_smul, cast_cast, cast_eq, deRhamCup_one_left] using hc
+
 end
 
 end TruthMines.Core.Geometry.Hodge
