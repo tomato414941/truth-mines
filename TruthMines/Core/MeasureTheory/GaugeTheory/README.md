@@ -550,16 +550,17 @@ continuum-limit argument.
 
 [`SU2WilsonBessel/CharacterExpansion.lean`](SU2WilsonBessel/CharacterExpansion.lean)
 proves the normalized form of the full Wilson plaquette character expansion
-in [Billò–Caselle–D’Adda–Panzeri, Eq. (19)](https://arxiv.org/abs/hep-lat/9601020):
-`m = 2j` and the common Wilson scalar has been canceled. The public theorem
+in [Billò–Caselle–D’Adda–Panzeri, Eq. (19)](https://arxiv.org/abs/hep-lat/9601020)
+for `0 ≤ β`: `m = 2j` and the common Wilson scalar has been canceled. The public theorem
 `hasSum_wilsonNormalizedCharacterExpansion_uniform` gives convergence in the
 continuous-function norm on the actual group, so bounded linear functionals
 can be applied term by term. The existing normalized Haar class law gives exact character orthogonality.
 The Chebyshev recurrence spans all real polynomials, and Weierstrass approximation
 then shows that the Haar pairings determine the continuous kernel on the
-actual group. The factorial coefficient estimate and `|χₘ| ≤ m+1` give the
-summable majorant `(m+1)(β/2)^m/m!` for the normalized expansion term.
-For `2β ≤ N+1`, the error from retaining the sectors `m < N` is at most
+actual group. For `0 ≤ β`, the factorial coefficient estimate and
+`|χₘ| ≤ m+1` give the summable majorant `(m+1)(β/2)^m/m!` for each
+normalized expansion term. For `0 ≤ β` and `2β ≤ N+1`, the error from
+retaining the sectors `m < N` is at most
 `2(N+1)(β/2)^N/N!`, uniformly in the holonomy.
 
 Import [`SU2WilsonBessel/Truncation.lean`](SU2WilsonBessel/Truncation.lean)

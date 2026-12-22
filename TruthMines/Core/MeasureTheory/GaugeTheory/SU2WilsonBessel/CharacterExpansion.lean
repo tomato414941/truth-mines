@@ -15,8 +15,9 @@ orthogonality of the Chebyshev characters. Their recurrence spans the real
 polynomials; Weierstrass then makes their Haar coefficients determine a
 continuous class function of the half trace. The adjacent-ratio factorial coefficient
 bound yields an absolutely and uniformly convergent series and an explicit
-geometric tail. This proves the full classical plaquette expansion in Billò,
-Caselle, D’Adda and Panzeri, Eq. (19) (with the Wilson action's extra scalar).
+geometric tail for nonnegative coupling. This proves the normalized form
+of the classical plaquette expansion in Billò, Caselle, D’Adda and Panzeri,
+Eq. (19), after cancellation of the common scalar.
 -/
 
 @[expose] public section
@@ -157,7 +158,8 @@ theorem integral_spinCharacter_mul (m n : ℕ) :
 
 
 
-/-- A majorant for the normalized spin-`m/2) Wilson expansion term. -/
+/-- For nonnegative coupling, a majorant for the normalized spin `m/2`
+Wilson expansion term. -/
 def wilsonSpinMajorant (β : ℝ) (m : ℕ) : ℝ :=
   (((m+1 : ℕ) : ℝ) * (β/2)^m) / (m.factorial : ℝ)
 
@@ -470,7 +472,8 @@ def wilsonNormalizedCharacterTermContinuous (β : ℝ) (m : ℕ) : C(SUN 2, ℝ)
   unfold spinCharacter
   exact (Polynomial.Chebyshev.U ℝ (m : ℤ)).continuous.comp continuous_halfTrace
 
-/-- Uniform convergence on the actual compact group. In particular, any
+/-- Uniform convergence on the actual compact group for nonnegative
+coupling. In particular, any
 continuous linear functional of the kernel can be applied term by term. -/
 theorem hasSum_wilsonNormalizedCharacterExpansion_uniform {β : ℝ} (hβ : 0 ≤ β) :
     HasSum (wilsonNormalizedCharacterTermContinuous β) (wilsonNormalizedKernelContinuous β) := by
@@ -509,8 +512,9 @@ theorem hasSum_wilsonNormalizedCharacterExpansion {β : ℝ} (hβ : 0 ≤ β) (U
     wilsonPlaquetteKernel, spinCharacter, halfTraceClass, div_eq_mul_inv, mul_comm, mul_left_comm,
     mul_assoc] using h
 
-/-- Uniform spin truncation of the actual normalized Wilson plaquette factor.
-The bound is finite for all couplings; take `N ≥ 7` uniformly on `[0,4]`. -/
+/-- Uniform spin truncation of the actual normalized Wilson plaquette factor
+for `0 ≤ β` and `2*β ≤ N+1`. Taking `N ≥ 7` works uniformly for couplings
+in `[0,4]`. -/
 theorem wilsonNormalizedCharacterExpansion_tail_bound {β : ℝ} (hβ : 0 ≤ β)
     (N : ℕ) (hN : 2*β ≤ ((N+1 : ℕ) : ℝ)) (U : SUN 2) :
     |wilsonPlaquetteKernel β U / wilsonCharacterCoeff 0 β -

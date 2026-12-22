@@ -135,7 +135,7 @@ theorem wilsonRationalCharacterTruncation_twoPointFour (U : SUN 2) :
   simpa using h.trans hR
 
 
-/-- The same approximation works for a coupling only known within
+/-- The same certification method works for a coupling only known within
 `[2.399,2.401]`. The larger budget includes actual coupling uncertainty. -/
 theorem wilsonRationalCharacterTruncation_uncertainCoupling {β : ℝ}
     (hβ : β ∈ Icc (2399/1000 : ℝ) (2401/1000 : ℝ)) (U : SUN 2) :
