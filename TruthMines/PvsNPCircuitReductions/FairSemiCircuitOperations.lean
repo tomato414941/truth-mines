@@ -8,6 +8,7 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Tauto
+import TruthMines.Core.Complexity.FullBinaryCircuit
 import TruthMines.PvsNPCircuitReductions.FairSemiCircuitCore
 
 /-!
@@ -34,6 +35,8 @@ set_option relaxedAutoImplicit false
 open scoped BigOperators
 
 namespace TruthMines.PvsNPCircuitReductions
+
+open TruthMines.Core.Complexity
 
 namespace FairSemiCircuit
 

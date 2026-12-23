@@ -1,3 +1,4 @@
+import TruthMines.Core.Complexity.FullBinaryCircuit
 import TruthMines.PvsNPCircuitReductions.ParameterSpaceGateElimination
 
 /-!
@@ -32,6 +33,8 @@ set_option autoImplicit false
 set_option relaxedAutoImplicit false
 
 namespace TruthMines.PvsNPCircuitReductions
+
+open TruthMines.Core.Complexity
 
 /-! ## Open frontier questions -/
 

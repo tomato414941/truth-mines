@@ -10,6 +10,7 @@ import Mathlib.Data.Fintype.Pi
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
+import TruthMines.Core.Complexity.FullBinaryCircuit
 import TruthMines.PvsNPCircuitReductions.FullBinaryCircuitFoundations
 
 /-!
@@ -40,6 +41,8 @@ set_option relaxedAutoImplicit false
 open scoped BigOperators
 
 namespace TruthMines.PvsNPCircuitReductions
+
+open TruthMines.Core.Complexity
 
 /-- A fan-in-two gate in the acyclic part of a `FairSemiCircuit`, where `none` denotes the constant
 `0` wire and `some v` denotes internal variable `v : ℕ`. -/
