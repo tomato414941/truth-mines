@@ -41,3 +41,29 @@ pseudofunctor strictly, including its coherence data. This is used by
 [faithfully flat module descent](../Algebra/ModuleDescent.lean), which
 proves Stacks Project Proposition 35.3.9 (tag 023N) for the actual
 extension-of-scalars pseudofunctor.
+
+## Cartesian comparison and effective descent
+
+[DescentTransport](DescentTransport.lean) implements the transport of the
+categorical descent construction of the Stacks Project, [Section 8.3
+(tag 02ZC)](https://stacks.math.columbia.edu/tag/02ZC), along a strong
+transformation of contravariant pseudofunctors to categories. The categories
+and canonical comparison functors are exactly Mathlib's own
+`Pseudofunctor.DescentData` and `Pseudofunctor.toDescentData`.
+
+* `transportDescent` conjugates all span maps by the actual strong
+  naturality isomorphisms and checks every descent compatibility.
+* `descentImageEquivalence` identifies the source descent category, for
+  fully faithful fiber components, with the full subcategory of target
+  descent data whose individual objects belong to the respective essential
+  images. Its construction lifts the entire descent datum, not only the
+  local objects or one transition map.
+* `transportComparisonIso` identifies the canonical pullback comparisons.
+* `descentEquivalence` and `effectiveDescent_iff` give equivalence of the
+  genuine descent categories and preservation/reflection of effective
+  descent when the fiber components are equivalences.
+
+This is the cartesian-comparison form of descent invariance. It does not
+assume effective descent in either pseudofunctor, or require the base to
+have fiber products: the native spanwise definition is used, and specializes
+to the usual double/triple-fiber-product model when those products exist.
