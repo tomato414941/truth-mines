@@ -88,7 +88,7 @@ theorem squareBound_scale (k : MixedKind) (s : ℝ) (x : Fin k.arity → ℝ) :
   cases k with
   | twoQuarticCoincident => simp [squareBound, weight, a, b]; ring
   | tripleCubic r | tripleQuartic r | fourMixed r =>
-    cases r <;> simp [squareBound, weight, a, b] <;> ring
+    cases r <;> simp [squareBound, weight, a] <;> ring
 
 theorem values_scale (k : MixedKind) (c : Column k.arity) (s : ℝ)
     (x : Fin k.arity → ℝ) (t : ℝ) :
@@ -106,7 +106,7 @@ theorem boundary_nonnegative (k : MixedKind) (c : Column k.arity)
     (y : Fin k.arity → ℝ) (v : ℝ) : 0 ≤ values k 0 y v c := by
   cases k with
   | twoQuarticCoincident =>
-    cases c <;> simp [values, weight, a, b] <;> positivity
+    cases c <;> simp [values, weight, a, b]; positivity
   | tripleCubic r | tripleQuartic r | fourMixed r =>
     cases r <;> cases c <;> simp [values, weight, a, b] <;> positivity
 

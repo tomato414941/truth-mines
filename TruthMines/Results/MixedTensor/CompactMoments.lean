@@ -74,9 +74,9 @@ theorem isClosed_admissible (k : MixedKind) (e : Flags k.arity) :
   rw [h]
   refine (((isClosed_le continuous_const continuous_fst).inter ?_).inter
     (isClosed_le (by fun_prop) (continuous_squareBound k))).inter ?_
-  · exact isClosed_biInter_finset univ (fun i _ => isClosed_le continuous_const (by fun_prop))
-      |>.of_eq (by ext p; simp)
-  · simp only [setOf_forall]
+  · simp only [Set.ofPred_forall]
+    exact isClosed_iInter (fun i => isClosed_le continuous_const (by fun_prop))
+  · simp only [Set.ofPred_forall]
     repeat' apply isClosed_iInter; intro
     exact (isClosed_eq (by unfold b; fun_prop) (by unfold b; fun_prop)).inter
       (isClosed_eq (by unfold b d; fun_prop) (by unfold b d; fun_prop))

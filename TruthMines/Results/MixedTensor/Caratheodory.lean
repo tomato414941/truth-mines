@@ -101,8 +101,7 @@ lemma caratheodory_cone {ι : Type} [DecidableEq ι] (D : ℕ) :
     subst hemp
     exact ⟨∅, w, Subset.rfl, Nat.zero_le D, fun _ h => absurd h (notMem_empty _), fun _ => rfl⟩
   | succ n ih =>
-    intro s hn
-    intro w hw V
+    intro s hn w hw V
     let sPos := s.filter (fun j => 0 < w j)
     have hsPos_sub : sPos ⊆ s := Finset.filter_subset _ s
     have hsPos_pos : ∀ j ∈ sPos, 0 < w j := fun j hj => (Finset.mem_filter.mp hj).2
