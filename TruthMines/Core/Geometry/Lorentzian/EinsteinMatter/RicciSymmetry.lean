@@ -147,7 +147,7 @@ theorem ricciTensor_dimension_two (g : LorentzianMetric I₀ M) (D : CovariantDe
     by_cases h : i = 0 <;> simp [ε,h]
   let G := g.toPseudoRiemannianMetric
   let F (i j k l : Fin 2) := (loweredRiemann G D hs ht p).eval (b i) (b j) (b k) (b l)
-  have hfirst (i j k l : Fin 2) : F i j k l = -F j i k l :=
+  have hfirst (i j k l : Fin 2) : F i j k l = -F j i k l := by
     have e : curvatureTensor D hs ht p (b i) (b j) (b k) =
         -curvatureTensor D hs ht p (b j) (b i) (b k) :=
       curvature_skew D (extend E (b i)) (extend E (b j)) (extend E (b k)) p
@@ -202,6 +202,6 @@ theorem einsteinTensor_dimension_two_eq_zero (g : LorentzianMetric I₀ M) (D : 
   unfold PseudoRiemannianMetric.einsteinTensor
   rw [ricciTensor_dimension_two g D hs ht hc p hn]
   ext u v
-  simp only [ContinuousLinearMap.sub_apply,ContinuousLinearMap.zero_apply,sub_self]
+  simp only [sub_apply,zero_apply,sub_self]
 
 end TruthMines.Core.Geometry.Lorentzian.LorentzianMetric
