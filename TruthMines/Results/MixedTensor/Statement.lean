@@ -24,8 +24,8 @@ per-family zero-exclusion claims across seven configurations (`MixedKind`):
 1. **`Claim.twoQuarticCoincident` (degree `15`, explicit constant `1 / (10^14 * L)`)**:
    resolves for twist-inequivalent non-polyhedral `GL₂` cusp forms the residual
    fourth-power coincidence case `D₀(4) = D₁(4)` left open in Thorner–Zhao
-   (`arXiv:2601.04189v1`, Theorem 1.3(3), Theorem 13.1, and Remark 13.2, where
-   `L(s, Sym⁴(π₁) × (Sym²(π₀) ⊗ χ))` factors through an unresolved `Sym⁶` factor);
+   (`arXiv:2601.04189v1`, Theorem 1.3(3) and normalized Theorem 13.1).
+   This does not settle the same-twist-class `Sym⁶` issue in their Remark 13.2;
 2. **`Claim.tripleCubic` (degrees `16` and `24`)**: uniform existence of `c > 0`
    excluding real zeros on `[-c / L, 0]` for
    `L(s, (π₀ boxtimes D₁(r)) × (D₂(3) ⊗ χ))` (`r ∈ {1, 2}`), extending
