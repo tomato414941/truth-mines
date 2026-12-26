@@ -5,7 +5,7 @@ public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.BilinearMap
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 public import Mathlib.Data.Complex.Basic
-import Mathlib.Tactic
+import Mathlib.Tactic.Ring
 
 /-! A nonassociative algebra here is exactly a vector space with a bilinear
 multiplication, as in Kaygorodov--Khudoyberdiyev--Yusupov, Question 8.
