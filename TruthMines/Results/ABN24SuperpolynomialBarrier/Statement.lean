@@ -6,30 +6,44 @@ public import TruthMines.Core.InformationTheory.Quantum.TraceDistance
 public import TruthMines.Core.OperatorTheory.ManyBody.Kitaev.SupportedOperators
 
 /-!
-# Super-Polynomial Energy-Density Barrier for `ABN24` Tensor-Network Circuit-to-Hamiltonian Soundness
+# Super-Polynomial Energy-Density Barrier for Circuit-Independent `ABN24` Soundness
 
-This package resolves negatively the Main Open Question posed in Section 1 (pp. 2–3) and Section 8
-(bullet 1, pp. 38–39) of Anurag Anshu, Nikolas P. Breuckmann, and Quynh T. Nguyen,
-*Circuit-to-Hamiltonian from tensor networks and fault tolerance* (STOC 2024, `arXiv:2309.16475v2`),
-identified as the main remaining open link toward sub-polynomial-gap quantum PCPs in Nikolas P.
-Breuckmann, Louis Golowich, and Umesh Vazirani, *Fault-Tolerant Quantum Computation with
-Adversarial Errors* (FOCS 2026, `arXiv:2608.16857v2`, Section 1.2, pp. 5–6).
+This package proves an unconditional super-polynomial energy-density barrier for universal
+(circuit-independent) spectral soundness of the shifted-EPR tensor-network circuit-to-Hamiltonian
+construction `H_parent` (and its Section 8 low-Pauli-weight augmentation `H_parent + H^low`) of
+Anurag Anshu, Nikolas P. Breuckmann, and Quynh T. Nguyen, *Circuit-to-Hamiltonian from tensor
+networks and fault tolerance* (STOC 2024, `arXiv:2309.16475v2`, Theorem 4.3, p. 13 and Section 8,
+bullet 1, pp. 38–39; see also Nikolas P. Breuckmann, Louis Golowich, and Umesh Vazirani,
+*Fault-Tolerant Quantum Computation with Adversarial Errors*, FOCS 2026, `arXiv:2608.16857v2`,
+Introduction / Section 1.2, pp. 5–6).
 
-For every admissible inverse-polynomial injectivity schedule `0 < δ(D) ≤ C₀ · D^{-κ}` with `κ > 1/2`
-(including `ABN24` Theorem 4.3's `δ(D) = O(D^{-0.51})`), every adversarial noise constant `K_adv > 0`
-(including Theorem 4.3's `K_adv = 400`), and every candidate inverse-polynomial energy-density
-threshold `c₁ · D^{-c}` (`c₁ > 0, c > 0`), we construct for all sufficiently large depths `D` on
-`n = 2^D` wires (`D = log₂ n`) a non-degenerate wire-partitioning 2-qubit unitary circuit `W`
-(with final layer `W_{D-1} = I`) and an explicit normalized state `|Ψ⟩` such that:
+For every inverse-polynomial injectivity schedule `0 < δ(D) ≤ C₀ · D^{-κ}` with `κ > 1/2`
+(including `ABN24` Theorem 4.3's `δ(D) = O(D^{-0.51})`) and **every** vanishing adversarial noise
+schedule `ε : ℕ → ℝ` with `ε(D) → 0` as `D → ∞` (simultaneously subsuming Theorem 4.3's
+`ε(D) = O(δ(D)^2 · D)` and Theorem 4.4's combinatorial-state noise rate `ε(D) = O(δ(D) · √D)`), we
+construct a single uniform family of wire-partitioning depth-`D` 2-qubit unitary circuits `layers D`
+on `n = 2^D` wires (`D = log₂ n`, `a = n`, final layer `W_{D-1} = I` per `ABN24` Remark 4.9), the
+canonical `ABN24` shifted-EPR ground states `Ψgs D`, and explicit normalized low-energy states
+`Ψ D` such that:
 
-1. `H_parent` is frustration-free (`⟨Ψ_gs | H_parent | Ψ_gs⟩ = 0`), while `|Ψ⟩` achieves
-   super-polynomially small term-normalized energy density `< c₁ · D^{-c}`;
-2. `|Ψ⟩` has the exact same bulk Bell-error probability distribution as the honest ground state
-   `|Ψ_gs⟩`, achieving `<Ψ | H^low | Ψ> = <Ψ_gs | H^low | Ψ_gs>` simultaneously for every Section 8
-   low-Pauli-weight penalty `H^low`; and
-3. The output-column marginal `ψ_out = Tr_bulk(|Ψ⟩⟨Ψ|)` has trace distance `> 9/10` (exceeding
-   Theorem 4.3's `1/10` bound) from every `(K_adv · δ(D)^2 · D)`-noisy mixed state in the exact
-   Definition 4.2 coherent-superposition adversarial hull `adv_{K_adv · δ(D)^2 · D}(W)`.
+1. `H_parent` is frustration-free (`⟨Ψgs D | H_parent | Ψgs D⟩ = 0`), while the term-normalized
+   energy density `⟨Ψ D | H_parent | Ψ D⟩ / m_terms` decays **super-polynomially** (`< c₁ · D^{-c}`
+   eventually for every `c₁ > 0, c > 0`), beating the `Θ(δ(D)^4 / (m D)) = 1 / poly(D)` single-wire
+   `Z_out` phase-flip baseline (`ABN24` Section 2.5);
+2. Both `Ψ D` and `Ψgs D` induce the exact `ABN24` i.i.d. labelled bulk Bell-error distribution
+   `δ(D)^{2 |P|} / (1 + 3 δ(D)^2)^{|A|}` on every shifted-EPR region `A`, achieving exact equality
+   `⟨Ψ D | H^low | Ψ D⟩ = ⟨Ψgs D | H^low | Ψgs D⟩` for all `(regions, τ)` and super-polynomial
+   decay `< c₁ · D^{-c}` across the `ABN24` Section 8 parameter regime (`6 δ(D)^2 |A| ≤ τ`,
+   `D ≤ τ`); and
+3. The output marginal `ψ_out = Tr_bulk(|Ψ D⟩⟨Ψ D|)` maintains trace distance `> 9/10` from every
+   `ε(D)`-noisy mixed state in the exact Definition 4.2 coherent-superposition adversarial hull
+   `adv_{ε(D)}(W_D)`.
+
+Scope: this refutes circuit-independent `1 / poly(D)` spectral soundness for `H_parent` and
+`H_parent + H^low`, demonstrating that Theorem 4.3's super-polynomial depth dependence cannot be
+upgraded to `1 / poly(D)` without circuit-level fault-tolerance or classical-output hypotheses;
+restricted soundness for fault-tolerant compiled QMA verifiers and the Quantum PCP Conjecture
+itself remain open.
 -/
 
 @[expose] public section
@@ -102,7 +116,7 @@ instance : Fintype ABNBellLabel where
   elems := {.bI, .bX, .bXZ, .bZ}
   complete x := by cases x <;> simp
 
-/-- Explicit 2-qubit Bell vector `|Φ_p⟩ = (I ⊗ p) |Φ_I⟩` for `p ∈ {I, X, XZ, Z}`. -/
+/-- Explicit 2-qubit Bell vector `|Φ_p⟩` (`p ∈ {I, X, XZ, Z}`). -/
 def ABNBellLabel.vec (p : ABNBellLabel) (ab : Fin 2 × Fin 2) : ℂ :=
   let s : ℝ := ((Real.sqrt 2)⁻¹ : ℝ)
   match p, ab.1.1, ab.2.1 with
@@ -203,19 +217,25 @@ propagation terms across the `D` layers). -/
 def abnTermCount {n D : ℕ} (a : ℕ) (layers : Fin D → List (ABNTwoQubitGate n)) : ℕ :=
   min a n + ∑ ℓ : Fin D, (layers ℓ).length
 
+/-- Joint Bell-configuration projector `|Φ_P⟩⟨Φ_P|` on shifted-EPR region `A ⊆ Fin D × Fin n`
+for a labelled assignment `P : A → ABNBellLabel` (`ABN24` Section 2.1 & Section 8). -/
+def abnRegionBellProj {n D : ℕ} (A : Finset (Fin D × Fin n)) (P : A → ABNBellLabel) :
+    ABNMat n D :=
+  Matrix.of fun x y =>
+    if x.2 = y.2 ∧
+       (∀ (ℓ : Fin D) (j : Fin n) (h : Fin 2),
+         (ℓ, j) ∉ A → x.1 (ℓ, j, h) = y.1 (ℓ, j, h))
+    then ∏ loc : A,
+      (P loc).vec (x.1 (loc.1.1, loc.1.2, 0), x.1 (loc.1.1, loc.1.2, 1)) *
+        star ((P loc).vec (y.1 (loc.1.1, loc.1.2, 0), y.1 (loc.1.1, loc.1.2, 1)))
+    else 0
+
 /-- High-Pauli-weight projector `h_A^low = ∑_{P⃗ ∈ P^A : |P⃗| ≥ τ} |Φ_{P⃗}⟩⟨Φ_{P⃗}|` on shifted-EPR
 region `A ⊆ Fin D × Fin n` with threshold `τ` (`ABN24` Section 8, p. 39). -/
 def abnRegionHighWeightProj {n D : ℕ} (A : Finset (Fin D × Fin n)) (τ : ℕ) : ABNMat n D :=
   ∑ P : A → ABNBellLabel,
     if τ ≤ (Finset.univ.filter fun loc : A => P loc ≠ .bI).card then
-      Matrix.of fun x y =>
-        if x.2 = y.2 ∧
-           (∀ (ℓ : Fin D) (j : Fin n) (h : Fin 2),
-             (ℓ, j) ∉ A → x.1 (ℓ, j, h) = y.1 (ℓ, j, h))
-        then ∏ loc : A,
-          (P loc).vec (x.1 (loc.1.1, loc.1.2, 0), x.1 (loc.1.1, loc.1.2, 1)) *
-            star ((P loc).vec (y.1 (loc.1.1, loc.1.2, 0), y.1 (loc.1.1, loc.1.2, 1)))
-        else 0
+      abnRegionBellProj A P
     else 0
 
 /-- Section 8 low-Pauli-weight penalty `H^low = (1/m) ∑_i h_{A_i}^low` (`ABN24` p. 39). -/
@@ -278,43 +298,60 @@ def IsABN24NoisyMixed {n D : ℕ} (layers : Fin D → List (ABNTwoQubitGate n)) 
 
 /-! ## 4. Main Claim -/
 
-/-- **Negative Resolution of the `ABN24` `1 / poly(D)` Spectral Soundness Conjecture:**
+/-- **Super-Polynomial Energy-Density Barrier for Circuit-Independent `ABN24` Soundness:**
 For every admissible inverse-polynomial injectivity schedule `0 < δ(D) ≤ C₀ · D^{-κ}` with
-`κ > 1/2` (including `ABN24` Theorem 4.3's `δ(D) = O(D^{-0.51})`), every adversarial noise constant
-`K_adv > 0` (including Theorem 4.3's `K_adv = 400`), and every candidate inverse-polynomial
-energy-density threshold `c₁ · D^{-c}` (`c₁ > 0, c > 0`), there exists `D₀` such that for every
-circuit depth `D ≥ D₀`, on `n = 2^D` qubits (`D = log₂ n`, `a = n`), there exist a depth-`D`
-wire-partitioning 2-qubit unitary circuit `layers` (with identity final layer `W_{D-1} = I` as in
-`ABN24` Remark 4.9), a normalized zero-energy ground state `Ψgs`, and a normalized state `Ψ` such
-that:
-1. `0 ≤ ⟨Ψ | H_parent | Ψ⟩` and the term-normalized energy density satisfies
-   `⟨Ψ | H_parent | Ψ⟩ / abnTermCount n layers < c₁ · D^{-c}`;
-2. For **every** collection of shifted-EPR regions `regions` and **every** weight threshold `τ`,
-   `⟨Ψ | H^low | Ψ⟩ = ⟨Ψgs | H^low | Ψgs⟩` (`ABN24` Section 8, pp. 38–39); and
-3. For **every** `(K_adv · δ(D)^2 · D)`-noisy mixed state `ρ ∈ adv_{K_adv · δ(D)^2 · D}(W)`
-   (`ABN24` Definition 4.2, p. 13), `traceDistance ψ_out ρ > 9 / 10` (`> 1 / 10`). -/
+`κ > 1/2` (including `ABN24` Theorem 4.3's `δ(D) = O(D^{-0.51})`) and **every** vanishing
+adversarial noise schedule `ε : ℕ → ℝ` with `ε(D) → 0` as `D → ∞` (simultaneously covering
+Theorem 4.3's `O(δ(D)^2 · D)` and Theorem 4.4's `O(δ(D) · √D)`), there exist a depth cutoff `D₁`
+and a **single uniform family** of depth-`D` wire-partitioning 2-qubit unitary circuits
+`layers D` on `n = 2^D` wires (`D = log₂ n`, `a = n`, final layer `W_{D-1} = I` per `ABN24`
+Remark 4.9), canonical shifted-EPR ground states `Ψgs D`, and normalized states `Ψ D` such that:
+1. For all `D ≥ D₁`, `⟨Ψgs D | H_parent | Ψgs D⟩ = 0`, `0 ≤ ⟨Ψ D | H_parent | Ψ D⟩`, both `Ψ D`
+   and `Ψgs D` have the exact `ABN24` i.i.d. labelled bulk Bell probability distribution
+   `δ(D)^{2 |P|} / (1 + 3 δ(D)^2)^{|A|}` on every region `A` (hence
+   `⟨Ψ D | H^low | Ψ D⟩ = ⟨Ψgs D | H^low | Ψgs D⟩` for all `regions, τ`), and for every
+   `ε(D)`-noisy mixed state `ρ ∈ adv_{ε(D)}(W_D)`, `traceDistance ψ_out ρ > 9 / 10`; and
+2. Both the term-normalized energy density `⟨Ψ D | H_parent | Ψ D⟩ / abnTermCount` and every
+   Section 8 low-Pauli-weight penalty `⟨Ψ D | H^low | Ψ D⟩` in the `ABN24` Section 8 regime
+   (`6 · δ(D)^2 · |A| ≤ τ` for each `A ∈ regions`, `D ≤ τ`) decay **super-polynomially** in `D`
+   (`< c₁ · D^{-c}` for all sufficiently large `D`, for every `c₁ > 0` and `c > 0`). -/
 def Claim.abn24_superpolynomial_soundness_barrier : Prop :=
-  ∀ (C₀ κ K_adv : ℝ), 0 < C₀ → (1 / 2 : ℝ) < κ → 0 < K_adv →
+  ∀ (C₀ κ : ℝ), 0 < C₀ → (1 / 2 : ℝ) < κ →
     ∀ (δ : ℕ → ℝ),
       (∀ D : ℕ, 1 ≤ D → 0 < δ D ∧ δ D ≤ C₀ * (D : ℝ) ^ (-κ)) →
-      ∀ (c₁ c : ℝ), 0 < c₁ → 0 < c →
-        ∃ D₀ : ℕ, ∀ D : ℕ, D₀ ≤ D →
-          ∃ (hD : 0 < D)
-            (layers : Fin D → List (ABNTwoQubitGate (2 ^ D)))
-            (Ψgs Ψ : ABNVec (2 ^ D) D)
-            (hΨ : IsUnitVec Ψ),
-            (∀ ℓ : Fin D, IsWirePartitionLayer (layers ℓ)) ∧
-            (∀ g ∈ layers ⟨D - 1, Nat.sub_lt hD Nat.one_pos⟩, g.U = 1) ∧
-            IsUnitVec Ψgs ∧
-            expVal (abnHParent hD (2 ^ D) layers (δ D)) Ψgs = 0 ∧
-            0 ≤ expVal (abnHParent hD (2 ^ D) layers (δ D)) Ψ ∧
-            expVal (abnHParent hD (2 ^ D) layers (δ D)) Ψ /
-              (abnTermCount (2 ^ D) layers : ℝ) < c₁ * (D : ℝ) ^ (-c) ∧
-            (∀ (regions : List (Finset (Fin D × Fin (2 ^ D)))) (τ : ℕ),
-              expVal (abnHLow regions τ) Ψ = expVal (abnHLow regions τ) Ψgs) ∧
-            (∀ ρ : DensityMatrix (ABNOut (2 ^ D)),
-              IsABN24NoisyMixed layers (2 ^ D) (K_adv * (δ D) ^ 2 * (D : ℝ)) ρ →
-              (9 / 10 : ℝ) < traceDistance (abnOutputState hΨ) ρ)
+      ∀ (ε : ℕ → ℝ), Filter.Tendsto ε Filter.atTop (nhds 0) →
+        ∃ (D₁ : ℕ)
+          (layers : ∀ D : ℕ, Fin D → List (ABNTwoQubitGate (2 ^ D)))
+          (Ψgs Ψ : ∀ D : ℕ, ABNVec (2 ^ D) D),
+          (∀ D : ℕ, D₁ ≤ D →
+            ∃ (hD : 0 < D) (hΨ : IsUnitVec (Ψ D)),
+              (∀ ℓ : Fin D, IsWirePartitionLayer (layers D ℓ)) ∧
+              (∀ g ∈ layers D ⟨D - 1, Nat.sub_lt hD Nat.one_pos⟩, g.U = 1) ∧
+              IsUnitVec (Ψgs D) ∧
+              expVal (abnHParent hD (2 ^ D) (layers D) (δ D)) (Ψgs D) = 0 ∧
+              0 ≤ expVal (abnHParent hD (2 ^ D) (layers D) (δ D)) (Ψ D) ∧
+              (∀ (A : Finset (Fin D × Fin (2 ^ D))) (P : A → ABNBellLabel),
+                expVal (abnRegionBellProj A P) (Ψ D) =
+                  ((δ D) ^ 2) ^ (Finset.univ.filter fun loc : A => P loc ≠ .bI).card /
+                    (1 + 3 * (δ D) ^ 2) ^ A.card ∧
+                expVal (abnRegionBellProj A P) (Ψgs D) =
+                  ((δ D) ^ 2) ^ (Finset.univ.filter fun loc : A => P loc ≠ .bI).card /
+                    (1 + 3 * (δ D) ^ 2) ^ A.card) ∧
+              (∀ (regions : List (Finset (Fin D × Fin (2 ^ D)))) (τ : ℕ),
+                expVal (abnHLow regions τ) (Ψ D) = expVal (abnHLow regions τ) (Ψgs D)) ∧
+              (∀ ρ : DensityMatrix (ABNOut (2 ^ D)),
+                IsABN24NoisyMixed (layers D) (2 ^ D) (ε D) ρ →
+                (9 / 10 : ℝ) < traceDistance (abnOutputState hΨ) ρ)) ∧
+          (∀ (c₁ c : ℝ), 0 < c₁ → 0 < c →
+            ∃ D₀ : ℕ, D₁ ≤ D₀ ∧ ∀ D : ℕ, D₀ ≤ D →
+              ∀ hD : 0 < D,
+                expVal (abnHParent hD (2 ^ D) (layers D) (δ D)) (Ψ D) /
+                  (abnTermCount (2 ^ D) (layers D) : ℝ) < c₁ * (D : ℝ) ^ (-c) ∧
+                (∀ (regions : List (Finset (Fin D × Fin (2 ^ D)))) (τ : ℕ),
+                  (∀ A ∈ regions, 6 * (δ D) ^ 2 * (A.card : ℝ) ≤ (τ : ℝ)) →
+                  (D : ℝ) ≤ (τ : ℝ) →
+                  0 ≤ expVal (abnHLow regions τ) (Ψ D) ∧
+                  expVal (abnHLow regions τ) (Ψ D) < c₁ * (D : ℝ) ^ (-c)))
 
 end
 
