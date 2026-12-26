@@ -7,12 +7,12 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.Geometric
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.GeometricTorsion
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.ContinuousExact
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.Representation
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.Finite
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.Primary
 public import Mathlib.RepresentationTheory.Homological.ContCohomology.Sha
 public import Mathlib.NumberTheory.Padics.PadicNumbers
 public import Mathlib.Data.Nat.Prime.Defs
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.StrictCohomologicalDimension
 import Mathlib.FieldTheory.RatFunc.Basic
-import Mathlib.FieldTheory.Normal.Closure
 import Mathlib.FieldTheory.Galois.Profinite
 import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
 import Mathlib.Tactic.FieldSimp
@@ -41,8 +41,8 @@ and local completion-closure coefficients `W(L̄)` in continuous Galois cohomolo
    with `K`-algebraic coordinates, yielding
    `W(K̄)^{G_L} / m W(K̄)^{G_L} ≃+ W(L) / m W(L)`.
 3. **Local continuous Galois cohomology completion-closure isomorphism**
-   (`localCohomologyCompletionEquiv`): via profinite Galois `H¹` torsion exhaustion
-   (`isOfFinAddOrder_nativeH1_galois`) and the Kummer exact sequence comparison,
+   (`localCohomologyCompletionEquiv`): via profinite positive-degree cohomology torsion
+   (`Cohomology.nativePositiveCohomology_torsion`) and the Kummer exact sequence comparison,
    `H¹_cont(G_L, W(K̄)) ≃+ H¹_cont(G_L, W(L̄))`.
 4. **Exact reconciliation of Mathlib `ContinuousCohomology.tateShafarevich` with classical
    completion-closure `Sel_m` and `Ш`** (`ellipticSelmer_eq_classicalCompletionSelmer`,
@@ -297,20 +297,6 @@ theorem isAlgebraic_coords_of_nsmul_eq_zero {K L : Type*} [Field K] [CharZero K]
     exact Set.infinite_univ hfinK
   exact ⟨hx_alg, isAlgebraic_y_of_equation W hns.1 hx_alg⟩
 
-/-- The `m`-torsion subgroup `{P ∈ A | m • P = 0}` of an additive commutative group `A`. -/
-def nsmulTorsionSubgroup (A : Type*) [AddCommGroup A] (m : ℕ) : AddSubgroup A where
-  carrier := {P | m • P = 0}
-  zero_mem' := nsmul_zero m
-  add_mem' {P Q} hP hQ := by change m • (P + Q) = 0; rw [smul_add, hP, hQ, add_zero]
-  neg_mem' {P} hP := by change m • (-P) = 0; rw [smul_neg, hP, neg_zero]
-
-/-- The image subgroup `m • A` of multiplication by `m` on an additive commutative group `A`. -/
-def nsmulImageSubgroup (A : Type*) [AddCommGroup A] (m : ℕ) : AddSubgroup A where
-  carrier := {P | ∃ Q : A, m • Q = P}
-  zero_mem' := ⟨0, nsmul_zero m⟩
-  add_mem' := by rintro _ _ ⟨Q₁, rfl⟩ ⟨Q₂, rfl⟩; exact ⟨Q₁ + Q₂, smul_add m Q₁ Q₂⟩
-  neg_mem' := by rintro _ ⟨Q, rfl⟩; exact ⟨-Q, smul_neg m Q⟩
-
 /-- **`m`-Torsion Rigidity `W[m](K̄) ≃+ W[m](L)`**:
 For every elliptic curve `W / K` over a characteristic-`0` field `K`, every `m ≠ 0`, and every
 field extension `L / K` admitting `ι : AlgebraicClosure K →ₐ[K] L`, `Point.map ι` restricts to
@@ -318,23 +304,26 @@ an additive isomorphism `W[m](K̄) ≃+ W[m](L)`. -/
 def torsionPointMapEquiv {K L : Type*} [Field K] [CharZero K] [Field L] [Algebra K L]
     (W : WeierstrassCurve K) [W.IsElliptic] (ι : AlgebraicClosure K →ₐ[K] L)
     {m : ℕ} (hm : m ≠ 0) :
-    nsmulTorsionSubgroup (W.toAffine.baseChange (AlgebraicClosure K)).Point m ≃+
-      nsmulTorsionSubgroup (W.toAffine.baseChange L).Point m := by
-  let f : nsmulTorsionSubgroup (W.toAffine.baseChange (AlgebraicClosure K)).Point m →+
-      nsmulTorsionSubgroup (W.toAffine.baseChange L).Point m :=
+    AddSubgroup.torsionBy (W.toAffine.baseChange (AlgebraicClosure K)).Point (m : ℤ) ≃+
+      AddSubgroup.torsionBy (W.toAffine.baseChange L).Point (m : ℤ) := by
+  let f : AddSubgroup.torsionBy (W.toAffine.baseChange (AlgebraicClosure K)).Point (m : ℤ) →+
+      AddSubgroup.torsionBy (W.toAffine.baseChange L).Point (m : ℤ) :=
     { toFun := fun P =>
         ⟨Point.map (W' := W.toAffine) ι P.1, by
-          show m • Point.map (W' := W.toAffine) ι P.1 = 0
-          rw [← map_nsmul, P.2, map_zero]⟩
+          show (m : ℤ) • Point.map (W' := W.toAffine) ι P.1 = 0
+          have hPz : (m : ℤ) • P.1 = 0 := P.2
+          rw [← map_zsmul, hPz, map_zero]⟩
       map_zero' := Subtype.ext (map_zero _)
       map_add' := fun P₁ P₂ => Subtype.ext (map_add _ P₁.1 P₂.1) }
   refine AddEquiv.ofBijective f ⟨?_, ?_⟩
   · intro P₁ P₂ h12
     exact Subtype.ext (Point.map_injective ι (congrArg Subtype.val h12))
   · rintro ⟨Q, hQ⟩
+    have hQz : (m : ℤ) • Q = 0 := hQ
+    have hQm : m • Q = 0 := (natCast_zsmul Q m).symm.trans hQz
     rcases Q with _ | ⟨x, y, hns⟩
     · exact ⟨0, Subtype.ext (map_zero _)⟩
-    · obtain ⟨hx_alg, hy_alg⟩ := isAlgebraic_coords_of_nsmul_eq_zero W hm hns hQ
+    · obtain ⟨hx_alg, hy_alg⟩ := isAlgebraic_coords_of_nsmul_eq_zero W hm hns hQm
       obtain ⟨x_bar, hx_bar⟩ := mem_range_algHom_of_isAlgebraic ι x hx_alg
       obtain ⟨y_bar, hy_bar⟩ := mem_range_algHom_of_isAlgebraic ι y hy_alg
       have hns_bar : (W.toAffine.baseChange (AlgebraicClosure K)).Nonsingular x_bar y_bar := by
@@ -345,174 +334,26 @@ def torsionPointMapEquiv {K L : Type*} [Field K] [CharZero K] [Field L] [Algebra
       have hmap_P : Point.map (W' := W.toAffine) ι P_bar = Point.some x y hns := by
         rw [Point.map_some, Point.some.injEq]
         exact ⟨hx_bar, hy_bar⟩
-      have hPbar_tors : m • P_bar = 0 := by
+      have hPbar_tors : (m : ℤ) • P_bar = 0 := by
         apply Point.map_injective ι
-        rw [map_nsmul, map_zero, hmap_P]
-        exact hQ
+        rw [map_zsmul, map_zero, hmap_P]
+        exact hQz
       exact ⟨⟨P_bar, hPbar_tors⟩, Subtype.ext hmap_P⟩
 
 end TorsionRigidity
 
-/-! ## Section 2: Profinite Galois `H¹` Torsion Exhaustion and Connecting-Map Naturality -/
-
-section ProfiniteCohomologyHelpers
-
-/-- For any finite group `Q` and `B : Rep ℤ Q`, multiplication by `Fintype.card Q` kills
-`groupCohomology.H1 B`. -/
-private theorem card_nsmul_groupCohomology_H1_eq_zero {Q : Type} [Group Q] [Fintype Q]
-    (B : Rep.{0, 0, 0} ℤ Q) (x : groupCohomology.H1 B) :
-    Fintype.card Q • x = 0 := by
-  obtain ⟨z, rfl⟩ := (ModuleCat.epi_iff_surjective (groupCohomology.H1π B)).1 inferInstance x
-  rw [← map_nsmul, groupCohomology.H1π_eq_zero_iff]
-  refine ⟨-(∑ q : Q, z.1 q), funext fun g => ?_⟩
-  change B.ρ g (-(∑ q : Q, z.1 q)) - (-(∑ q : Q, z.1 q)) = Fintype.card Q • z.1 g
-  have hreidx : ∑ q : Q, z.1 q = ∑ q : Q, z.1 (g * q) :=
-    (Fintype.sum_equiv (Equiv.mulLeft g) _ _ fun _ => rfl).symm
-  rw [map_neg, map_sum, neg_sub_neg, hreidx, ← Finset.sum_sub_distrib]
-  have hcoc : ∀ q : Q, z.1 (g * q) - B.ρ g (z.1 q) = z.1 g := by
-    intro q
-    have h := (groupCohomology.mem_cocycles₁_iff z.1).mp z.2 g q
-    rw [h, add_sub_cancel_left]
-  simp only [hcoc, Finset.sum_const, Finset.card_univ]
-
-/-- **Profinite Galois `H¹` Torsion Exhaustion**:
-For any characteristic-`0` field `K` and any discrete `G_K`-representation
-`A : Rep ℤ (Field.absoluteGaloisGroup K)` with locally constant orbits, every continuous
-degree-`1` cohomology class `x : nativeH1 A` has finite additive order (`IsOfFinAddOrder x`). -/
-theorem isOfFinAddOrder_nativeH1_galois {K : Type} [Field K] [CharZero K]
-    (A : Rep.{0, 0, 0} ℤ (Field.absoluteGaloisGroup K))
-    (hA : ∀ a : A, IsLocallyConstant (fun g : Field.absoluteGaloisGroup K => A.ρ g a))
-    (x : nativeH1 A) :
-    IsOfFinAddOrder x := by
-  obtain ⟨z, hz_loc, hz_eq⟩ := (discreteH1Comparison A hA x).prop
-  have hopen : IsOpen (z.1 ⁻¹' ({0} : Set A)) := by
-    let : TopologicalSpace A := ⊥
-    let : DiscreteTopology A := ⟨rfl⟩
-    exact isOpen_discrete ({0} : Set A) |>.preimage hz_loc.continuous
-  have h1_mem : (1 : Field.absoluteGaloisGroup K) ∈ z.1 ⁻¹' ({0} : Set A) := by
-    simp [Set.mem_preimage, Set.mem_singleton_iff]
-  obtain ⟨U, ⟨_, ⟨E, hE_fin, rfl⟩, rfl⟩, hU_sub⟩ :=
-    (galGroupBasis K (AlgebraicClosure K)).nhds_one_hasBasis.mem_iff.mp (hopen.mem_nhds h1_mem)
-  let N_field : IntermediateField K (AlgebraicClosure K) :=
-    IntermediateField.normalClosure K E (AlgebraicClosure K)
-  have : FiniteDimensional K E := hE_fin
-  have : FiniteDimensional K N_field :=
-    normalClosure.is_finiteDimensional K E (AlgebraicClosure K)
-  have : Normal K N_field := normalClosure.normal K E (AlgebraicClosure K)
-  have : IsGalois K N_field := ⟨⟩
-  let N : Subgroup (Field.absoluteGaloisGroup K) := N_field.fixingSubgroup
-  have : N.Normal := IsGalois.fixingSubgroup_normal_of_isGalois N_field
-  have hN_open : IsOpen (N : Set (Field.absoluteGaloisGroup K)) :=
-    IntermediateField.fixingSubgroup_isOpen N_field
-  have hN_le : N ≤ E.fixingSubgroup :=
-    IntermediateField.fixingSubgroup_antitone (IntermediateField.le_normalClosure E)
-  have hres0 : nativeRestriction A N x = 0 := by
-    rw [nativeRestriction_eq_zero_iff A hA N x z hz_eq]
-    refine ⟨0, fun g => ?_⟩
-    rw [map_zero, sub_self]
-    exact hU_sub (hN_le g.prop)
-  obtain ⟨y, hy⟩ := ((native_inflation_restriction A N hA).2 x).mp hres0
-  have : CompactSpace (Field.absoluteGaloisGroup K) :=
-    inferInstanceAs (CompactSpace (AlgebraicClosure K ≃ₐ[K] AlgebraicClosure K))
-  have : Finite (Field.absoluteGaloisGroup K ⧸ N) := N.quotient_finite_of_isOpen hN_open
-  let _ : Fintype (Field.absoluteGaloisGroup K ⧸ N) := Fintype.ofFinite _
-  have hcard_pos : 0 < Fintype.card (Field.absoluteGaloisGroup K ⧸ N) := Fintype.card_pos
-  have hy_kill : Fintype.card (Field.absoluteGaloisGroup K ⧸ N) • y = 0 := by
-    apply (discreteH1Comparison (A.quotientToInvariants N)
-      (quotient_orbit_locallyConstant A N hA)).injective
-    rw [map_nsmul, map_zero]
-    apply Subtype.ext
-    exact card_nsmul_groupCohomology_H1_eq_zero (A.quotientToInvariants N) _
-  rw [isOfFinAddOrder_iff_nsmul_eq_zero]
-  refine ⟨Fintype.card (Field.absoluteGaloisGroup K ⧸ N), hcard_pos, ?_⟩
-  rw [← hy, ← map_nsmul, hy_kill, map_zero]
-
-/-- Naturality of `Kummer.ContinuousExact.nativeConnecting` with respect to a morphism of short
-exact sequences of discrete `G`-representations with locally constant orbits. -/
-theorem nativeConnecting_natural {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    {X Y : ShortComplex (Rep.{0, 0, 0} ℤ G)} (hX : X.ShortExact) (hY : Y.ShortExact)
-    (F : X ⟶ Y)
-    (hX₁ : ∀ a : X.X₁, IsLocallyConstant (fun g : G => X.X₁.ρ g a))
-    (hX₂ : ∀ b : X.X₂, IsLocallyConstant (fun g : G => X.X₂.ρ g b))
-    (hY₁ : ∀ a : Y.X₁, IsLocallyConstant (fun g : G => Y.X₁.ρ g a))
-    (hY₂ : ∀ b : Y.X₂, IsLocallyConstant (fun g : G => Y.X₂.ρ g b))
-    (a : X.X₃.ρ.invariants) :
-    nativeCoeffMap F.τ₁ (nativeConnecting hX hX₁ hX₂ a) =
-      nativeConnecting hY hY₁ hY₂ ((Rep.invariantsFunctor ℤ G).map F.τ₃ a) := by
-  apply (discreteH1Comparison Y.X₁ hY₁).injective
-  rw [discreteH1Comparison_natural F.τ₁ hX₁ hY₁]
-  apply Subtype.ext
-  change groupCohomology.map (MonoidHom.id G) F.τ₁ 1
-      ((discreteH1Comparison X.X₁ hX₁ (nativeConnecting hX hX₁ hX₂ a)).val) =
-    (discreteH1Comparison Y.X₁ hY₁
-      (nativeConnecting hY hY₁ hY₂ ((Rep.invariantsFunctor ℤ G).map F.τ₃ a))).val
-  have heX : (discreteH1Comparison X.X₁ hX₁ (nativeConnecting hX hX₁ hX₂ a)).val =
-      groupCohomology.δ hX 0 1 rfl ((groupCohomology.H0Iso X.X₃).inv a) := by
-    change ((discreteH1Comparison X.X₁ hX₁)
-      ((discreteH1Comparison X.X₁ hX₁).symm _)).val = _
-    rw [LinearEquiv.apply_symm_apply]
-    rfl
-  have heY : (discreteH1Comparison Y.X₁ hY₁
-      (nativeConnecting hY hY₁ hY₂ ((Rep.invariantsFunctor ℤ G).map F.τ₃ a))).val =
-      groupCohomology.δ hY 0 1 rfl
-        ((groupCohomology.H0Iso Y.X₃).inv ((Rep.invariantsFunctor ℤ G).map F.τ₃ a)) := by
-    change ((discreteH1Comparison Y.X₁ hY₁)
-      ((discreteH1Comparison Y.X₁ hY₁).symm _)).val = _
-    rw [LinearEquiv.apply_symm_apply]
-    rfl
-  rw [heX, heY]
-  have hnat := congrArg (fun φ => φ ((groupCohomology.H0Iso X.X₃).inv a))
-    (groupCohomology.δ_naturality hX hY F 0 1 rfl)
-  change groupCohomology.map (MonoidHom.id G) F.τ₁ 1
-      (groupCohomology.δ hX 0 1 rfl ((groupCohomology.H0Iso X.X₃).inv a)) =
-    groupCohomology.δ hY 0 1 rfl
-      (groupCohomology.map (MonoidHom.id G) F.τ₃ 0 ((groupCohomology.H0Iso X.X₃).inv a)) at hnat
-  rw [hnat]
-  congr 1
-  have hinj : Function.Injective (groupCohomology.H0Iso Y.X₃).hom :=
-    (ModuleCat.mono_iff_injective (groupCohomology.H0Iso Y.X₃).hom).mp inferInstance
-  apply hinj
-  have h1 := congrArg (fun φ => φ ((groupCohomology.H0Iso X.X₃).inv a))
-    (groupCohomology.map_id_comp_H0Iso_hom F.τ₃)
-  have h2 : (groupCohomology.H0Iso X.X₃).hom ((groupCohomology.H0Iso X.X₃).inv a) = a :=
-    congrArg (fun φ => φ a) (groupCohomology.H0Iso X.X₃).inv_hom_id
-  have h3 : (groupCohomology.H0Iso Y.X₃).hom
-      ((groupCohomology.H0Iso Y.X₃).inv ((Rep.invariantsFunctor ℤ G).map F.τ₃ a)) =
-    (Rep.invariantsFunctor ℤ G).map F.τ₃ a :=
-    congrArg (fun φ => φ ((Rep.invariantsFunctor ℤ G).map F.τ₃ a))
-      (groupCohomology.H0Iso Y.X₃).inv_hom_id
-  change (groupCohomology.H0Iso Y.X₃).hom
-      (groupCohomology.map (MonoidHom.id G) F.τ₃ 0 ((groupCohomology.H0Iso X.X₃).inv a)) =
-    (Rep.invariantsFunctor ℤ G).map F.τ₃
-      ((groupCohomology.H0Iso X.X₃).hom ((groupCohomology.H0Iso X.X₃).inv a)) at h1
-  rw [h1, h2, h3]
-
-theorem nativeCoeffMap_comp {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    {A B C : Rep.{0, 0, 0} ℤ G} (f : A ⟶ B) (g : B ⟶ C) :
-    nativeCoeffMap f ≫ nativeCoeffMap g = nativeCoeffMap (f ≫ g) := by
-  dsimp [nativeCoeffMap]
-  rw [← _root_.ContinuousCohomology.map_comp]
-  rfl
-
-theorem nativeCoeffMap_id {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
-    (A : Rep.{0, 0, 0} ℤ G) :
-    nativeCoeffMap (𝟙 A) = 𝟙 (nativeH1 A) := by
-  dsimp [nativeCoeffMap]
-  have h : discreteTopHom (f := (ContinuousMonoidHom.id G).toMonoidHom) (𝟙 A) =
-      𝟙 (discreteTopRep A) := by
-    ext; rfl
-  rw [h]
-  exact _root_.ContinuousCohomology.map_id (discreteTopRep A) 1
-
-end ProfiniteCohomologyHelpers
-
-/-! ## Section 3: Algebraic-Closure Comparison and Local Kummer Diagram -/
+/-! ## Section 2: Algebraic-Closure Comparison and Local Kummer Diagram -/
 
 section AlgebraicClosureComparison
 
 /-- Canonical algebraic-closure ring homomorphism `AlgebraicClosure K →+* AlgebraicClosure L`
-attached to `f : K →+* L`, using the exact `IsAlgClosed.lift` choice inside Mathlib's
-`Field.absoluteGaloisGroup.map f`. -/
+attached to `f : K →+* L`, constructed via `f.toAlgebra` to match the exact `IsAlgClosed.lift`
+choice inside Mathlib's `Field.absoluteGaloisGroup.map f`.
+
+Unlike `Selmer.Finite.closureEmbedding` (which lifts with respect to an ambient `[Algebra K L]`
+instance and pairs with `Selmer.Finite.absRestrict`), constructing the lift through `f.toAlgebra`
+gives definitional equivariance with `Field.absoluteGaloisGroup.map (algebraMap K L)`, which is
+the restriction homomorphism used in Mathlib's `ContinuousCohomology.tateShafarevich`. -/
 def algClosureMapOfRingHom {K L : Type*} [Field K] [Field L] (f : K →+* L) :
     AlgebraicClosure K →+* AlgebraicClosure L :=
   letI : Algebra K L := f.toAlgebra
@@ -723,26 +564,28 @@ def algClosureToFieldTorsionRepIso [CharZero K] (W : WeierstrassCurve K) [W.IsEl
   let e := torsionPointMapEquiv W (algClosureMapAlgHom K L) hm
   let invLin : repTorsion (absPointRep K L W) m →ₗ[ℤ] repTorsion (resAbsPointRep L W) m :=
     { toFun := fun Q =>
-        let P := e.symm ⟨Q.1, Q.2⟩
-        ⟨P.1, P.2⟩
+        let P := e.symm ⟨Q.1, (natCast_zsmul Q.1 m).trans Q.2⟩
+        ⟨P.1, (natCast_zsmul P.1 m).symm.trans P.2⟩
       map_add' := fun Q₁ Q₂ =>
-        Subtype.ext (congrArg Subtype.val (map_add e.symm ⟨Q₁.1, Q₁.2⟩ ⟨Q₂.1, Q₂.2⟩))
+        Subtype.ext (congrArg Subtype.val
+          (map_add e.symm ⟨Q₁.1, (natCast_zsmul Q₁.1 m).trans Q₁.2⟩
+            ⟨Q₂.1, (natCast_zsmul Q₂.1 m).trans Q₂.2⟩))
       map_smul' := fun r Q => by
         apply Subtype.ext
-        change (e.symm ⟨r • Q.1, _⟩).1 = r • (e.symm ⟨Q.1, Q.2⟩).1
-        have h : (⟨r • Q.1, (r • Q).2⟩ :
-            nsmulTorsionSubgroup (W.toAffine.baseChange (AlgebraicClosure L)).Point m) =
-            r • ⟨Q.1, Q.2⟩ := rfl
+        change (e.symm ⟨r • Q.1, _⟩).1 = r • (e.symm ⟨Q.1, _⟩).1
+        have h : (⟨r • Q.1, (natCast_zsmul (r • Q.1) m).trans (r • Q).2⟩ :
+            AddSubgroup.torsionBy (W.toAffine.baseChange (AlgebraicClosure L)).Point (m : ℤ)) =
+            r • ⟨Q.1, (natCast_zsmul Q.1 m).trans Q.2⟩ := rfl
         rw [h, map_zsmul]
         rfl }
   have hleft : ∀ P, invLin ((algClosureToFieldTorsionRepHom L W m).hom P) = P := by
     intro P
     apply Subtype.ext
-    exact congrArg Subtype.val (e.left_inv ⟨P.1, P.2⟩)
+    exact congrArg Subtype.val (e.left_inv ⟨P.1, (natCast_zsmul P.1 m).trans P.2⟩)
   have hright : ∀ Q, (algClosureToFieldTorsionRepHom L W m).hom (invLin Q) = Q := by
     intro Q
     apply Subtype.ext
-    exact congrArg Subtype.val (e.right_inv ⟨Q.1, Q.2⟩)
+    exact congrArg Subtype.val (e.right_inv ⟨Q.1, (natCast_zsmul Q.1 m).trans Q.2⟩)
   refine
     { hom := algClosureToFieldTorsionRepHom L W m
       inv := Rep.ofHom
@@ -790,9 +633,9 @@ def algClosureToFieldTorsionCohomologyEquiv [CharZero K] (W : WeierstrassCurve K
   let fwd := nativeCoeffMap isoRep.hom
   let bwd := nativeCoeffMap isoRep.inv
   have hfb : fwd ≫ bwd = 𝟙 _ := by
-    rw [nativeCoeffMap_comp, isoRep.hom_inv_id, nativeCoeffMap_id]
+    rw [nativeCoeffMap_comp_int, isoRep.hom_inv_id, nativeCoeffMap_id_int]
   have hbf : bwd ≫ fwd = 𝟙 _ := by
-    rw [nativeCoeffMap_comp, isoRep.inv_hom_id, nativeCoeffMap_id]
+    rw [nativeCoeffMap_comp_int, isoRep.inv_hom_id, nativeCoeffMap_id_int]
   let eTop : nativeH1 (repTorsion (resAbsPointRep L W) m) ≃+
       nativeH1 (repTorsion (absPointRep K L W) m) :=
     { toFun := fwd.hom
@@ -947,7 +790,7 @@ def localTorsionInclCohomologyHom (W : WeierstrassCurve K) (m : ℕ) :
 theorem fieldKummerHom_eq_zero_iff [CharZero K] (W : WeierstrassCurve K) [W.IsElliptic]
     {m : ℕ} (hm : m ≠ 0) (P : (W.toAffine.baseChange L).Point) :
     fieldKummerHom L W hm P = 0 ↔
-      P ∈ nsmulImageSubgroup (W.toAffine.baseChange L).Point m := by
+      P ∈ (nsmulAddMonoidHom (α := (W.toAffine.baseChange L).Point) m).range := by
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
   let U := absPointRep K L W
   let hU := absPointRep_locallyConstant K L W
@@ -971,7 +814,7 @@ theorem fieldKummerHom_eq_zero_iff [CharZero K] (W : WeierstrassCurve K) [W.IsEl
 theorem localKummerHom_eq_zero_iff [CharZero K] (W : WeierstrassCurve K) [W.IsElliptic]
     {m : ℕ} (hm : m ≠ 0) (Qb : (resAbsPointRep L W).ρ.invariants) :
     localKummerHom L W hm Qb = 0 ↔
-      Qb ∈ nsmulImageSubgroup (resAbsPointRep L W).ρ.invariants m := by
+      Qb ∈ (nsmulAddMonoidHom (α := (resAbsPointRep L W).ρ.invariants) m).range := by
   let U := resAbsPointRep L W
   let hU := resAbsPointRep_locallyConstant L W
   let hT := repTorsion_locallyConstant U m hU
@@ -1107,7 +950,7 @@ theorem algClosureToFieldTorsionCohomologyEquiv_localKummerHom [CharZero K]
       (β (β.symm ((Rep.invariantsFunctor ℤ (Field.absoluteGaloisGroup L)).map
         (algClosureToFieldRepHom L W) Qb)))
   rw [eT.apply_symm_apply, β.apply_symm_apply]
-  exact nativeConnecting_natural hs₁ hs₂ F hT₁ hU₁ hT₂ hU₂ Qb
+  exact nativeConnecting_natural_int hs₁ hs₂ F hT₁ hU₁ hT₂ hU₂ Qb
 
 /-- Commutativity of the right local Kummer comparison square. -/
 theorem fieldTorsionInclCohomologyHom_comp_algClosureEquiv [CharZero K]
@@ -1133,12 +976,12 @@ theorem fieldTorsionInclCohomologyHom_comp_algClosureEquiv [CharZero K]
         nativeCoeffMap (repTorsionInclusion (absPointRep K L W) m) =
       nativeCoeffMap (repTorsionInclusion (resAbsPointRep L W) m) ≫
         nativeCoeffMap (algClosureToFieldRepHom L W) := by
-    rw [nativeCoeffMap_comp, nativeCoeffMap_comp, hrep]
+    rw [nativeCoeffMap_comp_int, nativeCoeffMap_comp_int, hrep]
   exact congrArg (fun g => g.hom (eT s)) hcohom
 
 end AlgebraicClosureComparison
 
-/-! ## Section 4: Local Algebraic-Point Density and Kummer Quotient Isomorphism -/
+/-! ## Section 3: Local Algebraic-Point Density and Kummer Quotient Isomorphism -/
 
 section LocalKummerQuotientIsomorphism
 
@@ -1198,8 +1041,8 @@ theorem exists_alg_point_mod_nsmul_short {K L : Type*} [Field K] [CharZero K]
       (match Q with
        | 0 => True
        | Point.some x y _ => IsAlgebraic K x ∧ IsAlgebraic K y) ∧
-      Q - P ∈ nsmulImageSubgroup
-        ((shortWeierstrassCurve A B).toAffine.baseChange L).Point m := by
+      Q - P ∈ (nsmulAddMonoidHom
+        (α := ((shortWeierstrassCurve A B).toAffine.baseChange L).Point) m).range := by
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
   let E_K := shortWeierstrassCurve A B
   let a : L := algebraMap K L A
@@ -1542,7 +1385,7 @@ theorem exists_algClosureInvariants_mod_nsmul_of_dense {K : Type} [Field K] [Cha
     (P : (W.toAffine.baseChange L).Point) :
     ∃ Qb : (resAbsPointRep L W).ρ.invariants,
       algClosureInvariantsToFieldPointsHom L W Qb - P ∈
-        nsmulImageSubgroup (W.toAffine.baseChange L).Point m := by
+        (nsmulAddMonoidHom (α := (W.toAffine.baseChange L).Point) m).range := by
   obtain ⟨C, A, B, hEq⟩ := QuadraticTwist.exists_short_model W
   let e_L : ((C • W).toAffine.baseChange L).Point ≃+ (W.toAffine.baseChange L).Point :=
     baseChangeVariableChangePointEquiv L C W
@@ -1552,7 +1395,7 @@ theorem exists_algClosureInvariants_mod_nsmul_of_dense {K : Type} [Field K] [Cha
   have hshort : ∀ (P_E : ((shortWeierstrassCurve A B).toAffine.baseChange L).Point),
       ∃ Qb_E : (resAbsPointRep L (shortWeierstrassCurve A B)).ρ.invariants,
         algClosureInvariantsToFieldPointsHom L (shortWeierstrassCurve A B) Qb_E - P_E ∈
-          nsmulImageSubgroup ((shortWeierstrassCurve A B).toAffine.baseChange L).Point m := by
+          (nsmulAddMonoidHom (α := ((shortWeierstrassCurve A B).toAffine.baseChange L).Point) m).range := by
     intro P_E
     obtain ⟨Q_E, hQE_alg, hQE_mod⟩ := exists_alg_point_mod_nsmul_short A B hm hPunct P_E
     have hQE_range :
@@ -1566,17 +1409,17 @@ theorem exists_algClosureInvariants_mod_nsmul_of_dense {K : Type} [Field K] [Cha
   have hCW :
       ∃ Qb_CW : (resAbsPointRep L (C • W)).ρ.invariants,
         algClosureInvariantsToFieldPointsHom L (C • W) Qb_CW - e_L.symm P ∈
-          nsmulImageSubgroup ((C • W).toAffine.baseChange L).Point m := by
+          (nsmulAddMonoidHom (α := ((C • W).toAffine.baseChange L).Point) m).range := by
     have hEq' :
         ∀ (W₁ W₂ : WeierstrassCurve K), W₁ = W₂ →
           (∀ P₂ : (W₂.toAffine.baseChange L).Point,
             ∃ Qb₂ : (resAbsPointRep L W₂).ρ.invariants,
               algClosureInvariantsToFieldPointsHom L W₂ Qb₂ - P₂ ∈
-                nsmulImageSubgroup (W₂.toAffine.baseChange L).Point m) →
+                (nsmulAddMonoidHom (α := (W₂.toAffine.baseChange L).Point) m).range) →
           ∀ P₁ : (W₁.toAffine.baseChange L).Point,
             ∃ Qb₁ : (resAbsPointRep L W₁).ρ.invariants,
               algClosureInvariantsToFieldPointsHom L W₁ Qb₁ - P₁ ∈
-                nsmulImageSubgroup (W₁.toAffine.baseChange L).Point m := by
+                (nsmulAddMonoidHom (α := (W₁.toAffine.baseChange L).Point) m).range := by
       rintro W₁ _ rfl h P₁; exact h P₁
     exact hEq' (C • W) (shortWeierstrassCurve A B) hEq hshort (e_L.symm P)
   obtain ⟨Qb_CW, S_CW, hS_CW⟩ := hCW
@@ -1628,8 +1471,8 @@ theorem algClosureInvariantsToFieldPointsHom_mem_nsmul_iff {K : Type} [Field K] 
     (W : WeierstrassCurve K) [W.IsElliptic] (L : Type) [Field L] [Algebra K L]
     {m : ℕ} (hm : m ≠ 0) (Qb : (resAbsPointRep L W).ρ.invariants) :
     algClosureInvariantsToFieldPointsHom L W Qb ∈
-      nsmulImageSubgroup (W.toAffine.baseChange L).Point m ↔
-    Qb ∈ nsmulImageSubgroup (resAbsPointRep L W).ρ.invariants m := by
+      (nsmulAddMonoidHom (α := (W.toAffine.baseChange L).Point) m).range ↔
+    Qb ∈ (nsmulAddMonoidHom (α := (resAbsPointRep L W).ρ.invariants) m).range := by
   rw [← fieldKummerHom_eq_zero_iff L W hm,
     ← algClosureToFieldTorsionCohomologyEquiv_localKummerHom L W hm Qb,
     map_eq_zero_iff _ (algClosureToFieldTorsionCohomologyEquiv L W hm).injective,
@@ -1644,20 +1487,20 @@ def localKummerQuotientCompletionEquiv {K : Type} [Field K] [CharZero K]
     (L : Type) [NontriviallyNormedField L] [CompleteSpace L] [Algebra K L]
     (hdense : DenseRange (algebraMap K L)) {m : ℕ} (hm : 0 < m) :
     ((resAbsPointRep L W).ρ.invariants ⧸
-        nsmulImageSubgroup (resAbsPointRep L W).ρ.invariants m) ≃+
+        (nsmulAddMonoidHom (α := (resAbsPointRep L W).ρ.invariants) m).range) ≃+
       ((W.toAffine.baseChange L).Point ⧸
-        nsmulImageSubgroup (W.toAffine.baseChange L).Point m) := by
+        (nsmulAddMonoidHom (α := (W.toAffine.baseChange L).Point) m).range) := by
   let A_alg := (resAbsPointRep L W).ρ.invariants
   let A_comp := (W.toAffine.baseChange L).Point
-  let f := (QuotientAddGroup.mk' (nsmulImageSubgroup A_comp m)).comp
+  let f := (QuotientAddGroup.mk' ((nsmulAddMonoidHom (α := A_comp) m).range)).comp
     (algClosureInvariantsToFieldPointsHom L W)
-  have hker : ∀ x : A_alg, x ∈ nsmulImageSubgroup A_alg m → f x = 0 := by
+  have hker : ∀ x : A_alg, x ∈ (nsmulAddMonoidHom (α := A_alg) m).range → f x = 0 := by
     intro x hx
     change QuotientAddGroup.mk (algClosureInvariantsToFieldPointsHom L W x) = 0
     rw [QuotientAddGroup.eq_zero_iff]
     exact (algClosureInvariantsToFieldPointsHom_mem_nsmul_iff W L hm.ne' x).mpr hx
-  let qHom : (A_alg ⧸ nsmulImageSubgroup A_alg m) →+ (A_comp ⧸ nsmulImageSubgroup A_comp m) :=
-    QuotientAddGroup.lift (nsmulImageSubgroup A_alg m) f hker
+  let qHom : (A_alg ⧸ (nsmulAddMonoidHom (α := A_alg) m).range) →+ (A_comp ⧸ (nsmulAddMonoidHom (α := A_comp) m).range) :=
+    QuotientAddGroup.lift ((nsmulAddMonoidHom (α := A_alg) m).range) f hker
   refine AddEquiv.ofBijective qHom ⟨?_, ?_⟩
   · rw [← AddMonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro q hq
@@ -1711,7 +1554,7 @@ theorem algClosureToFieldTorsionCohomologyEquiv_mem_range_fieldKummerHom_iff
 
 end LocalKummerQuotientIsomorphism
 
-/-! ## Section 5: Local `H¹` Isomorphism and Classical Completion-Closure `Sel_m` & `Ш` Fidelity -/
+/-! ## Section 4: Local `H¹` Isomorphism and Classical Completion-Closure `Sel_m` & `Ш` Fidelity -/
 
 section CompletionClosureSelmerAndShaFidelity
 
@@ -1724,6 +1567,12 @@ theorem algClosureToFieldEllipticCohomologyHom_bijective {K : Type} [Field K] [C
     (hdense : DenseRange (algebraMap K L)) :
     Function.Bijective (algClosureToFieldEllipticCohomologyHom L W) := by
   have : CharZero L := charZero_of_injective_algebraMap (algebraMap K L).injective
+  let : CompactSpace (Field.absoluteGaloisGroup L) :=
+    inferInstanceAs (CompactSpace (AlgebraicClosure L ≃ₐ[L] AlgebraicClosure L))
+  let : T2Space (Field.absoluteGaloisGroup L) :=
+    inferInstanceAs (T2Space (AlgebraicClosure L ≃ₐ[L] AlgebraicClosure L))
+  let : TotallyDisconnectedSpace (Field.absoluteGaloisGroup L) :=
+    inferInstanceAs (TotallyDisconnectedSpace (AlgebraicClosure L ≃ₐ[L] AlgebraicClosure L))
   let φ := Field.absoluteGaloisGroup.map (algebraMap K L)
   let eU := resDiscreteH1Equiv φ (absPointRep K K W)
   refine ⟨?_, ?_⟩
@@ -1731,9 +1580,8 @@ theorem algClosureToFieldEllipticCohomologyHom_bijective {K : Type} [Field K] [C
     intro u hu
     change algClosureToFieldEllipticCohomologyHom L W u = 0 at hu
     have hu_fin : IsOfFinAddOrder u := by
-      have h1 := isOfFinAddOrder_nativeH1_galois (resAbsPointRep L W)
-        (resAbsPointRep_locallyConstant L W) (eU u)
-      obtain ⟨m, hm_pos, hmu⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp h1
+      obtain ⟨m, hm_pos, hmu⟩ :=
+        Cohomology.nativePositiveCohomology_torsion (resAbsPointRep L W) 0 (eU u)
       rw [← map_nsmul, map_eq_zero_iff eU eU.injective] at hmu
       exact isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨m, hm_pos, hmu⟩
     obtain ⟨m, hm_pos, hmu0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hu_fin
@@ -1750,7 +1598,8 @@ theorem algClosureToFieldEllipticCohomologyHom_bijective {K : Type} [Field K] [C
     exact (mem_range_localKummerHom_iff L W hm_pos.ne' s).mp hmem_lk
   · intro w
     have hw_fin : IsOfFinAddOrder w :=
-      isOfFinAddOrder_nativeH1_galois (absPointRep K L W) (absPointRep_locallyConstant K L W) w
+      isOfFinAddOrder_iff_nsmul_eq_zero.mpr
+        (Cohomology.nativePositiveCohomology_torsion (absPointRep K L W) 0 w)
     obtain ⟨m, hm_pos, hmw0⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp hw_fin
     obtain ⟨t, rfl⟩ := (mem_range_fieldTorsionInclCohomologyHom_iff L W hm_pos.ne' w).mpr hmw0
     let s := (algClosureToFieldTorsionCohomologyEquiv L W hm_pos.ne').symm t
@@ -1885,7 +1734,7 @@ theorem ellipticTateShafarevich_eq_classicalCompletionTateShafarevich
 
 end CompletionClosureSelmerAndShaFidelity
 
-/-! ## Section 6: Instantiations for Arbitrary Number Fields and for `ℚ` (`ℝ` and `ℚ_[p]`) -/
+/-! ## Section 5: Instantiations for Arbitrary Number Fields and for `ℚ` (`ℝ` and `ℚ_[p]`) -/
 
 section NumberFieldAndRatInstantiations
 
@@ -1894,9 +1743,9 @@ def numberField_localKummerQuotientCompletionEquiv
     {K : Type} [Field K] [NumberField K] (W : WeierstrassCurve K) [W.IsElliptic]
     (v : Place K) {m : ℕ} (hm : 0 < m) :
     ((resAbsPointRep v.Completion W).ρ.invariants ⧸
-        nsmulImageSubgroup (resAbsPointRep v.Completion W).ρ.invariants m) ≃+
+        (nsmulAddMonoidHom (α := (resAbsPointRep v.Completion W).ρ.invariants) m).range) ≃+
       ((W.toAffine.baseChange v.Completion).Point ⧸
-        nsmulImageSubgroup (W.toAffine.baseChange v.Completion).Point m) :=
+        (nsmulAddMonoidHom (α := (W.toAffine.baseChange v.Completion).Point) m).range) :=
   localKummerQuotientCompletionEquiv W v.Completion v.denseRange_algebraMap hm
 
 /-- Local continuous Galois cohomology completion-closure isomorphism at every place `v : Place K`
@@ -1985,9 +1834,9 @@ theorem denseRange_ratCompletion (v : RatPlace) :
 def rat_localKummerQuotientCompletionEquiv (W : WeierstrassCurve ℚ) [W.IsElliptic]
     (v : RatPlace) {m : ℕ} (hm : 0 < m) :
     ((resAbsPointRep (ratCompletion v) W).ρ.invariants ⧸
-        nsmulImageSubgroup (resAbsPointRep (ratCompletion v) W).ρ.invariants m) ≃+
+        (nsmulAddMonoidHom (α := (resAbsPointRep (ratCompletion v) W).ρ.invariants) m).range) ≃+
       ((W.toAffine.baseChange (ratCompletion v)).Point ⧸
-        nsmulImageSubgroup (W.toAffine.baseChange (ratCompletion v)).Point m) :=
+        (nsmulAddMonoidHom (α := (W.toAffine.baseChange (ratCompletion v)).Point) m).range) :=
   localKummerQuotientCompletionEquiv W (ratCompletion v) (denseRange_ratCompletion v) hm
 
 /-- Local continuous Galois cohomology completion-closure isomorphism over `ℚ` at every

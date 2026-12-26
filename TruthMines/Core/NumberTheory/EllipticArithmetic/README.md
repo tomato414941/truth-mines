@@ -1396,11 +1396,13 @@ for Hensel/Newton square roots near nonzero elements).
 [Selmer/CompletionFidelity.lean](Selmer/CompletionFidelity.lean) applies
 this openness of `m • W(L)` in `W(L)` together with the finiteness of
 geometric torsion ([Kummer/GeometricTorsion.lean](Kummer/GeometricTorsion.lean))
-and Krull-topological torsion exhaustion of `H¹_cont` to prove Milne's
-completion-closure comparison (Milne, *Arithmetic Duality Theorems*,
-Remark I.3.10; Silverman, Ch. X §4) for every elliptic curve `W / K` over a
-characteristic-zero field `K` and every complete nontrivially normed
-extension `L / K` in which `algebraMap K L` has dense range:
+and positive-degree profinite cohomology torsion
+([Cohomology/StrictCohomologicalDimension.lean](Cohomology/StrictCohomologicalDimension.lean))
+to prove the completion-closure comparison (Silverman, Ch. X §4; extending
+[Milne, *Arithmetic Duality Theorems*, Remark I.3.10](https://www.jmilne.org/math/Books/ADTnot.pdf#page=55),
+which treats excellent Henselian DVRs with finite residue field, to elliptic
+curves over any characteristic-zero field `K` and any complete nontrivially
+normed extension `L / K` with dense `K`-image, including archimedean completions):
 
 - `localKummerQuotientCompletionEquiv`:
   `(W(K̄)^{G_L} ⧸ m • W(K̄)^{G_L}) ≃+ (W(L) ⧸ m • W(L))` for `m > 0`;

@@ -112,7 +112,17 @@ to show that `m • W(L)` is open in `W(L)` for every `m > 0`), it proves:
 - `ellipticTateShafarevich_eq_classicalCompletionTateShafarevich`: exact
   equality `_root_.ContinuousCohomology.tateShafarevich f (ellipticTopRep W) 1 = classicalCompletionTateShafarevich f W`.
 
-Direct instantiations are provided for all places `v : Place K` of any number
-field (`numberField_*`) and for `ℚ` across `ℝ` and all `ℚ_[p]` (`rat_*`).
-Positive-characteristic fields and higher-degree cohomology (`H^i`, `i ≥ 2`)
-are not covered here.
+While Milne's Remark I.3.10 is formulated for an excellent Henselian discrete
+valuation ring with finite residue field, the Banach formal-group argument used
+here covers elliptic curves over characteristic-zero fields at both archimedean
+(`ℝ`, `ℂ`) and non-archimedean completions as well as arbitrary complete
+nontrivially normed extensions with dense `K`-image. Direct instantiations are
+provided for all places `v : Place K` of any number field (`numberField_*`) and
+for `ℚ` across `ℝ` and all `ℚ_[p]` (`rat_*`). In contrast to `pointSha` and
+`pointSelmerN` in [Finite.lean](Finite.lean) (which work for
+`F : IntermediateField ℚ ℂ` using Core's `absRestrict`),
+`CompletionFidelity.lean` works directly over arbitrary characteristic-zero
+fields `K` and Mathlib's `Field.absoluteGaloisGroup.map` and
+`ContinuousCohomology.tateShafarevich`; an explicit transport bridge between
+the two formulations is left for downstream consolidation. Positive-characteristic
+fields and higher-degree cohomology (`H^i`, `i ≥ 2`) are not covered here.
