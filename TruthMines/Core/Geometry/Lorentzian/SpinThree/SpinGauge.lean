@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.DiracLichnerowicz
+public import TruthMines.Core.Geometry.Lorentzian.SpinThree.DiracLichnerowicz
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.Ring
@@ -20,8 +20,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Bundle Set
 open scoped Manifold ContDiff Topology BigOperators RealInnerProductSpace
-namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
-open scoped TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+namespace TruthMines.Core.Geometry.Lorentzian.SpinThree
+open scoped TruthMines.Core.Geometry.Lorentzian.SpinThree
 
 private theorem center_of_cliff (z : Spinor)
     (hI : z * cliff 0 = cliff 0 * z) (hJ : z * cliff 1 = cliff 1 * z) :
@@ -82,7 +82,7 @@ theorem cliffordField_frame (i : Fin 3) (p : M) :
   have h : A.component p (A.frame i p) = Pi.single i 1 := by
     funext j
     simp [component,frame,A.gram,Pi.single_apply,eq_comm]
-  rw [cliffordField,h,cliff]
+  rw [cliffordField,h,cliff_symbol]
 
 variable (q : M → Spinor) (hq : ContMDiff 𝓘(ℝ,E) 𝓘(ℝ,Spinor) ∞ q) (hunit : ∀ p, ‖q p‖ = 1)
     (hg : A.g = B.g)
@@ -228,5 +228,5 @@ theorem roughLaplacian_gauge (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
   exact (add_right_cancel hb).symm
 
 end FramedGeometry
-end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+end TruthMines.Core.Geometry.Lorentzian.SpinThree
 end

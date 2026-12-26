@@ -17,7 +17,7 @@ factor of one half in the spin lift of a rotation. No spacetime lift is involved
 -/
 @[expose] public noncomputable section
 open scoped RealInnerProductSpace
-namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+namespace TruthMines.Core.Geometry.Lorentzian.SpinThree
 abbrev Spinor := Quaternion ℝ
 abbrev Triple := Fin 3 → ℝ
 
@@ -71,6 +71,17 @@ def cliffordRepresentation : CliffordAlgebra spatialQuadratic →ₐ[ℝ] Spinor
     unfold cliffordRepresentation
     rw [CliffordAlgebra.lift_ι_apply] <;> rfl
 
+/-- The three-dimensional quaternionic Clifford representation has
+image the full quaternion algebra: scalars and the imaginary symbols
+span it. This is the canonical irreducible quaternionic model. -/
+theorem cliffordRepresentation_surjective : Function.Surjective cliffordRepresentation := by
+  intro q
+  let v : Triple := ![q.imI,q.imJ,q.imK]
+  refine ⟨algebraMap ℝ (CliffordAlgebra spatialQuadratic) q.re +
+      CliffordAlgebra.ι spatialQuadratic v, ?_⟩
+  rw [map_add,AlgHom.commutes,cliffordRepresentation_ι]
+  ext <;> simp [symbol,v]
+
 /-- The lift intertwines the vector and spin representations of so(3);
 in particular its coefficient is fixed by the Clifford connection law. -/
 theorem spinLift_symbol_comm (u v : Triple) :
@@ -106,5 +117,5 @@ theorem contract_spin_curvature (F : Fin 3 → Triple)
   have h₁₂ := hs 1 2
   ext <;> simp [spinLift, symbol, Quaternion.re_mul, Quaternion.imI_mul,
     Quaternion.imJ_mul, Quaternion.imK_mul, h₀₁, h₀₂, h₁₂] <;> ring <;> simp
-end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+end TruthMines.Core.Geometry.Lorentzian.SpinThree
 end

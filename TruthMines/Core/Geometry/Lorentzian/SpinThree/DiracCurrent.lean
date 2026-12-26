@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.DiracLichnerowicz
+public import TruthMines.Core.Geometry.Lorentzian.SpinThree.DiracLichnerowicz
 public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Expansion
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import Mathlib.Geometry.Manifold.VectorBundle.ContMDiffSection
@@ -19,8 +19,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Bundle Set
 open scoped ContDiff Manifold Topology BigOperators RealInnerProductSpace
-namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
-open scoped TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+namespace TruthMines.Core.Geometry.Lorentzian.SpinThree
+open scoped TruthMines.Core.Geometry.Lorentzian.SpinThree
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
@@ -188,7 +188,9 @@ theorem currentComponent_smooth (ψ : M → Spinor) (hψ : SmoothSpin ψ) (i : F
   rw [he]
   exact h2
 
-/-- The unweighted real Dirac energy identity, including the genuine
+/-- Twice the classical Witten current-divergence identity, as in
+Chruściel, *Lectures on Energy in General Relativity*, equations (3.2.2),
+(3.2.13), and (3.2.14), including the genuine
 scalar curvature term and the ordinary covariant divergence. -/
 theorem unweighted_dirac_energy (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
     NullOptics.expansion A.cov (A.diracCurrent ψ) p =
@@ -242,5 +244,5 @@ theorem unweighted_dirac_energy (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M
   ring
 
 end FramedGeometry
-end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+end TruthMines.Core.Geometry.Lorentzian.SpinThree
 end

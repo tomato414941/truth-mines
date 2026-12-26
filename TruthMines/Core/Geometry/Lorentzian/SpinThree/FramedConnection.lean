@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.CliffordThree
+public import TruthMines.Core.Geometry.Lorentzian.SpinThree.CliffordThree
 public import TruthMines.Core.Geometry.Lorentzian.MetricCurvatureSymmetry
 public import TruthMines.Core.Geometry.Lorentzian.SmoothMetricConnection
 import Mathlib.Tactic.FinCases
@@ -24,7 +24,7 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Bundle Set FiberBundle
 open scoped Manifold ContDiff Topology BigOperators
-namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+namespace TruthMines.Core.Geometry.Lorentzian.SpinThree
 open CurvatureOperator
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -411,5 +411,5 @@ theorem spin_curvature_contraction (p : M) (ψ : Spinor) :
   exact contract_spin_curvature _ (A.curvatureMatrix_symm p) ψ
 
 end FramedGeometry
-end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+end TruthMines.Core.Geometry.Lorentzian.SpinThree
 end

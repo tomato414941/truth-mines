@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.SpinConnection
+public import TruthMines.Core.Geometry.Lorentzian.SpinThree.SpinConnection
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.FinCases
@@ -20,8 +20,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Bundle Set
 open scoped Manifold ContDiff Topology RealInnerProductSpace BigOperators
-namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
-open scoped TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+namespace TruthMines.Core.Geometry.Lorentzian.SpinThree
+open scoped TruthMines.Core.Geometry.Lorentzian.SpinThree
 open CurvatureOperator
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
@@ -152,14 +152,15 @@ theorem lichnerowicz (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
   rw [A.dirac_square_hessian ψ hψ,cliff_hessian_trace]
   simp only [A.spinHessian_alternating ψ hψ, roughLaplacian]
   have h := A.spin_curvature_contraction p (ψ p)
-  change ((cliff 0 * spinLift (A.axialCurvature p (A.frame 1 p) (A.frame 2 p)) +
+  have hcl : ((cliff 0 * spinLift (A.axialCurvature p (A.frame 1 p) (A.frame 2 p)) +
       cliff 1 * spinLift (A.axialCurvature p (A.frame 2 p) (A.frame 0 p)) +
       cliff 2 * spinLift (A.axialCurvature p (A.frame 0 p) (A.frame 1 p))) * ψ p)
-      = (A.scalarCurvature p / 4) • ψ p at h
-  rw [← h]
+      = (A.scalarCurvature p / 4) • ψ p := by
+    simpa [cliff_eq,curvatureMatrix] using h
+  rw [← hcl]
   simp only [add_mul,mul_assoc]
   abel
 
 end FramedGeometry
-end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+end TruthMines.Core.Geometry.Lorentzian.SpinThree
 end

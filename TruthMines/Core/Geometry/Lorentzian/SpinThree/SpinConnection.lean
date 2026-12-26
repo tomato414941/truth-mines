@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.DirectionalCalculus
+public import TruthMines.Core.Geometry.Lorentzian.SpinThree.DirectionalCalculus
 public import Mathlib.Geometry.Manifold.Algebra.Structures
 import Mathlib.Tactic.NoncommRing
 import Mathlib.Tactic.Module
@@ -16,7 +16,7 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Bundle Set
 open scoped Manifold ContDiff Topology RealInnerProductSpace BigOperators
-namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+namespace TruthMines.Core.Geometry.Lorentzian.SpinThree
 
 /-- Quaternion multiplication is smooth in the real vector-space model.
 The instance is scoped to the spatial spin representation. -/
@@ -30,11 +30,15 @@ scoped instance : ContMDiffMul 𝓘(ℝ,Spinor) ∞ Spinor where
     exact contDiff_mul
 
 /-- The three Clifford generators in the oriented spin representation. -/
-def cliff (i : Fin 3) : Spinor := symbol (Pi.single i 1)
+def cliff (i : Fin 3) : Spinor :=
+  cliffordRepresentation (CliffordAlgebra.ι spatialQuadratic (Pi.single i 1))
+
+theorem cliff_symbol (i : Fin 3) : cliff i = symbol (Pi.single i 1) :=
+  cliffordRepresentation_ι _
 
 theorem cliff_eq (i : Fin 3) : cliff i =
     ![(⟨0,1,0,0⟩ : Spinor), (⟨0,0,1,0⟩ : Spinor), (⟨0,0,0,1⟩ : Spinor)] i := by
-  fin_cases i <;> ext <;> simp [cliff,symbol,Pi.single_apply]
+  fin_cases i <;> ext <;> simp [cliff_symbol,symbol,Pi.single_apply]
 
 /-- Linear Clifford symbol in the three orthonormal generators. -/
 theorem symbol_component_sum (v : Triple) : symbol v = ∑ i, v i • cliff i := by
@@ -46,7 +50,7 @@ theorem spinLift_expand (v : Triple) :
 
 theorem cliff_skew (i : Fin 3) (u v : Spinor) :
     ⟪cliff i * u,v⟫ = -⟪u,cliff i * v⟫ :=
-  symbol_skew (Pi.single i 1) u v
+  by simpa only [cliff_symbol] using symbol_skew (Pi.single i 1) u v
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
@@ -169,7 +173,7 @@ of the actual spin generator with each constant Clifford generator. -/
 theorem spinRate_cliff (X : Field) (p : M) (j : Fin 3) :
     A.spinRate X p * cliff j - cliff j * A.spinRate X p =
       ∑ i, A.gamma p (X p) i j • cliff i := by
-  rw [spinRate,cliff,spinLift_symbol_comm]
+  rw [spinRate,cliff_symbol,spinLift_symbol_comm]
   have hv (i : Fin 3) : crossProduct (A.omega p (X p)) (Pi.single j 1) i = A.gamma p (X p) i j := by
     rw [← A.gamma_mulVec]
     simp [Pi.single_apply]
@@ -313,5 +317,5 @@ theorem spin_curvature (X Y : Field) (hX : CMDiff ∞ (T% X)) (hY : CMDiff ∞ (
   noncomm_ring
 
 end FramedGeometry
-end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+end TruthMines.Core.Geometry.Lorentzian.SpinThree
 end

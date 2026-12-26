@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.DiracLichnerowicz
+public import TruthMines.Core.Geometry.Lorentzian.SpinThree.DiracLichnerowicz
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
@@ -20,8 +20,8 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Bundle Set
 open scoped Manifold ContDiff Topology BigOperators RealInnerProductSpace
-namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
-open scoped TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+namespace TruthMines.Core.Geometry.Lorentzian.SpinThree
+open scoped TruthMines.Core.Geometry.Lorentzian.SpinThree
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
@@ -177,7 +177,7 @@ theorem conformal_dirac (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
       abel
     rw [he,hder i,A.conformal_connection B u hu hm hframe (A.frame i) (A.frame_smooth i),hcomp i]
     have hdot : dotProduct (Pi.single i 1) θ = θ i := by fin_cases i <;> simp [dotProduct,Fin.sum_univ_three,Pi.single_apply]
-    rw [hdot,← cliff]
+    rw [hdot,← cliff_symbol]
     simp only [smul_sub,smul_add,smul_smul,neg_mul,neg_smul]
     module
   change B.dirac (fun q => r q • ψ q) p = _
@@ -193,5 +193,5 @@ theorem conformal_dirac (ψ : M → Spinor) (hψ : SmoothSpin ψ) (p : M) :
   ext <;> simp [Fin.sum_univ_three,cliff_eq,symbol,θ] <;> ring
 
 end FramedGeometry
-end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+end TruthMines.Core.Geometry.Lorentzian.SpinThree
 end

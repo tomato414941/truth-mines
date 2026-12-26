@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.HorizontalSpin.FramedConnection
+public import TruthMines.Core.Geometry.Lorentzian.SpinThree.FramedConnection
 public import TruthMines.Core.Geometry.Lorentzian.AtlasReference
 import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.NormalMetricChart
 import TruthMines.Core.Geometry.Lorentzian.ConnectionRegularity
@@ -20,7 +20,7 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 open Bundle Set Filter
 open scoped ContDiff Manifold Topology RealInnerProductSpace
-namespace TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+namespace TruthMines.Core.Geometry.Lorentzian.SpinThree
 
 variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     [FiniteDimensional ℝ E] [TopologicalSpace M] [ChartedSpace E M] [IsManifold 𝓘(ℝ,E) ∞ M]
@@ -169,5 +169,5 @@ theorem dir_commutator (X Y : Field) (hX : CMDiff ∞ (T% X)) (hY : CMDiff ∞ (
   exact (VectorField.fderiv_apply_lieBracket hF (by simp [minSmoothness_of_isRCLikeNormedField])
     (ds Y hY) (ds X hX)).symm
 
-end TruthMines.Core.Geometry.Lorentzian.HorizontalSpin
+end TruthMines.Core.Geometry.Lorentzian.SpinThree
 end
