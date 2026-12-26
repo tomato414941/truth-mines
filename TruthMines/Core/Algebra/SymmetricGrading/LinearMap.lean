@@ -97,7 +97,7 @@ theorem linearGraded_comp {φ : R →+* S} {ψ : S →+* T} {χ : R →+* T}
   · change linearGraded g (linearGraded f (ι R M x)) = linearGraded _ _
     rw [linearGraded_generator,linearGraded_generator,linearGraded_generator]; rfl
 
-theorem linearGraded_surjective {L : Type u} [AddCommGroup L] [Module R L] {f : M →ₗ[R] L} (hf : Function.Surjective f) :
+theorem linearGraded_surjective {L : Type u} [AddCommGroup L] [Module R L] (f : M →ₗ[R] L) (hf : Function.Surjective f) :
     Function.Surjective (linearGraded f) := by
   intro z
   induction z using SymmetricAlgebra.induction with

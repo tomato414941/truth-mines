@@ -44,10 +44,10 @@ theorem chartCartesian (he : HasLocalFrames E d) {U V : FramedAffine E d} (h : U
   have H := framedMap_cartesian (scalarRes E d h) (localBasis E d (le_refl V)) (localBasis E d h)
   apply H.of_iso (Iso.refl _) (Iso.refl _) U.val.property.isoSpec.symm V.val.property.isoSpec.symm
   · simp
-    change Proj.map (chartGraded E d h) _ = framedMap _ _ _
+    change framedMap _ _ _ = Proj.map (chartGraded E d h) _
     unfold framedMap
     congr 1
-    exact chart_eq_framed E d h
+    exact (chart_eq_framed E d h).symm
   · simp
   · simp
   · exact specMap_affineRestriction (show U.val ≤ V.val from h)
