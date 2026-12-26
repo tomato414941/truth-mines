@@ -59,18 +59,6 @@ def derivOrderNdEquiv (n : ℕ) : DerivOrderNd n ≃ Unit ⊕ Fin n ⊕ (Fin n �
 instance (n : ℕ) : Fintype (DerivOrderNd n) :=
   Fintype.ofEquiv _ (derivOrderNdEquiv n).symm
 
-theorem sum_derivOrderNd {n : ℕ} {M : Type*} [AddCommMonoid M] (f : DerivOrderNd n → M) :
-    (∑ β : DerivOrderNd n, f β) =
-      f .u + (∑ i : Fin n, f (.grad i)) + (∑ i : Fin n, ∑ j : Fin n, f (.hess i j)) := by
-  rw [Fintype.sum_equiv (derivOrderNdEquiv n) f
-    (fun x => match x with
-      | Sum.inl () => f .u
-      | Sum.inr (Sum.inl i) => f (.grad i)
-      | Sum.inr (Sum.inr (i, j)) => f (.hess i j))
-    (fun x => by cases x <;> rfl)]
-  simp only [Fintype.sum_sum_type, Finset.univ_unique, Finset.sum_singleton, Fintype.sum_prod_type]
-  rw [add_assoc]
-
 /-! ### Partial derivatives `partialDerivNd`, Schwarz symmetry, and compact support -/
 
 /-- First partial derivative $\partial_i f(z) = Df(z)(e_i)$ on $\mathbb{R}^n$. -/
@@ -140,11 +128,6 @@ theorem partialDerivNd_const_smul {n : ℕ} (i : Fin n) (c : ℝ) {f : Eucl n �
   funext z
   simp [partialDerivNd, fderiv_const_smul (hf z)]
 
-theorem partialDerivNd_const_mul {n : ℕ} (i : Fin n) (c : ℝ) {f : Eucl n → ℝ}
-    (hf : Differentiable ℝ f) :
-    partialDerivNd i (fun z => c * f z) = fun z => c * partialDerivNd i f z :=
-  partialDerivNd_const_smul i c hf
-
 theorem rawDerivNd_smul {n : ℕ} (β : DerivOrderNd n) (c : ℝ) {f : Eucl n → ℝ}
     (hf : ContDiff ℝ smoothOrder f) :
     rawDerivNd β (c • f) = c • rawDerivNd β f := by
@@ -156,18 +139,6 @@ theorem rawDerivNd_smul {n : ℕ} (β : DerivOrderNd n) (c : ℝ) {f : Eucl n �
     have hdfj := differentiable_of_smooth_nd (contDiff_partialDerivNd j hf)
     simp only [rawDerivNd, partialDerivNd_const_smul j c hdf, partialDerivNd_const_smul i c hdfj]
 
-
-theorem tsupport_mul_left_subset_nd {n : ℕ} (f g : Eucl n → ℝ) :
-    tsupport (fun z => f z * g z) ⊆ tsupport f := by
-  refine closure_minimal ?_ (isClosed_tsupport f)
-  intro z hz
-  exact subset_tsupport f (left_ne_zero_of_mul hz)
-
-theorem tsupport_mul_right_subset_nd {n : ℕ} (f g : Eucl n → ℝ) :
-    tsupport (fun z => f z * g z) ⊆ tsupport g := by
-  refine closure_minimal ?_ (isClosed_tsupport g)
-  intro z hz
-  exact subset_tsupport g (right_ne_zero_of_mul hz)
 
 theorem fderiv_eq_zero_outside_tsupport_nd {n : ℕ} {f : Eucl n → ℝ} {z : Eucl n}
     (hz : z ∉ tsupport f) : fderiv ℝ f z = 0 := by
@@ -192,11 +163,6 @@ theorem tsupport_rawDerivNd_subset {n : ℕ} (β : DerivOrderNd n) (f : Eucl n �
   | u => exact Set.Subset.rfl
   | grad i => exact tsupport_partialDerivNd_subset i f
   | hess i j => exact (tsupport_partialDerivNd_subset i _).trans (tsupport_partialDerivNd_subset j f)
-
-theorem hasCompactSupport_partialDerivNd {n : ℕ} (i : Fin n) {f : Eucl n → ℝ}
-    (hf : HasCompactSupport f) : HasCompactSupport (partialDerivNd i f) :=
-  HasCompactSupport.of_support_subset_isCompact hf
-    ((subset_tsupport (partialDerivNd i f)).trans (tsupport_partialDerivNd_subset i f))
 
 theorem hasCompactSupport_rawDerivNd {n : ℕ} (β : DerivOrderNd n) {f : Eucl n → ℝ}
     (hf : HasCompactSupport f) : HasCompactSupport (rawDerivNd β f) :=
@@ -234,22 +200,6 @@ def smul {n : ℕ} {Ω : Set (Eucl n)} (c : ℝ) (φ : SmoothCompactSupportNd n 
   compactSupport := φ.compactSupport.smul_left
   tsupport_subset := (tsupport_smul_subset_right (fun _ : Eucl n => c) φ.toFun).trans
     φ.tsupport_subset
-
-/-- Apply $\partial_i$ to $\varphi \in C^\infty_c(\Omega)$, staying in $C^\infty_c(\Omega)$. -/
-noncomputable def deriv {n : ℕ} {Ω : Set (Eucl n)} (i : Fin n) (φ : SmoothCompactSupportNd n Ω) :
-    SmoothCompactSupportNd n Ω where
-  toFun := partialDerivNd i φ.toFun
-  smooth := contDiff_partialDerivNd i φ.smooth
-  compactSupport := hasCompactSupport_partialDerivNd i φ.compactSupport
-  tsupport_subset := (tsupport_partialDerivNd_subset i φ.toFun).trans φ.tsupport_subset
-
-/-- Multiply $\varphi \in C^\infty_c(\Omega)$ by any smooth function $w \in C^\infty(\mathbb{R}^n)$. -/
-def mulSmooth {n : ℕ} {Ω : Set (Eucl n)} {w : Eucl n → ℝ} (hw : ContDiff ℝ smoothOrder w)
-    (φ : SmoothCompactSupportNd n Ω) : SmoothCompactSupportNd n Ω where
-  toFun := fun z => w z * φ.toFun z
-  smooth := hw.mul φ.smooth
-  compactSupport := φ.compactSupport.mul_left
-  tsupport_subset := (tsupport_mul_right_subset_nd w φ.toFun).trans φ.tsupport_subset
 
 theorem memLp_rawDeriv {n : ℕ} {Ω : Set (Eucl n)} (φ : SmoothCompactSupportNd n Ω)
     (β : DerivOrderNd n) :

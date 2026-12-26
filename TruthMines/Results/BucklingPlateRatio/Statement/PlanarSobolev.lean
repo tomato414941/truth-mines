@@ -58,9 +58,6 @@ theorem smoothOrder_add_one_le : smoothOrder + 1 ≤ smoothOrder := by
 theorem smoothOrder_ne_zero : smoothOrder ≠ 0 := by
   simp [smoothOrder]
 
-theorem minSmoothness_two_le_smoothOrder : minSmoothness ℝ 2 ≤ smoothOrder := by
-  simp [smoothOrder]
-
 /-! ### Planar partial derivatives `dx`, `dy`, Schwarz symmetry, and compact support -/
 
 /-- First partial derivative $\partial_x f(z) = Df(z)(1, 0)$ on $\mathbb{R} \times \mathbb{R}$. -/
@@ -158,14 +155,6 @@ theorem dy_const_smul (c : ℝ) {f : ℝ × ℝ → ℝ} (hf : Differentiable �
   funext z
   simp [dy, fderiv_const_smul (hf z)]
 
-theorem dx_const_mul (c : ℝ) {f : ℝ × ℝ → ℝ} (hf : Differentiable ℝ f) :
-    dx (fun z => c * f z) = fun z => c * dx f z :=
-  dx_const_smul c hf
-
-theorem dy_const_mul (c : ℝ) {f : ℝ × ℝ → ℝ} (hf : Differentiable ℝ f) :
-    dy (fun z => c * f z) = fun z => c * dy f z :=
-  dy_const_smul c hf
-
 theorem rawDeriv_smul (β : DerivOrder) (c : ℝ) {f : ℝ × ℝ → ℝ}
     (hf : ContDiff ℝ smoothOrder f) :
     rawDeriv β (c • f) = c • rawDeriv β f := by
@@ -185,18 +174,6 @@ theorem apply_eq_zero_of_nmem_tsupport {α : Type*} [TopologicalSpace α] {f : �
     (hx : x ∉ tsupport f) : f x = 0 := by
   by_contra hne
   exact hx (subset_tsupport f hne)
-
-theorem tsupport_mul_left_subset (f g : ℝ × ℝ → ℝ) :
-    tsupport (fun z => f z * g z) ⊆ tsupport f := by
-  refine closure_minimal ?_ (isClosed_tsupport f)
-  intro z hz
-  exact subset_tsupport f (left_ne_zero_of_mul hz)
-
-theorem tsupport_mul_right_subset (f g : ℝ × ℝ → ℝ) :
-    tsupport (fun z => f z * g z) ⊆ tsupport g := by
-  refine closure_minimal ?_ (isClosed_tsupport g)
-  intro z hz
-  exact subset_tsupport g (right_ne_zero_of_mul hz)
 
 theorem fderiv_eq_zero_outside_tsupport {f : ℝ × ℝ → ℝ} {z : ℝ × ℝ} (hz : z ∉ tsupport f) :
     fderiv ℝ f z = 0 := by
@@ -233,16 +210,6 @@ theorem tsupport_rawDeriv_subset (β : DerivOrder) (f : ℝ × ℝ → ℝ) :
   | uxy => exact (tsupport_dy_subset _).trans (tsupport_dx_subset f)
   | uyy => exact (tsupport_dy_subset _).trans (tsupport_dy_subset f)
 
-theorem hasCompactSupport_dx {f : ℝ × ℝ → ℝ} (hf : HasCompactSupport f) :
-    HasCompactSupport (dx f) :=
-  HasCompactSupport.of_support_subset_isCompact hf
-    ((subset_tsupport (dx f)).trans (tsupport_dx_subset f))
-
-theorem hasCompactSupport_dy {f : ℝ × ℝ → ℝ} (hf : HasCompactSupport f) :
-    HasCompactSupport (dy f) :=
-  HasCompactSupport.of_support_subset_isCompact hf
-    ((subset_tsupport (dy f)).trans (tsupport_dy_subset f))
-
 theorem hasCompactSupport_rawDeriv (β : DerivOrder) {f : ℝ × ℝ → ℝ} (hf : HasCompactSupport f) :
     HasCompactSupport (rawDeriv β f) :=
   HasCompactSupport.of_support_subset_isCompact hf
@@ -276,28 +243,6 @@ def smul {Ω : Set (ℝ × ℝ)} (c : ℝ) (φ : SmoothCompactSupport Ω) : Smoo
   smooth := contDiff_const.smul φ.smooth
   compactSupport := φ.compactSupport.smul_left
   tsupport_subset := (tsupport_smul_subset_right (fun _ : ℝ × ℝ => c) φ.toFun).trans φ.tsupport_subset
-
-/-- Apply $\partial_x$ to $\varphi \in C^\infty_c(\Omega)$, staying in $C^\infty_c(\Omega)$. -/
-noncomputable def derivX {Ω : Set (ℝ × ℝ)} (φ : SmoothCompactSupport Ω) : SmoothCompactSupport Ω where
-  toFun := dx φ.toFun
-  smooth := contDiff_dx φ.smooth
-  compactSupport := hasCompactSupport_dx φ.compactSupport
-  tsupport_subset := (tsupport_dx_subset φ.toFun).trans φ.tsupport_subset
-
-/-- Apply $\partial_y$ to $\varphi \in C^\infty_c(\Omega)$, staying in $C^\infty_c(\Omega)$. -/
-noncomputable def derivY {Ω : Set (ℝ × ℝ)} (φ : SmoothCompactSupport Ω) : SmoothCompactSupport Ω where
-  toFun := dy φ.toFun
-  smooth := contDiff_dy φ.smooth
-  compactSupport := hasCompactSupport_dy φ.compactSupport
-  tsupport_subset := (tsupport_dy_subset φ.toFun).trans φ.tsupport_subset
-
-/-- Multiply $\varphi \in C^\infty_c(\Omega)$ by any smooth function $w \in C^\infty(\mathbb{R}^2)$. -/
-def mulSmooth {Ω : Set (ℝ × ℝ)} {w : ℝ × ℝ → ℝ} (hw : ContDiff ℝ smoothOrder w)
-    (φ : SmoothCompactSupport Ω) : SmoothCompactSupport Ω where
-  toFun := fun z => w z * φ.toFun z
-  smooth := hw.mul φ.smooth
-  compactSupport := φ.compactSupport.mul_left
-  tsupport_subset := (tsupport_mul_right_subset w φ.toFun).trans φ.tsupport_subset
 
 theorem memLp_rawDeriv {Ω : Set (ℝ × ℝ)} (φ : SmoothCompactSupport Ω) (β : DerivOrder) :
     MemLp (rawDeriv β φ.toFun) 2 (volume.restrict Ω) :=
