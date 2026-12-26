@@ -22,11 +22,18 @@ universe u
 variable {X : Scheme.{u}} (E : X.Modules) (d : ℕ)
 set_option backward.isDefEq.respectTransparency false
 
+/-- The restriction on actual sections is admissible for projectivization, since in a frame it is scalar extension. -/
+theorem chartIrrelevant {U V : FramedAffine E d} (h : U ≤ V) :
+    HomogeneousIdeal.irrelevant (gradedPiece (sectionRing E d U) (sectionModule E d U)) ≤
+      (HomogeneousIdeal.irrelevant (gradedPiece (sectionRing E d V) (sectionModule E d V))).map (chartGraded E d h) := by
+  rw [chart_eq_framed]
+  exact framedGraded_irrelevant (scalarRes E d h) (localBasis E d (le_refl V)) (localBasis E d h)
+
 /-- The projective spaces on the affine basis form a functor independent of
 coordinate choices: on generators the transition is exactly restriction. -/
 def chartFunctor (he : HasLocalFrames E d) : (frameCover E d he).I₀ ⥤ Scheme.{u} where
   obj U := affineProjectivization (sectionRing E d U) (sectionModule E d U)
-  map h := Proj.map (chartGraded E d (leOfHom h)) (by rw [chart_eq_framed]; exact framedGraded_irrelevant ..)
+  map h := Proj.map (chartGraded E d (leOfHom h)) (chartIrrelevant E d (leOfHom h))
   map_id U := by
     calc
       _ = Proj.map (GradedRingHom.id _) (by simp) := by congr 1; exact chart_id E d U
