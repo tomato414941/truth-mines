@@ -192,4 +192,3 @@ theorem metricTrace_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn)
   simp only [bilinearRateInDirection_apply]
 
 end TruthMines.Core.Geometry.Lorentzian.SpacelikeMarking
-

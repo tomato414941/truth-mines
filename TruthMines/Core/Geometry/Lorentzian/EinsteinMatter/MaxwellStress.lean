@@ -387,4 +387,3 @@ theorem maxwellStress_divergence (G : LorentzianMetric I₀ M)
   exact DFunLike.congr_fun hLC w
 
 end TruthMines.Core.Geometry.Lorentzian
-

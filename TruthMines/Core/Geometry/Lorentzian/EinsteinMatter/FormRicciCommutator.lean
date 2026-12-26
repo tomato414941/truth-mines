@@ -277,4 +277,3 @@ theorem twoForm_normal_commutation (A : CoefficientSmoothForm E M ℝ 2)
   linarith only [sc]
 
 end TruthMines.Core.Geometry.Lorentzian
-

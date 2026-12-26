@@ -170,4 +170,3 @@ theorem scalarHessian_symmetric (D : Conn) (ht : D.torsion = 0)
   exact sub_eq_zero.mp h.symm
 
 end TruthMines.Core.Geometry.Lorentzian
-

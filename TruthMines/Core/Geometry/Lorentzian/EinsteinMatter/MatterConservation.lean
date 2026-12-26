@@ -191,4 +191,3 @@ theorem proca_conservation (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ)
     _ = 0 := by rw [htr,zero_mul]
 
 end TruthMines.Core.Geometry.Lorentzian
-

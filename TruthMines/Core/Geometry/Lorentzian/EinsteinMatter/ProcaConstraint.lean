@@ -317,4 +317,3 @@ theorem proca_lorenz_constraint (G : LorentzianMetric I₀ M)
   (mul_eq_zero.mp (maxwellCurrent_multiple_trace_zero D hs G hm ht A.exteriorDerivative A μ hA p)).resolve_left hμ
 
 end TruthMines.Core.Geometry.Lorentzian
-

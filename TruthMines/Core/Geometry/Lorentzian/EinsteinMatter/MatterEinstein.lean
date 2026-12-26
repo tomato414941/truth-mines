@@ -173,4 +173,3 @@ theorem einsteinEquation_proca_traceReversed (Λ κ μ : ℝ)
 
 end LorentzianMetric
 end TruthMines.Core.Geometry.Lorentzian
-

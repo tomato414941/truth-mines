@@ -336,4 +336,3 @@ theorem covariantFormRate_two_swap (D : Conn)
   ring
 
 end TruthMines.Core.Geometry.Lorentzian
-

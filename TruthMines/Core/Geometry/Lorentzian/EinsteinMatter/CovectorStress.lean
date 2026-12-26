@@ -301,4 +301,3 @@ theorem scalarStress_divergence (ht : D.torsion = 0)
   ring
 
 end TruthMines.Core.Geometry.Lorentzian
-

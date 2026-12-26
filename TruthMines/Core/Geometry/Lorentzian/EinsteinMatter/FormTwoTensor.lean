@@ -128,4 +128,3 @@ theorem closedTwoForm_cyclic (D : Conn) (ht : D.torsion = 0)
   linarith only [h]
 
 end TruthMines.Core.Geometry.Lorentzian
-
