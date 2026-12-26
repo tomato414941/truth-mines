@@ -89,3 +89,30 @@ When `Gal(L/F)` is a `p`-group and `W(F)[p] = 0`, restriction is injective
 bijective (`primarySelmerRestrict_bijective`). Infinite `ℤ_p`-tower limits and
 local norm-surjectivity at deeply ramified places above `p` are not formalized
 here.
+
+[CompletionFidelity.lean](CompletionFidelity.lean) reconciles the global
+algebraic-closure coefficient formulation of local Kummer theory and
+Mathlib's `ContinuousCohomology.tateShafarevich` with the classical
+completion-closure definitions (Milne, *Arithmetic Duality Theorems*,
+Remark I.3.10; Silverman, *The Arithmetic of Elliptic Curves*, Ch. IV &
+X §4). For any characteristic-zero field `K`, any elliptic Weierstrass curve
+`W / K`, and any complete nontrivially normed extension `L / K` in which
+`algebraMap K L` has dense range (using
+[LocalReduction/FormalGroupBanachDivisibility.lean](../LocalReduction/FormalGroupBanachDivisibility.lean)
+to show that `m • W(L)` is open in `W(L)` for every `m > 0`), it proves:
+
+- `localKummerQuotientCompletionEquiv`:
+  `(W(K̄)^{G_L} ⧸ m • W(K̄)^{G_L}) ≃+ (W(L) ⧸ m • W(L))` for every `m > 0`;
+- `localCohomologyCompletionEquiv`:
+  `H¹_cont(G_L, W(K̄)) ≃+ H¹_cont(G_L, W(AlgebraicClosure L))`;
+- `ellipticSelmer_eq_classicalCompletionSelmer`: exact equality of the
+  global-closure and completion-closure `m`-Selmer subgroups of
+  `H¹_cont(G_K, W[m](K̄))` across any family of dense complete normed
+  completions;
+- `ellipticTateShafarevich_eq_classicalCompletionTateShafarevich`: exact
+  equality `_root_.ContinuousCohomology.tateShafarevich f (ellipticTopRep W) 1 = classicalCompletionTateShafarevich f W`.
+
+Direct instantiations are provided for all places `v : Place K` of any number
+field (`numberField_*`) and for `ℚ` across `ℝ` and all `ℚ_[p]` (`rat_*`).
+Positive-characteristic fields and higher-degree cohomology (`H^i`, `i ≥ 2`)
+are not covered here.
