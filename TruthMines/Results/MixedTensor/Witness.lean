@@ -98,6 +98,23 @@ private theorem comp (k : MixedKind) (Y : Label → ℝ) (F : WitnessQuadrature.
     rw [hf]; ring
   rw [← h]; exact hasSum_fintype _
 
+/-- The coincident honest rows are different already on a positive-weight node. -/
+theorem rows_distinct : X 0 ≠ X 1 := by
+  intro h
+  have hh := congrFun h (.inl (3,0,0))
+  change WitnessQuadrature.plus = WitnessQuadrature.minus at hh
+  unfold WitnessQuadrature.plus WitnessQuadrature.minus at hh
+  linarith [Real.sqrt_pos.mpr (by norm_num : 0 < (5:ℝ))]
+
+/-- The unperturbed block supplies a genuine unit pole, not a vacuous zero measure. -/
+theorem singular_mass (k : MixedKind) (u : ℝ) :
+    ∑ p : WitnessQuadrature.Node, mu k u (.inl p) = 1/u := by
+  have h := WitnessQuadrature.total
+  change (∑ p, WitnessQuadrature.mass p * (1:ℝ)) = 1 at h
+  simp only [mul_one] at h
+  change (∑ p, WitnessQuadrature.mass p/u) = 1/u
+  rw [← Finset.sum_div,h]
+
 private theorem equiv_X : CoincidentPair (X 0) (X 1) := by
   have h := WitnessQuadrature.pair_coincident
   constructor <;> funext j <;> cases j with
