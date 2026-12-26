@@ -104,6 +104,24 @@ variable (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := 
     (V := (TangentSpace I₀ : M → Type _)) E ∞ D.toFun U)
 variable (ht : D.torsion = 0)
 
+/-- The actual scalar equation `□φ = V'(φ)`, for the native scalar field
+and its potential. It uses the same geometric wave operator as the
+stress-energy identity. -/
+def ScalarEquation (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ) (V : ℝ → ℝ) : Prop :=
+  ∀ p, scalarWave G.toPseudoRiemannianMetric D φ hφ p = deriv V (φ p)
+
+/-- The covariant divergence of the genuine scalar stress vanishes on
+solutions of the actual scalar equation, in arbitrary Lorentzian dimension. -/
+theorem scalar_conservation (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ)
+    (V : ℝ → ℝ) (hV : ContDiff ℝ ∞ V) (hEq : ScalarEquation D G φ hφ V) (p : M) :
+    let hU : MDiffAt (V ∘ φ) p :=
+      ((hV.differentiable (by simp) (φ p)).mdifferentiableAt).comp p (hφ.mdifferentiableAt (by simp))
+    bilinearDivergence G.toPseudoRiemannianMetric D (scalarStress G.toPseudoRiemannianMetric φ hφ V) p
+      (covectorStress_differentiable G.toPseudoRiemannianMetric D hm _ _ p hU) = 0 := by
+  dsimp only
+  ext w
+  rw [scalarStress_divergence G.toPseudoRiemannianMetric D hm ht φ hφ V hV p w,hEq p,sub_self,zero_mul,zero_apply]
+
 /-- The source-free Maxwell equations in the genuine exterior calculus. -/
 def MaxwellEquation (A : CoefficientSmoothForm E M ℝ 2) : Prop :=
   A.exteriorDerivative.field = 0 ∧ ∀ p, maxwellCurrent G.toPseudoRiemannianMetric D A p = 0
