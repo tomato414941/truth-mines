@@ -1,128 +1,155 @@
 # All finite local cutoffs versus physical block-reflection positivity
 
-## Target
+This new-result package targets an obstruction to deriving an exponential
+fundamental-plaquette correlation rate solely from bounded-window Wilson
+data and genuine gauge-invariant reflection positivity at designated
+block boundary planes. It does not resolve or refute the physical
+continuum Yang--Mills mass gap, and it does not claim global microscopic
+reflection positivity of the countermodel.
 
-A stand-alone obstruction to inferring an exponential fundamental-plaquette
-correlation rate from all finite-support Wilson data together with the
-physical gauge-invariant OS positivity at a family of block boundary planes.
-It is not a solution or refutation of the continuum Yang--Mills mass gap,
-nor a claim about full microscopic all-degree RP.
+## Statement and scope
 
-For every finite window width R and every beta >= 0, on the actual infinite
-SU(2) link-field space construct probability laws mu, nu. Mu is a cluster
-limit of the ordinary native periodic Wilson Gibbs laws; nu is gauge invariant,
-agrees with mu on every continuous observable in any window of width R,
-and is stationary under the designated block reflections, with genuine
-gauge-invariant half-space OS positivity at each such plane. Thus all
-Wilson loop equations and positivity tests whose terms are contained
-in such a local window are preserved, even if they include many traces.
-This does not cover a word-count hierarchy that allows disconnected
-spectators at arbitrary separations; such a hierarchy may already
-contain the desired long-distance two-point observable.
+At every finite width R and every coupling beta >= 0, the reference law
+mu is an actual cluster limit of periodic four-dimensional SU(2) Wilson
+lattice laws. The countermodel nu is an actual probability measure on
+the same infinite link-field space, gauge invariant and identical to
+mu for every continuous test supported in any box of width R. It is
+reflection positive on the full positive half-space at every designated
+block boundary, including continuous tests of unlimited support.
+The raw fundamental-plaquette covariance has a positive algebraic
+lower bound along physical block-translated time lags m >= 1.
+The Wilson-reference innovation has a two-sided 1/((m+1)(m+2)) bound.
+Its covariance is exactly the excess of the raw covariance over the
+Wilson reference covariance.
 
-The raw fundamental plaquette covariance has a positive lower bound
-c/((m+1)(m+2)) along arbitrary temporal block separations m >= 1.
-The genuine local plaquette innovation W-E[W|all other links]
-has both that lower bound and a corresponding upper bound. The raw upper
-bound follows if the actual Wilson baseline is exponentially clustering,
-but is not asserted unconditionally. No global microscopic translation
-invariance of the tilted law or all-plane RP beyond the designated
-block planes is claimed; its local moment data already have the
-microscopic Wilson symmetries.
+Moreover, temporal clustering of the reference implies temporal
+clustering of the countermodel for every pair of continuous real
+observables. In the existing Dobrushin strong-coupling domain
+18 tanh(beta) < 1, the reference itself clusters exponentially; hence
+the countermodel clusters and the raw plaquette covariance also has
+the two-sided algebraic bound. The reference need not cluster at all
+couplings, and no unconditional raw upper bound is asserted there.
+This distinction excludes the former global latent-coupling mixture
+whose distant observables could reveal a nonergodic hidden parameter.
 
-## Corrected construction and proof
+Every retained finite local moment, its loop identity and finite Gram
+entry are exactly the Wilson value: choose R larger than the width of
+the union of all supports in that finite local equation/entry. This
+covers local multi-trace functions as well as single traces, and local
+entries of site/link/diagonal reflection tests whenever their terms
+lie in a common bounded window. It does not cover a word-length-only
+hierarchy allowing disconnected spectators at arbitrary separations,
+or claim that block RP is full microscopic RP. Global microscopic
+translation invariance of the countermodel is also not claimed; its
+finite-window moment data have the true microscopic Wilson symmetries.
 
-Choose P_1=2(R+5) and P_j=P_1+1 otherwise. One marked spatial direction-1
-link per block has residues (P_1/2-1) in axis 1 and (P_j-1)/2 in
-the other axes. All incident plaquettes are interior. On spatial plane
-1-2 choose the plaquette on the positive or negative transverse side
-according to parity of the block axis-2 index. Reflection across
-x_j=P_j k-1/2 reverses the appropriate link, and reverses the transverse
-choice exactly when parity flips. The periods divide growing cubic
-physical tori and twice the periods divide the side lengths.
+## Construction
 
-The hidden field is the product of four independent two-state chains
-read at the physical mark-site coordinate. Each ring law uses the
-actual positive transition P_rho(s,t)=(1+rho*s*t)/2, s,t=+/-1,
-with independently mixed rho in [0,1] of density 2(1-rho).
-The ring partition is 1+rho^L, and its two-point function is
-(rho^d+rho^(L-d))/(1+rho^L). The spin-flip symmetry gives exact
-mean zero. Link-plane RP follows by splitting the two crossing edge
-kernels into the two rank-one nonnegative features; site-plane RP by
-conditioning on the two boundary spins. The corresponding
-reflection of the mark start coordinates is a site reflection for
-the marked axis 1 and link reflection for the other axes. The
-four-chain tensor product is RP by conditioning on unreflected chains.
-In the infinite limit at fixed d the mixed correlation is exactly
-2/((d+1)(d+2)), and d=m P_0 for the desired temporal separation.
+For P_1=2(R+5) and P_j=P_1+1 otherwise, put a marked spatial
+direction-1 link in every coarse block, at residue P_1/2-1 on axis 1
+and (P_j-1)/2 on the other axes. All incident plaquettes lie in the
+interior. On plane 1-2 choose the positive or negative transverse
+plaquette according to parity of the coarse axis-2 coordinate.
+Reflection across x_j=P_j k-1/2 reverses the marked link when
+appropriate, and the transverse choice exactly when its parity
+flips. No two marks share an incident plaquette or lie in a width-R
+box.
 
-For a finite torus with true Wilson law mu_L, write pi_z for its
-actual conditional Gibbs distribution of the marked link, given all
-other links. The marks are face-independent, so their conditional
-law factors exactly. Put W_z=Tr(U_pz)/2, q_z=E_pi_z W_z and
-h_z=(W_z-q_z)/2. These are bounded, continuous and gauge invariant,
-conditionally centered, and reflection-equivariant. Define
-dnu_L = E_xi product_z(1+epsilon xi_z h_z) dmu_L with 0<epsilon<1.
-Integrating unused marks and using E xi_z=0 proves normalization
-and exact preservation of every continuous local test meeting at
-most one marked link. The product density factorizes into the
-positive-side factor and its reflected counterpart for every
-designated plane. Using the gauge-invariant physical Wilson
-link-RP theorem and the finite hidden-chain RP decomposition proves
-the RP of nu_L for the same actual half-space test algebra.
+Use the genuine single-site Gibbs equation of any periodic Wilson
+cluster limit (the existing SingleLinkGibbs theorem). Let pi_z be its
+native Haar tilt by minus beta times the six incident Wilson costs,
+let W_z be the genuine normalized plaquette trace, q_z its conditional
+mean, and h_z=(W_z-q_z)/2. The functions are continuous, gauge invariant,
+local, reflection equivariant, and conditionally centered. The response
+A_z=E_pi_z(W_z h_z)=Var_pi_z(W_z)/2 is at most one. For the positive
+transverse side it has a strictly positive uniform lower bound at every
+finite beta: the conditional density is at least exp(-12 beta) relative
+to Haar, the single varied holonomy is Haar when the other links are
+fixed, and the true normalized trace has Haar mean zero and strictly
+positive second moment.
 
-The response A_z=E_pi_z(W_z h_z)=Var_pi_z(W_z)/2 is uniformly
-strictly positive pointwise. Under Haar on the marked link,
-the plaquette holonomy is Haar because the other three are fixed;
-its true normalized trace has positive variance. Uniform conditional
-Haar minorization already exists in the native Wilson conditional
-factorization. The variance inequality follows by the two-copy identity
-or by the minimizing-constant property of variance.
+For each spatial coarse column c and each k>=0 independently, take
+the actual two-sided stationary spin chain with initial uniform spin
+and independent biased increments at all integer time edges. The rate
+rho_k=1-a_k, a_k=2^(-k-1), is fixed, not globally sampled. Put
+xi_z=sum_k a_k X_(c,k,z_0). This sum converges uniformly, with |xi_z|<=1
+and mean zero. Re-rooting the chain gives the exact moment of a finite
+spin monomial: zero for odd cardinality, and rho to the number of edges
+crossed an odd number of times for even cardinality. Across temporal
+link reflections this factors into the two boundary-spin features
+(even parity and sqrt(rho) times odd parity). Spatial reflections
+exchange independent columns. Thus the finite spin moment matrices
+are positive semidefinite by the Schur product theorem, and the field
+has the corresponding reflected moment positivity by finite truncation
+and convergence. Every finite spin-layer product clusters in time,
+since rho_k<1; uniform truncation yields clustering for all finite
+field products without a latent global rate.
 
-For two translated marked plaquettes:
-Cov_nu(W_z,W_w)=Cov_mu(W_z,W_w)+epsilon^2 E_mu[A_z A_w] E[xi_z xi_w].
-The Wilson baseline is nonnegative by its genuine temporal midpoint
-site/link RP. For B_z=W_z-q_z and B_w, the first term vanishes
-identically by conditional independence and centering. B's covariance
-is the exact positive response product above and has the claimed
-two-sided bound. No unproved Wilson cluster property is needed for
-the lower bound or the two-sided innovation.
+For the same column and a lag m, the exact two-point function is
+sum_k a_k^2(1-a_k)^m. Integrate x(1-x)^m on each dyadic interval
+[a_k,2a_k] and [a_k/2,a_k] to obtain the respective lower and upper
+bounds (2/3)/((m+1)(m+2)) and (8/3)/((m+1)(m+2)).
 
-Take a common cluster limit of the two periodically extended
-probability laws on the compact actual infinite link-field space.
-All fixed local continuous moment identities, gauge symmetry tests,
-reflection tests, and the fixed-distance inequalities pass to the
-limits. For reflection tests with infinite half-space support one
-first uses finite-range gauge-invariant approximations by Haar
-averaging omitted coordinates, as in the existing LocalObservables
-construction. The conditional mean in the claim is given by the
-literal six incident plaquette trace action and Haar integral, so it
-is the true local finite-to-infinite conditional mean at every
-sufficiently large torus, not an auxiliary free parameter.
+For finite mark sets T define the true density
+D_T(U)=E_xi product_(z in T)(1+xi_z h_z(U)/2)
+with respect to mu. Positivity follows pointwise. Expanding the product
+over subsets of T and applying the exact Wilson DLR equation at any
+unused mark removes every term meeting an unobserved mark. This proves
+normalization, exact stabilization of every local marginal, and
+identity with mu if the support meets at most one mark. Take a compact
+probability-law limit along finite exhaustions; local moments uniquely
+determine it by uniform approximation. For each block reflection use
+the symmetric exhaustions and the actual Wilson positive-half RP
+together with the reflected hidden moment Gram kernel; the Schur
+product proves the tilted RP. Gauge/reflection symmetries survive
+weak limits. The full positive continuous half-space algebra follows
+from finite-range gauge-invariant approximations by Haar averaging,
+using the existing LocalObservables method.
 
-## Prior and scope check
+For two temporal translates of marked plaquettes the stabilized subset
+expansion gives
+Cov_nu(W_z,W_w)=Cov_mu(W_z,W_w)+(1/4) E_mu[A_z A_w] E[xi_z xi_w].
+The original Wilson covariance is nonnegative by its genuine temporal
+midpoint link/site RP; the innovation covariance is exactly the
+positive excess term. Conditional centring uses mu, not nu.
+Combining the two-sided hidden decay and the pointwise response
+bounds proves the claimed algebraic bounds. The local moment formula
+and clustering of both reference and hidden moments give clustering
+of nu under the stated condition by uniform approximation.
 
-The genuine finite Wilson law and face-independent conditional weights,
-configuration reflection/half-torus RP, and infinite link field and
-holonomies are already present in Core. Reuse these, exposing the
-currently private exact factorization when needed; no duplicate model.
+## Prior and precise relation to the loop hierarchies
 
-Closest external references are Kazakov--Zheng [2203.11360]
-(https://arxiv.org/abs/2203.11360), whose finite loop hierarchy bounds
-the lengths of the WAs in LEs, and [2404.16925]
-(https://arxiv.org/abs/2404.16925), the finite-N positivity/loop
-hierarchies. Guo et al. [2404.17071] concern Abelian bootstrap and
-Guerrieri et al. [2612.35624v1] upper spectral mass information.
-No matching actual SU(2) local-data countermodel with full designated
-block RP and a uniform algebraic raw-covariance lower bound was found
-in targeted primary/public searches, current main or active/recent
-pull requests. Unindexed/private work is not covered. The existing
-Route-3 single-trace closure branch does not contain this obstruction.
+The native Wilson measure, actual master loop equation, reflection RP,
+finite/infinite holonomies and actual Gibbs law are existing repository
+assets. No independent proxy measure or assumed Wilson continuum
+construction is used. Closest primary references include:
 
-A separate proposed flat/Haar all-microscopic-plane mixture for a
-literal word budget <=8 must be audited independently. In SU(2)
-double winding has Haar mean -1/2. The single-plaquette LE would require
+* Kazakov--Zheng, arXiv:2203.11360 (finite loop hierarchies and LEs),
+  https://arxiv.org/abs/2203.11360.
+* Kazakov--Zheng, arXiv:2404.16925 v3, sections 3.1--3.3 (finite-N
+  hierarchy, site/link/diagonal reflection matrices and symmetry
+  reduction), https://arxiv.org/abs/2404.16925.
+* Li--Zhou, arXiv:2404.17071 (Abelian lattice bootstrap),
+  https://arxiv.org/abs/2404.17071.
+* Guo--Li--Yang--Zhu, arXiv:2502.14421 (SU(3) lattice bootstrap),
+  https://arxiv.org/abs/2502.14421.
+* Shen--Smith--Zhu, EJP 2024, Thm 1.1 equation (1.6) (lattice master
+  loop equation); the existing formalization in Core uses
+  beta=N^2 beta_source.
+* Shen--Zhu--Zhu, arXiv:2204.12737, Cor. 1.6 (strong-coupling
+  exponential decay), https://arxiv.org/abs/2204.12737.
+
+No matching actual SU(2) local-data countermodel with designated
+block RP, algebraic raw covariance and genuine strong-coupling
+temporal clustering was found in targeted primary/public searches,
+current main, active/recent pull requests. Unindexed/private work is
+not covered. No claim is made that the cited bootstrap authors assert
+an implication from only the information considered here.
+
+The separate proposed all-microscopic-plane flat/Haar mixture for
+a literal word budget <=8 is not part of this target. SU(2) double
+winding has Haar mean -1/2. Its elementary-plaquette identity requires
 alpha=beta/(beta+4), not beta/(beta+6). The rectangle LHS equation
-fails for this mixture; it is excluded if *all* literal words have
-length <=8, but not if only the LHS length is limited. The present
-target does not claim this different all-plane extension.
+fails for this mixture; exclusion depends on whether all terms must
+meet the literal budget or only the LHS. No unproved all-plane claim
+is made.

@@ -18,6 +18,7 @@ not the full microscopic reflection hierarchy. -/
 namespace TruthMines.Results.YangMillsLocalBootstrapObstruction
 
 open MeasureTheory Filter Set Finset
+open scoped Topology
 open TruthMines.Core.MeasureTheory.GaugeTheory
 open TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel
 
@@ -100,8 +101,9 @@ def conditionalMean (β : ℝ) (x : SiteZ4) (U : Config) : ℝ :=
     plaquette x 1 2 (Function.update U (x,1) g) ∂sunHaar 2) /
   (∫ g : SUN 2, Real.exp (β * incidentTrace x (Function.update U (x,1) g)) ∂sunHaar 2)
 
-/-- The centered local plaquette innovation. This is a different local
-observable from the raw fundamental plaquette. -/
+/-- The Wilson-reference conditional residual of the local plaquette. It
+is centered under the reference Wilson conditionals, not under the
+perturbed law. -/
 def innovation (β : ℝ) (x : SiteZ4) (U : Config) : ℝ :=
   plaquette x 1 2 U - conditionalMean β x U
 
@@ -112,6 +114,13 @@ def connected (ν : ProbabilityMeasure Config) (F G : Config → ℝ) : ℝ :=
 /-- Gauge invariance of the probability law, not only of its tested observables. -/
 def GaugeInvariantLaw (ν : ProbabilityMeasure Config) : Prop :=
   ∀ g : SiteZ4 → SUN 2, ν.toMeasure.map (gaugeTransformZ4 g)=ν.toMeasure
+
+/-- Clustering of every pair of continuous observables under temporal
+translations by multiples of the indicated physical block period. -/
+def TimeClustering (ν : ProbabilityMeasure Config) (p : ℕ) : Prop :=
+  ∀ F G : C(Config,ℝ),
+    Tendsto (fun m : ℕ => connected ν F (fun U => G (translate ((m:ℤ)*p) U)))
+      atTop (𝓝 0)
 
 /-- At every finite radius and every physical Wilson coupling there is an
 actual infinite SU(2) probability countermodel. It shares all local data
@@ -128,6 +137,12 @@ def Claim.main : Prop :=
       (∀ (j : Fin 4) (k : ℤ),
         ν.toMeasure.map (blockReflection j ((period R j : ℤ)*k))=ν.toMeasure ∧
         PhysicalReflectionPositiveAt ν j ((period R j : ℤ)*k)) ∧
+      (TimeClustering μ (period R 0) → TimeClustering ν (period R 0)) ∧
+      (18*Real.tanh β<1 → TimeClustering ν (period R 0) ∧
+        ∃ C : ℝ, ∀ m : ℕ, 1≤m →
+          connected ν (plaquette (markBase R) 1 2)
+            (plaquette (timeSite ((m:ℤ)*period R 0) (markBase R)) 1 2) ≤
+              C/(((m:ℝ)+1)*((m:ℝ)+2))) ∧
       ∃ c C : ℝ, 0 < c ∧ 0 < C ∧
         ∀ m : ℕ, 1 ≤ m →
           let x := markBase R
@@ -135,7 +150,10 @@ def Claim.main : Prop :=
           let d : ℝ := ((m:ℝ)+1)*((m:ℝ)+2)
           c/d ≤ connected ν (plaquette x 1 2) (plaquette y 1 2) ∧
           c/d ≤ connected ν (innovation β x) (innovation β y) ∧
-          connected ν (innovation β x) (innovation β y) ≤ C/d
+          connected ν (innovation β x) (innovation β y) ≤ C/d ∧
+          connected ν (plaquette x 1 2) (plaquette y 1 2) -
+            connected μ (plaquette x 1 2) (plaquette y 1 2) =
+              connected ν (innovation β x) (innovation β y)
 
 end
 
