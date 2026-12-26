@@ -13,7 +13,7 @@ with no flatness, affineness or separation condition on the test scheme. -/
 open CategoryTheory Opposite AlgebraicGeometry SymmetricAlgebra TopologicalSpace
 open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule)
 namespace TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace.Universal
-open Projectivization Projectivization.Relative Projectivization.ChangeBase
+open Projectivization Projectivization.ChangeBase
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false

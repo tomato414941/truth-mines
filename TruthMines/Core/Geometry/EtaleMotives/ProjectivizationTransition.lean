@@ -11,7 +11,7 @@ Semilinear restriction maps taking a frame to a frame induce genuine Cartesian
 morphisms on symmetric-algebra Proj. Their values on scalars and linear
 generators characterize the map independently of the chosen frame. -/
 
-open TruthMines.Core.Algebra.SymmetricGrading (framedGraded frameCoordinates frameVectors polynomialCoefficients)
+open TruthMines.Core.Algebra.SymmetricGrading (framedGraded frameCoordinates frameVectors)
 @[expose] public noncomputable section
 open TruthMines.Core.Algebra.SymmetricGrading
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HomogeneousIdeal SymmetricAlgebra
@@ -26,7 +26,7 @@ theorem framedGraded_irrelevant :
     irrelevant (gradedPiece S N) ≤ (irrelevant (gradedPiece R M)).map (framedGraded φ b c) :=
   irrelevant_le_map_comp (irrelevant_le_map_comp
     (ProjectiveSpace.quotient_irrelevant _ (SymmetricAlgebra.equivMvPolynomial b).surjective)
-    (polynomialCoefficients_irrelevant J φ))
+    (ProjectiveSpace.coefficients_irrelevant J φ))
     (ProjectiveSpace.quotient_irrelevant _ (SymmetricAlgebra.equivMvPolynomial c).symm.surjective)
 
 /-- Actual projectivization morphism, functorial by symmetric algebra generators. -/
@@ -34,19 +34,19 @@ def framedMap : affineProjectivization S N ⟶ affineProjectivization R M :=
   Proj.map (framedGraded φ b c) (framedGraded_irrelevant φ b c)
 
 theorem framedMap_eq : framedMap φ b c = (frameIso c).hom ≫
-    polynomialCoefficientsMap J φ ≫ (frameIso b).inv := by
+    ProjectiveSpace.coefficientsMap J φ ≫ (frameIso b).inv := by
   unfold framedMap framedGraded
   rw [Proj.map_comp,Proj.map_comp]
   rfl
   exact irrelevant_le_map_comp
     (ProjectiveSpace.quotient_irrelevant _ (SymmetricAlgebra.equivMvPolynomial b).surjective)
-    (polynomialCoefficients_irrelevant J φ)
+    (ProjectiveSpace.coefficients_irrelevant J φ)
 
 theorem framedMap_cartesian [Fintype J] :
     IsPullback (framedMap φ b c) (affineProjection (R := S) (M := N))
       (affineProjection (R := R) (M := M)) (Spec.map (CommRingCat.ofHom φ)) := by
   classical
-  apply (polynomialCoefficientsCartesian (ι := J) φ).of_iso'
+  apply (ProjectiveSpace.coefficientsCartesian (ι := J) φ).of_iso'
     (frameIso c) (frameIso b) (.refl _) (.refl _)
   · simp [framedMap_eq]
   · simpa using frameIso_projection c
