@@ -1,4 +1,4 @@
-# Sharp direct-summand cancellation for multiplicative bases
+# Sharp one-dimensional direct-summand cancellation for multiplicative bases
 
 We answer Question 8 and refute Conjecture 8 of Ivan Kaygorodov, Abror
 Khudoyberdiyev and Ramziddin Yusupov, *Algebras with a multiplicative
@@ -13,8 +13,10 @@ algebras with the componentwise product.
 Cancellation holds after adding a zero-product algebra of arbitrary
 dimension. In contrast, adjoining a one-dimensional idempotent algebra
 can create a multiplicative basis even when the original algebra has
-none, and the least possible original dimension is three. Counterexamples
-exist in every dimension at least three.
+none. For a one-dimensional auxiliary algebra the least possible original
+dimension is three, and counterexamples exist in every dimension at least
+three. This refutes unrestricted Conjecture 8; we do not determine the
+smallest original dimension with an auxiliary algebra of arbitrary dimension.
 
 ## Proof
 
@@ -82,35 +84,39 @@ eigenvector equation gives
 x^2 + (1+i(1+z))x + (1+iz) = 0.
 ```
 Put C=-i(2+z)-z-z^2. Eliminating the quadratic term gives Cx=z^2.
-Multiply the second equation by C^2 and substitute: its left side is
--12 if z=1 and -4 if z^2+z+2=0. This contradiction rules out a
-multiplicative basis. Adding a zero-product summand preserves the
+There are two other basis lines, so both give the same x: C cannot vanish
+since z is nonzero. The normalized vectors coincide, contradicting their
+linear independence. This rules out a multiplicative basis. Adding a zero-product summand preserves the
 counterexample by the first part, giving every larger dimension.
 
-**Minimality.** If dim A <= 2 and A x C has a multiplicative basis,
-normalize every nonzero C-coordinate to 1. A basis vector in the pure
-C summand, or two in the pure A summand, immediately gives a
-multiplicative basis of A by projection. With one pure A vector a
-and the two mixed projections b,c, the vectors a and c-b form a
-multiplicative basis: Ca is a two-sided ideal and every mixed product
-is b or c, so (c-b)^2 is a multiple of c-b.
+**Minimality.** In dimension at most one every algebra has a
+multiplicative basis. In dimension two, work in a multiplicative basis
+of A x C and express the idempotent (0,1) in that basis. If any of its
+three coefficients is zero, omit a vector with nonzero coefficient.
+The two remaining A projections are linearly independent, and the
+omitted projection lies in one of their two lines. Projecting every
+product then gives a multiplicative basis of A.
 
-With three mixed vectors, A x C has a three-element magma basis.
-Write its central idempotent (0,1) as a linear combination of them
-with coefficient sum 1. If the support has one element, there is a
-pure C vector. With two, the two coefficients are both 1/2 (each
-left and right action permutes the two support elements, and unequal
-coefficients force contradictory actions on their intersection).
-The corresponding A projections are opposite, and one of them
-together with the third projection forms a multiplicative basis.
-With support three, each multiplication row and column is a
-permutation. Every three-element Latin square is an affine
-quasigroup on F_3, and the central idempotent coefficients are all
-1/3. The two nonconstant Fourier vectors give the required
-multiplicative basis of A: the Fourier product is zero unless the
-two exponents after division by the respective affine coefficients
-agree, and otherwise is a scalar multiple of the Fourier vector
-with that common exponent.
+Otherwise normalize all nonzero C-coordinates to one. Two vectors in
+the pure A summand already form a multiplicative basis. With exactly
+one pure A vector a and the two mixed projections b,c, the vectors
+a and c-b form a basis. The line Ca is a two-sided ideal, and mixed
+products are b or c, so (c-b)^2 lies in the line of c-b.
+
+With three mixed vectors, the multiplication has a three-element magma
+table. All coefficients of (0,1) are nonzero, and left and right
+multiplications by every basis vector preserve (0,1). Hence every row
+and column is a permutation and every coefficient is equal. In
+particular the three A projections p_0,p_1,p_2 sum to zero. For z
+satisfying z^2+z+1=0, the two independent vectors p_0-z p_1
+and p_0-z^2 p_1 form a multiplicative basis. In the kernel proof one
+only needs the first two rows and columns of the Latin square.
+Adjacent values must differ, and if the off-diagonal values agree
+then the two diagonal values must differ: otherwise the third column
+would repeat a value. These conditions leave twelve blocks of order
+two, for which the four products of the two vectors are scalar
+multiples of one of the two vectors by the cubic-root identities.
+No external enumeration or solver is used.
 
 ## Prior work
 
@@ -118,14 +124,24 @@ The target is explicitly open in the cited paper, and the unrestricted
 Conjecture 8 asserts the opposite of our counterexample. Proposition 48
 of that paper proves cancellation for a zero one-dimensional summand
 under A^2=A or dim A<=2; the first argument removes both conditions.
-The idempotent case is left open there. The 2015 result of
-Aragón, Calderón and collaborators on decomposition of commutative
-or anticommutative algebras with multiplicative bases concerns a
-basis-adapted ideal decomposition, not arbitrary nonassociative
-direct summands.
+The idempotent case is left open there. Calderón Martín and Navarro
+Izquierdo, *Arbitrary algebras with a multiplicative basis* (2015),
+[doi:10.1016/j.laa.2015.01.021](https://doi.org/10.1016/j.laa.2015.01.021),
+prove results on decompositions into suitable ideals, not cancellation
+of arbitrary prescribed summands.
+
+A subsequent public report from December 24,
+[MBMath issue #2](https://github.com/khudoyberdiyevabror/MBMath/issues/2),
+claims and supplies a verification project for the two-dimensional
+idempotent case. We do not claim that result as new. Our independent
+structural proof is included to establish the sharp threshold with the
+same native definitions. The counterexample in dimension three, its
+extension to every larger dimension, and arbitrary-dimensional
+zero-product cancellation are the new mathematical delta.
 
 The author preprint (latest v1), recent public literature including
-direct-summand cancellation, active/recent repository pull requests
-and current main were checked on 2026-12-26. No counterexample
-matching this result was found. This is not an exhaustive claim
+direct-summand cancellation, active/recent repository pull requests, current main, and the authors'
+public [MBMath](https://github.com/khudoyberdiyevabror/MBMath) repository
+and issues were checked on 2026-12-26. No counterexample matching this
+result was found. The authors' Lean code is neither copied nor imported. This is not an exhaustive claim
 about unindexed manuscripts.
