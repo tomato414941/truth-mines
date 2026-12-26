@@ -8,7 +8,7 @@ public import TruthMines.Core.Analysis.BesselEnvelopes
 # Eight-Dimensional Spherical Bessel Profiles `Ω₈`, `Ω₆`, `Ω₄` and Analytic Envelopes
 
 Builds the eight-dimensional radial Fourier profile hierarchy `(omega8, omega6, omega4)` on top of
-the verified integer-order Bessel infrastructure `TruthMines.UnitDistanceDensity4D.BesselEnvelopes`:
+the verified integer-order Bessel infrastructure `TruthMines.Core.Analysis.BesselEnvelopes`:
 
 1. **Smooth Entire Definitions & Integral Representations**:
    * `omega6 x = J₀(x) + (4 / 3) J₂(x) + (1 / 3) J₄(x) = (8 / (3π)) ∫₀^π cos(x cos θ) sin⁴ θ dθ`,

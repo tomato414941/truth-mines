@@ -134,13 +134,13 @@ private theorem checkRationalRadius_bounds {r : RationalRadius} (h : checkRation
     rw [mul_div_assoc', div_le_iff₀ hrDen_pos]
     exact hhiR
 
-private theorem checkAllRadii11D_getElem? {rads : List RationalRadius}
-    (h : checkAllRadii11D rads = true) {k : Nat} {r : RationalRadius}
+private theorem checkAllRadii_getElem? {rads : List RationalRadius}
+    (h : checkAllRadii rads = true) {k : Nat} {r : RationalRadius}
     (hk : rads[k]? = some r) : checkRationalRadius r = true := by
   induction rads generalizing k with
   | nil => simp at hk
   | cons x rest ih =>
-    unfold checkAllRadii11D at h
+    unfold checkAllRadii at h
     rw [Bool.and_eq_true] at h
     rcases k with _ | k'
     · simp only [List.getElem?_cons_zero, Option.some.injEq] at hk
@@ -155,7 +155,7 @@ def ptPairDist8D (coordDen : Nat) (pi pj : SInt × SInt) : ℝ :=
 
 private theorem checkCutPairDist_sound8D {coordDen : Nat} (hcd : 1 ≤ coordDen)
     (pi pj : SInt × SInt) (rIdx : Nat) {rads : List RationalRadius}
-    (hrads : checkAllRadii11D rads = true)
+    (hrads : checkAllRadii rads = true)
     (h : checkCutPairDist coordDen pi pj rIdx rads = true) :
     rIdx < rads.length + 1 ∧ ptPairDist8D coordDen pi pj = radValueAt8D rads rIdx := by
   unfold checkCutPairDist at h
@@ -197,7 +197,7 @@ private theorem checkCutPairDist_sound8D {coordDen : Nat} (hcd : 1 ≤ coordDen)
       rw [hget] at h
       simp only [nat_beq_def, beq_iff_eq] at h
       obtain ⟨hlt, _⟩ := List.getElem?_eq_some_iff.mp hget
-      have hr_ok := checkRationalRadius_unpack (checkAllRadii11D_getElem? hrads hget)
+      have hr_ok := checkRationalRadius_unpack (checkAllRadii_getElem? hrads hget)
       have hrDenR : (0 : ℝ) < (r.rDen : ℝ) := by exact_mod_cast (Nat.succ_le_iff.mp hr_ok.2.1)
       have hr_nn : 0 ≤ (r.rNum : ℝ) / (r.rDen : ℝ) := by positivity
       have hcast : (sqd : ℝ) * ((r.rDen : ℝ) * (r.rDen : ℝ)) =
@@ -214,7 +214,7 @@ private theorem checkCutPairDist_sound8D {coordDen : Nat} (hcd : 1 ≤ coordDen)
 
 private theorem cutRowSum_weighted_sum8D (weightNum i coordDen : Nat) (hcd : 1 ≤ coordDen)
     (bi : SInt) (pi : SInt × SInt) {rads : List RationalRadius}
-    (hrads : checkAllRadii11D rads = true) (t : ℝ) :
+    (hrads : checkAllRadii rads = true) (t : ℝ) :
     ∀ (j : Nat) (pList : List (SInt × SInt)) (bList : List SInt) (rList : List Nat),
       pList.length = bList.length →
       checkCutRowGeom coordDen pi rads pList rList = true →
@@ -284,7 +284,7 @@ private theorem cutRowSum_weighted_sum8D (weightNum i coordDen : Nat) (hcd : 1 �
 
 private theorem cutMatSum_weighted_sum8D (weightNum coordDen : Nat) (hcd : 1 ≤ coordDen)
     (allPts : List (SInt × SInt)) (allBs : List SInt) (hall : allPts.length = allBs.length)
-    {rads : List RationalRadius} (hrads : checkAllRadii11D rads = true) (t : ℝ) :
+    {rads : List RationalRadius} (hrads : checkAllRadii rads = true) (t : ℝ) :
     ∀ (i : Nat) (pOuter : List (SInt × SInt)) (bOuter : List SInt) (mList : List (List Nat)),
       pOuter.length = bOuter.length →
       checkCutMatGeom coordDen allPts rads pOuter mList = true →
@@ -349,7 +349,7 @@ private theorem cutMatSum_weighted_sum8D (weightNum coordDen : Nat) (hcd : 1 ≤
         ring
 
 private theorem singlePlanarCut_weighted_sum8D {rads : List RationalRadius}
-    (hrads : checkAllRadii11D rads = true) {c : RawPlanarCut}
+    (hrads : checkAllRadii rads = true) {c : RawPlanarCut}
     (hc : checkSinglePlanarCut rads c = true) (t : ℝ) :
     (∑ idx ∈ Finset.range (rads.length + 1),
       (cutMatSum c.weightNum c.bs idx 0 c.bs c.distIdxMat).toReal *
@@ -413,7 +413,7 @@ private theorem singlePlanarCut_weighted_sum8D {rads : List RationalRadius}
   ring
 
 private theorem allCutsSumAt_weighted_sum8D {rads : List RationalRadius}
-    (hrads : checkAllRadii11D rads = true) {cuts : List RawPlanarCut}
+    (hrads : checkAllRadii rads = true) {cuts : List RawPlanarCut}
     (hcuts : checkAllPlanarCuts rads cuts = true) (t : ℝ) :
     (∑ idx ∈ Finset.range (rads.length + 1),
       (allCutsSumAt idx cuts).toReal * omega8 (radValueAt8D rads idx * t)) =
@@ -436,19 +436,19 @@ private theorem allCutsSumAt_weighted_sum8D {rads : List RationalRadius}
 
 private theorem checkRadiiAggregation_sum_eq8D (c8_2 : SInt) (cuts : List RawPlanarCut) (t : ℝ) :
     ∀ (startIdx : Nat) (rs : List RationalRadius),
-      checkAllRadii11D rs = true →
+      checkAllRadii rs = true →
       checkRadiiAggregation c8_2 cuts startIdx rs = true →
       (rs.map fun r => r.alpha.toReal * omega8 (radToReal r * t)).sum =
-        (countUnitRadii11D rs : ℝ) * (c8_2.toReal * omega8 t) +
+        (countUnitRadii rs : ℝ) * (c8_2.toReal * omega8 t) +
         ∑ k ∈ Finset.range rs.length,
           (allCutsSumAt (startIdx + k + 1) cuts).toReal *
             omega8 (radToReal (rs.getD k defaultRadius8D) * t) := by
   intro startIdx rs
   induction rs generalizing startIdx with
-  | nil => simp [countUnitRadii11D]
+  | nil => simp [countUnitRadii]
   | cons r rest ih =>
     intro hrads hagg
-    unfold checkAllRadii11D at hrads; rw [Bool.and_eq_true] at hrads
+    unfold checkAllRadii at hrads; rw [Bool.and_eq_true] at hrads
     unfold checkRadiiAggregation at hagg; rw [Bool.and_eq_true] at hagg
     have hr_ok := checkRationalRadius_unpack hrads.1
     have halpha := (sEq_sound hagg.1).symm
@@ -466,7 +466,7 @@ private theorem checkRadiiAggregation_sum_eq8D (c8_2 : SInt) (cuts : List RawPla
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [show startIdx + 1 + k + 1 = startIdx + (k + 1) + 1 by omega]
     rw [hshift]
-    dsimp only [countUnitRadii11D]
+    dsimp only [countUnitRadii]
     by_cases hunit : r.rNum = r.rDen
     · have hr_one : radToReal r = 1 := by
         unfold radToReal
@@ -483,7 +483,7 @@ private theorem checkRadiiAggregation_sum_eq8D (c8_2 : SInt) (cuts : List RawPla
 
 theorem checkGlobalCert8D_unpack {cert : GlobalCert8D} (h : checkGlobalCert8D cert = true) :
     4 ≤ cert.sTail ∧ cert.sTail * cert.sTail ≤ T_TAIL_MAX ∧
-    checkAllRadii11D cert.rads = true ∧ countUnitRadii11D cert.rads = 1 ∧
+    checkAllRadii cert.rads = true ∧ countUnitRadii cert.rads = 1 ∧
     checkAllPlanarCuts cert.rads cert.cuts = true ∧
     (2 * (cert.bBoundNum : ℝ)) + (allCutsSumAt 0 cert.cuts).toReal = (cert.z0_2 : ℝ) ∧
     checkRadiiAggregation (sMulNat cert.c8 2) cert.cuts 0 cert.rads = true ∧
@@ -567,13 +567,13 @@ theorem toDualProfile_zero_ge_one {cert : GlobalCert8D} (h : checkGlobalCert8D c
   nlinarith
 
 private theorem sumRadiiQuadUb8D_bound (rs : List RationalRadius)
-    (hrs : checkAllRadii11D rs = true) (t : ℝ) :
+    (hrs : checkAllRadii rs = true) (t : ℝ) :
     |(rs.map fun r => r.alpha.toReal * (omega8 (radToReal r * t) - 1)).sum| ≤
       (sumRadiiQuadUb8D rs : ℝ) * t ^ 2 := by
   induction rs with
   | nil => simp [sumRadiiQuadUb8D]
   | cons r rest ih =>
-    unfold checkAllRadii11D at hrs; rw [Bool.and_eq_true] at hrs
+    unfold checkAllRadii at hrs; rw [Bool.and_eq_true] at hrs
     have hr_ok := checkRationalRadius_unpack hrs.1
     simp only [List.map_cons, List.sum_cons, sumRadiiQuadUb8D, nat_add_def, nat_mul_def,
       Nat.cast_add]
@@ -669,13 +669,13 @@ theorem toDualProfile_nonneg_near_origin {cert : GlobalCert8D}
 
 private theorem sumRadiiTailUb8D_bound {tTail : Nat} (htTail : 1 ≤ tTail)
     {t : ℝ} (ht : (tTail : ℝ) ≤ t)
-    (rs : List RationalRadius) (hrs : checkAllRadii11D rs = true) :
+    (rs : List RationalRadius) (hrs : checkAllRadii rs = true) :
     |(rs.map fun r => r.alpha.toReal * omega8 (radToReal r * t)).sum| ≤
       (sumRadiiTailUb8D tTail rs : ℝ) := by
   induction rs with
   | nil => simp [sumRadiiTailUb8D]
   | cons r rest ih =>
-    unfold checkAllRadii11D at hrs; rw [Bool.and_eq_true] at hrs
+    unfold checkAllRadii at hrs; rw [Bool.and_eq_true] at hrs
     rcases checkRationalRadius_unpack hrs.1 with ⟨hrNum, hrDen, _, _, _⟩
     simp only [List.map_cons, List.sum_cons, sumRadiiTailUb8D, nat_add_def, nat_mul_def,
       Nat.cast_add]
@@ -812,7 +812,7 @@ private theorem accumRadiiMidpoint8D_induct {t0Num tLoNum : Nat}
     let t_lo : ℝ := (tLoNum : ℝ) / 1024
     ∀ (rs : List RationalRadius) (gAcc lAcc : SInt) (constAcc decayAcc : Nat)
       (gBase lBase errGBase errLBase remBase : ℝ),
-      checkAllRadii11D rs = true →
+      checkAllRadii rs = true →
       |gAcc.toReal - (B_LO : ℝ) * gBase| ≤ errGBase →
       |lAcc.toReal - (B_LO : ℝ) * lBase| ≤ errLBase →
       |remBase| ≤ ((constAcc : ℝ) + (decayAcc : ℝ) / t_lo ^ 2) * (t - t₀) ^ 2 →
@@ -850,7 +850,7 @@ private theorem accumRadiiMidpoint8D_induct {t0Num tLoNum : Nat}
     exact ⟨hg, hl, hrem⟩
   | cons r rest ih =>
     intro gAcc lAcc constAcc decayAcc gBase lBase errGBase errLBase remBase hrs hg hl hrem
-    unfold checkAllRadii11D at hrs; rw [Bool.and_eq_true] at hrs
+    unfold checkAllRadii at hrs; rw [Bool.and_eq_true] at hrs
     rcases checkRationalRadius_bounds hrs.1 with ⟨hrDen, hr_pos, hr_lo, hr_hi⟩
     unfold accumRadiiMidpoint8D
     dsimp only

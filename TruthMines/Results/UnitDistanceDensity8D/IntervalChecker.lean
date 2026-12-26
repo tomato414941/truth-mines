@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Verification.BesselFixedPoint
-public import TruthMines.Results.UnitDistanceDensity8D.PlanarCutChecker
+public import TruthMines.Core.Verification.SphericalBesselChecker
 
 /-!
 # Computable Fixed-Point Planar-Hypermetric and Bessel-Hankel Interval Checker for `ℝ⁸`
@@ -9,9 +9,9 @@ public import TruthMines.Results.UnitDistanceDensity8D.PlanarCutChecker
 Pure Lean 4 core (`Nat` / `Bool` / `List`, zero Mathlib imports) verifier for the 8D
 unit-distance-avoiding dual certificate:
 
-1. Reuses exact rational planar coordinate geometry, `SInt` arithmetic, and range-reduced
-   `2^31`-scale `(sin, cos)` Horner evaluation (`evalSinCosNat`) from
-   `TruthMines.Results.UnitDistanceDensity8D.PlanarCutChecker`.
+1. Reuses exact rational planar coordinate geometry and multiplier aggregation from
+   `TruthMines.Core.Verification.SphericalBesselChecker`, plus `SInt` arithmetic and range-reduced
+   `2^31`-scale `(sin, cos)` Horner evaluation from `TruthMines.Core.Verification.KernelFixedPoint`.
 2. Evaluates `(J₂, Ω₄, Ω₆, Ω₈)` across `(0, ∞)` by combining:
    * positive 14-step `Nat.add` even/odd nested-ratio Horner series at internal scale `2^60`
      (`evalPosHorner`) on `[0, 16)`, avoiding all `Nat.sub` underflow, and
@@ -33,6 +33,41 @@ export TruthMines.Core.BesselFixedPoint (
   B_SER SER_TO_LO HANKEL_AMP_HI evalPosHorner evalSeriesUW
   j0EvenDens j0OddDens om4EvenDens om4OddDens om6EvenDens om6OddDens om8EvenDens om8OddDens
 )
+
+export TruthMines.KernelFixedPoint (
+  B_HI B_LO HI_TO_LO PI_HALF_HI PI_FOURTH_HI
+  SInt cdivNat minNat
+  sZero sOfNat sSigned sNeg sAdd sMul sMulNat sTdivNat sEq sGeNat
+  listLenNat listNthNat
+  SinCosVal evalFromU evalFromQ
+)
+
+export TruthMines.Core.SphericalBesselChecker (
+  RawPlanarCut RationalRadius checkRationalRadius checkAllRadii countUnitRadii
+  checkCutPairDist checkCutRowGeom checkCutMatGeom checkSinglePlanarCut checkAllPlanarCuts
+  twoCoeffSInt cutRowSum cutMatSum allCutsSumAt checkRadiiAggregation sumAlpha
+)
+
+/-- Specialize `evalSinCosNat` to the 8D dyadic grid `T_GRID = 1024`. -/
+def evalSinCosNat (rHi t0Num : Nat) : SinCosVal :=
+  TruthMines.KernelFixedPoint.evalSinCosNat 1024 rHi t0Num
+
+/-- Common denominator `10^12` for rational dual multipliers `(B, c8, c6, c4, w_C)`. -/
+def W_DEN : Nat := 1000000000000
+
+/-- Doubled denominator `2 * 10^12` clearing the `1 / 2` factor in `Q_{i,j} = b_i b_j / 2`. -/
+def W2_DEN : Nat := 2000000000000
+
+/-- Dyadic grid denominator `1024` (`2^10`) for interval endpoints and midpoints `t = tNum / 1024`. -/
+def T_GRID : Nat := 1024
+
+/-- Maximum admissible tail cutoff `2048` (`T_TAIL_MAX_NUM = 2048 * 1024 = 2097152`). -/
+def T_TAIL_MAX : Nat := 2048
+def T_TAIL_MAX_NUM : Nat := 2097152
+
+def sumAlphaMag : List RationalRadius → Nat
+  | [] => 0
+  | r :: rs => Nat.add r.alpha.mag (sumAlphaMag rs)
 
 /-- Complete global dual certificate parameters for `m₁(ℝ⁸) ≤ bBoundNum / W_DEN`. -/
 structure GlobalCert8D where
@@ -90,7 +125,7 @@ def checkGlobalCert8D (cert : GlobalCert8D) : Bool :=
   let c4_2 := sMulNat cert.c4 2
   let tTail := Nat.mul cert.sTail cert.sTail
   let okTailRange := Nat.ble 4 cert.sTail && Nat.ble tTail T_TAIL_MAX
-  let okRads := checkAllRadii11D cert.rads && Nat.beq (countUnitRadii11D cert.rads) 1
+  let okRads := checkAllRadii cert.rads && Nat.beq (countUnitRadii cert.rads) 1
   let okCuts := checkAllPlanarCuts cert.rads cert.cuts
   let okZ0 := sEq (sAdd (sOfNat (Nat.mul 2 cert.bBoundNum)) (allCutsSumAt 0 cert.cuts))
                   (sOfNat cert.z0_2)
