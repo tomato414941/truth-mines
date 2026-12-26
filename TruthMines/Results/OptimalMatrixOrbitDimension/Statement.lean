@@ -31,19 +31,24 @@ def orbitDistance {𝕜 : Type*} [RCLike 𝕜] {r n : ℕ} (X Y : Rect 𝕜 r n)
 /-- Maps on all orbit representatives, explicitly invariant so that they are
 exactly maps of the whole quotient. Rescaling fixes the upper Lipschitz
 constant to one; the published optimal distortion for these quotients is √2. -/
-def AdmitsOptimal (𝕜 : Type*) [RCLike 𝕜] (r n m : ℕ) : Prop :=
+def AdmitsDistortion (𝕜 : Type*) [RCLike 𝕜] (r n m : ℕ) (K : ℝ) : Prop :=
   ∃ F : Rect 𝕜 r n → Coordinates m,
     (∀ (U : Matrix.unitaryGroup (Fin r) 𝕜) X,
       F ((U : Matrix (Fin r) (Fin r) 𝕜) * X) = F X) ∧
     ∀ X Y, dist (F X) (F Y) ≤ orbitDistance X Y ∧
-      orbitDistance X Y ≤ Real.sqrt 2 * dist (F X) (F Y)
+      orbitDistance X Y ≤ K * dist (F X) (F Y)
+
+/-- A positive uniform polynomial gap, not only strict nonattainment compactness. -/
+def dimensionGap (n : ℕ) : ℝ := (((2 : ℝ)^24 * n^3)⁻¹)^18
 
 /-- The exact least target dimension for every positive number of rows,
 including a single row, with no equivariance or linearity of the embedding
 apart from descending to the quotient. -/
 def Claim.optimalOrbitDimension : Prop :=
   ∀ r n m : ℕ, 0 < r → 2 ≤ n →
-    (AdmitsOptimal ℝ r n m ↔ n * (n + 1) / 2 ≤ m) ∧
-    (AdmitsOptimal ℂ r n m ↔ n * n ≤ m)
+    ((n * (n + 1) / 2 ≤ m → AdmitsDistortion ℝ r n m (Real.sqrt 2)) ∧
+      (m < n * (n + 1) / 2 → ¬ AdmitsDistortion ℝ r n m (Real.sqrt 2 * (1 + dimensionGap n)))) ∧
+    ((n * n ≤ m → AdmitsDistortion ℂ r n m (Real.sqrt 2)) ∧
+      (m < n * n → ¬ AdmitsDistortion ℂ r n m (Real.sqrt 2 * (1 + dimensionGap n))))
 
 end TruthMines.Results.OptimalMatrixOrbitDimension
