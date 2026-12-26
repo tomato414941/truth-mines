@@ -1,11 +1,13 @@
 module
-public import TruthMines.Results.VacuumCharacteristicRigidity.TorsionForce
-public import TruthMines.Results.VacuumCharacteristicRigidity.Recovery
+public import TruthMines.Results.VacuumCharacteristicRigidity.GridGradient
+public import TruthMines.Results.VacuumCharacteristicRigidity.StripStep
+public import TruthMines.Results.VacuumCharacteristicRigidity.ObserverNorm
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
 
-/-! # Recovery of unweighted torsion along a parallel frame -/
+/-! # Iteration with different local coordinates on each angular box -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -27,88 +29,105 @@ variable (hs : ∀ W : Set M, IsOpen W → ContMDiffCovariantDerivativeOn V ∞ 
   (ht : D.torsion = 0) (hc : g.toPseudoRiemannianMetric.Compatible D)
   (hr : ∀ p, ricciTensor D hs ht p = 0)
 
-namespace ParallelRay
-variable {γ : ℝ → M} {c : Spin (M → ℝ)} (H : Band A S d ε)
-  (G : Generator A S d γ) (L : ParallelRay g D T A ε γ c)
-
-include H G L hs ht hr
-
-private theorem two_rates {t : ℝ} (h : t ∈ Ico (0:ℝ) 1) :
-    ∃ u v,
-      HasDerivAt ((fun x => c.p x - c.w₃ x) ∘ γ) u t ∧
-      HasDerivAt ((fun x => c.q x + c.w₂ x) ∘ γ) v t ∧
-      |u| ≤ 6144*ε^4 ∧ |v| ≤ 6144*ε^4 := by
-  obtain ⟨B,C,hc,hz,h₂,h₃⟩ := L.frame _ h
-  subst c
-  have h0 : B.val.w₀ = 0 := hz.self_of_nhds
-  have hd (i : Fin 4) : (B.jet i).w₀ = 0 :=
-    ((Rate.const (B.E i (γ t)) 0).replace hz).2
-  have hR := B.contraction_zero hs ht (hr _)
-  obtain ⟨ha,hb⟩ := B.val.torsion B.jet hR h0 (hd 2) (hd 3)
-  obtain ⟨_,_,_,_,_,_,_,p,q,_,_,_,_,u,v⟩ := B.regular
-  have r₁ : Rate (A.out (γ t)) (fun x => B.c.p x - B.c.w₃ x) B.val.force₁ := by
-    rw [← C.out.self_of_nhds,← ha]
-    exact (Rate.self _ p).sub (Rate.self _ v)
-  have r₂ : Rate (A.out (γ t)) (fun x => B.c.q x + B.c.w₂ x) B.val.force₂ := by
-    rw [← C.out.self_of_nhds,← hb]
-    exact (Rate.self _ q).add (Rate.self _ u)
-  refine ⟨_,_,G.along h r₁,G.along h r₂,?_⟩
-  obtain ⟨z,zd⟩ := H.scales _ (G.stays h)
-  have x : B.val.square = A.X (γ t) := C.optic.self_of_nhds.symm
-  have he := B.val.force_bounds H.width z H.small (zd.trans H.small) H.at_most C.screen.1
-    (by rw [x]; exact H.sharp_exterior (G.stays h)) h₂ h₃
-  rw [G.location t h] at he
-  exact he
-
-theorem small {t : ℝ} (h : t ∈ Ico (0:ℝ) 1) :
-    c.p (γ t)^2 + c.q (γ t)^2 ≤ 32*ε^2 := by
-  have h₁ : |(c.p (γ t) - c.w₃ (γ t)) - (c.p (γ 0) - c.w₃ (γ 0))| ≤ 6144*ε^4*t := by
-    conv_rhs => rhs;rw [← sub_zero t]
-    refine two_sided (f := (fun x => c.p x - c.w₃ x) ∘ γ) h.1 ?_
-    intro s e
-    obtain ⟨_,_,hu,_,hv,_⟩ := L.two_rates hs ht hr H G
-      (t := s) ⟨e.1,e.2.trans_lt h.2⟩
-    exact ⟨_,hu,hv⟩
-  have h₂ : |(c.q (γ t) + c.w₂ (γ t)) - (c.q (γ 0) + c.w₂ (γ 0))| ≤ 6144*ε^4*t := by
-    conv_rhs => rhs;rw [← sub_zero t]
-    refine two_sided (f := (fun x => c.q x + c.w₂ x) ∘ γ) h.1 ?_
-    intro s e
-    obtain ⟨_,_,_,hu,_,hv⟩ := L.two_rates hs ht hr H G
-      (t := s) ⟨e.1,e.2.trans_lt h.2⟩
-    exact ⟨_,hu,hv⟩
-  obtain ⟨_,_,_,_,ht₁,ht₂⟩ := L.frame _ h
-  obtain ⟨_,_,_,_,hb₁,hb₂⟩ := L.frame _ start
-  have hi := L.initial
-  have hp : |c.p (γ 0)| ≤ ε :=
-    le_of_sq_le_sq (by rw [sq_abs];linarith only [hi,sq_nonneg (c.q (γ 0))]) H.pos.le
-  have hq : |c.q (γ 0)| ≤ ε :=
-    le_of_sq_le_sq (by rw [sq_abs];linarith only [hi,sq_nonneg (c.p (γ 0))]) H.pos.le
-  have hx : 6144*ε^4*t ≤ ε := by
-    linarith only [H.four,H.sq,mul_le_of_le_one_right (show 0 ≤ 6144*ε^4 by positivity) h.2.le,
-      H.pos]
-  have ha : |c.p (γ t)| ≤ 4*ε := by
-    rw [abs_le];constructor <;>
-      linarith only [abs_le.mp h₁,hx,abs_le.mp hp,abs_le.mp ht₂,abs_le.mp hb₂]
-  have hb : |c.q (γ t)| ≤ 4*ε := by
-    rw [abs_le];constructor <;>
-      linarith only [abs_le.mp h₂,hx,abs_le.mp hq,abs_le.mp ht₁,abs_le.mp hb₁]
-  have hp' := pow_le_pow_left₀ (abs_nonneg _) ha 2
-  have hq' := pow_le_pow_left₀ (abs_nonneg _) hb 2
-  rw [sq_abs] at hp' hq'
-  linarith only [hp',hq']
-
-end ParallelRay
 
 namespace Layer
+variable {S' : Set M} (P : NullPair g T A S') (sub : S ⊆ S')
+  (H : Band A S d ε) (K : Layer g D T A S d ε)
+  (hT : ContMDiff I₄ (I₄).tangent ∞ (T% T))
+
+include H K
+
+private theorem chart (hp : p ∈ S) :
+    ∃ R : Grid M, R.Strip g D T A S d ε (A.z p) (min (2*A.z p) d) p := by
+  obtain ⟨R,h⟩ := K.boxes _ hp
+  obtain ⟨hz,hd⟩ := H.scales _ hp
+  exact ⟨R,H,h,hz,le_min (by linarith) hd,min_le_left _ _,hd.trans H.small⟩
+
+include P sub hT
+
+omit H in
+/-- The same invariant may be computed using any of the local frames. -/
+private theorem invariant (hp : p ∈ S) {B : Frame g D A.r p} (C : Calibrated g D T A ε p B) :
+    speed g D T (A.out p) = Real.sqrt B.val.torsionSq := by
+  rw [speed,← C.out.self_of_nhds,C.outgoing P (sub hp) (K.scales _ hp).1
+    ((hT _).mdifferentiableAt (by simp))]
+
+private theorem initial (hp : p ∈ S) (he : A.z p = d) : speed g D T (A.out p) ≤ ε := by
+  obtain ⟨B,C,h⟩ := (K.cut p hp he).2
+  rw [K.invariant P sub hT hp C]
+  exact (Real.sqrt_le_left H.pos.le).mpr h
+
 include hs ht hr
 
-theorem frame_small (H : Band A S d ε) (K : Layer g D T A S d ε) (hp : p ∈ S) :
+private theorem move (hp : p ∈ S) :
+    ∃ y ∈ S, A.z y = min (2*A.z p) d ∧
+      speed g D T (A.out p) ≤ speed g D T (A.out y) + 2000000*ε*A.z p := by
+  obtain ⟨R,hh⟩ := K.chart H hp
+  have l := left_mem_Icc.mpr (sq_nonneg (A.z p))
+  obtain ⟨hy,hq,_,_,_,B,C⟩ := hh.box.grid _ (left_mem_Icc.mpr hh.nonneg)
+    _ (Grid.Strip.short l) _ l
+  obtain ⟨_,_,_,_,_,B',C'⟩ := hh.box.grid _ (right_mem_Icc.mpr hh.nonneg)
+    _ (Grid.Strip.short l) _ l
+  refine ⟨_,hy,?_,?_⟩
+  · rw [sub_zero] at hq
+    exact le_antisymm
+      (le_of_pow_le_pow_left₀ (by decide : (4:ℕ) ≠ 0) (hh.pos.le.trans hh.top) hq.le)
+      (le_of_pow_le_pow_left₀ (by decide : (4:ℕ) ≠ 0) (H.scales _ hy).1.le hq.ge)
+  have right : speed g D T (A.out p) =
+      (R.val ((min (2*A.z p) d)^4 - A.z p^4) 0 0).q := by
+    have h := K.invariant P sub hT
+      (hh.box.grid _ (right_mem_Icc.mpr hh.nonneg) _ (Grid.Strip.short l) _ l).1 C'.cal
+    rw [Frame.val,C'.coeff,Spin.torsionSq,Spin.map,hh.box.corner,hh.box.aligned.1,
+      zero_pow (by decide : (2:ℕ) ≠ 0),zero_add,Real.sqrt_sq hh.box.aligned.2] at h
+    rw [h,Grid.val,Spin.map,hh.box.corner]
+  have left : (R.val 0 0 0).q ≤ speed g D T (A.out (R.point 0 0 0)) := by
+    rw [K.invariant P sub hT hy C.cal,Frame.val,C.coeff]
+    change (R.val 0 0 0).q ≤ Real.sqrt (R.val 0 0 0).torsionSq
+    apply (le_abs_self _).trans
+    rw [← Real.sqrt_sq_eq_abs]
+    exact Real.sqrt_le_sqrt (le_add_of_nonneg_left (sq_nonneg _))
+  rw [right]
+  exact (hh.step hs ht hr).trans (add_le_add_left left _)
+
+/-- The deficit term pays for the sum of widths of all remaining strips,
+including the last, possibly partial strip adjacent to the initial cut. -/
+private theorem bound (hp : p ∈ S) : speed g D T (A.out p) ≤ 2*ε := by
+  have budget (j : ℕ) (x : M) (hx : x ∈ S) (hj : d ≤ 2^j*A.z x) :
+      speed g D T (A.out x) ≤ ε + 2000000*ε*(2*d-A.z x) := by
+    induction j generalizing x with
+    | zero =>
+      rw [pow_zero,one_mul] at hj
+      have h := (H.scales _ hx).2.antisymm hj
+      refine (K.initial P sub H hT hx h).trans (le_add_of_nonneg_right ?_)
+      rw [h,two_mul,add_sub_cancel_right]
+      exact mul_nonneg (by linarith only [H.pos]) H.width.le
+    | succ j ih =>
+      obtain ⟨y,hy,e,b⟩ := K.move hs ht hr P sub H hT hx
+      have ep := H.pos
+      rcases le_total (2*A.z x) d with hl|hl
+      · rw [min_eq_left hl] at e
+        have h : d ≤ 2^j*A.z y := by rw [e,← mul_assoc,← pow_succ];exact hj
+        have q := ih y hy h
+        rw [e] at q
+        linarith only [q,b]
+      · rw [min_eq_right hl] at e
+        linarith only [b,K.initial P sub H hT hy e,
+          mul_le_mul_of_nonneg_left (H.scales _ hx).2 ep.le]
+  have hz := (H.scales _ hp).1
+  obtain ⟨j,hj⟩ := pow_unbounded_of_one_lt (d / A.z p) (one_lt_two : (1:ℝ)<2)
+  have h := budget j p hp ((div_lt_iff₀ hz).mp hj).le
+  linarith only [h,H.sq,mul_le_mul_of_nonneg_left H.small H.pos.le,
+    mul_nonneg H.pos.le hz.le,H.pos]
+
+theorem frame_small (hp : p ∈ S) :
     ∃ B : Frame g D A.r p, Calibrated g D T A ε p B ∧
       B.val.torsionSq ≤ 32*ε^2 ∧ B.val.f^2 + B.val.g^2 ≤ ε^2 := by
-  obtain ⟨γ,c,G,L,t,h,rfl⟩ := K.rays _ hp
-  obtain ⟨B,C,hc,_⟩ := L.frame _ h
-  subst c
-  exact ⟨B,C,L.small hs ht hr H G h,L.gradient t h⟩
+  obtain ⟨_,h⟩ := K.chart H hp
+  obtain ⟨B,C,e⟩ := h.gradient
+  refine ⟨B,C,?_,e⟩
+  have hi := K.bound hs ht hr P sub H hT hp
+  rw [K.invariant P sub hT hp C,Real.sqrt_le_iff] at hi
+  linarith only [hi.2,sq_nonneg ε]
 
 end Layer
 

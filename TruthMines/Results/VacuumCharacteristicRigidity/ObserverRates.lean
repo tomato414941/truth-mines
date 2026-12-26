@@ -68,7 +68,7 @@ variable (hs : ∀ W : Set M, IsOpen W → ContMDiffCovariantDerivativeOn V ∞ 
 include H P sub K hT hs ht hr
 
 theorem rates (hp : p ∈ S) {c : ℝ} (he : 10^6*ε ≤ c) : Rates g D T A c p := by
-  obtain ⟨B,C,hi,hg⟩ := K.frame_small hs ht hr H hp
+  obtain ⟨B,C,hi,hg⟩ := K.frame_small hs ht hr P sub H hT hp
   obtain ⟨rp,zp,zd⟩ := K.scales p hp
   have hx := sub hp
   have md := (hT p).mdifferentiableAt (by simp)

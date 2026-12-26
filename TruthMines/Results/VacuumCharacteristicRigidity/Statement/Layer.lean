@@ -1,7 +1,7 @@
 module
-public import TruthMines.Results.VacuumCharacteristicRigidity.Statement.Frame
+public import TruthMines.Results.VacuumCharacteristicRigidity.Statement.Screen
 
-/-! # Geometry of a layer between one interior cut and the incoming side -/
+/-! # Small angular charts transported by an affine null field -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -17,130 +17,91 @@ variable {M : Type*} [TopologicalSpace M] [ChartedSpace V M] [IsManifold I₄ �
 local notation "Fld" => PseudoRiemannianMetric.TangentField I₄ M
 local notation "Conn" => CovariantDerivative I₄ V (TangentSpace I₄ : M → Type _)
 
-/-- Velocity in a genuine manifold. -/
-def Moves (γ : ℝ → M) (t : ℝ) (v : TangentSpace I₄ (γ t)) : Prop :=
-  HasMFDerivAt 𝓘(ℝ,ℝ) I₄ γ t ((ContinuousLinearMap.id ℝ ℝ).smulRight v)
 
-/-- The scaled affine fields and global scalars, identified locally below.
-Here r = -u, z⁴ = -w/r, and the two scaled null directions are rR and rL.
-The area density is normalized to 1 at the incoming end of each R ray.
-We write f for its logarithm and e for the derivative of f along rL. -/
-structure Marking (M : Type*) [TopologicalSpace M] [ChartedSpace V M] where
-  u : M → ℝ
-  w : M → ℝ
-  z : M → ℝ
-  F : M → ℝ
-  R : PseudoRiemannianMetric.TangentField I₄ M
-  L : PseudoRiemannianMetric.TangentField I₄ M
-  f : M → ℝ
-  e : M → ℝ
-  a : M → ℝ
-  l : M → ℝ
-  X : M → ℝ
-  Y : M → ℝ
-  κ : M → ℝ
+/-- A local system of angular coordinates (s,n) transported with U.
+The two coordinate vectors in the scaled screen are b E₂ and k E₂ + m E₃.
+The parameter t runs in the direction U and q decreases at unit speed. -/
+structure Grid (M : Type*) where
+  point : ℝ → ℝ → ℝ → M
+  spin : Spin (M → ℝ)
+  b : ℝ → ℝ → ℝ → ℝ
+  k : ℝ → ℝ → ℝ → ℝ
+  m : ℝ → ℝ → ℝ → ℝ
 
-namespace Marking
+namespace Grid
+variable (P : Grid M)
 
-variable (A : Marking M)
+def val (t s n : ℝ) : Spin ℝ := P.spin.map (fun f => f (P.point t s n))
+def turn (t s : ℝ) : ℝ := P.spin.w₀ (P.point t s 0)
 
-def r (x : M) : ℝ := -A.u x
+/-- The kinematics of the three commuting coordinate fields. The equations
+for b, k, m and the time rotation just spell out [U,∂s] = [U,∂n] = 0
+in the connection table. No estimate of a null derivative is imposed. -/
+structure Adapted (g : LorentzianMetric I₄ M) (D : Conn) (T : Fld)
+    (A : Marking M) (ε t s n : ℝ) (B : Frame g D A.r (P.point t s n)) : Prop where
+  cal : Calibrated g D T A ε (P.point t s n) B
+  coeff : B.c = P.spin
+  time : Moves (fun u => P.point u s n) t (A.out (P.point t s n))
+  first : Moves (fun x => P.point t x n) s (P.b t s n • B.E 2 (P.point t s n))
+  second : Moves (P.point t s) n
+    (P.k t s n • B.E 2 (P.point t s n) + P.m t s n • B.E 3 (P.point t s n))
+  rotation : (P.val t s n).w₀ = (P.val t s n).y
+  rate_b : HasDerivAt (fun u => P.b u s n)
+    (P.b t s n * ((P.val t s n).a/2 + (P.val t s n).x)) t
+  rate_k : HasDerivAt (fun u => P.k u s n)
+    (P.k t s n * ((P.val t s n).a/2 + (P.val t s n).x) +
+      2 * P.m t s n * (P.val t s n).y) t
+  rate_m : HasDerivAt (fun u => P.m u s n)
+    (P.m t s n * ((P.val t s n).a/2 - (P.val t s n).x)) t
 
-def out : Fld := fun x => A.r x • A.R x
-def inc : Fld := fun x => A.r x • A.L x
+/-- First-order Taylor remainder at just one angular separation. -/
+def error (f : ℝ → ℝ) (x h : ℝ) : ℝ :=
+  |f (x+h) - f x - h * deriv f x|
 
-/-- The vector along the cylinder z = constant, in logarithmic time. -/
-def cyl : Fld := fun x => A.inc x + (A.z x ^ 4 - A.F x) • A.out x
+/-- The first equality is the E₂ component of [∂s,∂n] = 0.
+The last two tests specify angular regularity of the coframe. For
+uniformly C² angular metrics both errors are O(z⁴). -/
+structure Bend (ε z t s : ℝ) : Prop where
+  identity : deriv (fun x => P.k t x 0) s - deriv (P.b t s) 0 =
+    P.b t s 0 * P.m t s 0 * (P.val t s 0).w₂
+  rotation : z * (P.val t s 0).w₂^2 ≤ ε
+  first : error (fun x => P.k t x 0) s (z^2) ≤ ε*z^3
+  second : error (P.b t s) 0 (z^2) ≤ ε*z^3
 
-end Marking
+/-- An angular rectangle on each cut of a short affine tube. The
+orientation at its terminal corner makes E₃ point along torsion.
+Only angular Taylor remainders of F are bounded. Both angular
+derivatives of F at this point are estimated in the proof. -/
+structure Box (g : LorentzianMetric I₄ M) (D : Conn) (T : Fld)
+    (A : Marking M) (S : Set M) (ε z Z : ℝ) (p : M) : Prop where
+  corner : P.point (Z^4-z^4) 0 0 = p
+  orthogonal : P.k (Z^4-z^4) 0 0 = 0
+  aligned : P.spin.p p = 0 ∧ 0 ≤ P.spin.q p
+  grid : ∀ t ∈ Icc 0 (Z^4-z^4), ∀ s ∈ Icc 0 (2*z^2), ∀ n ∈ Icc 0 (z^2),
+    P.point t s n ∈ S ∧ A.z (P.point t s n)^4 = Z^4-t ∧
+    P.b t s n ∈ Icc (1/2) 2 ∧ P.m t s n ∈ Icc (1/2) 2 ∧ |P.k t s n| ≤ 2 ∧
+    ∃ B, P.Adapted g D T A ε t s n B
+  bend : ∀ t ∈ Icc 0 (Z^4-z^4), ∀ s ∈ Icc 0 (z^2), P.Bend ε z t s
+  regular : ContinuousOn (fun x : ℝ × ℝ => deriv (P.turn x.2) x.1)
+    (Icc 0 (z^2) ×ˢ Icc 0 (Z^4-z^4))
+  first : error (fun s => A.F (P.point (Z^4-z^4) s 0)) 0 (z^2) ≤ ε/16*z^2
+  second : error (fun n => A.F (P.point (Z^4-z^4) 0 n)) 0 (z^2) ≤ ε/16*z^2
 
-/-- The angular smallness required inside the layer. Bounds on intrinsic
-Gaussian curvature, angular derivatives of the torsion and the indicated
-angular derivative of relative area allow a z⁻¹ loss. The torsion itself may
-also grow. The angular derivative of F enters later, on ParallelRay. -/
-def Angular (s : Spin ℝ) (d : Fin 4 → Spin ℝ) (z ε v₁ v₂ : ℝ) : Prop :=
-  z*s.torsionSq ≤ ε ∧
-  z*|s.gauss d| ≤ ε ∧
-  z*|s.t₁₁ d| ≤ ε ∧ z*|s.t₁₂ d| ≤ ε ∧ z*|s.t₂₁ d| ≤ ε ∧ z*|s.t₂₂ d| ≤ ε ∧
-  z*|s.p*v₁+s.q*v₂| ≤ ε
+end Grid
 
-/-- Data at the single cut.
-The incoming shear is small there. The outgoing shear can be large. -/
-def CutData (A : Marking M) (d ε : ℝ) (p : M) : Prop :=
-  d^2 * A.X p ≤ ε^2 ∧ |A.l p+2| ≤ ε ∧ A.Y p ≤ ε^2 ∧ |A.κ p| ≤ ε ∧ |A.F p| ≤ d^4
-
-/-- These germs fix a single geometric meaning for the global optical
-scalars, without tying the rotating screen bases to one another. No
-curvature identity or optical evolution equation is an input. -/
-structure Calibrated (g : LorentzianMetric I₄ M) (D : Conn) (T : Fld)
-    (A : Marking M) (ε : ℝ) (p : M) (B : Frame g D A.r p) : Prop where
-  out : B.E 0 =ᶠ[𝓝 p] A.out
-  inc : B.E 1 =ᶠ[𝓝 p] A.inc
-  observer : ∀ᶠ x in 𝓝 p, A.r x • T x = (1/2 : ℝ) • (B.E 0 x + B.E 1 x)
-  f_smooth : ∀ᶠ x in 𝓝 p, ContMDiffAt I₄ 𝓘(ℝ,ℝ) ∞ A.f x
-  e_diff : MDifferentiableAt I₄ 𝓘(ℝ,ℝ) A.e p
-  area : ∀ᶠ x in 𝓝 p, mvfderiv I₄ A.f x (B.E 0 x) = A.a x
-  area_inc : ∀ᶠ x in 𝓝 p, mvfderiv I₄ A.f x (B.E 1 x) = A.e x
-  tr_out : A.a =ᶠ[𝓝 p] B.c.a
-  tr_inc : A.l =ᶠ[𝓝 p] B.c.l
-  optic : A.X =ᶠ[𝓝 p] fun x => (B.c.map (fun f => f x)).square
-  shear : A.Y =ᶠ[𝓝 p] fun x => (B.c.map (fun f => f x)).shear
-  inaffinity : A.κ =ᶠ[𝓝 p] B.c.κ
-  F_diff : MDifferentiableAt I₄ 𝓘(ℝ,ℝ) A.F p
-  F_rate : B.rate 0 A.F = A.κ p
-  F₁ : B.rate 2 A.F = B.val.f
-  F₂ : B.rate 3 A.F = B.val.g
-  screen : Angular B.val B.jet (A.z p) ε (B.rate 2 A.f) (B.rate 3 A.f)
-
-/-- A full affine generator, parameterized by z=d(1-t) for 0≤t<1.
-All end conditions are per generator. There is no rate or uniformity
-in the approach to the face. A smooth face at each regular scale gives
-these normalizations with f the relative log area. -/
-structure Generator (A : Marking M) (S : Set M) (d : ℝ) (γ : ℝ → M) : Prop where
-  stays : MapsTo γ (Ico 0 1) S
-  location : ∀ t ∈ Ico (0:ℝ) 1, A.z (γ t) = d*(1-t)
-  moves : ∀ t ∈ Ico (0:ℝ) 1, Moves γ t ((4*d*(A.z (γ t))^3) • A.out (γ t))
-  area : Tendsto (A.f ∘ γ) (𝓝[<] 1) (𝓝 0)
-  longitudinal : Tendsto (A.e ∘ γ) (𝓝[<] 1) (𝓝 0)
-  scaled_expansion : Tendsto (fun t => A.z (γ t)^4*A.a (γ t)) (𝓝[<] 1) (𝓝 0)
-  aligned : Tendsto (A.F ∘ γ) (𝓝[<] 1) (𝓝 0)
-
-/-- A single outgoing generator with a parallel screen on neighboring rays.
-The frame can be chosen separately for every generator. The angular
-rotation coefficients are tested only on the chosen ray. This is a
-first-angular-derivative condition. No radial rate of change of the
-angular connection has been prescribed. -/
-structure ParallelRay (g : LorentzianMetric I₄ M) (D : Conn) (T : Fld)
-    (A : Marking M) (ε : ℝ) (γ : ℝ → M) (c : Spin (M → ℝ)) : Prop where
-  initial : c.p (γ 0)^2 + c.q (γ 0)^2 ≤ ε^2
-  gradient : ∀ t ∈ Ico (0:ℝ) 1, c.f (γ t)^2 + c.g (γ t)^2 ≤ ε^2
-  frame : ∀ t ∈ Ico (0:ℝ) 1, ∃ B : Frame g D A.r (γ t),
-    Calibrated g D T A ε (γ t) B ∧ B.c = c ∧
-    (∀ᶠ x in 𝓝 (γ t), c.w₀ x = 0) ∧ |c.w₂ (γ t)| ≤ ε ∧ |c.w₃ (γ t)| ≤ ε
-
-/-- Coverage in the whole layer 0 < z ≤ d. For the two longitudinal
-flows we only ask for segments, up to any prescribed logarithmic time
-or to the cut if met first by rL. No escape speed is assumed. -/
-structure Longitudinal (A : Marking M) (S : Set M) (d : ℝ) : Prop where
-  cylinder : ∀ p ∈ S, A.z p = d → ∀ b : ℝ, 0 < b →
-    ∃ γ : ℝ → M, γ 0 = p ∧ ∀ t ∈ Icc 0 b,
-      γ t ∈ S ∧ A.z (γ t) = d ∧ Moves γ t (A.cyl (γ t))
-  incoming : ∀ p ∈ S, ∀ b : ℝ, 0 < b →
-    ∃ (s : ℝ) (γ : ℝ → M), 0 ≤ s ∧ γ 0 = p ∧
-      (∀ t ∈ Icc 0 s, γ t ∈ S ∧ Moves γ t (A.inc (γ t))) ∧
-      (A.z (γ s) = d ∨ b ≤ s)
-
-/-- A collar of positive width d⁴. Only at the cut z = d do we assume
-bounds on the two optical matrices, κ or F. -/
+/-- A collar of positive width d⁴. No size bound on the null second
+fundamental forms, κ or F itself is imposed away from the cut.
+Weighted angular tests and local angular boxes are required throughout. -/
 structure Layer (g : LorentzianMetric I₄ M) (D : Conn) (T : Fld)
     (A : Marking M) (S : Set M) (d ε : ℝ) : Prop where
   width : 0 < d
   small : d ≤ ε
   size : 10^8 * ε ≤ 1
   scales : ∀ p ∈ S, 0 < A.r p ∧ 0 < A.z p ∧ A.z p ≤ d
-  rays : ∀ p ∈ S, ∃ (γ : ℝ → M) (c : Spin (M → ℝ)), Generator A S d γ ∧
-    ParallelRay g D T A ε γ c ∧ p ∈ γ '' Ico 0 1
-  cut : ∀ p ∈ S, A.z p = d → CutData A d ε p
+  rays : ∀ p ∈ S, ∃ γ : ℝ → M, Generator A S d γ ∧ p ∈ γ '' Ico 0 1
+  boxes : ∀ p ∈ S, ∃ P : Grid M, P.Box g D T A S ε (A.z p) (min (2*A.z p) d) p
+  cut : ∀ p ∈ S, A.z p = d → CutData A d ε p ∧
+    ∃ B : Frame g D A.r p, Calibrated g D T A ε p B ∧ B.val.torsionSq ≤ ε^2
   flow : Longitudinal A S d
   z_diff : ∀ p ∈ S, MDifferentiableAt I₄ 𝓘(ℝ,ℝ) A.z p
   fourth : ∀ p ∈ S, ∀ᶠ y in 𝓝 p, A.r y * A.z y ^ 4 = -A.w y

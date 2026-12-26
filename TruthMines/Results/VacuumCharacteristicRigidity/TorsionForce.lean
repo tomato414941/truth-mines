@@ -1,107 +1,137 @@
 module
-public import TruthMines.Results.VacuumCharacteristicRigidity.FrameAlgebra
+public import TruthMines.Results.VacuumCharacteristicRigidity.GridBend
+public import TruthMines.Results.VacuumCharacteristicRigidity.VacuumEvolution
+public import TruthMines.Results.VacuumCharacteristicRigidity.StripBalance
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FieldSimp
 
-/-! # Canceling angular derivatives in the torsion equation -/
+/-! # A divergence form of the mixed Ricci equation in a transported angular chart -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
-open Set Filter
-open scoped Topology
+open Set Bundle Filter
+open scoped Manifold ContDiff Topology
+open TruthMines.Core.Geometry.Lorentzian
+open TruthMines.Core.Geometry.Lorentzian.CurvatureOperator
+open TruthMines.Results.VacuumSimilarityRigidity
 namespace TruthMines.Results.VacuumCharacteristicRigidity
+local notation "I₄" => 𝓘(ℝ, V)
+variable {M : Type*} [TopologicalSpace M] [ChartedSpace V M] [IsManifold I₄ ∞ M]
+local notation "Fld" => PseudoRiemannianMetric.TangentField I₄ M
+local notation "Conn" => CovariantDerivative I₄ V (TangentSpace I₄ : M → Type _)
+variable {g : LorentzianMetric I₄ M} {D : CovariantDerivative I₄ V (TangentSpace I₄ : M → Type _)}
+  {T : PseudoRiemannianMetric.TangentField I₄ M} {A : Marking M}
+  {S : Set M} {d ε : ℝ} {p : M}
 
-namespace Spin
-variable (s : Spin ℝ) (d : Fin 4 → Spin ℝ)
 
-/-- Work in an outgoing parallel screen. Subtracting the angular
-rotation absorbs the derivatives of the exterior shear in the mixed
-vacuum equations. -/
-def force₁ : ℝ :=
-  -(3*s.a/2+s.x)*s.p - s.y*s.q + (s.a/2-s.x)*s.w₃ + s.y*s.w₂
+namespace Grid
+variable {P : Grid M} {z Z t s n : ℝ}
 
-def force₂ : ℝ :=
-  -(3*s.a/2-s.x)*s.q - s.y*s.p - (s.a/2+s.x)*s.w₂ - s.y*s.w₃
+/-- Torsion with its angular connection correction, pulled back to n=0. -/
+def corrected (P : Grid M) (t s : ℝ) : ℝ :=
+  P.b t s 0 * ((P.val t s 0).q + (P.val t s 0).w₂)
 
-private theorem first :
-    s.contraction d 0 2 =
-      (d 0).p - (d 0).w₃ - s.force₁ - s.q*s.w₀ - s.w₀*s.w₂ + (d 3).w₀ := by
-  simp [contraction, component, Γ, Fin.sum_univ_four, force₁]
-  ring
+private theorem mixed (v : Spin ℝ) (j : Fin 4 → Spin ℝ)
+    (h : v.contraction j 0 3 = 0) (hr : v.w₀ = v.y) :
+    (j 0).q + (j 0).w₂ + (v.a/2+v.x)*(v.q+v.w₂) =
+    (j 2).w₀ - 2*(v.a/2-v.x)*v.q - 2*v.y*v.p := by
+  simp [Spin.contraction,Spin.component,Spin.Γ,Fin.sum_univ_four,hr] at h
+  linarith only [h]
 
-private theorem second :
-    s.contraction d 0 3 =
-      (d 0).q + (d 0).w₂ - s.force₂ + s.p*s.w₀ - s.w₀*s.w₃ - (d 2).w₀ := by
-  simp [contraction, component, Γ, Fin.sum_univ_four, force₂]
-  ring
+namespace Strip
+variable (H : Strip P g D T A S d ε z Z p)
 
-theorem torsion (h : ∀ i j, s.contraction d i j = 0)
-    (h0 : s.w₀ = 0) (h2 : (d 2).w₀ = 0) (h3 : (d 3).w₀ = 0) :
-    (d 0).p - (d 0).w₃ = s.force₁ ∧ (d 0).q + (d 0).w₂ = s.force₂ := by
-  have a := s.first d
-  have b := s.second d
-  rw [h,h0,h3] at a
-  rw [h,h0,h2] at b
-  constructor <;> linarith
+private theorem small_pair (v : Spin ℝ) (h : v.torsionSq ≤ ε/z) (he : 1 ≤ ε/z) :
+    |v.p| ≤ ε/z ∧ |v.q| ≤ ε/z := by
+  unfold Spin.torsionSq at h
+  constructor <;> apply le_of_sq_le_sq _ (zero_le_one.trans he) <;> rw [sq_abs] <;>
+    nlinarith only [h,he,sq_nonneg v.p,sq_nonneg v.q]
 
-private theorem force_product {z d ε u v : ℝ} (hd : 0 < d) (hz : 0 < z)
-    (hd' : d ≤ ε) (hz' : z ≤ ε)
-    (hu : |z*u| ≤ 256*ε) (hv : |z*v| ≤ ε) :
-    |4*d*z^3*u*v| ≤ 1024*ε^4 := by
-  have he := hd.trans_le hd'
-  rw [show 4*d*z^3*u*v = 4*d*z*((z*u)*(z*v)) by ring,abs_mul,abs_of_pos (by positivity),
-    abs_mul]
-  have h1 := mul_le_mul hu hv (abs_nonneg _) (by positivity)
-  have h2 := mul_le_mul hd' hz' hz.le he.le
-  linarith only [mul_le_mul h2 h1 (mul_nonneg (abs_nonneg _) (abs_nonneg _))
-    (by positivity)]
+include H
 
-theorem force_bounds {z b ε : ℝ} (hb : 0 < b) (hz : 0 < z)
-    (hb' : b ≤ ε) (hz' : z ≤ ε) (he : ε ≤ 1)
-    (ht : z*s.torsionSq ≤ ε) (ho : z^2*s.square ≤ 32768*ε^2)
-    (h₂ : |s.w₂| ≤ ε) (h₃ : |s.w₃| ≤ ε) :
-    |4*b*z^3*s.force₁| ≤ 6144*ε^4 ∧ |4*b*z^3*s.force₂| ≤ 6144*ε^4 := by
-  have ep := hb.trans_le hb'
-  have small {u : ℝ} (h : u^2 ≤ s.torsionSq) : |z*u| ≤ ε := by
-    have h1 := (mul_le_mul_of_nonneg_left h hz.le).trans ht
-    apply le_of_sq_le_sq _ ep.le
-    rw [sq_abs]
-    linarith only [mul_le_mul_of_nonneg_left h1 hz.le,mul_le_mul_of_nonneg_left hz' ep.le]
-  have zw {w : ℝ} (h : |w| ≤ ε) : |z*w| ≤ ε := by
-    rw [abs_mul,abs_of_pos hz]
-    exact (mul_le_of_le_one_left (abs_nonneg _) (hz'.trans he)).trans h
-  have ext {u : ℝ} (h : u^2 ≤ 2*s.square) : |z*u| ≤ 256*ε := by
-    apply le_of_sq_le_sq _ (by positivity)
-    rw [sq_abs]
-    linarith only [mul_le_mul_of_nonneg_left h (sq_nonneg z),ho]
-  have hX := ext (u := s.x) (by
-    unfold square; nlinarith [sq_nonneg s.a,sq_nonneg s.y])
-  have hY := ext (u := s.y) (by
-    unfold square; nlinarith [sq_nonneg s.a,sq_nonneg s.x])
-  have hA := ext (u := s.a) (by unfold square; nlinarith [sq_nonneg s.x,sq_nonneg s.y])
-  have hp := small (u := s.p) (by unfold torsionSq; nlinarith)
-  have hq := small (u := s.q) (by unfold torsionSq; nlinarith)
-  have h {u v : ℝ} (hu : |z*u| ≤ 256*ε) (hv : |z*v| ≤ ε) :=
-    force_product hb hz hb' hz' hu hv
-  have e₁ := abs_le.mp (h hA hp)
-  have e₂ := abs_le.mp (h hX hp)
-  have e₃ := abs_le.mp (h hY hq)
-  have e₄ := abs_le.mp (h hA (zw h₃))
-  have e₅ := abs_le.mp (h hX (zw h₃))
-  have e₆ := abs_le.mp (h hY (zw h₂))
-  have f₁ := abs_le.mp (h hA hq)
-  have f₂ := abs_le.mp (h hX hq)
-  have f₃ := abs_le.mp (h hY hp)
-  have f₄ := abs_le.mp (h hA (zw h₂))
-  have f₅ := abs_le.mp (h hX (zw h₂))
-  have f₆ := abs_le.mp (h hY (zw h₃))
-  unfold force₁ force₂
-  constructor
-  · rw [abs_le]; constructor <;> linarith only [e₁,e₂,e₃,e₄,e₅,e₆]
-  · rw [abs_le]; constructor <;> linarith only [f₁,f₂,f₃,f₄,f₅,f₆]
+theorem torsion_variation (ht : t ∈ Icc 0 (Z^4-z^4)) (hs : s ∈ Icc 0 (z^2)) :
+    |(P.val t s 0).q - (P.val t 0 0).q| ≤ 4*ε*z := by
+  have h : |(P.val t s 0).q - (P.val t 0 0).q| ≤ 4*(ε/z)*(s-0) := by
+    refine two_sided (f := fun x => (P.val t x 0).q) hs.1 ?_
+    intro x hx
+    have hs' : x ∈ Icc 0 (z^2) := ⟨hx.1,hx.2.trans hs.2⟩
+    have hn : (0:ℝ) ∈ Icc 0 (z^2) := left_mem_Icc.mpr (sq_nonneg z)
+    obtain ⟨hp,_,hb,_,_,B,R⟩ := H.box.grid _ ht _ (short hs') _ hn
+    have hv : B.val = P.val t x 0 := by rw [Frame.val,R.coeff];rfl
+    have hh := R.cal.screen.2.2.2.1
+    have h₂ : |B.val.w₂|^2 ≤ ε/z := by
+      rw [sq_abs,hv,le_div_iff₀ H.pos,mul_comm]
+      exact (H.box.bend t ht x hs').rotation
+    have he : B.val.torsionSq ≤ ε/z := by rw [hv];exact (H.optical ht (short hs') hn).2.2.2
+    have h₁ : |B.val.t₁₂ B.jet| ≤ ε/z :=
+      (le_div_iff₀ H.pos).mpr (by
+        rw [mul_comm]
+        exact (mul_le_mul_of_nonneg_right (H.depth ht (short hs') hn) (abs_nonneg _)).trans hh)
+    have bound : |(B.jet 2).q| ≤ 2*(ε/z) := by
+      rw [sq_abs] at h₂
+      unfold Spin.t₁₂ at h₁
+      unfold Spin.torsionSq at he
+      rw [abs_le]
+      constructor <;> linarith only [abs_le.mp h₁,h₂,he,sq_nonneg B.val.q,
+        sq_nonneg (B.val.w₂+B.val.p),sq_nonneg (B.val.w₂-B.val.p)]
+    obtain ⟨_,_,_,_,_,_,_,_,hq,_⟩ := B.regular
+    have rate : Rate (P.b t x 0 • B.E 2 (P.point t x 0)) P.spin.q
+        (P.b t x 0 * (B.jet 2).q) := by
+      rw [← R.coeff]
+      exact ⟨hq,by rw [map_smul];rfl⟩
+    refine ⟨_,R.first.along rate,?_⟩
+    rw [abs_mul,abs_of_nonneg (by linarith [hb.1] : 0 ≤ P.b t x 0)]
+    linarith only [mul_le_mul hb.2 bound (abs_nonneg _) zero_le_two]
+  have hz := H.pos
+  rw [sub_zero] at h
+  exact h.trans ((mul_le_mul_of_nonneg_left hs.2 (by linarith only [H.one])).trans
+    (le_of_eq (by field_simp)))
 
-end Spin
+variable (hD : ∀ W : Set M, IsOpen W → ContMDiffCovariantDerivativeOn V ∞ D.toFun W)
+  (htor : D.torsion = 0) (hr : ∀ p, ricciTensor D hD htor p = 0)
+include hD htor hr
+
+theorem balance (ht : t ∈ Icc 0 (Z^4-z^4)) (hs : s ∈ Icc 0 (z^2)) :
+    DifferentiableAt ℝ (P.turn t) s ∧ |P.turn t s| ≤ 256*(ε/z) ∧
+      ∃ u, HasDerivAt (fun v => P.corrected v s) u t ∧
+        u ≤ deriv (P.turn t) s + 2048*(ε/z)^2 := by
+  have hn : (0:ℝ) ∈ Icc 0 (z^2) := left_mem_Icc.mpr (sq_nonneg z)
+  obtain ⟨_,_,hb,_,_,B,R⟩ := H.box.grid _ ht _ (short hs) _ hn
+  obtain ⟨_,h₁,h₂,h₃⟩ := H.optical ht (short hs) hn
+  have hv : B.val = P.val t s 0 := by rw [Frame.val,R.coeff];rfl
+  obtain ⟨_,_,_,_,_,_,_,_,hq,_,_,h₀,_,hω,_⟩ := B.regular
+  have rate : Rate (P.b t s 0 • B.E 2 (P.point t s 0)) P.spin.w₀
+      (P.b t s 0 * (B.jet 2).w₀) := by
+    rw [← R.coeff]
+    exact ⟨h₀,by rw [map_smul];rfl⟩
+  have turn : HasDerivAt (P.turn t) (P.b t s 0 * (B.jet 2).w₀) s := R.first.along rate
+  have rate' : Rate (A.out (P.point t s 0)) (fun x => P.spin.q x + P.spin.w₂ x)
+      ((B.jet 0).q + (B.jet 0).w₂) := by
+    rw [← R.coeff,← R.cal.out.self_of_nhds]
+    exact (Rate.self _ hq).add (Rate.self _ hω)
+  have rt : HasDerivAt (fun v => (P.val v s 0).q + (P.val v s 0).w₂)
+      ((B.jet 0).q + (B.jet 0).w₂) t := R.time.along rate'
+  have hi := mixed B.val B.jet (B.contraction_zero hD htor (hr _) 0 3)
+    (by rw [hv];exact R.rotation)
+  rw [hv] at hi
+  obtain ⟨hp,hq'⟩ := small_pair _ h₃ H.one
+  refine ⟨turn.differentiableAt,show |(P.val t s 0).w₀| ≤ _ by rwa [R.rotation],
+    _,R.rate_b.fun_mul rt,?_⟩
+  rw [turn.deriv]
+  have prod {u v : ℝ} (hu : |u| ≤ 256*(ε/z)) (hv : |v| ≤ ε/z) :
+      |P.b t s 0 * u * v| ≤ 512*(ε/z)^2 := by
+    have h : 0 ≤ ε/z := zero_le_one.trans H.one
+    rw [abs_mul,abs_mul,abs_of_nonneg (by linarith [hb.1] : 0 ≤ P.b t s 0)]
+    linarith only [mul_le_mul (mul_le_mul hb.2 hu (abs_nonneg _) zero_le_two)
+      hv (abs_nonneg _) (by positivity)]
+  linarith only [congrArg (fun x => P.b t s 0 * x) hi,
+    abs_le.mp (prod h₁ hq'),abs_le.mp (prod h₂ hp)]
+
+end Strip
+
+end Grid
 
 end TruthMines.Results.VacuumCharacteristicRigidity

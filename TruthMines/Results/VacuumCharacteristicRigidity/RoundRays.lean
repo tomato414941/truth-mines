@@ -1,6 +1,6 @@
 module
 public import TruthMines.Results.VacuumCharacteristicRigidity.RoundFlows
-public import TruthMines.Results.VacuumCharacteristicRigidity.RoundAngular
+public import TruthMines.Results.VacuumCharacteristicRigidity.RoundBox
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -108,30 +108,20 @@ theorem generator (hx : x ∈ tube) : Generator A tube width (ray x) := by
     rfl
   · exact tendsto_const_nhds
 
-theorem rays (hx : x ∈ tube) :
-    ∃ (γ : ℝ → V) (c : Spin (V → ℝ)), Generator A tube width γ ∧
-      ParallelRay flat ∂₀ observer A small γ c ∧ x ∈ γ '' Ico 0 1 := by
-  obtain ⟨a,he⟩ := pole_at _ (time_zero x) (unit_out hx.1)
-  refine ⟨ray x,a.spin,generator hx,⟨?_,?_,?_⟩,passes hx⟩
-  · simp [Pole.spin]
-    positivity
-  · intro _ _
-    simp [Pole.spin]
-    positivity
-  intro t ht
-  have h := (values hx ht).mem
-  have d := (values hx ht).direction.trans he.symm
-  have k := a.centre h.1 d
-  refine ⟨a.basis k,a.calibrated k d sp (bound h),rfl,Eventually.of_forall (fun _ => rfl),?_⟩
-  simp [Pole.spin,a.vanishes d _ a.ni,a.vanishes d _ a.nj,sp.le]
-
 theorem layer : Layer flat ∂₀ observer A tube width small where
   width := wp
   small := by norm_num [width,small]
   size := by norm_num [small]
   scales := fun _ h => ⟨rpos h.1,zpos h.1,zbound h⟩
-  rays := fun _ => rays
-  cut := fun _ h _ => cut_data h
+  rays := fun _ h => ⟨_,generator h,passes h⟩
+  boxes := fun _ => boxes
+  cut := by
+    intro x h _
+    obtain ⟨a,e⟩ := pole_at _ (time_zero x) (unit_out h.1)
+    have k := a.centre h.1 e.symm
+    refine ⟨cut_data h,a.basis k,a.calibrated k sp (bound h),?_⟩
+    simp [Pole.basis,Frame.val,Spin.map,Pole.spin,Spin.torsionSq]
+    positivity
   flow := ⟨fun _ h e b _ => cyl_flow h e b,fun _ h b _ => inc_flow h b⟩
   z_diff := fun _ h => z_diff h.1
   fourth := by

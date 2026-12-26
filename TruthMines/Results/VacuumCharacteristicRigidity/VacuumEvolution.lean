@@ -56,7 +56,7 @@ end NullPair
 
 /-- The optical and lapse estimates use only pointwise frames with
 the weighted angular tests. Neither a bound on the angular gradient of F,
-nor a choice of parallel frame, nor a torsion bound at the cut enters. -/
+nor any local box, nor a torsion bound at the cut enters. -/
 structure ScreenLayer (g : LorentzianMetric I₄ M) (D : Conn) (T : Fld)
     (A : Marking M) (S : Set M) (d ε : ℝ) : Prop where
   width : 0 < d
@@ -70,14 +70,17 @@ structure ScreenLayer (g : LorentzianMetric I₄ M) (D : Conn) (T : Fld)
   frame : ∀ p ∈ S, ∃ B : Frame g D A.r p, Calibrated g D T A ε p B
 
 theorem Layer.screenLayer (H : Layer g D T A S d ε) : ScreenLayer g D T A S d ε := by
-  refine ⟨H.width,H.small,H.size,H.scales,H.cut,⟨H.flow,?_⟩,H.z_diff,H.fourth,?_⟩
-  · intro p hp
-    obtain ⟨γ,_,G,_,he⟩ := H.rays _ hp
-    exact ⟨γ,G,he⟩
-  · intro p hp
-    obtain ⟨γ,c,_,G,t,ht,rfl⟩ := H.rays _ hp
-    obtain ⟨B,h,_⟩ := G.frame t ht
-    exact ⟨B,h⟩
+  refine ⟨H.width,H.small,H.size,H.scales,fun p hp he => (H.cut p hp he).1,
+    ⟨H.flow,H.rays⟩,H.z_diff,H.fourth,?_⟩
+  intro p hp
+  obtain ⟨P,B⟩ := H.boxes p hp
+  obtain ⟨_,hz,hd⟩ := H.scales p hp
+  have hh : A.z p ≤ min (2*A.z p) d := le_min (by linarith) hd
+  have key := B.grid _ (right_mem_Icc.mpr (sub_nonneg.mpr (pow_le_pow_left₀ hz.le hh 4)))
+    0 ⟨le_rfl,by positivity⟩ 0 ⟨le_rfl,by positivity⟩
+  obtain ⟨F,hF⟩ := key.2.2.2.2.2
+  rw [← B.corner]
+  exact ⟨F,hF.cal⟩
 
 namespace ScreenLayer
 

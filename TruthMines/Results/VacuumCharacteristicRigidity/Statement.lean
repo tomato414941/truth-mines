@@ -114,9 +114,8 @@ structure Samples {g : LorentzianMetric I₄ M} {D : Conn} (r : Collapse g D) wh
 eventually avoided. Its radius is chosen before the solution, the
 width of the characteristic layer and the chart eccentricity.
 In particular any nondegenerate C² metric reached as a C¹ limit on a
-patch is flat. The solution of the Einstein vacuum equations may
-have arbitrary transverse shear at the incoming face as far as
-the hypotheses on null derivatives are concerned. -/
+patch is flat. No prior bound on the transverse shear is assumed
+between the cut and the face. The proof derives a weighted bound. -/
 def Claim.noInteriorProfile.{u} : Prop :=
   ∃ δ : Symbols → ℝ, (∀ B, 0 < δ B) ∧
   ∀ {X : Type u} [TopologicalSpace X] [T2Space X] [ChartedSpace V X] [IsManifold I₄ ∞ X]
