@@ -43,4 +43,3 @@ normal-frame and curvature regularity callers are direct specializations.
 
 This module does not assert the Einstein equations are solvable, nor does it
 assert matter conservation independently of the matter field equations.
-

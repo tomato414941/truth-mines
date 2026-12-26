@@ -88,15 +88,29 @@ private theorem cyclic_commutator {U : Set M} (o : IsOpen U) {p : M} (hp : p ∈
       (hV : CMDiff[U] ∞ (T% V)) :=
     riemann_commutator D hs ht o hp S (br T V) W hS
       (mlieBracket_contMDiffOn o T V hT hV) hW
-  have hj := bracket_cyclic_smooth (I := I) X Y Z
-    ((hX p hp).contMDiffAt (o.mem_nhds hp))
-    ((hY p hp).contMDiffAt (o.mem_nhds hp))
-    ((hZ p hp).contMDiffAt (o.mem_nhds hp))
   have hz : A (br X (br Y Z)) W p + A (br Y (br Z X)) W p +
       A (br Z (br X Y)) W p = 0 := by
+    -- Apply Mathlib's actual Lie-bracket Jacobi identity directly under the
+    -- connection's linear action on its direction. No separate cyclic
+    -- wrapper (and no modification of the first Bianchi module) is needed.
+    letI : IsManifold I ((⊤ : ℕ∞) + 1) M := by simpa using (inferInstance : IsManifold I ∞ M)
+    letI : IsManifold I (minSmoothness ℝ 3) M := by
+      simpa only [minSmoothness_of_isRCLikeNormedField] using (inferInstance : IsManifold I 3 M)
+    have dx := (hX p hp).contMDiffAt (o.mem_nhds hp)
+    have dy := (hY p hp).contMDiffAt (o.mem_nhds hp)
+    have dz := (hZ p hp).contMDiffAt (o.mem_nhds hp)
+    have jac := VectorField.leibniz_identity_mlieBracket_apply (I := I)
+      (dx.of_le (by simp)) (dy.of_le (by simp)) (dz.of_le (by simp))
+    have hbrXZ : MDiffAt (T% (br X Z)) p :=
+      (dx.mlieBracket_vectorField (m := 1) dz (by simp)).mdifferentiableAt one_ne_zero
+    have swapXZ : br Z X = -br X Z := funext fun q => VectorField.mlieBracket_swap_apply
+    have negate : br Y (-br X Z) p = -br Y (br X Z) p := by
+      simpa only [neg_one_smul] using VectorField.mlieBracket_const_smul_right (V := Y) (c := (-1:ℝ)) hbrXZ
     change D W p (br X (br Y Z) p) + D W p (br Y (br Z X) p) +
       D W p (br Z (br X Y) p) = 0
-    rw [←map_add,←map_add,hj,map_zero]
+    rw [jac,swapXZ,negate,VectorField.mlieBracket_swap_apply (V := Z) (W := br X Y)]
+    simp only [map_add,map_neg]
+    abel
   calc
     _ = -(R X (br Y Z) W p + R Y (br Z X) W p + R Z (br X Y) W p) -
         (A (br X (br Y Z)) W p + A (br Y (br Z X)) W p + A (br Z (br X Y)) W p) := by
