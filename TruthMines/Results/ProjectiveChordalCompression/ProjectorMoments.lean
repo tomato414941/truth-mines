@@ -9,7 +9,7 @@ import Mathlib.Tactic
 
 namespace TruthMines.Results.ProjectiveChordalCompression
 
-open scoped RealInnerProductSpace
+open scoped InnerProductSpace
 
 abbrev UnitVector (k : ℕ) := Metric.sphere (0 : Coord k) 1
 
@@ -19,7 +19,7 @@ theorem unitVector_norm {k : ℕ} (u : UnitVector k) : ‖(u : Coord k)‖ = 1 :
 theorem projector_inner {k : ℕ} (u v : UnitVector k) :
     ⟪projector u, projector v⟫_ℝ = ⟪(u : Coord k), (v : Coord k)⟫_ℝ ^ 2 := by
   classical
-  simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, projector, PiLp.toLp_apply,
+  simp only [PiLp.inner_apply, RCLike.inner_apply, conj_trivial, projector,
     Fintype.sum_prod_type, pow_two, Fintype.sum_mul_sum]
   apply Finset.sum_congr rfl
   intro i _

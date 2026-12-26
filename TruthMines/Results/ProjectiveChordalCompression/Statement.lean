@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Sharp one-coordinate dimensional reduction for the real projective chordal metric
+# Sharp first and second dimension losses for the real projective chordal metric
 
 The domain is the actual Frobenius-metric space of real rank-one orthogonal
 projectors. The conclusion quantifies over all maps, not only matrix projections.

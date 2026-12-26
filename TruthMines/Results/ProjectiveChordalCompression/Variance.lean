@@ -10,7 +10,7 @@ import Mathlib.Tactic
 namespace TruthMines.Results.ProjectiveChordalCompression
 namespace Moments
 
-open scoped BigOperators RealInnerProductSpace
+open scoped BigOperators InnerProductSpace
 
 variable {ι κ : Type*} [Fintype ι] [Fintype κ]
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -53,6 +53,7 @@ theorem cross_mean_equal (w : ι → ℝ) (hw : ∑ i, w i = 1) (x : ι → H)
   rw [cross_eq w hw x v hv y, cross_eq w hw x w hw x, cross_eq v hv y v hv y, h]
   ring
 
+omit [InnerProductSpace ℝ H] in
 theorem cross_le (w : ι → ℝ) (hw : ∀ i, 0 ≤ w i) (v : κ → ℝ) (hv : ∀ j, 0 ≤ v j)
     {G : Type*} [NormedAddCommGroup G] [InnerProductSpace ℝ G]
     (x : ι → H) (y : κ → H) (x' : ι → G) (y' : κ → G)

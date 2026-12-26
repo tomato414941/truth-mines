@@ -79,6 +79,12 @@ noncomputable def flag : (r : ℕ) → {m : ℕ} → Form (Label m)
     classical
     exact if positive s then faces (flag r) s else 0
 
+open Classical in
+theorem flag_succ (n : ℕ) {m : ℕ} (s : List (Label m)) :
+    flag (n+1) s = (if positive s then faces (flag n) s else 0) := by
+  classical
+  rfl
+
 /-- The sum of the two opposite half-cochains is the coboundary of the
 preceding one; its coboundary consequently vanishes on compatible simplices. -/
 theorem flag_identity (n : ℕ) {m : ℕ} :
@@ -97,8 +103,8 @@ theorem flag_identity (n : ℕ) {m : ℕ} :
         cases l <;> simp [flag]
       have hp := positive_flip_iff hs (by simp)
       by_cases h : positive (a :: t)
-      · simp [flag, h, hp, inv]
-      · simp [flag, h, hp, inv]
+      · rw [flag_succ, flag_succ, ite_eq_left h, ite_eq_right (fun hh => (hp.mp hh) h), add_zero]
+      · rw [flag_succ, flag_succ, ite_eq_right h, ite_eq_left (hp.mpr h), zero_add, inv]
   | succ n ih =>
     intro s hs
     by_cases hn : s = []
@@ -116,6 +122,8 @@ theorem flag_identity (n : ℕ) {m : ℕ} :
               faces (flag (n+1)) (s.map flip) := by rw [ZModModule.add_self, zero_add]
         _ = _ := by rw [add_assoc, eq, add_zero]
     have hp := positive_flip_iff hs hn
-    by_cases h : positive s <;> simp [flag, h, hp, inv]
+    by_cases h : positive s
+    · rw [flag_succ (n+1), flag_succ (n+1), ite_eq_left h, ite_eq_right (fun hh => (hp.mp hh) h), add_zero]
+    · rw [flag_succ (n+1), flag_succ (n+1), ite_eq_right h, ite_eq_left (hp.mpr h), zero_add, inv]
 
 end TruthMines.Results.ProjectiveChordalCompression.Antipodal

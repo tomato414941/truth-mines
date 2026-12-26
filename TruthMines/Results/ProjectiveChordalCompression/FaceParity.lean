@@ -53,7 +53,6 @@ theorem faces_map {α β : Type*} (f : Form β) (g : α → β) (s : List α) :
   | cons a t ih =>
     simp only [List.map_cons, faces_cons]
     rw [ih (fun u => f (g a :: u))]
-    rfl
 
 /-- The value depends on the geometric (rather than ordered) simplex. -/
 def SymmetricForm {α : Type*} (f : Form α) : Prop :=
