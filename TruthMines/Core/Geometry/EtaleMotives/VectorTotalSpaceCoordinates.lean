@@ -10,6 +10,7 @@ of the frame, to a morphism from the given sheaf to the direct image of the
 structure sheaf of its total space. -/
 
 open CategoryTheory Opposite AlgebraicGeometry
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule chartGraded chart_generator res)
 namespace TruthMines.Core.Geometry.EtaleMotives
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false

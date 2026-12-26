@@ -11,6 +11,7 @@ of the linear form on sections. -/
 
 open TruthMines.Core.AlgebraicGeometry.AffineOpenRestriction (affineRestriction)
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite SymmetricAlgebra
+open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (sectionRing sectionModule chartGraded chart_scalar chart_generator res)
 namespace TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace.Universal
 open Projectivization Projectivization.Relative Projectivization.ChangeBase
 @[expose] public noncomputable section
