@@ -186,7 +186,6 @@ theorem covectorStress_rate (A : CoefficientSmoothForm E M ℝ 1)
   have hn := oneFormNormSq_rate g D hc A p t
   have dY := oneForm_pair_mdifferentiable D A p Y hY
   have dZ := oneForm_pair_mdifferentiable D A p Z hZ
-  have dP : MDiffAt (fun q => oneFormNormSq g A q / 2 + U q) p := (hn.1.div mdifferentiableAt_const (by norm_num)).add hU
   have dG := NormalFrame.pairField_zero_firstJet g D hc Y Z hY hZ hY0 hZ0
   have drY := covariantOneForm_apply D A p Y hY t
   have drZ := covariantOneForm_apply D A p Z hZ t

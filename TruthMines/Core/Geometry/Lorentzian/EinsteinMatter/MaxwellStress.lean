@@ -357,9 +357,10 @@ theorem maxwellStress_divergence (G : LorentzianMetric I₀ M)
   let L := bilinearDivergence g D (maxwellStress g A) p (maxwellStress_differentiable g D hm A p)
   let J := maxwellCurrent g D A p
   let C : TangentSpace I₀ p →L[ℝ] ℝ :=
-    (LinearMap.mk ℝ (fun v => g.covectorPair p J (formTwo A p v))
-      (fun u v => by simp [covectorPair_add_right])
-      (fun a v => by simp [PseudoRiemannianMetric.covectorPair])).toContinuousLinearMap
+    ({ toFun := fun v => g.covectorPair p J (formTwo A p v)
+       map_add' := by intro u v; rw [map_add,covectorPair_add_right]
+       map_smul' := by intro a v; simp [PseudoRiemannianMetric.covectorPair] } :
+      TangentSpace I₀ p →ₗ[ℝ] ℝ).toContinuousLinearMap
   have hJ (i : ι) : J (b i) = PolarizedMaxwell.source ε H i := by
     unfold J maxwellCurrent PolarizedMaxwell.source
     rw [bilinearDivergence_signed D G p _ _ b ε hε hb]
