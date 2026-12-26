@@ -8,13 +8,12 @@ public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.Fintype.BigOperators
 
 /-!
-# Generic critical-group valuation-one ranks and nongeneric binary ranks
+# Full Sylow-two correspondence for arbitrary generic binary Cayley graphs
 
-The count of elementary divisors of valuation exactly one in a generic
-binary Cayley multigraph of rank d+1 has precisely the same possible
-values as the binary Laplacian rank of nongeneric Cayley multigraphs
-of rank d, with an explicit mod-four cokernel isomorphism and inverse
-construction for every nongeneric parity pattern.
+The doubled 2-primary critical groups of connected generic rank-(d+1)
+binary Cayley multigraphs are precisely the 2-primary critical groups of
+connected nongeneric rank-d binary Cayley multigraphs. The converse
+realizations can be chosen connected, primitive and loopless.
 -/
 
 @[expose] public section
@@ -45,9 +44,6 @@ def primitive {r : ℕ} (w : Vertex r → ℕ) : Prop :=
 abbrev MatrixCokernel {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing R]
     (L : Matrix ι ι R) := (ι → R) ⧸ L.mulVecLin.toAddMonoidHom.range
 
-def modularCokernelCard {r : ℕ} (n : ℕ) (w : Vertex r → ℕ) : ℕ :=
-  Nat.card (MatrixCokernel (laplacian (ZMod n) w))
-
 /-- Weighted directions projected under a split of the generator sum. -/
 def projectedWeights {d : ℕ} (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d)
     (w : Vertex (d+1) → ℕ) (y : Vertex d) : ℕ :=
@@ -61,69 +57,72 @@ def convolution {R : Type*} [CommRing R] {d : ℕ}
     (a b : Vertex d → R) (y : Vertex d) : R :=
   ∑ v, a v * b (y+v)
 
-/-- The binary residual obtained by the actual mod-four Schur elimination.
-The convolution square of the projected Laplacian coefficients is even
-when e sends the generator sum to (1,0). Its half modulo two is then
-well-defined. The cross-weight vector is its own inverse in the binary
-group algebra, because its augmentation is one. -/
-def residualParity {d : ℕ} (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d)
-    (w : Vertex (d+1) → ℕ) : Vertex d → ZMod 2 :=
-  let U := laplacianCoeff (ZMod 4) (projectedWeights e w)
-  let V : Vertex d → ZMod 2 := fun y => w (e.symm (1,y))
-  let H : Vertex d → ZMod 2 := fun y => ((convolution U U y).val / 2 : ℕ)
-  fun y => (U y).val + convolution V H y
+/-- Degree of an integral or modular divisor. -/
+def degree (R : Type*) [CommRing R] (d : ℕ) : (Vertex d → R) →+ R where
+  toFun x := ∑ v, x v
+  map_zero' := by simp
+  map_add' := fun x y => by simp [Finset.sum_add_distrib]
 
-/-- A connected representative of this binary residual. The added
-even multiplicities leave the mod-two Laplacian unchanged. -/
-def residualWeights {d : ℕ} (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d)
-    (w : Vertex (d+1) → ℕ) (y : Vertex d) : ℕ :=
-  if y=0 then 0 else (residualParity e w y).val + 2
+abbrev DegreeZero (R : Type*) [CommRing R] (d : ℕ) := (degree R d).ker
 
-/-- Multiplicity of the elementary divisor 2, rather than the number of
-all even elementary divisors. For an integral matrix with Smith
-valuation e, its contribution to this difference is
-2 min(1,e) - min(2,e), equal to one exactly at e=1.
-Any free factor contributes zero. -/
-def orderTwoMultiplicity {r : ℕ} (w : Vertex r → ℕ) : ℕ :=
-  2 * Nat.log 2 (modularCokernelCard 2 w) -
-    Nat.log 2 (modularCokernelCard 4 w)
+theorem laplacian_column_sum (R : Type*) [CommRing R] {d : ℕ}
+    (w : Vertex d → ℕ) (z : Vertex d) : ∑ y, laplacian R w y z = 0 := by
+  have hsum : ∑ y : Vertex d, (w (y+z) : R) = ∑ y : Vertex d, (w y : R) :=
+    Fintype.sum_equiv (Equiv.addRight z) _ _ (by intro y; rfl)
+  simp [laplacian,Finset.sum_sub_distrib,hsum]
 
-def genericCounts (d : ℕ) : Set ℕ :=
-  {k | ∃ w : Vertex (d+1) → ℕ, generic w ∧ orderTwoMultiplicity w = k}
+/-- The actual Laplacian maps divisors into the degree-zero subgroup. -/
+def lapIntoDegreeZero (R : Type*) [CommRing R] {d : ℕ} (w : Vertex d → ℕ) :
+    (Vertex d → R) →+ DegreeZero R d where
+  toFun x := ⟨laplacian R w *ᵥ x, by
+    change (∑ y : Vertex d, ∑ z : Vertex d, laplacian R w y z*x z)=0
+    rw [Finset.sum_comm]
+    simp [← Finset.sum_mul,laplacian_column_sum]⟩
+  map_zero' := by apply Subtype.ext; simp
+  map_add' := fun x y => by apply Subtype.ext; simp [Matrix.mulVec_add]
 
-def primitiveConnectedGenericCounts (d : ℕ) : Set ℕ :=
-  {k | ∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧ primitive w ∧
-    w 0 = 0 ∧ orderTwoMultiplicity w = k}
+/-- Degree-zero divisors modulo the image of the genuine Laplacian.
+Over the integers, this is the ordinary critical (sandpile) group. -/
+abbrev CriticalCokernel (R : Type*) [CommRing R] {d : ℕ} (w : Vertex d → ℕ) :=
+  DegreeZero R d ⧸ (lapIntoDegreeZero R w).range
 
-def nongenericRanks (d : ℕ) : Set ℕ :=
-  {k | ∃ w : Vertex d → ℕ, ¬ generic w ∧ connected w ∧ w 0 = 0 ∧
-    (laplacian (ZMod 2) w).rank = k}
+abbrev CriticalGroup {d : ℕ} (w : Vertex d → ℕ) := CriticalCokernel ℤ w
 
-/-- The two-way, all-rank structural correspondence. The cokernel
-reduction uses the explicit nongeneric residual of every mixed generic
-generating multiset, and every nongeneric parity pattern is realized in
-reverse by a loopless, connected, primitive generic graph. -/
-def Claim.generic_order_two_correspondence : Prop :=
-  ∀ d : ℕ, 0 < d →
-    (∀ w : Vertex (d+1) → ℕ, generic w →
-      (∃ e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d, e (generatorSum w) = (1,0)) ∧
-      ∀ e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d, e (generatorSum w) = (1,0) →
-        let q := residualWeights e w
-        ¬ generic q ∧ connected q ∧ q 0=0 ∧
-        Nonempty (MatrixCokernel (laplacian (ZMod 4) w) ≃+
-          MatrixCokernel ((2 : ZMod 4) • laplacian (ZMod 4) q)) ∧
-        modularCokernelCard 2 w = 2^(2^d) ∧
-        modularCokernelCard 4 w = 2^(2^(d+1)-(laplacian (ZMod 2) q).rank) ∧
-        orderTwoMultiplicity w = (laplacian (ZMod 2) q).rank) ∧
-    (∀ q : Vertex d → ℕ, ¬generic q →
-      ∃ w : Vertex (d+1) → ℕ, ∃ e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d,
-        generic w ∧ connected w ∧ primitive w ∧ w 0=0 ∧
-        e (generatorSum w) = (1,0) ∧
-        (∀ y : Vertex d, y ≠ 0 → residualParity e w y = (q y : ZMod 2)) ∧
-        Nonempty (MatrixCokernel (laplacian (ZMod 4) w) ≃+
-          MatrixCokernel ((2 : ZMod 4) • laplacian (ZMod 4) q)) ∧
-        orderTwoMultiplicity w = (laplacian (ZMod 2) q).rank) ∧
-    genericCounts d = nongenericRanks d ∧
-    primitiveConnectedGenericCounts d = nongenericRanks d
+/-- The entire 2-primary torsion subgroup, not a fixed-precision reduction. -/
+def TwoPrimary (A : Type*) [AddCommGroup A] : AddSubgroup A where
+  carrier := {x | ∃ n : ℕ, 2^n • x=0}
+  zero_mem' := ⟨0,by simp⟩
+  add_mem' := by
+    rintro x y ⟨n,hn⟩ ⟨m,hm⟩
+    refine ⟨n+m,?_⟩
+    rw [nsmul_add,pow_add]
+    have hx : (2^n * 2^m) • x=0 := by
+      rw [mul_nsmul,hn,nsmul_zero]
+    have hy : (2^n * 2^m) • y=0 := by
+      rw [Nat.mul_comm,mul_nsmul,hm,nsmul_zero]
+    rw [hx,hy,add_zero]
+  neg_mem' := by
+    rintro x ⟨n,hn⟩
+    refine ⟨n,?_⟩
+    have h := (nsmulAddMonoidHom (2^n) : A →+ A).map_neg x
+    change ((2^n : ℕ) • (-x) : A) = -((2^n : ℕ) • x) at h
+    rw [hn,neg_zero] at h
+    exact h
+
+/-- The image of doubling on the 2-primary subgroup. -/
+def TwicePrimary (A : Type*) [AddCommGroup A] : AddSubgroup (TwoPrimary A) :=
+  (nsmulAddMonoidHom 2 : TwoPrimary A →+ TwoPrimary A).range
+
+/-- The forward and reverse full 2-primary correspondences. The smaller
+graph is allowed to be a corrected quotient of the larger one; in the
+mixed-generator case it need not be the ordinary folded graph. -/
+def Claim.full_generic_primary_correspondence : Prop :=
+  ∀ d : ℕ,
+    (∀ w : Vertex (d+1) → ℕ, generic w → connected w →
+      ∃ q : Vertex d → ℕ, ¬generic q ∧ connected q ∧ q 0=0 ∧
+        Nonempty (TwicePrimary (CriticalGroup w) ≃+ TwoPrimary (CriticalGroup q))) ∧
+    (∀ q : Vertex d → ℕ, ¬generic q → connected q →
+      ∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧ primitive w ∧ w 0=0 ∧
+        Nonempty (TwicePrimary (CriticalGroup w) ≃+ TwoPrimary (CriticalGroup q)))
 
 end TruthMines.Results.GenericCayleyOrderTwo
