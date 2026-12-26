@@ -5,7 +5,7 @@ import Mathlib.Tactic
 
 /-! Polarization of a projector secant. One quadratic-form difference is
 controlled by the product of the norms of the sum and difference of the marked
-unit representatives. That product is exactly twice the squared chordal distance. -/
+unit representatives. The square of that product is twice the squared chordal distance. -/
 
 @[expose] public section
 namespace TruthMines.Results.ProjectiveChordalCompression
