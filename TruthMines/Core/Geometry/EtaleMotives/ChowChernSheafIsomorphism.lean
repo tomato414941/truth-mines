@@ -23,15 +23,10 @@ private abbrev swapIndex (A : Index E F e f) : Index F E f e := ⟨A.src,A.tgt.p
 
 private theorem section_inverse (q : E ≅ F) (U : X.Opens) :
     (linearGraded (sections q.hom U)).comp (linearGraded (sections q.inv U)) = GradedRingHom.id _ := by
-  apply DFunLike.ext; intro z
-  change linearGraded (sections q.hom U) (linearGraded (sections q.inv U) z) = z
-  induction z using SymmetricAlgebra.induction with
-  | algebraMap r => rw [linearGraded_scalar,linearGraded_scalar]
-  | ι v =>
-    rw [linearGraded_generator,linearGraded_generator]
-    exact congrArg (ι _ _) ((schemeModuleIsoEquiv q U).apply_symm_apply v)
-  | mul _ _ l r => simp [map_mul,l,r]
-  | add _ _ l r => simp [map_add,l,r]
+  rw [linearGraded_comp, ← linearGraded_id]
+  congr 1
+  ext v
+  exact (schemeModuleIsoEquiv q U).apply_symm_apply v
 
 variable (he : HasLocalFrames E e) (hf : HasLocalFrames F f)
 
