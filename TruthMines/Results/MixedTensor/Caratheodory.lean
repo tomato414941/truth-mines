@@ -103,38 +103,38 @@ lemma caratheodory_cone {ι : Type} [DecidableEq ι] (D : ℕ) :
   | succ n ih =>
     intro s hn
     intro w hw V
-    let s₊ := s.filter (fun j => 0 < w j)
-    have hs₊_sub : s₊ ⊆ s := Finset.filter_subset _ s
-    have hs₊_pos : ∀ j ∈ s₊, 0 < w j := fun j hj => (Finset.mem_filter.mp hj).2
-    have hsum_pos : ∀ d : Fin D, ∑ j ∈ s₊, w j * V j d = ∑ j ∈ s, w j * V j d := by
+    let sPos := s.filter (fun j => 0 < w j)
+    have hsPos_sub : sPos ⊆ s := Finset.filter_subset _ s
+    have hsPos_pos : ∀ j ∈ sPos, 0 < w j := fun j hj => (Finset.mem_filter.mp hj).2
+    have hsum_pos : ∀ d : Fin D, ∑ j ∈ sPos, w j * V j d = ∑ j ∈ s, w j * V j d := by
       intro d
-      refine Finset.sum_subset hs₊_sub (fun j hjs hjn => ?_)
+      refine Finset.sum_subset hsPos_sub (fun j hjs hjn => ?_)
       have hnp : ¬ 0 < w j := fun hp => hjn (Finset.mem_filter.mpr ⟨hjs, hp⟩)
       have hw0 : w j = 0 := le_antisymm (not_lt.mp hnp) (hw j hjs)
       rw [hw0, zero_mul]
-    by_cases hle : s₊.card ≤ D
-    · exact ⟨s₊, w, hs₊_sub, hle, hs₊_pos, hsum_pos⟩
-    · have hgt : D < s₊.card := not_le.mp hle
+    by_cases hle : sPos.card ≤ D
+    · exact ⟨sPos, w, hsPos_sub, hle, hsPos_pos, hsum_pos⟩
+    · have hgt : D < sPos.card := not_le.mp hle
       obtain ⟨g₀, hg₀_sum, j₀, hj₀, hj₀_ne⟩ :=
         finset_kernel_exists D hgt (fun d j => V j d)
       have hex_pos : ∃ (g : ι → ℝ),
-          (∀ d : Fin D, ∑ j ∈ s₊, g j * V j d = 0) ∧ ∃ j₁ ∈ s₊, 0 < g j₁ := by
+          (∀ d : Fin D, ∑ j ∈ sPos, g j * V j d = 0) ∧ ∃ j₁ ∈ sPos, 0 < g j₁ := by
         rcases lt_or_gt_of_ne hj₀_ne with hneg | hpos
         · refine ⟨fun j => -g₀ j, fun d => ?_, j₀, hj₀, by linarith⟩
-          have : (∑ j ∈ s₊, -g₀ j * V j d) = -(∑ j ∈ s₊, g₀ j * V j d) := by
+          have : (∑ j ∈ sPos, -g₀ j * V j d) = -(∑ j ∈ sPos, g₀ j * V j d) := by
             simp only [neg_mul, Finset.sum_neg_distrib]
           rw [this, hg₀_sum d, neg_zero]
         · exact ⟨g₀, hg₀_sum, j₀, hj₀, hpos⟩
       obtain ⟨g, hg_sum, j₁, hj₁, hj₁_pos⟩ := hex_pos
-      let P := s₊.filter (fun j => 0 < g j)
+      let P := sPos.filter (fun j => 0 < g j)
       have hPne : P.Nonempty := ⟨j₁, Finset.mem_filter.mpr ⟨hj₁, hj₁_pos⟩⟩
       obtain ⟨p, hpP, hp_min⟩ := Finset.exists_min_image P (fun j => w j / g j) hPne
-      have hps₊ : p ∈ s₊ := (Finset.mem_filter.mp hpP).1
+      have hpsPos : p ∈ sPos := (Finset.mem_filter.mp hpP).1
       have hgp_pos : 0 < g p := (Finset.mem_filter.mp hpP).2
       let lam : ℝ := w p / g p
-      have hlam_pos : 0 < lam := div_pos (hs₊_pos p hps₊) hgp_pos
+      have hlam_pos : 0 < lam := div_pos (hsPos_pos p hpsPos) hgp_pos
       let w₁ : ι → ℝ := fun j => w j - lam * g j
-      have hw₁_nn : ∀ j ∈ s₊, 0 ≤ w₁ j := by
+      have hw₁_nn : ∀ j ∈ sPos, 0 ≤ w₁ j := by
         intro j hj
         unfold w₁
         by_cases hgj : 0 < g j
@@ -144,32 +144,32 @@ lemma caratheodory_cone {ι : Type} [DecidableEq ι] (D : ℕ) :
           linarith
         · have hgj_le : g j ≤ 0 := not_lt.mp hgj
           have hmul_np : lam * g j ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hlam_pos.le hgj_le
-          linarith [hs₊_pos j hj]
+          linarith [hsPos_pos j hj]
       have hw₁_p : w₁ p = 0 := by
         unfold w₁ lam
         have := div_mul_cancel₀ (w p) hgp_pos.ne'
         linarith
-      let s₁ := s₊.erase p
-      have hs₁_sub : s₁ ⊆ s := (Finset.erase_subset p s₊).trans hs₊_sub
+      let s₁ := sPos.erase p
+      have hs₁_sub : s₁ ⊆ s := (Finset.erase_subset p sPos).trans hsPos_sub
       have hs₁_le : s₁.card ≤ n := by
-        have h1 : s₁.card < s₊.card := Finset.card_erase_lt_of_mem hps₊
-        have h2 : s₊.card ≤ s.card := Finset.card_le_card hs₊_sub
+        have h1 : s₁.card < sPos.card := Finset.card_erase_lt_of_mem hpsPos
+        have h2 : sPos.card ≤ s.card := Finset.card_le_card hsPos_sub
         exact Nat.le_of_lt_succ (lt_of_lt_of_le (lt_of_lt_of_le h1 h2) hn)
       have hs₁_sum : ∀ d : Fin D, ∑ j ∈ s₁, w₁ j * V j d = ∑ j ∈ s, w j * V j d := by
         intro d
-        have her : ∑ j ∈ s₊, w₁ j * V j d = w₁ p * V p d + ∑ j ∈ s₁, w₁ j * V j d := by
-          rw [← Finset.add_sum_erase s₊ (fun j => w₁ j * V j d) hps₊]
+        have her : ∑ j ∈ sPos, w₁ j * V j d = w₁ p * V p d + ∑ j ∈ s₁, w₁ j * V j d := by
+          rw [← Finset.add_sum_erase sPos (fun j => w₁ j * V j d) hpsPos]
         rw [hw₁_p, zero_mul, zero_add] at her
         rw [← her]
-        have hlin : (∑ j ∈ s₊, w₁ j * V j d) =
-            (∑ j ∈ s₊, w j * V j d) - lam * (∑ j ∈ s₊, g j * V j d) := by
+        have hlin : (∑ j ∈ sPos, w₁ j * V j d) =
+            (∑ j ∈ sPos, w j * V j d) - lam * (∑ j ∈ sPos, g j * V j d) := by
           unfold w₁
           simp only [sub_mul, Finset.sum_sub_distrib, Finset.mul_sum]
           congr 1
           exact Finset.sum_congr rfl (fun _ _ => by ring)
         rw [hlin, hg_sum d, mul_zero, sub_zero, hsum_pos d]
       obtain ⟨t, w', ht_sub, ht_card, hw'_pos, ht_sum⟩ :=
-        ih s₁ hs₁_le w₁ (fun j hj => hw₁_nn j (Finset.erase_subset p s₊ hj)) V
+        ih s₁ hs₁_le w₁ (fun j hj => hw₁_nn j (Finset.erase_subset p sPos hj)) V
       exact ⟨t, w', ht_sub.trans hs₁_sub, ht_card, hw'_pos, fun d => (ht_sum d).trans (hs₁_sum d)⟩
 
 end TruthMines.Results.MixedTensor
