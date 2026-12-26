@@ -1,22 +1,22 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.YangMills4DStationaryGap.SharpTwoPiSqFloor
+public import TruthMines.Results.YangMills4DStationaryGap.TwoPiSqFloor
 public import Mathlib.Topology.Sequences
 public import Mathlib.Topology.Bases
 public import Mathlib.Tactic.NoncommRing
 
 /-!
-# Unconditional Global Stationary Action Gap and Attainment of Minimal Non-Trivial Stationary Action on `ℤ⁴` (Clauses 5 and 6)
+# Unconditional Global Stationary Action Gap and Attainment of Minimal Non-Trivial Stationary Action on `ℤ⁴` (Clauses 4 and 5)
 
-Combines Clauses 1, 2, and 4 with the converse 6-plaquette `SU(2)` Euler–Lagrange characterization
+Combines Clauses 1, 2, and 3 with the converse 6-plaquette `SU(2)` Euler–Lagrange characterization
 (`isStationaryWilsonZ4_of_eulerLagrange`), `ℤ⁴` translation invariance, and sequential compactness
 of `LinkField (SUN 2)` (`SUN 2` compact second-countable from `TruthMines.Core`, `LinkZ4` countable)
 to remove all small-plaquette-defect hypotheses globally on `ℤ⁴`:
-- **Clause 5** (`global_stationary_action_gap_su2`):
+- **Clause 4** (`global_stationary_action_gap_su2`):
   Every non-pure-gauge stationary `SU(2)` link configuration `U` on `ℤ⁴` (with no plaquette-defect
   or chirality hypothesis) satisfies `1 / 180000 < wilsonDefectActionZ4 U`.
-- **Clause 6** (`exists_minimal_stationary_not_pureGauge_su2`):
+- **Clause 5** (`exists_minimal_stationary_not_pureGauge_su2`):
   There exists a non-pure-gauge stationary `SU(2)` link configuration `U_min` on `ℤ⁴` attaining the
   global infimum of `wilsonDefectActionZ4` over all non-pure-gauge stationary `SU(2)` configurations,
   with `1 / 180000 < wilsonDefectActionZ4 U_min ∧ wilsonDefectActionZ4 U_min ≤ 12`.
@@ -32,9 +32,9 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 open Set Filter Topology Matrix
 open scoped BigOperators Matrix
 
-/-! ### 1. Unconditional Global Stationary Action Gap on `ℤ⁴` (Clause 5) -/
+/-! ### 1. Unconditional Global Stationary Action Gap on `ℤ⁴` (Clause 4) -/
 
-/-- **Clause 5**: Unconditional global stationary action gap on `ℤ⁴` (removing all plaquette-defect
+/-- **Clause 4**: Unconditional global stationary action gap on `ℤ⁴` (removing all plaquette-defect
 and chirality hypotheses). -/
 theorem global_stationary_action_gap_su2 (U : LinkField (SUN 2))
     (hstat : IsStationaryWilsonZ4 U) (hnp : ¬ IsPureGaugeZ4 U) :
@@ -629,7 +629,7 @@ theorem isStationaryWilsonZ4_of_eulerLagrange {U : LinkField (SUN 2)}
   rcases e₀ with ⟨x₀, μ₀⟩
   rw [hP_eq, sum_plaqDefectDeriv_basisTangent_eq U x₀ μ₀ c, hel x₀ μ₀ c, mul_zero]
 
-/-! ### 3. `ℤ⁴` Lattice Translation Invariance and Sequential Compactness Attainment (Clause 6) -/
+/-! ### 3. `ℤ⁴` Lattice Translation Invariance and Sequential Compactness Attainment (Clause 5) -/
 
 /-- Full 4D lattice translation `(translateZ4 v U)(x, μ) := U(x + v, μ)` on `ℤ⁴`. -/
 def translateZ4 {G : Type*} (v : SiteZ4) (U : LinkField G) : LinkField G :=
@@ -760,7 +760,7 @@ theorem continuous_su2Im (c : Fin 3) : Continuous (su2Im c) := by
           continuous_const.mul (continuous_sun_entry k i))
   exact htr.neg.div_const 2
 
-/-- **Clause 6 (Unconditional Global Attainment of Minimal Non-Trivial Stationary Action on `ℤ⁴`)**:
+/-- **Clause 5 (Unconditional Global Attainment of Minimal Non-Trivial Stationary Action on `ℤ⁴`)**:
 There exists a non-pure-gauge stationary `SU(2)` link configuration `U_min` on `ℤ⁴` attaining the
 global infimum of `wilsonDefectActionZ4` over all non-pure-gauge stationary `SU(2)` configurations,
 with `1 / 180000 < wilsonDefectActionZ4 U_min ∧ wilsonDefectActionZ4 U_min ≤ 12`. -/
@@ -784,7 +784,7 @@ theorem exists_minimal_stationary_not_pureGauge_su2 :
     exact le_of_lt (global_stationary_action_gap_su2 U hstat hnp)
   let I : ℝ := sInf Adm
   have hI_le_12 : I ≤ 12 := csInf_le hAdm_bdd ⟨U₁₂, hstat₁₂, hnp₁₂, hS₁₂⟩
-  -- Choose Clause 4 threshold `δ₀ > 0` for `ε = 1` (`2 * π² - 1 > 13`):
+  -- Choose Clause 3 threshold `δ₀ > 0` for `ε = 1` (`2 * π² - 1 > 13`):
   obtain ⟨δ₀, hδ₀_pos, hfloor⟩ := small_curvature_stationary_action_floor_two_pi_sq 1 zero_lt_one
   have h2pi_gt_13 : (13 : ℝ) < 2 * Real.pi ^ 2 - 1 := by
     have hpi3 : (3 : ℝ) < Real.pi := Real.pi_gt_three

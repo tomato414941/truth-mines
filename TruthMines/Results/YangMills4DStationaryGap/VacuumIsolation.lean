@@ -5,7 +5,7 @@ public import TruthMines.Results.YangMills4DStationaryGap.LaplaceSmoothingGap
 public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
-# Quantitative Small-Curvature Stationary Vacuum Isolation on `ℤ⁴` (Clauses 2 and 3)
+# Quantitative Small-Curvature Stationary Vacuum Isolation on `ℤ⁴` (Clause 2)
 
 Combines the `r = 4 / 5` separable 4D Laplace-box smoothing engine (`LaplaceSmoothingGap.lean`)
 with the compact-box 4D `L³` Gagliardo–Nirenberg inequality (`gagliardo_nirenberg_L3_4d_compact`
@@ -14,9 +14,6 @@ in `Sobolev4D.lean`) and the `ℤ⁴` quaternionic Weitzenböck bound (`tsum_sit
 - **Clause 2** (`small_curvature_vacuum_isolation_twelve_pi_sq_div_eleven`):
   Every stationary `SU(2)` link configuration on `ℤ⁴` with `plaquetteDefectZ4 U p ≤ 1 / 180000`
   and `wilsonDefectActionZ4 U ≤ 12 * π² / 11` is globally pure gauge.
-- **Clause 3** (`small_curvature_vacuum_isolation_twelve`):
-  Every stationary `SU(2)` link configuration on `ℤ⁴` with `plaquetteDefectZ4 U p ≤ 1 / 500000`
-  and `wilsonDefectActionZ4 U ≤ 12` is globally pure gauge.
 -/
 
 @[expose] public section
@@ -197,7 +194,7 @@ theorem boxInt4_mono_radius {A₁ A₂ : ℝ} (hA₁ : 0 ≤ A₁) (hle : A₁ �
     (hint_sub (continuous_int_last1 (A := A₂) (continuous_int_last2 (A := A₂)
       (continuous_int_last (A := A₂) hF4))) h1_nn)
 
-/-! ### 2. Master `r = 4 / 5` `L³` Contraction Inequality and Clauses 2 & 3 -/
+/-! ### 2. Master `r = 4 / 5` `L³` Contraction Inequality and Clause 2 -/
 
 /-- **Master `r = 4 / 5` Infinite-Volume `L³` Contraction Inequality**:
 Coupling `gagliardo_nirenberg_L3_4d_compact` with `eventually_boxInt4_regRMSDeriv_four_fifths_le`,
@@ -765,89 +762,6 @@ theorem small_curvature_vacuum_isolation_twelve_pi_sq_div_eleven
     have hm := mul_le_mul_of_nonneg_right
       (add_le_add hfirst_le (le_refl ((3 / 2 : ℝ) * (Real.sqrt 6 * (1 / 300 : ℝ)) * (77 / 24 : ℝ))))
       (by positivity : 0 ≤ (8 + 12 * (1 / 300 : ℝ)) / Real.sqrt 6)
-    refine le_trans hm (le_of_eq ?_)
-    field_simp [hrt6_ne]
-    nlinarith [hrt6_sq]
-  refine lt_of_le_of_lt hprod_le ?_
-  dsimp only [C_ub, a_ub]
-  norm_num
-
-/-- **Clause 3 of `Claim.smallCurvatureStationaryActionGapSU2`**:
-Every stationary `SU(2)` link configuration on `ℤ⁴` with `plaquetteDefectZ4 U p ≤ 1 / 500000`
-and `wilsonDefectActionZ4 U ≤ 12` is globally pure gauge. -/
-theorem small_curvature_vacuum_isolation_twelve
-    (U : LinkField (SUN 2)) (hstat : IsStationaryWilsonZ4 U)
-    (hδ : ∀ p : PlaquetteZ4, plaquetteDefectZ4 U p ≤ 1 / 500000)
-    (hS : wilsonDefectActionZ4 U ≤ 12) :
-    IsPureGaugeZ4 U := by
-  have hcontr := tsum_siteH_cube_four_fifths_contraction hstat
-    (δ := 1 / 500000) (by norm_num) (by norm_num) hδ
-  dsimp only at hcontr
-  refine isPureGaugeZ4_of_siteH_cube_contraction hstat.1 hδ ?_ hcontr
-  -- Evaluate `M = √(2 / 500000) = 1 / 500`:
-  have hM : Real.sqrt (2 * (1 / 500000 : ℝ)) = 1 / 500 := by
-    rw [show (2 : ℝ) * (1 / 500000) = (1 / 500 : ℝ) ^ 2 by norm_num,
-        Real.sqrt_sq (by norm_num)]
-  rw [hM]
-  have hrt6_ne : Real.sqrt 6 ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr (by norm_num))
-  have hrt6_sq : Real.sqrt 6 * Real.sqrt 6 = 6 := Real.mul_self_sqrt (by norm_num)
-  have hpi_gt : (314 / 100 : ℝ) < Real.pi := by
-    have h := Real.pi_gt_d2
-    linarith
-  have h2S_le : Real.sqrt (2 * wilsonDefectActionZ4 U) ≤ 4899 / 1000 := by
-    have h1 : 2 * wilsonDefectActionZ4 U ≤ (4899 / 1000 : ℝ) ^ 2 := by
-      have h24 : (24 : ℝ) ≤ (4899 / 1000 : ℝ) ^ 2 := by norm_num
-      linarith only [hS, h24]
-    have h2 := Real.sqrt_le_sqrt h1
-    rwa [Real.sqrt_sq (by norm_num)] at h2
-  have haM_le : Real.sqrt ((2 + (1 / 500 : ℝ)) / 3) + (1 / 500000 : ℝ) / (1 - 1 / 500000) ≤
-      (81691 / 100000 : ℝ) + (1 / 499999 : ℝ) := by
-    have hs : Real.sqrt ((2 + (1 / 500 : ℝ)) / 3) ≤ 81691 / 100000 := by
-      have h1 : (2 + (1 / 500 : ℝ)) / 3 ≤ (81691 / 100000 : ℝ) ^ 2 := by norm_num
-      have h2 := Real.sqrt_le_sqrt h1
-      rwa [Real.sqrt_sq (by norm_num)] at h2
-    have hd : (1 / 500000 : ℝ) / (1 - 1 / 500000) = 1 / 499999 := by norm_num
-    linarith only [hs, hd]
-  let a_ub : ℝ := (81691 / 100000 : ℝ) + (1 / 499999 : ℝ)
-  let C_ub : ℝ := (127 / 1000 : ℝ) / (1 - (1 / 500000 : ℝ)) ^ 2 + (899 / 1000 : ℝ) * a_ub ^ 2
-  have hC_le : (127 / 1000 : ℝ) / (1 - (1 / 500000 : ℝ)) ^ 2 +
-      (899 / 1000 : ℝ) * (Real.sqrt ((2 + (1 / 500 : ℝ)) / 3) +
-        (1 / 500000 : ℝ) / (1 - 1 / 500000)) ^ 2 ≤ C_ub := by
-    dsimp only [C_ub]
-    refine add_le_add le_rfl (mul_le_mul_of_nonneg_left ?_ (by norm_num))
-    exact pow_le_pow_left₀ (by positivity) haM_le 2
-  have hL_eq : 8 / Real.sqrt 6 + 2 * Real.sqrt 6 * (1 / 500 : ℝ) =
-      (8 + 12 * (1 / 500 : ℝ)) / Real.sqrt 6 := by
-    field_simp [hrt6_ne]
-    nlinarith [hrt6_sq]
-  rw [hL_eq]
-  have hgn_pi : (6561 * Real.sqrt 6) / (65536 * Real.pi) ≤
-      (6561 * Real.sqrt 6) / (65536 * (314 / 100 : ℝ)) := by
-    refine div_le_div_of_nonneg_left (by positivity) (by norm_num) ?_
-    linarith only [hpi_gt]
-  have hfirst_le :
-      ((6561 * Real.sqrt 6) / (65536 * Real.pi)) *
-        Real.sqrt (2 * wilsonDefectActionZ4 U) *
-        ((127 / 1000 : ℝ) / (1 - (1 / 500000 : ℝ)) ^ 2 +
-          (899 / 1000 : ℝ) * (Real.sqrt ((2 + (1 / 500 : ℝ)) / 3) +
-            (1 / 500000 : ℝ) / (1 - 1 / 500000)) ^ 2) ≤
-      ((6561 * Real.sqrt 6) / (65536 * (314 / 100 : ℝ))) * (4899 / 1000 : ℝ) * C_ub := by
-    exact mul_le_mul
-      (mul_le_mul hgn_pi h2S_le (Real.sqrt_nonneg _) (by positivity))
-      hC_le (by positivity) (by positivity)
-  have hprod_le :
-      ((((6561 * Real.sqrt 6) / (65536 * Real.pi)) *
-          Real.sqrt (2 * wilsonDefectActionZ4 U) *
-          ((127 / 1000 : ℝ) / (1 - (1 / 500000 : ℝ)) ^ 2 +
-            (899 / 1000 : ℝ) * (Real.sqrt ((2 + (1 / 500 : ℝ)) / 3) +
-              (1 / 500000 : ℝ) / (1 - 1 / 500000)) ^ 2) +
-        (3 / 2 : ℝ) * (Real.sqrt 6 * (1 / 500 : ℝ)) * (77 / 24 : ℝ)) *
-        ((8 + 12 * (1 / 500 : ℝ)) / Real.sqrt 6)) ≤
-      ((6561 / (65536 * (314 / 100 : ℝ))) * (8 + 12 * (1 / 500 : ℝ)) * (4899 / 1000 : ℝ) * C_ub +
-        (77 / 16 : ℝ) * (8 + 12 * (1 / 500 : ℝ)) * (1 / 500 : ℝ)) := by
-    have hm := mul_le_mul_of_nonneg_right
-      (add_le_add hfirst_le (le_refl ((3 / 2 : ℝ) * (Real.sqrt 6 * (1 / 500 : ℝ)) * (77 / 24 : ℝ))))
-      (by positivity : 0 ≤ (8 + 12 * (1 / 500 : ℝ)) / Real.sqrt 6)
     refine le_trans hm (le_of_eq ?_)
     field_simp [hrt6_ne]
     nlinarith [hrt6_sq]

@@ -4,15 +4,15 @@ module
 public import TruthMines.Results.YangMills4DStationaryGap.VacuumIsolation
 
 /-!
-# Sharp All-Chirality `2 π²` Small-Curvature Stationary Action Floor on `ℤ⁴` (Clause 4)
+# All-Chirality `2 π²` Small-Curvature Asymptotic Lower Bound on `ℤ⁴` (Clause 3)
 
 Extends `site_weighted_weitzenbock_le` to bounded non-negative test weights on `ℤ⁴`
 (`bounded_weighted_weitzenbock_le`), evaluates it on the finite-box inverse-RMS test weights
 `ψ_N(x) := boxInt4 N (fun z => W_r(x, z) / regRMS(r, ε, z))`, couples the resulting bound with
 the sharp compact-box 4D Aubin–Talenti inequality (`aubin_talenti_4d_compact` in `Sobolev4D.lean`)
 applied to `F_R(z) := cutoff4D R z * (√(regRMS(r, ε, z)) - √ε)`, and passes `R → ∞`, `N → ∞`,
-`ε → 0⁺`, `R₁ → ∞`, `r → 0⁺`, `δ → 0⁺` to obtain the sharp all-chirality small-curvature
-stationary action floor `2 * π² - ε ≤ wilsonDefectActionZ4 U` (`Clause 4`).
+`ε → 0⁺`, `R₁ → ∞`, `r → 0⁺`, `δ → 0⁺` to obtain the all-chirality small-curvature
+asymptotic lower bound `2 * π² - ε ≤ wilsonDefectActionZ4 U` (`Clause 3`).
 -/
 
 @[expose] public section
@@ -534,7 +534,7 @@ theorem bounded_weighted_weitzenbock_le {U : LinkField (SUN 2)} (hstat : IsStati
   rw [hlhs_N_eq] at hw_N
   linarith only [hw_N, hrhs_le, hdiff_err]
 
-/-! ### 2. Inverse-RMS Weitzenböck Test, Aubin–Talenti Coupling, and Clause 4 (`2 π²` Floor) -/
+/-! ### 2. Inverse-RMS Weitzenböck Test, Aubin–Talenti Coupling, and Clause 3 (`2 π²` Lower Bound) -/
 
 theorem shiftPt4_insCoord4_self (i : Fin 4) (t y₀ y₁ y₂ s : ℝ) :
     shiftPt4 (insCoord4 i t y₀ y₁ y₂) i s = insCoord4 i (t + s) y₀ y₁ y₂ := by
@@ -2123,7 +2123,7 @@ theorem inverse_rms_parametric_action_bound {U : LinkField (SUN 2)}
     rwa [h2] at h1
   exact le_of_mul_le_mul_right hprod_2S (Real.sqrt_pos.mpr (by positivity))
 
-/-- **Clause 4 of `Claim.smallCurvatureStationaryActionGapSU2` (Sharp All-Chirality `2 π²` Floor)**:
+/-- **Clause 3 of `Claim.smallCurvatureStationaryActionGapSU2` (All-Chirality `2 π²` Asymptotic Lower Bound)**:
 For every `ε > 0`, there exists `δ > 0` such that every non-pure-gauge stationary `SU(2)` link
 configuration `U` on `ℤ⁴` with `plaquetteDefectZ4 U p ≤ δ` everywhere satisfies
 `2 * π² - ε ≤ wilsonDefectActionZ4 U`. -/

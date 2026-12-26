@@ -8,8 +8,8 @@ public import TruthMines.Results.YangMills4DStationaryGap.Sobolev4D
 
 Constructs the 1D Laplace-box kernel `laplaceBox1D r t = ∫_{t - 1/2}^{t + 1/2} (r/2) e^{-r|u|} du`
 (`r > 0`) and proves all 1D analytic and discrete-variance properties required for both the
-explicit small-curvature isolation caps (`r = 4 / 5`, Clauses 2–3) and the sharp asymptotic
-`2 π²` action floor (`r → 0⁺`, Clause 4).
+explicit small-curvature isolation cap (`r = 4 / 5`, Clause 2) and the asymptotic
+`2 π²` small-curvature lower bound (`r → 0⁺`, Clause 3).
 -/
 
 @[expose] public section

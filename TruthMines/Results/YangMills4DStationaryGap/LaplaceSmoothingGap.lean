@@ -8,21 +8,18 @@ public import Mathlib.Analysis.Normed.Group.FunctionSeries
 public import Mathlib.Analysis.Calculus.SmoothSeries
 
 /-!
-# Separable 4D Laplace-Box Smoothing, Quantitative Vacuum Isolation, and Sharp `2 π²` Action Floor
+# Separable 4D Laplace-Box Smoothing for Vacuum Isolation and the `2 π²` Asymptotic Lower Bound
 
 Couples the infinite-volume `ℤ⁴` `SU(2)` quaternionic Weitzenböck–Kato inequalities
 (`FundamentalWeitzenbock.lean`, `OppositeEndBounds.lean`) with the compact-box 4D Aubin–Talenti
 and `L³` Gagliardo–Nirenberg inequalities (`Sobolev4D.lean`) through the separable 4D Laplace-box
 partition-of-unity kernel `W_r(x, z) = ∏_{k=0}^3 laplaceBox1D r (z_k - x_k)` (`LaplaceKernel1D.lean`).
 
-Proves:
+Supports:
 - **Clause 2** (`small_curvature_vacuum_isolation_twelve_pi_sq_div_eleven`):
   Every stationary `SU(2)` link configuration on `ℤ⁴` with `plaquetteDefectZ4 U p ≤ 1 / 180000`
   and `wilsonDefectActionZ4 U ≤ 12 * π² / 11` is globally pure gauge.
-- **Clause 3** (`small_curvature_vacuum_isolation_twelve`):
-  Every stationary `SU(2)` link configuration on `ℤ⁴` with `plaquetteDefectZ4 U p ≤ 1 / 500000`
-  and `wilsonDefectActionZ4 U ≤ 12` is globally pure gauge.
-- **Clause 4** (`small_curvature_stationary_action_floor_two_pi_sq`):
+- **Clause 3** (`small_curvature_stationary_action_floor_two_pi_sq`):
   For every `ε > 0`, there exists `δ > 0` such that every non-pure-gauge stationary `SU(2)` link
   configuration on `ℤ⁴` with `plaquetteDefectZ4 U p ≤ δ` satisfies
   `2 * π² - ε ≤ wilsonDefectActionZ4 U`.
@@ -3545,7 +3542,7 @@ theorem sum_regRMSDeriv_sq_pt_le {U : LinkField (SUN 2)} (hstat : IsStationaryWi
     linarith only [hm]
   exact le_of_mul_le_mul_right hfinal ha2_pos
 
-/-- **Asymptotic `L²` Gradient Dominance at `r = 4 / 5` on `[-A, A]⁴` (for Clauses 2 and 3)**:
+/-- **Asymptotic `L²` Gradient Dominance at `r = 4 / 5` on `[-A, A]⁴` (for Clause 2)**:
 As `A → ∞`, the cross term `∫_{-A}^A G_+(4/5, t - n) G_-(4/5, t - n) / w_{4/5}(t - n) dt` vanishes
 by oddness (`integral_laplaceGPlus_GMinus_div_eq_zero`), while `integral_laplaceScore_four_fifths_le`
 (`513 / 500` and `127 / 1000`), `sum_siteANum_add_siteBNum_sq_le`, `sum_siteANum_sq_le`, and
