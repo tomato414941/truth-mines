@@ -51,14 +51,17 @@ $$
  |F|\le cq/16,\qquad
  r|D_LT|,\quad r\sqrt q\,|D_RT|,\quad rz|D_eT|\le c/16
 $$
-for unit screen vectors $e$. The following replaces
-**all four** bounds on $0<q\le d^4$.
+for unit screen vectors $e$. On $0<q\le d^4$, the proof recovers
+the relative lapse bound, the $L$ rate and the weighted screen rate.
+The weighted torsion hypothesis below already implies the $R$ rate
+since $r|D_RT|=|\tau|$ and $z^2|\tau|\le\sqrt{\varepsilon z^3}$.
+The unweighted torsion estimate needed for the $L$ rate is new here.
 
 ### The layer
 
 The layer may continue a little past the regular base to include full
-generators. See [the connection table](Statement/Spin.lean),
-[the frame](Statement/Frame.lean) and [the tests](Statement/Layer.lean).
+generators. See the [connection table](Statement/Spin.lean), [frame](Statement/Frame.lean),
+[screen conditions](Statement/Screen.lean) and [coordinate boxes](Statement/Layer.lean).
 For orientation, in ordinary affine coordinates write
 $$
  g=-4\,du\,dw+4F\,du^2+
@@ -78,6 +81,29 @@ covariant derivatives on neighborhoods. This fixes all these scalars
 using the smooth spacetime geometry. The screen rotation coefficients
 are $\omega_i$ in row $i$ of the table, indexed from zero.
 
+Here is the gauge calculation behind the table imposed on the frames.
+First omit the scaling by $r$. The metric dual of $R$ is closed,
+so $g(D_XR,Y)=g(D_YR,X)$ and $D_RR=0$. The exterior derivative of
+$L^\flat$ is $2dF\wedge du$, zero on two screen vectors. Hence both
+optical forms are symmetric. The two null vectors have constant
+pairing. Put $D_RL=2\tau^\sharp$ in these units, where
+$\tau=b_w^\flat/4$. Indeed $[R,L]=b_w+F_wR$, and
+$g(D_RL,e)=g(D_eL,R)=-g(D_e R,L)=-g(D_L R,e)$ by the two dual
+identities. The null pairings of $D_RL$ vanish. The remaining
+components follow by the same identities,
+$$
+ D_LR=-F_w R-2\tau^\sharp,\quad D_LL=F_w L-2\nabla_\gamma F,\quad
+ D_eR=\tau(e)R+\chi_R^\sharp e,\quad
+ D_eL=-\tau(e)L+\chi_L^\sharp e .
+$$
+For example $g(D_e R,L)=g(D_LR,e)=-2\tau(e)$.
+Metric compatibility determines the normal components of $D e_i$,
+leaving one skew screen rotation per direction. Rescale all four
+vectors by $r$. Only $V$ differentiates $\log r$ nontrivially,
+with value $-1$. This yields the stated coefficients, including the
+repeated occurrences of the same scaled torsion. Lean uses the actual
+covariant derivative identities as part of the gauge.
+
 Take $0<d\le\varepsilon$, $10^8\varepsilon\le 1$ and
 $10^6\varepsilon\le c$.
 
@@ -92,16 +118,58 @@ $10^6\varepsilon\le c$.
   $|\tau|\le\varepsilon$.
 * On the layer require
   $$ z|\tau|^2,\quad z|K|,\quad z|(\nabla\tau)_{ij}|,\quad
-     z|\tau\cdot\nabla f|\le\varepsilon,\qquad
-     |\nabla F|\le\varepsilon . $$
-  Each generator admits its own screen parallel along $U$ on
-  neighboring rays. Only on that generator require
-  $|\omega_2|,|\omega_3|\le\varepsilon$. There is no global frame on a
-  sphere in these hypotheses.
+     z|\tau\cdot\nabla f|\le\varepsilon . $$
+  Use the angular coordinates described next. There is no size test
+  on $\nabla F$ and no parallel screen requirement.
 * The vector $V+(q-F)U$ admits arbitrarily long forward segments on
   the cut. From each point $V$ admits forward segments in the layer
   up to any given time or the cut, whichever comes first. Reaching
   the cut in finite time is **proved**.
+
+### Local angular coordinates
+
+At any point of depth $z$, put $Z=\min(2z,d)$, $T_*=Z^4-z^4$.
+Use angular coordinates $s',n$ on a rectangle of sides $2z^2,z^2$
+starting at $(0,0)$. Transport by $U=\partial_t$ on $[0,T_*]$
+so the running depth has fourth power $Z^4-t$. The point in
+question is at $(T_*,0,0)$. These coordinates may be chosen afresh
+for every point. Write $E_2,E_3$ for the two scaled screen vectors.
+Require
+$$
+ \partial_{s'}=b_1 E_2,\qquad
+ \partial_n=k E_2+m_1 E_3,\qquad
+ 1/2\le b_1,m_1\le2,\qquad |k|\le2 .
+$$
+At the terminal corner take $k=0$ and $E_3$ in the direction of
+torsion if nonzero. Denote the components of $\tau$ by $P,Q$,
+those of $A$ by $A_{11},A_{22},y=A_{12}$. The coordinate
+commutators in this frame read
+$$
+ \omega_0=y,\quad
+ U b_1=b_1 A_{11},\quad U m_1=m_1 A_{22},\quad
+ U k=k A_{11}+2m_1 y,\quad
+ \partial_{s'}k-\partial_n b_1=b_1 m_1\omega_2 .
+$$
+The first four follow by equating $D_U\partial_i$ with
+$D_{\partial_i}U$. The last is the $E_2$ component of the angular
+commutator. Lean takes the displayed kinematics on parametrized
+patches, with the last equality needed only on the line below.
+It does not need global injectivity of these maps. The additional
+angular tests are as follows.
+
+* Along $n=0$, $0\le s'\le z^2$, assume $z\omega_2^2\le\varepsilon$.
+  In each of the last two angular derivatives in the displayed equation,
+  the absolute error of a forward difference **quotient** of step
+  $z^2$ is at most $\varepsilon z$. The angular derivative
+  $\partial_{s'}\omega_0$ is continuous on this rectangle in $(s',t)$.
+* At the terminal corner the two angular forward difference quotients
+  of $F$ at that step have error at most $\varepsilon/16$.
+
+Uniform angular $C^2$ bounds on a uniformly elliptic metric in
+transported coordinates give $O(z^2)$ errors for the coframe.
+An angular $C^{1,\alpha}$ bound on $F$ gives $O(z^{2\alpha})$ errors.
+No norm of an angular derivative of either null second fundamental
+form is required.
 
 ### Conclusion
 
@@ -124,7 +192,9 @@ checks the joint hypotheses on a spherical Minkowski cone. It includes
 the physical connection of [the round frames](RoundConnection.lean),
 [all three flows and their end conditions](RoundRays.lean), the axis,
 disjoint samples meeting the optical side at every scale and a metric
-limit. Every $0<r<1/32$, $0<q\le d^4$ occurs on the physical side
+limit. The [stereographic coordinates](RoundCoordinates.lean) and
+[full local boxes](RoundBox.lean) are verified in the same example.
+Every $0<r<1/32$, $0<q\le d^4$ occurs on the physical side
 inside the layer. The samples can be away from this thin part, as in
 the application.
 
@@ -134,8 +204,8 @@ the application.
 moving frame, contracts Ricci and uses pair exchange on the screen.
 [VacuumEvolution](VacuumEvolution.lean) proves the following equations
 on a `ScreenLayer`. This part and the optical estimates through step 4
-below need **none** of the parallel-frame test, the initial torsion
-bound or the bound on $\nabla F$. This separation matters in the
+below need **none** of the coordinate box estimates or the initial
+torsion bound. This separation matters in the
 comparison on compact sets.
 
 Write $C=S:H$, $W_\pm=-2K+2|\tau|^2\pm2\operatorname{div}\tau$,
@@ -212,16 +282,52 @@ $$
    weighting. This contradicts the cut data. Thus
    $z^2 X\le32768\varepsilon^2$ by [Recovery](Recovery.lean).
 
-5. **Torsion and observer.** In a parallel screen write
-   $\omega=(\omega_3,-\omega_2)$. The two mixed vacuum contractions
-   in [TorsionForce](TorsionForce.lean) give, in components,
-   $$ U(\tau-\omega)=-(aI_2+A)\tau+(aI_2-A)\omega . $$
-   The $t$ derivatives cost at most $6144\varepsilon^4$ per component,
-   so $|\tau|^2\le32\varepsilon^2$. The frame table gives
-   $r|D_RT|=|\tau|$, $r^2|D_LT|^2=\kappa^2+|\tau+\nabla F|^2$ and
+5. **Mixed Ricci on an angular rectangle.** A direct differentiation
+   of the shear in an angular direction would lose control. Instead
+   [TorsionForce](TorsionForce.lean) uses $R_{03}=0$ in the transported
+   frame. On the line $n=0$ it gives the balance law
+   $$
+     \partial_t[b_1(Q+\omega_2)]
+       = \partial_{s'}\omega_0-2b_1(A_{22}Q+yP).
+   $$
+   Put $M=\varepsilon/z\ge1$. Across the short strip each optical
+   entry is at most $256 M$ by step 4, and $|\tau|^2,\omega_2^2\le M$
+   on the line. Since $T_*\le16z^4$, the kinematic equations give
+   changes in $b_1,k,m_1$ of at most $32768\varepsilon z^3$
+   by [GridTransport](GridTransport.lean). Take differences of
+   $\partial_{s'}k-\partial_n b_1=b_1m_1\omega_2$ at the two times,
+   using the same angular steps of length $z^2$. Division by $z^2$
+   and the Taylor errors cost at most $132000\varepsilon z$ in total.
+   Since $m_1\ge1/2$, the change of $b_1\omega_2$ is at most
+   $400000\varepsilon z$ by [GridBend](GridBend.lean).
+   Also $|\partial_{s'}Q|\le 4M$ by the torsion derivative test
+   and $|\omega_2 P|\le M$.
+
+   Integrate the balance law on the rectangle. After dividing by the
+   angular length, the lateral flux costs at most
+   $2(256M)T_*/z^2$, and the product terms at most $2048M^2 T_*$.
+   This is [StripBalance](StripBalance.lean), using Fubini.
+   Together the two costs are at most $50000\varepsilon z$.
+   For each $s'$ the increment of the expression in brackets differs
+   from $b_1(T_*,s',0)[Q(T_*,0,0)-Q(0,0,0)]$ by at most
+   $450000\varepsilon z$. A terminal gain above $2000000\varepsilon z$
+   is impossible by the lower bound for $b_1$. At the terminal
+   corner $Q=|\tau|$, while initially $Q\le|\tau|$. At every change
+   of chart the same length is computed as $|D_U T|$.
+   [StripStep](StripStep.lean) and [TorsionRecovery](TorsionRecovery.lean)
+   iterate to the cut. The sum of the lower depths is at most $2d$,
+   so $|\tau|\le2\varepsilon$.
+
+6. **Angular lapse gradient and observer.** At the terminal time
+   $|F|\le8\varepsilon z^4$ throughout the angular patch. Each tested
+   derivative is at most $16\varepsilon z^2+\varepsilon/16$.
+   Orthogonality at the corner and the lower bounds on the two lengths
+   yield $|\nabla F|\le\varepsilon$ by [GridGradient](GridGradient.lean).
+   The frame table gives $r|D_RT|=|\tau|$,
+   $r^2|D_LT|^2=\kappa^2+|\tau+\nabla F|^2$ and
    $r^2|D_eT|^2=\tau(e)^2+|(A+B)e|^2/4$ in normalized screen units.
-   [ObserverRates](ObserverRates.lean) proves the four required
-   inequalities. The [directional argument](../VacuumSimilarityRigidity/Solution.lean)
+   [ObserverRates](ObserverRates.lean) proves the required inequalities.
+   The [directional argument](../VacuumSimilarityRigidity/Solution.lean)
    now controls the weighted Bel–Robinson current, gives finite
    spacetime curvature energy and separates the nonflat profiles.
 
@@ -231,7 +337,8 @@ This section is a **paper application**. Neither the existence theory
 for the named spacetimes nor the angular regularity argument below is
 part of the Lean claim.
 
-Use the common marked cone, scale, axis charts, compact bands, smooth
+**Proposition 1 (not formalized).** Use the common marked cone,
+scale, axis charts, compact bands, smooth
 past rim and affine collar in the
 [application of the directional theorem](../VacuumSimilarityRigidity/README.md#application-to-the-published-interiors).
 Assume smoothness through $w=0$ on each fixed positive scale band for
@@ -261,11 +368,22 @@ Angular norms there are in a fixed finite atlas, at fixed $r,q$.
 
 No angular norm here needs to be small or close to the model. In
 particular the ellipticity and angular assumptions are natural for
-the model itself by SR Proposition 18.3, which allows many angular
+the model itself by SR Proposition 18.3 in the lapse-renormalized
+coordinates of Definition 18.5, which allow many angular
 derivatives at fixed amplitude. The known spacetime fails the smooth
 extension requirement at the regular base rim. Its limited transverse
 regularity alone, as in SR Remark 1.2, says nothing about convergence
 on the indicated compact subsets.
+
+**Order of choices.** Fix the angular regularity parameters, then
+$c$ and $\varepsilon$. Make the fixed model amplitude sufficiently
+small. For any putative physical solution fix its finite angular
+bounds and ellipticity constants, use interior control at $q_*,2q_*$,
+choose a first width, then a possibly thinner width. Only then
+restrict to all sufficiently late scales for the final tests. At
+each choice of a fixed cut one may pass to later scales to get
+interior control there. No uniform approximation of the model on
+a scale-dependent strip is used.
 
 ### 1. From angular metric bounds to weighted angular sources
 
@@ -297,7 +415,7 @@ $U\tau_i+a\tau_i+\nabla^j A_{ji}-\partial_i a$.
 Bounding angular derivatives of this integral requires care since
 the hypotheses give no uniform bound for $\partial_q\partial_\theta G$.
 
-Here is the estimate we use. Let $G$ have the uniform angular
+**Angular integral lemma.** Let $G$ have the uniform angular
 $C^{k,\alpha}$ bound, $k=2$ or $3$. For any expression of the form
 $$
  J_I=\int_I M(G)\left(\prod_j \partial_\theta^{b_j}G\right)
@@ -330,8 +448,10 @@ $$
  |J_I|\le C\big(\rho^{-h}\mathcal V(I)+
             \rho^{\nu-h}(1+\mathcal V(I))\big).
 $$
-A fixed $\rho$ proves the first bound. Taking $\rho$ small first
-proves the second. All estimates are uniform in the lower endpoint.
+A fixed $\rho$ proves the first bound. For $0<\mathcal V(I)\ll1$
+use $\rho=\mathcal V(I)^{1/\nu}$ to obtain the uniform estimate
+$|J_I|\le C\mathcal V(I)^{1-h/\nu}$. If the variation vanishes the
+integral is zero.
 
 Apply this to the mixed equation, differentiated angularly up to
 $k-1$ times. Each term has precisely the displayed form. For the
@@ -360,7 +480,8 @@ $q$, with slack. Here are the details of that uniformity.
 
 Use $u=-1$, $\xi=-v$ in SR's original coordinates. The
 [affine change of variables](../VacuumSimilarityRigidity/README.md#transverse-control)
-from SR (525) gives, for $\sigma=1/32$,
+using SR Lemma 3.1, Lemma 16.1 (525) in the adjusted coordinates
+and (680) in the proof of Proposition 18.3 gives, for $\sigma=1/32$,
 $\xi^{1+\sigma}\lesssim q\lesssim\xi^{1-\sigma}$,
 $|\kappa|+|\tau|\lesssim\epsilon$ and
 $|A|\lesssim1+\epsilon\xi^{-3\sigma}$. Integrating from $F(0)=0$
@@ -385,9 +506,11 @@ these cut estimates. Interior convergence at $q=d^4$ gives the cut
 data at every sufficiently late scale. Apply the first four steps
 of the optical proof to get
 $|F|\le8\varepsilon q$ and $|A|\le256\varepsilon q^{-1/4}$.
-In particular $\mathcal V([s,t])\le C t^{3/4}$ near zero. The small
-variation estimate of step 1 now gives uniform small oscillation of
-$\tau$ on the tail since $\mu$ also has small oscillation.
+Thus $\mathcal V([s,t])\le C t^{3/4}$ near zero and $G$ varies
+by at most $C t^{3/4}$ there. The angular integral lemma also bounds
+the oscillation of $\mu\tau$ on this tail by
+$C t^{(3/4)(1-1/(k+\alpha))}$, though the box proof does not need
+that estimate.
 
 ### 3. Completing the layer and the contradiction
 
@@ -420,25 +543,26 @@ $C|UG|$ gives a uniform bound for $\partial_\theta P$. Integrating
 $\partial_\theta\kappa$ from the smooth aligned face proves
 $|\nabla F|\le Cq$.
 
-Take a thinner fixed strip with cut $q=d_1^4$. At the new cut the
-same model and convergence argument gives the cut bounds including
-small torsion. For each ray start an orthonormal frame with zero
-angular connection at its initial point, extend to a smooth local
-family at the cut and parallel transport on the screens along $U$.
-The coordinate matrix solves $Ue=-G^{-1}A e$ with $A$ lowered.
-Its change on this tail is uniformly small since $\int|A|\,dq$
-is small. Thus the components of $\tau$ in this frame have uniformly
-small oscillation. The mixed equation in step 5 of the proof gives
-on each compact subsegment starting at the new cut
-$$
- \sup|\omega|\le \operatorname{osc}\tau+
- C\left(\int |A|\,dq\right)(\sup|\tau|+\sup|\omega|).
-$$
-The last term is absorbed by thinning the strip. This gives the
-parallel test on each selected generator. Choose the width first,
-then the late base scale. None of the intervening estimates uses
-convergence on a set approaching the face.
+Now choose a thinner fixed strip with cut $q=d_1^4$. At each
+point use affine angular coordinates in a slightly larger chart,
+orthonormal for $G$ at that point with $E_3$ in the torsion direction
+when needed. Keep their labels constant along $U$. The linear
+coordinate change and its inverse are bounded by ellipticity.
+Throughout each required box the change in $G$ from the terminal
+corner is $O(z^2+Z^3)$ by the angular bounds and the variation just
+proved. Hence Gram–Schmidt gives $1/2\le b_1,m_1\le2$ and $|k|\le2$
+on all boxes for small $d_1$. The angular $C^2$ bound gives bounded
+$\omega_2$ and Taylor remainders $O(z^4)$ for $b_1,k$. The angular
+difference quotient errors for $F$ are $O(z^{2\alpha})$ in the first
+case. In the second case they are $O(z^4)$ by the bound on
+$\nabla F$ just proved, since the entire terminal angular patch
+has the same $q=z^4$. Thus thinning supplies precisely the angular
+tests used in Lean. Smoothness on any fixed box with $z>0$ gives
+the continuity test.
 
+At the new cut the same model estimates and interior convergence give
+the cut bounds, including small torsion. This choice of the second cut
+uses the first four steps of the proof, independent of the boxes.
 On the remaining collar $q\ge d_1^4$, the model bounds for the four
 directional tests have slack and pass by ordinary compact $C^1$
 convergence. For the center, overlaps, smooth base cutoff and one
@@ -473,12 +597,71 @@ $z^2X(q_0)\ge2\sqrt{q_0} M^2$. Here $l=0$. This tests an inference
 from one generator alone. It explains why propagation using the
 other null family with negative $l$ enters the proof.
 
+### Curved check with nonzero shear (on paper)
+
+The round witness is convenient for testing all fields jointly in
+Lean. Here is a second way to test the assumptions. Use the exact wave
+$$
+ -4\,du_0\,dv_0+dX^2+dY^2+\lambda (X^2-Y^2)\,du_0^2,
+ \qquad \lambda>0 .
+$$
+The only possible Ricci component is minus one half the transverse
+Laplacian of the wave coefficient, hence zero. Take a small past cone
+of the origin with central timelike geodesic $X=Y=0,\ u_0=v_0$.
+Shoot future null cones from the center at proper time $2u$, using
+directions in a parallel orthonormal frame. Normalize their affine
+tangent $R$ by $g(R,\dot\gamma)=-1$ at emission. The Gauss lemma
+gives $R^\flat=-2\,du$ since $g(R,\partial_u)$ is constant along
+each generator. Translate the affine coordinate to be zero where the
+ray meets the past cone. The face is then null and $F=0$ there.
+
+To see the uniformity, dilate lengths by $r=-u$ on a unit band.
+The resulting metric is the displayed metric with coefficient
+$\lambda r^2$ by homogeneity. On the fixed collar away from the
+axis the geodesic maps and the intersections with the past cone
+depend smoothly on this parameter by ODE dependence and transversality
+at the flat solution. The same holds on a slightly larger band in
+which the emission time is allowed to vary. Thus the dimensionless
+geometry is $O(\lambda r^2)$ close to the flat one in every fixed
+finite differentiability norm. In particular this also bounds
+$|F|/q$ by integration from the face. Pick $\varepsilon$ and
+$d\ll\varepsilon$ first, then a sufficiently small base. The round
+cut inequalities have slack, the angular tests follow as in the box
+construction above, and smoothness supplies the individual limits.
+The core, overlap and compact cutoff construction applies with the
+flat target, using Cartesian coordinates at the center and deleting
+the vertex. Geometrically separated interior balls have flat limit.
+
+On the axial ray $v_0=u$ moving in the $\partial_{u_0}$ direction,
+the affine distance from emission is $a_0=u_0-u=w-u$.
+The two angular Jacobi factors satisfy $J_\pm''=\pm\lambda J_\pm$
+with $J_\pm(0)=0$, $J_\pm'(0)=1$. Thus the eigenvalues of $\chi_R$
+are $\sqrt\lambda\coth(\sqrt\lambda a_0)$ and
+$\sqrt\lambda\cot(\sqrt\lambda a_0)$, different for every sufficiently
+small $a_0>0$. The translation of the affine origin adds only null
+multiples of $R$ to the variations. This tests nonzero shear and
+curvature, without claiming to saturate the allowed growth rate.
+
+### Related results
+
 [RSR, Remark 1.5](https://arxiv.org/abs/1912.08478) concerns exterior
-perturbations with a fixed past cone. The [abstract of Zhou's
-preprint](https://doi.org/10.5281/zenodo.24355963) also retains
-singular incoming data in its generic trapping statement.
-[Zheng](https://arxiv.org/abs/2605.16235) studies spherical scalar
-fields. Our question concerns the smooth vacuum **interior**.
+perturbations with a fixed past cone. In the unverified
+[Zhou manuscript](https://github.com/OctopusTide/vacuum-naked-singularities/blob/638225cc9ef2593c3bf1c440962c580f4e5eeaaa/paper/trapping_the_vacuum_naked_singularity.pdf)
+([Zenodo record](https://doi.org/10.5281/zenodo.24355963)),
+Theorem 1.1(1a), Definition 1.3 and Theorem 1.4 fix the incoming data
+on the singular cone. Theorem 1.5 transfers results to an exterior
+asymptotically flat cone with further hypotheses. Theorem 1.8 joins
+to the prescribed interior under additional assumptions.
+
+[Li, Theorems 1.1 and 1.3](https://arxiv.org/abs/2508.07655)
+treats spherical interior perturbations for the Einstein–scalar field.
+[Li and Li, Theorems 1.2 and 1.3](https://arxiv.org/abs/2609.15107)
+include nonspherical gravitational perturbations of scalar-field
+solutions. [An and Wu](https://arxiv.org/abs/2607.07134) construct
+nonspherical scalar-field examples and [study their instability](https://arxiv.org/abs/2609.04723).
+[Zheng, Theorem 3.1](https://arxiv.org/abs/2605.16235) obtains
+stability in a specified spherical scalar-field topology.
+Our question concerns a smooth **vacuum** interior.
 The [earlier directional result](../VacuumSimilarityRigidity/README.md)
 would require transverse control through the whole layer as input.
 The [shrinking-end theorem](../../VacuumShrinkingEndContinuation/README.md)
