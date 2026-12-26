@@ -11,7 +11,6 @@ Semilinear restriction maps taking a frame to a frame induce genuine Cartesian
 morphisms on symmetric-algebra Proj. Their values on scalars and linear
 generators characterize the map independently of the chosen frame. -/
 
-open TruthMines.Core.Algebra.SymmetricGrading (framedGraded frameCoordinates frameVectors)
 @[expose] public noncomputable section
 open TruthMines.Core.Algebra.SymmetricGrading
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits HomogeneousIdeal SymmetricAlgebra

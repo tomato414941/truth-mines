@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Geometry.EtaleMotives.ProjectiveGradedQuotient
 public import TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
 public import TruthMines.Core.Geometry.EtaleMotives.AugmentedVectorFrames
 

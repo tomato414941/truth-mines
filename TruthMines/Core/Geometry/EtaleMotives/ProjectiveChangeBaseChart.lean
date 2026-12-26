@@ -11,7 +11,6 @@ On compatible affine opens the map of symmetric algebras sends a generator
 to the pullback of that very section, independently of the frames used
 to prove that Proj is Cartesian. These maps commute with refinement.
 -/
-open TruthMines.Core.Algebra.SymmetricGrading (framedGraded framedGraded_scalar framedGraded_generator)
 open TruthMines.Core.AlgebraicGeometry.VectorBundle.SymmetricChart (localBasis chartGraded chart_scalar chart_generator)
 @[expose] public noncomputable section
 open CategoryTheory CategoryTheory.Limits Opposite AlgebraicGeometry SymmetricAlgebra HomogeneousIdeal
