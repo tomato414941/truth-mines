@@ -8,7 +8,7 @@ import TruthMines.Results.YangMills4DStationaryGap.TwoPiSqFloor
 import TruthMines.Results.YangMills4DStationaryGap.StationaryMinimum
 
 /-!
-# Solution: Stationary Action Gap, `2 π²` Small-Curvature Asymptotic Lower Bound, and Minimal Stationary Attainment for 4D `SU(2)` Lattice Yang–Mills on `ℤ⁴`
+# Solution: `2 π²` Small-Curvature Asymptotic Lower Bound, Quantitative Small-Defect Isolation, and Minimal Stationary Attainment for 4D `SU(2)` Lattice Yang–Mills on `ℤ⁴`
 -/
 
 set_option autoImplicit false
