@@ -32,9 +32,6 @@ def liftFour {d : ℕ} (a : BRing (ZMod 2) d) : BRing (ZMod 4) d :=
   rw [coeffCoordinates_symm_apply]
   exact (show ∀ z : ZMod 2, redCoeff (z.val : ZMod 4)=z by decide) _
 
-theorem red_surj (d : ℕ) : Function.Surjective (red (d := d)) :=
-  fun a => ⟨liftFour a,red_liftFour a⟩
-
 private theorem coeff_two_mul {d : ℕ} (a : BRing (ZMod 4) d) (v : Vertex d) :
     ((2*a : BRing (ZMod 4) d)).coeff v = 2*a.coeff v := by
   have h : (2 : BRing (ZMod 4) d) = single 0 (2 : ZMod 4) :=
@@ -189,46 +186,11 @@ theorem gamma_plus_surjective (d : ℕ) (q : BRing (ZMod 2) d) (hq : quadratic _
           change (1+a)*((1+a)*b')=b'
           rw [← mul_assoc,one_add_square (by decide) d a (quadratic_aug d a ha),one_mul]
 
-theorem two_mul_eq_of_red_eq {d : ℕ} (a b : BRing (ZMod 4) d)
-    (h : red a=red b) : 2*a=2*b := by
-  ext v
-  rw [coeff_two_mul,coeff_two_mul]
-  have hv := congrArg (fun z : BRing (ZMod 2) d => z.coeff v) h
-  simp only [red_coeff] at hv
-  exact (show ∀ x y : ZMod 4, redCoeff x=redCoeff y → 2*x=2*y by decide) _ _ hv
-
-theorem gamma_eq_halfSquare {d : ℕ} (U : BRing (ZMod 4) d) :
-    gamma (red U)=halfBinary (U^2) := by
-  unfold gamma
-  rw [square_eq_of_red_eq _ U (red_liftFour _)]
-
 theorem binary_square_eq_one {d : ℕ} (v : BRing (ZMod 2) d)
     (h : augment v=1) : v*v=1 := by
   have ha : augment (v-1)=0 := by simp [h]
   have hsq := one_add_square (by decide : (2:ZMod 2)=0) d (v-1) ha
   rw [show 1+(v-1)=v by ring] at hsq
   exact hsq
-
-theorem unit_of_red_augment_one {d : ℕ} (v : BRing (ZMod 4) d)
-    (h : augment (red v)=1) : IsUnit v := by
-  have h0 : red (v^2-1)=0 := by
-    rw [map_sub,map_pow,pow_two,binary_square_eq_one _ h,map_one,sub_self]
-  obtain ⟨t,ht⟩ := (red_eq_zero_iff _).mp h0
-  have hv2 : v^2=1+2*t := sub_eq_iff_eq_add'.mp ht
-  have hv4 : v^4=1 := by
-    rw [show v^4=(v^2)^2 by ring,hv2,show (1+2*t)^2=1+4*(t+t^2) by ring,
-      four_zero,zero_mul,add_zero]
-  exact ⟨⟨v,v^3,by rw [← pow_succ',hv4],by rw [← pow_succ,hv4]⟩,rfl⟩
-
-theorem red_inv_eq_self {d : ℕ} (v : (BRing (ZMod 4) d)ˣ)
-    (h : augment (red (v : BRing (ZMod 4) d))=1) :
-    red (↑v⁻¹ : BRing (ZMod 4) d) = red (v : BRing (ZMod 4) d) := by
-  have hInv : red (v : BRing (ZMod 4) d) * red (↑v⁻¹ : BRing (ZMod 4) d) = 1 := by
-    rw [← map_mul,Units.mul_inv,map_one]
-  calc
-    _ = 1*red (↑v⁻¹ : BRing (ZMod 4) d) := by simp
-    _ = (red (v : BRing (ZMod 4) d)*red (v : BRing (ZMod 4) d)) *
-      red (↑v⁻¹ : BRing (ZMod 4) d) := by rw [binary_square_eq_one _ h]
-    _ = _ := by rw [mul_assoc,hInv,mul_one]
 
 end TruthMines.Results.GenericCayleyOrderTwo

@@ -62,19 +62,6 @@ theorem quadratic_mul (d : ℕ) (a b : BRing R d) (ha : quadratic R d a) :
       ((splitCoordinates R d a).1-2*(splitCoordinates R d a).2)*(splitCoordinates R d b).2)=0
     simp [hA,hB]
 
-theorem quadratic_map {S : Type*} [CommRing S] (f : R →+* S)
-    (d : ℕ) (a : BRing R d) (ha : quadratic R d a) :
-    quadratic S d (AddMonoidAlgebra.mapRingHom (Vertex d) f a) := by
-  induction d with
-  | zero => simp [quadratic,augment_map,show augment a=0 from ha]
-  | succ d ih =>
-    change quadratic S d (binaryCoordinates S (coordinateSplit d)
-      (AddMonoidAlgebra.mapRingHom _ f a)).1 ∧
-      augment (binaryCoordinates S (coordinateSplit d)
-      (AddMonoidAlgebra.mapRingHom _ f a)).2=0
-    rw [binaryCoordinates_map]
-    exact ⟨ih _ ha.1,by simp [augment_map,ha.2]⟩
-
 theorem aug_zero_base (a : BRing R 0) (ha : augment a=0) : a=0 := by
   have hs : ∀ v : Vertex 0, v=0 := fun _ => Subsingleton.elim _ _
   have hcoeff : augment a = a.coeff 0 := by

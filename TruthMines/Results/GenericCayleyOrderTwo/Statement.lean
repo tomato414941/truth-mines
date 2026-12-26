@@ -41,22 +41,6 @@ def connected {r : ℕ} (w : Vertex r → ℕ) : Prop :=
 def primitive {r : ℕ} (w : Vertex r → ℕ) : Prop :=
   ∀ d : ℕ, (∀ v, d ∣ w v) → d=1
 
-abbrev MatrixCokernel {ι R : Type*} [Fintype ι] [DecidableEq ι] [CommRing R]
-    (L : Matrix ι ι R) := (ι → R) ⧸ L.mulVecLin.toAddMonoidHom.range
-
-/-- Weighted directions projected under a split of the generator sum. -/
-def projectedWeights {d : ℕ} (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d)
-    (w : Vertex (d+1) → ℕ) (y : Vertex d) : ℕ :=
-  w (e.symm (0,y)) + w (e.symm (1,y))
-
-/-- Coefficients of the actual convolution operator of a Laplacian. -/
-def laplacianCoeff (R : Type*) [CommRing R] {d : ℕ} (q : Vertex d → ℕ) (y : Vertex d) : R :=
-  (if y=0 then ∑ z, (q z : R) else 0) - (q y : R)
-
-def convolution {R : Type*} [CommRing R] {d : ℕ}
-    (a b : Vertex d → R) (y : Vertex d) : R :=
-  ∑ v, a v * b (y+v)
-
 /-- Degree of an integral or modular divisor. -/
 def degree (R : Type*) [CommRing R] (d : ℕ) : (Vertex d → R) →+ R where
   toFun x := ∑ v, x v

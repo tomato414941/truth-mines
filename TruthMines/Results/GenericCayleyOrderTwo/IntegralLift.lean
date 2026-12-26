@@ -140,15 +140,6 @@ theorem power_reduceInt_zero (n : ℕ) (d : ℕ) :
     reduceInt n ((2:BRing ℤ d)^n)=0 :=
   (reduceInt_eq_zero_iff _ _).mpr ⟨1,by simp⟩
 
-theorem reduceInt_lower (n m : ℕ) (hmn : m≤n) {d : ℕ} (a b : BRing ℤ d)
-    (h : reduceInt n a=reduceInt n b) : reduceInt m a=reduceInt m b := by
-  have hz : reduceInt n (a-b)=0 := by rw [map_sub,h,sub_self]
-  obtain ⟨c,hc⟩ := (reduceInt_eq_zero_iff _ _).mp hz
-  have hz' : reduceInt m (a-b)=0 := (reduceInt_eq_zero_iff _ _).mpr
-    ⟨(2:BRing ℤ d)^(n-m)*c,by rw [hc,← mul_assoc,← pow_add,Nat.add_sub_of_le hmn]⟩
-  rw [map_sub,sub_eq_zero] at hz'
-  exact hz'
-
 theorem FInt_congr (n : ℕ) {d : ℕ} (P Q : BRing ℤ d) (hP : augment P=0)
     (hQ : augment Q=0) (h : reduceInt n P=reduceInt n Q) :
     reduceInt n (FInt P)=reduceInt n (FInt Q) := by

@@ -60,8 +60,6 @@ theorem augment_map {S : Type*} [CommRing S] [Fintype G]
 theorem add_self_zero (v : G) : v+v=0 := by
   rw [← two_smul (ZMod 2) v,show (2 : ZMod 2)=0 by decide,zero_smul]
 
-theorem card_vertex (d : ℕ) : Fintype.card (Vertex d) = 2^d := by simp [Vertex]
-
 def coordinateSplit (d : ℕ) : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d where
   toFun v := (v 0,Fin.tail v)
   invFun p := Fin.cons p.1 p.2

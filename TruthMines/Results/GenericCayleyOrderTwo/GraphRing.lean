@@ -13,6 +13,15 @@ open AddMonoidAlgebra
 
 variable {R : Type*} [CommRing R]
 
+/-- Weighted directions projected under a split of the generator sum. -/
+def projectedWeights {d : ℕ} (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d)
+    (w : Vertex (d+1) → ℕ) (y : Vertex d) : ℕ :=
+  w (e.symm (0,y)) + w (e.symm (1,y))
+
+/-- Coefficients of the actual convolution operator of a Laplacian. -/
+def laplacianCoeff (R : Type*) [CommRing R] {d : ℕ} (q : Vertex d → ℕ) (y : Vertex d) : R :=
+  (if y=0 then ∑ z, (q z : R) else 0) - (q y : R)
+
 def ringLaplacian (R : Type*) [CommRing R] {d : ℕ}
     (w : Vertex d → ℕ) : BRing R d :=
   ∑ v, (single 0 (w v : R)-single v (w v : R))
@@ -60,11 +69,6 @@ theorem coeff_product {d : ℕ} (a b : BRing R d) (y : Vertex d) :
   have hv : -v=v := by rw [neg_eq_iff_add_eq_zero]; exact add_self_zero v
   rw [hv]
 
-theorem convolution_coeff {d : ℕ} (a b : BRing R d) (y : Vertex d) :
-    (a*b).coeff y = convolution a.coeff b.coeff y := by
-  rw [mul_comm,coeff_product]
-  simp [convolution,mul_comm]
-
 theorem convolutionMatrix_action {d : ℕ} (a b : BRing R d) :
     coeffCoordinates (a*b) = convolutionMatrix a *ᵥ coeffCoordinates b := by
   ext y
@@ -76,14 +80,6 @@ theorem convolutionMatrix_laplacian {d : ℕ} (w : Vertex d → ℕ) :
   have he : y+z=0 ↔ y=z := by
     rw [add_eq_zero_iff_eq_neg,show -z=z from neg_eq_iff_add_eq_zero.mpr (add_self_zero z)]
   simp [convolutionMatrix,ringLaplacian_coeff,laplacianCoeff,laplacian,he]
-
-theorem convolutionMatrix_two_mul {d : ℕ} (a : BRing R d) :
-    convolutionMatrix (2*a) = (2 : R) • convolutionMatrix a := by
-  ext y z
-  have h : (2 : BRing R d) = single 0 (2 : R) :=
-    AddMonoidAlgebra.natCast_def (R := R) (M := Vertex d) 2
-  change ((2*a : BRing R d)).coeff (y+z) = 2*a.coeff (y+z)
-  rw [h,mul_comm,AddMonoidAlgebra.coeff_mul_single_zero,mul_comm]
 
 theorem sum_split {A : Type*} [AddCommMonoid A] {d : ℕ}
     (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d) (a : Vertex (d+1) → A) :
@@ -156,20 +152,6 @@ theorem quadratic_ringLap_iff (d : ℕ) (w : Vertex d → ℕ) :
 def weightsOfBinary {d : ℕ} (a : BRing (ZMod 2) d) (v : Vertex d) : ℕ :=
   if v=0 then 0 else (a.coeff v).val+2
 
-theorem weightsOfBinary_zero {d : ℕ} (a : BRing (ZMod 2) d) :
-    weightsOfBinary a 0=0 := by simp [weightsOfBinary]
-
-theorem weightsOfBinary_connected {d : ℕ} (a : BRing (ZMod 2) d) :
-    connected (weightsOfBinary a) := by
-  apply top_unique
-  intro v _
-  by_cases hv : v=0
-  · rw [hv]
-    exact Submodule.zero_mem _
-  · apply Submodule.subset_span
-    change weightsOfBinary a v ≠ 0
-    simp [weightsOfBinary,hv]
-
 theorem ringLap_weightsOfBinary {d : ℕ} (a : BRing (ZMod 2) d)
     (ha : augment a=0) : ringLaplacian (ZMod 2) (weightsOfBinary a)=a := by
   unfold ringLaplacian
@@ -189,10 +171,5 @@ theorem ringLap_weightsOfBinary {d : ℕ} (a : BRing (ZMod 2) d)
       have h2 : (2 : BRing (ZMod 2) d)=0 := two_zero_bring (by decide) d
       apply neg_eq_iff_add_eq_zero.mpr
       rw [← two_mul,h2,zero_mul]
-
-theorem weightsOfBinary_nongeneric {d : ℕ} (a : BRing (ZMod 2) d)
-    (ha : quadratic _ d a) : ¬generic (weightsOfBinary a) := by
-  rw [← quadratic_ringLap_iff,ringLap_weightsOfBinary _ (quadratic_aug d a ha)]
-  exact ha
 
 end TruthMines.Results.GenericCayleyOrderTwo
