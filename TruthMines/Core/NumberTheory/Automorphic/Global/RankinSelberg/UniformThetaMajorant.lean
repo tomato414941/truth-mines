@@ -67,7 +67,7 @@ theorem tsum_norm_rowScaleRight_ge_one_le {n : ℕ} {K : Type*} [Field K] [Numbe
     (uniformVectorHeightBound_singleton hΦ) M
   exact ⟨C,hC,h Φ (mem_singleton _)⟩
 
-/-- Uniform `mirabolicTheta` rapid decay for `1 ≤ |t|_{𝔸_K}` across all `g : AdelicGL n K`. -/
+/-- Uniform `mirabolicTheta` rapid decay for `1 ≤ |t|_{𝔸_K}` across all `g : AdelicGL n K`. The constant is uniform over every test in the set P. -/
 theorem family_mirabolicTheta_uniform_rapid_decay_ge_one {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (P : Set ((Fin n→Adele K)→ℂ)) (hP : UniformVectorHeightBound P) (M : ℕ) :
     ∃ C ≥ 0, ∀ Φ∈P,∀ (g : AdelicGL n K) (t : Idele K), 1 ≤ Idele.moduleCharacter t →
@@ -90,7 +90,7 @@ theorem mirabolicTheta_uniform_rapid_decay_ge_one {n : ℕ} {K : Type*} [Field K
   exact ⟨C,hC,h Φ (mem_singleton _)⟩
 
 /-- Uniform rapid decay of `mirabolicCentered n (mirabolicTheta Ψ h) b u` on the entire half-space
-`1 ≤ |u|_{𝔸_K}` across all `h : AdelicGL n K`. -/
+`1 ≤ |u|_{𝔸_K}` across all `h : AdelicGL n K`. The constant is uniform over every test in the set P. -/
 theorem family_mirabolicCentered_uniform_decay_ge_one {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (P : Set ((Fin n→Adele K)→ℂ)) (hP : UniformVectorHeightBound P)
     (b : Idele K) (M : ℕ) :
@@ -185,7 +185,7 @@ theorem mirabolicCentered_uniform_decay_ge_one {n : ℕ} {K : Type*} [Field K] [
     (uniformVectorHeightBound_singleton hΨ) b M
   exact ⟨C,hC,h Ψ (mem_singleton _)⟩
 
-/-- Uniform closed-ball polynomial height bound for the entire numerator, simultaneously over finite-order characters. -/
+/-- Uniform closed-ball polynomial height bound for the entire numerator, simultaneously over finite-order characters. The constant is uniform over every test in the set P. -/
 
 theorem family_mirabolicCompletedNum_uniform_closedBall_bound
     {n : ℕ} {K : Type*} [Field K] [NumberField K]
@@ -388,7 +388,7 @@ theorem mirabolicCompletedNum_uniform_closedBall_bound
 
 /-- Uniform ball polynomial height bound on **both** `mirabolicCompletedNum Φ ω g a s` and its
 complex derivative `deriv (mirabolicCompletedNum Φ ω g a) s` across all `g ∈ AdelicGL n K` with
-`determinantModulus n K g = 1` and all `s ∈ Metric.ball s₀ R`. -/
+`determinantModulus n K g = 1` and all `s ∈ Metric.ball s₀ R`. The constant is uniform over every test in the set P. -/
 theorem family_mirabolicCompletedNum_and_deriv_uniform_ball_bound
     {n : ℕ} {K : Type*} [Field K] [NumberField K]
     (P : Set ((Fin n→Adele K)→ℂ))
