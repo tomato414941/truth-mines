@@ -1,7 +1,12 @@
 module
 
 import all TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.HasseBound
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.RatFuncSubstitutionHeight
+public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.AddSubMap
+public import Mathlib.RingTheory.Polynomial.Dickson
+public import TruthMines.Core.Algebra.Polynomial.ConjugateQuadraticRoots
+import TruthMines.Core.FieldTheory.RationalFunction.Substitution
+import TruthMines.Core.FieldTheory.RationalFunction.NormalizedPair
+import TruthMines.Core.FieldTheory.RationalFunction.CoefficientMap
 import Mathlib.Tactic.Abel
 
 /-! # Elliptic Frobenius characteristic roots and point counts
@@ -17,6 +22,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 open Polynomial WeierstrassCurve WeierstrassCurve.Affine
+open TruthMines.Core.FieldTheory.RationalFunction
 open scoped Classical
 
 variable {k : Type*} [Field k] {W : WeierstrassCurve k} [W.IsElliptic]
@@ -108,18 +114,6 @@ private theorem heightPolar_eq_zero_of_height_zero {P Q : FPoint W}
   dsimp [n] at hnonneg
   nlinarith
 
-private theorem ratFunc_eq_of_normalized_pair (r : RatFunc k) (p q : k[X])
-    (hq : q.Monic) (hcop : IsCoprime p q)
-    (h : r = algebraMap _ _ p / algebraMap _ _ q) :
-    r.num = p ∧ r.denom = q := by
-  have hx := (RatFunc.num_mul_eq_mul_denom_iff hq.ne_zero).mpr h
-  have hd₁ : r.denom ∣ q := (RatFunc.denom_dvd hq.ne_zero).mpr ⟨p,h⟩
-  have hd₂ : q ∣ r.denom := hcop.symm.dvd_of_dvd_mul_left (by rw [← hx]; exact dvd_mul_left q r.num)
-  have hq' := Polynomial.eq_of_monic_of_associated r.monic_denom hq
-    (associated_of_dvd_dvd hd₁ hd₂)
-  rw [hq'] at hx
-  exact ⟨mul_right_cancel₀ hq.ne_zero hx,hq'⟩
-
 private theorem rationalDegree_pow (r : RatFunc k) (n : ℕ) :
     max (r^n).num.natDegree (r^n).denom.natDegree =
       n * max r.num.natDegree r.denom.natDegree := by
@@ -128,7 +122,7 @@ private theorem rationalDegree_pow (r : RatFunc k) (n : ℕ) :
   obtain ⟨ha,hb⟩ := ratFunc_eq_of_normalized_pair (r^n) (r.num^n) (r.denom^n)
     (r.monic_denom.pow _) (r.isCoprime_num_denom.pow) h
   rw [ha,hb,Polynomial.natDegree_pow,Polynomial.natDegree_pow,
-    mul_comm r.num.natDegree,mul_comm r.denom.natDegree,← mul_max]
+    ← mul_max]
 
 private theorem positiveHeight_nonconstant {x y : WeierstrassFuncField W}
     {h : (W.toAffine.baseChange (WeierstrassFuncField W)).Nonsingular x y}
@@ -366,6 +360,7 @@ private theorem frobenius_characteristic_height [Finite k] :
   have hSdeg : (projHeight (F-P):ℤ)=q+1-t := by
     rw [show F-P=-(P-F) by abel,projHeight_neg]
     dsimp [t]
+    rw [sub_sub_cancel]
     exact_mod_cast hLang
   have hsq := height_Lang_square (W:=W)
   dsimp only at hsq
@@ -409,12 +404,9 @@ private theorem frobenius_characteristic_height [Finite k] :
 
 /-! Coefficient extension preserves all normalized coordinate degrees. -/
 
-private def coefficientRatMap (L : Type*) [Field L] [Algebra k L] :
-    RatFunc k →ₐ[k] RatFunc L :=
-  let f := Polynomial.mapAlgHom (Algebra.ofId k L)
-  RatFunc.mapAlgHom f (nonZeroDivisors_le_comap_nonZeroDivisors_of_injective _ <| by
-    intro p q h
-    exact Polynomial.map_injective (algebraMap k L).injective h)
+private abbrev coefficientRatMap (L : Type*) [Field L] [Algebra k L] :
+    RatFunc k →+* RatFunc L :=
+  coefficientMap (algebraMap k L)
 
 private theorem coefficientRatMap_apply (L : Type*) [Field L] [Algebra k L]
     (x : RatFunc k) :
@@ -425,8 +417,9 @@ private theorem coefficientRatMap_apply (L : Type*) [Field L] [Algebra k L]
 
 private theorem coefficientRatMap_X (L : Type*) [Field L] [Algebra k L] :
     coefficientRatMap L (RatFunc.X : RatFunc k)=RatFunc.X := by
-  rw [coefficientRatMap_apply]
-  simp
+  change coefficientMap (algebraMap k L) (algebraMap k[X] (RatFunc k) X) =
+    algebraMap L[X] (RatFunc L) X
+  rw [coefficientMap_polynomial,Polynomial.map_X]
 
 private theorem coefficientRatMap_degree (L : Type*) [Field L] [Algebra k L]
     (x : RatFunc k) :
@@ -444,7 +437,9 @@ private def coefficientFuncMap (L : Type*) [Field L] [Algebra k L] :
     WeierstrassFuncField W →+* WeierstrassFuncField (W.baseChange L) := by
   let φ := coefficientRatMap (k:=k) L
   have hC (c : k) : φ (RatFunc.C c) = RatFunc.C (algebraMap k L c) := by
-    exact φ.commutes c
+    change coefficientMap (algebraMap k L) (algebraMap k (RatFunc k) c) =
+      algebraMap L (RatFunc L) (algebraMap k L c)
+    exact coefficientMap_const (algebraMap k L) c
   have hX : φ RatFunc.X = RatFunc.X := coefficientRatMap_X L
   have hA : φ (weierstrassRatA W)=weierstrassRatA (W.baseChange L) := by
     simp [weierstrassRatA,weierstrassPolyA,map_add,map_mul,hC,hX,WeierstrassCurve.baseChange]
@@ -468,7 +463,7 @@ private def coefficientPointMap (L : Type*) [Field L] [Algebra k L] :
       commutes' := by
         intro c
         apply WeierstrassFuncField.ext <;> simp [coefficientFuncMap,WeierstrassFuncField.algebraMap_F_apply]
-        exact (coefficientRatMap L).commutes c }
+        exact coefficientMap_const (algebraMap k L) c }
   exact Point.map (W' := W.toAffine) φ
 
 private theorem coefficientPointMap_height (L : Type*) [Field L] [Algebra k L]
@@ -565,10 +560,18 @@ private theorem iterFrobenius_comm [Finite k] (n : ℕ) (P : FPoint W) :
 
 /-- The power sums of the two roots of X²−tX+q, integrally defined
 without making a choice of an algebraic closure or roots. -/
-def frobeniusTracePower (q t : ℤ) : ℕ → ℤ
-  | 0 => 2
-  | 1 => t
-  | n+2 => t*frobeniusTracePower q t (n+1)-q*frobeniusTracePower q t n
+def frobeniusTracePower (q t : ℤ) (n : ℕ) : ℤ :=
+  (Polynomial.dickson 1 q n).eval t
+
+@[simp] theorem frobeniusTracePower_zero (q t : ℤ) : frobeniusTracePower q t 0=2 := by
+  norm_num [frobeniusTracePower]
+
+@[simp] theorem frobeniusTracePower_one (q t : ℤ) : frobeniusTracePower q t 1=t := by
+  simp [frobeniusTracePower]
+
+@[simp] theorem frobeniusTracePower_add_two (q t : ℤ) (n : ℕ) :
+    frobeniusTracePower q t (n+2)=t*frobeniusTracePower q t (n+1)-q*frobeniusTracePower q t n := by
+  simp [frobeniusTracePower,Polynomial.dickson_add_two]
 
 private theorem heightPolar_iterFrobenius_generic [Finite k] (n : ℕ) :
     let P := genericPoint W
@@ -627,12 +630,12 @@ private theorem heightPolar_iterFrobenius_generic [Finite k] (n : ℕ) :
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rcases n with _ | _ | n
-    · exact hbase
-    · exact hFP
-    · rw [hrec,frobeniusTracePower,ih (n+1) (by omega),ih n (by omega)]
+    · simpa using hbase
+    · simpa using hFP
+    · rw [hrec,frobeniusTracePower_add_two,ih (n+1) (by omega),ih n (by omega)]
 
 /-- Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed.,
-V.2.3.1(a): the point count over every finite extension is governed
+V.2.3.1(a), point-count formula: the count over every finite extension is governed
 by the integral characteristic-root power sums of the original curve. -/
 theorem finiteField_pointCount_eq_frobeniusTracePower
     [Finite k] (W : WeierstrassCurve k) [W.IsElliptic]
@@ -685,9 +688,9 @@ theorem frobeniusTracePower_eq_pow_add {R : Type*} [CommRing R]
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rcases n with _ | _ | n
-    · norm_num [frobeniusTracePower]
-    · simpa [frobeniusTracePower] using hs.symm
-    · rw [frobeniusTracePower]
+    · norm_num
+    · simpa using hs.symm
+    · rw [frobeniusTracePower_add_two]
       push_cast
       rw [ih (n+1) (by omega),ih n (by omega),← hs,← hp]
       simp only [pow_succ]
@@ -707,5 +710,34 @@ theorem finiteField_pointCount_eq_rootSum
   push_cast at h
   rw [frobeniusTracePower_eq_pow_add _ _ α β hs hp] at h
   linear_combination h
+
+
+/-- Silverman V.2.3.1(a), including the complex conjugacy and exact
+moduli of the characteristic roots and the point counts over every
+finite extension. Repeated roots are allowed. -/
+theorem finiteField_frobenius_roots [Finite k] (W : WeierstrassCurve k) [W.IsElliptic] :
+    ∃ α β : ℂ,
+      α+β=((Nat.card k : ℤ)+1-Nat.card W.toAffine.Point : ℤ) ∧
+      α*β=(Nat.card k : ℂ) ∧
+      β=starRingEnd ℂ α ∧
+      ‖α‖=Real.sqrt (Nat.card k : ℝ) ∧
+      ‖β‖=Real.sqrt (Nat.card k : ℝ) ∧
+      ∀ (L : Type*) [Field L] [Finite L] [Algebra k L],
+        (Nat.card (W.baseChange L).toAffine.Point : ℂ) =
+          (Nat.card L : ℂ)+1-α^(Module.finrank k L)-β^(Module.finrank k L) := by
+  let q : ℤ := Nat.card k
+  let t : ℤ := q+1-Nat.card W.toAffine.Point
+  have hh : (t : ℝ)^2≤4*(q : ℝ) := by exact_mod_cast hasse_bound_finiteField W
+  obtain ⟨α,β,hs,hp,hc,ha,hb⟩ :=
+    TruthMines.Core.Algebra.Polynomial.exists_conjugate_quadratic_roots
+      (t : ℝ) (q : ℝ) hh
+  have hs' : α+β=(t:ℂ) := by exact_mod_cast hs
+  have hp' : α*β=(q:ℂ) := by exact_mod_cast hp
+  refine ⟨α,β,hs',?_,hc,?_,?_,?_⟩
+  · simpa [q] using hp'
+  · simpa [q] using ha
+  · simpa [q] using hb
+  · intro L _ _ _
+    exact finiteField_pointCount_eq_rootSum W L α β hs' hp'
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction

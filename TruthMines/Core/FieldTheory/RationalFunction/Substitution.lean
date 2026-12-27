@@ -10,7 +10,7 @@ public import Mathlib.FieldTheory.Relrank
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.NumberTheory.EllipticArithmetic
+namespace TruthMines.Core.FieldTheory.RationalFunction
 
 open IntermediateField
 
@@ -70,4 +70,4 @@ theorem rationalSubstitution_degree (x y : RatFunc k)
     RatFunc.finrank_eq_max_natDegree] at ht
   exact ht.symm
 
-end TruthMines.Core.NumberTheory.EllipticArithmetic
+end TruthMines.Core.FieldTheory.RationalFunction

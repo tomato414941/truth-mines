@@ -3,6 +3,7 @@ module
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.AddSubMap
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.FieldTheory.RatFunc.Degree
+import TruthMines.Core.FieldTheory.RationalFunction.NormalizedPair
 
 /-!
 # Hasse's Theorem Over Arbitrary Finite Fields
@@ -2451,32 +2452,9 @@ private theorem genericFrobHeightData {F : Type*} [Field F] [Finite F]
       algebraMap F[X] (RatFunc F) N'_poly / algebraMap F[X] (RatFunc F) D'_poly := by
     rw [hx_sum_u, hN'_eq, hdX2_eq, map_mul, map_mul,
       mul_div_mul_left _ _ (RatFunc.algebraMap_ne_zero hG_monic.ne_zero)]
-  have hD'_eq_denom : x_sum.u.denom = D'_poly := by
-    have hcross : x_sum.u.num * D'_poly = N'_poly * x_sum.u.denom := by
-      have h1 := hx_sum_reduced
-      conv_lhs at h1 => rw [← RatFunc.num_div_denom x_sum.u]
-      rw [div_eq_div_iff (RatFunc.algebraMap_ne_zero x_sum.u.denom_ne_zero)
-        (RatFunc.algebraMap_ne_zero hD'_monic.ne_zero), ← map_mul, ← map_mul] at h1
-      exact RatFunc.algebraMap_injective F h1
-    have hdvd1 : D'_poly ∣ x_sum.u.denom := by
-      have h : D'_poly ∣ x_sum.u.num * D'_poly := dvd_mul_left D'_poly x_sum.u.num
-      rw [hcross] at h
-      exact hcop_N'_D'.symm.dvd_of_dvd_mul_left h
-    have hdvd2 : x_sum.u.denom ∣ D'_poly := by
-      have h : x_sum.u.denom ∣ N'_poly * x_sum.u.denom := dvd_mul_left _ _
-      rw [← hcross, mul_comm] at h
-      exact x_sum.u.isCoprime_num_denom.symm.dvd_of_dvd_mul_right h
-    have hassoc : Associated x_sum.u.denom D'_poly := associated_of_dvd_dvd hdvd2 hdvd1
-    exact eq_of_monic_of_associated (RatFunc.monic_denom x_sum.u) hD'_monic hassoc
-  have hN'_eq_num : x_sum.u.num = N'_poly := by
-    have hcross : x_sum.u.num * D'_poly = N'_poly * x_sum.u.denom := by
-      have h1 := hx_sum_reduced
-      conv_lhs at h1 => rw [← RatFunc.num_div_denom x_sum.u]
-      rw [div_eq_div_iff (RatFunc.algebraMap_ne_zero x_sum.u.denom_ne_zero)
-        (RatFunc.algebraMap_ne_zero hD'_monic.ne_zero), ← map_mul, ← map_mul] at h1
-      exact RatFunc.algebraMap_injective F h1
-    rw [hD'_eq_denom] at hcross
-    exact mul_right_cancel₀ hD'_monic.ne_zero hcross
+  obtain ⟨hN'_eq_num,hD'_eq_denom⟩ :=
+    TruthMines.Core.FieldTheory.RationalFunction.ratFunc_eq_of_normalized_pair
+      x_sum.u N'_poly D'_poly hD'_monic hcop_N'_D' hx_sum_reduced
   have hN'_ne : N'_poly ≠ 0 := by
     intro h0
     have hNP0 : N_P.u = 0 := by rw [hN'_eq, h0, mul_zero]
