@@ -17,6 +17,7 @@ required by the self-dual complex Haar normalization.
 set_option autoImplicit false
 
 open Matrix Polynomial
+open TruthMines.Core.NumberTheory.Automorphic
 open scoped Classical Matrix BigOperators Polynomial ComplexConjugate
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
@@ -58,8 +59,7 @@ private theorem det_mixedComplexification4 : mixedComplexification4.det = -2 * C
 
 private theorem det_ellipticComplexification4 : ellipticComplexification4.det = (-2 * Complex.I)^2 := by
   rw [Matrix.det_succ_row_zero,Fin.sum_univ_four]
-  norm_num [ellipticComplexification4,Matrix.det_fin_three,Matrix.submatrix,Fin.succAbove]
-  ring
+  norm_num [ellipticComplexification4,Matrix.det_fin_three,Matrix.submatrix,Fin.succAbove,Complex.I_sq]
 
 private theorem mixedComplexification_mul4 (a b : ℝ) (z : ℂ) :
     mixedComplexification4 * (mixedEvaluation4 a b z).map Complex.ofRealHom =
@@ -67,6 +67,7 @@ private theorem mixedComplexification_mul4 (a b : ℝ) (z : ℂ) :
   ext i j
   fin_cases i <;> simp [mixedComplexification4,mixedEvaluation4,Matrix.mul_apply,
     Matrix.vandermonde_apply,Fin.sum_univ_four]
+  all_goals rw [← map_pow (starRingEnd ℂ)]
   all_goals apply Complex.ext <;> simp
 
 private theorem ellipticComplexification_mul4 (z w : ℂ) :
@@ -75,6 +76,7 @@ private theorem ellipticComplexification_mul4 (z w : ℂ) :
   ext i j
   fin_cases i <;> simp [ellipticComplexification4,ellipticEvaluation4,Matrix.mul_apply,
     Matrix.vandermonde_apply,Fin.sum_univ_four]
+  all_goals rw [← map_pow (starRingEnd ℂ)]
   all_goals apply Complex.ext <;> simp
 
 private theorem det_vandermonde4 (z : Fin 4 → ℂ) :
@@ -87,7 +89,8 @@ private theorem det_vandermonde4 (z : Fin 4 → ℂ) :
   have h2 : Finset.Ioi (2 : Fin 4) = {3} := by decide
   have h3 : Finset.Ioi (3 : Fin 4) = ∅ := by decide
   rw [h0,h1,h2,h3]
-  norm_num [Finset.prod_insert]
+  simp [Finset.prod_insert, show (1 : Fin 4) ∉ ({2,3} : Finset (Fin 4)) by decide,
+    show (2 : Fin 4) ∉ ({3} : Finset (Fin 4)) by decide]
   ring
 
 /-- The Vandermonde modulus is precisely the square root of the actual
@@ -96,8 +99,8 @@ theorem vandermonde_norm_eq_sqrt_disc4 (b : Fin 3 → ℝ) (c : ℝ) (z : Fin 4 
     (hb : (fun i => (b i : ℂ)) = vietaQuarticB (z 0) (z 1) (z 2) (z 3))
     (hc : (c : ℂ) = z 0*z 1*z 2*z 3) :
     ‖(Matrix.vandermonde z).det‖ = Real.sqrt |quarticDiscPoly b c| := by
-  have hD : (quarticDiscPoly b c : ℂ) = (Matrix.vandermonde z).det ^ 2 := by
-    rw [show (quarticDiscPoly b c : ℂ) = quarticDiscPoly (fun i => (b i : ℂ)) (c : ℂ) from
+  have hD : ((quarticDiscPoly b c : ℝ) : ℂ) = (Matrix.vandermonde z).det ^ 2 := by
+    rw [show ((quarticDiscPoly b c : ℝ) : ℂ) = quarticDiscPoly (fun i => (b i : ℂ)) (c : ℂ) from
       map_quarticDiscPoly Complex.ofRealHom b c, hb, hc, quarticDiscPoly_vieta,
       det_vandermonde4]
     ring
@@ -110,18 +113,21 @@ and imaginary change of coordinates, even for arbitrary real parameters. -/
 theorem mixedEvaluation_abs_det4 (a b : ℝ) (z : ℂ) :
     2 * |(mixedEvaluation4 a b z).det| = ‖(Matrix.vandermonde ![(a : ℂ),(b : ℂ),z,conj z]).det‖ := by
   have h := congrArg (fun A : C4 => ‖A.det‖) (mixedComplexification_mul4 a b z)
-  rw [Matrix.det_mul,det_mixedComplexification4,← RingHom.map_det,Complex.ofRealHom_apply,
-    norm_mul, norm_mul, norm_neg, Complex.norm_ofNat, Complex.norm_I, mul_one,
-    Complex.norm_real,Real.norm_eq_abs] at h
+  have hm : ((mixedEvaluation4 a b z).map Complex.ofRealHom).det =
+      ((mixedEvaluation4 a b z).det : ℂ) := (RingHom.map_det Complex.ofRealHom _).symm
+  rw [Matrix.det_mul,det_mixedComplexification4,hm,norm_mul,norm_mul,norm_neg,
+    Complex.norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs] at h
+  norm_num at h
   exact h
 
 theorem ellipticEvaluation_abs_det4 (z w : ℂ) :
     4 * |(ellipticEvaluation4 z w).det| = ‖(Matrix.vandermonde ![z,conj z,w,conj w]).det‖ := by
   have h := congrArg (fun A : C4 => ‖A.det‖) (ellipticComplexification_mul4 z w)
-  rw [Matrix.det_mul,det_ellipticComplexification4,← RingHom.map_det,Complex.ofRealHom_apply,
-    norm_mul,norm_pow,norm_mul,norm_neg, Complex.norm_ofNat, Complex.norm_I,mul_one,
-    Complex.norm_real,Real.norm_eq_abs] at h
-  norm_num at h ⊢
+  have hm : ((ellipticEvaluation4 z w).map Complex.ofRealHom).det =
+      ((ellipticEvaluation4 z w).det : ℂ) := (RingHom.map_det Complex.ofRealHom _).symm
+  rw [Matrix.det_mul,det_ellipticComplexification4,hm,norm_mul,norm_pow,norm_mul,norm_neg,
+    Complex.norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs] at h
+  norm_num at h
   exact h
 
 /-- Root evaluation is an intertwiner of the actual companion action over
@@ -134,7 +140,7 @@ theorem vandermonde_mul_companion4 {R : Type*} [CommRing R]
   ext i j
   fin_cases j <;> simp [Matrix.mul_apply,Fin.sum_univ_four,Matrix.vandermonde_apply,
     companionMatrix4,quarticCompanionCoeff4,Matrix.diagonal_apply]
-  all_goals first | ring | linear_combination -(hroot i)
+  all_goals first | (ring; done) | linear_combination -(hroot i)
 
 private theorem mixedComplexification_intertwines4 (a b : ℝ) (z : ℂ) :
     mixedComplexification4 * (mixedMat4 a b z).map Complex.ofRealHom =
@@ -143,7 +149,7 @@ private theorem mixedComplexification_intertwines4 (a b : ℝ) (z : ℂ) :
   fin_cases i <;> fin_cases j <;>
     simp [mixedComplexification4,mixedMat4,Matrix.mul_apply,Fin.sum_univ_four,
       Matrix.diagonal_apply]
-  all_goals apply Complex.ext <;> simp <;> ring
+  all_goals apply Complex.ext <;> simp
 
 private theorem ellipticComplexification_intertwines4 (z w : ℂ) :
     ellipticComplexification4 * (ellipticMat4 z w).map Complex.ofRealHom =
@@ -152,7 +158,7 @@ private theorem ellipticComplexification_intertwines4 (z w : ℂ) :
   fin_cases i <;> fin_cases j <;>
     simp [ellipticComplexification4,ellipticMat4,Matrix.mul_apply,Fin.sum_univ_four,
       Matrix.diagonal_apply]
-  all_goals apply Complex.ext <;> simp <;> ring
+  all_goals apply Complex.ext <;> simp
 
 private theorem cancel_complexification4 (S : C4) (hS : S.det ≠ 0) (X Y : M4)
     (h : S * X.map Complex.ofRealHom = S * Y.map Complex.ofRealHom) : X = Y := by
