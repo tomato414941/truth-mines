@@ -164,6 +164,7 @@ theorem CompactRowPairInput.exists_cross
 end Pair
 
 
+include μC in
 /-- Jacquet--Shalika II, Remark 3.8 (p.804): genuine meromorphic
 continuation of the partial equal-rank Rankin--Selberg function.
 Here the two actual unitary cuspidal constituents have a finite-order
