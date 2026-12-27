@@ -305,6 +305,121 @@ private theorem U_logDeriv_second_re_pos :
   simpa [Complex.mul_re] using mul_pos (by norm_num : (0 : ℝ) < 12)
     xi_logDeriv_second_re_pos
 
+private abbrev alphaR (κ : ℕ) : ℝ := (κ : ℝ) - 1/2
+private abbrev alphaC (κ : ℕ) : ℂ := (alphaR κ : ℂ)
+
+private theorem alphaR_pos {κ : ℕ} (hκ : 2 ≤ κ) : 0 < alphaR κ := by
+  have h : (2 : ℝ) ≤ (κ : ℝ) := by exact_mod_cast hκ
+  dsimp [alphaR]
+  linarith
+
+private theorem alphaC_ne_zero {κ : ℕ} (hκ : 2 ≤ κ) : alphaC κ ≠ 0 :=
+  ofReal_ne_zero.mpr (alphaR_pos hκ).ne'
+
+private theorem affinePlus_derivative (a w : ℂ) :
+    HasDerivAt (fun z : ℂ => a+z) 1 w := by
+  convert (hasDerivAt_const w a).add (hasDerivAt_id w) using 1
+  · rfl
+  · simp
+
+private theorem affineMinus_derivative (a w : ℂ) :
+    HasDerivAt (fun z : ℂ => a-z) (-1) w := by
+  convert (hasDerivAt_const w a).sub (hasDerivAt_id w) using 1
+  · rfl
+  · simp
+
+private theorem E_logDeriv_eq_near_zero {κ : ℕ} (hκ : 2 ≤ κ) :
+    logDeriv (E_unit κ) =ᶠ[𝓝 (0 : ℂ)] fun w =>
+      logDeriv U_mellin w - 1 / (alphaC κ + w) +
+        ∑ m ∈ Finset.Ico 2 κ,
+          (-1 / (alphaC m - w) - 1 / (alphaC m + w)) := by
+  have hmem0 : (0 : ℂ) ∈ mellinZeroFreeOpen := mem_mellinZeroFreeOpen_of_nonneg_re (by simp)
+  have hU := (analyticOnNhd_U_mellin 0 hmem0).continuousAt.eventually_ne
+    (show U_mellin 0 ≠ 0 by simp)
+  have hplus (m : ℕ) (hm : 2 ≤ m) :
+      ∀ᶠ w : ℂ in 𝓝 0, alphaC m + w ≠ 0 :=
+    (affinePlus_derivative (alphaC m) 0).continuousAt.eventually_ne
+      (by simpa using alphaC_ne_zero hm)
+  have hminus (m : ℕ) (hm : 2 ≤ m) :
+      ∀ᶠ w : ℂ in 𝓝 0, alphaC m - w ≠ 0 :=
+    (affineMinus_derivative (alphaC m) 0).continuousAt.eventually_ne
+      (by simpa using alphaC_ne_zero hm)
+  have hfin : ∀ᶠ w : ℂ in 𝓝 0, ∀ m ∈ Finset.Ico 2 κ,
+      alphaC m - w ≠ 0 ∧ alphaC m + w ≠ 0 := by
+    apply (eventually_all_finset _).2
+    intro m hm
+    exact (hminus m (Finset.mem_Ico.mp hm).1).and (hplus m (Finset.mem_Ico.mp hm).1)
+  filter_upwards [isOpen_mellinZeroFreeOpen.mem_nhds hmem0, hU, hplus κ hκ, hfin] with
+    w hw hUw hκw hmw
+  let A : ℂ → ℂ := fun z => U_mellin z / (alphaC κ+z)
+  let B : ℕ → ℂ → ℂ := fun m z => (alphaC m-z) / (alphaC m+z)
+  have hAd : DifferentiableAt ℂ A w := (analyticOnNhd_U_mellin w hw).differentiableAt.div
+    (affinePlus_derivative _ w).differentiableAt hκw
+  have hBd (m : ℕ) (hm : m ∈ Finset.Ico 2 κ) : DifferentiableAt ℂ (B m) w :=
+    (affineMinus_derivative _ w).differentiableAt.div
+      (affinePlus_derivative _ w).differentiableAt (hmw m hm).2
+  have hBn (m : ℕ) (hm : m ∈ Finset.Ico 2 κ) : B m w ≠ 0 :=
+    div_ne_zero (hmw m hm).1 (hmw m hm).2
+  have hAld : logDeriv A w = logDeriv U_mellin w - 1/(alphaC κ+w) := by
+    unfold A
+    rw [logDeriv_fun_div w hUw hκw (analyticOnNhd_U_mellin w hw).differentiableAt
+      (affinePlus_derivative _ w).differentiableAt]
+    unfold logDeriv
+    rw [(affinePlus_derivative (alphaC κ) w).deriv]
+    rfl
+  have hBld (m : ℕ) (hm : m ∈ Finset.Ico 2 κ) :
+      logDeriv (B m) w = -1/(alphaC m-w) - 1/(alphaC m+w) := by
+    unfold B
+    rw [logDeriv_fun_div w (hmw m hm).1 (hmw m hm).2
+      (affineMinus_derivative _ w).differentiableAt (affinePlus_derivative _ w).differentiableAt]
+    unfold logDeriv
+    rw [(affineMinus_derivative (alphaC m) w).deriv,
+      (affinePlus_derivative (alphaC m) w).deriv]
+    rfl
+  change logDeriv (fun z => A z * ∏ m ∈ Finset.Ico 2 κ, B m z) w = _
+  rw [logDeriv_fun_mul w (div_ne_zero hUw hκw)
+    (Finset.prod_ne_zero_iff.mpr hBn) hAd (DifferentiableAt.fun_finsetProd hBd),
+    logDeriv_fun_prod hBn hBd, hAld]
+  congr 1
+  exact Finset.sum_congr rfl hBld
+
+private theorem E_logDeriv_zero {κ : ℕ} (hκ : 2 ≤ κ) :
+    logDeriv (E_unit κ) 0 =
+      -6 * completedRiemannZeta₀ 1 - 1/alphaC κ -
+        ∑ m ∈ Finset.Ico 2 κ, 2/alphaC m := by
+  rw [(E_logDeriv_eq_near_zero hκ).eq_of_nhds, U_logDeriv_zero]
+  simp only [add_zero, sub_zero]
+  rw [← sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  congr 1
+  apply Finset.sum_congr rfl
+  intro m _
+  ring
+
+private theorem logFactor_derivative_zero (a : ℂ) (ha : a ≠ 0) :
+    HasDerivAt (fun w => -1/(a-w) - 1/(a+w)) 0 0 := by
+  have h₁ := (hasDerivAt_const (0 : ℂ) (-1 : ℂ)).div
+    (affineMinus_derivative a 0) (by simpa using ha)
+  have h₂ := (hasDerivAt_const (0 : ℂ) (1 : ℂ)).div
+    (affinePlus_derivative a 0) (by simpa using ha)
+  convert h₁.sub h₂ using 1
+  · rfl
+  · simp
+
+private theorem E_logDeriv_second {κ : ℕ} (hκ : 2 ≤ κ) :
+    HasDerivAt (logDeriv (E_unit κ))
+      (12 * (2*completedRiemannZeta₀ 1 + 2*deriv completedRiemannZeta₀ 1 -
+        completedRiemannZeta₀ 1 ^ 2) + (alphaC κ)⁻¹ ^ 2) 0 := by
+  have h₂ := (hasDerivAt_const (0 : ℂ) (1 : ℂ)).div
+    (affinePlus_derivative (alphaC κ) 0) (by simpa using alphaC_ne_zero hκ)
+  have hsum : HasDerivAt (fun w => ∑ m ∈ Finset.Ico 2 κ,
+      (-1/(alphaC m-w) - 1/(alphaC m+w))) 0 0 := by
+    simpa using (HasDerivAt.fun_sum (u := Finset.Ico 2 κ) (A' := fun _ => (0 : ℂ))
+      (fun m hm => logFactor_derivative_zero (alphaC m) (alphaC_ne_zero (Finset.mem_Ico.mp hm).1)))
+  apply HasDerivAt.congr_of_eventuallyEq _ (E_logDeriv_eq_near_zero hκ)
+  convert (U_logDeriv_second.sub h₂).add hsum using 1
+  · rfl
+  · simp [inv_pow, div_eq_mul_inv]
+
 end
 
 end TruthMines.Results.BeyondEndoscopySymPower
