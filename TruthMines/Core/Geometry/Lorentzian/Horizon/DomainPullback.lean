@@ -65,7 +65,7 @@ private theorem smooth_bilinearComp {V : Type*} [NormedAddCommGroup V] [NormedSp
     (ContinuousLinearMap.flipₗᵢ ℝ V V ℝ).toContinuousLinearEquiv.toContinuousLinearMap
   have hf (x : V →L[ℝ] V →L[ℝ] ℝ) : ContMDiffAt 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ)
       𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞ flip x :=
-    contMDiffAt_iff_contDiffAt.mpr flip.contDiff.contDiffAt
+    contMDiffAt_iff_contDiffAt.mpr ((ContinuousLinearMap.contDiff (n := ∞) flip).contDiffAt)
   have h₁ : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞
       (fun q => (C q).comp (L q)) p := hC.clm_comp hL
   have h₂ : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞
@@ -106,7 +106,12 @@ theorem inducedForm_smooth (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiema
   let eI := u.continuousLinearEquivAt ℝ ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) hu
   have hl (v : (EuclideanSpace ℝ (Fin (m+1)))) : L q v = eI (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q (eJ.symm v)) := by
     unfold L inTangentCoordinates
-    rw [ContinuousLinearMap.inCoordinates_eq hq hu]
+    change (ContinuousLinearMap.inCoordinates (EuclideanSpace ℝ (Fin (m+1))) (TangentSpace (𝓡∂ (m+1))) (EuclideanSpace ℝ (Fin (m+1)))
+      (TangentSpace (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1))))) p q ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q)
+      (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q)) v = _
+    have hq' : q ∈ (trivializationAt (EuclideanSpace ℝ (Fin (m+1))) (TangentSpace (𝓡∂ (m+1))) p).baseSet := hq
+    have hu' : (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q ∈ (trivializationAt (EuclideanSpace ℝ (Fin (m+1))) (TangentSpace (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1))))) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p)).baseSet := hu
+    rw [ContinuousLinearMap.inCoordinates_eq hq' hu']
     rfl
   rw [hl a,hl b]
   change A.inducedForm h q (eJ.symm a) (eJ.symm b) =
