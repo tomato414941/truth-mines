@@ -60,6 +60,7 @@ theorem splitBorelModulusSqrt4_eq (ε : ℝ) (hε : |ε| = 1) (u : V3) (hu : u �
       Real.rpow_one,Real.rpow_neg_one,Real.rpow_neg hdpos.le,Real.rpow_natCast]
     rw [hd]
     field_simp [ha.ne',hb.ne',hc.ne']
+    ring_nf
     simp only [mul_pow,inv_pow]
     field_simp [ha.ne',hb.ne',hc.ne']
     ring
