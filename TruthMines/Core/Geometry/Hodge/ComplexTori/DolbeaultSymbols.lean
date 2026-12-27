@@ -112,7 +112,7 @@ public theorem norm_curry_eval_le (z : E) (a : Alt (k+1) E) :
   simpa only [ContinuousAlternatingMap.norm_curryLeft] using (a.curryLeft).le_opNorm z
 
 omit [IsScalarTower ℝ ℂ E] in
-theorem norm_antiInterior_le (z : E) (a : Alt (k+1) E) :
+public theorem norm_antiInterior_le (z : E) (a : Alt (k+1) E) :
     ‖antiInterior z a‖ ≤ ‖a‖ * ‖z‖ := by
   unfold antiInterior
   rw [norm_smul, Complex.norm_div, norm_one]
@@ -149,7 +149,7 @@ theorem antiInterior_smul_arg (c : ℂ) (z : E) (a : Alt (k+1) E) :
   ring
 
 omit [IsScalarTower ℝ ℂ E] in
-theorem antiInterior_koszul
+public theorem antiInterior_koszul
     (ξ : E →L[ℝ] ℂ) (hξ : ∀ z, ξ (Complex.I • z) = -Complex.I * ξ z)
     (a : Alt (k+1) E) (z : E) :
     antiInterior z (leftWedge ξ a) + leftWedge ξ (antiInterior z a) = ξ z • a := by
@@ -339,29 +339,40 @@ variable {E ι : Type*} [Fintype ι]
 variable [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
 variable [IsScalarTower ℝ ℂ E]
 
+/-- Direction associated to arbitrary real frequency coordinates in a real basis. -/
+@[expose] public def realModeDirection (b : Module.Basis ι ℝ E) (r : ι → ℝ) : E :=
+  ∑ j, r j • b j
+
+@[expose] public def realSquares (r : ι → ℝ) : ℝ :=
+  ∑ j, (r j)^2
+
 def modeDirection (b : Module.Basis ι ℝ E) (m : ι → ℤ) : E :=
-  ∑ j, (m j : ℝ) • b j
+  realModeDirection b (fun i => (m i : ℝ))
 
 def squares (m : ι → ℤ) : ℝ :=
-  ∑ j, (m j : ℝ)^2
+  realSquares (fun i => (m i : ℝ))
 
-def basisNormSum (b : Module.Basis ι ℝ E) : ℝ :=
+@[expose] public def basisNormSum (b : Module.Basis ι ℝ E) : ℝ :=
   ∑ j, ‖b j‖
+
+/-- Normalize a direction for contraction by an antilinear covector. -/
+@[expose] public def normalizedContraction (ξ : E →L[ℝ] ℂ) (v : E) : E :=
+  (starRingEnd ℂ) ((ξ v)⁻¹) • v
 
 def contractionDirection (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ) (m : ι → ℤ) : E :=
-  (starRingEnd ℂ) ((eta m (modeDirection b m))⁻¹) • modeDirection b m
+  normalizedContraction (eta m) (modeDirection b m)
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem modeDirection_zero (b : Module.Basis ι ℝ E) :
     modeDirection b (0 : ι → ℤ) = 0 := by
-  simp [modeDirection]
+  simp [modeDirection, realModeDirection]
 
 omit [IsScalarTower ℝ ℂ E] in
 theorem contractionDirection_zero (b : Module.Basis ι ℝ E)
     (eta : (ι → ℤ) → E →L[ℝ] ℂ) :
     contractionDirection b eta (0 : ι → ℤ) = 0 := by
-  simp [contractionDirection, modeDirection_zero]
+  simp [contractionDirection, normalizedContraction, modeDirection_zero]
 
 theorem abs_intCast_le_square (a : ℤ) : |(a : ℝ)| ≤ (a : ℝ)^2 := by
   by_cases ha : a = 0
@@ -380,7 +391,7 @@ omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem modeDirection_coord (b : Module.Basis ι ℝ E) (m : ι → ℤ) (j : ι) :
     b.coord j (modeDirection b m) = (m j : ℝ) := by
   classical
-  simp [modeDirection, Module.Basis.coord_apply, Finsupp.single_apply]
+  simp [modeDirection, realModeDirection, Module.Basis.coord_apply, Finsupp.single_apply]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem modeDirection_norm_le (b : Module.Basis ι ℝ E) (m : ι → ℤ) :
@@ -412,7 +423,7 @@ theorem im_eta_modeDirection (b : Module.Basis ι ℝ E)
     (hi : ∀ m x, (eta m x).im = Real.pi * (∑ j, (m j : ℝ) * b.coord j x))
     (m : ι → ℤ) :
     (eta m (modeDirection b m)).im = Real.pi * squares m := by
-  simp only [hi, modeDirection_coord, squares, pow_two]
+  simp only [hi, modeDirection_coord, squares, realSquares, pow_two]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 theorem eta_modeDirection_ne_zero (b : Module.Basis ι ℝ E)
@@ -432,7 +443,7 @@ theorem eta_contractionDirection_eq_one (b : Module.Basis ι ℝ E)
     (ha : ∀ m (c : ℂ) (x : E), eta m (c • x) = (starRingEnd ℂ) c * eta m x)
     {m : ι → ℤ} (hm : m ≠ 0) :
     eta m (contractionDirection b eta m) = 1 := by
-  simp only [contractionDirection, ha, Complex.conj_conj]
+  simp only [contractionDirection, normalizedContraction, ha, Complex.conj_conj]
   exact inv_mul_cancel₀ (eta_modeDirection_ne_zero b eta hi hm)
 
 omit [IsScalarTower ℝ ℂ E] in
@@ -450,7 +461,7 @@ theorem norm_contractionDirection_le (b : Module.Basis ι ℝ E)
   have he' : Real.pi * squares m ≤ ‖eta m (modeDirection b m)‖ := by
     rw [← im_eta_modeDirection b eta hi m]
     exact Complex.im_le_norm _
-  rw [contractionDirection, norm_smul, Complex.norm_conj, norm_inv, ← div_eq_inv_mul,
+  rw [contractionDirection, normalizedContraction, norm_smul, Complex.norm_conj, norm_inv, ← div_eq_inv_mul,
     div_le_iff₀ he]
   calc
     ‖modeDirection b m‖ ≤ squares m * basisNormSum b := modeDirection_norm_le b m
@@ -582,7 +593,7 @@ public theorem modeKoszul (m : ι → ℤ) (a : Alt (k+1) E) :
   · simp [hm, etaMode_contractionVector L b m hm]
 
 omit [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-theorem antiInterior_leftWedge_degreeZero (ξ : E →L[ℝ] ℂ)
+public theorem antiInterior_leftWedge_degreeZero (ξ : E →L[ℝ] ℂ)
     (hξ : ∀ z, ξ (Complex.I • z) = -Complex.I * ξ z) (a : Alt 0 E) (z : E) :
     antiInterior z (leftWedge ξ a) = ξ z • a := by
   have hc (u : E) : (leftWedge ξ a).curryLeft u = ξ u • a := by

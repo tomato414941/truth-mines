@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.UnitaryLineBundle
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultDifferential
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRhamAveraging
 
 /-!
 # Smooth Dolbeault complex of a unitary character bundle
@@ -15,7 +16,7 @@ holomorphic frame.
 
 namespace TruthMines.Core.Geometry.Hodge.TorusUnitaryBundle
 
-open TorusHodge TorusHodge.Spectral ContinuousAlternatingMap
+open TorusHodge TorusHodge.Spectral ContinuousAlternatingMap AppellHumbert
 open scoped ContDiff Topology
 open Set Filter
 
@@ -51,10 +52,50 @@ theorem dbarCover_eq_local {k : ℕ} (p : ℕ)
   simp only [dbarCover, extDeriv]
   rw [he.fderiv_eq]
 
+/-- Translation-equivariance of the actual projected exterior derivative.
+This is the bundle-valued counterpart of the periodic derivative. -/
+theorem dbarCover_equivariant {k : ℕ} (p : ℕ) (f : E → Alt k E)
+    (hf : ContDiff ℝ ∞ f) (h : IsEquivariant L χ f) :
+    IsEquivariant L χ (dbarCover p f) := by
+  intro v x
+  have hd := hf.differentiable (by simp)
+  have heq : f ∘ (fun y => y + (v : E)) = scalar L χ v • f := funext (h v)
+  have HD := (hd (x + (v : E))).hasFDerivAt.comp x
+    ((hasFDerivAt_id x).add_const (v : E))
+  have HD' : HasFDerivAt (scalar L χ v • f) (fderiv ℝ f (x + (v : E))) x := by
+    simpa only [id_eq, heq, ContinuousLinearMap.comp_id] using HD
+  have hderiv : fderiv ℝ f (x + (v : E)) = scalar L χ v • fderiv ℝ f x := by
+    rw [← HD'.fderiv, fderiv_const_smul (hd x)]
+  unfold dbarCover extDeriv
+  rw [hderiv, alternatizeUncurryFin_smul, map_smul]
+
+/-- The native Dolbeault operator descends to smooth type forms in the
+actual character bundle, increasing the antiholomorphic degree. -/
+def differential (p q : ℕ) (a : SmoothTypeForm L χ p q) :
+    SmoothTypeForm L χ p (q+1) := by
+  let f := coverLift L χ a.coeff
+  have he := dbarCover_equivariant L χ p f a.smooth
+    (coverLift_equivariant L χ a.coeff)
+  refine ⟨ofCover L χ (dbarCover p f), ?_, ?_⟩
+  · rw [coverLift_ofCover L χ _ he]
+    exact ((boundedWeight (E := E) (k := (p+q)+1) p).restrictScalars ℝ).contDiff.comp
+      (TruthMines.Core.Geometry.Hodge.DeRham.extDeriv_contDiff a.smooth)
+  · rw [coverLift_ofCover L χ _ he]
+    intro x
+    rw [dbarCover, boundedWeight_eq]
+    exact (K_split (extDeriv f x)).2 p
+
+/-- The descended differential uses precisely the covering-frame operator. -/
+@[simp] theorem coverLift_differential (p q : ℕ) (a : SmoothTypeForm L χ p q) :
+    coverLift L χ (differential L χ p q a).coeff =
+      dbarCover p (coverLift L χ a.coeff) :=
+  coverLift_ofCover L χ _ (dbarCover_equivariant L χ p _ a.smooth
+    (coverLift_equivariant L χ a.coeff))
+
 /-- The all-bidegree vanishing target (Kasuya, Proposition 2.4, in the unitary
 model of Lemma 2.3). Closed sections vanish in antiholomorphic degree zero;
 in positive degree they have smooth primitives of the preceding type.
-This is a statement, not a proof of the vanishing theorem. -/
+The compact full-lattice and nontrivial-character case is proved in the shifted Fourier construction. -/
 def UnitaryDolbeaultAcyclic : Prop :=
   ∀ p : ℕ,
     (∀ a : SmoothTypeForm L χ p 0,

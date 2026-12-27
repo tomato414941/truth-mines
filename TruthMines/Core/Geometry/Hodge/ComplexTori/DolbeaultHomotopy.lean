@@ -63,7 +63,7 @@ theorem lift_dbar_synthesize (p : ℕ) (hp : p ≤ k)
 
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem formCoeff_rapid (a : TorusSmoothForm L k) : RapidDecay (formCoeff L b a) :=
+public theorem formCoeff_rapid (a : TorusSmoothForm L k) : RapidDecay (formCoeff L b a) :=
   rapidDecay_torusCoeff L b (smoothCoverCoeff L a)
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
@@ -100,11 +100,11 @@ public theorem coeff_dbar (p : ℕ) (hp : p ≤ k) (a : TorusSmoothForm L k)
   rw [hde, coeff_synthesize]
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-theorem term_summable (a : (ι → ℤ) → Alt k E) (ha : RapidDecay a) (x : E) :
+public theorem term_summable (a : (ι → ℤ) → Alt k E) (ha : RapidDecay a) (x : E) :
     Summable (fun m => term (modeLinear L b m) (a m) x) :=
   summable_modes (modeLinear L b) a (modeLinear_re L b) (rapidDecay_norm_summable ha) x
 
-theorem synthesize_pure (p : ℕ) (a : (ι → ℤ) → Alt k E) (ha : RapidDecay a)
+public theorem synthesize_pure (p : ℕ) (a : (ι → ℤ) → Alt k E) (ha : RapidDecay a)
     (hp : ∀ n, K (a n) = weight k p • a n) : synthesize L b a ha ∈ torusPureForms L p := by
   refine (mem_torusPureForms_iff L p _).2 ?_
   intro x

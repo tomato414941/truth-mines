@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.Hodge.ComplexTori.Atlas
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbert
 public import Mathlib.Geometry.Manifold.VectorBundle.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.Calculus.ContDiff.Operations
@@ -18,6 +18,7 @@ namespace TruthMines.Core.Geometry.Hodge.TorusUnitaryBundle
 
 open scoped Manifold Topology ContDiff
 open Set Filter
+open AppellHumbert
 
 @[expose] public section
 
@@ -63,74 +64,7 @@ theorem character_ne_one_iff (χ : Character L) : χ ≠ 1 ↔ ∃ v : L, scalar
     apply hv
     simp [h, scalar]
 
-variable [DiscreteTopology L]
-
-/-- The chosen covering chart, really a local lift to the vector space. -/
-def chart (i : ComplexTorus L) : OpenPartialHomeomorph (ComplexTorus L) E :=
-  let _ := torusChartedSpace L
-  chartAt E i
-
-/-- On its source, the local lift is a right inverse of the quotient map. -/
-theorem proj_chart (i : ComplexTorus L) (x : ComplexTorus L) (hx : x ∈ (chart L i).source) :
-    QuotientAddGroup.mk (s := L.toAddSubgroup) (chart L i x) = x := by
-  let _ := torusChartedSpace L
-  rw [← congrFun (torus_chartAt_symm L i) (chart L i x)]
-  exact (chart L i).left_inv hx
-
-theorem in_chart (i : ComplexTorus L) : i ∈ (chart L i).source := by
-  let _ := torusChartedSpace L
-  exact mem_chart_source E i
-
-/-- The deck difference from the lift in chart `i` to the lift in chart `j`.
-It is zero outside the overlap, where no change of coordinates is used. -/
-def displacement (i j x : ComplexTorus L) : L := by
-  classical
-  exact if h : x ∈ (chart L i).source ∩ (chart L j).source then
-    ⟨chart L j x - chart L i x, QuotientAddGroup.eq_iff_sub_mem.1
-      ((proj_chart L j x h.2).trans (proj_chart L i x h.1).symm)⟩
-  else 0
-
-private theorem displacement_val (i j x : ComplexTorus L)
-    (hx : x ∈ (chart L i).source ∩ (chart L j).source) :
-    (displacement L i j x : E) = chart L j x - chart L i x := by
-  simp only [displacement, dite_eq_left hx]
-
-private theorem displacement_self (i x : ComplexTorus L) (hx : x ∈ (chart L i).source) :
-    displacement L i i x = 0 := by
-  apply Subtype.ext
-  rw [displacement_val L i i x ⟨hx,hx⟩, sub_self]
-  rfl
-
-private theorem displacement_comp (i j k x : ComplexTorus L)
-    (hx : x ∈ (chart L i).source ∩ (chart L j).source ∩ (chart L k).source) :
-    displacement L j k x + displacement L i j x = displacement L i k x := by
-  apply Subtype.ext
-  change (displacement L j k x : E) + (displacement L i j x : E) =
-    (displacement L i k x : E)
-  rw [displacement_val L j k x ⟨hx.1.2,hx.2⟩, displacement_val L i j x hx.1,
-    displacement_val L i k x ⟨hx.1.1,hx.2⟩]
-  abel
-
-private theorem displacement_eventually_const (i j x : ComplexTorus L)
-    (hx : x ∈ (chart L i).source ∩ (chart L j).source) :
-    displacement L i j =ᶠ[𝓝 x] fun _ => displacement L i j x := by
-  let U := (chart L i).source ∩ (chart L j).source
-  have ho : IsOpen U := (chart L i).open_source.inter (chart L j).open_source
-  let Δ : U → L := fun y => ⟨chart L j y - chart L i y, QuotientAddGroup.eq_iff_sub_mem.1
-    ((proj_chart L j y y.property.2).trans (proj_chart L i y y.property.1).symm)⟩
-  have hc : Continuous Δ :=
-    ((((chart L j).continuousOn.mono inter_subset_right).domRestrict).sub
-      (((chart L i).continuousOn.mono inter_subset_left).domRestrict)).subtype_mk _
-  let O : Set U := Δ ⁻¹' {Δ ⟨x,hx⟩}
-  have ho' : IsOpen (Subtype.val '' O : Set (ComplexTorus L)) :=
-    ho.isOpenMap_subtype_val _ ((isOpen_discrete _).preimage hc)
-  have hx' : x ∈ Subtype.val '' O := ⟨⟨x,hx⟩,rfl,rfl⟩
-  filter_upwards [ho'.mem_nhds hx'] with y hy
-  obtain ⟨y, hy, rfl⟩ := hy
-  change Δ y = Δ ⟨x,hx⟩ at hy
-  apply Subtype.ext
-  rw [displacement_val L i j y.val y.property, displacement_val L i j x hx]
-  exact congrArg Subtype.val hy
+variable [DiscreteTopology L] [NormedSpace ℝ E] [NormedSpace ℂ E]
 
 section Coefficients
 
@@ -156,7 +90,6 @@ def bundleCore : VectorBundleCore ℂ (ComplexTorus L) F (ComplexTorus L) where
       scalar L χ (displacement L i k x) • z
     rw [smul_smul, ← scalar_add, displacement_comp L i j k x hx]
 
-variable [NormedSpace ℂ E] in
 /-- The actual holomorphic transition functions are locally constant. -/
 theorem bundleCore_isHolomorphic :
     let _ := torusChartedSpace L
@@ -181,7 +114,6 @@ theorem coordChange_eq (i j x : ComplexTorus L)
 /-- The native fiber type of the associated line bundle. -/
 abbrev LineFiber (x : ComplexTorus L) := (bundleCore L χ ℂ).Fiber x
 
-variable [NormedSpace ℂ E] in
 /-- The character line has the native Mathlib holomorphic vector-bundle structure. -/
 theorem line_isHolomorphic :
     let _ := torusChartedSpace L
@@ -199,7 +131,7 @@ variable (χ : Character L) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ 
 /-- The Mathlib quotient homomorphism, as a map from the covering space. -/
 abbrev projection := QuotientAddGroup.mk' L.toAddSubgroup
 
-omit [DiscreteTopology L] in
+omit [DiscreteTopology L] [NormedSpace ℝ E] [NormedSpace ℂ E] in
 private theorem projection_add_lattice (x : E) (v : L) :
     projection L (x+(v:E)) = projection L x := by
   have hv : projection L (v : E) = 0 :=
@@ -292,7 +224,7 @@ theorem localCoefficient_eq_coverLift (s : Section L χ (F := F)) (i : ComplexTo
     scalar L χ (coverOffset L x) • s (projection L x)
   rw [he]
 
-variable [NormedSpace ℝ E] [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F]
+variable [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F]
 
 /-- Smoothness of the covering coefficient is exactly the ordinary local
 trivialization criterion for the actual bundle. -/
