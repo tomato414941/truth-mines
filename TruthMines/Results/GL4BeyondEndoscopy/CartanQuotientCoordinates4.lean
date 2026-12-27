@@ -129,7 +129,6 @@ theorem cartanProductChart_coordinates4 (H : Subgroup RealGL4) (d : V4) (S : Rea
     change (cartanCoefficientUnit4 H d S hmem (x 3)).val = _
     unfold cartanCoefficientUnit4
     rw [dite_eq_left hx.2]
-    rfl
   have hchi : cartanCentralizerCoordinate4 H d S hmem (S*g⁻¹) = u⁻¹ := by
     apply Subtype.ext
     apply Units.ext
