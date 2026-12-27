@@ -100,29 +100,28 @@ theorem conductorBoxTransform4_injective (r : ι → ℝ) (hr : ∀ i, r i ≠ 1
         (∑ t : T, c t * ∏ i : ι, conductorBoxTail4 (r i) (x i) (t i))) = c k := by
     simp_rw [Finset.mul_sum]
     rw [Finset.sum_comm]
-    apply Eq.trans _ (Finset.sum_eq_single k ?_ ?_)
-    · apply Finset.sum_congr rfl
-      intro t _
-      calc
-        _ = c t * ∑ x : T, ∏ i : ι,
-            boxRecovery4 (r i) (k i) (x i) * conductorBoxTail4 (r i) (x i) (t i) := by
-            rw [Finset.mul_sum]
-            apply Finset.sum_congr rfl
-            intro x _
-            rw [Finset.prod_mul_distrib]
-            ring
-        _ = c t * ∏ i : ι, (if t i = k i then 1 else 0) := by
-            rw [← Fintype.prod_sum]
-            simp_rw [boxRecovery4_mul (r _) (hr _)]
-        _ = if t=k then c t else 0 := by
-            by_cases ht : t=k
-            · subst t; simp
-            · have hex : ∃ i, t i ≠ k i := not_forall.mp (fun hh => ht (funext hh))
-              obtain ⟨i,hi⟩ := hex
-              rw [Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi),mul_zero,ite_eq_right ht]
-    · intro t _ ht
-      rw [ite_eq_right ht]
-    · simp
+    calc
+      _ = ∑ t : T, if t=k then c t else 0 := by
+        apply Finset.sum_congr rfl
+        intro t _
+        calc
+          _ = c t * ∑ x : T, ∏ i : ι,
+              boxRecovery4 (r i) (k i) (x i) * conductorBoxTail4 (r i) (x i) (t i) := by
+              rw [Finset.mul_sum]
+              apply Finset.sum_congr rfl
+              intro x _
+              rw [Finset.prod_mul_distrib]
+              ring
+          _ = c t * ∏ i : ι, (if t i = k i then 1 else 0) := by
+              rw [← Fintype.prod_sum]
+              simp_rw [boxRecovery4_mul (r _) (hr _)]
+          _ = if t=k then c t else 0 := by
+              by_cases ht : t=k
+              · subst t; simp
+              · have hex : ∃ i, t i ≠ k i := not_forall.mp (fun hh => ht (funext hh))
+                obtain ⟨i,hi⟩ := hex
+                rw [Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi),mul_zero,ite_eq_right ht]
+      _ = c k := by simp
   funext k
   rw [← hinv a k,← hinv b k]
   exact congrArg (fun F : T → ℝ =>
