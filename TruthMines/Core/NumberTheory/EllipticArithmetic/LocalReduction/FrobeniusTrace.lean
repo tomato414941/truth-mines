@@ -320,7 +320,7 @@ private theorem height_Lang_square [Finite k] :
       hS
     change projHeight (A S) = projHeight S*projHeight (Point.some x y h) at hh
     rw [hAA,← hSval] at hh
-    simpa [pow_two] using hh
+    simpa [pow_two,hSval] using hh
 
 private theorem frobenius_characteristic_height [Finite k] :
     let P := genericPoint W
