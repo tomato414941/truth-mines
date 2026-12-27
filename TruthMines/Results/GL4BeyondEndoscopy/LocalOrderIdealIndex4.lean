@@ -4,6 +4,8 @@ module
 public import TruthMines.Results.GL4BeyondEndoscopy.LocalOrderIdealClassification4
 public import TruthMines.Core.NumberTheory.Arith.Place.Residue
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import TruthMines.Core.NumberTheory.Arith.Place.QBot
+public import Mathlib.GroupTheory.PGroup
 
 /-! # Local index contribution of the actual uniformizer valuations -/
 
@@ -127,7 +129,138 @@ theorem valuationGeneratorMul4_range_index (k : W → ℕ) :
       apply Finset.prod_congr rfl
       intro w _
       exact localProductComponent_quotient_card4 P v w (k w)
-    _ = _ := (Finset.prod_pow_eq_pow_sum _ _ _).symm
+    _ = _ := Finset.prod_pow_eq_pow_sum _ _ _
+
+
+theorem rationalLocalAbsNorm_prime4 : q.Prime := by
+  rw [v.absNorm_of_rank_one (by simp)]
+  exact v.resPrime.property
+
+@[reducible] local instance localIndexAboveNormedAlgebra4 (w : W) :
+    NormedAlgebra F w.val.Completion := Place.Above.algebra w
+
+@[reducible] local instance localIndexProductAlgebra4 :
+    Algebra F (monogenicLocalProduct4 P v) :=
+  inferInstanceAs (Algebra F ((w : W) → w.val.Completion))
+
+/-- Each subgroup containing a genuine scalar ideal has index a power
+of the base prime. The integer power annihilating the quotient is
+derived from the scalar conductor by the local absolute value. -/
+theorem localOrderIndex_primePower_of_conductor4 (H : AddSubgroup Z)
+    (a : F) (ha0 : a ≠ 0) (ha : ‖a‖ ≤ 1)
+    (hle : (scalarIntegralProduct4 P v a ha).range ≤ H) :
+    ∃ n : ℕ, H.index = q^n := by
+  have hqeq : q = v.resPrime.val := v.absNorm_of_rank_one (by simp)
+  let : Fact q.Prime := ⟨rationalLocalAbsNorm_prime4 v⟩
+  have hq : ‖(q : F)‖ < 1 := by
+    rw [←map_natCast (algebraMap ℚ F),Place.norm_algebraMap]
+    change v.abv (q : ℚ) < 1
+    rw [←map_natCast (algebraMap (NumberField.RingOfIntegers ℚ) ℚ),
+      v.abv_lt_one_iff,v.natCast_mem,hqeq]
+  obtain ⟨N,hN⟩ := exists_pow_lt_of_lt_one (norm_pos_iff.mpr ha0) hq
+  let b : F := (q : F)^N / a
+  have hb : ‖b‖ ≤ 1 := by
+    change ‖(q : F)^N/a‖ ≤ 1
+    rw [norm_div,norm_pow]
+    exact (div_le_one (norm_pos_iff.mpr ha0)).mpr hN.le
+  have hkill (x : Z) : (q^N) • x ∈ H := by
+    apply hle
+    refine ⟨scalarIntegralProduct4 P v b hb x,?_⟩
+    apply Subtype.ext
+    change a • (b • x.val) = (q^N) • x.val
+    rw [smul_smul]
+    have he : a*b = (q : F)^N := by
+      dsimp only [b]
+      rw [mul_comm,div_mul_cancel₀ _ ha0]
+    rw [he,←Nat.cast_pow,natCast_smul_eq_nsmul]
+  let : Finite (Z ⧸ (scalarIntegralProduct4 P v a ha).range) :=
+    scalarIntegralProduct4_finiteQuotient P v a ha0 ha
+  let : (scalarIntegralProduct4 P v a ha).range.FiniteIndex :=
+    AddSubgroup.finiteIndex_of_finite_quotient
+  let : H.FiniteIndex := AddSubgroup.finiteIndex_of_le hle
+  have hG : IsPGroup q (Multiplicative (Z ⧸ H)) := by
+    intro g
+    refine ⟨N,?_⟩
+    change (q^N) • g.toAdd = 0
+    obtain ⟨x,hx⟩ := QuotientAddGroup.mk_surjective g.toAdd
+    change (QuotientAddGroup.mk' H) x = g.toAdd at hx
+    rw [←hx,←map_nsmul]
+    exact (QuotientAddGroup.eq_zero_iff _).mpr (hkill x)
+  exact IsPGroup.iff_card.mp hG
+
+theorem normalizedLocalOrderLattice4_index_primePower (hP : P.Monic)
+    (M : NormalizedLocalOrderLattice4 P v hP) : ∃ n : ℕ, M.carrier.index = q^n := by
+  obtain ⟨a,ha0,ha,hC⟩ := monogenicLocalOrder_hasConductorScalar4 P v hP
+  exact localOrderIndex_primePower_of_conductor4 P v _ a ha0 ha
+    (normalizedLocalOrderLattice4_containsConductor P v hP a ha hC M)
+
+theorem monogenicLocalOrder4_index_primePower (hP : P.Monic) :
+    ∃ n : ℕ, (monogenicLocalOrderIntoIntegers4 P v hP).range.toAddSubgroup.index = q^n := by
+  obtain ⟨a,ha0,ha,hC⟩ := monogenicLocalOrder_hasConductorScalar4 P v hP
+  apply localOrderIndex_primePower_of_conductor4 P v _ a ha0 ha
+  rintro y ⟨x,rfl⟩
+  obtain ⟨u,hu⟩ := hC x.val x.property
+  exact ⟨u,Subtype.ext hu⟩
+
+/-- The additive colength of an actual normalized lattice over the
+base DVR, specified by its exact finite index. -/
+def normalizedLocalOrderColength4 (hP : P.Monic)
+    (M : NormalizedLocalOrderLattice4 P v hP) : ℕ :=
+  Classical.choose (normalizedLocalOrderLattice4_index_primePower P v hP M)
+
+theorem normalizedLocalOrderColength4_spec (hP : P.Monic)
+    (M : NormalizedLocalOrderLattice4 P v hP) :
+    M.carrier.index = q^normalizedLocalOrderColength4 P v hP M :=
+  Classical.choose_spec (normalizedLocalOrderLattice4_index_primePower P v hP M)
+
+/-- The colength of the actual monogenic order in the integer product. -/
+def monogenicLocalOrderColength4 (hP : P.Monic) : ℕ :=
+  Classical.choose (monogenicLocalOrder4_index_primePower P v hP)
+
+theorem monogenicLocalOrderColength4_spec (hP : P.Monic) :
+    (monogenicLocalOrderIntoIntegers4 P v hP).range.toAddSubgroup.index =
+      q^monogenicLocalOrderColength4 P v hP :=
+  Classical.choose_spec (monogenicLocalOrder4_index_primePower P v hP)
+
+/-- The genuine ideal index for an admissible valuation tuple, including
+the exact colength subtraction of the completed order from its
+normalization. -/
+theorem localOrderIdealValuation_card4 (hP : P.Monic)
+    (M : NormalizedLocalOrderLattice4 P v hP) (k : W → ℕ)
+    (hk : localValuationValid4 P v hP M k) :
+    let d := normalizedLocalOrderColength4 P v hP M +
+      ∑ w : W, localProductInertiaDegree4 P v w * k w
+    let δ := monogenicLocalOrderColength4 P v hP
+    δ ≤ d ∧ Nat.card
+      (AdjoinRoot (monogenicLocalIntegralPoly4 P v) ⧸
+        localOrderIdealOfLattice4 P v hP (valuationMultiplyNormalized4 P v hP M k)) =
+      q^(d-δ) := by
+  let d := normalizedLocalOrderColength4 P v hP M +
+      ∑ w : W, localProductInertiaDegree4 P v w * k w
+  let δ := monogenicLocalOrderColength4 P v hP
+  let L := valuationMultiplyNormalized4 P v hP M k
+  let n := Nat.card (AdjoinRoot (monogenicLocalIntegralPoly4 P v) ⧸
+      localOrderIdealOfLattice4 P v hP L)
+  have hL : L.carrier ≤ (monogenicLocalOrderIntoIntegers4 P v hP).range.toAddSubgroup := by
+    rintro _ ⟨x,hx,rfl⟩
+    exact hk x hx
+  have he := localOrderIdealOfLattice4_card_mul_index P v hP L hL
+  rw [monogenicLocalOrderColength4_spec,valuationMultiplyNormalized4_index,
+      normalizedLocalOrderColength4_spec,valuationGeneratorMul4_range_index,←pow_add] at he
+  change n*q^δ = q^d at he
+  have hq := rationalLocalAbsNorm_prime4 v
+  have hn : 0 < n := by
+    by_contra! h
+    have hz : n = 0 := Nat.eq_zero_of_le_zero h
+    rw [hz,zero_mul] at he
+    exact (pow_ne_zero _ hq.ne_zero) he.symm
+  have hle : δ ≤ d := by
+    apply (pow_le_pow_iff_right₀ hq.one_lt).mp
+    rw [←he]
+    exact Nat.le_mul_of_pos_left _ hn
+  have hmult : q^(d-δ)*q^δ = q^d := by
+    rw [←pow_add,Nat.sub_add_cancel hle]
+  exact ⟨hle,Nat.eq_of_mul_eq_mul_right (pow_pos hq.pos _) (he.trans hmult.symm)⟩
 
 end Local
 
