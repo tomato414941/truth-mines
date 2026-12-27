@@ -45,19 +45,20 @@ private theorem satake_det_norm {m : ℕ} (a : SatakeParameter m) (ha : a.conj=a
     change (a.eigenvalues.map (fun u => u⁻¹)).map Units.val =
       (a.eigenvalues.map Units.val).map Inv.inv
     rw [Multiset.map_map,Multiset.map_map]
-    rfl
+    exact Multiset.map_congr rfl (fun u _ => Units.val_inv_eq_inv_val u)
   have hm := congrArg SatakeParameter.complexEigenvalues ha
   rw [h₁,h₂] at hm
   have h := congrArg Multiset.prod hm
   rw [m.prod_hom (starRingEnd ℂ),Multiset.prod_map_inv'] at h
   have hn : ‖m.prod‖=‖m.prod‖⁻¹ := by
     have he := congrArg norm h
-    simpa only [RingHom.coe_toMonoidHom,starRingEnd_apply,norm_star,norm_inv] using he
+    simpa only [starRingEnd_apply,norm_star,norm_inv] using he
   have hne : m.prod≠0 := by
     apply Multiset.prod_ne_zero
-    intro z hz
-    obtain ⟨u,hu,rfl⟩ := Multiset.mem_map.mp hz
-    exact Units.ne_zero u
+    intro hz
+    change 0 ∈ a.eigenvalues.map Units.val at hz
+    obtain ⟨u,_,he⟩ := Multiset.mem_map.mp hz
+    exact Units.ne_zero u he
   have hs : ‖m.prod‖*‖m.prod‖=1 := by
     nth_rw 2 [hn]
     exact mul_inv_cancel₀ (norm_ne_zero_iff.mpr hne)
@@ -140,11 +141,11 @@ private theorem eulerDen_reflect (a b : SatakeParameter (n+1)) (v : FinPlace K) 
   rw [←Multiset.prod_hom _ (starRingEnd ℂ)]
   unfold eigenProducts
   rw [←Multiset.map_swap_product a.complexEigenvalues b.complexEigenvalues]
-  simp only [Multiset.map_map,Function.comp_def,RingHom.coe_toMonoidHom,starRingEnd_apply]
+  simp only [Multiset.map_map,Function.comp_def]
   apply congrArg Multiset.prod
   apply Multiset.map_congr rfl
   intro p _
-  simp only [map_sub,map_one,map_mul,star_star,spectralUnit_reflect]
+  simp only [map_sub,map_one,map_mul,spectralUnit_reflect,starRingEnd_apply,star_star]
   ring
 
 /-- The true reflected cross Euler product equals the reverse pair. -/
@@ -213,10 +214,10 @@ theorem CuspidalPartialRSSystems.cross_ne_zero
     (cuspHilbertAction_unitary μ (Nat.succ_pos n) χ₂)
   have ha (v : FinPlace K) (hv : v∉F) (z : ℂˣ) (hz : z∈(a v).eigenvalues) :
       ‖(z:ℂ)‖≤(v.asIdeal.absNorm:ℝ)^σ := by
-    simpa only [Real.rpow_natCast] using (R.satake₁ v hv).eigenvalue_growth hu₁ hz
+    simpa only [σ,Real.rpow_natCast] using (R.satake₁ v hv).eigenvalue_growth hu₁ hz
   have hb (v : FinPlace K) (hv : v∉F) (z : ℂˣ) (hz : z∈(b v).eigenvalues) :
       ‖(z:ℂ)‖≤(v.asIdeal.absNorm:ℝ)^σ := by
-    simpa only [Real.rpow_natCast] using (R.satake₂ v hv).eigenvalue_growth hu₂ hz
+    simpa only [σ,Real.rpow_natCast] using (R.satake₂ v hv).eigenvalue_growth hu₂ hz
   have hac (v : FinPlace K) (hv : v∉F) : (a v).conj=(a v).reciprocal :=
     (R.satake₁ v hv).conj_eq_reciprocal hu₁
   have hbc (v : FinPlace K) (hv : v∉F) : (b v).conj=(b v).reciprocal :=
@@ -256,7 +257,7 @@ theorem CuspidalPartialRSSystems.cross_ne_zero
         meromorphicOrderAt h 1+meromorphicOrderAt k 1
       rw [R.self₁_simple,R.self₂_simple]
       calc 0=(-1:WithTop ℤ)+(-1)+1+1 := by norm_num
-           _≤_ := add_le_add (add_le_add_left h₁ _) h₂
+           _≤_ := add_le_add (add_le_add_right h₁ _) h₂
     · have hx := ((R.self₁.regularReal r hr.ne' hr1).mul (R.self₂.regularReal r hr.ne' hr1)).mul
         (R.cross.regularReal r hr.ne' hr1)
       exact (hx.mul (hermitianReflect_analyticAt_real r (R.cross.regularReal r hr.ne' hr1))).meromorphicOrderAt_nonneg
@@ -282,10 +283,11 @@ theorem CuspidalPartialRSSystems.cross_ne_zero
     have hP' := satake_conj_bound F P σ hP
     have han := partialRankinSelbergL_analyticAt F P (fun v=>(P v).conj) hP hP'
       (s:=s) (by linarith)
+    have hnear : ∀ᶠ z in 𝓝 s,2*σ+1<z.re :=
+      (isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs
     have he : D=ᶠ[𝓝[≠] s] partialRankinSelbergL F P (fun v=>(P v).conj) :=
       (hDX s).trans (eventually_nhdsWithin_of_eventually_nhds
-        (((isOpen_lt continuous_const Complex.continuous_re).mem_nhds hs).mono
-          (fun z hz=>hEqX z hz)))
+        (hnear.mono (fun z hz=>hEqX z hz)))
     exact (((hD (mem_univ s)).eventuallyEq_nhdsNE_iff_eventuallyEq_nhds han.meromorphicNFAt).mp he).eq_of_nhds
   obtain ⟨r,hr,hn⟩ := hermitianPartialL_exists_positive_singularity F P (by omega) σ hP hdet D hD hEqD
   exact hn (hregular r hr)
