@@ -251,8 +251,8 @@ polynomial already defined in Mathlib.
 
 [GoodFiniteFieldEulerRoots](GoodFiniteFieldEulerRoots.lean) identifies
 the native inverse good Euler polynomial of the actual base-changed
-curve with the product of the two factors having the corresponding
-root powers. This is an arbitrary finite extension, not just a
+curve with the product (1-α^n X)(1-β^n X). Over the complex numbers
+the powers α^n, β^n are its reciprocal roots. This is an arbitrary finite extension, not just a
 quadratic or fixed-degree comparison. The result does not assert
 the endomorphism-ring identity of Silverman's part (b), an equality
 of bad-reduction local factors, or global analytic continuation.

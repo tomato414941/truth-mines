@@ -28,7 +28,7 @@ open scoped Classical TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduc
 
 variable {k : Type*} [Field k] {W : WeierstrassCurve k} [W.IsElliptic]
 
-local instance baseChangeElliptic (L : Type*) [Field L] [Algebra k L] :
+private local instance baseChangeElliptic (L : Type*) [Field L] [Algebra k L] :
     (W.baseChange L).IsElliptic := by
   change (W.map (algebraMap k L)).IsElliptic
   infer_instance
@@ -135,7 +135,7 @@ private theorem positiveHeight_nonconstant {x y : WeierstrassFuncField W}
     (hp : 0 < projHeight (Point.some x y h)) :
     ¬ ∃ c, x.u = RatFunc.C c := by
   rintro ⟨c,hc⟩
-  simpa [projHeight,hc] using hp
+  simp [projHeight,hc] at hp
 
 private def pairSubstitute (x y : WeierstrassFuncField W)
     (hxv : x.v=0) (hnc : ¬ ∃ c, x.u = RatFunc.C c)
@@ -245,18 +245,6 @@ private theorem genericFrobenius_height [Finite k] (P : FPoint W) (hP : IsAntiIn
 
 /-! The quadratic characteristic identity in the degree pairing. -/
 
-private theorem heightPolar_add_right {P Q R : FPoint W}
-    (hP : IsAntiInvPoint P) (hQ : IsAntiInvPoint Q) (hR : IsAntiInvPoint R) :
-    heightPolar P (Q+R) = heightPolar P Q + heightPolar P R := by
-  rw [heightPolar_comm P (Q+R),heightPolar_add_left hQ hR hP,
-    heightPolar_comm Q P,heightPolar_comm R P]
-
-private theorem heightPolar_zsmul_right {P Q : FPoint W}
-    (hP : IsAntiInvPoint P) (hQ : IsAntiInvPoint Q) (n : ℤ) :
-    heightPolar P (n • Q) = n * heightPolar P Q := by
-  rw [heightPolar_comm P (n • Q),heightPolar_zsmul_left hQ hP,
-    heightPolar_comm Q P]
-
 private theorem isAntiInvPoint_genericFrobenius [Finite k]
     {P : FPoint W} (hP : IsAntiInvPoint P) :
     IsAntiInvPoint (genericFrobenius W P) := by
@@ -342,6 +330,28 @@ private theorem height_Lang_square [Finite k] :
     rw [hAA,← hSval] at hh
     simpa [pow_two,hSval] using hh
 
+private theorem heightPolar_genericFrobenius [Finite k] :
+    heightPolar (genericPoint W) (genericFrobenius W (genericPoint W)) =
+      (Nat.card k : ℤ)+1-Nat.card W.toAffine.Point := by
+  let P := genericPoint W
+  let F := genericFrobenius W P
+  let q : ℤ := Nat.card k
+  let t : ℤ := q+1-Nat.card W.toAffine.Point
+  obtain ⟨hP,hF,hPdeg,hFdeg,hLang⟩ := genericFrobHeightData W
+  have hPz : (projHeight P:ℤ)=1 := by exact_mod_cast hPdeg
+  have hFz : (projHeight F:ℤ)=q := by
+    change (projHeight (genericFrobenius W (genericPoint W)):ℤ)=(Nat.card k:ℤ)
+    rw [hFdeg]
+  change heightPolar P F=t
+  have hh := projHeight_parallelogram hP hF
+  have hsum : (projHeight (P+F):ℤ)+(projHeight (P-F):ℤ)=
+      2*(projHeight P:ℤ)+2*(projHeight F:ℤ) := by exact_mod_cast hh
+  have hm : (projHeight (P-F):ℤ) = Nat.card W.toAffine.Point := by exact_mod_cast hLang
+  unfold heightPolar
+  rw [hPz,hFz,hm] at hsum
+  dsimp [t]
+  linarith
+
 private theorem frobenius_characteristic_height [Finite k] :
     let P := genericPoint W
     let Φ := genericFrobenius W
@@ -367,15 +377,7 @@ private theorem frobenius_characteristic_height [Finite k] :
     push_cast
     dsimp [q]
     ring
-  have hPF : heightPolar P F=t := by
-    have hh := projHeight_parallelogram hP hF
-    have hsum : (projHeight (P+F):ℤ)+(projHeight (P-F):ℤ)=
-        2*(projHeight P:ℤ)+2*(projHeight F:ℤ) := by exact_mod_cast hh
-    have hm : (projHeight (P-F):ℤ) = Nat.card W.toAffine.Point := by exact_mod_cast hLang
-    unfold heightPolar
-    rw [hPz,hFz,hm] at hsum
-    dsimp [t]
-    linarith
+  have hPF : heightPolar P F=t := heightPolar_genericFrobenius (W:=W)
   have hFG : heightPolar F G=q*t := by
     change heightPolar (genericFrobenius W P) (genericFrobenius W F)=_
     rw [heightPolar_frobenius hP hF,hPF]
@@ -421,7 +423,7 @@ private theorem frobenius_characteristic_height [Finite k] :
   have hh := hformula 1 (-t) q
   rw [hGP] at hh
   have hz : (projHeight (G-t • F+q • P):ℤ)=0 := by
-    rw [show G-t • F+q • P=(1:ℤ) • G+(-t) • F+q • P by simp [sub_eq_add_neg,neg_zsmul],hh]
+    rw [show G-t • F+q • P=(1:ℤ) • G+(-t) • F+q • P by simp [sub_eq_add_neg],hh]
     ring
   change projHeight (G-t • F+q • P)=0
   exact Nat.cast_eq_zero.mp hz
@@ -577,25 +579,20 @@ private theorem coefficientPointMap_iterFrobenius_generic
 
 /-! Trace recurrence and actual point counts over all finite extensions. -/
 
+private theorem iterFrobenius_anti [Finite k] (n : ℕ) {P : FPoint W} (hP : IsAntiInvPoint P) :
+    IsAntiInvPoint (iterFrobenius n P) := by
+  induction n with
+  | zero => exact hP
+  | succ n ih => rw [iterFrobenius_succ]; exact isAntiInvPoint_genericFrobenius ih
+
 private theorem iterFrobenius_height [Finite k] (n : ℕ) (P : FPoint W)
     (hP : IsAntiInvPoint P) :
     projHeight (iterFrobenius n P)=(Nat.card k)^n*projHeight P := by
   induction n with
   | zero => simp [iterFrobenius]
   | succ n ih =>
-    have hAnti : ∀ j, IsAntiInvPoint (iterFrobenius j P) := by
-      intro j
-      induction j with
-      | zero => exact hP
-      | succ j hj => rw [iterFrobenius_succ]; exact isAntiInvPoint_genericFrobenius hj
-    rw [iterFrobenius_succ,genericFrobenius_height _ (hAnti n),ih,pow_succ']
+    rw [iterFrobenius_succ,genericFrobenius_height _ (iterFrobenius_anti n hP),ih,pow_succ']
     ring
-
-private theorem iterFrobenius_anti [Finite k] (n : ℕ) {P : FPoint W} (hP : IsAntiInvPoint P) :
-    IsAntiInvPoint (iterFrobenius n P) := by
-  induction n with
-  | zero => exact hP
-  | succ n ih => rw [iterFrobenius_succ]; exact isAntiInvPoint_genericFrobenius ih
 
 private theorem iterFrobenius_comm [Finite k] (n : ℕ) (P : FPoint W) :
     iterFrobenius n (genericFrobenius W P)=genericFrobenius W (iterFrobenius n P) := by
@@ -628,21 +625,11 @@ private theorem heightPolar_iterFrobenius_generic [Finite k] (n : ℕ) :
   let Φ := genericFrobenius W
   let q : ℤ := Nat.card k
   let t : ℤ := q+1-Nat.card W.toAffine.Point
-  obtain ⟨hP,hF,hPdeg,hFdeg,hLang⟩ := genericFrobHeightData W
+  obtain ⟨hP,hF,hPdeg,_,_⟩ := genericFrobHeightData W
   have hPz : (projHeight P:ℤ)=1 := by exact_mod_cast hPdeg
-  have hFz : (projHeight (Φ P):ℤ)=q := by
-    change (projHeight (genericFrobenius W (genericPoint W)):ℤ)=(Nat.card k:ℤ)
-    rw [hFdeg]
   have hFP : heightPolar (Φ P) P=t := by
     rw [heightPolar_comm]
-    have hh := projHeight_parallelogram hP hF
-    have hsum : (projHeight (P+Φ P):ℤ)+(projHeight (P-Φ P):ℤ)=
-        2*(projHeight P:ℤ)+2*(projHeight (Φ P):ℤ) := by exact_mod_cast hh
-    have hm : (projHeight (P-Φ P):ℤ) = Nat.card W.toAffine.Point := by exact_mod_cast hLang
-    unfold heightPolar
-    rw [hPz,hFz,hm] at hsum
-    dsimp [t]
-    linarith
+    exact heightPolar_genericFrobenius (W:=W)
   let D := Φ (Φ P)-t • Φ P+q • P
   have hzero : projHeight D=0 := frobenius_characteristic_height (W:=W)
   have hD : IsAntiInvPoint D := isAntiInvPoint_add

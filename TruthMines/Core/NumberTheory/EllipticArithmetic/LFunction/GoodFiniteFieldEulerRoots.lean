@@ -15,9 +15,12 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 variable {k L : Type} [Field k] [Finite k] [Field L] [Finite L] [Algebra k L]
 
 /-- Over any coefficient ring, the inverse good Euler polynomial over
-a finite extension has roots equal to the corresponding powers of the
-actual base roots. In particular this covers every residue degree,
-including characteristics two and three and repeated roots. -/
+a finite extension factors as (1-α^n X)(1-β^n X) for the two
+characteristic roots of the base curve and the extension degree n.
+Over the complex numbers these powers are the reciprocal roots of
+the Euler polynomial. Every residue degree is included, in particular
+characteristics two and three and repeated roots. The universe of
+the fields matches the existing goodFiniteFieldEuler definition. -/
 theorem goodFiniteFieldEuler_baseChange_eq_powerRoots
     (W : WeierstrassCurve k) [W.IsElliptic]
     {R : Type*} [CommRing R] (α β : R)
