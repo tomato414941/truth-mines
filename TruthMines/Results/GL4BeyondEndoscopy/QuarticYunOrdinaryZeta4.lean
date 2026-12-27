@@ -23,10 +23,12 @@ def rationalPositiveIndexEquiv4 : ℕ ≃ (FinPlace ℚ →₀ ℕ) where
   toFun m := idealExponents (rationalIndexIdeal4 (m+1))
   invFun e := (idealFromExponents e).absNorm-1
   left_inv m := by
+    change (idealFromExponents (idealExponents (rationalIndexIdeal4 (m+1)))).absNorm - 1 = m
     rw [idealFromExponents_exponents (rationalIndexIdeal4_ne_bot (Nat.succ_pos m)),
       rationalIndexIdeal4_absNorm]
     omega
   right_inv e := by
+    change idealExponents (rationalIndexIdeal4 ((idealFromExponents e).absNorm-1+1)) = e
     have hn : (idealFromExponents e).absNorm ≠ 0 := by
       intro h
       exact idealFromExponents_ne_bot e ((Ideal.absNorm_eq_zero_iff).mp h)
@@ -93,6 +95,8 @@ theorem quarticYunOrdinary4_hasSum (a : Fin 3 → ℤ) (c : ℤ)
   have he := globalYunExponentSeries4_hasSum (steinbergCharPoly 4 a c)
       (steinbergCharPoly_monic (by omega) a c) hs
   have hh := rationalPositiveIndexEquiv4.hasSum_iff.mpr he
-  exact hh.congr_fun (fun m => (quarticYunOrdinaryTerm4_eq a c s m).symm)
+  apply hh.congr_fun
+  intro m
+  exact (quarticYunOrdinaryTerm4_eq a c s m).symm
 
 end TruthMines.Results.GL4BeyondEndoscopy
