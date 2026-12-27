@@ -231,8 +231,12 @@ theorem detShellMatrixIndicator4_measurable (v : FinPlace ℚ) (r : ℕ) :
   have he : detShellMatrixIndicator4 v r = U.indicator (fun _ => (1:ℂ)) := by
     funext g
     by_cases hg : g ∈ U
-    · rw [Set.indicator_of_mem hg,detShellMatrixIndicator4,ite_eq_left (show g ∈ U from hg)]
-    · rw [Set.indicator_of_notMem hg,detShellMatrixIndicator4,ite_eq_right (show g ∉ U from hg)]
+    · rw [Set.indicator_of_mem hg,detShellMatrixIndicator4]
+      exact ite_eq_left (show g ∈ GodementJacquet.integralMatrixTest v ∧
+        v.ord (Matrix.GeneralLinearGroup.det g) = (r:ℤ) from hg)
+    · rw [Set.indicator_of_notMem hg,detShellMatrixIndicator4]
+      exact ite_eq_right (show ¬ (g ∈ GodementJacquet.integralMatrixTest v ∧
+        v.ord (Matrix.GeneralLinearGroup.det g) = (r:ℤ)) from hg)
   rw [he]
   exact (measurable_const : Measurable (fun _ : FinitePlaceGL 4 v => (1:ℂ))).indicator h
 
