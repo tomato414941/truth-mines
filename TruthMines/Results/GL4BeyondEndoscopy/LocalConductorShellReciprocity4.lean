@@ -156,7 +156,7 @@ theorem localConductorShellPolynomial4_dual (M : NormalizedLocalOrderLattice4 P 
   let ℓ := normalizedLocalOrderColength4 P v hP M
   let δ := monogenicLocalOrderColength4 P v hP
   have hq : (q : ℂ)≠0 := Nat.cast_ne_zero.mpr (rationalLocalAbsNorm_prime4 v).ne_zero
-  have hλ (t : T) : wt (conductorBoxReverse4 d t) + wt t = 2*δ := by
+  have hLen (t : T) : wt (conductorBoxReverse4 d t) + wt t = 2*δ := by
     dsimp [wt,δ]
     rw [← Finset.sum_add_distrib,← localConductorValuations4_sum P v hP]
     apply Finset.sum_congr rfl
@@ -181,7 +181,7 @@ theorem localConductorShellPolynomial4_dual (M : NormalizedLocalOrderLattice4 P 
       (q : ℂ)^ℓ * X^(2*δ) * ((a u : ℂ) * ((q*X)⁻¹)^wt u)
   push_cast only [Nat.cast_pow,Complex.ofReal_mul,Complex.ofReal_pow]
   have hrev : conductorBoxReverse4 d u=t := conductorBoxReverse4_involutive d t
-  rw [hprod,← hλ u,hrev,pow_add,inv_pow,mul_pow]
+  rw [hprod,← hLen u,hrev,pow_add,inv_pow,mul_pow]
   field_simp [pow_ne_zero _ hq, pow_ne_zero _ hX]
   ring
 

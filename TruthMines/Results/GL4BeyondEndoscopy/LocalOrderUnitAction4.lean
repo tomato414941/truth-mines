@@ -86,7 +86,8 @@ theorem localNormalizedUnitAction4_inv (u : Zˣ) (M : NormalizedLocalOrderLattic
   rw [AddSubgroup.map_map]
   have he : ((localOrderUnitMul4 P v u⁻¹).toLinearMap.toAddMonoidHom).comp
       ((localOrderUnitMul4 P v u).toLinearMap.toAddMonoidHom) = AddMonoidHom.id Z := by
-    ext x
+    apply AddMonoidHom.ext
+    intro x
     change (u⁻¹).val*(u.val*x)=x
     simp [←mul_assoc]
   rw [he,AddSubgroup.map_id]
@@ -101,7 +102,7 @@ def localNormalizedUnitEquiv4 (u : Zˣ) : NormalizedLocalOrderLattice4 P v hP �
 theorem localNormalizedUnitAction4_colength (u : Zˣ) (M : NormalizedLocalOrderLattice4 P v hP) :
     normalizedLocalOrderColength4 P v hP (localNormalizedUnitAction4 P v hP u M) =
       normalizedLocalOrderColength4 P v hP M := by
-  have h := AddSubgroup.index_map_equiv (localOrderUnitMul4 P v u).toAddEquiv M.carrier
+  have h := AddSubgroup.index_map_equiv M.carrier (localOrderUnitMul4 P v u).toAddEquiv
   change (localNormalizedUnitAction4 P v hP u M).carrier.index = M.carrier.index at h
   rw [normalizedLocalOrderColength4_spec,normalizedLocalOrderColength4_spec] at h
   exact (Nat.pow_right_injective (rationalLocalAbsNorm_prime4 v).one_lt) h
@@ -145,7 +146,8 @@ theorem localConductorUnitDualIndicator4 (M : NormalizedLocalOrderLattice4 P v h
       have hr' : r' ∈ R₀ := ⟨w,rfl⟩
       have hm' := M.stable r' hr' m hm
       change L (z.val*(a.val.val*m.val)) r'.val ∈ O
-      rw [mul_comm z.val,←mul_assoc,localGorensteinPair4_assoc,mul_comm m.val]
+      have heq : z.val*(a.val.val*m.val) = (a.val.val*z.val)*m.val := by ring
+      rw [heq,localGorensteinPair4_assoc,mul_comm m.val r'.val]
       exact h (r'*m) hm'
     obtain ⟨w,hw⟩ := hR
     exact ⟨w,Subtype.ext hw⟩
