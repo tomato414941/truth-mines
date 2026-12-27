@@ -293,7 +293,8 @@ theorem map_blockHeatBathKernel_starLinks_interior_gauge (N : ℕ) {L : Fin 4 �
   exact blockHeatBath_starLinks_interior_gauge N β V_B hg F U
 
 /-- The actual Wilson block distributions form a Gibbs specification, as an
-instance of the general positive-density product law on arbitrary sites. -/
+instance of the general positive-density product law on arbitrary sites
+(Georgii, 2nd ed., Definition 1.31 and Remark 1.32). -/
 theorem isSpecification_WilsonBlockHeatBath (N : ℕ) (L : Fin 4 → ℕ)
     [∀ μ, NeZero (L μ)] (β : ℝ) :
     TruthMines.Core.Probability.StatMech.IsSpecification (blockHeatBathMeasure N β

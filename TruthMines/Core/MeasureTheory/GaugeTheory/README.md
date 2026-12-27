@@ -290,44 +290,35 @@ which the mean preservation and L² nonexpansiveness follow. Separated
 resampling factors exactly, and gauge covariance is an actual
 measure-pushforward identity.
 
-[`FiniteMixing`](WilsonBlockHeatBath/FiniteMixing.lean) proves finite-volume
-minorization and a strictly contracting centered continuous-observable L²
-estimate at every real coupling for every disjoint covering sweep. The
-constant is explicit and volume-dependent: with
-A = 2 |beta| times the number of plaquettes, the minorization is
-(exp(-A)/exp(A))^3 and theta is the square root of one minus this number.
-The alternating-sweep theorem
-`abs_covariance_wilsonMeasure_le_of_covering_sweep` transfers this to the
-covariance estimate for specified separated support propagation, with inactive
-components allowed and no additional volume prefactor.
-[`SlabSweep`](WilsonBlockHeatBath/SlabSweep.lean) supplies nontrivial covering
-sweeps on even temporal tori with arbitrary positive spatial periods and a
-number of admissible sweeps growing with initial temporal separation and
-periodic wrap-around margins: n sweeps between time slices s and t if
-2n < s, s + 4n < t, and t + 2n < L(0). A positive number n therefore
-requires an even temporal period at least 8n + 4. It also gives nonconstant
-SU(2) spatial plaquette traces.
+[`FiniteMixing`](WilsonBlockHeatBath/FiniteMixing.lean) is an application
+of the general Markov-kernel Doeblin theorem
+([`Doeblin.lean`](../../Probability/Doeblin.lean), Meyn–Tweedie,
+*Markov Chains and Stochastic Stability*, Theorem 16.2.4, one-step case)
+and the centered square-integrable-observable estimate
+([`DoeblinL2.lean`](../../Probability/DoeblinL2.lean), Ferré–Hervé–Ledoux,
+§2.2, condition (UE) with minorizing measure a multiple of the invariant
+probability). For every disjoint two-block cover and real coupling it proves
+genuine all-Borel-event minorization of the composed Wilson heat baths,
+then invokes these general theorems for uniform ergodicity and strict
+L² contraction and stationary chain covariance. The constant is explicit:
+with A = 2 |beta| times the number of plaquettes, the minorization mass is
+delta = (exp(-A)/exp(A))^3, the uniform eventwise error is at most
+(1-delta)^n, and the stationary chain centered covariance factor is at most
+sqrt((1-delta)^n). The constant deteriorates with total volume and coupling.
+This is mixing in Markov-chain sweep count, **not** spatial clustering of
+the Gibbs field. No thermodynamic-limit rate, physical spectral gap, or
+continuum limit is asserted.
 
 This is the general classical density specification (Georgii, *Gibbs Measures
 and Phase Transitions*, 2nd ed., Definition 1.23, Definition 1.31 and
-Remark 1.32 (the pre-modification normalization criterion)). The Wilson instance is the finite periodic analogue of the
-infinite-lattice conditional specification of Chatterjee, *A probabilistic
-mechanism for quark confinement*, arXiv:2006.16229v5, Section 2.1, equation
-(2.1) and the paragraph immediately following it. For positive rank, the
-normalized trace uses Chatterjee coupling beta/N and a cancelling additive
-action constant.
-The strict finite-volume estimate uses the usual minorization mechanism for
-continuous tests
-(Ferré, Hervé and Ledoux, *Ann. Inst. Henri Poincaré Probab. Stat.* 48 (2012),
-396–423, Section 2.2, condition (UE)); the stated estimate is proved directly
-on continuous observables rather than asserting the eventwise (UE) condition.
-At fixed nonzero coupling and fixed spatial periods, the stated
-minorization constant decreases exponentially as the temporal period
-grows. Thus a number of sweeps increasing linearly with separation does
-not yield a spatial exponential-decay estimate from this bound. No
-uniform-in-volume contraction, physical mass gap, or continuum limit is
-asserted; the argument is in continuous-observable L², not an independent
-development of spectral theory on its completion.
+Remark 1.32 (the premodification normalization criterion)). The Wilson instance
+is the finite periodic analogue of the infinite-lattice conditional
+specification of Chatterjee, *A probabilistic mechanism for quark confinement*,
+arXiv:2006.16229v5, Section 2.1, equation (2.1) and the paragraph immediately
+following it. For positive rank, the normalized trace uses Chatterjee coupling
+beta/N and a cancelling additive action constant. The block collar and
+separated composition laws describe the spatial Markov and locality properties
+of the actual conditional kernel.
 
 [`WilsonPolymer/`](WilsonPolymer/README.md) proves the genuine
 four-dimensional SU(N) strong-coupling analytic thermodynamic pressure.

@@ -225,7 +225,10 @@ theorem lintegral_productWeightMeasure (ν : Measure S) [SigmaFinite ν]
 1.23, Definition 1.31 and Remark 1.32, 2nd ed.). There is no finiteness or
 topological assumption on the spin space, nor finiteness assumption on the
 site set. Only the updated blocks are finite. For weights with zero values,
-use the usual identity convention `w ∅ = 1` at the empty block. -/
+the usual optional convention is `w ∅ = 1`; the finite nonzero
+normalizer already ensures the empty-block kernel is the identity. The
+criterion extends the nonempty-block, finite-valued weights of the source
+to extended nonnegative weights with finite nonzero normalizers. -/
 theorem isSpecification_productWeightMeasure (ν : Measure S) [SigmaFinite ν]
     {w : Finset V → (V → S) → ℝ≥0∞}
     (hm : ∀ Λ, Measurable (w Λ))

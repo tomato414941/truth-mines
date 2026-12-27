@@ -1,13 +1,17 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockHeatBath.ProbabilityKernel
+public import TruthMines.Core.Probability.DoeblinL2
+public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
+public import Mathlib.MeasureTheory.Measure.Regular
 
 /-!
 # Finite-volume alternating Wilson block mixing by minorization
 
 For a disjoint two-block cover of the entire finite torus the strictly
 positive Wilson density gives a Doeblin minorization of the sweep. The
-result is an actual strict contraction of centered continuous observables.
+result is a genuine application of the general Doeblin uniform-ergodicity
+and square-integrable-observable theorems.
 Its explicit constant deteriorates with volume and coupling; it is not
 a thermodynamic-limit mixing estimate.
 -/
@@ -189,21 +193,77 @@ theorem alternatingBlockSweep_minorization (N : ℕ) {L : Fin 4 → ℕ}
       mul_le_mul_of_nonneg_left hh hr.le
     _ ≤ _ := h₁
 
-private theorem blockHeatBath_sq_sub_const (N : ℕ) {L : Fin 4 → ℕ}
-    [∀ μ, NeZero (L μ)] (β : ℝ) (B : Finset (Link4D L))
-    {F : GaugeConfig N L → ℝ} (hF : Continuous F) (c : ℝ) (U : GaugeConfig N L) :
-    blockHeatBath N β B (fun X => (F X - c)^2) U =
-      blockHeatBath N β B (fun X => F X ^ 2) U - (2*c) * blockHeatBath N β B F U + c^2 := by
-  have he : (fun X => (F X - c)^2) =
-      fun X => (F X^2 - (2*c)*F X) + c^2 := by funext X; ring
-  have hF2 : Continuous (fun X => F X^2) := hF.pow 2
-  have hcF : Continuous (fun X => (2*c)*F X) := continuous_const.mul hF
-  have hsub : Continuous (fun X => F X^2 - (2*c)*F X) := hF2.sub hcF
-  rw [he, blockHeatBath_add N β B hsub continuous_const,
-    blockHeatBath_sub N β B hF2 hcF, blockHeatBath_const_mul, blockHeatBath_const]
+/-- Continuous nonnegative tests determine order of finite regular measures
+on a compact metrizable space, by closed-set approximation. -/
+private theorem le_measure_of_continuous_nonneg {Y : Type*} [TopologicalSpace Y]
+    [CompactSpace Y] [MeasurableSpace Y] [BorelSpace Y]
+    [TopologicalSpace.PseudoMetrizableSpace Y]
+    (μ ν : Measure Y) [IsFiniteMeasure μ] [IsFiniteMeasure ν] [Measure.WeaklyRegular μ]
+    (h : ∀ F : Y → ℝ, Continuous F → (∀ x, 0 ≤ F x) →
+      (∫ x, F x ∂μ) ≤ ∫ x, F x ∂ν) : μ ≤ ν := by
+  apply Measure.le_iff.mpr
+  intro A hA
+  rw [hA.measure_eq_iSup_isClosed_of_ne_top (measure_ne_top μ A)]
+  refine iSup_le fun F => iSup_le fun hFA => iSup_le fun hF => ?_
+  refine (le_of_tendsto_of_tendsto (HasOuterApproxClosed.tendsto_lintegral_apprSeq hF μ)
+    (HasOuterApproxClosed.tendsto_lintegral_apprSeq hF ν) ?_).trans (measure_mono hFA)
+  apply Eventually.of_forall
+  intro n
+  let g : Y → ℝ := fun x => (hF.apprSeq n x : ℝ)
+  have hg : Continuous g := continuous_subtype_val.comp (hF.apprSeq n).continuous
+  have hgi (m : Measure Y) [IsFiniteMeasure m] : Integrable g m :=
+    hg.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  change (∫⁻ x, (hF.apprSeq n x : ℝ≥0∞) ∂μ) ≤ ∫⁻ x, (hF.apprSeq n x : ℝ≥0∞) ∂ν
+  rw [lintegral_coe_eq_integral _ (hgi μ), lintegral_coe_eq_integral _ (hgi ν)]
+  exact ENNReal.ofReal_le_ofReal (h g hg fun x => (hF.apprSeq n x).property)
 
-/-- Strict L² contraction at every finite volume and coupling, without a
-gauge-invariance restriction. The constant depends explicitly on the volume. -/
+/-- The composed Wilson block heat baths satisfy the actual all-event
+Doeblin minorization, with the Wilson law as minorizing probability. -/
+theorem alternatingBlockSweep_measure_minorization (N : ℕ) {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (β : ℝ) {B C : Finset (Link4D L)}
+    (hdisj : Disjoint B C) (hcover : B ∪ C = Finset.univ) (U : GaugeConfig N L) :
+    ENNReal.ofReal (wilsonSweepMinorization L β) • wilsonMeasure N L β ≤
+      (blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C) U := by
+  letI : IsFiniteMeasure (ENNReal.ofReal (wilsonSweepMinorization L β) • wilsonMeasure N L β) :=
+    (wilsonMeasure N L β).smul_finite ENNReal.ofReal_ne_top
+  letI : Measure.WeaklyRegular (ENNReal.ofReal (wilsonSweepMinorization L β) • wilsonMeasure N L β) :=
+    Measure.WeaklyRegular.smul ENNReal.ofReal_ne_top
+  apply le_measure_of_continuous_nonneg
+  intro F hF hF₀
+  rw [integral_smul_measure, ENNReal.toReal_ofReal (wilsonSweepMinorization_pos L β).le,
+    smul_eq_mul, integral_alternatingBlockSweep_kernel N β B C hF U]
+  exact alternatingBlockSweep_minorization N β hdisj hcover hF hF₀ U
+
+/-- The composition is stationary for the actual Wilson law. -/
+theorem alternatingBlockSweep_stationary (N : ℕ) {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (β : ℝ) (B C : Finset (Link4D L)) :
+    (blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C) ∘ₘ wilsonMeasure N L β =
+      wilsonMeasure N L β := by
+  rw [← Measure.comp_assoc, blockHeatBathKernel_stationary, blockHeatBathKernel_stationary]
+
+open TruthMines.Core.Probability in
+/-- True uniform eventwise convergence of the finite-volume heat-bath
+chain from any initial probability, by the general Doeblin theorem. -/
+theorem alternatingBlockSweep_uniform_ergodicity (N : ℕ) {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (β : ℝ) {B C : Finset (Link4D L)}
+    (hdisj : Disjoint B C) (hcover : B ∪ C = Finset.univ)
+    (μ : Measure (GaugeConfig N L)) [IsProbabilityMeasure μ]
+    (n : ℕ) {A : Set (GaugeConfig N L)} (hA : MeasurableSet A) :
+    let P := blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C
+    let r := 1 - ENNReal.ofReal (wilsonSweepMinorization L β)
+    ((P^n) ∘ₘ μ) A ≤ wilsonMeasure N L β A + r^n ∧
+      wilsonMeasure N L β A ≤ ((P^n) ∘ₘ μ) A + r^n := by
+  letI : IsFiniteMeasure (ENNReal.ofReal (wilsonSweepMinorization L β) • wilsonMeasure N L β) :=
+    (wilsonMeasure N L β).smul_finite ENNReal.ofReal_ne_top
+  simpa only [Measure.smul_apply, measure_univ, smul_eq_mul, mul_one] using
+    doeblin_uniform_ergodicity (blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C)
+      (ENNReal.ofReal (wilsonSweepMinorization L β) • wilsonMeasure N L β)
+      (alternatingBlockSweep_measure_minorization N β hdisj hcover)
+      (wilsonMeasure N L β) (alternatingBlockSweep_stationary N β B C) μ n hA
+
+open TruthMines.Core.Probability in
+/-- Strict L² contraction at fixed volume, now directly using the generic
+stationary minorization theorem. -/
 theorem alternatingBlockSweep_sq_le (N : ℕ) {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (β : ℝ) {B C : Finset (Link4D L)}
     (hdisj : Disjoint B C) (hcover : B ∪ C = Finset.univ)
@@ -211,68 +271,33 @@ theorem alternatingBlockSweep_sq_le (N : ℕ) {L : Fin 4 → ℕ}
     (hmean : ∫ X, F X ∂wilsonMeasure N L β = 0) :
     (∫ X, (alternatingBlockSweep N β B C F X)^2 ∂wilsonMeasure N L β) ≤
       (1-wilsonSweepMinorization L β) * (∫ X, F X^2 ∂wilsonMeasure N L β) := by
-  let P := alternatingBlockSweep N β B C
-  let μ := wilsonMeasure N L β
-  let δ := wilsonSweepMinorization L β
-  let v := ∫ X, F X^2 ∂μ
-  have hF2 : Continuous (fun X => F X^2) := hF.pow 2
-  have hP : Continuous (P F) := continuous_blockHeatBath N β C
-    (continuous_blockHeatBath N β B hF)
-  have hP2 : Continuous (P (fun X => F X^2)) := continuous_blockHeatBath N β C
-    (continuous_blockHeatBath N β B hF2)
-  have hi (f : GaugeConfig N L → ℝ) (hf : Continuous f) : Integrable f μ :=
-    hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hd (U : GaugeConfig N L) : (P F U)^2 ≤ P (fun X => F X^2) U - δ*v := by
-    let c := P F U
-    let G : GaugeConfig N L → ℝ := fun X => (F X-c)^2
-    have hg : Continuous G := (hF.sub continuous_const).pow 2
-    have hm := alternatingBlockSweep_minorization N β hdisj hcover hg
-      (fun X=>sq_nonneg (F X-c)) U
-    have hI : (∫ X, G X ∂μ) = v + c^2 := by
-      have hpoly : G = fun X => (F X^2 - (2*c)*F X) + c^2 := by funext X; dsimp [G]; ring
-      have hcF : Continuous (fun X => (2*c)*F X) := continuous_const.mul hF
-      have hsub : Integrable (fun X => F X^2 - (2*c)*F X) μ := hi _ (hF2.sub hcF)
-      rw [hpoly, integral_add hsub (integrable_const _),
-        integral_sub (hi _ hF2) (hi _ hcF), integral_const_mul]
-      change _ = v + c^2
-      rw [show (∫ X, F X ∂μ) = 0 from hmean]
-      simp [v, Measure.real, measure_univ]
-    have hPG : P G U = P (fun X => F X^2) U - c^2 := by
-      have he : blockHeatBath N β B G = fun X =>
-          blockHeatBath N β B (fun X => F X^2) X -
-            (2*c)*blockHeatBath N β B F X + c^2 := by
-        funext X
-        exact blockHeatBath_sq_sub_const N β B hF c X
-      unfold P alternatingBlockSweep
-      have hb2 := continuous_blockHeatBath N β B hF2
-      have hbf := continuous_blockHeatBath N β B hF
-      have hcb : Continuous (fun X => (2*c)*blockHeatBath N β B F X) :=
-        continuous_const.mul hbf
-      have hsub : Continuous (fun X => blockHeatBath N β B (fun X => F X^2) X -
-          (2*c)*blockHeatBath N β B F X) := hb2.sub hcb
-      rw [he, blockHeatBath_add N β C hsub continuous_const,
-        blockHeatBath_sub N β C hb2 hcb, blockHeatBath_const_mul, blockHeatBath_const]
-      change P (fun X => F X^2) U - (2*c)*c + c^2 = P (fun X => F X^2) U - c^2
-      ring
-    change δ * (∫ X, G X ∂μ) ≤ P G U at hm
-    rw [hI, hPG] at hm
-    have hn : 0 ≤ δ*c^2 := mul_nonneg (wilsonSweepMinorization_pos L β).le (sq_nonneg _)
-    linarith
-  have hiL : Integrable (fun X => (P F X)^2) μ := hi _ (hP.pow 2)
-  have hiR : Integrable (fun X => P (fun X => F X^2) X - δ*v) μ :=
-    hi _ (hP2.sub continuous_const)
-  have hInt := integral_mono hiL hiR hd
-  change (∫ X, (P F X)^2 ∂μ) ≤
-    ∫ X, P (fun X => F X^2) X - δ*v ∂μ at hInt
-  rw [integral_sub (hi _ hP2) (integrable_const (δ*v))] at hInt
-  have hstation : (∫ X, P (fun X => F X^2) X ∂μ) = v := by
-    unfold P alternatingBlockSweep
-    rw [integral_wilsonMeasure_blockHeatBath N β C (continuous_blockHeatBath N β B hF2),
-      integral_wilsonMeasure_blockHeatBath N β B hF2]
-  rw [hstation] at hInt
-  simp only [integral_const, Measure.real, measure_univ, ENNReal.toReal_one, one_smul] at hInt
-  change _ ≤ (1-δ)*v
-  linarith
+  have hf : MemLp F 2 (wilsonMeasure N L β) :=
+    (memLp_two_iff_integrable_sq hF.aestronglyMeasurable).2
+      ((hF.pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+  have h := doeblin_centered_sq_le (blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C)
+    (wilsonMeasure N L β) (alternatingBlockSweep_stationary N β B C)
+    (wilsonSweepMinorization_pos L β).le (wilsonSweepMinorization_le_one L β)
+    (alternatingBlockSweep_measure_minorization N β hdisj hcover) hf hmean
+  exact (by simpa only [kernelAverage, integral_alternatingBlockSweep_kernel N β B C hF] using h.2.2)
+
+open TruthMines.Core.Probability in
+/-- Exponential covariance contraction in sweep count for the stationary
+Wilson heat-bath Markov chain (not spatial clustering of the Gibbs field). -/
+theorem alternatingBlockSweep_covariance_le (N : ℕ) {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (β : ℝ) {B C : Finset (Link4D L)}
+    (hdisj : Disjoint B C) (hcover : B ∪ C = Finset.univ)
+    {F G : GaugeConfig N L → ℝ}
+    (hF : MemLp F 2 (wilsonMeasure N L β)) (hG : MemLp G 2 (wilsonMeasure N L β))
+    (hGmean : ∫ X, G X ∂wilsonMeasure N L β = 0) (n : ℕ) :
+    let P := blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C
+    |∫ X, F X * (∫ Y, G Y ∂(P^n) X) ∂wilsonMeasure N L β| ≤
+      Real.sqrt ((1-wilsonSweepMinorization L β)^n) *
+        Real.sqrt (∫ X, F X^2 ∂wilsonMeasure N L β) *
+        Real.sqrt (∫ X, G X^2 ∂wilsonMeasure N L β) :=
+  doeblin_covariance_le (blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C)
+    (wilsonMeasure N L β) (alternatingBlockSweep_stationary N β B C)
+    (wilsonSweepMinorization_pos L β).le (wilsonSweepMinorization_le_one L β)
+    (alternatingBlockSweep_measure_minorization N β hdisj hcover) hF hG hGmean n
 
 /-- The actual finite-volume contraction constant of a disjoint covering sweep. -/
 def wilsonSweepTheta (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (β : ℝ) : ℝ :=
