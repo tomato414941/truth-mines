@@ -60,6 +60,8 @@ theorem splitBorelModulusSqrt4_eq (ε : ℝ) (hε : |ε| = 1) (u : V3) (hu : u �
       Real.rpow_one,Real.rpow_neg_one,Real.rpow_neg hdpos.le,Real.rpow_natCast]
     rw [hd]
     field_simp [ha.ne',hb.ne',hc.ne']
+    simp only [mul_pow,inv_pow]
+    field_simp [ha.ne',hb.ne',hc.ne']
     ring
   exact le_antisymm (le_of_sq_le_sq hsq.le hR) (le_of_sq_le_sq hsq.symm.le hL)
 
@@ -68,7 +70,6 @@ theorem splitPrincipalWeight4_eq (ε : ℝ) (hε : |ε| = 1) (u : V3) (hu : u �
       principalWeight4 u := by
   rw [splitBorelModulusSqrt4_eq ε hε u hu,splitRootProduct4,abs_mul,abs_mul,principalWeight4]
   field_simp [abs_ne_zero.mpr hu.1,abs_ne_zero.mpr hu.2.1,abs_ne_zero.mpr hu.2.2]
-  ring
 
 private theorem abs_rootRatio_sub4 (t : V4) (i j : Fin 4) (hi : t i ≠ 0) :
     |1-rootRatio4 t i j| = |t i-t j| / |t i| := by
@@ -85,9 +86,9 @@ theorem splitRootJacobian4_eq (ε : ℝ) (u : V3) (hu : u ∈ splitRootDomain4) 
     abs_rootRatio_sub4 _ _ _ h0,abs_rootRatio_sub4 _ _ _ h1,abs_rootRatio_sub4 _ _ _ h1,
     abs_rootRatio_sub4 _ _ _ h2,splitVandermonde4]
   repeat rw [abs_mul]
-  change |t 0-t 1|/|t 0|*(|t 0-t 2|/|t 0|)*(|t 0-t 3|/|t 0|)*
+  change |t 0-t 1|/|t 0| *(|t 0-t 2|/|t 0|)*(|t 0-t 3|/|t 0|)*
     (|t 1-t 2|/|t 1|)*(|t 1-t 3|/|t 1|)*(|t 2-t 3|/|t 2|) =
-    |t 0-t 1|*|t 0-t 2|*|t 0-t 3|*|t 1-t 2|*|t 1-t 3|*|t 2-t 3| /
+    |t 0-t 1| *|t 0-t 2| *|t 0-t 3| *|t 1-t 2| *|t 1-t 3| *|t 2-t 3| /
       (|t 0|^3*|t 1|^2*|t 2|)
   field_simp [abs_ne_zero.mpr h0,abs_ne_zero.mpr h1,abs_ne_zero.mpr h2]
 
@@ -99,6 +100,5 @@ theorem splitVieta4_abs_det_eq_weight (ε : ℝ) (u : V3) (hu : u ∈ splitRootD
   rw [splitVietaDerivative4_det ε u hu,abs_div,splitRootJacobian4_eq ε u hu,
     principalWeight4,splitRootProduct4,abs_mul,abs_mul]
   field_simp [abs_ne_zero.mpr hu.1,abs_ne_zero.mpr hu.2.1,abs_ne_zero.mpr hu.2.2]
-  ring
 
 end TruthMines.Results.GL4BeyondEndoscopy
