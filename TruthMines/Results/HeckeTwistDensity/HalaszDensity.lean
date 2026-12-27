@@ -288,7 +288,8 @@ theorem productNF_bound (hd : 1 ≤ d)
     rw [sq, ← Real.rpow_add ht, show 2*a+2*a = 4*a by ring]
   rw [mul_pow (2:ℝ), hm_pow, Real.rpow_add ht]
   dsimp only [m]
-  ring_nf <;> exact le_rfl
+  ring_nf
+  exact le_rfl
 
 def approximateNF (F : Family K d) (p : Parameters d k a D ξ) (T : ℝ) : Prop :=
   ∀ Y : ℝ, T^D ≤ Y → Y ≤ T^(D+a) →
