@@ -25,7 +25,8 @@ local notation "π₁" => cuspidalSummandAction (K:=F) (n:=n) μ χ₁ S₁ hS�
 local notation "π₂" => cuspidalSummandAction (K:=F) (n:=n) μ χ₂ S₂ hS₂
 local notation "C" => heckeBaseChangeKer e
 
-set_option maxHeartbeats 700000 in
+set_option diagnostics true in
+set_option maxHeartbeats 400000 in
 /-- Actual matched base-change parameters force a finite-order ratio of
 the two genuine full central characters. -/
 theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
@@ -40,12 +41,21 @@ theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
       HasCentralAction (E:=S₁) π₁ (scalarAdelicGL (n+1)) ω₁ ∧
       HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂ ∧
       ∀ t,(ξ t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ) := by
-  obtain ⟨d₁⟩ := @nonempty_cuspConstituentCentralData
-    (↥F) F.toField hF n μ hμ χ₁ S₁ hS₁ hc₁ hmin₁ hS₁₀
-  trace "data one"
-  obtain ⟨d₂⟩ := @nonempty_cuspConstituentCentralData
-    (↥F) F.toField hF n μ hμ χ₂ S₂ hS₂ hc₂ hmin₂ hS₂₀
-  trace "data two"
+  have hd₁ : Nonempty (CuspConstituentCentralData (K:=F) (n:=n) μ χ₁ S₁ hS₁) := by
+    apply nonempty_cuspConstituentCentralData
+    · exact hc₁
+    · exact hmin₁
+    · exact hS₁₀
+  trace "apply data one"
+  have hd₂ : Nonempty (CuspConstituentCentralData (K:=F) (n:=n) μ χ₂ S₂ hS₂) := by
+    apply nonempty_cuspConstituentCentralData
+    · exact hc₂
+    · exact hmin₂
+    · exact hS₂₀
+  trace "apply data two"
+  obtain ⟨d₁⟩ := hd₁
+  obtain ⟨d₂⟩ := hd₂
+  trace "obtained data pair"
   let ω₁ := d₁.character
   let ω₂ := d₂.character
   have haω : ∀ᶠ v : FinPlace F in cofinite,∀ u : (Place.fin v).Completionˣ,
