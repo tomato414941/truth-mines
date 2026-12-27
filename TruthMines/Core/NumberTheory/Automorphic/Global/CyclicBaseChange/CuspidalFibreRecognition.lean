@@ -61,18 +61,20 @@ theorem cuspidalConstituents_exists_normKernel_twist
     ∃ η : C,χ₁=χ₂ ∧ heckeDetTwistConstituent μ η.val S₁=S₂ := by
   letI := incAlg e
   let fallback : SatakeParameter (n+1) := ⟨Multiset.replicate (n+1) 1,by simp⟩
+  let R : FinPlace F → SatakeParameter (n+1) → SatakeParameter (n+1) → Prop :=
+    fun v a b => IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧
+      IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
+      ∀ w∈Artin.above e v,a.baseChange (inc e) w=b.baseChange (inc e) w
+  have hmatch' : ∀ᶠ v in cofinite,∃ a b,R v a b := hmatch
   have hfamily : ∃ a : FinPlace F→SatakeParameter (n+1),∃ b : FinPlace F→SatakeParameter (n+1),
-      ∀ᶠ v : FinPlace F in cofinite,
+      ∀ᶠ v in cofinite,R v (a v) (b v) := by
+    apply eventually_choose_pairs (f:=cofinite) (a₀:=fallback) (b₀:=fallback) (R:=R)
+    exact hmatch'
+  obtain ⟨a,b,hgood₀⟩ := hfamily
+  have hgood : ∀ᶠ v : FinPlace F in cofinite,
       IsAdelicSatakeParameter (E:=S₁) π₁ v (a v) ∧
       IsAdelicSatakeParameter (E:=S₂) π₂ v (b v) ∧
-      ∀ w∈Artin.above e v,(a v).baseChange (inc e) w=(b v).baseChange (inc e) w := by
-    refine eventually_choose_pairs (X:=FinPlace F) (A:=SatakeParameter (n+1))
-      (B:=SatakeParameter (n+1)) cofinite fallback fallback
-      (fun v a b => IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧
-        IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
-        ∀ w∈Artin.above e v,a.baseChange (inc e) w=b.baseChange (inc e) w) ?_
-    exact hmatch
-  obtain ⟨a,b,hgood⟩ := hfamily
+      ∀ w∈Artin.above e v,(a v).baseChange (inc e) w=(b v).baseChange (inc e) w := hgood₀
   have hpair : ∃ ω₁ ω₂ : Idele F→*Circle,∃ ξ : CFT.Hecke F,
       HasCentralAction (E:=S₁) π₁ (scalarAdelicGL (n+1)) ω₁ ∧
       HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂ ∧
