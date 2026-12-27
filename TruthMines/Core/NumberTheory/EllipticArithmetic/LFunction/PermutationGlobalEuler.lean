@@ -40,7 +40,7 @@ def fieldFiber {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
   letI : FiniteDimensional K F := Module.Finite.of_restrictScalars_finite ℚ K F
   localFiberEulerProduct (L := F) W v z
 
-private theorem fieldFiber_eq {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
+theorem fieldFiber_eq {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
     (W : WeierstrassCurve K) (v : FinPlace K) (z : ℂ) :
     fieldFiber h W v z = ∏ w ∈ Artin.above h v,
       (letI := incAlg h; numberFieldEulerFactor (W.baseChange F) z w) := by
@@ -53,7 +53,7 @@ private theorem fieldFiber_eq {F : IntermediateField ℚ ℂ} [NumberField F] (h
   rw [← Finset.prod_attach (s := Artin.above h v)]
   exact Fintype.prod_equiv e _ _ (fun _ => rfl)
 
-private theorem fieldFiber_hasProd {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
+theorem fieldFiber_hasProd {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
     (W : WeierstrassCurve K) {z : ℂ} (hz : (3:ℝ)/2 < z.re) :
     HasProd (fun v => fieldFiber h W v z) (fieldLSeries h W z) := by
   letI := incAlg h
@@ -61,7 +61,7 @@ private theorem fieldFiber_hasProd {F : IntermediateField ℚ ℂ} [NumberField 
   letI : FiniteDimensional K F := Module.Finite.of_restrictScalars_finite ℚ K F
   exact hasProd_localFiberEulerProduct (L:=F) W hz
 
-private theorem fieldFiber_unit {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
+theorem fieldFiber_unit {F : IntermediateField ℚ ℂ} [NumberField F] (h : K≤F)
     (W : WeierstrassCurve K) (v : FinPlace K) :
     Meromorphic (fieldFiber h W v) ∧
     ∀ z : ℂ, (1:ℝ)/2 < z.re → AnalyticAt ℂ (fieldFiber h W v) z ∧ fieldFiber h W v z ≠ 0 := by
@@ -82,7 +82,7 @@ private theorem hasProd_fieldFamily
     simp only [Finset.prod_insert hi]
     exact (fieldFiber_hasProd (h i) W hz).mul ih
 
-private theorem meromorphic_unit_finset {ι : Type*} (s : Finset ι)
+theorem meromorphic_unit_finset {ι : Type*} (s : Finset ι)
     (f : ι → ℂ → ℂ)
     (hf : ∀ i, Meromorphic (f i) ∧ ∀ z : ℂ, (1:ℝ)/2 < z.re →
       AnalyticAt ℂ (f i) z ∧ f i z ≠ 0) :
@@ -152,6 +152,18 @@ private theorem fieldLSeries_permutation_correction
   field_simp [(huB.2 z (by linarith)).2]
   linear_combination hprod
 
+/-- The true field Hasse-Weil L-series does not depend on the
+equation chosen for the base curve. -/
+theorem fieldLSeries_variableChange {T : IntermediateField ℚ ℂ} [NumberField T]
+    (hT : K≤T) (W : WeierstrassCurve K) [W.IsElliptic]
+    (C : VariableChange K) (z : ℂ) :
+    fieldLSeries hT (C • W) z = fieldLSeries hT W z := by
+  letI := incAlg hT
+  have hb := TruthMines.Core.NumberTheory.EllipticArithmetic.QuadraticTwist.model_baseChange
+    (L:=T) C (rfl : C • W = C • W)
+  change ((C • W).baseChange T).LSeries z = (W.baseChange T).LSeries z
+  rw [← hb,LSeries_variableChange]
+
 /-- The actual permutation Euler relation for an arbitrary elliptic
 Weierstrass equation, exposing the integral representative and the finite
 correction determined by its discriminant. -/
@@ -172,31 +184,12 @@ theorem fieldLSeries_permutation_correction_general
       ∀ z : ℂ, (3:ℝ)/2 < z.re →
       (∏ i ∈ s,fieldLSeries (hF i) W z) =
         Q z * ∏ j ∈ t,fieldLSeries (hG j) W z := by
-  obtain ⟨C,A,B,hm⟩ := exists_short_model W
-  obtain ⟨u,A₀,B₀,hA₀,hB₀⟩ := exists_integral_short_scale A B
-  let D : VariableChange K := ⟨u⁻¹,0,0,0⟩
-  let I := shortWeierstrassCurve A₀ B₀
-  have hWI : (D*C) • W = I.baseChange K := by
-    rw [mul_smul,hm]
-    change ((⟨u⁻¹,0,0,0⟩:VariableChange K) • shortWeierstrassCurve A B) = I.baseChange K
-    rw [short_scale_change,← hA₀,← hB₀]
-    exact (TruthMines.Core.NumberTheory.EllipticArithmetic.QuadraticTwist.shortWeierstrassCurve_map_ringHom
-      (algebraMap (𝓞 K) K) A₀ B₀).symm
-  have hΔ : I.Δ ≠ 0 := by
-    intro he
-    apply ((D*C) • W).isUnit_Δ.ne_zero
-    rw [hWI]
-    change (I.map (algebraMap (𝓞 K) K)).Δ=0
-    rw [WeierstrassCurve.map_Δ,he,map_zero]
+  obtain ⟨I,C,hWI,hΔ⟩ := exists_integral_elliptic_model W
   have heq {T : IntermediateField ℚ ℂ} [NumberField T] (hT : K≤T) (z : ℂ) :
       fieldLSeries hT (I.baseChange K) z = fieldLSeries hT W z := by
-    letI := incAlg hT
-    have hb := TruthMines.Core.NumberTheory.EllipticArithmetic.QuadraticTwist.model_baseChange
-      (L:=T) (D*C) hWI
-    change ((I.baseChange K).baseChange T).LSeries z = (W.baseChange T).LSeries z
-    rw [← hb,LSeries_variableChange]
+    rw [← hWI,fieldLSeries_variableChange]
   obtain ⟨Q,hQform,hQm,hQa,hQ⟩ := fieldLSeries_permutation_correction s t F G hF hG h I hΔ
-  refine ⟨I,D*C,hΔ,Q,hWI,hQform,hQm,hQa,?_⟩
+  refine ⟨I,C,hΔ,Q,hWI,hQform,hQm,hQa,?_⟩
   intro z hz
   simpa only [heq] using hQ z hz
 

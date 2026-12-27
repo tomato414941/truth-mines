@@ -16,14 +16,15 @@ open NumberField WeierstrassCurve IsDedekindDomain IsDedekindDomain.HeightOneSpe
 open scoped Classical
 variable {K : Type*} [Field K] [NumberField K]
 
-/-- Every true local Hasse-Weil factor is meromorphic on the plane and
-is an analytic unit on Re(s)>1/2, including the central point s=1. -/
-theorem numberFieldEulerFactor_meromorphic_unit
-    (W : WeierstrassCurve K) (v : HeightOneSpectrum (𝓞 K)) :
-    Meromorphic (fun s : ℂ => numberFieldEulerFactor W s v) ∧
+/-- The true local Hasse-Weil polynomial with any bounded complex
+multiplier gives a meromorphic inverse factor and an analytic unit
+on Re(s)>1/2, including the central point. -/
+theorem scaledNumberFieldEulerFactor_meromorphic_unit
+    (W : WeierstrassCurve K) (v : HeightOneSpectrum (𝓞 K)) (u : ℂ) (hu : ‖u‖≤1) :
+    Meromorphic (fun s : ℂ => scaledNumberFieldEulerFactor W s v u) ∧
       ∀ s : ℂ, (1:ℝ)/2 < s.re →
-        AnalyticAt ℂ (fun t : ℂ => numberFieldEulerFactor W t v) s ∧
-          numberFieldEulerFactor W s v ≠ 0 := by
+        AnalyticAt ℂ (fun t : ℂ => scaledNumberFieldEulerFactor W t v u) s ∧
+          scaledNumberFieldEulerFactor W s v u ≠ 0 := by
   let q := v.asIdeal.absNorm
   have hq : 1 < q := by
     change 1 < v.asIdeal.absNorm
@@ -33,7 +34,7 @@ theorem numberFieldEulerFactor_meromorphic_unit
   have hqC : (q : ℂ) ≠ 0 := by exact_mod_cast hqpos.ne'
   let P : ℂ[X] := ((W.baseChange (v.adicCompletion K)).localPolynomial
     (v.adicCompletionIntegers K)).map (Int.castRingHom ℂ)
-  let f : ℂ → ℂ := fun s => Polynomial.eval ((q : ℂ)^(-s)) P
+  let f : ℂ → ℂ := fun s => Polynomial.eval (u*(q : ℂ)^(-s)) P
   have hp (s : ℂ) : AnalyticAt ℂ f s := by
     have hpow : AnalyticAt ℂ (fun t : ℂ => (q:ℂ)^(-t)) s := by
       rw [show (fun t : ℂ => (q:ℂ)^(-t)) = fun t => Complex.exp (Complex.log q * (-t)) from
@@ -42,10 +43,10 @@ theorem numberFieldEulerFactor_meromorphic_unit
       have harg : AnalyticAt ℂ (fun t : ℂ => Complex.log (q : ℂ) * (-t)) s :=
         (show AnalyticAt ℂ (fun _ : ℂ => Complex.log (q : ℂ)) s from analyticAt_const).mul hneg
       exact AnalyticAt.comp (g := Complex.exp) (f := fun t : ℂ => Complex.log (q : ℂ) * (-t)) (x := s) (analyticAt_cexp (z := Complex.log q * (-s))) harg
-    simpa [f,Polynomial.aeval_def] using hpow.aeval_polynomial P
+    simpa [f,Polynomial.aeval_def] using (((show AnalyticAt ℂ (fun _ : ℂ => u) s from analyticAt_const).mul hpow).aeval_polynomial P)
   have hf (s : ℂ) (hs : (1:ℝ)/2 < s.re) : f s ≠ 0 := by
     intro h
-    apply numberFieldEulerFactor_ne_zero W hs v
+    apply scaledNumberFieldEulerFactor_ne_zero W hs v u hu
     change (f s)⁻¹ = 0
     rw [h,inv_zero]
   constructor
@@ -55,6 +56,16 @@ theorem numberFieldEulerFactor_meromorphic_unit
   · intro s hs
     change AnalyticAt ℂ (fun t => (f t)⁻¹) s ∧ (f s)⁻¹ ≠ 0
     exact ⟨(hp s).inv (hf s hs), inv_ne_zero (hf s hs)⟩
+
+/-- Every true local Hasse-Weil factor is meromorphic on the plane and
+is an analytic unit on Re(s)>1/2, including the central point s=1. -/
+theorem numberFieldEulerFactor_meromorphic_unit
+    (W : WeierstrassCurve K) (v : HeightOneSpectrum (𝓞 K)) :
+    Meromorphic (fun s : ℂ => numberFieldEulerFactor W s v) ∧
+      ∀ s : ℂ, (1:ℝ)/2 < s.re →
+        AnalyticAt ℂ (fun t : ℂ => numberFieldEulerFactor W t v) s ∧
+          numberFieldEulerFactor W s v ≠ 0 := by
+  simpa using scaledNumberFieldEulerFactor_meromorphic_unit W v 1 (by simp)
 
 /-- A finite collection of actual local Euler factors is meromorphic
 and is an analytic unit throughout the half-plane containing the central point. -/
