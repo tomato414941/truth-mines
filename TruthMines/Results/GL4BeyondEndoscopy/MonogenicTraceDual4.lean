@@ -73,7 +73,7 @@ theorem monogenicRationalRoot4_isIntegral (P : ℤ[X]) (hP : P.Monic) :
 
 section Field
 
-variable (P : ℤ[X]) (hP : P.Monic)
+variable (P : ℤ[X])
 variable [Fact (Irreducible (P.map (algebraMap ℤ ℚ)))]
 
 local notation "E" => monogenicRationalAlgebra4 P
@@ -86,14 +86,14 @@ theorem monogenicDerivative4_ne_zero : (aeval α (Polynomial.derivative Pq) : E)
 
 /-- The Gorenstein trace-dual identity needed to compare Yun's ideal
 count with the frozen count of actual ideals. -/
-include hP in
-theorem monogenicTraceDual4_eq :
+theorem monogenicTraceDual4_eq (hP : P.Monic) :
     (Algebra.traceForm ℚ E).dualSubmodule (monogenicRationalOrder4 P).toSubmodule =
       (aeval α (Polynomial.derivative Pq) : E)⁻¹ • (monogenicRationalOrder4 P).toSubmodule := by
   have hq : Monic Pq := hP.map _
   let : FiniteDimensional ℚ E := (AdjoinRoot.powerBasis hq.ne_zero).finite
   have hmin : minpoly ℚ α = Pq := by
-    rw [AdjoinRoot.minpoly_root hq.ne_zero,hq.leadingCoeff,inv_one,Polynomial.C_1,mul_one]
+    simpa only [hq.leadingCoeff,inv_one,Polynomial.C_1,mul_one] using
+      (AdjoinRoot.minpoly_root (f := Pq) hq.ne_zero)
   have hdual := traceForm_dualSubmodule_adjoin ℤ ℚ (AdjoinRoot.adjoinRoot_eq_top (f := Pq))
     (monogenicRationalRoot4_isIntegral P hP)
   have hd : (aeval α (Polynomial.derivative (minpoly ℚ α)) : E) =
