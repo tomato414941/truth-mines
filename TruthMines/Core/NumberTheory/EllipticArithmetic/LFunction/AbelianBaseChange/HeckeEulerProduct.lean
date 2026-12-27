@@ -127,7 +127,8 @@ theorem ellipticHeckeScaledEulerProduct_analyticAt (W : WeierstrassCurve K)
       DifferentiableOn ℂ (fun z=>ellipticHeckeScaledEulerFactor W S χ z v) H := by
     intro z hz
     by_cases hv : v∈S
-    · simp [ellipticHeckeScaledEulerFactor,hv]
+    · simpa [ellipticHeckeScaledEulerFactor,hv] using
+        (differentiableWithinAt_const (c:= (1:ℂ)) : DifferentiableWithinAt ℂ (fun _ : ℂ=>(1:ℂ)) H z)
     · rw [show (fun w=>ellipticHeckeScaledEulerFactor W S χ w v)=
         (fun w=>scaledNumberFieldEulerFactor W w v (χ.euler v:ℂ)) from
           funext fun w=>if_neg hv]
@@ -139,18 +140,18 @@ theorem ellipticHeckeScaledEulerProduct_analyticAt (W : WeierstrassCurve K)
   have hprod : MultipliableLocallyUniformlyOn (fun v z=>1+g v z) H :=
     Summable.multipliableLocallyUniformlyOn_one_add hH ha
       (Filter.Eventually.of_forall hbound) hcont
-  have hdiff : DifferentiableOn ℂ (fun z=>∏' v,1+g v z) H :=
+  have hdiff : DifferentiableOn ℂ (fun z=>∏' v, (1+g v z)) H :=
     hprod.hasProdLocallyUniformlyOn.differentiableOn
       (Filter.Eventually.of_forall fun F =>
         DifferentiableOn.fun_finsetProd fun v _=>by
           simpa [g,add_sub_cancel] using hlocal v)
       hH
-  have hEq : (fun z=>∏' v,1+g v z)=ellipticHeckeScaledEulerProduct W S χ := by
+  have hEq : (fun z=>∏' v, (1+g v z))=ellipticHeckeScaledEulerProduct W S χ := by
     funext z
     unfold ellipticHeckeScaledEulerProduct
     apply congrArg tprod
     funext v
-    simp [g,add_comm]
+    simp [g]
   rw [← hEq]
   exact hdiff.analyticAt (hH.mem_nhds hrs)
 
@@ -245,8 +246,13 @@ theorem ellipticAbelianEulerProjection
     Finset.prod_ne_zero_iff.mpr fun v _ => numberFieldEulerFactor_ne_zero W (by linarith) v
   change fieldLSeries e W z=A/B*W.LSeries z*
     (∏ χ ∈ (Finset.univ : Finset (heckeBaseChangeKer e)).erase 1,ellipticHeckeScaledEulerProduct W S χ.1 z)
+  change W.LSeries z = ellipticHeckeScaledEulerProduct W S 1 z * B at hbase
+  change fieldLSeries e W z =
+    (ellipticHeckeScaledEulerProduct W S 1 z *
+      ∏ χ ∈ (Finset.univ : Finset (heckeBaseChangeKer e)).erase 1,
+        ellipticHeckeScaledEulerProduct W S χ.1 z) * A at hprod
   rw [hbase,hprod]
-  field_simp [hB] <;> ring
+  field_simp [hB]
 
 /-- The genuine abelian projection for an arbitrary elliptic equation,
 with the actual integral representative and its omitted discriminant
@@ -274,6 +280,7 @@ theorem ellipticAbelianEulerProjection_general
   refine ⟨I,C,hΔ,Q,hWI,rfl,hm,ha,?_⟩
   intro z hz
   have h := ellipticAbelianEulerProjection e I hΔ hz
+  dsimp only at h
   rw [← hWI,fieldLSeries_variableChange,LSeries_variableChange] at h
   simpa only [ellipticHeckeScaledEulerProduct_variableChange,Q,S,← hWI] using h
 
@@ -329,8 +336,11 @@ theorem ellipticHeckeScaledEulerOmissions
       simp [ellipticHeckeScaledEulerFactor,hS,hT])
   change ellipticHeckeScaledEulerProduct W T χ z =
     B z / A z * ellipticHeckeScaledEulerProduct W S χ z
-  field_simp [(ha.2 z (by linarith)).2]
-  linear_combination -h
+  have hA : A z ≠ 0 := (ha.2 z (by linarith)).2
+  change ellipticHeckeScaledEulerProduct W S χ z * B z =
+    ellipticHeckeScaledEulerProduct W T χ z * A z at h
+  rw [div_mul_eq_mul_div]
+  exact (eq_div_iff hA).2 (by rw [mul_comm (B z)]; exact h.symm)
 
 
 /-- Central-unit-corrected abelian projection for any finite omission

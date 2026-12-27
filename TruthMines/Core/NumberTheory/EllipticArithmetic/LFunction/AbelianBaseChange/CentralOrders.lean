@@ -69,7 +69,7 @@ theorem ellipticHeckeScaledEulerProduct_inv_reflect (W : WeierstrassCurve K)
   have h := (hasProd_ellipticHeckeScaledEulerProduct W S χ hc).map
     (starRingEnd ℂ) Complex.continuous_conj
   have hi := hasProd_ellipticHeckeScaledEulerProduct W S χ⁻¹ hz
-  exact hi.unique (h.congr_fun fun v => (ellipticHeckeScaledEulerFactor_inv_reflect W S χ z v).symm)
+  exact hi.unique (h.congr_fun fun v => (ellipticHeckeScaledEulerFactor_inv_reflect W S χ z v))
 
 /-- A meromorphic continuation of the indicated scaled Euler product.
 For omissions covering a good integral model's exceptional primes,
@@ -202,7 +202,7 @@ private theorem inv_ne_self_of_odd_card {G : Type*} [Group G] [Fintype G]
       _=x*x⁻¹ := congrArg (fun y=>x*y) he.symm
       _=1 := mul_inv_cancel x
   obtain ⟨m,hm⟩ := hodd
-  have hc := pow_card_eq_one x
+  have hc : x ^ Fintype.card G = 1 := pow_card_eq_one
   have hcard : Fintype.card G=2*m+1 := by omega
   rw [hcard,pow_add,pow_mul,hp,one_pow,one_mul,pow_one] at hc
   exact hx hc
@@ -221,7 +221,11 @@ private theorem even_nontrivial_kernel_order_sum
   have hc : Odd (Fintype.card G) := by
     rw [card_fintype_heckeBaseChangeKer_of_abelian e]
     exact hodd
-  let i : G ≃ G := Equiv.ofInvolutive Inv.inv inv_inv
+  let i : G ≃ G :=
+    { toFun := fun x => x⁻¹
+      invFun := fun x => x⁻¹
+      left_inv := fun x => inv_inv x
+      right_inv := fun x => inv_inv x }
   let s := (Finset.univ : Finset G).erase 1
   refine even_sum_of_involution s i (fun x=>inv_inv x) ?_ ?_ f ?_
   · intro χ hχ
@@ -252,8 +256,12 @@ theorem ellipticAbelianContinuation
   obtain ⟨I,C,hΔ,Q,hWI,hQdef,hQm,hQa,hProjection⟩ :=
     ellipticAbelianEulerProjection_scaled e W S
   let B : ℂ→ℂ := fun z=>∏ χ∈s,M χ z
-  have hBm : Meromorphic B := fun z =>
-    MeromorphicAt.prod fun χ hχ=>(hm χ (Finset.mem_erase.mp hχ).1).1 z
+  have hBeq : B = ∏ χ ∈ s, M χ := by
+    funext z
+    simp [B,Finset.prod_apply]
+  have hBm : Meromorphic B := by
+    rw [hBeq]
+    exact fun z => MeromorphicAt.prod fun χ hχ => (hm χ (Finset.mem_erase.mp hχ).1).1 z
   refine ⟨Q,hQm,hQa,⟨hQm.mul (hbase.1.mul hBm),?_⟩⟩
   intro z hz
   change Q z*(Mbase z*∏ χ∈s,M χ z)=fieldLSeries e W z
@@ -333,7 +341,10 @@ theorem ellipticAbelianCentralOrder_sum
   rw [meromorphicOrderAt_mul_of_ne_zero (hQa 1 (by norm_num)).1 (hQa 1 (by norm_num)).2] at ho
   change meromorphicOrderAt Mtop 1 =
     meromorphicOrderAt (Mbase*(fun z => ∏ χ∈s,M χ z)) 1 at ho
-  rw [meromorphicOrderAt_mul (hbase.1 1) (MeromorphicAt.prod
+  have hPeq : (fun z=>∏ χ ∈ s,M χ z) = ∏ χ ∈ s,M χ := by
+    funext z
+    simp [Finset.prod_apply]
+  rw [hPeq,meromorphicOrderAt_mul (hbase.1 1) (MeromorphicAt.prod
     fun χ hχ => (hm χ (Finset.mem_erase.mp hχ).1).1 1),
     meromorphicOrderAt_prod (fun χ hχ => (hm χ (Finset.mem_erase.mp hχ).1).1 1)] at ho
   have hd : (d : WithTop ℤ)=∑ χ∈s,meromorphicOrderAt (M χ) 1 := by

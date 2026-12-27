@@ -45,14 +45,19 @@ theorem ellipticGoodProjection
     change (I.map (Ideal.Quotient.mk p)).Δ ≠ 0
     rw [map_Δ]
     exact hd))
-  obtain ⟨α,β,hs,hp,_,_,_,_⟩ := finiteField_frobenius_roots U
+  obtain ⟨α,β,hs,hp,_,_,_,_⟩ := finiteField_frobenius_roots.{0,0} U
   let r : ℂ := (v.asIdeal.absNorm : ℂ)^(-z)
   have hbase : (goodFiniteFieldEuler U).map (Int.castRingHom ℂ) =
       (1-C α*X)*(1-C β*X) := by
-    simpa [WeierstrassCurve.baseChange, WeierstrassCurve.map_id,
-      Module.finrank_self] using
-      (goodFiniteFieldEuler_baseChange_eq_powerRoots (L:=k) U α β hs
-        (by simpa using hp))
+    have hs' : (Nat.card k:ℂ)+1-Nat.card U.toAffine.Point=α+β := by
+      push_cast at hs
+      exact hs.symm
+    unfold goodFiniteFieldEuler
+    simp only [Polynomial.map_add,Polynomial.map_sub,Polynomial.map_mul,Polynomial.map_pow,
+      Polynomial.map_one,Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,
+      Int.cast_add,Int.cast_sub,Int.cast_natCast,Int.cast_one]
+    rw [hs',← hp,map_add,map_mul]
+    ring
   have hloc (w : FinPlace L) (hw : w∈Artin.above e v) :
       numberFieldEulerFactor ((I.baseChange F).baseChange L) z w =
         ((1-α^(w.relF (inc e))*r^(w.relF (inc e)))*
@@ -87,7 +92,11 @@ theorem ellipticGoodProjection
         ((1-(χ.1.euler v:ℂ)*α*r)*(1-(χ.1.euler v:ℂ)*β*r))⁻¹ := by
     unfold scaledNumberFieldEulerFactor
     rw [numberField_localPolynomial_of_good_integral I v hd,hbase]
-    simp [Polynomial.eval_mul,Polynomial.eval_sub,Polynomial.eval_C,r,mul_assoc,mul_comm,mul_left_comm]
+    simp only [Polynomial.eval_mul,Polynomial.eval_sub,Polynomial.eval_C,
+      Polynomial.eval_X,Polynomial.eval_one]
+    change ((1-α*((χ.1.euler v:ℂ)*r))*(1-β*((χ.1.euler v:ℂ)*r)))⁻¹=_
+    congr 1
+    ring
   have hlinear (a : ℂ) :
       (∏ w ∈ Artin.above e v, (1-a^(w.relF (inc e))*r^(w.relF (inc e)))) =
         ∏ χ : heckeBaseChangeKer e, (1-(χ.1.euler v:ℂ)*a*r) := by
@@ -96,17 +105,18 @@ theorem ellipticGoodProjection
     simpa [Polynomial.eval_prod,Polynomial.eval_sub,Polynomial.eval_mul,
       Polynomial.eval_pow,Polynomial.eval_C] using h
   rw [fieldFiber_eq]
-  calc (∏ w ∈ Artin.above e v, numberFieldEulerFactor ((I.baseChange F).baseChange L) z w) =
-      (∏ w ∈ Artin.above e v,
-         (1-α^(w.relF (inc e))*r^(w.relF (inc e))) *
-         (1-β^(w.relF (inc e))*r^(w.relF (inc e))))⁻¹ := by
-       rw [← Finset.prod_inv_distrib]
-       exact Finset.prod_congr rfl hloc
+  calc
+    (∏ w∈Artin.above e v, numberFieldEulerFactor ((I.baseChange F).baseChange L) z w) =
+      (∏ w∈Artin.above e v,
+        (1-α^(w.relF (inc e))*r^(w.relF (inc e))) *
+        (1-β^(w.relF (inc e))*r^(w.relF (inc e))))⁻¹ := by
+      rw [← Finset.prod_inv_distrib]
+      exact Finset.prod_congr rfl hloc
     _ = (∏ χ : heckeBaseChangeKer e,
        (1-(χ.1.euler v:ℂ)*α*r)*(1-(χ.1.euler v:ℂ)*β*r))⁻¹ := by
-       rw [Finset.prod_mul_distrib,hlinear α,hlinear β,← Finset.prod_mul_distrib]
+      rw [Finset.prod_mul_distrib,hlinear α,hlinear β,← Finset.prod_mul_distrib]
     _ = _ := by
-       rw [← Finset.prod_inv_distrib]
-       exact Finset.prod_congr rfl fun χ _ => (htwist χ).symm
+      rw [← Finset.prod_inv_distrib]
+      exact Finset.prod_congr rfl fun χ _ => (htwist χ).symm
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
