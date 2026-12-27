@@ -86,20 +86,24 @@ theorem exteriorDerivative_pullback_eq_zero {k : ℕ} (A : CoefficientSmoothForm
   have hω : DifferentiableAt ℝ (chartForm A.field (f s)) (F y) :=
     (A.contDiffAt_chartForm (f s) htarget).differentiableAt (by simp)
   rw [extDeriv_pullback (f := F) hω (hF y hyV) (by simp)] at hex
-  have hz : extDeriv (fun _ : X => (0 : X [⋀^Fin k]→L[ℝ] ℝ)) y = 0 := by simp [extDeriv]
+  have hz : extDeriv (fun _ : X => (0 : X [⋀^Fin k]→L[ℝ] ℝ)) y = 0 := by
+    simp only [extDeriv,fderiv_const]
+    exact (ContinuousAlternatingMap.alternatizeUncurryFinCLM ℝ X ℝ).map_zero
   rw [hz] at hex
   have hFy : F y = d (f s) := by change d (f (c.symm (c s))) = _; rw [c.left_inv hs]
-  have hcompose' : (fderiv ℝ F y).comp (mfderiv Iₛ Iₛ (c : S → X) s) =
-      (mfderiv Iₘ Iₘ (d : M → E) (f s)).comp (mfderiv Iₛ Iₘ f s) := by
-    have he : F ∘ c =ᶠ[𝓝 s] d ∘ f := by
-      filter_upwards [c.open_source.mem_nhds hs] with q hq
-      exact congrArg (fun z => d (f z)) (c.left_inv hq)
-    have h₁ := mfderiv_comp s ((contMDiffAt_iff_contDiffAt.mpr (hF y hyV)).mdifferentiableAt (by simp))
-      ((contMDiffAt_of_mem_maximalAtlas hc hs).mdifferentiableAt (by simp))
-    rw [mfderiv_eq_fderiv, he.mfderiv_eq (I := Iₛ) (I' := Iₘ)] at h₁
-    have h₂ := mfderiv_comp s ((contMDiffAt_of_mem_maximalAtlas hd hfs).mdifferentiableAt (by simp))
-      (hf.contMDiffAt.mdifferentiableAt (by simp))
-    exact h₁.symm.trans h₂
+  have hcompose' (u : TangentSpace Iₛ s) :
+      fderiv ℝ F y (mfderiv Iₛ Iₛ (c : S → X) s u) =
+        mfderiv Iₘ Iₘ (d : M → E) (f s) (mfderiv Iₛ Iₘ f s u) := by
+    have e := DFunLike.congr_fun (hFDeriv y hyV) (mfderiv Iₛ Iₛ (c : S → X) s u)
+    change fderiv ℝ F y (mfderiv Iₛ Iₛ (c : S → X) s u) =
+      mfderiv Iₘ Iₘ (d : M → E) (f (c.symm y))
+        (mfderiv Iₛ Iₘ f (c.symm y) (mfderiv Iₛ Iₛ (c.symm : X → S) y
+          (mfderiv Iₛ Iₛ (c : S → X) s u))) at e
+    have hcy : c.symm y = s := c.left_inv hs
+    have hInv := DFunLike.congr_fun ((mdifferentiable_chart s).symm_comp_deriv hs) u
+    change mfderiv Iₛ Iₛ (c.symm : X → S) y (mfderiv Iₛ Iₛ (c : S → X) s u) = u at hInv
+    rw [hInv,hcy] at e
+    exact e
   apply ContinuousAlternatingMap.ext
   intro v
   have h := congrArg (fun B : X [⋀^Fin (k+1)]→L[ℝ] ℝ =>
@@ -108,8 +112,11 @@ theorem exteriorDerivative_pullback_eq_zero {k : ℕ} (A : CoefficientSmoothForm
     (fun i => mfderiv Iₘ Iₘ (d : M → E) (f s) (mfderiv Iₛ Iₘ f s (v i))) = 0
   rw [hFy] at h
   simp only [ContinuousAlternatingMap.compContinuousLinearMap_apply,zero_apply] at h
-  have e := congrArg (fun L : TangentSpace Iₛ s →L[ℝ] E => fun i => L (v i)) hcompose'
-  simp only [ContinuousLinearMap.comp_apply] at e
-  rwa [e] at h
+  change (extDeriv (chartForm A.field (f s)) (d (f s)))
+    (fun i => fderiv ℝ F y (mfderiv Iₛ Iₛ (c : S → X) s (v i))) = 0 at h
+  rw [show (fun i => fderiv ℝ F y (mfderiv Iₛ Iₛ (c : S → X) s (v i))) =
+    (fun i => mfderiv Iₘ Iₘ (d : M → E) (f s) (mfderiv Iₛ Iₘ f s (v i))) from
+      funext (fun i => hcompose' (v i))] at h
+  exact h
 
 end TruthMines.Core.Geometry.Lorentzian
