@@ -2,6 +2,8 @@
 module
 
 public import Mathlib.Analysis.Normed.Group.Tannery
+public import Mathlib.Analysis.Normed.Field.Basic
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 public import Mathlib.Data.Fintype.Option
 
