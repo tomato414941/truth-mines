@@ -27,7 +27,7 @@ private theorem conjugatePolynomial4 (d a : V4) (S t : RealGL4)
     (hS : S.val*companionMatrix4 d = t.val*S.val) :
     S.val*companionCentralizerLinear4 d a*S⁻¹.val =
       ∑ j : Fin 4, a j • t.val^j.val := by
-  rw [evaluation_mul_centralizer4 d S.val t.val hS a,Matrix.mul_assoc,S.val_inv,Matrix.mul_one]
+  rw [evaluation_mul_centralizer4 d S.val t.val hS a,Matrix.mul_assoc,show S.val*S⁻¹.val = 1 from S.val_inv,Matrix.mul_one]
 
 private theorem cartanCoefficientUnit_matrix4 (H : Subgroup RealGL4) (d : V4) (S : RealGL4)
     (hmem : ∀ u : RealGL4, Commute u.val (companionMatrix4 d) → S*u*S⁻¹ ∈ H) (a : V4)
@@ -66,6 +66,9 @@ private theorem splitEntryShell_if4 (y : V4) :
       ENNReal.ofReal |(Matrix.diagonal y).det|⁻¹ else 0 := by
   have hp : splitEntryShellWeight4 y = ∏ i : Fin 4, realShellDensity4 (y i) := by
     rw [splitEntryShellWeight4,realPairChart4_apply,Fin.prod_univ_four,realPairShellDensity4,realPairShellDensity4]
+    change realShellDensity4 (y 0) * realShellDensity4 (y 1) *
+      (realShellDensity4 (y 2) * realShellDensity4 (y 3)) =
+      realShellDensity4 (y 0) * realShellDensity4 (y 1) * realShellDensity4 (y 2) * realShellDensity4 (y 3)
     ac_rfl
   rw [hp]
   by_cases h : ∀ i : Fin 4, |y i| ∈ Icc (1:ℝ) (Real.exp 1)
@@ -88,9 +91,15 @@ private theorem mixedEntryShell_if4 (y : V4) :
     complexPairShellDensity4 (realPairChart4 y).2 = _
   rw [realPairChart4_apply]
   dsimp only [realPairShellDensity4,complexPairShellDensity4,realShellDensity4,complexShellDensity4]
-  split_ifs with h0 h1 h2 h <;> try simp_all only [and_true,true_and,and_false,false_and,mul_zero,zero_mul]
-  rw [det_mixedMat4,abs_mul,abs_mul,abs_of_nonneg (sq_nonneg ‖(⟨y 2,y 3⟩ : ℂ)‖),mul_inv,mul_inv,
-    ENNReal.ofReal_mul (by positivity),ENNReal.ofReal_mul (by positivity)]
+  by_cases h0 : |y 0| ∈ Icc (1:ℝ) (Real.exp 1)
+  · by_cases h1 : |y 1| ∈ Icc (1:ℝ) (Real.exp 1)
+    · by_cases h2 : ‖(⟨y 2,y 3⟩ : ℂ)‖^2 ∈ Icc (1:ℝ) (Real.exp 1)
+      · rw [ite_eq_left h0,ite_eq_left h1,ite_eq_left h2,ite_eq_left ⟨h0,h1,h2⟩,
+          det_mixedMat4,abs_mul,abs_mul,abs_of_nonneg (sq_nonneg ‖(⟨y 2,y 3⟩ : ℂ)‖),mul_inv,mul_inv,
+          ENNReal.ofReal_mul (by positivity),ENNReal.ofReal_mul (by positivity)]
+      · rw [ite_eq_right h2,mul_zero,ite_eq_right (fun h => h2 h.2.2)]
+    · rw [ite_eq_right h1,mul_zero,zero_mul,ite_eq_right (fun h => h1 h.2.1)]
+  · rw [ite_eq_right h0,zero_mul,zero_mul,ite_eq_right (fun h => h0 h.1)]
 
 private theorem ellipticEntryShell_if4 (y : V4) :
     ellipticEntryShellWeight4 y =
@@ -101,8 +110,12 @@ private theorem ellipticEntryShell_if4 (y : V4) :
     complexPairShellDensity4 (realPairChart4 y).2 = _
   rw [realPairChart4_apply]
   dsimp only [complexPairShellDensity4,complexShellDensity4]
-  split_ifs with h0 h1 h <;> try simp_all only [and_true,true_and,and_false,false_and,mul_zero,zero_mul]
-  rw [det_ellipticMat4,abs_of_nonneg (by positivity),mul_inv,ENNReal.ofReal_mul (by positivity)]
+  by_cases h0 : ‖(⟨y 0,y 1⟩ : ℂ)‖^2 ∈ Icc (1:ℝ) (Real.exp 1)
+  · by_cases h1 : ‖(⟨y 2,y 3⟩ : ℂ)‖^2 ∈ Icc (1:ℝ) (Real.exp 1)
+    · rw [ite_eq_left h0,ite_eq_left h1,ite_eq_left ⟨h0,h1⟩,
+        det_ellipticMat4,abs_of_nonneg (by positivity),mul_inv,ENNReal.ofReal_mul (by positivity)]
+    · rw [ite_eq_right h1,mul_zero,ite_eq_right (fun h => h1 h.2)]
+  · rw [ite_eq_right h0,zero_mul,ite_eq_right (fun h => h0 h.1)]
 
 /-- Exact split coefficient shell in the native evaluation coordinates. -/
 theorem splitCoefficientWeight_eval4 (u : Fin 4 → ℝˣ) (d : V4) (S : RealGL4)
@@ -160,7 +173,7 @@ theorem mixedCoefficientWeight_eval4 (u v : ℝˣ) (z : ℂˣ) (d : V4) (S : Rea
       (complex_shell_nonzero4 h.2.2)
   · intro ha
     have hval := (cartanCoefficientUnit_matrix4 mixedTorus4 d S hmem a ha).trans hM
-    change (| (cartanCoefficientUnit4 mixedTorus4 d S hmem a).val.val 0 0| ∈ Icc (1:ℝ) (Real.exp 1) ∧
+    change (|(cartanCoefficientUnit4 mixedTorus4 d S hmem a).val.val 0 0| ∈ Icc (1:ℝ) (Real.exp 1) ∧
       |(cartanCoefficientUnit4 mixedTorus4 d S hmem a).val.val 1 1| ∈ Icc 1 (Real.exp 1) ∧
       (cartanCoefficientUnit4 mixedTorus4 d S hmem a).val.val 2 2 ^ 2 +
       (cartanCoefficientUnit4 mixedTorus4 d S hmem a).val.val 3 2 ^ 2 ∈ Icc 1 (Real.exp 1)) ↔ _
