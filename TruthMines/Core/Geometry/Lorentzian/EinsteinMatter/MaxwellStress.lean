@@ -25,18 +25,18 @@ local notation "Fld" => PseudoRiemannianMetric.TangentField I₀ M
 local notation "Conn" => CovariantDerivative I₀ E (TangentSpace I₀ : M → Type _)
 variable (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D)
 
-theorem covectorPair_add_left (p : M) (a b c : TangentSpace I₀ p →L[ℝ] ℝ) :
+theorem covectorPair_add_left (g : PseudoRiemannianMetric I₀ M) (p : M) (a b c : TangentSpace I₀ p →L[ℝ] ℝ) :
     g.covectorPair p (a+b) c = g.covectorPair p a c + g.covectorPair p b c := by
   unfold PseudoRiemannianMetric.covectorPair
   simp
 
-theorem covectorPair_add_right (p : M) (a b c : TangentSpace I₀ p →L[ℝ] ℝ) :
+theorem covectorPair_add_right (g : PseudoRiemannianMetric I₀ M) (p : M) (a b c : TangentSpace I₀ p →L[ℝ] ℝ) :
     g.covectorPair p a (b+c) = g.covectorPair p a b + g.covectorPair p a c := by
   unfold PseudoRiemannianMetric.covectorPair
   rfl
 
 /-- The actual quadratic tensor Q(u,v)=⟨ιᵤF,ιᵥF⟩ using the inverse metric. -/
-def maxwellQuadratic (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
+def maxwellQuadratic (g : PseudoRiemannianMetric I₀ M) (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
     TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p →L[ℝ] ℝ :=
   (LinearMap.mk₂ ℝ (fun u v => g.covectorPair p (formTwo A p u) (formTwo A p v))
     (fun u u' v => by rw [map_add,covectorPair_add_left])
@@ -44,13 +44,13 @@ def maxwellQuadratic (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
     (fun u v v' => by rw [map_add,covectorPair_add_right])
     (fun r u v => by simp [PseudoRiemannianMetric.covectorPair])).toContinuousBilinearMap
 
-@[simp] theorem maxwellQuadratic_apply (A : CoefficientSmoothForm E M ℝ 2) (p : M)
+@[simp] theorem maxwellQuadratic_apply (g : PseudoRiemannianMetric I₀ M) (A : CoefficientSmoothForm E M ℝ 2) (p : M)
     (u v : TangentSpace I₀ p) :
     maxwellQuadratic g A p u v = g.covectorPair p (formTwo A p u) (formTwo A p v) := rfl
 
 /-- The full first jet of the quadratic tensor on differentiable field germs,
 before the connection corrections in the two free slots. -/
-theorem maxwellQuadratic_pair_firstJet (A : CoefficientSmoothForm E M ℝ 2)
+theorem maxwellQuadratic_pair_firstJet (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D) (A : CoefficientSmoothForm E M ℝ 2)
     (p : M) (Y Z : Fld) (hY : MDiffAt (T% Y) p) (hZ : MDiffAt (T% Z) p)
     (t : TangentSpace I₀ p) :
     let F := formTwo A p
@@ -138,12 +138,12 @@ theorem maxwellQuadratic_pair_firstJet (A : CoefficientSmoothForm E M ℝ 2)
   simp only [maxwellQuadratic_apply,g.covectorPair_in_basis p b,ContinuousLinearMap.flip_apply]
   rfl
 
-theorem maxwellQuadratic_differentiable (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
+theorem maxwellQuadratic_differentiable (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D) (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
     BilinearDifferentiableAt (maxwellQuadratic g A) p :=
   fun Y Z hY hZ => (maxwellQuadratic_pair_firstJet g D hc A p Y Z hY hZ (0 : TangentSpace I₀ p)).1
 
 /-- The true uncontracted first derivative of the quadratic tensor. -/
-theorem maxwellQuadratic_rate (A : CoefficientSmoothForm E M ℝ 2) (p : M)
+theorem maxwellQuadratic_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D) (A : CoefficientSmoothForm E M ℝ 2) (p : M)
     (t u v : TangentSpace I₀ p) :
     covariantSecondFormAt D (maxwellQuadratic g A) p t u v =
       g.covectorPair p ((covariantTwoForm D A p u).flip t) (formTwo A p v) +
@@ -160,23 +160,23 @@ theorem maxwellQuadratic_rate (A : CoefficientSmoothForm E M ℝ 2) (p : M)
   linarith only [h']
 
 /-- The genuine metric contraction F_{ab}F^{ab}. -/
-def maxwellNormSq (A : CoefficientSmoothForm E M ℝ 2) (p : M) : ℝ :=
+def maxwellNormSq (g : PseudoRiemannianMetric I₀ M) (A : CoefficientSmoothForm E M ℝ 2) (p : M) : ℝ :=
   g.metricTrace p (maxwellQuadratic g A p)
 
 /-- The actual Maxwell stress tensor in any dimension. -/
-def maxwellStress (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
+def maxwellStress (g : PseudoRiemannianMetric I₀ M) (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
     TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p →L[ℝ] ℝ :=
   maxwellQuadratic g A p - (maxwellNormSq g A p / 4) • g.form p
 
 /-- The actual Maxwell current, ∇ᵃF_{ab}. -/
-def maxwellCurrent (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
+def maxwellCurrent (g : PseudoRiemannianMetric I₀ M) (D : Conn) (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
     TangentSpace I₀ p →L[ℝ] ℝ :=
   bilinearDivergence g D (formTwo A) p (formTwo_differentiable D A p)
 
 
 /-- Smoothness of the true stress pair on differentiable germs follows from
 the proved curvature-independent contraction derivative. -/
-theorem maxwellStress_differentiable (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
+theorem maxwellStress_differentiable (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D) (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
     BilinearDifferentiableAt (maxwellStress g A) p := by
   intro Y Z hY hZ
   have hN : MDiffAt (maxwellNormSq g A) p :=
@@ -196,7 +196,7 @@ theorem maxwellStress_differentiable (A : CoefficientSmoothForm E M ℝ 2) (p : 
 
 /-- The actual stress first jet, including the covariant derivative of the
 trace adjustment. -/
-theorem maxwellStress_rate (A : CoefficientSmoothForm E M ℝ 2) (p : M)
+theorem maxwellStress_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D) (A : CoefficientSmoothForm E M ℝ 2) (p : M)
     (t u v : TangentSpace I₀ p) :
     covariantSecondFormAt D (maxwellStress g A) p t u v =
       covariantSecondFormAt D (maxwellQuadratic g A) p t u v -
@@ -258,7 +258,7 @@ theorem covectorPair_signed (G : LorentzianMetric I₀ M) (p : M)
   simp only [ContinuousLinearMap.smulRight_apply,ContinuousLinearMap.smul_apply,smul_eq_mul,mul_assoc]
 
 /-- The covariant divergence in an actual signed frame. -/
-theorem bilinearDivergence_signed (G : LorentzianMetric I₀ M) (p : M)
+theorem bilinearDivergence_signed (D : Conn) (G : LorentzianMetric I₀ M) (p : M)
     (K : ∀ q : M, TangentSpace I₀ q →L[ℝ] TangentSpace I₀ q →L[ℝ] ℝ)
     (hK : BilinearDifferentiableAt K p)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ (TangentSpace I₀ p))
@@ -273,7 +273,7 @@ theorem bilinearDivergence_signed (G : LorentzianMetric I₀ M) (p : M)
 
 /-- The signed-frame component expression is exactly one half of the
 previously established polarized first-jet form, with identical inputs. -/
-theorem maxwellStress_polarized (G : LorentzianMetric I₀ M)
+theorem maxwellStress_polarized (D : Conn) (G : LorentzianMetric I₀ M)
     (hm : G.toPseudoRiemannianMetric.Compatible D)
     (A : CoefficientSmoothForm E M ℝ 2) (p : M) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : Module.Basis ι ℝ (TangentSpace I₀ p)) (ε : ι → ℝ)
@@ -327,7 +327,7 @@ theorem maxwellStress_polarized (G : LorentzianMetric I₀ M)
 /-- The Maxwell divergence identity in every real finite Lorentzian
 dimension. Only closure of the two-form is needed; the current is retained
 on the right-hand side, for the Proca application. -/
-theorem maxwellStress_divergence (G : LorentzianMetric I₀ M)
+theorem maxwellStress_divergence (D : Conn) (G : LorentzianMetric I₀ M)
     (hm : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
     (A : CoefficientSmoothForm E M ℝ 2) (hA : A.exteriorDerivative.field = 0)
     (p : M) (w : TangentSpace I₀ p) :

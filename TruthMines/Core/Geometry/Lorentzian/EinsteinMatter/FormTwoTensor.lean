@@ -57,7 +57,7 @@ def formTwo (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
 
 theorem formTwo_skew (A : CoefficientSmoothForm E M ℝ 2) (p : M)
     (u v : TangentSpace I₀ p) : formTwo A p u v = -formTwo A p v u :=
-  formTwo_swap (A.field p) u v
+  formTwo_swap (V:=E) (A.field p) u v
 
 theorem formTwo_differentiable (D : Conn) (A : CoefficientSmoothForm E M ℝ 2) (p : M) :
     BilinearDifferentiableAt (formTwo A) p := by
@@ -122,7 +122,7 @@ theorem closedTwoForm_cyclic (D : Conn) (ht : D.torsion = 0)
       covariantTwoForm D A p u v w = 0 := by
   have h := exteriorDerivative_two_eq D ht A p u v w
   rw [hA] at h
-  simp only [Pi.zero_apply,ContinuousAlternatingMap.zero_apply] at h
+  simp only [Pi.zero_apply,zero_apply] at h
   rw [←covariantTwoForm_eq_rate,←covariantTwoForm_eq_rate,←covariantTwoForm_eq_rate] at h
   rw [covariantTwoForm_skew D A p v u w] at h
   linarith only [h]
