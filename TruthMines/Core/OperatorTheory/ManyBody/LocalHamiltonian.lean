@@ -103,8 +103,7 @@ noncomputable def energy (H : Matrix (Configuration L σ) (Configuration L σ) �
 expectation in the many-body operator API. -/
 theorem energy_eq_kitaev_energy (H : Matrix (Configuration L σ) (Configuration L σ) ℂ)
     (ψ : SpinSpace L σ) : energy H ψ = Kitaev.energy H (fun x => ψ x) := by
-  rw [energy, EuclideanSpace.inner_eq_star_dotProduct, Kitaev.energy, Kitaev.overlap]
-  rfl
+  rw [energy, EuclideanSpace.inner_eq_star_dotProduct, Kitaev.energy, Kitaev.overlap] <;> rfl
 
 /-- One-cell translation, given by the permutation of the computational basis. -/
 noncomputable def translate [NeZero L] (ψ : SpinSpace L σ) : SpinSpace L σ :=
