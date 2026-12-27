@@ -115,7 +115,7 @@ theorem localOrderEulerNumerator4_eval_one (hP : P.Monic) :
       localValuationValid4 P v hP M (fun w => (top w).val) :=
     localOrderTailCutoff4_all_valid P v hP M _ (fun _ => le_rfl)
   unfold localOrderEulerNumerator4
-  simp only [Polynomial.eval_finset_sum]
+  simp only [Polynomial.eval_finsetSum]
   have hs (M : NormalizedLocalOrderLattice4 P v hP) :
       (∑ t : LocalTruncatedTuple4 P v hP,
         Polynomial.eval 1
@@ -124,7 +124,7 @@ theorem localOrderEulerNumerator4_eval_one (hP : P.Monic) :
               ∏ w : W, localTruncatedTailFactor4 P v hP w (t w)
            else 0)) = 1 := by
     rw [Finset.sum_eq_single top]
-    · rw [if_pos (ht M),Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_X,one_pow,
+    · rw [ite_eq_left (ht M),Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_X,one_pow,
           one_mul,Polynomial.eval_prod]
       apply Finset.prod_eq_one
       intro w _
@@ -190,16 +190,16 @@ theorem localTailCoordinateSeries4_tsum_mul (c a e : ℕ) (ha : a ≤ c) (he : 0
       rw [tsum_eq_single a]
       · simp [localTailCoordinateSeries4,min_eq_left ha]
       · intro k hk
-        apply if_neg
+        apply ite_eq_right
         intro hh
         by_cases hkc : k≤c
         · exact hk ((min_eq_left hkc).symm.trans hh)
         · have heq := (min_eq_right (le_of_not_ge hkc)).symm.trans hh
           omega
-    rw [hs,if_pos h,mul_comm]
+    rw [hs,ite_eq_left h,mul_comm]
   · have hca : a=c := Nat.le_antisymm ha (le_of_not_gt h)
     subst a
-    rw [if_neg (lt_irrefl c)]
+    rw [ite_eq_right (lt_irrefl c)]
     let f := localTailCoordinateSeries4 c c e t
     have hsum : Summable f := (localTailCoordinateSeries4_summable c c e he t ht).of_norm
     have hs₀ : ∑ k ∈ Finset.range c, f k = 0 := by
@@ -208,7 +208,7 @@ theorem localTailCoordinateSeries4_tsum_mul (c a e : ℕ) (ha : a ≤ c) (he : 0
       have hkc := Finset.mem_range.mp hk
       simp [f,localTailCoordinateSeries4,min_eq_left hkc.le,hkc.ne]
     have hs₁ (k : ℕ) : f (k+c) = u^c*u^k := by
-      simp [f,localTailCoordinateSeries4,min_eq_right (Nat.le_add_left c k),pow_mul,pow_add,mul_comm]
+      simp [f,localTailCoordinateSeries4,u,pow_mul,pow_add,mul_comm]
     have hs := hsum.sum_add_tsum_nat_add c
     rw [hs₀,zero_add] at hs
     change (1-u)*(∑' k, f k) = t^(e*c)*1
