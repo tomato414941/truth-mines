@@ -60,7 +60,7 @@ cohomology comparison.
   complex-linear section maps. `UnitaryDolbeaultCohomology` is the
   native quotient of the kernel by the image for every discrete lattice;
   `unitaryDolbeaultCohomology_subsingleton` proves its vanishing in
-  every bidegree exactly under the compact full-lattice and nontrivial
+  every bidegree under the compact full-lattice and nontrivial
   character hypotheses.
 
 ## Proof structure
@@ -94,8 +94,9 @@ by exterior multiplication by the same one-form twice.
 
 The real-frequency coordinate map is the common generalization of the
 existing integral Fourier frequency, not a second periodic Fourier
-implementation. Its integral specialization agrees with the
-original mode by the exposed specialization identity. The generic normalized insertion, basis norm, Fourier
+implementation. The shared real-frequency definitions specialize to the integer
+ones. The exposed identity `etaMode_eq_real` identifies the
+antiholomorphic symbol at integral frequencies. The generic normalized insertion, basis norm, Fourier
 rapid-decay, pure synthesis, and Koszul identities are reused from
 `FourierSynthesis`, `DolbeaultSymbols`, and `DolbeaultHomotopy`.
 The constant wedge term is evaluated directly by the existing
