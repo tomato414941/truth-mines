@@ -683,7 +683,7 @@ theorem quarticSignature_mutually_exclusive (b : Fin 3 → ℝ) (c : ℝ) :
 
 /-! ## 4. Involutive Weyl Normalizer Conjugation Invariance and Representative Independence -/
 
-private lemma realGLWeighted4_isHaar : IsHaarMeasure (realGLWeighted 4) := by
+lemma realGLWeighted4_isHaar : IsHaarMeasure (realGLWeighted 4) := by
   obtain ⟨c, hcFin, hcEq⟩ := exists_realGLHaar_eq_smul_matrixDensity 4
   let _ : IsHaarMeasure (realGLHaar 4) := realGLHaar_isHaar 4
   have hc0 : c ≠ 0 := fun h0 => by

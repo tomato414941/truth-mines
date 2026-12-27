@@ -17,6 +17,10 @@ set_option autoImplicit false
 open Matrix MeasureTheory MeasureTheory.Measure Set Filter Topology
 open scoped Classical BigOperators Matrix Matrix.Norms.Operator ENNReal Topology
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
+open TruthMines.Core.NumberTheory.Automorphic
+open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.MeasureTheory.Weil
+open TruthMines.Core.MeasureTheory.InverseCoset
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
@@ -31,10 +35,12 @@ def centralizerFirstVector4 (d : V4) (g : RealGL4) : M4 :=
 private theorem commute_inverse_matrix4 (u : RealGL4) (d : V4)
     (h : Commute u.val (companionMatrix4 d)) : Commute u⁻¹.val (companionMatrix4 d) := by
   change u⁻¹.val * companionMatrix4 d = companionMatrix4 d * u⁻¹.val
+  have hL : u.val * u⁻¹.val = 1 := u.val_inv
+  have hR : u⁻¹.val * u.val = 1 := u.inv_val
   calc
     _ = ((u⁻¹.val * companionMatrix4 d) * u.val) * u⁻¹.val := by
-      rw [Matrix.mul_assoc, u.val_inv,Matrix.mul_one]
-    _ = _ := by rw [Matrix.mul_assoc u⁻¹.val,← h.eq,← Matrix.mul_assoc,u.inv_val,Matrix.one_mul]
+      rw [Matrix.mul_assoc, hL,Matrix.mul_one]
+    _ = _ := by rw [Matrix.mul_assoc u⁻¹.val,← h.eq,← Matrix.mul_assoc,hR,Matrix.one_mul]
 
 /-- Exact right-equivariance of the inverse commutant factor. -/
 theorem centralizerFirstVector_mul4 (d : V4) (g u : RealGL4)
@@ -55,7 +61,7 @@ private theorem firstVector_det_ne_zero_mul_iff4 (d : V4) (g u : RealGL4)
     (hu : Commute u.val (companionMatrix4 d)) :
     (centralizerFirstVector4 d (g*u)).det ≠ 0 ↔ (centralizerFirstVector4 d g).det ≠ 0 := by
   rw [centralizerFirstVector_mul4 d g u hu,Matrix.det_mul,mul_ne_zero_iff]
-  simp [(u⁻¹).det_ne_zero]
+  simp [u.det_ne_zero]
 
 /-- The invariant open chart in the original left-Cartan coordinates. -/
 def cartanProductChartDomain4 (d : V4) (S : RealGL4) : Set RealGL4 :=
@@ -82,7 +88,7 @@ theorem ae_cartanProductChartDomain4 (d : V4) (S : RealGL4) :
   suffices hh : ∀ᵐ g : RealGL4 ∂realGLHaar 4, g ∈ cartanProductChartDomain4 d S by
     exact (ae_le_iff_absolutelyContinuous.mpr realGLWeighted_ac_Haar4) hh
   filter_upwards [he] with g hg
-  exact hg.2
+  simpa [cartanProductChartDomain4,centralizerFirstVector4,Function.comp_def,GeneralLinearGroup.coe_inv] using hg.2
 
 variable (H : Subgroup RealGL4) (d : V4) (S : RealGL4)
 variable (hcomm : ∀ u : H, Commute (S⁻¹*u.val*S).val (companionMatrix4 d))
@@ -93,7 +99,7 @@ include hcomm in
 theorem cartanProductChartDomain_stable4 (u : H) (g : RealGL4) :
     u.val*g ∈ cartanProductChartDomain4 d S ↔ g ∈ cartanProductChartDomain4 d S := by
   let v := S⁻¹*u.val⁻¹*S
-  have hv : v = (S⁻¹*u.val*S)⁻¹ := by group
+  have hv : v = (S⁻¹*u.val*S)⁻¹ := by dsimp [v]; group
   have hvc : Commute v.val (companionMatrix4 d) := by
     rw [hv]
     exact commute_inverse_matrix4 _ _ (hcomm u)
@@ -115,7 +121,7 @@ private theorem cartanCentralizerCoordinate_val4 (g : RealGL4)
     (hg : g ∈ cartanProductChartDomain4 d S) :
     (cartanCentralizerCoordinate4 H d S hmem g).val.val =
       S.val * centralizerFirstVector4 d (g⁻¹*S) * S⁻¹.val := by
-  rw [cartanCentralizerCoordinate4,dif_pos hg]
+  rw [cartanCentralizerCoordinate4,dite_eq_left hg]
   rfl
 
 include hmem in
@@ -130,8 +136,8 @@ theorem measurable_cartanCentralizerCoordinate4 :
         fun g => if g ∈ cartanProductChartDomain4 d S then S.val * centralizerFirstVector4 d (g⁻¹*S) * S⁻¹.val else 1 := by
       funext g
       by_cases hg : g ∈ cartanProductChartDomain4 d S
-      · rw [if_pos hg,cartanCentralizerCoordinate_val4 H d S hmem g hg]
-      · rw [if_neg hg,cartanCentralizerCoordinate4,dif_neg hg]
+      · rw [ite_eq_left hg,cartanCentralizerCoordinate_val4 H d S hmem g hg]
+      · rw [ite_eq_right hg,cartanCentralizerCoordinate4,dite_eq_right hg]
         rfl
     rw [he]
     exact Measurable.ite (isOpen_cartanProductChartDomain4 d S).measurableSet hf.measurable measurable_const
@@ -153,15 +159,64 @@ theorem cartanCentralizerCoordinate_mul4 (u : H) (g : RealGL4)
   let v := S⁻¹*u.val⁻¹*S
   have hv : v⁻¹ = S⁻¹*u.val*S := by dsimp [v]; group
   have hvc : Commute v.val (companionMatrix4 d) := by
-    have hv' : v = (S⁻¹*u.val*S)⁻¹ := by group
+    have hv' : v = (S⁻¹*u.val*S)⁻¹ := by dsimp [v]; group
     rw [hv']
     exact commute_inverse_matrix4 _ _ (hcomm u)
   rw [show (u.val*g)⁻¹*S = (g⁻¹*S)*v by dsimp [v]; group,
     centralizerFirstVector_mul4 d _ _ hvc,hv]
   change S.val * ((S⁻¹.val * u.val.val * S.val) * centralizerFirstVector4 d (g⁻¹*S)) * S⁻¹.val = _
-  have hS := S.val_inv
+  have hS : S.val * S⁻¹.val = 1 := S.val_inv
   calc
     _ = (S.val*S⁻¹.val)*u.val.val*S.val*centralizerFirstVector4 d (g⁻¹*S)*S⁻¹.val := by noncomm_ring
     _ = _ := by rw [hS,Matrix.one_mul]; noncomm_ring
+
+include hcomm hmem in
+/-- Exact compatibility of the left-Cartan shell restriction with the
+actual Haar normalization in the frozen statement. No free scalar or
+unknown quotient measure is introduced. -/
+theorem realQuotientMeasureAbelian4_eq_shell
+    (hH : IsClosed (H : Set RealGL4)) (hComm : ∀ x y : H, x*y = y*x)
+    (B : Set H) (hBcompact : IsCompact B) (hBint : (interior B).Nonempty)
+    (V : ℝ) (hV : 0 < V) :
+    realQuotientMeasureAbelian4 H hH hComm B V =
+      (ENNReal.ofReal V)⁻¹ • ((realGLWeighted 4).restrict
+        ((cartanCentralizerCoordinate4 H d S hmem) ⁻¹' B)).map (inverseCoset H) := by
+  let : LocallyCompactSpace M4 := inferInstanceAs (LocallyCompactSpace (Fin 4 → Fin 4 → ℝ))
+  let : LocallyCompactSpace RealGL4 := (realGL_chart 4).locallyCompactSpace
+  let : SecondCountableTopology RealGL4 := generalLinearGroup_secondCountable 4
+  let : LocallyCompactSpace H := hH.isClosedEmbedding_subtypeVal.locallyCompactSpace
+  let : SecondCountableTopology H :=
+    (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H → RealGL4)).secondCountableTopology
+  let : BorelSpace H := Subtype.borelSpace _
+  let : IsHaarMeasure (realGLWeighted 4) := realGLWeighted4_isHaar
+  let μ₀ : Measure H := Measure.haar
+  let a := Place.positiveOrOne (V * (μ₀.real B)⁻¹)
+  let η : Measure H := ENNReal.ofReal a • μ₀
+  have ha₀ : ENNReal.ofReal a ≠ 0 := (ENNReal.ofReal_pos.mpr (Place.positiveOrOne_pos _)).ne'
+  let : IsHaarMeasure η := Measure.IsHaarMeasure.smul μ₀ ha₀ ENNReal.ofReal_ne_top
+  let : IsMulRightInvariant η := ⟨fun g => by
+    have hL : Measure.map (g * ·) η = η := map_mul_left_eq_self η g
+    have hEq : (· * g : H → H) = (g * ·) := funext fun x => hComm x g
+    rwa [hEq]⟩
+  have hB₀ : μ₀ B ≠ 0 := (measure_pos_of_nonempty_interior μ₀ hBint).ne'
+  have hBtop : μ₀ B ≠ ∞ := hBcompact.measure_lt_top.ne
+  have hBreal : 0 < (μ₀ B).toReal := ENNReal.toReal_pos hB₀ hBtop
+  have ha : a = V * (μ₀ B).toReal⁻¹ := by
+    change Place.positiveOrOne (V * (μ₀ B).toReal⁻¹) = _
+    simp [Place.positiveOrOne,mul_pos hV (inv_pos.mpr hBreal)]
+  have hηB : η B = ENNReal.ofReal V := by
+    change (ENNReal.ofReal a • μ₀) B = _
+    rw [Measure.smul_apply,smul_eq_mul,ha,← ENNReal.ofReal_toReal hBtop,
+      ← ENNReal.ofReal_mul (by positivity)]
+    congr 1
+    field_simp [hBreal.ne']
+  change quotientMeasureLCSC H (realGLWeighted 4) η hH = _
+  rw [quotientMeasureLCSC_eq_shell_restriction4 H hH (realGLWeighted 4) η _
+      (isOpen_cartanProductChartDomain4 d S).measurableSet (ae_cartanProductChartDomain4 d S)
+      (cartanProductChartDomain_stable4 H d S hcomm)
+      (cartanCentralizerCoordinate4 H d S hmem)
+      (measurable_cartanCentralizerCoordinate4 H d S hmem)
+      (cartanCentralizerCoordinate_mul4 H d S hcomm hmem) B hBcompact.measurableSet
+      (by rw [hηB]; exact (ENNReal.ofReal_pos.mpr hV).ne') (by rw [hηB]; exact ENNReal.ofReal_ne_top),hηB]
 
 end TruthMines.Results.GL4BeyondEndoscopy
