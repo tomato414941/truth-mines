@@ -21,23 +21,23 @@ def Claim.strictMetricMinors : Prop :=
 
 def Claim.curvatureRigidity : Prop :=
   ∀ {l M a rm rp rc x₀ x₁ y₀ y₁ N : ℝ}
-    (hl : 0<l) (hm : 0≤rm) (mr : rm<rp) (cr : rp<rc) (ha : 0≤a)
-    (rm0 : Radial.delta l M a rm=0) (rp0 : Radial.delta l M a rp=0) (rc0 : Radial.delta l M a rc=0)
-    (xx : x₀<x₁) (yy : y₀<y₁) (hN : 0≤N) (b : OrbitFrame) (r u : ℝ×ℝ→ℝ)
-    (domain : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, rp<r p ∧ r p<rc ∧ |u p|<1)
-    (regular : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
+    (_hl : 0<l) (_hm : 0≤rm) (_mr : rm<rp) (_cr : rp<rc) (_ha : 0≤a)
+    (_rm0 : Radial.delta l M a rm=0) (_rp0 : Radial.delta l M a rp=0) (_rc0 : Radial.delta l M a rc=0)
+    (_xx : x₀<x₁) (_yy : y₀<y₁) (_hN : 0≤N) (b : OrbitFrame) (r u : ℝ×ℝ→ℝ)
+    (_domain : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, rp<r p ∧ r p<rc ∧ |u p|<1)
+    (_regular : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
       let z:=equivRealProdCLM.symm p
       0<b.U z ∧ 0<b.V z ∧ b.Regular z ∧ b.Equations (3*l) z)
-    (nearby : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
+    (_nearby : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
       let z:=equivRealProdCLM.symm p; let n:=Real.sqrt (physicalEnergy l M a (r p) (u p))
       let ac:=chiralPair l M a (r p) (u p)
       |b.energy (3*l) z-n^2|≤4*(1/16384:ℝ)*n^2 ∧
       ‖b.L z-physicalL l M a (r p) (u p)‖≤(1/16384:ℝ)*n ∧
       ‖b.A z-ac.1‖≤(1/16384:ℝ)*n ∧ ‖b.C z-ac.2‖≤(1/16384:ℝ)*n ∧
       ‖b.B z-coulombConnection l M a (r p) (u p)‖≤(1/16384:ℝ)*n)
-    (currentReg : ∀i, ContDiffOn ℝ 1 (flux (b.fields (3*l)).left (b.fields (3*l)).right i)
+    (_currentReg : ∀i, ContDiffOn ℝ 1 (flux (b.fields (3*l)).left (b.fields (3*l)).right i)
         (Ioo x₀ x₁ ×ˢ Ioo y₀ y₁))
-    (edge : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
+    (_edge : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
       let z:=equivRealProdCLM.symm p; let t:=min (min (p.1-x₀) (x₁-p.1)) (min (p.2-y₀) (y₁-p.2))
       |b.weight z|≤N ∧ ‖b.P z‖≤N ∧ ‖b.Q z‖≤N ∧ ‖b.T z‖≤N*t ∧ ‖b.Udefect z‖≤N*t ∧
       t*‖b.A z‖≤N ∧ t*‖b.C z‖≤N),
@@ -45,9 +45,9 @@ def Claim.curvatureRigidity : Prop :=
       b.T z=0 ∧ b.Udefect z=0 ∧ b.Np z= -b.E z ∧ b.Nm z= -b.E z
 
 def Claim.exactMetricRealization : Prop :=
-  ∀ {l M a rm rp rc : ℝ} (hl : 0<l) (hm : 0≤rm) (mr : rm<rp)
-    (pc : rp<rc) (ha : 0≤a) (m0 : Radial.delta l M a rm=0) (p0 : Radial.delta l M a rp=0)
-    (c0 : Radial.delta l M a rc=0),
+  ∀ {l M a rm rp rc : ℝ} (_hl : 0<l) (_hm : 0≤rm) (_mr : rm<rp)
+    (_pc : rp<rc) (_ha : 0≤a) (_m0 : Radial.delta l M a rm=0) (_p0 : Radial.delta l M a rp=0)
+    (_c0 : Radial.delta l M a rc=0),
     ∃ X Y N : ℝ, 0<X ∧ 0<Y ∧ 0≤N ∧ ∃ (R U : ℝ→ℝ) (f : Fields),
     (∀r, rp<r → r<rc → ∃x∈Ioo 0 X, R x=r) ∧
     (∀u, |u|<1 → ∃y∈Ioo 0 Y, U y=u) ∧

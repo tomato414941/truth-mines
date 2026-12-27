@@ -3,7 +3,6 @@ module
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.PrincipalGauge
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.RadialCompactification
-public import TruthMines.Core.Geometry.Lorentzian.Ernst.PetrovDeSitterMagicSquare
 import Mathlib.Tactic
 
 /-! # The two-root radial chart covers the geometric Vieta exterior -/
@@ -80,6 +79,57 @@ theorem chart_of_event {l M a b r : ℝ} (hl : 0<l) (hb : 0<b) (hbr : b<r)
   exact ⟨hp,hpp,hxa,(div_lt_one hb).2 has,mul_pos hl (sq_pos_of_pos hr),hlr,hxs,hxl,
     div_pos sd (sub_pos.mpr hbr),hx,lh,quadratic hpp hx lh hR,
     horizon_nonnegative hp.le hpp hgrav lh⟩
+
+/-- Exact Vieta quartic factorization of the Kerr–de Sitter / Kerr–Nariai radial
+horizon function `Δ_r(r) = (r² + a²)(1 - l r²) - 2 M r` (`l = Λ / 3`) in terms of
+its three nonnegative roots `(r_m, r_p, r_c)` (`r_n = -(r_m + r_p + r_c)`). -/
+private theorem kds_vieta_quartic_factorization
+    {l rm rp rc a2 M : ℝ} (r : ℝ)
+    (ha2 : a2 = l * (rm * rp * rc * (rm + rp + rc)))
+    (hM : 2 * M = l * ((rp + rc) * (rm + rp) * (rm + rc)))
+    (h1 : 1 = l * (rm ^ 2 + rp ^ 2 + rc ^ 2 + rm * rp + rm * rc + rp * rc) + l * a2) :
+    (r ^ 2 + a2) * (1 - l * r ^ 2) - 2 * M * r =
+      -l * (r - rm) * (r - rp) * (r - rc) * (r + rm + rp + rc) := by
+  have h1' : 1 - l * a2 = l * (rm ^ 2 + rp ^ 2 + rc ^ 2 + rm * rp + rm * rc + rp * rc) := by
+    linarith [h1]
+  have hM' : 2 * M * r = l * ((rp + rc) * (rm + rp) * (rm + rc)) * r := by rw [hM]
+  calc
+    (r ^ 2 + a2) * (1 - l * r ^ 2) - 2 * M * r
+      = -l * r ^ 4 + (1 - l * a2) * r ^ 2 - (2 * M * r) + a2 := by ring
+    _ = -l * (r - rm) * (r - rp) * (r - rc) * (r + rm + rp + rc) := by
+      rw [h1', hM', ha2]; ring
+
+/-- Elementary 1-line positive-cone inequality `a² < r_p²` across the entire
+subextremal Kerr–de Sitter (`0 ≤ r_m ≤ r_p < r_c`) and rotating Kerr–Nariai
+(`0 ≤ r_m ≤ r_p = r_c`) parameter cone (`0 < l`, `0 < r_p`, `0 < r_c`). -/
+private theorem kds_spin_sq_lt_horizon_sq
+    {l rm rp rc a2 : ℝ}
+    (hl : 0 < l) (hrm : 0 ≤ rm) (hm_le_p : rm ≤ rp) (hrp : 0 < rp) (hrc : 0 < rc)
+    (ha2 : a2 = l * (rm * rp * rc * (rm + rp + rc)))
+    (h1 : 1 = l * (rm ^ 2 + rp ^ 2 + rc ^ 2 + rm * rp + rm * rc + rp * rc) + l * a2) :
+    a2 < rp ^ 2 := by
+  have hid : rp ^ 2 - a2 =
+      l * rp * ((rp - rm) * rc * (rm + rp + rc) + rp * (rm ^ 2 + rp ^ 2 + rm * rp)) +
+        l * rp ^ 2 * a2 := by
+    calc
+      rp ^ 2 - a2 = rp ^ 2 * 1 - a2 := by ring
+      _ = rp ^ 2 * (l * (rm ^ 2 + rp ^ 2 + rc ^ 2 + rm * rp + rm * rc + rp * rc) + l * a2) - a2 := by
+        rw [← h1]
+      _ = l * rp * ((rp - rm) * rc * (rm + rp + rc) + rp * (rm ^ 2 + rp ^ 2 + rm * rp)) +
+            l * rp ^ 2 * a2 := by
+        rw [ha2]; ring
+  have ha2_nn : 0 ≤ a2 := by
+    rw [ha2]; positivity
+  have hdiff_nn : 0 ≤ rp - rm := sub_nonneg.mpr hm_le_p
+  have hcore_pos : 0 < rp * (rm ^ 2 + rp ^ 2 + rm * rp) := by
+    have hinner : 0 < rm ^ 2 + rp ^ 2 + rm * rp := by
+      have hp2 : 0 < rp ^ 2 := sq_pos_of_pos hrp
+      nlinarith [sq_nonneg rm, mul_nonneg hrm hrp.le]
+    exact mul_pos hrp hinner
+  have hterm1 : 0 < l * rp * ((rp - rm) * rc * (rm + rp + rc) + rp * (rm ^ 2 + rp ^ 2 + rm * rp)) :=
+    mul_pos (mul_pos hl hrp) (add_pos_of_nonneg_of_pos (by positivity) hcore_pos)
+  have hterm2 : 0 ≤ l * rp ^ 2 * a2 := by positivity
+  linarith
 
 /-- Three nonnegative horizons give the chart, including a coincident
 Cauchy and event horizon as long as the exterior interval has positive length. -/
