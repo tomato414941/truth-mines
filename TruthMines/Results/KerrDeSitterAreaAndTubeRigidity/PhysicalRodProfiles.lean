@@ -21,20 +21,20 @@ open FourCurrent
 private def smoothT (q:RodVariable→ℝ) : ℂ :=
   let h:=q .horizon;let j:=q .axis;let B:=q .gauge;let W:=1+h*j*B
   let F:=q .logVX-q .logUX; let G:=q .logVY-q .logUY
-  ⟨q .defectX+h*j*(q .gaugeX+B*F+B*q .twistY)/W/2,
-    q .defectY+h*j*(q .gaugeY-B*G)/W/2-(1+1/W)*q .twistX/2⟩
+  ⟨q .conformalAxialX+h*j*(q .gaugeX+B*F+B*q .twistY)/W/2,
+    q .conformalLapseY+h*j*(q .gaugeY-B*G)/W/2-(1+1/W)*q .twistX/2⟩
 
 private def smoothU (q:RodVariable→ℝ) : ℂ :=
   let h:=q .horizon;let j:=q .axis;let B:=q .gauge;let W:=1+h*j*B
   let F:=q .logVX-q .logUX; let G:=q .logVY-q .logUY
-  ⟨q .defectX+h*j*((q .horizonSlope*j*B^2-q .gaugeX)/W-B*F+B*q .twistY)/2,
-    -q .defectY+h*j*((q .gaugeY-h*q .axisSlope*B^2)/W-B*G)/2-(1+W)*q .twistX/2⟩
+  ⟨q .conformalAxialX+h*j*((q .horizonSlope*j*B^2-q .gaugeX)/W-B*F+B*q .twistY)/2,
+    -q .conformalLapseY+h*j*((q .gaugeY-h*q .axisSlope*B^2)/W-B*G)/2-(1+W)*q .twistX/2⟩
 
 set_option maxHeartbeats 600000 in
 private theorem remove_poles {b:OrbitFrame} {z:ℂ} {q:RodVariable→ℝ} (e:RodFirstJets b z q) :
     b.T z=smoothT q ∧ b.Udefect z=smoothU q := by
   obtain ⟨h,j,gw,ds⟩:=e
-  have nz:1+q .horizon*q .axis*q .gauge≠0:=(gw ▸ Real.exp_pos (b.boost z)).ne'
+  have nz:1+q .horizon*q .axis*q .gauge≠0:=by rw [←gw]; exact (Real.exp_pos _).ne'
   obtain ⟨hp,rp,fp,xp,yp⟩:=ds I
   obtain ⟨hm,rm,fm,xm,ym⟩:=ds (-I)
   constructor
@@ -63,7 +63,7 @@ private theorem extends_smooth {q:RodVariable→ℂ→ℝ} {z:ℂ}
   have h:=reg .horizon;have j:=reg .axis;have B:=reg .gauge
   have hx:=reg .horizonSlope;have jy:=reg .axisSlope;have bx:=reg .gaugeX;have by':=reg .gaugeY
   have ux:=reg .logUX;have uy:=reg .logUY;have vx:=reg .logVX;have vy:=reg .logVY
-  have zx:=reg .defectX;have zy:=reg .defectY;have Jx:=reg .twistX;have Jy:=reg .twistY
+  have zx:=reg .conformalAxialX;have zy:=reg .conformalLapseY;have Jx:=reg .twistX;have Jy:=reg .twistY
   constructor <;> apply mk_smooth <;> fun_prop (disch := first | exact nz | norm_num)
 
 /-- Ordinary rod parity and normalized potential traces suffice at all four

@@ -91,6 +91,22 @@ structure Near (b : Fields) (z : ℂ) where
   dC : ‖b.C z-(H-B)‖≤(1/16384:ℝ)*n
   dB : ‖b.B z-B‖≤(1/16384:ℝ)*n
 
+/-- Local coercivity before imposing boundary data: the measured Cartesian
+flux divergence pays for both defects throughout the full coefficient tube. -/
+theorem Near.flux_lower_bound {f:Fields} {p:ℝ×ℝ} (h:Near f (equivRealProdCLM.symm p))
+    (j:Jet f (equivRealProdCLM.symm p)) (wp:0<f.w (equivRealProdCLM.symm p)) :
+    let z:=equivRealProdCLM.symm p
+    2*f.w z*(h.n^2/64*(normSq (f.T z)+normSq (f.U z))) ≤
+      weightedDivergence directions (fun _ _ => (1:ℝ)) (flux f.left f.right) p := by
+  dsimp only
+  let z := equivRealProdCLM.symm p
+  have e := stable_energy h.pos (e:=1/16384) (by norm_num) le_rfl h.grad h.shapeA
+      h.shapeC h.beta h.margin h.dn h.dL h.dA h.dC h.dB (f.T z) (f.U z)
+  rw [jet_flux f p j]
+  apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num) wp.le)
+  linarith only [e, normSq_nonneg (q₁ (f.A z) (f.C z) (f.B z) (f.P z) (f.T z) (f.U z)),
+      normSq_nonneg (q₂ (f.A z) (f.C z) (f.B z) (f.Q z) (f.T z) (f.U z))]
+
 /-- The gauge-defect pair vanishes in the rectangle. The hypotheses involve
 only the primitive fields, local equations, reference coefficients, and a
 Dirichlet rate on every side; a flux condition is not an input. -/
@@ -112,14 +128,7 @@ theorem rectangle_kernel {a b c d M : ℝ} (ab : a<b) (cd : c<d) (hm : 0≤M)
       let z := equivRealProdCLM.symm p
       2*f.w z*(h.n^2/64*(normSq (f.T z)+normSq (f.U z))) ≤ D p := by
     dsimp only
-    let z := equivRealProdCLM.symm p
-    have e := stable_energy h.pos (e:=1/16384) (by norm_num) le_rfl h.grad h.shapeA
-      h.shapeC h.beta h.margin h.dn h.dL h.dA h.dC h.dB (f.T z) (f.U z)
-    dsimp only [D]
-    rw [jet_flux f p (js p ip)]
-    apply mul_le_mul_of_nonneg_left _ (mul_nonneg (by norm_num) (wp p ip).le)
-    linarith only [e, normSq_nonneg (q₁ (f.A z) (f.C z) (f.B z) (f.P z) (f.T z) (f.U z)),
-      normSq_nonneg (q₂ (f.A z) (f.C z) (f.B z) (f.Q z) (f.T z) (f.U z))]
+    exact h.flux_lower_bound (js p ip) (wp p ip)
   have nn (p : ℝ×ℝ) (ip : p∈U) : 0≤D p := by
     obtain ⟨h⟩ := ns p ip
     have hp := wp p ip

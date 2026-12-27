@@ -21,18 +21,18 @@ def HasRodTrace (f : ℂ→ℂ) (a b c d : ℝ) : Prop :=
 /-- Indices for regular first-jet profiles of a rod-normalized boost. -/
 inductive RodVariable
   | horizon | axis | horizonSlope | axisSlope | gauge | gaugeX | gaugeY
-  | logUX | logUY | logVX | logVY | defectX | defectY | twistX | twistY
+  | logUX | logUY | logVX | logVY | conformalAxialX | conformalLapseY | twistX | twistY
 
 /-- The first logarithmic derivatives of the positive factors U=h·exp(u),
 V=j·exp(v) and of exp(boost)=1+h j B. Here h is radial, j polar.
 The data use the uncombined potentials, not either frame defect or current.
-The regular differences are defectX=∂x(a−v), defectY=∂y(a−u). -/
+The regular differences are conformalAxialX=∂x(a−v), conformalLapseY=∂y(a−u). -/
 def RodFirstJets (b:FourCurrent.OrbitFrame) (z:ℂ) (q:RodVariable→ℝ) : Prop :=
   let h:=q .horizon; let j:=q .axis; let hx:=q .horizonSlope; let jy:=q .axisSlope
   let B:=q .gauge; let W:=1+h*j*B
   let ux:=q .logUX; let uy:=q .logUY; let vx:=q .logVX; let vy:=q .logVY
   h≠0 ∧ j≠0 ∧ Real.exp (b.boost z)=W ∧ ∀ s:ℂ,
-    b.H s z=((q .defectX+vx:ℝ):ℂ)+s*((q .defectY+uy:ℝ):ℂ) ∧
+    b.H s z=((q .conformalAxialX+vx:ℝ):ℂ)+s*((q .conformalLapseY+uy:ℝ):ℂ) ∧
     FourCurrent.d s b.logRho z=(((hx/h+ux+vx:ℝ):ℂ)+s*((jy/j+uy+vy:ℝ):ℂ))/2 ∧
     FourCurrent.d s b.logRatio z=(((vx-ux-hx/h:ℝ):ℂ)+s*((vy-uy+jy/j:ℝ):ℂ))/2 ∧
     FourCurrent.d s (FourCurrent.OrbitFrame.realField b.boost) z=
@@ -49,7 +49,7 @@ def HasRodProfiles (b:FourCurrent.OrbitFrame) (a x c y:ℝ) : Prop :=
     (∀p∈Ioo a x ×ˢ Ioo c y, let z:=equivRealProdCLM.symm p; RodFirstJets b z (fun i=>q i z)) ∧
     ∀p∈Icc a x ×ˢ Icc c y, p.1=a ∨ p.1=x ∨ p.2=c ∨ p.2=y →
       let z:=equivRealProdCLM.symm p
-      q .horizon z*q .axis z=0 ∧ q .defectX z=0 ∧ q .defectY z=0 ∧ q .twistX z=0
+      q .horizon z*q .axis z=0 ∧ q .conformalAxialX z=0 ∧ q .conformalLapseY z=0 ∧ q .twistX z=0
 
 def CollarBounds (b:FourCurrent.OrbitFrame) (N a x c y:ℝ) : Prop :=
   ∀p∈Ioo a x ×ˢ Ioo c y,

@@ -13,6 +13,7 @@ import Mathlib.Tactic
 noncomputable section
 namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open Gauge FourCurrent Complex Set
+open TruthMines.Core.Geometry.Lorentzian.Ernst TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate
 
 public theorem curvatureRigidity : Claim.curvatureRigidity := by
   intro l M a rm rp rc hl h0 hrp hpc ha m p c
@@ -61,13 +62,25 @@ public theorem curvatureRigidity : Claim.curvatureRigidity := by
       have ab' := congrArg Prod.fst (pair.symm.trans ac)
       dsimp only at ab';rw [ab'] at ab
       have close:=nearby v iv
-      dsimp only at close
+      dsimp only [CoefficientClose] at close
       rw [uv,ac] at close
       have bad:=equatorial_gauss_obstruction npos ab close.1 close.2.2.1 close.2.2.2.1
       apply bad
       simpa only [vanish v iv,mul_zero,sub_zero] using (regular v iv).2.2.2.gauss
     · exact Or.inl fun p₁ i₁ e₁=>ex ⟨p₁,i₁,e₁⟩
-  refine ⟨Background.exact_geometric_exterior hl h0 hrp hpc ha m p c,?_,rig⟩
+  have fluxBound : InteriorFluxBound l M a rp rc:=by
+    intro r u hr hc hu b pt z f j pu pv regular eq close
+    obtain ⟨asq,mass,V⟩:=Radial.vieta_of_three_horizons hrp hpc m p c
+    obtain ⟨npos,lg,aa,cc,bb,margin,pair⟩:=metric_reference hl h0 hrp.le (h0.trans_lt hrp)
+      hr hc ha asq mass V hu
+    dsimp only [CoefficientClose] at close
+    rw [pair] at close
+    obtain ⟨dn,dl,da,dc,db⟩:=close
+    let h:Near f z:=⟨_,_,_,_,npos,lg,aa,cc,bb,margin,dn,dl,da,dc,db⟩
+    have x:=h.flux_lower_bound (OrbitFrame.toJet regular (mul_pos pu pv) eq)
+      (Real.sqrt_pos.mpr (mul_pos pu pv))
+    simpa only [weightedDivergence,directional,Fin.sum_univ_two,one_smul] using x
+  refine ⟨Background.exact_geometric_exterior hl h0 hrp hpc ha m p c,?_,fluxBound,rig⟩
   intro r u hr hc hu
   obtain ⟨asq,mass,V⟩:=Radial.vieta_of_three_horizons hrp hpc m p c
   obtain ⟨pos,_,_,_,_,margin,pair⟩:=metric_reference hl h0 hrp.le (h0.trans_lt hrp) hr hc ha asq mass V hu

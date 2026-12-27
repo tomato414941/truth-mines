@@ -19,6 +19,25 @@ def CoerciveOnExterior (l M a rp rc : ℝ) : Prop :=
   0<K₁ ∧ c<4*K₁*K₂ ∧ 0<K₁-12*(1/128)*n ∧ 0<K₂-5*(1/128)*n ∧
     c<4*(K₁-12*(1/128)*n)*(K₂-5*(1/128)*n)
 
+/-- Relative closeness to the differentiated metric potentials at one
+comparison point. The principal curvature itself is not prescribed. -/
+def CoefficientClose (l M a r u:ℝ) (b:OrbitFrame) (z:ℂ) : Prop :=
+  let n:=Real.sqrt (physicalEnergy l M a r u);let ac:=chiralPair l M a r u
+  |b.energy (3*l) z-n^2|≤4*(1/16384:ℝ)*n^2 ∧
+  ‖b.L z-physicalL l M a r u‖≤(1/16384:ℝ)*n ∧
+  ‖b.A z-ac.1‖≤(1/16384:ℝ)*n ∧ ‖b.C z-ac.2‖≤(1/16384:ℝ)*n ∧
+  ‖b.B z-coulombConnection l M a r u‖≤(1/16384:ℝ)*n
+
+/-- The local current inequality before any assumptions about a boundary
+or a globally defined comparison map. It bounds the defect density by
+ordinary Cartesian divergence at the same point. -/
+def InteriorFluxBound (l M a rp rc:ℝ) : Prop :=
+  ∀ {r u:ℝ}, rp<r → r<rc → |u|<1 → ∀ (b:OrbitFrame) (p:ℝ×ℝ),
+    let z:=equivRealProdCLM.symm p;let f:=b.fields (3*l);let j:=flux f.left f.right
+    0<b.U z → 0<b.V z → b.Regular z → b.Equations (3*l) z → CoefficientClose l M a r u b z →
+    2*b.weight z*(Real.sqrt (physicalEnergy l M a r u)^2/64*(normSq (b.T z)+normSq (b.Udefect z)))≤
+      fderiv ℝ (j 0) p (1,0)+fderiv ℝ (j 1) p (0,1)
+
 def RigidInTube (l M a rp rc : ℝ) : Prop :=
   ∀ {x₀ x₁ y₀ y₁ N : ℝ}
     (_xx : x₀<x₁) (_yy : y₀<y₁) (_hN : 0≤N) (b : OrbitFrame) (r u : ℝ×ℝ→ℝ)
@@ -27,12 +46,7 @@ def RigidInTube (l M a rp rc : ℝ) : Prop :=
       let z:=equivRealProdCLM.symm p
       0<b.U z ∧ 0<b.V z ∧ b.Regular z ∧ b.Equations (3*l) z)
     (_nearby : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
-      let z:=equivRealProdCLM.symm p; let n:=Real.sqrt (physicalEnergy l M a (r p) (u p))
-      let ac:=chiralPair l M a (r p) (u p)
-      |b.energy (3*l) z-n^2|≤4*(1/16384:ℝ)*n^2 ∧
-      ‖b.L z-physicalL l M a (r p) (u p)‖≤(1/16384:ℝ)*n ∧
-      ‖b.A z-ac.1‖≤(1/16384:ℝ)*n ∧ ‖b.C z-ac.2‖≤(1/16384:ℝ)*n ∧
-      ‖b.B z-coulombConnection l M a (r p) (u p)‖≤(1/16384:ℝ)*n)
+      CoefficientClose l M a (r p) (u p) b (equivRealProdCLM.symm p))
     (_currentReg : ∀i, ContDiffOn ℝ 1 (flux (b.fields (3*l)).left (b.fields (3*l)).right i)
         (Ioo x₀ x₁ ×ˢ Ioo y₀ y₁))
     (_edge : TubeBoundary b N x₀ x₁ y₀ y₁),
@@ -72,6 +86,6 @@ vanishing transverse defects and a conserved conformal Weyl norm. -/
 def Claim.curvatureRigidity : Prop :=
   ∀ {l M a rm rp rc : ℝ}, 0<l → 0≤rm → rm<rp → rp<rc → 0≤a →
     Radial.delta l M a rm=0 → Radial.delta l M a rp=0 → Radial.delta l M a rc=0 →
-    RealizedExterior l M a rp rc ∧ CoerciveOnExterior l M a rp rc ∧ RigidInTube l M a rp rc
+    RealizedExterior l M a rp rc ∧ CoerciveOnExterior l M a rp rc ∧ InteriorFluxBound l M a rp rc ∧ RigidInTube l M a rp rc
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
