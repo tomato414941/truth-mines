@@ -28,7 +28,7 @@ local notation "Z" => (monogenicLocalProductIntegers4 P v)
 local notation "R" => AdjoinRoot (monogenicLocalIntegralPoly4 P v)
 local notation "e" => (monogenicLocalOrderIntoIntegers4 P v)
 
-@[reducible] local instance localAboveNormedAlgebra4 (w : W) : NormedAlgebra F w.val.Completion :=
+@[reducible] local instance localIdealAboveNormedAlgebra4 (w : W) : NormedAlgebra F w.val.Completion :=
   Place.Above.algebra w
 
 /-- Each principal ideal of the maximal product with full support contains
@@ -74,7 +74,7 @@ theorem scalarIntegralProduct4_range_le_of_dvd (a b : F) (ha : ‖a‖ ≤ 1) (h
   rintro _ ⟨x,rfl⟩
   refine ⟨scalarIntegralProduct4 P v a ha (d*x),⟨d*x,rfl⟩,?_⟩
   change z * scalarIntegralProduct4 P v a ha (d*x) = scalarIntegralProduct4 P v b hb x
-  rw [scalarIntegralProduct4_mul,←mul_assoc,←scalarIntegralProduct4_mul]
+  rw [scalarIntegralProduct4_mul,←mul_assoc]
   have hA := scalarIntegralProduct4_mul P v a ha 1 d
   have hB := scalarIntegralProduct4_mul P v b hb 1 x
   rw [one_mul] at hA hB
