@@ -27,10 +27,12 @@ def mixedCartanAlg4 : (ℝ × ℝ × ℂ) →ₐ[ℝ] M4 where
   map_add' p q := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [mixedMat4,Matrix.add_apply,Complex.add_re,Complex.add_im]
+    all_goals ring
   map_mul' p q := by
     ext i j
     rw [Matrix.mul_apply,Fin.sum_univ_four]
     fin_cases i <;> fin_cases j <;> simp [mixedMat4,Complex.mul_re,Complex.mul_im]
+    all_goals ring
   commutes' r := by
     change mixedMat4 r r (r : ℂ) = algebraMap ℝ M4 r
     rw [Algebra.algebraMap_eq_smul_one]
@@ -45,10 +47,12 @@ def ellipticCartanAlg4 : (ℂ × ℂ) →ₐ[ℝ] M4 where
   map_add' p q := by
     ext i j
     fin_cases i <;> fin_cases j <;> simp [ellipticMat4,Matrix.add_apply,Complex.add_re,Complex.add_im]
+    all_goals ring
   map_mul' p q := by
     ext i j
     rw [Matrix.mul_apply,Fin.sum_univ_four]
     fin_cases i <;> fin_cases j <;> simp [ellipticMat4,Complex.mul_re,Complex.mul_im]
+    all_goals ring
   commutes' r := by
     change ellipticMat4 (r : ℂ) (r : ℂ) = algebraMap ℝ M4 r
     rw [Algebra.algebraMap_eq_smul_one]
@@ -78,8 +82,9 @@ theorem mixedCartan_eval4 (a b : ℝ) (z : ℂ) (v : V4) :
   let y : ℝ × ℝ × ℂ := (u 0,u 1,⟨u 2,u 3⟩)
   have h : y = ∑ j : Fin 4, v j • x ^ j.val := by
     ext
+    all_goals try apply Complex.ext
     all_goals simp [y,x,u,Matrix.mulVec,dotProduct,mixedEvaluation4,Fin.sum_univ_four,
-      Complex.add_re,Complex.add_im,Complex.smul_re,Complex.smul_im,smul_eq_mul]
+      Complex.mul_re,Complex.mul_im,smul_eq_mul]
     all_goals ring
   change mixedCartanAlg4 y = _
   rw [h,map_sum]
@@ -95,8 +100,9 @@ theorem ellipticCartan_eval4 (z w : ℂ) (v : V4) :
   let y : ℂ × ℂ := (⟨u 0,u 1⟩,⟨u 2,u 3⟩)
   have h : y = ∑ j : Fin 4, v j • x ^ j.val := by
     ext
+    all_goals try apply Complex.ext
     all_goals simp [y,x,u,Matrix.mulVec,dotProduct,ellipticEvaluation4,Fin.sum_univ_four,
-      Complex.add_re,Complex.add_im,Complex.smul_re,Complex.smul_im,smul_eq_mul]
+      Complex.mul_re,Complex.mul_im,smul_eq_mul]
     all_goals ring
   change ellipticCartanAlg4 y = _
   rw [h,map_sum]
@@ -109,7 +115,7 @@ theorem splitCartan_eval4 (a v : V4) :
   let f : V4 →ₐ[ℝ] M4 := Matrix.diagonalAlgHom (n := Fin 4) (α := ℝ) ℝ
   have h : splitEvaluation4 a *ᵥ v = ∑ j : Fin 4, v j • a ^ j.val := by
     funext i
-    simp [splitEvaluation4,Matrix.vandermonde_apply,Matrix.mulVec,dotProduct,Matrix.sum_apply,
+    simp [splitEvaluation4,Matrix.vandermonde_apply,Matrix.mulVec,dotProduct,
       Finset.sum_apply,smul_eq_mul,mul_comm]
   change f (splitEvaluation4 a *ᵥ v) = _
   rw [h,map_sum]

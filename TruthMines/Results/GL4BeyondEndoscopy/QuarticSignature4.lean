@@ -244,7 +244,7 @@ theorem isSplitQuarticPoint_of_splitTorus4 {b : Fin 3 → ℝ} {c : ℝ}
   · rw [sub_eq_zero.mp h3]; simp
 
 /-- Over `ℂ`, `X^2 - 2 Re(z) X + (Re(z)^2 + Im(z)^2) = (X - z)(X - conj z)`. -/
-private lemma map_real_quad_conj_factor (z : ℂ) :
+lemma map_real_quad_conj_factor (z : ℂ) :
     (X ^ 2 - C (2 * z.re) * X + C (z.re ^ 2 + z.im ^ 2)).map (algebraMap ℝ ℂ) =
       (X - C z) * (X - C (starRingEnd ℂ z)) := by
   apply Polynomial.ext

@@ -90,7 +90,7 @@ private theorem ellipticComplexification_mul4 (z w : ℂ) :
   · rw [← map_pow (starRingEnd ℂ)]
     exact real_imag_conjugate4 _
 
-private theorem det_vandermonde4 (z : Fin 4 → ℂ) :
+theorem det_vandermonde4 {R : Type*} [CommRing R] (z : Fin 4 → R) :
     (Matrix.vandermonde z).det =
       (z 1 - z 0) * (z 2 - z 0) * (z 3 - z 0) *
         (z 2 - z 1) * (z 3 - z 1) * (z 3 - z 2) := by
