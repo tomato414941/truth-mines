@@ -23,28 +23,46 @@ namespace TruthMines.Results.GL4BeyondEndoscopy
 
 abbrev monogenicRationalAlgebra4 (P : ℤ[X]) := AdjoinRoot (P.map (algebraMap ℤ ℚ))
 
-/-- The natural map from the actual polynomial order to its rational
-algebra, with no change of defining polynomial. -/
-def monogenicRatEmbed4 (P : ℤ[X]) : AdjoinRoot P →+* monogenicRationalAlgebra4 P :=
-  AdjoinRoot.map (algebraMap ℤ ℚ) P (P.map (algebraMap ℤ ℚ)) (dvd_refl _)
+section BaseChange
 
-theorem monogenicRatEmbed4_mk (P q : ℤ[X]) :
-    monogenicRatEmbed4 P (AdjoinRoot.mk P q) =
-      AdjoinRoot.mk (P.map (algebraMap ℤ ℚ)) (q.map (algebraMap ℤ ℚ)) := by
-  rw [monogenicRatEmbed4,AdjoinRoot.map,AdjoinRoot.lift_mk,← Polynomial.eval₂_map]
+variable {R S : Type*} [CommRing R] [CommRing S]
+
+/-- The natural map from a monic polynomial quotient under coefficient
+extension. This applies to the genuine global and local integral orders. -/
+def monogenicBaseMap4 (i : R →+* S) (P : R[X]) : AdjoinRoot P →+* AdjoinRoot (P.map i) :=
+  AdjoinRoot.map i P (P.map i) (dvd_refl _)
+
+theorem monogenicBaseMap4_mk (i : R →+* S) (P q : R[X]) :
+    monogenicBaseMap4 i P (AdjoinRoot.mk P q) = AdjoinRoot.mk (P.map i) (q.map i) := by
+  rw [monogenicBaseMap4,AdjoinRoot.map,AdjoinRoot.lift_mk,← Polynomial.eval₂_map]
   rw [← AdjoinRoot.algebraMap_eq,← Polynomial.aeval_def,AdjoinRoot.aeval_eq]
 
-theorem monogenicRatEmbed4_injective (P : ℤ[X]) (hP : P.Monic) :
-    Function.Injective (monogenicRatEmbed4 P) := by
-  have hzero (x : AdjoinRoot P) (hx : monogenicRatEmbed4 P x = 0) : x = 0 := by
+theorem monogenicBaseMap4_injective (i : R →+* S) (hi : Function.Injective i)
+    (P : R[X]) (hP : P.Monic) : Function.Injective (monogenicBaseMap4 i P) := by
+  have hzero (x : AdjoinRoot P) (hx : monogenicBaseMap4 i P x = 0) : x = 0 := by
     obtain ⟨q,rfl⟩ := AdjoinRoot.mk_surjective x
-    rw [monogenicRatEmbed4_mk,AdjoinRoot.mk_eq_zero] at hx
-    exact AdjoinRoot.mk_eq_zero.mpr
-      ((Polynomial.map_dvd_map (algebraMap ℤ ℚ) (show Function.Injective (algebraMap ℤ ℚ) from Int.cast_injective) hP).mp hx)
+    rw [monogenicBaseMap4_mk,AdjoinRoot.mk_eq_zero] at hx
+    exact AdjoinRoot.mk_eq_zero.mpr ((Polynomial.map_dvd_map i hi hP).mp hx)
   intro x y h
   apply sub_eq_zero.mp
   apply hzero
   rw [map_sub,h,sub_self]
+
+end BaseChange
+
+/-- The natural map from the actual polynomial order to its rational
+algebra, with no change of defining polynomial. -/
+abbrev monogenicRatEmbed4 (P : ℤ[X]) : AdjoinRoot P →+* monogenicRationalAlgebra4 P :=
+  monogenicBaseMap4 (algebraMap ℤ ℚ) P
+
+theorem monogenicRatEmbed4_mk (P q : ℤ[X]) :
+    monogenicRatEmbed4 P (AdjoinRoot.mk P q) =
+      AdjoinRoot.mk (P.map (algebraMap ℤ ℚ)) (q.map (algebraMap ℤ ℚ)) :=
+  monogenicBaseMap4_mk _ _ _
+
+theorem monogenicRatEmbed4_injective (P : ℤ[X]) (hP : P.Monic) :
+    Function.Injective (monogenicRatEmbed4 P) :=
+  monogenicBaseMap4_injective _ (show Function.Injective (algebraMap ℤ ℚ) from Int.cast_injective) _ hP
 
 def monogenicRationalOrder4 (P : ℤ[X]) : Subalgebra ℤ (monogenicRationalAlgebra4 P) :=
   Algebra.adjoin ℤ {AdjoinRoot.root (P.map (algebraMap ℤ ℚ))}
@@ -92,14 +110,23 @@ theorem monogenicTraceDual4_eq (hP : P.Monic) :
   have hq : Monic Pq := hP.map _
   let : FiniteDimensional ℚ E := (AdjoinRoot.powerBasis hq.ne_zero).finite
   have hmin : minpoly ℚ α = Pq := by
-    exact minpoly.eq_of_irreducible_of_monic (Fact.out : Irreducible Pq)
-      ((AdjoinRoot.aeval_eq Pq).trans AdjoinRoot.mk_self) hq
+    exact (minpoly.eq_of_irreducible_of_monic (Fact.out : Irreducible Pq)
+      ((AdjoinRoot.aeval_eq Pq).trans AdjoinRoot.mk_self) hq).symm
   have hdual := traceForm_dualSubmodule_adjoin ℤ ℚ (AdjoinRoot.adjoinRoot_eq_top (f := Pq))
     (monogenicRationalRoot4_isIntegral P hP)
   have hd : (aeval α (Polynomial.derivative (minpoly ℚ α)) : E) =
       aeval α (Polynomial.derivative Pq) := congrArg (fun p : ℚ[X] => (aeval α (Polynomial.derivative p) : E)) hmin
   rw [← hd]
   exact hdual
+
+/-- The same irreducible rational polynomial algebra is a number field. -/
+def monogenicRationalNumberField4 : NumberField E := by
+  letI : CharZero E := ⟨fun m n h => by
+    apply Nat.cast_injective (R := ℚ)
+    apply RingHom.injective (algebraMap ℚ E)
+    simpa only [map_natCast] using h⟩
+  letI : FiniteDimensional ℚ E := (AdjoinRoot.powerBasis ((Fact.out : Irreducible Pq).ne_zero)).finite
+  exact {}
 
 end Field
 
