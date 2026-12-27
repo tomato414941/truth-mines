@@ -589,7 +589,7 @@ theorem partialRankinSelbergL_self_real_ge_one {n : ℕ} (S : Finset (FinPlace K
     let s_real (k : ℕ) : ℝ := hermitianLogCoefficient (a v.1).complexEigenvalues k * x^(k+1)
     have hsum : HasSum (fun k=>(s_real k:ℂ)) l := by
       simpa only [s_real, Complex.ofReal_mul, Complex.ofReal_pow] using hl
-    have he : l = ((∑' k, s_real k):ℂ) := by
+    have he : l = Complex.ofReal (∑' k : ℕ, s_real k) := by
       rw [Complex.ofReal_tsum]
       exact hsum.tsum_eq.symm
     refine ⟨Real.exp (∑' k : ℕ, s_real k),

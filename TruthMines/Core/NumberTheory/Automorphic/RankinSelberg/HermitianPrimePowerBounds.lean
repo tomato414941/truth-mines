@@ -32,23 +32,27 @@ private theorem norm_powerTrace_le (a : Multiset ℂ) (k : ℕ) {r : ℝ}
 
 private theorem exists_norm_powerTrace_ge_one (a : Multiset ℂ) (hcard : 0<a.card)
     (hd : ‖a.prod‖=1) : ∃ k : ℕ,0<k ∧ k≤a.card ∧ 1≤‖powerTrace a k‖ := by
-  obtain ⟨l,rfl⟩ := Quotient.exists_rep a
+  let l := a.toList
   let f (i : Fin l.length) := l.get i
-  have he : Finset.univ.val.map f=(l:Multiset ℂ) := by
-    exact congrArg (fun l : List ℂ=>(l:Multiset ℂ)) (List.ofFn_get l)
+  have he : Finset.univ.val.map f=a := by
+    rw [Fin.univ_val_map, show List.ofFn f=l from List.ofFn_get l]
+    exact Multiset.coe_toList a
+  have hc : l.length=a.card := Multiset.length_toList a
   have hp : ‖∏ i,f i‖=1 := by
     change ‖(Finset.univ.val.map f).prod‖=1
-    rwa [he]
-  letI : Nonempty (Fin l.length) := Fin.pos_iff_nonempty.mp hcard
+    rw [he]
+    exact hd
+  letI : Nonempty (Fin l.length) := Fin.pos_iff_nonempty.mp (by rw [hc]; exact hcard)
   obtain ⟨k,hk,hkN,hp'⟩ := exists_norm_power_sum_ge_one_of_det_unit f hp
-  refine ⟨k,hk,by simpa using hkN,?_⟩
+  refine ⟨k,hk,by simpa [hc] using hkN,?_⟩
   rw [←he]
   simpa [powerTrace,Multiset.map_map,Finset.sum] using hp'
+
 
 variable {K : Type*} [Field K] [NumberField K]
 variable (F : Finset (FinPlace K))
 local notation "V" => {v : FinPlace K//v∉F}
-variable (γ : V→Multiset ℂ)
+variable (γ : {v : FinPlace K // v ∉ F}→Multiset ℂ)
 
 def hermitianPrimePower (x : PrimePowerIndex F) : ℝ :=
   hermitianLogCoefficient (γ x.1) x.2
@@ -104,19 +108,26 @@ theorem hermitianPrimePower_summable (N : ℕ) (σ r : ℝ) (hr : 2*σ+1<r)
     have hq : 1≤(v.val.asIdeal.absNorm:ℝ) := (by norm_num : (1:ℝ)≤2).trans (q_two_le F v)
     calc t v ≤ (v.val.asIdeal.absNorm:ℝ)^(-1:ℝ) :=
           Real.rpow_le_rpow_of_exponent_le hq (by linarith)
-         _≤1/2 := by rw [Real.rpow_neg_one]; exact (inv_le_inv₀ (q_pos F v) zero_lt_two).mpr (q_two_le F v)
+         _≤1/2 := by rw [Real.rpow_neg_one,one_div]; exact (inv_le_inv₀ (q_pos F v) zero_lt_two).mpr (q_two_le F v)
   have hts : Summable t := (FinPlace.summable_absNorm K hδ).comp_injective Subtype.val_injective
   let B (x : V×ℕ) := (N:ℝ)^2*(t x.1)^(x.2+1)
   have hB : Summable B := by
     apply (summable_prod_of_nonneg (f:=B) (fun x=>mul_nonneg (sq_nonneg _) (pow_nonneg (ht x.1).le _))).mpr
+    have hterm (v : V) (k : ℕ) : B (v,k) = ((N:ℝ)^2*t v)*(t v)^k := by
+      dsimp [B]
+      rw [pow_succ']
+      ring
     have hrow (v : V) : Summable (fun k=>B (v,k)) := by
       have hgeo := summable_geometric_of_lt_one (ht v).le ((ht₂ v).trans_lt (by norm_num))
-      simpa [B,pow_succ,mul_assoc,mul_comm,mul_left_comm] using hgeo.mul_left ((N:ℝ)^2*t v)
+      exact (hgeo.mul_left ((N:ℝ)^2*t v)).congr (fun k => (hterm v k).symm)
     refine ⟨hrow,?_⟩
-    apply Summable.of_nonneg_of_le (fun v=>tsum_nonneg fun k=>mul_nonneg (sq_nonneg _) (pow_nonneg (ht v).le _)) _ (hts.mul_left (2*(N:ℝ)^2))
+    have hbound : Summable (fun v : V => (2*(N:ℝ)^2)*t v) := hts.mul_left _
+    refine Summable.of_nonneg_of_le (fun v=>tsum_nonneg fun k=>
+      mul_nonneg (sq_nonneg _) (pow_nonneg (ht v).le _)) ?_ hbound
     intro v
     have he : (∑' k,B (v,k))=(N:ℝ)^2*t v*(1-t v)⁻¹ := by
-      simp_rw [B,pow_succ',←mul_assoc,tsum_mul_left,tsum_geometric_of_lt_one (ht v).le ((ht₂ v).trans_lt (by norm_num))]
+      simp_rw [hterm,tsum_mul_left,tsum_geometric_of_lt_one (ht v).le
+        ((ht₂ v).trans_lt (by norm_num))]
     rw [he]
     have hinv : (1-t v)⁻¹≤2 := by
       apply (inv_le_iff₀ (by linarith [ht₂ v])).mpr
@@ -145,7 +156,9 @@ theorem hermitianPrimePower_not_summable (N : ℕ) (hN : 0<N)
       hermitianPrimePower F γ (e v)/(primePowerNorm F (e v):ℝ)^(1/(N:ℝ)) := by
     let q : ℝ := v.val.asIdeal.absNorm
     have hq := q_pos F v
-    have hk' : (k v-1)+1=k v := by omega
+    have hk' : (k v-1)+1=k v := by
+      have hkpos := hk v
+      omega
     have hc : (1:ℝ)/N≤hermitianPrimePower F γ (e v) := by
       change _≤‖powerTrace (γ v) ((k v-1)+1)‖^2/(((k v-1)+1:ℕ):ℝ)
       rw [hk']
@@ -159,7 +172,7 @@ theorem hermitianPrimePower_not_summable (N : ℕ) (hN : 0<N)
       change (((v.val.asIdeal.absNorm^(k v-1+1):ℕ):ℝ)^(1/(N:ℝ)))≤q
       rw [hk',Nat.cast_pow,←Real.rpow_natCast_mul hq.le]
       have hx : (k v:ℝ)*(1/(N:ℝ))≤1 := by
-        rw [mul_div_assoc,mul_one]
+        rw [←mul_div_assoc,mul_one]
         exact (div_le_one hN').mpr (by exact_mod_cast hkN v)
       simpa [q,Real.rpow_one] using Real.rpow_le_rpow_of_exponent_le
         ((by norm_num : (1:ℝ)≤2).trans (q_two_le F v)) hx
