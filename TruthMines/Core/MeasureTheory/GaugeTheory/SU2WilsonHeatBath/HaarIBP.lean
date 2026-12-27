@@ -20,46 +20,6 @@ namespace TruthMines.Core.MeasureTheory.GaugeTheory
 open _root_.MeasureTheory Filter Set Finset Matrix SU2WilsonBessel
 open scoped BigOperators Matrix
 
-/-- Anti-Hermitian `su(2)` basis matrices `X₀ = quatMatrix2 0 (i/2)`, `X₁ = quatMatrix2 0 (1/2)`,
-`X₂ = quatMatrix2 (i/2) 0` satisfying `X_a² = -(1/4) I₂`. -/
-noncomputable def su2Gen (a : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  match a with
-  | 0 => quatMatrix2 0 (Complex.I / 2)
-  | 1 => quatMatrix2 0 (1 / 2)
-  | 2 => quatMatrix2 (Complex.I / 2) 0
-
-private theorem su2Gen_sq (a : Fin 3) :
-    su2Gen a * su2Gen a = (-(1 / 4 : ℂ)) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  fin_cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [su2Gen, quatMatrix2, Matrix.mul_apply, Fin.sum_univ_two] <;>
-    ring_nf <;> simp [Complex.I_sq] <;> norm_num
-
-/-- Explicit one-parameter `SU(2)` subgroups `R_a(t) = cos(t/2) I₂ + 2 sin(t/2) X_a ∈ SUN 2`. -/
-noncomputable def su2Rot (a : Fin 3) (t : ℝ) : SUN 2 :=
-  match a with
-  | 0 => quatToSUN2 (Real.cos (t / 2)) (Complex.I * Real.sin (t / 2)) (by
-      rw [Complex.norm_real, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
-        Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
-      exact Real.cos_sq_add_sin_sq (t / 2))
-  | 1 => quatToSUN2 (Real.cos (t / 2)) (Real.sin (t / 2)) (by
-      rw [Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
-        sq_abs, sq_abs]
-      exact Real.cos_sq_add_sin_sq (t / 2))
-  | 2 => quatToSUN2 ((Real.cos (t / 2) : ℂ) + (Real.sin (t / 2) : ℂ) * Complex.I) 0 (by
-      rw [← Complex.normSq_eq_norm_sq, norm_zero]
-      simp only [Complex.normSq_apply, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero, add_zero,
-        Complex.add_im, Complex.mul_im, zero_add]
-      have hcs := Real.cos_sq_add_sin_sq (t / 2)
-      nlinarith)
-
-private theorem su2Rot_val_eq (a : Fin 3) (t : ℝ) :
-    (su2Rot a t).1 = (Real.cos (t / 2) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
-      (2 * Real.sin (t / 2) : ℂ) • su2Gen a := by
-  fin_cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [su2Rot, su2Gen, quatToSUN2, quatMatrix2, -Complex.ofReal_cos, -Complex.ofReal_sin] <;>
-    ring
-
 /-- Directional Lie-derivative trace observable `½ Re Tr(X_a M)` on `SUN 2`. -/
 noncomputable def su2LieDir (a : Fin 3) (M : SUN 2) : ℝ :=
   (su2Gen a * M.1).trace.re / 2
@@ -130,30 +90,30 @@ theorem su2_pythagorean_lieDir_sq (M : SUN 2) :
     ring
   have hd0 : su2LieDir 0 M = -(M.1 0 1).im / 2 := by
     unfold su2LieDir
-    simp only [su2Gen, quatMatrix2, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply,
+    simp only [su2Gen_zero, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply,
       Matrix.mul_apply, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       h10, Complex.star_def, zero_mul, zero_add, Complex.add_re, Complex.mul_re,
       Complex.div_ofNat_re, Complex.div_ofNat_im, Complex.I_re, Complex.I_im,
       Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im,
-      Complex.zero_re, Complex.zero_im]
+      Complex.zero_re]
     ring
   have hd1 : su2LieDir 1 M = -(M.1 0 1).re / 2 := by
     unfold su2LieDir
-    simp only [su2Gen, quatMatrix2, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply,
+    simp only [su2Gen_one, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply,
       Matrix.mul_apply, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       h10, Complex.star_def, zero_mul, zero_add, Complex.add_re, Complex.mul_re,
       Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im,
-      Complex.zero_re, Complex.zero_im]
+      Complex.zero_re]
     norm_num
     ring
   have hd2 : su2LieDir 2 M = -(M.1 0 0).im / 2 := by
     unfold su2LieDir
-    simp only [su2Gen, quatMatrix2, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply,
+    simp only [su2Gen_two, Matrix.trace, Fin.sum_univ_two, Matrix.diag_apply,
       Matrix.mul_apply, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
       h11, Complex.star_def, zero_mul, add_zero, Complex.add_re, Complex.mul_re,
       Complex.div_ofNat_re, Complex.div_ofNat_im, Complex.I_re, Complex.I_im,
       Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im,
-      Complex.zero_re, Complex.zero_im]
+      Complex.zero_re]
     ring
   rw [Fin.sum_univ_three, hd0, hd1, hd2, htr]
   nlinarith [hnorm_re]

@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
 open _root_.MeasureTheory Filter Set Finset Matrix SU2WilsonBessel
-open scoped BigOperators Matrix
+open scoped BigOperators Matrix Topology
 
 private theorem hasDerivAt_weighted_boltzmann_integral {N : ℕ} {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] {F : GaugeConfig N L → ℝ} (hF : Continuous F) (β : ℝ) :
@@ -186,11 +186,9 @@ theorem su2_wilsonMeasure_hasDerivAt_totalForceSq {L : Fin 4 → ℕ} [∀ μ, N
       (∫ U, (totalPlaquetteTrace U - u_mean) * totalForceSq U ∂μ) β :=
   su2_hasDerivAt_wilsonMeasure_integral (L := L) continuous_totalForceSq β
 
-/-- **Differential Dyson–Schwinger Chordal Action-Ratio Identity (`β ≠ 0`)**:
-On every 4D periodic torus (`∀ μ, 2 ≤ L μ`) and every `β ≠ 0`,
-`12 * β * d/dβ (E_β[U_tot] / β) = β * Cov_β(U_tot, totalForceSq) = β² * d/dβ E_β[totalForceSq]`,
-establishing that `β * Cov_β(U_tot, totalForceSq) ≤ 0` holds if and only if the chordal plaquette
-slope `β ↦ E_β[U_tot] / β` is locally nonincreasing. -/
+/-- Differential Schwinger–Dyson ratio identity at nonzero beta:
+12 d/dβ (Eβ[U] / β) = Covβ(U,D) = d/dβ Eβ[D].
+This is a pointwise derivative identity; no sign or monotonicity is assumed. -/
 theorem su2_wilsonMeasure_hasDerivAt_utot_div_beta {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (hge2 : ∀ μ, 2 ≤ L μ) {β : ℝ} (hβ : β ≠ 0) :
     let μ := wilsonMeasure 2 L β
@@ -199,68 +197,12 @@ theorem su2_wilsonMeasure_hasDerivAt_utot_div_beta {L : Fin 4 → ℕ} [∀ μ, 
       (fun b : ℝ => (∫ U, totalPlaquetteTrace U ∂(wilsonMeasure 2 L b)) / b)
       ((1 / 12 : ℝ) * (∫ U, (totalPlaquetteTrace U - u_mean) * totalForceSq U ∂μ)) β := by
   intro μ u_mean
-  have hdu := (su2_hasDerivAt_wilsonMeasure_integral (L := L) continuous_totalPlaquetteTrace β).div
-    (hasDerivAt_id β) hβ
-  change HasDerivAt
-    (fun b : ℝ => (∫ U, totalPlaquetteTrace U ∂(wilsonMeasure 2 L b)) / b) _ β at hdu
-  convert hdu using 1
-  -- Use `su2_wilsonMeasure_dysonSchwinger_global` (`12 * u_mean = β * E[D]`) and
-  -- `su2_wilsonMeasure_dysonSchwinger_variance` (`12 * Var(U_tot) = E[D] + β * Cov(U_tot, D)`)!
-  have hds1 := su2_wilsonMeasure_dysonSchwinger_global hge2 β
-  have hds2 := su2_wilsonMeasure_dysonSchwinger_variance hge2 β
-  dsimp only at hds2
-  set s_mean := ∫ V, wilsonAction 1 V ∂μ
-  have hvar_eq : (∫ U, (wilsonAction 1 U - s_mean) ^ 2 ∂μ) =
-      ∫ U, (totalPlaquetteTrace U - u_mean) * totalPlaquetteTrace U ∂μ := by
-    have hs_eq : s_mean = (Fintype.card (Plaquette4D L) : ℝ) - u_mean := by
-      dsimp only [s_mean, u_mean]
-      have hpt : (fun V : GaugeConfig 2 L => wilsonAction 1 V) =
-          fun V => (Fintype.card (Plaquette4D L) : ℝ) - totalPlaquetteTrace V :=
-        funext wilsonAction_one_eq_card_sub_totalPlaquetteTrace
-      rw [hpt, integral_sub (integrable_const _)
-        ((continuous_totalPlaquetteTrace (L := L)).integrable_of_hasCompactSupport
-          (HasCompactSupport.of_compactSpace _))]
-      simp [Measure.real, measure_univ]
-    have hcov_u : (∫ U, (totalPlaquetteTrace U - u_mean) ^ 2 ∂μ) =
-        ∫ U, (totalPlaquetteTrace U - u_mean) * totalPlaquetteTrace U ∂μ := by
-      have hi1 : Integrable (fun U : GaugeConfig 2 L =>
-          (totalPlaquetteTrace U - u_mean) * totalPlaquetteTrace U) μ :=
-        (((continuous_totalPlaquetteTrace (L := L)).sub continuous_const).mul
-          (continuous_totalPlaquetteTrace (L := L))).integrable_of_hasCompactSupport
-          (HasCompactSupport.of_compactSpace _)
-      have hi2 : Integrable (fun U : GaugeConfig 2 L =>
-          (totalPlaquetteTrace U - u_mean) * u_mean) μ :=
-        (((continuous_totalPlaquetteTrace (L := L)).sub continuous_const).mul
-          continuous_const).integrable_of_hasCompactSupport
-          (HasCompactSupport.of_compactSpace _)
-      have hp : (fun U : GaugeConfig 2 L => (totalPlaquetteTrace U - u_mean) ^ 2) =
-          fun U => (totalPlaquetteTrace U - u_mean) * totalPlaquetteTrace U -
-            (totalPlaquetteTrace U - u_mean) * u_mean := by funext U; ring
-      rw [hp, integral_sub hi1 hi2]
-      have hzero : (∫ U, (totalPlaquetteTrace U - u_mean) * u_mean ∂μ) = 0 := by
-        have hm : (fun U : GaugeConfig 2 L => (totalPlaquetteTrace U - u_mean) * u_mean) =
-            fun U => u_mean * (totalPlaquetteTrace U - u_mean) := by funext U; ring
-        rw [hm, integral_const_mul, integral_sub
-          ((continuous_totalPlaquetteTrace (L := L)).integrable_of_hasCompactSupport
-            (HasCompactSupport.of_compactSpace _))
-          (integrable_const u_mean)]
-        simp only [integral_const, Measure.real, measure_univ, ENNReal.toReal_one, smul_eq_mul,
-          one_mul]
-        change u_mean * (u_mean - u_mean) = 0
-        ring
-      linarith
-    rw [← hcov_u]
-    refine integral_congr_ae (Eventually.of_forall fun U => ?_)
-    dsimp only
-    rw [wilsonAction_one_eq_card_sub_totalPlaquetteTrace, hs_eq]
-    ring
-  rw [hvar_eq] at hds2
-  change (1 / 12 : ℝ) * (∫ U, (totalPlaquetteTrace U - u_mean) * totalForceSq U ∂μ) =
-    ((∫ U, (totalPlaquetteTrace U - u_mean) * totalPlaquetteTrace U ∂μ) * β - u_mean * 1) / β ^ 2
-  have hβ2 : β ^ 2 ≠ 0 := pow_ne_zero 2 hβ
-  rw [eq_div_iff hβ2]
-  dsimp only [μ, u_mean] at hds1 hds2 ⊢
-  linear_combination -(1 / 12 : ℝ) * β * hds2 + (1 / 12 : ℝ) * hds1
-
+  have hd := (su2_wilsonMeasure_hasDerivAt_totalForceSq (L := L) β).const_mul (1 / 12 : ℝ)
+  refine hd.congr_of_eventuallyEq ?_
+  have hne : ∀ᶠ b in 𝓝 β, b ≠ 0 := isOpen_compl_singleton.eventually_mem hβ
+  filter_upwards [hne] with b hb
+  have he := su2_wilsonMeasure_dysonSchwinger_global hge2 b
+  field_simp [hb]
+  linarith
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

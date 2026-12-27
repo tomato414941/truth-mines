@@ -1006,7 +1006,8 @@ period one. It is not a non-Abelian SU(2) duality or continuum mass-gap claim.
 ## SU(2) single-link conditional heat bath and Schwinger–Dyson identities
 
 [SU2WilsonHeatBath/](SU2WilsonHeatBath/README.md) formalizes the classical
-Creutz heat-bath conditional law, the compact Haar radial identity and the
-exact finite-volume Wilson force, action-variance and coupling-derivative
-identities, using the existing normalized Wilson and block heat-bath
+general-rank matrix-staple conditional probability, the explicit SU(2)
+Creutz polar and one-dimensional sampling law with Bessel normalization,
+and the exact Haar and finite-volume Wilson force, action-variance and
+coupling-derivative identities, using the existing Wilson and block heat-bath
 measures. These identities alone do not imply a mass gap.

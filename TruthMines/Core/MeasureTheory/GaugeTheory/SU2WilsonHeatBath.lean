@@ -1,3 +1,4 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonHeatBath.Differential
+public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonHeatBath.RadialLaw
