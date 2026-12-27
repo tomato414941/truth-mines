@@ -33,11 +33,13 @@ private theorem signed_invGram (G : LorentzianMetric I₀ M) (p : M)
   have e : ChartMetricGram.gram G.toPseudoRiemannianMetric p b = Matrix.diagonal ε := by
     ext i j
     rw [ChartMetricGram.gram, hb,Matrix.diagonal_apply]
-  rw [e,Matrix.inv_diagonal]
-  congr 1
-  funext i
-  rw [Ring.inverse_eq_inv']
-  exact inv_eq_of_mul_eq_one_left (hε i)
+  rw [e]
+  apply Matrix.inv_eq_left_inv
+  rw [Matrix.diagonal_mul_diagonal]
+  ext i j
+  by_cases hij : i = j
+  · subst j; simp [hε i]
+  · simp [Matrix.diagonal_apply,hij]
 
 /-- Normal-frame first derivative of the Maxwell current tested against a
 smooth local field. The varying inverse metric has its actual first jet. -/
@@ -167,7 +169,7 @@ private theorem signed_curvature_pair_zero (D : Conn)
         ring
   have hpneg : P = -P := by
     unfold P
-    rw [Finset.sum_comm]
+    conv_lhs => rw [Finset.sum_comm]
     -- The inner two indices are exchanged. Ricci is symmetric and F is skew.
     rw [←Finset.sum_neg_distrib]
     apply Finset.sum_congr rfl
@@ -232,8 +234,14 @@ theorem maxwellCurrent_multiple_trace_zero (D : Conn)
     have h := (maxwellCurrent_normal_rate g D hm hs A c.open_source hp b X hX hx hz
       (X j) (X j) (hX j)).2
     rw [signed_invGram G p b ε hε hb] at h
-    simp only [Matrix.diagonal_apply,ite_mul,zero_mul,Finset.sum_ite_eq,Finset.mem_univ,if_true,T] at h
-    exact h
+    rw [h]
+    apply Finset.sum_congr rfl
+    intro i _
+    rw [Finset.sum_eq_single i]
+    · simp [T]
+    · intro k _ hk
+      simp [Matrix.diagonal_apply,Ne.symm hk]
+    · simp
   have hmrate (j : ι) :
       scalarAlong (X j) (fun q => maxwellCurrent g D A q (X j q)) p =
         μ * covariantOneForm D B p (b j) (b j) := by
