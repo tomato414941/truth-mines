@@ -12,24 +12,24 @@ This package proves an unconditional super-polynomial energy-density barrier for
 (circuit-independent) spectral soundness of the shifted-EPR tensor-network circuit-to-Hamiltonian
 construction `H_parent` (and its Section 8 low-Pauli-weight augmentation `H_parent + H^low`) of
 Anurag Anshu, Nikolas P. Breuckmann, and Quynh T. Nguyen, *Circuit-to-Hamiltonian from tensor
-networks and fault tolerance* (STOC 2024, `arXiv:2309.16475v2`, Theorem 4.3, p. 13 and Section 8,
+networks and fault tolerance* (STOC 2024, `arXiv:2309.16475v2`, Section 2.5, Theorems 4.3–4.4, and Section 8,
 bullet 1, pp. 38–39; see also Nikolas P. Breuckmann, Louis Golowich, and Umesh Vazirani,
 *Fault-Tolerant Quantum Computation with Adversarial Errors*, FOCS 2026, `arXiv:2608.16857v2`,
 Introduction / Section 1.2, pp. 5–6).
 
-For every inverse-polynomial injectivity schedule `0 < δ(D) ≤ C₀ · D^{-κ}` with `κ > 1/2`
+For every injectivity schedule with the one-sided bound `0 < δ(D) ≤ C₀ · D^{-κ}` with `κ > 1/2`
 (including `ABN24` Theorem 4.3's `δ(D) = O(D^{-0.51})`) and **every** vanishing adversarial noise
 schedule `ε : ℕ → ℝ` with `ε(D) → 0` as `D → ∞` (simultaneously subsuming Theorem 4.3's
 `ε(D) = O(δ(D)^2 · D)` and Theorem 4.4's combinatorial-state noise rate `ε(D) = O(δ(D) · √D)`), we
-construct a single uniform family of wire-partitioning depth-`D` 2-qubit unitary circuits `layers D`
+construct a single family of wire-partitioning depth-`D` 2-qubit unitary circuits `layers D`
 on `n = 2^D` wires (`D = log₂ n`, `a = n`, final layer `W_{D-1} = I` per `ABN24` Remark 4.9), the
 canonical `ABN24` shifted-EPR ground states `Ψgs D`, and explicit normalized low-energy states
 `Ψ D` such that:
 
 1. `H_parent` is frustration-free (`⟨Ψgs D | H_parent | Ψgs D⟩ = 0`), while the term-normalized
    energy density `⟨Ψ D | H_parent | Ψ D⟩ / m_terms` decays **super-polynomially** (`< c₁ · D^{-c}`
-   eventually for every `c₁ > 0, c > 0`), beating the `Θ(δ(D)^4 / (m D)) = 1 / poly(D)` single-wire
-   `Z_out` phase-flip baseline (`ABN24` Section 2.5);
+   eventually for every `c₁ > 0, c > 0`). Section 2.5 already discusses CAT-state local
+   indistinguishability; it does not give this all-inverse-powers conclusion;
 2. Both `Ψ D` and `Ψgs D` induce the exact `ABN24` i.i.d. labelled bulk Bell-error distribution
    `δ(D)^{2 |P|} / (1 + 3 δ(D)^2)^{|A|}` on every shifted-EPR region `A`, achieving exact equality
    `⟨Ψ D | H^low | Ψ D⟩ = ⟨Ψgs D | H^low | Ψgs D⟩` for all `(regions, τ)` and super-polynomial
@@ -39,11 +39,13 @@ canonical `ABN24` shifted-EPR ground states `Ψgs D`, and explicit normalized lo
    `ε(D)`-noisy mixed state in the exact Definition 4.2 coherent-superposition adversarial hull
    `adv_{ε(D)}(W_D)`.
 
-Scope: this refutes circuit-independent `1 / poly(D)` spectral soundness for `H_parent` and
-`H_parent + H^low`, demonstrating that Theorem 4.3's super-polynomial depth dependence cannot be
-upgraded to `1 / poly(D)` without circuit-level fault-tolerance or classical-output hypotheses;
-restricted soundness for fault-tolerant compiled QMA verifiers and the Quantum PCP Conjecture
-itself remain open.
+Scope: the counterexample is an unencoded GHZ fan-out family for full quantum output marginals.
+The averaged bulk penalty is bounded separately from the term-normalized parent expectation.
+The proof explicitly constructs the honest ground state; the public claim does not assert its
+uniqueness. The family may depend on the schedules, but not on the inverse-power target.
+Neither the small-energy theorem of ABN24 (4.3) nor its combinatorial-state theorem (4.4) is
+contradicted. The fault-tolerant compiled-verifier setting, control of a classical acceptance bit,
+and the Quantum PCP conjecture are not settled.
 -/
 
 @[expose] public section
@@ -299,13 +301,14 @@ def IsABN24NoisyMixed {n D : ℕ} (layers : Fin D → List (ABNTwoQubitGate n)) 
 /-! ## 4. Main Claim -/
 
 /-- **Super-Polynomial Energy-Density Barrier for Circuit-Independent `ABN24` Soundness:**
-For every admissible inverse-polynomial injectivity schedule `0 < δ(D) ≤ C₀ · D^{-κ}` with
+For every injectivity schedule with the one-sided bound `0 < δ(D) ≤ C₀ · D^{-κ}` with
 `κ > 1/2` (including `ABN24` Theorem 4.3's `δ(D) = O(D^{-0.51})`) and **every** vanishing
 adversarial noise schedule `ε : ℕ → ℝ` with `ε(D) → 0` as `D → ∞` (simultaneously covering
 Theorem 4.3's `O(δ(D)^2 · D)` and Theorem 4.4's `O(δ(D) · √D)`), there exist a depth cutoff `D₁`
-and a **single uniform family** of depth-`D` wire-partitioning 2-qubit unitary circuits
+and a **single family** of depth-`D` wire-partitioning 2-qubit unitary circuits
 `layers D` on `n = 2^D` wires (`D = log₂ n`, `a = n`, final layer `W_{D-1} = I` per `ABN24`
-Remark 4.9), canonical shifted-EPR ground states `Ψgs D`, and normalized states `Ψ D` such that:
+Remark 4.9), unit zero-energy witnesses `Ψgs D` (the proof constructs the shifted-EPR states),
+and normalized states `Ψ D` such that:
 1. For all `D ≥ D₁`, `⟨Ψgs D | H_parent | Ψgs D⟩ = 0`, `0 ≤ ⟨Ψ D | H_parent | Ψ D⟩`, both `Ψ D`
    and `Ψgs D` have the exact `ABN24` i.i.d. labelled bulk Bell probability distribution
    `δ(D)^{2 |P|} / (1 + 3 δ(D)^2)^{|A|}` on every region `A` (hence
