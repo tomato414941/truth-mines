@@ -132,7 +132,7 @@ theorem valuationGeneratorMul4_range_index (k : W → ℕ) :
     _ = _ := Finset.prod_pow_eq_pow_sum _ _ _
 
 
-theorem rationalLocalAbsNorm_prime4 : q.Prime := by
+theorem rationalLocalAbsNorm_prime4 : Nat.Prime q := by
   rw [v.absNorm_of_rank_one (by simp)]
   exact v.resPrime.property
 
@@ -151,10 +151,12 @@ theorem localOrderIndex_primePower_of_conductor4 (H : AddSubgroup Z)
     (hle : (scalarIntegralProduct4 P v a ha).range ≤ H) :
     ∃ n : ℕ, H.index = q^n := by
   have hqeq : q = v.resPrime.val := v.absNorm_of_rank_one (by simp)
-  let : Fact q.Prime := ⟨rationalLocalAbsNorm_prime4 v⟩
+  let : Fact (Nat.Prime q) := ⟨rationalLocalAbsNorm_prime4 v⟩
   have hq : ‖(q : F)‖ < 1 := by
-    rw [←map_natCast (algebraMap ℚ F),Place.norm_algebraMap]
-    change v.abv (q : ℚ) < 1
+    have he : ‖(q : F)‖ = v.abv (q : ℚ) := by
+      rw [←map_natCast (algebraMap ℚ F)]
+      exact (Place.fin v).norm_algebraMap _
+    rw [he]
     rw [←map_natCast (algebraMap (NumberField.RingOfIntegers ℚ) ℚ),
       v.abv_lt_one_iff,v.natCast_mem,hqeq]
   obtain ⟨N,hN⟩ := exists_pow_lt_of_lt_one (norm_pos_iff.mpr ha0) hq
@@ -172,7 +174,7 @@ theorem localOrderIndex_primePower_of_conductor4 (H : AddSubgroup Z)
     have he : a*b = (q : F)^N := by
       dsimp only [b]
       rw [mul_comm,div_mul_cancel₀ _ ha0]
-    rw [he,←Nat.cast_pow,natCast_smul_eq_nsmul]
+    rw [he,←Nat.cast_pow,Nat.cast_smul_eq_nsmul]
   let : Finite (Z ⧸ (scalarIntegralProduct4 P v a ha).range) :=
     scalarIntegralProduct4_finiteQuotient P v a ha0 ha
   let : (scalarIntegralProduct4 P v a ha).range.FiniteIndex :=
@@ -186,7 +188,8 @@ theorem localOrderIndex_primePower_of_conductor4 (H : AddSubgroup Z)
     change (QuotientAddGroup.mk' H) x = g.toAdd at hx
     rw [←hx,←map_nsmul]
     exact (QuotientAddGroup.eq_zero_iff _).mpr (hkill x)
-  exact IsPGroup.iff_card.mp hG
+  have ht : ∃ n, Nat.card (Multiplicative (Z ⧸ H)) = q^n := IsPGroup.iff_card.mp hG
+  exact ht
 
 theorem normalizedLocalOrderLattice4_index_primePower (hP : P.Monic)
     (M : NormalizedLocalOrderLattice4 P v hP) : ∃ n : ℕ, M.carrier.index = q^n := by
