@@ -50,7 +50,7 @@ theorem physical_area {l M a R U z} (hl:0≤l) (hM:0≤M)
   have s:=exact_area_potential l a r u
   have gp : b.g z=(sig a r u:ℂ):=(mode_values p hl hM).conformal
   have am : d I b.L z= -(3*l:ℂ)*b.g z/2-Complex.normSq (b.L z):=by
-    rw [chiral_congr _ e,d_add I xr.1 (di.mul ya.1),d_mul I di ya.1,d0,xr.2,ya.2,gp,eq0]
+    rw [chiral_congr _ e,d_add I (g:=fun v=>I*imField Y v) xr.1 (di.mul ya.1),d_mul I (f:=fun _=>I) di ya.1,d0,xr.2,ya.2,gp,eq0]
     apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im,Complex.div_ofNat_re,Complex.div_ofNat_im,
       sig,BoyerLindquist.kdsSigma] <;> first | ring | linarith only [s]
   refine ⟨df,?_,am⟩

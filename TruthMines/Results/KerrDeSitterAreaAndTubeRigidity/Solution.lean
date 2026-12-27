@@ -44,7 +44,7 @@ public theorem curvatureRigidity : Claim.curvatureRigidity := by
           (add_nonneg rp0.le (rp0.trans hpc).le) (add_nonneg h0 rp0.le))
           (add_nonneg h0 (rp0.trans hpc).le))]
       have hd : 0<Radial.delta l M a s:=by
-        rw [Radial.rootFactor hrp hpc m p c]
+        rw [Background.rootFactor hrp hpc m p c]
         exact mul_pos (mul_pos (mul_pos (mul_pos hl (sub_pos.mpr (hrp.trans hs.1))) (sub_pos.mpr hs.1))
           (sub_pos.mpr hs.2)) (by linarith [hs.1,hs.2])
       have ac:=equatorial_pair hl.le hm (rp0.trans hs.1) hd crit

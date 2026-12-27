@@ -87,7 +87,7 @@ theorem nonneg_continuousOn_eq_zero_of_rect_integral_eq_zero
   have dense : orbitRect a₁ b₁ a₂ b₂ ⊆ closure (interior (orbitRect a₁ b₁ a₂ b₂)) := by
     simp only [orbitRect, interior_prod_eq, closure_prod_eq, closure_interior_Icc h₁.ne,
       closure_interior_Icc h₂.ne,Subset.rfl]
-  exact fun p hp => eqOn_of_ae_eq hae hCont continuousOn_const dense hp
+  exact fun p hp => Measure.eqOn_of_ae_eq hae hCont continuousOn_const dense hp
 
 /-- 2D Divergence Theorem on `[a₁ + δ, b₁ - δ] × [a₂ + δ, b₂ - δ]` with explicit boundary flux. -/
 theorem shrunkRect_weightedDivergence_integral_eq_flux

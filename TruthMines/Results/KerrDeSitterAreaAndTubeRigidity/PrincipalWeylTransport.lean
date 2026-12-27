@@ -40,7 +40,7 @@ theorem quot_derivative_value {l M a r u : ℝ} (hr : 0<r) :
   push_cast at e
   change _=(sig a r u:ℂ)/2*((M:ℂ)/Z^3-l)
   simp only [sig,BoyerLindquist.kdsSigma,Complex.ofReal_add,Complex.ofReal_pow,Complex.ofReal_mul]
-  field_simp [ne];linear_combination -e
+  field_simp [ne];linear_combination -4*e
 
 private theorem loc_deriv {R U : ℝ→ℝ} {s z : ℂ} {k q : ℝ}
     (rLine : HasDerivAt R k z.re) (uLine : HasDerivAt U (-q) z.im) (a:ℝ) :
@@ -54,7 +54,7 @@ private theorem loc_deriv {R U : ℝ→ℝ} {s z : ℂ} {k q : ℝ}
   have hc : DifferentiableAt ℝ (fun _:ℂ=>c) z := differentiableAt_const _
   have dc : d s (fun _:ℂ=>c) z=0:=by simp [d]
   refine ⟨R'.1.add (hc.mul U'.1),?_⟩
-  rw [d_add s R'.1 (hc.mul U'.1),d_mul s hc U'.1,dc,R'.2,U'.2]
+  rw [d_add s (g:=fun x=>c*imField U x) R'.1 (hc.mul U'.1),d_mul s (f:=fun _=>c) hc U'.1,dc,R'.2,U'.2]
   simp [c];ring
 
 theorem weyl_transport {l M a : ℝ} (R U : ℝ→ℝ) {z : ℂ} {t:ℝ} (hr : 0<R z.re)
@@ -73,13 +73,13 @@ theorem weyl_transport {l M a : ℝ} (R U : ℝ→ℝ) {z : ℂ} {t:ℝ} (hr : 0
   change d s Z z=_ at de
   have dp : d s (fun v=>Z v ^3) z=3*Z z^2*d s Z z := by
     simp only [pow_succ,pow_zero,one_mul]
-    rw [d_mul s (zd.mul zd) zd,d_mul s zd zd];ring
+    rw [d_mul s (f:=fun v=>Z v*Z v) (zd.mul zd) zd,d_mul s zd zd];ring
   have dn : d s N z=0:=by simp [N,d]
   have di:=((hasDerivAt_inv (pow_ne_zero 3 nz)).differentiableAt.restrictScalars ℝ).comp z (zd.pow 3)
   refine ⟨(differentiableAt_const (M:ℂ)).mul di |>.congr_of_eventuallyEq (by
     filter_upwards with v; simp [f,principalWeyl,Z,div_eq_mul_inv]),?_⟩
   change d s (fun v=>N v/(Z v)^3) z=_
-  rw [div_d s (differentiableAt_const _) (zd.pow 3) (pow_ne_zero _ nz),dn,dp,de]
+  rw [div_d s (n:=N) (Z:=fun v=>Z v^3) (differentiableAt_const _) (zd.pow 3) (pow_ne_zero _ nz),dn,dp,de]
   dsimp only [principalQuot,f,principalWeyl,N]
   change _= -(3/2:ℂ)*(_/Z z)*((M:ℂ)/(Z z)^3)
   push_cast;dsimp only [s];field_simp [nz];ring_nf;simp [I_sq] <;>ring

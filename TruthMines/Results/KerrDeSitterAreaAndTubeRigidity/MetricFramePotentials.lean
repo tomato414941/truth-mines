@@ -63,7 +63,15 @@ theorem smooth_potentials {l M a r u : ℝ} (hl : 0≤l) (hM : 0≤M) (hr : 0<r)
       2*M*a^3*p.2*(1-p.2^2)^2)/((kdsXi (3*l) a)^2*sig a p.1 p.2)) (r,u)
     fun_prop (disch := first | exact den | assumption)
   · unfold boost
-    exact ((p.sub e).div (p.add e) fac.2.2.ne').log (div_ne_zero fac.2.1.ne' fac.2.2.ne')
+    let P₀:=fun y : ℝ×ℝ=>P l a y.1 y.2
+    let E₀:=fun y : ℝ×ℝ=>Gauge.E l M a y.1 y.2
+    change DifferentiableAt ℝ (Real.log ∘ ((P₀-E₀)/(P₀+E₀))) (r,u)
+    have s' : DifferentiableAt ℝ (P₀-E₀) (r,u):=p.sub e
+    have t' : DifferentiableAt ℝ (P₀+E₀) (r,u):=p.add e
+    have nz : (P₀+E₀) (r,u) ≠ 0:=fac.2.2.ne'
+    have diff : DifferentiableAt ℝ ((P₀-E₀)/(P₀+E₀)) (r,u) := by
+      simpa only [div_eq_mul_inv] using s'.mul (t'.inv nz)
+    exact diff.log (div_ne_zero fac.2.1.ne' fac.2.2.ne')
 
 theorem metric_logs {l M a r u : ℝ} (hl : 0≤l) (hM : 0≤M) (hr : 0<r)
     (hu : u^2<1) (hd : 0<delta l M a r) :

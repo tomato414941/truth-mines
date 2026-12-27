@@ -44,12 +44,12 @@ theorem equatorial_pair {l M a r : ℝ} (hl : 0≤l) (hM : 0≤M) (hr : 0<r)
   have s : sig a r 0=r^2 := by simp [sig,kdsSigma]
   have H : physicalH l M a r 0=0 := by
     apply Complex.ext
-    · simp [physicalH,physicalL,s,x] <;> field_simp [hr.ne'] <;> ring
+    · simp [physicalH,physicalL,s,x]; field_simp [hr.ne']; ring
     · simp [physicalH,physicalL]
   have B : coulombConnection l M a r 0 = (↑(a/r):ℂ) := by
     rw [coulombConnection_eq hl hM hr hu hd]
     apply Complex.ext
-    · simp [s,v,w] <;> field_simp [hr.ne'] <;> ring
+    · simp [s,v,w]; field_simp [hr.ne']
     · simp
   rw [chiralPair_eq hl hM hr hu hd,H,B]
   simp

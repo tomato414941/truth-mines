@@ -21,7 +21,7 @@ theorem exact_gauss_numerator (l M a r u : ℝ) :
       (l:ℂ)*S*Z^3-M*S := by
   dsimp only
   apply Complex.ext <;>
-    simp [delta,slope,angular,angularSlope,Complex.add_re,Complex.add_im,Complex.sub_re,
+    simp [Radial.delta,Radial.slope,angular,angularSlope,Complex.add_re,Complex.add_im,Complex.sub_re,
       Complex.sub_im,Complex.mul_re,Complex.mul_im,pow_succ,div_eq_mul_inv] <;> ring
 
 theorem exact_area_potential (l a r u : ℝ) :

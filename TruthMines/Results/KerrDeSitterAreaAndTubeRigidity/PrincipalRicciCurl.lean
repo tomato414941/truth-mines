@@ -24,8 +24,8 @@ private theorem half_diff {f g:ℂ→ℂ} {z:ℂ} (s:ℂ) (hf:DifferentiableAt �
   have dc : d s (fun _:ℂ=>(2:ℂ)⁻¹) z=0:=by simp [d]
   simp only [div_eq_mul_inv]
   refine ⟨(hf.add hg).mul c,(hf.sub hg).mul c,?_,?_⟩
-  · rw [d_mul s (hf.add hg) c,d_add s hf hg,dc];ring
-  · rw [d_mul s (hf.sub hg) c,d_sub s hf hg,dc];ring
+  · rw [d_mul s (f:=fun x=>f x+g x) (g:=fun _=>(2:ℂ)⁻¹) (hf.add hg) c,d_add s hf hg,dc];ring
+  · rw [d_mul s (f:=fun x=>f x-g x) (g:=fun _=>(2:ℂ)⁻¹) (hf.sub hg) c,d_sub s hf hg,dc];ring
 
 structure CurvatureModes (b : OrbitFrame) (l : ℝ) (z : ℂ) : Prop where
   hp : DifferentiableAt ℝ (b.H I) z

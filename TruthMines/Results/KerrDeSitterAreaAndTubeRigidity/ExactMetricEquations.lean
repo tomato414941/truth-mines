@@ -32,7 +32,9 @@ theorem genuine_frame {l M a R U z} (hl:0≤l) (hM:0≤M)
   have cu:=p.uLine.differentiableAt.comp z Complex.imCLM.differentiableAt
   have chart : DifferentiableAt ℝ (coord R U) z:=cr.prodMk cu
   have vv : DifferentiableAt ℝ b.V z:=(smooth.axial.sqrt sign.1.ne').comp z chart
-  have uu : DifferentiableAt ℝ b.U z:=(smooth.rho.comp z chart).div vv vr.ne'
+  have uu : DifferentiableAt ℝ b.U z:=by
+    change DifferentiableAt ℝ (fun y=>rho l M a (R y.re) (U y.im)/b.V y) z
+    simp only [div_eq_mul_inv];exact (smooth.rho.comp z chart).mul (vv.inv vr.ne')
   have aa : DifferentiableAt ℝ b.a z:=((smooth.sig.log sign.2.2.ne').comp z chart).div_const _
   have yy : DifferentiableAt ℝ b.Y z:=smooth.twist.comp z chart
   have bo : DifferentiableAt ℝ b.boost z:=smooth.boost.comp z chart

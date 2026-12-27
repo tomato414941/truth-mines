@@ -37,9 +37,12 @@ theorem exact_equations {b : OrbitFrame} {Λ : ℝ} {z:ℂ} (reg : b.Regular z)
   have Lc:=Complex.conjCLE.toContinuousLinearMap.differentiableAt.comp z reg.density
   have da : d (-I) b.A z=d (-I) (b.H I) z+
       d (-I) (fun p=>conj (b.B p)) z-d (-I) (fun p=>conj (b.L p)) z := by
-    rw [chiral_congr _ aZero,d_sub _ (reg.hPlus.add Bc) Lc,d_add _ reg.hPlus Bc]
+    rw [chiral_congr _ aZero,
+      d_sub _ (f:=fun x=>b.H I x+conj (b.B x)) (g:=fun x=>conj (b.L x)) (reg.hPlus.add Bc) Lc,
+      d_add _ (g:=fun x=>conj (b.B x)) reg.hPlus Bc]
   have dc : d I b.C z=d I (b.H (-I)) z-d I b.B z-d I b.L z := by
-    rw [chiral_congr _ cZero,d_sub _ (reg.hMinus.sub reg.connection) reg.density,d_sub _ reg.hMinus reg.connection]
+    rw [chiral_congr _ cZero,d_sub _ (f:=fun x=>b.H (-I) x-b.B x)
+      (reg.hMinus.sub reg.connection) reg.density,d_sub _ reg.hMinus reg.connection]
   have eg : (b.energy Λ z:ℂ)=(Complex.normSq (b.L z):ℂ)+(Λ:ℂ)*b.g z/3:=by
     simp only [energy,g,Complex.ofReal_add,Complex.ofReal_mul,Complex.ofReal_div,Complex.ofReal_ofNat]
   have er : ((b.E z).re:ℂ)+I*((b.E z).im:ℂ)=b.E z:=by apply Complex.ext <;> simp

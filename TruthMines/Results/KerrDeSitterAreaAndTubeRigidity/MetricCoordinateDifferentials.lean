@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.ReferenceDerivatives
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.Curvature
+import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Tactic
 
 /-! # Pulling genuine two-variable metric potentials into the chiral coordinates
