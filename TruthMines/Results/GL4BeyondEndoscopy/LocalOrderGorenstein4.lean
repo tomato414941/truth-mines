@@ -59,8 +59,10 @@ theorem localGorensteinDegree4_pos (hP : P.Monic) : 0 < d := by
 independent multiplication rules. -/
 theorem localGorensteinBasis4_pow (hP : P.Monic) (i : Fin d) :
     monogenicLocalPowerBasis4 P v hP i = (localGorensteinRoot4 P v)^i.val := by
-  unfold monogenicLocalPowerBasis4
-  rw [Basis.map_apply,monogenicMappedBasis4_apply]
+  change monogenicIntegralPresentation4 P v
+    (monogenicMappedBasis4 (O).toSubring.subtype (monogenicLocalIntegralPoly4 P v)
+      (hP.map (algebraMap ℤ O)) i) = _
+  rw [monogenicMappedBasis4_apply]
   change monogenicIntegralPresentation4 P v
     ((AdjoinRoot.root ((monogenicLocalIntegralPoly4 P v).map (O).toSubring.subtype)) ^ i.val) = _
   rw [map_pow]
