@@ -12,11 +12,11 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
 open scoped Classical IsMulCommutative
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
-variable {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+variable {F L : IntermediateField ℚ ℂ} [hF : NumberField F] [hL : NumberField L]
 variable (e : F≤L) [letI := incAlg e; IsGalois F L]
   [letI := incAlg e; IsMulCommutative Gal(L/F)]
 variable {n : ℕ}
-variable (μ : Measure (normOneGL (n+1) F)) [μ.IsHaarMeasure]
+variable (μ : Measure (normOneGL (n+1) F)) [hμ : μ.IsHaarMeasure]
 variable (χ₁ χ₂ : Multiplicative ℝ→*Circle)
 variable (S₁ S₂ : ClosedSubmodule ℂ (cuspHilbert (K:=F) (n:=n+1) μ))
 variable (hS₁ : IsClosedInvariant (cuspHilbertAction (K:=F) (n:=n+1) μ (Nat.succ_pos n) χ₁) S₁)
@@ -41,9 +41,9 @@ theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
       HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂ ∧
       ∀ t,(ξ t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ) := by
   let H₁ := @cuspConstituent_centralCharacter_satake (↥F)
-    (inferInstance : Field F) (inferInstance : NumberField F) n μ inferInstance χ₁ S₁ hS₁ hc₁ hmin₁ hS₁₀
+    (inferInstance : Field F) hF n μ hμ χ₁ S₁ hS₁ hc₁ hmin₁ hS₁₀
   let H₂ := @cuspConstituent_centralCharacter_satake (↥F)
-    (inferInstance : Field F) (inferInstance : NumberField F) n μ inferInstance χ₂ S₂ hS₂ hc₂ hmin₂ hS₂₀
+    (inferInstance : Field F) hF n μ hμ χ₂ S₂ hS₂ hc₂ hmin₂ hS₂₀
   let ω₁ := Classical.choose H₁
   let ω₂ := Classical.choose H₂
   have hω₁all := Classical.choose_spec H₁

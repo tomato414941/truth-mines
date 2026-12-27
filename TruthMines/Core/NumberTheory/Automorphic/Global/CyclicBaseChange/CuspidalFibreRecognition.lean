@@ -13,11 +13,11 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
 open scoped Classical IsMulCommutative
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
-variable {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+variable {F L : IntermediateField ℚ ℂ} [hF : NumberField F] [hL : NumberField L]
 variable (e : F≤L) [letI := incAlg e; IsGalois F L]
   [letI := incAlg e; IsMulCommutative Gal(L/F)]
 variable {n : ℕ}
-variable (μ : Measure (normOneGL (n+1) F)) [μ.IsHaarMeasure]
+variable (μ : Measure (normOneGL (n+1) F)) [hμ : μ.IsHaarMeasure]
 variable (μC : Measure (GeneralLinearGroup (Fin (n+1)) ℂ)) [μC.IsHaarMeasure]
 variable (χ₁ χ₂ : Multiplicative ℝ→*Circle)
 variable (S₁ S₂ : ClosedSubmodule ℂ (cuspHilbert (K:=F) (n:=n+1) μ))
@@ -66,10 +66,10 @@ theorem cuspidalConstituents_exists_normKernel_twist
     (fun v a b => IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧
       IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
       ∀ w∈Artin.above e v,a.baseChange (inc e) w=b.baseChange (inc e) w) hmatch
-  obtain ⟨ω₁,ω₂,ξ,hω₁,hω₂,hξ⟩ := cuspidalConstituents_central_ratio_from_cofinite_parameters (F:=F) (L:=L) (n:=n)
+  obtain ⟨ω₁,ω₂,ξ,hω₁,hω₂,hξ⟩ := cuspidalConstituents_central_ratio_from_cofinite_parameters (F:=F) (L:=L) (n:=n) (hμ:=hμ)
     e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀ a b hgood
   obtain ⟨E₀,hE₀⟩ := exists_finset_of_cofinite (hgood.and (eventually_unramified_degree_sum e))
-  exact cuspidalConstituents_recognition_from_parameters (F:=F) (L:=L) (n:=n) (μC:=μC) e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀
+  exact cuspidalConstituents_recognition_from_parameters (F:=F) (L:=L) (n:=n) (μC:=μC) (hμ:=hμ) e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀
     a b E₀ (fun v hv=>(hE₀ v hv).1.1) (fun v hv=>(hE₀ v hv).1.2.1)
     (fun v hv=>(hE₀ v hv).2) (fun v hv=>(hE₀ v hv).1.2.2) ω₁ ω₂ hω₁ hω₂ ξ hξ
 

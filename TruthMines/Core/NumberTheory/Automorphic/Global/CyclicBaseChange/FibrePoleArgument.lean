@@ -13,11 +13,11 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
 open scoped Classical IsMulCommutative
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
-variable {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
+variable {F L : IntermediateField ℚ ℂ} [hF : NumberField F] [hL : NumberField L]
 variable (e : F≤L) [letI := incAlg e; IsGalois F L]
   [letI := incAlg e; IsMulCommutative Gal(L/F)]
 variable {n : ℕ}
-variable (μ : Measure (normOneGL (n+1) F)) [μ.IsHaarMeasure]
+variable (μ : Measure (normOneGL (n+1) F)) [hμ : μ.IsHaarMeasure]
 variable (μC : Measure (GeneralLinearGroup (Fin (n+1)) ℂ)) [μC.IsHaarMeasure]
 variable (χ₁ χ₂ : Multiplicative ℝ→*Circle)
 variable (S₁ S₂ : ClosedSubmodule ℂ (cuspHilbert μ))
