@@ -32,9 +32,9 @@ variable [NumberField (monogenicRationalAlgebra4 P)]
 variable (v : FinPlace ℚ)
 
 local notation "E" => monogenicRationalAlgebra4 P
-local notation "F" => (Place.fin v).Completion
-local notation "Pq" => P.map (algebraMap ℤ ℚ)
-local notation "Q" => (Pq).map (algebraMap ℚ F)
+local notation "F" => Place.Completion (Place.fin v)
+local notation "Pq" => Polynomial.map (algebraMap ℤ ℚ) P
+local notation "Q" => Polynomial.map (algebraMap ℚ F) Pq
 local notation "O" => integers F
 local notation "W" => Place.Above (algebraMap ℚ E) (Place.fin v)
 
@@ -71,7 +71,7 @@ theorem monogenicLocalIntegralPoly4_map :
 private theorem adjoinRoot_map_injective_of_eq4 {R S : Type*} [CommRing R] [CommRing S]
     (i : R →+* S) (hi : Function.Injective i) (p : R[X]) (q : S[X])
     (hp : p.Monic) (hq : q = p.map i) :
-    Function.Injective (AdjoinRoot.map i p q (hq ▸ dvd_refl _)) := by
+    Function.Injective (AdjoinRoot.map i p q (by rw [hq])) := by
   subst q
   exact monogenicBaseMap4_injective i hi p hp
 
@@ -118,13 +118,26 @@ theorem monogenicLocalProductIntegers4_isCompact :
     IsCompact (monogenicLocalProductIntegers4 P v : Set (monogenicLocalProduct4 P v)) := by
   have hw (w : W) : ¬w.val.IsInf := by
     obtain ⟨z,rfl⟩ := (FinPlace.aboveEquiv (algebraMap ℚ E) v).surjective w
-    simp [FinPlace.aboveEquiv]
-  change IsCompact (Set.pi Set.univ (fun w : W => (w.val.subring : Set w.val.Completion)))
+    change ¬ (Place.fin z.val).IsInf
+    simp
+  have he : (monogenicLocalProductIntegers4 P v : Set (monogenicLocalProduct4 P v)) =
+      Set.pi Set.univ (fun w : W => (w.val.subring : Set w.val.Completion)) := by
+    ext f
+    change (∀ w : W, f w ∈ w.val.subring) ↔ _
+    rw [Set.mem_pi]
+    simp
+  rw [he]
   exact isCompact_univ_pi fun w => w.val.isCompact_subring (hw w)
 
 theorem monogenicLocalProductIntegers4_isOpen :
     IsOpen (monogenicLocalProductIntegers4 P v : Set (monogenicLocalProduct4 P v)) := by
-  change IsOpen (Set.pi Set.univ (fun w : W => (w.val.subring : Set w.val.Completion)))
+  have he : (monogenicLocalProductIntegers4 P v : Set (monogenicLocalProduct4 P v)) =
+      Set.pi Set.univ (fun w : W => (w.val.subring : Set w.val.Completion)) := by
+    ext f
+    change (∀ w : W, f w ∈ w.val.subring) ↔ _
+    rw [Set.mem_pi]
+    simp
+  rw [he]
   exact isOpen_set_pi Set.finite_univ fun w _ => w.val.isOpen_subring
 
 private theorem monogenicRationalRoot4_integralAtPlace (hP : P.Monic) (w : Place E) :
