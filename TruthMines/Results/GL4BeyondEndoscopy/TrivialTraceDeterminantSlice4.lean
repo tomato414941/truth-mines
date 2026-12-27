@@ -219,6 +219,8 @@ private theorem quarticSliceIntegral4 (f : RealGL4 → ℂ) (hf : IsAdmissibleAr
   · let hc : c ≠ 0 := abs_ne_zero.mp (ne_of_gt (zero_lt_one.trans_le h.1))
     let r := Real.sqrt (Real.sqrt |c|)
     obtain ⟨hr,hr4⟩ := real_fourthRoot4 c hc
+    change 0 < r at hr
+    change r^4 = |c| at hr4
     have he : (fun b => quarticSliceIntegrand4 f c b) =
         fun b => (|c|⁻¹ ^ 4 : ℝ) • companionFrameIntegral4 f b c hc := by
       funext b
@@ -227,21 +229,24 @@ private theorem quarticSliceIntegral4 (f : RealGL4 → ℂ) (hf : IsAdmissibleAr
     by_cases hp : 0 < c
     · have hcp : r^4*1 = c := by rw [mul_one,hr4,abs_of_pos hp]
       have hI := companionIntegral_coeffDilation4 f hfm hf.center_inv r hr 1 one_ne_zero
-      have hI' : (∫ b, companionFrameIntegral4 f b c hc) = _ := by
+      have hI' : (∫ b, companionFrameIntegral4 f b c hc) =
+          (r^12 : ℝ) • ∫ b, companionFrameIntegral4 f b 1 one_ne_zero := by
         simpa only [hcp] using hI
       rw [hI',ite_eq_left hp,smul_smul,← hr4]
       congr 1
       field_simp [hr.ne'] <;> ring
     · have hcn : r^4*(-1) = c := by rw [hr4,abs_of_neg (lt_of_le_of_ne (le_of_not_gt hp) hc),mul_neg_one,neg_neg]
       have hI := companionIntegral_coeffDilation4 f hfm hf.center_inv r hr (-1) (neg_ne_zero.mpr one_ne_zero)
-      have hI' : (∫ b, companionFrameIntegral4 f b c hc) = _ := by
+      have hI' : (∫ b, companionFrameIntegral4 f b c hc) =
+          (r^12 : ℝ) • ∫ b, companionFrameIntegral4 f b (-1) (neg_ne_zero.mpr one_ne_zero) := by
         simpa only [hcn] using hI
       rw [hI',ite_eq_right hp,smul_smul,← hr4]
       congr 1
       field_simp [hr.ne'] <;> ring
   · have he : (fun b => quarticSliceIntegrand4 f c b) = 0 := by
       funext b; rw [quarticSliceIntegrand4,dite_eq_right h]; rfl
-    rw [he,integral_zero,realShellDensity4,ite_eq_right h,ENNReal.toReal_zero,zero_smul]
+    rw [he,realShellDensity4,ite_eq_right h,ENNReal.toReal_zero,zero_smul]
+    exact integral_zero _ _
 
 /-- The radial mass on each sign is one. -/
 private theorem oneSidedUnitShellMass4 (sgn : Bool) :
@@ -353,8 +358,7 @@ theorem archTrivialTrace4_eq_discMoment_zero (f : RealGL4 → ℂ) (hf : IsAdmis
     rw [ite_eq_left hx,Complex.cpow_zero,mul_one,
       archNormalizedOrbital4_eq_frameIntegral f (admissibleArchTest4_continuous f hf).measurable x ε hε hx]
   unfold archDiscMomentTotal4
-  rw [Finset.sum_insert (by simp),Finset.sum_singleton,hMoment 1 one_ne_zero,
+  rw [Finset.sum_insert (by norm_num),Finset.sum_singleton,hMoment 1 one_ne_zero,
     hMoment (-1) (neg_ne_zero.mpr one_ne_zero)]
-  rfl
 
 end TruthMines.Results.GL4BeyondEndoscopy
