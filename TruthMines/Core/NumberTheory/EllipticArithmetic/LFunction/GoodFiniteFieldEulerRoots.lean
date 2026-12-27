@@ -41,7 +41,7 @@ theorem goodFiniteFieldEuler_baseChange_eq_powerRoots
     exact congrArg (fun z:R => z^n) (by exact_mod_cast hp.symm)
   unfold goodFiniteFieldEuler
   simp only [Polynomial.map_add,Polynomial.map_sub,Polynomial.map_mul,Polynomial.map_pow,
-    Polynomial.map_one,Polynomial.map_X,Polynomial.map_C,Int.castRingHom_apply,
+    Polynomial.map_one,Polynomial.map_X,Polynomial.map_C,Int.coe_castRingHom,
     Int.cast_add,Int.cast_sub,Int.cast_natCast,Int.cast_one]
   rw [htr,hprod,map_add,map_mul]
   ring

@@ -1,6 +1,7 @@
 module
 
 import all TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.HasseBound
+import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.FiniteFieldPoints
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.AddSubMap
 public import Mathlib.RingTheory.Polynomial.Dickson
 public import TruthMines.Core.Algebra.Polynomial.ConjugateQuadraticRoots
@@ -23,9 +24,14 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 open Polynomial WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.FieldTheory.RationalFunction
-open scoped Classical
+open scoped Classical TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 variable {k : Type*} [Field k] {W : WeierstrassCurve k} [W.IsElliptic]
+
+local instance baseChangeElliptic (L : Type*) [Field L] [Algebra k L] :
+    (W.baseChange L).IsElliptic := by
+  change (W.map (algebraMap k L)).IsElliptic
+  infer_instance
 
 private abbrev FPoint (W : WeierstrassCurve k) :=
   (W.toAffine.baseChange (WeierstrassFuncField W)).Point
@@ -136,7 +142,8 @@ private def pairSubstitute (x y : WeierstrassFuncField W)
     (hy : (W.toAffine.baseChange (WeierstrassFuncField W)).Equation x y) :
     WeierstrassFuncField W →ₐ[k] WeierstrassFuncField W := by
   let φ := rationalSubstitution x.u hnc
-  let ρ := WeierstrassFuncField.ofRatFunc.comp φ.toRingHom
+  let ρ : RatFunc k →+* WeierstrassFuncField W :=
+    (WeierstrassFuncField.ofRatFunc (W₀:=W)).comp φ.toRingHom
   have hx : x = WeierstrassFuncField.ofRatFunc x.u := by
     apply WeierstrassFuncField.ext <;> simp [WeierstrassFuncField.ofRatFunc,hxv]
   have hX : ρ RatFunc.X = x := by
@@ -155,7 +162,7 @@ private def pairSubstitute (x y : WeierstrassFuncField W)
     simp only [weierstrassRatB,weierstrassPolyB,map_add,map_mul,map_pow,RatFunc.algebraMap_C,
       RatFunc.algebraMap_X,hX,hC]
   have hyq : y^2 + ρ (weierstrassRatA W)*y = ρ (weierstrassRatB W) := by
-    have h := (WeierstrassCurve.Affine.equation_iff.mp hy)
+    have h := ((W.toAffine.baseChange (WeierstrassFuncField W)).equation_iff x y).mp hy
     rw [hA,hB]
     change y^2 + algebraMap k _ W.a₁*x*y+algebraMap k _ W.a₃*y =
       x^3+algebraMap k _ W.a₂*x^2+algebraMap k _ W.a₄*x+algebraMap k _ W.a₆ at h
@@ -180,37 +187,51 @@ private theorem pairSubstitute_zero_v (x y : WeierstrassFuncField W)
     (pairSubstitute x y hxv hnc hy z).u = rationalSubstitution x.u hnc z.u := by
   simp [pairSubstitute,hz,WeierstrassFuncField.ofRatFunc]
 
+private theorem functionPointEquation {x y : WeierstrassFuncField W}
+    (h : (W.toAffine.baseChange (WeierstrassFuncField W)).Nonsingular x y) :
+    (W.toAffine.baseChange (WeierstrassFuncField W)).Equation x y := h.1
+
+private theorem point_some_eq_of_coords {F : Type*} [Field F]
+    {C : WeierstrassCurve.Affine F} {x y x' y' : F}
+    {h : C.Nonsingular x y} {h' : C.Nonsingular x' y'}
+    (hx : x=x') (hy : y=y') : Point.some x y h=Point.some x' y' h' := by
+  subst x'
+  subst y'
+  rfl
+
 private theorem pairSubstitute_map_generic (x y : WeierstrassFuncField W)
     (hxv : x.v=0) (hnc : ¬ ∃ c, x.u = RatFunc.C c)
     (h : (W.toAffine.baseChange (WeierstrassFuncField W)).Nonsingular x y) :
-    Point.map (W' := W.toAffine) (pairSubstitute x y hxv hnc h.1) (genericPoint W) =
+    Point.map (W' := W.toAffine) (pairSubstitute x y hxv hnc (functionPointEquation h)) (genericPoint W) =
       Point.some x y h := by
-  rw [genericPoint, Point.map_some]
-  congr 1
-  · change (pairSubstitute x y hxv hnc h.1) ⟨RatFunc.X,0⟩ = x
-    apply WeierstrassFuncField.ext <;> simp [pairSubstitute,WeierstrassFuncField.ofRatFunc,hxv]
-  · change (pairSubstitute x y hxv hnc h.1) ⟨0,1⟩ = y
-    simp [pairSubstitute]
+  let f := pairSubstitute x y hxv hnc (functionPointEquation h)
+  have hx : f ⟨RatFunc.X,0⟩=x := by
+    apply WeierstrassFuncField.ext <;> simp [f,pairSubstitute,WeierstrassFuncField.ofRatFunc,hxv]
+  have hy : f ⟨0,1⟩=y := by simp [f,pairSubstitute]
+  change (Point.some (f ⟨RatFunc.X,0⟩) (f ⟨0,1⟩) _ : FPoint W) = Point.some x y h
+  exact point_some_eq_of_coords hx hy
 
 private theorem pairSubstitute_height (x y : WeierstrassFuncField W)
     (hxv : x.v=0) (hnc : ¬ ∃ c, x.u = RatFunc.C c)
     (h : (W.toAffine.baseChange (WeierstrassFuncField W)).Nonsingular x y)
     (P : FPoint W) (hP : IsAntiInvPoint P) :
-    projHeight (Point.map (W' := W.toAffine) (pairSubstitute x y hxv hnc h.1) P) =
+    projHeight (Point.map (W' := W.toAffine) (pairSubstitute x y hxv hnc (functionPointEquation h)) P) =
       projHeight P * projHeight (Point.some x y h) := by
   rcases P with _ | ⟨u,v,huv⟩
-  · simp
+  · change projHeight (0 : FPoint W) = projHeight (0 : FPoint W) * _
+    simp
   · rw [Point.map_some]
-    change max ((pairSubstitute x y hxv hnc h.1) u).u.num.natDegree
-      ((pairSubstitute x y hxv hnc h.1) u).u.denom.natDegree = _
-    rw [pairSubstitute_zero_v x y hxv hnc h.1 u (x_v_eq_zero_of_isAntiInvPoint hP)]
+    change max ((pairSubstitute x y hxv hnc (functionPointEquation h)) u).u.num.natDegree
+      ((pairSubstitute x y hxv hnc (functionPointEquation h)) u).u.denom.natDegree = _
+    rw [pairSubstitute_zero_v x y hxv hnc (functionPointEquation h) u (x_v_eq_zero_of_isAntiInvPoint hP)]
     exact rationalSubstitution_degree x.u u.u hnc
 
 private theorem genericFrobenius_height [Finite k] (P : FPoint W) (hP : IsAntiInvPoint P) :
     projHeight (genericFrobenius W P) = Nat.card k * projHeight P := by
   letI := Fintype.ofFinite k
   rcases P with _ | ⟨x,y,h⟩
-  · simp [genericFrobenius]
+  · change projHeight (0 : FPoint W)=Nat.card k*projHeight (0 : FPoint W)
+    simp
   · have hxv := x_v_eq_zero_of_isAntiInvPoint hP
     have hx : x = WeierstrassFuncField.ofRatFunc x.u := by
       apply WeierstrassFuncField.ext <;> simp [WeierstrassFuncField.ofRatFunc,hxv]
@@ -270,11 +291,11 @@ private theorem pairSubstitute_commutes_frobenius [Finite k]
   let Φ := FiniteField.frobeniusAlgHom k (WeierstrassFuncField W)
   change Point.map (W' := W.toAffine) f (Point.map (W' := W.toAffine) Φ P) =
     Point.map (W' := W.toAffine) Φ (Point.map (W' := W.toAffine) f P)
-  rw [Point.map_map,Point.map_map]
-  congr 1
-  ext z : 1
-  change f (z^Fintype.card k) = (f z)^Fintype.card k
-  exact map_pow f z _
+  have hcomm : f.comp Φ=Φ.comp f := by
+    ext z : 1
+    change f (z^Fintype.card k) = (f z)^Fintype.card k
+    exact map_pow f z _
+  rw [Point.map_map,Point.map_map,hcomm]
 
 private theorem height_Lang_square [Finite k] :
     let P := genericPoint W
@@ -296,13 +317,13 @@ private theorem height_Lang_square [Finite k] :
     exact Nat.card_pos
   change projHeight (Φ (Φ P)-(2:ℤ) • Φ P+P)=(projHeight S)^2
   cases hSval : S with
-  | zero => rw [hSval,projHeight_zero] at hpos; omega
+  | zero => rw [hSval] at hpos; change 0<0 at hpos; omega
   | some x y h =>
     have hAnti : IsAntiInvPoint (Point.some x y h) := by simpa [hSval] using hS
     have hHeight : 0<projHeight (Point.some x y h) := by simpa [hSval] using hpos
     let hxv := x_v_eq_zero_of_isAntiInvPoint hAnti
     let hnc := positiveHeight_nonconstant hHeight
-    let f := pairSubstitute x y hxv hnc h.1
+    let f := pairSubstitute x y hxv hnc (functionPointEquation h)
     let A := Point.map (W' := W.toAffine) f
     have hA : A P = S :=
       (pairSubstitute_map_generic x y hxv hnc h).trans hSval.symm
@@ -337,7 +358,9 @@ private theorem frobenius_characteristic_height [Finite k] :
   obtain ⟨hP,hF,hPdeg,hFdeg,hLang⟩ := genericFrobHeightData W
   have hG : IsAntiInvPoint G := isAntiInvPoint_genericFrobenius hF
   have hPz : (projHeight P:ℤ)=1 := by exact_mod_cast hPdeg
-  have hFz : (projHeight F:ℤ)=q := by exact_mod_cast hFdeg
+  have hFz : (projHeight F:ℤ)=q := by
+    change (projHeight (genericFrobenius W (genericPoint W)):ℤ)=(Nat.card k:ℤ)
+    rw [hFdeg]
   have hGz : (projHeight G:ℤ)=q^2 := by
     change (projHeight (Φ F):ℤ)=q^2
     rw [genericFrobenius_height F hF,hFdeg]
@@ -375,6 +398,8 @@ private theorem frobenius_characteristic_height [Finite k] :
     have hB := isAntiInvPoint_zsmul hF b
     have hC := isAntiInvPoint_zsmul hP c
     have hh₁ := projHeight_quadratic hG hF a b
+    change (projHeight (a • G+b • F):ℤ)=
+      a^2*projHeight G+a*b*heightPolar G F+b^2*projHeight F at hh₁
     have hh₂ := projHeight_quadratic (isAntiInvPoint_add hA hB) hP 1 c
     simp only [one_zsmul,one_pow,one_mul] at hh₂
     change (projHeight (a • G+b • F+c • P):ℤ) =
@@ -396,9 +421,10 @@ private theorem frobenius_characteristic_height [Finite k] :
   have hh := hformula 1 (-t) q
   rw [hGP] at hh
   have hz : (projHeight (G-t • F+q • P):ℤ)=0 := by
-    rw [show G-t • F+q • P=(1:ℤ) • G+(-t) • F+q • P by abel,hh]
+    rw [show G-t • F+q • P=(1:ℤ) • G+(-t) • F+q • P by simp [sub_eq_add_neg,neg_zsmul],hh]
     ring
-  exact_mod_cast hz
+  change projHeight (G-t • F+q • P)=0
+  exact Nat.cast_eq_zero.mp hz
 
 
 /-! Coefficient extension preserves all normalized coordinate degrees. -/
@@ -412,7 +438,7 @@ private theorem coefficientRatMap_apply (L : Type*) [Field L] [Algebra k L]
     coefficientRatMap L x =
       algebraMap _ _ (x.num.map (algebraMap k L)) /
         algebraMap _ _ (x.denom.map (algebraMap k L)) := by
-  exact RatFunc.map_apply _ _ _
+  exact RatFunc.map_apply (Polynomial.mapRingHom (algebraMap k L)) (mapNonzero (algebraMap k L)) x
 
 private theorem coefficientRatMap_X (L : Type*) [Field L] [Algebra k L] :
     coefficientRatMap L (RatFunc.X : RatFunc k)=RatFunc.X := by
@@ -461,8 +487,12 @@ private def coefficientPointMap (L : Type*) [Field L] [Algebra k L] :
     { coefficientFuncMap (W:=W) L with
       commutes' := by
         intro c
-        apply WeierstrassFuncField.ext <;> simp [coefficientFuncMap,WeierstrassFuncField.algebraMap_F_apply]
-        exact coefficientMap_const (algebraMap k L) c }
+        apply WeierstrassFuncField.ext
+        · change coefficientMap (algebraMap k L) (algebraMap k (RatFunc k) c) =
+            algebraMap L (RatFunc L) (algebraMap k L c)
+          exact coefficientMap_const (algebraMap k L) c
+        · change coefficientMap (algebraMap k L) 0 = 0
+          exact map_zero _ }
   exact Point.map (W' := W.toAffine) φ
 
 private theorem coefficientPointMap_height (L : Type*) [Field L] [Algebra k L]
@@ -476,9 +506,10 @@ private theorem coefficientPointMap_height (L : Type*) [Field L] [Algebra k L]
 
 private theorem coefficientPointMap_generic (L : Type*) [Field L] [Algebra k L] :
     coefficientPointMap L (genericPoint W) = genericPoint (W.baseChange L) := by
-  change Point.some ⟨coefficientRatMap L RatFunc.X,coefficientRatMap L 0⟩
-    ⟨coefficientRatMap L 0,coefficientRatMap L 1⟩ _ =
-    Point.some ⟨RatFunc.X,0⟩ ⟨0,1⟩ _
+  let T := WeierstrassFuncField (W.baseChange L)
+  change (Point.some (⟨coefficientRatMap L RatFunc.X,coefficientRatMap L 0⟩ : T)
+    (⟨coefficientRatMap L 0,coefficientRatMap L 1⟩ : T) _ : FPoint (W.baseChange L)) =
+    Point.some (⟨RatFunc.X,0⟩ : T) (⟨0,1⟩ : T) _
   simp only [map_zero,map_one,coefficientRatMap_X]
 
 private def iterFrobenius [Finite k] (n : ℕ) : FPoint W →+ FPoint W :=
@@ -499,10 +530,17 @@ private theorem iterFrobenius_some [Finite k] (n : ℕ)
   | succ n ih =>
     obtain ⟨hn,ha⟩ := ih
     rw [iterFrobenius_succ,ha]
-    change ∃ h',Point.some ((x^Fintype.card k^n)^Fintype.card k)
+    let f := FiniteField.frobeniusAlgHom k (WeierstrassFuncField W)
+    have hnew : (W.toAffine.baseChange (WeierstrassFuncField W)).Nonsingular
+        ((x^Fintype.card k^n)^Fintype.card k) ((y^Fintype.card k^n)^Fintype.card k) :=
+      (W.toAffine.baseChange_nonsingular f.injective ..).mpr hn
+    have hnew' : (W.toAffine.baseChange (WeierstrassFuncField W)).Nonsingular
+        (x^Fintype.card k^(n+1)) (y^Fintype.card k^(n+1)) := by
+      simpa only [← pow_mul,← pow_succ] using hnew
+    refine ⟨hnew',?_⟩
+    change Point.some ((x^Fintype.card k^n)^Fintype.card k)
       ((y^Fintype.card k^n)^Fintype.card k) _ = _
     simp only [← pow_mul,← pow_succ]
-    exact ⟨_,rfl⟩
 
 private theorem coefficientPointMap_iterFrobenius_generic
     [Finite k] (L : Type*) [Field L] [Finite L] [Algebra k L]
@@ -513,7 +551,8 @@ private theorem coefficientPointMap_iterFrobenius_generic
   let x : WeierstrassFuncField W := ⟨RatFunc.X,0⟩
   let y : WeierstrassFuncField W := ⟨0,1⟩
   obtain ⟨h,hh⟩ := iterFrobenius_some n x y
-    ((W.toAffine.baseChange (WeierstrassFuncField W)).equation_iff_nonsingular.mp (genericEquation W))
+    (((W.map (algebraMap k (WeierstrassFuncField W))).toAffine.equation_iff_nonsingular).mp
+      (genericEquation W))
   change iterFrobenius n (genericPoint W) = _ at hh
   rw [hh]
   let T := WeierstrassFuncField (W.baseChange L)
@@ -525,8 +564,15 @@ private theorem coefficientPointMap_iterFrobenius_generic
   have hfy : f y = (⟨0,1⟩ : T) := by
     ext <;> simp [f,y,coefficientFuncMap]
   have hn := (Nat.card_eq_fintype_card (α:=L)).symm.trans hcard
-  rw [map_pow,map_pow,hfx,hfy,← hn]
-  rfl
+  have hx : f (x^(Nat.card k)^n)=(⟨RatFunc.X,0⟩ : T)^Fintype.card L := by
+    rw [map_pow,hfx,hn]
+  have hy : f (y^(Nat.card k)^n)=(⟨0,1⟩ : T)^Fintype.card L := by
+    rw [map_pow,hfy,hn]
+  change (Point.some (f (x^(Nat.card k)^n)) (f (y^(Nat.card k)^n)) _ :
+    FPoint (W.baseChange L)) =
+      Point.some ((⟨RatFunc.X,0⟩ : T)^Fintype.card L)
+        ((⟨0,1⟩ : T)^Fintype.card L) _
+  exact point_some_eq_of_coords hx hy
 
 
 /-! Trace recurrence and actual point counts over all finite extensions. -/
@@ -584,7 +630,9 @@ private theorem heightPolar_iterFrobenius_generic [Finite k] (n : ℕ) :
   let t : ℤ := q+1-Nat.card W.toAffine.Point
   obtain ⟨hP,hF,hPdeg,hFdeg,hLang⟩ := genericFrobHeightData W
   have hPz : (projHeight P:ℤ)=1 := by exact_mod_cast hPdeg
-  have hFz : (projHeight (Φ P):ℤ)=q := by exact_mod_cast hFdeg
+  have hFz : (projHeight (Φ P):ℤ)=q := by
+    change (projHeight (genericFrobenius W (genericPoint W)):ℤ)=(Nat.card k:ℤ)
+    rw [hFdeg]
   have hFP : heightPolar (Φ P) P=t := by
     rw [heightPolar_comm]
     have hh := projHeight_parallelogram hP hF
@@ -606,9 +654,8 @@ private theorem heightPolar_iterFrobenius_generic [Finite k] (n : ℕ) :
       (by rw [iterFrobenius_height j D hD,hzero,mul_zero])
     have hiter : iterFrobenius j D=iterFrobenius (j+2) P -
         t • iterFrobenius (j+1) P + q • iterFrobenius j P := by
-      dsimp [D]
-      rw [map_add,map_sub,map_zsmul,map_zsmul,iterFrobenius_comm j,iterFrobenius_comm j,
-        iterFrobenius_comm j,iterFrobenius_succ,iterFrobenius_succ,iterFrobenius_succ]
+      dsimp [D,Φ]
+      simp only [map_add,map_sub,map_zsmul,iterFrobenius_comm,iterFrobenius_succ]
     rw [hiter,sub_eq_add_neg,heightPolar_add_left
       (isAntiInvPoint_add (iterFrobenius_anti (j+2) hP)
         (isAntiInvPoint_neg (isAntiInvPoint_zsmul (iterFrobenius_anti (j+1) hP) t)))
@@ -623,14 +670,17 @@ private theorem heightPolar_iterFrobenius_generic [Finite k] (n : ℕ) :
   have hbase : a 0=2 := by
     change heightPolar P P=2
     unfold heightPolar
-    rw [← two_zsmul ℤ P,projHeight_zsmul_int hP,hPz]
+    rw [← two_zsmul P,projHeight_zsmul_int hP,hPz]
     norm_num
   change a n = frobeniusTracePower q t n
   induction n using Nat.strong_induction_on with
   | h n ih =>
     rcases n with _ | _ | n
     · simpa using hbase
-    · simpa using hFP
+    · calc a 1 = t := by
+            change heightPolar (Φ P) P=t
+            exact hFP
+          _ = frobeniusTracePower q t 1 := (frobeniusTracePower_one q t).symm
     · rw [hrec,frobeniusTracePower_add_two,ih (n+1) (by omega),ih n (by omega)]
 
 /-- Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed.,
@@ -706,6 +756,7 @@ theorem finiteField_pointCount_eq_rootSum
     (Nat.card (W.baseChange L).toAffine.Point : R) =
       (Nat.card L : R)+1-α^(Module.finrank k L)-β^(Module.finrank k L) := by
   have h := congrArg (Int.castRingHom R) (finiteField_pointCount_eq_frobeniusTracePower W L)
+  simp only [Int.coe_castRingHom] at h
   push_cast at h
   rw [frobeniusTracePower_eq_pow_add _ _ α β hs hp] at h
   linear_combination h
@@ -726,7 +777,8 @@ theorem finiteField_frobenius_roots [Finite k] (W : WeierstrassCurve k) [W.IsEll
           (Nat.card L : ℂ)+1-α^(Module.finrank k L)-β^(Module.finrank k L) := by
   let q : ℤ := Nat.card k
   let t : ℤ := q+1-Nat.card W.toAffine.Point
-  have hh : (t : ℝ)^2≤4*(q : ℝ) := by exact_mod_cast hasse_bound_finiteField W
+  have hInt : t^2≤4*q := hasse_bound_finiteField W
+  have hh : (t : ℝ)^2≤4*(q : ℝ) := by exact_mod_cast hInt
   obtain ⟨α,β,hs,hp,hc,ha,hb⟩ :=
     TruthMines.Core.Algebra.Polynomial.exists_conjugate_quadratic_roots
       (t : ℝ) (q : ℝ) hh
