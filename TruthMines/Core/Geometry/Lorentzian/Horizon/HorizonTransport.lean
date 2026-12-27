@@ -49,10 +49,13 @@ theorem covariant_action_eq_along (D : Conn) (f : H → M) (hf : ContMDiff Iₕ 
   have hdz := AtlasConnection.coordinateVelocity_mdifferentiable c hc hp Z hZ
   have chY := mvfderiv_comp_apply q hdy (hf.contMDiffAt.mdifferentiableAt (by simp)) v
   have chZ := mvfderiv_comp_apply q hdz (hf.contMDiffAt.mdifferentiableAt (by simp)) v
-  rw [e.mfderiv_eq] at chY
+  have ev : mvfderiv Iₕ (AtlasConnection.coordinateVelocity c Y ∘ f) q v =
+      mvfderiv Iₕ (AtlasConnection.coordinateVelocity c Z ∘ f) q v :=
+    DFunLike.congr_fun (e.mfderiv_eq (I := Iₕ) (I' := Iₘ)) v
+  have erate := chY.symm.trans (ev.trans chZ)
   apply (AtlasChart.deriv_invertible c hc hp).injective
   rw [AtlasChart.projected_covariant_action_vec b c hc D hp Y hY,
-    AtlasChart.projected_covariant_action_vec b c hc D hp Z hZ,← chY, chZ]
+    AtlasChart.projected_covariant_action_vec b c hc D hp Z hZ,erate]
   rw [show AtlasConnection.coordinateVelocity c Y (f q) = AtlasConnection.coordinateVelocity c Z (f q) from e.eq_of_nhds]
 
 /-- In a genuine immersion chart any tangent vector admits an actual local
@@ -63,7 +66,7 @@ theorem exists_tangent_ambient_extension (f : H → M)
     ∃ Y : Fld, Y (f q) = mfderiv Iₕ Iₘ f q v ∧
       (∃ U : Set M, IsOpen U ∧ f q ∈ U ∧ CMDiff[U] ∞ (T% Y)) ∧
       (∀ᶠ s in 𝓝 q, Y (f s) ∈ LinearMap.range (mfderiv Iₕ Iₘ f s).toLinearMap) := by
-  let e := hf.isImmersion q
+  let e := hf.isImmersion.isImmersionAt q
   let c := e.domChart
   let d := e.codChart
   let L : X →L[ℝ] E := e.equiv.toContinuousLinearMap.comp (ContinuousLinearMap.inl ℝ X e.complement)
@@ -91,9 +94,10 @@ theorem exists_tangent_ambient_extension (f : H → M)
       (hf.contMDiff.contMDiffAt.mdifferentiableAt (by simp)) t
     have h₂ := mvfderiv_comp_apply s ((contMDiffAt_iff_contDiffAt.mpr L.contDiff.contDiffAt).mdifferentiableAt (by simp))
       ((contMDiffAt_of_mem_maximalAtlas hc hs).mdifferentiableAt (by simp)) t
-    rw [ev.mfderiv_eq] at h₁
-    rw [mfderiv_eq_fderiv,ContinuousLinearMap.fderiv] at h₂
-    exact h₁.symm.trans h₂
+    have he : mvfderiv Iₕ (d ∘ f) s t = mvfderiv Iₕ (L ∘ c) s t :=
+      DFunLike.congr_fun (ev.mfderiv_eq (I := Iₕ) (I' := Iₘ)) t
+    rw [mvfderiv_eq_fderiv,ContinuousLinearMap.fderiv] at h₂
+    exact h₁.symm.trans (he.trans h₂)
   refine ⟨Y, ?_, ⟨d.source,d.open_source,hfq, fun p hp =>
     (AtlasChart.field_smooth d hd (L a) hp).contMDiffWithinAt⟩, ?_⟩
   · apply (AtlasChart.deriv_invertible d hd hfq).injective
@@ -109,60 +113,52 @@ variable {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H)
 variable (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
   (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
 variable (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
-local notation "g" => G.toPseudoRiemannianMetric
-local notation "hmap" => KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G)
-local notation "hgen" => KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G)
-local notation "hembed" => KillingHorizon.embedded (X := X) (E := E) (M := M) (H := H) (G := G)
-local notation "hsgen" => KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G)
-local notation "hkill" => KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G)
-local notation "hgne" => KillingHorizon.generator_ne_zero (X := X) (E := E) (M := M) (H := H) (G := G)
-local notation "hnull" => KillingHorizon.generator_null (X := X) (E := E) (M := M) (H := H) (G := G)
 
 /-- The genuine covariant derivative of tangent ambient field germs along
 the horizon remains tangent. This is obtained from recurrence of the
 normal generator and actual metric compatibility. -/
-theorem tangent_covariant (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (q : H) (Y : Fld) (hY : MDiffAt (T% Y) ((hmap A) q))
-    (hT : ∀ᶠ s in 𝓝 q, Y ((hmap A) s) ∈ A.tangent s)
+theorem tangent_covariant {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (q : H) (Y : Fld) (hY : MDiffAt (T% Y) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))
+    (hT : ∀ᶠ s in 𝓝 q, Y ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s) ∈ A.tangent s)
     (v : TangentSpace Iₕ q) :
-    D Y ((hmap A) q) (mfderiv Iₕ Iₘ (hmap A) q v) ∈ A.tangent q := by
-  let t := mfderiv Iₕ Iₘ (hmap A) q v
+    D Y ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q v) ∈ A.tangent q := by
+  let t := mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q v
   have ht' : t ∈ A.tangent q := ⟨v,rfl⟩
-  have hK := ((hsgen A) ((hmap A) q)).mdifferentiableAt (by simp)
-  have he : (g.pairField (hgen A) Y ∘ (hmap A)) =ᶠ[𝓝 q] (fun _ => 0) := by
+  have hK := ((KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)).mdifferentiableAt (by simp)
+  have he : (G.toPseudoRiemannianMetric.pairField (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) Y ∘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A)) =ᶠ[𝓝 q] (fun _ => 0) := by
     filter_upwards [hT] with s hs
     exact (A.tangent_iff_normal s _).1 hs
-  have ch := mvfderiv_comp_apply q (g.pairField_mdifferentiableAt (hgen A) Y ((hmap A) q) hK hY)
-    ((hembed A).contMDiff.contMDiffAt.mdifferentiableAt (by simp)) v
+  have ch := mvfderiv_comp_apply q (G.toPseudoRiemannianMetric.pairField_mdifferentiableAt (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) Y ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) hK hY)
+    ((KillingHorizon.embedded (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiff.contMDiffAt.mdifferentiableAt (by simp)) v
   rw [he.mfderiv_eq,mvfderiv_const,zero_apply] at ch
-  have hm := hc ((hmap A) q) (hgen A) Y hK hY t
-  change mvfderiv Iₘ (g.pairField (hgen A) Y) ((hmap A) q) t =
-    g.form ((hmap A) q) (D (hgen A) ((hmap A) q) t) (Y ((hmap A) q)) +
-    g.form ((hmap A) q) (D Y ((hmap A) q) t) ((hgen A) ((hmap A) q)) at hm
+  have hm := hc ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) Y hK hY t
+  change mvfderiv Iₘ (G.toPseudoRiemannianMetric.pairField (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) Y) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) t =
+    G.toPseudoRiemannianMetric.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) t) (Y ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) +
+    G.toPseudoRiemannianMetric.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (D Y ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) t) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) at hm
   obtain ⟨a,ha,_⟩ := A.covariant_generator_tangent D hc ht q t ht'
   have hy := (A.tangent_iff_normal q _).1 hT.self_of_nhds
-  rw [ha,map_smul,smul_apply,smul_eq_mul,hy,mul_zero,zero_add,g.symmetric] at hm
+  rw [ha,map_smul,smul_apply,smul_eq_mul,hy,mul_zero,zero_add,G.toPseudoRiemannianMetric.symmetric] at hm
   exact (A.tangent_iff_normal q _).2 (ch.symm.trans hm)
 
 /-- A smooth ambient field which belongs along the horizon to the
 nonvanishing generator line has a smooth ambient local scalar coefficient.
 Only the equality along the horizon is asserted: no extension of the
 recurrence identity to a whole neighborhood is used. -/
-private theorem exists_smooth_line_coefficient (A : KillingHorizon (X := X) G H) (q : H) (W : Fld)
-    (hW : ContMDiffAt Iₘ (Iₘ).tangent ∞ (T% W) ((hmap A) q))
-    (hline : ∀ᶠ s in 𝓝 q, ∃ a : ℝ, W ((hmap A) s) = a • (hgen A) ((hmap A) s)) :
-    ∃ φ : M → ℝ, ContMDiffAt Iₘ 𝓘(ℝ,ℝ) ∞ φ ((hmap A) q) ∧
-      (∀ᶠ s in 𝓝 q, W ((hmap A) s) = φ ((hmap A) s) • (hgen A) ((hmap A) s)) := by
-  let p := (hmap A) q
+private theorem exists_smooth_line_coefficient {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (q : H) (W : Fld)
+    (hW : ContMDiffAt Iₘ (Iₘ).tangent ∞ (T% W) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))
+    (hline : ∀ᶠ s in 𝓝 q, ∃ a : ℝ, W ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s) = a • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s)) :
+    ∃ φ : M → ℝ, ContMDiffAt Iₘ 𝓘(ℝ,ℝ) ∞ φ ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ∧
+      (∀ᶠ s in 𝓝 q, W ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s) = φ ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s) • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s)) := by
+  let p := (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q
   let c := chartAt E p
   have hc' : c ∈ IsManifold.maximalAtlas Iₘ ∞ M := chart_mem_maximalAtlas p
   have hp : p ∈ c.source := mem_chart_source E p
-  let C := AtlasConnection.coordinateVelocity c (hgen A)
+  let C := AtlasConnection.coordinateVelocity c (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)
   let B := AtlasConnection.coordinateVelocity c W
-  have hC : ContMDiffAt Iₘ Iₘ ∞ C p := AtlasConnection.coordinateVelocity_smooth c hc' hp (hgen A) ((hsgen A) p)
+  have hC : ContMDiffAt Iₘ Iₘ ∞ C p := AtlasConnection.coordinateVelocity_smooth c hc' hp (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p)
   have hB : ContMDiffAt Iₘ Iₘ ∞ B p := AtlasConnection.coordinateVelocity_smooth c hc' hp W hW
   have hnon : C p ≠ 0 := by
     intro h
-    apply (hgne A) q
+    apply (KillingHorizon.generator_ne_zero (X := X) (E := E) (M := M) (H := H) (G := G) A) q
     apply (AtlasChart.deriv_invertible c hc' hp).injective
     simpa only [map_zero] using h
   let b := Module.finBasis ℝ E
@@ -180,58 +176,58 @@ private theorem exists_smooth_line_coefficient (A : KillingHorizon (X := X) G H)
     (contMDiffAt_iff_contDiffAt.mpr l.contDiff.contDiffAt).comp p hB
   have hden : ContMDiffAt Iₘ 𝓘(ℝ,ℝ) ∞ (l ∘ C) p :=
     (contMDiffAt_iff_contDiffAt.mpr l.contDiff.contDiffAt).comp p hC
-  have hn : ∀ᶠ s in 𝓝 q, l (C ((hmap A) s)) ≠ 0 :=
-    (hembed A).contMDiff.continuous.continuousAt.eventually (hden.continuousAt.eventually_ne hgood)
-  refine ⟨φ,hnum.div hden hgood,?_⟩
+  have hn : ∀ᶠ s in 𝓝 q, l (C ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s)) ≠ 0 :=
+    (KillingHorizon.embedded (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiff.continuous.continuousAt.eventually (hden.continuousAt.eventually_ne hgood)
+  refine ⟨φ,hnum.div₀ hden hgood,?_⟩
   filter_upwards [hline,hn] with s h hne
   obtain ⟨a,ha⟩ := h
-  have e := congrArg (fun w => l (mfderiv Iₘ Iₘ (c : M → E) ((hmap A) s) w)) ha
+  have e := congrArg (fun w => l (mfderiv Iₘ Iₘ (c : M → E) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s) w)) ha
   simp only [map_smul,smul_eq_mul] at e
-  have e' : φ ((hmap A) s) = a := (div_eq_iff hne).2 e
+  have e' : φ ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s) = a := (div_eq_iff hne).2 e
   rwa [e']
 
 /-- Smoothness of the actual surface gravity follows from the local quotient
 of two genuine coordinate components of the generator and its covariant
 derivative. No choice of coefficient is assumed smooth. -/
-theorem surfaceGravity_smooth (A : KillingHorizon (X := X) G H) (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+theorem surfaceGravity_smooth {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
     (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U) (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) : ContMDiff Iₕ 𝓘(ℝ,ℝ) ∞ (A.surfaceGravity D hc ht) := by
   intro q
-  let W := along D (hgen A) (hgen A)
-  have hw : ContMDiffAt Iₘ (Iₘ).tangent ∞ (T% W) ((hmap A) q) :=
-    ((CurvatureHessian.along_contMDiffOn D hs isOpen_univ (hgen A) (hgen A) (hsgen A).contMDiffOn
-      (hsgen A).contMDiffOn) ((hmap A) q) trivial).contMDiffAt Filter.univ_mem
+  let W := along D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)
+  have hw : ContMDiffAt Iₘ (Iₘ).tangent ∞ (T% W) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) :=
+    ((CurvatureHessian.along_contMDiffOn D hs isOpen_univ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn
+      (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) trivial).contMDiffAt Filter.univ_mem
   obtain ⟨φ,hφ,he⟩ := A.exists_smooth_line_coefficient q W hw
     (Filter.Eventually.of_forall fun s => ⟨A.surfaceGravity D hc ht s,A.surfaceGravity_spec D hc ht s⟩)
-  have hEq : (A.surfaceGravity D hc ht) =ᶠ[𝓝 q] φ ∘ (hmap A) := by
+  have hEq : (A.surfaceGravity D hc ht) =ᶠ[𝓝 q] φ ∘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) := by
     filter_upwards [he] with s hs'
     exact ((A.covariant_generator_tangent D hc ht s _ (A.generator_tangent s)).choose_spec.2 _ hs').symm
-  exact (hφ.comp q (hembed A).contMDiff.contMDiffAt).congr_of_eventuallyEq hEq.symm
+  exact (hφ.comp q (KillingHorizon.embedded (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiff.contMDiffAt).congr_of_eventuallyEq hEq.symm
 
 /-- The curvature identity defining the tangential derivative of surface
 gravity, derived from Killing transport and the generator line recurrence. -/
-theorem curvature_generator_surfaceGravity (A : KillingHorizon (X := X) G H) (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+theorem curvature_generator_surfaceGravity {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
     (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U) (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (q : H) (v : TangentSpace Iₕ q) :
-    curvatureTensor D hs ht ((hmap A) q) (mfderiv Iₕ Iₘ (hmap A) q v) ((hgen A) ((hmap A) q)) ((hgen A) ((hmap A) q)) =
-      mvfderiv Iₕ (A.surfaceGravity D hc ht) q v • (hgen A) ((hmap A) q) := by
-  let p := (hmap A) q
-  let t := mfderiv Iₕ Iₘ (hmap A) q v
-  let W := along D (hgen A) (hgen A)
+    curvatureTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q v) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) =
+      mvfderiv Iₕ (A.surfaceGravity D hc ht) q v • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) := by
+  let p := (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q
+  let t := mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q v
+  let W := along D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)
   have ht' : t ∈ A.tangent q := ⟨v,rfl⟩
   have hw : ContMDiffAt Iₘ (Iₘ).tangent ∞ (T% W) p :=
-    ((CurvatureHessian.along_contMDiffOn D hs isOpen_univ (hgen A) (hgen A) (hsgen A).contMDiffOn
-      (hsgen A).contMDiffOn) p trivial).contMDiffAt Filter.univ_mem
+    ((CurvatureHessian.along_contMDiffOn D hs isOpen_univ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn
+      (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn) p trivial).contMDiffAt Filter.univ_mem
   obtain ⟨φ,hφ,he⟩ := A.exists_smooth_line_coefficient q W hw
     (Filter.Eventually.of_forall fun s => ⟨A.surfaceGravity D hc ht s,A.surfaceGravity_spec D hc ht s⟩)
-  have hEq : (A.surfaceGravity D hc ht) =ᶠ[𝓝 q] φ ∘ (hmap A) := by
+  have hEq : (A.surfaceGravity D hc ht) =ᶠ[𝓝 q] φ ∘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) := by
     filter_upwards [he] with s hs'
     exact ((A.covariant_generator_tangent D hc ht s _ (A.generator_tangent s)).choose_spec.2 _ hs').symm
   have hφp : φ p = A.surfaceGravity D hc ht q := hEq.eq_of_nhds.symm
-  have hk := ((hsgen A) p).mdifferentiableAt (by simp)
+  have hk := ((KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p).mdifferentiableAt (by simp)
   have hmφ := hφ.mdifferentiableAt (by simp)
-  have hφK : MDiffAt (T% (φ • (hgen A))) p := hmφ.smul_section hk
-  have e := covariant_action_eq_along D (hmap A) (hembed A).contMDiff q W (φ • (hgen A))
+  have hφK : MDiffAt (T% (φ • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A))) p := hmφ.smul_section hk
+  have e := covariant_action_eq_along D (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.embedded (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiff q W (φ • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A))
     (hw.mdifferentiableAt (by simp)) hφK he v
-  have ch := mvfderiv_comp_apply q hmφ ((hembed A).contMDiff.contMDiffAt.mdifferentiableAt (by simp)) v
+  have ch := mvfderiv_comp_apply q hmφ ((KillingHorizon.embedded (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiff.contMDiffAt.mdifferentiableAt (by simp)) v
   rw [← hEq.mfderiv_eq] at ch
   obtain ⟨a,ha,_⟩ := A.covariant_generator_tangent D hc ht q t ht'
   obtain ⟨s,hs',hX⟩ := exists_contMDiffOn_extend (k := ∞) Iₘ E t
@@ -239,12 +235,12 @@ theorem curvature_generator_surfaceGravity (A : KillingHorizon (X := X) G H) (D 
   have hU : IsOpen U := isOpen_interior
   have hpU : p ∈ U := mem_interior_iff_mem_nhds.mpr hs'
   have hXs : CMDiff[U] ∞ (T% (extend E t)) := hX.mono interior_subset
-  have hkU : g.IsIntrinsicKillingOn (hgen A) U := ⟨fun r hr => (hkill A).1 r trivial,fun r hr => (hkill A).2 r trivial⟩
-  have hR := KillingTransport.killing_second_covariant_derivative g D hs hc ht (hgen A) (extend E t) (hgen A)
-    hU hpU (hsgen A).contMDiffOn hkU hXs (hsgen A).contMDiffOn
+  have hkU : G.toPseudoRiemannianMetric.IsIntrinsicKillingOn (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) U := ⟨fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).1 r trivial,fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).2 r trivial⟩
+  have hR := KillingTransport.killing_second_covariant_derivative G.toPseudoRiemannianMetric D hs hc ht (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (extend E t) (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)
+    hU hpU (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn hkU hXs (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn
   rw [← hR]
   simp only [KillingTransport.secondCovariant,extend_apply_self]
-  change D W p t - D (hgen A) p (D (hgen A) p t) = _
+  change D W p t - D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p (D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p t) = _
   rw [e,D.isCovariantDerivativeOnUniv.leibniz hk hmφ]
   simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smulRight_apply,smul_apply]
   rw [← ch,ha,map_smul,A.surfaceGravity_spec D hc ht q,hφp]
@@ -252,28 +248,28 @@ theorem curvature_generator_surfaceGravity (A : KillingHorizon (X := X) G H) (D 
 
 /-- Killing transport of two horizon-tangent directions preserves the
 normal generator line. -/
-theorem curvature_with_generator_line (A : KillingHorizon (X := X) G H) (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
-    (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U) (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (q : H) (t u : TangentSpace Iₘ ((hmap A) q))
+theorem curvature_with_generator_line {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+    (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U) (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (q : H) (t u : TangentSpace Iₘ ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))
     (ht' : t ∈ A.tangent q) (hu : u ∈ A.tangent q) :
-    curvatureTensor D hs ht ((hmap A) q) t ((hgen A) ((hmap A) q)) u ∈ ℝ ∙ (hgen A) ((hmap A) q) := by
-  let p := (hmap A) q
+    curvatureTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) t ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) u ∈ ℝ ∙ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) := by
+  let p := (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q
   obtain ⟨v,hv⟩ := ht'
   obtain ⟨w,hw⟩ := hu
-  obtain ⟨Y,hY,⟨V,hV,hpV,hYs⟩,hT⟩ := exists_tangent_ambient_extension (hmap A) (hembed A) q w
+  obtain ⟨Y,hY,⟨V,hV,hpV,hYs⟩,hT⟩ := exists_tangent_ambient_extension (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.embedded (X := X) (E := E) (M := M) (H := H) (G := G) A) q w
   have hYp : Y p = u := hY.trans hw
-  let W := along D Y (hgen A)
-  have hWs : CMDiff[V] ∞ (T% W) := CurvatureHessian.along_contMDiffOn D hs hV Y (hgen A) hYs (hsgen A).contMDiffOn
+  let W := along D Y (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)
+  have hWs : CMDiff[V] ∞ (T% W) := CurvatureHessian.along_contMDiffOn D hs hV Y (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) hYs (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn
   have hW := (hWs p hpV).contMDiffAt (hV.mem_nhds hpV)
   have hYd := ((hYs p hpV).contMDiffAt (hV.mem_nhds hpV)).mdifferentiableAt (by simp)
   obtain ⟨φ,hφ,he⟩ := A.exists_smooth_line_coefficient q W hW (hT.mono fun s hs' =>
-    (A.covariant_generator_tangent D hc ht s (Y ((hmap A) s)) hs').exists)
-  have hK := ((hsgen A) p).mdifferentiableAt (by simp)
+    (A.covariant_generator_tangent D hc ht s (Y ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s)) hs').exists)
+  have hK := ((KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p).mdifferentiableAt (by simp)
   have hφd := hφ.mdifferentiableAt (by simp)
-  have hφK : MDiffAt (T% (φ • (hgen A))) p := hφd.smul_section hK
-  have e := covariant_action_eq_along D (hmap A) (hembed A).contMDiff q W (φ • (hgen A))
+  have hφK : MDiffAt (T% (φ • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A))) p := hφd.smul_section hK
+  have e := covariant_action_eq_along D (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.embedded (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiff q W (φ • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A))
     (hW.mdifferentiableAt (by simp)) hφK he v
   rw [hv,D.isCovariantDerivativeOnUniv.leibniz hK hφd] at e
-  have hline : D W p t ∈ ℝ ∙ (hgen A) p := by
+  have hline : D W p t ∈ ℝ ∙ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p := by
     obtain ⟨a,ha,_⟩ := A.covariant_generator_tangent D hc ht q t ht'
     rw [e]
     simp only [add_apply,ContinuousLinearMap.smulRight_apply,smul_apply,ha]
@@ -282,7 +278,7 @@ theorem curvature_with_generator_line (A : KillingHorizon (X := X) G H) (D : Con
   have hDt : D Y p t ∈ A.tangent q := by
     rw [← hv]
     exact A.tangent_covariant D hc ht q Y hYd hT v
-  have hline' : D (hgen A) p (D Y p t) ∈ ℝ ∙ (hgen A) p := by
+  have hline' : D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p (D Y p t) ∈ ℝ ∙ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p := by
     obtain ⟨a,ha,_⟩ := A.covariant_generator_tangent D hc ht q _ hDt
     rw [ha]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
@@ -291,28 +287,28 @@ theorem curvature_with_generator_line (A : KillingHorizon (X := X) G H) (D : Con
   have hU : IsOpen U := hV.inter isOpen_interior
   have hpU : p ∈ U := ⟨hpV,mem_interior_iff_mem_nhds.mpr hs'⟩
   have hX : CMDiff[U] ∞ (T% (extend E t)) := hXs.mono (inter_subset_right.trans interior_subset)
-  have hkU : g.IsIntrinsicKillingOn (hgen A) U := ⟨fun r hr => (hkill A).1 r trivial,fun r hr => (hkill A).2 r trivial⟩
-  have hR := KillingTransport.killing_second_covariant_derivative g D hs hc ht (hgen A) (extend E t) Y
-    hU hpU (hsgen A).contMDiffOn hkU hX (hYs.mono inter_subset_left)
+  have hkU : G.toPseudoRiemannianMetric.IsIntrinsicKillingOn (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) U := ⟨fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).1 r trivial,fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).2 r trivial⟩
+  have hR := KillingTransport.killing_second_covariant_derivative G.toPseudoRiemannianMetric D hs hc ht (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (extend E t) Y
+    hU hpU (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn hkU hX (hYs.mono inter_subset_left)
   rw [← hYp,← hR]
   simp only [KillingTransport.secondCovariant,extend_apply_self]
   exact Submodule.sub_mem _ hline hline'
 
 /-- The intrinsic curvature maps the null generator line into itself for
 any two genuinely tangent directions, by the actual algebraic Bianchi identity. -/
-theorem curvature_tangent_generator_line (A : KillingHorizon (X := X) G H) (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
-    (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U) (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (q : H) (t u : TangentSpace Iₘ ((hmap A) q))
+theorem curvature_tangent_generator_line {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+    (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U) (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (q : H) (t u : TangentSpace Iₘ ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))
     (ht' : t ∈ A.tangent q) (hu' : u ∈ A.tangent q) :
-    curvatureTensor D hs ht ((hmap A) q) t u ((hgen A) ((hmap A) q)) ∈ ℝ ∙ (hgen A) ((hmap A) q) := by
-  let p := (hmap A) q
+    curvatureTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) t u ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ∈ ℝ ∙ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) := by
+  let p := (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q
   have h₁ := A.curvature_with_generator_line D hs hc ht q t u ht' hu'
   have h₂ := A.curvature_with_generator_line D hs hc ht q u t hu' ht'
-  have e := curvatureTensor_bianchi D hs ht p t u ((hgen A) p)
-  have sk : curvatureTensor D hs ht p ((hgen A) p) t u = -curvatureTensor D hs ht p t ((hgen A) p) u :=
-    curvature_skew D (extend E ((hgen A) p)) (extend E t) (extend E u) p
+  have e := curvatureTensor_bianchi D hs ht p t u ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p)
+  have sk : curvatureTensor D hs ht p ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) t u = -curvatureTensor D hs ht p t ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) u :=
+    curvature_skew D (extend E ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p)) (extend E t) (extend E u) p
   rw [sk] at e
-  have eq : curvatureTensor D hs ht p t u ((hgen A) p) =
-      curvatureTensor D hs ht p t ((hgen A) p) u - curvatureTensor D hs ht p u ((hgen A) p) t := by
+  have eq : curvatureTensor D hs ht p t u ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) =
+      curvatureTensor D hs ht p t ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) u - curvatureTensor D hs ht p u ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) t := by
     have e' := eq_of_sub_eq_zero (by simpa only [sub_eq_add_neg] using e)
     exact eq_sub_of_add_eq e'
   rw [eq]
