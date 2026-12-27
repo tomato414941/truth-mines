@@ -27,6 +27,20 @@ the two lattice inclusions and the possible affine shifts. Conversely that
 description forces positive third degree and an age-one sector. There is an
 equivalent criterion using only the two Betti numbers.
 
+## Geometric interpretation of the hypotheses
+
+For an effective finite action by holomorphic automorphisms on a complex
+torus, one first quotients by the translations as in Schwald, arXiv:2003.06004,
+p. 4. This leaves the quotient orbifold unchanged. Indeed each stabilizer
+on the new torus lifts uniquely to the stabilizer of a chosen point above it.
+If a symplectic form spans the invariant holomorphic two-forms (Lemma 5
+there), one can choose an invariant flat hyperkähler metric. With respect
+to an averaged Hermitian metric the real part of the symplectic form gives
+an invertible skew-adjoint operator anticommuting with the complex structure.
+Its orthogonal polar factor supplies J. An invariant quaternionic splitting
+would supply two independent invariant holomorphic two-forms, one on each
+summand. The Lean statement starts with the metric action itself.
+
 ## Cohomology convention
 
 The vector spaces below use the global quotient definition in the same
@@ -38,7 +52,11 @@ age is one quarter of the real codimension.
 
 * The identity contributes invariant alternating forms. Rational two-forms
   are evaluated on integral one-cycles Λ. Real three-forms are written on V.
-  Extending scalars from rational to real does not change Betti numbers.
+  For the constant-form comparison over ℂ see `torusDeRhamEquiv` in
+  `TruthMines.Core.Geometry.Hodge.ComplexTori.DeRham`. Affine pullbacks of
+  constant forms act through the linear part, so taking representatives
+  commutes with the action. Extension of scalars preserves dimensions
+  and commutes with the finite group average.
 * Each age-one fixed locus contributes constants on components to degree two,
   and constant one-forms on those subtori to degree three. Its tangent space
   is the kernel of a lattice endomorphism, hence rational. Two fixed lifts
@@ -251,7 +269,7 @@ end Action
 /-- Positive third degree forces generalized Kummer form as soon as one
 age-one sector occurs, or equivalently as soon as degree two has rank
 at least seven. Both criteria characterize the full affine model. -/
-def Classification : Prop :=
+def Recognition : Prop :=
   ∀ {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
     [Group G] [Finite G] {Λ : Submodule ℤ V} [DiscreteTopology Λ] [IsZLattice ℝ Λ]
     (A : Action G V Λ),
@@ -259,15 +277,15 @@ def Classification : Prop :=
     (A.kummer ↔ Nontrivial A.orbThird ∧ 7 ≤ Module.rank ℚ A.orbSecond) ∧
     (A.kummer → A.profile)
 
-/-- The classical sum-zero model of the generalized Kummer fourfold. -/
+/-- The recognized class includes actions with a fixed-point-free element.
+The witness has four blocks of three vertices and real dimension 32. -/
 def Attained : Prop :=
-  ∃ (V : Type) (_ : NormedAddCommGroup V) (_ : InnerProductSpace ℝ V)
-    (_ : FiniteDimensional ℝ V) (Λ : Submodule ℤ V) (_ : DiscreteTopology Λ)
-    (_ : IsZLattice ℝ Λ) (A : Action (Equiv.Perm (Fin 3)) V Λ),
-    finrank ℝ V = 8 ∧ A.kummer ∧ (∃ g x, A.sector g x) ∧
-      finrank ℚ A.orbSecond = 7 ∧ finrank ℝ A.orbThird = 8
+  ∃ (V G : Type) (_ : NormedAddCommGroup V) (_ : InnerProductSpace ℝ V)
+    (_ : FiniteDimensional ℝ V) (_ : Group G) (_ : Finite G)
+    (Λ : Submodule ℤ V) (_ : DiscreteTopology Λ) (_ : IsZLattice ℝ Λ)
+    (A : Action G V Λ), finrank ℝ V = 32 ∧ A.kummer ∧ ∃ g, ∀ x, A.act g x - x ∉ Λ
 
-/-- Classification with a sharp example. -/
-def Claim.generalizedKummer : Prop := Classification ∧ Attained
+/-- Recognition with a genuinely affine witness. -/
+def Claim.generalizedKummer : Prop := Recognition ∧ Attained
 
 end TruthMines.Results.SymplecticTorus

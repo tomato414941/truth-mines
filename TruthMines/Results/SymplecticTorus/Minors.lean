@@ -78,27 +78,6 @@ lemma exact_dimensions (ht : A.hasThird) (hx : A.sector g x) :
   exact ⟨FiniteDimensional.of_injective _ hi,
     by rw [e.finrank_eq,finrank_pi,Fintype.card_fin]⟩
 
-lemma canonical_restriction (ht : A.hasThird) (hx : A.sector g x) :
-    Function.Bijective (A.restriction g x) := by
-  constructor
-  · rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
-    intro w h
-    obtain ⟨b⟩ := Mirror.basis (show A.Mirror g from ⟨x,hx⟩)
-    apply second_zero _ (sector_values ht hx w (congrArg Prod.fst h))
-    apply (basis_frame b).entry_all (involutions ht ⟨x,hx⟩)
-    intro i j
-    have e := congrArg (fun z => z.2 ![b i,b j]) h
-    change w.val.1 (fun k => A.includeSlice g (![b i,b j] k)) = 0 at e
-    have h₁ : (fun k => A.includeSlice g (![b i,b j] k)) =
-        ![A.framePoints g b i,A.framePoints g b j] := by
-      funext k
-      fin_cases k <;> rfl
-    rwa [h₁] at e
-  · rintro ⟨t,f⟩
-    let := Fintype.ofFinite G
-    obtain ⟨w,h,he⟩ := extend_form ht hx f t
-    exact ⟨w,Prod.ext h (AlternatingMap.ext he)⟩
-
 omit [Finite G] in
 lemma restriction_radical (ht : A.hasThird) (hx : A.sector g x) (w : A.orbSecond)
     (u : A.slice g) :
@@ -118,5 +97,23 @@ lemma restriction_radical (ht : A.hasThird) (hx : A.sector g x) (w : A.orbSecond
     intro v hv
     exact h ⟨⟨v.val,hv⟩,v.property⟩
   · exact fun h v => h (A.includeSlice g v)
+
+lemma canonical_restriction (ht : A.hasThird) (hx : A.sector g x) :
+    Function.Bijective (A.restriction g x) := by
+  constructor
+  · rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro w h
+    obtain ⟨b⟩ := Mirror.basis (show A.Mirror g from ⟨x,hx⟩)
+    apply second_zero _ (sector_values ht hx w (congrArg Prod.fst h))
+    apply (basis_frame b).entry_all (involutions ht ⟨x,hx⟩)
+    intro i j
+    refine (restriction_radical ht hx w (b i)).mp ?_ (A.framePoints g b j)
+    intro u
+    rw [h]
+    rfl
+  · rintro ⟨t,f⟩
+    let := Fintype.ofFinite G
+    obtain ⟨w,h,he⟩ := extend_form ht hx f t
+    exact ⟨w,Prod.ext h (AlternatingMap.ext he)⟩
 
 end TruthMines.Results.SymplecticTorus.Action

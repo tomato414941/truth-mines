@@ -1,9 +1,7 @@
 module
 
 public import TruthMines.Results.SymplecticTorus.Standard
-public import TruthMines.Results.SymplecticTorus.Gain
-public import TruthMines.Results.SymplecticTorus.Minors
-public import TruthMines.Results.SymplecticTorus.AffineShifts
+public import TruthMines.Results.SymplecticTorus.Fixed
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -62,19 +60,5 @@ lemma tangent_fixed (h : P) (hc : Commute h s) : perm h tangent = tangent := by
     ⟨fun hi => (h⁻¹).injective (hi.trans hn.symm),fun hi => hi.symm ▸ hn⟩
   change tangent.val (h⁻¹ i) = tangent.val i
   simp only [tangent_rows,he]
-
-lemma positive : action.hasThird := by
-  right
-  refine ⟨s,0,tangent,zero_sector,?_,tangent_fixed s (Commute.refl s),
-    fun h hc _ => tangent_fixed h hc⟩
-  intro he
-  have h : basis 0 = 0 := congrArg (fun v : T => v.val 1) he
-  exact basis.ne_zero 0 h
-
-theorem attained : Attained := by
-  obtain ⟨_,h₂⟩ := Action.exact_dimensions positive zero_sector
-  obtain ⟨_,h₃,_⟩ := Action.third_dim positive zero_sector
-  exact ⟨T,inferInstance,inferInstance,inferInstance,lattice,inferInstance,inferInstance,
-    action,dim,Action.kummer_of_mirror positive ⟨0,zero_sector⟩,⟨s,0,zero_sector⟩,h₂,h₃⟩
 
 end TruthMines.Results.SymplecticTorus.SumZero
