@@ -46,7 +46,7 @@ private theorem regularRoot_of_poly_ne4 (ε : ℝ) (u : V3) (h : rootExceptional
 theorem ae_splitRegularRootDomain4 (ε : ℝ) (hε : |ε| = 1) :
     ∀ᵐ u : V3 ∂volume, u ∈ splitRegularRootDomain4 ε := by
   let x : Fin 3 → MvPolynomial (Fin 3) ℝ := MvPolynomial.X
-  let c := MvPolynomial.C ε
+  let c : MvPolynomial (Fin 3) ℝ := MvPolynomial.C ε
   let q := x 0*x 1*x 2
   let p := q*(x 0-x 1)*(x 0-x 2)*(x 1-x 2)*(x 0*q-c)*(x 1*q-c)*(x 2*q-c)
   have heval (u : V3) : MvPolynomial.eval u p = rootExceptionalPolyEval4 ε u := by

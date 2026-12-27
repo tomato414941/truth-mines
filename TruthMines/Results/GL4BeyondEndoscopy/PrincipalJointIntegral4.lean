@@ -55,9 +55,10 @@ theorem continuousOn_principalJointGroup4 (ε : ℝ) (hε : |ε| = 1) :
       (hD.mul hU.continuousOn)).mul ((realGL_chart 4).continuous.comp hk).continuousOn
   apply hJ.congr
   intro p hp
-  change (principalJointGroup4 ε hε p).val = _
+  change (principalJointGroup4 ε hε p).val =
+    (p.2.2.val⁻¹).val*splitPrincipalEntryMatrix4 ε p.1 p.2.1*p.2.2.val.val
   have hd : p.1 ∈ splitRootDomain4 := hp
-  rw [principalJointGroup4,dif_pos hd,← splitPrincipalEntryMatrix4_val ε hε p.1 hd p.2.1]
+  rw [principalJointGroup4,dite_eq_left hd,← splitPrincipalEntryMatrix4_val ε hε p.1 hd p.2.1]
   simp only [Units.val_mul]
   rw [Matrix.mul_assoc (p.2.2.val⁻¹).val]
 
@@ -71,7 +72,8 @@ theorem continuousOn_principalJoint4 (f : RealGL4 → ℂ) (hf : IsAdmissibleArc
   apply h.congr
   intro p hp
   have hd : p.1 ∈ splitRootDomain4 := hp
-  rw [principalJoint4,dif_pos hd,principalJointGroup4,dif_pos hd]
+  change principalJoint4 f ε hε p = principalWeight4 p.1 • f (principalJointGroup4 ε hε p)
+  rw [principalJoint4,dite_eq_left hd,principalJointGroup4,dite_eq_left hd]
 
 theorem principalJoint4_integrable (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTest4 f)
     (ε : ℝ) (hε : |ε| = 1) :
@@ -115,19 +117,19 @@ theorem principalRootIntegral4_weight (f : RealGL4 → ℂ) (ε : ℝ) (hε : |�
       ∫ p : N6 × K4, f (p.2.val⁻¹*splitSliceDiag4 ε hε u hu*
         upperUnitriangularGL4 p.1*p.2.val) ∂(volume : Measure N6).prod (realCompactHaar 4) := by
   unfold principalRootIntegral4
-  simp only [principalJoint4,dif_pos hu]
+  simp only [principalJoint4,dite_eq_left hu]
   rw [integral_smul]
 
 /-- Genuine Fubini from the frozen K,u,n order to the actual joint root
 integral, for either determinant component. -/
 theorem principalSliceNested4_eq_rootIntegral (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTest4 f)
     (ε : ℝ) (hε : |ε| = 1) :
-    (∫ k : K4, ∫ u : V3,
+    (∫ k : K4, (∫ u : V3,
       if hu : u 0 ≠ 0 ∧ u 1 ≠ 0 ∧ u 2 ≠ 0 then
         (((borelModulusSqrt4 (u 0) (u 1) (u 2) (ε*(u 0*u 1*u 2)⁻¹) /
           |u 0*u 1*u 2| : ℝ) : ℂ)) *
           ∫ n : N6, f (k.val⁻¹*splitSliceDiag4 ε hε u hu*upperUnitriangularGL4 n*k.val)
-      else 0 ∂realCompactHaar 4) = ∫ u, principalRootIntegral4 f ε hε u := by
+      else 0) ∂realCompactHaar 4) = ∫ u, principalRootIntegral4 f ε hε u := by
   let : IsProbabilityMeasure (realCompactHaar 4) := realCompactHaar_isProbability 4
   let μ := realCompactHaar 4
   let E : K4 × (V3 × N6) ≃ᵐ P4 :=
@@ -152,12 +154,12 @@ theorem principalSliceNested4_eq_rootIntegral (f : RealGL4 → ℂ) (hf : IsAdmi
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun u => by
     by_cases hu : u ∈ splitRootDomain4
-    · rw [dif_pos hu]
+    · rw [dite_eq_left hu]
       change _ = ∫ n : N6, principalJoint4 f ε hε (u,n,k)
-      simp only [principalJoint4,dif_pos hu,integral_smul,Complex.real_smul]
+      simp only [principalJoint4,dite_eq_left hu,integral_smul,Complex.real_smul]
       rw [show borelModulusSqrt4 (u 0) (u 1) (u 2) (ε*(u 0*u 1*u 2)⁻¹) /
         |u 0*u 1*u 2| = principalWeight4 u from splitPrincipalWeight4_eq ε hε u hu]
-    · rw [dif_neg hu]
+    · rw [dite_eq_right hu]
       simp [J,principalJoint4,hu]
 
 end TruthMines.Results.GL4BeyondEndoscopy
