@@ -30,7 +30,7 @@ variable (D : Conn)
 fields is smooth; no additional assumptions on component functions. -/
 theorem formField_eval_smoothAt {k : ℕ} (A : CoefficientSmoothForm E M ℝ k)
     (p : M) (Y : Fin k → Fld)
-    (hY : ∀ i, ContMDiffAt I₀ (I₀.tangent) ∞ (T% (Y i)) p) :
+    (hY : ∀ i, ContMDiffAt I₀ ((I₀).tangent) ∞ (T% (Y i)) p) :
     ContMDiffAt I₀ 𝓘(ℝ,ℝ) ∞ (fun q => A.field q (fun i => Y i q)) p := by
   let c := chartAt E p
   let z := c p
@@ -49,14 +49,15 @@ theorem formField_eval_smoothAt {k : ℕ} (A : CoefficientSmoothForm E M ℝ k)
     exact contMDiffAt_iff_contDiffAt.mp (h'.comp z (contMDiffAt_symm_of_mem_maximalAtlas hc hz))
   let L := (ContinuousLinearMap.id ℝ (E [⋀^Fin k]→L[ℝ] ℝ)).flipAlternating
   have hv : ContDiffAt ℝ ∞ (fun x => fun i => V i x) z := contDiffAt_pi.mpr hV
-  have happly : ContDiffAt ℝ ∞ (fun x => L (fun i => V i x) (B x)) z :=
-    (L.toContinuousMultilinearMap.contDiffAt.comp z hv).clm_apply hB
+  have hL : ContDiffAt ℝ ∞ (fun x => L (fun i => V i x)) z :=
+    L.toContinuousMultilinearMap.contDiffAt.comp z hv
+  have happly : ContDiffAt ℝ ∞ (fun x => L (fun i => V i x) (B x)) z := hL.clm_apply hB
   have hcomp := (contMDiffAt_iff_contDiffAt.mpr happly).comp p (contMDiffAt_of_mem_maximalAtlas hc hp)
   refine hcomp.congr_of_eventuallyEq ?_
   filter_upwards [c.open_source.mem_nhds hp] with q hq
   have eq := chartForm_at A.field p q hq (fun i => Y i q)
   change A.field q (fun i => Y i q) = B (c q) (fun i => V i (c q))
-  simpa only [V,c.left_inv hq] using eq.symm
+  simpa only [V,c.left_inv hq,AtlasConnection.coordinateVelocity,B,c] using eq.symm
 
 /-- Smoothness on an open set of the actual scalar two-form evaluation. -/
 theorem formTwo_eval_smoothOn (A : CoefficientSmoothForm E M ℝ 2)
@@ -65,7 +66,7 @@ theorem formTwo_eval_smoothOn (A : CoefficientSmoothForm E M ℝ 2)
     CMDiff[U] ∞ (fun p => formTwo A p (Y p) (Z p)) := by
   intro p hp
   let V : Fin 2 → Fld := ![Y,Z]
-  have hV (i : Fin 2) : ContMDiffAt I₀ I₀.tangent ∞ (T% (V i)) p := by
+  have hV (i : Fin 2) : ContMDiffAt I₀ (I₀).tangent ∞ (T% (V i)) p := by
     fin_cases i
     · exact (hY p hp).contMDiffAt (o.mem_nhds hp)
     · exact (hZ p hp).contMDiffAt (o.mem_nhds hp)
@@ -84,16 +85,18 @@ theorem scalarAlong_smoothOn {U : Set M} (o : IsOpen U) (Y : Fld) (f : M → ℝ
   intro p hp
   let X : TangentBundle I₀ M := TotalSpace.mk' E p (Y p)
   let Iℝ := 𝓘(ℝ,ℝ)
-  have ht : ContMDiffAt I₀.tangent Iℝ.tangent ∞ (tangentMap I₀ Iℝ f) X :=
+  have ht : ContMDiffAt (I₀).tangent Iℝ.tangent ∞ (tangentMap I₀ Iℝ f) X :=
     ((hf p hp).contMDiffAt (o.mem_nhds hp)).contMDiffAt_tangentMap (by simp)
   have ho := (contMDiff_snd_tangentBundle_modelSpace (n := ∞) ℝ Iℝ).contMDiffAt
     (x := tangentMap I₀ Iℝ f X)
-  exact (ho.comp p (ht.comp p ((hY p hp).contMDiffAt (o.mem_nhds hp)))).contMDiffWithinAt
+  let sec := fun q => TotalSpace.mk' E q (Y q)
+  exact (ho.comp (f := (tangentMap I₀ Iℝ f) ∘ sec) p
+    (ht.comp (f:=sec) p ((hY p hp).contMDiffAt (o.mem_nhds hp)))).contMDiffWithinAt
 
 /-- Scalar commutation in a normal pair of fields at the chosen point.
 It follows directly from the ordinary second derivative symmetry in
 the actual chart and the torsion-free Christoffel symmetry. -/
-theorem scalarAlong_commute_normal (ht : D.torsion = 0) {p : M} (S T : Fld) (f : M → ℝ)
+theorem scalarAlong_commute_normal (D : Conn) (ht : D.torsion = 0) {p : M} (S T : Fld) (f : M → ℝ)
     (hS : MDiffAt (T% S) p) (hT : MDiffAt (T% T) p)
     (hf : ContMDiffAt I₀ 𝓘(ℝ,ℝ) ∞ f p) (zS : D S p = 0) (zT : D T p = 0) :
     scalarAlong S (scalarAlong T f) p - scalarAlong T (scalarAlong S f) p = 0 := by
@@ -127,8 +130,9 @@ theorem scalarAlong_commute_normal (ht : D.torsion = 0) {p : M} (S T : Fld) (f :
     have hq : q ∈ c.source := c.map_target hx
     have e : AtlasChart.field c (P Y x) q = Y q :=
       (AtlasChart.deriv_invertible c hc hq).injective (AtlasChart.push_field c hc (P Y x) hq)
-    unfold scalarAlong
-    rw [←e,AtlasChart.rate c hc hq,show c q = x from c.right_inv hx]
+    have hr := AtlasChart.rate c hc hq f (P Y x)
+    rw [e,show c q = x from c.right_inv hx] at hr
+    simpa [scalarAlong,mvfderiv,q,F] using hr
   have outer (Y Z : Fld) : scalarAlong Y (scalarAlong Z f) p =
       fderiv ℝ (fun x => fderiv ℝ F x (P Z x)) y (P Y y) := by
     rw [pval]
@@ -136,9 +140,9 @@ theorem scalarAlong_commute_normal (ht : D.torsion = 0) {p : M} (S T : Fld) (f :
       (AtlasChart.deriv_invertible c hc hp).injective (AtlasChart.push_field c hc (J (Y p)) hp)
     calc
       _ = fderiv ℝ (fun x => scalarAlong Z f (c.symm x)) y (J (Y p)) := by
-        unfold scalarAlong at *
-        rw [←he]
-        exact AtlasChart.rate c hc hp _ _
+        have hr := AtlasChart.rate c hc hp (scalarAlong Z f) (J (Y p))
+        rw [he] at hr
+        simpa [scalarAlong,mvfderiv,y] using hr
       _ = _ := congrArg (fun f : E →L[ℝ] ℝ => f (J (Y p))) (inn Z).fderiv_eq
   have dp (Y Z : Fld) (hY : MDiffAt (T% Y) p) (zY : D Y p = 0) :
       fderiv ℝ (P Y) y (P Z y) = -L (P Y y) (P Z y) := by
@@ -148,7 +152,9 @@ theorem scalarAlong_commute_normal (ht : D.torsion = 0) {p : M} (S T : Fld) (f :
       (AtlasChart.deriv_invertible c hc hp).injective (AtlasChart.push_field c hc (J (Z p)) hp)
     have dr : mvfderiv I₀ (AtlasConnection.coordinateVelocity c Y) p (Z p) =
         fderiv ℝ (P Y) y (J (Z p)) := by
-      rw [←he]; exact AtlasChart.rate c hc hp (AtlasConnection.coordinateVelocity c Y) (J (Z p))
+      have hr := AtlasChart.rate c hc hp (AtlasConnection.coordinateVelocity c Y) (J (Z p))
+      rw [he] at hr
+      simpa [mvfderiv,P,y] using hr
     rw [dr,zY,ContinuousLinearMap.zero_apply,map_zero] at e
     exact eq_neg_of_add_eq_zero_left e.symm
   have hb : VectorField.lieBracket ℝ (P S) (P T) y = 0 := by
@@ -160,11 +166,11 @@ theorem scalarAlong_commute_normal (ht : D.torsion = 0) {p : M} (S T : Fld) (f :
 
 
 /-- The actual covariant derivative evaluated on three genuine fields. -/
-def twoFormFirstOnFields (A : CoefficientSmoothForm E M ℝ 2) (T X Y : Fld) (q : M) : ℝ :=
+def twoFormFirstOnFields (D : Conn) (A : CoefficientSmoothForm E M ℝ 2) (T X Y : Fld) (q : M) : ℝ :=
   covariantTwoForm D A q (X q) (Y q) (T q)
 
 /-- The connection product rule for the first derivative in real fields. -/
-theorem twoFormFirst_eqOn (A : CoefficientSmoothForm E M ℝ 2) {U : Set M}
+theorem twoFormFirst_eqOn (D : Conn) (A : CoefficientSmoothForm E M ℝ 2) {U : Set M}
     (o : IsOpen U) (T X Y : Fld) (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y)) :
     Set.EqOn (twoFormFirstOnFields D A T X Y)
       (scalarAlong T (fun q => formTwo A q (X q) (Y q)) -
@@ -180,7 +186,7 @@ variable (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ 
 variable (ht : D.torsion = 0)
 
 /-- The true form first derivative on smooth local fields is smooth. -/
-theorem twoFormFirst_smoothOn (A : CoefficientSmoothForm E M ℝ 2) {U : Set M}
+theorem twoFormFirst_smoothOn (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U) (A : CoefficientSmoothForm E M ℝ 2) {U : Set M}
     (o : IsOpen U) (T X Y : Fld) (hT : CMDiff[U] ∞ (T% T))
     (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y)) :
     CMDiff[U] ∞ (twoFormFirstOnFields D A T X Y) := by
@@ -191,7 +197,7 @@ theorem twoFormFirst_smoothOn (A : CoefficientSmoothForm E M ℝ 2) {U : Set M}
     (CurvatureHessian.along_contMDiffOn D hs o T Y hT hY)
   exact ((a.sub b).sub c).congr (twoFormFirst_eqOn D A o T X Y hX hY)
 
-private theorem twoFormFirst_rate (A : CoefficientSmoothForm E M ℝ 2) {U : Set M}
+private theorem twoFormFirst_rate (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U) (A : CoefficientSmoothForm E M ℝ 2) {U : Set M}
     (o : IsOpen U) {p : M} (hp : p ∈ U) (S T X Y : Fld)
     (hT : CMDiff[U] ∞ (T% T)) (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y)) :
     scalarAlong S (twoFormFirstOnFields D A T X Y) p =
@@ -219,7 +225,7 @@ private theorem twoFormFirst_rate (A : CoefficientSmoothForm E M ℝ 2) {U : Set
 
 /-- Curvature commutation at a point in any genuinely normal frame,
 including the actual curvature actions on the covariant form arguments. -/
-theorem twoForm_normal_commutation (A : CoefficientSmoothForm E M ℝ 2)
+theorem twoForm_normal_commutation (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn E ∞ D.toFun U) (ht : D.torsion = 0) (A : CoefficientSmoothForm E M ℝ 2)
     {U : Set M} (o : IsOpen U) {p : M} (hp : p ∈ U) (S T X Y : Fld)
     (hS : CMDiff[U] ∞ (T% S)) (hT : CMDiff[U] ∞ (T% T))
     (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y))
