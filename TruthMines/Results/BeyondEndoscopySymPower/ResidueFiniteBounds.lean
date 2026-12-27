@@ -1593,6 +1593,109 @@ private theorem all_rowOK (i : ℕ) (hi : i<195) : rowOK i := by
 private theorem compact_rational_sum :
     (∑ i∈Finset.range 195, (ep (i+1)-ep i)*rowUpper i) < -3/8 := by decide +kernel
 
+private theorem normalizedSquareResidue_integrable {κ : ℕ} (hκ : 2≤κ) :
+    Integrable (normalizedSquareResidue κ) := by
+  obtain ⟨Cnear,hCnear,hnear⟩ := exists_unitEvenKernel_global_bound hκ
+  obtain ⟨Cfar,hCfar,hfar⟩ := exists_unitEvenKernel_far_bound hκ
+  let C := max Cnear Cfar
+  have hC : 0<C := hCnear.trans_le (le_max_left _ _)
+  have hnear' (t : ℝ) : |unitEvenKernel κ t| ≤ C*t^2 := by
+    calc |unitEvenKernel κ t| ≤ Cnear*t^2/(1+t^4) := hnear t
+      _ ≤ Cnear*t^2 := div_le_self (by positivity) (by nlinarith [sq_nonneg (t^2)])
+      _ ≤ C*t^2 := mul_le_mul_of_nonneg_right (le_max_left _ _) (sq_nonneg _)
+  have hfar' (t : ℝ) : |unitEvenKernel κ t| ≤ C/(1+t^2) :=
+    (hfar t).trans (div_le_div_of_nonneg_right (le_max_right _ _) (by positivity))
+  have hi := (tendsto_verticalMellin_subleading_two
+    (continuous_unitEvenKernel hκ) hC hnear' hfar').1.const_mul ((κ:ℝ)-1/2)
+  simpa only [normalizedSquareResidue,mul_assoc] using hi
+
+private theorem normalizedSquareResidue_even (κ : ℕ) (t : ℝ) :
+    normalizedSquareResidue κ (-t)=normalizedSquareResidue κ t := by
+  have hc : I*((-t:ℝ):ℂ)=conj (I*(t:ℂ)) := by
+    simp [Complex.conj_I,map_mul]
+  have hZ : 1+I*((2*(-t):ℝ):ℂ)=conj (1+I*((2*t:ℝ):ℂ)) := by
+    simp [Complex.conj_I,map_mul,map_add]
+    ring
+  unfold normalizedSquareResidue unitEvenKernel
+  rw [hc,E_unit_conj,Complex.conj_re,hZ,riemannZeta_conj,norm_conj,neg_sq]
+
+private theorem compact_integral_bound {κ : ℕ} (hκ : 2≤κ) :
+    (∫ t in (1/4:ℝ)..8, normalizedSquareResidue κ t)< -3/8 := by
+  have hi := normalizedSquareResidue_integrable hκ
+  have hsingle (i : ℕ) (hi' : i<195) :
+      (∫ t in (ep i:ℝ)..(ep (i+1):ℝ), normalizedSquareResidue κ t)≤
+        (((ep (i+1)-ep i)*rowUpper i:ℚ):ℝ) := by
+    have hrow := all_rowOK i hi'
+    have hab : ep i<ep (i+1) := hrow.2.1
+    have habR : (ep i:ℝ)≤(ep (i+1):ℝ) := by exact_mod_cast hab.le
+    have h := intervalIntegral.integral_mono_on habR (hi.intervalIntegrable _ _)
+      (intervalIntegrable_const (c:=(rowUpper i:ℝ)))
+      (fun t ht => row_pointwise hrow hκ ht.1 ht.2)
+    rw [intervalIntegral.integral_const,smul_eq_mul] at h
+    push_cast
+    exact h
+  have hs := Finset.sum_le_sum (fun i (hi' : i∈Finset.range 195) => hsingle i (Finset.mem_range.mp hi'))
+  rw [intervalIntegral.sum_integral_adjacent_intervals (fun _ _ => hi.intervalIntegrable _ _)] at hs
+  have h₀ : (ep 0:ℝ)=1/4 := by norm_num [ep]
+  have h₁ : (ep 195:ℝ)=8 := by norm_num [ep]
+  rw [h₀,h₁] at hs
+  have hq : (((∑ i∈Finset.range 195, (ep (i+1)-ep i)*rowUpper i:ℚ):ℝ)) < (-3/8:ℝ) := by
+    have h : (((∑ i∈Finset.range 195,(ep (i+1)-ep i)*rowUpper i:ℚ):ℝ)) < ((-3/8:ℚ):ℝ) := by
+      exact_mod_cast compact_rational_sum
+    simpa using h
+  push_cast at hq
+  exact hs.trans_lt hq
+
+/-- The residual degree-two pole has strictly negative coefficient for every
+holomorphic discrete-series weight in the stated problem. All three
+intervals of the positive half-line, plus its reflected half, are included. -/
+theorem unit_square_residue_neg (κ : ℕ) (hκ : 2≤κ) :
+    (∫ t : ℝ, unitEvenKernel κ t *
+      ‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖^2)<0 := by
+  let f := normalizedSquareResidue κ
+  have hi : Integrable f := normalizedSquareResidue_integrable hκ
+  have hnear : (∫ t in (0:ℝ)..(1/4), f t)≤7/24 := by
+    have h := intervalIntegral.integral_mono_on_of_le_Ioo
+      (by norm_num : (0:ℝ)≤1/4) (hi.intervalIntegrable _ _)
+      (intervalIntegrable_const (c:=(7/6:ℝ)))
+      (fun t ht => normalizedSquareResidue_near hκ ht.1 ht.2.le)
+    rw [intervalIntegral.integral_const,smul_eq_mul] at h
+    norm_num at h
+    exact h
+  have hcompact : (∫ t in (1/4:ℝ)..8, f t)< -3/8 := compact_integral_bound hκ
+  have htail : (∫ t in Ioi (8:ℝ), f t)<1/25 := by
+    have ha : 0<(κ:ℝ)-1/2 := by
+      have h : (2:ℝ)≤(κ:ℝ) := by exact_mod_cast hκ
+      linarith
+    apply lt_of_le_of_lt _ tail_majorant_integrable_and_small.2
+    refine setIntegral_mono_on hi.integrableOn tail_majorant_integrable_and_small.1 measurableSet_Ioi ?_
+    intro t ht
+    have h := weighted_E_unit_tail_pointwise hκ ht.le
+    refine le_trans ?_ h
+    unfold f normalizedSquareResidue unitEvenKernel
+    have hK : (E_unit κ (I*(t:ℂ))).re-((κ:ℝ)-1/2)/(((κ:ℝ)-1/2)^2+t^2)≤
+        ‖E_unit κ (I*(t:ℂ))‖ :=
+      (sub_le_self _ (by positivity)).trans (Complex.re_le_norm _)
+    exact mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hK ha.le) (sq_nonneg _)
+  have h₁ := intervalIntegral.integral_Ioi_sub_Ioi (a:=(0:ℝ)) (b:=(1/4:ℝ)) hi.integrableOn (by norm_num)
+  have h₂ := intervalIntegral.integral_Ioi_sub_Ioi (a:=(1/4:ℝ)) (b:=(8:ℝ)) hi.integrableOn (by norm_num)
+  have hpos : (∫ t in Ioi (0:ℝ), f t)<0 := by linarith
+  have hneg : (∫ t in Iic (0:ℝ), f t) = (∫ t in Ioi (0:ℝ), f t) := by
+    have h := integral_comp_neg_Iic 0 f
+    simp only [neg_zero] at h
+    simpa only [f,normalizedSquareResidue_even] using h
+  have hsum := integral_add_compl (s:=Iic (0:ℝ)) measurableSet_Iic hi
+  rw [compl_Iic,hneg] at hsum
+  have hall : (∫ t : ℝ, f t)<0 := by linarith
+  unfold f normalizedSquareResidue at hall
+  simp_rw [mul_assoc] at hall
+  rw [integral_const_mul] at hall
+  have ha : 0<(κ:ℝ)-1/2 := by
+    have h : (2:ℝ)≤(κ:ℝ) := by exact_mod_cast hκ
+    linarith
+  exact neg_of_mul_neg_right hall ha.le
+
 end
 
 end TruthMines.Results.BeyondEndoscopySymPower

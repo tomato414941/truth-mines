@@ -57,28 +57,9 @@ establish for all $k \ge 1$ (both even and odd) and all half-weights $\kappa \ge
    cancel, leaving an uncanceled pole of exact order $k - 2 \ge 1$ at $s_B = 1$ with strictly
    negative real leading singular coefficient. (In the full level-$1$ weight-$2\kappa \ge 4$
    trace formula, the spectral side $\sum_f L(s_B, \mathrm{Sym}^k f)$ is entire by Newton-Thorne,
-   so this zero-mode dichotomy shows externally that the nonzero dual Poisson frequencies
+   so the full-trace comparison would force the omitted nonzero dual Poisson frequencies
    $T_{\mathrm{ell}, \kappa}^{k, \xi \neq 0}$ cannot be regular at $s_B = 1$ for $k \ge 2$ and
-   must carry a compensating pole of order $\max(1, k - 2)$, requiring a second Voronoi/Poisson
-   summation as in Cheng `arXiv:2607.25383` at $k = 2$.)
-4. **Persistence across Constant and Compactly Supported Orbital-Angle Theta-Split Families**:
-   Varying the split point $A(y)^2 > 0$ ($y = t / (2\sqrt{n}) \in (-1, 1)$) in Zagier's pre-Poisson
-   theta integral (`arXiv:2609.01990v1`, eq. (42); compare Altuğ `arXiv:1512.09249`, §2.2):
-   - Across **all constant positive splits $A > 0$**, order-$k$ cancellation ($A$-independent
-     leading constant $L_{k, \kappa} > 0$) and $k = 1$ regularity hold for every $A > 0$, while
-     for every $k \ge 3$ and every $A > 0$ an uncanceled pole of exact order $k - 2 \ge 1$ with
-     strictly negative real leading coefficient $R_{\mathrm{const}}(A) < 0$ persists at $s_B = 1$,
-     and Warade's unit split $A = 1$ strictly maximizes $R_{\mathrm{const}}(A)$ (uniquely
-     minimizing $|R_{\mathrm{const}}(A)|$: $R_{\mathrm{const}}(A) < R_{\mathrm{const}}(1) < 0$
-     for all $A > 0$, $A \neq 1$).
-   - Across **all smooth even compactly supported orbital-angle splits $A(y) = e^{x(y)}$**
-     ($x \in C^\infty(\mathbb{R})$ even and supported in $[-c, c] \subset (-1, 1)$, preserving
-     endpoint incomplete-Gamma Schwartz decay), no fixed profile $x$ can eliminate the $s_B = 1$
-     pole across all symmetric-power degrees at any fixed weight $\kappa \ge 2$ (there exists
-     $j \ge 1$ such that an uncanceled pole of exact order $k - 2j \ge 1$ survives for every
-     $k \ge 2j + 1$), nor across all weights for any fixed degree $k \ge 3$ (there exists
-     $\kappa_0 \ge 2$ such that an uncanceled pole of exact order $k - 2 \ge 1$ with strictly
-     negative real leading coefficient survives for every $\kappa \ge \kappa_0$).
+   a compensating principal part of order $\max(1, k - 2)$, compare the further summation in Cheng `arXiv:2607.25383` at $k = 2$.)
    (Note on archimedean sign convention: `thetaArch` matches Altuğ `arXiv:1512.09249`, Lemma 4.1,
    and Warade `arXiv:2609.01990v1`, Proposition 5.1 eqs. (25)–(26), giving $(-1)^\kappa / \pi$ at
    $y = 0$; Warade Remark 5.2(3) contains an isolated $(-1)^{\kappa - 1}$ misprint.)
