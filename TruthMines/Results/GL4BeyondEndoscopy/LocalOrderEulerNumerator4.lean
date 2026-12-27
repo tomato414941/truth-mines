@@ -49,6 +49,7 @@ theorem localOrderTailCutoff4_valid (hP : P.Monic)
   let z₀ := localProductValuationGenerator4 P v k
   let z₁ := localProductValuationGenerator4 P v (fun w => min (k w) (c w))
   have hd : z₀-z₁ ∈ C₀ := by
+    change z₀-z₁ ∈ localGorensteinConductor4 P v hP
     rw [localConductorValuations4_spec,localValuationIdeal4_mem_iff]
     intro w
     rw [map_sub,Pi.sub_apply]

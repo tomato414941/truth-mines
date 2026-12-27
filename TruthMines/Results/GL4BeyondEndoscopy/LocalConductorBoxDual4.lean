@@ -43,7 +43,7 @@ local notation "T" => (LocalConductorBox4 P v hP)
 local notation "L" => localGorensteinPair4 P v hP
 
 /-- Annihilator in the actual finite quotient. -/
-def localConductorAnnihilator4 (H : AddSubgroup G) : AddSubgroup G :=
+abbrev localConductorAnnihilator4 (H : AddSubgroup G) : AddSubgroup G :=
   conductorAnnihilator4 (localConductorCharacter4 P v hP)
     (localConductorPair4_comm P v hP) H
 
@@ -102,6 +102,8 @@ theorem localConductorBoxDual4 (k : T) :
     rw [localConductorQuotientBox4_card]
     exact pow_pos (rationalLocalAbsNorm_prime4 v).pos _
   have he := Nat.eq_of_mul_eq_mul_right hpos (hc.trans hK.symm)
+  let : Finite G := localGorensteinFiniteQuotient4 P v hP
+  let : Finite (localConductorAnnihilator4 P v hP H) := Finite.of_injective Subtype.val Subtype.val_injective
   exact (AddSubgroup.eq_of_le_of_card_ge hle he.le).symm
 
 /-- Dual box masses differ by the precise ratio of the cardinal of the
@@ -123,7 +125,10 @@ theorem localConductorBoxDual4_relativeMass (H : AddSubgroup G) (k : T) :
     (localConductorPair4_comm P v hP) (localConductorCharacter4_eq_one_iff P v hP) H K
   change (Nat.card ↥(localConductorAnnihilator4 P v hP H ⊓
     localConductorAnnihilator4 P v hP K) : ℝ) / Nat.card (localConductorAnnihilator4 P v hP K) = _
-  rw [hs]
+  have he : (Nat.card ↥(localConductorAnnihilator4 P v hP H ⊓
+    localConductorAnnihilator4 P v hP K) : ℝ) / Nat.card (localConductorAnnihilator4 P v hP K) =
+      (Nat.card ↥(H⊓K) : ℝ)/Nat.card H := hs
+  rw [he]
   change (Nat.card ↥(H⊓K) : ℝ) / Nat.card H =
     (Nat.card ↥(H⊓K) : ℝ) / Nat.card K * ((Nat.card K : ℝ)/Nat.card H)
   have hK : (Nat.card K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Nat.card_pos.ne'
@@ -145,7 +150,8 @@ theorem localNormalizedConductorBoxDual4_relativeMass
   let H := M.carrier.map f
   let K := localConductorQuotientBox4 P v hP k
   have hi : H.index = M.carrier.index := AddSubgroup.index_map_eq _
-    Ideal.Quotient.mk_surjective (by rw [localConductorQuotientMap4_ker];
+    Ideal.Quotient.mk_surjective (by
+      rw [localConductorQuotientMap4_ker]
       exact normalizedLocalOrderLattice4_containsExactConductor P v hP M)
   have hc := H.card_mul_index
   rw [hi,normalizedLocalOrderColength4_spec] at hc
