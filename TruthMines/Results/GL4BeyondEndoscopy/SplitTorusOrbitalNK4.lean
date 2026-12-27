@@ -41,8 +41,9 @@ theorem measurePreserving_rootLexChart4 : MeasurePreserving rootLexChart4 volume
   volume_measurePreserving_piCongrLeft _ rootLexEquiv4
 
 theorem rootLexChart4_apply (x : N6) (i : Fin 6) :
-    rootLexChart4 x (rootLexFun4 i) = x i :=
-  MeasurableEquiv.piCongrLeft_apply_apply rootLexEquiv4 x i
+    rootLexChart4 x (rootLexFun4 i) = x i := by
+  change x (rootLexEquiv4.symm (rootLexEquiv4 i)) = x i
+  rw [rootLexEquiv4.symm_apply_apply]
 
 theorem upperUnitriangularGL4_eq_rootChart4 (x : N6) :
     upperUnitriangularGL4 x = (rootChart 4 (rootLexChart4 x)).val := by
@@ -157,6 +158,5 @@ theorem splitTorusOrbital4_eq_principalNK (f : RealGL4 → ℂ) (hf : Measurable
   rw [show (fun p => f (splitConjugatedNK4 t p)) = fun p => G (E p) from funext hpoint,
     ← integral_map hE.aemeasurable hG.aestronglyMeasurable,hmap,integral_smul_measure,
     ENNReal.toReal_ofReal (inv_nonneg.mpr hj),smul_smul]
-  rfl
 
 end TruthMines.Results.GL4BeyondEndoscopy
