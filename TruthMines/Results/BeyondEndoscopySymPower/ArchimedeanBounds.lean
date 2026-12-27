@@ -212,7 +212,7 @@ private theorem xiEntire_second_one :
   · funext z
     rw [xiEntire_deriv_eq]
     rfl
-  · norm_num [id_eq, Pi.sub_apply, Pi.mul_apply]
+  · norm_num [id_eq, Pi.sub_apply, Pi.mul_apply] <;> ring
 
 private theorem xi_logDeriv_one :
     logDeriv xiEntire 1 = completedRiemannZeta₀ 1 := by
@@ -235,6 +235,69 @@ private theorem xi_logDeriv_second_re_pos :
   simp [Complex.mul_re, Complex.sub_re, pow_two]
   have hp := mul_pos realLambdaZero_one_pos (sub_pos.mpr realLambdaZero_one_lt_two)
   linarith [realLambdaZero_deriv_one_nonneg]
+
+private theorem affine_minus_four_derivative (w : ℂ) :
+    HasDerivAt (fun z : ℂ => 1 - 4*z) (-4 : ℂ) w := by
+  convert (hasDerivAt_const w (1 : ℂ)).sub ((hasDerivAt_id w).const_mul 4) using 1 <;>
+    norm_num
+
+private theorem affine_plus_two_derivative (w : ℂ) :
+    HasDerivAt (fun z : ℂ => 1 + 2*z) (2 : ℂ) w := by
+  convert (hasDerivAt_const w (1 : ℂ)).add ((hasDerivAt_id w).const_mul 2) using 1 <;>
+    norm_num
+
+private theorem U_logDeriv_eq_near_zero :
+    logDeriv U_mellin =ᶠ[𝓝 (0 : ℂ)] fun w =>
+      -4 * logDeriv xiEntire (1-4*w) - 2 * logDeriv xiEntire (1+2*w) := by
+  have h₁ : Continuous (fun w : ℂ => xiEntire (1-4*w)) :=
+    differentiable_xiEntire.continuous.comp (by fun_prop)
+  have h₂ : Continuous (fun w : ℂ => xiEntire (1+2*w)) :=
+    differentiable_xiEntire.continuous.comp (by fun_prop)
+  have hn₁ := h₁.continuousAt (x := (0 : ℂ)) |>.eventually_ne
+    (show xiEntire (1-4*(0 : ℂ)) ≠ 0 by simp)
+  have hn₂ := h₂.continuousAt (x := (0 : ℂ)) |>.eventually_ne
+    (show xiEntire (1+2*(0 : ℂ)) ≠ 0 by simp)
+  filter_upwards [hn₁,hn₂] with w h₁w h₂w
+  have hU : U_mellin = fun z => xiEntire (1-4*z) / xiEntire (1+2*z) := by
+    funext z
+    rw [U_mellin, xiEntire_one_sub]
+  rw [hU, logDeriv_fun_div w h₁w h₂w
+    ((differentiable_xiEntire (1-4*w)).comp w (affine_minus_four_derivative w).differentiableAt)
+    ((differentiable_xiEntire (1+2*w)).comp w (affine_plus_two_derivative w).differentiableAt),
+    logDeriv_fun_comp (differentiable_xiEntire _) (affine_minus_four_derivative w).differentiableAt,
+    logDeriv_fun_comp (differentiable_xiEntire _) (affine_plus_two_derivative w).differentiableAt,
+    (affine_minus_four_derivative w).deriv, (affine_plus_two_derivative w).deriv]
+  ring
+
+private theorem U_logDeriv_zero :
+    logDeriv U_mellin 0 = -6 * completedRiemannZeta₀ 1 := by
+  rw [U_logDeriv_eq_near_zero.eq_of_nhds]
+  norm_num [xi_logDeriv_one]
+  ring
+
+private theorem U_logDeriv_second :
+    HasDerivAt (logDeriv U_mellin)
+      (12 * (2*completedRiemannZeta₀ 1 + 2*deriv completedRiemannZeta₀ 1 -
+        completedRiemannZeta₀ 1 ^ 2)) 0 := by
+  let q : ℂ := 2*completedRiemannZeta₀ 1 + 2*deriv completedRiemannZeta₀ 1 -
+    completedRiemannZeta₀ 1 ^ 2
+  have h₁ : HasDerivAt (logDeriv xiEntire) q (1-4*(0 : ℂ)) := by
+    simpa [q] using xi_logDeriv_second
+  have h₂ : HasDerivAt (logDeriv xiEntire) q (1+2*(0 : ℂ)) := by
+    simpa [q] using xi_logDeriv_second
+  have h := ((h₁.comp 0 (affine_minus_four_derivative 0)).const_mul (-4)).sub
+    ((h₂.comp 0 (affine_plus_two_derivative 0)).const_mul 2)
+  apply HasDerivAt.congr_of_eventuallyEq _ U_logDeriv_eq_near_zero
+  convert h using 1
+  · rfl
+  · dsimp [q]
+    ring
+
+private theorem U_logDeriv_second_re_pos :
+    0 < (deriv (logDeriv U_mellin) 0).re := by
+  rw [U_logDeriv_second.deriv, ← xi_logDeriv_second.deriv]
+  simpa [Complex.mul_re] using mul_pos (by norm_num : (0 : ℝ) < 12)
+    xi_logDeriv_second_re_pos
 
 end
 
