@@ -25,13 +25,11 @@ namespace TruthMines.Results.GL4BeyondEndoscopy
 
 private theorem eventually_rational_norm_le_one4 (x : ℚ) :
     ∀ᶠ v : FinPlace ℚ in cofinite, ‖algebraMap ℚ (Place.fin v).Completion x‖ ≤ 1 := by
-  exact (Place.eventually_iff_fin.mp (Place.eventually_le_one x)).mono fun v hv => by
-    rwa [Place.norm_algebraMap]
+  exact (Place.eventually_iff_fin.mp (Place.eventually_le_one x)).mono fun v hv => (Place.norm_algebraMap (Place.fin v) x).trans_le hv
 
 private theorem eventually_rational_norm_one4 {x : ℚ} (hx : x ≠ 0) :
     ∀ᶠ v : FinPlace ℚ in cofinite, ‖algebraMap ℚ (Place.fin v).Completion x‖ = 1 := by
-  exact (Place.eventually_iff_fin.mp (Place.eventually_one hx)).mono fun v hv => by
-    rwa [Place.norm_algebraMap]
+  exact (Place.eventually_iff_fin.mp (Place.eventually_one hx)).mono fun v hv => (Place.norm_algebraMap (Place.fin v) x).trans hv
 
 private theorem eventually_rational_poly_integral4 (p : ℚ[X]) :
     ∀ᶠ v : FinPlace ℚ in cofinite,
@@ -89,7 +87,7 @@ theorem eventually_isGoodQuarticPlace4 (γ : Matrix.GeneralLinearGroup (Fin 4) �
     change (γ.val.map φ).charpoly = _
     exact Matrix.charpoly_map γ.val φ
   have hbez : P₀*A.charpoly + Q₀*A.charpoly.derivative = 1 := by
-    apply Polynomial.map_injective (show Function.Injective ι from Subtype.val_injective)
+    apply Polynomial.map_injective ι (show Function.Injective ι from Subtype.val_injective)
     rw [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_mul,Polynomial.map_one,
       hP₀,hQ₀,← Polynomial.derivative_map,hpoly,Polynomial.derivative_map]
     simpa only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_one] using

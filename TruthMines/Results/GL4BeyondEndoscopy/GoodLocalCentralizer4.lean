@@ -25,7 +25,7 @@ open TruthMines.Core.NumberTheory.Automorphic.Spherical
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
-private theorem charpolyCoeff_scaled_four {F : Type*} [Field F] (c : F)
+theorem charpolyCoeff_scaled_four {F : Type*} [Field F] (c : F)
     (A : Matrix (Fin 4) (Fin 4) F) (j : ℕ) (hj : j ≤ 4) :
     (c • A).charpoly.coeff (4-j) = c^j*A.charpoly.coeff (4-j) := by
   have hj' : j ≤ Fintype.card (Fin 4) := by simpa using hj
@@ -84,7 +84,7 @@ theorem integral_entries_of_good_centralizer4 (A B : M F)
   have hAS : Commute A₀ S₀ := by
     change A₀*S₀=S₀*A₀
     apply Matrix.map_injective (show Function.Injective (ι) from Subtype.val_injective)
-    simp only [Matrix.map_mul,A₀,S₀,localMatrixLift4_map]
+    simp only [Matrix.map_mul,A₀,S₀]
     change A*(c • B) = (c • B)*A
     rw [Matrix.mul_smul,Matrix.smul_mul,hAB.eq]
   have hpoly : (S₀.map red).charpoly = (X : k[X])^4 := by
@@ -107,15 +107,15 @@ theorem integral_entries_of_good_centralizer4 (A B : M F)
         exact (mul_le_of_le_one_right (by positivity) (hB j)).trans_lt
           (pow_lt_one₀ (norm_nonneg c) hc hpos.ne')
       rw [Matrix.charpoly_map,Polynomial.coeff_map,residue_eq_zero_iff_norm.mpr hnorm,
-        Polynomial.coeff_X_pow,if_neg hj.ne]
+        Polynomial.coeff_X_pow,ite_eq_right hj.ne]
     · by_cases he : j = 4
       · subst j
         rw [show (S₀.map red).charpoly.coeff 4 = 1 by
           simpa only [Matrix.charpoly_natDegree_eq_dim,Fintype.card_fin] using
-            (S₀.map red).charpoly_monic.coeff_natDegree,Polynomial.coeff_X_pow,if_pos rfl]
+            (S₀.map red).charpoly_monic.coeff_natDegree,Polynomial.coeff_X_pow,ite_eq_left rfl]
       · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (show (S₀.map red).charpoly.natDegree < j by
           rw [Matrix.charpoly_natDegree_eq_dim,Fintype.card_fin]; omega),
-          Polynomial.coeff_X_pow,if_neg he]
+          Polynomial.coeff_X_pow,ite_eq_right he]
   have hpow : (S₀.map red)^4 = 0 := by
     have h := Matrix.aeval_self_charpoly (S₀.map red)
     rwa [hpoly,map_pow,aeval_X] at h

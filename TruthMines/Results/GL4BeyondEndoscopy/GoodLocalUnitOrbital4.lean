@@ -57,7 +57,7 @@ theorem goodQuartic_integralConjugacy4 (v : FinPlace ℚ) (γ : Matrix.GeneralLi
   let A := localMatrixLift4 F a.val hA
   let B := localMatrixLift4 F b.val (finitePlaceIntegralEntryNorm v hx)
   have hpoly : A.charpoly = B.charpoly := by
-    apply Polynomial.map_injective (show Function.Injective φ from Subtype.val_injective)
+    apply Polynomial.map_injective φ (show Function.Injective φ from Subtype.val_injective)
     rw [← Matrix.charpoly_map,← Matrix.charpoly_map]
     change a.val.charpoly = b.val.charpoly
     exact (Matrix.charpoly_units_conj' x a.val).symm
@@ -104,7 +104,7 @@ theorem localCentralizerHaar4_unitMass_compactOpen (v : FinPlace ℚ) (γ : Matr
   have hfin : μ S ≠ ∞ := hc.measure_ne_top
   have hr : 0 < μ.real S := ENNReal.toReal_pos hp.ne' hfin
   change (ENNReal.ofReal (Place.positiveOrOne (μ.real S)⁻¹) • μ) S = 1
-  rw [Measure.smul_apply,smul_eq_mul,Place.positiveOrOne,if_pos (inv_pos.mpr hr)]
+  rw [Measure.smul_apply,smul_eq_mul,Place.positiveOrOne,ite_eq_left (inv_pos.mpr hr)]
   calc
     _ = ENNReal.ofReal ((μ.real S)⁻¹) * ENNReal.ofReal (μ.real S) := by rw [ENNReal.ofReal_toReal hfin]
     _ = ENNReal.ofReal ((μ.real S)⁻¹*μ.real S) := (ENNReal.ofReal_mul (inv_nonneg.mpr hr.le)).symm
@@ -178,10 +178,10 @@ theorem goodQuartic_unitOrbital4 (v : FinPlace ℚ) (γ : Matrix.GeneralLinearGr
     · obtain ⟨g,hg,rfl⟩ := hq
       have ha : a ∈ H := hv.choose_spec.1
       rw [descend_inverseCoset,Set.indicator_of_mem (show inverseCoset C g ∈ Q from ⟨g,hg,rfl⟩)]
-      exact if_pos (H.mul_mem (H.mul_mem (H.inv_mem hg) ha) hg)
+      exact ite_eq_left (H.mul_mem (H.mul_mem (H.inv_mem hg) ha) hg)
     · obtain ⟨g,rfl⟩ := inverseCoset_surj C q
       rw [descend_inverseCoset,Set.indicator_of_notMem hq]
-      apply if_neg
+      apply ite_eq_right
       intro hg
       obtain ⟨k,hk⟩ := goodQuartic_integralConjugacy4 v γ hv g hg
       have hc : g*k.val⁻¹ ∈ C := by
@@ -211,7 +211,7 @@ theorem eventual_padicOrbitalIntegral4_one (p : ℕ) (hp : p.Prime) (k : ℕ)
   filter_upwards [eventually_isGoodQuarticPlace4 γ hg,hne] with v hv hn
   have he : beLocalTestFunction4 p hp k v = fun g => if g ∈ Hyperspecial 4 v then 1 else 0 := by
     funext g
-    rw [beLocalTestFunction4,if_neg hn,detShellMatrixIndicator4_zero]
+    rw [beLocalTestFunction4,ite_eq_right hn,detShellMatrixIndicator4_zero]
   rw [he]
   exact goodQuartic_unitOrbital4 v γ hg hv
 
