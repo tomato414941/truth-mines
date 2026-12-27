@@ -29,20 +29,23 @@ variable (D : Conn) (g : PseudoRiemannianMetric I₀ M) (p : M)
 variable (K L : ∀ q : M, TangentSpace I₀ q →L[ℝ] TangentSpace I₀ q →L[ℝ] ℝ)
 variable (hK : BilinearDifferentiableAt K p) (hL : BilinearDifferentiableAt L p)
 
-theorem bilinearDifferentiableAt_add : BilinearDifferentiableAt (fun q => K q + L q) p := by
+theorem bilinearDifferentiableAt_add (p : M) (K L : ∀ q : M, TangentSpace I₀ q →L[ℝ] TangentSpace I₀ q →L[ℝ] ℝ)
+    (hK : BilinearDifferentiableAt K p) (hL : BilinearDifferentiableAt L p) : BilinearDifferentiableAt (fun q => K q + L q) p := by
   intro Y Z hY hZ
   have e : (fun q => (K q+L q) (Y q) (Z q)) =
       (fun q => K q (Y q) (Z q)) + (fun q => L q (Y q) (Z q)) := rfl
   rw [e]
   exact (hK Y Z hY hZ).add (hL Y Z hY hZ)
 
-theorem bilinearDifferentiableAt_const_smul (a : ℝ) : BilinearDifferentiableAt (fun q => a • K q) p := by
+theorem bilinearDifferentiableAt_const_smul (p : M) (K : ∀ q : M, TangentSpace I₀ q →L[ℝ] TangentSpace I₀ q →L[ℝ] ℝ)
+    (hK : BilinearDifferentiableAt K p) (a : ℝ) : BilinearDifferentiableAt (fun q => a • K q) p := by
   intro Y Z hY hZ
   have e : (fun q => (a • K q) (Y q) (Z q)) = (fun _ : M => a) * (fun q => K q (Y q) (Z q)) := rfl
   rw [e]
   exact mdifferentiableAt_const.mul (hK Y Z hY hZ)
 
-private theorem secondFormRate_add (t u v : TangentSpace I₀ p) :
+private theorem secondFormRate_add (D : Conn) (p : M) (K L : ∀ q : M, TangentSpace I₀ q →L[ℝ] TangentSpace I₀ q →L[ℝ] ℝ)
+    (hK : BilinearDifferentiableAt K p) (hL : BilinearDifferentiableAt L p) (t u v : TangentSpace I₀ p) :
     covariantSecondFormAt D (fun q => K q + L q) p t u v =
       covariantSecondFormAt D K p t u v + covariantSecondFormAt D L p t u v := by
   let Y := extend E u
@@ -58,7 +61,8 @@ private theorem secondFormRate_add (t u v : TangentSpace I₀ p) :
   simp only [add_apply]
   ring
 
-private theorem secondFormRate_const_smul (a : ℝ) (t u v : TangentSpace I₀ p) :
+private theorem secondFormRate_const_smul (D : Conn) (p : M) (K : ∀ q : M, TangentSpace I₀ q →L[ℝ] TangentSpace I₀ q →L[ℝ] ℝ)
+    (hK : BilinearDifferentiableAt K p) (a : ℝ) (t u v : TangentSpace I₀ p) :
     covariantSecondFormAt D (fun q => a • K q) p t u v =
       a * covariantSecondFormAt D K p t u v := by
   let Y := extend E u
@@ -107,12 +111,13 @@ variable (ht : D.torsion = 0)
 /-- The actual scalar equation `□φ = V'(φ)`, for the native scalar field
 and its potential. It uses the same geometric wave operator as the
 stress-energy identity. -/
-def ScalarEquation (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ) (V : ℝ → ℝ) : Prop :=
+def ScalarEquation (D : Conn) (G : LorentzianMetric I₀ M) (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ) (V : ℝ → ℝ) : Prop :=
   ∀ p, scalarWave G.toPseudoRiemannianMetric D φ hφ p = deriv V (φ p)
 
 /-- The covariant divergence of the genuine scalar stress vanishes on
 solutions of the actual scalar equation, in arbitrary Lorentzian dimension. -/
-theorem scalar_conservation (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ)
+theorem scalar_conservation (D : Conn) (G : LorentzianMetric I₀ M)
+    (hm : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ)
     (V : ℝ → ℝ) (hV : ContDiff ℝ ∞ V) (hEq : ScalarEquation D G φ hφ V) (p : M) :
     let hU : MDiffAt (V ∘ φ) p :=
       ((hV.differentiable (by simp) (φ p)).mdifferentiableAt).comp p (hφ.mdifferentiableAt (by simp))
@@ -123,12 +128,13 @@ theorem scalar_conservation (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ)
   rw [scalarStress_divergence G.toPseudoRiemannianMetric D hm ht φ hφ V hV p w,hEq p,sub_self,zero_mul,zero_apply]
 
 /-- The source-free Maxwell equations in the genuine exterior calculus. -/
-def MaxwellEquation (A : CoefficientSmoothForm E M ℝ 2) : Prop :=
+def MaxwellEquation (D : Conn) (G : LorentzianMetric I₀ M) (A : CoefficientSmoothForm E M ℝ 2) : Prop :=
   A.exteriorDerivative.field = 0 ∧ ∀ p, maxwellCurrent G.toPseudoRiemannianMetric D A p = 0
 
 /-- The intrinsic Maxwell stress is covariantly conserved, in arbitrary
 Lorentzian dimension, on source-free Maxwell fields. -/
-theorem maxwell_conservation (A : CoefficientSmoothForm E M ℝ 2)
+theorem maxwell_conservation (D : Conn) (G : LorentzianMetric I₀ M)
+    (hm : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (A : CoefficientSmoothForm E M ℝ 2)
     (hA : MaxwellEquation D G A) (p : M) :
     bilinearDivergence G.toPseudoRiemannianMetric D (maxwellStress G.toPseudoRiemannianMetric A) p
       (maxwellStress_differentiable G.toPseudoRiemannianMetric D hm A p) = 0 := by
@@ -139,12 +145,13 @@ theorem maxwell_conservation (A : CoefficientSmoothForm E M ℝ 2)
 
 /-- The true Proca stress, with the kinetic field-strength term and the
 massive quadratic potential term. Here μ is the square of the physical mass. -/
-def procaStress (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ) (p : M) :
+def procaStress (G : LorentzianMetric I₀ M) (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ) (p : M) :
     TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p →L[ℝ] ℝ :=
   maxwellStress G.toPseudoRiemannianMetric A.exteriorDerivative p +
     μ • covectorStress G.toPseudoRiemannianMetric A (fun _ => 0) p
 
-theorem procaStress_differentiable (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ) (p : M) :
+theorem procaStress_differentiable (D : Conn) (G : LorentzianMetric I₀ M)
+    (hm : G.toPseudoRiemannianMetric.Compatible D) (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ) (p : M) :
     BilinearDifferentiableAt (procaStress G A μ) p :=
   bilinearDifferentiableAt_add p _ _
     (maxwellStress_differentiable G.toPseudoRiemannianMetric D hm A.exteriorDerivative p)
@@ -154,7 +161,10 @@ theorem procaStress_differentiable (A : CoefficientSmoothForm E M ℝ 1) (μ : �
 
 /-- The intrinsic Proca stress-energy is conserved by its own equation.
 This uses the derived Lorenz constraint, not any additional hypothesis. -/
-theorem proca_conservation (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ)
+theorem proca_conservation (D : Conn) (G : LorentzianMetric I₀ M)
+    (hm : G.toPseudoRiemannianMetric.Compatible D)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := I₀)
+      (V := (TangentSpace I₀ : M → Type _)) E ∞ D.toFun U) (ht : D.torsion = 0) (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ)
     (hA : ProcaEquation G.toPseudoRiemannianMetric D A μ) (p : M) :
     bilinearDivergence G.toPseudoRiemannianMetric D (procaStress G A μ) p
       (procaStress_differentiable D G hm A μ p) = 0 := by
