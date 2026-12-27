@@ -460,8 +460,8 @@ the finite product of the respective integer rings. -/
 def localProductIntegerEquiv4 : Z ≃+* ((w : W) → w.val.subring) where
   toFun x w := ⟨x.val w,x.property w⟩
   invFun x := ⟨fun w => (x w).val,fun w => (x w).property⟩
-  left_inv x := Subtype.ext rfl
-  right_inv x := funext fun w => Subtype.ext rfl
+  left_inv _ := Subtype.ext rfl
+  right_inv _ := funext fun _ => Subtype.ext rfl
   map_mul' _ _ := rfl
   map_add' _ _ := rfl
 
@@ -487,7 +487,8 @@ theorem localProductValuationGenerator4_ne_zero (k : W → ℕ) (w : W) :
     (localProductValuationGenerator4 P v k).val w ≠ 0 := by
   have h : (localProductUniformizer4 P v w)^k w ≠ 0 :=
     pow_ne_zero _ (localProductUniformizer4_irreducible P v w).ne_zero
-  exact Subtype.coe_ne_zero.mpr h
+  intro hz
+  exact h (Subtype.ext hz)
 
 /-- Every ideal of the actual integer product which is nonzero in
 every component has a generator given by genuine uniformizer powers.
@@ -536,9 +537,9 @@ theorem localProductIdeal_eq_valuationGenerator4 (I : Ideal Z)
     apply Ideal.mem_span_singleton'.mpr
     refine ⟨e d w,?_⟩
     rw [map_mul,Pi.mul_apply]
-    exact congrArg (fun t => e d w * t w)
-      (show (fun w => (localProductUniformizer4 P v w)^k w) =
-        e (localProductValuationGenerator4 P v k) from (e.apply_symm_apply _).symm)
+    have he : e (localProductValuationGenerator4 P v k) w =
+      (localProductUniformizer4 P v w)^k w := congrFun (e.apply_symm_apply _) w
+    rw [he]
 
 theorem localProductValuationGenerator4_span_injective :
     Function.Injective (fun k : W → ℕ => Ideal.span ({localProductValuationGenerator4 P v k} : Set Z)) := by
@@ -556,7 +557,8 @@ theorem localProductValuationGenerator4_span_injective :
     (localProductUniformizer4_irreducible P v w),
     ←IsDiscreteValuationRing.idealOrderIsoENat_symm_apply_coe_of_irreducible (l w)
     (localProductUniformizer4_irreducible P v w)] at h'
-  exact_mod_cast (IsDiscreteValuationRing.idealOrderIsoENat w.val.subring).symm.injective h'
+  have hn := (IsDiscreteValuationRing.idealOrderIsoENat w.val.subring).symm.injective h'
+  exact ENat.coe_inj.mp hn
 
 end Local
 
