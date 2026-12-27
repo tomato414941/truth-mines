@@ -62,7 +62,7 @@ private theorem splitFourthRoot4_hasFDerivAt (ε : ℝ) (u : V3)
   change HasFDerivAt (splitFourthRoot4 ε) _ u at h
   apply h.congr_fderiv
   ext v
-  simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,
+  simp only [_root_.add_apply,_root_.smul_apply,
     ContinuousLinearMap.comp_apply,ContinuousLinearMap.toSpanSingleton_apply,
     splitProj4,ContinuousLinearMap.proj_apply,smul_eq_mul,splitFourthRoot4,splitRootProduct4,
     Pi.mul_apply]
@@ -92,7 +92,7 @@ theorem splitVieta4_hasFDerivAt (ε : ℝ) (u : V3)
     apply h.congr_fderiv
     ext v
     rw [ContinuousLinearMap.comp_apply,ContinuousLinearMap.proj_apply,splitVietaDerivative4_apply]
-    simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,
+    simp only [_root_.add_apply,_root_.smul_apply,
       splitProj4,ContinuousLinearMap.proj_apply,smul_eq_mul]
     change v 0+v 1+v 2+(-(splitFourthRoot4 ε u/u 0)*v 0 +
       -(splitFourthRoot4 ε u/u 1)*v 1 + -(splitFourthRoot4 ε u/u 2)*v 2) =
@@ -104,8 +104,8 @@ theorem splitVieta4_hasFDerivAt (ε : ℝ) (u : V3)
     apply h.congr_fderiv
     ext v
     rw [ContinuousLinearMap.comp_apply,ContinuousLinearMap.proj_apply,splitVietaDerivative4_apply]
-    simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,
-      splitProj4,ContinuousLinearMap.proj_apply,smul_eq_mul,Pi.mul_apply]
+    simp only [_root_.add_apply,_root_.smul_apply,
+      splitProj4,ContinuousLinearMap.proj_apply,smul_eq_mul]
     simp [splitVietaDerivativeMatrix4]
     field_simp [hu.1,hu.2.1,hu.2.2]
     ring
@@ -114,7 +114,7 @@ theorem splitVieta4_hasFDerivAt (ε : ℝ) (u : V3)
     apply h.congr_fderiv
     ext v
     rw [ContinuousLinearMap.comp_apply,ContinuousLinearMap.proj_apply,splitVietaDerivative4_apply]
-    simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,
+    simp only [_root_.add_apply,_root_.smul_apply,
       splitProj4,ContinuousLinearMap.proj_apply,smul_eq_mul,Pi.mul_apply]
     simp [splitVietaDerivativeMatrix4]
     field_simp [hu.1,hu.2.1,hu.2.2]

@@ -55,7 +55,7 @@ theorem isOpen_splitRootChamber4 (ε : ℝ) (σ : Equiv.Perm (Fin 4)) :
   let T : Set V4 := {r | StrictMono (r ∘ σ)}
   have hT : IsOpen T := by
     have he : T = ⋂ i : Fin 4, ⋂ j : Fin 4, ⋂ _ : i < j,
-        {r | r (σ i) < r (σ j)} := by ext r; simp [T,StrictMono,Function.comp_def]
+        {r | r (σ i) < r (σ j)} := by ext r; simp [T,StrictMono]
     rw [he]
     exact isOpen_iInter_of_finite fun i => isOpen_iInter_of_finite fun j =>
       isOpen_iInter_of_finite fun _ => isOpen_lt (continuous_apply _) (continuous_apply _)
@@ -113,7 +113,8 @@ theorem pairwise_disjoint_splitRootChamber4 (ε : ℝ) :
       Set.range (splitRoots4 ε u ∘ p) = Set.range (splitRoots4 ε u) :=
     p.surjective.range_comp _
   have he := (hu.2.range_inj_of_wellFoundedLT hv.2).mp ((hss σ).trans (hss τ).symm)
-  ext i
+  apply Equiv.ext
+  intro i
   exact hr (congrFun he i)
 
 def quarticRootPolynomial4 (r : V4) : ℝ[X] := ∏ i : Fin 4, (X - C (r i))
@@ -215,7 +216,7 @@ theorem splitVieta4_image_chamber (ε : ℝ) (hε : ε ≠ 0) (σ : Equiv.Perm (
       rw [← hbc,← hc,quarticDiscPoly_vieta] at hp
       intro i j hij
       fin_cases i <;> fin_cases j <;> try rfl
-      all_goals exfalso; apply hp; rw [hij]; ring
+      all_goals dsimp [x] at hij ⊢; exfalso; apply hp; dsimp [x]; rw [hij]; ring
     obtain ⟨τ,hτ⟩ := exists_strictMono_rootPerm4 x hj
     let r : V4 := x ∘ τ ∘ σ.symm
     have hr : StrictMono (r ∘ σ) := by
