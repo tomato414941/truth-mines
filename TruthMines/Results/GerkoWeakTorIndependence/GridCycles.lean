@@ -38,7 +38,7 @@ def cxy (s : S) : F := s.snd.snd
 theorem act_sum_coords (u v : S) :
     x • u + y • v = mkS 0 (c0 u) (c0 v) (cy u + cx v) := by
   conv_lhs => rw [mkS_surj u,mkS_surj v]
-  simp [c0,cx,cy]
+  simp only [x_act_mk,y_act_mk,mkS_add,c0,cx,cy,zero_add,add_zero]
 
 theorem F_add_self (a : F) : a+a=0 := by
   rw [← two_mul]
@@ -104,7 +104,7 @@ theorem grid_exact (n : ℕ) (v : Fin (n+2) → S)
     · let q : Fin (n+1) := ⟨p.val-1,by omega⟩
       have h₁ : p=q.succ := Fin.ext (by dsimp [q]; omega)
       have h₂ : (⟨p.val-1, by omega⟩ : Fin (n+2)) = q.castSucc := Fin.ext rfl
-      simp only [w,Fin.val_castSucc, dif_neg hp, c0_mk,h₂]
+      simp only [w,Fin.val_castSucc, dite_eq_right hp, c0_mk,h₂]
       rw [h₁]
       exact (grid_cycle_coeff v hv q).2.2.symm
   have hwx : cx (w p.castSucc)=0 := by

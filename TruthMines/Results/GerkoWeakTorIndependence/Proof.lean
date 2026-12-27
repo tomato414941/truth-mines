@@ -15,8 +15,11 @@ theorem V_zero_nonzero : ¬ IsZero (V.homology 0) := by
   have he : V.ExactAt 0 := (HomologicalComplex.exactAt_iff_isZero_homology _ _).2 h
   rw [HomologicalComplex.exactAt_iff' _ 1 0 0 (by simp) (by simp),
     ShortComplex.moduleCat_exact_iff] at he
+  change ∀ v : V.X 0, V.d 0 0 v=0 → ∃ w : V.X 1, V.d (0+1) 0 w=v at he
   let v : V.X 0 := fromCoords 0 (fun _ => 1)
-  obtain ⟨w,hw⟩ := he v (by rw [V.shape 0 0 (by simp),zero_apply])
+  obtain ⟨w,hw⟩ := he v (by
+    rw [V.shape 0 0 (by simp)]
+    rfl)
   apply grid_zero_class_nonzero
   refine ⟨coords 1 w,?_⟩
   rw [← native_grid_diff 0 w,hw]
@@ -36,7 +39,7 @@ theorem finiteC : Module.Finite R C := by
 theorem free_not_annihilated (M : ModuleCat R) [Nontrivial M]
     (r : R) (hr : r≠0) (ha : ∀ a : M, r • a=0) : ¬ Module.Free R M := by
   intro h
-  letI := h
+  let := h
   exact hr (eq_of_smul_eq_smul fun a : M => by rw [ha,zero_smul])
 
 theorem principal_not_top (r : R) (hr : r*r=0) (hn : r≠0) :
@@ -53,7 +56,7 @@ theorem principal_not_top (r : R) (hr : r*r=0) (hn : r≠0) :
 
 theorem nonfreeQuot (r : R) (h : r*r=0) (hn : r≠0) :
     ¬ Module.Free R (quotientObj r) := by
-  haveI : Nontrivial (R ⧸ Ideal.span ({r} : Set R)) :=
+  have : Nontrivial (R ⧸ Ideal.span ({r} : Set R)) :=
     Ideal.Quotient.nontrivial_iff.2 (principal_not_top r h hn)
   apply free_not_annihilated (quotientObj r) r hn
   intro a

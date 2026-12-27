@@ -41,26 +41,36 @@ theorem pair_d_unitor (n : ℕ) :
   ext1
   apply TensorProduct.ext'
   intro b r
-  simp [TB,ModuleCat.comp_apply,ModuleCat.MonoidalCategory.whiskerLeft_apply,
-    ModuleCat.MonoidalCategory.rightUnitor_hom_apply,mulActionHom_apply,smul_eq_mul,
-    mul_smul,smul_comm]
+  change RB.hom (b ⊗ₜ[R] (x * (show R from r))) = x • RB.hom (b ⊗ₜ[R] r)
+  calc
+    _ = (x*(show R from r)) • b := ModuleCat.MonoidalCategory.rightUnitor_hom_apply b _
+    _ = x • ((show R from r) • b) := mul_smul _ _ _
+    _ = _ := congrArg (fun a : B => x • a)
+      (ModuleCat.MonoidalCategory.rightUnitor_hom_apply b (show R from r)).symm
 
+set_option backward.isDefEq.respectTransparency false in
 theorem pair_not_exact (n : ℕ) : ¬ K.ExactAt (n+1) := by
   intro he
   rw [HomologicalComplex.exactAt_iff' _ (n+1+1) (n+1) n (by simp) (by simp),
       ShortComplex.moduleCat_exact_iff] at he
-  let v : K.X (n+1) := RB.inv zB
+  change ∀ v : (B ⊗ unitR), K.d (n+1) n v = 0 →
+    ∃ w : (B ⊗ unitR), K.d (n+2) (n+1) w=v at he
+  let v : B ⊗ unitR := RB.inv zB
+  have hv : RB.hom v=zB := Iso.inv_hom_id_apply RB zB
   have hz : K.d (n+1) n v=0 := by
     apply (ModuleCat.mono_iff_injective RB.hom).1 inferInstance
     have e := congrArg (fun (f : K.X (n+1) ⟶ B) => f v) (pair_d_unitor n)
-    change RB.hom (K.d (n+1) n v) = x • RB.hom (RB.inv zB) at e
-    simpa [Iso.inv_hom_id_apply, x_act_zB] using e
+    change RB.hom (K.d (n+1) n v) = x • RB.hom v at e
+    calc
+      _ = x • RB.hom v := e
+      _ = x • zB := congrArg (fun a : B => x • a) hv
+      _ = 0 := x_act_zB
+      _ = RB.hom 0 := (map_zero RB.hom.hom).symm
   obtain ⟨w,hw⟩ := he v hz
   have e := congrArg (fun (f : K.X (n+2) ⟶ B) => f w) (pair_d_unitor (n+1))
   change RB.hom (K.d (n+2) (n+1) w) = x • RB.hom w at e
-  rw [hw] at e
-  exact zB_not_range_x (RB.hom w) (by
-    simpa [v,Iso.inv_hom_id_apply] using e.symm)
+  exact zB_not_range_x (RB.hom w) (e.symm.trans ((congrArg
+    (fun a : B ⊗ unitR => RB.hom a) hw).trans hv))
 
 theorem pair_tor_nonzero (n : ℕ) :
     ¬ IsZero (((CategoryTheory.Tor (ModuleCat R) (n+1)).obj B).obj A) := by
