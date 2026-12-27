@@ -124,30 +124,10 @@ structure HorizonFace where
 def HorizonFace.current (H : HorizonFace) (μ y : ℝ) : ℝ :=
   -(2*μ⁻¹^2)*(H.offset y*H.axial y*H.lapseNormal y)
 
-theorem HorizonFace.continuous_current (H : HorizonFace) {μ : ℝ} : Continuous (H.current μ) :=
-  continuous_const.mul ((H.continuous_offset.mul H.continuous_axial).mul H.continuous_normal)
-
 /-- Signed inward-lapse-weighted integral of the logarithmic area-density ratio on the two
 horizons. The normal derivative uses increasing rectangle coordinate on *both* faces. -/
 def horizonEntropy (μ c d : ℝ) (L R : HorizonFace) : ℝ :=
   ∫y in c..d, R.current μ y-L.current μ y
-
-/-- Inward lapse derivative has opposite coordinate signs at the two ends.
-Thus pointwise domination of both area-density profiles implies a nonnegative
-single entropy. No sign on the twist is used in this elementary implication. -/
-theorem horizonEntropy_nonneg_of_domination {μ c d : ℝ} (hy : c≤d) {L R : HorizonFace}
-    (h : ∀y∈Set.Icc c d, 0≤L.offset y ∧ 0≤R.offset y ∧ 0≤L.axial y ∧ 0≤R.axial y ∧
-      0≤L.lapseNormal y ∧ R.lapseNormal y≤0) :
-    0≤horizonEntropy μ c d L R := by
-  apply intervalIntegral.integral_nonneg hy
-  intro y iy
-  obtain ⟨dL,dR,vL,vR,nL,nR⟩ := h y iy
-  unfold HorizonFace.current
-  have wl : 0≤L.offset y*L.axial y*L.lapseNormal y := mul_nonneg (mul_nonneg dL vL) nL
-  have wr : R.offset y*R.axial y*R.lapseNormal y≤0 := mul_nonpos_of_nonneg_of_nonpos (mul_nonneg dR vR) nR
-  have w : 0≤2*μ⁻¹^2 := by positivity
-  exact sub_nonneg.mpr ((mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr w) wl).trans
-    (mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr w) wr))
 
 /-- Individual physical fields approach their traces linearly in normal distance.
 Neither trace of the logarithmic density offset is required to vanish. -/

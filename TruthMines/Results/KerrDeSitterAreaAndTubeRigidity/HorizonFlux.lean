@@ -19,6 +19,26 @@ open TruthMines.Core.Geometry.Lorentzian.Ernst
 open TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate
 namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Routhian
 
+theorem HorizonFace.continuous_current (H : HorizonFace) {μ : ℝ} : Continuous (H.current μ) :=
+  continuous_const.mul ((H.continuous_offset.mul H.continuous_axial).mul H.continuous_normal)
+
+/-- Inward lapse derivative has opposite coordinate signs at the two ends.
+Thus pointwise domination of both area-density profiles implies a nonnegative
+single entropy. No sign on the twist is used in this elementary implication. -/
+theorem horizonEntropy_nonneg_of_domination {μ c d : ℝ} (hy : c≤d) {L R : HorizonFace}
+    (h : ∀y∈Set.Icc c d, 0≤L.offset y ∧ 0≤R.offset y ∧ 0≤L.axial y ∧ 0≤R.axial y ∧
+      0≤L.lapseNormal y ∧ R.lapseNormal y≤0) :
+    0≤horizonEntropy μ c d L R := by
+  apply intervalIntegral.integral_nonneg hy
+  intro y iy
+  obtain ⟨dL,dR,vL,vR,nL,nR⟩ := h y iy
+  unfold HorizonFace.current
+  have wl : 0≤L.offset y*L.axial y*L.lapseNormal y := mul_nonneg (mul_nonneg dL vL) nL
+  have wr : R.offset y*R.axial y*R.lapseNormal y≤0 := mul_nonpos_of_nonneg_of_nonpos (mul_nonneg dR vR) nR
+  have w : 0≤2*μ⁻¹^2 := by positivity
+  exact sub_nonneg.mpr ((mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr w) wl).trans
+    (mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr w) wr))
+
 private theorem expand_flux (U V Y dk du dY : (ℝ×ℝ)→ℝ) (i : Fin 2) (p : ℝ×ℝ)
     (hu : DifferentiableAt ℝ U p) (hv : DifferentiableAt ℝ V p) :
     let D:=directional (directions i)
