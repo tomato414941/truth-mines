@@ -27,7 +27,7 @@ local notation "N4" => UpperCoordinates 4
 local notation "N6" => Fin 6 → ℝ
 local notation "K4" => orthInGL 4
 
-private def rootLexFun4 : Fin 6 → Unitriangular.UpperIndex 4 :=
+def rootLexFun4 : Fin 6 → Unitriangular.UpperIndex 4 :=
   ![⟨(0,1),by decide⟩,⟨(0,2),by decide⟩,⟨(0,3),by decide⟩,
     ⟨(1,2),by decide⟩,⟨(1,3),by decide⟩,⟨(2,3),by decide⟩]
 
@@ -58,11 +58,16 @@ theorem upperUnitriangularGL4_eq_rootChart4 (x : N6) :
     | exact (rootLexChart4_apply x 4).symm
     | exact (rootLexChart4_apply x 5).symm
 
-theorem measurable_upperUnitriangularGL4 : Measurable upperUnitriangularGL4 := by
-  have h : upperUnitriangularGL4 = fun x => (rootChart 4 (rootLexChart4 x)).val :=
-    funext upperUnitriangularGL4_eq_rootChart4
-  rw [h]
-  exact continuous_rootGL4.measurable.comp rootLexChart4.measurable
+theorem continuous_upperUnitriangularGL4 : Continuous upperUnitriangularGL4 := by
+  apply (realGL_chart 4).isEmbedding.isInducing.continuous_iff.mpr
+  change Continuous upperUnitriangularMat4
+  apply continuous_matrix
+  intro i j
+  fin_cases i <;> fin_cases j
+  all_goals first | exact continuous_const | exact continuous_apply _
+
+theorem measurable_upperUnitriangularGL4 : Measurable upperUnitriangularGL4 :=
+  continuous_upperUnitriangularGL4.measurable
 
 def splitTorusElement4 (t : Fin 4 → ℝˣ) : splitTorus4 :=
   ⟨splitTorusHom4 t,⟨t,rfl⟩⟩
@@ -77,9 +82,9 @@ def splitPrincipalNK4 (t : Fin 4 → ℝˣ) (p : N6 × K4) : RealGL4 :=
 theorem measurable_splitPrincipalNK4 (t : Fin 4 → ℝˣ) :
     Measurable (splitPrincipalNK4 t) := by
   unfold splitPrincipalNK4
-  exact (((continuous_subtype_val.comp continuous_snd).measurable.inv.mul measurable_const).mul
-    (measurable_upperUnitriangularGL4.comp measurable_fst)).mul
-    (continuous_subtype_val.comp continuous_snd).measurable
+  exact ((((continuous_subtype_val.comp continuous_snd).inv.mul continuous_const).mul
+    (continuous_upperUnitriangularGL4.comp continuous_fst)).mul
+    (continuous_subtype_val.comp continuous_snd)).measurable
 
 private theorem conj_invCoset_split4 (f : RealGL4 → ℂ) (t u : splitTorus4) (g : RealGL4) :
     f ((u.val*g)⁻¹*t.val*(u.val*g)) = f (g⁻¹*t.val*g) := by
@@ -143,10 +148,13 @@ theorem splitTorusOrbital4_eq_principalNK (f : RealGL4 → ℂ) (hf : Measurable
     change (upperUnitriangularGL4 p.1*p.2.val)⁻¹*splitTorusHom4 t*
       (upperUnitriangularGL4 p.1*p.2.val) =
       p.2.val⁻¹*splitTorusHom4 t*upperUnitriangularGL4 (R p.1)*p.2.val
-    rw [rootConjugation4_group]
-    group
+    calc
+      _ = p.2.val⁻¹*((upperUnitriangularGL4 p.1)⁻¹*splitTorusHom4 t*upperUnitriangularGL4 p.1)*p.2.val := by group
+      _ = p.2.val⁻¹*(splitTorusHom4 t*upperUnitriangularGL4 (R p.1))*p.2.val := by
+        rw [show splitTorusHom4 t*upperUnitriangularGL4 (R p.1) = _ from rootConjugation4_group t p.1]
+      _ = _ := by group
   rw [splitTorusOrbital4_eq_conjugatedNK f hf t]
-  rw [show (fun p => f (splitConjugatedNK4 t p)) = G ∘ E from funext hpoint,
+  rw [show (fun p => f (splitConjugatedNK4 t p)) = fun p => G (E p) from funext hpoint,
     ← integral_map hE.aemeasurable hG.aestronglyMeasurable,hmap,integral_smul_measure,
     ENNReal.toReal_ofReal (inv_nonneg.mpr hj),smul_smul]
   rfl
