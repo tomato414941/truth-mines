@@ -48,6 +48,24 @@ private theorem diagonal_conj_of_roots4 {F : Type*} [Field F]
   change v j i*r j = ∑ k, A i k*v j k
   rw [hh,mul_comm]
 
+private theorem exists_distinctRootTuple4 {F : Type*} [Field F] [IsAlgClosed F]
+    (A : Matrix (Fin 4) (Fin 4) F) (hA : A.charpoly.Separable) :
+    ∃ r : Fin 4 → F, Function.Injective r ∧ ∀ i, A.charpoly.IsRoot (r i) := by
+  let p := A.charpoly
+  have hs : p.Splits := IsAlgClosed.splits p
+  let S := p.roots.toFinset
+  have hS : S.card = 4 := by
+    rw [show S.card = p.roots.toFinset.card from rfl,Multiset.toFinset_card_of_nodup (nodup_roots hA),
+      ← hs.natDegree_eq_card_roots]
+    change A.charpoly.natDegree = 4
+    simp [Matrix.charpoly_natDegree_eq_dim]
+  let e : {x : F // x ∈ S} ≃ Fin 4 := Fintype.equivFinOfCardEq (by simpa using hS)
+  let r : Fin 4 → F := fun i => (e.symm i).val
+  refine ⟨r,fun i j h => e.symm.injective (Subtype.ext h),?_⟩
+  intro i
+  apply (Polynomial.mem_roots (show p ≠ 0 from A.charpoly_monic.ne_zero)).mp
+  exact Multiset.mem_toFinset.mp (e.symm i).property
+
 /-- Equal separable characteristic polynomials give true matrix conjugacy
 over the actual coefficient field (no infinitude assumption). -/
 theorem isConj_of_charpoly_eq_separable4 {F : Type*} [Field F]
@@ -62,22 +80,72 @@ theorem isConj_of_charpoly_eq_separable4 {F : Type*} [Field F]
   have hpp : B'.charpoly = p := by
     rw [show B'.charpoly = B.charpoly.map φ from Matrix.charpoly_map B φ,
       show p = A.charpoly.map φ from Matrix.charpoly_map A φ,hAB]
-  have hs : p.Splits := IsAlgClosed.splits p
-  let S : Finset E := p.roots.toFinset
-  have hS : S.card = 4 := by
-    rw [show S.card = p.roots.toFinset.card from rfl,Multiset.toFinset_card_of_nodup (nodup_roots hp),
-      ← hs.natDegree_eq_card_roots]
-    change A'.charpoly.natDegree = 4
-    simp [Matrix.charpoly_natDegree_eq_dim]
-  let e : {x : E // x ∈ S} ≃ Fin 4 := Fintype.equivFinOfCardEq (by simpa using hS)
-  let r : Fin 4 → E := fun i => (e.symm i).val
-  have hr : Function.Injective r := fun i j h => e.symm.injective (Subtype.ext h)
-  have hroots (i : Fin 4) : p.IsRoot (r i) := by
-    apply (Polynomial.mem_roots (show p ≠ 0 from A'.charpoly_monic.ne_zero)).mp
-    exact Multiset.mem_toFinset.mp (e.symm i).property
+  obtain ⟨r,hr,hroots⟩ := exists_distinctRootTuple4 A' hp
   exact (isConj_map_iff φ A B).mp
     ((diagonal_conj_of_roots4 A' r hr hroots).symm.trans
       (diagonal_conj_of_roots4 B' r hr (fun i => by rw [hpp]; exact hroots i)))
+
+/-- The actual centralizer of a separable quartic has no nonzero nilpotent.
+This holds over finite residue fields, by diagonalization after scalar
+extension and faithfulness of matrix entry extension. -/
+theorem commuting_nilpotent_eq_zero4 {F : Type*} [Field F]
+    (A B : Matrix (Fin 4) (Fin 4) F) (hA : A.charpoly.Separable)
+    (hAB : Commute A B) (hB : B^4 = 0) : B = 0 := by
+  let E := AlgebraicClosure F
+  let φ : F →+* E := algebraMap F E
+  let A' := A.map φ
+  let B' := B.map φ
+  have ha : A'.charpoly.Separable := by rw [show A'.charpoly = A.charpoly.map φ from Matrix.charpoly_map A φ]; exact hA.map
+  have hab : Commute A' B' := hAB.map φ.mapMatrix
+  have hb : B'^4 = 0 := by change (φ.mapMatrix B)^4 = 0; rw [← map_pow,hB,map_zero]
+  obtain ⟨r,hr,hrp⟩ := exists_distinctRootTuple4 A' ha
+  obtain ⟨g,hg⟩ := diagonal_conj_of_roots4 A' r hr hrp
+  have h : g.val*Matrix.diagonal r = A'*g.val := hg
+  let C := g.inv*B'*g.val
+  have hdiag : Matrix.diagonal r = g.inv*A'*g.val := by
+    rw [← Matrix.mul_assoc,← h,← Matrix.mul_assoc,g.inv_val,Matrix.one_mul]
+  have hc : Commute (Matrix.diagonal r) C := by
+    rw [hdiag]
+    change (g.inv*A'*g.val)*(g.inv*B'*g.val) = (g.inv*B'*g.val)*(g.inv*A'*g.val)
+    calc
+      _ = g.inv*(A'*B')*g.val := by rw [Matrix.mul_assoc (g.inv*A'),← Matrix.mul_assoc g.val,
+          g.val_inv,Matrix.one_mul]; noncomm_ring
+      _ = g.inv*(B'*A')*g.val := by rw [hab.eq]
+      _ = _ := by rw [Matrix.mul_assoc (g.inv*B'),← Matrix.mul_assoc g.val,g.val_inv,Matrix.one_mul]; noncomm_ring
+  have hC (i j : Fin 4) (hij : i ≠ j) : C i j = 0 := by
+    have h := congrArg (fun M : Matrix (Fin 4) (Fin 4) E => M i j) hc.eq
+    rw [Matrix.diagonal_mul,Matrix.mul_diagonal] at h
+    apply (mul_eq_zero.mp (show (r i-r j)*C i j = 0 by
+      linear_combination h)).resolve_left
+    exact sub_ne_zero.mpr (fun h => hij (hr h))
+  have hdiagC : C = Matrix.diagonal (fun i => C i i) := by
+    ext i j
+    by_cases h : i=j
+    · subst j; simp
+    · rw [Matrix.diagonal_apply_ne _ h,hC i j h]
+  have hpow (n : ℕ) : C^n = g.inv*B'^n*g.val := by
+    induction n with
+    | zero => simp [g.inv_val]
+    | succ n ih =>
+      rw [pow_succ,ih]
+      change (g.inv*B'^n*g.val)*(g.inv*B'*g.val) = _
+      rw [Matrix.mul_assoc (g.inv*B'^n),← Matrix.mul_assoc g.val,g.val_inv,Matrix.one_mul]
+      rw [pow_succ]
+      noncomm_ring
+  have hzero : C^4 = 0 := by rw [hpow,hb,Matrix.mul_zero,Matrix.zero_mul]
+  have hz (i : Fin 4) : C i i = 0 := by
+    have h := congrArg (fun M : Matrix (Fin 4) (Fin 4) E => M i i) hzero
+    rw [hdiagC,Matrix.diagonal_pow,Matrix.diagonal_apply_eq] at h
+    exact pow_eq_zero (by simpa using h)
+  have hc0 : C = 0 := by rw [hdiagC]; simp [hz]
+  have hb0 : B' = 0 := by
+    have hh := congrArg (fun M : Matrix (Fin 4) (Fin 4) E => g.val*M*g.inv) hc0
+    change g.val*(g.inv*B'*g.val)*g.inv = g.val*0*g.inv at hh
+    rw [← Matrix.mul_assoc g.val g.inv, g.val_inv,Matrix.one_mul,Matrix.mul_assoc B',
+      g.val_inv,Matrix.mul_one,Matrix.mul_zero,Matrix.zero_mul] at hh
+    exact hh
+  apply Function.Injective.eq_iff (Matrix.map_injective φ.injective) |>.mp
+  simpa only [B',Matrix.map_zero] using hb0
 
 /-- Ordinary cyclic frame starting at an arbitrary vector. -/
 def vectorKrylovFrame4 {R : Type*} [CommRing R]
