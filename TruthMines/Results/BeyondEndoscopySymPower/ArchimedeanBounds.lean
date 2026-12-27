@@ -574,10 +574,11 @@ theorem continuous_unitEvenKernel {κ : ℕ} (hκ : 2 ≤ κ) : Continuous (unit
 theorem unitEvenKernel_zero {κ : ℕ} (hκ : 2 ≤ κ) : unitEvenKernel κ 0 = 0 := by
   change ellReal κ 0 - alphaR κ / ((alphaR κ)^2+(0 : ℝ)^2) = 0
   rw [ellReal_zero hκ]
-  have hα := alphaR_pos hκ
-  field_simp
-  <;> ring
-
+  have h (a : ℝ) (ha : a ≠ 0) : a⁻¹ - a / (a^2+(0 : ℝ)^2) = 0 := by
+    field_simp
+    ring
+  exact h (alphaR κ) (alphaR_pos hκ).ne'
+  
 /-- All-weight strict negativity of the quadratic coefficient. No numerical
 estimate for the ratio on the full imaginary line is required here. -/
 theorem unitEvenKernel_quadratic {κ : ℕ} (hκ : 2 ≤ κ) :
@@ -611,8 +612,13 @@ theorem unitEvenKernel_quadratic {κ : ℕ} (hκ : 2 ≤ κ) :
   have ht' : t ≠ 0 := ht
   have hden : (alphaR κ)^2+t^2 ≠ 0 := by positivity
   change _ = (ellReal κ t - alphaR κ / ((alphaR κ)^2+t^2))/t^2
-  field_simp [ht', hα.ne',hden]
-  ring
+  have h_alg (a x d t : ℝ) (ha : a ≠ 0) (ht : t ≠ 0)
+      (hd : a^2+t^2 ≠ 0) :
+      (x - (a⁻¹ - d/2*t^2))/t^2 - d/2 + 1/(a*(a^2+t^2)) =
+        (x-a/(a^2+t^2))/t^2 := by
+    field_simp [ha,ht,hd]
+    ring
+  exact h_alg (alphaR κ) (ellReal κ t) _ t hα.ne' ht' hden
 
 end
 
