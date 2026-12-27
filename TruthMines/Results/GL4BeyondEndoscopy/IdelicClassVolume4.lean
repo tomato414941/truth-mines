@@ -117,10 +117,11 @@ private theorem smallNormPower_integral (C : ℝ≥0∞) (hCfin : C < ∞)
         mul_comm,← Real.rpow_def_of_pos (Idele.moduleCharacter_pos t)]
     · dsimp only [Function.comp_apply,F]
       rw [indicator_of_notMem (mt hlog.mp h),
-        indicator_of_notMem h]
+        indicator_of_notMem (show t ∉ {t : Idele K | m t ≤ 1} from h)]
   refine ⟨hFcomp ▸ hFm.comp_measurable measurable_normLog,?_⟩
-  rw [← hFcomp, ← integral_map measurable_normLog.aemeasurable hFm.aestronglyMeasurable,
-    hC, integral_smul_measure]
+  rw [← hFcomp]
+  change (∫ t, F (normLog t) ∂μ) = _
+  rw [← integral_map measurable_normLog.aemeasurable hFm.aestronglyMeasurable, hC, integral_smul_measure]
   have hi : (∫ x : ℝ, F x) = ((a⁻¹ : ℝ) : ℂ) := by
     dsimp only [F]
     rw [integral_indicator measurableSet_Iic, ← integral_ofReal, integral_exp_mul_Iic ha]
@@ -184,10 +185,8 @@ theorem tatePair_realResidue (C : ℝ≥0∞) (hCfin : C < ∞)
     intro t x
     have hm : m (t * Idele.diag x) = m t := by rw [map_mul,Idele.moduleCharacter_diag,mul_one]
     by_cases ht : 1 ≤ m t
-    · have ht' : 1 ≤ m (t * Idele.diag x) := by rwa [hm]
-      simp [B,ht,ht',normPower,hm,hg.periodic t x]
-    · have ht' : ¬ 1 ≤ m (t * Idele.diag x) := by rwa [hm]
-      simp [B,ht,ht']
+    · simp [B,ht,normPower,hm,hg.periodic t x]
+    · simp [B,ht]
   have hexp (s : ℝ) : (fun t => f t * normPower s t) =
       fun t => A s t + B s t⁻¹ + v * S.indicator (normPower (s-1)) t -
         u * S.indicator (normPower s) t := by
@@ -238,6 +237,10 @@ theorem tatePair_realResidue (C : ℝ≥0∞) (hCfin : C < ∞)
     obtain ⟨hBI,hBval⟩ := (hBp s).invert
     obtain ⟨hS,hSval⟩ := smallNormPower_integral C hCfin hC (s-1) (by linarith)
     obtain ⟨hS',hS'val⟩ := smallNormPower_integral C hCfin hC s (by linarith)
+    change Integrable (S.indicator (normPower (s-1))) μ at hS
+    change Integrable (S.indicator (normPower s)) μ at hS'
+    change (∫ t, S.indicator (normPower (s-1)) t ∂μ) = _ at hSval
+    change (∫ t, S.indicator (normPower s) t ∂μ) = _ at hS'val
     rw [Thesis.Tate.zeta,tateTwist_real,hexp s]
     change ∫ t, (((A s + fun t => B s t⁻¹) + fun t => v * S.indicator (normPower (s-1)) t) -
       fun t => u * S.indicator (normPower s) t) t ∂μ = _
@@ -338,7 +341,7 @@ private theorem standard_hat_tensor_zero (K : Type*) [Field K] [NumberField K] :
   unfold Thesis.tensor
   have hz (p : Place K) : (0 : Adele K) p = 0 := rfl
   simp_rw [hz]
-  change (∏ᶠ p : Place K, F p) = ((∏ᶠ w, G w) : ℂ)
+  change (∏ᶠ p : Place K, F p) = (((∏ᶠ w, G w) : ℝ) : ℂ)
   rw [map_finprod Complex.ofRealHom hf]
   have hinj : Function.Injective (Place.fin : FinPlace K → Place K) :=
     fun _ _ h => Place.fin.inj h
@@ -373,14 +376,13 @@ private theorem finiteSelfDualMassProduct_eq (K : Type*) [Field K] [NumberField 
 
 /-- The actual class volume, in the finite-unit/real-log Haar
 normalization used by the regular elliptic class terms. -/
-theorem ideleClassShell_volume_eq_dedekindResidue (K : Type*) [Field K] [NumberField K] :
+theorem ideleClassShell_volume_eq_dedekindResidue (K : Type) [Field K] [NumberField K] :
     ((Idele.classSlice K) {t : Idele K | Idele.moduleCharacter t ∈ Icc (1 : ℝ) (Real.exp 1)}).toReal =
       Real.sqrt |(discr K : ℝ)| * dedekindZeta_residue K := by
   let := Thesis.assemblyStepLTheory.{0}
-  obtain ⟨C,hC0,hCfin,hC⟩ := exists_ideleClassSlice_logMap K
+  obtain ⟨C,_,hCfin,hC⟩ := exists_ideleClassSlice_logMap K
   let ψ : CFT.Hecke K := 1
   let f := ψ.standard
-  let g := Thesis.hat f
   have hf : Thesis.Test f := ψ.test_standard
   have hTf := hf.regular
   have hTg := hf.hat.regular
@@ -393,15 +395,19 @@ theorem ideleClassShell_volume_eq_dedekindResidue (K : Type*) [Field K] [NumberF
     have hc : 1 < (s : ℂ).re := by simpa using hs
     have hne := ψ.invArch_ne (s := (s : ℂ)) (by simpa using (show 0<s by linarith))
     have hz := CFT.Hecke.L_eq_arch_mul_Z ψ hne
+    change (1 : CFT.Hecke K).L ∅ (s : ℂ) = _ at hz
     rw [trivialL_eq_dedekindZeta K hc] at hz
     have ht := hf.zetaPair.completed_eq ψ hc
     change Thesis.Z f ψ (s : ℂ) = _ at ht
-    rw [← ht, hz]
-    field_simp
+    rw [← ht]
+    apply (eq_div_iff hne).mpr
+    rw [mul_comm]
+    exact hz.symm
   have hΓ : Tendsto (fun s : ℝ => ψ.invArch (s : ℂ)) (𝓝[>] (1:ℝ)) (𝓝 1) := by
-    have hx := (((ψ.analyticAt_invArch 1).continuousAt.tendsto).comp
-      (Complex.continuous_ofReal.continuousAt (x := (1:ℝ))).mono_left nhdsWithin_le_nhds)
-    simpa [ψ,trivial_invArch_at_one] using hx
+    have hc : Tendsto (fun s : ℝ => (s : ℂ)) (𝓝[>] (1:ℝ)) (𝓝 1) := by
+      simpa using (Complex.continuous_ofReal.continuousAt (x := (1:ℝ))).mono_left nhdsWithin_le_nhds
+    have hx := ((ψ.analyticAt_invArch 1).continuousAt.tendsto).comp hc
+    simpa [ψ,trivial_invArch_at_one, Function.comp_def] using hx
   have hnum := tendsto_sub_one_mul_dedekindZeta_nhdsGT K
   have hres' := hnum.div hΓ one_ne_zero
   have hres'' : Tendsto (fun s : ℝ => ((s-1:ℝ) : ℂ) *
@@ -410,7 +416,9 @@ theorem ideleClassShell_volume_eq_dedekindResidue (K : Type*) [Field K] [NumberF
     rw [div_one] at hres'
     refine hres'.congr' ?_
     filter_upwards [self_mem_nhdsWithin] with s hs
+    change (((s : ℂ) - 1) * dedekindZeta K (s : ℂ)) / ψ.invArch (s : ℂ) = _
     rw [hZ s hs]
+    push_cast
     ring
   have he := tendsto_nhds_unique hres hres''
   rw [standard_hat_tensor_zero K,finiteSelfDualMassProduct_eq K] at he

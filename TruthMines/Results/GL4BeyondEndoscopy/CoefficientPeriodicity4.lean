@@ -56,8 +56,9 @@ theorem quarticIdealCountZ_eq_mod (a : Fin 3 → ℤ) (c : ℤ) {m M : ℕ}
   let J₀ : Ideal S := Ideal.map (algebraMap ℤ S) J
   have hle (I : Ideal S) (hI : Nat.card (S ⧸ I) = m) : J₀ ≤ I := by
     change Ideal.map (algebraMap ℤ S) (intModIdeal M) ≤ I
-    rw [intModIdeal_map]
-    exact span_natCast_le_of_quotient_card I hI hM
+    calc
+      Ideal.map (algebraMap ℤ S) (intModIdeal M) = Ideal.span {(M : S)} := intModIdeal_map S M
+      _ ≤ I := span_natCast_le_of_quotient_card I hI hM
   let e : {I : Ideal S // Nat.card (S ⧸ I) = m} ≃
       {I : Ideal S // J₀ ≤ I ∧ Nat.card (S ⧸ I) = m} :=
     { toFun := fun I => ⟨I.1,hle I.1 I.2,I.2⟩
@@ -107,7 +108,7 @@ private theorem card_monogenic_mod_le (a : Fin 3 → ℤ) (c : ℤ) {M : ℕ}
   have hmonic : P.Monic := steinbergCharPoly_monic (by decide) _ _
   have hdeg : P.natDegree ≤ 4 := by
     by_cases h : Nontrivial R
-    · letI := h
+    · let := h
       exact le_of_eq (steinbergCharPoly_natDegree (by decide) _ _)
     · let := not_nontrivial_iff_subsingleton.mp h
       rw [Subsingleton.elim P 0, natDegree_zero]
@@ -119,9 +120,9 @@ private theorem card_monogenic_mod_le (a : Fin 3 → ℤ) (c : ℤ) {M : ℕ}
     Nat.card_fun, Nat.card_fin,hR]
   exact Nat.pow_le_pow_right hM hdeg
 
-private def quaBasis (a : Fin 3 → ℤ) (c : ℤ) : Basis (Fin 4) ℤ (MonogenicOrder ℤ 4 a c) :=
-  (AdjoinRoot.powerBasisAux' (steinbergCharPoly_monic (by decide) a c)).reindex
-    (finCongr (steinbergCharPoly_natDegree (by decide) a c))
+private def quaBasis (a : Fin 3 → ℤ) (c : ℤ) :
+    Basis (Fin (steinbergCharPoly 4 a c).natDegree) ℤ (MonogenicOrder ℤ 4 a c) :=
+  AdjoinRoot.powerBasisAux' (steinbergCharPoly_monic (by decide) a c)
 
 private def idealZBasis (a : Fin 3 → ℤ) (c : ℤ) (I : Ideal (MonogenicOrder ℤ 4 a c)) :=
   Submodule.basisOfPid (quaBasis a c) (I.restrictScalars ℤ)
@@ -133,8 +134,9 @@ private theorem idealZBasis_dim_le (a : Fin 3 → ℤ) (c : ℤ)
   let : Module.Free ℤ S := Module.Free.of_basis b
   let : Module.Finite ℤ S := Module.Finite.of_basis b
   have h := Submodule.finrank_le (I.restrictScalars ℤ)
-  rwa [Module.finrank_eq_card_basis (idealZBasis a c I).2,
+  rw [Module.finrank_eq_card_basis (idealZBasis a c I).2,
     Module.finrank_eq_card_basis b, Fintype.card_fin,Fintype.card_fin] at h
+  exact h.trans (steinbergCharPoly_natDegree (by decide) a c).le
 
 private def idealGenerators4 (a : Fin 3 → ℤ) (c : ℤ)
     (I : Ideal (MonogenicOrder ℤ 4 a c)) (i : Fin 4) : MonogenicOrder ℤ 4 a c :=
@@ -153,7 +155,9 @@ private theorem idealGenerators4_le (a : Fin 3 → ℤ) (c : ℤ)
   intro x hx
   let b := (idealZBasis a c I).2
   let y : I.restrictScalars ℤ := ⟨x,hx⟩
-  have hsum := congrArg Subtype.val (b.sum_repr y)
+  have hsum := congrArg (I.restrictScalars ℤ).subtype (b.sum_repr y)
+  rw [map_sum] at hsum
+  simp only [map_smul, Submodule.subtype_apply] at hsum
   change (∑ i : Fin (idealZBasis a c I).1, b.repr y i • (b i : MonogenicOrder ℤ 4 a c)) = x at hsum
   rw [← hsum]
   apply J.sum_mem
@@ -184,12 +188,12 @@ theorem quarticIdealCountZ_le_pow (a : Fin 3 → ℤ) (c : ℤ) {m : ℕ} (hm : 
     apply le_antisymm
     · apply idealGenerators4_le a c I.1 J.1
       intro i
-      exact (J.1.sub_mem_iff_right (idealGenerators4_mem a c J.1 i)).mp (hJ (hsub i))
+      simpa only [sub_add_cancel] using J.1.add_mem (hJ (hsub i)) (idealGenerators4_mem a c J.1 i)
     · apply idealGenerators4_le a c J.1 I.1
       intro i
       have hi := hI (Q.neg_mem (hsub i))
       rw [neg_sub] at hi
-      exact (I.1.sub_mem_iff_right (idealGenerators4_mem a c I.1 i)).mp hi
+      simpa only [sub_add_cancel] using I.1.add_mem hi (idealGenerators4_mem a c I.1 i)
   have hQfin : Finite (S ⧸ Q) := by
     let R := ℤ ⧸ intModIdeal m
     let : NeZero m := ⟨hm.ne'⟩

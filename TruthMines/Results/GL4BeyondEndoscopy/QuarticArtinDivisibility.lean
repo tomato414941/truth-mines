@@ -38,6 +38,7 @@ private def quarticPermHom (U : Subgroup (GK F)) (e : (GK F ⧸ U) ≃ Fin 4) :
   map_one' := by ext i; simp [Equiv.permCongr_def]
   map_mul' g h := by ext i; simp [Equiv.permCongr_def, mul_smul]
 
+omit [NumberField F] in
 private theorem quarticPermHom_apply (U : Subgroup (GK F))
     (e : (GK F ⧸ U) ≃ Fin 4) (g : GK F) (i : Fin 4) :
     quarticPermHom U e g i = e (g • e.symm i) := rfl
@@ -66,15 +67,15 @@ private theorem quarticPermHom_transitive (U : Subgroup (GK F))
     (e : (GK F ⧸ U) ≃ Fin 4) :
     ∀ i : Fin 4, ∃ g ∈ (quarticPermHom U e).range, g 0 = i := by
   intro i
-  obtain ⟨g,hg⟩ := QuotientGroup.mk'_surjective U (e.symm i)
-  obtain ⟨h,hh⟩ := QuotientGroup.mk'_surjective U (e.symm 0)
+  obtain ⟨g,hg⟩ := QuotientGroup.mk_surjective (s := U) (e.symm i)
+  obtain ⟨h,hh⟩ := QuotientGroup.mk_surjective (s := U) (e.symm 0)
   refine ⟨quarticPermHom U e (g*h⁻¹), ⟨_,rfl⟩, ?_⟩
   rw [quarticPermHom_apply]
   calc
     e ((g * h⁻¹) • e.symm 0) = e (e.symm i) := by
       apply congrArg e
       rw [← hh, ← hg]
-      change QuotientGroup.mk' U ((g * h⁻¹) * h) = QuotientGroup.mk' U g
+      change QuotientGroup.mk (s := U) ((g * h⁻¹) * h) = QuotientGroup.mk (s := U) g
       simp
     _ = i := e.apply_symm_apply i
 
@@ -91,6 +92,7 @@ private theorem finitePerm_fixed_eq (U : Subgroup (GK F))
     right_inv := by intro i; exact Subtype.ext (e.apply_symm_apply i.1) }
   rw [Nat.card_congr E',Nat.card_eq_fintype_card,Fintype.card_subtype]
 
+omit [NumberField F] in
 private theorem isOpen_comap_of_kernel {G : Type*} [Group G] (π : GK F →* G)
     (hker : IsOpen (π.ker : Set (GK F))) (H : Subgroup G) :
     IsOpen (H.comap π : Set (GK F)) := by
@@ -122,7 +124,9 @@ private theorem relativeGK_index_of_comap {G : Type*} [Group G]
     obtain ⟨g,hg⟩ := hπ x.1
     have hg' : g ∈ GKrel F A := by
       rw [hA]
-      exact hg ▸ x.2
+      change π g ∈ H
+      rw [hg]
+      exact x.2
     exact ⟨⟨g.1,hg'⟩,Subtype.ext hg⟩
   have hrel : GKrel A B = (J.subgroupOf H).comap p := by
     ext a
@@ -179,18 +183,27 @@ theorem quartic_relative_zetaOrder_le (hFE : F ≤ E)
   have hrep : (P.prod (Artin.directSum PH)).character =
       (T.prod (Artin.directSum PJ)).character := by
     funext g
-    simp only [Artin.character_prod, Artin.character_directSum, Artin.character_triv,
-      Pi.add_apply, Finset.sum_apply, Pi.one_apply]
+    simp only [Artin.character_prod, Artin.character_directSum, Pi.add_apply, Finset.sum_apply]
+    have hT : T.character g = 1 := by
+      dsimp only [T]
+      rw [Artin.character_triv]
+      rfl
+    rw [hT]
     have he : P.character g =
         ((Finset.univ.filter (fun i : Fin 4 => f g i = i)).card : qbar) := by
-      rw [P, Artin.character_perm, finitePerm_fixed_eq U e g]
+      dsimp only [P]
+      rw [Artin.character_perm, finitePerm_fixed_eq U e g]
     have hH (i : I) : (PH i).character g = (CosetFixedPoints.fixed (π g) (H i) : qbar) :=
       permutationCharacter_of_comap π hπ (H i) (hA i) g
     have hJ (i : I) : (PJ i).character g = (CosetFixedPoints.fixed (π g) (J i) : qbar) :=
       permutationCharacter_of_comap π hπ (J i) (hB i) g
     rw [he]
     simp_rw [hH,hJ]
-    exact_mod_cast hchar (π g)
+    have hc := hchar (π g)
+    change ((Finset.univ.filter (fun i : Fin 4 => f g i = i)).card : ℤ) +
+      ∑ i : I, (CosetFixedPoints.fixed (π g) (H i) : ℤ) =
+      1 + ∑ i : I, (CosetFixedPoints.fixed (π g) (J i) : ℤ) at hc
+    exact_mod_cast hc
   have ho := (Artin.isAdditive_ordL ∅ s).congr hrep
   rw [(Artin.isAdditive_ordL ∅ s).prod, (Artin.isAdditive_ordL ∅ s).prod,
     (Artin.isAdditive_ordL ∅ s).directSum, (Artin.isAdditive_ordL ∅ s).directSum] at ho
@@ -198,7 +211,8 @@ theorem quartic_relative_zetaOrder_le (hFE : F ≤ E)
   have hT : T.ordL ∅ s = zetaOrder F s := by
     rw [← ord_one F s]
     apply (Artin.isAdditive_ordL ∅ s).congr
-    rw [T, Artin.character_triv, Char.toArtin_character]
+    dsimp only [T]
+    rw [Artin.character_triv, Char.toArtin_character]
     rfl
   have hPH (i : I) : (PH i).ordL ∅ s = zetaOrder (A i) s := order_perm (hFA i) s
   have hPJ (i : I) : (PJ i).ordL ∅ s = zetaOrder (B i) s := order_perm (hFB i) s
@@ -222,8 +236,8 @@ theorem quartic_relative_zeta_entire (hFE : F ≤ E)
   have he (s : ℂ) : L =ᶠ[𝓝[≠] s] r := hr.toMeromorphicNFOn_eq_self_on_nhdsNE (mem_univ s)
   have hnonneg (s : ℂ) : 0 ≤ meromorphicOrderAt L s := by
     rw [meromorphicOrderAt_congr (he s), meromorphicOrderAt_div
-      ((1 : Hecke E).L_meromorphicOn ∅ (mem_univ s))
-      ((1 : Hecke F).L_meromorphicOn ∅ (mem_univ s)), zeta_order E, zeta_order F]
+      ((1 : Hecke E).L_meromorphicAt ∅ s)
+      ((1 : Hecke F).L_meromorphicAt ∅ s), zeta_order E, zeta_order F]
     by_cases h : s = 1
     · subst s
       have hE : zetaOrder E 1 = -1 := by

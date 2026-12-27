@@ -273,7 +273,8 @@ theorem hasDerivAt_gaussianLogCutoff4 (x : ℝ) :
   · have hpi : Real.sqrt Real.pi ≠ 0 := Real.sqrt_ne_zero'.mpr Real.pi_pos
     dsimp [f]
     field_simp
-    congr 1 <;> ring
+    congr 1
+    ring
 
 /-- Polynomial multiplier for the successive derivatives of the Gaussian cutoff. -/
 def gaussianLogPoly4 : ℕ → ℝ[X]

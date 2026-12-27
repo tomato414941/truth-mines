@@ -50,6 +50,7 @@ private theorem gaussianLaplace4_integrable (σ a : ℝ) (hσ : 0 < σ) :
   refine hM.mono' hc.aestronglyMeasurable (.of_forall fun p => ?_)
   rw [Function.uncurry,gaussianLaplace4_norm]
   ring_nf
+  exact le_rfl
 
 private theorem integral_gaussianLaplace4_u (σ t a : ℝ) (hσ : 0 < σ) :
     (∫ u in Ioi a, gaussianLaplace4 σ t u) =
@@ -67,7 +68,8 @@ private theorem integral_gaussianLaplace4_u (σ t a : ℝ) (hσ : 0 < σ) :
   simp_rw [he]
   rw [integral_const_mul,integral_exp_mul_complex_Ioi (a := -z) (by simp; linarith),
     neg_div_neg_eq, ← mul_div_assoc, ← Complex.exp_add]
-  congr 2 <;> ring
+  congr 2
+  ring
 
 private theorem integral_gaussianLaplace4_t (σ u : ℝ) :
     (∫ t : ℝ, gaussianLaplace4 σ t u) =
@@ -115,7 +117,7 @@ theorem gaussianCutoffF_eq_mellinIntegral4 (σ x : ℝ) (hσ : 0 < σ) (hx : 0 <
   simp_rw [hL]
   rw [hswap]
   simp_rw [integral_gaussianLaplace4_t]
-  rw [integral_const_mul,← integral_ofReal]
+  rw [integral_const_mul, integral_ofReal]
   have hscale : (∫ u in Ioi a, Real.exp (-(u^2)/4)) =
       2 * ∫ w in Ioi (a/2), Real.exp (-(w^2)) := by
     have h := integral_comp_mul_left_Ioi (fun w : ℝ => Real.exp (-(w^2))) a
