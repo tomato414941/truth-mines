@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.GlobalTheorem
-import Mathlib.Geometry.Manifold.SmoothEmbedding
-import Mathlib.Geometry.Manifold.VectorField.Pullback
+public import Mathlib.Geometry.Manifold.SmoothEmbedding
+public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import Mathlib.Analysis.Normed.Operator.Bilinear
 
 /-! # Metric and divergence on a genuine compact domain in a smooth slice
