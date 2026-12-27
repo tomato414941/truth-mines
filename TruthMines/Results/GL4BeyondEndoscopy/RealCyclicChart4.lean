@@ -353,12 +353,12 @@ def rowMap4 (P : M4) : M4 →ₗ[ℝ] M4 :=
   LinearMap.pi fun j : Fin 4 => ((if j = 3 then LinearMap.id else Matrix.toLin' P).comp
     (LinearMap.proj j))
 
-private theorem rowMap4_apply (P x : M4) (j : Fin 4) :
+theorem rowMap4_apply (P x : M4) (j : Fin 4) :
     rowMap4 P x j = if j = 3 then x j else P *ᵥ x j := by
   change (if j = 3 then (LinearMap.id : (Fin 4 → ℝ) →ₗ[ℝ] (Fin 4 → ℝ)) else Matrix.toLin' P) (x j) = _
   by_cases h : j = 3 <;> simp [h]
 
-private theorem rowMap4_det (P : M4) : (rowMap4 P).det = P.det ^ 3 := by
+theorem rowMap4_det (P : M4) : (rowMap4 P).det = P.det ^ 3 := by
   let L : (Fin 4 → Fin 4 → ℝ) →ₗ[ℝ] (Fin 4 → Fin 4 → ℝ) :=
     LinearMap.pi fun j : Fin 4 => ((if j = 3 then LinearMap.id else Matrix.toLin' P).comp (LinearMap.proj j))
   change L.det = _
@@ -366,7 +366,7 @@ private theorem rowMap4_det (P : M4) : (rowMap4 P).det = P.det ^ 3 := by
   rw [LinearMap.det_pi, Fin.prod_univ_four]
   simp [LinearMap.det_toLin', pow_succ, mul_assoc]
 
-private theorem frameLinear4_rowMap4 (P x : M4) :
+theorem frameLinear4_rowMap4 (P x : M4) :
     frameLinear4 (rowMap4 P x) = P * frameLinear4 x := by
   ext i j
   by_cases h : j = 0
@@ -502,7 +502,7 @@ private theorem triangularChartDiff4_det (d : Fin 4 → ℝ) :
 def matrixConjLinear4 (P : M4) : M4 →ₗ[ℝ] M4 :=
   (LinearMap.mulRight ℝ P⁻¹).comp (LinearMap.mulLeft ℝ P)
 
-private theorem det_matrixMulRight4 (A : M4) :
+theorem det_matrixMulRight4 (A : M4) :
     (LinearMap.mulRight ℝ A : M4 →ₗ[ℝ] M4).det = A.det ^ 4 := by
   have h : (LinearMap.mulRight ℝ A : M4 →ₗ[ℝ] M4) =
       LinearMap.pi (fun i : Fin 4 => (Matrix.toLin' Aᵀ).comp (LinearMap.proj i)) := by

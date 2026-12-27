@@ -354,12 +354,22 @@ private theorem standard_hat_tensor_zero (K : Type*) [Field K] [NumberField K] :
   intro p
   cases p with
   | inf w =>
-    rw [standard_hat_infinite_zero]
-    simp
+    have hF : F (Place.inf w) = 1 := standard_hat_infinite_zero w
+    rw [hF]
+    split
+    · rename_i h
+      obtain ⟨z,hz⟩ := h
+      cases hz
+    · rfl
   | fin w =>
-    rw [dif_pos (mem_range_self w),standard_hat_finite_zero]
-    have he := hinj (Classical.choose_spec (mem_range_self w))
-    rw [he]
+    have hF : F (Place.fin w) = Complex.ofRealHom (G w) := standard_hat_finite_zero w
+    rw [hF]
+    split
+    · rename_i h
+      have he : Classical.choose h = w := hinj (Classical.choose_spec h)
+      rw [he]
+    · rename_i h
+      exact False.elim (h (mem_range_self w))
 
 private theorem finiteSelfDualMassProduct_eq (K : Type*) [Field K] [NumberField K] :
     finiteSelfDualMassProduct K = (Real.sqrt |(discr K : ℝ)|)⁻¹ := by

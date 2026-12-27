@@ -73,7 +73,7 @@ theorem companionCentralizer_eq_polynomial4 (d : Fin 4 → ℝ) (A : M4)
   apply companionCentralizer_eq_of_col4 d _ _ (companionCentralizerLinear4_commutes d _) hA
   exact fun i => companionCentralizerLinear4_col d _ i
 
-private theorem companionCentralizer_inv_commutes (d a : Fin 4 → ℝ)
+theorem companionCentralizer_inv_commutes (d a : Fin 4 → ℝ)
     (h : (companionCentralizerLinear4 d a).det ≠ 0) :
     Commute (companionCentralizerLinear4 d a)⁻¹ (companionMatrix4 d) := by
   let A := companionCentralizerLinear4 d a
@@ -111,11 +111,10 @@ theorem centralizerProductInv_frame4 (d : Fin 4 → ℝ) (g : M4) (hg : g.det �
     rw [← Matrix.mul_apply, Matrix.mul_nonsing_inv _ (isUnit_iff_ne_zero.mpr hg),
       Matrix.one_apply]
   ext i j
-  fin_cases j
+  refine Fin.cases ?_ (fun j => ?_) j
   · simpa [B] using (hzero i).symm
-  · simp [chartFrame4,centralizerProductInv4,Matrix.single]
-  · simp [chartFrame4,centralizerProductInv4,Matrix.single]
-  · simp [chartFrame4,centralizerProductInv4,Matrix.single]
+  · rw [chartFrame4_col_succ]
+    fin_cases j <;> rfl
 
 private theorem centralizerProductInv_poly4 (d : Fin 4 → ℝ) (g : M4)
     (hB : (companionCentralizerLinear4 d (fun i => g⁻¹ i 0)).det ≠ 0) :

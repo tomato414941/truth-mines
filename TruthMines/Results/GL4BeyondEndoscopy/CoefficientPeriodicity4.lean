@@ -131,12 +131,8 @@ private def idealZBasis (a : Fin 3 → ℤ) (c : ℤ) (I : Ideal (MonogenicOrder
 private theorem dim_basisOfPid_le {V ι : Type*} [AddCommGroup V] [Module ℤ V]
     [Fintype ι] (b : Basis ι ℤ V) (N : Submodule ℤ V) :
     (Submodule.basisOfPid b N).1 ≤ Fintype.card ι := by
-  let : Module.Free ℤ V := Module.Free.of_basis b
-  let : Module.Finite ℤ V := Module.Finite.of_basis b
-  have h := Submodule.finrank_le N
-  rw [Module.finrank_eq_card_basis (Submodule.basisOfPid b N).2,
-    Module.finrank_eq_card_basis b, Fintype.card_fin] at h
-  exact h
+  have h := b.card_le_card_of_submodule N (Submodule.basisOfPid b N).2
+  simpa only [Fintype.card_fin] using h
 
 private theorem idealZBasis_dim_le (a : Fin 3 → ℤ) (c : ℤ)
     (I : Ideal (MonogenicOrder ℤ 4 a c)) : (idealZBasis a c I).1 ≤ 4 := by

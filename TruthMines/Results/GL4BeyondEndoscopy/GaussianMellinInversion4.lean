@@ -134,6 +134,8 @@ theorem gaussianCutoffF_eq_mellinIntegral4 (σ x : ℝ) (hσ : 0 < σ) (hx : 0 <
   have hs : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hq : (Real.sqrt Real.pi)^2 = Real.pi := Real.sq_sqrt Real.pi_pos.le
   field_simp [Complex.ofReal_ne_zero.mpr hs,Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
-  exact_mod_cast (by nlinarith [hq] : Real.pi = Real.sqrt Real.pi * Real.sqrt Real.pi)
+  dsimp only [a]
+  push_cast
+  rw [show ((Real.sqrt Real.pi : ℝ) : ℂ)^2 = (Real.pi : ℂ) by exact_mod_cast hq]
 
 end TruthMines.Results.GL4BeyondEndoscopy
