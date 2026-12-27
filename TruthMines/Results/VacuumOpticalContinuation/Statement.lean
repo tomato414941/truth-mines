@@ -18,7 +18,7 @@ local notation "I₄" => 𝓘(ℝ, V)
 open Atlas
 namespace Claim
 
-/-- A uniform logarithmic gap for paired three-section readings at a missing tip.
+/-- A uniform logarithmic gap for the inverse reach of null measurements.
 The quantifiers permit using a separate smooth region in which to carry out
 the null measurements. The clock matches the actual development metric. -/
 def opticalContinuation.{u,v} : Prop :=
@@ -33,8 +33,8 @@ def opticalContinuation.{u,v} : Prop :=
       (_ : g.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
       (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn V ∞ D.toFun U),
     (∀ p, ricciTensor D hs ht p = 0) →
-    ∀ (r : Past g D) (A : Clock g (form P Φ)) (d C L : ℝ) (ρ w : ℝ → ℝ),
-      Covered r A d C L ρ w → Average w R δ →
+    ∀ (r : Past g D) (A : Clock g (form P Φ)) (d C : ℝ) (ρ w : ℝ → ℝ),
+      Covered r A d C ρ w → Average w R δ →
       ∃ x : X, ∀ O ∈ 𝓝 x, ∃ a : ℝ, 0 < a ∧
         ∀ q ∈ cone R, -a < q 0 → Φ q ∈ O
 

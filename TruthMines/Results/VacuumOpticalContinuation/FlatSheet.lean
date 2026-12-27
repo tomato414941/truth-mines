@@ -26,14 +26,16 @@ open scoped RealInnerProductSpace
 local notation "∂₀" => AtlasConnection.chosenFlat (E := V) (M := V)
 local notation "T" => axes 0
 
-structure Mark (q : V) (τ : ℝ) : Prop where
+structure Mark (q : V) (τ d : ℝ) : Prop where
+  width_pos : 0 < d
+  width_le : d ≤ 1
   pos : 0 < τ
   small : τ ≤ 1/8192
-  clock : time q = -τ
-  inner : ‖radial q‖ < τ
+  clock : time q = -(τ*d)
+  inner : ‖radial q‖ < τ*d
 
 namespace Frame
-variable (B : Frame) {q : V} {τ σ : ℝ}
+variable (B : Frame) {q : V} {τ σ d : ℝ}
 
 theorem phase_deriv (q x : V) :
     mvfderiv I₄ (fun y => η B.ray (y-q)) x = η B.ray := by
@@ -63,9 +65,9 @@ theorem image (q : V) (hσ : 0 < σ) (z : Param) :
     ((σ*z.2.1.1) • B.v 2 + (σ*z.2.1.2) • B.v 3) + (q - σ • B.ray) = _
   module
 
-variable (h : Mark q τ) (hn : η (radial q) (B.v 1) = 0)
+variable (h : Mark q τ d) (hn : η (radial q) (B.v 1) = 0)
 
-def panelSheet (h : Mark q τ) (hn : η (radial q) (B.v 1) = 0) : Sheet Moving.past 1 where
+def panelSheet (h : Mark q τ d) (hn : η (radial q) (B.v 1) = 0) : Sheet Moving.past d where
   phase := B.phase q
   e := B.chartAt q (show 0 < τ/32 from div_pos h.pos (by norm_num))
   pack := unpack.symm
@@ -77,7 +79,7 @@ def panelSheet (h : Mark q τ) (hn : η (radial q) (B.v 1) = 0) : Sheet Moving.p
   domain := by
     intro z hz
     rw [B.image]
-    exact (B.panel h.pos h.small h.clock h.inner hn hz).1
+    exact (B.panel h.width_pos h.width_le h.pos h.small h.clock h.inner hn hz).1
   level := by
     intro z _
     rw [B.unpack_at]
@@ -88,7 +90,7 @@ def panelSheet (h : Mark q τ) (hn : η (radial q) (B.v 1) = 0) : Sheet Moving.p
   late := by
     intro u hu
     rw [B.image]
-    exact (B.panel h.pos h.small h.clock h.inner hn
+    exact (B.panel h.width_pos h.width_le h.pos h.small h.clock h.inner hn
       (z := (0,u)) ⟨⟨le_rfl,h.pos.le⟩,hu⟩).2
 
 theorem along (z : Param) : (B.panelSheet h hn).pt z = B.point q (τ/32) z :=

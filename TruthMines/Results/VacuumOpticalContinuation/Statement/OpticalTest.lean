@@ -45,40 +45,46 @@ structure Clock (g : LorentzianMetric I₄ M) (m : Atlas.Tensor) where
   lower : ∀ p ∈ e.source, ∀ i,
     g.form p (N p) (coordinate e i p) = if i = 0 then -Atlas.lapse (m (e p)) else 0
 
-/-- A unit-interval optical measurement ending at p. The scalar ρ measures
-the geometric ratio of the fourth power of the affine length to weighted
-three-volume, with the phase normalization in Ruling. The quantity C bounds angular third differences. -/
-structure Probe (r : Past g D) (d C ρ : ℝ) (p : M) (X : TangentSpace I₄ p) where
+open Atlas
+
+def Clock.axis {m : Tensor} (A : Clock g m) (E : Mat) (p : M) (i : Idx) : TangentSpace I₄ p :=
+  ∑ a, E a i • coordinate A.e a p
+
+/-- The spatial output Z is tested against the displacement of the
+congruence in the input direction Y, which can be timelike. The bound at
+the other end has no small parameter and no velocity enters the test. -/
+structure Probe (r : Past g D) (d C ρ : ℝ) (p : M) (Y Z : TangentSpace I₄ p) where
   ℓ : ℝ
   sheet : Sheet r d
   ruling : Ruling sheet ℓ
   endpoint : sheet.curve 0 1 = p
-  tangent : ruling.Y p = X
-  volume : ∀ u ∈ face d, 64*ℓ^4 ≤ ρ*(sheet.vol (0,u)*r.h (sheet.pt (0,u)))
+  input : ruling.Y p = Y
+  output : ruling.Z p = Z
+  far : |ruling.displacement 0 0| ≤ 2
+  volume : ∀ u ∈ face d, 8*ℓ^4 ≤ ρ*(sheet.vol (0,u)*r.h (sheet.pt (0,u)))
   angular : ∀ t ∈ seg, ∀ a : ℝ, 0 < a → 3*a ≤ d →
-    ∀ x ∈ tile a, |third ruling.lengthSq t x| ≤ C*a^3
+    ∀ x ∈ tile a, |third ruling.displacement t x| ≤ C*a^3
 
-variable {d C ρ : ℝ} {p : M} {X : TangentSpace I₄ p}
+variable {d C ρ : ℝ} {p : M} {Y Z : TangentSpace I₄ p}
 
-/-- A prediction from three lengths squared, none measured at the endpoint. -/
-def Probe.reading (A : Probe r d C ρ p X) : ℝ :=
-  predict (fun t => A.ruling.lengthSq t 0) 1
-
-/-- Match the two null fields along a curve in the tested direction.
-Only values, not rates, occur in this identity. -/
-def Paired (N : Fld) (τ L w : ℝ) (A B : Probe r d C ρ p X) : Prop :=
+/-- Along just one curve with the prescribed input velocity, match the
+slice normal by the two null velocities. The smaller the coefficients
+at the mark, the longer the affine reach relative to the remaining time. -/
+def Paired (N : Fld) (τ w : ℝ) (A B : Probe r d C ρ p Y Z) : Prop :=
   ∃ (γ : ℝ → M) (eq : γ 0 = p) (u v : ℝ → ℝ),
-    Moves γ 0 (eq.symm ▸ X) ∧ DifferentiableAt ℝ u 0 ∧ DifferentiableAt ℝ v 0 ∧
-    0 < u 0 ∧ u 0 ≤ L ∧ 0 < v 0 ∧ v 0 ≤ L ∧
-    (∀ᶠ t in 𝓝 0, τ • N (γ t) =
-      u t • A.ruling.U (γ t) + v t • B.ruling.U (γ t)) ∧
-    |u 0*A.reading + v 0*B.reading| ≤ w
+    Moves γ 0 (eq.symm ▸ Y) ∧ DifferentiableAt ℝ u 0 ∧ DifferentiableAt ℝ v 0 ∧
+    0 < u 0 ∧ 0 < v 0 ∧ u 0 + v 0 ≤ w ∧
+    ∀ᶠ t in 𝓝 0, τ • N (γ t) =
+      u t • A.ruling.U (γ t) + v t • B.ruling.U (γ t)
 
-/-- The spatial tests need only run over vectors of length at most one.
-The remaining component measures the acceleration of the slice normal. -/
-def Tests (r : Past g D) (N : Fld) (d C ρ τ L w : ℝ) (p : M) : Prop :=
-  ∀ X : TangentSpace I₄ p, g.form p (N p) X = 0 → g.form p X X ≤ 1 →
-    |τ * g.form p (D N p (N p)) X| ≤ w ∧ ∃ A B : Probe r d C ρ p X, Paired N τ L w A B
+open Matrix in
+/-- Twelve tests in a single adapted tetrad at the event. No regularity
+of the tetrad as the event varies is needed. -/
+def Tests (r : Past g D) {m : Tensor} (A : Clock g m) (d C ρ τ w : ℝ) (p : M) : Prop :=
+  ∃ E : Mat, (∀ i, E i 0 = normal (m (A.e p)) i) ∧
+    Eᵀ * m (A.e p) * E = diagonal (fun μ => if μ = 0 then -1 else 1) ∧
+    ∀ i j : Idx, j ≠ 0 →
+      ∃ B₁ B₂ : Probe r d C ρ p (A.axis E p i) (A.axis E p j), Paired A.N τ w B₁ B₂
 
 /-- Smallness is logarithmically averaged. -/
 def Average (w : ℝ → ℝ) (R ε : ℝ) : Prop :=
@@ -86,16 +92,15 @@ def Average (w : ℝ → ℝ) (R ε : ℝ) : Prop :=
     ∃ θ b : ℝ, θ < ε^2 ∧ 0 < b ∧ ∀ a : ℝ, 0 < a → a < b →
       (∫ t in a..R, w t ^ 2 / t) ≤ θ * Real.log (R/a)
 
-open Atlas
 variable {m : Tensor}
 
 /-- Only strictly interior points of sufficiently late sections are tested.
 The probes can depend on the point, time and direction; there is no common
 null gauge. The ratio bound ρ is allowed to decay arbitrarily slowly. -/
-def Covered (r : Past g D) (A : Clock g m) (d C L : ℝ) (ρ w : ℝ → ℝ) : Prop :=
-  0 < d ∧ 0 ≤ C ∧ 0 ≤ L ∧ Tendsto ρ (𝓝[>] 0) (𝓝 0) ∧
+def Covered (r : Past g D) (A : Clock g m) (d C : ℝ) (ρ w : ℝ → ℝ) : Prop :=
+  0 < d ∧ 0 ≤ C ∧ Tendsto ρ (𝓝[>] 0) (𝓝 0) ∧
     ∀ᶠ τ : ℝ in 𝓝[>] 0, 0 ≤ ρ τ ∧
       ∀ x : Space, ‖x‖ < τ → event (-τ) x ∈ A.e.target ∧
-        Tests r A.N d C (ρ τ) τ L (w τ) (A.e.symm (event (-τ) x))
+        Tests r A d C (ρ τ) τ (w τ) (A.e.symm (event (-τ) x))
 
 end TruthMines.Results.VacuumOpticalContinuation

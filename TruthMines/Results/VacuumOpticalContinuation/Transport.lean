@@ -29,7 +29,7 @@ variable {g : LorentzianMetric I₄ M} {D : CovariantDerivative I₄ V (TangentS
   (hr : ∀ p, ricciTensor D hs ht p = 0)
 def Ruling.vel (a : Ruling s ℓ) (t : ℝ) (x : Angle) :=
   let p := s.curve x t
-  2*g.form p (D a.Y p (a.U p)) (a.Y p)
+  g.form p (D a.Y p (a.U p)) (a.Z p)
 
 namespace Ruling
 variable (a : Ruling s ℓ) {p : M}
@@ -42,6 +42,9 @@ theorem du (hp : p ∈ a.O) : MDifferentiableAt I₄ (I₄).tangent (T% a.U) p :
 
 theorem dy (hp : p ∈ a.O) : MDifferentiableAt I₄ (I₄).tangent (T% a.Y) p :=
   ((a.smoothY p hp).contMDiffAt (a.op.mem_nhds hp)).mdifferentiableAt (by simp)
+
+theorem dz (hp : p ∈ a.O) : MDifferentiableAt I₄ (I₄).tangent (T% a.Z) p :=
+  ((a.smoothZ p hp).contMDiffAt (a.op.mem_nhds hp)).mdifferentiableAt (by simp)
 
 include hs in
 theorem smooth_speed : ContMDiffOn I₄ (I₄).tangent ∞ (T% P) a.O :=
@@ -90,17 +93,6 @@ theorem rate_pair {X Y : Fld}
     Rate (a.U p) (g.toPseudoRiemannianMetric.pairField X Y)
       (g.form p (along D a.U X p) (Y p) + g.form p (along D a.U Y p) (X p)) :=
   ⟨g.toPseudoRiemannianMetric.pairField_mdifferentiableAt _ _ _ dx dy,hc p X Y dx dy _⟩
-
-include hc in
-theorem perp_speed (hp : p ∈ a.O) : g.form p (a.U p) (P p) = 0 := by
-  have h := (a.rate_pair hc (a.du hp) (a.dy hp)).2
-  have he : g.toPseudoRiemannianMetric.pairField a.U a.Y =ᶠ[𝓝 p] (fun _ => 0) :=
-    (a.op.eventually_mem hp).mono fun _ h => a.normal _ h
-  rw [same_deriv he,mvfderiv_const,
-    show along D a.U a.U p = 0 from a.geodesic p hp,map_zero] at h
-  simp only [zero_apply,zero_add] at h
-  rw [g.symmetric]
-  exact h.symm
 
 end Ruling
 

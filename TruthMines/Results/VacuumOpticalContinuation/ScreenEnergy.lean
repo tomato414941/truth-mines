@@ -61,19 +61,6 @@ theorem screen_cs (hb : Adapted g T b) (hr : R = b 0+b 1)
   simp only [map_add,map_smul,smul_eq_mul,hl,mul_zero,zero_add]
   linarith only [sq_nonneg (v*L (b 2)-u*L (b 3))]
 
-theorem screen_inner (hb : Adapted g T b) (hr : R = b 0+b 1)
-    {X Y : E} (hx : g.form p R X = 0) (hy : g.form p R Y = 0) :
-    (g.form p X Y)^2 ≤ g.form p X X * g.form p Y Y := by
-  obtain ⟨a,u,v,e,eq⟩ := rest_components hb hr hx
-  have h := screen_cs hb hr (g.form p X).toLinearMap
-    (show g.form p X R = 0 by rw [g.symmetric,hx]) hy
-  have h0 : (g.form p X (b 2))^2 + (g.form p X (b 3))^2 = g.form p X X := by
-    rw [eq,e,hr]
-    simp only [map_add,add_apply,map_smul,smul_apply,smul_eq_mul,hb.2]
-    norm_num
-  rw [← h0]
-  exact h
-
 theorem screen_contraction (hb : Adapted g T b) (hr : R = b 0+b 1)
     (L K : Module.Dual ℝ E) (hl : L R = 0) (hk : K R = 0) :
     traceContraction (g.toPseudoRiemannianMetric.musical p).symm

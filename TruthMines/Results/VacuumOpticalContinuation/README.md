@@ -1,20 +1,28 @@
-# Continuation from three interior null sections in vacuum
+# Vacuum continuation from the affine reach of null geodesics
 
 **Theorem** ([statement](Statement.lean), [proof](Solution.lean)).
-A shrinking cone in a smooth maximal vacuum development in four spacetime
-dimensions has a regular tip under the optical tests below. The whole closed
-cross-section tends to the **same point of that development**. In particular
-a missing tip is impossible even if there is no tangent spacetime to take a
-limit of.
+Consider a shrinking cone in a four-dimensional maximal smooth vacuum
+development. Test twelve components in one orthonormal frame per late
+interior event. If paired null geodesic families reach sufficiently far
+into the past relative to the remaining time, in logarithmic mean and
+under the geometric conditions below, the whole closed cone tends to
+**one point of that development**. This rules out a missing tip even
+when no limiting spacetime is available.
 
-The tests sample squared lengths of connecting fields at affine times
-$0,1/4,1/2$ to control an event at time $1$. They allow cancellation
-between the two null families. They require an angular finite difference
-bound, a weighted volume comparison and a one-sided algebraic inequality
-on an auxiliary observer. They put a logarithmically averaged smallness
-condition on the paired readings and the acceleration of the slice normal.
-There is no input bound on curvature, its flux, the second fundamental form
-of the slices or the affine derivatives of the measured lengths.
+The small quantity is reciprocal affine reach as measured by the slice
+normal. There is no smallness test on measured displacements. Neither
+curvature flux nor a bound on the second fundamental form or the
+acceleration of the normal is given. The geometric assumptions are substantial.
+
+* There must be a controlled ADM chart, a common past region with a
+  one-sided sign for a weighted observer current and enough volume on
+  the null sheets relative to that weight.
+* The two families have to reproduce the normal along a curve through
+  each mark. This constrains their first derivatives.
+* A scalar Jacobi displacement must have a uniform angular third
+  difference bound along the **whole** sheet, including the last
+  section. At the far end of the marked ray its absolute value must
+  be at most two in the specified normalization.
 
 ## The problem
 
@@ -22,20 +30,32 @@ A local obstruction in weak cosmic censorship is the formation of a first
 visible singularity in smooth vacuum collapse. See
 [Shlapentokh-Rothman, §4.5, questions (1) and (2)](https://doi.org/10.5802/crmeca.284)
 and [Luk, §4.4, Conjecture 4.8 and the preceding discussion](https://web.stanford.edu/~jluk/ICMcorrected.pdf).
-Even ruling out a bad end at which all available interior models look flat
-requires some way to detect concentration right up to the end. Limits on
-fixed compact subsets may miss a thin pulse. A finite integral of curvature
-squared over a null sheet does not, by Fubini, give a bound on the singled
-out generator.
+A continuation test has to detect concentration up to the putative tip.
+Compact interior limits may miss a thin pulse. Even a finite integral
+of curvature squared over a null sheet gives no bound by Fubini on a
+prescribed generator.
 
-Here we prove a **local breakdown criterion**. We derive the flux estimate
-from the vacuum equation, eliminate the undetermined quadratic drift of the
-Jacobi lengths, recover the missing endpoint derivative on the specified
-generator and prove continuation in the original development. A regular
-tip does not imply that distant observers see the entire development.
-We do not prove existence of these observations at all candidate naked
-singularities, a genericity theorem, trapped surface formation or completeness
-of future null infinity.
+For example take the Rosen wave $-2\,du\,dv+a^2 dx^2+b^2dy^2$ with
+
+$$
+s=\sqrt n\exp(n(u-1)),\quad z=s/n,\quad C=J_0(z),\quad
+a=C e^z,\qquad b=C e^{-z}.
+$$
+
+Bessel's equation gives $C''=-s^2 C$ and
+$a''/a=ns+2sC'/C=-b''/b$, hence vacuum. For $U=\partial_u$,
+$Y=\partial_x/a(1)$ and the parallel axis $Z=\partial_x/a(u)$,
+$f=g(Y,Z)$ tends uniformly to one on $[0,1]$ with zero angular
+differences. Yet $f'(1)=\sqrt n-1/2+O(1/n)$ and
+$\int_0^1|a''/a|^2du\sim n^2/2$ since $C'/C=O(s^2/n)$.
+This paper check illustrates an actual vacuum obstruction to inferring
+endpoint derivatives from small oscillation alone.
+
+Here we derive the flux estimate, recover the endpoint derivatives and
+prove **local continuation**. The tests are sufficient conditions. We
+do not prove that all models of collapse admit these measurements,
+that singularities are generically unstable or that future null infinity
+is complete.
 
 ## Precise test
 
@@ -96,10 +116,10 @@ only uses the first jets of $T,h$ and the connection. It allows equality
 for nonzero test matrices, twist of $T$, and $h$ tending to zero. The
 observer need not be the slice normal.
 
-### Two measurements for each spatial direction
+### Paired null families
 
-Fix $d>0,\ C,L\ge0$, a function $\rho(\tau)\to0$ from the right
-(eventually nonnegative), and a continuous $w\ge0$ on $(0,R]$ satisfying
+Fix $d>0,\ C\ge0$, a function $\rho(\tau)\to0$ from the right
+(eventually nonnegative) and a continuous $w\ge0$ on $(0,R]$ with
 
 $$
 \limsup_{\alpha\downarrow0}
@@ -107,10 +127,11 @@ $$
 <\delta^2 .
 $$
 
-For every sufficiently late $\tau>0$, every $|x|<\tau$ and every
-$X\perp N$ with $g(X,X)\le1$ at the event $p$ require
-$|\tau g(D_NN,X)|\le w(\tau)$. Also choose two measurements as follows,
-depending freely on $\tau,x,X$.
+At every sufficiently late $\tau>0$ and every $|x|<\tau$, choose an
+orthonormal frame $E_0=N,E_1,E_2,E_3$ at the event $p$. For each input
+$D_0=E_i$ ($0\le i\le3$) and output $X=E_j$ ($1\le j\le3$), require
+two measurements with the following properties. The frame and the tests
+can vary with the event without any regularity in that choice.
 
 1. [Sheet](Statement/Foliation.lean). A smooth scalar $\psi$ on the
    whole past region has future causal gradient there. In another smooth
@@ -121,48 +142,48 @@ depending freely on $\tau,x,X$.
    $\mathbb R^4$. Let $v$ be the spacetime volume density of the chart
    evaluated at the packed point. On the face $z=0$ require $\varphi=1$.
    No common lower bound on $b$ is used.
-2. [Ruling](Statement/Foliation.lean). On an open neighborhood of the face
-   use smooth fields $U,Y$ with $D_UU=0$, $[U,Y]=0$, $g(U,Y)=0$.
-   On the face the $\lambda$ curves have velocity $U$. Write
-   $U=\sigma R_0$, $\nabla\psi=cR_0$, with $R_0$ null,
-   $g(T,R_0)=-1$ and $\sigma,c>0$. A constant $\ell$ for this sheet
-   must satisfy on the whole face
+2. [Ruling](Statement/Foliation.lean). On an open neighborhood of the
+   face take smooth fields $U,Y,Z$, with $U$ null, $D_UU=0$,
+   $[U,Y]=0$ and $D_U Z=0$. On the face the $\lambda$ curves have
+   velocity $U$, $g(U,Z)=0$ and $g(Z,Z)\le1$. Write
+   $U=\sigma R_0$, $\nabla\psi=cR_0$ with $R_0$ null,
+   $g(T,R_0)=-1$ and $\sigma,c>0$. Set
+   $\nu(Y)=g(Y,Y)+2g(R_0,Y)g(T,Y)$. This is the squared screen
+   norm of $Y+g(R_0,Y)T$ plus $g(R_0,Y)^2$. In particular a timelike
+   input is allowed. A constant $\ell$ for this sheet must satisfy
 
    $$
-   \sigma^4\le\ell^4 c,\qquad 64\ell^4\le\rho(\tau)\, v h .
+   \sigma^4\nu(Y)\le\ell^4 c,\qquad
+   8\ell^4\le\rho(\tau)\, v h
    $$
 
-   The factor $c$ matters when rescaling the phase. For a regular scaled
-   chart with $\sigma$ comparable to $\tau$, $c$ comparable to one and
-   $v$ comparable to $\tau^3$, one needs $\tau/\inf h\to0$ there.
-3. [Readings](Statement/Readings.lean). At $(0,0,1)$ the point is $p$
-   and $Y=X$. Set $f(\lambda,y)=g(Y,Y)$ on the face. Require $f\le2$
-   and, for $0<3r\le d$, $y\in[0,r]^2$, $0\le\lambda\le1$,
+   everywhere on the face. Scaling the phase by a positive constant
+   scales $c$ and $1/v$ alike in the corresponding coordinates.
+   For $\sigma\asymp\tau,\ c\asymp1,\ v\asymp\tau^3$ and $\nu$
+   bounded above and somewhere bounded below by a positive constant,
+   this requires $\tau/\inf h\to0$ on the face.
+3. [Displacement](Statement/OpticalTest.lean). At $(0,0,1)$ the point
+   is $p$, $Y=D_0$ and $Z=X$. Set $f(\lambda,y)=g(Y,Z)$ on the face.
+   Require $|f(0,0)|\le2$ and, for $0<3r\le d$, $y\in[0,r]^2$,
+   $0\le\lambda\le1$,
 
    $$
    |f(\lambda,0)-3 f(\lambda,y)+3 f(\lambda,2y)-f(\lambda,3y)|
    \le C r^3 .
    $$
 
-   Put $a=4(f(1/4,0)-f(0,0))$, $b'=4(f(1/2,0)-f(1/4,0))$.
-   The reading is $P(1)$ where $P(t)=a+(4t-1/2)(b'-a)$.
-   This is the derivative of the quadratic interpolant through the
-   three sections. The size and angular conditions continue all the
-   way to the endpoint.
-4. [Pairing](Statement/OpticalTest.lean). Along some curve through $p$
-   with velocity $X$, require $\tau N=u_1 U_1+u_2 U_2$ near that point,
-   for scalars differentiable there. Here $\tau$ is fixed. At the point,
-   $0<u_i\le L$ and $|u_1 P_1(1)+u_2 P_2(1)|\le w(\tau)$.
-   No bound on the derivatives of $u_i$ is needed.
+4. [Pairing](Statement/OpticalTest.lean). Along some curve through
+   $p$ with velocity $D_0$, require $\tau N=u_1 U_1+u_2 U_2$ near
+   that point for scalars differentiable there, holding $\tau$ fixed.
+   At the mark $u_1,u_2>0$ and $u_1+u_2\le w(\tau)$.
 
-For instance if the oscillation among the three samples is at most
-$\omega(\tau)$ on both central generators, the last absolute value is at
-most $48L\omega(\tau)$. Thus uniform decay of those oscillations suffices
-for the reading test with a vanishing continuous majorant, however slow
-the decay. Also $0\le f\le2$ gives $|P(1)|\le48$, so if the two
-coefficients go uniformly to zero the reading test is automatic with a
-vanishing majorant. Acceleration and all the geometric conditions still
-apply. These elementary specializations are on paper.
+To see the meaning of $w$, put $L_i=-g(N,U_i)$ at the mark. The two
+positive multiples add to a future timelike vector, so both $U_i$ are
+future there relative to $N$. In the frame of $N$ their spatial
+directions are opposite, $u_i=\tau/(2L_i)$, and $L_i$ is their past
+affine length when the tangent at the mark has unit frequency. For
+example, lengths at least $L\tau$ with $1/L<\delta$ suffice for this
+part of the test.
 
 ### Conclusion
 
@@ -173,7 +194,7 @@ not themselves extend. The contrapositive bounds what a breakdown could
 look like in these charts. Even a concentration confined to a vanishingly
 short last segment cannot destroy the tip while all these tests hold.
 
-## How the last half of the ray is controlled
+## From vacuum to a derivative at the tip of a ray
 
 ### A uniform bound for the flux of a moving sheet
 
@@ -199,7 +220,7 @@ $$
 
 extended by zero. Truncation makes the extension smooth with compact
 support in the region. The sign test and causal gradients leave only
-the derivative of $\varphi$ to pay for. Thus the integral with density
+the term with $d\varphi$ on the other side of the inequality. Thus the integral with density
 $\chi_\beta'(\psi)\varphi\chi_a(s)h\,\mathrm d\psi(J)$ is at most $B_0$.
 The density is nonnegative. Restrict to the slab and choose $a$ small
 enough for $\chi_a(s)=1$ there. As $\beta\downarrow0$ the derivative
@@ -215,7 +236,7 @@ See [FluxSupply](FluxSupply.lean), [ChartSupply](ChartSupply.lean) and
 [FaceEnergy](FaceEnergy.lean). Both cutoff scales may depend on the
 sheet. The bound does not.
 
-### Eliminating an unmeasured Jacobi velocity
+### A Jacobi variation transverse to a null surface
 
 For $Z,Z'\perp R_0$ the screen estimate is
 
@@ -230,109 +251,94 @@ $8Q(R_0,T,T,T)$ by positivity with $2T-R_0$ in each successive
 slot. [OpticalFrame](OpticalFrame.lean) through [Alpha](Alpha.lean)
 include the change of basis and cancellation of the longitudinal parts.
 
-Write $A=D_UY$. Torsion freeness, commutation and geodesicity give
-$A\perp U$ and $D_U A=\mathrm{Rm}(U,Y)U$ in the Lean convention.
-Put $F=f'$, $H=2g(A,A)$, $\mathcal K=\rho\mathcal F$. On each ray
-[Equations](Equations.lean) and [GeometricCost](GeometricCost.lean) give
+The time row matters for acceleration. In the adapted frame with
+$R_0=T+e_1$, [Beta](Beta.lean) obtains
 
 $$
-F'=H+e,\quad H'=j,\quad F^2\le4H,\quad
-e^2\le\mathcal K,\quad j^2\le\mathcal K H .
+\sum_{i=2,3}|\mathrm{Rm}(R_0,T,R_0,e_i)|^2
+=(E_{12}+B_{13})^2+(E_{13}-B_{12})^2
+\le S+F_1=Q(R_0,T,T,T).
 $$
 
-Here $e=2g(D_UA,Y)$, $j=4g(D_UA,A)$. The conversion uses
-$64\sigma^4\le\rho v h c$. Write $I=\int H^2$, $k=\int\mathcal K$
-over the unit ray and $M^2=\max H$. No boundary condition on $A$
-is available. [JacobiCost](JacobiCost.lean) uses
+For example, $S+F_1$ is $M_{11}$ plus the squared norms of row two of
+$E$ plus row three of $B$ and row three of $E$ minus row two of $B$.
+Split $Y$ into $Y+g(R_0,Y)T$ and $-g(R_0,Y)T$. The first part is
+orthogonal to $R_0$. [Tidal](Tidal.lean) thus gives
 
 $$
-(FH)'\ge H^2/2-5\mathcal K,\qquad
-|(H^2)'|\le M(H^2/64+64\mathcal K).
+|\mathrm{Rm}(R_0,Y,R_0,Z)|^2\le8\nu(Y)Q(R_0,T,T,T).
 $$
 
-The second estimate compared with a point of maximum and averaged gives
-$M^4\le I+M(I/64+64k)$. Splitting at $M=64$ yields
-$M^3\le I/32+64k+64^3$. Now $|FH|\le2M^3$ at both ends,
-so the first estimate gives $I\le 3000000+1000k$. For $k\le1$
-we get $H\le10^6$ and $(\mathrm{osc}\,H)^2\le10^6 k$.
-For $k>1$ use the integral bound itself. In either case some constant
-$q$ has $\int(H-q)^2\le4\cdot10^6 k$. Cauchy–Schwarz then controls
-the half-Hölder seminorm squared of $F-q\lambda$ by $10^7 k$.
+Along each generator torsion freeness and the transport equations give
 
-Using the two half-ray secants of $f-q\lambda^2/2$ replaces $q$ by
-$q_f=4(f(1)-2f(1/2)+f(0))$, with seminorm squared at most $9\cdot10^7 k$.
-This temporary choice uses the endpoint to get a transverse finite
-difference bound for $f-q_f\lambda^2/2$ with constant $9C$. It will
-disappear from the final reading.
+$$
+f'=g(D_YU,Z),\qquad f''=\mathrm{Rm}(U,Y,U,Z),\qquad
+|f''|^2\le \rho(\tau)\,\mathcal F.
+$$
+
+The last step uses both volume inequalities. See
+[Transport](Transport.lean), [Equations](Equations.lean) and
+[GeometricCost](GeometricCost.lean). No derivative of the parallel
+axis transverse to the ray has to be estimated.
 
 ### From an angular integral to a prescribed generator
 
-Set $G(y)=9\cdot10^7 k(y)$ and choose $p,m>0$ so
+Let $G(y)=\int_0^1\rho(\tau)\mathcal F\,d\lambda$. This bounds the
+square of the half-Hölder seminorm of $f'$ on each ray by
+[Segment](Segment.lean). Fix $m>0$, then choose $p>0$ with
+$3p\le d,\ Cp^3\le m$. Take $\tau$ small enough for
+$\rho(\tau) B_0\le(pm)^2$.
 
-$$
-3p\le d,\qquad 9Cp^3\le m,\qquad
-9\cdot10^7\rho B_0\le (pm)^2.
-$$
-
-For the corrected length $f-q_f\lambda^2/2$ compare two secants on
-intervals of lengths $r^{10}$ and $(r/2)^{10}$ about a given time $t$.
-The first has left endpoint $t(1-r^{10})$, so the construction works
-at either end. At scale $r=2^{-i}$, [Sampling](Sampling.lean) chooses
-a single $y\in[0,pr^4]^2$ with
-$(pr^4)^2G(jy)\le3(pm)^2$ for $j=1,2,3$. Integrate the sum of
-the three dilates to see this. At each sampled generator, both
-secants differ from the corrected derivative by at most $2mr$.
+Compare two secants of $f$ on intervals of lengths $r^{10}$ and
+$(r/2)^{10}$ about a given time $t$. The first has left endpoint
+$t(1-r^{10})$, so the construction works at either end. At scale
+$r=2^{-i}$, [Sampling](Sampling.lean) chooses a single
+$y\in[0,pr^4]^2$ with $(pr^4)^2G(jy)\le3(pm)^2$ for $j=1,2,3$.
+Integrate the sum of the three dilates to see this. At each sampled
+generator both secants differ from its derivative by at most $2mr$.
 The third differences of the two secants cost at most $2mr$ and
 $2048mr$. Thus their difference at zero costs at most $2078mr$.
-Summation down to zero costs $4156m$. The last passage to the
-derivative only uses finiteness of $G(0)$ for this one sheet.
-
-Undoing the correction in [AngularTrace](AngularTrace.lean) gives
+Summation costs $4156m$. The passage to the derivative uses only
+finiteness of $G(0)$ for this particular sheet. Hence
 
 $$
-|f'(t,0)-(f(1,0)-f(0,0)+q_f(0)(t-1/2))|\le4156m .
+|f'(t,0)-(f(1,0)-f(0,0))|\le4156m.
 $$
 
-If a derivative is within $b$ of an affine function, the two first
-quarter-ray slopes are within $b$ of that function at $1/8$ and $3/8$.
-Linear extrapolation therefore recovers the derivative anywhere in the
-unit interval to within $9b$ ([Interior](Interior.lean)). Thus
-$|f'(1,0)-P(1)|\le37404m$. First fix any $m$, then $p$, then take
-$\tau$ sufficiently small. The error tends to zero uniformly over all
-the events, directions and sheets in the test.
+See [Secant](Secant.lean), [Trace](Trace.lean) and
+[TraceApplication](TraceApplication.lean). The error tends to zero
+uniformly. Taking $4156m=1$ suffices here. Since $|f(1,0)|\le1$
+and $|f(0,0)|\le2$, the velocity at the mark has absolute value at
+most four.
 
 ### Back to the original development
 
-Differentiate the pairing identity along the given curve. Both derivatives
-of the coefficients disappear on pairing with $X$. Commutation and
-metric compatibility give the exact identity
+Differentiate the pairing along the given curve and pair with $X$.
+The coefficient derivatives disappear by orthogonality, giving
 
 $$
-2\tau\,g(D_XN,X)=u_1 f'_1(1,0)+u_2 f'_2(1,0).
+\tau\,g(D_{D_0}N,X)=u_1 f'_1(1,0)+u_2 f'_2(1,0).
 $$
 
-[Balance](Balance.lean) and [ProbeBound](ProbeBound.lean) consequently
-give $|\tau g(D_XN,X)|\le w+37404Lm$. The spatial form is symmetric
-because $N$ is the ADM normal. [ChartRates](ChartRates.lean) through
+[Balance](Balance.lean) and [ProbeBound](ProbeBound.lean) bound
+all twelve entries by $4w$ in absolute value, including the normal
+row. [ChartRates](ChartRates.lean) through
 [Deformation](Deformation.lean) translate the covariant derivative
-into coordinate Christoffel symbols, polarize in a spatial orthonormal
-frame and add the acceleration. The norm uses the Riemannian metric
-$g+2N^\flat\otimes N^\flat$. [ClosedSlice](ClosedSlice.lean) passes
-to the closed slices by continuity. Writing $H_{\max}$ for their
-deformation maximum, eventually
-$\tau H_{\max}(-\tau)\le12w+\epsilon/4$ for any fixed $\epsilon>0$.
+into coordinate Christoffel symbols and combine the entries in the
+metric $g+2N^\flat\otimes N^\flat$. [ClosedSlice](ClosedSlice.lean)
+passes to the closed slices by continuity. Eventually their maximum
+$H_{\max}$ satisfies $\tau H_{\max}(-\tau)\le16w(\tau)$.
 
 Take $\epsilon$ from
 [the shrinking-end theorem](../../VacuumShrinkingEndContinuation/Main.lean)
-and $\delta=\epsilon/48$. The log average of $\tau^2 H_{\max}^2$
-is bounded in the limit by $288\delta^2+\epsilon^2/8<\epsilon^2$.
-The contribution of a fixed earlier finite strip vanishes after division
-by the logarithm. [LateAverage](LateAverage.lean) and
-[Solution](Solution.lean) pass to that theorem.
-[ClockBridge](ClockBridge.lean) and [ClockTransfer](ClockTransfer.lean)
-give the dictionary from the atlas specification to its development,
-Cauchy, maximality and window notions. There is no assumed extension
-or uniqueness principle in the test.
+and $\delta=\epsilon/64$. Even allowing an extra $\epsilon/4$ in this
+bound, the upper log mean of $\tau^2 H_{\max}^2$ is at most
+$512\delta^2+\epsilon^2/8=\epsilon^2/4$. The contribution of a fixed
+earlier strip vanishes after division by the logarithm.
+[LateAverage](LateAverage.lean) and [Solution](Solution.lean) apply
+that theorem. [ClockBridge](ClockBridge.lean) and
+[ClockTransfer](ClockTransfer.lean) prove the dictionary in both
+directions for the atlas, Cauchy, maximality and window notions.
 
 ## Nonvacuity and range
 
@@ -355,21 +361,24 @@ the trace constraint. For $E=\mathrm{diag}(2,-1,-1), B=0$ the
 expression is zero everywhere despite $S>0$. This uses the full
 ten-variable sign test even though the actual curvature is zero.
 
-At $p=(-\tau,x)$ take a spatial unit $n$ orthogonal to $x,X$, and
-complete it with $E_2,E_3$. For each $l=e_0\pm n$ use the slab
+Take $d=\min(1,\delta/64)$, $t_*=\tau/d$ and $t_*<1/8192$.
+At $p=(-\tau,x)$ choose a spatial unit $n$ orthogonal to $x$ and
+the output axis $X$, then complete it by $A_1,A_2$. For each
+$l=e_0\pm n$ use the slab
 
 $$
-p-z e_0+(\tau/32)
- ((\lambda-1-8y_1-8y_2)l+y_1 E_2+y_2 E_3),
-\qquad 0\le z\le\tau,\quad d=1 .
+p-z e_0+(t_*/32)
+ ((\lambda-1-8y_1-8y_2)l+y_1 A_1+y_2 A_2),
+\qquad 0\le z\le t_* .
 $$
 
 The slant keeps both transverse intervals available arbitrarily near
-the side. The density is $(\tau/32)^3$. The phase gradient is $l$,
-$c=-g(T,l)\in[1/2,2]$, $\sigma=c\tau/32$, $\ell=\tau/16$.
-Here $Y=X$ is constant, $u_1=u_2=16$, $\rho=64\tau$ and $w=0$.
-See [Stencil](Stencil.lean), [PanelVolume](PanelVolume.lean) and
-[FlatTests](FlatTests.lean).
+the side. The density is $(t_*/32)^3$. The phase gradient is $l$,
+$c=-g(T,l)\in[1/2,2]$, $\sigma=ct_*/32$, $\ell=t_*/8$.
+Take the constant fields $Y=E_i,\ Z=E_j$ in the coordinate frame.
+Then $\nu\le17$, $u_1=u_2=16d$, $\rho=128t_*$ and $w=32d$.
+See [Stencil](Stencil.lean), [PanelVolume](PanelVolume.lean),
+[AxisCosts](AxisCosts.lean) and [FlatTests](FlatTests.lean).
 
 ### A time integral that diverges (paper example)
 
@@ -399,40 +408,84 @@ space with $T=e_0$, $h=1$. For example truncate a backward cone of a
 slightly later vertex by an earlier time, use squared proper time to the
 vertex as the positive function and turn $\varphi$ off before the base,
 with a spatial bump on $1-\varphi$ equal to one on the bounded region.
-For the event $p$ and tested $X$, choose a spatial unit vector $m$
-orthogonal to $z$ and the spatial part of $X$. Use two future null
-cones with vertices $o\mp r(0,m)$. On the hyperboloid section
-$m\cdot z=0$ their unit-time generators are $(N\pm(0,m))/N^0$.
-A curve in this section with velocity $X$ gives the required pairing
-for $U_\pm=\tau b(1,D_\pm)$, with $b=N^0(p)$ held fixed and
-$D_\pm$ the respective unit radial directions. Both coefficients are
-$N^0/(2b)$ on that curve.
+Choose $L\ge1$ with $1/L<\delta$, then take $A$ sufficiently large
+compared with $L$. Below $w=1/L$ and $d=1$. All panels approach the
+origin and fit in the region for small $\tau$.
 
-For either vertex use radius $R_0=rb$ at the mark and
-$R'=R_0(1+(\lambda-1)/A)$ on the rays. Near the central unit direction
-$D_0$ parametrize $D$ by orthogonal projection onto $D_0^\perp$ with
-coordinates $(\tau/R_0)y$, $d=1$. The slab map adds
-$R'(1,D)-z_0 e_0$ to the vertex, $0\le z_0\le\tau$.
-It is a smooth chart inverse on a neighborhood of the slab. The phase
-is spatial radius minus elapsed time from the vertex. Smooth the radius
-below $R_0/2$ with derivative between zero and one and constant near
-zero to get a globally smooth causal level. All slabs approach the
-origin since the mark does and the displacements are $O(\tau)$.
-We have $c=1$, $\ell=2\tau$ and
+**Spatial diagonal** $D_0=X$. Choose a spatial unit $m$ orthogonal
+to $z$ and the spatial part of $X$ at the mark. Use two future cones
+with vertices $o\mp r(0,m)$. On the hyperboloid section $m\cdot z=0$
+their unit-time generators are $(N\pm(0,m))/N^0$. A curve in this
+section with velocity $X$ gives the pairing for
+$U_\pm=L\tau b(1,D_\pm)$, with $b=N^0(p)$ fixed and $D_\pm$ the
+respective unit radial directions. Both coefficients are $N^0/(2Lb)$.
+
+Use radius $R_0=rb$ at the mark and
+$R'=R_0(1+L(\lambda-1)/A)$ on the rays. Near the central unit
+direction $D_*$ parametrize $D$ by its projection onto $D_*^\perp$
+with coordinates $(\tau/R_0)y$. Add $R'(1,D)-z_0 e_0$ to the
+vertex, $0\le z_0\le\tau$. This is a smooth chart inverse near the
+slab. Use spatial radius minus elapsed time from the vertex for
+the phase. Smooth the radius below $R_0/2$ with derivative between
+zero and one, constant near zero, giving a causal level on the whole
+region. Here $c=1$ and
 
 $$
-v=\frac{\tau b (R')^2(\tau/R_0)^2}
-        {\sqrt{1-(\tau/R_0)^2|y|^2}}\ \ge\tau^3/4 .
+v=\frac{L\tau b (R')^2(\tau/R_0)^2}
+        {\sqrt{1-(\tau/R_0)^2|y|^2}}\ \ge L\tau^3/4 .
 $$
 
-Thus $\rho=4096\tau$ works. With $V=X_{\rm space}-X^0D_0$, take
-$Y=X^0(1,D)+(R'/R_0)(0,V-(D\cdot V)D)$, using spatial radius for
-$R'$ off the face. It commutes with $U$, is orthogonal and has
-$f=(R'/R_0)^2(|V|^2-(D\cdot V)^2)\le1$. The angular bound follows
-even from a quadratic polynomial in $y$, since $V\perp D_0$. Both
-readings equal $2g(X,X)/A$. Take $w=3/A$ with $A$ large enough.
-Thus even a persistent nonzero scaled spatial rate is allowed. The
-example is a statement about the test, with no physical singularity.
+With $V=X_{\rm space}-X^0D_*$ and $W=V-(D\cdot V)D$ take
+
+$$
+Y=X^0(1,D)+(R'/R_0)(0,W),\qquad Z=X^0(1,D)+(0,W),
+$$
+
+using spatial radius for $R'$ off the face. Here $[U,Y]=0$, $D_UZ=0$
+and both fields are orthogonal to $U$. Since $V\perp D_*$ and $|V|=1$, the displacement
+$(R'/R_0)(1-(D\cdot V)^2)$ is quadratic in $y$, with far value at
+most one. Its endpoint derivative is $L/A$.
+
+**Other entries**, including time input. Take a curve $\gamma(s)$ of
+velocity $D_0$ at $p$. Choose a spatial unit $n$ relative to $N$
+along it with $n(0)=E_i$ for spatial input and any spatial frame axis
+perpendicular to $X$ for time input. Use $n'=g(N',n)N$. Then for
+$l(s)=N(s)\pm n(s)$, $|g(l,D_0)|=1$ at zero and $l'(0)=O(1/(A\tau))$,
+by the spatial rate and acceleration estimates. The equation
+
+$$
+g(l(s),q-\gamma(s))=0
+$$
+
+defines $s(q)$ smoothly near the entire face below. Write $l=l(0)$
+and use the slab
+
+$$
+q=p-z_0N(p)+L\tau(\lambda-1)l+\tau\textstyle\sum y_k A_k ,
+$$
+
+where $A_1,A_2$ are an orthonormal screen pair perpendicular to $N(p)$
+and $l$, and $0\le z_0\le\tau$. Indeed on the face the derivative of
+the implicit equation in $s$ is $-g(l,D_0)+O(1/A)$ uniformly since
+$g(l',l)=0$. Take the linear phase $g(l,q-p)$, so $v=L\tau^3$.
+The field $U=L\tau l(s(q))$ is geodesic as $s$ is constant on its
+rays. Along $\gamma$ this gives the pairing with coefficients $1/(2L)$.
+
+Take constant $Z=X$ and Lie transport $Y$ from the constant value
+$D_0$ on the transverse hyperplane at $\lambda=1$. On the face,
+
+$$
+Y=D_0+(\lambda-1)L\tau\,l'(0)
+ \frac{g(l,D_0)}{g(l,D_0)-\tau\sum y_k g(l'(0),A_k)} .
+$$
+
+This follows from $D_U Y=D_Y U$ and $g(l,l')=0$. Thus $Y-D_0=O(L/A)$
+and all third angular derivatives of $f$ are uniformly bounded.
+The far bound holds for $A$ large. In both constructions
+$\nu=O(1),\ c\asymp1,\ \sigma=O(L\tau)$, so fixed multiples of
+$\tau$ suffice for $\ell,\rho$, with constants depending on $L,A$.
+This realizes persistent nonzero scaled deformation in the given
+slicing of a regular spacetime.
 
 ### A curved window (paper example)
 
@@ -461,22 +514,83 @@ $$
 \psi_\pm=\pm\xi(x-x_0)-\int_{t_0}^t\omega(s)\,ds .
 $$
 
-They are geodesic. Multiply by $\tau$ to obtain $U_\pm$ and take
-$Y$ spatially and temporally constant with value $X$. The pairing
-holds along the straight spatial line with both coefficients $1/2$.
-On the central ray solve $dt/d\lambda=\tau\omega$,
-$dx/d\lambda=\pm\tau m^{-1}\xi$ backward from the mark. Translate
-that ray in space by
-$\pm z m(t_0)^{-1}\xi+\tau(y_1 E_1+y_2 E_2)$, where the $E_i$ are
-an $m(t_0)$-orthonormal basis of $\ker\xi$. For $b=\tau,d=1$ all
-late slabs are inside the region, $\psi_\pm=z$ and
-$v=\tau^3\omega\sqrt{\det m(t)/\det m(t_0)}$. Thus $c=\omega$,
-$\sigma=\tau\omega$, and constants times $\tau$ suffice for both
-$\ell$ and $\rho$. The squared lengths are independent of angle,
-bounded by two for small $\tau$ and vary by $O(\tau)$, uniformly
-in $\xi,X$. A sufficiently large constant times $\tau$ works for
-$w$. This example demonstrates compatibility with curvature. Kasner
-is not asymptotically flat.
+Their gradients $l_\pm=(\omega,\pm m^{-1}\xi)$ are geodesic. Even
+unbounded reach relative to $\tau$ works here. Put $a=\sqrt\tau$,
+$U_\pm=a l_\pm$, $w=\sqrt\tau$. The pairing holds throughout a
+neighborhood with both coefficients $\tau/(2a\omega(t))$.
+For either field $l$ take
+$Y=D_0+D_0^t(l(t)-l(t_0))$ in coordinate components. Its time component
+is $D_0^t\omega$ since $\omega(t_0)=1$, so it commutes with $U$. Parallel transport $X$ from
+$t_0$ to get $Z$. This is an ODE in time, preserving its length one
+and orthogonality to $U$.
+
+Solve $dt/d\lambda=a\omega$, $dx/d\lambda=\pm a m^{-1}\xi$
+backward from the mark. Translate this ray in space by
+$\pm z m(t_0)^{-1}\xi+a(y_1 A_1+y_2 A_2)$ with $A_i$ an
+$m(t_0)$-orthonormal basis of $\ker\xi$. For slab width $a$ and $d=1$
+all late slabs are inside the region, $\psi_\pm=z$ and
+$v=a^3\omega\sqrt{\det m(t)/\det m(t_0)}$. Thus $c=\omega$ and
+$\sigma=a\omega$. The normalized directions range over a compact set
+and the ODE coefficients in time are uniformly bounded, so $\nu=O(1)$
+and $f=g(D_0,X)|_p+O(a)$ independent of angle. Multiples of $a$
+suffice for both $\ell$ and $\rho$. This example has genuine curvature
+and vanishing log mean of $w^2$. Kasner is not asymptotically flat.
+
+## Where the conditions can fail
+
+These checks on paper concern individual steps and particular choices
+of frames.
+
+* **Contraction.** Setting $B=0$ and $E=\mathrm{diag}(2,-1,-1)$
+  along any spatial unit $n$ forces
+  $-T\log h\ge3K_{nn}-2\mathrm{tr}\,K$. For isotropic contraction
+  $K=-\kappa I$ this is $3\kappa$, also sufficient when
+  $\nabla_{\rm spatial} h=3h a$. Along a line with $T\tau=-1$,
+  $\kappa=c_*/\tau$ forces $h=O(\tau^{3c_*})$. On regular scaled
+  panels as above meeting this line one needs $3c_*<1$. Reversing
+  Kasner towards its crunch with proper time remaining $\tau$ gives
+  $K=-\mathrm{diag}(p_i)/\tau$. Direction one then forces
+  $h=O(\tau^3)$, incompatible with those panels. Its comoving metric
+  also loses the ADM bounds.
+* **Homothetic vacuum interiors.** In
+  [Shlapentokh-Rothman, Theorems 1.1, 1.3 and Remark 1.2](https://arxiv.org/abs/2204.09891),
+  the metric scales by $r^2$ under $(u,v)\mapsto(ru,rv)$ in the
+  interior. The incoming face of the glued construction has limited
+  transverse regularity. The smooth past hypothesis across it is
+  unavailable. There is a more local obstruction to obtaining the
+  tests by simple rescaling, even away from the face. On a fixed
+  interior patch where the Weyl tensor is nonzero, choose a normalized
+  null direction with $Q(R_0,T,T,T)>0$. One exists since the two
+  opposite values sum to $2S>0$. A short regular null panel and
+  nondegenerate variation with $\nu>0$ there exist by local geodesic
+  flow from a spacelike two-disk. Now the flux and volume inequalities
+  would force
+  $$
+  \int_{[0,d]^2}\int_0^1
+      \sigma^4\nu(Y)Q(R_0,T,T,T)\,d\lambda\,dy
+     \le \rho B_0/8\longrightarrow0 .
+  $$
+  On the homothetic copies, with unit fields transported by $r^{-1}$
+  times pushforward, $\nu$ is unchanged, $\sigma$ scales by $r$,
+  and $Q$ on these normalized fields by $r^{-4}$. The left side
+  stays strictly positive. The same obstruction applies to a smooth
+  collapse with convergent normalized panels, already on
+  a subpanel of fixed positive parameter measure with positive lower
+  bounds on $\sigma/r,\nu,r^4Q$. This does not assume the singular
+  model itself has the global past or clock. It pinpoints an
+  incompatibility of the common flux supply with the ratio test for
+  these panels. It gives no construction of paired long panels in
+  general collapse.
+* At the scalar trace step a uniform angular $C^2$ bound permits
+  concentration. Sum $h_j\Phi(t/h_j)\Psi(x/\sqrt{h_j})
+  \Psi(y/\sqrt{h_j})/N$, $h_j=4^{-j}$, $1\le j\le N$.
+  Use smooth cutoffs with $\Phi(t)=t$ up to one, zero from two on,
+  $\Psi(0)=1$ supported in $[0,1]$ on the half-line. The second
+  angular derivatives stay bounded and the spacetime integral of
+  the squared second time derivative is $O(1/N)$ by disjoint time
+  supports and scaling. Yet the derivative at $(0,0,0)$ is one,
+  also at $(h_N/2,0,0)$. Reverse time to put the defect at the final
+  section. This example is scalar only.
 
 ## Comparison with existing theorems
 
@@ -490,18 +604,22 @@ is not asymptotically flat.
   of (2.8) divided by lapse is one, giving the sufficient growth rate
   three per unit proper time from (2.9). Our rate one suffices there
   and is sharp for this sign test by the displayed nonzero polarization.
-  This comparison is pointwise. Our theorem requires additional
-  observations and chart geometry. The conjecture in §4.2 remains open
-  as far as this argument is concerned.
+  The rates agree in isotropic contraction with spatially constant lapse
+  and weight. This comparison is pointwise. The extra optical and chart
+  assumptions leave the general conjecture in §4.2 outside this result.
 * [Klainerman–Rodnianski, Theorem 3.6](https://arxiv.org/abs/math/0308123)
   give control including pointwise expansion and integrated shear under
   small initial null data and curvature flux on a sphere-based geodesic
   foliation. Here the recovered quantity is a **directional** derivative
   at the marked point, including shear. We prescribe no initial optical
-  derivative and use regularity of the lengths across generators
+  derivative and use regularity of the displacements across generators
   throughout the panel. The difference is important for an endpoint
   concentration on one generator. Neither set of hypotheses is being
-  inferred from the other.
+  inferred from the other. Their [sharp trace theorem and Corollary
+  4.6](https://arxiv.org/abs/math/0309459) control integrals along
+  generators. Our trace step uses a third angular difference of the
+  displacement and the integrated square of its second affine derivative
+  to recover a point value of its **first** affine derivative.
 * [Klainerman–Rodnianski, Theorem 1.1](https://arxiv.org/abs/0801.1709)
   and [Wang, Theorem 1.1](https://arxiv.org/abs/1004.2938) use uniform
   or time-integrated deformation control in a CMC foliation.
@@ -511,41 +629,21 @@ is not asymptotically flat.
   harmonic time foliation. We assume a bounded ADM chart and additional
   optical structure. The cone slices shrink to zero volume. No global
   foliation is continued by this theorem.
+* [Chen, Theorem 1.1](https://arxiv.org/abs/2510.09946) gives harmonic
+  coordinate estimates under pointwise Ricci and normalized Lie
+  derivative bounds on a relatively compact observer ball. Existence of
+  such a ball across the putative tip is unavailable. The CMC spatial
+  harmonic article of [Vazquez–Mondal](https://doi.org/10.1063/5.0180076)
+  was [retracted](https://doi.org/10.1063/5.0324738). Its author-hosted
+  [copy](https://puskar.scholars.harvard.edu/resource/vacuumcontinuationpdf)
+  has the same DOI.
 * The last step here reuses [the local deformation theorem](https://github.com/tomato414941/truth-mines/pull/993).
   Its small logarithmic average of the maximum of the full normal
-  derivative is a conclusion of the optical argument. The earlier
+  derivative is a conclusion of the optical argument. The pairing
+  turns each normal derivative into a weighted sum of two unknown
+  derivatives of displacements
+  at a point. Neither is supplied by the reach hypothesis. The earlier
   [similarity](../VacuumSimilarityRigidity/README.md) and
   [characteristic](../VacuumCharacteristicRigidity/README.md) results
   target nonflat profiles in a marked collapse. No limiting profile,
   recurrence or special self-similar gauge is required here.
-
-## Checks on weakening the tests
-
-These are paper calculations. They concern the steps of the proof,
-without asserting counterexamples to continuation.
-
-* In Rosen coordinates with transverse metric $(I+\lambda A)^2$,
-  take $17A=\left(\begin{smallmatrix}-4&16\\16&4\end{smallmatrix}\right)$.
-  This is flat, with determinant of the frame
-  $1-16\lambda^2/17>0$. The first squared coordinate length is one at
-  $0,1/2$ while its final derivative is $24/17$. A constant length has
-  the same two samples. The free quadratic term survives zero curvature.
-* For a vacuum pulse use $-2\,du\,dv+a^2 dx^2+b^2dy^2$,
-  $s=\exp(n(u-1))$, $z=s/n$, $C=J_0(z)$, $a=C e^z$, $b=C e^{-z}$.
-  Bessel's equation gives $C''=-s^2 C$ and
-  $a''/a=ns+2sC'/C=-b''/b$. On $0\le u\le1$ as $n\to\infty$,
-  $a^2\to1$ uniformly, its reading tends to zero and its derivative
-  at one tends to two. All angular differences vanish. The tidal
-  cost $\int_0^1 |a''/a|^2 du$ is asymptotic to $n/2$ since
-  $C'/C=O(s^2/n)$ uniformly. Uniform lengths cannot replace the
-  small integrated curvature cost.
-* At the scalar trace step a uniform angular $C^2$ bound permits
-  concentration. Sum $h_j\Phi(t/h_j)\Psi(x/\sqrt{h_j})
-  \Psi(y/\sqrt{h_j})/N$, $h_j=4^{-j}$, $1\le j\le N$.
-  Use smooth cutoffs with $\Phi(t)=t$ up to one, zero from two on,
-  $\Psi(0)=1$ supported in $[0,1]$ on the half-line. The second
-  angular derivatives stay bounded and the spacetime integral of
-  the squared second time derivative is $O(1/N)$ by disjoint time
-  supports and scaling. Yet the derivative at $(0,0,0)$ is one,
-  also at $(h_N/2,0,0)$. Reverse time to put the defect at the final
-  section. This example is scalar only.

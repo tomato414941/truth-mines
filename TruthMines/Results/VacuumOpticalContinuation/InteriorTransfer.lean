@@ -32,39 +32,39 @@ variable {g : LorentzianMetric I₄ M} {D : CovariantDerivative I₄ V (TangentS
   (hr : ∀ p, ricciTensor D hs ht p = 0) [T2Space M] [MeasurableSpace M] [BorelSpace M]
   {X : Type*} [TopologicalSpace X]
   {P : Presentation X} {S₀ : Set X} {R Λ : ℝ} {Φ : V → X}
-  {d C L ε : ℝ} {ρ w : ℝ → ℝ}
+  {d C ε : ℝ} {ρ w : ℝ → ℝ}
 
 include hc hr in
 theorem eventual_bound {r : Past g D} {A : Clock g (form P Φ)}
     (hP : cauchy P S₀) (W : Window P S₀ R Λ Φ) (hR : 0 < R) (hΛ : 2 ≤ Λ)
-    (hε : 0 < ε) (hw : Average w R (ε/48)) (h : Covered r A d C L ρ w) :
+    (hε : 0 < ε) (hw : Average w R (ε/64)) (h : Covered r A d C ρ w) :
     ∀ᶠ t : ℝ in 𝓝[>] 0,
-      t*windowDeformationMax4 (asDevelopment P hP) Φ (-t) ≤ 12*w t + ε/4 := by
-  obtain ⟨hd,_,hL,hρ,hcvr⟩ := h
-  let m := ε/(4*12*37404*(L+1))
-  have hm : 0 < m := by unfold m; positivity
-  have he : 12*(37404*L*m) ≤ ε/4 := by
-    have h : m*(4*12*37404*(L+1)) = ε := div_mul_cancel₀ _ (by positivity)
-    linarith only [h,hm]
-  have hh := hρ.eventually (uniform_probes hs ht hc hr r hd C hm)
+      t*windowDeformationMax4 (asDevelopment P hP) Φ (-t) ≤ 16*w t + ε/4 := by
+  obtain ⟨hd,_,hρ,hcvr⟩ := h
+  have hh := hρ.eventually (uniform_probes hs ht hc hr r hd C)
   obtain ⟨O,ho,hsub,hg,hl,hv,hcont⟩ := W.adm hP
   filter_upwards [hh,hcvr,Ioo_mem_nhdsGT hR] with t h1 h2 h3
-  refine le_trans (b := 12*(w t+37404*L*m)) ?_ (by linarith only [he])
+  refine le_trans (b := 4*(4*w t)) ?_ (by linarith only [hε])
   apply closed_bound hP h3.1 h3.2.le hsub hcont
   intro x hx
-  obtain ⟨hx',test⟩ := h2.2 x hx
+  obtain ⟨hx',E,hE,he,test⟩ := h2.2 x hx
+  let p := A.e.symm (event (-t) x)
   have hp := A.e.map_target hx'
-  have hq : A.e (A.e.symm (event (-t) x)) ∈ cone R := by
+  have hq : A.e p ∈ cone R := by
+    unfold p
     rw [A.e.right_inv hx']
     exact event_mem h3.1 h3.2.le hx.le
   have hu : 0 < Λ := by linarith only [hΛ]
   have hn := (inv_pos.mpr hu).trans_le (W.clock _ hq).2.1
   have hpos := hw.2.1 _ ⟨h3.1,h3.2.le⟩
-  have hd' := h1 h2.1 _ _ _ _ _ (A.diff_normal hp) test
-  have h4 : 0 ≤ 37404*L*m := by positivity
+  have hh' := h1 h2.1 A.N p t (w t) (A.diff_normal hp)
   have bound := A.point_bound ht hc hp ho hg hl hv (hsub hq) (W.positive _ hq) hn
-    h3.1 (add_nonneg hpos h4)
-    (fun X hX hXX => (test X hX hXX).1.trans (le_add_of_nonneg_right h4)) hd'
+    h3.1 (show 0 ≤ 4*w t by positivity) hE he (by
+      intro i j hj
+      obtain ⟨B₁,B₂,hb⟩ := test i j hj
+      refine hh' _ _ ?_ B₁ B₂ hb
+      rw [A.pair_entry hp,he, Matrix.diagonal_apply]
+      split_ifs <;> norm_num)
   rwa [A.e.right_inv hx'] at bound
 
 end TruthMines.Results.VacuumOpticalContinuation

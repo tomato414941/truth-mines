@@ -11,9 +11,8 @@ open Set Filter MeasureTheory
 open scoped Topology Pointwise
 namespace TruthMines.Results.VacuumOpticalContinuation
 
-/-- Normalized affine segment. After removal of quadratic drift the
-half-Hölder modulus need only be square integrable
-in angle. The angular regularity assumption is on f, not on its derivative. -/
+/-- A square integrable half-Hölder modulus for the velocity on normalized
+segments. The angular hypothesis only concerns the scalar position f. -/
 structure Beam (f g : ℝ → Angle → ℝ) (G : Angle → ℝ) (d C : ℝ) : Prop where
   cont : ContinuousOn G (tile d)
   pos : ∀ x ∈ tile d, 0 ≤ G x

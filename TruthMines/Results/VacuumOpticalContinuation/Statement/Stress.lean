@@ -59,8 +59,8 @@ def power (g : LorentzianMetric I₄ M) (D : Conn) (T : Fld) (h : M → ℝ) (p 
       g.form p (D T p (b i.succ)) (b j.succ) * STF.stress A B i j
 
 /-- A past region with a smooth weight h and a function s for cutting off
-escaping ends. No positive lower bound on h, strictness of the sign, or
-control of derivatives transverse to the domain boundary is required. -/
+escaping ends. The sign can saturate. The lower bound needed for h on
+individual panels is specified separately in Probe.volume. -/
 structure Past (g : LorentzianMetric I₄ M) (D : Conn) where
   domain : Set M
   chart : OpenPartialHomeomorph M V

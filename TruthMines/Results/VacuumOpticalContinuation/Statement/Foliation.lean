@@ -64,35 +64,41 @@ open TruthMines.Results.VacuumCharacteristicRigidity (Moves)
 
 def Sheet.curve (s : Sheet r d) (x : Angle) (t : ℝ) := s.pt (0,x,t)
 
-/-- U is the affine velocity in the unit parameter of the slice and Y
-a Lie transported transverse variation. Its component parallel to U is
-immaterial. Y can be a constant multiple of an angular coordinate field.
-The factor c may vary along the ray. The bound on the fourth power
-incorporates the conversion from the phase gradient to unit frequency. -/
+/-- One null geodesic field, one connecting field and a parallel screen
+axis. Y can be transverse to the level set, including a time variation.
+The fourth-power condition uses the screen norm of Y modulo R together
+with its component normal to the level. -/
 structure Ruling (s : Sheet r d) (ℓ : ℝ) where
   O : Set M
   U : Fld
   Y : Fld
+  Z : Fld
   op : IsOpen O
   cover : ∀ u ∈ face d, s.pt (0,u) ∈ O
   smoothU : ContMDiffOn I₄ (I₄).tangent ∞ (T% U) O
   smoothY : ContMDiffOn I₄ (I₄).tangent ∞ (T% Y) O
+  smoothZ : ContMDiffOn I₄ (I₄).tangent ∞ (T% Z) O
+  light : ∀ p ∈ O, g.form p (U p) (U p) = 0
   geodesic : ∀ p ∈ O, D U p (U p) = 0
   commute : ∀ p ∈ O, VectorField.mlieBracket I₄ U Y p = 0
-  normal : ∀ p ∈ O, g.form p (U p) (Y p) = 0
+  parallel : ∀ p ∈ O, D Z p (U p) = 0
+  normal : ∀ u ∈ face d, let p := s.pt (0,u)
+    g.form p (U p) (Z p) = 0
   motion : ∀ x ∈ tile d, ∀ t ∈ seg, Moves (s.curve x) t (U (s.curve x t))
   size : ∀ u ∈ face d, let p := s.pt (0,u)
-    g.form p (Y p) (Y p) ≤ 2
+    g.form p (Z p) (Z p) ≤ 1
   null : ∀ u ∈ face d, let p := s.pt (0,u)
     ∃ (R : TangentSpace I₄ p) (σ c : ℝ),
       g.form p R R = 0 ∧ g.form p (r.observer p) R = -1 ∧
       (∀ X, mvfderiv I₄ s.phase.a p X = c*g.form p R X) ∧
-      0 < c ∧ 0 < σ ∧ σ^4 ≤ ℓ^4*c ∧ U p = σ • R
+      0 < c ∧ 0 < σ ∧
+      σ^4 * (g.form p (Y p) (Y p) + 2*g.form p R (Y p)*g.form p (r.observer p) (Y p))
+        ≤ ℓ^4*c ∧ U p = σ • R
 
 variable {s : Sheet r d} {ℓ : ℝ}
 
-def Ruling.lengthSq (a : Ruling s ℓ) (t : ℝ) (x : Angle) :=
+def Ruling.displacement (a : Ruling s ℓ) (t : ℝ) (x : Angle) :=
   let p := s.curve x t
-  g.form p (a.Y p) (a.Y p)
+  g.form p (a.Y p) (a.Z p)
 
 end TruthMines.Results.VacuumOpticalContinuation

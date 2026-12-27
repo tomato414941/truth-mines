@@ -19,7 +19,6 @@ open Set Filter MeasureTheory
 open scoped Topology Pointwise
 namespace TruthMines.Results.VacuumOpticalContinuation
 
-theorem start : (0:ℝ) ∈ seg := ⟨le_rfl,zero_le_one⟩
 theorem finish : (1:ℝ) ∈ seg := ⟨zero_le_one,le_rfl⟩
 
 abbrev total (f : ℝ → ℝ) := ∫ x in seg, f x
@@ -34,20 +33,6 @@ theorem cum_mono (hu : ContinuousOn u seg) (hv : ContinuousOn v seg)
   setIntegral_mono_on (hu.integrableOn_compact isCompact_Icc)
     (hv.integrableOn_compact isCompact_Icc) measurableSet_Icc h
 
-theorem cum_const (a : ℝ) : total (fun _ => a) = a := by
-  simp [total, seg, Real.volume_real_Icc]
-
-theorem cum_add (hu : ContinuousOn u seg) (hv : ContinuousOn v seg) :
-    total (fun x => u x + v x) = total u + total v :=
-  integral_add (hu.integrableOn_compact isCompact_Icc) (hv.integrableOn_compact isCompact_Icc)
-
-theorem cum_sub (hu : ContinuousOn u seg) (hv : ContinuousOn v seg) :
-    total (fun x => u x - v x) = total u - total v :=
-  integral_sub (hu.integrableOn_compact isCompact_Icc) (hv.integrableOn_compact isCompact_Icc)
-
-theorem cum_mul (a : ℝ) (u : ℝ → ℝ) : total (fun x => a*u x) = a*total u :=
-  integral_const_mul _ _
-
 theorem ftc {a b : ℝ} (ha : a ∈ seg) (hb : b ∈ seg) (hab : a ≤ b)
     (h : ∀ t ∈ seg, HasDerivAt f (u t) t) (hu : ContinuousOn u seg) :
     (∫ x in Icc a b, u x) = f b - f a := by
@@ -55,28 +40,6 @@ theorem ftc {a b : ℝ} (ha : a ∈ seg) (hb : b ∈ seg) (hab : a ≤ b)
   rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
   exact intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t ht => h t (hs ht))
     (hu.mono hs).intervalIntegrable
-
-theorem cum_ftc (h : ∀ t ∈ seg, HasDerivAt f (u t) t) (hu : ContinuousOn u seg) :
-    total u = f 1 - f 0 := ftc start finish zero_le_one h hu
-
-theorem diff_total (h : ∀ t ∈ seg, HasDerivAt f (u t) t) (hu : ContinuousOn u seg)
-    (hv : ContinuousOn v seg) (hh : ∀ t ∈ seg, |u t| ≤ v t)
-    (ht : t ∈ seg) (hs : s ∈ seg) :
-    |f t - f s| ≤ total v := by
-  wlog st : s ≤ t generalizing s t
-  · rw [abs_sub_comm]
-    exact this hs ht (le_of_not_ge st)
-  have sub := Icc_subset_Icc hs.1 ht.2
-  rw [← ftc hs ht st h hu]
-  have np : 0 ≤ᵐ[volume.restrict seg] v := by
-    filter_upwards [ae_restrict_mem measurableSet_Icc] with x hx
-    exact (abs_nonneg _).trans (hh x hx)
-  refine abs_integral_le_integral_abs.trans ?_
-  exact (setIntegral_mono_on ((hu.abs.mono sub).integrableOn_compact isCompact_Icc)
-    ((hv.mono sub).integrableOn_compact isCompact_Icc)
-    measurableSet_Icc (fun x hx => hh x (sub hx))).trans
-      (setIntegral_mono_set (hv.integrableOn_compact isCompact_Icc) np
-        (Eventually.of_forall sub))
 
 /-- The Cauchy–Schwarz estimate along an arbitrary subsegment. -/
 theorem diff_power (h : ∀ t ∈ seg, HasDerivAt f (u t) t) (hu : ContinuousOn u seg)

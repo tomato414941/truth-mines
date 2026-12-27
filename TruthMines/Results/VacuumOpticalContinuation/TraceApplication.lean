@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.VacuumOpticalContinuation.Equations
 public import TruthMines.Results.VacuumOpticalContinuation.GeometricCost
-public import TruthMines.Results.VacuumOpticalContinuation.AngularTrace
+public import TruthMines.Results.VacuumOpticalContinuation.Trace
 
 /-! # From the spacetime current to a pointwise optical estimate -/
 
@@ -35,26 +35,35 @@ variable {r} {d ℓ : ℝ} {s : Sheet r d} (a : Ruling s ℓ)
 
 include hc hr in
 theorem mark_estimate {ρ C p m : ℝ} (hρ : 0 ≤ ρ)
-    (cap : ∀ u ∈ face d, 64*ℓ^4 ≤ ρ*(s.vol (0,u)*r.h (s.pt (0,u))))
+    (cap : ∀ u ∈ face d, 8*ℓ^4 ≤ ρ*(s.vol (0,u)*r.h (s.pt (0,u))))
     (ang : ∀ t ∈ seg, ∀ b : ℝ, 0 < b → 3*b ≤ d →
-      ∀ x ∈ tile b, |third a.lengthSq t x| ≤ C*b^3)
-    (hp : 0 < p) (hd : 3*p ≤ d) (hm : 0 ≤ m) (hc' : 9*C*p^3 ≤ m)
-    (hg : 90000000*(ρ*(∫ y, baseCost hs ht r y ∂μ)) ≤ (p*m)^2)
+      ∀ x ∈ tile b, |third a.displacement t x| ≤ C*b^3)
+    (hp : 0 < p) (hd : 3*p ≤ d) (hm : 0 ≤ m) (hc' : C*p^3 ≤ m)
+    (hg : ρ*(∫ y, baseCost hs ht r y ∂μ) ≤ (p*m)^2)
     {t : ℝ} (ht' : t ∈ seg) :
-    |a.vel t 0 - affine (fun z => a.lengthSq z 0) t| ≤ 4156*m := by
+    |a.vel t 0 - (a.displacement 1 0 - a.displacement 0 0)| ≤ 4156*m := by
   let K (t : ℝ) (x : Angle) := ρ*s.flux hs ht x t
+  let G (x : Angle) := total (fun t => K t x)
   obtain ⟨ca,hb⟩ := s.flux_average hs ht hc hr ρ hρ
-  refine transverse_trace (K := K) ?_ (fun _ hx _ h => a.length_deriv hc hx h)
-    ca ang hp hd hm hc' ((mul_le_mul_of_nonneg_left hb (by norm_num)).trans hg) ht'
-  intro x hx
-  have ck : ContinuousOn (fun t => K t x) seg :=
-    continuousOn_const.mul ((s.flux_integral hs ht hc hr).1.comp
-      (f := fun t => (x,t)) (continuous_const.prodMk continuous_id).continuousOn
-      fun _ h => ⟨hx,h⟩)
-  refine ⟨_,_,_,a.make_ray hs hc hx ck ?_⟩
-  intro u hu
-  have h : (x,u) ∈ face d := ⟨hx,hu⟩
-  have hq := a.cover _ h
-  exact ray_algebra hs ht hc hr a h (cap _ h) (a.jacobi hs ht hq) (a.perp_speed hc hq)
+  have pos (x : Angle) (hx : x ∈ tile d) : 0 ≤ G x :=
+    cum_nonneg fun _ th => mul_nonneg hρ (s.flux_pos hs ht hx th hc hr)
+  have B : Beam a.displacement a.vel G d C := by
+    refine ⟨ca,pos,fun _ hx _ h => a.value_deriv hc hx h,?_,ang⟩
+    intro x hx v hv w hw
+    have ck : ContinuousOn (fun t => K t x) seg :=
+      continuousOn_const.mul ((s.flux_integral hs ht hc hr).1.comp
+        (f := fun t => (x,t)) (continuous_const.prodMk continuous_id).continuousOn
+        fun _ h => ⟨hx,h⟩)
+    have cf := a.continuous_force hs hx
+    have h1 : total (fun t => (a.force t x)^2) ≤ G x := by
+      apply cum_mono (cf.pow 2) ck
+      intro z hz
+      have hu : (x,z) ∈ face d := ⟨hx,hz⟩
+      exact ray_algebra hs ht hc hr a hu (cap _ hu) (a.jacobi hs ht (a.cover _ hu))
+    have h2 := diff_power (fun _ h => a.vel_deriv hs hc hx h) cf hv hw
+    apply le_of_sq_le_sq _ (by positivity)
+    rw [sq_abs,mul_pow,Real.sq_sqrt (pos x hx), Real.sq_sqrt (abs_nonneg _), mul_comm]
+    exact h2.trans (mul_le_mul_of_nonneg_left h1 (abs_nonneg _))
+  exact B.velocity ht' hp hd hm hc' (hb.trans hg)
 
 end TruthMines.Results.VacuumOpticalContinuation

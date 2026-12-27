@@ -33,9 +33,6 @@ local notation "e" => coordinate A.e
 
 open Matrix
 
-def axis (E : Mat) (p : M) (i : Idx) : TangentSpace I₄ p :=
-  ∑ a, E a i • e a p
-
 def entries (D : Conn) (p : M) : Mat := Matrix.of fun i j =>
   g.form p (D A.N p (e i p)) (e j p)
 
@@ -60,27 +57,25 @@ theorem normal_axis (hp : p ∈ A.e.source) {E : Mat} (hE : ∀ i, E i 0 = norma
     A.axis E p 0 = A.N p := by
   simp only [axis,hE,A.components p hp]
 
-theorem axis_zero (hp : p ∈ A.e.source) (hn : 0 < lapse (m (A.e p))) {E : Mat} {i : Idx}
-    (hi : g.form p (A.N p) (A.axis E p i) = 0) : E 0 i = 0 := by
-  simp only [axis,map_sum,map_smul,smul_eq_mul,A.lower p hp,mul_ite,mul_zero,
-    Finset.sum_ite_eq',Finset.mem_univ,ite_true] at hi
-  exact (mul_eq_zero.mp hi).resolve_right (neg_ne_zero.mpr hn.ne')
-
-include ht hc in
-theorem axes_symmetry (hp : p ∈ A.e.source) (hn : 0 < lapse (m (A.e p))) {E : Mat} {i j : Idx}
-    (hi : g.form p (A.N p) (A.axis E p i) = 0)
-    (hj : g.form p (A.N p) (A.axis E p j) = 0) :
-    g.form p (D A.N p (A.axis E p i)) (A.axis E p j) =
-      g.form p (D A.N p (A.axis E p j)) (A.axis E p i) := by
-  rw [A.rate_entry,A.rate_entry]
-  simp only [inFrame,entries,of_apply,Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun c _ => Finset.sum_congr rfl fun a _ => ?_
-  by_cases ha : a = 0
-  · simp [ha,A.axis_zero hp hn hi]
-  by_cases hq : c = 0
-  · simp [hq,A.axis_zero hp hn hj]
-  rw [A.spatial_symmetry ht hc hp ha hq,mul_left_comm]
+theorem inverse_frame {E G : Mat} {v : Col} (hE : ∀ i, E i 0 = v i)
+    (hd : Eᵀ * G * E = diagonal (fun μ => if μ = 0 then -1 else 1)) :
+    E * Eᵀ = Matrix.of (fun i j => G⁻¹ i j + 2 * v i * v j) := by
+  let η : Mat := diagonal (fun μ => if μ = 0 then -1 else 1)
+  have e0 : η * η = 1 := by
+    unfold η
+    rw [diagonal_mul_diagonal]
+    ext i j
+    by_cases hi : i = 0 <;> simp [diagonal_apply,one_apply,hi]
+  have e1 : (η * Eᵀ * G) * E = 1 := by rw [mul_assoc, mul_assoc,← mul_assoc Eᵀ,hd]; exact e0
+  have e2 : (E * η * Eᵀ) * G = 1 := by
+    have h := (Matrix.mul_eq_one_comm_of_equiv (Equiv.refl Idx)).mp e1
+    simpa only [Matrix.mul_assoc] using h
+  have hi : G⁻¹ = E * η * Eᵀ := Matrix.inv_eq_left_inv e2
+  ext i j
+  rw [Matrix.of_apply,hi,← hE,← hE,mul_apply,mul_apply]
+  simp only [η,mul_diagonal,transpose_apply,Fin.sum_univ_four]
+  norm_num
+  ring
 
 end Clock
 

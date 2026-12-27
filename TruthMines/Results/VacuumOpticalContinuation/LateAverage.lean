@@ -4,7 +4,7 @@ public import TruthMines.Results.VacuumOpticalContinuation.Statement.OpticalTest
 public import TruthMines.Results.VacuumOpticalContinuation.ClosedSlice
 public import TruthMines.Results.VacuumOpticalContinuation.LogComparison
 
-/-! # The uniform logarithmic threshold for the optical readings -/
+/-! # The uniform logarithmic threshold for inverse affine reach -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -25,13 +25,13 @@ variable {X : Type*} [TopologicalSpace X]
 
 variable {ε : ℝ} {w : ℝ → ℝ}
 
-private def majorant (w : ℝ → ℝ) (ε t : ℝ) := 288*(w t ^ 2/t) + (ε^2/8)*t⁻¹
+private def majorant (w : ℝ → ℝ) (ε t : ℝ) := 512*(w t ^ 2/t) + (ε^2/8)*t⁻¹
 
 private theorem majorant_integral (hw : ContinuousOn w (Ioc 0 R)) {a : ℝ}
     (ha : 0 < a) (haR : a ≤ R) (ε : ℝ) :
     IntervalIntegrable (majorant w ε) volume a R ∧
     (∫ t in a..R, majorant w ε t) =
-      288 * (∫ t in a..R, w t ^ 2 / t) + (ε^2/8)*Real.log (R/a) := by
+      512 * (∫ t in a..R, w t ^ 2 / t) + (ε^2/8)*Real.log (R/a) := by
   have hi : ∀ t ∈ uIcc a R, 0 < t := by
     rw [uIcc_of_le haR]
     exact fun t ht => ha.trans_le ht.1
@@ -39,7 +39,7 @@ private theorem majorant_integral (hw : ContinuousOn w (Ioc 0 R)) {a : ℝ}
     apply hw.mono
     rw [uIcc_of_le haR]
     exact fun t ht => ⟨ha.trans_le ht.1,ht.2⟩
-  have h1 : IntervalIntegrable (fun t => 288*(w t^2/t)) volume a R :=
+  have h1 : IntervalIntegrable (fun t => 512*(w t^2/t)) volume a R :=
     (continuousOn_const.mul ((hu.pow 2).div continuousOn_id (fun t ht => (hi t ht).ne'))).intervalIntegrable
   have h2 : IntervalIntegrable (fun t => (ε^2/8)*t⁻¹) volume a R :=
     (continuousOn_const.mul (continuousOn_id.inv₀ (fun t ht => (hi t ht).ne'))).intervalIntegrable
@@ -48,7 +48,7 @@ private theorem majorant_integral (hw : ContinuousOn w (Ioc 0 R)) {a : ℝ}
   rw [intervalIntegral.integral_add h1 h2,intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul,intervalIntegral_inv_eq_log_div ha haR]
 
-private theorem majorant_avg (hR : 0 < R) (h : Average w R (ε/48)) :
+private theorem majorant_avg (hR : 0 < R) (h : Average w R (ε/64)) :
     ∀ᶠ a : ℝ in 𝓝[>] 0, (∫ t in a..R, majorant w ε t) ≤ ε^2/4 * Real.log (R/a) := by
   obtain ⟨hw,_,θ,b,hθ,hb,ha⟩ := h
   filter_upwards [Ioo_mem_nhdsGT hR,Ioo_mem_nhdsGT hb] with a h1 h2
@@ -57,17 +57,17 @@ private theorem majorant_avg (hR : 0 < R) (h : Average w R (ε/48)) :
   rw [(majorant_integral hw h1.1 h1.2.le ε).2]
   linarith only [h3]
 
-private theorem dominate {t v : ℝ} (ht : 0 < t) (hv : 0 ≤ v) (h : t*v ≤ 12*w t + ε/4) :
+private theorem dominate {t v : ℝ} (ht : 0 < t) (hv : 0 ≤ v) (h : t*v ≤ 16*w t + ε/4) :
     t*v^2 ≤ majorant w ε t := by
   have h' := pow_le_pow_left₀ (mul_nonneg ht.le hv) h 2
   unfold majorant
   rw [← mul_div_assoc,← div_eq_mul_inv,← add_div,le_div_iff₀ ht]
-  linarith only [h',sq_nonneg (12*w t-ε/4)]
+  linarith only [h',sq_nonneg (16*w t-ε/4)]
 
 theorem Window.small_average (W : Window P S₀ R Λ Φ) (hs : cauchy P S₀)
-    (hR : 0 < R) (hε : 0 < ε) (hw : Average w R (ε/48))
+    (hR : 0 < R) (hε : 0 < ε) (hw : Average w R (ε/64))
     (h : ∀ᶠ t : ℝ in 𝓝[>] 0,
-      t*windowDeformationMax4 (asDevelopment P hs) Φ (-t) ≤ 12*w t + ε/4) :
+      t*windowDeformationMax4 (asDevelopment P hs) Φ (-t) ≤ 16*w t + ε/4) :
     HasSmallLogDeformationAvg4 (asDevelopment P hs) R Φ ε := by
   let H := windowDeformationMax4 (asDevelopment P hs) Φ
   let F := fun t => t * (H (-t))^2

@@ -1,11 +1,11 @@
 module
 
-public import TruthMines.Results.VacuumOpticalContinuation.Alpha
+public import TruthMines.Results.VacuumOpticalContinuation.Tidal
 public import TruthMines.Results.VacuumOpticalContinuation.FaceEnergy
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
-/-! # Optical acceleration and transverse velocity -/
+/-! # The geometric density for Jacobi acceleration -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -33,46 +33,29 @@ local notation "μ" => chartMeasure g.toPseudoRiemannianMetric r.chart
 
 variable {p : M}
 
-private theorem length_arith {L H F : ℝ} (h : F^2 ≤ L*H) (h1 : L ≤ 2) (h2 : 0 ≤ H) :
-    (2*F)^2 ≤ 4*(2*H) := by
-  linarith only [h,mul_le_mul_of_nonneg_right h1 h2]
-
-private theorem tide_arith {L H E₀ E₁ K z Q : ℝ}
-    (hL : 0 ≤ L) (h1 : L ≤ 2) (hh : 0 ≤ H) (hk : 0 ≤ z*Q) (hc : 64*z*Q ≤ K)
-    (he : E₀^2 ≤ 4*z*Q*L*L) (h : E₁^2 ≤ 4*z*Q*L*H) :
-    (2*E₀)^2 ≤ K ∧ (4*E₁)^2 ≤ K*(2*H) := by
-  have t : 4*z*Q*L ≤ 8*z*Q := by linarith only [mul_le_mul_of_nonneg_left h1 hk]
-  constructor
-  · have t' := mul_le_mul t h1 hL (by linarith only [hk])
-    linarith only [t',he,hc]
-  · linarith only [h,mul_le_mul_of_nonneg_right t hh,mul_le_mul_of_nonneg_right hc hh]
-
 private theorem scaled_optical {W : CovariantFour (TangentSpace I₄ p)}
-    (hw : IsWeylAt g W) {T R X Y : TangentSpace I₄ p} (hu : g.form p T T = -1)
-    (hn : g.form p R R = 0) (ho : g.form p T R = -1) (hx : g.form p R X = 0)
-    (hy : g.form p R Y = 0) (σ : ℝ) :
-    W.eval (σ • R) X (σ • R) Y ^ 2 ≤
-      4*σ^4*belRobinson g W R T T T * g.form p X X * g.form p Y Y := by
-  have he := TensorEvaluation.eval_smul W R X R Y σ 1 σ 1
+    (hw : IsWeylAt g W) {T R Y Z : TangentSpace I₄ p} (hu : g.form p T T = -1)
+    (hn : g.form p R R = 0) (ho : g.form p T R = -1) (hz : g.form p R Z = 0)
+    (hle : g.form p Z Z ≤ 1) (σ : ℝ) :
+    W.eval (σ • R) Y (σ • R) Z ^ 2 ≤
+      8*(σ^4 * (g.form p Y Y+2*g.form p R Y*g.form p T Y))*belRobinson g W R T T T := by
+  have he := TensorEvaluation.eval_smul W R Y R Z σ 1 σ 1
   simp only [one_smul,mul_one] at he
   rw [he]
-  linarith only [mul_le_mul_of_nonneg_left (optical_curvature hw hu hn ho hx hy) (by positivity : 0 ≤ σ^4)]
+  linarith only [mul_le_mul_of_nonneg_left (variation_bound hw hu hn ho Y hz hle)
+    (by positivity : 0 ≤ σ^4)]
 
 variable {r} {d ℓ : ℝ} {s : Sheet r d} (a : Ruling s ℓ)
-local notation "A" => along D a.U a.Y
 local notation "B" => along D a.U (along D a.U a.Y)
 local notation "W" => loweredRiemann g.toPseudoRiemannianMetric D hs ht
 
 include hc hr in
 theorem ray_algebra {u : Label} (hu : u ∈ face d) {ρ : ℝ}
-    (cap : 64*ℓ^4 ≤ ρ*(s.vol (0,u)*r.h (s.pt (0,u))))
+    (cap : 8*ℓ^4 ≤ ρ*(s.vol (0,u)*r.h (s.pt (0,u))))
     (jac : B (s.pt (0,u)) =
-      curvatureTensor D hs ht (s.pt (0,u)) (a.U (s.pt (0,u))) (a.Y (s.pt (0,u))) (a.U (s.pt (0,u))))
-    (hp' : g.form (s.pt (0,u)) (a.U (s.pt (0,u))) (A (s.pt (0,u))) = 0) :
+      curvatureTensor D hs ht (s.pt (0,u)) (a.U (s.pt (0,u))) (a.Y (s.pt (0,u))) (a.U (s.pt (0,u)))) :
     let x := s.pt (0,u)
-    (2*g.form x (A x) (a.Y x))^2 ≤ 4*(2*g.form x (A x) (A x)) ∧
-    (2*g.form x (B x) (a.Y x))^2 ≤ ρ*s.flux hs ht u.1 u.2 ∧
-    (4*g.form x (B x) (A x))^2 ≤ ρ*s.flux hs ht u.1 u.2 * (2*g.form x (A x) (A x)) := by
+    (g.form x (B x) (a.Z x))^2 ≤ ρ*s.flux hs ht u.1 u.2 := by
   let x := s.pt (0,u)
   have hx : x ∈ r.domain := s.domain _ (s.inside hu)
   have hu' := r.unit x hx
@@ -84,24 +67,19 @@ theorem ray_algebra {u : Label} (hu : u ∈ face d) {ρ : ℝ}
   have he' : mvfderiv I₄ s.phase.a x (J x) = c*belRobinson g (W x) R
       (r.observer x) (r.observer x) (r.observer x) := by
     rw [he, g.symmetric, current_pair]
-  have hY := a.normal x (a.cover _ hu)
-  rw [hU,map_smul,smul_apply,smul_eq_mul] at hY hp'
-  have hY' := (mul_eq_zero.mp hY).resolve_left hsig.ne'
-  have hA := (mul_eq_zero.mp hp').resolve_left hsig.ne'
-  obtain ⟨b,hb,er⟩ := null_basis hu' hn ho
-  have nn := perpendicular_nonneg hb er hA
-  have le := a.size _ hu
-  refine ⟨length_arith ((screen_inner hb er hA hY').trans_eq (mul_comm _ _)) le nn, ?_⟩
-  have hy := scaled_optical hw hu' hn ho hY' hY' σ
-  have ha := scaled_optical hw hu' hn ho hY' hA σ
-  rw [← hU,loweredRiemann_eval,← jac] at ha hy
-  refine tide_arith (perpendicular_nonneg hb er hY') le nn
-    (mul_nonneg (by positivity : 0 ≤ σ^4) hq) ?_ hy ha
-  have hcap : 64*σ^4 ≤ ρ*(s.vol (0,u)*r.h x)*c := by
-    linarith only [hle,mul_le_mul_of_nonneg_right cap hc'.le]
+  have hz := a.normal _ hu
+  change g.form x (a.U x) (a.Z x) = 0 at hz
+  rw [hU,map_smul,smul_apply,smul_eq_mul] at hz
+  have hz' := (mul_eq_zero.mp hz).resolve_left hsig.ne'
+  have hy := scaled_optical (Y := a.Y x) hw hu' hn ho hz' (a.size _ hu) σ
+  rw [← hU,loweredRiemann_eval,← jac] at hy
+  apply hy.trans
   change _ ≤ ρ*(s.vol (0,u)*(r.h x * mvfderiv I₄ s.phase.a x (J x)))
   rw [he']
-  convert mul_le_mul_of_nonneg_right hcap hq using 1
-  ring
+  have hcap : 8*ℓ^4*c ≤ ρ*(s.vol (0,u)*r.h x)*c :=
+    mul_le_mul_of_nonneg_right cap hc'.le
+  have h1 := mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hle (by norm_num : (0:ℝ) ≤ 8)) hq
+  linarith only [h1,mul_le_mul_of_nonneg_right hcap hq]
 
 end TruthMines.Results.VacuumOpticalContinuation

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.VacuumOpticalContinuation.PolarRates
+public import TruthMines.Results.VacuumOpticalContinuation.FrameRates
 public import TruthMines.VacuumShrinkingEndContinuation.BianchiStress
 import Mathlib.Tactic.Linarith
 
@@ -34,11 +34,11 @@ local notation "e" => coordinate A.e
 open Matrix TruthMines.VacuumShrinkingEndContinuation
 
 private theorem sum_bound {b τ : ℝ} {F : Idx → Idx → ℝ}
-    (h : ∀ i j, |τ*F i j| ≤ 3*b) :
-    τ^2 * (∑ i, ∑ j, F i j ^ 2) ≤ (12*b)^2 := by
+    (h : ∀ i j, |τ*F i j| ≤ b) :
+    τ^2 * (∑ i, ∑ j, F i j ^ 2) ≤ (4*b)^2 := by
   simp only [Finset.mul_sum]
   calc
-    _ ≤ ∑ _ : Idx, ∑ _ : Idx, (3*b)^2 := by
+    _ ≤ ∑ _ : Idx, ∑ _ : Idx, (b)^2 := by
       exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => by
         rw [← mul_pow,← sq_abs (τ*F i j)]
         exact pow_le_pow_left₀ (abs_nonneg _) (h i j) 2
@@ -69,14 +69,22 @@ theorem point_bound (hp : p ∈ A.e.source) {O : Set V} (ho : IsOpen O)
     (hv : ∀ i, DifferentiableOn ℝ (fun q => admObserverVec4 m q i) O) (he : A.e p ∈ O)
     (hsp : (spatial (m (A.e p))).PosDef) (hn : 0 < lapse (m (A.e p)))
     {τ b : ℝ} (hτ : 0 < τ) (hb : 0 ≤ b)
-    (acc : ∀ X : TangentSpace I₄ p, g.form p (A.N p) X = 0 → g.form p X X ≤ 1 →
-      |τ*g.form p (D A.N p (A.N p)) X| ≤ b)
-    (H : ∀ X : TangentSpace I₄ p, g.form p (A.N p) X = 0 → g.form p X X ≤ 1 →
-      |τ*g.form p (D A.N p X) X| ≤ b) :
-    τ * observerDeformationNorm4 m (A.e p) ≤ 12*b := by
+    {E : Mat} (hE : ∀ i, E i 0 = normal (m (A.e p)) i)
+    (hd : Eᵀ * m (A.e p) * E = diagonal (fun μ => if μ = 0 then -1 else 1))
+    (H : ∀ i j : Idx, j ≠ 0 →
+      |τ*g.form p (D A.N p (A.axis E p i)) (A.axis E p j)| ≤ b) :
+    τ * observerDeformationNorm4 m (A.e p) ≤ 4*b := by
   have hu := (admObserverCovec4_eq_and_unit m (A.e p) (ho'.symm _ he) hsp hn).2
-  obtain ⟨E,_,h1,h2,_,h3,_⟩ := exists_adaptedLorentzianFrame4 ho' he hu
-  have h := sum_bound (A.all_rates ht hc hp hn hb acc H (E := E) h1 h3)
+  have h2 : E * Eᵀ = unitObserverInv4 m (A.e p) (admObserverVec4 m (A.e p)) :=
+    inverse_frame hE hd
+  have h : τ^2 * (∑ i, ∑ j, (inFrame E (A.entries D p) i j)^2) ≤ (4*b)^2 := by
+    apply sum_bound
+    intro i j
+    rw [← A.rate_entry]
+    by_cases hj : j = 0
+    · rw [hj,A.normal_axis hp hE,A.unit_perp hc hp,mul_zero,abs_zero]
+      exact hb
+    exact H i j hj
   rw [← A.norm_identity ht hc hp ho hm ho' hv he hu h2] at h
   unfold observerDeformationNorm4
   rw [mul_comm,← le_div_iff₀ hτ, Real.sqrt_le_iff]

@@ -114,27 +114,6 @@ theorem unit_perp (hp : p ∈ A.e.source) (X : TangentSpace I₄ p) :
   rw [same_deriv eq,mvfderiv_const,zero_apply] at h
   linarith only [h]
 
-include hc in
-private theorem spatial (hp : p ∈ A.e.source) {j : Idx} (hj : j ≠ 0)
-    (X : TangentSpace I₄ p) :
-    g.form p (D A.N p X) (e j p) = -g.form p (D (e j) p X) (A.N p) := by
-  have h : mvfderiv I₄ (g.toPseudoRiemannianMetric.pairField A.N (e j)) p X =
-      g.form p (D A.N p X) (e j p) + g.form p (D (e j) p X) (A.N p) :=
-    hc p A.N (e j) (A.diff_normal hp) (A.diff_axis hp j) X
-  have eq : g.toPseudoRiemannianMetric.pairField A.N (e j) =ᶠ[𝓝 p] (fun _ => 0) := by
-    filter_upwards [A.e.open_source.mem_nhds hp] with x hx
-    exact (A.lower x hx j).trans (by simp [hj])
-  rw [same_deriv eq,mvfderiv_const,zero_apply] at h
-  exact eq_neg_of_add_eq_zero_left h.symm
-
-include ht hc in
-theorem spatial_symmetry (hp : p ∈ A.e.source) {i j : Idx} (hi : i ≠ 0) (hj : j ≠ 0) :
-    g.form p (D A.N p (e i p)) (e j p) = g.form p (D A.N p (e j p)) (e i p) := by
-  have h : VectorField.mlieBracket I₄ (e i) (e j) p = 0 :=
-    AtlasChart.field_bracket _ A.atlas _ _ hp
-  rw [← D.torsion_eq_zero_iff.mp ht (A.diff_axis hp i) (A.diff_axis hp j)] at h
-  rw [A.spatial hc hp hj,A.spatial hc hp hi,sub_eq_zero.mp h]
-
 end Clock
 
 end TruthMines.Results.VacuumOpticalContinuation
