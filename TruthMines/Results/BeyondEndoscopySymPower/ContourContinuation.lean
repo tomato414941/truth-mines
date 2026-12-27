@@ -1900,7 +1900,7 @@ theorem exists_meromorphicContinuation_of_verticalMellin (k : ℕ)
     exact (hcont_mero_W s₀ hsW).congr (eventually_nhdsWithin_of_eventually_nhds heq_W.symm)
 /-! ## 5. Concrete Instantiations: Elliptic (`{-1 < Re(s_B)}`) & Hyperbolic (`{σ₀ < Re(s_B)}`) -/
 
-private lemma exists_exp_neg_pi_half_le_rpow_neg_three_halves (P : ℝ) :
+lemma exists_exp_neg_pi_half_le_rpow_neg_three_halves (P : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ u : ℝ, 0 ≤ u →
       ((1 + u) ^ P) * Real.exp (-(Real.pi / 2) * u) ≤ C * ((1 + u) ^ (-(3 : ℝ) / 2)) := by
   let n : ℕ := Nat.ceil (max P 0 + 3) + 1

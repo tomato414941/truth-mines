@@ -620,6 +620,112 @@ theorem unitEvenKernel_quadratic {κ : ℕ} (hκ : 2 ≤ κ) :
     ring
   exact h_alg (alphaR κ) (ellReal κ t) _ t hα.ne' ht' hden
 
+/-- Polynomial decay of the actual elliptic kernel on the imaginary axis,
+deduced from the already proved exponential vertical-strip estimate. -/
+theorem exists_E_unit_imaginary_decay {κ : ℕ} (hκ : 2 ≤ κ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, ‖E_unit κ (I*(t : ℂ))‖ ≤ C/(1+t^2) := by
+  obtain ⟨C,B,hC,hB,h⟩ := exists_E_const_vertical_exp_decay hκ 0
+  obtain ⟨D,hD,hD'⟩ := exists_exp_neg_pi_half_le_rpow_neg_three_halves (B+1/2)
+  refine ⟨C*D,by positivity,fun t => ?_⟩
+  let u := |t|
+  have hu : 0 ≤ u := abs_nonneg _
+  have hp : 0 < 1+u := by linarith
+  have hstrip := h (I*(t : ℂ)) (by simp) (by simp; norm_num)
+  have hstrip' : ‖E_unit κ (I*(t : ℂ))‖ ≤
+      C*((1+u)^B)*Real.exp (-(Real.pi/2)*u) := by
+    simpa [u, mul_assoc] using hstrip
+  have h₁ := mul_le_mul_of_nonneg_right (hD' u hu)
+    (Real.rpow_nonneg hp.le (-(1 : ℝ)/2))
+  have hL : (1+u)^(B+(1:ℝ)/2)*Real.exp (-(Real.pi/2)*u) *
+      (1+u)^(-(1:ℝ)/2) =
+      (1+u)^B*Real.exp (-(Real.pi/2)*u) := by
+    rw [mul_right_comm, ← Real.rpow_add hp]
+    congr 2
+    ring
+  have hR : D * (1+u)^(-(3:ℝ)/2) * (1+u)^(-(1:ℝ)/2) =
+      D / (1+u)^2 := by
+    rw [mul_assoc, ← Real.rpow_add hp, show -(3:ℝ)/2 + -(1:ℝ)/2 = -(2:ℝ) by norm_num,
+      Real.rpow_neg hp.le, Real.rpow_natCast]
+    ring
+  rw [hL,hR] at h₁
+  calc ‖E_unit κ (I*(t : ℂ))‖ ≤ C*((1+u)^B * Real.exp (-(Real.pi/2)*u)) := by
+      simpa [mul_assoc] using hstrip'
+    _ ≤ C*(D/(1+u)^2) := mul_le_mul_of_nonneg_left h₁ hC.le
+    _ ≤ C*D/(1+t^2) := by
+      rw [← mul_div_assoc]
+      apply div_le_div_of_nonneg_left (by positivity) (by positivity)
+      have hsq : u^2 = t^2 := sq_abs t
+      nlinarith
+
+theorem exists_unitEvenKernel_far_bound {κ : ℕ} (hκ : 2 ≤ κ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, |unitEvenKernel κ t| ≤ C/(1+t^2) := by
+  obtain ⟨C,hC,hE⟩ := exists_E_unit_imaginary_decay hκ
+  refine ⟨C + 4*((κ : ℝ)+1),by positivity,fun t => ?_⟩
+  have hH := norm_H_hyp_strip_le hκ (w := I*(t : ℂ)) (by simp) (by simp)
+  rw [H_hyp_imaginary, Complex.norm_neg, Complex.norm_real] at hH
+  have hH' : |alphaR κ/((alphaR κ)^2+t^2)| ≤ 4*((κ : ℝ)+1)/(1+t^2) := by
+    simpa [alphaR] using hH
+  calc |unitEvenKernel κ t| ≤ |(E_unit κ (I*(t : ℂ))).re| +
+      |alphaR κ/((alphaR κ)^2+t^2)| := abs_sub _ _
+    _ ≤ C/(1+t^2) + 4*((κ : ℝ)+1)/(1+t^2) :=
+      add_le_add ((Complex.abs_re_le_norm _).trans (hE t)) hH'
+    _ = (C+4*((κ : ℝ)+1))/(1+t^2) := by ring
+
+theorem exists_unitEvenKernel_global_bound {κ : ℕ} (hκ : 2 ≤ κ) :
+    ∃ C : ℝ, 0 < C ∧ ∀ t : ℝ, |unitEvenKernel κ t| ≤ C*t^2/(1+t^4) := by
+  obtain ⟨c,hc,hlim⟩ := unitEvenKernel_quadratic hκ
+  obtain ⟨D,hD,hfar⟩ := exists_unitEvenKernel_far_bound hκ
+  let g := Function.update (fun t : ℝ => unitEvenKernel κ t/t^2*(1+t^4)) 0 (-c)
+  have hg : Continuous g := by
+    apply continuous_iff_continuousAt.mpr
+    intro t
+    by_cases ht : t = 0
+    · subst t
+      rw [continuousAt_iff_punctured_nhds]
+      have hpow : Tendsto (fun x : ℝ => 1+x^4) (𝓝[≠] 0) (𝓝 1) := by
+        simpa using (show Continuous (fun x : ℝ => 1+x^4) by fun_prop).continuousAt
+          (x := 0) |>.tendsto.mono_left nhdsWithin_le_nhds
+      have hh := hlim.mul hpow
+      simp only [mul_one] at hh
+      change Tendsto g (𝓝[≠] 0) (𝓝 (g 0))
+      rw [show g 0 = -c by simp [g]]
+      apply hh.congr'
+      filter_upwards [self_mem_nhdsWithin] with x hx
+      exact (Function.update_of_ne hx _ _).symm
+    · have h₀ : ContinuousAt (fun x : ℝ => unitEvenKernel κ x/x^2*(1+x^4)) t :=
+        (((continuous_unitEvenKernel hκ).continuousAt).div (by fun_prop)
+          (pow_ne_zero 2 ht)).mul (by fun_prop)
+      apply h₀.congr
+      filter_upwards [eventually_ne_nhds ht] with x hx
+      exact (Function.update_of_ne hx _ _).symm
+  obtain ⟨M,hM⟩ := (isCompact_Icc (a := (-1:ℝ)) (b := 1)).exists_bound_of_continuousOn hg.continuousOn
+  let C := max (max M 1) D
+  have hC : 0 < C := lt_of_lt_of_le zero_lt_one ((le_max_right M 1).trans (le_max_left _ _))
+  refine ⟨C,hC,fun t => ?_⟩
+  by_cases ht0 : t=0
+  · subst t
+    simp [unitEvenKernel_zero hκ]
+  by_cases ht : |t| ≤ 1
+  · have hmem : t ∈ Icc (-1:ℝ) 1 := abs_le.mp ht
+    have h := hM t hmem
+    have h' : |unitEvenKernel κ t|/t^2*(1+t^4) ≤ M := by
+      simpa [g,Function.update_of_ne ht0,Real.norm_eq_abs,abs_mul,abs_div,
+        abs_of_nonneg (show 0 ≤ t^2 by positivity),abs_of_nonneg (show 0 ≤ 1+t^4 by positivity)] using h
+    have h'' : |unitEvenKernel κ t|/t^2*(1+t^4) ≤ C :=
+      h'.trans ((le_max_left M 1).trans (le_max_left _ _))
+    apply (le_div_iff₀ (by positivity : 0<1+t^4)).mpr
+    have hh := (div_le_iff₀ (show 0<t^2 by positivity)).mp
+      (show (|unitEvenKernel κ t|*(1+t^4))/t^2 ≤ C by simpa [div_mul_eq_mul_div] using h'')
+    exact hh
+  · have hs : 1 ≤ t^2 := by
+      have h := sq_le_sq.mpr (show |(1:ℝ)| ≤ |t| by simpa using le_of_lt (lt_of_not_ge ht))
+      simpa using h
+    calc |unitEvenKernel κ t| ≤ D/(1+t^2) := hfar t
+      _ ≤ C/(1+t^2) := div_le_div_of_nonneg_right (le_max_right _ _) (by positivity)
+      _ ≤ C*t^2/(1+t^4) := by
+        apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
+        nlinarith
+
 end
 
 end TruthMines.Results.BeyondEndoscopySymPower

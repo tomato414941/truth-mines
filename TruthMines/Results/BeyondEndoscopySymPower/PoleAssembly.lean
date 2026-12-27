@@ -97,7 +97,7 @@ private theorem unitEvenKernel_eq_symmetrized (κ : ℕ) (t : ℝ) :
     simp [Complex.conj_I, map_mul]
   rw [H_hyp_imaginary, H_hyp_imaginary, hc, E_unit_conj]
   unfold unitEvenKernel
-  ext <;> simp [Complex.div_re, Complex.div_im, Complex.normSq_apply, pow_two] <;> ring
+  apply Complex.ext <;> simp [Complex.div_re, Complex.div_im, Complex.normSq_apply, pow_two] <;> ring
 
 private theorem analytic_patch_of_vanishing_simple {F : ℂ → ℂ}
     (hF : MeromorphicAt F 1)
@@ -105,7 +105,7 @@ private theorem analytic_patch_of_vanishing_simple {F : ℂ → ℂ}
     ∃ c : ℂ, AnalyticAt ℂ (Function.update F 1 c) 1 := by
   have hA : MeromorphicAt (fun z : ℂ => z-1) 1 := by fun_prop
   have h := (tendsto_zero_iff_meromorphicOrderAt_pos (hA.mul hF)).mp hlim
-  rw [meromorphicOrderAt_fun_mul hA hF, meromorphicOrderAt_id_sub_const] at h
+  rw [meromorphicOrderAt_mul hA hF, meromorphicOrderAt_id_sub_const] at h
   have ho : 0 ≤ meromorphicOrderAt F 1 := by
     rcases ho' : meromorphicOrderAt F 1 with _ | a
     · simp

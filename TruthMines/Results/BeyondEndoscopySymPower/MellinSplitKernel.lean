@@ -442,60 +442,6 @@ lemma hyperbolic_add_unipotent_dirichletCoeff_eq_shell (k κ d : ℕ) :
 
 /-! ## 2. Pre-Poisson Theta-Split Incomplete Gamma Profile: Decay, Mellin Transform & Inversion -/
 
-private lemma exists_exp_neg_pi_half_le_rpow_neg_three_halves (P : ℝ) :
-    ∃ C : ℝ, 0 < C ∧ ∀ u : ℝ, 0 ≤ u →
-      ((1 + u) ^ P) * Real.exp (-(Real.pi / 2) * u) ≤ C * ((1 + u) ^ (-(3 : ℝ) / 2)) := by
-  let n : ℕ := Nat.ceil (max P 0 + 3) + 1
-  have hn_pos : 0 < n := by dsimp [n]; omega
-  have hn_ge : P + (3 : ℝ) / 2 ≤ (n : ℝ) := by
-    have h1 : max P 0 + 3 ≤ (Nat.ceil (max P 0 + 3) : ℝ) := Nat.le_ceil _
-    have h2 : P ≤ max P 0 := le_max_left _ _
-    dsimp [n]; push_cast; linarith
-  let α : ℝ := (Real.pi / 2) / (n : ℝ)
-  have hα_pos : 0 < α := div_pos (by positivity) (by exact_mod_cast hn_pos)
-  let μ : ℝ := min 1 α
-  have hμ_pos : 0 < μ := lt_min zero_lt_one hα_pos
-  have hμ_le1 : μ ≤ 1 := min_le_left _ _
-  have hμ_leα : μ ≤ α := min_le_right _ _
-  refine ⟨(μ ^ n)⁻¹, by positivity, fun u hu => ?_⟩
-  have h1u_pos : 0 < 1 + u := by linarith
-  have h1u_ge1 : (1 : ℝ) ≤ 1 + u := by linarith
-  have hexp_ge : (μ ^ n) * ((1 + u) ^ n) ≤ Real.exp ((Real.pi / 2) * u) := by
-    calc (μ ^ n) * ((1 + u) ^ n) = (μ * (1 + u)) ^ n := (mul_pow _ _ _).symm
-      _ ≤ (1 + α * u) ^ n := by
-          refine pow_le_pow_left₀ (by positivity) ?_ n
-          nlinarith
-      _ ≤ (Real.exp (α * u)) ^ n :=
-          pow_le_pow_left₀ (by positivity) (by linarith [Real.add_one_le_exp (α * u)]) n
-      _ = Real.exp ((n : ℝ) * (α * u)) := (Real.exp_nat_mul (α * u) n).symm
-      _ = Real.exp ((Real.pi / 2) * u) := by
-          congr 1; dsimp [α]
-          have hn_ne : (n : ℝ) ≠ 0 := by exact_mod_cast hn_pos.ne'
-          field_simp [hn_ne]
-  have hprod_le : ((1 + u) ^ (P + (3 : ℝ) / 2)) * Real.exp (-(Real.pi / 2) * u) ≤ (μ ^ n)⁻¹ := by
-    calc ((1 + u) ^ (P + (3 : ℝ) / 2)) * Real.exp (-(Real.pi / 2) * u)
-        ≤ ((1 + u) ^ (n : ℝ)) * Real.exp (-(Real.pi / 2) * u) :=
-          mul_le_mul_of_nonneg_right
-            (Real.rpow_le_rpow_of_exponent_le h1u_ge1 hn_ge) (Real.exp_pos _).le
-      _ = ((1 + u) ^ n) * (Real.exp ((Real.pi / 2) * u))⁻¹ := by
-          rw [Real.rpow_natCast, neg_mul, Real.exp_neg]
-      _ ≤ ((1 + u) ^ n) * (((μ ^ n) * ((1 + u) ^ n))⁻¹) :=
-          mul_le_mul_of_nonneg_left
-            (inv_anti₀ (by positivity) hexp_ge) (by positivity)
-      _ = (μ ^ n)⁻¹ := by
-          have h1un_ne : ((1 + u) ^ n) ≠ 0 := pow_ne_zero n h1u_pos.ne'
-          have hμn_ne : (μ ^ n) ≠ 0 := pow_ne_zero n hμ_pos.ne'
-          field_simp [h1un_ne, hμn_ne]
-  calc ((1 + u) ^ P) * Real.exp (-(Real.pi / 2) * u)
-      = ((1 + u) ^ ((P + (3 : ℝ) / 2) + (-(3 : ℝ) / 2))) *
-          Real.exp (-(Real.pi / 2) * u) := by
-        congr 2; ring
-    _ = (((1 + u) ^ (P + (3 : ℝ) / 2)) * Real.exp (-(Real.pi / 2) * u)) *
-          ((1 + u) ^ (-(3 : ℝ) / 2)) := by
-        rw [Real.rpow_add h1u_pos]; ring
-    _ ≤ (μ ^ n)⁻¹ * ((1 + u) ^ (-(3 : ℝ) / 2)) :=
-        mul_le_mul_of_nonneg_right hprod_le (by positivity)
-
 /-- Pre-Poisson theta-split incomplete-Gamma profile
 $h_{x_0}(Z) = \Gamma(1, e^{2 x_0} Z) + \sqrt{Z} \, \Gamma(1/2, e^{-2 x_0} Z)$ for $Z > 0$
 (and $0$ for $Z \le 0$). -/
