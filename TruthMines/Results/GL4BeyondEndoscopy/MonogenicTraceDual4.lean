@@ -40,7 +40,7 @@ theorem monogenicRatEmbed4_injective (P : ℤ[X]) (hP : P.Monic) :
     obtain ⟨q,rfl⟩ := AdjoinRoot.mk_surjective x
     rw [monogenicRatEmbed4_mk,AdjoinRoot.mk_eq_zero] at hx
     exact AdjoinRoot.mk_eq_zero.mpr
-      ((Polynomial.map_dvd_map (algebraMap ℤ ℚ) (algebraMap ℤ ℚ).injective hP).mp hx)
+      ((Polynomial.map_dvd_map (algebraMap ℤ ℚ) (show Function.Injective (algebraMap ℤ ℚ) from Int.cast_injective) hP).mp hx)
   intro x y h
   apply sub_eq_zero.mp
   apply hzero
@@ -63,11 +63,13 @@ theorem monogenicRationalOrder4_range (P : ℤ[X]) :
     obtain ⟨q,rfl⟩ := AdjoinRoot.mk_surjective y
     exact ⟨q,by rw [monogenicRatEmbed4_mk]; exact AdjoinRoot.aeval_eq_of_algebra _ _⟩
   · rintro ⟨q,rfl⟩
-    exact ⟨AdjoinRoot.mk P q,by rw [monogenicRatEmbed4_mk,AdjoinRoot.aeval_eq_of_algebra]⟩
+    exact ⟨AdjoinRoot.mk P q,by
+      rw [monogenicRatEmbed4_mk]
+      exact (AdjoinRoot.aeval_eq_of_algebra _ q).symm⟩
 
 theorem monogenicRationalRoot4_isIntegral (P : ℤ[X]) (hP : P.Monic) :
     IsIntegral ℤ (AdjoinRoot.root (P.map (algebraMap ℤ ℚ))) :=
-  ⟨P,hP,(AdjoinRoot.aeval_eq_of_algebra _ P).trans (AdjoinRoot.mk_self _)⟩
+  ⟨P,hP,(AdjoinRoot.aeval_eq_of_algebra _ P).trans AdjoinRoot.mk_self⟩
 
 section Field
 
@@ -79,21 +81,24 @@ local notation "Pq" => P.map (algebraMap ℤ ℚ)
 local notation "α" => AdjoinRoot.root Pq
 
 /-- The genuine derivative is nonzero in the actual number field. -/
-theorem monogenicDerivative4_ne_zero : (aeval α Pq.derivative : E) ≠ 0 :=
-  (Fact.out : Irreducible Pq).separable.aeval_derivative_ne_zero (AdjoinRoot.aeval_eq Pq |>.trans (AdjoinRoot.mk_self _))
+theorem monogenicDerivative4_ne_zero : (aeval α (Polynomial.derivative Pq) : E) ≠ 0 :=
+  (Fact.out : Irreducible Pq).separable.aeval_derivative_ne_zero (AdjoinRoot.aeval_eq Pq |>.trans AdjoinRoot.mk_self)
 
 /-- The Gorenstein trace-dual identity needed to compare Yun's ideal
 count with the frozen count of actual ideals. -/
+include hP in
 theorem monogenicTraceDual4_eq :
     (Algebra.traceForm ℚ E).dualSubmodule (monogenicRationalOrder4 P).toSubmodule =
-      (aeval α Pq.derivative : E)⁻¹ • (monogenicRationalOrder4 P).toSubmodule := by
-  have hq : Pq.Monic := hP.map _
-  letI : FiniteDimensional ℚ E := (AdjoinRoot.powerBasis hq.ne_zero).finite
+      (aeval α (Polynomial.derivative Pq) : E)⁻¹ • (monogenicRationalOrder4 P).toSubmodule := by
+  have hq : Monic Pq := hP.map _
+  let : FiniteDimensional ℚ E := (AdjoinRoot.powerBasis hq.ne_zero).finite
   have hmin : minpoly ℚ α = Pq := by
     rw [AdjoinRoot.minpoly_root hq.ne_zero,hq.leadingCoeff,inv_one,Polynomial.C_1,mul_one]
   have hdual := traceForm_dualSubmodule_adjoin ℤ ℚ (AdjoinRoot.adjoinRoot_eq_top (f := Pq))
     (monogenicRationalRoot4_isIntegral P hP)
-  rw [hmin] at hdual
+  have hd : (aeval α (Polynomial.derivative (minpoly ℚ α)) : E) =
+      aeval α (Polynomial.derivative Pq) := congrArg (fun p : ℚ[X] => (aeval α (Polynomial.derivative p) : E)) hmin
+  rw [← hd]
   exact hdual
 
 end Field
