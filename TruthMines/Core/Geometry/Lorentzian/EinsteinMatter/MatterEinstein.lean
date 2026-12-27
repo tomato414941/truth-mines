@@ -48,7 +48,7 @@ theorem einsteinEquation_quadratic_traceReversed (g : LorentzianMetric I₀ M) (
       G.metricTrace p (Q p - s p • g.form p) = G.metricTrace p (Q p) - s p*n := by
     calc
       _ = G.metricTrace p (Q p) - G.metricTrace p (s p • g.form p) :=
-        (G.metricTrace p).map_sub _ _
+        (G.metricTrace p).map_sub (Q p) (s p • g.form p)
       _ = _ := by
         have e := (G.metricTrace p).map_smul (s p) (g.form p)
         rw [e,G.metricTrace_form]
@@ -90,7 +90,7 @@ theorem einsteinEquation_maxwell_traceReversed (g : LorentzianMetric I₀ M) (D 
       2*Λ - κ*maxwellNormSq G A p/2 := by
     dsimp [Q,s,maxwellNormSq]
     ring
-  simp only [Q,s,maxwellStress] at h ⊢
+  simp only [Q,s] at h ⊢
   constructor
   · intro m p
     have r := h.mp m p
