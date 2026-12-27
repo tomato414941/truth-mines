@@ -136,7 +136,11 @@ open TruthMines.Core.Geometry.Hodge.TorusHodge
 open TruthMines.Core.Geometry.Hodge.TorusHodge.Spectral
 open TorusDolbeaultSymbols TorusDolbeaultModes TorusDolbeaultFourier TorusLefschetzWedge TorusDolbeault
 open TorusFourierSynthesis TorusFourierWeights TorusModeVector DerivativeTypes ExponentialSeries TorusFourierCoefficients
-open ContinuousAlternatingMap
+open ContinuousAlternatingMap TorusFourierCoordinates TorusFourierCharacters UnitAddTorus MeasureTheory
+
+local instance : MeasureSpace UnitAddCircle := ⟨AddCircle.haarAddCircle⟩
+local instance : IsProbabilityMeasure (volume : Measure UnitAddCircle) :=
+  inferInstanceAs (IsProbabilityMeasure AddCircle.haarAddCircle)
 
 variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
   [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] [Fintype ι]
@@ -163,92 +167,75 @@ private theorem leftWedge_covector_add (u v : E →L[ℝ] ℂ) (a : Alt k E) :
   simp only [leftWedge_apply,_root_.add_apply,ContinuousAlternatingMap.add_apply,add_mul,smul_add,
     Finset.sum_add_distrib]
 
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-private theorem rapidDecay_constWedge (ξ : E →L[ℝ] ℂ) (a : (ι→ℤ)→Alt k E) (ha : RapidDecay a) :
-    RapidDecay (fun m=>leftWedge ξ (a m)) := by
-  intro n
-  obtain ⟨C,hC,h⟩:=ha n
-  let W : Alt k E →L[ℂ] Alt (k+1) E := leftWedgeCLM ξ
-  let R := ‖W‖
-  have hR : 0≤R := norm_nonneg W
-  refine ⟨R*C,mul_nonneg hR hC,fun m=>?_⟩
-  have hW : W (a m)=leftWedge ξ (a m) := leftWedgeCLM_apply ξ (a m)
-  have hnorm : ‖leftWedge ξ (a m)‖≤R*‖a m‖ := by rw [←hW]; exact W.le_opNorm _
-  calc
-    _ ≤ freqHeight m^n * (R*‖a m‖) :=
-      mul_le_mul_of_nonneg_left hnorm (pow_nonneg (height_pos m).le _)
-    _ = R*(freqHeight m^n*‖a m‖) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left (h m) hR
+-- Work directly with the existing normalized Haar coefficients rather
+-- than synthesizing the constant wedge term a second time.
+private theorem formCoeff_coordinate_continuous (a : TorusSmoothForm L k) :
+    Continuous (fun y : UnitAddTorus ι =>
+      (smoothCoverCoeff L a).toFun ((fourierCoordinateEquiv L b).symm y)) :=
+  (TorusDirectional.original_continuous L (smoothCoverCoeff L a).toFun
+    ((smoothCoverCoeff L a).smooth.of_le (by simp))).comp (continuous_equiv_symm L b)
 
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-private theorem rapidDecay_add (a c : (ι→ℤ)→Alt k E) (ha : RapidDecay a) (hc : RapidDecay c) :
-    RapidDecay (fun m=>a m+c m) := by
-  intro n
-  obtain ⟨A,hA,ha⟩:=ha n
-  obtain ⟨C,hC,hc⟩:=hc n
-  refine ⟨A+C,add_nonneg hA hC,fun m=>?_⟩
-  calc
-    _ ≤ freqHeight m^n * (‖a m‖+‖c m‖) :=
-      mul_le_mul_of_nonneg_left (norm_add_le _ _) (pow_nonneg (height_pos m).le _)
-    _ = freqHeight m^n*‖a m‖+freqHeight m^n*‖c m‖ := by ring
-    _ ≤ _ := add_le_add (ha m) (hc m)
+private theorem formCoeff_add (a c : TorusSmoothForm L k) (m : ι → ℤ) :
+    formCoeff L b (a+c) m = formCoeff L b a m + formCoeff L b c m := by
+  let f := fun y : UnitAddTorus ι =>
+    (smoothCoverCoeff L a).toFun ((fourierCoordinateEquiv L b).symm y)
+  let g := fun y : UnitAddTorus ι =>
+    (smoothCoverCoeff L c).toFun ((fourierCoordinateEquiv L b).symm y)
+  have h (y : UnitAddTorus ι) :
+      (smoothCoverCoeff L (a+c)).toFun ((fourierCoordinateEquiv L b).symm y) = f y + g y := by
+    obtain ⟨x,hx⟩ := QuotientAddGroup.mk_surjective
+      (s := L.toAddSubgroup) ((fourierCoordinateEquiv L b).symm y)
+    dsimp [f,g]
+    rw [← hx]
+    simpa only [smoothCoverCoeff,TorusSmoothForm.lift_apply,Pi.add_apply] using
+      congrFun (TorusSmoothForm.lift_add a c) x
+  change mFourierCoeff (fun y => (smoothCoverCoeff L (a+c)).toFun
+    ((fourierCoordinateEquiv L b).symm y)) m = mFourierCoeff f m + mFourierCoeff g m
+  rw [funext h]
+  unfold mFourierCoeff
+  rw [show (NormedSpace.complexToReal : NormedSpace ℝ (Alt k E)) =
+    (inferInstance : NormedSpace ℝ (Alt k E)) from NormedSpace.restrictScalars_eq ℝ ℂ]
+  simp_rw [smul_add]
+  exact MeasureTheory.integral_add
+    (((mFourier (-m)).continuous.smul (formCoeff_coordinate_continuous L b a)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _))
+    (((mFourier (-m)).continuous.smul (formCoeff_coordinate_continuous L b c)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _))
 
-private theorem rapidDecay_shiftWedge (α : ι→ℝ) (a : (ι→ℤ)→Alt k E) (ha : RapidDecay a) :
-    RapidDecay (fun m=>leftWedge (realEtaMode L b (fun i=>(m i:ℝ)+α i)) (a m)) := by
-  simp only [shiftEta_shift,leftWedge_covector_add]
-  exact rapidDecay_add _ _ (rapidDecay_wedgeMode L b _ ha) (rapidDecay_constWedge (realEtaMode L b α) _ ha)
+private theorem formCoeff_wedgeOneForm (ξ : E →L[ℝ] ℂ)
+    (a : TorusSmoothForm L k) (m : ι→ℤ) :
+    formCoeff L b (wedgeOneForm L ξ a) m = leftWedge ξ (formCoeff L b a m) := by
+  let f := fun y : UnitAddTorus ι =>
+    (smoothCoverCoeff L a).toFun ((fourierCoordinateEquiv L b).symm y)
+  have h (y : UnitAddTorus ι) :
+      (smoothCoverCoeff L (wedgeOneForm L ξ a)).toFun ((fourierCoordinateEquiv L b).symm y) =
+        leftWedgeCLM ξ (f y) := by
+    obtain ⟨x,hx⟩ := QuotientAddGroup.mk_surjective
+      (s := L.toAddSubgroup) ((fourierCoordinateEquiv L b).symm y)
+    dsimp [f]
+    rw [← hx]
+    rw [leftWedgeCLM_apply]
+    simpa only [smoothCoverCoeff,TorusSmoothForm.lift_apply] using
+      congrFun (lift_wedgeOneForm L ξ a) x
+  change mFourierCoeff (fun y => (smoothCoverCoeff L (wedgeOneForm L ξ a)).toFun
+    ((fourierCoordinateEquiv L b).symm y)) m = leftWedge ξ (mFourierCoeff f m)
+  rw [funext h,fourierCoeff_map f (formCoeff_coordinate_continuous L b a) m,leftWedgeCLM_apply]
 
 /-- The actual scalar Dolbeault differential after passing from unitary
-quasiperiodic functions to periodic forms using the exponential character. -/
+quasiperiodic functions to periodic forms using the exponential character.
+Its Dolbeault interpretation is on input forms of pure holomorphic degree
+`p`; on arbitrary smooth forms this is the raw projected-derivative plus
+constant-wedge operator. The coefficient, type and exactness theorems
+state the pure-weight hypothesis explicitly. -/
 public def shiftedDifferential (α : ι→ℝ) (p : ℕ) (a : TorusSmoothForm L k) :=
   dTypeMinus p a+wedgeOneForm L (realEtaMode L b α) a
-
-private theorem shiftedDifferential_synthesize (α : ι→ℝ) (p : ℕ) (hp : p≤k)
-    (A : (ι→ℤ)→Alt k E) (hA : RapidDecay A)
-    (hweight : ∀ m,K (A m)=weight k p • A m) :
-    shiftedDifferential L b α p (synthesize L b A hA) =
-      synthesize L b (fun m=>leftWedge (realEtaMode L b (fun i=>(m i:ℝ)+α i)) (A m))
-        (rapidDecay_shiftWedge L b α A hA) := by
-  let a := synthesize L b A hA
-  let B (m:ι→ℤ) := leftWedge (etaMode L b m) (A m)
-  have hB : RapidDecay B := rapidDecay_wedgeMode L b A hA
-  have hd : dTypeMinus p a=synthesize L b B hB := by
-    apply TorusSmoothForm.ext_of_lift
-    funext x
-    rw [lift_dbar_synthesize L b p hp A hA hweight x, lift_synthesize]
-  apply TorusSmoothForm.ext_of_lift
-  funext x
-  change (shiftedDifferential L b α p a).lift x = _
-  rw [shiftedDifferential,TorusSmoothForm.lift_add,Pi.add_apply,hd,lift_wedgeOneForm,lift_synthesize,lift_synthesize]
-  let ξ := realEtaMode L b α
-  have h1 := term_summable L b _ hB x
-  have h2 := term_summable L b _ (rapidDecay_constWedge ξ A hA) x
-  have hMap := (leftWedgeCLM ξ : Alt k E →L[ℂ] Alt (k+1) E).map_tsum
-    (term_summable L b A hA x)
-  rw [lift_synthesize]
-  change (∑' m,term (modeLinear L b m) (B m) x) +
-      leftWedge ξ (∑' m,term (modeLinear L b m) (A m) x) = _
-  rw [← leftWedgeCLM_apply,hMap]
-  have hMapMode (m : ι→ℤ) : leftWedgeCLM ξ (term (modeLinear L b m) (A m) x)=
-      term (modeLinear L b m) (leftWedge ξ (A m)) x := by
-    simp only [term,map_smul,leftWedgeCLM_apply]
-  simp_rw [hMapMode]
-  rw [← h1.tsum_add h2]
-  apply tsum_congr
-  intro m
-  rw [shiftEta_shift,leftWedge_covector_add]
-  simp [term,smul_add,ξ,B]
 
 public theorem shiftedDifferential_coeff (α : ι→ℝ) (p : ℕ) (hp : p≤k)
     (a : TorusSmoothForm L k) (ha : a∈torusPureForms L p) (m : ι→ℤ) :
     formCoeff L b (shiftedDifferential L b α p a) m =
       leftWedge (realEtaMode L b (fun i=>(m i:ℝ)+α i)) (formCoeff L b a m) := by
-  have hA := formCoeff_rapid L b a
-  have hw := coeff_pure L b p a ha
-  have h := shiftedDifferential_synthesize L b α p hp (formCoeff L b a) hA hw
-  have hre : synthesize L b (formCoeff L b a) hA=a := synthesize_fourier_coeff L b a
-  rw [hre] at h
-  rw [h,coeff_synthesize]
+  rw [shiftedDifferential,formCoeff_add,coeff_dbar L b p hp a ha,
+    formCoeff_wedgeOneForm,shiftEta_shift,leftWedge_covector_add]
 
 /-- A genuine closed form for a nonresonant flat character connection is
 exact. The primitive is a smooth Fourier synthesis with bounded contraction
@@ -273,11 +260,20 @@ public theorem shifted_exact (α : ι→ℝ) (j : ι) (hn : ∀ m:ℤ,α j≠(m:
       simp [antiInterior]
     rw [hz',zero_add] at h
     exact h
-  rw [shiftedDifferential_synthesize L b α p hp C hC hw]
+  have hcoeff (m : ι→ℤ) :
+      formCoeff L b (shiftedDifferential L b α p (synthesize L b C hC)) m =
+        formCoeff L b a m := by
+    rw [shiftedDifferential_coeff L b α p hp _ (synthesize_pure L b p C hC hw),
+      coeff_synthesize,hQ]
   apply TorusSmoothForm.ext_of_lift
   funext x
-  rw [lift_synthesize,← synthesize_fourier_coeff L b a, lift_synthesize]
-  exact tsum_congr (fun m=>by rw [hQ]; rfl)
+  rw [← synthesize_fourier_coeff L b (shiftedDifferential L b α p (synthesize L b C hC)),
+    lift_synthesize,← synthesize_fourier_coeff L b a,lift_synthesize]
+  exact tsum_congr (fun m => by
+    change term (modeLinear L b m)
+      (formCoeff L b (shiftedDifferential L b α p (synthesize L b C hC)) m) x =
+        term (modeLinear L b m) (formCoeff L b a m) x
+    rw [hcoeff])
 
 private theorem shiftedKoszul_bottom (r : ι → ℝ) (hr : 0 < realSquares r)
     (p : ℕ) (a : Alt p E) (ha : K a = weight p p • a) :

@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.UnitaryLineBundle
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultDifferential
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DeRhamAveraging
+public import Mathlib.LinearAlgebra.Quotient.Basic
 
 /-!
 # Smooth Dolbeault complex of a unitary character bundle
@@ -119,31 +120,6 @@ theorem dbarCover_equivariant {k : ℕ} (p : ℕ) (f : E → Alt k E)
   unfold dbarCover extDeriv
   rw [hderiv, alternatizeUncurryFin_smul, map_smul]
 
-/-- The native Dolbeault operator descends to smooth type forms in the
-actual character bundle, increasing the antiholomorphic degree. -/
-def differential (p q : ℕ) (a : SmoothTypeForm L χ p q) :
-    SmoothTypeForm L χ p (q+1) := by
-  let f := coverLift L χ a.coeff
-  have he := dbarCover_equivariant L χ p f a.smooth
-    (coverLift_equivariant L χ a.coeff)
-  refine ⟨ofCover L χ (dbarCover p f), ?_⟩
-  change ContDiff ℝ ∞ (coverLift L χ (ofCover L χ (dbarCover p f))) ∧ _
-  constructor
-  · rw [coverLift_ofCover L χ _ he]
-    exact ((boundedWeight (E := E) (k := (p+q)+1) p).restrictScalars ℝ).contDiff.comp
-      (TruthMines.Core.Geometry.Hodge.DeRham.extDeriv_contDiff a.smooth)
-  · rw [coverLift_ofCover L χ _ he]
-    intro x
-    rw [dbarCover, boundedWeight_eq]
-    exact (K_split (extDeriv f x)).2 p
-
-/-- The descended differential uses precisely the covering-frame operator. -/
-@[simp] theorem coverLift_differential (p q : ℕ) (a : SmoothTypeForm L χ p q) :
-    coverLift L χ (differential L χ p q a).coeff =
-      dbarCover p (coverLift L χ a.coeff) :=
-  coverLift_ofCover L χ _ (dbarCover_equivariant L χ p _ a.smooth
-    (coverLift_equivariant L χ a.coeff))
-
 /-- The projected derivative is additive on smooth covering coefficients. -/
 theorem dbarCover_add {k : ℕ} (p : ℕ) (f g : E → Alt k E)
     (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) :
@@ -162,23 +138,86 @@ theorem dbarCover_smul {k : ℕ} (p : ℕ) (z : ℂ) (f : E → Alt k E)
   rw [fderiv_const_smul (hf.differentiable (by simp) x), alternatizeUncurryFin_smul, map_smul]
   rfl
 
-/-- The true bundle Dolbeault differential as a complex-linear map. -/
-def differentialLinear (p q : ℕ) :
-    SmoothTypeForm L χ p q →ₗ[ℂ] SmoothTypeForm L χ p (q+1) where
-  toFun := differential L χ p q
-  map_add' a b := by
+/-- The actual character-bundle Dolbeault operator is a single complex-linear
+map on its native smooth type-section submodules. -/
+def differential (p q : ℕ) :
+    SmoothTypeForm L χ p q →ₗ[ℂ] SmoothTypeForm L χ p (q+1) := by
+  let d (a : SmoothTypeForm L χ p q) : SmoothTypeForm L χ p (q+1) := by
+    let f := coverLift L χ a.coeff
+    have he := dbarCover_equivariant L χ p f a.smooth
+      (coverLift_equivariant L χ a.coeff)
+    refine ⟨ofCover L χ (dbarCover p f), ?_⟩
+    change ContDiff ℝ ∞ (coverLift L χ (ofCover L χ (dbarCover p f))) ∧ _
+    constructor
+    · rw [coverLift_ofCover L χ _ he]
+      exact ((boundedWeight (E := E) (k := (p+q)+1) p).restrictScalars ℝ).contDiff.comp
+        (TruthMines.Core.Geometry.Hodge.DeRham.extDeriv_contDiff a.smooth)
+    · rw [coverLift_ofCover L χ _ he]
+      intro x
+      rw [dbarCover, boundedWeight_eq]
+      exact (K_split (extDeriv f x)).2 p
+  have hd (a : SmoothTypeForm L χ p q) :
+      coverLift L χ (d a).coeff = dbarCover p (coverLift L χ a.coeff) :=
+    coverLift_ofCover L χ _ (dbarCover_equivariant L χ p _ a.smooth
+      (coverLift_equivariant L χ a.coeff))
+  refine { toFun := d, map_add' := ?_, map_smul' := ?_ }
+  · intro a b
     apply SmoothTypeForm.ext
     apply coverLift_injective L χ
-    simp only [coverLift_differential, SmoothTypeForm.coeff_add, coverLift_add]
+    simp only [hd, SmoothTypeForm.coeff_add, coverLift_add]
     exact dbarCover_add p _ _ a.smooth b.smooth
-  map_smul' z a := by
+  · intro z a
     apply SmoothTypeForm.ext
     apply coverLift_injective L χ
-    simp only [coverLift_differential, SmoothTypeForm.coeff_smul, coverLift_smul]
+    simp only [hd, SmoothTypeForm.coeff_smul, coverLift_smul]
     exact dbarCover_smul p z _ a.smooth
 
-@[simp] theorem differentialLinear_apply (p q : ℕ) (a : SmoothTypeForm L χ p q) :
-    differentialLinear L χ p q a = differential L χ p q a := rfl
+/-- The linear differential in covering coefficients is the genuine local
+projected exterior derivative. -/
+@[simp] theorem coverLift_differential (p q : ℕ) (a : SmoothTypeForm L χ p q) :
+    coverLift L χ (differential L χ p q a).coeff =
+      dbarCover p (coverLift L χ a.coeff) :=
+  coverLift_ofCover L χ _ (dbarCover_equivariant L χ p _ a.smooth
+    (coverLift_equivariant L χ a.coeff))
+
+/-- The ordinary local Dolbeault differential squares to zero on the
+cover without a compactness or full-lattice hypothesis. The existing
+untwisted complex on the zero lattice is the cover itself. Thus this
+uses its local exterior-derivative type splitting directly, rather
+than requiring a Fourier expansion or a second proof of that identity. -/
+theorem dbarCover_squared (p q : ℕ) (f : E → Alt (p+q) E)
+    (hf : ContDiff ℝ ∞ f) (hK : ∀ x, K (f x) = weight (p+q) p • f x) :
+    dbarCover p (dbarCover p f) = 0 := by
+  let L₀ : Submodule ℤ E := ⊥
+  let _ : DiscreteTopology L₀ := inferInstanceAs (DiscreteTopology (⊥ : Submodule ℤ E))
+  let A : TorusSmoothForm L₀ (p+q) := TorusSmoothForm.ofPeriodic f hf (fun v hv x => by
+    have hv0 : v = 0 := by simpa [L₀] using hv
+    simp [hv0])
+  have hA : A.lift = f := TorusSmoothForm.lift_ofPeriodic _ _ _
+  let a : torusPureForms (k := p+q) L₀ p :=
+    ⟨A, (mem_torusPureForms_iff L₀ p A).2 (by rw [hA]; exact hK)⟩
+  have hl {r : ℕ} (c : TorusSmoothForm L₀ (p+r)) :
+      (TorusDolbeault.dTypeMinus p c).lift = dbarCover p c.lift := by
+    rw [TorusDolbeault.dTypeMinus_eq_projection, TorusDolbeault.lift_formWeightPart,
+      TorusSmoothForm.lift_exteriorD]
+    rfl
+  have h := congrArg (fun c : torusPureForms (k := p+(q+2)) L₀ p => c.val.lift)
+    (TorusDolbeault.differential_squared p q a)
+  change (TorusDolbeault.differential p (q+1) (TorusDolbeault.differential p q a)).val.lift =
+    (0 : TorusSmoothForm L₀ (p+(q+2))).lift at h
+  rw [TorusDolbeault.differential_val, hl, TorusDolbeault.differential_val, hl,
+    TorusSmoothForm.lift_zero] at h
+  change dbarCover p (dbarCover p A.lift) = 0 at h
+  rwa [hA] at h
+
+/-- The actual bundle-valued differential squares to zero for every
+discrete lattice and every unitary character, compact or not. -/
+theorem differential_squared (p q : ℕ) (a : SmoothTypeForm L χ p q) :
+    differential L χ p (q+1) (differential L χ p q a) = 0 := by
+  apply SmoothTypeForm.ext
+  apply coverLift_injective L χ
+  rw [coverLift_differential, coverLift_differential, SmoothTypeForm.coeff_zero, coverLift_zero]
+  exact dbarCover_squared p q _ a.smooth a.pure
 
 /-- For the trivial character, actual line-valued forms are precisely the
 existing smooth pure torus forms, with their ordinary differential. -/
@@ -234,27 +273,48 @@ theorem trivialCharacterFormsEquiv_lift (p q : ℕ) (a : SmoothTypeForm L (1 : C
 
 theorem trivialCharacterFormsEquiv_differential (p q : ℕ)
     (a : SmoothTypeForm L (1 : Character L) p q) :
-    trivialCharacterFormsEquiv L p (q+1) (differentialLinear L 1 p q a) =
+    trivialCharacterFormsEquiv L p (q+1) (differential L 1 p q a) =
       TorusDolbeault.differential p q (trivialCharacterFormsEquiv L p q a) := by
   apply Subtype.ext
   apply TorusSmoothForm.ext_of_lift
-  rw [trivialCharacterFormsEquiv_lift, differentialLinear_apply, coverLift_differential,
+  rw [trivialCharacterFormsEquiv_lift, coverLift_differential,
     TorusDolbeault.differential_val, TorusDolbeault.dTypeMinus_eq_projection,
     TorusDolbeault.lift_formWeightPart,
     TorusSmoothForm.lift_exteriorD, trivialCharacterFormsEquiv_lift]
   rfl
 
-/-- The all-bidegree vanishing target (Kasuya, Proposition 2.4, in the unitary
-model of Lemma 2.3). Closed sections vanish in antiholomorphic degree zero;
-in positive degree they have smooth primitives of the preceding type.
-The compact full-lattice and nontrivial-character case is proved in the shifted Fourier construction. -/
+/-- Exactness of the actual complex-linear character Dolbeault complex
+in every bidegree, including a zero bottom kernel. -/
 def UnitaryDolbeaultAcyclic : Prop :=
   ∀ p : ℕ,
-    (∀ a : SmoothTypeForm L χ p 0,
-      dbarCover p (coverLift L χ a.coeff) = 0 → a.coeff = 0) ∧
-    ∀ (q : ℕ) (a : SmoothTypeForm L χ p (q+1)),
-      dbarCover p (coverLift L χ a.coeff) = 0 →
-        ∃ b : SmoothTypeForm L χ p q, dbarCover p (coverLift L χ b.coeff) = coverLift L χ a.coeff
+    (∀ a : SmoothTypeForm L χ p 0, differential L χ p 0 a = 0 → a = 0) ∧
+    ∀ (q : ℕ) (a : SmoothTypeForm L χ p (q+1)), differential L χ p (q+1) a = 0 →
+      ∃ b : SmoothTypeForm L χ p q, differential L χ p q b = a
+
+
+/-- Closed actual smooth type forms. -/
+def unitaryDolbeaultClosed (p q : ℕ) : Submodule ℂ (SmoothTypeForm L χ p q) :=
+  (differential L χ p q).ker
+
+/-- The incoming differential with its image in the closed type forms. -/
+def unitaryDolbeaultIncoming (p q : ℕ) :
+    SmoothTypeForm L χ p q →ₗ[ℂ] unitaryDolbeaultClosed L χ p (q+1) :=
+  (differential L χ p q).codRestrict _
+    (fun a => differential_squared L χ p q a)
+
+/-- Exact forms inside the actual closed submodule, zero at the bottom. -/
+def unitaryDolbeaultExact (p : ℕ) : (q : ℕ) → Submodule ℂ (unitaryDolbeaultClosed L χ p q)
+  | 0 => ⊥
+  | q+1 => LinearMap.range (unitaryDolbeaultIncoming L χ p q)
+
+/-- Genuine Dolbeault cohomology of the character bundle: closed sections
+modulo the image of the preceding true differential. -/
+abbrev UnitaryDolbeaultCohomology (p q : ℕ) :=
+  @HasQuotient.Quotient ↥(unitaryDolbeaultClosed L χ p q) _
+    (@Submodule.hasQuotient ℂ ↥(unitaryDolbeaultClosed L χ p q) (inferInstance : Ring ℂ)
+      (unitaryDolbeaultClosed L χ p q).addCommGroup (unitaryDolbeaultClosed L χ p q).module)
+    (unitaryDolbeaultExact L χ p q)
+
 
 end
 end

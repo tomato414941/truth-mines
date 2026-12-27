@@ -17,8 +17,12 @@ Fourier differential; nontriviality of the character excludes resonance.
 The vanishing statement is the unitary case of Kasuya, Proposition 2.4,
 <https://arxiv.org/abs/1107.4761>, with the character condition identified
 in Lemma 2.3 of that reference. The established Picard-zero vanishing
-theorem is also Mumford, Abelian Varieties, §8(vii), p. 76. We do not
-formalize the classification of all holomorphic line bundles.
+theorem is the zero-Hermitian-form case of Birkenhake–Lange, Complex
+Abelian Varieties (2nd ed.), §3.5, Theorem 3.5.5, p. 64. The cotangent
+bundle of a complex torus is trivial, explaining all holomorphic degrees.
+Mumford, Abelian Varieties, §8(vii), p. 76 is the algebraic Picard-zero
+case. We do not formalize the classification of all holomorphic line
+bundles or a comparison with sheaf cohomology.
 -/
 
 @[expose] public section
@@ -241,36 +245,15 @@ private theorem untwist_closed (p q : ℕ) (a : SmoothTypeForm L χ p q)
   rw [gauge_untwist L χ b α hα p q a, h, Pi.zero_apply] at he
   exact (smul_eq_zero.1 he.symm).resolve_left (phaseGauge_ne_zero L b α x)
 
-/-- Actual bundle-valued Dolbeault differential squares to zero. -/
-theorem differential_squared_with_phase (p q : ℕ) (a : SmoothTypeForm L χ p q) :
-    (differential L χ p (q+1) (differential L χ p q a)).coeff = 0 := by
-  let A := untwist L χ b α hα p q a
-  have hA := untwist_pure L χ b α hα p q a
-  have hp : p ≤ p+q := by omega
-  have he : coverLift L χ (differential L χ p q a).coeff =
-      fun x => phaseGauge L b α x • (shiftedDifferential L b α p A).lift x := by
-    rw [coverLift_differential, ← gauge_untwist L χ b α hα p q a]
-    funext x
-    exact dbarCover_gauge L b α p hp A hA x
-  have hz : coverLift L χ (differential L χ p (q+1) (differential L χ p q a)).coeff = 0 := by
-    rw [coverLift_differential, he]
-    funext x
-    rw [dbarCover_gauge L b α p (hp.trans (Nat.le_succ _)) _
-      (shiftedDifferential_pure L b α p hp A hA),
-      shiftedDifferential_squared L b α p hp A hA, TorusSmoothForm.lift_zero,
-      Pi.zero_apply]
-    change phaseGauge L b α x • (0 : Alt (p+q+2) E) = 0
-    exact _root_.smul_zero (A := Alt (p+q+2) E) (phaseGauge L b α x)
-  rw [← ofCover_coverLift L χ (differential L χ p (q+1) (differential L χ p q a)).coeff, hz]
-  rfl
-
 /-- All-bidegree acyclicity in the actual character bundle for any
 nonresonant covering phase. -/
 theorem unitaryDolbeaultAcyclic_with_phase (j : ι) (hn : ∀ m : ℤ, α j ≠ (m : ℝ)) :
     UnitaryDolbeaultAcyclic L χ := by
   intro p
   constructor
-  · intro a h
+  · intro a ha
+    have h : dbarCover p (coverLift L χ a.coeff) = 0 := by
+      rw [← coverLift_differential, ha, SmoothTypeForm.coeff_zero, coverLift_zero]
     have hA : untwist L χ b α hα p 0 a = 0 :=
       shifted_bottom_zero L b α j hn p _ (untwist_pure L χ b α hα p 0 a)
         (untwist_closed L χ b α hα p 0 a h)
@@ -281,14 +264,18 @@ theorem unitaryDolbeaultAcyclic_with_phase (j : ι) (hn : ∀ m : ℤ, α j ≠ 
       funext x
       change phaseGauge L b α x • (0 : Alt p E) = 0
       exact _root_.smul_zero (A := Alt p E) (phaseGauge L b α x)
-    rw [← ofCover_coverLift L χ a.coeff, hz]
-    rfl
-  · intro q a h
+    apply SmoothTypeForm.ext
+    apply coverLift_injective L χ
+    rw [hz, SmoothTypeForm.coeff_zero, coverLift_zero]
+  · intro q a ha
+    have h : dbarCover p (coverLift L χ a.coeff) = 0 := by
+      rw [← coverLift_differential, ha, SmoothTypeForm.coeff_zero, coverLift_zero]
     obtain ⟨c,hc,hD⟩ := shifted_exact L b α j hn p (by omega : p ≤ p+q)
       (untwist L χ b α hα p (q+1) a) (untwist_pure L χ b α hα p (q+1) a)
       (untwist_closed L χ b α hα p (q+1) a h)
-    refine ⟨retwist L χ b α hα p q c hc, ?_⟩
-    rw [coverLift_retwist]
+    refine ⟨retwist L χ b α hα p q c hc, SmoothTypeForm.ext ?_⟩
+    apply coverLift_injective L χ
+    rw [coverLift_differential, coverLift_retwist]
     funext x
     rw [dbarCover_gauge L b α p (by omega : p ≤ p+q) c hc x, hD]
     exact congrFun (gauge_untwist L χ b α hα p (q+1) a) x
@@ -308,72 +295,9 @@ theorem unitaryDolbeaultAcyclic (hχ : χ ≠ 1) :
     (phaseCoordinates_matches L χ b) j hj
 
 omit hα in
-/-- The typed Dolbeault differential is a complex, including the trivial
-character, on a compact full-lattice torus. -/
-theorem differential_squared (p q : ℕ) (a : SmoothTypeForm L χ p q) :
-    (differential L χ p (q+1) (differential L χ p q a)).coeff = 0 := by
-  let _ : Module.Free ℤ L := ZLattice.module_free ℝ L
-  let _ : Module.Finite ℤ L := ZLattice.module_finite ℝ L
-  let b := Module.Free.chooseBasis ℤ L
-  exact differential_squared_with_phase L χ b (phaseCoordinates L χ b)
-    (phaseCoordinates_matches L χ b) p q a
-
-
-omit hα in
-/-- Typed exactness and a zero bottom kernel on the actual smooth section
-submodules. -/
-theorem differential_exact (hχ : χ ≠ 1) (p : ℕ) :
-    (∀ a : SmoothTypeForm L χ p 0, differentialLinear L χ p 0 a = 0 → a = 0) ∧
-    ∀ q (a : SmoothTypeForm L χ p (q+1)), differentialLinear L χ p (q+1) a = 0 →
-      ∃ c : SmoothTypeForm L χ p q, differentialLinear L χ p q c = a := by
-  obtain ⟨h0,hs⟩ := unitaryDolbeaultAcyclic L χ hχ p
-  constructor
-  · intro a ha
-    apply SmoothTypeForm.ext
-    have hz : dbarCover p (coverLift L χ a.coeff) = 0 := by
-      rw [← coverLift_differential, ← differentialLinear_apply, ha,
-        SmoothTypeForm.coeff_zero, coverLift_zero]
-    exact h0 a hz
-  · intro q a ha
-    have hz : dbarCover p (coverLift L χ a.coeff) = 0 := by
-      rw [← coverLift_differential, ← differentialLinear_apply, ha,
-        SmoothTypeForm.coeff_zero, coverLift_zero]
-    obtain ⟨c,hc⟩ := hs q a hz
-    refine ⟨c, SmoothTypeForm.ext ?_⟩
-    apply coverLift_injective L χ
-    rw [differentialLinear_apply, coverLift_differential, hc]
-
-omit hα in
-/-- Closed actual smooth type forms. -/
-def unitaryDolbeaultClosed (p q : ℕ) : Submodule ℂ (SmoothTypeForm L χ p q) :=
-  (differentialLinear L χ p q).ker
-
-omit hα in
-/-- The incoming differential with its image in the closed type forms. -/
-def unitaryDolbeaultIncoming (p q : ℕ) :
-    SmoothTypeForm L χ p q →ₗ[ℂ] unitaryDolbeaultClosed L χ p (q+1) :=
-  (differentialLinear L χ p q).codRestrict _
-    (fun a => SmoothTypeForm.ext (differential_squared L χ p q a))
-
-omit hα in
-/-- Exact forms inside the actual closed submodule, zero at the bottom. -/
-def unitaryDolbeaultExact (p : ℕ) : (q : ℕ) → Submodule ℂ (unitaryDolbeaultClosed L χ p q)
-  | 0 => ⊥
-  | q+1 => LinearMap.range (unitaryDolbeaultIncoming L χ p q)
-
-omit hα in
-/-- Genuine Dolbeault cohomology of the character bundle: closed sections
-modulo the image of the preceding true differential. -/
-abbrev UnitaryDolbeaultCohomology (p q : ℕ) :=
-  @HasQuotient.Quotient ↥(unitaryDolbeaultClosed L χ p q) _
-    (@Submodule.hasQuotient ℂ ↥(unitaryDolbeaultClosed L χ p q) (inferInstance : Ring ℂ)
-      (unitaryDolbeaultClosed L χ p q).addCommGroup (unitaryDolbeaultClosed L χ p q).module)
-    (unitaryDolbeaultExact L χ p q)
-
-omit hα in
 theorem unitaryDolbeaultExact_eq_top (hχ : χ ≠ 1) (p q : ℕ) :
     unitaryDolbeaultExact L χ p q = ⊤ := by
-  obtain ⟨h0,hs⟩ := differential_exact L χ hχ p
+  obtain ⟨h0,hs⟩ := unitaryDolbeaultAcyclic L χ hχ p
   apply top_unique
   intro a _
   cases q with

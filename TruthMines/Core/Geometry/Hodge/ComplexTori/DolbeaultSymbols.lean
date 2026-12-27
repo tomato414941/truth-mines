@@ -112,7 +112,7 @@ public theorem norm_curry_eval_le (z : E) (a : Alt (k+1) E) :
   simpa only [ContinuousAlternatingMap.norm_curryLeft] using (a.curryLeft).le_opNorm z
 
 omit [IsScalarTower ℝ ℂ E] in
-public theorem norm_antiInterior_le (z : E) (a : Alt (k+1) E) :
+theorem norm_antiInterior_le (z : E) (a : Alt (k+1) E) :
     ‖antiInterior z a‖ ≤ ‖a‖ * ‖z‖ := by
   unfold antiInterior
   rw [norm_smul, Complex.norm_div, norm_one]
@@ -657,7 +657,7 @@ public theorem modeKoszul (m : ι → ℤ) (a : Alt (k+1) E) :
   · simp [hm, etaMode_contractionVector L b m hm]
 
 omit [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-public theorem antiInterior_leftWedge_degreeZero (ξ : E →L[ℝ] ℂ)
+theorem antiInterior_leftWedge_degreeZero (ξ : E →L[ℝ] ℂ)
     (hξ : ∀ z, ξ (Complex.I • z) = -Complex.I * ξ z) (a : Alt 0 E) (z : E) :
     antiInterior z (leftWedge ξ a) = ξ z • a := by
   have hc (u : E) : (leftWedge ξ a).curryLeft u = ξ u • a := by

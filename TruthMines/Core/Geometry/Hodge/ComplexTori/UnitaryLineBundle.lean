@@ -128,13 +128,10 @@ section Sections
 
 variable (χ : Character L) {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
-/-- The Mathlib quotient homomorphism, as a map from the covering space. -/
-abbrev projection := QuotientAddGroup.mk' L.toAddSubgroup
-
 omit [DiscreteTopology L] [NormedSpace ℝ E] [NormedSpace ℂ E] in
 private theorem projection_add_lattice (x : E) (v : L) :
-    projection L (x+(v:E)) = projection L x := by
-  have hv : projection L (v : E) = 0 :=
+    (QuotientAddGroup.mk' L.toAddSubgroup) (x+(v:E)) = (QuotientAddGroup.mk' L.toAddSubgroup) x := by
+  have hv : (QuotientAddGroup.mk' L.toAddSubgroup) (v : E) = 0 :=
     (QuotientAddGroup.eq_zero_iff _).2 v.property
   rw [map_add, hv, add_zero]
 
@@ -143,19 +140,19 @@ abbrev Section := (q : ComplexTorus L) → (bundleCore L χ F).Fiber q
 
 /-- The displacement from the centered covering lift to the given point. -/
 def coverOffset (x : E) : L :=
-  ⟨x - chart L (projection L x) (projection L x),
+  ⟨x - chart L ((QuotientAddGroup.mk' L.toAddSubgroup) x) ((QuotientAddGroup.mk' L.toAddSubgroup) x),
     QuotientAddGroup.eq_iff_sub_mem.1 (proj_chart L _ _ (in_chart L _)).symm⟩
 
 private theorem coverOffset_add (x : E) (v : L) : coverOffset L (x+(v:E)) = coverOffset L x + v := by
   apply Subtype.ext
-  change x + (v : E) - chart L (projection L (x+(v:E))) (projection L (x+(v:E))) =
-    x - chart L (projection L x) (projection L x) + (v:E)
+  change x + (v : E) - chart L ((QuotientAddGroup.mk' L.toAddSubgroup) (x+(v:E))) ((QuotientAddGroup.mk' L.toAddSubgroup) (x+(v:E))) =
+    x - chart L ((QuotientAddGroup.mk' L.toAddSubgroup) x) ((QuotientAddGroup.mk' L.toAddSubgroup) x) + (v:E)
   rw [projection_add_lattice]
   abel
 
 /-- A pullback section expressed in the universal covering frame. -/
 def coverLift (s : Section L χ (F := F)) (x : E) : F :=
-  scalar L χ (coverOffset L x) • s (projection L x)
+  scalar L χ (coverOffset L x) • s ((QuotientAddGroup.mk' L.toAddSubgroup) x)
 
 /-- Equivariance is precisely that of the associated bundle with its deck action. -/
 def IsEquivariant (f : E → F) : Prop :=
@@ -166,8 +163,8 @@ theorem coverLift_equivariant (s : Section L χ (F := F)) :
     IsEquivariant L χ (coverLift L χ s) := by
   intro v x
   let C : ComplexTorus L → F := fun q => s q
-  change scalar L χ (coverOffset L (x+(v:E))) • C (projection L (x+(v:E))) =
-    scalar L χ v • (scalar L χ (coverOffset L x) • C (projection L x))
+  change scalar L χ (coverOffset L (x+(v:E))) • C ((QuotientAddGroup.mk' L.toAddSubgroup) (x+(v:E))) =
+    scalar L χ v • (scalar L χ (coverOffset L x) • C ((QuotientAddGroup.mk' L.toAddSubgroup) x))
   rw [coverOffset_add, scalar_add, projection_add_lattice, mul_comm, mul_smul]
 
 /-- A character-equivariant function descends by evaluation in the chosen covering frame. -/
@@ -176,8 +173,8 @@ def ofCover (f : E → F) : Section L χ (F := F) := fun q => f (chart L q q)
 @[simp] theorem coverLift_ofCover (f : E → F) (hf : IsEquivariant L χ f) :
     coverLift L χ (ofCover L χ f) = f := by
   funext x
-  have he := hf (coverOffset L x) (chart L (projection L x) (projection L x))
-  have h : chart L (projection L x) (projection L x) + (coverOffset L x : E) = x := by
+  have he := hf (coverOffset L x) (chart L ((QuotientAddGroup.mk' L.toAddSubgroup) x) ((QuotientAddGroup.mk' L.toAddSubgroup) x))
+  have h : chart L ((QuotientAddGroup.mk' L.toAddSubgroup) x) ((QuotientAddGroup.mk' L.toAddSubgroup) x) + (coverOffset L x : E) = x := by
     change _ + (x - _) = x
     abel
   rw [h] at he
@@ -187,11 +184,11 @@ def ofCover (f : E → F) : Section L χ (F := F) := fun q => f (chart L q q)
     ofCover L χ (coverLift L χ s) = s := by
   funext q
   let C : ComplexTorus L → F := fun y => s y
-  change scalar L χ (coverOffset L (chart L q q)) • C (projection L (chart L q q)) = C q
-  have he : projection L (chart L q q) = q := proj_chart L q q (in_chart L q)
+  change scalar L χ (coverOffset L (chart L q q)) • C ((QuotientAddGroup.mk' L.toAddSubgroup) (chart L q q)) = C q
+  have he : (QuotientAddGroup.mk' L.toAddSubgroup) (chart L q q) = q := proj_chart L q q (in_chart L q)
   have hzero : coverOffset L (chart L q q) = 0 := by
     apply Subtype.ext
-    change chart L q q - chart L (projection L (chart L q q)) (projection L (chart L q q)) = 0
+    change chart L q q - chart L ((QuotientAddGroup.mk' L.toAddSubgroup) (chart L q q)) ((QuotientAddGroup.mk' L.toAddSubgroup) (chart L q q)) = 0
     rw [he, sub_self]
   rw [hzero, he, scalar_zero, one_smul]
 
@@ -200,14 +197,14 @@ def coverLiftLinear : Section L χ (F := F) →ₗ[ℂ] (E → F) where
   toFun := coverLift L χ
   map_add' a b := by
     funext x
-    change scalar L χ (coverOffset L x) • (a (projection L x) + b (projection L x)) =
-      scalar L χ (coverOffset L x) • a (projection L x) +
-        scalar L χ (coverOffset L x) • b (projection L x)
+    change scalar L χ (coverOffset L x) • (a ((QuotientAddGroup.mk' L.toAddSubgroup) x) + b ((QuotientAddGroup.mk' L.toAddSubgroup) x)) =
+      scalar L χ (coverOffset L x) • a ((QuotientAddGroup.mk' L.toAddSubgroup) x) +
+        scalar L χ (coverOffset L x) • b ((QuotientAddGroup.mk' L.toAddSubgroup) x)
     exact smul_add _ _ _
   map_smul' c a := by
     funext x
-    change scalar L χ (coverOffset L x) • (c • a (projection L x)) =
-      c • (scalar L χ (coverOffset L x) • a (projection L x))
+    change scalar L χ (coverOffset L x) • (c • a ((QuotientAddGroup.mk' L.toAddSubgroup) x)) =
+      c • (scalar L χ (coverOffset L x) • a ((QuotientAddGroup.mk' L.toAddSubgroup) x))
     exact smul_comm _ _ _
 
 @[simp] theorem coverLift_zero :
@@ -228,10 +225,10 @@ theorem coverLift_injective : Function.Injective (coverLift L χ (F := F)) := by
 
 /-- The ordinary vector-bundle coefficient in chart `i`, pulled back to its target. -/
 def localCoefficient (s : Section L χ (F := F)) (i : ComplexTorus L) (x : E) : F :=
-  ((bundleCore L χ F).localTriv i ⟨projection L x, s (projection L x)⟩).2
+  ((bundleCore L χ F).localTriv i ⟨(QuotientAddGroup.mk' L.toAddSubgroup) x, s ((QuotientAddGroup.mk' L.toAddSubgroup) x)⟩).2
 
 private theorem chart_proj (i : ComplexTorus L) (x : E) (hx : x ∈ (chart L i).target) :
-    chart L i (projection L x) = x := by
+    chart L i ((QuotientAddGroup.mk' L.toAddSubgroup) x) = x := by
   let _ := torusChartedSpace L
   change chart L i (QuotientAddGroup.mk (s := L.toAddSubgroup) x) = x
   rw [← congrFun (torus_chartAt_symm L i) x]
@@ -241,18 +238,18 @@ private theorem chart_proj (i : ComplexTorus L) (x : E) (hx : x ∈ (chart L i).
 theorem localCoefficient_eq_coverLift (s : Section L χ (F := F)) (i : ComplexTorus L)
     (x : E) (hx : x ∈ (chart L i).target) :
     localCoefficient L χ s i x = coverLift L χ s x := by
-  have hsrc : projection L x ∈ (chart L i).source := by
+  have hsrc : (QuotientAddGroup.mk' L.toAddSubgroup) x ∈ (chart L i).source := by
     let _ := torusChartedSpace L
     change QuotientAddGroup.mk (s := L.toAddSubgroup) x ∈ (chart L i).source
     rw [← congrFun (torus_chartAt_symm L i) x]
     exact (chart L i).map_target hx
-  have he : displacement L (projection L x) i (projection L x) = coverOffset L x := by
+  have he : displacement L ((QuotientAddGroup.mk' L.toAddSubgroup) x) i ((QuotientAddGroup.mk' L.toAddSubgroup) x) = coverOffset L x := by
     apply Subtype.ext
     rw [displacement_val L _ _ _ ⟨in_chart L _,hsrc⟩, chart_proj L i x hx]
     rfl
   rw [localCoefficient, VectorBundleCore.localTriv_apply]
-  change scalar L χ (displacement L (projection L x) i (projection L x)) • s (projection L x) =
-    scalar L χ (coverOffset L x) • s (projection L x)
+  change scalar L χ (displacement L ((QuotientAddGroup.mk' L.toAddSubgroup) x) i ((QuotientAddGroup.mk' L.toAddSubgroup) x)) • s ((QuotientAddGroup.mk' L.toAddSubgroup) x) =
+    scalar L χ (coverOffset L x) • s ((QuotientAddGroup.mk' L.toAddSubgroup) x)
   rw [he]
 
 variable [NormedSpace ℝ F] [IsScalarTower ℝ ℂ F]
@@ -268,7 +265,7 @@ theorem coverLift_smooth_iff (s : Section L χ (F := F)) :
   · intro h
     apply contDiff_iff_contDiffAt.2
     intro x
-    let q := projection L x
+    let q := (QuotientAddGroup.mk' L.toAddSubgroup) x
     let y := chart L q q
     let v := coverOffset L x
     have hy : y ∈ (chart L q).target := (chart L q).map_source (in_chart L q)
@@ -276,7 +273,7 @@ theorem coverLift_smooth_iff (s : Section L χ (F := F)) :
       ((h q).congr (fun z hz => (localCoefficient_eq_coverLift L χ s q z hz).symm)).contDiffAt
         ((chart L q).open_target.mem_nhds hy)
     have hv : x + (-(v:E)) = y := by
-      change x + -(x - chart L (projection L x) (projection L x)) = y
+      change x + -(x - chart L ((QuotientAddGroup.mk' L.toAddSubgroup) x) ((QuotientAddGroup.mk' L.toAddSubgroup) x)) = y
       dsimp only [y,q]
       abel
     rw [← hv] at ht

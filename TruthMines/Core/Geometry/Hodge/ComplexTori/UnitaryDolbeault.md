@@ -12,8 +12,15 @@ This is the compact unitary case of Kasuya,
 [*Techniques of computations of Dolbeault cohomology of solvmanifolds*](https://arxiv.org/abs/1107.4761),
 Proposition 2.4 (p. 3). Lemma 2.3 in that reference describes the relation
 to holomorphic nontriviality; that characterization is not proved here.
-The classical vanishing of nontrivial Picard-zero line bundles also
-appears in Mumford, *Abelian Varieties*, §8(vii), p. 76. The statement concerns the
+For the general compact complex torus, Birkenhake–Lange, *Complex
+Abelian Varieties* (2nd ed.), §3.5, Theorem 3.5.5, p. 64, gives the
+cohomology formula: for a topologically trivial bundle the Hermitian
+form is zero and the connected kernel is the full torus, so a
+nontrivial character line has no cohomology. The holomorphic cotangent
+bundle of a complex torus is trivial, so its holomorphic exterior
+powers give the same vanishing in all holomorphic degrees. Mumford,
+*Abelian Varieties*, §8(vii), p. 76, is the classical algebraic
+Picard-zero case. The statement concerns the
 actual smooth Dolbeault complex, not a finite-dimensional proxy, and does
 not assert classification of all holomorphic line bundles or sheaf/derived
 cohomology comparison.
@@ -26,12 +33,15 @@ cohomology comparison.
 - `coverLift_ofCover`, `ofCover_coverLift`,
   `coverLift_smooth_iff`: mutually inverse equivariant covering and bundle
   descent, with the genuine local trivialization smoothness test.
-- `unitaryTypeSections`, `SmoothTypeForm`, `differentialLinear`,
+- `unitaryTypeSections`, `SmoothTypeForm`,
   `differential`, `coverLift_differential`,
   `dbarCover_eq_local`: smooth line-valued forms of actual Hodge type, the
   typed antiholomorphic differential, and its equality to the usual local
-  operator. `differential_squared` proves the complex identity for every
-  character on the compact full-lattice torus, including the trivial one.
+  operator as a single complex-linear map. `dbarCover_squared` uses
+  the existing untwisted Dolbeault complex on the zero lattice (the
+  covering space itself), and `differential_squared` derives the
+  complex identity for every discrete lattice and every character,
+  without compactness.
   `trivialCharacterFormsEquiv` identifies the actual trivial-character
   section complex with the existing smooth torus Dolbeault complex.
 - `phaseCoordinates_matches`, `phaseCoordinates_nonresonant`: the
@@ -46,11 +56,12 @@ cohomology comparison.
   with explicit full lattice, finite-dimensionality and nontrivial-character
   hypotheses. In antiholomorphic degree zero the closed section is
   identically zero; in each positive degree it is the differential of a
-  smooth section of the preceding type. `differential_exact` states
-  exactness on the actual complex-linear section maps.
-  `UnitaryDolbeaultCohomology` is the native quotient of the kernel
-  by the image, and `unitaryDolbeaultCohomology_subsingleton` proves
-  its vanishing in every bidegree.
+  smooth section of the preceding type, as an equality on the actual
+  complex-linear section maps. `UnitaryDolbeaultCohomology` is the
+  native quotient of the kernel by the image for every discrete lattice;
+  `unitaryDolbeaultCohomology_subsingleton` proves its vanishing in
+  every bidegree exactly under the compact full-lattice and nontrivial
+  character hypotheses.
 
 ## Proof structure
 
@@ -77,15 +88,19 @@ positive antiholomorphic degrees. At total degree zero use the
 degree-zero Koszul identity; at positive holomorphic degree and
 antiholomorphic degree zero the antiholomorphic insertion of a pure
 holomorphic form is zero, so the same identity proves that the closed
-form vanishes. Squared differential zero follows from exterior
-multiplication by the same one-form twice.
+form vanishes. The genuine differential squares to zero locally, independently of
+compactness. The translated pure-weight operator also squares to zero
+by exterior multiplication by the same one-form twice.
 
 The real-frequency coordinate map is the common generalization of the
 existing integral Fourier frequency, not a second periodic Fourier
 implementation. Its integral specialization agrees with the
 original mode by the exposed specialization identity. The generic normalized insertion, basis norm, Fourier
-rapid-decay, pure synthesis and Koszul identities are reused from
+rapid-decay, pure synthesis, and Koszul identities are reused from
 `FourierSynthesis`, `DolbeaultSymbols`, and `DolbeaultHomotopy`.
+The constant wedge term is evaluated directly by the existing
+bounded-linear-map Fourier coefficient theorem; there is no second
+synthesis proof for that term.
 The genuinely shifted operator and its vanishing are in
 `ShiftedDolbeault`; the line-bundle gauge and final theorem are in
 `UnitaryDolbeaultVanishing`.

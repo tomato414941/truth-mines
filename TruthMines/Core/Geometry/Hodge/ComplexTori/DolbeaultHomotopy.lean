@@ -35,7 +35,7 @@ variable [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] [Fintype ι] {k : �
 variable (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
 variable (b : Module.Basis ι ℤ L)
 
-public theorem lift_dbar_synthesize (p : ℕ) (hp : p ≤ k)
+theorem lift_dbar_synthesize (p : ℕ) (hp : p ≤ k)
     (a : (ι → ℤ) → Alt k E) (ha : RapidDecay a)
     (hweight : ∀ m, K (a m) = weight k p • a m) (x : E) :
     (dTypeMinus p (synthesize L b a ha)).lift x =
