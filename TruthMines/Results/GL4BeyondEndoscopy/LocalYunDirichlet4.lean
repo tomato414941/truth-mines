@@ -75,6 +75,7 @@ theorem localOrderIdealIndexCount4_zero (v : FinPlace ℚ) :
   exact (Ideal.eq_top_iff_one _).mpr
     (Ideal.Quotient.eq_zero_iff_mem.mp (Subsingleton.elim _ _))
 
+omit [Fact (Irreducible (Polynomial.map (algebraMap ℤ ℚ) P))] [NumberField E₀] in
 theorem localYunDirichletTerm4_zero (v : FinPlace ℚ) (s : ℂ) :
     localYunDirichletTerm4 P v s 0 = 1 := by
   simp [localYunDirichletTerm4,localOrderIdealIndexCount4_zero]
