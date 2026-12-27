@@ -90,9 +90,14 @@ private theorem realLambdaZero_integral (s : ℝ) :
       xiPair.f_modif t) / 2).re = _
   rw [Complex.div_re]
   norm_num [Complex.mul_re, Complex.mul_im]
-  rw [← integral_re (lambda_mellin_convergent s)]
-  congr 1
-  exact setIntegral_congr_fun measurableSet_Ioi (fun t ht => lambdaWeight_eq ht s)
+  have hre := (integral_re (lambda_mellin_convergent s)).symm
+  change (∫ t in Ioi (0 : ℝ), (t : ℂ) ^ ((s : ℂ) / 2 - 1) *
+      xiPair.f_modif t).re =
+      ∫ t in Ioi (0 : ℝ), ((t : ℂ) ^ ((s : ℂ) / 2 - 1) *
+        xiPair.f_modif t).re at hre
+  rw [hre, setIntegral_congr_fun measurableSet_Ioi (fun t ht =>
+    lambdaWeight_eq ht s)]
+  ring
 
 theorem realLambdaZero_convex : ConvexOn ℝ Set.univ realLambdaZero := by
   refine ⟨convex_univ, ?_⟩
@@ -109,7 +114,7 @@ theorem realLambdaZero_convex : ConvexOn ℝ Set.univ realLambdaZero := by
     change t ^ (a*(x/2-1)+b*(y/2-1)) ≤ a*t^(x/2-1)+b*t^(y/2-1) at hh
     rw [lambdaWeight,hexp]
     have hr := mul_le_mul_of_nonneg_right hh (xiPair_f_re_nonneg ht)
-    simpa only [lambdaWeight] using hr.trans_eq (by ring)
+    simpa only [lambdaWeight, Pi.add_apply] using hr.trans_eq (by dsimp; ring)
   rw [integral_add ((hint x).const_mul a) ((hint y).const_mul b), integral_const_mul,
     integral_const_mul] at hp
   linarith
@@ -126,9 +131,9 @@ theorem realLambdaZero_one_pos : 0 < realLambdaZero 1 := by
     apply ne_of_gt
     unfold lambdaWeight
     rw [xiPair_f_top ht.1]
-    exact mul_pos (Real.rpow_pos_of_pos (by linarith) _) (by simpa using xiTheta_sub_pos (by linarith : 0 < t))
+    exact mul_pos (Real.rpow_pos_of_pos (by linarith [ht.1]) _) (by simpa using xiTheta_sub_pos (by linarith [ht.1] : 0 < t))
   have hvol : 0 < (volume.restrict (Ioi (0 : ℝ))) (Ioo (1 : ℝ) 2) := by
-    rw [Measure.restrict_apply measurableSet_Ioo, inter_eq_left.mpr (fun t ht => by linarith [ht.1]), Real.volume_Ioo]
+    rw [Measure.restrict_apply measurableSet_Ioo, inter_eq_left.mpr (fun t ht => show 0 < t from lt_trans zero_lt_one ht.1), Real.volume_Ioo]
     norm_num
   exact hvol.trans_le (measure_mono hsub)
 
@@ -137,8 +142,7 @@ theorem realLambdaZero_one_lt_two : realLambdaZero 1 < 2 := by
   rw [show ((1 : ℝ) : ℂ) = 1 by norm_num, completedRiemannZeta₀_one,
     show (4 : ℂ) * ↑Real.pi = ((4 * Real.pi : ℝ) : ℂ) by push_cast; rfl,
     ← Complex.ofReal_log (by positivity : 0 ≤ 4 * Real.pi)]
-  simp only [Complex.add_re, Complex.ofReal_re, Complex.one_re, Complex.sub_re, Complex.div_re,
-    Complex.re_ofNat, Complex.im_ofNat, zero_mul, add_zero, zero_add]
+  norm_num [Complex.add_re, Complex.sub_re, Complex.div_re, Complex.normSq_apply]
   have hγ := Real.eulerMascheroniConstant_lt_two_thirds
   have hlog : 0 ≤ Real.log (4 * Real.pi) := Real.log_nonneg (by linarith [Real.two_le_pi])
   linarith
