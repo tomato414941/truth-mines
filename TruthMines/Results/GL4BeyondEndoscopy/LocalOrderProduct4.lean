@@ -38,9 +38,13 @@ local notation "Q" => Polynomial.map (algebraMap ℚ F) Pq
 local notation "O" => integers F
 local notation "W" => Place.Above (algebraMap ℚ E₀) (Place.fin v)
 
-attribute [local instance] Place.Above.algebra
+local instance localAboveNormedAlgebra4 (w : W) : NormedAlgebra F w.val.Completion :=
+  Place.Above.algebra w
 
 abbrev monogenicLocalProduct4 := (w : W) → w.val.Completion
+
+local instance localProductAlgebra4 : Algebra F (monogenicLocalProduct4 P v) :=
+  inferInstanceAs (Algebra F ((w : W) → w.val.Completion))
 
 /-- The natural local base change followed by the existing local-global
 tensor decomposition at actual primes above v. -/
@@ -48,6 +52,7 @@ def monogenicLocalToProduct4 : AdjoinRoot Q ≃ₐ[F] monogenicLocalProduct4 P v
   (rootBaseChangeLeft (E := F) Pq).symm.trans
     (Place.tensorEquiv E₀ (Place.fin v))
 
+omit [Fact (Irreducible Pq)] [NumberField E₀] in
 theorem rootBaseChangeLeft_root4 :
     rootBaseChangeLeft (E := F) Pq ((1 : F) ⊗ₜ[ℚ] AdjoinRoot.root Pq) = AdjoinRoot.root Q := by
   exact rootBaseChange_root (E := F) Pq
@@ -62,6 +67,7 @@ theorem monogenicLocalToProduct4_root (w : W) :
 extension to the same local characteristic algebra. -/
 def monogenicLocalIntegralPoly4 : (O)[X] := P.map (algebraMap ℤ O)
 
+omit [Fact (Irreducible Pq)] [NumberField E₀] in
 theorem monogenicLocalIntegralPoly4_map :
     (monogenicLocalIntegralPoly4 P v).map (O).toSubring.subtype = Q := by
   rw [monogenicLocalIntegralPoly4,Polynomial.map_map,Polynomial.map_map]
