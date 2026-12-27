@@ -74,8 +74,8 @@ private theorem minimal_map_of_scalar_intertwining {G E : Type*}
   let T₀ := J.toContinuousLinearEquiv
   let B := A.mapEquiv T₀.symm
   have hB (x : E) : x∈B ↔ J x∈A := by
-    change x∈A.mapEquiv T₀.symm ↔ _
-    simpa using (ClosedSubmodule.mem_mapEquiv_iff T₀.symm A x)
+    change x∈A.mapEquiv T₀.symm ↔ T₀ x∈A
+    simpa only [ContinuousLinearEquiv.symm_symm] using (ClosedSubmodule.mem_mapEquiv_iff T₀.symm A x)
   have hBi : IsClosedInvariant ρ₀ B := by
     intro g x hx
     have hg := hA g (J x) ((hB x).mp hx)
@@ -157,7 +157,19 @@ theorem heckeDetCharacter_scalar (η : CFT.Hecke K) (t : Idele K) :
     map_pow,Idele.unitsEquiv.symm_apply_apply,map_pow]
   norm_cast
 
-set_option maxHeartbeats 500000 in
+private theorem centralAction_of_scalar_intertwining {G C E₁ E₂ : Type*}
+    [Group G] [Group C] [NormedAddCommGroup E₁] [InnerProductSpace ℂ E₁]
+    [NormedAddCommGroup E₂] [InnerProductSpace ℂ E₂]
+    (π₁ : G→*(E₁→L[ℂ]E₁)) (π₂ : G→*(E₂→L[ℂ]E₂)) (J : E₁≃ₗᵢ[ℂ]E₂)
+    (c : G→ℂ) (hJ : ∀ g x,J (c g • π₁ g x)=π₂ g (J x))
+    (j : C→*G) (ω₁ ω₂ : C→*Circle)
+    (hω : HasCentralAction π₁ j ω₁)
+    (hc : ∀ t,c (j t)*(ω₁ t:ℂ)=(ω₂ t:ℂ)) : HasCentralAction π₂ j ω₂ := by
+  intro t x
+  obtain ⟨y,rfl⟩ := J.surjective x
+  rw [←hJ,hω,smul_smul,hc,map_smul]
+
+set_option maxHeartbeats 350000 in
 /-- The actual scalar action on the twisted cusp summand is the old full
 central character times the rank-th power of the twisting Hecke character. -/
 theorem heckeDetTwistConstituent_fullCenter (S : ClosedSubmodule ℂ V)
@@ -167,14 +179,19 @@ theorem heckeDetTwistConstituent_fullCenter (S : ClosedSubmodule ℂ V)
       (cuspidalSummandAction μ χ (heckeDetTwistConstituent μ η S)
         (heckeDetTwistConstituent_invariant μ χ η S hS))
       (scalarAdelicGL (n+1)) (heckeCircle η^(n+1)*ω) := by
-  intro t x
-  obtain ⟨y,rfl⟩ := (heckeDetTwistConstituentEquiv μ η S).surjective x
-  have hi := heckeDetTwistConstituent_intertwines μ χ η S hS (scalarAdelicGL (n+1) t) y
-  change heckeDetTwistConstituentEquiv μ η S
-    ((heckeDetCharacter (n+1) η (scalarAdelicGL (n+1) t):ℂ) •
-      cuspidalSummandAction μ χ S hS (scalarAdelicGL (n+1) t) y)=_ at hi
-  rw [hω,heckeDetCharacter_scalar,smul_smul,map_smul] at hi
-  exact hi.symm
+  let S' := heckeDetTwistConstituent μ η S
+  let π₁ : AdelicGL (n+1) K→*(S→L[ℂ]S) := cuspidalSummandAction μ χ S hS
+  let π₂ : AdelicGL (n+1) K→*(S'→L[ℂ]S') :=
+    cuspidalSummandAction μ χ S' (heckeDetTwistConstituent_invariant μ χ η S hS)
+  let J : S≃ₗᵢ[ℂ]S' := heckeDetTwistConstituentEquiv μ η S
+  let c (g : AdelicGL (n+1) K) : ℂ := (heckeDetCharacter (n+1) η g:ℂ)
+  have hJ (g : AdelicGL (n+1) K) (x : S) : J (c g • π₁ g x)=π₂ g (J x) := by
+    exact heckeDetTwistConstituent_intertwines μ χ η S hS g x
+  have hc (t : Idele K) : c (scalarAdelicGL (n+1) t)*(ω t:ℂ)=
+      ((heckeCircle η^(n+1)*ω) t:ℂ) := by
+    dsimp [c]
+    rw [heckeDetCharacter_scalar]
+    rfl
+  exact centralAction_of_scalar_intertwining π₁ π₂ J c hJ (scalarAdelicGL (n+1)) ω _ hω hc
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
-
