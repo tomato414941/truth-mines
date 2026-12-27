@@ -20,7 +20,7 @@ variable (μ : MeasureTheory.Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
 variable (χ : Multiplicative ℝ→*Circle) (η : CFT.Hecke K)
 local notation "V" => cuspHilbert μ
 local notation "U" => heckeDetTwistCusp μ η
-local notation "T" => U.toContinuousLinearEquiv
+local notation "T" => LinearIsometryEquiv.toContinuousLinearEquiv (heckeDetTwistCusp μ η)
 local notation "ρ" => cuspHilbertAction μ (Nat.succ_pos n) χ
 
 /-- The image is a closed subspace of the same actual cusp Hilbert space. -/
@@ -45,9 +45,9 @@ def heckeDetTwistConstituent (S : ClosedSubmodule ℂ V) : ClosedSubmodule ℂ V
 theorem heckeDetTwistConstituent_invariant (S : ClosedSubmodule ℂ V)
     (hS : IsClosedInvariant ρ S) : IsClosedInvariant ρ (heckeDetTwistConstituent μ η S) := by
   intro g x hx
-  let y := U.symm x
+  let y := (U).symm x
   have hy : y∈S := (ClosedSubmodule.mem_mapEquiv_iff T S x).mp hx
-  have he : x=U y := (U.apply_symm_apply x).symm
+  have he : x=U y := ((U).apply_symm_apply x).symm
   rw [he,cuspHilbertAction_heckeDetTwistCusp]
   apply (heckeDetTwistConstituent μ η S).smul_mem
   exact (ClosedSubmodule.mem_mapEquiv_iff' T S _).mpr (hS g y hy)
@@ -63,10 +63,10 @@ theorem heckeDetTwistConstituent_minimal (S : ClosedSubmodule ℂ V)
     ∀ A : ClosedSubmodule ℂ V,IsClosedInvariant ρ A→
       A≤heckeDetTwistConstituent μ η S→A≠⊥→A=heckeDetTwistConstituent μ η S := by
   intro A hA hAS hA₀
-  let B := A.mapEquiv T.symm
+  let B := A.mapEquiv (T).symm
   have hB (x : V) : x∈B ↔ U x∈A := by
-    change x∈A.mapEquiv T.symm ↔ _
-    simpa using (ClosedSubmodule.mem_mapEquiv_iff T.symm A x)
+    change x∈A.mapEquiv (T).symm ↔ _
+    simpa using (ClosedSubmodule.mem_mapEquiv_iff (T).symm A x)
   have hBi : IsClosedInvariant ρ B := by
     intro g x hx
     have hg := hA g (U x) ((hB x).mp hx)
@@ -80,8 +80,8 @@ theorem heckeDetTwistConstituent_minimal (S : ClosedSubmodule ℂ V)
   have hB₀ : B≠⊥ := by
     intro he
     apply hA₀
-    exact (ClosedSubmodule.mapEquiv T.symm).injective
-      (he.trans (ClosedSubmodule.mapEquiv_bot_eq_bot T.symm).symm)
+    exact (ClosedSubmodule.mapEquiv (T).symm).injective
+      (he.trans (ClosedSubmodule.mapEquiv_bot_eq_bot (T).symm).symm)
   have he := hmin B hBi hBS hB₀
   have hE := congrArg (ClosedSubmodule.mapEquiv T) he
   change (ClosedSubmodule.mapEquiv T) ((ClosedSubmodule.mapEquiv T).symm A)=_ at hE
@@ -92,7 +92,7 @@ theorem heckeDetTwistConstituent_minimal (S : ClosedSubmodule ℂ V)
 choice of representation. -/
 def heckeDetTwistConstituentEquiv (S : ClosedSubmodule ℂ V) :
     S ≃ₗᵢ[ℂ] heckeDetTwistConstituent μ η S :=
-  U.submoduleMap S.toSubmodule
+  (U).submoduleMap S.toSubmodule
 
 theorem heckeDetTwistConstituent_intertwines (S : ClosedSubmodule ℂ V)
     (hS : IsClosedInvariant ρ S) (g : AdelicGL (n+1) K) (x : S) :
@@ -119,15 +119,20 @@ theorem heckeDetTwistConstituent_satake (S : ClosedSubmodule ℂ V)
     (heckeDetTwistConstituent_intertwines μ χ η S hS) v _).mp (ha.detTwist η hη)
 /-- Finite order Hecke values viewed as the corresponding circle character. -/
 def heckeCircle (η : CFT.Hecke K) : Idele K→*Circle where
-  toFun t := ⟨(η t:ℂ),by rw [mem_sphere_zero_iff_norm]; exact CFT.Hecke.norm_coe_apply η t⟩
-  map_one' := by ext; simp
-  map_mul' x y := by ext; simp
+  toFun t := ⟨(η t:ℂ),by
+    change ‖(η t:ℂ)‖=1
+    exact CFT.Hecke.norm_coe_apply η t⟩
+  map_one' := by apply Subtype.ext; change (η 1:ℂ)=1; simp
+  map_mul' x y := by
+    apply Subtype.ext
+    change (η (x*y):ℂ)=(η x:ℂ)*(η y:ℂ)
+    simp
 
 theorem heckeDetCharacter_scalar (η : CFT.Hecke K) (t : Idele K) :
     (heckeDetCharacter (n+1) η (scalarAdelicGL (n+1) t):ℂ)=(η t:ℂ)^(n+1) := by
   change (η (Idele.unitsEquiv.symm (GeneralLinearGroup.det (scalarAdelicGL (n+1) t))):ℂ)=_
   rw [show GeneralLinearGroup.det (scalarAdelicGL (n+1) t)=
-      Idele.unitsEquiv t^(n+1) by exact GeneralLinearGroup.det_scalar _ _,
+      Idele.unitsEquiv t^(n+1) by simp [scalarAdelicGL,Gn.det_scalar],
     map_pow,Idele.unitsEquiv.symm_apply_apply,map_pow]
   norm_cast
 

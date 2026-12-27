@@ -15,6 +15,7 @@ open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.RepresentationTheory
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
+open TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
 open TruthMines.Core.NumberTheory.Automorphic.Whittaker
 open TruthMines.Core.NumberTheory.Automorphic.Whittaker.Spherical
 open scoped Classical
@@ -70,6 +71,7 @@ local notation "B" => boundedConstituent χ μ S
 
 /-- Actual cuspidal central character, principal triviality and cofinite
 recovery from the unordered native Satake roots. -/
+set_option maxHeartbeats 700000 in
 theorem cuspConstituent_centralCharacter_satake
     (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
     (hmin : ∀ A : ClosedSubmodule ℂ (cuspHilbert μ),
@@ -123,7 +125,8 @@ theorem exists_hecke_of_finite_exponent (ω : Idele K→*Circle)
     (hc : Continuous ω) (hp : ∀ a : Kˣ,ω (Idele.diag a)=1)
     (d : ℕ) (hd : 0<d) (hpow : ∀ t,ω t^d=1) :
     ∃ η : CFT.Hecke K,∀ t,(η t:ℂ)=(ω t:ℂ) := by
-  have hC (t : Idele K) : (ω t:ℂ)^d=1 := by exact_mod_cast hpow t
+  have hC (t : Idele K) : (ω t:ℂ)^d=1 := by
+    exact congrArg (fun z : Circle => (z:ℂ)) (hpow t)
   let f : Idele K→*qbar := {
     toFun := fun t=>⟨(ω t:ℂ),mem_algebraicClosure_iff'.2
       (IsIntegral.of_pow hd ((hC t).symm ▸ isIntegral_one))⟩
@@ -135,7 +138,7 @@ theorem exists_hecke_of_finite_exponent (ω : Idele K→*Circle)
     rw [Polynomial.mem_rootSet_of_ne hP]
     simp [P,hC]
   let E := P.rootSet ℂ \ ({1}:Set ℂ)
-  have hE : E.Finite := (P.rootSet_finite ℂ).subset Set.diff_subset
+  have hE : E.Finite := (P.rootSet_finite ℂ).subset Set.sdiff_subset
   have he : (f.ker:Set (Idele K)) = (fun t=>(ω t:ℂ)) ⁻¹' Eᶜ := by
     ext t
     change f t=1 ↔ ¬((ω t:ℂ)∈P.rootSet ℂ ∧ (ω t:ℂ)∉({1}:Set ℂ))
@@ -168,7 +171,9 @@ theorem eventually_unramified_degree_sum [letI := incAlg e; IsGalois F L] :
     rw [←hg]
     exact FinPlace.relF_smul g w
   have h := FinPlace.card_above_mul_relDeg (K:=F) (L:=L) hw
-  rw [Place.relDeg_fin,hv ⟨w,hw⟩,one_mul] at h
+  change Fintype.card (FinPlace.Above (inc e) v) *
+    (Place.fin w).relDeg (inc e) = Module.finrank F L at h
+  rw [FinPlace.relDeg_fin,hv ⟨w,hw⟩,one_mul] at h
   calc
     _ = ∑ z ∈ A,w.relF (inc e) := Finset.sum_congr rfl hf
     _ = _ := by rw [Finset.sum_const,Nat.nsmul_eq_mul,hcard]; exact h
@@ -218,9 +223,13 @@ theorem exists_hecke_centralRatio_of_matchingBaseChange
     have he := congrArg (fun z : ℂˣ=>(z:ℂ)) (central_power_eq_of_baseChange e v hev.1 (a v) (b v) hev.2)
     apply Circle.ext
     change (ω₁ (Idele.single (.fin v) u):ℂ)^d=(ω₂ (Idele.single (.fin v) u):ℂ)^d
-    rw [ha,hb,←zpow_natCast ((a v).eigenvalues.prod:ℂ) d,←zpow_natCast ((b v).eigenvalues.prod:ℂ) d,
-      ←zpow_mul,←zpow_mul,mul_comm (v.ord u),mul_comm (v.ord u),zpow_mul,zpow_mul,zpow_natCast,zpow_natCast]
-    exact congrArg (fun z : ℂ=>z^v.ord u) he
+    rw [ha,hb]
+    have hcomm (x : ℂ) : (x^v.ord u)^d=(x^d)^v.ord u := by
+      simp only [←zpow_natCast,←zpow_mul]
+      rw [mul_comm]
+    rw [hcomm,hcomm]
+    exact congrArg (fun z : ℂ=>z^v.ord u) (by
+      simpa only [Units.val_pow_eq_pow_val] using he)
   let ξ := ω₁*ω₂⁻¹
   obtain ⟨η,hη⟩ := exists_hecke_of_finite_exponent ξ (hc₁.mul hc₂.inv)
     (fun t=>by simp [ξ,hp₁,hp₂]) d hd (fun t=>by
@@ -230,6 +239,7 @@ theorem exists_hecke_centralRatio_of_matchingBaseChange
   rw [hη]
   change (ω₁ t:ℂ)*((ω₂ t)⁻¹:Circle)=(ω₁ t:ℂ)*star (ω₂ t:ℂ)
   rw [Circle.coe_inv_eq_conj]
+  rfl
 end BaseChangeCenter
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
