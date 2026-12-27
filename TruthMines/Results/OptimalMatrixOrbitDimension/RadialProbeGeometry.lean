@@ -75,7 +75,9 @@ theorem RowBounds.bisector_radial_bound {t r s : ℝ} (h : RowBounds F ((t^6)^3)
   have hn := h.bisector_increment ht ht' ht6 hs0 (by rw [abs_neg,abs_of_pos ht] : |-t|=t) x y hx hy ho
   have hh : ‖b‖≤t^2 := (h.radial_delta hrs hv).trans hstep.le
   apply radial_inner_of_opposite_probes ht ht' hr hrs hs (a t) (a (-t)) b D hh hp
-    (by simpa only [smul_neg,neg_smul] using hn)
+    (by
+      change ‖(-t) • D - a (-t)‖ ≤ 65*s*t^2 at hn
+      simpa only [smul_neg,neg_smul] using hn)
     (lower t (abs_of_pos ht)) (lower (-t) (by simp [ht.le]))
     (upper t (abs_of_pos ht)) (upper (-t) (by simp [ht.le]))
 

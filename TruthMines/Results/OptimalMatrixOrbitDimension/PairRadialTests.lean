@@ -80,6 +80,7 @@ theorem RowBounds.pair_radial {t r s : ℝ} (h : RowBounds F ((t^6)^3))
   change |⟪Δ x+Δ y,D⟫_ℝ| ≤ _
   have he : Δ x+Δ y=q+Δ v+Δ w := by dsimp only [q]; abel
   rw [he,inner_add_left,inner_add_left]
-  exact ((abs_add_le _ _).trans (add_le_add (abs_add_le _ _) (le_refl _))).trans (by linarith)
+  exact ((abs_add_le _ _).trans (add_le_add (abs_add_le _ _) (le_refl _))).trans
+    (by linarith only [hqD,hpos,hneg,pow_nonneg ht.le 3])
 
 end TruthMines.Results.OptimalMatrixOrbitDimension

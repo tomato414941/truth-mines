@@ -32,16 +32,15 @@ theorem zero_sum_distances (v : ι → H) (x : ι → ℝ) (hx : ∑ i, x i = 0)
   apply Finset.sum_congr rfl; intro j _
   rw [real_inner_comm (v j) (v i)]
 
-theorem short_affine_relation (u : ι → E) (v : ι → H) (x : ι → ℝ)
-    (hx : ∑ i, x i = 0) (hu : ∑ i, x i • u i = 0)
-    {δ : ℝ} (hδ : 0 ≤ δ)
+theorem affine_energy_upper (u : ι → E) (v : ι → H) (x : ι → ℝ)
+    (hx : ∑ i, x i = 0) {δ : ℝ}
     (hclose : ∀ i j, |dist (v i) (v j)^2 - dist (u i) (u j)^2| ≤ δ) :
-    2 * ‖∑ i, x i • v i‖^2 ≤ δ * (∑ i, |x i|)^2 := by
+    2 * ‖∑ i, x i • v i‖^2 - 2 * ‖∑ i, x i • u i‖^2 ≤ δ * (∑ i, |x i|)^2 := by
   classical
   have heq : ∑ i, ∑ j, x i*x j*(dist (u i) (u j)^2-dist (v i) (v j)^2) =
-      2*‖∑ i, x i • v i‖^2 := by
+      2*‖∑ i, x i • v i‖^2 - 2*‖∑ i, x i • u i‖^2 := by
     simp_rw [mul_sub, Finset.sum_sub_distrib]
-    rw [zero_sum_distances _ _ hx, zero_sum_distances _ _ hx, hu]; simp
+    rw [zero_sum_distances _ _ hx, zero_sum_distances _ _ hx]; ring
   rw [← heq]
   calc
     _ ≤ ∑ i, ∑ j, |x i| * |x j| * δ := Finset.sum_le_sum fun i _ =>
@@ -51,5 +50,12 @@ theorem short_affine_relation (u : ι → E) (v : ι → H) (x : ι → ℝ)
           rw [abs_mul, abs_mul, abs_sub_comm]
           exact mul_le_mul_of_nonneg_left (hclose i j) (by positivity)
     _ = _ := by simp only [← Finset.sum_mul,← Finset.mul_sum]; ring
+
+theorem short_affine_relation (u : ι → E) (v : ι → H) (x : ι → ℝ)
+    (hx : ∑ i, x i = 0) (hu : ∑ i, x i • u i = 0)
+    {δ : ℝ} (_hδ : 0 ≤ δ)
+    (hclose : ∀ i j, |dist (v i) (v j)^2 - dist (u i) (u j)^2| ≤ δ) :
+    2 * ‖∑ i, x i • v i‖^2 ≤ δ * (∑ i, |x i|)^2 := by
+  simpa [hu] using affine_energy_upper u v x hx hclose
 
 end TruthMines.Results.OptimalMatrixOrbitDimension
