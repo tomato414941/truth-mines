@@ -47,7 +47,7 @@ def metricLowerOneForm (g : PseudoRiemannianMetric I₀ M) (K : Fld) (hK : ContM
     have hh := AtlasConnection.coordinateVelocity_smooth c hc' (c.map_target hx) K (hK (c.symm x))
     exact (contMDiffAt_iff_contDiffAt.mp (hh.comp x
       (contMDiffAt_symm_of_mem_maximalAtlas hc' hx))).contDiffWithinAt
-  let L := (ContinuousAlternatingMap.ofSubsingletonLIE ℝ E ℝ (0 : Fin 1)).toContinuousLinearEquiv
+  let L := (ContinuousAlternatingMap.ofSubsingletonLIE (𝕜 := ℝ) (E := E) (F := ℝ) (0 : Fin 1)).toContinuousLinearEquiv
   have h := L.contDiff.comp_contDiffOn (hB.clm_apply hV)
   refine h.congr ?_
   intro x hx
@@ -203,7 +203,8 @@ theorem komarBilin_divergence (g : PseudoRiemannianMetric I₀ M) (D : Conn)
   have e : (bilinearCovariantDerivative D (komarBilin g D K) p
       (komarBilin_differentiable g D hs K hK p)).flip v = L.flip := by
     ext a b
-    simpa only [ContinuousLinearMap.flip_apply] using komarBilin_covariant g D hs hc ht K hK hk p b a v
+    simpa only [ContinuousLinearMap.flip_apply,L,LinearMap.toContinuousBilinearMap_apply,LinearMap.mk₂_apply]
+      using komarBilin_covariant g D hs hc ht K hK hk p b a v
   change g.metricTrace p ((bilinearCovariantDerivative D (komarBilin g D K) p
     (komarBilin_differentiable g D hs K hK p)).flip v) = _
   rw [e]
