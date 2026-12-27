@@ -50,14 +50,15 @@ theorem Candidate.positive (h : Candidate J) : Wave.positive (J ∘ fixed) := by
 
 theorem Candidate.bounded (h : Candidate J) : Wave.boundedAbove (J ∘ fixed) := by
   intro g p e
-  obtain ⟨C,hC⟩ := h.upper g p e 1 1 0
   let q : Data k := fun i => express e (curvature g i.val p)
+  obtain ⟨C,hC⟩ := h.upper g p e 1 1 0 (J (fixed q))
   refine ⟨C - timeTerm J q,?_⟩
   rintro E ⟨s,hs⟩ he hn
   have hq : record k g E p = q := by unfold record; rw [he]
   obtain ⟨U,hg,hp,ht⟩ := hs.slice
+  have hv : flux J g s E p = J (fixed q) := by rw [frozen_value hs,hq]; rfl
   have hr : production J g s E p ≤ C :=
-    hC U hg hp s E ht he hs.value hs.speed (.inl hn)
+    hC U hg hp s E ht he hs.value hs.speed hv (.inl hn)
   rw [frozen_rate hs h.diff,hq] at hr
   linarith
 

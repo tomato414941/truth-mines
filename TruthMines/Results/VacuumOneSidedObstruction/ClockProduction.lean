@@ -56,12 +56,14 @@ theorem Shift.div_change (h : Shift g p s E v c (r+3) f A)
 theorem force_zero (hs : Slice g p s E) (hj : ContDiff ℝ 1 J)
     (hb : bounded J) (v : Vec) : highest J (readout k (r+1) g s E p) v = 0 := by
   obtain ⟨C,hC⟩ := hb g p (E p) (s p) (along E 0 s p) (fun a b => spin g E p a 0 b)
+    (J (readout k (r+1) g s E p))
   have hbound (c : ℝ) : production J g s E p +
       c * highest J (readout k (r+1) g s E p) v ≤ C := by
     obtain ⟨f,A,h⟩ := hs.prescribe v c (n := r+3) (by omega)
     rw [← h.div_change hj]
     obtain ⟨U,hg,hp,ha⟩ := h.current
     exact hC U hg hp (s+f) A ha h.same (h.time (by omega)) (h.speed (by omega))
+      (congrArg J (h.read_eq k (r+1) (by omega)))
       (.inr ⟨Nat.succ_pos _,fun a b => h.spin a 0 b⟩)
   by_contra he
   have h := hbound ((C+1-production J g s E p) / highest J (readout k (r+1) g s E p) v)

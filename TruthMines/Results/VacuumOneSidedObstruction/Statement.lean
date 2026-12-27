@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.VacuumOneSidedObstruction.Statement.Clock
 
-/-! # No pointwise one-sided hierarchy of local energy currents in vacuum -/
+/-! # A barrier to bounding causal production by the positive critical root and energy -/
 
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -15,8 +15,9 @@ namespace TruthMines.Results.VacuumOneSidedObstruction
 namespace Claim
 
 /-- No C¹ future causal current of the full vacuum curvature jet of
-positive order k and an arbitrary finite slicing jet can both detect
-the top curvature derivative and obey a one-sided production bound.
+positive order k and a finite symmetric slicing jet can both detect
+the top curvature derivative and obey a one-sided production bound
+even with arbitrary dependence on the current value.
 At clock order one (r = 0), only the nonpositive root is tested. -/
 def oneSidedObstruction : Prop :=
   ∀ k r : ℕ, 0 < k → ∀ J : Clock.Reading k r → Vec, ContDiff ℝ 1 J →

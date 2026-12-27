@@ -74,14 +74,15 @@ theorem Candidate.previous (h : Candidate J) : Candidate (J ∘ pad k r) := by
     unfold flux at heq
     rw [← heq]
     exact h.energy _ _ hg _ _ he _ hp
-  · intro g p e a l D
-    obtain ⟨C,hC⟩ := h.upper g p e a l D
+  · intro g p e a l D j
+    obtain ⟨C,hC⟩ := h.upper g p e a l D j
     refine ⟨C,?_⟩
-    intro U hg hp s E he heq ha hl hD
+    intro U hg hp s E he heq ha hl hv hD
     have hs : Slice g p s E := ⟨U,hg,hp,he⟩
     change production (J ∘ pad k r) g s E p ≤ C
     rw [← remove_divergence h.diff h.energy h.upper hs]
-    exact hC U hg hp s E he heq ha hl (hD.imp id fun hh => ⟨Nat.succ_pos _,hh.2⟩)
+    exact hC U hg hp s E he heq ha hl ((remove_last h.diff h.energy h.upper hs).trans hv)
+      (hD.imp id fun hh => ⟨Nat.succ_pos _,hh.2⟩)
 
 theorem reduce (k r : ℕ) (J : Reading k r → Vec) (h : Candidate J) :
     ∃ H : Reading k 0 → Vec, Candidate H := by

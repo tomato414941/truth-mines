@@ -54,16 +54,19 @@ def detects {k r : ℕ} (J : Reading k r → Vec) : Prop :=
       ∀ p ∈ U, causal (J (readout k r g t E p)) ∧
         (record k g E p (Fin.last k) ≠ 0 → 0 < J (readout k r g t E p) 0)
 
-/-- Fix the spacetime, point, normal tetrad, time and lapse. Require
+/-- Fix the spacetime, point, normal tetrad, time, lapse and the value
+of the current. The bound can depend arbitrarily on that value, so
+in particular it can include an energy factor. Require
 an upper bound over all slicings with nonpositive critical root.
 If higher clock derivatives are admitted, require also a finite bound
 with the whole normal derivative fixed, of either sign. No uniformity
 as that fixed matrix varies is required away from the nonpositive cone. -/
 def bounded {k r : ℕ} (J : Reading k r → Vec) : Prop :=
-  ∀ (g : MetricField) (p : Vec) (e : Frame) (h l : ℝ) (D : Frame), ∃ C : ℝ,
+  ∀ (g : MetricField) (p : Vec) (e : Frame) (h l : ℝ) (D : Frame) (j : Vec), ∃ C : ℝ,
     ∀ (U : Set Vec), vacuum g U → p ∈ U →
       ∀ (t : Vec → ℝ) (E : BasisField), slicing g U t E → E p = e →
         t p = h → along E 0 t p = l →
+        J (readout k r g t E p) = j →
         (nonpositive g E p ∨ (0 < r ∧ ∀ a b, spin g E p a 0 b = D a b)) →
           divergence g E (fun q => J (readout k r g t E q)) p ≤ C
 
