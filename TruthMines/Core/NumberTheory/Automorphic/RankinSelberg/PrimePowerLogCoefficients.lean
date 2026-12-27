@@ -96,7 +96,8 @@ private theorem summable_real_grouping (hc : ∀ x,0≤c x) (s : ℝ) :
     Summable (fun x=>c (e x)/(primePowerNorm F (e x):ℝ)^s)
   rw [show (fun x=>c (e x)/(primePowerNorm F (e x):ℝ)^s)=
     (fun x=>b x.1 x.2) from funext heq,hg]
-  simp only [hfin,true_and,hsum]
+  simp only [hfin,hsum]
+  exact ⟨fun h=>⟨fun _=>trivial,h⟩,And.right⟩
 
 /-- Absolute convergence at each real parameter is exactly that of the
 nonnegative prime-power series itself. -/
