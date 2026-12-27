@@ -48,7 +48,7 @@ theorem phase_axis_orthogonal (b : OrthonormalBasis J ℝ 𝕜) (p : Upper (n+1)
   constructor
   · simp [phaseAxis,norm_smul,axis_norm,b.orthonormal.norm_eq_one]
   · simp [phaseAxis,axis,inner_smul_right,EuclideanSpace.inner_single_left,
-      PiLp.single_apply,p.property.ne,Ne.symm p.property.ne]
+      p.property.ne]
 
 theorem trace_directions_unit (b : OrthonormalBasis J ℝ 𝕜) (a : TraceAtom n J) :
     ‖posDirection b a‖=1 ∧ ‖negDirection b a‖=1 := by

@@ -23,7 +23,7 @@ noncomputable def rowProjector (x : RowSpace 𝕜 n) : SquareSpace 𝕜 n :=
 theorem rowProjector_inner (x y : RowSpace 𝕜 n) :
     ⟪rowProjector x,rowProjector y⟫_𝕜 = (‖⟪x,y⟫_𝕜‖ : 𝕜)^2 := by
   rw [← RCLike.conj_mul]
-  simp only [PiLp.inner_apply,RCLike.inner_apply',rowProjector,PiLp.toLp_apply,
+  simp only [PiLp.inner_apply,RCLike.inner_apply',rowProjector,
     map_sum,map_mul,RCLike.conj_conj, Finset.sum_mul,Finset.mul_sum,
     Fintype.sum_prod_type]
   rw [Finset.sum_comm]

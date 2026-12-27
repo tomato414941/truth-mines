@@ -29,7 +29,8 @@ theorem modelAtom_diag (b : OrthonormalBasis J ℝ 𝕜) (a : TraceAtom n J) (k 
     simp only [modelAtom,posDirection,negDirection,Sum.elim_inr,bisector_projectors_diff]
     simp only [rowCross,PiLp.toLp_apply,phaseAxis,axis,PiLp.smul_apply,smul_eq_mul,
       PiLp.single_apply,Sum.inr_ne_inl,ite_false]
-    split_ifs <;> simp_all <;> grind [p.property.ne]
+    split_ifs <;> simp_all
+    grind [p.property.ne]
 
 theorem modelAtom_upper (b : OrthonormalBasis J ℝ 𝕜) (a : TraceAtom n J) (q : Upper (n+1)) :
     modelAtom b a q.val = Sum.elim (fun _ => (0:𝕜))
@@ -38,13 +39,13 @@ theorem modelAtom_upper (b : OrthonormalBasis J ℝ 𝕜) (a : TraceAtom n J) (q
   cases a with
   | inl i =>
     simp only [modelAtom,posDirection,negDirection,Sum.elim_inl,rowProjector,
-      PiLp.sub_apply,PiLp.toLp_apply,axis,PiLp.single_apply]
+      PiLp.sub_apply,axis,PiLp.single_apply]
     split_ifs <;> simp_all <;> grind [q.property.ne]
   | inr w =>
     obtain ⟨p,j⟩ := w
     simp only [modelAtom,posDirection,negDirection,Sum.elim_inr,bisector_projectors_diff]
     simp only [rowCross,PiLp.toLp_apply,phaseAxis,axis,PiLp.smul_apply,smul_eq_mul,
-      PiLp.single_apply,Sum.elim_inr]
+      PiLp.single_apply]
     have hap := p.property
     have haq := q.property
     by_cases he : p=q
@@ -57,7 +58,7 @@ theorem modelAtom_upper (b : OrthonormalBasis J ℝ 𝕜) (a : TraceAtom n J) (q
         rintro ⟨hh,kk⟩
         rw [hh,kk] at hap
         exact hap.not_gt haq
-      simp only [he,if_false]
+      simp only [he,ite_false]
       split_ifs <;>
         simp only [map_zero,map_one,mul_zero,zero_mul,mul_one,one_mul,zero_add,add_zero] <;>
         grind
@@ -98,8 +99,8 @@ theorem model_frame (b : OrthonormalBasis J ℝ 𝕜) (x : TraceAtom n J → ℝ
   have hb (p : Upper (n+1)) : ‖V p.val‖^2 = ∑ j, (x (.inr (p,j)))^2 := by
     rw [show V p.val=∑ j, x (.inr (p,j)) • b j from model_synthesis_upper b x p]
     rw [← b.repr.norm_map, map_sum]
-    simp [OrthonormalBasis.repr_self,PiLp.norm_sq_eq_of_L2,PiLp.single_apply,WithLp.ofLp_sum,
-      Finset.sum_apply,PiLp.smul_apply,Real.norm_eq_abs,Pi.single_apply,mul_ite]
+    simp [OrthonormalBasis.repr_self,PiLp.norm_sq_eq_of_L2,WithLp.ofLp_sum,
+      Finset.sum_apply,Real.norm_eq_abs,Pi.single_apply,mul_ite]
   have hd (i : Fin n) : ‖V (i.castSucc,i.castSucc)‖^2=(x (.inl i))^2 := by
     rw [show V (i.castSucc,i.castSucc)=(x (.inl i):𝕜) from model_synthesis_diag b x i,
       RCLike.norm_ofReal,sq_abs]

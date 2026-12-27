@@ -28,7 +28,7 @@ theorem bisectors_orthonormal (x y : RowSpace 𝕜 n) (hx : ‖x‖=1) (hy : ‖
   · rw [hb]; exact circleRow_norm _ _ hx (by simpa using hy) (by simpa using ho) _
   · simp only [bisector,inner_add_left,inner_add_right,inner_smul_left,inner_smul_right,
       inner_neg_right,ho,inner_eq_zero_symm.mp ho,inner_self_eq_norm_sq_to_K,hx,hy,
-      RCLike.ofReal_one,one_pow,mul_zero,neg_zero,mul_one]; ring
+      RCLike.ofReal_one,one_pow,mul_zero,mul_one]; ring
 
 private theorem sin_cos_approx {d : ℝ} (hd : |d|≤1/16) :
     |sin d*cos d-d| ≤ |d|^2 := by

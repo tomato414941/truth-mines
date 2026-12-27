@@ -18,9 +18,11 @@ variable {𝕜 : Type*} [RCLike 𝕜] {ι ν : Type*} [Fintype ι] [Fintype ν]
 
 noncomputable def gramRoot (A : Matrix ι ν 𝕜) : Matrix ν ν 𝕜 := CFC.sqrt (Aᴴ*A)
 
+omit [DecidableEq ι] in
 theorem gramRoot_psd (A : Matrix ι ν 𝕜) : (gramRoot A).PosSemidef :=
   (CFC.sqrt_nonneg _).posSemidef
 
+omit [DecidableEq ι] in
 theorem gramRoot_square (A : Matrix ι ν 𝕜) : gramRoot A * gramRoot A=Aᴴ*A :=
   CFC.sqrt_mul_sqrt_self _ (posSemidef_conjTranspose_mul_self A).nonneg
 
@@ -42,6 +44,7 @@ theorem psd_block_sum {A : Matrix ι ι 𝕜} {B : Matrix ν ν 𝕜}
 
 def dilation (A : Matrix ι ν 𝕜) : Matrix (ι ⊕ ν) (ι ⊕ ν) 𝕜 := fromBlocks 0 A Aᴴ 0
 
+omit [Fintype ι] [Fintype ν] [DecidableEq ι] [DecidableEq ν] in
 theorem dilation_hermitian (A : Matrix ι ν 𝕜) : (dilation A).IsHermitian :=
   Matrix.IsHermitian.fromBlocks Matrix.isHermitian_zero rfl Matrix.isHermitian_zero
 

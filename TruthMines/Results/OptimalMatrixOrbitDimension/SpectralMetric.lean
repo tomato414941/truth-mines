@@ -15,10 +15,11 @@ namespace TruthMines.Results.OptimalMatrixOrbitDimension
 variable {𝕜 : Type*} [RCLike 𝕜] {ι ν : Type*} [Fintype ι] [Fintype ν]
     [DecidableEq ι] [DecidableEq ν]
 
+omit [DecidableEq ι] [DecidableEq ν] in
 theorem frobenius_entry_sq (A : Matrix ι ν 𝕜) :
     ‖A‖^2=∑ i, ∑ j, ‖A i j‖^2 := by
   change ‖toLp 2 (fun i => toLp 2 (A i))‖^2=_
-  simp only [PiLp.norm_sq_eq_of_L2,PiLp.toLp_apply]
+  simp only [PiLp.norm_sq_eq_of_L2]
 
 theorem frobenius_gram_trace (A : Matrix ι ν 𝕜) : ‖A‖^2=RCLike.re (Aᴴ*A).trace := by
   classical

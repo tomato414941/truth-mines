@@ -23,7 +23,7 @@ theorem rowProjector_real_span (x y : RowSpace 𝕜 n) (a b : ℝ) :
   ext ij
   simp only [rowProjector,rowCross,PiLp.toLp_apply,PiLp.add_apply,
     PiLp.smul_apply,smul_eq_mul,RCLike.real_smul_eq_coe_mul,map_add,map_mul,
-    RCLike.conj_ofReal,RCLike.ofReal_mul,RCLike.ofReal_pow]; ring
+    RCLike.conj_ofReal,RCLike.ofReal_pow]; ring
 
 noncomputable def bisector (x y : RowSpace 𝕜 n) : RowSpace 𝕜 n :=
   ((((sqrt 2)⁻¹:ℝ):𝕜) • x) + ((((sqrt 2)⁻¹:ℝ):𝕜) • y)
@@ -51,7 +51,7 @@ theorem bisector_projectors_sum (x y : RowSpace 𝕜 n) :
   ext ij
   let b : 𝕜 := (((sqrt 2)⁻¹:ℝ):𝕜)
   have hb : 2*b^2 = 1 := twice_half_sq
-  simp only [rowProjector,bisector,PiLp.toLp_apply,PiLp.smul_apply,PiLp.add_apply,
+  simp only [rowProjector,bisector,PiLp.smul_apply,PiLp.add_apply,
     PiLp.neg_apply,smul_eq_mul,map_add,map_mul,map_neg,RCLike.conj_ofReal]
   change (b*conj (x ij.1)+b*conj (y ij.1))*(b*x ij.2+b*y ij.2)+
     (b*conj (x ij.1)+b*(-conj (y ij.1)))*(b*x ij.2+b*(-y ij.2)) = _

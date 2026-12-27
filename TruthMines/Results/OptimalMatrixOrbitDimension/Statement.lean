@@ -38,7 +38,7 @@ def AdmitsDistortion (𝕜 : Type*) [RCLike 𝕜] (r n m : ℕ) (K : ℝ) : Prop
     ∀ X Y, dist (F X) (F Y) ≤ orbitDistance X Y ∧
       orbitDistance X Y ≤ K * dist (F X) (F Y)
 
-/-- A positive uniform polynomial gap, not only strict nonattainment compactness. -/
+/-- The gap is uniform in rows, target below threshold, and embedding, but decays polynomially in the column count. -/
 def dimensionGap (n : ℕ) : ℝ := (((2 : ℝ)^24 * n^3)⁻¹)^18
 
 /-- The exact least target dimension for every positive number of rows,

@@ -50,7 +50,7 @@ theorem diameterPath_angle_bound {g : ℝ → H} {e : ℝ} (he : 0 ≤ e)
     have hh := angle_le_of_chords hq Hq hn hc (s/q) (d/q) (div_nonneg hd hq.le)
     dsimp [Hq] at hh
     rw [mul_add, show q*(s/q)=s by field_simp, show q*(d/q)=d by field_simp] at hh
-    convert hh using 1 <;> dsimp [q] <;> field_simp <;> ring
+    convert hh using 1; dsimp [q]; field_simp
   have hrem := divided (t+d) (π/2-d) (by linarith)
   rw [show t+d+(π/2-d)=t+π/2 by ring] at hrem
   have ht := angle_le_angle_add_angle (diameterPath g t)

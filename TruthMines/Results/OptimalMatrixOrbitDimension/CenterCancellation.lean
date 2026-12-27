@@ -38,7 +38,7 @@ theorem center_motion_inner (v z : ι → H) (c : H) (i : ι) {A B : ℝ}
   have hs : ∑ j, (p j-q j) = (Fintype.card ι : ℝ)*(2*⟪c,z i⟫_ℝ) := by
     simp only [id,Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.mul_sum,
       ← inner_sum,← sum_inner,hv,hz,inner_zero_right,inner_zero_left,mul_zero,
-      sub_zero,add_zero,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
+      sub_zero,add_zero,Finset.sum_const,Finset.card_univ]
     rw [← Nat.cast_smul_eq_nsmul ℝ,real_inner_smul_right]; ring
   have hs' : |∑ j, (p j-q j)| ≤ (Fintype.card ι : ℝ)*(A+B) := by
     refine (Finset.abs_sum_le_sum_abs _ _).trans ?_

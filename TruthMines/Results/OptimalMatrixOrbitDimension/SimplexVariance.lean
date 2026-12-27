@@ -20,7 +20,7 @@ theorem sum_sq_from_center (y : ι → H) (p : H) :
       2*⟪p-meanPoint y,y j-meanPoint y⟫_ℝ + ‖y j-meanPoint y‖^2 := by
     rw [← norm_sub_sq_real]; congr 1; abel
   simp only [h,Finset.sum_add_distrib,Finset.sum_sub_distrib,← Finset.mul_sum,
-    ← inner_sum,sum_centered,inner_zero_right,mul_zero,sub_zero,Finset.sum_const,
+    ← inner_sum,Finset.sum_const,
     Finset.card_univ,nsmul_eq_mul]
   have hz := sum_centered y
   rw [Finset.sum_sub_distrib, Finset.sum_const,Finset.card_univ] at hz
@@ -28,6 +28,7 @@ theorem sum_sq_from_center (y : ι → H) (p : H) :
 
 /-- The row sums of a nearly equilateral squared-distance matrix and the
 resulting centered-length differences, with no dependence on the basis. -/
+omit [Nonempty ι] [InnerProductSpace ℝ H] in
 theorem simplex_row_error [DecidableEq ι] (y : ι → H) {S E : ℝ}
     (he : ∀ i j, |‖y i-y j‖^2 - (if i=j then 0 else S)| ≤ E) (i : ι) :
     |(∑ j, ‖y i-y j‖^2) - ((Fintype.card ι:ℝ)-1)*S| ≤ (Fintype.card ι:ℝ)*E := by

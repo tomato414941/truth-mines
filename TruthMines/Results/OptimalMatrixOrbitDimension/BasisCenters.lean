@@ -23,7 +23,7 @@ theorem basis_sum_projector (b : RowBasis 𝕜 n) (p : Fin n × Fin n) :
   have h := b.sum_inner_mul_inner (EuclideanSpace.single k 1) (EuclideanSpace.single j 1)
   simp only [EuclideanSpace.inner_single_left,EuclideanSpace.inner_single_right,map_one,one_mul,
     PiLp.single_apply] at h
-  simp only [WithLp.ofLp_sum,Finset.sum_apply,rowProjector,WithLp.ofLp_toLp]
+  simp only [WithLp.ofLp_sum,Finset.sum_apply,rowProjector]
   by_cases he : j=k <;> simpa [he,eq_comm,mul_comm] using h
 
 theorem basis_through_unit [NeZero n] (u : RowSpace 𝕜 n) (hu : ‖u‖=1) :
@@ -74,6 +74,6 @@ theorem RowBounds.basis_squares {t s : ℝ} (h : RowBounds F ((t^6)^3))
   rw [dist_eq_norm,dist_eq_norm,← smul_sub,norm_smul, Real.norm_of_nonneg (by positivity),
     mul_pow,unitProjector_sub_sq _ _ (b.orthonormal.norm_eq_one i) (b.orthonormal.norm_eq_one j),
     h0,norm_zero,div_pow,Real.sq_sqrt (by norm_num)] at h'
-  dsimp only [atRadius]; rw [if_neg hij]; convert h' using 1 <;> norm_num
+  dsimp only [atRadius]; simp only [hij,ite_false]; convert h' using 1; norm_num
 
 end TruthMines.Results.OptimalMatrixOrbitDimension

@@ -11,6 +11,7 @@ namespace TruthMines.Results.OptimalMatrixOrbitDimension
 
 variable {𝕜 : Type*} [RCLike 𝕜] {n m : ℕ} [NeZero n] {F : RowSpace 𝕜 n → Coordinates m}
 
+omit [NeZero n] in
 private theorem radial_vertex_sq {e : ℝ} (h : RowBounds F e) (he : 0≤e) (he' : e≤1)
     (x : RowSpace 𝕜 n) (hx : ‖x‖=1) : (1:ℝ)/2-3*e≤‖F x-F 0‖^2 := by
   have hu : ‖F x-F 0‖≤1 := by simpa [hx] using h.upper x 0

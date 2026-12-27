@@ -33,7 +33,7 @@ private theorem arcsin_ratio_limit :
   simpa [slope_fun_def_field] using hd.tendsto_slope
 
 theorem angle_le_local {R δ : ℝ} (hR : 0 < R) {x y : H} (hx : R ≤ ‖x‖)
-    (hy : R ≤ ‖y‖) (hδ : 0 ≤ δ) (hxy : ‖x - y‖ ≤ 2 * R * δ) :
+    (hy : R ≤ ‖y‖) (_hδ : 0 ≤ δ) (hxy : ‖x - y‖ ≤ 2 * R * δ) :
     angle x y ≤ 2 * Real.arcsin δ := by
   have hsin : 0 ≤ sin (angle x y / 2) := Real.sin_nonneg_of_nonneg_of_le_pi
     (by linarith [angle_nonneg x y]) (by linarith [angle_le_pi x y,Real.pi_pos])
@@ -79,6 +79,6 @@ theorem angle_le_of_chords {R : ℝ} (hR : 0 < R) (h : ℝ → H)
   have hdn : 0 ≤ d / (n : ℝ) := by positivity
   have hh := step (d/n) hdn n
   rw [show (n : ℝ)*(d/n) = d by field_simp] at hh
-  convert hh using 1 <;> (try simp only [Function.comp_apply]) <;> field_simp [hn0, hd.ne'] <;> ring
+  convert hh using 1; field_simp [hn0, hd.ne']
 
 end TruthMines.Results.OptimalMatrixOrbitDimension

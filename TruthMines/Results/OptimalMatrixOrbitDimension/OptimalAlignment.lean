@@ -29,8 +29,8 @@ theorem unitary_diagonal_re_le_one (U : Matrix.unitaryGroup ι 𝕜) (i : ι) :
 theorem trace_fit_psd {P : Matrix ι ι 𝕜} (hP : P.PosSemidef) (T : Matrix.unitaryGroup ι 𝕜) :
     RCLike.re ((T:Matrix ι ι 𝕜)*P).trace ≤ RCLike.re P.trace := by
   let V := hP.1.eigenvectorUnitary
-  let λs := hP.1.eigenvalues
-  let D : Matrix ι ι 𝕜 := diagonal (fun i => (λs i : 𝕜))
+  let eig := hP.1.eigenvalues
+  let D : Matrix ι ι 𝕜 := diagonal (fun i => (eig i : 𝕜))
   let Q : Matrix.unitaryGroup ι 𝕜 := star V * T * V
   have he : P=(V:Matrix ι ι 𝕜)*D*(star V:Matrix ι ι 𝕜) := hP.1.spectral_theorem
   have ht : ((T:Matrix ι ι 𝕜)*P).trace=((Q:Matrix ι ι 𝕜)*D).trace := by
@@ -39,7 +39,7 @@ theorem trace_fit_psd {P : Matrix ι ι 𝕜} (hP : P.PosSemidef) (T : Matrix.un
   have hp : P.trace=D.trace := by
     conv_lhs => rw [he,Matrix.trace_mul_cycle,Unitary.coe_star_mul_self,Matrix.one_mul]
   rw [ht,hp]
-  simp only [D,Matrix.trace_diagonal,Matrix.trace,Matrix.diag,Matrix.mul_diagonal,map_sum,
+  simp only [D,Matrix.trace,Matrix.diag,Matrix.mul_diagonal,Matrix.diagonal_apply_eq,map_sum,
     RCLike.mul_re,RCLike.ofReal_re,RCLike.ofReal_im,mul_zero,sub_zero]
   exact Finset.sum_le_sum fun i _ =>
     (mul_le_mul_of_nonneg_right (unitary_diagonal_re_le_one Q i) (hP.eigenvalues_nonneg i)).trans_eq
@@ -51,7 +51,8 @@ theorem exists_polar_fit (M : Matrix ι ι 𝕜) :
   have hp : Pᴴ*P=Mᴴ*M := by rw [(gramRoot_psd M).1.eq,gramRoot_square]
   obtain ⟨U,hU⟩ := equal_gram_alignment P M hp
   refine ⟨star U,?_⟩
-  rw [←hU,←Matrix.mul_assoc,Unitary.coe_star_mul_self,Matrix.one_mul]
+  have he : (↑(star U) : Matrix ι ι 𝕜)*(U:Matrix ι ι 𝕜)=1 := Unitary.coe_star_mul_self U
+  rw [←hU,←Matrix.mul_assoc,he,Matrix.one_mul]
   exact gramRoot_psd M
 
 theorem frobenius_fit_expansion (A B : Matrix ι ν 𝕜) (U : Matrix.unitaryGroup ι 𝕜) :
