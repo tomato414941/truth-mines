@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.BeyondEndoscopySymPower.MellinSplitKernel
 public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
+public import Mathlib.NumberTheory.ZetaValues
 public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Calculus.Taylor
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -743,7 +744,9 @@ private theorem xiPair_f_real {t : ℝ} (ht : 0 < t) :
     have e := xiPair.hf_modif_FE (1/t) ht'
     rw [one_div_one_div,xiPair_g_eq,xiPair_f_top ht1] at e
     rw [e]
-    simp [xiPair, HurwitzZeta.hurwitzEvenFEPair, smul_eq_mul, ← Complex.ofReal_mul]
+    simp [xiPair, HurwitzZeta.hurwitzEvenFEPair, smul_eq_mul]
+    push_cast
+    ring
   · simp [WeakFEPair.f_modif]
   · rw [xiPair_f_top h]
     simp
@@ -763,7 +766,9 @@ private theorem lambda_complex_integrand {t : ℝ} (ht : 0<t) (σ y : ℝ) :
   unfold lambdaWeight
   push_cast
   rw [smul_eq_mul]
-  congr 1 <;> ring
+  rw [show (Real.log t : ℂ) * (I * ((y:ℂ)/2)) =
+      I * ((y:ℂ) * (Real.log t:ℂ)/2) by ring]
+  ring
 
 private theorem lambda_complex_integral (σ y : ℝ) :
     completedRiemannZeta₀ ((σ : ℂ)+I*(y : ℂ)) =
@@ -825,7 +830,7 @@ theorem completedZeta_line_norm_bound (y : ℝ) :
   have heq (t : ℝ) (ht : 0<t) :
       ‖(lambdaWeight 1 t : ℂ)*Complex.exp (I*((y*Real.log t/2:ℝ):ℂ))‖ = lambdaWeight 1 t := by
     rw [norm_mul,Complex.norm_exp_I_mul_ofReal,mul_one,Complex.norm_real,
-      abs_of_nonneg (lambda_weight_nonneg 1 ht)]
+      Real.norm_of_nonneg (lambda_weight_nonneg 1 ht)]
   have hi := norm_integral_le_integral_norm (μ := volume.restrict (Ioi (0:ℝ)))
     (fun t => (lambdaWeight 1 t : ℂ)*Complex.exp (I*((y*Real.log t/2:ℝ):ℂ)))
   rw [setIntegral_congr_fun measurableSet_Ioi heq] at hi
@@ -853,7 +858,7 @@ theorem completedZeta_line_im_bound (y : ℝ) :
       Complex.exp (I*((y*Real.log t/2:ℝ):ℂ))).im)
   have hbound : ∀ t ∈ Ioi (0:ℝ),
       |((lambdaWeight 1 t : ℂ) * Complex.exp (I*((y*Real.log t/2:ℝ):ℂ))).im| ≤
-        |y|*(lambdaWeight 2 t+lambdaWeight 0 t) := by
+        |y| * (lambdaWeight 2 t+lambdaWeight 0 t) := by
     intro t ht
     have hw := lambda_weight_nonneg 1 ht
     simp only [Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,add_zero,
@@ -880,10 +885,10 @@ theorem completedZeta_line_im_bound (y : ℝ) :
       convert hl 1 (1/2) using 2 <;> ring
     have hlm : lambdaWeight 1 t * Real.exp (-(Real.log t/2)) = lambdaWeight 0 t := by
       convert hl 1 (-1/2) using 2 <;> ring
-    calc lambdaWeight 1 t * (|y|*|Real.log t/2|) ≤
-        lambdaWeight 1 t * (|y|*(Real.exp (Real.log t/2)+Real.exp (-(Real.log t/2)))) :=
+    calc lambdaWeight 1 t * (|y| * |Real.log t/2|) ≤
+        lambdaWeight 1 t * (|y| * (Real.exp (Real.log t/2)+Real.exp (-(Real.log t/2)))) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hu (abs_nonneg _)) hw
-      _ = |y|*(lambdaWeight 2 t+lambdaWeight 0 t) := by rw [← hlp,← hlm]; ring
+      _ = |y| * (lambdaWeight 2 t+lambdaWeight 0 t) := by rw [← hlp,← hlm]; ring
   have hmass := integral_mono_on (hint.im.norm)
     (((lambdaWeight_integrable 2).add (lambdaWeight_integrable 0)).const_mul |y|)
     measurableSet_Ioi hbound
