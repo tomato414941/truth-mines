@@ -24,7 +24,7 @@ theorem frobenius_gram_trace (A : Matrix ι ν 𝕜) : ‖A‖^2=RCLike.re (Aᴴ
   classical
   rw [frobenius_entry_sq,Finset.sum_comm]
   simp only [Matrix.trace,Matrix.diag,Matrix.mul_apply,Matrix.conjTranspose_apply,
-    ←starRingEnd_apply,RCLike.conj_mul,map_sum,RCLike.ofReal_re]
+    ←starRingEnd_apply,RCLike.conj_mul,map_sum,← RCLike.ofReal_pow,RCLike.ofReal_re]
 
 theorem left_unitary_frobenius (U : Matrix.unitaryGroup ι 𝕜) (A : Matrix ι ν 𝕜) :
     ‖(U : Matrix ι ι 𝕜)*A‖=‖A‖ := by
@@ -57,8 +57,11 @@ private theorem mixed_spectral_entries (A B : Matrix ι ι 𝕜) (hA : A.IsHermi
   have hy : hB.cfc f*(V:Matrix ι ι 𝕜)=V*diagonal b := by
     change ((V:Matrix ι ι 𝕜)*diagonal b*(star V:Matrix ι ι 𝕜))*V=_
     rw [Matrix.mul_assoc,hv,Matrix.mul_one]
-  rw [Matrix.mul_sub,Matrix.sub_mul,hx,Matrix.mul_assoc,hy,←Matrix.mul_assoc (star U:Matrix ι ι 𝕜)
-      (V:Matrix ι ι 𝕜),Matrix.mul_assoc]
+  have hxa : ((star U : Matrix ι ι 𝕜)*hA.cfc f)*V = diagonal a*P := by
+    rw [hx,Matrix.mul_assoc]
+  have hya : ((star U : Matrix ι ι 𝕜)*hB.cfc f)*V = P*diagonal b := by
+    rw [Matrix.mul_assoc,hy,← Matrix.mul_assoc]
+  rw [Matrix.mul_sub,Matrix.sub_mul,hxa,hya]
   change (diagonal a*P-P*diagonal b) i j=_
   rw [Matrix.sub_apply,Matrix.diagonal_mul,Matrix.mul_diagonal,RCLike.ofReal_sub]
   dsimp only [a,b,P]; ring
@@ -76,7 +79,9 @@ theorem spectral_absolute_contraction (A B : Matrix ι ι 𝕜) (hA : A.IsHermit
   refine Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => ?_
   apply (sq_le_sq₀ (norm_nonneg _) (norm_nonneg _)).mpr
   simp only [mix,U,V,mixed_spectral_entries]
-  rw [←hidA,←hidB,mixed_spectral_entries]
+  have hident := mixed_spectral_entries A B hA hB id i j
+  rw [hidA,hidB] at hident
+  rw [hident]
   simp only [id_eq,norm_mul,RCLike.norm_ofReal]
   exact mul_le_mul_of_nonneg_right (abs_abs_sub_abs_le_abs_sub _ _) (norm_nonneg _)
 

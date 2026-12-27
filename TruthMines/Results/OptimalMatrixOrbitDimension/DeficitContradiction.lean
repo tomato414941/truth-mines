@@ -31,8 +31,9 @@ theorem no_embedding_below_frame {𝕜 : Type*} [RCLike 𝕜] {n m : ℕ}
   have ht : 0<t := inv_pos.mpr (by exact_mod_cast hT0)
   have htN : t*(16777216*N^3)=1 := by rw [←hT]; exact inv_mul_cancel₀ (by positivity)
   have hNt : t*N≤1/16777216 := by
-    have hp : N≤N^3 := by nlinarith [mul_nonneg (sq_nonneg N) (sub_nonneg.mpr hN),
-      mul_nonneg hN0.le (sub_nonneg.mpr hN)]
+    have hp : N≤N^3 := by
+      nlinarith [mul_nonneg (sq_nonneg N) (sub_nonneg.mpr hN),
+        mul_nonneg hN0.le (sub_nonneg.mpr hN)]
     nlinarith only [htN,mul_le_mul_of_nonneg_left hp ht.le]
   have ht16 : t≤1/16 := by nlinarith [mul_nonneg ht.le (sub_nonneg.mpr hN)]
   have ht1 : t≤1 := by linarith
@@ -43,7 +44,7 @@ theorem no_embedding_below_frame {𝕜 : Type*} [RCLike 𝕜] {n m : ℕ}
   have h' : RowBounds F ((t^6)^3) := by
     convert h using 1
     simp only [t,T,dimensionGap,Nat.cast_mul,Nat.cast_pow,Nat.cast_ofNat,← pow_mul]
-  have hD : (Fintype.card (TraceAtom n J):ℝ)≤N^2 := by exact_mod_cast hcount
+  have hD : (Fintype.card (TraceAtom n J):ℝ)≤N^2 := by dsimp only [N]; exact_mod_cast hcount
   have hsmall : 1024*(Fintype.card (TraceAtom n J):ℝ)*t^6≤1 := by
     have hpow : t^6≤t^2 := pow_le_pow_of_le_one ht.le ht1 (by decide : 2≤6)
     have hnt2 := (sq_le_sq₀ (mul_nonneg ht.le hN0.le) (by norm_num)).mpr hNt
@@ -53,7 +54,7 @@ theorem no_embedding_below_frame {𝕜 : Type*} [RCLike 𝕜] {n m : ℕ}
     dsimp only [L,t]; push_cast; field_simp
   have hqL : 16*(n+1)*q=L := by dsimp [L,T,q]; ring
   have hqr : ((q:ℝ)/(L:ℝ))=(16*N)⁻¹ := by
-    have hm : 16*N*(q:ℝ)=(L:ℝ) := by exact_mod_cast hqL
+    have hm : 16*N*(q:ℝ)=(L:ℝ) := by dsimp only [N]; exact_mod_cast hqL
     field_simp; linarith only [hm]
   have hq : q≤L := by rw [←hqL]; nlinarith [Nat.le_add_left 1 n]
   have hL0 : (0:ℝ)<L := by exact_mod_cast hL
@@ -71,7 +72,7 @@ theorem no_embedding_below_frame {𝕜 : Type*} [RCLike 𝕜] {n m : ℕ}
       have hq' : (q:ℝ)≤(j:ℝ)+1 := by exact_mod_cast hjq.trans (Nat.le_succ j)
       have hh := div_le_div_of_nonneg_right hq' hL0.le
       rw [hqr] at hh
-      exact (inv_le_iff_one_le_mul₀ (by positivity : 0<16*N)).mp hh
+      simpa only [s,mul_comm] using (inv_le_iff_one_le_mul₀ (by positivity : 0<16*N)).mp hh
     have hh := h'.frame_center_step ht ht16 ht6 hr hs (clock j) b k hdim hs0 hsmall
     change s^2*‖C s-C r‖^2≤ _ at hh
     have h1 : s*‖C s-C r‖≤3200*N*t^3 := by
@@ -85,7 +86,7 @@ theorem no_embedding_below_frame {𝕜 : Type*} [RCLike 𝕜] {n m : ℕ}
     rw [hqr]; simpa only [sub_zero] using h'.basisCenter_radial (r:=0) (s:=(16*N)⁻¹) (by positivity) b
   have he := mesh_telescope C q L hq (by positivity) hL hnear budget
   have hzero : C 0=F 0 := by
-    have hn : ((n+1:ℕ):ℝ)≠0 := by positivity
+    have hn : (n:ℝ)+1≠0 := by positivity
     simp [C,basisCenter,atRadius,meanPoint,← Nat.cast_smul_eq_nsmul ℝ,smul_smul,hn]
   rw [hzero] at he
   have hdef := h'.vertex_deficit ht ht6 b

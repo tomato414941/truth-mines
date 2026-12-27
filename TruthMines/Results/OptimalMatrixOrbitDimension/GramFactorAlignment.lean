@@ -56,7 +56,7 @@ theorem equal_gram_alignment {ι ν : Type*} [Fintype ι] [DecidableEq ι] [Fint
     have hp := congrArg (fun L : EuclideanSpace 𝕜 ν →ₗ[𝕜] EuclideanSpace 𝕜 ν =>
       RCLike.re ⟪L x,x⟫_𝕜) hop
     simpa only [f,g,LinearMap.comp_apply,LinearMap.adjoint_inner_left,inner_self_eq_norm_sq_to_K,
-      RCLike.ofReal_re] using hp
+      ← RCLike.ofReal_pow,RCLike.ofReal_re] using hp
   obtain ⟨U,hU⟩ := align_of_equal_output_norm f g hnorm
   let b := EuclideanSpace.basisFun ι 𝕜
   let T := U.toMatrix b.toBasis b.toBasis

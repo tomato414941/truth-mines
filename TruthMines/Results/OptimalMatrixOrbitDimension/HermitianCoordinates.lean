@@ -70,7 +70,7 @@ theorem hermitianCoordinates_norm (b : OrthonormalBasis J ℝ 𝕜)
       ∑ j, (Real.sqrt 2*b.repr (A p.val.1 p.val.2) j)^2 = 2*‖A p.val.1 p.val.2‖^2 := by
     simpa only [Real.norm_eq_abs,sq_abs] using hcoord (A p.val.1 p.val.2)
   simp only [h2,←Finset.mul_sum]
-  rw [←Fintype.sum_prod_type]
+  rw [Fintype.sum_prod_type] at h1
   simpa [two_mul,add_assoc] using h1
 
 end TruthMines.Results.OptimalMatrixOrbitDimension
