@@ -30,7 +30,7 @@ theorem krylovFrame4_det_ne_zero_of_irreducible {F : Type*} [Field F]
   let P := AdjoinRoot.powerBasis' A.charpoly_monic
   have hd : P.dim = 4 := by simp [P, Matrix.charpoly_natDegree_eq_dim]
   let v : Fin 4 → F := Pi.single 0 1
-  have hv : v ≠ 0 := by intro h; have h0 := congrFun h 0; simpa [v] using h0
+  have hv : v ≠ 0 := by intro h; have h0 := congrFun h 0; simp [v] at h0
   let L : AdjoinRoot A.charpoly ≃ₗ[F] (Fin 4 → F) :=
     LinearEquiv.ofBijective _ (evaluateAt_rational_bijective A hA v hv)
   let B : Basis (Fin 4) F (Fin 4 → F) := (P.basis.reindex (finCongr hd)).map L
@@ -45,7 +45,7 @@ theorem krylovFrame4_det_ne_zero_of_irreducible {F : Type*} [Field F]
     rw [P.basis_eq_pow]
     change (rationalRep A (AdjoinRoot.root A.charpoly ^ j.val) *ᵥ v) i = _
     rw [map_pow,rationalRep_root]
-    simpa [v,Matrix.mulVec_single_one]
+    simp [v,Matrix.mulVec_single_one]
   exact hg ▸ g.det_ne_zero
 
 /-- The native coefficients (with the signs of the Steinberg base) of a
@@ -57,19 +57,20 @@ theorem matrix_charpoly_eq_steinberg4 {F : Type*} [Field F] (A : Matrix (Fin 4) 
     A.charpoly = steinbergCharPoly 4 (matrixQuarticCoeff4 A) A.det := by
   have hd : A.charpoly.natDegree = 4 := by simp [Matrix.charpoly_natDegree_eq_dim]
   have h0 : A.charpoly.coeff 0 = A.det := by
-    simpa using Matrix.charpoly_coeff_zero A
-  have h4 : A.charpoly.coeff 4 = 1 := by rw [← hd]; exact A.charpoly_monic.coeff_natDegree
+    simpa using (Matrix.det_eq_sign_charpoly_coeff A).symm
+  have h4 : A.charpoly.coeff 4 = 1 := by simpa only [hd] using A.charpoly_monic.coeff_natDegree
   rw [steinbergCharPoly4_eq]
   apply Polynomial.ext
   intro n
   by_cases hn : n ≤ 4
-  · interval_cases n <;> simp [matrixQuarticCoeff4,h0,h4,coeff_add,coeff_sub,coeff_X_pow,
+  · interval_cases n <;> simp [matrixQuarticCoeff4,h0,h4,coeff_add,coeff_X_pow,
       C_mul_X_pow_eq_monomial, coeff_monomial]
   · have hlt : 4 < n := by omega
-    rw [coeff_eq_zero_of_natDegree_lt (hd ▸ hlt)]
-    simp [coeff_add,coeff_sub,coeff_X_pow,C_mul_X_pow_eq_monomial,coeff_monomial,
-      show n ≠ 0 by omega,show n ≠ 1 by omega,show n ≠ 2 by omega,show n ≠ 3 by omega,
-      show n ≠ 4 by omega]
+    have hlt' : A.charpoly.natDegree < n := by omega
+    rw [coeff_eq_zero_of_natDegree_lt hlt']
+    simp [coeff_add,coeff_X_pow,C_mul_X_pow_eq_monomial,coeff_monomial,coeff_C,coeff_X,
+      show 0 ≠ n by omega,show 1 ≠ n by omega,show 2 ≠ n by omega,show 3 ≠ n by omega,
+      show 4 ≠ n by omega]
 
 /-- A genuine cyclic matrix satisfies its companion recurrence; the last
 column is derived directly from Cayley--Hamilton. -/
@@ -92,9 +93,8 @@ theorem mul_krylovFrame4_companion {F : Type*} [Field F] (A : Matrix (Fin 4) (Fi
   have hh := congrArg (fun M : Matrix (Fin 4) (Fin 4) F => M i 0) hCH
   change (A ^ 4) i 0 - b 0 * (A ^ 3) i 0 + b 1 * (A ^ 2) i 0 -
     b 2 * A i 0 + (c • (1 : Matrix (Fin 4) (Fin 4) F)) i 0 = 0 at hh
-  change (A^4) i 0 = (1 : Matrix (Fin 4) (Fin 4) F) i 0 * (-c) +
-    A i 0 * b 2 + (A^2) i 0 * (-b 1) + (A^3) i 0 * b 0
   rw [Matrix.smul_apply,smul_eq_mul] at hh
+  dsimp only [b,c] at hh
   linear_combination hh
 
 /-- Each regular elliptic rational GL(4) matrix is conjugate over ℚ to

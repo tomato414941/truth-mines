@@ -38,7 +38,7 @@ theorem isOpen_centralizerProductRange4 (d : V4) : IsOpen (centralizerProductRan
       exact hg.2
     · rintro ⟨g,hg,rfl⟩
       refine ⟨g.det_ne_zero,?_⟩
-      simpa only [S,Set.mem_setOf_eq,GeneralLinearGroup.coe_inv] using hg
+      simpa only [S,Set.mem_ofPred_eq,GeneralLinearGroup.coe_inv] using hg
   rw [hR]
   exact (realGL_chart 4).isOpenMap _ hS
 
@@ -88,11 +88,13 @@ theorem centralizerProduct_weighted_lintegral4 (d : V4) (F : M4 → ℝ≥0∞) 
         rw [realGLWeighted,lintegral_withDensity_eq_lintegral_mul]
         · apply lintegral_congr
           intro g
+          change realGLDensity g * S.indicator F g.val = G g.val
           rw [hE]
           by_cases hg : g.val ∈ S
           · rw [Set.indicator_of_mem hg,show G g.val = D g.val * F g.val from Set.indicator_of_mem hg _]
           · rw [Set.indicator_of_notMem hg,show G g.val = 0 from Set.indicator_of_notMem hg _,mul_zero]
         · exact hD.comp (realGL_chart 4).continuous.measurable
+        · exact (hF.indicator hS).comp (realGL_chart 4).continuous.measurable
       _ = ∫⁻ A in Set.range v, G A ∂μ₄ := by
         rw [← (realGL_chart 4).measurableEmbedding.lintegral_map,
           realGLAddMeasure,(realGL_chart 4).measurableEmbedding.map_comap]
@@ -101,7 +103,9 @@ theorem centralizerProduct_weighted_lintegral4 (d : V4) (F : M4 → ℝ≥0∞) 
         rw [lintegral_indicator hS,Measure.restrict_restrict hS,
           Set.inter_eq_left.mpr (show S ⊆ Set.range v from fun A hA =>
             ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero A hA.1,rfl⟩)]
-  rw [h,← centralizerProduct_image4]
+  rw [h]
+  change (∫⁻ A in centralizerProductRange4 d, D A * F A ∂μ₄) = _
+  rw [← centralizerProduct_image4]
   let N : NormedAddCommGroup M4 := Matrix.linftyOpNormedAddCommGroup
   let : @BorelSpace M4 N.toMetricSpace.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace _ :=
     inferInstanceAs (BorelSpace (Fin 4 → Fin 4 → ℝ))
