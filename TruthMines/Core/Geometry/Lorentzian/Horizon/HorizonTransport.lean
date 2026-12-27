@@ -255,16 +255,20 @@ theorem curvature_generator_surfaceGravity {G : LorentzianMetric Iₘ M} (A : Ki
   have hkU : G.toPseudoRiemannianMetric.IsIntrinsicKillingOn (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) U := ⟨fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).1 r trivial,fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).2 r trivial⟩
   have hR := KillingTransport.killing_second_covariant_derivative G.toPseudoRiemannianMetric D hs hc ht (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (extend E t) (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)
     hU hpU (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn hkU hXs (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn
-  simp only [extend_apply_self] at hR
+  have hXpt : extend E t p = t := FiberBundle.extend_apply_self E t
+  simp only [KillingTransport.secondCovariant] at hR
+  rw [hXpt] at hR
   change curvatureTensor D hs ht p t ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) = _
   rw [← hR]
-  simp only [KillingTransport.secondCovariant,extend_apply_self]
   change D W p t - D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p (D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p t) = _
   change D W p t = D (φ • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)) p t at e
   change mvfderiv Iₕ (A.surfaceGravity D hc ht) q v = mvfderiv Iₘ φ p t at ch0
   rw [e,D.isCovariantDerivativeOnUniv.leibniz hk hmφ]
   simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smulRight_apply,smul_apply]
-  rw [← ch0,ha,map_smul,A.surfaceGravity_spec D hc ht q,hφp]
+  change D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p t = a • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p at ha
+  have hkappa := A.surfaceGravity_spec D hc ht q
+  change D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) = A.surfaceGravity D hc ht q • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p at hkappa
+  rw [← ch0,ha,map_smul,hkappa,hφp]
   module
 
 /-- Killing transport of two horizon-tangent directions preserves the
@@ -296,7 +300,9 @@ theorem curvature_with_generator_line {G : LorentzianMetric Iₘ M} (A : Killing
   have hline : D W p t ∈ ℝ ∙ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p := by
     obtain ⟨a,ha,_⟩ := A.covariant_generator_tangent D hc ht q t htMem
     rw [e']
-    simp only [add_apply,ContinuousLinearMap.smulRight_apply,smul_apply,ha]
+    simp only [add_apply,ContinuousLinearMap.smulRight_apply,smul_apply]
+    change D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p t = a • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p at ha
+    rw [ha]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)))
       (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _))
   have hDt : D Y p t ∈ A.tangent q := by
@@ -314,10 +320,11 @@ theorem curvature_with_generator_line {G : LorentzianMetric Iₘ M} (A : Killing
   have hkU : G.toPseudoRiemannianMetric.IsIntrinsicKillingOn (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) U := ⟨fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).1 r trivial,fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).2 r trivial⟩
   have hR := KillingTransport.killing_second_covariant_derivative G.toPseudoRiemannianMetric D hs hc ht (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (extend E t) Y
     hU hpU (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn hkU hX (hYs.mono inter_subset_left)
-  simp only [extend_apply_self] at hR
+  have hXpt : extend E t p = t := FiberBundle.extend_apply_self E t
+  simp only [KillingTransport.secondCovariant] at hR
+  rw [hXpt] at hR
   change curvatureTensor D hs ht p t ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) u ∈ ℝ ∙ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p
   rw [← hYp,← hR]
-  simp only [KillingTransport.secondCovariant,extend_apply_self]
   exact Submodule.sub_mem _ hline hline'
 
 /-- The intrinsic curvature maps the null generator line into itself for
