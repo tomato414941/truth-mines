@@ -97,8 +97,6 @@ theorem realQuotientMeasureAbelian4_lintegral_frames
   congr 1
   let E := centralizerProductDomain4 d
   let J : M4 → ℝ≥0∞ := fun x => A (x 3) * U (fun i : Fin 3 => x i.castSucc)
-  have hj : Measurable J := (hA.comp (measurable_pi_apply 3)).mul
-    (hU.comp (measurable_pi_iff.mpr fun i : Fin 3 => measurable_pi_apply i.castSucc))
   have hE : MeasurableSet E := (isOpen_centralizerProductDomain4 d).measurableSet
   have hJ (x : M4) (hx : x ∉ E) : J x = 0 := by
     by_cases hP : (chartFrame4 x).det ≠ 0
@@ -147,8 +145,12 @@ theorem realQuotientMeasureAbelian4_lintegral_frames
   have heu : (fun x : M4 => A (e x).1 * U (e x).2) = J := by
     funext x
     change A (x 3) * U (fun i : Fin 3 => x ((Fin.last 3).succAbove i)) = _
-    simp [J,Fin.succAbove_last]
-  rw [← heu,he.lintegral_comp ((hA.comp measurable_fst).mul (hU.comp measurable_snd)),volume_eq_prod]
-  exact lintegral_prod_mul hA.aemeasurable hU.aemeasurable
+    rw [Fin.succAbove_last]
+  rw [← heu]
+  have hM : Measurable (fun p : V4 × U4 => A p.1 * U p.2) :=
+    (hA.comp measurable_fst).mul (hU.comp measurable_snd)
+  calc
+    _ = ∫⁻ p : V4 × U4, A p.1 * U p.2 := he.lintegral_comp hM
+    _ = (∫⁻ a, A a) * (∫⁻ u, U u) := lintegral_prod_mul hA.aemeasurable hU.aemeasurable
 
 end TruthMines.Results.GL4BeyondEndoscopy
