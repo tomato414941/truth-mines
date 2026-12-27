@@ -26,7 +26,7 @@ local notation "π₂" => cuspidalSummandAction (K:=F) (n:=n) μ χ₂ S₂ hS�
 local notation "C" => heckeBaseChangeKer e
 
 set_option diagnostics true in
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 600000 in
 /-- Actual matched base-change parameters force a finite-order ratio of
 the two genuine full central characters. -/
 theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
@@ -68,9 +68,19 @@ theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
     filter_upwards [hgood,d₂.satake] with v hv h
     exact h (b v) hv.2.1
   trace "local two"
-  have hdeg := eventually_unramified_degree_sum e
-  obtain ⟨ξ,hξ⟩ := exists_hecke_centralRatio_of_matchingBaseChange (F:=F) (L:=L) (n:=n) e ω₁ ω₂ d₁.continuous d₂.continuous d₁.principal d₂.principal
-    a b haω hbω (by filter_upwards [hgood,hdeg] with v hv hd; exact ⟨hd,hv.2.2⟩)
+  have hdeg := eventually_unramified_degree_sum (F:=F) (L:=L) e
+  have hr : ∃ ξ : CFT.Hecke F,∀ t,(ξ t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ) := by
+    apply exists_hecke_centralRatio_of_matchingBaseChange (F:=F) (L:=L) (n:=n)
+      (e:=e) (ω₁:=ω₁) (ω₂:=ω₂) (a:=a) (b:=b)
+    · exact d₁.continuous
+    · exact d₂.continuous
+    · exact d₁.principal
+    · exact d₂.principal
+    · exact haω
+    · exact hbω
+    · filter_upwards [hgood,hdeg] with v hv hd
+      exact ⟨hd,hv.2.2⟩
+  obtain ⟨ξ,hξ⟩ := hr
   trace "finite ratio"
   exact ⟨ω₁,ω₂,ξ,d₁.action,d₂.action,hξ⟩
 
