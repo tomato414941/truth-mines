@@ -3,11 +3,13 @@ module
 public import TruthMines.Results.SymplecticTorus.Statement
 import TruthMines.Results.SymplecticTorus.Example
 import TruthMines.Results.SymplecticTorus.NoSector
+import TruthMines.Results.SymplecticTorus.Converse
+import Mathlib.Tactic.NormNum
 
 /-!
-# Low-degree rigidity for flat hyperkähler quotients
+# Recognition of generalized Kummer blocks
 
-Proof guide for `lowDegrees`. The normal of an age-one fixed locus is a
+Proof guide for `generalizedKummer`. The normal of an age-one fixed locus is a
 quaternionic line. Call two such lines neighbors when the squared cosine
 of their angle is one quarter.
 
@@ -27,38 +29,67 @@ of their angle is one quarter.
    middle one. Equality in a sum of squares gives a common projected
    vector up to sign. This also excludes the other intermediate angles
    and forces all the returns to be scalar.
-4. `Transfer` through `Minors` extend forms from the normal by summing
+4. In `Seed`, take a centralizer-fixed vector v, a neighbor h and the
+   vector u obtained by applying the h and g displacements to v. On the
+   orbit of v + u the element g only interchanges v + u and v - u.
+   `Vertices` and `Blocks` recover the partition and its transpositions.
+   `Projection` through `Reconstruction` turn this orbit into quaternionic
+   coordinates. The difference along the initial edge is exactly the
+   displacement of g. This gives the integral lattice inclusions.
+5. `Origin` and `AffineShifts` solve for the origin using one vertex in
+   each block. Swaps fixing the origin then force all affine shifts to
+   be blockwise diagonal modulo the factor lattice. In `Converse` a
+   centered indicator of the two moved vertices supplies a nonzero
+   centralizer-fixed vector for a transposition.
+6. `Transfer` through `Minors` extend forms from the normal by summing
    pullbacks. The multiplier on restriction is the sum of squares of the
    return scalars. One more dimension comes from the connected sector.
    In the absence of sectors, `Intertwiner` through `NoSector` bound the
    space of invariant two-forms by six using the symmetric commutant.
-5. `FixedDimension` and `UpperCubics` give upper bounds of four by
+7. `FixedDimension` and `UpperCubics` give upper bounds of four by
    displacement and contraction. In `Gain` the difference of two
    evaluations of an averaged wedge is strictly positive. Both
    summands of degree three are therefore nonzero quaternionic spaces.
-6. `SumZero` through `Example` realize the reflective case by coordinate
+8. `SumZero` through `Example` realize the reflective case by coordinate
    permutations on the sum-zero torus of three points of a flat
    four-dimensional real torus.
 -/
 
 namespace TruthMines.Results.SymplecticTorus
 
-public theorem lowDegrees : Claim.lowDegrees := by
+open Module
+
+public theorem generalizedKummer : Claim.generalizedKummer := by
   refine ⟨?_, SumZero.attained⟩
-  intro V G _ _ _ _ _ Λ _ _ A hn
-  have ht := Action.detected hn
-  refine ⟨?_, fun hs => (Action.no_sector hs).2, ?_⟩
-  · by_cases hh : ∃ g x, A.sector g x
-    · obtain ⟨g,x,hx⟩ := hh
-      exact (Action.exact_dimensions ht hx).1
-    · push Not at hh
-      exact (Action.no_sector hh).1
-  intro g x hx
-  have hg : A.Mirror g := ⟨x, hx⟩
-  obtain ⟨hi,hc,ha⟩ := Action.rigidity ht hg
-  obtain ⟨_,h₂,hr⟩ := Action.exact_dimensions ht hx
-  obtain ⟨hf,h₃,hu,hs⟩ := Action.third_dim ht hx
-  exact ⟨⟨hi, fun y hy => hc _ _ hy hx, fun h y hy => ha h ⟨y,hy⟩⟩, Action.transport ht hg,
-    h₂,hf,h₃,hu,hs,hr⟩
+  intro V G _ _ _ _ _ Λ _ _ A
+  have positive (hk : A.kummer) :
+      (Nontrivial A.orbThird ∧ ∃ g x, A.sector g x) ∧
+      7 ≤ Module.rank ℚ A.orbSecond ∧ A.profile := by
+    obtain ⟨ht,g,x,hx⟩ := Action.mirror_of_kummer hk
+    obtain ⟨hf,h₂⟩ := Action.exact_dimensions ht hx
+    obtain ⟨hfin,h₃,hu,hs⟩ := Action.third_dim ht hx
+    have hn : Nontrivial A.orbThird := by
+      let : AddCommGroup A.orbThird := Module.addCommMonoidToAddCommGroup ℝ
+      exact finrank_pos_iff.mp (by rw [h₃]; decide)
+    refine ⟨⟨hn,g,x,hx⟩,?_,h₂,h₃,hu,hs,?_⟩
+    · rw [← finrank_eq_rank,h₂]
+      norm_num
+    · intro h y hy
+      obtain ⟨hi,hc,ha⟩ := Action.rigidity ht (show A.Mirror h from ⟨y,hy⟩)
+      exact ⟨⟨hi,fun z hz => hc _ _ hz hy,fun k w hw => ha k ⟨w,hw⟩⟩,
+        Action.canonical_restriction ht hy,Action.restriction_radical ht hy⟩
+  refine ⟨⟨fun hk => (positive hk).1,?_⟩,⟨fun hk =>
+    ⟨(positive hk).1.1,(positive hk).2.1⟩,?_⟩,fun hk => (positive hk).2.2⟩
+  · rintro ⟨hn,g,x,hx⟩
+    exact Action.kummer_of_mirror (Action.detected hn) (g := g) ⟨x,hx⟩
+  · rintro ⟨hn,hr⟩
+    by_cases h : ∃ g x, A.sector g x
+    · obtain ⟨g,x,hx⟩ := h
+      exact Action.kummer_of_mirror (Action.detected hn) (g := g) ⟨x,hx⟩
+    push Not at h
+    obtain ⟨hf,hb⟩ := Action.no_sector h
+    rw [← finrank_eq_rank] at hr
+    have hl : 7 ≤ finrank ℚ A.orbSecond := by exact_mod_cast hr
+    exact (absurd (hl.trans hb) (by decide))
 
 end TruthMines.Results.SymplecticTorus

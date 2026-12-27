@@ -17,16 +17,6 @@ variable {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [Group G] {Λ : Submodule ℤ V}
   {A : Action G V Λ} {g h : G} {x y z : V}
 
-
-/-- The full lattice on a normal space. -/
-def slice (A : Action G V Λ) (g : G) : Submodule ℤ (A.normal g) :=
-  Λ.comap ((A.normal g).subtype.restrictScalars ℤ)
-
-def includeSlice (A : Action G V Λ) (g : G) : A.slice g →ₗ[ℤ] Λ where
-  toFun u := ⟨u.val.val,u.property⟩
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
 def difference (A : Action G V Λ) (g : G) : Λ →ₗ[ℤ] A.slice g where
   toFun u := ⟨⟨A.move g u,A.move_mem _ _⟩,A.move_integral g u.property⟩
   map_add' u v := Subtype.ext (Subtype.ext (map_add (A.move g) (u:V) v))
@@ -73,12 +63,10 @@ def framePoints (A : Action G V Λ) (g : G) (b : Basis (Fin 4) ℤ (A.slice g)) 
 
 lemma basis_frame (b : Basis (Fin 4) ℤ (A.slice g)) :
     A.Frame g (A.framePoints g b) := by
-  refine ⟨fun i => (b i).val.property, ?_, ?_⟩
-  · intro e
-    exact b.ne_zero 0 (Subtype.ext (Subtype.ext (congrArg (fun u : Λ => (u : V)) e)))
-  · have ev := congrArg (Submodule.map (A.normal g).subtype) (b.ofZLatticeBasis ℝ (A.slice g)).span_eq
-    rw [Submodule.map_span,Submodule.map_subtype_top, ← Set.range_comp] at ev
-    simp only [Function.comp_def, Basis.ofZLatticeBasis_apply] at ev
-    exact ev
+  refine ⟨fun i => (b i).val.property, ?_⟩
+  have ev := congrArg (Submodule.map (A.normal g).subtype) (b.ofZLatticeBasis ℝ (A.slice g)).span_eq
+  rw [Submodule.map_span,Submodule.map_subtype_top, ← Set.range_comp] at ev
+  simp only [Function.comp_def, Basis.ofZLatticeBasis_apply] at ev
+  exact ev
 
 end TruthMines.Results.SymplecticTorus.Action

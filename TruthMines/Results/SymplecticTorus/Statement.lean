@@ -5,40 +5,48 @@ public import Mathlib.Analysis.InnerProductSpace.LinearMap
 public import Mathlib.Algebra.Module.ZLattice.Basic
 public import Mathlib.LinearAlgebra.Prod
 public import Mathlib.LinearAlgebra.Alternating.Basic
-public import Mathlib.LinearAlgebra.Quotient.Basic
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support
 public import Mathlib.Data.Fin.VecNotation
 
 /-!
-# Degree two and degree three of flat symplectic torus quotients
+# A generalized Kummer criterion for flat symplectic torus quotients
 
-We consider a finite affine action on a real torus with lattice Λ, preserving a flat
-hyperkähler structure and acting irreducibly on the quaternionic vector space. We work
-after dividing out the translation subgroup. It acts freely, so this gives another
-torus with the same quotient orbifold and a faithful linear part.
+An affine isometric action on a flat hyperkähler torus with quaternionically
+irreducible linear part is considered after dividing out the translations.
+They act freely, giving another torus with the same quotient orbifold and
+faithful linear part. No common fixed point or generation by reflections
+is assumed.
 
-The vector spaces use the global quotient formula of Fantechi and Göttsche,
-*Orbifold cohomology for global quotients*, arXiv:math/0104207, Definitions 1.1,
-1.2, 1.5, 1.7 and 1.28 and Remark 1.4. Take the invariant classes of the fixed
-loci with degree shifted by twice the age. Symplecticity pairs eigenvalues with
-their inverses. Thus the age is one quarter of the real codimension.
+The question is a converse to the sum-zero model of the generalized Kummer
+variety (Fantechi and Göttsche, *Orbifold cohomology for global quotients*,
+arXiv:math/0104207, §4). Its familiar Betti numbers in degrees two and three
+are seven and eight. Here positive third degree and a single age-one sector
+force a decomposition into sum-zero blocks, including the permutation action,
+the two lattice inclusions and the possible affine shifts. Conversely that
+description forces positive third degree and an age-one sector. There is an
+equivalent criterion using only the two Betti numbers.
+
+## Cohomology convention
+
+The vector spaces below use the global quotient definition in the same
+paper, Definitions 1.1, 1.2, 1.5, 1.7 and 1.28 and Remark 1.4. They are
+explicit spaces of invariant forms and functions on fixed components. No
+comparison to the cohomology of a resolution or terminalization is assumed
+or asserted. Symplecticity pairs eigenvalues with their inverses. Thus the
+age is one quarter of the real codimension.
 
 * The identity contributes invariant alternating forms. Rational two-forms
-  are evaluated on the integral one-cycles Λ.
+  are evaluated on integral one-cycles Λ. Real three-forms are written on V.
+  Extending scalars from rational to real does not change Betti numbers.
 * Each age-one fixed locus contributes constants on components to degree two,
-  and constant one-forms on those subtori to degree three. Conjugation carries
-  components to components. The stabilizer of a component in the centralizer
-  acts on tangent vectors by the derivative, also the action on covectors under
-  metric duality. The relation `same` uses the formula for the connected subtorus
-  from the fixed tangent space, with equality taken modulo Λ.
+  and constant one-forms on those subtori to degree three. Its tangent space
+  is the kernel of a lattice endomorphism, hence rational. Two fixed lifts
+  define the same component if their difference is a tangent vector modulo
+  Λ. Conjugation carries components to components. The stabilizer of a
+  component in the centralizer acts on tangent vectors by the derivative.
+  This is also the action on covectors by metric duality.
 * Higher ages make no contribution in these degrees.
-
-With nonzero degree three and an age-one sector, all elements with a nonempty
-age-one fixed set are conjugate involutions with connected fixed sets. We prove
-an integral scalar formula for transport from a normal line back to itself.
-The second orbifold Betti number is seven and the untwisted classes killing
-a common nonzero lattice vector form a subspace of codimension four for a
-suitable vector on each normal line. Degree three splits into two spaces of
-dimension four. Without an age-one sector the second Betti number is at most six.
 -/
 
 @[expose] public section
@@ -164,47 +172,102 @@ def orbSecond : Submodule ℚ ((Λ [⋀^Fin 2]→ₗ[ℤ] ℚ) × (G → V → �
       fun g x y h => congrArg (c * ·) (a3 g x y h),
       fun g h x => congrArg (c * ·) (a4 g h x)⟩
 
-/-- Untwisted classes with a specified one-cycle in the radical. -/
-def vanishing (v : Λ) : Submodule ℚ A.orbSecond where
-  carrier := { w | (∀ g x, w.val.2 g x = 0) ∧ ∀ u, w.val.1 ![v, u] = 0 }
-  zero_mem' := by exact ⟨fun _ _ => rfl, fun _ => rfl⟩
-  add_mem' := by
-    rintro a b ⟨a1, a2⟩ ⟨b1, b2⟩
-    exact ⟨fun g x => (congrArg₂ (· + ·) (a1 g x) (b1 g x)).trans (zero_add _),
-      fun u => (congrArg₂ (· + ·) (a2 u) (b2 u)).trans (zero_add _)⟩
-  smul_mem' := by
-    rintro c a ⟨a1, a2⟩
-    exact ⟨fun g x => (congrArg (c * ·) (a1 g x)).trans (mul_zero _),
-      fun u => (congrArg (c * ·) (a2 u)).trans (mul_zero _)⟩
+/-- The full lattice on a normal space. -/
+def slice (A : Action G V Λ) (g : G) : Submodule ℤ (A.normal g) :=
+  Λ.comap ((A.normal g).subtype.restrictScalars ℤ)
+
+def includeSlice (A : Action G V Λ) (g : G) : A.slice g →ₗ[ℤ] Λ where
+  toFun u := ⟨u.val.val,u.property⟩
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+/-- The twisted coordinate and restriction to the integral normal lattice. -/
+def restriction (g : G) (x : V) :
+    A.orbSecond →ₗ[ℚ] (ℚ × (A.slice g [⋀^Fin 2]→ₗ[ℤ] ℚ)) where
+  toFun w := (w.val.2 g x,w.val.1.compLinearMap (A.includeSlice g))
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+open scoped Classical
+
+/-- A transitive permutation action preserving a partition into blocks
+of size at least three. -/
+structure Blocks (G P : Type) [Group G] where
+  σ : G →* Equiv.Perm P
+  block : P → Finset P
+  self : ∀ i, i ∈ block i
+  same : ∀ i j, j ∈ block i → block j = block i
+  size : ∀ i, 2 < (block i).card
+  transitive : ∀ i j, ∃ a, σ a i = j
+  permutes : ∀ a i j, j ∈ block i → σ a j ∈ block (σ a i)
+
+/-- Coordinates in one four-dimensional factor. They identify V with
+the space of tuples of sum zero on each block, as a quaternionic
+representation. The integral tuples of sum zero form a sublattice of
+Λ. Every element of Λ has integral differences within each block. -/
+structure KummerCoordinates {P : Type} (A : Action G V Λ) (D : Blocks G P) where
+  L : Submodule ℝ V
+  rank : finrank ℝ L = 4
+  discrete : DiscreteTopology (Λ.comap (L.subtype.restrictScalars ℤ))
+  lattice : letI := discrete
+            IsZLattice ℝ (Λ.comap (L.subtype.restrictScalars ℤ))
+  q : P → V →ₗ[ℝ] V
+  target : ∀ i x, q i x ∈ L
+  linearI : ∀ i x, q i (A.I x) = A.I (q i x)
+  linearJ : ∀ i x, q i (A.J x) = A.J (q i x)
+  equivariant : ∀ a i x, q (D.σ a i) (A.ρ a x) = q i x
+  total : ∀ i x, ∑ j ∈ D.block i, q j x = 0
+  injective : ∀ x, (∀ i, q i x = 0) → x = 0
+  onto : ∀ f : P → V, (∀ i, f i ∈ L) → (∀ i, ∑ j ∈ D.block i, f j = 0) →
+    ∃ x, ∀ i, q i x = f i
+  lower : ∀ x, (∀ i, q i x ∈ Λ) → x ∈ Λ
+  upper : ∀ x ∈ Λ, ∀ i j, j ∈ D.block i → q i x - q j x ∈ Λ
+
+/-- Generalized Kummer form of the affine action. After choosing the
+origin c, every transposition within a block lifts to a group element
+fixing that origin on the torus. All affine shifts are blockwise
+diagonal modulo the lattice of the four-dimensional factor. -/
+def kummer (A : Action G V Λ) : Prop :=
+  ∃ (P : Type) (_ : Fintype P) (_ : Nonempty P) (D : Blocks G P)
+      (Q : KummerCoordinates A D) (c : V),
+    (∀ i j, j ∈ D.block i → ∃ a, D.σ a = Equiv.swap i j ∧ A.act a c - c ∈ Λ) ∧
+    ∀ a i j, j ∈ D.block i → Q.q i (A.act a c - c) - Q.q j (A.act a c - c) ∈ Λ
+
+/-- Betti numbers and the canonical splitting at each age-one sector.
+Restriction also detects the radical on the entire normal lattice. -/
+def profile : Prop :=
+  finrank ℚ A.orbSecond = 7 ∧ finrank ℝ A.orbThird = 8 ∧
+  finrank ℝ A.cubics = 4 ∧ finrank ℝ A.sectorForms = 4 ∧
+  ∀ g x, A.sector g x →
+    (g * g = 1 ∧ (∀ y, A.sector g y → A.same g y x) ∧
+      ∀ h y, A.sector h y → ∃ a, a * g * a⁻¹ = h) ∧
+    Function.Bijective (A.restriction g x) ∧
+    ∀ (w : A.orbSecond) (u : A.slice g),
+      (∀ v, (A.restriction g x w).2 ![u,v] = 0) ↔
+      ∀ v : Λ, w.val.1 ![A.includeSlice g u,v] = 0
 
 end Action
 
-/-- Low-degree rigidity for finite flat hyperkähler quotients. -/
-def Rigidity : Prop :=
+/-- Positive third degree forces generalized Kummer form as soon as one
+age-one sector occurs, or equivalently as soon as degree two has rank
+at least seven. Both criteria characterize the full affine model. -/
+def Classification : Prop :=
   ∀ {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V] [FiniteDimensional ℝ V]
     [Group G] [Finite G] {Λ : Submodule ℤ V} [DiscreteTopology Λ] [IsZLattice ℝ Λ]
-    (A : Action G V Λ), Nontrivial A.orbThird →
-      FiniteDimensional ℚ A.orbSecond ∧
-      ((∀ g x, ¬ A.sector g x) → finrank ℚ A.orbSecond ≤ 6) ∧
-      ∀ (g : G) (x : V), A.sector g x →
-        (g * g = 1 ∧ (∀ y, A.sector g y → A.same g y x) ∧
-         ∀ h y, A.sector h y → ∃ a, a * g * a⁻¹ = h) ∧
-        (∀ k : G, ∃ m : ℤ, -2 ≤ m ∧ m ≤ 2 ∧ ∀ u ∈ A.normal g, A.move g (A.ρ k u) = m • u) ∧
-        finrank ℚ A.orbSecond = 7 ∧
-        Module.Finite ℝ A.orbThird ∧ finrank ℝ A.orbThird = 8 ∧
-        finrank ℝ A.cubics = 4 ∧ finrank ℝ A.sectorForms = 4 ∧
-        ∃ v : Λ, v ≠ 0 ∧ (v : V) ∈ A.normal g ∧
-          finrank ℚ (A.orbSecond ⧸ A.vanishing v) = 4
+    (A : Action G V Λ),
+    (A.kummer ↔ Nontrivial A.orbThird ∧ ∃ g x, A.sector g x) ∧
+    (A.kummer ↔ Nontrivial A.orbThird ∧ 7 ≤ Module.rank ℚ A.orbSecond) ∧
+    (A.kummer → A.profile)
 
-/-- The reflective case already occurs in complex dimension four. -/
+/-- The classical sum-zero model of the generalized Kummer fourfold. -/
 def Attained : Prop :=
   ∃ (V : Type) (_ : NormedAddCommGroup V) (_ : InnerProductSpace ℝ V)
     (_ : FiniteDimensional ℝ V) (Λ : Submodule ℤ V) (_ : DiscreteTopology Λ)
     (_ : IsZLattice ℝ Λ) (A : Action (Equiv.Perm (Fin 3)) V Λ),
-    finrank ℝ V = 8 ∧ (∃ g x, A.sector g x) ∧
+    finrank ℝ V = 8 ∧ A.kummer ∧ (∃ g x, A.sector g x) ∧
       finrank ℚ A.orbSecond = 7 ∧ finrank ℝ A.orbThird = 8
 
-/-- The low-degree theorem, including attainment. -/
-def Claim.lowDegrees : Prop := Rigidity ∧ Attained
+/-- Classification with a sharp example. -/
+def Claim.generalizedKummer : Prop := Classification ∧ Attained
 
 end TruthMines.Results.SymplecticTorus

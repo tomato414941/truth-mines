@@ -18,7 +18,6 @@ variable {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [Group G] {Λ : Submodule ℤ V}
   {A : Action G V Λ} {g h : G} {x y z : V}
 
-
 section
 
 variable {M : Type} [AddCommGroup M]
@@ -71,42 +70,53 @@ lemma coordinates_surjective (ht : A.hasThird) (hx : A.sector g x)
   funext i
   fin_cases i <;> simp [fromEntries, smul_apply, minor_apply]
 
-lemma leading_surjective (ht : A.hasThird) (hx : A.sector g x)
-    (b : Basis (Fin 4) ℤ (A.slice g)) :
-    Function.Surjective (A.leading g x (A.framePoints g b)) := by
-  intro c
-  obtain ⟨w,h⟩ := coordinates_surjective ht hx b ![c 0,c 1,c 2,c 3,0,0,0]
-  refine ⟨w,?_⟩
-  funext i
-  fin_cases i
-  · exact congrFun h 0
-  · exact congrFun h 1
-  · exact congrFun h 2
-  · exact congrFun h 3
-
 lemma exact_dimensions (ht : A.hasThird) (hx : A.sector g x) :
-    FiniteDimensional ℚ A.orbSecond ∧ finrank ℚ A.orbSecond = 7 ∧
-    ∃ v : Λ, v ≠ 0 ∧ (v : V) ∈ A.normal g ∧
-      finrank ℚ (A.orbSecond ⧸ A.vanishing v) = 4 := by
+    FiniteDimensional ℚ A.orbSecond ∧ finrank ℚ A.orbSecond = 7 := by
   obtain ⟨b⟩ := Mirror.basis (show A.Mirror g from ⟨x,hx⟩)
-  have hb := basis_frame b
-  have hi := hb.injective ht hx
-  let := FiniteDimensional.of_injective _ hi
-  have e := LinearEquiv.ofBijective _ ⟨hi,coordinates_surjective ht hx b⟩
-  refine ⟨inferInstance,?_,_,hb.ne,hb.mem 0,?_⟩
-  · rw [e.finrank_eq,finrank_pi,Fintype.card_fin]
-  · have h : LinearMap.ker (A.leading g x (A.framePoints g b)) =
-        A.vanishing (A.framePoints g b 0) := by
-      refine le_antisymm (hb.radical ht hx) ?_
-      rintro w ⟨he,hr⟩
-      rw [LinearMap.mem_ker]
-      funext i
-      fin_cases i
-      · exact he _ _
-      · exact hr _
-      · exact hr _
-      · exact hr _
-    rw [← h,(LinearMap.quotKerEquivOfSurjective _ (leading_surjective ht hx b)).finrank_eq,
-      finrank_pi,Fintype.card_fin]
+  have hi := (basis_frame b).injective ht hx
+  let e := LinearEquiv.ofBijective _ ⟨hi,coordinates_surjective ht hx b⟩
+  exact ⟨FiniteDimensional.of_injective _ hi,
+    by rw [e.finrank_eq,finrank_pi,Fintype.card_fin]⟩
+
+lemma canonical_restriction (ht : A.hasThird) (hx : A.sector g x) :
+    Function.Bijective (A.restriction g x) := by
+  constructor
+  · rw [← LinearMap.ker_eq_bot, LinearMap.ker_eq_bot']
+    intro w h
+    obtain ⟨b⟩ := Mirror.basis (show A.Mirror g from ⟨x,hx⟩)
+    apply second_zero _ (sector_values ht hx w (congrArg Prod.fst h))
+    apply (basis_frame b).entry_all (involutions ht ⟨x,hx⟩)
+    intro i j
+    have e := congrArg (fun z => z.2 ![b i,b j]) h
+    change w.val.1 (fun k => A.includeSlice g (![b i,b j] k)) = 0 at e
+    have h₁ : (fun k => A.includeSlice g (![b i,b j] k)) =
+        ![A.framePoints g b i,A.framePoints g b j] := by
+      funext k
+      fin_cases k <;> rfl
+    rwa [h₁] at e
+  · rintro ⟨t,f⟩
+    let := Fintype.ofFinite G
+    obtain ⟨w,h,he⟩ := extend_form ht hx f t
+    exact ⟨w,Prod.ext h (AlternatingMap.ext he)⟩
+
+omit [Finite G] in
+lemma restriction_radical (ht : A.hasThird) (hx : A.sector g x) (w : A.orbSecond)
+    (u : A.slice g) :
+    (∀ v, (A.restriction g x w).2 ![u,v] = 0) ↔
+    ∀ v : Λ, w.val.1 ![A.includeSlice g u,v] = 0 := by
+  have e (v : A.slice g) : (A.restriction g x w).2 ![u,v] =
+      entry w (A.includeSlice g u) (A.includeSlice g v) := by
+    change w.val.1 (fun k => A.includeSlice g (![u,v] k)) = _
+    unfold entry
+    apply congrArg
+    funext k
+    fin_cases k <;> rfl
+  simp only [e]
+  constructor
+  · intro h
+    apply (involutions ht (show A.Mirror g from ⟨x,hx⟩)).row u.val.property w
+    intro v hv
+    exact h ⟨⟨v.val,hv⟩,v.property⟩
+  · exact fun h v => h (A.includeSlice g v)
 
 end TruthMines.Results.SymplecticTorus.Action

@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.SymplecticTorus.Standard
 public import TruthMines.Results.SymplecticTorus.Gain
 public import TruthMines.Results.SymplecticTorus.Minors
+public import TruthMines.Results.SymplecticTorus.AffineShifts
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
@@ -71,9 +72,9 @@ lemma positive : action.hasThird := by
   exact basis.ne_zero 0 h
 
 theorem attained : Attained := by
-  obtain ⟨_,h₂,_⟩ := Action.exact_dimensions positive zero_sector
+  obtain ⟨_,h₂⟩ := Action.exact_dimensions positive zero_sector
   obtain ⟨_,h₃,_⟩ := Action.third_dim positive zero_sector
   exact ⟨T,inferInstance,inferInstance,inferInstance,lattice,inferInstance,inferInstance,
-    action,dim,⟨s,0,zero_sector⟩,h₂,h₃⟩
+    action,dim,Action.kummer_of_mirror positive ⟨0,zero_sector⟩,⟨s,0,zero_sector⟩,h₂,h₃⟩
 
 end TruthMines.Results.SymplecticTorus.SumZero

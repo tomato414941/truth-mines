@@ -53,7 +53,6 @@ lemma lattice_span (A : Action G V Λ) (g : G) :
 /-- Four integral points spanning the normal over the reals suffice. -/
 structure Frame (A : Action G V Λ) (g : G) (b : Fin 4 → Λ) : Prop where
   mem : ∀ i, (b i : V) ∈ A.normal g
-  ne : b 0 ≠ 0
   span : Submodule.span ℝ (Set.range fun i => (b i : V)) = A.normal g
 
 lemma Frame.detect {b : Fin 4 → Λ} (hb : A.Frame g b) (p : Λ →ₗ[ℤ] ℚ)
