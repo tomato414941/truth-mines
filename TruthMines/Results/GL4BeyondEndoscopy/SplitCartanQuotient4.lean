@@ -111,6 +111,7 @@ theorem positiveIwasawaCoordinate4_AN (a : positiveDiagonal 4) (u : N4) (k : ort
       positiveDiagonalGL a*(rootChart 4 u).val := by
     dsimp [v]
     rw [rescaleEntries_group,positiveDiagonalGL_eq4,map_inv,inv_inv]
+    change Gn.diag d*(rootChart 4 u).val*(Gn.diag d)⁻¹*Gn.diag d = Gn.diag d*(rootChart 4 u).val
     group
   rw [← hv,← show realIwasawaHomeomorph 4 (a,v,k) =
       (rootChart 4 v).val*positiveDiagonalGL a*k.val from realIwasawaHomeomorph_apply 4 (a,v,k)]
@@ -140,7 +141,5 @@ theorem splitIwasawaShellCoordinate4_mem (h : splitTorus4) (g : RealGL4) :
       Icc (1:ℝ) (Real.exp 1))
   rw [Matrix.diagonal_mul_diagonal]
   simp only [Matrix.diagonal_apply_eq,abs_mul,abs_abs]
-  have ha (i : Fin 4) : |a.val i| = a.val i := abs_of_pos (a.property i)
-  simp_rw [ha]
 
 end TruthMines.Results.GL4BeyondEndoscopy
