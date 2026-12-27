@@ -61,6 +61,7 @@ theorem localYunVariable4_norm_le_half (v : FinPlace ℚ) {s : ℂ} (hs : 1 < s.
 def localYunDirichletTerm4 (v : FinPlace ℚ) (s : ℂ) (k : ℕ) : ℂ :=
   (localOrderIdealIndexCount4 P v k : ℂ)*localYunVariable4 v s^k
 
+omit [Fact (Irreducible (Polynomial.map (algebraMap ℤ ℚ) P))] [NumberField E₀] in
 theorem localOrderIdealIndexCount4_zero (v : FinPlace ℚ) :
     localOrderIdealIndexCount4 P v 0 = 1 := by
   unfold localOrderIdealIndexCount4
@@ -110,8 +111,11 @@ theorem localYunEulerDenominator4_ne_zero (v : FinPlace ℚ) {s : ℂ} (hs : 0 <
 degree. -/
 theorem localMonogenicAbove_card_le4 (v : FinPlace ℚ) :
     Fintype.card (Place.Above (algebraMap ℚ E₀) v.place) ≤ N := by
-  rw [←Place.sum_relDeg ℚ E₀ v.place,←Finset.card_univ]
-  exact Finset.card_le_sum (fun w _ => Nat.succ_le_of_lt (Place.relDeg_pos (algebraMap ℚ E₀) w.val))
+  calc
+    _ = ∑ _ : Place.Above (algebraMap ℚ E₀) v.place, (1 : ℕ) := by simp
+    _ ≤ ∑ w : Place.Above (algebraMap ℚ E₀) v.place, w.val.relDeg (algebraMap ℚ E₀) :=
+      Finset.sum_le_sum (fun w _ => Nat.succ_le_of_lt (Place.relDeg_pos (algebraMap ℚ E₀) w.val))
+    _ = _ := Place.sum_relDeg ℚ E₀ v.place
 
 /-- Uniform bound for the absolute positive-index mass at every place
 where the actual conductor numerator equals one. -/
@@ -128,7 +132,7 @@ theorem localYunDirichletTail4_le (hP : P.Monic) (v : FinPlace ℚ)
   have hx : x ≤ 1/2 := localYunVariable4_norm_le_half v hs
   have hx1 : x < 1 := hx.trans_lt (by norm_num)
   have hae (k : ℕ) : ‖localYunDirichletTerm4 P v s k‖ = a k := by
-    simp [localYunDirichletTerm4,a,x,norm_mul,norm_pow]
+    simp [localYunDirichletTerm4,a,x,norm_pow]
   have ha : Summable a :=
     (localYunDirichletTerm4_summable P hP v (zero_lt_one.trans hs)).norm.congr hae
   have hsum := (localOrderIdealIndexCount4_euler P v hP (x : ℂ)
