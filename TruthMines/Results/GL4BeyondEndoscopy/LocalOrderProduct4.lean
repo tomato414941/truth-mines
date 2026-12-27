@@ -454,6 +454,110 @@ theorem normalizedLocalOrderLattice4_finite (hP : P.Monic) :
     _ = (N.carrier.map q).comap q := congrArg (fun J : AddSubgroup (Z ⧸ H) => J.comap q) h
     _ = N.carrier := AddSubgroup.comap_map_eq_self hN
 
+
+/-- The maximal integer ring of the completed algebra is literally
+the finite product of the respective integer rings. -/
+def localProductIntegerEquiv4 : Z ≃+* ((w : W) → w.val.subring) where
+  toFun x w := ⟨x.val w,x.property w⟩
+  invFun x := ⟨fun w => (x w).val,fun w => (x w).property⟩
+  left_inv x := Subtype.ext rfl
+  right_inv x := funext fun w => Subtype.ext rfl
+  map_mul' _ _ := rfl
+  map_add' _ _ := rfl
+
+local instance localProductDVR4 (w : W) : IsDiscreteValuationRing w.val.subring := by
+  obtain ⟨z,rfl⟩ := (FinPlace.aboveEquiv (algebraMap ℚ E₀) v).surjective w
+  change IsDiscreteValuationRing (integers (Place.fin z.val).Completion)
+  infer_instance
+
+/-- A chosen genuine uniformizer in each of the actual component DVRs. -/
+def localProductUniformizer4 (w : W) : w.val.subring :=
+  Classical.choose (IsDiscreteValuationRing.exists_irreducible w.val.subring)
+
+theorem localProductUniformizer4_irreducible (w : W) :
+    Irreducible (localProductUniformizer4 P v w) :=
+  Classical.choose_spec (IsDiscreteValuationRing.exists_irreducible w.val.subring)
+
+/-- The canonical vector of uniformizer powers associated to a tuple
+of valuations. It is in the actual product integer ring. -/
+def localProductValuationGenerator4 (k : W → ℕ) : Z :=
+  (localProductIntegerEquiv4 P v).symm (fun w => (localProductUniformizer4 P v w)^k w)
+
+theorem localProductValuationGenerator4_ne_zero (k : W → ℕ) (w : W) :
+    (localProductValuationGenerator4 P v k).val w ≠ 0 := by
+  have h : (localProductUniformizer4 P v w)^k w ≠ 0 :=
+    pow_ne_zero _ (localProductUniformizer4_irreducible P v w).ne_zero
+  exact Subtype.coe_ne_zero.mpr h
+
+/-- Every ideal of the actual integer product which is nonzero in
+every component has a generator given by genuine uniformizer powers.
+The tuple indexes actual valuations, not formal Euler factors. -/
+theorem localProductIdeal_eq_valuationGenerator4 (I : Ideal Z)
+    (hI : ∀ w : W, ∃ x ∈ I, x.val w ≠ 0) :
+    ∃ k : W → ℕ, I = Ideal.span {localProductValuationGenerator4 P v k} := by
+  let e := localProductIntegerEquiv4 P v
+  let J := I.map e.toRingHom
+  let Jw (w : W) := J.map (Pi.evalRingHom (fun w : W => w.val.subring) w)
+  have hJw (w : W) : Jw w ≠ ⊥ := by
+    obtain ⟨x,hx,hx0⟩ := hI w
+    have hxmem : e x w ∈ Jw w :=
+      Ideal.mem_map_of_mem _ (Ideal.mem_map_of_mem _ hx)
+    intro hz
+    rw [hz,Ideal.mem_bot] at hxmem
+    exact hx0 (congrArg Subtype.val hxmem)
+  choose k hk using fun w =>
+    IsDiscreteValuationRing.ideal_eq_span_pow_irreducible (hJw w)
+      (localProductUniformizer4_irreducible P v w)
+  refine ⟨k,?_⟩
+  have hprod : Ideal.pi Jw = J := (Ideal.piOrderIso.symm_apply_apply J)
+  have hmem (x : Z) : x ∈ I ↔ ∀ w, e x w ∈ Jw w := by
+    have h' : x ∈ I ↔ e x ∈ J := by
+      constructor
+      · exact Ideal.mem_map_of_mem _
+      · intro hx
+        obtain ⟨y,hy,he⟩ := (Ideal.mem_map_iff_of_surjective e.toRingHom e.surjective).mp hx
+        exact e.injective he ▸ hy
+    rw [h',←hprod,Ideal.mem_pi]
+  ext x
+  rw [hmem,Ideal.mem_span_singleton']
+  constructor
+  · intro hx
+    have hm (w : W) : e x w ∈ Ideal.span {(localProductUniformizer4 P v w)^k w} := hk w ▸ hx w
+    choose d hd using fun w => Ideal.mem_span_singleton'.mp (hm w)
+    refine ⟨e.symm d,e.injective ?_⟩
+    rw [map_mul,e.apply_symm_apply]
+    change d * e (localProductValuationGenerator4 P v k) = e x
+    rw [show e (localProductValuationGenerator4 P v k) =
+      fun w => (localProductUniformizer4 P v w)^k w from e.apply_symm_apply _]
+    funext w
+    exact hd w
+  · rintro ⟨d,rfl⟩ w
+    rw [hk w]
+    apply Ideal.mem_span_singleton'.mpr
+    refine ⟨e d w,?_⟩
+    rw [map_mul,Pi.mul_apply]
+    exact congrArg (fun t => e d w * t w)
+      (show (fun w => (localProductUniformizer4 P v w)^k w) =
+        e (localProductValuationGenerator4 P v k) from (e.apply_symm_apply _).symm)
+
+theorem localProductValuationGenerator4_span_injective :
+    Function.Injective (fun k : W → ℕ => Ideal.span ({localProductValuationGenerator4 P v k} : Set Z)) := by
+  intro k l h
+  funext w
+  let e := localProductIntegerEquiv4 P v
+  let f := (Pi.evalRingHom (fun w : W => w.val.subring) w).comp e.toRingHom
+  have h' := congrArg (Ideal.map f) h
+  rw [Ideal.map_span,Ideal.map_span,Set.image_singleton,Set.image_singleton] at h'
+  have hk : f (localProductValuationGenerator4 P v k) = (localProductUniformizer4 P v w)^k w :=
+    congrFun (e.apply_symm_apply _) w
+  have hl : f (localProductValuationGenerator4 P v l) = (localProductUniformizer4 P v w)^l w :=
+    congrFun (e.apply_symm_apply _) w
+  rw [hk,hl,←IsDiscreteValuationRing.idealOrderIsoENat_symm_apply_coe_of_irreducible (k w)
+    (localProductUniformizer4_irreducible P v w),
+    ←IsDiscreteValuationRing.idealOrderIsoENat_symm_apply_coe_of_irreducible (l w)
+    (localProductUniformizer4_irreducible P v w)] at h'
+  exact_mod_cast (IsDiscreteValuationRing.idealOrderIsoENat w.val.subring).symm.injective h'
+
 end Local
 
 end TruthMines.Results.GL4BeyondEndoscopy
