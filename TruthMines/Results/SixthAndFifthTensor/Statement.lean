@@ -9,12 +9,12 @@ public import TruthMines.Results.MixedTensor.Statement
 Logarithmic zero-free intervals near the Euler boundary, without an exceptional
 real zero, obtained by augmenting `TruthMines.Results.MixedTensor.BaseSystem`
 with the unramified trace `eighthQuot` (`1 + Dᵢ(4) + Dᵢ(8)`) of Takeda's
-twisted symmetric-square transfer (`Math. Z.` 281 (2015), Theorem 7.1; cited as
+twisted symmetric-square L-function (`Math. Z.` 281 (2015), Theorem 7.1; cited as
 Theorem 3.5 in Thorner–Zhao, `arXiv:2601.04189v1`) applied to Kim's fifth-rank
 normalized fourth symmetric power `Dᵢ(4) = Sym⁴(πᵢ) ⊗ ωᵢ⁻² ∈ ℱ₅` of a
 cuspidal `GL₂` automorphic representation `πᵢ` not of solvable polyhedral
-type over a number field `F` (with central characters normalized to be trivial on the diagonally
-embedded `ℝ_{>0}`, so that poles of `GL₁`-twists occur only at `s = 1`, i.e.
+type over a number field `F` (with central characters normalized to be
+trivial on the diagonally embedded `ℝ_{>0}`, so that poles of `GL₁`-twists occur only at `s = 1`, i.e.
 `w = 0`, never at shifted imaginary points inside `closedBall 1 12`).
 
 In the `TruthMines.Results.Fourfold` disk coordinate `w = 200 (s - 1)` with
@@ -34,9 +34,11 @@ yielding explicit `[-1 / (10^14 * L), 0]` real-zero exclusion in `w`:
    (c) non-quadratic twist `χ² ≠ 1` (`Re(χ²) = 2 lam² - 1`, covering `χ ≠ 1`
        with `D(4) ⊗ χ = D(4)` where central characters force `χ⁵ = 1`, pole
        budget `3/4`).
-   Together with `TruthMines.Results.MixedTensor.Claim.twoQuarticCoincident`
-   this completes Thorner–Zhao Theorem 1.3(3) across `π ∼ π'`, and via the
-   exact divisor factorization
+   This treats the twist-equivalent case excluded by Thorner–Zhao Theorem
+   1.3(3). The third branch is included for completeness: the classical
+   zero-free conclusion for nonquadratic twists already follows from their
+   Proposition 1.1(8). The new application concerns the trivial and quadratic
+   twists outside previously known specializations. The exact divisor factorization
    `L(s, D(4) × (D(2) ⊗ χ)) = L(s, D(2) ⊗ χ) L(s, D(4) ⊗ χ) L(s, π, Sym⁶ ⊗ χ ω_π⁻³)`
    (where `L(s, D(2) ⊗ χ)` and `L(s, D(4) ⊗ χ)` are entire and free of
    exceptional real zeros by Thorner–Zhao Proposition 1.1(2) and Theorem 1.5)
@@ -50,9 +52,11 @@ yielding explicit `[-1 / (10^14 * L), 0]` real-zero exclusion in `w`:
    (escaping `MixedTensor.BaseSystem` at `n = 3`, where `π₂ ∼ π₁` violates
    pole-free `D₁(2) × D₂(2)`). Via
    `L(s, (π₀ boxtimes π₁) × (D₁(4) ⊗ χ)) = L(s, π₀ × (D₁(3) ⊗ χ)) L(s, π₀ × (π₁, Sym⁵) ⊗ χ ω₁⁻²)`
-   with entire first factor, this unconditionally excludes real zeros of the
-   degree-`12` `GL₂ × Sym⁵(GL₂)` quotient (and excludes real poles whenever
-   `D₀(3) ≁ D₁(3)` by Thorner–Zhao Theorem 12.1); and
+   the first factor is nonvanishing near 1 by Thorner–Zhao Theorem 12.1
+   in the unequal normalized-cube case, or by its factorization into the
+   adjoint and fourth-power standard functions in the equality case.
+   The classical application thus excludes both real zeros and real poles
+   of the degree-`12` `GL₂ × Sym⁵(GL₂)` quotient; and
 3. **`Claim.adjointFifth` (degree `30`, explicit width `1 / (10^14 * L)`)**:
    excludes real zeros on `[-1 / (10^14 * L), 0]` on `TakedaBase`
    (`n = 2`, without fourth-power separation) for two twist-inequivalent
@@ -87,7 +91,7 @@ def eighth (x : ι → ℝ) (j : ι) : ℝ :=
 /-- Unramified trace `1 + fourth x + eighth x = fourth x ^ 2 - (adj x - 1) * fourth x`
 of the `Sym²(D(4))` quotient
 `𝒬₈(s; π, 1) = L(s, D(4) × D(4)) L(s, D(4)) / L(s, D(2) × D(4))` obtained from
-Takeda's symmetric-square transfer on `D(4) ∈ ℱ₅`. -/
+Takeda's twisted symmetric-square L-function on `D(4) ∈ ℱ₅`. -/
 def eighthQuot (x : ι → ℝ) (j : ι) : ℝ :=
   1 + fourth x j + eighth x j
 
