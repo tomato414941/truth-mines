@@ -72,12 +72,16 @@ theorem partialRankinSelbergL_eq_exp_logSeries
   let g (x : V×ℕ) := (c x:ℂ)/(primePowerNorm F x:ℂ)^s
   have hsum : HasSum (fun v : V=>∑' k,g (v,k))
       (LSeries (fun m=>(hermitianPartialLogCoefficient F a m:ℂ)) s) := by
+    change HasSum (fun v : V=>∑' k,g (v,k))
+      (LSeries (fun m=>(primePowerCoefficient F c m:ℂ)) s)
     rw [hEq]
     exact hg.hasSum.prod_fiberwise fun v=>(hg.prod_factor v).hasSum
   have hlocal (v : V) : Complex.exp (∑' k,g (v,k)) =
       (((a v.val).tensor (a v.val).conj).eulerDen v.val s)⁻¹ := by
     let q : ℝ := v.val.asIdeal.absNorm
-    have hq : 1<q := by exact_mod_cast HeightOneSpectrum.one_lt_absNorm v.val
+    have hq : 1<q := by
+      dsimp [q]
+      exact_mod_cast HeightOneSpectrum.one_lt_absNorm v.val
     have hq₀ := zero_lt_one.trans hq
     have hsmall (z : ℂ) (hz : z∈eigenProducts ((a v.val).complexEigenvalues) ((a v.val).complexEigenvalues)) :
         ‖z*(spectralUnit v.val s:ℂ)‖<1 := by
