@@ -108,8 +108,8 @@ theorem valuationMultiplyNormalized4_span (hP : P.Monic)
   rw [himg]
   change Submodule.span Z (L '' (M.carrier : Set Z)) = _
   rw [←Submodule.map_span]
-  change (Ideal.span (M.carrier : Set Z) : Submodule Z Z).map L = _
-  rw [M.saturated]
+  have hm : Submodule.span Z (M.carrier : Set Z) = ⊤ := M.saturated
+  rw [hm]
   exact hspan.symm
 
 /-- Normalization by the saturation generator, staying inside the
@@ -140,14 +140,14 @@ def normalizeIntegralLocalOrderLattice4 (hP : P.Monic)
     have hspan : (Submodule.span Z (N : Set Z)).map L =
         (Ideal.span (M.carrier : Set Z) : Submodule Z Z) := by
       rw [Submodule.map_span,hLimg]
-      rfl
     have hz : z ∈ (Submodule.span Z (N : Set Z)).map L := by
       rw [hspan,hk]
       exact Ideal.mem_span_singleton_self z
     obtain ⟨x,hx,hLx⟩ := Submodule.mem_map.mp hz
     have hx1 : x = 1 := valuationGeneratorMul4_injective P v k (hLx.trans (by change z=z*1; simp))
-    apply Ideal.eq_top_iff_one.mpr
-    exact hx1 ▸ hx
+    rw [Ideal.eq_top_iff_one]
+    change (1 : Z) ∈ Submodule.span Z (N : Set Z)
+    simpa only [hx1] using hx
 
 theorem valuationMultiply_normalize4 (hP : P.Monic)
     (M : IntegralLocalOrderLattice4 P v hP) (k : W → ℕ)
