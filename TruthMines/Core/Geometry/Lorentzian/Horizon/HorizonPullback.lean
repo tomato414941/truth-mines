@@ -52,35 +52,31 @@ theorem exteriorDerivative_pullback_eq_zero {k : ℕ} (A : CoefficientSmoothForm
   have hF (w : X) (hw : w ∈ V) : ContDiffAt ℝ ∞ F w :=
     contMDiffAt_iff_contDiffAt.mp
       ((contMDiffAt_of_mem_maximalAtlas hd hw.2).comp w (hFc w hw))
-  have hFval (w : X) (hw : w ∈ V) : d.symm (F w) = f (c.symm w) :=
-    d.left_inv hw.2
-  have hcompose (w : X) (hw : w ∈ V) :
-      (mfderiv Iₘ Iₘ (d.symm : E → M) (F w)).comp (fderiv ℝ F w) =
-      (mfderiv Iₛ Iₘ f (c.symm w)).comp (mfderiv Iₛ Iₛ (c.symm : X → S) w) := by
-    have he : ((d.symm : E → M) ∘ F) =ᶠ[𝓝 w] f ∘ c.symm := by
-      filter_upwards [hV w hw] with z hz
-      exact hFval z hz
+  have hFDeriv (w : X) (hw : w ∈ V) :
+      fderiv ℝ F w = (mfderiv Iₘ Iₘ (d : M → E) (f (c.symm w))).comp
+        ((mfderiv Iₛ Iₘ f (c.symm w)).comp (mfderiv Iₛ Iₛ (c.symm : X → S) w)) := by
     have h₁ := mfderiv_comp w
-      ((contMDiffAt_symm_of_mem_maximalAtlas hd (d.map_source hw.2)).mdifferentiableAt (by simp))
-      ((contMDiffAt_iff_contDiffAt.mpr (hF w hw)).mdifferentiableAt (by simp))
+      ((contMDiffAt_of_mem_maximalAtlas hd hw.2).mdifferentiableAt (by simp))
+      ((hFc w hw).mdifferentiableAt (by simp))
     have h₂ := mfderiv_comp w (hf.contMDiffAt.mdifferentiableAt (by simp))
       ((contMDiffAt_symm_of_mem_maximalAtlas hc hw.1).mdifferentiableAt (by simp))
-    rw [mfderiv_eq_fderiv] at h₁
-    rw [he.mfderiv_eq (I := Iₛ) (I' := Iₘ)] at h₁
-    exact h₁.symm.trans h₂
+    change mfderiv Iₛ Iₘ F w = _ at h₁
+    rw [mfderiv_eq_fderiv,h₂] at h₁
+    exact h₁
   have hchartZero : (fun w => (chartForm A.field (f s) (F w)).compContinuousLinearMap
       (fderiv ℝ F w)) =ᶠ[𝓝 y] (fun _ => 0) := by
     filter_upwards [hV y hyV] with w hw
-    ext v
+    apply ContinuousAlternatingMap.ext
+    intro v
     have e := congrArg (fun B : (TangentSpace Iₛ (c.symm w)) [⋀^Fin k]→L[ℝ] ℝ =>
       B (fun i => mfderiv Iₛ Iₛ (c.symm : X → S) w (v i))) (hzero (c.symm w))
-    simp only [chartForm,ContinuousAlternatingMap.compContinuousLinearMap_apply,
+    simp only [ContinuousAlternatingMap.compContinuousLinearMap_apply,
       ContinuousAlternatingMap.zero_apply] at e ⊢
-    rw [hFval w hw]
-    have e' := congrArg (fun L : X →L[ℝ] TangentSpace Iₘ (f (c.symm w)) =>
-      fun i => L (v i)) (hcompose w hw)
-    simp only [ContinuousLinearMap.comp_apply] at e'
-    rwa [e']
+    change chartForm A.field (f s) (d (f (c.symm w))) (fun i => fderiv ℝ F w (v i)) = 0
+    rw [hFDeriv w hw]
+    simp only [ContinuousLinearMap.comp_apply]
+    exact (chartForm_at A.field (f s) (f (c.symm w)) hw.2
+      (fun i => mfderiv Iₛ Iₘ f (c.symm w) (mfderiv Iₛ Iₛ (c.symm : X → S) w (v i)))).trans e
   have hex := hchartZero.extDeriv_eq
   rw [extDeriv_pullback ((A.contDiffAt_chartForm (f s) (d.map_source hyV.2)).differentiableAt (by simp))
     (hF y hyV) (by simp)] at hex

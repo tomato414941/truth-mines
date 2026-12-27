@@ -64,7 +64,7 @@ def metricLowerOneForm (g : PseudoRiemannianMetric I₀ M) (K : Fld) (hK : ContM
     exact (DFunLike.congr_fun ((mdifferentiable_chart p).comp_symm_deriv hx) (v 0)).symm
   have hLv : L (B x (V x)) v = B x (V x) (v 0) := by
     change (ContinuousAlternatingMap.ofSubsingleton ℝ E ℝ (0 : Fin 1) (B x (V x))) v = _
-    exact ContinuousAlternatingMap.ofSubsingleton_apply_apply _ _ _
+    simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply]
   simp only [chartForm_apply,A,ContinuousAlternatingMap.ofSubsingleton_apply_apply,Function.comp_apply]
   rw [hLv]
   change g.form q (K q) (mfderiv I₀ I₀ (c.symm : E → M) x (v 0)) =
