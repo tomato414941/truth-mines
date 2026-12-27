@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.RealCyclicGroupHaar4
 public import TruthMines.Results.GL4BeyondEndoscopy.WeilShellCutoff4
+private import TruthMines.Core.MeasureTheory.FactorizationHaar
 
 /-! # Equivariant polynomial centralizer coordinate for actual Cartan cosets
 
@@ -120,7 +121,7 @@ def cartanCentralizerCoordinate4 (g : RealGL4) : H :=
   else 1
 
 include hmem in
-private theorem cartanCentralizerCoordinate_val4 (g : RealGL4)
+theorem cartanCentralizerCoordinate_val4 (g : RealGL4)
     (hg : g ∈ cartanProductChartDomain4 d S) :
     (cartanCentralizerCoordinate4 H d S hmem g).val.val =
       S.val * centralizerFirstVector4 d (g⁻¹*S) * S⁻¹.val := by
@@ -239,5 +240,62 @@ theorem realQuotientMeasureAbelian4_eq_shell
       (cartanCentralizerCoordinate4 H d S hmem)
       (measurable_cartanCentralizerCoordinate4 H d S hmem)
       (cartanCentralizerCoordinate_mul4 H d S hcomm hmem)
+
+/-- Inversion of the compact reference shell does not change the Haar
+calibration.  This permits the direct commutant coordinates in the cyclic
+product chart rather than their inverses. -/
+theorem realQuotientMeasureAbelian4_inv_shell
+    (hH : IsClosed (H : Set RealGL4)) (hComm : ∀ x y : H, x*y = y*x)
+    (B : Set H) (hBcompact : IsCompact B) (hBint : (interior B).Nonempty)
+    (V : ℝ) :
+    realQuotientMeasureAbelian4 H hH hComm (Inv.inv ⁻¹' B) V =
+      realQuotientMeasureAbelian4 H hH hComm B V := by
+  let : LocallyCompactSpace M4 := inferInstanceAs (LocallyCompactSpace (Fin 4 → Fin 4 → ℝ))
+  let : LocallyCompactSpace RealGL4 := (realGL_chart 4).locallyCompactSpace
+  let : SecondCountableTopology RealGL4 := generalLinearGroup_secondCountable 4
+  let : LocallyCompactSpace H := hH.isClosedEmbedding_subtypeVal.locallyCompactSpace
+  let : SecondCountableTopology H :=
+    (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : H → RealGL4)).secondCountableTopology
+  let : BorelSpace H := Subtype.borelSpace _
+  let μ₀ : Measure H := Measure.haar
+  let : IsMulRightInvariant μ₀ := ⟨fun g => by
+    have hL : Measure.map (g * ·) μ₀ = μ₀ := map_mul_left_eq_self μ₀ g
+    have hEq : (· * g : H → H) = (g * ·) := funext fun x => hComm x g
+    rwa [hEq]⟩
+  let C : PositiveCompacts H := ⟨⟨B,hBcompact⟩,hBint⟩
+  let : IsInvInvariant μ₀ := TruthMines.Core.HaarFactorization.invInvariant_of_left_right μ₀ C
+  have hB : μ₀ (Inv.inv ⁻¹' B) = μ₀ B :=
+    (Measure.measurePreserving_inv μ₀).measure_preimage hBcompact.measurableSet.nullMeasurableSet
+  have hBr : μ₀.real (Inv.inv ⁻¹' B) = μ₀.real B := congrArg ENNReal.toReal hB
+  unfold realQuotientMeasureAbelian4
+  change quotientMeasureLCSC H (realGLWeighted 4)
+    (ENNReal.ofReal (Place.positiveOrOne (V * (μ₀.real (Inv.inv ⁻¹' B))⁻¹)) • μ₀) hH =
+    quotientMeasureLCSC H (realGLWeighted 4)
+      (ENNReal.ofReal (Place.positiveOrOne (V * (μ₀.real B)⁻¹)) • μ₀) hH
+  rw [hBr]
+
+include hcomm hmem in
+theorem realQuotientMeasureAbelian4_eq_inverseShell4
+    (hH : IsClosed (H : Set RealGL4)) (hComm : ∀ x y : H, x*y = y*x)
+    (B : Set H) (hBcompact : IsCompact B) (hBint : (interior B).Nonempty)
+    (V : ℝ) (hV : 0 < V) :
+    realQuotientMeasureAbelian4 H hH hComm B V =
+      (ENNReal.ofReal V)⁻¹ • ((realGLWeighted 4).restrict
+        ((cartanCentralizerCoordinate4 H d S hmem) ⁻¹' (Inv.inv ⁻¹' B))).map (inverseCoset H) := by
+  have hE : (Inv.inv ⁻¹' B) = (Inv.inv '' B) := by
+    ext g
+    constructor
+    · intro hg; exact ⟨g⁻¹,hg,inv_inv g⟩
+    · rintro ⟨g,hg,rfl⟩; simpa using hg
+  have hC : IsCompact (Inv.inv ⁻¹' B) := hE ▸ hBcompact.image continuous_inv
+  have hI : (interior (Inv.inv ⁻¹' B)).Nonempty := by
+    obtain ⟨g,hg⟩ := hBint
+    refine ⟨g⁻¹,?_⟩
+    have hsub : Inv.inv ⁻¹' interior B ⊆ Inv.inv ⁻¹' B := preimage_mono interior_subset
+    apply interior_mono hsub
+    rw [(isOpen_interior.preimage continuous_inv).interior_eq]
+    simpa using hg
+  rw [← realQuotientMeasureAbelian4_inv_shell H hH hComm B hBcompact hBint V]
+  exact realQuotientMeasureAbelian4_eq_shell H d S hcomm hmem hH hComm _ hC hI V hV
 
 end TruthMines.Results.GL4BeyondEndoscopy

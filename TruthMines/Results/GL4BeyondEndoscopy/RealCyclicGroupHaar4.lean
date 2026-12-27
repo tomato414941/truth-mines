@@ -42,7 +42,8 @@ theorem isOpen_centralizerProductRange4 (d : V4) : IsOpen (centralizerProductRan
   rw [hR]
   exact (realGL_chart 4).isOpenMap _ hS
 
-theorem realGLWeighted_ac_Haar4 : realGLWeighted 4 ≪ realGLHaar 4 := by
+theorem realGLWeighted_eq_smul_Haar4 : ∃ c : ℝ≥0∞, c ≠ 0 ∧ c ≠ ∞ ∧
+    realGLWeighted 4 = c • realGLHaar 4 := by
   obtain ⟨c,hfin,heq⟩ := exists_realGLHaar_eq_smul_matrixDensity 4
   let : IsHaarMeasure (realGLHaar 4) := realGLHaar_isHaar 4
   have hc : c ≠ 0 := by
@@ -52,8 +53,21 @@ theorem realGLWeighted_ac_Haar4 : realGLWeighted 4 ≪ realGLHaar 4 := by
       (by simp : (interior (Set.univ : Set RealGL4)).Nonempty)).ne' h
   have h : realGLWeighted 4 = c⁻¹ • realGLHaar 4 := by
     rw [heq,smul_smul,ENNReal.inv_mul_cancel hc hfin,one_smul]
+  exact ⟨c⁻¹,ENNReal.inv_ne_zero.mpr hfin,ENNReal.inv_ne_top.mpr hc,h⟩
+
+theorem realGLWeighted_ac_Haar4 : realGLWeighted 4 ≪ realGLHaar 4 := by
+  obtain ⟨c,_,_,h⟩ := realGLWeighted_eq_smul_Haar4
   rw [h]
   exact Measure.smul_absolutelyContinuous
+
+/-- Left translation after inversion preserves the determinant-density measure. -/
+theorem realGLWeighted_inv_left4 (S : RealGL4) :
+    MeasurePreserving (fun g : RealGL4 => S*g⁻¹) (realGLWeighted 4) (realGLWeighted 4) := by
+  let : IsHaarMeasure (realGLHaar 4) := realGLHaar_isHaar 4
+  have hm := (measurePreserving_mul_left (realGLHaar 4) S).comp (realGLHaar_inv_measurePreserving 4)
+  obtain ⟨c,_,_,h⟩ := realGLWeighted_eq_smul_Haar4
+  rw [h]
+  exact ⟨hm.measurable,by rw [Measure.map_smul,hm.map_eq]⟩
 
 /-- Almost everywhere in the determinant-density normalization itself,
 not just in the compact-normalized Iwasawa Haar. -/

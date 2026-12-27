@@ -137,7 +137,7 @@ private theorem chartFrame_inv_col (x : M4) (hx : (chartFrame4 x).det ≠ 0) (i 
     (Matrix.nonsing_inv_mul (chartFrame4 x) (isUnit_iff_ne_zero.mpr hx))
   simpa [Matrix.mul_apply,chartFrame4_col_zero,Matrix.one_apply] using hh
 
-private theorem centralizerProduct_inv_poly4 (d : Fin 4 → ℝ) (x : M4)
+theorem centralizerProduct_inv_poly4 (d : Fin 4 → ℝ) (x : M4)
     (hx : x ∈ centralizerProductDomain4 d) :
     companionCentralizerLinear4 d (fun i => (centralizerProductChart4 d x)⁻¹ i 0) =
       (companionCentralizerLinear4 d (x 3))⁻¹ := by

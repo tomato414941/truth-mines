@@ -141,8 +141,12 @@ theorem isCompact_splitShell4 : IsCompact splitShell4 := by
     change 1 ≤ |(Matrix.diagonal (fun i => (a i:ℝ))).det|
     rw [Matrix.det_diagonal,Finset.abs_prod]
     have h : ∀ i : Fin 4, 1 ≤ |(a i:ℝ)| := fun i => by
-      simpa only [splitTorusHom4,MonoidHom.coe_mk,Matrix.diagonal_apply_eq] using (ha i).1
-    exact Finset.one_le_prod (fun i _ => h i)
+      have hi := (ha i).1
+      change 1 ≤ |(Matrix.diagonal (fun i => (a i:ℝ))) i i| at hi
+      rwa [Matrix.diagonal_apply_eq] at hi
+    rw [Fin.prod_univ_four]
+    exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le
+      (one_le_mul_of_one_le_of_one_le (h 0) (h 1)) (h 2)) (h 3)
 
 theorem isCompact_mixedShell4 : IsCompact mixedShell4 := by
   apply compact_group_shell4 mixedTorus4 isClosed_mixedTorus4 _ isClosed_mixedShell4 (Real.exp 1)
