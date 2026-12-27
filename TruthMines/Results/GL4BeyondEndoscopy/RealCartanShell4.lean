@@ -267,12 +267,18 @@ theorem realQuotientMeasureAbelian4_inv_shell
   have hB : μ₀ (Inv.inv ⁻¹' B) = μ₀ B :=
     (Measure.measurePreserving_inv μ₀).measure_preimage hBcompact.measurableSet.nullMeasurableSet
   have hBr : μ₀.real (Inv.inv ⁻¹' B) = μ₀.real B := congrArg ENNReal.toReal hB
-  unfold realQuotientMeasureAbelian4
-  change quotientMeasureLCSC H (realGLWeighted 4)
-    (ENNReal.ofReal (Place.positiveOrOne (V * (μ₀.real (Inv.inv ⁻¹' B))⁻¹)) • μ₀) hH =
-    quotientMeasureLCSC H (realGLWeighted 4)
-      (ENNReal.ofReal (Place.positiveOrOne (V * (μ₀.real B)⁻¹)) • μ₀) hH
-  rw [hBr]
+  let f (r : ℝ) : Measure (RealGL4 ⧸ H) :=
+    let a := ENNReal.ofReal (Place.positiveOrOne (V * r⁻¹))
+    let η : Measure H := a • μ₀
+    let : IsHaarMeasure η := Measure.IsHaarMeasure.smul μ₀
+      (ENNReal.ofReal_pos.mpr (Place.positiveOrOne_pos _)).ne' ENNReal.ofReal_ne_top
+    let : IsMulRightInvariant η := ⟨fun g => by
+      have hL : Measure.map (g * ·) η = η := map_mul_left_eq_self η g
+      have hEq : (· * g : H → H) = (g * ·) := funext fun x => hComm x g
+      rwa [hEq]⟩
+    quotientMeasureLCSC H (realGLWeighted 4) η hH
+  change f (μ₀.real (Inv.inv ⁻¹' B)) = f (μ₀.real B)
+  exact congrArg f hBr
 
 include hcomm hmem in
 theorem realQuotientMeasureAbelian4_eq_inverseShell4
