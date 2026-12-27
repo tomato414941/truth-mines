@@ -69,9 +69,9 @@ variable (hS : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) S)
 local notation "π" => cuspidalSummandAction μ χ S hS
 local notation "B" => boundedConstituent χ μ S
 
+set_option maxHeartbeats 700000 in
 /-- Actual cuspidal central character, principal triviality and cofinite
 recovery from the unordered native Satake roots. -/
-set_option maxHeartbeats 700000 in
 theorem cuspConstituent_centralCharacter_satake
     (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
     (hmin : ∀ A : ClosedSubmodule ℂ (cuspHilbert μ),
@@ -84,20 +84,14 @@ theorem cuspConstituent_centralCharacter_satake
         IsAdelicSatakeParameter (E:=S) π v a→∀ u : (Place.fin v).Completionˣ,
           (ω (Idele.single (.fin v) u):ℂ)=(a.eigenvalues.prod:ℂ)^v.ord u) := by
   obtain ⟨ω,hωc,hω⟩ := cuspConstituent_hasCentralCharacter μ χ hχ S hS hmin hS₀
-  obtain ⟨good,hgood,α,W,hW,f,hfr,hF,hf⟩ :=
-    exists_rapidBoundedConstituent_normalizedFactors μ χ S hS hχ hmin hS₀
+  obtain ⟨good,hgood,α,W,hW,f,hF,hf⟩ :=
+    exists_boundedConstituent_normalizedFactors μ χ S hS hχ hmin hS₀
   have hωf := boundedConstituent_centralLaw μ χ S hS ω hω f
   have hnon : globalWhittakerCoeff f.val.val 1≠0 := by
     change boundedWhittakerAt μ χ S 1 f≠0
     rw [hf]
     exact one_ne_zero
-  have hfn : ∃ g,f.val.val g≠0 := by
-    by_contra hn
-    push_neg at hn
-    apply hnon
-    have hz : f.val.val=(0:AdelicGL (n+1) K→ℂ) := funext hn
-    rw [hz]
-    simp [globalWhittakerCoeff]
+  have hfn := boundedConstituent_ne_zero_at_some_point μ χ S f hf
   refine ⟨ω,hωc,hω,fullCentralCharacter_principal_of_nonzero ω f.val.prop.left_invariant hfn hωf,?_⟩
   filter_upwards [hgood] with v hv a ha u
   let i : good := ⟨v,hv⟩
@@ -225,7 +219,7 @@ theorem exists_hecke_centralRatio_of_matchingBaseChange
     change (ω₁ (Idele.single (.fin v) u):ℂ)^d=(ω₂ (Idele.single (.fin v) u):ℂ)^d
     rw [ha,hb]
     have hcomm (x : ℂ) : (x^v.ord u)^d=(x^d)^v.ord u := by
-      simp only [←zpow_natCast,←zpow_mul]
+      simp only [←zpow_natCast,←_root_.zpow_mul]
       rw [mul_comm]
     rw [hcomm,hcomm]
     exact congrArg (fun z : ℂ=>z^v.ord u) (by

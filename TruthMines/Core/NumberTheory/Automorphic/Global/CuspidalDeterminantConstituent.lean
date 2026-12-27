@@ -14,6 +14,7 @@ set_option autoImplicit false
 open NumberField Matrix
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.RepresentationTheory
+open TruthMines.Core.LinearAlgebra.GeneralLinear
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
 variable (μ : MeasureTheory.Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
@@ -27,6 +28,7 @@ local notation "ρ" => cuspHilbertAction μ (Nat.succ_pos n) χ
 def heckeDetTwistConstituent (S : ClosedSubmodule ℂ V) : ClosedSubmodule ℂ V :=
   S.mapEquiv T
 
+set_option maxHeartbeats 600000 in
 @[simp] theorem heckeDetTwistConstituent_one (S : ClosedSubmodule ℂ V) :
     heckeDetTwistConstituent μ (1:CFT.Hecke K) S=S := by
   apply le_antisymm
@@ -36,11 +38,13 @@ def heckeDetTwistConstituent (S : ClosedSubmodule ℂ V) : ClosedSubmodule ℂ V
     have he : (heckeDetTwistCusp μ (1:CFT.Hecke K)).symm x=x := by
       apply (heckeDetTwistCusp μ (1:CFT.Hecke K)).injective
       simp
+    change (heckeDetTwistCusp μ (1:CFT.Hecke K)).symm x ∈ S at h
     rwa [he] at h
   · intro x hx
-    simpa only [heckeDetTwistCusp_one] using
-      (ClosedSubmodule.mem_mapEquiv_iff'
-        (heckeDetTwistCusp μ (1:CFT.Hecke K)).toContinuousLinearEquiv S x).mpr hx
+    have h := (ClosedSubmodule.mem_mapEquiv_iff'
+      (heckeDetTwistCusp μ (1:CFT.Hecke K)).toContinuousLinearEquiv S x).mpr hx
+    change heckeDetTwistCusp μ (1:CFT.Hecke K) x ∈ heckeDetTwistConstituent μ 1 S at h
+    rwa [heckeDetTwistCusp_one] at h
 
 theorem heckeDetTwistConstituent_invariant (S : ClosedSubmodule ℂ V)
     (hS : IsClosedInvariant ρ S) : IsClosedInvariant ρ (heckeDetTwistConstituent μ η S) := by
@@ -58,6 +62,7 @@ theorem heckeDetTwistConstituent_ne_bot (S : ClosedSubmodule ℂ V) (hS : S≠�
   apply hS
   exact (ClosedSubmodule.mapEquiv T).injective (h.trans (ClosedSubmodule.mapEquiv_bot_eq_bot T).symm)
 
+set_option maxHeartbeats 750000 in
 theorem heckeDetTwistConstituent_minimal (S : ClosedSubmodule ℂ V)
     (hmin : ∀ A : ClosedSubmodule ℂ V,IsClosedInvariant ρ A→A≤S→A≠⊥→A=S) :
     ∀ A : ClosedSubmodule ℂ V,IsClosedInvariant ρ A→
@@ -94,6 +99,7 @@ def heckeDetTwistConstituentEquiv (S : ClosedSubmodule ℂ V) :
     S ≃ₗᵢ[ℂ] heckeDetTwistConstituent μ η S :=
   (U).submoduleMap S.toSubmodule
 
+set_option maxHeartbeats 600000 in
 theorem heckeDetTwistConstituent_intertwines (S : ClosedSubmodule ℂ V)
     (hS : IsClosedInvariant ρ S) (g : AdelicGL (n+1) K) (x : S) :
     heckeDetTwistConstituentEquiv μ η S
@@ -111,20 +117,21 @@ the corresponding global Hecke twist. -/
 theorem heckeDetTwistConstituent_satake (S : ClosedSubmodule ℂ V)
     (hS : IsClosedInvariant ρ S) (v : FinPlace K) (hη : η.Unramified v)
     (a : SatakeParameter (n+1))
-    (ha : Spherical.IsAdelicSatakeParameter (cuspidalSummandAction μ χ S hS) v a) :
-    Spherical.IsAdelicSatakeParameter (cuspidalSummandAction μ χ (heckeDetTwistConstituent μ η S)
+    (ha : Spherical.IsAdelicSatakeParameter (E:=S) (cuspidalSummandAction μ χ S hS) v a) :
+    Spherical.IsAdelicSatakeParameter (E:=heckeDetTwistConstituent μ η S) (cuspidalSummandAction μ χ (heckeDetTwistConstituent μ η S)
       (heckeDetTwistConstituent_invariant μ χ η S hS)) v (a.twistHecke η v hη) := by
+  letI : CompleteSpace S := S.isClosed.completeSpace_coe
+  letI : CompleteSpace (heckeDetTwistConstituent μ η S) := (heckeDetTwistConstituent μ η S).isClosed.completeSpace_coe
   exact (adelicSatake_iff_of_unitaryEquiv
     (heckeDetTwistConstituentEquiv μ η S)
     (heckeDetTwistConstituent_intertwines μ χ η S hS) v _).mp (ha.detTwist η hη)
 /-- Finite order Hecke values viewed as the corresponding circle character. -/
 def heckeCircle (η : CFT.Hecke K) : Idele K→*Circle where
   toFun t := ⟨(η t:ℂ),by
-    change ‖(η t:ℂ)‖=1
-    exact CFT.Hecke.norm_coe_apply η t⟩
-  map_one' := by apply Subtype.ext; change (η 1:ℂ)=1; simp
+    simp [Submonoid.unitSphere, CFT.Hecke.norm_coe_apply]⟩
+  map_one' := by apply Circle.ext; change (η 1:ℂ)=1; simp
   map_mul' x y := by
-    apply Subtype.ext
+    apply Circle.ext
     change (η (x*y):ℂ)=(η x:ℂ)*(η y:ℂ)
     simp
 
@@ -144,7 +151,7 @@ theorem heckeDetTwistConstituent_fullCenter (S : ClosedSubmodule ℂ V)
     HasCentralAction (E:=heckeDetTwistConstituent μ η S)
       (cuspidalSummandAction μ χ (heckeDetTwistConstituent μ η S)
         (heckeDetTwistConstituent_invariant μ χ η S hS))
-      (heckeCircle η^(n+1)*ω) := by
+      (scalarAdelicGL (n+1)) (heckeCircle η^(n+1)*ω) := by
   intro t x
   obtain ⟨y,rfl⟩ := (heckeDetTwistConstituentEquiv μ η S).surjective x
   rw [←heckeDetTwistConstituent_intertwines μ χ η S hS]
