@@ -192,6 +192,10 @@ theorem heckeDetTwistConstituent_fullCenter (S : ClosedSubmodule ℂ V)
     dsimp [c]
     rw [heckeDetCharacter_scalar]
     rfl
-  exact centralAction_of_scalar_intertwining π₁ π₂ J c hJ (scalarAdelicGL (n+1)) ω _ hω hc
+  exact @centralAction_of_scalar_intertwining (AdelicGL (n+1) K) (Idele K) S S'
+    inferInstance inferInstance
+    (inferInstance : NormedAddCommGroup S) (inferInstance : InnerProductSpace ℂ S)
+    (inferInstance : NormedAddCommGroup S') (inferInstance : InnerProductSpace ℂ S')
+    π₁ π₂ J c hJ (scalarAdelicGL (n+1)) ω _ hω hc
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
