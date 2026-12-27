@@ -4,8 +4,8 @@ The arithmetic objects are Mathlib's actual number-field Hasse–Weil Euler prod
 the all-place continuous Galois-cohomological Sha kernel, the intrinsic adelic
 Tamagawa measure, and the relative number-field canonical heights. The modules
 do not assert the Birch and Swinnerton-Dyer conjecture. The quadratic
-analytic comparison below transfers weak BSD only under its stated
-continuation and arithmetic hypotheses, not the strong leading term.
+analytic comparison below derives the weak BSD two-out-of-three comparison from the
+actual corrected Euler identity and arithmetic hypotheses, not the strong leading term.
 
 ## Classical comparisons
 
@@ -57,23 +57,26 @@ continuation and arithmetic hypotheses, not the strong leading term.
   The explicit maps also identify the odd-primary groups, not merely their
   finiteness.
 
-- **Quadratic analytic descent of weak BSD.** [QuadraticAnalyticDescent.lean](QuadraticAnalyticDescent.lean)
-  proves `actual_quadratic_central_order_continuation`,
-  `weakBSDAndFiniteSha_quadratic_integral_synthesis`,
-  `weakBSDAndFiniteSha_quadratic_integral_cancel`, and
-  `weakBSDAndFiniteSha_quadratic_integral_rankZero_descent` for genuine elliptic curves,
-  with no assumed L-series factorization. The necessary integral short model
-  and integral quadratic square root always exist
-  (`exists_quadratic_integral_weakBSD_descent`, using
-  `QuadraticIntegralPresentation.lean`).
-  This combines the existing exact Sha and Mordell–Weil comparisons with the
-  actual [quadratic Euler products](../LFunction/QuadraticBaseChange/README.md).
-  The classical starting point is Dokchitser,
-  [*Notes on the Parity Conjecture*, §2.6 and §3](https://arxiv.org/pdf/1009.5389).
-  We derive central-order additivity via an explicit nonvanishing finite
-  correction, not by asserting the full bad-prime factorization.
-  Each implication concerns the genuine weak BSD and Sha-finiteness predicates;
-  continuations of the factors at the central point are required as stated.
+- **Quadratic central-order and weak BSD descent.**
+  [QuadraticAnalyticDescent.lean](QuadraticAnalyticDescent.lean) proves
+  `actual_quadratic_euler_correction` and
+  `actual_quadratic_central_order_continuation` for every caller's given
+  short model and quadratic generator, with all denominator clearing internal
+  (`QuadraticIntegralPresentation.lean`). Applications are
+  `weakBSDAndFiniteSha_quadratic_synthesis`,
+  `weakBSDAndFiniteSha_quadratic_cancel` (true two-out-of-three, including
+  the construction of the missing meromorphic continuation by normalization
+  of the quotient), and `weakBSDAndFiniteSha_quadratic_rankZero_descent`
+  (requiring the two factor continuations holomorphic at one).
+  They use the existing exact Sha and Mordell–Weil comparisons together with
+  the actual [quadratic Euler products](../LFunction/QuadraticBaseChange/README.md).
+  The classical relation is Dokchitser,
+  [*Notes on the Parity Conjecture*, §2.6 and §3](https://arxiv.org/pdf/1009.5389);
+  Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed., V Theorem 2.4
+  and Appendix C §16 specify the finite-field zeta polynomial and L-series,
+  and Exercise X.10.16 gives the rank comparison. The finite correction is
+  an analytic unit at the central point; no equality of the strong-BSD
+  leading term or all exceptional local factors is asserted.
 
 ## Normalizations and limits
 

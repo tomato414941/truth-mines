@@ -1,5 +1,5 @@
 module
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.Definitions
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.ModelInvariance
 
 /-! # Weak BSD and finite Tate–Shafarevich predicates. -/
 
@@ -37,5 +37,21 @@ theorem strongBSD_weakBSDAndFiniteSha {F : IntermediateField ℚ ℂ} [NumberFie
     WeakBSDAndFiniteSha F W :=
   ⟨h.1, strongBSD_weakBSD h⟩
 
+
+/-- Weierstrass coordinate-change invariance of `WeakBSD F W`. -/
+theorem weakBSD_variableChange_iff (F : IntermediateField ℚ ℂ) [NumberField F]
+    (W : WeierstrassCurve F) [W.IsElliptic] (C : VariableChange F) :
+    WeakBSD F (C • W) ↔ WeakBSD F W := by
+  unfold WeakBSD
+  simp only [hasMeromorphicHasseWeilL_variableChange_iff W C,
+    finrank_point_variableChange W C]
+
+/-- Weierstrass coordinate-change invariance of `WeakBSDAndFiniteSha F W`. -/
+theorem weakBSDAndFiniteSha_variableChange_iff (F : IntermediateField ℚ ℂ) [NumberField F]
+    (W : WeierstrassCurve F) [W.IsElliptic] (C : VariableChange F) :
+    WeakBSDAndFiniteSha F (C • W) ↔ WeakBSDAndFiniteSha F W := by
+  unfold WeakBSDAndFiniteSha
+  rw [Equiv.finite_iff (pointShaEquiv_variableChange F W C).toEquiv,
+    weakBSD_variableChange_iff F W C]
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.BSD

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.QuadraticCharPointCount
 public import Mathlib.AlgebraicGeometry.EllipticCurve.LFunction
 public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
 public import Mathlib.RingTheory.DiscreteValuationRing.Basic
@@ -1359,30 +1360,11 @@ private theorem card_twoIsogenyCurve_point_eq_sum {F : Type*} [Field F] [Fintype
     (Nat.card (twoIsogenyCurve F a b).toAffine.Point : ℤ) =
       1 + (Fintype.card F : ℤ) + ∑ x : F, quadraticChar F (x ^ 3 + a * x ^ 2 + b * x) := by
   classical
-  have hF : ringChar F ≠ 2 := ringChar_ne_two_of_two_ne_zero h2
-  let E := (twoIsogenyCurve F a b).toAffine
-  let Carrier := Unit ⊕ (Σ x : F, {y : F // y ^ 2 = x ^ 3 + a * x ^ 2 + b * x})
-  have hequiv : E.Point ≃ Carrier :=
-    { toFun := fun P ↦ match P with
-        | 0 => Sum.inl ()
-        | Point.some x y hns =>
-            Sum.inr ⟨x, y, (twoIsogenyCurve_nonsingular_iff h2 hb hdisc x y).mp hns⟩
-      invFun := fun c ↦ match c with
-        | Sum.inl () => 0
-        | Sum.inr ⟨x, y, hy⟩ =>
-            Point.some x y ((twoIsogenyCurve_nonsingular_iff h2 hb hdisc x y).mpr hy)
-      left_inv := fun P ↦ by rcases P with _ | ⟨x, y, hns⟩ <;> rfl
-      right_inv := fun c ↦ by rcases c with ⟨⟨⟩⟩ | ⟨x, y, hy⟩ <;> rfl }
-  have hnat : Nat.card E.Point =
-      1 + ∑ x : F, Fintype.card {y : F // y ^ 2 = x ^ 3 + a * x ^ 2 + b * x} := by
-    rw [Nat.card_congr hequiv, Nat.card_eq_fintype_card, Fintype.card_sum,
-      Fintype.card_unique, Fintype.card_sigma]
-  have hZ := congrArg (Nat.cast (R := ℤ)) hnat
-  push_cast at hZ
-  rw [hZ]
-  simp_rw [card_sqrts_int hF, Finset.sum_add_distrib]
-  simp
-  ring
+  letI := twoIsogenyCurve_isElliptic h2 hb hdisc
+  have h := TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.trace_frobenius_eq_neg_sum_quadraticChar
+    (ringChar_ne_two_of_two_ne_zero h2) (twoIsogenyCurve F a b) rfl rfl
+  simp [twoIsogenyCurve] at h
+  linarith
 
 /-- **Finite-field point-count equality across Vélu `2`-isogenies** (Silverman, GTM 106,
 Ch. V Exercise 5.4): over every finite field `F` with `(2 : F) ≠ 0`, `b ≠ 0`, and

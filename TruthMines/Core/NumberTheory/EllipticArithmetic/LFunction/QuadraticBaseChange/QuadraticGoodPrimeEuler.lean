@@ -15,16 +15,17 @@ open NumberField Ideal IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
 open WeierstrassCurve Polynomial
 open TruthMines.Core.NumberTheory.EllipticArithmetic
 open TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
+open TruthMines.Core.NumberTheory.EllipticArithmetic.QuadraticTwist
 open scoped Classical
 
 variable {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
-  [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
+  [Algebra K L] [FiniteDimensional K L]
 
 /-- The actual product of good local Hasse-Weil factors over a quadratic
 finite place agrees with the base and twist factors. Only primes dividing
 twice the radicand or the original integral discriminant are excluded. -/
 theorem quadratic_goodLocalEuler_product
-    (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L) (hg : g ≠ 1)
+    (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
     (A₀ B₀ e₀ : 𝓞 K) (s₀ : 𝓞 L)
     (hs : s₀^2 = algebraMap (𝓞 K) (𝓞 L) e₀)
     (hsg : g • s₀ = -s₀)
@@ -78,17 +79,17 @@ theorem quadratic_goodLocalEuler_product
       (Polynomial.eval x ((goodFiniteFieldEuler Ut).map (Int.castRingHom ℂ)))⁻¹ := by
     unfold numberFieldEulerFactor
     rw [numberField_localPolynomial_of_good_integral J v hdJ,hredJ]
-  have hfactor (w : finitePlaceFiber (L := L) v) :
+  have hfactor (w : FinPlace.Above (algebraMap K L) v) :
       numberFieldEulerFactor (W.baseChange L) z w.val =
         if IsSquare e then numberFieldEulerFactor W z v
         else numberFieldEulerFactor W z v * numberFieldEulerFactor T z v := by
     let q := w.val.asIdeal
-    let Q := finitePlaceFiberEquivPrimesOver v w
+    let Q := finitePlaceAboveEquivPrimesOver v w
     letI : q.IsMaximal := Ideal.IsPrime.isMaximal inferInstance w.val.ne_bot
     letI : q.LiesOver p := Q.property.2
     let l := (𝓞 L) ⧸ q
     letI : Field l := Ideal.Quotient.field q
-    have hcases := quadratic_prime_split_or_inert d g hg s₀ e₀ hs hsg p v.ne_bot h2 he Q
+    have hcases := quadratic_prime_split_or_inert d g s₀ e₀ hs hsg p v.ne_bot h2 he Q
     let IL := I.map (algebraMap (𝓞 K) (𝓞 L))
     have hWL : W.baseChange L = IL.baseChange L := by
       ext <;> simp [W,IL,WeierstrassCurve.baseChange,WeierstrassCurve.map,← IsScalarTower.algebraMap_apply]
@@ -131,11 +132,10 @@ theorem quadratic_goodLocalEuler_product
       change p.absNorm ^ 2 = w.val.asIdeal.absNorm at hnorm
       rw [← hnorm,Nat.cast_pow,← Complex.natCast_cpow_natCast_mul,Complex.cpow_nat_mul,hp]
       simp [mul_inv_rev,mul_comm]
-  letI : Fintype (finitePlaceFiber (L := L) v) := Fintype.ofFinite _
   let Q₀ : p.primesOver (𝓞 L) := Classical.choice inferInstance
-  have hcases := quadratic_prime_split_or_inert d g hg s₀ e₀ hs hsg p v.ne_bot h2 he Q₀
-  have hcard : Fintype.card (finitePlaceFiber (L := L) v) = if IsSquare e then 2 else 1 := by
-    rw [← Nat.card_eq_fintype_card,Nat.card_congr (finitePlaceFiberEquivPrimesOver (L := L) v),Nat.card_coe_set_eq]
+  have hcases := quadratic_prime_split_or_inert d g s₀ e₀ hs hsg p v.ne_bot h2 he Q₀
+  have hcard : Fintype.card (FinPlace.Above (algebraMap K L) v) = if IsSquare e then 2 else 1 := by
+    rw [← Nat.card_eq_fintype_card,Nat.card_congr (finitePlaceAboveEquivPrimesOver (L := L) v),Nat.card_coe_set_eq]
     rcases hcases with ⟨h,N,_,_⟩ | ⟨h,N,_,_⟩
     · rw [if_pos h,N]
     · rw [if_neg h,N]

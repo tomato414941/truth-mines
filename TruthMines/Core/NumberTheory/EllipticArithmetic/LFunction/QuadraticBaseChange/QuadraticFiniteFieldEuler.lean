@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.QuadraticTwistPoints
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.LangTheorem
-public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.QuadraticCharPointCount
 
 /-!
 # Quadratic finite-field point counts and actual good Euler-polynomial factorization
@@ -119,34 +119,15 @@ section ComplementaryCounts
 
 variable {k : Type} [Field k] [Fintype k]
 
-private def shortPointEquivRoots (A B : k) [(shortWeierstrassCurve A B).IsElliptic] :
-    (shortWeierstrassCurve A B).toAffine.Point ≃
-      Option (Σ x : k, {y : k // y ^ 2 = x ^ 3 + A * x + B}) where
-  toFun
-    | .zero => none
-    | .some x y h => some ⟨x, y, by
-        simpa [shortWeierstrassCurve] using
-          ((shortWeierstrassCurve A B).toAffine.equation_iff x y).mp h.1⟩
-  invFun
-    | none => .zero
-    | some ⟨x, y, h⟩ => .some x y
-        (Affine.equation_iff_nonsingular.mp (by
-          simpa [Affine.equation_iff, shortWeierstrassCurve] using h))
-  left_inv P := by cases P <;> rfl
-  right_inv P := by rcases P with _ | ⟨x, y, h⟩ <;> rfl
-
 private theorem card_shortCurve_eq_quadraticChar
     (hchar : ringChar k ≠ 2) (A B : k) [(shortWeierstrassCurve A B).IsElliptic] :
     (Nat.card (shortWeierstrassCurve A B).toAffine.Point : ℤ) =
       1 + ∑ x : k, (quadraticChar k (x ^ 3 + A * x + B) + 1) := by
   classical
-  rw [Nat.card_congr (shortPointEquivRoots A B), Nat.card_eq_fintype_card,
-    Fintype.card_option, Fintype.card_sigma, Nat.cast_add, Nat.cast_sum, Nat.cast_one]
-  rw [add_comm (∑ x : k, (Fintype.card {y : k // y ^ 2 = x ^ 3 + A * x + B} : ℤ)) 1]
-  apply congrArg (fun u : ℤ => 1 + u)
-  apply Finset.sum_congr rfl
-  intro x hx
-  simpa [Fintype.card_subtype] using quadraticChar_card_sqrts hchar (x ^ 3 + A * x + B)
+  have h := trace_frobenius_eq_neg_sum_quadraticChar hchar (shortWeierstrassCurve A B) rfl rfl
+  simp [shortWeierstrassCurve] at h
+  rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,mul_one]
+  linarith
 
 /-- The complementary point counts of a good short equation and its
 nonsquare quadratic twist over a finite field of odd characteristic. -/
@@ -194,8 +175,9 @@ section GoodEuler
 
 open Polynomial
 
-/-- The genuine good-reduction factor for the given finite-field elliptic
-curve, using its actual point count. -/
+/-- The degree-two polynomial of the finite-field point count. For an
+elliptic equation this is its genuine good-reduction Euler polynomial;
+no smooth good-reduction interpretation is asserted for a singular equation. -/
 def goodFiniteFieldEuler {k : Type} [Field k] [Finite k] [DecidableEq k]
     (W : WeierstrassCurve k) : ℤ[X] :=
   1 - C ((Nat.card k : ℤ) + 1 - Nat.card W.toAffine.Point) * X +

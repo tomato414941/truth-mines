@@ -58,21 +58,22 @@ theorem numberFieldEulerFactor_meromorphic_unit
     change AnalyticAt ℂ (fun t => (f t)⁻¹) s ∧ (f s)⁻¹ ≠ 0
     exact ⟨(hp s).inv (hf s hs), inv_ne_zero (hf s hs)⟩
 
-/-- A finite collection of actual local Euler factors does not alter the
-meromorphic order of an analytic continuation at the central point. -/
+/-- A finite collection of actual local Euler factors is meromorphic
+and is an analytic unit throughout the half-plane containing the central point. -/
 theorem finiteEulerFactors_meromorphic_unit
     (W : WeierstrassCurve K) (S : Finset (HeightOneSpectrum (𝓞 K))) :
     Meromorphic (fun s : ℂ => ∏ v ∈ S, numberFieldEulerFactor W s v) ∧
-      AnalyticAt ℂ (fun s : ℂ => ∏ v ∈ S, numberFieldEulerFactor W s v) 1 ∧
-      (∏ v ∈ S, numberFieldEulerFactor W 1 v) ≠ 0 := by
+      ∀ s : ℂ, (1:ℝ)/2 < s.re →
+        AnalyticAt ℂ (fun t : ℂ => ∏ v ∈ S, numberFieldEulerFactor W t v) s ∧
+        (∏ v ∈ S, numberFieldEulerFactor W s v) ≠ 0 := by
   induction S using Finset.induction_on with
   | empty =>
     simp only [Finset.prod_empty]
-    exact ⟨fun x => analyticAt_const.meromorphicAt, analyticAt_const, one_ne_zero⟩
+    exact ⟨fun x => analyticAt_const.meromorphicAt, fun _ _ => ⟨analyticAt_const,one_ne_zero⟩⟩
   | insert v S hv ih =>
     simp only [Finset.prod_insert hv]
     have h := numberFieldEulerFactor_meromorphic_unit W v
-    have hc := h.2 1 (by norm_num)
-    exact ⟨h.1.mul ih.1,hc.1.mul ih.2.1,mul_ne_zero hc.2 ih.2.2⟩
+    exact ⟨h.1.mul ih.1, fun s hs =>
+      ⟨(h.2 s hs).1.mul (ih.2 s hs).1,mul_ne_zero (h.2 s hs).2 (ih.2 s hs).2⟩⟩
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction

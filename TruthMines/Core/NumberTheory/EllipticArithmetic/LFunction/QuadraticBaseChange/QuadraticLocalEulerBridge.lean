@@ -29,21 +29,6 @@ theorem goodFiniteFieldEuler_map_equiv
   rw [Nat.card_congr e.symm.toEquiv,
     Nat.card_congr (weierstrassPointEquivOfRingEquiv e W).symm]
 
-/-- Compatibility of the short Weierstrass equation with change of coefficients. -/
-theorem shortWeierstrassCurve_map_ringHom
-    {R S : Type*} [CommRing R] [CommRing S] (f : R →+* S) (A B : R) :
-    (shortWeierstrassCurve A B).map f = shortWeierstrassCurve (f A) (f B) := by
-  ext <;> simp [shortWeierstrassCurve,WeierstrassCurve.map]
-
-/-- The actual discriminant scales by the sixth power of the twist radicand. -/
-theorem shortWeierstrassCurve_twist_delta
-    {R : Type*} [CommRing R] (A B e : R) :
-    (shortWeierstrassCurve (e^2*A) (e^3*B)).Δ =
-      e^6*(shortWeierstrassCurve A B).Δ := by
-  simp [shortWeierstrassCurve,WeierstrassCurve.Δ,WeierstrassCurve.b₂,
-    WeierstrassCurve.b₄,WeierstrassCurve.b₆,WeierstrassCurve.b₈]
-  ring
-
 section NumberFieldPlace
 
 variable {K : Type} [Field K] [NumberField K]

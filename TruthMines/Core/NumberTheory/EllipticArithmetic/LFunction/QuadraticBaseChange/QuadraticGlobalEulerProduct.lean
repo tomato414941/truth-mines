@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.QuadraticBaseChange.QuadraticLocalEulerBridge
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.FinitePlaceAnalyticUnit
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.Definitions
+public import TruthMines.Core.NumberTheory.Arith.Place.RelativeLemmas
 public import Mathlib.Topology.Algebra.InfiniteSum.Constructions
 public import Mathlib.Logic.Equiv.Sum
 
@@ -15,19 +15,15 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
 open NumberField Ideal IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
 open WeierstrassCurve
 open TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
-open TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
+open TruthMines.Core.NumberTheory.Arith
 open scoped Classical
 
 variable {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
   [Algebra K L] [FiniteDimensional K L]
 
-/-- The actual finite-place fiber of the number-field map. -/
-abbrev finitePlaceFiber (v : HeightOneSpectrum (𝓞 K)) :=
-  {w : HeightOneSpectrum (𝓞 L) // w.under (𝓞 K) = v}
-
 /-- The fiber is identified with primes lying over the given prime ideal. -/
-def finitePlaceFiberEquivPrimesOver (v : HeightOneSpectrum (𝓞 K)) :
-    finitePlaceFiber (L := L) v ≃ v.asIdeal.primesOver (𝓞 L) where
+def finitePlaceAboveEquivPrimesOver (v : HeightOneSpectrum (𝓞 K)) :
+    FinPlace.Above (algebraMap K L) v ≃ v.asIdeal.primesOver (𝓞 L) where
   toFun w := ⟨w.val.asIdeal,w.val.isPrime,⟨congrArg HeightOneSpectrum.asIdeal w.property.symm⟩⟩
   invFun Q :=
     ⟨⟨Q.val,Q.property.1,Ideal.ne_bot_of_mem_primesOver v.ne_bot Q.property⟩,
@@ -35,24 +31,17 @@ def finitePlaceFiberEquivPrimesOver (v : HeightOneSpectrum (𝓞 K)) :
   left_inv w := Subtype.ext (HeightOneSpectrum.ext rfl)
   right_inv Q := Subtype.ext rfl
 
-instance finitePlaceFiberFinite (v : HeightOneSpectrum (𝓞 K)) :
-    Finite (finitePlaceFiber (L := L) v) :=
-  Finite.of_injective (finitePlaceFiberEquivPrimesOver v) (finitePlaceFiberEquivPrimesOver v).injective
-
 /-- The product of the actual Euler factors above a single finite place. -/
 def localFiberEulerProduct (W : WeierstrassCurve K) (v : HeightOneSpectrum (𝓞 K)) (s : ℂ) : ℂ :=
-  letI := Fintype.ofFinite (finitePlaceFiber (L := L) v)
-  ∏ w : finitePlaceFiber (L := L) v, numberFieldEulerFactor (W.baseChange L) s w.val
+  ∏ w : FinPlace.Above (algebraMap K L) v, numberFieldEulerFactor (W.baseChange L) s w.val
 
 /-- The absolute Euler product regroups along the genuine finite-place fibers. -/
 theorem hasProd_localFiberEulerProduct (W : WeierstrassCurve K) {s : ℂ}
     (hs : (3:ℝ)/2 < s.re) :
     HasProd (fun v => localFiberEulerProduct (L := L) W v s) ((W.baseChange L).LSeries s) := by
-  let e := Equiv.sigmaFiberEquiv (HeightOneSpectrum.under (𝓞 K) :
-    HeightOneSpectrum (𝓞 L) → HeightOneSpectrum (𝓞 K))
+  let e := Equiv.sigmaFiberEquiv (FinPlace.comap (algebraMap K L))
   have hp := e.hasProd_iff.mpr (hasProd_numberFieldEulerFactor_LSeries (W.baseChange L) hs)
   refine hp.sigma fun v => ?_
-  letI := Fintype.ofFinite (finitePlaceFiber (L := L) v)
   exact hasProd_fintype _
 
 /-- Each actual finite-place fiber product is meromorphic globally and is
@@ -62,9 +51,8 @@ theorem localFiberEulerProduct_unit (W : WeierstrassCurve K) (v : HeightOneSpect
       ∀ s : ℂ, (1:ℝ)/2 < s.re →
         AnalyticAt ℂ (localFiberEulerProduct (L := L) W v) s ∧
           localFiberEulerProduct (L := L) W v s ≠ 0 := by
-  letI := Fintype.ofFinite (finitePlaceFiber (L := L) v)
   unfold localFiberEulerProduct
-  have h (w : finitePlaceFiber (L := L) v) :=
+  have h (w : FinPlace.Above (algebraMap K L) v) :=
     numberFieldEulerFactor_meromorphic_unit (W.baseChange L) w.val
   constructor
   · intro z

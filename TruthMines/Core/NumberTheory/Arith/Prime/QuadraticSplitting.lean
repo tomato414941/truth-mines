@@ -31,7 +31,7 @@ private theorem degree_two_product_cases {n e f : ℕ}
 
 section
 variable {K L : Type*} [Field K] [Field L] [NumberField K] [NumberField L]
-  [Algebra K L] [FiniteDimensional K L] [IsGalois K L]
+  [Algebra K L] [FiniteDimensional K L]
 
 attribute [local instance] Ideal.Quotient.field
 
@@ -39,7 +39,7 @@ attribute [local instance] Ideal.Quotient.field
 primes, with no assumption on the residue degree or ramification. -/
 theorem quadratic_prime_split_or_inert
     (d : Module.finrank K L = 2)
-    (g : L ≃ₐ[K] L) (g_ne : g ≠ 1)
+    (g : L ≃ₐ[K] L)
     (s : 𝓞 L) (e : 𝓞 K) (hs : s^2 = algebraMap (𝓞 K) (𝓞 L) e)
     (hgs : g • s = -s)
     (p : Ideal (𝓞 K)) [p.IsMaximal] (hp0 : p ≠ ⊥)
@@ -49,6 +49,8 @@ theorem quadratic_prime_split_or_inert
         (p.primesOver (𝓞 L)).ncard=2 ∧ q.1.ramificationIdx (𝓞 K)=1 ∧ q.1.inertiaDeg (𝓞 K)=1) ∨
     (¬ IsSquare (Ideal.Quotient.mk p e) ∧
         (p.primesOver (𝓞 L)).ncard=1 ∧ q.1.ramificationIdx (𝓞 K)=1 ∧ q.1.inertiaDeg (𝓞 K)=2) := by
+  letI : Algebra.IsQuadraticExtension K L := ⟨d⟩
+  letI : IsGalois K L := inferInstance
   letI : q.1.IsPrime := q.2.1
   letI : q.1.LiesOver p := q.2.2
   letI : IsGaloisGroup (L ≃ₐ[K] L) (𝓞 K) (𝓞 L) :=

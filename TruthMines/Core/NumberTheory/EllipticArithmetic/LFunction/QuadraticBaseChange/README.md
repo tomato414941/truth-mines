@@ -4,6 +4,9 @@ The classical quadratic twist relation is stated in Tim Dokchitser, *Notes on
 the Parity Conjecture*, §2.6, pp. 14–15, with the local Euler factors and
 Artin formalism in §3, Definition 3.4 and the following identities
 ([arXiv:1009.5389v2](https://arxiv.org/pdf/1009.5389)).
+The good-reduction polynomial and its L-series interpretation are
+classical in J. H. Silverman, *The Arithmetic of Elliptic Curves*, 2nd ed.,
+GTM 106, V Theorem 2.4 and Appendix C §16.
 Here we establish the central-order consequence using the actual Mathlib
 Hasse–Weil L-series and a direct finite-field argument. We do not assume the
 quadratic L-series factorization or an abstract Frobenius trace recurrence.
@@ -24,14 +27,18 @@ quadratic L-series factorization or an abstract Frobenius trace recurrence.
   Euler product over finite-place fibers; the exceptional finite factors
   have meromorphic continuations and are analytic nonzero on Re(s)>1/2
   by `FinitePlaceAnalyticUnit`.
-- `quadratic_corrected_continuation` (`QuadraticCorrectedContinuation.lean`) constructs
-  an actual continuation of the quadratic base-change L-series whenever its
-  two factors have continuations holomorphic at one, and proves the exact
-  sum of their central orders.
+- `quadratic_corrected_hasseWeil_product` (`QuadraticCorrectedContinuation.lean`)
+  gives the integral-model Euler identity with explicit finite correction.
+  The general `BSD.actual_quadratic_central_order_continuation`
+  (`BSD/QuadraticAnalyticDescent.lean`) constructs the actual continuation
+  from the two factors holomorphic at one and proves the exact sum of
+  their central orders for any caller's quadratic presentation.
 
 The result is the classical central-order identity and does not claim the
 uncorrected equality at all exceptional primes. The finite correction is
 explicit and is proved to be an analytic unit at one, which is sufficient
 for the analytic rank and weak BSD comparisons. It is not a leading-term
 identity for strong BSD. See [BSD](../../BSD/README.md) for the arithmetic
-descent, integral-model existence and all-rank cancellation theorems.
+descent, internal integral scaling and all-rank cancellation theorems.
+The general cancellation theorem constructs the missing continuation as
+a normalized quotient, rather than assuming it.

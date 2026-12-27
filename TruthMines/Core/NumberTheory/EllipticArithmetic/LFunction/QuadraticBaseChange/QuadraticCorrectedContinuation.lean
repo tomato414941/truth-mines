@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.QuadraticBaseChange.QuadraticGoodPrimeEuler
 public import Mathlib.RingTheory.DedekindDomain.Factorization
-public import Mathlib.Analysis.Meromorphic.Order
 
 /-! # Actual quadratic Euler descent with finite central-unit corrections -/
 
@@ -13,7 +12,6 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
 open NumberField IsDedekindDomain IsDedekindDomain.HeightOneSpectrum
 open WeierstrassCurve
 open TruthMines.Core.NumberTheory.EllipticArithmetic
-open TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
 open TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
 open scoped Classical
 
@@ -41,7 +39,7 @@ def quadraticBadPlaces (A B e : 𝓞 K) (he : e ≠ 0)
 factorization on the Hasse half-plane after multiplication by the
 finite Euler factors excluded at bad primes. -/
 theorem quadratic_corrected_hasseWeil_product
-    [IsGalois K L] (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L) (hg : g ≠ 1)
+    (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
     (A B e : 𝓞 K) (s : 𝓞 L)
     (he : e ≠ 0) (hΔ : (shortWeierstrassCurve A B).Δ ≠ 0)
     (hs : s^2 = algebraMap (𝓞 K) (𝓞 L) e) (hsg : g • s = -s)
@@ -64,7 +62,7 @@ theorem quadratic_corrected_hasseWeil_product
     hn (v.asIdeal.mul_mem_right _ (v.asIdeal.mul_mem_left _ h))
   have hΔ' : (shortWeierstrassCurve A B).Δ ∉ v.asIdeal :=
     fun h => hn (v.asIdeal.mul_mem_left _ h)
-  exact quadratic_goodLocalEuler_product d g hg A B e s hs hsg v h2 he' hΔ' z
+  exact quadratic_goodLocalEuler_product d g A B e s hs hsg v h2 he' hΔ' z
 
 theorem badFiberProduct_unit (W : WeierstrassCurve K) (S : Finset (HeightOneSpectrum (𝓞 K))) :
     Meromorphic (badFiberProduct (L := L) W S) ∧
@@ -88,60 +86,15 @@ theorem badBaseProduct_unit (W T : WeierstrassCurve K) (S : Finset (HeightOneSpe
     Meromorphic (badBaseProduct W T S) ∧
       ∀ z : ℂ, (1:ℝ)/2 < z.re →
         AnalyticAt ℂ (badBaseProduct W T S) z ∧ badBaseProduct W T S z ≠ 0 := by
-  induction S using Finset.induction_on with
-  | empty =>
-    simp only [badBaseProduct,Finset.prod_empty]
-    exact ⟨fun _ => analyticAt_const.meromorphicAt, fun _ _ => ⟨analyticAt_const,one_ne_zero⟩⟩
-  | insert v S hv ih =>
-    have heq : badBaseProduct W T (insert v S) =
-        ((fun z => numberFieldEulerFactor W z v) * (fun z => numberFieldEulerFactor T z v)) * badBaseProduct W T S := by
-      funext z
-      simp [badBaseProduct,hv]
-    rw [heq]
-    have hW := numberFieldEulerFactor_meromorphic_unit W v
-    have hT := numberFieldEulerFactor_meromorphic_unit T v
-    exact ⟨(hW.1.mul hT.1).mul ih.1,fun z hz =>
-      ⟨((hW.2 z hz).1.mul (hT.2 z hz).1).mul (ih.2 z hz).1,
-        mul_ne_zero (mul_ne_zero (hW.2 z hz).2 (hT.2 z hz).2) (ih.2 z hz).2⟩⟩
-
-/-- Construct the actual meromorphic continuation of the quadratic base-change
-L-series from the two factors, preserving the sum of their central orders.
-Unlike the elementary formal product identity, this includes the proved
-finite correction factors of the actual arithmetic L-series. -/
-theorem quadratic_corrected_continuation
-    [IsGalois K L] (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L) (hg : g ≠ 1)
-    (A B e : 𝓞 K) (s : 𝓞 L)
-    (he : e ≠ 0) (hΔ : (shortWeierstrassCurve A B).Δ ≠ 0)
-    (hs : s^2 = algebraMap (𝓞 K) (𝓞 L) e) (hsg : g • s = -s)
-    {L₁ L₂ : ℂ → ℂ}
-    (h₁ : HasMeromorphicHasseWeilL ((shortWeierstrassCurve A B).baseChange K) L₁)
-    (h₂ : HasMeromorphicHasseWeilL ((shortWeierstrassCurve (e^2*A) (e^3*B)).baseChange K) L₂) :
-    ∃ M : ℂ → ℂ,
-      HasMeromorphicHasseWeilL (((shortWeierstrassCurve A B).baseChange K).baseChange L) M ∧
-      meromorphicOrderAt M 1 = meromorphicOrderAt L₁ 1 + meromorphicOrderAt L₂ 1 := by
-  let W := (shortWeierstrassCurve A B).baseChange K
-  let T := (shortWeierstrassCurve (e^2*A) (e^3*B)).baseChange K
-  let S := quadraticBadPlaces A B e he hΔ
-  let Q : ℂ → ℂ := badFiberProduct (L := L) W S / badBaseProduct W T S
-  have hA := badFiberProduct_unit (L := L) W S
-  have hB := badBaseProduct_unit W T S
-  have hQmero : Meromorphic Q := hA.1.div hB.1
-  have hQanal : AnalyticAt ℂ Q 1 :=
-    (hA.2 1 (by norm_num)).1.div (hB.2 1 (by norm_num)).1 (hB.2 1 (by norm_num)).2
-  have hQne : Q 1 ≠ 0 :=
-    div_ne_zero (hA.2 1 (by norm_num)).2 (hB.2 1 (by norm_num)).2
-  refine ⟨Q*(L₁*L₂), ⟨hQmero.mul (h₁.1.mul h₂.1), hQanal.mul (h₁.2.1.mul h₂.2.1),?_⟩,?_⟩
-  · intro z hz
-    have hfac := quadratic_corrected_hasseWeil_product d g hg A B e s he hΔ hs hsg z hz
-    change (W.baseChange L).LSeries z * badBaseProduct W T S z =
-      (W.LSeries z * T.LSeries z) * badFiberProduct (L := L) W S z at hfac
-    have hb := (hB.2 z (by linarith)).2
-    change (badFiberProduct (L := L) W S z / badBaseProduct W T S z) * (L₁ z * L₂ z) =
-      (W.baseChange L).LSeries z
-    rw [h₁.2.2 z hz,h₂.2.2 z hz]
-    field_simp [hb]
-    linear_combination -hfac
-  · rw [meromorphicOrderAt_mul_of_ne_zero hQanal hQne,
-      meromorphicOrderAt_mul (h₁.1 1) (h₂.1 1)]
+  have heq : badBaseProduct W T S =
+      (fun z => ∏ v ∈ S, numberFieldEulerFactor W z v) *
+        (fun z => ∏ v ∈ S, numberFieldEulerFactor T z v) := by
+    funext z
+    simp [badBaseProduct,Finset.prod_mul_distrib]
+  rw [heq]
+  have hW := finiteEulerFactors_meromorphic_unit W S
+  have hT := finiteEulerFactors_meromorphic_unit T S
+  exact ⟨hW.1.mul hT.1, fun z hz =>
+    ⟨(hW.2 z hz).1.mul (hT.2 z hz).1, mul_ne_zero (hW.2 z hz).2 (hT.2 z hz).2⟩⟩
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction
