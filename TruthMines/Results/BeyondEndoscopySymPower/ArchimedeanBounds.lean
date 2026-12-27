@@ -263,10 +263,12 @@ private theorem U_logDeriv_eq_near_zero :
   have hU : U_mellin = fun z => xiEntire (1-4*z) / xiEntire (1+2*z) := by
     funext z
     rw [U_mellin, xiEntire_one_sub]
-  have had : DifferentiableAt ℂ (fun z => xiEntire (1-4*z)) w :=
-    (differentiable_xiEntire (1-4*w)).comp w (affine_minus_four_derivative w).differentiableAt
-  have hbd : DifferentiableAt ℂ (fun z => xiEntire (1+2*z)) w :=
-    (differentiable_xiEntire (1+2*w)).comp w (affine_plus_two_derivative w).differentiableAt
+  have had : DifferentiableAt ℂ (fun z => xiEntire (1-4*z)) w := by
+    change DifferentiableAt ℂ (xiEntire ∘ fun z => 1-4*z) w
+    exact (differentiable_xiEntire (1-4*w)).comp w (affine_minus_four_derivative w).differentiableAt
+  have hbd : DifferentiableAt ℂ (fun z => xiEntire (1+2*z)) w := by
+    change DifferentiableAt ℂ (xiEntire ∘ fun z => 1+2*z) w
+    exact (differentiable_xiEntire (1+2*w)).comp w (affine_plus_two_derivative w).differentiableAt
   rw [hU, logDeriv_fun_div w h₁w h₂w had hbd,
     logDeriv_fun_comp (differentiable_xiEntire _) (affine_minus_four_derivative w).differentiableAt,
     logDeriv_fun_comp (differentiable_xiEntire _) (affine_plus_two_derivative w).differentiableAt,
