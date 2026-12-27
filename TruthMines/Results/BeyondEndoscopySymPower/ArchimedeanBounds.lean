@@ -95,8 +95,12 @@ private theorem realLambdaZero_integral (s : ℝ) :
       xiPair.f_modif t).re =
       ∫ t in Ioi (0 : ℝ), ((t : ℂ) ^ ((s : ℂ) / 2 - 1) *
         xiPair.f_modif t).re at hre
-  rw [hre, setIntegral_congr_fun measurableSet_Ioi (fun t ht =>
-    lambdaWeight_eq ht s)]
+  have hi : (∫ t in Ioi (0 : ℝ), ((t : ℂ) ^ ((s : ℂ) / 2 - 1) *
+        xiPair.f_modif t).re) = ∫ t in Ioi (0 : ℝ), lambdaWeight s t := by
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro t ht
+    exact lambdaWeight_eq ht s
+  rw [hre, hi]
   ring
 
 theorem realLambdaZero_convex : ConvexOn ℝ Set.univ realLambdaZero := by
@@ -114,7 +118,7 @@ theorem realLambdaZero_convex : ConvexOn ℝ Set.univ realLambdaZero := by
     change t ^ (a*(x/2-1)+b*(y/2-1)) ≤ a*t^(x/2-1)+b*t^(y/2-1) at hh
     rw [lambdaWeight,hexp]
     have hr := mul_le_mul_of_nonneg_right hh (xiPair_f_re_nonneg ht)
-    simpa only [lambdaWeight, Pi.add_apply] using hr.trans_eq (by dsimp; ring)
+    simpa only [lambdaWeight, Pi.add_apply] using hr.trans_eq (by simp only [Pi.add_apply, lambdaWeight]; ring)
   rw [integral_add ((hint x).const_mul a) ((hint y).const_mul b), integral_const_mul,
     integral_const_mul] at hp
   linarith
@@ -133,7 +137,9 @@ theorem realLambdaZero_one_pos : 0 < realLambdaZero 1 := by
     rw [xiPair_f_top ht.1]
     exact mul_pos (Real.rpow_pos_of_pos (by linarith [ht.1]) _) (by simpa using xiTheta_sub_pos (by linarith [ht.1] : 0 < t))
   have hvol : 0 < (volume.restrict (Ioi (0 : ℝ))) (Ioo (1 : ℝ) 2) := by
-    rw [Measure.restrict_apply measurableSet_Ioo, inter_eq_left.mpr (fun t ht => show 0 < t from lt_trans zero_lt_one ht.1), Real.volume_Ioo]
+    have hsub' : Ioo (1 : ℝ) 2 ⊆ Ioi 0 :=
+      fun t ht => lt_trans zero_lt_one ht.1
+    rw [Measure.restrict_apply measurableSet_Ioo, inter_eq_left.mpr hsub', Real.volume_Ioo]
     norm_num
   exact hvol.trans_le (measure_mono hsub)
 
