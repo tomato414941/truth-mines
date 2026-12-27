@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.BeyondEndoscopySymPower.MellinSplitKernel
 public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
+public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Tactic.Linarith
@@ -168,6 +169,72 @@ theorem realLambdaZero_deriv_one_nonneg :
     unfold realLambdaZero
     simpa using congrArg Complex.re (completedRiemannZeta₀_one_sub (1 : ℂ))
   simpa [slope_def_field,e] using h
+
+private theorem lambda_one_real :
+    completedRiemannZeta₀ 1 = ((realLambdaZero 1 : ℝ) : ℂ) := by
+  unfold realLambdaZero
+  rw [show ((1 : ℝ) : ℂ) = 1 by norm_num, completedRiemannZeta₀_one,
+    show (4 : ℂ) * ↑Real.pi = ((4 * Real.pi : ℝ) : ℂ) by push_cast; rfl,
+    ← Complex.ofReal_log (by positivity : 0 ≤ 4 * Real.pi)]
+  rw [← Complex.ofReal_sub, ← Complex.ofReal_div, ← Complex.ofReal_add]
+  simp
+
+private theorem xiEntire_derivative (s : ℂ) :
+    HasDerivAt xiEntire
+      ((1 - 2*s) * completedRiemannZeta₀ s +
+        s*(1-s) * deriv completedRiemannZeta₀ s) s := by
+  have h₁ := (hasDerivAt_const s (1 : ℂ)).sub (hasDerivAt_id s)
+  have h₂ := ((hasDerivAt_id s).mul h₁).mul
+    (differentiable_completedZeta₀ s).hasDerivAt
+  convert h₂.sub_const (1 : ℂ) using 1
+  · funext x
+    rfl
+  · simp only [id_eq]
+    ring
+
+private theorem xiEntire_deriv_eq (s : ℂ) :
+    deriv xiEntire s = (1 - 2*s) * completedRiemannZeta₀ s +
+      s*(1-s) * deriv completedRiemannZeta₀ s := (xiEntire_derivative s).deriv
+
+private theorem xiEntire_derivative_one :
+    HasDerivAt xiEntire (-completedRiemannZeta₀ 1) 1 := by
+  convert xiEntire_derivative 1 using 1 <;> ring
+
+private theorem xiEntire_second_one :
+    HasDerivAt (deriv xiEntire)
+      (-2 * completedRiemannZeta₀ 1 - 2 * deriv completedRiemannZeta₀ 1) 1 := by
+  have hL := (differentiable_completedZeta₀ (1 : ℂ)).hasDerivAt
+  have hL' := (differentiable_completedZeta₀.analyticAt (1 : ℂ)).deriv.differentiableAt.hasDerivAt
+  have h₁ := ((hasDerivAt_const (1 : ℂ) (1 : ℂ)).sub
+    ((hasDerivAt_id (1 : ℂ)).const_mul 2)).mul hL
+  have h₂ := ((hasDerivAt_id (1 : ℂ)).mul
+    ((hasDerivAt_const (1 : ℂ) (1 : ℂ)).sub (hasDerivAt_id 1))).mul hL'
+  convert h₁.add h₂ using 1
+  · funext z
+    rw [xiEntire_deriv_eq]
+    rfl
+  · norm_num
+
+private theorem xi_logDeriv_one :
+    logDeriv xiEntire 1 = completedRiemannZeta₀ 1 := by
+  rw [logDeriv_apply, xiEntire_derivative_one.deriv, xiEntire_one]
+  ring
+
+private theorem xi_logDeriv_second :
+    HasDerivAt (logDeriv xiEntire)
+      (2*completedRiemannZeta₀ 1 + 2*deriv completedRiemannZeta₀ 1 -
+        completedRiemannZeta₀ 1 ^ 2) 1 := by
+  have h := xiEntire_second_one.div xiEntire_derivative_one (by simp : xiEntire 1 ≠ 0)
+  convert h using 1
+  · rw [xiEntire_one, xiEntire_derivative_one.deriv]
+    ring
+
+private theorem xi_logDeriv_second_re_pos :
+    0 < (deriv (logDeriv xiEntire) 1).re := by
+  rw [xi_logDeriv_second.deriv, lambda_one_real]
+  simp [Complex.mul_re, Complex.sub_re, pow_two]
+  have hp := mul_pos realLambdaZero_one_pos (sub_pos.mpr realLambdaZero_one_lt_two)
+  linarith [realLambdaZero_deriv_one_nonneg]
 
 end
 
