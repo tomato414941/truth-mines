@@ -323,7 +323,7 @@ private lemma exp_linear_sub_sq_le (t : ℝ) :
   have habs : |t| ^ 2 = t ^ 2 := sq_abs t
   nlinarith
 
-private lemma norm_dualArchComplexIntegrand4_le (r₂ : ℕ) (hr₂ : r₂ ≤ 3)
+lemma norm_dualArchComplexIntegrand4_le (r₂ : ℕ) (hr₂ : r₂ ≤ 3)
     {y : ℝ} (hy : 0 < y) {u : ℂ} (hu : 0 < u.re) :
     ‖dualArchComplexIntegrand4 r₂ y u‖ ≤
       ((2 * (2 * Real.pi) ^ (-u.re) * Real.Gamma u.re) ^ 3 *
