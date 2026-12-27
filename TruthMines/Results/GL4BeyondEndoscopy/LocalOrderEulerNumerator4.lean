@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.GL4BeyondEndoscopy.LocalOrderIdealIndex4
+public import TruthMines.Results.GL4BeyondEndoscopy.LocalOrderConductorValuations4
+public import TruthMines.Results.GL4BeyondEndoscopy.LocalConductorBoxes4
 public import Mathlib.Analysis.SpecificLimits.Normed
 
 /-! # The local polynomial numerator from the actual conductor
@@ -32,20 +33,57 @@ local instance normalizedLocalOrderLattice4_fintype (hP : P.Monic) :
   let : Finite (NormalizedLocalOrderLattice4 P v hP) := normalizedLocalOrderLattice4_finite P v hP
   exact Fintype.ofFinite _
 
+/-- Use the exact conductor valuations, rather than an arbitrary deep
+scalar conductor. This identifies the truncated finite numerator with
+the actual Gorenstein conductor quotient. -/
 def localOrderTailCutoff4 (hP : P.Monic) : W → ℕ :=
-  Classical.choose (localValuationValid4_finiteTail P v hP)
+  localConductorValuations4 P v hP
 
 theorem localOrderTailCutoff4_valid (hP : P.Monic)
     (M : NormalizedLocalOrderLattice4 P v hP) (k : W → ℕ) :
     localValuationValid4 P v hP M k ↔
-      localValuationValid4 P v hP M (fun w => min (k w) (localOrderTailCutoff4 P v hP w)) :=
-  (Classical.choose_spec (localValuationValid4_finiteTail P v hP)).1 M k
+      localValuationValid4 P v hP M (fun w => min (k w) (localOrderTailCutoff4 P v hP w)) := by
+  let c := localConductorValuations4 P v hP
+  let C₀ := localGorensteinConductor4 P v hP
+  let R := (monogenicLocalOrderIntoIntegers4 P v hP).range
+  let z₀ := localProductValuationGenerator4 P v k
+  let z₁ := localProductValuationGenerator4 P v (fun w => min (k w) (c w))
+  have hd : z₀-z₁ ∈ C₀ := by
+    rw [localConductorValuations4_spec,localValuationIdeal4_mem_iff]
+    intro w
+    rw [map_sub,Pi.sub_apply]
+    change (localProductUniformizer4 P v w)^c w ∣
+      (localProductUniformizer4 P v w)^k w-(localProductUniformizer4 P v w)^min (k w) (c w)
+    by_cases hk : k w ≤ c w
+    · rw [min_eq_left hk,sub_self]
+      exact dvd_zero _
+    · rw [min_eq_right (le_of_not_ge hk)]
+      exact dvd_sub (pow_dvd_pow _ (le_of_not_ge hk)) (dvd_refl _)
+  have hmul (x : monogenicLocalProductIntegers4 P v) : (z₀-z₁)*x ∈ R :=
+    localConductor4_le_embeddedOrder P v hP (C₀.mul_mem_right x hd)
+  constructor
+  · intro h x hx
+    have hz0 : z₀*x ∈ R := h x hx
+    have he : z₀*x-(z₀-z₁)*x=z₁*x := by ring
+    exact he ▸ R.sub_mem hz0 (hmul x)
+  · intro h x hx
+    have hz1 : z₁*x ∈ R := h x hx
+    have he : z₁*x+(z₀-z₁)*x=z₀*x := by ring
+    exact he ▸ R.add_mem hz1 (hmul x)
 
 theorem localOrderTailCutoff4_all_valid (hP : P.Monic)
     (M : NormalizedLocalOrderLattice4 P v hP) (k : W → ℕ)
     (hk : ∀ w, localOrderTailCutoff4 P v hP w ≤ k w) :
-    localValuationValid4 P v hP M k :=
-  (Classical.choose_spec (localValuationValid4_finiteTail P v hP)).2 M k hk
+    localValuationValid4 P v hP M k := by
+  intro x _
+  have hz : localProductValuationGenerator4 P v k ∈ localGorensteinConductor4 P v hP := by
+    rw [localConductorValuations4_spec,localValuationIdeal4_mem_iff]
+    intro w
+    change (localProductUniformizer4 P v w)^(localConductorValuations4 P v hP w) ∣
+      (localProductUniformizer4 P v w)^k w
+    exact pow_dvd_pow _ (hk w)
+  exact localConductor4_le_embeddedOrder P v hP
+    ((localGorensteinConductor4 P v hP).mul_mem_right x hz)
 
 abbrev LocalTruncatedTuple4 (hP : P.Monic) :=
   (w : W) → Fin (localOrderTailCutoff4 P v hP w+1)

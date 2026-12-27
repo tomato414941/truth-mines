@@ -66,21 +66,19 @@ def localConductorOrbitFiberEquiv4 (t : T) (x y : localConductorShell4 P v hP t)
   let g : U := b*a⁻¹
   have hg : g*a=b := by dsimp [g]; simp
   have hg' : g⁻¹*b=a := by rw [←hg,←mul_assoc,inv_mul_cancel,one_mul]
-  refine
-    { toFun := fun u => ⟨g*u.val,?_⟩
-      invFun := fun u => ⟨g⁻¹*u.val,?_⟩
-      left_inv := fun u => by
-        apply Subtype.ext
-        change g⁻¹*(g*u.val)=u.val
-        simp [←mul_assoc]
-      right_inv := fun u => by
-        apply Subtype.ext
-        change g*(g⁻¹*u.val)=u.val
-        simp [←mul_assoc] }
-  · rw [localConductorOrbitMap4_mul P v hP t g u.val a (u.property.trans ha.symm),hg]
-    exact hb
-  · rw [localConductorOrbitMap4_mul P v hP t g⁻¹ u.val b (u.property.trans hb.symm),hg']
-    exact ha
+  let fwd : {u : U // localConductorOrbitMap4 P v hP t u=x} →
+      {u : U // localConductorOrbitMap4 P v hP t u=y} := fun u => ⟨g*u.val,by
+    rw [localConductorOrbitMap4_mul P v hP t g u.val a (u.property.trans ha.symm),hg]
+    exact hb⟩
+  let rev : {u : U // localConductorOrbitMap4 P v hP t u=y} →
+      {u : U // localConductorOrbitMap4 P v hP t u=x} := fun u => ⟨g⁻¹*u.val,by
+    rw [localConductorOrbitMap4_mul P v hP t g⁻¹ u.val b (u.property.trans hb.symm),hg']
+    exact ha⟩
+  exact
+    { toFun := fwd
+      invFun := rev
+      left_inv := fun u => Subtype.ext (show g⁻¹*(g*u.val)=u.val by simp [←mul_assoc])
+      right_inv := fun u => Subtype.ext (show g*(g⁻¹*u.val)=u.val by simp [←mul_assoc]) }
 
 /-- Unit average of the exact lattice membership indicator at a
 valuation tuple. -/
