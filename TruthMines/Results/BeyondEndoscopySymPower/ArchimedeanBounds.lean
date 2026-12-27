@@ -118,7 +118,9 @@ theorem realLambdaZero_convex : ConvexOn ℝ Set.univ realLambdaZero := by
     change t ^ (a*(x/2-1)+b*(y/2-1)) ≤ a*t^(x/2-1)+b*t^(y/2-1) at hh
     rw [lambdaWeight,hexp]
     have hr := mul_le_mul_of_nonneg_right hh (xiPair_f_re_nonneg ht)
-    simpa only [lambdaWeight, Pi.add_apply] using hr.trans_eq (by simp only [Pi.add_apply, lambdaWeight]; ring)
+    change t ^ (a*(x/2-1)+b*(y/2-1)) * (xiPair.f_modif t).re ≤
+      a * lambdaWeight x t + b * lambdaWeight y t
+    exact hr.trans_eq (by unfold lambdaWeight; ring)
   rw [integral_add ((hint x).const_mul a) ((hint y).const_mul b), integral_const_mul,
     integral_const_mul] at hp
   linarith
