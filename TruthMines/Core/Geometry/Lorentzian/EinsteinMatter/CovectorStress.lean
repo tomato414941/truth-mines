@@ -27,9 +27,6 @@ local notation "I₀" => 𝓘(ℝ,E)
 local notation "Fld" => PseudoRiemannianMetric.TangentField I₀ M
 local notation "Conn" => CovariantDerivative I₀ E (TangentSpace I₀ : M → Type _)
 namespace PseudoRiemannianMetric
-variable (g : PseudoRiemannianMetric I₀ M) (p : M)
-local notation "V" => TangentSpace I₀ p
-local notation "Dual" => (V →L[ℝ] ℝ)
 
 /-- The inverse metric applied to two genuine covectors. -/
 def covectorPair (g : PseudoRiemannianMetric I₀ M) (p : M) (α β : TangentSpace I₀ p →L[ℝ] ℝ) : ℝ := β ((g.musical p).symm α.toLinearMap)
@@ -39,7 +36,7 @@ of the ordinary covector tensor product. -/
 theorem covectorPair_eq_metricTrace (g : PseudoRiemannianMetric I₀ M) (p : M) (α β : TangentSpace I₀ p →L[ℝ] ℝ) :
     g.covectorPair p α β = g.metricTrace p (α.smulRight β) := by
   classical
-  let b := Module.finBasis ℝ V
+  let b := Module.finBasis ℝ (TangentSpace I₀ p)
   have ha : α.toLinearMap = ∑ i, α (b i) • b.coord i := by
     apply b.ext
     intro j
@@ -53,10 +50,10 @@ theorem covectorPair_symm (g : PseudoRiemannianMetric I₀ M) (p : M) (α β : T
     g.covectorPair p α β = g.covectorPair p β α := by
   let u := (g.musical p).symm α.toLinearMap
   let v := (g.musical p).symm β.toLinearMap
-  have hu : ∀ w : V, g.form p u w = α w := by
+  have hu : ∀ w : TangentSpace I₀ p, g.form p u w = α w := by
     intro w
     exact DFunLike.congr_fun ((g.musical p).apply_symm_apply α.toLinearMap) w
-  have hv : ∀ w : V, g.form p v w = β w := by
+  have hv : ∀ w : TangentSpace I₀ p, g.form p v w = β w := by
     intro w
     exact DFunLike.congr_fun ((g.musical p).apply_symm_apply β.toLinearMap) w
   change β u = α v
@@ -185,6 +182,10 @@ theorem covectorStress_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc :
   have dY := oneForm_pair_mdifferentiable D A p Y hY
   have dZ := oneForm_pair_mdifferentiable D A p Z hZ
   have dG := NormalFrame.pairField_zero_firstJet g D hc Y Z hY hZ hY0 hZ0
+  have dG' : mvfderiv I₀ (g.pairField Y Z) p = 0 := by
+    unfold mvfderiv
+    rw [dG.mfderiv]
+    simp
   have drY := covariantOneForm_apply D A p Y hY t
   have drZ := covariantOneForm_apply D A p Z hZ t
   rw [hv,hY0] at drY
@@ -198,7 +199,7 @@ theorem covectorStress_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc :
   rw [ep,mvfderiv_sub (dY.mul dZ) (dp'.mul dG.mdifferentiableAt),
     mvfderiv_mul dY dZ,mvfderiv_mul dp' dG.mdifferentiableAt,
     mvfderiv_add (mdifferentiableAt_const.mul hn.1) hU,
-    mvfderiv_mul (show MDiffAt (fun _ : M => (1/2 : ℝ)) p from mdifferentiableAt_const) hn.1,dG.mfderiv,mvfderiv_const]
+    mvfderiv_mul (show MDiffAt (fun _ : M => (1/2 : ℝ)) p from mdifferentiableAt_const) hn.1,dG',mvfderiv_const]
   simp only [sub_apply,add_apply,smul_apply,smul_eq_mul,zero_apply,mul_zero,add_zero,
     zero_add,←drY,←drZ,hn.2, hv,hw,PseudoRiemannianMetric.pairField]
   ring
@@ -257,8 +258,12 @@ theorem covectorStress_divergence (g : PseudoRiemannianMetric I₀ M) (D : Conn)
     ring
   change g.metricTrace p ((bilinearCovariantDerivative D (covectorStress g A U) p _).flip w) = _
   rw [he]
-  simp only [L,map_add,map_sub,map_smul,smul_eq_mul,g.metricTrace_flip,
-    ←g.covectorPair_eq_metricTrace,g.covectorPair_metric_left,hj]
+  dsimp [L]
+  rw [map_sub,map_add,map_smul,g.metricTrace_flip p H,
+    ←g.covectorPair_eq_metricTrace p α (H.flip w),
+    ←g.covectorPair_eq_metricTrace p (g.form p w) J,
+    g.covectorPair_symm p α (H.flip w),g.covectorPair_metric_left p w J,hj]
+  simp only [smul_eq_mul]
   dsimp [H,α]
   ring
 
@@ -284,7 +289,8 @@ theorem scalarStress_divergence (g : PseudoRiemannianMetric I₀ M) (D : Conn) (
       (scalarWave g D φ hφ p - deriv V (φ p)) * mvfderiv I₀ φ p w := by
   dsimp only
   let A := (scalarZeroForm φ hφ).exteriorDerivative
-  rw [scalarStress,covectorStress_divergence]
+  unfold scalarStress
+  rw [covectorStress_divergence]
   have hs : (covariantOneForm D A p).flip w = covariantOneForm D A p w := by
     ext t
     exact scalarHessian_symmetric D ht φ hφ p t w
