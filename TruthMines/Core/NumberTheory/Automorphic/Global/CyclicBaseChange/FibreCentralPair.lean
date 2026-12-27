@@ -25,7 +25,7 @@ local notation "π₁" => cuspidalSummandAction (K:=F) (n:=n) μ χ₁ S₁ hS�
 local notation "π₂" => cuspidalSummandAction (K:=F) (n:=n) μ χ₂ S₂ hS₂
 local notation "C" => heckeBaseChangeKer e
 
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 500000 in
 /-- Actual matched base-change parameters force a finite-order ratio of
 the two genuine full central characters. -/
 theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
@@ -40,33 +40,26 @@ theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
       HasCentralAction (E:=S₁) π₁ (scalarAdelicGL (n+1)) ω₁ ∧
       HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂ ∧
       ∀ t,(ξ t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ) := by
-  let H₁ := @cuspConstituent_centralCharacter_satake (↥F)
-    F.toField hF n μ hμ χ₁ S₁ hS₁ hc₁ hmin₁ hS₁₀
-  let H₂ := @cuspConstituent_centralCharacter_satake (↥F)
-    F.toField hF n μ hμ χ₂ S₂ hS₂ hc₂ hmin₂ hS₂₀
-  let ω₁ := Classical.choose H₁
-  let ω₂ := Classical.choose H₂
-  have hω₁all := Classical.choose_spec H₁
-  have hω₂all := Classical.choose_spec H₂
-  have hω₁c := hω₁all.1
-  have hω₂c := hω₂all.1
-  have hω₁ := hω₁all.2.1
-  have hω₂ := hω₂all.2.1
-  have hω₁p := hω₁all.2.2.1
-  have hω₂p := hω₂all.2.2.1
-  have hω₁s := hω₁all.2.2.2
-  have hω₂s := hω₂all.2.2.2
+  obtain ⟨ω₁,hω₁c,hω₁,hω₁p,hω₁s⟩ :=
+    @cuspConstituent_centralCharacter_satake (↥F) F.toField hF n μ hμ χ₁ S₁ hS₁ hc₁ hmin₁ hS₁₀
+  trace "central character one"
+  obtain ⟨ω₂,hω₂c,hω₂,hω₂p,hω₂s⟩ :=
+    @cuspConstituent_centralCharacter_satake (↥F) F.toField hF n μ hμ χ₂ S₂ hS₂ hc₂ hmin₂ hS₂₀
+  trace "central character two"
   have haω : ∀ᶠ v : FinPlace F in cofinite,∀ u : (Place.fin v).Completionˣ,
       (ω₁ (Idele.single (.fin v) u):ℂ)=((a v).eigenvalues.prod:ℂ)^v.ord u := by
     filter_upwards [hgood,hω₁s] with v hv h
     exact h (a v) hv.1
+  trace "cofinite central one"
   have hbω : ∀ᶠ v : FinPlace F in cofinite,∀ u : (Place.fin v).Completionˣ,
       (ω₂ (Idele.single (.fin v) u):ℂ)=((b v).eigenvalues.prod:ℂ)^v.ord u := by
     filter_upwards [hgood,hω₂s] with v hv h
     exact h (b v) hv.2.1
+  trace "cofinite central two"
   have hdeg := eventually_unramified_degree_sum e
   obtain ⟨ξ,hξ⟩ := exists_hecke_centralRatio_of_matchingBaseChange e ω₁ ω₂ hω₁c hω₂c hω₁p hω₂p
     a b haω hbω (by filter_upwards [hgood,hdeg] with v hv hd; exact ⟨hd,hv.2.2⟩)
+  trace "ratio selected"
   exact ⟨ω₁,ω₂,ξ,hω₁,hω₂,hξ⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
