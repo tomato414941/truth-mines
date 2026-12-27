@@ -27,8 +27,8 @@ private theorem diagonal_conj_of_roots4 {F : Type*} [Field F]
     (A : Matrix (Fin 4) (Fin 4) F) (r : Fin 4 → F) (hr : Function.Injective r)
     (hroots : ∀ i, A.charpoly.IsRoot (r i)) :
     IsConj (Matrix.diagonal r) A := by
-  let T := A.toLin'
-  have hval (i : Fin 4) : T.HasEigenvalue (r i) := by
+  let T : Module.End F (Fin 4 → F) := A.toLin'
+  have hval (i : Fin 4) : Module.End.HasEigenvalue T (r i) := by
     apply (Module.End.hasEigenvalue_iff_isRoot_charpoly T _).mpr
     rwa [show T.charpoly = A.charpoly from LinearMap.charpoly_toLin' A]
   choose v hv using fun i => (hval i).exists_hasEigenvector
@@ -66,8 +66,9 @@ theorem isConj_of_charpoly_eq_separable4 {F : Type*} [Field F]
   have hS : S.card = 4 := by
     rw [show S.card = p.roots.toFinset.card from rfl,Multiset.toFinset_card_of_nodup (nodup_roots hp),
       ← hs.natDegree_eq_card_roots]
-    simpa using Matrix.charpoly_natDegree_eq_dim A'
-  let e : (S : Type*) ≃ Fin 4 := Fintype.equivFinOfCardEq (by simpa using hS)
+    change A'.charpoly.natDegree = 4
+    simp [Matrix.charpoly_natDegree_eq_dim]
+  let e : {x : E // x ∈ S} ≃ Fin 4 := Fintype.equivFinOfCardEq (by simpa using hS)
   let r : Fin 4 → E := fun i => (e.symm i).val
   have hr : Function.Injective r := fun i j h => e.symm.injective (Subtype.ext h)
   have hroots (i : Fin 4) : p.IsRoot (r i) := by
@@ -88,11 +89,8 @@ theorem vectorKrylovFrame4_map {R S : Type*} [CommRing R] [CommRing S]
       vectorKrylovFrame4 (A.map f) (fun i => f (v i)) := by
   ext i j
   change f (((A ^ j.val) *ᵥ v) i) = (((A.map f)^j.val) *ᵥ (fun i => f (v i))) i
-  rw [← Matrix.map_pow,Matrix.mulVec, dotProduct,map_sum]
-  apply Finset.sum_congr rfl
-  intro k _
-  rw [map_mul]
-  rfl
+  rw [← Matrix.map_pow]
+  simp only [Matrix.mulVec,dotProduct,map_sum,map_mul,Matrix.map_apply]
 
 theorem vectorKrylovFrame4_single_zero {R : Type*} [CommRing R] (A : Matrix (Fin 4) (Fin 4) R) :
     vectorKrylovFrame4 A (Pi.single 0 1) = krylovFrame4 A := by
@@ -124,6 +122,6 @@ theorem exists_vectorKrylovFrame4_det_ne_zero {F : Type*} [Field F]
       (g.val *ᵥ ((C^j.val) *ᵥ (Pi.single 0 1))) i
     rw [Matrix.mulVec_mulVec,hpow,← Matrix.mulVec_mulVec]
   rw [hV,vectorKrylovFrame4_single_zero,krylovFrame4_companion,Matrix.mul_one]
-  exact Matrix.isUnit_iff_isUnit_det.mp g.isUnit |>.ne_zero
+  exact ((Matrix.isUnit_iff_isUnit_det _).mp g.isUnit).ne_zero
 
 end TruthMines.Results.GL4BeyondEndoscopy
