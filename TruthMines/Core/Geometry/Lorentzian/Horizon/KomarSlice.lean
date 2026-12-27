@@ -6,6 +6,7 @@ public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.ConnectionSplit
 public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.MeanCurvature
 public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Expansion
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.ContDiff.FiniteDimension
 import Mathlib.Geometry.Manifold.VectorBundle.Hom
 import Mathlib.Tactic.Abel
 
@@ -79,7 +80,10 @@ private theorem komarFluxCovector_smooth_coords (m : SpacelikeMarking G X S) (D 
       rw [show range Iₛ = univ by simp,mfderivWithin_univ,
         ← AtlasChart.field_eq_inverse_derivative c hc (c.map_source hq) v,c.left_inv hq]
     unfold C ContinuousLinearMap.inCoordinates
-    simp [t,hs',Trivialization.symmL_apply ht]
+    simp only [ContinuousLinearMap.comp_apply,Trivial.fiberBundle_trivializationAt',
+      Trivial.continuousLinearMapAt_trivialization,ContinuousLinearMap.id_apply]
+    change m.komarFluxCovector D K q (t.symmL ℝ q v) = _
+    rw [hs']
   have hf (q : S) (hq : q ∈ c.source) (v : X) :
       ContMDiffAt Iₛ 𝓘(ℝ,ℝ) ∞ (fun r => m.komarFluxCovector D K r (AtlasChart.field c v r)) q := by
     have hpush : ContMDiffAt Iₛ (Iₘ).tangent ∞
@@ -229,6 +233,8 @@ theorem komarFlux_divergence (m : SpacelikeMarking G X S) (D : Conn)
         (mfderiv Iₛ Iₛ A.u s (b j)) (mfderiv Iₛ Iₛ A.u s (b i))) s = C (U j) s (b i) := by
       apply (AtlasChart.deriv_invertible A.u A.u_atlas hA.1).injective
       rw [AtlasChart.push_field A.u A.u_atlas _ hA.1,AtlasChart.connectionSymbol_apply (Module.finBasis ℝ X) A.u A.u_atlas C hA.1]
+      change mfderiv Iₛ Iₛ A.u s (C (U j) s (U i s)) =
+        mfderiv Iₛ Iₛ A.u s (C (U j) s (b i))
       rw [uval i]
     rw [uEq]
   have wein (i : _) : D N p (e i) = -mfderiv Iₛ Iₘ m.map s (m.shape B s (b i)) := by
