@@ -793,7 +793,13 @@ private theorem intervalZeta_distance {a b d : ℚ} (ha : 1/2≤a) (hab : a≤b)
   ring
 
 private structure ResidueRow where
-  low high slope highFour slopeFour halfWeight ratio : ℕ
+  low : ℕ
+  high : ℕ
+  slope : ℕ
+  highFour : ℕ
+  slopeFour : ℕ
+  halfWeight : ℕ
+  ratio : ℕ
 
 private def ep (i : ℕ) : ℚ :=
   if i≤75 then 1/4+(i:ℚ)/100
@@ -1041,6 +1047,143 @@ private def rowUpper (i : ℕ) : ℚ :=
   max B (s*B)
 
 private theorem row_test_zero : rowOK 0 := by decide
+
+private theorem expRecipBound_pos {a : ℚ} (ha : 0≤a) : 0<expRecipBound a := by
+  unfold expRecipBound
+  apply one_div_pos.mpr
+  have hterm : ∀ j ∈ Finset.range 48, 0≤(((3141592/1000000:ℚ)*a)^j/(j.factorial:ℚ)) := by
+    intro j _
+    positivity
+  have h₁ := Finset.single_le_sum hterm (show 0∈Finset.range 48 by simp)
+  norm_num at h₁
+  linarith
+
+private theorem exp_neg_pi_le_expRecipBound {a : ℚ} (ha : 0≤a)
+    {t : ℝ} (ht : (a:ℝ)≤t) : Real.exp (-Real.pi*t)≤(expRecipBound a:ℝ) := by
+  let x : ℝ := (3141592/1000000:ℝ)*(a:ℝ)
+  have haR : 0≤(a:ℝ) := by exact_mod_cast ha
+  have hx : 0≤x := by dsimp [x]; positivity
+  have hpi : (3141592/1000000:ℝ)≤Real.pi := by linarith [Real.pi_gt_d20]
+  have hxt : x≤Real.pi*t := by
+    unfold x
+    exact mul_le_mul hpi ht haR Real.pi_pos.le
+  have hsum := Real.sum_le_exp_of_nonneg hx 48
+  have hsum' : (0:ℝ)<∑ j∈Finset.range 48,x^j/(j.factorial:ℝ) := by
+    have hh := Finset.single_le_sum
+      (fun j (_ : j∈Finset.range 48) => show (0:ℝ)≤x^j/(j.factorial:ℝ) by positivity)
+      (show 0∈Finset.range 48 by simp)
+    norm_num at hh
+    linarith
+  have h := one_div_le_one_div_of_le hsum' (hsum.trans (Real.exp_le_exp.mpr hxt))
+  simpa [expRecipBound,x,Real.exp_neg,one_div, mul_comm] using h
+
+private theorem cosh_ratio_sharp {x q : ℝ} (hq : 0≤q)
+    (he : Real.exp (-x)≤q) : Real.cosh x / Real.cosh (2*x)≤q*(1+q^2) := by
+  let e := Real.exp (-x)
+  have he0 : 0<e := Real.exp_pos _
+  have heq : Real.cosh x/Real.cosh (2*x)=e*(1+e^2)/(1+e^4) := by
+    rw [Real.cosh_eq,Real.cosh_eq,show -(2*x)=2*(-x) by ring,
+      two_mul x,two_mul (-x),Real.exp_add,Real.exp_add]
+    unfold e
+    rw [Real.exp_neg]
+    field_simp [Real.exp_ne_zero]
+    <;> ring
+  rw [heq]
+  apply (div_le_self (by positivity) (by positivity : 1≤1+e^4)).trans
+  apply mul_le_mul he
+  · gcongr
+  · positivity
+  · exact hq
+
+private theorem qNormSq_lower {z : QPlane} {l : ℚ} (hl : 0≤l)
+    (h : l^2≤qNormSq z) : (l:ℝ)≤‖qval z‖ := by
+  apply (sq_le_sq₀ (by exact_mod_cast hl) (norm_nonneg _)).mp
+  rw [qval_normSq]
+  exact_mod_cast h
+
+private theorem qNormSq_upper {z : QPlane} {u : ℚ} (hu : 0≤u)
+    (h : qNormSq z≤u^2) : ‖qval z‖≤(u:ℝ) := by
+  apply (sq_le_sq₀ (norm_nonneg _) (by exact_mod_cast hu)).mp
+  rw [qval_normSq]
+  exact_mod_cast h
+
+private theorem row_pointwise {i κ : ℕ} (hi : rowOK i) (hκ : 2≤κ)
+    {t : ℝ} (ht : (ep i:ℝ)≤t) (ht' : t≤(ep (i+1):ℝ)) :
+    normalizedSquareResidue κ t≤(rowUpper i:ℝ) := by
+  let a := ep i
+  let b := ep (i+1)
+  let z := row i
+  let s : ℚ := z.halfWeight/10000
+  let r : ℚ := z.ratio/10000
+  let q := expRecipBound a
+  let c := (a+b)/2
+  let E₂ := intervalError (2*a) (2*b) (z.slope/1000)
+  let E₄ := intervalError (4*a) (4*b) (z.slopeFour/1000)
+  obtain ⟨ha,hab,hb,hw,hlo,hup,hd,hv,he,hs,hr⟩ := hi
+  have ha0 : 0<a := by linarith
+  have haR : 0<(a:ℝ) := by exact_mod_cast ha0
+  have hbR : (a:ℝ)≤b := by exact_mod_cast hab.le
+  have ht0 : 0<t := haR.trans_le ht
+  have hq : 0<q := expRecipBound_pos ha0.le
+  have hqR : 0<(q:ℝ) := by exact_mod_cast hq
+  have hdist₂ : ‖riemannZeta (1+I*((2*t:ℝ):ℂ))-qval (qZeta (2*c))‖≤(E₂:ℝ) := by
+    have hh := intervalZeta_distance (a:=2*a) (b:=2*b) (d:=z.slope/1000)
+      (by linarith) (by linarith) (by linarith) (by linarith) (by positivity)
+    rw [show (2*a+2*b)/2=2*c by unfold c; ring] at hh
+    exact hh hd (by push_cast; linarith) (by push_cast; linarith)
+  have hdist₄ : ‖riemannZeta (1+I*((4*t:ℝ):ℂ))-qval (qZeta (4*c))‖≤(E₄:ℝ) := by
+    have hh := intervalZeta_distance (a:=4*a) (b:=4*b) (d:=z.slopeFour/1000)
+      (by linarith) (by linarith) (by linarith) (by linarith) (by positivity)
+    rw [show (4*a+4*b)/2=4*c by unfold c; ring] at hh
+    exact hh he (by push_cast; linarith) (by push_cast; linarith)
+  have hl := qNormSq_lower (by positivity : 0≤(z.low/1000:ℚ)) hlo
+  have hu := qNormSq_upper (by positivity : 0≤(z.high/1000:ℚ)) hup
+  have hv' := qNormSq_upper (by positivity : 0≤(z.highFour/1000:ℚ)) hv
+  have hN₂ := norm_sub_norm_le (riemannZeta (1+I*((2*t:ℝ):ℂ))) (qval (qZeta (2*c)))
+  have hN₂' := norm_sub_norm_le (qval (qZeta (2*c))) (riemannZeta (1+I*((2*t:ℝ):ℂ)))
+  rw [norm_sub_rev] at hN₂'
+  have hN₄ := norm_sub_norm_le (riemannZeta (1+I*((4*t:ℝ):ℂ))) (qval (qZeta (4*c)))
+  have hL : (rowLower i:ℝ)≤‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖ := by
+    change ((max 0 (z.low/1000-E₂):ℚ):ℝ)≤_
+    push_cast
+    exact max_le (norm_nonneg _) (by linarith)
+  have hU : ‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖≤(rowUpperTwo i:ℝ) := by
+    change _≤((z.high/1000+E₂:ℚ):ℝ)
+    push_cast
+    linarith
+  have hV : ‖riemannZeta (1+I*((4*t:ℝ):ℂ))‖≤(rowUpperFour i:ℝ) := by
+    change _≤((z.highFour/1000+E₄:ℚ):ℝ)
+    push_cast
+    linarith
+  have hrR : 4*(1+16*t^2)/(1+4*t^2)*
+      (Real.cosh (Real.pi*t)/Real.cosh (2*(Real.pi*t)))≤(r:ℝ)^2 := by
+    have h₁ := pow_le_pow_left₀ haR.le ht 2
+    have h₂ := pow_le_pow_left₀ ht0.le ht' 2
+    have hn : 4*(1+16*t^2)≤4*(1+16*(b:ℝ)^2) := by linarith
+    have hd' : 1+4*(a:ℝ)^2≤1+4*t^2 := by linarith
+    have hfrac : 4*(1+16*t^2)/(1+4*t^2)≤4*(1+16*(b:ℝ)^2)/(1+4*(a:ℝ)^2) :=
+      (div_le_div_of_nonneg_right hn (by positivity)).trans
+        (div_le_div_of_nonneg_left (by positivity) (by positivity) hd')
+    have hcosh := cosh_ratio_sharp hqR.le (exp_neg_pi_le_expRecipBound ha0.le ht)
+    have h := mul_le_mul hfrac hcosh (by positivity) (by positivity)
+    calc
+      _ ≤ 4*(1+16*(b:ℝ)^2)/(1+4*(a:ℝ)^2)*((q:ℝ)*(1+(q:ℝ)^2)) := h
+      _ ≤ (r:ℝ)^2 := by
+        have h : ((4*(1+16*b^2)/(1+4*a^2)*q*(1+q^2):ℚ):ℝ)≤(r:ℝ)^2 := by exact_mod_cast hr
+        push_cast at h
+        linarith
+  have hsR : (s:ℝ)^2*(1+4*(b:ℝ)^2/9)≤1 := by
+    have h : ((s^2*(1+4*b^2/9):ℚ):ℝ)≤((1:ℚ):ℝ) := by exact_mod_cast hs
+    push_cast at h
+    exact h
+  have h := normalizedSquareResidue_interval hκ ht0 ht'
+    (s:=(s:ℝ)) (r:=(r:ℝ)) (L:=(rowLower i:ℝ))
+    (U:=(rowUpperTwo i:ℝ)) (V:=(rowUpperFour i:ℝ))
+    (by positivity) hsR (by positivity) hrR
+    (by unfold rowLower; push_cast; exact le_max_left _ _) hL hU hV
+  unfold rowUpper
+  push_cast
+  exact h
 
 end
 
