@@ -234,8 +234,7 @@ lemma productNF_series (hf : F.UniformAdmissible A_cond A_bad δ_arch A_prime)
     funext I
     exact idealConv_mul_hom (heckeIdeal χ) (heckeIdeal_add χ) _ _ I
   rw [hid] at hc
-  unfold productNF
-  exact mul_comm _ _ ▸ hc
+  simpa only [productNF, mul_comm] using hc
 
 private lemma norm_windowedIdeal_le (F : Family K d) (ha : 0 < a) (L : ℝ)
     (I : IdealFactor K) : ‖windowedIdeal F ha L I‖ ≤ ‖bCoeff F I‖ := by
@@ -311,6 +310,7 @@ theorem eventually_ready_nf (hd : 1 ≤ d)
       F.UniformAdmissible A_cond A_bad δ_arch A_prime → ReadyNF F p T := by
   obtain ⟨B,hB,hg⟩ := productNF_bound (K := K) hd hAc hAb hδ hδ' hAp p.apos p.xpos p.xsmall
   let C := intBound * 2 * B * edgeConstant k ξ
+  have hEdge := edgeConstant_pos k p.xpos
   have hC : 0 ≤ C := by have := intBound_nonneg; unfold C; positivity
   have hu := tendsto_rpow_atTop (p.apos.trans_le p.ale)
   filter_upwards [eventually_ge_atTop (2:ℝ),
@@ -965,6 +965,7 @@ theorem numberFieldHybridLogFreeDensity_aux : Claim.numberFieldHybridLogFreeDens
     have := strip_le_kRiesz K' d'
     exact (by omega : heckeStripDeg K' + 4 ≤ kRiesz K' d').trans (le_max_right _ _)
   obtain ⟨C,hC,hnear⟩ := edge_sample_nf (K := K') hd hAc hAb hδ hδ' hAp hp hk hk' hcost
+  have hξpos := p₀.xpos
   obtain ⟨Tfar,hTfar,hfar⟩ := fixed_margin_density_nf (K := K') hd hAc hAb hδ hδ' hAp h₀
     (by positivity : 0 < ε*(ξ'/20))
   obtain ⟨Tnear,htnear⟩ := eventually_atTop.mp hnear
