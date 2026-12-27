@@ -47,58 +47,99 @@ theorem PolyBound.shift {F : LengthTheory R} {W : FiniteComplex R} {d : ℕ}
   obtain ⟨C,hC,h⟩ := h
   exact ⟨C,hC,fun i => by rw [F.shift]; exact PolyBound.apply_int hC h i _ (by omega)⟩
 
-theorem PolyBound.headTensor {F : LengthTheory R} {W : FiniteComplex R} {d : ℕ}
-    (h : PolyBound F W d) (X : FiniteMod R) (n : ℕ) :
-    PolyBound F (finiteTensor (resolutionHead X n) W) d := by
-  by_cases hn : n=0
-  · subst n
-    have hz : ∀ i, IsZero ((resolutionHead X 0).obj.X i) := by
-      intro i
-      by_cases hi : 0 < i
-      · exact (resolutionHead X 0).zero i hi
-      · exact CochainComplex.isZero_of_isStrictlyGE
-          (TruthMines.Core.CategoryTheory.brutalGE X.freeCpx.obj 1) 1 i (by omega)
-    have hz' : ∀ i, IsZero ((tensor (resolutionHead X 0).obj W.obj).X i) := by
-      intro i
-      apply (IsZero.iff_id_eq_zero _).2
-      apply HomologicalComplex.mapBifunctor.hom_ext
-      intro a b hab
-      exact (summand_zero_left _ _ a b (hz a)).eq_of_src _ _
-    refine ⟨0,le_rfl,fun i => ?_⟩
-    rw [F.acyclic _ _ (fun j =>
-      ((HomologicalComplex.exactAt_iff (tensor (resolutionHead X 0).obj W.obj) j).mpr (ShortComplex.exact_of_isZero_X₂ _ (hz' j))).isZero_homology)]
+/-- Finite-head filtration inside an arbitrary fixed left and right
+tensor context, without making a strict associativity identification. -/
+theorem nestedCutBound (F : LengthTheory R) (W A : FiniteComplex R)
+    (P : FiniteFreeComplex R) (i : ℤ) (n : ℕ) :
+    F.value i (finiteTensor W (finiteTensor (P.toFiniteComplex.cut n) A)) ≤
+      ∑ j∈range (n+1), (P.rank j:ℝ)*F.value (i-j) (finiteTensor W A) := by
+  let K := P.toFiniteComplex
+  let T := rightFunctor A.obj ⋙ leftFunctor W.obj
+  have hpoint (j : ℕ) :
+      F.value i (finiteTensor W (finiteTensor ((FiniteComplex.single (P.obj.X (-(j:ℤ)))).shift j) A)) =
+        (P.rank j:ℝ)*F.value (i-j) (finiteTensor W A) := by
+    let B := FiniteComplex.single (P.obj.X (-(j:ℤ)))
+    let C := FiniteComplex.single (FiniteComplex.freeModule R (P.rank j))
+    rw [F.iso i _ ((finiteTensor W (finiteTensor B A)).shift j)
+      ((leftFunctor W.obj).mapIso (CochainComplex.mapBifunctorShift₁Iso _ _ (curriedTensor (ModuleCat R)) (j:ℤ)) ≪≫
+        CochainComplex.mapBifunctorShift₂Iso _ _ (curriedTensor (ModuleCat R)) (j:ℤ)), F.shift]
+    rw [F.iso _ _ (finiteTensor W (finiteTensor C A))
+      (T.mapIso ((HomologicalComplex.single (ModuleCat R) (.up ℤ) 0).mapIso (P.termIso j)))]
+    rw [F.iso _ _ (FiniteComplex.sum (fun _ : Fin (P.rank j) => finiteTensor W A))
+      ((leftFunctor W.obj).mapIso (freeSingleTensorIso A (P.rank j)) ≪≫ sumRightIso W _), F.sum]
     simp
-  obtain ⟨C,hC,h⟩ := h
-  let m := n-1
-  have he : (resolutionHead X n).obj = (X.freeCpx.toFiniteComplex.cut m).obj := by
-    change TruthMines.Core.CategoryTheory.brutalGE _ (-(n:ℤ)+1) =
-      TruthMines.Core.CategoryTheory.brutalGE _ (-(m:ℤ))
-    congr 1
-    dsimp [m]; omega
-  refine ⟨(∑ j ∈ range (m+1), (X.rank j:ℝ))*C, by positivity, fun i => ?_⟩
-  rw [F.iso _ _ (finiteTensor (X.freeCpx.toFiniteComplex.cut m) W)
-    ((rightFunctor W.obj).mapIso (eqToIso he))]
-  calc
-    _ ≤ ∑ j∈range (m+1), (X.rank j:ℝ)*F.value ((i:ℤ)-j) W := F.cutBound X.freeCpx W i m
-    _ ≤ ∑ j∈range (m+1), (X.rank j:ℝ)*(C*((i+1:ℕ):ℝ)^d) :=
-      sum_le_sum (fun j hj => mul_le_mul_of_nonneg_left (PolyBound.apply_int hC h i _ (by omega)) (by positivity))
-    _ = _ := by rw [← sum_mul]; ring
+  induction n with
+  | zero =>
+    rw [F.iso i _ (finiteTensor W (finiteTensor ((FiniteComplex.single (P.obj.X 0)).shift 0) A))
+      (T.mapIso K.cutZeroIso)]
+    simpa using (hpoint 0).le
+  | succ n ih =>
+    let S := K.cutSequence n
+    let B := FiniteComplex.ofIso (K.cut n) S.X₁ (K.cutSequence_leftIso n)
+    let C := FiniteComplex.ofIso ((FiniteComplex.single (P.obj.X (-((n+1:ℕ):ℤ)))).shift (n+1))
+      S.X₃ (K.cutSequence_rightIso n)
+    let J := (S.map (rightFunctor A.obj)).map (leftFunctor W.obj)
+    have h := (F.triangle i (finiteTensor W (finiteTensor B A))
+      (finiteTensor W (finiteTensor (K.cut (n+1)) A)) (finiteTensor W (finiteTensor C A))
+      J.f J.g J.zero (splitLeft W.obj _ (splitRight A.obj _ (K.cutSequence_split n)))).1
+    rw [F.iso i (finiteTensor W (finiteTensor B A)) (finiteTensor W (finiteTensor (K.cut n) A)) (T.mapIso (K.cutSequence_leftIso n)),
+      F.iso i (finiteTensor W (finiteTensor C A)) (finiteTensor W (finiteTensor ((FiniteComplex.single (P.obj.X (-((n+1:ℕ):ℤ)))).shift (n+1)) A))
+        (T.mapIso (K.cutSequence_rightIso n)), hpoint] at h
+    rw [sum_range_succ]
+    exact h.trans (add_le_add ih le_rfl)
 
 /-- The previously converted heads are finite complexes. Tensoring
 them into a fixed complex preserves its polynomial growth degree. -/
 theorem PolyBound.advance {F : LengthTheory R} {W A : FiniteComplex R} {d : ℕ}
     (h : PolyBound F (finiteTensor W A) d) (X : FiniteMod R) (n : ℕ) :
     PolyBound F (finiteTensor W (TruthMines.Results.AvramovComplexityCodepth.advance X A n)) d := by
-  let H := resolutionHead X n
-  let e : (finiteTensor W (TruthMines.Results.AvramovComplexityCodepth.advance X A n)).obj ≅
-      ((finiteTensor H (finiteTensor W A)).shift 1).obj :=
-    CochainComplex.mapBifunctorShift₂Iso _ _ (curriedTensor (ModuleCat R)) 1 ≪≫
-      (CategoryTheory.shiftFunctor _ (1:ℤ)).mapIso
-      ((HomologicalComplex.associator W.obj H.obj A.obj).symm ≪≫
-        (rightFunctor A.obj).mapIso (HomologicalComplex.braiding W.obj H.obj) ≪≫
-        HomologicalComplex.associator H.obj W.obj A.obj)
-  obtain ⟨C,hC,hb⟩ := (h.headTensor X n).shift 1
-  exact ⟨C,hC,fun i => by rw [F.iso i _ _ e]; exact hb i⟩
+  have hb : PolyBound F (finiteTensor W (finiteTensor (resolutionHead X n) A)) d := by
+    by_cases hn : n=0
+    · subst n
+      have hz : ∀ i, IsZero ((resolutionHead X 0).obj.X i) := by
+        intro i
+        by_cases hi : 0 < i
+        · exact (resolutionHead X 0).zero i hi
+        · exact CochainComplex.isZero_of_isStrictlyGE
+            (TruthMines.Core.CategoryTheory.brutalGE X.freeCpx.obj 1) 1 i (by omega)
+      have hz' : ∀ i, IsZero ((tensor (resolutionHead X 0).obj A.obj).X i) := by
+        intro i
+        apply (IsZero.iff_id_eq_zero _).2
+        apply HomologicalComplex.mapBifunctor.hom_ext
+        intro a b hab
+        exact (summand_zero_left _ _ a b (hz a)).eq_of_src _ _
+      have hz'' : ∀ i, IsZero ((tensor W.obj (tensor (resolutionHead X 0).obj A.obj)).X i) := by
+        intro i
+        apply (IsZero.iff_id_eq_zero _).2
+        apply HomologicalComplex.mapBifunctor.hom_ext
+        intro a b hab
+        exact (summand_zero_right _ _ a b (hz' b)).eq_of_src _ _
+      refine ⟨0,le_rfl,fun i => ?_⟩
+      rw [F.acyclic _ _ (fun j =>
+        ((HomologicalComplex.exactAt_iff (tensor W.obj (tensor (resolutionHead X 0).obj A.obj)) j).mpr
+          (ShortComplex.exact_of_isZero_X₂ _ (hz'' j))).isZero_homology)]
+      simp
+    obtain ⟨C,hC,h⟩ := h
+    let m := n-1
+    have he : (resolutionHead X n).obj = (X.freeCpx.toFiniteComplex.cut m).obj := by
+      change TruthMines.Core.CategoryTheory.brutalGE _ (-(n:ℤ)+1) =
+        TruthMines.Core.CategoryTheory.brutalGE _ (-(m:ℤ))
+      congr 1
+      dsimp [m]; omega
+    refine ⟨(∑ j ∈ range (m+1), (X.rank j:ℝ))*C, by positivity, fun i => ?_⟩
+    rw [F.iso _ _ (finiteTensor W (finiteTensor (X.freeCpx.toFiniteComplex.cut m) A))
+      ((rightFunctor A.obj ⋙ leftFunctor W.obj).mapIso (eqToIso he))]
+    calc
+      _ ≤ ∑ j∈range (m+1), (X.rank j:ℝ)*F.value ((i:ℤ)-j) (finiteTensor W A) :=
+        nestedCutBound F W A X.freeCpx i m
+      _ ≤ ∑ j∈range (m+1), (X.rank j:ℝ)*(C*((i+1:ℕ):ℝ)^d) :=
+        sum_le_sum (fun j hj => mul_le_mul_of_nonneg_left (PolyBound.apply_int hC h i _ (by omega)) (by positivity))
+      _ = _ := by rw [← sum_mul]; ring
+  obtain ⟨C,hC,hC'⟩ := hb.shift 1
+  exact ⟨C,hC,fun i => by
+    rw [F.iso _ _ ((finiteTensor W (finiteTensor (resolutionHead X n) A)).shift 1)
+      (CochainComplex.mapBifunctorShift₂Iso _ _ (curriedTensor (ModuleCat R)) 1)]
+    exact hC' i⟩
 
 /-- Fold the converted heads in the same order as the chain connectors. -/
 def headProduct (X : FiniteMod R) (A : FiniteComplex R) : List ℕ → FiniteComplex R
@@ -153,7 +194,7 @@ theorem mean_resolution_poly (s : ℕ) :
         congr 1
         have hj' := mem_range.mp hj; omega
       rw [he]
-      simp only [Nat.zero_sub, pow_zero, mul_one]
+      rw [show (0+1-1:ℕ)=0 by omega, pow_zero, mul_one]
       by_cases hi : i ≤ G.e
       · exact sum_le_sum_of_subset_of_nonneg (range_mono (by omega)) (fun j hj _ => G.baseTheory.nonneg _ _)
       · have hsub : range (G.e+1) ⊆ range (i+1) := range_mono (by omega)

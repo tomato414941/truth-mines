@@ -107,10 +107,11 @@ theorem cutConnector_kernel_bound (G : MaximalGenerators R) (X : FiniteMod R)
         (CochainComplex.mapBifunctorShift₂Iso K S.X₁ (curriedTensor (ModuleCat R)) 1).hom =
       F.map (cutTailIso X A n ns).inv ≫ connector J (splitLeft K S s) := by
       dsimp only [cutConnector]
-      rw [Functor.map_comp, Functor.map_comp]
-      simp only [Category.assoc]
-      rw [← Functor.map_comp_assoc,
-        Iso.hom_inv_id, Functor.map_id, Category.id_comp]
+      simp only [Functor.map_comp, Category.assoc]
+      have hcancel : F.map (cutTargetIso X A n ns).hom ≫ F.map (cutTargetIso X A n ns).inv = 𝟙 _ := by
+        rw [← Functor.map_comp, Iso.hom_inv_id]
+        exact F.map_id _
+      rw [reassoc_of% hcancel]
       change _ ≫ map (𝟙 K) (connector S s) ≫ _ = _
       rw [connector_tensorLeft]
     change H.map (F.map (cutConnector X A n ns)) ≫
@@ -120,7 +121,6 @@ theorem cutConnector_kernel_bound (G : MaximalGenerators R) (X : FiniteMod R)
     rw [← Functor.map_comp_assoc, hchain, Functor.map_comp, Category.assoc]
     change e₃.inv ≫ homologyMap (connector J (splitLeft K S s)) (-i) ≫ _ = _
     rw [connector_homology J (splitLeft K S s) (-i)]
-    rfl
   let g := homologyMap J.g (-i) ≫ e₃.hom
   have he : Function.Exact g.hom f.hom := by
     have hex : Function.Exact (homologyMap J.g (-i)).hom (hJ.δ (-i) (-i+1) (by simp)).hom := by

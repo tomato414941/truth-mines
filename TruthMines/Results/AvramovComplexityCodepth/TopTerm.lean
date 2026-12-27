@@ -122,7 +122,9 @@ theorem tailProduct_topRank (X : FiniteMod R) (A : FiniteComplex R) (a : ℤ)
     Module.finrank R ((tailProduct X A ns).obj.X (a-(ns.sum:ℤ))) =
       (ns.map X.rank).prod * Module.finrank R (A.obj.X a) := by
   induction ns generalizing A a with
-  | nil => simp [tailProduct, Int.sub_zero]
+  | nil =>
+    simp only [tailProduct,List.sum_nil,List.map_nil,List.prod_nil,Nat.cast_zero,one_mul]
+    exact congrArg (fun i : ℤ => Module.finrank R (A.obj.X i)) (sub_zero a)
   | cons n ns ih =>
     have he : a-((n::ns).sum:ℤ)=(-(n:ℤ)+a)-(ns.sum:ℤ) := by
       simp only [List.sum_cons, Nat.cast_add]; omega
@@ -142,9 +144,11 @@ theorem tailProduct_topRank (X : FiniteMod R) (A : FiniteComplex R) (a : ℤ)
     change (ns.map X.rank).prod * Module.finrank R (((resolutionTail X n).obj.X (-(n:ℤ))) ⊗[R] (A.obj.X a)) = _
     rw [Module.finrank_tensorProduct]
     have hn : Module.finrank R ((resolutionTail X n).obj.X (-(n:ℤ))) = X.rank n := by
+      change Module.finrank R ((brutalLE X.freeCpx.obj (-(n:ℤ))).X (-(n:ℤ))) = _
       rw [(brutalLE_XIso X.freeCpx.obj (-(n:ℤ)) (-(n:ℤ)) le_rfl).toLinearEquiv.finrank_eq,
         (X.freeCpx.termIso n).toLinearEquiv.finrank_eq]
       simp [Module.finrank_finsupp_self]
+      rfl
     rw [hn]
     simp [mul_assoc, mul_left_comm]
 
@@ -178,15 +182,19 @@ theorem initial_length_lower (G : MaximalGenerators R) (X : FiniteMod R) (ns : L
   have hrank : Module.finrank R (T.X i)= (ns.map X.rank).prod := by
     have he : T.X i ≅ G.complex.obj.X 0 ⊗ A.obj.X i := eqToIso (by rw [zero_add]) ≪≫ hgt
     rw [he.toLinearEquiv.finrank_eq]
-    letI := freeComplex_term G.freeComplex 0
+    letI : Module.Free R (G.complex.obj.X 0) := freeComplex_term G.freeComplex 0
     letI := hfree i
     change Module.finrank R ((G.complex.obj.X 0) ⊗[R] (A.obj.X i)) = _
     rw [Module.finrank_tensorProduct, hG, one_mul]
     have h := tailProduct_topRank X (unitFree R) 0 (unitFree R).zero unit_free ns
-    simp only [zero_sub] at h
-    rw [show i=-(ns.sum:ℤ) from rfl, h]
-    rw [(singleObjXSelf (.up ℤ) 0 (ModuleCat.of R R)).toLinearEquiv.finrank_eq]
-    simp
+    have h' : Module.finrank R (A.obj.X i)=(ns.map X.rank).prod * Module.finrank R ((unitFree R).obj.X 0) := by
+      have hr : (0:ℤ)-(ns.sum:ℤ)=i := by dsimp [i]; omega
+      rw [hr] at h
+      exact h
+    rw [h']
+    have hu : Module.finrank R ((unitFree R).obj.X 0)=1 :=
+      (singleObjXSelf (.up ℤ) 0 (ModuleCat.of R R)).toLinearEquiv.finrank_eq.trans (Module.finrank_self R)
+    rw [hu, mul_one]
   have h := topHomology_rank_le T i
     (minimalComplex_tensor _ _ (minimalComplex_koszul G) (tailProduct_minimal X _ unit_minimal ns))
     (free_tensor _ _ (freeComplex_term G.freeComplex) hfree i) (tensor_finite G.complex A i)
@@ -196,9 +204,8 @@ theorem initial_length_lower (G : MaximalGenerators R) (X : FiniteMod R) (ns : L
     simpa only [ENat.toNat_natCast] using ENat.toNat_le_toNat h (G.tensor_homology_length_ne_top A i)
   change _ ≤ ((Module.length R (T.homology i)).toNat:ℝ)
   have he : (ns.map (bettiSeq X)).prod=((ns.map X.rank).prod:ℝ) := by
-    induction ns with
-    | nil => simp
-    | cons n ns ih => simp [ih,bettiSeq]
+    simpa only [List.map_map, Function.comp_def, bettiSeq] using
+      (Nat.cast_list_prod (R:=ℝ) (ns.map X.rank)).symm
   rw [he]
   exact_mod_cast h'
 

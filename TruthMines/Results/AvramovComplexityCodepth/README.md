@@ -69,9 +69,12 @@ already proved in LocalBettiGrowth.
   finite-complexity codepth problem, not Problem 4.3.7 or 4.3.8.
 * J. Lyle, arXiv:2612.28548v1, introduction and Theorem B:
   the introduction specifically announces a future resolution of
-  4.3.4, 4.3.7 and 4.3.8. Theorem B as published there supplies a
-  ring-dependent polynomial multiplicity bound for finite curvature;
-  it does not identify that bound with the numerical codepth.
+  4.3.4, 4.3.7 and 4.3.8. Theorem B as published there proves
+  convergence of the nth roots of Betti numbers to curvature and
+  a positive constant lower bound after dividing by the curvature
+  power. Its stationary-average method is related, but its statement
+  does not give the codepth upper bound. Checked v1 (only version
+  listed as of 27 December 2026).
 * LocalBettiGrowth (repository PR #1797) proves a uniform polynomial
   multiplicity bound using explicit Koszul and residue data. Its
   exponent is not identified with the codepth. The present argument
