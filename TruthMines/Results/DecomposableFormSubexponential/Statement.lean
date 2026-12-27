@@ -21,6 +21,7 @@ open scoped Classical BigOperators Polynomial
 open NumberField
 open TruthMines.Core
 
+/-- Evaluate an `m`-variable linear form `ℓ : Fin m → R` at `x : Fin m → R`. -/
 def evalLinearForm {R : Type*} [CommSemiring R] {m : ℕ} (ℓ : Fin m → R) (x : Fin m → R) : R :=
   ∑ u : Fin m, ℓ u * x u
 
@@ -29,8 +30,12 @@ def evalFactoredDecomposable {R : Type*} [CommSemiring R] {m n : ℕ}
     (c₀ : R) (ℒ : Fin n → Fin m → R) (e : Fin n → ℕ) (x : Fin m → R) : R :=
   c₀ * ∏ i : Fin n, (evalLinearForm (ℒ i) x) ^ (e i)
 
-@[simp]
-
+/-- **Triangle Adjacency `𝒢(ℒ)` (Győry 1978 / 2019 `arXiv:1901.11289v1`, §3)**:
+Two linear forms `ℒ i` and `ℒ j` are adjacent in the triangle graph `𝒢(ℒ)` if there exist an index
+`c : Fin n` and nonzero scalars `a₁, a₂, a₃ ∈ L \ {0}` such that `a₁ ℒ i + a₂ ℒ j + a₃ ℒ c = 0`.
+Unlike Győry's presentation, we do not additionally require `ℒ i` and `ℒ j` to be `L`-linearly
+independent: proportional nonzero forms have constant ratio and satisfy the same three-term
+identity, making this hypothesis slightly weaker without affecting ratio bounds. -/
 def TriangleAdj {L : Type*} [Field L] {m n : ℕ}
     (ℒ : Fin n → Fin m → L) (i j : Fin n) : Prop :=
   ∃ (c : Fin n) (a₁ a₂ a₃ : L),

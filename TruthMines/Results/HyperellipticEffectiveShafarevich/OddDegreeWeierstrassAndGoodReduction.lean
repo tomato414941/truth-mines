@@ -71,14 +71,6 @@ private lemma splits_finset_prod_X_sub_C {L ι : Type*} [Field L]
     rw [Finset.prod_cons]
     exact Polynomial.Splits.mul (Polynomial.Splits.X_sub_C (f a)) ih
 
-private lemma finset_prod_comp_poly {R ι : Type*} [CommSemiring R]
-    (s : Finset ι) (f : ι → R[X]) (q : R[X]) :
-    (∏ i ∈ s, f i).comp q = ∏ i ∈ s, (f i).comp q := by
-  induction s using Finset.cons_induction with
-  | empty => simp
-  | cons a t ha ih =>
-    rw [Finset.prod_cons, Polynomial.mul_comp, Finset.prod_cons, ih]
-
 private lemma finset_sum_comp_poly {R ι : Type*} [CommSemiring R]
     (s : Finset ι) (f : ι → R[X]) (q : R[X]) :
     (∑ i ∈ s, f i).comp q = ∑ i ∈ s, (f i).comp q := by

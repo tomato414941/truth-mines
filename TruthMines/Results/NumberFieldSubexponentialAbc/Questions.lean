@@ -25,7 +25,7 @@ number field `K` (with zero hypotheses on class number or unit rank):
 * `NumberFieldAbcTripleSubexponential`:
   homogeneous `a + b = c` (`a, b, c ∈ K \ {0}`) projective height bound.
 
-together with the remaining open tightenings for `#frontier`:
+together with the remaining open tightenings:
 
 * `NumberFieldAbcLogDenominatorQuestion`: dropping the `Real.log (Real.log W)` numerator factor to
   `Real.posLog (absoluteLogHeight x) ≤ C_K * (W / Real.log W)`.

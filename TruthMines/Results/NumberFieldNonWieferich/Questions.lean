@@ -29,7 +29,7 @@ This module registers our formally verified conditional theorems over **every** 
 * `NumberFieldNonWieferichInfiniteIff`:
   exact `iff` characterization `{𝔭 : Nm(𝔭) ≡ 1 [MOD k] ∧ IsNonWieferichPlace α 𝔭}.Infinite ↔ α ≠ 0 ∧ ¬ IsOfFinOrder α`.
 
-together with the remaining unconditional open questions for `#frontier`:
+together with the remaining unconditional open questions:
 
 * `UnconditionalNonWieferichInfinitude`: unconditional infinitude of base-`2` non-Wieferich primes
   over `ℚ`.

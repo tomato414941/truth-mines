@@ -39,7 +39,7 @@ This module registers our formally verified conditional theorems over **every** 
 * `NumberFieldLucasNonWieferichInfiniteIff` (`numberFieldLucasNonWieferichInfiniteIff_proved`):
   exact `iff` characterization `{𝔭 : IsProgressionLucasNonWieferichPlace P Q k 𝔭}.Infinite ↔ Q ≠ 0 ∧ lucasDisc P Q ≠ 0 ∧ ¬ IsOfFinOrder ((α : L) / (β : L))`.
 
-together with the remaining unconditional open questions for `#frontier`:
+together with the remaining unconditional open questions:
 
 * `UnconditionalWallSunSunNonWieferichInfinitude`: unconditional infinitude of Fibonacci /
   Wall–Sun–Sun non-Wieferich places over `ℚ`.

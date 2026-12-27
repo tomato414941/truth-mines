@@ -42,6 +42,7 @@ private lemma finset_prod_comp_poly {R ι : Type*} [CommSemiring R]
   | cons a t ha ih =>
     rw [Finset.prod_cons, Polynomial.mul_comp, Finset.prod_cons, ih]
 
+/-- Monic affine-rescaled polynomial `a⁻ⁿ * f(a X + b)` for `f : F[X]` of degree `n = f.natDegree`. -/
 noncomputable def affineScalePoly {F : Type*} [Field F] (f : F[X]) (a b : F) : F[X] :=
   C ((a⁻¹) ^ f.natDegree) * f.comp (C a * X + C b)
 

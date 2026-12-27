@@ -544,10 +544,6 @@ private lemma multiset_map_prod_of_nodup {α β : Type*} [DecidableEq α] [CommM
     rw [Multiset.map_cons, Multiset.prod_cons, Multiset.toFinset_cons,
       Finset.prod_insert ha_not_fin, ih ht_nodup]
 
-private lemma charZero_of_ringHom {K L : Type*} [Field K] [CharZero K] [Field L] (φ : K →+* L) :
-    CharZero L :=
-  ⟨fun _ _ h => Nat.cast_injective (R := K) (φ.injective (by simpa only [map_natCast] using h))⟩
-
 private lemma multiset_erase_toFinset_of_nodup {α : Type*} [DecidableEq α]
     {s : Multiset α} (hs : s.Nodup) (a : α) :
     (s.erase a).toFinset = s.toFinset.erase a := by
@@ -601,24 +597,6 @@ private lemma prod_root_diffs_eq_sign_mul_discr
       multiset_map_prod_of_nodup (hnodup.erase α),
       multiset_erase_toFinset_of_nodup hnodup α]
   rw [← hinner, ← hres_L, hmap_res]
-
-private lemma separable_X_pow_add_C {F : Type*} [Field F] [CharZero F]
-    {n : ℕ} (hn : 1 ≤ n) {c : F} (hc : c ≠ 0) :
-    (X ^ n + C c : F[X]).Separable := by
-  have hnF : (n : F) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-  refine ⟨C (c⁻¹), -(C (c⁻¹ * (n : F)⁻¹) * X), ?_⟩
-  rw [Polynomial.derivative_add, Polynomial.derivative_C, add_zero, Polynomial.derivative_X_pow]
-  have hpow : X * X ^ (n - 1) = (X : F[X]) ^ n := by
-    rw [← pow_succ', Nat.sub_add_cancel hn]
-  have h1 : C (c⁻¹) * C c = (1 : F[X]) := by
-    rw [← Polynomial.C_mul, inv_mul_cancel₀ hc, Polynomial.C_1]
-  have h2 : C (c⁻¹ * (n : F)⁻¹) * C (n : F) = C (c⁻¹) := by
-    rw [← Polynomial.C_mul, mul_assoc, inv_mul_cancel₀ hnF, mul_one]
-  calc
-    C (c⁻¹) * (X ^ n + C c) + -(C (c⁻¹ * (n : F)⁻¹) * X) * (C (n : F) * X ^ (n - 1))
-      = C (c⁻¹) * X ^ n + C (c⁻¹) * C c -
-          (C (c⁻¹ * (n : F)⁻¹) * C (n : F)) * (X * X ^ (n - 1)) := by ring
-    _ = 1 := by rw [h1, h2, hpow]; ring
 
 /-! ## Section 1: Homogeneous Binary-Form Action on Bounded-Degree Polynomials -/
 

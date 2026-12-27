@@ -73,7 +73,7 @@ open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
 
 /-! ## Section 1: Three-Term `S`-Unit Triangle Ratios and Projective Tuple Height Inequalities -/
 
-/-- Evaluate an `m`-variable linear form `ℓ : Fin m → R` at `x : Fin m → R`. -/
+@[simp]
 lemma evalLinearForm_add {R : Type*} [CommSemiring R] {m : ℕ}
     (ℓ₁ ℓ₂ : Fin m → R) (x : Fin m → R) :
     evalLinearForm (ℓ₁ + ℓ₂) x = evalLinearForm ℓ₁ x + evalLinearForm ℓ₂ x := by
@@ -306,12 +306,6 @@ lemma projective_logHeight_le_of_scaled_bounds
 
 /-! ## Section 2: Győry's `(𝒢, ℋ)`-Triangle-Bridge Hyperplane-Arrangement Systems -/
 
-/-- **Triangle Adjacency `𝒢(ℒ)` (Győry 1978 / 2019 `arXiv:1901.11289v1`, §3)**:
-Two linear forms `ℒ i` and `ℒ j` are adjacent in the triangle graph `𝒢(ℒ)` if there exist an index
-`c : Fin n` and nonzero scalars `a₁, a₂, a₃ ∈ L \ {0}` such that `a₁ ℒ i + a₂ ℒ j + a₃ ℒ c = 0`.
-Unlike Győry's presentation, we do not additionally require `ℒ i` and `ℒ j` to be `L`-linearly
-independent: proportional nonzero forms have constant ratio and satisfy the same three-term
-identity, making this hypothesis slightly weaker without affecting ratio bounds. -/
 lemma mem_triangleComponentSpan_exists_sum {L : Type*} [Field L] {m n : ℕ}
     (ℒ : Fin n → Fin m → L) (i : Fin n) {b : Fin m → L}
     (hb : b ∈ triangleComponentSpan ℒ i) :
