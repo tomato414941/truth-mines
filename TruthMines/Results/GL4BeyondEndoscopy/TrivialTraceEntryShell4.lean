@@ -18,6 +18,8 @@ open Matrix MeasureTheory MeasureTheory.Measure Set Filter Topology
 open scoped Classical BigOperators Matrix Matrix.Norms.Operator ENNReal Topology
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Automorphic
+open TruthMines.Core.NumberTheory.Automorphic.Global
 open TruthMines.Core.MeasureTheory.InverseCoset
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
@@ -52,7 +54,7 @@ theorem archCenterQuotient_finiteOnCompacts4 : IsFiniteMeasureOnCompacts archCen
     simp only [Subgroup.coe_mul,← map_mul,mul_comm]
   let : IsMulRightInvariant η := ⟨fun g => by
     have hL : Measure.map (g * ·) η = η := map_mul_left_eq_self η g
-    have hEq : (· * g : posCenterSubgroup4 → posCenterSubgroup4) = g * · := funext fun x => hComm x g
+    have hEq : (· * g : posCenterSubgroup4 → posCenterSubgroup4) = (g * ·) := funext fun x => hComm x g
     rwa [hEq]⟩
   let : IsHaarMeasure (realGLWeighted 4) := realGLWeighted4_isHaar
   change IsFiniteMeasureOnCompacts (TruthMines.Core.MeasureTheory.Weil.quotientMeasureLCSC
@@ -71,6 +73,12 @@ theorem measurableSet_matrixDetShell4 : MeasurableSet matrixDetShell4 :=
 
 theorem admissibleArchTest4_integrable_detShell (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTest4 f) :
     IntegrableOn f groupDetShell4 (realGLWeighted 4) := by
+  let : LocallyCompactSpace M4 := inferInstanceAs (LocallyCompactSpace (Fin 4 → Fin 4 → ℝ))
+  let : LocallyCompactSpace RealGL4 := (realGL_chart 4).locallyCompactSpace
+  let : SecondCountableTopology RealGL4 := generalLinearGroup_secondCountable 4
+  let : IsClosed (posCenterSubgroup4 : Set RealGL4) := posCenterSubgroup4_isClosed
+  let : PolishSpace RealGL4 := polish_of_lcsc_group RealGL4
+  let : BorelSpace (RealGL4 ⧸ posCenterSubgroup4) := CosetSpace.borelSpace
   let : IsFiniteMeasureOnCompacts archCenterQuotientMeasure4 := archCenterQuotient_finiteOnCompacts4
   let F := descend posCenterSubgroup4 f hf.center_inv
   have hC : Continuous F := Continuous.quotient_lift
@@ -94,7 +102,7 @@ theorem measurable_trivialTraceEntryIntegrand4 (f : RealGL4 → ℂ) (hf : Measu
     ((continuous_id.matrix_det.abs.measurable.inv.pow_const 4).smul (hf.comp measurable_unitsOfMatrix4))
     measurable_const
 
-private theorem unitsOfMatrix4_group_val (g : RealGL4) : unitsOfMatrix4 g.val = g := by
+theorem unitsOfMatrix4_group_val (g : RealGL4) : unitsOfMatrix4 g.val = g := by
   apply Units.ext
   exact unitsOfMatrix4_val _ g.det_ne_zero
 
@@ -123,7 +131,7 @@ theorem trivialTraceEntryIntegrand4_integrable (f : RealGL4 → ℂ) (hf : IsAdm
     rw [IntegrableOn,← hmap]
     exact (integrable_map_measure (measurable_trivialTraceEntryIntegrand4 f hm).aestronglyMeasurable
       (realGL_chart 4).measurableEmbedding.measurable.aemeasurable).mpr hIg
-  have hInd : Set.range v |>.indicator (trivialTraceEntryIntegrand4 f) = trivialTraceEntryIntegrand4 f := by
+  have hInd : (Set.range v).indicator (trivialTraceEntryIntegrand4 f) = trivialTraceEntryIntegrand4 f := by
     funext A
     by_cases hA : A ∈ Set.range v
     · exact Set.indicator_of_mem hA _
