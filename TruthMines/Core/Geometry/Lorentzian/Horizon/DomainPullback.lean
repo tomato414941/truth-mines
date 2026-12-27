@@ -64,8 +64,10 @@ private theorem smooth_bilinearComp {V : Type*} [NormedAddCommGroup V] [NormedSp
   let flip : (V →L[ℝ] V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] V →L[ℝ] ℝ) :=
     (ContinuousLinearMap.flipₗᵢ ℝ V V ℝ).toContinuousLinearEquiv.toContinuousLinearMap
   have hf (x : V →L[ℝ] V →L[ℝ] ℝ) : ContMDiffAt 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ)
-      𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞ flip x :=
-    contMDiffAt_iff_contDiffAt.mpr ((ContinuousLinearMap.contDiff (n := ∞) flip).contDiffAt)
+      𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞ flip x := by
+    have hd : ContDiff ℝ ∞ (fun y : V →L[ℝ] V →L[ℝ] ℝ => flip y) := by
+      fun_prop
+    exact hd.contDiffAt.contMDiffAt
   have h₁ : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞
       (fun q => (C q).comp (L q)) p := hC.clm_comp hL
   have h₂ : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞
@@ -114,9 +116,19 @@ theorem inducedForm_smooth (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiema
     rw [ContinuousLinearMap.inCoordinates_eq hq' hu']
     rfl
   rw [hl a,hl b]
-  change A.inducedForm h q (eJ.symm a) (eJ.symm b) =
-    h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) (eI.symm (eI (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q (eJ.symm a))))
-      (eI.symm (eI (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q (eJ.symm b))))
+  simp only [Trivial.fiberBundle_trivializationAt',Trivial.linearMapAt_trivialization,LinearMap.id_coe,id_eq]
+  have tj (v : (EuclideanSpace ℝ (Fin (m+1)))) : t.symm q v = eJ.symm v := by
+    rw [← Trivialization.symmL_apply (R := ℝ) t hq,
+      ← Trivialization.symm_continuousLinearEquivAt_eq' (R := ℝ) t hq]
+    rfl
+  have ti (v : (EuclideanSpace ℝ (Fin (m+1)))) : u.symm ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) v = eI.symm v := by
+    rw [← Trivialization.symmL_apply (R := ℝ) u hu,
+      ← Trivialization.symm_continuousLinearEquivAt_eq' (R := ℝ) u hu]
+    rfl
+  change A.inducedForm h q (t.symm q a) (t.symm q b) =
+    h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) (u.symm ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) (eI (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q (eJ.symm a))))
+      (u.symm ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) (eI (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q (eJ.symm b))))
+  rw [tj,tj,ti,ti]
   rw [eI.symm_apply_apply,eI.symm_apply_apply]
   rfl
 
