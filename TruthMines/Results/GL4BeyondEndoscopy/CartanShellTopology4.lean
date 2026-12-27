@@ -140,7 +140,9 @@ theorem isCompact_splitShell4 : IsCompact splitShell4 := by
   · rintro ⟨_,a,rfl⟩ ha
     change 1 ≤ |(Matrix.diagonal (fun i => (a i:ℝ))).det|
     rw [Matrix.det_diagonal,Finset.abs_prod]
-    exact Finset.one_le_prod' (fun i _ => (ha i).1)
+    have h : ∀ i : Fin 4, 1 ≤ |(a i:ℝ)| := fun i => by
+      simpa only [splitTorusHom4,MonoidHom.coe_mk,Matrix.diagonal_apply_eq] using (ha i).1
+    exact Finset.one_le_prod (fun i _ => h i)
 
 theorem isCompact_mixedShell4 : IsCompact mixedShell4 := by
   apply compact_group_shell4 mixedTorus4 isClosed_mixedTorus4 _ isClosed_mixedShell4 (Real.exp 1)
@@ -206,7 +208,7 @@ theorem splitShell4_interior_nonempty : (interior splitShell4).Nonempty := by
   apply Set.mem_iInter.mpr
   intro i
   change |(Matrix.diagonal (fun _ : Fin 4 => shellRho4)) i i| ∈ Ioo 1 (Real.exp 1)
-  rw [Matrix.diagonal_apply_eq,abs_of_pos (Real.exp_pos _)]
+  rw [Matrix.diagonal_apply_eq,abs_of_pos (show 0 < shellRho4 from Real.exp_pos _)]
   exact shellRho_mem4
 
 theorem mixedShell4_interior_nonempty : (interior mixedShell4).Nonempty := by
@@ -225,7 +227,7 @@ theorem mixedShell4_interior_nonempty : (interior mixedShell4).Nonempty := by
   rw [hU.interior_eq]
   change |shellRho4| ∈ Ioo 1 (Real.exp 1) ∧ |shellRho4| ∈ Ioo 1 (Real.exp 1) ∧
     (shellRho4:ℂ).re^2+(shellRho4:ℂ).im^2 ∈ Ioo 1 (Real.exp 1)
-  rw [abs_of_pos (Real.exp_pos _)]
+  rw [abs_of_pos (show 0 < shellRho4 from Real.exp_pos _)]
   simpa using And.intro shellRho_mem4 (And.intro shellRho_mem4 shellRho_sq_mem4)
 
 theorem ellipticShell4_interior_nonempty : (interior ellipticShell4).Nonempty := by
