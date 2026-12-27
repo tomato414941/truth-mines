@@ -4,6 +4,7 @@ public import TruthMines.Core.Geometry.Lorentzian.Horizon.KomarLocal
 public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.ConstraintTrace
 public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.ConnectionSplit
 public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.MeanCurvature
+public import TruthMines.Core.Geometry.Lorentzian.NullOptics.Expansion
 import Mathlib.Analysis.Calculus.ContDiff.Operations
 import Mathlib.Geometry.Manifold.VectorBundle.Hom
 import Mathlib.Tactic.Abel
@@ -64,7 +65,7 @@ private theorem komarFluxCovector_smooth_coords (m : SpacelikeMarking G X S) (D 
       (fun q => ContinuousLinearMap.inCoordinates X (TangentSpace Iₛ) ℝ (fun _ : S => ℝ)
         s q s q (m.komarFluxCovector D K q)) s := by
   let c := chartAt X s
-  have hc := chart_mem_maximalAtlas (I := Iₛ) s
+  have hc : c ∈ IsManifold.maximalAtlas Iₛ ∞ S := chart_mem_maximalAtlas s
   have hcs := mem_chart_source X s
   let t := trivializationAt X (TangentSpace Iₛ) s
   let C := fun q => ContinuousLinearMap.inCoordinates X (TangentSpace Iₛ) ℝ (fun _ : S => ℝ)
@@ -128,7 +129,8 @@ theorem komarFluxVector_smooth (m : SpacelikeMarking G X S) (D : Conn)
     have e : B q = L.toContinuousLinearMap.comp ((h.form q).comp J.symm.toContinuousLinearMap) := by
       ext a b
       rw [inCoordinates_apply_eq₂ hq hq (show q ∈ (trivializationAt ℝ (fun _ : S => ℝ) s).baseSet from trivial)]
-      simp [J,L,Trivialization.symm_continuousLinearEquivAt_eq',Trivialization.symmL_apply]
+      simp [J,L,Trivialization.symm_continuousLinearEquivAt_eq']
+      rw [Trivialization.symmL_apply (R := ℝ) t hq]
     rw [e]
     exact ContinuousLinearMap.isInvertible_equiv.comp ((h.form_isInvertible q).comp ContinuousLinearMap.isInvertible_equiv)
   have hinv : ContMDiffAt Iₛ 𝓘(ℝ,(X →L[ℝ] ℝ) →L[ℝ] X) ∞ (fun q => (B q).inverse) s :=
@@ -145,6 +147,10 @@ theorem komarFluxVector_smooth (m : SpacelikeMarking G X S) (D : Conn)
   simp [J,Trivialization.symm_continuousLinearEquivAt_eq',Trivialization.symmL_apply,komarFluxVector_pair]
   unfold ContinuousLinearMap.inCoordinates
   simp [komarFluxCovector]
+  change h.form q (t.symm q (t ⟨q,m.komarFluxVector D K q⟩).2) (t.symm q v) =
+    komarBilin G.toPseudoRiemannianMetric D K (m.map q) (mfderiv Iₛ Iₘ m.map q (t.symmL ℝ q v)) (m.normal q)
+  rw [t.symm_apply_apply_mk hq,Trivialization.symmL_apply (R := ℝ) t hq]
+  exact m.komarFluxVector_pair D K q (t.symm q v)
 
 
 
@@ -163,9 +169,9 @@ private theorem GaussianPatch.adaptedField_decomp {m : SpacelikeMarking G X S} {
     v.1 • (mfderiv Iₘ Iₘ c (m.map s) (AtlasChart.field c (L (1,0)) (m.map s))) +
       mfderiv Iₘ Iₘ c (m.map s) (AtlasChart.field c (L (0,v.2)) (m.map s))
   simp only [AtlasChart.push_field c (A.ambientChart_atlas L) _ hp]
-  rw [← map_smul,← map_add]
-  apply congrArg L
-  ext <;> simp
+  calc
+    L v = L (v.1 • ((1 : ℝ), (0 : X)) + (0,v.2)) := congrArg L (by ext <;> simp)
+    _ = _ := by rw [map_add,map_smul]
 
 /-- Pointwise Komar divergence on the genuine spacelike marking. The only
 connections used are genuine metric-compatible torsion-free connections
@@ -214,7 +220,11 @@ theorem komarFlux_divergence (m : SpacelikeMarking G X S) (D : Conn)
       (-B s (b i) (b j)) • n + mfderiv Iₛ Iₘ m.map s (C (U j) s (b i)) := by
     rw [← tval i,← A.productSymbol_field L p hp]
     rw [A.spatial_symbol_split L B C hc ht sc st h2 s hA]
-    rw [A.adaptedField_decomp L s hA,uval i,uval j]
+    rw [A.adaptedField_decomp L s hA]
+    change (-B s (U i s) (U j s)) • n + mfderiv Iₛ Iₘ m.map s
+      (AtlasChart.field A.u (AtlasChart.connectionSymbol (Module.finBasis ℝ X) A.u C s
+        (mfderiv Iₛ Iₛ A.u s (b j)) (mfderiv Iₛ Iₛ A.u s (b i))) s) = _
+    rw [uval i,uval j]
     have uEq : AtlasChart.field A.u (AtlasChart.connectionSymbol (Module.finBasis ℝ X) A.u C s
         (mfderiv Iₛ Iₛ A.u s (b j)) (mfderiv Iₛ Iₛ A.u s (b i))) s = C (U j) s (b i) := by
       apply (AtlasChart.deriv_invertible A.u A.u_atlas hA.1).injective
@@ -225,7 +235,10 @@ theorem komarFlux_divergence (m : SpacelikeMarking G X S) (D : Conn)
     rw [←tval i,← A.productSymbol_field L p hp]
     rw [A.normal_symbol_split L B hc s hA (eqB A s hA)]
     rw [A.adaptedField_decomp L s hA]
-    simp only [zero_smul,zero_add,uval]
+    simp only [zero_smul,zero_add]
+    change mfderiv Iₛ Iₘ m.map s (AtlasChart.field A.u
+      (-mfderiv Iₛ Iₛ A.u s (m.shape B s (U i s))) s) = _
+    rw [uval i]
     have hfield : AtlasChart.field A.u (-mfderiv Iₛ Iₛ A.u s (m.shape B s (b i))) s = -m.shape B s (b i) := by
       apply (AtlasChart.deriv_invertible A.u A.u_atlas hA.1).injective
       rw [AtlasChart.push_field A.u A.u_atlas _ hA.1,map_neg]
@@ -237,12 +250,17 @@ theorem komarFlux_divergence (m : SpacelikeMarking G X S) (D : Conn)
         (fun q => F q (T i q) (N q)) ∘ m.map := by
       filter_upwards [A.spatial_germ L s hA (mfderiv Iₛ Iₛ A.u s (b i)),A.normal_germ L s hA] with r ht' hn'
       change h.form r (Z r) (U i r) = F (m.map r) (T i (m.map r)) (N (m.map r))
+      change T i (m.map r) = mfderiv Iₛ Iₘ m.map r (U i r) at ht'
+      change N (m.map r) = m.normal r at hn'
       rw [ht',hn']
       exact m.komarFluxVector_pair D K r (U i r)
     have hF := komarBilin_differentiable G.toPseudoRiemannianMetric D hs K hK p
     have ch := mvfderiv_comp_apply s (hF (T i) N (tSmooth i) nSmooth)
       (m.embedded.contMDiff.contMDiffAt.mdifferentiableAt (by simp)) (b i)
-    rw [← ev.mfderiv_eq] at ch
+    have ev' : mvfderiv Iₛ (h.pairField Z (U i)) s (b i) =
+        mvfderiv Iₛ ((fun q => F q (T i q) (N q)) ∘ m.map) s (b i) :=
+      DFunLike.congr_fun (ev.mfderiv_eq (I := Iₛ) (I' := 𝓘(ℝ,ℝ))) (b i)
+    have ch' := ev'.trans ch
     have hp1 := sc s Z (U i) hZ (uSmooth i) (b i)
     change mvfderiv Iₛ (h.pairField Z (U i)) s (b i) =
       h.form s (C Z s (b i)) (U i s) + h.form s (C (U i) s (b i)) (Z s) at hp1
@@ -252,8 +270,8 @@ theorem komarFlux_divergence (m : SpacelikeMarking G X S) (D : Conn)
       tval i,nval,gauss i i,wein i] at hcov
     simp only [map_add,map_smul,add_apply,smul_apply,smul_eq_mul,fnn,mul_zero,zero_add,map_neg] at hcov
     change mvfderiv Iₛ (h.pairField Z (U i)) s (b i) =
-      mvfderiv Iₘ (fun q => F q (T i q) (N q)) p (e i) at ch
-    linarith only [hcov,hp1,ch]
+      mvfderiv Iₘ (fun q => F q (T i q) (N q)) p (e i) at ch'
+    linarith only [hcov,hp1,ch']
   let gf : TangentSpace Iₛ s →ₗ[ℝ] TangentSpace Iₛ s →ₗ[ℝ] ℝ :=
     { toFun := fun u => (h.form s u).toLinearMap
       map_add' := by intro u v; ext w; simp
