@@ -120,7 +120,8 @@ theorem complexUnitShell_integral4 :
         Set.indicator_of_notMem (mt he.mp hb) _,smul_zero,zero_mul]
   rw [show Ioi (0 : ℝ) ×ˢ Ioo (-Real.pi) Real.pi = Ioi 0 ×ˢ A from rfl]
   rw [setIntegral_congr_fun (measurableSet_Ioi.prod measurableSet_Ioo) hpt,
-    volume_eq_prod,setIntegral_prod_mul,setIntegral_indicator hB,
+    volume_eq_prod,setIntegral_prod_mul (B.indicator (fun r => r⁻¹)) (fun _ : ℝ => (1 : ℝ))
+      (Ioi 0) A,setIntegral_indicator hB,
     Set.inter_eq_right.mpr (show B ⊆ Ioi 0 from fun r hr => by linarith [hr.1])]
   have hi : (∫ r : ℝ in B, r⁻¹) = 1/2 := by
     change (∫ r : ℝ in Icc 1 R, r⁻¹) = _

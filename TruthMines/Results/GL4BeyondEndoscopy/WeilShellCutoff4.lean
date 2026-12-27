@@ -34,7 +34,7 @@ theorem quotientMeasureLCSC_eq_shell_restriction4 (H : Subgroup G)
     (hstable : ∀ (u : H) (g : G), u.val*g ∈ D ↔ g ∈ D)
     (χ : G → H) (hχ : Measurable χ)
     (heq : ∀ (u : H) (g : G), g ∈ D → χ (u.val*g) = u*χ g)
-    (B : Set H) (hB : MeasurableSet B) (hB₀ : η B ≠ 0) (hB∞ : η B ≠ ∞) :
+    (B : Set H) (hB : MeasurableSet B) (hB₀ : η B ≠ 0) (hBtop : η B ≠ ∞) :
     quotientMeasureLCSC H μ η hH =
       (η B)⁻¹ • ((μ.restrict (χ ⁻¹' B)).map (inverseCoset H)) := by
   let : LocallyCompactSpace H := hH.isClosedEmbedding_subtypeVal.locallyCompactSpace
@@ -61,7 +61,7 @@ theorem quotientMeasureLCSC_eq_shell_restriction4 (H : Subgroup G)
         _ = ∫⁻ u : H, B.indicator (fun _ => a) u ∂η :=
           (measurePreserving_mul_right η (χ g)).lintegral_comp (measurable_const.indicator hB)
         _ = a * η B := by rw [lintegral_indicator_const hB]
-        _ = 1 := ENNReal.inv_mul_cancel hB₀ hB∞
+        _ = 1 := ENNReal.inv_mul_cancel hB₀ hBtop
     · have hpoint (u : H) : k (u.val*g) = c (u.val*g) := if_neg (mt (hstable u g).mp hg)
       exact (lintegral_congr hpoint).trans (hc1 g)
   have hkae : k =ᵐ[μ] E.indicator (fun _ => a) := by

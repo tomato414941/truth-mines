@@ -42,7 +42,7 @@ theorem isOpen_centralizerProductRange4 (d : V4) : IsOpen (centralizerProductRan
   rw [hR]
   exact (realGL_chart 4).isOpenMap _ hS
 
-private theorem realGLWeighted_ac_Haar4 : realGLWeighted 4 ≪ realGLHaar 4 := by
+theorem realGLWeighted_ac_Haar4 : realGLWeighted 4 ≪ realGLHaar 4 := by
   obtain ⟨c,hfin,heq⟩ := exists_realGLHaar_eq_smul_matrixDensity 4
   let : IsHaarMeasure (realGLHaar 4) := realGLHaar_isHaar 4
   have hc : c ≠ 0 := by
