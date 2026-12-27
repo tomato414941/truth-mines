@@ -168,7 +168,7 @@ theorem localOrderShiftedSeries4 (hP : P.Monic) (z : ℂ) (hz : ‖z‖ < 1) :
   have hrow (M : NormalizedLocalOrderLattice4 P v hP) := localOrderShiftedSeries4_row P v hP M z hz
   have hnorm : Summable (fun m => ‖g m‖) :=
     (summable_prod_of_nonneg (fun m => norm_nonneg (g m))).mpr
-      ⟨fun M => (hrow M).1.norm,summable_of_finite _⟩
+      ⟨fun M => (hrow M).1.norm,Summable.of_finite⟩
   have hs := hnorm.of_norm
   refine ⟨hs,?_⟩
   rw [hs.tsum_prod,tsum_fintype,Finset.mul_sum]
@@ -215,11 +215,13 @@ theorem localOrderIdealSeries4 (hP : P.Monic) (z : ℂ) (hz₀ : z ≠ 0) (hz : 
     change δ ≤ l hP M + ∑ w : W, f w*k w at hle
     rw [Nat.add_sub_of_le hle]
     unfold localOrderShiftedSeriesTerm4
-    rw [ite_eq_left m.property]
+    have hm : localValuationValid4 P v hP M k := m.property
+    rw [ite_eq_left hm]
   have hsc : Summable (fun I => z^δ * localOrderIdealSeriesTerm4 P v z I) :=
     (hsub.comp_injective E.injective).congr (fun I => by
       have hh := hterm (E I)
-      rwa [E.symm_apply_apply] at hh)
+      rw [E.symm_apply_apply] at hh
+      exact hh.symm)
   have hδ : z^δ ≠ 0 := pow_ne_zero _ hz₀
   have hu : Summable (localOrderIdealSeriesTerm4 P v z) := by
     have h := hsc.mul_left (z^δ)⁻¹
