@@ -32,11 +32,11 @@ private theorem quarticRelativeZeta4 (K : Type) [Field K] [NumberField K]
   let F : IntermediateField ℚ ℂ := ⊥
   let e := j.equivFieldRange
   let b : ℚ ≃ₐ[ℚ] F := (IntermediateField.botEquiv ℚ ℂ).symm
-  letI : NumberField E := NumberField.of_ringEquiv _ _ e.toRingEquiv
-  letI : NumberField F := NumberField.of_ringEquiv _ _ b.toRingEquiv
+  let : NumberField E := NumberField.of_ringEquiv _ _ e.toRingEquiv
+  let : NumberField F := NumberField.of_ringEquiv _ _ b.toRingEquiv
   have hf : F ≤ E := bot_le
-  letI := incAlg hf
-  letI : IsScalarTower ℚ F E := IsScalarTower.of_algebraMap_eq fun _ => rfl
+  let := incAlg hf
+  let : IsScalarTower ℚ F E := IsScalarTower.of_algebraMap_eq fun _ => rfl
   have hd : Module.finrank ℚ F = 1 := IntermediateField.finrank_bot
   have he : Module.finrank ℚ E = 4 := e.toLinearEquiv.finrank_eq.symm.trans hK
   have hr : Module.finrank F E = 4 := by
@@ -59,9 +59,9 @@ theorem quarticYunEntire4 (a : Fin 3 → ℤ) (c : ℤ)
           ((m+1 : ℕ) : ℂ)^s) (L s) := by
   let P := steinbergCharPoly 4 a c
   have hP : P.Monic := steinbergCharPoly_monic (n := 4) (by decide) a c
-  letI hI : Fact (Irreducible (P.map (algebraMap ℤ ℚ))) := ⟨ha⟩
+  let hI : Fact (Irreducible (P.map (algebraMap ℤ ℚ))) := ⟨ha⟩
   let E := monogenicRationalAlgebra4 P
-  letI hN : NumberField E := monogenicRationalNumberField4 P
+  let hN : NumberField E := monogenicRationalNumberField4 P
   have hd : Module.finrank ℚ E = 4 := by
     change Module.finrank ℚ (AdjoinRoot (P.map (algebraMap ℤ ℚ))) = 4
     rw [(AdjoinRoot.powerBasis (hP.map (algebraMap ℤ ℚ)).ne_zero).finrank,
