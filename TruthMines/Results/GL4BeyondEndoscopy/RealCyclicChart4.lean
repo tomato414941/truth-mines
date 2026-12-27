@@ -292,9 +292,43 @@ theorem isOpen_quarticMatrixChartRange4 : IsOpen quarticMatrixChartRange4 := by
       exact continuous_matrix fun i j => (continuous_id.pow j.val).matrix_elem i 0
     exact hc.matrix_det
 
-/-- The complement of the cyclic matrix chart is null on entrywise
-Lebesgue space. This uses a genuinely nonzero polynomial, not a choice of
-a generic matrix. -/
+/-- The nonvanishing locus of a nonzero entry polynomial has full
+entrywise Lebesgue measure. -/
+theorem ae_matrixPolynomial_ne_zero4
+    (p : MvPolynomial (Fin (Fintype.card (Fin 4 × Fin 4))) ℝ) (hp : p ≠ 0) :
+    ∀ᵐ A : M4 ∂μ₄,
+      MvPolynomial.eval (fun q => A ((Fintype.equivFin (Fin 4 × Fin 4)).symm q).1
+        ((Fintype.equivFin (Fin 4 × Fin 4)).symm q).2) p ≠ 0 := by
+  classical
+  let e := Fintype.equivFin (Fin 4 × Fin 4)
+  let m := Fintype.card (Fin 4 × Fin 4)
+  let E : M4 ≃ₗ[ℝ] (Fin m → ℝ) := {
+    toFun := fun A q => A (e.symm q).1 (e.symm q).2
+    invFun := fun a i j => a (e (i,j))
+    left_inv := by intro A; ext i j; simp
+    right_inv := by intro a; funext q; simp
+    map_add' := by intro A B; rfl
+    map_smul' := by intro r A; rfl }
+  let Ec := E.toContinuousLinearEquiv
+  let ν : Measure (Fin m → ℝ) := Measure.pi (fun _ => (volume : Measure ℝ))
+  let Ze : Set (Fin m → ℝ) := {z | MvPolynomial.eval z p = 0}
+  have hMeas : MeasurableSet Ze :=
+    (isClosed_singleton.preimage (MvPolynomial.continuous_eval p)).measurableSet
+  have hzero : ν Ze = 0 := by
+    simpa [ν, Ze] using
+      TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.measure_zero_mvPolynomial_base
+        (F := ℝ) (E := ℝ) volume (continuous_algebraMap ℝ ℝ) m p hp
+  let : IsAddHaarMeasure ((μ₄).map Ec) := Ec.isAddHaarMeasure_map _
+  have hν : ((μ₄).map Ec) ≪ ν := absolutelyContinuous_isAddHaarMeasure _ _
+  have hpre : μ₄ (Ec ⁻¹' Ze) = 0 := by
+    rw [← Measure.map_apply Ec.continuous.measurable hMeas]
+    exact hν hzero
+  rw [ae_iff]
+  convert hpre using 1
+  ext A
+  simp [Ze, Ec, E, e]
+
+/-- The first coordinate vector is cyclic for almost every real matrix. -/
 theorem ae_krylovFrame4_det_ne_zero :
     ∀ᵐ A : M4 ∂μ₄, (krylovFrame4 A).det ≠ 0 := by
   classical
@@ -318,34 +352,8 @@ theorem ae_krylovFrame4_det_ne_zero :
     have hc := heval (companionMatrix4 (fun _ => 0))
     rw [h, map_zero, krylovFrame4_companion, Matrix.det_one] at hc
     exact zero_ne_one hc
-  let E : M4 ≃ₗ[ℝ] (Fin m → ℝ) := {
-    toFun := fun A q => A (e.symm q).1 (e.symm q).2
-    invFun := fun a i j => a (e (i,j))
-    left_inv := by intro A; ext i j; simp
-    right_inv := by intro a; funext q; simp
-    map_add' := by intro A B; rfl
-    map_smul' := by intro r A; rfl }
-  let Ec := E.toContinuousLinearEquiv
-  let ν : Measure (Fin m → ℝ) := Measure.pi (fun _ => (volume : Measure ℝ))
-  let Ze : Set (Fin m → ℝ) := {z | MvPolynomial.eval z p = 0}
-  have hMeas : MeasurableSet Ze :=
-    (isClosed_singleton.preimage (MvPolynomial.continuous_eval p)).measurableSet
-  have hzero : ν Ze = 0 := by
-    simpa [ν, Ze] using
-      TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.measure_zero_mvPolynomial_base
-        (F := ℝ) (E := ℝ) volume (continuous_algebraMap ℝ ℝ) m p hp
-  let : IsAddHaarMeasure ((μ₄).map Ec) := Ec.isAddHaarMeasure_map _
-  have hν : ((μ₄).map Ec) ≪ ν := absolutelyContinuous_isAddHaarMeasure _ _
-  have hpre : μ₄ (Ec ⁻¹' Ze) = 0 := by
-    rw [← Measure.map_apply Ec.continuous.measurable hMeas]
-    exact hν hzero
-  have hset : {A : M4 | ¬(krylovFrame4 A).det ≠ 0} = Ec ⁻¹' Ze := by
-    ext A
-    simp only [Set.mem_ofPred_eq, not_ne_iff, Set.mem_preimage, Ze]
-    change (krylovFrame4 A).det = 0 ↔ MvPolynomial.eval (fun q => A (e.symm q).1 (e.symm q).2) p = 0
-    rw [heval]
-  rw [ae_iff, hset]
-  exact hpre
+  filter_upwards [ae_matrixPolynomial_ne_zero4 p hp] with A hA
+  exact (heval A) ▸ hA
 
 /-! ## The Jacobian (block-triangular in cyclic-vector coordinates) -/
 

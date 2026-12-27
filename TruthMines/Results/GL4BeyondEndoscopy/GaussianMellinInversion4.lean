@@ -113,7 +113,8 @@ theorem gaussianCutoffF_eq_mellinIntegral4 (σ x : ℝ) (hσ : 0 < σ) (hx : 0 <
     rw [integral_gaussianLaplace4_u σ t a hσ,gaussianMellinTilde,
       Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr hx.ne'),
       Complex.ofReal_log hx.le,← mul_div_assoc,← Complex.exp_add]
-    congr 2 <;> ring
+    congr 2
+    ring
   simp_rw [hL]
   rw [hswap]
   simp_rw [integral_gaussianLaplace4_t]
@@ -135,7 +136,6 @@ theorem gaussianCutoffF_eq_mellinIntegral4 (σ x : ℝ) (hσ : 0 < σ) (hx : 0 <
   have hq : (Real.sqrt Real.pi)^2 = Real.pi := Real.sq_sqrt Real.pi_pos.le
   field_simp [Complex.ofReal_ne_zero.mpr hs,Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
   dsimp only [a]
-  push_cast
   rw [show ((Real.sqrt Real.pi : ℝ) : ℂ)^2 = (Real.pi : ℂ) by exact_mod_cast hq]
   exact mul_comm _ _
 

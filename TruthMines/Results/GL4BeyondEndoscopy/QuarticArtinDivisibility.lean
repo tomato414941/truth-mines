@@ -249,11 +249,13 @@ theorem quartic_relative_zeta_entire (hFE : F ≤ E)
       have hE : zetaOrder E 1 = -1 := by
         unfold zetaOrder
         rw [(1 : Hecke E).L_order_proof ∅]
-        simp <;> rfl
+        simp
+        rfl
       have hF : zetaOrder F 1 = -1 := by
         unfold zetaOrder
         rw [(1 : Hecke F).L_order_proof ∅]
-        simp <;> rfl
+        simp
+        rfl
       rw [hE,hF]
       norm_num
     · change (0 : WithTop ℤ) ≤ ((zetaOrder E s - zetaOrder F s : ℤ) : WithTop ℤ)
