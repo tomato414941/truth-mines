@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Core.Geometry.Lorentzian.BelRobinson
+public import TruthMines.Core.Geometry.Lorentzian.BelRobinsonMultilinear
+public import TruthMines.Core.Geometry.Lorentzian.CausalCone
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
@@ -35,35 +36,6 @@ variable [FiniteDimensional ℝ E] [TopologicalSpace H] {I : ModelWithCorners �
 variable [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
 variable (g : LorentzianMetric I M) {x : M}
 local notation "V" => TangentSpace I x
-
-omit [FiniteDimensional ℝ E] in
-/-- A nonzero vector perpendicular to a timelike direction is spacelike. -/
-theorem positive_perpendicular {t u : V} (ht : g.form x t t < 0)
-    (hu : u ≠ 0) (horth : g.form x t u = 0) :
-    0 < g.form x u u := by
-  obtain ⟨a, _, ha⟩ := g.index_one x
-  have ht0 : t ≠ 0 := by
-    intro hz
-    simp [hz] at ht
-  have hta : g.form x a t ≠ 0 := fun hz ↦ (not_lt_of_gt ht) (ha t hz ht0)
-  let c := g.form x a u / g.form x a t
-  have hc : c * g.form x a t = g.form x a u := div_mul_cancel₀ _ hta
-  let w : V := u - c • t
-  have haw : g.form x a w = 0 := by
-    simp [w, smul_eq_mul, hc]
-  have htw : g.form x t w = -(c * g.form x t t) := by simp [w, horth, smul_eq_mul]
-  have hw : w ≠ 0 := by
-    intro hw0
-    rw [hw0, map_zero, eq_comm, neg_eq_zero] at htw
-    have hc0 := (mul_eq_zero.mp htw).resolve_right ht.ne
-    exact hu (by simpa [w, hc0] using hw0)
-  have hww : g.form x w w = g.form x u u + c^2 * g.form x t t := by
-    simp [w, smul_eq_mul, horth, g.symmetric x u t]
-    ring
-  have hpos := ha w haw hw
-  rw [hww] at hpos
-  have hsmall := mul_nonpos_of_nonneg_of_nonpos (sq_nonneg c) ht.le
-  linarith
 
 omit [FiniteDimensional ℝ E] in
 private theorem observer_pos {t v : V} (ht : g.form x t t = -1) (hv : v ≠ 0) :
@@ -104,9 +76,10 @@ private def observerForm (t v w : V) : ℝ :=
     by_contra hv
     exact (observer_pos g ht hv).ne' (by simpa [observerForm, pow_two] using h)
 
-private theorem exists_observer_basis (hdim : Module.finrank ℝ E = 4)
+private theorem exists_observer_basis_indexed {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (i₀ : ι) (hdim : Module.finrank ℝ E = Fintype.card ι)
     {t : V} (ht : g.form x t t = -1) :
-    ∃ b : Module.Basis (Fin 4) ℝ V, b 0 = t ∧
+    ∃ b : Module.Basis ι ℝ V, b i₀ = t ∧
       ∀ i j, observerForm g t (b i) (b j) = if i = j then 1 else 0 := by
   classical
   let C := observerCore g ht
@@ -117,13 +90,13 @@ private theorem exists_observer_basis (hdim : Module.finrank ℝ E = 4)
   have htunit : inner ℝ t t = 1 := by
     change observerForm g t t t = 1
     norm_num [observerForm, ht]
-  let s : Set (Fin 4) := {0}
-  let v : Fin 4 → V := fun _ ↦ t
+  let s : Set ι := {i₀}
+  let v : ι → V := fun _ ↦ t
   have hs : Orthonormal ℝ (s.domRestrict v) := by
     rw [orthonormal_iff_ite]
     intro i j
-    have hi : i.val = 0 := i.property
-    have hj : j.val = 0 := j.property
+    have hi : i.val = i₀ := i.property
+    have hj : j.val = i₀ := j.property
     have hij : i = j := Subtype.ext (hi.trans hj.symm)
     simpa [hij, v] using htunit
   let e : E ≃ₗ[ℝ] V :=
@@ -133,47 +106,59 @@ private theorem exists_observer_basis (hdim : Module.finrank ℝ E = 4)
       right_inv := fun _ ↦ rfl
       map_add' := fun _ _ ↦ rfl
       map_smul' := fun _ _ ↦ rfl }
-  have hd : Module.finrank ℝ V = Fintype.card (Fin 4) := by
-    rw [← e.finrank_eq, Fintype.card_fin]
+  have hd : Module.finrank ℝ V = Fintype.card ι := by
+    rw [← e.finrank_eq]
     exact hdim
   obtain ⟨B, hB⟩ := hs.exists_orthonormalBasis_extension_of_card_eq hd
-  refine ⟨B.toBasis, hB 0 (by simp [s]), ?_⟩
+  refine ⟨B.toBasis, hB i₀ (by simp [s]), ?_⟩
   intro i j
   exact (orthonormal_iff_ite.mp B.orthonormal) i j
 
-/-- Construct the observer-adapted frame using the positive observer inner product. -/
-theorem observer_basis_signed (hdim : Module.finrank ℝ E = 4)
+/-- A signed observer-adapted basis in every finite Lorentzian dimension,
+indexed by any set of the correct cardinality with a chosen timelike slot. -/
+theorem observer_basis_signed_indexed {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (i₀ : ι) (hdim : Module.finrank ℝ E = Fintype.card ι)
     {t : V} (ht : g.form x t t = -1) :
-    ∃ b : Module.Basis (Fin 4) ℝ V, b 0 = t ∧
+    ∃ b : Module.Basis ι ℝ V, b i₀ = t ∧
       ∀ i j, g.form x (b i) (b j) =
-        if i = j then (if i = 0 then -1 else 1) else 0 := by
+        if i = j then (if i = i₀ then -1 else 1) else 0 := by
   classical
-  obtain ⟨b, hb, hh⟩ := exists_observer_basis g hdim ht
-  have htb (i : Fin 4) : g.form x t (b i) = if i = 0 then -1 else 0 := by
-    have he := hh 0 i
+  obtain ⟨b, hb, hh⟩ := exists_observer_basis_indexed g i₀ hdim ht
+  have htb (i : ι) : g.form x t (b i) = if i = i₀ then -1 else 0 := by
+    have he := hh i₀ i
     rw [hb] at he
     have hf : observerForm g t t (b i) = -g.form x t (b i) := by
       simp [observerForm, ht]
       ring
     rw [hf] at he
-    by_cases hi : i = 0
+    by_cases hi : i = i₀
     · simp [hi, hb, ht]
     · simpa [Ne.symm hi, hi] using he
   refine ⟨b, hb, ?_⟩
   intro i j
-  by_cases hi : i = 0
+  by_cases hi : i = i₀
   · subst i
     rw [hb]
-    by_cases hj : j = 0
+    by_cases hj : j = i₀
     · simp [hj, hb, ht]
     · simpa [hj, Ne.symm hj] using htb j
-  · by_cases hj : j = 0
+  · by_cases hj : j = i₀
     · subst j
       rw [hb, g.symmetric x (b i) t]
       simpa [hi] using htb i
     · have he := hh i j
       rw [observerForm, htb, htb] at he
       simpa [hi, hj] using he
+
+
+/-- Construct the observer-adapted frame in four dimensions using the
+dimension-independent signed-frame construction. -/
+theorem observer_basis_signed (hdim : Module.finrank ℝ E = 4)
+    {t : V} (ht : g.form x t t = -1) :
+    ∃ b : Module.Basis (Fin 4) ℝ V, b 0 = t ∧
+      ∀ i j, g.form x (b i) (b j) =
+        if i = j then (if i = 0 then -1 else 1) else 0 :=
+  observer_basis_signed_indexed g (0 : Fin 4) (by simpa using hdim) ht
 
 end ObserverFrame
 
@@ -192,7 +177,7 @@ private theorem basis_eq_trace (b : Module.Basis ι ℝ V) (raise : Module.Dual 
   rw [LinearMap.trace_eq_matrix_trace ℝ b.dualBasis]
   simp [Matrix.trace, LinearMap.toMatrix_apply, Module.Basis.coe_dualBasis]
 
-private theorem trace_contraction_in_basis (b : Module.Basis ι ℝ V)
+theorem trace_contraction_in_basis (b : Module.Basis ι ℝ V)
     (raise : Module.Dual ℝ V →ₗ[ℝ] V) (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) :
     traceContraction raise (fun a b ↦ B a b) = ∑ i, B (b i) (raise (b.coord i)) := by
   exact (basis_eq_trace (Module.finBasis ℝ V) raise B).trans (basis_eq_trace b raise B).symm
@@ -222,75 +207,35 @@ variable {V : Type*} [AddCommGroup V] [Module ℝ V] [FiniteDimensional ℝ V]
 variable {ι : Type*} [Fintype ι]
 variable (b : Module.Basis ι ℝ V) (raise : Module.Dual ℝ V →ₗ[ℝ] V) (W : CovariantFour V)
 
-private theorem slot0 (b₁ b₁' c c' d d' : V) :
+theorem slot0 (b₁ b₁' c c' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval u b₁ c d * W.eval v b₁' c' d') =
       ∑ j, W.eval (b j) b₁ c d * W.eval (raise (b.coord j)) b₁' c' d' := by
   let L := W.toLinearMap ![0, b₁, c, d] 0
   let R := W.toLinearMap ![0, b₁', c', d'] 0
-  have hL (u : V) : L u = W.eval u b₁ c d := by
-    change W (Function.update ![0, b₁, c, d] 0 u) = W ![u, b₁, c, d]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval v b₁' c' d' := by
-    change W (Function.update ![0, b₁', c', d'] 0 v) = W ![v, b₁', c', d']
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot0] using trace_contraction_product b raise L R
 
-private theorem slot1 (a a' c c' d d' : V) :
+theorem slot1 (a a' c c' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval a u c d * W.eval a' v c' d') =
       ∑ j, W.eval a (b j) c d * W.eval a' (raise (b.coord j)) c' d' := by
   let L := W.toLinearMap ![a, 0, c, d] 1
   let R := W.toLinearMap ![a', 0, c', d'] 1
-  have hL (u : V) : L u = W.eval a u c d := by
-    change W (Function.update ![a, 0, c, d] 1 u) = W ![a, u, c, d]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval a' v c' d' := by
-    change W (Function.update ![a', 0, c', d'] 1 v) = W ![a', v, c', d']
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot1] using trace_contraction_product b raise L R
 
-private theorem slot2 (a a' b₁ b₁' d d' : V) :
+theorem slot2 (a a' b₁ b₁' d d' : V) :
     traceContraction raise (fun u v ↦ W.eval a b₁ u d * W.eval a' b₁' v d') =
       ∑ j, W.eval a b₁ (b j) d * W.eval a' b₁' (raise (b.coord j)) d' := by
   let L := W.toLinearMap ![a, b₁, 0, d] 2
   let R := W.toLinearMap ![a', b₁', 0, d'] 2
-  have hL (u : V) : L u = W.eval a b₁ u d := by
-    change W (Function.update ![a, b₁, 0, d] 2 u) = W ![a, b₁, u, d]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval a' b₁' v d' := by
-    change W (Function.update ![a', b₁', 0, d'] 2 v) = W ![a', b₁', v, d']
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot2] using trace_contraction_product b raise L R
 
-private theorem slot3 (a a' b₁ b₁' c c' : V) :
+theorem slot3 (a a' b₁ b₁' c c' : V) :
     traceContraction raise (fun u v ↦ W.eval a b₁ c u * W.eval a' b₁' c' v) =
       ∑ j, W.eval a b₁ c (b j) * W.eval a' b₁' c' (raise (b.coord j)) := by
   let L := W.toLinearMap ![a, b₁, c, 0] 3
   let R := W.toLinearMap ![a', b₁', c', 0] 3
-  have hL (u : V) : L u = W.eval a b₁ c u := by
-    change W (Function.update ![a, b₁, c, 0] 3 u) = W ![a, b₁, c, u]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  have hR (v : V) : R v = W.eval a' b₁' c' v := by
-    change W (Function.update ![a', b₁', c', 0] 3 v) = W ![a', b₁', c', v]
-    congr 1
-    funext i
-    fin_cases i <;> simp
-  simpa only [hL, hR] using trace_contraction_product b raise L R
+  simpa only [L,R,CovariantFour.eval_slot3] using trace_contraction_product b raise L R
 
-private theorem square_in_basis :
+theorem square_in_basis :
     W.contractedSquare raise =
       ∑ l, ∑ k, ∑ j, ∑ i,
         W.eval (b i) (b j) (b k) (b l) *
@@ -300,7 +245,7 @@ private theorem square_in_basis :
     slot1 b raise W, trace_contraction_sum, slot0 b raise W]
 
 omit [FiniteDimensional ℝ V] in
-private theorem eval_smul (u v w z : V) (a b c d : ℝ) :
+theorem eval_smul (u v w z : V) (a b c d : ℝ) :
     W.eval (a • u) (b • v) (c • w) (d • z) = (a * b * c * d) * W.eval u v w z := by
   unfold CovariantFour.eval
   have hp : (![a • u, b • v, c • w, d • z] : Fin 4 → V) =
@@ -334,19 +279,28 @@ private noncomputable def observerRaiseLinear (t : V) : Module.Dual ℝ V →ₗ
   map_smul' c f := by
     simp [smul_eq_mul, smul_smul, smul_add, mul_left_comm]
 
-/-- The metric inverse raises the dual of a signed orthonormal basis vector. -/
-theorem metric_raise_coord (b : Module.Basis (Fin 4) ℝ V)
-    (h : ∀ i j, g.form x (b i) (b j) = if i = j then weight i else 0) (i : Fin 4) :
-    (g.toPseudoRiemannianMetric.musical x).symm (b.coord i) = weight i • b i := by
+/-- The inverse metric sends a dual coordinate to the signed basis
+vector in any orthogonal basis whose squared signed lengths are one. -/
+theorem metric_raise_coord_indexed {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (b : Module.Basis ι ℝ V) (ε : ι → ℝ) (hε : ∀ i, ε i * ε i = 1)
+    (h : ∀ i j, g.form x (b i) (b j) = if i = j then ε i else 0) (i : ι) :
+    (g.toPseudoRiemannianMetric.musical x).symm (b.coord i) = ε i • b i := by
   apply (g.toPseudoRiemannianMetric.musical x).injective
   rw [LinearEquiv.apply_symm_apply]
   apply b.ext
   intro j
-  change b.coord i (b j) = g.form x (weight i • b i) (b j)
+  change b.coord i (b j) = g.form x (ε i • b i) (b j)
   by_cases hij : i = j
   · subst j
-    by_cases h0 : i = 0 <;> simp [h, weight, h0]
-  · simp [h, hij, smul_eq_mul, Module.Basis.coord_apply]
+    simp [h,smul_eq_mul,hε]
+  · simp [h,hij,smul_eq_mul,Module.Basis.coord_apply]
+
+/-- The metric inverse raises the dual of a signed orthonormal basis vector. -/
+theorem metric_raise_coord (b : Module.Basis (Fin 4) ℝ V)
+    (h : ∀ i j, g.form x (b i) (b j) = if i = j then weight i else 0) (i : Fin 4) :
+    (g.toPseudoRiemannianMetric.musical x).symm (b.coord i) = weight i • b i :=
+  metric_raise_coord_indexed g b weight (fun j => by
+    by_cases hj : j = 0 <;> simp [weight,hj]) h i
 
 private theorem observer_raise_coord (b : Module.Basis (Fin 4) ℝ V) {t : V}
     (h0 : b 0 = t)

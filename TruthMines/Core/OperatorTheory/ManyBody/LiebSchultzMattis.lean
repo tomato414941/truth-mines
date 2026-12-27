@@ -60,10 +60,37 @@ private theorem energy_of_eigenvalue (H : Matrix (Configuration L σ) (Configura
   rw [energy, hE, inner_smul_right, inner_self_eq_norm_sq_to_K, hψ]
   simp
 
-/-- At a sector ground state of definite momentum, the fixed positive twist
-itself gives the orthogonal trial state. Ground-state minimality of the
-opposite twist bounds this fixed orientation by twice the averaged excess,
-as in the global-twist formulation of Tasaki, Theorem 0. -/
+/-- The energy bound for the fixed positive global twist holds at every filling.
+As in Tasaki, Theorem 0, ground-state minimality for the opposite twist
+bounds this orientation by twice the averaged excess. No momentum
+hypothesis is needed for this energy estimate. -/
+theorem lieb_schultz_mattis_positive_twist_energy [NeZero L] (hr : r ≤ L)
+    (q : σ → ℤ) (B : ℝ) (M : ℤ) (h : Matrix (Fin r → σ) (Fin r → σ) ℂ)
+    (ψ : SpinSpace L σ) (E₀ : ℝ) (hc : PreservesLocalCharge q h)
+    (hB : 0 ≤ B) (hq : ∀ s, |(q s : ℝ)| ≤ B)
+    (hsec : InChargeSector q M ψ) (hψ : ‖ψ‖ = 1)
+    (hEigen : (periodicHamiltonian hr h).toEuclideanLin ψ = (E₀ : ℂ) • ψ)
+    (hGround : ∀ η : SpinSpace L σ, InChargeSector q M η → ‖η‖ = 1 →
+      E₀ ≤ energy (periodicHamiltonian hr h) η) :
+    energy (periodicHamiltonian hr h) ((globalTwistMatrix q 1).toEuclideanLin ψ) ≤
+      E₀ + 2 * (lsmConstant r B h / (L : ℝ)) := by
+  let H := periodicHamiltonian hr h
+  let zPlus := (globalTwistMatrix q 1).toEuclideanLin ψ
+  let zMinus := (globalTwistMatrix q (-1)).toEuclideanLin ψ
+  have havg : (energy H zPlus + energy H zMinus) / 2 ≤
+      energy H ψ + lsmConstant r B h / (L : ℝ) :=
+    mean_twist_energy_le hr q B hB hq h hc ψ hψ
+  rw [energy_of_eigenvalue H ψ E₀ hψ hEigen] at havg
+  have hMinus : E₀ ≤ energy H zMinus :=
+    hGround zMinus (globalTwist_inChargeSector q (-1) M ψ hsec)
+      ((globalTwist_norm q (-1) ψ).trans hψ)
+  change energy H zPlus ≤ _
+  linarith only [havg, hMinus]
+
+/-- At a sector ground state of definite momentum and nonintegral filling
+(`¬ (L : ℤ) ∣ M`), the fixed positive global twist gives an orthogonal unit
+trial state. The energy bound is twice the averaged excess constant, in the
+finite global-twist formulation of Tasaki, Theorem 0. -/
 theorem lieb_schultz_mattis_positive_twist [NeZero L] (hr : r ≤ L)
     (q : σ → ℤ) (B : ℝ) (M : ℤ) (h : Matrix (Fin r → σ) (Fin r → σ) ℂ)
     (ψ : SpinSpace L σ) (E₀ : ℝ) (hc : PreservesLocalCharge q h)
@@ -77,21 +104,11 @@ theorem lieb_schultz_mattis_positive_twist [NeZero L] (hr : r ≤ L)
     globalTwistMatrix q 1 ∈ Matrix.unitaryGroup (Configuration L σ) ℂ ∧
       ‖φ‖ = 1 ∧ InChargeSector q M φ ∧ inner ℂ ψ φ = 0 ∧
         energy (periodicHamiltonian hr h) φ ≤ E₀ + 2 * (lsmConstant r B h / (L : ℝ)) := by
-  let H := periodicHamiltonian hr h
-  let zPlus := (globalTwistMatrix q 1).toEuclideanLin ψ
-  let zMinus := (globalTwistMatrix q (-1)).toEuclideanLin ψ
-  have havg : (energy H zPlus + energy H zMinus) / 2 ≤
-      energy H ψ + lsmConstant r B h / (L : ℝ) :=
-    mean_twist_energy_le hr q B hB hq h hc ψ hψ
-  rw [energy_of_eigenvalue H ψ E₀ hψ hEigen] at havg
-  have hMinus : E₀ ≤ energy H zMinus :=
-    hGround zMinus (globalTwist_inChargeSector q (-1) M ψ hsec)
-      ((globalTwist_norm q (-1) ψ).trans hψ)
   obtain ⟨κ, hκ⟩ := hmomentum
   exact ⟨globalTwistMatrix_mem_unitaryGroup q 1, (globalTwist_norm q 1 ψ).trans hψ,
     globalTwist_inChargeSector q 1 M ψ hsec,
     globalTwist_orthogonal q 1 M (Or.inl rfl) hfill ψ hsec hψ κ hκ,
-    by change energy H zPlus ≤ _; linarith only [havg, hMinus]⟩
+    lieb_schultz_mattis_positive_twist_energy hr q B M h ψ E₀ hc hB hq hsec hψ hEigen hGround⟩
 
 /-- Finite-size Lieb–Schultz–Mattis: a ground state with definite momentum
 at fractional filling has an orthogonal energy eigenstate in its own charge

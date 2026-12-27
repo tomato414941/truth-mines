@@ -3,15 +3,21 @@ from hashlib import sha256
 from pathlib import Path
 import sys
 
-# All project modules in the import closure of the reduction. The two
-# upstream modules define the simplex, marginals and admissible tests.
+# All project modules in the import closure of the reduction. The upstream
+# modules define the simplex, marginals, admissible tests, and statement.
 SOURCES = {
-    "TruthMines/MaynardEnlargedCeiling/PairBound.lean":
-        "44cbb931fa331b61539b3d138bdbacf6b1fb3a951fc73eef983954c459a38706",
-    "TruthMines/TwinPrimeActiveTubeBounds/ActiveTubeReduction.lean":
-        "cbc5150b48eb0bbc37049a0a31fa5363a0e157cb864edb95ca8027c68b951954",
-    "TruthMines/TwinPrimeActiveTubeBounds/Defs.lean":
-        "80c90d8b983fd940db4bacdb772c28e5a0d2e8b675d1dfa63b149602c580cd72",
+    "TruthMines/Results/MaynardEnlargedCeiling/Statement.lean":
+        "784f1c308ab8949168f1bc0c9dd56f4ced4021baabb1a30fcc64f7399a23ff3c",
+    "TruthMines/Results/MaynardEnlargedCeiling/Solution.lean":
+        "96fdca0737882ef99cc6e29841153c70d1ec938da318318a945f121232f6053f",
+    "TruthMines/Results/MaynardEnlargedCeiling/PairBound.lean":
+        "2955bce92898ccc34e3a7afc88576a89f8bc5be2d5e2452d584bb47a443a766c",
+    "TruthMines/Results/TwinPrimeActiveTubeBounds/ActiveTubeReduction.lean":
+        "2c8e3792bc9dde84307ccd577ae069d4101ef30bab14d837750e1a32bfdc2f14",
+    "TruthMines/Results/TwinPrimeActiveTubeBounds/Statement.lean":
+        "57ff344b6a1dc1669d21473c3ebe7e456d4c3a92d7f5cdff2f0933ea3353314f",
+    "TruthMines/Core/NumberTheory/Sieve/MaynardVariational.lean":
+        "ff646f4c3e5d5883bc3954eee3dedfa2a177c283c77b366f3b2120f9acb1482f",
 }
 
 
@@ -22,7 +28,7 @@ def main() -> int:
         if not path.is_file() or sha256(path.read_bytes()).hexdigest() != expected:
             print(f"Lean source mismatch in {name}", file=sys.stderr)
             return 1
-    print("reduction and both upstream Lean dependencies verified")
+    print("reduction and all upstream Lean dependencies verified")
     return 0
 
 
