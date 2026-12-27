@@ -60,7 +60,7 @@ theorem localValuationIdeal4_le_iff (k t : W → ℕ) :
   apply forall_congr'
   intro w
   change (localProductUniformizer4 P v w)^k w ∣ (localProductIntegerEquiv4 P v
-    (localProductIntegerEquiv4 P v).symm (fun o => (localProductUniformizer4 P v o)^t o) w) ↔ _
+    ((localProductIntegerEquiv4 P v).symm (fun o => (localProductUniformizer4 P v o)^t o)) w) ↔ _
   rw [(localProductIntegerEquiv4 P v).apply_symm_apply]
   exact pow_dvd_pow_iff (localProductUniformizer4_irreducible P v w).ne_zero
     (localProductUniformizer4_irreducible P v w).not_isUnit
