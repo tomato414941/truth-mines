@@ -364,21 +364,27 @@ private theorem E_logDeriv_eq_near_zero {κ : ℕ} (hκ : 2 ≤ κ) :
     unfold A
     rw [logDeriv_fun_div w hUw hκw (analyticOnNhd_U_mellin w hw).differentiableAt
       (affinePlus_derivative _ w).differentiableAt]
-    unfold logDeriv
+    simp only [logDeriv_apply]
+    change deriv U_mellin w / U_mellin w -
+      deriv (fun z => alphaC κ + z) w / (alphaC κ + w) = _
     rw [(affinePlus_derivative (alphaC κ) w).deriv]
-    rfl
   have hBld (m : ℕ) (hm : m ∈ Finset.Ico 2 κ) :
       logDeriv (B m) w = -1/(alphaC m-w) - 1/(alphaC m+w) := by
     unfold B
     rw [logDeriv_fun_div w (hmw m hm).1 (hmw m hm).2
       (affineMinus_derivative _ w).differentiableAt (affinePlus_derivative _ w).differentiableAt]
-    unfold logDeriv
+    simp only [logDeriv_apply]
+    change deriv (fun z => alphaC m-z) w/(alphaC m-w) -
+      deriv (fun z => alphaC m+z) w/(alphaC m+w) = _
     rw [(affineMinus_derivative (alphaC m) w).deriv,
       (affinePlus_derivative (alphaC m) w).deriv]
-    rfl
   change logDeriv (fun z => A z * ∏ m ∈ Finset.Ico 2 κ, B m z) w = _
-  rw [logDeriv_fun_mul w (div_ne_zero hUw hκw)
-    (Finset.prod_ne_zero_iff.mpr hBn) hAd (DifferentiableAt.fun_finsetProd hBd),
+  have hAn : A w ≠ 0 := div_ne_zero hUw hκw
+  have hprod_n : (∏ m ∈ Finset.Ico 2 κ, B m w) ≠ 0 :=
+    Finset.prod_ne_zero_iff.mpr hBn
+  have hprod_d : DifferentiableAt ℂ (fun z => ∏ m ∈ Finset.Ico 2 κ, B m z) w :=
+    DifferentiableAt.fun_finsetProd hBd
+  rw [logDeriv_fun_mul w hAn hprod_n hAd hprod_d,
     logDeriv_fun_prod hBn hBd, hAld]
   congr 1
   exact Finset.sum_congr rfl hBld
@@ -389,7 +395,7 @@ private theorem E_logDeriv_zero {κ : ℕ} (hκ : 2 ≤ κ) :
         ∑ m ∈ Finset.Ico 2 κ, 2/alphaC m := by
   rw [(E_logDeriv_eq_near_zero hκ).eq_of_nhds, U_logDeriv_zero]
   simp only [add_zero, sub_zero]
-  rw [← sub_eq_add_neg, ← Finset.sum_neg_distrib]
+  rw [sub_eq_add_neg, ← Finset.sum_neg_distrib]
   congr 1
   apply Finset.sum_congr rfl
   intro m _
@@ -401,9 +407,7 @@ private theorem logFactor_derivative_zero (a : ℂ) (ha : a ≠ 0) :
     (affineMinus_derivative a 0) (by simpa using ha)
   have h₂ := (hasDerivAt_const (0 : ℂ) (1 : ℂ)).div
     (affinePlus_derivative a 0) (by simpa using ha)
-  convert h₁.sub h₂ using 1
-  · rfl
-  · simp
+  convert h₁.sub h₂ using 1 <;> simp
 
 private theorem E_logDeriv_second {κ : ℕ} (hκ : 2 ≤ κ) :
     HasDerivAt (logDeriv (E_unit κ))
@@ -416,9 +420,7 @@ private theorem E_logDeriv_second {κ : ℕ} (hκ : 2 ≤ κ) :
     simpa using (HasDerivAt.fun_sum (u := Finset.Ico 2 κ) (A' := fun _ => (0 : ℂ))
       (fun m hm => logFactor_derivative_zero (alphaC m) (alphaC_ne_zero (Finset.mem_Ico.mp hm).1)))
   apply HasDerivAt.congr_of_eventuallyEq _ (E_logDeriv_eq_near_zero hκ)
-  convert (U_logDeriv_second.sub h₂).add hsum using 1
-  · rfl
-  · simp [inv_pow, div_eq_mul_inv]
+  convert (U_logDeriv_second.sub h₂).add hsum using 1 <;> simp [inv_pow, div_eq_mul_inv]
 
 end
 
