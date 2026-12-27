@@ -32,33 +32,34 @@ variable {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H)
 variable (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
   (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
 variable (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
-local notation "g" => G.toPseudoRiemannianMetric
-local notation "K" => A.generator
 
 /-- The exact horizon transport identity, including its Ricci source:
 `dκ(v) = - Ric(K, di(v))` in the repository's curvature convention. -/
-theorem surfaceGravity_derivative_eq_neg_ricci (q : H) (v : TangentSpace Iₕ q) :
+theorem surfaceGravity_derivative_eq_neg_ricci {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+      (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
+    (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (q : H) (v : TangentSpace Iₕ q) :
     mvfderiv Iₕ (A.surfaceGravity D hc ht) q v =
-      -ricciTensor D hs ht (A.map q) (K (A.map q)) (mfderiv Iₕ Iₘ A.map q v) := by
-  let p := A.map q
+      -ricciTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) (mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q v) := by
+  let p := (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q
   let V := TangentSpace Iₘ p
-  let t := mfderiv Iₕ Iₘ A.map q v
-  let k : V := K p
-  let ℓ : V →ₗ[ℝ] ℝ := (g.form p k).toLinearMap
+  let t := mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q v
+  let k : V := (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p
+  let ℓ : V →ₗ[ℝ] ℝ := (G.toPseudoRiemannianMetric.form p k).toLinearMap
   let B : V →ₗ[ℝ] V := (((curvatureTensor D hs ht p).flip t).flip k).toLinearMap
-  have hk : k ≠ 0 := A.generator_ne_zero q
+  have hk : k ≠ 0 := (KillingHorizon.generator_ne_zero (X := X) (E := E) (M := M) (H := H) (G := G) A) q
   have hℓ : ∃ l : V, ℓ l ≠ 0 := by
     by_contra! h
     apply hk
-    apply g.eq_of_form_eq
+    apply G.toPseudoRiemannianMetric.eq_of_form_eq
     intro w
-    change ℓ w = g.form p 0 w
+    change ℓ w = G.toPseudoRiemannianMetric.form p 0 w
     rw [h,map_zero,zero_apply]
   obtain ⟨l,hl⟩ := hℓ
   let L : V := (ℓ l)⁻¹ • l
   have hL : ℓ L = 1 := by unfold L; rw [map_smul,smul_eq_mul,inv_mul_cancel₀ hl]
-  let ρ : V →ₗ[ℝ] ℝ := (g.form p L).toLinearMap
-  have hρ : ρ k = 1 := (g.symmetric p L k).trans hL
+  let ρ : V →ₗ[ℝ] ℝ := (G.toPseudoRiemannianMetric.form p L).toLinearMap
+  have hρ : ρ k = 1 := (G.toPseudoRiemannianMetric.symmetric p L k).trans hL
   let P : V →ₗ[ℝ] V := LinearMap.id - ℓ.smulRight L
   have hP (w : V) : ℓ (P w) = 0 := by
     change ℓ (w - ℓ w • L) = 0
@@ -82,14 +83,14 @@ theorem surfaceGravity_derivative_eq_neg_ricci (q : H) (v : TangentSpace Iₕ q)
     change B w = B (w - ℓ w • L) + ℓ w • B L
     rw [map_sub,map_smul]
     abel
-  have hsk := curvatureTensor_metric_skew g D hc hs ht p L t k k
+  have hsk := curvatureTensor_metric_skew G.toPseudoRiemannianMetric D hc hs ht p L t k k
   have hsource : ℓ (B L) = 0 := by
-    change g.form p k (curvatureTensor D hs ht p L t k) = 0
-    rw [g.symmetric p]
+    change G.toPseudoRiemannianMetric.form p k (curvatureTensor D hs ht p L t k) = 0
+    rw [G.toPseudoRiemannianMetric.symmetric p]
     linarith only [hsk]
   have hPk : P k = k := by
     change k - ℓ k • L = k
-    rw [show ℓ k = 0 from A.generator_null q,zero_smul,sub_zero]
+    rw [show ℓ k = 0 from (KillingHorizon.generator_null (X := X) (E := E) (M := M) (H := H) (G := G) A) q,zero_smul,sub_zero]
   have hB : B k = -(mvfderiv Iₕ (A.surfaceGravity D hc ht) q v) • k := by
     change curvatureTensor D hs ht p k t k = _
     have sk : curvatureTensor D hs ht p k t k = -curvatureTensor D hs ht p t k k :=
@@ -105,23 +106,29 @@ theorem surfaceGravity_derivative_eq_neg_ricci (q : H) (v : TangentSpace Iₕ q)
 
 /-- The generator flow leaves surface gravity unchanged, even before imposing
 any field equation. This is the repeated-direction curvature identity. -/
-theorem surfaceGravity_generator_derivative (q : H) (v : TangentSpace Iₕ q)
-    (hv : mfderiv Iₕ Iₘ A.map q v = K (A.map q)) :
+theorem surfaceGravity_generator_derivative {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+      (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
+    (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) (q : H) (v : TangentSpace Iₕ q)
+    (hv : mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q v = (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) :
     mvfderiv Iₕ (A.surfaceGravity D hc ht) q v = 0 := by
   have h := A.curvature_generator_surfaceGravity D hs hc ht q v
   rw [hv] at h
-  have sk : curvatureTensor D hs ht (A.map q) (K (A.map q)) (K (A.map q)) (K (A.map q)) =
-      -curvatureTensor D hs ht (A.map q) (K (A.map q)) (K (A.map q)) (K (A.map q)) :=
-    curvature_skew D (extend E (K (A.map q))) (extend E (K (A.map q))) (extend E (K (A.map q))) (A.map q)
-  have hz : curvatureTensor D hs ht (A.map q) (K (A.map q)) (K (A.map q)) (K (A.map q)) = 0 := by
+  have sk : curvatureTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) =
+      -curvatureTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) :=
+    curvature_skew D (extend E ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))) (extend E ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))) (extend E ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)
+  have hz : curvatureTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) = 0 := by
     module
   rw [hz] at h
-  exact (smul_eq_zero.mp h.symm).resolve_right (A.generator_ne_zero q)
+  exact (smul_eq_zero.mp h.symm).resolve_right ((KillingHorizon.generator_ne_zero (X := X) (E := E) (M := M) (H := H) (G := G) A) q)
 
 /-- The differential of κ is zero when the spacetime is Einstein, with an
 arbitrary Ricci coefficient (in particular any cosmological constant).
 The metric is not assumed Ricci-flat. -/
-theorem surfaceGravity_derivative_zero_of_einstein
+theorem surfaceGravity_derivative_zero_of_einstein {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+      (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
+    (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
     (λ : ℝ) (hEin : ∀ p : M, ricciTensor D hs ht p = λ • G.form p)
     (q : H) : mvfderiv Iₕ (A.surfaceGravity D hc ht) q = 0 := by
   ext1 v
@@ -133,9 +140,12 @@ theorem surfaceGravity_derivative_zero_of_einstein
 Ricci contraction with the generator vanishes on its actual tangent space.
 This is the exact horizon condition furnished, for example, by an Einstein
 metric for arbitrary cosmological constant. -/
-theorem surfaceGravity_const_of_tangential_ricci_zero [PreconnectedSpace H]
+theorem surfaceGravity_const_of_tangential_ricci_zero {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+      (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
+    (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) [PreconnectedSpace H]
     (hR : ∀ q : H, ∀ v : TangentSpace Iₕ q,
-      ricciTensor D hs ht (A.map q) (K (A.map q)) (mfderiv Iₕ Iₘ A.map q v) = 0)
+      ricciTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) (mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q v) = 0)
     (q r : H) :
     A.surfaceGravity D hc ht q = A.surfaceGravity D hc ht r := by
   let κ := A.surfaceGravity D hc ht
@@ -177,10 +187,13 @@ theorem surfaceGravity_const_of_tangential_ricci_zero [PreconnectedSpace H]
 /-- The connected regular Killing horizon has constant surface gravity if and
 only if its true Ricci contraction with the generator vanishes in each
 actual tangent direction. -/
-theorem surfaceGravity_const_iff_tangential_ricci_zero [PreconnectedSpace H] :
+theorem surfaceGravity_const_iff_tangential_ricci_zero {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+      (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
+    (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) [PreconnectedSpace H] :
     (∀ q r : H, A.surfaceGravity D hc ht q = A.surfaceGravity D hc ht r) ↔
       ∀ q : H, ∀ v : TangentSpace Iₕ q,
-        ricciTensor D hs ht (A.map q) (K (A.map q)) (mfderiv Iₕ Iₘ A.map q v) = 0 := by
+        ricciTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) (mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q v) = 0 := by
   constructor
   · intro h q v
     have eq : A.surfaceGravity D hc ht = fun _ => A.surfaceGravity D hc ht q := funext fun r => h r q
@@ -191,7 +204,10 @@ theorem surfaceGravity_const_iff_tangential_ricci_zero [PreconnectedSpace H] :
 
 /-- The zeroth law on every connected, regular embedded Killing horizon of
 an Einstein spacetime, in arbitrary finite dimension and with any Λ. -/
-theorem surfaceGravity_const_of_einstein [PreconnectedSpace H]
+theorem surfaceGravity_const_of_einstein {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+      (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
+    (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) [PreconnectedSpace H]
     (λ : ℝ) (hEin : ∀ p : M, ricciTensor D hs ht p = λ • G.form p) (q r : H) :
     A.surfaceGravity D hc ht q = A.surfaceGravity D hc ht r := by
   apply A.surfaceGravity_const_of_tangential_ricci_zero D hs hc ht
@@ -202,7 +218,10 @@ theorem surfaceGravity_const_of_einstein [PreconnectedSpace H]
 trace-reversed Einstein equation and the intrinsic horizon zeroth law.
 Dimension two is excluded only at the trace reversal, not at the
 geometric curvature transport identity. -/
-theorem surfaceGravity_const_of_cosmological_vacuum [PreconnectedSpace H]
+theorem surfaceGravity_const_of_cosmological_vacuum {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+      (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
+    (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) [PreconnectedSpace H]
     (Λ κ : ℝ) (hn : Module.finrank ℝ E ≠ 2)
     (hEin : G.EinsteinEquation D hs ht Λ κ (fun _ => 0)) (q r : H) :
     A.surfaceGravity D hc ht q = A.surfaceGravity D hc ht r := by
