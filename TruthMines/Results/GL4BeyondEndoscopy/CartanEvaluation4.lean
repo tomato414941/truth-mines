@@ -18,6 +18,7 @@ set_option autoImplicit false
 
 open Matrix Polynomial
 open TruthMines.Core.NumberTheory.Automorphic
+open TruthMines.Results.HigherRankBeyondEndoscopy
 open scoped Classical Matrix BigOperators Polynomial ComplexConjugate
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
@@ -59,7 +60,8 @@ private theorem det_mixedComplexification4 : mixedComplexification4.det = -2 * C
 
 private theorem det_ellipticComplexification4 : ellipticComplexification4.det = (-2 * Complex.I)^2 := by
   rw [Matrix.det_succ_row_zero,Fin.sum_univ_four]
-  norm_num [ellipticComplexification4,Matrix.det_fin_three,Matrix.submatrix,Fin.succAbove,Complex.I_sq]
+  norm_num [ellipticComplexification4,Matrix.det_fin_three,Matrix.submatrix,Fin.succAbove]
+  linear_combination -2 * Complex.I_sq
 
 private theorem mixedComplexification_mul4 (a b : ℝ) (z : ℂ) :
     mixedComplexification4 * (mixedEvaluation4 a b z).map Complex.ofRealHom =
@@ -67,8 +69,9 @@ private theorem mixedComplexification_mul4 (a b : ℝ) (z : ℂ) :
   ext i j
   fin_cases i <;> simp [mixedComplexification4,mixedEvaluation4,Matrix.mul_apply,
     Matrix.vandermonde_apply,Fin.sum_univ_four]
-  all_goals rw [← map_pow (starRingEnd ℂ)]
-  all_goals apply Complex.ext <;> simp
+  · apply Complex.ext <;> simp
+  · rw [← map_pow (starRingEnd ℂ)]
+    apply Complex.ext <;> simp
 
 private theorem ellipticComplexification_mul4 (z w : ℂ) :
     ellipticComplexification4 * (ellipticEvaluation4 z w).map Complex.ofRealHom =
@@ -76,21 +79,19 @@ private theorem ellipticComplexification_mul4 (z w : ℂ) :
   ext i j
   fin_cases i <;> simp [ellipticComplexification4,ellipticEvaluation4,Matrix.mul_apply,
     Matrix.vandermonde_apply,Fin.sum_univ_four]
-  all_goals rw [← map_pow (starRingEnd ℂ)]
-  all_goals apply Complex.ext <;> simp
+  · apply Complex.ext <;> simp
+  · rw [← map_pow (starRingEnd ℂ)]
+    apply Complex.ext <;> simp
+  · apply Complex.ext <;> simp
+  · rw [← map_pow (starRingEnd ℂ)]
+    apply Complex.ext <;> simp
 
 private theorem det_vandermonde4 (z : Fin 4 → ℂ) :
     (Matrix.vandermonde z).det =
       (z 1 - z 0) * (z 2 - z 0) * (z 3 - z 0) *
         (z 2 - z 1) * (z 3 - z 1) * (z 3 - z 2) := by
-  rw [Matrix.det_vandermonde,Fin.prod_univ_four]
-  have h0 : Finset.Ioi (0 : Fin 4) = {1,2,3} := by decide
-  have h1 : Finset.Ioi (1 : Fin 4) = {2,3} := by decide
-  have h2 : Finset.Ioi (2 : Fin 4) = {3} := by decide
-  have h3 : Finset.Ioi (3 : Fin 4) = ∅ := by decide
-  rw [h0,h1,h2,h3]
-  simp [Finset.prod_insert, show (1 : Fin 4) ∉ ({2,3} : Finset (Fin 4)) by decide,
-    show (2 : Fin 4) ∉ ({3} : Finset (Fin 4)) by decide]
+  rw [Matrix.det_succ_row_zero,Fin.sum_univ_four]
+  norm_num [Matrix.vandermonde_apply,Matrix.det_fin_three,Matrix.submatrix,Fin.succAbove]
   ring
 
 /-- The Vandermonde modulus is precisely the square root of the actual
