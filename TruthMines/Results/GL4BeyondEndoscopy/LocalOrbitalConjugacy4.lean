@@ -124,8 +124,11 @@ theorem localCentralizerHaar4_map_conj (v : FinPlace ℚ)
   have hmass : η K = 1 := localCentralizerHaar4_unitMass v γ' hγ'
   have hmass' : η' K = 1 := by
     change μ.map e S = 1
-    rw [Measure.map_apply e.continuous.measurable hSo.measurableSet,
-      integralCentralizerUnits4_preimage_conj]
+    have heM : Measurable (fun c : C => e c) := e.continuous.measurable
+    change μ.map (fun c : C => e c) S = 1
+    rw [Measure.map_apply heM hSo.measurableSet]
+    change μ (localCentralizerTransport4 v γ r ⁻¹' integralCentralizerUnits4 v γ') = 1
+    rw [integralCentralizerUnits4_preimage_conj]
     exact localCentralizerHaar4_unitMass v γ hγ
   exact ((haarMeasure_eq_iff K η').mpr hmass').symm.trans ((haarMeasure_eq_iff K η).mpr hmass)
 
@@ -211,7 +214,7 @@ theorem padicOrbitalIntegral4_conj (v : FinPlace ℚ) (γ r : Matrix.GeneralLine
     rw [hb]
     congr 1
     rw [_root_.mul_inv_rev]
-    simp only [mul_assoc,mul_inv_cancel_left,inv_mul_cancel_left]
+    simp only [mul_assoc,inv_mul_cancel_left]
   change (∫ q, F q ∂quotientMeasure C H μ η) = ∫ q, F' q ∂quotientMeasure D H μ η'
   rw [←hQ,integral_map (measurable_translateQuotient t e he).aemeasurable hF'.aestronglyMeasurable]
   change _ = ∫ q, (F' ∘ translateQuotient t e he) q ∂quotientMeasure C H μ η
@@ -223,6 +226,14 @@ theorem detShellMatrixIndicator4_measurable (v : FinPlace ℚ) (r : ℕ) :
       {g | v.ord (Matrix.GeneralLinearGroup.det g) = (r:ℤ)}) :=
     (GodementJacquet.integralMatrixTest_measurable v).inter
       (isClosed_eq (v.continuous_ord.comp Matrix.GeneralLinearGroup.continuous_det) continuous_const).measurableSet
+  let U : Set (FinitePlaceGL 4 v) := GodementJacquet.integralMatrixTest v ∩
+      {g | v.ord (Matrix.GeneralLinearGroup.det g) = (r:ℤ)}
+  have he : detShellMatrixIndicator4 v r = U.indicator (fun _ => (1:ℂ)) := by
+    funext g
+    by_cases hg : g ∈ U
+    · rw [Set.indicator_of_mem hg,detShellMatrixIndicator4,ite_eq_left (show g ∈ U from hg)]
+    · rw [Set.indicator_of_notMem hg,detShellMatrixIndicator4,ite_eq_right (show g ∉ U from hg)]
+  rw [he]
   exact (measurable_const : Measurable (fun _ : FinitePlaceGL 4 v => (1:ℂ))).indicator h
 
 theorem beLocalTestFunction4_measurable (p : ℕ) (hp : p.Prime) (k : ℕ) (v : FinPlace ℚ) :
