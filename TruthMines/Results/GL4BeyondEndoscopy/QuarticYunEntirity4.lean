@@ -71,6 +71,7 @@ theorem quarticYunEntire4 (a : Fin 3 → ℤ) (c : ℤ)
   let C := @globalYunConductorCorrection4 P hI hN hP
   refine ⟨fun s => C s * L s, (globalYunConductorCorrection4_differentiable P hP).mul hL,
     fun s hs => ?_⟩
+  change HasSum _ (C s * L s)
   rw [h s hs]
   exact @quarticYunReduced4_hasSum a c hI hN s hs
 
