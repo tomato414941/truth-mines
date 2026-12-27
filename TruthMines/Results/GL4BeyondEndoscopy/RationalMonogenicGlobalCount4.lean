@@ -53,7 +53,8 @@ theorem rationalIdeal4_eq_span_absNorm (I : Ideal A) :
     exact Int.ideal_span_absNorm_eq_self J
   have hh := congrArg (Ideal.map e.symm.toRingHom) hmap
   have hcomp : e.symm.toRingHom.comp e.toRingHom = RingHom.id A := by
-    ext x
+    apply RingHom.ext
+    intro x
     exact e.symm_apply_apply x
   change ((rationalIndexIdeal4 I.absNorm).map e.toRingHom).map e.symm.toRingHom =
     (I.map e.toRingHom).map e.symm.toRingHom at hh
