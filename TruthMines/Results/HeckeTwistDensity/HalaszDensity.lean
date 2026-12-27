@@ -287,7 +287,8 @@ theorem productNF_bound (hd : 1 ≤ d)
   have hm_pow : (T^(2*a))^2 = T^(4*a) := by
     rw [sq, ← Real.rpow_add ht, show 2*a+2*a = 4*a by ring]
   rw [mul_pow (2:ℝ), hm_pow, Real.rpow_add ht]
-  ring
+  dsimp only [m]
+  ring_nf <;> exact le_rfl
 
 def approximateNF (F : Family K d) (p : Parameters d k a D ξ) (T : ℝ) : Prop :=
   ∀ Y : ℝ, T^D ≤ Y → Y ≤ T^(D+a) →
@@ -419,7 +420,7 @@ lemma inside_inner_nf {S : Finset (MarkNF K)} (h : SampleNF F S T σ) {B v : ℝ
 lemma disc_coordinates_nf {S : Finset (MarkNF K)} (h : SampleNF F S T σ)
     (p : Parameters d k a D ξ) {B v : ℝ}
     (hB : 1 ≤ B) (hb : B / Real.log T ≤ ξ/20) (hσ : 1-ξ/20 ≤ σ)
-    {j : MarkNF K} (hj : j ∈ S)
+    {j : MarkNF K} (_hj : j ∈ S)
     (hin : ‖j.2.1 - center B T v‖ ≤ 2 * radius B T σ)
     {z : ℂ} (hz : ‖z - center B T v‖ ≤ 4 * radius B T σ) :
     1-ξ/2 ≤ z.re ∧ z.re ≤ 1+ξ/2 ∧ |z.im-j.2.1.im| ≤ 1 ∧
@@ -503,6 +504,8 @@ private lemma product_order_nf (hf : F.UniformAdmissible A_cond A_bad δ_arch A_
   unfold productNF at hne ⊢
   have hL := differentiable_L_bad hf hχ
   have hm := differentiable_mollNF (windowedIdeal F ha (Real.log T)) χ (T^(2*a))
+  change analyticOrderNatAt (F.L_bad χ) z ≤
+    analyticOrderNatAt (F.L_bad χ * mollNF (windowedIdeal F ha (Real.log T)) χ (T^(2*a))) z
   rw [analyticOrderNatAt_mul (hL.analyticAt z) (hm.analyticAt z)
     (finite hL (left_ne_zero_of_mul hne)) (finite hm (right_ne_zero_of_mul hne))]
   exact Nat.le_add_right _ _
@@ -629,7 +632,8 @@ theorem moving_gram_nf {ι : Type*} (J : Finset ι) (x : ι → CFT.Hecke K) (s 
     dsimp only [col,row,wI]
     rw [ofReal_mul]
     field_simp
-    rw [mul_mul_mul_comm (tailIdeal (shiftedIdeal F v) I), ← Complex.cpow_add _ _ hn,
+    rw [mul_assoc _ ((idealNorm I : ℂ)^(-(r:ℂ)))
+      ((idealNorm I : ℂ)^((r:ℂ)-s j)), ← Complex.cpow_add _ _ hn,
       show -(r:ℂ) + ((r:ℂ)-s j) = -s j by ring]
     ring
   have hpair (j l : ι) :
@@ -669,6 +673,7 @@ theorem moving_gram_nf {ι : Type*} (J : Finset ι) (x : ι → CFT.Hecke K) (s 
       (le_of_eq ?_)
     unfold localEnergyIdeal
     field_simp
+    simp [hI]
   simp_rw [hpoly]
   have hg := gram_firstMoment (idealsUpTo K N) J col row
     (w := wI) (fun I _ => mul_nonneg (idealWeight_pos hh I).le (hw _).1)
@@ -996,8 +1001,8 @@ theorem numberFieldHybridLogFreeDensity_aux : Claim.numberFieldHybridLogFreeDens
     rcases le_total (1-ξ'/20) σ with hn|hn
     · exact htnear U ((le_max_left _ _).trans ((le_max_right _ _).trans hUH))
         F hf σ hn hσ' S hsample
-    have hb := hfar F hf U ((le_max_right _ _).trans ((le_max_right _ _).trans hUH))
-      σ hσ hσ' S hsample
+    have hb := hfar F hf U σ ((le_max_right _ _).trans ((le_max_right _ _).trans hUH))
+      hσ hσ' S hsample
     refine hb.trans ?_
     refine le_trans ?_ (le_mul_of_one_le_left (by positivity) hC)
     apply Real.rpow_le_rpow_of_exponent_le (by linarith)
