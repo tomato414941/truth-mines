@@ -53,7 +53,7 @@ theorem splitBorelModulusSqrt4_eq (ε : ℝ) (hε : |ε| = 1) (u : V3) (hu : u �
         show (3:ℝ)/2+3/2 = 3 by norm_num,
         show (1:ℝ)/2+3/2 = 2 by norm_num,
         show -(1:ℝ)/2+3/2 = 1 by norm_num,
-        Real.rpow_one,← Real.rpow_natCast a 3,← Real.rpow_natCast b 2]
+        Real.rpow_one,Real.rpow_ofNat a 3,Real.rpow_two b]
 
 theorem splitPrincipalWeight4_eq (ε : ℝ) (hε : |ε| = 1) (u : V3) (hu : u ∈ splitRootDomain4) :
     borelModulusSqrt4 (u 0) (u 1) (u 2) (splitFourthRoot4 ε u) / |splitRootProduct4 u| =
