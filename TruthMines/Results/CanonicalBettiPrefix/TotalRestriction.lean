@@ -24,7 +24,7 @@ abbrev degIndex (n : ℕ) := {p : ℕ×ℕ // p.1+p.2=n}
 instance (n : ℕ) : Finite (degIndex n) := Finite.of_injective
   (fun p => (⟨p.1.1,by have h:=p.2; omega⟩ : Fin (n+1))) (by
     intro p q h
-    have he := congrArg Fin.val h
+    have he : p.1.1 = q.1.1 := congrArg Fin.val h
     have hp := p.2
     have hq := q.2
     apply Subtype.ext
@@ -55,8 +55,8 @@ of the external total complex. -/
 def totalTermRestrictionIso (n : ℕ) :
     (rationalRestriction (R ⊗[ℚ] S)).obj ((extTotal K L).X n) ≅ (qTotal K L).X n :=
   preservesColimitIso (rationalRestriction (R ⊗[ℚ] S)) (Discrete.functor (extBlocks K L n)) ≪≫
-    HasColimit.isoOfNatIso (Discrete.natIso (fun p : degIndex n =>
-      extRestrictIso R S (K.X p.1.1) (L.X p.1.2)))
+    HasColimit.isoOfNatIso (Discrete.natIso (fun p : Discrete (degIndex n) =>
+      extRestrictIso R S (K.X p.as.1.1) (L.X p.as.1.2)))
 
 @[reassoc] theorem resTerm_ι (i₁ i₂ n : ℕ) (h : i₁+i₂=n) :
     (rationalRestriction (R ⊗[ℚ] S)).map
@@ -75,11 +75,13 @@ private theorem resExtMap_natural {M M' : ModuleCat R} {N N' : ModuleCat S}
     (rationalRestriction (R ⊗[ℚ] S)).map (extMap f g) ≫
       (extRestrictIso R S M' N').hom = (extRestrictIso R S M N).hom ≫
       ((rationalRestriction R).map f ⊗ₘ (rationalRestriction S).map g) := by
-  ext z
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
   induction z using TensorProduct.induction_on with
   | zero => simp
   | tmul x y => rfl
-  | add z w hz hw => simp [map_add,hz,hw]
+  | add z w hz hw => rw [map_add,map_add,hz,hw]
 
 private theorem resTerm_ιOrZero (i₁ i₂ n : ℕ) :
     (rationalRestriction (R ⊗[ℚ] S)).map
@@ -94,7 +96,7 @@ private theorem resTerm_ιOrZero (i₁ i₂ n : ℕ) :
   · rw [ιMapBifunctorOrZero_eq_zero _ _ _ _ _ _ _ h,ιMapBifunctorOrZero_eq_zero _ _ _ _ _ _ _ h]
     simp
 
-private theorem res_d₁ (i₁ i₂ n : ℕ) :
+theorem res_d₁ (i₁ i₂ n : ℕ) :
     (rationalRestriction (R ⊗[ℚ] S)).map
       (mapBifunctor.d₁ K L (extFunctor R S) (.down ℕ) i₁ i₂ n) ≫
       (totalTermRestrictionIso K L n).hom =
@@ -102,8 +104,8 @@ private theorem res_d₁ (i₁ i₂ n : ℕ) :
       mapBifunctor.d₁ ((resComplex R).obj K) ((resComplex S).obj L) (curriedTensor (ModuleCat ℚ))
         (.down ℕ) i₁ i₂ n := by
   by_cases h : (ComplexShape.down ℕ).Rel i₁ ((ComplexShape.down ℕ).next i₁)
-  · rw [mapBifunctor.d₁_eq' K L _ _ h,mapBifunctor.d₁_eq' _ _ _ _ h]
-    simp only [Functor.map_zsmul,Preadditive.zsmul_comp,Preadditive.comp_zsmul,Functor.map_comp,Category.assoc]
+  · rw [mapBifunctor.d₁_eq' K L _ _ h i₂ n,mapBifunctor.d₁_eq' _ _ _ _ h i₂ n]
+    simp only [Functor.map_units_smul,Linear.units_smul_comp,Linear.comp_units_smul,Functor.map_comp,Category.assoc]
     congr 1
     rw [resTerm_ιOrZero,← Category.assoc]
     simpa [extFunctor,Category.assoc] using congrArg (fun f => f ≫
@@ -113,7 +115,7 @@ private theorem res_d₁ (i₁ i₂ n : ℕ) :
   · rw [mapBifunctor.d₁_eq_zero _ _ _ _ _ _ _ h,mapBifunctor.d₁_eq_zero _ _ _ _ _ _ _ h]
     simp
 
-private theorem res_d₂ (i₁ i₂ n : ℕ) :
+theorem res_d₂ (i₁ i₂ n : ℕ) :
     (rationalRestriction (R ⊗[ℚ] S)).map
       (mapBifunctor.d₂ K L (extFunctor R S) (.down ℕ) i₁ i₂ n) ≫
       (totalTermRestrictionIso K L n).hom =
@@ -121,8 +123,8 @@ private theorem res_d₂ (i₁ i₂ n : ℕ) :
       mapBifunctor.d₂ ((resComplex R).obj K) ((resComplex S).obj L) (curriedTensor (ModuleCat ℚ))
         (.down ℕ) i₁ i₂ n := by
   by_cases h : (ComplexShape.down ℕ).Rel i₂ ((ComplexShape.down ℕ).next i₂)
-  · rw [mapBifunctor.d₂_eq' K L _ _ i₁ h,mapBifunctor.d₂_eq' _ _ _ _ i₁ h]
-    simp only [Functor.map_zsmul,Preadditive.zsmul_comp,Preadditive.comp_zsmul,Functor.map_comp,Category.assoc]
+  · rw [mapBifunctor.d₂_eq' K L _ _ i₁ h n,mapBifunctor.d₂_eq' _ _ _ _ i₁ h n]
+    simp only [Functor.map_units_smul,Linear.units_smul_comp,Linear.comp_units_smul,Functor.map_comp,Category.assoc]
     congr 1
     rw [resTerm_ιOrZero,← Category.assoc]
     simpa [extFunctor,Category.assoc] using congrArg (fun f => f ≫
@@ -144,7 +146,10 @@ def extTotalRestrictionIso : (resComplex (R ⊗[ℚ] S)).obj (extTotal K L) ≅ 
   change (rationalRestriction (R ⊗[ℚ] S)).map (ιMapBifunctor K L (extFunctor R S)
     (.down ℕ) i₁ i₂ n h) ≫ _ = (rationalRestriction (R ⊗[ℚ] S)).map
       (ιMapBifunctor K L (extFunctor R S) (.down ℕ) i₁ i₂ n h) ≫ _
-  rw [resTerm_ι_assoc,← (rationalRestriction (R ⊗[ℚ] S)).map_comp_assoc]
+  rw [resTerm_ι_assoc]
+  rw [show ((resComplex (R ⊗[ℚ] S)).obj (extTotal K L)).d n m =
+    (rationalRestriction (R ⊗[ℚ] S)).map ((extTotal K L).d n m) from rfl]
+  rw [← (rationalRestriction (R ⊗[ℚ] S)).map_comp_assoc]
   simp only [mapBifunctor.d_eq,Preadditive.comp_add,mapBifunctor.ι_D₁,mapBifunctor.ι_D₂,
     Functor.map_add,Preadditive.add_comp,Category.assoc,res_d₁,res_d₂]
 
@@ -166,9 +171,22 @@ theorem extTotalRestriction_natural (f : K ⟶ K') (g : L ⟶ L') :
     (.down ℕ) i₁ i₂ n h) ≫ _ = (rationalRestriction (R ⊗[ℚ] S)).map
       (ιMapBifunctor K L (extFunctor R S) (.down ℕ) i₁ i₂ n h) ≫ _
   simp only [HomologicalComplex.comp_f,extTotalRestrictionIso,Hom.isoOfComponents_hom_f,Category.assoc]
-  rw [resTerm_ι_assoc,← (rationalRestriction (R ⊗[ℚ] S)).map_comp_assoc]
+  rw [resTerm_ι_assoc]
+  rw [show ((resComplex (R ⊗[ℚ] S)).map (mapBifunctorMap f g (extFunctor R S) (.down ℕ))).f n =
+    (rationalRestriction (R ⊗[ℚ] S)).map ((mapBifunctorMap f g (extFunctor R S) (.down ℕ)).f n) from rfl]
+  rw [← (rationalRestriction (R ⊗[ℚ] S)).map_comp_assoc]
   simp only [ι_mapBifunctorMap,Functor.map_comp,Category.assoc,resTerm_ι]
-  rw [← Category.assoc,resExtMap_natural,Category.assoc,← Category.assoc,resExtMap_natural]
-  rfl
+  change ((rationalRestriction (R ⊗[ℚ] S)).map (extMap (f.f i₁) (𝟙 (L.X i₂))) ≫
+      (rationalRestriction (R ⊗[ℚ] S)).map (extMap (𝟙 (K'.X i₁)) (g.f i₂))) ≫
+      (extRestrictIso R S (K'.X i₁) (L'.X i₂)).hom ≫
+      ιMapBifunctor ((resComplex R).obj K') ((resComplex S).obj L') (curriedTensor (ModuleCat ℚ))
+        (.down ℕ) i₁ i₂ n h =
+    (extRestrictIso R S (K.X i₁) (L.X i₂)).hom ≫
+      ((rationalRestriction R).map (f.f i₁) ▷ (rationalRestriction S).obj (L.X i₂)) ≫
+      ((rationalRestriction R).obj (K'.X i₁) ◁ (rationalRestriction S).map (g.f i₂)) ≫
+      ιMapBifunctor ((resComplex R).obj K') ((resComplex S).obj L') (curriedTensor (ModuleCat ℚ))
+        (.down ℕ) i₁ i₂ n h
+  rw [← Functor.map_comp,← extMap_comp,Category.comp_id,Category.id_comp,← tensorHom_def_assoc]
+  rw [← Category.assoc,resExtMap_natural,Category.assoc]
 
 end TruthMines.Results.CanonicalBettiPrefix

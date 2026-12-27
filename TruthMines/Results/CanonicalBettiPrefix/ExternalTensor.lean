@@ -96,13 +96,14 @@ def extObj : ModuleCat (R ⊗[ℚ] S) :=
 /-- Under rational restriction the external tensor is the ordinary tensor. -/
 def extRestrictIso : (rationalRestriction (R ⊗[ℚ] S)).obj (extObj R S M N) ≅
     ModuleCat.of ℚ (extType R S M N) :=
-  LinearEquiv.toModuleIso
-    { toFun := id
-      invFun := id
+  let e : ((rationalRestriction (R ⊗[ℚ] S)).obj (extObj R S M N)) ≃ₗ[ℚ] extType R S M N :=
+    { toFun := fun x => x
+      invFun := fun x => x
       map_add' := by intros; rfl
       map_smul' := fun q x => extScalar R S M N q x
       left_inv := by intro x; rfl
       right_inv := by intro x; rfl }
+  LinearEquiv.toModuleIso e
 
 variable {R S M N}
 
@@ -118,8 +119,12 @@ def extMap {M' : ModuleCat R} {N' : ModuleCat S} (f : M ⟶ M') (g : N ⟶ N') :
           induction z using TensorProduct.induction_on with
           | zero => simp
           | tmul x y => simp [extS_mul,TensorProduct.map_tmul,LinearMap.map_smul]
-          | add x y hx hy => simp [smul_add,map_add,hx,hy]
-        | add a b ha hb => simp [add_smul,map_add,ha,hb] }
+          | add x y hx hy =>
+            simp only [RingHom.id_apply,LinearMap.toFun_eq_coe] at hx hy
+            simp only [RingHom.id_apply,LinearMap.toFun_eq_coe,smul_add,map_add,hx,hy]
+        | add a b ha hb =>
+          simp only [RingHom.id_apply,LinearMap.toFun_eq_coe] at ha hb
+          simp only [RingHom.id_apply,LinearMap.toFun_eq_coe,add_smul,map_add,ha,hb] }
 
 @[simp] theorem extMap_tmul {M' : ModuleCat R} {N' : ModuleCat S} (f : M ⟶ M') (g : N ⟶ N')
     (x : (rationalRestriction R).obj M) (y : (rationalRestriction S).obj N) :
@@ -155,7 +160,7 @@ theorem extMap_add_left {M' : ModuleCat R} {N' : ModuleCat S}
   induction z using TensorProduct.induction_on with
   | zero => simp
   | tmul x y => simp [TensorProduct.add_tmul]
-  | add x y hx hy => simp [map_add,hx,hy]; abel
+  | add x y hx hy => simp [map_add,hx,hy]
 
 theorem extMap_add_right {M' : ModuleCat R} {N' : ModuleCat S}
     (f : M ⟶ M') (g g' : N ⟶ N') : extMap f (g+g') = extMap f g + extMap f g' := by
@@ -165,7 +170,7 @@ theorem extMap_add_right {M' : ModuleCat R} {N' : ModuleCat S}
   induction z using TensorProduct.induction_on with
   | zero => simp
   | tmul x y => simp [TensorProduct.tmul_add]
-  | add x y hx hy => simp [map_add,hx,hy]; abel
+  | add x y hx hy => simp [map_add,hx,hy]
 
 variable (R S)
 
@@ -194,6 +199,9 @@ def extFunctor : ModuleCat R ⥤ ModuleCat S ⥤ ModuleCat (R ⊗[ℚ] S) where
 
 instance : (extFunctor R S).Additive where
   map_add := by intros; ext N : 2; exact extMap_add_left _ _ _
+
+instance (M : ModuleCat R) : ((extFunctor R S).obj M).Additive where
+  map_add := extMap_add_right (𝟙 M) _ _
 
 instance : (extFunctor R S).flip.Additive where
   map_add := by intros; ext N : 2; exact extMap_add_right _ _ _

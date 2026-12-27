@@ -1,23 +1,31 @@
 module
 
+public import TruthMines.Results.CanonicalBettiPrefix.Statement
 public import TruthMines.Results.CanonicalBettiPrefix.Convolution
 
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.CanonicalBettiPrefix
 
-private theorem sum_pos_of_nonempty (v : List ℕ) (hv : 0<v.length) (hp : ∀ i ∈ v, 0<i) : 0<v.sum := by
+set_option backward.isDefEq.respectTransparency false
+set_option backward.defeqAttrib.useBackward true
+
+private theorem sum_pos_of_nonempty (v : List ℕ) (hv : 0 < v.length) (hp : ∀ i ∈ v, 0 < i) : 0 < v.sum := by
   cases v with
   | nil => simp at hv
-  | cons a v => have h := hp a (by simp); simp; omega
+  | cons a v =>
+    have h := hp a (by simp)
+    simp
+    omega
 
-private theorem family_type_gt_one (v : List ℕ) (hv : 0<v.length) (hp : ∀ i ∈ v, 0<i) :
+private theorem family_type_gt_one (v : List ℕ) (hv : 0 < v.length) (hp : ∀ i ∈ v, 0 < i) :
     1 < canonicalBetti (AugAlg.family v) 0 := by
   have h := congrArg (PowerSeries.coeff 0) (family_series v)
   rw [PowerSeries.coeff_mk,productSeries_zero] at h
   have hvsum := sum_pos_of_nonempty v hv hp
   have hpow : 1 < (2:ℚ)^v.sum := one_lt_pow₀ (by norm_num) hvsum.ne'
-  exact_mod_cast h ▸ hpow
+  rw [← h] at hpow
+  exact_mod_cast hpow
 
 /-- The numerical determination part of Asgharzadeh's Problem 1.1 is
 false at every index: equal canonical Betti prefixes coexist with

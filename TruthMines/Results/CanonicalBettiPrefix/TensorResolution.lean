@@ -21,13 +21,13 @@ abbrev qTensorMap {K K' L L' : qChain} (f : K ⟶ K') (g : L ⟶ L') :
     qTensorComplex K L ⟶ qTensorComplex K' L' :=
   mapBifunctorMap f g (curriedTensor (ModuleCat ℚ)) (.down ℕ)
 
-private theorem qTensorMap_id (K L : qChain) : qTensorMap (𝟙 K) (𝟙 L) = 𝟙 _ := by
+theorem qTensorMap_id (K L : qChain) : qTensorMap (𝟙 K) (𝟙 L) = 𝟙 _ := by
   ext n : 1
   apply mapBifunctor.hom_ext
   intro i j h
   simp [qTensorMap]
 
-private theorem qTensorMap_comp {K₁ K₂ K₃ L₁ L₂ L₃ : qChain}
+theorem qTensorMap_comp {K₁ K₂ K₃ L₁ L₂ L₃ : qChain}
     (f : K₁ ⟶ K₂) (g : K₂ ⟶ K₃) (u : L₁ ⟶ L₂) (v : L₂ ⟶ L₃) :
     qTensorMap f u ≫ qTensorMap g v = qTensorMap (f ≫ g) (u ≫ v) := by
   ext n : 1
@@ -37,6 +37,7 @@ private theorem qTensorMap_comp {K₁ K₂ K₃ L₁ L₂ L₃ : qChain}
     ι_mapBifunctorMap,Functor.map_comp,NatTrans.comp_app]
   rw [← Category.assoc, ← NatTrans.naturality, Category.assoc]
   simp [Category.assoc]
+  rw [whisker_exchange_assoc (f.f i) (u.f j),whisker_exchange_assoc (g.f i) (u.f j)]
 
 /-- The tensor of homotopy equivalences of rational complexes is again
 a homotopy equivalence, using the genuine total-complex homotopies. -/
@@ -89,7 +90,7 @@ variable (A B : AugAlg)
 abbrev singleA (M : ModuleCat A) := (ChainComplex.single₀ (ModuleCat A)).obj M
 abbrev singleB (N : ModuleCat B) := (ChainComplex.single₀ (ModuleCat B)).obj N
 
-private theorem singleBlockZero (M : ModuleCat A) (N : ModuleCat B) (i j : ℕ)
+theorem singleBlockZero (M : ModuleCat A) (N : ModuleCat B) (i j : ℕ)
     (h : i+j ≠ 0) : IsZero (extObj A B ((singleA A M).X i) ((singleB B N).X j)) := by
   by_cases hi : i=0
   · have hj : j≠0 := by omega
@@ -98,7 +99,7 @@ private theorem singleBlockZero (M : ModuleCat A) (N : ModuleCat B) (i j : ℕ)
   · exact Functor.map_isZero ((extFunctor A B).flip.obj ((singleB B N).X j))
       (isZero_single_obj_X (.down ℕ) 0 M i hi)
 
-private theorem singleTotalZero (M : ModuleCat A) (N : ModuleCat B) (n : ℕ) (h : n≠0) :
+theorem singleTotalZero (M : ModuleCat A) (N : ModuleCat B) (n : ℕ) (h : n≠0) :
     IsZero ((extTotal (singleA A M) (singleB B N)).X n) := by
   rw [IsZero.iff_id_eq_zero]
   apply mapBifunctor.hom_ext
@@ -106,12 +107,14 @@ private theorem singleTotalZero (M : ModuleCat A) (N : ModuleCat B) (n : ℕ) (h
   have hz := singleBlockZero A B M N i j (by change i+j=n at hij; omega)
   exact hz.eq_of_src _ _
 
-private def singleTotalZeroIso (M : ModuleCat A) (N : ModuleCat B) :
+def singleTotalZeroIso (M : ModuleCat A) (N : ModuleCat B) :
     (extTotal (singleA A M) (singleB B N)).X 0 ≅ extObj A B M N where
-  hom := mapBifunctorDesc (fun i j h => by change i+j=0 at h
+  hom := mapBifunctorDesc (fun i j h => by
+    change i+j=0 at h
     have hi : i=0 := by omega
     have hj : j=0 := by omega
-    subst i; subst j; exact 𝟙 _)
+    subst i; subst j
+    exact 𝟙 _)
   inv := ιMapBifunctor (singleA A M) (singleB B N) (extFunctor A B)
     (.down ℕ) 0 0 0 rfl
   hom_inv_id := by
@@ -122,7 +125,7 @@ private def singleTotalZeroIso (M : ModuleCat A) (N : ModuleCat B) :
     have hj : j=0 := by omega
     subst i; subst j
     simp
-  inv_hom_id := by simp
+  inv_hom_id := by simp; rfl
 
 /-- The true total complex of two complexes concentrated at zero is
 concentrated at zero, with external tensor as its only term. -/
@@ -182,23 +185,23 @@ theorem tensorResolution_minimal (n m : ℕ) :
     Functor.map_add]
   have h₁ : T.map (mapBifunctor.d₁ X.complex Y.complex (extFunctor A B) (.down ℕ) i j m) = 0 := by
     by_cases hrel : (ComplexShape.down ℕ).Rel i ((ComplexShape.down ℕ).next i)
-    · rw [mapBifunctor.d₁_eq' X.complex Y.complex _ _ hrel]
-      simp only [Functor.map_zsmul,Functor.map_comp]
+    · rw [mapBifunctor.d₁_eq' X.complex Y.complex _ _ hrel j m]
+      simp only [Functor.map_units_smul,Functor.map_comp]
       have hz := radical_map_residue_zero (A.tensor B)
         (extMap (X.complex.d i ((ComplexShape.down ℕ).next i)) (𝟙 (Y.complex.X j)))
         (extMap_left_radical A B _ _ (diff_radical A X _ _))
       change _ • (T.map (extMap _ (𝟙 _)) ≫ _) = _
-      rw [hz,zero_comp,zsmul_zero]
+      rw [hz,zero_comp,smul_zero]
     · rw [mapBifunctor.d₁_eq_zero _ _ _ _ _ _ _ hrel,Functor.map_zero]
   have h₂ : T.map (mapBifunctor.d₂ X.complex Y.complex (extFunctor A B) (.down ℕ) i j m) = 0 := by
     by_cases hrel : (ComplexShape.down ℕ).Rel j ((ComplexShape.down ℕ).next j)
-    · rw [mapBifunctor.d₂_eq' X.complex Y.complex _ _ i hrel]
-      simp only [Functor.map_zsmul,Functor.map_comp]
+    · rw [mapBifunctor.d₂_eq' X.complex Y.complex _ _ i hrel m]
+      simp only [Functor.map_units_smul,Functor.map_comp]
       have hz := radical_map_residue_zero (A.tensor B)
         (extMap (𝟙 (X.complex.X i)) (Y.complex.d j ((ComplexShape.down ℕ).next j)))
         (extMap_right_radical A B _ _ (diff_radical B Y _ _))
       change _ • (T.map (extMap (𝟙 _) _) ≫ _) = _
-      rw [hz,zero_comp,zsmul_zero]
+      rw [hz,zero_comp,smul_zero]
     · rw [mapBifunctor.d₂_eq_zero _ _ _ _ _ _ _ hrel,Functor.map_zero]
   rw [h₁,h₂,add_zero]
 

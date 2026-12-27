@@ -22,6 +22,7 @@ def tensorTorIso (n : ℕ) :
       (extObj A B X.obj Y.obj)) ≅
       (FiniteMod.residueTensor (R:=A.tensor B)).obj ((tensorResolution A B X Y).complex.X n) := by
   let T := FiniteMod.residueTensor (R:=A.tensor B)
+  letI : T.Additive := inferInstanceAs ((FiniteMod.residueTensor (R:=A.tensor B)).Additive)
   let K := (T.mapHomologicalComplex (.down ℕ)).obj (tensorResolution A B X Y).complex
   refine (tensorResolution A B X Y).isoLeftDerivedObj T n ≪≫ ?_
   change (K.sc n).homology ≅ (K.sc n).X₂
@@ -37,8 +38,9 @@ private def tensorTorPiIso (n : ℕ) :
   tensorTorIso A B X Y n ≪≫
     preservesColimitIso (FiniteMod.residueTensor (R:=A.tensor B))
       (Discrete.functor (extBlocks X.complex Y.complex n)) ≪≫
-    HasColimit.isoOfNatIso (Discrete.natIso (fun p : degIndex n =>
-      Iso.refl (residueBlocks A B X Y n p))) ≪≫
+    HasColimit.isoOfNatIso (show (Discrete.functor (extBlocks X.complex Y.complex n) ⋙
+        FiniteMod.residueTensor (R:=A.tensor B)) ≅ Discrete.functor (residueBlocks A B X Y n) from
+      Discrete.natIso (fun p : Discrete (degIndex n) => Iso.refl (residueBlocks A B X Y n p.as))) ≪≫
     (biproduct.isoCoproduct _).symm ≪≫ ModuleCat.biproductIsoPi _
 
 private theorem residueBlock_length (n : ℕ) (p : degIndex n) :
@@ -76,7 +78,8 @@ theorem tensor_bettiLength (n : ℕ) :
     (((Tor (ModuleCat (A.tensor B)) n).obj (ModuleCat.of (A.tensor B) (ResidueField (A.tensor B)))).obj
       (extObj A B X.obj Y.obj)) = _
   rw [(tensorTorPiIso A B X Y n).toLinearEquiv.length_eq,Module.length_pi_of_fintype]
-  simp only [residueBlock_length, Nat.cast_sum, sum_degIndex]
+  simp only [residueBlock_length, Nat.cast_sum]
+  exact sum_degIndex n (fun p => ((X.rank p.1 * Y.rank p.2 : ℕ) : ℕ∞))
 
 /-- The ordinary canonical Betti series is multiplicative for genuine
 finite-dimensional augmented local tensor product algebras. -/
@@ -86,11 +89,17 @@ theorem canonicalBetti_tensor (n : ℕ) :
   let C := A.tensor B
   let F := (Tor (ModuleCat C) n).obj (ModuleCat.of C (ResidueField C))
   let e := F.mapIso (extCanonicalIso A B)
-  unfold canonicalBetti betti
-  rw [← e.toLinearEquiv.length_eq]
-  change (bettiLength C (extObj A B (canonicalModule A) (canonicalModule B)) n).toNat = _
-  rw [tensor_bettiLength A B (canonicalFiniteMod A) (canonicalFiniteMod B) n]
-  simp [canonicalBetti_rank, betti,canonicalBetti]
+  have hLen : bettiLength C (canonicalModule C) n =
+      bettiLength C (extObj A B (canonicalModule A) (canonicalModule B)) n :=
+    e.toLinearEquiv.length_eq.symm
+  change (bettiLength C (canonicalModule C) n).toNat = _
+  rw [hLen]
+  have h := tensor_bettiLength A B (canonicalFiniteMod A) (canonicalFiniteMod B) n
+  change bettiLength C (extObj A B (canonicalModule A) (canonicalModule B)) n =
+      ((∑ p ∈ Finset.antidiagonal n, (canonicalFiniteMod A).rank p.1 *
+        (canonicalFiniteMod B).rank p.2 : ℕ) : ℕ∞) at h
+  rw [h]
+  simp only [ENat.toNat_natCast,← canonicalBetti_rank]
 
 private theorem trivial_series : PowerSeries.mk (fun n =>
     (canonicalBetti AugAlg.trivial n:ℚ)) = 1 := by
@@ -104,20 +113,25 @@ private theorem trivial_series : PowerSeries.mk (fun n =>
       · simpa [AugAlg.trivial] using canonical_qdim AugAlg.trivial
       · intro r hr m
         change r ∈ maximalIdeal ℚ at hr
-        have hz : r=0 := by simpa using hr
+        have hz : r=0 := by simpa [maximalIdeal_eq_bot] using hr
         simp [hz]
     simp [h]
   | succ n =>
     have h : canonicalBetti AugAlg.trivial (n+1) = 0 := by
       unfold canonicalBetti betti bettiLength
-      let M := canonicalModule AugAlg.trivial
+      let M : ModuleCat ℚ := canonicalModule AugAlg.trivial
+      haveI : Module.Free ℚ M := Module.Free.of_divisionRing ℚ M
+      haveI : Module.Projective ℚ M := Module.Projective.of_free
+      haveI : CategoryTheory.Projective M := ModuleCat.projective_of_categoryTheory_projective M
       have hZ : IsZero
           (((Tor (ModuleCat ℚ) (n+1)).obj (ModuleCat.of ℚ (ResidueField ℚ))).obj M) :=
-        isZero_Tor_succ_of_projective _ M n
+        isZero_Tor_succ_of_projective _ _ M n
       haveI := ModuleCat.isZero_iff_subsingleton.mp hZ
       change (Module.length ℚ
         (((Tor (ModuleCat ℚ) (n+1)).obj (ModuleCat.of ℚ (ResidueField ℚ))).obj M)).toNat = 0
-      simp
+      rw [show Module.length ℚ (((Tor (ModuleCat ℚ) (n+1)).obj
+        (ModuleCat.of ℚ (ResidueField ℚ))).obj M) = 0 from Module.length_eq_zero]
+      rfl
     simp [h]
 
 /-- The formal product is exactly the actual native-Tor generating
@@ -127,8 +141,10 @@ theorem family_series (v : List ℕ) :
   induction v with
   | nil => simpa [AugAlg.family,productSeries] using trivial_series
   | cons i v ih =>
+    have hs := square_series (2^i) (by positivity)
+    push_cast at hs
     rw [show productSeries (i::v) = squareSeries (2^i) * productSeries v from rfl,
-      ← square_series (2^i) (by positivity),← ih]
+      ← hs,← ih]
     ext n
     rw [PowerSeries.coeff_mk,AugAlg.family,canonicalBetti_tensor,PowerSeries.coeff_mul]
     push_cast

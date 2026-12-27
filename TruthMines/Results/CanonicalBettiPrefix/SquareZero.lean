@@ -30,8 +30,10 @@ theorem square_radical_mul (e : ℕ) {r s : sq e}
   change s.fst=0 at hs
   change (r * s : TrivSqZeroExt ℚ (Fin e → ℚ)) = 0
   apply TrivSqZeroExt.ext
-  · simp [hr]
-  · simp [hr,hs]
+  · change r.fst*s.fst=0
+    simp [hr]
+  · change r.fst • s.snd + MulOpposite.op s.fst • r.snd = 0
+    simp [hr,hs]
 
 theorem square_mul_radical (e : ℕ) (x r : sq e) (hr : r∈maximalIdeal (sq e)) :
     x*r = (sq e).ε x • r := by
@@ -39,8 +41,10 @@ theorem square_mul_radical (e : ℕ) (x r : sq e) (hr : r∈maximalIdeal (sq e))
   change r.fst=0 at hr
   change (x * r : TrivSqZeroExt ℚ (Fin e → ℚ)) = x.fst • r
   apply TrivSqZeroExt.ext
-  · simp [hr,smul_eq_mul]
-  · simp [hr]
+  · change x.fst*r.fst=x.fst*r.fst
+    rfl
+  · change x.fst • r.snd + MulOpposite.op r.fst • x.snd = x.fst • r.snd
+    simp [hr]
 
 variable (A : AugAlg)
 
@@ -118,7 +122,8 @@ theorem square_radical_dual (e : ℕ) (he : 0<e) :
       change A.ε x * canEval A f r = A.ε x
       rw [hf,mul_one]
     rw [← heq]
-    exact Submodule.smul_mem_smul hr (Submodule.mem_top)
+    change r • (show M from f) ∈ maximalIdeal A • (⊤ : Submodule A M)
+    exact Submodule.smul_mem_smul hr (Submodule.mem_top (x:=(show M from f)))
 
 theorem square_canonical_rank_zero (e : ℕ) (he : 0<e) :
     canonicalBetti (sq e) 0 = e := by
@@ -127,7 +132,9 @@ theorem square_canonical_rank_zero (e : ℕ) (he : 0<e) :
   rw [canonical_qdim,square_dim] at h
   have hd : qdim A (ModuleCat.of A (↥(maximalIdeal A • (⊤ : Submodule A (canonicalModule A))))) = 1 := by
     change Module.finrank ℚ (((maximalIdeal A) • (⊤ : Submodule A ((rationalRestriction A).obj (canonicalModule A)))).restrictScalars ℚ) = 1
-    rw [square_radical_dual e he,finrank_span_singleton (augmentation_ne_zero A)]
+    rw [square_radical_dual e he]
+    exact finrank_span_singleton (show (show (rationalRestriction A).obj (canonicalModule A) from
+      augmentationFunctional A) ≠ 0 from augmentation_ne_zero A)
   rw [hd] at h
   rw [canonicalBetti_rank]
   change coverRank A (canonicalModule A) = e
@@ -207,8 +214,8 @@ theorem square_canonical_rank_succ (e : ℕ) (he : 0<e) (n : ℕ) :
   induction n with
   | zero => simpa using square_canonical_rank_one e he
   | succ n ih =>
-    rw [canonicalBetti_rank,square_rank_step,← canonicalBetti_rank,ih,pow_succ]
-    simp only [← mul_assoc]; ac_rfl
+    rw [canonicalBetti_rank,square_rank_step,← canonicalBetti_rank,ih,pow_succ e n]
+    ac_rfl
 
 theorem square_series (e : ℕ) (he : 0<e) :
     PowerSeries.mk (fun n => (canonicalBetti (sq e) n:ℚ)) = squareSeries e := by

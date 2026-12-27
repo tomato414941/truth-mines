@@ -1,8 +1,8 @@
 # Arbitrarily long canonical Betti prefixes do not determine the next term
 
-Target: the second question in Mohsen Asgharzadeh, [On the initial Betti numbers](https://arxiv.org/html/1912.10864v2#S1), Problem 1.1. We address determination from the previous numerical data, not the distinct strict monotonicity question. For every N >= 0, seek two non-Gorenstein finite-dimensional local commutative rational algebras with rational residue field, identical canonical-module Betti numbers in degrees 0 through N, and different degree N+1.
+Target: the second question in Mohsen Asgharzadeh, [On the initial Betti numbers](https://arxiv.org/html/1912.10864v2#S1), Problem 1.1. We address determination from the previous numerical data, not the distinct strict monotonicity question. For every N >= 0, construct two non-Gorenstein finite-dimensional local commutative rational algebras with rational residue field, identical canonical-module Betti numbers in degrees 0 through N, and different degree N+1.
 
-## Proposed proof, mathematical argument
+## Mathematical argument
 
 For e >= 2, let A_e = Q ⊕ Q^e with square-zero radical. Its ordinary canonical module is the Q-dual, with action (a phi)(b)=phi(ab). It has e generators (dual to the radical); the kernel of the minimal free cover is a semisimple vector space of dimension e^2-1. The residue field has Betti series 1/(1-et), hence the canonical module has Poincare series
 
@@ -16,7 +16,11 @@ Fix N. Let
 
 Write f(X)=sum c_i X^i with integral coefficients. Take E_+ (respectively E_-) to contain c_i positive copies (respectively -c_i negative copies) of 2^i. Because f has factor X and f(1)=f'(1)=0, both lists are nonempty, every factor size is at least 2, their cardinalities agree and the products of their sizes agree. The tensor products indexed by these lists thus have nontrivial canonical Betti number in degree 0 and equal degree-zero values.
 
-For a list E, normalize the series by its constant product and clear denominators. The two cross-products are products of (1-xt), with roots lists obtained by taking reciprocals of E_+ and E_- respectively together with the original sizes in the opposite list. The difference of their m-th power sums is f(2^(-m))-f(2^m). This vanishes for 1<=m<=N. At m=N+1 the difference is nonzero: if g=f/X has degree d=2N+2, its displayed factors give g(1/x)=x^(-d)g(x), so f(1/x)=x^(-d-2)f(x), and f(2^(N+1))>0. Newton identities over Q give equality of all cross-product coefficients of degrees <=N and inequality in degree N+1. Multiplication by the common-unit denominator series preserves this exact first differing coefficient. This settles the non-determination question at every index, with an explicit arithmetic construction, not an example at just one index.
+For a list E, write I_E for the product of the I_e. Its formal logarithmic derivative is the sum of
+
+    I'_e/I_e = e/(1-et) - e^(-1)/(1-e^(-1)t).
+
+The difference of the degree-(m-1) coefficients for the two lists is f(2^m)-f(2^(-m)). This vanishes for 1<=m<=N. At m=N+1 the difference is nonzero: if g=f/X has degree d=2N+2, its displayed factors give g(1/x)=x^(-d)g(x), so f(1/x)=x^(-d-2)f(x), and f(2^(N+1))>0. If F'=FU and G'=GV with equal nonzero constant terms, coefficient-by-coefficient induction shows equality of F and G through degree N when U and V agree below N. In degree N, the right sides differ by exactly the common constant coefficient times the first nonzero difference of U and V. Since the coefficient of degree N of the derivative is (N+1) times the coefficient of degree N+1 of the series, their next coefficients differ. This uses only formal power series over Q, not analytic logarithms or convergence. The construction answers numerical non-determination at every index, with explicit actual local algebras.
 
 ## Prior art, checked 2026-12-27
 
@@ -26,4 +30,4 @@ The individual factor computation is classical: Christensen–Striuli–Veliche,
 
 Lyle [arXiv:2612.28548v1](https://arxiv.org/abs/2612.28548) studies exponential Betti growth; Kimura [arXiv:2610.29309v1](https://arxiv.org/html/2610.29309v1#S5), Question 5.1(4), concerns a strict initial inequality in the non-Gorenstein case, not determination of the numerical sequence. Targeted searches of Problem 1.1, arbitrary matching canonical Betti prefixes and next-term non-determination, repository and recent PR comparisons, and two independent early reviews have not found the reciprocal-moment construction. The mathematical delta is the exact first difference at every prescribed N, in actual local Artinian algebras rather than a formal numerical sequence. This is a scoped comparison, not a claim of an exhaustive search of all mathematical literature.
 
-Formal verification is in progress. The implementation uses the existing native Tor Betti function and minimal-resolution API from LocalBettiGrowth, Mathlib's coextension-of-scalars for the canonical module, and genuine rational tensor products. No strict monotonicity result or determination given additional ring invariants is asserted.
+The theorem `noDetermination : Claim.noDetermination` in `Solution.lean` is proved through the actual native Tor computation. The implementation uses the existing native Tor Betti function and minimal-resolution API from LocalBettiGrowth, Mathlib's coextension-of-scalars for the canonical module, and genuine rational tensor products. No strict monotonicity result or determination given additional ring invariants is asserted.
