@@ -14,7 +14,7 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Core.Complexity.Sparsification
 
-open scoped BigOperators Classical
+open scoped BigOperators
 open Finset
 
 variable {X : Type*} [DecidableEq X]
@@ -42,9 +42,14 @@ def candidateValid (F : ClauseFamily X) (threshold : ℕ → ℕ) (a : Candidate
   a.2.2.Nonempty ∧ 0 < a.2.1 ∧ a.1 = a.2.2.card + a.2.1 ∧
     threshold a.2.1 ≤ (flowerClauses F a.1 a.2.2).card
 
+instance (F : ClauseFamily X) (threshold : ℕ → ℕ) (a : Candidate (X := X)) :
+    Decidable (candidateValid F threshold a) := by
+  unfold candidateValid
+  infer_instance
+
 /-- Check all sizes and all hearts contained in one of the actual
 clauses. Each candidate is checked by scanning the current family. -/
-noncomputable def candidates (F : ClauseFamily X) (threshold : ℕ → ℕ) (k : ℕ) :
+def candidates (F : ClauseFamily X) (threshold : ℕ → ℕ) (k : ℕ) :
     Finset (Candidate (X := X)) :=
   ((range (k + 1)) ×ˢ ((range (k + 1)) ×ˢ candidateHearts F)).filter
     (candidateValid F threshold)

@@ -14,13 +14,13 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Core.Complexity.Sparsification
 
-open scoped BigOperators Classical
+open scoped BigOperators
 open Finset
 
 variable {X : Type*} [DecidableEq X]
 
 /-- Number of clauses of size l containing a given element. -/
-noncomputable def load (F : ClauseFamily X) (l : ℕ) (x : X) : ℕ :=
+def load (F : ClauseFamily X) (l : ℕ) (x : X) : ℕ :=
   (F.filter fun p => p.card = l ∧ x ∈ p).card
 
 theorem load_one_le (F : ClauseFamily X) (x : X) : load F 1 x ≤ 1 := by

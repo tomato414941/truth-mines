@@ -43,6 +43,35 @@ theorem introBudget_eq_pow (a l : ℕ) :
       rw [show 2 ^ l * 2 - 1 = 1 + (2 ^ l - 1) + (2 ^ l - 1) by omega,
         pow_add, pow_add, pow_one]
 
+theorem thresholdFor_mono (a : ℕ) : Monotone (thresholdFor a) := by
+  intro i j hij
+  unfold thresholdFor
+  rw [introBudget_eq_pow, introBudget_eq_pow]
+  exact Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by omega)
+    (Nat.sub_le_sub_right (Nat.pow_le_pow_right (by omega) hij) 1))
+
+/-- Every chosen flower has exactly its common intersection as heart.
+The minimum-size rule excludes an extra common point because all petals
+would contain that point, contradicting the earlier petal load bound. -/
+theorem Flower.mem_heart_iff_all {X : Type*} [DecidableEq X] {F : ClauseFamily X}
+    {a : ℕ} (ha : 1 < a) (w : Flower F (thresholdFor a)) (hw : w.IsChosen) (x : X) :
+    x ∈ w.heart ↔ ∀ s ∈ flowerClauses F w.j w.heart, x ∈ s := by
+  constructor
+  · intro hx s hs
+    exact (mem_filter.mp hs).2.2 hx
+  · intro hx
+    by_contra hnot
+    have hall : ∀ p ∈ w.petals, p.card = w.i ∧ x ∈ p := by
+      intro p hp
+      obtain ⟨s, hs, hH, hj, rfl⟩ := w.petal_source hp
+      exact ⟨w.petal_card hp, mem_sdiff.mpr ⟨hx s (mem_filter.mpr ⟨hs, hj, hH⟩), hnot⟩⟩
+    have hload : load w.petals w.i x = w.petals.card := by
+      unfold load
+      rw [filter_true_of_mem hall]
+    have hlt := w.petal_load_lt hw (by simpa [thresholdFor, introBudget] using ha) x
+    rw [hload] at hlt
+    exact (not_lt_of_ge ((thresholdFor_mono a (Nat.sub_le _ _)).trans w.petal_many)) hlt
+
 variable {X : Type*} [Fintype X] [DecidableEq X]
 variable {F A : ClauseFamily X} {a k depth rare : ℕ}
 

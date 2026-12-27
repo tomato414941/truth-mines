@@ -14,7 +14,7 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Core.Complexity.Sparsification
 
-open scoped BigOperators Classical
+open scoped BigOperators
 open Finset
 
 variable {X : Type*} [fintypeX : Fintype X] [DecidableEq X]
@@ -27,8 +27,8 @@ inductive Tree (threshold : ℕ → ℕ) : ClauseFamily X → Type _
       Tree threshold F
 
 include fintypeX in
-/-- Build the reduction tree by selecting a minimum from the explicit
-finite candidate search at every node. The recursive call terminates
+/-- Existence of the reduction tree with a minimum-priority flower at
+every internal node, proved using the finite candidate family. The recursive call terminates
 by the proved strict growth of finiteUpperClosure. -/
 theorem exists_tree (threshold : ℕ → ℕ) (hpos : ∀ i, 0 < threshold i)
     (k : ℕ) (F : ClauseFamily X)
@@ -185,56 +185,5 @@ theorem Tree.restriction_of_leaf {F : ClauseFamily X} {threshold : ℕ → ℕ}
       rcases hl with ⟨p, hp', rfl⟩ | ⟨p, hp', rfl⟩
       · exact (w.child_restriction .heart).trans (hh (l := p) hp')
       · exact (w.child_restriction .petals).trans (hp (l := p) hp')
-
-
-/-- Every recursive family at which the finite priority search is
-performed. -/
-noncomputable def Tree.nodeFamilies {threshold : ℕ → ℕ} {F : ClauseFamily X} :
-    Tree threshold F → List (ClauseFamily X)
-  | .leaf f _ => [f]
-  | @Tree.branch _ _ _ f _ _ h p => f :: (h.nodeFamilies ++ p.nodeFamilies)
-
-omit fintypeX in
-/-- A full binary tree uses one priority scan per node and has
-at most twice as many nodes as leaves. -/
-theorem Tree.nodes_le_leaves {threshold : ℕ → ℕ} {F : ClauseFamily X}
-    (T : Tree threshold F) : T.nodeFamilies.length ≤ 2 * T.leaves.length - 1 := by
-  induction T with
-  | leaf f hn => simp [Tree.nodeFamilies, Tree.leaves]
-  | branch w hw h p hh hp =>
-      have hpos (F : ClauseFamily X) (T : Tree threshold F) : 0 < T.leaves.length := by
-        induction T with
-        | leaf => simp [Tree.leaves]
-        | branch w hw h p hh hp =>
-            simp only [Tree.leaves, List.length_append, List.length_map]
-            omega
-      have h₁ := hpos _ h
-      have h₂ := hpos _ p
-      simp only [Tree.nodeFamilies, Tree.leaves, List.length_append, List.length_cons,
-        List.length_map]
-      omega
-
-omit fintypeX in
-theorem Tree.node_width {threshold : ℕ → ℕ} {F : ClauseFamily X}
-    (T : Tree threshold F) (hpos : ∀ i, 0 < threshold i) (k : ℕ)
-    (hw : ∀ p ∈ F, p.card ≤ k) {G : ClauseFamily X} (hG : G ∈ T.nodeFamilies) :
-    ∀ p ∈ G, p.card ≤ k := by
-  induction T generalizing G with
-  | leaf f hn =>
-      simp only [Tree.nodeFamilies, List.mem_singleton] at hG
-      subst G
-      exact hw
-  | branch w hcw h p hh hp =>
-      have childWidth (b : FlowerBranch) (c : Finset X) (hc : c ∈ w.child b) :
-          c.card ≤ k := by
-        rcases mem_union.mp (prune_subset _ hc) with hc | hc
-        · exact hw c hc
-        · obtain ⟨d, hd, hcd⟩ := w.added_proper_source (hpos _) b hc
-          exact (card_le_card hcd.le).trans (hw d hd)
-      simp only [Tree.nodeFamilies, List.mem_cons, List.mem_append] at hG
-      rcases hG with rfl | hG | hG
-      · exact hw
-      · exact hh (childWidth .heart) hG
-      · exact hp (childWidth .petals) hG
 
 end TruthMines.Core.Complexity.Sparsification

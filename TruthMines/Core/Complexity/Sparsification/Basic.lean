@@ -20,7 +20,7 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Core.Complexity.Sparsification
 
-open scoped BigOperators Classical
+open scoped BigOperators
 open Finset
 
 variable {X : Type*} [DecidableEq X]
@@ -33,7 +33,7 @@ def Covers (F : ClauseFamily X) (T : Finset X) : Prop :=
   ∀ s ∈ F, ∃ x ∈ s, x ∈ T
 
 /-- Remove every non-minimal clause. -/
-noncomputable def prune (F : ClauseFamily X) : ClauseFamily X :=
+def prune (F : ClauseFamily X) : ClauseFamily X :=
   F.filter fun s => ¬∃ t ∈ F, t ⊂ s
 
 lemma prune_subset (F : ClauseFamily X) : prune F ⊆ F := filter_subset _ _
@@ -66,7 +66,7 @@ theorem covers_prune_iff (F : ClauseFamily X) (T : Finset X) :
 
 /-- Supersets of at least one clause. A branch strengthens this upward
 closure, and pruning leaves it unchanged. -/
-noncomputable def finiteUpperClosure [Fintype X] (F : ClauseFamily X) : ClauseFamily X :=
+def finiteUpperClosure [Fintype X] (F : ClauseFamily X) : ClauseFamily X :=
   univ.filter fun s => ∃ t ∈ F, t ⊆ s
 
 theorem finiteUpperClosure_prune [Fintype X] (F : ClauseFamily X) :
@@ -87,10 +87,10 @@ theorem finiteUpperClosure_mono [Fintype X] {F G : ClauseFamily X} (h : F ⊆ G)
   exact mem_filter.mpr ⟨mem_univ _, ⟨t, h ht, hts⟩⟩
 
 /-- Candidate flower: all j-element clauses containing the nonempty
-heart H, whose removal gives petals of size i. The heart need not be
-their exact intersection, since extending a common heart would only
-trigger an earlier petal size. -/
-noncomputable def flowerClauses (F : ClauseFamily X) (j : ℕ) (H : Finset X) : ClauseFamily X :=
+heart H, whose removal gives petals of size i. The candidate heart need not be their exact intersection. For the
+chosen IPZ thresholds and size priority, exactness is proved in
+`Flower.mem_heart_iff_all`. -/
+def flowerClauses (F : ClauseFamily X) (j : ℕ) (H : Finset X) : ClauseFamily X :=
   F.filter fun s => s.card = j ∧ H ⊆ s
 
 structure Flower (F : ClauseFamily X) (threshold : ℕ → ℕ) where
@@ -105,7 +105,7 @@ structure Flower (F : ClauseFamily X) (threshold : ℕ → ℕ) where
 variable {F : ClauseFamily X} {threshold : ℕ → ℕ}
 
 /-- Remove the common heart from all clauses in the chosen flower. -/
-noncomputable def Flower.petals (w : Flower F threshold) : ClauseFamily X :=
+def Flower.petals (w : Flower F threshold) : ClauseFamily X :=
   (flowerClauses F w.j w.heart).image (fun s => s \ w.heart)
 
 lemma Flower.petal_source (w : Flower F threshold) {p : Finset X} (hp : p ∈ w.petals) :
@@ -169,12 +169,12 @@ inductive FlowerBranch
   | petals
   deriving DecidableEq
 
-noncomputable def Flower.added (w : Flower F threshold) : FlowerBranch → ClauseFamily X
+def Flower.added (w : Flower F threshold) : FlowerBranch → ClauseFamily X
   | .heart => {w.heart}
   | .petals => w.petals
 
 /-- Branch with genuinely strengthened clauses, then prune supersets. -/
-noncomputable def Flower.child (w : Flower F threshold) (b : FlowerBranch) : ClauseFamily X :=
+def Flower.child (w : Flower F threshold) (b : FlowerBranch) : ClauseFamily X :=
   prune (F ∪ w.added b)
 
 theorem Flower.added_proper_source (w : Flower F threshold) (hpos : 0 < threshold w.i)

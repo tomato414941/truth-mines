@@ -4,8 +4,9 @@ The package proves the structural set-family sparsification theorem and
 native CNF corollary of R. Impagliazzo, R. Paturi, and F. Zane,
 [Which Problems Have Strongly Exponential Complexity?](https://cseweb.ucsd.edu/~paturi/myPapers/pubs/ImpagliazzoPaturiZane_2001_jcss.pdf),
 JCSS 63 (2001), 512–530, §2, Theorem 1, Reduce, and subsequent proof (pp. 519–523), and Corollary 1.
-The result is classical reusable foundation mathematics, not a new
-complexity separation.
+See also Cygan et al., *Parameterized Algorithms* (Springer, 2015),
+Chapter 14 (lower bounds from ETH). The result is classical reusable
+foundation mathematics, not a new complexity separation.
 
 * `ipz_sparsification` (Theorem.lean) gives, for every fixed width k and
   ε > 0, a uniform C and at most exp(ε n) restrictions of every width-k
@@ -20,17 +21,16 @@ complexity separation.
   value, original numeric variable names, clause restriction, width,
   linear number of clauses and bounded occurrence per variable.
   Here n is the number of distinct variable names actually used;
-  repeated literals and clauses in the input are allowed.
-* `scanMinimum_spec`, `exists_tree`, and
-  `Tree.candidateTrace_valid` specify the finite priority scan and a
-  valid recursive search trace. The trace uses a minimum-priority
-  candidate drawn from actual clause subsets or certifies an empty
-  candidate set. `ipz_tree_search_bound` controls the explicitly
-  assigned combinatorial charges: initial pruning, both unpruned child
-  families, raw heart generation and de-duplication, rejected candidate
-  checks and priority comparisons. This is a finite search accounting
-  bound, not the implementation or bit-time conclusion of IPZ's
-  algorithmic theorem. No Turing-machine time theorem is claimed.
+  repeated literals and clauses in the input are allowed. This uses
+  the canonical Resolution variable support and recovers the existing
+  Resolution clause-set view. The occurrence and explicitly preserved
+  original support conclusions strengthen the classical size-only bound.
+* `Flower.mem_heart_iff_all` proves exact equality of any
+  chosen heart with the intersection of its weak flower. The
+  existence of a minimum-priority reduction tree follows from a
+  finite candidate family and strict growth of the finite upward
+  closure. The tree is constructed noncomputably; no executable
+  sparsifier, operation count, or Turing-machine time bound is claimed.
 
 The proof follows the original binary heart/petal weak-sunflower
 branching, giving priority to the smallest clause size and then

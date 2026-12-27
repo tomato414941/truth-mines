@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Complexity.Sparsification.Theorem
-public import TruthMines.Core.Complexity.CookLevin.CNF
+public import TruthMines.Core.Complexity.ProofComplexity.Resolution
 
 /-! The preceding set-family theorem applies to the actual
 canonical CNF language of Cook--Levin. Variables are indexed by their
@@ -16,15 +16,24 @@ set_option relaxedAutoImplicit false
 namespace TruthMines.Core.Complexity.Sparsification
 
 open scoped BigOperators Classical
-open Finset CookLevin
+open Finset CookLevin ProofComplexity
 
-/-- Exactly the distinct variable names occurring in the native CNF. -/
-def usedVariables (φ : CNF) : Finset ℕ :=
-  φ.flatten.toFinset.image Lit.var
+/-- The existing Resolution variable support of the native CNF. -/
+abbrev usedVariables (φ : CNF) : Finset ℕ := cnfVars (toResCNF φ)
+
+theorem mem_usedVariables_iff {φ : CNF} {v : ℕ} :
+    v ∈ usedVariables φ ↔ ∃ c ∈ φ, ∃ l ∈ c, l.var = v := by
+  simp only [usedVariables, cnfVars, mem_biUnion, toResCNF, List.mem_toFinset,
+    List.mem_map, clauseVars, mem_image, toResClause]
+  constructor
+  · rintro ⟨C, ⟨c, hc, rfl⟩, l, hl, he⟩
+    exact ⟨c, hc, l, List.mem_toFinset.mp hl, he⟩
+  · rintro ⟨c, hc, l, hl, he⟩
+    exact ⟨c.toFinset, ⟨c, hc, rfl⟩, l, List.mem_toFinset.mpr hl, he⟩
 
 lemma var_mem_usedVariables {φ : CNF} {c : Clause} {l : Lit}
-    (hc : c ∈ φ) (hl : l ∈ c) : l.var ∈ usedVariables φ := by
-  exact mem_image.mpr ⟨l, List.mem_toFinset.mpr (List.mem_flatten.mpr ⟨c, hc, hl⟩), rfl⟩
+    (hc : c ∈ φ) (hl : l ∈ c) : l.var ∈ usedVariables φ :=
+  mem_usedVariables_iff.mpr ⟨c, hc, l, hl, rfl⟩
 
 abbrev NativeVariables (φ : CNF) := ↥(usedVariables φ)
 
@@ -40,6 +49,39 @@ def nativeClause (φ : CNF) (c : {c : Clause // c ∈ φ.toFinset}) :
 actual satisfaction relation. -/
 def nativeClauseFamily (φ : CNF) : ClauseFamily (NativeVariables φ × Bool) :=
   φ.toFinset.attach.image (nativeClause φ)
+
+/-- Forgetting the finite support restriction recovers exactly the
+existing Resolution clause-set representation. -/
+theorem nativeClause_restore (φ : CNF) (c : {c : Clause // c ∈ φ.toFinset}) :
+    (nativeClause φ c).image (fun l => Lit.mk l.1.1 l.2) = toResClause c.1 := by
+  ext l
+  constructor
+  · intro hl
+    obtain ⟨p, hp, rfl⟩ := mem_image.mp hl
+    obtain ⟨q, hq, rfl⟩ := mem_image.mp hp
+    rcases q with ⟨⟨v,b⟩, hq0⟩
+    exact hq0
+  · intro hl
+    let q : {l : Lit // l ∈ c.1.toFinset} := ⟨l, hl⟩
+    refine mem_image.mpr ⟨nativeLiteral φ c q, mem_image.mpr ⟨q, mem_attach _ _, rfl⟩, ?_⟩
+    cases l
+    rfl
+
+theorem nativeClauseFamily_restore (φ : CNF) :
+    (nativeClauseFamily φ).image (fun c => c.image (fun l => Lit.mk l.1.1 l.2)) =
+      toResCNF φ := by
+  ext c
+  constructor
+  · intro hc
+    obtain ⟨p, hp, rfl⟩ := mem_image.mp hc
+    obtain ⟨q, hq, rfl⟩ := mem_image.mp hp
+    rw [nativeClause_restore]
+    exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨q.1, List.mem_toFinset.mp q.2, rfl⟩)
+  · intro hc
+    obtain ⟨q, hq, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hc)
+    let q' : {c : Clause // c ∈ φ.toFinset} := ⟨q, List.mem_toFinset.mpr hq⟩
+    exact mem_image.mpr ⟨nativeClause φ q', mem_image.mpr ⟨q', mem_attach _ _, rfl⟩,
+      nativeClause_restore φ q'⟩
 
 noncomputable def trueLiterals {V : Type*} [Fintype V] (x : V → Bool) : Finset (V × Bool) :=
   univ.filter (fun v => x v.1 = v.2)
@@ -106,8 +148,7 @@ private lemma nativeEval_congr (φ : CNF) {x y : ℕ → Bool}
         h l.var (var_mem_usedVariables List.mem_cons_self hl))]
       exact congrArg (fun b => c.eval y && b) (ih (fun v hv =>
         h v (by
-          obtain ⟨l, hl, rfl⟩ := mem_image.mp hv
-          obtain ⟨d, hd, hld⟩ := List.mem_flatten.mp (List.mem_toFinset.mp hl)
+          obtain ⟨d, hd, l, hld, rfl⟩ := mem_usedVariables_iff.mp hv
           exact var_mem_usedVariables (List.mem_cons_of_mem _ hd) hld)))
 
 theorem native_satisfiable_iff (φ : CNF) :
@@ -125,6 +166,14 @@ theorem native_satisfiable_iff (φ : CNF) :
 original numeric variable names. -/
 noncomputable def familyToCNF (φ : CNF) (G : ClauseFamily (NativeVariables φ × Bool)) : CNF :=
   G.toList.map fun c => c.toList.map fun l => Lit.mk l.1.1 l.2
+
+theorem familyToCNF_support (φ : CNF) (G : ClauseFamily (NativeVariables φ × Bool)) :
+    usedVariables (familyToCNF φ G) ⊆ usedVariables φ := by
+  intro v hv
+  obtain ⟨c, hc, l, hl, he⟩ := mem_usedVariables_iff.mp hv
+  obtain ⟨A, hA, rfl⟩ := List.mem_map.mp hc
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hl
+  exact he ▸ p.1.2
 
 theorem familyToCNF_covers (φ : CNF) (G : ClauseFamily (NativeVariables φ × Bool))
     (x : ℕ → Bool) :
@@ -226,6 +275,7 @@ theorem ipz_native_cnf (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
         (L.length : ℝ) ≤ Real.exp (ε * (usedVariables φ).card) ∧
         (∀ ψ ∈ L, ψ.length ≤ C * (usedVariables φ).card ∧
           (∀ c ∈ ψ, c.length ≤ k) ∧
+          usedVariables ψ ⊆ usedVariables φ ∧
           (∀ c ∈ φ, ∃ d ∈ ψ, ∀ l ∈ d, l ∈ c) ∧
           ∀ v : ℕ, (ψ.filter (fun c => c.any fun l => l.var == v)).length ≤ C) ∧
         ∀ x : ℕ → Bool, φ.eval x = true ↔ ∃ ψ ∈ L, ψ.eval x = true := by
@@ -242,7 +292,7 @@ theorem ipz_native_cnf (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
     obtain ⟨G, hG, rfl⟩ := List.mem_map.mp hψ
     have hh := hspec G hG
     refine ⟨?_, familyToCNF_width φ G k hh.2.2.1,
-      familyToCNF_restriction φ G hh.1, familyToCNF_occurrence φ G C hh.2.2.2⟩
+      familyToCNF_support φ G, familyToCNF_restriction φ G hh.1, familyToCNF_occurrence φ G C hh.2.2.2⟩
     rw [familyToCNF_length]
     simpa [Fintype.card_prod, Fintype.card_coe, Fintype.card_bool, Nat.mul_assoc, Nat.mul_comm,
       Nat.mul_left_comm] using hh.2.1

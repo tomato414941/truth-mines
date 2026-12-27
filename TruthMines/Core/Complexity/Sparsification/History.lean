@@ -16,12 +16,12 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Core.Complexity.Sparsification
 
-open scoped BigOperators Classical
+open scoped BigOperators
 open Finset
 
 variable {X : Type*} [Fintype X] [DecidableEq X]
 
-noncomputable def smaller (F : ClauseFamily X) (l : ℕ) : ClauseFamily X :=
+def smaller (F : ClauseFamily X) (l : ℕ) : ClauseFamily X :=
   F.filter fun a => a.card < l
 
 omit [Fintype X] [DecidableEq X] in
