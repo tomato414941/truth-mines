@@ -4,6 +4,8 @@ module
 public import TruthMines.Results.BeyondEndoscopySymPower.MellinSplitKernel
 public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 public import Mathlib.Analysis.Calculus.LogDeriv
+public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Tactic.Linarith
@@ -491,6 +493,122 @@ private theorem E_second_re_gt {κ : ℕ} (hκ : 2 ≤ κ) :
   have hh := mul_le_mul_of_nonneg_left hs hBinv
   rw [div_eq_mul_inv, ← inv_pow]
   nlinarith
+
+private def ellReal (κ : ℕ) (t : ℝ) : ℝ := (E_unit κ (I * (t : ℂ))).re
+
+/-- The true real even kernel on the imaginary contour. -/
+def unitEvenKernel (κ : ℕ) (t : ℝ) : ℝ :=
+  ellReal κ t - alphaR κ / ((alphaR κ)^2 + t^2)
+
+private theorem ellReal_analyticAt {κ : ℕ} (hκ : 2 ≤ κ) (t : ℝ) :
+    AnalyticAt ℝ (ellReal κ) t := by
+  have hE := analyticOnNhd_E_unit hκ _ (mem_mellinZeroFreeOpen_of_nonneg_re
+    (show 0 ≤ (I*(t : ℂ)).re by simp))
+  exact (hE.comp (show AnalyticAt ℂ (fun z : ℂ => I*z) (t : ℂ) by fun_prop)).re_ofReal
+
+private theorem ellReal_hasDerivAt {κ : ℕ} (hκ : 2 ≤ κ) (t : ℝ) :
+    HasDerivAt (ellReal κ) (deriv (E_unit κ) (I*(t : ℂ)) * I).re t := by
+  have hE := (analyticOnNhd_E_unit hκ _ (mem_mellinZeroFreeOpen_of_nonneg_re
+    (show 0 ≤ (I*(t : ℂ)).re by simp))).differentiableAt.hasDerivAt
+  have hi : HasDerivAt (fun z : ℂ => I*z) I (t : ℂ) := by
+    simpa using (hasDerivAt_id (t : ℂ)).const_mul I
+  exact Complex.reCLM.hasFDerivAt.comp_hasDerivAt t ((hE.comp _ hi).comp_ofReal)
+
+private theorem ellReal_derivative_zero {κ : ℕ} (hκ : 2 ≤ κ) :
+    deriv (ellReal κ) 0 = 0 := by
+  rw [(ellReal_hasDerivAt hκ 0).deriv]
+  simp [E_derivative_zero_real hκ, Complex.mul_re]
+
+private theorem ellReal_zero {κ : ℕ} (hκ : 2 ≤ κ) :
+    ellReal κ 0 = (alphaR κ)⁻¹ := by
+  unfold ellReal
+  simp [E_unit_zero hκ, ← Complex.ofReal_inv]
+
+private theorem ellReal_second_zero {κ : ℕ} (hκ : 2 ≤ κ) :
+    HasDerivAt (deriv (ellReal κ)) (-(deriv (deriv (E_unit κ)) 0).re) 0 := by
+  have h₁ : HasDerivAt (deriv (E_unit κ)) (deriv (deriv (E_unit κ)) 0)
+      (I * ((0 : ℝ) : ℂ)) := by simpa [(E_second hκ).deriv] using E_second hκ
+  have hi : HasDerivAt (fun z : ℂ => I*z) I ((0 : ℝ) : ℂ) := by
+    simpa using (hasDerivAt_id ((0 : ℝ) : ℂ)).const_mul I
+  have h := Complex.reCLM.hasFDerivAt.comp_hasDerivAt (0 : ℝ)
+    (((h₁.comp _ hi).mul_const I).comp_ofReal)
+  have heq : deriv (ellReal κ) = fun t : ℝ => (deriv (E_unit κ) (I*(t : ℂ)) * I).re :=
+    funext fun t => (ellReal_hasDerivAt hκ t).deriv
+  rw [heq]
+  convert h using 1
+  · rfl
+  · rw [show deriv (deriv (E_unit κ)) 0 * I * I =
+      -(deriv (deriv (E_unit κ)) 0) by rw [mul_assoc, ← pow_two, I_sq]; ring]
+    simp
+
+private theorem ellReal_taylor_limit {κ : ℕ} (hκ : 2 ≤ κ) :
+    Tendsto (fun t : ℝ =>
+      (ellReal κ t - ((alphaR κ)⁻¹ -
+        (deriv (deriv (E_unit κ)) 0).re / 2 * t^2)) / t^2)
+      (𝓝[≠] 0) (𝓝 0) := by
+  have hd : ContDiff ℝ 2 (ellReal κ) :=
+    contDiff_iff_contDiffAt.mpr (fun t => (ellReal_analyticAt hκ t).contDiffAt)
+  have h := Real.taylor_tendsto (f := ellReal κ) (n := 2) (s := Set.univ) convex_univ
+    (Set.mem_univ (0 : ℝ)) hd.contDiffOn
+  rw [nhdsWithin_univ] at h
+  have heq (t : ℝ) : taylorWithinEval (ellReal κ) 2 Set.univ 0 t =
+      (alphaR κ)⁻¹ - (deriv (deriv (E_unit κ)) 0).re / 2 * t^2 := by
+    simp [show (2 : ℕ) = 1+1 by rfl, taylorWithinEval_succ, iteratedDerivWithin_univ,
+      ellReal_zero hκ, iteratedDeriv_succ, ellReal_derivative_zero hκ,
+      (ellReal_second_zero hκ).deriv, smul_eq_mul]
+    ring
+  simpa only [heq, sub_zero] using h.mono_left nhdsWithin_le_nhds
+
+theorem continuous_unitEvenKernel {κ : ℕ} (hκ : 2 ≤ κ) : Continuous (unitEvenKernel κ) := by
+  have he : Continuous (ellReal κ) :=
+    continuous_iff_continuousAt.mpr fun t => (ellReal_analyticAt hκ t).continuousAt
+  unfold unitEvenKernel
+  apply he.sub
+  apply continuous_const.div (by fun_prop)
+  intro t
+  have hα := alphaR_pos hκ
+  positivity
+
+theorem unitEvenKernel_zero {κ : ℕ} (hκ : 2 ≤ κ) : unitEvenKernel κ 0 = 0 := by
+  unfold unitEvenKernel
+  rw [ellReal_zero hκ]
+  have hα := alphaR_pos hκ
+  field_simp
+  <;> ring
+
+/-- All-weight strict negativity of the quadratic coefficient. No numerical
+estimate for the ratio on the full imaginary line is required here. -/
+theorem unitEvenKernel_quadratic {κ : ℕ} (hκ : 2 ≤ κ) :
+    ∃ c : ℝ, 0 < c ∧ Tendsto (fun t : ℝ => unitEvenKernel κ t / t^2)
+      (𝓝[≠] 0) (𝓝 (-c)) := by
+  let c := (deriv (deriv (E_unit κ)) 0).re / 2 - 1/(alphaR κ)^3
+  have hc : 0 < c := by dsimp [c]; linarith [E_second_re_gt hκ]
+  refine ⟨c,hc,?_⟩
+  have hα := alphaR_pos hκ
+  have hrat : Tendsto (fun t : ℝ => 1/(alphaR κ*((alphaR κ)^2+t^2)))
+      (𝓝[≠] 0) (𝓝 (1/(alphaR κ)^3)) := by
+    have hc : ContinuousAt (fun t : ℝ => 1/(alphaR κ*((alphaR κ)^2+t^2))) 0 := by
+      apply continuousAt_const.div (by fun_prop)
+      positivity
+    convert hc.tendsto.mono_left nhdsWithin_le_nhds using 1
+    · congr 1
+      ring
+  have h := ((ellReal_taylor_limit hκ).sub_const
+      ((deriv (deriv (E_unit κ)) 0).re / 2)).add hrat
+  have h' : Tendsto (fun t : ℝ =>
+      (ellReal κ t - ((alphaR κ)⁻¹ - (deriv (deriv (E_unit κ)) 0).re / 2 * t^2))/t^2 -
+      (deriv (deriv (E_unit κ)) 0).re / 2 + 1/(alphaR κ*((alphaR κ)^2+t^2)))
+      (𝓝[≠] 0) (𝓝 (-c)) := by
+    convert h using 1
+    · dsimp [c]
+      ring
+  apply h'.congr'
+  filter_upwards [self_mem_nhdsWithin] with t ht
+  have ht' : t ≠ 0 := ht
+  have hden : (alphaR κ)^2+t^2 ≠ 0 := by positivity
+  unfold unitEvenKernel
+  field_simp [ht', hα.ne',hden]
+  ring
 
 end
 
