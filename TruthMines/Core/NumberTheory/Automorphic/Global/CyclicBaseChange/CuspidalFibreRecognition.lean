@@ -60,6 +60,7 @@ private theorem recognition_from_parameters
     push_cast
     change (η.val t:ℂ)^(n+1)=(η.val t:ℂ)^(n+1)*(ω₁ t:ℂ)*star (ω₁ t:ℂ)
     have hone : (ω₁ t:ℂ)*star (ω₁ t:ℂ)=1 := by
+      rw [Complex.star_def]
       simpa only [Circle.norm_coe,one_pow,Complex.ofReal_one] using
         Complex.mul_conj' (ω₁ t:ℂ)
     rw [mul_assoc,hone,mul_one]
@@ -210,9 +211,10 @@ private theorem central_ratio_from_cofinite_parameters
       HasCentralAction (E:=S₁) π₁ (scalarAdelicGL (n+1)) ω₁ ∧
       HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂ ∧
       ∀ t,(ξ t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ) := by
-  letI := incAlg e
-  obtain ⟨ω₁,hω₁c,hω₁,hω₁p,hω₁s⟩ := cuspConstituent_centralCharacter_satake μ χ₁ S₁ hS₁ hc₁ hmin₁ hS₁₀
-  obtain ⟨ω₂,hω₂c,hω₂,hω₂p,hω₂s⟩ := cuspConstituent_centralCharacter_satake μ χ₂ S₂ hS₂ hc₂ hmin₂ hS₂₀
+  obtain ⟨ω₁,hω₁c,hω₁,hω₁p,hω₁s⟩ :=
+    cuspConstituent_centralCharacter_satake (K:=F) (n:=n) μ χ₁ S₁ hS₁ hc₁ hmin₁ hS₁₀
+  obtain ⟨ω₂,hω₂c,hω₂,hω₂p,hω₂s⟩ :=
+    cuspConstituent_centralCharacter_satake (K:=F) (n:=n) μ χ₂ S₂ hS₂ hc₂ hmin₂ hS₂₀
   have haω : ∀ᶠ v : FinPlace F in cofinite,∀ u : (Place.fin v).Completionˣ,
       (ω₁ (Idele.single (.fin v) u):ℂ)=((a v).eigenvalues.prod:ℂ)^v.ord u := by
     filter_upwards [hgood,hω₁s] with v hv h
@@ -242,14 +244,15 @@ theorem cuspidalConstituents_exists_normKernel_twist
     ∃ η : C,χ₁=χ₂ ∧ heckeDetTwistConstituent μ η.val S₁=S₂ := by
   letI := incAlg e
   let fallback : SatakeParameter (n+1) := ⟨Multiset.replicate (n+1) 1,by simp⟩
-  obtain ⟨a,b,hgood⟩ := eventually_choose_pairs cofinite fallback fallback
+  obtain ⟨a,b,hgood⟩ := eventually_choose_pairs (X:=FinPlace F)
+    (A:=SatakeParameter (n+1)) (B:=SatakeParameter (n+1)) cofinite fallback fallback
     (fun v a b => IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧
       IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
       ∀ w∈Artin.above e v,a.baseChange (inc e) w=b.baseChange (inc e) w) hmatch
-  obtain ⟨ω₁,ω₂,ξ,hω₁,hω₂,hξ⟩ := central_ratio_from_cofinite_parameters
+  obtain ⟨ω₁,ω₂,ξ,hω₁,hω₂,hξ⟩ := central_ratio_from_cofinite_parameters (F:=F) (L:=L) (n:=n)
     e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀ a b hgood
   obtain ⟨E₀,hE₀⟩ := exists_finset_of_cofinite (hgood.and (eventually_unramified_degree_sum e))
-  exact recognition_from_parameters (μC:=μC) e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀
+  exact recognition_from_parameters (F:=F) (L:=L) (n:=n) (μC:=μC) e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀
     a b E₀ (fun v hv=>(hE₀ v hv).1.1) (fun v hv=>(hE₀ v hv).1.2.1)
     (fun v hv=>(hE₀ v hv).2) (fun v hv=>(hE₀ v hv).1.2.2) ω₁ ω₂ hω₁ hω₂ ξ hξ
 
