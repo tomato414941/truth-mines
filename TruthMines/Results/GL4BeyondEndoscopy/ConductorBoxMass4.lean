@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.ConductorBoxTransform4
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-! # Finite valuation-shell masses and cumulative sums
 
@@ -67,7 +68,7 @@ theorem conductorUpperBoxMass4 (r : ι → ℝ) (k : T) :
     · rw [ite_eq_left ht]
       apply Finset.prod_congr rfl
       intro i _
-      rw [ite_eq_left (ht i)]
+      rw [ite_eq_left (show (k i).val ≤ (t i).val from ht i)]
     · have hex : ∃ i, ¬ (k i).val≤(t i).val := not_forall.mp ht
       obtain ⟨i,hi⟩ := hex
       rw [ite_eq_right ht,Finset.prod_eq_zero (Finset.mem_univ i) (ite_eq_right hi)]
@@ -77,7 +78,7 @@ theorem conductorUpperBoxMass4 (r : ι → ℝ) (k : T) :
   simp_rw [conductorShellWeight4_tail]
 
 private def conductorBoxRank4 (k : T) : ℕ :=
-  ∑ i : ι, d i-(k i).val
+  ∑ i : ι, (d i - (k i).val)
 
 private theorem conductorBoxRank4_strict {k t : T} (h : k≤t) (hne : t≠k) :
     conductorBoxRank4 d t < conductorBoxRank4 d k := by
