@@ -186,12 +186,12 @@ theorem monogenicLocalOrderIntoIntegers4_good_surjective (hP : P.Monic) (D : ℕ
       Set.range (monogenicLocalOrderEmbed4 P v) := by
     rintro z ⟨y,rfl⟩
     obtain ⟨u,hu⟩ := hD y
-    let t := monogenicBaseMap4 (algebraMap ℤ O) P u
+    let t : AdjoinRoot (monogenicLocalIntegralPoly4 P v) := monogenicBaseMap4 (algebraMap ℤ O) P u
     have he : monogenicLocalOrderEmbed4 P v t = (D : F) • diag (algebraMap A E₀ y) := by
       have hh := RingHom.congr_fun (monogenicGlobalToLocalProduct4_comp P v) u
       change diag (monogenicRatEmbed4 P u) = monogenicLocalOrderEmbed4 P v t at hh
       rw [←hh,hu,Nat.cast_smul_eq_nsmul,map_nsmul,Nat.cast_smul_eq_nsmul]
-    refine ⟨AdjoinRoot.of _ a*t,?_⟩
+    refine ⟨AdjoinRoot.of (monogenicLocalIntegralPoly4 P v) a*t,?_⟩
     rw [map_mul,he]
     funext w
     rw [monogenicLocalOrderEmbed4_coeff]
@@ -243,13 +243,13 @@ theorem normalizedLocalOrderLattice4_top_of_surjective (hP : P.Monic)
   have hJ : Ideal.span (M.carrier : Set Z) ≤ J :=
     Ideal.span_le.mpr (fun _ hx => hx)
   rw [M.saturated] at hJ
-  exact congrArg Ideal.toAddSubgroup (top_unique hJ)
+  exact congrArg (fun I : Ideal Z => I.toAddSubgroup) (top_unique hJ)
 
 private theorem truncatedGeometricPoly_sum_one4 (a e : ℕ) :
     (∑ i : Fin (a+1), (Polynomial.X : ℂ[X])^(e*i.val) *
       (if i.val<a then 1-X^e else 1)) = 1 := by
   rw [Fin.sum_univ_castSucc]
-  simp only [Fin.val_castSucc,Fin.isLt,ite_eq_left,Fin.val_last,lt_irrefl,ite_eq_right,mul_one]
+  simp only [Fin.val_castSucc,Fin.isLt,ite_eq_left,Fin.val_last,lt_irrefl,ite_false,mul_one]
   simp_rw [pow_mul]
   rw [←Finset.sum_mul,Fin.sum_univ_eq_sum_range,geom_sum_mul_neg,sub_add_cancel]
 
@@ -262,10 +262,9 @@ theorem monogenicLocalOrderEulerNumerator4_eq_one_of_surjective (hP : P.Monic)
     { carrier := ⊤
       stable := fun _ _ _ _ => AddSubgroup.mem_top _
       saturated := by simp }
-  let : Unique (NormalizedLocalOrderLattice4 P v hP) :=
-    { default := M0
-      uniq := fun M => NormalizedLocalOrderLattice4.ext
-        (normalizedLocalOrderLattice4_top_of_surjective P v hP hs M) }
+  have huniq (M : NormalizedLocalOrderLattice4 P v hP) : M = M0 :=
+    NormalizedLocalOrderLattice4.ext
+      (normalizedLocalOrderLattice4_top_of_surjective P v hP hs M)
   have hδ : monogenicLocalOrderColength4 P v hP = 0 := by
     have he := monogenicLocalOrderColength4_spec P v hP
     have htop := RingHom.range_eq_top_of_surjective _ hs
@@ -283,13 +282,19 @@ theorem monogenicLocalOrderEulerNumerator4_eq_one_of_surjective (hP : P.Monic)
   have hvalid (M : NormalizedLocalOrderLattice4 P v hP) (k : W → ℕ) :
       localValuationValid4 P v hP M k := fun x _ => hs _
   unfold localOrderEulerNumerator4
-  rw [Finset.univ_unique,Finset.sum_singleton]
-  simp only [hvalid,ite_true,localTruncatedTupleWeight4,hℓ,zero_add,hδ,Nat.sub_zero]
-  simp_rw [←Finset.prod_pow_eq_pow_sum,←Finset.prod_mul_distrib]
-  rw [←Fintype.prod_sum]
-  apply Finset.prod_eq_one
-  intro w _
-  exact truncatedGeometricPoly_sum_one4 _ _
+  rw [Finset.sum_eq_single M0]
+  · simp only [hvalid,ite_true,localTruncatedTupleWeight4,hℓ,zero_add,hδ,Nat.sub_zero]
+    simp_rw [←Finset.prod_pow_eq_pow_sum,←Finset.prod_mul_distrib]
+    let g (w : W) (a : Fin (localOrderTailCutoff4 P v hP w+1)) : ℂ[X] :=
+      X^(localProductInertiaDegree4 P v w*a.val)*localTruncatedTailFactor4 P v hP w a
+    change (∑ t : LocalTruncatedTuple4 P v hP, ∏ w : W, g w (t w)) = 1
+    rw [(Fintype.prod_sum g).symm]
+    apply Finset.prod_eq_one
+    intro w _
+    exact truncatedGeometricPoly_sum_one4 _ _
+  · intro M _ hM
+    exact False.elim (hM (huniq M))
+  · exact fun h => False.elim (h (Finset.mem_univ _))
 
 /-- The true conductor correction equals one at cofinitely many primes. -/
 theorem monogenicLocalOrderEulerNumerator4_cofinite_eq_one (hP : P.Monic) :
