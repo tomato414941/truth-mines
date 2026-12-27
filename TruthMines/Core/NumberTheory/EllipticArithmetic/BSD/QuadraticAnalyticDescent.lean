@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.QuadraticBaseChange.QuadraticCorrectedContinuation
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.QuadraticIntegralPresentation
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.QuadraticBaseChange
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.WeakPredicates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.AnalyticGerm
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.ShaBaseChange
@@ -33,21 +34,23 @@ factorization holds on the Hasse half-plane with an explicit meromorphic
 factor that is an analytic unit throughout the central half-plane.
 All denominator clearing and Weierstrass scaling are internal. -/
 theorem actual_quadratic_euler_correction
-    {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
-    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
-    (g : letI := incAlg hKL; L ≃ₐ[K] L)
+    {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
+    [Algebra K L] [FiniteDimensional K L]
+    (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
     (W : WeierstrassCurve K) [W.IsElliptic]
     (C : VariableChange K) (A B e : K)
     (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
-    (s : L) (hs : letI := incAlg hKL; s^2 = algebraMap K L e) (hsg : g s = -s) :
-    letI := incAlg hKL
-    ∃ Q : ℂ → ℂ, Meromorphic Q ∧
-      (∀ z : ℂ, (1:ℝ)/2 < z.re → AnalyticAt ℂ Q z ∧ Q z ≠ 0) ∧
+    (s : L) (hs : s^2 = algebraMap K L e) (hsg : g s = -s) :
+    ∃ (Q : ℂ → ℂ) (I J : WeierstrassCurve (𝓞 K))
+      (S : Finset (IsDedekindDomain.HeightOneSpectrum (𝓞 K))) (D E : VariableChange K),
+      Q = badFiberProduct (L := L) (I.baseChange K) S /
+        badBaseProduct (I.baseChange K) (J.baseChange K) S ∧
+      D • W = I.baseChange K ∧
+      E • shortWeierstrassCurve (e^2*A) (e^3*B) = J.baseChange K ∧
+      Meromorphic Q ∧ (∀ z : ℂ, (1:ℝ)/2 < z.re → AnalyticAt ℂ Q z ∧ Q z ≠ 0) ∧
       ∀ z : ℂ, (3:ℝ)/2 < z.re →
         (W.baseChange L).LSeries z =
           Q z * (W.LSeries z * (shortWeierstrassCurve (e^2*A) (e^3*B)).LSeries z) := by
-  letI := incAlg hKL
-  letI : FiniteDimensional K L := Module.finite_of_finrank_eq_succ d
   letI : Algebra.IsQuadraticExtension K L := ⟨d⟩
   letI : IsGalois K L := inferInstance
   obtain ⟨u,A₀,B₀,hA₀,hB₀⟩ := exists_integral_short_scale A B
@@ -92,7 +95,7 @@ theorem actual_quadratic_euler_correction
   have hbc := model_baseChange D' hWI (L:=L)
   have hLSL : ((I.baseChange K).baseChange L).LSeries = (W.baseChange L).LSeries := by
     rw [← hbc,LSeries_variableChange (W.baseChange L) (D'.baseChange L)]
-  refine ⟨Q,hQ₁.1.div hQ₂.1,?_,?_⟩
+  refine ⟨Q,I,J,S,D',Dtw,rfl,hWI,hTJ,hQ₁.1.div hQ₂.1,?_,?_⟩
   · intro z hz
     exact ⟨(hQ₁.2 z hz).1.div (hQ₂.2 z hz).1 (hQ₂.2 z hz).2,
       div_ne_zero (hQ₁.2 z hz).2 (hQ₂.2 z hz).2⟩
@@ -112,21 +115,19 @@ theorem actual_quadratic_euler_correction
 /-- The central-order sum for the actual Hasse–Weil L-series of any
 quadratic base change, with no independent factorization assumption. -/
 theorem actual_quadratic_central_order_continuation
-    {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
-    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
-    (g : letI := incAlg hKL; L ≃ₐ[K] L)
+    {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
+    [Algebra K L] [FiniteDimensional K L]
+    (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
     (W : WeierstrassCurve K) [W.IsElliptic]
     (C : VariableChange K) (A B e : K)
     (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
-    (s : L) (hs : letI := incAlg hKL; s^2 = algebraMap K L e) (hsg : g s = -s)
+    (s : L) (hs : s^2 = algebraMap K L e) (hsg : g s = -s)
     {L₁ L₂ : ℂ → ℂ}
     (h₁ : HasMeromorphicHasseWeilL W L₁)
     (h₂ : HasMeromorphicHasseWeilL (shortWeierstrassCurve (e^2*A) (e^3*B)) L₂) :
-    letI := incAlg hKL
     ∃ M, HasMeromorphicHasseWeilL (W.baseChange L) M ∧
       meromorphicOrderAt M 1 = meromorphicOrderAt L₁ 1 + meromorphicOrderAt L₂ 1 := by
-  letI := incAlg hKL
-  obtain ⟨Q,hQm,hQa,hQ⟩ := actual_quadratic_euler_correction hKL d g W C A B e hm he s hs hsg
+  obtain ⟨Q,_,_,_,_,_,_,_,_,hQm,hQa,hQ⟩ := actual_quadratic_euler_correction d g W C A B e hm he s hs hsg
   refine ⟨Q*(L₁*L₂),⟨hQm.mul (h₁.1.mul h₂.1),
     (hQa 1 (by norm_num)).1.mul (h₁.2.1.mul h₂.2.1),?_⟩,?_⟩
   · intro z hz
@@ -140,21 +141,42 @@ theorem actual_quadratic_central_order_continuation
 continuations holomorphic at one. The identity is independent of the
 representatives of the continuations. -/
 theorem actual_quadratic_central_order_eq
-    {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
-    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
-    (g : letI := incAlg hKL; L ≃ₐ[K] L)
+    {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
+    [Algebra K L] [FiniteDimensional K L]
+    (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
     (W : WeierstrassCurve K) [W.IsElliptic]
     (C : VariableChange K) (A B e : K)
     (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
-    (s : L) (hs : letI := incAlg hKL; s^2 = algebraMap K L e) (hsg : g s = -s)
+    (s : L) (hs : s^2 = algebraMap K L e) (hsg : g s = -s)
     {L₀ L₁ L₂ : ℂ → ℂ}
-    (h₀ : letI := incAlg hKL; HasMeromorphicHasseWeilL (W.baseChange L) L₀)
+    (h₀ : HasMeromorphicHasseWeilL (W.baseChange L) L₀)
     (h₁ : HasMeromorphicHasseWeilL W L₁)
     (h₂ : HasMeromorphicHasseWeilL (shortWeierstrassCurve (e^2*A) (e^3*B)) L₂) :
     meromorphicOrderAt L₀ 1 = meromorphicOrderAt L₁ 1 + meromorphicOrderAt L₂ 1 := by
-  letI := incAlg hKL
-  obtain ⟨M,hM,hord⟩ := actual_quadratic_central_order_continuation hKL d g W C A B e hm he s hs hsg h₁ h₂
+  obtain ⟨M,hM,hord⟩ := actual_quadratic_central_order_continuation d g W C A B e hm he s hs hsg h₁ h₂
   exact (continuation_meromorphicOrderAt_one_eq h₀ hM).trans hord
+
+
+/-- Every elliptic curve and degree-two extension have a genuine quadratic
+presentation for the central-order identity, without a choice of integral
+model or presentation in the hypotheses. -/
+theorem exists_quadratic_central_order_presentation
+    {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
+    [Algebra K L] [FiniteDimensional K L]
+    (d : Module.finrank K L = 2) (W : WeierstrassCurve K) [W.IsElliptic] :
+    ∃ (C : VariableChange K) (A B e : K) (s : L) (g : L ≃ₐ[K] L),
+      C • W = shortWeierstrassCurve A B ∧ e ≠ 0 ∧
+      s^2 = algebraMap K L e ∧ g s = -s ∧
+      ∀ (L₀ L₁ L₂ : ℂ → ℂ),
+        HasMeromorphicHasseWeilL (W.baseChange L) L₀ →
+        HasMeromorphicHasseWeilL W L₁ →
+        HasMeromorphicHasseWeilL (shortWeierstrassCurve (e^2*A) (e^3*B)) L₂ →
+        meromorphicOrderAt L₀ 1 = meromorphicOrderAt L₁ 1 + meromorphicOrderAt L₂ 1 := by
+  obtain ⟨C,A,B,hm⟩ := exists_short_model W
+  obtain ⟨g,_,s,e,_,he,hsg,hs⟩ := quadratic_extension_anti_fixed_sqrt (L:=L) d
+  refine ⟨C,A,B,e,s,g,hm,he,hs,hsg,?_⟩
+  intro L₀ L₁ L₂ h₀ h₁ h₂
+  exact actual_quadratic_central_order_eq d g W C A B e hm he s hs hsg h₀ h₁ h₂
 
 /-- A meromorphic quotient of the actual Euler products gives the missing
 factor when the central-order difference is nonnegative. The quotient
@@ -206,66 +228,63 @@ private theorem continuation_of_corrected_quotient
   rw [h₀.2.2 z hz,hQ z hz]
   exact (div_eq_iff (mul_ne_zero hQz.2 hLz)).mpr (by rw [h₁.2.2 z hz]; ring)
 
-/-- Weak BSD and finite Sha synthesize from the curve and its genuine
-quadratic twist in every rank, without an assumed L-series identity. -/
-theorem weakBSDAndFiniteSha_quadratic_synthesis
-    {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
-    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
-    (g : letI := incAlg hKL; L ≃ₐ[K] L)
-    (W : WeierstrassCurve K) [W.IsElliptic]
-    (C : VariableChange K) (A B e : K)
-    (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
-    (s : L) (hs0 : s ≠ 0) (hsg : g s = -s)
-    (hs : letI := incAlg hKL; s^2 = algebraMap K L e)
-    [(shortWeierstrassCurve (e^2*A) (e^3*B)).IsElliptic]
-    (hW : WeakBSDAndFiniteSha K W)
-    (hT : WeakBSDAndFiniteSha K (shortWeierstrassCurve (e^2*A) (e^3*B))) :
-    letI := incAlg hKL
-    WeakBSDAndFiniteSha L (W.baseChange L) := by
-  letI := incAlg hKL
-  have hfin := (finite_pointSha_quadraticBaseChange_iff hKL d g W C A B e hm he s hs0 hsg hs).mpr
-    ⟨hW.1,hT.1⟩
-  obtain ⟨L₁,h₁,ho₁⟩ := hW.2
-  obtain ⟨L₂,h₂,ho₂⟩ := hT.2
-  obtain ⟨M,hM,hord⟩ := actual_quadratic_central_order_continuation hKL d g W C A B e hm he s hs hsg h₁ h₂
-  refine ⟨hfin,M,hM,?_⟩
-  rw [hord,ho₁,ho₂,finrank_quadratic_baseChange d g W C A B e hm he s hs0 hsg hs,
-    Nat.cast_add,WithTop.coe_add]
+private theorem quadraticRoot_ne_zero {K L : Type*} [Field K] [Field L] [Algebra K L]
+    {e : K} {s : L} (he : e ≠ 0) (hs : s^2 = algebraMap K L e) : s ≠ 0 := by
+  intro h
+  apply he
+  apply (algebraMap K L).injective
+  simpa [h] using hs.symm
 
-/-- Genuine two-out-of-three cancellation in every rank. The missing
-factor's continuation is constructed, rather than assumed, by
-the normalized meromorphic quotient and the known rank difference. -/
-theorem weakBSDAndFiniteSha_quadratic_cancel
-    {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
-    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
-    (g : letI := incAlg hKL; L ≃ₐ[K] L)
+/-- The analytic-rank clauses of weak BSD synthesize independently of
+Tate–Shafarevich finiteness. No L-series product is assumed. -/
+theorem weakBSD_quadratic_synthesis
+    {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
+    [Algebra K L] [FiniteDimensional K L]
+    (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
     (W : WeierstrassCurve K) [W.IsElliptic]
     (C : VariableChange K) (A B e : K)
     (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
-    (s : L) (hs0 : s ≠ 0) (hsg : g s = -s)
-    (hs : letI := incAlg hKL; s^2 = algebraMap K L e)
+    (s : L) (hsg : g s = -s) (hs : s^2 = algebraMap K L e)
     [(shortWeierstrassCurve (e^2*A) (e^3*B)).IsElliptic]
-    (hWL : letI := incAlg hKL; WeakBSDAndFiniteSha L (W.baseChange L))
-    (hOne : WeakBSDAndFiniteSha K W ∨
-      WeakBSDAndFiniteSha K (shortWeierstrassCurve (e^2*A) (e^3*B))) :
-    WeakBSDAndFiniteSha K W ∧
-      WeakBSDAndFiniteSha K (shortWeierstrassCurve (e^2*A) (e^3*B)) := by
-  letI := incAlg hKL
+    (hW : WeakBSD K W)
+    (hT : WeakBSD K (shortWeierstrassCurve (e^2*A) (e^3*B))) :
+    WeakBSD L (W.baseChange L) := by
+  obtain ⟨L₁,h₁,ho₁⟩ := hW
+  obtain ⟨L₂,h₂,ho₂⟩ := hT
+  obtain ⟨M,hM,hord⟩ := actual_quadratic_central_order_continuation d g W C A B e hm he s hs hsg h₁ h₂
+  refine ⟨M,hM,?_⟩
+  rw [hord,ho₁,ho₂,finrank_quadratic_baseChange d g W C A B e hm he s
+    (quadraticRoot_ne_zero he hs) hsg hs,Nat.cast_add,WithTop.coe_add]
+
+/-- Genuine two-out-of-three cancellation of weak BSD over abstract
+number fields. The missing factor's normalized continuation is constructed
+from the actual Euler identity and the known rank difference. -/
+theorem weakBSD_quadratic_cancel
+    {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
+    [Algebra K L] [FiniteDimensional K L]
+    (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
+    (W : WeierstrassCurve K) [W.IsElliptic]
+    (C : VariableChange K) (A B e : K)
+    (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
+    (s : L) (hsg : g s = -s) (hs : s^2 = algebraMap K L e)
+    [(shortWeierstrassCurve (e^2*A) (e^3*B)).IsElliptic]
+    (hWL : WeakBSD L (W.baseChange L))
+    (hOne : WeakBSD K W ∨ WeakBSD K (shortWeierstrassCurve (e^2*A) (e^3*B))) :
+    WeakBSD K W ∧ WeakBSD K (shortWeierstrassCurve (e^2*A) (e^3*B)) := by
   let T := shortWeierstrassCurve (e^2*A) (e^3*B)
-  obtain ⟨hfin₁,hfin₂⟩ :=
-    (finite_pointSha_quadraticBaseChange_iff hKL d g W C A B e hm he s hs0 hsg hs).mp hWL.1
-  have hrks := finrank_quadratic_baseChange d g W C A B e hm he s hs0 hsg hs
-  obtain ⟨L₀,h₀,ho₀⟩ := hWL.2
-  obtain ⟨Q,hQm,hQa,hQ⟩ := actual_quadratic_euler_correction hKL d g W C A B e hm he s hs hsg
+  have hrks := finrank_quadratic_baseChange d g W C A B e hm he s
+    (quadraticRoot_ne_zero he hs) hsg hs
+  obtain ⟨L₀,h₀,ho₀⟩ := hWL
+  obtain ⟨Q,_,_,_,_,_,_,_,_,hQm,hQa,hQ⟩ := actual_quadratic_euler_correction d g W C A B e hm he s hs hsg
   rcases hOne with hW | hT
-  · obtain ⟨L₁,h₁,ho₁⟩ := hW.2
+  · obtain ⟨L₁,h₁,ho₁⟩ := hW
     have ho : meromorphicOrderAt L₀ 1 = meromorphicOrderAt L₁ 1 +
         ((Module.finrank ℤ T.toAffine.Point : ℤ) : WithTop ℤ) := by
       rw [ho₀,ho₁,hrks,Nat.cast_add,WithTop.coe_add]
     obtain ⟨L₂,h₂,ho₂⟩ := continuation_of_corrected_quotient (W.baseChange L) W T Q
       hQm hQa hQ h₀ h₁ (Module.finrank ℤ T.toAffine.Point) ho
-    exact ⟨hW,⟨hfin₂,L₂,h₂,ho₂⟩⟩
-  · obtain ⟨L₂,h₂,ho₂⟩ := hT.2
+    exact ⟨⟨L₁,h₁,ho₁⟩,⟨L₂,h₂,ho₂⟩⟩
+  · obtain ⟨L₂,h₂,ho₂⟩ := hT
     have ho : meromorphicOrderAt L₀ 1 = meromorphicOrderAt L₂ 1 +
         ((Module.finrank ℤ W.toAffine.Point : ℤ) : WithTop ℤ) := by
       rw [ho₀,ho₂,hrks,Nat.cast_add,WithTop.coe_add,add_comm]
@@ -274,10 +293,94 @@ theorem weakBSDAndFiniteSha_quadratic_cancel
       rw [hQ z hz,mul_comm (W.LSeries z) (T.LSeries z)]
     obtain ⟨L₁,h₁,ho₁⟩ := continuation_of_corrected_quotient (W.baseChange L) T W Q
       hQm hQa hQ' h₀ h₂ (Module.finrank ℤ W.toAffine.Point) ho
-    exact ⟨⟨hfin₁,L₁,h₁,ho₁⟩,hT⟩
+    exact ⟨⟨L₁,h₁,ho₁⟩,⟨L₂,h₂,ho₂⟩⟩
 
-/-- Rank-zero descent when both factor L-series have continuations
-holomorphic at the central point. The nonnegative orders sum to zero. -/
+/-- When both factors have holomorphic central continuations and their
+central orders each dominate the corresponding algebraic rank, equality
+for the base change forces equality for both. This includes rank-zero
+descent without any further analytic-rank comparison. -/
+theorem weakBSD_quadratic_descent_of_rank_le_order
+    {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
+    [Algebra K L] [FiniteDimensional K L]
+    (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
+    (W : WeierstrassCurve K) [W.IsElliptic]
+    (C : VariableChange K) (A B e : K)
+    (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
+    (s : L) (hsg : g s = -s) (hs : s^2 = algebraMap K L e)
+    [(shortWeierstrassCurve (e^2*A) (e^3*B)).IsElliptic]
+    {L₁ L₂ : ℂ → ℂ}
+    (hL₁ : HasMeromorphicHasseWeilL W L₁)
+    (hL₂ : HasMeromorphicHasseWeilL (shortWeierstrassCurve (e^2*A) (e^3*B)) L₂)
+    (h₁ : ((Module.finrank ℤ W.toAffine.Point : ℤ):WithTop ℤ) ≤ meromorphicOrderAt L₁ 1)
+    (h₂ : ((Module.finrank ℤ (shortWeierstrassCurve (e^2*A) (e^3*B)).toAffine.Point : ℤ):WithTop ℤ) ≤
+      meromorphicOrderAt L₂ 1)
+    (hWL : WeakBSD L (W.baseChange L)) :
+    WeakBSD K W ∧ WeakBSD K (shortWeierstrassCurve (e^2*A) (e^3*B)) := by
+  let T := shortWeierstrassCurve (e^2*A) (e^3*B)
+  obtain ⟨LB,hLB,hoB⟩ := hWL
+  have hrks := finrank_quadratic_baseChange d g W C A B e hm he s
+    (quadraticRoot_ne_zero he hs) hsg hs
+  have hsum := actual_quadratic_central_order_eq d g W C A B e hm he s hs hsg hLB hL₁ hL₂
+  rw [hoB,hrks,Nat.cast_add,WithTop.coe_add] at hsum
+  lift meromorphicOrderAt L₁ 1 to ℤ using continuation_meromorphicOrderAt_ne_top hL₁ 1 with a₁ ha₁
+  lift meromorphicOrderAt L₂ 1 to ℤ using continuation_meromorphicOrderAt_ne_top hL₂ 1 with a₂ ha₂
+  have hsum' : (Module.finrank ℤ W.toAffine.Point : ℤ) +
+      (Module.finrank ℤ T.toAffine.Point : ℤ) = a₁ + a₂ := by
+    rw [← WithTop.coe_add,← WithTop.coe_add,WithTop.coe_eq_coe] at hsum
+    exact hsum
+  have ha₁' : (Module.finrank ℤ W.toAffine.Point : ℤ) ≤ a₁ := WithTop.coe_le_coe.mp h₁
+  have ha₂' : (Module.finrank ℤ T.toAffine.Point : ℤ) ≤ a₂ := WithTop.coe_le_coe.mp h₂
+  have he₁ : a₁ = (Module.finrank ℤ W.toAffine.Point : ℤ) := by omega
+  have he₂ : a₂ = (Module.finrank ℤ T.toAffine.Point : ℤ) := by omega
+  exact ⟨⟨L₁,hL₁,by rw [← ha₁,he₁]⟩,⟨L₂,hL₂,by rw [← ha₂,he₂]⟩⟩
+
+/-- Weak BSD and finite Sha synthesize using the independently proved
+analytic and arithmetic comparisons. -/
+theorem weakBSDAndFiniteSha_quadratic_synthesis
+    {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
+    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
+    (g : letI := incAlg hKL; L ≃ₐ[K] L)
+    (W : WeierstrassCurve K) [W.IsElliptic]
+    (C : VariableChange K) (A B e : K)
+    (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
+    (s : L) (hsg : g s = -s) (hs : letI := incAlg hKL; s^2 = algebraMap K L e)
+    [(shortWeierstrassCurve (e^2*A) (e^3*B)).IsElliptic]
+    (hW : WeakBSDAndFiniteSha K W)
+    (hT : WeakBSDAndFiniteSha K (shortWeierstrassCurve (e^2*A) (e^3*B))) :
+    letI := incAlg hKL
+    WeakBSDAndFiniteSha L (W.baseChange L) := by
+  letI := incAlg hKL
+  letI : FiniteDimensional K L := Module.finite_of_finrank_eq_succ d
+  have hfin := (finite_pointSha_quadraticBaseChange_iff hKL d g W C A B e hm he s
+    (quadraticRoot_ne_zero he hs) hsg hs).mpr ⟨hW.1,hT.1⟩
+  exact ⟨hfin,weakBSD_quadratic_synthesis d g W C A B e hm he s hsg hs hW.2 hT.2⟩
+
+/-- Weak BSD plus finite Sha over the quadratic extension and just the
+analytic-rank clause for either factor give both complete factor
+predicates. Sha finiteness for the factors follows from the base change. -/
+theorem weakBSDAndFiniteSha_quadratic_cancel
+    {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
+    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
+    (g : letI := incAlg hKL; L ≃ₐ[K] L)
+    (W : WeierstrassCurve K) [W.IsElliptic]
+    (C : VariableChange K) (A B e : K)
+    (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
+    (s : L) (hsg : g s = -s) (hs : letI := incAlg hKL; s^2 = algebraMap K L e)
+    [(shortWeierstrassCurve (e^2*A) (e^3*B)).IsElliptic]
+    (hWL : letI := incAlg hKL; WeakBSDAndFiniteSha L (W.baseChange L))
+    (hOne : WeakBSD K W ∨ WeakBSD K (shortWeierstrassCurve (e^2*A) (e^3*B))) :
+    WeakBSDAndFiniteSha K W ∧ WeakBSDAndFiniteSha K (shortWeierstrassCurve (e^2*A) (e^3*B)) := by
+  letI := incAlg hKL
+  letI : FiniteDimensional K L := Module.finite_of_finrank_eq_succ d
+  obtain ⟨hfin₁,hfin₂⟩ := (finite_pointSha_quadraticBaseChange_iff hKL d g W C A B e hm he s
+    (quadraticRoot_ne_zero he hs) hsg hs).mp hWL.1
+  obtain ⟨h₁,h₂⟩ := weakBSD_quadratic_cancel d g W C A B e hm he s hsg hs hWL.2 hOne
+  exact ⟨⟨hfin₁,h₁⟩,⟨hfin₂,h₂⟩⟩
+
+/-- Rank-zero descent is the nonnegative-central-order instance of the
+general one-sided comparison theorem, with independently descended
+Sha finiteness. Both holomorphic factor continuations are explicit
+hypotheses in this version. -/
 theorem weakBSDAndFiniteSha_quadratic_rankZero_descent
     {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
     (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
@@ -285,43 +388,28 @@ theorem weakBSDAndFiniteSha_quadratic_rankZero_descent
     (W : WeierstrassCurve K) [W.IsElliptic]
     (C : VariableChange K) (A B e : K)
     (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
-    (s : L) (hs0 : s ≠ 0) (hsg : g s = -s)
-    (hs : letI := incAlg hKL; s^2 = algebraMap K L e)
+    (s : L) (hsg : g s = -s) (hs : letI := incAlg hKL; s^2 = algebraMap K L e)
     [(shortWeierstrassCurve (e^2*A) (e^3*B)).IsElliptic]
     {L₁ L₂ : ℂ → ℂ}
     (hL₁ : HasMeromorphicHasseWeilL W L₁)
     (hL₂ : HasMeromorphicHasseWeilL (shortWeierstrassCurve (e^2*A) (e^3*B)) L₂)
     (hWL : letI := incAlg hKL; WeakBSDAndFiniteSha L (W.baseChange L))
     (hrank0 : letI := incAlg hKL; Module.finrank ℤ (W.baseChange L).toAffine.Point = 0) :
-    WeakBSDAndFiniteSha K W ∧
-      WeakBSDAndFiniteSha K (shortWeierstrassCurve (e^2*A) (e^3*B)) := by
+    WeakBSDAndFiniteSha K W ∧ WeakBSDAndFiniteSha K (shortWeierstrassCurve (e^2*A) (e^3*B)) := by
   letI := incAlg hKL
-  let T := shortWeierstrassCurve (e^2*A) (e^3*B)
-  obtain ⟨hfin₁,hfin₂⟩ :=
-    (finite_pointSha_quadraticBaseChange_iff hKL d g W C A B e hm he s hs0 hsg hs).mp hWL.1
-  have hrks := finrank_quadratic_baseChange d g W C A B e hm he s hs0 hsg hs
+  letI : FiniteDimensional K L := Module.finite_of_finrank_eq_succ d
+  have hrks := finrank_quadratic_baseChange d g W C A B e hm he s
+    (quadraticRoot_ne_zero he hs) hsg hs
   have hrk₁ : Module.finrank ℤ W.toAffine.Point = 0 := by omega
-  have hrk₂ : Module.finrank ℤ T.toAffine.Point = 0 := by dsimp [T]; omega
-  obtain ⟨LB,hLB,hoB⟩ := hWL.2
-  obtain ⟨M,hM,hord⟩ := actual_quadratic_central_order_continuation hKL d g W C A B e hm he s hs hsg hL₁ hL₂
-  have hsum : meromorphicOrderAt L₁ 1 + meromorphicOrderAt L₂ 1 = 0 := by
-    rw [← hord,continuation_meromorphicOrderAt_one_eq hM hLB,hoB,hrank0]
-    rfl
-  have hnn₁ : (0 : WithTop ℤ) ≤ meromorphicOrderAt L₁ 1 :=
-    hL₁.2.1.meromorphicNFAt.meromorphicOrderAt_nonneg_iff_analyticAt.mpr hL₁.2.1
-  have hnn₂ : (0 : WithTop ℤ) ≤ meromorphicOrderAt L₂ 1 :=
-    hL₂.2.1.meromorphicNFAt.meromorphicOrderAt_nonneg_iff_analyticAt.mpr hL₂.2.1
-  lift meromorphicOrderAt L₁ 1 to ℤ using continuation_meromorphicOrderAt_ne_top hL₁ 1 with a₁ ha₁_eq
-  lift meromorphicOrderAt L₂ 1 to ℤ using continuation_meromorphicOrderAt_ne_top hL₂ 1 with a₂ ha₂_eq
-  have ha₁_nn : 0 ≤ a₁ := WithTop.coe_le_coe.mp hnn₁
-  have ha₂_nn : 0 ≤ a₂ := WithTop.coe_le_coe.mp hnn₂
-  have hsum0 : a₁ + a₂ = 0 := by
-    rw [← WithTop.coe_add, ← WithTop.coe_zero, WithTop.coe_eq_coe] at hsum
-    exact hsum
-  have ha₁0 : a₁ = 0 := by omega
-  have ha₂0 : a₂ = 0 := by omega
-  refine ⟨⟨hfin₁,L₁,hL₁,?_⟩,⟨hfin₂,L₂,hL₂,?_⟩⟩
-  · rw [← ha₁_eq,ha₁0,hrk₁]; rfl
-  · rw [← ha₂_eq,ha₂0,hrk₂]; rfl
+  have hrk₂ : Module.finrank ℤ (shortWeierstrassCurve (e^2*A) (e^3*B)).toAffine.Point = 0 := by omega
+  have h₁ : ((Module.finrank ℤ W.toAffine.Point : ℤ):WithTop ℤ) ≤ meromorphicOrderAt L₁ 1 := by
+    simpa [hrk₁] using hL₁.2.1.meromorphicOrderAt_nonneg
+  have h₂ : ((Module.finrank ℤ (shortWeierstrassCurve (e^2*A) (e^3*B)).toAffine.Point : ℤ):WithTop ℤ) ≤ meromorphicOrderAt L₂ 1 := by
+    simpa [hrk₂] using hL₂.2.1.meromorphicOrderAt_nonneg
+  obtain ⟨hf₁,hf₂⟩ := (finite_pointSha_quadraticBaseChange_iff hKL d g W C A B e hm he s
+    (quadraticRoot_ne_zero he hs) hsg hs).mp hWL.1
+  obtain ⟨hw₁,hw₂⟩ := weakBSD_quadratic_descent_of_rank_le_order d g W C A B e hm he s hsg hs
+    hL₁ hL₂ h₁ h₂ hWL.2
+  exact ⟨⟨hf₁,hw₁⟩,⟨hf₂,hw₂⟩⟩
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.BSD

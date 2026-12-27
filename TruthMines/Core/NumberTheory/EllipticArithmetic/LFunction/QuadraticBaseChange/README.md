@@ -32,7 +32,10 @@ quadratic L-series factorization or an abstract Frobenius trace recurrence.
   The general `BSD.actual_quadratic_central_order_continuation`
   (`BSD/QuadraticAnalyticDescent.lean`) constructs the actual continuation
   from the two factors holomorphic at one and proves the exact sum of
-  their central orders for any caller's quadratic presentation.
+  their central orders for any caller's quadratic presentation over
+  abstract number fields. `BSD.actual_quadratic_euler_correction` exhibits
+  the finite Euler quotient and the coordinate isomorphisms to its
+  integral models.
 
 The result is the classical central-order identity and does not claim the
 uncorrected equality at all exceptional primes. The finite correction is

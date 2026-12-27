@@ -23,13 +23,14 @@ variable {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
 
 /-- The fiber is identified with primes lying over the given prime ideal. -/
 def finitePlaceAboveEquivPrimesOver (v : HeightOneSpectrum (𝓞 K)) :
-    FinPlace.Above (algebraMap K L) v ≃ v.asIdeal.primesOver (𝓞 L) where
-  toFun w := ⟨w.val.asIdeal,w.val.isPrime,⟨congrArg HeightOneSpectrum.asIdeal w.property.symm⟩⟩
-  invFun Q :=
-    ⟨⟨Q.val,Q.property.1,Ideal.ne_bot_of_mem_primesOver v.ne_bot Q.property⟩,
-      HeightOneSpectrum.ext (Q.property.2.over.symm)⟩
-  left_inv w := Subtype.ext (HeightOneSpectrum.ext rfl)
-  right_inv Q := Subtype.ext rfl
+    FinPlace.Above (algebraMap K L) v ≃ v.asIdeal.primesOver (𝓞 L) := by
+  letI : v.asIdeal.IsMaximal := Ideal.IsPrime.isMaximal inferInstance v.ne_bot
+  let e : FinPlace.Above (algebraMap K L) v ≃
+      {w : HeightOneSpectrum (𝓞 L) // w.asIdeal ∣ Ideal.map (algebraMap (𝓞 K) (𝓞 L)) v.asIdeal} :=
+    Equiv.subtypeEquivRight (fun w =>
+      (FinPlace.liesOver_iff (w:=w) (v:=v)).symm.trans
+        (Ideal.liesOver_iff_dvd_map w.isPrime.ne_top))
+  exact e.trans (HeightOneSpectrum.equivPrimesOver (𝓞 L) v.ne_bot)
 
 /-- The product of the actual Euler factors above a single finite place. -/
 def localFiberEulerProduct (W : WeierstrassCurve K) (v : HeightOneSpectrum (𝓞 K)) (s : ℂ) : ℂ :=

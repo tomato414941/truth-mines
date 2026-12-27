@@ -44,12 +44,10 @@ theorem numberFieldEulerFactor_meromorphic_unit
       exact AnalyticAt.comp (g := Complex.exp) (f := fun t : ℂ => Complex.log (q : ℂ) * (-t)) (x := s) (analyticAt_cexp (z := Complex.log q * (-s))) harg
     simpa [f,Polynomial.aeval_def] using hpow.aeval_polynomial P
   have hf (s : ℂ) (hs : (1:ℝ)/2 < s.re) : f s ≠ 0 := by
-    apply localPolynomial_eval_ne_zero (v.adicCompletionIntegers K) (W.baseChange (v.adicCompletion K))
-    rw [card_residueField_adicCompletionIntegers_eq_absNorm]
-    change ‖(q : ℂ)^(-s)‖ < (Real.sqrt (q : ℝ))⁻¹
-    rw [Complex.norm_natCast_cpow_of_pos hqpos, Complex.neg_re, Real.sqrt_eq_rpow,
-      ← Real.rpow_neg (by positivity : 0 ≤ (q : ℝ))]
-    exact Real.rpow_lt_rpow_of_exponent_lt (by exact_mod_cast hq) (by linarith)
+    intro h
+    apply numberFieldEulerFactor_ne_zero W hs v
+    change (f s)⁻¹ = 0
+    rw [h,inv_zero]
   constructor
   · intro s
     change MeromorphicAt (fun t => (f t)⁻¹) s

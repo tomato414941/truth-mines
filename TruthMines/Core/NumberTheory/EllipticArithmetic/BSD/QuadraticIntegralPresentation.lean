@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.QuadraticTwistPoints
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.QuadraticBaseChange
 
 /-! # Integral scaling for arbitrary short models and quadratic presentations -/
 
