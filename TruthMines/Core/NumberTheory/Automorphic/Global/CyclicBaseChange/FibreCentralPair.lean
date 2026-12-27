@@ -18,11 +18,11 @@ variable (e : F≤L) [letI := incAlg e; IsGalois F L]
 variable {n : ℕ}
 variable (μ : Measure (normOneGL (n+1) F)) [μ.IsHaarMeasure]
 variable (χ₁ χ₂ : Multiplicative ℝ→*Circle)
-variable (S₁ S₂ : ClosedSubmodule ℂ (cuspHilbert μ))
-variable (hS₁ : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₁) S₁)
-variable (hS₂ : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) S₂)
-local notation "π₁" => cuspidalSummandAction μ χ₁ S₁ hS₁
-local notation "π₂" => cuspidalSummandAction μ χ₂ S₂ hS₂
+variable (S₁ S₂ : ClosedSubmodule ℂ (cuspHilbert (K:=F) (n:=n+1) μ))
+variable (hS₁ : IsClosedInvariant (cuspHilbertAction (K:=F) (n:=n+1) μ (Nat.succ_pos n) χ₁) S₁)
+variable (hS₂ : IsClosedInvariant (cuspHilbertAction (K:=F) (n:=n+1) μ (Nat.succ_pos n) χ₂) S₂)
+local notation "π₁" => cuspidalSummandAction (K:=F) (n:=n) μ χ₁ S₁ hS₁
+local notation "π₂" => cuspidalSummandAction (K:=F) (n:=n) μ χ₂ S₂ hS₂
 local notation "C" => heckeBaseChangeKer e
 
 set_option maxHeartbeats 400000 in
@@ -31,7 +31,7 @@ the two genuine full central characters. -/
 theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
     (hc₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
     (hc₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
-    (hmin₁ : IsMinimalCuspidal μ χ₁ S₁) (hmin₂ : IsMinimalCuspidal μ χ₂ S₂)
+    (hmin₁ : IsMinimalCuspidal (K:=F) (n:=n) μ χ₁ S₁) (hmin₂ : IsMinimalCuspidal (K:=F) (n:=n) μ χ₂ S₂)
     (hS₁₀ : S₁≠⊥) (hS₂₀ : S₂≠⊥) (a b : FinPlace F → SatakeParameter (n+1))
     (hgood : ∀ᶠ v : FinPlace F in cofinite,
       IsAdelicSatakeParameter (E:=S₁) π₁ v (a v) ∧ IsAdelicSatakeParameter (E:=S₂) π₂ v (b v) ∧

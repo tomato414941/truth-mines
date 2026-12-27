@@ -20,11 +20,11 @@ variable {n : ℕ}
 variable (μ : Measure (normOneGL (n+1) F)) [μ.IsHaarMeasure]
 variable (μC : Measure (GeneralLinearGroup (Fin (n+1)) ℂ)) [μC.IsHaarMeasure]
 variable (χ₁ χ₂ : Multiplicative ℝ→*Circle)
-variable (S₁ S₂ : ClosedSubmodule ℂ (cuspHilbert μ))
-variable (hS₁ : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₁) S₁)
-variable (hS₂ : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) S₂)
-local notation "π₁" => cuspidalSummandAction μ χ₁ S₁ hS₁
-local notation "π₂" => cuspidalSummandAction μ χ₂ S₂ hS₂
+variable (S₁ S₂ : ClosedSubmodule ℂ (cuspHilbert (K:=F) (n:=n+1) μ))
+variable (hS₁ : IsClosedInvariant (cuspHilbertAction (K:=F) (n:=n+1) μ (Nat.succ_pos n) χ₁) S₁)
+variable (hS₂ : IsClosedInvariant (cuspHilbertAction (K:=F) (n:=n+1) μ (Nat.succ_pos n) χ₂) S₂)
+local notation "π₁" => cuspidalSummandAction (K:=F) (n:=n) μ χ₁ S₁ hS₁
+local notation "π₂" => cuspidalSummandAction (K:=F) (n:=n) μ χ₂ S₂ hS₂
 local notation "C" => heckeBaseChangeKer e
 
 private theorem eventually_choose_pairs {X A B : Type*} (f : Filter X) (a₀ : A) (b₀ : B)
@@ -53,7 +53,7 @@ finite-order determinant twist from the norm-kernel character group. -/
 theorem cuspidalConstituents_exists_normKernel_twist
     (hc₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
     (hc₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
-    (hmin₁ : IsMinimalCuspidal μ χ₁ S₁) (hmin₂ : IsMinimalCuspidal μ χ₂ S₂)
+    (hmin₁ : IsMinimalCuspidal (K:=F) (n:=n) μ χ₁ S₁) (hmin₂ : IsMinimalCuspidal (K:=F) (n:=n) μ χ₂ S₂)
     (hS₁₀ : S₁≠⊥) (hS₂₀ : S₂≠⊥)
     (hmatch : ∀ᶠ v : FinPlace F in cofinite,∃ a b : SatakeParameter (n+1),
       IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧ IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
@@ -77,7 +77,7 @@ theorem cuspidalConstituents_exists_normKernel_twist
 cofinite base-change Satake data of an actual cuspidal representation. -/
 theorem cuspidalConstituents_matching_of_normKernel_twist
     (hc₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
-    (hmin₁ : IsMinimalCuspidal μ χ₁ S₁) (hS₁₀ : S₁≠⊥)
+    (hmin₁ : IsMinimalCuspidal (K:=F) (n:=n) μ χ₁ S₁) (hS₁₀ : S₁≠⊥)
     (η : C) (h : χ₁=χ₂ ∧ heckeDetTwistConstituent μ η.val S₁=S₂) :
     ∀ᶠ v : FinPlace F in cofinite,∃ a b : SatakeParameter (n+1),
       IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧ IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
@@ -102,7 +102,7 @@ cuspidal constituents. This is not the existence of a global lift. -/
 theorem cuspidalConstituents_baseChange_fibre_iff_normKernel_twist
     (hc₁ : Continuous fun t : ℝ=>χ₁ (Multiplicative.ofAdd t))
     (hc₂ : Continuous fun t : ℝ=>χ₂ (Multiplicative.ofAdd t))
-    (hmin₁ : IsMinimalCuspidal μ χ₁ S₁) (hmin₂ : IsMinimalCuspidal μ χ₂ S₂)
+    (hmin₁ : IsMinimalCuspidal (K:=F) (n:=n) μ χ₁ S₁) (hmin₂ : IsMinimalCuspidal (K:=F) (n:=n) μ χ₂ S₂)
     (hS₁₀ : S₁≠⊥) (hS₂₀ : S₂≠⊥) :
     (∀ᶠ v : FinPlace F in cofinite,∃ a b : SatakeParameter (n+1),
       IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧ IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
