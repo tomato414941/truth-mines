@@ -49,12 +49,14 @@ private theorem conjugate_invCoset4 (H : Subgroup RealGL4) (t : H) (hComm : ∀ 
     f ((u.val*g)⁻¹*t.val*(u.val*g)) = f (g⁻¹*t.val*g) := by
   congr 1
   have hu : Commute t.val u.val := congrArg Subtype.val (hComm t u)
-  rw [mul_inv_rev]
+  have hUTC : u.val⁻¹*t.val*u.val = t.val := by
+    calc
+      _ = u.val⁻¹*(t.val*u.val) := by group
+      _ = u.val⁻¹*(u.val*t.val) := by rw [hu.eq]
+      _ = _ := by group
   calc
     _ = g⁻¹*(u.val⁻¹*t.val*u.val)*g := by group
-    _ = _ := by
-      rw [← mul_assoc, mul_assoc u.val⁻¹,hu.eq,← mul_assoc u.val⁻¹,inv_mul_cancel,one_mul]
-      group
+    _ = _ := by rw [hUTC]
 
 private theorem abelianTorusOrbital4_frame_integral (H : Subgroup RealGL4) (t : H)
     (hComm : ∀ u v : H, u*v = v*u) (S : RealGL4) (b : Fin 3 → ℝ) (c : ℝ) (hc : c ≠ 0)
@@ -84,7 +86,8 @@ private theorem abelianTorusOrbital4_frame_integral (H : Subgroup RealGL4) (t : 
   exact Filter.Eventually.of_forall fun u => by
     let P := unitsOfMatrix4 (freeFrame4 u)
     change F (inverseCoset H (S*P⁻¹)) = f (P*C*P⁻¹)
-    rw [F,descend_inverseCoset]
+    dsimp only [F]
+    rw [descend_inverseCoset]
     congr 1
     calc
       _ = P*(S⁻¹*t.val*S)*P⁻¹ := by group
