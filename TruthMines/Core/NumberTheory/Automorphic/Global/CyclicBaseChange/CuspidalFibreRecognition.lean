@@ -45,7 +45,6 @@ private theorem exists_finset_of_cofinite {X : Type*} {P : X→Prop}
   by_contra hn
   exact hx ((eventually_cofinite.mp h).mem_toFinset.mpr hn)
 
-set_option diagnostics true in
 set_option maxHeartbeats 600000 in
 include μC in
 /-- Genuine cyclic base-change fibres: equality of the actual unramified
@@ -67,9 +66,12 @@ theorem cuspidalConstituents_exists_normKernel_twist
       IsAdelicSatakeParameter (E:=S₁) π₁ v (a v) ∧
       IsAdelicSatakeParameter (E:=S₂) π₂ v (b v) ∧
       ∀ w∈Artin.above e v,(a v).baseChange (inc e) w=(b v).baseChange (inc e) w := by
-    apply eventually_choose_pairs (a₀:=fallback) (b₀:=fallback)
+    refine eventually_choose_pairs (X:=FinPlace F) (A:=SatakeParameter (n+1))
+      (B:=SatakeParameter (n+1)) cofinite fallback fallback
+      (fun v a b => IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧
+        IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
+        ∀ w∈Artin.above e v,a.baseChange (inc e) w=b.baseChange (inc e) w) ?_
     exact hmatch
-  trace "cofinite parameter families"
   obtain ⟨a,b,hgood⟩ := hfamily
   have hpair : ∃ ω₁ ω₂ : Idele F→*Circle,∃ ξ : CFT.Hecke F,
       HasCentralAction (E:=S₁) π₁ (scalarAdelicGL (n+1)) ω₁ ∧
@@ -84,11 +86,8 @@ theorem cuspidalConstituents_exists_normKernel_twist
     · exact hS₁₀
     · exact hS₂₀
     · exact hgood
-  trace "central pair complete"
   obtain ⟨ω₁,ω₂,ξ,hω₁,hω₂,hξ⟩ := hpair
-  trace "central pair obtained"
   obtain ⟨E₀,hE₀⟩ := exists_finset_of_cofinite (hgood.and (eventually_unramified_degree_sum e))
-  trace "common finite good set"
   apply cuspidalConstituents_recognition_from_parameters (F:=F) (L:=L) (n:=n)
     (e:=e) (μC:=μC) (hμ:=hμ) (hS₁:=hS₁) (hS₂:=hS₂) (a:=a) (b:=b) (E₀:=E₀)
     (ω₁:=ω₁) (ω₂:=ω₂) (ξ:=ξ)
@@ -105,7 +104,6 @@ theorem cuspidalConstituents_exists_normKernel_twist
   · exact hω₁
   · exact hω₂
   · exact hξ
-  trace "pole argument complete"
 
 /-- Twisting by a genuine norm-kernel character does not change the
 cofinite base-change Satake data of an actual cuspidal representation. -/
