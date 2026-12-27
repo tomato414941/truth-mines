@@ -1,0 +1,162 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Results.BeyondEndoscopySymPower.MellinSplitKernel
+public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
+public import Mathlib.Analysis.Convex.Deriv
+public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
+
+/-! # Archimedean signs for the actual split Mellin kernels
+
+The pole-cleared completed zeta on the real line is the Mellin
+transform of the nonnegative theta kernel used in its native definition.
+Its real convexity, symmetry, and positive value at one suffice to
+control the second-order coefficient of the unit-split kernel.
+-/
+
+@[expose] public section
+set_option autoImplicit false
+
+namespace TruthMines.Results.BeyondEndoscopySymPower
+
+open Complex Filter MeasureTheory Set
+open scoped BigOperators Topology ComplexConjugate
+noncomputable section
+
+private abbrev xiPair := HurwitzZeta.hurwitzEvenFEPair (0 : UnitAddCircle)
+
+private theorem xiTheta_sub_pos {t : ℝ} (ht : 0 < t) :
+    0 < HurwitzZeta.evenKernel 0 t - 1 := by
+  have hs := HurwitzZeta.hasSum_int_evenKernel₀ (0 : ℝ) ht
+  have hp := hs.summable.tsum_pos (fun n => by split_ifs <;> positivity) (1 : ℤ)
+    (by simp; positivity)
+  rw [hs.tsum_eq] at hp
+  simpa using hp
+
+private theorem xiPair_f_top {t : ℝ} (ht : 1 < t) :
+    xiPair.f_modif t = ((HurwitzZeta.evenKernel 0 t - 1 : ℝ) : ℂ) := by
+  unfold WeakFEPair.f_modif
+  rw [Pi.add_apply, indicator_of_mem (mem_Ioi.mpr ht),
+    indicator_of_notMem (fun h : t ∈ Ioo (0 : ℝ) 1 => not_lt_of_ge ht.le h.2), add_zero]
+  simp [xiPair, HurwitzZeta.hurwitzEvenFEPair]
+
+private theorem xiPair_g_eq : xiPair.g_modif = xiPair.f_modif := by
+  funext t
+  simp [WeakFEPair.g_modif, WeakFEPair.f_modif, xiPair,
+    HurwitzZeta.hurwitzEvenFEPair, HurwitzZeta.evenKernel_eq_cosKernel_of_zero]
+
+private theorem xiPair_f_re_nonneg {t : ℝ} (ht : 0 < t) :
+    0 ≤ (xiPair.f_modif t).re := by
+  rcases lt_trichotomy t 1 with h | rfl | h
+  · have ht' : 0 < 1 / t := one_div_pos.mpr ht
+    have ht1 : 1 < 1 / t := by rw [lt_one_div one_pos ht]; simpa using h
+    have e := xiPair.hf_modif_FE (1 / t) ht'
+    rw [one_div_one_div, xiPair_g_eq, xiPair_f_top ht1] at e
+    rw [e]
+    simp [xiPair, HurwitzZeta.hurwitzEvenFEPair, Complex.mul_re, smul_eq_mul]
+    exact mul_nonneg (Real.rpow_nonneg ht'.le _) (xiTheta_sub_pos (by linarith : 0 < 1 / t)).le
+  · simp [WeakFEPair.f_modif]
+  · rw [xiPair_f_top h]
+    simpa using (xiTheta_sub_pos ht).le
+
+/-- The real value of the entire pole-cleared completed zeta. -/
+def realLambdaZero (s : ℝ) : ℝ := (completedRiemannZeta₀ (s : ℂ)).re
+
+private def lambdaWeight (s t : ℝ) : ℝ :=
+  t ^ (s / 2 - 1) * (xiPair.f_modif t).re
+
+private theorem lambda_mellin_convergent (s : ℝ) :
+    MellinConvergent xiPair.f_modif ((s : ℂ) / 2) :=
+  (xiPair.isStrongFEPair_toStrongFEPair.hasMellin ((s : ℂ) / 2)).1
+
+private theorem lambdaWeight_eq {t : ℝ} (ht : 0 < t) (s : ℝ) :
+    (((t : ℂ) ^ ((s : ℂ) / 2 - 1)) • xiPair.f_modif t).re = lambdaWeight s t := by
+  have hexp : (s : ℂ) / 2 - 1 = ((s / 2 - 1 : ℝ) : ℂ) := by push_cast; ring
+  rw [hexp, ← Complex.ofReal_cpow ht.le]
+  simp [lambdaWeight, smul_eq_mul, Complex.mul_re]
+
+private theorem lambdaWeight_integrable (s : ℝ) :
+    IntegrableOn (lambdaWeight s) (Ioi (0 : ℝ)) := by
+  have h := (lambda_mellin_convergent s).re
+  exact h.congr_fun (fun t ht => lambdaWeight_eq ht s) measurableSet_Ioi
+
+theorem realLambdaZero_integral (s : ℝ) :
+    realLambdaZero s = (1 / 2 : ℝ) * ∫ t in Ioi (0 : ℝ), lambdaWeight s t := by
+  unfold realLambdaZero completedRiemannZeta₀ HurwitzZeta.completedHurwitzZetaEven₀
+    WeakFEPair.Λ₀ mellin
+  change ((∫ t in Ioi (0 : ℝ), (t : ℂ) ^ ((s : ℂ) / 2 - 1) •
+      xiPair.f_modif t) / 2).re = _
+  rw [Complex.div_re]
+  norm_num [Complex.mul_re, Complex.mul_im]
+  rw [← integral_re (lambda_mellin_convergent s)]
+  congr 1
+  exact setIntegral_congr_fun measurableSet_Ioi (fun t ht => lambdaWeight_eq ht s)
+
+theorem realLambdaZero_convex : ConvexOn ℝ Set.univ realLambdaZero := by
+  refine ⟨convex_univ, ?_⟩
+  intro x _ y _ a b ha hb hab
+  simp only [smul_eq_mul, realLambdaZero_integral]
+  have hint : ∀ s : ℝ, Integrable (lambdaWeight s) (volume.restrict (Ioi (0 : ℝ))) :=
+    lambdaWeight_integrable
+  have hp : ∫ t in Ioi (0 : ℝ), lambdaWeight (a*x+b*y) t ≤
+      ∫ t in Ioi (0 : ℝ), a * lambdaWeight x t + b * lambdaWeight y t := by
+    apply integral_mono_ae (hint _) (((hint x).const_mul a).add ((hint y).const_mul b))
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    have hh := (Real.convexOn_rpow_left ht).2 (Set.mem_univ (x/2-1)) (Set.mem_univ (y/2-1)) ha hb hab
+    have hexp : (a*x+b*y)/2-1 = a*(x/2-1)+b*(y/2-1) := by nlinarith
+    change t ^ (a*(x/2-1)+b*(y/2-1)) ≤ a*t^(x/2-1)+b*t^(y/2-1) at hh
+    rw [lambdaWeight,hexp]
+    have hr := mul_le_mul_of_nonneg_right hh (xiPair_f_re_nonneg ht)
+    simpa only [lambdaWeight] using hr.trans_eq (by ring)
+  rw [integral_add ((hint x).const_mul a) ((hint y).const_mul b), integral_const_mul,
+    integral_const_mul] at hp
+  linarith
+
+theorem realLambdaZero_one_pos : 0 < realLambdaZero 1 := by
+  rw [realLambdaZero_integral]
+  apply mul_pos (by norm_num)
+  have hnn : 0 ≤ᵐ[volume.restrict (Ioi (0 : ℝ))] lambdaWeight 1 := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+    exact mul_nonneg (Real.rpow_nonneg ht.le _) (xiPair_f_re_nonneg ht)
+  rw [integral_pos_iff_support_of_nonneg_ae hnn (lambdaWeight_integrable 1)]
+  have hsub : Ioo (1 : ℝ) 2 ⊆ Function.support (lambdaWeight 1) := by
+    intro t ht
+    apply ne_of_gt
+    unfold lambdaWeight
+    rw [xiPair_f_top ht.1]
+    exact mul_pos (Real.rpow_pos_of_pos (by linarith) _) (by simpa using xiTheta_sub_pos (by linarith : 0 < t))
+  have hvol : 0 < (volume.restrict (Ioi (0 : ℝ))) (Ioo (1 : ℝ) 2) := by
+    rw [Measure.restrict_apply measurableSet_Ioo, inter_eq_left.mpr (fun t ht => by linarith [ht.1]), Real.volume_Ioo]
+    norm_num
+  exact hvol.trans_le (measure_mono hsub)
+
+theorem realLambdaZero_one_lt_two : realLambdaZero 1 < 2 := by
+  unfold realLambdaZero
+  rw [show ((1 : ℝ) : ℂ) = 1 by norm_num, completedRiemannZeta₀_one,
+    ← Complex.ofReal_mul (4 : ℝ) Real.pi, ← Complex.ofReal_log (by positivity : 0 ≤ 4 * Real.pi)]
+  simp only [Complex.add_re, Complex.ofReal_re, Complex.one_re, Complex.sub_re, Complex.div_re,
+    Complex.re_ofNat, Complex.im_ofNat, zero_mul, add_zero, zero_add]
+  have hγ := Real.eulerMascheroniConstant_lt_two_thirds
+  have hlog : 0 ≤ Real.log (4 * Real.pi) := Real.log_nonneg (by linarith [Real.two_le_pi])
+  linarith
+
+theorem realLambdaZero_hasDerivAt (s : ℝ) :
+    HasDerivAt realLambdaZero (deriv completedRiemannZeta₀ (s : ℂ)).re s := by
+  have h := (differentiable_completedZeta₀ (s : ℂ)).hasDerivAt
+  exact (Complex.reCLM.hasFDerivAt.comp_hasDerivAt s
+    (h.comp_ofReal)).hasDerivAt
+
+theorem realLambdaZero_deriv_one_nonneg :
+    0 ≤ (deriv completedRiemannZeta₀ 1).re := by
+  have h := realLambdaZero_convex.slope_le_of_hasDerivAt (Set.mem_univ (0 : ℝ))
+    (Set.mem_univ (1 : ℝ)) zero_lt_one (realLambdaZero_hasDerivAt 1)
+  have e : realLambdaZero 0 = realLambdaZero 1 := by
+    unfold realLambdaZero
+    simpa using congrArg Complex.re (completedRiemannZeta₀_one_sub (1 : ℂ))
+  simpa [slope_def_field,e] using h
+
+end
+
+end TruthMines.Results.BeyondEndoscopySymPower
