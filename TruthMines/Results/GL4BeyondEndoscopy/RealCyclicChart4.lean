@@ -248,7 +248,7 @@ theorem quarticMatrixChart_left_inv (x : M4) (hx : (chartFrame4 x).det ≠ 0) :
           ((chartFrame4 x)⁻¹ * chartFrame4 x) := by noncomm_ring
       _ = _ := by rw [h₁]; simp
   ext j i
-  fin_cases j <;> simp [quarticMatrixChartInv4, hp, hpost, chartCompanion4]
+  fin_cases j <;> simp [quarticMatrixChartInv4, hp, hpost, chartCompanion4, chartFrame4, Matrix.single]
 
 theorem quarticMatrixChart_det (x : M4) (hx : (chartFrame4 x).det ≠ 0) :
     (quarticMatrixChart4 x).det = -x 3 0 := by
@@ -305,8 +305,10 @@ theorem ae_krylovFrame4_det_ne_zero :
       (krylovFrame4 A).det := by
     have hB : B.map (MvPolynomial.eval (fun q => A (e.symm q).1 (e.symm q).2)) = A := by
       ext i j
-      simp [B]
-    rw [p, ← RingHom.map_det, krylovFrame4_map, hB]
+      change MvPolynomial.eval (fun q => A (e.symm q).1 (e.symm q).2) (MvPolynomial.X (e (i,j))) = A i j
+      simp
+    dsimp only [p]
+    rw [← RingHom.map_det, krylovFrame4_map, hB]
   have hp : p ≠ 0 := by
     intro h
     have hc := heval (companionMatrix4 (fun _ => 0))
@@ -329,8 +331,8 @@ theorem ae_krylovFrame4_det_ne_zero :
     simpa [ν, Ze] using
       TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.WeylIntegration.measure_zero_mvPolynomial_base
         (F := ℝ) (E := ℝ) volume (continuous_algebraMap ℝ ℝ) m p hp
-  let : IsAddHaarMeasure (μ₄.map Ec) := Ec.isAddHaarMeasure_map _
-  have hν : (μ₄.map Ec) ≪ ν := absolutelyContinuous_isAddHaarMeasure _ _
+  let : IsAddHaarMeasure ((μ₄).map Ec) := Ec.isAddHaarMeasure_map _
+  have hν : ((μ₄).map Ec) ≪ ν := absolutelyContinuous_isAddHaarMeasure _ _
   have hpre : μ₄ (Ec ⁻¹' Ze) = 0 := by
     rw [← Measure.map_apply Ec.continuous.measurable hMeas]
     exact hν hzero
@@ -356,7 +358,8 @@ private theorem rowMap4_det (P : M4) : (rowMap4 P).det = P.det ^ 3 := by
   let L : (Fin 4 → Fin 4 → ℝ) →ₗ[ℝ] (Fin 4 → Fin 4 → ℝ) :=
     LinearMap.pi fun j : Fin 4 => ((if j = 3 then LinearMap.id else Matrix.toLin' P).comp (LinearMap.proj j))
   change L.det = _
-  rw [L, LinearMap.det_pi, Fin.prod_univ_four]
+  dsimp only [L]
+  rw [LinearMap.det_pi, Fin.prod_univ_four]
   simp [LinearMap.det_toLin', pow_succ, mul_assoc]
 
 private theorem frameLinear4_rowMap4 (P x : M4) :
@@ -388,7 +391,7 @@ def triangularChartDiff4 (d : Fin 4 → ℝ) : M4 →ₗ[ℝ] M4 where
     simp only [map_add, Matrix.add_mul, Matrix.mul_add, Matrix.transpose_add, Matrix.transpose_sub]
     abel
   map_smul' a x := by
-    simp only [map_smul, Matrix.smul_mul, Matrix.mul_smul, ← smul_add, ← smul_sub, Matrix.transpose_smul]
+    simp only [map_smul, Matrix.smul_mul, Matrix.mul_smul, ← smul_add, ← smul_sub, Matrix.transpose_smul, RingHom.id_apply]
 
 private theorem triangularChartDiff4_first (d : Fin 4 → ℝ) (x : M4) (i : Fin 4) :
     triangularChartDiff4 d x 0 i = x 0 i := by
@@ -418,7 +421,7 @@ private theorem triangularChartDiff4_last (d : Fin 4 → ℝ) (x : M4) (i : Fin 
 
 private theorem stdBasis_repr4 (A : M4) (i j : Fin 4) :
     (Matrix.stdBasis ℝ (Fin 4) (Fin 4)).repr A (i,j) = A i j := by
-  simp [Matrix.stdBasis, Basis.map, Basis.repr_reindex_apply, Pi.basis_repr,
+  simp [Matrix.stdBasis, Basis.map, Pi.basis_repr,
     Pi.basisFun_repr]
 
 private theorem triangularChartDiff4_det (d : Fin 4 → ℝ) :
@@ -428,12 +431,14 @@ private theorem triangularChartDiff4_det (d : Fin 4 → ℝ) :
   let B := LinearMap.toMatrix b b (triangularChartDiff4 d)
   have hB (i j k l : Fin 4) : B (i,j) (k,l) =
       triangularChartDiff4 d (Matrix.single k l 1) i j := by
-    rw [B, LinearMap.toMatrix_apply, show b (k,l) = Matrix.single k l 1 from
+    dsimp only [B]
+    rw [LinearMap.toMatrix_apply, show b (k,l) = Matrix.single k l 1 from
       Matrix.stdBasis_eq_single ℝ k l]
     exact stdBasis_repr4 _ i j
   have hlow (i j k l : Fin 4) (hik : i < k) : B (i,j) (k,l) = 0 := by
     rw [hB]
-    fin_cases i <;> fin_cases k <;> norm_num at hik ⊢
+    fin_cases i <;> fin_cases k <;> try omega
+    all_goals simp only [id_eq]
     all_goals first
       | rw [triangularChartDiff4_first]; simp [Matrix.single]
       | rw [show (1 : Fin 4) = (Fin.castLE (by decide : 2 ≤ 4) (0 : Fin 2) + 1) by rfl,
@@ -442,7 +447,7 @@ private theorem triangularChartDiff4_det (d : Fin 4 → ℝ) :
           triangularChartDiff4_middle]; simp [Matrix.single, Matrix.mulVec, dotProduct]
   have hdiag (i j l : Fin 4) : B (i,j) (i,l) = if j = l then 1 else 0 := by
     rw [hB]
-    fin_cases i
+    fin_cases i <;> simp only [id_eq]
     · rw [triangularChartDiff4_first]; simp [Matrix.single, eq_comm]
     · rw [show (1 : Fin 4) = (Fin.castLE (by decide : 2 ≤ 4) (0 : Fin 2) + 1) by rfl,
           triangularChartDiff4_middle]; simp [Matrix.single, Matrix.mulVec, dotProduct, eq_comm]
@@ -458,7 +463,8 @@ private theorem triangularChartDiff4_det (d : Fin 4 → ℝ) :
       ext ⟨⟨i,j⟩,hi⟩ ⟨⟨i',j'⟩,hi'⟩
       have hh : i = i' := OrderDual.toDual.injective (hi.trans hi'.symm)
       subst i'
-      rw [Matrix.toSquareBlock_def, Matrix.submatrix_apply, hdiag, Matrix.one_apply]
+      change B (i,j) (i,j') = (1 : Matrix {x // grade x = k} {x // grade x = k} ℝ) ⟨(i,j),hi⟩ ⟨(i,j'),hi'⟩
+      rw [hdiag, Matrix.one_apply]
       congr 1
       exact propext (by
         constructor
@@ -499,7 +505,8 @@ private theorem det_matrixConjLinear4 (P : M4) (hP : P.det ≠ 0) :
     rw [Matrix.transpose_mul, Matrix.transpose_transpose, Matrix.transpose_transpose]
   rw [matrixConjLinear4, LinearMap.det_comp, h, LinearMap.det_conj,
     det_matrixMulRight4, det_matrixMulRight4, Matrix.det_transpose, Matrix.det_nonsing_inv]
-  exact inv_mul_cancel₀ (pow_ne_zero 4 hP)
+  rw [Ring.inverse_eq_inv]
+  simp [pow_ne_zero 4 hP]
 
 private theorem abs_det_transposeLinear4 :
     |(Matrix.transposeLinearEquiv (Fin 4) (Fin 4) ℝ ℝ).toLinearMap.det| = 1 := by
@@ -544,7 +551,8 @@ theorem quarticMatrixChart_hasFDerivAt4 (x : M4) (hx : (chartFrame4 x).det ≠ 0
   have hPP : P * P⁻¹ = 1 := Matrix.mul_nonsing_inv P (isUnit_iff_ne_zero.mpr hx)
   change HasFDerivAt (fun y => (chartFrame4 y * chartCompanion4 y) * (chartFrame4 y)⁻¹) _ x at H
   change HasFDerivAt (fun y => (chartFrame4 y * chartCompanion4 y) * (chartFrame4 y)⁻¹) _ x
-  convert H using 1
+  apply H.congr_fderiv
+  symm
   ext1 u
   change P * ((companionLinear4 (rowMap4 P⁻¹ u) +
       frameLinear4 (rowMap4 P⁻¹ u) * C -
@@ -568,7 +576,7 @@ theorem quarticMatrixChart_abs_det4 (x : M4) (hx : (chartFrame4 x).det ≠ 0) :
   rw [LinearMap.det_comp, LinearMap.det_comp, LinearMap.det_comp,
     det_matrixConjLinear4 _ hx, triangularChartDiff4_det, rowMap4_det,
     Matrix.det_nonsing_inv, Ring.inverse_eq_inv, abs_mul, abs_mul, abs_mul, abs_one, one_mul,
-    abs_det_transposeLinear4, one_mul, abs_pow, abs_inv]
+    abs_det_transposeLinear4, one_mul, abs_pow, abs_inv, one_mul]
 
 /-- Entrywise Lebesgue change of variables, prior to dividing out the
 centralizer. The same chart covers all three real signatures. -/
@@ -577,6 +585,7 @@ theorem quarticMatrixChart_integral4 (F : M4 → ℂ) :
       ∫ x in quarticMatrixChartDomain4,
         (|(chartFrame4 x).det|⁻¹ ^ 3 : ℝ) • F (quarticMatrixChart4 x) ∂μ₄ := by
   rw [← quarticMatrixChart_image]
+  let : BorelSpace M4 := inferInstanceAs (BorelSpace (Fin 4 → Fin 4 → ℝ))
   have h := integral_image_eq_integral_abs_det_fderiv_smul μ₄
     isOpen_quarticMatrixChartDomain4.measurableSet
     (fun x hx => (quarticMatrixChart_hasFDerivAt4 x hx.1).hasFDerivWithinAt)
@@ -584,6 +593,7 @@ theorem quarticMatrixChart_integral4 (F : M4 → ℂ) :
   refine h.trans ?_
   apply setIntegral_congr_fun isOpen_quarticMatrixChartDomain4.measurableSet
   intro x hx
+  change |(quarticMatrixChartDiff4 x).det| • F (quarticMatrixChart4 x) = _
   rw [quarticMatrixChart_abs_det4 x hx.1]
 
 end TruthMines.Results.GL4BeyondEndoscopy

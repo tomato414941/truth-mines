@@ -69,6 +69,7 @@ private theorem orientedLine4_mul (g h : Equiv.Perm (Fin 4)) (x : Fin 3 × Bool)
   rcases x with ⟨k,b⟩
   have hp := pairLine4_entry_mul g h k
   have hl := pairLine4_mul g h k
+  rw [hl] at hp
   rcases pairLine4_entry h k with hs | hs <;>
     rcases pairLine4_entry g (pairLine4 h k) with ht | ht <;>
     cases b <;> simp [orientedLine4, hl, hp, hs, ht]

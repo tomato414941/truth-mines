@@ -129,6 +129,7 @@ private lemma norm_dualArchLogIntegrand4_le (r₂ : ℕ) (hr₂ : r₂ ≤ 3)
 private lemma measurable_dualArchLogIntegrand4 (r₂ : ℕ) (hr₂ : r₂ ≤ 3)
     {σ : ℝ} (hσ : 0 < σ) (n : ℕ) (x : ℝ) :
     AEStronglyMeasurable (dualArchLogIntegrand4 r₂ σ n x) volume := by
+  change AEStronglyMeasurable (fun t => dualArchLogIntegrand4 r₂ σ n x t) volume
   simp_rw [dualArchLogIntegrand4_eq]
   have hc : Continuous (fun t : ℝ => (-verticalArg4 σ t) ^ n) := by
     unfold verticalArg4
@@ -259,10 +260,11 @@ theorem hasDerivAt_gaussianLogCutoff4 (x : ℝ) :
     linarith
   have hd : HasDerivAt (fun a : ℝ => ∫ w in Ioi a, f w) (-f (x / 2)) (x / 2) := by
     rw [ht]
-    simpa only [zero_sub] using
-      (hasDerivAt_const (x / 2) (∫ w in Ioi (0 : ℝ), f w)).sub
-        (intervalIntegral.integral_hasDerivAt_right (hf.intervalIntegrable (0 : ℝ) (x / 2))
-          hf.stronglyMeasurable.stronglyMeasurableAtFilter hf.continuousAt)
+    have hi : HasDerivAt (fun a : ℝ => ∫ w in (0 : ℝ)..a, f w)
+        (f (x / 2)) (x / 2) :=
+      intervalIntegral.integral_hasDerivAt_right (hf.intervalIntegrable 0 (x / 2))
+        hf.stronglyMeasurable.stronglyMeasurableAtFilter hf.continuousAt
+    exact hi.const_sub (∫ w in Ioi (0 : ℝ), f w)
   have hcomp := hd.comp x ((hasDerivAt_id' x).div_const 2)
   have hcomp' := hcomp.const_mul (Real.sqrt Real.pi)⁻¹
   convert hcomp' using 1

@@ -6,6 +6,7 @@ public import TruthMines.Core.NumberTheory.Arith.Thesis.CodifferentHaar
 public import TruthMines.Core.NumberTheory.Arith.Thesis.SelfDualCovolume
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Zeta.Trivial
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+public import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
 
 /-!
 # Exact idelic norm-shell volume
@@ -34,14 +35,14 @@ variable {K : Type*} [Field K] [NumberField K]
 local notation "μ" => Idele.classSlice K
 local notation "m" => Idele.moduleCharacter (K := K)
 
-private def normLog (t : Idele K) : ℝ := Real.log (m t)
+def normLog (t : Idele K) : ℝ := Real.log (m t)
 
 private lemma measurable_normLog : Measurable (normLog (K := K)) :=
   (Idele.continuous_moduleCharacter.log (fun t => (Idele.moduleCharacter_pos t).ne')).measurable
 
 /-- The exact mass of the closed norm shell of width one. -/
 theorem normShell_measure_from_logMap (C : ℝ≥0∞)
-    (hC : μ.map normLog = C • (volume : Measure ℝ)) :
+    (hC : (μ).map normLog = C • (volume : Measure ℝ)) :
     μ {t : Idele K | m t ∈ Icc (1 : ℝ) (Real.exp 1)} = C := by
   have hpre : normLog (K := K) ⁻¹' Icc (0 : ℝ) 1 =
       {t : Idele K | m t ∈ Icc (1 : ℝ) (Real.exp 1)} := by
@@ -89,7 +90,7 @@ private lemma tateTwist_real (f : Idele K → ℂ) (s : ℝ) :
 /-- The small-norm Mellin integral in the canonical class-slice
 measure, including its exact coefficient. -/
 private theorem smallNormPower_integral (C : ℝ≥0∞) (hCfin : C < ∞)
-    (hC : μ.map normLog = C • (volume : Measure ℝ))
+    (hC : (μ).map normLog = C • (volume : Measure ℝ))
     (a : ℝ) (ha : 0 < a) :
     Integrable ({t : Idele K | m t ≤ 1}.indicator (normPower a)) μ ∧
       (∫ t, {t : Idele K | m t ≤ 1}.indicator (normPower a) t ∂μ) =
@@ -97,9 +98,10 @@ private theorem smallNormPower_integral (C : ℝ≥0∞) (hCfin : C < ∞)
   let F : ℝ → ℂ := (Iic (0 : ℝ)).indicator
     (fun x => (Real.exp (a*x) : ℂ))
   have hFi : Integrable F (volume : Measure ℝ) := by
-    rw [F,integrable_indicator_iff measurableSet_Iic]
+    dsimp only [F]
+    rw [integrable_indicator_iff measurableSet_Iic]
     exact (integrableOn_exp_mul_Iic ha 0).ofReal
-  have hFm : Integrable F (μ.map normLog) := by
+  have hFm : Integrable F ((μ).map normLog) := by
     rw [hC]
     exact hFi.smul_measure hCfin.ne
   have hFcomp : F ∘ normLog =
@@ -109,16 +111,19 @@ private theorem smallNormPower_integral (C : ℝ≥0∞) (hCfin : C < ∞)
       change Real.log (m t) ≤ 0 ↔ _
       rw [Real.log_le_iff_le_exp (Idele.moduleCharacter_pos t),Real.exp_zero]
     by_cases h : m t ≤ 1
-    · rw [Function.comp_apply,F,indicator_of_mem (hlog.mpr h),
+    · dsimp only [Function.comp_apply,F]
+      rw [indicator_of_mem (hlog.mpr h),
         indicator_of_mem (show t ∈ {t : Idele K | m t ≤ 1} from h),normPower,normLog,
         mul_comm,← Real.rpow_def_of_pos (Idele.moduleCharacter_pos t)]
-    · rw [Function.comp_apply,F,indicator_of_notMem (mt hlog.mp h),
+    · dsimp only [Function.comp_apply,F]
+      rw [indicator_of_notMem (mt hlog.mp h),
         indicator_of_notMem h]
   refine ⟨hFcomp ▸ hFm.comp_measurable measurable_normLog,?_⟩
   rw [← hFcomp, ← integral_map measurable_normLog.aemeasurable hFm.aestronglyMeasurable,
     hC, integral_smul_measure]
   have hi : (∫ x : ℝ, F x) = ((a⁻¹ : ℝ) : ℂ) := by
-    rw [F, integral_indicator measurableSet_Iic, ← integral_ofReal, integral_exp_mul_Iic ha]
+    dsimp only [F]
+    rw [integral_indicator measurableSet_Iic, ← integral_ofReal, integral_exp_mul_Iic ha]
     simp
   rw [hi]
   simp [Complex.real_smul, div_eq_mul_inv]
@@ -166,13 +171,12 @@ private lemma largePower_integrable_bound (f : Idele K → ℂ) (hf : Thesis.Tat
 /-- The real approach to the residue of a Tate Mellin pair, with the
 same canonical norm-log Haar scalar as the shell. -/
 theorem tatePair_realResidue (C : ℝ≥0∞) (hCfin : C < ∞)
-    (hC : μ.map normLog = C • (volume : Measure ℝ))
+    (hC : (μ).map normLog = C • (volume : Measure ℝ))
     {f g : Idele K → ℂ} {u v : ℂ}
     (hf : Thesis.Tate.Regular f) (hg : Thesis.Tate.Regular g)
     (hp : Thesis.Tate.Pair f g u v) :
     Tendsto (fun s : ℝ => ((s-1 : ℝ) : ℂ) *
       Thesis.Tate.zeta f 1 (s : ℂ)) (𝓝[>] 1) (𝓝 ((C.toReal : ℂ)*v)) := by
-  let μ₀ := μ
   let A (s : ℝ) := {t : Idele K | 1 < m t}.indicator (fun t => f t * normPower s t)
   let B (s : ℝ) := {t : Idele K | 1 ≤ m t}.indicator (fun t => g t * normPower (1-s) t)
   let S : Set (Idele K) := {t | m t ≤ 1}
@@ -192,11 +196,17 @@ theorem tatePair_realResidue (C : ℝ≥0∞) (hCfin : C < ∞)
     by_cases ht : 1 < m t
     · have hS : t ∉ S := not_le.mpr ht
       have hB : ¬ 1 ≤ m t⁻¹ := by rw [map_inv]; exact not_le.mpr (inv_lt_one_of_one_lt₀ ht)
-      simp [A,B,ht,hB,hS]
+      dsimp only [A,B]
+      rw [indicator_of_mem (show t ∈ {t : Idele K | 1 < m t} from ht),
+        indicator_of_notMem (show t⁻¹ ∉ {t : Idele K | 1 ≤ m t} from hB),
+        indicator_of_notMem hS, indicator_of_notMem hS]
+      simp
     · have hS : t ∈ S := not_lt.mp ht
       have hB : 1 ≤ m t⁻¹ := by rw [map_inv]; exact (one_le_inv₀ htpos).mpr hS
-      simp only [A,B,ht,hB,hS,Set.indicator_of_mem,Set.indicator_of_notMem,
-        zero_add, normPower_inv, neg_sub]
+      dsimp only [A,B]
+      rw [indicator_of_notMem (show t ∉ {t : Idele K | 1 < m t} from ht),
+        indicator_of_mem (show t⁻¹ ∈ {t : Idele K | 1 ≤ m t} from hB),
+        indicator_of_mem hS, indicator_of_mem hS, zero_add, normPower_inv, neg_sub]
       have hfac : normPower (s-1) t * (m t : ℂ) = normPower s t := by
         rw [← normPower_one,normPower_mul,sub_add_cancel]
       have he := hp t
@@ -223,11 +233,15 @@ theorem tatePair_realResidue (C : ℝ≥0∞) (hCfin : C < ∞)
           v*((C.toReal : ℂ)/((s-1 : ℝ) : ℂ)) - u*((C.toReal : ℂ)/(s : ℂ)) := by
     obtain ⟨hA,_⟩ := largePower_integrable_bound f hf s hs' true
     obtain ⟨hB,_⟩ := largePower_integrable_bound g hg (1-s) (by linarith) false
+    change Integrable (A s) μ at hA
+    change Integrable (B s) μ at hB
     obtain ⟨hBI,hBval⟩ := (hBp s).invert
     obtain ⟨hS,hSval⟩ := smallNormPower_integral C hCfin hC (s-1) (by linarith)
     obtain ⟨hS',hS'val⟩ := smallNormPower_integral C hCfin hC s (by linarith)
-    rw [Thesis.Tate.zeta,tateTwist_real,hexp s,
-      integral_sub ((hA.add (hBI.mpr hB)).add (hS.const_mul v)) (hS'.const_mul u),
+    rw [Thesis.Tate.zeta,tateTwist_real,hexp s]
+    change ∫ t, (((A s + fun t => B s t⁻¹) + fun t => v * S.indicator (normPower (s-1)) t) -
+      fun t => u * S.indicator (normPower s) t) t ∂μ = _
+    rw [integral_sub ((hA.add (hBI.mpr hB)).add (hS.const_mul v)) (hS'.const_mul u),
       integral_add (hA.add (hBI.mpr hB)) (hS.const_mul v),integral_add hA (hBI.mpr hB),
       hBval,integral_const_mul,integral_const_mul,hSval,hS'val]
   let R (s : ℝ) := ((s-1 : ℝ) : ℂ)*Thesis.Tate.zeta f 1 (s : ℂ) - (C.toReal : ℂ)*v
@@ -239,7 +253,8 @@ theorem tatePair_realResidue (C : ℝ≥0∞) (hCfin : C < ∞)
     have hcs : (s : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (by linarith)
     have heq : R s = ((s-1 : ℝ) : ℂ)*
       ((∫ t, A s t ∂μ) + (∫ t, B s t ∂μ) - u*((C.toReal : ℂ)/(s : ℂ))) := by
-      rw [R,hformula s hs hs']
+      dsimp only [R]
+      rw [hformula s hs hs']
       field_simp [hc,hcs]
       ring
     rw [heq,norm_mul,Complex.norm_real,Real.norm_of_nonneg (by linarith)]
@@ -251,11 +266,13 @@ theorem tatePair_realResidue (C : ℝ≥0∞) (hCfin : C < ∞)
         (le_mul_of_one_le_right ENNReal.toReal_nonneg hs.le)) (norm_nonneg _)
     exact (add_le_add (norm_add_le _ _) le_rfl).trans (add_le_add (add_le_add hA hB) hU)
   have hnorm : Tendsto (fun s => ‖R s‖) (𝓝[>] (1:ℝ)) (𝓝 0) := by
-    apply squeeze_zero' (.of_forall fun _ => norm_nonneg _) ?_ (g := fun s : ℝ => (s-1)*M)
-    · filter_upwards [self_mem_nhdsWithin, eventually_nhdsWithin_of_eventually_nhds
-        (eventually_le_nhds (by norm_num : (1:ℝ)<2))] with s hs hs'
-      exact hR s hs hs'
-    · simpa using (((tendsto_id.sub_const (1:ℝ)).mul_const M).mono_left nhdsWithin_le_nhds)
+    have htop : Tendsto (fun s : ℝ => (s-1)*M) (𝓝[>] (1:ℝ)) (𝓝 0) := by
+      have hid : Tendsto (fun s : ℝ => s) (𝓝 (1:ℝ)) (𝓝 1) := tendsto_id
+      simpa using ((hid.sub_const (1:ℝ)).mul_const M).mono_left nhdsWithin_le_nhds
+    refine squeeze_zero' (.of_forall fun _ => norm_nonneg _) ?_ htop
+    filter_upwards [self_mem_nhdsWithin, eventually_nhdsWithin_of_eventually_nhds
+      (eventually_le_nhds (by norm_num : (1:ℝ)<2))] with s hs hs'
+    exact hR s hs hs'
   have hzero := tendsto_zero_iff_norm_tendsto_zero.mpr hnorm
   simpa [R] using hzero.add_const ((C.toReal : ℂ)*v)
 
@@ -283,7 +300,7 @@ private theorem standard_hat_infinite_zero (w : InfinitePlace K) :
       (p.moduleCharacter a)⁻¹ • (f a * ψ.localTwist p 1 a) = f a := by
     rw [Complex.real_smul,Complex.ofReal_inv, CFT.Hecke.localTwist_apply]
     have hne : (p.moduleCharacter a : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (hpos a).ne'
-    simp [ψ,CFT.Hecke.component,cpow_one]
+    simp [ψ,CFT.Hecke.component,Complex.cpow_one]
     field_simp
   rw [Thesis.hat,Place.fourier_apply_zero]
   have h := (Place.dmul_transfer p (by rfl : p.IsInf)
@@ -318,6 +335,9 @@ private theorem standard_hat_tensor_zero (K : Type*) [Field K] [NumberField K] :
     ((Place.eventually_iff_fin.mp (Place.eventually_dx_subring (K := K))).mono fun v hv => by
       change ((Place.fin v).dx (Place.fin v).subring).toReal = 1
       rw [hv,ENNReal.toReal_one])
+  unfold Thesis.tensor
+  have hz (p : Place K) : (0 : Adele K) p = 0 := rfl
+  simp_rw [hz]
   change (∏ᶠ p : Place K, F p) = ((∏ᶠ w, G w) : ℂ)
   rw [map_finprod Complex.ofRealHom hf]
   have hinj : Function.Injective (Place.fin : FinPlace K → Place K) :=
@@ -342,7 +362,7 @@ private theorem finiteSelfDualMassProduct_eq (K : Type*) [Field K] [NumberField 
   have hd : 0 < |(discr K : ℝ)| := abs_pos.mpr (Int.cast_ne_zero.mpr (discr_ne_zero K))
   have hq : 0 < Real.sqrt |(discr K : ℝ)| := Real.sqrt_pos.mpr hd
   have he : ((Real.sqrt |(discr K : ℝ)|)⁻¹)^2 = |(discr K : ℝ)|⁻¹ := by
-    rw [← inv_pow,Real.sq_sqrt hd.le]
+    rw [inv_pow,Real.sq_sqrt hd.le]
   change (finiteSelfDualMassProduct K)^2 = _ at hs
   have hh : finiteSelfDualMassProduct K ^ 2 =
       ((Real.sqrt |(discr K : ℝ)|)⁻¹)^2 := hs.trans he.symm
