@@ -112,12 +112,16 @@ theorem sum_cutLoss (F : LengthTheory R) (X : FiniteMod R) (i : ℤ) (D : CutSta
 
 theorem kernelLength_comp_iso {M N P : ModuleCat.{u} R} (f : M ⟶ N)
     (g : N ⟶ P) [IsIso g] : kernelLength (f≫g)=kernelLength f := by
+  have he : LinearMap.ker (f≫g).hom=LinearMap.ker f.hom := by
+    ext x
+    change g.hom (f.hom x)=0 ↔ f.hom x=0
+    constructor
+    · intro h
+      exact ((ModuleCat.mono_iff_injective g).mp inferInstance) (h.trans (map_zero g.hom).symm)
+    · intro h
+      rw [h,map_zero]
   unfold kernelLength
-  congr 2
-  ext x
-  change g.hom (f.hom x)=0 ↔ f.hom x=0
-  rw [← map_zero (f:=g.hom)]
-  exact ((ModuleCat.mono_iff_injective g).mp inferInstance).eq_iff
+  rw [he]
 
 theorem stateMap_kernel_bound (G : MaximalGenerators R) (X : FiniteMod R)
     (D : CutState R) (j : ℕ) (hj : j<D.2.length) (i : ℤ) :
