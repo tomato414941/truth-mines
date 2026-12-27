@@ -76,7 +76,7 @@ theorem realQuotientMeasureAbelian4_lintegral_frames
   have hf : Measurable f := (hF.comp (measurable_inverseCoset H)).indicator hD
   let f' : RealGL4 → ℝ≥0∞ := fun g => f (S*g⁻¹)
   have hfp : Measurable f' := hf.comp (realGLWeighted_inv_left4 S).measurable
-  obtain ⟨G,hG,hGeq⟩ := (realGL_chart 4).measurableEmbedding.exists_measurable_extend hfp 0
+  obtain ⟨G,hG,hGeq⟩ := (realGL_chart 4).measurableEmbedding.exists_measurable_extend hfp (fun _ => ⟨0⟩)
   have hGe (g : RealGL4) : G g.val = f' g := congrFun hGeq g
   let A := coefficientShellWeight4 H d S hmem B
   let U := freeFrameWeight4 H S F
@@ -127,7 +127,7 @@ theorem realQuotientMeasureAbelian4_lintegral_frames
     · rw [show f (S*g⁻¹) = F (inverseCoset H (S*g⁻¹)) from Set.indicator_of_mem (hB.mpr hb) _,
         h.2]
       dsimp only [J,A,U,coefficientShellWeight4,freeFrameWeight4]
-      rw [if_pos ⟨hx.2,hb⟩,if_pos hP,← frame_eq_freeFrame4,
+      rw [ite_eq_left ⟨hx.2,hb⟩,ite_eq_left hP,← frame_eq_freeFrame4,
         ENNReal.ofReal_mul (by positivity)]
       ac_rfl
     · rw [show f (S*g⁻¹) = 0 from Set.indicator_of_notMem (mt hB.mp hb) _,mul_zero]
@@ -140,8 +140,10 @@ theorem realQuotientMeasureAbelian4_lintegral_frames
     · rw [Set.indicator_of_notMem hx,hJ x hx]
   rw [Hind]
   let e := MeasurableEquiv.piFinSuccAbove (fun _ : Fin 4 => V4) (Fin.last 3)
-  have he : MeasurePreserving e (volume : Measure M4) (volume : Measure (V4 × U4)) :=
-    volume_preserving_piFinSuccAbove (fun _ : Fin 4 => V4) (Fin.last 3)
+  have he : MeasurePreserving e (realMatrixMeasure 4) (volume : Measure (V4 × U4)) := by
+    change MeasurePreserving (MeasurableEquiv.piFinSuccAbove (fun _ : Fin 4 => V4) (Fin.last 3))
+      (volume : Measure (Fin 4 → V4)) (volume : Measure (V4 × U4))
+    exact volume_preserving_piFinSuccAbove (fun _ : Fin 4 => V4) (Fin.last 3)
   have heu : (fun x : M4 => A (e x).1 * U (e x).2) = J := by
     funext x
     change A (x 3) * U (fun i : Fin 3 => x ((Fin.last 3).succAbove i)) = _
