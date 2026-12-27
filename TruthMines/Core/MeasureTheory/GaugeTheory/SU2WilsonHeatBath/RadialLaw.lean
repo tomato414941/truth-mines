@@ -183,4 +183,30 @@ theorem su2_vmf_axial_measure (K : ℝ) (V : SUN 2) :
     _ = _ := he
     _ = _ := by ring
 
+/-- Creutz's axial coordinate law on the actual Wilson single-link block
+measure. The scale and rotation are the canonical functions of the exterior. -/
+theorem su2_singleton_blockHeatBathMeasure_axial {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hge2 : ∀ μ, 2 ≤ L μ)
+    (β : ℝ) (e : Link4D L) (U : GaugeConfig 2 L) :
+    let K := β * su2StapleScale U e
+    Measure.map (fun X : GaugeConfig 2 L => halfTrace (X e * su2StapleDirection U e))
+      (blockHeatBathMeasure 2 β {e} U) =
+      (volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun u => ENNReal.ofReal
+        ((2 / Real.pi) * Real.sqrt (1 - u ^ 2) * Real.exp (K * u) /
+          stapleNormalizer K (1 : Matrix (Fin 2) (Fin 2) ℂ))) := by
+  intro K
+  have he : Measurable (fun X : GaugeConfig 2 L => X e) := measurable_pi_apply e
+  have hφ : Measurable (fun g : SUN 2 => halfTrace (g * su2StapleDirection U e)) :=
+    (continuous_halfTrace.comp (continuous_mul_const _)).measurable
+  calc
+    _ = Measure.map (fun g : SUN 2 => halfTrace (g * su2StapleDirection U e))
+        (Measure.map (fun X : GaugeConfig 2 L => X e)
+          (blockHeatBathMeasure 2 β {e} U)) := (Measure.map_map hφ he).symm
+    _ = _ := by
+      rw [su2_singleton_blockHeatBathMeasure_eq_vmf hge2]
+      have hZ := su2_vmf_normalizer K (su2StapleDirection U e)⁻¹
+      simp only [inv_inv] at hZ
+      rw [hZ]
+      simpa only [inv_inv] using su2_vmf_axial_measure K (su2StapleDirection U e)⁻¹
+
 end TruthMines.Core.MeasureTheory.GaugeTheory

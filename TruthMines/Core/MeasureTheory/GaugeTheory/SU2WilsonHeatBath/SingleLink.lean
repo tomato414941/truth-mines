@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonHeatBath.Staples
 public import Mathlib.MeasureTheory.Integral.RieszMarkovKakutani.Real
+public import Mathlib.Analysis.Matrix.MeasurableSpace
 
 /-!
 # The native Wilson single-link conditional measure and its Creutz polar form
@@ -59,6 +60,80 @@ theorem linkStapleMatrix_update_eq_self {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, N
     linkStapleMatrix (Function.update U e g) e = linkStapleMatrix U e := by
   unfold linkStapleMatrix
   exact Finset.sum_congr rfl fun p hp => by rw [stapleOfPlaquette_update_self hge2 U e g hp]
+
+private theorem continuous_eval_link {N : ℕ} {L : Fin 4 → ℕ} (e' : Link4D L) :
+    Continuous (fun U : GaugeConfig N L => U e') := by
+  change Continuous (fun U : Link4D L → SUN N => U e')
+  exact continuous_apply e'
+
+private theorem continuous_stapleOfPlaquette {N : ℕ} {L : Fin 4 → ℕ}
+    (e : Link4D L) (p : Plaquette4D L) :
+    Continuous (fun U : GaugeConfig N L => stapleOfPlaquette U e p) := by
+  let z := p.1.1
+  let α := p.1.2.1
+  let γ := p.1.2.2
+  by_cases h1 : e = (z, α)
+  · have heq : (fun U : GaugeConfig N L => stapleOfPlaquette U e p) =
+        fun U => U (shiftSite z α, γ) * (U (shiftSite z γ, α))⁻¹ * (U (z, γ))⁻¹ := by
+      funext U; unfold stapleOfPlaquette; dsimp only
+      rw [ite_eq_left_of_eq_true _ _ (eq_true h1)]
+    rw [heq]
+    exact (((continuous_eval_link (shiftSite z α, γ)).mul
+      (continuous_eval_link (shiftSite z γ, α)).inv).mul
+      (continuous_eval_link (z, γ)).inv)
+  · by_cases h2 : e = (shiftSite z α, γ)
+    · have heq : (fun U : GaugeConfig N L => stapleOfPlaquette U e p) =
+          fun U => (U (shiftSite z γ, α))⁻¹ * (U (z, γ))⁻¹ * U (z, α) := by
+        funext U; unfold stapleOfPlaquette; dsimp only
+        rw [ite_eq_right_of_eq_false _ _ (eq_false h1), ite_eq_left_of_eq_true _ _ (eq_true h2)]
+      rw [heq]
+      exact (((continuous_eval_link (shiftSite z γ, α)).inv.mul
+        (continuous_eval_link (z, γ)).inv).mul
+        (continuous_eval_link (z, α)))
+    · by_cases h3 : e = (shiftSite z γ, α)
+      · have heq : (fun U : GaugeConfig N L => stapleOfPlaquette U e p) =
+            fun U => (U (shiftSite z α, γ))⁻¹ * (U (z, α))⁻¹ * U (z, γ) := by
+          funext U; unfold stapleOfPlaquette; dsimp only
+          rw [ite_eq_right_of_eq_false _ _ (eq_false h1),
+            ite_eq_right_of_eq_false _ _ (eq_false h2),
+            ite_eq_left_of_eq_true _ _ (eq_true h3)]
+        rw [heq]
+        exact (((continuous_eval_link (shiftSite z α, γ)).inv.mul
+          (continuous_eval_link (z, α)).inv).mul
+          (continuous_eval_link (z, γ)))
+      · have heq : (fun U : GaugeConfig N L => stapleOfPlaquette U e p) =
+            fun U => U (shiftSite z γ, α) * (U (shiftSite z α, γ))⁻¹ * (U (z, α))⁻¹ := by
+          funext U; unfold stapleOfPlaquette; dsimp only
+          rw [ite_eq_right_of_eq_false _ _ (eq_false h1),
+            ite_eq_right_of_eq_false _ _ (eq_false h2),
+            ite_eq_right_of_eq_false _ _ (eq_false h3)]
+        rw [heq]
+        exact (((continuous_eval_link (shiftSite z γ, α)).mul
+          (continuous_eval_link (shiftSite z α, γ)).inv).mul
+          (continuous_eval_link (z, α)).inv)
+
+theorem continuous_linkStapleMatrix {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (e : Link4D L) : Continuous (fun U : GaugeConfig N L => linkStapleMatrix U e) :=
+  continuous_finsetSum _ fun p _ =>
+    continuous_subtype_val.comp (continuous_stapleOfPlaquette e p)
+
+theorem measurable_exterior_linkStapleMatrix {N : ℕ} {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hge2 : ∀ μ, 2 ≤ L μ) (e : Link4D L) :
+    Measurable[cylinderEvents (({e} : Finset (Link4D L)) : Set (Link4D L))ᶜ]
+      (fun U : GaugeConfig N L => linkStapleMatrix U e) := by
+  have hf : Measurable[cylinderEvents (({e} : Finset (Link4D L)) : Set (Link4D L))ᶜ]
+      (fun U : GaugeConfig N L => Function.update U e (1 : SUN N)) := by
+    rw [@measurable_pi_iff]
+    intro j
+    by_cases hj : j = e
+    · subst j
+      simp only [Function.update_self]
+      exact measurable_const
+    · have hj' : j ∈ ((({e} : Finset (Link4D L)) : Set (Link4D L))ᶜ) := by simpa using hj
+      simp only [Function.update_of_ne hj]
+      exact measurable_cylinderEvent_apply hj'
+  have hm := (continuous_linkStapleMatrix e).measurable.comp hf
+  simpa only [Function.comp_def, linkStapleMatrix_update_eq_self hge2] using hm
 
 /-- The unnormalized single-link Wilson density (any exterior staple matrix). -/
 noncomputable def stapleWeight {N : ℕ} (β : ℝ)
@@ -255,36 +330,94 @@ theorem stapleWeight_polar {A : Matrix (Fin 2) (Fin 2) ℂ} {κ : ℝ} {V : SUN 
   change β * (κ * ((g * V⁻¹).1.trace.re) / 2) = _
   ring
 
-/-- The explicit SU(2) conditional law for all couplings and continuous
-single-link test observables, with the actual polar staple decomposition. -/
-theorem su2_singleton_blockHeatBath_eq_vmf {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (hge2 : ∀ μ, 2 ≤ L μ) (e : Link4D L) (U : GaugeConfig 2 L) :
-    ∃ (κ : ℝ) (V : SUN 2), 0 ≤ κ ∧ κ ≤ 6 ∧ linkStapleMatrix U e = (κ : ℂ) • (V⁻¹).1 ∧
-      ∀ (β : ℝ) {φ : SUN 2 → ℝ}, Continuous φ →
-        blockHeatBath 2 β {e} (fun X => φ (X e)) U =
-          (∫ g : SUN 2, φ g * Real.exp ((β * κ) * halfTrace (g * V⁻¹)) ∂(sunHaar 2)) /
-            (∫ g : SUN 2, Real.exp ((β * κ) * halfTrace (g * V⁻¹)) ∂(sunHaar 2)) := by
-  obtain ⟨κ, V, hn, h6, hmat⟩ := su2_linkStapleMatrix_polar e U
-  refine ⟨κ, V, hn, h6, hmat, ?_⟩
-  intro β φ hφ
-  rw [singleton_blockHeatBath_eq_staple hge2 β e U hφ]
-  unfold stapleNormalizer
-  simp_rw [stapleWeight_polar hmat]
+/-- The canonical nonnegative Creutz staple scale. -/
+noncomputable def su2StapleScale {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (U : GaugeConfig 2 L) (e : Link4D L) : ℝ :=
+  Real.sqrt (linkStapleMatrix U e).det.re
 
-/-- The explicit Creutz measure law with the coupling-independent staple witnesses. -/
-theorem su2_singleton_blockHeatBathMeasure_eq_vmf {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (hge2 : ∀ μ, 2 ≤ L μ) (e : Link4D L) (U : GaugeConfig 2 L) :
-    ∃ (κ : ℝ) (V : SUN 2), 0 ≤ κ ∧ κ ≤ 6 ∧ linkStapleMatrix U e = (κ : ℂ) • (V⁻¹).1 ∧
-      ∀ β : ℝ, Measure.map (fun X : GaugeConfig 2 L => X e) (blockHeatBathMeasure 2 β {e} U) =
-        (sunHaar 2).withDensity (fun g => ENNReal.ofReal
-          (Real.exp ((β * κ) * halfTrace (g * V⁻¹)) /
-            ∫ h : SUN 2, Real.exp ((β * κ) * halfTrace (h * V⁻¹)) ∂(sunHaar 2))) := by
+/-- Canonical normalized staple, taking the identity at zero staple.
+The polar mode of the link law is its inverse. -/
+noncomputable def su2StapleDirection {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (U : GaugeConfig 2 L) (e : Link4D L) : SUN 2 :=
+  ⟨if su2StapleScale U e = 0 then 1
+    else ((su2StapleScale U e : ℂ)⁻¹) • linkStapleMatrix U e, by
+    split_ifs with h
+    · exact one_mem _
+    · obtain ⟨κ, V, hn, _, hmat⟩ := su2_linkStapleMatrix_polar e U
+      have hk : κ = su2StapleScale U e := su2_staple_polar_det hn hmat
+      rw [← hk, hmat, smul_smul, inv_mul_cancel₀, one_smul]
+      · exact (V⁻¹).2
+      · exact_mod_cast (hk ▸ h)⟩
+
+theorem su2StapleScale_nonneg {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (U : GaugeConfig 2 L) (e : Link4D L) : 0 ≤ su2StapleScale U e := Real.sqrt_nonneg _
+
+theorem su2StapleScale_le_six {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (U : GaugeConfig 2 L) (e : Link4D L) : su2StapleScale U e ≤ 6 := by
   obtain ⟨κ, V, hn, h6, hmat⟩ := su2_linkStapleMatrix_polar e U
-  refine ⟨κ, V, hn, h6, hmat, ?_⟩
-  intro β
+  simpa only [su2StapleScale, ← su2_staple_polar_det hn hmat] using h6
+
+theorem su2StapleDirection_spec {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (U : GaugeConfig 2 L) (e : Link4D L) :
+    linkStapleMatrix U e = (su2StapleScale U e : ℂ) • (su2StapleDirection U e).1 := by
+  change linkStapleMatrix U e =
+    (su2StapleScale U e : ℂ) • (if su2StapleScale U e = 0 then 1 else
+      ((su2StapleScale U e : ℂ)⁻¹) • linkStapleMatrix U e)
+  split_ifs with h
+  · obtain ⟨κ, V, hn, _, hmat⟩ := su2_linkStapleMatrix_polar e U
+    have hk : κ = su2StapleScale U e := su2_staple_polar_det hn hmat
+    rw [h, hmat, hk, h]
+    simp
+  · rw [smul_smul, mul_inv_cancel₀, one_smul]
+    exact_mod_cast h
+
+theorem measurable_exterior_su2StapleScale {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hge2 : ∀ μ, 2 ≤ L μ) (e : Link4D L) :
+    Measurable[cylinderEvents (({e} : Finset (Link4D L)) : Set (Link4D L))ᶜ]
+      (fun U : GaugeConfig 2 L => su2StapleScale U e) := by
+  have h := measurable_exterior_linkStapleMatrix (N := 2) hge2 e
+  exact Real.continuous_sqrt.measurable.comp (Complex.continuous_re.measurable.comp
+    (continuous_id.matrix_det.measurable.comp h))
+
+/-- The branch at zero staple and the nonzero normalized matrix are measurable
+in the true exterior sigma-algebra, not an arbitrary choice of polar witnesses. -/
+theorem measurable_exterior_su2StapleDirection {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hge2 : ∀ μ, 2 ≤ L μ) (e : Link4D L) :
+    Measurable[cylinderEvents (({e} : Finset (Link4D L)) : Set (Link4D L))ᶜ]
+      (fun U : GaugeConfig 2 L => su2StapleDirection U e) := by
+  let m : MeasurableSpace (GaugeConfig 2 L) := cylinderEvents (({e} : Finset (Link4D L)) : Set (Link4D L))ᶜ
+  have hκ : Measurable[m] (fun U : GaugeConfig 2 L => su2StapleScale U e) :=
+    measurable_exterior_su2StapleScale hge2 e
+  have hA : Measurable[m] (fun U : GaugeConfig 2 L => linkStapleMatrix U e) :=
+    measurable_exterior_linkStapleMatrix hge2 e
+  have hν : Measurable[m] (fun U : GaugeConfig 2 L =>
+      ((su2StapleScale U e : ℂ)⁻¹) • linkStapleMatrix U e) :=
+    (Complex.continuous_ofReal.measurable.comp hκ).inv.smul hA
+  have h0 : MeasurableSet[m] {U : GaugeConfig 2 L | su2StapleScale U e = 0} :=
+    hκ (measurableSet_singleton 0)
+  have hm : Measurable[m] (fun U : GaugeConfig 2 L => if su2StapleScale U e = 0 then
+      (1 : Matrix (Fin 2) (Fin 2) ℂ) else ((su2StapleScale U e : ℂ)⁻¹) • linkStapleMatrix U e) :=
+    Measurable.ite h0 measurable_const hν
+  have he : MeasurableEmbedding (Subtype.val : SUN 2 → Matrix (Fin 2) (Fin 2) ℂ) :=
+    Topology.IsEmbedding.subtypeVal.measurableEmbedding
+      (isCompact_range continuous_subtype_val).isClosed.measurableSet
+  exact he.measurable_comp_iff.mp hm
+
+/-- The explicit Creutz measure law with the canonical exterior scale and polar
+direction, for every real coupling and including zero staples. -/
+theorem su2_singleton_blockHeatBathMeasure_eq_vmf {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hge2 : ∀ μ, 2 ≤ L μ) (β : ℝ) (e : Link4D L) (U : GaugeConfig 2 L) :
+    Measure.map (fun X : GaugeConfig 2 L => X e) (blockHeatBathMeasure 2 β {e} U) =
+      (sunHaar 2).withDensity (fun g => ENNReal.ofReal
+        (Real.exp ((β * su2StapleScale U e) * halfTrace (g * su2StapleDirection U e)) /
+          ∫ h : SUN 2, Real.exp ((β * su2StapleScale U e) * halfTrace (h * su2StapleDirection U e))
+            ∂(sunHaar 2))) := by
   rw [singleton_blockHeatBathMeasure_eq_staple hge2]
   unfold stapleNormalizer
-  simp_rw [stapleWeight_polar hmat]
+  have hmat : linkStapleMatrix U e =
+      (su2StapleScale U e : ℂ) • (((su2StapleDirection U e)⁻¹)⁻¹).1 := by
+    simpa only [inv_inv] using su2StapleDirection_spec U e
+  simp_rw [stapleWeight_polar hmat, inv_inv]
 
 /-- The density is the conditional probability under the actual finite-volume
 Wilson law, given all exterior links, for every measurable single-link event. -/

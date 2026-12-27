@@ -6,7 +6,6 @@ public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.Topology.Algebra.Star.Unitary
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockHeatBath
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SU2WilsonBessel.Haar
-public import TruthMines.Core.LinearAlgebra.PauliOperators
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPolymer.SourceMeasure
 
 /-!
@@ -207,7 +206,7 @@ theorem shiftSite_ne_self_of_ge2 {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
   omega
 
 /-- Staple holonomy of an elementary plaquette `p` with respect to link `e`, oriented so that
-`Re Tr(plaquetteHolonomy (update U e g) p) = Re Tr(g * stapleOfPlaquette U e p)`. -/
+`Re Tr(plaquetteHolonomy (update U e g) p) = Re Tr(g * stapleOfPlaquette U e p)`. Its value is used only when the link belongs to the boundary. -/
 def stapleOfPlaquette {N : ℕ} {L : Fin 4 → ℕ}
     (U : GaugeConfig N L) (e : Link4D L) (p : Plaquette4D L) : SUN N :=
   let z := p.1.1; let α := p.1.2.1; let γ := p.1.2.2
@@ -291,77 +290,5 @@ theorem trace_re_plaquetteHolonomy_update {N : ℕ} {L : Fin 4 → ℕ} [∀ μ,
         (star (U (z, α)).1))).trace.re
     simp only [star_mul, star_star, Matrix.mul_assoc]
 
-/-- The three anti-Hermitian Pauli Lie directions in the canonical basis. -/
-noncomputable def su2Gen (a : Fin 3) : Matrix (Fin 2) (Fin 2) ℂ :=
-  (Complex.I / 2) • TruthMines.Core.pauliMatrix a.succ
-
-theorem su2Gen_zero : su2Gen 0 = !![0, Complex.I / 2; Complex.I / 2, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [su2Gen, TruthMines.Core.pauliMatrix, Matrix.smul_apply, smul_eq_mul]
-
-theorem su2Gen_one : su2Gen 1 = !![0, (1 : ℂ) / 2; -1 / 2, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [su2Gen, TruthMines.Core.pauliMatrix, Matrix.smul_apply, smul_eq_mul,
-      div_mul_eq_mul_div, Complex.I_mul_I]
-
-theorem su2Gen_two : su2Gen 2 = !![Complex.I / 2, 0; 0, -(Complex.I / 2)] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [su2Gen, TruthMines.Core.pauliMatrix, Matrix.smul_apply, smul_eq_mul]
-
-theorem su2Gen_sq (a : Fin 3) :
-    su2Gen a * su2Gen a = (-(1 / 4 : ℂ)) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
-  rw [su2Gen, Matrix.smul_mul, Matrix.mul_smul, smul_smul, TruthMines.Core.pauliMatrix_sq]
-  congr 1
-  ring_nf
-  norm_num [Complex.I_sq]
-
-/-- Explicit one-parameter `SU(2)` subgroups `R_a(t) = cos(t/2) I₂ + 2 sin(t/2) X_a ∈ SUN 2`. -/
-private noncomputable def su2RotAux (a : Fin 3) (t : ℝ) : SUN 2 :=
-  match a with
-  | 0 => quatToSUN2 (Real.cos (t / 2)) (Complex.I * Real.sin (t / 2)) (by
-      rw [Complex.norm_real, norm_mul, Complex.norm_I, one_mul, Complex.norm_real,
-        Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]
-      exact Real.cos_sq_add_sin_sq (t / 2))
-  | 1 => quatToSUN2 (Real.cos (t / 2)) (Real.sin (t / 2)) (by
-      rw [Complex.norm_real, Complex.norm_real, Real.norm_eq_abs, Real.norm_eq_abs,
-        sq_abs, sq_abs]
-      exact Real.cos_sq_add_sin_sq (t / 2))
-  | 2 => quatToSUN2 ((Real.cos (t / 2) : ℂ) + (Real.sin (t / 2) : ℂ) * Complex.I) 0 (by
-      rw [← Complex.normSq_eq_norm_sq, norm_zero]
-      simp only [Complex.normSq_apply, Complex.add_re, Complex.ofReal_re, Complex.mul_re,
-        Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, mul_one, sub_zero, add_zero,
-        Complex.add_im, Complex.mul_im, zero_add]
-      have hcs := Real.cos_sq_add_sin_sq (t / 2)
-      nlinarith)
-
-private theorem su2RotAux_val_eq (a : Fin 3) (t : ℝ) :
-    (su2RotAux a t).1 = (Real.cos (t / 2) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
-      (2 * Real.sin (t / 2) : ℂ) • su2Gen a := by
-  fin_cases a <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    simp [su2RotAux, su2Gen_zero, su2Gen_one, su2Gen_two, quatToSUN2, quatMatrix2, -Complex.ofReal_cos, -Complex.ofReal_sin] <;>
-    ring
-
-/-- The explicit rotation along the canonical anti-Hermitian Pauli direction. -/
-noncomputable def su2Rot (a : Fin 3) (t : ℝ) : SUN 2 :=
-  ⟨(Real.cos (t / 2) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
-      (2 * Real.sin (t / 2) : ℂ) • su2Gen a, by
-    rw [← su2RotAux_val_eq]
-    exact (su2RotAux a t).2⟩
-
-theorem su2Rot_val_eq (a : Fin 3) (t : ℝ) :
-    (su2Rot a t).1 = (Real.cos (t / 2) : ℂ) • (1 : Matrix (Fin 2) (Fin 2) ℂ) +
-      (2 * Real.sin (t / 2) : ℂ) • su2Gen a := rfl
-
-theorem abs_halfTrace_le_one (g : SUN 2) :
-    |halfTrace g| ≤ 1 := by
-  unfold halfTrace
-  rw [abs_div, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-  have h := abs_re_trace_le_dim_of_mem_unitaryGroup
-    ((Matrix.mem_specialUnitaryGroup_iff.mp g.2).1)
-  norm_num at h
-  linarith
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

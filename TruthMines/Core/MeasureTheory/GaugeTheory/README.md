@@ -1003,11 +1003,10 @@ complementary-cell translation, and finite character orthogonality. It
 includes the full scalar normalization and all positive periods, including
 period one. It is not a non-Abelian SU(2) duality or continuum mass-gap claim.
 
-## SU(2) single-link conditional heat bath and Schwinger–Dyson identities
+## Wilson single-link conditional heat bath
 
-[SU2WilsonHeatBath/](SU2WilsonHeatBath/README.md) formalizes the classical
-general-rank matrix-staple conditional probability, the explicit SU(2)
-Creutz polar and one-dimensional sampling law with Bessel normalization,
-and the exact Haar and finite-volume Wilson force, action-variance and
-coupling-derivative identities, using the existing Wilson and block heat-bath
-measures. These identities alone do not imply a mass gap.
+[SU2WilsonHeatBath/](SU2WilsonHeatBath/README.md) proves the genuine
+general-rank matrix-staple conditional probability, with the explicit
+measurable SU(2) Creutz polar decomposition, actual axial-coordinate
+measure and Bessel normalization. It uses the existing Wilson and block
+heat-bath probability measures.
