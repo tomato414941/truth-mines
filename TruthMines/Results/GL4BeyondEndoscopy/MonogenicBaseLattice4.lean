@@ -18,23 +18,25 @@ namespace TruthMines.Results.GL4BeyondEndoscopy
 
 section Base
 
-variable {R S : Type*} [CommRing R] [CommRing S] [Nontrivial R] [Nontrivial S]
+variable {R S : Type*} [CommRing R] [CommRing S] [Nontrivial S]
 variable (i : R →+* S) (P : R[X]) (hP : P.Monic)
 
 def monogenicMappedBasis4 :
     Basis (Fin P.natDegree) S (AdjoinRoot (P.map i)) :=
-  (AdjoinRoot.powerBasis' (hP.map i)).basis.reindex (finCongr (hP.natDegree_map i))
+  (AdjoinRoot.powerBasisAux' (hP.map i)).reindex (finCongr (hP.natDegree_map i))
 
 theorem monogenicMappedBasis4_apply (j : Fin P.natDegree) :
     monogenicMappedBasis4 i P hP j = AdjoinRoot.root (P.map i) ^ j.val := by
   unfold monogenicMappedBasis4
-  rw [Basis.reindex_apply,PowerBasis.basis_eq_pow]
-  rfl
+  rw [Basis.reindex_apply]
+  exact (AdjoinRoot.powerBasis' (hP.map i)).basis_eq_pow _
 
 theorem monogenicBaseMap4_basis (j : Fin P.natDegree) :
-    monogenicBaseMap4 i P ((AdjoinRoot.powerBasis' hP).basis j) =
+    monogenicBaseMap4 i P ((AdjoinRoot.powerBasisAux' hP) j) =
       monogenicMappedBasis4 i P hP j := by
-  rw [PowerBasis.basis_eq_pow,monogenicMappedBasis4_apply,map_pow]
+  have hb : AdjoinRoot.powerBasisAux' hP j = AdjoinRoot.root P ^ j.val :=
+    (AdjoinRoot.powerBasis' hP).basis_eq_pow j
+  rw [hb,monogenicMappedBasis4_apply,map_pow]
   change (monogenicBaseMap4 i P (AdjoinRoot.root P)) ^ j.val = _
   rw [monogenicBaseMap4,AdjoinRoot.map_root]
 
@@ -42,8 +44,8 @@ theorem monogenicBaseMap4_basis (j : Fin P.natDegree) :
 coefficients are mapped by the given ring homomorphism. -/
 theorem monogenicBaseMap4_repr (x : AdjoinRoot P) (j : Fin P.natDegree) :
     (monogenicMappedBasis4 i P hP).repr (monogenicBaseMap4 i P x) j =
-      i ((AdjoinRoot.powerBasis' hP).basis.repr x j) := by
-  let b := (AdjoinRoot.powerBasis' hP).basis
+      i ((AdjoinRoot.powerBasisAux' hP).repr x j) := by
+  let b := (AdjoinRoot.powerBasisAux' hP)
   let b' := monogenicMappedBasis4 i P hP
   let φ := monogenicBaseMap4 i P
   have hsum : φ x = ∑ j, i (b.repr x j) • b' j := by
@@ -75,10 +77,10 @@ theorem monogenicBaseMap4_mem_range_iff (x : AdjoinRoot (P.map i)) :
       ∀ j : Fin P.natDegree, (monogenicMappedBasis4 i P hP).repr x j ∈ Set.range i := by
   constructor
   · rintro ⟨u,rfl⟩ j
-    exact ⟨(AdjoinRoot.powerBasis' hP).basis.repr u j,(monogenicBaseMap4_repr i P hP u j).symm⟩
+    exact ⟨(AdjoinRoot.powerBasisAux' hP).repr u j,(monogenicBaseMap4_repr i P hP u j).symm⟩
   · intro hx
     choose a ha using hx
-    let b := (AdjoinRoot.powerBasis' hP).basis
+    let b := (AdjoinRoot.powerBasisAux' hP)
     let b' := monogenicMappedBasis4 i P hP
     let u := b.equivFun.symm a
     refine ⟨u,b'.repr.injective ?_⟩
