@@ -30,7 +30,7 @@ private theorem diagonal_conj_of_roots4 {F : Type*} [Field F]
   let T : Module.End F (Fin 4 → F) := A.toLin'
   have hval (i : Fin 4) : Module.End.HasEigenvalue T (r i) := by
     apply (Module.End.hasEigenvalue_iff_isRoot_charpoly T _).mpr
-    rwa [show T.charpoly = A.charpoly from LinearMap.charpoly_toLin' A]
+    rwa [show T.charpoly = A.charpoly from Matrix.charpoly_toLin' A]
   choose v hv using fun i => (hval i).exists_hasEigenvector
   have hli := T.eigenvectors_linearIndependent' r hr v hv
   let P : Matrix (Fin 4) (Fin 4) F := fun i j => v j i
@@ -123,5 +123,30 @@ theorem exists_vectorKrylovFrame4_det_ne_zero {F : Type*} [Field F]
     rw [Matrix.mulVec_mulVec,hpow,← Matrix.mulVec_mulVec]
   rw [hV,vectorKrylovFrame4_single_zero,krylovFrame4_companion,Matrix.mul_one]
   exact ((Matrix.isUnit_iff_isUnit_det _).mp g.isUnit).ne_zero
+
+/-- The actual Cayley--Hamilton recurrence on the arbitrary cyclic frame. -/
+theorem mul_vectorKrylovFrame4_companion {F : Type*} [Field F]
+    (A : Matrix (Fin 4) (Fin 4) F) (v : Fin 4 → F) :
+    A * vectorKrylovFrame4 A v = vectorKrylovFrame4 A v *
+      companionMatrix4 (quarticCompanionCoeff4 (matrixQuarticCoeff4 A) A.det) := by
+  let b := matrixQuarticCoeff4 A
+  let c := A.det
+  have hCH := Matrix.aeval_self_charpoly A
+  rw [matrix_charpoly_eq_steinberg4,steinbergCharPoly4_eq] at hCH
+  simp only [map_add,map_sub,map_mul,map_pow,aeval_X,aeval_C,Algebra.algebraMap_eq_smul_one,
+    Matrix.smul_mul,Matrix.one_mul] at hCH
+  have hleft (i j : Fin 4) : (A * vectorKrylovFrame4 A v) i j =
+      ((A^(j.val+1))*ᵥ v) i := by
+    rw [pow_succ',← Matrix.mulVec_mulVec]
+    rfl
+  ext i j
+  rw [hleft]
+  fin_cases j <;> simp [Matrix.mul_apply,Fin.sum_univ_four,vectorKrylovFrame4,
+    companionMatrix4,quarticCompanionCoeff4]
+  have hh := congrArg (fun M : Matrix (Fin 4) (Fin 4) F => (M *ᵥ v) i) hCH
+  simp only [Matrix.add_mulVec,Matrix.sub_mulVec,Matrix.smul_mulVec,Pi.add_apply,Pi.sub_apply,
+    Pi.smul_apply,smul_eq_mul,Matrix.one_mulVec,Matrix.zero_mulVec,Pi.zero_apply] at hh
+  dsimp only [b,c]
+  linear_combination hh
 
 end TruthMines.Results.GL4BeyondEndoscopy
