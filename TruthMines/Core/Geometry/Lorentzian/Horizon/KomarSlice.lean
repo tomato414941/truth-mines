@@ -5,6 +5,7 @@ public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.ConstraintTrace
 public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.ConnectionSplit
 public import TruthMines.Core.Geometry.Lorentzian.Hypersurface.MeanCurvature
 import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Geometry.Manifold.VectorBundle.Hom
 import Mathlib.Tactic.Abel
 
 /-! # Native Komar flux on a spacelike hypersurface
@@ -33,20 +34,19 @@ local notation "Fld" => PseudoRiemannianMetric.TangentField Iₘ M
 local notation "Conn" => CovariantDerivative Iₘ E (TangentSpace Iₘ : M → Type _)
 local notation "ConnS" => CovariantDerivative Iₛ X (TangentSpace Iₛ : S → Type _)
 variable (m : SpacelikeMarking G X S) (D : Conn)
-local notation "g" => G.toPseudoRiemannianMetric
 
 /-- The actual flux covector `v ↦ F(di(v),n)` on the genuine marked slice. -/
-def komarFluxCovector (K : Fld) (s : S) : TangentSpace Iₛ s →L[ℝ] ℝ :=
-  ((komarBilin g D K (m.map s)).flip (m.normal s)).comp (mfderiv Iₛ Iₘ m.map s)
+def komarFluxCovector (m : SpacelikeMarking G X S) (D : Conn) (K : Fld) (s : S) : TangentSpace Iₛ s →L[ℝ] ℝ :=
+  ((komarBilin G.toPseudoRiemannianMetric D K (m.map s)).flip (m.normal s)).comp (mfderiv Iₛ Iₘ m.map s)
 
 /-- The actual vector field obtained by raising the flux with the induced
 positive metric, rather than choosing a coordinate representative. -/
-def komarFluxVector (K : Fld) (s : S) : TangentSpace Iₛ s :=
+def komarFluxVector (m : SpacelikeMarking G X S) (D : Conn) (K : Fld) (s : S) : TangentSpace Iₛ s :=
   (m.inducedMetric.form s).inverse (m.komarFluxCovector D K s)
 
-theorem komarFluxVector_pair (K : Fld) (s : S) (v : TangentSpace Iₛ s) :
+theorem komarFluxVector_pair (m : SpacelikeMarking G X S) (D : Conn) (K : Fld) (s : S) (v : TangentSpace Iₛ s) :
     m.inducedMetric.form s (m.komarFluxVector D K s) v =
-      komarBilin g D K (m.map s) (mfderiv Iₛ Iₘ m.map s v) (m.normal s) := by
+      komarBilin G.toPseudoRiemannianMetric D K (m.map s) (mfderiv Iₛ Iₘ m.map s v) (m.normal s) := by
   exact congrArg (fun L : TangentSpace Iₛ s →L[ℝ] ℝ => L v)
     ((m.inducedMetric.form_isInvertible s).self_apply_inverse (m.komarFluxCovector D K s))
 
@@ -56,7 +56,9 @@ variable (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := 
 /-- The coordinate covector of the genuine flux is smooth. This is proved
 from the true tangent map of the embedding and the smooth ambient normal
 and Killing derivative, using arbitrary genuine chart directions. -/
-private theorem komarFluxCovector_smooth_coords (K : Fld)
+private theorem komarFluxCovector_smooth_coords (m : SpacelikeMarking G X S) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+      (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U) (K : Fld)
     (hK : ContMDiff Iₘ (Iₘ).tangent ∞ (T% K)) (s : S) :
     ContMDiffAt Iₛ 𝓘(ℝ,X →L[ℝ] ℝ) ∞
       (fun q => ContinuousLinearMap.inCoordinates X (TangentSpace Iₛ) ℝ (fun _ : S => ℝ)
@@ -86,7 +88,7 @@ private theorem komarFluxCovector_smooth_coords (K : Fld)
     have hd := (hs Set.univ isOpen_univ).contMDiff (σ := K) hK.contMDiffOn
     have hd' := ((hd (m.map q) trivial).contMDiffAt Filter.univ_mem).comp q m.embedded.contMDiff.contMDiffAt
     have hDK := hd'.clm_bundle_apply hpush
-    have hg := (g.smooth_form (m.map q)).comp q m.embedded.contMDiff.contMDiffAt
+    have hg := (G.toPseudoRiemannianMetric.smooth_form (m.map q)).comp q m.embedded.contMDiff.contMDiffAt
     have hv := hg.clm_bundle_apply₂ (F₃ := ℝ) (E₃ := fun _ : M => ℝ) hDK (m.smoothNormal q)
     exact (contMDiffAt_totalSpace.mp hv).2
   have hCD : ContDiffOn ℝ ∞ (fun y => C (c.symm y)) c.target := by
@@ -104,7 +106,9 @@ private theorem komarFluxCovector_smooth_coords (K : Fld)
     exact congrArg C (c.left_inv hq).symm)
 
 /-- Raising the smooth flux gives a genuine smooth tangent vector field. -/
-theorem komarFluxVector_smooth (K : Fld) (hK : ContMDiff Iₘ (Iₘ).tangent ∞ (T% K)) :
+theorem komarFluxVector_smooth (m : SpacelikeMarking G X S) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+      (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U) (K : Fld) (hK : ContMDiff Iₘ (Iₘ).tangent ∞ (T% K)) :
     ContMDiff Iₛ (Iₛ).tangent ∞ (T% (m.komarFluxVector D K)) := by
   intro s
   rw [Bundle.contMDiffAt_section]
@@ -115,7 +119,7 @@ theorem komarFluxVector_smooth (K : Fld) (hK : ContMDiff Iₘ (Iₘ).tangent ∞
   let C := fun q => ContinuousLinearMap.inCoordinates X (TangentSpace Iₛ) ℝ (fun _ : S => ℝ)
     s q s q (m.komarFluxCovector D K q)
   have hB : ContMDiffAt Iₛ 𝓘(ℝ,X →L[ℝ] X →L[ℝ] ℝ) ∞ B s :=
-    (contMDiffAt_hom_bundle.mp (h.smooth_form s)).2
+    ((contMDiffAt_hom_bundle _).mp (h.smooth_form s)).2
   have hC := m.komarFluxCovector_smooth_coords D hs K hK s
   have base := mem_baseSet_trivializationAt X (TangentSpace Iₛ) s
   have invertible (q : S) (hq : q ∈ t.baseSet) : (B q).IsInvertible := by
@@ -146,7 +150,7 @@ theorem komarFluxVector_smooth (K : Fld) (hK : ContMDiff Iₘ (Iₘ).tangent ∞
 
 /-- A useful decomposition of an actual adapted tangent frame vector,
 into the actual unit normal and a pushed-forward slice direction. -/
-private theorem GaussianPatch.adaptedField_decomp {D : Conn} (A : GaussianPatch m D)
+private theorem GaussianPatch.adaptedField_decomp {m : SpacelikeMarking G X S} {D : Conn} (A : GaussianPatch m D)
     (L : (ℝ × X) ≃L[ℝ] E) (s : S) (hA : s ∈ A.domain) (v : ℝ × X) :
     A.adaptedField L v (m.map s) = v.1 • m.normal s +
       mfderiv Iₛ Iₘ m.map s (AtlasChart.field A.u v.2 s) := by
@@ -167,17 +171,19 @@ private theorem GaussianPatch.adaptedField_decomp {D : Conn} (A : GaussianPatch 
 connections used are genuine metric-compatible torsion-free connections
 of the ambient metric and its true positive induced metric. This theorem
 retains the Ricci source, even in non-Ricci-flat spacetimes. -/
-theorem komarFlux_divergence (L : (ℝ × X) ≃L[ℝ] E) (C : ConnS)
-    (hc : g.Compatible D) (ht : D.torsion = 0)
+theorem komarFlux_divergence (m : SpacelikeMarking G X S) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
+      (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U) (L : (ℝ × X) ≃L[ℝ] E) (C : ConnS)
+    (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
     (sc : m.inducedMetric.Compatible C) (st : C.torsion = 0)
-    (K : Fld) (hK : ContMDiff Iₘ (Iₘ).tangent ∞ (T% K)) (hk : g.IsIntrinsicKillingOn K Set.univ)
+    (K : Fld) (hK : ContMDiff Iₘ (Iₘ).tangent ∞ (T% K)) (hk : G.toPseudoRiemannianMetric.IsIntrinsicKillingOn K Set.univ)
     (s : S) : NullOptics.expansion C (m.komarFluxVector D K) s =
       -ricciTensor D hs ht (m.map s) (m.normal s) (K (m.map s)) := by
   classical
   let h := m.inducedMetric
   let p := m.map s
   let n := m.normal s
-  let F := komarBilin g D K
+  let F := komarBilin G.toPseudoRiemannianMetric D K
   let Z := m.komarFluxVector D K
   let R := curvatureTensor D hs ht p
   obtain ⟨B,hB,hSym,h2,eqB⟩ := m.exists_nativeSecondForm L D hc ht
@@ -202,7 +208,7 @@ theorem komarFlux_divergence (L : (ℝ × X) ≃L[ℝ] E) (C : ConnS)
   have nSmooth : MDiffAt (T% N) p :=
     (A.adapted_smooth L _ hp _).mdifferentiableAt (by simp)
   have fsk (u v : TangentSpace Iₘ p) : F p u v = -F p v u :=
-    komarBilin_skew g D hc ht K hK hk p u v
+    komarBilin_skew G.toPseudoRiemannianMetric D hc ht K hK hk p u v
   have fnn : F p n n = 0 := by linarith only [fsk n n]
   have gauss (i j : _) : D (T j) p (e i) =
       (-B s (b i) (b j)) • n + mfderiv Iₛ Iₘ m.map s (C (U j) s (b i)) := by
@@ -225,7 +231,7 @@ theorem komarFlux_divergence (L : (ℝ × X) ≃L[ℝ] E) (C : ConnS)
       rw [AtlasChart.push_field A.u A.u_atlas _ hA.1,map_neg]
     rw [hfield,map_neg]
   have rate (i : _) : h.form s (C Z s (b i)) (b i) =
-      g.form p (R (e i) (K p) (e i)) n -
+      G.toPseudoRiemannianMetric.form p (R (e i) (K p) (e i)) n -
         F p (e i) (mfderiv Iₛ Iₘ m.map s (m.shape B s (b i))) := by
     have ev : h.pairField Z (U i) =ᶠ[𝓝 s]
         (fun q => F q (T i q) (N q)) ∘ m.map := by
@@ -233,7 +239,7 @@ theorem komarFlux_divergence (L : (ℝ × X) ≃L[ℝ] E) (C : ConnS)
       change h.form r (Z r) (U i r) = F (m.map r) (T i (m.map r)) (N (m.map r))
       rw [ht',hn']
       exact m.komarFluxVector_pair D K r (U i r)
-    have hF := komarBilin_differentiable g D hs K hK p
+    have hF := komarBilin_differentiable G.toPseudoRiemannianMetric D hs K hK p
     have ch := mvfderiv_comp_apply s (hF (T i) N (tSmooth i) nSmooth)
       (m.embedded.contMDiff.contMDiffAt.mdifferentiableAt (by simp)) (b i)
     rw [← ev.mfderiv_eq] at ch
@@ -241,7 +247,7 @@ theorem komarFlux_divergence (L : (ℝ × X) ≃L[ℝ] E) (C : ConnS)
     change mvfderiv Iₛ (h.pairField Z (U i)) s (b i) =
       h.form s (C Z s (b i)) (U i s) + h.form s (C (U i) s (b i)) (Z s) at hp1
     rw [uval i,h.symmetric s (C (U i) s (b i)) (Z s),m.komarFluxVector_pair D K] at hp1
-    have hcov := komarBilin_covariant g D hs hc ht K hK hk p (e i) (e i) n
+    have hcov := komarBilin_covariant G.toPseudoRiemannianMetric D hs hc ht K hK hk p (e i) (e i) n
     rw [← tval i,← nval,bilinearCovariantDerivative_apply D F p hF (T i) N (tSmooth i) nSmooth,
       tval i,nval,gauss i i,wein i] at hcov
     simp only [map_add,map_smul,add_apply,smul_apply,smul_eq_mul,fnn,mul_zero,zero_add,map_neg] at hcov
@@ -284,13 +290,13 @@ theorem komarFlux_divergence (L : (ℝ × X) ≃L[ℝ] E) (C : ConnS)
       ring
     linarith only [eS]
   have ric := A.ambientRicci_trace L hs ht s hA b hb n (K p)
-  have hnn := curvatureTensor_metric_skew g D hc hs ht p n (K p) n n
-  have hnzero : g.form p (R n (K p) n) n = 0 := by linarith only [hnn]
+  have hnn := curvatureTensor_metric_skew G.toPseudoRiemannianMetric D hc hs ht p n (K p) n n
+  have hnzero : G.toPseudoRiemannianMetric.form p (R n (K p) n) n = 0 := by linarith only [hnn]
   rw [hnzero,neg_zero,zero_add] at ric
-  have hsum : ∑ i, g.form p (R (e i) (K p) (e i)) n =
-      - ∑ i, g.form p (R (e i) (K p) n) (e i) := by
+  have hsum : ∑ i, G.toPseudoRiemannianMetric.form p (R (e i) (K p) (e i)) n =
+      - ∑ i, G.toPseudoRiemannianMetric.form p (R (e i) (K p) n) (e i) := by
     rw [← Finset.sum_neg_distrib]
-    exact Finset.sum_congr rfl fun i _ => curvatureTensor_metric_skew g D hc hs ht p (e i) (K p) (e i) n
+    exact Finset.sum_congr rfl fun i _ => curvatureTensor_metric_skew G.toPseudoRiemannianMetric D hc hs ht p (e i) (K p) (e i) n
   rw [htr]
   simp_rw [rate]
   rw [Finset.sum_sub_distrib,vanish,sub_zero,hsum,ric]
