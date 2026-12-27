@@ -5,8 +5,9 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockHeatBath
 /-!
 # Non-vacuous covering time-slab sweeps
 
-For every even temporal period at least six, with arbitrary positive
-spatial periods, the checkerboard of whole time slabs covers the torus.
+For every even temporal period satisfying the stated separation and margin
+inequalities, the checkerboard of whole time slabs covers the torus. In
+particular L(0) ≥ 8*n+4 permits n separated sweeps.
 Two spatial plaquette supports admit a number of separated sweeps
 proportional to their separation, with appropriate margins. The inactive
 components make the covering-sweep covariance estimate non-vacuous.
@@ -41,11 +42,6 @@ private theorem timeSlabLinks_disjoint {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ
     Disjoint (timeSlabLinks (L := L) A) (timeSlabLinks B) :=
   Finset.disjoint_left.mpr fun _ ha hb =>
     Finset.disjoint_left.mp h (mem_timeSlabLinks.mp ha) (mem_timeSlabLinks.mp hb)
-
-private theorem timeSlabLinks_empty {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] :
-    timeSlabLinks (L := L) ∅ = ∅ := by
-  ext e
-  simp [timeSlabLinks]
 
 private theorem edgeTime {L : Fin 4 → ℕ} (p : Plaquette4D L) (i : Fin 4) :
     (WilsonGradient.plaquetteEdge p i).1 0 = p.1.1 0 ∨

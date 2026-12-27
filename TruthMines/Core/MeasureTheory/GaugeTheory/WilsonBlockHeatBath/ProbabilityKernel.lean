@@ -153,39 +153,6 @@ theorem map_blockHeatBathKernel_exterior (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, 
     rwa [blockHeatBathMeasure, Measure.map_apply hsplice MeasurableSet.univ, Set.preimage_univ] at h
   rw [ht, one_smul]
 
-/-- The Wilson law is invariant as a measure, not just against continuous tests,
-under the native block update kernel. -/
-theorem blockHeatBathKernel_stationary (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (β : ℝ) (B : Finset (Link4D L)) :
-    blockHeatBathKernel N β B ∘ₘ wilsonMeasure N L β = wilsonMeasure N L β := by
-  apply MeasureTheory.ext_of_forall_integral_eq_of_IsFiniteMeasure
-  intro F
-  let μ := wilsonMeasure N L β
-  let κ := blockHeatBathKernel N β B
-  have hf : Integrable (fun p : GaugeConfig N L × GaugeConfig N L => F p.2) (μ ⊗ₘ κ) :=
-    (F.continuous.comp continuous_snd).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  change (∫ X, F X ∂(κ ∘ₘ μ)) = ∫ X, F X ∂μ
-  rw [← Measure.snd_compProd, Measure.snd,
-    integral_map measurable_snd.aemeasurable F.continuous.aestronglyMeasurable,
-    Measure.integral_compProd hf]
-  change (∫ a, ∫ b, F b ∂(blockHeatBathKernel N β B a) ∂μ) = ∫ X, F X ∂μ
-  simp_rw [integral_blockHeatBathKernel N β B _ F.continuous]
-  exact integral_wilsonMeasure_blockHeatBath N β B F.continuous
-
-/-- DLR invariance in the existing measure-valued Gibbs interface. -/
-theorem isGibbsMeasure_WilsonBlockHeatBath (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
-    (β : ℝ) :
-    TruthMines.Core.Probability.StatMech.IsGibbsMeasure (blockHeatBathMeasure N β)
-      (wilsonMeasure N L β) := by
-  constructor
-  · infer_instance
-  · intro B A hA
-    have h := congrArg (fun m : Measure (GaugeConfig N L) => m A)
-      (blockHeatBathKernel_stationary N β B)
-    change (wilsonMeasure N L β).bind (blockHeatBathMeasure N β B) A = wilsonMeasure N L β A at h
-    rw [Measure.bind_apply hA (measurable_blockHeatBathMeasure N β B).aemeasurable] at h
-    exact h
-
 /-- Gauge covariance as an equality of probability measures. -/
 theorem map_blockHeatBathKernel_gaugeTransform (N : ℕ) {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (β : ℝ) (B : Finset (Link4D L))
@@ -399,6 +366,71 @@ theorem blockHeatBathKernel_univ (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (
     wilsonDensityENN partitionFunction
   simp_rw [hs]
   exact Measure.map_id
+
+/-- Stationarity is the general specification consistency law with outer block
+equal to all links. Thus the subsequent mixing application uses the general
+specification directly. -/
+theorem blockHeatBathKernel_stationary (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (B : Finset (Link4D L)) :
+    blockHeatBathKernel N β B ∘ₘ wilsonMeasure N L β = wilsonMeasure N L β := by
+  have he := blockHeatBathKernel_nested N β (Finset.subset_univ B) (1 : GaugeConfig N L)
+  rw [ProbabilityTheory.Kernel.comp_apply, blockHeatBathKernel_univ] at he
+  exact he
+
+/-- Stationarity of the Wilson integral, from the native measure equality. -/
+theorem integral_wilsonMeasure_blockHeatBath (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (B : Finset (Link4D L)) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    ∫ U, blockHeatBath N β B F U ∂(wilsonMeasure N L β) =
+      ∫ U, F U ∂(wilsonMeasure N L β) := by
+  have he := congrArg (fun m : Measure (GaugeConfig N L) => ∫ X, F X ∂m)
+    (blockHeatBathKernel_stationary N β B)
+  let μ := wilsonMeasure N L β
+  let κ := blockHeatBathKernel N β B
+  have hf : Integrable (fun p : GaugeConfig N L × GaugeConfig N L => F p.2) (μ ⊗ₘ κ) :=
+    (hF.comp continuous_snd).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  change (∫ X, F X ∂(κ ∘ₘ μ)) = ∫ X, F X ∂μ at he
+  rw [← Measure.snd_compProd, Measure.snd,
+    integral_map measurable_snd.aemeasurable hF.aestronglyMeasurable,
+    Measure.integral_compProd hf] at he
+  change (∫ a, ∫ b, F b ∂(blockHeatBathKernel N β B a) ∂μ) = ∫ X, F X ∂μ at he
+  simp_rw [integral_blockHeatBathKernel N β B _ hF] at he
+  exact he
+
+/-- `L²(wilsonMeasure N L β)` contraction of `blockHeatBath N β B`. -/
+theorem integral_wilsonMeasure_sq_blockHeatBath_le (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (B : Finset (Link4D L)) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    ∫ U, (blockHeatBath N β B F U) ^ 2 ∂(wilsonMeasure N L β) ≤
+      ∫ U, (F U) ^ 2 ∂(wilsonMeasure N L β) := by
+  have hc1 : Continuous (fun U : GaugeConfig N L => (blockHeatBath N β B F U) ^ 2) :=
+    (continuous_blockHeatBath N β B hF).pow 2
+  have hc2 : Continuous (fun U : GaugeConfig N L =>
+      blockHeatBath N β B (fun X => (F X) ^ 2) U) :=
+    continuous_blockHeatBath N β B (hF.pow 2)
+  have hi1 : Integrable (fun U => (blockHeatBath N β B F U) ^ 2) (wilsonMeasure N L β) :=
+    hc1.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hi2 : Integrable (fun U => blockHeatBath N β B (fun X => (F X) ^ 2) U)
+      (wilsonMeasure N L β) :=
+    hc2.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  calc
+    ∫ U, (blockHeatBath N β B F U) ^ 2 ∂(wilsonMeasure N L β)
+        ≤ ∫ U, blockHeatBath N β B (fun X => (F X) ^ 2) U ∂(wilsonMeasure N L β) :=
+          integral_mono hi1 hi2 (sq_blockHeatBath_le N β B hF)
+    _ = ∫ U, (F U) ^ 2 ∂(wilsonMeasure N L β) :=
+          integral_wilsonMeasure_blockHeatBath N β B (hF.pow 2)
+
+/-- DLR invariance in the existing measure-valued Gibbs interface. -/
+theorem isGibbsMeasure_WilsonBlockHeatBath (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    (β : ℝ) :
+    TruthMines.Core.Probability.StatMech.IsGibbsMeasure (blockHeatBathMeasure N β)
+      (wilsonMeasure N L β) := by
+  constructor
+  · infer_instance
+  · intro B A hA
+    have h := congrArg (fun m : Measure (GaugeConfig N L) => m A)
+      (blockHeatBathKernel_stationary N β B)
+    change (wilsonMeasure N L β).bind (blockHeatBathMeasure N β B) A = wilsonMeasure N L β A at h
+    rw [Measure.bind_apply hA (measurable_blockHeatBathMeasure N β B).aemeasurable] at h
+    exact h
 
 /-- The probability kernel gives the conditional Wilson probability of every
 Borel event, given the exterior links, in the existing DLR interface. -/

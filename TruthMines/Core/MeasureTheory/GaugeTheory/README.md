@@ -284,8 +284,11 @@ probability given the exterior links. It identifies the original full-Haar
 formula exactly with the general product-reference specification
 [`Gibbs/ProductWeights.lean`](../../Probability/StatMech/Gibbs/ProductWeights.lean),
 whose genuinely measure-valued nested consistency proof works for arbitrary
-site and measurable spin spaces. Separated resampling factors exactly,
-and gauge covariance is an actual measure-pushforward identity.
+site and measurable spin spaces with sigma-finite reference measures. The
+full-volume kernel and nested consistency give Wilson stationarity, from
+which the mean preservation and L² nonexpansiveness follow. Separated
+resampling factors exactly, and gauge covariance is an actual
+measure-pushforward identity.
 
 [`FiniteMixing`](WilsonBlockHeatBath/FiniteMixing.lean) proves finite-volume
 minorization and a strictly contracting centered continuous-observable L²
@@ -301,8 +304,9 @@ components allowed and no additional volume prefactor.
 sweeps on even temporal tori with arbitrary positive spatial periods and a
 number of admissible sweeps growing with initial temporal separation and
 periodic wrap-around margins: n sweeps between time slices s and t if
-2n < s, s + 4n < t, and t + 2n < L(0). It also gives nonconstant SU(2)
-spatial plaquette traces.
+2n < s, s + 4n < t, and t + 2n < L(0). A positive number n therefore
+requires an even temporal period at least 8n + 4. It also gives nonconstant
+SU(2) spatial plaquette traces.
 
 This is the general classical density specification (Georgii, *Gibbs Measures
 and Phase Transitions*, 2nd ed., Definition 1.23, Definition 1.31 and
@@ -317,7 +321,11 @@ continuous tests
 (Ferré, Hervé and Ledoux, *Ann. Inst. Henri Poincaré Probab. Stat.* 48 (2012),
 396–423, Section 2.2, condition (UE)); the stated estimate is proved directly
 on continuous observables rather than asserting the eventwise (UE) condition.
-No uniform-in-volume contraction, physical mass gap, or continuum limit is
+At fixed nonzero coupling and fixed spatial periods, the stated
+minorization constant decreases exponentially as the temporal period
+grows. Thus a number of sweeps increasing linearly with separation does
+not yield a spatial exponential-decay estimate from this bound. No
+uniform-in-volume contraction, physical mass gap, or continuum limit is
 asserted; the argument is in continuous-observable L², not an independent
 development of spectral theory on its completion.
 

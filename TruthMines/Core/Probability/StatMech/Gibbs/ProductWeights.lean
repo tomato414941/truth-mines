@@ -3,12 +3,13 @@ module
 public import TruthMines.Core.Probability.StatMech.Gibbs.FiniteSpins
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 
 /-!
 # Positive-density product Gibbs specifications
 
 The weighted finite-spin construction extends to arbitrary measurable spin
-spaces with a reference probability law and arbitrary site sets. Each
+spaces with a sigma-finite reference measure and arbitrary site sets. Each
 finite block uses the corresponding finite product law; the old and new
 values on a nested block may be exchanged by a measure-preserving
 permutation of the product coordinates.
@@ -79,7 +80,7 @@ private def swapBlockSlotEquiv (h : Λ ⊆ Λ') : (Λ' ⊕ Λ) ≃ (Λ' ⊕ Λ) 
 
 /-- Integral analogue of the finite-spin swap: exchange the two sampled values
 of each site in the smaller block, leaving every other coordinate fixed. -/
-theorem lintegral_extendSpin_swap (ν : Measure S) [IsProbabilityMeasure ν]
+theorem lintegral_extendSpin_swap (ν : Measure S) [SigmaFinite ν]
     (h : Λ ⊆ Λ') (η : V → S) {K : (V → S) × (V → S) → ℝ≥0∞} (hK : Measurable K) :
     (∫⁻ τ : Λ' → S, ∫⁻ ρ : Λ → S,
       K (extendSpin Λ' η τ, extendSpin Λ (extendSpin Λ' η τ) ρ)
@@ -112,7 +113,6 @@ theorem lintegral_extendSpin_swap (ν : Measure S) [IsProbabilityMeasure ν]
     · rw [show σ (e p) x = (e p).1 ⟨x,hx'⟩ from extendSpin_of_mem hx']
       by_cases hx : x ∈ Λ
       · rw [show σ' p x = p.2 ⟨x,hx⟩ from extendSpin_of_mem hx]
-        change (b (a.symm p)) (Sum.inl ⟨x,hx'⟩) = _
         change (b (a.symm p)) (Sum.inl ⟨x,hx'⟩) = _
         rw [hmap]
         simp [swapBlockSlot, hx, a]; rfl
@@ -153,13 +153,13 @@ def productWeightNormalizer (ν : Measure S) (w : (V → S) → ℝ≥0∞)
   ∫⁻ τ : Λ → S, w (extendSpin Λ η τ) ∂Measure.pi (fun _ => ν)
 
 /-- The native finite-block resampling measure for a measurable density,
-on any site set and with arbitrary probability reference law. -/
+on any site set and with arbitrary sigma-finite reference measure. -/
 def productWeightMeasure (ν : Measure S) (w : (V → S) → ℝ≥0∞)
     (Λ : Finset V) (η : V → S) : Measure (V → S) :=
   Measure.map (extendSpin Λ η) ((Measure.pi (fun _ : Λ => ν)).withDensity
     (fun τ => w (extendSpin Λ η τ) / productWeightNormalizer ν w Λ η))
 
-theorem measurable_productWeightNormalizer (ν : Measure S) [IsProbabilityMeasure ν]
+theorem measurable_productWeightNormalizer (ν : Measure S) [SigmaFinite ν]
     {w : (V → S) → ℝ≥0∞} (hw : Measurable w) (Λ : Finset V) :
     Measurable[cylinderEvents (Λ : Set V)ᶜ] (productWeightNormalizer ν w Λ) :=
   @Measurable.lintegral_prod_right' (V → S) (Λ → S)
@@ -181,7 +181,7 @@ theorem productWeightMeasure_apply (ν : Measure S)
   funext τ
   by_cases h : extendSpin Λ η τ ∈ A <;> simp [h]
 
-theorem isProbabilityMeasure_productWeightMeasure (ν : Measure S) [IsProbabilityMeasure ν]
+theorem isProbabilityMeasure_productWeightMeasure (ν : Measure S) [SigmaFinite ν]
     {w : (V → S) → ℝ≥0∞} (hw : Measurable w) (Λ : Finset V) (η : V → S)
     (hZ0 : productWeightNormalizer ν w Λ η ≠ 0)
     (hZtop : productWeightNormalizer ν w Λ η ≠ ⊤) :
@@ -194,7 +194,7 @@ theorem isProbabilityMeasure_productWeightMeasure (ν : Measure S) [IsProbabilit
   rw [lintegral_mul_const _ hw']
   exact ENNReal.mul_inv_cancel hZ0 hZtop
 
-theorem measurable_exterior_productWeightMeasure_apply (ν : Measure S) [IsProbabilityMeasure ν]
+theorem measurable_exterior_productWeightMeasure_apply (ν : Measure S) [SigmaFinite ν]
     {w : (V → S) → ℝ≥0∞} (hw : Measurable w) (Λ : Finset V)
     {A : Set (V → S)} (hA : MeasurableSet A) :
     Measurable[cylinderEvents (Λ : Set V)ᶜ] fun η => productWeightMeasure ν w Λ η A := by
@@ -207,7 +207,7 @@ theorem measurable_exterior_productWeightMeasure_apply (ν : Measure S) [IsProba
   exact @Measurable.lintegral_prod_right' (V → S) (Λ → S)
     (cylinderEvents (Λ : Set V)ᶜ) _ (Measure.pi (fun _ => ν)) _ _ hf
 
-theorem lintegral_productWeightMeasure (ν : Measure S) [IsProbabilityMeasure ν]
+theorem lintegral_productWeightMeasure (ν : Measure S) [SigmaFinite ν]
     {w : (V → S) → ℝ≥0∞} (hw : Measurable w) (Λ : Finset V) (η : V → S)
     {f : (V → S) → ℝ≥0∞} (hf : Measurable f) :
     (∫⁻ σ, f σ ∂productWeightMeasure ν w Λ η) =
@@ -222,10 +222,11 @@ theorem lintegral_productWeightMeasure (ν : Measure S) [IsProbabilityMeasure ν
   rfl
 
 /-- The integral form of Georgii's weight consistency criterion (Definition
-1.23 and the density construction in §1.3). There is no finiteness or
+1.23, Definition 1.31 and Remark 1.32, 2nd ed.). There is no finiteness or
 topological assumption on the spin space, nor finiteness assumption on the
-site set. Only the updated blocks are finite. -/
-theorem isSpecification_productWeightMeasure (ν : Measure S) [IsProbabilityMeasure ν]
+site set. Only the updated blocks are finite. For weights with zero values,
+use the usual identity convention `w ∅ = 1` at the empty block. -/
+theorem isSpecification_productWeightMeasure (ν : Measure S) [SigmaFinite ν]
     {w : Finset V → (V → S) → ℝ≥0∞}
     (hm : ∀ Λ, Measurable (w Λ))
     (hZ0 : ∀ Λ σ, productWeightNormalizer ν (w Λ) Λ σ ≠ 0)
@@ -312,5 +313,35 @@ theorem isSpecification_productWeightMeasure (ν : Measure S) [IsProbabilityMeas
         w Λ (extendSpin Λ (extendSpin Λ' η τ) ρ) / Z (extendSpin Λ' η τ)) :=
       ((hm Λ).comp (measurable_extendSpin_right Λ _)).div_const _
     rw [lintegral_const_mul _ hf, he₃, mul_one]
+
+/-- The previous finite-spin law is exactly the product-reference construction
+for counting measure, on the discrete measurable finite spin space. -/
+theorem weightMeasure_eq_productWeightMeasure_count [Fintype S] [MeasurableSingletonClass S]
+    {w : (V → S) → ℝ} (hw : ∀ σ, 0 < w σ) (Λ : Finset V) (η : V → S) :
+    weightMeasure w Λ η =
+      productWeightMeasure (Measure.count : Measure S) (fun σ => ENNReal.ofReal (w σ)) Λ η := by
+  classical
+  have hcount : Measure.pi (fun _ : Λ => (Measure.count : Measure S)) =
+      (Measure.count : Measure (Λ → S)) := by
+    apply Measure.ext_of_singleton
+    intro τ
+    simp
+  have hZ : productWeightNormalizer (Measure.count : Measure S)
+      (fun σ => ENNReal.ofReal (w σ)) Λ η =
+      ENNReal.ofReal (∑ τ : Λ → S, w (extendSpin Λ η τ)) := by
+    unfold productWeightNormalizer
+    rw [hcount, lintegral_count, tsum_fintype, ENNReal.ofReal_sum_of_nonneg]
+    exact fun τ _ => (hw _).le
+  apply Measure.ext
+  intro A hA
+  rw [productWeightMeasure_apply (Measure.count : Measure S) Λ η hA, hZ, hcount,
+    lintegral_count, tsum_fintype]
+  unfold weightMeasure
+  rw [Measure.finsetSum_apply]
+  refine Finset.sum_congr rfl fun τ _ => ?_
+  rw [Measure.smul_apply, Measure.dirac_apply' _ hA, smul_eq_mul]
+  by_cases h : extendSpin Λ η τ ∈ A
+  · simp [h, ENNReal.ofReal_div_of_pos (sum_weight_pos hw Λ η)]
+  · simp [h, div_eq_mul_inv]
 
 end TruthMines.Core.Probability.StatMech

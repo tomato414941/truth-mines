@@ -160,8 +160,12 @@ only on `E`, because the edges off `E` are given by the boundary condition.
 - [`Gibbs/FiniteSpins.lean`](Gibbs/FiniteSpins.lean): measures in finite volume given by weights, a
   condition for a specification, and monotonicity in the boundary condition.
 - [`Gibbs/ProductWeights.lean`](Gibbs/ProductWeights.lean): the general measurable product-reference
-  Gibbs specification on arbitrary sites and spin spaces, with finite positive normalizers and
-  the density ratio consistency condition.
+  Gibbs specification on arbitrary sites and measurable spin spaces with a sigma-finite
+  reference measure, finite positive normalizers, and the cross-product premodification
+  condition (Georgii, *Gibbs Measures and Phase Transitions*, 2nd ed., Definition 1.31 and
+  Remark 1.32). The empty-block weight is one. The construction agrees exactly with
+  the existing finite-spin weighted measure when the reference measure is counting measure
+  (`weightMeasure_eq_productWeightMeasure_count`).
 - [`Potts/OpenEdges.lean`](Potts/OpenEdges.lean): the Potts weight as a sum over sets of open edges,
   for spins in a finite abelian group, and correlation inequalities for these sets.
 - [`Potts/Specification.lean`](Potts/Specification.lean): the Potts measures in finite volume form a

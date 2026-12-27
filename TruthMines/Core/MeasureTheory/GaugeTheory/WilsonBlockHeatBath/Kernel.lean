@@ -631,37 +631,6 @@ theorem integral_wilsonMeasure_blockHeatBath_mul (N : ℕ) {L : Fin 4 → ℕ} [
   rw [hL, hR]
   exact integral_configHaar_spliceConfig B hH_cont
 
-/-- Exact DLR stationarity of `wilsonMeasure N L β` under every finite-block heat-bath operator. -/
-theorem integral_wilsonMeasure_blockHeatBath (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (β : ℝ) (B : Finset (Link4D L)) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
-    ∫ U, blockHeatBath N β B F U ∂(wilsonMeasure N L β) =
-      ∫ U, F U ∂(wilsonMeasure N L β) := by
-  have h := integral_wilsonMeasure_blockHeatBath_mul N β B hF
-    (continuous_const : Continuous (fun _ : GaugeConfig N L => (1 : ℝ)))
-  simpa only [mul_one, blockHeatBath_const] using h
-
-/-- `L²(wilsonMeasure N L β)` contraction of `blockHeatBath N β B`. -/
-theorem integral_wilsonMeasure_sq_blockHeatBath_le (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (β : ℝ) (B : Finset (Link4D L)) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
-    ∫ U, (blockHeatBath N β B F U) ^ 2 ∂(wilsonMeasure N L β) ≤
-      ∫ U, (F U) ^ 2 ∂(wilsonMeasure N L β) := by
-  have hc1 : Continuous (fun U : GaugeConfig N L => (blockHeatBath N β B F U) ^ 2) :=
-    (continuous_blockHeatBath N β B hF).pow 2
-  have hc2 : Continuous (fun U : GaugeConfig N L =>
-      blockHeatBath N β B (fun X => (F X) ^ 2) U) :=
-    continuous_blockHeatBath N β B (hF.pow 2)
-  have hi1 : Integrable (fun U => (blockHeatBath N β B F U) ^ 2) (wilsonMeasure N L β) :=
-    hc1.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hi2 : Integrable (fun U => blockHeatBath N β B (fun X => (F X) ^ 2) U)
-      (wilsonMeasure N L β) :=
-    hc2.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  calc
-    ∫ U, (blockHeatBath N β B F U) ^ 2 ∂(wilsonMeasure N L β)
-        ≤ ∫ U, blockHeatBath N β B (fun X => (F X) ^ 2) U ∂(wilsonMeasure N L β) :=
-          integral_mono hi1 hi2 (sq_blockHeatBath_le N β B hF)
-    _ = ∫ U, (F U) ^ 2 ∂(wilsonMeasure N L β) :=
-          integral_wilsonMeasure_blockHeatBath N β B (hF.pow 2)
-
 /-- Disjoint double-splicing integral reduction on `configHaar N L`. -/
 theorem integral_configHaar_double_splice {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {B₁ B₂ : Finset (Link4D L)} (hdisj : Disjoint B₁ B₂)
