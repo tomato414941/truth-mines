@@ -147,7 +147,7 @@ private theorem eulerDen_reflect (a b : SatakeParameter (n+1)) (v : FinPlace K) 
   intro p _
   have hs : star (spectralUnit v (star s):ℂ)=(spectralUnit v s:ℂ) := by
     simpa only [starRingEnd_apply] using spectralUnit_reflect v s
-  simp only [map_sub,map_one,map_mul,starRingEnd_apply,star_star,hs,Prod.swap_fst,Prod.swap_snd]
+  simp only [map_sub,map_one,map_mul,starRingEnd_apply,star_star,hs,Prod.fst_swap,Prod.snd_swap]
   ring
 
 /-- The true reflected cross Euler product equals the reverse pair. -/
