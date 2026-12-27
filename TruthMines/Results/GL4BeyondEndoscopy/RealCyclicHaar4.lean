@@ -63,6 +63,8 @@ theorem centralizerProduct_weighted_integral4 (d : V4) (F : M4 → ℂ) :
   rw [centralizerProduct_integral4]
   apply setIntegral_congr_fun (isOpen_centralizerProductDomain4 d).measurableSet
   intro x hx
+  change (|(chartFrame4 x).det| * |(companionCentralizerLinear4 d (x 3)).det| ^ 3 : ℝ) •
+    ((|(centralizerProductChart4 d x).det|⁻¹ ^ 4 : ℝ) • F (centralizerProductChart4 d x)) = _
   rw [smul_smul, centralizerProductChart4, Matrix.det_mul, abs_mul]
   congr 1
   have hp := abs_ne_zero.mpr hx.1
@@ -77,22 +79,27 @@ private theorem companionCentralizer_column_ae4 (d : V4) :
   let C : Matrix (Fin 4) (Fin 4) (MvPolynomial (Fin m) ℝ) :=
     (companionMatrix4 d).map MvPolynomial.C
   let B : Matrix (Fin 4) (Fin 4) (MvPolynomial (Fin m) ℝ) :=
-    ∑ j : Fin 4, MvPolynomial.X (e (j,0)) • C ^ j.val
+    ∑ j : Fin 4, (MvPolynomial.X (R := ℝ) (e (j,0)) : MvPolynomial (Fin m) ℝ) • C ^ j.val
   let p := B.det
   have heval (g : M4) : MvPolynomial.eval (fun q => g (e.symm q).1 (e.symm q).2) p =
       (companionCentralizerLinear4 d (fun i => g i 0)).det := by
-    let φ := MvPolynomial.eval (fun q => g (e.symm q).1 (e.symm q).2)
+    let φ : MvPolynomial (Fin m) ℝ →+* ℝ := MvPolynomial.eval (fun q => g (e.symm q).1 (e.symm q).2)
     rw [show φ p = (B.map φ).det from RingHom.map_det φ B]
     have hC : C.map φ = companionMatrix4 d := by
       ext i j
       simp [C,φ]
     congr 1
-    change (∑ j : Fin 4, MvPolynomial.X (e (j,0)) • C ^ j.val).map φ = _
-    rw [Matrix.map_sum]
-    change _ = ∑ j : Fin 4, (g j 0) • companionMatrix4 d ^ j.val
+    ext i k
+    change φ ((∑ j : Fin 4, (MvPolynomial.X (R := ℝ) (e (j,0)) : MvPolynomial (Fin m) ℝ) • C ^ j.val) i k) =
+      (∑ j : Fin 4, (g j 0) • companionMatrix4 d ^ j.val) i k
+    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum, map_mul]
     apply Finset.sum_congr rfl
     intro j _
-    rw [Matrix.map_smul, Matrix.map_pow, hC]
+    have hpow : (C ^ j.val).map φ = companionMatrix4 d ^ j.val := by
+      rw [Matrix.map_pow, hC]
+    have hi : φ ((C ^ j.val) i k) = (companionMatrix4 d ^ j.val) i k :=
+      congrArg (fun A : M4 => A i k) hpow
+    rw [hi]
     simp [φ]
   have hp : p ≠ 0 := by
     intro h
@@ -115,10 +122,14 @@ theorem ae_centralizerProductRange4 (d : V4) :
     ∀ᵐ g : RealGL4 ∂realGLHaar 4, g.val ∈ centralizerProductRange4 d := by
   let v : RealGL4 → M4 := fun g => g.val
   let h := (realGL_chart 4).measurableEmbedding
-  have hm : (realGLAddMeasure 4).map v = μ₄.restrict (Set.range v) := h.map_comap μ₄
+  have hm : (realGLAddMeasure 4).map v = (μ₄).restrict (Set.range v) := h.map_comap μ₄
   have ha : ∀ᵐ g : RealGL4 ∂realGLAddMeasure 4,
       (companionCentralizerLinear4 d (fun i => g.val i 0)).det ≠ 0 := by
-    rw [← h.ae_map_iff, hm]
+    apply (h.ae_map_iff (p := fun A : M4 =>
+      (companionCentralizerLinear4 d (fun i => A i 0)).det ≠ 0)
+      (μ := realGLAddMeasure 4)).mp
+    change ∀ᵐ A : M4 ∂(realGLAddMeasure 4).map v, _
+    rw [hm]
     exact ae_mono Measure.restrict_le_self (companionCentralizer_column_ae4 d)
   have hc : ∀ᵐ g : RealGL4 ∂realGLWeighted 4,
       (companionCentralizerLinear4 d (fun i => g.val i 0)).det ≠ 0 :=
@@ -127,7 +138,7 @@ theorem ae_centralizerProductRange4 (d : V4) :
   have hh : ∀ᵐ g : RealGL4 ∂realGLHaar 4,
       (companionCentralizerLinear4 d (fun i => g.val i 0)).det ≠ 0 := by
     rw [hc']
-    exact (ae_le_iff_absolutelyContinuous.mpr (Measure.smul_absolutelyContinuous _ _)) hc
+    exact (ae_le_iff_absolutelyContinuous.mpr Measure.smul_absolutelyContinuous) hc
   have hinv := (realGLHaar_inv_measurePreserving 4).quasiMeasurePreserving.ae hh
   filter_upwards [hinv] with g hg
   refine ⟨g.det_ne_zero,?_⟩
