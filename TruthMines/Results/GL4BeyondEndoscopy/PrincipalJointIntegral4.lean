@@ -165,7 +165,8 @@ theorem principalSliceNested4_eq_rootIntegral (f : RealGL4 → ℂ) (hf : IsAdmi
     · have hu : u ∈ splitRootDomain4 := h
       rw [dite_eq_left h]
       change _ = ∫ n : N6, principalJoint4 f ε hε (u,n,k)
-      simp only [principalJoint4,dite_eq_left hu,integral_smul,Complex.real_smul]
+      simp only [principalJoint4,dite_eq_left hu,Complex.real_smul]
+      rw [integral_const_mul]
       rw [show borelModulusSqrt4 (u 0) (u 1) (u 2) (ε*(u 0*u 1*u 2)⁻¹) /
         |u 0*u 1*u 2| = principalWeight4 u from splitPrincipalWeight4_eq ε hε u hu]
     · have hu : u ∉ splitRootDomain4 := h
