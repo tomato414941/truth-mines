@@ -36,7 +36,7 @@ private theorem signed_invGram (G : LorentzianMetric I₀ M) (p : M)
   rw [e,Matrix.inv_diagonal]
   congr 1
   funext i
-  rw [Ring.inverse_eq_inv]
+  rw [Ring.inverse_eq_inv']
   exact inv_eq_of_mul_eq_one_left (hε i)
 
 /-- Normal-frame first derivative of the Maxwell current tested against a
@@ -98,7 +98,9 @@ theorem maxwellCurrent_normal_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn
 
 /-- In a signed orthonormal frame the double curvature action on an
 alternating two-form contracts to zero, by actual Ricci symmetry. -/
-private theorem signed_curvature_pair_zero (G : LorentzianMetric I₀ M)
+private theorem signed_curvature_pair_zero (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := I₀)
+      (V := (TangentSpace I₀ : M → Type _)) E ∞ D.toFun U) (G : LorentzianMetric I₀ M)
     (hm : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
     (A : CoefficientSmoothForm E M ℝ 2) (p : M) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (b : Module.Basis ι ℝ (TangentSpace I₀ p)) (ε : ι → ℝ)
@@ -207,7 +209,7 @@ theorem maxwellCurrent_multiple_trace_zero (D : Conn)
   classical
   let g := G.toPseudoRiemannianMetric
   obtain ⟨w,hw,_⟩ := G.index_one p
-  have hne : w ≠ 0 := by intro h; rw [h,map_zero,zero_apply] at hw; norm_num at hw
+  have hne : w ≠ 0 := by intro h; rw [h,map_zero] at hw; norm_num at hw
   have hn : 0 < Module.finrank ℝ E := by
     change 0 < Module.finrank ℝ (TangentSpace I₀ p)
     letI : Nontrivial (TangentSpace I₀ p) := ⟨⟨w,0,hne⟩⟩
@@ -230,7 +232,7 @@ theorem maxwellCurrent_multiple_trace_zero (D : Conn)
     have h := (maxwellCurrent_normal_rate g D hm hs A c.open_source hp b X hX hx hz
       (X j) (X j) (hX j)).2
     rw [signed_invGram G p b ε hε hb] at h
-    simp only [Matrix.diagonal_apply,ite_mul,zero_mul,Finset.sum_ite_eq',Finset.mem_univ,if_true,T] at h
+    simp only [Matrix.diagonal_apply,ite_mul,zero_mul,Finset.sum_ite_eq,Finset.mem_univ,if_true,T] at h
     exact h
   have hmrate (j : ι) :
       scalarAlong (X j) (fun q => maxwellCurrent g D A q (X j q)) p =
@@ -244,8 +246,9 @@ theorem maxwellCurrent_multiple_trace_zero (D : Conn)
     have h := covariantOneForm_apply D B p (X j) (dx j) (X j p)
     rw [hz] at h
     simp only [ContinuousLinearMap.zero_apply,map_zero,sub_zero] at h
+    rw [hx] at h
     simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,
-      mvfderiv_const,ContinuousLinearMap.zero_apply,smul_eq_mul,mul_zero,zero_add,add_zero,←h,hx]
+      mvfderiv_const,ContinuousLinearMap.zero_apply,smul_eq_mul,mul_zero,zero_add,add_zero,hx,←h]
   let S := ∑ j, ∑ i, ε j * ε i * T j i
   have htrace : μ * g.metricTrace p (covariantOneForm D B p) = S := by
     rw [metricTrace_signed G p b ε hε hb,Finset.mul_sum]
@@ -253,10 +256,10 @@ theorem maxwellCurrent_multiple_trace_zero (D : Conn)
     apply Finset.sum_congr rfl
     intro j _
     have h := (hmrate j).symm.trans (hrate j)
-    rw [←Finset.mul_sum]
     calc
       _ = ε j * (μ * covariantOneForm D B p (b j) (b j)) := by ring
-      _ = _ := congrArg (ε j * ·) h
+      _ = ε j * (∑ i, ε i * T j i) := congrArg (ε j * ·) h
+      _ = _ := by rw [Finset.mul_sum]; exact Finset.sum_congr rfl (fun i _ => by ring)
   let R := curvatureTensor D hs ht p
   let F := formTwo A p
   have comm (j i : ι) :
@@ -272,6 +275,7 @@ theorem maxwellCurrent_multiple_trace_zero (D : Conn)
     have ed : scalarAlong (X i) (-twoFormFirstOnFields D A (X j) (X j) (X i)) p = -T i j := by
       unfold scalarAlong T
       rw [mvfderiv_neg,neg_apply]
+      rfl
     rw [ed] at h
     simp only [hx] at h
     change T j i - -T i j = -F (R (b j) (b i) (b i)) (b j) -
