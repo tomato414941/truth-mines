@@ -46,7 +46,10 @@ theorem realShellDensity_lintegral4 : (∫⁻ x, realShellDensity4 x) = 2 := by
   have hI : IntegrableOn (fun x : ℝ => |x|⁻¹) B := by
     apply ContinuousOn.integrableOn_compact hC
     exact continuous_abs.continuousOn.inv₀ fun x hx => ne_of_gt (zero_lt_one.trans_le hx.1)
-  change (∫⁻ x, B.indicator (fun x => ENNReal.ofReal |x|⁻¹) x) = _
+  have he : realShellDensity4 = B.indicator (fun x => ENNReal.ofReal |x|⁻¹) := by
+    funext x
+    by_cases hx : |x| ∈ Icc (1:ℝ) (Real.exp 1) <;> simp [realShellDensity4,B,hx]
+  rw [he]
   rw [lintegral_indicator hClosed.measurableSet,← ofReal_integral_eq_lintegral_ofReal hI
     (Filter.Eventually.of_forall fun x => inv_nonneg.mpr (abs_nonneg x))]
   change ENNReal.ofReal (∫ x in B, |x|⁻¹) = _
@@ -59,15 +62,18 @@ theorem complexShellDensity_lintegral4 : (∫⁻ z, complexShellDensity4 z) = EN
   have hC : IsCompact B := (isCompact_closedBall (0:ℂ) (Real.exp 1)).of_isClosed_subset hClosed (by
     intro z hz
     rw [Metric.mem_closedBall,dist_zero_right]
-    have h1 : 1 ≤ Real.exp 1 := by simpa only [Real.exp_zero] using
-      Real.exp_le_exp.mpr (show (0:ℝ) ≤ 1 by norm_num)
+    have h1 : 1 ≤ Real.exp 1 := by
+      simpa only [Real.exp_zero] using (Real.exp_le_exp.mpr (show (0:ℝ) ≤ 1 by norm_num))
     have hZ : ‖z‖^2 ≤ Real.exp 1 := hz.2
     nlinarith [norm_nonneg z])
   have hI : IntegrableOn (fun z : ℂ => (‖z‖^2)⁻¹) B := by
     apply ContinuousOn.integrableOn_compact hC
     exact (continuous_norm.pow 2).continuousOn.inv₀
       fun z hz => ne_of_gt (zero_lt_one.trans_le hz.1)
-  change (∫⁻ z, B.indicator (fun z => ENNReal.ofReal (‖z‖^2)⁻¹) z) = _
+  have he : complexShellDensity4 = B.indicator (fun z => ENNReal.ofReal (‖z‖^2)⁻¹) := by
+    funext z
+    by_cases hz : ‖z‖^2 ∈ Icc (1:ℝ) (Real.exp 1) <;> simp [complexShellDensity4,B,hz]
+  rw [he]
   rw [lintegral_indicator hClosed.measurableSet,← ofReal_integral_eq_lintegral_ofReal hI
     (Filter.Eventually.of_forall fun z => inv_nonneg.mpr (sq_nonneg ‖z‖))]
   change ENNReal.ofReal (∫ z in B, (‖z‖^2)⁻¹) = _
@@ -90,54 +96,57 @@ theorem measurePreserving_realPairChart4 : MeasurePreserving realPairChart4 volu
       (volume_measurePreserving_piCongrLeft (fun _ : Fin 2 ⊕ Fin 2 => ℝ)
         (finSumFinEquiv : Fin 2 ⊕ Fin 2 ≃ Fin 4).symm))
 
-private def R2 (p : ℝ × ℝ) : ℝ≥0∞ := realShellDensity4 p.1 * realShellDensity4 p.2
-private def C2 (p : ℝ × ℝ) : ℝ≥0∞ := complexShellDensity4 ⟨p.1,p.2⟩
+def realPairShellDensity4 (p : ℝ × ℝ) : ℝ≥0∞ := realShellDensity4 p.1 * realShellDensity4 p.2
+def complexPairShellDensity4 (p : ℝ × ℝ) : ℝ≥0∞ := complexShellDensity4 ⟨p.1,p.2⟩
 
-private theorem measurable_R2 : Measurable R2 :=
+private theorem measurable_realPairShellDensity4 : Measurable realPairShellDensity4 :=
   (measurable_realShellDensity4.comp measurable_fst).mul (measurable_realShellDensity4.comp measurable_snd)
-private theorem measurable_C2 : Measurable C2 :=
+private theorem measurable_complexPairShellDensity4 : Measurable complexPairShellDensity4 :=
   measurable_complexShellDensity4.comp Complex.measurableEquivRealProd.symm.measurable
-private theorem R2_lintegral : (∫⁻ p, R2 p) = 4 := by
-  rw [show (∫⁻ p, R2 p) = (∫⁻ p : ℝ × ℝ, realShellDensity4 p.1 * realShellDensity4 p.2 ∂
+private theorem realPairShellDensity_lintegral4 : (∫⁻ p, realPairShellDensity4 p) = 4 := by
+  rw [show (∫⁻ p, realPairShellDensity4 p) = (∫⁻ p : ℝ × ℝ, realShellDensity4 p.1 * realShellDensity4 p.2 ∂
       (volume : Measure ℝ).prod volume) from rfl,
     lintegral_prod_mul measurable_realShellDensity4.aemeasurable measurable_realShellDensity4.aemeasurable,
     realShellDensity_lintegral4]
   norm_num
-private theorem C2_lintegral : (∫⁻ p, C2 p) = ENNReal.ofReal Real.pi := by
+private theorem complexPairShellDensity_lintegral4 : (∫⁻ p, complexPairShellDensity4 p) = ENNReal.ofReal Real.pi := by
   change (∫⁻ p : ℝ × ℝ, complexShellDensity4 (Complex.measurableEquivRealProd.symm p)) = _
   rw [Complex.volume_preserving_equiv_real_prod.symm.lintegral_comp measurable_complexShellDensity4,
     complexShellDensity_lintegral4]
 
 /-- The three possible undoubled real-entry shell volumes. -/
-def splitEntryShellWeight4 (y : V4) : ℝ≥0∞ := R2 (realPairChart4 y).1 * R2 (realPairChart4 y).2
-def mixedEntryShellWeight4 (y : V4) : ℝ≥0∞ := R2 (realPairChart4 y).1 * C2 (realPairChart4 y).2
-def ellipticEntryShellWeight4 (y : V4) : ℝ≥0∞ := C2 (realPairChart4 y).1 * C2 (realPairChart4 y).2
+def splitEntryShellWeight4 (y : V4) : ℝ≥0∞ := realPairShellDensity4 (realPairChart4 y).1 * realPairShellDensity4 (realPairChart4 y).2
+def mixedEntryShellWeight4 (y : V4) : ℝ≥0∞ := realPairShellDensity4 (realPairChart4 y).1 * complexPairShellDensity4 (realPairChart4 y).2
+def ellipticEntryShellWeight4 (y : V4) : ℝ≥0∞ := complexPairShellDensity4 (realPairChart4 y).1 * complexPairShellDensity4 (realPairChart4 y).2
 
 theorem measurable_splitEntryShellWeight4 : Measurable splitEntryShellWeight4 :=
-  ((measurable_R2.comp measurable_fst).mul (measurable_R2.comp measurable_snd)).comp realPairChart4.measurable
+  ((measurable_realPairShellDensity4.comp measurable_fst).mul (measurable_realPairShellDensity4.comp measurable_snd)).comp realPairChart4.measurable
 theorem measurable_mixedEntryShellWeight4 : Measurable mixedEntryShellWeight4 :=
-  ((measurable_R2.comp measurable_fst).mul (measurable_C2.comp measurable_snd)).comp realPairChart4.measurable
+  ((measurable_realPairShellDensity4.comp measurable_fst).mul (measurable_complexPairShellDensity4.comp measurable_snd)).comp realPairChart4.measurable
 theorem measurable_ellipticEntryShellWeight4 : Measurable ellipticEntryShellWeight4 :=
-  ((measurable_C2.comp measurable_fst).mul (measurable_C2.comp measurable_snd)).comp realPairChart4.measurable
+  ((measurable_complexPairShellDensity4.comp measurable_fst).mul (measurable_complexPairShellDensity4.comp measurable_snd)).comp realPairChart4.measurable
 
 private theorem pairProduct_lintegral4 (f g : ℝ × ℝ → ℝ≥0∞) (hf : Measurable f) (hg : Measurable g) :
     (∫⁻ y, f (realPairChart4 y).1 * g (realPairChart4 y).2) =
       (∫⁻ p, f p) * (∫⁻ p, g p) := by
-  rw [measurePreserving_realPairChart4.lintegral_comp ((hf.comp measurable_fst).mul (hg.comp measurable_snd)),
-    volume_eq_prod]
-  exact lintegral_prod_mul hf.aemeasurable hg.aemeasurable
+  have hm : Measurable (fun p : (ℝ × ℝ) × (ℝ × ℝ) => f p.1 * g p.2) :=
+    (hf.comp measurable_fst).mul (hg.comp measurable_snd)
+  calc
+    _ = ∫⁻ p : (ℝ × ℝ) × (ℝ × ℝ), f p.1 * g p.2 :=
+      measurePreserving_realPairChart4.lintegral_comp hm
+    _ = _ := lintegral_prod_mul hf.aemeasurable hg.aemeasurable
 
 theorem splitEntryShellWeight_lintegral4 : (∫⁻ y, splitEntryShellWeight4 y) = 16 := by
-  rw [splitEntryShellWeight4,pairProduct_lintegral4 R2 R2 measurable_R2 measurable_R2,R2_lintegral]
+  rw [splitEntryShellWeight4,pairProduct_lintegral4 realPairShellDensity4 realPairShellDensity4 measurable_realPairShellDensity4 measurable_realPairShellDensity4,realPairShellDensity_lintegral4]
   norm_num
 
 theorem mixedEntryShellWeight_lintegral4 : (∫⁻ y, mixedEntryShellWeight4 y) = ENNReal.ofReal (4*Real.pi) := by
-  rw [mixedEntryShellWeight4,pairProduct_lintegral4 R2 C2 measurable_R2 measurable_C2,R2_lintegral,C2_lintegral,
+  rw [mixedEntryShellWeight4,pairProduct_lintegral4 realPairShellDensity4 complexPairShellDensity4 measurable_realPairShellDensity4 measurable_complexPairShellDensity4,realPairShellDensity_lintegral4,complexPairShellDensity_lintegral4,
     ENNReal.ofReal_mul (by norm_num : 0 ≤ (4:ℝ))]
   norm_num
 
 theorem ellipticEntryShellWeight_lintegral4 : (∫⁻ y, ellipticEntryShellWeight4 y) = ENNReal.ofReal (Real.pi^2) := by
-  rw [ellipticEntryShellWeight4,pairProduct_lintegral4 C2 C2 measurable_C2 measurable_C2,C2_lintegral,
+  rw [ellipticEntryShellWeight4,pairProduct_lintegral4 complexPairShellDensity4 complexPairShellDensity4 measurable_complexPairShellDensity4 measurable_complexPairShellDensity4,complexPairShellDensity_lintegral4,
     pow_two,ENNReal.ofReal_mul Real.pi_pos.le]
 
 /-- Change of variables by the native Cartan linear evaluation matrix. -/
@@ -145,7 +154,7 @@ theorem evaluation_lintegral4 (S : RealGL4) (F : V4 → ℝ≥0∞) (hF : Measur
     (∫⁻ a, F (S.val *ᵥ a)) = ENNReal.ofReal |S.val.det|⁻¹ * (∫⁻ y, F y) := by
   have hm : Measurable (Matrix.toLin' S.val) := (Matrix.toLin' S.val).continuous_on_pi.measurable
   change (∫⁻ a, F (Matrix.toLin' S.val a)) = _
-  rw [← lintegral_map hF hm,map_matrix_volume_pi_eq_smul_volume_pi S.det_ne_zero,
+  rw [← lintegral_map hF hm,Real.map_matrix_volume_pi_eq_smul_volume_pi S.det_ne_zero,
     lintegral_smul_measure,abs_inv]
 
 end TruthMines.Results.GL4BeyondEndoscopy
