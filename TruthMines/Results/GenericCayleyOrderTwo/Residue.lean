@@ -64,10 +64,30 @@ theorem unit_of_redPower_augment_one (n : ℕ) {d : ℕ} (v : BRing (Residue n) 
   simpa using hu
 
 def weightsOfResidue (n : ℕ) {d : ℕ} (a : BRing (Residue n) d) (v : Vertex d) : ℕ :=
-  if v=0 then 0 else (-a.coeff v).val + 2^(n+1)
+  if v=0 then 0 else
+    if (-a.coeff v).val=0 then 2^(n+1) else (-a.coeff v).val
 
 theorem weightsOfResidue_zero (n : ℕ) {d : ℕ} (a : BRing (Residue n) d) :
     weightsOfResidue n a 0=0 := by simp [weightsOfResidue]
+
+theorem weightsOfResidue_bound (n : ℕ) {d : ℕ} (a : BRing (Residue n) d)
+    (v : Vertex d) (hv : v≠0) : 0<weightsOfResidue n a v ∧ weightsOfResidue n a v≤2^(n+1) := by
+  rw [weightsOfResidue,if_neg hv]
+  split
+  · exact ⟨by positivity,le_rfl⟩
+  · rename_i h
+    exact ⟨Nat.pos_of_ne_zero h,le_of_lt (ZMod.val_lt _)⟩
+
+theorem weightsOfResidue_cast (n : ℕ) {d : ℕ} (a : BRing (Residue n) d)
+    (v : Vertex d) (hv : v≠0) : (weightsOfResidue n a v : Residue n)=-a.coeff v := by
+  rw [weightsOfResidue,if_neg hv]
+  split
+  · rename_i h
+    have he := ZMod.natCast_zmod_val (-a.coeff v)
+    rw [h,Nat.cast_zero] at he
+    rw [← he]
+    exact ZMod.natCast_self _
+  · exact ZMod.natCast_zmod_val _
 
 theorem weightsOfResidue_connected (n : ℕ) {d : ℕ} (a : BRing (Residue n) d) :
     connected (weightsOfResidue n a) := by
@@ -78,7 +98,7 @@ theorem weightsOfResidue_connected (n : ℕ) {d : ℕ} (a : BRing (Residue n) d)
     exact Submodule.zero_mem _
   · apply Submodule.subset_span
     change weightsOfResidue n a v ≠ 0
-    simp [weightsOfResidue,hv]
+    exact (Nat.ne_of_gt (weightsOfResidue_bound n a v hv).1)
 
 theorem ringLap_weightsOfResidue (n : ℕ) {d : ℕ} (a : BRing (Residue n) d)
     (ha : augment a=0) : ringLaplacian (Residue n) (weightsOfResidue n a)=a := by
@@ -89,7 +109,7 @@ theorem ringLap_weightsOfResidue (n : ℕ) {d : ℕ} (a : BRing (Residue n) d)
       intro v _
       by_cases hv : v=0
       · simp [hv]
-      · simp [weightsOfResidue,hv,Nat.cast_add,ZMod.natCast_zmod_val,ZMod.natCast_self]
+      · rw [weightsOfResidue_cast n a v hv]
     _ = single 0 (∑ v, -a.coeff v) - ∑ v, single v (-a.coeff v) := by
       rw [Finset.sum_sub_distrib]
       congr 1

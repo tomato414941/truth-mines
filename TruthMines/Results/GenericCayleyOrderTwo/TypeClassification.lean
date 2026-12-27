@@ -11,22 +11,52 @@ namespace TruthMines.Results.GenericCayleyOrderTwo
 
 variable {P : Type*} [AddCommGroup P] [Finite P]
 
-theorem generic_type_necessary (d : ℕ) (w : Vertex (d+1) → ℕ) (hw : generic w)
-    (hc : connected w) (e : TwoPrimary (CriticalGroup w) ≃+ P) :
-    Nat.card (ModMultiple 2 P)=2^(2^d-1) ∧
-      ∃ q : Vertex d → ℕ, ¬generic q ∧ connected q ∧
-        Nonempty (TwoPrimary (CriticalGroup q) ≃+ Multiple 2 P) := by
+/-- Fixing the doubled target exponent bounds all smaller graph weights.
+The finite residue realization preserves the *full* primary group, by
+stabilizing the unknown group in one extra binary digit. -/
+theorem bounded_nongeneric_realization (d k : ℕ) (q : Vertex d → ℕ) (hq : ¬generic q)
+    (hc : connected q) (hk : ∀ x : TwoPrimary (CriticalGroup q), (2^k:ℕ) • x=0) :
+    ∃ q' : Vertex d → ℕ, ¬generic q' ∧ connected q' ∧ q' 0=0 ∧
+      (∀ v : Vertex d, v≠0 → 0<q' v ∧ q' v≤2^(k+1)) ∧
+      Nonempty (TwoPrimary (CriticalGroup q') ≃+ TwoPrimary (CriticalGroup q)) := by
+  letI := critical_finite _ _ hc
+  let D := ringLaplacian (Residue k) q
+  let q' := weightsOfResidue k D
+  have hD : augment D=0 := ringLaplacian_aug _
+  have hQ : quadratic _ d (redPower k D) := by
+    rw [redPower_laplacian,quadratic_ringLap_iff]
+    exact hq
+  have hc' : connected q' := weightsOfResidue_connected _ _
+  letI := critical_finite _ _ hc'
+  refine ⟨q',weightsOfResidue_nongeneric _ _ hD hQ,hc',weightsOfResidue_zero _ _,weightsOfResidue_bound _ _,?_⟩
+  have hL : ringLaplacian (Residue k) q'=D := ringLap_weightsOfResidue _ _ hD
+  let em := (augCokernel_laplacian (R:=Residue k) q').symm.trans
+    ((augCokernel_congr _ _ _ _ hL).trans (augCokernel_laplacian q))
+  let E : ResidueGroup (k+1) (TwoPrimary (CriticalGroup q')) ≃+ TwoPrimary (CriticalGroup q) :=
+    (primary_mod_equiv (A:=CriticalGroup q') (k+1)).trans
+      ((integral_critical_mod k q').trans (em.trans ((integral_critical_mod k q).symm.trans
+        ((primary_mod_equiv (A:=CriticalGroup q) (k+1)).symm.trans
+          (residue_stable (k+1) (killed_mono k (k+1) (by omega) hk))))))
+  have hk' := stabilize_one_digit k (primary_uniform_exponent (A:=CriticalGroup q'))
+    (killed_transfer E.symm k hk)
+  exact ⟨(residue_stable (k+1) (killed_mono k (k+1) (by omega) hk')).symm.trans E⟩
+
+theorem generic_type_necessary (d k : ℕ) (w : Vertex (d+1) → ℕ) (hw : generic w)
+    (hc : connected w) (e : TwoPrimary (CriticalGroup w) ≃+ P)
+    (hk : ∀ x : Multiple 2 P, (2^k:ℕ) • x=0) : GenericTypeCondition d k P := by
   letI := critical_finite _ _ hc
   constructor
   · rw [← Nat.card_congr (modMultipleCongr 2 e).toEquiv]
     exact generic_binary_count d w hw hc
-  · obtain ⟨k,hk⟩ := primary_uniform_exponent (A:=CriticalGroup w)
+  · obtain ⟨j,hj⟩ := primary_uniform_exponent (A:=CriticalGroup w)
     obtain ⟨s,hs⟩ := exists_split d _ hw
-    obtain ⟨⟨q,hqc,_,hq⟩,hall⟩ := forward_precision d (k+1) w s hs
+    obtain ⟨⟨q,hqc,_,hq⟩,hall⟩ := forward_precision d (j+1) w s hs
     letI := critical_finite _ _ hqc
     obtain ⟨hqg,⟨E⟩⟩ := hall q hq
-    let f := primary_forward k (killed_mono k (k+1) (by omega) hk) (precision_group_equiv (k+1) E)
-    exact ⟨q,hqg,hqc,⟨f.symm.trans (multipleCongr 2 e)⟩⟩
+    let f := primary_forward j (killed_mono j (j+1) (by omega) hj) (precision_group_equiv (j+1) E)
+    let g := f.symm.trans (multipleCongr 2 e)
+    obtain ⟨q',hqg',hqc',hq0',hbd,⟨iso⟩⟩ := bounded_nongeneric_realization d k q hqg hqc (killed_transfer g.symm k hk)
+    exact ⟨q',hqg',hqc',hq0',hbd,⟨iso.trans g⟩⟩
 
 theorem primitive_generic_type_sufficient (d : ℕ) (hP : ∀ p : P, ∃ k : ℕ, (2^k:ℕ) • p=0)
     (hcard : Nat.card (ModMultiple 2 P)=2^(2^d-1))

@@ -23,14 +23,20 @@ theorem full_generic_primary_correspondence : Claim.full_generic_primary_corresp
   intro d
   refine ⟨?_,?_,?_⟩
   · intro P _ _ hP
-    have suff (h : GenericTypeCondition d P) : ∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧
+    obtain ⟨i,hi⟩ := primary_uniform_exponent (A:=P)
+    refine ⟨⟨i,?_⟩,?_⟩
+    · intro p
+      apply Subtype.ext
+      exact congrArg (fun x : TwoPrimary P => x.val) (hi ⟨p.val,hP p.val⟩)
+    intro k hk
+    have suff (h : GenericTypeCondition d k P) : ∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧
         primitive w ∧ w 0=0 ∧ Nonempty (TwoPrimary (CriticalGroup w) ≃+ P) := by
-      obtain ⟨hc,q,hq,hqc,⟨iso⟩⟩ := h
+      obtain ⟨hc,q,hq,hqc,_,_,⟨iso⟩⟩ := h
       exact primitive_generic_type_sufficient d hP hc q hq hqc iso
     refine ⟨?_,suff⟩
     constructor
     · rintro ⟨w,hw,hc,⟨iso⟩⟩
-      exact generic_type_necessary d w hw hc iso
+      exact generic_type_necessary d k w hw hc iso hk
     · intro h
       obtain ⟨w,hw,hc,_,_,iso⟩ := suff h
       exact ⟨w,hw,hc,iso⟩

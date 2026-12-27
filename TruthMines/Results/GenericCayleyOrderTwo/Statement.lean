@@ -8,6 +8,7 @@ public import Mathlib.LinearAlgebra.Finsupp.Defs
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.Torsion
 public import Mathlib.Data.Nat.Log
 public import Mathlib.Data.Fintype.BigOperators
 
@@ -110,25 +111,8 @@ abbrev CriticalCokernel (R : Type*) [CommRing R] {d : ℕ} (w : Vertex d → ℕ
 abbrev CriticalGroup {d : ℕ} (w : Vertex d → ℕ) := CriticalCokernel ℤ w
 
 /-- The entire 2-primary torsion subgroup, not a fixed-precision reduction. -/
-def TwoPrimary (A : Type*) [AddCommGroup A] : AddSubgroup A where
-  carrier := {x | ∃ n : ℕ, 2^n • x=0}
-  zero_mem' := ⟨0,by simp⟩
-  add_mem' := by
-    rintro x y ⟨n,hn⟩ ⟨m,hm⟩
-    refine ⟨n+m,?_⟩
-    rw [nsmul_add,pow_add]
-    have hx : (2^n * 2^m) • x=0 := by
-      rw [mul_nsmul,hn,nsmul_zero]
-    have hy : (2^n * 2^m) • y=0 := by
-      rw [Nat.mul_comm,mul_nsmul,hm,nsmul_zero]
-    rw [hx,hy,add_zero]
-  neg_mem' := by
-    rintro x ⟨n,hn⟩
-    refine ⟨n,?_⟩
-    have h := (nsmulAddMonoidHom (2^n) : A →+ A).map_neg x
-    change ((2^n : ℕ) • (-x) : A) = -((2^n : ℕ) • x) at h
-    rw [hn,neg_zero] at h
-    exact h
+abbrev TwoPrimary (A : Type*) [AddCommGroup A] : AddSubgroup A :=
+  AddCommGroup.primaryComponent A 2
 
 /-- The image of doubling on the 2-primary subgroup. -/
 def TwicePrimary (A : Type*) [AddCommGroup A] : AddSubgroup (TwoPrimary A) :=
@@ -150,11 +134,13 @@ def CorrectedFoldAt (n : ℕ) {d : ℕ}
 /-- The explicit criterion for the isomorphism type of a finite binary
 primary group to occur at generic rank `d+1`: the known number of
 cyclic factors and realizability of the doubled type at nongeneric
-rank `d`. The count and the smaller type together determine the whole
+rank `d`, with a finite bound on the positive multiplicities determined
+by the exponent of the doubled input. The count and the smaller type together determine the whole
 finite Abelian group. -/
-def GenericTypeCondition (d : ℕ) (P : Type u) [AddCommGroup P] : Prop :=
+def GenericTypeCondition (d k : ℕ) (P : Type u) [AddCommGroup P] : Prop :=
   Nat.card (P ⧸ (nsmulAddMonoidHom 2 : P →+ P).range)=2^(2^d-1) ∧
-  ∃ q : Vertex d → ℕ, ¬generic q ∧ connected q ∧
+  ∃ q : Vertex d → ℕ, ¬generic q ∧ connected q ∧ q 0=0 ∧
+    (∀ v : Vertex d, v≠0 → 0<q v ∧ q v≤2^(k+1)) ∧
     Nonempty (TwoPrimary (CriticalGroup q) ≃+ (nsmulAddMonoidHom 2 : P →+ P).range)
 
 /-- The full two-way group correspondence with an explicit graph
@@ -166,10 +152,12 @@ graph occurs under the same correction from a primitive generic one. -/
 def Claim.full_generic_primary_correspondence : Prop :=
   ∀ d : ℕ,
     (∀ (P : Type u) [AddCommGroup P] [Finite P], (∀ p : P, ∃ n : ℕ, (2^n:ℕ) • p=0) →
-      ((∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧
-          Nonempty (TwoPrimary (CriticalGroup w) ≃+ P)) ↔ GenericTypeCondition d P) ∧
-      (GenericTypeCondition d P → ∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧
-        primitive w ∧ w 0=0 ∧ Nonempty (TwoPrimary (CriticalGroup w) ≃+ P))) ∧
+      (∃ k : ℕ, ∀ p : (nsmulAddMonoidHom 2 : P →+ P).range, (2^k:ℕ) • p=0) ∧
+      (∀ k : ℕ, (∀ p : (nsmulAddMonoidHom 2 : P →+ P).range, (2^k:ℕ) • p=0) →
+        ((∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧
+            Nonempty (TwoPrimary (CriticalGroup w) ≃+ P)) ↔ GenericTypeCondition d k P) ∧
+        (GenericTypeCondition d k P → ∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧
+          primitive w ∧ w 0=0 ∧ Nonempty (TwoPrimary (CriticalGroup w) ≃+ P)))) ∧
     (∀ w : Vertex (d+1) → ℕ, generic w → connected w →
       (∃ k : ℕ, ∀ p : TwoPrimary (CriticalGroup w), (2^(k+1):ℕ) • p=0) ∧
       (∃ e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d, e (generatorSum w)=(1,0)) ∧
