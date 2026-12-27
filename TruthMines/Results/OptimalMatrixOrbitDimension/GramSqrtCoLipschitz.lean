@@ -43,6 +43,7 @@ private theorem pad_frob (A B : Matrix ι ν 𝕜) (U : Matrix.unitaryGroup ι �
   change ‖fromRows A 0-fromBlocks (U:Matrix ι ι 𝕜) 0 0 1 * fromRows B 0‖^2=_
   simp [fromBlocks_mul_fromRows,frobenius_entry_sq,Fintype.sum_sum_type]
 
+omit [DecidableEq ι] in
 private theorem root_pad_frob (A B : Matrix ι ν 𝕜) :
     ‖rootPad A-rootPad B‖=‖gramRoot A-gramRoot B‖ := by
   apply (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp

@@ -21,6 +21,7 @@ theorem frobenius_entry_sq (A : Matrix ι ν 𝕜) :
   change ‖toLp 2 (fun i => toLp 2 (A i))‖^2=_
   simp only [PiLp.norm_sq_eq_of_L2]
 
+omit [DecidableEq ι] [DecidableEq ν] in
 theorem frobenius_gram_trace (A : Matrix ι ν 𝕜) : ‖A‖^2=RCLike.re (Aᴴ*A).trace := by
   classical
   rw [frobenius_entry_sq,Finset.sum_comm]
