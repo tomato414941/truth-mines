@@ -1,0 +1,65 @@
+module
+
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.PrincipalGauge
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.Curvature
+public import Mathlib.Analysis.Calculus.ContDiff.Defs
+
+/-! # Quantitative all-spin rigidity for reduced positive-Λ curvature fields -/
+@[expose] public section
+noncomputable section
+open Set Complex
+namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
+open Gauge FourCurrent
+
+def Claim.strictMetricMinors : Prop :=
+  ∀ {l M a rm rp rc r u : ℝ},
+  0<l → 0≤rm → rm<rp → rp<r → r<rc → 0≤a →
+  Radial.delta l M a rm=0 → Radial.delta l M a rp=0 → Radial.delta l M a rc=0 → |u|<1 →
+  let L:=physicalL l M a r u; let B:=coulombConnection l M a r u
+  let n:=physicalEnergy l M a r u; let AC:=chiralPair l M a r u
+  0<k₁ n AC.1 AC.2 B ∧ normSq (cross L AC.1 AC.2 B)<4*k₁ n AC.1 AC.2 B*k₂ n AC.1 AC.2 B
+
+def Claim.curvatureRigidity : Prop :=
+  ∀ {l M a rm rp rc x₀ x₁ y₀ y₁ N : ℝ}
+    (hl : 0<l) (hm : 0≤rm) (mr : rm<rp) (cr : rp<rc) (ha : 0≤a)
+    (rm0 : Radial.delta l M a rm=0) (rp0 : Radial.delta l M a rp=0) (rc0 : Radial.delta l M a rc=0)
+    (xx : x₀<x₁) (yy : y₀<y₁) (hN : 0≤N) (b : OrbitFrame) (r u : ℝ×ℝ→ℝ)
+    (domain : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, rp<r p ∧ r p<rc ∧ |u p|<1)
+    (regular : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
+      let z:=equivRealProdCLM.symm p
+      0<b.U z ∧ 0<b.V z ∧ b.Regular z ∧ b.Equations (3*l) z)
+    (nearby : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
+      let z:=equivRealProdCLM.symm p; let n:=Real.sqrt (physicalEnergy l M a (r p) (u p))
+      let ac:=chiralPair l M a (r p) (u p)
+      |b.energy (3*l) z-n^2|≤4*(1/16384:ℝ)*n^2 ∧
+      ‖b.L z-physicalL l M a (r p) (u p)‖≤(1/16384:ℝ)*n ∧
+      ‖b.A z-ac.1‖≤(1/16384:ℝ)*n ∧ ‖b.C z-ac.2‖≤(1/16384:ℝ)*n ∧
+      ‖b.B z-coulombConnection l M a (r p) (u p)‖≤(1/16384:ℝ)*n)
+    (currentReg : ∀i, ContDiffOn ℝ 1 (flux (b.fields (3*l)).left (b.fields (3*l)).right i)
+        (Ioo x₀ x₁ ×ˢ Ioo y₀ y₁))
+    (edge : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
+      let z:=equivRealProdCLM.symm p; let t:=min (min (p.1-x₀) (x₁-p.1)) (min (p.2-y₀) (y₁-p.2))
+      |b.weight z|≤N ∧ ‖b.P z‖≤N ∧ ‖b.Q z‖≤N ∧ ‖b.T z‖≤N*t ∧ ‖b.Udefect z‖≤N*t ∧
+      t*‖b.A z‖≤N ∧ t*‖b.C z‖≤N),
+    ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, let z:=equivRealProdCLM.symm p
+      b.T z=0 ∧ b.Udefect z=0 ∧ b.Np z= -b.E z ∧ b.Nm z= -b.E z
+
+def Claim.exactMetricRealization : Prop :=
+  ∀ {l M a rm rp rc : ℝ} (hl : 0<l) (hm : 0≤rm) (mr : rm<rp)
+    (pc : rp<rc) (ha : 0≤a) (m0 : Radial.delta l M a rm=0) (p0 : Radial.delta l M a rp=0)
+    (c0 : Radial.delta l M a rc=0),
+    ∃ X Y N : ℝ, 0<X ∧ 0<Y ∧ 0≤N ∧ ∃ (R U : ℝ→ℝ) (f : Fields),
+    (∀r, rp<r → r<rc → ∃x∈Ioo 0 X, R x=r) ∧
+    (∀u, |u|<1 → ∃y∈Ioo 0 Y, U y=u) ∧
+    (∀i, ContDiffOn ℝ 1 (flux f.left f.right i) (Ioo 0 X ×ˢ Ioo 0 Y)) ∧
+    ∀z : ℂ, z.re∈Ioo 0 X → z.im∈Ioo 0 Y →
+      let r:=R z.re;let u:=U z.im
+      let t:=min (min z.re (X-z.re)) (min z.im (Y-z.im))
+      rp<r ∧ r<rc ∧ |u|<1 ∧ 0<f.w z ∧ Jet f z ∧
+      (f.A z,f.C z)=chiralPair l M a r u ∧
+      f.B z=coulombConnection l M a r u ∧ f.L z=physicalL l M a r u ∧ f.n₂ z=physicalEnergy l M a r u ∧
+      f.w z=Real.sqrt (rho l M a r u) ∧ |f.w z|≤N ∧
+      f.T z=0 ∧ f.U z=0 ∧ f.P z=0 ∧ f.Q z=0 ∧ t*‖f.A z‖≤N ∧ t*‖f.C z‖≤N
+
+
+end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
