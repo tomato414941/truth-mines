@@ -176,14 +176,14 @@ theorem cartanCentralizerCoordinate_mul4 (u : H) (g : RealGL4)
 
 /-- The normalization by a positive compact shell in the frozen statement,
 for an actual equivariant subgroup coordinate on a full-measure chart. -/
-theorem realQuotientMeasureAbelian4_eq_equivariantShell4
+theorem realQuotientMeasureAbelian4_eq_shellMembership4
     (hH : IsClosed (H : Set RealGL4)) (hComm : ∀ x y : H, x*y = y*x)
     (B : Set H) (hBcompact : IsCompact B) (hBint : (interior B).Nonempty)
     (V : ℝ) (hV : 0 < V)
     (D : Set RealGL4) (hD : MeasurableSet D) (hfull : ∀ᵐ g ∂realGLWeighted 4, g ∈ D)
     (hstable : ∀ (u : H) (g : RealGL4), u.val*g ∈ D ↔ g ∈ D)
     (χ : RealGL4 → H) (hχ : Measurable χ)
-    (heq : ∀ (u : H) (g : RealGL4), g ∈ D → χ (u.val*g) = u*χ g) :
+    (heq : ∀ (u : H) (g : RealGL4), g ∈ D → (χ (u.val*g) ∈ B ↔ u*χ g ∈ B)) :
     realQuotientMeasureAbelian4 H hH hComm B V =
       (ENNReal.ofReal V)⁻¹ • ((realGLWeighted 4).restrict (χ ⁻¹' B)).map (inverseCoset H) := by
   let : LocallyCompactSpace M4 := inferInstanceAs (LocallyCompactSpace (Fin 4 → Fin 4 → ℝ))
@@ -220,9 +220,25 @@ theorem realQuotientMeasureAbelian4_eq_equivariantShell4
         congr 1
         field_simp [hBreal.ne']
   change quotientMeasureLCSC H (realGLWeighted 4) η hH = _
-  rw [quotientMeasureLCSC_eq_shell_restriction4 H hH (realGLWeighted 4) η D hD hfull hstable
-      χ hχ heq B hBcompact.measurableSet
+  rw [quotientMeasureLCSC_eq_shell_restriction_mem4 H hH (realGLWeighted 4) η D hD hfull hstable
+      χ hχ B hBcompact.measurableSet heq
       (by rw [hηB]; exact (ENNReal.ofReal_pos.mpr hV).ne') (by rw [hηB]; exact ENNReal.ofReal_ne_top),hηB]
+
+/-- Genuine equivariance is a special case of shell-membership
+equivariance; the latter also allows the sign of a split factor to be
+absorbed into a compact coordinate. -/
+theorem realQuotientMeasureAbelian4_eq_equivariantShell4
+    (hH : IsClosed (H : Set RealGL4)) (hComm : ∀ x y : H, x*y = y*x)
+    (B : Set H) (hBcompact : IsCompact B) (hBint : (interior B).Nonempty)
+    (V : ℝ) (hV : 0 < V)
+    (D : Set RealGL4) (hD : MeasurableSet D) (hfull : ∀ᵐ g ∂realGLWeighted 4, g ∈ D)
+    (hstable : ∀ (u : H) (g : RealGL4), u.val*g ∈ D ↔ g ∈ D)
+    (χ : RealGL4 → H) (hχ : Measurable χ)
+    (heq : ∀ (u : H) (g : RealGL4), g ∈ D → χ (u.val*g) = u*χ g) :
+    realQuotientMeasureAbelian4 H hH hComm B V =
+      (ENNReal.ofReal V)⁻¹ • ((realGLWeighted 4).restrict (χ ⁻¹' B)).map (inverseCoset H) :=
+  realQuotientMeasureAbelian4_eq_shellMembership4 H hH hComm B hBcompact hBint V hV
+    D hD hfull hstable χ hχ (fun u g hg => by rw [heq u g hg])
 
 include hcomm hmem in
 /-- Exact compatibility of the left-Cartan shell restriction with the

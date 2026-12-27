@@ -27,14 +27,14 @@ variable {G : Type*} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
 chart gives the actual normalized Weil quotient by restricting to a shell.
 The cutoff on its invariant exceptional complement is harmless because that
 complement is genuinely null for the ambient measure. -/
-theorem quotientMeasureLCSC_eq_shell_restriction4 (H : Subgroup G)
+theorem quotientMeasureLCSC_eq_shell_restriction_mem4 (H : Subgroup G)
     (hH : IsClosed (H : Set G)) (μ : Measure G) [SigmaFinite μ] [IsMulLeftInvariant μ]
     (η : Measure H) [η.IsHaarMeasure] [η.IsMulRightInvariant]
     (D : Set G) (hD : MeasurableSet D) (hfull : ∀ᵐ g ∂μ, g ∈ D)
     (hstable : ∀ (u : H) (g : G), u.val*g ∈ D ↔ g ∈ D)
     (χ : G → H) (hχ : Measurable χ)
-    (heq : ∀ (u : H) (g : G), g ∈ D → χ (u.val*g) = u*χ g)
-    (B : Set H) (hB : MeasurableSet B) (hB₀ : η B ≠ 0) (hBtop : η B ≠ ∞) :
+    (B : Set H) (hB : MeasurableSet B)
+    (heq : ∀ (u : H) (g : G), g ∈ D → (χ (u.val*g) ∈ B ↔ u*χ g ∈ B)) (hB₀ : η B ≠ 0) (hBtop : η B ≠ ∞) :
     quotientMeasureLCSC H μ η hH =
       (η B)⁻¹ • ((μ.restrict (χ ⁻¹' B)).map (inverseCoset H)) := by
   let : LocallyCompactSpace H := hH.isClosedEmbedding_subtypeVal.locallyCompactSpace
@@ -52,9 +52,9 @@ theorem quotientMeasureLCSC_eq_shell_restriction4 (H : Subgroup G)
     · have hpoint (u : H) : k (u.val*g) = B.indicator (fun _ => a) (u*χ g) := by
         rw [show k (u.val*g) = E.indicator (fun _ => a) (u.val*g) by simp [k,(hstable u g).mpr hg]]
         by_cases hu : u*χ g ∈ B
-        · have hu' : u.val*g ∈ E := by change χ (u.val*g) ∈ B; rwa [heq u g hg]
+        · have hu' : u.val*g ∈ E := by exact (heq u g hg).mpr hu
           rw [Set.indicator_of_mem hu',Set.indicator_of_mem hu]
-        · have hu' : u.val*g ∉ E := by change χ (u.val*g) ∉ B; rwa [heq u g hg]
+        · have hu' : u.val*g ∉ E := by exact mt (heq u g hg).mp hu
           rw [Set.indicator_of_notMem hu',Set.indicator_of_notMem hu]
       calc
         _ = ∫⁻ u : H, B.indicator (fun _ => a) (u*χ g) ∂η := lintegral_congr hpoint
@@ -72,5 +72,20 @@ theorem quotientMeasureLCSC_eq_shell_restriction4 (H : Subgroup G)
     Measure.map_smul] at Hq
   · exact Hq.symm
   · exact (measurable_inverseCoset H).aemeasurable
+
+
+/-- Exact shell-cutoff theorem for a genuinely equivariant subgroup coordinate. -/
+theorem quotientMeasureLCSC_eq_shell_restriction4 (H : Subgroup G)
+    (hH : IsClosed (H : Set G)) (μ : Measure G) [SigmaFinite μ] [IsMulLeftInvariant μ]
+    (η : Measure H) [η.IsHaarMeasure] [η.IsMulRightInvariant]
+    (D : Set G) (hD : MeasurableSet D) (hfull : ∀ᵐ g ∂μ, g ∈ D)
+    (hstable : ∀ (u : H) (g : G), u.val*g ∈ D ↔ g ∈ D)
+    (χ : G → H) (hχ : Measurable χ)
+    (heq : ∀ (u : H) (g : G), g ∈ D → χ (u.val*g) = u*χ g)
+    (B : Set H) (hB : MeasurableSet B) (hB₀ : η B ≠ 0) (hBtop : η B ≠ ∞) :
+    quotientMeasureLCSC H μ η hH =
+      (η B)⁻¹ • ((μ.restrict (χ ⁻¹' B)).map (inverseCoset H)) :=
+  quotientMeasureLCSC_eq_shell_restriction_mem4 H hH μ η D hD hfull hstable χ hχ B hB
+    (fun u g hg => by rw [heq u g hg]) hB₀ hBtop
 
 end TruthMines.Results.GL4BeyondEndoscopy

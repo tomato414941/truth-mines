@@ -135,12 +135,13 @@ private theorem iwasawa_NA_to_AN_factor4 (F : RealGL4 → ℝ≥0∞) (hF : Meas
     rw [rescaleEntries_group,positiveDiagonalGL_eq4]
     congr 1
     change (rootChart 4 u).val*Gn.diag d*k.val =
-      Gn.diag d*(Gn.diag d)⁻¹*(rootChart 4 u).val*Gn.diag d*k.val
+      Gn.diag d*((Gn.diag d)⁻¹*(rootChart 4 u).val*Gn.diag d)*k.val
     group
   have hI : (∫⁻ u : UpperCoordinates 4, ∫⁻ k : orthInGL 4,
       F ((rootChart 4 u).val*positiveDiagonalGL a*k.val) ∂realCompactHaar 4) =
       ∫⁻ u, Q (rescaleEntries d u) := by
     simp_rw [hr]
+    rfl
   rw [hI,← lintegral_map hQ (measurable_rescaleEntries d),map_rescaleEntries d,
     lintegral_smul_measure,smul_eq_mul,abs_of_nonneg (inv_nonneg.mpr hJ.le),
     realIwasawaDensity4_fact]
