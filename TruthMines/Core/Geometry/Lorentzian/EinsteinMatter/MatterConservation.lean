@@ -204,7 +204,6 @@ theorem proca_conservation (D : Conn) (G : LorentzianMetric I₀ M)
     simp only [map_smul,ContinuousLinearMap.coe_smul',Pi.smul_apply,smul_eq_mul]
     change μ * α ((g.musical p).symm ((H w).toLinearMap - (H.flip w).toLinearMap)) = _
     rw [map_sub,map_sub]
-    ring
   rw [hp,mvfderiv_const,zero_apply]
   calc
     _ = (μ * g.metricTrace p H) * α w := by ring
