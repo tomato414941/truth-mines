@@ -40,7 +40,10 @@ theorem rationalPlacePsi4_eq_one (v : FinPlace ℚ) (x : v.place.Completion) :
       (algebraMap ℚ v.place.Completion y-x) := by abel
   rw [he]
   rw [sub_eq_add_neg]
-  exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hyint (by simpa only [norm_neg] using hsub))
+  have hneg : ‖-(algebraMap ℚ v.place.Completion y-x)‖ ≤ 1 := by
+    rw [norm_neg]
+    exact hsub
+  exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hyint hneg)
 
 section Local
 
