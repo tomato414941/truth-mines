@@ -28,12 +28,15 @@ private theorem heckeDetCharacter_inv_mul (η : CFT.Hecke K) (g : AdelicGL n K) 
   norm_cast
   simp [CFT.Hecke.ne_zero]
 
-private theorem heckeDetCharacter_normOne_left (η : CFT.Hecke K)
+/-- The actual determinant character is invariant under rational left translation. -/
+theorem heckeDetCharacter_normOne_left (η : CFT.Hecke K)
     (u : H) (g : normOneGL n K) :
     (heckeDetCharacter n η ((u.val*g).val) : ℂ)=(heckeDetCharacter n η g.val : ℂ) := by
   obtain ⟨γ,hγ⟩ := u.property
   change (heckeDetCharacter n η (u.val.val*g.val) : ℂ)=_
-  rw [←hγ, map_mul, heckeDetCharacter_rational, one_mul]
+  rw [←hγ, map_mul]
+  change (↑(heckeDetCharacter n η (rationalGL n K γ)*heckeDetCharacter n η g.val):ℂ)=_
+  rw [heckeDetCharacter_rational,one_mul]
 
 /-- The actual rational left quotient carries the determinant character. -/
 def quotientHeckeDetCharacter (η : CFT.Hecke K) : Q→ℂ :=
@@ -84,7 +87,8 @@ local notation "ν" => normOneAutomorphicMeasure n μ
 local notation "L" => normOneL2 n μ
 local notation "u" => quotientHeckeDetCharacter (n:=n)
 
-private theorem memLp_heckeDetMul (η : CFT.Hecke K) {f : Q→ℂ} (hf : MemLp f 2 ν) :
+/-- The norm-one quotient multiplier preserves L² integrability. -/
+theorem memLp_heckeDetMul (η : CFT.Hecke K) {f : Q→ℂ} (hf : MemLp f 2 ν) :
     MemLp (fun q=>u η q*f q) 2 ν :=
   hf.congr_norm ((continuous_quotientHeckeDetCharacter η).aestronglyMeasurable.mul hf.aestronglyMeasurable)
     (.of_forall fun q=>by rw [norm_mul,norm_quotientHeckeDetCharacter,one_mul])
@@ -114,14 +118,18 @@ def heckeDetTwistLp (η : CFT.Hecke K) : L ≃ₗᵢ[ℂ] L where
     apply Lp.ext
     filter_upwards [mulDetLp_ae μ η (f+h),mulDetLp_ae μ η f,mulDetLp_ae μ η h,
       Lp.coeFn_add f h,Lp.coeFn_add (mulDetLp μ η f) (mulDetLp μ η h)] with q h₁ h₂ h₃ h₄ h₅
-    rw [h₁,h₅,h₄,h₂,h₃]
+    rw [h₁,h₅,h₄]
+    change u η q * (f q+h q)=mulDetLp μ η f q+mulDetLp μ η h q
+    rw [h₂,h₃]
     exact mul_add _ _ _
   map_smul' c f := by
     apply Lp.ext
     filter_upwards [mulDetLp_ae μ η (c•f),mulDetLp_ae μ η f,Lp.coeFn_smul c f,
       Lp.coeFn_smul c (mulDetLp μ η f)] with q h₁ h₂ h₃ h₄
-    rw [h₁,h₄,h₃,h₂]
-    change _*(c*f q)=c*(_*f q)
+    change mulDetLp μ η (c•f) q = (c • mulDetLp μ η f) q
+    rw [h₁,h₄,h₃]
+    change u η q*(c*f q)=c*(mulDetLp μ η f q)
+    rw [h₂]
     exact mul_left_comm _ _ _
   norm_map' f := by
     change ‖mulDetLp μ η f‖=‖f‖
@@ -152,7 +160,9 @@ theorem normOneRightRegular_heckeDetTwistLp (η : CFT.Hecke K)
     (heckeDetTwistLp μ η (normOneRightRegular μ g f)) q
   rw [h₃,h₄]
   change (heckeDetTwistLp μ η f) (g⁻¹•q)=_
-  exact h₂.trans (by rw [Function.comp_def,quotientHeckeDetCharacter_right,mul_assoc])
+  exact h₂.trans (by
+    change u η (g⁻¹•q)*f (g⁻¹•q)=_
+    rw [quotientHeckeDetCharacter_right,mul_assoc])
 
 def heckeDetTwistSquare (η : CFT.Hecke K) (f : squareIntegrableCusp μ) : squareIntegrableCusp μ :=
   ⟨heckeDetTwist η f.val,by
