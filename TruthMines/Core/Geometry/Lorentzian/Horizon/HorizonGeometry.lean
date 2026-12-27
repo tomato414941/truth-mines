@@ -46,16 +46,16 @@ variable {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H)
 namespace KillingHorizon
 
 /-- Genuine tangent directions of the embedded horizon in the ambient fibre. -/
-def tangent (A : KillingHorizon (X := X) G H) (q : H) : Submodule ℝ (TangentSpace Iₘ (A.map q)) :=
-  LinearMap.range (mfderiv Iₕ Iₘ A.map q).toLinearMap
+def tangent {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (q : H) : Submodule ℝ (TangentSpace Iₘ ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) :=
+  LinearMap.range (mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q).toLinearMap
 
-theorem tangent_iff_normal (A : KillingHorizon (X := X) G H) (q : H) (v : TangentSpace Iₘ (A.map q)) :
-    v ∈ A.tangent q ↔ G.form (A.map q) (A.generator (A.map q)) v = 0 := by
-  rw [tangent,A.tangent_normal]
+theorem tangent_iff_normal {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (q : H) (v : TangentSpace Iₘ ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) :
+    v ∈ A.tangent q ↔ G.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) v = 0 := by
+  rw [tangent,(KillingHorizon.tangent_normal (X := X) (E := E) (M := M) (H := H) (G := G) A)]
   rfl
 
-theorem generator_tangent (A : KillingHorizon (X := X) G H) (q : H) : A.generator (A.map q) ∈ A.tangent q :=
-  (A.tangent_iff_normal q _).2 (A.generator_null q)
+theorem generator_tangent {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (q : H) : (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ∈ A.tangent q :=
+  (A.tangent_iff_normal q _).2 ((KillingHorizon.generator_null (X := X) (E := E) (M := M) (H := H) (G := G) A) q)
 
 private theorem scalar_multiple_of_annihilator (g : PseudoRiemannianMetric Iₘ M)
     (p : M) (K W : TangentSpace Iₘ p) (hK : K ≠ 0)
@@ -91,68 +91,68 @@ private theorem scalar_multiple_of_annihilator (g : PseudoRiemannianMetric Iₘ 
 /-- On the actual null horizon, the derivative of the generator in every
 tangent direction is a multiple of the generator. The null second form
 vanishes, as a consequence of Killing's equation and exterior naturality. -/
-theorem covariant_generator_tangent (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
-    (ht : D.torsion = 0) (q : H) (v : TangentSpace Iₘ (A.map q)) (hv : v ∈ A.tangent q) :
-    ∃! a : ℝ, D A.generator (A.map q) v = a • A.generator (A.map q) := by
+theorem covariant_generator_tangent {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
+    (ht : D.torsion = 0) (q : H) (v : TangentSpace Iₘ ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) (hv : v ∈ A.tangent q) :
+    ∃! a : ℝ, D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) v = a • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) := by
   let g := G.toPseudoRiemannianMetric
-  let K := A.generator
-  let B := metricLowerOneForm g K A.smooth_generator
-  have hzero (s : H) : (B.field (A.map s)).compContinuousLinearMap (mfderiv Iₕ Iₘ A.map s) = 0 := by
+  let K := (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)
+  let B := metricLowerOneForm g K (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A)
+  have hzero (s : H) : (B.field ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s)).compContinuousLinearMap (mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s) = 0 := by
     apply ContinuousAlternatingMap.ext
     intro z
-    have e := metricLowerOneForm_apply g K A.smooth_generator (A.map s)
-      (mfderiv Iₕ Iₘ A.map s (z 0))
+    have e := metricLowerOneForm_apply g K (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s)
+      (mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s (z 0))
     rw [formOne_apply] at e
-    change B.field (A.map s) (fun i => mfderiv Iₕ Iₘ A.map s (z i)) = 0
-    have eq : (fun i => mfderiv Iₕ Iₘ A.map s (z i)) = ![mfderiv Iₕ Iₘ A.map s (z 0)] := by
+    change B.field ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s) (fun i => mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s (z i)) = 0
+    have eq : (fun i => mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s (z i)) = ![mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s (z 0)] := by
       funext i
       fin_cases i
       rfl
     rw [eq,e]
     exact (A.tangent_iff_normal s _).1 ⟨z 0,rfl⟩
-  have hd := exteriorDerivative_pullback_eq_zero B A.map A.embedded.contMDiff hzero q
-  apply scalar_multiple_of_annihilator g _ _ _ (A.generator_ne_zero q)
+  have hd := exteriorDerivative_pullback_eq_zero B (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.embedded (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiff hzero q
+  apply scalar_multiple_of_annihilator g _ _ _ ((KillingHorizon.generator_ne_zero (X := X) (E := E) (M := M) (H := H) (G := G) A) q)
   intro w hw
   obtain ⟨u,hu⟩ := hv
   obtain ⟨z,hz⟩ := (A.tangent_iff_normal q w).2 hw
   have e := congrArg (fun C : (TangentSpace Iₕ q) [⋀^Fin 2]→L[ℝ] ℝ => C ![u,z]) hd
-  change B.exteriorDerivative.field (A.map q)
-    (fun i => mfderiv Iₕ Iₘ A.map q (![(u : TangentSpace Iₕ q),z] i)) = 0 at e
-  have eq : (fun i => mfderiv Iₕ Iₘ A.map q (![(u : TangentSpace Iₕ q),z] i)) = ![v,w] := by
+  change B.exteriorDerivative.field ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)
+    (fun i => mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q (![(u : TangentSpace Iₕ q),z] i)) = 0 at e
+  have eq : (fun i => mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q (![(u : TangentSpace Iₕ q),z] i)) = ![v,w] := by
     funext i
     fin_cases i <;> assumption
-  rw [eq,komarBilin_eq_half_exterior g D hc ht K A.smooth_generator A.killing] at e
-  change 2 * g.form (A.map q) (D K (A.map q) v) w = 0 at e
+  rw [eq,komarBilin_eq_half_exterior g D hc ht K (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A)] at e
+  change 2 * g.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (D K ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) v) w = 0 at e
   linarith only [e]
 
 /-- Surface gravity, as the unique coefficient in the actual non-affine
 geodesic equation of the nonzero null generator. -/
-def surfaceGravity (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
+def surfaceGravity {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
     (ht : D.torsion = 0) (q : H) : ℝ :=
   (A.covariant_generator_tangent D hc ht q _ (A.generator_tangent q)).choose
 
-theorem surfaceGravity_spec (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
+theorem surfaceGravity_spec {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
     (ht : D.torsion = 0) (q : H) :
-    D A.generator (A.map q) (A.generator (A.map q)) = A.surfaceGravity D hc ht q • A.generator (A.map q) :=
+    D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) = A.surfaceGravity D hc ht q • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) :=
   (A.covariant_generator_tangent D hc ht q _ (A.generator_tangent q)).choose_spec.1
 
 /-- This uses the actual generator norm, not a scalar ansatz for the surface
 gravity. The identity holds in every ambient tangent direction at the horizon. -/
-theorem generator_norm_derivative (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
-    (ht : D.torsion = 0) (q : H) (v : TangentSpace Iₘ (A.map q)) :
-    mvfderiv Iₘ (G.toPseudoRiemannianMetric.pairField A.generator A.generator) (A.map q) v =
-      -2 * A.surfaceGravity D hc ht q * G.form (A.map q) (A.generator (A.map q)) v := by
+theorem generator_norm_derivative {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
+    (ht : D.torsion = 0) (q : H) (v : TangentSpace Iₘ ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) :
+    mvfderiv Iₘ (G.toPseudoRiemannianMetric.pairField (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) v =
+      -2 * A.surfaceGravity D hc ht q * G.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) v := by
   let g := G.toPseudoRiemannianMetric
-  let K := A.generator
-  have hm := (A.smooth_generator (A.map q)).mdifferentiableAt (by simp)
-  have e := hc (A.map q) K K hm hm v
-  have sk := komarBilin_skew g D hc ht K A.smooth_generator A.killing (A.map q) v (K (A.map q))
-  change g.form (A.map q) (D K (A.map q) v) (K (A.map q)) =
-    -g.form (A.map q) (D K (A.map q) (K (A.map q))) v at sk
+  let K := (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)
+  have hm := ((KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)).mdifferentiableAt (by simp)
+  have e := hc ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) K K hm hm v
+  have sk := komarBilin_skew g D hc ht K (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) v (K ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))
+  change g.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (D K ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) v) (K ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) =
+    -g.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (D K ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (K ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))) v at sk
   rw [A.surfaceGravity_spec D hc ht q,map_smul,smul_apply,smul_eq_mul] at sk
-  change mvfderiv Iₘ (g.pairField K K) (A.map q) v =
-    g.form (A.map q) (D K (A.map q) v) (K (A.map q)) +
-    g.form (A.map q) (D K (A.map q) v) (K (A.map q)) at e
+  change mvfderiv Iₘ (g.pairField K K) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) v =
+    g.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (D K ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) v) (K ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) +
+    g.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) (D K ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) v) (K ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) at e
   rw [e,sk]
   ring
 
