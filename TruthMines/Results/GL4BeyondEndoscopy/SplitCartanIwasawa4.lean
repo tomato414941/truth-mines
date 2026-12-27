@@ -20,6 +20,7 @@ open scoped Classical BigOperators Matrix Matrix.Norms.Operator ENNReal Topology
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet
+open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.MeasureTheory.InverseCoset
 
@@ -40,11 +41,13 @@ theorem realGLWeighted4_exact_Haar :
     rw [show (4:ℂ) = 2+2 by norm_num,Complex.Gammaℝ_add_two (by norm_num),hg2]
     field_simp [Complex.ofReal_ne_zero.mpr Real.pi_ne_zero]
   have hg : (∏ j : Fin 4, Complex.Gammaℝ ((j.val:ℂ)+1)).re = (2*Real.pi^4)⁻¹ := by
-    rw [Fin.prod_univ_four]
-    norm_num [Complex.Gammaℝ_one,hg2,hg3,hg4]
-    push_cast
-    ring_nf
-    field_simp [Real.pi_ne_zero]
+    have hp : (∏ j : Fin 4, Complex.Gammaℝ ((j.val:ℂ)+1)) =
+        (((2*Real.pi^4)⁻¹ : ℝ):ℂ) := by
+      rw [Fin.prod_univ_four]
+      norm_num [Complex.Gammaℝ_one,hg2,hg3,hg4]
+      push_cast
+      field_simp [Complex.ofReal_ne_zero.mpr Real.pi_ne_zero] <;> ring
+    rw [hp,Complex.ofReal_re]
   have h := realGLHaar_eq_entry_determinant_density 4
   rw [hg] at h
   rw [h,smul_smul,← ENNReal.ofReal_mul (by positivity),mul_inv_cancel₀ (by positivity),
@@ -88,8 +91,8 @@ probability K and the full signed diagonal calibration. -/
 theorem realGLWeighted4_AN_lintegral (F : RealGL4 → ℝ≥0∞) (hF : Measurable F) :
     (∫⁻ g, F g ∂realGLWeighted 4) =
       ENNReal.ofReal (2*Real.pi^4)*16 *
-        (∫⁻ a, positiveTorusDensity4 a * ∫⁻ u : UpperCoordinates 4, ∫⁻ k : orthInGL 4,
-          F (positiveDiagonalGL a * (rootChart 4 u).val * k.val) ∂realCompactHaar 4
+        (∫⁻ a, positiveTorusDensity4 a * (∫⁻ u : UpperCoordinates 4, ∫⁻ k : orthInGL 4,
+          F (positiveDiagonalGL a * (rootChart 4 u).val * k.val) ∂realCompactHaar 4)
           ∂positiveDiagonalLebesgue 4) := by
   let : IsProbabilityMeasure (realCompactHaar 4) := realCompactHaar_isProbability 4
   let : SecondCountableTopology RealGL4 := generalLinearGroup_secondCountable 4
@@ -97,34 +100,35 @@ theorem realGLWeighted4_AN_lintegral (F : RealGL4 → ℝ≥0∞) (hF : Measurab
   rw [realGLWeighted4_exact_Haar,lintegral_smul_measure,smul_eq_mul,realGLHaar_iwasawa_lintegral 4 F hF]
   let G (a : positiveDiagonal 4) (u : UpperCoordinates 4) (k : orthInGL 4) :=
     F (positiveDiagonalGL a * (rootChart 4 u).val * k.val)
-  have hG : Measurable (Function.uncurry fun a => Function.uncurry (G a)) := by
-    have hC : Continuous (fun p : (positiveDiagonal 4 × (UpperCoordinates 4 × orthInGL 4)) =>
-        positiveDiagonalGL p.1 * (rootChart 4 p.2.1).val * p.2.2.val) := by
-      -- Both factors are the native positive Borel homeomorphism on its
-      -- coordinate axes, hence continuous.
-      have hA : Continuous (fun a : positiveDiagonal 4 => positiveDiagonalGL a) := by
-        have hB := (continuous_subtype_val.comp (continuous_realBorelOfNA 4)).comp
-          (continuous_id.prodMk (continuous_const : Continuous (fun _ : positiveDiagonal 4 => (0:UpperCoordinates 4))))
-        convert hB using 1
-        funext a
-        change _ = (rootChart 4 0).val * positiveDiagonalGL a
-        have hN : (rootChart 4 0).val = 1 := by
-          apply Units.ext
-          ext i j
-          fin_cases i <;> fin_cases j <;> rfl
-        rw [hN,one_mul]
-      have hN : Continuous (fun u : UpperCoordinates 4 => (rootChart 4 u).val) := by
-        let e : positiveDiagonal 4 := ⟨fun _ => 1,fun _ => zero_lt_one⟩
-        have hB := (continuous_subtype_val.comp (continuous_realBorelOfNA 4)).comp
-          ((continuous_const : Continuous (fun _ : UpperCoordinates 4 => e)).prodMk continuous_id)
-        convert hB using 1
-        funext u
-        change _ = (rootChart 4 u).val * positiveDiagonalGL e
-        have hE : positiveDiagonalGL e = 1 := by apply Units.ext; ext i j; fin_cases i <;> fin_cases j <;> rfl
-        rw [hE,mul_one]
-      exact ((hA.comp continuous_fst).mul (hN.comp continuous_snd.fst)).mul
-        (continuous_subtype_val.comp continuous_snd.snd)
-    exact hF.comp hC.measurable
+  have hG : Measurable (fun p : positiveDiagonal 4 × (UpperCoordinates 4 × orthInGL 4) =>
+      G p.1 p.2.1 p.2.2) := by
+    have hA : Continuous (fun a : positiveDiagonal 4 => positiveDiagonalGL a) := by
+      apply (realGL_chart 4).isEmbedding.isInducing.continuous_iff.mpr
+      change Continuous (fun a : positiveDiagonal 4 => Matrix.diagonal a.val)
+      apply continuous_matrix
+      intro i j
+      by_cases hij : i=j
+      · subst j
+        simp only [Matrix.diagonal_apply_eq]
+        exact (continuous_apply i).comp continuous_subtype_val
+      · simp only [Matrix.diagonal_apply_ne _ hij]
+        exact continuous_const
+    have hN : Continuous (fun u : UpperCoordinates 4 => (rootChart 4 u).val) := by
+      apply (realGL_chart 4).isEmbedding.isInducing.continuous_iff.mpr
+      change Continuous (fun u : UpperCoordinates 4 => (Unitriangular.ofUpper u).toMatrix)
+      apply continuous_matrix
+      intro i j
+      by_cases hij : i < j
+      · simp only [Unitriangular.ofUpper_apply _ hij]
+        exact continuous_apply _
+      · by_cases he : i=j
+        · subst j; simp [Unitriangular.ofUpper]
+        · have hm (u : UpperCoordinates 4) : (Unitriangular.ofUpper u).toMatrix i j = 0 := by
+            simp [Unitriangular.ofUpper,hij,he]
+          simp_rw [hm]
+          exact continuous_const
+    exact hF.comp (((hA.comp continuous_fst).mul (hN.comp continuous_snd.fst)).mul
+        (continuous_subtype_val.comp continuous_snd.snd)).measurable
   have hInner (a : positiveDiagonal 4) :
       realIwasawaDensity a * (∫⁻ u : UpperCoordinates 4, ∫⁻ k : orthInGL 4,
         F ((rootChart 4 u).val * positiveDiagonalGL a * k.val) ∂realCompactHaar 4) =
@@ -133,14 +137,18 @@ theorem realGLWeighted4_AN_lintegral (F : RealGL4 → ℝ≥0∞) (hF : Measurab
     let d := positiveDiagonalUnits4 a
     let J := rootJacobian d
     have hJ : 0 < J := Finset.prod_pos fun p _ => div_pos (a.property p.val.2) (a.property p.val.1)
-    have hGa : Measurable (Function.uncurry (G a)) := hG.comp (measurable_const.prodMk measurable_id)
+    have hGa : Measurable (fun p : UpperCoordinates 4 × orthInGL 4 => G a p.1 p.2) :=
+      hG.comp (measurable_const.prodMk measurable_id)
     let Q (u : UpperCoordinates 4) := ∫⁻ k : orthInGL 4, G a u k ∂realCompactHaar 4
     have hQ : Measurable Q := hGa.lintegral_prod_right'
     have hr (u : UpperCoordinates 4) (k : orthInGL 4) :
         F ((rootChart 4 u).val*positiveDiagonalGL a*k.val) = G a (rescaleEntries d u) k := by
       change _ = F (positiveDiagonalGL a*(rootChart 4 (rescaleEntries d u)).val*k.val)
       rw [rescaleEntries_group,positiveDiagonalGL_eq4]
-      rfl
+      change F _ = F _
+      congr 1
+      dsimp [d]
+      group
     have hI : (∫⁻ u : UpperCoordinates 4, ∫⁻ k : orthInGL 4,
         F ((rootChart 4 u).val*positiveDiagonalGL a*k.val) ∂realCompactHaar 4) =
         ∫⁻ u, Q (rescaleEntries d u) := by
@@ -162,7 +170,6 @@ theorem realGLWeighted4_AN_lintegral (F : RealGL4 → ℝ≥0∞) (hF : Measurab
           G p.1.1 p.1.2 p.2) := hG.comp
         (measurable_fst.fst.prodMk (measurable_fst.snd.prodMk measurable_snd))
       exact hp.lintegral_prod_right'.lintegral_prod_right')
-  rw [lintegral_const_mul 16 hMeas,mul_assoc]
-  rfl
+  rw [lintegral_const_mul 16 hMeas,← mul_assoc]
 
 end TruthMines.Results.GL4BeyondEndoscopy
