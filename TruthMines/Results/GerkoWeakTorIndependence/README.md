@@ -4,11 +4,18 @@
 
 A. A. Gerko, *On the structure of the set of semidualizing complexes*,
 Illinois Journal of Mathematics **48** (2004), 965–976, Definition 4.1,
-Definition 4.2 and Remark 4.4 (p. 969), asks whether weak
-Tor-independence implies strong Tor-independence for more than two
-modules. The [article](https://projecteuclid.org/journals/illinois-journal-of-mathematics/volume-48/issue-3/On-the-structure-of-the-set-of-semidualizing-complexes/10.1215/ijm/1258131064.short)
+Definition 4.2 and Remark 4.4 (p. 969; DOI
+[10.1215/ijm/1258131064](https://doi.org/10.1215/ijm/1258131064)),
+poses the following question:
+
+> It is not clear whether weak Tor-independence implies strong Tor-independence if $n>2$.
+
+Section 4 assumes an Artin ring and finitely generated modules. The
+[article](https://projecteuclid.org/journals/illinois-journal-of-mathematics/volume-48/issue-3/On-the-structure-of-the-set-of-semidualizing-complexes/10.1215/ijm/1258131064.short)
 and [readable copy, p. 969](https://openreview.net/pdf?id=3HGsu8wyh2B#page=5)
-give the precise definitions. The full derived tensor product must
+give the precise definitions. The readable copy may require browser
+verification; the original wording above identifies the question
+independently of the link. The full derived tensor product must
 have homology concentrated in one degree for weak independence;
 strong independence requires the same for every subfamily.
 
@@ -61,6 +68,14 @@ equivalent and yield homotopy-equivalent tensor complexes, so the
 existential formulation by resolutions in the statement gives the
 usual homology condition.
 
+A short conceptual check is that after tensoring with (C=S), the
+periodic complexes resolve (S/(x)) and (S/(y)). Their tensor over (S)
+is the external tensor over the field of the two standard dual-number
+resolutions, so its homology is just the field in degree zero. In
+particular, the pairs (A,C) and (B,C) are Tor-independent; (A,B) is
+the failing pair. The formal all-degree coordinate proof below
+establishes actual triple homology without using this shortcut.
+
 Degree (n) of the totalization has (n+1) copies of (S),
 indexed by (p+q=n). The standard differential becomes
 ((dv)_p=xv_{p+1}+yv_p) in characteristic two. The formal proof
@@ -81,19 +96,29 @@ cutoff in either calculation.
   Gerko's Remark 4.4 (2004), not its specialized use in the chain
   problem. H. Altmann and S. K. Sather-Wagstaff,
   [arXiv:2012.03361](https://arxiv.org/abs/2012.03361), Introduction,
-  explicitly note that the finite modules in Gerko's Theorem 4.5
-  need not themselves be semidualizing; their Theorem 1.1 extends
-  a bound for strongly independent modules to general local rings.
+  give a complementary embedding-codepth bound for strongly
+  independent modules over general local rings in their Theorem 1.1.
+  The unrestricted finite-module scope follows from Gerko's own
+  Section 4.
 * [*Chains of semidualizing modules*, arXiv:1611.05790](https://arxiv.org/abs/1611.05790),
-  Definition 3.2, uses the same definitions. It gives consequences
-  under stronger suitable-chain hypotheses; it is not a negative
-  answer to Remark 4.4.
+  Definition 3.2, uses the same definitions, and Theorem 3.3
+  restates Gerko's bound for nonfree strongly independent modules.
+  Its suitable-chain results assume stronger hypotheses; it does
+  not give a negative answer to Remark 4.4.
+* Dibaei–Gheibi, [arXiv:1112.2353, Proposition 4.3](https://arxiv.org/pdf/1112.2353#page=13),
+  characterize strong sequences of exact zero divisors by
+  subfamily Tor vanishing. This does not settle full-product
+  vanishing versus pairwise vanishing for arbitrary modules.
 * Banerjee–Chardin–Holanda,
   [arXiv:2604.20646, Theorem 2.6(1)(b)](https://arxiv.org/pdf/2604.20646#page=5),
   prove multiple-Tor vanishing descends to subfamilies over regular
-  local rings containing a field. The present ring is singular,
-  and proves that the analogous implication is false without
-  that regularity assumption.
+  local rings containing a field. Their
+  [Definition 4.2 and Remark 4.14](https://arxiv.org/html/2604.20646v1#S4)
+  distinguish ordinary from strong multi-Tor independence of ideals
+  and identify the conditions under regularity. Here all three
+  modules are cyclic: the ideals `(x), (y), (z)` separate precisely
+  those two notions in our singular Artinian ring. The analogous
+  unrestricted implication is false.
 * Searches on 27 December 2026 covered the named question,
   weak versus strong Tor-independence and exact zero divisor /
   idealization counterexamples, arXiv and relevant public-index,
