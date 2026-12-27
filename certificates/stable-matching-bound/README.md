@@ -1,4 +1,4 @@
-# Stable Matching Upper Bound (`2.7826^n`)
+# Bidirectional Weight Certificate (`exp(S) < 2.7826`)
 
 Exact rational and independent fixed-point certificates verifying a bidirectional weight vector (`exp(S) < 2.7826`) against monotonicity, scalar constraints, `H2`, and a modified/relaxed `H3` condition. Sufficiency of this modified `H3` for the Ghorbani–Mnich branching-potential reduction (which establishes $O(2.81^n)$) is not proved within this certificate directory.
 

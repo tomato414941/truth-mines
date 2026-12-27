@@ -1,6 +1,6 @@
 schema_version = 1
 family = "periodic-billiards-in-the-forty-five-degree-cone"
-description = "Exact scaled-integer and symbolic unfolding certificate for stable periodic billiard trajectories on the angular cone alpha in (0, 5/8], |d| <= 1/64 (excluding the right isosceles triangle alpha = beta = pi/4; obtuse leaves gamma in (90, 100) degrees and alpha > 5/8 rely on Schwartz's 100 Degree Theorem)."
+description = "Exact scaled-integer and symbolic unfolding certificate for stable periodic billiard trajectories on the angular cone alpha in (0, 5/8], |d| <= 1/64 (beta = pi/4 + d*alpha, gamma = 3*pi/4 - alpha*(1+d) > 90 deg, containing no right triangles; obtuse leaves gamma in (90, 100) deg rely on Schwartz's 100 Degree Theorem; for alpha > 5/8, Schwartz covers obtuse triangles, Fagnano covers acute triangles, and right triangles have no stable periodic paths by Hooper's theorem)."
 
 [[claims]]
 id = "complete-45-degree-angular-cone"

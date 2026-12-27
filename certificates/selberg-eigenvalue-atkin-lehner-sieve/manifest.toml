@@ -17,7 +17,7 @@ sha256 = "4719466a471642ec41824df229410b4206fcc9a78639b44770cb7a8f8b6ef72b"
 
 [[claims.inputs]]
 path = "check_transform_identities.py"
-sha256 = "bfc0a7f5b729a32dd63e4f88b3d2e173d04a33222821b40fa77a722cf22ce37c"
+sha256 = "4bdcb2dbdb396e72ab8f4220d94172bdef4cbfce781785bbe37527d9be3133f7"
 
 [[claims.inputs]]
 path = "check_known_maass_forms.py"
@@ -33,7 +33,7 @@ sha256 = "cd1f7aa433952a720f44ae8b41be3cc0d4a841733741b60d7f5715686fefae29"
 
 [[claims.inputs]]
 path = "class_trace.py"
-sha256 = "4236e20bc205bb2d02c72d57001edf62f5d3563335c136df9d08a35ba974819b"
+sha256 = "e0881348cc2415c8dc4f2a36ad031fde784b36cb8a66f30c04c518043b877b0c"
 
 [[claims.inputs]]
 path = "positivity_certificate.py"
@@ -151,7 +151,7 @@ sha256 = "cd1f7aa433952a720f44ae8b41be3cc0d4a841733741b60d7f5715686fefae29"
 
 [[claims.inputs]]
 path = "class_trace.py"
-sha256 = "4236e20bc205bb2d02c72d57001edf62f5d3563335c136df9d08a35ba974819b"
+sha256 = "e0881348cc2415c8dc4f2a36ad031fde784b36cb8a66f30c04c518043b877b0c"
 
 [[claims.inputs]]
 path = "positivity_certificate.py"

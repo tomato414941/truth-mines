@@ -4,10 +4,12 @@ Exact rational dual and primal certificate for the relaxed length-profile infimu
 
 ## Mathematical formulation
 
-Here $W$ denotes the infimum of the normalized energy functional $W(L)$ over symmetric monotone length profiles $L$ on $(0, \pi)$ with $L(\pi - t) = L(t)$ and closure normalization:
+A **length profile** on $(0, \pi)$ is a function $L(t) = \mu_1((0, t]) + \mu_2((t, \pi])$, where $\mu_1$ and $\mu_2$ are positive measures on $(0, \pi]$ of total mass $2\pi$ satisfying the closure condition $\int_{(0, \pi]} \cos t\, d(\mu_1 - \mu_2)(t) = 0$. The normalized energy functional is
+$$W(L) = 2\pi \int_0^\pi \frac{\sin^2 t}{L(t)^2}\, dt,$$
+and $W = \inf_L W(L)$ denotes the infimum over **all** admissible length profiles $L$ (neither symmetry nor monotonicity is assumed in the admissible class):
 
-- **Dual lower bound (`dual_lower_bound`)**: For cutoff angles $0 < t_1 < t_2 < \pi/2$, the piecewise dual multiplier gives rational enclosures $K(t_1, t_2)$ and $m(t_1, t_2)$ such that $W(L) \ge 4 K(t_1, t_2)^3 / (\pi \max(1, m(t_1, t_2))^2)$ for every admissible length profile $L$.
-- **Primal upper bound (`primal_upper_bound`)**: Setting $r = \sin(t_1)^{1/3}$ with $\sin(t_2) \le 8 \sin(t_1)$, the explicit piecewise length profile $L(t) = C r$ on $(0, t_1]$, $C \sin(t)^{1/3}$ on $(t_1, t_2)$, and $2 C r$ on $[t_2, \pi/2]$ (continued by $L(\pi - t) = L(t)$ and normalized so $C r \le 2\pi/3$) certifies $W \le W(L) \le 0.9622184991$.
+- **Dual lower bound (`dual_lower_bound`)**: Using the fixed certificate cutoffs $t_1 = \mathrm{BASE\_ANGLE} = 619/5000$ and $t_2 = \mathrm{CAP\_ANGLE} = 282969/200000$ (`certify_pointwise_weight.py:27-28`), the piecewise dual multiplier produces rational enclosures $K(t_1, t_2)$ and $m(t_1, t_2)$ certifying $W(L) \ge 4 K(t_1, t_2)^3 / (\pi \max(1, m(t_1, t_2))^2) \ge 0.9622182822$ universally for every admissible length profile $L$.
+- **Primal upper bound (`primal_upper_bound`)**: At those same cutoffs $t_1 = 619/5000$ and $t_2 = 282969/200000$, setting $r = \sin(t_1)^{1/3}$ (with $\sin(t_2) \le 8 \sin(t_1)$ checked), the single explicit symmetric witness profile defined by $L(t) = C r$ on $(0, t_1]$, $C \sin(t)^{1/3}$ on $(t_1, t_2)$, and $2 C r$ on $[t_2, \pi/2]$ and extended symmetrically by $L(\pi - t) = L(t)$ — where $C$ is fixed by the closure identity $\pi / C = r(1 - \cos t_1) + \int_{t_1}^{t_2} \sin(t)^{4/3}\, dt + 2 r \cos t_2$ (`certify_pointwise_weight.py:265`) and the admissibility guard $C r \le 2\pi / 3$ is verified afterwards (`lines 266-267`) — certifies $W \le W(L) \le 0.9622184991$.
 
 ## Files
 
