@@ -113,7 +113,8 @@ theorem conductorBoxTransform4_injective (r : ι → ℝ) (hr : ∀ i, r i ≠ 1
               rw [Finset.prod_mul_distrib]
               ring
           _ = c t * ∏ i : ι, (if t i = k i then 1 else 0) := by
-              rw [← Fintype.prod_sum]
+              rw [← Fintype.prod_sum (fun i x =>
+                boxRecovery4 (r i) (k i) x * conductorBoxTail4 (r i) x (t i))]
               simp_rw [boxRecovery4_mul (r _) (hr _)]
           _ = if t=k then c t else 0 := by
               by_cases ht : t=k

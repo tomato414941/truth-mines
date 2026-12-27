@@ -130,10 +130,10 @@ theorem localConductorLatticeDual4_index (M : AddSubgroup Z)
   let : Finite G := localGorensteinFiniteQuotient4 P v hP
   let : Fintype G := Fintype.ofFinite G
   have hk : K.index = M.index :=
-    AddSubgroup.index_map_eq (localConductorQuotientMap4_surjective P v hP)
+    AddSubgroup.index_map_eq M (localConductorQuotientMap4_surjective P v hP)
       (by rw [localConductorQuotientMap4_ker]; exact hM)
   have hj : J.index = N.index :=
-    AddSubgroup.index_map_eq (localConductorQuotientMap4_surjective P v hP)
+    AddSubgroup.index_map_eq N (localConductorQuotientMap4_surjective P v hP)
       (by rw [localConductorQuotientMap4_ker]; exact localConductorLatticeDual4_containsConductor P v hP M)
   have he : J = conductorAnnihilator4 (localConductorCharacter4 P v hP)
       (localConductorCharacter4_comm P v hP) K :=
