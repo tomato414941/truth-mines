@@ -64,7 +64,7 @@ private theorem traceEntry_indicator_range4 (f : RealGL4 → ℂ) :
       trivialTraceEntryIntegrand4 f := by
   filter_upwards [ae_krylovFrame4_det_ne_zero] with A hA
   by_cases hd : A.det ≠ 0
-  · exact Set.indicator_of_mem ⟨hd,hA⟩ _
+  · exact Set.indicator_of_mem (show A ∈ quarticMatrixChartRange4 from ⟨hd,hA⟩) _
   · rw [Set.indicator_of_notMem (show A ∉ quarticMatrixChartRange4 from fun h => hd h.1),
       trivialTraceEntryIntegrand4]
     symm
@@ -132,9 +132,11 @@ theorem archTrivialTrace4_eq_thickFrames (f : RealGL4 → ℂ) (hf : IsAdmissibl
     _ = ∫ A in quarticMatrixChartRange4, F A ∂realMatrixMeasure 4 := by
       rw [← integral_indicator isOpen_quarticMatrixChartRange4.measurableSet]
       exact integral_congr_ae (traceEntry_indicator_range4 f).symm
-    _ = ∫ x, J x ∂realMatrixMeasure 4 := by
-      rw [← integral_indicator isOpen_quarticMatrixChartDomain4.measurableSet]
-      exact quarticMatrixChart_integral4 F
+    _ = ∫ x in quarticMatrixChartDomain4,
+        (|(chartFrame4 x).det|⁻¹ ^ 3 : ℝ) • F (quarticMatrixChart4 x) ∂realMatrixMeasure 4 :=
+      quarticMatrixChart_integral4 F
+    _ = ∫ x, J x ∂realMatrixMeasure 4 :=
+      (integral_indicator isOpen_quarticMatrixChartDomain4.measurableSet).symm
     _ = ∫ p : V4 × U4, G p := by
       rw [he]
       exact measurePreserving_coefficientFrameEquiv4.integral_comp coefficientFrameEquiv4.measurableEmbedding G
@@ -172,7 +174,7 @@ theorem thickFrameIntegrand4_integral (f : RealGL4 → ℂ) (d : V4) :
           change (P.val * companionMatrix4 (quarticCompanionCoeff4 b c) * P⁻¹.val).det = _
           rw [Matrix.det_units_conj,companionCoefficientsToQuartic4_inv,companionMatrix4_det]
         rw [← hg,trivialTraceEntryIntegrand4,ite_eq_left (show g.val ∈ matrixDetShell4 from by
-            change |g.val.det| ∈ _
+            change |g.val.det| ∈ Icc (1:ℝ) (Real.exp 1)
             rw [hdet,abs_neg]
             exact hd),unitsOfMatrix4_group_val,hdet,abs_neg,smul_smul,smul_smul,mul_comm]
       · rw [not_ne_iff.mp hu,abs_zero,_root_.inv_zero]
@@ -186,12 +188,13 @@ theorem thickFrameIntegrand4_integral (f : RealGL4 → ℂ) (d : V4) :
       · let P := unitsOfMatrix4 (freeFrame4 u)
         have hdet : (freeFrame4 u*companionMatrix4 d*(freeFrame4 u)⁻¹).det = -d 0 := by
           rw [← unitsOfMatrix4_val _ hu,← GeneralLinearGroup.coe_inv,Matrix.det_units_conj,companionMatrix4_det]
-        rw [trivialTraceEntryIntegrand4,ite_eq_right (show _ ∉ matrixDetShell4 from by
-          change ¬ |(freeFrame4 u*companionMatrix4 d*(freeFrame4 u)⁻¹).det| ∈ _
+        rw [trivialTraceEntryIntegrand4,ite_eq_right (show freeFrame4 u*companionMatrix4 d*(freeFrame4 u)⁻¹ ∉ matrixDetShell4 from by
+          change ¬ |(freeFrame4 u*companionMatrix4 d*(freeFrame4 u)⁻¹).det| ∈ Icc (1:ℝ) (Real.exp 1)
           rw [hdet,abs_neg]
           exact hd),smul_zero]
       · rw [not_ne_iff.mp hu,abs_zero,_root_.inv_zero]
         norm_num
-    rw [he,integral_zero]
+    rw [he]
+    exact integral_zero _ _
 
 end TruthMines.Results.GL4BeyondEndoscopy
