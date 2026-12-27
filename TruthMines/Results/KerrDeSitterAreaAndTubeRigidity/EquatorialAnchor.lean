@@ -54,19 +54,30 @@ theorem equatorial_pair {l M a r : ℝ} (hl : 0≤l) (hM : 0≤M) (hr : 0<r)
   rw [chiralPair_eq hl hM hr hu hd,H,B]
   simp
 
-theorem equatorial_gauss_obstruction {A C : ℂ} {n ν t : ℝ} (pn : 0<n)
+/-- Gauss then identifies the left side ν−Re(AC) with the normalized
+real curvature. This lower bound uses neither nonvanishing nor a choice
+of phase of E. -/
+theorem equatorial_gauss_lower_bound {A C : ℂ} {n ν t : ℝ} (pn : 0<n)
     (ht : ‖(t:ℂ)‖≤10*n) (dν : |ν-n^2|≤4*(1/16384:ℝ)*n^2)
     (dA : ‖A-(t:ℂ)‖≤(1/16384:ℝ)*n) (dC : ‖C-(-(t:ℂ))‖≤(1/16384:ℝ)*n) :
-    A*C≠(ν:ℂ) := by
-  intro prod
+    (1-25/16384:ℝ)*n^2+t^2≤ν-(A*C).re := by
   have est := FourCurrent.product_perturb (a:=10) (b:=10) (c:=1) (d:=1)
     (e:=1/16384) (by norm_num) (by norm_num) pn.le (by norm_num) (by norm_num)
     (by norm_num) ht (by simpa using ht : ‖-(t:ℂ)‖ ≤ 10*n)
     (by simpa using dA) (by simpa using dC)
   have re := (Complex.abs_re_le_norm _).trans est
-  rw [prod] at re
-  simp only [Complex.sub_re, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im,
-    Complex.neg_re, Complex.neg_im, zero_mul, sub_zero] at re
-  nlinarith only [(abs_le.mp re).2,(abs_le.mp dν).1,sq_nonneg t,sq_pos_of_pos pn]
+  rw [Complex.sub_re] at re
+  have bg : ((t:ℂ)*(-(t:ℂ))).re= -t^2 := by simp [Complex.mul_re]; ring
+  rw [bg] at re
+  nlinarith only [(abs_le.mp re).2,(abs_le.mp dν).1]
+
+theorem equatorial_gauss_obstruction {A C : ℂ} {n ν t : ℝ} (pn : 0<n)
+    (ht : ‖(t:ℂ)‖≤10*n) (dν : |ν-n^2|≤4*(1/16384:ℝ)*n^2)
+    (dA : ‖A-(t:ℂ)‖≤(1/16384:ℝ)*n) (dC : ‖C-(-(t:ℂ))‖≤(1/16384:ℝ)*n) :
+    A*C≠(ν:ℂ) := by
+  intro prod
+  have h:=equatorial_gauss_lower_bound pn ht dν dA dC
+  rw [prod,Complex.ofReal_re,sub_self] at h
+  nlinarith only [h,sq_nonneg t,sq_pos_of_pos pn]
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Gauge

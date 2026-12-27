@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.RodTrace
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.PhysicalRodProfiles
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.Chiral
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.FrameReduction
 import Mathlib.Analysis.Calculus.MeanValue
@@ -26,24 +26,6 @@ private theorem vertical_dist (p : ℝ×ℝ) (y : ℝ) :
   have h : equivRealProdCLM.symm p-equivRealProdCLM.symm (p.1,y)=((p.2-y:ℝ):ℂ)*I := by
     apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im] <;> rfl
   rw [h,norm_mul,Complex.norm_I,mul_one,Complex.norm_real,Real.norm_eq_abs]
-
-/-- On a finite closed rectangle any C¹ extension vanishing on the rods
-gives the zero Lipschitz trace. Only the values on and near that rectangle
-are used; no globally bounded derivative is required. -/
-theorem hasRodTrace_of_smooth_extension {a b c d : ℝ} {f F:ℂ→ℂ}
-    (smooth : ∀z∈equivRealProdCLM ⁻¹' (Icc a b ×ˢ Icc c d), ContDiffAt ℝ 1 F z)
-    (agree : ∀p∈Ioo a b ×ˢ Ioo c d,F (equivRealProdCLM.symm p)=f (equivRealProdCLM.symm p))
-    (edge : ∀p∈Icc a b ×ˢ Icc c d,p.1=a ∨ p.1=b ∨ p.2=c ∨ p.2=d → F (equivRealProdCLM.symm p)=0) :
-    HasRodTrace f a b c d := by
-  let S:=equivRealProdCLM ⁻¹' (Icc a b ×ˢ Icc c d)
-  have cp:IsCompact S:=equivRealProdCLM.toHomeomorph.isCompact_preimage.mpr (isCompact_Icc.prod isCompact_Icc)
-  have cv:Convex ℝ S:=((convex_Icc a b).prod (convex_Icc c d)).linear_preimage equivRealProdCLM.toLinearEquiv.toLinearMap
-  obtain ⟨K,hK⟩:=cp.exists_bound_of_continuousOn
-    (show ContinuousOn (fderiv ℝ F) S from fun x hx=>((smooth x hx).continuousAt_fderiv (by decide)).continuousWithinAt)
-  let C:ℝ≥0:=⟨max 0 K,le_max_left _ _⟩
-  exact ⟨C,F,cv.lipschitzOnWith_of_nnnorm_fderiv_le
-    (fun x hx=>(smooth x hx).differentiableAt (by decide))
-    (fun x hx=>by exact_mod_cast (hK x hx).trans (le_max_right 0 K)),agree,edge⟩
 
 /-- A comparison with the nearest side gives a *single* constant valid
 even at a corner. The Lipschitz constant also bounds the first chiral
@@ -103,8 +85,9 @@ theorem TubeBoundary.toBounds {b:OrbitFrame} {Λ N a x c y:ℝ} (hn:0≤N)
       let z:=equivRealProdCLM.symm p
       0<b.U z ∧ 0<b.V z ∧ b.Regular z ∧ b.Equations Λ z)
     (edge:TubeBoundary b N a x c y) : ∃M:ℝ, 0≤M ∧ CollarBounds b M a x c y := by
-  rcases edge with rates | ⟨tr,ur,bd⟩
+  rcases edge with rates | ⟨ht,bd⟩
   · exact ⟨N,hn,rates⟩
+  obtain ⟨tr,ur⟩:=ht.elim id HasRodProfiles.toTraces
   obtain ⟨K,_,kt⟩:=tr.bounds
   obtain ⟨J,_,ju⟩:=ur.bounds
   let M:=max N (max K J)
