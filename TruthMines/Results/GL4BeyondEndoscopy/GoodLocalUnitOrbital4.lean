@@ -46,7 +46,7 @@ private theorem gl4_charpoly_conj {F : Type*} [Field F]
     (a x : Matrix.GeneralLinearGroup (Fin 4) F) :
     a.val.charpoly = (x⁻¹*a*x).val.charpoly := by
   change a.val.charpoly = (x.inv*a.val*x.val).charpoly
-  rw [show x.inv = x.val⁻¹ from Units.val_inv_eq_inv_val x]
+  rw [show x.inv = x.val⁻¹ from Matrix.coe_units_inv x]
   exact (Matrix.charpoly_units_conj' x a.val).symm
 
 /-- At a good place, every integral conjugate is conjugate by an actual
