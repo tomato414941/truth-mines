@@ -269,6 +269,33 @@ specialization. The periodic infinite-volume lift stays with the original
 plaquette package. Neither consolidation claims a new mass-gap or
 continuum result.
 
+[`WilsonPlaquetteAction.lean`](WilsonPlaquetteAction.lean) shares the existing
+normalized fundamental plaquette defect under its original declaration
+name `WilsonPolymer.plaquetteActionDefect` between the polymer and heat-bath
+developments.
+
+[`WilsonBlockHeatBath.lean`](WilsonBlockHeatBath.lean) and
+[`WilsonBlockHeatBath/Kernel.lean`](WilsonBlockHeatBath/Kernel.lean) construct the
+exact finite-periodic SU(N) block heat-bath expectation relative to
+`wilsonMeasure`, by normalized Haar integration after splicing the updated
+links. They prove continuity, positivity, idempotence, stationarity and
+symmetry for continuous real observables, collar support locality, gauge
+equivariance, and commutation/factorization for plaquette-separated blocks.
+[`WilsonBlockHeatBath/ProbabilityKernel.lean`](WilsonBlockHeatBath/ProbabilityKernel.lean)
+identifies this operator with a native Markov kernel and the existing
+`IsSpecification` interface, including exact Borel boundary events,
+nested consistency, gauge covariance as a pushforward equality, and
+stationarity under `wilsonMeasure` as a native `IsGibbsMeasure`.
+The alternating-sweep theorem
+`abs_covariance_wilsonMeasure_le_of_alternating_block_contraction` transfers
+a given mean-zero gauge-invariant L² contraction and specified support
+separation into the covariance bound with no volume prefactor. It does
+not assert a uniform contraction rate or physical mass gap. See Georgii,
+*Gibbs Measures and Phase Transitions* (2nd ed., 2011), Sections 1.3 and
+2.1–2.2, for the Gibbs specification construction, and Martinelli,
+*Lectures on Glauber dynamics for discrete spin models* (1999),
+Section 3.6, for the block-dynamics setting.
+
 [`WilsonPolymer/`](WilsonPolymer/README.md) proves the genuine
 four-dimensional SU(N) strong-coupling analytic thermodynamic pressure.
 It connects the exact product link Haar measure to the existing

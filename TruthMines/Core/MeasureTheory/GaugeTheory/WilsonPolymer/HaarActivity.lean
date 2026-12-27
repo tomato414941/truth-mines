@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Vortex.WindingWitness
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPlaquetteAction
 public import Mathlib.Probability.Independence.Integration
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -26,10 +27,6 @@ open TruthMines.Core.MeasureTheory.GaugeTheory.CenterFlux.Vortex
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.WilsonPolymer
 
 variable {N : ℕ} {L : Fin 4→ℕ} [∀ μ,NeZero (L μ)]
-
-/-- The genuine normalized fundamental Wilson defect at one positive face. -/
-def plaquetteActionDefect (U : GaugeConfig N L) (p : Plaquette4D L) : ℝ :=
-  1-(plaquetteHolonomy U p).1.trace.re/(N:ℝ)
 
 theorem plaquetteActionDefect_bounds (hN : 1≤N) (U : GaugeConfig N L) (p : Plaquette4D L) :
     plaquetteActionDefect U p∈Icc (0:ℝ) 2 := by
