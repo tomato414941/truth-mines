@@ -85,7 +85,7 @@ theorem conductorAnnihilator4_involution (H : AddSubgroup A) :
     (Fintype.card_pos_iff.mpr ⟨(0 : K)⟩) (hc₂.trans (by rw [mul_comm]; exact hc₁.symm))
   have hh : H = J := AddSubgroup.eq_of_le_of_card_ge hle (by
     rw [Nat.card_eq_fintype_card,Nat.card_eq_fintype_card]
-    exact he.ge)
+    exact he.le)
   exact hh.symm
 
 end
