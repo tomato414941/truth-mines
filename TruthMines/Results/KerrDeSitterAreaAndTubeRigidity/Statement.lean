@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.HorizonModel
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.PrincipalGauge
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.RodTrace
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
@@ -88,5 +89,30 @@ def Claim.curvatureRigidity : Prop :=
   ∀ {l M a rm rp rc : ℝ}, 0<l → 0≤rm → rm<rp → rp<rc → 0≤a →
     Radial.delta l M a rm=0 → Radial.delta l M a rp=0 → Radial.delta l M a rc=0 →
     RealizedExterior l M a rp rc ∧ CoerciveOnExterior l M a rp rc ∧ InteriorFluxBound l M a rp rc ∧ RigidInTube l M a rp rc
+
+
+/-- Matching the two pointwise horizon densities and regular signed axis
+data determines both solutions on one rectangle, up to the positive
+time scale. A clock at one interior point fixes this freedom. The
+last conjunct realizes the hypotheses for every pair of Nariai clocks. -/
+def Claim.horizonRigidity : Prop :=
+  (∀ {μ Λ a b c d C : ℝ}, μ ≠ 0 → 0 < Λ → a < b → c < d → 1 ≤ C →
+    ∀ {F G : Routhian.VacuumFields},
+      F.Solves μ Λ (Routhian.Rect a b c d) → G.Solves μ Λ (Routhian.Rect a b c d) →
+      F.ErnstRegular (Routhian.Rect a b c d) → G.ErnstRegular (Routhian.Rect a b c d) →
+      Routhian.PhysicalRodData a b c d C F G →
+      (∃ s : ℝ, 0 < s ∧ ∀ p ∈ Routhian.Rect a b c d,
+        G.axial p = F.axial p ∧ G.twist p = F.twist p ∧
+        G.conformal p = F.conformal p ∧ G.lapse p = s * F.lapse p) ∧
+      (∀ q ∈ Routhian.Rect a b c d, G.lapse q = F.lapse q →
+        ∀ p ∈ Routhian.Rect a b c d, G.axial p = F.axial p ∧ G.twist p = F.twist p ∧
+          G.conformal p = F.conformal p ∧ G.lapse p = F.lapse p) ∧
+      F.MetricReconstruction G μ (Routhian.Rect a b c d)) ∧
+  ∀ s t : ℝ, 0 < s → 0 < t →
+    let F := Routhian.Nariai.fields s
+    let G := Routhian.Nariai.fields t
+    let Ω := Routhian.Rect 0 Real.pi 0 Real.pi
+    F.Solves 1 1 Ω ∧ G.Solves 1 1 Ω ∧ F.ErnstRegular Ω ∧ G.ErnstRegular Ω ∧
+      ∃ C : ℝ, 1 ≤ C ∧ Routhian.PhysicalRodData 0 Real.pi 0 Real.pi C F G
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity

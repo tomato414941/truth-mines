@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.NariaiHorizonWitness
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.HorizonMetric
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.GeometricKernel
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.RodTraceEstimate
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.ExactGeometricExterior
@@ -94,5 +96,18 @@ public theorem curvatureRigidity : Claim.curvatureRigidity := by
   rw [pair]
   exact ⟨minors.1,minors.2,margin.1,margin.2.1,margin.2.2⟩
 
+
+
+/-- Equality of the two regular physical reduced solutions on the entire
+open rectangle, modulo exactly the choice of time unit. -/
+public theorem horizonRigidity : Claim.horizonRigidity := by
+  constructor
+  · intro μ Λ a b c d C hm hl hx hy hc F G hF hG rF rG h
+    exact ⟨Routhian.physical_horizon_rigidity hm hl hx hy hc hF hG rF rG h,
+      fun q iq eq => Routhian.normalized_lapse_at_one_point hm hl hx hy hc hF hG rF rG h iq eq,
+      Routhian.metric_reconstruction hm hl hx hy hc hF hG rF rG h⟩
+  · intro s t hs ht
+    exact ⟨Routhian.Nariai.solves hs, Routhian.Nariai.solves ht, Routhian.Nariai.ernstRegular s,
+      Routhian.Nariai.ernstRegular t, Routhian.Nariai.two_clocks hs ht⟩
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
