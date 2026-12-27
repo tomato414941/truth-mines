@@ -250,7 +250,7 @@ theorem valuationMultiplyNormalized4_index (hP : P.Monic)
   let f := (valuationGeneratorMul4 P v k).toAddMonoidHom
   change (M.carrier.map f).index = M.carrier.index * f.range.index
   have hf : Function.Injective f := valuationGeneratorMul4_injective P v k
-  rw [AddSubgroup.index_map,AddMonoidHom.ker_eq_bot_iff.mpr hf,sup_bot_eq]
+  rw [AddSubgroup.index_map,(AddMonoidHom.ker_eq_bot_iff f).mpr hf,sup_bot_eq]
 
 end Local
 
