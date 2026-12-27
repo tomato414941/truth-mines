@@ -89,7 +89,7 @@ theorem admissibleArchTest4_integrable_detShell (f : RealGL4 → ℂ) (hf : IsAd
     (measurable_inverseCoset posCenterSubgroup4).aemeasurable
   have hI' := (integrable_map_measure hC.measurable.aestronglyMeasurable hm).mp hI
   change Integrable (F ∘ inverseCoset posCenterSubgroup4) ((realGLWeighted 4).restrict groupDetShell4) at hI'
-  have he : F ∘ inverseCoset posCenterSubgroup4 = f := funext (descend_inverseCoset _ _ _)
+  have he : F ∘ inverseCoset posCenterSubgroup4 = f := funext (descend_inverseCoset posCenterSubgroup4 f hf.center_inv)
   rwa [he] at hI'
 
 /-- Real entry-density test on the genuine determinant shell, zero

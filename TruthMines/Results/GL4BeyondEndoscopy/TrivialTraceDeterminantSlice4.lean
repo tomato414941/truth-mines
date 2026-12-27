@@ -303,4 +303,45 @@ theorem ae_quarticDiscriminant_nonzero4 (c : ℝ) (hc : c ≠ 0) :
   change (Measure.pi (fun _ : Fin 3 => (volume : Measure ℝ))) {b | ¬quarticDiscPoly b c ≠ 0} = 0
   simpa [heval] using h
 
+
+/-- Exact trivial trace identity in the frozen statement, at Mellin
+parameter zero. The singular locus has genuinely zero entry measure. -/
+theorem archTrivialTrace4_eq_discMoment_zero (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTest4 f) :
+    archTrivialTrace4 f = archDiscMomentTotal4 f 0 := by
+  let P := ∫ b, companionFrameIntegral4 f b 1 one_ne_zero
+  let N := ∫ b, companionFrameIntegral4 f b (-1) (neg_ne_zero.mpr one_ne_zero)
+  let a (c : ℝ) := (realShellDensity4 c).toReal * (if 0 < c then 1 else 0)
+  let b (c : ℝ) := (realShellDensity4 c).toReal * (if c ≤ 0 then 1 else 0)
+  have ha : (∫ c, a c) = 1 := oneSidedUnitShellMass4 true
+  have hb : (∫ c, b c) = 1 := oneSidedUnitShellMass4 false
+  have hIa : Integrable a := by
+    by_contra h
+    rw [integral_undef h] at ha
+    norm_num at ha
+  have hIb : Integrable b := by
+    by_contra h
+    rw [integral_undef h] at hb
+    norm_num at hb
+  have hpt (c : ℝ) : (∫ x, quarticSliceIntegrand4 f c x) = a c • P + b c • N := by
+    rw [quarticSliceIntegral4 f hf]
+    by_cases hc : 0 < c
+    · simp [a,b,ite_eq_left hc,not_le_of_gt hc,P,N]
+    · simp [a,b,ite_eq_right hc,le_of_not_gt hc,P,N]
+  have htrace := (archTrivialTrace4_eq_quarticSlices f hf).2
+  rw [htrace,show (fun c => ∫ x, quarticSliceIntegrand4 f c x) = _ from funext hpt,
+    integral_add (hIa.smul_const P) (hIb.smul_const N),integral_smul_const,integral_smul_const,
+    ha,hb,one_smul,one_smul]
+  have hMoment (ε : ℝ) (hε : ε ≠ 0) :
+      (∫ x : Fin 3 → ℝ, if quarticDiscPoly x ε ≠ 0 then
+        archNormalizedOrbital4 f ε x * (((|quarticDiscPoly x ε| : ℝ) : ℂ)^ (0:ℂ))
+        else 0) = ∫ x, companionFrameIntegral4 f x ε hε := by
+    apply integral_congr_ae
+    filter_upwards [ae_quarticDiscriminant_nonzero4 ε hε] with x hx
+    rw [ite_eq_left hx,Complex.cpow_zero,mul_one,
+      archNormalizedOrbital4_eq_frameIntegral f (admissibleArchTest4_continuous f hf).measurable x ε hε hx]
+  unfold archDiscMomentTotal4
+  rw [Finset.sum_insert (by simp),Finset.sum_singleton,hMoment 1 one_ne_zero,
+    hMoment (-1) (neg_ne_zero.mpr one_ne_zero)]
+  rfl
+
 end TruthMines.Results.GL4BeyondEndoscopy
