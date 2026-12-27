@@ -14,7 +14,7 @@ self-duality directly, even for a split completion. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 
-open Polynomial Set
+open Polynomial Set Module
 open scoped Classical Polynomial BigOperators
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
@@ -31,8 +31,8 @@ local notation "F" => Place.Completion (Place.fin v)
 local notation "O" => integers F
 local notation "W" => Place.Above (algebraMap ℚ E₀) (Place.fin v)
 local notation "B" => monogenicLocalProduct4 P v
-local notation "R₀" => (monogenicLocalOrderEmbed4 P v).range
-local notation "d" => (monogenicLocalIntegralPoly4 P v).natDegree
+local notation "R₀" => ((monogenicLocalOrderEmbed4 P v).range)
+local notation "d" => ((monogenicLocalIntegralPoly4 P v).natDegree)
 
 @[reducible] local instance localAboveNormedAlgebraGor4 (w : W) : NormedAlgebra F w.val.Completion :=
   Place.Above.algebra w
@@ -98,7 +98,7 @@ theorem localGorensteinPair4_assoc (hP : P.Monic) (x y z : B) :
 theorem localGorensteinBasis4_mem_order (hP : P.Monic) (i : Fin d) :
     monogenicLocalPowerBasis4 P v hP i ∈ R₀ := by
   rw [localGorensteinBasis4_pow]
-  exact R₀.pow_mem (localGorensteinRoot4_mem_order P v) _
+  exact (R₀).pow_mem (localGorensteinRoot4_mem_order P v) _
 
 theorem localGorensteinLinear4_integral (hP : P.Monic) {x : B} (hx : x ∈ R₀) :
     localGorensteinLinear4 P v hP x ∈ O := by
@@ -106,7 +106,7 @@ theorem localGorensteinLinear4_integral (hP : P.Monic) {x : B} (hx : x ∈ R₀)
 
 theorem localGorensteinPair4_integral (hP : P.Monic) {x y : B} (hx : x ∈ R₀) (hy : y ∈ R₀) :
     localGorensteinPair4 P v hP x y ∈ O :=
-  localGorensteinLinear4_integral P v hP (R₀.mul_mem hx hy)
+  localGorensteinLinear4_integral P v hP ((R₀).mul_mem hx hy)
 
 theorem localGorensteinPair4_antidiagonal (hP : P.Monic) (i j : Fin d)
     (hij : i.val+j.val < d) :
