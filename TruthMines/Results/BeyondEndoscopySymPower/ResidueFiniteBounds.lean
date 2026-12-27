@@ -1646,7 +1646,7 @@ private theorem compact_integral_bound {κ : ℕ} (hκ : 2≤κ) :
     have h : (((∑ i∈Finset.range 195,(ep (i+1)-ep i)*rowUpper i:ℚ):ℝ)) < ((-3/8:ℚ):ℝ) := by
       exact_mod_cast compact_rational_sum
     simpa using h
-  push_cast at hq
+  push_cast at hs hq
   exact hs.trans_lt hq
 
 /-- The residual degree-two pole has strictly negative coefficient for every
