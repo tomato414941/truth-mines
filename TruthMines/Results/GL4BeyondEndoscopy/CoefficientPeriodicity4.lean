@@ -228,15 +228,16 @@ theorem quarticReducedCoeffZ_norm_le_pow (a : Fin 3 → ℤ) (c : ℤ) {m : ℕ}
       apply Finset.sum_le_sum
       intro d hd
       rw [norm_mul,Complex.norm_intCast,Complex.norm_natCast,← Int.cast_abs]
-      have hμ : (|ArithmeticFunction.moebius (m/d)| : ℝ) ≤ 1 := by
+      have hμ : ((|ArithmeticFunction.moebius (m/d)| : ℤ) : ℝ) ≤ 1 := by
         exact_mod_cast (ArithmeticFunction.abs_moebius_le_one (n := m/d))
       have hN : (quarticIdealCountZ a c d : ℝ) ≤ (m : ℝ)^16 := by
         exact_mod_cast (quarticIdealCountZ_le_pow a c (Nat.pos_of_mem_divisors hd)).trans
           (Nat.pow_le_pow_left (Nat.le_of_dvd hm (Nat.dvd_of_mem_divisors hd)) 16)
       exact mul_le_of_le_one_left (by positivity) hμ |>.trans hN
     _ = (m.divisors.card : ℝ) * (m : ℝ)^16 := by simp
-    _ ≤ (m : ℝ)^17 := by
-      rw [pow_succ']
-      exact mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.card_divisors_le_self m) (by positivity)
+    _ ≤ (m : ℝ) * (m : ℝ)^16 := by
+      have hc : (m.divisors.card : ℝ) ≤ (m : ℝ) := by exact_mod_cast Nat.card_divisors_le_self m
+      exact mul_le_mul_of_nonneg_right hc (by positivity)
+    _ = (m : ℝ)^17 := by ring
 
 end TruthMines.Results.GL4BeyondEndoscopy
