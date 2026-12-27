@@ -77,7 +77,9 @@ private theorem secondFormRate_const_smul (D : Conn) (p : M) (K : ∀ q : M, Tan
   ring
 
 /-- Covariant divergence is additive on actual differentiable tensor fields. -/
-theorem bilinearDivergence_add (w : TangentSpace I₀ p) :
+theorem bilinearDivergence_add (g : PseudoRiemannianMetric I₀ M) (D : Conn) (p : M)
+    (K L : ∀ q : M, TangentSpace I₀ q →L[ℝ] TangentSpace I₀ q →L[ℝ] ℝ)
+    (hK : BilinearDifferentiableAt K p) (hL : BilinearDifferentiableAt L p) (w : TangentSpace I₀ p) :
     bilinearDivergence g D (fun q => K q+L q) p (bilinearDifferentiableAt_add p K L hK hL) w =
       bilinearDivergence g D K p hK w + bilinearDivergence g D L p hL w := by
   classical
@@ -87,7 +89,9 @@ theorem bilinearDivergence_add (w : TangentSpace I₀ p) :
   simp only [secondFormRate_add D p K L hK hL,mul_add,Finset.sum_add_distrib]
 
 /-- A constant scalar multiplies the genuine divergence. -/
-theorem bilinearDivergence_const_smul (a : ℝ) (w : TangentSpace I₀ p) :
+theorem bilinearDivergence_const_smul (g : PseudoRiemannianMetric I₀ M) (D : Conn) (p : M)
+    (K : ∀ q : M, TangentSpace I₀ q →L[ℝ] TangentSpace I₀ q →L[ℝ] ℝ)
+    (hK : BilinearDifferentiableAt K p) (a : ℝ) (w : TangentSpace I₀ p) :
     bilinearDivergence g D (fun q => a • K q) p (bilinearDifferentiableAt_const_smul p K hK a) w =
       a * bilinearDivergence g D K p hK w := by
   classical
@@ -141,7 +145,7 @@ theorem maxwell_conservation (D : Conn) (G : LorentzianMetric I₀ M)
   ext w
   rw [maxwellStress_divergence D G hm ht A hA.1 p w,hA.2 p]
   unfold PseudoRiemannianMetric.covectorPair
-  simp
+  rw [show (0 : TangentSpace I₀ p →L[ℝ] ℝ).toLinearMap = 0 from rfl,map_zero,map_zero]
 
 /-- The true Proca stress, with the kinetic field-strength term and the
 massive quadratic potential term. Here μ is the square of the physical mass. -/
