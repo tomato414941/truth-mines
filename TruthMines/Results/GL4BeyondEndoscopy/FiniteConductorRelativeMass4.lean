@@ -29,7 +29,7 @@ theorem conductorAnnihilator4_sup (H K : AddSubgroup A) :
     rw [AddChar.map_add_eq_mul,hx.1 a ha,hx.2 b hb,mul_one]
 
 private theorem finiteSubgroupCard4 (H K : AddSubgroup A) :
-    Nat.card (H⊔K) * Nat.card (H⊓K) = Nat.card H * Nat.card K := by
+    Nat.card ↥(H⊔K) * Nat.card ↥(H⊓K) = Nat.card H * Nat.card K := by
   have hs := H.relIndex_mul_card (H⊔K)
   rw [AddSubgroup.relIndex_sup_left,inf_of_le_left le_sup_left] at hs
   have ht := H.relIndex_mul_card K
@@ -53,18 +53,18 @@ private theorem annihilatorNatCard4 (H : AddSubgroup A) :
 /-- Duality interchanges the relative sizes of genuine finite
 intersections. It has no limiting or regularity hypothesis. -/
 theorem conductorAnnihilator4_relativeMass (H K : AddSubgroup A) :
-    (Nat.card (conductorAnnihilator4 χ hcomm H ⊓ conductorAnnihilator4 χ hcomm K) : ℝ) /
+    (Nat.card ↥(conductorAnnihilator4 χ hcomm H ⊓ conductorAnnihilator4 χ hcomm K) : ℝ) /
       Nat.card (conductorAnnihilator4 χ hcomm K) =
-      (Nat.card (H⊓K) : ℝ) / Nat.card H := by
+      (Nat.card ↥(H⊓K) : ℝ) / Nat.card H := by
   rw [← conductorAnnihilator4_sup]
   let Ann := conductorAnnihilator4 χ hcomm
   have hS := annihilatorNatCard4 χ hcomm hne (H⊔K)
   have hK := annihilatorNatCard4 χ hcomm hne K
   have hcard : Nat.card (Ann (H⊔K)) * Nat.card H =
-      Nat.card (Ann K) * Nat.card (H⊓K) := by
+      Nat.card (Ann K) * Nat.card ↥(H⊓K) := by
     apply Nat.eq_of_mul_eq_mul_right (subgroup_natCard_pos4 (H⊔K))
     calc
-      _ = Nat.card H * (Nat.card (Ann (H⊔K)) * Nat.card (H⊔K)) := by ring
+      _ = Nat.card H * (Nat.card (Ann (H⊔K)) * Nat.card ↥(H⊔K)) := by ring
       _ = Nat.card H * Nat.card A := by rw [hS]
       _ = Nat.card H * (Nat.card (Ann K) * Nat.card K) := by rw [hK]
       _ = Nat.card (Ann K) * (Nat.card H * Nat.card K) := by ring
