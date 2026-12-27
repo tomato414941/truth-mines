@@ -14,13 +14,13 @@ latter, matching the calibration in the frozen statement. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 
-open MeasureTheory Set Real
+open MeasureTheory MeasureTheory.Measure Set Real
 open scoped Classical ENNReal Topology
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
 private theorem exp_one_gt_one4 : (1 : ℝ) < Real.exp 1 := by
-  rw [← Real.exp_zero]; exact Real.exp_lt_exp.mpr zero_lt_one
+  simpa only [Real.exp_zero] using (Real.exp_lt_exp.mpr (show (0 : ℝ) < 1 by norm_num))
 
 /-- Exact one-dimensional real-unit Haar shell in entry Lebesgue. -/
 theorem realUnitShell_integral4 :
@@ -63,6 +63,7 @@ theorem realUnitShell_integral4 :
       _ = ∫ x : ℝ in Icc 1 e, x⁻¹ := by
         apply setIntegral_congr_fun measurableSet_Icc
         intro x hx
+        change |x|⁻¹ = x⁻¹
         rw [abs_of_nonneg (by linarith [hx.1])]
       _ = ∫ x : ℝ in 1..e, x⁻¹ := by rw [integral_Icc_eq_integral_Ioc,intervalIntegral.integral_of_le he]
       _ = 1 := by
@@ -87,8 +88,7 @@ theorem complexUnitShell_integral4 :
     (∫ z : ℂ in {z | ‖z‖^2 ∈ Icc (1 : ℝ) (Real.exp 1)}, (‖z‖^2)⁻¹) = Real.pi := by
   let R := Real.exp (1/2 : ℝ)
   have hR : 1 < R := by
-    change Real.exp 0 < Real.exp (1/2 : ℝ)
-    exact Real.exp_lt_exp.mpr (by norm_num)
+    simpa only [Real.exp_zero,R] using (Real.exp_lt_exp.mpr (show (0 : ℝ) < 1/2 by norm_num))
   have hR2 : R^2 = Real.exp 1 := by
     rw [pow_two,← Real.exp_add]
     norm_num
