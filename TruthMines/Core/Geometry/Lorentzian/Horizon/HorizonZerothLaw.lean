@@ -118,7 +118,11 @@ theorem surfaceGravity_generator_derivative {G : LorentzianMetric Iₘ M} (A : K
       -curvatureTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) :=
     curvature_skew D (extend E ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))) (extend E ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))) (extend E ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)
   have hz : curvatureTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) = 0 := by
-    module
+    let R := curvatureTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q))
+    have hh : (2 : ℝ) • R = 0 := by
+      rw [two_smul]
+      exact (congrArg (fun x => x + R) sk).trans (neg_add_cancel R)
+    exact (smul_eq_zero.mp hh).resolve_left (by norm_num)
   rw [hz] at h
   exact (smul_eq_zero.mp h.symm).resolve_right ((KillingHorizon.generator_ne_zero (X := X) (E := E) (M := M) (H := H) (G := G) A) q)
 
@@ -129,7 +133,7 @@ theorem surfaceGravity_derivative_zero_of_einstein {G : LorentzianMetric Iₘ M}
     (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
       (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
     (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
-    (λ : ℝ) (hEin : ∀ p : M, ricciTensor D hs ht p = λ • G.form p)
+    (lam : ℝ) (hEin : ∀ p : M, ricciTensor D hs ht p = lam • G.form p)
     (q : H) : mvfderiv Iₕ (A.surfaceGravity D hc ht) q = 0 := by
   ext1 v
   rw [A.surfaceGravity_derivative_eq_neg_ricci D hs hc ht q v,hEin]
@@ -167,10 +171,15 @@ theorem surfaceGravity_const_of_tangential_ricci_zero {G : LorentzianMetric Iₘ
       (contMDiffAt_iff_contDiffAt.mp (hκ.contMDiffAt.comp z
         (contMDiffAt_symm_of_mem_maximalAtlas hc' (hsub h)))).differentiableAt (by simp)
     have hF (z : X) (h : z ∈ Metric.ball y δ) : fderiv ℝ F z = 0 := by
-      have e := mfderiv_comp z (hκ.contMDiffAt.mdifferentiableAt (by simp))
-        ((contMDiffAt_symm_of_mem_maximalAtlas hc' (hsub h)).mdifferentiableAt (by simp))
-      rw [mfderiv_eq_fderiv,hz,ContinuousLinearMap.zero_comp] at e
-      exact e
+      have e : mvfderiv 𝓘(ℝ,X) F z = 0 := by
+        ext1 w
+        have ch := mvfderiv_comp_apply z (hκ.contMDiffAt.mdifferentiableAt (by simp))
+          ((contMDiffAt_symm_of_mem_maximalAtlas hc' (hsub h)).mdifferentiableAt (by simp)) w
+        change mvfderiv 𝓘(ℝ,X) F z w = mvfderiv Iₕ κ (c.symm z)
+          (mfderiv 𝓘(ℝ,X) Iₕ (c.symm : X → H) z w) at ch
+        rw [hz,zero_apply] at ch
+        exact ch
+      rwa [mvfderiv_eq_fderiv] at e
     have eq (z : X) (h : z ∈ Metric.ball y δ) : F z = F y :=
       Metric.isOpen_ball.is_const_of_fderiv_eq_zero (convex_ball y δ).isPreconnected
         (fun z hz' => (hd z hz').differentiableWithinAt) (fun z hz' => hF z hz')
@@ -208,7 +217,7 @@ theorem surfaceGravity_const_of_einstein {G : LorentzianMetric Iₘ M} (A : Kill
     (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := Iₘ)
       (V := (TangentSpace Iₘ : M → Type _)) E ∞ D.toFun U)
     (hc : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0) [PreconnectedSpace H]
-    (λ : ℝ) (hEin : ∀ p : M, ricciTensor D hs ht p = λ • G.form p) (q r : H) :
+    (lam : ℝ) (hEin : ∀ p : M, ricciTensor D hs ht p = lam • G.form p) (q r : H) :
     A.surfaceGravity D hc ht q = A.surfaceGravity D hc ht r := by
   apply A.surfaceGravity_const_of_tangential_ricci_zero D hs hc ht
   intro s v
@@ -226,7 +235,10 @@ theorem surfaceGravity_const_of_cosmological_vacuum {G : LorentzianMetric Iₘ M
     (hEin : G.EinsteinEquation D hs ht Λ κ (fun _ => 0)) (q r : H) :
     A.surfaceGravity D hc ht q = A.surfaceGravity D hc ht r := by
   have hRic : ∀ p : M, ricciTensor D hs ht p = (2*Λ/((Module.finrank ℝ E : ℝ)-2)) • G.form p := by
-    simpa using (G.einsteinEquation_iff_traceReversed D hs ht Λ κ (fun _ => 0) hn).1 hEin
+    intro p
+    have e := ((G.einsteinEquation_iff_traceReversed D hs ht Λ κ (fun _ => 0) hn).1 hEin) p
+    rw [e]
+    simp only [smul_zero,zero_add]
   exact A.surfaceGravity_const_of_einstein D hs hc ht _ hRic q r
 
 end TruthMines.Core.Geometry.Lorentzian.KillingHorizon
