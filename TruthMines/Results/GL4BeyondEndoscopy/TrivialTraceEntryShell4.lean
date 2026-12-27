@@ -85,7 +85,8 @@ theorem admissibleArchTest4_integrable_detShell (f : RealGL4 → ℂ) (hf : IsAd
     ((admissibleArchTest4_continuous f hf).comp continuous_inv) _
   have hI : Integrable F archCenterQuotientMeasure4 := hC.integrable_of_hasCompactSupport hf.compact_mod_center
   rw [archCenterQuotientMeasure4_eq_detShell] at hI
-  have hm := (measurable_inverseCoset posCenterSubgroup4).aemeasurable
+  have hm : AEMeasurable (inverseCoset posCenterSubgroup4) ((realGLWeighted 4).restrict groupDetShell4) :=
+    (measurable_inverseCoset posCenterSubgroup4).aemeasurable
   have hI' := (integrable_map_measure hC.measurable.aestronglyMeasurable hm).mp hI
   change Integrable (F ∘ inverseCoset posCenterSubgroup4) ((realGLWeighted 4).restrict groupDetShell4) at hI'
   have he : F ∘ inverseCoset posCenterSubgroup4 = f := funext (descend_inverseCoset _ _ _)
