@@ -46,9 +46,10 @@ theorem measurable_detCenterFactor4 : Measurable detCenterFactor4 := by
     rw [he]
     apply (continuous_matrix fun i j => ?_).measurable
     by_cases hij : i = j
-    · simp only [Matrix.scalar_apply,hij,ite_true]
-      exact ((realGL_chart 4).continuous.matrix_det.pow 2).rpow_const (fun _ => Or.inr (by norm_num))
-    · simp [Matrix.scalar_apply,hij]
+    · subst j
+      change Continuous (fun g : RealGL4 => (g.val.det^2 : ℝ)^((1 : ℝ)/8))
+      exact ((realGL_chart 4).continuous.matrix_det.pow 2).rpow_const (p := (1 : ℝ)/8) (fun _ => Or.inr (by norm_num))
+    · simpa [Matrix.scalar_apply,hij] using (continuous_const : Continuous (fun _ : RealGL4 => (0 : ℝ)))
   have hv : Measurable (fun g : RealGL4 => (detCenterFactor4 g).val) :=
     (realGL_chart 4).measurableEmbedding.measurable_comp_iff.mp hm
   exact hv.subtype_mk
@@ -89,16 +90,16 @@ private theorem isCompact_centerShell4 : IsCompact centerShell4 := by
     dsimp only [R]
     rw [← Real.exp_nat_mul]
     norm_num
-  let f (r : Icc (1 : ℝ) R) : posCenterSubgroup4 :=
-    ⟨scalarGL4Hom (Units.mk0 r.val (by linarith [r.prop.1])),
-      ⟨_,(by linarith [r.prop.1]),rfl⟩⟩
+  let f (r : Icc (1 : ℝ) R) : posCenterSubgroup4 := by
+    have hr : 0 < r.val := zero_lt_one.trans_le r.prop.1
+    exact ⟨scalarGL4Hom (Units.mk0 r.val hr.ne'),⟨Units.mk0 r.val hr.ne',hr,rfl⟩⟩
   have hfval : Continuous (fun r : Icc (1 : ℝ) R => (f r).val.val) := by
     apply continuous_matrix
     intro i j
     change Continuous (fun r : Icc (1 : ℝ) R => if i = j then (r : ℝ) else 0)
     by_cases hij : i = j
     · simpa [hij] using (continuous_subtype_val : Continuous (fun r : Icc (1 : ℝ) R => (r : ℝ)))
-    · simp [hij]
+    · simpa [hij] using (continuous_const : Continuous (fun _ : Icc (1:ℝ) R => (0:ℝ)))
   have hf : Continuous f :=
     (Topology.IsInducing.subtypeVal : Topology.IsInducing (Subtype.val : posCenterSubgroup4 → RealGL4)).continuous_iff.mpr
       ((realGL_chart 4).isEmbedding.isInducing.continuous_iff.mpr hfval)
@@ -142,6 +143,7 @@ private theorem centerShell4_interior_nonempty : (interior centerShell4).Nonempt
     dsimp only [R]
     rw [← Real.exp_nat_mul]
     norm_num
+  change R^4 ∈ Ioo 1 (Real.exp 1)
   rw [hr]
   refine ⟨?_,Real.exp_lt_exp.mpr (by norm_num)⟩
   simpa only [Real.exp_zero] using (Real.exp_lt_exp.mpr (show (0:ℝ)<1/2 by norm_num))
@@ -160,7 +162,7 @@ theorem archCenterQuotientMeasure4_eq_detShell :
   simp only [ENNReal.ofReal_one,inv_one,one_smul] at h
   have hset : detCenterFactor4 ⁻¹' centerShell4 = {g : RealGL4 | |g.val.det| ∈ Icc 1 (Real.exp 1)} := by
     ext g
-    change (detCenterFactor4 g).val.val.det ∈ Icc 1 (Real.exp 1) ↔ _
+    change (detCenterFactor4 g).val.val.det ∈ Icc 1 (Real.exp 1) ↔ |g.val.det| ∈ Icc 1 (Real.exp 1)
     rw [detCenterFactor4_det]
   rw [h,hset]
 
@@ -173,7 +175,7 @@ theorem archTrivialTrace4_eq_detShell (f : RealGL4 → ℂ) (hf : IsAdmissibleAr
   have hcont : Continuous f := by
     rw [show f = F ∘ (fun g : RealGL4 => g.val) from funext hfg]
     exact hF.continuousOn.comp_continuous (realGL_chart 4).continuous (fun g => g.det_ne_zero)
-  have hdesc : Measurable (InverseCoset.descend posCenterSubgroup4 f hf.center_inv) :=
+  have hdesc : Measurable (descend posCenterSubgroup4 f hf.center_inv) :=
     measurable_descend _ hcont.measurable _
   rw [integral_map (measurable_inverseCoset posCenterSubgroup4).aemeasurable hdesc.aestronglyMeasurable]
   simp_rw [descend_inverseCoset]
