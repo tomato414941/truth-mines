@@ -45,22 +45,25 @@ theorem measurable_unitsOfMatrix4 : Measurable unitsOfMatrix4 := by
 
 /-- The three free columns determine the frame independently of the
 last (polynomial coefficient) row. -/
-def freeFrame4 (u : U4) : M4 := chartFrame4 (Fin.lastCases 0 u)
+def freeFrame4 (u : U4) : M4 := fun i j =>
+  Fin.cases (if i = 0 then 1 else 0) (fun j => u j i) j
 
 theorem frame_eq_freeFrame4 (x : M4) :
     chartFrame4 x = freeFrame4 (fun i : Fin 3 => x i.castSucc) := by
   ext i j
   refine Fin.cases ?_ (fun j => ?_) j
-  · simp [freeFrame4]
-  · rw [freeFrame4,chartFrame4_col_succ,chartFrame4_col_succ]; simp
+  · rw [chartFrame4_col_zero]
+    rfl
+  · rw [chartFrame4_col_succ]
+    rfl
 
 theorem continuous_freeFrame4 : Continuous freeFrame4 := by
   apply continuous_matrix
   intro i j
   refine Fin.cases ?_ (fun j => ?_) j
-  · simp only [freeFrame4,chartFrame4_col_zero]
+  · change Continuous (fun _ : U4 => if i = 0 then (1:ℝ) else 0)
     exact continuous_const
-  · simp only [freeFrame4,chartFrame4_col_succ,Fin.lastCases_castSucc]
+  · change Continuous (fun u : U4 => u j i)
     exact (continuous_apply i).comp (continuous_apply j)
 
 /-- The actual centralizer unit associated to a power-basis coefficient
@@ -76,17 +79,19 @@ def cartanCoefficientUnit4 (H : Subgroup RealGL4) (d : V4) (S : RealGL4)
 theorem measurable_cartanCoefficientUnit4 (H : Subgroup RealGL4) (d : V4) (S : RealGL4)
     (hmem : ∀ u : RealGL4, Commute u.val (companionMatrix4 d) → S*u*S⁻¹ ∈ H) :
     Measurable (cartanCoefficientUnit4 H d S hmem) := by
-  apply Measurable.subtype_mk
   have he : (fun a => (cartanCoefficientUnit4 H d S hmem a).val) =
       fun a => if (companionCentralizerLinear4 d a).det ≠ 0 then
         S * unitsOfMatrix4 (companionCentralizerLinear4 d a) * S⁻¹ else 1 := by
     funext a
     by_cases h : (companionCentralizerLinear4 d a).det ≠ 0 <;> simp [cartanCoefficientUnit4,h]
-  rw [he]
   have hc := (companionCentralizerLinear4 d).toContinuousLinearMap.continuous
-  exact Measurable.ite (isOpen_ne_fun hc.matrix_det continuous_const).measurableSet
-    ((measurable_const.mul (measurable_unitsOfMatrix4.comp hc.measurable)).mul measurable_const)
-    measurable_const
+  have hm : Measurable (fun a => (cartanCoefficientUnit4 H d S hmem a).val) := by
+    rw [he]
+    exact Measurable.ite (isOpen_ne_fun hc.matrix_det continuous_const).measurableSet
+      (((continuous_const.mul continuous_id).mul continuous_const :
+        Continuous (fun g : RealGL4 => S*g*S⁻¹)).measurable.comp
+        (measurable_unitsOfMatrix4.comp hc.measurable)) measurable_const
+  exact hm.subtype_mk
 
 /-- The inverse-shell coordinate becomes the direct commutant factor,
 and the true inverse coset forgets this factor. -/
@@ -120,7 +125,11 @@ theorem cartanProductChart_coordinates4 (H : Subgroup RealGL4) (d : V4) (S : Rea
     rw [show (S*g⁻¹)⁻¹*S = g by group,hb]
     exact A⁻¹.det_ne_zero
   let u : H := cartanCoefficientUnit4 H d S hmem (x 3)
-  have hu : u.val = S*A*S⁻¹ := by rw [cartanCoefficientUnit4,dite_eq_left hx.2]; rfl
+  have hu : u.val = S*A*S⁻¹ := by
+    change (cartanCoefficientUnit4 H d S hmem (x 3)).val = _
+    unfold cartanCoefficientUnit4
+    rw [dite_eq_left hx.2]
+    rfl
   have hchi : cartanCentralizerCoordinate4 H d S hmem (S*g⁻¹) = u⁻¹ := by
     apply Subtype.ext
     apply Units.ext
@@ -140,7 +149,8 @@ theorem cartanProductChart_coordinates4 (H : Subgroup RealGL4) (d : V4) (S : Rea
 and the extension by the identity is only used outside the chart. -/
 theorem measurable_freeFrameCoset4 (H : Subgroup RealGL4) (S : RealGL4) :
     Measurable (fun u : U4 => inverseCoset H (S*(unitsOfMatrix4 (freeFrame4 u))⁻¹)) :=
-  (measurable_inverseCoset H).comp (measurable_const.mul
-    (measurable_unitsOfMatrix4.comp continuous_freeFrame4.measurable).inv)
+  (measurable_inverseCoset H).comp
+    (((continuous_const.mul continuous_inv : Continuous (fun g : RealGL4 => S*g⁻¹))).measurable.comp
+      (measurable_unitsOfMatrix4.comp continuous_freeFrame4.measurable))
 
 end TruthMines.Results.GL4BeyondEndoscopy
