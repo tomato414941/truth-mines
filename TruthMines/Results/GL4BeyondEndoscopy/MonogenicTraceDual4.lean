@@ -120,12 +120,12 @@ theorem monogenicTraceDual4_eq (hP : P.Monic) :
   exact hdual
 
 /-- The same irreducible rational polynomial algebra is a number field. -/
-def monogenicRationalNumberField4 : NumberField E := by
-  letI : CharZero E := ⟨fun m n h => by
+theorem monogenicRationalNumberField4 : NumberField E := by
+  let : CharZero E := ⟨fun m n h => by
     apply Nat.cast_injective (R := ℚ)
     apply RingHom.injective (algebraMap ℚ E)
     simpa only [map_natCast] using h⟩
-  letI : FiniteDimensional ℚ E := (AdjoinRoot.powerBasis ((Fact.out : Irreducible Pq).ne_zero)).finite
+  let : FiniteDimensional ℚ E := (AdjoinRoot.powerBasis ((Fact.out : Irreducible Pq).ne_zero)).finite
   exact {}
 
 end Field
