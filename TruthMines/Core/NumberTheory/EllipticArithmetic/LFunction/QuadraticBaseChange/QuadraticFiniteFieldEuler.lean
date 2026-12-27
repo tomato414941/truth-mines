@@ -125,9 +125,12 @@ private theorem card_shortCurve_eq_quadraticChar
       1 + ∑ x : k, (quadraticChar k (x ^ 3 + A * x + B) + 1) := by
   classical
   have h := trace_frobenius_eq_neg_sum_quadraticChar hchar (shortWeierstrassCurve A B) rfl rfl
-  simp [shortWeierstrassCurve] at h
+  have h' : (Fintype.card k : ℤ) + 1 -
+      (Nat.card (shortWeierstrassCurve A B).toAffine.Point : ℤ) =
+      -∑ x : k, quadraticChar k (x ^ 3 + A * x + B) := by
+    simpa only [shortWeierstrassCurve,zero_mul,add_zero] using h
   rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,mul_one]
-  linarith
+  linarith only [h']
 
 /-- The complementary point counts of a good short equation and its
 nonsquare quadratic twist over a finite field of odd characteristic. -/

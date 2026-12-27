@@ -17,7 +17,7 @@ open scoped Classical
 at `s = 1` with order of vanishing equal to the Mordell–Weil rank `Module.finrank ℤ W(F)`.
 This is the analytic-rank portion of the Core `StrongBSD` convention; it does not assert
 entireness or require an explicitly exhibited Mordell–Weil basis. -/
-def WeakBSD (F : Type*) [Field F] [NumberField F]
+def WeakBSD (F : Type*) [Field F] [NumberField F] [DecidableEq F]
     (W : WeierstrassCurve F) [W.IsElliptic] : Prop :=
   ∃ L : ℂ → ℂ,
     HasMeromorphicHasseWeilL W L ∧
@@ -41,7 +41,7 @@ theorem strongBSD_weakBSDAndFiniteSha {F : IntermediateField ℚ ℂ} [NumberFie
 
 
 /-- Weierstrass coordinate-change invariance of `WeakBSD F W`. -/
-theorem weakBSD_variableChange_iff (F : Type*) [Field F] [NumberField F]
+theorem weakBSD_variableChange_iff (F : Type*) [Field F] [NumberField F] [DecidableEq F]
     (W : WeierstrassCurve F) [W.IsElliptic] (C : VariableChange F) :
     WeakBSD F (C • W) ↔ WeakBSD F W := by
   unfold WeakBSD

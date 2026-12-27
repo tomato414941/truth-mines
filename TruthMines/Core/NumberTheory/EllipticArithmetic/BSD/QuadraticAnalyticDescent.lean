@@ -206,7 +206,7 @@ private theorem continuation_of_corrected_quotient
     rw [meromorphicOrderAt_div (h₀.1 1) ((hQm.mul h₁.1) 1),
       meromorphicOrderAt_mul_of_ne_zero (hQa 1 (by norm_num)).1 (hQa 1 (by norm_num)).2,ho]
     lift meromorphicOrderAt L₁ 1 to ℤ using continuation_meromorphicOrderAt_ne_top h₁ 1 with a ha
-    rw [← WithTop.coe_add,← WithTop.coe_sub,WithTop.coe_eq_coe]
+    rw [← WithTop.coe_add,← WithTop.LinearOrderedAddCommGroup.coe_sub,WithTop.coe_eq_coe]
     ring
   let L₂ := toMeromorphicNFOn f Set.univ
   have hNF (z : ℂ) : MeromorphicNFAt L₂ z :=
@@ -242,7 +242,7 @@ private theorem quadraticRoot_ne_zero {K L : Type*} [Field K] [Field L] [Algebra
 Tate–Shafarevich finiteness. No L-series product is assumed. -/
 theorem weakBSD_quadratic_synthesis
     {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
-    [Algebra K L] [FiniteDimensional K L]
+    [Algebra K L] [FiniteDimensional K L] [DecidableEq K] [DecidableEq L]
     (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
     (W : WeierstrassCurve K) [W.IsElliptic]
     (C : VariableChange K) (A B e : K)
@@ -264,7 +264,7 @@ number fields. The missing factor's normalized continuation is constructed
 from the actual Euler identity and the known rank difference. -/
 theorem weakBSD_quadratic_cancel
     {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
-    [Algebra K L] [FiniteDimensional K L]
+    [Algebra K L] [FiniteDimensional K L] [DecidableEq K] [DecidableEq L]
     (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
     (W : WeierstrassCurve K) [W.IsElliptic]
     (C : VariableChange K) (A B e : K)
@@ -304,7 +304,7 @@ for the base change forces equality for both. This includes rank-zero
 descent without any further analytic-rank comparison. -/
 theorem weakBSD_quadratic_descent_of_rank_le_order
     {K L : Type} [Field K] [Field L] [NumberField K] [NumberField L]
-    [Algebra K L] [FiniteDimensional K L]
+    [Algebra K L] [FiniteDimensional K L] [DecidableEq K] [DecidableEq L]
     (d : Module.finrank K L = 2) (g : L ≃ₐ[K] L)
     (W : WeierstrassCurve K) [W.IsElliptic]
     (C : VariableChange K) (A B e : K)

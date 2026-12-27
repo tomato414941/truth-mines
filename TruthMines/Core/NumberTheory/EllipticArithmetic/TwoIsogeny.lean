@@ -1363,8 +1363,11 @@ private theorem card_twoIsogenyCurve_point_eq_sum {F : Type*} [Field F] [Fintype
   letI := twoIsogenyCurve_isElliptic h2 hb hdisc
   have h := TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.trace_frobenius_eq_neg_sum_quadraticChar
     (ringChar_ne_two_of_two_ne_zero h2) (twoIsogenyCurve F a b) rfl rfl
-  simp [twoIsogenyCurve] at h
-  linarith
+  have h' : (Fintype.card F : ℤ) + 1 -
+      (Nat.card (twoIsogenyCurve F a b).toAffine.Point : ℤ) =
+      -∑ x : F, quadraticChar F (x ^ 3 + a * x ^ 2 + b * x) := by
+    simpa only [twoIsogenyCurve,add_zero] using h
+  linarith only [h']
 
 /-- **Finite-field point-count equality across Vélu `2`-isogenies** (Silverman, GTM 106,
 Ch. V Exercise 5.4): over every finite field `F` with `(2 : F) ≠ 0`, `b ≠ 0`, and
