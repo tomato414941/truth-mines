@@ -19,12 +19,6 @@ def disjointSumEmb {I J K : Type*} (f : I↪K) (g : J↪K)
     · exact (h _ _ hab.symm).elim
     · exact congrArg Sum.inr (g.injective hab)⟩
 
-theorem disjointSumEmb_inl {I J K : Type*} (f : I↪K) (g : J↪K)
-    (h : ∀ i j,f i≠g j) (i : I) : disjointSumEmb f g h (.inl i)=f i := rfl
-
-theorem disjointSumEmb_inr {I J K : Type*} (f : I↪K) (g : J↪K)
-    (h : ∀ i j,f i≠g j) (j : J) : disjointSumEmb f g h (.inr j)=g j := rfl
-
 theorem range_disjointSumEmb {I J K : Type*} (f : I↪K) (g : J↪K)
     (h : ∀ i j,f i≠g j) :
     Set.range (disjointSumEmb f g h)=Set.range f ∪ Set.range g := by

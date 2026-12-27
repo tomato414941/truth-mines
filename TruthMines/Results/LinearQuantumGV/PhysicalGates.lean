@@ -1,5 +1,6 @@
 module
 public import TruthMines.Results.LinearQuantumGV.GateAlgebra
+public import Mathlib.Tactic.NoncommRing
 public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.SymplecticStabilizerSlices
 
 @[expose] public section

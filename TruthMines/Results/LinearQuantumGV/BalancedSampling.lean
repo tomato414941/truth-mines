@@ -2,7 +2,6 @@ module
 public import TruthMines.Results.LinearQuantumGV.PermutationSampling
 public import TruthMines.Results.LinearQuantumGV.SparseMaps
 public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Tactic
 
 @[expose] public section
 namespace TruthMines.Results.LinearQuantumGV

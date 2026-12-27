@@ -60,18 +60,6 @@ theorem WireAdd.map_eval {I J : Type*} [DecidableEq I] [DecidableEq J]
   · have hn : f i≠f g.target := fun h' => h (f.injective h')
     simp [WireAdd.apply,WireAdd.map,h,hn,Function.comp_def]
 
-theorem WireAdd.map_eval_outside {I J : Type*} [DecidableEq I] [DecidableEq J]
-    (f : I ↪ J) (g : WireAdd I) (x : J→Bit) {j : J} (hj : j∉Set.range f) :
-    (g.map f).apply x j=x j := by
-  have hn : j≠f g.target := fun h => hj ⟨g.target,h.symm⟩
-  simp [WireAdd.apply,WireAdd.map,hn]
-
-structure WireLayer (I : Type*) where
-  adds : List (WireAdd I)
-  valid : adds.Pairwise WireAdd.disjoint
-
-abbrev WireCircuit (I : Type*) := List (WireLayer I)
-
 def WireCircuit.ops {I : Type*} (C : WireCircuit I) : List (WireAdd I) :=
   C.flatMap WireLayer.adds
 

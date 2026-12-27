@@ -2,7 +2,6 @@ module
 public import TruthMines.Results.LinearQuantumGV.GateAlgebra
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
 public import Mathlib.Data.Finset.Card
-public import Mathlib.Tactic
 
 @[expose] public section
 namespace TruthMines.Results.LinearQuantumGV

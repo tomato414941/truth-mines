@@ -26,11 +26,6 @@ theorem word_add_self {n : ℕ} (x : Word n) : x+x=0 := by
 theorem word_add_add_cancel {n : ℕ} (x y : Word n) : (x+y)+y=x := by
   rw [add_assoc,word_add_self,add_zero]
 
-theorem lowerShear_involutive {Ω : Type*} {n : ℕ} (B : Ω → Word n → Word n) (a : Ω) :
-    Function.Involutive (lowerShear B a) := by
-  rintro ⟨x,z⟩
-  simp [lowerShear,word_add_add_cancel]
-
 theorem upperShear_involutive {Ω : Type*} {n : ℕ} (B : Ω → Word n → Word n) (a : Ω) :
     Function.Involutive (upperShear B a) := by
   rintro ⟨x,z⟩

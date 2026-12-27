@@ -1,7 +1,8 @@
 module
 public import TruthMines.Results.LinearQuantumGV.Statement
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Tactic
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.NormNum
 
 @[expose] public section
 namespace TruthMines.Results.LinearQuantumGV
@@ -48,11 +49,6 @@ theorem Gate.act_involutive {n : ℕ} (g : Gate n) :
 @[simp] theorem Gate.act_zero {n : ℕ} (g : Gate n) :
     g.act 0 = 0 := by
   cases g <;> apply Prod.ext <;> funext k <;> simp [Gate.act,Function.update_apply]
-
-theorem Gate.act_ne_zero {n : ℕ} (g : Gate n) {p : PauliLabel n} (hp : p ≠ 0) :
-    g.act p ≠ 0 := by
-  intro h
-  exact hp (g.act_involutive.injective (h.trans g.act_zero.symm))
 
 /-- Native symplectic form in the unsigned Pauli representation. -/
 def symplectic {n : ℕ} (p q : PauliLabel n) : Bit :=
@@ -104,19 +100,6 @@ theorem Gate.act_add {n : ℕ} (g : Gate n) (p q : PauliLabel n) :
     simp only [Gate.act,Prod.fst_add,Prod.snd_add,Pi.add_apply,Function.update_apply] <;>
     split_ifs <;> simp_all [add_assoc,add_comm,add_left_comm]
 
-theorem Gate.act_smul {n : ℕ} (g : Gate n) (a : Bit) (p : PauliLabel n) :
-    g.act (a • p) = a • g.act p := by
-  rcases bit_cases a with h | h <;> simp [h]
-
-noncomputable def Gate.linearEquiv {n : ℕ} (g : Gate n) :
-    PauliLabel n ≃ₗ[Bit] PauliLabel n where
-  toFun := g.act
-  invFun := g.act
-  left_inv := g.act_involutive
-  right_inv := g.act_involutive
-  map_add' := g.act_add
-  map_smul' := g.act_smul
-
 def runGateList {n : ℕ} (G : List (Gate n)) (p : PauliLabel n) : PauliLabel n :=
   G.foldl (fun p g => g.act p) p
 
@@ -134,12 +117,6 @@ theorem runGateList_append {n : ℕ} (G H : List (Gate n)) (p : PauliLabel n) :
   induction G with
   | nil => rfl
   | cons g G ih => simp [runGateList_cons,ih]
-
-theorem runGateList_ne_zero {n : ℕ} (G : List (Gate n)) {p : PauliLabel n}
-    (hp : p ≠ 0) : runGateList G p ≠ 0 := by
-  induction G generalizing p with
-  | nil => exact hp
-  | cons g G ih => exact ih (g.act_ne_zero hp)
 
 theorem runGateList_reverse {n : ℕ} (G : List (Gate n)) (p : PauliLabel n) :
     runGateList G.reverse (runGateList G p) = p := by

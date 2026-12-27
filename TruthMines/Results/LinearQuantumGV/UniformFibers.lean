@@ -48,17 +48,6 @@ theorem fraction_addHom_fiber {A B : Type*} [AddCommGroup A] [AddCommGroup B]
   rw [hpartition,Nat.cast_mul]
   field_simp [hB,hc]
 
-/-- A uniform affine image is uniform whenever its linear part is surjective. -/
-theorem fraction_linear_shift {s n : ℕ} (f : Word s →ₗ[Bit] Word n)
-    (hf : Function.Surjective f) (v q : Word n) :
-    fraction (fun seed => v + f seed = q) = 1 / (2 : ℝ)^n := by
-  have h : ∀ seed : Word s, v + f seed = q ↔ f seed = q-v := by
-    intro seed
-    rw [add_comm v,eq_sub_iff_add_eq]
-  rw [fraction_congr h]
-  have hfib := fraction_addHom_fiber f.toAddMonoidHom hf (q-v)
-  simpa [Fintype.card_fun,ZMod.card] using hfib
-
 /-- A uniformly drawn independent second parameter, with a fixed
 conditional event fraction on a first-parameter predicate and no event
 outside that predicate. -/
@@ -79,20 +68,6 @@ theorem fraction_false {A : Type*} [Fintype A] {P : A → Prop} (h : ∀ a, ¬P 
     fraction P = 0 := by
   classical
   simp [fraction,h]
-
-theorem fraction_conditional_le {A B : Type*} [Fintype A] [Fintype B]
-    [Nonempty A] [Nonempty B] (P : A → Prop) [DecidablePred P] (Q : A × B → Prop) (c : ℝ)
-    (hc : 0 ≤ c)
-    (h : ∀ a, fraction (fun b : B => Q (a,b)) ≤ if P a then c else 0) :
-    fraction Q ≤ fraction P * c := by
-  classical
-  rw [fraction_prod_fiber]
-  have hsum : (∑ a : A, if P a then c else 0) =
-      ((univ.filter P).card : ℝ) * c := by simp [← Finset.sum_filter]
-  calc _ ≤ (∑ a : A, if P a then c else 0) / Fintype.card A := by
-        gcongr
-        exact h _
-    _ = _ := by rw [hsum]; rw [fraction_eq_filter]; ring
 
 theorem fraction_good_bad {A B : Type*} [Fintype A] [Fintype B]
     [Nonempty A] [Nonempty B] (bad : A → Prop) (Q : A × B → Prop) (c : ℝ)
@@ -119,8 +94,9 @@ theorem fraction_good_bad {A B : Type*} [Fintype A] [Fintype B]
 
 /-- A binary linear range is all of the target if every nonzero dot
 functional is nonzero on at least one image. -/
-theorem surjective_of_separates {s n : ℕ} (f : Word s →ₗ[Bit] Word n)
-    (h : ∀ y : Word n, y≠0 → ∃ x : Word s, dotProduct y (f x) ≠ 0) :
+theorem surjective_of_separates {M : Type*} [AddCommMonoid M] [Module Bit M] {n : ℕ}
+    (f : M →ₗ[Bit] Word n)
+    (h : ∀ y : Word n, y≠0 → ∃ x : M, dotProduct y (f x) ≠ 0) :
     Function.Surjective f := by
   classical
   by_contra hn
