@@ -5,6 +5,8 @@ public import TruthMines.Results.BeyondEndoscopySymPower.MellinSplitKernel
 public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
 public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Calculus.Taylor
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
@@ -732,6 +734,167 @@ theorem exists_unitEvenKernel_global_bound {κ : ℕ} (hκ : 2 ≤ κ) :
         apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
         have hh : 1+t^4 ≤ t^2*(1+t^2) := by nlinarith
         simpa [mul_assoc,mul_comm,mul_left_comm] using mul_le_mul_of_nonneg_left hh hC.le
+
+private theorem xiPair_f_real {t : ℝ} (ht : 0 < t) :
+    xiPair.f_modif t = (((xiPair.f_modif t).re : ℝ) : ℂ) := by
+  rcases lt_trichotomy t 1 with h | rfl | h
+  · have ht' : 0 < 1/t := one_div_pos.mpr ht
+    have ht1 : 1 < 1/t := by rw [lt_one_div one_pos ht]; simpa using h
+    have e := xiPair.hf_modif_FE (1/t) ht'
+    rw [one_div_one_div,xiPair_g_eq,xiPair_f_top ht1] at e
+    rw [e]
+    simp [xiPair, HurwitzZeta.hurwitzEvenFEPair, smul_eq_mul, ← Complex.ofReal_mul]
+  · simp [WeakFEPair.f_modif]
+  · rw [xiPair_f_top h]
+    simp
+
+private theorem lambda_general_mellin (s : ℂ) :
+    MellinConvergent xiPair.f_modif (s/2) :=
+  (xiPair.isStrongFEPair_toStrongFEPair.hasMellin (s/2)).1
+
+private theorem lambda_complex_integrand {t : ℝ} (ht : 0<t) (σ y : ℝ) :
+    (t : ℂ)^(((σ : ℂ)+I*(y : ℂ))/2-1) • xiPair.f_modif t =
+      (lambdaWeight σ t : ℂ) * Complex.exp (I*((y*Real.log t/2 : ℝ) : ℂ)) := by
+  rw [show ((σ : ℂ)+I*(y : ℂ))/2-1 =
+    ((σ/2-1 : ℝ) : ℂ) + I*((y/2 : ℝ) : ℂ) by push_cast; ring]
+  rw [cpow_add _ _ (ofReal_ne_zero.mpr ht.ne'), ← Complex.ofReal_cpow ht.le,
+    cpow_def_of_ne_zero (ofReal_ne_zero.mpr ht.ne'), ← Complex.ofReal_log ht.le,
+    xiPair_f_real ht]
+  unfold lambdaWeight
+  push_cast
+  rw [smul_eq_mul]
+  congr 1 <;> ring
+
+private theorem lambda_complex_integral (σ y : ℝ) :
+    completedRiemannZeta₀ ((σ : ℂ)+I*(y : ℂ)) =
+      (1/2:ℂ) * ∫ t in Ioi (0:ℝ),
+        (lambdaWeight σ t : ℂ) * Complex.exp (I*((y*Real.log t/2 : ℝ) : ℂ)) := by
+  unfold completedRiemannZeta₀ HurwitzZeta.completedHurwitzZetaEven₀ WeakFEPair.Λ₀ mellin
+  rw [setIntegral_congr_fun measurableSet_Ioi (fun t ht => lambda_complex_integrand ht σ y)]
+  ring
+
+private theorem lambda_weight_nonneg (σ : ℝ) {t : ℝ} (ht : 0<t) :
+    0 ≤ lambdaWeight σ t :=
+  mul_nonneg (Real.rpow_nonneg ht.le _) (xiPair_f_re_nonneg ht)
+
+private theorem lambda0_eq_lambda1 : realLambdaZero 0 = realLambdaZero 1 := by
+  unfold realLambdaZero
+  simpa using congrArg Complex.re (completedRiemannZeta₀_one_sub (1 : ℂ))
+
+private theorem lambda2_value : realLambdaZero 2 = Real.pi/6-1/2 := by
+  have h := completedRiemannZeta_eq 2
+  have hz := riemannZeta_def_of_ne_zero (s := (2:ℂ)) (by norm_num : (2:ℂ) ≠ 0)
+  rw [riemannZeta_two] at hz
+  have hΓ : Gammaℝ (2:ℂ) = (Real.pi : ℂ)⁻¹ := by
+    rw [Gammaℝ_def]
+    norm_num [Complex.Gamma_one, Complex.cpow_neg_one]
+  rw [hΓ] at hz
+  have hp : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
+  have h' : completedRiemannZeta (2:ℂ) = (Real.pi : ℂ)/6 := by
+    field_simp [hp] at hz ⊢
+    linear_combination hz
+  rw [h'] at h
+  unfold realLambdaZero
+  have he : completedRiemannZeta₀ (2:ℂ) = (Real.pi : ℂ)/6-1/2 := by
+    linear_combination -h
+  rw [show ((2:ℝ):ℂ)=2 by norm_num,he]
+  norm_num [Complex.div_re,Complex.normSq_apply]
+
+private theorem lambda1_le_one32 : realLambdaZero 1 ≤ 1/32 := by
+  have hm := realLambdaZero_convex.2 (Set.mem_univ (0 : ℝ)) (Set.mem_univ (2 : ℝ))
+    (show 0 ≤ (1/2:ℝ) by norm_num) (show 0 ≤ (1/2:ℝ) by norm_num)
+    (show (1/2:ℝ)+1/2=1 by norm_num)
+  have h₂ := lambda2_value
+  simp only [smul_eq_mul, zero_mul, zero_add] at hm
+  have hm' : realLambdaZero 1 ≤ 1/2*realLambdaZero 0+1/2*realLambdaZero 2 := by
+    convert hm using 1
+    norm_num
+  rw [lambda0_eq_lambda1,h₂] at hm'
+  linarith [Real.pi_lt_d2]
+
+private theorem lambda0_le_one32 : realLambdaZero 0 ≤ 1/32 :=
+  lambda0_eq_lambda1.le.trans lambda1_le_one32
+
+private theorem lambda2_le_one32 : realLambdaZero 2 ≤ 1/32 := by
+  rw [lambda2_value]
+  linarith [Real.pi_lt_d2]
+
+theorem completedZeta_line_norm_bound (y : ℝ) :
+    ‖completedRiemannZeta₀ (1+I*(y : ℂ))‖ ≤ 1/32 := by
+  rw [show (1:ℂ)+I*(y:ℂ) = ((1:ℝ):ℂ)+I*(y:ℂ) by norm_num,lambda_complex_integral]
+  have heq (t : ℝ) (ht : 0<t) :
+      ‖(lambdaWeight 1 t : ℂ)*Complex.exp (I*((y*Real.log t/2:ℝ):ℂ))‖ = lambdaWeight 1 t := by
+    rw [norm_mul,Complex.norm_exp_I_mul_ofReal,mul_one,Complex.norm_real,
+      abs_of_nonneg (lambda_weight_nonneg 1 ht)]
+  have hi := norm_integral_le_integral_norm (μ := volume.restrict (Ioi (0:ℝ)))
+    (fun t => (lambdaWeight 1 t : ℂ)*Complex.exp (I*((y*Real.log t/2:ℝ):ℂ)))
+  rw [setIntegral_congr_fun measurableSet_Ioi heq] at hi
+  rw [norm_mul,show ‖(1/2:ℂ)‖=1/2 by norm_num]
+  exact (mul_le_mul_of_nonneg_left hi (by norm_num)).trans
+    (by rw [← realLambdaZero_integral]; exact lambda1_le_one32)
+
+theorem completedZeta_line_im_bound (y : ℝ) :
+    |(completedRiemannZeta₀ (1+I*(y : ℂ))).im| ≤ |y|/16 := by
+  rw [show (1:ℂ)+I*(y:ℂ) = ((1:ℝ):ℂ)+I*(y:ℂ) by norm_num,lambda_complex_integral]
+  have hint : IntegrableOn (fun t : ℝ =>
+      (lambdaWeight 1 t : ℂ)*Complex.exp (I*((y*Real.log t/2:ℝ):ℂ))) (Ioi 0) := by
+    apply (lambda_general_mellin (1+I*(y:ℂ))).congr_fun _ measurableSet_Ioi
+    intro t ht
+    simpa using lambda_complex_integrand ht 1 y
+  have hre := (integral_im hint).symm
+  change (∫ t in Ioi (0:ℝ), (lambdaWeight 1 t : ℂ) *
+    Complex.exp (I*((y*Real.log t/2:ℝ):ℂ))).im =
+    ∫ t in Ioi (0:ℝ), ((lambdaWeight 1 t : ℂ) *
+      Complex.exp (I*((y*Real.log t/2:ℝ):ℂ))).im at hre
+  rw [show (1/2:ℂ) = ((1/2:ℝ):ℂ) by norm_num,Complex.mul_im,Complex.ofReal_re,
+    Complex.ofReal_im,zero_mul,add_zero,hre,abs_mul,abs_of_nonneg (by norm_num : (0:ℝ)≤1/2)]
+  have hi := abs_integral_le_integral_abs (μ := volume.restrict (Ioi (0:ℝ)))
+    (f := fun t => ((lambdaWeight 1 t : ℂ) *
+      Complex.exp (I*((y*Real.log t/2:ℝ):ℂ))).im)
+  have hbound : ∀ t ∈ Ioi (0:ℝ),
+      |((lambdaWeight 1 t : ℂ) * Complex.exp (I*((y*Real.log t/2:ℝ):ℂ))).im| ≤
+        |y|*(lambdaWeight 2 t+lambdaWeight 0 t) := by
+    intro t ht
+    have hw := lambda_weight_nonneg 1 ht
+    simp only [Complex.mul_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,add_zero,
+      Complex.exp_im,Complex.mul_re,Complex.I_re,Complex.I_im,Complex.ofReal_im,
+      Complex.mul_im,Complex.ofReal_re,zero_mul,one_mul,sub_zero,Real.exp_zero]
+    rw [abs_mul,abs_of_nonneg hw]
+    have hs := Real.abs_sin_le_abs (x := y*Real.log t/2)
+    have hu : |Real.log t/2| ≤ Real.exp (Real.log t/2)+Real.exp (-(Real.log t/2)) := by
+      rcases le_total 0 (Real.log t/2) with h|h
+      · rw [abs_of_nonneg h]
+        linarith [Real.add_one_le_exp (Real.log t/2),Real.exp_pos (-(Real.log t/2))]
+      · rw [abs_of_nonpos h]
+        linarith [Real.add_one_le_exp (-(Real.log t/2)),Real.exp_pos (Real.log t/2)]
+    have h := mul_le_mul_of_nonneg_left hs hw
+    rw [mul_div_assoc,abs_mul] at h
+    refine h.trans ?_
+    have hl (σ : ℝ) (a : ℝ) : lambdaWeight σ t * Real.exp (Real.log t*a) =
+      lambdaWeight (σ+2*a) t := by
+      unfold lambdaWeight
+      rw [← Real.rpow_def_of_pos ht, mul_right_comm, ← Real.rpow_add ht]
+      congr 2
+      ring
+    have hlp : lambdaWeight 1 t * Real.exp (Real.log t/2) = lambdaWeight 2 t := by
+      convert hl 1 (1/2) using 2 <;> ring
+    have hlm : lambdaWeight 1 t * Real.exp (-(Real.log t/2)) = lambdaWeight 0 t := by
+      convert hl 1 (-1/2) using 2 <;> ring
+    calc lambdaWeight 1 t * (|y|*|Real.log t/2|) ≤
+        lambdaWeight 1 t * (|y|*(Real.exp (Real.log t/2)+Real.exp (-(Real.log t/2)))) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hu (abs_nonneg _)) hw
+      _ = |y|*(lambdaWeight 2 t+lambdaWeight 0 t) := by rw [← hlp,← hlm]; ring
+  have hmass := integral_mono_on (hint.im.norm)
+    (((lambdaWeight_integrable 2).add (lambdaWeight_integrable 0)).const_mul |y|)
+    measurableSet_Ioi hbound
+  have hmass' := hi.trans hmass
+  rw [integral_const_mul,integral_add (lambdaWeight_integrable 2) (lambdaWeight_integrable 0)] at hmass'
+  have htotal := mul_le_mul_of_nonneg_left hmass' (by norm_num : (0:ℝ)≤1/2)
+  have h₂ := realLambdaZero_integral 2
+  have h₀ := realLambdaZero_integral 0
+  have hB := mul_le_mul_of_nonneg_left (add_le_add lambda2_le_one32 lambda0_le_one32)
+    (abs_nonneg y)
+  nlinarith
 
 end
 

@@ -124,14 +124,14 @@ private theorem E_unit_line_continuous {κ : ℕ} (hκ : 2 ≤ κ) :
     Continuous (fun t : ℝ => E_unit κ (I*(t : ℂ))) := by
   refine continuous_iff_continuousAt.mpr fun t => ?_
   exact (analyticOnNhd_E_unit hκ _ (mem_mellinZeroFreeOpen_of_nonneg_re
-    (show 0 ≤ (I*(t : ℂ)).re by simp))).continuousAt.comp
+    (show 0 ≤ (I*(t : ℂ)).re by simp))).continuousAt.comp (g := E_unit κ) (f := fun t : ℝ => I*(t : ℂ))
       (by fun_prop : ContinuousAt (fun t : ℝ => I*(t : ℂ)) t)
 
 private theorem H_hyp_line_continuous {κ : ℕ} (hκ : 2 ≤ κ) :
     Continuous (fun t : ℝ => H_hyp κ (I*(t : ℂ))) := by
   refine continuous_iff_continuousAt.mpr fun t => ?_
   exact (analyticOnNhd_H_hyp_strip hκ _ (by constructor <;> simp <;> norm_num :
-    I*(t : ℂ) ∈ {w : ℂ | -1 < w.re ∧ w.re < (5 : ℝ)/4})).continuousAt.comp
+    I*(t : ℂ) ∈ {w : ℂ | -1 < w.re ∧ w.re < (5 : ℝ)/4})).continuousAt.comp (g := H_hyp κ) (f := fun t : ℝ => I*(t : ℂ))
       (by fun_prop : ContinuousAt (fun t : ℝ => I*(t : ℂ)) t)
 
 private theorem H_hyp_line_bound {κ : ℕ} (hκ : 2 ≤ κ) (t : ℝ) :
@@ -226,6 +226,7 @@ theorem unitPoleDichotomy_of_square_residue_neg
     congr 1
     apply integral_congr_ae
     refine Eventually.of_forall (fun t => ?_)
+    dsimp only
     rw [unitEvenKernel_eq_symmetrized]
   have h1patch : k=1 → ∃ v : ℂ, AnalyticAt ℂ (Function.update T 1 v) 1 := by
     intro hk1
@@ -252,7 +253,10 @@ theorem unitPoleDichotomy_of_square_residue_neg
     · subst z
       simp [F_ell,T,hsplit]
       ring
-    · simp [F_ell,T,Function.update_of_ne hz,hsplit]
+    · rw [show F_ell z = E z by dsimp [F_ell]; rw [Function.update_of_ne hz],
+        Function.update_of_ne hz]
+      dsimp [F_hyp,T]
+      ring
   have hpatch_event : Function.update T 1 v =ᶠ[𝓝[≠] (1 : ℂ)] T := by
     filter_upwards [self_mem_nhdsWithin] with z hz
     exact Function.update_of_ne hz v T
@@ -267,7 +271,8 @@ theorem unitPoleDichotomy_of_square_residue_neg
     obtain ⟨husum,hu⟩ := hUdata s hs
     obtain ⟨hhsum',hh'⟩ := separate_hyperbolic_series k κ s hhsum husum hh hu
     exact ⟨hesum,hhsum',husum,hJsum s (by linarith),by
-      rw [F_ell,update_one_apply_of_one_lt_re E _ s hs,he],
+      change Function.update E 1 _ s = _
+      rw [update_one_apply_of_one_lt_re E _ s hs,he],
       hh',hu,rfl⟩
   · intro s hs
     exact (hHmero s ((le_max_left σ (1/2)).trans_lt hs)).sub
@@ -275,7 +280,9 @@ theorem unitPoleDichotomy_of_square_residue_neg
   · rwa [meromorphicOrderAt_congr hFell_event]
   · simpa only [hsplit] using hHord
   · refine ⟨L,hL,?_,?_⟩
-    · exact hEfull.congr' (hFell_event.symm.mul (EventuallyEq.rfl))
+    · apply hEfull.congr'
+      filter_upwards [hFell_event] with z hz
+      rw [hz]
     · simpa only [hsplit] using hHfull
   · intro hk1
     rw [hpatch_eq]
@@ -311,7 +318,9 @@ theorem unitPoleDichotomy_of_square_residue_neg
       (ofReal_ne_zero.mpr hR.ne) hlimT
     rw [hpatch_eq]
     refine ⟨by simpa [meromorphicOrderAt_congr hpatch_event] using ho,⟨R,hR,?_⟩⟩
-    exact hl.congr' ((EventuallyEq.rfl).mul hpatch_event.symm)
+    apply (show Tendsto (fun z : ℂ => (z-1)*T z) (𝓝[≠] 1) (𝓝 (R : ℂ)) by simpa using hl).congr'
+    filter_upwards [hpatch_event] with z hz
+    rw [← hz, ← congrFun hpatch_eq z]
   · intro hk3
     obtain ⟨c,hc,hcurv⟩ := unitEvenKernel_quadratic hκ
     obtain ⟨C,hC,hglobal⟩ := exists_unitEvenKernel_global_bound hκ
@@ -332,7 +341,9 @@ theorem unitPoleDichotomy_of_square_residue_neg
       (ofReal_ne_zero.mpr hR.ne) hlimT
     rw [hpatch_eq]
     refine ⟨by simpa [meromorphicOrderAt_congr hpatch_event] using ho,⟨R,hR,?_⟩⟩
-    exact hl.congr' ((EventuallyEq.rfl).mul hpatch_event.symm)
+    apply hl.congr'
+    filter_upwards [hpatch_event] with z hz
+    rw [← hz, ← congrFun hpatch_eq z]
 
 end
 
