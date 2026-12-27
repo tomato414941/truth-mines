@@ -92,8 +92,8 @@ theorem monogenicTraceDual4_eq (hP : P.Monic) :
   have hq : Monic Pq := hP.map _
   let : FiniteDimensional ℚ E := (AdjoinRoot.powerBasis hq.ne_zero).finite
   have hmin : minpoly ℚ α = Pq := by
-    simpa only [hq.leadingCoeff,inv_one,Polynomial.C_1,mul_one] using
-      (AdjoinRoot.minpoly_root (f := Pq) hq.ne_zero)
+    exact minpoly.eq_of_irreducible_of_monic (Fact.out : Irreducible Pq)
+      ((AdjoinRoot.aeval_eq Pq).trans AdjoinRoot.mk_self) hq
   have hdual := traceForm_dualSubmodule_adjoin ℤ ℚ (AdjoinRoot.adjoinRoot_eq_top (f := Pq))
     (monogenicRationalRoot4_isIntegral P hP)
   have hd : (aeval α (Polynomial.derivative (minpoly ℚ α)) : E) =
