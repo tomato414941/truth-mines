@@ -33,8 +33,10 @@ already proved in LocalBettiGrowth.
   second factor with maximal-ideal image kills the top homology layer:
   the leading cycle, tensored with that map, lifts to a first-factor
   boundary using flatness; subtract the actual total boundary.
-  Thus c+1 such maps kill the entire Koszul-tensor homology. There is
-  no truncated DG-algebra or extra multiplicative assumption.
+  After c+1 such maps the support is at most −c−1. The e−c subsequent
+  identity-map reductions remove the remaining exact Koszul degrees,
+  making the composite zero on the entire Koszul-tensor homology.
+  There is no truncated DG-algebra or extra multiplicative assumption.
 * Split a minimal resolution termwise at each of c+1 arbitrary
   cut positions n_j. The brutal tail is the genuine shifted syzygy
   resolution, including the cochain sign. The actual split connecting
@@ -44,7 +46,9 @@ already proved in LocalBettiGrowth.
   has length at least the product of the Betti ranks β_{n_j}.
   Exactness and length of kernels bound this product by the sum of
   the successive losses. Each loss is bounded by both the source
-  length and the middle-complex length, so their minimum is used.
+  length and the middle-complex length, so their minimum is used: the
+  source estimate gives control in the mean’s domain, whereas the
+  middle estimate gives the polynomial majorant.
 * Suppose β is polynomially bounded but not O(i^{c-1}), with c>0.
   The normalized positive mean of LocalBettiGrowth kills every
   controlled O(i^{c-1}) profile and takes β to 1. Apply that same
@@ -67,6 +71,15 @@ already proved in LocalBettiGrowth.
   Commutative Algebra, Progress in Mathematics 166 (1998),
   pp. 1–118, Problem 4.3.4 (printed p. 41). This is the stated
   finite-complexity codepth problem, not Problem 4.3.7 or 4.3.8.
+  Avramov records the positive answers for complete intersections,
+  Golod rings (p. 40), and modules of finite CI-dimension (p. 41);
+  for the last class the sharper non-CI Cohen–Macaulay and Gorenstein
+  bounds are codepth minus two and minus three respectively. We
+  do not claim these sharper bounds without finite CI-dimension.
+  The advance here is the unrestricted ring and module quantifiers.
+* I. Peeva and M. Stillman, *Open Problems on Syzygies and Hilbert
+  Functions*, J. Commutative Algebra 1 (2009), Problem 11.8, p. 177,
+  restates the same question.
 * J. Lyle, arXiv:2612.28548v1, introduction and Theorem B:
   the introduction specifically announces a future resolution of
   4.3.4, 4.3.7 and 4.3.8. Theorem B as published there proves
@@ -74,16 +87,26 @@ already proved in LocalBettiGrowth.
   a positive constant lower bound after dividing by the curvature
   power. Its stationary-average method is related, but its statement
   does not give the codepth upper bound. Checked v1 (only version
-  listed as of 27 December 2026).
+  listed as of 27 December 2026). The author’s published research
+  list was checked again; no public follow-up resolving this claim
+  was identified there. Brown and Lyle, arXiv:2605.11105v2, extend
+  Gulliksen’s complete-intersection characterization to DG algebras;
+  that characterization is not the present pointwise finite-module
+  complexity bound.
+* K. Kimura, arXiv:2610.29309, Theorem 2.2, addresses bounds on
+  ratios of consecutive Betti numbers (Avramov Problem 4.3.1),
+  not an explicit codepth polynomial exponent.
 * LocalBettiGrowth (repository PR #1797) proves a uniform polynomial
   multiplicity bound using explicit Koszul and residue data. Its
   exponent is not identified with the codepth. The present argument
   reuses its native Betti numbers, exact finite resolutions, length
   theory, and mean. The additional ghost-length inequality is what
   gives the exact codepth bound.
-* Altmann and Sather-Wagstaff, arXiv:2012.03361, give complexity bounds
-  under strong Tor-independence conditions. Those conditions are not
-  hypotheses here.
+* Altmann and Sather-Wagstaff, arXiv:2012.03361, Theorem 1.1,
+  bound the number of modules in a strongly Tor-independent sequence
+  by embedding codepth. This is a different invariant from the
+  complexity of a finite module, and no such independence condition
+  is imposed here.
 
 Relevant external announcements and the repository's existing
 formalization must be distinguished from a first-publication claim.
