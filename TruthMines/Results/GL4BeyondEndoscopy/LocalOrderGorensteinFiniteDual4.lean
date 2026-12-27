@@ -39,7 +39,8 @@ theorem rationalPlacePsi4_eq_one (v : FinPlace ℚ) (x : v.place.Completion) :
   have he : x = algebraMap ℚ v.place.Completion y -
       (algebraMap ℚ v.place.Completion y-x) := by abel
   rw [he]
-  exact (IsUltrametricDist.norm_sub_le_max _ _).trans (max_le hyint hsub)
+  rw [sub_eq_add_neg]
+  exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hyint (by simpa only [norm_neg] using hsub))
 
 section Local
 
@@ -67,12 +68,13 @@ local notation "L" => localGorensteinPair4 P v hP
 theorem localGorensteinFiniteQuotient4 : Finite G := by
   obtain ⟨a,ha,ha',hc⟩ := monogenicLocalOrder_hasConductorScalar4 P v hP
   let H := (scalarIntegralProduct4 P v a ha').range
-  have hsub : H ≤ C₀.toAddSubgroup :=
+  have hsub : H ≤ (C₀).toAddSubgroup :=
     scalarRange_le_localGorensteinConductor4 P v hP a ha' hc
-  letI : Finite (Z ⧸ H) := scalarIntegralProduct4_finiteQuotient P v a ha ha'
-  change Finite (Z ⧸ C₀.toAddSubgroup)
-  exact Finite.of_surjective (QuotientAddGroup.map H C₀.toAddSubgroup (AddMonoidHom.id Z) hsub)
-    (QuotientAddGroup.map_surjective _ _ _ Function.surjective_id _)
+  let : Finite (Z ⧸ H) := scalarIntegralProduct4_finiteQuotient P v a ha ha'
+  change Finite (Z ⧸ (C₀).toAddSubgroup)
+  exact Finite.of_surjective (QuotientAddGroup.map H (C₀).toAddSubgroup (AddMonoidHom.id Z) hsub)
+    (QuotientAddGroup.map_surjective_of_surjective H (C₀).toAddSubgroup (AddMonoidHom.id Z)
+      QuotientAddGroup.mk_surjective hsub)
 
 /-- The character of a pairing does not depend on a conductor
 representative in the first variable. -/
@@ -91,7 +93,7 @@ private theorem localGorensteinPsi4_invariant_right (x y y' : Z)
     localGorensteinPair4_comm P v hP x.val y'.val]
   exact localGorensteinPsi4_invariant_left P v hP y y' x hy
 
-private def localConductorRep4 (x : G) : Z :=
+def localConductorRep4 (x : G) : Z :=
   (Ideal.Quotient.mk_surjective x).choose
 
 private theorem localConductorRep4_spec (x : G) :
@@ -134,7 +136,9 @@ def localConductorCharacter4 (x : G) : AddChar G ℂ where
     obtain ⟨a,rfl⟩ := Ideal.Quotient.mk_surjective x
     obtain ⟨b,rfl⟩ := Ideal.Quotient.mk_surjective y
     obtain ⟨c,rfl⟩ := Ideal.Quotient.mk_surjective z
-    rw [← map_add,localConductorPair4_mk,localConductorPair4_mk,localConductorPair4_mk]
+    change localConductorPair4 P v hP (Ideal.Quotient.mk C₀ a)
+      (Ideal.Quotient.mk C₀ (b+c)) = _
+    rw [localConductorPair4_mk,localConductorPair4_mk,localConductorPair4_mk]
     change v.place.psi (L a.val (b.val+c.val)) =
       v.place.psi (L a.val b.val) * v.place.psi (L a.val c.val)
     rw [LinearMap.BilinForm.add_right,AddChar.map_add_eq_mul]
