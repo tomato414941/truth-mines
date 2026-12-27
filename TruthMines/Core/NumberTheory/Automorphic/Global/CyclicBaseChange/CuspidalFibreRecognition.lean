@@ -4,7 +4,8 @@ public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.F
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.FibreCentralPair
 
 /-! Arthur--Clozel III.3.1, recognition of genuine cuspidal constituents
-from their common unramified cyclic base-change parameters. -/
+from their common unramified cyclic base-change parameters, generalized to finite abelian
+extensions using the abelian Euler projection formula. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 open NumberField Matrix Filter Set Topology MeasureTheory
@@ -47,7 +48,7 @@ private theorem exists_finset_of_cofinite {X : Type*} {P : X→Prop}
 
 set_option maxHeartbeats 600000 in
 include μC in
-/-- Genuine cyclic base-change fibres: equality of the actual unramified
+/-- Genuine abelian base-change fibres: equality of the actual unramified
 base-change parameters at almost every finite place forces a single
 finite-order determinant twist from the norm-kernel character group. -/
 theorem cuspidalConstituents_exists_normKernel_twist

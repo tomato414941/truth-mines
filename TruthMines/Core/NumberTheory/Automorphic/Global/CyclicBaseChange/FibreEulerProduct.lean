@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.CuspidalPartialPoleDichotomy
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.CentralCharacterRatio
 
-/-! The global cyclic fibre comparison through actual partial Euler
+/-! The global abelian fibre comparison through actual partial Euler
 products, not uniqueness of the roots of a local power. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -19,6 +19,9 @@ variable (e : F≤L) [letI := incAlg e; IsGalois F L]
 variable {n : ℕ}
 local notation "C" => heckeBaseChangeKer e
 
+/-- Global family of unramified twists, totalized by the original parameter at ramified
+places. The fallback is not a ramified local twist formula: all Euler comparisons exclude
+those places. -/
 def totalHeckeTwist (a : FinPlace F→SatakeParameter n) (η : CFT.Hecke F) (v : FinPlace F) :
     SatakeParameter n :=
   if h : η.Unramified v then (a v).twistHecke η v h else a v

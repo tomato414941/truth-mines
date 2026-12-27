@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CuspidalAction
 public import TruthMines.Core.NumberTheory.Automorphic.Global.HeckeDeterminantTwist
+public import TruthMines.Core.NumberTheory.Automorphic.Global.RankinSelberg.RankOneCharacters
 import TruthMines.Core.NumberTheory.Arith.CFT.HeckeFinite
 
 /-! The genuine finite-order determinant twist preserves the Petersson cusp space. -/
@@ -164,17 +165,11 @@ theorem normOneRightRegular_heckeDetTwistLp (η : CFT.Hecke K)
     change u η (g⁻¹•q)*f (g⁻¹•q)=_
     rw [quotientHeckeDetCharacter_right,mul_assoc])
 
-def heckeDetTwistSquare (η : CFT.Hecke K) (f : squareIntegrableCusp μ) : squareIntegrableCusp μ :=
-  ⟨heckeDetTwist η f.val,by
-    change MemLp (descentCusp (heckeDetTwist η f.val)) 2 ν
-    rw [descentCusp_heckeDetTwist]
-    exact memLp_heckeDetMul μ η f.property⟩
-
 theorem heckeDetTwistLp_cuspToL2 (η : CFT.Hecke K) (f : squareIntegrableCusp μ) :
-    heckeDetTwistLp μ η (cuspToL2 μ f)=cuspToL2 μ (heckeDetTwistSquare μ η f) := by
+    heckeDetTwistLp μ η (cuspToL2 μ f)=cuspToL2 μ (squareCuspDetTwist η f) := by
   apply Lp.ext
   filter_upwards [heckeDetTwistLp_ae μ η (cuspToL2 μ f),cuspToL2_ae μ f,
-    cuspToL2_ae μ (heckeDetTwistSquare μ η f)] with q h₁ h₂ h₃
+    cuspToL2_ae μ (squareCuspDetTwist η f)] with q h₁ h₂ h₃
   rw [h₁,h₂,h₃]
   exact (congrFun (descentCusp_heckeDetTwist η f.val) q).symm
 
@@ -185,7 +180,7 @@ theorem heckeDetTwistLp_preserves_cusp (η : CFT.Hecke K) {f : L} (hf : f∈cusp
   apply closure_minimal _ hc hf
   rintro x ⟨v,rfl⟩
   rw [Set.mem_preimage,heckeDetTwistLp_cuspToL2]
-  exact (Submodule.le_topologicalClosure _) ⟨heckeDetTwistSquare μ η v,rfl⟩
+  exact (Submodule.le_topologicalClosure _) ⟨squareCuspDetTwist η v,rfl⟩
 
 /-- The realization of the determinant twist in the closed genuine cusp space. -/
 def heckeDetTwistCusp (η : CFT.Hecke K) : cuspHilbert μ ≃ₗᵢ[ℂ] cuspHilbert μ where

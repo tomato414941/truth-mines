@@ -5,7 +5,7 @@ public import TruthMines.Core.NumberTheory.Automorphic.BaseChange
 import TruthMines.Core.NumberTheory.Automorphic.LocalIntegralDeterminant
 import Mathlib.Algebra.Polynomial.Roots
 
-/-! Finite central-character discrepancy from cofinite equality of cyclic
+/-! Finite central-character discrepancy from cofinite equality of abelian
 base-change Satake parameters. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
@@ -150,31 +150,19 @@ variable {F L : IntermediateField ℚ ℂ} [NumberField F] [NumberField L]
 variable (e : F≤L)
 open scoped IsMulCommutative
 
-/-- The exact degree identity required by the existing abelian projection
-formula holds at all but finitely many finite places of a Galois extension. -/
-theorem eventually_unramified_degree_sum [letI := incAlg e; IsGalois F L] :
+/-- Cofinitely all relative ramification indices are one, so the native local-degree
+sum is exactly the residue-degree sum, for any extension of number fields. -/
+theorem eventually_unramified_degree_sum :
     ∀ᶠ v : FinPlace F in cofinite,
       (letI := incAlg e; ∑ w ∈ Artin.above e v,w.relF (inc e)=Module.finrank F L) := by
   letI := incAlg e
   filter_upwards [FinPlace.eventually_above (inc e) (FinPlace.eventually_relE (inc e))] with v hv
-  obtain ⟨w,hw⟩ := FinPlace.comap_surjective (inc e) v
-  let A := Artin.above e v
-  have hcard : A.card=Fintype.card (FinPlace.Above (inc e) v) := by
-    rw [←Fintype.card_coe]
-    exact Fintype.card_congr (Equiv.subtypeEquivRight (fun z=>Artin.mem_above e v))
-  have hf : ∀ z∈A,z.relF (inc e)=w.relF (inc e) := by
-    intro z hz
-    obtain ⟨g,hg⟩ := FinPlace.exists_smul (K:=F) (L:=L)
-      (hw.trans ((Artin.mem_above e v).mp hz).symm)
-    rw [←hg]
-    exact FinPlace.relF_smul g w
-  have h := FinPlace.card_above_mul_relDeg (K:=F) (L:=L) hw
-  change Fintype.card (FinPlace.Above (inc e) v) *
-    (Place.fin w).relDeg (inc e) = Module.finrank F L at h
-  rw [FinPlace.relDeg_fin,hv ⟨w,hw⟩,one_mul] at h
   calc
-    _ = ∑ z ∈ A,w.relF (inc e) := Finset.sum_congr rfl hf
-    _ = _ := by rw [Finset.sum_const,Nat.nsmul_eq_mul,hcard]; exact h
+    _ = ∑ w ∈ Artin.above e v,(Place.fin w).relDeg (inc e) := by
+      apply Finset.sum_congr rfl
+      intro w hw
+      rw [FinPlace.relDeg_fin,hv ⟨w,(Artin.mem_above e v).mp hw⟩,one_mul]
+    _ = _ := above_relDeg_sum e v
 
 private theorem SatakeParameter.prod_power {m : ℕ} (a : SatakeParameter m) (f : ℕ) :
     (a.pow f).eigenvalues.prod = a.eigenvalues.prod ^ f := by

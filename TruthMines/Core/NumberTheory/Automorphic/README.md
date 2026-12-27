@@ -885,6 +885,8 @@ Fourier theory:
   proves the genuine global cuspidal fibre recognition theorem of
   [Arthur--Clozel, *Simple Algebras, Base Change, and the Advanced Theory of the
   Trace Formula*, Chapter III, Theorem 3.1, p. 201](https://www.claymath.org/library/cw/arthur/pdf/30.pdf).
+  The cited cyclic theorem extends here to finite abelian extensions through
+  the established abelian Euler projection formula.
   `cuspidalConstituents_baseChange_fibre_iff_normKernel_twist` works for
   an arbitrary finite abelian extension of number fields in the existing
   number-field model, in every positive rank. For actual nonzero minimal
