@@ -208,8 +208,7 @@ theorem quartic_permutation_relation (G : Subgroup (Equiv.Perm (Fin 4)))
     have h2 := fixed_count_from_orbit_reps (fun i => (r i,true)) hRepSigned g
     have h3 := fixedLines_character4 g.val
     rw [← Nat.cast_sum, ← Nat.cast_sum, ← h1, ← h2]
-    simp only [Nat.card_eq_fintype_card, Fintype.card_subtype] 
+    simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
     omega
 
 end TruthMines.Results.GL4BeyondEndoscopy
-

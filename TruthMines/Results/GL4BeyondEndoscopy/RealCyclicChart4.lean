@@ -537,4 +537,3 @@ theorem quarticMatrixChart_integral4 (F : M4 → ℂ) :
   rw [quarticMatrixChart_abs_det4 x hx.1]
 
 end TruthMines.Results.GL4BeyondEndoscopy
-

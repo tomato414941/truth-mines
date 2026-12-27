@@ -239,4 +239,3 @@ theorem quartic_relative_zeta_entire (hFE : F ≤ E)
   rw [hv, show r s = zeta E s / zeta F s by rfl, zeta_eq E hs, zeta_eq F hs]
 
 end TruthMines.Results.GL4BeyondEndoscopy
-
