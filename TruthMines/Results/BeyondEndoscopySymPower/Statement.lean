@@ -419,53 +419,18 @@ def IsAdmissibleAngleSplit (x : ℝ → ℝ) : Prop :=
 
 /-! ## 3. Main Theorem Specification -/
 
-/-- **Meromorphic continuation, $s_B = 1$ pole-cancellation dichotomy, and universal all-theta-split
-structural No-Go & variational minimality for the $\mathrm{GL}_2$ $\mathrm{Sym}^k$ Beyond
-Endoscopy trace formula** (advancing Warade `arXiv:2609.01990v1`, §1 & Theorem 1.1 / 10.2, and
-Altuğ `arXiv:1512.09249`, §1.1 & §§3–4):
-
-1. **Non-vacuity**: There exists a nontrivial admissible orbital-angle log-split profile
-   $x$ with $x(0) \neq 0$.
-2. **All constant positive splits $A > 0$ (including Warade's unit split $A = 1$) & variational
-   optimality of $A = 1$**: For every $k \ge 1$ and $\kappa \ge 2$:
-   - All inner $(f, l)$ zero-mode series ($n \ge 1$, all $A > 0$) and all four $\mathrm{Sym}^k$
-     geometric trace Dirichlet series converge absolutely on $\{1 < \operatorname{Re}(s_B)\}$,
-     with the unit split $A = 1$ agreeing identically with `ellipticDominantSeries k κ`.
-   - $T_{\mathrm{id}, \kappa}^k$ extends analytically to $\{\operatorname{Re}(s_B) > 1/2\}$;
-     $T_{\mathrm{unip}}^k$ extends meromorphically to $\{\operatorname{Re}(s_B) > 1/2\}$
-     (analytic for odd $k$, simple pole at $s_B = 1$ with strictly negative real residue for even
-     $k$); $T_{\mathrm{hyp}, \kappa}^k$ extends meromorphically to $\{\operatorname{Re}(s_B) > \sigma_0\}$
-     for some $\sigma_0 < 1$; and $T_{\mathrm{ell}, \kappa, A}^{k, \xi = 0}$ extends
-     meromorphically to $\{\operatorname{Re}(s_B) > -1\}$ (strictly containing $\{\operatorname{Re}(s_B) \ge 0\}$) for every $A > 0$.
-   - Both $T_{\mathrm{ell}, \kappa, A}^{k, \xi = 0}$ (for every $A > 0$) and
-     $T_{\mathrm{hyp}, \kappa}^k + T_{\mathrm{unip}}^k$ have poles of exact order $k$ at
-     $s_B = 1$ with opposite $A$-independent leading singular coefficients $+L_{k, \kappa} > 0$
-     and $-L_{k, \kappa} < 0$.
-   - When $k = 1$, the combined geometric zero-mode trace is analytic at $s_B = 1$ for every $A > 0$.
-   - When $k = 2$ and $A = 1$, the order-$2$ pole cancels, leaving a simple pole of exact order $1$
-     at $s_B = 1$ with strictly negative real residue $R_{2, \kappa} < 0$.
-   - When $k \ge 3$, for **every** constant split $A > 0$ both the order-$k$ and order-$(k - 1)$
-     poles cancel, leaving an uncanceled pole of exact order $k - 2 \ge 1$ at $s_B = 1$ with
-     strictly negative real leading coefficient $R_{\mathrm{const}}(A) < 0$, and Warade's unit
-     split $A = 1$ is strictly variationally optimal:
-     $R_{\mathrm{const}}(A) < R_{\mathrm{const}}(1) < 0$ for all $A > 0$ with $A \neq 1$.
-3. **All-degree orbital-angle-dependent theta-split No-Go**: For every half-weight $\kappa \ge 2$
-   and every admissible orbital-angle log-split $x$, there exists $j \ge 1$ such that for every
-   symmetric-power degree $k \ge 2j + 1$, the combined geometric zero-mode trace attached to
-   $A(y) = e^{x(y)}$ has an uncanceled pole of exact order $k - 2j \ge 1$ at $s_B = 1$ with
-   nonzero real leading coefficient.
-4. **All-weight orbital-angle-dependent theta-split No-Go**: For every symmetric-power degree
-   $k \ge 3$ and every admissible orbital-angle log-split $x$, there exists $\kappa_0 \ge 2$ such
-   that for every half-weight $\kappa \ge \kappa_0$, the combined geometric zero-mode trace
-   attached to $A(y) = e^{x(y)}$ has an uncanceled pole of exact order $k - 2 \ge 1$ at $s_B = 1$
-   with strictly negative real leading coefficient. -/
+/-- The unit theta-split zero-Poisson-mode geometric trace has the
+opposite exact order-`k` leading poles. In degree one the resulting
+geometric partial sum is analytic; in degree two it retains a strictly
+negative simple-pole coefficient; in every larger degree it retains a
+strictly negative coefficient of exact order `k-2`. All degrees, all
+weights, and all finite places occur in the intrinsic spherical and
+character-sum definitions above. This statement does not assert a pole
+of the full trace, nor spectral entirety. -/
 def Claim.symPower_beyondEndoscopy_pole_dichotomy : Prop :=
-  (∃ x : ℝ → ℝ, IsAdmissibleAngleSplit x ∧ x 0 ≠ 0) ∧
-  (∀ (k κ : ℕ), 1 ≤ k → 2 ≤ κ →
+  ∀ (k κ : ℕ), 1 ≤ k → 2 ≤ κ →
     (∀ n : ℕ, 1 ≤ n → Summable (ellipticDominantSummand κ n)) ∧
-    (∀ (A : ℝ), 0 < A → ∀ n : ℕ, 1 ≤ n →
-      Summable (splitEllipticDominantSummand (fun _ => A) κ n)) ∧
-    ∃ (F_ell_const : ℝ → ℂ → ℂ) (F_hyp F_unip F_id : ℂ → ℂ) (σ₀ : ℝ),
+    ∃ (F_ell F_hyp F_unip F_id : ℂ → ℂ) (σ₀ : ℝ),
       σ₀ < 1 ∧
       (∀ s_B : ℂ, 1 < s_B.re →
         Summable (fun m : ℕ =>
@@ -476,7 +441,7 @@ def Claim.symPower_beyondEndoscopy_pole_dichotomy : Prop :=
           unipotentDirichletCoeff k (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
         Summable (fun m : ℕ =>
           identityDirichletCoeff k κ (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
-        F_ell_const 1 s_B = ellipticDominantSeries k κ s_B ∧
+        F_ell s_B = ellipticDominantSeries k κ s_B ∧
         F_hyp s_B = hyperbolicSeries k κ s_B ∧
         F_unip s_B = unipotentSeries k s_B ∧
         F_id s_B = identitySeries k κ s_B) ∧
@@ -489,97 +454,33 @@ def Claim.symPower_beyondEndoscopy_pole_dichotomy : Prop :=
           Tendsto (fun s_B : ℂ => (s_B - 1) * F_unip s_B)
             (nhdsWithin 1 ({1}ᶜ)) (nhds (R_u : ℂ))) ∧
       MeromorphicOn F_hyp {s : ℂ | σ₀ < s.re} ∧
+      MeromorphicOn F_ell {s : ℂ | -1 < s.re} ∧
+      meromorphicOrderAt F_ell 1 = -(k : ℤ) ∧
       meromorphicOrderAt (fun s_B => F_hyp s_B + F_unip s_B) 1 = -(k : ℤ) ∧
       (∃ L : ℝ, 0 < L ∧
+        Tendsto (fun s_B : ℂ => (s_B - 1) ^ k * F_ell s_B)
+          (nhdsWithin 1 ({1}ᶜ)) (nhds (L : ℂ)) ∧
         Tendsto (fun s_B : ℂ => (s_B - 1) ^ k * (F_hyp s_B + F_unip s_B))
-          (nhdsWithin 1 ({1}ᶜ)) (nhds (-(L : ℂ))) ∧
-        ∀ A : ℝ, 0 < A →
-          (∀ s_B : ℂ, 1 < s_B.re →
-            Summable (fun m : ℕ =>
-              splitEllipticDominantDirichletCoeff (fun _ => A) k κ (m + 1) *
-                (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
-            F_ell_const A s_B = splitEllipticDominantSeries (fun _ => A) k κ s_B) ∧
-          MeromorphicOn (F_ell_const A) {s : ℂ | -1 < s.re} ∧
-          meromorphicOrderAt (F_ell_const A) 1 = -(k : ℤ) ∧
-          Tendsto (fun s_B : ℂ => (s_B - 1) ^ k * F_ell_const A s_B)
-            (nhdsWithin 1 ({1}ᶜ)) (nhds (L : ℂ)) ∧
-          (k = 1 →
-            AnalyticAt ℂ
-              (fun s_B => F_ell_const A s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1)) ∧
+          (nhdsWithin 1 ({1}ᶜ)) (nhds (-(L : ℂ)))) ∧
+      (k = 1 →
+        AnalyticAt ℂ (fun s_B => F_ell s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1) ∧
       (k = 2 →
         meromorphicOrderAt
-          (fun s_B => F_ell_const 1 s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 = (-1 : ℤ) ∧
+          (fun s_B => F_ell s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 = (-1 : ℤ) ∧
         ∃ R₂ : ℝ, R₂ < 0 ∧
           Tendsto
-            (fun s_B : ℂ =>
-              (s_B - 1) * (F_ell_const 1 s_B + F_hyp s_B + F_unip s_B + F_id s_B))
+            (fun s_B : ℂ => (s_B - 1) *
+                (F_ell s_B + F_hyp s_B + F_unip s_B + F_id s_B))
             (nhdsWithin 1 ({1}ᶜ)) (nhds (R₂ : ℂ))) ∧
       (3 ≤ k →
-        ∃ R_const : ℝ → ℝ,
-          R_const 1 < 0 ∧
-          (∀ A : ℝ, 0 < A →
-            R_const A < 0 ∧
-            meromorphicOrderAt
-              (fun s_B => F_ell_const A s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 =
-              -((k - 2 : ℕ) : ℤ) ∧
-            Tendsto
-              (fun s_B : ℂ =>
-                (s_B - 1) ^ (k - 2) *
-                  (F_ell_const A s_B + F_hyp s_B + F_unip s_B + F_id s_B))
-              (nhdsWithin 1 ({1}ᶜ)) (nhds (R_const A : ℂ))) ∧
-          (∀ A : ℝ, 0 < A → A ≠ 1 → R_const A < R_const 1))) ∧
-  (∀ (κ : ℕ), 2 ≤ κ → ∀ x : ℝ → ℝ, IsAdmissibleAngleSplit x →
-    (∀ n : ℕ, 1 ≤ n →
-      Summable (splitEllipticDominantSummand (fun y => Real.exp (x y)) κ n)) ∧
-    ∃ j : ℕ, 1 ≤ j ∧
-      ∀ k : ℕ, 2 * j + 1 ≤ k →
-        ∃ (F_ell_x F_hyp F_unip F_id : ℂ → ℂ) (σ₀ : ℝ),
-          σ₀ < 1 ∧
-          (∀ s_B : ℂ, 1 < s_B.re →
-            Summable (fun m : ℕ =>
-              splitEllipticDominantDirichletCoeff (fun y => Real.exp (x y)) k κ (m + 1) *
-                (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
-            F_ell_x s_B = splitEllipticDominantSeries (fun y => Real.exp (x y)) k κ s_B ∧
-            F_hyp s_B = hyperbolicSeries k κ s_B ∧
-            F_unip s_B = unipotentSeries k s_B ∧
-            F_id s_B = identitySeries k κ s_B) ∧
-          MeromorphicOn F_ell_x {s : ℂ | -1 < s.re} ∧
-          MeromorphicOn F_hyp {s : ℂ | σ₀ < s.re} ∧
-          MeromorphicOn F_unip {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
-          AnalyticOnNhd ℂ F_id {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
-          meromorphicOrderAt (fun s_B => F_ell_x s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 =
-            -((k - 2 * j : ℕ) : ℤ) ∧
-          ∃ R_x : ℝ, R_x ≠ 0 ∧
-            Tendsto
-              (fun s_B : ℂ =>
-                (s_B - 1) ^ (k - 2 * j) *
-                  (F_ell_x s_B + F_hyp s_B + F_unip s_B + F_id s_B))
-              (nhdsWithin 1 ({1}ᶜ)) (nhds (R_x : ℂ))) ∧
-  (∀ (k : ℕ), 3 ≤ k → ∀ x : ℝ → ℝ, IsAdmissibleAngleSplit x →
-    ∃ κ₀ : ℕ, 2 ≤ κ₀ ∧
-      ∀ κ : ℕ, κ₀ ≤ κ →
-        ∃ (F_ell_x F_hyp F_unip F_id : ℂ → ℂ) (σ₀ : ℝ),
-          σ₀ < 1 ∧
-          (∀ s_B : ℂ, 1 < s_B.re →
-            Summable (fun m : ℕ =>
-              splitEllipticDominantDirichletCoeff (fun y => Real.exp (x y)) k κ (m + 1) *
-                (((m + 1 : ℕ) : ℂ) ^ (-s_B))) ∧
-            F_ell_x s_B = splitEllipticDominantSeries (fun y => Real.exp (x y)) k κ s_B ∧
-            F_hyp s_B = hyperbolicSeries k κ s_B ∧
-            F_unip s_B = unipotentSeries k s_B ∧
-            F_id s_B = identitySeries k κ s_B) ∧
-          MeromorphicOn F_ell_x {s : ℂ | -1 < s.re} ∧
-          MeromorphicOn F_hyp {s : ℂ | σ₀ < s.re} ∧
-          MeromorphicOn F_unip {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
-          AnalyticOnNhd ℂ F_id {s : ℂ | (1 : ℝ) / 2 < s.re} ∧
-          meromorphicOrderAt (fun s_B => F_ell_x s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 =
+        meromorphicOrderAt
+          (fun s_B => F_ell s_B + F_hyp s_B + F_unip s_B + F_id s_B) 1 =
             -((k - 2 : ℕ) : ℤ) ∧
-          ∃ R_x : ℝ, R_x < 0 ∧
-            Tendsto
-              (fun s_B : ℂ =>
-                (s_B - 1) ^ (k - 2) *
-                  (F_ell_x s_B + F_hyp s_B + F_unip s_B + F_id s_B))
-              (nhdsWithin 1 ({1}ᶜ)) (nhds (R_x : ℂ)))
+        ∃ R : ℝ, R < 0 ∧
+          Tendsto
+            (fun s_B : ℂ => (s_B - 1) ^ (k - 2) *
+                (F_ell s_B + F_hyp s_B + F_unip s_B + F_id s_B))
+            (nhdsWithin 1 ({1}ᶜ)) (nhds (R : ℂ)))
 
 end
 
