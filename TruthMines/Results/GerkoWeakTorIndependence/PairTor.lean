@@ -41,8 +41,8 @@ theorem pair_d_unitor (n : ℕ) :
   ext1
   apply TensorProduct.ext'
   intro b r
-  simp [TB,ModuleCat.comp_apply,ModuleCat.whiskerLeft_apply,
-    ModuleCat.rightUnitor_hom_apply,mulActionHom_apply,smul_eq_mul,
+  simp [TB,ModuleCat.comp_apply,ModuleCat.MonoidalCategory.whiskerLeft_apply,
+    ModuleCat.MonoidalCategory.rightUnitor_hom_apply,mulActionHom_apply,smul_eq_mul,
     mul_smul,smul_comm]
 
 theorem pair_not_exact (n : ℕ) : ¬ K.ExactAt (n+1) := by

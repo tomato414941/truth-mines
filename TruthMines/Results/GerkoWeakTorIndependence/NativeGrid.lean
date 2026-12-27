@@ -28,7 +28,7 @@ def projR (n : ℕ) (p : Fin (n+1)) : W.X n ⟶ unitR :=
     (F := curriedTensor (ModuleCat R)) (c := ComplexShape.down ℕ)
     (fun i _ _ => if i=p.val then Lr.hom else 0)
 
-@[simp] theorem summand_proj (n : ℕ) (p : Fin (n+1)) (i j : ℕ)
+@[reassoc (attr := simp)] theorem summand_proj (n : ℕ) (p : Fin (n+1)) (i j : ℕ)
     (h : i+j=n) :
     HomologicalComplex.ιTensorObj P.complex Q.complex i j n h ≫ projR n p =
       if i=p.val then Lr.hom else 0 := by
@@ -113,18 +113,19 @@ theorem neg_mod_eq (M : ModuleCat R) (a : M) : -a=a := by
   rw [← two_smul R a,two_zero_R,zero_smul]
 
 theorem neg_hom_eq {M N : ModuleCat R} (f : M ⟶ N) : -f=f := by
-  ext a
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro a
   change -(f a)=f a
   exact neg_mod_eq N _
 
-theorem sign_smul_eq {M N : ModuleCat R} (i : ℕ) (f : M ⟶ N) :
-    ((-1 : ℤˣ)^i) • f = f := by
-  induction i with
-  | zero => simp
-  | succ i ih =>
-    rw [pow_succ',mul_smul,ih]
-    change (-1:ℤ) • f = f
-    simpa using neg_hom_eq f
+theorem sign_smul_eq {M N : ModuleCat R} (e : ℤˣ) (f : M ⟶ N) :
+    e • f = f := by
+  rcases Int.units_eq_one_or e with h | h
+  · rw [h,one_smul]
+  · rw [h]
+    change (-1 : ℤ) • f = f
+    simpa only [neg_one_zsmul] using neg_hom_eq f
 
 theorem tensor_mul_left (r : R) :
     ((curriedTensor (ModuleCat R)).map (mulActionHom unitR r)).app unitR ≫ Lr.hom =
@@ -132,7 +133,7 @@ theorem tensor_mul_left (r : R) :
   ext1
   apply TensorProduct.ext'
   intro a b
-  simp [ModuleCat.comp_apply,ModuleCat.whiskerRight_apply,ModuleCat.leftUnitor_hom_apply,
+  simp [ModuleCat.comp_apply,ModuleCat.MonoidalCategory.whiskerRight_apply,ModuleCat.MonoidalCategory.leftUnitor_hom_apply,
     mulActionHom_apply,smul_eq_mul,mul_assoc]
 
 theorem tensor_mul_right (r : R) :
@@ -141,7 +142,7 @@ theorem tensor_mul_right (r : R) :
   ext1
   apply TensorProduct.ext'
   intro a b
-  simp [ModuleCat.comp_apply,ModuleCat.whiskerLeft_apply,ModuleCat.leftUnitor_hom_apply,
+  simp [ModuleCat.comp_apply,ModuleCat.MonoidalCategory.whiskerLeft_apply,ModuleCat.MonoidalCategory.leftUnitor_hom_apply,
     mulActionHom_apply,smul_eq_mul,mul_assoc,mul_left_comm]
 
 theorem tensor_right_act (r : R) :
@@ -150,7 +151,7 @@ theorem tensor_right_act (r : R) :
   ext1
   apply TensorProduct.ext'
   intro a b
-  simp [TC,ModuleCat.comp_apply,ModuleCat.whiskerRight_apply,ModuleCat.leftUnitor_hom_apply,
+  simp [TC,ModuleCat.comp_apply,ModuleCat.MonoidalCategory.whiskerRight_apply,ModuleCat.MonoidalCategory.leftUnitor_hom_apply,
     mulActionHom_apply,smul_eq_mul,mul_smul]
 
 /-- The differential in each coordinate of the native tensor totalization.
@@ -173,7 +174,8 @@ theorem d_projR (n : ℕ) (p : Fin (n+1)) :
     cases i with
     | zero =>
       rw [mapBifunctor.d₁_eq_zero _ _ _ _ _ _ _ (by simp)]
-      simp [summand_proj,p.succ_ne_zero]
+      have hh : 0 ≠ p.succ.val := by simp
+      simp [summand_proj,hh]
     | succ i =>
       rw [mapBifunctor.d₁_eq _ _ _ _ (by rfl) j n (by change i+j=n; omega)]
       change _ • (((curriedTensor (ModuleCat R)).map

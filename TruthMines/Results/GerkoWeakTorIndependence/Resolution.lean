@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Results.GerkoWeakTorIndependence.Algebra
 public import Mathlib.Algebra.Homology.SingleHomology
-public import Mathlib.RingTheory.Ideal.Quotient.Basic
+public import Mathlib.RingTheory.Ideal.Quotient.Operations
+public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.RingTheory.Finiteness.Basic
 public import Mathlib.LinearAlgebra.FreeModule.Basic
 
@@ -23,7 +24,9 @@ def mulActionHom (M : ModuleCat R) (r : R) : M ⟶ M :=
 
 theorem mulActionHom_sq (r : R) (h : r*r=0) :
     mulActionHom unitR r ≫ mulActionHom unitR r = 0 := by
-  ext a
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro a
   change r*(r*a)=0
   rw [← mul_assoc,h,zero_mul]
 
@@ -37,24 +40,31 @@ def perComplex (r : R) (h : r*r=0) : ChainComplex (ModuleCat R) ℕ :=
     (perComplex r h).d (n+1) n = mulActionHom unitR r := by
   simp [perComplex]
 
+instance principalIdealTwoSided (r : R) : (Ideal.span ({r} : Set R)).IsTwoSided :=
+  ⟨fun b hb => by rw [mul_comm]; exact (Ideal.span ({r} : Set R)).smul_mem b hb⟩
+
 abbrev quotientObj (r : R) : ModuleCat R :=
   ModuleCat.of R (R ⧸ Ideal.span ({r} : Set R))
 
 def aug (r : R) : unitR ⟶ quotientObj r :=
-  ModuleCat.ofHom (Algebra.linearMap R (R ⧸ Ideal.span ({r} : Set R)))
+  ModuleCat.ofHom ((Ideal.span ({r} : Set R)).mkQ)
 
 @[simp] theorem aug_apply (r a : R) :
     aug r a = Ideal.Quotient.mk (Ideal.span ({r} : Set R)) a := rfl
 
 theorem aug_comp_zero (r : R) :
     mulActionHom unitR r ≫ aug r = 0 := by
-  ext a
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro a
   change Ideal.Quotient.mk (Ideal.span ({r} : Set R)) (r*a) = 0
   rw [Ideal.Quotient.eq_zero_iff_mem]
   exact Ideal.mem_span_singleton'.2 ⟨a, mul_comm _ _⟩
 
 theorem aug_epi (r : R) : Epi (aug r) :=
-  (ModuleCat.epi_iff_surjective _).2 Ideal.Quotient.mk_surjective
+  (ModuleCat.epi_iff_surjective _).2 (by
+    change Function.Surjective (Ideal.Quotient.mk (Ideal.span ({r} : Set R)))
+    exact Ideal.Quotient.mk_surjective)
 
 theorem perExact (r : R) (h : r*r=0)
     (ha : ∀ a : R, r*a=0 ↔ ∃ c : R, r*c=a) (n : ℕ) :
