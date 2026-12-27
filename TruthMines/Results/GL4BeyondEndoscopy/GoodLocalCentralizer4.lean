@@ -47,7 +47,7 @@ variable (F : Type*) [NormedField F] [IsUltrametricDist F]
 local notation "O" => integers F
 local notation "k" => res F
 local notation "M" => Matrix (Fin 4) (Fin 4)
-local notation "ι" => (integers F).toSubring.subtype
+local notation "ι" => Subring.subtype (ValuationSubring.toSubring (integers F))
 local notation "red" => IsLocalRing.residue (integers F)
 
 /-- Integral characteristic coefficients force integral entries for

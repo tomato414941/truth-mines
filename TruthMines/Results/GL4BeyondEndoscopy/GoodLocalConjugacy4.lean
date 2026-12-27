@@ -30,7 +30,7 @@ variable (F : Type*) [NormedField F] [IsUltrametricDist F]
 local notation "O" => integers F
 local notation "k" => res F
 local notation "M" => Matrix (Fin 4) (Fin 4)
-local notation "ι" => (integers F).toSubring.subtype
+local notation "ι" => Subring.subtype (ValuationSubring.toSubring (integers F))
 local notation "red" => IsLocalRing.residue (integers F)
 
 /-- Integral matrices lifted entry by entry to the actual valuation ring. -/
@@ -50,7 +50,10 @@ theorem exists_integralCyclicFrame4 (A : M O) (ha : (A.map red).charpoly.Separab
     rw [show P = vectorKrylovFrame4 A v from rfl,vectorKrylovFrame4_map]
     congr 1
     exact funext hv
-  have hred : red P.det ≠ 0 := by rw [RingHom.map_det,he]; exact hw
+  have hred : red P.det ≠ 0 := by
+    rw [RingHom.map_det]
+    change (P.map red).det ≠ 0
+    rwa [he]
   have hunit : IsUnit P.det := Local.isUnit_iff_norm.mpr (le_antisymm (norm_le_one _) (by
     by_contra! h
     exact hred (residue_eq_zero_iff_norm.mpr h)))
