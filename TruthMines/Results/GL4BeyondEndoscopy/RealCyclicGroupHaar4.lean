@@ -68,7 +68,7 @@ theorem realGLWeighted_inv_left4 (S : RealGL4) :
     (measurePreserving_mul_left (realGLHaar 4) S).comp (realGLHaar_inv_measurePreserving 4)
   obtain ⟨c,_,_,h⟩ := realGLWeighted_eq_smul_Haar4
   rw [h]
-  exact ⟨hm.measurable,by rw [Measure.map_smul,hm.map_eq]⟩
+  exact ⟨hm.measurable,by rw [Measure.map_smul,hm.map_eq]; exact hm.measurable.aemeasurable⟩
 
 /-- Almost everywhere in the determinant-density normalization itself,
 not just in the compact-normalized Iwasawa Haar. -/
