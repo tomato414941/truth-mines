@@ -27,7 +27,7 @@ private theorem reducedCoeff_convolution4 (a : Fin 3 → ℤ) (c : ℤ) (m : ℕ
   rw [LSeries.convolution_def]
   change (∑ p ∈ m.divisorsAntidiagonal,
     (quarticIdealCountZ a c p.1 : ℂ) * (μ p.2 : ℂ)) = _
-  rw [Nat.sum_divisorsAntidiagonal]
+  rw [Nat.sum_divisorsAntidiagonal (fun i j => (quarticIdealCountZ a c i : ℂ) * (μ j : ℂ))]
   unfold quarticReducedCoeffZ
   push_cast
   apply Finset.sum_congr rfl
