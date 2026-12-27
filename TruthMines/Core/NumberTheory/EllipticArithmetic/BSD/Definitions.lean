@@ -59,4 +59,19 @@ def StrongBSD (F : IntermediateField ℚ ℂ) [NumberField F]
     meromorphicOrderAt L 1 = ((Module.finrank ℤ W.toAffine.Point : ℤ) : WithTop ℤ) ∧
     meromorphicTrailingCoeffAt L 1 = ((bsdLeadingTerm F W : ℝ) : ℂ)
 
+/-- The leading term is independent of the chosen decidable equality used to form
+the Mordell–Weil torsion subgroup. This is its formula with the caller's instance. -/
+theorem bsdLeadingTerm_eq_of_decEq (F : IntermediateField ℚ ℂ) [NumberField F]
+    [inst : DecidableEq F] (W : WeierstrassCurve F) [W.IsElliptic] :
+    bsdLeadingTerm F W =
+      ((Nat.card (pointSha F W) : ℝ) *
+        (adelicTamagawaMeasure W Set.univ).toReal *
+        mordellWeilRegulator W) /
+        ((Nat.card (AddCommGroup.torsion W.toAffine.Point) : ℝ) ^ 2) := by
+  unfold bsdLeadingTerm
+  congr 3
+  exact congrArg (fun d : DecidableEq F ↦
+    Nat.card (@AddCommGroup.torsion W.toAffine.Point
+      (@Point.instAddCommGroup _ _ W.toAffine d))) (Subsingleton.elim _ inst)
+
 end TruthMines.Core.NumberTheory.EllipticArithmetic.BSD

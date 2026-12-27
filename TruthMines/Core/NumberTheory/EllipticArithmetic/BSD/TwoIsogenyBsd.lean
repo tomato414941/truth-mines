@@ -2,11 +2,10 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.IndexFormula
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TwoIsogeny
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.AnalyticGerm
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.ShaBaseChange
 
 /-!
-# Cassels `2`-Isogeny Invariance, Rank–Kummer Formula, and `StrongBSD` Comparison
+# Degree-two isogeny height, Kummer, regulator and Sha comparisons
 
 Establishes Cassels' `2`-isogeny comparison architecture for elliptic curves
 `E_{a, b} = twoIsogenyCurve F a b` and `E'_{a, b} = twoIsogenyCodomain F a b` over an arbitrary
@@ -28,11 +27,8 @@ algebraic number field `F : IntermediateField ℚ ℂ` (`r = rank E_{a, b}(F) �
    - `card_ker_mul_card_pointSha_twoIsogeny` & `exists_two_pow_card_pointSha_twoIsogeny`:
      exact kernel–cokernel `Ш`-ratio `#ker(Φ_Ш) · #Ш(E'/F) = #coker(Φ_Ш) · #Ш(E/F)` and `2`-power
      cardinality comparison.
-4. **Cassels `StrongBSD` `2`-Isogeny Equivalence (`strongBSD_twoIsogeny_iff_kummerSha`,
-   `exists_two_pow_strongBSD_twoIsogeny_iff_tamagawa`)**:
-   Regulator-free and both-regulator-and-odd-`#Ш`-free transfer criteria given the source StrongBSD assertion
-   and the explicitly hypothesized L-series equality. The remaining arithmetic comparison is not assumed
-   to follow automatically from these hypotheses.
+The conditional analytic transfer of StrongBSD requires the local/global
+L-series comparison and the Selmer-volume relation; neither is asserted here.
 -/
 
 @[expose] public section
@@ -271,69 +267,20 @@ end TwoIsogenyHeights
 
 section AbstractIsogenyIndices
 
-/-- First isomorphism theorem for additive subgroup index: `[G : ker f] = #(range f)`. -/
-theorem index_ker_eq_card_range {G Q : Type*} [AddCommGroup G] [AddCommGroup Q]
-    (f : G →+ Q) :
-    f.ker.index = Nat.card f.range :=
-  Nat.card_congr (QuotientAddGroup.quotientKerEquivRange f).toEquiv
-
-/-- For any additive homomorphism `f : G →+ H` and subgroup `S ≤ H`,
-`[G : f⁻¹(S)] = [f.range : S]`. -/
-theorem index_comap_eq_relIndex_range {G H : Type*} [AddCommGroup G] [AddCommGroup H]
-    (f : G →+ H) (S : AddSubgroup H) :
-    (S.comap f).index = S.relIndex f.range := by
-  let ψ : G →+ f.range ⧸ S.addSubgroupOf f.range :=
-    (QuotientAddGroup.mk' (S.addSubgroupOf f.range)).comp f.rangeRestrict
-  have hψ_surj : Function.Surjective ψ :=
-    (QuotientAddGroup.mk'_surjective _).comp f.rangeRestrict_surjective
-  have hψ_ker : ψ.ker = S.comap f := by
-    ext g
-    simp [ψ, QuotientAddGroup.eq_zero_iff, AddSubgroup.mem_addSubgroupOf]
-  have heq_range : ψ.range = ⊤ := AddMonoidHom.range_eq_top.mpr hψ_surj
-  calc (S.comap f).index
-      = ψ.ker.index := by rw [hψ_ker]
-    _ = Nat.card ψ.range := index_ker_eq_card_range ψ
-    _ = Nat.card (⊤ : AddSubgroup (f.range ⧸ S.addSubgroupOf f.range)) := by rw [heq_range]
-    _ = Nat.card (f.range ⧸ S.addSubgroupOf f.range) := Nat.card_congr AddSubgroup.topEquiv.toEquiv
-    _ = S.relIndex f.range := rfl
-
 /-- Second isomorphism cardinality identity for `R ⊔ K` when `K` is finite:
 `#(R ⊓ K) · [R ⊔ K : R] = #K`. -/
-theorem card_inf_mul_relIndex_sup {B : Type*} [AddCommGroup B]
+private theorem card_inf_mul_relIndex_sup {B : Type*} [AddCommGroup B]
     (R K : AddSubgroup B) [Finite K] :
     Nat.card ↥(R ⊓ K) * R.relIndex (R ⊔ K) = Nat.card K := by
-  let ι : K →+ ↥(R ⊔ K) :=
-    AddSubgroup.inclusion (le_sup_right : K ≤ R ⊔ K)
-  let π : K →+ ↥(R ⊔ K) ⧸ R.addSubgroupOf (R ⊔ K) :=
-    (QuotientAddGroup.mk' (R.addSubgroupOf (R ⊔ K))).comp ι
-  have hπ_surj : Function.Surjective π := by
-    intro q
-    obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientAddGroup.mk'_surjective _ q
-    rw [AddSubgroup.mem_sup] at hx
-    obtain ⟨r, hr, k, hk, rfl⟩ := hx
-    refine ⟨⟨k, hk⟩, ?_⟩
-    apply QuotientAddGroup.eq.mpr
-    change -(k : B) + (r + k) ∈ R
-    have hsimp : -(k : B) + (r + k) = r := by abel
-    rw [hsimp]
-    exact hr
-  have hπ_ker : π.ker = (R ⊓ K).addSubgroupOf K := by
-    ext k
-    simp [π, ι, QuotientAddGroup.eq_zero_iff, AddSubgroup.mem_addSubgroupOf]
-  have hcard_ker : Nat.card π.ker = Nat.card ↥(R ⊓ K) := by
-    rw [hπ_ker]
-    exact Nat.card_congr (AddSubgroup.addSubgroupOfEquivOfLe inf_le_right).toEquiv
-  have hπ_range : π.range = ⊤ := AddMonoidHom.range_eq_top.mpr hπ_surj
-  have hidx_ker : π.ker.index = R.relIndex (R ⊔ K) := by
-    calc π.ker.index
-        = Nat.card π.range := index_ker_eq_card_range π
-      _ = Nat.card (⊤ : AddSubgroup (↥(R ⊔ K) ⧸ R.addSubgroupOf (R ⊔ K))) := by rw [hπ_range]
-      _ = Nat.card (↥(R ⊔ K) ⧸ R.addSubgroupOf (R ⊔ K)) :=
-        Nat.card_congr AddSubgroup.topEquiv.toEquiv
-      _ = R.relIndex (R ⊔ K) := rfl
-  calc Nat.card ↥(R ⊓ K) * R.relIndex (R ⊔ K)
-      = Nat.card π.ker * π.ker.index := by rw [hcard_ker, hidx_ker]
-    _ = Nat.card K := AddSubgroup.card_mul_index π.ker
+  have heq : (R ⊓ K).addSubgroupOf K = R.addSubgroupOf K := by
+    ext x
+    simp [AddSubgroup.mem_addSubgroupOf]
+  rw [AddSubgroup.relIndex_sup_left]
+  change Nat.card ↥(R ⊓ K) * (R.addSubgroupOf K).index = Nat.card K
+  have hc : Nat.card ↥((R ⊓ K).addSubgroupOf K) = Nat.card ↥(R ⊓ K) :=
+    Nat.card_congr (AddSubgroup.addSubgroupOfEquivOfLe inf_le_right).toEquiv
+  rw [← heq, ← hc]
+  exact AddSubgroup.card_mul_index _
 
 /-- Universal Herbrand-index multiplication theorem for composable homomorphisms `φ : A →+ B` and
 `ψ : B →+ A` whose composite `ψ ∘ φ` has finite kernel:
@@ -371,7 +318,7 @@ theorem index_mul_index_mul_card_ker_comp {A B : Type*} [AddCommGroup A] [AddCom
       rw [map_sub, ha', sub_self]
   have hM_idx : (Rφ ⊔ Kψ).index = R₂.relIndex Rψ := by
     rw [hsup_eq]
-    exact index_comap_eq_relIndex_range ψ R₂
+    exact AddSubgroup.index_comap R₂ ψ
   have hrel_Kψ : Nat.card ↥(Rφ ⊓ Kψ) * Rφ.relIndex (Rφ ⊔ Kψ) = Nat.card Kψ :=
     card_inf_mul_relIndex_sup Rφ Kψ
   let α : K₂ →+ ↥(Rφ ⊓ Kψ) :=
@@ -389,7 +336,7 @@ theorem index_mul_index_mul_card_ker_comp {A B : Type*} [AddCommGroup A] [AddCom
   have hα_range : α.range = ⊤ := AddMonoidHom.range_eq_top.mpr hα_surj
   have hα_idx : α.ker.index = Nat.card ↥(Rφ ⊓ Kψ) := by
     calc α.ker.index
-        = Nat.card α.range := index_ker_eq_card_range α
+        = Nat.card α.range := AddSubgroup.index_ker α
       _ = Nat.card (⊤ : AddSubgroup ↥(Rφ ⊓ Kψ)) := by rw [hα_range]
       _ = Nat.card ↥(Rφ ⊓ Kψ) := Nat.card_congr AddSubgroup.topEquiv.toEquiv
   have hK₂_card : Nat.card φ.ker * Nat.card ↥(Rφ ⊓ Kψ) = Nat.card K₂ := by
@@ -478,16 +425,10 @@ theorem finite_ker_dualTwoIsogenyHom {F : Type*} [Field F] [DecidableEq F] {a b 
     Finite (dualTwoIsogenyHom h2 hb hdisc).ker :=
   Nat.finite_of_card_ne_zero (by rw [card_ker_dualTwoIsogenyHom h2 hb hdisc]; decide)
 
-theorem mem_torsion_iff_nsmul {M : Type*} [AddCommGroup M] (x : M) :
+private theorem mem_torsion_iff_nsmul {M : Type*} [AddCommGroup M] (x : M) :
     x ∈ AddCommGroup.torsion M ↔ ∃ n : ℕ, 0 < n ∧ n • x = 0 := by
   change IsOfFinAddOrder x ↔ _
   exact isOfFinAddOrder_iff_nsmul_eq_zero
-
-theorem addHom_map_mem_torsion {M N : Type*} [AddCommGroup M] [AddCommGroup N]
-    (f : M →+ N) {x : M} (hx : x ∈ AddCommGroup.torsion M) :
-    f x ∈ AddCommGroup.torsion N := by
-  obtain ⟨n, hn, hnx⟩ := (mem_torsion_iff_nsmul x).mp hx
-  exact (mem_torsion_iff_nsmul (f x)).mpr ⟨n, hn, by rw [← map_nsmul, hnx, map_zero]⟩
 
 /-- Induced `ℤ`-linear map on Mordell–Weil lattices modulo torsion `E(K)/tors →ₗ[ℤ] E'(K)/tors`. -/
 def twoIsogenyModTorsionLinearMap {a b : K} (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
@@ -499,7 +440,7 @@ def twoIsogenyModTorsionLinearMap {a b : K} (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * 
     fun P hP ↦ by
       rw [AddMonoidHom.mem_ker, AddMonoidHom.comp_apply]
       exact (QuotientAddGroup.eq_zero_iff _).mpr
-        (addHom_map_mem_torsion (twoIsogenyHom (two_ne_zero : (2 : K) ≠ 0) hb hdisc) hP)).toIntLinearMap
+        (AddCommGroup.le_comap_torsion (twoIsogenyHom (two_ne_zero : (2 : K) ≠ 0) hb hdisc) hP)).toIntLinearMap
 
 def dualTwoIsogenyModTorsionLinearMap {a b : K} (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
     PointsModTorsion (twoIsogenyCodomain K a b) →ₗ[ℤ]
@@ -510,7 +451,7 @@ def dualTwoIsogenyModTorsionLinearMap {a b : K} (hb : b ≠ 0) (hdisc : a ^ 2 - 
     fun Q hQ ↦ by
       rw [AddMonoidHom.mem_ker, AddMonoidHom.comp_apply]
       exact (QuotientAddGroup.eq_zero_iff _).mpr
-        (addHom_map_mem_torsion (dualTwoIsogenyHom (two_ne_zero : (2 : K) ≠ 0) hb hdisc) hQ)).toIntLinearMap
+        (AddCommGroup.le_comap_torsion (dualTwoIsogenyHom (two_ne_zero : (2 : K) ≠ 0) hb hdisc) hQ)).toIntLinearMap
 
 theorem twoIsogenyModTorsionLinearMap_injective {a b : K}
     (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
@@ -606,25 +547,6 @@ theorem index_range_twoIsogenyHom_mul_dual {a b : K} (hb : b ≠ 0) (hdisc : a ^
   rw [hrw] at hind
   exact Nat.eq_of_mul_eq_mul_right hK2_pos hind
 
-theorem index_ker_eq_card_setRange_of_addHom {G Q : Type*} [AddCommGroup G] [AddCommGroup Q]
-    (f : G →+ Q) :
-    f.ker.index = Nat.card (Set.range f) := by
-  refine Nat.card_congr
-    { toFun := Quotient.lift (fun g ↦ (⟨f g, ⟨g, rfl⟩⟩ : Set.range f)) fun g₁ g₂ h ↦ Subtype.ext <| by
-        have hker : -g₁ + g₂ ∈ f.ker := QuotientAddGroup.leftRel_apply.mp h
-        have hf0 : f (-g₁ + g₂) = 0 := hker
-        rw [map_add, map_neg, neg_add_eq_zero] at hf0
-        exact hf0
-      invFun := fun y ↦ QuotientAddGroup.mk y.2.choose
-      left_inv := fun q ↦ by
-        obtain ⟨g, rfl⟩ := QuotientAddGroup.mk_surjective q
-        dsimp
-        apply QuotientAddGroup.eq.mpr
-        change -(⟨f g, ⟨g, rfl⟩⟩ : Set.range f).2.choose + g ∈ f.ker
-        change f (-(⟨f g, ⟨g, rfl⟩⟩ : Set.range f).2.choose + g) = 0
-        rw [map_add, map_neg, (⟨f g, ⟨g, rfl⟩⟩ : Set.range f).2.choose_spec, neg_add_cancel]
-      right_inv := fun y ↦ Subtype.ext y.2.choose_spec }
-
 /-- **Tate–Cassels Global `2`-Isogeny Kummer Product Formula**:
 `#(im δ_φ) · #(im δ_{φ̂}) = 2 ^ (rank E(K) + 2)`, where
 `δ_φ : E'(K) →+ Kˣ / (Kˣ)²` and `δ_{φ̂} : E(K) →+ Kˣ / (Kˣ)²` are the global Kummer maps. -/
@@ -639,10 +561,10 @@ theorem card_range_twoIsogenyKummerHom_mul_dual {a b : K}
   let δ₂ := dualTwoIsogenyKummerHom h2 hb hdisc
   have h1 : (twoIsogenyHom h2 hb hdisc).range.index = Nat.card (Set.range δ₁) := by
     rw [← ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom h2 hb hdisc]
-    exact index_ker_eq_card_setRange_of_addHom δ₁
+    exact AddSubgroup.index_ker δ₁
   have h2_eq : (dualTwoIsogenyHom h2 hb hdisc).range.index = Nat.card (Set.range δ₂) := by
     rw [← ker_dualTwoIsogenyKummerHom_eq_range_dualTwoIsogenyHom h2 hb hdisc]
-    exact index_ker_eq_card_setRange_of_addHom δ₂
+    exact AddSubgroup.index_ker δ₂
   rw [← h1, ← h2_eq]
   exact index_range_twoIsogenyHom_mul_dual hb hdisc
 
@@ -687,7 +609,7 @@ theorem two_mul_card_torsion_mul_modTorsion_index_twoIsogeny {a b : K}
   have hmod_surj : (modTorsion E').range = ⊤ :=
     AddMonoidHom.range_eq_top.mpr (QuotientAddGroup.mk'_surjective _)
   have hsup_idx : (φ.range ⊔ T').index = φbar.range.index := by
-    rw [hsup_eq, index_comap_eq_relIndex_range (modTorsion E') φbar.range, hmod_surj,
+    rw [hsup_eq, AddSubgroup.index_comap φbar.range (modTorsion E'), hmod_surj,
       AddSubgroup.relIndex_top_right]
   have hrel_T' : Nat.card ↥(φ.range ⊓ T') * φ.range.relIndex (φ.range ⊔ T') = Nat.card T' :=
     card_inf_mul_relIndex_sup φ.range T'
@@ -696,7 +618,7 @@ theorem two_mul_card_torsion_mul_modTorsion_index_twoIsogeny {a b : K}
       rw [← dualTwoIsogenyHom_comp_twoIsogenyHom h2 hb hdisc P, hP, map_zero]⟩
   let β : T →+ ↥(φ.range ⊓ T') :=
     (φ.comp T.subtype).codRestrict (φ.range ⊓ T') fun t ↦
-      ⟨⟨t.1, rfl⟩, addHom_map_mem_torsion φ t.2⟩
+      ⟨⟨t.1, rfl⟩, AddCommGroup.le_comap_torsion φ t.2⟩
   have hβ_surj : Function.Surjective β := by
     rintro ⟨Q, ⟨P, rfl⟩, hQ⟩
     obtain ⟨n, hn, hnQ⟩ := (mem_torsion_iff_nsmul (φ P)).mp hQ
@@ -715,7 +637,7 @@ theorem two_mul_card_torsion_mul_modTorsion_index_twoIsogeny {a b : K}
   have hβ_range : β.range = ⊤ := AddMonoidHom.range_eq_top.mpr hβ_surj
   have hβ_idx : β.ker.index = Nat.card ↥(φ.range ⊓ T') := by
     calc β.ker.index
-        = Nat.card β.range := index_ker_eq_card_range β
+        = Nat.card β.range := AddSubgroup.index_ker β
       _ = Nat.card (⊤ : AddSubgroup ↥(φ.range ⊓ T')) := by rw [hβ_range]
       _ = Nat.card ↥(φ.range ⊓ T') := Nat.card_congr AddSubgroup.topEquiv.toEquiv
   have hT_card : 2 * Nat.card ↥(φ.range ⊓ T') = Nat.card T := by
@@ -848,7 +770,7 @@ theorem mordellWeilRegulator_twoIsogeny_kummer {a b : K}
   let _ : CommGroup (Descent.Classes K) := QuotientGroup.Quotient.commGroup (Descent.squares K)
   have hkum₁ : (twoIsogenyHom h2 hb hdisc).range.index = Nat.card (Set.range δ₁) := by
     rw [← ker_twoIsogenyKummerHom_eq_range_twoIsogenyHom h2 hb hdisc]
-    exact index_ker_eq_card_setRange_of_addHom δ₁
+    exact AddSubgroup.index_ker δ₁
   have hprod_nat := card_range_twoIsogenyKummerHom_mul_dual hb hdisc
   have hprod_ne : Nat.card (Set.range δ₁) ≠ 0 := fun h0 ↦ by
     rw [h0, zero_mul] at hprod_nat
@@ -1321,14 +1243,14 @@ def pointShaN_twoIsogeny_odd_equiv (F : IntermediateField ℚ ℂ) [NumberField 
 every odd prime `p`). -/
 def pointShaPrimary_twoIsogeny_odd_equiv (F : IntermediateField ℚ ℂ) [NumberField F]
     {a b : F} (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) {p : ℕ} (hp : Odd p) :
-    pointShaPrimary F (twoIsogenyCurve F a b) p ≃+
-      pointShaPrimary F (twoIsogenyCodomain F a b) p :=
+    pointPrimarySha F (twoIsogenyCurve F a b) p ≃+
+      pointPrimarySha F (twoIsogenyCodomain F a b) p :=
   primary_odd_equiv_of_two_isogeny
     (pointShaTwoIsogenyHom F hb hdisc) (pointShaDualTwoIsogenyHom F hb hdisc)
     (pointShaTwoIsogenyHom_comp_dualTwoIsogenyHom F hb hdisc)
     (pointShaDualTwoIsogenyHom_comp_twoIsogenyHom F hb hdisc) hp
-    (pointShaPrimary F (twoIsogenyCurve F a b) p) (fun _ ↦ Iff.rfl)
-    (pointShaPrimary F (twoIsogenyCodomain F a b) p) (fun _ ↦ Iff.rfl)
+    (pointPrimarySha F (twoIsogenyCurve F a b) p) (fun _ ↦ AddCommGroup.mem_primaryComponent)
+    (pointPrimarySha F (twoIsogenyCodomain F a b) p) (fun _ ↦ AddCommGroup.mem_primaryComponent)
 
 /-- **`2`-Power Tate–Shafarevich Cardinality Ratio Across `2`-Isogenies**:
 Whenever `Ш(E/F)` is finite, `Ш(E'/F)` is finite and `#Ш(E'/F)` differs from `#Ш(E/F)` solely by
@@ -1365,7 +1287,7 @@ theorem card_ker_mul_card_pointSha_twoIsogeny (F : IntermediateField ℚ ℂ) [N
     AddSubgroup.card_mul_index Φ.ker
   have h2 : Nat.card Φ.range * Φ.range.index = Nat.card (pointSha F (twoIsogenyCodomain F a b)) :=
     AddSubgroup.card_mul_index Φ.range
-  have h3 : Φ.ker.index = Nat.card Φ.range := index_ker_eq_card_range Φ
+  have h3 : Φ.ker.index = Nat.card Φ.range := AddSubgroup.index_ker Φ
   calc Nat.card Φ.ker * Nat.card (pointSha F (twoIsogenyCodomain F a b))
       = Nat.card Φ.ker * (Nat.card Φ.range * Φ.range.index) := by rw [← h2]
     _ = Φ.range.index * (Nat.card Φ.ker * Φ.ker.index) := by rw [h3]; ring
@@ -1395,7 +1317,7 @@ theorem index_range_mul_dual_pointSha_twoIsogeny (F : IntermediateField ℚ ℂ)
       AddSubgroup.card_mul_index f2.ker
     have hB : Nat.card f2.range * f2.range.index = Nat.card (pointSha F (twoIsogenyCurve F a b)) :=
       AddSubgroup.card_mul_index f2.range
-    have hC : f2.ker.index = Nat.card f2.range := index_ker_eq_card_range f2
+    have hC : f2.ker.index = Nat.card f2.range := AddSubgroup.index_ker f2
     have hpos : 0 < Nat.card f2.range := Nat.card_pos
     apply Nat.eq_of_mul_eq_mul_right hpos
     calc Nat.card f2.ker * Nat.card f2.range
@@ -1413,254 +1335,82 @@ end GaloisShaSplitting
 
 end TwoIsogenySha
 
-/-! ## Section 4: Cassels' `StrongBSD` `2`-Isogeny Equivalence Theorems -/
+/-! ## From an arbitrary Weierstrass model with a rational two-torsion point -/
 
-section CasselsStrongBsdEquivalence
+/-- A nonzero rational point killed by two admits a Weierstrass coordinate
+change putting the curve into the genuine Vélu normal form. -/
+theorem exists_twoIsogeny_normalForm {K : Type*} [Field K] [CharZero K] [DecidableEq K]
+    (W : WeierstrassCurve K) [W.IsElliptic] (P : W.toAffine.Point)
+    (hP : P ≠ 0) (h2P : (2 : ℕ) • P = 0) :
+    ∃ (C : VariableChange K) (a b : K),
+      C • W = twoIsogenyCurve K a b ∧ b ≠ 0 ∧ a ^ 2 - 4 * b ≠ 0 := by
+  cases P with
+  | zero => exact (hP rfl).elim
+  | some x y h =>
+    have hsum : (Point.some x y h : W.toAffine.Point) + Point.some x y h = 0 := by
+      simpa only [two_nsmul] using h2P
+    have hn : (Point.some x y h : W.toAffine.Point) = -Point.some x y h := by
+      calc (Point.some x y h : W.toAffine.Point) =
+          (Point.some x y h + Point.some x y h) - Point.some x y h := by abel
+        _ = -Point.some x y h := by rw [hsum, zero_sub]
+    rw [Point.neg_some] at hn
+    have hy := congrArg (fun Q : W.toAffine.Point =>
+      match Q with
+      | .zero => (0 : K)
+      | .some _ z _ => z) hn
+    change y = W.toAffine.negY x y at hy
+    have hye : 2 * y + W.a₁ * x + W.a₃ = 0 := by
+      rw [WeierstrassCurve.Affine.negY] at hy
+      change y = -y - W.a₁ * x - W.a₃ at hy
+      linear_combination hy
+    have heq := (W.toAffine.equation_iff x y).mp h.1
+    change y ^ 2 + W.a₁ * x * y + W.a₃ * y =
+      x ^ 3 + W.a₂ * x ^ 2 + W.a₄ * x + W.a₆ at heq
+    let C : VariableChange K := ⟨1, x, -W.a₁ / 2, y⟩
+    let a := (C • W).a₂
+    let b := (C • W).a₄
+    have ha₁ : (C • W).a₁ = 0 := by
+      simp [C, variableChange_def]
+      ring
+    have ha₃ : (C • W).a₃ = 0 := by
+      simp only [C, variableChange_def, inv_one, Units.val_one, one_pow, one_mul]
+      linear_combination hye
+    have ha₆ : (C • W).a₆ = 0 := by
+      simp only [C, variableChange_def, inv_one, Units.val_one, one_pow, one_mul]
+      linear_combination -heq
+    have hc : C • W = twoIsogenyCurve K a b := by
+      ext <;> simp [ha₁, ha₃, ha₆, a, b]
+    have hd := (C • W).isUnit_Δ.ne_zero
+    rw [hc, twoIsogenyCurve_delta] at hd
+    exact ⟨C, a, b, hc, fun hb => hd (by rw [hb]; ring),
+      fun hdisc => hd (by rw [hdisc, mul_zero])⟩
 
-/-- Equality of Hasse–Weil `L`-series on `{3 / 2 < s.re}` across a `2`-isogeny pair. -/
-def HasTwoIsogenyLSeriesEq (F : IntermediateField ℚ ℂ) [NumberField F] (a b : F) : Prop :=
-  ∀ s : ℂ, 3 / 2 < s.re →
-    (twoIsogenyCodomain F a b).LSeries s = (twoIsogenyCurve F a b).LSeries s
+/-- The two genuine Sha maps composing to doubling exist on every original
+Weierstrass model with rational nonzero two-torsion. The codomain is the
+Vélu curve of its admissible normal form. -/
+theorem exists_twoIsogenySha_of_rational_twoTorsion
+    (F : IntermediateField ℚ ℂ) [NumberField F]
+    (W : WeierstrassCurve F) [W.IsElliptic] (P : W.toAffine.Point)
+    (hP : P ≠ 0) (h2P : (2 : ℕ) • P = 0) :
+    ∃ (C : VariableChange F) (a b : F),
+      C • W = twoIsogenyCurve F a b ∧ b ≠ 0 ∧ a ^ 2 - 4 * b ≠ 0 ∧
+      ∃ (φ : pointSha F W →+ pointSha F (twoIsogenyCodomain F a b))
+        (ψ : pointSha F (twoIsogenyCodomain F a b) →+ pointSha F W),
+        (∀ x, ψ (φ x) = (2 : ℕ) • x) ∧
+        (∀ y, φ (ψ y) = (2 : ℕ) • y) := by
+  obtain ⟨C, a, b, hc, hb, hd⟩ := exists_twoIsogeny_normalForm W P hP h2P
+  let e := pointShaEquiv_eqVariableChange F C hc
+  let φ := (pointShaTwoIsogenyHom F hb hd).comp e.symm.toAddMonoidHom
+  let ψ := e.toAddMonoidHom.comp (pointShaDualTwoIsogenyHom F hb hd)
+  refine ⟨C, a, b, hc, hb, hd, φ, ψ, ?_, ?_⟩
+  · intro x
+    change e (pointShaDualTwoIsogenyHom F hb hd
+      (pointShaTwoIsogenyHom F hb hd (e.symm x))) = _
+    rw [pointShaDualTwoIsogenyHom_comp_twoIsogenyHom, map_nsmul, e.apply_symm_apply]
+  · intro y
+    change pointShaTwoIsogenyHom F hb hd (e.symm
+      (e (pointShaDualTwoIsogenyHom F hb hd y))) = _
+    rw [e.symm_apply_apply, pointShaTwoIsogenyHom_comp_dualTwoIsogenyHom]
 
-private theorem bsdLeadingTerm_eq_of_decEq (F : IntermediateField ℚ ℂ) [NumberField F]
-    [inst : DecidableEq F] (W : WeierstrassCurve F) [W.IsElliptic] :
-    bsdLeadingTerm F W =
-      ((Nat.card (pointSha F W) : ℝ) *
-        (adelicTamagawaMeasure W Set.univ).toReal *
-        mordellWeilRegulator W) /
-        ((Nat.card (AddCommGroup.torsion W.toAffine.Point) : ℝ) ^ 2) := by
-  unfold bsdLeadingTerm
-  congr 3
-  exact congrArg (fun d : DecidableEq F ↦
-    Nat.card (@AddCommGroup.torsion W.toAffine.Point
-      (@Point.instAddCommGroup _ _ W.toAffine d))) (Subsingleton.elim _ inst)
-
-open scoped Classical in
-/-- **Leading-Term Criterion for `StrongBSD` Under a Vélu `2`-Isogeny**:
-Whenever `E_{a, b}` and `E'_{a, b}` have matching `L`-series on `{3 / 2 < s.re}` and
-`StrongBSD F E_{a, b}` holds, `StrongBSD F E'_{a, b}` holds if and only if
-`bsdLeadingTerm F E'_{a, b} = bsdLeadingTerm F E_{a, b}` (with `Finite (pointSha F E'_{a, b})`,
-analytic continuation, and `meromorphicOrderAt L 1 = rank E'_{a, b}(F)` all discharged
-unconditionally!). -/
-theorem strongBSD_twoIsogeny_iff_leadingTerm_eq (F : IntermediateField ℚ ℂ) [NumberField F]
-    {a b : F} (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0)
-    (hL : HasTwoIsogenyLSeriesEq F a b) :
-    letI : (twoIsogenyCurve F a b).IsElliptic :=
-      twoIsogenyCurve_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
-    letI : (twoIsogenyCodomain F a b).IsElliptic :=
-      twoIsogenyCodomain_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
-    StrongBSD F (twoIsogenyCurve F a b) →
-      (StrongBSD F (twoIsogenyCodomain F a b) ↔
-        bsdLeadingTerm F (twoIsogenyCodomain F a b) =
-          bsdLeadingTerm F (twoIsogenyCurve F a b)) := by
-  let E := twoIsogenyCurve F a b
-  let E' := twoIsogenyCodomain F a b
-  let _ : E.IsElliptic := twoIsogenyCurve_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
-  let _ : E'.IsElliptic := twoIsogenyCodomain_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
-  rintro ⟨hfinE, L, ⟨hmero, hhol, hmatch⟩, hord, hlead⟩
-  have hfinE' : Finite (pointSha F E') := (finite_pointSha_twoIsogeny_iff F hb hdisc).mp hfinE
-  have hmatch' : ∀ s : ℂ, 3 / 2 < s.re → L s = E'.LSeries s := fun s hs ↦
-    (hmatch s hs).trans (hL s hs).symm
-  constructor
-  · rintro ⟨_, L', ⟨hmero', hhol', hmatch₂⟩, _, hlead'⟩
-    have htr : meromorphicTrailingCoeffAt L' 1 = meromorphicTrailingCoeffAt L 1 :=
-      HasMeromorphicHasseWeilL.meromorphicTrailingCoeffAt_one_eq
-        (W := E') ⟨hmero', hhol', hmatch₂⟩ ⟨hmero, hhol, hmatch'⟩
-    have hC : (bsdLeadingTerm F E' : ℂ) = (bsdLeadingTerm F E : ℂ) := by
-      rw [← hlead', ← hlead, htr]
-    exact Complex.ofReal_injective hC
-  · intro hbsd_eq
-    refine ⟨hfinE', L, ⟨hmero, hhol, hmatch'⟩, ?_, ?_⟩
-    · rw [finrank_twoIsogenyCodomain_eq hb hdisc]; exact hord
-    · rw [hbsd_eq]; exact hlead
-
-/-- **Cassels' Regulator-Free Kummer–`Ш`–Tamagawa Equivalence for `StrongBSD` Across `2`-Isogenies**:
-Eliminating both `Reg(E/F)` and `Reg(E'/F)` identically via `mordellWeilRegulator_twoIsogeny_kummer`
-and `#Ш(E/F)`, `#Ш(E'/F)` via `card_ker_mul_card_pointSha_twoIsogeny`, `StrongBSD F E_{a, b}`
-implies `StrongBSD F E'_{a, b}` if and only if the finite Kummer-image, `Φ_Ш`-kernel/cokernel, and
-adelic Tamagawa volumes balance:
-`#(im δ_{φ̂}) · [Ш(E'/F) : im(Φ_Ш)] · Vol_Tam(E'/F) = #(im δ_φ) · #ker(Φ_Ш) · Vol_Tam(E/F)`. -/
-theorem strongBSD_twoIsogeny_iff_kummerSha
-    {F : IntermediateField ℚ ℂ} [NumberField F] [DecidableEq F]
-    {a b : F} (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0)
-    (hL : HasTwoIsogenyLSeriesEq F a b)
-    (hE : letI : (twoIsogenyCurve F a b).IsElliptic :=
-      twoIsogenyCurve_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
-      StrongBSD F (twoIsogenyCurve F a b)) :
-    letI : (twoIsogenyCurve F a b).IsElliptic :=
-      twoIsogenyCurve_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
-    letI : (twoIsogenyCodomain F a b).IsElliptic :=
-      twoIsogenyCodomain_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
-    StrongBSD F (twoIsogenyCodomain F a b) ↔
-      (Nat.card (Set.range (dualTwoIsogenyKummerHom (two_ne_zero : (2 : F) ≠ 0) hb hdisc)) : ℝ) *
-        ((pointShaTwoIsogenyHom F hb hdisc).range.index : ℝ) *
-        (adelicTamagawaMeasure (twoIsogenyCodomain F a b) Set.univ).toReal =
-      (Nat.card (Set.range (twoIsogenyKummerHom (two_ne_zero : (2 : F) ≠ 0) hb hdisc)) : ℝ) *
-        (Nat.card (pointShaTwoIsogenyHom F hb hdisc).ker : ℝ) *
-        (adelicTamagawaMeasure (twoIsogenyCurve F a b) Set.univ).toReal := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero
-  let E := twoIsogenyCurve F a b
-  let E' := twoIsogenyCodomain F a b
-  let _ : E.IsElliptic := twoIsogenyCurve_isElliptic h2 hb hdisc
-  let _ : E'.IsElliptic := twoIsogenyCodomain_isElliptic h2 hb hdisc
-  have hfinE : Finite (pointSha F E) := hE.1
-  have hfinE' : Finite (pointSha F E') := (finite_pointSha_twoIsogeny_iff F hb hdisc).mp hfinE
-  have _ : Finite (pointSha F E) := hfinE
-  have _ : Finite (pointSha F E') := hfinE'
-  have _ : Finite (AddCommGroup.torsion E.toAffine.Point) := WeierstrassCurve.Affine.finite_torsion
-  have _ : Finite (AddCommGroup.torsion E'.toAffine.Point) := WeierstrassCurve.Affine.finite_torsion
-  let K₁ : ℝ := Nat.card (Set.range (twoIsogenyKummerHom h2 hb hdisc))
-  let K₂ : ℝ := Nat.card (Set.range (dualTwoIsogenyKummerHom h2 hb hdisc))
-  let T₁ : ℝ := (Nat.card (AddCommGroup.torsion E.toAffine.Point) : ℝ) ^ 2
-  let T₂ : ℝ := (Nat.card (AddCommGroup.torsion E'.toAffine.Point) : ℝ) ^ 2
-  let S₁ : ℝ := Nat.card (pointSha F E)
-  let S₂ : ℝ := Nat.card (pointSha F E')
-  let V₁ : ℝ := (adelicTamagawaMeasure E Set.univ).toReal
-  let V₂ : ℝ := (adelicTamagawaMeasure E' Set.univ).toReal
-  let R₁ : ℝ := mordellWeilRegulator E
-  let R₂ : ℝ := mordellWeilRegulator E'
-  let Φ := pointShaTwoIsogenyHom F hb hdisc
-  let KerΦ : ℝ := Nat.card Φ.ker
-  let CokΦ : ℝ := Φ.range.index
-  have hprod_kum := card_range_twoIsogenyKummerHom_mul_dual hb hdisc
-  have hK₁_pos : 0 < K₁ := by
-    dsimp [K₁]
-    exact Nat.cast_pos.mpr (Nat.pos_of_ne_zero fun h0 ↦ by
-      have h0' : Nat.card (Set.range (twoIsogenyKummerHom h2 hb hdisc)) = 0 := h0
-      rw [h0', zero_mul] at hprod_kum
-      exact pow_ne_zero _ (by decide : (2 : ℕ) ≠ 0) hprod_kum.symm)
-  have hT₁_pos : 0 < T₁ := sq_pos_of_pos (Nat.cast_pos.mpr Nat.card_pos)
-  have hT₂_pos : 0 < T₂ := sq_pos_of_pos (Nat.cast_pos.mpr Nat.card_pos)
-  have hS₁_pos : 0 < S₁ := Nat.cast_pos.mpr Nat.card_pos
-  have hR₁_pos : 0 < R₁ := mordellWeilRegulator_pos E
-  have hKerΦ_pos : 0 < KerΦ := Nat.cast_pos.mpr Nat.card_pos
-  have hreg_rel : K₁ * T₁ * R₂ = K₂ * T₂ * R₁ := mordellWeilRegulator_twoIsogeny_kummer hb hdisc
-  have hsha_rel : KerΦ * S₂ = CokΦ * S₁ := by
-    dsimp [KerΦ, S₂, CokΦ, S₁, Φ, E, E']
-    exact_mod_cast card_ker_mul_card_pointSha_twoIsogeny F hb hdisc hfinE
-  rw [strongBSD_twoIsogeny_iff_leadingTerm_eq F hb hdisc hL hE]
-  have hbsd₁ : bsdLeadingTerm F E = (S₁ * V₁ * R₁) / T₁ :=
-    bsdLeadingTerm_eq_of_decEq F E
-  have hbsd₂ : bsdLeadingTerm F E' = (S₂ * V₂ * R₂) / T₂ :=
-    bsdLeadingTerm_eq_of_decEq F E'
-  rw [hbsd₁, hbsd₂, div_eq_div_iff hT₂_pos.ne' hT₁_pos.ne']
-  have hscale : K₁ * KerΦ * ((S₂ * V₂ * R₂) * T₁) =
-      (K₂ * CokΦ * V₂) * (T₂ * S₁ * R₁) := by
-    calc K₁ * KerΦ * ((S₂ * V₂ * R₂) * T₁)
-        = (KerΦ * S₂) * V₂ * (K₁ * T₁ * R₂) := by ring
-      _ = (CokΦ * S₁) * V₂ * (K₂ * T₂ * R₁) := by rw [hsha_rel, hreg_rel]
-      _ = (K₂ * CokΦ * V₂) * (T₂ * S₁ * R₁) := by ring
-  have hscale_rhs : K₁ * KerΦ * ((S₁ * V₁ * R₁) * T₂) =
-      (K₁ * KerΦ * V₁) * (T₂ * S₁ * R₁) := by ring
-  have hfac_ne : K₁ * KerΦ ≠ 0 := mul_ne_zero hK₁_pos.ne' hKerΦ_pos.ne'
-  have hcommon_ne : T₂ * S₁ * R₁ ≠ 0 :=
-    mul_ne_zero (mul_ne_zero hT₂_pos.ne' hS₁_pos.ne') hR₁_pos.ne'
-  constructor
-  · intro heq
-    have hmul : K₁ * KerΦ * ((S₂ * V₂ * R₂) * T₁) = K₁ * KerΦ * ((S₁ * V₁ * R₁) * T₂) :=
-      congrArg (fun z : ℝ ↦ K₁ * KerΦ * z) heq
-    rw [hscale, hscale_rhs] at hmul
-    exact mul_right_cancel₀ hcommon_ne hmul
-  · intro hbal
-    apply mul_left_cancel₀ hfac_ne
-    rw [hscale, hscale_rhs]
-    exact congrArg (fun z : ℝ ↦ z * (T₂ * S₁ * R₁)) hbal
-
-/-- **Both-Regulator-Free and `#Ш`-Free `2`-Power Tamagawa Equivalence for `StrongBSD` Across
-`2`-Isogenies**:
-Because `#(im δ_φ)`, `#(im δ_{φ̂})`, and `#Ш(E'/F) / #Ш(E/F)` are all powers of `2` (every odd
-prime factor of `#Ш` cancels identically via `pointShaPrimary_twoIsogeny_odd_equiv`!), there exist
-`u, v : ℕ` such that `StrongBSD F E'_{a, b}` is equivalent to the pure `2`-power Tamagawa–Kummer
-balance `2 ^ v · #(im δ_{φ̂}) · Vol_Tam(E'/F) = 2 ^ u · #(im δ_φ) · Vol_Tam(E/F)`. -/
-theorem exists_two_pow_strongBSD_twoIsogeny_iff_tamagawa
-    {F : IntermediateField ℚ ℂ} [NumberField F] [DecidableEq F]
-    {a b : F} (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0)
-    (hL : HasTwoIsogenyLSeriesEq F a b)
-    (hE : letI : (twoIsogenyCurve F a b).IsElliptic :=
-      twoIsogenyCurve_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
-      StrongBSD F (twoIsogenyCurve F a b)) :
-    letI : (twoIsogenyCurve F a b).IsElliptic :=
-      twoIsogenyCurve_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
-    letI : (twoIsogenyCodomain F a b).IsElliptic :=
-      twoIsogenyCodomain_isElliptic (two_ne_zero : (2 : F) ≠ 0) hb hdisc
-    ∃ u v : ℕ,
-      (StrongBSD F (twoIsogenyCodomain F a b) ↔
-        (2 : ℝ) ^ v *
-          (Nat.card (Set.range (dualTwoIsogenyKummerHom (two_ne_zero : (2 : F) ≠ 0) hb hdisc)) : ℝ) *
-          (adelicTamagawaMeasure (twoIsogenyCodomain F a b) Set.univ).toReal =
-        (2 : ℝ) ^ u *
-          (Nat.card (Set.range (twoIsogenyKummerHom (two_ne_zero : (2 : F) ≠ 0) hb hdisc)) : ℝ) *
-          (adelicTamagawaMeasure (twoIsogenyCurve F a b) Set.univ).toReal) := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero
-  let E := twoIsogenyCurve F a b
-  let E' := twoIsogenyCodomain F a b
-  let _ : E.IsElliptic := twoIsogenyCurve_isElliptic h2 hb hdisc
-  let _ : E'.IsElliptic := twoIsogenyCodomain_isElliptic h2 hb hdisc
-  have hfinE : Finite (pointSha F E) := hE.1
-  have hfinE' : Finite (pointSha F E') := (finite_pointSha_twoIsogeny_iff F hb hdisc).mp hfinE
-  have _ : Finite (pointSha F E) := hfinE
-  have _ : Finite (pointSha F E') := hfinE'
-  have _ : Finite (AddCommGroup.torsion E.toAffine.Point) := WeierstrassCurve.Affine.finite_torsion
-  have _ : Finite (AddCommGroup.torsion E'.toAffine.Point) := WeierstrassCurve.Affine.finite_torsion
-  obtain ⟨u, v, huv⟩ := exists_two_pow_card_pointSha_twoIsogeny F hb hdisc hfinE
-  refine ⟨u, v, ?_⟩
-  let K₁ : ℝ := Nat.card (Set.range (twoIsogenyKummerHom h2 hb hdisc))
-  let K₂ : ℝ := Nat.card (Set.range (dualTwoIsogenyKummerHom h2 hb hdisc))
-  let T₁ : ℝ := (Nat.card (AddCommGroup.torsion E.toAffine.Point) : ℝ) ^ 2
-  let T₂ : ℝ := (Nat.card (AddCommGroup.torsion E'.toAffine.Point) : ℝ) ^ 2
-  let S₁ : ℝ := Nat.card (pointSha F E)
-  let S₂ : ℝ := Nat.card (pointSha F E')
-  let V₁ : ℝ := (adelicTamagawaMeasure E Set.univ).toReal
-  let V₂ : ℝ := (adelicTamagawaMeasure E' Set.univ).toReal
-  let R₁ : ℝ := mordellWeilRegulator E
-  let R₂ : ℝ := mordellWeilRegulator E'
-  have hprod_kum := card_range_twoIsogenyKummerHom_mul_dual hb hdisc
-  have hK₁_pos : 0 < K₁ := by
-    dsimp [K₁]
-    exact Nat.cast_pos.mpr (Nat.pos_of_ne_zero fun h0 ↦ by
-      have h0' : Nat.card (Set.range (twoIsogenyKummerHom h2 hb hdisc)) = 0 := h0
-      rw [h0', zero_mul] at hprod_kum
-      exact pow_ne_zero _ (by decide : (2 : ℕ) ≠ 0) hprod_kum.symm)
-  have hT₁_pos : 0 < T₁ := sq_pos_of_pos (Nat.cast_pos.mpr Nat.card_pos)
-  have hT₂_pos : 0 < T₂ := sq_pos_of_pos (Nat.cast_pos.mpr Nat.card_pos)
-  have hS₁_pos : 0 < S₁ := Nat.cast_pos.mpr Nat.card_pos
-  have hR₁_pos : 0 < R₁ := mordellWeilRegulator_pos E
-  have h2u_ne : (2 : ℝ) ^ u ≠ 0 := pow_ne_zero u (by norm_num)
-  have hreg_rel : K₁ * T₁ * R₂ = K₂ * T₂ * R₁ := mordellWeilRegulator_twoIsogeny_kummer hb hdisc
-  have hsha_R : (2 : ℝ) ^ u * S₂ = (2 : ℝ) ^ v * S₁ := by
-    dsimp [S₂, S₁, E, E']
-    exact_mod_cast huv
-  rw [strongBSD_twoIsogeny_iff_leadingTerm_eq F hb hdisc hL hE]
-  have hbsd₁ : bsdLeadingTerm F E = (S₁ * V₁ * R₁) / T₁ :=
-    bsdLeadingTerm_eq_of_decEq F E
-  have hbsd₂ : bsdLeadingTerm F E' = (S₂ * V₂ * R₂) / T₂ :=
-    bsdLeadingTerm_eq_of_decEq F E'
-  rw [hbsd₁, hbsd₂, div_eq_div_iff hT₂_pos.ne' hT₁_pos.ne']
-  have hscale : K₁ * (2 : ℝ) ^ u * ((S₂ * V₂ * R₂) * T₁) =
-      ((2 : ℝ) ^ v * K₂ * V₂) * (T₂ * S₁ * R₁) := by
-    calc K₁ * (2 : ℝ) ^ u * ((S₂ * V₂ * R₂) * T₁)
-        = ((2 : ℝ) ^ u * S₂) * V₂ * (K₁ * T₁ * R₂) := by ring
-      _ = ((2 : ℝ) ^ v * S₁) * V₂ * (K₂ * T₂ * R₁) := by rw [hsha_R, hreg_rel]
-      _ = ((2 : ℝ) ^ v * K₂ * V₂) * (T₂ * S₁ * R₁) := by ring
-  have hscale_rhs : K₁ * (2 : ℝ) ^ u * ((S₁ * V₁ * R₁) * T₂) =
-      ((2 : ℝ) ^ u * K₁ * V₁) * (T₂ * S₁ * R₁) := by ring
-  have hfac_ne : K₁ * (2 : ℝ) ^ u ≠ 0 := mul_ne_zero hK₁_pos.ne' h2u_ne
-  have hcommon_ne : T₂ * S₁ * R₁ ≠ 0 :=
-    mul_ne_zero (mul_ne_zero hT₂_pos.ne' hS₁_pos.ne') hR₁_pos.ne'
-  constructor
-  · intro heq
-    have hmul : K₁ * (2 : ℝ) ^ u * ((S₂ * V₂ * R₂) * T₁) =
-        K₁ * (2 : ℝ) ^ u * ((S₁ * V₁ * R₁) * T₂) :=
-      congrArg (fun z : ℝ ↦ K₁ * (2 : ℝ) ^ u * z) heq
-    rw [hscale, hscale_rhs] at hmul
-    exact mul_right_cancel₀ hcommon_ne hmul
-  · intro hbal
-    apply mul_left_cancel₀ hfac_ne
-    rw [hscale, hscale_rhs]
-    exact congrArg (fun z : ℝ ↦ z * (T₂ * S₁ * R₁)) hbal
-
-end CasselsStrongBsdEquivalence
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
-
-end

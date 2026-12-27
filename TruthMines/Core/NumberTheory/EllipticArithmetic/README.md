@@ -1426,5 +1426,4 @@ varieties, and higher-degree `H^i` (`i ≥ 2`) are not formalized here.
 [BSD/](BSD/README.md) links the model-independent BSD vocabulary to
 Weierstrass model invariance, restriction and quadratic splitting of the actual
 Tate–Shafarevich group, degree-two isogeny height and regulator identities,
-and the precise conditional analytic and arithmetic transfer criteria.
-No general conjecture is assumed or asserted; the particular BSD premises of the transfer theorems are explicit.
+with the genuine arithmetic normalizations. No general conjecture is assumed or asserted.

@@ -1378,142 +1378,6 @@ section QuadraticTwistShaSplitting
 
 attribute [local instance] qbAlg
 
-def eqVariableChangePointEquiv {F Ω : Type*} [Field F] [Field Ω] [DecidableEq Ω] [Algebra F Ω]
-    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
-    (W₁.toAffine ⁄ Ω).Point ≃+ (W₂.toAffine ⁄ Ω).Point :=
-  (affineCurveEqPointEquiv (F := Ω) (by rw [← hCW])).trans
-    (baseChangedVariableChangePointEquiv C W₂)
-
-theorem eqVariableChangePointEquiv_comm_map
-    {F Ω₁ Ω₂ : Type*} [Field F] [Field Ω₁] [Field Ω₂] [DecidableEq Ω₁] [DecidableEq Ω₂]
-    [Algebra F Ω₁] [Algebra F Ω₂]
-    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁)
-    (σ : Ω₁ →ₐ[F] Ω₂) (P : (W₁.toAffine ⁄ Ω₁).Point) :
-    eqVariableChangePointEquiv C hCW (Point.map (W' := W₁.toAffine) σ P) =
-      Point.map (W' := W₂.toAffine) σ (eqVariableChangePointEquiv C hCW P) := by
-  have h1 : affineCurveEqPointEquiv (F := Ω₂) (by rw [← hCW])
-        (Point.map (W' := W₁.toAffine) σ P) =
-      Point.map (W' := (C • W₂).toAffine) σ
-        (affineCurveEqPointEquiv (F := Ω₁) (by rw [← hCW]) P) := by
-    cases P with
-    | zero => rfl
-    | some x y h =>
-      rw [Point.map_some]
-      change Point.some (σ x) (σ y) _ = Point.map σ (Point.some x y _)
-      rw [Point.map_some]
-  dsimp only [eqVariableChangePointEquiv, AddEquiv.trans_apply]
-  rw [h1, baseChangedVariableChangePointEquiv_comm_map]
-
-theorem eqVariableChangePointEquiv_symm_comm_map
-    {F Ω₁ Ω₂ : Type*} [Field F] [Field Ω₁] [Field Ω₂] [DecidableEq Ω₁] [DecidableEq Ω₂]
-    [Algebra F Ω₁] [Algebra F Ω₂]
-    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁)
-    (σ : Ω₁ →ₐ[F] Ω₂) (P : (W₂.toAffine ⁄ Ω₁).Point) :
-    (eqVariableChangePointEquiv C hCW).symm (Point.map (W' := W₂.toAffine) σ P) =
-      Point.map (W' := W₁.toAffine) σ ((eqVariableChangePointEquiv C hCW).symm P) := by
-  apply (eqVariableChangePointEquiv C hCW).injective
-  rw [AddEquiv.apply_symm_apply, eqVariableChangePointEquiv_comm_map,
-    AddEquiv.apply_symm_apply]
-
-def pointRepHom_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
-    pointRep W₁ ⟶ pointRep W₂ :=
-  Rep.ofHom ⟨(eqVariableChangePointEquiv (Ω := qbar) C hCW).toIntLinearEquiv.toLinearMap,
-    fun g ↦ LinearMap.ext fun P ↦
-      eqVariableChangePointEquiv_comm_map C hCW (GKEquiv F g).toAlgHom P⟩
-
-def pointRepInv_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
-    pointRep W₂ ⟶ pointRep W₁ :=
-  Rep.ofHom ⟨(eqVariableChangePointEquiv (Ω := qbar) C hCW).symm.toIntLinearEquiv.toLinearMap,
-    fun g ↦ LinearMap.ext fun P ↦
-      eqVariableChangePointEquiv_symm_comm_map C hCW (GKEquiv F g).toAlgHom P⟩
-
-def absPointRepHom_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    (v : Place F) {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
-    absPointRep F v.Completion W₁ ⟶ absPointRep F v.Completion W₂ :=
-  Rep.ofHom
-    ⟨(eqVariableChangePointEquiv (Ω := AlgebraicClosure v.Completion) C
-        hCW).toIntLinearEquiv.toLinearMap,
-      fun σ ↦ LinearMap.ext fun P ↦
-        eqVariableChangePointEquiv_comm_map C hCW (absAutOver F v.Completion σ).toAlgHom P⟩
-
-def absPointRepInv_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    (v : Place F) {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
-    absPointRep F v.Completion W₂ ⟶ absPointRep F v.Completion W₁ :=
-  Rep.ofHom
-    ⟨(eqVariableChangePointEquiv (Ω := AlgebraicClosure v.Completion) C
-        hCW).symm.toIntLinearEquiv.toLinearMap,
-      fun σ ↦ LinearMap.ext fun P ↦
-        eqVariableChangePointEquiv_symm_comm_map C hCW (absAutOver F v.Completion σ).toAlgHom P⟩
-
-def pointH1Equiv_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
-    nativeH1 (pointRep W₁) ≃+ nativeH1 (pointRep W₂) where
-  toFun := ConcreteCategory.hom (nativeCoeffMap (pointRepHom_eqVariableChange F C hCW))
-  invFun := ConcreteCategory.hom (nativeCoeffMap (pointRepInv_eqVariableChange F C hCW))
-  left_inv x := by
-    let fHom := pointRepHom_eqVariableChange F C hCW
-    let fInv := pointRepInv_eqVariableChange F C hCW
-    have hLC₁ := locallyConstant_pointOrbit W₁
-    have hLC₂ := locallyConstant_pointOrbit W₂
-    apply (discreteH1Comparison (pointRep W₁) hLC₁).injective
-    apply Subtype.ext
-    obtain ⟨z, _, hz⟩ := (mem_continuousClasses_iff _ _).mp
-      (discreteH1Comparison (pointRep W₁) hLC₁ x).prop
-    rw [discreteH1Comparison_natural fInv hLC₂ hLC₁,
-      discreteH1Comparison_natural fHom hLC₁ hLC₂]
-    change groupCohomology.map (MonoidHom.id (GK F)) fInv 1
-      (groupCohomology.map (MonoidHom.id (GK F)) fHom 1
-        (discreteH1Comparison _ hLC₁ x).val) = (discreteH1Comparison _ hLC₁ x).val
-    rw [← hz, groupCohomology.H1π_comp_map_apply, groupCohomology.H1π_comp_map_apply]
-    congr 1
-    apply Subtype.ext
-    funext g
-    exact (eqVariableChangePointEquiv (Ω := qbar) C hCW).symm_apply_apply (z g)
-  right_inv y := by
-    let fHom := pointRepHom_eqVariableChange F C hCW
-    let fInv := pointRepInv_eqVariableChange F C hCW
-    have hLC₁ := locallyConstant_pointOrbit W₁
-    have hLC₂ := locallyConstant_pointOrbit W₂
-    apply (discreteH1Comparison (pointRep W₂) hLC₂).injective
-    apply Subtype.ext
-    obtain ⟨z, _, hz⟩ := (mem_continuousClasses_iff _ _).mp
-      (discreteH1Comparison (pointRep W₂) hLC₂ y).prop
-    rw [discreteH1Comparison_natural fHom hLC₁ hLC₂,
-      discreteH1Comparison_natural fInv hLC₂ hLC₁]
-    change groupCohomology.map (MonoidHom.id (GK F)) fHom 1
-      (groupCohomology.map (MonoidHom.id (GK F)) fInv 1
-        (discreteH1Comparison _ hLC₂ y).val) = (discreteH1Comparison _ hLC₂ y).val
-    rw [← hz, groupCohomology.H1π_comp_map_apply, groupCohomology.H1π_comp_map_apply]
-    congr 1
-    apply Subtype.ext
-    funext g
-    exact (eqVariableChangePointEquiv (Ω := qbar) C hCW).apply_symm_apply (z g)
-  map_add' x y :=
-    map_add (ConcreteCategory.hom (nativeCoeffMap (pointRepHom_eqVariableChange F C hCW))) x y
-
-def pointShaEquiv_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
-    pointSha F W₁ ≃+ pointSha F W₂ := by
-  let fHom := pointRepHom_eqVariableChange F C hCW
-  let fInv := pointRepInv_eqVariableChange F C hCW
-  let fvHom := fun v : Place F ↦ absPointRepHom_eqVariableChange F v C hCW
-  let fvInv := fun v : Place F ↦ absPointRepInv_eqVariableChange F v C hCW
-  let eH1 := pointH1Equiv_eqVariableChange F C hCW
-  exact
-    { toFun := fun x ↦ ⟨eH1 x.1, fun v ↦
-        placePointH1Map_nativeCoeffMap_eq_zero F v fHom (fvHom v)
-          (fun P ↦ (eqVariableChangePointEquiv_comm_map C hCW (placeQbarMap F v) P).symm)
-          x.1 (x.2 v)⟩
-      invFun := fun y ↦ ⟨eH1.symm y.1, fun v ↦
-        placePointH1Map_nativeCoeffMap_eq_zero F v fInv (fvInv v)
-          (fun P ↦ (eqVariableChangePointEquiv_symm_comm_map C hCW (placeQbarMap F v) P).symm)
-          y.1 (y.2 v)⟩
-      left_inv := fun x ↦ Subtype.ext (eH1.symm_apply_apply x.1)
-      right_inv := fun y ↦ Subtype.ext (eH1.apply_symm_apply y.1)
-      map_add' := fun x y ↦ Subtype.ext (map_add eH1 x.1 y.1) }
-
 private def shortTwistGeomEquiv
     {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
     (hKL : K ≤ L) (A B e : K) (s : L) (hs0 : s ≠ 0)
@@ -2261,14 +2125,15 @@ theorem finite_pointSha_quadraticBaseChange_iff
     refine (finite_pointSha_iff_bounded_exponent L (W.baseChange L)).mpr ⟨2 * N, hN, fun y ↦ ?_⟩
     rw [mul_nsmul, ← hΨΦ y, ← map_nsmul, card_nsmul_eq_zero_of_finite (Φ y), map_zero]
 
+/-- Product decomposition of the actual torsion-by subgroup. -/
 def torsionByProdEquiv {M₁ M₂ : Type*} [AddCommGroup M₁] [AddCommGroup M₂] (m : ℤ) :
     AddSubgroup.torsionBy (M₁ × M₂) m ≃+
-      AddSubgroup.torsionBy M₁ m × AddSubgroup.torsionBy M₂ m where
-  toFun z := (⟨z.1.1, congrArg Prod.fst z.2⟩, ⟨z.1.2, congrArg Prod.snd z.2⟩)
-  invFun xy := ⟨(xy.1.1, xy.2.1), Prod.ext xy.1.2 xy.2.2⟩
-  left_inv _ := Subtype.ext rfl
-  right_inv _ := Prod.ext (Subtype.ext rfl) (Subtype.ext rfl)
-  map_add' _ _ := Prod.ext (Subtype.ext rfl) (Subtype.ext rfl)
+      AddSubgroup.torsionBy M₁ m × AddSubgroup.torsionBy M₂ m :=
+  (AddEquiv.addSubgroupCongr (show AddSubgroup.torsionBy (M₁ × M₂) m =
+    (AddSubgroup.torsionBy M₁ m).prod (AddSubgroup.torsionBy M₂ m) from by
+      ext x
+      exact ⟨fun h ↦ ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩,
+        fun h ↦ Prod.ext h.1 h.2⟩)).trans (AddSubgroup.prodEquiv _ _)
 
 /-- **Odd-Torsion Splitting `Ш(W/L)[m] ≃+ Ш(W/K)[m] × Ш(W_tw/K)[m]`**:
 For every odd `m : ℕ`, `pointShaN` splits as a direct sum across any quadratic extension `L / K`. -/
@@ -2313,15 +2178,6 @@ theorem card_pointShaN_quadraticBaseChange_of_odd
       (pointShaN_quadraticBaseChange_odd_equiv hKL d g W C A B e hm s hs0 hsg hs hodd).toEquiv,
     Nat.card_prod]
 
-def addSubgroupProdEquiv {M₁ M₂ : Type*} [AddCommGroup M₁] [AddCommGroup M₂]
-    (P₁ : AddSubgroup M₁) (P₂ : AddSubgroup M₂) :
-    ↥(P₁.prod P₂) ≃+ P₁ × P₂ where
-  toFun z := (⟨z.1.1, z.2.1⟩, ⟨z.1.2, z.2.2⟩)
-  invFun xy := ⟨(xy.1.1, xy.2.1), ⟨xy.1.2, xy.2.2⟩⟩
-  left_inv _ := Subtype.ext rfl
-  right_inv _ := Prod.ext (Subtype.ext rfl) (Subtype.ext rfl)
-  map_add' _ _ := Prod.ext (Subtype.ext rfl) (Subtype.ext rfl)
-
 /-- **Odd-Primary Splitting `Ш(W/L)[p^∞] ≃+ Ш(W/K)[p^∞] × Ш(W_tw/K)[p^∞]`**:
 For every odd integer `p` (in particular every odd prime `p`), the `p`-primary subgroup of `Ш`
 splits as a direct sum across any quadratic extension `L / K`. -/
@@ -2335,13 +2191,13 @@ def pointShaPrimary_quadraticBaseChange_odd_equiv
     (hs : letI := incAlg hKL; s ^ 2 = algebraMap K L e)
     {p : ℕ} (hp : Odd p) :
     letI := incAlg hKL
-    pointShaPrimary L (W.baseChange L) p ≃+
-      pointShaPrimary K W p ×
-        pointShaPrimary K (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)) p := by
+    pointPrimarySha L (W.baseChange L) p ≃+
+      pointPrimarySha K W p ×
+        pointPrimarySha K (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)) p := by
   let := incAlg hKL
   let W_tw := shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)
-  let P₁ := pointShaPrimary K W p
-  let P₂ := pointShaPrimary K W_tw p
+  let P₁ := pointPrimarySha K W p
+  let P₂ := pointPrimarySha K W_tw p
   have hP_prod (x : pointSha K W × pointSha K W_tw) :
       x ∈ P₁.prod P₂ ↔ ∃ k : ℕ, (p ^ k) • x = 0 := by
     constructor
@@ -2358,9 +2214,9 @@ def pointShaPrimary_quadraticBaseChange_odd_equiv
       (pointShaQuadraticCombine hKL W C A B e hm s hs0 hs)
       (pointShaQuadraticSplit_comp_combine hKL d g W C A B e hm s hs0 hsg hs)
       (pointShaQuadraticCombine_comp_split hKL d g W C A B e hm s hs0 hsg hs)
-      hp (pointShaPrimary L (W.baseChange L) p) (fun _ ↦ Iff.rfl)
+      hp (pointPrimarySha L (W.baseChange L) p) (fun _ ↦ AddCommGroup.mem_primaryComponent)
       (P₁.prod P₂) hP_prod).trans
-    (addSubgroupProdEquiv P₁ P₂)
+    (AddSubgroup.prodEquiv P₁ P₂)
 
 /-- **`2`-Power Tate–Shafarevich Cardinality Ratio Across Quadratic Base Change**:
 Whenever `Ш(W/K)` and `Ш(W_tw/K)` are finite, `Ш(W/L)` is finite and `#Ш(W/L)` differs from

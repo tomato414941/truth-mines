@@ -26,7 +26,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
 
-open CategoryTheory MeasureTheory WeierstrassCurve WeierstrassCurve.Affine
+open CategoryTheory MeasureTheory groupCohomology WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.EllipticArithmetic
@@ -82,19 +82,13 @@ theorem finrank_point_variableChange {K : Type*} [Field K] [DecidableEq K]
     Module.finrank ℤ (C • W).toAffine.Point = Module.finrank ℤ W.toAffine.Point :=
   (variableChangePointEquiv C W).toIntLinearEquiv.finrank_eq
 
-theorem map_mem_torsion {A B : Type*} [AddCommGroup A] [AddCommGroup B]
-    (f : A →+ B) {a : A} (ha : a ∈ AddCommGroup.torsion A) :
-    f a ∈ AddCommGroup.torsion B := by
-  obtain ⟨n, hn, hna⟩ := isOfFinAddOrder_iff_nsmul_eq_zero.mp ha
-  exact isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, hn, by rw [← map_nsmul, hna, map_zero]⟩
-
-/-- Additive isomorphism between torsion subgroups induced by `C : VariableChange K`. -/
+/-- Additive equivalence between torsion subgroups under a coordinate change. -/
 def torsionEquiv_variableChange {K : Type*} [Field K] [DecidableEq K]
     (W : WeierstrassCurve K) (C : VariableChange K) :
     AddCommGroup.torsion (C • W).toAffine.Point ≃+ AddCommGroup.torsion W.toAffine.Point :=
   let e := variableChangePointEquiv C W
-  { toFun := fun x ↦ ⟨e x.1, map_mem_torsion e.toAddMonoidHom x.2⟩
-    invFun := fun y ↦ ⟨e.symm y.1, map_mem_torsion e.symm.toAddMonoidHom y.2⟩
+  { toFun := fun x ↦ ⟨e x.1, AddCommGroup.le_comap_torsion e.toAddMonoidHom x.2⟩
+    invFun := fun y ↦ ⟨e.symm y.1, AddCommGroup.le_comap_torsion e.symm.toAddMonoidHom y.2⟩
     left_inv := fun x ↦ Subtype.ext (e.symm_apply_apply x.1)
     right_inv := fun y ↦ Subtype.ext (e.apply_symm_apply y.1)
     map_add' := fun x y ↦ Subtype.ext (e.map_add x.1 y.1) }
@@ -127,7 +121,7 @@ theorem mordellWeilRegulator_variableChange {K : Type*} [Field K] [NumberField K
       (Submodule.span ℤ (Set.range (modTorsion (C • W) ∘ P'))).toAddSubgroup at hmem'
     let φ : PointsModTorsion (C • W) →+ PointsModTorsion W :=
       QuotientAddGroup.lift _ ((modTorsion W).comp e.toAddMonoidHom) fun t ht ↦
-        (QuotientAddGroup.eq_zero_iff _).mpr (map_mem_torsion e.toAddMonoidHom ht)
+        (QuotientAddGroup.eq_zero_iff _).mpr (AddCommGroup.le_comap_torsion e.toAddMonoidHom ht)
     have hφ : φ (modTorsion (C • W) (e.symm x)) = modTorsion W x := by
       change modTorsion W (e (e.symm x)) = modTorsion W x
       rw [e.apply_symm_apply]
@@ -202,41 +196,6 @@ theorem baseChangedVariableChangePointEquiv_symm_comm_map
   rw [AddEquiv.apply_symm_apply, baseChangedVariableChangePointEquiv_comm_map,
     AddEquiv.apply_symm_apply]
 
-def pointRepHom_variableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    (W : WeierstrassCurve F) (C : VariableChange F) :
-    pointRep (C • W) ⟶ pointRep W :=
-  Rep.ofHom ⟨(baseChangedVariableChangePointEquiv (L := qbar) C W).toIntLinearEquiv.toLinearMap,
-    fun g ↦ LinearMap.ext fun P ↦
-      baseChangedVariableChangePointEquiv_comm_map C W (GKEquiv F g).toAlgHom P⟩
-
-def pointRepInv_variableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    (W : WeierstrassCurve F) (C : VariableChange F) :
-    pointRep W ⟶ pointRep (C • W) :=
-  Rep.ofHom
-    ⟨(baseChangedVariableChangePointEquiv (L := qbar) C W).symm.toIntLinearEquiv.toLinearMap,
-      fun g ↦ LinearMap.ext fun P ↦
-        baseChangedVariableChangePointEquiv_symm_comm_map C W (GKEquiv F g).toAlgHom P⟩
-
-def absPointRepHom_variableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    (v : Place F) (W : WeierstrassCurve F) (C : VariableChange F) :
-    absPointRep F v.Completion (C • W) ⟶ absPointRep F v.Completion W :=
-  Rep.ofHom
-    ⟨(baseChangedVariableChangePointEquiv
-        (L := AlgebraicClosure v.Completion) C W).toIntLinearEquiv.toLinearMap,
-      fun σ ↦ LinearMap.ext fun P ↦
-        baseChangedVariableChangePointEquiv_comm_map C W
-          (absAutOver F v.Completion σ).toAlgHom P⟩
-
-def absPointRepInv_variableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    (v : Place F) (W : WeierstrassCurve F) (C : VariableChange F) :
-    absPointRep F v.Completion W ⟶ absPointRep F v.Completion (C • W) :=
-  Rep.ofHom
-    ⟨(baseChangedVariableChangePointEquiv
-        (L := AlgebraicClosure v.Completion) C W).symm.toIntLinearEquiv.toLinearMap,
-      fun σ ↦ LinearMap.ext fun P ↦
-        baseChangedVariableChangePointEquiv_symm_comm_map C W
-          (absAutOver F v.Completion σ).toAlgHom P⟩
-
 /-- Helper transporting vanishing under `placePointH1Map` along an equivariant coordinate change. -/
 theorem placePointH1Map_nativeCoeffMap_eq_zero
     (F : IntermediateField ℚ ℂ) [NumberField F] (v : Place F)
@@ -273,60 +232,147 @@ theorem placePointH1Map_nativeCoeffMap_eq_zero
   dsimp at hρ ⊢
   rw [hρ]
 
-/-- Additive isomorphism `Ш((C • W)/F) ≃+ Ш(W/F)` under any `C : VariableChange F`. -/
-def pointShaEquiv_variableChange (F : IntermediateField ℚ ℂ) [NumberField F]
-    (W : WeierstrassCurve F) (C : VariableChange F) :
-    pointSha F (C • W) ≃+ pointSha F W := by
-  let fHom := pointRepHom_variableChange F W C
-  let fInv := pointRepInv_variableChange F W C
-  let fvHom := fun v : Place F ↦ absPointRepHom_variableChange F v W C
-  let fvInv := fun v : Place F ↦ absPointRepInv_variableChange F v W C
-  have hLC_CW := locallyConstant_pointOrbit (C • W)
-  have hLC_W := locallyConstant_pointOrbit W
-  have hleft : ∀ x : nativeH1 (pointRep (C • W)), nativeCoeffMap fInv (nativeCoeffMap fHom x) = x := by
-    intro x
-    apply (discreteH1Comparison (pointRep (C • W)) hLC_CW).injective
+def eqVariableChangePointEquiv {F Ω : Type*} [Field F] [Field Ω] [DecidableEq Ω] [Algebra F Ω]
+    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
+    (W₁.toAffine ⁄ Ω).Point ≃+ (W₂.toAffine ⁄ Ω).Point :=
+  (affineCurveEqPointEquiv (F := Ω) (by rw [← hCW])).trans
+    (baseChangedVariableChangePointEquiv C W₂)
+
+theorem eqVariableChangePointEquiv_comm_map
+    {F Ω₁ Ω₂ : Type*} [Field F] [Field Ω₁] [Field Ω₂] [DecidableEq Ω₁] [DecidableEq Ω₂]
+    [Algebra F Ω₁] [Algebra F Ω₂]
+    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁)
+    (σ : Ω₁ →ₐ[F] Ω₂) (P : (W₁.toAffine ⁄ Ω₁).Point) :
+    eqVariableChangePointEquiv C hCW (Point.map (W' := W₁.toAffine) σ P) =
+      Point.map (W' := W₂.toAffine) σ (eqVariableChangePointEquiv C hCW P) := by
+  have h1 : affineCurveEqPointEquiv (F := Ω₂) (by rw [← hCW])
+        (Point.map (W' := W₁.toAffine) σ P) =
+      Point.map (W' := (C • W₂).toAffine) σ
+        (affineCurveEqPointEquiv (F := Ω₁) (by rw [← hCW]) P) := by
+    cases P with
+    | zero => rfl
+    | some x y h =>
+      rw [Point.map_some]
+      change Point.some (σ x) (σ y) _ = Point.map σ (Point.some x y _)
+      rw [Point.map_some]
+  dsimp only [eqVariableChangePointEquiv, AddEquiv.trans_apply]
+  rw [h1, baseChangedVariableChangePointEquiv_comm_map]
+
+theorem eqVariableChangePointEquiv_symm_comm_map
+    {F Ω₁ Ω₂ : Type*} [Field F] [Field Ω₁] [Field Ω₂] [DecidableEq Ω₁] [DecidableEq Ω₂]
+    [Algebra F Ω₁] [Algebra F Ω₂]
+    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁)
+    (σ : Ω₁ →ₐ[F] Ω₂) (P : (W₂.toAffine ⁄ Ω₁).Point) :
+    (eqVariableChangePointEquiv C hCW).symm (Point.map (W' := W₂.toAffine) σ P) =
+      Point.map (W' := W₁.toAffine) σ ((eqVariableChangePointEquiv C hCW).symm P) := by
+  apply (eqVariableChangePointEquiv C hCW).injective
+  rw [AddEquiv.apply_symm_apply, eqVariableChangePointEquiv_comm_map,
+    AddEquiv.apply_symm_apply]
+
+def pointRepHom_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
+    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
+    pointRep W₁ ⟶ pointRep W₂ :=
+  Rep.ofHom ⟨(eqVariableChangePointEquiv (Ω := qbar) C hCW).toIntLinearEquiv.toLinearMap,
+    fun g ↦ LinearMap.ext fun P ↦
+      eqVariableChangePointEquiv_comm_map C hCW (GKEquiv F g).toAlgHom P⟩
+
+def pointRepInv_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
+    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
+    pointRep W₂ ⟶ pointRep W₁ :=
+  Rep.ofHom ⟨(eqVariableChangePointEquiv (Ω := qbar) C hCW).symm.toIntLinearEquiv.toLinearMap,
+    fun g ↦ LinearMap.ext fun P ↦
+      eqVariableChangePointEquiv_symm_comm_map C hCW (GKEquiv F g).toAlgHom P⟩
+
+def absPointRepHom_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
+    (v : Place F) {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
+    absPointRep F v.Completion W₁ ⟶ absPointRep F v.Completion W₂ :=
+  Rep.ofHom
+    ⟨(eqVariableChangePointEquiv (Ω := AlgebraicClosure v.Completion) C
+        hCW).toIntLinearEquiv.toLinearMap,
+      fun σ ↦ LinearMap.ext fun P ↦
+        eqVariableChangePointEquiv_comm_map C hCW (absAutOver F v.Completion σ).toAlgHom P⟩
+
+def absPointRepInv_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
+    (v : Place F) {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
+    absPointRep F v.Completion W₂ ⟶ absPointRep F v.Completion W₁ :=
+  Rep.ofHom
+    ⟨(eqVariableChangePointEquiv (Ω := AlgebraicClosure v.Completion) C
+        hCW).symm.toIntLinearEquiv.toLinearMap,
+      fun σ ↦ LinearMap.ext fun P ↦
+        eqVariableChangePointEquiv_symm_comm_map C hCW (absAutOver F v.Completion σ).toAlgHom P⟩
+
+def pointH1Equiv_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
+    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
+    nativeH1 (pointRep W₁) ≃+ nativeH1 (pointRep W₂) where
+  toFun := ConcreteCategory.hom (nativeCoeffMap (pointRepHom_eqVariableChange F C hCW))
+  invFun := ConcreteCategory.hom (nativeCoeffMap (pointRepInv_eqVariableChange F C hCW))
+  left_inv x := by
+    let fHom := pointRepHom_eqVariableChange F C hCW
+    let fInv := pointRepInv_eqVariableChange F C hCW
+    have hLC₁ := locallyConstant_pointOrbit W₁
+    have hLC₂ := locallyConstant_pointOrbit W₂
+    apply (discreteH1Comparison (pointRep W₁) hLC₁).injective
     apply Subtype.ext
-    obtain ⟨z, _, hz⟩ :=
-      (mem_continuousClasses_iff _ (discreteH1Comparison _ hLC_CW x).val).1
-        (discreteH1Comparison _ hLC_CW x).prop
-    rw [discreteH1Comparison_natural fInv hLC_W hLC_CW,
-      discreteH1Comparison_natural fHom hLC_CW hLC_W]
+    obtain ⟨z, _, hz⟩ := (mem_continuousClasses_iff _ _).mp
+      (discreteH1Comparison (pointRep W₁) hLC₁ x).prop
+    rw [discreteH1Comparison_natural fInv hLC₂ hLC₁,
+      discreteH1Comparison_natural fHom hLC₁ hLC₂]
     change groupCohomology.map (MonoidHom.id (GK F)) fInv 1
       (groupCohomology.map (MonoidHom.id (GK F)) fHom 1
-        (discreteH1Comparison _ hLC_CW x).val) = (discreteH1Comparison _ hLC_CW x).val
+        (discreteH1Comparison _ hLC₁ x).val) = (discreteH1Comparison _ hLC₁ x).val
     rw [← hz, groupCohomology.H1π_comp_map_apply, groupCohomology.H1π_comp_map_apply]
     congr 1
-    ext g
-    exact (baseChangedVariableChangePointEquiv (L := qbar) C W).symm_apply_apply (z g)
-  have hright : ∀ y : nativeH1 (pointRep W), nativeCoeffMap fHom (nativeCoeffMap fInv y) = y := by
-    intro y
-    apply (discreteH1Comparison (pointRep W) hLC_W).injective
     apply Subtype.ext
-    obtain ⟨z, _, hz⟩ :=
-      (mem_continuousClasses_iff _ (discreteH1Comparison _ hLC_W y).val).1
-        (discreteH1Comparison _ hLC_W y).prop
-    rw [discreteH1Comparison_natural fHom hLC_CW hLC_W,
-      discreteH1Comparison_natural fInv hLC_W hLC_CW]
+    funext g
+    exact (eqVariableChangePointEquiv (Ω := qbar) C hCW).symm_apply_apply (z g)
+  right_inv y := by
+    let fHom := pointRepHom_eqVariableChange F C hCW
+    let fInv := pointRepInv_eqVariableChange F C hCW
+    have hLC₁ := locallyConstant_pointOrbit W₁
+    have hLC₂ := locallyConstant_pointOrbit W₂
+    apply (discreteH1Comparison (pointRep W₂) hLC₂).injective
+    apply Subtype.ext
+    obtain ⟨z, _, hz⟩ := (mem_continuousClasses_iff _ _).mp
+      (discreteH1Comparison (pointRep W₂) hLC₂ y).prop
+    rw [discreteH1Comparison_natural fHom hLC₁ hLC₂,
+      discreteH1Comparison_natural fInv hLC₂ hLC₁]
     change groupCohomology.map (MonoidHom.id (GK F)) fHom 1
       (groupCohomology.map (MonoidHom.id (GK F)) fInv 1
-        (discreteH1Comparison _ hLC_W y).val) = (discreteH1Comparison _ hLC_W y).val
+        (discreteH1Comparison _ hLC₂ y).val) = (discreteH1Comparison _ hLC₂ y).val
     rw [← hz, groupCohomology.H1π_comp_map_apply, groupCohomology.H1π_comp_map_apply]
     congr 1
-    ext g
-    exact (baseChangedVariableChangePointEquiv (L := qbar) C W).apply_symm_apply (z g)
-  refine
-    { toFun := fun x ↦ ⟨nativeCoeffMap fHom x.1, fun v ↦
+    apply Subtype.ext
+    funext g
+    exact (eqVariableChangePointEquiv (Ω := qbar) C hCW).apply_symm_apply (z g)
+  map_add' x y :=
+    map_add (ConcreteCategory.hom (nativeCoeffMap (pointRepHom_eqVariableChange F C hCW))) x y
+
+def pointShaEquiv_eqVariableChange (F : IntermediateField ℚ ℂ) [NumberField F]
+    {W₁ W₂ : WeierstrassCurve F} (C : VariableChange F) (hCW : C • W₂ = W₁) :
+    pointSha F W₁ ≃+ pointSha F W₂ := by
+  let fHom := pointRepHom_eqVariableChange F C hCW
+  let fInv := pointRepInv_eqVariableChange F C hCW
+  let fvHom := fun v : Place F ↦ absPointRepHom_eqVariableChange F v C hCW
+  let fvInv := fun v : Place F ↦ absPointRepInv_eqVariableChange F v C hCW
+  let eH1 := pointH1Equiv_eqVariableChange F C hCW
+  exact
+    { toFun := fun x ↦ ⟨eH1 x.1, fun v ↦
         placePointH1Map_nativeCoeffMap_eq_zero F v fHom (fvHom v)
-          (fun P ↦ (baseChangedVariableChangePointEquiv_comm_map C W (placeQbarMap F v) P).symm)
+          (fun P ↦ (eqVariableChangePointEquiv_comm_map C hCW (placeQbarMap F v) P).symm)
           x.1 (x.2 v)⟩
-      invFun := fun y ↦ ⟨nativeCoeffMap fInv y.1, fun v ↦
+      invFun := fun y ↦ ⟨eH1.symm y.1, fun v ↦
         placePointH1Map_nativeCoeffMap_eq_zero F v fInv (fvInv v)
-          (fun P ↦ (baseChangedVariableChangePointEquiv_symm_comm_map C W (placeQbarMap F v) P).symm)
+          (fun P ↦ (eqVariableChangePointEquiv_symm_comm_map C hCW (placeQbarMap F v) P).symm)
           y.1 (y.2 v)⟩
-      left_inv := fun x ↦ Subtype.ext (hleft x.1)
-      right_inv := fun y ↦ Subtype.ext (hright y.1)
-      map_add' := fun x y ↦ Subtype.ext (map_add _ x.1 y.1) }
+      left_inv := fun x ↦ Subtype.ext (eH1.symm_apply_apply x.1)
+      right_inv := fun y ↦ Subtype.ext (eH1.apply_symm_apply y.1)
+      map_add' := fun x y ↦ Subtype.ext (map_add eH1 x.1 y.1) }
+
+/-- Any rational coordinate change induces an additive equivalence on the full Sha kernel. -/
+def pointShaEquiv_variableChange (F : IntermediateField ℚ ℂ) [NumberField F]
+    (W : WeierstrassCurve F) (C : VariableChange F) :
+    pointSha F (C • W) ≃+ pointSha F W :=
+  pointShaEquiv_eqVariableChange F C rfl
 
 end ShaInvariance
 
@@ -334,7 +380,7 @@ end ShaInvariance
 theorem bsdLeadingTerm_variableChange (F : IntermediateField ℚ ℂ) [NumberField F]
     (W : WeierstrassCurve F) [W.IsElliptic] (C : VariableChange F) :
     bsdLeadingTerm F (C • W) = bsdLeadingTerm F W := by
-  unfold bsdLeadingTerm
+  simp only [bsdLeadingTerm_eq_of_decEq]
   rw [Nat.card_congr (pointShaEquiv_variableChange F W C).toEquiv,
     adelicTamagawaVolume_variableChange W C,
     mordellWeilRegulator_variableChange W C,
