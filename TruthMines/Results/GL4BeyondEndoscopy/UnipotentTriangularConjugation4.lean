@@ -39,13 +39,14 @@ theorem measurable_coordAffine6 (i : Fin 6) (a : ℝ) (p : N5 → ℝ) (hp : Mea
 
 private theorem affine_real_lintegral4 (F : ℝ → ℝ≥0∞) (hF : Measurable F) (a b : ℝ) (ha : a ≠ 0) :
     (∫⁻ x, F (a*x+b)) = ENNReal.ofReal |a|⁻¹ * ∫⁻ x, F x := by
+  have hmA : Measurable (fun x : ℝ => a*x) := (continuous_const.mul continuous_id).measurable
+  have hmB : Measurable (fun x : ℝ => x+b) := (continuous_id.add continuous_const).measurable
+  have hm : Measurable (fun x : ℝ => a*x+b) := hmB.comp hmA
   have hmap : Measure.map (fun x : ℝ => a*x+b) volume = ENNReal.ofReal |a|⁻¹ • volume := by
-    rw [show (fun x : ℝ => a*x+b) = (·+b) ∘ (a*·) from rfl,← Measure.map_map
-      ((continuous_id.add continuous_const).measurable) ((continuous_const.mul continuous_id).measurable),
+    rw [show (fun x : ℝ => a*x+b) = (·+b) ∘ (a*·) from rfl,← Measure.map_map hmB hmA,
       Real.map_volume_mul_left ha,abs_inv,Measure.map_smul,map_add_right_eq_self]
-    exact (continuous_id.add continuous_const).measurable.aemeasurable
-  rw [← lintegral_map hF ((continuous_const.mul continuous_id).add continuous_const).measurable,
-    hmap,lintegral_smul_measure,smul_eq_mul]
+    exact hmB.aemeasurable
+  rw [← lintegral_map hF hm,hmap,lintegral_smul_measure,smul_eq_mul]
 
 /-- Exact affine Jacobian for arbitrary measurable shifts in the remaining
 five coordinates. The proof uses the actual product Lebesgue measure. -/
@@ -110,7 +111,22 @@ private theorem rootConjugation4_factor (t : V4) :
       coordAffine6 1 (1-rootRatio4 t 0 2) (shift02 t) ∘
       coordAffine6 2 (1-rootRatio4 t 0 3) (shift03 t) := by
   funext x i
-  fin_cases i <;> rfl
+  fin_cases i
+  · change (1-rootRatio4 t 0 1)*x 0 = (1-rootRatio4 t 0 1)*x 0+0
+    ring
+  · rfl
+  · change (1-rootRatio4 t 0 3)*x 2+(rootRatio4 t 0 3-rootRatio4 t 0 1)*x 0*x 4+
+      (rootRatio4 t 0 3-rootRatio4 t 0 2)*x 1*x 5+
+      (rootRatio4 t 0 2-rootRatio4 t 0 3)*x 0*x 3*x 5 =
+      (1-rootRatio4 t 0 3)*x 2+((rootRatio4 t 0 3-rootRatio4 t 0 1)*x 0*x 4+
+      (rootRatio4 t 0 3-rootRatio4 t 0 2)*x 1*x 5+
+      (rootRatio4 t 0 2-rootRatio4 t 0 3)*x 0*x 3*x 5)
+    ring
+  · change (1-rootRatio4 t 1 2)*x 3 = (1-rootRatio4 t 1 2)*x 3+0
+    ring
+  · rfl
+  · change (1-rootRatio4 t 2 3)*x 5 = (1-rootRatio4 t 2 3)*x 5+0
+    ring
 
 theorem measurable_rootConjugation4 (t : V4) : Measurable (rootConjugation4 t) := by
   rw [rootConjugation4_factor]
@@ -122,8 +138,8 @@ theorem measurable_rootConjugation4 (t : V4) : Measurable (rootConjugation4 t) :
             (measurable_coordAffine6 2 _ _ (measurable_shift03 t))))))
 
 def unipotentRootJacobian4 (t : V4) : ℝ :=
-  |1-rootRatio4 t 0 1|*|1-rootRatio4 t 0 2|*|1-rootRatio4 t 0 3|*
-    |1-rootRatio4 t 1 2|*|1-rootRatio4 t 1 3|*|1-rootRatio4 t 2 3|
+  |1-rootRatio4 t 0 1| * |1-rootRatio4 t 0 2| * |1-rootRatio4 t 0 3| *
+    |1-rootRatio4 t 1 2| * |1-rootRatio4 t 1 3| * |1-rootRatio4 t 2 3|
 
 private theorem rootFactor_ne_zero4 (t : V4) (ht : ∀ i, t i ≠ 0) (hreg : Function.Injective t)
     (i j : Fin 4) (hij : i ≠ j) : 1-rootRatio4 t i j ≠ 0 := by
@@ -175,7 +191,7 @@ theorem rootConjugation4_map (t : V4) (ht : ∀ i, t i ≠ 0) (hreg : Function.I
       coordAffine6_map _ _ (hn 2 3 (by decide)) _ measurable_const,smul_smul]
   congr 1
   simp only [unipotentRootJacobian4,mul_inv]
-  simp_rw [ENNReal.ofReal_mul (by positivity)]
+  repeat rw [ENNReal.ofReal_mul (by positivity)]
   ac_rfl
 
 /-- The actual native unipotent matrix represented by the six-coordinate
@@ -192,7 +208,7 @@ theorem rootConjugation4_matrix (t : Fin 4 → ℝˣ) (x : N6) :
   rw [Matrix.diagonal_mul,Matrix.mul_apply]
   simp_rw [Matrix.mul_diagonal]
   fin_cases i <;> fin_cases j <;> norm_num [upperUnitriangularMat4,rootConjugation4,rootRatio4,Fin.sum_univ_four]
-  all_goals field_simp [Units.ne_zero (t 0),Units.ne_zero (t 1),Units.ne_zero (t 2),Units.ne_zero (t 3)] <;> ring
+  all_goals (field_simp [Units.ne_zero (t 0),Units.ne_zero (t 1),Units.ne_zero (t 2),Units.ne_zero (t 3)]; ring)
 
 theorem rootConjugation4_group (t : Fin 4 → ℝˣ) (x : N6) :
     splitTorusHom4 t * upperUnitriangularGL4 (rootConjugation4 (fun i => (t i:ℝ)) x) =
