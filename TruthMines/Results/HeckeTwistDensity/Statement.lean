@@ -16,14 +16,15 @@ over an arbitrary number field `K` twisted by finite-order Hecke characters
 `a ∈ [1 / 2, 1]` exceptional-row envelope (`Claim.degreeTwoRowEnvelope`) at
 `d = 2` with explicit height dependence.
 
-### Unconditional `GL₁` Hecke ERH input from `TruthMines.Core`
+### `GL₁` Hecke ERH input established in `TruthMines.Core`
 
 `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis` establishes the
 critical-line theorem for all Dedekind zeta functions `ζ_H(s)` alongside global
 class field theory (`classFieldTheory : CFT.Full`), from which cyclic Galois
 Artin induction yields `L_K(s, ψ) ≠ 0` on `Re(s) > 1 / 2` (away from `s = 1`
 when `ψ = 1`) for every finite-order Hecke character `ψ : CFT.Hecke K`.
-In standard literature terms, the `(d + ε)(1 - σ)` exponent below uses this
+In standard literature terms, the theorem uses GRH for finite-order Hecke
+`L`-functions, supplied by this existing Core theorem. The `(d + ε)(1 - σ)` exponent uses this
 `GL₁` Hecke zero-free input to shift off-diagonal character correlations
 `L_K(z, χ₁ χ₂⁻¹)` across `Re(z) > 1 / 2` for `σ ≥ σ₀ > 3 / 4`. That is why the
 bound is independent of twist-family cardinality (requiring no `GL_d` zero-free
@@ -34,9 +35,9 @@ slope `c > 4` at `d = 2`.
 
 1. **Genuine number-field Hecke twists vs. rational Weil restriction**: At
    rational primes `p` that split in `K / ℚ` (e.g. `p 𝓞_K = 𝔭₁ 𝔭₂`), a
-   finite-order Hecke character `χ` of `K` assigns independent eigenvalues
+   finite-order Hecke character `χ` of `K` can assign different values
    `χ(𝔭₁)` and `χ(𝔭₂)` to the prime factors above `p`. Consequently, the Weil
-   restriction `Ind_K^ℚ(F ⊗ χ)` is not a rational Dirichlet character twist of
+   restriction `Ind_K^ℚ(F ⊗ χ)` is not in general a rational Dirichlet character twist of
    `Ind_K^ℚ(F)` and lies outside rational Dirichlet-twist density results
    (Lemke Oliver–Thorner, arXiv:1505.03122, Corollary 1.4;
    `TruthMines.Results.HybridDensity`).
@@ -48,14 +49,17 @@ slope `c > 4` at `d = 2`.
    independent of `F.baseLevel` and the qualitative `finiteOrder` growth
    parameters of `F.Λ χ`. At bad places `v ∈ F.badPlaces`, `χ`-dependent
    ramified local factors are permitted under `‖β_{v,i}(χ)‖ ≤ √(N v)`.
-3. **Comparison with unconditional number-field zero-density bounds**: Without
-   `GL₁` Hecke zero-free input, Rankin–Selberg / large-sieve estimates over
-   number fields include the family size in the base: Pascadi–Thorner
+3. **Comparison with other number-field zero-density bounds**: Pascadi–Thorner
    (arXiv:2508.14888v3, Theorem 1.3) gives exponent `(1 - σ) / (3 - 2σ) + o(1)`
-   on a base containing family cardinality (yielding `U ^ (8(1 - σ)/(3 - 2σ) + o(1))`
-   for `GL₂` with `O(U)` twists of conductor `O(U)`, reaching `1` at `σ = 5 / 6`),
-   Chen An (arXiv:2004.14410) treats `GL₁` Hecke families, and
-   `TruthMines.Results.CuspidalDensity` gives `(2 p / (2σ - 1) + e)(1 - σ) + ε`.
+   on a base containing analytic conductor, height and family cardinality.
+   Chen An (arXiv:2004.14410, Theorem 1.1) treats cuspidal families of arbitrary
+   rank under Ramanujan and uniform archimedean bounds. The existing
+   `TruthMines.Results.CuspidalDensity` estimate, specialized to character rows
+   and a fixed rank-two auxiliary representation, already permits the clipped
+   row slope `c = 11/2` with an additive exponent loss and polynomial height
+   factor. The present improvement is the sharper log-free exponent, family
+   uniformity, unbounded shifts and every `c > 4`, not the first crossing of six.
+   See the package README for the exact comparisons and differing hypotheses.
 4. **Parametric `c > 4` row envelope with height window (`Claim.degreeTwoRowEnvelope`)**:
    For any `c > 4`, instantiating `d = 2` at `σ₀ = 1 - 1 / c > 3 / 4` and
    `ε = c - 2 > 0` with `T asymp U H ^ [K : ℚ]` (accounting for the
@@ -65,12 +69,16 @@ slope `c > 4` at `d = 2`.
    `(exc.card : ℝ) ≤ C * H ^ (Module.finrank ℚ K) * U ^ min 1 (c * (1 - a))`
    across all `a ∈ [1 / 2, 1]`. Any choice `c ∈ (4, 6)` satisfies
    `max_{a ∈ [1/2, 1]} (a + min(1, c(1 - a)) / 2 - 1 / 3) = 7 / 6 - 1 / c < 1`,
-   addressing the open `c < 6` zero-density comparison threshold in Keiju Sono,
-   arXiv:2612.41354v1, §5.3 (pp. 20–21) and Table 2 (p. 27) (modeled for a
-   cuspidal `GL₂` base change `π_F` over `F = ℚ(√-3)` by absorbing
-   `|d_F|^2 N(𝔫_{π_F})` into `baseLevel`, Rankin–Selberg prime-power sums into
-   `PrimePowerBound`, Bushnell–Henniart twist conductors into `conductor_le`,
-   and local unitary bad parameters into `badSatake_le`).
+   improving the row-count exponent in Keiju Sono, arXiv:2612.41354v1,
+   §5.3 and Table 2, under the stated model hypotheses. The explicit height
+   window fits the fixed-polynomial height dependence in Kintali's Lemma 6
+   and (16). The proposed cuspidal `GL₂` base-change modeling over `F = ℚ(√-3)`
+   takes all ramified base places in `badPlaces`, includes the fixed conductor
+   and discriminant in the scale constants, and uses the standard twist
+   conductor, local parameters and Rankin–Selberg bounds as admissibility
+   inputs. These identifications are explained on paper, not asserted in the
+   formal claim. Neither a full-height row bound without that height factor
+   nor the remaining GL₂ comparison and quasi-Riemann hypothesis is proved.
 -/
 
 @[expose] public section
