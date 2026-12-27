@@ -46,15 +46,15 @@ variable {G : LorentzianMetric Iₘ M} (A : KillingHorizon (X := X) G H)
 namespace KillingHorizon
 
 /-- Genuine tangent directions of the embedded horizon in the ambient fibre. -/
-def tangent (q : H) : Submodule ℝ (TangentSpace Iₘ (A.map q)) :=
+def tangent (A : KillingHorizon (X := X) G H) (q : H) : Submodule ℝ (TangentSpace Iₘ (A.map q)) :=
   LinearMap.range (mfderiv Iₕ Iₘ A.map q).toLinearMap
 
-theorem tangent_iff_normal (q : H) (v : TangentSpace Iₘ (A.map q)) :
+theorem tangent_iff_normal (A : KillingHorizon (X := X) G H) (q : H) (v : TangentSpace Iₘ (A.map q)) :
     v ∈ A.tangent q ↔ G.form (A.map q) (A.generator (A.map q)) v = 0 := by
   rw [tangent,A.tangent_normal]
   rfl
 
-theorem generator_tangent (q : H) : A.generator (A.map q) ∈ A.tangent q :=
+theorem generator_tangent (A : KillingHorizon (X := X) G H) (q : H) : A.generator (A.map q) ∈ A.tangent q :=
   (A.tangent_iff_normal q _).2 (A.generator_null q)
 
 private theorem scalar_multiple_of_annihilator (g : PseudoRiemannianMetric Iₘ M)
@@ -91,7 +91,7 @@ private theorem scalar_multiple_of_annihilator (g : PseudoRiemannianMetric Iₘ 
 /-- On the actual null horizon, the derivative of the generator in every
 tangent direction is a multiple of the generator. The null second form
 vanishes, as a consequence of Killing's equation and exterior naturality. -/
-theorem covariant_generator_tangent (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
+theorem covariant_generator_tangent (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
     (ht : D.torsion = 0) (q : H) (v : TangentSpace Iₘ (A.map q)) (hv : v ∈ A.tangent q) :
     ∃! a : ℝ, D A.generator (A.map q) v = a • A.generator (A.map q) := by
   let g := G.toPseudoRiemannianMetric
@@ -127,18 +127,18 @@ theorem covariant_generator_tangent (D : Conn) (hc : G.toPseudoRiemannianMetric.
 
 /-- Surface gravity, as the unique coefficient in the actual non-affine
 geodesic equation of the nonzero null generator. -/
-def surfaceGravity (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
+def surfaceGravity (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
     (ht : D.torsion = 0) (q : H) : ℝ :=
   (A.covariant_generator_tangent D hc ht q _ (A.generator_tangent q)).choose
 
-theorem surfaceGravity_spec (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
+theorem surfaceGravity_spec (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
     (ht : D.torsion = 0) (q : H) :
     D A.generator (A.map q) (A.generator (A.map q)) = A.surfaceGravity D hc ht q • A.generator (A.map q) :=
   (A.covariant_generator_tangent D hc ht q _ (A.generator_tangent q)).choose_spec.1
 
 /-- This uses the actual generator norm, not a scalar ansatz for the surface
 gravity. The identity holds in every ambient tangent direction at the horizon. -/
-theorem generator_norm_derivative (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
+theorem generator_norm_derivative (A : KillingHorizon (X := X) G H) (D : Conn) (hc : G.toPseudoRiemannianMetric.Compatible D)
     (ht : D.torsion = 0) (q : H) (v : TangentSpace Iₘ (A.map q)) :
     mvfderiv Iₘ (G.toPseudoRiemannianMetric.pairField A.generator A.generator) (A.map q) v =
       -2 * A.surfaceGravity D hc ht q * G.form (A.map q) (A.generator (A.map q)) v := by
