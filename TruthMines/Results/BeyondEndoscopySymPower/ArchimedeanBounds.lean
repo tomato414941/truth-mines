@@ -176,8 +176,7 @@ private theorem lambda_one_real :
   rw [show ((1 : ℝ) : ℂ) = 1 by norm_num, completedRiemannZeta₀_one,
     show (4 : ℂ) * ↑Real.pi = ((4 * Real.pi : ℝ) : ℂ) by push_cast; rfl,
     ← Complex.ofReal_log (by positivity : 0 ≤ 4 * Real.pi)]
-  rw [← Complex.ofReal_sub, ← Complex.ofReal_div, ← Complex.ofReal_add]
-  simp
+  norm_num [Complex.div_re, Complex.normSq_apply, Complex.ext_iff]
 
 private theorem xiEntire_derivative (s : ℂ) :
     HasDerivAt xiEntire
@@ -189,7 +188,7 @@ private theorem xiEntire_derivative (s : ℂ) :
   convert h₂.sub_const (1 : ℂ) using 1
   · funext x
     rfl
-  · simp only [id_eq]
+  · simp only [id_eq, Pi.sub_apply, Pi.mul_apply]
     ring
 
 private theorem xiEntire_deriv_eq (s : ℂ) :
@@ -213,7 +212,7 @@ private theorem xiEntire_second_one :
   · funext z
     rw [xiEntire_deriv_eq]
     rfl
-  · norm_num
+  · norm_num [id_eq, Pi.sub_apply, Pi.mul_apply]
 
 private theorem xi_logDeriv_one :
     logDeriv xiEntire 1 = completedRiemannZeta₀ 1 := by
@@ -226,6 +225,7 @@ private theorem xi_logDeriv_second :
         completedRiemannZeta₀ 1 ^ 2) 1 := by
   have h := xiEntire_second_one.div xiEntire_derivative_one (by simp : xiEntire 1 ≠ 0)
   convert h using 1
+  · rfl
   · rw [xiEntire_one, xiEntire_derivative_one.deriv]
     ring
 
