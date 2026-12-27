@@ -56,9 +56,13 @@ private theorem recognition_from_parameters
   have hΩ (η : C) : HasCentralAction (E:=T η) (cuspidalSummandAction μ χ₁ (T η) (hT η))
       (scalarAdelicGL (n+1)) (Ω η) := heckeDetTwistConstituent_fullCenter μ χ₁ η.val S₁ hS₁ ω₁ hω₁
   have hΩ₁ (η : C) (t : Idele F) : ((η.val^(n+1)) t:ℂ)=((Ω η) t:ℂ)*star (ω₁ t:ℂ) := by
+    rw [CFT.Hecke.pow_apply]
+    push_cast
     change (η.val t:ℂ)^(n+1)=(η.val t:ℂ)^(n+1)*(ω₁ t:ℂ)*star (ω₁ t:ℂ)
     rw [mul_assoc,←Circle.coe_inv_eq_conj,mul_inv_cancel₀ (Circle.coe_ne_zero _),mul_one]
   have hΩ₂ (η : C) (t : Idele F) : ((η.val^(n+1)*ξ) t:ℂ)=((Ω η) t:ℂ)*star (ω₂ t:ℂ) := by
+    rw [CFT.Hecke.mul_apply,CFT.Hecke.pow_apply]
+    push_cast
     change (η.val t:ℂ)^(n+1)*(ξ t:ℂ)=(η.val t:ℂ)^(n+1)*(ω₁ t:ℂ)*star (ω₂ t:ℂ)
     rw [hξ,mul_assoc]
   have htw (η : C) (v : FinPlace F) (hv : v∉E₀) :
@@ -68,11 +72,11 @@ private theorem recognition_from_parameters
     simpa only [totalHeckeTwist,dif_pos hη] using
       heckeDetTwistConstituent_satake μ χ₁ η.val S₁ hS₁ v hη (a v) (ha v hv)
 
-  have hsC (η : C) := cuspidalConstituents_partialL_exact_order_on_cofinal
-    μ μC χ₁ χ₁ (T η) S₁ (hT η) hS₁ hc₁ hc₁ (hTmin η) hmin₁ (hT₀ η) hS₁₀
+  have hsC (η : C) := cuspidalConstituents_partialL_exact_order_on_cofinal (μC:=μC)
+    μ χ₁ χ₁ (T η) S₁ (hT η) hS₁ hc₁ hc₁ (hTmin η) hmin₁ (hT₀ η) hS₁₀
     E₀ (η.val^(n+1)) (Ω η) ω₁ (hΩ η) hω₁ (hΩ₁ η)
-  have hcC (η : C) := cuspidalConstituents_partialL_exact_order_on_cofinal
-    μ μC χ₁ χ₂ (T η) S₂ (hT η) hS₂ hc₁ hc₂ (hTmin η) hmin₂ (hT₀ η) hS₂₀
+  have hcC (η : C) := cuspidalConstituents_partialL_exact_order_on_cofinal (μC:=μC)
+    μ χ₁ χ₂ (T η) S₂ (hT η) hS₂ hc₁ hc₂ (hTmin η) hmin₂ (hT₀ η) hS₂₀
     E₀ (η.val^(n+1)*ξ) (Ω η) ω₂ (hΩ η) hω₂ (hΩ₂ η)
   choose Bs hBs hsCont using hsC
   choose Bc hBc hcCont using hcC
@@ -172,6 +176,17 @@ private theorem recognition_from_parameters
     exact hη (by simpa [Q,hn] using hOrder)
   exact ⟨η,he⟩
 
+private theorem eventually_choose_pairs {X A B : Type*} (f : Filter X) (a₀ : A) (b₀ : B)
+    (R : X→A→B→Prop) (h : ∀ᶠ x in f,∃ a b,R x a b) :
+    ∃ a : X→A,∃ b : X→B,∀ᶠ x in f,R x (a x) (b x) := by
+  have hchoose (x : X) : ∃ a b,(∃ a' b',R x a' b') → R x a b := by
+    by_cases hx : ∃ a' b',R x a' b'
+    · obtain ⟨a,b,hab⟩ := hx
+      exact ⟨a,b,fun _=>hab⟩
+    · exact ⟨a₀,b₀,fun he=>False.elim (hx he)⟩
+  choose a b hab using hchoose
+  exact ⟨a,b,h.mono fun x hx=>hab x hx⟩
+
 set_option maxHeartbeats 400000 in
 include μC in
 /-- Genuine cyclic base-change fibres: equality of the actual unramified
@@ -187,47 +202,40 @@ theorem cuspidalConstituents_exists_normKernel_twist
       ∀ w ∈ Artin.above e v,a.baseChange (inc e) w=b.baseChange (inc e) w) :
     ∃ η : C,χ₁=χ₂ ∧ heckeDetTwistConstituent μ η.val S₁=S₂ := by
   letI := incAlg e
-  let good : Set (FinPlace F) := {v | ∃ a b : SatakeParameter (n+1),
-    IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧ IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
-    ∀ w ∈ Artin.above e v,a.baseChange (inc e) w=b.baseChange (inc e) w}
-  have hg : good∈cofinite := hmatch
-  have chooseGood (v : good) : ∃ a b : SatakeParameter (n+1),
-      IsAdelicSatakeParameter (E:=S₁) π₁ v.val a ∧ IsAdelicSatakeParameter (E:=S₂) π₂ v.val b ∧
-      ∀ w ∈ Artin.above e v.val,a.baseChange (inc e) w=b.baseChange (inc e) w := v.property
-  choose av bv hav hbv hmv using chooseGood
   let fallback : SatakeParameter (n+1) := ⟨Multiset.replicate (n+1) 1,by simp⟩
-  let a (v : FinPlace F) := if hv : v∈good then av ⟨v,hv⟩ else fallback
-  let b (v : FinPlace F) := if hv : v∈good then bv ⟨v,hv⟩ else fallback
-  have ha (v : FinPlace F) (hv : v∈good) : IsAdelicSatakeParameter (E:=S₁) π₁ v (a v) := by
-    simpa only [a,dif_pos hv] using hav ⟨v,hv⟩
-  have hb (v : FinPlace F) (hv : v∈good) : IsAdelicSatakeParameter (E:=S₂) π₂ v (b v) := by
-    simpa only [b,dif_pos hv] using hbv ⟨v,hv⟩
-  have hm (v : FinPlace F) (hv : v∈good) :
-      ∀ w∈Artin.above e v,(a v).baseChange (inc e) w=(b v).baseChange (inc e) w := by
-    simpa only [a,b,dif_pos hv] using hmv ⟨v,hv⟩
+  obtain ⟨a,b,hgood⟩ := eventually_choose_pairs cofinite fallback fallback
+    (fun v a b => IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧
+      IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
+      ∀ w∈Artin.above e v,a.baseChange (inc e) w=b.baseChange (inc e) w) hmatch
   obtain ⟨ω₁,hω₁c,hω₁,hω₁p,hω₁s⟩ := cuspConstituent_centralCharacter_satake μ χ₁ S₁ hS₁ hc₁ hmin₁ hS₁₀
   obtain ⟨ω₂,hω₂c,hω₂,hω₂p,hω₂s⟩ := cuspConstituent_centralCharacter_satake μ χ₂ S₂ hS₂ hc₂ hmin₂ hS₂₀
   have haω : ∀ᶠ v : FinPlace F in cofinite,∀ u : (Place.fin v).Completionˣ,
       (ω₁ (Idele.single (.fin v) u):ℂ)=((a v).eigenvalues.prod:ℂ)^v.ord u := by
-    filter_upwards [hg,hω₁s] with v hv h
-    exact h (a v) (ha v hv)
+    filter_upwards [hgood,hω₁s] with v hv h
+    exact h (a v) hv.1
   have hbω : ∀ᶠ v : FinPlace F in cofinite,∀ u : (Place.fin v).Completionˣ,
       (ω₂ (Idele.single (.fin v) u):ℂ)=((b v).eigenvalues.prod:ℂ)^v.ord u := by
-    filter_upwards [hg,hω₂s] with v hv h
-    exact h (b v) (hb v hv)
+    filter_upwards [hgood,hω₂s] with v hv h
+    exact h (b v) hv.2.1
   have hdeg := eventually_unramified_degree_sum e
   obtain ⟨ξ,hξ⟩ := exists_hecke_centralRatio_of_matchingBaseChange e ω₁ ω₂ hω₁c hω₂c hω₁p hω₂p
-    a b haω hbω (by filter_upwards [hg,hdeg] with v hv hd; exact ⟨hd,hm v hv⟩)
-  let Pgood (v : FinPlace F) := v∈good ∧ ∑ w∈Artin.above e v,w.relF (inc e)=Module.finrank F L
-  have hPgood : ∀ᶠ v in cofinite,Pgood v := by filter_upwards [hg,hdeg] with v hv hd; exact ⟨hv,hd⟩
+    a b haω hbω (by filter_upwards [hgood,hdeg] with v hv hd; exact ⟨hd,hv.2.2⟩)
+  have hPgood : ∀ᶠ v : FinPlace F in cofinite,
+      (IsAdelicSatakeParameter (E:=S₁) π₁ v (a v) ∧
+       IsAdelicSatakeParameter (E:=S₂) π₂ v (b v) ∧
+       ∀ w∈Artin.above e v,(a v).baseChange (inc e) w=(b v).baseChange (inc e) w) ∧
+       ∑ w∈Artin.above e v,w.relF (inc e)=Module.finrank F L := hgood.and hdeg
   let E₀ := (eventually_cofinite.mp hPgood).toFinset
-  have hE₀ (v : FinPlace F) (hv : v∉E₀) : Pgood v := by
+  have hE₀ (v : FinPlace F) (hv : v∉E₀) :
+      (IsAdelicSatakeParameter (E:=S₁) π₁ v (a v) ∧
+       IsAdelicSatakeParameter (E:=S₂) π₂ v (b v) ∧
+       ∀ w∈Artin.above e v,(a v).baseChange (inc e) w=(b v).baseChange (inc e) w) ∧
+       ∑ w∈Artin.above e v,w.relF (inc e)=Module.finrank F L := by
     by_contra hn
     exact hv ((eventually_cofinite.mp hPgood).mem_toFinset.mpr hn)
-
-  exact recognition_from_parameters e μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀
-    a b E₀ (fun v hv=>ha v (hE₀ v hv).1) (fun v hv=>hb v (hE₀ v hv).1)
-    (fun v hv=>(hE₀ v hv).2) (fun v hv=>hm v (hE₀ v hv).1) ω₁ ω₂ hω₁ hω₂ ξ hξ
+  exact recognition_from_parameters (μC:=μC) e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀
+    a b E₀ (fun v hv=>(hE₀ v hv).1.1) (fun v hv=>(hE₀ v hv).1.2.1)
+    (fun v hv=>(hE₀ v hv).2) (fun v hv=>(hE₀ v hv).1.2.2) ω₁ ω₂ hω₁ hω₂ ξ hξ
 
 /-- Twisting by a genuine norm-kernel character does not change the
 cofinite base-change Satake data of an actual cuspidal representation. -/
@@ -264,7 +272,7 @@ theorem cuspidalConstituents_baseChange_fibre_iff_normKernel_twist
       IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧ IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
       ∀ w ∈ Artin.above e v,a.baseChange (inc e) w=b.baseChange (inc e) w) ↔
       ∃ η : C,χ₁=χ₂ ∧ heckeDetTwistConstituent μ η.val S₁=S₂ :=
-  ⟨cuspidalConstituents_exists_normKernel_twist e μ μC χ₁ χ₂ S₁ S₂ hS₁ hS₂
+  ⟨cuspidalConstituents_exists_normKernel_twist (μC:=μC) e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂
       hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀,
     fun ⟨η,h⟩=>cuspidalConstituents_matching_of_normKernel_twist e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hmin₁ hS₁₀ η h⟩
 
