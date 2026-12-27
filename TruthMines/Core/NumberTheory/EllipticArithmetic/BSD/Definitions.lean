@@ -72,6 +72,6 @@ theorem bsdLeadingTerm_eq_of_decEq (F : IntermediateField ℚ ℂ) [NumberField 
   congr 3
   exact congrArg (fun d : DecidableEq F ↦
     Nat.card (@AddCommGroup.torsion W.toAffine.Point
-      (@Point.instAddCommGroup _ _ W.toAffine d))) (Subsingleton.elim _ inst)
+      (@WeierstrassCurve.Affine.Point.instAddCommGroup _ _ W.toAffine d))) (Subsingleton.elim _ inst)
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
