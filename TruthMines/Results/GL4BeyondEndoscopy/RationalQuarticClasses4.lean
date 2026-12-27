@@ -53,7 +53,7 @@ quartic characteristic polynomial. -/
 def matrixQuarticCoeff4 {R : Type*} [CommRing R] (A : Matrix (Fin 4) (Fin 4) R) : Fin 3 → R :=
   ![-A.charpoly.coeff 3, A.charpoly.coeff 2, -A.charpoly.coeff 1]
 
-theorem matrix_charpoly_eq_steinberg4 {F : Type*} [Field F] (A : Matrix (Fin 4) (Fin 4) F) :
+theorem matrix_charpoly_eq_steinberg4 {F : Type*} [CommRing F] [Nontrivial F] (A : Matrix (Fin 4) (Fin 4) F) :
     A.charpoly = steinbergCharPoly 4 (matrixQuarticCoeff4 A) A.det := by
   have hd : A.charpoly.natDegree = 4 := by simp [Matrix.charpoly_natDegree_eq_dim]
   have h0 : A.charpoly.coeff 0 = A.det := by

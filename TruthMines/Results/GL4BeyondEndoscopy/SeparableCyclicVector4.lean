@@ -198,7 +198,7 @@ theorem exists_vectorKrylovFrame4_det_ne_zero {F : Type*} [Field F]
   exact ((Matrix.isUnit_iff_isUnit_det _).mp g.isUnit).ne_zero
 
 /-- The actual Cayley--Hamilton recurrence on the arbitrary cyclic frame. -/
-theorem mul_vectorKrylovFrame4_companion {F : Type*} [Field F]
+theorem mul_vectorKrylovFrame4_companion {F : Type*} [CommRing F] [Nontrivial F]
     (A : Matrix (Fin 4) (Fin 4) F) (v : Fin 4 → F) :
     A * vectorKrylovFrame4 A v = vectorKrylovFrame4 A v *
       companionMatrix4 (quarticCompanionCoeff4 (matrixQuarticCoeff4 A) A.det) := by

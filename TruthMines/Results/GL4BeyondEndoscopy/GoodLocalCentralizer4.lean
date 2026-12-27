@@ -78,7 +78,7 @@ theorem integral_entries_of_good_centralizer4 (A B : M F)
   let S₀ := localMatrixLift4 F S hS
   have hAS : Commute A₀ S₀ := by
     change A₀*S₀=S₀*A₀
-    apply Matrix.map_injective ι.injective
+    apply Matrix.map_injective (ι).injective
     simp only [Matrix.map_mul,A₀,S₀,localMatrixLift4_map]
     change A*(c • B) = (c • B)*A
     rw [Matrix.mul_smul,Matrix.smul_mul,hAB.eq]
@@ -126,15 +126,14 @@ theorem integral_entries_of_good_centralizer4 (A B : M F)
 
 end Local
 
-local notation "Fv" v => (Place.fin v).Completion
 
 /-- The literal characteristic-coefficient unit locus in the frozen
 statement equals the true intersection with the hyperspecial. -/
 theorem integralCentralizerUnits4_eq_hyperspecial (v : FinPlace ℚ)
     (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ)
     (hA : ∀ i j, ‖(embedFinitePlaceGL4 v γ).val i j‖ ≤ 1)
-    (hsep : ((localMatrixLift4 (Fv v) (embedFinitePlaceGL4 v γ).val hA).map
-      (IsLocalRing.residue (integers (Fv v)))).charpoly.Separable) :
+    (hsep : ((localMatrixLift4 ((Place.fin v).Completion) (embedFinitePlaceGL4 v γ).val hA).map
+      (IsLocalRing.residue (integers ((Place.fin v).Completion)))).charpoly.Separable) :
     integralCentralizerUnits4 v γ = {t : localCentralizerGL4 v γ | t.val ∈ Hyperspecial 4 v} := by
   ext t
   constructor
@@ -142,15 +141,15 @@ theorem integralCentralizerUnits4_eq_hyperspecial (v : FinPlace ℚ)
     have hAB : Commute (embedFinitePlaceGL4 v γ).val t.val.val := by
       exact congrArg Units.val (Subgroup.mem_centralizer_singleton_iff.mp t.property).symm
     exact mem_finitePlaceIntegralSubgroup_of_norm_det_eq_one v t.val
-      (integral_entries_of_good_centralizer4 (Fv v) _ _ hA hsep hAB ht.1) ht.2
+      (integral_entries_of_good_centralizer4 ((Place.fin v).Completion) _ _ hA hsep hAB ht.1) ht.2
   · intro ht
     refine ⟨?_,finitePlaceIntegralSubgroup_norm_det v ht⟩
     have h := finitePlaceIntegralEntryNorm v ht
-    let B := localMatrixLift4 (Fv v) t.val.val h
+    let B := localMatrixLift4 ((Place.fin v).Completion) t.val.val h
     intro j
-    have he := congrArg (fun p : (Fv v)[X] => p.coeff j)
-      (Matrix.charpoly_map B (integers (Fv v)).toSubring.subtype).symm
-    rw [Polynomial.coeff_map,show B.map (integers (Fv v)).toSubring.subtype = t.val.val from rfl] at he
+    have he := congrArg (fun p : ((Place.fin v).Completion)[X] => p.coeff j)
+      (Matrix.charpoly_map B (integers ((Place.fin v).Completion)).toSubring.subtype).symm
+    rw [Polynomial.coeff_map,show B.map (integers ((Place.fin v).Completion)).toSubring.subtype = t.val.val from rfl] at he
     rw [← he]
     exact norm_coe_le_one _
 

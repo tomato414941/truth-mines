@@ -70,39 +70,16 @@ theorem exists_integralConj_of_charpoly_eq4 (A B : M O)
   obtain ⟨P,hP⟩ := hu
   obtain ⟨Q,hQ⟩ := hv
   let C := companionMatrix4 (quarticCompanionCoeff4 (matrixQuarticCoeff4 A) A.det)
-  have heA : (companionMatrix4 (quarticCompanionCoeff4 (matrixQuarticCoeff4 A) A.det)).map ι =
-      companionMatrix4 (quarticCompanionCoeff4 (matrixQuarticCoeff4 (A.map ι)) (A.map ι).det) := by
-    have hcoeff : (fun i => ι (matrixQuarticCoeff4 A i)) = matrixQuarticCoeff4 (A.map ι) := by
-      funext i
-      fin_cases i <;> simp [matrixQuarticCoeff4,Matrix.charpoly_map]
-    rw [← RingHom.map_det]
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp [companionMatrix4,quarticCompanionCoeff4,← hcoeff]
-  have heB : (companionMatrix4 (quarticCompanionCoeff4 (matrixQuarticCoeff4 B) B.det)).map ι = C.map ι := by
-    have hd : A.det = B.det := by
-      rw [Matrix.det_eq_sign_charpoly_coeff,Matrix.det_eq_sign_charpoly_coeff,hAB]
-    have hc : matrixQuarticCoeff4 A = matrixQuarticCoeff4 B := by simp [matrixQuarticCoeff4,hAB]
-    rw [← hc,← hd]
+  have hd : A.det = B.det := by
+    rw [Matrix.det_eq_sign_charpoly_coeff,Matrix.det_eq_sign_charpoly_coeff,hAB]
+  have hc : matrixQuarticCoeff4 A = matrixQuarticCoeff4 B := by simp [matrixQuarticCoeff4,hAB]
   have hPA : A*P.val = P.val*C := by
-    apply Matrix.map_injective ι.injective
-    simp only [Matrix.map_mul,hP,vectorKrylovFrame4_map]
-    rw [heA]
-    exact mul_vectorKrylovFrame4_companion (A.map ι) (fun i => ι (u i))
+    rw [hP]
+    exact mul_vectorKrylovFrame4_companion A u
   have hQB : B*Q.val = Q.val*C := by
-    apply Matrix.map_injective ι.injective
-    simp only [Matrix.map_mul,hQ,vectorKrylovFrame4_map]
-    rw [← heB]
-    -- the same universal characteristic polynomial comparison
-    have hm : (companionMatrix4 (quarticCompanionCoeff4 (matrixQuarticCoeff4 B) B.det)).map ι =
-        companionMatrix4 (quarticCompanionCoeff4 (matrixQuarticCoeff4 (B.map ι)) (B.map ι).det) := by
-      have hcoeff : (fun i => ι (matrixQuarticCoeff4 B i)) = matrixQuarticCoeff4 (B.map ι) := by
-        funext i
-        fin_cases i <;> simp [matrixQuarticCoeff4,Matrix.charpoly_map]
-      rw [← RingHom.map_det]
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [companionMatrix4,quarticCompanionCoeff4,← hcoeff]
-    rw [hm]
-    exact mul_vectorKrylovFrame4_companion (B.map ι) (fun i => ι (v i))
+    rw [hQ,show C = companionMatrix4 (quarticCompanionCoeff4 (matrixQuarticCoeff4 B) B.det) by
+      dsimp only [C]; rw [hc,hd]]
+    exact mul_vectorKrylovFrame4_companion B v
   let g : Matrix.GeneralLinearGroup (Fin 4) O := Q*P⁻¹
   refine ⟨g,?_⟩
   have h : P.inv*A = C*P.inv := by
