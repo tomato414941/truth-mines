@@ -46,6 +46,7 @@ private theorem gl4_charpoly_conj {F : Type*} [Field F]
     (a x : Matrix.GeneralLinearGroup (Fin 4) F) :
     a.val.charpoly = (x⁻¹*a*x).val.charpoly := by
   change a.val.charpoly = (x.inv*a.val*x.val).charpoly
+  rw [show x.inv = x.val⁻¹ from Units.val_inv_eq_inv_val x]
   exact (Matrix.charpoly_units_conj' x a.val).symm
 
 /-- At a good place, every integral conjugate is conjugate by an actual
@@ -74,7 +75,10 @@ theorem goodQuartic_integralConjugacy4 (v : FinPlace ℚ) (γ : Matrix.GeneralLi
   have h : z*a = b*z := by
     apply Units.ext
     have hh := congrArg (fun M : Matrix (Fin 4) (Fin 4) O => M.map φ) hy
-    simpa only [Matrix.map_mul,z,A,B,localMatrixLift4_map] using hh
+    rw [Matrix.map_mul,Matrix.map_mul,show A.map φ = a.val from rfl,
+      show B.map φ = b.val from rfl] at hh
+    change y.val.map φ * a.val = b.val * y.val.map φ
+    exact hh
   refine ⟨k,?_⟩
   change b = (z⁻¹)⁻¹*a*z⁻¹
   rw [inv_inv,h,mul_inv_cancel_right]
@@ -170,7 +174,10 @@ theorem goodQuartic_unitOrbital4 (v : FinPlace ℚ) (γ : Matrix.GeneralLinearGr
   have hH : IsOpen (H : Set G) := finitePlaceIntegralSubgroup_isOpen 4 v
   have hHc : IsCompact (H : Set G) := finitePlaceIntegralSubgroup_isCompact 4 v
   let Q := inverseCoset C '' (H : Set G)
-  have hQ : MeasurableSet Q := (isOpenMap_inverseCoset C _ hH).measurableSet
+  have hQ : MeasurableSet Q := by
+    change MeasurableSet ((QuotientGroup.mk : G → G ⧸ C) ⁻¹' Q)
+    exact ((isOpenMap_inverseCoset C _ hH).preimage
+      (QuotientGroup.continuous_mk (N := C))).measurableSet
   have hη : η (H.comap C.subtype : Set C) = 1 := goodQuartic_centralizerMass4 v γ hv
   have hμ : μ H = 1 := finitePlaceSphericalHaar_unitMass (n := 4) v
   have hrestrict := quotientMeasure_restrict_image μ η (localCentralizerClosed4 v γ) hH hHc hη
@@ -186,7 +193,7 @@ theorem goodQuartic_unitOrbital4 (v : FinPlace ℚ) (γ : Matrix.GeneralLinearGr
     have hc : Commute c.val a := Subgroup.mem_centralizer_singleton_iff.mp c.property
     have h : (c.val*x)⁻¹*a*(c.val*x) = x⁻¹*a*x := by
       calc
-        _ = x⁻¹*(c.val⁻¹*(a*c.val))*x := by rw [mul_inv_rev]; simp only [mul_assoc]
+        _ = x⁻¹*(c.val⁻¹*(a*c.val))*x := by rw [_root_.mul_inv_rev]; simp only [mul_assoc]
         _ = x⁻¹*(c.val⁻¹*(c.val*a))*x := by rw [hc.eq]
         _ = _ := by simp
     simp only [f,h]
@@ -225,7 +232,8 @@ theorem eventual_padicOrbitalIntegral4_one (p : ℕ) (hp : p.Prime) (k : ℕ)
       padicOrbitalIntegral4 v γ (beLocalTestFunction4 p hp k v) = 1 := by
   have hne : ∀ᶠ v : FinPlace ℚ in cofinite, v ≠ ratPlaceOfPrime p hp := by
     rw [Filter.eventually_cofinite]
-    simpa only [not_ne_iff] using Set.finite_singleton (ratPlaceOfPrime p hp)
+    rw [show {x : FinPlace ℚ | ¬ x ≠ ratPlaceOfPrime p hp} = {ratPlaceOfPrime p hp} by ext x; simp]
+    exact Set.finite_singleton _
   filter_upwards [eventually_isGoodQuarticPlace4 γ hg,hne] with v hv hn
   have he : beLocalTestFunction4 p hp k v = fun g => if g ∈ Hyperspecial 4 v then 1 else 0 := by
     funext g
