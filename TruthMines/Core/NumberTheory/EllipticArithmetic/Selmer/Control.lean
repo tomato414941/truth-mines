@@ -93,7 +93,7 @@ theorem conjGroupHom_coe (N : Subgroup G) [N.Normal] (g₀ : G) (n : N) :
     conjGroupHom N (1 : G) n = n := by
   ext; simp [conjGroupHom_coe]
 
-theorem conjGroupHom_mul (N : Subgroup G) [N.Normal] (g₁ g₂ : G) (n : N) :
+private theorem conjGroupHom_mul (N : Subgroup G) [N.Normal] (g₁ g₂ : G) (n : N) :
     conjGroupHom N g₂ (conjGroupHom N g₁ n) = conjGroupHom N (g₁ * g₂) n := by
   ext; simp [conjGroupHom_coe, mul_assoc]
 
@@ -770,7 +770,7 @@ private theorem affineCurveEqPointEquiv_symm_some {R : Type} [Field R]
     ∃ h', (affineCurveEqPointEquiv hC).symm (.some x y h) = .some x y h' :=
   ⟨hC.symm ▸ h, rfl⟩
 
-theorem exists_gk_comp (K : IntermediateField ℚ ℂ) [NumberField K]
+private theorem exists_gk_comp (K : IntermediateField ℚ ℂ) [NumberField K]
     {Ω : Type} [Field Ω] [CharZero Ω] (ι ι' : qbar →+* Ω)
     (hK : ∀ a : K, ι (inclAlg K a) = ι' (inclAlg K a)) :
     ∃ u : GK K, ∀ y : qbar, ι ((u : GQ) y) = ι' y := by

@@ -618,55 +618,27 @@ def quadCorestrictH1 {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberFi
   (nativeCorestrictionH1 (GKrel K L) isOpen_GKrel (pointRep W)).comp
     (pointH1RelEquiv hKL W).toAddMonoidHom
 
-set_option maxHeartbeats 800000 in
+/-- The canonical restriction/corestriction identity specialized to a quadratic extension. -/
 theorem quadCorestrictH1_comp_fullH1Restrict
     {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
-    (hKL : K ≤ L) [(GKrel K L).Normal]
-    (g₀ : GK K) (hg₀ : g₀ ∉ GKrel K L)
-    (hcov : ∀ x : GK K, x ∈ GKrel K L ∨ x * g₀⁻¹ ∈ GKrel K L)
+    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
     (W : WeierstrassCurve K) (x : nativeH1 (pointRep W)) :
     letI := incAlg hKL
     quadCorestrictH1 hKL W (fullH1Restrict hKL W x) = (2 : ℕ) • x := by
   let := incAlg hKL
-  let N := GKrel K L
-  let hK_lc := locallyConstant_pointOrbit W
-  let hAN := restricted_orbit_locallyConstant (pointRep W) N hK_lc
-  apply (discreteH1Comparison (pointRep W) hK_lc).injective
-  apply Subtype.ext
-  obtain ⟨Z, _, hZ⟩ := (mem_continuousClasses_iff _ _).mp
-    (discreteH1Comparison (pointRep W) hK_lc x).prop
-  let inc_hom : N →ₜ* GK K := ⟨N.subtype, continuous_subtype_val⟩
-  let z_res := mapCocycles₁ N.subtype (𝟙 (Rep.res N.subtype (pointRep W))) Z
+  let S : OpenSubgroup (GK K) := ⟨GKrel K L, isOpen_GKrel⟩
   have hrel : pointH1RelEquiv hKL W (fullH1Restrict hKL W x) =
-      nativeRestriction (pointRep W) N x :=
-    (pointH1RelEquiv hKL W).apply_symm_apply (nativeRestriction (pointRep W) N x)
-  have hz_res : H1π (Rep.res N.subtype (pointRep W)) z_res =
-      (discreteH1Comparison _ hAN (pointH1RelEquiv hKL W (fullH1Restrict hKL W x))).val := by
-    rw [hrel]
-    have hm := discreteH1Comparison_map inc_hom
-      (𝟙 (Rep.res N.subtype (pointRep W))) hK_lc hAN x
-    have hd : nativeRestriction (pointRep W) N x =
-        _root_.ContinuousCohomology.map inc_hom
-          (discreteTopHom (𝟙 (Rep.res N.subtype (pointRep W)))) 1 x := rfl
-    rw [hd, congrArg Subtype.val hm]
-    change H1π _ z_res =
-      (groupCohomology.map N.subtype (𝟙 (Rep.res N.subtype (pointRep W))) 1)
-        ((discreteH1Comparison (pointRep W) hK_lc x).val)
-    rw [← hZ, H1π_comp_map_apply]
-  have htr := nativeCorestrictionH1_idx2_cocycle N isOpen_GKrel g₀ hg₀ hcov (pointRep W) hK_lc
-    (pointH1RelEquiv hKL W (fullH1Restrict hKL W x)) z_res hz_res
-  change (discreteH1Comparison (pointRep W) hK_lc
-    (nativeCorestrictionH1 N isOpen_GKrel (pointRep W)
-      (pointH1RelEquiv hKL W (fullH1Restrict hKL W x)))).val =
-    (discreteH1Comparison (pointRep W) hK_lc ((2 : ℕ) • x)).val
-  rw [htr, map_nsmul, Submodule.coe_smul_of_tower, ← hZ, ← map_nsmul, H1π_eq_iff]
-  refine ⟨- (pointRep W).ρ g₀⁻¹ (Z g₀), funext fun γ ↦ ?_⟩
-  have hcomp := idx2TraceFun_comp_res N g₀ hg₀ hcov (pointRep W) Z γ
-  change (pointRep W).ρ γ (- (pointRep W).ρ g₀⁻¹ (Z g₀)) - (- (pointRep W).ρ g₀⁻¹ (Z g₀)) =
-    idx2TraceFun N g₀ hcov (pointRep W) z_res γ - (2 : ℕ) • Z γ
-  rw [hcomp, map_neg]
-  abel
+      nativeOpenSubgroupRestriction S (pointRep W) 1 x :=
+    (pointH1RelEquiv hKL W).apply_symm_apply _
+  change continuousCorestriction S (pointRep W) 1
+    (pointH1RelEquiv hKL W (fullH1Restrict hKL W x)) = _
+  rw [hrel, continuousCorestriction_restriction, show S.toSubgroup.index = 2 from
+    (index_GKrel hKL).trans d]
 
+/-- In index two the normal-subgroup case of the continuous Mackey formula
+has a particularly explicit degree-one expression. This follows directly
+from the canonical transfer's cocycle comparison, also used for the
+local and anti-invariant arguments below. -/
 private theorem nativeRestriction_corestrictionH1
     {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [LocallyCompactSpace G]
@@ -1360,6 +1332,9 @@ private theorem pointH1RelEquiv_shortTwist_symm
   rw [hy_eq]
   exact hmain
 
+/-- The intrinsic corestriction restricted to Sha. The index-two coset
+witness is used only to prove local vanishing; the underlying homomorphism
+is independent of it. -/
 def quadPointShaCorestrict
     {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
     (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
@@ -1372,6 +1347,23 @@ def quadPointShaCorestrict
   letI := incAlg hKL
   ((quadCorestrictH1 hKL W).comp (pointSha L (W.baseChange L)).subtype).codRestrict
     (pointSha K W) fun y ↦ quadCorestrictH1_mem_pointSha hKL d g₀ hg₀ hcov W y.2
+
+/-- The coset witness in the local-vanishing argument does not change the
+induced map on Sha. -/
+theorem quadPointShaCorestrict_choice_independent
+    {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
+    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
+    [(GKrel K L).Normal] (g₀ g₁ : GK K)
+    (h₀ : g₀ ∉ GKrel K L) (h₁ : g₁ ∉ GKrel K L)
+    (hc₀ : ∀ x : GK K, x ∈ GKrel K L ∨ x * g₀⁻¹ ∈ GKrel K L)
+    (hc₁ : ∀ x : GK K, x ∈ GKrel K L ∨ x * g₁⁻¹ ∈ GKrel K L)
+    (W : WeierstrassCurve K) :
+    letI := incAlg hKL
+    quadPointShaCorestrict hKL d g₀ h₀ hc₀ W =
+      quadPointShaCorestrict hKL d g₁ h₁ hc₁ W := by
+  let := incAlg hKL
+  ext y
+  rfl
 
 theorem exists_quad_galois_lift
     {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
@@ -1431,6 +1423,24 @@ def pointShaQuadraticSplit
   let cor_tw := quadPointShaCorestrict hKL d g₀ hg₀ hcov W_tw
   exact (eK.toAddMonoidHom.comp (cor₀.comp eL.toAddMonoidHom)).prod
     (cor_tw.comp (T_sha.toAddMonoidHom.comp eL.toAddMonoidHom))
+
+/-- The supplied automorphism only certifies the local-vanishing proof;
+the splitting homomorphism is independent of that choice. -/
+theorem pointShaQuadraticSplit_choice_independent
+    {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
+    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
+    (g₀ g₁ : letI := incAlg hKL; L ≃ₐ[K] L)
+    (W : WeierstrassCurve K) (C : VariableChange K) (A B e : K)
+    (hm : C • W = shortWeierstrassCurve A B)
+    (s : L) (hs0 : s ≠ 0) (hsg₀ : g₀ s = -s) (hsg₁ : g₁ s = -s)
+    (hs : letI := incAlg hKL; s ^ 2 = algebraMap K L e) :
+    letI := incAlg hKL
+    pointShaQuadraticSplit hKL d g₀ W C A B e hm s hs0 hsg₀ hs =
+      pointShaQuadraticSplit hKL d g₁ W C A B e hm s hs0 hsg₁ hs := by
+  let := incAlg hKL
+  apply AddMonoidHom.ext
+  intro x
+  apply Prod.ext <;> apply Subtype.ext <;> rfl
 
 /-- Explicit dual `[2]`-isogeny combination map
 `Ψ : Ш(W/K) × Ш(W_tw/K) →+ Ш(W/L)` across a quadratic extension `hKL : K ≤ L`. -/
@@ -1542,7 +1552,7 @@ theorem pointShaQuadraticSplit_comp_combine
       change quadCorestrictH1 hKL W₀ (fullH1Restrict hKL W₀ x₀.1) +
         quadCorestrictH1 hKL W₀ (T_H1.symm (fullH1Restrict hKL W_tw x_tw.1)) =
         (2 : ℕ) • x₀.1
-      rw [quadCorestrictH1_comp_fullH1Restrict hKL g₀ hg₀ hcov W₀, h_cross₁, add_zero]
+      rw [quadCorestrictH1_comp_fullH1Restrict hKL d W₀, h_cross₁, add_zero]
     rw [h_fst, map_nsmul]
     change (2 : ℕ) • eK (eK.symm x.1) = (2 : ℕ) • x.1
     rw [eK.apply_symm_apply]
@@ -1553,7 +1563,7 @@ theorem pointShaQuadraticSplit_comp_combine
     change quadCorestrictH1 hKL W_tw (T_H1 (fullH1Restrict hKL W₀ x₀.1)) +
       quadCorestrictH1 hKL W_tw (fullH1Restrict hKL W_tw x_tw.1) =
       (2 : ℕ) • x.2.1
-    rw [h_cross₂, zero_add, quadCorestrictH1_comp_fullH1Restrict hKL g₀ hg₀ hcov W_tw]
+    rw [h_cross₂, zero_add, quadCorestrictH1_comp_fullH1Restrict hKL d W_tw]
 
 set_option maxHeartbeats 800000 in
 theorem pointShaQuadraticCombine_comp_split

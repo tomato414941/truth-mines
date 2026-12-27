@@ -12,9 +12,11 @@ isogeny/base-change transfer of it.
   `strongBSD_variableChange_iff` (`ModelInvariance.lean`) prove independence
   from arbitrary rational Weierstrass coordinate transformations. This is
   a comparison of the entire arithmetic quantity, not just a change to the
-  specification: local Euler polynomials, each archimedean and nonarchimedean
-  measure factor (via the genuine adelic gauge transport), relative height
-  regulator, torsion and the all-place Sha kernel all agree. No global minimal
+  specification: local Euler polynomials, the product of the archimedean and nonarchimedean
+  measure factors, relative height regulator, torsion and the all-place
+  Sha kernel all agree. Each local factor scales by the local differential
+  modulus, and the factors cancel globally by the product formula
+  (Milne, *Arithmetic Duality Theorems*, I §7, p. 94). No global minimal
   equation is needed. The reusable cohomological coordinate-change comparison
   `pointShaEquiv_eqVariableChange` lives in
   [Selmer/PointModelChange.lean](../Selmer/PointModelChange.lean).
@@ -31,6 +33,11 @@ isogeny/base-change transfer of it.
   *Quadratic twists of modular forms and elliptic curves*,
   [Lemma 3.1, p. 9](https://uva.theopenscholar.com/files/ken-ono/files/068.pdf#page=9);
   here the additive equivalences hold on the actual Sha subgroups.
+  See also Shiga, [Remark 4.10](https://arxiv.org/pdf/2411.12316#page=12)
+  for the quadratic odd-torsion comparison over the rationals, and
+  the finite extension restriction/corestriction argument in Milne,
+  ADT I §7 (the finite-index annihilation uses the classical transfer
+  identity; the actual locally trivial kernel and integral maps are proved here).
 - **Degree-two isogenies.**
   [TwoIsogenyArithmetic.lean](../TwoIsogenyArithmetic.lean) proves
   `numberFieldNeronTateHeight_twoIsogenyHom`,
