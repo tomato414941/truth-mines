@@ -146,6 +146,7 @@ theorem maxwell_conservation (D : Conn) (G : LorentzianMetric I₀ M)
   rw [maxwellStress_divergence D G hm ht A hA.1 p w,hA.2 p]
   unfold PseudoRiemannianMetric.covectorPair
   rw [show (0 : TangentSpace I₀ p →L[ℝ] ℝ).toLinearMap = 0 from rfl,map_zero,map_zero]
+  exact (zero_apply _).symm
 
 /-- The true Proca stress, with the kinetic field-strength term and the
 massive quadratic potential term. Here μ is the square of the physical mass. -/
@@ -186,7 +187,10 @@ theorem proca_conservation (D : Conn) (G : LorentzianMetric I₀ M)
     rfl
   change bilinearDivergence g D (fun q => maxwellStress g A.exteriorDerivative q +
     μ • covectorStress g A (fun _ => 0) q) p _ w = 0
-  rw [bilinearDivergence_add, bilinearDivergence_const_smul,
+  have dK := maxwellStress_differentiable g D hm A.exteriorDerivative p
+  have dL := covectorStress_differentiable g D hm A (fun _ => 0) p mdifferentiableAt_const
+  rw [bilinearDivergence_add g D p _ _ dK (bilinearDifferentiableAt_const_smul p _ dL μ) w,
+    bilinearDivergence_const_smul g D p _ dL μ w,
     maxwellStress_divergence D G hm ht A.exteriorDerivative A.exteriorDerivative_exteriorDerivative p w,
     covectorStress_divergence g D hm A (fun _ => 0) p mdifferentiableAt_const w,
     hA p]
@@ -197,7 +201,9 @@ theorem proca_conservation (D : Conn) (G : LorentzianMetric I₀ M)
       μ * (g.covectorPair p (H w) α - g.covectorPair p (H.flip w) α) := by
     rw [g.covectorPair_symm p,hF]
     unfold PseudoRiemannianMetric.covectorPair
-    simp only [map_sub,map_smul,ContinuousLinearMap.coe_smul',Pi.smul_apply,smul_eq_mul]
+    simp only [map_smul,ContinuousLinearMap.coe_smul',Pi.smul_apply,smul_eq_mul]
+    change μ * α ((g.musical p).symm ((H w).toLinearMap - (H.flip w).toLinearMap)) = _
+    rw [map_sub,map_sub]
     ring
   rw [hp,mvfderiv_const,zero_apply]
   calc
