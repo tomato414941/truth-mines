@@ -62,36 +62,49 @@ theorem heckeDetTwistConstituent_ne_bot (S : ClosedSubmodule ℂ V) (hS : S≠�
   apply hS
   exact (ClosedSubmodule.mapEquiv T).injective (h.trans (ClosedSubmodule.mapEquiv_bot_eq_bot T).symm)
 
-set_option maxHeartbeats 750000 in
+private theorem minimal_map_of_scalar_intertwining {G E : Type*}
+    [Group G] [NormedAddCommGroup E] [InnerProductSpace ℂ E]
+    (ρ₀ : G→*(E→L[ℂ]E)) (J : E≃ₗᵢ[ℂ]E) (c : G→ℂ)
+    (hc : ∀ g,c g≠0) (hJ : ∀ g x,ρ₀ g (J x)=c g • J (ρ₀ g x))
+    (S₀ : ClosedSubmodule ℂ E)
+    (hmin : ∀ A : ClosedSubmodule ℂ E,IsClosedInvariant ρ₀ A→A≤S₀→A≠⊥→A=S₀) :
+    ∀ A : ClosedSubmodule ℂ E,IsClosedInvariant ρ₀ A→
+      A≤S₀.mapEquiv J.toContinuousLinearEquiv→A≠⊥→A=S₀.mapEquiv J.toContinuousLinearEquiv := by
+  intro A hA hAS hA₀
+  let T₀ := J.toContinuousLinearEquiv
+  let B := A.mapEquiv T₀.symm
+  have hB (x : E) : x∈B ↔ J x∈A := by
+    change x∈A.mapEquiv T₀.symm ↔ _
+    simpa using (ClosedSubmodule.mem_mapEquiv_iff T₀.symm A x)
+  have hBi : IsClosedInvariant ρ₀ B := by
+    intro g x hx
+    have hg := hA g (J x) ((hB x).mp hx)
+    rw [hJ] at hg
+    apply (hB _).mpr
+    have hh := A.smul_mem (c g)⁻¹ hg
+    rwa [smul_smul,inv_mul_cancel₀ (hc g),one_smul] at hh
+  have hBS : B≤S₀ := by
+    intro x hx
+    have hUx : J x ∈ S₀.mapEquiv T₀ := hAS ((hB x).mp hx)
+    exact (ClosedSubmodule.mem_mapEquiv_iff' T₀ S₀ x).mp hUx
+  have hB₀ : B≠⊥ := by
+    intro he
+    apply hA₀
+    exact (ClosedSubmodule.mapEquiv T₀.symm).injective
+      (he.trans (ClosedSubmodule.mapEquiv_bot_eq_bot T₀.symm).symm)
+  have he := hmin B hBi hBS hB₀
+  have hE := congrArg (ClosedSubmodule.mapEquiv T₀) he
+  change (ClosedSubmodule.mapEquiv T₀) ((ClosedSubmodule.mapEquiv T₀).symm A)=_ at hE
+  rw [Equiv.apply_symm_apply] at hE
+  exact hE
+
 theorem heckeDetTwistConstituent_minimal (S : ClosedSubmodule ℂ V)
     (hmin : ∀ A : ClosedSubmodule ℂ V,IsClosedInvariant ρ A→A≤S→A≠⊥→A=S) :
     ∀ A : ClosedSubmodule ℂ V,IsClosedInvariant ρ A→
       A≤heckeDetTwistConstituent μ η S→A≠⊥→A=heckeDetTwistConstituent μ η S := by
-  intro A hA hAS hA₀
-  let B := A.mapEquiv (T).symm
-  have hB (x : V) : x∈B ↔ U x∈A := by
-    change x∈A.mapEquiv (T).symm ↔ _
-    simpa using (ClosedSubmodule.mem_mapEquiv_iff (T).symm A x)
-  have hBi : IsClosedInvariant ρ B := by
-    intro g x hx
-    have hg := hA g (U x) ((hB x).mp hx)
-    rw [cuspHilbertAction_heckeDetTwistCusp] at hg
-    apply (hB _).mpr
-    have h := A.smul_mem ((heckeDetCharacter (n+1) η g : ℂ)⁻¹) hg
-    rwa [smul_smul,inv_mul_cancel₀ (Units.ne_zero _),one_smul] at h
-  have hBS : B≤S := by
-    intro x hx
-    exact (ClosedSubmodule.mem_mapEquiv_iff' T S x).mp (hAS ((hB x).mp hx))
-  have hB₀ : B≠⊥ := by
-    intro he
-    apply hA₀
-    exact (ClosedSubmodule.mapEquiv (T).symm).injective
-      (he.trans (ClosedSubmodule.mapEquiv_bot_eq_bot (T).symm).symm)
-  have he := hmin B hBi hBS hB₀
-  have hE := congrArg (ClosedSubmodule.mapEquiv T) he
-  change (ClosedSubmodule.mapEquiv T) ((ClosedSubmodule.mapEquiv T).symm A)=_ at hE
-  rw [Equiv.apply_symm_apply] at hE
-  exact hE
+  exact minimal_map_of_scalar_intertwining (E:=V) ρ (U)
+    (fun g => (heckeDetCharacter (n+1) η g : ℂ))
+    (fun g => Units.ne_zero _) (cuspHilbertAction_heckeDetTwistCusp μ η (Nat.succ_pos n) χ) S hmin
 
 /-- The actual unitary map to the twisted constituent, with no new abstract
 choice of representation. -/
@@ -109,7 +122,8 @@ theorem heckeDetTwistConstituent_intertwines (S : ClosedSubmodule ℂ V)
       (heckeDetTwistConstituent_invariant μ χ η S hS) g (heckeDetTwistConstituentEquiv μ η S x) := by
   apply Subtype.ext
   change U ((heckeDetCharacter (n+1) η g : ℂ) • ρ g x.val)=ρ g (U x.val)
-  rw [map_smul,cuspHilbertAction_heckeDetTwistCusp]
+  exact (map_smul (U) (heckeDetCharacter (n+1) η g : ℂ) (ρ g x.val)).trans
+    (cuspHilbertAction_heckeDetTwistCusp μ η (Nat.succ_pos n) χ g x.val).symm
 
 /-- At a place unramified for the finite-order twisting character, the
 intrinsic Satake multiset of the actual twisted irreducible constituent is
@@ -143,6 +157,7 @@ theorem heckeDetCharacter_scalar (η : CFT.Hecke K) (t : Idele K) :
     map_pow,Idele.unitsEquiv.symm_apply_apply,map_pow]
   norm_cast
 
+set_option maxHeartbeats 500000 in
 /-- The actual scalar action on the twisted cusp summand is the old full
 central character times the rank-th power of the twisting Hecke character. -/
 theorem heckeDetTwistConstituent_fullCenter (S : ClosedSubmodule ℂ V)
@@ -154,12 +169,12 @@ theorem heckeDetTwistConstituent_fullCenter (S : ClosedSubmodule ℂ V)
       (scalarAdelicGL (n+1)) (heckeCircle η^(n+1)*ω) := by
   intro t x
   obtain ⟨y,rfl⟩ := (heckeDetTwistConstituentEquiv μ η S).surjective x
-  rw [←heckeDetTwistConstituent_intertwines μ χ η S hS]
+  have hi := heckeDetTwistConstituent_intertwines μ χ η S hS (scalarAdelicGL (n+1) t) y
   change heckeDetTwistConstituentEquiv μ η S
     ((heckeDetCharacter (n+1) η (scalarAdelicGL (n+1) t):ℂ) •
-      cuspidalSummandAction μ χ S hS (scalarAdelicGL (n+1) t) y)=_
-  rw [hω,heckeDetCharacter_scalar,smul_smul,map_smul]
-  rfl
+      cuspidalSummandAction μ χ S hS (scalarAdelicGL (n+1) t) y)=_ at hi
+  rw [hω,heckeDetCharacter_scalar,smul_smul,map_smul] at hi
+  exact hi.symm
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
 

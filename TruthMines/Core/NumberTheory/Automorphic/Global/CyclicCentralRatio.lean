@@ -108,8 +108,8 @@ theorem cuspConstituent_centralCharacter_satake
       ⟨1,hnon⟩ (globalWhittakerCoeff_central ω hωf)
       (fun g hg x=>(mem_whittakerFactorClosed_iff μ χ S good W f).mp hF i g hg x) t
   rw [he]
-  simpa [SatakeParameter.ofInducingValues,SatakeParameter.eigenvalues,Multiset.prod_coe,
-    List.prod_ofFn,Units.val_prod] using local_central_from_factor v ω (α i) (W i)
+  simpa only [SatakeParameter.ofInducingValues,SatakeParameter.eigenvalues,Multiset.prod_coe,
+    List.prod_ofFn,Units.coe_prod] using local_central_from_factor v ω (α i) (W i)
       hW₁ hWs hWe hc u
 
 /-- A continuous principal-trivial circle character of positive finite
