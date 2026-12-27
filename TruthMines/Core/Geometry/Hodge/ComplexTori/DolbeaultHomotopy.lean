@@ -35,7 +35,7 @@ variable [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] [Fintype ι] {k : �
 variable (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
 variable (b : Module.Basis ι ℤ L)
 
-theorem lift_dbar_synthesize (p : ℕ) (hp : p ≤ k)
+public theorem lift_dbar_synthesize (p : ℕ) (hp : p ≤ k)
     (a : (ι → ℤ) → Alt k E) (ha : RapidDecay a)
     (hweight : ∀ m, K (a m) = weight k p • a m) (x : E) :
     (dTypeMinus p (synthesize L b a ha)).lift x =
@@ -231,14 +231,11 @@ theorem modeKoszul_boundary (p : ℕ) (m : ι → ℤ) (a : Alt p E)
     antiInterior (contractionVector L b m) (leftWedge (etaMode L b m) a) =
       if m = 0 then 0 else a := by
   classical
-  cases p with
-  | zero => exact modeKoszul_degreeZero L b m a
-  | succ k =>
-    have h := modeKoszul L b m a
-    have hz : leftWedge (etaMode L b m) (0 : Alt k E) = 0 := by
-      rw [← leftWedgeCLM_apply, _root_.map_zero]
-    rw [antiInterior_holomorphic_zero a ha, hz, add_zero] at h
-    exact h
+  rw [antiInterior_koszul_bottom (etaMode L b m) (etaMode_I L b m) _ p a ha]
+  by_cases hm : m = 0
+  · simp only [hm, etaMode_zero, _root_.zero_apply, ite_true]
+    exact _root_.zero_smul ℂ a
+  · simp [hm, etaMode_contractionVector L b m hm]
 
 /-- The contracting identity in antiholomorphic degree zero. -/
 public theorem dolbeault_homotopy_boundary (p : ℕ) (a : TorusSmoothForm L p) (ha : a ∈ torusPureForms L p) :

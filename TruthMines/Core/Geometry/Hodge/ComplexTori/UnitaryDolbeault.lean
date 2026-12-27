@@ -28,13 +28,63 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ
   [IsScalarTower ℝ ℂ E]
 variable (L : Submodule ℤ E) [DiscreteTopology L] (χ : Character L)
 
-/-- The genuine line-valued `(p,q)`-forms: the Mathlib-bundle sections whose local
-coefficients are smooth and have the Hodge weight `(p,q)`. Smoothness checked in
-the covering frame is equivalent to the native local trivialization test. -/
-structure SmoothTypeForm (p q : ℕ) where
-  coeff : Section L χ (F := Alt (p+q) E)
-  smooth : ContDiff ℝ ∞ (coverLift L χ coeff)
-  pure : ∀ x, K (coverLift L χ coeff x) = weight (p+q) p • coverLift L χ coeff x
+/-- The native submodule of sections with smooth covering coefficients of
+Hodge weight (p,q). Smoothness is the genuine local bundle criterion. -/
+def unitaryTypeSections (p q : ℕ) : Submodule ℂ (Section L χ (F := Alt (p+q) E)) where
+  carrier := {s | ContDiff ℝ ∞ (coverLift L χ s) ∧
+    ∀ x, K (coverLift L χ s x) = weight (p+q) p • coverLift L χ s x}
+  zero_mem' := by
+    change ContDiff ℝ ∞ (coverLift L χ (0 : Section L χ (F := Alt (p+q) E))) ∧ _
+    rw [coverLift_zero]
+    refine ⟨contDiff_const, ?_⟩
+    intro x
+    simp
+  add_mem' := by
+    intro a b ha hb
+    change ContDiff ℝ ∞ (coverLift L χ a) ∧ _ at ha
+    change ContDiff ℝ ∞ (coverLift L χ b) ∧ _ at hb
+    change ContDiff ℝ ∞ (coverLift L χ (a+b)) ∧ _
+    rw [coverLift_add]
+    refine ⟨ha.1.add hb.1, ?_⟩
+    intro x
+    simp only [Pi.add_apply, map_add, ha.2, hb.2, smul_add]
+  smul_mem' := by
+    intro z a ha
+    change ContDiff ℝ ∞ (coverLift L χ a) ∧ _ at ha
+    change ContDiff ℝ ∞ (coverLift L χ (z • a)) ∧ _
+    rw [coverLift_smul]
+    refine ⟨contDiff_const.smul ha.1, ?_⟩
+    intro x
+    simp only [Pi.smul_apply, map_smul, ha.2]
+    exact smul_comm _ _ _
+
+/-- Genuine smooth line-valued type forms, with the native linear structure
+of the section submodule. -/
+abbrev SmoothTypeForm (p q : ℕ) := ↥(unitaryTypeSections L χ p q)
+
+namespace SmoothTypeForm
+
+variable {L χ} {p q : ℕ}
+
+abbrev coeff (a : SmoothTypeForm L χ p q) : Section L χ (F := Alt (p+q) E) := a.val
+
+theorem smooth (a : SmoothTypeForm L χ p q) : ContDiff ℝ ∞ (coverLift L χ a.coeff) :=
+  a.property.1
+
+theorem pure (a : SmoothTypeForm L χ p q) (x : E) :
+    K (coverLift L χ a.coeff x) = weight (p+q) p • coverLift L χ a.coeff x :=
+  a.property.2 x
+
+@[ext] theorem ext {a b : SmoothTypeForm L χ p q} (h : a.coeff = b.coeff) :
+    a = b := Subtype.ext h
+
+@[simp] theorem coeff_zero : (0 : SmoothTypeForm L χ p q).coeff = 0 := rfl
+@[simp] theorem coeff_add (a b : SmoothTypeForm L χ p q) :
+    (a+b).coeff = a.coeff+b.coeff := rfl
+@[simp] theorem coeff_smul (z : ℂ) (a : SmoothTypeForm L χ p q) :
+    (z • a).coeff = z • a.coeff := rfl
+
+end SmoothTypeForm
 
 /-- Project the actual exterior derivative onto the antiholomorphic
 increment, using the existing Hodge-weight projection. -/
@@ -76,7 +126,9 @@ def differential (p q : ℕ) (a : SmoothTypeForm L χ p q) :
   let f := coverLift L χ a.coeff
   have he := dbarCover_equivariant L χ p f a.smooth
     (coverLift_equivariant L χ a.coeff)
-  refine ⟨ofCover L χ (dbarCover p f), ?_, ?_⟩
+  refine ⟨ofCover L χ (dbarCover p f), ?_⟩
+  change ContDiff ℝ ∞ (coverLift L χ (ofCover L χ (dbarCover p f))) ∧ _
+  constructor
   · rw [coverLift_ofCover L χ _ he]
     exact ((boundedWeight (E := E) (k := (p+q)+1) p).restrictScalars ℝ).contDiff.comp
       (TruthMines.Core.Geometry.Hodge.DeRham.extDeriv_contDiff a.smooth)
@@ -91,6 +143,106 @@ def differential (p q : ℕ) (a : SmoothTypeForm L χ p q) :
       dbarCover p (coverLift L χ a.coeff) :=
   coverLift_ofCover L χ _ (dbarCover_equivariant L χ p _ a.smooth
     (coverLift_equivariant L χ a.coeff))
+
+/-- The projected derivative is additive on smooth covering coefficients. -/
+theorem dbarCover_add {k : ℕ} (p : ℕ) (f g : E → Alt k E)
+    (hf : ContDiff ℝ ∞ f) (hg : ContDiff ℝ ∞ g) :
+    dbarCover p (f+g) = dbarCover p f + dbarCover p g := by
+  funext x
+  rw [dbarCover, extDeriv_add (hf.differentiable (by simp) x)
+    (hg.differentiable (by simp) x), map_add]
+  rfl
+
+/-- Complex scalar linearity uses the ordinary real derivative's scalar tower. -/
+theorem dbarCover_smul {k : ℕ} (p : ℕ) (z : ℂ) (f : E → Alt k E)
+    (hf : ContDiff ℝ ∞ f) :
+    dbarCover p (z • f) = z • dbarCover p f := by
+  funext x
+  unfold dbarCover extDeriv
+  rw [fderiv_const_smul (hf.differentiable (by simp) x), alternatizeUncurryFin_smul, map_smul]
+  rfl
+
+/-- The true bundle Dolbeault differential as a complex-linear map. -/
+def differentialLinear (p q : ℕ) :
+    SmoothTypeForm L χ p q →ₗ[ℂ] SmoothTypeForm L χ p (q+1) where
+  toFun := differential L χ p q
+  map_add' a b := by
+    apply SmoothTypeForm.ext
+    apply coverLift_injective L χ
+    simp only [coverLift_differential, SmoothTypeForm.coeff_add, coverLift_add]
+    exact dbarCover_add p _ _ a.smooth b.smooth
+  map_smul' z a := by
+    apply SmoothTypeForm.ext
+    apply coverLift_injective L χ
+    simp only [coverLift_differential, SmoothTypeForm.coeff_smul, coverLift_smul]
+    exact dbarCover_smul p z _ a.smooth
+
+@[simp] theorem differentialLinear_apply (p q : ℕ) (a : SmoothTypeForm L χ p q) :
+    differentialLinear L χ p q a = differential L χ p q a := rfl
+
+/-- For the trivial character, actual line-valued forms are precisely the
+existing smooth pure torus forms, with their ordinary differential. -/
+def trivialCharacterFormsEquiv (p q : ℕ) :
+    SmoothTypeForm L (1 : Character L) p q ≃ₗ[ℂ] torusPureForms (k := p+q) L p := by
+  have h1 (v : L) : scalar L (1 : Character L) v = 1 := by simp [scalar]
+  let forward (a : SmoothTypeForm L (1 : Character L) p q) : TorusSmoothForm L (p+q) :=
+    TorusSmoothForm.ofPeriodic (coverLift L 1 a.coeff) a.smooth (fun v hv x => by
+      simpa [scalar] using coverLift_equivariant L 1 a.coeff ⟨v,hv⟩ x)
+  have hF (a : SmoothTypeForm L (1 : Character L) p q) : (forward a).lift = coverLift L 1 a.coeff :=
+    TorusSmoothForm.lift_ofPeriodic _ _ _
+  let back (a : torusPureForms (k := p+q) L p) : SmoothTypeForm L (1 : Character L) p q := by
+    have he : IsEquivariant L 1 a.val.lift := by
+      intro v x
+      rw [h1, one_smul]
+      exact a.val.period (v:E) v.property x
+    refine ⟨ofCover L 1 a.val.lift, ?_⟩
+    change ContDiff ℝ ∞ (coverLift L 1 (ofCover L 1 a.val.lift)) ∧ _
+    rw [coverLift_ofCover L 1 _ he]
+    exact ⟨a.val.lift_contDiff, (mem_torusPureForms_iff L p a.val).1 a.property⟩
+  have hB (a : torusPureForms (k := p+q) L p) :
+      coverLift L 1 (back a).coeff = a.val.lift :=
+    coverLift_ofCover L 1 _ (fun v x => by
+      rw [h1, one_smul]
+      exact a.val.period (v:E) v.property x)
+  refine { toFun := fun a => ⟨forward a, (mem_torusPureForms_iff L p _).2 (by rw [hF]; exact a.pure)⟩
+           invFun := back
+           left_inv := fun a => ?_
+           right_inv := fun a => ?_
+           map_add' := fun a b => ?_
+           map_smul' := fun z a => ?_ }
+  · apply Subtype.ext
+    apply TorusSmoothForm.ext_of_lift
+    change (forward (a+b)).lift = (forward a + forward b).lift
+    rw [hF, TorusSmoothForm.lift_add, hF, hF, SmoothTypeForm.coeff_add, coverLift_add]
+  · apply Subtype.ext
+    apply TorusSmoothForm.ext_of_lift
+    change (forward (z • a)).lift = (z • forward a).lift
+    rw [hF, TorusSmoothForm.lift_smul, hF, SmoothTypeForm.coeff_smul, coverLift_smul]
+  · apply SmoothTypeForm.ext
+    apply coverLift_injective L 1
+    rw [hB]
+    change (forward a).lift = coverLift L 1 a.coeff
+    exact hF a
+  · apply Subtype.ext
+    apply TorusSmoothForm.ext_of_lift
+    change (forward (back a)).lift = a.val.lift
+    rw [hF, hB]
+
+theorem trivialCharacterFormsEquiv_lift (p q : ℕ) (a : SmoothTypeForm L (1 : Character L) p q) :
+    (trivialCharacterFormsEquiv L p q a).val.lift = coverLift L 1 a.coeff :=
+  TorusSmoothForm.lift_ofPeriodic _ _ _
+
+theorem trivialCharacterFormsEquiv_differential (p q : ℕ)
+    (a : SmoothTypeForm L (1 : Character L) p q) :
+    trivialCharacterFormsEquiv L p (q+1) (differentialLinear L 1 p q a) =
+      TorusDolbeault.differential p q (trivialCharacterFormsEquiv L p q a) := by
+  apply Subtype.ext
+  apply TorusSmoothForm.ext_of_lift
+  rw [trivialCharacterFormsEquiv_lift, differentialLinear_apply, coverLift_differential,
+    TorusDolbeault.differential_val, TorusDolbeault.dTypeMinus_eq_projection,
+    TorusDolbeault.lift_formWeightPart,
+    TorusSmoothForm.lift_exteriorD, trivialCharacterFormsEquiv_lift]
+  rfl
 
 /-- The all-bidegree vanishing target (Kasuya, Proposition 2.4, in the unitary
 model of Lemma 2.3). Closed sections vanish in antiholomorphic degree zero;

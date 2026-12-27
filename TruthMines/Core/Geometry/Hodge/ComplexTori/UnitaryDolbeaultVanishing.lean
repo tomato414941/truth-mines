@@ -4,6 +4,7 @@ public import TruthMines.Core.Geometry.Hodge.ComplexTori.UnitaryDolbeault
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.ShiftedDolbeault
 import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+public import Mathlib.LinearAlgebra.Quotient.Basic
 
 /-!
 # Dolbeault vanishing for nontrivial unitary character bundles
@@ -13,8 +14,11 @@ covering-frame section by the inverse character makes its coefficients
 periodic. The actual bundle Dolbeault differential becomes the translated
 Fourier differential; nontriviality of the character excludes resonance.
 
-This proves the unitary case of Kasuya, Lemma 2.3 and Proposition 2.4,
-<https://arxiv.org/abs/1107.4761>, on the actual compact complex torus.
+The vanishing statement is the unitary case of Kasuya, Proposition 2.4,
+<https://arxiv.org/abs/1107.4761>, with the character condition identified
+in Lemma 2.3 of that reference. The established Picard-zero vanishing
+theorem is also Mumford, Abelian Varieties, §8(vii), p. 76. We do not
+formalize the classification of all holomorphic line bundles.
 -/
 
 @[expose] public section
@@ -179,7 +183,9 @@ def retwist (p q : ℕ) (a : TorusSmoothForm L (p+q)) (ha : a ∈ torusPureForms
     SmoothTypeForm L χ p q := by
   let f := fun x => phaseGauge L b α x • a.lift x
   have h := gauge_equivariant L χ b α hα a
-  refine ⟨ofCover L χ f, ?_, ?_⟩
+  refine ⟨ofCover L χ f, ?_⟩
+  change ContDiff ℝ ∞ (coverLift L χ (ofCover L χ f)) ∧ _
+  constructor
   · rw [coverLift_ofCover L χ _ h]
     exact (phaseGauge_smooth L b α).smul a.lift_contDiff
   · rw [coverLift_ofCover L χ _ h]
@@ -311,6 +317,90 @@ theorem differential_squared (p q : ℕ) (a : SmoothTypeForm L χ p q) :
   let b := Module.Free.chooseBasis ℤ L
   exact differential_squared_with_phase L χ b (phaseCoordinates L χ b)
     (phaseCoordinates_matches L χ b) p q a
+
+
+omit hα in
+/-- Typed exactness and a zero bottom kernel on the actual smooth section
+submodules. -/
+theorem differential_exact (hχ : χ ≠ 1) (p : ℕ) :
+    (∀ a : SmoothTypeForm L χ p 0, differentialLinear L χ p 0 a = 0 → a = 0) ∧
+    ∀ q (a : SmoothTypeForm L χ p (q+1)), differentialLinear L χ p (q+1) a = 0 →
+      ∃ c : SmoothTypeForm L χ p q, differentialLinear L χ p q c = a := by
+  obtain ⟨h0,hs⟩ := unitaryDolbeaultAcyclic L χ hχ p
+  constructor
+  · intro a ha
+    apply SmoothTypeForm.ext
+    have hz : dbarCover p (coverLift L χ a.coeff) = 0 := by
+      rw [← coverLift_differential, ← differentialLinear_apply, ha,
+        SmoothTypeForm.coeff_zero, coverLift_zero]
+    exact h0 a hz
+  · intro q a ha
+    have hz : dbarCover p (coverLift L χ a.coeff) = 0 := by
+      rw [← coverLift_differential, ← differentialLinear_apply, ha,
+        SmoothTypeForm.coeff_zero, coverLift_zero]
+    obtain ⟨c,hc⟩ := hs q a hz
+    refine ⟨c, SmoothTypeForm.ext ?_⟩
+    apply coverLift_injective L χ
+    rw [differentialLinear_apply, coverLift_differential, hc]
+
+omit hα in
+/-- Closed actual smooth type forms. -/
+def unitaryDolbeaultClosed (p q : ℕ) : Submodule ℂ (SmoothTypeForm L χ p q) :=
+  (differentialLinear L χ p q).ker
+
+omit hα in
+/-- The incoming differential with its image in the closed type forms. -/
+def unitaryDolbeaultIncoming (p q : ℕ) :
+    SmoothTypeForm L χ p q →ₗ[ℂ] unitaryDolbeaultClosed L χ p (q+1) :=
+  (differentialLinear L χ p q).codRestrict _
+    (fun a => SmoothTypeForm.ext (differential_squared L χ p q a))
+
+omit hα in
+/-- Exact forms inside the actual closed submodule, zero at the bottom. -/
+def unitaryDolbeaultExact (p : ℕ) : (q : ℕ) → Submodule ℂ (unitaryDolbeaultClosed L χ p q)
+  | 0 => ⊥
+  | q+1 => LinearMap.range (unitaryDolbeaultIncoming L χ p q)
+
+omit hα in
+/-- Genuine Dolbeault cohomology of the character bundle: closed sections
+modulo the image of the preceding true differential. -/
+abbrev UnitaryDolbeaultCohomology (p q : ℕ) :=
+  @HasQuotient.Quotient ↥(unitaryDolbeaultClosed L χ p q) _
+    (@Submodule.hasQuotient ℂ ↥(unitaryDolbeaultClosed L χ p q) (inferInstance : Ring ℂ)
+      (unitaryDolbeaultClosed L χ p q).addCommGroup (unitaryDolbeaultClosed L χ p q).module)
+    (unitaryDolbeaultExact L χ p q)
+
+omit hα in
+theorem unitaryDolbeaultExact_eq_top (hχ : χ ≠ 1) (p q : ℕ) :
+    unitaryDolbeaultExact L χ p q = ⊤ := by
+  obtain ⟨h0,hs⟩ := differential_exact L χ hχ p
+  apply top_unique
+  intro a _
+  cases q with
+  | zero =>
+      change a ∈ (⊥ : Submodule ℂ (unitaryDolbeaultClosed L χ p 0))
+      rw [Submodule.mem_bot]
+      exact Subtype.ext (h0 a.val a.property)
+  | succ q =>
+      obtain ⟨c,hc⟩ := hs q a.val a.property
+      exact ⟨c, Subtype.ext hc⟩
+
+-- Keep the generic quotient instance comparison independent of the large
+-- bundle differential underlying the particular closed-form submodule.
+omit hα in
+private theorem quotient_subsingleton_of_top {M : Type*} [AddCommGroup M] [Module ℂ M]
+    (S : Submodule ℂ M) (h : S = ⊤) :
+    Subsingleton (Quotient (@Submodule.quotientRel ℂ M _ _ _ S)) :=
+  (@Submodule.Quotient.subsingleton_iff ℂ M _ _ _ S).2 h
+
+omit hα in
+/-- All genuine smooth Dolbeault cohomology groups of a nontrivial
+unitary character line bundle on the full torus are zero. -/
+theorem unitaryDolbeaultCohomology_subsingleton (hχ : χ ≠ 1) (p q : ℕ) :
+    Subsingleton (UnitaryDolbeaultCohomology L χ p q) :=
+  @quotient_subsingleton_of_top ↥(unitaryDolbeaultClosed L χ p q)
+    (unitaryDolbeaultClosed L χ p q).addCommGroup (unitaryDolbeaultClosed L χ p q).module
+    (unitaryDolbeaultExact L χ p q) (unitaryDolbeaultExact_eq_top L χ hχ p q)
 
 end
 

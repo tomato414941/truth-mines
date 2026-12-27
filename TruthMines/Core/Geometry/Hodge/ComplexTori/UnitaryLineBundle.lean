@@ -195,6 +195,37 @@ def ofCover (f : E → F) : Section L χ (F := F) := fun q => f (chart L q q)
     rw [he, sub_self]
   rw [hzero, he, scalar_zero, one_smul]
 
+/-- The covering pullback is complex linear on the actual space of sections. -/
+def coverLiftLinear : Section L χ (F := F) →ₗ[ℂ] (E → F) where
+  toFun := coverLift L χ
+  map_add' a b := by
+    funext x
+    change scalar L χ (coverOffset L x) • (a (projection L x) + b (projection L x)) =
+      scalar L χ (coverOffset L x) • a (projection L x) +
+        scalar L χ (coverOffset L x) • b (projection L x)
+    exact smul_add _ _ _
+  map_smul' c a := by
+    funext x
+    change scalar L χ (coverOffset L x) • (c • a (projection L x)) =
+      c • (scalar L χ (coverOffset L x) • a (projection L x))
+    exact smul_comm _ _ _
+
+@[simp] theorem coverLift_zero :
+    coverLift L χ (0 : Section L χ (F := F)) = 0 :=
+  (coverLiftLinear L χ (F := F)).map_zero
+
+@[simp] theorem coverLift_add (a b : Section L χ (F := F)) :
+    coverLift L χ (a+b) = coverLift L χ a + coverLift L χ b :=
+  (coverLiftLinear L χ).map_add a b
+
+@[simp] theorem coverLift_smul (c : ℂ) (a : Section L χ (F := F)) :
+    coverLift L χ (c • a) = c • coverLift L χ a :=
+  (coverLiftLinear L χ).map_smul c a
+
+theorem coverLift_injective : Function.Injective (coverLift L χ (F := F)) := by
+  intro a b h
+  rw [← ofCover_coverLift L χ a, ← ofCover_coverLift L χ b, h]
+
 /-- The ordinary vector-bundle coefficient in chart `i`, pulled back to its target. -/
 def localCoefficient (s : Section L χ (F := F)) (i : ComplexTorus L) (x : E) : F :=
   ((bundleCore L χ F).localTriv i ⟨projection L x, s (projection L x)⟩).2

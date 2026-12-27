@@ -33,48 +33,24 @@ variable {E ι : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace 
 variable (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
   (b : Module.Basis ι ℤ L)
 
-/-- The antiholomorphic logarithmic derivative of a real-phase character. -/
-public def shiftEta (r : ι → ℝ) : E →L[ℝ] ℂ :=
-  minusPart (realModeLinear L b r)
-
-private theorem shiftEta_im (r : ι → ℝ) (x : E) :
-    (shiftEta L b r x).im = Real.pi * (∑ j, r j * (b.ofZLatticeBasis ℝ L).coord j x) := by
-  simp only [shiftEta, minusPart, _root_.smul_apply, _root_.add_apply,
-    ContinuousLinearMap.comp_apply, Slots.J_apply, smul_eq_mul, Complex.mul_im, Complex.add_im,
-    Complex.add_re, Complex.div_re, Complex.div_im, Complex.one_re, Complex.one_im,
-    Complex.normSq_ofNat, Complex.I_re, Complex.I_im,realModeLinear_re,realModeLinear_im,zero_mul,one_mul,
-    zero_add,add_zero,realModeReal_apply]
-  norm_num [Complex.mul_re,Complex.mul_im,realModeLinear_re]
-  ring
-
-public theorem shiftEta_I (r : ι → ℝ) (x : E) :
-    shiftEta L b r (Complex.I • x) = -Complex.I * shiftEta L b r x := by
-  rw [shiftEta,minusPart_complex_smul,Complex.conj_I]
-  rfl
-
-omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
-private theorem shiftDirection_coord (r : ι → ℝ) (j : ι) :
-    (b.ofZLatticeBasis ℝ L).coord j (realModeDirection (b.ofZLatticeBasis ℝ L) r) = r j := by
-  classical
-  simp [realModeDirection,Module.Basis.coord_apply,Finsupp.single_apply]
-
 private theorem shiftEta_dir_im (r : ι → ℝ) :
-    (shiftEta L b r (realModeDirection (b.ofZLatticeBasis ℝ L) r)).im = Real.pi * realSquares r := by
-  simp only [shiftEta_im,shiftDirection_coord,realSquares,pow_two]
+    (realEtaMode L b r (realModeDirection (b.ofZLatticeBasis ℝ L) r)).im =
+      Real.pi * realSquares r :=
+  im_eta_realModeDirection (b.ofZLatticeBasis ℝ L) r
+    (realEtaMode L b r) (realEtaMode_im L b r)
 
 private def shiftContraction (r : ι → ℝ) : E :=
-  normalizedContraction (shiftEta L b r) (realModeDirection (b.ofZLatticeBasis ℝ L) r)
+  normalizedContraction (realEtaMode L b r) (realModeDirection (b.ofZLatticeBasis ℝ L) r)
 
 private theorem shiftContraction_eval (r : ι → ℝ) (hr : 0 < realSquares r) :
-    shiftEta L b r (shiftContraction L b r) = 1 := by
-  have hn : shiftEta L b r (realModeDirection (b.ofZLatticeBasis ℝ L) r) ≠ 0 := by
+    realEtaMode L b r (shiftContraction L b r) = 1 := by
+  have hn : realEtaMode L b r (realModeDirection (b.ofZLatticeBasis ℝ L) r) ≠ 0 := by
     intro h
     have hi := shiftEta_dir_im L b r
     rw [h,Complex.zero_im] at hi
     exact (ne_of_gt (mul_pos Real.pi_pos hr)) hi.symm
-  unfold shiftContraction normalizedContraction shiftEta
-  rw [minusPart_complex_smul,Complex.conj_conj]
-  exact inv_mul_cancel₀ hn
+  exact normalizedContraction_eval (realEtaMode L b r) _
+    (realEtaMode_antilinear L b r) hn
 
 /-- A lower bound on the shifted frequency distance controls the whole
 contracting family uniformly, including arbitrarily large frequencies. -/
@@ -82,13 +58,12 @@ private theorem shiftContraction_bound (r : ι → ℝ) {ε : ℝ} (hε : 0 < ε
     (hr : ε ≤ realSquares r) :
     ‖shiftContraction L b r‖ ≤ (1+ε⁻¹)*basisNormSum (b.ofZLatticeBasis ℝ L)/Real.pi := by
   have hs : 0 < realSquares r := hε.trans_le hr
-  have hp : Real.pi * realSquares r ≤ ‖shiftEta L b r (realModeDirection (b.ofZLatticeBasis ℝ L) r)‖ := by
+  have hp : Real.pi * realSquares r ≤ ‖realEtaMode L b r (realModeDirection (b.ofZLatticeBasis ℝ L) r)‖ := by
     rw [← shiftEta_dir_im L b r]
     exact Complex.im_le_norm _
-  have hpositive := (mul_pos Real.pi_pos hs).trans_le hp
   let B := b.ofZLatticeBasis ℝ L
   have hB : 0 ≤ basisNormSum B := Finset.sum_nonneg (fun _ _=>norm_nonneg _)
-  have hK : 0 ≤ (1+ε⁻¹)*basisNormSum B/Real.pi := by positivity
+  have hK : 0 ≤ (1+ε⁻¹)*basisNormSum B := by positivity
   have hOne : 1 ≤ realSquares r / ε := (le_div_iff₀ hε).2 (by simpa using hr)
   have habs (j : ι) : |r j| ≤ realSquares r * (1+ε⁻¹) := by
     have hsq : (r j)^2 ≤ realSquares r :=
@@ -98,21 +73,12 @@ private theorem shiftContraction_bound (r : ι → ℝ) {ε : ℝ} (hε : 0 < ε
       _ ≤ realSquares r+1 := by linarith
       _ ≤ realSquares r+realSquares r/ε := add_le_add_right hOne _
       _ = _ := by ring
-  have hd : ‖realModeDirection (b.ofZLatticeBasis ℝ L) r‖ ≤ realSquares r*(1+ε⁻¹)*basisNormSum B := by
+  have hd : ‖realModeDirection B r‖ ≤ realSquares r*((1+ε⁻¹)*basisNormSum B) := by
     calc
-      _ ≤ ∑ j, ‖r j • B j‖ := norm_sum_le _ _
-      _ ≤ ∑ j, (realSquares r*(1+ε⁻¹))*‖B j‖ := by
-        apply Finset.sum_le_sum
-        intro j hj
-        rw [norm_smul,Real.norm_eq_abs]
-        exact mul_le_mul_of_nonneg_right (habs j) (norm_nonneg _)
-      _ = _ := by rw [basisNormSum,Finset.mul_sum]
-  rw [shiftContraction,normalizedContraction,norm_smul,Complex.norm_conj,norm_inv,← div_eq_inv_mul,div_le_iff₀ hpositive]
-  calc
-    _ ≤ realSquares r*(1+ε⁻¹)*basisNormSum B := hd
-    _ = (1+ε⁻¹)*basisNormSum B/Real.pi*(Real.pi*realSquares r) := by
-      field_simp [Real.pi_ne_zero]
-    _ ≤ _ := mul_le_mul_of_nonneg_left hp hK
+      _ ≤ (realSquares r*(1+ε⁻¹))*basisNormSum B :=
+        realModeDirection_norm_le_of B r _ habs
+      _ = _ := by ring
+  exact norm_normalizedContraction_le (realEtaMode L b r) (realModeDirection B r) hs hK hd hp
 
 /-- A single nonintegral phase coordinate excludes resonance and gives a
 strict lower bound for all translated integral frequencies. -/
@@ -145,9 +111,9 @@ variable {k : ℕ}
 
 /-- The Koszul contracting identity for a nonresonant translated frequency. -/
 private theorem shiftedKoszul (r : ι → ℝ) (hr : 0 < realSquares r) (a : Alt (k+1) E) :
-    antiInterior (shiftContraction L b r) (leftWedge (shiftEta L b r) a) +
-      leftWedge (shiftEta L b r) (antiInterior (shiftContraction L b r) a) = a := by
-  rw [antiInterior_koszul (shiftEta L b r) (shiftEta_I L b r),
+    antiInterior (shiftContraction L b r) (leftWedge (realEtaMode L b r) a) +
+      leftWedge (realEtaMode L b r) (antiInterior (shiftContraction L b r) a) = a := by
+  rw [antiInterior_koszul (realEtaMode L b r) (realEtaMode_I L b r),
     shiftContraction_eval L b r hr, one_smul]
 
 /-- The translated mode contraction preserves rapid decay, using the uniform
@@ -156,19 +122,11 @@ private theorem shiftedRapid (α : ι → ℝ) {ε : ℝ} (hε : 0<ε)
     (hgap : ∀ m : ι → ℤ, ε ≤ realSquares (fun i=>(m i:ℝ)+α i))
     (a : (ι→ℤ)→Alt (k+1) E) (ha : RapidDecay a) :
     RapidDecay (fun m=>antiInterior (shiftContraction L b (fun i=>(m i:ℝ)+α i)) (a m)) := by
-  intro n
-  obtain ⟨C,hC,h⟩ := ha n
   let R := (1+ε⁻¹)*basisNormSum (b.ofZLatticeBasis ℝ L)/Real.pi
   have hR : 0 ≤ R := (norm_nonneg _).trans (shiftContraction_bound L b _ hε (hgap 0))
-  refine ⟨R*C,mul_nonneg hR hC,fun m=>?_⟩
-  calc
-    _ ≤ freqHeight m^n * (‖a m‖ * ‖shiftContraction L b (fun i=>(m i:ℝ)+α i)‖) :=
-      mul_le_mul_of_nonneg_left (norm_antiInterior_le _ _) (pow_nonneg (height_pos m).le _)
-    _ ≤ freqHeight m^n*(‖a m‖*R) := mul_le_mul_of_nonneg_left
-      (mul_le_mul_of_nonneg_left (shiftContraction_bound L b _ hε (hgap m)) (norm_nonneg _))
-      (pow_nonneg (height_pos m).le _)
-    _ = R*(freqHeight m^n*‖a m‖) := by ring
-    _ ≤ _ := mul_le_mul_of_nonneg_left (h m) hR
+  exact rapidDecay_boundedInsertion
+    (fun m => shiftContraction L b (fun i => (m i : ℝ)+α i))
+    R hR (fun m => shiftContraction_bound L b _ hε (hgap m)) a ha
 
 end ShiftedDolbeault
 
@@ -186,14 +144,14 @@ variable (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
   (b : Module.Basis ι ℤ L) {k : ℕ}
 
 private theorem shiftEta_shift (α : ι → ℝ) (m : ι → ℤ) :
-    shiftEta L b (fun i=>(m i:ℝ)+α i) = etaMode L b m+shiftEta L b α := by
+    realEtaMode L b (fun i=>(m i:ℝ)+α i) = etaMode L b m+realEtaMode L b α := by
   have hp : realModeLinear L b (fun i=>(m i:ℝ)+α i)=modeLinear L b m+realModeLinear L b α := by
     ext x
     apply Complex.ext
     · simp only [_root_.add_apply,Complex.add_re,realModeLinear_re,modeLinear_re,add_zero]
     · simp only [_root_.add_apply,Complex.add_im,realModeLinear_im,modeLinear_im,realModeReal_apply,modeReal_apply,
         Module.Basis.equivFun_apply,Module.Basis.coord_apply,add_mul,Finset.sum_add_distrib,mul_add]
-  rw [shiftEta,etaMode,hp,shiftEta]
+  rw [realEtaMode,etaMode,hp,realEtaMode]
   ext x
   simp [minusPart,smul_eq_mul]
   ring
@@ -236,41 +194,33 @@ private theorem rapidDecay_add (a c : (ι→ℤ)→Alt k E) (ha : RapidDecay a) 
     _ ≤ _ := add_le_add (ha m) (hc m)
 
 private theorem rapidDecay_shiftWedge (α : ι→ℝ) (a : (ι→ℤ)→Alt k E) (ha : RapidDecay a) :
-    RapidDecay (fun m=>leftWedge (shiftEta L b (fun i=>(m i:ℝ)+α i)) (a m)) := by
+    RapidDecay (fun m=>leftWedge (realEtaMode L b (fun i=>(m i:ℝ)+α i)) (a m)) := by
   simp only [shiftEta_shift,leftWedge_covector_add]
-  exact rapidDecay_add _ _ (rapidDecay_wedgeMode L b _ ha) (rapidDecay_constWedge (shiftEta L b α) _ ha)
+  exact rapidDecay_add _ _ (rapidDecay_wedgeMode L b _ ha) (rapidDecay_constWedge (realEtaMode L b α) _ ha)
 
 /-- The actual scalar Dolbeault differential after passing from unitary
 quasiperiodic functions to periodic forms using the exponential character. -/
 public def shiftedDifferential (α : ι→ℝ) (p : ℕ) (a : TorusSmoothForm L k) :=
-  dTypeMinus p a+wedgeOneForm L (shiftEta L b α) a
+  dTypeMinus p a+wedgeOneForm L (realEtaMode L b α) a
 
 private theorem shiftedDifferential_synthesize (α : ι→ℝ) (p : ℕ) (hp : p≤k)
     (A : (ι→ℤ)→Alt k E) (hA : RapidDecay A)
     (hweight : ∀ m,K (A m)=weight k p • A m) :
     shiftedDifferential L b α p (synthesize L b A hA) =
-      synthesize L b (fun m=>leftWedge (shiftEta L b (fun i=>(m i:ℝ)+α i)) (A m))
+      synthesize L b (fun m=>leftWedge (realEtaMode L b (fun i=>(m i:ℝ)+α i)) (A m))
         (rapidDecay_shiftWedge L b α A hA) := by
   let a := synthesize L b A hA
   let B (m:ι→ℤ) := leftWedge (etaMode L b m) (A m)
   have hB : RapidDecay B := rapidDecay_wedgeMode L b A hA
   have hd : dTypeMinus p a=synthesize L b B hB := by
-    have hcoeff (m:ι→ℤ) : formCoeff L b (dTypeMinus p a) m=B m := by
-      rw [coeff_dbar L b p hp a (synthesize_pure L b p A hA hweight)]
-      dsimp only [a]
-      rw [coeff_synthesize]
     apply TorusSmoothForm.ext_of_lift
     funext x
-    have h := congrArg (fun f:TorusSmoothForm L (k+1)=>f.lift x)
-      (synthesize_fourier_coeff L b (dTypeMinus p a))
-    rw [lift_synthesize] at h
-    rw [← h,lift_synthesize]
-    exact tsum_congr (fun m=>by rw [show torusCoeff L b (smoothCoverCoeff L (dTypeMinus p a)).toFun m = B m from hcoeff m])
+    rw [lift_dbar_synthesize L b p hp A hA hweight x, lift_synthesize]
   apply TorusSmoothForm.ext_of_lift
   funext x
   change (shiftedDifferential L b α p a).lift x = _
   rw [shiftedDifferential,TorusSmoothForm.lift_add,Pi.add_apply,hd,lift_wedgeOneForm,lift_synthesize,lift_synthesize]
-  let ξ := shiftEta L b α
+  let ξ := realEtaMode L b α
   have h1 := term_summable L b _ hB x
   have h2 := term_summable L b _ (rapidDecay_constWedge ξ A hA) x
   have hMap := (leftWedgeCLM ξ : Alt k E →L[ℂ] Alt (k+1) E).map_tsum
@@ -292,7 +242,7 @@ private theorem shiftedDifferential_synthesize (α : ι→ℝ) (p : ℕ) (hp : p
 public theorem shiftedDifferential_coeff (α : ι→ℝ) (p : ℕ) (hp : p≤k)
     (a : TorusSmoothForm L k) (ha : a∈torusPureForms L p) (m : ι→ℤ) :
     formCoeff L b (shiftedDifferential L b α p a) m =
-      leftWedge (shiftEta L b (fun i=>(m i:ℝ)+α i)) (formCoeff L b a m) := by
+      leftWedge (realEtaMode L b (fun i=>(m i:ℝ)+α i)) (formCoeff L b a m) := by
   have hA := formCoeff_rapid L b a
   have hw := coeff_pure L b p a ha
   have h := shiftedDifferential_synthesize L b α p hp (formCoeff L b a) hA hw
@@ -313,9 +263,9 @@ public theorem shifted_exact (α : ι→ℝ) (j : ι) (hn : ∀ m:ℤ,α j≠(m:
   have hC : RapidDecay C := shiftedRapid L b α hε hgap A (formCoeff_rapid L b a)
   have hw : ∀ m,K (C m)=weight k p • C m := fun m=>antiInterior_weight _ _ (coeff_pure L b p a ha m) _
   refine ⟨synthesize L b C hC,synthesize_pure L b p C hC hw,?_⟩
-  have hZ (m : ι→ℤ) : leftWedge (shiftEta L b (fun i=>(m i:ℝ)+α i)) (A m)=0 := by
+  have hZ (m : ι→ℤ) : leftWedge (realEtaMode L b (fun i=>(m i:ℝ)+α i)) (A m)=0 := by
     rw [← shiftedDifferential_coeff L b α p (hp.trans (Nat.le_succ k)) a ha m,hz,formCoeff_zero]
-  have hQ (m : ι→ℤ) : leftWedge (shiftEta L b (fun i=>(m i:ℝ)+α i)) (C m)=A m := by
+  have hQ (m : ι→ℤ) : leftWedge (realEtaMode L b (fun i=>(m i:ℝ)+α i)) (C m)=A m := by
     have h := shiftedKoszul L b _ (hε.trans_le (hgap m)) (A m)
     rw [hZ] at h
     have hz' : antiInterior (shiftContraction L b (fun i=>(m i:ℝ)+α i)) (0 : Alt (k+2) E)=0 := by
@@ -331,17 +281,10 @@ public theorem shifted_exact (α : ι→ℝ) (j : ι) (hn : ∀ m:ℤ,α j≠(m:
 
 private theorem shiftedKoszul_bottom (r : ι → ℝ) (hr : 0 < realSquares r)
     (p : ℕ) (a : Alt p E) (ha : K a = weight p p • a) :
-    antiInterior (shiftContraction L b r) (leftWedge (shiftEta L b r) a) = a := by
-  cases p with
-  | zero =>
-      rw [antiInterior_leftWedge_degreeZero (shiftEta L b r) (shiftEta_I L b r),
-        shiftContraction_eval L b r hr, one_smul]
-  | succ p =>
-      have he := shiftedKoszul L b r hr a
-      have hzero : leftWedge (shiftEta L b r) (0 : Alt p E) = 0 := by
-        rw [← leftWedgeCLM_apply, _root_.map_zero]
-      rw [antiInterior_holomorphic_zero a ha, hzero, add_zero] at he
-      exact he
+    antiInterior (shiftContraction L b r) (leftWedge (realEtaMode L b r) a) = a := by
+  rw [antiInterior_koszul_bottom (realEtaMode L b r) (realEtaMode_I L b r),
+    shiftContraction_eval L b r hr, one_smul]
+  exact ha
 
 omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
 private theorem form_eq_zero_of_coeff (a : TorusSmoothForm L k)
@@ -360,7 +303,7 @@ public theorem shifted_bottom_zero (α : ι → ℝ) (j : ι)
   obtain ⟨ε,hε,hgap⟩ := shift_gap α j hn
   apply form_eq_zero_of_coeff L b a
   intro m
-  have hZ : leftWedge (shiftEta L b (fun i => (m i : ℝ) + α i)) (formCoeff L b a m) = 0 := by
+  have hZ : leftWedge (realEtaMode L b (fun i => (m i : ℝ) + α i)) (formCoeff L b a m) = 0 := by
     rw [← shiftedDifferential_coeff L b α p (le_refl _) a ha m, hz, formCoeff_zero]
   have he := shiftedKoszul_bottom L b _ (hε.trans_le (hgap m)) p (formCoeff L b a m)
     (coeff_pure L b p a ha m)
@@ -377,10 +320,10 @@ public theorem shiftedDifferential_pure (α : ι → ℝ) (p : ℕ) (hp : p ≤ 
     (a : TorusSmoothForm L k) (ha : a ∈ torusPureForms L p) :
     shiftedDifferential L b α p a ∈ torusPureForms L p := by
   have hw := (mem_torusPureForms_iff L p a).1 ha
-  have hW : wedgeOneForm L (shiftEta L b α) a ∈ torusPureForms L p := by
+  have hW : wedgeOneForm L (realEtaMode L b α) a ∈ torusPureForms L p := by
     apply (mem_torusPureForms_iff L p _).2
     intro x
-    rw [lift_wedgeOneForm, shiftEta]
+    rw [lift_wedgeOneForm, realEtaMode]
     change K (leftWedge (minusPart (realModeLinear L b α)) (a.lift x)) =
       weight (k+1) p • leftWedge (minusPart (realModeLinear L b α)) (a.lift x)
     rw [← boundedWeight_wedgeOne p hp (realModeLinear L b α) _ (hw x), boundedWeight_eq]
