@@ -55,7 +55,7 @@ private theorem realExpPoly_error {x : ℝ} (hx : |x| ≤ 4) :
     rfl
   rw [he, ← Complex.ofReal_exp, ← Complex.ofReal_sub, Complex.norm_real,
     Complex.norm_real] at h
-  simpa [mul_div_assoc',mul_comm,mul_left_comm] using h
+  convert h using 1 <;> ring
 
 private theorem qLog_error {n : ℕ} (hn : 1 ≤ n) (hn' : n ≤ 12) :
     |Real.log (n : ℝ) - (qLog n : ℝ)| ≤ 1/1000000 := by
@@ -264,11 +264,16 @@ private theorem qval_Zeta (y : ℚ) :
     qval (qZeta y) =
       (∑ j∈Finset.range 11, (1/((j+1:ℕ):ℂ))*qval (qExpPhase y (j+1))) +
         qval (qExpPhase y 12)*(-I/(y:ℂ)+1/24) := by
-  simp only [qZeta,qval_add,qval_sum,qval_scale,qval_mul,qval]
-  push_cast
+  rw [qZeta,qval_add,qval_sum,qval_mul]
+  simp_rw [qval_scale]
   congr 1
-  · rfl
-  · ring
+  · apply Finset.sum_congr rfl
+    intro j _
+    norm_cast
+  · congr 1
+    unfold qval
+    push_cast
+    ring
 
 private theorem qval_Slope (y : ℚ) :
     qval (qSlope y) =
@@ -276,13 +281,19 @@ private theorem qval_Slope (y : ℚ) :
         qval (qExpPhase y (j+1))) +
       qval (qExpPhase y 12)*((-(qLog 12:ℂ)/(y:ℂ))+
         I*(1/(y:ℂ)^2-(qLog 12:ℂ)/24)) := by
-  simp only [qSlope,qval_add,qval_sum,qval_mul,qval]
-  push_cast
+  rw [qSlope,qval_add,qval_sum,qval_mul]
+  simp_rw [qval_mul]
   congr 1
   · apply Finset.sum_congr rfl
     intro j _
+    congr 1
+    unfold qval
+    push_cast
     ring
-  · ring
+  · congr 1
+    unfold qval
+    push_cast
+    ring
 
 private theorem eNative_norm (y : ℝ) (n : ℕ) : ‖eNative y n‖=1 := by
   exact Complex.norm_exp_I_mul_ofReal _
@@ -293,8 +304,8 @@ private theorem qExp_norm_le {y : ℚ} (hy : 0≤y) (hy' : y≤32)
   change ‖eNative (y:ℝ) n - qval (qExpPhase y n)‖ ≤ _ at h
   calc
     ‖qval (qExpPhase y n)‖ ≤ ‖qval (qExpPhase y n)-eNative (y:ℝ) n‖+‖eNative (y:ℝ) n‖ := by
-      rw [← sub_add_cancel (qval (qExpPhase y n)) (eNative (y:ℝ) n)]
-      exact norm_add_le _ _
+      have h := norm_add_le (qval (qExpPhase y n)-eNative (y:ℝ) n) (eNative (y:ℝ) n)
+      rwa [sub_add_cancel] at h
     _ ≤ 1+1/10000 := by rw [norm_sub_rev,eNative_norm]; linarith
 
 private theorem log_nat_le_two_half {n : ℕ} (hn : 1≤n) (hn' : n≤12) :
@@ -352,8 +363,9 @@ private theorem finiteZeta_error {y : ℝ} (hy : 0<y) :
       (s*(s+1)/2)*∑' m : ℕ, trapezoidTerm (m+11) s := by
     rw [h]
     simp only [show (12:ℕ)-1=11 by rfl, hpow12]
-    rw [show s-1 = I*(y:ℂ) by dsimp [s]; ring,
-      ← show (12:ℂ) = (((12:ℕ):ℝ):ℂ) by norm_num,hpow 12 (by omega)]
+    have hp₁ : (12:ℂ)^(1-s) = eNative y 12 := by simpa using hpow12
+    have hp₂ : (12:ℂ)^(-s) = (1/(12:ℂ))*eNative y 12 := by simpa using hpow 12 (by omega)
+    rw [show s-1 = I*(y:ℂ) by dsimp [s]; ring,hp₁,hp₂]
     unfold finiteZeta
     have hh : (∑ j∈Finset.range 11, (((j+1:ℝ):ℂ)^(-s))) =
         ∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative y (j+1) := by
@@ -377,7 +389,7 @@ private theorem finiteZeta_error {y : ℝ} (hy : 0<y) :
   calc ‖s‖*‖s+1‖/2 * ‖∑' m : ℕ,trapezoidTerm (m+11) s‖ ≤
       (y^2+5/2)/2 * (1/(6*12*11)) :=
       mul_le_mul (div_le_div_of_nonneg_right hprod (by norm_num))
-        htail (norm_nonneg _) (by positivity)
+        (by norm_num; exact htail) (norm_nonneg _) (by positivity)
     _ = _ := by ring
 
 private theorem norm_product_error (u v a b : ℂ) :
@@ -387,7 +399,9 @@ private theorem norm_product_error (u v a b : ℂ) :
 
 private theorem finiteZeta_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y≤32) :
     ‖finiteZeta (y:ℝ) - qval (qZeta y)‖ ≤ 1/1000 := by
-  have hyR : (1/2:ℝ)≤y := by exact_mod_cast hy
+  have hyR : (1/2:ℝ)≤y := by
+    have h : ((1/2:ℚ):ℝ)≤(y:ℝ) := by exact_mod_cast hy
+    simpa using h
   have hy0 : (0:ℚ)≤y := by linarith
   rw [qval_Zeta,finiteZeta]
   have hsum : ‖(∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative (y:ℝ) (j+1)) -
@@ -404,7 +418,7 @@ private theorem finiteZeta_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y�
         intro j hj
         have h := qExpPhase_error hy0 hy' (n:=j+1) (by omega)
           (by have := Finset.mem_range.mp hj; omega)
-        rw [← mul_sub,norm_mul,norm_div,Complex.norm_one,Complex.norm_natCast]
+        rw [← mul_sub,norm_mul,norm_div,norm_one,Complex.norm_natCast]
         exact mul_le_mul_of_nonneg_left h (by positivity)
       _ ≤ _ := by rw [← Finset.sum_mul]; linarith [finiteHarmonic_le]
   have hvertex : ‖eNative (y:ℝ) 12 * (-I/((y:ℝ):ℂ)+1/24) -

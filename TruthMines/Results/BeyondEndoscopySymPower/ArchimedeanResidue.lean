@@ -83,35 +83,51 @@ private theorem cosh_ratio_le {x : ℝ} (hx : 0 ≤ x) :
       rw [two_mul,Real.exp_add,Real.exp_neg]
       field_simp [Real.exp_ne_zero] <;> ring
 
-private theorem E_unit_norm_le_scaled_U {κ : ℕ} (hκ : 2 ≤ κ) (t : ℝ) :
-    ((κ : ℝ)-1/2) * ‖E_unit κ (I*(t : ℂ))‖ ≤ ‖U_mellin (I*(t : ℂ))‖ := by
-  let a : ℝ := (κ : ℝ)-1/2
-  have ha : 0<a := by
-    have h : (2 : ℝ) ≤ (κ : ℝ) := by exact_mod_cast hκ
-    dsimp [a]; linarith
+private theorem E_unit_norm_mul_den {κ : ℕ} (hκ : 2≤κ) (t : ℝ) :
+    ‖E_unit κ (I*(t:ℂ))‖*‖((((κ:ℝ)-1/2:ℝ):ℂ)+I*(t:ℂ))‖ =
+      ‖U_mellin (I*(t:ℂ))‖ := by
   have hnorm (m : ℕ) (hm : m ∈ Finset.Ico 2 κ) :
-      ‖((((m : ℝ)-1/2 : ℝ) : ℂ) - I*(t : ℂ)) /
-        ((((m : ℝ)-1/2 : ℝ) : ℂ) + I*(t : ℂ))‖ = 1 := by
-    have hma : 0 < (m : ℝ)-1/2 := by
-      have h : (2 : ℝ) ≤ (m : ℝ) := by exact_mod_cast (Finset.mem_Ico.mp hm).1
+      ‖((((m:ℝ)-1/2:ℝ):ℂ)-I*(t:ℂ)) /
+        ((((m:ℝ)-1/2:ℝ):ℂ)+I*(t:ℂ))‖ = 1 := by
+    have hma : 0 < (m:ℝ)-1/2 := by
+      have h : (2:ℝ)≤(m:ℝ) := by exact_mod_cast (Finset.mem_Ico.mp hm).1
       linarith
-    have hn : ((((m : ℝ)-1/2 : ℝ) : ℂ) + I*(t : ℂ)) ≠ 0 := by
+    have hn : ((((m:ℝ)-1/2:ℝ):ℂ)+I*(t:ℂ)) ≠ 0 := by
       intro h; have := congrArg Complex.re h; simp at this; linarith
-    rw [norm_div,div_eq_one_iff_eq (norm_ne_zero_iff.mpr hn)]
-    rw [← norm_conj]
+    rw [norm_div,div_eq_one_iff_eq (norm_ne_zero_iff.mpr hn),← norm_conj]
     congr 1
     simp [map_sub,map_mul,Complex.conj_I,map_ofNat]
+  have hκa : 0 < (κ:ℝ)-1/2 := by
+    have h : (2:ℝ)≤(κ:ℝ) := by exact_mod_cast hκ
+    linarith
+  have hn : ((((κ:ℝ)-1/2:ℝ):ℂ)+I*(t:ℂ)) ≠ 0 := by
+    intro h; have := congrArg Complex.re h; simp at this; linarith
   unfold E_unit
-  rw [norm_mul,norm_div,norm_prod,Finset.prod_eq_one hnorm,mul_one]
-  have hden : a ≤ ‖(a : ℂ)+I*(t : ℂ)‖ := by
-    exact (show a = ((a : ℂ)+I*(t : ℂ)).re by simp).le.trans (Complex.re_le_norm _)
-  -- This is just the elementary positive-denominator inequality.
-  change a * (‖U_mellin (I*(t : ℂ))‖ / ‖(a : ℂ)+I*(t : ℂ)‖) ≤ _
-  rw [← mul_div_assoc]
-  apply (div_le_iff₀ (ha.trans_le hden)).mpr
-  calc a*‖U_mellin (I*(t : ℂ))‖ ≤ ‖(a : ℂ)+I*(t : ℂ)‖*‖U_mellin (I*(t : ℂ))‖ :=
-      mul_le_mul_of_nonneg_right hden (norm_nonneg _)
-    _ = _ := mul_comm _ _
+  rw [norm_mul,norm_div,norm_prod,Finset.prod_eq_one hnorm,mul_one,
+    div_mul_cancel₀ _ (norm_ne_zero_iff.mpr hn)]
+
+private theorem E_unit_norm_le_scaled_U {κ : ℕ} (hκ : 2 ≤ κ) (t : ℝ) :
+    ((κ : ℝ)-1/2) * ‖E_unit κ (I*(t : ℂ))‖ ≤ ‖U_mellin (I*(t : ℂ))‖ := by
+  have h := E_unit_norm_mul_den hκ t
+  have hden : (κ:ℝ)-1/2≤‖((((κ:ℝ)-1/2:ℝ):ℂ)+I*(t:ℂ))‖ := by
+    simpa using Complex.re_le_norm ((((κ:ℝ)-1/2:ℝ):ℂ)+I*(t:ℂ))
+  rw [← h]
+  simpa [mul_comm] using mul_le_mul_of_nonneg_right hden (norm_nonneg (E_unit κ (I*(t:ℂ))))
+
+private theorem U_norm_mul_xi (t : ℝ) :
+    ‖U_mellin (I*(t:ℂ))‖ * ‖xiEntire (1+I*((2*t:ℝ):ℂ))‖ =
+      ‖xiEntire (1+I*((4*t:ℝ):ℂ))‖ := by
+  have hne : xiEntire (1+I*((2*t:ℝ):ℂ)) ≠ 0 :=
+    xiEntire_ne_zero_of_one_le_re (by simp)
+  have h1 : xiEntire (4*(I*(t:ℂ))) = conj (xiEntire (1+I*((4*t:ℝ):ℂ))) := by
+    rw [← xiEntire_conj, ← xiEntire_one_sub]
+    congr 1
+    push_cast
+    simp [map_add,map_mul,Complex.conj_I,map_ofNat]
+    ring
+  unfold U_mellin
+  rw [show 1+2*(I*(t:ℂ)) = 1+I*((2*t:ℝ):ℂ) by push_cast; ring,
+    h1,norm_div,norm_conj,div_mul_cancel₀ _ (norm_ne_zero_iff.mpr hne)]
 
 /-- The weight-independent exponential estimate after cancellation of one
 zeta factor. It applies to actual kernels, not to a surrogate for them. -/
@@ -127,18 +143,7 @@ theorem weighted_U_tail_bound {t : ℝ} (ht : 0 < t) :
   have hZ₄ : 0≤Z₄ := norm_nonneg _
   have hX : 0≤X := norm_nonneg _
   have heq : X * ‖xiEntire (1+I*((2*t : ℝ) : ℂ))‖ =
-      ‖xiEntire (1+I*((4*t : ℝ) : ℂ))‖ := by
-    have hne : xiEntire (1+I*((2*t : ℝ) : ℂ)) ≠ 0 :=
-      xiEntire_ne_zero_of_one_le_re (by simp)
-    have h1 : xiEntire (4*(I*(t : ℂ))) = conj (xiEntire (1+I*((4*t : ℝ) : ℂ))) := by
-      rw [← xiEntire_conj,← xiEntire_one_sub]
-      congr 1
-      push_cast
-      simp [map_add,map_mul,Complex.conj_I,map_ofNat]
-      ring
-    dsimp [X,U_mellin]
-    rw [show (1+2*(I*(t : ℂ))) = 1+I*((2*t : ℝ) : ℂ) by push_cast; ring,
-      h1,norm_div,norm_conj,div_mul_cancel₀ _ (norm_ne_zero_iff.mpr hne)]
+      ‖xiEntire (1+I*((4*t : ℝ) : ℂ))‖ := U_norm_mul_xi t
   have hs := congrArg (fun x : ℝ => x^2) heq
   rw [mul_pow,xi_one_imag_norm_sq (by linarith : 2*t ≠ 0),
     xi_one_imag_norm_sq (by linarith : 4*t ≠ 0)] at hs
@@ -276,6 +281,162 @@ theorem tail_majorant_integrable_and_small :
       _ = Real.exp 12 := by rw [← Real.exp_nat_mul]; norm_num
   rw [Real.exp_neg]
   have h := (inv_lt_inv₀ (Real.exp_pos 12) (by norm_num : (0:ℝ)<150000)).mpr hexp
+  nlinarith
+
+private theorem xi_one_imag_near_bounds {y : ℝ} (hy : |y|≤1) :
+    1-(3/16:ℝ)*y^2 ≤ ‖xiEntire (1+I*(y:ℂ))‖^2 ∧
+      ‖xiEntire (1+I*(y:ℂ))‖^2 ≤ 1+(1/5:ℝ)*y^2 := by
+  let s : ℂ := 1+I*(y:ℂ)
+  let A : ℂ := s*(s-1)*completedRiemannZeta₀ s
+  have hL : ‖completedRiemannZeta₀ s‖ ≤ 1/32 := completedZeta_line_norm_bound y
+  have hIm : |(completedRiemannZeta₀ s).im| ≤ |y|/16 := completedZeta_line_im_bound y
+  have hRe : |(completedRiemannZeta₀ s).re| ≤ 1/32 :=
+    (Complex.abs_re_le_norm _).trans hL
+  have hA_re : |A.re| ≤ (3/32:ℝ)*y^2 := by
+    have h : A.re = -y^2*(completedRiemannZeta₀ s).re - y*(completedRiemannZeta₀ s).im := by
+      dsimp [A,s]
+      simp [Complex.mul_re,Complex.mul_im,pow_two]
+      ring
+    rw [h]
+    refine (abs_sub _ _).trans ?_
+    rw [abs_mul,abs_mul,abs_neg,abs_of_nonneg (sq_nonneg y)]
+    have h₁ := mul_le_mul_of_nonneg_left hRe (sq_nonneg y)
+    have h₂ := mul_le_mul_of_nonneg_left hIm (abs_nonneg y)
+    nlinarith [sq_abs y]
+  have hsn : ‖s‖^2=1+y^2 := by rw [← Complex.normSq_eq_norm_sq]; simp [s,Complex.normSq_apply] <;> ring
+  have hys : ‖s-1‖^2=y^2 := by rw [← Complex.normSq_eq_norm_sq]; simp [s,Complex.normSq_apply] <;> ring
+  have hA_norm : ‖A‖^2 ≤ y^2/512 := by
+    unfold A
+    rw [norm_mul,norm_mul,mul_pow,mul_pow,hsn,hys]
+    have hsq := pow_le_pow_left₀ (norm_nonneg _) hL 2
+    have hy2 : y^2≤1 := by simpa using (sq_le_sq.mpr (by simpa using hy : |y|≤|(1:ℝ)|))
+    calc (1+y^2)*y^2*‖completedRiemannZeta₀ s‖^2 ≤
+        2*y^2*((1/32:ℝ)^2) := by
+          exact mul_le_mul (mul_le_mul_of_nonneg_right (by linarith) (sq_nonneg _)) hsq
+            (sq_nonneg _) (by positivity)
+      _ = y^2/512 := by ring
+  have hxi : -xiEntire s = 1+A := by unfold xiEntire A; ring
+  have hsq : ‖xiEntire s‖^2 = 1+2*A.re+‖A‖^2 := by
+    rw [← norm_neg,hxi,← Complex.normSq_eq_norm_sq,← Complex.normSq_eq_norm_sq]
+    simp [Complex.normSq_apply]
+    ring
+  change _ ≤ ‖xiEntire s‖^2 ∧ ‖xiEntire s‖^2 ≤ _
+  rw [hsq]
+  have hr := abs_le.mp hA_re
+  constructor <;> nlinarith [sq_nonneg ‖A‖]
+
+private theorem U_near_norm {t : ℝ} (ht : 0≤t) (ht' : t≤1/4) :
+    ‖U_mellin (I*(t:ℂ))‖ ≤ 1+(21/10:ℝ)*t^2 := by
+  obtain ⟨h₂,_⟩ := xi_one_imag_near_bounds (y:=2*t) (by
+    rw [abs_of_nonneg (by positivity)]; linarith)
+  obtain ⟨_,h₄⟩ := xi_one_imag_near_bounds (y:=4*t) (by
+    rw [abs_of_nonneg (by positivity)]; linarith)
+  have he := congrArg (fun x : ℝ => x^2) (U_norm_mul_xi t)
+  rw [mul_pow] at he
+  have ht2 : t^2≤1/16 := by nlinarith [mul_nonneg ht (sub_nonneg.mpr ht')]
+  have hden : 0<1-(3/4:ℝ)*t^2 := by linarith
+  have hbound : ‖U_mellin (I*(t:ℂ))‖^2*(1-(3/4:ℝ)*t^2) ≤ 1+(16/5:ℝ)*t^2 := by
+    calc
+      _ ≤ ‖U_mellin (I*(t:ℂ))‖^2*‖xiEntire (1+I*((2*t:ℝ):ℂ))‖^2 :=
+        mul_le_mul_of_nonneg_left (by linarith) (sq_nonneg _)
+      _ = ‖xiEntire (1+I*((4*t:ℝ):ℂ))‖^2 := he
+      _ ≤ _ := by linarith
+  have hpoly : 1+(16/5:ℝ)*t^2 ≤ (1+(21/10:ℝ)*t^2)^2*(1-(3/4:ℝ)*t^2) := by
+    have h := mul_nonneg (sq_nonneg (t^2)) (sub_nonneg.mpr ht2)
+    nlinarith
+  have hn : ‖U_mellin (I*(t:ℂ))‖^2 ≤ (1+(21/10:ℝ)*t^2)^2 :=
+    le_of_mul_le_mul_right (hbound.trans hpoly) hden
+  exact (sq_le_sq₀ (norm_nonneg _) (by positivity)).mp hn
+
+private theorem zeta_near_weighted_square {t : ℝ} (ht : 0<t) (ht' : t≤1/4) :
+    t^2*‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖^2 ≤ 1/2 := by
+  have hxi := xi_one_imag_norm_sq (show 2*t≠0 by linarith)
+  have hcosh : Real.cosh (Real.pi*t) ≤ 15/8 := by
+    have hπ : 0≤Real.pi*t := by positivity
+    have hπ' : Real.pi*t≤1 := by nlinarith [Real.pi_lt_d2,mul_nonneg ht.le (sub_nonneg.mpr Real.pi_lt_d2.le)]
+    rw [Real.cosh_eq]
+    linarith [Real.exp_le_exp.mpr hπ',Real.exp_le_exp.mpr (show -(Real.pi*t)≤0 from neg_nonpos.mpr hπ),
+      Real.exp_one_lt_d9,Real.exp_zero]
+  obtain ⟨_,hW⟩ := xi_one_imag_near_bounds (y:=2*t) (by
+    rw [abs_of_nonneg (by positivity)]; linarith)
+  have ht2 : t^2≤1/16 := by nlinarith [mul_nonneg ht.le (sub_nonneg.mpr ht')]
+  have hW' : ‖xiEntire (1+I*((2*t:ℝ):ℂ))‖^2 ≤ 21/20 := by linarith
+  have hcoshpos := Real.cosh_pos (Real.pi*t)
+  rw [show Real.pi*(2*t)/2=Real.pi*t by ring] at hxi
+  have he : t^2*‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖^2 =
+      ‖xiEntire (1+I*((2*t:ℝ):ℂ))‖^2*Real.cosh (Real.pi*t)/(4*(1+4*t^2)) := by
+    field_simp [hcoshpos.ne',show 1+4*t^2≠0 by positivity] at hxi ⊢
+    nlinarith
+  rw [he]
+  apply (div_le_iff₀ (by positivity)).mpr
+  have h := mul_le_mul hW' hcosh hcoshpos.le (by norm_num)
+  nlinarith
+
+/-- The actual degree-two residue integrand, normalized by the positive
+half-weight. The estimate near zero is deliberately coarse; it suffices
+when combined with the rigorous compact and tail estimates. -/
+def normalizedSquareResidue (κ : ℕ) (t : ℝ) : ℝ :=
+  ((κ : ℝ)-1/2)*unitEvenKernel κ t *
+    ‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖^2
+
+theorem normalizedSquareResidue_near {κ : ℕ} (hκ : 2≤κ) {t : ℝ}
+    (ht : 0<t) (ht' : t≤1/4) : normalizedSquareResidue κ t ≤ 7/6 := by
+  let a : ℝ := (κ:ℝ)-1/2
+  have ha : 3/2≤a := by have h : (2:ℝ)≤(κ:ℝ) := by exact_mod_cast hκ; dsimp [a]; linarith
+  let d := ‖(a:ℂ)+I*(t:ℂ)‖
+  have hd_sq : d^2=a^2+t^2 := by dsimp [d]; rw [← Complex.normSq_eq_norm_sq]; simp [Complex.normSq_apply,pow_two]; ring
+  have hd_ge : a≤d := by have h:=Complex.re_le_norm ((a:ℂ)+I*(t:ℂ)); simpa [d] using h
+  have hd : 0<d := lt_of_lt_of_le (by linarith) hd_ge
+  let u := a/d
+  have hu : 0≤u := by dsimp [u]; positivity
+  have hu₁ : u≤1 := (div_le_one hd).mpr hd_ge
+  have ht2 : t^2≤1/16 := by nlinarith [mul_nonneg ht.le (sub_nonneg.mpr ht')]
+  have hu_low : 1-(2/9:ℝ)*t^2≤u := by
+    let x := t^2/a^2
+    have ha0 : 0<a := by linarith
+    have ha2 : (9/4:ℝ)≤a^2 := by nlinarith
+    have hx0 : 0≤x := by dsimp [x]; positivity
+    have hxB : x≤(4/9:ℝ)*t^2 := by
+      apply (div_le_iff₀ (by positivity : 0<a^2)).mpr
+      have h := mul_le_mul_of_nonneg_right ha2 (sq_nonneg t)
+      nlinarith
+    have hx1 : x≤1 := by linarith
+    have hpoly : (1-x/2)^2*(1+x)≤1 := by
+      have h := mul_nonneg (sq_nonneg x) (sub_nonneg.mpr hx1)
+      nlinarith
+    have hu_sq : u^2=1/(1+x) := by
+      unfold u x
+      rw [div_pow,hd_sq]
+      field_simp
+    have hh : 1-x/2≤u := by
+      apply (sq_le_sq₀ (by linarith) hu).mp
+      rw [hu_sq]
+      exact (le_div_iff₀ (by positivity)).mpr hpoly
+    exact (show 1-(2/9:ℝ)*t^2≤1-x/2 by linarith).trans hh
+  have he : a*‖E_unit κ (I*(t:ℂ))‖ = u*‖U_mellin (I*(t:ℂ))‖ := by
+    have h := E_unit_norm_mul_den hκ t
+    change ‖E_unit κ (I*(t:ℂ))‖*d=‖U_mellin (I*(t:ℂ))‖ at h
+    rw [← h]
+    unfold u
+    field_simp
+  have hU := U_near_norm ht.le ht'
+  have hK : a*unitEvenKernel κ t ≤ (7/3:ℝ)*t^2 := by
+    change a*((E_unit κ (I*(t:ℂ))).re-a/(a^2+t^2)) ≤ _
+    calc
+      _ ≤ a*‖E_unit κ (I*(t:ℂ))‖-a*a/(a^2+t^2) := by
+        rw [mul_sub,mul_div_assoc]
+        exact sub_le_sub_right (mul_le_mul_of_nonneg_left (Complex.re_le_norm _) (by linarith)) _
+      _ = u*(‖U_mellin (I*(t:ℂ))‖-u) := by
+        rw [he,show a*a/(a^2+t^2)=u*u by unfold u; rw [← hd_sq]; field_simp]
+        ring
+      _ ≤ u*((7/3:ℝ)*t^2) := by
+        apply mul_le_mul_of_nonneg_left _ hu
+        nlinarith
+      _ ≤ _ := by simpa using mul_le_mul_of_nonneg_right hu₁ (show 0≤(7/3:ℝ)*t^2 by positivity)
+  unfold normalizedSquareResidue
+  change a*unitEvenKernel κ t*‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖^2 ≤ _
+  have h := mul_le_mul_of_nonneg_right hK (sq_nonneg ‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖)
+  have hz := zeta_near_weighted_square ht ht'
   nlinarith
 
 end
