@@ -38,12 +38,12 @@ local notation "Q" => Polynomial.map (algebraMap ℚ F) Pq
 local notation "O" => integers F
 local notation "W" => Place.Above (algebraMap ℚ E₀) (Place.fin v)
 
-local instance localAboveNormedAlgebra4 (w : W) : NormedAlgebra F w.val.Completion :=
+@[reducible] local instance localAboveNormedAlgebra4 (w : W) : NormedAlgebra F w.val.Completion :=
   Place.Above.algebra w
 
 abbrev monogenicLocalProduct4 := (w : W) → w.val.Completion
 
-local instance localProductAlgebra4 : Algebra F (monogenicLocalProduct4 P v) :=
+@[reducible] local instance localProductAlgebra4 : Algebra F (monogenicLocalProduct4 P v) :=
   inferInstanceAs (Algebra F ((w : W) → w.val.Completion))
 
 /-- The natural local base change followed by the existing local-global
@@ -60,8 +60,12 @@ theorem rootBaseChangeLeft_root4 :
 theorem monogenicLocalToProduct4_root (w : W) :
     monogenicLocalToProduct4 P v (AdjoinRoot.root Q) w =
       algebraMap E₀ w.val.Completion (AdjoinRoot.root Pq) := by
-  rw [monogenicLocalToProduct4,AlgEquiv.trans_apply,←rootBaseChangeLeft_root4 P v,
-    AlgEquiv.symm_apply_apply,Place.tensorEquiv_tmul,map_one,one_mul]
+  change Place.tensorEquiv E₀ (Place.fin v)
+    ((rootBaseChangeLeft (E := F) Pq).symm (AdjoinRoot.root Q)) w = _
+  have he := (rootBaseChangeLeft (E := F) Pq).symm_apply_apply
+    ((1 : F) ⊗ₜ[ℚ] AdjoinRoot.root Pq)
+  rw [rootBaseChangeLeft_root4 P v] at he
+  rw [he,Place.tensorEquiv_tmul,map_one,one_mul]
 
 /-- The actual integral complete order polynomial and its scalar
 extension to the same local characteristic algebra. -/
