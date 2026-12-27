@@ -13,20 +13,6 @@ open Complex
 namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Background
 open Radial
 
-theorem exact_ricci_numerator (l M a r u : ℝ) :
-    let S:=r^2+a^2*u^2
-    (2*delta l M a r+r*slope l M a r+2*a^2*angular l a u+a^2*u*angularSlope l a u)*S-
-      4*(r^2*delta l M a r+a^4*u^2*angular l a u) =
-    2*M*r*(r^2-3*a^2*u^2)-2*l*S^3 := by
-  dsimp [delta,slope,angular,angularSlope]
-  ring
-
-theorem exact_curl_numerator (l M a r u : ℝ) :
-    a*((-u*slope l M a r+r*angularSlope l a u)*(r^2+a^2*u^2)/2+
-      2*r*u*(delta l M a r-a^2*angular l a u)) = M*a*u*(a^2*u^2-3*r^2) := by
-  unfold delta slope angular angularSlope
-  ring
-
 theorem exact_gauss_numerator (l M a r u : ℝ) :
     let Z:ℂ:=⟨r,a*u⟩
     let S:ℂ:=r^2+a^2*u^2

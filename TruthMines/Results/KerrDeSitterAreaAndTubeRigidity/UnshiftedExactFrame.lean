@@ -19,7 +19,8 @@ theorem exact_equations {b : OrbitFrame} {Λ : ℝ} {z:ℂ} (reg : b.Regular z)
     (np : b.Np=fun p=> -b.E p) (nm : b.Nm=fun p=> -b.E p)
     (aZero : b.A=ᶠ[𝓝 z] fun p=> b.H I p+conj (b.B p)-conj (b.L p))
     (cZero : b.C=ᶠ[𝓝 z] fun p=> b.H (-I) p-b.B p-b.L p)
-    (kin : Jet (b.fields Λ) z)
+    (kinA : d I b.A z= -conj (b.B z)*b.A z-(conj (b.L z)*b.A z+b.L z*conj (b.A z))/2)
+    (kinC : d (-I) b.C z=b.B z*b.C z-(b.L z*b.C z+conj (b.L z)*conj (b.C z))/2)
     (ep : d I b.E z= -(3/2:ℂ)*(b.A z+conj (b.L z))*b.E z)
     (em : d (-I) b.E z= -(3/2:ℂ)*(b.C z+b.L z)*b.E z)
     (ri : d (-I) (b.H I) z=b.g z*((b.E z).re-(Λ:ℂ)/3)/2)
@@ -46,7 +47,7 @@ theorem exact_equations {b : OrbitFrame} {Λ : ℝ} {z:ℂ} (reg : b.Regular z)
   have eg : (b.energy Λ z:ℂ)=(Complex.normSq (b.L z):ℂ)+(Λ:ℂ)*b.g z/3:=by
     simp only [energy,g,Complex.ofReal_add,Complex.ofReal_mul,Complex.ofReal_div,Complex.ofReal_ofNat]
   have er : ((b.E z).re:ℂ)+I*((b.E z).im:ℂ)=b.E z:=by apply Complex.ext <;> simp
-  refine ⟨?_,?_,?_,?_,?_,kin.connectionA,?_,kin.connectionC,ri,rm,ci,cm,ai,am,ga⟩
+  refine ⟨?_,?_,?_,?_,?_,kinA,?_,kinC,ri,rm,ci,cm,ai,am,ga⟩
   · rw [ep,nm];ring
   · rw [em,np];ring
   · rw [np,negd,ep, av];ring

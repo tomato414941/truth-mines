@@ -28,7 +28,7 @@ theorem exact_exterior {l M a rm rp rc : ℝ} (hl : 0<l) (hm : 0≤rm) (mr : rm<
     ∀z : ℂ, z.re∈Ioo 0 X → z.im∈Ioo 0 Y →
       let r:=R z.re;let u:=U z.im
       let t:=min (min z.re (X-z.re)) (min z.im (Y-z.im))
-      rp<r ∧ r<rc ∧ |u|<1 ∧ 0<f.w z ∧ Jet f z ∧
+      rp<r ∧ r<rc ∧ |u|<1 ∧ HasDerivAt R (dr l M a r) z.re ∧ HasDerivAt U (-polRoot l a u) z.im ∧ 0<f.w z ∧ Jet f z ∧
       (f.A z,f.C z)=chiralPair l M a r u ∧
       f.w z=Real.sqrt (rho l M a r u) ∧ |f.w z|≤N ∧
       f.T z=0 ∧ f.U z=0 ∧ f.P z=0 ∧ f.Q z=0 ∧ t*‖f.A z‖≤N ∧ t*‖f.C z‖≤N := by
@@ -99,7 +99,7 @@ theorem exact_exterior {l M a rm rp rc : ℝ} (hl : 0<l) (hm : 0≤rm) (mr : rm<
   obtain ⟨wn,en⟩:=B r ⟨rl.le,rh.le⟩ u ⟨(abs_lt.mp uAbs).1.le,(abs_lt.mp uAbs).2.le⟩ t
     (rp0.trans rl) u1 hd t0 tD tk tq
   have posw : 0<(referenceFields l M a R U).w z:=wp
-  refine ⟨rl,rh,uAbs,wp,jet,ac,?_,?_,rfl,rfl,rfl,rfl,?_,?_⟩
+  refine ⟨rl,rh,uAbs,dR,dU',wp,jet,ac,?_,?_,rfl,rfl,rfl,rfl,?_,?_⟩
   · change Real.sqrt (dr l M a r*polRoot l a u/_)=_;rw [polRoot_eq u1];rfl
   · rwa [abs_of_pos posw]
   · have A:=congrArg Prod.fst (ac.trans c1.2.2.2.2.2.2)

@@ -48,18 +48,21 @@ def Claim.exactMetricRealization : Prop :=
   ∀ {l M a rm rp rc : ℝ} (_hl : 0<l) (_hm : 0≤rm) (_mr : rm<rp)
     (_pc : rp<rc) (_ha : 0≤a) (_m0 : Radial.delta l M a rm=0) (_p0 : Radial.delta l M a rp=0)
     (_c0 : Radial.delta l M a rc=0),
-    ∃ X Y N : ℝ, 0<X ∧ 0<Y ∧ 0≤N ∧ ∃ (R U : ℝ→ℝ) (f : Fields),
+    ∃ X Y N : ℝ, 0<X ∧ 0<Y ∧ 0≤N ∧ ∃ (R U : ℝ→ℝ) (b : OrbitFrame),
     (∀r, rp<r → r<rc → ∃x∈Ioo 0 X, R x=r) ∧
     (∀u, |u|<1 → ∃y∈Ioo 0 Y, U y=u) ∧
-    (∀i, ContDiffOn ℝ 1 (flux f.left f.right i) (Ioo 0 X ×ˢ Ioo 0 Y)) ∧
+    (∀i, ContDiffOn ℝ 1 (flux (b.fields (3*l)).left (b.fields (3*l)).right i) (Ioo 0 X ×ˢ Ioo 0 Y)) ∧
     ∀z : ℂ, z.re∈Ioo 0 X → z.im∈Ioo 0 Y →
       let r:=R z.re;let u:=U z.im
       let t:=min (min z.re (X-z.re)) (min z.im (Y-z.im))
-      rp<r ∧ r<rc ∧ |u|<1 ∧ 0<f.w z ∧ Jet f z ∧
-      (f.A z,f.C z)=chiralPair l M a r u ∧
-      f.B z=coulombConnection l M a r u ∧ f.L z=physicalL l M a r u ∧ f.n₂ z=physicalEnergy l M a r u ∧
-      f.w z=Real.sqrt (rho l M a r u) ∧ |f.w z|≤N ∧
-      f.T z=0 ∧ f.U z=0 ∧ f.P z=0 ∧ f.Q z=0 ∧ t*‖f.A z‖≤N ∧ t*‖f.C z‖≤N
+      rp<r ∧ r<rc ∧ |u|<1 ∧ 0<b.U z ∧ 0<b.V z ∧ b.Regular z ∧ b.Equations (3*l) z ∧
+      b.V z=Real.sqrt (axial l M a r u) ∧ b.U z*b.V z=rho l M a r u ∧
+      b.a z=Real.log (sig a r u)/2 ∧ b.Y z=twist l M a r u ∧ b.boost z=boost l M a r u ∧
+      b.E z=(M:ℂ)/((r:ℂ)+Complex.I*((a:ℂ)*u))^3 ∧
+      (b.A z,b.C z)=chiralPair l M a r u ∧ b.B z=coulombConnection l M a r u ∧
+      b.L z=physicalL l M a r u ∧ b.energy (3*l) z=physicalEnergy l M a r u ∧
+      |b.weight z|≤N ∧ b.T z=0 ∧ b.Udefect z=0 ∧ b.P z=0 ∧ b.Q z=0 ∧
+      t*‖b.A z‖≤N ∧ t*‖b.C z‖≤N
 
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
