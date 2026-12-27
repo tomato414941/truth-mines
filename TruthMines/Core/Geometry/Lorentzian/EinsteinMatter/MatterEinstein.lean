@@ -31,7 +31,9 @@ variable (ht : D.torsion = 0)
 
 /-- Trace-reversal of a quadratic stress minus a scalar metric term.
 This single tensor identity gives all three classical matter cases below. -/
-theorem einsteinEquation_quadratic_traceReversed (Λ κ : ℝ)
+theorem einsteinEquation_quadratic_traceReversed (g : LorentzianMetric I₀ M) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := I₀)
+      (V := (TangentSpace I₀ : M → Type _)) E ∞ D.toFun U) (ht : D.torsion = 0) (Λ κ : ℝ)
     (Q : ∀ p : M, TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p →L[ℝ] ℝ)
     (s : M → ℝ) (hn : Module.finrank ℝ E ≠ 2) :
     EinsteinEquation g D hs ht Λ κ (fun p => Q p - s p • g.form p) ↔
@@ -72,7 +74,9 @@ theorem einsteinEquation_quadratic_traceReversed (Λ κ : ℝ)
 
 /-- The arbitrary-dimensional intrinsic Einstein–Maxwell trace reversal,
 with real field strength and no restriction on the cosmological constant. -/
-theorem einsteinEquation_maxwell_traceReversed (Λ κ : ℝ)
+theorem einsteinEquation_maxwell_traceReversed (g : LorentzianMetric I₀ M) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := I₀)
+      (V := (TangentSpace I₀ : M → Type _)) E ∞ D.toFun U) (ht : D.torsion = 0) (Λ κ : ℝ)
     (A : CoefficientSmoothForm E M ℝ 2) (hn : Module.finrank ℝ E ≠ 2) :
     EinsteinEquation g D hs ht Λ κ (maxwellStress g.toPseudoRiemannianMetric A) ↔
       ∀ p : M, ricciTensor D hs ht p = κ • maxwellQuadratic g.toPseudoRiemannianMetric A p +
@@ -102,7 +106,9 @@ theorem einsteinEquation_maxwell_traceReversed (Λ κ : ℝ)
 
 /-- The scalar field trace reversal, for any smooth real potential. The
 kinetic trace cancels in the scalar curvature term exactly. -/
-theorem einsteinEquation_scalar_traceReversed (Λ κ : ℝ)
+theorem einsteinEquation_scalar_traceReversed (g : LorentzianMetric I₀ M) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := I₀)
+      (V := (TangentSpace I₀ : M → Type _)) E ∞ D.toFun U) (ht : D.torsion = 0) (Λ κ : ℝ)
     (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ) (V : ℝ → ℝ)
     (hn : Module.finrank ℝ E ≠ 2) :
     EinsteinEquation g D hs ht Λ κ (scalarStress g.toPseudoRiemannianMetric φ hφ V) ↔
@@ -132,7 +138,9 @@ theorem einsteinEquation_scalar_traceReversed (Λ κ : ℝ)
 
 /-- The intrinsic massive Einstein–Proca trace reversal. The massive term
 contributes the vector tensor product itself; its trace adjustment cancels. -/
-theorem einsteinEquation_proca_traceReversed (Λ κ μ : ℝ)
+theorem einsteinEquation_proca_traceReversed (g : LorentzianMetric I₀ M) (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := I₀)
+      (V := (TangentSpace I₀ : M → Type _)) E ∞ D.toFun U) (ht : D.torsion = 0) (Λ κ μ : ℝ)
     (A : CoefficientSmoothForm E M ℝ 1) (hn : Module.finrank ℝ E ≠ 2) :
     EinsteinEquation g D hs ht Λ κ (procaStress g A μ) ↔
       ∀ p : M, ricciTensor D hs ht p =
