@@ -21,7 +21,8 @@ variable (S₁ S₂ : ClosedSubmodule ℂ (cuspHilbert μ))
 variable (hS₁ : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₁) S₁)
 variable (hS₂ : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) S₂)
 
-private theorem meromorphicOrderAt_eq_of_eqOn_rightHalfPlane
+/-- Meromorphic functions agreeing on a right half-plane have the same order everywhere. -/
+theorem meromorphicOrderAt_eq_of_eqOn_rightHalfPlane
     {P Q : ℂ→ℂ} (hP : Meromorphic P) (hQ : Meromorphic Q)
     {c : ℝ} (he : ∀ s,c<s.re→P s=Q s) (z : ℂ) :
     meromorphicOrderAt P z=meromorphicOrderAt Q z := by
