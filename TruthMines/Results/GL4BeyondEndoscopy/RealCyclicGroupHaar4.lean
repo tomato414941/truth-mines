@@ -124,7 +124,8 @@ theorem centralizerProduct_weighted_lintegral4 (d : V4) (F : M4 → ℝ≥0∞) 
     (D (centralizerProductChart4 d x) * F (centralizerProductChart4 d x)) = _
   rw [← mul_assoc,centralizerProduct_abs_det4 d x hx,show D (centralizerProductChart4 d x) =
     ENNReal.ofReal (|(chartFrame4 x).det * (companionCentralizerLinear4 d (x 3)).det|⁻¹ ^ 4) by
-      rw [D,centralizerProductChart4,Matrix.det_mul],← ENNReal.ofReal_mul (by positivity),abs_mul]
+      dsimp only [D]
+      rw [centralizerProductChart4,Matrix.det_mul],← ENNReal.ofReal_mul (by positivity),abs_mul]
   congr 2
   have hp := abs_ne_zero.mpr hx.1
   have ha := abs_ne_zero.mpr hx.2

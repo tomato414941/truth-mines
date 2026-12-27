@@ -215,4 +215,28 @@ theorem quarticIdealCountZ_le_pow (a : Fin 3 → ℤ) (c : ℤ) {m : ℕ} (hm : 
     have hh := Nat.pow_le_pow_left (card_monogenic_mod_le a c hm) 4
     rwa [← pow_mul] at hh)
 
+/-- The reduced coefficient occurring in the actual smoothed AFE has a
+uniform polynomial majorant on every integer quartic, including the
+reducible and singular completions of the elliptic locus. -/
+theorem quarticReducedCoeffZ_norm_le_pow (a : Fin 3 → ℤ) (c : ℤ) {m : ℕ} (hm : 0 < m) :
+    ‖(quarticReducedCoeffZ a c m : ℂ)‖ ≤ (m : ℝ)^17 := by
+  simp only [quarticReducedCoeffZ, Int.cast_sum, Int.cast_mul, Int.cast_natCast]
+  calc
+    _ ≤ ∑ d ∈ m.divisors, ‖(ArithmeticFunction.moebius (m/d) : ℂ) * (quarticIdealCountZ a c d : ℂ)‖ :=
+      norm_sum_le _ _
+    _ ≤ ∑ _d ∈ m.divisors, (m : ℝ)^16 := by
+      apply Finset.sum_le_sum
+      intro d hd
+      rw [norm_mul,Complex.norm_intCast,Complex.norm_natCast,← Int.cast_abs]
+      have hμ : (|ArithmeticFunction.moebius (m/d)| : ℝ) ≤ 1 := by
+        exact_mod_cast (ArithmeticFunction.abs_moebius_le_one (n := m/d))
+      have hN : (quarticIdealCountZ a c d : ℝ) ≤ (m : ℝ)^16 := by
+        exact_mod_cast (quarticIdealCountZ_le_pow a c (Nat.pos_of_mem_divisors hd)).trans
+          (Nat.pow_le_pow_left (Nat.le_of_dvd hm (Nat.dvd_of_mem_divisors hd)) 16)
+      exact mul_le_of_le_one_left (by positivity) hμ |>.trans hN
+    _ = (m.divisors.card : ℝ) * (m : ℝ)^16 := by simp
+    _ ≤ (m : ℝ)^17 := by
+      rw [pow_succ']
+      exact mul_le_mul_of_nonneg_right (by exact_mod_cast Nat.card_divisors_le_self m) (by positivity)
+
 end TruthMines.Results.GL4BeyondEndoscopy

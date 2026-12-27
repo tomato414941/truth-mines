@@ -45,7 +45,7 @@ theorem krylovFrame4_det_ne_zero_of_irreducible {F : Type*} [Field F]
     rw [P.basis_eq_pow]
     change (rationalRep A (AdjoinRoot.root A.charpoly ^ j.val) *ᵥ v) i = _
     rw [map_pow,rationalRep_root]
-    simp [v,Matrix.mulVec_single_one]
+    simp [v]
   exact hg ▸ g.det_ne_zero
 
 /-- The native coefficients (with the signs of the Steinberg base) of a
@@ -57,7 +57,9 @@ theorem matrix_charpoly_eq_steinberg4 {F : Type*} [Field F] (A : Matrix (Fin 4) 
     A.charpoly = steinbergCharPoly 4 (matrixQuarticCoeff4 A) A.det := by
   have hd : A.charpoly.natDegree = 4 := by simp [Matrix.charpoly_natDegree_eq_dim]
   have h0 : A.charpoly.coeff 0 = A.det := by
-    simpa using (Matrix.det_eq_sign_charpoly_coeff A).symm
+    have h := (Matrix.det_eq_sign_charpoly_coeff A).symm
+    norm_num at h
+    exact h
   have h4 : A.charpoly.coeff 4 = 1 := by simpa only [hd] using A.charpoly_monic.coeff_natDegree
   rw [steinbergCharPoly4_eq]
   apply Polynomial.ext
@@ -69,8 +71,8 @@ theorem matrix_charpoly_eq_steinberg4 {F : Type*} [Field F] (A : Matrix (Fin 4) 
     have hlt' : A.charpoly.natDegree < n := by omega
     rw [coeff_eq_zero_of_natDegree_lt hlt']
     simp [coeff_add,coeff_X_pow,C_mul_X_pow_eq_monomial,coeff_monomial,coeff_C,coeff_X,
-      show 0 ≠ n by omega,show 1 ≠ n by omega,show 2 ≠ n by omega,show 3 ≠ n by omega,
-      show 4 ≠ n by omega]
+      show n ≠ 0 by omega,show 1 ≠ n by omega,show 2 ≠ n by omega,show 3 ≠ n by omega,
+      show n ≠ 4 by omega]
 
 /-- A genuine cyclic matrix satisfies its companion recurrence; the last
 column is derived directly from Cayley--Hamilton. -/
