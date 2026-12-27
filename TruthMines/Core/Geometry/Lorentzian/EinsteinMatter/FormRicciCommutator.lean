@@ -59,7 +59,8 @@ theorem formField_eval_smoothAt {k : ℕ} (A : CoefficientSmoothForm E M ℝ k)
   filter_upwards [c.open_source.mem_nhds hp] with q hq
   have eq := chartForm_at A.field p q hq (fun i => Y i q)
   change A.field q (fun i => Y i q) = B (c q) (fun i => V i (c q))
-  simpa only [V,c.left_inv hq,AtlasConnection.coordinateVelocity,B,c] using eq.symm
+  have hq' : (chartAt E p).symm ((chartAt E p) q) = q := c.left_inv hq
+  simpa only [V,AtlasConnection.coordinateVelocity,B,c,hq'] using eq.symm
 
 /-- Smoothness on an open set of the actual scalar two-form evaluation. -/
 theorem formTwo_eval_smoothOn (A : CoefficientSmoothForm E M ℝ 2)
