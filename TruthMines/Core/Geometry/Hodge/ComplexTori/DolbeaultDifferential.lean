@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Geometry.Hodge.ComplexDifferential
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.HodgeDecomposition
 import Mathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap
 import Mathlib.Tactic.Module
@@ -28,71 +29,9 @@ variable {E F : Type*}
 variable [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E]
 variable [NormedAddCommGroup F] [NormedSpace ℝ F] [NormedSpace ℂ F] [IsScalarTower ℝ ℂ F]
 
-/-- Holomorphic part of a real-linear map of the complex tangent spaces. -/
-public def plusPart (B : E →L[ℝ] F) : E →L[ℝ] F :=
-  (1/2 : ℂ) • (B - Complex.I • B.comp (Slots.J E))
-
-/-- Antiholomorphic part of a real-linear map of the complex tangent spaces. -/
-@[expose]
-public def minusPart (B : E →L[ℝ] F) : E →L[ℝ] F :=
-  (1/2 : ℂ) • (B + Complex.I • B.comp (Slots.J E))
-
-theorem plusPart_J (B : E →L[ℝ] F) (v : E) :
-    plusPart B (Complex.I • v) = Complex.I • plusPart B v := by
-  have hI : Complex.I • (Complex.I • v) = -v := by
-    rw [smul_smul, Complex.I_mul_I, neg_one_smul]
-  simp only [plusPart, smul_apply, sub_apply, ContinuousLinearMap.comp_apply, Slots.J_apply, hI, map_neg,
-    smul_neg, sub_neg_eq_add, smul_sub, smul_smul]
-  module_nf
-  rw [Complex.I_sq]
-  module
-
-/-- The antiholomorphic part reverses the imaginary unit. -/
-public theorem minusPart_J (B : E →L[ℝ] F) (v : E) :
-    minusPart B (Complex.I • v) = -Complex.I • minusPart B v := by
-  have hI : Complex.I • (Complex.I • v) = -v := by
-    rw [smul_smul, Complex.I_mul_I, neg_one_smul]
-  simp only [minusPart, smul_apply, add_apply, ContinuousLinearMap.comp_apply, Slots.J_apply, hI,
-    map_neg, smul_neg, smul_add, smul_smul]
-  module_nf
-  rw [Complex.I_sq]
-  module
-
-/-- The holomorphic and antiholomorphic parts recover the original map. -/
-public theorem sum_parts (B : E →L[ℝ] F) : plusPart B + minusPart B = B := by
-  ext v
-  simp only [plusPart, minusPart, smul_apply, sub_apply, add_apply, ContinuousLinearMap.comp_apply,
-    Slots.J_apply]
-  module
-
-/-- Decompose complex scalar multiplication into two real components. -/
-public theorem complex_smul_components (c : ℂ) (z : E) :
-    c • z = c.re • z + c.im • (Complex.I • z) := by
-  calc
-    _ = ((c.re : ℂ) + (c.im : ℂ) * Complex.I) • z :=
-      congrArg (fun d : ℂ => d • z) (Complex.re_add_im c).symm
-    _ = _ := by
-      rw [add_smul, mul_smul]
-      have hr : (c.re : ℂ) • z = c.re • z := algebraMap_smul ℂ c.re z
-      have hi : (c.im : ℂ) • (Complex.I • z) = c.im • (Complex.I • z) :=
-        algebraMap_smul ℂ c.im (Complex.I • z)
-      rw [hr, hi]
-
-theorem plusPart_complex_smul (B : E →L[ℝ] F) (c : ℂ) (v : E) :
-    plusPart B (c • v) = c • plusPart B v := by
-  rw [complex_smul_components c v, map_add, map_smul, map_smul, plusPart_J]
-  exact (complex_smul_components c (plusPart B v)).symm
-
-/-- The antiholomorphic part is complex-antilinear. -/
-public theorem minusPart_complex_smul (B : E →L[ℝ] F) (c : ℂ) (v : E) :
-    minusPart B (c • v) = (starRingEnd ℂ) c • minusPart B v := by
-  rw [complex_smul_components c v, map_add, map_smul, map_smul, minusPart_J]
-  simpa only [Complex.conj_re, Complex.conj_im, neg_smul, smul_neg, neg_one_smul] using
-    (complex_smul_components ((starRingEnd ℂ) c) (minusPart B v)).symm
-
 variable {k : ℕ}
 
-theorem fderiv_preserves_hodge_weight (a : E → Alt k E) (p : ℕ) (x v : E)
+public theorem fderiv_preserves_hodge_weight (a : E → Alt k E) (p : ℕ) (x v : E)
     (ha : DifferentiableAt ℝ a x)
     (hK : ∀ y : E, K (a y) = weight k p • a y) :
     K (fderiv ℝ a x v) = weight k p • fderiv ℝ a x v := by
@@ -129,7 +68,7 @@ theorem alternatize_rotationCharacter (B : E →L[ℝ] Alt k E) (r s : ℂ)
   simp only [zsmul_eq_mul, smul_eq_mul]
   ring
 
-theorem plusPart_hodge_value (B : E →L[ℝ] Alt k E) (p : ℕ)
+public theorem plusPart_hodge_value (B : E →L[ℝ] Alt k E) (p : ℕ)
     (hB : ∀ v, K (B v) = weight k p • B v) (v : E) :
     K (plusPart B v) = weight k p • plusPart B v := by
   simp only [plusPart, smul_apply, sub_apply, ContinuousLinearMap.comp_apply, map_smul, map_sub,
@@ -216,29 +155,30 @@ public theorem lift_formWeightPart (p : ℕ) (a : TorusSmoothForm L k) :
     (formWeightPart p a).lift = boundedWeight p ∘ a.lift :=
   TorusSmoothForm.lift_ofPeriodic _ _ _
 
-theorem formWeightPart_pure (p : ℕ) (a : TorusSmoothForm L k) (x : E) :
+public theorem formWeightPart_pure (p : ℕ) (a : TorusSmoothForm L k) (x : E) :
     K ((formWeightPart p a).lift x) =
       weight k p • (formWeightPart p a).lift x := by
   rw [lift_formWeightPart, Function.comp_apply, boundedWeight_eq]
   exact (K_split (a.lift x)).2 p
 
-def OnWeight (p : ℕ) (a : TorusSmoothForm L k) : Prop :=
+@[expose]
+public def OnWeight (p : ℕ) (a : TorusSmoothForm L k) : Prop :=
   ∀ x, K (a.lift x) = weight k p • a.lift x
 
-theorem formWeightPart_add (p : ℕ) (a b : TorusSmoothForm L k) :
+public theorem formWeightPart_add (p : ℕ) (a b : TorusSmoothForm L k) :
     formWeightPart p (a + b) = formWeightPart p a + formWeightPart p b := by
   apply TorusSmoothForm.ext_of_lift
   simp only [TorusSmoothForm.lift_add, lift_formWeightPart]
   funext x
   exact _root_.map_add (boundedWeight p) _ _
 
-theorem formWeightPart_zero (p : ℕ) : formWeightPart p (0 : TorusSmoothForm L k) = 0 := by
+public theorem formWeightPart_zero (p : ℕ) : formWeightPart p (0 : TorusSmoothForm L k) = 0 := by
   apply TorusSmoothForm.ext_of_lift
   simp only [lift_formWeightPart, TorusSmoothForm.lift_zero]
   funext x
   exact _root_.map_zero (boundedWeight p)
 
-theorem formWeightPart_of_weight (p q : ℕ) (hq : q ≤ k) (a : TorusSmoothForm L k)
+public theorem formWeightPart_of_weight (p q : ℕ) (hq : q ≤ k) (a : TorusSmoothForm L k)
     (ha : OnWeight q a) :
     formWeightPart p a = if q = p then a else 0 := by
   have h (x : E) := isolateWeight_eq_of_eigen K k p q hq (ha x)
@@ -287,11 +227,11 @@ theorem exteriorD_type_split (p : ℕ) (hp : p ≤ k) (a : TorusSmoothForm L k)
   simp only [zero_add, add_zero]
   exact add_comm _ _
 
-theorem dTypeMinus_weight (p : ℕ) (a : TorusSmoothForm L k) :
+public theorem dTypeMinus_weight (p : ℕ) (a : TorusSmoothForm L k) :
     OnWeight p (dTypeMinus p a) :=
   formWeightPart_pure p _
 
-theorem dTypePlus_weight (p : ℕ) (a : TorusSmoothForm L k) :
+public theorem dTypePlus_weight (p : ℕ) (a : TorusSmoothForm L k) :
     OnWeight (p+1) (dTypePlus p a) :=
   formWeightPart_pure (p+1) _
 
@@ -314,7 +254,7 @@ theorem dTypeMinus_squared (p : ℕ) (hp : p ≤ k) (a : TorusSmoothForm L k)
   exact hproj
 
 
-theorem formWeightPart_smul (p : ℕ) (z : ℂ) (a : TorusSmoothForm L k) :
+public theorem formWeightPart_smul (p : ℕ) (z : ℂ) (a : TorusSmoothForm L k) :
     formWeightPart p (z • a) = z • formWeightPart p a := by
   apply TorusSmoothForm.ext_of_lift
   simp only [TorusSmoothForm.lift_smul, lift_formWeightPart]

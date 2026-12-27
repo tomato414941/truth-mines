@@ -1,0 +1,67 @@
+/- SPDX-License-Identifier: MIT -/
+module
+
+public import TruthMines.Core.NumberTheory.Automorphic.Minuscule.Cosets
+
+/-!
+# Spherical double-coset action on the actual fixed space
+
+One sums over the cosets xK, i.e. classes under right multiplication by K.
+The resulting operator applies to any complex representation, and its
+evaluation on unramified induction gives the familiar pointwise formula.
+-/
+
+@[expose] public section
+
+set_option autoImplicit false
+
+namespace TruthMines.Core.NumberTheory.Automorphic
+
+open scoped BigOperators
+
+noncomputable section
+
+variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
+variable {V : Type*} [AddCommGroup V] [Module ℂ V]
+
+/-- Representatives of a coset act identically on a vector fixed by the
+actual finite-place integer subgroup. -/
+theorem sphericalAction_eq_of_coset_eq (v : Arith.FinPlace K)
+    (ρ : Representation ℂ (FinitePlaceGL n v) V) (w : sphericalInvariants v ρ)
+    {x y : FinitePlaceGL n v}
+    (h : QuotientGroup.mk (s := finitePlaceIntegralSubgroup n v) x = QuotientGroup.mk y) :
+    ρ x w.val = ρ y w.val :=
+  subgroupAction_eq_of_coset_eq (G := FinitePlaceGL n v) (V := V)
+    (finitePlaceIntegralSubgroup n v) ρ w h
+
+/-- The unnormalized spherical double-coset operator, with the integer
+subgroup of volume one. -/
+def sphericalHeckeOperator (v : Arith.FinPlace K) (a : FinitePlaceGL n v)
+    (ρ : Representation ℂ (FinitePlaceGL n v) V) :
+    sphericalInvariants v ρ →ₗ[ℂ] sphericalInvariants v ρ :=
+  doubleCosetOperator (G := FinitePlaceGL n v) (V := V) (finitePlaceIntegralSubgroup n v)
+    a (sphericalCosetSupport_finite v a) ρ
+
+private def principalValueAtLinear (v : Arith.FinPlace K) (α : Fin n → ℂˣ)
+    (g : FinitePlaceGL n v) : UnramifiedPrincipalSeriesSpace v α →ₗ[ℂ] ℂ where
+  toFun w := w.val.val g
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+/-- Evaluation of the reusable fixed-space operator is the actual
+coset sum on normalized unramified induction. -/
+theorem sphericalHeckeOperator_valueAt (v : Arith.FinPlace K) (a : FinitePlaceGL n v)
+    (α : Fin n → ℂˣ) (w : UnramifiedSphericalSpace v α) (g : FinitePlaceGL n v) :
+    UnramifiedSphericalSpace.valueAt v α
+      (sphericalHeckeOperator (V := UnramifiedPrincipalSeriesSpace v α)
+        v a (unramifiedPrincipalSeries v α) w) g =
+      sphericalDoubleCosetValue v a α w g := by
+  change principalValueAtLinear v α g
+    (∑ c ∈ (sphericalCosetSupport_finite v a).toFinset,
+      unramifiedPrincipalSeries v α (Quotient.out c) w.val) = _
+  rw [map_sum]
+  rfl
+
+end
+
+end TruthMines.Core.NumberTheory.Automorphic

@@ -4,7 +4,7 @@ public import Mathlib.MeasureTheory.Integral.Pi
 public import Mathlib.MeasureTheory.Function.ContinuousMapDense
 public import Mathlib.Topology.ContinuousMap.Compact
 public import Mathlib.Analysis.Complex.Basic
-public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import TruthMines.Core.OperatorTheory.OsterwalderSchrader.HilbertBasis
 public import Mathlib.Analysis.Normed.Operator.Bilinear
 public import Mathlib.Topology.Algebra.InfiniteSum.Real
 
@@ -20,7 +20,7 @@ remaining path in order.
 
 @[expose] public section
 
-open MeasureTheory InnerProductSpace
+open MeasureTheory InnerProductSpace TruthMines.Core.OperatorTheory.OsterwalderSchrader
 open scoped BigOperators ComplexConjugate InnerProductSpace
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace
@@ -32,63 +32,52 @@ universe u v w
 variable {H : Type u} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
 
 omit [CompleteSpace H] in
-private theorem parseval_sq {J : Type w} (b : HilbertBasis J ℂ H) (x : H) :
-    HasSum (fun j => ‖⟪x, b j⟫_ℂ‖ ^ 2) (‖x‖ ^ 2) := by
-  have hs := Complex.reCLM.hasSum (b.hasSum_inner_mul_inner x x)
-  have he (j : J) : (⟪x, b j⟫_ℂ * ⟪b j, x⟫_ℂ).re = ‖⟪x, b j⟫_ℂ‖ ^ 2 := by
-    have h : ⟪x, b j⟫_ℂ * ⟪b j, x⟫_ℂ = ((‖⟪x, b j⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
-      rw [← inner_conj_symm (b j) x, Complex.ofReal_pow]
-      exact RCLike.mul_conj (⟪x, b j⟫_ℂ)
-    rw [h, Complex.ofReal_re]
-  have hself : (⟪x, x⟫_ℂ).re = ‖x‖ ^ 2 := inner_self_eq_norm_sq (𝕜 := ℂ) x
-  simpa only [Function.comp_apply, Complex.reCLM_apply, he, hself] using hs
-
-omit [CompleteSpace H] in
-set_option maxHeartbeats 1200000 in
-/-- An absolutely nuclear positive rank-one series has a basis-independent
+/-- An absolutely nuclear paired rank-one series has a basis-independent
 diagonal trace after multiplication by any bounded linear operator. -/
-private theorem hasSum_diagonal_of_rankOne {I : Type v} {J : Type w}
-    (a : I → ℝ) (v : I → H) (ha : ∀ i, 0 ≤ a i)
-    (hm : Summable (fun i => a i * ‖v i‖ ^ 2))
+private theorem hasSum_diagonal_of_pairedRankOne {I : Type v} {J : Type w}
+    (a : I → ℝ) (u v : I → H) (ha : ∀ i, 0 ≤ a i)
+    (hu : Summable (fun i => a i * ‖u i‖ ^ 2)) (hv : Summable (fun i => a i * ‖v i‖ ^ 2))
     (T S : H →L[ℂ] H)
-    (hT : HasSum (fun i => (a i : ℂ) • rankOne ℂ (v i) (v i)) T)
+    (hT : HasSum (fun i => (a i : ℂ) • rankOne ℂ (u i) (v i)) T)
     (b : HilbertBasis J ℂ H) :
     HasSum (fun j => ⟪b j, S (T (b j))⟫_ℂ)
-      (∑' i, (a i : ℂ) * ⟪v i, S (v i)⟫_ℂ) := by
+      (∑' i, (a i : ℂ) * ⟪v i, S (u i)⟫_ℂ) := by
   let F : I → J → ℂ := fun i j =>
-    (a i : ℂ) * (⟪v i, b j⟫_ℂ * ⟪b j, S (v i)⟫_ℂ)
+    (a i : ℂ) * (⟪v i, b j⟫_ℂ * ⟪b j, S (u i)⟫_ℂ)
   let B : I → J → ℝ := fun i j =>
-    a i / 2 * (‖⟪v i, b j⟫_ℂ‖ ^ 2 + ‖⟪S (v i), b j⟫_ℂ‖ ^ 2)
+    a i / 2 * (‖⟪v i, b j⟫_ℂ‖ ^ 2 + ‖⟪S (u i), b j⟫_ℂ‖ ^ 2)
   have hBound (i : I) (j : J) : ‖F i j‖ ≤ B i j := by
-    have he : ‖⟪b j, S (v i)⟫_ℂ‖ = ‖⟪S (v i), b j⟫_ℂ‖ := by
-      rw [← inner_conj_symm (b j) (S (v i)), RCLike.norm_conj]
+    have he : ‖⟪b j, S (u i)⟫_ℂ‖ = ‖⟪S (u i), b j⟫_ℂ‖ := by
+      rw [← inner_conj_symm (b j) (S (u i)), RCLike.norm_conj]
     dsimp only [F, B]
     rw [norm_mul, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (ha i), he]
-    have hab : ‖⟪v i, b j⟫_ℂ‖ * ‖⟪S (v i), b j⟫_ℂ‖ ≤
-        (‖⟪v i, b j⟫_ℂ‖ ^ 2 + ‖⟪S (v i), b j⟫_ℂ‖ ^ 2) / 2 := by
-      nlinarith [sq_nonneg (‖⟪v i, b j⟫_ℂ‖ - ‖⟪S (v i), b j⟫_ℂ‖)]
+    have hab : ‖⟪v i, b j⟫_ℂ‖ * ‖⟪S (u i), b j⟫_ℂ‖ ≤
+        (‖⟪v i, b j⟫_ℂ‖ ^ 2 + ‖⟪S (u i), b j⟫_ℂ‖ ^ 2) / 2 := by
+      nlinarith [sq_nonneg (‖⟪v i, b j⟫_ℂ‖ - ‖⟪S (u i), b j⟫_ℂ‖)]
     exact (mul_le_mul_of_nonneg_left hab (ha i)).trans_eq (by ring)
-  have hBRow (i : I) : HasSum (B i) (a i / 2 * (‖v i‖ ^ 2 + ‖S (v i)‖ ^ 2)) :=
-    ((parseval_sq b (v i)).add (parseval_sq b (S (v i)))).mul_left _
+  have hBRow (i : I) : HasSum (B i) (a i / 2 * (‖v i‖ ^ 2 + ‖S (u i)‖ ^ 2)) :=
+    by
+      simpa only [B, norm_inner_symm (b _) _] using
+        ((hasSum_sq_basis b (v i)).add (hasSum_sq_basis b (S (u i)))).mul_left (a i / 2)
   have hNormRow (i : I) : Summable (fun j => ‖F i j‖) :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (hBound i) (hBRow i).summable
   have hNormRows : Summable (fun i => ∑' j, ‖F i j‖) := by
     refine Summable.of_nonneg_of_le (fun i => tsum_nonneg fun _ => norm_nonneg _) ?_
-      (hm.mul_left ((1 + ‖S‖ ^ 2) / 2))
+      ((hv.add (hu.mul_left (‖S‖ ^ 2))).mul_left (1 / 2))
     intro i
-    have hS : ‖S (v i)‖ ^ 2 ≤ ‖S‖ ^ 2 * ‖v i‖ ^ 2 := by
+    have hS : ‖S (u i)‖ ^ 2 ≤ ‖S‖ ^ 2 * ‖u i‖ ^ 2 := by
       rw [← mul_pow]
       exact pow_le_pow_left₀ (norm_nonneg _) (S.le_opNorm _) _
     calc
       _ ≤ ∑' j, B i j := (hNormRow i).tsum_le_tsum (hBound i) (hBRow i).summable
-      _ = a i / 2 * (‖v i‖ ^ 2 + ‖S (v i)‖ ^ 2) := (hBRow i).tsum_eq
-      _ ≤ a i / 2 * (‖v i‖ ^ 2 + ‖S‖ ^ 2 * ‖v i‖ ^ 2) :=
+      _ = a i / 2 * (‖v i‖ ^ 2 + ‖S (u i)‖ ^ 2) := (hBRow i).tsum_eq
+      _ ≤ a i / 2 * (‖v i‖ ^ 2 + ‖S‖ ^ 2 * ‖u i‖ ^ 2) :=
         mul_le_mul_of_nonneg_left (add_le_add (le_refl _) hS) (div_nonneg (ha i) (by norm_num))
       _ = _ := by ring
   have hF : Summable (Function.uncurry F) :=
     Summable.of_norm ((summable_prod_of_nonneg (fun _ => norm_nonneg _)).2 ⟨hNormRow, hNormRows⟩)
-  have hRow (i : I) : (∑' j, F i j) = (a i : ℂ) * ⟪v i, S (v i)⟫_ℂ :=
-    ((b.hasSum_inner_mul_inner (v i) (S (v i))).mul_left (a i : ℂ)).tsum_eq
+  have hRow (i : I) : (∑' j, F i j) = (a i : ℂ) * ⟪v i, S (u i)⟫_ℂ :=
+    ((b.hasSum_inner_mul_inner (v i) (S (u i))).mul_left (a i : ℂ)).tsum_eq
   have hDiag (j : J) : (∑' i, F i j) = ⟪b j, S (T (b j))⟫_ℂ := by
     let L : (H →L[ℂ] H) →L[ℂ] ℂ :=
       ((innerSL ℂ (b j)).comp S).comp (ContinuousLinearMap.apply ℂ H (b j))
@@ -97,7 +86,7 @@ private theorem hasSum_diagonal_of_rankOne {I : Type v} {J : Type w}
     rw [← h]
     apply tsum_congr
     intro i
-    change F i j = ⟪b j, S (((a i : ℂ) • rankOne ℂ (v i) (v i)) (b j))⟫_ℂ
+    change F i j = ⟪b j, S (((a i : ℂ) • rankOne ℂ (u i) (v i)) (b j))⟫_ℂ
     simp only [F, smul_apply, rankOne_apply, map_smul, inner_smul_right]
   have hSum := hF.prod_symm.prod.hasSum
   change HasSum (fun j => ∑' i, F i j) (∑' j, ∑' i, F i j) at hSum
@@ -114,41 +103,6 @@ noncomputable section
 
 universe u
 variable {X : Type u} [TopologicalSpace X]
-
-/-- Ordered kernel chain with a terminal observable.  Its coordinates are
-the successive sites after the fixed initial site. -/
-private def chain (K : X × X → ℂ) (f : X → ℂ) :
-    (n : ℕ) → X × (Fin n → X) → ℂ
-  | 0, z => f z.1
-  | n + 1, z => K (z.1, z.2 0) * chain K f n (z.2 0, Fin.tail z.2)
-
-private theorem continuous_chain {K : X × X → ℂ} {f : X → ℂ}
-    (hK : Continuous K) (hf : Continuous f) (n : ℕ) : Continuous (chain K f n) := by
-  induction n with
-  | zero => exact hf.comp continuous_fst
-  | succ n ih =>
-    change Continuous fun z : X × (Fin (n + 1) → X) =>
-      K (z.1, z.2 0) * chain K f n (z.2 0, Fin.tail z.2)
-    have h0 : Continuous (fun z : X × (Fin (n + 1) → X) => z.2 0) :=
-      (continuous_apply 0).comp continuous_snd
-    have ht : Continuous (fun z : X × (Fin (n + 1) → X) => Fin.tail z.2) :=
-      continuous_pi fun i => (continuous_apply i.succ).comp continuous_snd
-    exact (hK.comp (continuous_fst.prodMk h0)).mul (ih.comp (h0.prodMk ht))
-
-omit [TopologicalSpace X] in
-private theorem chain_eq_path (K : X × X → ℂ) (f : X → ℂ) (n : ℕ)
-    (z : Fin (n + 1) → X) :
-    chain K f n (z 0, Fin.tail z) =
-      (∏ i : Fin n, K (z i.castSucc, z i.succ)) * f (z (Fin.last n)) := by
-  induction n with
-  | zero => simp [chain]
-  | succ n ih =>
-    rw [chain, Fin.prod_univ_succ]
-    change K (z 0, z 1) * chain K f n (Fin.tail z 0, Fin.tail (Fin.tail z)) = _
-    rw [ih]
-    simp only [Fin.tail_def, Fin.castSucc_zero, Fin.succ_zero_eq_one,
-      Fin.castSucc_succ, Fin.succ_last]
-    ring
 
 variable [CompactSpace X] [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X]
   (μ : Measure X) [IsProbabilityMeasure μ]
@@ -172,80 +126,233 @@ private theorem integral_fin_succ {n : ℕ} (F : (Fin (n + 1) → X) → ℂ)
     _ = ∫ u, ∫ x, F (e (u, x)) ∂μx ∂μ := integral_prod _ hInt
     _ = _ := by simp only [heval, μx]
 
-/-- Integrating a whole path agrees with iterated applications of the
-continuous integral operator, for every initial configuration. -/
-private theorem integral_chain_eq_iterate {K : X × X → ℂ}
-    (hK : Continuous K) (A : C(X, ℂ) → C(X, ℂ))
-    (hA : ∀ (f : C(X, ℂ)) (u : X), A f u = ∫ v, K (u, v) * f v ∂μ)
-    (n : ℕ) (f : C(X, ℂ)) (u : X) :
-    (∫ x, chain K f n (u, x) ∂(Measure.pi fun _ : Fin n => μ)) = (A^[n] f) u := by
-  induction n generalizing u with
-  | zero => simp [chain]
-  | succ n ih =>
-    have hF : Continuous (fun x : Fin (n + 1) → X => chain K f (n + 1) (u, x)) :=
-      (continuous_chain hK f.continuous (n + 1)).comp (continuous_const.prodMk continuous_id)
-    rw [integral_fin_succ μ _ hF, Function.iterate_succ_apply', hA]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun v => ?_)
-    simp only [chain, Fin.cons_zero, Fin.tail_cons, integral_const_mul, ih]
-
-private def pathPrefix (K : C(X × X, ℂ)) (n : ℕ) : C((Fin (n + 1) → X), ℂ) :=
-  ⟨fun z => ∏ i : Fin n, K (z i.castSucc, z i.succ),
-    continuous_finsetProd _ fun _ _ =>
-      K.continuous.comp ((continuous_apply _).prodMk (continuous_apply _))⟩
-
 private def endToStart (n : ℕ) : C((Fin (n + 1) → X), X × X) :=
   ⟨fun z => (z (Fin.last n), z 0), (continuous_apply _).prodMk (continuous_apply _)⟩
 
-/-- Integrating a single distinguished last edge of the closed path,
-regarded as a bounded linear functional of that edge. -/
-private def closedPathFunctional (K : C(X × X, ℂ)) (n : ℕ) :
+/-- Integrate a fixed continuous prefix and one variable closing edge. -/
+private def closingKernelFunctional {n : ℕ} (P : C((Fin (n + 1) → X), ℂ)) :
     C(X × X, ℂ) →L[ℂ] ℂ := by
   let Y := Fin (n + 1) → X
   let μn : Measure Y := Measure.pi fun _ => μ
   exact (L1.integralCLM' ℂ (μ := μn)).comp
     ((ContinuousMap.toLp 1 μn ℂ).comp
-      ((ContinuousLinearMap.mul ℂ C(Y, ℂ) (pathPrefix K n)).comp
+      ((ContinuousLinearMap.mul ℂ C(Y, ℂ) P).comp
         (ContinuousMap.compCLM ℂ ℂ (endToStart n))))
 
-private theorem closedPathFunctional_apply (K L : C(X × X, ℂ)) (n : ℕ) :
-    closedPathFunctional μ K n L =
-      ∫ z : Fin (n + 1) → X, (∏ i : Fin n, K (z i.castSucc, z i.succ)) * L (z (Fin.last n), z 0)
-        ∂(Measure.pi fun _ => μ) := by
+private theorem closingKernelFunctional_apply {n : ℕ} (P : C((Fin (n + 1) → X), ℂ))
+    (L : C(X × X, ℂ)) :
+    closingKernelFunctional μ P L =
+      ∫ z, P z * L (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ) := by
   let μn : Measure (Fin (n + 1) → X) := Measure.pi fun _ => μ
-  let H : C((Fin (n + 1) → X), ℂ) := pathPrefix K n * L.comp (endToStart n)
-  change L1.integralCLM' ℂ ((ContinuousMap.toLp 1 μn ℂ) H) = _
+  let F : C((Fin (n + 1) → X), ℂ) := P * L.comp (endToStart n)
+  change L1.integralCLM' ℂ ((ContinuousMap.toLp 1 μn ℂ) F) = _
   rw [← L1.integral_eq' ℂ, L1.integral_eq_integral]
   apply integral_congr_ae
-  filter_upwards [ContinuousMap.coeFn_toLp (p := 1) μn (𝕜 := ℂ) H] with z hz
+  filter_upwards [ContinuousMap.coeFn_toLp (p := 1) μn (𝕜 := ℂ) F] with z hz
   exact hz
 
-def outerKernel (f : C(X, ℂ)) : C(X × X, ℂ) :=
-  ⟨fun z => f z.1 * star (f z.2),
-    (f.continuous.comp continuous_fst).mul (continuous_star.comp (f.continuous.comp continuous_snd))⟩
+def pairedOuterKernel (f g : C(X, ℂ)) : C(X × X, ℂ) :=
+  ⟨fun z => f z.1 * star (g z.2),
+    (f.continuous.comp continuous_fst).mul (continuous_star.comp (g.continuous.comp continuous_snd))⟩
 
-private theorem closedPathFunctional_outer (K : C(X × X, ℂ))
-    (A : C(X, ℂ) → C(X, ℂ))
-    (hA : ∀ (f : C(X, ℂ)) (u : X), A f u = ∫ v, K (u, v) * f v ∂μ)
-    (n : ℕ) (f : C(X, ℂ)) :
-    closedPathFunctional μ K n (outerKernel f) =
-      ∫ u, star (f u) * (A^[n] f) u ∂μ := by
-  rw [closedPathFunctional_apply]
+def outerKernel (f : C(X, ℂ)) : C(X × X, ℂ) :=
+  pairedOuterKernel f f
+
+private def kernelFamilyChain (f : C(X, ℂ)) :
+    (n : ℕ) → (Fin n → C(X × X, ℂ)) → X × (Fin n → X) → ℂ
+  | 0, _, z => f z.1
+  | n + 1, K, z => K 0 (z.1, z.2 0) * kernelFamilyChain f n (Fin.tail K) (z.2 0, Fin.tail z.2)
+
+omit [CompactSpace X] [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X] in
+private theorem continuous_kernelFamilyChain (f : C(X, ℂ)) (n : ℕ)
+    (K : Fin n → C(X × X, ℂ)) : Continuous (kernelFamilyChain f n K) := by
+  induction n with
+  | zero => exact f.continuous.comp continuous_fst
+  | succ n ih =>
+    change Continuous fun z : X × (Fin (n + 1) → X) =>
+      K 0 (z.1, z.2 0) * kernelFamilyChain f n (Fin.tail K) (z.2 0, Fin.tail z.2)
+    have h0 : Continuous (fun z : X × (Fin (n + 1) → X) => z.2 0) :=
+      (continuous_apply 0).comp continuous_snd
+    have ht : Continuous (fun z : X × (Fin (n + 1) → X) => Fin.tail z.2) :=
+      continuous_pi fun i => (continuous_apply i.succ).comp continuous_snd
+    exact ((K 0).continuous.comp (continuous_fst.prodMk h0)).mul
+      ((ih (Fin.tail K)).comp (h0.prodMk ht))
+
+omit [CompactSpace X] [SecondCountableTopology X] [MeasurableSpace X] [BorelSpace X] in
+private theorem kernelFamilyChain_eq_path (f : C(X, ℂ)) (n : ℕ)
+    (K : Fin n → C(X × X, ℂ)) (z : Fin (n + 1) → X) :
+    kernelFamilyChain f n K (z 0, Fin.tail z) =
+      (∏ i : Fin n, K i (z i.castSucc, z i.succ)) * f (z (Fin.last n)) := by
+  induction n with
+  | zero => simp [kernelFamilyChain]
+  | succ n ih =>
+    rw [kernelFamilyChain, Fin.prod_univ_succ]
+    change K 0 (z 0, z 1) * kernelFamilyChain f n (Fin.tail K)
+      (Fin.tail z 0, Fin.tail (Fin.tail z)) = _
+    rw [ih]
+    simp only [Fin.tail_def, Fin.castSucc_zero, Fin.succ_zero_eq_one,
+      Fin.castSucc_succ, Fin.succ_last]
+    ring
+
+private def orderedContinuous {n : ℕ} (A : Fin n → C(X, ℂ) → C(X, ℂ)) (f : C(X, ℂ)) :
+    C(X, ℂ) :=
+  (List.ofFn A).foldr (fun B q => B q) f
+
+private theorem integral_kernelFamilyChain (n : ℕ)
+    (K : Fin n → C(X × X, ℂ)) (A : Fin n → C(X, ℂ) → C(X, ℂ))
+    (hA : ∀ i (f : C(X, ℂ)) (u : X), A i f u = ∫ v, K i (u, v) * f v ∂μ)
+    (f : C(X, ℂ)) (u : X) :
+    (∫ x, kernelFamilyChain f n K (u, x) ∂(Measure.pi fun _ : Fin n => μ)) =
+      orderedContinuous A f u := by
+  induction n generalizing u with
+  | zero => simp [kernelFamilyChain, orderedContinuous]
+  | succ n ih =>
+    have hF : Continuous (fun x : Fin (n + 1) → X => kernelFamilyChain f (n + 1) K (u, x)) :=
+      (continuous_kernelFamilyChain f (n + 1) K).comp (continuous_const.prodMk continuous_id)
+    rw [integral_fin_succ μ _ hF]
+    simp only [orderedContinuous, List.ofFn_succ, List.foldr_cons]
+    rw [hA]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun v => ?_)
+    have ht := ih (Fin.tail K) (Fin.tail A) (fun i => hA i.succ) v
+    simp only [kernelFamilyChain, Fin.cons_zero, Fin.tail_cons, integral_const_mul,
+      ht, orderedContinuous]
+    simp only [Fin.tail_def]
+
+/-- Integrate an open path with arbitrary continuous step kernels and
+an endpoint factor, against the actual finite product reference measure. -/
+theorem integral_openPath_eq_orderedContinuous (n : ℕ)
+    (K : Fin n → C(X × X, ℂ)) (A : Fin n → C(X, ℂ) → C(X, ℂ))
+    (hA : ∀ i (f : C(X, ℂ)) (u : X), A i f u = ∫ v, K i (u, v) * f v ∂μ)
+    (f : C(X, ℂ)) (u : X) :
+    (∫ x : Fin n → X,
+      (let z : Fin (n+1) → X := Fin.cons u x
+       (∏ i : Fin n, K i (z i.castSucc, z i.succ)) * f (z (Fin.last n)))
+        ∂(Measure.pi fun _ : Fin n => μ)) =
+      ((List.ofFn A).foldr (fun B q => B q) f) u := by
+  change _ = orderedContinuous A f u
+  rw [← integral_kernelFamilyChain μ n K A hA f u]
+  apply integral_congr_ae
+  filter_upwards with x
+  simpa only [Fin.cons_zero, Fin.tail_cons] using
+    (kernelFamilyChain_eq_path f n K (Fin.cons u x)).symm
+
+private def familyPrefix {n : ℕ} (K : Fin n → C(X × X, ℂ)) (F : C(X, ℂ)) :
+    C((Fin (n + 1) → X), ℂ) :=
+  ⟨fun z => (∏ i : Fin n, K i (z i.castSucc, z i.succ)) * F (z (Fin.last n)),
+    (continuous_finsetProd _ fun _ _ =>
+        (K _).continuous.comp ((continuous_apply _).prodMk (continuous_apply _))).mul
+      (F.continuous.comp (continuous_apply _))⟩
+
+/-- Ordered inhomogeneous steps and a terminal multiplier, with the closing
+rank-one kernel held separate from the complete prefix. -/
+private theorem integral_familyPrefix_pairedOuterKernel {n : ℕ}
+    (K : Fin n → C(X × X, ℂ)) (A : Fin n → C(X, ℂ) → C(X, ℂ))
+    (hA : ∀ i (f : C(X, ℂ)) (u : X), A i f u = ∫ v, K i (u, v) * f v ∂μ)
+    (F f g : C(X, ℂ)) :
+    (∫ z, familyPrefix K F z * pairedOuterKernel f g (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) =
+      ∫ u, star (g u) * orderedContinuous A (F * f) u ∂μ := by
   have hcont : Continuous (fun z : Fin (n + 1) → X =>
-      (∏ i : Fin n, K (z i.castSucc, z i.succ)) * outerKernel f (z (Fin.last n), z 0)) :=
-    (pathPrefix K n * (outerKernel f).comp (endToStart n)).continuous
+      familyPrefix K F z * pairedOuterKernel f g (z (Fin.last n), z 0)) :=
+    (familyPrefix K F * (pairedOuterKernel f g).comp (endToStart n)).continuous
   rw [integral_fin_succ μ _ hcont]
   refine integral_congr_ae (Filter.Eventually.of_forall fun u => ?_)
-  change _ = star (f u) * (A^[n] f) u
-  rw [← integral_chain_eq_iterate μ K.continuous A hA n f u, ← integral_const_mul]
+  change _ = star (g u) * orderedContinuous A (F * f) u
+  rw [← integral_kernelFamilyChain μ n K A hA (F * f) u, ← integral_const_mul]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-  have hp := chain_eq_path (⇑K) (⇑f) n (Fin.cons u x)
+  have hp := kernelFamilyChain_eq_path (F * f) n K (Fin.cons u x)
   simp only [Fin.cons_zero, Fin.tail_cons] at hp
-  change _ = star (f u) * chain K f n (u, x)
+  change _ = star (g u) * kernelFamilyChain (F * f) n K (u, x)
   rw [hp]
-  simp only [outerKernel, ContinuousMap.coe_mk, Fin.cons_zero]
+  simp only [familyPrefix, pairedOuterKernel, ContinuousMap.coe_mk, ContinuousMap.mul_apply, Fin.cons_zero]
   ring
 
 universe v w q
+/-- A closed trace with different summably controlled left and right
+features on its distinguished rank-one edge. -/
+theorem closedPath_hasSum_diagonal_of_pairedPrefix
+    {H : Type q} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {I : Type v} {J : Type w} {n : ℕ}
+    (P : C((Fin (n + 1) → X), ℂ)) (K : C(X × X, ℂ))
+    (a : I → ℝ) (φ ψ : I → C(X, ℂ)) (u v : I → H)
+    (ha : ∀ i, 0 ≤ a i) (hu : Summable (fun i => a i * ‖u i‖ ^ 2))
+    (hv : Summable (fun i => a i * ‖v i‖ ^ 2))
+    (hK : HasSum (fun i => (a i : ℂ) • pairedOuterKernel (φ i) (ψ i)) K)
+    (T B : H →L[ℂ] H) (ht : HasSum (fun i => (a i : ℂ) • rankOne ℂ (u i) (v i)) T)
+    (hPair : ∀ i, ⟪v i, B (u i)⟫_ℂ =
+      ∫ z, P z * pairedOuterKernel (φ i) (ψ i) (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ))
+    (e : HilbertBasis J ℂ H) :
+    HasSum (fun j => ⟪e j, B (T (e j))⟫_ℂ)
+      (∫ z, P z * K (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) := by
+  have hg (i : I) : closingKernelFunctional μ P ((a i : ℂ) • pairedOuterKernel (φ i) (ψ i)) =
+      (a i : ℂ) * ⟪v i, B (u i)⟫_ℂ := by
+    rw [map_smul, closingKernelFunctional_apply, ← hPair, smul_eq_mul]
+  have hc : HasSum (fun i => (a i : ℂ) * ⟪v i, B (u i)⟫_ℂ)
+      (closingKernelFunctional μ P K) := by
+    simpa only [Function.comp_apply, hg] using (closingKernelFunctional μ P).hasSum hK
+  rw [← closingKernelFunctional_apply, ← hc.tsum_eq]
+  exact hasSum_diagonal_of_pairedRankOne a u v ha hu hv T B ht e
+
+/-- Once the last edge has the given absolutely summable expansion, the
+prefix need not be a power of a single transfer. It can incorporate
+bounded multipliers or different continuous one-step operators. -/
+theorem closedPath_hasSum_diagonal_of_prefix
+    {H : Type q} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {I : Type v} {J : Type w} {n : ℕ}
+    (P : C((Fin (n + 1) → X), ℂ)) (K : C(X × X, ℂ))
+    (a : I → ℝ) (φ : I → C(X, ℂ)) (v : I → H)
+    (ha : ∀ i, 0 ≤ a i) (hm : Summable (fun i => a i * ‖v i‖ ^ 2))
+    (hK : HasSum (fun i => (a i : ℂ) • outerKernel (φ i)) K)
+    (T B : H →L[ℂ] H) (ht : HasSum (fun i => (a i : ℂ) • rankOne ℂ (v i) (v i)) T)
+    (hPair : ∀ i, ⟪v i, B (v i)⟫_ℂ =
+      ∫ z, P z * outerKernel (φ i) (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ))
+    (e : HilbertBasis J ℂ H) :
+    HasSum (fun j => ⟪e j, B (T (e j))⟫_ℂ)
+      (∫ z, P z * K (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) :=
+  closedPath_hasSum_diagonal_of_pairedPrefix μ P K a φ φ v v ha hm hm hK T B ht hPair e
+
+/-- An ordered finite family can end with a paired-feature transfer. The
+left and right closing features need not coincide, as for slab observables. -/
+theorem closedPath_hasSum_diagonal_of_pairedSteps
+    {H : Type q} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {I : Type v} {J : Type w} {n : ℕ}
+    (step : Fin n → C(X × X, ℂ)) (A : Fin n → C(X, ℂ) → C(X, ℂ))
+    (hA : ∀ i (f : C(X, ℂ)) (x : X), A i f x = ∫ y, step i (x, y) * f y ∂μ)
+    (F : C(X, ℂ)) (K : C(X × X, ℂ))
+    (a : I → ℝ) (φ ψ : I → C(X, ℂ)) (u v : I → H)
+    (ha : ∀ i, 0 ≤ a i) (hu : Summable (fun i => a i * ‖u i‖ ^ 2))
+    (hv : Summable (fun i => a i * ‖v i‖ ^ 2))
+    (hK : HasSum (fun i => (a i : ℂ) • pairedOuterKernel (φ i) (ψ i)) K)
+    (T B : H →L[ℂ] H) (ht : HasSum (fun i => (a i : ℂ) • rankOne ℂ (u i) (v i)) T)
+    (hPair : ∀ i, ⟪v i, B (u i)⟫_ℂ =
+      ∫ x, star (ψ i x) * ((List.ofFn A).foldr (fun C g => C g) (F * φ i)) x ∂μ)
+    (e : HilbertBasis J ℂ H) :
+    HasSum (fun j => ⟪e j, B (T (e j))⟫_ℂ)
+      (∫ z : Fin (n + 1) → X, ((∏ i : Fin n, step i (z i.castSucc, z i.succ)) *
+        F (z (Fin.last n))) * K (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) := by
+  simpa only [familyPrefix, ContinuousMap.coe_mk] using
+    closedPath_hasSum_diagonal_of_pairedPrefix μ (familyPrefix step F) K a φ ψ u v ha hu hv hK T B ht
+      (fun i => (hPair i).trans (integral_familyPrefix_pairedOuterKernel μ step A hA F (φ i) (ψ i)).symm) e
+
+/-- A bounded ordered family of steps with a terminal multiplier has a
+Hilbert trace after one more transfer with the given nuclear expansion. -/
+theorem closedPath_hasSum_diagonal_of_steps
+    {H : Type q} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    {I : Type v} {J : Type w} {n : ℕ}
+    (step : Fin n → C(X × X, ℂ)) (A : Fin n → C(X, ℂ) → C(X, ℂ))
+    (hA : ∀ i (f : C(X, ℂ)) (u : X), A i f u = ∫ v, step i (u, v) * f v ∂μ)
+    (F : C(X, ℂ)) (K : C(X × X, ℂ))
+    (a : I → ℝ) (φ : I → C(X, ℂ)) (v : I → H)
+    (ha : ∀ i, 0 ≤ a i) (hm : Summable (fun i => a i * ‖v i‖ ^ 2))
+    (hK : HasSum (fun i => (a i : ℂ) • outerKernel (φ i)) K)
+    (T B : H →L[ℂ] H) (ht : HasSum (fun i => (a i : ℂ) • rankOne ℂ (v i) (v i)) T)
+    (hPair : ∀ i, ⟪v i, B (v i)⟫_ℂ =
+      ∫ u, star (φ i u) * ((List.ofFn A).foldr (fun C g => C g) (F * φ i)) u ∂μ)
+    (e : HilbertBasis J ℂ H) :
+    HasSum (fun j => ⟪e j, B (T (e j))⟫_ℂ)
+      (∫ z : Fin (n + 1) → X, ((∏ i : Fin n, step i (z i.castSucc, z i.succ)) *
+        F (z (Fin.last n))) * K (z (Fin.last n), z 0) ∂(Measure.pi fun _ => μ)) :=
+  closedPath_hasSum_diagonal_of_pairedSteps μ step A hA F K a φ φ v v ha hm hm hK T B ht hPair e
+
 /-- Exact closed path trace formula for an absolutely summable positive
 kernel expansion once its continuous features have been identified in the
 Hilbert representation. -/
@@ -264,25 +371,27 @@ theorem closedPath_hasSum_diagonal
     HasSum (fun j => ⟪e j, (T ^ (n + 1)) (e j)⟫_ℂ)
       (∫ z : Fin (n + 1) → X, (∏ i : Fin n, K (z i.castSucc, z i.succ)) * K (z (Fin.last n), z 0)
          ∂(Measure.pi fun _ => μ)) := by
-  have hg (i : I) :
-      closedPathFunctional μ K n ((a i : ℂ) • outerKernel (φ i)) =
-        (a i : ℂ) * ⟪v i, (T ^ n) (v i)⟫_ℂ := by
-    rw [map_smul, closedPathFunctional_outer μ K A hA n (φ i), hPair, smul_eq_mul]
-  have hc : HasSum (fun i => (a i : ℂ) * ⟪v i, (T ^ n) (v i)⟫_ℂ)
-      (closedPathFunctional μ K n K) := by
-    simpa only [Function.comp_apply, hg] using (closedPathFunctional μ K n).hasSum hK
-  rw [← closedPathFunctional_apply, ← hc.tsum_eq]
-  simpa only [pow_succ, mul_apply_eq_comp, ContinuousLinearMap.comp_apply] using
-    TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace.hasSum_diagonal_of_rankOne a v ha hm T (T ^ n) ht e
+  have hList (m : ℕ) (f : C(X, ℂ)) :
+      (List.ofFn (fun _ : Fin m => A)).foldr (fun C g => C g) f = (A^[m]) f := by
+    induction m with
+    | zero => rfl
+    | succ m ih =>
+      simp only [List.ofFn_succ, List.foldr_cons, ih, Function.iterate_succ_apply']
+  have h := closedPath_hasSum_diagonal_of_steps μ (fun _ : Fin n => K) (fun _ => A)
+    (fun _ => hA) 1 K a φ v ha hm hK T (T ^ n) ht
+    (by intro i; simpa only [one_mul, hList] using hPair i) e
+  simpa only [pow_succ, mul_apply_eq_comp, ContinuousMap.one_apply, mul_one] using h
+
 
 omit [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
 /-- Convert the additive periodic index used by the Wilson action to the
 ordered path with its one closing edge, including the one-slice torus. -/
-theorem integral_zmod_closedPath (K : X × X → ℂ) (n : ℕ) :
-    (∫ z : ZMod (n + 1) → X, ∏ i : ZMod (n + 1), K (z i, z (i + 1))
+theorem integral_zmod_closedPath_family (n : ℕ) (K : ZMod (n + 1) → X × X → ℂ) :
+    (∫ z : ZMod (n + 1) → X, ∏ i : ZMod (n + 1), K i (z i, z (i + 1))
       ∂(Measure.pi fun _ => μ)) =
     ∫ z : Fin (n + 1) → X,
-      (∏ i : Fin n, K (z i.castSucc, z i.succ)) * K (z (Fin.last n), z 0)
+      (∏ i : Fin n, K (ZMod.finEquiv (n + 1) i.castSucc) (z i.castSucc, z i.succ)) *
+        K (ZMod.finEquiv (n + 1) (Fin.last n)) (z (Fin.last n), z 0)
       ∂(Measure.pi fun _ => μ) := by
   let r := ZMod.finEquiv (n + 1)
   let e := MeasurableEquiv.piCongrLeft (fun _ : ZMod (n + 1) => X) r.toEquiv
@@ -302,12 +411,23 @@ theorem integral_zmod_closedPath (K : X × X → ℂ) (n : ℕ) :
   have hlast : Fin.last n + 1 = 0 := by
     apply Fin.ext
     rw [Fin.val_add, Fin.val_one', Nat.add_mod_mod, Fin.val_last, Nat.mod_self, Fin.val_zero]
-  rw [← hp.integral_comp' (fun z => ∏ i : ZMod (n + 1), K (z i, z (i + 1)))]
+  rw [← hp.integral_comp' (fun z => ∏ i : ZMod (n + 1), K i (z i, z (i + 1)))]
   refine integral_congr_ae (Filter.Eventually.of_forall fun z => ?_)
-  change (∏ i : ZMod (n + 1), K (e z i, e z (i + 1))) = _
-  rw [← r.toEquiv.prod_comp (fun j => K (e z j, e z (j + 1)))]
+  change (∏ i : ZMod (n + 1), K i (e z i, e z (i + 1))) = _
+  rw [← r.toEquiv.prod_comp (fun j => K j (e z j, e z (j + 1)))]
   simp only [RingEquiv.toEquiv_eq_coe, RingEquiv.coe_toEquiv, hadd, hv,
     Fin.prod_univ_castSucc, hi, hlast]
+  rfl
+
+omit [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X] [BorelSpace X] in
+/-- The periodic conversion for a constant family of step kernels. -/
+theorem integral_zmod_closedPath (K : X × X → ℂ) (n : ℕ) :
+    (∫ z : ZMod (n + 1) → X, ∏ i : ZMod (n + 1), K (z i, z (i + 1))
+      ∂(Measure.pi fun _ => μ)) =
+    ∫ z : Fin (n + 1) → X,
+      (∏ i : Fin n, K (z i.castSucc, z i.succ)) * K (z (Fin.last n), z 0)
+      ∂(Measure.pi fun _ => μ) :=
+  integral_zmod_closedPath_family μ n (fun _ => K)
 
 end
 end TruthMines.Core.MeasureTheory.GaugeTheory.FiniteKernelTrace
