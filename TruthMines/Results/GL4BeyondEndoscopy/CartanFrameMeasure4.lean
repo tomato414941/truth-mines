@@ -51,10 +51,12 @@ theorem realQuotientMeasureAbelian4_eq_frameMeasure
         frameHaarMeasure4.map (fun u => inverseCoset H (S*(unitsOfMatrix4 (freeFrame4 u))⁻¹)) := by
   apply Measure.ext_of_lintegral
   intro F hF
+  have hg : Measurable (fun u : U4 => F (inverseCoset H (S*(unitsOfMatrix4 (freeFrame4 u))⁻¹))) :=
+    hF.comp (measurable_freeFrameCoset4 H S)
   rw [realQuotientMeasureAbelian4_lintegral_frames H d S hcomm hmem hH hComm B hBcompact hBint V hV F hF,
     lintegral_smul_measure,lintegral_map hF (measurable_freeFrameCoset4 H S),frameHaarMeasure4,
     lintegral_withDensity_eq_lintegral_mul volume measurable_frameHaarDensity4
-      (hF.comp (measurable_freeFrameCoset4 H S)),smul_eq_mul,mul_assoc]
+      hg,smul_eq_mul,mul_assoc]
   congr 2
   apply lintegral_congr
   intro u
