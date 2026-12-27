@@ -1,0 +1,197 @@
+module
+
+public import TruthMines.Core.Complexity.Sparsification.Theorem
+public import TruthMines.Core.Complexity.CookLevin.CNF
+
+/-! The preceding set-family theorem applies to the actual
+canonical CNF language of Cook--Levin. Variables are indexed by their
+distinct original names; no assumption on the largest numeric variable
+name is needed. -/
+
+@[expose] public section
+
+set_option autoImplicit false
+set_option relaxedAutoImplicit false
+
+namespace TruthMines.Core.Complexity.Sparsification
+
+open scoped BigOperators Classical
+open Finset CookLevin
+
+/-- Exactly the distinct variable names occurring in the native CNF. -/
+def usedVariables (φ : CNF) : Finset ℕ :=
+  φ.flatten.toFinset.image Lit.var
+
+lemma var_mem_usedVariables {φ : CNF} {c : Clause} {l : Lit}
+    (hc : c ∈ φ) (hl : l ∈ c) : l.var ∈ usedVariables φ := by
+  exact mem_image.mpr ⟨l, List.mem_toFinset.mpr (List.mem_flatten.mpr ⟨c, hc, hl⟩), rfl⟩
+
+abbrev NativeVariables (φ : CNF) := ↥(usedVariables φ)
+
+def nativeLiteral (φ : CNF) (c : {c : Clause // c ∈ φ.toFinset})
+    (l : {l : Lit // l ∈ c.1.toFinset}) : NativeVariables φ × Bool :=
+  (⟨l.1.var, var_mem_usedVariables (List.mem_toFinset.mp c.2) (List.mem_toFinset.mp l.2)⟩, l.1.pos)
+
+def nativeClause (φ : CNF) (c : {c : Clause // c ∈ φ.toFinset}) :
+    Finset (NativeVariables φ × Bool) :=
+  c.1.toFinset.attach.image (nativeLiteral φ c)
+
+/-- Removing duplicate literals and duplicate clauses preserves the
+actual satisfaction relation. -/
+def nativeClauseFamily (φ : CNF) : ClauseFamily (NativeVariables φ × Bool) :=
+  φ.toFinset.attach.image (nativeClause φ)
+
+noncomputable def trueLiterals {V : Type*} [Fintype V] (x : V → Bool) : Finset (V × Bool) :=
+  univ.filter (fun v => x v.1 = v.2)
+
+def extendNative (φ : CNF) (x : NativeVariables φ → Bool) (v : ℕ) : Bool :=
+  if h : v ∈ usedVariables φ then x ⟨v, h⟩ else false
+
+private lemma litEval_eq_true_iff (x : ℕ → Bool) (l : Lit) :
+    l.eval x = true ↔ x l.var = l.pos := by
+  cases hp : l.pos <;> cases hx : x l.var <;> simp [Lit.eval, hp, hx]
+
+theorem nativeClauseFamily_width (φ : CNF) (k : ℕ)
+    (hk : ∀ c ∈ φ, c.length ≤ k) :
+    ∀ c ∈ nativeClauseFamily φ, c.card ≤ k := by
+  intro c hc
+  obtain ⟨d, hd, rfl⟩ := mem_image.mp hc
+  unfold nativeClause
+  exact (card_image_le).trans ((by rw [card_attach] : d.1.toFinset.attach.card ≤ d.1.toFinset.card).trans
+    ((List.toFinset_card_le _).trans (hk _ (List.mem_toFinset.mp d.2))))
+
+theorem nativeClauseFamily_covers (φ : CNF) (x : NativeVariables φ → Bool) :
+    Covers (nativeClauseFamily φ) (trueLiterals x) ↔ φ.eval (extendNative φ x) = true := by
+  classical
+  rw [show φ.eval (extendNative φ x) = true ↔
+      ∀ c ∈ φ, ∃ l ∈ c, (extendNative φ x) l.var = l.pos from by
+    unfold CNF.eval
+    simp [List.all_eq_true, Clause.eval, List.any_eq_true, litEval_eq_true_iff]]
+  constructor
+  · intro h c hc
+    let d : {c : Clause // c ∈ φ.toFinset} := ⟨c, List.mem_toFinset.mpr hc⟩
+    obtain ⟨z, hz, hzx⟩ := h (nativeClause φ d)
+      (mem_image.mpr ⟨d, mem_attach _ _, rfl⟩)
+    obtain ⟨l, hl, rfl⟩ := mem_image.mp hz
+    refine ⟨l.1, List.mem_toFinset.mp l.2, ?_⟩
+    have he := (mem_filter.mp hzx).2
+    simpa [nativeLiteral, extendNative, var_mem_usedVariables hc (List.mem_toFinset.mp l.2)] using he
+  · intro h c hc
+    obtain ⟨d, hd, rfl⟩ := mem_image.mp hc
+    obtain ⟨l, hl, hx⟩ := h d.1 (List.mem_toFinset.mp d.2)
+    let l' : {l : Lit // l ∈ d.1.toFinset} := ⟨l, List.mem_toFinset.mpr hl⟩
+    refine ⟨nativeLiteral φ d l', mem_image.mpr ⟨l', mem_attach _ _, rfl⟩, ?_⟩
+    apply mem_filter.mpr ⟨mem_univ _, ?_⟩
+    simpa [nativeLiteral, l', extendNative,
+      var_mem_usedVariables (List.mem_toFinset.mp d.2) hl] using hx
+
+private lemma clause_eval_congr (c : Clause) {x y : ℕ → Bool}
+    (h : ∀ l ∈ c, x l.var = y l.var) : c.eval x = c.eval y := by
+  induction c with
+  | nil => rfl
+  | cons l ls ih =>
+      unfold Clause.eval
+      rw [List.any_cons, List.any_cons, show l.eval x = l.eval y from by
+        unfold Lit.eval
+        rw [h l List.mem_cons_self]]
+      exact congrArg (fun b => l.eval y || b) (ih (fun q hq => h q (List.mem_cons_of_mem _ hq)))
+
+private lemma nativeEval_congr (φ : CNF) {x y : ℕ → Bool}
+    (h : ∀ v ∈ usedVariables φ, x v = y v) : φ.eval x = φ.eval y := by
+  induction φ with
+  | nil => rfl
+  | cons c cs ih =>
+      unfold CNF.eval
+      rw [List.all_cons, List.all_cons, clause_eval_congr c (fun l hl =>
+        h l.var (var_mem_usedVariables List.mem_cons_self hl))]
+      exact congrArg (fun b => c.eval y && b) (ih (fun v hv =>
+        h v (by
+          obtain ⟨l, hl, rfl⟩ := mem_image.mp hv
+          obtain ⟨d, hd, hld⟩ := List.mem_flatten.mp (List.mem_toFinset.mp hl)
+          exact var_mem_usedVariables (List.mem_cons_of_mem _ hd) hld)))
+
+theorem native_satisfiable_iff (φ : CNF) :
+    φ.Satisfiable ↔ ∃ x : NativeVariables φ → Bool,
+      Covers (nativeClauseFamily φ) (trueLiterals x) := by
+  constructor
+  · rintro ⟨x, hx⟩
+    refine ⟨fun v => x v.1, (nativeClauseFamily_covers φ _).mpr ?_⟩
+    rw [nativeEval_congr φ (y := x) (fun v hv => by simp [extendNative, hv]), hx]
+  · rintro ⟨x, hx⟩
+    exact ⟨extendNative φ x, (nativeClauseFamily_covers φ x).mp hx⟩
+
+
+/-- Interpret a restricted literal family as a native CNF using the
+original numeric variable names. -/
+noncomputable def familyToCNF (φ : CNF) (G : ClauseFamily (NativeVariables φ × Bool)) : CNF :=
+  G.toList.map fun c => c.toList.map fun l => Lit.mk l.1.1 l.2
+
+theorem familyToCNF_covers (φ : CNF) (G : ClauseFamily (NativeVariables φ × Bool))
+    (x : ℕ → Bool) :
+    (familyToCNF φ G).eval x = true ↔ Covers G (trueLiterals (fun v => x v.1)) := by
+  classical
+  simp only [familyToCNF, CNF.eval, List.all_eq_true, List.mem_map, Finset.mem_toList,
+    Clause.eval, List.any_eq_true, litEval_eq_true_iff]
+  constructor
+  · intro hh c hc
+    obtain ⟨l, hl, hxl⟩ := hh _ ⟨c, hc, rfl⟩
+    obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hl
+    exact ⟨p, Finset.mem_toList.mp hp, mem_filter.mpr ⟨mem_univ _, hxl⟩⟩
+  · rintro hh _ ⟨c, hc, rfl⟩
+    obtain ⟨p, hp, hl⟩ := hh c hc
+    exact ⟨_, List.mem_map.mpr ⟨p, Finset.mem_toList.mpr hp, rfl⟩, (mem_filter.mp hl).2⟩
+
+theorem familyToCNF_width (φ : CNF) (G : ClauseFamily (NativeVariables φ × Bool)) (k : ℕ)
+    (hw : ∀ c ∈ G, c.card ≤ k) :
+    ∀ c ∈ familyToCNF φ G, c.length ≤ k := by
+  intro c hc
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hc
+  simpa using hw p (Finset.mem_toList.mp hp)
+
+theorem familyToCNF_length (φ : CNF) (G : ClauseFamily (NativeVariables φ × Bool)) :
+    (familyToCNF φ G).length = G.card := by simp [familyToCNF]
+
+theorem nativeClauseFamily_covers_restrict (φ : CNF) (x : ℕ → Bool) :
+    Covers (nativeClauseFamily φ) (trueLiterals (fun v => x v.1)) ↔ φ.eval x = true := by
+  rw [nativeClauseFamily_covers, nativeEval_congr φ (y := x)]
+  intro v hv
+  simp [extendNative, hv]
+
+/-- The native CNF form of IPZ Corollary 1, preserving the truth value
+for each actual assignment and returning linear-size bounded-width
+formulas. The rate is measured per distinct used variable, not by
+the largest numeric variable name. -/
+theorem ipz_native_cnf (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    ∃ C : ℕ, ∀ φ : CNF, (∀ c ∈ φ, c.length ≤ k) →
+      ∃ L : List CNF,
+        (L.length : ℝ) ≤ Real.exp (ε * (usedVariables φ).card) ∧
+        (∀ ψ ∈ L, ψ.length ≤ C * (usedVariables φ).card ∧
+          ∀ c ∈ ψ, c.length ≤ k) ∧
+        ∀ x : ℕ → Bool, φ.eval x = true ↔ ∃ ψ ∈ L, ψ.eval x = true := by
+  obtain ⟨C, h⟩ := ipz_sparsification k (ε / 2) (by positivity)
+  refine ⟨2 * C, fun φ hw => ?_⟩
+  obtain ⟨L, hL, hspec, hc⟩ := h (NativeVariables φ × Bool) (nativeClauseFamily φ)
+    (nativeClauseFamily_width φ k hw)
+  refine ⟨L.map (familyToCNF φ), ?_, ?_, ?_⟩
+  · simp only [List.length_map]
+    simp only [Fintype.card_prod, Fintype.card_coe, Fintype.card_bool, Nat.cast_mul,
+      Nat.cast_ofNat] at hL
+    exact hL.trans_eq (by congr 1; ring)
+  · intro ψ hψ
+    obtain ⟨G, hG, rfl⟩ := List.mem_map.mp hψ
+    have hh := hspec G hG
+    refine ⟨?_, familyToCNF_width φ G k hh.2.2.1⟩
+    rw [familyToCNF_length]
+    simpa [Fintype.card_prod, Fintype.card_coe, Fintype.card_bool, Nat.mul_assoc, Nat.mul_comm,
+      Nat.mul_left_comm] using hh.2.1
+  · intro x
+    rw [← nativeClauseFamily_covers_restrict, hc]
+    simp only [List.mem_map]
+    constructor
+    · rintro ⟨G, hG, hx⟩
+      exact ⟨familyToCNF φ G, ⟨G, hG, rfl⟩, (familyToCNF_covers φ G x).mpr hx⟩
+    · rintro ⟨ψ, ⟨G, hG, rfl⟩, hx⟩
+      exact ⟨G, hG, (familyToCNF_covers φ G x).mp hx⟩
+
+end TruthMines.Core.Complexity.Sparsification
+
