@@ -114,6 +114,12 @@ theorem su2_vmf_axial_integral (K : ℝ) (V : SUN 2) (f : ℝ → ℝ) (hf : Con
     (integral_halfTrace_sunHaar_axial (fun u => f u * Real.exp (K * u))
       (hf.mul (Real.continuous_exp.comp (continuous_const.mul continuous_id))))
 
+/-- The normalized axial measure on [-1,1] in the Creutz sampler. -/
+noncomputable def creutzAxialMeasure (K : ℝ) : Measure ℝ :=
+  (volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun u => ENNReal.ofReal
+    ((2 / Real.pi) * Real.sqrt (1 - u ^ 2) * Real.exp (K * u) /
+      stapleNormalizer K (1 : Matrix (Fin 2) (Fin 2) ℂ)))
+
 /-- The axial pushforward of the actual tilted Haar probability law is the
 Lebesgue density of Creutz's sampling coordinate on the full interval [-1,1]. -/
 theorem su2_vmf_axial_measure (K : ℝ) (V : SUN 2) :
@@ -121,9 +127,9 @@ theorem su2_vmf_axial_measure (K : ℝ) (V : SUN 2) :
     Measure.map (fun g : SUN 2 => halfTrace (g * V⁻¹))
       ((sunHaar 2).withDensity (fun g => ENNReal.ofReal
         (Real.exp (K * halfTrace (g * V⁻¹)) / Z))) =
-      (volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun u => ENNReal.ofReal
-        ((2 / Real.pi) * Real.sqrt (1 - u ^ 2) * Real.exp (K * u) / Z)) := by
+      creutzAxialMeasure K := by
   intro Z
+  unfold creutzAxialMeasure
   let ψ : SUN 2 → ℝ := fun g => halfTrace (g * V⁻¹)
   let d : SUN 2 → ℝ := fun g => Real.exp (K * ψ g) / Z
   let r : ℝ → ℝ := fun u => (2 / Real.pi) * Real.sqrt (1 - u ^ 2) * Real.exp (K * u) / Z
@@ -185,10 +191,8 @@ theorem su2_vmf_axial_measure (K : ℝ) (V : SUN 2) :
 
 /-- The explicit axial density is a probability measure at every real
 concentration, including zero and negative concentrations. -/
-theorem isProbabilityMeasure_creutzAxial (K : ℝ) :
-    IsProbabilityMeasure ((volume.restrict (Icc (-1 : ℝ) 1)).withDensity
-      (fun u => ENNReal.ofReal ((2 / Real.pi) * Real.sqrt (1 - u ^ 2) *
-        Real.exp (K * u) / stapleNormalizer K (1 : Matrix (Fin 2) (Fin 2) ℂ)))) := by
+instance isProbabilityMeasure_creutzAxial (K : ℝ) :
+    IsProbabilityMeasure (creutzAxialMeasure K) := by
   have h := su2_vmf_axial_measure K (1 : SUN 2)
   simp only [inv_one, mul_one] at h
   rw [← h]
@@ -215,9 +219,7 @@ theorem su2_singleton_blockHeatBathMeasure_axial {L : Fin 4 → ℕ}
     let K := β * su2StapleScale U e
     Measure.map (fun X : GaugeConfig 2 L => halfTrace (X e * su2StapleDirection U e))
       (blockHeatBathMeasure 2 β {e} U) =
-      (volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun u => ENNReal.ofReal
-        ((2 / Real.pi) * Real.sqrt (1 - u ^ 2) * Real.exp (K * u) /
-          stapleNormalizer K (1 : Matrix (Fin 2) (Fin 2) ℂ))) := by
+      creutzAxialMeasure K := by
   intro K
   have he : Measurable (fun X : GaugeConfig 2 L => X e) := measurable_pi_apply e
   have hφ : Measurable (fun g : SUN 2 => halfTrace (g * su2StapleDirection U e)) :=

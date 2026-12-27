@@ -18,8 +18,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.MeasureTheory.GaugeTheory
 
-open _root_.MeasureTheory Set Filter SU2WilsonBessel
-open scoped ENNReal
+open _root_.MeasureTheory Set Filter SU2WilsonBessel ProbabilityTheory
+open scoped ENNReal Matrix MeasureTheory ProbabilityTheory
 
 local notation "E₃" => EuclideanSpace ℝ (Fin 3)
 local notation "S₂" => Metric.sphere (0 : E₃) 1
@@ -37,17 +37,6 @@ instance instIsProbabilityMeasureCreutzAngular : IsProbabilityMeasure creutzAngu
   constructor
   rw [creutzAngularMeasure, Measure.smul_apply, smul_eq_mul,
     ENNReal.inv_mul_cancel area_ne_zero (measure_ne_top _ _)]
-
-private theorem map_tilt {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
-    (μ : Measure X) {f : X → Y} {w : Y → ℝ≥0∞}
-    (hf : Measurable f) (hw : Measurable w) :
-    Measure.map f (μ.withDensity (w ∘ f)) = (Measure.map f μ).withDensity w := by
-  refine Measure.ext_of_lintegral _ fun φ hφ => ?_
-  rw [lintegral_map hφ hf]
-  change (∫⁻ a, (φ ∘ f) a ∂μ.withDensity (w ∘ f)) = _
-  rw [lintegral_withDensity_eq_lintegral_mul _ (hw.comp hf) (hφ.comp hf),
-    lintegral_withDensity_eq_lintegral_mul _ hw hφ, lintegral_map (hw.mul hφ) hf]
-  rfl
 
 private noncomputable def radiusWeight (K r : ℝ) : ℝ≥0∞ :=
   ENNReal.ofReal ((4 / Real.pi ^ 2) * Real.sqrt (1 - r ^ 2) *
@@ -119,7 +108,8 @@ private theorem polarBallLaw (K : ℝ) :
     congr 1
     funext z
     simp only [Function.comp_apply, θ, radiusNorm]
-  rw [hprod, map_tilt m hθ hnorm, hm]
+  rw [hprod, (measurePreserving_withDensity_pullback
+    (show MeasurePreserving θ m volume from ⟨hθ, hm⟩) hnorm).map_eq]
 
 private theorem centeredPolarMeasure (K : ℝ) :
     Measure.map (fun z : S₂ × R₊ => (su2OfUnitBall (z.2.1 • (z.1 : E₃))) ^ 2)
@@ -159,7 +149,9 @@ private theorem centeredPolarMeasure (K : ℝ) :
       ring
     · rw [Set.indicator_of_notMem hx, radiusWeight_eq_zero]
       simpa [Metric.mem_ball, dist_zero_right, not_lt] using hx
-  rw [he, map_tilt _ hq hw, ← sunHaar_two_eq_map_sq_su2OfUnitBall]
+  rw [he, (measurePreserving_withDensity_pullback
+    (show MeasurePreserving q su2UnitBallMeasure (sunHaar 2) from
+      ⟨hq, sunHaar_two_eq_map_sq_su2OfUnitBall.symm⟩) hw).map_eq]
 
 /-- Creutz's full independent polar sampling law. The sphere sample is
 uniform, while the positive radius is the square-root half-angle coordinate.
@@ -185,13 +177,12 @@ private theorem su2_vmf_angular_radial_measure (K : ℝ) (V : SUN 2) :
       w ∘ f := by
     funext g
     simp [w, f, mul_assoc]
-  rw [he, map_tilt _ hf hw, (measurePreserving_mul_right (sunHaar 2) V).map_eq]
+  rw [he, (measurePreserving_withDensity_pullback
+    (measurePreserving_mul_right (sunHaar 2) V) hw).map_eq]
 
 private theorem radiusLaw_push_axial (K : ℝ) :
     Measure.map (fun r : R₊ => 1 - 2 * r.1 ^ 2) (radiusLaw K) =
-      (volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun u => ENNReal.ofReal
-        ((2 / Real.pi) * Real.sqrt (1 - u ^ 2) * Real.exp (K * u) /
-          stapleNormalizer K (1 : Matrix (Fin 2) (Fin 2) ℂ))) := by
+      creutzAxialMeasure K := by
   let q : S₂ × R₊ → SUN 2 := fun z => (su2OfUnitBall (z.2.1 • (z.1 : E₃))) ^ 2
   let a : R₊ → ℝ := fun r => 1 - 2 * r.1 ^ 2
   let μ := creutzAngularMeasure.prod (radiusLaw K)
@@ -234,10 +225,7 @@ SU(2) heat-bath law. -/
 theorem su2_vmf_independent_angular_axial_measure (K : ℝ) (V : SUN 2) :
     Measure.map (fun z : S₂ × ℝ =>
       (su2OfUnitBall (Real.sqrt ((1 - z.2) / 2) • (z.1 : E₃))) ^ 2 * V)
-      (creutzAngularMeasure.prod
-        ((volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun u => ENNReal.ofReal
-          ((2 / Real.pi) * Real.sqrt (1 - u ^ 2) * Real.exp (K * u) /
-            stapleNormalizer K (1 : Matrix (Fin 2) (Fin 2) ℂ))))) =
+      (creutzAngularMeasure.prod (creutzAxialMeasure K)) =
       (sunHaar 2).withDensity (fun g => ENNReal.ofReal
         (Real.exp (K * halfTrace (g * V⁻¹)) / stapleNormalizer K (1 : Matrix (Fin 2) (Fin 2) ℂ))) := by
   let F : S₂ × ℝ → SUN 2 := fun z =>
@@ -263,7 +251,7 @@ theorem su2_vmf_independent_angular_axial_measure (K : ℝ) (V : SUN 2) :
   rw [hcomp]
   exact su2_vmf_angular_radial_measure K V
 
-/-- The actual Wilson singleton block heat bath is implemented by two
+/-- The actual Wilson singleton block heat-bath link marginal is implemented by two
 independent random samples, the uniform angular and explicitly Bessel-
 normalized axial laws, with exterior-measurable scale and centre. -/
 theorem su2_singleton_blockHeatBathMeasure_independent_samples {L : Fin 4 → ℕ}
@@ -273,10 +261,7 @@ theorem su2_singleton_blockHeatBathMeasure_independent_samples {L : Fin 4 → �
     Measure.map (fun X : GaugeConfig 2 L => X e) (blockHeatBathMeasure 2 β {e} U) =
     Measure.map (fun z : S₂ × ℝ =>
       (su2OfUnitBall (Real.sqrt ((1 - z.2) / 2) • (z.1 : E₃))) ^ 2 * (su2StapleDirection U e)⁻¹)
-      (creutzAngularMeasure.prod
-        ((volume.restrict (Icc (-1 : ℝ) 1)).withDensity (fun u => ENNReal.ofReal
-          ((2 / Real.pi) * Real.sqrt (1 - u ^ 2) * Real.exp (K * u) /
-            stapleNormalizer K (1 : Matrix (Fin 2) (Fin 2) ℂ))))) := by
+      (creutzAngularMeasure.prod (creutzAxialMeasure K)) := by
   intro K
   rw [su2_singleton_blockHeatBathMeasure_eq_vmf hge2]
   have hZ := su2_vmf_normalizer K (su2StapleDirection U e)⁻¹
@@ -284,5 +269,121 @@ theorem su2_singleton_blockHeatBathMeasure_independent_samples {L : Fin 4 → �
   rw [hZ]
   symm
   simpa only [inv_inv] using su2_vmf_independent_angular_axial_measure K (su2StapleDirection U e)⁻¹
+
+/-- The native quaternion reconstruction of a centred independent Creutz
+sample, using the existing unit-ball Haar parametrization. -/
+noncomputable def creutzSample (n : S₂) (u : ℝ) : SUN 2 :=
+  (su2OfUnitBall (Real.sqrt ((1 - u) / 2) • (n : E₃))) ^ 2
+
+theorem measurable_creutzSample : Measurable (fun z : S₂ × ℝ => creutzSample z.1 z.2) :=
+  (measurable_su2OfUnitBall.pow_const _).comp (by fun_prop)
+
+/-- On the non-null axial range, this is exactly the conventional
+quaternion formula in Eq. (4): scalar part u and imaginary vector
+part sqrt(1-u²) n. The endpoint u = -1 is excluded solely because the
+existing open-ball parametrization has a default value there. -/
+theorem creutzSample_entries (n : S₂) {u : ℝ} (hu₀ : -1 < u) (hu₁ : u ≤ 1) :
+    (creutzSample n u).1 =
+      !![((u : ℂ) + Complex.I * (↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 2) : ℂ)),
+          (↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 1) : ℂ) +
+            Complex.I * (↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 0) : ℂ);
+         -(↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 1) : ℂ) +
+            Complex.I * (↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 0) : ℂ),
+          (u : ℂ) - Complex.I * (↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 2) : ℂ)] := by
+  let r := Real.sqrt ((1 - u) / 2)
+  let x : E₃ := r • (n : E₃)
+  let a := Real.sqrt (1 - ‖x‖ ^ 2)
+  have hr : 0 ≤ r := Real.sqrt_nonneg _
+  have hr2 : r ^ 2 = (1 - u) / 2 := Real.sq_sqrt (by linarith)
+  have hs : ‖(n : E₃)‖ = 1 := by simpa only [Metric.mem_sphere, dist_zero_right] using n.2
+  have hxnorm : ‖x‖ = r := by
+    dsimp [x]
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg hr, hs, mul_one]
+  have hx : ‖x‖ < 1 := by rw [hxnorm]; nlinarith
+  have ha2 : a ^ 2 = 1 - ‖x‖ ^ 2 := Real.sq_sqrt (by nlinarith [norm_nonneg x])
+  have hxsum : (x.ofLp 0) ^ 2 + (x.ofLp 1) ^ 2 + (x.ofLp 2) ^ 2 = ‖x‖ ^ 2 := by
+    rw [TruthMines.Core.OrthogonalHaar.norm_sq_eq_sum, Fin.sum_univ_three]
+  have hval : (su2OfUnitBall x).1 =
+      !![(a : ℂ) + Complex.I * (x.ofLp 2 : ℂ), (x.ofLp 1 : ℂ) + Complex.I * (x.ofLp 0 : ℂ);
+        -(x.ofLp 1 : ℂ) + Complex.I * (x.ofLp 0 : ℂ), (a : ℂ) - Complex.I * (x.ofLp 2 : ℂ)] := by
+    unfold su2OfUnitBall
+    rw [dite_eq_left hx]
+  have hsq : ((su2OfUnitBall x)^2).1 =
+      !![((2 * a ^ 2 - 1 : ℝ) : ℂ) + Complex.I * ((2 * a * x.ofLp 2 : ℝ) : ℂ),
+        ((2 * a * x.ofLp 1 : ℝ) : ℂ) + Complex.I * ((2 * a * x.ofLp 0 : ℝ) : ℂ);
+        -((2 * a * x.ofLp 1 : ℝ) : ℂ) + Complex.I * ((2 * a * x.ofLp 0 : ℝ) : ℂ),
+        ((2 * a ^ 2 - 1 : ℝ) : ℂ) - Complex.I * ((2 * a * x.ofLp 2 : ℝ) : ℂ)] := by
+    rw [sq]
+    change (su2OfUnitBall x).1 * (su2OfUnitBall x).1 = _
+    rw [hval]
+    ext i j
+    fin_cases i <;> fin_cases j <;>
+      simp [Matrix.mul_apply, Fin.sum_univ_two] <;>
+      apply Complex.ext <;> simp [sq] <;> nlinarith [hxsum, ha2]
+  have hscalar : 2 * a ^ 2 - 1 = u := by rw [ha2, hxnorm, hr2]; ring
+  have hrad : 2 * a * r = Real.sqrt (1 - u ^ 2) := by
+    have hnonneg : 0 ≤ 2 * a * r := mul_nonneg (by dsimp [a]; positivity) hr
+    rw [← Real.sqrt_sq hnonneg]
+    congr 1
+    calc
+      (2 * a * r)^2 = 4 * a^2 * r^2 := by ring
+      _ = 1 - u^2 := by rw [ha2, hxnorm, hr2]; ring
+  have hvector (i : Fin 3) : 2 * a * x.ofLp i = Real.sqrt (1 - u^2) * (n : E₃).ofLp i := by
+    change 2 * a * (r * (n : E₃).ofLp i) = _
+    rw [← mul_assoc, hrad]
+  change ((su2OfUnitBall x)^2).1 = _
+  rw [hsq, hscalar, hvector, hvector, hvector]
+
+/-- Complete configuration-valued equality for the actual Wilson singleton
+transition. Draw the direction and axial coordinate independently; rotate
+by the exterior-dependent centre and replace only the selected link. -/
+theorem su2_singleton_blockHeatBathMeasure_full_samples {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hge2 : ∀ μ, 2 ≤ L μ)
+    (β : ℝ) (e : Link4D L) (U : GaugeConfig 2 L) :
+    let K := β * su2StapleScale U e
+    blockHeatBathMeasure 2 β {e} U =
+      Measure.map (fun z : S₂ × ℝ => Function.update U e
+        (creutzSample z.1 z.2 * (su2StapleDirection U e)⁻¹))
+        (creutzAngularMeasure.prod (creutzAxialMeasure K)) := by
+  intro K
+  have h := su2_singleton_blockHeatBathMeasure_independent_samples hge2 β e U
+  rw [← map_update_singleton_blockHeatBathMeasure β e U, h]
+  change Measure.map (Function.update U e)
+    (Measure.map (fun z : S₂ × ℝ => creutzSample z.1 z.2 * (su2StapleDirection U e)⁻¹)
+      (creutzAngularMeasure.prod (creutzAxialMeasure K))) = _
+  rw [Measure.map_map (measurable_update_link U e) (measurable_creutzSample.mul_const _)]
+  rfl
+
+/-- The explicit two-sample transition law is measurable in exactly the
+exterior sigma-algebra, as is the native block heat bath. -/
+theorem measurable_exterior_creutz_full_samples {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hge2 : ∀ μ, 2 ≤ L μ) (β : ℝ) (e : Link4D L) :
+    Measurable[cylinderEvents (({e} : Finset (Link4D L)) : Set (Link4D L))ᶜ]
+      (fun U : GaugeConfig 2 L => Measure.map (fun z : S₂ × ℝ => Function.update U e
+        (creutzSample z.1 z.2 * (su2StapleDirection U e)⁻¹))
+        (creutzAngularMeasure.prod (creutzAxialMeasure (β * su2StapleScale U e)))) := by
+  have h : (fun U : GaugeConfig 2 L => Measure.map (fun z : S₂ × ℝ => Function.update U e
+        (creutzSample z.1 z.2 * (su2StapleDirection U e)⁻¹))
+        (creutzAngularMeasure.prod (creutzAxialMeasure (β * su2StapleScale U e)))) =
+      blockHeatBathMeasure 2 β {e} :=
+    funext fun U => (su2_singleton_blockHeatBathMeasure_full_samples hge2 β e U).symm
+  rw [h]
+  exact measurable_exterior_blockHeatBathMeasure 2 β {e}
+
+/-- The actual conditional Wilson probability of any configuration event
+is the independent Creutz two-sample probability given the exterior. -/
+theorem wilsonMeasure_condExp_singleton_full_samples {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (hge2 : ∀ μ, 2 ≤ L μ)
+    (β : ℝ) (e : Link4D L) {A : Set (GaugeConfig 2 L)} (hA : MeasurableSet A) :
+    (wilsonMeasure 2 L β)[A.indicator (fun _ => (1 : ℝ)) |
+      cylinderEvents (({e} : Finset (Link4D L)) : Set (Link4D L))ᶜ] =ᵐ[wilsonMeasure 2 L β]
+    fun U => (Measure.map (fun z : S₂ × ℝ => Function.update U e
+      (creutzSample z.1 z.2 * (su2StapleDirection U e)⁻¹))
+      (creutzAngularMeasure.prod (creutzAxialMeasure (β * su2StapleScale U e)))).real A := by
+  filter_upwards [wilsonMeasure_condExp_block 2 β {e} hA] with U hU
+  change _ = _ at hU
+  rw [hU]
+  change (blockHeatBathMeasure 2 β {e} U).real A = _
+  rw [su2_singleton_blockHeatBathMeasure_full_samples hge2]
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

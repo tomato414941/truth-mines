@@ -37,7 +37,7 @@ private theorem mul_star_self_eq_norm_sq (z : ℂ) :
 
 /-- Every `U : SUN 2` has quaternion entries `U₁₁ = star U₀₀`, `U₁₀ = -star U₀₁`, and
 `‖U₀₀‖² + ‖U₀₁‖² = 1`. -/
-theorem sun2_entries_eq (U : SUN 2) :
+private theorem sun2_entries_eq (U : SUN 2) :
     U.1 1 1 = star (U.1 0 0) ∧ U.1 1 0 = -star (U.1 0 1) ∧
       ‖U.1 0 0‖ ^ 2 + ‖U.1 0 1‖ ^ 2 = 1 := by
   obtain ⟨h11, h10⟩ := su2_entries_conj U
