@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.ConductorBoxMass4
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Algebra.BigOperators.Field
 
 /-! # Cumulative finite box coefficients and their weighted sum
 
@@ -26,8 +27,12 @@ local notation "T" => (ConductorBox4 d)
 def conductorBoxReverse4 : T ≃ T where
   toFun k i := ⟨d i-(k i).val,by omega⟩
   invFun k i := ⟨d i-(k i).val,by omega⟩
-  left_inv k := funext fun i => Fin.ext (by omega)
-  right_inv k := funext fun i => Fin.ext (by omega)
+  left_inv k := funext fun i => Fin.ext (by
+    change d i-(d i-(k i).val)=(k i).val
+    omega)
+  right_inv k := funext fun i => Fin.ext (by
+    change d i-(d i-(k i).val)=(k i).val
+    omega)
 
 @[simp] theorem conductorBoxReverse4_involutive (k : T) :
     conductorBoxReverse4 d (conductorBoxReverse4 d k) = k :=
@@ -66,7 +71,7 @@ def lowerBoxSumLinear4 : (T → ℝ) →ₗ[ℝ] (T → ℝ) where
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun t _ => by split_ifs <;> simp
 
-private theorem lowerBoxSumLinear4_injective : Function.Injective (lowerBoxSumLinear4 d) := by
+theorem lowerBoxSumLinear4_injective : Function.Injective (lowerBoxSumLinear4 d) := by
   intro a b h
   let e := conductorBoxReverse4 d
   have he : (a ∘ e)=(b ∘ e) := conductorUpperBoxSum4_injective d (by
