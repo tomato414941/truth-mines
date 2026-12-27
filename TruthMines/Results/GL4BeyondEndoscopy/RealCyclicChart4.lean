@@ -324,9 +324,8 @@ theorem ae_matrixPolynomial_ne_zero4
     rw [← Measure.map_apply Ec.continuous.measurable hMeas]
     exact hν hzero
   rw [ae_iff]
-  convert hpre using 1
-  ext A
-  simp [Ze, Ec, E, e]
+  simp only [not_ne_iff]
+  exact hpre
 
 /-- The first coordinate vector is cyclic for almost every real matrix. -/
 theorem ae_krylovFrame4_det_ne_zero :
