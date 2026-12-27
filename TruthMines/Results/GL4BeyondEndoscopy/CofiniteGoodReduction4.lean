@@ -25,11 +25,13 @@ namespace TruthMines.Results.GL4BeyondEndoscopy
 
 private theorem eventually_rational_norm_le_one4 (x : ℚ) :
     ∀ᶠ v : FinPlace ℚ in cofinite, ‖algebraMap ℚ (Place.fin v).Completion x‖ ≤ 1 := by
-  simpa only [Place.norm_algebraMap] using Place.eventually_iff_fin.mp (Place.eventually_le_one x)
+  exact (Place.eventually_iff_fin.mp (Place.eventually_le_one x)).mono fun v hv => by
+    rwa [Place.norm_algebraMap]
 
 private theorem eventually_rational_norm_one4 {x : ℚ} (hx : x ≠ 0) :
     ∀ᶠ v : FinPlace ℚ in cofinite, ‖algebraMap ℚ (Place.fin v).Completion x‖ = 1 := by
-  simpa only [Place.norm_algebraMap] using Place.eventually_iff_fin.mp (Place.eventually_one hx)
+  exact (Place.eventually_iff_fin.mp (Place.eventually_one hx)).mono fun v hv => by
+    rwa [Place.norm_algebraMap]
 
 private theorem eventually_rational_poly_integral4 (p : ℚ[X]) :
     ∀ᶠ v : FinPlace ℚ in cofinite,
@@ -69,6 +71,7 @@ theorem eventually_isGoodQuarticPlace4 (γ : Matrix.GeneralLinearGroup (Fin 4) �
   have hdet : ∀ᶠ v : FinPlace ℚ in cofinite, ‖(embedFinitePlaceGL4 v γ).val.det‖ = 1 := by
     filter_upwards [eventually_rational_norm_one4 γ.det_ne_zero] with v hv
     change ‖(γ.val.map (algebraMap ℚ (Place.fin v).Completion)).det‖ = 1
+    change ‖((algebraMap ℚ (Place.fin v).Completion).mapMatrix γ.val).det‖ = 1
     rwa [← RingHom.map_det]
   have hsep : γ.val.charpoly.Separable := hg.separable
   obtain ⟨P,Q,hPQ⟩ := hsep
@@ -86,7 +89,7 @@ theorem eventually_isGoodQuarticPlace4 (γ : Matrix.GeneralLinearGroup (Fin 4) �
     change (γ.val.map φ).charpoly = _
     exact Matrix.charpoly_map γ.val φ
   have hbez : P₀*A.charpoly + Q₀*A.charpoly.derivative = 1 := by
-    apply Polynomial.map_injective ι.injective
+    apply Polynomial.map_injective (show Function.Injective ι from Subtype.val_injective)
     rw [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_mul,Polynomial.map_one,
       hP₀,hQ₀,← Polynomial.derivative_map,hpoly,Polynomial.derivative_map]
     simpa only [Polynomial.map_add,Polynomial.map_mul,Polynomial.map_one] using
