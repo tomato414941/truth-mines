@@ -54,6 +54,26 @@ theorem derivative_invertible (A : SmoothSliceDomain (m := m) B S) (p : B) : (mf
 def inducedForm (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiemannianMetric (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) S) (p : B) : TangentSpace (𝓡∂ (m+1)) p →L[ℝ] TangentSpace (𝓡∂ (m+1)) p →L[ℝ] ℝ :=
   (h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p)).bilinearComp (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p)
 
+/-- Smooth families of continuous bilinear forms may be composed with a smooth family of linear maps. -/
+private theorem smooth_bilinearComp {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    (C : B → V →L[ℝ] V →L[ℝ] ℝ) (L : B → V →L[ℝ] V) (p : B)
+    (hC : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞ C p)
+    (hL : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,V →L[ℝ] V) ∞ L p) :
+    ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞
+      (fun q => (C q).bilinearComp (L q) (L q)) p := by
+  let flip : (V →L[ℝ] V →L[ℝ] ℝ) →L[ℝ] (V →L[ℝ] V →L[ℝ] ℝ) :=
+    (ContinuousLinearMap.flipₗᵢ ℝ V V ℝ).toContinuousLinearEquiv.toContinuousLinearMap
+  have hf (x : V →L[ℝ] V →L[ℝ] ℝ) : ContMDiffAt 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ)
+      𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞ flip x :=
+    contMDiffAt_iff_contDiffAt.mpr flip.contDiff.contDiffAt
+  have h₁ : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞
+      (fun q => (C q).comp (L q)) p := hC.clm_comp hL
+  have h₂ : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞
+      (fun q => ((C q).comp (L q)).flip) p := (hf _).comp p h₁
+  have h₃ : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,V →L[ℝ] V →L[ℝ] ℝ) ∞
+      (fun q => (((C q).comp (L q)).flip).comp (L q)) p := h₂.clm_comp hL
+  exact (hf _).comp p h₃
+
 /-- Smoothness of the metric pullback follows from its actual coordinate
 linear maps, which themselves depend smoothly on the genuine derivative. -/
 theorem inducedForm_smooth (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiemannianMetric (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) S) : ContMDiff (𝓡∂ (m+1)) ((𝓡∂ (m+1)).prod 𝓘(ℝ,(EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ)) ∞
@@ -71,16 +91,7 @@ theorem inducedForm_smooth (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiema
     exact h₁.comp p (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.contMDiffAt
   have hL : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,(EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1)))) ∞ L p :=
     (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.contMDiffAt.mfderiv_const (m := ∞) (by simp)
-  have e : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,(EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ) ∞
-      (fun q => (C q).bilinearComp (L q) (L q)) p := by
-    unfold ContinuousLinearMap.bilinearComp
-    have h₁ := hC.clm_comp hL
-    let flip : ((EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ) →L[ℝ] ((EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ) := (ContinuousLinearMap.flipₗᵢ ℝ (EuclideanSpace ℝ (Fin (m+1))) (EuclideanSpace ℝ (Fin (m+1))) ℝ).toContinuousLinearEquiv.toContinuousLinearMap
-    have hf (x : ((EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ)) : ContMDiffAt 𝓘(ℝ,((EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ)) 𝓘(ℝ,((EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ)) ∞ flip x :=
-      contMDiffAt_iff_contDiffAt.mpr flip.contDiff.contDiffAt
-    have h₂ := (hf _).comp p h₁
-    have h₃ := h₂.clm_comp hL
-    exact (hf _).comp p h₃
+  have e := smooth_bilinearComp C L p hC hL
   refine e.congr_of_eventuallyEq ?_
   filter_upwards [t.open_baseSet.mem_nhds (mem_baseSet_trivializationAt (EuclideanSpace ℝ (Fin (m+1))) (TangentSpace (𝓡∂ (m+1))) p),
     (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.continuous.continuousAt.eventually
@@ -197,6 +208,7 @@ theorem metricDivergence_pullback (A : SmoothSliceDomain (m := m) B S) (h : Pseu
   have hint0 := ((contMDiffAt_of_mem_maximalAtlas hc hpc).mdifferentiableAt (by simp)).isInteriorPoint_of_surjective_mfderiv
     (hcd.mfderiv_surjective hpc) hp
   have hint : y ∈ interior (range (𝓡∂ (m+1))) := by
+    change (𝓡∂ (m+1)) (c p) ∈ interior (range (𝓡∂ (m+1)))
     simpa only [ModelWithCorners.IsInteriorPoint,extChartAt_self_apply] using hint0
   have hrange : range (𝓡∂ (m+1)) ∈ 𝓝 y := mem_interior_iff_mem_nhds.mp hint
   have htgt : (c.extend (𝓡∂ (m+1))).target ∈ 𝓝 y := by
@@ -249,7 +261,7 @@ theorem metricDivergence_pullback (A : SmoothSliceDomain (m := m) B S) (h : Pseu
     have ej := ev (EuclideanSpace.single j 1)
     change _ = h.form (d.symm z) (mfderivWithin (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) d.symm (range (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1))))) z (EuclideanSpace.single i 1))
       (mfderivWithin (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) d.symm (range (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1))))) z (EuclideanSpace.single j 1))
-    rw [inv_eq z hz,ei,ej,show range (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) = univ by simp,mfderivWithin_univ]
+    rw [ei,ej,inv_eq z hz,show range (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) = univ by simp,mfderivWithin_univ]
   have eqvec (z : (EuclideanSpace ℝ (Fin (m+1)))) (hz : z ∈ V) : chartVecCoord c (A.pullbackVector Y) z = chartVecCoord d Y z := by
     let q := (c.extend (𝓡∂ (m+1))).symm z
     have hq := coord_source z hz
