@@ -4,7 +4,7 @@ The classical Creutz heat-bath construction on the native Wilson measure:
 Gattringer–Lang, *Quantum Chromodynamics on the Lattice*, LNP 788 (2010),
 [§4.3.1](https://doi.org/10.1007/978-3-642-01850-3_4);
 [Creutz, Phys. Rev. D 21, 2308 (1980)](https://doi.org/10.1103/PhysRevD.21.2308);
-[Bazavov–Berg, hep-lat/0503006, Eqs. (3), (5), (7)](https://arxiv.org/abs/hep-lat/0503006).
+[Bazavov–Berg, hep-lat/0503006, Eqs. (3), (5)–(7)](https://arxiv.org/abs/hep-lat/0503006).
 
 * [Staples](Staples.lean): quaternion sum closure including the zero sum,
   and single-link substitution for the actual plaquette holonomy at every
@@ -33,8 +33,21 @@ Gattringer–Lang, *Quantum Chromodynamics on the Lattice*, LNP 788 (2010),
   (2/π) √(1−u²)exp(Ku)/Z, with K equal to the native coupling times
   the actual exterior staple scale.
 
-The normalized link probability and scalar sampling coordinate are
-exact. The independent direction-sampling algorithm is not claimed.
+* [AngularLaw](AngularLaw.lean): Eq. (6) is the full independent
+  sampling law, `su2_vmf_independent_angular_axial_measure`. The
+  normalized Euclidean sphere measure and the axial probability above
+  are separate factors of the product measure. Using the established
+  native quaternion ball parametrization, the map
+  `(n,u) ↦ su2OfUnitBall (√((1−u)/2) • n)^2 * V` pushes that product
+  exactly to the tilted and rotated SU(2) law. Both the polar measure
+  and the square-root change of coordinate are justified on the
+  support; the endpoints have zero sampling mass.
+  The full Wilson singleton kernel is this independent sample law by
+  `su2_singleton_blockHeatBathMeasure_independent_samples`.
+
+The normalized link and both independent sampling probabilities are
+exact; `isProbabilityMeasure_creutzAxial` and
+`instIsProbabilityMeasureCreutzAngular` prove the marginal masses.
 The existing block heat-bath API (#1798) and Wilson measure are unchanged.
 No infinite-volume or continuum mass-gap conclusion is drawn. The
 separate force, variance and differential identities in the research

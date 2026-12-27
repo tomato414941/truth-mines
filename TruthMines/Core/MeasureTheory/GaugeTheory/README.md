@@ -1008,5 +1008,6 @@ period one. It is not a non-Abelian SU(2) duality or continuum mass-gap claim.
 [SU2WilsonHeatBath/](SU2WilsonHeatBath/README.md) proves the genuine
 general-rank matrix-staple conditional probability, with the explicit
 measurable SU(2) Creutz polar decomposition, actual axial-coordinate
-measure and Bessel normalization. It uses the existing Wilson and block
+measure, Bessel normalization, and full independent uniform-sphere
+and axial sampling law. It uses the existing Wilson and block
 heat-bath probability measures.

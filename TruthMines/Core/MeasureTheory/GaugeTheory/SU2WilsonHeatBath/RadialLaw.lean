@@ -183,6 +183,30 @@ theorem su2_vmf_axial_measure (K : ℝ) (V : SUN 2) :
     _ = _ := he
     _ = _ := by ring
 
+/-- The explicit axial density is a probability measure at every real
+concentration, including zero and negative concentrations. -/
+theorem isProbabilityMeasure_creutzAxial (K : ℝ) :
+    IsProbabilityMeasure ((volume.restrict (Icc (-1 : ℝ) 1)).withDensity
+      (fun u => ENNReal.ofReal ((2 / Real.pi) * Real.sqrt (1 - u ^ 2) *
+        Real.exp (K * u) / stapleNormalizer K (1 : Matrix (Fin 2) (Fin 2) ℂ)))) := by
+  have h := su2_vmf_axial_measure K (1 : SUN 2)
+  simp only [inv_one, mul_one] at h
+  rw [← h]
+  constructor
+  rw [Measure.map_apply continuous_halfTrace.measurable MeasurableSet.univ,
+    Set.preimage_univ, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+  let Z := stapleNormalizer K (1 : Matrix (Fin 2) (Fin 2) ℂ)
+  have hZ : 0 < Z := stapleNormalizer_pos _ _
+  have hc : Continuous (fun g : SUN 2 => Real.exp (K * halfTrace g) / Z) :=
+    (Real.continuous_exp.comp (continuous_const.mul continuous_halfTrace)).div_const _
+  have hi : Integrable (fun g : SUN 2 => Real.exp (K * halfTrace g) / Z) (sunHaar 2) :=
+    hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  rw [← ofReal_integral_eq_lintegral_ofReal hi
+    (Eventually.of_forall fun g => div_nonneg (Real.exp_pos _).le hZ.le),
+    integral_div, ← stapleNormalizer_su2_one]
+  change ENNReal.ofReal (Z / Z) = 1
+  rw [div_self hZ.ne', ENNReal.ofReal_one]
+
 /-- Creutz's axial coordinate law on the actual Wilson single-link block
 measure. The scale and rotation are the canonical functions of the exterior. -/
 theorem su2_singleton_blockHeatBathMeasure_axial {L : Fin 4 → ℕ}
