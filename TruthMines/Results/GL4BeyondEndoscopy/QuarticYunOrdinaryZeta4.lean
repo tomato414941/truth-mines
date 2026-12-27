@@ -85,15 +85,15 @@ theorem quarticYunOrdinaryTerm4_eq (a : Fin 3 → ℤ) (c : ℤ) (s : ℂ) (m : 
 /-- Absolute convergence and the exact fixed integer-order zeta-series
 identity, before Möbius reduction. -/
 theorem quarticYunOrdinary4_hasSum (a : Fin 3 → ℤ) (c : ℤ)
-    [Fact (Irreducible ((steinbergCharPoly 4 a c).map (algebraMap ℤ ℚ)))]
-    [NumberField (monogenicRationalAlgebra4 (steinbergCharPoly 4 a c))]
+    [hI : Fact (Irreducible ((steinbergCharPoly 4 a c).map (algebraMap ℤ ℚ)))]
+    [hN : NumberField (monogenicRationalAlgebra4 (steinbergCharPoly 4 a c))]
     {s : ℂ} (hs : 1 < s.re) :
     HasSum (fun m : ℕ => (quarticIdealCountZ a c (m+1) : ℂ)/((m+1 : ℕ) : ℂ)^s)
-      (globalYunConductorCorrection4 (steinbergCharPoly 4 a c)
-        (steinbergCharPoly_monic (by omega) a c) s *
+      (@globalYunConductorCorrection4 (steinbergCharPoly 4 a c) hI hN
+        (steinbergCharPoly_monic (n := 4) (by decide) a c) s *
         dedekindZeta (monogenicRationalAlgebra4 (steinbergCharPoly 4 a c)) s) := by
-  have he := globalYunExponentSeries4_hasSum (steinbergCharPoly 4 a c)
-      (steinbergCharPoly_monic (by omega) a c) hs
+  have he := @globalYunExponentSeries4_hasSum (steinbergCharPoly 4 a c) hI hN
+      (steinbergCharPoly_monic (n := 4) (by decide) a c) s hs
   have hh := rationalPositiveIndexEquiv4.hasSum_iff.mpr he
   apply hh.congr_fun
   intro m
