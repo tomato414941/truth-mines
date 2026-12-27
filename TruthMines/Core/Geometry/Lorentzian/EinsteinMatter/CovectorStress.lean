@@ -259,7 +259,7 @@ theorem covectorStress_divergence (g : PseudoRiemannianMetric I₀ M) (D : Conn)
   change g.metricTrace p ((bilinearCovariantDerivative D (covectorStress g A U) p _).flip w) = _
   rw [he]
   dsimp [L]
-  rw [map_sub,map_add,map_smul,g.metricTrace_flip p H,
+  rw [(g.metricTrace p).map_sub,(g.metricTrace p).map_add,(g.metricTrace p).map_smul,g.metricTrace_flip p H,
     ←g.covectorPair_eq_metricTrace p α (H.flip w),
     ←g.covectorPair_eq_metricTrace p (g.form p w) J,
     g.covectorPair_symm p α (H.flip w),g.covectorPair_metric_left p w J,hj]
@@ -290,7 +290,9 @@ theorem scalarStress_divergence (g : PseudoRiemannianMetric I₀ M) (D : Conn) (
   dsimp only
   let A := (scalarZeroForm φ hφ).exteriorDerivative
   unfold scalarStress
-  rw [covectorStress_divergence]
+  have hU : MDiffAt (V ∘ φ) p :=
+    ((hV.differentiable (by simp) (φ p)).mdifferentiableAt).comp p (hφ.mdifferentiableAt (by simp))
+  rw [covectorStress_divergence g D hc _ _ p hU w]
   have hs : (covariantOneForm D A p).flip w = covariantOneForm D A p w := by
     ext t
     exact scalarHessian_symmetric D ht φ hφ p t w
