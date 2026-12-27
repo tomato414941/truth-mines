@@ -143,11 +143,15 @@ theorem localConductorLatticeDual4_index (M : AddSubgroup Z)
     have h := conductorAnnihilator4_card (localConductorCharacter4 P v hP)
       (localConductorCharacter4_comm P v hP)
       (localConductorCharacter4_eq_one_iff P v hP) K
-    simpa only [Nat.card_eq_fintype_card] using h
+    simpa only [← Nat.card_eq_fintype_card] using h
   have hK := K.index_mul_card
   have hJ := J.index_mul_card
+  have hKpos : 0 < Nat.card K := by
+    let : Nonempty K := ⟨⟨0,K.zero_mem⟩⟩
+    let : Finite K := Finite.of_injective Subtype.val Subtype.val_injective
+    exact Nat.card_pos
   have hcard : Nat.card J = K.index := Nat.eq_of_mul_eq_mul_right
-    (Nat.card_pos (α := K)) (hc.trans hK.symm)
+    hKpos (hc.trans hK.symm)
   rw [hcard] at hJ
   change M.index * N.index = Nat.card G
   rw [←hk,←hj,mul_comm]
