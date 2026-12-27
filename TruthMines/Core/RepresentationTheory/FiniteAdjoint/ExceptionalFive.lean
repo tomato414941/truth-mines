@@ -324,8 +324,8 @@ def adjointH1Inertia5 : H1 adjointRep5 →ₗ[F5] F5 :=
     adjointH1Inertia5 (H1π adjointRep5 z) = (z U5).1 1 0 :=
   LinearMap.equivOfSurjective_apply nativeH1π_surjective lowerLeftEvaluation_ann_coboundaries
 
-/-- The native retained-Steinberg zero criterion on the exact finite
-adjoint cohomology, via the genuine upper-subgroup restriction and its prime-to-characteristic index. -/
+/-- A class vanishes exactly when its lower-left evaluation at the upper
+transvection vanishes, by prime-to-characteristic restriction. -/
 theorem adjointH1Inertia5_eq_zero_iff (x : H1 adjointRep5) :
     adjointH1Inertia5 x = 0 ↔ x = 0 := by
   refine H1_induction_on (C := fun y => adjointH1Inertia5 y = 0 ↔ y = 0) x ?_
@@ -351,7 +351,7 @@ theorem adjointH1Inertia5_eq_zero_iff (x : H1 adjointRep5) :
     rw [adjointH1Inertia5_apply,map_zero] at hh
     exact hh
 
-/-- The adjoint first cohomology in characteristic five is one-dimensional,
+/-- The adjoint first cohomology over the field of order five is one-dimensional,
 with the explicit inertia evaluation as its coordinate. -/
 def adjointH1Inertia5Equiv : H1 adjointRep5 ≃ₗ[F5] F5 :=
   LinearEquiv.ofBijective adjointH1Inertia5 (by

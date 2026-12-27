@@ -18,12 +18,13 @@ matrix group is used.
   `ZMod 5` vector space, with lower-left upper-transvection evaluation as
   its coordinate. A concrete polynomial crossed homomorphism attains that
   coordinate and is verified on actual subgroup generators, then on the
-  whole group. This is finite-group cohomology, not local or global Galois
-  deformation duality.
-* [Restriction.lean](Restriction.lean):
-  `ordinaryRestriction_eq_zero_of_primeToIndex` is the ordinary finite-group
-  specialization of the previously established continuous corestriction
-  identity, used in the cohomology calculation.
+  whole group. Every field of order five is isomorphic to `ZMod 5`; the
+  displayed equivalence uses this concrete representative. This is finite-group
+  cohomology, not local or global Galois deformation duality.
+* The restriction step directly uses the existing Core theorem
+  `index_nsmul_eq_zero_of_finiteRestriction` in
+  [FiniteCorestriction](../../NumberTheory/EllipticArithmetic/Cohomology/FiniteCorestriction.lean)
+  and cancels the nonzero field scalar. No parallel transfer argument is added.
 
 ## Sources
 
@@ -33,5 +34,5 @@ matrix group is used.
   [Author text, Lemma 2.48](https://wstein.org/edu/Fall2003/252/references/darmon-diamond-taylor/Darmon-Diamond-Taylor-Fermats_Last_Theorem.pdf#page=82).
 - Edward Cline, Brian Parshall, Leonard Scott, *Cohomology of finite groups
   of Lie type, I*, Publ. Math. IHÉS **45** (1975), 169–191,
-  §4 (the (A_1(5)) adjoint case, pp. 184–185) and Table 4.5.
+  Theorem 4.2(c) (the A₁(5) adjoint case, pp. 184–185) and Table 4.5.
   [Canonical article](https://www.numdam.org/article/PMIHES_1975__45__169_0.pdf).

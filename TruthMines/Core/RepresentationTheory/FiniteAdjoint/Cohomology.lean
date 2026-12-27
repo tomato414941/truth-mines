@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.RepresentationTheory.FiniteAdjoint.Restriction
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.FiniteCorestriction
 public import Mathlib.Algebra.Lie.Classical
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.FieldTheory.Finite.Basic
@@ -12,7 +12,8 @@ public import Mathlib.RepresentationTheory.Homological.GroupCohomology.Functoria
 The trace-zero adjoint representation of `SL₂` over a finite field of
 odd characteristic has zero first cohomology outside the exceptional
 five-element field (Darmon–Diamond–Taylor, *Fermat's Last Theorem*,
-Lemma 2.48; Cline–Parshall–Scott, Table 4.5).
+Lemma 2.48). For fields of order greater than three this agrees with
+Cline–Parshall–Scott, Table 4.5; Lemma 2.48 includes the three-element field.
 -/
 
 @[expose] public noncomputable section
@@ -21,6 +22,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.RepresentationTheory.FiniteAdjoint
 
 open Matrix CategoryTheory groupCohomology
+open TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 open scoped Classical Matrix
 
 attribute [local instance 100] LieRing.ofAssociativeRing
@@ -80,11 +82,8 @@ theorem upper_val (t : k) : (upper t).val = !![(1:k),t;0,1] := by
 @[simp] theorem upper_zero : upper (0 : k) = 1 :=
   SpecialLinearGroup.transvection_coeff_zero _
 
-theorem upper_add (s t : k) : upper (s+t) = upper s * upper t := by
-  apply Subtype.ext
-  rw [SpecialLinearGroup.coe_mul, upper_val, upper_val, upper_val]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply,Fin.sum_univ_two,add_comm]
+theorem upper_add (s t : k) : upper (s+t) = upper s * upper t :=
+  SpecialLinearGroup.transvection_add _ s t
 
 def upperHom : Multiplicative k →* SL2 k where
   toFun t := upper t.toAdd
@@ -103,9 +102,7 @@ abbrev diagonal (t : kˣ) : SL2 k := SpecialLinearGroup.diag2 (t : k) (Units.ne_
 
 theorem diagonal_val (t : kˣ) :
     (diagonal t).val = !![(t:k),0;0,((t⁻¹ : kˣ):k)] := by
-  rw [SpecialLinearGroup.diag2_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal_apply]
+  simpa only [Units.val_inv_eq_inv_val] using SpecialLinearGroup.diag2_coe' (Units.ne_zero t)
 
 def diagonalHom : kˣ →* SL2 k where
   toFun := diagonal
@@ -186,14 +183,20 @@ theorem h1_eq_zero_of_upper_coboundary (z : cocycles₁ (adjointRep k)) (m : sl2
     (hz : ∀ t : k, z (upper t) = adjoint (upper t) m - m) :
     H1π (adjointRep k) z = 0 := by
   let U := (upperHom (k := k)).range
-  apply ordinaryRestriction_eq_zero_of_primeToIndex U (adjointRep k) 1 upper_index_nonzero
-  rw [H1π_comp_map_apply]
-  apply (H1π_eq_zero_iff _).mpr
-  refine ⟨m, funext fun g => ?_⟩
-  obtain ⟨t, ht⟩ := g.property
-  change upper t.toAdd = g.val at ht
-  change adjoint g.val m - m = z g.val
-  rw [← ht,hz]
+  have hres : finiteSubgroupRestriction U (adjointRep k) 1 (H1π (adjointRep k) z) = 0 := by
+    change groupCohomology.map U.subtype (𝟙 (Rep.res U.subtype (adjointRep k))) 1
+      (H1π (adjointRep k) z) = 0
+    rw [H1π_comp_map_apply]
+    apply (H1π_eq_zero_iff _).mpr
+    refine ⟨m, funext fun g => ?_⟩
+    obtain ⟨t, ht⟩ := g.property
+    change upper t.toAdd = g.val at ht
+    change adjoint g.val m - m = z g.val
+    rw [← ht,hz]
+  have hn := index_nsmul_eq_zero_of_finiteRestriction U (adjointRep k) 1 _ hres
+  have hscalar : (U.index : k) • H1π (adjointRep k) z = 0 := by
+    simpa only [Nat.cast_smul_eq_nsmul] using hn
+  exact (smul_eq_zero.mp hscalar).resolve_left upper_index_nonzero
 
 /-- Vanishing outside the exceptional cardinality, for the genuine
 trace-zero adjoint representation. -/
