@@ -55,16 +55,17 @@ theorem splitEvaluation_data4 (u : Fin 4 → ℝˣ) (b : Fin 3 → ℝ) (c : ℝ
     intro i
     rw [← hb,← hc]
     exact vieta_root4 z i
-  · rw [hsq,abs_of_nonneg (sq_nonneg _),Real.sqrt_sq_eq_abs]
+  · change |E.det| = Real.sqrt |quarticDiscPoly b c|
+    rw [show |quarticDiscPoly b c| = E.det^2 by rw [hsq,abs_of_nonneg (sq_nonneg _)],Real.sqrt_sq_eq_abs]
 
 private theorem mixedVieta4 (a₀ a₁ : ℝ) (z : ℂ) (b : Fin 3 → ℝ) (c : ℝ)
     (ht : (mixedMat4 a₀ a₁ z).charpoly = steinbergCharPoly 4 b c) :
     (fun i => (b i : ℂ)) = vietaQuarticB (a₀ : ℂ) (a₁ : ℂ) z (conj z) ∧
       (c : ℂ) = (a₀ : ℂ)*(a₁ : ℂ)*z*(conj z) := by
-  have hC := congrArg (Polynomial.map Complex.ofRealHom) ht
+  have hC := congrArg (Polynomial.map (algebraMap ℝ ℂ)) ht
   rw [charpoly_mixedMat4,Polynomial.map_mul,Polynomial.map_mul,map_real_quad_conj_factor,
     map_steinbergCharPoly4] at hC
-  have hlin (x : ℝ) : (X-C x).map Complex.ofRealHom = X-C (x : ℂ) := by simp
+  have hlin (x : ℝ) : (X-C x).map (algebraMap ℝ ℂ) = X-C (x : ℂ) := by simp
   rw [hlin,hlin,← mul_assoc,steinbergCharPoly4_vieta] at hC
   obtain ⟨hb,hc⟩ := steinbergCharPoly4_inj hC
   exact ⟨hb.symm,hc.symm⟩
@@ -73,7 +74,7 @@ private theorem ellipticVieta4 (z w : ℂ) (b : Fin 3 → ℝ) (c : ℝ)
     (ht : (ellipticMat4 z w).charpoly = steinbergCharPoly 4 b c) :
     (fun i => (b i : ℂ)) = vietaQuarticB z (conj z) w (conj w) ∧
       (c : ℂ) = z*(conj z)*w*(conj w) := by
-  have hC := congrArg (Polynomial.map Complex.ofRealHom) ht
+  have hC := congrArg (Polynomial.map (algebraMap ℝ ℂ)) ht
   rw [charpoly_ellipticMat4,Polynomial.map_mul,map_real_quad_conj_factor,
     map_real_quad_conj_factor,← mul_assoc,steinbergCharPoly4_vieta,map_steinbergCharPoly4] at hC
   obtain ⟨hb,hc⟩ := steinbergCharPoly4_inj hC
@@ -101,7 +102,7 @@ theorem mixedEvaluation_data4 (a₀ a₁ : ℝ) (z : ℂ) (b : Fin 3 → ℝ) (c
     simp only [Finset.mem_insert,Finset.mem_singleton] at hx
     rcases hx with h|h|h|h <;> subst x
     all_goals rw [congrFun hb 0,congrFun hb 1,congrFun hb 2,hc]
-    all_goals simp [vietaQuarticB] <;> ring
+    all_goals (simp [vietaQuarticB]; ring)
 
 /-- Two complex pairs, and hence exact factor 4 in the real determinant. -/
 theorem ellipticEvaluation_data4 (z w : ℂ) (b : Fin 3 → ℝ) (c : ℝ)
@@ -124,7 +125,7 @@ theorem ellipticEvaluation_data4 (z w : ℂ) (b : Fin 3 → ℝ) (c : ℝ)
     simp only [Finset.mem_insert,Finset.mem_singleton] at hx
     rcases hx with h|h|h|h <;> subst x
     all_goals rw [congrFun hb 0,congrFun hb 1,congrFun hb 2,hc]
-    all_goals simp [vietaQuarticB] <;> ring
+    all_goals (simp [vietaQuarticB]; ring)
 
 /-- Any Cartan group whose elements commute with the specified representative
 has their conjugated matrices in its native companion centralizer. -/
@@ -146,12 +147,13 @@ theorem cartan_conjugated_commutes4 (H : Subgroup RealGL4) (t : H) (d : V4) (S :
     (S⁻¹.val*t.val.val*S.val)*(S⁻¹.val*u.val.val*S.val)
   calc
     _ = S⁻¹.val*u.val.val*(S.val*S⁻¹.val)*t.val.val*S.val := by noncomm_ring
-    _ = S⁻¹.val*(u.val.val*t.val.val)*S.val := by rw [hL,Matrix.mul_one,Matrix.mul_assoc]
+    _ = S⁻¹.val*(u.val.val*t.val.val)*S.val := by rw [hL,Matrix.mul_one]; noncomm_ring
     _ = S⁻¹.val*(t.val.val*u.val.val)*S.val := by rw [ht]
     _ = _ := by
       rw [show S⁻¹.val*t.val.val*S.val*(S⁻¹.val*u.val.val*S.val) =
         S⁻¹.val*t.val.val*(S.val*S⁻¹.val)*u.val.val*S.val by noncomm_ring,hL,Matrix.mul_one,
         Matrix.mul_assoc]
+      noncomm_ring
 
 /-- Recover the entire polynomial commutant of a companion after applying
 an actual Cartan similarity. -/
@@ -161,8 +163,11 @@ theorem cartan_polynomial_conjugation4 (d : V4) (S t A : RealGL4)
     (S*A*S⁻¹).val = ∑ j : Fin 4, A.val j 0 • t.val ^ j.val := by
   have hp := companionCentralizer_eq_polynomial4 d A.val hA
   change S.val*A.val*S⁻¹.val = _
-  rw [hp,evaluation_mul_centralizer4 d S.val t.val hS,Matrix.mul_assoc]
-  have hh : S.val*S⁻¹.val = 1 := S.val_inv
-  rw [hh,Matrix.mul_one]
+  calc
+    _ = S.val * companionCentralizerLinear4 d (fun i => A.val i 0) * S⁻¹.val := by rw [hp]
+    _ = _ := by
+      rw [evaluation_mul_centralizer4 d S.val t.val hS,Matrix.mul_assoc]
+      have hh : S.val*S⁻¹.val = 1 := S.val_inv
+      rw [hh,Matrix.mul_one]
 
 end TruthMines.Results.GL4BeyondEndoscopy

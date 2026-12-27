@@ -102,7 +102,7 @@ theorem ellipticCartan_eval4 (z w : ℂ) (v : V4) :
     ext
     all_goals try apply Complex.ext
     all_goals simp [y,x,u,Matrix.mulVec,dotProduct,ellipticEvaluation4,Fin.sum_univ_four,
-      Complex.mul_re,Complex.mul_im,smul_eq_mul]
+      Complex.mul_re,Complex.mul_im]
     all_goals ring
   change ellipticCartanAlg4 y = _
   rw [h,map_sum]

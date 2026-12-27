@@ -173,17 +173,18 @@ theorem cartanCentralizerCoordinate_mul4 (u : H) (g : RealGL4)
     _ = (S.val*S⁻¹.val)*u.val.val*S.val*centralizerFirstVector4 d (g⁻¹*S)*S⁻¹.val := by noncomm_ring
     _ = _ := by rw [hS,Matrix.one_mul]; noncomm_ring
 
-include hcomm hmem in
-/-- Exact compatibility of the left-Cartan shell restriction with the
-actual Haar normalization in the frozen statement. No free scalar or
-unknown quotient measure is introduced. -/
-theorem realQuotientMeasureAbelian4_eq_shell
+/-- The normalization by a positive compact shell in the frozen statement,
+for an actual equivariant subgroup coordinate on a full-measure chart. -/
+theorem realQuotientMeasureAbelian4_eq_equivariantShell4
     (hH : IsClosed (H : Set RealGL4)) (hComm : ∀ x y : H, x*y = y*x)
     (B : Set H) (hBcompact : IsCompact B) (hBint : (interior B).Nonempty)
-    (V : ℝ) (hV : 0 < V) :
+    (V : ℝ) (hV : 0 < V)
+    (D : Set RealGL4) (hD : MeasurableSet D) (hfull : ∀ᵐ g ∂realGLWeighted 4, g ∈ D)
+    (hstable : ∀ (u : H) (g : RealGL4), u.val*g ∈ D ↔ g ∈ D)
+    (χ : RealGL4 → H) (hχ : Measurable χ)
+    (heq : ∀ (u : H) (g : RealGL4), g ∈ D → χ (u.val*g) = u*χ g) :
     realQuotientMeasureAbelian4 H hH hComm B V =
-      (ENNReal.ofReal V)⁻¹ • ((realGLWeighted 4).restrict
-        ((cartanCentralizerCoordinate4 H d S hmem) ⁻¹' B)).map (inverseCoset H) := by
+      (ENNReal.ofReal V)⁻¹ • ((realGLWeighted 4).restrict (χ ⁻¹' B)).map (inverseCoset H) := by
   let : LocallyCompactSpace M4 := inferInstanceAs (LocallyCompactSpace (Fin 4 → Fin 4 → ℝ))
   let : LocallyCompactSpace RealGL4 := (realGL_chart 4).locallyCompactSpace
   let : SecondCountableTopology RealGL4 := generalLinearGroup_secondCountable 4
@@ -218,12 +219,25 @@ theorem realQuotientMeasureAbelian4_eq_shell
         congr 1
         field_simp [hBreal.ne']
   change quotientMeasureLCSC H (realGLWeighted 4) η hH = _
-  rw [quotientMeasureLCSC_eq_shell_restriction4 H hH (realGLWeighted 4) η _
+  rw [quotientMeasureLCSC_eq_shell_restriction4 H hH (realGLWeighted 4) η D hD hfull hstable
+      χ hχ heq B hBcompact.measurableSet
+      (by rw [hηB]; exact (ENNReal.ofReal_pos.mpr hV).ne') (by rw [hηB]; exact ENNReal.ofReal_ne_top),hηB]
+
+include hcomm hmem in
+/-- Exact compatibility of the left-Cartan shell restriction with the
+actual Haar normalization in the frozen statement. -/
+theorem realQuotientMeasureAbelian4_eq_shell
+    (hH : IsClosed (H : Set RealGL4)) (hComm : ∀ x y : H, x*y = y*x)
+    (B : Set H) (hBcompact : IsCompact B) (hBint : (interior B).Nonempty)
+    (V : ℝ) (hV : 0 < V) :
+    realQuotientMeasureAbelian4 H hH hComm B V =
+      (ENNReal.ofReal V)⁻¹ • ((realGLWeighted 4).restrict
+        ((cartanCentralizerCoordinate4 H d S hmem) ⁻¹' B)).map (inverseCoset H) :=
+  realQuotientMeasureAbelian4_eq_equivariantShell4 H hH hComm B hBcompact hBint V hV _
       (isOpen_cartanProductChartDomain4 d S).measurableSet (ae_cartanProductChartDomain4 d S)
       (cartanProductChartDomain_stable4 H d S hcomm)
       (cartanCentralizerCoordinate4 H d S hmem)
       (measurable_cartanCentralizerCoordinate4 H d S hmem)
-      (cartanCentralizerCoordinate_mul4 H d S hcomm hmem) B hBcompact.measurableSet
-      (by rw [hηB]; exact (ENNReal.ofReal_pos.mpr hV).ne') (by rw [hηB]; exact ENNReal.ofReal_ne_top),hηB]
+      (cartanCentralizerCoordinate_mul4 H d S hcomm hmem)
 
 end TruthMines.Results.GL4BeyondEndoscopy
