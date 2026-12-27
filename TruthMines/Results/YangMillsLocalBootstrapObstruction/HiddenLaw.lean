@@ -7,10 +7,6 @@ public import Mathlib.Probability.Independence.InfinitePi
 public import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Tactic
 
-/-! An actual two-sided stationary spin chain, constructed from a uniform
-spin at time zero and independent biased increments on all integer edges.
-The moment formula below is obtained by re-rooting at an arbitrary time. -/
-
 @[expose] public section
 namespace TruthMines.Results.YangMillsLocalBootstrapObstruction.Hidden
 

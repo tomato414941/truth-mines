@@ -6,10 +6,6 @@ public import Mathlib.Probability.ProductMeasure
 public import Mathlib.MeasureTheory.Measure.Prokhorov
 import Mathlib.Tactic
 
-/-! The Wilson DLR equation removes every unused marked link from a
-finite perturbation density. This gives exact stabilization of all local
-marginals and an actual compactness limit of probability measures. -/
-
 @[expose] public section
 namespace TruthMines.Results.YangMillsLocalBootstrapObstruction
 

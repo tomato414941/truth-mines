@@ -5,10 +5,6 @@ public import TruthMines.Results.YangMillsLocalBootstrapObstruction.InfiniteMark
 public import TruthMines.Core.MeasureTheory.GaugeTheory.BalancedTubeBlockSpin
 import Mathlib.Tactic
 
-/-! The true Wilson conditional response of a sparse marked plaquette is
-half its conditional variance. Uniform lower bounds hold at every finite
-coupling by comparison with normalized SU(2) Haar measure. -/
-
 @[expose] public section
 namespace TruthMines.Results.YangMillsLocalBootstrapObstruction
 
@@ -30,25 +26,6 @@ theorem response_continuous (R : ℕ) {β : ℝ} (hβ : 0≤β) (z : SiteZ4) :
     Continuous (response R β z) :=
   continuous_siteAverage ((finiteRangeInteraction_linkEnergy (N:=2) hβ).continuous _)
     ((continuous_markedPlaquette R z).mul (continuous_markedTilt R hβ z))
-
-theorem response_dependsOn (R : ℕ) {β : ℝ} (hβ : 0≤β) (z : SiteZ4) :
-    DependsOn (response R β z) (nearLinks (mark R z)) := by
-  have hF : DependsOn (fun V=>markedPlaquette R z V*markedTilt R β z V) (nearLinks (mark R z)) := by
-    intro U V hUV
-    change markedPlaquette R z U*markedTilt R β z U=markedPlaquette R z V*markedTilt R β z V
-    rw [markedPlaquette_dependsOn R z hUV,markedTilt_dependsOn R hβ z hUV]
-  apply DependsOn.mono _ (dependsOn_siteAverage (ν:=sunHaar 2)
-    (finiteRangeInteraction_linkEnergy (N:=2) hβ).dependsOn (mark R z) hF)
-  intro e he
-  simp only [Finset.mem_coe,Finset.mem_erase,Finset.mem_union,Finset.mem_image,
-    Finset.mem_univ,true_and] at he
-  rcases he.2 with he | ⟨k,rfl⟩
-  · exact he
-  · exact (mem_nearLinks _ _).mpr fun j=>abs_coord_linkNeighbour_sub_le _ _ j
-
-theorem response_update_self (R : ℕ) (β : ℝ) (z : SiteZ4) (U : Config) (a : SUN 2) :
-    response R β z (Function.update U (mark R z) a)=response R β z U :=
-  siteAverage_update_self _ _ _ _ _ _
 
 theorem response_eq_variance (R : ℕ) {β : ℝ} (hβ : 0≤β) (z : SiteZ4) (U : Config) :
     response R β z U= (1/2:ℝ)*

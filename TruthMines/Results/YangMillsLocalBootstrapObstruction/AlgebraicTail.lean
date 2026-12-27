@@ -6,12 +6,6 @@ public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
-/-! The exact dyadic comparison underlying the algebraic tail. The
-sum of independent fixed-rate stationary spin layers has covariance
-`∑ 4^{-(k+1)} (1-2^{-(k+1)})^m`. Comparing each dyadic
-interval with the beta integral gives both sides without asymptotic
-approximations or numerical certificates. -/
-
 @[expose] public section
 namespace TruthMines.Results.YangMillsLocalBootstrapObstruction.Hidden
 

@@ -8,11 +8,6 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.FutureObservables
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SpacetimeTranslation
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 
-/-! A finite-local-cutoff obstruction on the actual infinite four-dimensional
-SU(2) lattice. The reflection requirement concerns gauge-invariant observables
-supported on the positive half-space of the designated block boundary planes,
-not the full microscopic reflection hierarchy. -/
-
 @[expose] public section
 
 namespace TruthMines.Results.YangMillsLocalBootstrapObstruction

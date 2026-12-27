@@ -4,10 +4,6 @@ module
 public import TruthMines.Results.YangMillsLocalBootstrapObstruction.HiddenLaw
 import Mathlib.Tactic
 
-/-! Exact geometric symmetries and the two boundary-spin features of the
-two-sided chain. The statements refer to the actual finite moments of the
-independent-increment probability, not a separately posited kernel. -/
-
 @[expose] public section
 namespace TruthMines.Results.YangMillsLocalBootstrapObstruction.Hidden
 

@@ -6,11 +6,6 @@ public import TruthMines.Results.YangMillsLocalBootstrapObstruction.AlgebraicTai
 public import TruthMines.Results.YangMillsLocalBootstrapObstruction.Perturbation
 import Mathlib.Tactic
 
-/-! The hidden field has no global random coupling. Different spatial
-columns and all fixed dyadic-rate layers have independent two-sided
-chain seeds. Its bounded field is the uniformly convergent weighted sum
-of their actual spins. -/
-
 @[expose] public section
 namespace TruthMines.Results.YangMillsLocalBootstrapObstruction.Hidden
 
@@ -54,9 +49,9 @@ theorem summable_hiddenTerm (p : Seed) (z : SiteZ4) : Summable (hiddenTerm p z) 
   intro k
   simp [hiddenTerm,Real.norm_eq_abs,abs_mul,abs_of_pos (dyadicWeight_pos k)]
 
-def field (p : Seed) (z : SiteZ4) : ℝ := ∑' k,hiddenTerm p z
+def field (p : Seed) (z : SiteZ4) : ℝ := ∑' k,hiddenTerm p z k
 
-def fieldApprox (n : ℕ) (p : Seed) (z : SiteZ4) : ℝ := ∑ k∈range n,hiddenTerm p z
+def fieldApprox (n : ℕ) (p : Seed) (z : SiteZ4) : ℝ := ∑ k∈range n,hiddenTerm p z k
 
 theorem field_measurable (z : SiteZ4) : Measurable (fun p : Seed => field p z) := by
   unfold field hiddenTerm
@@ -112,7 +107,7 @@ theorem spinIndex_injective_in_fiber {a b : SpinIndex} (hi : layerIndex a=layerI
     refine Fin.cases ?_ (fun k=>?_) j
     · exact ht
     · exact congrFun (congrArg Prod.fst hi) k
-  · exact congrArg Prod.snd hi
+  · exact congrArg (fun i : LayerIndex=>i.2) hi
 
 theorem spinTimes_empty_of_notMem {S : Finset SpinIndex} {i : LayerIndex} (hi : i∉activeLayers S) :
     spinTimes S i=∅ := by
@@ -161,20 +156,21 @@ theorem integral_spin_product (S : Finset SpinIndex) (I : Finset LayerIndex)
     chainLaw (layerRate i.2) (layerRate_nonneg i.2) (layerRate_lt_one i.2).le) hm.aestronglyMeasurable]
   unfold f
   rw [integral_fintype_prod_eq_prod]
-  simp_rw [chainMoment _ (layerRate_nonneg _) (layerRate_lt_one _).le 0,← monomialMean]
-  exact Finset.prod_coe_sort _ _
+  simp_rw [chainMoment _ (layerRate_nonneg _) (layerRate_lt_one _).le 0]
+  unfold monomialMean
+  exact Finset.prod_coe_sort I (fun i : LayerIndex=>if Even (spinTimes S i).card then (layerRate i.2)^(oddEdges 0 (spinTimes S i)).card else 0)
 
 theorem spinMoment_singleton (a : SpinIndex) :
     ∫ p,spinAt p a ∂hiddenLaw=0 := by
   have h := integral_spin_product {a} {layerIndex a} (by simp [activeLayers])
-  simpa [spinTimes,monomialMean] using h
+  simpa [spinTimes,monomialMean,Finset.filter_singleton] using h
 
 theorem spinMoment_pair_different {a b : SpinIndex} (hab : layerIndex a≠layerIndex b) :
     ∫ p,spinAt p a*spinAt p b ∂hiddenLaw=0 := by
   classical
   have hn : a≠b := fun h=>hab (congrArg layerIndex h)
   have h := integral_spin_product {a,b} {layerIndex a,layerIndex b} (by simp [activeLayers])
-  simpa [spinTimes,monomialMean,hab,Ne.symm hab,hn,Ne.symm hn] using h
+  simpa [spinTimes,monomialMean,Finset.filter_insert,Finset.filter_singleton,hab,Ne.symm hab,hn,Ne.symm hn] using h
 
 theorem spinMoment_pair_same {a b : SpinIndex} (hi : layerIndex a=layerIndex b)
     (ht : a.1 0<b.1 0) :
@@ -183,14 +179,14 @@ theorem spinMoment_pair_same {a b : SpinIndex} (hi : layerIndex a=layerIndex b)
   have hn : a≠b := fun h=>lt_irrefl _ (h ▸ ht)
   have h := integral_spin_product {a,b} {layerIndex a} (by simp [activeLayers,hi])
   have he : spinTimes {a,b} (layerIndex a)={a.1 0,b.1 0} := by
-    simp [spinTimes,hi]
+    simp [spinTimes,Finset.filter_insert,Finset.filter_singleton,hi]
   have hodd : oddEdges (a.1 0) ({a.1 0,b.1 0}:Finset ℤ)=Ico (a.1 0) (b.1 0) := by
     ext i
     rw [mem_oddEdges]
     unfold edgeCount
     simp only [Finset.filter_insert,mem_edgeInterval]
-    have hnone : ¬ ((a.1 0≤i ∧ i<a.1 0) ∨ (a.1 0≤i ∧ i<a.1 0)) := by omega
-    simp only [hnone,if_false]
+    have hnone : ¬ ((a.1 0 ≤ i ∧ i<a.1 0) ∨ (a.1 0 ≤ i ∧ i<a.1 0)) := by omega
+    simp only [hnone,if_false,Finset.filter_singleton]
     split_ifs with h'
     · simp [Finset.mem_Ico]; omega
     · simp [Finset.mem_Ico]; omega
@@ -198,7 +194,7 @@ theorem spinMoment_pair_same {a b : SpinIndex} (hi : layerIndex a=layerIndex b)
   have hc : ({a.1 0,b.1 0}:Finset ℤ).card=2 := by simp [ne_of_lt ht]
   rw [hc] at h
   simp only [even_two,if_true,Int.card_Ico] at h
-  simpa [hn] using h
+  simpa [hn,layerIndex] using h
 
 theorem fieldApprox_mean_zero (n : ℕ) (z : SiteZ4) :
     ∫ p,fieldApprox n p z ∂hiddenLaw=0 := by
@@ -212,11 +208,11 @@ theorem fieldApprox_mean_zero (n : ℕ) (z : SiteZ4) :
 theorem field_mean_zero (z : SiteZ4) : ∫ p,field p z ∂hiddenLaw=0 := by
   have hlim := tendsto_integral_of_dominated_convergence (bound:=fun _ : Seed=>(1:ℝ))
     (fun n=>(fieldApprox_measurable n z).aestronglyMeasurable)
-    (integrable_const 1)
+    (integrable_const (μ:=hiddenLaw) (1:ℝ))
     (fun n=>Eventually.of_forall fun p=>by simpa [Real.norm_eq_abs] using fieldApprox_bound n p z)
     (Eventually.of_forall fun p=>fieldApprox_tendsto p z)
   simp_rw [fieldApprox_mean_zero] at hlim
-  exact tendsto_nhds_unique hlim tendsto_const_nhds |>.symm
+  exact tendsto_nhds_unique hlim tendsto_const_nhds
 
 end
 end TruthMines.Results.YangMillsLocalBootstrapObstruction.Hidden

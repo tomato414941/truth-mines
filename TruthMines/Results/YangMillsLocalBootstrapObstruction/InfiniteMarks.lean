@@ -5,10 +5,6 @@ public import TruthMines.Results.YangMillsLocalBootstrapObstruction.Statement
 public import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.SingleLinkGibbs
 import Mathlib.Tactic
 
-/-! Sparse actual infinite links and Wilson-reference residuals. The native
-single-site Gibbs equation of the periodic Wilson limits will be used
-directly, so no duplicate finite-volume conditional measure is needed. -/
-
 @[expose] public section
 namespace TruthMines.Results.YangMillsLocalBootstrapObstruction
 
@@ -144,20 +140,6 @@ theorem nearLinks_positive (R : ℕ) (j : Fin 4) (k : ℤ)
   have hm := mul_le_mul_of_nonneg_left hz (by positivity : (0:ℤ)≤period R j)
   linarith
 
-theorem nearLinks_negative (R : ℕ) (j : Fin 4) (k : ℤ)
-    (z : SiteZ4) (hz : z j<k) {f : LinkZ4} (hf : f∈nearLinks (mark R z)) :
-    f.1 j<(period R j : ℤ)*k := by
-  have he := (abs_le.mp ((mem_nearLinks _ _).mp hf j)).2
-  change f.1 j-(markBase R j+(period R j : ℤ)*z j)≤1 at he
-  have hc := (center_bounds R j).2
-  have hm := mul_le_mul_of_nonneg_left (show z j+1≤k by omega)
-    (by positivity : (0:ℤ)≤period R j)
-  rw [mul_add,mul_one] at hm
-  linarith
-
-/-- Use the positive or negative transverse spatial side according to
-the parity of the coarse axis-2 coordinate. This choice is covariant
-under every designated block-plane reflection. -/
 def chosenFace (R : ℕ) (z : SiteZ4) : Incident.Face (mark R z) :=
   (⟨2,by change (2:Fin 4)≠1; decide⟩,decide (¬ Even (z 2)))
 
