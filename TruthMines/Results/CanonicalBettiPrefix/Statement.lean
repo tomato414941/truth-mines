@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.Results.LocalBettiGrowth.Statement
-public import Mathlib.LinearAlgebra.Dual.Defs
-public import Mathlib.Algebra.Module.LinearMap.End
+public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRings
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 @[expose] public noncomputable section
@@ -11,27 +10,16 @@ namespace TruthMines.Results.CanonicalBettiPrefix
 
 open LocalBettiGrowth
 
-/-- Multiplication on the vector-space dual of a finite-dimensional
-commutative algebra, by transposing multiplication on the algebra. -/
-def dualAction (R : Type) [CommRing R] [Algebra ℚ R] :
-    R →+* Module.End ℚ (Module.Dual ℚ R) where
-  toFun r := (LinearMap.mulLeft ℚ r).dualMap
-  map_one' := by ext f x; simp [LinearMap.dualMap, Module.Dual.transpose_apply]
-  map_mul' r s := by
-    ext f x
-    simp [LinearMap.dualMap, Module.Dual.transpose_apply, mul_assoc, mul_left_comm]
-  map_zero' := by ext f x; simp [LinearMap.dualMap, Module.Dual.transpose_apply]
-  map_add' r s := by
-    ext f x
-    simp [LinearMap.dualMap, Module.Dual.transpose_apply, add_mul]
+/-- The actual dual vector space, with the native coextension-of-scalars
+module action `(r • φ)(x) = φ(x*r)`. For a finite-dimensional local
+rational algebra with rational residue field, this is the canonical
+module (the ordinary Matlis dual of the algebra). -/
+def canonicalModule (R : Type) [CommRing R] [Algebra ℚ R] : ModuleCat R :=
+  (ModuleCat.coextendScalars (algebraMap ℚ R)).obj (ModuleCat.of ℚ ℚ)
 
-/-- For an Artinian local algebra with residue field ℚ, the dual vector
-space, with this canonical module action, is its canonical module. Here
-`betti` is the native Tor length over the actual residue field. -/
+/-- The actual local Tor Betti number of the canonical module. -/
 def canonicalBetti (R : Type) [CommRing R] [Algebra ℚ R] [IsLocalRing R]
-    (n : ℕ) : ℕ :=
-  letI : Module R (Module.Dual ℚ R) := Module.compHom _ (dualAction R)
-  betti R (Module.Dual ℚ R) n
+    (n : ℕ) : ℕ := betti R (canonicalModule R) n
 
 /-- At every positive index, the preceding canonical-module Betti numbers
 fail to determine the next one, even among finite-dimensional local
