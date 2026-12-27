@@ -44,7 +44,10 @@ theorem continuous_charpolyCoeff4 (j : ℕ) :
       rwa [Fintype.card_fin,show 4-k = j by dsimp [k]; omega] at h
     rw [hformula]
     refine continuous_const.mul (continuous_finsetSum _ fun s _ => ?_)
-    exact (continuous_matrix fun i j => continuous_id.matrix_elem i.val j.val).matrix_det
+    have hM : Continuous (fun B : M F =>
+        B.submatrix (Subtype.val : s → Fin 4) (Subtype.val : s → Fin 4)) :=
+      continuous_matrix fun i j => continuous_id.matrix_elem i.val j.val
+    exact hM.matrix_det
   · have he : (fun B : M F => B.charpoly.coeff j) = fun _ => 0 := by
       funext B
       apply Polynomial.coeff_eq_zero_of_natDegree_lt
@@ -78,7 +81,12 @@ theorem normalizedCentralizerSphere4_isCompact [ProperSpace F] (A : M F) :
   apply hbox.of_isClosed_subset ((hcomm.inter hle).inter heq)
   intro B hB
   have h := ((mem_normalizedCentralizerSphere4 A B).mp hB).1.2
-  simpa only [box,Set.mem_pi,Set.mem_univ,true_implies,Metric.mem_closedBall,dist_zero_right] using h
+  apply Set.mem_pi.mpr
+  intro i _
+  apply Set.mem_pi.mpr
+  intro j _
+  rw [Metric.mem_closedBall,dist_zero_right]
+  exact h i j
 
 def centralizerCoeffNorm4 (B : M F) : ℝ :=
   ∑ j : Fin 4, ‖B.charpoly.coeff j.val‖
@@ -200,8 +208,13 @@ theorem integralCentralizerUnits4_isCompact (v : FinPlace ℚ) (γ : Matrix.Gene
   have hcompact : IsCompact K := by
     apply hbox.of_isClosed_subset hc
     intro B hB
-    have h := hR B hB.1.1 (by simpa only [Set.mem_iInter,Set.mem_setOf_eq] using hB.1.2)
-    simpa only [box,Set.mem_pi,Set.mem_univ,true_implies,Metric.mem_closedBall,dist_zero_right] using h
+    have h := hR B hB.1.1 (by simpa only [Set.mem_iInter,Set.mem_ofPred_eq] using hB.1.2)
+    apply Set.mem_pi.mpr
+    intro i _
+    apply Set.mem_pi.mpr
+    intro j _
+    rw [Metric.mem_closedBall,dist_zero_right]
+    exact h i j
   have himg : e '' integralCentralizerUnits4 v γ = K := by
     ext B
     constructor
@@ -209,13 +222,19 @@ theorem integralCentralizerUnits4_isCompact (v : FinPlace ℚ) (γ : Matrix.Gene
       exact ⟨⟨(congrArg Units.val (Subgroup.mem_centralizer_singleton_iff.mp t.property)).symm,
         Set.mem_iInter.mpr ht.1⟩,ht.2⟩
     · intro hB
-      have hd : IsUnit B.det := isUnit_iff_ne_zero.mpr (by intro h; rw [h,norm_zero] at hB; exact zero_ne_one hB.2)
+      have hdet : ‖B.det‖ = 1 := hB.2
+      have hd : IsUnit B.det := isUnit_iff_ne_zero.mpr (by intro h; rw [h,norm_zero] at hdet; exact zero_ne_one hdet)
       obtain ⟨g,rfl⟩ := (Matrix.isUnit_iff_isUnit_det B).mpr hd
       have hg : g ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr (Units.ext hB.1.1.eq.symm)
-      exact ⟨⟨g,hg⟩,⟨Set.mem_iInter.mp hB.1.2,hB.2⟩,rfl⟩
+      have hcoef (j : ℕ) : ‖g.val.charpoly.coeff j‖ ≤ 1 :=
+        show g.val ∈ {B : Matrix (Fin 4) (Fin 4) F | ‖B.charpoly.coeff j‖ ≤ 1} from
+          Set.mem_iInter.mp hB.1.2 j
+      exact ⟨⟨g,hg⟩,⟨hcoef,hB.2⟩,rfl⟩
   have he : IsEmbedding e := (GodementJacquet.matrixVal_isOpenEmbedding v 4).isEmbedding.comp
-    (isEmbedding_subtype_val : IsEmbedding (Subtype.val : C → FinitePlaceGL 4 v))
-  exact he.isCompact_iff.mpr (himg ▸ hcompact)
+    (Topology.IsEmbedding.subtypeVal : IsEmbedding (Subtype.val : C → FinitePlaceGL 4 v))
+  apply he.isCompact_iff.mpr
+  rw [himg]
+  exact hcompact
 
 /-- The same unit locus is open; its finitely many characteristic
 coefficient conditions are open in the nonarchimedean topology. -/
@@ -234,13 +253,16 @@ theorem integralCentralizerUnits4_isOpen (v : FinPlace ℚ) (γ : Matrix.General
   have hEq : integralCentralizerUnits4 v γ = S ∩ T := by
     ext t
     change ((∀ j, ‖t.val.val.charpoly.coeff j‖ ≤ 1) ∧ ‖t.val.val.det‖ = 1) ↔ _
-    simp only [S,T,Set.mem_inter_iff,Set.mem_iInter,Set.mem_preimage,Place.mem_subring_fin,Place.mem_subgroup_fin]
-    congr 1
+    simp only [S,T,Set.mem_inter_iff,Set.mem_iInter,Set.mem_preimage]
     constructor
-    · intro h j; exact h j.val
-    · intro h j
+    · intro h
+      exact ⟨fun j => (Place.mem_subring_fin v _).mpr (h.1 j.val),
+        (Place.mem_subgroup_fin v _).mpr h.2⟩
+    · intro h
+      refine ⟨?_,(Place.mem_subgroup_fin v _).mp h.2⟩
+      intro j
       by_cases hj : j < 5
-      · exact h ⟨j,hj⟩
+      · exact (Place.mem_subring_fin v _).mp (h.1 ⟨j,hj⟩)
       · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (show t.val.val.charpoly.natDegree < j by
           rw [Matrix.charpoly_natDegree_eq_dim,Fintype.card_fin]; omega),norm_zero]
         norm_num
@@ -257,7 +279,7 @@ theorem integralCentralizerUnits4_nonempty (v : FinPlace ℚ)
   let F := (Place.fin v).Completion
   let O := integers F
   have hpoly := Matrix.charpoly_map (1 : Matrix (Fin 4) (Fin 4) O) O.toSubring.subtype
-  rw [Matrix.map_one] at hpoly
+  rw [Matrix.map_one _ (map_zero O.toSubring.subtype) (map_one O.toSubring.subtype)] at hpoly
   rw [hpoly,Polynomial.coeff_map]
   exact (Local.mem_integers.mp ((1 : Matrix (Fin 4) (Fin 4) O).charpoly.coeff j).property)
 
