@@ -645,7 +645,7 @@ theorem exists_E_unit_imaginary_decay {κ : ℕ} (hκ : 2 ≤ κ) :
   have hR : D * (1+u)^(-(3:ℝ)/2) * (1+u)^(-(1:ℝ)/2) =
       D / (1+u)^2 := by
     rw [mul_assoc, ← Real.rpow_add hp, show -(3:ℝ)/2 + -(1:ℝ)/2 = -(2:ℝ) by norm_num,
-      Real.rpow_neg hp.le]
+      Real.rpow_neg hp.le, Real.rpow_two]
     ring
   rw [hL,hR] at h₁
   calc
@@ -665,7 +665,7 @@ theorem exists_unitEvenKernel_far_bound {κ : ℕ} (hκ : 2 ≤ κ) :
   have hH := norm_H_hyp_strip_le hκ (w := I*(t : ℂ)) (by simp) (by simp)
   rw [H_hyp_imaginary, norm_neg, Complex.norm_real] at hH
   have hH' : |alphaR κ/((alphaR κ)^2+t^2)| ≤ 4*((κ : ℝ)+1)/(1+t^2) := by
-    simpa [alphaR] using hH
+    simpa [alphaR, abs_div] using hH
   calc |unitEvenKernel κ t| ≤ |(E_unit κ (I*(t : ℂ))).re| +
       |alphaR κ/((alphaR κ)^2+t^2)| := abs_sub _ _
     _ ≤ C/(1+t^2) + 4*((κ : ℝ)+1)/(1+t^2) :=
