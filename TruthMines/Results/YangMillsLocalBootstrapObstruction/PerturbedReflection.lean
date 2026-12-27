@@ -33,7 +33,9 @@ theorem realForm_nonneg_of_complex (ν : ProbabilityMeasure Config) (j : Fin 4) 
   obtain ⟨S,hs,hd⟩ := hF.2
   have hs' : FinitePositiveSupport j k Fc := ⟨S,hs,fun U V huv=>congrArg Complex.ofReal (hd huv)⟩
   have hp := h Fc hg hs'
-  simpa [reflectedForm,Fc,realForm,← Complex.ofReal_mul,← integral_complex_ofReal] using hp
+  simp only [reflectedForm,Fc,ContinuousMap.coe_mk,Complex.star_def,Complex.conj_ofReal,
+    ← Complex.ofReal_mul,integral_complex_ofReal,Complex.ofReal_re] at hp
+  exact hp
 
 theorem realPositive_finsetSum {α : Type*} (A : Finset α) (j : Fin 4) (k : ℤ)
     (F : α→C(Config,ℝ)) (hF : ∀ a∈A,RealPositive j k (F a)) (c : α→ℝ) :
@@ -61,7 +63,7 @@ theorem realForm_gram {α : Type*} [Fintype α]
     (F : α→C(Config,ℝ)) (hF : ∀ a,RealPositive j k (F a)) :
     Matrix.PosSemidef (fun a b=>realForm ν j k (F a) (F b) : Matrix α α ℝ) := by
   classical
-  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  apply Matrix.posSemidef_iff_dotProduct_mulVec.mpr
   refine ⟨?_,?_⟩
   · ext a b
     change star (realForm ν j k (F b) (F a))=realForm ν j k (F a) (F b)
@@ -70,8 +72,12 @@ theorem realForm_gram {α : Type*} [Fintype α]
     have hc : Continuous Q := ((F b).continuous.comp (continuous_blockReflection j k)).mul (F a).continuous
     calc
       _ = ∫ U,Q (blockReflection j k U) ∂ν.toMeasure := by
-        rw [← hν.map_eq,integral_map hν.measurable.aemeasurable hc.aestronglyMeasurable]
-      _ = _ := by simp [Q,blockReflection_involutive j k,mul_comm]
+        calc
+          _ = ∫ U,Q U ∂ν.toMeasure.map (blockReflection j k) := by rw [hν.map_eq]
+          _ = _ := integral_map hν.measurable.aemeasurable hc.aestronglyMeasurable
+      _ = _ := integral_congr_ae (Eventually.of_forall fun U=>by
+        change F b (blockReflection j k (blockReflection j k U))*F a (blockReflection j k U)=_
+        rw [blockReflection_involutive j k U,mul_comm])
   · intro x
     have hp := h (∑ a,x a • F a) (realPositive_finsetSum _ j k F (fun a _=>hF a) x)
     unfold realForm at hp
@@ -79,7 +85,10 @@ theorem realForm_gram {α : Type*} [Fintype α]
     have hI (a b : α) : Integrable (fun U=>(x a*F a (blockReflection j k U))*(x b*F b U)) ν.toMeasure :=
       ((continuous_const.mul ((F a).continuous.comp (continuous_blockReflection j k))).mul
         (continuous_const.mul (F b).continuous)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-    rw [integral_finsetSum _ (fun a _=>integrable_finsetSum _ (fun b _=>hI a b))] at hp
+    rw [show (fun U=>∑ b : α,∑ a : α,(x a*F a (blockReflection j k U))*(x b*F b U))=
+      (fun U=>∑ a : α,∑ b : α,(x a*F a (blockReflection j k U))*(x b*F b U)) by
+      funext U; exact Finset.sum_comm,
+      integral_finsetSum _ (fun a _=>integrable_finsetSum _ (fun b _=>hI a b))] at hp
     simp_rw [integral_finsetSum _ (fun b _=>hI _ b)] at hp
     have he (a b : α) : (∫ U,(x a*F a (blockReflection j k U))*(x b*F b U) ∂ν.toMeasure)=
       x a*(realForm ν j k (F a) (F b))*x b := by
@@ -146,7 +155,7 @@ theorem density_reflect (R : ℕ) (β : ℝ) (j : Fin 4) (k : ℤ) (T : Finset S
     rw [Finset.card_image_of_injective _ (reflectBlock_involutive j k).injective,
       field_reflectMoment,markProduct_reflect]
   · intro A _ B _ he
-    exact (Finset.image_injective.mpr (reflectBlock_involutive j k).injective) he
+    exact (Finset.image_injective (reflectBlock_involutive j k).injective) he
 
 theorem density_gauge (R : ℕ) (β : ℝ) (T : Finset SiteZ4) (g : SiteZ4→SUN 2) (U : Config) :
     density hiddenLaw field R β T (gaugeTransformZ4 g U)=density hiddenLaw field R β T U := by
@@ -174,9 +183,9 @@ theorem perturbation_preserving (R : ℕ) {β : ℝ} (hβ : 0≤β) (μ : Probab
   let Q := fun U=>density hiddenLaw field R β T U*F U
   have hQ : Continuous Q := hD.mul F.continuous
   change (∫ U,density hiddenLaw field R β T U*F (θ U) ∂μ.toMeasure)=∫ U,Q U ∂μ.toMeasure
-  simp_rw [← hd]
-  change (∫ U,Q (θ U) ∂μ.toMeasure)=_
-  rw [← integral_map ht.aemeasurable hQ.aestronglyMeasurable,hθ.map_eq]
+  calc
+    _ = ∫ U,Q (θ U) ∂μ.toMeasure := integral_congr_ae (Eventually.of_forall fun U=>by simp [Q,hd U])
+    _ = _ := by rw [← integral_map ht.aemeasurable hQ.aestronglyMeasurable,hθ.map_eq]
 
 theorem density_symmetric_expansion (R : ℕ) (β : ℝ) (j : Fin 4) (k : ℤ)
     (S : Finset SiteZ4) (hS : ∀ z∈S,k≤z j) (U : Config) :
@@ -186,48 +195,20 @@ theorem density_symmetric_expansion (R : ℕ) (β : ℝ) (j : Fin 4) (k : ℤ)
         (((1/2:ℝ)^A.card*markProduct R β A (blockReflection j ((period R j:ℤ)*k) U))*
           ((1/2:ℝ)^B.card*markProduct R β B U)) := by
   classical
-  rw [density_integral_product hiddenLaw field field_measurable field_bound]
-  simp_rw [Finset.prod_union (reflected_half_disjoint j k hS hS),
-    Finset.prod_image (reflectBlock_involutive j k).injective.injOn,Finset.prod_one_add]
-  simp_rw [Finset.sum_mul,Finset.mul_sum]
-  have he (p : Seed) (A B : Finset SiteZ4) (hA : A⊆S) (hB : B⊆S) :
-    (∏ z∈A,(1/2:ℝ)*field p (reflectBlock j k z)*markedTilt R β (reflectBlock j k z) U)*
-      (∏ z∈B,(1/2:ℝ)*field p z*markedTilt R β z U)=
-      (((1/2:ℝ)^A.card*markProduct R β A (blockReflection j ((period R j:ℤ)*k) U))*
-        ((1/2:ℝ)^B.card*markProduct R β B U))*
-      ∏ z∈(A.image (reflectBlock j k)∪B),field p z := by
-    rw [Finset.prod_union (reflected_half_disjoint j k
-      (fun z hz=>hS z (hA hz)) (fun z hz=>hS z (hB hz))),
-      Finset.prod_image (reflectBlock_involutive j k).injective.injOn]
-    unfold markProduct
-    simp_rw [markedTilt_reflect,Finset.prod_mul_distrib,Finset.prod_const]
-    ring
-  have heq (p : Seed) :
-      (∑ A∈S.powerset,∑ B∈S.powerset,
-        (∏ z∈A,(1/2:ℝ)*field p (reflectBlock j k z)*markedTilt R β (reflectBlock j k z) U)*
-        (∏ z∈B,(1/2:ℝ)*field p z*markedTilt R β z U))=
-      ∑ A∈S.powerset,∑ B∈S.powerset,
-        (((1/2:ℝ)^A.card*markProduct R β A (blockReflection j ((period R j:ℤ)*k) U))*
-          ((1/2:ℝ)^B.card*markProduct R β B U))*
-        ∏ z∈(A.image (reflectBlock j k)∪B),field p z := by
-    apply Finset.sum_congr rfl
+  unfold density
+  rw [sum_powerset_disjoint (reflected_half_disjoint j k hS hS),Finset.powerset_image,Finset.sum_image]
+  · apply Finset.sum_congr rfl
     intro A hA
     apply Finset.sum_congr rfl
     intro B hB
-    exact he p A B (mem_powerset.mp hA) (mem_powerset.mp hB)
-  simp_rw [heq]
-  rw [integral_finsetSum _ (fun A _=>integrable_finsetSum _ (fun B _=>
-    (integrable_hiddenProduct hiddenLaw field field_measurable field_bound
-      (A.image (reflectBlock j k)∪B)).const_mul _))]
-  simp_rw [integral_finsetSum _ (fun B _=>
-    (integrable_hiddenProduct hiddenLaw field field_measurable field_bound
-      ((_.image (reflectBlock j k))∪B)).const_mul _),integral_const_mul]
-  unfold hiddenMoment
-  apply Finset.sum_congr rfl
-  intro A _
-  apply Finset.sum_congr rfl
-  intro B _
-  ring
+    have hd := reflected_half_disjoint j k
+      (fun z hz=>hS z (mem_powerset.mp hA hz)) (fun z hz=>hS z (mem_powerset.mp hB hz))
+    rw [Finset.card_union_of_disjoint hd,Finset.card_image_of_injective _ (reflectBlock_involutive j k).injective,
+      pow_add,show markProduct R β (A.image (reflectBlock j k)∪B) U=
+      markProduct R β (A.image (reflectBlock j k)) U*markProduct R β B U from Finset.prod_union hd,
+      ← markProduct_reflect]
+    ring
+  · exact (Finset.image_injective (reflectBlock_involutive j k).injective).injOn
 
 theorem markProduct_realPositive (R : ℕ) {β : ℝ} (hβ : 0≤β) (j : Fin 4) (k : ℤ)
     (A : Finset SiteZ4) (hA : ∀ z∈A,k≤z j) :
@@ -300,14 +281,21 @@ theorem perturbed_real_nonneg (R : ℕ) {β : ℝ} (hβ : 0≤β) (μ : Probabil
       (HasCompactSupport.of_compactSpace _)
   rw [integral_finsetSum _ (fun A _=>integrable_finsetSum _ (fun B _=>hI A B))]
   simp_rw [integral_finsetSum _ (fun B _=>hI _ B)]
-  simp only [realForm,G,ContinuousMap.smul_apply,smul_eq_mul,ContinuousMap.mul_apply] at hMN
-  rw [Finset.sum_coe_sort I] at hMN
-  simp_rw [Finset.sum_coe_sort I] at hMN
+  let K (A B : Finset SiteZ4) := hiddenMoment hiddenLaw field (A.image (reflectBlock j k)∪B)*
+    ∫ U,((1/2:ℝ)^A.card*(F (blockReflection j q U)*markProduct R β A (blockReflection j q U)))*
+      ((1/2:ℝ)^B.card*(F U*markProduct R β B U)) ∂μ.toMeasure
+  change 0≤∑ a : I,∑ b : I,K a b at hMN
+  have he : (∑ a : I,∑ b : I,K a b)=∑ A∈I,∑ B∈I,K A B := by
+    calc
+      _ = ∑ a : I,∑ B∈I,K a B := Finset.sum_congr rfl fun a _=>Finset.sum_coe_sort I (K a)
+      _ = _ := Finset.sum_coe_sort I (fun A=>∑ B∈I,K A B)
+  rw [he] at hMN
   convert hMN using 1
   apply Finset.sum_congr rfl
   intro A _
   apply Finset.sum_congr rfl
   intro B _
+  unfold K
   rw [show (fun U=> hiddenMoment hiddenLaw field (A.image (reflectBlock j k)∪B)*
         (((1/2:ℝ)^A.card*markProduct R β A (blockReflection j q U))*
           ((1/2:ℝ)^B.card*markProduct R β B U))*(F (blockReflection j q U)*F U))=
@@ -322,10 +310,13 @@ theorem reflectedForm_re_split (ν : ProbabilityMeasure Config) (j : Fin 4) (k :
       realForm ν j k ⟨fun U=>(F U).im,Complex.continuous_im.comp F.continuous⟩
         ⟨fun U=>(F U).im,Complex.continuous_im.comp F.continuous⟩ := by
   unfold reflectedForm realForm
-  rw [← Complex.reCLM.integral_comp_comm
+  have hi : Integrable (fun U=>star (F (blockReflection j k U))*F U) ν.toMeasure :=
     (((F.continuous.comp (continuous_blockReflection j k)).star.mul F.continuous).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _))]
-  simp only [Complex.reCLM_apply,Complex.mul_re,Complex.star_def,Complex.conj_re,Complex.conj_im,
+      (HasCompactSupport.of_compactSpace _))
+  have hr : (∫ U,(star (F (blockReflection j k U))*F U).re ∂ν.toMeasure)=
+      (∫ U,star (F (blockReflection j k U))*F U ∂ν.toMeasure).re := integral_re hi
+  rw [← hr]
+  simp only [Complex.mul_re,Complex.star_def,Complex.conj_re,Complex.conj_im,
     neg_mul,sub_neg_eq_add,ContinuousMap.coe_mk]
   exact integral_add
     (((Complex.continuous_re.comp F.continuous).comp (continuous_blockReflection j k)).mul

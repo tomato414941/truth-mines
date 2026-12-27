@@ -20,14 +20,12 @@ theorem touchedMarks_near (R : ℕ) (z : SiteZ4) :
   ext w
   simp [mark_mem_near_iff]
 
-theorem touchedMarks_union (R : ℕ) (S T : Finset LinkZ4) :
-    touchedMarks R (S∪T)=touchedMarks R S∪touchedMarks R T := by ext z; simp
-
 theorem local_mean_one_mark {R : ℕ} {β : ℝ} {μ ν : ProbabilityMeasure Config}
     (hν : LocalFormula hiddenLaw field R (β:=β) μ ν) (z : SiteZ4) (F : C(Config,ℝ))
     (hF : DependsOn F (nearLinks (mark R z))) :
     (∫ U,F U ∂ν.toMeasure)=∫ U,F U ∂μ.toMeasure := by
-  rw [hν _ F hF,touchedMarks_near,Finset.powerset_singleton,Finset.sum_insert (by simp),Finset.sum_singleton]
+  rw [hν _ F hF,touchedMarks_near,show ({z}:Finset SiteZ4)=insert z ∅ by simp,
+    Finset.sum_powerset_insert (by simp)]
   simp [markProduct,hiddenMoment_singleton,field_mean_zero]
 
 theorem local_pair_moment {R : ℕ} {β : ℝ} {μ ν : ProbabilityMeasure Config}
@@ -43,15 +41,13 @@ theorem local_pair_moment {R : ℕ} {β : ℝ} {μ ν : ProbabilityMeasure Confi
     simp only [ContinuousMap.mul_apply]
     rw [hF (fun e he=>huv e (mem_union_left _ he)),hG (fun e he=>huv e (mem_union_right _ he))]
   have he := hν T (F*G) hdep
-  rw [show touchedMarks R T={z,w} by simp [T,touchedMarks_union,touchedMarks_near],
-    Finset.powerset_insert (by simpa using hzw),Finset.powerset_singleton] at he
+  rw [show touchedMarks R T=insert z (insert w ∅) by simp [T,touchedMarks_union,touchedMarks_near],
+    Finset.sum_powerset_insert (by simpa using hzw),
+    Finset.sum_powerset_insert (by simp : w∉(∅:Finset SiteZ4)),
+    Finset.sum_powerset_insert (by simp : w∉(∅:Finset SiteZ4))] at he
   simp [ContinuousMap.mul_apply,markProduct,hiddenMoment_singleton,field_mean_zero,hzw] at he
   convert he using 1
   ring_nf
-  congr 2
-  apply integral_congr_ae
-  filter_upwards with U
-  ring
 
 theorem local_siteAverage_dependsOn (R : ℕ) {β : ℝ} (hβ : 0≤β) (z : SiteZ4) (F : C(Config,ℝ))
     (hF : DependsOn F (nearLinks (mark R z))) :
@@ -112,7 +108,8 @@ def Wc (R : ℕ) (z : SiteZ4) : C(Config,ℝ) :=
 def hc (R : ℕ) {β : ℝ} (hβ : 0≤β) (z : SiteZ4) : C(Config,ℝ) :=
   ⟨markedTilt R β z,continuous_markedTilt R hβ z⟩
 
-def Bc (R : ℕ) {β : ℝ} (hβ : 0≤β) (z : SiteZ4) : C(Config,ℝ) := 2 • hc R hβ z
+def Bc (R : ℕ) {β : ℝ} (hβ : 0≤β) (z : SiteZ4) : C(Config,ℝ) :=
+  ⟨fun U=>2*markedTilt R β z U,continuous_const.mul (continuous_markedTilt R hβ z)⟩
 
 theorem local_mul_dependsOn {F G : C(Config,ℝ)} {S : Finset LinkZ4}
     (hF : DependsOn F S) (hG : DependsOn G S) : DependsOn (F*G) S := by
@@ -195,7 +192,9 @@ theorem raw_and_innovation_covariance (R : ℕ) {β : ℝ} (hβ : 0≤β)
     rw [local_pair_moment hν hzw X Y hX hY,hpair X Y hX hY,
       local_mean_one_mark hν z X hX,local_mean_one_mark hν w Y hY,
       hzero z,hzero w,integral_resample_two R hβ μ hμ hzw X Y hX hY]
-    simp [X,Y,siteAverage_Bc_zero R hβ,siteAverage_Bc_hc_eq_response R hβ]
+    dsimp only [X,Y]
+    simp_rw [siteAverage_Bc_zero R hβ,siteAverage_Bc_hc_eq_response R hβ]
+    simp
 
 end
 end TruthMines.Results.YangMillsLocalBootstrapObstruction

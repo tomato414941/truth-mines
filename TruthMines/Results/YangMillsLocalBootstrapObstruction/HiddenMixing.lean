@@ -22,12 +22,14 @@ private theorem oddEdges_move_root_right {a b : ℤ} (hab : a≤b) {T : Finset �
       have :=hT t ht; rw [mem_edgeInterval] at he; omega)
     have h1 : i∉oddEdges b T := fun he=>by have :=oddEdges_positive hT he; omega
     rw [h0]
-    by_cases ho : Odd T.card <;> simp [ho,h1,Finset.mem_Ico,show ¬a≤i by omega]
+    have hna : ¬ (a ≤ i) := by omega
+    by_cases ho : Odd T.card <;> simp [ho,h1,Finset.mem_Ico,hna]
   · by_cases hb : i<b
     · have hc : edgeCount a T i=T.card := edgeCount_full (fun t ht=>by
         have :=hT t ht; rw [mem_edgeInterval]; omega)
       have hn : i∉oddEdges b T := fun he=>by have :=oddEdges_positive hT he; omega
-      by_cases ho : Odd T.card <;> simp [hc,ho,hn,Finset.mem_Ico,show a≤i by omega,hb]
+      have ha : a ≤ i := by omega
+      by_cases ho : Odd T.card <;> simp [hc,ho,hn,Finset.mem_Ico,ha,hb]
     · have he : edgeCount a T i=edgeCount b T i := by
         unfold edgeCount
         congr 1
@@ -54,8 +56,8 @@ theorem chainMoment_join_tendsto (ρ : ℝ) (hρ0 : 0≤ρ) (hρ1 : ρ<1) (T U :
     Tendsto (fun n : ℕ=>monomialMean ρ (T∪U.image (fun t=>t+(n:ℤ)))) atTop
       (𝓝 (monomialMean ρ T*monomialMean ρ U)) := by
   classical
-  let a : ℤ := (T.sup Int.natAbs:ℤ)+1
-  let b : ℤ := -(U.sup Int.natAbs:ℤ)
+  let a : ℤ := ((T.sup Int.natAbs:ℕ):ℤ)+1
+  let b : ℤ := -((U.sup Int.natAbs:ℕ):ℤ)
   have hT : ∀ t∈T,t<a := by
     intro t ht; have :=Finset.le_sup (f:=Int.natAbs) ht; dsimp [a]; omega
   have hU : ∀ t∈U,b≤t := by
@@ -70,7 +72,7 @@ theorem chainMoment_join_tendsto (ρ : ℝ) (hρ0 : 0≤ρ) (hρ1 : ρ<1) (T U :
     have hV : ∀ t∈V,b+n≤t := by
       intro t ht
       obtain ⟨u,hu,rfl⟩ := mem_image.mp ht
-      exact add_le_add_right (hU u hu) _
+      have :=hU u hu; omega
     have hd : Disjoint T V := Finset.disjoint_left.mpr (fun t ht hv=>by have :=hT t ht; have :=hV t hv; omega)
     have hc : V.card=U.card := card_image_of_injective _ (fun _ _ h=>by omega)
     have ho : (oddEdges (b+n) V).card=(oddEdges b U).card := by
@@ -103,7 +105,9 @@ theorem chainMoment_join_tendsto (ρ : ℝ) (hρ0 : 0≤ρ) (hρ1 : ρ<1) (T U :
     simp [Nat.not_even_iff_odd.mpr (hTO.add_even hUE),Nat.not_even_iff_odd.mpr hTO]
   · rw [monomialMean_at ρ hρ0 hρ1.le T a,monomialMean_at ρ hρ0 hρ1.le U b]
     simp only [Nat.not_even_iff_odd.mpr hTO,Nat.not_even_iff_odd.mpr hUO,if_false,zero_mul]
-    apply ((tendsto_const_nhds (x:=ρ^((oddEdges a T).card+(oddEdges b U).card))).mul ht0).congr'
+    have ht := (tendsto_const_nhds (x:=ρ^((oddEdges a T).card+(oddEdges b U).card))).mul ht0
+    rw [mul_zero] at ht
+    apply ht.congr'
     filter_upwards [hev] with n hn
     rw [he n hn]
     simp [hTO.add_odd hUO,hUO,pow_add]
@@ -112,10 +116,6 @@ theorem timeSite_injective (d : ℤ) : Function.Injective (timeSite d) := by
   intro a b he
   have h := congrArg (timeSite (-d)) he
   simpa [timeSite_add,timeSite_zero] using h
-
-theorem shiftIndex_injective (d : ℤ) : Function.Injective (shiftIndex d) := by
-  intro a b h
-  exact Prod.ext (timeSite_injective d (congrArg Prod.fst h)) (congrArg Prod.snd h)
 
 theorem layerIndex_shift (d : ℤ) (a : SpinIndex) : layerIndex (shiftIndex d a)=layerIndex a := by
   apply Prod.ext
@@ -156,16 +156,10 @@ theorem fieldMoment_shift (d : ℤ) (S : Finset SiteZ4) :
   have hlim := fieldMoment_approx_tendsto (S.image (timeSite d))
   have he (n : ℕ) : hiddenMoment hiddenLaw (fieldApprox n) (S.image (timeSite d))=
       hiddenMoment hiddenLaw (fieldApprox n) S := by
-    unfold hiddenMoment
-    simp_rw [Finset.prod_image (f:=fun z=>fieldApprox n _ z) (timeSite_injective d).injOn,
-      fieldApprox_expand _ _ _ _ (timeSite_injective d)]
-    have hr (p : Seed) : (∏ z∈S,fieldApprox n p z)=
-        ∑ f : LayerAssignment n S,assignmentWeight f*∏ a∈assignedSpins f,spinAt p a := by
-      simpa using fieldApprox_expand n S p id Function.injective_id
-    simp_rw [hr]
-    rw [integral_finsetSum _ (fun f _=>(spin_product_integrable ((assignedSpins f).image (shiftIndex d))).const_mul _),
-      integral_finsetSum _ (fun f _=>(spin_product_integrable (assignedSpins f)).const_mul _)]
-    simp_rw [integral_const_mul,← spinMoment,spinMoment_shift]
+    rw [fieldApprox_moment_image n S _ (timeSite_injective d),fieldApprox_moment]
+    exact Finset.sum_congr rfl (fun f _=>by
+      change assignmentWeight f*spinMoment ((assignedSpins f).image (shiftIndex d))=_
+      rw [spinMoment_shift])
   simp_rw [he] at hlim
   exact tendsto_nhds_unique hlim (fieldMoment_approx_tendsto S)
 
@@ -191,19 +185,10 @@ theorem fieldApprox_join_tendsto (l : ℕ) (S T : Finset SiteZ4) :
   have hlim : Tendsto C atTop (𝓝 (∑ f : LayerAssignment l S,∑ g : LayerAssignment l T,
     assignmentWeight f*assignmentWeight g*(spinMoment (assignedSpins f)*spinMoment (assignedSpins g)))) :=
     tendsto_finset_sum _ (fun f _=>tendsto_finset_sum _ (fun g _=>tendsto_const_nhds.mul (spinMoment_join_tendsto _ _)))
-  have hexpand (A : Finset SiteZ4) : hiddenMoment hiddenLaw (fieldApprox l) A=
-      ∑ f : LayerAssignment l A,assignmentWeight f*spinMoment (assignedSpins f) := by
-    unfold hiddenMoment
-    have he (p : Seed) : (∏ z∈A,fieldApprox l p z)=
-        ∑ f : LayerAssignment l A,assignmentWeight f*∏ a∈assignedSpins f,spinAt p a := by
-      simpa using fieldApprox_expand l A p id Function.injective_id
-    simp_rw [he]
-    rw [integral_finsetSum _ (fun f _=>(spin_product_integrable (assignedSpins f)).const_mul _)]
-    simp_rw [integral_const_mul,← spinMoment]
   have htarget : (∑ f : LayerAssignment l S,∑ g : LayerAssignment l T,
     assignmentWeight f*assignmentWeight g*(spinMoment (assignedSpins f)*spinMoment (assignedSpins g)))=
       hiddenMoment hiddenLaw (fieldApprox l) S*hiddenMoment hiddenLaw (fieldApprox l) T := by
-    rw [hexpand S,hexpand T,Finset.sum_mul]
+    rw [fieldApprox_moment l S,fieldApprox_moment l T,Finset.sum_mul]
     simp_rw [Finset.mul_sum]
     apply Finset.sum_congr rfl
     intro f _
@@ -213,33 +198,16 @@ theorem fieldApprox_join_tendsto (l : ℕ) (S T : Finset SiteZ4) :
   rw [htarget] at hlim
   apply hlim.congr'
   filter_upwards [eventually_disjoint_time S T] with n hn
-  unfold C hiddenMoment
-  simp_rw [Finset.prod_union hn,Finset.prod_image (f:=fun z=>fieldApprox l _ z) (timeSite_injective n).injOn,
-    fieldApprox_expand _ _ _ _ (timeSite_injective n)]
-  have hLeft (p : Seed) : (∏ z∈S,fieldApprox l p z)=
-      ∑ f : LayerAssignment l S,assignmentWeight f*∏ a∈assignedSpins f,spinAt p a := by
-    simpa using fieldApprox_expand l S p id Function.injective_id
-  simp_rw [hLeft,Finset.sum_mul,Finset.mul_sum]
-  have hd (f : LayerAssignment l S) (g : LayerAssignment l T) :
-      Disjoint (assignedSpins f) ((assignedSpins g).image (shiftIndex n)) := by
-    apply Finset.disjoint_left.mpr
-    intro a ha hb
-    obtain ⟨z,_,rfl⟩ := mem_image.mp ha
-    obtain ⟨b,hb,he⟩ := mem_image.mp hb
-    obtain ⟨w,_,rfl⟩ := mem_image.mp hb
-    exact Finset.disjoint_left.mp hn z.property (mem_image.mpr ⟨w,w.property,congrArg Prod.fst he⟩)
-  have he (p : Seed) (f : LayerAssignment l S) (g : LayerAssignment l T) :
-    (assignmentWeight f*∏ a∈assignedSpins f,spinAt p a)*
-      (assignmentWeight g*∏ a∈(assignedSpins g).image (shiftIndex n),spinAt p a)=
-        (assignmentWeight f*assignmentWeight g)*∏ a∈(assignedSpins f∪(assignedSpins g).image (shiftIndex n)),spinAt p a := by
-    rw [Finset.prod_union (hd f g)]
-    ring
-  simp_rw [he]
-  rw [integral_finsetSum _ (fun f _=>integrable_finsetSum _ (fun g _=>
-    (spin_product_integrable (assignedSpins f∪(assignedSpins g).image (shiftIndex n))).const_mul _))]
-  simp_rw [integral_finsetSum _ (fun g _=>(spin_product_integrable
-    (assignedSpins _∪(assignedSpins g).image (shiftIndex n))).const_mul _),integral_const_mul]
-  rfl
+  change C n=_
+  symm
+  have h := fieldApprox_pair_image l S T id (timeSite n)
+    Function.injective_id (timeSite_injective _) (by simpa using hn)
+  simp only [id,Prod.mk.eta] at h
+  rw [show (fun a : SpinIndex=>a)=id from rfl] at h
+  simp only [Finset.image_id] at h
+  unfold C
+  rw [show shiftIndex (n:ℤ)=(fun a : SpinIndex=>(timeSite n a.1,a.2)) from rfl]
+  exact h
 
 theorem abs_hiddenMoment_le_one (ξ : Seed→SiteZ4→ℝ)
     (hξ : ∀ z,Measurable (fun p=>ξ p z)) (hb : ∀ p z,|ξ p z|≤1) (S : Finset SiteZ4) :
@@ -258,7 +226,7 @@ theorem fieldMoment_join_tendsto (S T : Finset SiteZ4) :
       (𝓝 (hiddenMoment hiddenLaw field S*hiddenMoment hiddenLaw field T)) := by
   apply Metric.tendsto_nhds.mpr
   intro ε hε
-  let C : ℝ := S.card+T.card
+  let C : ℝ := (S.card:ℝ)+(T.card:ℝ)
   have hc : 0≤C := by positivity
   have ht : Tendsto (fun l=>C*tailWeight l) atTop (𝓝 0) := by
     simpa using (tendsto_const_nhds (x:=C)).mul tailWeight_tendsto_zero
@@ -267,6 +235,7 @@ theorem fieldMoment_join_tendsto (S T : Finset SiteZ4) :
   rw [Real.dist_eq] at hn ⊢
   let U := S∪T.image (timeSite n)
   have hcard : (U.card:ℝ)≤C := by
+    dsimp [U,C]
     exact_mod_cast (Finset.card_union_le S (T.image (timeSite n))).trans
       (Nat.add_le_add_left Finset.card_image_le _)
   have h1 := (fieldMoment_approx_error l U).trans (mul_le_mul_of_nonneg_right hcard (tailWeight_nonneg _))

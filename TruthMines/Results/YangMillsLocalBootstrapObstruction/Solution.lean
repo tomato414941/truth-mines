@@ -6,6 +6,7 @@ public import TruthMines.Results.YangMillsLocalBootstrapObstruction.PerturbedRef
 public import TruthMines.Results.YangMillsLocalBootstrapObstruction.Correlations
 public import TruthMines.Results.YangMillsLocalBootstrapObstruction.ReferenceDecay
 public import TruthMines.Results.YangMillsLocalBootstrapObstruction.BaseCovariance
+import TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer.StrongCoupling
 
 namespace TruthMines.Results.YangMillsLocalBootstrapObstruction
 
@@ -116,6 +117,9 @@ private theorem two_mark_bounds (R : ℕ) {β : ℝ} (hβ : 0≤β)
   let d := ((m:ℝ)+1)*((m:ℝ)+2)
   have hd : 0<d := by dsimp [d]; positivity
   have hM := hiddenMoment_pair_bounds z w hc ht
+  have hlag : (w 0-z 0).toNat=m := by simp [w,z,timeSite]
+  dsimp only at hM
+  rw [hlag] at hM
   change (2/3:ℝ)/d≤hiddenMoment hiddenLaw field {z,w} ∧ hiddenMoment hiddenLaw field {z,w}≤(8/3:ℝ)/d at hM
   have hI : Integrable (fun U=>response R β z U*response R β w U) μ.toMeasure :=
     ((response_continuous R hβ z).mul (response_continuous R hβ w)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
@@ -172,7 +176,7 @@ private theorem strong_raw_upper (R : ℕ) {β : ℝ} (hβ : 0≤β) (hsmall : 1
         (plaquette (timeSite ((m:ℤ)*period R 0) (markBase R)) 1 2)≤
           C/(((m:ℝ)+1)*((m:ℝ)+2)) := by
   let q := 18*Real.tanh β
-  have hq0 : 0≤q := mul_nonneg (by norm_num) (Real.tanh_nonneg.mpr hβ)
+  have hq0 : 0≤q := wilson_rate_nonneg hβ
   have hlim : Tendsto (fun m : ℕ=>(((m:ℝ)+1)*((m:ℝ)+2))*q^m) atTop (𝓝 0) := by
     have h2 := tendsto_pow_const_mul_const_pow_of_lt_one 2 hq0 hsmall
     have h1 := tendsto_pow_const_mul_const_pow_of_lt_one 1 hq0 hsmall
@@ -226,6 +230,8 @@ private theorem strong_raw_upper (R : ℕ) {β : ℝ} (hβ : 0≤β) (hsmall : 1
   let d := ((m:ℝ)+1)*((m:ℝ)+2)
   have hd : 0<d := by dsimp [d]; positivity
   have hM := (hiddenMoment_pair_bounds z w hc ht).2
+  have hlag : (w 0-z 0).toNat=m := by simp [w,z,timeSite]
+  rw [hlag] at hM
   change hiddenMoment hiddenLaw field {z,w}≤(8/3:ℝ)/d at hM
   have hi : (∫ U,response R β z U*response R β w U ∂μ.toMeasure)≤1 := by
     simpa using integral_mono

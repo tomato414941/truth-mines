@@ -122,7 +122,7 @@ actual infinite SU(2) probability countermodel. It shares all local data
 with a genuine Wilson torus cluster limit, is RP at every designated
 block boundary, and cannot have a positive exponential plaquette
 clustering rate. Its local innovation even has two-sided algebraic
-decay. No upper decay bound for the raw plaquette is asserted. -/
+decay. Both raw bounds hold in the native strong-coupling regime. -/
 def Claim.main : Prop :=
   ∀ (R : ℕ) (β : ℝ), 0 ≤ β →
     ∃ μ ν : ProbabilityMeasure Config,

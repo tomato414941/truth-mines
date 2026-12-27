@@ -15,18 +15,6 @@ open Hidden
 set_option maxRecDepth 4096
 noncomputable section
 
-theorem sum_powerset_disjoint {ι : Type*} [DecidableEq ι] {S T : Finset ι}
-    (h : Disjoint S T) (f : Finset ι→ℝ) :
-    (∑ C∈(S∪T).powerset,f C)=∑ A∈S.powerset,∑ B∈T.powerset,f (A∪B) := by
-  induction S using Finset.induction_on generalizing f with
-  | empty => simp
-  | insert a S ha ih =>
-    have ht : a∉T := fun ht=>Finset.disjoint_left.mp h (mem_insert_self _ _) ht
-    have hs : Disjoint S T := h.mono_left (Finset.subset_insert _ _)
-    rw [Finset.insert_union,Finset.sum_powerset_insert (by simp [ha,ht]),
-      Finset.sum_powerset_insert ha,ih hs,ih hs]
-    simp [Finset.insert_union]
-
 theorem touchedMarks_time (R : ℕ) (d : ℤ) (S : Finset LinkZ4) :
     touchedMarks R (S.image (timeLink (d*period R 0)))=(touchedMarks R S).image (timeSite d) := by
   classical
@@ -68,13 +56,18 @@ theorem local_mean_translate (R : ℕ) {β : ℝ} (hβ : 0≤β) {μ ν : Probab
     Finset.sum_image]
   · apply Finset.sum_congr rfl
     intro A _
-    rw [Finset.card_image_of_injective _ (timeSite_injective d),fieldMoment_shift,← markProduct_translate]
+    rw [Finset.card_image_of_injective _ (timeSite_injective d),fieldMoment_shift]
     congr 1
     let Q := fun U=>F U*markProduct R β A U
     have hQ : Continuous Q := F.continuous.mul (continuous_markProduct R hβ A)
-    change (∫ U,Q (translate D U) ∂μ.toMeasure)=∫ U,Q U ∂μ.toMeasure
-    rw [← integral_map (hμ D).measurable.aemeasurable hQ.aestronglyMeasurable,(hμ D).map_eq]
-  · exact (Finset.image_injective.mpr (timeSite_injective d)).injOn
+    calc
+      _ = ∫ U,Q (translate D U) ∂μ.toMeasure := integral_congr_ae (Eventually.of_forall fun U=>by
+        change F (translate D U)*markProduct R β (A.image (timeSite d)) U=F (translate D U)*markProduct R β A (translate D U)
+        rw [markProduct_translate])
+      _ = ∫ U,Q U ∂μ.toMeasure.map (translate D) :=
+        (integral_map (hμ D).measurable.aemeasurable hQ.aestronglyMeasurable).symm
+      _ = _ := by rw [(hμ D).map_eq]
+  · exact (Finset.image_injective (timeSite_injective d)).injOn
 
 theorem local_join_formula (R : ℕ) {β : ℝ} (hβ : 0≤β) {μ ν : ProbabilityMeasure Config}
     (hν : LocalFormula hiddenLaw field R (β:=β) μ ν)
@@ -91,9 +84,9 @@ theorem local_join_formula (R : ℕ) {β : ℝ} (hβ : 0≤β) {μ ν : Probabil
   let G' : C(Config,ℝ) := ⟨G ∘ translate D,G.continuous.comp (continuous_translate _)⟩
   have hdep : DependsOn (F*G') (S∪T.image (timeLink D) : Finset LinkZ4) := by
     intro U V he
-    simp only [ContinuousMap.mul_apply]
-    rw [hF (fun e h=>he e (mem_union_left _ h)),
-      translated_local_dep hG D (fun e h=>he e (mem_union_right _ h))]
+    change F U*G (translate D U)=F V*G (translate D V)
+    rw [hF (fun e h=>he e (mem_union_left _ h))]
+    exact congrArg (fun v=>F V*v) (translated_local_dep hG D (fun e h=>he e (mem_union_right _ h)))
   change (∫ U,(F*G') U ∂ν.toMeasure)=_
   rw [hν _ _ hdep,touchedMarks_union,touchedMarks_time,sum_powerset_disjoint hd]
   apply Finset.sum_congr rfl
@@ -102,17 +95,17 @@ theorem local_join_formula (R : ℕ) {β : ℝ} (hβ : 0≤β) {μ ν : Probabil
   · apply Finset.sum_congr rfl
     intro B hB
     have hAB : Disjoint A (B.image (timeSite d)) := hd.mono
-      (mem_powerset.mp hA) (Finset.image_mono (mem_powerset.mp hB))
+      (mem_powerset.mp hA) (Finset.image_mono (timeSite d) (mem_powerset.mp hB))
     rw [card_union_of_disjoint hAB,card_image_of_injective _ (timeSite_injective d),pow_add]
     congr 1
     apply integral_congr_ae
     filter_upwards with U
     rw [show markProduct R β (A∪B.image (timeSite d)) U=
       markProduct R β A U*markProduct R β (B.image (timeSite d)) U by
-      exact Finset.prod_union hAB,← markProduct_translate]
+      exact Finset.prod_union hAB,← markProduct_translate R β d B U]
     change (F U*G (translate D U))*(markProduct R β A U*markProduct R β B (translate D U))=_
     ring
-  · exact (Finset.image_injective.mpr (timeSite_injective d)).injOn
+  · exact (Finset.image_injective (timeSite_injective d)).injOn
 
 theorem local_temporalClustering (R : ℕ) {β : ℝ} (hβ : 0≤β) {μ ν : ProbabilityMeasure Config}
     (hν : LocalFormula hiddenLaw field R (β:=β) μ ν)

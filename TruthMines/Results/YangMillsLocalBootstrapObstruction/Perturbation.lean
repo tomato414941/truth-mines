@@ -18,6 +18,18 @@ set_option maxRecDepth 4096
 
 noncomputable section
 
+theorem sum_powerset_disjoint {ι : Type*} [DecidableEq ι] {S T : Finset ι}
+    (h : Disjoint S T) (f : Finset ι→ℝ) :
+    (∑ C∈(S∪T).powerset,f C)=∑ A∈S.powerset,∑ B∈T.powerset,f (A∪B) := by
+  induction S using Finset.induction_on generalizing f with
+  | empty => simp
+  | insert a S ha ih =>
+    have ht : a∉T := fun ht=>Finset.disjoint_left.mp h (mem_insert_self _ _) ht
+    have hs : Disjoint S T := h.mono_left (Finset.subset_insert _ _)
+    rw [Finset.insert_union,Finset.sum_powerset_insert (by simp [ha,ht]),
+      Finset.sum_powerset_insert ha,ih hs,ih hs]
+    simp [Finset.insert_union]
+
 def markProduct (R : ℕ) (β : ℝ) (T : Finset SiteZ4) (U : Config) : ℝ :=
   ∏ z ∈ T,markedTilt R β z U
 
@@ -218,6 +230,9 @@ def touchedMarks (R : ℕ) (S : Finset LinkZ4) : Finset SiteZ4 :=
 
 @[simp] theorem mem_touchedMarks (R : ℕ) (S : Finset LinkZ4) (z : SiteZ4) :
     z∈touchedMarks R S ↔ mark R z∈S := Finset.mem_preimage
+
+theorem touchedMarks_union (R : ℕ) (S T : Finset LinkZ4) :
+    touchedMarks R (S∪T)=touchedMarks R S∪touchedMarks R T := by ext z; simp
 
 theorem stabilized_local_formula (R : ℕ) {β : ℝ} (hβ : 0≤β)
     (μ : ProbabilityMeasure Config)

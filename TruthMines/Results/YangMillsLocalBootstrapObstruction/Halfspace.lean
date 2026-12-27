@@ -94,7 +94,7 @@ theorem base_link_zero_nonneg {β : ℝ} (hβ : 0≤β) {μ : ProbabilityMeasure
   have hc : Continuous Q := ((F.continuous.comp (continuous_blockReflection 0 0)).star).mul F.continuous
   have htrans := limit_preserves_translate hμ 1
   have he : (∫ U,Q U ∂μ.toMeasure)=∫ U,Q (translate 1 U) ∂μ.toMeasure := by
-    rw [← htrans.map_eq,integral_map htrans.measurable.aemeasurable hc.aestronglyMeasurable]
+    exact (htrans.integral_comp' Q).symm
   change 0≤(∫ U,Q U ∂μ.toMeasure).re
   rw [he]
   have hθ (U : Config) : blockReflection 0 0 (translate 1 U)=reflection U := by
@@ -114,7 +114,7 @@ theorem base_link_time_nonneg {β : ℝ} (hβ : 0≤β) {μ : ProbabilityMeasure
   have hc : Continuous Q := (G.continuous.comp (continuous_blockReflection 0 0)).star.mul G.continuous
   have ht := limit_preserves_translate hμ k
   have he : (∫ U,Q U ∂μ.toMeasure)=∫ U,Q (translate k U) ∂μ.toMeasure := by
-    rw [← ht.map_eq,integral_map ht.measurable.aemeasurable hc.aestronglyMeasurable]
+    exact (ht.integral_comp' Q).symm
   change 0≤(∫ U,Q U ∂μ.toMeasure).re at hp
   rw [he] at hp
   simpa [Q,G,Function.comp_def,← blockReflection_translate,translate_add,neg_add_cancel,translate_zero] using hp
@@ -136,12 +136,14 @@ theorem base_link_all_axes_nonneg {R : ℕ} {β : ℝ} (hβ : 0≤β)
   let Q := fun U=>star (F (blockReflection j k U))*F U
   have hc : Continuous Q := (F.continuous.comp (continuous_blockReflection j k)).star.mul F.continuous
   have he : (∫ U,Q U ∂μ.toMeasure)=∫ U,Q (permuteConfig σ U) ∂μ.toMeasure := by
-    rw [← hpσ.map_eq,integral_map hpσ.measurable.aemeasurable hc.aestronglyMeasurable]
+    calc
+      _ = ∫ U,Q U ∂μ.toMeasure.map (permuteConfig σ) := by rw [hpσ.map_eq]
+      _ = _ := integral_map hpσ.measurable.aemeasurable hc.aestronglyMeasurable
   change 0≤(∫ U,Q U ∂μ.toMeasure).re
   rw [he]
   have hθ (U : Config) := blockReflection_permute σ j k U
   simp only [hσ] at hθ
-  simpa [Q,G,Function.comp_def,← hθ] using hp
+  simpa [reflectedForm,Q,G,Function.comp_def,← hθ] using hp
 
 theorem reflectedForm_im_zero (ν : ProbabilityMeasure Config) (j : Fin 4) (k : ℤ)
     (hν : MeasurePreserving (blockReflection j k) ν.toMeasure ν.toMeasure)
@@ -150,11 +152,14 @@ theorem reflectedForm_im_zero (ν : ProbabilityMeasure Config) (j : Fin 4) (k : 
   have hc : Continuous Q := (F.continuous.comp (continuous_blockReflection j k)).star.mul F.continuous
   have hi : Integrable Q ν.toMeasure := hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have he : (∫ U,Q U ∂ν.toMeasure)=∫ U,Q (blockReflection j k U) ∂ν.toMeasure := by
-    rw [← hν.map_eq,integral_map hν.measurable.aemeasurable hc.aestronglyMeasurable]
+    calc
+      _ = ∫ U,Q U ∂ν.toMeasure.map (blockReflection j k) := by rw [hν.map_eq]
+      _ = _ := integral_map hν.measurable.aemeasurable hc.aestronglyMeasurable
   have hstar (U : Config) : Q (blockReflection j k U)=star (Q U) := by
     simp [Q,blockReflection_involutive j k U,mul_comm]
   simp_rw [hstar] at he
-  rw [integral_star] at he
+  simp only [Complex.star_def] at he
+  rw [integral_conj] at he
   have h := congrArg Complex.im he
   change (∫ U,Q U ∂ν.toMeasure).im=0
   simp at h
@@ -192,7 +197,8 @@ theorem halfspace_local_approx (j : Fin 4) (k : ℤ) (F : C(Config,ℂ))
     by_cases he : e∈S
     · simpa [Finset.piecewise_eq_of_mem,he] using (continuous_const : Continuous fun _ : Config=>U e)
     · simpa [Finset.piecewise_eq_of_notMem,he] using (continuous_apply e : Continuous fun W : Config=>W e)
-  have hi := (F.continuous.comp hp).integrable_of_hasCompactSupport (μ:=P) (HasCompactSupport.of_compactSpace _)
+  have hi : Integrable (fun W : Config=>F (S.piecewise U W)) P :=
+    (F.continuous.comp hp).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   change ‖F U-∫ W,F (S.piecewise U W) ∂P‖≤ε
   rw [← show (∫ _ : Config,F U ∂P)=F U by simp [P],← integral_sub (integrable_const _) hi]
   simpa [P] using norm_integral_le_of_norm_le_const (μ:=P)
@@ -214,11 +220,12 @@ theorem full_reflection_positive_of_finite (ν : ProbabilityMeasure Config) (j :
       (show 0<1/((n:ℝ)+1) by positivity)),fun n=>Classical.choose_spec
         (halfspace_local_approx j k F hFg hFs (show 0<1/((n:ℝ)+1) by positivity))⟩
   have hnorm (n : ℕ) : ‖F-G n‖≤1/((n:ℝ)+1) :=
-    (ContinuousMap.norm_le (by positivity)).mpr (hG n).2.2
+    (ContinuousMap.norm_le (F-G n) (by positivity)).mpr (hG n).2.2
   have hGlim : Tendsto G atTop (𝓝 F) := by
     apply tendsto_iff_dist_tendsto_zero.mpr
-    refine squeeze_zero (fun _=>dist_nonneg) (fun n=>by rw [dist_comm,dist_eq_norm]; exact hnorm n) ?_
-    exact tendsto_one_div_add_atTop_nhds_zero_nat
+    have he : (fun n=>dist (G n) F)=(fun n=>‖F-G n‖) := by funext n; rw [dist_comm,dist_eq_norm]
+    rw [he]
+    exact squeeze_zero (fun _=>norm_nonneg _) hnorm tendsto_one_div_add_atTop_nhds_zero_nat
   have hCont : Continuous (fun H : C(Config,ℂ)=>reflectedForm ν j k H) := by
     let T : C(Config,ℂ)→L[ℂ] C(Config,ℂ) :=
       ContinuousMap.compCLM ℂ ℂ ⟨blockReflection j k,continuous_blockReflection j k⟩

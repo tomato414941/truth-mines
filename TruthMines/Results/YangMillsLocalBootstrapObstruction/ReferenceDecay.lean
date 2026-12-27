@@ -16,6 +16,11 @@ open TruthMines.YangMills4DPlaquetteCorrelationLength.InfiniteTransfer
 set_option maxRecDepth 4096
 noncomputable section
 
+theorem wilson_rate_nonneg {β : ℝ} (hβ : 0≤β) : 0≤18*Real.tanh β := by
+  have h := (finiteRangeInteraction_linkEnergy (N:=2) hβ).rate_nonneg
+  norm_num at h
+  exact h
+
 theorem covariance_relative_bound {β : ℝ} (hβ : 0≤β) (hsmall : 18*Real.tanh β≤1)
     (μ : ProbabilityMeasure Config)
     (hμ : IsSingleSiteGibbs (sunHaar 2) (linkEnergy β) μ.toMeasure)
@@ -23,7 +28,7 @@ theorem covariance_relative_bound {β : ℝ} (hβ : 0≤β) (hsmall : 18*Real.ta
     (b : ℤ) (n : ℕ) (hS : ∀ e∈S,b+(n:ℤ)≤e.1 0) (hT : ∀ e∈T,e.1 0≤b)
     {M : ℝ} (hfM : ∀ U,|F U|≤M) (hgM : ∀ U,|G U|≤M) :
     |connected μ F G|≤4*M^2*S.card*(18*Real.tanh β)^n := by
-  have hq0 : 0≤18*Real.tanh β := mul_nonneg (by norm_num) (Real.tanh_nonneg.mpr hβ)
+  have hq0 : 0≤18*Real.tanh β := wilson_rate_nonneg hβ
   have hM : 0≤M := (abs_nonneg _).trans (hfM 1)
   have hd : OscillationBound F fun _=>2*M := by
     intro e U t
@@ -84,7 +89,7 @@ theorem local_reference_clustering {β : ℝ} (hβ : 0≤β) (hsmall : 18*Real.t
       (fun U=>hG' (translate D U)) hF'
     rw [Finset.card_image_of_injective _ (timeLink_injective D)] at h
     simpa [connected,H,Function.comp_def,mul_comm] using h
-  have hq0 : 0≤18*Real.tanh β := mul_nonneg (by norm_num) (Real.tanh_nonneg.mpr hβ)
+  have hq0 : 0≤18*Real.tanh β := wilson_rate_nonneg hβ
   have hpow : Tendsto (fun n : ℕ=>(18*Real.tanh β)^((n:ℤ)-b-c).toNat) atTop (𝓝 0) := by
     apply (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hsmall).comp
     exact tendsto_atTop_atTop.mpr fun m=>⟨(m+b+c).toNat,fun n hn=>by omega⟩
@@ -127,12 +132,12 @@ theorem connected_approx_bound (μ : ProbabilityMeasure Config) (F G F' G' : C(C
     rw [abs_mul,abs_mul]
     exact (add_le_add (mul_le_mul h2 h5 (abs_nonneg _) he) (mul_le_mul h4 h3 (abs_nonneg _) hB)).trans (by ring_nf; rfl)
   unfold connected
-  have hh := abs_sub_le ((∫ U,F U*G U ∂μ.toMeasure)-(∫ U,F' U*G' U ∂μ.toMeasure)) (a*b-c*d) 0
-  simp at hh
   change |(∫ U,F U*G U ∂μ.toMeasure)-a*b-((∫ U,F' U*G' U ∂μ.toMeasure)-c*d)|≤_
   rw [show (∫ U,F U*G U ∂μ.toMeasure)-a*b-((∫ U,F' U*G' U ∂μ.toMeasure)-c*d)=
       ((∫ U,F U*G U ∂μ.toMeasure)-(∫ U,F' U*G' U ∂μ.toMeasure))-(a*b-c*d) by ring]
-  exact (abs_sub _ _ |>.trans (add_le_add h1 h6)).trans (by ring_nf; rfl)
+  have htri := abs_sub_le ((∫ U,F U*G U ∂μ.toMeasure)-(∫ U,F' U*G' U ∂μ.toMeasure)) 0 (a*b-c*d)
+  simp only [sub_zero,zero_sub,abs_neg] at htri
+  exact (htri.trans (add_le_add h1 h6)).trans (by ring_nf)
 
 theorem full_clustering_of_local (μ : ProbabilityMeasure Config) (p : ℕ)
     (h : ∀ (S T : Finset LinkZ4) (F G : C(Config,ℝ)),DependsOn F S→DependsOn G T→

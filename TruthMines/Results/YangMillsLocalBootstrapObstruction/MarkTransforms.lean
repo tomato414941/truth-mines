@@ -132,6 +132,8 @@ private theorem face_anchor_translate (d : ℤ) (l : LinkZ4) (f : Incident.Face 
   · funext q
     simp only [Incident.anchor,timeLink,Prod.fst,Prod.snd,if_true,timeSite,Function.update_apply]
     split_ifs <;> try omega <;> simp_all <;> try omega
+    rw [show (i : Fin 4)=0 by assumption]
+    ring
 
 theorem incidentCost_translate (d : ℤ) (l : LinkZ4) (f : Incident.Face l) (U : Config) :
     Incident.cost l f (translate d U)=Incident.cost (timeLink d l) f U := by

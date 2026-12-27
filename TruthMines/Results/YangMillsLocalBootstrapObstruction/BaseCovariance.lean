@@ -16,12 +16,15 @@ set_option maxRecDepth 4096
 noncomputable section
 
 def plaquetteC (x : SiteZ4) : C(Config,ℝ) :=
-  ⟨plaquette x 1 2,continuous_halfTrace.comp (continuous_rectangleHolonomyZ4 1 2 1 1 x)⟩
+  ⟨plaquette x 1 2,by
+    convert continuous_halfTrace.comp (continuous_infinitePlaquetteHolonomy (N:=2) x 1 2) using 1
+    funext U
+    exact plaquette_eq_holonomy x 1 2 U⟩
 
 theorem plaquetteC_gauge (x : SiteZ4) (g : SiteZ4→SUN 2) (U : Config) :
     plaquetteC x (gaugeTransformZ4 g U)=plaquetteC x U := by
-  let f : Incident.Face (x,1) := (⟨2,by decide⟩,false)
-  have h := Incident.gauge_cost f g U
+  let f : Incident.Face (x,1) := (⟨2,by change (2:Fin 4)≠1;decide⟩,false)
+  have h := Incident.gauge_cost (x,1) f g U
   change 1-(infinitePlaquetteHolonomy (gaugeTransformZ4 g U) x 1 2).1.trace.re/2=
     1-(infinitePlaquetteHolonomy U x 1 2).1.trace.re/2 at h
   change plaquette x 1 2 (gaugeTransformZ4 g U)=plaquette x 1 2 U
@@ -79,7 +82,8 @@ theorem base_plaquette_covariance_nonneg {β : ℝ} (hβ : 0≤β) {μ : Probabi
     rfl
   have hwin : DependsOnWindow 0 0 Fc := by
     intro U V hUV
-    apply congrArg (fun v : ℝ=>(v-c:ℂ))
+    change (↑(plaquetteC y U-c):ℂ)=↑(plaquetteC y V-c)
+    apply congrArg (fun v : ℝ=>(↑(v-c):ℂ))
     apply plaquetteC_dependsOn
     intro e he
     have h := plaquetteLinks_time y e he
@@ -101,11 +105,15 @@ theorem base_plaquette_covariance_nonneg {β : ℝ} (hβ : 0≤β) {μ : Probabi
     · have h := limit_site_nonneg hμ H
       change 0≤(∫ U,star (G (reflection U))*G U ∂μ.toMeasure).re at h
       simp_rw [hG,Complex.star_def,Complex.conj_ofReal] at h
-      simpa [G,Fc,← Complex.ofReal_mul,← integral_complex_ofReal] using h
+      simp only [G,Fc,ContinuousMap.comp_apply,ContinuousMap.coe_mk,← Complex.ofReal_mul,
+        integral_complex_ofReal,Complex.ofReal_re] at h
+      simpa using h
     · have h := limit_link_oneStep_nonneg hμ hβ H
       change 0≤(∫ U,star (G (reflection U))*G (translate 1 U) ∂μ.toMeasure).re at h
       simp_rw [hG,Complex.star_def,Complex.conj_ofReal] at h
-      simpa [G,Fc,translate_add,← Complex.ofReal_mul,← integral_complex_ofReal] using h
+      simp only [G,Fc,ContinuousMap.comp_apply,ContinuousMap.coe_mk,translate_add,← Complex.ofReal_mul,
+        integral_complex_ofReal,Complex.ofReal_re] at h
+      simpa using h
   obtain ⟨m,hm⟩ := Nat.even_or_odd' r
   have hcov (b : Bool) (hb : r=2*m+(if b then 1 else 0)) : 0≤connected μ (plaquetteC x) (plaquetteC (timeSite r x)) := by
     have h := hpos m b
@@ -113,35 +121,45 @@ theorem base_plaquette_covariance_nonneg {β : ℝ} (hβ : 0≤β) {μ : Probabi
     have hQ : Continuous Q := (F.continuous.comp (continuous_translate _)).mul (F.continuous.comp (continuous_translate _))
     have ht := limit_preserves_translate hμ ((x 0)+(m:ℤ))
     have he : (∫ U,Q U ∂μ.toMeasure)=∫ U,Q (translate ((x 0)+(m:ℤ)) U) ∂μ.toMeasure := by
-      rw [← ht.map_eq,integral_map ht.measurable.aemeasurable hQ.aestronglyMeasurable]
+      exact (ht.integral_comp' Q).symm
     change 0≤∫ U,Q U ∂μ.toMeasure at h
     rw [he] at h
-    have h1 : -(m:ℤ)+(x 0+(m:ℤ))=x 0 := by omega
-    have h2 : (m:ℤ)+(if b then 1 else 0)+(x 0+(m:ℤ))=(r:ℤ)+x 0 := by
+    have h1 : x 0+(m:ℤ)+(-(m:ℤ))=x 0 := by omega
+    have h2 : x 0+(m:ℤ)+((m:ℤ)+(if b then 1 else 0))=(r:ℤ)+x 0 := by
       cases b <;> simp at hb ⊢ <;> omega
     simp only [Q,translate_add,h1,h2,F,ContinuousMap.sub_apply,ContinuousMap.const_apply,
       plaquetteC_translate,hx,timeSite_add] at h
     have h2' : timeSite ((r:ℤ)+x 0) y=timeSite r x := by rw [← timeSite_add,hx]
     rw [h2'] at h
     have hm1 : (∫ U,plaquetteC x U ∂μ.toMeasure)=c := by
-      rw [← hx]
-      simp_rw [← plaquetteC_translate]
-      rw [← integral_map (limit_preserves_translate hμ (x 0)).measurable.aemeasurable
-        (plaquetteC y).continuous.aestronglyMeasurable,(limit_preserves_translate hμ (x 0)).map_eq]
+      calc
+        _ = ∫ U,plaquetteC y (translate (x 0) U) ∂μ.toMeasure :=
+          integral_congr_ae (Eventually.of_forall fun U=>by simpa only [hx] using (plaquetteC_translate y (x 0) U).symm)
+        _ = _ := (limit_preserves_translate hμ (x 0)).integral_comp' _
     have hm2 : (∫ U,plaquetteC (timeSite r x) U ∂μ.toMeasure)=c := by
-      simp_rw [← plaquetteC_translate]
-      rw [← integral_map (limit_preserves_translate hμ (r:ℤ)).measurable.aemeasurable
-        (plaquetteC x).continuous.aestronglyMeasurable,(limit_preserves_translate hμ (r:ℤ)).map_eq,hm1]
+      calc
+        _ = ∫ U,plaquetteC x (translate (r:ℤ) U) ∂μ.toMeasure :=
+          integral_congr_ae (Eventually.of_forall fun U=>(plaquetteC_translate x r U).symm)
+        _ = _ := ((limit_preserves_translate hμ (r:ℤ)).integral_comp' (plaquetteC x)).trans hm1
     have hI (P : C(Config,ℝ)) := P.continuous.integrable_of_hasCompactSupport (μ:=μ.toMeasure)
       (HasCompactSupport.of_compactSpace _)
-    rw [show (fun U=>(plaquetteC x U-c)*(plaquetteC (timeSite r x) U-c))=
-      (fun U=>(plaquetteC x U*plaquetteC (timeSite r x) U-c*plaquetteC x U-c*plaquetteC (timeSite r x) U)+c^2) by
-      funext U;ring,
-      integral_add ((hI (plaquetteC x*plaquetteC (timeSite r x))).sub ((hI (plaquetteC x)).const_mul _)
-        |>.sub ((hI (plaquetteC (timeSite r x))).const_mul _)) (integrable_const _)] at h
-    simp_rw [integral_sub,integral_const_mul,hm1,hm2] at h
+    let P := plaquetteC x
+    let Q := plaquetteC (timeSite r x)
+    have hiP : Integrable (fun U=>P U*Q U) μ.toMeasure := hI (P*Q)
+    have hiX : Integrable (fun U=>c*P U) μ.toMeasure := (hI P).const_mul c
+    have hiY : Integrable (fun U=>c*Q U) μ.toMeasure := (hI Q).const_mul c
+    have hiPQ : Integrable (fun U=>P U*Q U-c*P U) μ.toMeasure := hiP.sub hiX
+    have hiPQR : Integrable (fun U=>P U*Q U-c*P U-c*Q U) μ.toMeasure := hiPQ.sub hiY
+    change 0≤∫ U,(P U-c)*(Q U-c) ∂μ.toMeasure at h
+    rw [show (fun U=>(P U-c)*(Q U-c))=
+      (fun U=>P U*Q U-c*P U-c*Q U+c^2) by funext U;ring,
+      integral_add hiPQR (integrable_const (c^2)),integral_sub hiPQ hiY,integral_sub hiP hiX,
+      integral_const_mul,integral_const_mul] at h
+    change (∫ U,P U ∂μ.toMeasure)=c at hm1
+    change (∫ U,Q U ∂μ.toMeasure)=c at hm2
+    rw [hm1,hm2] at h
     simp only [integral_const,probReal_univ,one_smul] at h
-    unfold connected
+    change 0≤(∫ U,P U*Q U ∂μ.toMeasure)-(∫ U,P U ∂μ.toMeasure)*(∫ U,Q U ∂μ.toMeasure)
     rw [hm1,hm2]
     nlinarith
   rcases hm with he | ho

@@ -27,8 +27,8 @@ theorem torusSide_tendsto (R : ℕ) : Tendsto (torusSide R) atTop atTop := by
   intro b
   refine ⟨b,fun n hn=>?_⟩
   unfold torusSide
-  have hp : 1≤2*(2*(R+5))*(2*(R+5)+1) := by positivity
-  nlinarith
+  have hp : 1≤2*(2*(R+5))*(2*(R+5)+1) := Nat.succ_le_of_lt (by positivity)
+  exact (show b≤n+1 by omega).trans (by simpa using Nat.mul_le_mul_right (n+1) hp)
 
 def halfSide (R n : ℕ) : ℕ := (2*(R+5))*(2*(R+5)+1)*(n+1)
 
@@ -57,7 +57,11 @@ theorem continuous_permuteConfig (σ : Equiv.Perm (Fin 4)) :
 theorem permuteConfig_symm (σ : Equiv.Perm (Fin 4)) (U : Config) :
     permuteConfig σ.symm (permuteConfig σ U)=U := by
   funext e
-  simp [permuteConfig,permuteSite]
+  rcases e with ⟨x,i⟩
+  simp only [permuteConfig,Equiv.apply_symm_apply]
+  congr 2
+  funext j
+  simp [permuteSite]
 
 theorem permuteConfig_swap (j : Fin 4) :
     Function.Involutive (permuteConfig (Equiv.swap 0 j)) := by
@@ -102,6 +106,7 @@ theorem blockReflection_zero_axis (U : Config) :
     congr 2
     ring
   · simp [blockReflection,reflection,translate,h,timeSite,reflectSite]
+    rw [show (-1:ℤ)-x 0=-x 0+-1 by ring]
 
 theorem blockReflection_translate (k : ℤ) (U : Config) :
     blockReflection 0 k U=translate (-k) (blockReflection 0 0 (translate k U)) := by
@@ -131,7 +136,7 @@ theorem blockReflection_permute (σ : Equiv.Perm (Fin 4)) (j : Fin 4) (k : ℤ) 
       simp [h,h']
   simp only [permuteConfig,blockReflection,Prod.fst,Prod.snd,EmbeddingLike.apply_eq_iff_eq]
   rw [hx]
-  rfl
+  simp only [EmbeddingLike.apply_eq_iff_eq]
 
 theorem cubicLimit_blockReflection_preserving {R : ℕ} {β : ℝ} {μ : ProbabilityMeasure Config}
     {φ : ℕ→ℕ} (hlim : Tendsto (fun n=>periodicWilsonLaw R (φ n) β) atTop (𝓝 μ))

@@ -56,28 +56,35 @@ theorem fieldApprox_expand (n : ℕ) (S : Finset SiteZ4) (p : Seed)
   · intro a _ b _ he
     exact Subtype.ext (ht (congrArg Prod.fst he))
 
+theorem fieldApprox_moment_image (n : ℕ) (S : Finset SiteZ4) (t : SiteZ4→SiteZ4)
+    (ht : Function.Injective t) :
+    hiddenMoment hiddenLaw (fieldApprox n) (S.image t)=
+      ∑ f : LayerAssignment n S,assignmentWeight f*
+        spinMoment ((assignedSpins f).image (fun a : SpinIndex=>(t a.1,a.2))) := by
+  classical
+  unfold hiddenMoment
+  rw [show (fun p : Seed=>∏ z∈S.image t,fieldApprox n p z)=
+      (fun p=>∑ f : LayerAssignment n S,assignmentWeight f*
+        ∏ a∈(assignedSpins f).image (fun a : SpinIndex=>(t a.1,a.2)),spinAt p a) by
+    funext p
+    rw [Finset.prod_image ht.injOn]
+    exact fieldApprox_expand n S p t ht]
+  rw [integral_finsetSum _ (fun f _=>(spin_product_integrable
+    ((assignedSpins f).image (fun a : SpinIndex=>(t a.1,a.2)))).const_mul _)]
+  exact Finset.sum_congr rfl (fun f _=>by rw [integral_const_mul]; rfl)
+
+theorem fieldApprox_moment (n : ℕ) (S : Finset SiteZ4) :
+    hiddenMoment hiddenLaw (fieldApprox n) S=
+      ∑ f : LayerAssignment n S,assignmentWeight f*spinMoment (assignedSpins f) := by
+  simpa using fieldApprox_moment_image n S id Function.injective_id
+
 theorem fieldApprox_reflectMoment (n : ℕ) (j : Fin 4) (k : ℤ) (S : Finset SiteZ4) :
     hiddenMoment hiddenLaw (fieldApprox n) (S.image (reflectBlock j k))=
       hiddenMoment hiddenLaw (fieldApprox n) S := by
-  classical
-  unfold hiddenMoment
-  simp_rw [Finset.prod_image (f:=fun z=>fieldApprox n _ z) (reflectBlock_involutive j k).injective.injOn]
-  simp_rw [fieldApprox_expand _ _ _ _ (reflectBlock_involutive j k).injective]
-  -- The identity transformation gives the same expansion on the other side.
-  have hRight (p : Seed) : (∏ z∈S,fieldApprox n p z)=
-      ∑ f : LayerAssignment n S,assignmentWeight f*∏ a∈assignedSpins f,spinAt p a := by
-    simpa using fieldApprox_expand n S p id Function.injective_id
-  simp_rw [hRight]
-  change (∫ p, ∑ f : LayerAssignment n S,assignmentWeight f*
-      ∏ a∈(assignedSpins f).image (reflectIndex j k),spinAt p a ∂hiddenLaw)=_
-  rw [integral_finsetSum _ (fun f _=>(spin_product_integrable ((assignedSpins f).image (reflectIndex j k))).const_mul _),
-    integral_finsetSum _ (fun f _=>(spin_product_integrable (assignedSpins f)).const_mul _)]
-  apply Finset.sum_congr rfl
-  intro f _
-  rw [integral_const_mul,integral_const_mul]
-  change assignmentWeight f * spinMoment ((assignedSpins f).image (reflectIndex j k)) =
-    assignmentWeight f * spinMoment (assignedSpins f)
-  rw [spinMoment_reflect]
+  rw [fieldApprox_moment_image n S _ (reflectBlock_involutive j k).injective,fieldApprox_moment]
+  exact Finset.sum_congr rfl (fun f _=>by
+    change assignmentWeight f*spinMoment ((assignedSpins f).image (reflectIndex j k))=_
+    rw [spinMoment_reflect])
 
 theorem field_reflectMoment (j : Fin 4) (k : ℤ) (S : Finset SiteZ4) :
     hiddenMoment hiddenLaw field (S.image (reflectBlock j k))=hiddenMoment hiddenLaw field S := by
@@ -96,50 +103,58 @@ theorem reflected_half_disjoint (j : Fin 4) (k : ℤ) {S T : Finset SiteZ4}
   simp [reflectBlock] at ht'
   omega
 
-theorem reflected_spin_half_disjoint (j : Fin 4) (k : ℤ) {S T : Finset SpinIndex}
-    (hS : ∀ z∈S,k≤z.1 j) (hT : ∀ z∈T,k≤z.1 j) :
-    Disjoint (S.image (reflectIndex j k)) T := by
-  apply Finset.disjoint_left.mpr
-  intro z hz ht
-  obtain ⟨w,hw,rfl⟩ := Finset.mem_image.mp hz
-  have hs := hS w hw
-  have ht' := hT _ ht
-  simp [reflectIndex,reflectBlock] at ht'
-  omega
+theorem fieldApprox_pair_image (n : ℕ) (S T : Finset SiteZ4)
+    (t u : SiteZ4→SiteZ4) (ht : Function.Injective t) (hu : Function.Injective u)
+    (hd : Disjoint (S.image t) (T.image u)) :
+    hiddenMoment hiddenLaw (fieldApprox n) (S.image t∪T.image u)=
+      ∑ f : LayerAssignment n S,∑ g : LayerAssignment n T,assignmentWeight f*assignmentWeight g*
+        spinMoment ((assignedSpins f).image (fun a : SpinIndex=>(t a.1,a.2))∪
+          (assignedSpins g).image (fun a : SpinIndex=>(u a.1,a.2))) := by
+  classical
+  let A (f : LayerAssignment n S) := (assignedSpins f).image (fun a : SpinIndex=>(t a.1,a.2))
+  let B (g : LayerAssignment n T) := (assignedSpins g).image (fun a : SpinIndex=>(u a.1,a.2))
+  have hAB (f : LayerAssignment n S) (g : LayerAssignment n T) : Disjoint (A f) (B g) := by
+    apply Finset.disjoint_left.mpr
+    intro a ha hb
+    obtain ⟨v,hv,rfl⟩ := mem_image.mp ha
+    obtain ⟨z,_,rfl⟩ := mem_image.mp hv
+    obtain ⟨w,hw,he⟩ := mem_image.mp hb
+    obtain ⟨y,_,rfl⟩ := mem_image.mp hw
+    exact Finset.disjoint_left.mp hd (mem_image.mpr ⟨z,z.property,rfl⟩)
+      (mem_image.mpr ⟨y,y.property,congrArg Prod.fst he⟩)
+  unfold hiddenMoment
+  have he (p : Seed) : (∏ z∈S.image t∪T.image u,fieldApprox n p z)=
+      ∑ f : LayerAssignment n S,∑ g : LayerAssignment n T,(assignmentWeight f*assignmentWeight g)*
+        ∏ a∈A f∪B g,spinAt p a := by
+    rw [Finset.prod_union hd,Finset.prod_image ht.injOn,Finset.prod_image hu.injOn,
+      fieldApprox_expand n S p t ht,fieldApprox_expand n T p u hu,Finset.sum_mul]
+    simp_rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro f _
+    apply Finset.sum_congr rfl
+    intro g _
+    rw [Finset.prod_union (hAB f g)]
+    dsimp only [A,B]
+    ring
+  simp_rw [he]
+  rw [integral_finsetSum _ (fun f _=>integrable_finsetSum _ (fun g _=>
+    (spin_product_integrable (A f∪B g)).const_mul _))]
+  apply Finset.sum_congr rfl
+  intro f _
+  rw [integral_finsetSum _ (fun g _=>(spin_product_integrable (A f∪B g)).const_mul _)]
+  exact Finset.sum_congr rfl (fun g _=>by rw [integral_const_mul]; rfl)
 
 theorem fieldApprox_reflected_pair (n : ℕ) (j : Fin 4) (k : ℤ) (S T : Finset SiteZ4)
     (hS : ∀ z∈S,k≤z j) (hT : ∀ z∈T,k≤z j) :
     hiddenMoment hiddenLaw (fieldApprox n) (S.image (reflectBlock j k)∪T)=
       ∑ f : LayerAssignment n S,∑ g : LayerAssignment n T,assignmentWeight f*assignmentWeight g*
         spinMoment ((assignedSpins f).image (reflectIndex j k)∪assignedSpins g) := by
-  classical
-  unfold hiddenMoment
-  simp_rw [Finset.prod_union (reflected_half_disjoint j k hS hT)]
-  simp_rw [Finset.prod_image (f:=fun z=>fieldApprox n _ z) (reflectBlock_involutive j k).injective.injOn]
-  simp_rw [fieldApprox_expand _ _ _ _ (reflectBlock_involutive j k).injective]
-  have hRight (p : Seed) : (∏ z∈T,fieldApprox n p z)=
-      ∑ f : LayerAssignment n T,assignmentWeight f*∏ a∈assignedSpins f,spinAt p a := by
-    simpa using fieldApprox_expand n T p id Function.injective_id
-  simp_rw [hRight,Finset.sum_mul,Finset.mul_sum]
-  have he (p : Seed) (f : LayerAssignment n S) (g : LayerAssignment n T) :
-      assignmentWeight f*(∏ a∈(assignedSpins f).image (reflectIndex j k),spinAt p a)*
-        (assignmentWeight g*(∏ a∈assignedSpins g,spinAt p a))=
-      (assignmentWeight f*assignmentWeight g)*
-        ∏ a∈((assignedSpins f).image (reflectIndex j k)∪assignedSpins g),spinAt p a := by
-    rw [Finset.prod_union (reflected_spin_half_disjoint j k
-      (assignedSpins_pos f j k hS) (assignedSpins_pos g j k hT))]
-    ring
-  simp_rw [he]
-  rw [integral_finsetSum _ (fun f _=>integrable_finsetSum _ (fun g _=>
-    (spin_product_integrable ((assignedSpins f).image (reflectIndex j k)∪assignedSpins g)).const_mul _))]
-  apply Finset.sum_congr rfl
-  intro f _
-  rw [integral_finsetSum _ (fun g _=>
-    (spin_product_integrable ((assignedSpins f).image (reflectIndex j k)∪assignedSpins g)).const_mul _)]
-  apply Finset.sum_congr rfl
-  intro g _
-  rw [integral_const_mul]
-  rfl
+  have h := fieldApprox_pair_image n S T (reflectBlock j k) id
+    (reflectBlock_involutive j k).injective Function.injective_id (by simpa using reflected_half_disjoint j k hS hT)
+  simp only [id, Prod.mk.eta] at h
+  rw [show (fun a : SpinIndex=>a)=id from rfl,Finset.image_id] at h
+  rw [show reflectIndex j k=(fun a : SpinIndex=>(reflectBlock j k a.1,a.2)) from rfl]
+  simpa only [Finset.image_id] using h
 
 set_option maxHeartbeats 1000000 in
 theorem fieldApprox_reflect_posSemidef {α : Type*} [Fintype α] (n : ℕ) (j : Fin 4) (k : ℤ)
@@ -158,7 +173,7 @@ theorem fieldApprox_reflect_posSemidef {α : Type*} [Fintype α] (n : ℕ) (j : 
       Matrix α α ℝ)=Bᴴ*M*B := by
     ext a b
     change hiddenMoment hiddenLaw (fieldApprox n) ((S a).image (reflectBlock j k)∪S b)=_
-    rw [fieldApprox_reflected_pair n j k _ _ (hS a) (hS b),mul_assoc Bᴴ M B,Matrix.mul_apply,Fintype.sum_sigma]
+    rw [fieldApprox_reflected_pair n j k _ _ (hS a) (hS b),Matrix.mul_assoc Bᴴ M B,Matrix.mul_apply,Fintype.sum_sigma]
     have hb (p : J) : (M*B) p b=∑ g : LayerAssignment n (S b), M p ⟨b,g⟩*assignmentWeight g := by
       rw [Matrix.mul_apply,Fintype.sum_sigma]
       calc
@@ -179,7 +194,8 @@ theorem fieldApprox_reflect_posSemidef {α : Type*} [Fintype α] (n : ℕ) (j : 
           _ = ∑ i : α, if i=a then (∑ f : LayerAssignment n (S i),assignmentWeight f*(M*B) ⟨i,f⟩ b) else 0 := by
             apply Finset.sum_congr rfl
             intro i _
-            by_cases hi : i=a <;> simp [Matrix.conjTranspose_apply,B,hi]
+            change (∑ f : LayerAssignment n (S i), star (B ⟨i,f⟩ a)*(M*B) ⟨i,f⟩ b)=_
+            by_cases hi : i=a <;> simp [B,hi]
           _ = _ := by simp
   rwa [he]
 

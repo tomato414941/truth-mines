@@ -33,6 +33,7 @@ theorem periodicLiftSite_eventually_injOn {R : ℕ} {φ : ℕ→ℕ} (hφ : Stri
     (congrFun he j)
   have hlt : (y j-x j).natAbs < (torusSide R (φ n) : ℤ).natAbs := by
     simp
+    have hn' : 2*B+1≤torusSide R (φ n) := hn
     have :=hB x hx j
     have :=hB y hy j
     omega
@@ -42,6 +43,7 @@ theorem cubicLimit_gaugeLaw {R : ℕ} {β : ℝ} {μ : ProbabilityMeasure Config
     {φ : ℕ→ℕ} (hφ : StrictMono φ)
     (hlim : Tendsto (fun n=>periodicWilsonLaw R (φ n) β) atTop (𝓝 μ)) :
     GaugeInvariantLaw μ := by
+  classical
   intro g
   have hg := continuous_gaugeTransform g
   let ν := μ.map (gaugeTransformZ4 g)
@@ -69,10 +71,17 @@ theorem cubicLimit_gaugeLaw {R : ℕ} {β : ℝ} {μ : ProbabilityMeasure Config
         intro e he
         change gaugeTransformZ4 g (periodicLiftConfig U) e=periodicLiftConfig (gaugeTransform g' U) e
         rw [← gauge_lift]
-        simp only [gaugeTransformZ4,hg' e.1 (mem_union_left _ (mem_image.mpr ⟨e,he,rfl⟩)),
+        simp only [gaugeTransformZ4,Function.comp_apply,hg' e.1 (mem_union_left _ (mem_image.mpr ⟨e,he,rfl⟩)),
           hg' (shiftSiteZ4 e.1 e.2) (mem_union_right _ (mem_image.mpr ⟨e,he,rfl⟩))]
       simp_rw [hsame]
-      exact wilsonExpectation_gaugeTransform β g' _
+      rw [← integral_wilsonMeasure,← integral_wilsonMeasure]
+      have hm := measurePreserving_gaugeTransform_wilsonMeasure β g'
+      calc
+        _ = ∫ U,F (periodicLiftConfig U) ∂(wilsonMeasure 2 L β).map (gaugeTransform g') :=
+          (integral_map hm.measurable.aemeasurable
+            (f:=fun U : GaugeConfig 2 L=>F (periodicLiftConfig U))
+            (F.continuous.comp continuous_periodicLiftConfig).aestronglyMeasurable).symm
+        _ = _ := by rw [hm.map_eq]
     exact tendsto_nhds_unique (hG.congr' he) hF'
   exact congrArg ProbabilityMeasure.toMeasure hν
 
