@@ -4,6 +4,7 @@ public import TruthMines.Core.Geometry.Lorentzian.EinsteinMatter.MaxwellStress
 public import TruthMines.Core.Geometry.Lorentzian.CurvatureHessian
 import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
 import Mathlib.Analysis.Calculus.VectorField
+import Mathlib.Geometry.Manifold.Algebra.LieGroup
 import Mathlib.Tactic.Abel
 
 /-! # The second derivative of real alternating fields
@@ -47,12 +48,12 @@ theorem formField_eval_smoothAt {k : ℕ} (A : CoefficientSmoothForm E M ℝ k)
       rw [c.left_inv hp]
       exact h
     exact contMDiffAt_iff_contDiffAt.mp (h'.comp z (contMDiffAt_symm_of_mem_maximalAtlas hc hz))
-  let L := (ContinuousLinearMap.id ℝ (E [⋀^Fin k]→L[ℝ] ℝ)).flipAlternating
-  have hv : ContDiffAt ℝ ∞ (fun x => fun i => V i x) z := contDiffAt_pi.mpr hV
-  let Lm : ContinuousMultilinearMap ℝ (fun _ : Fin k => E) (E [⋀^Fin k]→L[ℝ] ℝ →L[ℝ] ℝ) := L.toContinuousMultilinearMap
-  have hL0 : ContDiffAt ℝ ∞ Lm (fun i => V i z) := Lm.contDiffAt
-  have hL : ContDiffAt ℝ ∞ (fun x => L (fun i => V i x)) z := hL0.comp z hv
-  have happly : ContDiffAt ℝ ∞ (fun x => L (fun i => V i x) (B x)) z := hL.clm_apply hB
+  have hBm : ContMDiffAt 𝓘(ℝ,E) 𝓘(ℝ,E [⋀^Fin k]→L[ℝ] ℝ) ∞ B z :=
+    contMDiffAt_iff_contDiffAt.mpr hB
+  have hVm (i : Fin k) : ContMDiffAt 𝓘(ℝ,E) 𝓘(ℝ,E) ∞ (V i) z :=
+    contMDiffAt_iff_contDiffAt.mpr (hV i)
+  have happly : ContDiffAt ℝ ∞ (fun x => B x (fun i => V i x)) z :=
+    (hBm.continuousAlternatingMap_apply hVm).contDiffAt
   have hcomp := (contMDiffAt_iff_contDiffAt.mpr happly).comp p (contMDiffAt_of_mem_maximalAtlas hc hp)
   refine hcomp.congr_of_eventuallyEq ?_
   filter_upwards [c.open_source.mem_nhds hp] with q hq
