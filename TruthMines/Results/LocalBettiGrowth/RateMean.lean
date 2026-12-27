@@ -39,34 +39,6 @@ theorem aperture_tendsto : Tendsto aperture atTop (𝓝 1) := by
   unfold aperture
   simpa only [sub_zero] using (tendsto_const_nhds (x := (1 : ℝ))).sub h
 
-/-- There are normalized centers with arbitrarily small starting-boundary
-mass, even when no positive polynomial moment can be annihilated. -/
-theorem exists_center_first {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
-    {r t ε : ℝ} (hr : 0 < r) (ht : 0 < t) (ht' : t < 1) (hε : 0 < ε)
-    (hg : SubexpUpper (normalized b r)) (hl : SubexpLower (normalized b r)) :
-    ∃ N : ℕ, coefficient b r t N 0 * b 0 ≤ ε := by
-  let η := (1+t)/2
-  have hη : 0 < η := by dsimp [η]; linarith
-  have hη' : η < 1 := by dsimp [η]; linarith
-  have htη : t < η := by dsimp [η]; linarith
-  have hratio : t/η < 1 := (div_lt_one hη).mpr htη
-  have hlim : Tendsto (fun n : ℕ => b 0 * (t/η)^n) atTop (𝓝 0) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one
-      (div_nonneg ht.le hη.le) hratio).const_mul (b 0)
-  obtain ⟨K,hK⟩ := eventually_atTop.mp (hlim.eventually (gt_mem_nhds hε))
-  obtain ⟨N,hNK,hN⟩ := hl η hη hη' K
-  refine ⟨N, ?_⟩
-  have hp := mass_pos hb hr ht ht' hg N
-  have hmass := (hN.trans (mass_ge_center (fun n => (hb n).le) hr ht ht' hg N))
-  rw [coefficient_mul hr, normalized, pow_zero, div_one, window, Nat.dist_zero_left]
-  calc
-    _ ≤ (b 0 * t^N) / η^N :=
-      div_le_div_of_nonneg_left (mul_nonneg (hb 0).le (pow_nonneg ht.le _)) (pow_pos hη _) hmass
-    _ = b 0 * (t/η)^N := by
-      have h : (t/η)^N = t^N/η^N := div_pow _ _ _
-      rw [h, mul_div_assoc]
-    _ ≤ ε := le_of_lt (hK N hNK)
-
 /-- No constant multiple of the degree-q polynomial bounds this normalized
 sequence. -/
 def UnboundedMoment (v : ℕ → ℝ) (q : ℕ) : Prop :=
@@ -219,13 +191,6 @@ noncomputable def buildRateMean {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
     (fun j => mul_nonneg (coefficient_nonneg hb hr (aperture_pos j)
       (aperture_lt_one j) hg _ _) (hb 0).le) hcenter
   step := fun j n => coefficient_step hb hr (aperture_pos j) (aperture_lt_one j) hg _ _
-
-theorem exists_rateMean {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
-    {r : ℝ} (hr : 0 < r) (hg : SubexpUpper (normalized b r))
-    (hl : SubexpLower (normalized b r)) : Nonempty (RateMean b r) := by
-  choose center hcenter using fun j => exists_center_first hb hr (aperture_pos j)
-    (aperture_lt_one j) (tolerance_pos j) hg hl
-  exact ⟨buildRateMean hb hr hg center hcenter⟩
 
 theorem exists_rateMean_moment {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
     {r : ℝ} (hr : 0 < r) (hg : SubexpUpper (normalized b r))

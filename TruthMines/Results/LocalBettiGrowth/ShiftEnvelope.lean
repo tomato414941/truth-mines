@@ -86,13 +86,6 @@ theorem envelope_SubexpUpper {b : ℕ → ℝ} (hb : ∀ n, 0 ≤ b n) {r : ℝ}
     _ ≤ _ := mul_le_mul_of_nonneg_left
       (pow_le_pow_left₀ (by positivity) hδγ _) (mul_nonneg hC hS)
 
-theorem envelope_SubexpLower {b : ℕ → ℝ} (hb : ∀ n, 0 ≤ b n) {r : ℝ}
-    (hr : 0 < r) (hg : SubexpUpper (normalized b r))
-    (hl : SubexpLower (normalized b r)) : SubexpLower (normalized (envelope b r) r) := by
-  intro η hη hη' K
-  obtain ⟨N,hNK,hN⟩ := hl η hη hη' K
-  exact ⟨N,hNK,hN.trans (normalized_envelope_dominates hb hr hg N)⟩
-
 theorem envelope_UnboundedMoment {b : ℕ → ℝ} (hb : ∀ n, 0 ≤ b n) {r : ℝ}
     (hr : 0 < r) (hg : SubexpUpper (normalized b r)) {q : ℕ}
     (hu : UnboundedMoment (normalized b r) q) :

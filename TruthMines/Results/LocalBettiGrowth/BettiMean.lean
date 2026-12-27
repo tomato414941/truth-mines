@@ -90,17 +90,6 @@ theorem bettiMean_beta_translate (k : ℕ) :
   rw [bettiMean_self hb hr hu A, mul_one] at h
   exact h
 
-theorem bettiMean_eventually_zero {f : ℕ → ℝ}
-    (hf : Controlled (envelope b r) f) (h : ∃ N : ℕ, ∀ n≥N, f n=0) :
-    bettiMean A f = 0 := by
-  obtain ⟨N,hN⟩ := h
-  have hfun : (fun n : ℕ => f (n+N)) = 0 := by
-    funext n
-    exact hN _ (by omega)
-  have he := (bettiMean_translate hb hr hu A hf N).2
-  rw [hfun, bettiMean_zero] at he
-  exact (mul_eq_zero.mp he.symm).resolve_left (pow_ne_zero _ hr.ne')
-
 /-- Finite convolution by fixed coefficients is controlled and averages
 to the exact geometric convolution. -/
 theorem bettiMean_finset (s : Finset ℕ) (c : ℕ → ℝ) :

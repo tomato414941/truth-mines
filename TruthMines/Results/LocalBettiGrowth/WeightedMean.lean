@@ -262,27 +262,6 @@ theorem mean_shift (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
     s.avg_shift_error ⟨C,hC,hCf⟩ hfs hb hC hCf hr (hε j) j (hstep j))
   exact sub_eq_zero.mp (abs_nonpos_iff.mp hzero)
 
-theorem mean_killed (U : Ultrafilter ℕ) (hU : (U : Filter ℕ) ≤ atTop)
-    {f g : ℕ → ℝ} (hf : Controlled b f) (hg : Controlled b g)
-    (hle : ∀ n, |f n| ≤ g n) (hvanish : Tendsto (fun j => s.avg j g) atTop (𝓝 0)) :
-    s.mean U f = 0 := by
-  have habs : ∀ j, |s.avg j f| ≤ s.avg j g := by
-    intro j
-    have hs : Summable (fun n => ‖s.weight j n * f n‖) := by
-      rw [show (fun n => ‖s.weight j n * f n‖) =
-        (fun n => s.weight j n * |f n|) from funext (fun n => by
-          rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (s.nonneg j n)])]
-      exact s.summable_controlled hf.abs j
-    rw [← Real.norm_eq_abs]
-    apply (norm_tsum_le_tsum_norm hs).trans
-    apply hs.tsum_mono (s.summable_controlled hg j)
-    intro n
-    change ‖s.weight j n * f n‖ ≤ s.weight j n * g n
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (s.nonneg j n)]
-    exact mul_le_mul_of_nonneg_left (hle n) (s.nonneg j n)
-  exact abs_nonpos_iff.mp (le_of_tendsto_of_tendsto'
-    (s.tendsto_mean U hf).abs (hvanish.mono_left hU) habs)
-
 end WeightScheme
 
 end TruthMines.Results.LocalBettiGrowth

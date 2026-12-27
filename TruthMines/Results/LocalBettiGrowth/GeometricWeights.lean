@@ -53,10 +53,6 @@ theorem window_bound {t : ℝ} (ht : 0 < t) (ht' : t ≤ 1) (N n : ℕ) :
 def SubexpUpper (v : ℕ → ℝ) : Prop :=
   ∀ γ : ℝ, 1 < γ → ∃ C : ℝ, 0 ≤ C ∧ ∀ n, v n ≤ C * γ ^ n
 
-/-- The normalized sequence is not eventually exponentially small. -/
-def SubexpLower (v : ℕ → ℝ) : Prop :=
-  ∀ η : ℝ, 0 < η → η < 1 → ∀ K : ℕ, ∃ N ≥ K, η^N ≤ v N
-
 theorem summable_mass {b : ℕ → ℝ} (hb : ∀ n, 0 ≤ b n)
     {r t : ℝ} (hr : 0 < r) (ht : 0 < t) (ht' : t < 1)
     (hg : SubexpUpper (normalized b r)) (N : ℕ) :
