@@ -65,8 +65,7 @@ theorem admissibleArchTest4_compact_detOne (f : RealGL4 → ℂ) (hf : IsAdmissi
   refine ⟨inverseCoset posCenterSubgroup4 g,subset_tsupport F ?_,?_⟩
   · change F (inverseCoset posCenterSubgroup4 g) ≠ 0
     simpa only [F,descend_inverseCoset] using hn
-  · change N (inverseCoset posCenterSubgroup4 g) = g.val
-    rw [show N (inverseCoset posCenterSubgroup4 g) = normedMat4 g.val from
+  · rw [show N (inverseCoset posCenterSubgroup4 g) = normedMat4 g.val from
       descend_inverseCoset posCenterSubgroup4 _ _ _,normedMat4_eq_self_of_abs_det g hg]
 
 theorem upperUnitriangularMat4_det_one (n : N6) : (upperUnitriangularMat4 n).det = 1 := by
@@ -75,7 +74,7 @@ theorem upperUnitriangularMat4_det_one (n : N6) : (upperUnitriangularMat4 n).det
     fin_cases i <;> fin_cases j <;> dsimp at hij <;> try omega
     all_goals rfl
   rw [Matrix.det_of_isUpperTriangular htri,Fin.prod_univ_four]
-  rfl
+  norm_num [upperUnitriangularMat4]
 
 def splitPrincipalEntryMatrix4 (ε : ℝ) (u : V3) (n : N6) : M4 :=
   Matrix.diagonal (splitRoots4 ε u) * upperUnitriangularMat4 n
@@ -95,7 +94,11 @@ theorem splitPrincipalEntryMatrix4_det (ε : ℝ) (u : V3) (hu : u ∈ splitRoot
 theorem splitPrincipalEntryMatrix4_val (ε : ℝ) (hε : |ε| = 1) (u : V3)
     (hu : u ∈ splitRootDomain4) (n : N6) :
     (splitSliceDiag4 ε hε u hu*upperUnitriangularGL4 n).val =
-      splitPrincipalEntryMatrix4 ε u n := rfl
+      splitPrincipalEntryMatrix4 ε u n := by
+  rw [splitPrincipalEntryMatrix4,Units.val_mul]
+  congr 1
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
 
 def upperFixedDetSlice4 (ε : ℝ) : Set M4 := {A | A.IsUpperTriangular ∧ A.det = ε}
 
@@ -187,7 +190,7 @@ theorem admissibleArchTest4_compact_principalParameters (f : RealGL4 → ℂ) (h
       have hd : g.val.det = ε := by
         calc
           _ = (k.val⁻¹*(splitSliceDiag4 ε hε u hu*upperUnitriangularGL4 n)*k.val).val.det := by
-            congr 1; congr 1; group
+            congr 1; congr 1; dsimp only [g]; group
           _ = (splitSliceDiag4 ε hε u hu*upperUnitriangularGL4 n).val.det := by
             simp only [Units.val_mul,Matrix.det_mul]
             have h : (k.val⁻¹).val.det*k.val.val.det = 1 := by
