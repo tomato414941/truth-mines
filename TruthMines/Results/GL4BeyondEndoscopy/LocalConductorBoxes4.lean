@@ -54,7 +54,9 @@ theorem localValuationIdeal4_mem_iff (k : W → ℕ) (x : Z) :
 theorem localValuationIdeal4_le_iff (k t : W → ℕ) :
     Ideal.span {localProductValuationGenerator4 P v t} ≤
       Ideal.span {localProductValuationGenerator4 P v k} ↔ ∀ w : W, k w≤t w := by
-  rw [Ideal.span_le,Set.singleton_subset_iff,localValuationIdeal4_mem_iff]
+  rw [Ideal.span_le,Set.singleton_subset_iff]
+  change localProductValuationGenerator4 P v t ∈ (Ideal.span {localProductValuationGenerator4 P v k}) ↔ _
+  rw [localValuationIdeal4_mem_iff]
   apply forall_congr'
   intro w
   change (localProductUniformizer4 P v w)^k w ∣ (localProductIntegerEquiv4 P v
@@ -83,24 +85,17 @@ theorem localConductorBoxIdeal4_containsConductor (k : T) :
   rw [localConductorValuations4_spec]
   exact (localValuationIdeal4_le_iff P v _ _).mpr (fun w => Nat.le_of_lt_succ (k w).isLt)
 
-def localConductorBoxQuotientMap4 : Z →+ G :=
-  (Ideal.Quotient.mk C₀).toAddMonoidHom
-
-theorem localConductorBoxQuotientMap4_ker :
-    (localConductorBoxQuotientMap4 P v hP).ker = (C₀).toAddSubgroup := by
-  ext x
-  change Ideal.Quotient.mk C₀ x = 0 ↔ x ∈ C₀
-  exact Ideal.Quotient.eq_zero_iff_mem
-
 def localConductorQuotientBox4 (k : T) : AddSubgroup G :=
-  ((localConductorBoxIdeal4 P v hP k).toAddSubgroup).map (localConductorBoxQuotientMap4 P v hP)
+  ((localConductorBoxIdeal4 P v hP k).toAddSubgroup).map (localConductorQuotientMap4 P v hP)
 
 theorem localConductorQuotientBox4_mk_mem (k : T) (x : Z) :
     Ideal.Quotient.mk C₀ x ∈ localConductorQuotientBox4 P v hP k ↔
       x ∈ localConductorBoxIdeal4 P v hP k := by
-  change x ∈ (localConductorQuotientBox4 P v hP k).comap (localConductorBoxQuotientMap4 P v hP) ↔ _
-  rw [localConductorQuotientBox4,AddSubgroup.comap_map_eq,localConductorBoxQuotientMap4_ker,
-    sup_of_le_left (localConductorBoxIdeal4_containsConductor P v hP k)]
+  change x ∈ (localConductorQuotientBox4 P v hP k).comap (localConductorQuotientMap4 P v hP) ↔ _
+  have hle : (C₀).toAddSubgroup ≤ (localConductorBoxIdeal4 P v hP k).toAddSubgroup :=
+    localConductorBoxIdeal4_containsConductor P v hP k
+  rw [localConductorQuotientBox4,AddSubgroup.comap_map_eq,localConductorQuotientMap4_ker,
+    sup_of_le_left hle]
   rfl
 
 /-- The actual additive index of a valuation box in the finite
@@ -110,7 +105,7 @@ theorem localConductorQuotientBox4_index (k : T) :
       q^(∑ w : W, localProductInertiaDegree4 P v w*(k w).val) := by
   rw [localConductorQuotientBox4,
     AddSubgroup.index_map_eq _ Ideal.Quotient.mk_surjective (by
-      rw [localConductorBoxQuotientMap4_ker]
+      rw [localConductorQuotientMap4_ker]
       exact localConductorBoxIdeal4_containsConductor P v hP k),
     localConductorBoxIdeal4,localConductorBoxGenerator4,localValuationIdeal_eq_range4]
   exact valuationGeneratorMul4_range_index P v _

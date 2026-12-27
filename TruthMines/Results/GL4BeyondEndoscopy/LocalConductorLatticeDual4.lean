@@ -64,14 +64,14 @@ theorem localConductorLatticeDual4_containsConductor (M : AddSubgroup Z) :
     (C₀).toAddSubgroup ≤ localConductorLatticeDual4 P v hP M :=
   fun _ hx y _ => hx y
 
-private def localConductorQuotientMap4 : Z →+ G :=
+def localConductorQuotientMap4 : Z →+ G :=
   (Ideal.Quotient.mk C₀).toAddMonoidHom
 
 private theorem localConductorQuotientMap4_surjective :
     Function.Surjective (localConductorQuotientMap4 P v hP) :=
   Ideal.Quotient.mk_surjective
 
-private theorem localConductorQuotientMap4_ker :
+theorem localConductorQuotientMap4_ker :
     (localConductorQuotientMap4 P v hP).ker = (C₀).toAddSubgroup := by
   ext x
   change Ideal.Quotient.mk C₀ x = 0 ↔ x ∈ C₀
