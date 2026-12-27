@@ -97,8 +97,8 @@ theorem localOrderIdealIndexCount4_hasSum (hP : P.Monic) (z : ℂ)
   let : Fintype S := Fintype.ofFinite S
   change (∑' x : S, localOrderIdealSeriesTerm4 P v z x.val) = _
   rw [tsum_congr hterm,tsum_fintype,Finset.sum_const,Finset.card_univ,nsmul_eq_mul]
-  rw [←Nat.card_eq_fintype_card,Nat.card_congr E]
-  rfl
+  have hc : Nat.card S = localOrderIdealIndexCount4 P v n := Nat.card_congr E
+  rw [←Nat.card_eq_fintype_card,hc]
 
 theorem localOrderIdealIndexCount4_euler (hP : P.Monic) (z : ℂ)
     (hz₀ : z ≠ 0) (hz : ‖z‖ < 1) :
@@ -120,9 +120,6 @@ variable (v : FinPlace ℚ) (a : Fin 3 → ℤ) (c : ℤ)
 local notation "P" => steinbergCharPoly 4 a c
 local notation "O" => integers v.place.Completion
 local notation "A" => 𝓞 ℚ
-
-variable [Fact (Irreducible (Polynomial.map (algebraMap ℤ ℚ) P))]
-variable [NumberField (monogenicRationalAlgebra4 P)]
 
 /-- The exact completed-order coefficient is precisely the coefficient
 used by the global integer-ideal factorization. -/
