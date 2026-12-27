@@ -395,10 +395,13 @@ private theorem E_logDeriv_zero {κ : ℕ} (hκ : 2 ≤ κ) :
         ∑ m ∈ Finset.Ico 2 κ, 2/alphaC m := by
   rw [(E_logDeriv_eq_near_zero hκ).eq_of_nhds, U_logDeriv_zero]
   simp only [add_zero, sub_zero]
-  rw [sub_eq_add_neg, ← Finset.sum_neg_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro m _
+  have hsum : (∑ m ∈ Finset.Ico 2 κ, (-1/alphaC m - 1/alphaC m)) =
+      -(∑ m ∈ Finset.Ico 2 κ, 2/alphaC m) := by
+    rw [← Finset.sum_neg_distrib]
+    apply Finset.sum_congr rfl
+    intro m _
+    ring
+  rw [hsum]
   ring
 
 private theorem logFactor_derivative_zero (a : ℂ) (ha : a ≠ 0) :
@@ -421,6 +424,73 @@ private theorem E_logDeriv_second {κ : ℕ} (hκ : 2 ≤ κ) :
       (fun m hm => logFactor_derivative_zero (alphaC m) (alphaC_ne_zero (Finset.mem_Ico.mp hm).1)))
   apply HasDerivAt.congr_of_eventuallyEq _ (E_logDeriv_eq_near_zero hκ)
   convert (U_logDeriv_second.sub h₂).add hsum using 1 <;> simp [inv_pow, div_eq_mul_inv]
+
+private def weightLogSlope (κ : ℕ) : ℝ :=
+  6 * realLambdaZero 1 + 1 / alphaR κ +
+    ∑ m ∈ Finset.Ico 2 κ, 2 / alphaR m
+
+private theorem weightLogSlope_ge {κ : ℕ} (hκ : 2 ≤ κ) :
+    1 / alphaR κ ≤ weightLogSlope κ := by
+  have hs : 0 ≤ ∑ m ∈ Finset.Ico 2 κ, 2 / alphaR m := by
+    apply Finset.sum_nonneg
+    intro m hm
+    exact div_nonneg (by norm_num) (alphaR_pos (Finset.mem_Ico.mp hm).1).le
+  unfold weightLogSlope
+  linarith [realLambdaZero_one_pos]
+
+private theorem E_logDeriv_zero_real {κ : ℕ} (hκ : 2 ≤ κ) :
+    logDeriv (E_unit κ) 0 = -(weightLogSlope κ : ℂ) := by
+  rw [E_logDeriv_zero hκ, lambda_one_real]
+  unfold weightLogSlope
+  push_cast
+  ring
+
+private theorem E_deriv_eq_near_zero {κ : ℕ} (hκ : 2 ≤ κ) :
+    deriv (E_unit κ) =ᶠ[𝓝 (0 : ℂ)] fun w =>
+      E_unit κ w * logDeriv (E_unit κ) w := by
+  have h := (analyticOnNhd_E_unit hκ 0 (mem_mellinZeroFreeOpen_of_nonneg_re (by simp))).continuousAt
+  have hne := h.eventually_ne (show E_unit κ 0 ≠ 0 by
+    rw [E_unit_zero hκ]
+    exact inv_ne_zero (alphaC_ne_zero hκ))
+  filter_upwards [hne] with w hw
+  rw [logDeriv_apply]
+  field_simp
+
+private theorem E_derivative_zero_real {κ : ℕ} (hκ : 2 ≤ κ) :
+    deriv (E_unit κ) 0 = (-((alphaR κ)⁻¹ * weightLogSlope κ : ℝ) : ℂ) := by
+  rw [(E_deriv_eq_near_zero hκ).eq_of_nhds, E_logDeriv_zero_real hκ, E_unit_zero hκ]
+  push_cast
+  ring
+
+private theorem E_second {κ : ℕ} (hκ : 2 ≤ κ) :
+    HasDerivAt (deriv (E_unit κ))
+      (deriv (E_unit κ) 0 * logDeriv (E_unit κ) 0 +
+        E_unit κ 0 * (12 * (deriv (logDeriv xiEntire) 1) + (alphaC κ)⁻¹ ^ 2)) 0 := by
+  have h := (analyticOnNhd_E_unit hκ 0 (mem_mellinZeroFreeOpen_of_nonneg_re (by simp))).differentiableAt.hasDerivAt
+  apply HasDerivAt.congr_of_eventuallyEq _ (E_deriv_eq_near_zero hκ)
+  rw [xi_logDeriv_second.deriv]
+  exact h.mul (E_logDeriv_second hκ)
+
+private theorem E_second_re_gt {κ : ℕ} (hκ : 2 ≤ κ) :
+    2 / (alphaR κ)^3 < (deriv (deriv (E_unit κ)) 0).re := by
+  rw [(E_second hκ).deriv, E_derivative_zero_real hκ, E_logDeriv_zero_real hκ, E_unit_zero hκ]
+  have ha := alphaR_pos hκ
+  have hB := weightLogSlope_ge hκ
+  have hBinv : 0 ≤ (alphaR κ)⁻¹ := inv_nonneg.mpr ha.le
+  have hB' : (alphaR κ)⁻¹ ≤ weightLogSlope κ := by simpa [one_div] using hB
+  have hs := pow_le_pow_left₀ hBinv hB' (2 : ℕ)
+  have hp := mul_pos (inv_pos.mpr ha) xi_logDeriv_second_re_pos
+  change 2 / (alphaR κ)^3 <
+    ((-↑((alphaR κ)⁻¹ * weightLogSlope κ)) * -↑(weightLogSlope κ) +
+      ((↑(alphaR κ) : ℂ)⁻¹) * (12*deriv (logDeriv xiEntire) 1 +
+        ((↑(alphaR κ) : ℂ)⁻¹)^2)).re
+  rw [← Complex.ofReal_inv, ← Complex.ofReal_pow, ← Complex.ofReal_neg,
+    ← Complex.ofReal_neg, ← Complex.ofReal_mul]
+  simp only [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.re_ofNat,
+    Complex.im_ofNat, Complex.ofReal_im, zero_mul, sub_zero, add_zero]
+  have hh := mul_le_mul_of_nonneg_left hs hBinv
+  rw [div_eq_mul_inv, ← inv_pow]
+  nlinarith
 
 end
 
