@@ -374,20 +374,24 @@ theorem normalizedLocalOrderLattice4_containsConductor (hP : P.Monic)
   have haR (x : Z) : A x ∈ (monogenicLocalOrderIntoIntegers4 P v hP).range := by
     obtain ⟨u,hu⟩ := hC x.val x.property
     exact ⟨u,Subtype.ext hu⟩
-  let J : Ideal Z where
-    carrier := {x | ∀ y : Z, A (y*x) ∈ M.carrier}
-    zero_mem' y := by rw [mul_zero,map_zero]; exact M.carrier.zero_mem
-    add_mem' hx hy z := by rw [mul_add,map_add]; exact M.carrier.add_mem (hx z) (hy z)
-    smul_mem' r x hx y := by
-      change A (y*(r*x)) ∈ M.carrier
-      rw [←mul_assoc]
-      exact hx (y*r)
+  let J : Ideal Z :=
+    { carrier := {x | ∀ y : Z, A (y*x) ∈ M.carrier}
+      zero_mem' := fun y => by rw [mul_zero,map_zero]; exact M.carrier.zero_mem
+      add_mem' := fun hx hy z => by rw [mul_add,map_add]; exact M.carrier.add_mem (hx z) (hy z)
+      smul_mem' := fun r x hx y => by
+        change A (y*(r*x)) ∈ M.carrier
+        rw [←mul_assoc]
+        exact hx (y*r) }
   have hMJ : (M.carrier : Set Z) ⊆ J := by
-    intro x hx y
-    change A (y*x) ∈ M.carrier
+    intro x hx
+    change ∀ y : Z, A (y*x) ∈ M.carrier
+    intro y
+    change scalarIntegralProduct4 P v a ha (y*x) ∈ M.carrier
     rw [scalarIntegralProduct4_mul]
     exact M.stable (A y) (haR y) x hx
-  have htop : (⊤ : Ideal Z) ≤ J := M.saturated ▸ Ideal.span_le.mpr hMJ
+  have htop : (⊤ : Ideal Z) ≤ J := by
+    rw [← M.saturated]
+    exact Ideal.span_le.mpr hMJ
   have h1 : (1 : Z) ∈ J := htop (by simp)
   rintro y ⟨z,rfl⟩
   change A z ∈ M.carrier
