@@ -53,7 +53,7 @@ theorem realQuotientMeasureAbelian4_eq_frameMeasure
   intro F hF
   rw [realQuotientMeasureAbelian4_lintegral_frames H d S hcomm hmem hH hComm B hBcompact hBint V hV F hF,
     lintegral_smul_measure,lintegral_map hF (measurable_freeFrameCoset4 H S),frameHaarMeasure4,
-    lintegral_withDensity_eq_lintegral_mul measurable_frameHaarDensity4
+    lintegral_withDensity_eq_lintegral_mul volume measurable_frameHaarDensity4
       (hF.comp (measurable_freeFrameCoset4 H S)),smul_eq_mul,mul_assoc]
   congr 2
   apply lintegral_congr
@@ -64,7 +64,7 @@ theorem realQuotientMeasureAbelian4_eq_frameMeasure
     norm_num
 
 private theorem normalized_volume_factor4 (D V A r : ℝ)
-    (hD : 0 < D) (hV : 0 < V) (hA : 0 < A) (hr : 0 < r)
+    (_hD : 0 < D) (hV : 0 < V) (hA : 0 < A) (hr : 0 < r)
     (ha : r*A = D) :
     (ENNReal.ofReal (r*V))⁻¹ * (ENNReal.ofReal A⁻¹ * ENNReal.ofReal V) =
       ENNReal.ofReal D⁻¹ := by
