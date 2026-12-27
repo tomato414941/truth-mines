@@ -42,8 +42,10 @@ theorem measurePreserving_rootLexChart4 : MeasurePreserving rootLexChart4 volume
 
 theorem rootLexChart4_apply (x : N6) (i : Fin 6) :
     rootLexChart4 x (rootLexFun4 i) = x i := by
-  change x (rootLexEquiv4.symm (rootLexEquiv4 i)) = x i
-  rw [rootLexEquiv4.symm_apply_apply]
+  have h := MeasurableEquiv.piCongrLeft_apply_apply
+    (β := fun _ : Unitriangular.UpperIndex 4 => ℝ) rootLexEquiv4 x i
+  change rootLexChart4 x (rootLexEquiv4 i) = x i at h
+  simpa only [rootLexEquiv4,Equiv.coe_ofBijective] using h
 
 theorem upperUnitriangularGL4_eq_rootChart4 (x : N6) :
     upperUnitriangularGL4 x = (rootChart 4 (rootLexChart4 x)).val := by
