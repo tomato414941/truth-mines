@@ -31,6 +31,9 @@ theorem dedekindZeta_groupedRational4 (L : Type) [Field L] [NumberField L]
   intro v
   let : Finite (g ⁻¹' ({v} : Set (FinPlace ℚ))) :=
     (FinPlace.finite_comap (algebraMap ℚ L) v).to_subtype
-  exact Multipliable.of_finite.hasProd
+  let : Fintype (g ⁻¹' ({v} : Set (FinPlace ℚ))) := Fintype.ofFinite _
+  change HasProd (fun w : g ⁻¹' ({v} : Set (FinPlace ℚ)) => f w.val) (∏' w : g ⁻¹' ({v} : Set (FinPlace ℚ)), f w.val)
+  rw [tprod_fintype]
+  exact hasProd_fintype _
 
 end TruthMines.Results.GL4BeyondEndoscopy
