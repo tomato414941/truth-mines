@@ -2,7 +2,8 @@
 module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.CofiniteGoodReduction4
-public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.UnramifiedUnitTransfer
+public import TruthMines.Core.LinearAlgebra.Matrix.RegularCentralizer
+public import TruthMines.Core.MeasureTheory.WeilTransport
 
 /-! # Exact unit orbital mass at good finite places
 
@@ -20,7 +21,7 @@ open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
 open TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
-open TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.UnramifiedUnit
+open TruthMines.Core.LinearAlgebra.Matrix.RegularCentralizer
 open TruthMines.Core.MeasureTheory.InverseCoset
 open TruthMines.Core.MeasureTheory.CompactOpenWeil
 
@@ -41,6 +42,12 @@ theorem detShellMatrixIndicator4_zero (v : FinPlace ℚ) (g : FinitePlaceGL 4 v)
   rw [detShellMatrixIndicator4]
   simp only [Nat.cast_zero,he]
 
+private theorem gl4_charpoly_conj {F : Type*} [Field F]
+    (a x : Matrix.GeneralLinearGroup (Fin 4) F) :
+    a.val.charpoly = (x⁻¹*a*x).val.charpoly := by
+  change a.val.charpoly = (x.inv*a.val*x.val).charpoly
+  exact (Matrix.charpoly_units_conj' x a.val).symm
+
 /-- At a good place, every integral conjugate is conjugate by an actual
 element of the hyperspecial subgroup. -/
 theorem goodQuartic_integralConjugacy4 (v : FinPlace ℚ) (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ)
@@ -60,7 +67,7 @@ theorem goodQuartic_integralConjugacy4 (v : FinPlace ℚ) (γ : Matrix.GeneralLi
     apply Polynomial.map_injective φ (show Function.Injective φ from Subtype.val_injective)
     rw [← Matrix.charpoly_map,← Matrix.charpoly_map]
     change a.val.charpoly = b.val.charpoly
-    exact (Matrix.charpoly_units_conj' x a.val).symm
+    exact gl4_charpoly_conj (F := F) a x
   obtain ⟨y,hy⟩ := exists_integralConj_of_charpoly_eq4 F A B hpoly hsep
   let z := Matrix.GeneralLinearGroup.map φ y
   let k : Hyperspecial 4 v := ⟨z⁻¹,Subgroup.inv_mem _ ⟨y,rfl⟩⟩
@@ -106,7 +113,7 @@ theorem localCentralizerHaar4_unitMass_compactOpen (v : FinPlace ℚ) (γ : Matr
   change (ENNReal.ofReal (Place.positiveOrOne (μ.real S)⁻¹) • μ) S = 1
   rw [Measure.smul_apply,smul_eq_mul,Place.positiveOrOne,ite_eq_left (inv_pos.mpr hr)]
   calc
-    _ = ENNReal.ofReal ((μ.real S)⁻¹) * ENNReal.ofReal (μ.real S) := by rw [ENNReal.ofReal_toReal hfin]
+    _ = ENNReal.ofReal ((μ.real S)⁻¹) * ENNReal.ofReal (μ.real S) := by rw [Measure.real_def,ENNReal.ofReal_toReal hfin]
     _ = ENNReal.ofReal ((μ.real S)⁻¹*μ.real S) := (ENNReal.ofReal_mul (inv_nonneg.mpr hr.le)).symm
     _ = _ := by rw [inv_mul_cancel₀ hr.ne',ENNReal.ofReal_one]
 
@@ -148,11 +155,22 @@ theorem goodQuartic_unitOrbital4 (v : FinPlace ℚ) (γ : Matrix.GeneralLinearGr
     change (γ.val.map (algebraMap ℚ (Place.fin v).Completion)).charpoly.Separable
     rw [Matrix.charpoly_map]
     exact hg.separable.map
-  let : IsMulRightInvariant η := regularCentralizer_haar_rightInvariant a hreg η
+  let : IsMulRightInvariant η := by
+    have hcomm (c d : C) : c*d = d*c := by
+      apply Subtype.ext
+      apply Units.ext
+      change c.val.val*d.val.val = d.val.val*c.val.val
+      exact (commute_matrix_of_charpoly_separable a.val c.val.val d.val.val hreg
+        (congrArg Units.val (Subgroup.mem_centralizer_singleton_iff.mp c.property))
+        (congrArg Units.val (Subgroup.mem_centralizer_singleton_iff.mp d.property))).eq
+    constructor
+    intro c
+    rw [show (fun d : C => d*c) = (fun d : C => c*d) from funext fun d => hcomm d c,
+      map_mul_left_eq_self]
   have hH : IsOpen (H : Set G) := finitePlaceIntegralSubgroup_isOpen 4 v
   have hHc : IsCompact (H : Set G) := finitePlaceIntegralSubgroup_isCompact 4 v
   let Q := inverseCoset C '' (H : Set G)
-  have hQ : MeasurableSet Q := measurableSet_inverseCoset_image_of_isOpen hH
+  have hQ : MeasurableSet Q := (isOpenMap_inverseCoset C _ hH).measurableSet
   have hη : η (H.comap C.subtype : Set C) = 1 := goodQuartic_centralizerMass4 v γ hv
   have hμ : μ H = 1 := finitePlaceSphericalHaar_unitMass (n := 4) v
   have hrestrict := quotientMeasure_restrict_image μ η (localCentralizerClosed4 v γ) hH hHc hη
@@ -168,7 +186,7 @@ theorem goodQuartic_unitOrbital4 (v : FinPlace ℚ) (γ : Matrix.GeneralLinearGr
     have hc : Commute c.val a := Subgroup.mem_centralizer_singleton_iff.mp c.property
     have h : (c.val*x)⁻¹*a*(c.val*x) = x⁻¹*a*x := by
       calc
-        _ = x⁻¹*(c.val⁻¹*(a*c.val))*x := by group
+        _ = x⁻¹*(c.val⁻¹*(a*c.val))*x := by rw [mul_inv_rev]; simp only [mul_assoc]
         _ = x⁻¹*(c.val⁻¹*(c.val*a))*x := by rw [hc.eq]
         _ = _ := by simp
     simp only [f,h]
@@ -206,7 +224,7 @@ theorem eventual_padicOrbitalIntegral4_one (p : ℕ) (hp : p.Prime) (k : ℕ)
     ∀ᶠ v : FinPlace ℚ in cofinite,
       padicOrbitalIntegral4 v γ (beLocalTestFunction4 p hp k v) = 1 := by
   have hne : ∀ᶠ v : FinPlace ℚ in cofinite, v ≠ ratPlaceOfPrime p hp := by
-    rw [eventually_cofinite]
+    rw [Filter.eventually_cofinite]
     simpa only [not_ne_iff] using Set.finite_singleton (ratPlaceOfPrime p hp)
   filter_upwards [eventually_isGoodQuarticPlace4 γ hg,hne] with v hv hn
   have he : beLocalTestFunction4 p hp k v = fun g => if g ∈ Hyperspecial 4 v then 1 else 0 := by
@@ -218,6 +236,6 @@ theorem eventual_padicOrbitalIntegral4_one (p : ℕ) (hp : p.Prime) (k : ℕ)
 theorem multipliable_padicOrbitalIntegral4 (p : ℕ) (hp : p.Prime) (k : ℕ)
     (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ) (hg : IsRegularEllipticGL4Q γ) :
     Multipliable (fun v : FinPlace ℚ => padicOrbitalIntegral4 v γ (beLocalTestFunction4 p hp k v)) :=
-  multipliable_of_hasFiniteMulSupport (eventually_cofinite.mp (eventual_padicOrbitalIntegral4_one p hp k γ hg))
+  multipliable_of_hasFiniteMulSupport (Filter.eventually_cofinite.mp (eventual_padicOrbitalIntegral4_one p hp k γ hg))
 
 end TruthMines.Results.GL4BeyondEndoscopy
