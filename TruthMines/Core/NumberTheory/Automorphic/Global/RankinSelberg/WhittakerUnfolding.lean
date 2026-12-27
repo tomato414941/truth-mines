@@ -2098,7 +2098,10 @@ private theorem continuous_rowScaleRight2 (t : Idele K) (e₀ : Fin 2 → Adele 
     Continuous (fun g : normOneGL 2 K => rowScaleRight t g.val e₀) := by
   let j : normOneGL 2 K→normOneGL 2 K×Idele K := fun g=>(g,t)
   have hj : Continuous j := continuous_id.prodMk continuous_const
-  exact (continuous_rowScaleRight_normOne_prod (n:=2) (K:=K) e₀).comp hj
+  have hrow : Continuous (fun p : normOneGL 2 K×Idele K=>
+      rowScaleRight p.2 p.1.val e₀) :=
+    continuous_rowScaleRight_normOne_prod (n:=2) (K:=K) e₀
+  simpa only [Function.comp_def,j] using hrow.comp hj
 
 private theorem adelicUnipotent2NormOne_eq_upperUnipotent2 (v : adelicUnipotent2NormOne K) :
     v.val.val = (upperUnipotent2 (v.val.val.val 0 1)).val := by
