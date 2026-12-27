@@ -60,9 +60,11 @@ theorem realQuotientMeasureAbelian4_eq_frameMeasure
   congr 2
   apply lintegral_congr
   intro u
+  change freeFrameWeight4 H S F u = ENNReal.ofReal (|(freeFrame4 u).det|⁻¹ ^ 3) *
+    F (inverseCoset H (S*(unitsOfMatrix4 (freeFrame4 u))⁻¹))
   by_cases hu : (freeFrame4 u).det ≠ 0
-  · rw [freeFrameWeight4,ite_eq_left hu,frameHaarDensity4]
-  · rw [freeFrameWeight4,ite_eq_right hu,frameHaarDensity4,not_ne_iff.mp hu,abs_zero,inv_zero]
+  · rw [freeFrameWeight4,ite_eq_left hu]
+  · rw [freeFrameWeight4,ite_eq_right hu,not_ne_iff.mp hu,abs_zero,inv_zero]
     norm_num
 
 private theorem normalized_volume_factor4 (D V A r : ℝ)
