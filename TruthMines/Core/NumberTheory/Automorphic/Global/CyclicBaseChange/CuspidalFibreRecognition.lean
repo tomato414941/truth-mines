@@ -45,7 +45,7 @@ private theorem exists_finset_of_cofinite {X : Type*} {P : X→Prop}
   by_contra hn
   exact hx ((eventually_cofinite.mp h).mem_toFinset.mpr hn)
 
-set_option maxHeartbeats 400000 in
+set_option maxHeartbeats 600000 in
 include μC in
 /-- Genuine cyclic base-change fibres: equality of the actual unramified
 base-change parameters at almost every finite place forces a single
@@ -66,12 +66,37 @@ theorem cuspidalConstituents_exists_normKernel_twist
     (fun v a b => IsAdelicSatakeParameter (E:=S₁) π₁ v a ∧
       IsAdelicSatakeParameter (E:=S₂) π₂ v b ∧
       ∀ w∈Artin.above e v,a.baseChange (inc e) w=b.baseChange (inc e) w) hmatch
-  obtain ⟨ω₁,ω₂,ξ,hω₁,hω₂,hξ⟩ := cuspidalConstituents_central_ratio_from_cofinite_parameters (F:=F) (L:=L) (n:=n) (hμ:=hμ)
-    e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀ a b hgood
+  have hpair : ∃ ω₁ ω₂ : Idele F→*Circle,∃ ξ : CFT.Hecke F,
+      HasCentralAction (E:=S₁) π₁ (scalarAdelicGL (n+1)) ω₁ ∧
+      HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂ ∧
+      ∀ t,(ξ t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ) := by
+    apply cuspidalConstituents_central_ratio_from_cofinite_parameters
+      (e:=e) (a:=a) (b:=b)
+    · exact hc₁
+    · exact hc₂
+    · exact hmin₁
+    · exact hmin₂
+    · exact hS₁₀
+    · exact hS₂₀
+    · exact hgood
+  obtain ⟨ω₁,ω₂,ξ,hω₁,hω₂,hξ⟩ := hpair
   obtain ⟨E₀,hE₀⟩ := exists_finset_of_cofinite (hgood.and (eventually_unramified_degree_sum e))
-  exact cuspidalConstituents_recognition_from_parameters (F:=F) (L:=L) (n:=n) (μC:=μC) (hμ:=hμ) e μ χ₁ χ₂ S₁ S₂ hS₁ hS₂ hc₁ hc₂ hmin₁ hmin₂ hS₁₀ hS₂₀
-    a b E₀ (fun v hv=>(hE₀ v hv).1.1) (fun v hv=>(hE₀ v hv).1.2.1)
-    (fun v hv=>(hE₀ v hv).2) (fun v hv=>(hE₀ v hv).1.2.2) ω₁ ω₂ hω₁ hω₂ ξ hξ
+  apply cuspidalConstituents_recognition_from_parameters (F:=F) (L:=L) (n:=n)
+    (e:=e) (μC:=μC) (hS₁:=hS₁) (hS₂:=hS₂) (a:=a) (b:=b) (E₀:=E₀)
+    (ω₁:=ω₁) (ω₂:=ω₂) (ξ:=ξ)
+  · exact hc₁
+  · exact hc₂
+  · exact hmin₁
+  · exact hmin₂
+  · exact hS₁₀
+  · exact hS₂₀
+  · exact fun v hv=>(hE₀ v hv).1.1
+  · exact fun v hv=>(hE₀ v hv).1.2.1
+  · exact fun v hv=>(hE₀ v hv).2
+  · exact fun v hv=>(hE₀ v hv).1.2.2
+  · exact hω₁
+  · exact hω₂
+  · exact hξ
 
 /-- Twisting by a genuine norm-kernel character does not change the
 cofinite base-change Satake data of an actual cuspidal representation. -/

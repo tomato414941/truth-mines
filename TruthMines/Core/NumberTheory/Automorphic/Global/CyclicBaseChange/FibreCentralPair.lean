@@ -25,7 +25,6 @@ local notation "π₁" => cuspidalSummandAction (K:=F) (n:=n) μ χ₁ S₁ hS�
 local notation "π₂" => cuspidalSummandAction (K:=F) (n:=n) μ χ₂ S₂ hS₂
 local notation "C" => heckeBaseChangeKer e
 
-set_option diagnostics true in
 set_option maxHeartbeats 600000 in
 /-- Actual matched base-change parameters force a finite-order ratio of
 the two genuine full central characters. -/
@@ -46,28 +45,23 @@ theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
     · exact hc₁
     · exact hmin₁
     · exact hS₁₀
-  trace "apply data one"
   have hd₂ : Nonempty (CuspConstituentCentralData (K:=F) (n:=n) μ χ₂ S₂ hS₂) := by
     apply nonempty_cuspConstituentCentralData
     · exact hc₂
     · exact hmin₂
     · exact hS₂₀
-  trace "apply data two"
   obtain ⟨d₁⟩ := hd₁
   obtain ⟨d₂⟩ := hd₂
-  trace "obtained data pair"
   let ω₁ := d₁.character
   let ω₂ := d₂.character
   have haω : ∀ᶠ v : FinPlace F in cofinite,∀ u : (Place.fin v).Completionˣ,
       (ω₁ (Idele.single (.fin v) u):ℂ)=((a v).eigenvalues.prod:ℂ)^v.ord u := by
     filter_upwards [hgood,d₁.satake] with v hv h
     exact h (a v) hv.1
-  trace "local one"
   have hbω : ∀ᶠ v : FinPlace F in cofinite,∀ u : (Place.fin v).Completionˣ,
       (ω₂ (Idele.single (.fin v) u):ℂ)=((b v).eigenvalues.prod:ℂ)^v.ord u := by
     filter_upwards [hgood,d₂.satake] with v hv h
     exact h (b v) hv.2.1
-  trace "local two"
   have hdeg := eventually_unramified_degree_sum (F:=F) (L:=L) e
   have hr : ∃ ξ : CFT.Hecke F,∀ t,(ξ t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ) := by
     apply exists_hecke_centralRatio_of_matchingBaseChange (F:=F) (L:=L) (n:=n)
@@ -81,7 +75,6 @@ theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
     · filter_upwards [hgood,hdeg] with v hv hd
       exact ⟨hd,hv.2.2⟩
   obtain ⟨ξ,hξ⟩ := hr
-  trace "finite ratio"
   exact ⟨ω₁,ω₂,ξ,d₁.action,d₂.action,hξ⟩
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
