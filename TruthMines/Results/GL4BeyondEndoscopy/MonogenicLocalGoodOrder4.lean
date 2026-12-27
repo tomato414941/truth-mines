@@ -72,7 +72,7 @@ theorem monogenicGlobalIntegerDenominator4 (hP : P.Monic) :
   refine ⟨∑ i : I, (d.repr x i) • u i,?_⟩
   rw [map_sum]
   simp_rw [map_zsmul,hu]
-  rw [←hx,smul_sum]
+  rw [←hx,Finset.smul_sum]
   apply Finset.sum_congr rfl
   intro i _
   exact smul_comm _ _ _
@@ -142,7 +142,7 @@ theorem monogenicLocalProductIntegers4_le_closure_diagonal :
     if h : w ∈ S then x (idx w h) else 0
   have ha (w : FinPlace E₀) (hw : w ∈ S) : ‖a w‖ ≤ 1 := by
     dsimp only [a]
-    rw [dif_pos hw]
+    rw [dite_eq_left hw]
     have hh : x (idx w hw) ∈ integers w.place.Completion := hx (idx w hw)
     exact mem_integers.mp hh
   obtain ⟨y,hy⟩ := FinPlace.approx_integer_set hS a ha (ε := fun _ => ε) (fun _ _ => hε)
@@ -168,6 +168,134 @@ theorem monogenicLocalOrderRange4_isClosed (hP : P.Monic) :
   rw [he]
   exact isClosed_iInter fun j => isClosed_le
     (monogenicLocalPowerBasis4_coord_continuous P v hP j).norm continuous_const
+
+/-- A place where the global denominator has unit norm has no local
+order defect: the canonical complete integral embedding is surjective. -/
+theorem monogenicLocalOrderIntoIntegers4_good_surjective (hP : P.Monic) (D : ℕ)
+    (hD : ∀ x : A, (D : ℚ) • (algebraMap A E₀ x) ∈ Set.range (monogenicRatEmbed4 P))
+    (hv : ‖(D : F)‖ = 1) :
+    Function.Surjective (monogenicLocalOrderIntoIntegers4 P v hP) := by
+  let diag := monogenicGlobalToLocalProduct4 P v
+  have hD0 : (D : F) ≠ 0 := by
+    intro h
+    rw [h,norm_zero] at hv
+    exact zero_ne_one hv
+  let a : O := ⟨(D : F)⁻¹,by
+    rw [mem_integers,norm_inv,hv,inv_one]⟩
+  have hsub : Set.range (fun y : A => diag (algebraMap A E₀ y)) ⊆
+      Set.range (monogenicLocalOrderEmbed4 P v) := by
+    rintro z ⟨y,rfl⟩
+    obtain ⟨u,hu⟩ := hD y
+    let t := monogenicBaseMap4 (algebraMap ℤ O) P u
+    have he : monogenicLocalOrderEmbed4 P v t = (D : F) • diag (algebraMap A E₀ y) := by
+      have hh := RingHom.congr_fun (monogenicGlobalToLocalProduct4_comp P v) u
+      change diag (monogenicRatEmbed4 P u) = monogenicLocalOrderEmbed4 P v t at hh
+      rw [←hh,hu,Nat.cast_smul_eq_nsmul,map_nsmul,Nat.cast_smul_eq_nsmul]
+    refine ⟨AdjoinRoot.of _ a*t,?_⟩
+    rw [map_mul,he]
+    funext w
+    rw [monogenicLocalOrderEmbed4_coeff]
+    change algebraMap F w.val.Completion ((D : F)⁻¹) *
+      (algebraMap F w.val.Completion (D : F) * diag (algebraMap A E₀ y) w) = _
+    rw [←mul_assoc,←map_mul,inv_mul_cancel₀ hD0,map_one,one_mul]
+  have hcl := closure_minimal hsub (monogenicLocalOrderRange4_isClosed P v hP)
+  intro x
+  have hx := monogenicLocalProductIntegers4_le_closure_diagonal P v x.property
+  obtain ⟨u,hu⟩ := hcl hx
+  exact ⟨u,Subtype.ext hu⟩
+
+/-- The actual monogenic completion is the maximal integer order
+outside finitely many rational primes. -/
+theorem monogenicLocalOrderIntoIntegers4_cofinite_surjective (hP : P.Monic) :
+    ∀ᶠ v : FinPlace ℚ in Filter.cofinite,
+      Function.Surjective (monogenicLocalOrderIntoIntegers4 P v hP) := by
+  obtain ⟨D,hD0,hD⟩ := monogenicGlobalIntegerDenominator4 P hP
+  have hinj : Function.Injective (fun v : FinPlace ℚ => v.resPrime.val) := by
+    intro v w h
+    exact FinPlace.resPrime_injective (by simp) (Subtype.ext h)
+  have hf : {v : FinPlace ℚ | v.resPrime.val ≤ D}.Finite :=
+    (Set.finite_le_nat D).preimage hinj.injOn
+  filter_upwards [hf.eventually_cofinite_notMem] with w hw
+  have hp : ¬ w.resPrime.val ∣ D := fun hd => hw (Nat.le_of_dvd hD0 hd)
+  have hunit : ‖(D : w.place.Completion)‖ = 1 := by
+    have he : ‖(D : w.place.Completion)‖ = w.abv (D : ℚ) := by
+      rw [←map_natCast (algebraMap ℚ w.place.Completion)]
+      exact w.place.norm_algebraMap _
+    rw [he]
+    have hn : (D : 𝓞 ℚ) ∉ w.asIdeal := by
+      rwa [w.natCast_mem]
+    have h := (w.abv_eq_one_iff (D : 𝓞 ℚ)).mpr hn
+    simpa using h
+  exact monogenicLocalOrderIntoIntegers4_good_surjective P w hP D hD hunit
+
+/-- At a maximal-order place the whole normalized family consists
+only of the maximal lattice, and its colength is zero. -/
+theorem normalizedLocalOrderLattice4_top_of_surjective (hP : P.Monic)
+    (hs : Function.Surjective (monogenicLocalOrderIntoIntegers4 P v hP))
+    (M : NormalizedLocalOrderLattice4 P v hP) : M.carrier = ⊤ := by
+  let J : Ideal Z :=
+    { carrier := M.carrier
+      zero_mem' := M.carrier.zero_mem
+      add_mem' := M.carrier.add_mem
+      smul_mem' := fun r x hx => by
+        obtain ⟨u,hu⟩ := hs r
+        exact M.stable r ⟨u,hu⟩ x hx }
+  have hJ : Ideal.span (M.carrier : Set Z) ≤ J :=
+    Ideal.span_le.mpr (fun _ hx => hx)
+  rw [M.saturated] at hJ
+  exact congrArg Ideal.toAddSubgroup (top_unique hJ)
+
+private theorem truncatedGeometricPoly_sum_one4 (a e : ℕ) :
+    (∑ i : Fin (a+1), (Polynomial.X : ℂ[X])^(e*i.val) *
+      (if i.val<a then 1-X^e else 1)) = 1 := by
+  rw [Fin.sum_univ_castSucc]
+  simp only [Fin.val_castSucc,Fin.isLt,ite_eq_left,Fin.val_last,lt_irrefl,ite_eq_right,mul_one]
+  simp_rw [pow_mul]
+  rw [←Finset.sum_mul,Fin.sum_univ_eq_sum_range,geom_sum_mul_neg,sub_add_cancel]
+
+/-- At a genuine maximal-order place its conductor correction is
+identically one as a polynomial, not just at a special value. -/
+theorem monogenicLocalOrderEulerNumerator4_eq_one_of_surjective (hP : P.Monic)
+    (hs : Function.Surjective (monogenicLocalOrderIntoIntegers4 P v hP)) :
+    localOrderEulerNumerator4 P v hP = 1 := by
+  let M0 : NormalizedLocalOrderLattice4 P v hP :=
+    { carrier := ⊤
+      stable := fun _ _ _ _ => AddSubgroup.mem_top _
+      saturated := by simp }
+  let : Unique (NormalizedLocalOrderLattice4 P v hP) :=
+    { default := M0
+      uniq := fun M => NormalizedLocalOrderLattice4.ext
+        (normalizedLocalOrderLattice4_top_of_surjective P v hP hs M) }
+  have hδ : monogenicLocalOrderColength4 P v hP = 0 := by
+    have he := monogenicLocalOrderColength4_spec P v hP
+    have htop := RingHom.range_eq_top_of_surjective _ hs
+    rw [htop] at he
+    change (⊤ : AddSubgroup Z).index = _ at he
+    rw [AddSubgroup.index_top] at he
+    exact (Nat.pow_right_injective (rationalLocalAbsNorm_prime4 v).one_lt)
+      (he.symm.trans (pow_zero _).symm)
+  have hℓ (M : NormalizedLocalOrderLattice4 P v hP) :
+      normalizedLocalOrderColength4 P v hP M = 0 := by
+    have he := normalizedLocalOrderColength4_spec P v hP M
+    rw [normalizedLocalOrderLattice4_top_of_surjective P v hP hs M,AddSubgroup.index_top] at he
+    exact (Nat.pow_right_injective (rationalLocalAbsNorm_prime4 v).one_lt)
+      (he.symm.trans (pow_zero _).symm)
+  have hvalid (M : NormalizedLocalOrderLattice4 P v hP) (k : W → ℕ) :
+      localValuationValid4 P v hP M k := fun x _ => hs _
+  unfold localOrderEulerNumerator4
+  rw [Finset.univ_unique,Finset.sum_singleton]
+  simp only [hvalid,ite_true,localTruncatedTupleWeight4,hℓ,zero_add,hδ,Nat.sub_zero]
+  simp_rw [←Finset.prod_pow_eq_pow_sum,←Finset.prod_mul_distrib]
+  rw [←Fintype.prod_sum]
+  apply Finset.prod_eq_one
+  intro w _
+  exact truncatedGeometricPoly_sum_one4 _ _
+
+/-- The true conductor correction equals one at cofinitely many primes. -/
+theorem monogenicLocalOrderEulerNumerator4_cofinite_eq_one (hP : P.Monic) :
+    ∀ᶠ v : FinPlace ℚ in Filter.cofinite, localOrderEulerNumerator4 P v hP = 1 :=
+  (monogenicLocalOrderIntoIntegers4_cofinite_surjective P hP).mono
+    (fun v hv => monogenicLocalOrderEulerNumerator4_eq_one_of_surjective P v hP hv)
 
 end Local
 
