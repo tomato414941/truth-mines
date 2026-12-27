@@ -11,7 +11,6 @@ the actual closed subscheme, not merely its support or its class. -/
 @[expose] public noncomputable section
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits Opposite TopologicalSpace.Opens SymmetricAlgebra
 open TruthMines.Core.Algebra.SymmetricGrading
-open TruthMines.Core.Geometry.EtaleMotives.VectorTotalSpace
 namespace TruthMines.Core.Geometry.EtaleMotives.Projectivization.Quotient
 open Relative
 universe u
