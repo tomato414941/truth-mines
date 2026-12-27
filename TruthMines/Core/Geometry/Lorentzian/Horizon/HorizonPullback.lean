@@ -71,15 +71,21 @@ theorem exteriorDerivative_pullback_eq_zero {k : ℕ} (A : CoefficientSmoothForm
     have e := congrArg (fun B : (TangentSpace Iₛ (c.symm w)) [⋀^Fin k]→L[ℝ] ℝ =>
       B (fun i => mfderiv Iₛ Iₛ (c.symm : X → S) w (v i))) (hzero (c.symm w))
     simp only [ContinuousAlternatingMap.compContinuousLinearMap_apply,
-      ContinuousAlternatingMap.zero_apply] at e ⊢
+      zero_apply] at e ⊢
     change chartForm A.field (f s) (d (f (c.symm w))) (fun i => fderiv ℝ F w (v i)) = 0
-    rw [hFDeriv w hw]
-    simp only [ContinuousLinearMap.comp_apply]
+    have ev : (fun i => fderiv ℝ F w (v i)) =
+        fun i => mfderiv Iₘ Iₘ (d : M → E) (f (c.symm w))
+          (mfderiv Iₛ Iₘ f (c.symm w) (mfderiv Iₛ Iₛ (c.symm : X → S) w (v i))) := by
+      funext i
+      exact DFunLike.congr_fun (hFDeriv w hw) (v i)
+    rw [ev]
     exact (chartForm_at A.field (f s) (f (c.symm w)) hw.2
       (fun i => mfderiv Iₛ Iₘ f (c.symm w) (mfderiv Iₛ Iₛ (c.symm : X → S) w (v i)))).trans e
   have hex := hchartZero.extDeriv_eq
-  rw [extDeriv_pullback ((A.contDiffAt_chartForm (f s) (d.map_source hyV.2)).differentiableAt (by simp))
-    (hF y hyV) (by simp)] at hex
+  have htarget : F y ∈ d.target := d.map_source hyV.2
+  have hω : DifferentiableAt ℝ (chartForm A.field (f s)) (F y) :=
+    (A.contDiffAt_chartForm (f s) htarget).differentiableAt (by simp)
+  rw [extDeriv_pullback (f := F) (ω := chartForm A.field (f s)) hω (hF y hyV) (by simp)] at hex
   have hz : extDeriv (fun _ : X => (0 : X [⋀^Fin k]→L[ℝ] ℝ)) y = 0 := by simp [extDeriv]
   rw [hz] at hex
   have hFy : F y = d (f s) := by change d (f (c.symm (c s))) = _; rw [c.left_inv hs]
@@ -94,13 +100,14 @@ theorem exteriorDerivative_pullback_eq_zero {k : ℕ} (A : CoefficientSmoothForm
     have h₂ := mfderiv_comp s ((contMDiffAt_of_mem_maximalAtlas hd hfs).mdifferentiableAt (by simp))
       (hf.contMDiffAt.mdifferentiableAt (by simp))
     exact h₁.symm.trans h₂
-  ext v
+  apply ContinuousAlternatingMap.ext
+  intro v
   have h := congrArg (fun B : X [⋀^Fin (k+1)]→L[ℝ] ℝ =>
     B (fun i => mfderiv Iₛ Iₛ (c : S → X) s (v i))) hex
   change (extDeriv (chartForm A.field (f s)) (d (f s)))
     (fun i => mfderiv Iₘ Iₘ (d : M → E) (f s) (mfderiv Iₛ Iₘ f s (v i))) = 0
   rw [hFy] at h
-  simp only [ContinuousAlternatingMap.compContinuousLinearMap_apply,ContinuousAlternatingMap.zero_apply] at h
+  simp only [ContinuousAlternatingMap.compContinuousLinearMap_apply,zero_apply] at h
   have e := congrArg (fun L : TangentSpace Iₛ s →L[ℝ] E => fun i => L (v i)) hcompose'
   simp only [ContinuousLinearMap.comp_apply] at e
   rwa [e] at h
