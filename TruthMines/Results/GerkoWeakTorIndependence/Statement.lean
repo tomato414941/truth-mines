@@ -2,16 +2,19 @@ module
 
 public import Mathlib.Algebra.Homology.Monoidal
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Closed
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.Algebra.Category.Grp.Colimits
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.CategoryTheory.Monoidal.Tor
 public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
-public import Mathlib.RingTheory.Artinian.Ring
+public import Mathlib.RingTheory.Artinian.Module
 
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.GerkoWeakTorIndependence
 
-open CategoryTheory CategoryTheory.MonoidalCategory
+open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 
 /-- The ordinary derived tensor product of three modules is computed by
 tensoring two projective resolutions and the third module in degree zero.
