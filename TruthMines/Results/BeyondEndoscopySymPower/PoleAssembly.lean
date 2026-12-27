@@ -107,11 +107,12 @@ private theorem analytic_patch_of_vanishing_simple {F : ℂ → ℂ}
   have h := (tendsto_zero_iff_meromorphicOrderAt_pos (hA.mul hF)).mp hlim
   rw [meromorphicOrderAt_mul hA hF, meromorphicOrderAt_id_sub_const] at h
   have ho : 0 ≤ meromorphicOrderAt F 1 := by
-    rcases ho' : meromorphicOrderAt F 1 with _ | a
-    · simp
-    · rw [ho'] at h
-      have h' : (0 : ℤ) < 1+a := by exact_mod_cast h
-      exact_mod_cast (show 0 ≤ a by omega)
+    by_cases ht : meromorphicOrderAt F 1 = ⊤
+    · rw [ht]
+      exact le_top
+    · rw [← WithTop.coe_untop₀_of_ne_top ht] at h ⊢
+      have h' : (0 : ℤ) < 1+(meromorphicOrderAt F 1).untop₀ := by exact_mod_cast h
+      exact_mod_cast (show 0 ≤ (meromorphicOrderAt F 1).untop₀ by omega)
   obtain ⟨c,hc⟩ := tendsto_nhds_of_meromorphicOrderAt_nonneg hF ho
   refine ⟨c,(meromorphicAt_update_point F 1 c 1 hF).analyticAt ?_⟩
   rw [continuousAt_iff_punctured_nhds,Function.update_self]
