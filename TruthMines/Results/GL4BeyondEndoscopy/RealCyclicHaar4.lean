@@ -92,7 +92,7 @@ private theorem companionCentralizer_column_ae4 (d : V4) :
     ext i k
     change φ ((∑ j : Fin 4, (MvPolynomial.X (R := ℝ) (e (j,0)) : MvPolynomial (Fin m) ℝ) • C ^ j.val) i k) =
       (∑ j : Fin 4, (g j 0) • companionMatrix4 d ^ j.val) i k
-    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, map_sum, map_mul]
+    simp only [Matrix.sum_apply, Matrix.smul_apply, smul_eq_mul, _root_.map_sum, map_mul]
     apply Finset.sum_congr rfl
     intro j _
     have hpow : (C ^ j.val).map φ = companionMatrix4 d ^ j.val := by
