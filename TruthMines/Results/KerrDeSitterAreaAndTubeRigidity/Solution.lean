@@ -1,9 +1,8 @@
 module
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement
-public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.NariaiHorizonWitness
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.ReflectedHorizonData
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.HorizonMetric
-public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.SignedBoyerShift
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.GeometricKernel
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.RodTraceEstimate
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.ExactGeometricExterior
@@ -99,36 +98,35 @@ public theorem curvatureRigidity : Claim.curvatureRigidity := by
 
 
 
-/-- Equality of the two regular physical reduced solutions on the entire
-open rectangle, modulo exactly the choice of time unit. -/
-public theorem horizonRigidity : Claim.horizonRigidity := by
-  constructor
-  · intro μ Λ a b c d C hm hl hx hy hc F G hF hG rF rG h
-    exact ⟨Routhian.physical_horizon_rigidity hm hl hx hy hc hF hG rF rG h,
+private theorem matchedArea : MatchedAreaComparison := by
+  intro μ Λ a b c d C hm hl hx hy hc F G hF hG rF rG h
+  exact ⟨Routhian.physical_horizon_rigidity hm hl hx hy hc hF hG rF rG h,
       fun q iq eq => Routhian.normalized_lapse_at_one_point hm hl hx hy hc hF hG rF rG h iq eq,
       Routhian.metric_reconstruction hm hl hx hy hc hF hG rF rG h⟩
-  · intro s t hs ht
-    obtain ⟨C,hc,edges⟩ := Routhian.Nariai.two_clocks hs ht
-    have i : (Real.pi/2,Real.pi/2)∈Routhian.Rect 0 Real.pi 0 Real.pi :=
-      ⟨⟨by linarith [Real.pi_pos],by linarith [Real.pi_pos]⟩,
-       ⟨by linarith [Real.pi_pos],by linarith [Real.pi_pos]⟩⟩
-    have sc : s≤C := by
-      simpa [Routhian.Nariai.fields,Routhian.Nariai.U,abs_of_pos hs] using (edges.firstEdges.bounds _ i 0).1
-    exact ⟨Routhian.Nariai.solves hs, Routhian.Nariai.solves ht, Routhian.Nariai.ernstRegular s,
-      Routhian.Nariai.ernstRegular t, C,hc,edges,Routhian.Nariai.signed_traces hs hc sc⟩
 
 /-- A single sign test on field traces determines the Lorentzian metric on the coordinate
 cover. The potential comparison itself is strictly negative unless the fields agree
 up to their clock gauge. -/
 public theorem horizonEntropyRigidity : Claim.horizonEntropyRigidity := by
-  intro μ Λ a b c d C hm hl hx hy hc F G hF hG rF rG h L R tr
-  have result := Routhian.signed_horizon_rigidity hm hl hx hy hc hF hG rF rG h L R tr
-  refine ⟨result.1, fun hn => Routhian.metric_reconstruction_of_fields hm hF hG (result.2 hn),
-    fun eq => result.2 eq.ge, ?_⟩
-  rintro ⟨_,_,eq⟩
-  apply Routhian.horizonEntropy_zero_of_equal_density hx hy (by linarith : 0≤C) tr
-  intro p ip
-  obtain ⟨ax,_,cf,_⟩ := eq p ip
-  simp [Routhian.offset,Routhian.VacuumFields.k,Routhian.logArea,ax,cf]
+  refine ⟨?_,matchedArea,?_⟩
+  · intro μ Λ a b c d C hm hl hx hy hc F G hF hG rF rG h L R tr
+    have result := Routhian.signed_horizon_rigidity hm hl hx hy hc hF hG rF rG h L R tr
+    have metric := fun hn => Routhian.metric_reconstruction_of_fields hm hF hG (result.2 hn)
+    refine ⟨result.1, metric, fun dom=>metric (Routhian.horizonEntropy_nonneg_of_domination hy.le dom),
+      fun eq => result.2 eq.ge, ?_⟩
+    rintro ⟨_,_,eq⟩
+    apply Routhian.horizonEntropy_zero_of_equal_density hx hy (by linarith : 0≤C) tr
+    intro p ip
+    obtain ⟨ax,_,cf,_⟩ := eq p ip
+    simp [Routhian.offset,Routhian.VacuumFields.k,Routhian.logArea,ax,cf]
+  · obtain ⟨C⟩:= Routhian.SdS.hasClock
+    obtain ⟨N,n,edges,tr⟩:=Routhian.SdS.actual_rods C
+    have x : 0<Routhian.SdS.endX C := by simpa only [C.zero,Routhian.SdS.endX] using C.time.strictMono Real.pi_pos
+    obtain ⟨sf,rf⟩:=Routhian.SdS.profile_regular C false
+    obtain ⟨sg,rg⟩:=Routhian.SdS.profile_regular C true
+    refine ⟨_,N,x,n,_,_,_,_,sf,sg,rf,rg,edges,tr,fun _=>⟨rfl,rfl,rfl,rfl,rfl,rfl⟩,
+      Routhian.SdS.reflected_integral,?_⟩
+    rw [Routhian.SdS.reflected_integral]
+    exact mul_neg_of_neg_of_pos (by norm_num) (Real.log_pos (by norm_num))
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity

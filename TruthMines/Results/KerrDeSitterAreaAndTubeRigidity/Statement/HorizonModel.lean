@@ -4,7 +4,6 @@ public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.Orbit
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.CircularRicci
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Tactic.Positivity
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -172,13 +171,7 @@ def VacuumFields.MetricReconstruction (F G : VacuumFields) (μ : ℝ) (Ω : Set 
         ((chartProduct x).1, ((chartProduct x).2.1 - B*(chartProduct x).2.2, s*(chartProduct x).2.2))) ∧
       ∀ x, (chartProduct x).1 ∈ Ω → ∀ v w, G.metric μ ψ x v w = F.metric μ angle (E x) (E v) (E w)
 
-namespace Nariai
-open Real
-abbrev U (s : ℝ) (p : OrbitPlane) := s*sin p.1
-abbrev V (p : OrbitPlane) := sin p.2
-def fields (s : ℝ) : VacuumFields := ⟨U s,V,fun _=>0,fun _=>0⟩
 
-end Nariai
 
 end Routhian
 
