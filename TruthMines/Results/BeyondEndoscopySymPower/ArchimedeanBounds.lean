@@ -795,7 +795,7 @@ private theorem lambda2_value : realLambdaZero 2 = Real.pi/6-1/2 := by
   have hp : (Real.pi : ℂ) ≠ 0 := ofReal_ne_zero.mpr Real.pi_ne_zero
   have h' : completedRiemannZeta (2:ℂ) = (Real.pi : ℂ)/6 := by
     field_simp [hp] at hz ⊢
-    linear_combination hz
+    linear_combination -2*hz
   rw [h'] at h
   unfold realLambdaZero
   have he : completedRiemannZeta₀ (2:ℂ) = (Real.pi : ℂ)/6-1/2 := by
@@ -893,7 +893,9 @@ theorem completedZeta_line_im_bound (y : ℝ) :
     (((lambdaWeight_integrable 2).add (lambdaWeight_integrable 0)).const_mul |y|)
     measurableSet_Ioi hbound
   have hmass' := hi.trans hmass
-  rw [integral_const_mul,integral_add (lambdaWeight_integrable 2) (lambdaWeight_integrable 0)] at hmass'
+  rw [integral_const_mul] at hmass'
+  change _ ≤ |y| * (∫ t in Ioi (0:ℝ), lambdaWeight 2 t + lambdaWeight 0 t) at hmass'
+  rw [integral_add (lambdaWeight_integrable 2) (lambdaWeight_integrable 0)] at hmass' 
   have htotal := mul_le_mul_of_nonneg_left hmass' (by norm_num : (0:ℝ)≤1/2)
   have h₂ := realLambdaZero_integral 2
   have h₀ := realLambdaZero_integral 0
