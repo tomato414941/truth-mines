@@ -2268,6 +2268,16 @@ theorem exists_elliptic_meromorphicContinuation (k : ℕ) (hk : 1 ≤ k)
   have hFeq : F s_B = ∑' m : ℕ, shellDirichletCoeff k b (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B)) := by
     rw [hF_eq s_B hs_B, lseries_eq_tsum_succ]
   exact ⟨hsum, hint, hFeq, hFeq.trans htsum⟩
+lemma meromorphicOn_U_mellin_affine {m : ℝ} (_hm : 1 ≤ m) (U : Set ℂ) :
+    MeromorphicOn (fun s : ℂ => U_mellin ((s - 1) / (m : ℂ))) U := by
+  intro s₀ _
+  unfold U_mellin
+  have hnum : AnalyticAt ℂ (fun s : ℂ => xiEntire (4 * ((s - 1) / (m : ℂ)))) s₀ :=
+    (differentiable_xiEntire.comp (by fun_prop)).analyticAt s₀
+  have hden : AnalyticAt ℂ (fun s : ℂ => xiEntire (1 + 2 * ((s - 1) / (m : ℂ)))) s₀ :=
+    (differentiable_xiEntire.comp (by fun_prop)).analyticAt s₀
+  exact hnum.meromorphicAt.div hden.meromorphicAt
+
 lemma meromorphicOn_E_unit_affine (κ : ℕ) {m : ℝ} (hm : 1 ≤ m) (U : Set ℂ) :
     MeromorphicOn (fun s : ℂ => E_unit κ ((s - 1) / (m : ℂ))) U := by
   intro s₀ hs₀
