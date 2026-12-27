@@ -31,12 +31,12 @@ variable [Fact (Irreducible (P.map (algebraMap ℤ ℚ)))]
 variable [NumberField (monogenicRationalAlgebra4 P)]
 variable (v : FinPlace ℚ)
 
-local notation "E" => monogenicRationalAlgebra4 P
+local notation "E₀" => monogenicRationalAlgebra4 P
 local notation "F" => Place.Completion (Place.fin v)
 local notation "Pq" => Polynomial.map (algebraMap ℤ ℚ) P
 local notation "Q" => Polynomial.map (algebraMap ℚ F) Pq
 local notation "O" => integers F
-local notation "W" => Place.Above (algebraMap ℚ E) (Place.fin v)
+local notation "W" => Place.Above (algebraMap ℚ E₀) (Place.fin v)
 
 attribute [local instance] Place.Above.algebra
 
@@ -46,7 +46,7 @@ abbrev monogenicLocalProduct4 := (w : W) → w.val.Completion
 tensor decomposition at actual primes above v. -/
 def monogenicLocalToProduct4 : AdjoinRoot Q ≃ₐ[F] monogenicLocalProduct4 P v :=
   (rootBaseChangeLeft (E := F) Pq).symm.trans
-    (Place.tensorEquiv E (Place.fin v))
+    (Place.tensorEquiv E₀ (Place.fin v))
 
 theorem rootBaseChangeLeft_root4 :
     rootBaseChangeLeft (E := F) Pq ((1 : F) ⊗ₜ[ℚ] AdjoinRoot.root Pq) = AdjoinRoot.root Q := by
@@ -54,7 +54,7 @@ theorem rootBaseChangeLeft_root4 :
 
 theorem monogenicLocalToProduct4_root (w : W) :
     monogenicLocalToProduct4 P v (AdjoinRoot.root Q) w =
-      algebraMap E w.val.Completion (AdjoinRoot.root Pq) := by
+      algebraMap E₀ w.val.Completion (AdjoinRoot.root Pq) := by
   rw [monogenicLocalToProduct4,AlgEquiv.trans_apply,←rootBaseChangeLeft_root4 P v,
     AlgEquiv.symm_apply_apply,Place.tensorEquiv_tmul,map_one,one_mul]
 
@@ -63,7 +63,7 @@ extension to the same local characteristic algebra. -/
 def monogenicLocalIntegralPoly4 : (O)[X] := P.map (algebraMap ℤ O)
 
 theorem monogenicLocalIntegralPoly4_map :
-    (monogenicLocalIntegralPoly4 P v).map O.toSubring.subtype = Q := by
+    (monogenicLocalIntegralPoly4 P v).map (O).toSubring.subtype = Q := by
   rw [monogenicLocalIntegralPoly4,Polynomial.map_map,Polynomial.map_map]
   congr 1
   exact Subsingleton.elim _ _
@@ -80,18 +80,18 @@ completion fields, including its behavior at all bad primes. -/
 def monogenicLocalOrderEmbed4 :
     AdjoinRoot (monogenicLocalIntegralPoly4 P v) →+* monogenicLocalProduct4 P v :=
   (monogenicLocalToProduct4 P v).toRingHom.comp
-    (AdjoinRoot.map O.toSubring.subtype (monogenicLocalIntegralPoly4 P v) Q
+    (AdjoinRoot.map (O).toSubring.subtype (monogenicLocalIntegralPoly4 P v) Q
       (by rw [monogenicLocalIntegralPoly4_map]))
 
 theorem monogenicLocalOrderEmbed4_injective (hP : P.Monic) :
     Function.Injective (monogenicLocalOrderEmbed4 P v) :=
   (monogenicLocalToProduct4 P v).injective.comp
-    (adjoinRoot_map_injective_of_eq4 O.toSubring.subtype Subtype.val_injective _ _
+    (adjoinRoot_map_injective_of_eq4 (O).toSubring.subtype Subtype.val_injective _ _
       (hP.map _) (monogenicLocalIntegralPoly4_map P v).symm)
 
 theorem monogenicLocalOrderEmbed4_root (w : W) :
     monogenicLocalOrderEmbed4 P v (AdjoinRoot.root (monogenicLocalIntegralPoly4 P v)) w =
-      algebraMap E w.val.Completion (AdjoinRoot.root Pq) := by
+      algebraMap E₀ w.val.Completion (AdjoinRoot.root Pq) := by
   unfold monogenicLocalOrderEmbed4
   rw [RingHom.comp_apply,AdjoinRoot.map_root]
   exact monogenicLocalToProduct4_root P v w
@@ -117,7 +117,7 @@ def monogenicLocalProductIntegers4 : Subring (monogenicLocalProduct4 P v) where
 theorem monogenicLocalProductIntegers4_isCompact :
     IsCompact (monogenicLocalProductIntegers4 P v : Set (monogenicLocalProduct4 P v)) := by
   have hw (w : W) : ¬w.val.IsInf := by
-    obtain ⟨z,rfl⟩ := (FinPlace.aboveEquiv (algebraMap ℚ E) v).surjective w
+    obtain ⟨z,rfl⟩ := (FinPlace.aboveEquiv (algebraMap ℚ E₀) v).surjective w
     change ¬ (Place.fin z.val).IsInf
     simp
   have he : (monogenicLocalProductIntegers4 P v : Set (monogenicLocalProduct4 P v)) =
@@ -140,8 +140,8 @@ theorem monogenicLocalProductIntegers4_isOpen :
   rw [he]
   exact isOpen_set_pi Set.finite_univ fun w _ => w.val.isOpen_subring
 
-private theorem monogenicRationalRoot4_integralAtPlace (hP : P.Monic) (w : Place E) :
-    algebraMap E w.Completion (AdjoinRoot.root Pq) ∈ w.subring := by
+private theorem monogenicRationalRoot4_integralAtPlace (hP : P.Monic) (w : Place E₀) :
+    algebraMap E₀ w.Completion (AdjoinRoot.root Pq) ∈ w.subring := by
   cases w with
   | inf w => simp
   | fin w =>
@@ -177,7 +177,7 @@ theorem monogenicLocalOrderEmbed4_integral (hP : P.Monic)
     rw [map_add,Pi.add_apply]
     exact T.add_mem hp hq
   | monomial n a _ =>
-    rw [← Polynomial.C_mul_X_pow_eq_monomial,map_mul,map_pow,Pi.mul_apply,Pi.pow_apply]
+    rw [map_mul,map_pow,Pi.mul_apply,Pi.pow_apply]
     exact T.mul_mem (hcoeff a) (T.pow_mem hroot _)
 
 end Local
