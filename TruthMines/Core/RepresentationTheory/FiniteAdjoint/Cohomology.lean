@@ -99,11 +99,11 @@ theorem upperHom_injective : Function.Injective (upperHom (k := k)) := by
   exact hx
 
 /-- The native rank-two diagonal construction on a unit. -/
-abbrev diagonal (t : kˣ) : SL2 k := Matrix.diag2 (t : k) (Units.ne_zero t)
+abbrev diagonal (t : kˣ) : SL2 k := SpecialLinearGroup.diag2 (t : k) (Units.ne_zero t)
 
 theorem diagonal_val (t : kˣ) :
     (diagonal t).val = !![(t:k),0;0,((t⁻¹ : kˣ):k)] := by
-  rw [Matrix.diag2_coe]
+  rw [SpecialLinearGroup.diag2_coe]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal_apply]
 
@@ -116,7 +116,7 @@ def diagonalHom : kˣ →* SL2 k where
     fin_cases i <;> fin_cases j <;> simp
   map_mul' x y := by
     apply Subtype.ext
-    rw [SpecialLinearGroup.coe_mul, diagonal_val, diagonal_val, diagonal_val]
+    simp only [SpecialLinearGroup.coe_mul, diagonal_val]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply,Fin.sum_univ_two,mul_comm]
 
@@ -154,7 +154,7 @@ private theorem diagonal_adj (a : kˣ) (X : sl2 k) :
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Matrix.vecMul_apply, dotProduct,Fin.sum_univ_two,
       Units.val_inv_eq_inv_val]
-  all_goals field_simp [Units.ne_zero] <;> ring
+  all_goals field_simp [Units.ne_zero]
 
 section Finite
 variable [Fintype k]
@@ -313,7 +313,7 @@ theorem adjointH1_eq_zero (hodd : (2:k) ≠ 0) (hfive : Fintype.card k ≠ 5)
       have h2 := hb 1 1
       have h3 := hb (1+1) 1
       have hA2 := ha 1 1
-      have hB0 : B 0 = 0 := by simp [B,upper_zero,hw0]
+      have hB0 : B 0 = 0 := by simp [B,hw0]
       rw [show (1+1+1:k)=0 by linear_combination hchar, hB0] at h3
       rw [h2] at h3
       linear_combination -h3 + (-B 1 + 2*A 1 + 2*C 1)*hchar
@@ -334,7 +334,7 @@ theorem adjointH1_eq_zero (hodd : (2:k) ≠ 0) (hfive : Fintype.card k ≠ 5)
   have hLadd (s t : k) : L (s+t) = L s+L t := by dsimp [L]; rw [hBad]; ring
   have hLzero : L 0 = 0 := by
     dsimp [L]
-    rw [show B 0 = 0 by simp [B,upper_zero,hw0]]
+    rw [show B 0 = 0 by simp [B,hw0]]
     ring
   have hLscale (a : kˣ) (t : k) : L ((a:k)^2*t) = (a:k)^2*L t := by
     have h := hcovA a 1
