@@ -120,7 +120,12 @@ theorem localConductorShellPolynomial4_coefficients (H : AddSubgroup G) (X : ℂ
   have hk (t : T) : k₀≤t := fun w => Nat.zero_le _
   have hs (t : T) : (localConductorUnitMean4 P v hP H t : ℂ) =
       ∑ u : T, if u≤t then (a u : ℂ) else 0 := by
-    exact_mod_cast (conductorBoxCoefficients4_spec d (localConductorUnitMean4 P v hP H) t).symm
+    calc
+      _ = ((∑ u : T, if u≤t then a u else 0 : ℝ) : ℂ) :=
+        congrArg Complex.ofReal (conductorBoxCoefficients4_spec d (localConductorUnitMean4 P v hP H) t).symm
+      _ = _ := by
+        rw [Complex.ofReal_sum]
+        exact Finset.sum_congr rfl (fun u _ => by split_ifs <;> simp)
   unfold localConductorShellPolynomial4
   simp_rw [hs,mul_comm _ (∏ w, conductorShellWeight4 _ _)]
   have h := conductorBoxCumulativeWeightedSum4 d
@@ -131,7 +136,8 @@ theorem localConductorShellPolynomial4_coefficients (H : AddSubgroup G) (X : ℂ
   apply Finset.sum_congr rfl
   intro t _
   congr 1
-  simp only [k₀,Fin.val_mk,zero_le,max_eq_right,pow_mul]
+  simp only [k₀,zero_le,max_eq_right]
+  simp_rw [← pow_mul]
   exact Finset.prod_pow_eq_pow_sum _ _ _
 
 /-- The actual shell polynomial of a genuine normalized lattice
@@ -146,12 +152,12 @@ theorem localConductorShellPolynomial4_dual (M : NormalizedLocalOrderLattice4 P 
   dsimp only
   let H := M.carrier.map (localConductorQuotientMap4 P v hP)
   let a := conductorBoxCoefficients4 d (localConductorUnitMean4 P v hP H)
-  let λ' : T → ℕ := fun t => ∑ w : W, localProductInertiaDegree4 P v w*(t w).val
+  let wt : T → ℕ := fun t => ∑ w : W, localProductInertiaDegree4 P v w*(t w).val
   let ℓ := normalizedLocalOrderColength4 P v hP M
   let δ := monogenicLocalOrderColength4 P v hP
   have hq : (q : ℂ)≠0 := Nat.cast_ne_zero.mpr (rationalLocalAbsNorm_prime4 v).ne_zero
-  have hλ (t : T) : λ' (conductorBoxReverse4 d t) + λ' t = 2*δ := by
-    dsimp [λ',δ]
+  have hλ (t : T) : wt (conductorBoxReverse4 d t) + wt t = 2*δ := by
+    dsimp [wt,δ]
     rw [← Finset.sum_add_distrib,← localConductorValuations4_sum P v hP]
     apply Finset.sum_congr rfl
     intro w _
@@ -165,16 +171,17 @@ theorem localConductorShellPolynomial4_dual (M : NormalizedLocalOrderLattice4 P 
   intro t
   let u := conductorBoxReverse4 d t
   have hprod : ((∏ w : W, (localConductorResidueInv4 P v w)^(u w).val : ℝ) : ℂ) =
-      ((q : ℂ)^λ' u)⁻¹ := by
+      ((q : ℂ)^wt u)⁻¹ := by
     simp_rw [localConductorResidueInv4,inv_pow,←pow_mul]
     rw [Finset.prod_inv_distrib,Finset.prod_pow_eq_pow_sum]
     push_cast
     rfl
   change ((q : ℝ)^ℓ * (∏ w : W, (localConductorResidueInv4 P v w)^(u w).val) *
-      a u : ℂ) * X^λ' t =
-      (q : ℂ)^ℓ * X^(2*δ) * ((a u : ℂ) * ((q*X)⁻¹)^λ' u)
+      a u : ℂ) * X^wt t =
+      (q : ℂ)^ℓ * X^(2*δ) * ((a u : ℂ) * ((q*X)⁻¹)^wt u)
   push_cast only [Nat.cast_pow,Complex.ofReal_mul,Complex.ofReal_pow]
-  rw [hprod,← hλ u,conductorBoxReverse4_involutive, pow_add,inv_pow,mul_pow]
+  have hrev : conductorBoxReverse4 d u=t := conductorBoxReverse4_involutive d t
+  rw [hprod,← hλ u,hrev,pow_add,inv_pow,mul_pow]
   field_simp [pow_ne_zero _ hq, pow_ne_zero _ hX]
   ring
 
