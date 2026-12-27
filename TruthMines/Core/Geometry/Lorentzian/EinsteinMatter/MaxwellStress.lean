@@ -81,7 +81,7 @@ theorem maxwellQuadratic_pair_firstJet (g : PseudoRiemannianMetric I₀ M) (D : 
   let W (i : ι) : M → ℝ := fun q => formTwo A q (Z q) (X i q)
   let F := formTwo A p
   let H := covariantTwoForm D A p
-  have hGp : G p = ChartMetricGram.gram g p b := by ext i j; simp [G,ChartMetricGram.gram,hx]
+  have hGp : G p = ChartMetricGram.gram g p b := by ext i j; simp [G,ChartMetricGram.gram,hx] <;> rfl
   have hu (i : ι) : MDiffAt (U i) p := formTwo_differentiable D A p Y (X i) hY (hX i)
   have hw (i : ι) : MDiffAt (W i) p := formTwo_differentiable D A p Z (X i) hZ (hX i)
   have dU (i : ι) : mvfderiv I₀ (U i) p t = H (Y p) (b i) t + F (D Y p t) (b i) := by
@@ -90,7 +90,7 @@ theorem maxwellQuadratic_pair_firstJet (g : PseudoRiemannianMetric I₀ M) (D : 
     change H (Y p) (X i p) t = _ at h
     rw [hx,hzero] at h
     simp only [U,ContinuousLinearMap.zero_apply,map_zero,sub_zero] at h
-    dsimp [F]
+    change H (Y p) (b i) t = mvfderiv I₀ (U i) p t - F (D Y p t) (b i) at h
     linarith only [h]
   have dW (i : ι) : mvfderiv I₀ (W i) p t = H (Z p) (b i) t + F (D Z p t) (b i) := by
     have h := bilinearCovariantDerivative_apply D (formTwo A) p (formTwo_differentiable D A p)
@@ -98,7 +98,7 @@ theorem maxwellQuadratic_pair_firstJet (g : PseudoRiemannianMetric I₀ M) (D : 
     change H (Z p) (X i p) t = _ at h
     rw [hx,hzero] at h
     simp only [W,ContinuousLinearMap.zero_apply,map_zero,sub_zero] at h
-    dsimp [F]
+    change H (Z p) (b i) t = mvfderiv I₀ (W i) p t - F (D Z p t) (b i) at h
     linarith only [h]
   have heq : (fun q => maxwellQuadratic g A q (Y q) (Z q)) =ᶠ[𝓝 p]
       (∑ i,∑ j, R i j * (U i * W j)) := by
@@ -107,6 +107,7 @@ theorem maxwellQuadratic_pair_firstJet (g : PseudoRiemannianMetric I₀ M) (D : 
     have hG : ChartMetricGram.gram g q B = G q := by ext i j; simp [ChartMetricGram.gram,G,hB]
     rw [maxwellQuadratic_apply,g.covectorPair_in_basis q B,hG]
     simp only [hB,Finset.sum_apply,Pi.mul_apply,R,U,W,mul_assoc]
+    rfl
   have hsame (i j : ι) : ScalarFirstJet.Same I₀ p (R i j) (C i j) := by
     have h := ScalarFirstJet.Same.const_of_zero (hjet i j)
     change ScalarFirstJet.Same I₀ p (R i j) (fun _ => (G p)⁻¹ i j) at h
@@ -222,10 +223,11 @@ theorem maxwellStress_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : 
     g.form p (D Y p t) (Z p) + g.form p (D Z p t) (Y p) at metric
   rw [g.symmetric p (D Z p t) (Y p)] at metric
   unfold covariantSecondFormAt covariantSecondFormAlong
+  simp only [extend_apply_self]
   change mvfderiv I₀ (fun q => maxwellStress g A q (Y q) (Z q)) p t -
-    (maxwellStress g A p) (D Y p t) (Z p) - (maxwellStress g A p) (Y p) (D Z p t) =
+    (maxwellStress g A p) (D Y p t) v - (maxwellStress g A p) u (D Z p t) =
     (mvfderiv I₀ (fun q => maxwellQuadratic g A q (Y q) (Z q)) p t -
-      maxwellQuadratic g A p (D Y p t) (Z p) - maxwellQuadratic g A p (Y p) (D Z p t)) -
+      maxwellQuadratic g A p (D Y p t) v - maxwellQuadratic g A p u (D Z p t)) -
       (mvfderiv I₀ (maxwellNormSq g A) p t / 4) * g.form p u v
   rw [eq,mvfderiv_sub hQ ((mdifferentiableAt_const.mul hN).mul hg),
     mvfderiv_mul (mdifferentiableAt_const.mul hN) hg,
@@ -296,7 +298,6 @@ theorem maxwellStress_polarized (D : Conn) (G : LorentzianMetric I₀ M)
     apply Finset.sum_congr rfl
     intro k _
     dsimp [H,F]
-    simp only [ContinuousLinearMap.flip_apply]
     ring
   have dn : mvfderiv I₀ (maxwellNormSq g A) p (b t) =
       ∑ i, ∑ j, ε i * ε j * (H t i j * F i j + F i j * H t i j) := by
@@ -338,7 +339,14 @@ theorem maxwellStress_divergence (D : Conn) (G : LorentzianMetric I₀ M)
   classical
   let g := G.toPseudoRiemannianMetric
   obtain ⟨t,htim,_⟩ := G.index_one p
-  have hne : t ≠ 0 := by intro h; rw [h,map_zero,zero_apply] at htim; norm_num at htim
+  have hne : t ≠ 0 := by
+    intro h
+    subst t
+    have hz : G.form p (0:TangentSpace I₀ p) 0=0 := by
+      rw [(G.form p).map_zero]
+      rfl
+    rw [hz] at htim
+    norm_num at htim
   have hn : 0 < Module.finrank ℝ E := by
     change 0 < Module.finrank ℝ (TangentSpace I₀ p)
     letI : Nontrivial (TangentSpace I₀ p) := ⟨⟨t,0,hne⟩⟩
@@ -364,13 +372,21 @@ theorem maxwellStress_divergence (D : Conn) (G : LorentzianMetric I₀ M)
   have hJ (i : ι) : J (b i) = PolarizedMaxwell.source ε H i := by
     unfold J maxwellCurrent PolarizedMaxwell.source
     rw [bilinearDivergence_signed D G p _ _ b ε hε hb]
-    simp only [←bilinearCovariantDerivative_eqAt,covariantTwoForm,H]
+    apply Finset.sum_congr rfl
+    intro a _
+    have h := bilinearCovariantDerivative_eqAt D (formTwo A) p (formTwo_differentiable D A p) (b a) (b a) (b i)
+    rw [←h]
+    rfl
   have eq (j : ι) : L (b j) = C (b j) := by
     change L (b j) = g.covectorPair p J (formTwo A p (b j))
     unfold L
     rw [bilinearDivergence_signed D G p _ _ b ε hε hb]
-    simp_rw [maxwellStress_polarized D G hm A p b ε hε hb]
-    change (∑ a, ε a * (PolarizedMaxwell.stressRate ε F F H H a a j / 2)) = _
+    have heq : (∑ a, ε a * covariantSecondFormAt D (maxwellStress g A) p (b a) (b a) (b j)) =
+      ∑ a, ε a * (PolarizedMaxwell.stressRate ε F F H H a a j / 2) := by
+      apply Finset.sum_congr rfl
+      intro a _
+      exact congrArg (fun x : ℝ => ε a*x) (maxwellStress_polarized D G hm A p b ε hε hb a a j)
+    rw [heq]
     have hx : (∑ a, ε a * (PolarizedMaxwell.stressRate ε F F H H a a j / 2)) =
         (∑ a, ε a * PolarizedMaxwell.stressRate ε F F H H a a j) / 2 := by
       rw [Finset.sum_div]
