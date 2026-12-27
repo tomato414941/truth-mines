@@ -48,10 +48,17 @@ theorem rationalIdeal4_eq_span_absNorm (I : Ideal A) :
   have hJ : J.absNorm = I.absNorm := by
     change Nat.card (ℤ ⧸ J) = Nat.card (A ⧸ I)
     exact (Nat.card_congr (Ideal.quotientEquiv I J e rfl).toEquiv).symm
-  apply Ideal.map_injective_of_injective e.injective
-  change (rationalIndexIdeal4 I.absNorm).map e.toRingHom = J
-  rw [rationalIndexIdeal4,Ideal.map_span,Set.image_singleton,map_natCast,←hJ]
-  exact Int.ideal_span_absNorm_eq_self J
+  have hmap : (rationalIndexIdeal4 I.absNorm).map e.toRingHom = J := by
+    rw [rationalIndexIdeal4,Ideal.map_span,Set.image_singleton,map_natCast,←hJ]
+    exact Int.ideal_span_absNorm_eq_self J
+  have hh := congrArg (Ideal.map e.symm.toRingHom) hmap
+  have hcomp : e.symm.toRingHom.comp e.toRingHom = RingHom.id A := by
+    ext x
+    exact e.symm_apply_apply x
+  change ((rationalIndexIdeal4 I.absNorm).map e.toRingHom).map e.symm.toRingHom =
+    (I.map e.toRingHom).map e.symm.toRingHom at hh
+  simp_rw [Ideal.map_map,hcomp,Ideal.map_id] at hh
+  exact hh
 
 theorem rationalIdeal4_absNorm_injective : Function.Injective (Ideal.absNorm : Ideal A → ℕ) := by
   intro I J h
