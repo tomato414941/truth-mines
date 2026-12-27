@@ -205,12 +205,17 @@ theorem monogenicLocalOrderEmbed4_eq_comp :
       (monogenicIntegralPresentation4 P v).toRingHom.comp
         (monogenicBaseMap4 (O).toSubring.subtype (monogenicLocalIntegralPoly4 P v)) := by
   apply AdjoinRoot.ringHom_ext
-  · ext a
-    rw [RingHom.comp_apply,RingHom.comp_apply,monogenicBaseMap4,AdjoinRoot.map_of]
+  · apply RingHom.ext
+    intro a
+    change monogenicLocalOrderEmbed4 P v (AdjoinRoot.of (monogenicLocalIntegralPoly4 P v) a) =
+      monogenicIntegralPresentation4 P v
+        (monogenicBaseMap4 (O).toSubring.subtype (monogenicLocalIntegralPoly4 P v)
+          (AdjoinRoot.of (monogenicLocalIntegralPoly4 P v) a))
+    rw [monogenicBaseMap4,AdjoinRoot.map_of]
     change monogenicLocalOrderEmbed4 P v (AdjoinRoot.of (monogenicLocalIntegralPoly4 P v) a) =
       monogenicIntegralPresentation4 P v (algebraMap F _ (a : F))
     rw [(monogenicIntegralPresentation4 P v).commutes]
-    ext w
+    funext w
     exact monogenicLocalOrderEmbed4_coeff P v a w
   · rw [RingHom.comp_apply,monogenicBaseMap4,AdjoinRoot.map_root]
     change monogenicLocalOrderEmbed4 P v (AdjoinRoot.root (monogenicLocalIntegralPoly4 P v)) =
@@ -242,7 +247,10 @@ theorem monogenicLocalOrderRange4_iff (hP : P.Monic) (x : monogenicLocalProduct4
       b'.repr y j = b.repr (e.symm y) j := rfl
   constructor
   · rintro ⟨u,rfl⟩ j
-    rw [hcoord,hmap,AlgEquiv.symm_apply_apply,monogenicBaseMap4_repr]
+    rw [hcoord,hmap,AlgEquiv.symm_apply_apply]
+    have he : b.repr (monogenicBaseMap4 i p u) j = i ((AdjoinRoot.powerBasisAux' h).repr u j) :=
+      monogenicBaseMap4_repr i p h u j
+    rw [he]
     exact ((AdjoinRoot.powerBasisAux' h).repr u j).property
   · intro hx
     have hm : e.symm x ∈ Set.range (monogenicBaseMap4 i p) := by
