@@ -62,14 +62,21 @@ def metricLowerOneForm (g : PseudoRiemannianMetric I₀ M) (K : Fld) (hK : ContM
     apply (AtlasChart.deriv_invertible c hc' hq).injective
     rw [(AtlasChart.deriv_invertible c hc' hq).self_apply_inverse]
     exact (DFunLike.congr_fun ((mdifferentiable_chart p).comp_symm_deriv hx) (v 0)).symm
-  change g.form q ((mfderiv I₀ I₀ c q).inverse (V x)) ((mfderiv I₀ I₀ c q).inverse (v 0)) =
-    g.form q (K q) (mfderiv I₀ I₀ (c.symm : E → M) x (v 0))
+  have hLv : L (B x (V x)) v = B x (V x) (v 0) := by
+    change (ContinuousAlternatingMap.ofSubsingleton ℝ E ℝ (0 : Fin 1) (B x (V x))) v = _
+    exact ContinuousAlternatingMap.ofSubsingleton_apply_apply _ _ _
+  simp only [chartForm_apply,A,ContinuousAlternatingMap.ofSubsingleton_apply_apply,Function.comp_apply]
+  rw [hLv]
+  change g.form q (K q) (mfderiv I₀ I₀ (c.symm : E → M) x (v 0)) =
+    g.form q ((mfderiv I₀ I₀ c q).inverse (V x)) ((mfderiv I₀ I₀ c q).inverse (v 0))
   rw [hJ,hI]
 
 theorem metricLowerOneForm_apply (g : PseudoRiemannianMetric I₀ M) (K : Fld) (hK : ContMDiff I₀ (I₀).tangent ∞ (T% K))
     (p : M) (u : TangentSpace I₀ p) :
     formOne (metricLowerOneForm g K hK) p u = g.form p (K p) u := by
   rw [formOne_apply]
+  change (ContinuousAlternatingMap.ofSubsingleton ℝ _ ℝ (0 : Fin 1) (g.form p (K p))) ![u] = _
+  simp only [ContinuousAlternatingMap.ofSubsingleton_apply_apply]
   rfl
 
 /-- The actual Komar antisymmetric tensor, ∇u K paired with v. -/
