@@ -14,7 +14,7 @@ open TruthMines.Core.NumberTheory.Arith
 open scoped ENNReal
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
-local notation "H" => (rationalNormOneGL n K).range
+local notation "H" => MonoidHom.range (rationalNormOneGL n K)
 local notation "Q" => normOneAutomorphicQuotient n K
 
 private theorem heckeDetCharacter_norm (η : CFT.Hecke K) (g : AdelicGL n K) :
@@ -86,10 +86,11 @@ local notation "u" => quotientHeckeDetCharacter (n:=n)
 
 private theorem memLp_heckeDetMul (η : CFT.Hecke K) {f : Q→ℂ} (hf : MemLp f 2 ν) :
     MemLp (fun q=>u η q*f q) 2 ν :=
-  hf.congr_norm ((continuous_quotientHeckeDetCharacter η).aestronglyMeasurable.mul hf.1)
+  hf.congr_norm ((continuous_quotientHeckeDetCharacter η).aestronglyMeasurable.mul hf.aestronglyMeasurable)
     (.of_forall fun q=>by rw [norm_mul,norm_quotientHeckeDetCharacter,one_mul])
 
-private def mulDetLp (η : CFT.Hecke K) (f : L) : L :=
+/-- Actual quotient multiplication on the L² class, whose norm is unchanged. -/
+def mulDetLp (η : CFT.Hecke K) (f : L) : L :=
   (memLp_heckeDetMul μ η (Lp.memLp f)).toLp (fun q=>u η q*f q)
 
 private theorem mulDetLp_ae (η : CFT.Hecke K) (f : L) :
@@ -127,7 +128,7 @@ def heckeDetTwistLp (η : CFT.Hecke K) : L ≃ₗᵢ[ℂ] L where
     rw [mulDetLp,Lp.norm_toLp,Lp.norm_def]
     congr 1
     exact eLpNorm_congr_norm_ae
-      ((continuous_quotientHeckeDetCharacter η).aestronglyMeasurable.mul (Lp.memLp f).1) (Lp.memLp f).1
+      ((continuous_quotientHeckeDetCharacter η).aestronglyMeasurable.mul (Lp.memLp f).aestronglyMeasurable) (Lp.memLp f).aestronglyMeasurable
       (.of_forall fun q=>by rw [norm_mul,norm_quotientHeckeDetCharacter,one_mul])
 
 theorem heckeDetTwistLp_ae (η : CFT.Hecke K) (f : L) :
@@ -151,10 +152,13 @@ theorem normOneRightRegular_heckeDetTwistLp (η : CFT.Hecke K)
     (heckeDetTwistLp μ η (normOneRightRegular μ g f)) q
   rw [h₃,h₄]
   change (heckeDetTwistLp μ η f) (g⁻¹•q)=_
-  exact h₂.trans (by rw [quotientHeckeDetCharacter_right,mul_assoc])
+  exact h₂.trans (by rw [Function.comp_def,quotientHeckeDetCharacter_right,mul_assoc])
 
 def heckeDetTwistSquare (η : CFT.Hecke K) (f : squareIntegrableCusp μ) : squareIntegrableCusp μ :=
-  ⟨heckeDetTwist η f.val,by rw [descentCusp_heckeDetTwist]; exact memLp_heckeDetMul μ η f.property⟩
+  ⟨heckeDetTwist η f.val,by
+    change MemLp (descentCusp (heckeDetTwist η f.val)) 2 ν
+    rw [descentCusp_heckeDetTwist]
+    exact memLp_heckeDetMul μ η f.property⟩
 
 theorem heckeDetTwistLp_cuspToL2 (η : CFT.Hecke K) (f : squareIntegrableCusp μ) :
     heckeDetTwistLp μ η (cuspToL2 μ f)=cuspToL2 μ (heckeDetTwistSquare μ η f) := by
@@ -177,8 +181,14 @@ theorem heckeDetTwistLp_preserves_cusp (η : CFT.Hecke K) {f : L} (hf : f∈cusp
 def heckeDetTwistCusp (η : CFT.Hecke K) : cuspHilbert μ ≃ₗᵢ[ℂ] cuspHilbert μ where
   toFun x := ⟨heckeDetTwistLp μ η x.val,heckeDetTwistLp_preserves_cusp μ η x.property⟩
   invFun x := ⟨heckeDetTwistLp μ η⁻¹ x.val,heckeDetTwistLp_preserves_cusp μ η⁻¹ x.property⟩
-  left_inv x := Subtype.ext ((heckeDetTwistLp μ η).left_inv x.val)
-  right_inv x := Subtype.ext ((heckeDetTwistLp μ η).right_inv x.val)
+  left_inv x := by
+    apply Subtype.ext
+    change heckeDetTwistLp μ η⁻¹ (heckeDetTwistLp μ η x.val)=x.val
+    exact (heckeDetTwistLp μ η).left_inv x.val
+  right_inv x := by
+    apply Subtype.ext
+    change heckeDetTwistLp μ η (heckeDetTwistLp μ η⁻¹ x.val)=x.val
+    exact (heckeDetTwistLp μ η).right_inv x.val
   map_add' x y := Subtype.ext (map_add (heckeDetTwistLp μ η) x.val y.val)
   map_smul' c x := Subtype.ext (map_smul (heckeDetTwistLp μ η) c x.val)
   norm_map' x := (heckeDetTwistLp μ η).norm_map x.val
@@ -214,8 +224,10 @@ theorem cuspHilbertAction_heckeDetTwistCusp (η : CFT.Hecke K) (hn : 0<n)
       (heckeDetCharacter n η g : ℂ) • heckeDetTwistCusp μ η (cuspHilbertAction μ hn χ g x) := by
   apply Subtype.ext
   simp only [cuspHilbertAction_apply]
-  change _ • normOneRightRegular μ (normOneProjection hn g) (heckeDetTwistLp μ η x.val)=
-    _ • heckeDetTwistLp μ η (_ • normOneRightRegular μ (normOneProjection hn g) x.val)
+  let c : ℂ := (χ (Multiplicative.ofAdd (Real.log (determinantModulus n K g))) : ℂ)
+  change c • normOneRightRegular μ (normOneProjection hn g) (heckeDetTwistLp μ η x.val)=
+    (heckeDetCharacter n η g : ℂ) •
+      heckeDetTwistLp μ η (c • normOneRightRegular μ (normOneProjection hn g) x.val)
   have he : heckeDetCharacter n η (normOneProjection hn g).val=heckeDetCharacter n η g := by
     change heckeDetCharacter n η
       (g * (splitCenter (K:=K) n (Real.log (determinantModulus n K g)))⁻¹)=_
