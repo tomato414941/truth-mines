@@ -26,8 +26,6 @@ namespace Clock
 variable {g : Sym2Field4} {U : Set V} {p : V} {R Λ t s r B T' A k : ℝ}
   {x y : Vec3} {f : ℝ → ℝ}
 
-theorem strip_time (hp : p ∈ strip R T') : p 0 ∈ Icc (-R) T' := ⟨hp.1.1,hp.2⟩
-
 theorem depth_le (hp : p ∈ outer R) : depth p ≤ R :=
   (depth_upper hp).trans (by linarith only [hp.1])
 

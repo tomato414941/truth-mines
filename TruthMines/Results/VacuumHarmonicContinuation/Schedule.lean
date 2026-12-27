@@ -31,7 +31,6 @@ def level (g : Sym2Field4) (σ : ℝ) (j : ℝ → ℝ) (p : V) :=
 
 /-- Bounds needed on the clipped function for the spatial and energy weights. -/
 structure Schedule (g : Sym2Field4) (R Λ T' σ : ℝ) (j : ℝ → ℝ) : Prop where
-  term : T' ∈ times R
   pos : 0 < σ
   cont : ContinuousOn j (times R)
   nn : ∀ t ∈ times R, 0 ≤ j t
@@ -56,7 +55,7 @@ theorem Data.schedule (b : Data g U R Λ f) (h : Bounds g R C)
       D * mag g 2 p ≤ m + σ⁻¹/depth p/2 := by
     rw [show σ⁻¹/depth p/2 = σ⁻¹/(2*depth p) by ring]
     exact (h.weighted ha hp hd).truncate hs (by unfold D; positivity)
-  refine ⟨ha.term,hs,Past.clip_cont b.loss.cont m,fun t ht => le_min (b.loss.nn t ht) hm,?_,?_⟩
+  refine ⟨hs,Past.clip_cont b.loss.cont m,fun t ht => le_min (b.loss.nn t ht) hm,?_,?_⟩
   · intro p hp hd
     have hy := mag_nn g 2 p
     have he : 0 ≤ σ⁻¹ / depth p := by positivity

@@ -81,9 +81,6 @@ theorem hist_reserve (hp : p ∈ strip R T') : 0 < reserve g σ (history R j) p 
 theorem recip_nn (hp : p ∈ strip R T') : 0 ≤ recip g σ j p :=
   mul_nonneg (depth_nonneg hp.1) (inv_pos.mpr (a.reserve_pos hp)).le
 
-theorem hist_recip_nn (hp : p ∈ strip R T') : 0 ≤ recip g σ (history R j) p :=
-  mul_nonneg (depth_nonneg hp.1) (inv_pos.mpr (a.hist_reserve hp)).le
-
 theorem small (hp : p ∈ strip R T') (hd : 0 < depth p) :
     recip g σ j p * mag g 2 p ≤ 4 := by
   rw [recip_eq _ _ _ hd,inv_mul_le_iff₀ (a.level_pos hp hd)]

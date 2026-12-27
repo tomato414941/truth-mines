@@ -81,12 +81,6 @@ theorem trace_derivative_le (g : Sym2Field4) (p : V) (d i : Idx) :
   rw [traceFlowD,tangent_succ,tracePart,abs_neg]
   exact fits_size _ _
 
-theorem trace_len_cont (h : Region g U) : ContinuousOn (traceLen g) U := by
-  apply ContinuousOn.sqrt
-  exact continuousOn_finsetSum _ fun i _ =>
-    (show ContinuousOn (fun q => traceFlow g q i) U from
-      fun _ hp => (trace_step h hp 0 i).diff.continuousAt.continuousWithinAt).pow 2
-
 end Clock
 
 end TruthMines.Results.VacuumHarmonicContinuation

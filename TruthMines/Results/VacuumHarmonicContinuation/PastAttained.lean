@@ -55,15 +55,6 @@ theorem avg_le (hf : ContinuousOn f (Icc a b)) (ht : t ∈ Icc a b)
   rw [hz,avg_zero]
   exact peak_self hf ht
 
-theorem int_le (hf : ContinuousOn f (Icc a b)) (ht : t ∈ Icc a b)
-    (hl : l ∈ Icc 0 (t-a)) :
-    (∫ u in t-l..t, f u) ≤ l * peak a f t := by
-  rcases eq_or_lt_of_le hl.1 with h|h
-  · simp [← h]
-  have hk := avg_le hf ht hl
-  rw [avg_eq _ _ h.ne'] at hk
-  exact (inv_mul_le_iff₀ h).mp hk
-
 theorem peak_le (hf : ContinuousOn f (Icc a b)) (ht : t ∈ Icc a b)
     (h : ∀ u ∈ Icc a t, f u ≤ m) : peak a f t ≤ m := by
   obtain ⟨l,hl,he,_⟩ := attain hf ht

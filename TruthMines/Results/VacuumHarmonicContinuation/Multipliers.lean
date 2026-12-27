@@ -41,12 +41,6 @@ variable {z : ℝ} {w u : V → ℝ}
 
 theorem Weights.pos (h : Weights g p w u z) : 0 ≤ z := (mag_nn _ _ _).trans h.cost
 
-theorem Weights.dw (h : Weights g p w u z) (d : Idx) :
-    Rate g p d w (derivAlong g p d w) := ⟨h.reg,rfl⟩
-
-theorem Weights.du (h : Weights g p w u z) (d : Idx) :
-    Rate g p d u (derivAlong g p d u) := ⟨h.inv_reg,rfl⟩
-
 theorem Weights.du_bound (h : Weights g p w u z) (i : J) :
     |derivAlong g p i.succ u| ≤ z * u p + u p^2 * traceLen g p := by
   have he := bound_sub (h.inv_grad i)

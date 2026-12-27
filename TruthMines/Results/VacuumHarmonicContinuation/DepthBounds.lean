@@ -39,7 +39,6 @@ structure Profile (C A d y s : ℝ) : Prop where
 
 structure Bounds (g : Sym2Field4) (R C : ℝ) : Prop where
   big : 1 ≤ C
-  radius : R ≤ C
   low : ∀ t ∈ times R, squareCost g 2 t ≤ C
   next : ∀ t ∈ times R, squareCost g 3 t ≤ C
   weighted : ∀ ⦃T' A⦄, Capacity g R T' A → ∀ ⦃p⦄, p ∈ strip R T' →
@@ -66,7 +65,7 @@ theorem Data.bounds (b : Data g U R Λ f) : ∃ C, Bounds g R C := by
   let C := max (max (max 1 R) (max F G)) (max (max (D*(1+R)) (E*(1+R)^3)) (D^4))
   have h₀ : 1 ≤ C := le_max_of_le_left (le_max_of_le_left (le_max_left _ _))
   have hr : R ≤ C := le_max_of_le_left (le_max_of_le_left (le_max_right _ _))
-  refine ⟨C,h₀,hr,fun _ ht => (h₃ _ ht).trans
+  refine ⟨C,h₀,fun _ ht => (h₃ _ ht).trans
     (le_max_of_le_left (le_max_of_le_right (le_max_left _ _))),
     fun _ ht => (h₄ _ ht).trans
     (le_max_of_le_left (le_max_of_le_right (le_max_right _ _))),?_⟩

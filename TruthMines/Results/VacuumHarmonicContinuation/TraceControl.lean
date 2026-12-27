@@ -36,12 +36,6 @@ theorem trace_square (d : Idx) :
   rw [traceSqD,abs_mul,abs_of_pos (by norm_num : (0:ℝ) < 2)]
   linarith only [he,mul_le_mul_of_nonneg_left (b.three hp d) (trace_len_nn g p)]
 
-theorem trace_gradient (i : J) :
-    |traceD g p i.succ| ≤ traceLen g p + 32 * Λ * mag g 2 p ^ 2 := by
-  have he := trace_entry g p i.succ
-  rw [traceFlow,tangent_succ] at he
-  simpa only [add_sub_cancel] using bound_add he (b.trace_diff hp i.succ)
-
 theorem trace_div :
     |divergence g (vector g (traceFlow g)) p| ≤ 2 * trackK Λ * sourceJ g p := by
   rw [div_step b.geo (b.mem hp) (trace_step b.geo (b.mem hp))]

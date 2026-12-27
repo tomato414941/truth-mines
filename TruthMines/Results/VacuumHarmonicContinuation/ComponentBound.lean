@@ -69,10 +69,6 @@ theorem abs_sign_mul (i : Idx) (x : ℝ) : |sign i * x| = |x| := by
   unfold sign
   split <;> simp
 
-theorem Fits.contract {C : Arr (r+2)} (h : Fits C x) : Fits (tr C) (4*x) := by
-  intro I
-  exact sum_abs4 fun a => by rw [abs_sign_mul]; exact h _
-
 theorem Fits.cross {C : Arr (r+3)} (h : Fits C x) : Fits (crossTr C) (4*x) := by
   intro I
   exact sum_abs4 fun a => by rw [abs_sign_mul]; exact h _

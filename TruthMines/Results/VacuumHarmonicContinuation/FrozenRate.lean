@@ -30,9 +30,6 @@ variable {g : Sym2Field4} {U : Set V} {p : V} {R Λ t s T' A C σ : ℝ}
 def frozen (g : Sym2Field4) (σ : ℝ) (j : ℝ → ℝ) (t : ℝ) :=
   recip g σ (fun _ => j t)
 
-theorem freeze_at (g : Sym2Field4) (σ : ℝ) (j : ℝ → ℝ) (p : V) :
-    frozen g σ j (p 0) p = recip g σ j p := rfl
-
 theorem fraction_rate {d e x y z : ℝ} (hp : d*x + z ≠ 0) :
     e * (d*x + z)⁻¹ + d * (-(d*x + z)⁻¹^2 * (e*x + d*(y+0) + 0)) =
       z * (d*x + z)⁻¹^2 * e - (d * (d*x + z)⁻¹)^2*y := by

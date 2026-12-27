@@ -76,11 +76,6 @@ theorem prior (ht : t ∈ u.timespan) (hx : x ∈ ball t) (hs : s ∈ Icc (-u.R)
 
 theorem W_nn (p : V) : 0 ≤ u.W p := cover_nn _ _ _ _ _ _
 
-theorem E_nn (p : V) : 0 ≤ u.E p := by
-  have hp := payK_nn u.bounds.pos u.geom.pos u.plan.pos
-  have ha := u.cap.pos
-  exact mul_nonneg (mul_nonneg hp (pow_nonneg ha.le _)) (by unfold fuel; positivity)
-
 theorem comparison (hp : p ∈ u.region) :
     (u.Λ^3)⁻¹ ≤ density u.g p ∧ density u.g p ≤ u.Λ^3 :=
   u.geom.spacetime_vol hp.1

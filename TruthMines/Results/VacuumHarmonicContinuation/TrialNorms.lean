@@ -35,8 +35,6 @@ def Vcost (p : V) := density u.g p * (u.W p * u.timeCost p)
 def damp (p : V) := u.W p * u.h p
 def D (p : V) := density u.g p * (u.damp p * u.L p^2)
 
-theorem outer_of (hp : p ∈ u.region) : p ∈ outer u.R := hp.1
-
 theorem inU (hp : p ∈ u.region) : p ∈ u.U := u.geom.mem hp.1
 
 theorem cden : ContinuousOn (density u.g) u.region :=
