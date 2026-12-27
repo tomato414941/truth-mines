@@ -22,7 +22,7 @@ def upperSigmaEquiv (n : ℕ) : Upper n ≃ (j : Fin n) × Fin j.val where
 theorem card_upper_twice (n : ℕ) : 2*Fintype.card (Upper n)=n*(n-1) := by
   rw [Fintype.card_congr (upperSigmaEquiv n),Fintype.card_sigma]
   simp only [Fintype.card_fin]
-  rw [mul_comm,Fin.sum_univ_eq_sum_range]
+  rw [mul_comm,Fin.sum_univ_eq_sum_range (fun i : ℕ => i)]
   exact Finset.sum_range_id_mul_two n
 
 abbrev TraceAtom (n : ℕ) (J : Type*) := Fin n ⊕ (Upper (n+1) × J)
@@ -64,9 +64,7 @@ theorem bisector_projectors_diff (x y : RowSpace 𝕜 n) :
     rowProjector (bisector x y)-rowProjector (bisector x (-y))=rowCross x y := by
   ext ij
   let d : 𝕜 := (((Real.sqrt 2)⁻¹:ℝ):𝕜)
-  have hdR : 2*((Real.sqrt 2)⁻¹)^2=(1:ℝ) := by rw [inv_pow,Real.sq_sqrt (by norm_num)]; norm_num
-  have hdK := congrArg (RCLike.ofReal (K:=𝕜)) hdR
-  have hd : 2*d^2=1 := by simpa [d] using hdK
+  have hd : 2*d^2=1 := twice_half_sq
   simp only [rowProjector,bisector,rowCross,PiLp.toLp_apply,PiLp.smul_apply,PiLp.add_apply,
     PiLp.neg_apply,PiLp.sub_apply,smul_eq_mul,map_add,map_mul,map_neg,RCLike.conj_ofReal]
   change (d*conj (x ij.1)+d*conj (y ij.1))*(d*x ij.2+d*y ij.2) -

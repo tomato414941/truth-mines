@@ -28,7 +28,7 @@ theorem rowProjector_real_span (x y : RowSpace 𝕜 n) (a b : ℝ) :
 noncomputable def bisector (x y : RowSpace 𝕜 n) : RowSpace 𝕜 n :=
   ((((sqrt 2)⁻¹:ℝ):𝕜) • x) + ((((sqrt 2)⁻¹:ℝ):𝕜) • y)
 
-private theorem twice_half_sq : 2*((((sqrt 2)⁻¹:ℝ):𝕜))^2 = 1 := by
+theorem twice_half_sq : 2*((((sqrt 2)⁻¹:ℝ):𝕜))^2 = 1 := by
   have hh : 2*((sqrt 2)⁻¹)^2 = 1 := by rw [inv_pow,Real.sq_sqrt (by norm_num)]; norm_num
   have h := congrArg (RCLike.ofReal (K := 𝕜)) hh
   simpa only [RCLike.ofReal_mul,RCLike.ofReal_pow,RCLike.ofReal_ofNat,RCLike.ofReal_one] using h

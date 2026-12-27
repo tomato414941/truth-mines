@@ -18,7 +18,7 @@ variable {ι H : Type*} [Fintype ι] [NormedAddCommGroup H] [InnerProductSpace �
 
 theorem frame_recovers [FiniteDimensional ℝ H] (w : ι → H)
     {q C : ℝ} (hq : 0 < q) (hC : 0 ≤ C)
-    (hcard : Fintype.card ι = Module.finrank ℝ H)
+    (hcard : Module.finrank ℝ H ≤ Fintype.card ι)
     (hframe : ∀ x : ι → ℝ, q * ∑ i, (x i)^2 ≤ ‖∑ i, x i • w i‖^2)
     (v : H) (hsmall : ∀ i, |⟪w i,v⟫_ℝ| ≤ C) :
     q * ‖v‖^2 ≤ (Fintype.card ι : ℝ) * C^2 := by
@@ -32,9 +32,10 @@ theorem frame_recovers [FiniteDimensional ℝ H] (w : ι → H)
     simp only [norm_zero, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow] at hh
     by_contra hxi
     nlinarith [mul_nonneg hq.le (sub_nonneg.mpr hs), mul_pos hq (sq_pos_of_ne_zero hxi)]
-  let b := basisOfLinearIndependentOfCardEqFinrank' w hi hcard
+  have hdim := hi.fintype_card_le_finrank.antisymm hcard
+  let b := basisOfLinearIndependentOfCardEqFinrank' w hi hdim
   let x : ι → ℝ := fun i => b.repr v i
-  have hw : ∀ i, b i = w i := fun i => congrFun (coe_basisOfLinearIndependentOfCardEqFinrank' w hi hcard) i
+  have hw : ∀ i, b i = w i := fun i => congrFun (coe_basisOfLinearIndependentOfCardEqFinrank' w hi hdim) i
   have hv : ∑ i, x i • w i = v := by
     simpa only [x, ← hw] using b.sum_repr v
   have hl := hframe x

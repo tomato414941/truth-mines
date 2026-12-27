@@ -35,22 +35,24 @@ theorem RowBounds.difference_energy {t s : ℝ} (h : RowBounds F ((t^6)^3))
     | inr i => exact hv i
   have he := affine_energy_upper (fun i => Y (labels i)) (fun i => P (labels i)) weights hz
     (fun i j => (abs_sub_comm _ _).trans_le (h.shell_scaled ht ht6 s hs _ _ (hn i) (hn j)))
-  have collapse {E : Type*} [AddCommGroup E] [Module ℝ E] (A : RowSpace 𝕜 n → E) :
-      (∑ i, weights i • A (labels i))=∑ i, x i • (A (u i)-A (v i)) := by
-    simp only [weights,labels,Fintype.sum_sum_type,Sum.elim_inl,Sum.elim_inr,neg_smul,
-      smul_sub,Finset.sum_sub_distrib,Finset.sum_neg_distrib,sub_eq_add_neg]
   have hl : (∑ i, |weights i|)=2*(∑ i, |x i|) := by
     simp [weights,Fintype.sum_sum_type,two_mul]
-  rw [collapse Y,collapse P,hl] at he
+  rw [hl] at he
+  have he' : 2*‖∑ i, x i • (P (u i)-P (v i))‖^2 -
+      2*‖∑ i, x i • (Y (u i)-Y (v i))‖^2 ≤
+        128*s^2*t^6*(2*(∑ i, |x i|))^2 := by
+    simpa only [weights,labels,Fintype.sum_sum_type,Sum.elim_inl,Sum.elim_inr,neg_smul,
+      smul_sub,Finset.sum_sub_distrib,Finset.sum_neg_distrib,sub_eq_add_neg,smul_add,
+      smul_neg,Finset.sum_add_distrib] using he
   have hscale : (∑ i, x i • (P (u i)-P (v i))) =
       (s/Real.sqrt 2) • (∑ i, x i • (rowProjector (u i)-rowProjector (v i))) := by
     dsimp only [P]; rw [Finset.smul_sum]
     apply Finset.sum_congr rfl; intro i _
     rw [← smul_sub,smul_comm]
   rw [hscale,norm_smul,Real.norm_of_nonneg (by positivity),mul_pow,div_pow,
-    Real.sq_sqrt (by norm_num)] at he
-  dsimp only [Y] at he
+    Real.sq_sqrt (by norm_num)] at he'
+  dsimp only [Y] at he'
   dsimp only
-  nlinarith only [he]
+  nlinarith only [he']
 
 end TruthMines.Results.OptimalMatrixOrbitDimension
