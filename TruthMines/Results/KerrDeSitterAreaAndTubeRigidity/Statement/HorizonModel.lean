@@ -4,11 +4,14 @@ public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.Orbit
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.CircularRicci
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Tactic.Positivity
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-! # Positive cosmological vacuum fields and regular horizon and axis data -/
 @[expose] public noncomputable section
-open Set Filter
-open scoped ContDiff Topology BigOperators
+open Set Filter MeasureTheory
+open scoped ContDiff Topology BigOperators Interval
 open TruthMines.Core.Geometry.Lorentzian.Ernst TruthMines.Core.Geometry.Lorentzian.Ernst.CircularNative TruthMines.Core.Geometry.Lorentzian.Ernst.Prolate
 namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 
@@ -92,17 +95,68 @@ structure RegularEdges (a b c d C : ℝ) (F : VacuumFields) : Prop where
   horizon : ∀ p∈Rect a b c d, |F.lapse p| ≤ C*horizonDist a b p
   axis : ∀ p∈Rect a b c d, |F.axial p| ≤ C*axisDist c d p
 
-structure PhysicalRodData (a b c d C : ℝ) (F G : VacuumFields) : Prop where
+structure RegularRodPair (a b c d C : ℝ) (F G : VacuumFields) : Prop where
   firstEdges : RegularEdges a b c d C F
   secondEdges : RegularEdges a b c d C G
   bounded : ∀ p∈Rect a b c d, ∀ i : Fin 2,
     |logAxial G.axial p-logAxial F.axial p|≤C ∧ |offset F G p|≤C ∧
     |directional (directions i) (offset F G) p|≤C ∧ |directional (directions i) F.twist p|≤C
   signedTwist : ∀ p∈Rect a b c d, |G.twist p-F.twist p| ≤ C*(F.axial p)^3
-  horizonDensity : ∀ p∈Rect a b c d, |offset F G p|≤C*horizonDist a b p
   conical : ∀ p∈Rect a b c d,
     |logAxial G.axial p-logAxial F.axial p-offset F G p| ≤ C*axisDist c d p
   evenTwist : ∀ p∈Rect a b c d, |directional (directions 1) F.twist p|≤C*axisDist c d p
+
+/-- On top of the shared conical and twist data, two pointwise horizon densities match. -/
+structure PhysicalRodData (a b c d C : ℝ) (F G : VacuumFields) : Prop
+    extends RegularRodPair a b c d C F G where
+  horizonDensity : ∀ p∈Rect a b c d, |offset F G p|≤C*horizonDist a b p
+
+/-- Three individual physical traces, not traces of a comparison current:
+log relative horizon density, axial length, and coordinate derivative of lapse. -/
+structure HorizonFace where
+  offset : ℝ → ℝ
+  axial : ℝ → ℝ
+  lapseNormal : ℝ → ℝ
+  continuous_offset : Continuous offset
+  continuous_axial : Continuous axial
+  continuous_normal : Continuous lapseNormal
+
+def HorizonFace.current (H : HorizonFace) (μ y : ℝ) : ℝ :=
+  -(2*μ⁻¹^2)*(H.offset y*H.axial y*H.lapseNormal y)
+
+theorem HorizonFace.continuous_current (H : HorizonFace) {μ : ℝ} : Continuous (H.current μ) :=
+  continuous_const.mul ((H.continuous_offset.mul H.continuous_axial).mul H.continuous_normal)
+
+/-- Signed inward-lapse-weighted integral of the logarithmic area-density ratio on the two
+horizons. The normal derivative uses increasing rectangle coordinate on *both* faces. -/
+def horizonEntropy (μ c d : ℝ) (L R : HorizonFace) : ℝ :=
+  ∫y in c..d, R.current μ y-L.current μ y
+
+/-- Inward lapse derivative has opposite coordinate signs at the two ends.
+Thus pointwise domination of both area-density profiles implies a nonnegative
+single entropy. No sign on the twist is used in this elementary implication. -/
+theorem horizonEntropy_nonneg_of_domination {μ c d : ℝ} (hy : c≤d) {L R : HorizonFace}
+    (h : ∀y∈Set.Icc c d, 0≤L.offset y ∧ 0≤R.offset y ∧ 0≤L.axial y ∧ 0≤R.axial y ∧
+      0≤L.lapseNormal y ∧ R.lapseNormal y≤0) :
+    0≤horizonEntropy μ c d L R := by
+  apply intervalIntegral.integral_nonneg hy
+  intro y iy
+  obtain ⟨dL,dR,vL,vR,nL,nR⟩ := h y iy
+  unfold HorizonFace.current
+  have wl : 0≤L.offset y*L.axial y*L.lapseNormal y := mul_nonneg (mul_nonneg dL vL) nL
+  have wr : R.offset y*R.axial y*R.lapseNormal y≤0 := mul_nonpos_of_nonneg_of_nonpos (mul_nonneg dR vR) nR
+  have w : 0≤2*μ⁻¹^2 := by positivity
+  exact sub_nonneg.mpr ((mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr w) wl).trans
+    (mul_nonneg_of_nonpos_of_nonpos (neg_nonpos.mpr w) wr))
+
+/-- Individual physical fields approach their traces linearly in normal distance.
+Neither trace of the logarithmic density offset is required to vanish. -/
+def HasHorizonTraces (a b c d C : ℝ) (dk V U : OrbitPlane→ℝ) (L R : HorizonFace) : Prop :=
+  ∀ p∈Rect a b c d, let H := if p.1≤(a+b)/2 then L else R
+    let t:=horizonDist a b p
+    |H.offset p.2|≤C ∧ |H.axial p.2|≤C ∧ |H.lapseNormal p.2|≤C ∧
+    |dk p-H.offset p.2|≤C*t ∧ |V p-H.axial p.2|≤C*t ∧
+    |directional (directions 0) U p-H.lapseNormal p.2|≤C*t
 
 /-- The oriented inverse twist equation for the real frame-dragging
 potential in the ansatz dφ−ω dt. For μ>0, the Hodge rotation has the

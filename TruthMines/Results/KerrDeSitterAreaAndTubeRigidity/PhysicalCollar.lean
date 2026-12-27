@@ -82,10 +82,10 @@ private theorem numerical_rates {C L A l δ t y r b : ℝ}
 
 /-- Bounds on the two metric fields imply the exact flux controls for the
 canonical geodesic. No velocity of an unknown interpolation is assumed. -/
-theorem physical_rods {a b c d C μ Λ : ℝ} (hC : 1≤C) {F G : VacuumFields}
+theorem open_physical_rods {a b c d C μ Λ : ℝ} (hC : 1≤C) {F G : VacuumFields}
     (hF : F.Solves μ Λ (Rect a b c d)) (hG : G.Solves μ Λ (Rect a b c d))
-    (h : PhysicalRodData a b c d C F G) :
-    ∃ M : ℝ, 0 ≤ M ∧ MatchedRods a b c d M F G (Uarc F G) (Yarc F G) ∧
+    (h : RegularRodPair a b c d C F G) :
+    ∃ M : ℝ, C ≤ M ∧ OpenRodComparison a b c d M F G (Uarc F G) (Yarc F G) ∧
       RadiusCollar a b c d M F ∧ RadiusCollar a b c d M G := by
   have c0 : 0≤C := by linarith
   obtain ⟨L,hL,vel⟩ := velocity_bounds (hi:=exp C) (exp_pos (-C)) (sq_nonneg C)
@@ -93,7 +93,6 @@ theorem physical_rods {a b c d C μ Λ : ℝ} (hC : 1≤C) {F G : VacuumFields}
   have lc := mul_nonneg hL c0
   have lcc := mul_nonneg hL (sq_nonneg C)
   have cM : C ≤ M := by dsimp [M]; nlinarith [sq_nonneg C]
-  have m0 : 0≤M := c0.trans cM
   have m2 : 2*C^2≤M := by dsimp [M]; nlinarith
   have rates (p : OrbitPlane) (ip : p∈Rect a b c d) :
       |speed (Uarc F G) 0 p-offset F G p|≤M ∧
@@ -127,7 +126,7 @@ theorem physical_rods {a b c d C μ Λ : ℝ} (hC : 1≤C) {F G : VacuumFields}
     rw [I.1,I.2,eu]
     refine ⟨est.1.trans ?_,est.2.1.trans ?_,est.2.2.trans (mul_le_mul_of_nonneg_right ?_ t0)⟩ <;>
       dsimp [M] <;> nlinarith [sq_nonneg C]
-  refine ⟨M,m0,?_,edge_radius c0 m2 hF h.firstEdges,edge_radius c0 m2 hG h.secondEdges⟩
+  refine ⟨M,cM,?_,edge_radius c0 m2 hF h.firstEdges,edge_radius c0 m2 hG h.secondEdges⟩
   constructor
   · intro p ip j
     obtain ⟨u,v,du,dv⟩ := h.firstEdges.bounds p ip j
@@ -136,11 +135,21 @@ theorem physical_rods {a b c d C μ Λ : ℝ} (hC : 1≤C) {F G : VacuumFields}
       du.trans cM,dv.trans cM,dy.trans cM⟩
   · intro p ip
     have hz : 0≤horizonDist a b p := le_min (sub_nonneg.mpr ip.1.1.le) (sub_nonneg.mpr ip.1.2.le)
-    exact ⟨(h.firstEdges.horizon p ip).trans (mul_le_mul_of_nonneg_right cM hz),
-      (h.horizonDensity p ip).trans (mul_le_mul_of_nonneg_right cM hz)⟩
+    exact (h.firstEdges.horizon p ip).trans (mul_le_mul_of_nonneg_right cM hz)
   · intro p ip
     have hz : 0≤axisDist c d p := le_min (sub_nonneg.mpr ip.2.1.le) (sub_nonneg.mpr ip.2.2.le)
     exact ⟨(h.firstEdges.axis p ip).trans (mul_le_mul_of_nonneg_right cM hz),(rates p ip).2.2,
       (h.evenTwist p ip).trans (mul_le_mul_of_nonneg_right cM hz)⟩
+
+theorem physical_rods {a b c d C μ Λ : ℝ} (hC : 1≤C) {F G : VacuumFields}
+    (hF : F.Solves μ Λ (Rect a b c d)) (hG : G.Solves μ Λ (Rect a b c d))
+    (h : PhysicalRodData a b c d C F G) :
+    ∃ M : ℝ, 0 ≤ M ∧ MatchedRods a b c d M F G (Uarc F G) (Yarc F G) ∧
+      RadiusCollar a b c d M F ∧ RadiusCollar a b c d M G := by
+  obtain ⟨M,hM,r,hF',hG'⟩ := open_physical_rods hC hF hG h.toRegularRodPair
+  refine ⟨M,by linarith,⟨r,?_⟩,hF',hG'⟩
+  intro p ip
+  exact (h.horizonDensity p ip).trans (mul_le_mul_of_nonneg_right hM
+    (le_min (sub_nonneg.mpr ip.1.1.le) (sub_nonneg.mpr ip.1.2.le)))
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Routhian

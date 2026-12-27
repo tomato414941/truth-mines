@@ -33,7 +33,7 @@ theorem rod_endpoints {Λ μ b b' k₀ δk : ℝ} (hl : 0<Λ) (hm : μ≠0)
     (ends : constraint Λ μ b b' (fun s => k₀+δk*s) u X Z 0 =
       constraint Λ μ b b' (fun s => k₀+δk*s) u X Z 1)
     (vanish : rate Λ μ b' (fun s => k₀+δk*s) u X Z 0=0) :
-    u 1-u 0=2*δk ∧ Y 1=Y 0 ∧ X.V 1=X.V 0 := by
+    u 1-u 0=2*δk ∧ Y 1=Y 0 ∧ X.V 1=X.V 0 ∧ Z.V 1=Z.V 0 := by
   let k := fun s : ℝ => k₀+δk*s
   have dk (s : ℝ) : HasDerivAt k δk s := by
     simpa [k] using ((hasDerivAt_id s).const_mul δk).const_add k₀
@@ -46,8 +46,11 @@ theorem rod_endpoints {Λ μ b b' k₀ δk : ℝ} (hl : 0<Λ) (hm : μ≠0)
   refine ⟨secant (fun s i => (ds s i).1) (fun s i => ?_),?_,?_⟩
   · rw [←(vel s i).1, (dk s).deriv]
   · exact sub_eq_zero.mp (secant (fun s i => (ds s i).2.1) (fun s i => (vel s i).2.1))
-  · exact sub_eq_zero.mp (secant (fun s i => (ds s i).2.2.2.1.dV.differentiableAt)
-      (fun s i => ((ds s (Ioo_subset_Icc_self i)).2.2.2.1.dV.deriv).trans (vel s i).2.2.1))
+  · constructor
+    · exact sub_eq_zero.mp (secant (fun s i => (ds s i).2.2.2.1.dV.differentiableAt)
+        (fun s i => ((ds s (Ioo_subset_Icc_self i)).2.2.2.1.dV.deriv).trans (vel s i).2.2.1))
+    · exact sub_eq_zero.mp (secant (fun s i => (ds s i).2.2.2.2.dV.differentiableAt)
+        (fun s i => ((ds s (Ioo_subset_Icc_self i)).2.2.2.2.dV.deriv).trans (vel s i).2.2.2))
 
 /-- A zero spatial derivative makes the logarithmic scale constant along
 each whole transverse line. A linear approach to zero at one rod therefore

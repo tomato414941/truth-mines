@@ -113,6 +113,25 @@ def Claim.horizonRigidity : Prop :=
     let G := Routhian.Nariai.fields t
     let Ω := Routhian.Rect 0 Real.pi 0 Real.pi
     F.Solves 1 1 Ω ∧ G.Solves 1 1 Ω ∧ F.ErnstRegular Ω ∧ G.ErnstRegular Ω ∧
-      ∃ C : ℝ, 1 ≤ C ∧ Routhian.PhysicalRodData 0 Real.pi 0 Real.pi C F G
+      ∃ C : ℝ, 1 ≤ C ∧ Routhian.PhysicalRodData 0 Real.pi 0 Real.pi C F G ∧
+        ∃ L R : Routhian.HorizonFace, Routhian.HasHorizonTraces 0 Real.pi 0 Real.pi C
+          (Routhian.offset F G) F.axial F.lapse L R ∧ Routhian.horizonEntropy 1 0 Real.pi L R=0
+
+/-- Signed two-horizon entropy comparison with common conical and twist data:
+no pointwise equality of the two horizon area-density functions is assumed. -/
+def Claim.horizonEntropyRigidity : Prop :=
+  ∀ {μ Λ a b c d C : ℝ}, μ ≠ 0 → 0 < Λ → a < b → c < d → 1 ≤ C →
+  ∀ {F G : Routhian.VacuumFields},
+    F.Solves μ Λ (Routhian.Rect a b c d) → G.Solves μ Λ (Routhian.Rect a b c d) →
+    F.ErnstRegular (Routhian.Rect a b c d) → G.ErnstRegular (Routhian.Rect a b c d) →
+    Routhian.RegularRodPair a b c d C F G → ∀ L R : Routhian.HorizonFace,
+    Routhian.HasHorizonTraces a b c d C (Routhian.offset F G) F.axial F.lapse L R →
+    Routhian.horizonEntropy μ c d L R ≤ 0 ∧
+    (0 ≤ Routhian.horizonEntropy μ c d L R →
+      F.MetricReconstruction G μ (Routhian.Rect a b c d)) ∧
+    (Routhian.horizonEntropy μ c d L R = 0 ↔
+      ∃ s : ℝ, 0<s ∧ ∀p∈Routhian.Rect a b c d,
+        G.axial p=F.axial p ∧ G.twist p=F.twist p ∧ G.conformal p=F.conformal p ∧
+        G.lapse p=s*F.lapse p)
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity

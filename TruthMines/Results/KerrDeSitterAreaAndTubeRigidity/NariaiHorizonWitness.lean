@@ -112,16 +112,14 @@ theorem two_clocks {s t : ℝ} (hs : 0<s) (ht : 0<t) :
   have hc : 1≤C := le_max_left _ _
   have c0 : 0≤C := by linarith
   have off : offset (fields s) (fields t) = fun _ => 0 := by funext p; exact sub_self _
-  refine ⟨C,hc,edges hs ((le_max_left _ _).trans (le_max_right _ _)) hc,
-    edges ht ((le_max_right _ _).trans (le_max_right _ _)) hc,?_,?_,?_,?_,?_⟩
+  refine ⟨C,hc,⟨⟨edges hs ((le_max_left _ _).trans (le_max_right _ _)) hc,
+    edges ht ((le_max_right _ _).trans (le_max_right _ _)) hc,?_,?_,?_,?_⟩,?_⟩⟩
   · intro p hp j
     rw [off]; simp [fields,directional_const,c0]
   · intro p ip
     have v := sin_pos_of_pos_of_lt_pi ip.2.1 ip.2.2
     change |(0:ℝ)-0|≤C*sin p.2^3
     simp only [sub_self,abs_zero]; positivity
-  · intro p ip; rw [off]; simp only [abs_zero]
-    exact mul_nonneg c0 (le_min (by linarith [ip.1.1]) (by linarith [ip.1.2]))
   · intro p ip; rw [off]
     change |logAxial V p - logAxial V p - 0| ≤ C * axisDist 0 π p
     simp only [sub_self,abs_zero]
@@ -130,5 +128,46 @@ theorem two_clocks {s t : ℝ} (hs : 0<s) (ht : 0<t) :
     change |directional (directions 1) (fun _ : OrbitPlane => (0:ℝ)) p| ≤ C*axisDist 0 π p
     rw [directional_const,abs_zero]
     exact mul_nonneg c0 (le_min (by linarith [ip.2.1]) (by linarith [ip.2.2]))
+  · intro p ip; rw [off]; simp only [abs_zero]
+    exact mul_nonneg c0 (le_min (by linarith [ip.1.1]) (by linarith [ip.1.2]))
+
+/-- The two inward lapse slopes have opposite coordinate signs. The bound works at
+the horizon-axis corners as well as on compact subsets of each rod. -/
+theorem signed_traces {s t C : ℝ} (hs : 0<s) (hc : 1≤C) (hsc : s≤C) :
+    ∃ L R : HorizonFace, HasHorizonTraces 0 π 0 π C (offset (fields s) (fields t)) V (U s) L R ∧
+      horizonEntropy 1 0 π L R=0 := by
+  let H := fun k : ℝ => (⟨fun _ => 0,sin,fun _ => k,continuous_const,
+    continuous_sin,continuous_const⟩ : HorizonFace)
+  refine ⟨H s,H (-s),?_,?_⟩
+  · intro p ip
+    have off : offset (fields s) (fields t) p=0 := sub_self _
+    have h0 : (0:ℝ)≤C:=by linarith
+    have t0 : 0≤horizonDist 0 π p :=
+      le_min (sub_nonneg.mpr ip.1.1.le) (sub_nonneg.mpr ip.1.2.le)
+    have mt:=mul_nonneg h0 t0
+    have der : directional (directions 0) (U s) p=s*cos p.1 := congrFun (dU s).1 p
+    dsimp only
+    split
+    · rename_i l
+      have dist : horizonDist 0 π p=p.1 := by
+        change min (p.1-0) (π-p.1)=_; rw [min_eq_left (by linarith),sub_zero]
+      have lip:=abs_cos_sub_cos_le p.1 0
+      rw [cos_zero,sub_zero,abs_of_pos ip.1.1] at lip
+      refine ⟨by simpa [H] using h0,(abs_sin_le_one _).trans hc,by simpa [H,abs_of_pos hs] using hsc,
+        by simpa [H,off] using mt,by simpa [H,V] using mt,?_⟩
+      change |directional (directions 0) (U s) p - s| ≤ C * horizonDist 0 π p
+      rw [der,dist,show s*cos p.1-s=s*(cos p.1-1) by ring,abs_mul,abs_of_pos hs]
+      exact mul_le_mul hsc lip (abs_nonneg _) h0
+    · rename_i r
+      have dist : horizonDist 0 π p=π-p.1 := by
+        change min (p.1-0) (π-p.1)=_; rw [min_eq_right (by linarith)]
+      have lip:=abs_cos_sub_cos_le p.1 π
+      rw [cos_pi,abs_of_neg (sub_neg.mpr ip.1.2),neg_sub] at lip
+      refine ⟨by simpa [H] using h0,(abs_sin_le_one _).trans hc,by simpa [H,abs_of_pos hs] using hsc,
+        by simpa [H,off] using mt,by simpa [H,V] using mt,?_⟩
+      change |directional (directions 0) (U s) p - (-s)| ≤ C * horizonDist 0 π p
+      rw [der,dist,show s*cos p.1-(-s)=s*(cos p.1-(-1)) by ring,abs_mul,abs_of_pos hs]
+      exact mul_le_mul hsc lip (abs_nonneg _) h0
+  · simp [horizonEntropy,H,HorizonFace.current]
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Routhian.Nariai

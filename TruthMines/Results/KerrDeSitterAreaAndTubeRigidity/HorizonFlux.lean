@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.FourCurrentBoundary
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.TraceFlux
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.HorizonModel
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.RouthianVariational
 import Mathlib.Tactic
 
@@ -99,5 +100,77 @@ theorem horizon_flux_zero_of_rod_bounds {a b c d μ M : ℝ} (hab : a<b) (hcd : 
     rw [abs_mul]; change |(1:ℝ)| * |routhianVariationFlux U V Y dk du dY 1 p|≤_
     rw [abs_one,expand_flux _ _ _ _ _ _ _ _ (smooth p ip).1 (smooth p ip).2]
     exact (mul_le_mul (le_max_right _ _) e (abs_nonneg _) wpos).trans_eq (by ring)
+
+private theorem triple_trace {u v w U V W M t : ℝ}
+    (_hu : |u|≤M) (hv : |v|≤M) (hw : |w|≤M) (hU : |U|≤M) (hV : |V|≤M)
+    (tu : |u-U|≤M*t) (tv : |v-V|≤M*t) (tw : |w-W|≤M*t) :
+    |u*v*w-U*V*W|≤3*M^3*t := by
+  have h1 := small_first tu hv hw; have h2 := small_second hU tv hw
+  have h3 := small_third hU hV tw
+  rw [show u*v*w-U*V*W=(u-U)*v*w+U*(v-V)*w+U*V*(w-W) by ring]
+  exact (abs_add_le _ _).trans (by linarith [abs_add_le ((u-U)*v*w) (U*(v-V)*w)])
+
+/-- The limit is computed from three physical traces on each horizon. -/
+theorem horizon_flux_of_physical_traces {a b c d μ M : ℝ} (hab : a<b) (hcd : c<d) (hm : 0≤M)
+    (U V Y dk du dY : (ℝ×ℝ)→ℝ)
+    (smooth : ∀ p∈Ioo a b ×ˢ Ioo c d, DifferentiableAt ℝ U p ∧ DifferentiableAt ℝ V p)
+    (bulk : ∀ p∈Ioo a b ×ˢ Ioo c d, ∀i : Fin 2,
+      let D:=directional (directions i)
+      |U p|≤M ∧ |V p|≤M ∧ |dk p|≤M ∧ |du p-dk p|≤M ∧ |dY p/V p^3|≤M ∧
+      |D dk p|≤M ∧ |D U p|≤M ∧ |D V p|≤M ∧ |D Y p|≤M)
+    (horizon : ∀ p∈Ioo a b ×ˢ Ioo c d, |U p|≤M*min (p.1-a) (b-p.1))
+    (axis : ∀ p∈Ioo a b ×ˢ Ioo c d,
+      let t:=min (p.2-c) (d-p.2); |V p|≤M*t ∧ |du p-dk p|≤M*t ∧
+       |directional (directions 1) Y p|≤M*t)
+    (P Q : HorizonFace) (T : HasHorizonTraces a b c d M dk V U P Q)
+    (cont : ContinuousOn (fun p => conformalWeights μ 0 p *
+      routhianVariationFlux U V Y dk du dY 0 p) (Ioo a b ×ˢ Ioo c d)) :
+    Tendsto (shrunkRectBoundaryFlux a b c d (conformalWeights μ)
+      (routhianVariationFlux U V Y dk du dY)) (𝓝[>] 0) (𝓝 (horizonEntropy μ c d P Q)) := by
+  let J:=routhianVariationFlux U V Y dk du dY
+  let W:=max (μ⁻¹^2) 1
+  have wpos : 0≤W := (show (0:ℝ)≤1 by norm_num).trans (le_max_right _ _)
+  have eq : shrunkRectBoundaryFlux a b c d (conformalWeights μ) J =
+      shrunkRectBoundaryFlux a b c d (fun _ _ => 1) (fun i p => conformalWeights μ i p*J i p) := by
+    funext t; simp only [shrunkRectBoundaryFlux,one_mul]
+  change Tendsto (shrunkRectBoundaryFlux a b c d (conformalWeights μ) J) _ _
+  rw [eq]
+  apply rectFlux_tendsto_traces (C:=W*(12*M^3)) hab hcd (by positivity)
+    P.continuous_current Q.continuous_current cont
+  · intro p ip
+    obtain ⟨_,hV,hk,hf,hy,hdk,hU',hV',hY'⟩ := bulk p ip 0
+    have su := horizon p ip
+    let H := if p.1≤(a+b)/2 then P else Q
+    let t := min (p.1-a) (b-p.1)
+    have ht : 0≤t := le_min (by linarith [ip.1.1]) (by linarith [ip.1.2])
+    obtain ⟨hK,hA,_,tK,tA,tN⟩ := T p ip
+    change |H.offset p.2| ≤ M at hK
+    change |H.axial p.2| ≤ M at hA
+    have hprod := triple_trace hk hV hU' hK hA tK tA tN
+    have p1 := small_first su hV hdk; have p2 := small_first su hf hV'
+    have p3 := small_first su hy hY'
+    have hdiff : |routhianVariationFlux U V Y dk du dY 0 p +
+        2*(H.offset p.2*H.axial p.2*H.lapseNormal p.2)| ≤12*M^3*t := by
+      rw [expand_flux _ _ _ _ _ _ _ _ (smooth p ip).1 (smooth p ip).2]
+      have a0:=abs_le.mp p1; have b0:=abs_le.mp p2; have c0:=abs_le.mp p3
+      have d0:=abs_le.mp hprod
+      apply abs_le.mpr; constructor <;> dsimp only [t] at * <;> linarith
+    have side : sideValue a b (P.current μ) (Q.current μ) p = H.current μ p.2 := by
+      dsimp [sideValue,H]; split <;> rfl
+    rw [side,show conformalWeights μ 0 p*J 0 p-H.current μ p.2 =
+      μ⁻¹^2*(J 0 p+2*(H.offset p.2*H.axial p.2*H.lapseNormal p.2)) by
+      unfold HorizonFace.current;change μ⁻¹^2*_-_=_;ring,abs_mul,abs_of_nonneg (sq_nonneg _)]
+    exact (mul_le_mul (le_max_left _ _) hdiff (abs_nonneg _) wpos).trans_eq (by ring)
+  · intro p ip
+    obtain ⟨hU,hV,hk,hf,hy,hdk,hU',hV',hY'⟩:=bulk p ip 1
+    obtain ⟨sv,sf,st⟩:=axis p ip
+    have e:=bound_four (small_second hU sv hdk) (small_second hk sv hU')
+      (small_second hU sf hV') (small_third hU hy st)
+    rw [abs_mul]; change |(1:ℝ)| * |routhianVariationFlux U V Y dk du dY 1 p|≤_
+    rw [abs_one,expand_flux _ _ _ _ _ _ _ _ (smooth p ip).1 (smooth p ip).2]
+    have hle : (7:ℝ)*M^3 ≤ 12*M^3 := by nlinarith [pow_nonneg hm 3]
+    have tpos := le_min (sub_nonneg.mpr ip.2.1.le) (sub_nonneg.mpr ip.2.2.le)
+    exact (mul_le_mul (le_max_right _ _) e (abs_nonneg _) wpos).trans
+      (by nlinarith [mul_nonneg wpos (mul_nonneg (sub_nonneg.mpr hle) tpos)])
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Routhian

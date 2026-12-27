@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.NariaiHorizonWitness
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.HorizonMetric
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.SignedBoyerShift
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.GeometricKernel
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.RodTraceEstimate
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.ExactGeometricExterior
@@ -107,7 +108,27 @@ public theorem horizonRigidity : Claim.horizonRigidity := by
       fun q iq eq => Routhian.normalized_lapse_at_one_point hm hl hx hy hc hF hG rF rG h iq eq,
       Routhian.metric_reconstruction hm hl hx hy hc hF hG rF rG h⟩
   · intro s t hs ht
+    obtain ⟨C,hc,edges⟩ := Routhian.Nariai.two_clocks hs ht
+    have i : (Real.pi/2,Real.pi/2)∈Routhian.Rect 0 Real.pi 0 Real.pi :=
+      ⟨⟨by linarith [Real.pi_pos],by linarith [Real.pi_pos]⟩,
+       ⟨by linarith [Real.pi_pos],by linarith [Real.pi_pos]⟩⟩
+    have sc : s≤C := by
+      simpa [Routhian.Nariai.fields,Routhian.Nariai.U,abs_of_pos hs] using (edges.firstEdges.bounds _ i 0).1
     exact ⟨Routhian.Nariai.solves hs, Routhian.Nariai.solves ht, Routhian.Nariai.ernstRegular s,
-      Routhian.Nariai.ernstRegular t, Routhian.Nariai.two_clocks hs ht⟩
+      Routhian.Nariai.ernstRegular t, C,hc,edges,Routhian.Nariai.signed_traces hs hc sc⟩
+
+/-- A single sign test on field traces determines the Lorentzian metric on the coordinate
+cover. The potential comparison itself is strictly negative unless the fields agree
+up to their clock gauge. -/
+public theorem horizonEntropyRigidity : Claim.horizonEntropyRigidity := by
+  intro μ Λ a b c d C hm hl hx hy hc F G hF hG rF rG h L R tr
+  have result := Routhian.signed_horizon_rigidity hm hl hx hy hc hF hG rF rG h L R tr
+  refine ⟨result.1, fun hn => Routhian.metric_reconstruction_of_fields hm hF hG (result.2 hn),
+    fun eq => result.2 eq.ge, ?_⟩
+  rintro ⟨_,_,eq⟩
+  apply Routhian.horizonEntropy_zero_of_equal_density hx hy (by linarith : 0≤C) tr
+  intro p ip
+  obtain ⟨ax,_,cf,_⟩ := eq p ip
+  simp [Routhian.offset,Routhian.VacuumFields.k,Routhian.logArea,ax,cf]
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity

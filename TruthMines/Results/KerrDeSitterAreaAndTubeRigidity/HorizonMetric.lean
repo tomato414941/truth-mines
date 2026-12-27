@@ -30,15 +30,15 @@ private def cyclicChange (s B : ℝ) (hs : s ≠ 0) : OrbitPlane ≃L[ℝ] Orbit
       map_smul' := by
         rintro r ⟨x,y⟩; apply Prod.ext <;> simp [smul_eq_mul] <;> ring }
 
-theorem metric_reconstruction {μ Λ a b c d C : ℝ}
-    (hm : μ ≠ 0) (hl : 0 < Λ) (hx : a < b) (hy : c < d) (hc : 1 ≤ C)
+theorem metric_reconstruction_of_fields {μ Λ a b c d : ℝ}
+    (hm : μ ≠ 0)
     {F G : VacuumFields}
     (hF : F.Solves μ Λ (Rect a b c d)) (hG : G.Solves μ Λ (Rect a b c d))
-    (rF : F.ErnstRegular (Rect a b c d)) (rG : G.ErnstRegular (Rect a b c d))
-    (h : PhysicalRodData a b c d C F G) : F.MetricReconstruction G μ (Rect a b c d) := by
+    (rigid : ∃ s : ℝ, 0<s ∧ ∀p∈Rect a b c d, G.axial p=F.axial p ∧ G.twist p=F.twist p ∧
+      G.conformal p=F.conformal p ∧ G.lapse p=s*F.lapse p) : F.MetricReconstruction G μ (Rect a b c d) := by
   refine ⟨shift_exists hm hF,shift_exists hm hG,?_⟩
   intro angle ψ w f
-  obtain ⟨s,hs,eq⟩ := physical_horizon_rigidity hm hl hx hy hc hF hG rF rG h
+  obtain ⟨s,hs,eq⟩ := rigid
   obtain ⟨B,k⟩ := shifts_compare w f (s:=s) (fun p ip => ⟨(eq p ip).1,(eq p ip).2.1,(eq p ip).2.2.2⟩)
   let E := (chartProduct.trans ((ContinuousLinearEquiv.refl ℝ OrbitPlane).prodCongr
     (cyclicChange s B hs.ne'))).trans chartProduct.symm
@@ -52,5 +52,13 @@ theorem metric_reconstruction {μ Λ a b c d C : ℝ}
   obtain ⟨v0,_,a0,u0⟩ := eq _ ip
   simp only [VacuumFields.metric,e,v0,a0,u0,k _ ip]
   ring
+
+theorem metric_reconstruction {μ Λ a b c d C : ℝ}
+    (hm : μ ≠ 0) (hl : 0 < Λ) (hx : a < b) (hy : c < d) (hc : 1 ≤ C)
+    {F G : VacuumFields}
+    (hF : F.Solves μ Λ (Rect a b c d)) (hG : G.Solves μ Λ (Rect a b c d))
+    (rF : F.ErnstRegular (Rect a b c d)) (rG : G.ErnstRegular (Rect a b c d))
+    (h : PhysicalRodData a b c d C F G) : F.MetricReconstruction G μ (Rect a b c d) := by
+  exact metric_reconstruction_of_fields hm hF hG (physical_horizon_rigidity hm hl hx hy hc hF hG rF rG h)
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Routhian

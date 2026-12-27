@@ -45,7 +45,7 @@ def routhianFirstVarResidual
     (du₀ p / (V₁ p) ^ 4) * conformalDot μ Y₁ Y₁ p +
     (1 / (V₁ p) ^ 4) * conformalDot μ Y₁ dY₀ p
 
-/-- **Theorem 4A — Strict Geodesic Convexity of the Hyperbolic Routhian Potential**:
+/-- **Geodesic convexity of the hyperbolic Routhian potential, with null directions**:
 Along any 1-parameter `ℝ_k × ℍ²` geodesic interpolation `(k(s), u(s), Y(s))` solving
 `k''(s) = 0` and `u''(s) = -e^{-2 u(s)} (Y'(s))²` (`0 < Λ`), the cosmological Routhian
 potential `2 Λ e^{2 k(s) - u(s)}` has second derivative
@@ -112,7 +112,7 @@ theorem routhian_geodesic_second_deriv
     rw [hku, sub_self, hY0]
     ring
 
-/-- **Theorem 4B — Universal Pointwise Routhian First-Variation Divergence Identity**:
+/-- **Pointwise Routhian first-variation divergence identity**:
 `div_μ J₁ = (U₁ V₁) F'(0) - 2 δk (U₁ eq_V + V₁ eq_U) + 2 U₁ u̇₀ eq_V + Ẏ₀ eq_Y`. -/
 theorem routhian_variation_weightedDivergence_eq
     (μ Λ : ℝ) {U₁ V₁ a₁f Y₁ dk du₀ dY₀ : OrbitPlane → ℝ} {p : OrbitPlane}
@@ -255,13 +255,37 @@ theorem routhian_variation_weightedDivergence_eq
   field_simp [hU₁_ne, hV₁_ne]
   ring
 
-/-- **Theorem 4C — Global 1D Horizon Area-Density Monotonicity and Uniqueness**:
-For any `C²` conformal solution `(U₁, V₁, a₁f, Y₁)` of `(eq_V, eq_U, eq_Y) = 0` on
-`U = (a₁, b₁) × (a₂, b₂)` (`0 < U₁`, `0 < V₁`) and variation `(dk, du₀, dY₀)` with
-`F'(0) ≤ 0` everywhere on `U` whose shrunk-rectangle Routhian flux converges to `Hent`
-as `δ → 0⁺`:
-1. If `∃ p ∈ U, F'(0)(p) < 0`, then `Hent < 0` (`∑_{i=b,c} κ_i¹ ∫_{H_i} ln(dA_i² / dA_i¹) dA_i¹ < 0`);
-2. If `Hent = 0` (matching 1D horizon area densities on both horizons), then `F'(0) ≡ 0` on `U`. -/
+/-- Continuity and one spatial derivative of the weighted horizontal current on the open rectangle. -/
+theorem horizontal_flux_regularity {a₁ b₁ a₂ b₂ : ℝ} (μ : ℝ)
+    {U₁ V₁ Y₁ dk du₀ dY₀ : OrbitPlane → ℝ}
+    (hU₁ : ContDiffOn ℝ 2 U₁ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂))
+    (hV₁ : ContDiffOn ℝ 2 V₁ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂))
+    (hY₁ : ContDiffOn ℝ 2 Y₁ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂))
+    (hdk : ContDiffOn ℝ 2 dk (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂))
+    (hdu₀ : ContDiffOn ℝ 1 du₀ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂))
+    (hdY₀ : ContDiffOn ℝ 1 dY₀ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂))
+    (hv : ∀q∈Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,V₁ q≠0) :
+    ContDiffOn ℝ 1 (fun p => conformalWeights μ 0 p *
+      routhianVariationFlux U₁ V₁ Y₁ dk du₀ dY₀ 0 p) (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂) := by
+  let U := Ioo a₁ b₁ ×ˢ Ioo a₂ b₂
+  have hO : IsOpen U := isOpen_Ioo.prod isOpen_Ioo
+  have hU₁_c1 : ContDiffOn ℝ 1 U₁ U := hU₁.of_le (by norm_num)
+  have hV₁_c1 : ContDiffOn ℝ 1 V₁ U := hV₁.of_le (by norm_num)
+  have hdk_c1 : ContDiffOn ℝ 1 dk U := hdk.of_le (by norm_num)
+  have hUV_c2 : ContDiffOn ℝ 2 (fun q => U₁ q * V₁ q) U := hU₁.mul hV₁
+  have hwY_c1 : ContDiffOn ℝ 1 (fun q => U₁ q / (V₁ q) ^ 3) U :=
+    hU₁_c1.div (hV₁_c1.pow 3) (fun q hq => pow_ne_zero 3 (hv q hq))
+  unfold conformalWeights routhianVariationFlux
+  exact contDiffOn_const.mul
+    ((((((contDiffOn_const.mul (hU₁_c1.mul hV₁_c1)).mul (contDiffOn_dxConformal (k := 1) hO hdk)).sub
+        ((contDiffOn_const.mul hdk_c1).mul (contDiffOn_dxConformal (k := 1) hO hUV_c2))).add
+      (((contDiffOn_const.mul hU₁_c1).mul hdu₀).mul (contDiffOn_dxConformal (k := 1) hO hV₁))).add
+      ((hwY_c1.mul hdY₀).mul (contDiffOn_dxConformal (k := 1) hO hY₁))))
+
+/-- A nonpositive pointwise first variation bounds the total boundary flux.
+On a nonempty rectangle its limit is nonpositive; strict negativity anywhere
+makes the limit negative, and zero flux forces the residual to vanish everywhere.
+The physical identification of the boundary integral is proved separately. -/
 theorem horizon_area_density_relative_entropy_uniqueness
     {μ Λ a₁ b₁ a₂ b₂ : ℝ} (_hμ : μ ≠ 0)
     {U₁ V₁ a₁f Y₁ dk du₀ dY₀ : OrbitPlane → ℝ} {Hent : ℝ}
@@ -280,6 +304,7 @@ theorem horizon_area_density_relative_entropy_uniqueness
       routhianFirstVarResidual μ Λ V₁ a₁f Y₁ dk du₀ dY₀ p ≤ 0)
     (hFlux : Tendsto (shrunkRectBoundaryFlux a₁ b₁ a₂ b₂ (conformalWeights μ)
       (routhianVariationFlux U₁ V₁ Y₁ dk du₀ dY₀)) (𝓝[>] 0) (𝓝 Hent)) :
+    ((Ioo a₁ b₁ ×ˢ Ioo a₂ b₂ : Set OrbitPlane).Nonempty → Hent ≤ 0) ∧
     ((∃ p ∈ Ioo a₁ b₁ ×ˢ Ioo a₂ b₂,
         routhianFirstVarResidual μ Λ V₁ a₁f Y₁ dk du₀ dY₀ p < 0) → Hent < 0) ∧
     (Hent = 0 →
@@ -293,14 +318,7 @@ theorem horizon_area_density_relative_entropy_uniqueness
   have hUV_c2 : ContDiffOn ℝ 2 (fun q => U₁ q * V₁ q) U := hU₁.mul hV₁
   have hwY_c1 : ContDiffOn ℝ 1 (fun q => U₁ q / (V₁ q) ^ 3) U :=
     hU₁_c1.div (hV₁_c1.pow 3) (fun q hq => pow_ne_zero 3 (hUV_pos q hq).2.ne')
-  have hwF₀ : ContDiffOn ℝ 1
-      (fun p => conformalWeights μ 0 p * routhianVariationFlux U₁ V₁ Y₁ dk du₀ dY₀ 0 p) U := by
-    unfold conformalWeights routhianVariationFlux
-    exact contDiffOn_const.mul
-      ((((((contDiffOn_const.mul (hU₁_c1.mul hV₁_c1)).mul (contDiffOn_dxConformal (k := 1) hO hdk)).sub
-          ((contDiffOn_const.mul hdk_c1).mul (contDiffOn_dxConformal (k := 1) hO hUV_c2))).add
-        (((contDiffOn_const.mul hU₁_c1).mul hdu₀).mul (contDiffOn_dxConformal (k := 1) hO hV₁))).add
-        ((hwY_c1.mul hdY₀).mul (contDiffOn_dxConformal (k := 1) hO hY₁))))
+  have hwF₀ := horizontal_flux_regularity μ hU₁ hV₁ hY₁ hdk hdu₀ hdY₀ (fun p hp => (hUV_pos p hp).2.ne')
   have hwF₁ : ContDiffOn ℝ 1
       (fun p => conformalWeights μ 1 p * routhianVariationFlux U₁ V₁ Y₁ dk du₀ dY₀ 1 p) U := by
     unfold conformalWeights routhianVariationFlux
@@ -406,7 +424,12 @@ theorem horizon_area_density_relative_entropy_uniqueness
       dsimp only [G, DivJ]
       rw [integral_neg, hdiv_flux]
     linarith
-  refine ⟨?_, ?_⟩
+  refine ⟨?_, ?_, ?_⟩
+  · rintro ⟨p, hp⟩
+    obtain ⟨t, _, _, _, _, hsub, hbound⟩ := hSubRectBound p hp
+    have hn : 0 ≤ ∫ q in orbitRect (a₁+t) (b₁-t) (a₂+t) (b₂-t), G q :=
+      setIntegral_nonneg (orbitRect_measurableSet _ _ _ _) (fun q iq => hG_nn q (hsub iq))
+    linarith
   · rintro ⟨p, hpU, hFp_neg⟩
     rcases hSubRectBound p hpU with ⟨δ₀, _, h₁₀, h₂₀, hpR₀, hR₀_sub, hBound⟩
     have hGp_pos : 0 < G p := by

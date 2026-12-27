@@ -24,19 +24,23 @@ namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Routhian
 /-- First-order boundary data. In particular the normalized twists agree
 to sufficiently high order on *both* axis rods, not just at a gauge point.
 Tangential currents are not prescribed. -/
-structure MatchedRods (a b c d M : ℝ) (F G : VacuumFields) (u W : ℝ→OrbitPlane→ℝ) : Prop where
+structure OpenRodComparison (a b c d M : ℝ) (F G : VacuumFields) (u W : ℝ→OrbitPlane→ℝ) : Prop where
   bound : ∀ p∈Ioo a b ×ˢ Ioo c d, ∀i : Fin 2,
     let D:=directional (directions i)
     |F.lapse p|≤M ∧ |F.axial p|≤M ∧ |offset F G p|≤M ∧ |speed u 0 p-offset F G p|≤M ∧
     |speed W 0 p/(F.axial p)^3|≤M ∧ |D (offset F G) p|≤M ∧ |D F.lapse p|≤M ∧
     |D F.axial p|≤M ∧ |D F.twist p|≤M
-  horizon : ∀ p∈Ioo a b ×ˢ Ioo c d,
-    let t:=min (p.1-a) (b-p.1); |F.lapse p|≤M*t ∧ |offset F G p|≤M*t
+  horizonLapse : ∀ p∈Ioo a b ×ˢ Ioo c d,
+    |F.lapse p|≤M*min (p.1-a) (b-p.1)
   axis : ∀ p∈Ioo a b ×ˢ Ioo c d,
     let t:=min (p.2-c) (d-p.2); |F.axial p|≤M*t ∧ |speed u 0 p-offset F G p|≤M*t ∧
       |directional (directions 1) F.twist p|≤M*t
 
-private theorem VacuumFields.Solves.kreg {F : VacuumFields} {μ Λ : ℝ} {Ω : Set OrbitPlane}
+structure MatchedRods (a b c d M : ℝ) (F G : VacuumFields) (u W : ℝ→OrbitPlane→ℝ) : Prop
+    extends OpenRodComparison a b c d M F G u W where
+  horizonDensity : ∀ p∈Ioo a b ×ˢ Ioo c d, |offset F G p|≤M*min (p.1-a) (b-p.1)
+
+theorem VacuumFields.Solves.kreg {F : VacuumFields} {μ Λ : ℝ} {Ω : Set OrbitPlane}
     (h : F.Solves μ Λ Ω) : ContDiffOn ℝ 2 F.k Ω :=
   h.Areg.add (h.Vreg.log (fun p ip => (h.positive p ip).2.ne'))
 
@@ -46,7 +50,7 @@ private theorem VacuumFields.Solves.ureg {F : VacuumFields} {μ Λ : ℝ} {Ω : 
 
 /-- Equality of the actual axial norm, twist and conformal factor, at every
 interior point. The lapse is not part of this conclusion. -/
-theorem horizon_equality {μ Λ a b c d M : ℝ} (hm : μ≠0) (hl : 0<Λ) (hx : a<b) (hy : c<d)
+theorem horizon_comparison_of_flux {μ Λ a b c d M H : ℝ} (hm : μ≠0) (hl : 0<Λ) (hx : a<b) (hy : c<d)
     (hM : 0≤M) {F G : VacuumFields} {u W : ℝ→OrbitPlane→ℝ}
     (hF : F.Solves μ Λ (Ioo a b ×ˢ Ioo c d)) (hG : G.Solves μ Λ (Ioo a b ×ˢ Ioo c d))
     (geo : PlaneGeodesic u W a b c d)
@@ -54,9 +58,14 @@ theorem horizon_equality {μ Λ a b c d M : ℝ} (hm : μ≠0) (hl : 0<Λ) (hx :
     (w0 : W 0=F.twist) (w1 : W 1=G.twist)
     (du : ContDiffOn ℝ 1 (speed u 0) (Ioo a b ×ˢ Ioo c d))
     (dw : ContDiffOn ℝ 1 (speed W 0) (Ioo a b ×ˢ Ioo c d))
-    (rods : MatchedRods a b c d M F G u W) :
+    (flux : Tendsto (shrunkRectBoundaryFlux a b c d (conformalWeights μ)
+      (routhianVariationFlux F.lapse F.axial F.twist (offset F G) (speed u 0) (speed W 0)))
+      (𝓝[>] 0) (𝓝 H))
+    (scale : (∀ p∈Ioo a b ×ˢ Ioo c d, |offset F G p|≤M*(p.1-a)) ∨
+      (∀ p∈Ioo a b ×ˢ Ioo c d, |u 1 p-u 0 p-offset F G p|≤M*(p.2-c))) :
+    H ≤ 0 ∧ (H = 0 →
     ∀ p∈Ioo a b ×ˢ Ioo c d,
-      G.axial p=F.axial p ∧ G.twist p=F.twist p ∧ G.conformal p=F.conformal p := by
+      G.axial p=F.axial p ∧ G.twist p=F.twist p ∧ G.conformal p=F.conformal p) := by
   let Ω := Ioo a b ×ˢ Ioo c d
   have op : IsOpen Ω := isOpen_Ioo.prod isOpen_Ioo
   let δ:=offset F G
@@ -104,32 +113,46 @@ theorem horizon_equality {μ Λ a b c d M : ℝ} (hm : μ≠0) (hl : 0<Λ) (hx :
     exact (segment_rigidity hl hm (Y:=atPoint W p) (fun s it =>
       ⟨(dk s).differentiableAt,(geo.slices it i).1, by rw [dk']; exact hasDerivAt_const s (δ p),
         (geo.slices it i).2.2⟩) (ends p i)).1
-  have flux:=horizon_flux_zero_of_rod_bounds (μ:=μ) hx hy hM F.lapse F.axial F.twist
-    δ (speed u 0) (speed W 0) (fun p i => ⟨(hF.Ureg.contDiffAt (op.mem_nhds i)).differentiableAt (by norm_num),
-    (hF.Vreg.contDiffAt (op.mem_nhds i)).differentiableAt (by norm_num)⟩) rods.bound rods.horizon rods.axis
-  have V0:=(horizon_area_density_relative_entropy_uniqueness hm hF.Ureg hF.Vreg hF.Yreg hd du dw
-    hF.Areg.continuousOn hF.positive hF.equationV hF.equationU hF.equationY SG flux).2 rfl
-  have E (p : OrbitPlane) (i : p∈Ω) : u 1 p-u 0 p=2*δ p ∧ W 1 p=W 0 p ∧ (X p).V 1=(X p).V 0 :=
+  have sign := horizon_area_density_relative_entropy_uniqueness hm hF.Ureg hF.Vreg hF.Yreg hd du dw
+    hF.Areg.continuousOn hF.positive hF.equationV hF.equationU hF.equationY SG flux
+  have mid : ((a+b)/2,(c+d)/2)∈Ω := ⟨⟨by linarith, by linarith⟩,⟨by linarith, by linarith⟩⟩
+  refine ⟨sign.1 ⟨_,mid⟩, ?_⟩
+  intro hH
+  have V0 := sign.2.2 hH
+  have E (p : OrbitPlane) (i : p∈Ω) : u 1 p-u 0 p=2*δ p ∧ W 1 p=W 0 p ∧ (X p).V 1=(X p).V 0 ∧ (Z p).V 1=(Z p).V 0 :=
     rod_endpoints hl hm (Y:=atPoint W p) (fun _ s => geo.slices s i) (ends p i) ((r p i).trans (V0 p i))
   intro p i
-  let f := fun x => u 1 (x,p.2)-u 0 (x,p.2)
-  have const : ∀x∈Ioo a b, HasDerivAt f 0 x := by
-    intro x ix
-    have P:=(geo.horizontal p.2 i.2).smoothU
-    have L:=(spatial_derivatives P o ix).1
-    have R':=(spatial_derivatives P z ix).1
-    exact (L.sub R').congr_deriv (sub_eq_zero.mpr (E (x,p.2) ⟨ix,i.2⟩).2.2)
-  have small : ∀x∈Ioo a b, |f x|≤(2*M)*(x-a) := by
-    intro x ix
-    have j : (x,p.2)∈Ω:=⟨ix,i.2⟩
-    have t:=(rods.horizon (x,p.2) j).2
-    change |u 1 (x,p.2)-u 0 (x,p.2)|≤_
-    rw [(E _ j).1,abs_mul]
-    norm_num only [abs_of_pos (show (0:ℝ)<2 by norm_num)]
-    have le:=t.trans (mul_le_mul_of_nonneg_left (min_le_left _ _) hM)
-    linarith
-  have eq:=zero_of_horizon_normalization (show 0≤2*M by positivity) const small p.1 i.1
-  change u 1 p-u 0 p=0 at eq
+  have eq : u 1 p-u 0 p=0 := by
+    rcases scale with hor|axis
+    · let f := fun x => u 1 (x,p.2)-u 0 (x,p.2)
+      have hder : ∀x∈Ioo a b, HasDerivAt f 0 x := by
+        intro x ix
+        have P := (geo.horizontal p.2 i.2).smoothU
+        exact ((spatial_derivatives P o ix).1.sub (spatial_derivatives P z ix).1).congr_deriv
+          (sub_eq_zero.mpr (E (x,p.2) ⟨ix,i.2⟩).2.2.1)
+      have hsmall : ∀x∈Ioo a b, |f x|≤(2*M)*(x-a) := by
+        intro x ix
+        have j : (x,p.2)∈Ω:=⟨ix,i.2⟩
+        change |u 1 (x,p.2)-u 0 (x,p.2)|≤_
+        rw [(E _ j).1, abs_mul]; norm_num only [abs_of_pos (show (0:ℝ)<2 by norm_num)]
+        linarith [hor _ j]
+      exact zero_of_horizon_normalization (by positivity) hder hsmall p.1 i.1
+    · let f := fun y => u 1 (p.1,y)-u 0 (p.1,y)
+      have hder : ∀y∈Ioo c d, HasDerivAt f 0 y := by
+        intro y iy
+        have P := (geo.vertical p.1 i.1).smoothU
+        exact ((spatial_derivatives P o iy).1.sub (spatial_derivatives P z iy).1).congr_deriv
+          (sub_eq_zero.mpr (E (p.1,y) ⟨i.1,iy⟩).2.2.2)
+      have hsmall : ∀y∈Ioo c d, |f y|≤(2*M)*(y-c) := by
+        intro y iy
+        have j : (p.1,y)∈Ω:=⟨i.1,iy⟩
+        have hs:=axis _ j
+        change |u 1 (p.1,y)-u 0 (p.1,y)-δ (p.1,y)|≤M*(y-c) at hs
+        rw [(E _ j).1,show 2*δ (p.1,y)-δ (p.1,y)=δ (p.1,y) by ring] at hs
+        change |u 1 (p.1,y)-u 0 (p.1,y)|≤_
+        rw [(E _ j).1,abs_mul]; norm_num only [abs_of_pos (show (0:ℝ)<2 by norm_num)]
+        linarith
+      exact zero_of_horizon_normalization (by positivity) hder hsmall p.2 i.2
   have dz : δ p=0 := by linarith [(E p i).1]
   rw [u0,u1] at eq
   have logs : Real.log (G.axial p)=Real.log (F.axial p) := by unfold logAxial at eq; linarith
@@ -140,5 +163,27 @@ theorem horizon_equality {μ Λ a b c d M : ℝ} (hm : μ≠0) (hl : 0<Λ) (hx :
   refine ⟨axial,eqY,?_⟩
   change (G.conformal p+Real.log (G.axial p))-(F.conformal p+Real.log (F.axial p))=0 at dz
   linarith
+
+
+/-- Matching pointwise densities on both horizons is a sufficient special case. -/
+theorem horizon_equality {μ Λ a b c d M : ℝ} (hm : μ≠0) (hl : 0<Λ) (hx : a<b) (hy : c<d)
+    (hM : 0≤M) {F G : VacuumFields} {u W : ℝ→OrbitPlane→ℝ}
+    (hF : F.Solves μ Λ (Ioo a b ×ˢ Ioo c d)) (hG : G.Solves μ Λ (Ioo a b ×ˢ Ioo c d))
+    (geo : PlaneGeodesic u W a b c d)
+    (u0 : u 0=logAxial F.axial) (u1 : u 1=logAxial G.axial)
+    (w0 : W 0=F.twist) (w1 : W 1=G.twist)
+    (du : ContDiffOn ℝ 1 (speed u 0) (Ioo a b ×ˢ Ioo c d))
+    (dw : ContDiffOn ℝ 1 (speed W 0) (Ioo a b ×ˢ Ioo c d))
+    (rods : MatchedRods a b c d M F G u W) :
+    ∀ p∈Ioo a b ×ˢ Ioo c d,
+      G.axial p=F.axial p ∧ G.twist p=F.twist p ∧ G.conformal p=F.conformal p := by
+  have op : IsOpen (Ioo a b ×ˢ Ioo c d : Set OrbitPlane) := isOpen_Ioo.prod isOpen_Ioo
+  let δ := offset F G
+  have flux:=horizon_flux_zero_of_rod_bounds (μ:=μ) hx hy hM F.lapse F.axial F.twist
+    δ (speed u 0) (speed W 0) (fun p i => ⟨(hF.Ureg.contDiffAt (op.mem_nhds i)).differentiableAt (by norm_num),
+    (hF.Vreg.contDiffAt (op.mem_nhds i)).differentiableAt (by norm_num)⟩) rods.bound (fun p ip => ⟨rods.horizonLapse p ip,rods.horizonDensity p ip⟩) rods.axis
+  exact (horizon_comparison_of_flux hm hl hx hy hM hF hG geo u0 u1 w0 w1 du dw flux
+    (Or.inl fun p ip => (rods.horizonDensity p ip).trans
+      (mul_le_mul_of_nonneg_left (min_le_left _ _) hM))).2 rfl
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Routhian
