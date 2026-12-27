@@ -455,7 +455,7 @@ private theorem finiteSlope_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y
   have h_inv_sq : 1/(y:ℝ)^2 ≤ 4 := by
     rw [← one_pow 2,← div_pow]
     have h := pow_le_pow_left₀ (by positivity) h_inv 2
-    norm_num at h
+    norm_num at h ⊢
     exact h
   rw [qval_Slope, finiteZetaSlope]
   have hsum : ‖(∑ j∈Finset.range 11, (-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*
@@ -521,7 +521,7 @@ private theorem finiteSlope_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y
     rw [norm_div,norm_one,norm_pow,hny,
       norm_div,Complex.norm_real,Real.norm_of_nonneg hL.1,Complex.norm_ofNat]
     have hh := mul_le_mul hL.2 h_inv (by positivity) (by norm_num)
-    simp only [div_eq_mul_inv,one_mul] at hh ⊢
+    simp only [div_eq_mul_inv,one_mul] at hh h_inv_sq ⊢
     linarith
   have hCd : ‖C-Qc‖≤3/1000000 := by
     rw [show C-Qc =
@@ -633,9 +633,9 @@ private theorem finiteZeta_taylor {a y c : ℝ} (ha : 0<a) (hy : a≤y) (hc : a�
   let Ed := -I*(L:ℂ)*E
   have hL0 := log_nat_le_two_half (n:=12) (by omega) (by omega)
   have hL : 0≤L ∧ L≤5/2 := by simpa [L] using hL0
-  have hD : |δ|*L≤1 := by
+  have hD : |δ| * L≤1 := by
     have h := mul_le_mul hsmall hL.2 hL.1 (by norm_num)
-    change |δ|*L≤(1/5:ℝ)*(5/2) at h
+    change |δ| * L≤(1/5:ℝ)*(5/2) at h
     linarith
   have hsum :
       ‖(∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative y (j+1)) -
@@ -701,8 +701,8 @@ private theorem finiteZeta_taylor {a y c : ℝ} (ha : 0<a) (hy : a≤y) (hc : a�
       (norm_nonneg _) (by positivity)
     have h₃ := add_le_add (add_le_add h₁ hP'') h₂
     refine h₃.trans_eq ?_
-    rw [show (|δ|*(5/2))* (|δ|/a^2)=δ^2*((5/2)/a^2) by
-      rw [div_eq_mul_inv,show |δ|*(5/2)*(|δ|* (a^2)⁻¹)=|δ|^2*((5/2)*(a^2)⁻¹) by ring,sq_abs]]
+    rw [show (|δ| * (5/2))* (|δ| / a^2)=δ^2*((5/2)/a^2) by
+      rw [div_eq_mul_inv,show |δ| * (5/2)*(|δ| *  (a^2)⁻¹)=|δ| ^ 2*((5/2)*(a^2)⁻¹) by ring,sq_abs]]
     ring
   have hEq : Ed*poleFactor c+E*poleSlope c =
       eNative c 12*((-(Real.log (12:ℝ):ℂ)/(c:ℂ))+I*(1/(c:ℂ)^2-(Real.log (12:ℝ):ℂ)/24)) := by
@@ -741,9 +741,13 @@ private theorem intervalZeta_distance {a b d : ℚ} (ha : 1/2≤a) (hab : a≤b)
     dsimp [c,h]
     push_cast
     constructor <;> linarith
-  have haR : (1/2:ℝ)≤a := by exact_mod_cast ha
+  have haR : (1/2:ℝ)≤a := by
+    have h : ((1/2:ℚ):ℝ)≤(a:ℝ) := by exact_mod_cast ha
+    simpa using h
   have habR : (a:ℝ)≤b := by exact_mod_cast hab
-  have hsmall : |y-(c:ℝ)|≤1/5 := hR.trans (by exact_mod_cast hh)
+  have hsmall : |y-(c:ℝ)|≤1/5 := hR.trans (by
+    have hh' : (h:ℝ)≤((1/5:ℚ):ℝ) := by exact_mod_cast hh
+    simpa using hh')
   have hcR : (a:ℝ)≤c := by dsimp [c]; push_cast; linarith
   have hpos : 0<(a:ℝ) := by linarith
   have ht := finiteZeta_taylor hpos hy hcR hsmall
