@@ -234,7 +234,7 @@ private theorem quarticSliceIntegral4 (f : RealGL4 → ℂ) (hf : IsAdmissibleAr
         simpa only [hcp] using hI
       rw [hI',ite_eq_left hp,smul_smul,← hr4]
       congr 1
-      field_simp [hr.ne'] <;> ring
+      field_simp [hr.ne']
     · have hcn : r^4*(-1) = c := by rw [hr4,abs_of_neg (lt_of_le_of_ne (le_of_not_gt hp) hc),mul_neg_one,neg_neg]
       have hI := companionIntegral_coeffDilation4 f hfm hf.center_inv r hr (-1) (neg_ne_zero.mpr one_ne_zero)
       have hI' : (∫ b, companionFrameIntegral4 f b c hc) =
@@ -242,7 +242,7 @@ private theorem quarticSliceIntegral4 (f : RealGL4 → ℂ) (hf : IsAdmissibleAr
         simpa only [hcn] using hI
       rw [hI',ite_eq_right hp,smul_smul,← hr4]
       congr 1
-      field_simp [hr.ne'] <;> ring
+      field_simp [hr.ne']
   · have he : (fun b => quarticSliceIntegrand4 f c b) = 0 := by
       funext b; rw [quarticSliceIntegrand4,dite_eq_right h]; rfl
     rw [he,realShellDensity4,ite_eq_right h,ENNReal.toReal_zero,zero_smul]
