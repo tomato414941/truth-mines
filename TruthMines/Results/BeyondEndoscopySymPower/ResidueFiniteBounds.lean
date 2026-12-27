@@ -377,7 +377,8 @@ private theorem finiteZeta_error {y : ℝ} (hy : 0<y) :
     have hi : I ≠ 0 := I_ne_zero
     have hyc : (y:ℂ)≠0 := ofReal_ne_zero.mpr hy.ne'
     field_simp [hi,hyc]
-    ring
+    ring_nf
+    simp [Complex.I_sq]
   change ‖riemannZeta s - finiteZeta y‖ ≤ _
   rw [he,norm_mul,norm_div,norm_mul]
   have hs₀ : ‖s‖^2=1+y^2 := by rw [← Complex.normSq_eq_norm_sq]; simp [s,Complex.normSq_apply] <;> ring
@@ -453,7 +454,9 @@ private theorem finiteSlope_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y
   have h_inv : 1/(y:ℝ) ≤ 2 := (div_le_iff₀ hy_pos).mpr (by linarith)
   have h_inv_sq : 1/(y:ℝ)^2 ≤ 4 := by
     rw [← one_pow 2,← div_pow]
-    simpa using pow_le_pow_left₀ (by positivity) h_inv 2
+    have h := pow_le_pow_left₀ (by positivity) h_inv 2
+    norm_num at h
+    exact h
   rw [qval_Slope, finiteZetaSlope]
   have hsum : ‖(∑ j∈Finset.range 11, (-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*
       eNative (y:ℝ) (j+1)) -
@@ -507,13 +510,15 @@ private theorem finiteSlope_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y
   have hE := qExpPhase_error hy0 hy' (n:=12) (by omega) (by omega)
   change ‖eNative (y:ℝ) 12 - qval (qExpPhase y 12)‖≤_ at hE
   have hQ := qExp_norm_le hy0 hy' (n:=12) (by omega) (by omega)
+  have hny : ‖(y:ℂ)‖=(y:ℝ) := by
+    rw [← show ((y:ℝ):ℂ)=(y:ℂ) by norm_cast,Complex.norm_real,Real.norm_of_nonneg hy_pos.le]
   have hC : ‖C‖≤10 := by
     dsimp [C]
     refine (norm_add_le _ _).trans ?_
     rw [norm_div,norm_neg,Complex.norm_real,Real.norm_of_nonneg hL.1,
-      Complex.norm_real,Real.norm_of_nonneg hy_pos.le,norm_mul,Complex.norm_I,one_mul]
-    refine (add_le_add_left (norm_sub_le _ _) _).trans ?_
-    rw [norm_div,norm_one,norm_pow,Complex.norm_real,Real.norm_of_nonneg hy_pos.le,
+      hny,norm_mul,Complex.norm_I,one_mul]
+    refine (add_le_add le_rfl (norm_sub_le _ _)).trans ?_
+    rw [norm_div,norm_one,norm_pow,hny,
       norm_div,Complex.norm_real,Real.norm_of_nonneg hL.1,Complex.norm_ofNat]
     have hh := mul_le_mul hL.2 h_inv (by positivity) (by norm_num)
     simp only [div_eq_mul_inv,one_mul] at hh ⊢
@@ -614,6 +619,173 @@ private theorem poleFactor_linear_error {a y c : ℝ} (ha : 0<a) (hy : a≤y) (h
   apply div_le_div_of_nonneg_left (sq_nonneg _) (by positivity)
   rw [pow_succ]
   exact mul_le_mul (pow_le_pow_left₀ ha.le hc 2) hy ha.le (by positivity) |>.trans_eq (by ring)
+
+private def remainderCoeff (a : ℝ) : ℝ :=
+  6+(25/4)*(1/a+1/24)+(5/2)/a^2+1/a^3
+
+private theorem finiteZeta_taylor {a y c : ℝ} (ha : 0<a) (hy : a≤y) (hc : a≤c)
+    (hsmall : |y-c|≤1/5) :
+    ‖finiteZeta y-finiteZeta c-((y-c:ℝ):ℂ)*finiteZetaSlope c‖ ≤
+      (y-c)^2*remainderCoeff a := by
+  let δ := y-c
+  let L := Real.log (12:ℝ)
+  let E := eNative c 12
+  let Ed := -I*(L:ℂ)*E
+  have hL0 := log_nat_le_two_half (n:=12) (by omega) (by omega)
+  have hL : 0≤L ∧ L≤5/2 := by simpa [L] using hL0
+  have hD : |δ|*L≤1 := by
+    have h := mul_le_mul hsmall hL.2 hL.1 (by norm_num)
+    change |δ|*L≤(1/5:ℝ)*(5/2) at h
+    linarith
+  have hsum :
+      ‖(∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative y (j+1)) -
+        (∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative c (j+1)) -
+          (δ:ℂ)*(∑ j∈Finset.range 11,
+            (-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*eNative c (j+1))‖≤
+        δ^2*6 := by
+    rw [Finset.mul_sum,← Finset.sum_sub_distrib,← Finset.sum_sub_distrib]
+    refine (norm_sum_le _ _).trans ?_
+    calc
+      ∑ j∈Finset.range 11,
+        ‖(1/((j+1:ℕ):ℂ))*eNative y (j+1) -
+          (1/((j+1:ℕ):ℂ))*eNative c (j+1) -
+            (δ:ℂ)*((-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*eNative c (j+1))‖ ≤
+          ∑ j∈Finset.range 11,
+            δ^2*((Real.log ((j+1:ℕ):ℝ))^2/((j+1:ℕ):ℝ)) := by
+        apply Finset.sum_le_sum
+        intro j hj
+        have hj' : j+1≤12 := by have := Finset.mem_range.mp hj; omega
+        have hlog := log_nat_le_two_half (by omega : 1≤j+1) hj'
+        have hsm : |y-c| * Real.log ((j+1:ℕ):ℝ)≤1 := by
+          have h := mul_le_mul hsmall hlog.2 hlog.1 (by norm_num)
+          linarith
+        have hb := eNative_linear_error (by omega : 1≤j+1) y c hsm
+        rw [show (1/((j+1:ℕ):ℂ))*eNative y (j+1) -
+            (1/((j+1:ℕ):ℂ))*eNative c (j+1) -
+              (δ:ℂ)*((-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*eNative c (j+1)) =
+            (1/((j+1:ℕ):ℂ))*(eNative y (j+1)-eNative c (j+1) -
+              (δ:ℂ)*((-I*((Real.log (j+1:ℕ):ℝ):ℂ))*eNative c (j+1))) by ring,
+          norm_mul,norm_div,norm_one,Complex.norm_natCast]
+        have h := mul_le_mul_of_nonneg_left hb (by positivity : 0≤1/((j+1:ℕ):ℝ))
+        convert h using 1
+        ring
+      _ ≤ δ^2*6 := by
+        rw [← Finset.mul_sum]
+        exact mul_le_mul_of_nonneg_left finiteLogSquare_le (sq_nonneg _)
+  have hvertex :
+      ‖eNative y 12*poleFactor y - E*poleFactor c -
+          (δ:ℂ)*(Ed*poleFactor c+E*poleSlope c)‖ ≤
+        δ^2*((25/4)*(1/a+1/24)+(5/2)/a^2+1/a^3) := by
+    have hId : eNative y 12*poleFactor y-E*poleFactor c-
+        (δ:ℂ)*(Ed*poleFactor c+E*poleSlope c)=
+      (eNative y 12-E-(δ:ℂ)*Ed)*poleFactor c+
+      E*(poleFactor y-poleFactor c-(δ:ℂ)*poleSlope c)+
+      (eNative y 12-E)*(poleFactor y-poleFactor c) := by ring
+    rw [hId]
+    refine (norm_add_le _ _).trans ?_
+    refine (add_le_add (norm_add_le _ _) le_rfl).trans ?_
+    rw [norm_mul,norm_mul,norm_mul,show ‖E‖=1 by exact eNative_norm c 12,one_mul]
+    have hE := eNative_linear_error (n:=12) (by omega) y c (by simpa [δ,L] using hD)
+    change ‖eNative y 12-E-(δ:ℂ)*Ed‖≤δ^2*L^2 at hE
+    have hE' := eNative_lipschitz (n:=12) (by omega) y c
+    change ‖eNative y 12-E‖≤|δ| * L at hE'
+    have hP := poleFactor_norm_le ha hc
+    have hP' := poleFactor_lipschitz ha hy hc
+    change ‖poleFactor y-poleFactor c‖≤ |δ| / a^2 at hP'
+    have hP'' := poleFactor_linear_error ha hy hc
+    change ‖poleFactor y-poleFactor c-(δ:ℂ)*poleSlope c‖≤δ^2/a^3 at hP''
+    have hLsq : L^2≤25/4 := by nlinarith [mul_nonneg hL.1 (sub_nonneg.mpr hL.2)]
+    have h₁ := mul_le_mul (hE.trans (mul_le_mul_of_nonneg_left hLsq (sq_nonneg δ))) hP
+      (norm_nonneg _) (by positivity)
+    have h₂ := mul_le_mul (hE'.trans (mul_le_mul_of_nonneg_left hL.2 (abs_nonneg δ))) hP'
+      (norm_nonneg _) (by positivity)
+    have h₃ := add_le_add (add_le_add h₁ hP'') h₂
+    refine h₃.trans_eq ?_
+    rw [show (|δ|*(5/2))* (|δ|/a^2)=δ^2*((5/2)/a^2) by
+      rw [div_eq_mul_inv,show |δ|*(5/2)*(|δ|* (a^2)⁻¹)=|δ|^2*((5/2)*(a^2)⁻¹) by ring,sq_abs]]
+    ring
+  have hEq : Ed*poleFactor c+E*poleSlope c =
+      eNative c 12*((-(Real.log (12:ℝ):ℂ)/(c:ℂ))+I*(1/(c:ℂ)^2-(Real.log (12:ℝ):ℂ)/24)) := by
+    dsimp [Ed,E,L,poleFactor,poleSlope]
+    ring_nf
+    simp [Complex.I_sq]
+    ring
+  unfold finiteZeta finiteZetaSlope
+  change ‖(∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative y (j+1)) +
+      eNative y 12*poleFactor y -
+      ((∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative c (j+1))+E*poleFactor c) -
+      (δ:ℂ)*((∑ j∈Finset.range 11,
+        (-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*eNative c (j+1))+
+          eNative c 12*((-(Real.log (12:ℝ):ℂ)/(c:ℂ))+I*(1/(c:ℂ)^2-(Real.log (12:ℝ):ℂ)/24)))‖ ≤ _
+  rw [← hEq]
+  rw [mul_add, add_sub_add_comm, add_sub_add_comm]
+  exact (norm_add_le _ _).trans ((add_le_add hsum hvertex).trans_eq (by unfold remainderCoeff; ring))
+
+private def intervalError (a b d : ℚ) : ℚ :=
+  let h := (b-a)/2
+  1/1000+(d+1/200)*h+
+    (6+(25/4)*(1/a+1/24)+(5/2)/a^2+1/a^3)*h^2+
+    (b^2+5/2)/(12*12*11)
+
+private theorem intervalZeta_distance {a b d : ℚ} (ha : 1/2≤a) (hab : a≤b)
+    (hb : b≤32) (hh : (b-a)/2≤1/5) (hd : 0≤d)
+    (hslope : qNormSq (qSlope ((a+b)/2))≤d^2)
+    {y : ℝ} (hy : (a:ℝ)≤y) (hy' : y≤(b:ℝ)) :
+    ‖riemannZeta (1+I*(y:ℂ))-qval (qZeta ((a+b)/2))‖≤(intervalError a b d:ℝ) := by
+  let c : ℚ := (a+b)/2
+  let h : ℚ := (b-a)/2
+  have hc : 1/2≤c := by dsimp [c]; linarith
+  have hc' : c≤32 := by dsimp [c]; linarith
+  have hR : |y-(c:ℝ)| ≤ (h:ℝ) := by
+    apply abs_le.mpr
+    dsimp [c,h]
+    push_cast
+    constructor <;> linarith
+  have haR : (1/2:ℝ)≤a := by exact_mod_cast ha
+  have habR : (a:ℝ)≤b := by exact_mod_cast hab
+  have hsmall : |y-(c:ℝ)|≤1/5 := hR.trans (by exact_mod_cast hh)
+  have hcR : (a:ℝ)≤c := by dsimp [c]; push_cast; linarith
+  have hpos : 0<(a:ℝ) := by linarith
+  have ht := finiteZeta_taylor hpos hy hcR hsmall
+  have hz := finiteZeta_approx_error hc hc'
+  have hs := finiteSlope_approx_error hc hc'
+  have hdR : 0≤(d:ℝ) := by exact_mod_cast hd
+  have hnorm : ‖qval (qSlope c)‖≤(d:ℝ) := by
+    apply (sq_le_sq₀ (norm_nonneg _) hdR).mp
+    rw [qval_normSq]
+    exact_mod_cast hslope
+  have hs' : ‖finiteZetaSlope (c:ℝ)‖≤(d:ℝ)+1/200 := by
+    have h := norm_add_le (finiteZetaSlope (c:ℝ)-qval (qSlope c)) (qval (qSlope c))
+    rw [sub_add_cancel] at h
+    linarith
+  have hf : ‖finiteZeta y-qval (qZeta c)‖≤
+      1/1000+((d:ℝ)+1/200)*(h:ℝ)+remainderCoeff (a:ℝ)*(h:ℝ)^2 := by
+    have he : finiteZeta y-qval (qZeta c)=
+        (finiteZeta y-finiteZeta (c:ℝ)-((y-(c:ℝ):ℝ):ℂ)*finiteZetaSlope (c:ℝ))+
+          ((y-(c:ℝ):ℝ):ℂ)*finiteZetaSlope (c:ℝ)+
+          (finiteZeta (c:ℝ)-qval (qZeta c)) := by ring
+    rw [he]
+    refine (norm_add_le _ _).trans ((add_le_add (norm_add_le _ _) le_rfl).trans ?_)
+    rw [norm_mul,Complex.norm_real,Real.norm_eq_abs]
+    have hsq : (y-(c:ℝ))^2≤(h:ℝ)^2 := by
+      rw [← sq_abs (y-(c:ℝ))]
+      exact pow_le_pow_left₀ (abs_nonneg _) hR 2
+    have hm : 0≤remainderCoeff (a:ℝ) := by unfold remainderCoeff; positivity
+    have h₁ := mul_le_mul_of_nonneg_right hsq hm
+    have h₂ := mul_le_mul hR hs' (norm_nonneg _) (by positivity : 0≤(h:ℝ))
+    linarith
+  have he := finiteZeta_error (hpos.trans_le hy)
+  have hbnd : (y^2+5/2)/(12*12*11)≤((b:ℝ)^2+5/2)/(12*12*11) := by
+    have hs := pow_le_pow_left₀ (hpos.trans_le hy).le hy' 2
+    linarith
+  refine (norm_sub_le_norm_sub_add_norm_sub _ (finiteZeta y) _).trans ?_
+  have hsum := add_le_add (he.trans hbnd) hf
+  refine hsum.trans_eq ?_
+  unfold intervalError remainderCoeff
+  push_cast
+  dsimp [h]
+  push_cast
+  ring
 
 end
 
