@@ -157,15 +157,19 @@ theorem principalSliceNested4_eq_rootIntegral (f : RealGL4 → ℂ) (hf : IsAdmi
   rw [integral_prod _ hk']
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun u => by
-    change (if hu : u ∈ splitRootDomain4 then
-      ((borelModulusSqrt4 (u 0) (u 1) (u 2) (splitFourthRoot4 ε u) / |splitRootProduct4 u| : ℝ) : ℂ) *
-        ∫ n : N6, f (k.val⁻¹*splitSliceDiag4 ε hε u hu*upperUnitriangularGL4 n*k.val)
-      else 0) = ∫ n : N6, principalJoint4 f ε hε (u,n,k)
-    by_cases hu : u ∈ splitRootDomain4
-    · rw [dite_eq_left hu]
+    change (if h : u 0 ≠ 0 ∧ u 1 ≠ 0 ∧ u 2 ≠ 0 then
+      ((borelModulusSqrt4 (u 0) (u 1) (u 2) (ε*(u 0*u 1*u 2)⁻¹) / |u 0*u 1*u 2| : ℝ) : ℂ) *
+        ∫ n : N6, f (k.val⁻¹*splitSliceDiag4 ε hε u h*upperUnitriangularGL4 n*k.val)
+      else 0) = ∫ n : N6, J (u,n,k)
+    by_cases h : u 0 ≠ 0 ∧ u 1 ≠ 0 ∧ u 2 ≠ 0
+    · have hu : u ∈ splitRootDomain4 := h
+      rw [dite_eq_left h]
+      change _ = ∫ n : N6, principalJoint4 f ε hε (u,n,k)
       simp only [principalJoint4,dite_eq_left hu,integral_smul,Complex.real_smul]
-      rw [splitPrincipalWeight4_eq ε hε u hu]
-    · rw [dite_eq_right hu]
+      rw [show borelModulusSqrt4 (u 0) (u 1) (u 2) (ε*(u 0*u 1*u 2)⁻¹) /
+        |u 0*u 1*u 2| = principalWeight4 u from splitPrincipalWeight4_eq ε hε u hu]
+    · have hu : u ∉ splitRootDomain4 := h
+      rw [dite_eq_right h]
       simp [J,principalJoint4,hu]
 
 end TruthMines.Results.GL4BeyondEndoscopy
