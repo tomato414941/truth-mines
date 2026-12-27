@@ -105,7 +105,8 @@ theorem order_counting_fibre {I : Type*} [Fintype I] (i₀ : I)
   rw [Finset.sum_eq_zero fun i _=>h i] at he'
   have hlt : (∑ i,meromorphicOrderAt (P i) 1)<0 := by
     rw [←Finset.add_sum_erase _ _ (Finset.mem_univ i₀),hpeq]
-    exact add_neg_of_neg_of_nonpos (by norm_num) (Finset.sum_nonpos fun i _=>hPord i)
+    exact add_neg_of_neg_of_nonpos (WithTop.coe_lt_coe.mpr (by omega : (-1:ℤ)<0))
+      (Finset.sum_nonpos fun i _=>hPord i)
   exact hlt.ne he'
 
 end TruthMines.Core.NumberTheory.Automorphic.Global
