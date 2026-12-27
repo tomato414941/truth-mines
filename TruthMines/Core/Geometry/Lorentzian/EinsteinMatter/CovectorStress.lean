@@ -259,7 +259,10 @@ theorem covectorStress_divergence (g : PseudoRiemannianMetric I₀ M) (D : Conn)
   change g.metricTrace p ((bilinearCovariantDerivative D (covectorStress g A U) p _).flip w) = _
   rw [he]
   dsimp [L]
-  rw [(g.metricTrace p).map_sub,(g.metricTrace p).map_add,(g.metricTrace p).map_smul,g.metricTrace_flip p H,
+  have hs := (g.metricTrace p).map_sub (α w • H.flip + α.smulRight (H.flip w)) ((g.form p w).smulRight J)
+  have ha := (g.metricTrace p).map_add (α w • H.flip) (α.smulRight (H.flip w))
+  have hm := (g.metricTrace p).map_smul (α w) H.flip
+  rw [hs,ha,hm,g.metricTrace_flip p H,
     ←g.covectorPair_eq_metricTrace p α (H.flip w),
     ←g.covectorPair_eq_metricTrace p (g.form p w) J,
     g.covectorPair_symm p α (H.flip w),g.covectorPair_metric_left p w J,hj]
