@@ -26,9 +26,9 @@ theorem sum_sq_from_center (y : ι → H) (p : H) :
   rw [Finset.sum_sub_distrib, Finset.sum_const,Finset.card_univ] at hz
   simp [hz]
 
+omit [Nonempty ι] [InnerProductSpace ℝ H] in
 /-- The row sums of a nearly equilateral squared-distance matrix and the
 resulting centered-length differences, with no dependence on the basis. -/
-omit [Nonempty ι] [InnerProductSpace ℝ H] in
 theorem simplex_row_error [DecidableEq ι] (y : ι → H) {S E : ℝ}
     (he : ∀ i j, |‖y i-y j‖^2 - (if i=j then 0 else S)| ≤ E) (i : ι) :
     |(∑ j, ‖y i-y j‖^2) - ((Fintype.card ι:ℝ)-1)*S| ≤ (Fintype.card ι:ℝ)*E := by
