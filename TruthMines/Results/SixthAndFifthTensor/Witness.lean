@@ -661,14 +661,6 @@ theorem realizedStandard (coinc : Bool) :
   have hg0 : Companion 12000 (mu5 bumpStd5) T5 0 :=
     comp_signed0 bumpStd5 T5 (fun _ => 1) (fun _ => rfl) (fun _ _ => by simp [T5])
       (by norm_num [Fin.sum_univ_five, bumpStd5])
-  have hcub0 : Companion 12000 (mu5 bumpStd5) (cubicFactor (X5 coinc 0) * T5) 0 :=
-    comp_signed0 bumpStd5 _ (cubicFactor level5) (fun _ => by simp [T5])
-      (fun _ _ => by dsimp [T5, X5, cubicFactor]; ring)
-      (by norm_num [Fin.sum_univ_five, bumpStd5, level5, cubicFactor])
-  have hcub1 : Companion 12000 (mu5 bumpStd5) (cubicFactor (X5 coinc 1) * T5) 0 :=
-    comp_signed0 bumpStd5 _ (cubicFactor level5) (fun _ => by simp [T5])
-      (fun _ _ => by dsimp [T5, X5, cubicFactor]; ring)
-      (by norm_num [Fin.sum_univ_five, bumpStd5, level5, cubicFactor])
   have hB0g_rep : Represents 12000 (mu5 bumpStd5) (fourth (X5 coinc 0) * T5) 0 target :=
     rep_signed_target bumpStd5 _ (fourth level5) (fun _ => by simp [T5])
       (fun _ _ => by dsimp [T5, X5, fourth]; ring)
@@ -677,7 +669,7 @@ theorem realizedStandard (coinc : Bool) :
     rep_signed_target bumpStd5 _ (fourth level5) (fun _ => by simp [T5])
       (fun _ _ => by dsimp [T5, X5, fourth]; ring)
       (by norm_num [Fin.sum_univ_five, bumpStd5, level5, fourth])
-  exact ⟨⟨hbase, hg_le, hg0, hcub0, hcub1, ⟨target, hB0g_rep⟩, htarg⟩,
+  exact ⟨⟨hbase, hg_le, hg0, ⟨target, hB0g_rep⟩, htarg⟩,
     by norm_num [target], by norm_num [target]⟩
 
 /-- Non-vacuity for `AdjointFifthSystem` on both fourth-power-separate and coincident pairs. -/
@@ -716,15 +708,11 @@ theorem realizedAdjoint (coinc : Bool) :
     comp_signed0 bump5 _ (fourth level5) (fun _ => by simp [T5])
       (fun _ _ => by dsimp [T5, X5, fourth]; ring)
       (by norm_num [Fin.sum_univ_five, bump5, level5, fourth])
-  have hB1cub1b : Companion 12000 (mu5 bump5) (fourth (X5 coinc 1) * cubicFactor (X5 coinc 1) * T5) 0 :=
-    ⟨target, rep_signed_target bump5 _ (fun a => fourth level5 a * cubicFactor level5 a)
-      (fun _ => by simp [T5]) (fun _ _ => by dsimp [T5, X5, fourth, cubicFactor]; ring)
-      (by norm_num [Fin.sum_univ_five, bump5, level5, fourth, cubicFactor])⟩
   have htarg : Represents 12000 (mu5 bump5) (adj (X5 coinc 0) * fourth (X5 coinc 1) * T5) 0 target :=
     rep_signed_target bump5 _ (fun a => adj level5 a * fourth level5 a)
       (fun _ => by simp [T5]) (fun _ _ => by dsimp [T5, X5, adj, fourth]; ring)
       (by norm_num [Fin.sum_univ_five, bump5, level5, adj, fourth])
-  exact ⟨⟨hbase, hb_le, hb0, hadjb, hB0b, hcub1b, hadjcub1b, hB0cub1b, hB1b, hB1cub1b, htarg⟩,
+  exact ⟨⟨hbase, hb_le, hb0, hadjb, hB0b, hcub1b, hadjcub1b, hB0cub1b, hB1b, htarg⟩,
     by norm_num [target], by norm_num [target]⟩
 
 end TruthMines.Results.SixthAndFifthTensor.Witness

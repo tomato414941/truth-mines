@@ -140,7 +140,7 @@ private lemma standardFifth_pointwise
 theorem prove_standardFifth : Claim.standardFifth := by
   intro ι L m x g f hL hsys h hh hh' hz
   obtain ⟨⟨hm, hx, h1, hadj, hfourth, hBsq, hquot, hadjFourth, hadjAdj, _⟩,
-    hg, hg0, _, _, hB0g, hf⟩ := hsys
+    hg, hg0, hB0g, hf⟩ := hsys
   let u : ℝ := 1 / (100000000 * L)
   have hu : 0 < u := by unfold u; positivity
   have hu' : u ≤ 1 := (div_le_iff₀ (by positivity)).mpr (by linarith)

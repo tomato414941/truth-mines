@@ -9,18 +9,18 @@ public import TruthMines.Results.MixedTensor.Statement
 Logarithmic zero-free intervals near the Euler boundary, without an exceptional
 real zero, obtained by augmenting `TruthMines.Results.MixedTensor.BaseSystem`
 with the unramified trace `eighthQuot` (`1 + Dᵢ(4) + Dᵢ(8)`) of Takeda's
-twisted symmetric-square transfer (`Math. Z.` 281 (2015), Theorem 1.1; cited as
+twisted symmetric-square transfer (`Math. Z.` 281 (2015), Theorem 7.1; cited as
 Theorem 3.5 in Thorner–Zhao, `arXiv:2601.04189v1`) applied to Kim's fifth-rank
 normalized fourth symmetric power `Dᵢ(4) = Sym⁴(πᵢ) ⊗ ωᵢ⁻² ∈ ℱ₅` of a
-non-polyhedral cuspidal `GL₂` automorphic representation `πᵢ` over a number
-field `F` (with central characters normalized to be trivial on the diagonally
+cuspidal `GL₂` automorphic representation `πᵢ` not of solvable polyhedral
+type over a number field `F` (with central characters normalized to be trivial on the diagonally
 embedded `ℝ_{>0}`, so that poles of `GL₁`-twists occur only at `s = 1`, i.e.
 `w = 0`, never at shifted imaginary points inside `closedBall 1 12`).
 
 In the `TruthMines.Results.Fourfold` disk coordinate `w = 200 (s - 1)` with
 disk growth budget `L ≥ 1` (requiring neither Ramanujan–Petersson temperedness
-nor regular algebraicity), every target `f` below represents an **entire**
-Rankin–Selberg product on `ℂ` (unconditionally `Regular` on `closedBall 1 12`),
+nor regular algebraicity), the systems below model **entire** Rankin–Selberg
+products, with the `Regular` and logarithmic-derivative conditions stated explicitly,
 yielding explicit `[-1 / (10^14 * L), 0]` real-zero exclusion in `w`:
 
 1. **`Claim.sixthSymmetric` (degree `15`, explicit width `1 / (10^14 * L)`)**:
@@ -40,12 +40,13 @@ yielding explicit `[-1 / (10^14 * L), 0]` real-zero exclusion in `w`:
    `L(s, D(4) × (D(2) ⊗ χ)) = L(s, D(2) ⊗ χ) L(s, D(4) ⊗ χ) L(s, π, Sym⁶ ⊗ χ ω_π⁻³)`
    (where `L(s, D(2) ⊗ χ)` and `L(s, D(4) ⊗ χ)` are entire and free of
    exceptional real zeros by Thorner–Zhao Proposition 1.1(2) and Theorem 1.5)
-   unconditionally resolves Thorner–Zhao Remark 13.2;
+   gives the normalized-character application to Thorner–Zhao Remark 13.2
+   (see the README for the external analytic inputs and the imaginary shifts);
 2. **`Claim.standardFifth` (degree `20`, explicit width `1 / (10^14 * L)`)**:
    excludes real zeros on `[-1 / (10^14 * L), 0]` on `MixedTensor.BaseSystem`
    (`n = 2`, requiring neither `eighthQuot` nor fourth-power separation) for
-   two twist-inequivalent non-polyhedral `GL₂` cusp forms `π₀ ≁ π₁` in the
-   entire `GL₄ × GL₅` product `L(s, (π₀ boxtimes π₁) × (D₁(4) ⊗ χ))`
+   two twist-inequivalent `GL₂` cusp forms `π₀ ≁ π₁` not of solvable polyhedral
+   type in the entire `GL₄ × GL₅` product `L(s, (π₀ boxtimes π₁) × (D₁(4) ⊗ χ))`
    (escaping `MixedTensor.BaseSystem` at `n = 3`, where `π₂ ∼ π₁` violates
    pole-free `D₁(2) × D₂(2)`). Via
    `L(s, (π₀ boxtimes π₁) × (D₁(4) ⊗ χ)) = L(s, π₀ × (D₁(3) ⊗ χ)) L(s, π₀ × (π₁, Sym⁵) ⊗ χ ω₁⁻²)`
@@ -55,7 +56,8 @@ yielding explicit `[-1 / (10^14 * L), 0]` real-zero exclusion in `w`:
 3. **`Claim.adjointFifth` (degree `30`, explicit width `1 / (10^14 * L)`)**:
    excludes real zeros on `[-1 / (10^14 * L), 0]` on `TakedaBase`
    (`n = 2`, without fourth-power separation) for two twist-inequivalent
-   non-polyhedral `GL₂` cusp forms `π₀ ≁ π₁` in the entire `GL₆ × GL₅` product
+   `GL₂` cusp forms `π₀ ≁ π₁`, not of solvable polyhedral type, in the entire
+   `GL₆ × GL₅` product
    `L(s, (D₀(2) boxtimes π₁) × (D₁(4) ⊗ χ))` (cuspidal of unequal ranks by
    Thorner–Zhao Theorem 3.7(3)). Via the entire `GL₃ × GL₄` divisor
    `L(s, D₀(2) × (D₁(3) ⊗ χ))`, which has no exceptional real zero by
@@ -117,14 +119,12 @@ def SixthSystem (L : ℝ) (m : ℝ → ι → ℝ)
 requiring neither `eighthQuot` nor fourth-power separation) for the entire
 degree-`20` product `L(s, (π₀ boxtimes π₁) × (D₁(4) ⊗ χ))`, where
 `g = Re(χ · tr(π₀) · tr(π₁))` satisfies `g² ≤ x₀ x₁` and pairs with the entire
-companions `π₀ × π₁`, `D₀(3) × π₁`, `π₀ × D₁(3)`, and `D₀(4) × (π₀ boxtimes π₁)`. -/
+companions `π₀ × (π₁ ⊗ χ)` and `D₀(4) × ((π₀ boxtimes π₁) ⊗ χ)`. -/
 def StandardFifthSystem (L : ℝ) (m : ℝ → ι → ℝ)
     (x : Fin 2 → ι → ℝ) (g : ι → ℝ) (f : ℂ → ℂ) : Prop :=
   BaseSystem L m x ∧
   (∀ j, g j ^ 2 ≤ x 0 j * x 1 j) ∧
   Companion L m g 0 ∧
-  Companion L m (cubicFactor (x 0) * g) 0 ∧
-  Companion L m (cubicFactor (x 1) * g) 0 ∧
   Companion L m (fourth (x 0) * g) 0 ∧
   Represents L m (fourth (x 1) * g) 0 f
 
@@ -132,8 +132,8 @@ def StandardFifthSystem (L : ℝ) (m : ℝ → ι → ℝ)
 fourth-power separation) for the entire degree-`30` product
 `L(s, (D₀(2) boxtimes π₁) × (D₁(4) ⊗ χ))`, where `b = Re(χ · tr(π₁))` satisfies
 `b² ≤ x₁` and pairs with the entire unequal-rank companions `π₁`, `D₀(2) × π₁`,
-`D₀(4) × π₁`, `D₁(3)`, `D₀(2) × D₁(3)`, `D₀(4) × D₁(3)`, `D₁(4) × π₁`, and
-`D₁(4) × D₁(3)`. -/
+`D₀(4) × π₁`, `D₁(3)`, `D₀(2) × D₁(3)`, `D₀(4) × D₁(3)`, and `D₁(4) × π₁`
+(all twisted by `χ`). -/
 def AdjointFifthSystem (L : ℝ) (m : ℝ → ι → ℝ)
     (x : Fin 2 → ι → ℝ) (b : ι → ℝ) (f : ℂ → ℂ) : Prop :=
   TakedaBase L m x ∧
@@ -145,13 +145,12 @@ def AdjointFifthSystem (L : ℝ) (m : ℝ → ι → ℝ)
   Companion L m (adj (x 0) * cubicFactor (x 1) * b) 0 ∧
   Companion L m (fourth (x 0) * cubicFactor (x 1) * b) 0 ∧
   Companion L m (fourth (x 1) * b) 0 ∧
-  Companion L m (fourth (x 1) * cubicFactor (x 1) * b) 0 ∧
   Represents L m (adj (x 0) * fourth (x 1) * b) 0 f
 
 /-- Explicit real-zero exclusion on `[-1 / (10^14 * L), 0]` for the entire
 degree-`15` same-twist-class product `L(s, D(4) × (D(2) ⊗ χ))` across all three
-twist branches (completing Thorner–Zhao Theorem 1.3(3) and resolving
-Remark 13.2 for `L(s, π, Sym⁶ ⊗ χ ω_π⁻³)`). -/
+twist branches (the trace implication used for Theorem 1.3(3) and
+Remark 13.2 of Thorner–Zhao in the automorphic application). -/
 def Claim.sixthSymmetric : Prop :=
   ∀ {ι : Type} {L : ℝ} {m : ℝ → ι → ℝ}
     {x : Fin 1 → ι → ℝ} {lam : ι → ℝ} {f : ℂ → ℂ},

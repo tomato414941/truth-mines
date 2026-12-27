@@ -275,7 +275,7 @@ private lemma adjointFifth_coinc_pointwise
 theorem prove_adjointFifth : Claim.adjointFifth := by
   intro ι L m x b f hL hsys h hh hh' hz
   obtain ⟨⟨⟨hm, hx, h1, hadj, hfourth, hBsq, hquot, hadjFourth, hadjAdj, hpair⟩, heighth⟩,
-    hb, hb0, hadjb, hB0b, hcub1b, hadjcub1b, hB0cub1b, hB1b, _, hf⟩ := hsys
+    hb, hb0, hadjb, hB0b, hcub1b, hadjcub1b, hB0cub1b, hB1b, hf⟩ := hsys
   let u : ℝ := 1 / (100000000 * L)
   have hu : 0 < u := by unfold u; positivity
   have hu' : u ≤ 1 := (div_le_iff₀ (by positivity)).mpr (by linarith)
