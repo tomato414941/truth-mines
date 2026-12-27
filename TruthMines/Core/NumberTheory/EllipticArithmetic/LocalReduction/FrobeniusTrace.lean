@@ -298,15 +298,14 @@ private theorem height_Lang_square [Finite k] :
   cases hSval : S with
   | zero => rw [hSval,projHeight_zero] at hpos; omega
   | some x y h =>
-    have hAnti : IsAntiInvPoint (Point.some x y h) := hSval ▸ hS
-    have hHeight : 0<projHeight (Point.some x y h) := hSval ▸ hpos
+    have hAnti : IsAntiInvPoint (Point.some x y h) := by simpa [hSval] using hS
+    have hHeight : 0<projHeight (Point.some x y h) := by simpa [hSval] using hpos
     let hxv := x_v_eq_zero_of_isAntiInvPoint hAnti
     let hnc := positiveHeight_nonconstant hHeight
     let f := pairSubstitute x y hxv hnc h.1
     let A := Point.map (W' := W.toAffine) f
-    have hA : A P = S := by
-      rw [hSval]
-      exact pairSubstitute_map_generic x y hxv hnc h
+    have hA : A P = S :=
+      (pairSubstitute_map_generic x y hxv hnc h).trans hSval.symm
     have hAF : A (Φ P) = Φ S := by
       change Point.map (W' := W.toAffine) f (genericFrobenius W P) = Φ S
       rw [pairSubstitute_commutes_frobenius]
