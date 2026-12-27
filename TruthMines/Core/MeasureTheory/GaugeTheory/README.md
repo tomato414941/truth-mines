@@ -1002,3 +1002,11 @@ uses the physical link-to-plaquette incidence, exact cubical cohomology,
 complementary-cell translation, and finite character orthogonality. It
 includes the full scalar normalization and all positive periods, including
 period one. It is not a non-Abelian SU(2) duality or continuum mass-gap claim.
+
+## SU(2) single-link conditional heat bath and Schwinger–Dyson identities
+
+[SU2WilsonHeatBath/](SU2WilsonHeatBath/README.md) formalizes the classical
+Creutz heat-bath conditional law, the compact Haar radial identity and the
+exact finite-volume Wilson force, action-variance and coupling-derivative
+identities, using the existing normalized Wilson and block heat-bath
+measures. These identities alone do not imply a mass gap.
