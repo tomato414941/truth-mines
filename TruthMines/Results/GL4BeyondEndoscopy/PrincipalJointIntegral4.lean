@@ -142,6 +142,7 @@ theorem principalSliceNested4_eq_rootIntegral (f : RealGL4 → ℂ) (hf : IsAdmi
     principalJoint4_integrable f hf ε hε
   have hI' : Integrable (J ∘ E) (μ.prod ((volume : Measure V3).prod (volume : Measure N6))) :=
     (hE.integrable_comp_emb E.measurableEmbedding).mpr hI
+  change _ = ∫ u : V3, ∫ p : N6 × K4, J (u,p) ∂(volume : Measure N6).prod μ
   rw [← integral_prod J hI,← hE.integral_comp' J]
   change _ = ∫ p : K4 × (V3 × N6), J (E p) ∂μ.prod ((volume : Measure V3).prod (volume : Measure N6))
   rw [integral_prod _ hI']
