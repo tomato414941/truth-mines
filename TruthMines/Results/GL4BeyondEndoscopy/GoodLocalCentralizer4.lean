@@ -21,6 +21,7 @@ open scoped Classical Matrix BigOperators Polynomial
 open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
+open TruthMines.Core.NumberTheory.Automorphic.Spherical
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
@@ -31,13 +32,17 @@ private theorem charpolyCoeff_scaled_four {F : Type*} [Field F] (c : F)
   have hL := Matrix.charpoly_coeff_eq_sum_minors (c • A) j hj'
   have hR := Matrix.charpoly_coeff_eq_sum_minors A j hj'
   rw [Fintype.card_fin] at hL hR
-  rw [hL,hR]
-  simp only [Matrix.submatrix_smul,Matrix.det_smul,Fintype.card_coe]
-  rw [← mul_assoc,← Finset.mul_sum,← Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro s hs
-  have hcard := (Finset.mem_powersetCard.mp hs).2
-  rw [hcard]
+  have hsum :
+      (∑ s ∈ Finset.univ.powersetCard j,
+        ((c • A).submatrix (Subtype.val : s → Fin 4) (Subtype.val : s → Fin 4)).det) =
+      c^j * ∑ s ∈ Finset.univ.powersetCard j, (A.submatrix (Subtype.val : s → Fin 4)
+        (Subtype.val : s → Fin 4)).det := by
+    rw [Finset.mul_sum]
+    apply Finset.sum_congr rfl
+    intro s hs
+    change (c • A.submatrix (Subtype.val : s → Fin 4) (Subtype.val : s → Fin 4)).det = _
+    rw [Matrix.det_smul,Fintype.card_coe,(Finset.mem_powersetCard.mp hs).2]
+  rw [hL,hR,hsum]
   ring
 
 section Local
@@ -78,7 +83,7 @@ theorem integral_entries_of_good_centralizer4 (A B : M F)
   let S₀ := localMatrixLift4 F S hS
   have hAS : Commute A₀ S₀ := by
     change A₀*S₀=S₀*A₀
-    apply Matrix.map_injective (ι).injective
+    apply Matrix.map_injective (show Function.Injective (ι) from Subtype.val_injective)
     simp only [Matrix.map_mul,A₀,S₀,localMatrixLift4_map]
     change A*(c • B) = (c • B)*A
     rw [Matrix.mul_smul,Matrix.smul_mul,hAB.eq]
@@ -91,6 +96,7 @@ theorem integral_entries_of_good_centralizer4 (A B : M F)
       have hcoeff : (S₀.charpoly.coeff j : F) = c^(4-j) * B.charpoly.coeff j := by
         have h := congrArg (fun p : F[X] => p.coeff j) (Matrix.charpoly_map S₀ ι).symm
         rw [Polynomial.coeff_map,show S₀.map ι = S from rfl] at h
+        change (S₀.charpoly.coeff j : F) = S.charpoly.coeff j at h
         rw [h]
         have he := charpolyCoeff_scaled_four c B (4-j) hkj
         rw [Nat.sub_sub_self hj.le] at he
@@ -101,7 +107,7 @@ theorem integral_entries_of_good_centralizer4 (A B : M F)
         exact (mul_le_of_le_one_right (by positivity) (hB j)).trans_lt
           (pow_lt_one₀ (norm_nonneg c) hc hpos.ne')
       rw [Matrix.charpoly_map,Polynomial.coeff_map,residue_eq_zero_iff_norm.mpr hnorm,
-        Polynomial.coeff_X_pow,if_neg hj.ne']
+        Polynomial.coeff_X_pow,if_neg hj.ne]
     · by_cases he : j = 4
       · subst j
         rw [show (S₀.map red).charpoly.coeff 4 = 1 by
@@ -114,7 +120,7 @@ theorem integral_entries_of_good_centralizer4 (A B : M F)
     have h := Matrix.aeval_self_charpoly (S₀.map red)
     rwa [hpoly,map_pow,aeval_X] at h
   have hzero := commuting_nilpotent_eq_zero4 (A₀.map red) (S₀.map red) hsep
-    (hAS.map red.mapMatrix) hpow
+    (hAS.map (red).mapMatrix) hpow
   have hh := congrArg (fun T : M k => T p.1 p.2) hzero
   have hentry : S₀ p.1 p.2 = 1 := by
     apply Subtype.ext

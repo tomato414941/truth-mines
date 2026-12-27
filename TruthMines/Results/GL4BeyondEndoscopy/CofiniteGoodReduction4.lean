@@ -19,6 +19,7 @@ open scoped Classical Matrix BigOperators Polynomial
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Core.NumberTheory.Automorphic
+open TruthMines.Core.NumberTheory.Automorphic.Spherical
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
