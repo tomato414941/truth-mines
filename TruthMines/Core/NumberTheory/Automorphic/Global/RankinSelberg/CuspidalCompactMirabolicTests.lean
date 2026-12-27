@@ -150,6 +150,7 @@ theorem cuspidalConstituents_exists_compact_mirabolic_tests_on_cofinal
     (hU₀ (iA v)).2.2.1,(hV₀ (iB v)).2.2.1,(hU₀ (iA v)).2.2.2.1,
     (hV₀ (iB v)).2.2.2.1,(hU₀ (iA v)).2.2.2.2,(hV₀ (iB v)).2.2.2.2⟩
 
+set_option maxHeartbeats 500000 in
 /-- The existential common finite exception set follows from the
 cofinal result, choosing its first admissible set. -/
 theorem cuspidalConstituents_exists_compact_mirabolic_tests
