@@ -22,7 +22,6 @@ open scoped Classical ENNReal ComplexConjugate
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
 
 variable {K : Type*} [Field K] [NumberField K] {n : ℕ}
-local notation "N" => n+1
 
 private theorem satake_conj_bound {m : ℕ} (F : Finset (FinPlace K))
     (a : FinPlace K→SatakeParameter m) (σ : ℝ)
@@ -38,17 +37,19 @@ private theorem satake_det_norm {m : ℕ} (a : SatakeParameter m) (ha : a.conj=a
     ‖a.complexEigenvalues.prod‖=1 := by
   let m := a.complexEigenvalues
   have h₁ : a.conj.complexEigenvalues=m.map (starRingEnd ℂ) := by
-    unfold SatakeParameter.complexEigenvalues SatakeParameter.conj m
+    change (a.eigenvalues.map (Units.map (starRingEnd ℂ).toMonoidHom)).map Units.val =
+      (a.eigenvalues.map Units.val).map (starRingEnd ℂ)
     rw [Multiset.map_map,Multiset.map_map]
     rfl
   have h₂ : a.reciprocal.complexEigenvalues=m.map Inv.inv := by
-    unfold SatakeParameter.complexEigenvalues SatakeParameter.reciprocal m
+    change (a.eigenvalues.map (fun u => u⁻¹)).map Units.val =
+      (a.eigenvalues.map Units.val).map Inv.inv
     rw [Multiset.map_map,Multiset.map_map]
     rfl
   have hm := congrArg SatakeParameter.complexEigenvalues ha
   rw [h₁,h₂] at hm
   have h := congrArg Multiset.prod hm
-  rw [m.prod_hom (starRingEnd ℂ).toMonoidHom,Multiset.prod_map_inv'] at h
+  rw [m.prod_hom (starRingEnd ℂ),Multiset.prod_map_inv'] at h
   have hn : ‖m.prod‖=‖m.prod‖⁻¹ := by
     have he := congrArg norm h
     simpa only [RingHom.coe_toMonoidHom,starRingEnd_apply,norm_star,norm_inv] using he
@@ -63,23 +64,23 @@ private theorem satake_det_norm {m : ℕ} (a : SatakeParameter m) (ha : a.conj=a
   nlinarith [norm_nonneg m.prod]
 
 /-- The standard isobaric sum of the two underlying Satake systems. -/
-def hermitianPairParameter (a b : SatakeParameter N) :
-    SatakeParameter (2*N) :=
+def hermitianPairParameter (a b : SatakeParameter (n+1)) :
+    SatakeParameter (2*(n+1)) :=
   (SatakeParameter.finsetDirectSum (Finset.univ:Finset (Fin 2)) ![a,b]).cast (by simp)
 
-private theorem hermitianPairParameter_eigenvalues (a b : SatakeParameter N) :
+private theorem hermitianPairParameter_eigenvalues (a b : SatakeParameter (n+1)) :
     (hermitianPairParameter a b).eigenvalues=a.eigenvalues+b.eigenvalues := by
   rw [hermitianPairParameter,SatakeParameter.eigenvalues_cast]
   unfold SatakeParameter.finsetDirectSum SatakeParameter.eigenvalues
   simp [Fin.univ_succ,Finset.cons_val]
 
-private theorem hermitianPairParameter_complexEigenvalues (a b : SatakeParameter N) :
+private theorem hermitianPairParameter_complexEigenvalues (a b : SatakeParameter (n+1)) :
     (hermitianPairParameter a b).complexEigenvalues=a.complexEigenvalues+b.complexEigenvalues := by
   unfold SatakeParameter.complexEigenvalues
   rw [hermitianPairParameter_eigenvalues,Multiset.map_add]
 
 private theorem hermitianPairParameter_bound (F : Finset (FinPlace K))
-    (a b : FinPlace K→SatakeParameter N) (σ : ℝ)
+    (a b : FinPlace K→SatakeParameter (n+1)) (σ : ℝ)
     (ha : ∀ v∉F,∀ z∈(a v).eigenvalues,‖(z:ℂ)‖≤(v.asIdeal.absNorm:ℝ)^σ)
     (hb : ∀ v∉F,∀ z∈(b v).eigenvalues,‖(z:ℂ)‖≤(v.asIdeal.absNorm:ℝ)^σ) :
     ∀ v∉F,∀ z∈(hermitianPairParameter (a v) (b v)).eigenvalues,‖(z:ℂ)‖≤(v.asIdeal.absNorm:ℝ)^σ := by
@@ -87,13 +88,13 @@ private theorem hermitianPairParameter_bound (F : Finset (FinPlace K))
   rw [hermitianPairParameter_eigenvalues,Multiset.mem_add] at hz
   exact hz.elim (ha v hv z) (hb v hv z)
 
-private theorem hermitianPairParameter_det (a b : SatakeParameter N)
+private theorem hermitianPairParameter_det (a b : SatakeParameter (n+1))
     (ha : a.conj=a.reciprocal) (hb : b.conj=b.reciprocal) :
     ‖(hermitianPairParameter a b).complexEigenvalues.prod‖=1 := by
   rw [hermitianPairParameter_complexEigenvalues,Multiset.prod_add,norm_mul,
     satake_det_norm a ha,satake_det_norm b hb,mul_one]
 
-private theorem hermitianPair_eulerDen (a b : SatakeParameter N) (v : FinPlace K) (s : ℂ) :
+private theorem hermitianPair_eulerDen (a b : SatakeParameter (n+1)) (v : FinPlace K) (s : ℂ) :
     ((hermitianPairParameter a b).tensor (hermitianPairParameter a b).conj).eulerDen v s=
       (a.tensor a.conj).eulerDen v s*(b.tensor b.conj).eulerDen v s*
       (a.tensor b.conj).eulerDen v s*(b.tensor a.conj).eulerDen v s := by
@@ -102,7 +103,7 @@ private theorem hermitianPair_eulerDen (a b : SatakeParameter N) (v : FinPlace K
   ring
 
 theorem partialRankinSelbergL_four_pair
-    (F : Finset (FinPlace K)) (a b : FinPlace K→SatakeParameter N) (σ : ℝ)
+    (F : Finset (FinPlace K)) (a b : FinPlace K→SatakeParameter (n+1)) (σ : ℝ)
     (ha : ∀ v∉F,∀ z∈(a v).eigenvalues,‖(z:ℂ)‖≤(v.asIdeal.absNorm:ℝ)^σ)
     (hb : ∀ v∉F,∀ z∈(b v).eigenvalues,‖(z:ℂ)‖≤(v.asIdeal.absNorm:ℝ)^σ)
     (s : ℂ) (hs : 2*σ+1<s.re) :
@@ -125,7 +126,7 @@ theorem partialRankinSelbergL_four_pair
   apply tprod_congr
   intro v
   rw [hermitianPair_eulerDen]
-  simp [mul_inv_rev,mul_assoc,mul_comm,mul_left_comm]
+  simp [_root_.mul_inv_rev,mul_assoc,mul_comm,mul_left_comm]
 
 private theorem spectralUnit_reflect (v : FinPlace K) (s : ℂ) :
     conj (spectralUnit v (conj s):ℂ)=(spectralUnit v s:ℂ) := by
@@ -133,10 +134,10 @@ private theorem spectralUnit_reflect (v : FinPlace K) (s : ℂ) :
   have he : (v.asIdeal.absNorm:ℂ).arg≠Real.pi := by simp [Real.pi_ne_zero.symm]
   simpa only [map_natCast,map_neg] using (Complex.conj_cpow (v.asIdeal.absNorm:ℂ) (-s) he).symm
 
-private theorem eulerDen_reflect (a b : SatakeParameter N) (v : FinPlace K) (s : ℂ) :
+private theorem eulerDen_reflect (a b : SatakeParameter (n+1)) (v : FinPlace K) (s : ℂ) :
     conj ((a.tensor b.conj).eulerDen v (conj s))=(b.tensor a.conj).eulerDen v s := by
   rw [eulerDen_tensor_conj_eval_eq_prod,eulerDen_tensor_conj_eval_eq_prod]
-  rw [←Multiset.prod_hom _ (starRingEnd ℂ).toMonoidHom]
+  rw [←Multiset.prod_hom _ (starRingEnd ℂ)]
   unfold eigenProducts
   rw [←Multiset.map_swap_product a.complexEigenvalues b.complexEigenvalues]
   simp only [Multiset.map_map,Function.comp_def,RingHom.coe_toMonoidHom,starRingEnd_apply]
@@ -148,7 +149,7 @@ private theorem eulerDen_reflect (a b : SatakeParameter N) (v : FinPlace K) (s :
 
 /-- The true reflected cross Euler product equals the reverse pair. -/
 theorem partialRankinSelbergL_reflect
-    (F : Finset (FinPlace K)) (a b : FinPlace K→SatakeParameter N) (σ : ℝ)
+    (F : Finset (FinPlace K)) (a b : FinPlace K→SatakeParameter (n+1)) (σ : ℝ)
     (ha : ∀ v∉F,∀ z∈(a v).eigenvalues,‖(z:ℂ)‖≤(v.asIdeal.absNorm:ℝ)^σ)
     (hb : ∀ v∉F,∀ z∈(b v).eigenvalues,‖(z:ℂ)‖≤(v.asIdeal.absNorm:ℝ)^σ)
     (s : ℂ) (hs : 2*σ+1<s.re) :
@@ -184,14 +185,11 @@ private theorem order_one_le_of_analytic_zero {f : ℂ→ℂ}
     exact_mod_cast (show 1≤k from by exact Int.add_one_le_iff.mpr (by exact_mod_cast hpos))
 
 section Actual
-variable (μ : Measure (normOneGL N K)) [μ.IsHaarMeasure]
+variable (μ : Measure (normOneGL (n+1) K)) [μ.IsHaarMeasure]
 variable (χ₁ χ₂ : Multiplicative ℝ→*Circle)
 variable (S₁ S₂ : ClosedSubmodule ℂ (cuspHilbert μ))
 variable (hS₁ : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₁) S₁)
 variable (hS₂ : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ₂) S₂)
-local notation "σ" => ((N+N*N+1:ℕ):ℝ)
-local notation "π₁" => cuspidalSummandAction μ χ₁ S₁ hS₁
-local notation "π₂" => cuspidalSummandAction μ χ₂ S₂ hS₂
 
 /-- The equal-rank real-one case of Shahidi's nonvanishing conclusion
 (Jacquet--Shalika II, section 3.7), by the four-pair positive-product
@@ -201,9 +199,10 @@ simple poles and the off-diagonal continuation are on the same
 finite exclusion set; all local determinant and root conditions
 are deduced from the actual unitary cuspidal representations. -/
 theorem CuspidalPartialRSSystems.cross_ne_zero
-    (R : CuspidalPartialRSSystems μ χ₁ χ₂ S₁ S₂ hS₁ hS₂)
+    (R : CuspidalPartialRSSystems (n:=n) μ χ₁ χ₂ S₁ S₂ hS₁ hS₂)
     (hdiff : χ₁≠χ₂∨S₁≠S₂) : R.cross.value 1≠0 := by
   intro hzero
+  let σ : ℝ := ((n+1+(n+1)*(n+1)+1:ℕ):ℝ)
   let F := R.excluded
   let a := R.a
   let b := R.b
