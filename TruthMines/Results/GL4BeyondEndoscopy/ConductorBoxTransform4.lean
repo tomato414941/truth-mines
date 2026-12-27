@@ -85,7 +85,7 @@ private theorem boxRecovery4_mul (r : ℝ) (hr : r ≠ 1) {d : ℕ}
     congr 1
     exact propext ⟨fun h => Fin.ext (by omega),fun h => by rw [h]⟩
 
-variable {ι : Type*} [Fintype ι] (d : ι → ℕ)
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] (d : ι → ℕ)
 abbrev ConductorBox4 {ι : Type*} (d : ι → ℕ) := (i : ι) → Fin (d i+1)
 local notation "T" => (ConductorBox4 d)
 

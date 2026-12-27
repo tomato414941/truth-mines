@@ -20,7 +20,7 @@ open scoped Classical BigOperators
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
-variable {ι : Type*} [Fintype ι] (d : ι → ℕ)
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] (d : ι → ℕ)
 local notation "T" => (ConductorBox4 d)
 
 /-- Complement every actual finite valuation coordinate. -/
@@ -34,10 +34,12 @@ def conductorBoxReverse4 : T ≃ T where
     change d i-(d i-(k i).val)=(k i).val
     omega)
 
+omit [Fintype ι] [DecidableEq ι] in
 @[simp] theorem conductorBoxReverse4_involutive (k : T) :
     conductorBoxReverse4 d (conductorBoxReverse4 d k) = k :=
   (conductorBoxReverse4 d).left_inv k
 
+omit [Fintype ι] [DecidableEq ι] in
 theorem conductorBoxReverse4_le (k t : T) :
     conductorBoxReverse4 d t ≤ conductorBoxReverse4 d k ↔ k≤t := by
   constructor
@@ -53,8 +55,10 @@ private theorem lowerBoxSum4_reverse (a : T → ℝ) (k : T) :
   apply Fintype.sum_equiv (conductorBoxReverse4 d)
   intro t
   simp only [conductorBoxReverse4_involutive]
-  rw [← conductorBoxReverse4_le d k (conductorBoxReverse4 d t)]
-  simp
+  have he : t≤conductorBoxReverse4 d k ↔ k≤conductorBoxReverse4 d t := by
+    simpa only [conductorBoxReverse4_involutive] using
+      (conductorBoxReverse4_le d k (conductorBoxReverse4 d t))
+  simp only [he]
 
 def lowerBoxSumLinear4 : (T → ℝ) →ₗ[ℝ] (T → ℝ) where
   toFun a k := ∑ t : T, if t≤k then a t else 0

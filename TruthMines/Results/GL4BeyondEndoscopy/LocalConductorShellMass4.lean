@@ -130,7 +130,7 @@ theorem localConductorShell4_probability (t : T) :
       (∑ t : T, if k≤t then a t else 0) = ∑ t : T, if k≤t then b t else 0 :=
     (localConductorShell4_upper_probability P v hP k).trans
       (conductorUpperBoxMass4 d (localConductorResidueInv4 P v) k).symm
-  have he : a=b := conductorUpperBoxSum4_injective d (funext hh)
+  have he : a=b := conductorUpperBoxSum4_injective d (by funext k; exact hh k)
   exact congrFun he t
 
 end Local

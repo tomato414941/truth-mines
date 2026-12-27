@@ -55,7 +55,7 @@ private theorem conductorShellWeight4_tail {R : Type*} [CommRing R] (r : R) {d :
         simp [he,conductorShellWeight4,hlt]
   exact h _ k rfl
 
-variable {ι : Type*} [Fintype ι] (d : ι → ℕ)
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] (d : ι → ℕ)
 local notation "T" => (ConductorBox4 d)
 
 theorem conductorUpperBoxMass4 {R : Type*} [CommRing R] (r : ι → R) (k : T) :
