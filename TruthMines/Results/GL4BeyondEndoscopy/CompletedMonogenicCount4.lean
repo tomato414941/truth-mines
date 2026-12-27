@@ -23,7 +23,7 @@ namespace TruthMines.Results.GL4BeyondEndoscopy
 
 section FinitePlace
 
-variable {K : Type*} [Field K] [NumberField K] (v : FinPlace K)
+variable {K : Type} [Field K] [NumberField K] (v : FinPlace K)
 
 local notation "F" => v.place.Completion
 local notation "O" => integers F
