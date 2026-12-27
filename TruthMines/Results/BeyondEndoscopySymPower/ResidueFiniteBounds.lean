@@ -1046,7 +1046,7 @@ private def rowUpper (i : ℕ) : ℚ :=
   let B := r*rowUpperTwo i*rowUpperFour i-s*(rowLower i)^2
   max B (s*B)
 
-private theorem row_test_zero : rowOK 0 := by decide
+private theorem row_test_zero : rowOK 0 := by decide +kernel
 
 private theorem expRecipBound_pos {a : ℚ} (ha : 0≤a) : 0<expRecipBound a := by
   unfold expRecipBound
@@ -1089,7 +1089,7 @@ private theorem cosh_ratio_sharp {x q : ℝ} (hq : 0≤q)
     field_simp [Real.exp_ne_zero]
     <;> ring
   rw [heq]
-  apply (div_le_self (by positivity) (by positivity : 1≤1+e^4)).trans
+  apply (div_le_self (by positivity) (by linarith [pow_nonneg he0.le 4] : 1≤1+e^4)).trans
   apply mul_le_mul he
   · gcongr
   · positivity
@@ -1139,6 +1139,10 @@ private theorem row_pointwise {i κ : ℕ} (hi : rowOK i) (hκ : 2≤κ)
   have hl := qNormSq_lower (by positivity : 0≤(z.low/1000:ℚ)) hlo
   have hu := qNormSq_upper (by positivity : 0≤(z.high/1000:ℚ)) hup
   have hv' := qNormSq_upper (by positivity : 0≤(z.highFour/1000:ℚ)) hv
+  push_cast at hl hu hv'
+  change (z.low:ℝ)/1000≤‖qval (qZeta (2*c))‖ at hl
+  change ‖qval (qZeta (2*c))‖≤(z.high:ℝ)/1000 at hu
+  change ‖qval (qZeta (4*c))‖≤(z.highFour:ℝ)/1000 at hv'
   have hN₂ := norm_sub_norm_le (riemannZeta (1+I*((2*t:ℝ):ℂ))) (qval (qZeta (2*c)))
   have hN₂' := norm_sub_norm_le (qval (qZeta (2*c))) (riemannZeta (1+I*((2*t:ℝ):ℂ)))
   rw [norm_sub_rev] at hN₂'
@@ -1146,14 +1150,17 @@ private theorem row_pointwise {i κ : ℕ} (hi : rowOK i) (hκ : 2≤κ)
   have hL : (rowLower i:ℝ)≤‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖ := by
     change ((max 0 (z.low/1000-E₂):ℚ):ℝ)≤_
     push_cast
+    push_cast at hdist₂ hN₂'
     exact max_le (norm_nonneg _) (by linarith)
   have hU : ‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖≤(rowUpperTwo i:ℝ) := by
     change _≤((z.high/1000+E₂:ℚ):ℝ)
     push_cast
+    push_cast at hdist₂ hN₂
     linarith
   have hV : ‖riemannZeta (1+I*((4*t:ℝ):ℂ))‖≤(rowUpperFour i:ℝ) := by
     change _≤((z.highFour/1000+E₄:ℚ):ℝ)
     push_cast
+    push_cast at hdist₄ hN₄
     linarith
   have hrR : 4*(1+16*t^2)/(1+4*t^2)*
       (Real.cosh (Real.pi*t)/Real.cosh (2*(Real.pi*t)))≤(r:ℝ)^2 := by
@@ -1164,7 +1171,9 @@ private theorem row_pointwise {i κ : ℕ} (hi : rowOK i) (hκ : 2≤κ)
     have hfrac : 4*(1+16*t^2)/(1+4*t^2)≤4*(1+16*(b:ℝ)^2)/(1+4*(a:ℝ)^2) :=
       (div_le_div_of_nonneg_right hn (by positivity)).trans
         (div_le_div_of_nonneg_left (by positivity) (by positivity) hd')
-    have hcosh := cosh_ratio_sharp hqR.le (exp_neg_pi_le_expRecipBound ha0.le ht)
+    have hExp := exp_neg_pi_le_expRecipBound ha0.le ht
+    rw [← neg_mul] at hExp
+    have hcosh := cosh_ratio_sharp (x:=Real.pi*t) hqR.le hExp
     have h := mul_le_mul hfrac hcosh (by positivity) (by positivity)
     calc
       _ ≤ 4*(1+16*(b:ℝ)^2)/(1+4*(a:ℝ)^2)*((q:ℝ)*(1+(q:ℝ)^2)) := h
@@ -1183,7 +1192,7 @@ private theorem row_pointwise {i κ : ℕ} (hi : rowOK i) (hκ : 2≤κ)
     (by unfold rowLower; push_cast; exact le_max_left _ _) hL hU hV
   unfold rowUpper
   push_cast
-  exact h
+  simpa [s,r,z,Rat.cast_div] using h
 
 end
 
