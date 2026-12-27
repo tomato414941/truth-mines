@@ -13,11 +13,6 @@ open TruthMines.Core.MeasureTheory.GaugeTheory
 set_option maxRecDepth 4096
 noncomputable section
 
-private theorem integrable_spinAt (a : SpinIndex) :
-    Integrable (fun p=>spinAt p a) hiddenLaw :=
-  Integrable.of_bound (measurable_spinAt a).aestronglyMeasurable 1
-    (Eventually.of_forall fun p=>by simp [Real.norm_eq_abs])
-
 private theorem integrable_spinAt_mul (a b : SpinIndex) :
     Integrable (fun p=>spinAt p a*spinAt p b) hiddenLaw :=
   Integrable.of_bound ((measurable_spinAt a).mul (measurable_spinAt b)).aestronglyMeasurable 1

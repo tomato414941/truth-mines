@@ -27,7 +27,7 @@ private theorem limit_preserving {ι : Type*} {l : Filter ι} [l.NeBot]
   refine ⟨hc.measurable,?_⟩
   have ht := (ProbabilityMeasure.continuous_map hc).continuousAt.tendsto.comp h
   have he (i : ι) : (P i).map θ=P i := Subtype.ext (hp i).map_eq
-  exact congrArg ProbabilityMeasure.toMeasure (tendsto_nhds_unique (ht.congr fun i=>(he i).symm) h)
+  exact congrArg ProbabilityMeasure.toMeasure (tendsto_nhds_unique (ht.congr fun i=>he i) h)
 
 private theorem sameLocalData_of_formula (R : ℕ) {β : ℝ} (μ ν : ProbabilityMeasure Config)
     (hν : LocalFormula hiddenLaw field R (β:=β) μ ν) : SameLocalData R μ ν := by
@@ -35,11 +35,13 @@ private theorem sameLocalData_of_formula (R : ℕ) {β : ℝ} (μ ν : Probabili
   have hi (P : ProbabilityMeasure Config) : Integrable F P.toMeasure :=
     F.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   apply Complex.ext
-  · rw [← Complex.reCLM.integral_comp_comm (hi μ),← Complex.reCLM.integral_comp_comm (hi ν)]
+  · have hr (P : ProbabilityMeasure Config) : (∫ U,(F U).re ∂P.toMeasure)=(∫ U,F U ∂P.toMeasure).re := integral_re (hi P)
+    rw [← hr μ,← hr ν]
     exact (localFormula_real_same hiddenLaw field R μ ν hν field_mean_zero S x hx
       ⟨fun U=>(F U).re,Complex.continuous_re.comp F.continuous⟩
       (fun U V h=>congrArg Complex.re (hF h))).symm
-  · rw [← Complex.imCLM.integral_comp_comm (hi μ),← Complex.imCLM.integral_comp_comm (hi ν)]
+  · have hr (P : ProbabilityMeasure Config) : (∫ U,(F U).im ∂P.toMeasure)=(∫ U,F U ∂P.toMeasure).im := integral_im (hi P)
+    rw [← hr μ,← hr ν]
     exact (localFormula_real_same hiddenLaw field R μ ν hν field_mean_zero S x hx
       ⟨fun U=>(F U).im,Complex.continuous_im.comp F.continuous⟩
       (fun U V h=>congrArg Complex.im (hF h))).symm
@@ -73,6 +75,7 @@ private theorem blockPerturbed_reflection (R : ℕ) {β : ℝ} (hβ : 0≤β)
   apply ge_of_tendsto ((ProbabilityMeasure.continuous_integral_continuousMap Q).continuousAt.tendsto.comp hsym)
   apply Eventually.of_forall
   intro T
+  change 0≤∫ U,Q U ∂(P (symmetricMarks j k T)).toMeasure
   rw [← H]
   let S := (symmetricMarks j k T).filter (fun z=>k≤z j)
   have he : symmetricMarks j k T=S.image (reflectBlock j k)∪S :=
@@ -167,6 +170,7 @@ private theorem two_mark_bounds (R : ℕ) {β : ℝ} (hβ : 0≤β)
   rw [hB z hz2,hB w hw2,hx,hy] at hlow hupp hexact
   exact ⟨hraw,hlow,hupp,hexact⟩
 
+set_option maxHeartbeats 1000000 in
 private theorem strong_raw_upper (R : ℕ) {β : ℝ} (hβ : 0≤β) (hsmall : 18*Real.tanh β<1)
     (μ ν : ProbabilityMeasure Config)
     (hGibbs : IsSingleSiteGibbs (sunHaar 2) (linkEnergy β) μ.toMeasure)
@@ -219,13 +223,17 @@ private theorem strong_raw_upper (R : ℕ) {β : ℝ} (hβ : 0≤β) (hsmall : 1
     unfold nearLinks
     exact Finset.card_image_le.trans (by norm_num)
   have hbase : connected μ (Wc R z) (Wc R w)≤1296*q^m := by
-    have h' := (le_abs_self _).trans h
-    unfold connected at h'
-    simp only [mul_comm (Wc R w _) (Wc R z _)] at h'
-    change _≤_ at h'
-    unfold connected
+    rw [show connected μ (Wc R z) (Wc R w)=connected μ (Wc R w) (Wc R z) by
+      unfold connected; simp [mul_comm]]
     have hc' : ((nearLinks (mark R w)).card:ℝ)≤324 := by exact_mod_cast hcard
-    nlinarith [pow_nonneg hq0 m]
+    have hcardmul : (4:ℝ)*1^2*(nearLinks (mark R w)).card≤(4:ℝ)*324 := by
+      rw [one_pow,mul_one]
+      exact mul_le_mul_of_nonneg_left hc' (by norm_num)
+    calc
+      _ ≤ |connected μ (Wc R w) (Wc R z)| := le_abs_self _
+      _ ≤ 4*1^2*(nearLinks (mark R w)).card*q^m := h
+      _ ≤ (4*324)*q^m := mul_le_mul_of_nonneg_right hcardmul (pow_nonneg hq0 m)
+      _ = _ := by rw [show (4:ℝ)*324=1296 by norm_num]
   have hR := raw_and_innovation_covariance R hβ μ ν hGibbs hν hzw
   let d := ((m:ℝ)+1)*((m:ℝ)+2)
   have hd : 0<d := by dsimp [d]; positivity
@@ -233,12 +241,14 @@ private theorem strong_raw_upper (R : ℕ) {β : ℝ} (hβ : 0≤β) (hsmall : 1
   have hlag : (w 0-z 0).toNat=m := by simp [w,z,timeSite]
   rw [hlag] at hM
   change hiddenMoment hiddenLaw field {z,w}≤(8/3:ℝ)/d at hM
+  have hI : Integrable (fun U=>response R β z U*response R β w U) μ.toMeasure :=
+    ((response_continuous R hβ z).mul (response_continuous R hβ w)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
   have hi : (∫ U,response R β z U*response R β w U ∂μ.toMeasure)≤1 := by
-    simpa using integral_mono
-      (((response_continuous R hβ z).mul (response_continuous R hβ w)).integrable_of_hasCompactSupport
-        (μ:=μ.toMeasure) (HasCompactSupport.of_compactSpace _)) (integrable_const (1:ℝ))
-      (fun U=>by simpa using mul_le_mul (response_le_one R hβ z U) (response_le_one R hβ w U)
+    have h := integral_mono hI (integrable_const (1:ℝ)) (fun U=>by
+      simpa only [one_mul] using mul_le_mul (response_le_one R hβ z U) (response_le_one R hβ w U)
         (response_nonneg R hβ w U) (by norm_num : (0:ℝ)≤1))
+    simpa using h
   have hi0 : 0≤∫ U,response R β z U*response R β w U ∂μ.toMeasure :=
     integral_nonneg (fun U=>mul_nonneg (response_nonneg R hβ z U) (response_nonneg R hβ w U))
   have hp := mul_le_mul hM hi hi0 (by positivity : 0≤(8/3:ℝ)/d)
@@ -247,13 +257,19 @@ private theorem strong_raw_upper (R : ℕ) {β : ℝ} (hβ : 0≤β) (hsmall : 1
   change connected ν (plaquette (markBase R) 1 2)
     (plaquette (timeSite ((m:ℤ)*period R 0) (markBase R)) 1 2)≤_
   rw [← hWz,← hWw,hR.1]
-  apply (le_div_iff₀ hd).mpr
-  have hbase' := mul_le_mul_of_nonneg_right hbase hd.le
-  rw [mul_assoc, mul_comm (q^m) d] at hbase'
-  have h' := mul_le_mul_of_nonneg_left hB' (show 0≤(1296:ℝ) by norm_num)
-  have hp' := mul_le_mul_of_nonneg_right hp hd.le
-  field_simp at hp'
-  nlinarith
+  have he : (1/4:ℝ)*hiddenMoment hiddenLaw field {z,w}*
+      (∫ U,response R β z U*response R β w U ∂μ.toMeasure)≤(2/3:ℝ)/d := by
+    calc
+      _ = (1/4:ℝ)*(hiddenMoment hiddenLaw field {z,w}*
+        (∫ U,response R β z U*response R β w U ∂μ.toMeasure)) := by ring
+      _ ≤ (1/4:ℝ)*((8/3:ℝ)/d*1) := mul_le_mul_of_nonneg_left hp (by norm_num)
+      _ = _ := by ring
+  calc
+    _ ≤ 1296*q^m+(2/3:ℝ)/d := add_le_add hbase he
+    _ ≤ 1296*(B/d)+(2/3:ℝ)/d := add_le_add
+      (mul_le_mul_of_nonneg_left hh (show 0≤(1296:ℝ) by norm_num)) le_rfl
+    _ = _ := by ring
+
 
 public theorem main : Claim.main := by
   intro R β hβ

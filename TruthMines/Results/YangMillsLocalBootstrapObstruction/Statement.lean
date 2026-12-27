@@ -117,7 +117,7 @@ def TimeClustering (ν : ProbabilityMeasure Config) (p : ℕ) : Prop :=
     Tendsto (fun m : ℕ => connected ν F (fun U => G (translate ((m:ℤ)*p) U)))
       atTop (𝓝 0)
 
-/-- At every finite radius and every physical Wilson coupling there is an
+/-- At every finite width and every physical Wilson coupling there is an
 actual infinite SU(2) probability countermodel. It shares all local data
 with a genuine Wilson torus cluster limit, is RP at every designated
 block boundary, and cannot have a positive exponential plaquette

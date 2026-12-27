@@ -19,7 +19,7 @@ noncomputable section
 theorem wilson_rate_nonneg {β : ℝ} (hβ : 0≤β) : 0≤18*Real.tanh β := by
   have h := (finiteRangeInteraction_linkEnergy (N:=2) hβ).rate_nonneg
   norm_num at h
-  exact h
+  exact mul_nonneg (by norm_num) h
 
 theorem covariance_relative_bound {β : ℝ} (hβ : 0≤β) (hsmall : 18*Real.tanh β≤1)
     (μ : ProbabilityMeasure Config)
@@ -56,15 +56,15 @@ theorem local_reference_clustering {β : ℝ} (hβ : 0≤β) (hsmall : 18*Real.t
     (p : ℕ) (hp : 0<p) {S T : Finset LinkZ4} (F G : C(Config,ℝ))
     (hF : DependsOn F S) (hG : DependsOn G T) :
     Tendsto (fun n : ℕ=>connected μ F (fun U=>G (translate ((n:ℤ)*p) U))) atTop (𝓝 0) := by
-  let b : ℤ := (S.sup fun e=>(e.1 0).natAbs:ℤ)
-  let c : ℤ := (T.sup fun e=>(e.1 0).natAbs:ℤ)
+  let b : ℤ := ((S.sup fun e=>(e.1 0).natAbs:ℕ):ℤ)
+  let c : ℤ := ((T.sup fun e=>(e.1 0).natAbs:ℕ):ℤ)
   let M : ℝ := ‖F‖+‖G‖
   have hF' (U : Config) : |F U|≤M := by
     rw [← Real.norm_eq_abs]
-    exact (F.norm_coe_le_norm U).trans (by dsimp [M]; positivity)
+    exact (F.norm_coe_le_norm U).trans (by dsimp [M]; linarith [norm_nonneg F,norm_nonneg G])
   have hG' (U : Config) : |G U|≤M := by
     rw [← Real.norm_eq_abs]
-    exact (G.norm_coe_le_norm U).trans (by dsimp [M]; positivity)
+    exact (G.norm_coe_le_norm U).trans (by dsimp [M]; linarith [norm_nonneg F,norm_nonneg G])
   have hS (e : LinkZ4) (he : e∈S) : e.1 0≤b := by
     have :=Finset.le_sup (f:=fun e=>(e.1 0).natAbs) he
     dsimp [b]; omega
@@ -88,7 +88,7 @@ theorem local_reference_clustering {β : ℝ} (hβ : 0≤β) (hsmall : 18*Real.t
     have h := covariance_relative_bound hβ hsmall.le μ hμ H F hHD hF b _ hh hS
       (fun U=>hG' (translate D U)) hF'
     rw [Finset.card_image_of_injective _ (timeLink_injective D)] at h
-    simpa [connected,H,Function.comp_def,mul_comm] using h
+    simpa [connected,H,D,Function.comp_def,mul_comm] using h
   have hq0 : 0≤18*Real.tanh β := wilson_rate_nonneg hβ
   have hpow : Tendsto (fun n : ℕ=>(18*Real.tanh β)^((n:ℤ)-b-c).toNat) atTop (𝓝 0) := by
     apply (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hsmall).comp
@@ -106,7 +106,9 @@ theorem connected_approx_bound (μ : ProbabilityMeasure Config) (F G F' G' : C(C
   have hInt (H : C(Config,ℝ)) := H.continuous.integrable_of_hasCompactSupport (μ:=μ.toMeasure)
     (HasCompactSupport.of_compactSpace _)
   have h1 : |(∫ U,F U*G U ∂μ.toMeasure)-(∫ U,F' U*G' U ∂μ.toMeasure)|≤2*B*ε := by
-    rw [← integral_sub (hInt (F*G)) (hInt (F'*G')),← Real.norm_eq_abs]
+    have hFG : Integrable (fun U=>F U*G U) μ.toMeasure := hInt (F*G)
+    have hFG' : Integrable (fun U=>F' U*G' U) μ.toMeasure := hInt (F'*G')
+    rw [← integral_sub hFG hFG',← Real.norm_eq_abs]
     simpa using norm_integral_le_of_norm_le_const (μ:=μ.toMeasure)
       (f:=fun U=>F U*G U-F' U*G' U) (C:=2*B*ε)
       (Eventually.of_forall fun U=>by
@@ -137,7 +139,7 @@ theorem connected_approx_bound (μ : ProbabilityMeasure Config) (F G F' G' : C(C
       ((∫ U,F U*G U ∂μ.toMeasure)-(∫ U,F' U*G' U ∂μ.toMeasure))-(a*b-c*d) by ring]
   have htri := abs_sub_le ((∫ U,F U*G U ∂μ.toMeasure)-(∫ U,F' U*G' U ∂μ.toMeasure)) 0 (a*b-c*d)
   simp only [sub_zero,zero_sub,abs_neg] at htri
-  exact (htri.trans (add_le_add h1 h6)).trans (by ring_nf)
+  exact (htri.trans (add_le_add h1 h6)).trans (by ring_nf; rfl)
 
 theorem full_clustering_of_local (μ : ProbabilityMeasure Config) (p : ℕ)
     (h : ∀ (S T : Finset LinkZ4) (F G : C(Config,ℝ)),DependsOn F S→DependsOn G T→
@@ -161,7 +163,7 @@ theorem full_clustering_of_local (μ : ProbabilityMeasure Config) (p : ℕ)
     linarith [heF U,norm_nonneg G]
   have hG'' (U : Config) : |G U|≤B := by
     rw [← Real.norm_eq_abs]
-    exact (G.norm_coe_le_norm U).trans (by dsimp [B]; positivity)
+    exact (G.norm_coe_le_norm U).trans (by dsimp [B]; linarith [norm_nonneg F])
   filter_upwards [(Metric.tendsto_nhds.mp (h S T F' G' hF' hG')) (ε/2) (half_pos he)] with n hn
   rw [Real.dist_eq,sub_zero] at hn ⊢
   let D := (n:ℤ)*p

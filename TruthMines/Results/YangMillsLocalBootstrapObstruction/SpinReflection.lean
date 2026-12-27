@@ -25,14 +25,6 @@ def reflectIndex (j : Fin 4) (k : ℤ) (a : SpinIndex) : SpinIndex :=
 
 def shiftIndex (d : ℤ) (a : SpinIndex) : SpinIndex := (timeSite d a.1,a.2)
 
-theorem reflectIndex_injective (j : Fin 4) (k : ℤ) : Function.Injective (reflectIndex j k) := by
-  apply Function.Involutive.injective
-  intro a
-  exact Prod.ext (reflectBlock_involutive j k a.1) rfl
-
-def reflectLayer (j : Fin 4) (k : ℤ) (i : LayerIndex) : LayerIndex :=
-  (fun d=>if d.succ=j then 2*k-1-i.1 d else i.1 d,i.2)
-
 theorem reflectLayer_involutive (j : Fin 4) (k : ℤ) :
     Function.Involutive (reflectLayer j k) := by
   intro i
