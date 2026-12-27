@@ -236,9 +236,8 @@ theorem reverse_precision (d k : ℕ) (q : Vertex d → ℕ) (hq : ¬generic q) 
         by_cases hy : y=0 <;> simp [hy]
       rw [h]
       exact not_not.mp hpg
-  refine ⟨w,E,hgen,cartesianWeights_connected d p (weightsOfResidue_connected _ _),cartesianWeights_primitive d p,
-    cartesianWeights_zero d p (weightsOfResidue_zero _ _),cartesian_generic d p,?_,?_⟩
-  · change (-∑ y : Vertex d, single y (cartesianWeights d p (E.symm (1,y)) : Residue (k+1)))*
+  have hcorr : CorrectedFoldAt (k+1) E w q := by
+    change (-∑ y : Vertex d, single y (cartesianWeights d p (E.symm (1,y)) : Residue (k+1)))*
         (reduceInt (k+2) (ringLaplacian ℤ (projectedWeights E w))-ringLaplacian (Residue (k+1)) q)=_
     rw [← ringLap_second (R:=Residue (k+1)) E w,show (binaryCoordinates (Residue (k+1)) E
       (ringLaplacian (Residue (k+1)) w)).2=-1 from cartesian_second d p,
@@ -248,24 +247,8 @@ theorem reverse_precision (d k : ℕ) (q : Vertex d → ℕ) (hq : ¬generic q) 
     rw [FInt,map_add] at hFB
     rw [← hFB]
     abel
-  · let U := reduceInt (k+2) B
-    let v : (BRing (Residue (k+1)) d)ˣ := -1
-    have hc : binaryCoordinates (Residue (k+1)) E (ringLaplacian (Residue (k+1)) w)=(U,(v : BRing (Residue (k+1)) d)) := by
-      apply Prod.ext
-      · rw [ringLap_first,cartesian_projected_lap]
-        exact (reduceInt_laplacian _ _).symm
-      · exact cartesian_second d p
-    have hS : 2*U-U*U*(↑v⁻¹ : BRing (Residue (k+1)) d) = ringLaplacian (Residue (k+1)) (fun y => 2*q y) := by
-      have hhalf : U*U=2*reduceInt (k+2) (halfSquare B) := by
-        change reduceInt (k+2) B * reduceInt (k+2) B = _
-        rw [← map_mul,← pow_two,halfSquare_spec B hB,map_mul,map_ofNat]
-      rw [show (↑v⁻¹ : BRing (Residue (k+1)) d)=-1 by simp [v],hhalf]
-      calc
-        _ = 2*reduceInt (k+2) (FInt B) := by simp [FInt,U]; ring
-        _ = 2*reduceInt (k+2) A := by rw [hFB]
-        _ = _ := by rw [ringLaplacian_twice,reduceInt_laplacian]
-    let iso := pivotAugCokernel E (ringLaplacian (Residue (k+1)) w) (ringLaplacian_aug w) U v hc
-    refine ⟨(augCokernel_laplacian w).symm.trans (iso.trans ?_)⟩
-    exact (augCokernel_congr _ _ _ _ hS).trans (augCokernel_laplacian _)
+  have hiso := (forward_precision d (k+1) w E hgen).2 q hcorr
+  exact ⟨w,E,hgen,cartesianWeights_connected d p (weightsOfResidue_connected _ _),cartesianWeights_primitive d p,
+    cartesianWeights_zero d p (weightsOfResidue_zero _ _),cartesian_generic d p,hcorr,hiso.2⟩
 
 end TruthMines.Results.GenericCayleyOrderTwo

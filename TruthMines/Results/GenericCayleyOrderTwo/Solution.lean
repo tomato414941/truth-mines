@@ -4,6 +4,7 @@ public import TruthMines.Results.GenericCayleyOrderTwo.Statement
 public import TruthMines.Results.GenericCayleyOrderTwo.Primary
 public import TruthMines.Results.GenericCayleyOrderTwo.FiniteCritical
 public import TruthMines.Results.GenericCayleyOrderTwo.GenericCount
+public import TruthMines.Results.GenericCayleyOrderTwo.TypeClassification
 
 /-! The complete two-way correspondence on actual critical groups. -/
 
@@ -11,18 +12,32 @@ public import TruthMines.Results.GenericCayleyOrderTwo.GenericCount
 noncomputable section
 namespace TruthMines.Results.GenericCayleyOrderTwo
 
+universe u
+
 /-- Every connected generic binary Cayley graph has a smaller connected
 nongeneric graph whose entire 2-primary critical group is exactly the
 image of doubling on the original graph's 2-primary critical group.
 The explicit corrected fold works at every sufficiently deep precision,
 and conversely every connected nongeneric smaller graph occurs. -/
-theorem full_generic_primary_correspondence : Claim.full_generic_primary_correspondence := by
+theorem full_generic_primary_correspondence : Claim.full_generic_primary_correspondence.{u} := by
   intro d
-  constructor
+  refine ⟨?_,?_,?_⟩
+  · intro P _ _ hP
+    have suff (h : GenericTypeCondition d P) : ∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧
+        primitive w ∧ w 0=0 ∧ Nonempty (TwoPrimary (CriticalGroup w) ≃+ P) := by
+      obtain ⟨hc,q,hq,hqc,⟨iso⟩⟩ := h
+      exact primitive_generic_type_sufficient d hP hc q hq hqc iso
+    refine ⟨?_,suff⟩
+    constructor
+    · rintro ⟨w,hw,hc,⟨iso⟩⟩
+      exact generic_type_necessary d w hw hc iso
+    · intro h
+      obtain ⟨w,hw,hc,_,_,iso⟩ := suff h
+      exact ⟨w,hw,hc,iso⟩
   · intro w hw hc
     letI := critical_finite d.succ w hc
     obtain ⟨k,hk⟩ := primary_uniform_exponent (A := CriticalGroup w)
-    refine ⟨generic_binary_count d w hw hc,⟨k,killed_mono k (k+1) (by omega) hk⟩,exists_split d _ hw,?_⟩
+    refine ⟨⟨k,killed_mono k (k+1) (by omega) hk⟩,exists_split d _ hw,?_⟩
     intro e he k hk
     obtain ⟨hex,his⟩ := forward_precision d (k+1) w e he
     refine ⟨hex,?_⟩

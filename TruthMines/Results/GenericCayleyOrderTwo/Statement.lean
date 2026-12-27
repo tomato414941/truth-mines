@@ -27,6 +27,8 @@ namespace TruthMines.Results.GenericCayleyOrderTwo
 open scoped Classical BigOperators Matrix
 open AddMonoidAlgebra
 
+universe u
+
 abbrev Vertex (r : ℕ) := Fin r → ZMod 2
 
 abbrev BRing (R : Type*) [CommRing R] (d : ℕ) := AddMonoidAlgebra R (Vertex d)
@@ -52,6 +54,8 @@ def ringLaplacian (R : Type*) [CommRing R] {d : ℕ}
 def reduceInt (n : ℕ) {d : ℕ} : BRing ℤ d →+* BRing (ZMod (2^n)) d :=
   AddMonoidAlgebra.mapRingHom _ (Int.castRingHom _)
 
+/-- Coefficientwise integral half of the square; division is exact
+when the input has augmentation zero, as proved in `halfSquare_spec`. -/
 def halfSquare {d : ℕ} (a : BRing ℤ d) : BRing ℤ d :=
   coeffCoordinates.symm fun v => (a^2).coeff v / 2
 
@@ -143,6 +147,16 @@ def CorrectedFoldAt (n : ℕ) {d : ℕ}
   V * (reduceInt (n+1) U - ringLaplacian (Residue n) q) =
     reduceInt (n+1) (halfSquare U)
 
+/-- The explicit criterion for the isomorphism type of a finite binary
+primary group to occur at generic rank `d+1`: the known number of
+cyclic factors and realizability of the doubled type at nongeneric
+rank `d`. The count and the smaller type together determine the whole
+finite Abelian group. -/
+def GenericTypeCondition (d : ℕ) (P : Type u) [AddCommGroup P] : Prop :=
+  Nat.card (P ⧸ (nsmulAddMonoidHom 2 : P →+ P).range)=2^(2^d-1) ∧
+  ∃ q : Vertex d → ℕ, ¬generic q ∧ connected q ∧
+    Nonempty (TwoPrimary (CriticalGroup q) ≃+ (nsmulAddMonoidHom 2 : P →+ P).range)
+
 /-- The full two-way group correspondence with an explicit graph
 realization law. Every sufficiently deep precision of the generic
 input and every splitting aligned with its generator sum admit a
@@ -151,8 +165,12 @@ the claimed full primary group. Conversely every smaller nongeneric
 graph occurs under the same correction from a primitive generic one. -/
 def Claim.full_generic_primary_correspondence : Prop :=
   ∀ d : ℕ,
+    (∀ (P : Type u) [AddCommGroup P] [Finite P], (∀ p : P, ∃ n : ℕ, (2^n:ℕ) • p=0) →
+      ((∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧
+          Nonempty (TwoPrimary (CriticalGroup w) ≃+ P)) ↔ GenericTypeCondition d P) ∧
+      (GenericTypeCondition d P → ∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧
+        primitive w ∧ w 0=0 ∧ Nonempty (TwoPrimary (CriticalGroup w) ≃+ P))) ∧
     (∀ w : Vertex (d+1) → ℕ, generic w → connected w →
-      Nat.card ((TwoPrimary (CriticalGroup w)) ⧸ TwicePrimary (CriticalGroup w))=2^(2^d-1) ∧
       (∃ k : ℕ, ∀ p : TwoPrimary (CriticalGroup w), (2^(k+1):ℕ) • p=0) ∧
       (∃ e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d, e (generatorSum w)=(1,0)) ∧
       (∀ (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d), e (generatorSum w)=(1,0) →

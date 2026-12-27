@@ -7,8 +7,18 @@ Let `K(w)` be the critical group of a connected weighted binary Cayley
 multigraph with generator multiplicities `w`. Write `K₂(w)` for its entire
 2-primary subgroup. A graph of rank `d` is generic if the sum of its
 multiset of generators in `(Z/2)^d` is nonzero (Gao–Marx-Kuo–McDonald–Yuen,
-Definition 2.1). The theorem is the following two-way correspondence,
-for every `d ≥ 0`:
+Definition 2.1). The theorem gives the following exact relative classification,
+for every `d ≥ 0` and every finite Abelian 2-primary group `P`.
+`P` is realizable as `K₂(w)` for a connected generic graph of rank
+`d+1` **if and only if** both
+
+* `|P/2P| = 2^(2^d-1)`, and
+* `2P ≅ K₂(q)` for a connected nongeneric graph `q` of rank `d`.
+
+Every realizable type has a connected primitive loopless representative.
+This criterion is proved as an actual isomorphism-type iff in the
+formal claim, not just a consequence described in prose. The same
+claim gives the explicit construction in both directions:
 
 * If `w` is connected and generic of rank `d+1`, choose any split
   aligned with its generator sum and any precision `2^(k+2)` such
@@ -17,9 +27,10 @@ for every `d ≥ 0`:
   `V(U-L(q))=U²/2` modulo `2^(k+2)` always exists. **Every** connected
   solution `q` is nongeneric and has `2 K₂(w) ≅ K₂(q)` as finite
   Abelian groups. Both existence of an aligned split and existence
-  of a sufficient exponent are proved. The same theorem records that
-  `|K₂(w)/2 K₂(w)| = 2^(2^d-1)`, the known generic generator count
-  which determines the order-two padding in the classification.
+  of a sufficient exponent are proved. A sufficient precision can
+  also be chosen from the known total number of spanning trees
+  (the order of the critical group), without computing its primary
+  invariant factors.
 * Conversely, for every connected nongeneric `q` of rank `d` and
   every precision with `2^k K₂(q)=0`, the same explicit correction
   is realized by a connected loopless generic `w` of rank `d+1`
@@ -101,7 +112,8 @@ also establishes stability of the initially unknown larger graph.
 The proof files follow these steps: `Coordinates`, `Quadratic`,
 `DividedSquare`, `GraphRing`, `IntegralLift`, `Residue`,
 `CokernelReduction`, `FinitePrecision`, `IntegralCritical`,
-`FiniteCritical`, `Primary`, `GenericCount`, `Solution`.
+`FiniteCritical`, `Primary`, `GenericCount`, `PrimaryTypes`,
+`TypeClassification`, `Solution`.
 
 ## External mathematical delta
 
@@ -117,11 +129,15 @@ The proof files follow these steps: `Coordinates`, `Quadratic`,
   nongeneric types of rank one less: raise every exponent by one and
   insert order-two factors until the count is `2^d-1`. Conversely every
   such type is realizable, even by primitive multiplicities. The
-  classification interpretation uses the ordinary structure theorem
-  for finite Abelian groups; the formal main claim proves the actual
-  corrected-fold relation, additive group isomorphisms and the
-  quotient cardinal specifying the padding.
-* Luengo, [The Dancing Sand Theorem](https://hexagonmath.org/abs/2610.00205),
+  criterion is a formal iff in `Statement.lean`. `PrimaryTypes.lean`
+  invokes Mathlib's existence of finite cyclic decompositions and
+  proves that the sizes of all iterated doubling images determine
+  the multiplicities by finite differences. Thus a group's doubled
+  type together with its first quotient cardinal determines its
+  whole type. The known count is used in this iff proof, not bundled
+  as a separate headline or an independent new result.
+* Gao, Marx-Kuo and McDonald, [2018 REU report](https://www-users.cse.umn.edu/~reiner/REU/GaoMarxKuoMcDonald2018.pdf), Section 7 and Theorem 8.2: the rank-two groups and generic rank-three Sylow-two groups were already explicitly determined, so these small ranks are not claimed as novel.
+* Luengo, [The Dancing Sand Theorem, v12](https://github.com/tretoef-estrella/dancing-sand-theorem/blob/main/paper/THE_DANCING_SAND_THEOREM_v12.md),
   version 12, Theorem DW and Section 10.8: the exact full-primary
   fold law for ordinary hypercubes and their antipodal folds.
   Section 11.1 asks about computing the two-parts of other cube
@@ -130,10 +146,12 @@ The proof files follow these steps: `Coordinates`, `Quadratic`,
   computation question. Instead we establish an all-rank corrected
   quotient theorem for arbitrary generic binary multigraphs, with a
   constructive converse covering every connected nongeneric graph.
-  The explicit correction `U-(U²/2)V⁻¹` and its inverse-lifting
-  realization are not supplied by the antipodal-fold theorem.
+  Lemma 10.5 already uses the related quadratic operator
+  `τ(τ+2)/2` for hypercube families. The new content is the
+  arbitrary mixed-generator operator correction and the
+  inverse-lifting realization for every nongeneric target.
 * Reiner and Tseng, [Critical groups of covering, voltage and signed
-  graphs](https://arxiv.org/abs/1301.2977), Theorem 1.2: their ordinary
+  graphs](https://arxiv.org/abs/1301.2977), Theorems 1.1–1.2: their ordinary
   double-cover exact sequence and odd-primary splitting do not
   determine the two-primary extension. The degree-preserving
   elimination here gives a quotient operator in every binary
@@ -142,7 +160,7 @@ The proof files follow these steps: `Coordinates`, `Quadratic`,
   question of Luengo, Section 11.3.
 * Betzer, [Sandpile groups of Cayley graphs over F₂ʳ: Sylow-2
   structure, isospectral counterexamples, and Boolean incidence
-  algebra](https://doi.org/10.5281/zenodo.22065778) ([direct PDF](https://zenodo.org/api/records/22065778/files/Betzer_Sandpile_Groups_Cayley_Graphs_F2r.pdf/content)), Sections 11.5–11.10:
+  algebra](https://doi.org/10.5281/zenodo.22065778) ([direct PDF](https://zenodo.org/api/records/22065778/files/Betzer_Sandpile_Groups_Cayley_Graphs_F2r.pdf/content)), Theorems 11.5–11.9 and Proposition 11.10 (Section 11.3):
   isospectral nongeneric examples and the behavior of the parity
   rank. No isospectral or fixed-rank bound is claimed here.
 * Cox–Steib, [The Strong Watanabe–Yoshida Conjecture for Hilbert–Kunz Multiplicity (2612.01138v1)](https://hexagonmath.org/pdf/2612.01138v1),
