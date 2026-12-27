@@ -43,34 +43,34 @@ variable (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiemannianMetric I S)
 
 /-- In equal dimension a genuine smooth immersion has invertible derivative,
 including its full tangent derivative at a boundary point. -/
-theorem derivative_invertible (p : B) : (mfderiv J I A.map p).IsInvertible := by
-  have hi := A.embedded.isImmersion.mfderiv_injective (by simp) p
-  let L := (mfderiv J I A.map p).toLinearMap
+theorem derivative_invertible (A : SmoothSliceDomain (m := m) B S) (p : B) : (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p).IsInvertible := by
+  have hi := (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).isImmersion.mfderiv_injective (by simp) p
+  let L := (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p).toLinearMap
   have hs : Function.Surjective L := (LinearMap.injective_iff_surjective_of_finrank_eq_finrank rfl).mp hi
   let e := (LinearEquiv.ofBijective L ⟨hi,hs⟩).toContinuousLinearEquiv
   exact ⟨e,by rfl⟩
 
 /-- The actual covariant pullback of the metric along the domain map. -/
-def inducedForm (p : B) : TangentSpace J p →L[ℝ] TangentSpace J p →L[ℝ] ℝ :=
-  (h.form (A.map p)).bilinearComp (mfderiv J I A.map p) (mfderiv J I A.map p)
+def inducedForm (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiemannianMetric I S) (p : B) : TangentSpace J p →L[ℝ] TangentSpace J p →L[ℝ] ℝ :=
+  (h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p)).bilinearComp (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p)
 
 /-- Smoothness of the metric pullback follows from its actual coordinate
 linear maps, which themselves depend smoothly on the genuine derivative. -/
-theorem inducedForm_smooth : ContMDiff J (J.prod 𝓘(ℝ,Euc →L[ℝ] Euc →L[ℝ] ℝ)) ∞
+theorem inducedForm_smooth (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiemannianMetric I S) : ContMDiff J (J.prod 𝓘(ℝ,Euc →L[ℝ] Euc →L[ℝ] ℝ)) ∞
     (fun p => TotalSpace.mk' (Euc →L[ℝ] Euc →L[ℝ] ℝ) p (A.inducedForm h p)) := by
   intro p
   rw [Bundle.contMDiffAt_section]
   let t := trivializationAt Euc (TangentSpace J) p
-  let u := trivializationAt Euc (TangentSpace I) (A.map p)
+  let u := trivializationAt Euc (TangentSpace I) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p)
   let C := fun q : B => ContinuousLinearMap.inCoordinates Euc (TangentSpace I)
     (Euc →L[ℝ] ℝ) (fun r : S => TangentSpace I r →L[ℝ] ℝ)
-    (A.map p) (A.map q) (A.map p) (A.map q) (h.form (A.map q))
-  let L := inTangentCoordinates J I id A.map (mfderiv J I A.map) p
+    ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) (h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q))
+  let L := inTangentCoordinates J I id (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A)) p
   have hC : ContMDiffAt J 𝓘(ℝ,Euc →L[ℝ] Euc →L[ℝ] ℝ) ∞ C p := by
-    have h₁ := (contMDiffAt_hom_bundle.mp (h.smooth_form (A.map p))).2
-    exact h₁.comp p A.embedded.contMDiff.contMDiffAt
+    have h₁ := (contMDiffAt_hom_bundle.mp (h.smooth_form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p))).2
+    exact h₁.comp p (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.contMDiffAt
   have hL : ContMDiffAt J 𝓘(ℝ,Euc →L[ℝ] Euc) ∞ L p :=
-    A.embedded.contMDiff.contMDiffAt.mfderiv_const (m := ∞) (by simp)
+    (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.contMDiffAt.mfderiv_const (m := ∞) (by simp)
   have e : ContMDiffAt J 𝓘(ℝ,Euc →L[ℝ] Euc →L[ℝ] ℝ) ∞
       (fun q => (C q).bilinearComp (L q) (L q)) p := by
     unfold ContinuousLinearMap.bilinearComp
@@ -80,17 +80,17 @@ theorem inducedForm_smooth : ContMDiff J (J.prod 𝓘(ℝ,Euc →L[ℝ] Euc →L
     exact ((ContinuousLinearMap.flipₗᵢ ℝ Euc Euc ℝ).toContinuousLinearEquiv.contDiff.contMDiffAt).comp p h₃
   refine e.congr_of_eventuallyEq ?_
   filter_upwards [t.open_baseSet.mem_nhds (mem_baseSet_trivializationAt Euc (TangentSpace J) p),
-    A.embedded.contMDiff.continuous.continuousAt.eventually
-      (u.open_baseSet.mem_nhds (mem_baseSet_trivializationAt Euc (TangentSpace I) (A.map p)))] with q hq hu
+    (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.continuous.continuousAt.eventually
+      (u.open_baseSet.mem_nhds (mem_baseSet_trivializationAt Euc (TangentSpace I) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p)))] with q hq hu
   ext a b
   change (ContinuousLinearMap.inCoordinates Euc (TangentSpace J) (Euc →L[ℝ] ℝ)
     (fun r : B => TangentSpace J r →L[ℝ] ℝ) p q p q (A.inducedForm h q)) a b = _
   rw [inCoordinates_apply_eq₂ hq hq (show q ∈ (trivializationAt ℝ (fun _ : B => ℝ) p).baseSet from trivial)]
   simp only [C,ContinuousLinearMap.bilinearComp_apply]
-  rw [inCoordinates_apply_eq₂ hu hu (show A.map q ∈ (trivializationAt ℝ (fun _ : S => ℝ) (A.map p)).baseSet from trivial)]
+  rw [inCoordinates_apply_eq₂ hu hu (show (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q ∈ (trivializationAt ℝ (fun _ : S => ℝ) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p)).baseSet from trivial)]
   let eJ := t.continuousLinearEquivAt ℝ q hq
-  let eI := u.continuousLinearEquivAt ℝ (A.map q) hu
-  have hl (v : Euc) : L q v = eI (mfderiv J I A.map q (eJ.symm v)) := by
+  let eI := u.continuousLinearEquivAt ℝ ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) hu
+  have hl (v : Euc) : L q v = eI (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q (eJ.symm v)) := by
     unfold L inTangentCoordinates
     rw [inCoordinates_eq hq hu]
     rfl
@@ -100,7 +100,7 @@ theorem inducedForm_smooth : ContMDiff J (J.prod 𝓘(ℝ,Euc →L[ℝ] Euc →L
 
 /-- The induced metric is the true pullback; positivity, nondegeneracy and
 smoothness are inherited, not included in the domain data. -/
-def inducedMetric : PseudoRiemannianMetric J B where
+def inducedMetric (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiemannianMetric I S) : PseudoRiemannianMetric J B where
   form := A.inducedForm h
   smooth_form := A.inducedForm_smooth h
   symmetric p u v := h.symmetric _ _ _
@@ -113,40 +113,40 @@ def inducedMetric : PseudoRiemannianMetric J B where
     rw [← hz]
     exact congrArg (fun K : TangentSpace J p →L[ℝ] ℝ => K z) e
 
-theorem inducedMetric_riemannian (hh : ∀ p : S, ∀ v : TangentSpace I p, v ≠ 0 → 0 < h.form p v v) :
+theorem inducedMetric_riemannian (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiemannianMetric I S) (hh : ∀ p : S, ∀ v : TangentSpace I p, v ≠ 0 → 0 < h.form p v v) :
     IsRiemannian (A.inducedMetric h) := by
   intro p v hv
-  exact hh (A.map p) _ (fun hz => hv ((A.derivative_invertible p).injective (by simpa using hz)))
+  exact hh ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) _ (fun hz => hv ((A.derivative_invertible p).injective (by simpa using hz)))
 
 /-- The native pullback vector field uses the actual inverse derivative. -/
-def pullbackVector (Y : PseudoRiemannianMetric.TangentField I S) :
-    PseudoRiemannianMetric.TangentField J B := VectorField.mpullback J I A.map Y
+def pullbackVector (A : SmoothSliceDomain (m := m) B S) (Y : PseudoRiemannianMetric.TangentField I S) :
+    PseudoRiemannianMetric.TangentField J B := VectorField.mpullback J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) Y
 
-theorem pullbackVector_smooth (Y : PseudoRiemannianMetric.TangentField I S)
+theorem pullbackVector_smooth (A : SmoothSliceDomain (m := m) B S) (Y : PseudoRiemannianMetric.TangentField I S)
     (hY : ContMDiff I (I).tangent ∞ (T% Y)) : ContMDiff J (J).tangent ∞ (T% (A.pullbackVector Y)) :=
-  ContMDiff.mpullback_vectorField hY A.embedded.contMDiff A.derivative_invertible (by simp)
+  ContMDiff.mpullback_vectorField hY (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff A.derivative_invertible (by simp)
 
-theorem push_pullbackVector (Y : PseudoRiemannianMetric.TangentField I S) (p : B) :
-    mfderiv J I A.map p (A.pullbackVector Y p) = Y (A.map p) :=
+theorem push_pullbackVector (A : SmoothSliceDomain (m := m) B S) (Y : PseudoRiemannianMetric.TangentField I S) (p : B) :
+    mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p (A.pullbackVector Y p) = Y ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) :=
   (A.derivative_invertible p).self_apply_inverse _
 
 /-- Actual metric pairing commutes with the domain embedding and vector
 pullback, for every tangent direction including the boundary unit normal. -/
-theorem inducedMetric_pair_pullback (Y : PseudoRiemannianMetric.TangentField I S)
+theorem inducedMetric_pair_pullback (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiemannianMetric I S) (Y : PseudoRiemannianMetric.TangentField I S)
     (p : B) (v : TangentSpace J p) :
-    (A.inducedMetric h).form p (A.pullbackVector Y p) v = h.form (A.map p) (Y (A.map p)) (mfderiv J I A.map p v) := by
-  change h.form (A.map p) (mfderiv J I A.map p (A.pullbackVector Y p)) (mfderiv J I A.map p v) = _
+    (A.inducedMetric h).form p (A.pullbackVector Y p) v = h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) (Y ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p)) (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p v) := by
+  change h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p (A.pullbackVector Y p)) (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p v) = _
   rw [A.push_pullbackVector Y p]
 
 
 
 /-- Equal-dimensional immersion charts can be chosen with literally the
 same extended coordinates on the domain and the smooth ambient slice. -/
-private theorem exists_identity_charts (p : B) :
+private theorem exists_identity_charts (A : SmoothSliceDomain (m := m) B S) (p : B) :
     ∃ c : OpenPartialHomeomorph B (EuclideanHalfSpace (m+1)), c ∈ IsManifold.maximalAtlas J ∞ B ∧ p ∈ c.source ∧
       ∃ d : OpenPartialHomeomorph S Euc, d ∈ IsManifold.maximalAtlas I ∞ S ∧
-        (∀ q ∈ c.source, A.map q ∈ d.source ∧ d (A.map q) = (c.extend J) q) := by
-  let e := A.embedded.isImmersion p
+        (∀ q ∈ c.source, (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q ∈ d.source ∧ d ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) = (c.extend J) q) := by
+  let e := (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).isImmersion.isImmersionAt p
   let c := e.domChart
   let d₀ := e.codChart
   let P : Euc →L[ℝ] Euc := e.equiv.toContinuousLinearMap.comp (ContinuousLinearMap.inl ℝ Euc e.complement)
@@ -167,20 +167,20 @@ private theorem exists_identity_charts (p : B) :
     refine ⟨⟨e.source_subset_preimage_source hq,trivial⟩,?_⟩
     have hq' : q ∈ (c.extend J).source := by simpa
     have e' := e.writtenInCharts ((c.extend J).map_source hq')
-    change (d₀.extend I) (A.map ((c.extend J).symm ((c.extend J) q))) = _ at e'
+    change (d₀.extend I) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ((c.extend J).symm ((c.extend J) q))) = _ at e'
     rw [(c.extend J).left_inv hq'] at e'
-    change d₀ (A.map q) = L ((c.extend J) q) at e'
-    change L.symm (d₀ (A.map q)) = _
+    change d₀ ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) = L ((c.extend J) q) at e'
+    change L.symm (d₀ ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q)) = _
     rw [e',L.symm_apply_apply]
 
 /-- Intrinsic divergence is preserved under the actual domain pullback at
 every interior point. Because the immersion has equal dimensions, maximal
 atlas charts can be arranged to have identical coordinates, so the genuine
 volume density and vector coordinate fields agree in a neighborhood. -/
-theorem metricDivergence_pullback [T2Space B] [T2Space S]
+theorem metricDivergence_pullback (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiemannianMetric I S) [T2Space B] [T2Space S]
     (Y : PseudoRiemannianMetric.TangentField I S) (hY : ContMDiff I (I).tangent ∞ (T% Y))
     (p : B) (hp : J.IsInteriorPoint p) :
-    metricDivergence (A.inducedMetric h) (A.pullbackVector Y) p = metricDivergence h Y (A.map p) := by
+    metricDivergence (A.inducedMetric h) (A.pullbackVector Y) p = metricDivergence h Y ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) := by
   obtain ⟨c,hc,hpc,d,hd,hmatch⟩ := A.exists_identity_charts p
   have hdq := (hmatch p hpc).1
   let y := (c.extend J) p
@@ -199,7 +199,7 @@ theorem metricDivergence_pullback [T2Space B] [T2Space S]
   have coord_source (z : Euc) (hz : z ∈ V) : (c.extend J).symm z ∈ c.source := by
     rw [← c.extend_source (I := J)]
     exact (c.extend J).map_target hz.1
-  have inv_eq (z : Euc) (hz : z ∈ V) : A.map ((c.extend J).symm z) = d.symm z := by
+  have inv_eq (z : Euc) (hz : z ∈ V) : (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ((c.extend J).symm z) = d.symm z := by
     have h := hmatch ((c.extend J).symm z) (coord_source z hz)
     rw [(c.extend J).right_inv hz.1] at h
     exact (d.left_inv h.1).symm.trans (congrArg d.symm h.2)
@@ -209,22 +209,22 @@ theorem metricDivergence_pullback [T2Space B] [T2Space S]
     rw [← e.2]
     exact d.map_source e.1
   have eqinvDeriv (z : Euc) (hz : z ∈ V) :
-      (mfderiv J I A.map ((c.extend J).symm z)).comp
+      (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ((c.extend J).symm z)).comp
         (mfderivWithin I J (c.extend J).symm (range J) z) =
       mfderiv I I (d.symm : Euc → S) z := by
     have hsym := (contMDiffWithinAt_extend_symm_range hc hz.1).contMDiffAt
       (mem_interior_iff_mem_nhds.mp hz.2)
-    have e := mfderiv_comp z (A.embedded.contMDiff.contMDiffAt.mdifferentiableAt (by simp))
+    have e := mfderiv_comp z ((SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.contMDiffAt.mdifferentiableAt (by simp))
       (hsym.mdifferentiableAt (by simp))
-    have he : A.map ∘ (c.extend J).symm =ᶠ[𝓝 z] (d.symm : Euc → S) := by
+    have he : (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ∘ (c.extend J).symm =ᶠ[𝓝 z] (d.symm : Euc → S) := by
       filter_upwards [hV z hz] with r hr
       exact inv_eq r hr
     rwa [mfderivWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp hz.2),← e,he.mfderiv_eq]
   have eqgram (z : Euc) (hz : z ∈ V) : chartGram (A.inducedMetric h) c z = chartGram h d z := by
     ext i j
-    change h.form (A.map ((c.extend J).symm z))
-      (mfderiv J I A.map ((c.extend J).symm z) (mfderivWithin I J (c.extend J).symm (range J) z (EuclideanSpace.single i 1)))
-      (mfderiv J I A.map ((c.extend J).symm z) (mfderivWithin I J (c.extend J).symm (range J) z (EuclideanSpace.single j 1))) = _
+    change h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ((c.extend J).symm z))
+      (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ((c.extend J).symm z) (mfderivWithin I J (c.extend J).symm (range J) z (EuclideanSpace.single i 1)))
+      (mfderiv J I (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ((c.extend J).symm z) (mfderivWithin I J (c.extend J).symm (range J) z (EuclideanSpace.single j 1))) = _
     have ei := congrArg (fun T : Euc →L[ℝ] Euc => T (EuclideanSpace.single i 1)) (eqinvDeriv z hz)
     have ej := congrArg (fun T : Euc →L[ℝ] Euc => T (EuclideanSpace.single j 1)) (eqinvDeriv z hz)
     change _ = h.form (d.symm z) (mfderivWithin I I d.symm (range I) z (EuclideanSpace.single i 1))
@@ -234,12 +234,12 @@ theorem metricDivergence_pullback [T2Space B] [T2Space S]
   have eqvec (z : Euc) (hz : z ∈ V) : chartVecCoord c (A.pullbackVector Y) z = chartVecCoord d Y z := by
     let q := (c.extend J).symm z
     have hq := coord_source z hz
-    have he : (d ∘ A.map) =ᶠ[𝓝 q] (c.extend J : B → Euc) := by
+    have he : (d ∘ (SmoothSliceDomain.map (m := m) (B := B) (S := S) A)) =ᶠ[𝓝 q] (c.extend J : B → Euc) := by
       filter_upwards [c.open_source.mem_nhds hq] with r hr
       exact (hmatch r hr).2
     have ch := mfderiv_comp q
       ((contMDiffAt_of_mem_maximalAtlas hd (hmatch q hq).1).mdifferentiableAt (by simp))
-      (A.embedded.contMDiff.contMDiffAt.mdifferentiableAt (by simp))
+      ((SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.contMDiffAt.mdifferentiableAt (by simp))
     rw [he.mfderiv_eq] at ch
     have e := congrArg (fun T : TangentSpace J q →L[ℝ] Euc => T (A.pullbackVector Y q)) ch
     simp only [ContinuousLinearMap.comp_apply,A.push_pullbackVector] at e
@@ -253,7 +253,7 @@ theorem metricDivergence_pullback [T2Space B] [T2Space S]
   have hvec : chartVecCoord c (A.pullbackVector Y) =ᶠ[𝓝 y] chartVecCoord d Y := by
     filter_upwards [hnear] with z hz
     exact eqvec z hz
-  have hcoord : (d.extend I) (A.map p) = y := (hmatch p hpc).2
+  have hcoord : (d.extend I) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) = y := (hmatch p hpc).2
   rw [metricDivergence_eq_chartDivergence admissibleModel_halfSpace (A.inducedMetric h) hc
     ((A.pullbackVector_smooth Y hY).of_le (by simp)) hpc,
     metricDivergence_eq_chartDivergence admissibleModel_boundaryless h hd (hY.of_le (by simp)) hdq]
