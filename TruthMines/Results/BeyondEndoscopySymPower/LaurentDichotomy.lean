@@ -1414,24 +1414,25 @@ theorem tendsto_verticalMellin_leading {k : ℕ} (hk : 1 ≤ k) {K : ℝ → ℂ
   exact ((hint_lim.const_mul (1 / (2 * (Real.pi : ℂ)))).congr' hrew_int.symm) |> fun h => by
     rwa [htarget] at h
 
-/-- **Residual simple-pole theorem at $k = 2$**:
-if `K_even : ℝ → ℝ` is continuous, strictly negative on `ℝ \ {0}`, `O(t^2)` near `0`, and
-`O((1 + t^2)⁻¹)` at infinity, then as `ε → 0⁺`,
-`ε * ((1 / 2π) ∫ K_even(t) Φ_2(1 + ε, i t) dt) → R < 0`. -/
+/-- **Residual simple-pole limit at degree two.** For a continuous even kernel
+with quadratic vanishing at zero and quadratic decay at infinity, the
+limit is its exact zeta-weighted integral. The integral's sign must be
+proved separately; pointwise sign is not necessary. -/
 theorem tendsto_verticalMellin_subleading_two {K_even : ℝ → ℝ}
     (hK_cont : Continuous K_even)
-    (hK_neg : ∀ t : ℝ, t ≠ 0 → K_even t < 0)
     {C : ℝ} (hC : 0 < C)
     (hK_near : ∀ t : ℝ, |K_even t| ≤ C * t ^ 2)
     (hK_far : ∀ t : ℝ, |K_even t| ≤ C / (1 + t ^ 2)) :
-    ∃ R : ℝ, R < 0 ∧
+    Integrable (fun t : ℝ =>
+      K_even t * ‖riemannZeta (1 + Complex.I * ((2*t : ℝ) : ℂ))‖^2) ∧
       Tendsto
         (fun ε : ℝ =>
           (ε : ℂ) *
             ((1 / (2 * (Real.pi : ℂ))) *
               ∫ t : ℝ, (K_even t : ℂ) * symZetaVerticalProd 2 (1 + (ε : ℂ)) t))
         (𝓝[>] 0)
-        (𝓝 (R : ℂ)) := by
+        (𝓝 (((1 / (2 * Real.pi)) * ∫ t : ℝ,
+          K_even t * ‖riemannZeta (1 + Complex.I * ((2*t : ℝ) : ℂ))‖^2 : ℝ) : ℂ)) := by
   obtain ⟨M₂, _, hM₂_ge1, _, hM₂⟩ := exists_zetaMulSubOne_ball_bounds 2 (by norm_num)
   let bound : ℝ → ℝ := fun t =>
     C * (M₂ ^ 2) * ((1 + t ^ 2)⁻¹) +
@@ -1678,61 +1679,15 @@ theorem tendsto_verticalMellin_subleading_two {K_even : ℝ → ℝ}
         exact hG_dom_pt hε.1 hε.2 t
       simpa [Complex.norm_real] using le_of_tendsto hlim_norm hev
   let R : ℝ := (1 / (2 * Real.pi)) * ∫ t : ℝ, G₀_real t
-  have hR_neg : R < 0 := by
-    dsimp [R]
-    suffices hneg_int : ∫ t : ℝ, (-G₀_real t) > 0 by
-      rw [integral_neg] at hneg_int
-      have hpi : 0 < 1 / (2 * Real.pi) := by positivity
-      nlinarith
-    have hnonneg : 0 ≤ᵐ[volume] (fun t : ℝ => -G₀_real t) := by
-      refine Eventually.of_forall (fun t => ?_)
-      dsimp [G₀_real]
-      split_ifs with ht0
-      · simp
-      · have hk := hK_neg t ht0
-        have hz2 : 0 ≤ ‖riemannZeta (1 + Complex.I * ((2 * t : ℝ) : ℂ))‖ ^ 2 := sq_nonneg _
-        nlinarith
-    have hcont_Icc : ContinuousOn (fun t : ℝ => -G₀_real t) (Set.Icc (1 : ℝ) 2) := by
-      intro t ht
-      have ht0 : t ≠ 0 := by linarith [ht.1]
-      have heq_nhds : (fun s : ℝ => -G₀_real s) =ᶠ[𝓝 t]
-          fun s : ℝ => -K_even s * (‖riemannZeta (1 + Complex.I * ((2 * s : ℝ) : ℂ))‖ ^ 2) := by
-        filter_upwards [isOpen_compl_singleton.mem_nhds ht0] with s hs
-        have hs0 : s ≠ 0 := hs
-        dsimp [G₀_real]
-        simp only [hs0, ↓reduceIte, neg_mul]
-      refine (ContinuousAt.congr ?_ heq_nhds.symm).continuousWithinAt
-      have hne : (1 : ℂ) + Complex.I * ((2 * t : ℝ) : ℂ) ≠ 1 := by
-        intro hEq; have him := congrArg Complex.im hEq; simp at him; exact ht0 him
-      have hz_cont : ContinuousAt (fun s : ℝ => riemannZeta (1 + Complex.I * ((2 * s : ℝ) : ℂ))) t :=
-        ContinuousAt.comp (g := riemannZeta)
-          (f := fun s : ℝ => (1 : ℂ) + Complex.I * ((2 * s : ℝ) : ℂ))
-          (differentiableAt_riemannZeta hne).continuousAt
-          (by fun_prop : Continuous _).continuousAt
-      exact (hK_cont.neg.continuousAt).mul
-        ((continuous_pow 2).continuousAt.comp (continuous_norm.continuousAt.comp hz_cont))
-    obtain ⟨t₀, ht₀_mem, ht₀_min⟩ :=
-      isCompact_Icc.exists_isMinOn (Set.nonempty_Icc.mpr (by norm_num : (1 : ℝ) ≤ 2)) hcont_Icc
-    have ht₀_ne : t₀ ≠ 0 := by linarith [ht₀_mem.1]
-    have hc₀_pos : 0 < -G₀_real t₀ := by
-      dsimp [G₀_real]
-      simp only [ht₀_ne, ↓reduceIte]
-      have hk := hK_neg t₀ ht₀_ne
-      have hzne : riemannZeta (1 + Complex.I * ((2 * t₀ : ℝ) : ℂ)) ≠ 0 :=
-        riemannZeta_ne_zero_of_one_le_re (by simp)
-      have hz_pos : 0 < ‖riemannZeta (1 + Complex.I * ((2 * t₀ : ℝ) : ℂ))‖ ^ 2 :=
-        sq_pos_of_pos (norm_pos_iff.mpr hzne)
-      nlinarith
-    have hle_set :
-        ∫ _t in Set.Icc (1 : ℝ) 2, (-G₀_real t₀) ≤
-          ∫ t in Set.Icc (1 : ℝ) 2, (-G₀_real t) :=
-      setIntegral_mono_on (integrableOn_const (by simp)) hG₀_int.neg.integrableOn
-        measurableSet_Icc (fun t ht => ht₀_min ht)
-    have hconst : ∫ _t in Set.Icc (1 : ℝ) 2, (-G₀_real t₀) = -G₀_real t₀ := by
-      simp; ring
-    have hset_le : ∫ t in Set.Icc (1 : ℝ) 2, (-G₀_real t) ≤ ∫ t : ℝ, (-G₀_real t) :=
-      setIntegral_le_integral hG₀_int.neg hnonneg
-    linarith
+  have hG₀_eq : G₀_real = fun t : ℝ =>
+      K_even t * (‖riemannZeta (1 + Complex.I * ((2 * t : ℝ) : ℂ))‖ ^ 2) := by
+    have hk0 : K_even 0 = 0 :=
+      abs_eq_zero.mp (le_antisymm (by simpa using hK_near 0) (abs_nonneg _))
+    funext t
+    dsimp [G₀_real]
+    split_ifs with ht0
+    · subst ht0; simp [hk0]
+    · rfl
   have hres1 : Tendsto (fun ε : ℝ => (ε : ℂ) * riemannZeta (1 + (ε : ℂ))) (𝓝[>] 0) (𝓝 1) := by
     have h := riemannZeta_residue_one.comp tendsto_one_add_ofReal_nhdsNE
     refine h.congr (fun ε => ?_)
@@ -1747,7 +1702,8 @@ theorem tendsto_verticalMellin_subleading_two {K_even : ℝ → ℝ}
     push_cast
     ring
   rw [hR_eq] at htot
-  exact ⟨R, hR_neg, htot.congr' hrew.symm⟩
+  refine ⟨by simpa only [hG₀_eq] using hG₀_int, ?_⟩
+  simpa only [R,hG₀_eq] using htot.congr' hrew.symm
 
 /-- **General subleading order-$(k - 2)$ Mellin–Barnes rescaling theorem** ($k \ge 3$):
 if `K_even : ℝ → ℝ` is continuous with `K_even(t) / t^2 → -c₂` (`c₂ > 0`) as `t → 0` and

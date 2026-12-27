@@ -5,6 +5,7 @@ public import TruthMines.Results.BeyondEndoscopySymPower.ArchimedeanBounds
 public import Mathlib.Analysis.Complex.Trigonometric
 public import Mathlib.Analysis.Complex.ExponentialBounds
 public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-! # Tail control for the symmetric-square residue
 
@@ -107,9 +108,10 @@ private theorem E_unit_norm_le_scaled_U {κ : ℕ} (hκ : 2 ≤ κ) (t : ℝ) :
   -- This is just the elementary positive-denominator inequality.
   change a * (‖U_mellin (I*(t : ℂ))‖ / ‖(a : ℂ)+I*(t : ℂ)‖) ≤ _
   rw [← mul_div_assoc]
-  exact (div_le_iff₀ (ha.trans_le hden)).mpr
-    (by simpa [mul_comm] using mul_le_mul_of_nonneg_right hden
-      (norm_nonneg (U_mellin (I*(t : ℂ)))))
+  apply (div_le_iff₀ (ha.trans_le hden)).mpr
+  calc a*‖U_mellin (I*(t : ℂ))‖ ≤ ‖(a : ℂ)+I*(t : ℂ)‖*‖U_mellin (I*(t : ℂ))‖ :=
+      mul_le_mul_of_nonneg_right hden (norm_nonneg _)
+    _ = _ := mul_comm _ _
 
 /-- The weight-independent exponential estimate after cancellation of one
 zeta factor. It applies to actual kernels, not to a surrogate for them. -/
@@ -210,12 +212,14 @@ theorem weighted_E_unit_tail_pointwise {κ : ℕ} (hκ : 2 ≤ κ) {t : ℝ} (ht
   have h := mul_le_mul_of_nonneg_right (E_unit_norm_le_scaled_U hκ t) (by positivity :
     0 ≤ ‖riemannZeta (1+I*((2*t : ℝ) : ℂ))‖^2)
   refine h.trans ((weighted_U_tail_bound ht0).trans ?_)
-  calc 6*Real.exp (-(Real.pi/2)*t) *
+  calc
+    6*Real.exp (-(Real.pi/2)*t) *
       ‖riemannZeta (1+I*((4*t : ℝ) : ℂ))‖ *
       ‖riemannZeta (1+I*((2*t : ℝ) : ℂ))‖ ≤
       6*Real.exp (-(3/2:ℝ)*t)*((15/4:ℝ)*t)*((15/4:ℝ)*t) := by
-    gcongr
-  _ = (675/8:ℝ)*t^2*Real.exp (-(3/2:ℝ)*t) := by ring
+      exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left he (by norm_num)) (norm_nonneg _)) (norm_nonneg _) |>.trans
+        (mul_le_mul (mul_le_mul_of_nonneg_left h₄' (by positivity)) h₂' (norm_nonneg _) (by positivity))
+    _ = (675/8:ℝ)*t^2*Real.exp (-(3/2:ℝ)*t) := by ring
 
 private def tailMajorantPrimitive (t : ℝ) : ℝ :=
   -(2/3*t^2+8/9*t+16/27)*Real.exp (-(3/2:ℝ)*t)
@@ -233,9 +237,9 @@ private theorem tailMajorantPrimitive_deriv (t : ℝ) :
 
 private theorem tailMajorantPrimitive_tendsto :
     Tendsto tailMajorantPrimitive atTop (𝓝 0) := by
-  have h₂ := Real.tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 2 (3/2) (by norm_num)
-  have h₁ := Real.tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 (3/2) (by norm_num)
-  have h₀ := Real.tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 0 (3/2) (by norm_num)
+  have h₂ := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 2 (3/2) (by norm_num)
+  have h₁ := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 1 (3/2) (by norm_num)
+  have h₀ := tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero 0 (3/2) (by norm_num)
   rw [show (fun x : ℝ => x^((2:ℝ))*Real.exp (-(3/2:ℝ)*x)) =
       (fun x : ℝ => x^(2:ℕ)*Real.exp (-(3/2:ℝ)*x)) by funext x; rw [Real.rpow_two]] at h₂
   simp only [Real.rpow_one,Real.rpow_zero,one_mul] at h₁ h₀
@@ -258,7 +262,9 @@ theorem tail_majorant_integrable_and_small :
     fun _ _ => by positivity
   have hi := integrableOn_Ioi_deriv_of_nonneg' hd hpos tailMajorantPrimitive_tendsto
   have he := integral_Ioi_of_hasDerivAt_of_nonneg' hd hpos tailMajorantPrimitive_tendsto
-  refine ⟨by simpa [mul_assoc] using hi.const_mul (675/8:ℝ),?_⟩
+  refine ⟨?_,?_⟩
+  · change Integrable _ (volume.restrict (Ioi (8:ℝ)))
+    simpa [mul_assoc] using hi.const_mul (675/8:ℝ)
   have h_eq : (fun t : ℝ => (675/8:ℝ)*t^2*Real.exp (-(3/2:ℝ)*t)) =
       fun t => (675/8:ℝ)*(t^2*Real.exp (-(3/2:ℝ)*t)) := by funext t; ring
   rw [h_eq,integral_const_mul,he,tailMajorantPrimitive]
@@ -269,7 +275,7 @@ theorem tail_majorant_integrable_and_small :
         (by linarith [Real.exp_one_gt_d9]) 12
       _ = Real.exp 12 := by rw [← Real.exp_nat_mul]; norm_num
   rw [Real.exp_neg]
-  have h := inv_lt_inv₀ (by norm_num : (0:ℝ)<150000) |>.mpr hexp
+  have h := (inv_lt_inv₀ (Real.exp_pos 12) (by norm_num : (0:ℝ)<150000)).mpr hexp
   nlinarith
 
 end
