@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.GeometricKernel
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.RodTraceEstimate
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.ExactGeometricExterior
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.WeylNonvanishing
@@ -17,27 +18,34 @@ public theorem curvatureRigidity : Claim.curvatureRigidity := by
   intro l M a rm rp rc hl h0 hrp hpc ha m p c
   have rig : RigidInTube l M a rp rc:=by
     intro x₀ x₁ y₀ y₁ N xx yy hn b r u domain regular nearby current edge
-    have q:=curvature_tube hl h0 hrp hpc ha m p c xx yy hn b r u domain regular nearby current edge
-    refine ⟨q,?_⟩
+    obtain ⟨N',hn',bounds⟩:=edge.toBounds hn regular
+    have q:=curvature_tube hl h0 hrp hpc ha m p c xx yy hn' b r u domain regular nearby current bounds
     let Ω := Ioo x₀ x₁ ×ˢ Ioo y₀ y₁
     let D:Set ℂ:=equivRealProdCLM ⁻¹' Ω
     have cv:Convex ℝ D:=((convex_Ioo x₀ x₁).prod (convex_Ioo y₀ y₁)).linear_preimage
       equivRealProdCLM.toLinearEquiv.toLinearMap
     have data (z:ℂ) (iz:z∈D) : b.Regular z ∧ b.Equations (3*l) z ∧
-        b.Np z= -b.E z ∧ b.Nm z= -b.E z := by
+        b.T z=0 ∧ b.Udefect z=0 ∧ b.Np z= -b.E z ∧ b.Nm z= -b.E z := by
       have a:=regular (equivRealProdCLM z) iz
       have b':=q (equivRealProdCLM z) iz
       simp only [ContinuousLinearEquiv.symm_apply_apply] at a b'
-      exact ⟨a.2.2.1,a.2.2.2,b'.2.2⟩
+      exact ⟨a.2.2.1,a.2.2.2,b'⟩
+    have iD (p : ℝ×ℝ) (i:p∈Ω) : equivRealProdCLM.symm p∈D := by
+      change equivRealProdCLM (equivRealProdCLM.symm p)∈Ω
+      simpa only [ContinuousLinearEquiv.apply_symm_apply] using i
+    have scale (p) (ip:p∈Ω) (w) (iw:w∈Ω) := weyl_mass_on_chord cv data (iD p ip) (iD w iw)
+    refine ⟨q,scale,?_⟩
     by_cases ex : ∃p∈Ω, b.E (equivRealProdCLM.symm p)=0
     · obtain ⟨p₀,i₀,e₀⟩:=ex
-      have vanish (p₁) (i₁:p₁∈Ω) : b.E (equivRealProdCLM.symm p₁)=0 :=
-        zero_along_chord cv data (by change equivRealProdCLM (equivRealProdCLM.symm p₀)∈Ω; simpa only [ContinuousLinearEquiv.apply_symm_apply] using i₀) e₀ _ (by change equivRealProdCLM (equivRealProdCLM.symm p₁)∈Ω;simpa only [ContinuousLinearEquiv.apply_symm_apply] using i₁)
+      have vanish (p₁) (i₁:p₁∈Ω) : b.E (equivRealProdCLM.symm p₁)=0 := by
+        have sq:=scale p₀ i₀ p₁ i₁
+        rw [e₀,map_zero,mul_zero] at sq
+        exact Complex.normSq_eq_zero.mp ((mul_eq_zero.mp sq).resolve_left (Real.exp_ne_zero _))
       refine Or.inr ⟨vanish,?_⟩
-      intro cover
+      rintro ⟨v,iv,uv,crit⟩
       have rp0:=h0.trans_lt hrp
-      obtain ⟨s,hs,crit⟩:=equatorial_radius rp0 hpc p c
-      obtain ⟨v,iv,rv,uv⟩:=cover s hs
+      let s:=r v
+      have hs : s∈Ioo rp rc:=⟨(domain v iv).1,(domain v iv).2.1⟩
       obtain ⟨asq,mass,V⟩:=Radial.vieta_of_three_horizons hrp hpc m p c
       have hm : 0≤M:=by
         nlinarith only [mass,mul_nonneg hl.le (mul_nonneg (mul_nonneg
@@ -54,7 +62,7 @@ public theorem curvatureRigidity : Claim.curvatureRigidity := by
       dsimp only at ab';rw [ab'] at ab
       have close:=nearby v iv
       dsimp only at close
-      rw [rv,uv,ac] at close
+      rw [uv,ac] at close
       have bad:=equatorial_gauss_obstruction npos ab close.1 close.2.2.1 close.2.2.2.1
       apply bad
       simpa only [vanish v iv,mul_zero,sub_zero] using (regular v iv).2.2.2.gauss

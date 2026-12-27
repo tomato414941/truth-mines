@@ -50,7 +50,7 @@ def Q (b : OrbitFrame) (z : ℂ) := (3/2:ℂ)*b.g z*b.Mm z-b.C z*b.T z
 def fields (b : OrbitFrame) (Λ : ℝ) : Fields :=
   ⟨b.weight,b.T,b.Udefect,b.P,b.Q,b.A,b.C,b.L,b.B,b.energy Λ⟩
 
-/-- Differential equations for the unshifted Weyl curvature (B1–B5).
+/-- Reduced stationary curvature equations in oriented isothermal coordinates. The four Weyl transport equations are the contracted Bianchi system. The next four equations are the chiral-frame connection equations; the following pairs are, respectively, the orbit Ricci, connection curl, and Killing-area trace equations. The last equation is the algebraic Gauss relation. These are hypotheses on reduced perturbations, not a formal implication from an arbitrary spacetime chart.
 The real parts of the curl equations fix the real boost in the Coulomb gauge, up to a harmonic change. The boundary rates in the theorem further restrict that freedom. No equation of motion for a defect, its first derivative, or its second derivative is assumed. -/
 structure Equations (b : OrbitFrame) (Λ : ℝ) (z : ℂ) : Prop where
   eI : d I b.E z=(3/2:ℂ)*(b.Nm z*b.A z-conj (b.L z)*b.E z)

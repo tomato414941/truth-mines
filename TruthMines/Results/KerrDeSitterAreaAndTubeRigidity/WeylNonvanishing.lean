@@ -62,4 +62,56 @@ theorem zero_along_chord {Ω:Set ℂ} (conv:Convex ℝ Ω) {b:OrbitFrame} {Λ:�
     (fun t ht=>by rw [norm_mul];exact mul_le_mul_of_nonneg_right (bnd t ⟨ht.1,ht.2.le⟩) (norm_nonneg _))
   simpa [γ,e] using all 1 (right_mem_Icc.mpr (by norm_num : (0:ℝ)≤1))
 
+private theorem transport_real {v B C A L Hp Hm : ℂ} {da : ℝ}
+    (t : Hp+conj B-conj L-A=0) (u : Hm-B-L-C=0)
+    (s : (↑(2*da):ℂ)=v*Hm+conj v*Hp) :
+    (-(3/2:ℂ)*(v*(C+L)+conj v*(A+conj L))).re= -3*da := by
+  have eq : v*(C+L)+conj v*(A+conj L)=(↑(2*da):ℂ)-v*B+conj (v*B) := by
+    rw [map_mul];linear_combination -v*u-(conj v)*t-s
+  rw [eq]
+  simp [Complex.mul_re,Complex.add_re,Complex.sub_re,Complex.mul_im] <;> ring
+
+/-- The remaining transport preserves a metric curvature scalar, without a
+nonzero-curvature hypothesis: in principal Kerr--de Sitter coordinates this
+is exactly the squared mass parameter. -/
+theorem weyl_mass_on_chord {Ω:Set ℂ} (conv:Convex ℝ Ω) {b:OrbitFrame} {Λ:ℝ}
+    (data:∀ z∈Ω,b.Regular z ∧ b.Equations Λ z ∧ b.T z=0 ∧ b.Udefect z=0 ∧
+      b.Np z= -b.E z ∧ b.Nm z= -b.E z) {z w:ℂ} (iz:z∈Ω) (iw:w∈Ω) :
+    Real.exp (6*b.a w)*normSq (b.E w)=Real.exp (6*b.a z)*normSq (b.E z) := by
+  let v:=w-z
+  let γ:ℝ→ℂ:=AffineMap.lineMap z w
+  let W:=fun t:ℝ=>Real.exp (6*b.a (γ t))*normSq (b.E (γ t))
+  have zero (t:ℝ) (it:t∈Icc (0:ℝ) 1) : HasDerivAt W 0 t := by
+    let p:=γ t
+    obtain ⟨reg,eq,T,U,Np,Nm⟩:=data p (conv.lineMap_mem iz iw it)
+    let da:=fderiv ℝ b.a p v
+    let k:= -(3/2:ℂ)*(v*(b.C p+b.L p)+conj v*(b.A p+conj (b.L p)))
+    have line : HasDerivAt γ v t:=AffineMap.hasDerivAt_lineMap
+    have ad : HasDerivAt (fun s=>b.a (γ s)) da t := reg.a.hasFDerivAt.comp_hasDerivAt t line
+    have ed : HasDerivAt (fun s=>b.E (γ s)) (k*b.E p) t := by
+      apply (reg.curvature.hasFDerivAt.comp_hasDerivAt t line).congr_deriv
+      rw [real_direction,eq.eM,eq.eI,Np,Nm];dsimp only [k];ring
+    let h:=fun x:ℂ=>((2*b.a x:ℝ):ℂ)
+    have hc:=Complex.ofRealCLM.hasFDerivAt.comp p (reg.a.hasFDerivAt.const_mul 2)
+    have he : fderiv ℝ h p v=(↑(2*da):ℂ) := by
+      change fderiv ℝ (fun x=>((2*b.a x:ℝ):ℂ)) p v=_
+      rw [hc.fderiv];rfl
+    have hs:=real_direction h p v
+    rw [he] at hs
+    have kr : k.re= -3*da := transport_real T U hs
+    have hr:=Complex.reCLM.hasFDerivAt.comp_hasDerivAt t ed
+    have hi:=Complex.imCLM.hasFDerivAt.comp_hasDerivAt t ed
+    have n:=((hr.mul hr).add (hi.mul hi))
+    have ep:HasDerivAt (fun s=>Real.exp (6*b.a (γ s))) (Real.exp (6*b.a p)*(6*da)) t:=
+      (ad.const_mul 6).exp
+    apply (ep.mul n).congr_deriv
+    change Real.exp (6*b.a p)*(6*da)*((b.E p).re*(b.E p).re+(b.E p).im*(b.E p).im)+
+      Real.exp (6*b.a p)*((k*b.E p).re*(b.E p).re+(b.E p).re*(k*b.E p).re+
+      ((k*b.E p).im*(b.E p).im+(b.E p).im*(k*b.E p).im))=0
+    rw [Complex.mul_re,Complex.mul_im,kr];ring
+  have eq:=constant_of_has_deriv_right_zero
+    (fun t it=>(zero t it).continuousAt.continuousWithinAt)
+    (fun t it=>(zero t ⟨it.1,it.2.le⟩).hasDerivWithinAt) 1 (right_mem_Icc.mpr zero_le_one)
+  simpa [W,γ] using eq
+
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.FourCurrent

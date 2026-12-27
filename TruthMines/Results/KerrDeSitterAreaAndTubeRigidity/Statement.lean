@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.PrincipalGauge
-public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.Curvature
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.RodTrace
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 
 /-! # Quantitative all-spin rigidity for reduced positive-Λ curvature fields -/
@@ -35,20 +35,22 @@ def RigidInTube (l M a rp rc : ℝ) : Prop :=
       ‖b.B z-coulombConnection l M a (r p) (u p)‖≤(1/16384:ℝ)*n)
     (_currentReg : ∀i, ContDiffOn ℝ 1 (flux (b.fields (3*l)).left (b.fields (3*l)).right i)
         (Ioo x₀ x₁ ×ˢ Ioo y₀ y₁))
-    (_edge : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
-      let z:=equivRealProdCLM.symm p; let t:=min (min (p.1-x₀) (x₁-p.1)) (min (p.2-y₀) (y₁-p.2))
-      |b.weight z|≤N ∧ ‖b.P z‖≤N ∧ ‖b.Q z‖≤N ∧ ‖b.T z‖≤N*t ∧ ‖b.Udefect z‖≤N*t ∧
-      t*‖b.A z‖≤N ∧ t*‖b.C z‖≤N),
+    (_edge : TubeBoundary b N x₀ x₁ y₀ y₁),
     (∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, let z:=equivRealProdCLM.symm p
       b.T z=0 ∧ b.Udefect z=0 ∧ b.Np z= -b.E z ∧ b.Nm z= -b.E z) ∧
+    (∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, ∀q∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
+      let z:=equivRealProdCLM.symm p;let w:=equivRealProdCLM.symm q
+      Real.exp (6*b.a w)*normSq (b.E w)=Real.exp (6*b.a z)*normSq (b.E z)) ∧
     ((∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, b.E (equivRealProdCLM.symm p)≠0) ∨
       ((∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, b.E (equivRealProdCLM.symm p)=0) ∧
-       ¬ (∀s∈Ioo rp rc, ∃p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, r p=s ∧ u p=0)))
+       ¬ (∃p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, u p=0 ∧
+          r p*Radial.slope l M a (r p)=4*Radial.delta l M a (r p))))
 
 def RealizedExterior (l M a rp rc : ℝ) : Prop :=
     ∃ X Y N : ℝ, 0<X ∧ 0<Y ∧ 0≤N ∧ ∃ (R U : ℝ→ℝ) (b : OrbitFrame),
     (∀r, rp<r → r<rc → ∃x∈Ioo 0 X, R x=r) ∧
     (∀u, |u|<1 → ∃y∈Ioo 0 Y, U y=u) ∧
+    (∃x∈Ioo 0 X, ∃y∈Ioo 0 Y, U y=0 ∧ R x*Radial.slope l M a (R x)=4*Radial.delta l M a (R x)) ∧
     (∀i, ContDiffOn ℝ 1 (flux (b.fields (3*l)).left (b.fields (3*l)).right i) (Ioo 0 X ×ˢ Ioo 0 Y)) ∧
     ∀z : ℂ, z.re∈Ioo 0 X → z.im∈Ioo 0 Y →
       let r:=R z.re;let u:=U z.im
@@ -65,7 +67,8 @@ def RealizedExterior (l M a rp rc : ℝ) : Prop :=
 /-- Each subextremal background possesses an actual regular orbit frame on
 the whole exterior. Its four-current form has a uniform weighted margin,
 and all solutions of the unshifted equations in its coefficient tube
-and specified edge class have vanishing transverse curvature defects. -/
+with continuously differentiable currents and the specified edge rates have
+vanishing transverse defects and a conserved conformal Weyl norm. -/
 def Claim.curvatureRigidity : Prop :=
   ∀ {l M a rm rp rc : ℝ}, 0<l → 0≤rm → rm<rp → rp<rc → 0≤a →
     Radial.delta l M a rm=0 → Radial.delta l M a rp=0 → Radial.delta l M a rc=0 →

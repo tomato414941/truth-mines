@@ -67,7 +67,9 @@ theorem frame_values {l M a : ℝ} (R U : ℝ→ℝ) {z:ℂ} (hl : 0≤l) (hM : 
     filter_upwards [continuousAt_const.eventually_lt continuous_fst.continuousAt hr,
       (continuous_snd.continuousAt.pow 2).eventually_lt continuousAt_const hu,continuousAt_const.eventually_lt x hd] with p h i j
     exact shape_eq hl hM h i j
-  have fs : DifferentiableAt ℝ F (r,u):= ((sm.axial.div sm.rho gp.ne').log (div_ne_zero ap.ne' gp.ne')).congr_of_eventuallyEq ps
+  have dAG : DifferentiableAt ℝ (fun p=>A p/G p) (r,u):=by
+    simp only [div_eq_mul_inv];exact sm.axial.mul (sm.rho.inv gp.ne')
+  have fs : DifferentiableAt ℝ F (r,u):= (dAG.log (div_ne_zero ap.ne' gp.ne')).congr_of_eventuallyEq ps
   have lf:=oriented (fun p=>Real.log (G p)) R U (sm.rho.log gp.ne') rLine uLine
   have cf:=oriented (fun p=>Real.log (S p)) R U (sm.sig.log sp.ne') rLine uLine
   have ff:=oriented F R U fs rLine uLine

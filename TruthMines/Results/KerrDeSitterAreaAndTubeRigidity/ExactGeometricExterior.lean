@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement
+public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.EquatorialAnchor
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.ExactExterior
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.ExactMetricEquations
 import Mathlib.Tactic
@@ -41,7 +42,10 @@ theorem exact_geometric_exterior {l M a rm rp rc:ℝ} (hl:0<l) (hm:0≤rm) (mr:r
       exact mul_pos (mul_pos (mul_pos (mul_pos hl (sub_pos.mpr (mr.trans lo))) (sub_pos.mpr lo))
         (sub_pos.mpr hi)) (by linarith)
     exact ⟨rp0.trans lo,by nlinarith only [sq_lt_sq.mpr (by simpa using u0) : (U z.im)^2<(1:ℝ)^2],hrad,dR,dU⟩
-  refine ⟨X,Y,N,xp,yp,np,R,U,b,rr,uu,?_,?_⟩
+  obtain ⟨s,hs,crit⟩:=equatorial_radius rp0 pc h₁ h₂
+  obtain ⟨x,ix,rx⟩:=rr s hs.1 hs.2
+  obtain ⟨y,iy,uy⟩:=uu 0 (by norm_num)
+  refine ⟨X,Y,N,xp,yp,np,R,U,b,rr,uu,⟨x,ix,y,iy,uy,by rwa [rx]⟩,?_,?_⟩
   · intro i
     apply (contDiffOn_const (c:=(0:ℝ))).congr
     intro p hp
