@@ -18,10 +18,10 @@ open scoped Classical BigOperators
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
 /-- Geometric mass of a conductor-truncated individual valuation. -/
-def conductorShellWeight4 (r : ℝ) {d : ℕ} (t : Fin (d+1)) : ℝ :=
+def conductorShellWeight4 {R : Type*} [CommRing R] (r : R) {d : ℕ} (t : Fin (d+1)) : R :=
   r^t.val * (if t.val < d then 1-r else 1)
 
-private theorem conductorShellWeight4_tail (r : ℝ) {d : ℕ} (k : Fin (d+1)) :
+private theorem conductorShellWeight4_tail {R : Type*} [CommRing R] (r : R) {d : ℕ} (k : Fin (d+1)) :
     ∑ t : Fin (d+1), (if k.val ≤ t.val then conductorShellWeight4 r t else 0) = r^k.val := by
   have h (m : ℕ) : ∀ j : Fin (d+1), d-j.val=m →
       (∑ t : Fin (d+1), (if j.val≤t.val then conductorShellWeight4 r t else 0)) = r^j.val := by
@@ -58,7 +58,7 @@ private theorem conductorShellWeight4_tail (r : ℝ) {d : ℕ} (k : Fin (d+1)) :
 variable {ι : Type*} [Fintype ι] (d : ι → ℕ)
 local notation "T" => (ConductorBox4 d)
 
-theorem conductorUpperBoxMass4 (r : ι → ℝ) (k : T) :
+theorem conductorUpperBoxMass4 {R : Type*} [CommRing R] (r : ι → R) (k : T) :
     ∑ t : T, (if k≤t then ∏ i : ι, conductorShellWeight4 (r i) (t i) else 0) =
       ∏ i : ι, r i^(k i).val := by
   have he (t : T) :

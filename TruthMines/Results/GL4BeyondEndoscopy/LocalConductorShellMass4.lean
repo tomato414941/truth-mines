@@ -124,9 +124,11 @@ theorem localConductorShell4_probability (t : T) :
     rw [← localConductorQuotientBox4_probability P v hP k,localConductorFullBoxPartition4]
     push_cast
     rw [Finset.sum_div]
-    apply Finset.sum_congr rfl
-    intro t _
-    split_ifs <;> simp [a])
+    have hh : (fun t : T => if k≤t then a t else 0) =
+        fun t : T => (if k≤t then (Nat.card (localConductorShell4 P v hP t) : ℝ) else 0) / Nat.card G := by
+      funext t
+      split_ifs <;> simp [a]
+    exact congrArg (fun g : T → ℝ => ∑ t, g t) hh)
   exact congrFun he t
 
 end Local
