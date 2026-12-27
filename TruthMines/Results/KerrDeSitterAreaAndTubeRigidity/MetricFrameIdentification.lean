@@ -81,7 +81,7 @@ theorem frame_values {l M a : ℝ} (R U : ℝ→ℝ) {z:ℂ} (hl : 0≤l) (hM : 
     exact_mod_cast Real.sq_sqrt ap.le
   have sr:deriv (fun t=>Real.log (sig a t u)) r=2*r/sig a r u:=((sigma_r a r u).log sp.ne').deriv
   have su:deriv (fun t=>Real.log (sig a r t)) u=2*a^2*u/sig a r u:=((sigma_u a r u).log sp.ne').deriv
-  have qeq:=polRoot_eq (l:=l) hu
+  have qeq:=polRoot_eq (l:=l) (a:=a) hu
   have Hp : b.H I z=⟨r*k/sig a r u,-(a^2*u*q)/sig a r u⟩ := by
     rw [OrbitFrame.H,cfEq,cf.2];dsimp only [S];rw [sr,su];apply Complex.ext <;> dsimp <;>ring
   have Hm : b.H (-I) z=⟨r*k/sig a r u,a^2*u*q/sig a r u⟩ := by
@@ -98,7 +98,11 @@ theorem frame_values {l M a : ℝ} (R U : ℝ→ℝ) {z:ℂ} (hl : 0≤l) (hM : 
   · unfold OrbitFrame.A OrbitFrame.C OrbitFrame.spin
     rw [chiral_congr _ eqS,chiral_congr _ eqS,show OrbitFrame.realField b.Y=pulled Y R U from rfl,
       ff.1,ff.2,yf.1,yf.2,V2,qeq]
-    apply Prod.ext <;> apply Complex.ext <;> simp [chiralPair,b,metricFrame,F,Y,A,
-      Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,Complex.div_ofReal_re,Complex.div_ofReal_im] <;> ring
+    apply Prod.ext <;> apply Complex.ext <;>
+      simp only [chiralPair,b,metricFrame,F,Y,A,r,u,k,q,Complex.mul_re,Complex.mul_im,Complex.sub_re,Complex.sub_im,Complex.add_re,
+        Complex.add_im,Complex.neg_re,Complex.neg_im,Complex.div_ofNat_re,Complex.div_ofNat_im,
+        Complex.conj_re,Complex.conj_im,Complex.ofReal_re,Complex.ofReal_im,Complex.I_re,Complex.I_im,
+        Complex.div_ofReal_re,Complex.div_ofReal_im,zero_mul,mul_zero,one_mul,mul_one,
+        zero_add,add_zero,sub_zero,zero_sub,neg_zero] <;> ring
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Background

@@ -52,7 +52,7 @@ theorem mode_values {l M a R U z} (p : ChartPoint l M a R U z) (hl : 0≤l) (hM 
   have den : b.L z=physicalL l M a r u:=fv.density
   have bp : b.A z=qMode l M a 1 R U z-conj (b.L z):=by rw [ap,den,signedFrame,Lp];rfl
   have bm : b.C z=qMode l M a (-1) R U z-b.L z:=by rw [cm,den,signedFrame,Lm];rfl
-  have herm : b.H (-I) z=conj (b.H I z):=by rw [fv.hMinus,fv.hPlus];apply Complex.ext <;> simp
+  have herm : b.H (-I) z=conj (b.H I z):=by rw [fv.hMinus,fv.hPlus];apply Complex.ext <;> simp <;> ring
   have h : physicalH l M a r u=b.H (-I) z-b.L z:=by
     rw [physicalH,←polRoot_eq p.axis,fv.hMinus,den]
   have physical:=fv.chiral.trans (chiralPair_eq hl hM p.radius p.axis p.radial)

@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.Curvature
-public import Mathlib.Analysis.ODE.Gronwall
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 public import Mathlib.Analysis.Calculus.Deriv.AffineMap
 public import Mathlib.Analysis.Complex.Convex
 import Mathlib.Tactic
@@ -10,7 +11,7 @@ import Mathlib.Tactic
 
 After both transverse curvatures equal −E, the two unshifted Bianchi
 equations are a homogeneous transport system. Restrict it to a real line
-segment and use the ordinary uniqueness estimate; no inverse of E occurs. -/
+segment and differentiate the normalized squared curvature; no inverse of E occurs. -/
 @[expose] public section
 noncomputable section
 open Complex Set Filter
@@ -30,38 +31,6 @@ private theorem real_direction (f:ℂ→ℂ) (z w:ℂ) :
       apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,
         Complex.div_ofNat_re,Complex.div_ofNat_im] <;> ring
 
-theorem zero_along_chord {Ω:Set ℂ} (conv:Convex ℝ Ω) {b:OrbitFrame} {Λ:ℝ}
-    (equations:∀ z∈Ω,b.Regular z ∧ b.Equations Λ z ∧ b.Np z= -b.E z ∧ b.Nm z= -b.E z)
-    {z:ℂ} (iz:z∈Ω) (h0:b.E z=0) : ∀ w∈Ω,b.E w=0 := by
-  intro w iw
-  let v:=w-z
-  let γ:ℝ→ℂ:=AffineMap.lineMap z w
-  let e:=fun s:ℝ=>b.E (γ s)
-  let a:=fun s:ℝ=> -(3/2:ℂ)*(v*(b.C (γ s)+b.L (γ s))+conj v*(b.A (γ s)+conj (b.L (γ s))))
-  have der (t:ℝ) : HasDerivAt γ v t:=AffineMap.hasDerivAt_lineMap
-  have image (t:ℝ) (ht:t∈Icc (0:ℝ) 1) : γ t∈Ω:=conv.lineMap_mem iz iw ht
-  have ed (t:ℝ) (ht:t∈Icc (0:ℝ) 1) : HasDerivAt e (a t*e t) t := by
-    obtain ⟨reg,eq,p,m⟩:=equations _ (image t ht)
-    have c:=reg.curvature.hasFDerivAt.comp_hasDerivAt t (der t)
-    apply c.congr_deriv
-    rw [real_direction,eq.eM,eq.eI,p,m]
-    dsimp only [a,e];ring
-  have ac : ContinuousOn a (Icc 0 1):=by
-    intro t it
-    have reg:=(equations _ (image t it)).1
-    have γc:ContinuousAt γ t:=(der t).continuousAt
-    have dc:=reg.frameC.continuousAt.comp γc;have lc:=reg.density.continuousAt.comp γc
-    have da:=reg.frameA.continuousAt.comp γc;have lb:=Complex.continuous_conj.continuousAt.comp lc
-    exact (continuousAt_const.mul ((continuousAt_const.mul (dc.add lc)).add
-      (continuousAt_const.mul (da.add lb)))).continuousWithinAt
-  obtain ⟨K,bnd⟩:=isCompact_Icc.exists_bound_of_continuousOn ac
-  have v0 : e 0=0:=by simpa [e,γ] using h0
-  have all:=eq_zero_of_abs_deriv_le_mul_abs_self_of_eq_zero_right (K:=K)
-    (fun t ht=>(ed t ht).continuousAt.continuousWithinAt)
-    (fun t ht=>(ed t ⟨ht.1,ht.2.le⟩).hasDerivWithinAt) v0
-    (fun t ht=>by rw [norm_mul];exact mul_le_mul_of_nonneg_right (bnd t ⟨ht.1,ht.2.le⟩) (norm_nonneg _))
-  simpa [γ,e] using all 1 (right_mem_Icc.mpr (by norm_num : (0:ℝ)≤1))
-
 private theorem transport_real {v B C A L Hp Hm : ℂ} {da : ℝ}
     (t : Hp+conj B-conj L-A=0) (u : Hm-B-L-C=0)
     (s : (↑(2*da):ℂ)=v*Hm+conj v*Hp) :
@@ -70,6 +39,12 @@ private theorem transport_real {v B C A L Hp Hm : ℂ} {da : ℝ}
     rw [map_mul];linear_combination -v*u-(conj v)*t-s
   rw [eq]
   simp [Complex.mul_re,Complex.add_re,Complex.sub_re,Complex.mul_im] <;> ring
+
+private theorem mass_derivative_cancels (e k:ℂ) (v a:ℝ) (kr:k.re= -3*v) :
+    Real.exp (6*a)*(6*v)*(e.re*e.re+e.im*e.im)+
+      Real.exp (6*a)*((k*e).re*e.re+e.re*(k*e).re+
+        ((k*e).im*e.im+e.im*(k*e).im))=0 := by
+  simp only [Complex.mul_re,Complex.mul_im,kr];ring
 
 /-- The remaining transport preserves a metric curvature scalar, without a
 nonzero-curvature hypothesis: in principal Kerr--de Sitter coordinates this
@@ -94,8 +69,7 @@ theorem weyl_mass_on_chord {Ω:Set ℂ} (conv:Convex ℝ Ω) {b:OrbitFrame} {Λ:
     let h:=fun x:ℂ=>((2*b.a x:ℝ):ℂ)
     have hc:=Complex.ofRealCLM.hasFDerivAt.comp p (reg.a.hasFDerivAt.const_mul 2)
     have he : fderiv ℝ h p v=(↑(2*da):ℂ) := by
-      change fderiv ℝ (fun x=>((2*b.a x:ℝ):ℂ)) p v=_
-      rw [hc.fderiv];rfl
+      exact congrArg (fun L:ℂ →L[ℝ] ℂ=>L v) hc.fderiv
     have hs:=real_direction h p v
     rw [he] at hs
     have kr : k.re= -3*da := transport_real T U hs
@@ -108,7 +82,7 @@ theorem weyl_mass_on_chord {Ω:Set ℂ} (conv:Convex ℝ Ω) {b:OrbitFrame} {Λ:
     change Real.exp (6*b.a p)*(6*da)*((b.E p).re*(b.E p).re+(b.E p).im*(b.E p).im)+
       Real.exp (6*b.a p)*((k*b.E p).re*(b.E p).re+(b.E p).re*(k*b.E p).re+
       ((k*b.E p).im*(b.E p).im+(b.E p).im*(k*b.E p).im))=0
-    rw [Complex.mul_re,Complex.mul_im,kr];ring
+    exact mass_derivative_cancels (b.E p) k da (b.a p) kr
   have eq:=constant_of_has_deriv_right_zero
     (fun t it=>(zero t it).continuousAt.continuousWithinAt)
     (fun t it=>(zero t ⟨it.1,it.2.le⟩).hasDerivWithinAt) 1 (right_mem_Icc.mpr zero_le_one)

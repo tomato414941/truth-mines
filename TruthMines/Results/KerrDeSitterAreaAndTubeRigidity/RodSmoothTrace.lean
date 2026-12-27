@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Statement.RodTrace
 import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Tactic
 
 /-! # Zero Lipschitz traces from smooth extensions -/

@@ -13,8 +13,13 @@ open FourCurrent Gauge Radial
 
 private theorem density_closed {l M a r u:ℝ} (hu:u^2<1) :
     physicalL l M a r u=(xLog l M a r:ℂ)+I*(yLog l a u:ℂ) := by
-  apply Complex.ext <;> simp [physicalL,xLog,yLog,polRoot_eq hu,angularSlope,
-    Complex.mul_re,Complex.mul_im] <;> ring
+  apply Complex.ext <;> simp only [Complex.add_re,Complex.add_im,Complex.mul_re,Complex.mul_im,
+    Complex.I_re,Complex.I_im,Complex.ofReal_re,Complex.ofReal_im,zero_mul,one_mul,zero_add,
+    add_zero,sub_zero]
+  · rfl
+  · change _=yLog l a u
+    rw [yLog,polRoot_eq (l:=l) (a:=a) hu];unfold physicalL angularSlope
+    dsimp only;ring
 
 theorem physical_area {l M a R U z} (hl:0≤l) (hM:0≤M)
     (charts : ∀ᶠ v in 𝓝 z,ChartPoint l M a R U v) :
@@ -51,10 +56,16 @@ theorem physical_area {l M a R U z} (hl:0≤l) (hM:0≤M)
   have gp : b.g z=(sig a r u:ℂ):=(mode_values p hl hM).conformal
   have am : d I b.L z= -(3*l:ℂ)*b.g z/2-Complex.normSq (b.L z):=by
     rw [chiral_congr _ e,d_add I (g:=fun v=>I*imField Y v) xr.1 (di.mul ya.1),d_mul I (f:=fun _=>I) di ya.1,d0,xr.2,ya.2,gp,eq0]
-    apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im,Complex.div_ofNat_re,Complex.div_ofNat_im,
-      sig,BoyerLindquist.kdsSigma] <;> first | ring | linarith only [s]
+    have sb : (radialSecond l a r:ℂ)+angularSecond l a u = -12*(l:ℂ)*(sig a r u:ℂ):=by exact_mod_cast s
+    have iid (q:ℂ) : I*(I*q/2) = -q/2:=by calc
+      _ = I^2*q/2 := by ring
+      _ = _ := by rw [Complex.I_sq];ring
+    rw [iid];push_cast;linear_combination sb/8
   refine ⟨df,?_,am⟩
-  rw [d_conj (-I) df,map_neg,Complex.conj_I,neg_neg,am,gp];simp
+  rw [d_conj (-I) df,map_neg,Complex.conj_I,neg_neg,am,gp]
+  have h2 : conj (2:ℂ)=2:=by rw [show (2:ℂ)=1+1 by norm_num,map_add,map_one]
+  have h3 : conj (3:ℂ)=3:=by rw [show (3:ℂ)=2+1 by norm_num,map_add,h2,map_one]
+  simp [h2,h3]
 
 theorem physical_gauss {l M a R U z} (p:ChartPoint l M a R U z) (hl:0≤l) (hM:0≤M) :
     let b:=metricFrame l M a R U
@@ -96,6 +107,7 @@ theorem physical_gauss {l M a R U z} (p:ChartPoint l M a R U z) (hl:0≤l) (hM:0
   change b.C z=G-b.L z at cm
   rw [ap,cm,eg,gv]
   have norm:=Complex.mul_conj (b.L z)
+  rw [←div_div] at lin
   linear_combination fg-lin+norm-2*v
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Background

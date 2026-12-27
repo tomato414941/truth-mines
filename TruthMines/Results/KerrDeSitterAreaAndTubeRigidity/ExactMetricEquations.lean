@@ -31,13 +31,24 @@ theorem genuine_frame {l M a R U z} (hl:0≤l) (hM:0≤M)
   have cr:=p.rLine.differentiableAt.comp z Complex.reCLM.differentiableAt
   have cu:=p.uLine.differentiableAt.comp z Complex.imCLM.differentiableAt
   have chart : DifferentiableAt ℝ (coord R U) z:=cr.prodMk cu
-  have vv : DifferentiableAt ℝ b.V z:=(smooth.axial.sqrt sign.1.ne').comp z chart
+  have vv : DifferentiableAt ℝ b.V z:=by
+    have h:=(smooth.axial.sqrt sign.1.ne').comp z chart
+    exact h
   have uu : DifferentiableAt ℝ b.U z:=by
     change DifferentiableAt ℝ (fun y=>rho l M a (R y.re) (U y.im)/b.V y) z
     simp only [div_eq_mul_inv];exact (smooth.rho.comp z chart).mul (vv.inv vr.ne')
-  have aa : DifferentiableAt ℝ b.a z:=((smooth.sig.log sign.2.2.ne').comp z chart).div_const _
-  have yy : DifferentiableAt ℝ b.Y z:=smooth.twist.comp z chart
-  have bo : DifferentiableAt ℝ b.boost z:=smooth.boost.comp z chart
+  have aa : DifferentiableAt ℝ b.a z:=by
+    have h' := (smooth.sig.log sign.2.2.ne').comp z chart
+    have h : DifferentiableAt ℝ (fun w:ℂ=>Real.log (sig a (R w.re) (U w.im))) z := h'
+    change DifferentiableAt ℝ (fun w:ℂ=>Real.log (sig a (R w.re) (U w.im))/2) z
+    simp only [div_eq_mul_inv]
+    exact h.mul (differentiableAt_const _)
+  have yy : DifferentiableAt ℝ b.Y z:=by
+    have h:=smooth.twist.comp z chart
+    exact h
+  have bo : DifferentiableAt ℝ b.boost z:=by
+    have h:=smooth.boost.comp z chart
+    exact h
   have A : b.A=ᶠ[𝓝 z] f.A:=by filter_upwards [charts] with w c using (mode_values c hl hM).chiralP
   have C : b.C=ᶠ[𝓝 z] f.C:=by filter_upwards [charts] with w c using (mode_values c hl hM).chiralM
   have L : b.L z=f.L z:=m.density
@@ -59,8 +70,8 @@ theorem genuine_frame {l M a R U z} (hl:0≤l) (hM:0≤M)
   refine ⟨div_pos sign.2.1 vr,vr,re,OrbitFrame.exact_equations re rfl rfl aZ cZ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ (physical_gauss p hl hM)⟩
   · rw [chiral_congr _ A,B,L,av];exact j.connectionA
   · rw [chiral_congr _ C,B,L,cv];exact j.connectionC
-  · rw [m.plus,sub_add_cancel];simpa only [Complex.ofReal_one,mul_one] using w1.2
-  · rw [m.minus,sub_add_cancel];simpa only [Complex.ofReal_neg,Complex.ofReal_one,mul_neg,mul_one] using w2.2
+  · rw [m.plus,sub_add_cancel];simpa only [b,metricFrame,principalWeyl,qMode,Complex.ofReal_one,mul_one] using w1.2
+  · rw [m.minus,sub_add_cancel];simpa only [b,metricFrame,principalWeyl,qMode,Complex.ofReal_neg,Complex.ofReal_one,mul_neg,mul_one] using w2.2
   · simpa only [Complex.ofReal_mul,Complex.ofReal_ofNat,mul_div_cancel_left₀ _ (by norm_num : (3:ℂ)≠0)] using cur.ricciP
   · simpa only [Complex.ofReal_mul,Complex.ofReal_ofNat,mul_div_cancel_left₀ _ (by norm_num : (3:ℂ)≠0)] using cur.ricciM
   · exact cur.curlP

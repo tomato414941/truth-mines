@@ -17,7 +17,9 @@ private theorem horizontal_dist (p : ℝ×ℝ) (x : ℝ) :
     dist (equivRealProdCLM.symm p) (equivRealProdCLM.symm (x,p.2))=|p.1-x| := by
   rw [dist_eq_norm]
   have h : equivRealProdCLM.symm p-equivRealProdCLM.symm (x,p.2)=((p.1-x:ℝ):ℂ) := by
-    apply Complex.ext <;> dsimp <;> ring
+    apply Complex.ext
+    · change p.1-x=p.1-x;rfl
+    · change p.2-p.2=0;ring
   rw [h,Complex.norm_real,Real.norm_eq_abs]
 
 private theorem vertical_dist (p : ℝ×ℝ) (y : ℝ) :
@@ -44,7 +46,7 @@ theorem HasRodTrace.bounds {a b c d : ℝ} {f : ℂ→ℂ} (h:HasRodTrace f a b 
   have op:IsOpen Ω:=(isOpen_Ioo.prod isOpen_Ioo).preimage equivRealProdCLM.continuous
   have sub:Ω⊆S:=preimage_mono (Set.prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self)
   have iz:z∈Ω:=by
-    change equivRealProdCLM (equivRealProdCLM.symm p)∈_
+    change equivRealProdCLM (equivRealProdCLM.symm p)∈Ioo a b ×ˢ Ioo c d
     rwa [ContinuousLinearEquiv.apply_symm_apply]
   have ft : f=ᶠ[𝓝 z] F := by
     filter_upwards [op.mem_nhds iz] with w hw
@@ -52,12 +54,14 @@ theorem HasRodTrace.bounds {a b c d : ℝ} {f : ℂ→ℂ} (h:HasRodTrace f a b 
   have value (q:ℝ×ℝ) (iq:q∈Icc a b ×ˢ Icc c d) (bd:q.1=a ∨ q.1=b ∨ q.2=c ∨ q.2=d) :
       ‖f z‖≤K*dist z (equivRealProdCLM.symm q) := by
     have jt:equivRealProdCLM.symm q∈S:=by
-      change equivRealProdCLM (equivRealProdCLM.symm q)∈_; rwa [ContinuousLinearEquiv.apply_symm_apply]
+      change equivRealProdCLM (equivRealProdCLM.symm q)∈Icc a b ×ˢ Icc c d; rwa [ContinuousLinearEquiv.apply_symm_apply]
     have v:=lip.dist_le_mul z (sub iz) _ jt
     rw [edge q iq bd,dist_zero_right,←ft.eq_of_nhds] at v
     exact v
+  have distribute (v w:ℝ) : (K:ℝ)*min v w=min ((K:ℝ)*v) ((K:ℝ)*w):=
+    mul_min_of_nonneg v w K.property
   constructor
-  · rw [mul_min_of_nonneg _ _ K.property,mul_min_of_nonneg _ _ K.property,mul_min_of_nonneg _ _ K.property]
+  · simp only [distribute]
     refine le_min (le_min ?_ ?_) (le_min ?_ ?_)
     · simpa only [z,horizontal_dist,abs_of_nonneg (sub_nonneg.mpr hp.1.1.le)] using
         value (a,p.2) ⟨⟨le_rfl,ab.le⟩,hp.2.1.le,hp.2.2.le⟩ (Or.inl rfl)
