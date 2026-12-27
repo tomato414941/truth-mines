@@ -194,6 +194,8 @@ theorem monogenicLocalOrderIntoIntegers4_good_surjective (hP : P.Monic) (D : ℕ
     refine ⟨AdjoinRoot.of (monogenicLocalIntegralPoly4 P v) a*t,?_⟩
     rw [map_mul,he]
     funext w
+    change monogenicLocalOrderEmbed4 P v (AdjoinRoot.of (monogenicLocalIntegralPoly4 P v) a) w *
+      ((D : F) • diag (algebraMap A E₀ y)) w = _
     rw [monogenicLocalOrderEmbed4_coeff]
     change algebraMap F w.val.Completion ((D : F)⁻¹) *
       (algebraMap F w.val.Completion (D : F) * diag (algebraMap A E₀ y) w) = _
@@ -294,7 +296,8 @@ theorem monogenicLocalOrderEulerNumerator4_eq_one_of_surjective (hP : P.Monic)
     exact truncatedGeometricPoly_sum_one4 _ _
   · intro M _ hM
     exact False.elim (hM (huniq M))
-  · exact fun h => False.elim (h (Finset.mem_univ _))
+  · intro h
+    exact False.elim (h (by simp))
 
 /-- The true conductor correction equals one at cofinitely many primes. -/
 theorem monogenicLocalOrderEulerNumerator4_cofinite_eq_one (hP : P.Monic) :
