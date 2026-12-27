@@ -63,6 +63,10 @@ private theorem det_ellipticComplexification4 : ellipticComplexification4.det = 
   norm_num [ellipticComplexification4,Matrix.det_fin_three,Matrix.submatrix,Fin.succAbove]
   linear_combination -2 * Complex.I_sq
 
+private theorem real_imag_conjugate4 (q : ℂ) :
+    (q.re : ℂ) + -(Complex.I * (q.im : ℂ)) = conj q := by
+  apply Complex.ext <;> simp
+
 private theorem mixedComplexification_mul4 (a b : ℝ) (z : ℂ) :
     mixedComplexification4 * (mixedEvaluation4 a b z).map Complex.ofRealHom =
       Matrix.vandermonde ![(a : ℂ),(b : ℂ),z,conj z] := by
@@ -71,7 +75,7 @@ private theorem mixedComplexification_mul4 (a b : ℝ) (z : ℂ) :
     Matrix.vandermonde_apply,Fin.sum_univ_four]
   · apply Complex.ext <;> simp
   · rw [← map_pow (starRingEnd ℂ)]
-    apply Complex.ext <;> simp
+    exact real_imag_conjugate4 _
 
 private theorem ellipticComplexification_mul4 (z w : ℂ) :
     ellipticComplexification4 * (ellipticEvaluation4 z w).map Complex.ofRealHom =
@@ -81,10 +85,10 @@ private theorem ellipticComplexification_mul4 (z w : ℂ) :
     Matrix.vandermonde_apply,Fin.sum_univ_four]
   · apply Complex.ext <;> simp
   · rw [← map_pow (starRingEnd ℂ)]
-    apply Complex.ext <;> simp
+    exact real_imag_conjugate4 _
   · apply Complex.ext <;> simp
   · rw [← map_pow (starRingEnd ℂ)]
-    apply Complex.ext <;> simp
+    exact real_imag_conjugate4 _
 
 private theorem det_vandermonde4 (z : Fin 4 → ℂ) :
     (Matrix.vandermonde z).det =
