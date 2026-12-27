@@ -645,10 +645,11 @@ theorem exists_E_unit_imaginary_decay {κ : ℕ} (hκ : 2 ≤ κ) :
   have hR : D * (1+u)^(-(3:ℝ)/2) * (1+u)^(-(1:ℝ)/2) =
       D / (1+u)^2 := by
     rw [mul_assoc, ← Real.rpow_add hp, show -(3:ℝ)/2 + -(1:ℝ)/2 = -(2:ℝ) by norm_num,
-      Real.rpow_neg hp.le, Real.rpow_natCast]
+      Real.rpow_neg hp.le]
     ring
   rw [hL,hR] at h₁
-  calc ‖E_unit κ (I*(t : ℂ))‖ ≤ C*((1+u)^B * Real.exp (-(Real.pi/2)*u)) := by
+  calc
+    ‖E_unit κ (I*(t : ℂ))‖ ≤ C*((1+u)^B * Real.exp (-(Real.pi/2)*u)) := by
       simpa [mul_assoc] using hstrip'
     _ ≤ C*(D/(1+u)^2) := mul_le_mul_of_nonneg_left h₁ hC.le
     _ ≤ C*D/(1+t^2) := by
@@ -662,7 +663,7 @@ theorem exists_unitEvenKernel_far_bound {κ : ℕ} (hκ : 2 ≤ κ) :
   obtain ⟨C,hC,hE⟩ := exists_E_unit_imaginary_decay hκ
   refine ⟨C + 4*((κ : ℝ)+1),by positivity,fun t => ?_⟩
   have hH := norm_H_hyp_strip_le hκ (w := I*(t : ℂ)) (by simp) (by simp)
-  rw [H_hyp_imaginary, Complex.norm_neg, Complex.norm_real] at hH
+  rw [H_hyp_imaginary, norm_neg, Complex.norm_real] at hH
   have hH' : |alphaR κ/((alphaR κ)^2+t^2)| ≤ 4*((κ : ℝ)+1)/(1+t^2) := by
     simpa [alphaR] using hH
   calc |unitEvenKernel κ t| ≤ |(E_unit κ (I*(t : ℂ))).re| +
@@ -691,13 +692,18 @@ theorem exists_unitEvenKernel_global_bound {κ : ℕ} (hκ : 2 ≤ κ) :
       rw [show g 0 = -c by simp [g]]
       apply hh.congr'
       filter_upwards [self_mem_nhdsWithin] with x hx
-      exact (Function.update_of_ne hx _ _).symm
+      unfold g
+      rw [Function.update_of_ne hx]
     · have h₀ : ContinuousAt (fun x : ℝ => unitEvenKernel κ x/x^2*(1+x^4)) t :=
-        (((continuous_unitEvenKernel hκ).continuousAt).div (by fun_prop)
-          (pow_ne_zero 2 ht)).mul (by fun_prop)
+        (((continuous_unitEvenKernel hκ).continuousAt).div
+          ((continuous_id.pow 2).continuousAt : ContinuousAt (fun x : ℝ => x^2) t)
+          (pow_ne_zero 2 ht)).mul
+          ((continuous_const.add (continuous_id.pow 4)).continuousAt :
+            ContinuousAt (fun x : ℝ => 1+x^4) t)
       apply h₀.congr
       filter_upwards [eventually_ne_nhds ht] with x hx
-      exact (Function.update_of_ne hx _ _).symm
+      unfold g
+      rw [Function.update_of_ne hx]
   obtain ⟨M,hM⟩ := (isCompact_Icc (a := (-1:ℝ)) (b := 1)).exists_bound_of_continuousOn hg.continuousOn
   let C := max (max M 1) D
   have hC : 0 < C := lt_of_lt_of_le zero_lt_one ((le_max_right M 1).trans (le_max_left _ _))
@@ -715,7 +721,7 @@ theorem exists_unitEvenKernel_global_bound {κ : ℕ} (hκ : 2 ≤ κ) :
       h'.trans ((le_max_left M 1).trans (le_max_left _ _))
     apply (le_div_iff₀ (by positivity : 0<1+t^4)).mpr
     have hh := (div_le_iff₀ (show 0<t^2 by positivity)).mp
-      (show (|unitEvenKernel κ t|*(1+t^4))/t^2 ≤ C by simpa [div_mul_eq_mul_div] using h'')
+      (show (|unitEvenKernel κ t| * (1+t^4))/t^2 ≤ C by simpa [div_mul_eq_mul_div] using h'')
     exact hh
   · have hs : 1 ≤ t^2 := by
       have h := sq_le_sq.mpr (show |(1:ℝ)| ≤ |t| by simpa using le_of_lt (lt_of_not_ge ht))
@@ -724,7 +730,8 @@ theorem exists_unitEvenKernel_global_bound {κ : ℕ} (hκ : 2 ≤ κ) :
       _ ≤ C/(1+t^2) := div_le_div_of_nonneg_right (le_max_right _ _) (by positivity)
       _ ≤ C*t^2/(1+t^4) := by
         apply (div_le_div_iff₀ (by positivity) (by positivity)).mpr
-        nlinarith
+        have hh : 1+t^4 ≤ t^2*(1+t^2) := by nlinarith
+        simpa [mul_assoc,mul_comm,mul_left_comm] using mul_le_mul_of_nonneg_left hh hC.le
 
 end
 
