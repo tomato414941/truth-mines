@@ -559,6 +559,111 @@ theorem localProductValuationGenerator4_span_injective :
   have hn := (IsDiscreteValuationRing.idealOrderIsoENat w.val.subring).symm.injective h'
   exact ENat.natCast_inj.mp hn
 
+
+/-- Divisibility in the actual product of DVRs gives a finite cutoff in
+each valuation coordinate: above its conductor threshold the change
+of power is in the genuine conductor. -/
+theorem localValuationGenerator4_conductorCutoff (a : F) (ha0 : a ≠ 0) (ha : ‖a‖ ≤ 1) :
+    ∃ c : W → ℕ,
+      (∀ k : W → ℕ,
+        localProductValuationGenerator4 P v k -
+          localProductValuationGenerator4 P v (fun w => min (k w) (c w)) ∈
+          (scalarIntegralProduct4 P v a ha).range) ∧
+      (∀ k : W → ℕ, (∀ w, c w ≤ k w) →
+        localProductValuationGenerator4 P v k ∈ (scalarIntegralProduct4 P v a ha).range) := by
+  let A := scalarIntegralProduct4 P v a ha
+  let e := localProductIntegerEquiv4 P v
+  let z := A 1
+  have hz (w : W) : e z w ≠ 0 := by
+    intro h
+    have he := congrArg Subtype.val h
+    change a • (1 : monogenicLocalProduct4 P v) w = 0 at he
+    change (algebraMap F w.val.Completion a)*1 = 0 at he
+    rw [mul_one] at he
+    exact ha0 ((algebraMap F w.val.Completion).injective (he.trans (map_zero _).symm))
+  choose c hc using fun w =>
+    IsDiscreteValuationRing.associated_pow_irreducible (hz w)
+      (localProductUniformizer4_irreducible P v w)
+  have hmul (x : Z) : A x = z*x := by
+    have h := scalarIntegralProduct4_mul P v a ha (1 : Z) x
+    rwa [one_mul] at h
+  have hDvd (w : W) (m : ℕ) (hm : c w ≤ m) :
+      e z w ∣ (localProductUniformizer4 P v w)^m :=
+    (hc w).dvd.trans (pow_dvd_pow _ hm)
+  have hRange (x : Z) (h : ∀ w, e z w ∣ e x w) :
+      x ∈ A.range := by
+    choose y hy using h
+    refine ⟨e.symm y,?_⟩
+    rw [hmul]
+    apply e.injective
+    rw [map_mul,e.apply_symm_apply]
+    funext w
+    exact (hy w).symm
+  refine ⟨c,?_,?_⟩
+  · intro k
+    apply hRange
+    intro w
+    rw [map_sub,Pi.sub_apply]
+    change e z w ∣ (localProductUniformizer4 P v w)^k w -
+      (localProductUniformizer4 P v w)^min (k w) (c w)
+    by_cases h : k w ≤ c w
+    · rw [min_eq_left h,sub_self]
+      exact dvd_zero _
+    · rw [min_eq_right (le_of_not_ge h)]
+      exact dvd_sub (hDvd w (k w) (le_of_not_ge h)) (hc w).dvd
+  · intro k hk
+    apply hRange
+    intro w
+    exact hDvd w _ (hk w)
+
+/-- A valuation tuple is admissible exactly when the corresponding
+integral stable lattice lies in the actual complete order. -/
+def localValuationValid4 (hP : P.Monic)
+    (M : NormalizedLocalOrderLattice4 P v hP) (k : W → ℕ) : Prop :=
+  ∀ x ∈ M.carrier, localProductValuationGenerator4 P v k*x ∈
+    (monogenicLocalOrderIntoIntegers4 P v hP).range
+
+/-- The two consequences used in the local ideal generating series:
+truncating all saturated tail coordinates preserves admissibility,
+and the whole tail lies in the order. This is exact for every normalized
+lattice and every valuation tuple, including bad primes. -/
+theorem localValuationValid4_finiteTail (hP : P.Monic) :
+    ∃ c : W → ℕ,
+      (∀ (M : NormalizedLocalOrderLattice4 P v hP) (k : W → ℕ),
+        localValuationValid4 P v hP M k ↔
+          localValuationValid4 P v hP M (fun w => min (k w) (c w))) ∧
+      (∀ (M : NormalizedLocalOrderLattice4 P v hP) (k : W → ℕ),
+        (∀ w, c w ≤ k w) → localValuationValid4 P v hP M k) := by
+  obtain ⟨a,ha0,ha,hC⟩ := monogenicLocalOrder_hasConductorScalar4 P v hP
+  obtain ⟨c,htrunc,htail⟩ := localValuationGenerator4_conductorCutoff P v a ha0 ha
+  let A := scalarIntegralProduct4 P v a ha
+  let R := (monogenicLocalOrderIntoIntegers4 P v hP).range
+  have hAmem (y : Z) : A y ∈ R := by
+    obtain ⟨u,hu⟩ := hC y.val y.property
+    exact ⟨u,Subtype.ext hu⟩
+  have hmulMem (y x : Z) (hy : y ∈ A.range) : y*x ∈ R := by
+    obtain ⟨z,rfl⟩ := hy
+    rw [←scalarIntegralProduct4_mul]
+    exact hAmem _
+  refine ⟨c,?_,?_⟩
+  · intro M k
+    let z₀ := localProductValuationGenerator4 P v k
+    let z₁ := localProductValuationGenerator4 P v (fun w => min (k w) (c w))
+    have hd : z₀-z₁ ∈ A.range := htrunc k
+    constructor
+    · intro h x hx
+      have hz0 : z₀*x ∈ R := h x hx
+      have hzD : (z₀-z₁)*x ∈ R := hmulMem _ _ hd
+      have he : z₀*x - (z₀-z₁)*x = z₁*x := by ring
+      exact he ▸ R.sub_mem hz0 hzD
+    · intro h x hx
+      have hz1 : z₁*x ∈ R := h x hx
+      have hzD : (z₀-z₁)*x ∈ R := hmulMem _ _ hd
+      have he : z₁*x + (z₀-z₁)*x = z₀*x := by ring
+      exact he ▸ R.add_mem hz1 hzD
+  · intro M k hk x hx
+    exact hmulMem _ _ (htail k hk)
+
 end Local
 
 end TruthMines.Results.GL4BeyondEndoscopy
