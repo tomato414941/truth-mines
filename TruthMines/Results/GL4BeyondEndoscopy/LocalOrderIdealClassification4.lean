@@ -121,7 +121,7 @@ def integralLocalOrderLatticeOfIdeal4 (hP : P.Monic) (I : Ideal R)
   stable r hr x hx := by
     obtain ⟨r',rfl⟩ := hr
     obtain ⟨x',hx',rfl⟩ := hx
-    exact ⟨r'*x',I.mul_mem_left r' hx',map_mul _ _ _⟩
+    exact ⟨r'*x',I.mul_mem_left r' hx',map_mul (e hP) _ _⟩
   fullSupport w := by
     let N := Nat.card (R ⧸ I)
     have hN : 0 < N := Nat.card_pos
@@ -176,7 +176,7 @@ theorem integralLocalOrderLatticeOfIdeal4_ofLattice (hP : P.Monic)
     (hM : M.carrier ≤ (e hP).range.toAddSubgroup) :
     letI := localOrderIdealOfLattice4_finiteQuotient P v hP M
     integralLocalOrderLatticeOfIdeal4 P v hP (localOrderIdealOfLattice4 P v hP M) = M := by
-  letI := localOrderIdealOfLattice4_finiteQuotient P v hP M
+  let := localOrderIdealOfLattice4_finiteQuotient P v hP M
   apply IntegralLocalOrderLattice4.ext
   ext x
   change x ∈ (M.carrier.comap (e hP).toAddMonoidHom).map
@@ -249,8 +249,8 @@ theorem valuationMultiplyNormalized4_index (hP : P.Monic)
       M.carrier.index * (valuationGeneratorMul4 P v k).toAddMonoidHom.range.index := by
   let f := (valuationGeneratorMul4 P v k).toAddMonoidHom
   change (M.carrier.map f).index = M.carrier.index * f.range.index
-  rw [AddSubgroup.index_map,AddSubgroup.comap_map_eq_self_of_injective
-    (valuationGeneratorMul4_injective P v k)]
+  have hf : Function.Injective f := valuationGeneratorMul4_injective P v k
+  rw [AddSubgroup.index_map,AddMonoidHom.ker_eq_bot_iff.mpr hf,sup_bot_eq]
 
 end Local
 
