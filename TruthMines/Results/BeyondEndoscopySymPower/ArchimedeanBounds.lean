@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.BeyondEndoscopySymPower.MellinSplitKernel
 public import Mathlib.NumberTheory.Harmonic.ZetaAsymp
-public import Mathlib.NumberTheory.ZetaValues
+public import Mathlib.NumberTheory.LSeries.HurwitzZetaValues
 public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Calculus.Taylor
 public import Mathlib.Analysis.Real.Pi.Bounds
@@ -744,9 +744,7 @@ private theorem xiPair_f_real {t : ℝ} (ht : 0 < t) :
     have e := xiPair.hf_modif_FE (1/t) ht'
     rw [one_div_one_div,xiPair_g_eq,xiPair_f_top ht1] at e
     rw [e]
-    simp [xiPair, HurwitzZeta.hurwitzEvenFEPair, smul_eq_mul]
-    push_cast
-    ring
+    simp [xiPair, HurwitzZeta.hurwitzEvenFEPair, smul_eq_mul] <;> push_cast <;> ring
   · simp [WeakFEPair.f_modif]
   · rw [xiPair_f_top h]
     simp
@@ -874,6 +872,8 @@ theorem completedZeta_line_im_bound (y : ℝ) :
         linarith [Real.add_one_le_exp (-(Real.log t/2)),Real.exp_pos (Real.log t/2)]
     have h := mul_le_mul_of_nonneg_left hs hw
     rw [mul_div_assoc,abs_mul] at h
+    simp only [zero_add]
+    rw [mul_div_assoc]
     refine h.trans ?_
     have hl (σ : ℝ) (a : ℝ) : lambdaWeight σ t * Real.exp (Real.log t*a) =
       lambdaWeight (σ+2*a) t := by
@@ -889,7 +889,7 @@ theorem completedZeta_line_im_bound (y : ℝ) :
         lambdaWeight 1 t * (|y| * (Real.exp (Real.log t/2)+Real.exp (-(Real.log t/2)))) :=
           mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hu (abs_nonneg _)) hw
       _ = |y| * (lambdaWeight 2 t+lambdaWeight 0 t) := by rw [← hlp,← hlm]; ring
-  have hmass := integral_mono_on (hint.im.norm)
+  have hmass := setIntegral_mono_on (hint.im.norm)
     (((lambdaWeight_integrable 2).add (lambdaWeight_integrable 0)).const_mul |y|)
     measurableSet_Ioi hbound
   have hmass' := hi.trans hmass
