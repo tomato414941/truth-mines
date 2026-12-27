@@ -133,6 +133,120 @@ theorem localGorensteinPair4_antidiagonal (hP : P.Monic) (i j : Fin d)
   · have hk : k ≠ t := fun e => h (congrArg Fin.val e)
     simp [h,hk]
 
+/-- Self-duality of the actual complete order. From the top coefficient
+downwards, the antidiagonal equations solve the coordinates without
+division: each new coefficient is an integral pairing minus an
+integral sum of already determined coefficients. -/
+theorem localGorensteinPair4_selfDual (hP : P.Monic) (x : B) :
+    (∀ y ∈ R₀, localGorensteinPair4 P v hP x y ∈ O) ↔ x ∈ R₀ := by
+  refine ⟨fun hx => ?_,fun hx y hy => localGorensteinPair4_integral P v hP hx hy⟩
+  let b := monogenicLocalPowerBasis4 P v hP
+  let L := localGorensteinPair4 P v hP
+  have hd := localGorensteinDegree4_pos P v hP
+  have hc (m : ℕ) : ∀ i : Fin d, d-1-i.val = m → b.repr x i ∈ O := by
+    induction m using Nat.strong_induction_on with
+    | h m ih =>
+      intro i hi
+      let j : Fin d := ⟨m,by omega⟩
+      have hj : j.val = d-1-i.val := hi.symm
+      have hsum : L x (b j) = ∑ k : Fin d, b.repr x k * L (b k) (b j) := by
+        let l : B →ₗ[F] F := L.flip (b j)
+        change l x = _
+        conv_lhs => rw [← b.sum_repr x]
+        rw [map_sum]
+        apply Finset.sum_congr rfl
+        intro k _
+        rw [map_smul]
+        rfl
+      have hdiag : L (b i) (b j) = 1 := by
+        change localGorensteinPair4 P v hP
+          (monogenicLocalPowerBasis4 P v hP i) (monogenicLocalPowerBasis4 P v hP j) = 1
+        rw [localGorensteinPair4_antidiagonal P v hP i j (by omega),if_pos (by omega)]
+      have hsplit : L x (b j) = b.repr x i +
+          ∑ k ∈ (Finset.univ : Finset (Fin d)).erase i, b.repr x k * L (b k) (b j) := by
+        rw [hsum,← Finset.sum_erase_add _ _ (Finset.mem_univ i),hdiag,mul_one,add_comm]
+      have ht (k : Fin d) (hk : k ∈ (Finset.univ : Finset (Fin d)).erase i) :
+          b.repr x k * L (b k) (b j) ∈ O := by
+        have hne : k ≠ i := Finset.ne_of_mem_erase hk
+        by_cases hlt : k.val < i.val
+        · have he : L (b k) (b j) = 0 := by
+            change localGorensteinPair4 P v hP
+              (monogenicLocalPowerBasis4 P v hP k) (monogenicLocalPowerBasis4 P v hP j) = 0
+            rw [localGorensteinPair4_antidiagonal P v hP k j (by omega),if_neg (by omega)]
+          rw [he,mul_zero]
+          exact zero_mem O
+        · have hki : i.val < k.val := by
+            have hval : k.val ≠ i.val := fun h => hne (Fin.ext h)
+            omega
+          exact mul_mem (ih (d-1-k.val) (by omega) k rfl)
+            (localGorensteinPair4_integral P v hP
+              (localGorensteinBasis4_mem_order P v hP k)
+              (localGorensteinBasis4_mem_order P v hP j))
+      have htail : (∑ k ∈ (Finset.univ : Finset (Fin d)).erase i,
+          b.repr x k * L (b k) (b j)) ∈ O :=
+        (O).toSubring.sum_mem ht
+      have hpair : L x (b j) ∈ O :=
+        hx _ (localGorensteinBasis4_mem_order P v hP j)
+      have hh := sub_mem hpair htail
+      rw [hsplit,add_sub_cancel_right] at hh
+      exact hh
+  apply (monogenicLocalOrderRange4_iff P v hP x).mpr
+  intro i
+  exact hc (d-1-i.val) i rfl
+
+local notation "Z" => (monogenicLocalProductIntegers4 P v)
+
+/-- The true conductor, defined by the dual of the maximal local order.
+The equality with the usual multiplicative conductor is proved below. -/
+def localGorensteinConductor4 (hP : P.Monic) : Ideal Z where
+  carrier := {x | ∀ y : Z, localGorensteinPair4 P v hP x.val y.val ∈ O}
+  zero_mem' y := by
+    change localGorensteinPair4 P v hP 0 y.val ∈ O
+    rw [LinearMap.BilinForm.zero_left]
+    exact zero_mem O
+  add_mem' {x y} hx hy z := by
+    change localGorensteinPair4 P v hP (x.val+y.val) z.val ∈ O
+    rw [LinearMap.BilinForm.add_left]
+    exact add_mem (hx z) (hy z)
+  smul_mem' r x hx y := by
+    change localGorensteinPair4 P v hP (r.val*x.val) y.val ∈ O
+    rw [mul_comm r.val x.val,localGorensteinPair4_assoc]
+    exact hx (r*y)
+
+theorem localGorensteinConductor4_iff (hP : P.Monic) (x : Z) :
+    x ∈ localGorensteinConductor4 P v hP ↔ ∀ y : Z, (x*y).val ∈ R₀ := by
+  constructor
+  · intro hx y
+    apply (localGorensteinPair4_selfDual P v hP _).mp
+    intro z hz
+    have hz' : z ∈ monogenicLocalProductIntegers4 P v := by
+      obtain ⟨a,rfl⟩ := hz
+      exact monogenicLocalOrderEmbed4_integral P v hP a
+    change localGorensteinPair4 P v hP (x.val*y.val) z ∈ O
+    rw [localGorensteinPair4_assoc]
+    exact hx (y*⟨z,hz'⟩)
+  · intro hx y
+    change localGorensteinLinear4 P v hP (x.val*y.val) ∈ O
+    exact localGorensteinLinear4_integral P v hP (hx y)
+
+theorem localGorensteinConductor4_le_order (hP : P.Monic) {x : Z}
+    (hx : x ∈ localGorensteinConductor4 P v hP) :
+    x.val ∈ R₀ := by
+  simpa using (localGorensteinConductor4_iff P v hP x).mp hx 1
+
+/-- Any nonzero scalar conductor already proved for the actual order
+is contained in the exact Gorenstein conductor. -/
+theorem scalarRange_le_localGorensteinConductor4 (hP : P.Monic)
+    (a : F) (ha : ‖a‖ ≤ 1)
+    (hc : ∀ x ∈ monogenicLocalProductIntegers4 P v, a • x ∈ R₀) :
+    (scalarIntegralProduct4 P v a ha).range ≤ (localGorensteinConductor4 P v hP).toAddSubgroup := by
+  rintro _ ⟨x,rfl⟩
+  apply (localGorensteinConductor4_iff P v hP _).mpr
+  intro y
+  rw [← scalarIntegralProduct4_mul]
+  exact hc (x*y).val (x*y).property
+
+
 end Local
 
 end TruthMines.Results.GL4BeyondEndoscopy
