@@ -69,7 +69,8 @@ def RealizedExterior (l M a rp rc : ℝ) : Prop :=
     ∀z : ℂ, z.re∈Ioo 0 X → z.im∈Ioo 0 Y →
       let r:=R z.re;let u:=U z.im
       let t:=min (min z.re (X-z.re)) (min z.im (Y-z.im))
-      rp<r ∧ r<rc ∧ |u|<1 ∧ 0<b.U z ∧ 0<b.V z ∧ b.Regular z ∧ b.Equations (3*l) z ∧
+      rp<r ∧ r<rc ∧ |u|<1 ∧ HasDerivAt R (dr l M a r) z.re ∧ HasDerivAt U (-Real.sqrt ((1-u^2)*(1+l*a^2*u^2))) z.im ∧
+      0<b.U z ∧ 0<b.V z ∧ b.Regular z ∧ b.Equations (3*l) z ∧
       b.V z=Real.sqrt (axial l M a r u) ∧ b.U z*b.V z=rho l M a r u ∧
       b.a z=Real.log (sig a r u)/2 ∧ b.Y z=twist l M a r u ∧ b.boost z=boost l M a r u ∧
       b.E z=(M:ℂ)/((r:ℂ)+Complex.I*((a:ℂ)*u))^3 ∧ b.E z≠0 ∧

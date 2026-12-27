@@ -69,7 +69,7 @@ theorem exact_geometric_exterior {l M a rm rp rc:ℝ} (hl:0<l) (hm:0≤rm) (mr:r
   have zz : (r:ℂ)+I*((a:ℂ)*u)≠0:=by
     intro h;exact p.radius.ne' (by simpa [Complex.mul_re] using congrArg Complex.re h)
   have en : b.E z≠0:=div_ne_zero (by exact_mod_cast mPos.ne') (pow_ne_zero 3 zz)
-  refine ⟨lo,hi,u0,e.1,e.2.1,e.2.2.1,e.2.2.2,rfl,uv,rfl,rfl,rfl,rfl,en,
+  refine ⟨lo,hi,u0,p.rLine,p.uLine,e.1,e.2.1,e.2.2.1,e.2.2.2,rfl,uv,rfl,rfl,rfl,rfl,en,
     f.chiral,v.potential,v.density,energy,?_,d.1,d.2.1,d.2.2.1,d.2.2.2,?_,?_⟩
   · rw [OrbitFrame.weight,uv,←wt];exact wn
   · rw [v.chiralP];exact atop
