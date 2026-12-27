@@ -55,7 +55,7 @@ private theorem realExpPoly_error {x : ℝ} (hx : |x| ≤ 4) :
     rfl
   rw [he, ← Complex.ofReal_exp, ← Complex.ofReal_sub, Complex.norm_real,
     Complex.norm_real] at h
-  convert h using 1 <;> ring
+  convert h using 1 <;> simp [Real.norm_eq_abs] <;> ring
 
 private theorem qLog_error {n : ℕ} (hn : 1 ≤ n) (hn' : n ≤ 12) :
     |Real.log (n : ℝ) - (qLog n : ℝ)| ≤ 1/1000000 := by
@@ -269,7 +269,8 @@ private theorem qval_Zeta (y : ℚ) :
   congr 1
   · apply Finset.sum_congr rfl
     intro j _
-    norm_cast
+    push_cast
+    rfl
   · congr 1
     unfold qval
     push_cast
@@ -362,9 +363,9 @@ private theorem finiteZeta_error {y : ℝ} (hy : 0<y) :
   have he : riemannZeta s - finiteZeta y =
       (s*(s+1)/2)*∑' m : ℕ, trapezoidTerm (m+11) s := by
     rw [h]
-    simp only [show (12:ℕ)-1=11 by rfl, hpow12]
-    have hp₁ : (12:ℂ)^(1-s) = eNative y 12 := by simpa using hpow12
-    have hp₂ : (12:ℂ)^(-s) = (1/(12:ℂ))*eNative y 12 := by simpa using hpow 12 (by omega)
+    simp only [show (12:ℕ)-1=11 by rfl]
+    have hp₁ : (((12:ℕ):ℝ):ℂ)^(1-s) = eNative y 12 := by exact_mod_cast hpow12
+    have hp₂ : (((12:ℕ):ℝ):ℂ)^(-s) = (1/(12:ℂ))*eNative y 12 := by exact_mod_cast hpow 12 (by omega)
     rw [show s-1 = I*(y:ℂ) by dsimp [s]; ring,hp₁,hp₂]
     unfold finiteZeta
     have hh : (∑ j∈Finset.range 11, (((j+1:ℝ):ℂ)^(-s))) =
@@ -452,7 +453,7 @@ private theorem finiteSlope_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y
   have h_inv : 1/(y:ℝ) ≤ 2 := (div_le_iff₀ hy_pos).mpr (by linarith)
   have h_inv_sq : 1/(y:ℝ)^2 ≤ 4 := by
     rw [← one_pow 2,← div_pow]
-    exact pow_le_pow_left₀ (by positivity) h_inv 2
+    simpa using pow_le_pow_left₀ (by positivity) h_inv 2
   rw [qval_Slope, finiteZetaSlope]
   have hsum : ‖(∑ j∈Finset.range 11, (-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*
       eNative (y:ℝ) (j+1)) -
@@ -502,6 +503,7 @@ private theorem finiteSlope_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y
   let Qc : ℂ := (-(qLog 12:ℂ)/(y:ℂ)) + I*(1/(y:ℂ)^2-(qLog 12:ℂ)/24)
   have hL := log_nat_le_two_half (n:=12) (by omega) (by omega)
   have hlog := qLog_error (n:=12) (by omega) (by omega)
+  norm_num only [Nat.cast_ofNat] at hL hlog
   have hE := qExpPhase_error hy0 hy' (n:=12) (by omega) (by omega)
   change ‖eNative (y:ℝ) 12 - qval (qExpPhase y 12)‖≤_ at hE
   have hQ := qExp_norm_le hy0 hy' (n:=12) (by omega) (by omega)
@@ -514,7 +516,7 @@ private theorem finiteSlope_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y
     rw [norm_div,norm_one,norm_pow,Complex.norm_real,Real.norm_of_nonneg hy_pos.le,
       norm_div,Complex.norm_real,Real.norm_of_nonneg hL.1,Complex.norm_ofNat]
     have hh := mul_le_mul hL.2 h_inv (by positivity) (by norm_num)
-    rw [← div_eq_mul_inv] at hh
+    simp only [div_eq_mul_inv,one_mul] at hh ⊢
     linarith
   have hCd : ‖C-Qc‖≤3/1000000 := by
     rw [show C-Qc =
@@ -526,7 +528,7 @@ private theorem finiteSlope_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y
       Real.norm_of_nonneg hy_pos.le,norm_div,norm_mul,Complex.norm_I,one_mul,
       Complex.norm_real,Real.norm_eq_abs,Complex.norm_ofNat]
     have hh := mul_le_mul hlog h_inv (by positivity) (by norm_num)
-    rw [← div_eq_mul_inv] at hh
+    simp only [div_eq_mul_inv,one_mul] at hh ⊢
     linarith
   have hvertex : ‖eNative (y:ℝ) 12*C-qval (qExpPhase y 12)*Qc‖≤1/500 := by
     rw [mul_comm (eNative (y:ℝ) 12),mul_comm (qval (qExpPhase y 12))]
@@ -548,12 +550,12 @@ private theorem eNative_lipschitz {n : ℕ} (hn : 1≤n) (y c : ℝ) :
     abs_mul,abs_neg,abs_of_nonneg (Real.log_nonneg (by exact_mod_cast hn))]
 
 private theorem eNative_linear_error {n : ℕ} (hn : 1≤n) (y c : ℝ)
-    (h : |y-c|*Real.log (n:ℝ)≤1) :
+    (h : |y-c| *Real.log (n:ℝ)≤1) :
     ‖eNative y n - eNative c n -
       ((y-c:ℝ):ℂ)*((-I*(Real.log (n:ℝ):ℂ))*eNative c n)‖ ≤
       (y-c)^2*(Real.log (n:ℝ))^2 := by
   let z : ℂ := I*((-(y-c)*Real.log (n:ℝ):ℝ):ℂ)
-  have hz : ‖z‖ = |y-c|*Real.log (n:ℝ) := by
+  have hz : ‖z‖ = |y-c| *Real.log (n:ℝ) := by
     dsimp [z]; rw [norm_mul,Complex.norm_I,one_mul,Complex.norm_real,Real.norm_eq_abs,
       abs_mul,abs_neg,abs_of_nonneg (Real.log_nonneg (by exact_mod_cast hn))]
   have he : eNative y n = eNative c n * Complex.exp z := by
@@ -579,7 +581,7 @@ private theorem poleFactor_norm_le {a y : ℝ} (ha : 0<a) (hy : a≤y) :
   refine (norm_add_le _ _).trans ?_
   rw [norm_div,norm_neg,Complex.norm_I,Complex.norm_real,
     Real.norm_of_nonneg (ha.trans_le hy).le,show ‖(1/24:ℂ)‖=1/24 by norm_num]
-  exact add_le_add_right (one_div_le_one_div_of_le ha hy) _
+  exact add_le_add (one_div_le_one_div_of_le ha hy) le_rfl
 
 private theorem poleFactor_lipschitz {a y c : ℝ} (ha : 0<a) (hy : a≤y) (hc : a≤c) :
     ‖poleFactor y - poleFactor c‖ ≤ |y-c|/a^2 := by

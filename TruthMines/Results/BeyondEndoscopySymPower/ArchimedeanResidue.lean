@@ -441,6 +441,110 @@ theorem normalizedSquareResidue_near {κ : ℕ} (hκ : 2≤κ) {t : ℝ}
   have hz := zeta_near_weighted_square ht ht'
   nlinarith
 
+/-- Exact cancellation of one zeta factor in the modulus of the
+completed-zeta quotient. This is the sharp identity used on the compact
+part of the residue integral. -/
+theorem weighted_U_exact_sq {t : ℝ} (ht : 0<t) :
+    ‖U_mellin (I*(t:ℂ))‖^2 * ‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖^2 =
+      (4*(1+16*t^2)/(1+4*t^2)) *
+        (Real.cosh (Real.pi*t)/Real.cosh (2*(Real.pi*t))) *
+        ‖riemannZeta (1+I*((4*t:ℝ):ℂ))‖^2 := by
+  have hs := congrArg (fun x : ℝ => x^2) (U_norm_mul_xi t)
+  rw [mul_pow,xi_one_imag_norm_sq (by linarith : 2*t≠0),
+    xi_one_imag_norm_sq (by linarith : 4*t≠0)] at hs
+  have hc1 := Real.cosh_pos (Real.pi*t)
+  have hc2 := Real.cosh_pos (2*(Real.pi*t))
+  rw [show Real.pi*(2*t)/2 = Real.pi*t by ring,
+    show Real.pi*(4*t)/2 = 2*(Real.pi*t) by ring] at hs
+  field_simp [hc1.ne',hc2.ne'] at hs ⊢
+  nlinarith [mul_pos ht hc1,mul_pos ht hc2]
+
+/-- A pointwise interval upper bound for the actual symmetric-square
+integrand, uniform in the holomorphic weight. -/
+theorem normalizedSquareResidue_interval {κ : ℕ} (hκ : 2≤κ)
+    {t b s r L U V : ℝ} (ht : 0<t) (htb : t≤b)
+    (hs : 0≤s) (hsb : s^2*(1+4*b^2/9)≤1)
+    (hr : 0≤r) (hrb : 4*(1+16*t^2)/(1+4*t^2) *
+      (Real.cosh (Real.pi*t)/Real.cosh (2*(Real.pi*t)))≤r^2)
+    (hL : 0≤L) (hZL : L≤‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖)
+    (hZU : ‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖≤U)
+    (hZV : ‖riemannZeta (1+I*((4*t:ℝ):ℂ))‖≤V) :
+    normalizedSquareResidue κ t ≤ max (r*U*V-s*L^2) (s*(r*U*V-s*L^2)) := by
+  let a : ℝ := (κ:ℝ)-1/2
+  have ha : 3/2≤a := by
+    have h : (2:ℝ)≤(κ:ℝ) := by exact_mod_cast hκ
+    dsimp [a]
+    linarith
+  let d := ‖(a:ℂ)+I*(t:ℂ)‖
+  have hd_sq : d^2=a^2+t^2 := by
+    dsimp [d]; rw [← Complex.normSq_eq_norm_sq]; simp [Complex.normSq_apply,pow_two]
+  have hd_ge : a≤d := by
+    have h:=Complex.re_le_norm ((a:ℂ)+I*(t:ℂ))
+    simpa [d] using h
+  have hd : 0<d := lt_of_lt_of_le (by linarith) hd_ge
+  let u := a/d
+  have hu : 0≤u := by dsimp [u]; positivity
+  have hu₁ : u≤1 := (div_le_one hd).mpr hd_ge
+  have hsu : s≤u := by
+    have h₁ : t^2≤b^2 := pow_le_pow_left₀ ht.le htb 2
+    have h₂ : (9/4:ℝ)≤a^2 := by nlinarith
+    have h₃ : t^2≤a^2*(4*b^2/9) := by
+      calc t^2 ≤ b^2 := h₁
+        _ = (9/4:ℝ)*(4*b^2/9) := by ring
+        _ ≤ _ := mul_le_mul_of_nonneg_right h₂ (by positivity)
+    have h₄ : a^2+t^2≤a^2*(1+4*b^2/9) := by linarith
+    have h₅ : s^2*(a^2+t^2)≤a^2 := by
+      calc _ ≤ s^2*(a^2*(1+4*b^2/9)) := mul_le_mul_of_nonneg_left h₄ (sq_nonneg _)
+        _ = a^2*(s^2*(1+4*b^2/9)) := by ring
+        _ ≤ a^2*1 := mul_le_mul_of_nonneg_left hsb (sq_nonneg _)
+        _ = a^2 := by ring
+    apply (sq_le_sq₀ hs hu).mp
+    dsimp [u]; rw [div_pow,hd_sq]
+    exact (le_div_iff₀ (by positivity)).mpr h₅
+  have he : a*‖E_unit κ (I*(t:ℂ))‖ = u*‖U_mellin (I*(t:ℂ))‖ := by
+    have h := E_unit_norm_mul_den hκ t
+    change ‖E_unit κ (I*(t:ℂ))‖*d=‖U_mellin (I*(t:ℂ))‖ at h
+    rw [← h]; unfold u; field_simp
+  have hK : a*unitEvenKernel κ t ≤ u*(‖U_mellin (I*(t:ℂ))‖-u) := by
+    change a*((E_unit κ (I*(t:ℂ))).re-a/(a^2+t^2)) ≤ _
+    calc
+      _ ≤ a*‖E_unit κ (I*(t:ℂ))‖-a*a/(a^2+t^2) := by
+        rw [mul_sub,mul_div_assoc]
+        exact sub_le_sub_right (mul_le_mul_of_nonneg_left (Complex.re_le_norm _) (by linarith)) _
+      _ = _ := by
+        rw [he,show a*a/(a^2+t^2)=u*u by unfold u; rw [← hd_sq]; field_simp]
+        ring
+  let Z := ‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖
+  let W := ‖riemannZeta (1+I*((4*t:ℝ):ℂ))‖
+  let X := ‖U_mellin (I*(t:ℂ))‖
+  have hZ : 0≤Z := norm_nonneg _
+  have hW : 0≤W := norm_nonneg _
+  have hX : 0≤X := norm_nonneg _
+  have hZX : X*Z≤r*W := by
+    apply (sq_le_sq₀ (by positivity) (by positivity)).mp
+    rw [mul_pow,mul_pow]
+    exact (weighted_U_exact_sq ht).le.trans (mul_le_mul_of_nonneg_right hrb (sq_nonneg W))
+  have hXZ : X*Z^2≤r*U*V := by
+    calc X*Z^2 = (X*Z)*Z := by ring
+      _ ≤ (r*W)*Z := mul_le_mul_of_nonneg_right hZX hZ
+      _ = r*(Z*W) := by ring
+      _ ≤ r*(U*V) := mul_le_mul_of_nonneg_left
+        (mul_le_mul hZU hZV hW (hZ.trans hZU)) hr
+      _ = _ := by ring
+  have hLZ : s*L^2≤u*Z^2 := mul_le_mul hsu
+    (pow_le_pow_left₀ hL hZL 2) (sq_nonneg L) hu
+  let B := r*U*V-s*L^2
+  have hBound : normalizedSquareResidue κ t≤u*B := by
+    change a*unitEvenKernel κ t*Z^2≤_
+    calc
+      _ ≤ (u*(X-u))*Z^2 := mul_le_mul_of_nonneg_right hK (sq_nonneg Z)
+      _ = u*(X*Z^2-u*Z^2) := by ring
+      _ ≤ _ := mul_le_mul_of_nonneg_left (sub_le_sub hXZ hLZ) hu
+  apply hBound.trans
+  by_cases hB : 0≤B
+  · exact (show u*B≤B by nlinarith [mul_nonneg (sub_nonneg.mpr hu₁) hB]).trans (le_max_left _ _)
+  · exact (mul_le_mul_of_nonpos_right hsu (le_of_not_ge hB)).trans (le_max_right _ _)
+
 end
 
 end TruthMines.Results.BeyondEndoscopySymPower
