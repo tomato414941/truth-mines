@@ -59,10 +59,7 @@ theorem liftLocal_split_apply (sites : α ↪ β) (A : Matrix (α → σ) (α �
     liftLocal sites A ((splitConfigurations sites).symm u) ((splitConfigurations sites).symm v) =
       (by classical exact if u.2 = v.2 then A u.1 v.1 else 0) := by
   classical
-  rw [liftLocal_apply, sameSpectators_iff]
-  simp only [Equiv.apply_symm_apply]
-  rw [← splitConfigurations_fst, ← splitConfigurations_fst]
-  simp
+  simp only [liftLocal, Kitaev.inflate_apply, Equiv.apply_symm_apply]
 
 theorem norm_inner_liftLocal_le_hs [Fintype α] [Fintype β] [Fintype σ]
     [DecidableEq α] [DecidableEq β] [DecidableEq σ]

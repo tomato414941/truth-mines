@@ -42,11 +42,15 @@ For a cell with several spins, its local charge is their sum.
 ## Formal structure
 
 `LocalHamiltonian` defines product-basis matrix lifts by the identity on
-the spectators, using Mathlib's Kronecker product and `Matrix.reindex`
-and Core's Hermitian Kronecker theorem. General site embeddings are not
-tied to a Pauli word or a cyclic ring. The Hilbert spaces are Mathlib's complex
+the spectators through the existing `Kitaev.inflate` construction, as used
+by `LiebRobinson.spinLift` as well. The embedding-induced basis split
+allows arbitrary finite site embeddings and onsite types. The formula
+and Hermitian property follow from `Kitaev.inflate_apply` and
+`Kitaev.inflate_adjoint`. The Hilbert spaces are Mathlib's complex
 `EuclideanSpace`; matrices act by `Matrix.toEuclideanLin` and the
-Hilbert–Schmidt constant is Core's `hsNormSq`.
+Hilbert–Schmidt constant is Core's `hsNormSq`. The bridge
+`energy_eq_kitaev_energy` identifies the Rayleigh expectation with the
+existing coordinate expectation, not a new energy model.
 
 `Twist` constructs the diagonal unitary phases. Translating a fixed-charge
 configuration changes its weighted charge moment by minus its total charge
@@ -86,7 +90,9 @@ to obtain an actual energy eigenstate.
 The arbitrary-site embedding and matrix lift are used here for periodic
 windows. The existing `SpinTransport` open-boundary XXX model has the
 same product-basis matrix type in its two-level case; its Pauli operators
-and generator are not redefined.
+and generator are not redefined. The translation acts on arbitrary onsite
+types with site indices `Fin L`, rather than the `ZMod m`/finite-dimension
+words used by the Gosset–Mozgunov finite-size gap development.
 
 This is the finite-size global twist, not the local twist in a
 macroscopic subinterval, a higher-dimensional theorem, or a

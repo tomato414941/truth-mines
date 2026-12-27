@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.LinearAlgebra.Unitary
+public import TruthMines.Core.OperatorTheory.ManyBody.Kitaev.Endpoint
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Algebra.Group.Fin.Basic
 public import Mathlib.Algebra.Group.Units.Equiv
@@ -57,25 +57,19 @@ theorem sameSpectators_iff (sites : α ↪ β) (x y : β → σ) :
   exact ⟨fun h => funext fun i => h i i.prop, fun he i hi => congrFun he ⟨i, hi⟩⟩
 
 /-- Extend a matrix on the embedded sites by the identity on the complement.
-This is the native matrix Kronecker product, reindexed by the product basis. -/
+This specializes the shared `Kitaev.inflate` along the embedding-induced
+decomposition of the configuration basis. -/
 noncomputable def liftLocal (sites : α ↪ β) (h : Matrix (α → σ) (α → σ) ℂ) :
     Matrix (β → σ) (β → σ) ℂ := by
   classical
-  let e := (splitConfigurations (σ := σ) sites).symm
-  exact Matrix.reindex e e
-    (h ⊗ₖ (1 : Matrix ({i : β // i ∉ Set.range sites} → σ)
-      ({i : β // i ∉ Set.range sites} → σ) ℂ))
+  exact Kitaev.inflate (splitConfigurations sites) h
 
 theorem liftLocal_apply (sites : α ↪ β) (h : Matrix (α → σ) (α → σ) ℂ) (x y : β → σ) :
     liftLocal sites h x y =
       (by classical exact if SameSpectators sites x y then h (x ∘ sites) (y ∘ sites) else 0) := by
   classical
-  change h (splitConfigurations sites x).1 (splitConfigurations sites y).1 *
-    (1 : Matrix ({i : β // i ∉ Set.range sites} → σ)
-      ({i : β // i ∉ Set.range sites} → σ) ℂ)
-      (splitConfigurations sites x).2 (splitConfigurations sites y).2 = _
-  rw [splitConfigurations_fst, splitConfigurations_fst, Matrix.one_apply, ← sameSpectators_iff]
-  by_cases hs : SameSpectators sites x y <;> simp [hs]
+  rw [liftLocal, Kitaev.inflate_apply, ← sameSpectators_iff,
+    splitConfigurations_fst, splitConfigurations_fst]
 
 /-- The consecutive cyclic window of width `r` starting at `j`. -/
 def periodicWindow [NeZero L] (hr : r ≤ L) (j : Fin L) : Fin r ↪ Fin L :=
@@ -105,6 +99,13 @@ noncomputable def energy (H : Matrix (Configuration L σ) (Configuration L σ) �
     (ψ : SpinSpace L σ) : ℝ :=
   (inner ℂ ψ (H.toEuclideanLin ψ)).re
 
+/-- The Euclidean-space Rayleigh expectation is the shared coordinate
+expectation in the many-body operator API. -/
+theorem energy_eq_kitaev_energy (H : Matrix (Configuration L σ) (Configuration L σ) ℂ)
+    (ψ : SpinSpace L σ) : energy H ψ = Kitaev.energy H (fun x => ψ x) := by
+  rw [energy, EuclideanSpace.inner_eq_star_dotProduct, Kitaev.energy, Kitaev.overlap]
+  rfl
+
 /-- One-cell translation, given by the permutation of the computational basis. -/
 noncomputable def translate [NeZero L] (ψ : SpinSpace L σ) : SpinSpace L σ :=
   WithLp.toLp 2 fun x => ψ (fun i => x (i + 1))
@@ -113,6 +114,9 @@ omit [Fintype σ] [DecidableEq σ] in
 theorem liftLocal_isHermitian {sites : α ↪ β} {h : Matrix (α → σ) (α → σ) ℂ}
     (hh : h.IsHermitian) : (liftLocal sites h).IsHermitian := by
   classical
-  exact (isHermitian_kronecker hh Matrix.isHermitian_one).submatrix (splitConfigurations sites)
+  change (Kitaev.inflate (splitConfigurations sites) h)ᴴ =
+    Kitaev.inflate (splitConfigurations sites) h
+  change hᴴ = h at hh
+  rw [Kitaev.inflate_adjoint, hh]
 
 end TruthMines.Core.OperatorTheory.ManyBody
