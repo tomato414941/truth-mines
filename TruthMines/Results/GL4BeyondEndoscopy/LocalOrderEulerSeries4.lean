@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.LocalOrderEulerNumerator4
 public import TruthMines.Core.Analysis.FiniteProductSeries
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
 
 /-! # Euler-series identity for the conductor polynomial
 
@@ -142,7 +143,7 @@ theorem localOrderShiftedSeries4_row (hP : P.Monic)
   have hseq : localOrderShiftedSeriesTerm4 P v hP M z =
       fun k => ∑ t : T hP, g t k := funext (localOrderShiftedSeriesTerm4_eq_sum P v hP M z)
   rw [hseq]
-  refine ⟨summable_finsetSum _ (fun t _ => hg t),?_⟩
+  refine ⟨summable_sum (s := Finset.univ) (fun t _ => hg t),?_⟩
   rw [Summable.tsum_finsetSum (fun t _ => hg t),Finset.mul_sum]
   apply Finset.sum_congr rfl
   intro t _
@@ -152,6 +153,100 @@ theorem localOrderShiftedSeries4_row (hP : P.Monic)
       localTruncatedFiberSeries4_tsum_mul P v hP t z hz,←mul_assoc,←pow_add]
     simp [localTruncatedTupleWeight4,Polynomial.eval_mul,Polynomial.eval_prod]
   · simp
+
+
+/-- Summation over every genuine normalized lattice and valuation tuple
+gives exactly the shifted Euler polynomial after multiplication by the
+normalization's denominator. -/
+theorem localOrderShiftedSeries4 (hP : P.Monic) (z : ℂ) (hz : ‖z‖ < 1) :
+    let g := fun m : NormalizedLocalOrderLattice4 P v hP × (W → ℕ) =>
+      localOrderShiftedSeriesTerm4 P v hP m.1 z m.2
+    Summable g ∧ localOrderEulerDenominator4 P v z * (∑' m, g m) =
+      (localOrderShiftedEulerNumerator4 P v hP).eval z := by
+  let g := fun m : NormalizedLocalOrderLattice4 P v hP × (W → ℕ) =>
+    localOrderShiftedSeriesTerm4 P v hP m.1 z m.2
+  have hrow (M : NormalizedLocalOrderLattice4 P v hP) := localOrderShiftedSeries4_row P v hP M z hz
+  have hnorm : Summable (fun m => ‖g m‖) :=
+    (summable_prod_of_nonneg (fun m => norm_nonneg (g m))).mpr
+      ⟨fun M => (hrow M).1.norm,summable_of_finite _⟩
+  have hs := hnorm.of_norm
+  refine ⟨hs,?_⟩
+  rw [hs.tsum_prod,tsum_fintype,Finset.mul_sum]
+  unfold localOrderShiftedEulerNumerator4
+  simp only [Polynomial.eval_finsetSum]
+  apply Finset.sum_congr rfl
+  intro M _
+  exact (hrow M).2
+
+local notation "R" => AdjoinRoot (monogenicLocalIntegralPoly4 P v)
+local notation "q" => v.asIdeal.absNorm
+
+/-- The genuine local ideal generating function is indexed by all
+finite-index ideals of the actual integral polynomial quotient. -/
+def localOrderIdealSeriesTerm4 (z : ℂ) (I : {I : Ideal R // Finite (R ⧸ I)}) : ℂ :=
+  z^(Nat.log q (Nat.card (R ⧸ I.val)))
+
+/-- The actual local ideal series, with the true ideal-index exponent.
+This establishes absolute convergence and its analytic expression by
+the finite conductor numerator and actual maximal-order Euler factor.
+The variable is nonzero on the Dirichlet-series half-plane. -/
+theorem localOrderIdealSeries4 (hP : P.Monic) (z : ℂ) (hz₀ : z ≠ 0) (hz : ‖z‖ < 1) :
+    Summable (localOrderIdealSeriesTerm4 P v z) ∧
+      localOrderEulerDenominator4 P v z * (∑' I, localOrderIdealSeriesTerm4 P v z I) =
+        (localOrderEulerNumerator4 P v hP).eval z := by
+  let δ := monogenicLocalOrderColength4 P v hP
+  let V := NormalizedLocalOrderLattice4 P v hP × (W → ℕ)
+  let S : Set V := {m | localValuationValid4 P v hP m.1 m.2}
+  let g : V → ℂ := fun m => localOrderShiftedSeriesTerm4 P v hP m.1 z m.2
+  let E := localOrderIdealValuationEquiv4 P v hP
+  have hs := localOrderShiftedSeries4 P v hP z hz
+  have hsub : Summable (fun m : S => g m.val) := hs.1.subtype S
+  have hterm (m : S) :
+      z^δ * localOrderIdealSeriesTerm4 P v z (E.symm m) = g m.val := by
+    let M := m.val.1
+    let k := m.val.2
+    have hi := localOrderIdealValuation_card4 P v hP M k m.property
+    have hq := rationalLocalAbsNorm_prime4 v
+    change z^δ * z^(Nat.log q
+      (Nat.card (R ⧸ localOrderIdealOfLattice4 P v hP (valuationMultiplyNormalized4 P v hP M k)))) =
+      localOrderShiftedSeriesTerm4 P v hP M z k
+    rw [hi.2,Nat.log_pow hq.one_lt,←pow_add]
+    have hle := hi.1
+    change δ ≤ l hP M + ∑ w : W, f w*k w at hle
+    rw [Nat.add_sub_of_le hle]
+    unfold localOrderShiftedSeriesTerm4
+    rw [ite_eq_left m.property]
+  have hsc : Summable (fun I => z^δ * localOrderIdealSeriesTerm4 P v z I) :=
+    (hsub.comp_injective E.injective).congr (fun I => by
+      have hh := hterm (E I)
+      rwa [E.symm_apply_apply] at hh)
+  have hδ : z^δ ≠ 0 := pow_ne_zero _ hz₀
+  have hu : Summable (localOrderIdealSeriesTerm4 P v z) := by
+    have h := hsc.mul_left (z^δ)⁻¹
+    simpa only [←mul_assoc,inv_mul_cancel₀ hδ,one_mul] using h
+  refine ⟨hu,?_⟩
+  have hsumSub : (∑' m : S, g m.val) = ∑' m : V, g m := by
+    rw [tsum_subtype]
+    apply tsum_congr
+    intro m
+    by_cases hm : m ∈ S
+    · exact Set.indicator_of_mem hm _
+    · rw [Set.indicator_of_notMem hm]
+      change 0 = localOrderShiftedSeriesTerm4 P v hP m.1 z m.2
+      exact (ite_eq_right hm).symm
+  have hsum : (∑' I, z^δ * localOrderIdealSeriesTerm4 P v z I) = ∑' m : V, g m := by
+    calc
+      _ = ∑' m : S, z^δ * localOrderIdealSeriesTerm4 P v z (E.symm m) :=
+        E.symm.tsum_eq (fun I => z^δ * localOrderIdealSeriesTerm4 P v z I) |>.symm
+      _ = ∑' m : S, g m.val := tsum_congr hterm
+      _ = _ := hsumSub
+  have hres := hs.2
+  change localOrderEulerDenominator4 P v z * (∑' m : V, g m) =
+      (localOrderShiftedEulerNumerator4 P v hP).eval z at hres
+  rw [←hsum,tsum_mul_left,localOrderShiftedEulerNumerator4_eq,
+      Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_X] at hres
+  apply mul_left_cancel₀ hδ
+  rwa [←mul_assoc,mul_comm (z^δ),mul_assoc]
 
 end Local
 
