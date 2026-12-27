@@ -61,6 +61,4 @@ theorem optimalOrbitDimension : Claim.optimalOrbitDimension := by
       rw [mul_comm (Fintype.card _) 2,hc]; simp only [Nat.succ_eq_add_one]; ring
     omega
 
-#print axioms optimalOrbitDimension
-
 end TruthMines.Results.OptimalMatrixOrbitDimension
