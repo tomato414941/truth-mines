@@ -1,7 +1,8 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.GL4BeyondEndoscopy.MonogenicTraceDual4
+public import TruthMines.Results.GL4BeyondEndoscopy.MonogenicBaseLattice4
+public import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.PrimaryTensor
 public import TruthMines.Core.NumberTheory.Arith.Place.LocalGlobal
 
@@ -16,8 +17,8 @@ lattice argument applies, not a choice of independent local factors. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 
-open scoped Classical Polynomial TensorProduct
-open Polynomial Set Topology
+open scoped Classical Polynomial TensorProduct BigOperators
+open Polynomial Set Topology Module
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.TensorNorm
@@ -189,6 +190,133 @@ theorem monogenicLocalOrderEmbed4_integral (hP : P.Monic)
   | monomial n a _ =>
     rw [map_mul,map_pow,Pi.mul_apply,Pi.pow_apply]
     exact T.mul_mem (hcoeff a) (T.pow_mem hroot _)
+
+
+/-- The same actual local algebra, with the polynomial presented
+directly as a scalar extension from the integral valuation ring. -/
+def monogenicIntegralPresentation4 :
+    AdjoinRoot ((monogenicLocalIntegralPoly4 P v).map (O).toSubring.subtype) ≃ₐ[F]
+      monogenicLocalProduct4 P v :=
+  (AdjoinRoot.algEquivOfEq F _ _ (monogenicLocalIntegralPoly4_map P v)).trans
+    (monogenicLocalToProduct4 P v)
+
+theorem monogenicLocalOrderEmbed4_eq_comp :
+    monogenicLocalOrderEmbed4 P v =
+      (monogenicIntegralPresentation4 P v).toRingHom.comp
+        (monogenicBaseMap4 (O).toSubring.subtype (monogenicLocalIntegralPoly4 P v)) := by
+  apply AdjoinRoot.ringHom_ext
+  · ext a
+    rw [RingHom.comp_apply,RingHom.comp_apply,monogenicBaseMap4,AdjoinRoot.map_of]
+    change monogenicLocalOrderEmbed4 P v (AdjoinRoot.of (monogenicLocalIntegralPoly4 P v) a) =
+      monogenicIntegralPresentation4 P v (algebraMap F _ (a : F))
+    rw [(monogenicIntegralPresentation4 P v).commutes]
+    ext w
+    exact monogenicLocalOrderEmbed4_coeff P v a w
+  · rw [RingHom.comp_apply,monogenicBaseMap4,AdjoinRoot.map_root]
+    change monogenicLocalOrderEmbed4 P v (AdjoinRoot.root (monogenicLocalIntegralPoly4 P v)) =
+      (monogenicLocalToProduct4 P v)
+        (AdjoinRoot.algEquivOfEq F _ _ (monogenicLocalIntegralPoly4_map P v) (AdjoinRoot.root _))
+    rw [AdjoinRoot.algEquivOfEq_root]
+    ext w
+    rw [monogenicLocalOrderEmbed4_root,monogenicLocalToProduct4_root]
+
+/-- The actual integral order's power basis, transported to the
+product of the local fields. -/
+def monogenicLocalPowerBasis4 (hP : P.Monic) :
+    Basis (Fin (monogenicLocalIntegralPoly4 P v).natDegree) F (monogenicLocalProduct4 P v) :=
+  (monogenicMappedBasis4 (O).toSubring.subtype _ (hP.map _)).map
+    (monogenicIntegralPresentation4 P v).toLinearEquiv
+
+theorem monogenicLocalOrderRange4_iff (hP : P.Monic) (x : monogenicLocalProduct4 P v) :
+    x ∈ Set.range (monogenicLocalOrderEmbed4 P v) ↔
+      ∀ j, ‖(monogenicLocalPowerBasis4 P v hP).repr x j‖ ≤ 1 := by
+  let e := monogenicIntegralPresentation4 P v
+  let i := (O).toSubring.subtype
+  let p := monogenicLocalIntegralPoly4 P v
+  let h := hP.map (algebraMap ℤ O)
+  let b := monogenicMappedBasis4 i p h
+  let b' := monogenicLocalPowerBasis4 P v hP
+  have hmap (u : AdjoinRoot p) : monogenicLocalOrderEmbed4 P v u = e (monogenicBaseMap4 i p u) :=
+    RingHom.congr_fun (monogenicLocalOrderEmbed4_eq_comp P v) u
+  have hcoord (y : monogenicLocalProduct4 P v) (j : Fin p.natDegree) :
+      b'.repr y j = b.repr (e.symm y) j := rfl
+  constructor
+  · rintro ⟨u,rfl⟩ j
+    rw [hcoord,hmap,AlgEquiv.symm_apply_apply,monogenicBaseMap4_repr]
+    exact ((AdjoinRoot.powerBasisAux' h).repr u j).property
+  · intro hx
+    have hm : e.symm x ∈ Set.range (monogenicBaseMap4 i p) := by
+      apply (monogenicBaseMap4_mem_range_iff i p h _).mpr
+      intro j
+      exact ⟨⟨b.repr (e.symm x) j,(congrArg norm (hcoord x j)).symm.trans_le (hx j)⟩,rfl⟩
+    obtain ⟨u,hu⟩ := hm
+    refine ⟨u,?_⟩
+    rw [hmap,hu,AlgEquiv.apply_symm_apply]
+
+attribute [local instance] Place.Above.finite
+
+/-- Every coordinate of a genuine local power basis is continuous on
+the actual product local-field topology. -/
+theorem monogenicLocalPowerBasis4_coord_continuous (hP : P.Monic)
+    (j : Fin (monogenicLocalIntegralPoly4 P v).natDegree) :
+    Continuous (fun x : monogenicLocalProduct4 P v =>
+      (monogenicLocalPowerBasis4 P v hP).repr x j) := by
+  let b := monogenicLocalPowerBasis4 P v hP
+  let : FiniteDimensional F (monogenicLocalProduct4 P v) := Module.Finite.of_basis b
+  exact (b.coord j).continuous_of_finiteDimensional
+
+/-- The complete order really is open in the local algebra. -/
+theorem monogenicLocalOrderRange4_isOpen (hP : P.Monic) :
+    IsOpen (Set.range (monogenicLocalOrderEmbed4 P v)) := by
+  let b := monogenicLocalPowerBasis4 P v hP
+  have he : Set.range (monogenicLocalOrderEmbed4 P v) =
+      ⋂ j : Fin (monogenicLocalIntegralPoly4 P v).natDegree,
+        (fun x : monogenicLocalProduct4 P v => b.repr x j) ⁻¹' ((Place.fin v).subring : Set F) := by
+    ext x
+    rw [monogenicLocalOrderRange4_iff P v hP,Set.mem_iInter]
+    exact forall_congr' fun j => (Place.mem_subring_fin v _).symm
+  rw [he]
+  exact isOpen_iInter_of_finite fun j =>
+    (Place.fin v).isOpen_subring.preimage (monogenicLocalPowerBasis4_coord_continuous P v hP j)
+
+/-- There is a nonzero genuine scalar in the base valuation ring whose
+multiple of the entire maximal-order product lies in the complete
+monogenic order. This supplies a conductor ideal without assuming
+an index or any finite-model exhaustion. -/
+theorem monogenicLocalOrder_hasConductorScalar4 (hP : P.Monic) :
+    ∃ a : F, a ≠ 0 ∧ ‖a‖ ≤ 1 ∧
+      ∀ x ∈ monogenicLocalProductIntegers4 P v,
+        a • x ∈ Set.range (monogenicLocalOrderEmbed4 P v) := by
+  let b := monogenicLocalPowerBasis4 P v hP
+  let f (x : monogenicLocalProduct4 P v) : ℝ := ∑ j, ‖b.repr x j‖
+  have hf : Continuous f := continuous_finsetSum _ fun j _ =>
+    (monogenicLocalPowerBasis4_coord_continuous P v hP j).norm
+  obtain ⟨R,hR⟩ := (monogenicLocalProductIntegers4_isCompact P v).bddAbove_image hf.continuousOn
+  let B := max 1 R
+  have hB : 0 < B := zero_lt_one.trans_le (le_max_left _ _)
+  have hBnd (x : monogenicLocalProduct4 P v) (hx : x ∈ monogenicLocalProductIntegers4 P v)
+      (j : Fin (monogenicLocalIntegralPoly4 P v).natDegree) : ‖b.repr x j‖ ≤ B :=
+    (Finset.single_le_sum (fun k _ => norm_nonneg (b.repr x k)) (Finset.mem_univ j)).trans
+      ((hR ⟨x,hx,rfl⟩).trans (le_max_right _ _))
+  have hπ : ‖(v.uniformizer : F)‖ < 1 := by
+    rw [v.norm_eq,v.ord_uniformizer,zpow_neg_one]
+    exact inv_lt_one_of_one_lt₀ v.one_lt_step
+  obtain ⟨N,hN⟩ := exists_pow_lt_of_lt_one (inv_pos.mpr hB) hπ
+  let a : F := (v.uniformizer : F)^N
+  refine ⟨a,pow_ne_zero _ v.uniformizer.ne_zero,?_,?_⟩
+  · change ‖(v.uniformizer : F)^N‖ ≤ 1
+    rw [norm_pow]
+    exact pow_le_one₀ (norm_nonneg _) hπ.le
+  · intro x hx
+    apply (monogenicLocalOrderRange4_iff P v hP _).mpr
+    intro j
+    change ‖b.repr (a • x) j‖ ≤ 1
+    rw [map_smul,Finsupp.smul_apply,smul_eq_mul,norm_mul]
+    apply (mul_le_mul_of_nonneg_left (hBnd x hx j) (norm_nonneg _)).trans
+    change ‖(v.uniformizer : F)^N‖ * B ≤ 1
+    rw [norm_pow]
+    exact ((mul_lt_mul_of_pos_right hN hB).trans_eq (inv_mul_cancel₀ hB.ne')).le
+
 
 end Local
 
