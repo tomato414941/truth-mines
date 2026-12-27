@@ -481,7 +481,7 @@ private theorem E_second_re_gt {κ : ℕ} (hκ : 2 ≤ κ) :
   have hs := pow_le_pow_left₀ hBinv hB' (2 : ℕ)
   have hp := mul_pos (inv_pos.mpr ha) xi_logDeriv_second_re_pos
   change 2 / (alphaR κ)^3 <
-    ((-↑((alphaR κ)⁻¹ * weightLogSlope κ)) * -↑(weightLogSlope κ) +
+    ((-(((alphaR κ)⁻¹ * weightLogSlope κ : ℝ) : ℂ)) * -((weightLogSlope κ : ℝ) : ℂ) +
       ((↑(alphaR κ) : ℂ)⁻¹) * (12*deriv (logDeriv xiEntire) 1 +
         ((↑(alphaR κ) : ℂ)⁻¹)^2)).re
   rw [← Complex.ofReal_inv, ← Complex.ofReal_pow, ← Complex.ofReal_neg,
