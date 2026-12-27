@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Geometry.Lorentzian.Horizon.KomarSlice
 public import TruthMines.Core.Geometry.Lorentzian.Horizon.DomainPullback
 public import TruthMines.Core.Geometry.Lorentzian.Horizon.HorizonZerothLaw
+import Mathlib.MeasureTheory.Integral.Bochner.Basic
 
 /-! # Komar's integral identity, with the intrinsic Ricci source
 
@@ -67,8 +68,10 @@ theorem komarFluxIntegral_eq_neg_ricci (m : SpacelikeMarking G (EuclideanSpace �
       m.komarFluxIntegral A D K := by
     apply integral_congr_ae
     exact Filter.Eventually.of_forall fun q => by
-      rw [A.inducedMetric_pair_pullback m.inducedMetric Y q,m.komarFluxVector_pair D K]
-      rfl
+      change (A.inducedMetric m.inducedMetric).form q (A.pullbackVector Y q)
+        (outwardUnitNormal (A.inducedMetric m.inducedMetric) q) = _
+      rw [A.inducedMetric_pair_pullback m.inducedMetric Y q]
+      exact m.komarFluxVector_pair D K (A.map q) _
   rw [← eqBoundary,← div]
   refine integral_congr_ae ?_
   rw [Filter.EventuallyEq,ae_iff]
@@ -96,11 +99,12 @@ theorem komarFluxIntegral_eq_einstein_source (m : SpacelikeMarking G (EuclideanS
     m.komarFluxIntegral A D K = -lam * ∫ q : B,
       G.form (m.map (A.map q)) (m.normal (A.map q)) (K (m.map (A.map q)))
         ∂(metricVolumeMeasure (A.inducedMetric m.inducedMetric)) := by
-  rw [m.komarFluxIntegral_eq_neg_ricci A D hs hc ht L C sc st K hK hk,← integral_mul_left]
+  rw [m.komarFluxIntegral_eq_neg_ricci A D hs hc ht L C sc st K hK hk,← integral_const_mul]
   apply integral_congr_ae
   exact Filter.Eventually.of_forall fun q => by
+    dsimp only
     rw [hEin]
-    simp [neg_mul,smul_eq_mul]
+    simp only [ContinuousLinearMap.smul_apply,smul_eq_mul,neg_mul]
 
 /-- The exact volume source for the actual Einstein equation with matter
 and arbitrary cosmological constant, without a traceless-source assumption. -/
@@ -122,7 +126,10 @@ theorem komarFluxIntegral_eq_matter_source (m : SpacelikeMarking G (EuclideanSpa
   have hRic := (G.einsteinEquation_iff_traceReversed D hs ht Λ κ T hn).1 hEin
   rw [m.komarFluxIntegral_eq_neg_ricci A D hs hc ht L C sc st K hK hk]
   apply integral_congr_ae
-  exact Filter.Eventually.of_forall fun q => by rw [hRic]; simp [smul_eq_mul]
+  exact Filter.Eventually.of_forall fun q => by
+    dsimp only
+    rw [hRic]
+    simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,smul_eq_mul]
 
 /-- In vacuum with arbitrary cosmological constant and dimension other than
 2, the exact Komar source is `−2Λ/(dim−2)` times the normal contraction of
