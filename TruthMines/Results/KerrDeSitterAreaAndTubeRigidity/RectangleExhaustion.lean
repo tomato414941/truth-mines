@@ -85,8 +85,8 @@ theorem nonneg_continuousOn_eq_zero_of_rect_integral_eq_zero
     exact (ae_restrict_iff' (orbitRect_measurableSet a₁ b₁ a₂ b₂)).mpr
       (Filter.Eventually.of_forall hNonneg)
   have dense : orbitRect a₁ b₁ a₂ b₂ ⊆ closure (interior (orbitRect a₁ b₁ a₂ b₂)) := by
-    rw [orbitRect, interior_prod_eq, closure_prod_eq, closure_interior_Icc h₁.ne,
-      closure_interior_Icc h₂.ne]
+    simp only [orbitRect, interior_prod_eq, closure_prod_eq, closure_interior_Icc h₁.ne,
+      closure_interior_Icc h₂.ne,Subset.rfl]
   exact fun p hp => eqOn_of_ae_eq hae hCont continuousOn_const dense hp
 
 /-- 2D Divergence Theorem on `[a₁ + δ, b₁ - δ] × [a₂ + δ, b₂ - δ]` with explicit boundary flux. -/
@@ -118,7 +118,7 @@ theorem shrunkRect_weightedDivergence_integral_eq_flux
   let lo : OrbitPlane := (a₁+δ,a₂+δ)
   let hi : OrbitPlane := (b₁-δ,b₂-δ)
   have box : Icc lo hi = orbitRect lo.1 hi.1 lo.2 hi.2 := Icc_prod_eq _ _
-  have sub : Icc lo hi ⊆ U := box ▸ hSub
+  have sub : Icc lo hi ⊆ U := by rw [box]; exact hSub
   have inside : Ioo lo.1 hi.1 ×ˢ Ioo lo.2 hi.2 ⊆ Icc lo hi := by
     rw [box]; exact Set.prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self
   have smooth₀ : ∀ p ∈ Ioo lo.1 hi.1 ×ˢ Ioo lo.2 hi.2, HasFDerivAt G₀ (fderiv ℝ G₀ p) p :=

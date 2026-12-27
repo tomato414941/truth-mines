@@ -76,13 +76,18 @@ theorem physical_gauss {l M a R U z} (p:ChartPoint l M a R U z) (hl:0≤l) (hM:0
   have fp : F=((k:ℂ)+(a:ℂ)*q)/Z:=by simp [F,qMode,principalQuot,k,q,Z,r,u]
   have fm : G=((k:ℂ)-(a:ℂ)*q)/Z:=by simp [G,qMode,principalQuot,k,q,Z,r,u,sub_eq_add_neg]
   have fg : F*G=((delta l M a r:ℂ)-(a:ℂ)^2*angular l a u)/Z^2 := by
-    rw [fp,fm,←k2,←q2];push_cast;ring
+    rw [fp,fm,←k2,←q2];push_cast;field_simp [nz];ring
   have lin : F*(b.L z)+G*conj (b.L z)=((slope l M a r:ℂ)+I*((a:ℂ)*angularSlope l a u))/(2*Z) := by
     rw [fp,fm,L];simp only [map_add,map_mul,Complex.conj_I,Complex.conj_ofReal]
     have kx' : (k:ℂ)*x=(slope l M a r:ℂ)/4:=by exact_mod_cast kx
     have qy' : (q:ℂ)*y=(angularSlope l a u:ℂ)/4:=by exact_mod_cast qy
-    field_simp [nz]
-    first | linear_combination 4*kx'+4*I*(a:ℂ)*qy' | ring_nf at * <;> grind
+    have cross : (((k:ℂ)+a*q)*(x+I*(y:ℂ))+((k:ℂ)-a*q)*(x-I*(y:ℂ)))=
+        ((slope l M a r:ℂ)+I*((a:ℂ)*angularSlope l a u))/2 := by
+      linear_combination 2*kx'+(2*I*a)*qy'
+    rw [show (x:ℂ)+(-I)*(y:ℂ)=(x:ℂ)-I*y by ring]
+    calc
+      _ = (((k:ℂ)+a*q)*(x+I*(y:ℂ))+((k:ℂ)-a*q)*(x-I*(y:ℂ)))/Z := by ring
+      _ = _ := by rw [cross,div_div]
   have v:=quot_derivative_value (l:=l) (M:=M) (a:=a) (u:=u) p.radius
   change ((_+_)/4)/Z-(_/2)/Z^2=(S:ℂ)/2*(b.E z-l) at v
   have eg : (b.energy (3*l) z:ℂ)=(Complex.normSq (b.L z):ℂ)+(l:ℂ)*b.g z:=by

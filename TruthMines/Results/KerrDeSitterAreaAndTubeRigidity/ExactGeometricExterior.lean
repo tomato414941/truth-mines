@@ -23,11 +23,11 @@ private theorem point_defects {l M a R U z} (v : ModeValues l M a R U z) :
   · rw [OrbitFrame.P,m];change _*(-b.E z+b.E z)-_=0;ring
   · rw [OrbitFrame.Q,p];change _*(-b.E z+b.E z)-_=0;ring
 
-theorem exact_geometric_exterior : Claim.exactMetricRealization := by
-  intro l M a rm rp rc hl hm mr pc ha h₀ h₁ h₂
+theorem exact_geometric_exterior {l M a rm rp rc:ℝ} (hl:0<l) (hm:0≤rm) (mr:rm<rp)
+    (pc:rp<rc) (ha:0≤a) (h₀:delta l M a rm=0) (h₁:delta l M a rp=0) (h₂:delta l M a rc=0) :
+    RealizedExterior l M a rp rc := by
   obtain ⟨X,Y,N,xp,yp,np,R,U,rr,uu,_,bounds⟩:=exact_exterior hl hm mr pc ha h₀ h₁ h₂
   let b:=metricFrame l M a R U
-  let Ω:=Ioo (0:ℝ) X ×ˢ Ioo (0:ℝ) Y
   have rp0:=hm.trans_lt mr;have rc0:=rp0.trans pc
   obtain ⟨_,mass,_⟩:=vieta_of_three_horizons mr pc h₀ h₁ h₂
   have mp : 0≤M:=by

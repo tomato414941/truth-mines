@@ -6,8 +6,7 @@ import Mathlib.Tactic
 /-! # From the physical horizons to the two-root comparison chart
 
 No Vieta equalities need to be supplied when applying the result to an
-exterior specified by three ordered simple horizons. Conversely every
-ordered triple is realized, including the zero-spin slice.
+exterior specified by three ordered simple horizons, including the zero-spin slice.
 -/
 @[expose] public section
 noncomputable section
@@ -39,30 +38,5 @@ theorem vieta_of_three_horizons {l M a rm rp rc : ℝ} (mr : rm<rp) (pc : rp<rc)
       simp only [coef,p,sub_self,mul_zero,zero_mul,add_zero]) (by
       simp only [coef,c,sub_self,mul_zero,zero_mul,add_zero])
   exact ⟨sub_eq_zero.mp v,(sub_eq_zero.mp t).symm,sub_eq_zero.mp s⟩
-
-/-- A nonempty family at every ordered triple of radial horizons: the
-stable positive root of the quadratic in ℓ avoids division by the spin. -/
-theorem realize_horizon_triple {x y z : ℝ} (hx : 0≤x) (hy : 0<y) (hz : y<z) :
-    ∃ l M a : ℝ, 0<l ∧ 0≤a ∧
-      a^2=l*(x*y*z*(x+y+z)) ∧ 2*M=l*((y+z)*(x+y)*(x+z)) ∧
-      1=l*(x^2+y^2+z^2+x*y+x*z+y*z)+l*a^2 := by
-  have hzp:=hy.trans hz
-  let S:=x^2+y^2+z^2+x*y+x*z+y*z
-  let P:=x*y*z*(x+y+z)
-  have s : 0<S := by dsimp [S]; positivity
-  have p : 0≤P := by dsimp [P]; positivity
-  let D:=Real.sqrt (S^2+4*P)
-  have d : 0≤D := Real.sqrt_nonneg _
-  have sq : D^2=S^2+4*P := Real.sq_sqrt (by positivity)
-  have den : 0<S+D := add_pos_of_pos_of_nonneg s d
-  let l:=2/(S+D)
-  have lp : 0<l := div_pos (by norm_num) den
-  have a2:=Real.sq_sqrt (mul_nonneg lp.le p)
-  refine ⟨l,l*((y+z)*(x+y)*(x+z))/2,Real.sqrt (l*P),lp,Real.sqrt_nonneg _,a2,by ring,?_⟩
-  change 1=l*S+l*(Real.sqrt (l*P))^2
-  rw [a2]
-  dsimp only [l]
-  field_simp [den.ne']
-  linear_combination sq
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Radial

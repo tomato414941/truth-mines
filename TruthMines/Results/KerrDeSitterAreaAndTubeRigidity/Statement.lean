@@ -11,18 +11,16 @@ open Set Complex
 namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
 open Gauge FourCurrent
 
-def Claim.strictMetricMinors : Prop :=
-  ∀ {l M a rm rp rc r u : ℝ},
-  0<l → 0≤rm → rm<rp → rp<r → r<rc → 0≤a →
-  Radial.delta l M a rm=0 → Radial.delta l M a rp=0 → Radial.delta l M a rc=0 → |u|<1 →
+def CoerciveOnExterior (l M a rp rc : ℝ) : Prop :=
+  ∀ {r u : ℝ}, rp<r → r<rc → |u|<1 →
   let L:=physicalL l M a r u; let B:=coulombConnection l M a r u
   let n:=physicalEnergy l M a r u; let AC:=chiralPair l M a r u
-  0<k₁ n AC.1 AC.2 B ∧ normSq (cross L AC.1 AC.2 B)<4*k₁ n AC.1 AC.2 B*k₂ n AC.1 AC.2 B
+  let K₁:=k₁ n AC.1 AC.2 B;let K₂:=k₂ n AC.1 AC.2 B;let c:=normSq (cross L AC.1 AC.2 B)
+  0<K₁ ∧ c<4*K₁*K₂ ∧ 0<K₁-12*(1/128)*n ∧ 0<K₂-5*(1/128)*n ∧
+    c<4*(K₁-12*(1/128)*n)*(K₂-5*(1/128)*n)
 
-def Claim.curvatureRigidity : Prop :=
-  ∀ {l M a rm rp rc x₀ x₁ y₀ y₁ N : ℝ}
-    (_hl : 0<l) (_hm : 0≤rm) (_mr : rm<rp) (_cr : rp<rc) (_ha : 0≤a)
-    (_rm0 : Radial.delta l M a rm=0) (_rp0 : Radial.delta l M a rp=0) (_rc0 : Radial.delta l M a rc=0)
+def RigidInTube (l M a rp rc : ℝ) : Prop :=
+  ∀ {x₀ x₁ y₀ y₁ N : ℝ}
     (_xx : x₀<x₁) (_yy : y₀<y₁) (_hN : 0≤N) (b : OrbitFrame) (r u : ℝ×ℝ→ℝ)
     (_domain : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, rp<r p ∧ r p<rc ∧ |u p|<1)
     (_regular : ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁,
@@ -41,13 +39,12 @@ def Claim.curvatureRigidity : Prop :=
       let z:=equivRealProdCLM.symm p; let t:=min (min (p.1-x₀) (x₁-p.1)) (min (p.2-y₀) (y₁-p.2))
       |b.weight z|≤N ∧ ‖b.P z‖≤N ∧ ‖b.Q z‖≤N ∧ ‖b.T z‖≤N*t ∧ ‖b.Udefect z‖≤N*t ∧
       t*‖b.A z‖≤N ∧ t*‖b.C z‖≤N),
-    ∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, let z:=equivRealProdCLM.symm p
-      b.T z=0 ∧ b.Udefect z=0 ∧ b.Np z= -b.E z ∧ b.Nm z= -b.E z
+    (∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, let z:=equivRealProdCLM.symm p
+      b.T z=0 ∧ b.Udefect z=0 ∧ b.Np z= -b.E z ∧ b.Nm z= -b.E z) ∧
+    ((∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, b.E (equivRealProdCLM.symm p)=0) ∨
+      (∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, b.E (equivRealProdCLM.symm p)≠0))
 
-def Claim.exactMetricRealization : Prop :=
-  ∀ {l M a rm rp rc : ℝ} (_hl : 0<l) (_hm : 0≤rm) (_mr : rm<rp)
-    (_pc : rp<rc) (_ha : 0≤a) (_m0 : Radial.delta l M a rm=0) (_p0 : Radial.delta l M a rp=0)
-    (_c0 : Radial.delta l M a rc=0),
+def RealizedExterior (l M a rp rc : ℝ) : Prop :=
     ∃ X Y N : ℝ, 0<X ∧ 0<Y ∧ 0≤N ∧ ∃ (R U : ℝ→ℝ) (b : OrbitFrame),
     (∀r, rp<r → r<rc → ∃x∈Ioo 0 X, R x=r) ∧
     (∀u, |u|<1 → ∃y∈Ioo 0 Y, U y=u) ∧
@@ -64,5 +61,13 @@ def Claim.exactMetricRealization : Prop :=
       |b.weight z|≤N ∧ b.T z=0 ∧ b.Udefect z=0 ∧ b.P z=0 ∧ b.Q z=0 ∧
       t*‖b.A z‖≤N ∧ t*‖b.C z‖≤N
 
+/-- Each subextremal background possesses an actual regular orbit frame on
+the whole exterior. Its four-current form has a uniform weighted margin,
+and all solutions of the unshifted equations in its coefficient tube
+and specified edge class have vanishing transverse curvature defects. -/
+def Claim.curvatureRigidity : Prop :=
+  ∀ {l M a rm rp rc : ℝ}, 0<l → 0≤rm → rm<rp → rp<rc → 0≤a →
+    Radial.delta l M a rm=0 → Radial.delta l M a rp=0 → Radial.delta l M a rc=0 →
+    RealizedExterior l M a rp rc ∧ CoerciveOnExterior l M a rp rc ∧ RigidInTube l M a rp rc
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity

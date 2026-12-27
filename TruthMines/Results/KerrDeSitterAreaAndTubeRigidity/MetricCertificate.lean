@@ -121,35 +121,5 @@ theorem physical_chart {l M a r u : ℝ} (hl : 0≤l) (hM : 0≤M) (hr : 0<r)
     rw [lc,Complex.normSq_conj,sa]
     field_simp [hr.ne']
 
-/-- Both strict Hermitian inequalities on the metric itself. The coefficients
-are derivatives of the explicit axial norm, twist and Coulomb boost, not
-independent complex variables with a stipulated eigenvalue bound. -/
-theorem metric_minors {l M a rm rp rc r u : ℝ} (hl : 0<l) (hm : 0≤rm) (hmr : rm≤rp)
-    (hb : 0<rp) (hr : rp<r) (hc : r<rc) (ha : 0≤a)
-    (hs : a^2=l*(rm*rp*rc*(rm+rp+rc))) (hM : 2*M=l*((rp+rc)*(rm+rp)*(rm+rc)))
-    (hV : 1=l*(rm^2+rp^2+rc^2+rm*rp+rm*rc+rp*rc)+l*a^2) (hu : |u|<1) :
-    let L:=physicalL l M a r u; let B:=coulombConnection l M a r u
-    let n:=physicalEnergy l M a r u; let AC:=chiralPair l M a r u
-    0<FourCurrent.k₁ n AC.1 AC.2 B ∧
-      normSq (FourCurrent.cross L AC.1 AC.2 B) < 4*FourCurrent.k₁ n AC.1 AC.2 B*FourCurrent.k₂ n AC.1 AC.2 B := by
-  have c:=chart_of_vieta hl hm hmr hb hr hc ha hs hM hV
-  have rr:=hb.trans hr
-  have rc0:=rr.trans hc
-  have d : 0<delta l M a r := Real.sqrt_pos.mp (by simpa using (lt_div_iff₀ rr).mp c.x_pos)
-  have mm : 0≤M := by nlinarith only [hM,mul_nonneg hl.le (mul_nonneg (mul_nonneg
-    (add_nonneg hb.le rc0.le) (add_nonneg hm hb.le)) (add_nonneg hm rc0.le))]
-  have uu : u^2<1 := calc
-    u^2=|u|^2 := (sq_abs u).symm
-    _<1^2 := (sq_lt_sq₀ (abs_nonneg u) (by norm_num : (0:ℝ)≤1)).2 hu
-    _=1 := by norm_num
-  have ⟨lc,hc',bc,nc⟩:=physical_chart hl.le mm (hb.trans hr) uu d
-  have ⟨hn,m⟩:=signed_vieta_margin hl hm hmr hb hr hc ha hs hM hV hu
-  have e:=FourCurrent.margin_conj m
-  dsimp only at lc hc' bc nc hn e ⊢
-  simp only [dr] at lc hc' bc nc
-  rw [←lc,←hc',←bc,←nc] at e
-  rw [chiralPair_eq hl.le mm (hb.trans hr) uu d]
-  exact FourCurrent.positive_minors (by norm_num) (by rw [nc]; linarith) e
-
 end Gauge
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity
