@@ -119,7 +119,7 @@ private theorem quotient_open_chart (A : Quotient.Index E F e f) :
     rfl
   have hv (x : SymmetricAlgebra Γ(X,U) Γ(augmented E,U)) : scalarEvaluation v (g x) = h (scalarEvaluation u x) := by
     induction x using SymmetricAlgebra.induction with
-    | algebraMap a => rw [linearGraded_scalar,AlgHom.commutes,AlgHom.commutes,linearGraded_scalar]
+    | algebraMap a => rw [linearGraded_scalar,AlgHom.commutes,AlgHom.commutes,linearGraded_scalar] <;> rfl
     | ι w =>
       rw [linearGraded_generator,scalarEvaluation_generator,scalarEvaluation_generator,map_add,linearGraded_generator,linearGraded_scalar]
       rw [show v (Quotient.sections (augmentedMap q) U w) = _ from augmentedMap_components q U w]

@@ -39,7 +39,7 @@ private theorem generator_square :
   change (rightPair a A V hV).graded (linearGraded _ z) =
     linearGraded (sections ((Scheme.Modules.pullback a).map q) V.val) ((leftPair a A V hV).graded z)
   induction z using SymmetricAlgebra.induction with
-  | algebraMap r => rw [linearGraded_scalar,ChangeBase.Pair.graded_scalar,ChangeBase.Pair.graded_scalar,linearGraded_scalar]
+  | algebraMap r => rw [linearGraded_scalar,ChangeBase.Pair.graded_scalar,ChangeBase.Pair.graded_scalar,linearGraded_scalar] <;> rfl
   | ι v =>
     rw [linearGraded_generator,ChangeBase.Pair.graded_generator,ChangeBase.Pair.graded_generator,linearGraded_generator]
     exact congrArg (ι _ _) (pullSections_natural a q A.tgt.val.val V.val hV v).symm
