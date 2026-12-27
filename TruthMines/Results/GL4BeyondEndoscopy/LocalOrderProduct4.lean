@@ -527,7 +527,6 @@ theorem localProductIdeal_eq_valuationGenerator4 (I : Ideal Z)
     choose d hd using fun w => Ideal.mem_span_singleton'.mp (hm w)
     refine ⟨e.symm d,e.injective ?_⟩
     rw [map_mul,e.apply_symm_apply]
-    change d * e (localProductValuationGenerator4 P v k) = e x
     rw [show e (localProductValuationGenerator4 P v k) =
       fun w => (localProductUniformizer4 P v w)^k w from e.apply_symm_apply _]
     funext w
@@ -558,7 +557,7 @@ theorem localProductValuationGenerator4_span_injective :
     ←IsDiscreteValuationRing.idealOrderIsoENat_symm_apply_coe_of_irreducible (l w)
     (localProductUniformizer4_irreducible P v w)] at h'
   have hn := (IsDiscreteValuationRing.idealOrderIsoENat w.val.subring).symm.injective h'
-  exact ENat.coe_inj.mp hn
+  exact ENat.natCast_inj.mp hn
 
 end Local
 

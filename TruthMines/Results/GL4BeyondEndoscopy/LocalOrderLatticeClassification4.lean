@@ -55,7 +55,7 @@ theorem normalizedLocalOrderLattice4_fullSupport
     ∃ x ∈ M.carrier, x.val w ≠ 0 := by
   by_contra! h
   let f : Z →+* w.val.Completion :=
-    (Pi.evalRingHom (fun w : W => w.val.Completion) w).comp Z.subtype
+    (Pi.evalRingHom (fun w : W => w.val.Completion) w).comp (Z).subtype
   have hle : Ideal.span (M.carrier : Set Z) ≤ RingHom.ker f := by
     apply Ideal.span_le.mpr
     intro x hx
