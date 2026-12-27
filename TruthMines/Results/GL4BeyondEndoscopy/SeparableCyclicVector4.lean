@@ -103,15 +103,19 @@ theorem commuting_nilpotent_eq_zero4 {F : Type*} [Field F]
   have h : g.val*Matrix.diagonal r = A'*g.val := hg
   let C := g.inv*B'*g.val
   have hdiag : Matrix.diagonal r = g.inv*A'*g.val := by
-    rw [← Matrix.mul_assoc,← h,← Matrix.mul_assoc,g.inv_val,Matrix.one_mul]
+    calc
+      _ = (g.inv*g.val)*Matrix.diagonal r := by rw [g.inv_val,Matrix.one_mul]
+      _ = g.inv*(g.val*Matrix.diagonal r) := by rw [Matrix.mul_assoc]
+      _ = _ := by rw [h,← Matrix.mul_assoc]
+  have hmul (X Y : Matrix (Fin 4) (Fin 4) E) :
+      (g.inv*X*g.val)*(g.inv*Y*g.val) = g.inv*(X*Y)*g.val := by
+    calc
+      _ = g.inv*X*(g.val*g.inv)*Y*g.val := by noncomm_ring
+      _ = _ := by rw [g.val_inv,Matrix.mul_one,Matrix.mul_assoc g.inv X Y]
   have hc : Commute (Matrix.diagonal r) C := by
     rw [hdiag]
     change (g.inv*A'*g.val)*(g.inv*B'*g.val) = (g.inv*B'*g.val)*(g.inv*A'*g.val)
-    calc
-      _ = g.inv*(A'*B')*g.val := by rw [Matrix.mul_assoc (g.inv*A'),← Matrix.mul_assoc g.val,
-          g.val_inv,Matrix.one_mul]; noncomm_ring
-      _ = g.inv*(B'*A')*g.val := by rw [hab.eq]
-      _ = _ := by rw [Matrix.mul_assoc (g.inv*B'),← Matrix.mul_assoc g.val,g.val_inv,Matrix.one_mul]; noncomm_ring
+    rw [hmul,hmul,hab.eq]
   have hC (i j : Fin 4) (hij : i ≠ j) : C i j = 0 := by
     have h := congrArg (fun M : Matrix (Fin 4) (Fin 4) E => M i j) hc.eq
     rw [Matrix.diagonal_mul,Matrix.mul_diagonal] at h
@@ -125,27 +129,26 @@ theorem commuting_nilpotent_eq_zero4 {F : Type*} [Field F]
     · rw [Matrix.diagonal_apply_ne _ h,hC i j h]
   have hpow (n : ℕ) : C^n = g.inv*B'^n*g.val := by
     induction n with
-    | zero => simp [g.inv_val]
+    | zero => simp
     | succ n ih =>
       rw [pow_succ,ih]
       change (g.inv*B'^n*g.val)*(g.inv*B'*g.val) = _
-      rw [Matrix.mul_assoc (g.inv*B'^n),← Matrix.mul_assoc g.val,g.val_inv,Matrix.one_mul]
-      rw [pow_succ]
-      noncomm_ring
+      rw [hmul,pow_succ]
   have hzero : C^4 = 0 := by rw [hpow,hb,Matrix.mul_zero,Matrix.zero_mul]
   have hz (i : Fin 4) : C i i = 0 := by
     have h := congrArg (fun M : Matrix (Fin 4) (Fin 4) E => M i i) hzero
     rw [hdiagC,Matrix.diagonal_pow,Matrix.diagonal_apply_eq] at h
-    exact pow_eq_zero (by simpa using h)
+    by_contra hn
+    exact pow_ne_zero 4 hn (by simpa using h)
   have hc0 : C = 0 := by rw [hdiagC]; simp [hz]
   have hb0 : B' = 0 := by
-    have hh := congrArg (fun M : Matrix (Fin 4) (Fin 4) E => g.val*M*g.inv) hc0
-    change g.val*(g.inv*B'*g.val)*g.inv = g.val*0*g.inv at hh
-    rw [← Matrix.mul_assoc g.val g.inv, g.val_inv,Matrix.one_mul,Matrix.mul_assoc B',
-      g.val_inv,Matrix.mul_one,Matrix.mul_zero,Matrix.zero_mul] at hh
-    exact hh
-  apply Function.Injective.eq_iff (Matrix.map_injective φ.injective) |>.mp
-  simpa only [B',Matrix.map_zero] using hb0
+    calc
+      _ = (g.val*g.inv)*B'*(g.val*g.inv) := by simp
+      _ = g.val*C*g.inv := by dsimp only [C]; noncomm_ring
+      _ = _ := by rw [hc0,Matrix.mul_zero,Matrix.zero_mul]
+  apply φ.mapMatrix.injective
+  rw [map_zero]
+  exact hb0
 
 /-- Ordinary cyclic frame starting at an arbitrary vector. -/
 def vectorKrylovFrame4 {R : Type*} [CommRing R]
