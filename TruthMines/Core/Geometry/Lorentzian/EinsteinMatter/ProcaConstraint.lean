@@ -41,7 +41,10 @@ private theorem signed_invGram (G : LorentzianMetric I₀ M) (p : M)
 
 /-- Normal-frame first derivative of the Maxwell current tested against a
 smooth local field. The varying inverse metric has its actual first jet. -/
-theorem maxwellCurrent_normal_rate (A : CoefficientSmoothForm E M ℝ 2)
+theorem maxwellCurrent_normal_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn)
+    (hc : g.Compatible D)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := I₀)
+      (V := (TangentSpace I₀ : M → Type _)) E ∞ D.toFun U) (A : CoefficientSmoothForm E M ℝ 2)
     {U : Set M} (o : IsOpen U) {p : M} (hp : p ∈ U)
     {ι : Type*} [Fintype ι] [DecidableEq ι] (b : Module.Basis ι ℝ (TangentSpace I₀ p))
     (X : ι → Fld) (hX : ∀ i, CMDiff[U] ∞ (T% (X i))) (hx : ∀ i, X i p = b i)
@@ -193,7 +196,9 @@ private theorem signed_curvature_pair_zero (G : LorentzianMetric I₀ M)
 current is a scalar multiple of another smooth one-form, the conclusion
 is the trace of its genuine covariant derivative, without any assumed
 co-closure equation. This is the precise form needed by Proca. -/
-theorem maxwellCurrent_multiple_trace_zero (G : LorentzianMetric I₀ M)
+theorem maxwellCurrent_multiple_trace_zero (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := I₀)
+      (V := (TangentSpace I₀ : M → Type _)) E ∞ D.toFun U) (G : LorentzianMetric I₀ M)
     (hm : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
     (A : CoefficientSmoothForm E M ℝ 2) (B : CoefficientSmoothForm E M ℝ 1) (μ : ℝ)
     (hEq : ∀ q, maxwellCurrent G.toPseudoRiemannianMetric D A q = μ • formOne B q)
@@ -304,12 +309,14 @@ theorem maxwellCurrent_multiple_trace_zero (G : LorentzianMetric I₀ M)
 
 /-- The source-free massive Proca equation for a real one-form, with its
 actual field strength defined by exterior differentiation. -/
-def ProcaEquation (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ) : Prop :=
+def ProcaEquation (g : PseudoRiemannianMetric I₀ M) (D : Conn) (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ) : Prop :=
   ∀ q, maxwellCurrent g D A.exteriorDerivative q = μ • formOne A q
 
 /-- The Lorenz transversality constraint follows from the massive field
 equation; it is not an extra field hypothesis. -/
-theorem proca_lorenz_constraint (G : LorentzianMetric I₀ M)
+theorem proca_lorenz_constraint (D : Conn)
+    (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I := I₀)
+      (V := (TangentSpace I₀ : M → Type _)) E ∞ D.toFun U) (G : LorentzianMetric I₀ M)
     (hm : G.toPseudoRiemannianMetric.Compatible D) (ht : D.torsion = 0)
     (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ) (hμ : μ ≠ 0)
     (hA : ProcaEquation G.toPseudoRiemannianMetric D A μ) (p : M) :
