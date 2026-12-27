@@ -119,8 +119,8 @@ theorem gaussianCutoffF_eq_mellinIntegral4 (σ x : ℝ) (hσ : 0 < σ) (hx : 0 <
   simp_rw [integral_gaussianLaplace4_t]
   rw [integral_const_mul]
   have hcast : (∫ u in Ioi a, (Real.exp (-(u^2)/4) : ℂ)) =
-      ((∫ u in Ioi a, Real.exp (-(u^2)/4)) : ℂ) :=
-    MeasureTheory.integral_complex_ofReal
+      (((∫ u in Ioi a, Real.exp (-(u^2)/4)) : ℝ) : ℂ) :=
+    integral_complex_ofReal
   rw [hcast]
   have hscale : (∫ u in Ioi a, Real.exp (-(u^2)/4)) =
       2 * ∫ w in Ioi (a/2), Real.exp (-(w^2)) := by
@@ -128,7 +128,8 @@ theorem gaussianCutoffF_eq_mellinIntegral4 (σ x : ℝ) (hσ : 0 < σ) (hx : 0 <
       (b := (1/2 : ℝ)) (by norm_num)
     simp only [one_div, inv_inv, smul_eq_mul] at h
     convert h using 2 <;> ring
-  rw [hscale,gaussianCutoffF,if_pos hx]
+  rw [hscale]
+  simp only [gaussianCutoffF,hx,ite_true]
   push_cast
   have hs : Real.sqrt Real.pi ≠ 0 := (Real.sqrt_pos.mpr Real.pi_pos).ne'
   have hq : (Real.sqrt Real.pi)^2 = Real.pi := Real.sq_sqrt Real.pi_pos.le

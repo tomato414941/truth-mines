@@ -128,16 +128,22 @@ private def quaBasis (a : Fin 3 → ℤ) (c : ℤ) :
 private def idealZBasis (a : Fin 3 → ℤ) (c : ℤ) (I : Ideal (MonogenicOrder ℤ 4 a c)) :=
   Submodule.basisOfPid (quaBasis a c) (I.restrictScalars ℤ)
 
+private theorem dim_basisOfPid_le {V ι : Type*} [AddCommGroup V] [Module ℤ V]
+    [Fintype ι] (b : Basis ι ℤ V) (N : Submodule ℤ V) :
+    (Submodule.basisOfPid b N).1 ≤ Fintype.card ι := by
+  let : Module.Free ℤ V := Module.Free.of_basis b
+  let : Module.Finite ℤ V := Module.Finite.of_basis b
+  have h := Submodule.finrank_le N
+  rw [Module.finrank_eq_card_basis (Submodule.basisOfPid b N).2,
+    Module.finrank_eq_card_basis b, Fintype.card_fin] at h
+  exact h
+
 private theorem idealZBasis_dim_le (a : Fin 3 → ℤ) (c : ℤ)
     (I : Ideal (MonogenicOrder ℤ 4 a c)) : (idealZBasis a c I).1 ≤ 4 := by
-  let S := MonogenicOrder ℤ 4 a c
-  let b := quaBasis a c
-  let : Module.Free ℤ S := Module.Free.of_basis b
-  let : Module.Finite ℤ S := Module.Finite.of_basis b
-  have h := Submodule.finrank_le (I.restrictScalars ℤ)
-  rw [Module.finrank_eq_card_basis (idealZBasis a c I).2,
-    Module.finrank_eq_card_basis b, Fintype.card_fin,Fintype.card_fin] at h
-  exact h.trans (steinbergCharPoly_natDegree (by decide) a c).le
+  have h := dim_basisOfPid_le (quaBasis a c) (I.restrictScalars ℤ)
+  change (idealZBasis a c I).1 ≤ Fintype.card (Fin (steinbergCharPoly 4 a c).natDegree) at h
+  rw [Fintype.card_fin,steinbergCharPoly_natDegree (n := 4) (by decide) a c] at h
+  exact h
 
 private def idealGenerators4 (a : Fin 3 → ℤ) (c : ℤ)
     (I : Ideal (MonogenicOrder ℤ 4 a c)) (i : Fin 4) : MonogenicOrder ℤ 4 a c :=

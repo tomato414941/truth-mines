@@ -126,7 +126,7 @@ private theorem smallNormPower_integral (C : ℝ≥0∞) (hCfin : C < ∞)
     dsimp only [F]
     rw [integral_indicator measurableSet_Iic]
     have hcast : (∫ x in Iic (0 : ℝ), (Real.exp (a*x) : ℂ)) =
-        ((∫ x in Iic (0 : ℝ), Real.exp (a*x)) : ℂ) := MeasureTheory.integral_complex_ofReal
+        (((∫ x in Iic (0 : ℝ), Real.exp (a*x)) : ℝ) : ℂ) := integral_complex_ofReal
     rw [hcast, integral_exp_mul_Iic ha]
     simp
   rw [hi]
@@ -349,7 +349,7 @@ private theorem standard_hat_tensor_zero (K : Type*) [Field K] [NumberField K] :
   rw [map_finprod Complex.ofRealHom hf]
   have hinj : Function.Injective (Place.fin : FinPlace K → Place K) :=
     fun _ _ h => Place.fin.inj h
-  rw [← finprod_emb_domain' hinj (fun w => (G w : ℂ))]
+  rw [← finprod_emb_domain' hinj (fun w => Complex.ofRealHom (G w))]
   apply finprod_congr
   intro p
   cases p with

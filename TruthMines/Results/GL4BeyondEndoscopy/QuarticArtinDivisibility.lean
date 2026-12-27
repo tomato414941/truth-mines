@@ -106,9 +106,9 @@ private theorem isOpen_comap_of_kernel {G : Type*} [Group G] (π : GK F →* G)
   rw [MonoidHom.mem_ker.mp hx]
   exact H.one_mem
 
+omit [NumberField F] in
 /-- Relative indices of two actual inverse-image subgroups transfer to the
 Galois group of the corresponding genuine intermediate extension. -/
-omit [NumberField F] in
 private theorem relativeGK_index_of_comap {G : Type*} [Group G]
     (π : GK F →* G) (hπ : Function.Surjective π)
     {H J : Subgroup G} (hJH : J ≤ H)
@@ -249,15 +249,17 @@ theorem quartic_relative_zeta_entire (hFE : F ≤ E)
       have hE : zetaOrder E 1 = -1 := by
         unfold zetaOrder
         rw [(1 : Hecke E).L_order_proof ∅]
-        simp
+        simp only [if_pos rfl]
+        rfl
       have hF : zetaOrder F 1 = -1 := by
         unfold zetaOrder
         rw [(1 : Hecke F).L_order_proof ∅]
-        simp
+        simp only [if_pos rfl]
+        rfl
       rw [hE,hF]
       norm_num
-    · rw [← WithTop.coe_sub, WithTop.coe_nonneg]
-      exact sub_nonneg.mpr (quartic_relative_zetaOrder_le hFE hrank h)
+    · change (0 : WithTop ℤ) ≤ ((zetaOrder E s - zetaOrder F s : ℤ) : WithTop ℤ)
+      exact_mod_cast (sub_nonneg.mpr (quartic_relative_zetaOrder_le hFE hrank h))
   refine ⟨L,fun s => ((hL (mem_univ s)).meromorphicOrderAt_nonneg_iff_analyticAt.mp
     (hnonneg s)).differentiableAt,?_⟩
   intro s hs

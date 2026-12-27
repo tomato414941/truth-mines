@@ -113,15 +113,15 @@ theorem centralizerProductInv_frame4 (d : Fin 4 → ℝ) (g : M4) (hg : g.det �
   ext i j
   fin_cases j
   · simpa [B] using (hzero i).symm
-  · simp [chartFrame4,frameLinear4,centralizerProductInv4,Matrix.single,B]
-  · simp [chartFrame4,frameLinear4,centralizerProductInv4,Matrix.single,B]
-  · simp [chartFrame4,frameLinear4,centralizerProductInv4,Matrix.single,B]
+  · simp [chartFrame4,centralizerProductInv4,Matrix.single]
+  · simp [chartFrame4,centralizerProductInv4,Matrix.single]
+  · simp [chartFrame4,centralizerProductInv4,Matrix.single]
 
 private theorem centralizerProductInv_poly4 (d : Fin 4 → ℝ) (g : M4)
     (hB : (companionCentralizerLinear4 d (fun i => g⁻¹ i 0)).det ≠ 0) :
     companionCentralizerLinear4 d (centralizerProductInv4 d g 3) =
       (companionCentralizerLinear4 d (fun i => g⁻¹ i 0))⁻¹ := by
-  simp only [centralizerProductInv4, if_pos rfl]
+  simp only [centralizerProductInv4]
   exact companionCentralizer_eq_polynomial4 d _
     (companionCentralizer_inv_commutes d _ hB)
 
@@ -170,9 +170,9 @@ theorem centralizerProduct_left_inv4 (d : Fin 4 → ℝ) (x : M4)
     rw [hB, Matrix.nonsing_inv_nonsing_inv _ (isUnit_iff_ne_zero.mpr hx.2)]
   ext j i
   fin_cases j
-  · simp [centralizerProductInv4,hP]
-  · simp [centralizerProductInv4,hP]
-  · simp [centralizerProductInv4,hP]
+  · simp [centralizerProductInv4,hP,chartFrame4,Matrix.single]
+  · simp [centralizerProductInv4,hP,chartFrame4,Matrix.single]
+  · simp [centralizerProductInv4,hP,chartFrame4,Matrix.single]
   · simp [centralizerProductInv4,hAA,A,companionCentralizerLinear4_col]
 
 theorem centralizerProduct_mapsTo4 (d : Fin 4 → ℝ) :
@@ -182,7 +182,7 @@ theorem centralizerProduct_mapsTo4 (d : Fin 4 → ℝ) :
   refine ⟨?_,?_⟩
   · rw [centralizerProductChart4,Matrix.det_mul]
     exact mul_ne_zero hx.1 hx.2
-  · rw [centralizerProduct_inv_poly4 d x hx, Matrix.det_nonsing_inv]
+  · rw [centralizerProduct_inv_poly4 d x hx, Matrix.det_nonsing_inv, Ring.inverse_eq_inv]
     exact inv_ne_zero hx.2
 
 theorem centralizerProductInv_mapsTo4 (d : Fin 4 → ℝ) :
@@ -192,7 +192,7 @@ theorem centralizerProductInv_mapsTo4 (d : Fin 4 → ℝ) :
   refine ⟨?_,?_⟩
   · rw [centralizerProductInv_frame4 d g hg.1,Matrix.det_mul]
     exact mul_ne_zero hg.1 hg.2
-  · rw [centralizerProductInv_poly4 d g hg.2,Matrix.det_nonsing_inv]
+  · rw [centralizerProductInv_poly4 d g hg.2,Matrix.det_nonsing_inv, Ring.inverse_eq_inv]
     exact inv_ne_zero hg.2
 
 theorem centralizerProduct_injOn4 (d : Fin 4 → ℝ) :
