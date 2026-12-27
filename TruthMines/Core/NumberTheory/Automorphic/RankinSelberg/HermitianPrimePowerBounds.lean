@@ -46,7 +46,7 @@ private theorem exists_norm_powerTrace_ge_one (a : Multiset ℂ) (hcard : 0<a.ca
   obtain ⟨k,hk,hkN,hp'⟩ := exists_norm_power_sum_ge_one_of_det_unit f hp
   refine ⟨k,hk,by simpa [hc] using hkN,?_⟩
   rw [←he]
-  simpa [powerTrace,Multiset.map_map,Finset.sum] using hp'
+  simpa [powerTrace,Multiset.map_map,Finset.sum,Function.comp_def] using hp'
 
 
 variable {K : Type*} [Field K] [NumberField K]
@@ -130,7 +130,7 @@ theorem hermitianPrimePower_summable (N : ℕ) (σ r : ℝ) (hr : 2*σ+1<r)
         ((ht₂ v).trans_lt (by norm_num))]
     rw [he]
     have hinv : (1-t v)⁻¹≤2 := by
-      apply (inv_le_iff₀ (by linarith [ht₂ v])).mpr
+      apply (inv_le_iff_one_le_mul₀ (by linarith [ht₂ v])).mpr
       linarith [ht₂ v]
     calc _≤(N:ℝ)^2*t v*2 := mul_le_mul_of_nonneg_left hinv (mul_nonneg (sq_nonneg _) (ht v).le)
          _=_ := by ring
@@ -207,8 +207,8 @@ theorem hermitianPrimePower_exists_abscissa (N : ℕ) (hN : 0<N) (σ : ℝ)
       ((primePower_LSeriesSummable_iff F (hermitianPrimePower F γ) hp _).mp hc)
   let r := (LSeries.abscissaOfAbsConv a).toReal
   have hr : LSeries.abscissaOfAbsConv a=(r:EReal) :=
-    (EReal.coe_toReal (ne_top_of_le_ne_top EReal.coe_ne_top htop)
-      (ne_bot_of_le_ne_bot EReal.coe_ne_bot hbot)).symm
+    (EReal.coe_toReal (ne_top_of_le_ne_top (EReal.coe_ne_top _) htop)
+      (ne_bot_of_le_ne_bot (EReal.coe_ne_bot _) hbot)).symm
   rw [hr] at htop hbot
   exact ⟨r,(div_pos one_pos (by exact_mod_cast hN)).trans_le (EReal.coe_le_coe_iff.mp hbot),
     EReal.coe_le_coe_iff.mp htop,hr⟩
