@@ -70,10 +70,10 @@ theorem localConductorBoxPartition4 (H : AddSubgroup G) (k : T) :
         right_inv := fun x => Subtype.ext rfl }
     exact Nat.card_congr e
   · rw [ite_eq_right ht]
-    haveI : IsEmpty {x : J // f x=t} := ⟨fun x => ht
+    have : IsEmpty {x : J // f x=t} := ⟨fun x => ht
       ((localConductorShell4_mem_box P v hP k t
         ((localConductorValuation4_iff P v hP _ _).mp x.property)).mp x.val.property.2)⟩
-    exact Nat.card_eq_zero_of_isEmpty
+    exact Nat.card_of_isEmpty
 
 theorem localConductorFullBoxPartition4 (k : T) :
     Nat.card (localConductorQuotientBox4 P v hP k) =
@@ -108,7 +108,7 @@ theorem localConductorQuotientBox4_probability (k : T) :
   have hq : (q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (rationalLocalAbsNorm_prime4 v).ne_zero
   rw [he,pow_add,div_mul_eq_div_div,div_self (pow_ne_zero _ hq),one_div]
   simp_rw [localConductorResidueInv4,inv_pow,←pow_mul]
-  rw [← Finset.prod_inv_distrib,Finset.prod_pow_eq_pow_sum]
+  rw [Finset.prod_inv_distrib,Finset.prod_pow_eq_pow_sum]
 
 /-- The precise finite probability of each unit shell; uniqueness of
 upper-box masses identifies it with the geometric product distribution. -/
@@ -119,7 +119,7 @@ theorem localConductorShell4_probability (t : T) :
   let b : T → ℝ := fun t => ∏ w : W, conductorShellWeight4 (localConductorResidueInv4 P v w) (t w)
   have he : a=b := conductorUpperBoxSum4_injective d (by
     funext k
-    change (∑ t : T, if k≤t then a t else 0) = ∑ t : T, if k≤t then b t else 0
+    dsimp only [b]
     rw [conductorUpperBoxMass4]
     rw [← localConductorQuotientBox4_probability P v hP k,localConductorFullBoxPartition4]
     push_cast

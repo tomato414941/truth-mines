@@ -73,7 +73,7 @@ theorem conductorAnnihilator4_relativeMass (H K : AddSubgroup A) :
   have hD : (Nat.card (Ann K) : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (subgroup_natCard_pos4 (Ann K)).ne'
   apply (div_eq_div_iff hD hH).mpr
-  exact_mod_cast hcard
+  exact_mod_cast hcard.trans (mul_comm _ _)
 
 end
 end TruthMines.Results.GL4BeyondEndoscopy
