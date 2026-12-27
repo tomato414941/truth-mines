@@ -40,7 +40,9 @@ theorem baseChange_twist_normKernel (η : C)
   change ((a.eigenvalues.map fun z=>u*z).map fun z=>z^w.relF (inc e))=
     a.eigenvalues.map fun z=>z^w.relF (inc e)
   rw [Multiset.map_map]
-  exact Multiset.map_congr rfl fun z _=>by simp [Function.comp_def,mul_pow,hu]
+  exact Multiset.map_congr rfl fun z _=>by
+    change (u*z)^w.relF (inc e)=z^w.relF (inc e)
+    rw [mul_pow,hu,one_mul]
 
 /-- Local projection formula on the norm-kernel character family. If two
 base-change parameters match above a place, both finite products of cross
@@ -81,7 +83,7 @@ theorem partialEuler_twists_eq_of_matchingBaseChange
     ←(hasProd_prod (s:=Finset.univ) (fun η _=>ha η)).tprod_eq]
   apply tprod_congr
   intro v
-  rw [←Finset.prod_inv_distrib,←Finset.prod_inv_distrib]
+  simp only [Finset.prod_inv_distrib]
   exact congrArg Inv.inv (localEuler_twists_eq_of_baseChange e v.val (hdeg v.val v.property) a b
     (h v.val v.property) s)
 
@@ -95,8 +97,10 @@ theorem order_counting_fibre {I : Type*} [Fintype I] (i₀ : I)
     (c : ℝ) (he : ∀ s,c<s.re→(∏ i,P i s)=∏ i,Q i s) :
     ∃ i,meromorphicOrderAt (Q i) 1≠0 := by
   by_contra! h
-  have he' := meromorphicOrderAt_eq_of_eqOn_rightHalfPlane
-    (Meromorphic.prod (fun i _=>hP i)) (Meromorphic.prod (fun i _=>hQ i)) he 1
+  have hProdP : Meromorphic (∏ i,P i) := Meromorphic.prod (fun i _=>hP i)
+  have hProdQ : Meromorphic (∏ i,Q i) := Meromorphic.prod (fun i _=>hQ i)
+  have he' := meromorphicOrderAt_eq_of_eqOn_rightHalfPlane hProdP hProdQ
+    (fun s hs=>by simpa only [Finset.prod_apply] using he s hs) 1
   rw [meromorphicOrderAt_prod (fun i _=>hP i 1),meromorphicOrderAt_prod (fun i _=>hQ i 1)] at he'
   rw [Finset.sum_eq_zero fun i _=>h i] at he'
   have hlt : (∑ i,meromorphicOrderAt (P i) 1)<0 := by
