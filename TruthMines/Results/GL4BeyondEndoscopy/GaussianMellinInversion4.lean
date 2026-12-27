@@ -117,7 +117,11 @@ theorem gaussianCutoffF_eq_mellinIntegral4 (σ x : ℝ) (hσ : 0 < σ) (hx : 0 <
   simp_rw [hL]
   rw [hswap]
   simp_rw [integral_gaussianLaplace4_t]
-  rw [integral_const_mul, integral_ofReal]
+  rw [integral_const_mul]
+  have hcast : (∫ u in Ioi a, (Real.exp (-(u^2)/4) : ℂ)) =
+      ((∫ u in Ioi a, Real.exp (-(u^2)/4)) : ℂ) :=
+    MeasureTheory.integral_complex_ofReal
+  rw [hcast]
   have hscale : (∫ u in Ioi a, Real.exp (-(u^2)/4)) =
       2 * ∫ w in Ioi (a/2), Real.exp (-(w^2)) := by
     have h := integral_comp_mul_left_Ioi (fun w : ℝ => Real.exp (-(w^2))) a

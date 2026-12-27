@@ -122,7 +122,8 @@ private theorem card_monogenic_mod_le (a : Fin 3 → ℤ) (c : ℤ) {M : ℕ}
 
 private def quaBasis (a : Fin 3 → ℤ) (c : ℤ) :
     Basis (Fin (steinbergCharPoly 4 a c).natDegree) ℤ (MonogenicOrder ℤ 4 a c) :=
-  AdjoinRoot.powerBasisAux' (steinbergCharPoly_monic (by decide) a c)
+  AdjoinRoot.powerBasisAux' (g := steinbergCharPoly 4 a c)
+    (steinbergCharPoly_monic (n := 4) (by decide) a c)
 
 private def idealZBasis (a : Fin 3 → ℤ) (c : ℤ) (I : Ideal (MonogenicOrder ℤ 4 a c)) :=
   Submodule.basisOfPid (quaBasis a c) (I.restrictScalars ℤ)
@@ -208,6 +209,8 @@ theorem quarticIdealCountZ_le_pow (a : Fin 3 → ℤ) (c : ℤ) {m : ℕ} (hm : 
   let : Finite (S ⧸ Q) := hQfin
   have hcard := Nat.card_le_card_of_injective f hf
   rw [Nat.card_fun, Nat.card_fin] at hcard
-  exact hcard.trans (by convert Nat.pow_le_pow_left (card_monogenic_mod_le a c hm) 4 using 1 <;> rw [← pow_mul] <;> norm_num)
+  exact hcard.trans (by
+    have hh := Nat.pow_le_pow_left (card_monogenic_mod_le a c hm) 4
+    rwa [← pow_mul] at hh)
 
 end TruthMines.Results.GL4BeyondEndoscopy

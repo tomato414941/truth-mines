@@ -124,7 +124,10 @@ private theorem smallNormPower_integral (C : ℝ≥0∞) (hCfin : C < ∞)
   rw [← integral_map measurable_normLog.aemeasurable hFm.aestronglyMeasurable, hC, integral_smul_measure]
   have hi : (∫ x : ℝ, F x) = ((a⁻¹ : ℝ) : ℂ) := by
     dsimp only [F]
-    rw [integral_indicator measurableSet_Iic, ← integral_ofReal, integral_exp_mul_Iic ha]
+    rw [integral_indicator measurableSet_Iic]
+    have hcast : (∫ x in Iic (0 : ℝ), (Real.exp (a*x) : ℂ)) =
+        ((∫ x in Iic (0 : ℝ), Real.exp (a*x)) : ℂ) := MeasureTheory.integral_complex_ofReal
+    rw [hcast, integral_exp_mul_Iic ha]
     simp
   rw [hi]
   simp [Complex.real_smul, div_eq_mul_inv]
@@ -244,8 +247,8 @@ theorem tatePair_realResidue (C : ℝ≥0∞) (hCfin : C < ∞)
     rw [Thesis.Tate.zeta,tateTwist_real,hexp s]
     change ∫ t, (((A s + fun t => B s t⁻¹) + fun t => v * S.indicator (normPower (s-1)) t) -
       fun t => u * S.indicator (normPower s) t) t ∂μ = _
-    rw [integral_sub ((hA.add (hBI.mpr hB)).add (hS.const_mul v)) (hS'.const_mul u),
-      integral_add (hA.add (hBI.mpr hB)) (hS.const_mul v),integral_add hA (hBI.mpr hB),
+    rw [integral_sub' ((hA.add (hBI.mpr hB)).add (hS.const_mul v)) (hS'.const_mul u),
+      integral_add' (hA.add (hBI.mpr hB)) (hS.const_mul v),integral_add' hA (hBI.mpr hB),
       hBval,integral_const_mul,integral_const_mul,hSval,hS'val]
   let R (s : ℝ) := ((s-1 : ℝ) : ℂ)*Thesis.Tate.zeta f 1 (s : ℂ) - (C.toReal : ℂ)*v
   let M := M₁+M₂+‖u‖*C.toReal
@@ -342,6 +345,7 @@ private theorem standard_hat_tensor_zero (K : Type*) [Field K] [NumberField K] :
   have hz (p : Place K) : (0 : Adele K) p = 0 := rfl
   simp_rw [hz]
   change (∏ᶠ p : Place K, F p) = (((∏ᶠ w, G w) : ℝ) : ℂ)
+  change (∏ᶠ p : Place K, F p) = Complex.ofRealHom (∏ᶠ w, G w)
   rw [map_finprod Complex.ofRealHom hf]
   have hinj : Function.Injective (Place.fin : FinPlace K → Place K) :=
     fun _ _ h => Place.fin.inj h

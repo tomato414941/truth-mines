@@ -341,7 +341,7 @@ theorem ae_krylovFrame4_det_ne_zero :
     exact hν hzero
   have hset : {A : M4 | ¬(krylovFrame4 A).det ≠ 0} = Ec ⁻¹' Ze := by
     ext A
-    simp only [Set.mem_setOf_eq, not_ne_iff, Set.mem_preimage, Ze]
+    simp only [Set.mem_ofPred_eq, not_ne_iff, Set.mem_preimage, Ze]
     change (krylovFrame4 A).det = 0 ↔ MvPolynomial.eval (fun q => A (e.symm q).1 (e.symm q).2) p = 0
     rw [heval]
   rw [ae_iff, hset]
@@ -609,8 +609,13 @@ theorem quarticMatrixChart_integral4 (F : M4 → ℂ) :
         (|(chartFrame4 x).det|⁻¹ ^ 3 : ℝ) • F (quarticMatrixChart4 x) ∂μ₄ := by
   rw [← quarticMatrixChart_image]
   let H : NormedAddCommGroup M4 := Matrix.linftyOpNormedAddCommGroup
-  letI : @BorelSpace M4 H.toMetricSpace.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace _ :=
+  let : @BorelSpace M4 H.toMetricSpace.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace _ :=
     inferInstanceAs (BorelSpace (Fin 4 → Fin 4 → ℝ))
+  let : IsAddHaarMeasure (volume : Measure (Fin 4 → ℝ)) := isAddHaarMeasure_volume_pi (Fin 4)
+  let : @IsAddHaarMeasure M4 H.toAddCommGroup.toAddGroup
+      H.toMetricSpace.toPseudoMetricSpace.toUniformSpace.toTopologicalSpace _ μ₄ := by
+    change IsAddHaarMeasure (Measure.pi (fun _ : Fin 4 => (volume : Measure (Fin 4 → ℝ))))
+    infer_instance
   have h := integral_image_eq_integral_abs_det_fderiv_smul μ₄
     isOpen_quarticMatrixChartDomain4.measurableSet
     (fun x hx => (quarticMatrixChart_hasFDerivAt4 x hx.1).hasFDerivWithinAt)

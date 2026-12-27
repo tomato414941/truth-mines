@@ -43,6 +43,7 @@ private theorem quarticPermHom_apply (U : Subgroup (GK F))
     (e : (GK F ⧸ U) ≃ Fin 4) (g : GK F) (i : Fin 4) :
     quarticPermHom U e g i = e (g • e.symm i) := rfl
 
+omit [NumberField F] in
 private theorem quarticPermHom_ker (U : Subgroup (GK F))
     (e : (GK F ⧸ U) ≃ Fin 4) : (quarticPermHom U e).ker = U.normalCore := by
   rw [Subgroup.normalCore_eq_ker]
@@ -63,6 +64,7 @@ private theorem quarticPermHom_ker (U : Subgroup (GK F))
     rw [hh, e.apply_symm_apply]
     rfl
 
+omit [NumberField F] in
 private theorem quarticPermHom_transitive (U : Subgroup (GK F))
     (e : (GK F ⧸ U) ≃ Fin 4) :
     ∀ i : Fin 4, ∃ g ∈ (quarticPermHom U e).range, g 0 = i := by
@@ -79,6 +81,7 @@ private theorem quarticPermHom_transitive (U : Subgroup (GK F))
       simp
     _ = i := e.apply_symm_apply i
 
+omit [NumberField F] in
 private theorem finitePerm_fixed_eq (U : Subgroup (GK F))
     (e : (GK F ⧸ U) ≃ Fin 4) (g : GK F) :
     Nat.card {a : GK F ⧸ U // g • a = a} =
@@ -105,6 +108,7 @@ private theorem isOpen_comap_of_kernel {G : Type*} [Group G] (π : GK F →* G)
 
 /-- Relative indices of two actual inverse-image subgroups transfer to the
 Galois group of the corresponding genuine intermediate extension. -/
+omit [NumberField F] in
 private theorem relativeGK_index_of_comap {G : Type*} [Group G]
     (π : GK F →* G) (hπ : Function.Surjective π)
     {H J : Subgroup G} (hJH : J ≤ H)
@@ -235,9 +239,11 @@ theorem quartic_relative_zeta_entire (hFE : F ≤ E)
   have hL : MeromorphicNFOn L univ := meromorphicNFOn_toMeromorphicNFOn ..
   have he (s : ℂ) : L =ᶠ[𝓝[≠] s] r := hr.toMeromorphicNFOn_eq_self_on_nhdsNE (mem_univ s)
   have hnonneg (s : ℂ) : 0 ≤ meromorphicOrderAt L s := by
-    rw [meromorphicOrderAt_congr (he s), meromorphicOrderAt_div
-      ((1 : Hecke E).L_meromorphicAt ∅ s)
-      ((1 : Hecke F).L_meromorphicAt ∅ s), zeta_order E, zeta_order F]
+    rw [meromorphicOrderAt_congr (he s)]
+    change 0 ≤ meromorphicOrderAt (zeta E / zeta F) s
+    have hE : MeromorphicAt (zeta E) s := (1 : Hecke E).L_meromorphicAt ∅ s
+    have hF : MeromorphicAt (zeta F) s := (1 : Hecke F).L_meromorphicAt ∅ s
+    rw [meromorphicOrderAt_div hE hF, zeta_order E, zeta_order F]
     by_cases h : s = 1
     · subst s
       have hE : zetaOrder E 1 = -1 := by
