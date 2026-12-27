@@ -51,7 +51,7 @@ def localConductorShell4 (t : T) : Set G :=
   {x | ∃ u : U, (u.val : G) * Ideal.Quotient.mk C₀ (localConductorBoxGenerator4 P v hP t) = x}
 
 theorem localConductorShell4_nonempty (t : T) : (localConductorShell4 P v hP t).Nonempty :=
-  ⟨_, (1 : U), by simp⟩
+  ⟨Ideal.Quotient.mk C₀ (localConductorBoxGenerator4 P v hP t), (1 : U), by simp⟩
 
 /-- Valuation-box containment detects the componentwise order of
 actual unit shells. -/
@@ -73,8 +73,12 @@ theorem localConductorShell4_mem_box (k t : T) {x : G}
     · exact I.mul_mem_left _
   rw [he]
   change z ∈ Ideal.span {localConductorBoxGenerator4 P v hP k} ↔ _
-  rw [← Set.singleton_subset_iff,← Ideal.span_le,localValuationIdeal4_le_iff]
-  rfl
+  calc
+    z ∈ Ideal.span {localConductorBoxGenerator4 P v hP k} ↔
+        ({z} : Set Z) ⊆ (Ideal.span {localConductorBoxGenerator4 P v hP k}) :=
+      Set.singleton_subset_iff.symm
+    _ ↔ Ideal.span {z} ≤ Ideal.span {localConductorBoxGenerator4 P v hP k} := Ideal.span_le.symm
+    _ ↔ k≤t := localValuationIdeal4_le_iff P v _ _
 
 /-- Actual unit shells are pairwise disjoint. -/
 theorem localConductorShell4_unique (k t : T) {x : G}
@@ -93,7 +97,7 @@ private theorem localConductorComponentRep4 (w : W) (x : w.val.subring) :
   let hπ := localProductUniformizer4_irreducible P v w
   by_cases hx : x=0
   · refine ⟨⟨d w,Nat.lt_succ_self _⟩,1,?_⟩
-    simp [hx,π]
+    simp [hx]
   · obtain ⟨n,hn⟩ := IsDiscreteValuationRing.associated_pow_irreducible hx hπ
     obtain ⟨u,hu⟩ := hn.symm
     by_cases h : n≤d w
