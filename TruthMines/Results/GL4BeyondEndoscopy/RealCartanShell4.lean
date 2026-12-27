@@ -88,7 +88,10 @@ theorem ae_cartanProductChartDomain4 (d : V4) (S : RealGL4) :
   suffices hh : ∀ᵐ g : RealGL4 ∂realGLHaar 4, g ∈ cartanProductChartDomain4 d S by
     exact (ae_le_iff_absolutelyContinuous.mpr realGLWeighted_ac_Haar4) hh
   filter_upwards [he] with g hg
-  simpa [cartanProductChartDomain4,centralizerFirstVector4,Function.comp_def,GeneralLinearGroup.coe_inv] using hg.2
+  have hh : (companionCentralizerLinear4 d (fun i => ((g⁻¹*S).val)⁻¹ i 0)).det ≠ 0 := hg.2
+  change (companionCentralizerLinear4 d (fun i => (g⁻¹*S)⁻¹.val i 0)).det ≠ 0
+  rw [GeneralLinearGroup.coe_inv]
+  exact hh
 
 variable (H : Subgroup RealGL4) (d : V4) (S : RealGL4)
 variable (hcomm : ∀ u : H, Commute (S⁻¹*u.val*S).val (companionMatrix4 d))
@@ -206,10 +209,14 @@ theorem realQuotientMeasureAbelian4_eq_shell
     simp [Place.positiveOrOne,mul_pos hV (inv_pos.mpr hBreal)]
   have hηB : η B = ENNReal.ofReal V := by
     change (ENNReal.ofReal a • μ₀) B = _
-    rw [Measure.smul_apply,smul_eq_mul,ha,← ENNReal.ofReal_toReal hBtop,
-      ← ENNReal.ofReal_mul (by positivity)]
-    congr 1
-    field_simp [hBreal.ne']
+    rw [Measure.smul_apply,smul_eq_mul,ha]
+    calc
+      _ = ENNReal.ofReal (V * (μ₀ B).toReal⁻¹) * ENNReal.ofReal ((μ₀ B).toReal) := by
+        rw [ENNReal.ofReal_toReal hBtop]
+      _ = _ := by
+        rw [← ENNReal.ofReal_mul (by positivity)]
+        congr 1
+        field_simp [hBreal.ne']
   change quotientMeasureLCSC H (realGLWeighted 4) η hH = _
   rw [quotientMeasureLCSC_eq_shell_restriction4 H hH (realGLWeighted 4) η _
       (isOpen_cartanProductChartDomain4 d S).measurableSet (ae_cartanProductChartDomain4 d S)
