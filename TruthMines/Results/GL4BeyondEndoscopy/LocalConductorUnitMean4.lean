@@ -69,8 +69,14 @@ def localConductorOrbitFiberEquiv4 (t : T) (x y : localConductorShell4 P v hP t)
   refine
     { toFun := fun u => ⟨g*u.val,?_⟩
       invFun := fun u => ⟨g⁻¹*u.val,?_⟩
-      left_inv := fun u => Subtype.ext (by simp [←mul_assoc])
-      right_inv := fun u => Subtype.ext (by simp [←mul_assoc]) }
+      left_inv := fun u => by
+        apply Subtype.ext
+        change g⁻¹*(g*u.val)=u.val
+        simp [←mul_assoc]
+      right_inv := fun u => by
+        apply Subtype.ext
+        change g*(g⁻¹*u.val)=u.val
+        simp [←mul_assoc] }
   · rw [localConductorOrbitMap4_mul P v hP t g u.val a (u.property.trans ha.symm),hg]
     exact hb
   · rw [localConductorOrbitMap4_mul P v hP t g⁻¹ u.val b (u.property.trans hb.symm),hg']
@@ -135,8 +141,13 @@ theorem localConductorRelativeBoxMass4_transform (H : AddSubgroup G) (k : T) :
     rw [show ∏ w : W, conductorShellWeight4 (r w) (t w) = _ from
       (localConductorShell4_probability P v hP t).symm,
       show a t = _ from localConductorUnitMean4_eq P v hP H t]
-    field_simp [hS t,hG]
-    ring
+    rw [div_eq_mul_inv,div_eq_mul_inv]
+    let w : ℝ := Nat.card (localConductorShell4 P v hP t)
+    let n : ℝ := Nat.card {x : G // x∈H ∧ x∈localConductorShell4 P v hP t}
+    change (w*(Nat.card G:ℝ)⁻¹)*(n*w⁻¹)=n*(Nat.card G:ℝ)⁻¹
+    calc
+      _ = n*(w*w⁻¹)*(Nat.card G:ℝ)⁻¹ := by ring
+      _ = _ := by rw [mul_inv_cancel₀ (hS t),mul_one]
   simp_rw [he]
   rw [localConductorBoxPartition4]
   push_cast
@@ -148,7 +159,7 @@ theorem localConductorRelativeBoxMass4_transform (H : AddSubgroup G) (k : T) :
         (Nat.card {x : G // x∈H ∧ x∈localConductorShell4 P v hP t} : ℝ) else 0) / Nat.card G := by
     rw [Finset.sum_div]
     exact Finset.sum_congr rfl fun t _ => by split_ifs <;> simp
-  rw [hsum,div_div_div_cancel_right₀ hG]
+  rw [hsum,div_div_div_cancel_right₀ hG,Finset.sum_div]
 
 end Local
 end TruthMines.Results.GL4BeyondEndoscopy

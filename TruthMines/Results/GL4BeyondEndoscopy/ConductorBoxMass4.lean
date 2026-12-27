@@ -80,6 +80,7 @@ theorem conductorUpperBoxMass4 {R : Type*} [CommRing R] (r : ι → R) (k : T) :
 private def conductorBoxRank4 (k : T) : ℕ :=
   ∑ i : ι, (d i - (k i).val)
 
+omit [DecidableEq ι] in
 private theorem conductorBoxRank4_strict {k t : T} (h : k≤t) (hne : t≠k) :
     conductorBoxRank4 d t < conductorBoxRank4 d k := by
   unfold conductorBoxRank4
