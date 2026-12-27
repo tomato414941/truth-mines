@@ -1046,7 +1046,6 @@ private def rowUpper (i : ℕ) : ℚ :=
   let B := r*rowUpperTwo i*rowUpperFour i-s*(rowLower i)^2
   max B (s*B)
 
-private theorem row_test_zero : rowOK 0 := by decide +kernel
 
 private theorem expRecipBound_pos {a : ℚ} (ha : 0≤a) : 0<expRecipBound a := by
   unfold expRecipBound
@@ -1172,7 +1171,7 @@ private theorem row_pointwise {i κ : ℕ} (hi : rowOK i) (hκ : 2≤κ)
       (div_le_div_of_nonneg_right hn (by positivity)).trans
         (div_le_div_of_nonneg_left (by positivity) (by positivity) hd')
     have hExp := exp_neg_pi_le_expRecipBound ha0.le ht
-    rw [← neg_mul] at hExp
+    rw [neg_mul] at hExp
     have hcosh := cosh_ratio_sharp (x:=Real.pi*t) hqR.le hExp
     have h := mul_le_mul hfrac hcosh (by positivity) (by positivity)
     calc
@@ -1193,6 +1192,406 @@ private theorem row_pointwise {i κ : ℕ} (hi : rowOK i) (hκ : 2≤κ)
   unfold rowUpper
   push_cast
   simpa [s,r,z,Rat.cast_div] using h
+
+/-- Every local rational enclosure used by the compact integral is checked
+by kernel reduction, independently of the procedure which selected the
+rational interval endpoints and bounds. -/
+private theorem row_checked_000 : rowOK 0 := by decide +kernel
+private theorem row_checked_001 : rowOK 1 := by decide +kernel
+private theorem row_checked_002 : rowOK 2 := by decide +kernel
+private theorem row_checked_003 : rowOK 3 := by decide +kernel
+private theorem row_checked_004 : rowOK 4 := by decide +kernel
+private theorem row_checked_005 : rowOK 5 := by decide +kernel
+private theorem row_checked_006 : rowOK 6 := by decide +kernel
+private theorem row_checked_007 : rowOK 7 := by decide +kernel
+private theorem row_checked_008 : rowOK 8 := by decide +kernel
+private theorem row_checked_009 : rowOK 9 := by decide +kernel
+private theorem row_checked_010 : rowOK 10 := by decide +kernel
+private theorem row_checked_011 : rowOK 11 := by decide +kernel
+private theorem row_checked_012 : rowOK 12 := by decide +kernel
+private theorem row_checked_013 : rowOK 13 := by decide +kernel
+private theorem row_checked_014 : rowOK 14 := by decide +kernel
+private theorem row_checked_015 : rowOK 15 := by decide +kernel
+private theorem row_checked_016 : rowOK 16 := by decide +kernel
+private theorem row_checked_017 : rowOK 17 := by decide +kernel
+private theorem row_checked_018 : rowOK 18 := by decide +kernel
+private theorem row_checked_019 : rowOK 19 := by decide +kernel
+private theorem row_checked_020 : rowOK 20 := by decide +kernel
+private theorem row_checked_021 : rowOK 21 := by decide +kernel
+private theorem row_checked_022 : rowOK 22 := by decide +kernel
+private theorem row_checked_023 : rowOK 23 := by decide +kernel
+private theorem row_checked_024 : rowOK 24 := by decide +kernel
+private theorem row_checked_025 : rowOK 25 := by decide +kernel
+private theorem row_checked_026 : rowOK 26 := by decide +kernel
+private theorem row_checked_027 : rowOK 27 := by decide +kernel
+private theorem row_checked_028 : rowOK 28 := by decide +kernel
+private theorem row_checked_029 : rowOK 29 := by decide +kernel
+private theorem row_checked_030 : rowOK 30 := by decide +kernel
+private theorem row_checked_031 : rowOK 31 := by decide +kernel
+private theorem row_checked_032 : rowOK 32 := by decide +kernel
+private theorem row_checked_033 : rowOK 33 := by decide +kernel
+private theorem row_checked_034 : rowOK 34 := by decide +kernel
+private theorem row_checked_035 : rowOK 35 := by decide +kernel
+private theorem row_checked_036 : rowOK 36 := by decide +kernel
+private theorem row_checked_037 : rowOK 37 := by decide +kernel
+private theorem row_checked_038 : rowOK 38 := by decide +kernel
+private theorem row_checked_039 : rowOK 39 := by decide +kernel
+private theorem row_checked_040 : rowOK 40 := by decide +kernel
+private theorem row_checked_041 : rowOK 41 := by decide +kernel
+private theorem row_checked_042 : rowOK 42 := by decide +kernel
+private theorem row_checked_043 : rowOK 43 := by decide +kernel
+private theorem row_checked_044 : rowOK 44 := by decide +kernel
+private theorem row_checked_045 : rowOK 45 := by decide +kernel
+private theorem row_checked_046 : rowOK 46 := by decide +kernel
+private theorem row_checked_047 : rowOK 47 := by decide +kernel
+private theorem row_checked_048 : rowOK 48 := by decide +kernel
+private theorem row_checked_049 : rowOK 49 := by decide +kernel
+private theorem row_checked_050 : rowOK 50 := by decide +kernel
+private theorem row_checked_051 : rowOK 51 := by decide +kernel
+private theorem row_checked_052 : rowOK 52 := by decide +kernel
+private theorem row_checked_053 : rowOK 53 := by decide +kernel
+private theorem row_checked_054 : rowOK 54 := by decide +kernel
+private theorem row_checked_055 : rowOK 55 := by decide +kernel
+private theorem row_checked_056 : rowOK 56 := by decide +kernel
+private theorem row_checked_057 : rowOK 57 := by decide +kernel
+private theorem row_checked_058 : rowOK 58 := by decide +kernel
+private theorem row_checked_059 : rowOK 59 := by decide +kernel
+private theorem row_checked_060 : rowOK 60 := by decide +kernel
+private theorem row_checked_061 : rowOK 61 := by decide +kernel
+private theorem row_checked_062 : rowOK 62 := by decide +kernel
+private theorem row_checked_063 : rowOK 63 := by decide +kernel
+private theorem row_checked_064 : rowOK 64 := by decide +kernel
+private theorem row_checked_065 : rowOK 65 := by decide +kernel
+private theorem row_checked_066 : rowOK 66 := by decide +kernel
+private theorem row_checked_067 : rowOK 67 := by decide +kernel
+private theorem row_checked_068 : rowOK 68 := by decide +kernel
+private theorem row_checked_069 : rowOK 69 := by decide +kernel
+private theorem row_checked_070 : rowOK 70 := by decide +kernel
+private theorem row_checked_071 : rowOK 71 := by decide +kernel
+private theorem row_checked_072 : rowOK 72 := by decide +kernel
+private theorem row_checked_073 : rowOK 73 := by decide +kernel
+private theorem row_checked_074 : rowOK 74 := by decide +kernel
+private theorem row_checked_075 : rowOK 75 := by decide +kernel
+private theorem row_checked_076 : rowOK 76 := by decide +kernel
+private theorem row_checked_077 : rowOK 77 := by decide +kernel
+private theorem row_checked_078 : rowOK 78 := by decide +kernel
+private theorem row_checked_079 : rowOK 79 := by decide +kernel
+private theorem row_checked_080 : rowOK 80 := by decide +kernel
+private theorem row_checked_081 : rowOK 81 := by decide +kernel
+private theorem row_checked_082 : rowOK 82 := by decide +kernel
+private theorem row_checked_083 : rowOK 83 := by decide +kernel
+private theorem row_checked_084 : rowOK 84 := by decide +kernel
+private theorem row_checked_085 : rowOK 85 := by decide +kernel
+private theorem row_checked_086 : rowOK 86 := by decide +kernel
+private theorem row_checked_087 : rowOK 87 := by decide +kernel
+private theorem row_checked_088 : rowOK 88 := by decide +kernel
+private theorem row_checked_089 : rowOK 89 := by decide +kernel
+private theorem row_checked_090 : rowOK 90 := by decide +kernel
+private theorem row_checked_091 : rowOK 91 := by decide +kernel
+private theorem row_checked_092 : rowOK 92 := by decide +kernel
+private theorem row_checked_093 : rowOK 93 := by decide +kernel
+private theorem row_checked_094 : rowOK 94 := by decide +kernel
+private theorem row_checked_095 : rowOK 95 := by decide +kernel
+private theorem row_checked_096 : rowOK 96 := by decide +kernel
+private theorem row_checked_097 : rowOK 97 := by decide +kernel
+private theorem row_checked_098 : rowOK 98 := by decide +kernel
+private theorem row_checked_099 : rowOK 99 := by decide +kernel
+private theorem row_checked_100 : rowOK 100 := by decide +kernel
+private theorem row_checked_101 : rowOK 101 := by decide +kernel
+private theorem row_checked_102 : rowOK 102 := by decide +kernel
+private theorem row_checked_103 : rowOK 103 := by decide +kernel
+private theorem row_checked_104 : rowOK 104 := by decide +kernel
+private theorem row_checked_105 : rowOK 105 := by decide +kernel
+private theorem row_checked_106 : rowOK 106 := by decide +kernel
+private theorem row_checked_107 : rowOK 107 := by decide +kernel
+private theorem row_checked_108 : rowOK 108 := by decide +kernel
+private theorem row_checked_109 : rowOK 109 := by decide +kernel
+private theorem row_checked_110 : rowOK 110 := by decide +kernel
+private theorem row_checked_111 : rowOK 111 := by decide +kernel
+private theorem row_checked_112 : rowOK 112 := by decide +kernel
+private theorem row_checked_113 : rowOK 113 := by decide +kernel
+private theorem row_checked_114 : rowOK 114 := by decide +kernel
+private theorem row_checked_115 : rowOK 115 := by decide +kernel
+private theorem row_checked_116 : rowOK 116 := by decide +kernel
+private theorem row_checked_117 : rowOK 117 := by decide +kernel
+private theorem row_checked_118 : rowOK 118 := by decide +kernel
+private theorem row_checked_119 : rowOK 119 := by decide +kernel
+private theorem row_checked_120 : rowOK 120 := by decide +kernel
+private theorem row_checked_121 : rowOK 121 := by decide +kernel
+private theorem row_checked_122 : rowOK 122 := by decide +kernel
+private theorem row_checked_123 : rowOK 123 := by decide +kernel
+private theorem row_checked_124 : rowOK 124 := by decide +kernel
+private theorem row_checked_125 : rowOK 125 := by decide +kernel
+private theorem row_checked_126 : rowOK 126 := by decide +kernel
+private theorem row_checked_127 : rowOK 127 := by decide +kernel
+private theorem row_checked_128 : rowOK 128 := by decide +kernel
+private theorem row_checked_129 : rowOK 129 := by decide +kernel
+private theorem row_checked_130 : rowOK 130 := by decide +kernel
+private theorem row_checked_131 : rowOK 131 := by decide +kernel
+private theorem row_checked_132 : rowOK 132 := by decide +kernel
+private theorem row_checked_133 : rowOK 133 := by decide +kernel
+private theorem row_checked_134 : rowOK 134 := by decide +kernel
+private theorem row_checked_135 : rowOK 135 := by decide +kernel
+private theorem row_checked_136 : rowOK 136 := by decide +kernel
+private theorem row_checked_137 : rowOK 137 := by decide +kernel
+private theorem row_checked_138 : rowOK 138 := by decide +kernel
+private theorem row_checked_139 : rowOK 139 := by decide +kernel
+private theorem row_checked_140 : rowOK 140 := by decide +kernel
+private theorem row_checked_141 : rowOK 141 := by decide +kernel
+private theorem row_checked_142 : rowOK 142 := by decide +kernel
+private theorem row_checked_143 : rowOK 143 := by decide +kernel
+private theorem row_checked_144 : rowOK 144 := by decide +kernel
+private theorem row_checked_145 : rowOK 145 := by decide +kernel
+private theorem row_checked_146 : rowOK 146 := by decide +kernel
+private theorem row_checked_147 : rowOK 147 := by decide +kernel
+private theorem row_checked_148 : rowOK 148 := by decide +kernel
+private theorem row_checked_149 : rowOK 149 := by decide +kernel
+private theorem row_checked_150 : rowOK 150 := by decide +kernel
+private theorem row_checked_151 : rowOK 151 := by decide +kernel
+private theorem row_checked_152 : rowOK 152 := by decide +kernel
+private theorem row_checked_153 : rowOK 153 := by decide +kernel
+private theorem row_checked_154 : rowOK 154 := by decide +kernel
+private theorem row_checked_155 : rowOK 155 := by decide +kernel
+private theorem row_checked_156 : rowOK 156 := by decide +kernel
+private theorem row_checked_157 : rowOK 157 := by decide +kernel
+private theorem row_checked_158 : rowOK 158 := by decide +kernel
+private theorem row_checked_159 : rowOK 159 := by decide +kernel
+private theorem row_checked_160 : rowOK 160 := by decide +kernel
+private theorem row_checked_161 : rowOK 161 := by decide +kernel
+private theorem row_checked_162 : rowOK 162 := by decide +kernel
+private theorem row_checked_163 : rowOK 163 := by decide +kernel
+private theorem row_checked_164 : rowOK 164 := by decide +kernel
+private theorem row_checked_165 : rowOK 165 := by decide +kernel
+private theorem row_checked_166 : rowOK 166 := by decide +kernel
+private theorem row_checked_167 : rowOK 167 := by decide +kernel
+private theorem row_checked_168 : rowOK 168 := by decide +kernel
+private theorem row_checked_169 : rowOK 169 := by decide +kernel
+private theorem row_checked_170 : rowOK 170 := by decide +kernel
+private theorem row_checked_171 : rowOK 171 := by decide +kernel
+private theorem row_checked_172 : rowOK 172 := by decide +kernel
+private theorem row_checked_173 : rowOK 173 := by decide +kernel
+private theorem row_checked_174 : rowOK 174 := by decide +kernel
+private theorem row_checked_175 : rowOK 175 := by decide +kernel
+private theorem row_checked_176 : rowOK 176 := by decide +kernel
+private theorem row_checked_177 : rowOK 177 := by decide +kernel
+private theorem row_checked_178 : rowOK 178 := by decide +kernel
+private theorem row_checked_179 : rowOK 179 := by decide +kernel
+private theorem row_checked_180 : rowOK 180 := by decide +kernel
+private theorem row_checked_181 : rowOK 181 := by decide +kernel
+private theorem row_checked_182 : rowOK 182 := by decide +kernel
+private theorem row_checked_183 : rowOK 183 := by decide +kernel
+private theorem row_checked_184 : rowOK 184 := by decide +kernel
+private theorem row_checked_185 : rowOK 185 := by decide +kernel
+private theorem row_checked_186 : rowOK 186 := by decide +kernel
+private theorem row_checked_187 : rowOK 187 := by decide +kernel
+private theorem row_checked_188 : rowOK 188 := by decide +kernel
+private theorem row_checked_189 : rowOK 189 := by decide +kernel
+private theorem row_checked_190 : rowOK 190 := by decide +kernel
+private theorem row_checked_191 : rowOK 191 := by decide +kernel
+private theorem row_checked_192 : rowOK 192 := by decide +kernel
+private theorem row_checked_193 : rowOK 193 := by decide +kernel
+private theorem row_checked_194 : rowOK 194 := by decide +kernel
+
+private theorem all_rowOK (i : ℕ) (hi : i<195) : rowOK i := by
+  interval_cases i
+  · exact row_checked_000
+  · exact row_checked_001
+  · exact row_checked_002
+  · exact row_checked_003
+  · exact row_checked_004
+  · exact row_checked_005
+  · exact row_checked_006
+  · exact row_checked_007
+  · exact row_checked_008
+  · exact row_checked_009
+  · exact row_checked_010
+  · exact row_checked_011
+  · exact row_checked_012
+  · exact row_checked_013
+  · exact row_checked_014
+  · exact row_checked_015
+  · exact row_checked_016
+  · exact row_checked_017
+  · exact row_checked_018
+  · exact row_checked_019
+  · exact row_checked_020
+  · exact row_checked_021
+  · exact row_checked_022
+  · exact row_checked_023
+  · exact row_checked_024
+  · exact row_checked_025
+  · exact row_checked_026
+  · exact row_checked_027
+  · exact row_checked_028
+  · exact row_checked_029
+  · exact row_checked_030
+  · exact row_checked_031
+  · exact row_checked_032
+  · exact row_checked_033
+  · exact row_checked_034
+  · exact row_checked_035
+  · exact row_checked_036
+  · exact row_checked_037
+  · exact row_checked_038
+  · exact row_checked_039
+  · exact row_checked_040
+  · exact row_checked_041
+  · exact row_checked_042
+  · exact row_checked_043
+  · exact row_checked_044
+  · exact row_checked_045
+  · exact row_checked_046
+  · exact row_checked_047
+  · exact row_checked_048
+  · exact row_checked_049
+  · exact row_checked_050
+  · exact row_checked_051
+  · exact row_checked_052
+  · exact row_checked_053
+  · exact row_checked_054
+  · exact row_checked_055
+  · exact row_checked_056
+  · exact row_checked_057
+  · exact row_checked_058
+  · exact row_checked_059
+  · exact row_checked_060
+  · exact row_checked_061
+  · exact row_checked_062
+  · exact row_checked_063
+  · exact row_checked_064
+  · exact row_checked_065
+  · exact row_checked_066
+  · exact row_checked_067
+  · exact row_checked_068
+  · exact row_checked_069
+  · exact row_checked_070
+  · exact row_checked_071
+  · exact row_checked_072
+  · exact row_checked_073
+  · exact row_checked_074
+  · exact row_checked_075
+  · exact row_checked_076
+  · exact row_checked_077
+  · exact row_checked_078
+  · exact row_checked_079
+  · exact row_checked_080
+  · exact row_checked_081
+  · exact row_checked_082
+  · exact row_checked_083
+  · exact row_checked_084
+  · exact row_checked_085
+  · exact row_checked_086
+  · exact row_checked_087
+  · exact row_checked_088
+  · exact row_checked_089
+  · exact row_checked_090
+  · exact row_checked_091
+  · exact row_checked_092
+  · exact row_checked_093
+  · exact row_checked_094
+  · exact row_checked_095
+  · exact row_checked_096
+  · exact row_checked_097
+  · exact row_checked_098
+  · exact row_checked_099
+  · exact row_checked_100
+  · exact row_checked_101
+  · exact row_checked_102
+  · exact row_checked_103
+  · exact row_checked_104
+  · exact row_checked_105
+  · exact row_checked_106
+  · exact row_checked_107
+  · exact row_checked_108
+  · exact row_checked_109
+  · exact row_checked_110
+  · exact row_checked_111
+  · exact row_checked_112
+  · exact row_checked_113
+  · exact row_checked_114
+  · exact row_checked_115
+  · exact row_checked_116
+  · exact row_checked_117
+  · exact row_checked_118
+  · exact row_checked_119
+  · exact row_checked_120
+  · exact row_checked_121
+  · exact row_checked_122
+  · exact row_checked_123
+  · exact row_checked_124
+  · exact row_checked_125
+  · exact row_checked_126
+  · exact row_checked_127
+  · exact row_checked_128
+  · exact row_checked_129
+  · exact row_checked_130
+  · exact row_checked_131
+  · exact row_checked_132
+  · exact row_checked_133
+  · exact row_checked_134
+  · exact row_checked_135
+  · exact row_checked_136
+  · exact row_checked_137
+  · exact row_checked_138
+  · exact row_checked_139
+  · exact row_checked_140
+  · exact row_checked_141
+  · exact row_checked_142
+  · exact row_checked_143
+  · exact row_checked_144
+  · exact row_checked_145
+  · exact row_checked_146
+  · exact row_checked_147
+  · exact row_checked_148
+  · exact row_checked_149
+  · exact row_checked_150
+  · exact row_checked_151
+  · exact row_checked_152
+  · exact row_checked_153
+  · exact row_checked_154
+  · exact row_checked_155
+  · exact row_checked_156
+  · exact row_checked_157
+  · exact row_checked_158
+  · exact row_checked_159
+  · exact row_checked_160
+  · exact row_checked_161
+  · exact row_checked_162
+  · exact row_checked_163
+  · exact row_checked_164
+  · exact row_checked_165
+  · exact row_checked_166
+  · exact row_checked_167
+  · exact row_checked_168
+  · exact row_checked_169
+  · exact row_checked_170
+  · exact row_checked_171
+  · exact row_checked_172
+  · exact row_checked_173
+  · exact row_checked_174
+  · exact row_checked_175
+  · exact row_checked_176
+  · exact row_checked_177
+  · exact row_checked_178
+  · exact row_checked_179
+  · exact row_checked_180
+  · exact row_checked_181
+  · exact row_checked_182
+  · exact row_checked_183
+  · exact row_checked_184
+  · exact row_checked_185
+  · exact row_checked_186
+  · exact row_checked_187
+  · exact row_checked_188
+  · exact row_checked_189
+  · exact row_checked_190
+  · exact row_checked_191
+  · exact row_checked_192
+  · exact row_checked_193
+  · exact row_checked_194
+
+private theorem compact_rational_sum :
+    (∑ i∈Finset.range 195, (ep (i+1)-ep i)*rowUpper i) < -3/8 := by decide +kernel
 
 end
 
