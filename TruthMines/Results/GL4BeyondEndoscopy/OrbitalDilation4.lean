@@ -105,7 +105,7 @@ theorem companionFrameOrbit4_scale (r : ℝ) (hr : 0 < r)
   have hDC : D*C' = Z*C*D := by
     apply Units.ext
     change frameDilationMatrix4 r * C'.val = Matrix.scalar (Fin 4) r * C.val * frameDilationMatrix4 r
-    rw [Matrix.scalar_mul]
+    rw [Matrix.scalar_apply,← Matrix.smul_eq_diagonal_mul]
     exact companionDilation4 r b c
   have hZP : P*Z = Z*P := by
     apply Units.ext
@@ -137,7 +137,7 @@ theorem companionFrameIntegral4_dilate (f : RealGL4 → ℂ) (hf : Measurable f)
   have hG : Measurable G := (continuous_freeFrame4.matrix_det.abs.measurable.inv.pow_const 3).smul
     (hf.comp (hmeasOrb _ _ hc'))
   have hmap : Measure.map A (volume : Measure U4) = ENNReal.ofReal (r^24)⁻¹ • volume := by
-    rw [MeasureTheory.map_linearMap_addHaar_eq_smul_addHaar volume
+    rw [Measure.map_linearMap_addHaar_eq_smul_addHaar volume
       (show A.det ≠ 0 by rw [show A.det = r^24 from frameScaleLinear4_det r]; exact pow_ne_zero _ hr.ne')]
     rw [show A.det = r^24 from frameScaleLinear4_det r,abs_of_nonneg (inv_nonneg.mpr (pow_nonneg hr.le _))]
   have hchange : (∫ u, G (A u)) = (r^24)⁻¹ • ∫ u, G u := by
@@ -161,13 +161,15 @@ theorem companionFrameIntegral4_dilate (f : RealGL4 → ℂ) (hf : Measurable f)
     congr 1
     rw [inv_pow]
     field_simp [hr.ne']
-    ring
-  rw [companionFrameIntegral4,companionFrameIntegral4,frameHaarMeasure4,
-    integral_withDensity_eq_integral_toReal_smul measurable_frameHaarDensity4
-      (Filter.Eventually.of_forall frameHaarDensity4_lt_top),
-    integral_withDensity_eq_integral_toReal_smul measurable_frameHaarDensity4
+  have hform (g : U4 → ℂ) : (∫ u, g u ∂frameHaarMeasure4) =
+      ∫ u, (|(freeFrame4 u).det|⁻¹ ^ 3 : ℝ) • g u := by
+    rw [frameHaarMeasure4,integral_withDensity_eq_integral_toReal_smul measurable_frameHaarDensity4
       (Filter.Eventually.of_forall frameHaarDensity4_lt_top)]
-  simp_rw [frameHaarDensity4,ENNReal.toReal_ofReal (by positivity)]
+    apply integral_congr_ae
+    exact Filter.Eventually.of_forall fun u => by
+      change (ENNReal.ofReal (|(freeFrame4 u).det|⁻¹ ^ 3)).toReal • g u = _
+      rw [ENNReal.toReal_ofReal (by positivity)]
+  simp only [companionFrameIntegral4,hform]
   exact hG'
 
 end TruthMines.Results.GL4BeyondEndoscopy
