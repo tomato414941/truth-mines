@@ -108,7 +108,7 @@ theorem localYunMaximalFactors4_hasProd {s : ℂ} (hs : 1 < s.re) :
         left_inv := fun _ => rfl
         right_inv := fun _ => rfl }
     exact (localYunMaximalFactor4_eq P v s).trans
-      (e.tprod_eq (fun w => (1-Artin.Dedekind.weight E₀ s w.val.asIdeal)⁻¹))
+      (e.tprod_eq (fun w => (1-Artin.Dedekind.weight E₀ s w.val.asIdeal)⁻¹)).symm
 
 /-- The global Euler product of the actual ideal coefficients is the
 genuine Dedekind zeta times the finite conductor polynomial product. -/

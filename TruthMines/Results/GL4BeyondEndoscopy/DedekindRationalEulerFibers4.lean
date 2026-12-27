@@ -22,8 +22,15 @@ theorem dedekindZeta_groupedRational4 (L : Type) [Field L] [NumberField L]
     {s : ℂ} (hs : 1 < s.re) :
     HasProd (fun v : FinPlace ℚ =>
       ∏' w : (FinPlace.comap (algebraMap ℚ L)) ⁻¹' ({v} : Set (FinPlace ℚ)),
-        (1-Artin.Dedekind.weight L s w.val.asIdeal)⁻¹) (dedekindZeta L s) :=
-  HasProd.tprod_fiberwise (Artin.Dedekind.euler (K := L) hs)
-    (FinPlace.comap (algebraMap ℚ L))
+        (1-Artin.Dedekind.weight L s w.val.asIdeal)⁻¹) (dedekindZeta L s) := by
+  let g := FinPlace.comap (algebraMap ℚ L)
+  let f (w : FinPlace L) := (1-Artin.Dedekind.weight L s w.asIdeal)⁻¹
+  have hp : HasProd f (dedekindZeta L s) := Artin.Dedekind.euler (K := L) hs
+  have hσ := (Equiv.sigmaFiberEquiv g).hasProd_iff.mpr hp
+  refine hσ.sigma ?_
+  intro v
+  let : Finite (g ⁻¹' ({v} : Set (FinPlace ℚ))) :=
+    (FinPlace.finite_comap (algebraMap ℚ L) v).to_subtype
+  exact Multipliable.of_finite.hasProd
 
 end TruthMines.Results.GL4BeyondEndoscopy
