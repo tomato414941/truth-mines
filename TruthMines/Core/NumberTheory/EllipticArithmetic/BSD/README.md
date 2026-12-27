@@ -3,8 +3,9 @@
 The arithmetic objects are Mathlib's actual number-field Hasse–Weil Euler product,
 the all-place continuous Galois-cohomological Sha kernel, the intrinsic adelic
 Tamagawa measure, and the relative number-field canonical heights. The modules
-do not assert the Birch and Swinnerton-Dyer conjecture or any analytic
-isogeny/base-change transfer of it.
+do not assert the Birch and Swinnerton-Dyer conjecture. The quadratic
+analytic comparison below transfers weak BSD only under its stated
+continuation and arithmetic hypotheses, not the strong leading term.
 
 ## Classical comparisons
 
@@ -56,6 +57,24 @@ isogeny/base-change transfer of it.
   The explicit maps also identify the odd-primary groups, not merely their
   finiteness.
 
+- **Quadratic analytic descent of weak BSD.** [QuadraticAnalyticDescent.lean](QuadraticAnalyticDescent.lean)
+  proves `actual_quadratic_central_order_continuation`,
+  `weakBSDAndFiniteSha_quadratic_integral_synthesis`,
+  `weakBSDAndFiniteSha_quadratic_integral_cancel`, and
+  `weakBSDAndFiniteSha_quadratic_integral_rankZero_descent` for genuine elliptic curves,
+  with no assumed L-series factorization. The necessary integral short model
+  and integral quadratic square root always exist
+  (`exists_quadratic_integral_weakBSD_descent`, using
+  `QuadraticIntegralPresentation.lean`).
+  This combines the existing exact Sha and Mordell–Weil comparisons with the
+  actual [quadratic Euler products](../LFunction/QuadraticBaseChange/README.md).
+  The classical starting point is Dokchitser,
+  [*Notes on the Parity Conjecture*, §2.6 and §3](https://arxiv.org/pdf/1009.5389).
+  We derive central-order additivity via an explicit nonvanishing finite
+  correction, not by asserting the full bad-prime factorization.
+  Each implication concerns the genuine weak BSD and Sha-finiteness predicates;
+  continuations of the factors at the central point are required as stated.
+
 ## Normalizations and limits
 
 The relative height pairing on the diagonal is twice the canonical height;
@@ -72,7 +91,7 @@ J. W. S. Cassels, *Arithmetic on curves of genus 1. VIII. On conjectures
 of Birch and Swinnerton-Dyer*, J. Reine Angew. Math. 217 (1965), 180–199,
 [§1, equations (1.25)–(1.29)](https://doi.org/10.1515/crll.1965.217.180)
 is the broader setting for the arithmetic comparisons. The local volume
-relation (1.26) and unconditional analytic L-series comparisons are not
-proved here. The finite-group kernel/cokernel product identities are not the
+relation (1.26), unconditional degree-two isogeny L-series equality,
+and the uncorrected quadratic bad-prime equality are not proved here. The finite-group kernel/cokernel product identities are not the
 individual dual-kernel pairing identification in Milne I §7, pp. 96–98. No
 unproved classical theorem is assumed in the stated arithmetic comparisons.

@@ -199,7 +199,8 @@ private theorem short_twist_transport_some
         Point.some (s ^ 2 * x + 0) (s ^ 3 * y + s ^ 2 * 0 * x + 0) h' := ⟨_, rfl⟩
   simpa only [mul_zero, zero_mul, add_zero, hs, hs3] using raw
 
-private theorem anti_fixed_short_twist_point_descent
+/-- Anti-invariant points in the quadratic extension descend on the quadratic twist. -/
+theorem anti_fixed_short_twist_point_descent
     [FiniteDimensional K L] [IsGalois K L] [DecidableEq K] (d : Module.finrank K L = 2)
     (g : L ≃ₐ[K] L) (hg : g ≠ 1) (A B e : K) [(shortWeierstrassCurve A B).IsElliptic]
     (he : e ≠ 0) (s : L) (hs0 : s ≠ 0) (hsg : g s = -s) (hs : s ^ 2 = algebraMap K L e)
