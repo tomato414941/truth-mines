@@ -85,7 +85,7 @@ theorem exteriorDerivative_pullback_eq_zero {k : ℕ} (A : CoefficientSmoothForm
   have htarget : F y ∈ d.target := d.map_source hyV.2
   have hω : DifferentiableAt ℝ (chartForm A.field (f s)) (F y) :=
     (A.contDiffAt_chartForm (f s) htarget).differentiableAt (by simp)
-  rw [extDeriv_pullback (f := F) (ω := chartForm A.field (f s)) hω (hF y hyV) (by simp)] at hex
+  rw [extDeriv_pullback (f := F) hω (hF y hyV) (by simp)] at hex
   have hz : extDeriv (fun _ : X => (0 : X [⋀^Fin k]→L[ℝ] ℝ)) y = 0 := by simp [extDeriv]
   rw [hz] at hex
   have hFy : F y = d (f s) := by change d (f (c.symm (c s))) = _; rw [c.left_inv hs]
