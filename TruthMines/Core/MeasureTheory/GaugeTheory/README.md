@@ -270,31 +270,44 @@ plaquette package. Neither consolidation claims a new mass-gap or
 continuum result.
 
 [`WilsonPlaquetteAction.lean`](WilsonPlaquetteAction.lean) shares the existing
-normalized fundamental plaquette defect under its original declaration
-name `WilsonPolymer.plaquetteActionDefect` between the polymer and heat-bath
-developments.
+normalized fundamental plaquette defect, occupied-link and source-face
+supports, and edge-agreement theorem under their original declaration names
+between the polymer and heat-bath developments.
 
-[`WilsonBlockHeatBath.lean`](WilsonBlockHeatBath.lean) and
-[`WilsonBlockHeatBath/Kernel.lean`](WilsonBlockHeatBath/Kernel.lean) construct the
-exact finite-periodic SU(N) block heat-bath expectation relative to
-`wilsonMeasure`, by normalized Haar integration after splicing the updated
-links. They prove continuity, positivity, idempotence, stationarity and
-symmetry for continuous real observables, collar support locality, gauge
-equivariance, and commutation/factorization for plaquette-separated blocks.
-[`WilsonBlockHeatBath/ProbabilityKernel.lean`](WilsonBlockHeatBath/ProbabilityKernel.lean)
-identifies this operator with a native Markov kernel and the existing
-`IsSpecification` interface, including exact Borel boundary events,
-nested consistency, gauge covariance as a pushforward equality, and
-stationarity under `wilsonMeasure` as a native `IsGibbsMeasure`.
+[`WilsonBlockHeatBath.lean`](WilsonBlockHeatBath.lean) and its
+[`Kernel`](WilsonBlockHeatBath/Kernel.lean) module construct the exact
+finite-periodic SU(N) block heat-bath expectation on `wilsonMeasure`.
+[`ProbabilityKernel`](WilsonBlockHeatBath/ProbabilityKernel.lean) gives the
+native Markov kernel, the complete existing `IsSpecification` and
+`IsGibbsMeasure` laws for all Borel events, and the corresponding conditional
+probability given the exterior links. Separated resampling factors exactly,
+and gauge covariance is an actual measure-pushforward identity.
+
+[`FiniteMixing`](WilsonBlockHeatBath/FiniteMixing.lean) proves finite-volume
+minorization and a strictly contracting centered continuous-observable L²
+estimate at every real coupling for every disjoint covering sweep. The
+constant is explicit and volume-dependent: with
+A = 2 |beta| times the number of plaquettes, the minorization is
+(exp(-A)/exp(A))^3 and theta is the square root of one minus this number.
 The alternating-sweep theorem
-`abs_covariance_wilsonMeasure_le_of_alternating_block_contraction` transfers
-a given mean-zero gauge-invariant L² contraction and specified support
-separation into the covariance bound with no volume prefactor. It does
-not assert a uniform contraction rate or physical mass gap. See Georgii,
-*Gibbs Measures and Phase Transitions* (2nd ed., 2011), Sections 1.3 and
-2.1–2.2, for the Gibbs specification construction, and Martinelli,
-*Lectures on Glauber dynamics for discrete spin models* (1999),
-Section 3.6, for the block-dynamics setting.
+`abs_covariance_wilsonMeasure_le_of_covering_sweep` transfers this to the
+covariance estimate for specified separated support propagation, with inactive
+components allowed and no additional volume prefactor.
+[`SlabSweep`](WilsonBlockHeatBath/SlabSweep.lean) supplies nontrivial covering
+sweeps of every even temporal period at least six, with arbitrary positive
+spatial periods, and nonconstant SU(2) spatial plaquette observables.
+
+This is the classical finite-volume specification construction
+(Georgii, *Gibbs Measures and Phase Transitions*, 2nd ed., Definition 1.23 and
+Sections 2.1–2.2; Chatterjee, *A probabilistic mechanism for quark confinement*,
+arXiv:2006.16229v5, Section 2.1, equation (2.1) and its specification paragraph,
+with the normalized Wilson trace convention).
+The strict finite-volume estimate uses the usual minorization mechanism
+(Ferré, Hervé and Ledoux, *Ann. Inst. Henri Poincaré Probab. Stat.* 48 (2012),
+396–423, Section 2.2, condition (UE)).
+No uniform-in-volume contraction, physical mass gap, or continuum limit is
+asserted; the argument is in continuous-observable L², not an independent
+development of spectral theory on its completion.
 
 [`WilsonPolymer/`](WilsonPolymer/README.md) proves the genuine
 four-dimensional SU(N) strong-coupling analytic thermodynamic pressure.

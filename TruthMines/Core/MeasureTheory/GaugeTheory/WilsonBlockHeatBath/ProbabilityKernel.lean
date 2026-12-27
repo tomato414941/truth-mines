@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockHeatBath.Kernel
-public import TruthMines.Core.Probability.StatMech.Gibbs.Specification
+public import TruthMines.Core.Probability.StatMech.Gibbs.FiniteSpins
 public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 public import Mathlib.MeasureTheory.Measure.OpenPos
@@ -267,9 +267,9 @@ theorem blockHeatBath_nested (N : ℕ) {L : Fin 4 → ℕ}
     have hs : spliceConfig C (spliceConfig B W X) X = spliceConfig B W X := by
       funext e
       by_cases he : e ∈ C
-      · simp [spliceConfig, he]
+      · simp [spliceConfig, Finset.piecewise, he]
       · have hb : e ∉ B := fun hb => he (hBC hb)
-        simp [spliceConfig, he, hb]
+        simp [spliceConfig, Finset.piecewise, he, hb]
     rw [← hs, hCd]
   have hQd : ∀ X, Q d X = d X := blockHeatBath_of_indep N β C hCd
   have hPd : ∀ X, P d X = d X := blockHeatBath_of_indep N β B hBd
@@ -339,28 +339,8 @@ theorem isSpecification_WilsonBlockHeatBath (N : ℕ) (L : Fin 4 → ℕ)
   · intro B U A D hA hD
     have hExt : ∀ W : GaugeConfig N L, spliceConfig B W U ∈ D ↔ U ∈ D := by
       intro W
-      let Δ : Set (Link4D L) := (B : Set (Link4D L))ᶜ
-      have hEq : cylinderEvents (X := fun _ : Link4D L => SUN N) Δ =
-          MeasurableSpace.comap (Set.domRestrict Δ) MeasurableSpace.pi := by
-        apply le_antisymm
-        · have hp : @Measurable (GaugeConfig N L) (Δ → SUN N)
-              (MeasurableSpace.comap (Set.domRestrict Δ) MeasurableSpace.pi)
-              MeasurableSpace.pi (Set.domRestrict Δ) :=
-            measurable_iff_comap_le.mpr le_rfl
-          have hi : @Measurable (GaugeConfig N L) (GaugeConfig N L)
-              (MeasurableSpace.comap (Set.domRestrict Δ) MeasurableSpace.pi)
-              (cylinderEvents Δ) id :=
-            measurable_cylinderEvents_iff.mpr (fun i hi =>
-              (measurable_pi_apply (⟨i, hi⟩ : Δ)).comp hp)
-          simpa only [MeasurableSpace.comap_id] using (measurable_iff_comap_le.mp hi)
-        · exact measurable_iff_comap_le.mp (measurable_restrict_cylinderEvents Δ)
-      rw [hEq] at hD
-      obtain ⟨E, _, rfl⟩ := hD
-      change Set.domRestrict Δ (spliceConfig B W U) ∈ E ↔ Set.domRestrict Δ U ∈ E
-      have hres : Set.domRestrict Δ (spliceConfig B W U) = Set.domRestrict Δ U := by
-        funext e
-        exact spliceConfig_apply_of_notMem e.prop W U
-      rw [hres]
+      exact Iff.of_eq (TruthMines.Core.Probability.StatMech.dependsOn_of_measurableSet_cylinderEvents
+        hD (fun e he => spliceConfig_apply_of_notMem he W U))
     have hDm : MeasurableSet D := cylinderEvents_le_pi _ hD
     rw [blockHeatBathMeasure_apply N β B U (hA.inter hDm)]
     by_cases hU : U ∈ D
@@ -378,5 +358,39 @@ theorem isSpecification_WilsonBlockHeatBath (N : ℕ) (L : Fin 4 → ℕ)
       (blockHeatBathKernel_nested N β hBC U)
     rw [ProbabilityTheory.Kernel.comp_apply' _ _ _ hA] at he
     exact he
+
+/-- Updating no links is the identity transition. -/
+theorem blockHeatBathKernel_empty (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (U : GaugeConfig N L) :
+    blockHeatBathKernel N β ∅ U = Measure.dirac U := by
+  apply MeasureTheory.ext_of_forall_integral_eq_of_IsFiniteMeasure
+  intro F
+  rw [integral_blockHeatBathKernel N β ∅ U F.continuous, integral_dirac]
+  exact blockHeatBath_of_indep N β ∅ (fun W X => by
+    congr 1) U
+
+/-- Updating every link samples the full Wilson distribution independently
+of the boundary configuration. -/
+theorem blockHeatBathKernel_univ (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (U : GaugeConfig N L) :
+    blockHeatBathKernel N β Finset.univ U = wilsonMeasure N L β := by
+  have hs (W : GaugeConfig N L) : spliceConfig Finset.univ W U = W := by
+    funext e
+    exact spliceConfig_apply_of_mem (Finset.mem_univ e) W U
+  change blockHeatBathMeasure N β Finset.univ U = wilsonMeasure N L β
+  unfold blockHeatBathMeasure blockHeatBathDensity blockPartition wilsonMeasure
+    wilsonDensityENN partitionFunction
+  simp_rw [hs]
+  exact Measure.map_id
+
+/-- The probability kernel gives the conditional Wilson probability of every
+Borel event, given the exterior links, in the existing DLR interface. -/
+theorem wilsonMeasure_condExp_block (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (B : Finset (Link4D L)) {A : Set (GaugeConfig N L)} (hA : MeasurableSet A) :
+    (wilsonMeasure N L β)[A.indicator (fun _ => (1 : ℝ)) | cylinderEvents (B : Set (Link4D L))ᶜ]
+      =ᵐ[wilsonMeasure N L β] fun U => (blockHeatBathKernel N β B U).real A :=
+  (TruthMines.Core.Probability.StatMech.isGibbsMeasure_iff_condExp
+    (isSpecification_WilsonBlockHeatBath N L β)).mp
+    (isGibbsMeasure_WilsonBlockHeatBath N L β) B A hA
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

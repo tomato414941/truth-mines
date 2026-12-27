@@ -29,60 +29,60 @@ open scoped BigOperators ENNReal
 
 /-! ## Section 1: Finite-Block Splice Configurations, Collar Geometry, and Block Heat-Bath -/
 
-instance instIsInvInvariantConfigHaar (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
+local instance instIsInvInvariantConfigHaar (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
     Measure.IsInvInvariant (configHaar N L) := by
   unfold configHaar
   infer_instance
 
 /-- Configuration obtained by taking links from `W` on `B` and from `U` on `Bᶜ`. -/
-def spliceConfig {N : ℕ} {L : Fin 4 → ℕ}
+abbrev spliceConfig {N : ℕ} {L : Fin 4 → ℕ}
     (B : Finset (Link4D L)) (W U : GaugeConfig N L) : GaugeConfig N L :=
-  fun e => if e ∈ B then W e else U e
+  B.piecewise W U
 
 @[simp]
 theorem spliceConfig_apply_of_mem {N : ℕ} {L : Fin 4 → ℕ}
     {B : Finset (Link4D L)} {e : Link4D L} (he : e ∈ B) (W U : GaugeConfig N L) :
     spliceConfig B W U e = W e := by
-  simp [spliceConfig, he]
+  simp [spliceConfig, Finset.piecewise, he]
 
 @[simp]
 theorem spliceConfig_apply_of_notMem {N : ℕ} {L : Fin 4 → ℕ}
     {B : Finset (Link4D L)} {e : Link4D L} (he : e ∉ B) (W U : GaugeConfig N L) :
     spliceConfig B W U e = U e := by
-  simp [spliceConfig, he]
+  simp [spliceConfig, Finset.piecewise, he]
 
 @[simp]
 theorem spliceConfig_spliceConfig_right {N : ℕ} {L : Fin 4 → ℕ}
     (B : Finset (Link4D L)) (W₁ W₂ U : GaugeConfig N L) :
     spliceConfig B W₁ (spliceConfig B W₂ U) = spliceConfig B W₁ U := by
   funext e
-  by_cases he : e ∈ B <;> simp [spliceConfig, he]
+  by_cases he : e ∈ B <;> simp [spliceConfig, Finset.piecewise, he]
 
 @[simp]
 theorem spliceConfig_spliceConfig_left {N : ℕ} {L : Fin 4 → ℕ}
     (B : Finset (Link4D L)) (W₁ W₂ U : GaugeConfig N L) :
     spliceConfig B (spliceConfig B W₁ W₂) U = spliceConfig B W₁ U := by
   funext e
-  by_cases he : e ∈ B <;> simp [spliceConfig, he]
+  by_cases he : e ∈ B <;> simp [spliceConfig, Finset.piecewise, he]
 
 @[simp]
 theorem spliceConfig_self {N : ℕ} {L : Fin 4 → ℕ}
     (B : Finset (Link4D L)) (U : GaugeConfig N L) :
     spliceConfig B U U = U := by
   funext e
-  by_cases he : e ∈ B <;> simp [spliceConfig, he]
+  by_cases he : e ∈ B <;> simp [spliceConfig, Finset.piecewise, he]
 
 theorem spliceConfig_mul_left {N : ℕ} {L : Fin 4 → ℕ}
     (B : Finset (Link4D L)) (U R : GaugeConfig N L) :
     spliceConfig B (U * R) U = U * spliceConfig B R 1 := by
   funext e
-  by_cases he : e ∈ B <;> simp [spliceConfig, he]
+  by_cases he : e ∈ B <;> simp [spliceConfig, Finset.piecewise, he]
 
 theorem spliceConfig_inv_one {N : ℕ} {L : Fin 4 → ℕ}
     (B : Finset (Link4D L)) (R : GaugeConfig N L) :
     spliceConfig B R⁻¹ 1 = (spliceConfig B R 1)⁻¹ := by
   funext e
-  by_cases he : e ∈ B <;> simp [spliceConfig, he]
+  by_cases he : e ∈ B <;> simp [spliceConfig, Finset.piecewise, he]
 
 theorem spliceConfig_comm_of_disjoint {N : ℕ} {L : Fin 4 → ℕ}
     {B₁ B₂ : Finset (Link4D L)} (hdisj : Disjoint B₁ B₂) (W₁ W₂ U : GaugeConfig N L) :
@@ -90,8 +90,8 @@ theorem spliceConfig_comm_of_disjoint {N : ℕ} {L : Fin 4 → ℕ}
   funext e
   by_cases h1 : e ∈ B₁
   · have h2 : e ∉ B₂ := Finset.disjoint_left.mp hdisj h1
-    simp [spliceConfig, h1, h2]
-  · by_cases h2 : e ∈ B₂ <;> simp [spliceConfig, h1, h2]
+    simp [spliceConfig, Finset.piecewise, h1, h2]
+  · by_cases h2 : e ∈ B₂ <;> simp [spliceConfig, Finset.piecewise, h1, h2]
 
 theorem spliceConfig_union_of_disjoint {N : ℕ} {L : Fin 4 → ℕ}
     {B₁ B₂ : Finset (Link4D L)} (hdisj : Disjoint B₁ B₂) (W₁ W₂ U : GaugeConfig N L) :
@@ -100,8 +100,8 @@ theorem spliceConfig_union_of_disjoint {N : ℕ} {L : Fin 4 → ℕ}
   funext e
   by_cases h1 : e ∈ B₁
   · have h2 : e ∉ B₂ := Finset.disjoint_left.mp hdisj h1
-    simp [spliceConfig, h1, h2]
-  · by_cases h2 : e ∈ B₂ <;> simp [spliceConfig, h1, h2]
+    simp [spliceConfig, Finset.piecewise, h1, h2]
+  · by_cases h2 : e ∈ B₂ <;> simp [spliceConfig, Finset.piecewise, h1, h2]
 
 theorem continuous_spliceConfig {N : ℕ} {L : Fin 4 → ℕ} (B : Finset (Link4D L)) :
     Continuous (fun p : GaugeConfig N L × GaugeConfig N L => spliceConfig B p.1 p.2) := by
@@ -109,35 +109,52 @@ theorem continuous_spliceConfig {N : ℕ} {L : Fin 4 → ℕ} (B : Finset (Link4
   by_cases he : e ∈ B
   · have h : (fun p : GaugeConfig N L × GaugeConfig N L => spliceConfig B p.1 p.2 e) =
         fun p => p.1 e := by
-      funext p; simp [spliceConfig, he]
+      funext p; simp [spliceConfig, Finset.piecewise, he]
     rw [h]
     exact (continuous_apply e).comp continuous_fst
   · have h : (fun p : GaugeConfig N L × GaugeConfig N L => spliceConfig B p.1 p.2 e) =
         fun p => p.2 e := by
-      funext p; simp [spliceConfig, he]
+      funext p; simp [spliceConfig, Finset.piecewise, he]
     rw [h]
     exact (continuous_apply e).comp continuous_snd
 
-/-- Unoriented boundary link set of an elementary 4D plaquette `p`. -/
-def plaquetteEdgeSet {L : Fin 4 → ℕ} (p : Plaquette4D L) : Finset (Link4D L) :=
-  {(p.1.1, p.1.2.1), (shiftSite p.1.1 p.1.2.1, p.1.2.2),
-   (shiftSite p.1.1 p.1.2.2, p.1.2.1), (p.1.1, p.1.2.2)}
+/-- Unoriented boundary link support, from the canonical four edge occurrences. -/
+abbrev plaquetteEdgeSet {L : Fin 4 → ℕ} (p : Plaquette4D L) : Finset (Link4D L) :=
+  Finset.univ.image (WilsonGradient.plaquetteEdge p)
 
-theorem plaquetteHolonomy_congr {N : ℕ} {L : Fin 4 → ℕ}
+private theorem plaquetteHolonomy_congr {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {U V : GaugeConfig N L} (p : Plaquette4D L)
     (h : ∀ e ∈ plaquetteEdgeSet p, U e = V e) :
-    plaquetteHolonomy U p = plaquetteHolonomy V p := by
-  unfold plaquetteHolonomy
-  rw [h (p.1.1, p.1.2.1) (by simp [plaquetteEdgeSet]),
-    h (shiftSite p.1.1 p.1.2.1, p.1.2.2) (by simp [plaquetteEdgeSet]),
-    h (shiftSite p.1.1 p.1.2.2, p.1.2.1) (by simp [plaquetteEdgeSet]),
-    h (p.1.1, p.1.2.2) (by simp [plaquetteEdgeSet])]
+    plaquetteHolonomy U p = plaquetteHolonomy V p :=
+  WilsonPolymer.plaquetteHolonomy_eq_of_edge_agreement p
+    (fun i => h _ (Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩))
+
+private theorem mem_sourceFaces_iff_not_disjoint {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (B : Finset (Link4D L)) (p : Plaquette4D L) :
+    p ∈ WilsonPolymer.sourceFaces B ↔ ¬Disjoint (plaquetteEdgeSet p) B := by
+  rw [WilsonPolymer.mem_sourceFaces, Finset.not_disjoint_iff]
+  constructor
+  · rintro ⟨i, hi⟩
+    exact ⟨_, Finset.mem_image.mpr ⟨i, Finset.mem_univ _, rfl⟩, hi⟩
+  · rintro ⟨e, he, hB⟩
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp he
+    exact ⟨i, hB⟩
 
 /-- Exterior collar of a link block `B`: links outside `B` that share an elementary 4D plaquette
 with at least one link in `B`. -/
 def collarLinks {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (B : Finset (Link4D L)) : Finset (Link4D L) :=
-  (Finset.univ.filter (fun p : Plaquette4D L => ¬Disjoint (plaquetteEdgeSet p) B)).biUnion
-    plaquetteEdgeSet \ B
+  WilsonPolymer.occupiedLinks (WilsonPolymer.sourceFaces B) \ B
+
+private theorem collarLinks_eq_filter {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (B : Finset (Link4D L)) : collarLinks B =
+      (Finset.univ.filter (fun p : Plaquette4D L => ¬Disjoint (plaquetteEdgeSet p) B)).biUnion
+        plaquetteEdgeSet \ B := by
+  have he : WilsonPolymer.sourceFaces B =
+      Finset.univ.filter (fun p : Plaquette4D L => ¬Disjoint (plaquetteEdgeSet p) B) := by
+    ext p
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and,
+      mem_sourceFaces_iff_not_disjoint]
+  simp only [collarLinks, WilsonPolymer.occupiedLinks, he]
 
 theorem disjoint_collarLinks {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (B : Finset (Link4D L)) :
     Disjoint B (collarLinks B) :=
@@ -336,7 +353,7 @@ theorem wilsonAction_eq_sum_plaquetteDefect {N : ℕ} {L : Fin 4 → ℕ} [∀ �
     wilsonAction β U = β * ∑ p : Plaquette4D L, WilsonPolymer.plaquetteActionDefect U p :=
   rfl
 
-theorem plaquetteDefect_congr {N : ℕ} {L : Fin 4 → ℕ}
+theorem plaquetteDefect_congr {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {U V : GaugeConfig N L} (p : Plaquette4D L)
     (h : ∀ e ∈ plaquetteEdgeSet p, U e = V e) :
     WilsonPolymer.plaquetteActionDefect U p = WilsonPolymer.plaquetteActionDefect V p := by
@@ -364,30 +381,30 @@ theorem boltzmannWeight_spliceConfig_mul_swap {N : ℕ} {L : Fin 4 → ℕ} [∀
     · have hp₁ : WilsonPolymer.plaquetteActionDefect (spliceConfig B W₁ U₁) p =
           WilsonPolymer.plaquetteActionDefect (spliceConfig B W₂ U₁) p :=
         plaquetteDefect_congr p fun e he => by
-          simp [spliceConfig, Finset.disjoint_left.mp hdisj he]
+          simp [spliceConfig, Finset.piecewise, Finset.disjoint_left.mp hdisj he]
       have hp₂ : WilsonPolymer.plaquetteActionDefect (spliceConfig B W₂ U₂) p =
           WilsonPolymer.plaquetteActionDefect (spliceConfig B W₁ U₂) p :=
         plaquetteDefect_congr p fun e he => by
-          simp [spliceConfig, Finset.disjoint_left.mp hdisj he]
+          simp [spliceConfig, Finset.piecewise, Finset.disjoint_left.mp hdisj he]
       rw [hp₁, hp₂, add_comm]
     · have hp₁ : WilsonPolymer.plaquetteActionDefect (spliceConfig B W₁ U₁) p =
           WilsonPolymer.plaquetteActionDefect (spliceConfig B W₁ U₂) p := by
         refine plaquetteDefect_congr p fun e he => ?_
         by_cases heB : e ∈ B
-        · simp [spliceConfig, heB]
-        · simp only [spliceConfig, heB, ↓reduceIte]
+        · simp [spliceConfig, Finset.piecewise, heB]
+        · simp only [spliceConfig, Finset.piecewise, heB, ↓reduceIte]
           apply hcol e
-          simp only [collarLinks, Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_filter,
+          simp only [collarLinks_eq_filter, Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_filter,
             Finset.mem_univ, true_and]
           exact ⟨⟨p, hdisj, he⟩, heB⟩
       have hp₂ : WilsonPolymer.plaquetteActionDefect (spliceConfig B W₂ U₂) p =
           WilsonPolymer.plaquetteActionDefect (spliceConfig B W₂ U₁) p := by
         refine plaquetteDefect_congr p fun e he => ?_
         by_cases heB : e ∈ B
-        · simp [spliceConfig, heB]
-        · simp only [spliceConfig, heB, ↓reduceIte]
+        · simp [spliceConfig, Finset.piecewise, heB]
+        · simp only [spliceConfig, Finset.piecewise, heB, ↓reduceIte]
           exact (hcol e (by
-            simp only [collarLinks, Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_filter,
+            simp only [collarLinks_eq_filter, Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_filter,
               Finset.mem_univ, true_and]
             exact ⟨⟨p, hdisj, he⟩, heB⟩)).symm
       rw [hp₁, hp₂]
@@ -412,8 +429,8 @@ theorem dependsOn_blockHeatBath (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L
     intro W
     refine hS fun e he => ?_
     by_cases heB : e ∈ B
-    · simp [spliceConfig, heB]
-    · simp only [spliceConfig, heB, ↓reduceIte]
+    · simp [spliceConfig, Finset.piecewise, heB]
+    · simp only [spliceConfig, Finset.piecewise, heB, ↓reduceIte]
       exact hU e (by simp [Finset.mem_coe.mp he, heB])
   unfold blockHeatBath
   rw [div_eq_div_iff (blockPartition_pos N β B U₁).ne' (blockPartition_pos N β B U₂).ne']
@@ -469,7 +486,7 @@ theorem spliceConfig_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ}
     spliceConfig B (gaugeTransform g W) (gaugeTransform g U) =
       gaugeTransform g (spliceConfig B W U) := by
   funext e
-  by_cases he : e ∈ B <;> simp [spliceConfig, gaugeTransform, he]
+  by_cases he : e ∈ B <;> simp [spliceConfig, Finset.piecewise, gaugeTransform, he]
 
 theorem integral_configHaar_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (g : Site4D L → SUN N) (f : GaugeConfig N L → ℝ) :
@@ -532,8 +549,8 @@ theorem spliceConfig_starLinks_interior_gauge {N : ℕ} {L : Fin 4 → ℕ} [∀
     spliceConfig (starLinks V_B) W (gaugeTransform g U) = spliceConfig (starLinks V_B) W U := by
   funext e
   by_cases he : e ∈ starLinks V_B
-  · simp [spliceConfig, he]
-  · simp only [spliceConfig, he, ↓reduceIte, gaugeTransform]
+  · simp [spliceConfig, Finset.piecewise, he]
+  · simp only [spliceConfig, Finset.piecewise, he, ↓reduceIte, gaugeTransform]
     simp only [starLinks, Finset.mem_filter, Finset.mem_univ, true_and, not_or] at he
     rw [hg e.1 he.1, hg (shiftSite e.1 e.2) he.2, one_mul, inv_one, mul_one]
 
@@ -728,7 +745,7 @@ theorem PlaquetteSeparated.of_disjoint_collarLinks {L : Fin 4 → ℕ} [∀ μ, 
       obtain ⟨e, hep, he1⟩ := Finset.not_disjoint_iff.mp h1
       have he2_not : e ∉ B₂ := Finset.disjoint_left.mp hd he1
       have he_col : e ∈ collarLinks B₂ := by
-        simp only [collarLinks, Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_filter,
+        simp only [collarLinks_eq_filter, Finset.mem_sdiff, Finset.mem_biUnion, Finset.mem_filter,
           Finset.mem_univ, true_and]
         exact ⟨⟨p, h2, hep⟩, he2_not⟩
       exact Finset.disjoint_left.mp hcol he1 he_col
@@ -752,20 +769,20 @@ theorem boltzmannWeight_double_splice_mul {N : ℕ} {L : Fin 4 → ℕ} [∀ μ,
     · have hpA : WilsonPolymer.plaquetteActionDefect (spliceConfig B₁ W₁ (spliceConfig B₂ W₂ U)) p =
           WilsonPolymer.plaquetteActionDefect (spliceConfig B₂ W₂ U) p :=
         plaquetteDefect_congr p fun e he => by
-          simp [spliceConfig, Finset.disjoint_left.mp h1 he]
+          simp [spliceConfig, Finset.piecewise, Finset.disjoint_left.mp h1 he]
       have hpB : WilsonPolymer.plaquetteActionDefect (spliceConfig B₁ W₁ U) p = WilsonPolymer.plaquetteActionDefect U p :=
         plaquetteDefect_congr p fun e he => by
-          simp [spliceConfig, Finset.disjoint_left.mp h1 he]
+          simp [spliceConfig, Finset.piecewise, Finset.disjoint_left.mp h1 he]
       rw [hpA, hpB, add_comm]
     · have hpA : WilsonPolymer.plaquetteActionDefect (spliceConfig B₁ W₁ (spliceConfig B₂ W₂ U)) p =
           WilsonPolymer.plaquetteActionDefect (spliceConfig B₁ W₁ U) p :=
         plaquetteDefect_congr p fun e he => by
           by_cases he1 : e ∈ B₁
-          · simp [spliceConfig, he1]
-          · simp [spliceConfig, he1, Finset.disjoint_left.mp h2 he]
+          · simp [spliceConfig, Finset.piecewise, he1]
+          · simp [spliceConfig, Finset.piecewise, he1, Finset.disjoint_left.mp h2 he]
       have hpB : WilsonPolymer.plaquetteActionDefect (spliceConfig B₂ W₂ U) p = WilsonPolymer.plaquetteActionDefect U p :=
         plaquetteDefect_congr p fun e he => by
-          simp [spliceConfig, Finset.disjoint_left.mp h2 he]
+          simp [spliceConfig, Finset.piecewise, Finset.disjoint_left.mp h2 he]
       rw [hpA, hpB]
   have hlin (a b : GaugeConfig N L) :
       -(β * ∑ p : Plaquette4D L, WilsonPolymer.plaquetteActionDefect a p) +
