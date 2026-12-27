@@ -106,7 +106,9 @@ theorem principalWeyl_fullSlice4 (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTes
       (24 : ℂ) *
         ∫ b : V3, if IsSplitQuarticPoint b ε then realOrbitalAtCoeff4 f b ε else 0 := by
   let G (u : V3) := (2*Real.pi^4 : ℝ) • principalRootIntegral4 f ε hε u
-  have hG : Integrable G volume := (principalRootIntegral4_integrable f hf ε hε).smul _
+  have hG : Integrable G volume := by
+    change Integrable ((2*Real.pi^4 : ℝ) • principalRootIntegral4 f ε hε) volume
+    exact (principalRootIntegral4_integrable f hf ε hε).smul (2*Real.pi^4 : ℝ)
   have hAE : ∀ᵐ u : V3 ∂volume, u ∈ ⋃ σ : Equiv.Perm (Fin 4), splitRootChamber4 ε σ := by
     rw [← splitRegularRootDomain4_eq_iUnion ε]
     exact ae_splitRegularRootDomain4 ε hε
@@ -134,7 +136,8 @@ theorem archPrincipalSeriesTrace4_eq_splitOrbital (f : RealGL4 → ℂ) (hf : Is
       (24 : ℂ) * ∑ ε ∈ ({(1 : ℝ), (-1 : ℝ)} : Finset ℝ),
         ∫ b : V3, if IsSplitQuarticPoint b ε then realOrbitalAtCoeff4 f b ε else 0 := by
   unfold archPrincipalSeriesTrace4
-  rw [Finset.mul_sum,Finset.mul_sum,← Finset.sum_attach]
+  rw [Finset.mul_sum,Finset.mul_sum]
+  conv_rhs => rw [← Finset.sum_attach]
   apply Finset.sum_congr rfl
   intro ε _
   have hε : |(ε:ℝ)| = 1 := by
@@ -142,6 +145,6 @@ theorem archPrincipalSeriesTrace4_eq_splitOrbital (f : RealGL4 → ℂ) (hf : Is
     · simp [h]
     · simp [Finset.mem_singleton.mp h]
   rw [principalSliceNested4_eq_rootIntegral f hf ε.1 hε]
-  exact principalWeyl_fullSlice4 f hf ε.1 hε
+  simpa only [Complex.real_smul] using principalWeyl_fullSlice4 f hf ε.1 hε
 
 end TruthMines.Results.GL4BeyondEndoscopy
