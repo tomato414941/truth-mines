@@ -69,20 +69,24 @@ variable (hS : IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) S)
 local notation "π" => cuspidalSummandAction μ χ S hS
 local notation "B" => boundedConstituent χ μ S
 
+/-- A genuine full central character of a closed cuspidal constituent,
+including its principal triviality and recovery from native Satake roots. -/
+structure CuspConstituentCentralData where
+  character : Idele K→*Circle
+  continuous : Continuous character
+  action : HasCentralAction (E:=S) π (scalarAdelicGL (n+1)) character
+  principal : ∀ a : Kˣ,character (Idele.diag a)=1
+  satake : ∀ᶠ v : FinPlace K in cofinite,∀ a : SatakeParameter (n+1),
+    IsAdelicSatakeParameter (E:=S) π v a→∀ u : (Place.fin v).Completionˣ,
+      (character (Idele.single (.fin v) u):ℂ)=(a.eigenvalues.prod:ℂ)^v.ord u
+
 set_option maxHeartbeats 700000 in
 /-- Actual cuspidal central character, principal triviality and cofinite
 recovery from the unordered native Satake roots. -/
-theorem cuspConstituent_centralCharacter_satake
+theorem nonempty_cuspConstituentCentralData
     (hχ : Continuous fun t : ℝ=>χ (Multiplicative.ofAdd t))
-    (hmin : ∀ A : ClosedSubmodule ℂ (cuspHilbert μ),
-      IsClosedInvariant (cuspHilbertAction μ (Nat.succ_pos n) χ) A→A≤S→A≠⊥→A=S)
-    (hS₀ : S≠⊥) :
-    ∃ ω : Idele K→*Circle,Continuous ω ∧
-      HasCentralAction (E:=S) π (scalarAdelicGL (n+1)) ω ∧
-      (∀ a : Kˣ,ω (Idele.diag a)=1) ∧
-      (∀ᶠ v : FinPlace K in cofinite,∀ a : SatakeParameter (n+1),
-        IsAdelicSatakeParameter (E:=S) π v a→∀ u : (Place.fin v).Completionˣ,
-          (ω (Idele.single (.fin v) u):ℂ)=(a.eigenvalues.prod:ℂ)^v.ord u) := by
+    (hmin : IsMinimalCuspidal μ χ S) (hS₀ : S≠⊥) :
+    Nonempty (CuspConstituentCentralData μ χ S hS) := by
   obtain ⟨ω,hωc,hω⟩ := cuspConstituent_hasCentralCharacter μ χ hχ S hS hmin hS₀
   obtain ⟨good,hgood,α,W,hW,f,hF,hf⟩ :=
     exists_boundedConstituent_normalizedFactors μ χ S hS hχ hmin hS₀
@@ -92,7 +96,7 @@ theorem cuspConstituent_centralCharacter_satake
     rw [hf]
     exact one_ne_zero
   have hfn := boundedConstituent_ne_zero_at_some_point μ χ S f hf
-  refine ⟨ω,hωc,hω,fullCentralCharacter_principal_of_nonzero ω f.val.prop.left_invariant hfn hωf,?_⟩
+  refine ⟨⟨ω,hωc,hω,fullCentralCharacter_principal_of_nonzero ω f.val.prop.left_invariant hfn hωf,?_⟩⟩
   filter_upwards [hgood] with v hv a ha u
   let i : good := ⟨v,hv⟩
   obtain ⟨hA,_,hW₁,hWs,hWe⟩ := hW i
