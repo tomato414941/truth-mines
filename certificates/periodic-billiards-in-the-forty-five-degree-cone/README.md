@@ -1,6 +1,6 @@
 # Periodic Billiards in the 45-Degree Cone
 
-Exact symbolic unfolding and scaled-integer interval cover certifying that every triangle in the 45-degree angular cone admits a stable periodic billiard trajectory.
+Exact symbolic unfolding and scaled-integer interval cover certifying stable periodic billiard trajectories on the parameterized angular cone $\alpha \in (0, 5/8]$, $|d| \le 1/64$ (excluding the right isosceles triangle $\alpha = \beta = \pi/4$, where Hooper proved no stable periodic billiard path exists). Obtuse-angle leaves (`low_obtuse_angle`, where the largest angle satisfies $\gamma \in (90^\circ, 100^\circ)$) and the complementary $\alpha > 5/8$ range are covered by Schwartz's 100 Degree Theorem.
 
 ## Files
 

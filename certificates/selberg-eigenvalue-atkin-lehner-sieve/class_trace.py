@@ -7,7 +7,7 @@ h(r) = int g(u) e^{iru} du this module encloses
 
     S_new[g] = sum over the newforms f of the class of h(r_f),
 
-evaluated on the spline basis of ``spline_basis``.  See proof.md for the formula.
+evaluated on the spline basis of ``spline_basis`` via the sieved Selberg trace formula.
 """
 from fractions import Fraction
 from itertools import combinations
