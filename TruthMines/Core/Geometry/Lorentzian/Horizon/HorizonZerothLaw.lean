@@ -138,7 +138,9 @@ theorem surfaceGravity_derivative_zero_of_einstein {G : LorentzianMetric Iₘ M}
   ext1 v
   rw [A.surfaceGravity_derivative_eq_neg_ricci D hs hc ht q v,hEin]
   simp only [smul_apply,smul_eq_mul]
-  rw [(A.tangent_iff_normal q _).1 ⟨v,rfl⟩,mul_zero,neg_zero,zero_apply]
+  have hz : G.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) (mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q v) = 0 :=
+    (A.tangent_iff_normal q _).1 ⟨v,rfl⟩
+  rw [hz,mul_zero,neg_zero,zero_apply]
 
 /-- The geometric zeroth law on a connected regular Killing horizon whose
 Ricci contraction with the generator vanishes on its actual tangent space.
@@ -221,7 +223,11 @@ theorem surfaceGravity_const_of_einstein {G : LorentzianMetric Iₘ M} (A : Kill
     A.surfaceGravity D hc ht q = A.surfaceGravity D hc ht r := by
   apply A.surfaceGravity_const_of_tangential_ricci_zero D hs hc ht
   intro s v
-  rw [hEin,smul_apply,smul_eq_mul,(A.tangent_iff_normal s _).1 ⟨v,rfl⟩,mul_zero]
+  rw [hEin]
+  simp only [ContinuousLinearMap.smul_apply,smul_eq_mul]
+  have hz : G.form ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s)) (mfderiv Iₕ Iₘ (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) s v) = 0 :=
+    (A.tangent_iff_normal s _).1 ⟨v,rfl⟩
+  rw [hz,mul_zero]
 
 /-- Arbitrary cosmological vacuum is a direct application of the real
 trace-reversed Einstein equation and the intrinsic horizon zeroth law.
@@ -238,7 +244,9 @@ theorem surfaceGravity_const_of_cosmological_vacuum {G : LorentzianMetric Iₘ M
     intro p
     have e := ((G.einsteinEquation_iff_traceReversed D hs ht Λ κ (fun _ => 0) hn).1 hEin) p
     rw [e]
-    simp only [smul_zero,zero_add]
+    ext u v
+    simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smul_apply,ContinuousLinearMap.zero_apply,
+      smul_eq_mul,map_zero,mul_zero,zero_mul,sub_zero,zero_add]
   exact A.surfaceGravity_const_of_einstein D hs hc ht _ hRic q r
 
 end TruthMines.Core.Geometry.Lorentzian.KillingHorizon
