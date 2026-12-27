@@ -36,7 +36,7 @@ def covectorPair (g : PseudoRiemannianMetric I₀ M) (p : M) (α β : TangentSpa
 
 /-- The inverse-metric pairing is precisely the intrinsic metric contraction
 of the ordinary covector tensor product. -/
-theorem covectorPair_eq_metricTrace (α β : Dual) :
+theorem covectorPair_eq_metricTrace (g : PseudoRiemannianMetric I₀ M) (p : M) (α β : TangentSpace I₀ p →L[ℝ] ℝ) :
     g.covectorPair p α β = g.metricTrace p (α.smulRight β) := by
   classical
   let b := Module.finBasis ℝ V
@@ -49,7 +49,7 @@ theorem covectorPair_eq_metricTrace (α β : Dual) :
   rw [ha,map_sum,map_sum]
   simp only [map_smul,ContinuousLinearMap.smulRight_apply,ContinuousLinearMap.smul_apply,smul_eq_mul]
 
-theorem covectorPair_symm (α β : Dual) :
+theorem covectorPair_symm (g : PseudoRiemannianMetric I₀ M) (p : M) (α β : TangentSpace I₀ p →L[ℝ] ℝ) :
     g.covectorPair p α β = g.covectorPair p β α := by
   let u := (g.musical p).symm α.toLinearMap
   let v := (g.musical p).symm β.toLinearMap
@@ -62,14 +62,14 @@ theorem covectorPair_symm (α β : Dual) :
   change β u = α v
   rw [← hu,← hv,g.symmetric p]
 
-@[simp] theorem covectorPair_metric_left (v : V) (α : Dual) :
+@[simp] theorem covectorPair_metric_left (g : PseudoRiemannianMetric I₀ M) (p : M) (v : TangentSpace I₀ p) (α : TangentSpace I₀ p →L[ℝ] ℝ) :
     g.covectorPair p (g.form p v) α = α v := by
   change α ((g.musical p).symm (g.musical p v)) = _
   rw [LinearEquiv.symm_apply_apply]
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
-theorem covectorPair_in_basis (b : Module.Basis ι ℝ V) (α β : Dual) :
+theorem covectorPair_in_basis (g : PseudoRiemannianMetric I₀ M) (p : M) (b : Module.Basis ι ℝ (TangentSpace I₀ p)) (α β : TangentSpace I₀ p →L[ℝ] ℝ) :
     g.covectorPair p α β =
       ∑ i, ∑ j, (ChartMetricGram.gram g p b)⁻¹ i j * α (b i) * β (b j) := by
   rw [g.covectorPair_eq_metricTrace p,g.metricTrace_eq_inverseGram_sum p b]
@@ -81,13 +81,13 @@ variable (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D)
 
 /-- Squared inverse-metric norm of an actual covector field (not necessarily
 nonnegative in the Lorentzian signature). -/
-def oneFormNormSq (A : CoefficientSmoothForm E M ℝ 1) (p : M) : ℝ :=
+def oneFormNormSq (g : PseudoRiemannianMetric I₀ M) (A : CoefficientSmoothForm E M ℝ 1) (p : M) : ℝ :=
   g.covectorPair p (formOne A p) (formOne A p)
 
 /-- Metric compatibility gives the usual first derivative of the squared
 covector norm in arbitrary signature. The nearby frame is genuine, and the
 inverse Gram matrix has zero first jet at the point. -/
-theorem oneFormNormSq_rate (A : CoefficientSmoothForm E M ℝ 1) (p : M) (t : TangentSpace I₀ p) :
+theorem oneFormNormSq_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D) (A : CoefficientSmoothForm E M ℝ 1) (p : M) (t : TangentSpace I₀ p) :
     MDiffAt (oneFormNormSq g A) p ∧
       mvfderiv I₀ (oneFormNormSq g A) p t =
         2 * g.covectorPair p (covariantOneForm D A p t) (formOne A p) := by
@@ -134,11 +134,11 @@ theorem oneFormNormSq_rate (A : CoefficientSmoothForm E M ℝ 1) (p : M) (t : Ta
 
 /-- The standard rank-one minus metric trace stress with an arbitrary
 scalar potential. Scalar stress and the Proca mass term are instances. -/
-def covectorStress (A : CoefficientSmoothForm E M ℝ 1) (U : M → ℝ) (p : M) :
+def covectorStress (g : PseudoRiemannianMetric I₀ M) (A : CoefficientSmoothForm E M ℝ 1) (U : M → ℝ) (p : M) :
     TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p →L[ℝ] ℝ :=
   (formOne A p).smulRight (formOne A p) - (oneFormNormSq g A p / 2 + U p) • g.form p
 
-theorem covectorStress_differentiable (A : CoefficientSmoothForm E M ℝ 1)
+theorem covectorStress_differentiable (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D) (A : CoefficientSmoothForm E M ℝ 1)
     (U : M → ℝ) (p : M) (hU : MDiffAt U p) :
     BilinearDifferentiableAt (covectorStress g A U) p := by
   intro Y Z hY hZ
@@ -157,7 +157,7 @@ theorem covectorStress_differentiable (A : CoefficientSmoothForm E M ℝ 1)
   exact (hY'.mul hZ').sub (hPot.mul hpair)
 
 /-- Tensorial first derivative of the covector stress. -/
-theorem covectorStress_rate (A : CoefficientSmoothForm E M ℝ 1)
+theorem covectorStress_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D) (A : CoefficientSmoothForm E M ℝ 1)
     (U : M → ℝ) (p : M) (hU : MDiffAt U p) (t v w : TangentSpace I₀ p) :
     covariantSecondFormAt D (covectorStress g A U) p t v w =
       covariantOneForm D A p t v * formOne A p w +
@@ -228,7 +228,7 @@ end PseudoRiemannianMetric
 /-- The actual covector stress has a source identity even without closure
 or field equations. The antisymmetric derivative term is the one that
 cancels the Maxwell source in the massive Proca system. -/
-theorem covectorStress_divergence (A : CoefficientSmoothForm E M ℝ 1)
+theorem covectorStress_divergence (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D) (A : CoefficientSmoothForm E M ℝ 1)
     (U : M → ℝ) (p : M) (hU : MDiffAt U p) (w : TangentSpace I₀ p) :
     bilinearDivergence g D (covectorStress g A U) p
         (covectorStress_differentiable g D hc A U p hU) w =
@@ -264,17 +264,17 @@ theorem covectorStress_divergence (A : CoefficientSmoothForm E M ℝ 1)
 
 /-- The standard real scalar stress for a smooth function and smooth
 potential, with kinetic norm and potential measured in the actual metric. -/
-def scalarStress (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ) (V : ℝ → ℝ) :=
+def scalarStress (g : PseudoRiemannianMetric I₀ M) (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ) (V : ℝ → ℝ) :=
   covectorStress g (scalarZeroForm φ hφ).exteriorDerivative (V ∘ φ)
 
 /-- The geometric wave operator on a genuine scalar function. -/
-def scalarWave (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ) (p : M) : ℝ :=
+def scalarWave (g : PseudoRiemannianMetric I₀ M) (D : Conn) (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ) (p : M) : ℝ :=
   g.metricTrace p (covariantOneForm D (scalarZeroForm φ hφ).exteriorDerivative p)
 
 /-- The standard scalar field stress-energy identity, on the genuine
 Lorentzian or pseudo-Riemannian manifold, in any finite dimension:
 div T = (□φ - V'(φ)) dφ. -/
-theorem scalarStress_divergence (ht : D.torsion = 0)
+theorem scalarStress_divergence (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D) (ht : D.torsion = 0)
     (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ) (V : ℝ → ℝ)
     (hV : ContDiff ℝ ∞ V) (p : M) (w : TangentSpace I₀ p) :
     let hU : MDiffAt (V ∘ φ) p :=
