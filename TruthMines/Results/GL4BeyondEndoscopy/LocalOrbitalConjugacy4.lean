@@ -14,7 +14,7 @@ transport identifies the quotient measure, with no change of density. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 
-open Matrix Polynomial Set Topology MeasureTheory MeasureTheory.Measure
+open Matrix Polynomial Set Topology TopologicalSpace MeasureTheory MeasureTheory.Measure
 open scoped Classical Matrix ENNReal Topology
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Arith.Local
@@ -203,7 +203,8 @@ theorem padicOrbitalIntegral4_conj (v : FinPlace ℚ) (γ r : Matrix.GeneralLine
   have hcomp : F' ∘ translateQuotient t e he = F := by
     funext q
     obtain ⟨g,rfl⟩ := inverseCoset_surj C q
-    change descend D _ _ (translateQuotient t e he (inverseCoset C g)) = descend C _ _ (inverseCoset C g)
+    rw [Function.comp_apply]
+    dsimp only [F,F']
     rw [translateQuotient_inverseCoset,descend_inverseCoset,descend_inverseCoset]
     change f ((t*g)⁻¹*b*(t*g)) = f (g⁻¹*a*g)
     have hb : b = t*a*t⁻¹ := embedFinitePlaceGL4_conj v r γ
@@ -222,14 +223,21 @@ theorem detShellMatrixIndicator4_measurable (v : FinPlace ℚ) (r : ℕ) :
       {g | v.ord (Matrix.GeneralLinearGroup.det g) = (r:ℤ)}) :=
     (GodementJacquet.integralMatrixTest_measurable v).inter
       (isClosed_eq (v.continuous_ord.comp Matrix.GeneralLinearGroup.continuous_det) continuous_const).measurableSet
-  exact measurable_const.indicator h
+  exact (measurable_const : Measurable (fun _ : FinitePlaceGL 4 v => (1:ℂ))).indicator h
 
 theorem beLocalTestFunction4_measurable (p : ℕ) (hp : p.Prime) (k : ℕ) (v : FinPlace ℚ) :
     Measurable (beLocalTestFunction4 p hp k v) := by
   by_cases hv : v = ratPlaceOfPrime p hp
-  · simp only [beLocalTestFunction4,ite_eq_left hv]
+  · have he : beLocalTestFunction4 p hp k v = fun g =>
+        ((((residueCardSqrt v)⁻¹ : ℂˣ) ^ (3*k) : ℂ)) * detShellMatrixIndicator4 v k g := by
+      funext g
+      rw [beLocalTestFunction4,ite_eq_left hv]
+    rw [he]
     exact measurable_const.mul (detShellMatrixIndicator4_measurable v k)
-  · simp only [beLocalTestFunction4,ite_eq_right hv]
+  · have he : beLocalTestFunction4 p hp k v = detShellMatrixIndicator4 v 0 := by
+      funext g
+      rw [beLocalTestFunction4,ite_eq_right hv]
+    rw [he]
     exact detShellMatrixIndicator4_measurable v 0
 
 end TruthMines.Results.GL4BeyondEndoscopy
