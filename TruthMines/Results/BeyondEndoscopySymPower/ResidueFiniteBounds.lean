@@ -442,6 +442,177 @@ private theorem finiteZeta_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y�
       qval (qExpPhase y 12)*(-I/(y:ℂ)+1/24)) by ring]
   exact (norm_add_le _ _).trans ((add_le_add hsum hvertex).trans (by norm_num))
 
+private theorem finiteSlope_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y≤32) :
+    ‖finiteZetaSlope (y:ℝ) - qval (qSlope y)‖ ≤ 1/200 := by
+  have hy0 : (0:ℚ)≤y := by linarith
+  have hyR : (1/2:ℝ)≤y := by
+    have h : ((1/2:ℚ):ℝ)≤(y:ℝ) := by exact_mod_cast hy
+    simpa using h
+  have hy_pos : 0 < (y:ℝ) := by linarith
+  have h_inv : 1/(y:ℝ) ≤ 2 := (div_le_iff₀ hy_pos).mpr (by linarith)
+  have h_inv_sq : 1/(y:ℝ)^2 ≤ 4 := by
+    rw [← one_pow 2,← div_pow]
+    exact pow_le_pow_left₀ (by positivity) h_inv 2
+  rw [qval_Slope, finiteZetaSlope]
+  have hsum : ‖(∑ j∈Finset.range 11, (-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*
+      eNative (y:ℝ) (j+1)) -
+      ∑ j∈Finset.range 11, (-I*(qLog (j+1):ℂ)/((j+1:ℕ):ℂ))*qval (qExpPhase y (j+1))‖ ≤
+        1/800 := by
+    rw [← Finset.sum_sub_distrib]
+    apply (norm_sum_le _ _).trans
+    calc
+      ∑ j∈Finset.range 11,
+          ‖(-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*eNative (y:ℝ) (j+1) -
+            (-I*(qLog (j+1):ℂ)/((j+1:ℕ):ℂ))*qval (qExpPhase y (j+1))‖ ≤
+        ∑ j∈Finset.range 11, (5/2/10000+1/1000000*(1+1/10000))/((j+1:ℕ):ℝ) := by
+        apply Finset.sum_le_sum
+        intro j hj
+        have hj' : j+1≤12 := by have := Finset.mem_range.mp hj; omega
+        have hL := log_nat_le_two_half (by omega : 1≤j+1) hj'
+        have hlog := qLog_error (by omega : 1≤j+1) hj'
+        have hE := qExpPhase_error hy0 hy' (by omega : 1≤j+1) hj'
+        change ‖eNative (y:ℝ) (j+1) - qval (qExpPhase y (j+1))‖≤_ at hE
+        have hQ := qExp_norm_le hy0 hy' (by omega : 1≤j+1) hj'
+        have hc : ‖-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ)‖ ≤
+            (5/2:ℝ)/((j+1:ℕ):ℝ) := by
+          rw [norm_div,norm_mul,norm_neg,Complex.norm_I,one_mul,Complex.norm_real,
+            Real.norm_of_nonneg hL.1,Complex.norm_natCast]
+          exact div_le_div_of_nonneg_right hL.2 (by positivity)
+        have hcd : ‖-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ) -
+            (-I*(qLog (j+1):ℂ)/((j+1:ℕ):ℂ))‖ ≤
+            (1/1000000:ℝ)/((j+1:ℕ):ℝ) := by
+          rw [← sub_div,← mul_sub,← show ((qLog (j+1):ℝ):ℂ) = (qLog (j+1):ℂ) by norm_cast,
+            ← Complex.ofReal_sub,norm_div,norm_mul,norm_neg,Complex.norm_I,one_mul,
+            Complex.norm_real,Real.norm_eq_abs,Complex.norm_natCast]
+          exact div_le_div_of_nonneg_right hlog (by positivity)
+        refine (norm_product_error _ _ _ _).trans ?_
+        have h := add_le_add (mul_le_mul hc hE (norm_nonneg _) (by positivity))
+          (mul_le_mul hcd hQ (norm_nonneg _) (by positivity))
+        convert h using 1
+        ring
+      _ ≤ 1/800 := by
+        rw [show (∑ j∈Finset.range 11, (5/2/10000+1/1000000*(1+1/10000))/((j+1:ℕ):ℝ)) =
+          (5/2/10000+1/1000000*(1+1/10000))*(∑ j∈Finset.range 11,1/((j+1:ℕ):ℝ)) by
+            rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro j _; ring]
+        have h := mul_le_mul_of_nonneg_left finiteHarmonic_le
+          (by norm_num : (0:ℝ)≤5/2/10000+1/1000000*(1+1/10000))
+        linarith
+  let C : ℂ := (-(Real.log (12:ℝ):ℂ)/((y:ℝ):ℂ)) +
+    I*(1/((y:ℝ):ℂ)^2-(Real.log (12:ℝ):ℂ)/24)
+  let Qc : ℂ := (-(qLog 12:ℂ)/(y:ℂ)) + I*(1/(y:ℂ)^2-(qLog 12:ℂ)/24)
+  have hL := log_nat_le_two_half (n:=12) (by omega) (by omega)
+  have hlog := qLog_error (n:=12) (by omega) (by omega)
+  have hE := qExpPhase_error hy0 hy' (n:=12) (by omega) (by omega)
+  change ‖eNative (y:ℝ) 12 - qval (qExpPhase y 12)‖≤_ at hE
+  have hQ := qExp_norm_le hy0 hy' (n:=12) (by omega) (by omega)
+  have hC : ‖C‖≤10 := by
+    dsimp [C]
+    refine (norm_add_le _ _).trans ?_
+    rw [norm_div,norm_neg,Complex.norm_real,Real.norm_of_nonneg hL.1,
+      Complex.norm_real,Real.norm_of_nonneg hy_pos.le,norm_mul,Complex.norm_I,one_mul]
+    refine (add_le_add_left (norm_sub_le _ _) _).trans ?_
+    rw [norm_div,norm_one,norm_pow,Complex.norm_real,Real.norm_of_nonneg hy_pos.le,
+      norm_div,Complex.norm_real,Real.norm_of_nonneg hL.1,Complex.norm_ofNat]
+    have hh := mul_le_mul hL.2 h_inv (by positivity) (by norm_num)
+    rw [← div_eq_mul_inv] at hh
+    linarith
+  have hCd : ‖C-Qc‖≤3/1000000 := by
+    rw [show C-Qc =
+      -(((Real.log (12:ℝ)-(qLog 12:ℝ)):ℝ):ℂ)/((y:ℝ):ℂ) -
+        I*(((Real.log (12:ℝ)-(qLog 12:ℝ)):ℝ):ℂ)/24 by
+          dsimp [C,Qc]; push_cast; ring]
+    refine (norm_sub_le _ _).trans ?_
+    rw [norm_div,norm_neg,Complex.norm_real,Real.norm_eq_abs,Complex.norm_real,
+      Real.norm_of_nonneg hy_pos.le,norm_div,norm_mul,Complex.norm_I,one_mul,
+      Complex.norm_real,Real.norm_eq_abs,Complex.norm_ofNat]
+    have hh := mul_le_mul hlog h_inv (by positivity) (by norm_num)
+    rw [← div_eq_mul_inv] at hh
+    linarith
+  have hvertex : ‖eNative (y:ℝ) 12*C-qval (qExpPhase y 12)*Qc‖≤1/500 := by
+    rw [mul_comm (eNative (y:ℝ) 12),mul_comm (qval (qExpPhase y 12))]
+    exact (norm_product_error _ _ _ _).trans
+      ((add_le_add (mul_le_mul hC hE (norm_nonneg _) (by norm_num))
+        (mul_le_mul hCd hQ (norm_nonneg _) (by norm_num))).trans (by norm_num))
+  change ‖(∑ j∈Finset.range 11, (-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*
+      eNative (y:ℝ) (j+1)) + eNative (y:ℝ) 12*C -
+      ((∑ j∈Finset.range 11, (-I*(qLog (j+1):ℂ)/((j+1:ℕ):ℂ))*
+      qval (qExpPhase y (j+1))) + qval (qExpPhase y 12)*Qc)‖ ≤ _
+  rw [add_sub_add_comm]
+  exact (norm_add_le _ _).trans ((add_le_add hsum hvertex).trans (by norm_num))
+
+private theorem eNative_lipschitz {n : ℕ} (hn : 1≤n) (y c : ℝ) :
+    ‖eNative y n - eNative c n‖ ≤ |y-c| * Real.log (n:ℝ) := by
+  unfold eNative
+  apply (exp_I_lipschitz _ _).trans
+  rw [show -y*Real.log (n:ℝ) - -c*Real.log (n:ℝ) = -(y-c)*Real.log (n:ℝ) by ring,
+    abs_mul,abs_neg,abs_of_nonneg (Real.log_nonneg (by exact_mod_cast hn))]
+
+private theorem eNative_linear_error {n : ℕ} (hn : 1≤n) (y c : ℝ)
+    (h : |y-c|*Real.log (n:ℝ)≤1) :
+    ‖eNative y n - eNative c n -
+      ((y-c:ℝ):ℂ)*((-I*(Real.log (n:ℝ):ℂ))*eNative c n)‖ ≤
+      (y-c)^2*(Real.log (n:ℝ))^2 := by
+  let z : ℂ := I*((-(y-c)*Real.log (n:ℝ):ℝ):ℂ)
+  have hz : ‖z‖ = |y-c|*Real.log (n:ℝ) := by
+    dsimp [z]; rw [norm_mul,Complex.norm_I,one_mul,Complex.norm_real,Real.norm_eq_abs,
+      abs_mul,abs_neg,abs_of_nonneg (Real.log_nonneg (by exact_mod_cast hn))]
+  have he : eNative y n = eNative c n * Complex.exp z := by
+    unfold eNative z
+    rw [← Complex.exp_add]
+    congr 1
+    push_cast
+    ring
+  rw [he,show eNative c n * Complex.exp z - eNative c n -
+      ((y-c:ℝ):ℂ)*((-I*(Real.log (n:ℝ):ℂ))*eNative c n) =
+        eNative c n*(Complex.exp z-1-z) by dsimp [z]; push_cast; ring,
+    norm_mul,eNative_norm,one_mul]
+  have h' := Complex.norm_exp_sub_one_sub_id_le (show ‖z‖≤1 by rwa [hz])
+  rw [hz,mul_pow,sq_abs] at h'
+  exact h'
+
+private def poleFactor (y : ℝ) : ℂ := -I/(y:ℂ)+1/24
+private def poleSlope (y : ℝ) : ℂ := I/(y:ℂ)^2
+
+private theorem poleFactor_norm_le {a y : ℝ} (ha : 0<a) (hy : a≤y) :
+    ‖poleFactor y‖ ≤ 1/a+1/24 := by
+  unfold poleFactor
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_div,norm_neg,Complex.norm_I,Complex.norm_real,
+    Real.norm_of_nonneg (ha.trans_le hy).le,show ‖(1/24:ℂ)‖=1/24 by norm_num]
+  exact add_le_add_right (one_div_le_one_div_of_le ha hy) _
+
+private theorem poleFactor_lipschitz {a y c : ℝ} (ha : 0<a) (hy : a≤y) (hc : a≤c) :
+    ‖poleFactor y - poleFactor c‖ ≤ |y-c|/a^2 := by
+  have hy0 := ha.trans_le hy
+  have hc0 := ha.trans_le hc
+  have he : poleFactor y-poleFactor c = I*((y-c:ℝ):ℂ)/((y:ℂ)*(c:ℂ)) := by
+    unfold poleFactor
+    push_cast
+    field_simp [ofReal_ne_zero.mpr hy0.ne',ofReal_ne_zero.mpr hc0.ne']
+    ring
+  rw [he,norm_div,norm_mul,Complex.norm_I,one_mul,Complex.norm_real,Real.norm_eq_abs,
+    norm_mul,Complex.norm_real,Complex.norm_real,Real.norm_of_nonneg hy0.le,
+    Real.norm_of_nonneg hc0.le]
+  exact div_le_div_of_nonneg_left (abs_nonneg _) (by positivity)
+    (by rw [pow_two]; exact mul_le_mul hy hc ha.le hy0.le)
+
+private theorem poleFactor_linear_error {a y c : ℝ} (ha : 0<a) (hy : a≤y) (hc : a≤c) :
+    ‖poleFactor y-poleFactor c-((y-c:ℝ):ℂ)*poleSlope c‖ ≤ (y-c)^2/a^3 := by
+  have hy0 := ha.trans_le hy
+  have hc0 := ha.trans_le hc
+  have he : poleFactor y-poleFactor c-((y-c:ℝ):ℂ)*poleSlope c =
+      -I*((((y-c)^2):ℝ):ℂ)/((y:ℂ)*(c:ℂ)^2) := by
+    unfold poleFactor poleSlope
+    push_cast
+    field_simp [ofReal_ne_zero.mpr hy0.ne',ofReal_ne_zero.mpr hc0.ne']
+    ring
+  rw [he,norm_div,norm_mul,norm_neg,Complex.norm_I,one_mul,Complex.norm_real,
+    Real.norm_of_nonneg (sq_nonneg _),norm_mul,norm_pow,Complex.norm_real,
+    Complex.norm_real,Real.norm_of_nonneg hy0.le,Real.norm_of_nonneg hc0.le]
+  apply div_le_div_of_nonneg_left (sq_nonneg _) (by positivity)
+  rw [pow_succ]
+  exact mul_le_mul (pow_le_pow_left₀ ha.le hc 2) hy ha.le (by positivity) |>.trans_eq (by ring)
+
 end
 
 end TruthMines.Results.BeyondEndoscopySymPower

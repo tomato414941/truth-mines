@@ -296,7 +296,6 @@ private theorem xi_one_imag_near_bounds {y : ℝ} (hy : |y|≤1) :
     have h : A.re = -y^2*(completedRiemannZeta₀ s).re - y*(completedRiemannZeta₀ s).im := by
       dsimp [A,s]
       simp [Complex.mul_re,Complex.mul_im,pow_two]
-      ring
     rw [h]
     refine (abs_sub _ _).trans ?_
     rw [abs_mul,abs_mul,abs_neg,abs_of_nonneg (sq_nonneg y)]
@@ -382,9 +381,12 @@ def normalizedSquareResidue (κ : ℕ) (t : ℝ) : ℝ :=
 theorem normalizedSquareResidue_near {κ : ℕ} (hκ : 2≤κ) {t : ℝ}
     (ht : 0<t) (ht' : t≤1/4) : normalizedSquareResidue κ t ≤ 7/6 := by
   let a : ℝ := (κ:ℝ)-1/2
-  have ha : 3/2≤a := by have h : (2:ℝ)≤(κ:ℝ) := by exact_mod_cast hκ; dsimp [a]; linarith
+  have ha : 3/2≤a := by
+    have h : (2:ℝ)≤(κ:ℝ) := by exact_mod_cast hκ
+    dsimp [a]
+    linarith
   let d := ‖(a:ℂ)+I*(t:ℂ)‖
-  have hd_sq : d^2=a^2+t^2 := by dsimp [d]; rw [← Complex.normSq_eq_norm_sq]; simp [Complex.normSq_apply,pow_two]; ring
+  have hd_sq : d^2=a^2+t^2 := by dsimp [d]; rw [← Complex.normSq_eq_norm_sq]; simp [Complex.normSq_apply,pow_two]
   have hd_ge : a≤d := by have h:=Complex.re_le_norm ((a:ℂ)+I*(t:ℂ)); simpa [d] using h
   have hd : 0<d := lt_of_lt_of_le (by linarith) hd_ge
   let u := a/d
