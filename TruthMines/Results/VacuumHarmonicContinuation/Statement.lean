@@ -27,19 +27,39 @@ def waveTime (m : Tensor) (U : Set V) : Prop :=
 def causal (m : Mat) (v : Col) : Prop :=
   0 ≤ v 0 ∧ dotProduct v (m.mulVec v) ≤ 0
 
-/-- The Hessian of coordinate time is minus the zeroth Christoffel
-matrix. Allow large Hessians when the lapse increases fast enough in
-every future causal direction. -/
-def oneSide (m : Tensor) (q : V) (η b : ℝ) : Prop :=
-  ∀ v : Col, causal (m q) v → ∀ i j : Idx,
-    η * |Coordinate.christoffel dx m q 0 i j| * v 0 ≤
-      (∑ a, v a * dx a (fun y => Real.log (lapse (m y))) q) + b * v 0
+def spatialFrame (m : Mat) (e : Fin 3 → Col) : Prop :=
+  (∀ i, e i 0 = 0) ∧
+    ∀ i j, dotProduct (e i) (m.mulVec (e j)) = if i = j then 1 else 0
+
+/-- Minus lapse squared times the spacetime Hessian of the time coordinate.
+On spatial arguments this is minus the lapse times the second fundamental
+form in the sign convention of Burtscher, Grant and LeFloch. -/
+def clockForm (m : Tensor) (p : V) (x y : Col) : ℝ :=
+  lapse (m p)^2 * ∑ i, x i * ∑ j, y j * Coordinate.christoffel dx m p 0 i j
+
+def quadratic (A : Fin 3 → Fin 3 → ℝ) (r : ℝ) (x : Fin 3 → ℝ) : ℝ :=
+  ((∑ i, A i i) + r) * (∑ i, x i ^ 2) - 2 * ∑ i, ∑ j, x i * A i j * x j
+
+def alternating (a u v : Fin 3 → ℝ) : ℝ :=
+  a 0 * (u 1 * v 2 - u 2 * v 1) + a 1 * (u 2 * v 0 - u 0 * v 2) +
+    a 2 * (u 0 * v 1 - u 1 * v 0)
+
+/-- The quadratic form of rI minus the symmetric block matrix in
+Burtscher--Grant--LeFloch Proposition 2.5 is nonnegative. The block matrix's largest
+eigenvalue is the critical root of their Definition 2.3. -/
+def blockBound (A : Fin 3 → Fin 3 → ℝ) (a : Fin 3 → ℝ) (r : ℝ) : Prop :=
+  ∀ u v : Fin 3 → ℝ, 0 ≤ quadratic A r u + quadratic A r v + 2 * alternating a u v
+
+def criticalBound (m : Tensor) (p : V) (r : ℝ) : Prop :=
+  ∀ e : Fin 3 → Col, spatialFrame (m p) e →
+    blockBound (fun i j => clockForm m p (e i) (e j))
+      (fun i => clockForm m p (e i) (normal (m p))) r
 
 def integrated (m : Tensor) (R : ℝ) : Prop :=
-  ∃ η : ℝ, 0 < η ∧ ∃ b : ℝ → ℝ, ContinuousOn b (Ico (-R) 0) ∧
+  ∃ b : ℝ → ℝ, ContinuousOn b (Ico (-R) 0) ∧
     (∀ t ∈ Ico (-R) 0, 0 ≤ b t) ∧
     (∃ C : ℝ, ∀ t ∈ Ico (-R) 0, (∫ s in (-R)..t, b s) ≤ C) ∧
-    ∀ q ∈ outer R, oneSide m q η (b (q 0))
+    ∀ q ∈ outer R, criticalBound m q (b (q 0))
 
 def velocity (v : Col) : Space :=
   WithLp.toLp 2 (fun i => v i.succ)
