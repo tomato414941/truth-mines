@@ -64,7 +64,8 @@ theorem realGLWeighted_ac_Haar4 : realGLWeighted 4 ≪ realGLHaar 4 := by
 theorem realGLWeighted_inv_left4 (S : RealGL4) :
     MeasurePreserving (fun g : RealGL4 => S*g⁻¹) (realGLWeighted 4) (realGLWeighted 4) := by
   let : IsHaarMeasure (realGLHaar 4) := realGLHaar_isHaar 4
-  have hm := (measurePreserving_mul_left (realGLHaar 4) S).comp (realGLHaar_inv_measurePreserving 4)
+  have hm : MeasurePreserving (fun g : RealGL4 => S*g⁻¹) (realGLHaar 4) (realGLHaar 4) :=
+    (measurePreserving_mul_left (realGLHaar 4) S).comp (realGLHaar_inv_measurePreserving 4)
   obtain ⟨c,_,_,h⟩ := realGLWeighted_eq_smul_Haar4
   rw [h]
   exact ⟨hm.measurable,by rw [Measure.map_smul,hm.map_eq]⟩
