@@ -39,7 +39,11 @@ def HasMeromorphicHasseWeilL {K : Type*} [Field K] [NumberField K]
 where `vol_Tam(W(𝔸_F)) = (adelicTamagawaMeasure W Set.univ).toReal` combines the discriminant
 factor `|discr F|^{-1/2}`, all real and complex archimedean periods, all nonarchimedean local
 Tamagawa numbers `c_v(W/F)`, and all local differential scaling factors relative to `v`-minimal
-Weierstrass equations. -/
+Weierstrass equations. Here the complex gauge is `|ω ∧ ω̄|` (twice the
+period lattice covolume), not an extra factor of two per complex place.
+The regulator pairing has diagonal twice the relative canonical height.
+`Nat.card` is zero for an infinite group; the finiteness condition is
+separate in `StrongBSD`. -/
 def bsdLeadingTerm (F : IntermediateField ℚ ℂ) [NumberField F]
     (W : WeierstrassCurve F) [W.IsElliptic] : ℝ :=
   ((Nat.card (pointSha F W) : ℝ) *

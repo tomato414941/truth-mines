@@ -3,11 +3,11 @@ module
 public import Mathlib.GroupTheory.PGroup
 public import TruthMines.Core.NumberTheory.Arith.Adelic.Often
 public import TruthMines.Core.NumberTheory.Arith.Place.LocalGlobal
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ContinuousCorestriction
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.IndexTwoCorestriction
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.Control
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.QuadraticBaseChange
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.ModelInvariance
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.SelmerShaStructure
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.PointModelChange
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.ShaFiniteness
 
 /-!
 # Tate–Shafarevich Base-Change Descent, Quadratic-Twist Splitting, and `2`-Power Ratio Theorem
@@ -46,7 +46,7 @@ noncomputable section
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
 
 open CategoryTheory groupCohomology Module WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory
@@ -147,12 +147,6 @@ def primary_odd_equiv_of_two_isogeny {M₁ M₂ : Type*} [AddCommGroup M₁] [Ad
       rw [map_nsmul, hΨΦ y.1, ← mul_nsmul, hc2, add_nsmul, hk, zero_add, one_nsmul]
   exact (AddEquiv.ofBijective ψ_hom hbij).symm
 
-private theorem card_nsmul_eq_zero_of_finite {A : Type*} [AddGroup A] [Finite A] (x : A) :
-    Nat.card A • x = 0 := by
-  let _ : Fintype A := Fintype.ofFinite A
-  rw [Nat.card_eq_fintype_card]
-  exact card_nsmul_eq_zero
-
 /-- Coprime Chinese-Remainder decomposition `G ≃+ G[a] × G[b]` of an abelian group killed by `a * b`
 whenever `Nat.Coprime a b`. -/
 def addGroupEquivTorsionByProd {G : Type*} [AddCommGroup G] {a b : ℕ}
@@ -214,11 +208,11 @@ theorem exists_two_pow_card_of_two_isogeny {M₁ M₂ : Type*} [AddCommGroup M�
     (Nat.prime_two.coprime_iff_not_dvd.mpr hM_odd.not_two_dvd_nat).pow_left k₂
   have hkill₁ (y : M₁) : (2 ^ k₁ * M) • y = 0 := by
     dsimp [M]
-    rw [← mul_assoc, ← hcard₁, mul_nsmul, card_nsmul_eq_zero_of_finite y, nsmul_zero]
+    rw [← mul_assoc, ← hcard₁, mul_nsmul, card_nsmul_eq_zero' (x := y), nsmul_zero]
   have hkill₂ (x : M₂) : (2 ^ k₂ * M) • x = 0 := by
     dsimp [M]
     rw [show 2 ^ k₂ * (m₁ * m₂) = (2 ^ k₂ * m₂) * m₁ by ring, ← hcard₂, mul_nsmul,
-      card_nsmul_eq_zero_of_finite x, nsmul_zero]
+      card_nsmul_eq_zero' (x := x), nsmul_zero]
   let e₁ := addGroupEquivTorsionByProd hcop₁ hkill₁
   let e₂ := addGroupEquivTorsionByProd hcop₂ hkill₂
   have hpg₁ : IsPGroup 2 (Multiplicative (AddSubgroup.torsionBy M₁ ((2 ^ k₁ : ℕ) : ℤ))) := by
@@ -327,7 +321,7 @@ theorem finite_pointSha_of_le
   refine ⟨Module.finrank F L * N, mul_ne_zero hd hN, fun x ↦ ?_⟩
   have hNx : pointShaRestrict hFL W (N • x) = 0 := by
     rw [map_nsmul]
-    exact card_nsmul_eq_zero_of_finite (pointShaRestrict hFL W x)
+    exact card_nsmul_eq_zero' (x := pointShaRestrict hFL W x)
   rw [mul_comm, mul_nsmul]
   exact finrank_nsmul_eq_zero_of_pointShaRestrict_eq_zero hFL W (N • x) hNx
 
@@ -366,444 +360,7 @@ theorem card_pointSha_le_of_le
 
 end ArbitraryExtensionShaDescent
 
-/-! ## Section 3: Explicit Degree-`1` Trace for Index-`2` Open Normal Subgroups -/
 
-section IndexTwoContinuousTrace
-
-open scoped Topology
-
-variable {G : Type} [Group G]
-
-theorem idx2_sq_mem (N : Subgroup G) (g₀ : G) (hg₀ : g₀ ∉ N)
-    (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) :
-    g₀ * g₀ ∈ N := by
-  rcases hcov g₀⁻¹ with h1 | h2
-  · exact absurd (N.inv_mem_iff.mp h1) hg₀
-  · have h3 := N.inv_mem h2
-    simpa only [mul_inv_rev, inv_inv] using h3
-
-theorem idx2_mul_mem_of_not_mem (N : Subgroup G) [N.Normal] (g₀ : G) (hg₀ : g₀ ∉ N)
-    (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) {x : G} (hx : x ∉ N) :
-    g₀ * x ∈ N := by
-  have hx' : x * g₀⁻¹ ∈ N := (hcov x).resolve_left hx
-  have hc : g₀ * (x * g₀⁻¹) * g₀⁻¹ ∈ N := Subgroup.Normal.conj_mem ‹_› _ hx' g₀
-  have hm : (g₀ * (x * g₀⁻¹) * g₀⁻¹) * (g₀ * g₀) ∈ N :=
-    N.mul_mem hc (idx2_sq_mem N g₀ hg₀ hcov)
-  convert hm using 1
-  group
-
-theorem idx2_mul_not_mem_of_mem (N : Subgroup G) (g₀ : G) (hg₀ : g₀ ∉ N)
-    {x : G} (hx : x ∈ N) :
-    g₀ * x ∉ N := by
-  intro h
-  apply hg₀
-  have h1 := N.mul_mem h (N.inv_mem hx)
-  simpa only [mul_assoc, mul_inv_cancel, mul_one] using h1
-
-def idx2Retract (N : Subgroup G) (g₀ : G) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) (x : G) : N :=
-  if hx : x ∈ N then ⟨x, hx⟩ else ⟨x * g₀⁻¹, (hcov x).resolve_left hx⟩
-
-theorem idx2Retract_of_mem (N : Subgroup G) (g₀ : G) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N)
-    {x : G} (hx : x ∈ N) :
-    idx2Retract N g₀ hcov x = ⟨x, hx⟩ := by
-  simp only [idx2Retract, hx, ↓reduceDIte]
-
-theorem idx2Retract_of_not_mem (N : Subgroup G) (g₀ : G) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N)
-    {x : G} (hx : x ∉ N) :
-    idx2Retract N g₀ hcov x = ⟨x * g₀⁻¹, (hcov x).resolve_left hx⟩ := by
-  simp only [idx2Retract, hx, ↓reduceDIte]
-
-theorem idx2Retract_left_mul (N : Subgroup G) (g₀ : G) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N)
-    (s : N) (x : G) :
-    idx2Retract N g₀ hcov (s.val * x) = s * idx2Retract N g₀ hcov x := by
-  by_cases hx : x ∈ N
-  · have hsx : s.val * x ∈ N := N.mul_mem s.prop hx
-    rw [idx2Retract_of_mem N g₀ hcov hsx, idx2Retract_of_mem N g₀ hcov hx]
-    rfl
-  · have hsx : s.val * x ∉ N := by
-      intro h
-      apply hx
-      have h1 := N.mul_mem (N.inv_mem s.prop) h
-      simpa only [inv_mul_cancel_left] using h1
-    rw [idx2Retract_of_not_mem N g₀ hcov hsx, idx2Retract_of_not_mem N g₀ hcov hx]
-    ext
-    exact mul_assoc s.val x g₀⁻¹
-
-theorem continuous_idx2Retract [TopologicalSpace G] [IsTopologicalGroup G]
-    (N : Subgroup G) (hN_open : IsOpen (N : Set G))
-    (g₀ : G) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) :
-    Continuous (idx2Retract N g₀ hcov) := by
-  refine Continuous.subtype_mk (continuous_iff_continuousAt.mpr fun x₀ ↦ ?_) _
-  by_cases hx₀ : x₀ ∈ N
-  · have h_ev : (fun x : G ↦ (idx2Retract N g₀ hcov x : G)) =ᶠ[𝓝 x₀] id :=
-      Filter.eventually_of_mem (hN_open.mem_nhds hx₀) fun x hx ↦
-        congrArg Subtype.val (idx2Retract_of_mem N g₀ hcov hx)
-    exact continuousAt_id.congr h_ev.symm
-  · have h_closed : IsClosed (N : Set G) := N.isClosed_of_isOpen hN_open
-    have h_ev : (fun x : G ↦ (idx2Retract N g₀ hcov x : G)) =ᶠ[𝓝 x₀] fun x : G ↦ x * g₀⁻¹ :=
-      Filter.eventually_of_mem (h_closed.isOpen_compl.mem_nhds hx₀) fun x hx ↦
-        congrArg Subtype.val (idx2Retract_of_not_mem N g₀ hcov hx)
-    exact (continuous_id.mul continuous_const).continuousAt.congr h_ev.symm
-
-def idx2TraceFun (N : Subgroup G) (g₀ : G) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N)
-    (A : Rep ℤ G) (z : N → A) (x : G) : A :=
-  z (idx2Retract N g₀ hcov x) + A.ρ g₀⁻¹ (z (idx2Retract N g₀ hcov (g₀ * x)))
-
-theorem idx2TraceFun_of_mem (N : Subgroup G) [N.Normal] (g₀ : G) (hg₀ : g₀ ∉ N)
-    (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) (A : Rep ℤ G) (z : N → A)
-    {x : G} (hx : x ∈ N) :
-    idx2TraceFun N g₀ hcov A z x =
-      z ⟨x, hx⟩ + A.ρ g₀⁻¹ (z ⟨g₀ * x * g₀⁻¹, Subgroup.Normal.conj_mem ‹_› x hx g₀⟩) := by
-  unfold idx2TraceFun
-  rw [idx2Retract_of_mem N g₀ hcov hx,
-    idx2Retract_of_not_mem N g₀ hcov (idx2_mul_not_mem_of_mem N g₀ hg₀ hx)]
-
-theorem idx2TraceFun_of_not_mem (N : Subgroup G) [N.Normal] (g₀ : G) (hg₀ : g₀ ∉ N)
-    (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) (A : Rep ℤ G) (z : N → A)
-    {x : G} (hx : x ∉ N) :
-    idx2TraceFun N g₀ hcov A z x =
-      z ⟨x * g₀⁻¹, (hcov x).resolve_left hx⟩ +
-        A.ρ g₀⁻¹ (z ⟨g₀ * x, idx2_mul_mem_of_not_mem N g₀ hg₀ hcov hx⟩) := by
-  unfold idx2TraceFun
-  rw [idx2Retract_of_not_mem N g₀ hcov hx,
-    idx2Retract_of_mem N g₀ hcov (idx2_mul_mem_of_not_mem N g₀ hg₀ hcov hx)]
-
-theorem idx2TraceFun_isLocallyConstant [TopologicalSpace G] [IsTopologicalGroup G]
-    (N : Subgroup G) (hN_open : IsOpen (N : Set G))
-    (g₀ : G) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) (A : Rep ℤ G)
-    {z : N → A} (hz : IsLocallyConstant z) :
-    IsLocallyConstant (idx2TraceFun N g₀ hcov A z) := by
-  have hret := continuous_idx2Retract N hN_open g₀ hcov
-  have h₁ : IsLocallyConstant (fun x : G ↦ z (idx2Retract N g₀ hcov x)) :=
-    hz.comp_continuous hret
-  have h₂ : IsLocallyConstant (fun x : G ↦ z (idx2Retract N g₀ hcov (g₀ * x))) :=
-    hz.comp_continuous (hret.comp (continuous_const.mul continuous_id))
-  exact h₁.add (h₂.comp (A.ρ g₀⁻¹))
-
-theorem idx2TraceFun_mem_cocycles₁ (N : Subgroup G) [N.Normal] (g₀ : G) (hg₀ : g₀ ∉ N)
-    (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) (A : Rep ℤ G)
-    (z : cocycles₁ (Rep.res N.subtype A)) :
-    idx2TraceFun N g₀ hcov A z ∈ cocycles₁ A := by
-  rw [mem_cocycles₁_iff]
-  intro g₁ g₂
-  have hzcoc := (mem_cocycles₁_iff z).mp z.prop
-  by_cases hg₁ : g₁ ∈ N
-  · let s₁ : N := ⟨g₁, hg₁⟩
-    let u₁ : N := ⟨g₀ * g₁ * g₀⁻¹, Subgroup.Normal.conj_mem ‹_› g₁ hg₁ g₀⟩
-    have hr₁ : idx2Retract N g₀ hcov (g₁ * g₂) = s₁ * idx2Retract N g₀ hcov g₂ :=
-      idx2Retract_left_mul N g₀ hcov s₁ g₂
-    have hmul_u : g₀ * (g₁ * g₂) = u₁.val * (g₀ * g₂) := by dsimp [u₁]; group
-    have hr₂ : idx2Retract N g₀ hcov (g₀ * (g₁ * g₂)) = u₁ * idx2Retract N g₀ hcov (g₀ * g₂) := by
-      rw [hmul_u]
-      exact idx2Retract_left_mul N g₀ hcov u₁ (g₀ * g₂)
-    have hr₁0 : idx2Retract N g₀ hcov g₁ = s₁ := idx2Retract_of_mem N g₀ hcov hg₁
-    have hr₂0 : idx2Retract N g₀ hcov (g₀ * g₁) = u₁ :=
-      idx2Retract_of_not_mem N g₀ hcov (idx2_mul_not_mem_of_mem N g₀ hg₀ hg₁)
-    unfold idx2TraceFun
-    rw [hr₁, hr₂, hr₁0, hr₂0, hzcoc s₁ _, hzcoc u₁ _]
-    have hρ₁ : (Rep.res N.subtype A).ρ s₁ (z (idx2Retract N g₀ hcov g₂)) =
-        A.ρ g₁ (z (idx2Retract N g₀ hcov g₂)) := rfl
-    have hρ₂ : (Rep.res N.subtype A).ρ u₁ (z (idx2Retract N g₀ hcov (g₀ * g₂))) =
-        A.ρ (g₀ * g₁ * g₀⁻¹) (z (idx2Retract N g₀ hcov (g₀ * g₂))) := rfl
-    rw [hρ₁, hρ₂, map_add, map_add]
-    have hcomm : A.ρ g₀⁻¹ (A.ρ (g₀ * g₁ * g₀⁻¹) (z (idx2Retract N g₀ hcov (g₀ * g₂)))) =
-        A.ρ g₁ (A.ρ g₀⁻¹ (z (idx2Retract N g₀ hcov (g₀ * g₂)))) := by
-      rw [← Module.End.mul_apply, ← A.ρ.map_mul, ← Module.End.mul_apply, ← A.ρ.map_mul]
-      congr 1
-      group
-    rw [hcomm]
-    abel
-  · let v₁ : N := ⟨g₁ * g₀⁻¹, (hcov g₁).resolve_left hg₁⟩
-    let w₁ : N := ⟨g₀ * g₁, idx2_mul_mem_of_not_mem N g₀ hg₀ hcov hg₁⟩
-    have hmul_v : g₁ * g₂ = v₁.val * (g₀ * g₂) := by dsimp [v₁]; group
-    have hr₁ : idx2Retract N g₀ hcov (g₁ * g₂) = v₁ * idx2Retract N g₀ hcov (g₀ * g₂) := by
-      rw [hmul_v]
-      exact idx2Retract_left_mul N g₀ hcov v₁ (g₀ * g₂)
-    have hmul_w : g₀ * (g₁ * g₂) = w₁.val * g₂ := by dsimp [w₁]; group
-    have hr₂ : idx2Retract N g₀ hcov (g₀ * (g₁ * g₂)) = w₁ * idx2Retract N g₀ hcov g₂ := by
-      rw [hmul_w]
-      exact idx2Retract_left_mul N g₀ hcov w₁ g₂
-    have hr₁0 : idx2Retract N g₀ hcov g₁ = v₁ := idx2Retract_of_not_mem N g₀ hcov hg₁
-    have hr₂0 : idx2Retract N g₀ hcov (g₀ * g₁) = w₁ :=
-      idx2Retract_of_mem N g₀ hcov (idx2_mul_mem_of_not_mem N g₀ hg₀ hcov hg₁)
-    unfold idx2TraceFun
-    rw [hr₁, hr₂, hr₁0, hr₂0, hzcoc v₁ _, hzcoc w₁ _]
-    have hρ₁ : (Rep.res N.subtype A).ρ v₁ (z (idx2Retract N g₀ hcov (g₀ * g₂))) =
-        A.ρ (g₁ * g₀⁻¹) (z (idx2Retract N g₀ hcov (g₀ * g₂))) := rfl
-    have hρ₂ : (Rep.res N.subtype A).ρ w₁ (z (idx2Retract N g₀ hcov g₂)) =
-        A.ρ (g₀ * g₁) (z (idx2Retract N g₀ hcov g₂)) := rfl
-    rw [hρ₁, hρ₂, map_add, map_add]
-    have hc₁ : A.ρ (g₁ * g₀⁻¹) (z (idx2Retract N g₀ hcov (g₀ * g₂))) =
-        A.ρ g₁ (A.ρ g₀⁻¹ (z (idx2Retract N g₀ hcov (g₀ * g₂)))) := by
-      rw [A.ρ.map_mul, Module.End.mul_apply]
-    have hc₂ : A.ρ g₀⁻¹ (A.ρ (g₀ * g₁) (z (idx2Retract N g₀ hcov g₂))) =
-        A.ρ g₁ (z (idx2Retract N g₀ hcov g₂)) := by
-      rw [← Module.End.mul_apply, ← A.ρ.map_mul, inv_mul_cancel_left]
-    rw [hc₁, hc₂]
-    abel
-
-theorem idx2TraceFun_coboundary (N : Subgroup G) [N.Normal] (g₀ : G) (hg₀ : g₀ ∉ N)
-    (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) (A : Rep ℤ G)
-    (z : N → A) (b : A) (hz : ∀ s : N, z s = A.ρ s.val b - b) (x : G) :
-    idx2TraceFun N g₀ hcov A z x = A.ρ x (b + A.ρ g₀⁻¹ b) - (b + A.ρ g₀⁻¹ b) := by
-  by_cases hx : x ∈ N
-  · rw [idx2TraceFun_of_mem N g₀ hg₀ hcov A z hx, hz, hz, map_sub]
-    have hc : A.ρ g₀⁻¹ (A.ρ (g₀ * x * g₀⁻¹) b) = A.ρ x (A.ρ g₀⁻¹ b) := by
-      rw [← Module.End.mul_apply, ← A.ρ.map_mul, ← Module.End.mul_apply, ← A.ρ.map_mul]
-      congr 1
-      group
-    rw [hc, map_add]
-    abel
-  · rw [idx2TraceFun_of_not_mem N g₀ hg₀ hcov A z hx, hz, hz, map_sub]
-    have hc₁ : A.ρ (x * g₀⁻¹) b = A.ρ x (A.ρ g₀⁻¹ b) := by
-      rw [A.ρ.map_mul, Module.End.mul_apply]
-    have hc₂ : A.ρ g₀⁻¹ (A.ρ (g₀ * x) b) = A.ρ x b := by
-      rw [← Module.End.mul_apply, ← A.ρ.map_mul, inv_mul_cancel_left]
-    rw [hc₁, hc₂, map_add]
-    abel
-
-theorem idx2TraceFun_change_rep (N : Subgroup G) [N.Normal]
-    (g₀ : G) (hg₀ : g₀ ∉ N) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N)
-    (g₁ : G) (hg₁ : g₁ ∉ N) (hcov₁ : ∀ x : G, x ∈ N ∨ x * g₁⁻¹ ∈ N)
-    (A : Rep ℤ G) (z : cocycles₁ (Rep.res N.subtype A)) :
-    ∃ c₀ : A, ∀ x : G,
-      idx2TraceFun N g₁ hcov₁ A z x - idx2TraceFun N g₀ hcov A z x = A.ρ x c₀ - c₀ := by
-  have hs₀_mem : g₀ * g₁⁻¹ ∈ N :=
-    idx2_mul_mem_of_not_mem N g₀ hg₀ hcov fun h ↦ hg₁ (N.inv_mem_iff.mp h)
-  let s₀ : N := ⟨g₀ * g₁⁻¹, hs₀_mem⟩
-  have hzcoc := (mem_cocycles₁_iff z).mp z.prop
-  have hz_inv : z s₀⁻¹ = - A.ρ s₀⁻¹.val (z s₀) := by
-    have h1 := hzcoc s₀⁻¹ s₀
-    rw [inv_mul_cancel, cocycles₁_map_one] at h1
-    have hρ : (Rep.res N.subtype A).ρ s₀⁻¹ (z s₀) = A.ρ s₀⁻¹.val (z s₀) := rfl
-    rw [hρ] at h1
-    exact eq_neg_of_add_eq_zero_right h1.symm
-  have hc_s₀ (a : A) : A.ρ g₁⁻¹ (A.ρ s₀⁻¹.val a) = A.ρ g₀⁻¹ a := by
-    rw [← Module.End.mul_apply, ← A.ρ.map_mul]
-    congr 1
-    dsimp [s₀]
-    group
-  refine ⟨A.ρ g₀⁻¹ (z s₀), fun x ↦ ?_⟩
-  by_cases hx : x ∈ N
-  · rw [idx2TraceFun_of_mem N g₁ hg₁ hcov₁ A z hx,
-      idx2TraceFun_of_mem N g₀ hg₀ hcov A z hx]
-    let u₀ : N := ⟨g₀ * x * g₀⁻¹, Subgroup.Normal.conj_mem ‹_› x hx g₀⟩
-    let u₁ : N := ⟨g₁ * x * g₁⁻¹, Subgroup.Normal.conj_mem ‹_› x hx g₁⟩
-    have hu_eq : u₁ = s₀⁻¹ * u₀ * s₀ := by
-      ext
-      dsimp [u₁, u₀, s₀]
-      group
-    change (z ⟨x, hx⟩ + A.ρ g₁⁻¹ (z u₁)) - (z ⟨x, hx⟩ + A.ρ g₀⁻¹ (z u₀)) = _
-    rw [hu_eq, hzcoc (s₀⁻¹ * u₀) s₀, hzcoc s₀⁻¹ u₀, hz_inv]
-    have hρ_a : (Rep.res N.subtype A).ρ (s₀⁻¹ * u₀) (z s₀) =
-        A.ρ (s₀⁻¹ * u₀).val (z s₀) := rfl
-    have hρ_b : (Rep.res N.subtype A).ρ s₀⁻¹ (z u₀) = A.ρ s₀⁻¹.val (z u₀) := rfl
-    rw [hρ_a, hρ_b, map_add, map_add, map_neg]
-    have hc₁ : A.ρ g₁⁻¹ (A.ρ (s₀⁻¹ * u₀).val (z s₀)) = A.ρ x (A.ρ g₀⁻¹ (z s₀)) := by
-      rw [← Module.End.mul_apply, ← A.ρ.map_mul, ← Module.End.mul_apply, ← A.ρ.map_mul]
-      congr 1
-      dsimp [s₀, u₀]
-      group
-    rw [hc₁, hc_s₀ (z u₀), hc_s₀ (z s₀)]
-    abel
-  · rw [idx2TraceFun_of_not_mem N g₁ hg₁ hcov₁ A z hx,
-      idx2TraceFun_of_not_mem N g₀ hg₀ hcov A z hx]
-    let v₀ : N := ⟨x * g₀⁻¹, (hcov x).resolve_left hx⟩
-    let v₁ : N := ⟨x * g₁⁻¹, (hcov₁ x).resolve_left hx⟩
-    let w₀ : N := ⟨g₀ * x, idx2_mul_mem_of_not_mem N g₀ hg₀ hcov hx⟩
-    let w₁ : N := ⟨g₁ * x, idx2_mul_mem_of_not_mem N g₁ hg₁ hcov₁ hx⟩
-    have hv_eq : v₁ = v₀ * s₀ := by
-      ext
-      dsimp [v₁, v₀, s₀]
-      group
-    have hw_eq : w₁ = s₀⁻¹ * w₀ := by
-      ext
-      dsimp [w₁, w₀, s₀]
-      group
-    change (z v₁ + A.ρ g₁⁻¹ (z w₁)) - (z v₀ + A.ρ g₀⁻¹ (z w₀)) = _
-    rw [hv_eq, hw_eq, hzcoc v₀ s₀, hzcoc s₀⁻¹ w₀, hz_inv]
-    have hρ_v : (Rep.res N.subtype A).ρ v₀ (z s₀) = A.ρ (x * g₀⁻¹) (z s₀) := rfl
-    have hρ_w : (Rep.res N.subtype A).ρ s₀⁻¹ (z w₀) = A.ρ s₀⁻¹.val (z w₀) := rfl
-    rw [hρ_v, hρ_w, map_add, map_neg]
-    have hc₁ : A.ρ (x * g₀⁻¹) (z s₀) = A.ρ x (A.ρ g₀⁻¹ (z s₀)) := by
-      rw [A.ρ.map_mul, Module.End.mul_apply]
-    rw [hc₁, hc_s₀ (z w₀), hc_s₀ (z s₀)]
-    abel
-
-theorem idx2TraceFun_comp_res (N : Subgroup G) [N.Normal] (g₀ : G) (hg₀ : g₀ ∉ N)
-    (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) (A : Rep ℤ G)
-    (Z : cocycles₁ A) (x : G) :
-    idx2TraceFun N g₀ hcov A (mapCocycles₁ N.subtype (𝟙 (Rep.res N.subtype A)) Z) x =
-      (2 : ℕ) • Z x - (A.ρ x (A.ρ g₀⁻¹ (Z g₀)) - A.ρ g₀⁻¹ (Z g₀)) := by
-  have hZcoc := (mem_cocycles₁_iff Z).mp Z.prop
-  have hZ_inv : Z g₀⁻¹ = - A.ρ g₀⁻¹ (Z g₀) := by
-    have h1 := hZcoc g₀⁻¹ g₀
-    rw [inv_mul_cancel, cocycles₁_map_one] at h1
-    exact eq_neg_of_add_eq_zero_right h1.symm
-  by_cases hx : x ∈ N
-  · rw [idx2TraceFun_of_mem N g₀ hg₀ hcov A _ hx]
-    change Z x + A.ρ g₀⁻¹ (Z (g₀ * x * g₀⁻¹)) = _
-    rw [hZcoc (g₀ * x) g₀⁻¹, hZcoc g₀ x, hZ_inv, map_add, map_add, map_neg, map_neg]
-    have hc₁ : A.ρ g₀⁻¹ (A.ρ (g₀ * x) (A.ρ g₀⁻¹ (Z g₀))) = A.ρ x (A.ρ g₀⁻¹ (Z g₀)) := by
-      rw [← Module.End.mul_apply, ← A.ρ.map_mul, inv_mul_cancel_left]
-    have hc₂ : A.ρ g₀⁻¹ (A.ρ g₀ (Z x)) = Z x := by
-      rw [← Module.End.mul_apply, ← A.ρ.map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
-    rw [hc₁, hc₂, two_nsmul]
-    abel
-  · rw [idx2TraceFun_of_not_mem N g₀ hg₀ hcov A _ hx]
-    change Z (x * g₀⁻¹) + A.ρ g₀⁻¹ (Z (g₀ * x)) = _
-    rw [hZcoc x g₀⁻¹, hZcoc g₀ x, hZ_inv, map_neg, map_add]
-    have hc : A.ρ g₀⁻¹ (A.ρ g₀ (Z x)) = Z x := by
-      rw [← Module.End.mul_apply, ← A.ρ.map_mul, inv_mul_cancel, map_one, Module.End.one_apply]
-    rw [hc, two_nsmul]
-    abel
-
-theorem idx2TraceFun_comp_twisted_res (N : Subgroup G) [N.Normal] (g₀ : G) (hg₀ : g₀ ∉ N)
-    (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) (A₁ A₂ : Rep ℤ G)
-    (E : A₁ →+ A₂)
-    (hE_mem : ∀ {s : G}, s ∈ N → ∀ a : A₁, E (A₁.ρ s a) = A₂.ρ s (E a))
-    (hE_not : ∀ {x : G}, x ∉ N → ∀ a : A₁, E (A₁.ρ x a) = - A₂.ρ x (E a))
-    (Z : cocycles₁ A₁) (x : G) :
-    idx2TraceFun N g₀ hcov A₂ (fun s : N ↦ E (Z s.val)) x =
-      A₂.ρ x (E (A₁.ρ g₀⁻¹ (Z g₀))) - E (A₁.ρ g₀⁻¹ (Z g₀)) := by
-  have hZcoc := (mem_cocycles₁_iff Z).mp Z.prop
-  have hZ_inv : Z g₀⁻¹ = - A₁.ρ g₀⁻¹ (Z g₀) := by
-    have h1 := hZcoc g₀⁻¹ g₀
-    rw [inv_mul_cancel, cocycles₁_map_one] at h1
-    exact eq_neg_of_add_eq_zero_right h1.symm
-  have hg₀_inv : g₀⁻¹ ∉ N := fun h ↦ hg₀ (N.inv_mem_iff.mp h)
-  have hE_g₀_inv (a : A₁) : A₂.ρ g₀⁻¹ (E a) = - E (A₁.ρ g₀⁻¹ a) := by
-    have h := hE_not hg₀_inv a
-    rw [← neg_neg (A₂.ρ g₀⁻¹ (E a)), ← h]
-  by_cases hx : x ∈ N
-  · rw [idx2TraceFun_of_mem N g₀ hg₀ hcov A₂ _ hx]
-    dsimp only
-    rw [hE_g₀_inv, ← sub_eq_add_neg, ← map_sub]
-    have hsub : Z x - A₁.ρ g₀⁻¹ (Z (g₀ * x * g₀⁻¹)) =
-        A₁.ρ x (A₁.ρ g₀⁻¹ (Z g₀)) - A₁.ρ g₀⁻¹ (Z g₀) := by
-      rw [hZcoc (g₀ * x) g₀⁻¹, hZcoc g₀ x, hZ_inv, map_add, map_add, map_neg, map_neg]
-      have hc₁ : A₁.ρ g₀⁻¹ (A₁.ρ (g₀ * x) (A₁.ρ g₀⁻¹ (Z g₀))) =
-          A₁.ρ x (A₁.ρ g₀⁻¹ (Z g₀)) := by
-        rw [← Module.End.mul_apply, ← A₁.ρ.map_mul, inv_mul_cancel_left]
-      have hc₂ : A₁.ρ g₀⁻¹ (A₁.ρ g₀ (Z x)) = Z x := by
-        rw [← Module.End.mul_apply, ← A₁.ρ.map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply]
-      rw [hc₁, hc₂]
-      abel
-    rw [hsub, map_sub, hE_mem hx]
-  · rw [idx2TraceFun_of_not_mem N g₀ hg₀ hcov A₂ _ hx]
-    dsimp only
-    rw [hE_g₀_inv, ← sub_eq_add_neg, ← map_sub]
-    have hsub : Z (x * g₀⁻¹) - A₁.ρ g₀⁻¹ (Z (g₀ * x)) =
-        - A₁.ρ x (A₁.ρ g₀⁻¹ (Z g₀)) - A₁.ρ g₀⁻¹ (Z g₀) := by
-      rw [hZcoc x g₀⁻¹, hZcoc g₀ x, hZ_inv, map_neg, map_add]
-      have hc : A₁.ρ g₀⁻¹ (A₁.ρ g₀ (Z x)) = Z x := by
-        rw [← Module.End.mul_apply, ← A₁.ρ.map_mul, inv_mul_cancel, map_one,
-          Module.End.one_apply]
-      rw [hc]
-      abel
-    rw [hsub, map_sub, map_neg, hE_not hx, neg_neg]
-
-def idx2TraceCocycle (N : Subgroup G) [N.Normal] (g₀ : G) (hg₀ : g₀ ∉ N)
-    (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) (A : Rep ℤ G) :
-    cocycles₁ (Rep.res N.subtype A) →+ cocycles₁ A where
-  toFun z := ⟨idx2TraceFun N g₀ hcov A z, idx2TraceFun_mem_cocycles₁ N g₀ hg₀ hcov A z⟩
-  map_zero' := by
-    ext x
-    change (0 : A) + A.ρ g₀⁻¹ 0 = 0
-    rw [map_zero, add_zero]
-  map_add' z₁ z₂ := by
-    ext x
-    change (z₁ _ + z₂ _) + A.ρ g₀⁻¹ (z₁ _ + z₂ _) =
-      (z₁ _ + A.ρ g₀⁻¹ (z₁ _)) + (z₂ _ + A.ρ g₀⁻¹ (z₂ _))
-    rw [map_add]
-    abel
-
-theorem idx2TraceCocycle_class_eq (N : Subgroup G) [N.Normal] (g₀ : G) (hg₀ : g₀ ∉ N)
-    (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N) (A : Rep ℤ G)
-    {z₁ z₂ : cocycles₁ (Rep.res N.subtype A)}
-    (h12 : H1π (Rep.res N.subtype A) z₁ = H1π (Rep.res N.subtype A) z₂) :
-    H1π A (idx2TraceCocycle N g₀ hg₀ hcov A z₁) =
-      H1π A (idx2TraceCocycle N g₀ hg₀ hcov A z₂) := by
-  rw [H1π_eq_iff] at h12 ⊢
-  obtain ⟨b, hb⟩ := h12
-  refine ⟨b + A.ρ g₀⁻¹ b, funext fun x ↦ ?_⟩
-  change A.ρ x (b + A.ρ g₀⁻¹ b) - (b + A.ρ g₀⁻¹ b) =
-    idx2TraceFun N g₀ hcov A z₁ x - idx2TraceFun N g₀ hcov A z₂ x
-  have hcb := idx2TraceFun_coboundary N g₀ hg₀ hcov A (fun s ↦ z₁ s - z₂ s) b
-    (fun s ↦ (congrFun hb s).symm) x
-  rw [← hcb]
-  dsimp only [idx2TraceFun]
-  rw [map_sub]
-  simp only [sub_eq_add_neg, neg_add, add_assoc, add_left_comm]
-
-def idx2NativeTrace [TopologicalSpace G] [IsTopologicalGroup G]
-    (N : Subgroup G) [N.Normal] (hN_open : IsOpen (N : Set G))
-    (g₀ : G) (hg₀ : g₀ ∉ N) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N)
-    (A : Rep ℤ G) (hA : ∀ a : A, IsLocallyConstant (fun g : G ↦ A.ρ g a)) :
-    nativeH1 (Rep.res N.subtype A) →+ nativeH1 A := by
-  let hAN := restricted_orbit_locallyConstant A N hA
-  have hex (y : nativeH1 (Rep.res N.subtype A)) :
-      ∃ z : cocycles₁ (Rep.res N.subtype A),
-        IsLocallyConstant (z : N → A) ∧
-          H1π (Rep.res N.subtype A) z = (discreteH1Comparison _ hAN y).val :=
-    (mem_continuousClasses_iff _ _).mp (discreteH1Comparison _ hAN y).prop
-  let z_of (y) := Classical.choose (hex y)
-  have hz_lc (y) : IsLocallyConstant (z_of y : N → A) := (Classical.choose_spec (hex y)).1
-  have hz_cls (y) : H1π (Rep.res N.subtype A) (z_of y) = (discreteH1Comparison _ hAN y).val :=
-    (Classical.choose_spec (hex y)).2
-  let toCls (y : nativeH1 (Rep.res N.subtype A)) : continuousClasses A :=
-    ⟨H1π A (idx2TraceCocycle N g₀ hg₀ hcov A (z_of y)),
-      idx2TraceCocycle N g₀ hg₀ hcov A (z_of y),
-      idx2TraceFun_isLocallyConstant N hN_open g₀ hcov A (hz_lc y), rfl⟩
-  refine
-    { toFun := fun y ↦ (discreteH1Comparison A hA).symm (toCls y)
-      map_zero' := by
-        apply (discreteH1Comparison A hA).injective
-        rw [LinearEquiv.apply_symm_apply, map_zero]
-        apply Subtype.ext
-        change H1π A (idx2TraceCocycle N g₀ hg₀ hcov A (z_of 0)) = 0
-        have h0 : H1π (Rep.res N.subtype A) (z_of 0) = H1π (Rep.res N.subtype A) 0 := by
-          rw [hz_cls 0, map_zero, map_zero]
-          rfl
-        rw [idx2TraceCocycle_class_eq N g₀ hg₀ hcov A h0, map_zero, map_zero]
-      map_add' := fun y₁ y₂ ↦ by
-        apply (discreteH1Comparison A hA).injective
-        rw [LinearEquiv.apply_symm_apply, map_add, LinearEquiv.apply_symm_apply,
-          LinearEquiv.apply_symm_apply]
-        apply Subtype.ext
-        change H1π A (idx2TraceCocycle N g₀ hg₀ hcov A (z_of (y₁ + y₂))) =
-          H1π A (idx2TraceCocycle N g₀ hg₀ hcov A (z_of y₁)) +
-            H1π A (idx2TraceCocycle N g₀ hg₀ hcov A (z_of y₂))
-        have hadd : H1π (Rep.res N.subtype A) (z_of (y₁ + y₂)) =
-            H1π (Rep.res N.subtype A) (z_of y₁ + z_of y₂) := by
-          rw [hz_cls (y₁ + y₂), map_add, Submodule.coe_add, ← hz_cls y₁, ← hz_cls y₂, map_add]
-        rw [idx2TraceCocycle_class_eq N g₀ hg₀ hcov A hadd, map_add, map_add] }
-
-theorem idx2NativeTrace_cocycle [TopologicalSpace G] [IsTopologicalGroup G]
-    (N : Subgroup G) [N.Normal] (hN_open : IsOpen (N : Set G))
-    (g₀ : G) (hg₀ : g₀ ∉ N) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N)
-    (A : Rep ℤ G) (hA : ∀ a : A, IsLocallyConstant (fun g : G ↦ A.ρ g a))
-    (y : nativeH1 (Rep.res N.subtype A))
-    (z : cocycles₁ (Rep.res N.subtype A))
-    (hz : H1π (Rep.res N.subtype A) z =
-      (discreteH1Comparison _ (restricted_orbit_locallyConstant A N hA) y).val) :
-    (discreteH1Comparison A hA (idx2NativeTrace N hN_open g₀ hg₀ hcov A hA y)).val =
-      H1π A (idx2TraceCocycle N g₀ hg₀ hcov A z) := by
-  let hAN := restricted_orbit_locallyConstant A N hA
-  have hex : ∃ z' : cocycles₁ (Rep.res N.subtype A),
-      IsLocallyConstant (z' : N → A) ∧
-        H1π (Rep.res N.subtype A) z' = (discreteH1Comparison _ hAN y).val :=
-    (mem_continuousClasses_iff _ _).mp (discreteH1Comparison _ hAN y).prop
-  have hz' : H1π (Rep.res N.subtype A) (Classical.choose hex) =
-      H1π (Rep.res N.subtype A) z :=
-    (Classical.choose_spec hex).2.trans hz.symm
-  unfold idx2NativeTrace
-  dsimp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk]
-  rw [LinearEquiv.apply_symm_apply]
-  exact idx2TraceCocycle_class_eq N g₀ hg₀ hcov A hz'
-
-end IndexTwoContinuousTrace
 
 /-! ## Section 4: Quadratic Base-Change Conjugation, Local Coboundary, and Trace on `Ш` -/
 
@@ -1052,16 +609,13 @@ private theorem idx2_cov_of_finrank_two
     rw [← ker_restrictRel hKL, MonoidHom.mem_ker, map_mul, map_inv,
       (hu _ hx).trans (hu _ hg₀_ne).symm, mul_inv_cancel]
 
+/-- Degree-one corestriction on the actual geometric point representation. -/
 def quadCorestrictH1 {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
-    (hKL : K ≤ L) [(GKrel K L).Normal]
-    (g₀ : GK K) (hg₀ : g₀ ∉ GKrel K L)
-    (hcov : ∀ x : GK K, x ∈ GKrel K L ∨ x * g₀⁻¹ ∈ GKrel K L)
-    (W : WeierstrassCurve K) :
+    (hKL : K ≤ L) (W : WeierstrassCurve K) :
     letI := incAlg hKL
     nativeH1 (pointRep (W.baseChange L)) →+ nativeH1 (pointRep W) :=
   letI := incAlg hKL
-  (idx2NativeTrace (GKrel K L) isOpen_GKrel g₀ hg₀ hcov
-    (pointRep W) (locallyConstant_pointOrbit W)).comp
+  (nativeCorestrictionH1 (GKrel K L) isOpen_GKrel (pointRep W)).comp
     (pointH1RelEquiv hKL W).toAddMonoidHom
 
 set_option maxHeartbeats 800000 in
@@ -1072,7 +626,7 @@ theorem quadCorestrictH1_comp_fullH1Restrict
     (hcov : ∀ x : GK K, x ∈ GKrel K L ∨ x * g₀⁻¹ ∈ GKrel K L)
     (W : WeierstrassCurve K) (x : nativeH1 (pointRep W)) :
     letI := incAlg hKL
-    quadCorestrictH1 hKL g₀ hg₀ hcov W (fullH1Restrict hKL W x) = (2 : ℕ) • x := by
+    quadCorestrictH1 hKL W (fullH1Restrict hKL W x) = (2 : ℕ) • x := by
   let := incAlg hKL
   let N := GKrel K L
   let hK_lc := locallyConstant_pointOrbit W
@@ -1099,10 +653,10 @@ theorem quadCorestrictH1_comp_fullH1Restrict
       (groupCohomology.map N.subtype (𝟙 (Rep.res N.subtype (pointRep W))) 1)
         ((discreteH1Comparison (pointRep W) hK_lc x).val)
     rw [← hZ, H1π_comp_map_apply]
-  have htr := idx2NativeTrace_cocycle N isOpen_GKrel g₀ hg₀ hcov (pointRep W) hK_lc
+  have htr := nativeCorestrictionH1_idx2_cocycle N isOpen_GKrel g₀ hg₀ hcov (pointRep W) hK_lc
     (pointH1RelEquiv hKL W (fullH1Restrict hKL W x)) z_res hz_res
   change (discreteH1Comparison (pointRep W) hK_lc
-    (idx2NativeTrace N isOpen_GKrel g₀ hg₀ hcov (pointRep W) hK_lc
+    (nativeCorestrictionH1 N isOpen_GKrel (pointRep W)
       (pointH1RelEquiv hKL W (fullH1Restrict hKL W x)))).val =
     (discreteH1Comparison (pointRep W) hK_lc ((2 : ℕ) • x)).val
   rw [htr, map_nsmul, Submodule.coe_smul_of_tower, ← hZ, ← map_nsmul, H1π_eq_iff]
@@ -1113,21 +667,22 @@ theorem quadCorestrictH1_comp_fullH1Restrict
   rw [hcomp, map_neg]
   abel
 
-private theorem nativeRestriction_idx2NativeTrace
+private theorem nativeRestriction_corestrictionH1
     {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [LocallyCompactSpace G]
     (N : Subgroup G) [N.Normal] (hN_open : IsOpen (N : Set G))
     (g₀ : G) (hg₀ : g₀ ∉ N) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N)
     (A : Rep ℤ G) (hA : ∀ a : A, IsLocallyConstant (fun g : G ↦ A.ρ g a))
     (y_rel : nativeH1 (Rep.res N.subtype A)) :
-    nativeRestriction A N (idx2NativeTrace N hN_open g₀ hg₀ hcov A hA y_rel) =
+    nativeRestriction A N (nativeCorestrictionH1 N hN_open A y_rel) =
       y_rel + nativeConjMap A N g₀⁻¹ y_rel := by
   let hAN := restricted_orbit_locallyConstant A N hA
-  let tr_y := idx2NativeTrace N hN_open g₀ hg₀ hcov A hA y_rel
+  let tr_y := nativeCorestrictionH1 N hN_open A y_rel
   apply (discreteH1Comparison (Rep.res N.subtype A) hAN).injective
   apply Subtype.ext
   obtain ⟨z, _, hz⟩ := (mem_continuousClasses_iff _ _).mp
     (discreteH1Comparison (Rep.res N.subtype A) hAN y_rel).prop
-  have htr := idx2NativeTrace_cocycle N hN_open g₀ hg₀ hcov A hA y_rel z hz
+  have htr := nativeCorestrictionH1_idx2_cocycle N hN_open g₀ hg₀ hcov A hA y_rel z hz
   let inc_hom : N →ₜ* G := ⟨N.subtype, continuous_subtype_val⟩
   have hm_res := discreteH1Comparison_map inc_hom (𝟙 (Rep.res N.subtype A)) hA hAN tr_y
   have hd_res : nativeRestriction A N tr_y =
@@ -1167,10 +722,10 @@ theorem fullH1Restrict_comp_quadCorestrictH1
     (W : WeierstrassCurve K)
     (y : letI := incAlg hKL; nativeH1 (pointRep (W.baseChange L))) :
     letI := incAlg hKL
-    fullH1Restrict hKL W (quadCorestrictH1 hKL g₀ hg₀ hcov W y) =
+    fullH1Restrict hKL W (quadCorestrictH1 hKL W y) =
       y + pointH1Conj hKL W g₀⁻¹ y := by
   let := incAlg hKL
-  have h := nativeRestriction_idx2NativeTrace (GKrel K L) isOpen_GKrel g₀ hg₀ hcov
+  have h := nativeRestriction_corestrictionH1 (GKrel K L) isOpen_GKrel g₀ hg₀ hcov
     (pointRep W) (locallyConstant_pointOrbit W) (pointH1RelEquiv hKL W y)
   have h' := congrArg (pointH1RelEquiv hKL W).symm h
   rw [map_add, (pointH1RelEquiv hKL W).symm_apply_apply] at h'
@@ -1187,7 +742,7 @@ theorem quadCorestrictH1_mem_pointSha
     {y : letI := incAlg hKL; nativeH1 (pointRep (W.baseChange L))}
     (hy : letI := incAlg hKL; y ∈ pointSha L (W.baseChange L)) :
     letI := incAlg hKL
-    quadCorestrictH1 hKL g₀ hg₀ hcov W y ∈ pointSha K W := by
+    quadCorestrictH1 hKL W y ∈ pointSha K W := by
   let := incAlg hKL
   intro v
   let N := GKrel K L
@@ -1198,12 +753,12 @@ theorem quadCorestrictH1_mem_pointSha
     (discreteH1Comparison (Rep.res N.subtype (pointRep W)) hAN y_rel).prop
   let Z_tr := idx2TraceCocycle N g₀ hg₀ hcov (pointRep W) z
   have hZ_tr : H1π (pointRep W) Z_tr =
-      (discreteH1Comparison (pointRep W) hK_lc (quadCorestrictH1 hKL g₀ hg₀ hcov W y)).val :=
-    (idx2NativeTrace_cocycle N isOpen_GKrel g₀ hg₀ hcov (pointRep W) hK_lc y_rel z hz).symm
+      (discreteH1Comparison (pointRep W) hK_lc (quadCorestrictH1 hKL W y)).val :=
+    (nativeCorestrictionH1_idx2_cocycle N isOpen_GKrel g₀ hg₀ hcov (pointRep W) hK_lc y_rel z hz).symm
   unfold placePointH1Map
   rw [nativeH1_map_eq_zero_iff (gkPlaceRestriction K v) (placePointCoeff K v W)
     hK_lc (absPointRep_locallyConstant K v.Completion W)
-    (quadCorestrictH1 hKL g₀ hg₀ hcov W y) Z_tr hZ_tr]
+    (quadCorestrictH1 hKL W y) Z_tr hZ_tr]
   obtain ⟨b₀, hb₀⟩ := exists_local_coboundary_on_GKrel hKL W v hy z hz
   by_cases hsplit : ∀ σ₀ : Field.absoluteGaloisGroup v.Completion,
       gkPlaceRestriction K v σ₀ ∈ N
@@ -1667,8 +1222,9 @@ private theorem nativeCoeffMap_res_nativeConjH1Map
     - A₂.ρ g₀⁻¹ (E (z (conjGroupHom N g₀⁻¹ s)))
   exact hE_not hg₀_inv (z (conjGroupHom N g₀⁻¹ s))
 
-private theorem idx2NativeTrace_nativeCoeffMap_nativeRestriction
+private theorem corestrictionH1_twisted_restriction
     {G : Type} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+    [CompactSpace G] [LocallyCompactSpace G]
     (N : Subgroup G) [N.Normal] (hN_open : IsOpen (N : Set G))
     (g₀ : G) (hg₀ : g₀ ∉ N) (hcov : ∀ x : G, x ∈ N ∨ x * g₀⁻¹ ∈ N)
     (A₁ A₂ : Rep ℤ G)
@@ -1678,7 +1234,7 @@ private theorem idx2NativeTrace_nativeCoeffMap_nativeRestriction
     (hE_mem : ∀ {s : G}, s ∈ N → ∀ a : A₁, E (A₁.ρ s a) = A₂.ρ s (E a))
     (hE_not : ∀ {x : G}, x ∉ N → ∀ a : A₁, E (A₁.ρ x a) = - A₂.ρ x (E a))
     (x : nativeH1 A₁) :
-    idx2NativeTrace N hN_open g₀ hg₀ hcov A₂ hA₂
+    nativeCorestrictionH1 N hN_open A₂
       (nativeCoeffMap (resIntertwiner N E hE_mem) (nativeRestriction A₁ N x)) = 0 := by
   let hAN₁ := restricted_orbit_locallyConstant A₁ N hA₁
   let hAN₂ := restricted_orbit_locallyConstant A₂ N hA₂
@@ -1706,7 +1262,7 @@ private theorem idx2NativeTrace_nativeCoeffMap_nativeRestriction
         ((groupCohomology.map N.subtype (𝟙 (Rep.res N.subtype A₁)) 1)
           ((discreteH1Comparison A₁ hA₁ x).val))
     rw [← hZ, H1π_comp_map_apply, H1π_comp_map_apply]
-  have htr := idx2NativeTrace_cocycle N hN_open g₀ hg₀ hcov A₂ hA₂
+  have htr := nativeCorestrictionH1_idx2_cocycle N hN_open g₀ hg₀ hcov A₂ hA₂
     (nativeCoeffMap f_E (nativeRestriction A₁ N x)) z₂ hz₂
   rw [map_zero, Submodule.coe_zero, htr, ← map_zero (ConcreteCategory.hom (H1π A₂)), H1π_eq_iff]
   refine ⟨E (A₁.ρ g₀⁻¹ (Z g₀)), funext fun γ ↦ ?_⟩
@@ -1814,7 +1370,7 @@ def quadPointShaCorestrict
     letI := incAlg hKL
     pointSha L (W.baseChange L) →+ pointSha K W :=
   letI := incAlg hKL
-  ((quadCorestrictH1 hKL g₀ hg₀ hcov W).comp (pointSha L (W.baseChange L)).subtype).codRestrict
+  ((quadCorestrictH1 hKL W).comp (pointSha L (W.baseChange L)).subtype).codRestrict
     (pointSha K W) fun y ↦ quadCorestrictH1_mem_pointSha hKL d g₀ hg₀ hcov W y.2
 
 theorem exists_quad_galois_lift
@@ -1940,7 +1496,7 @@ theorem pointShaQuadraticSplit_comp_combine
     pointShaEquiv_eqVariableChange L C_s h_tw
   let x₀ : pointSha K W₀ := eK.symm x.1
   let x_tw : pointSha K W_tw := x.2
-  have h_cross₁ : quadCorestrictH1 hKL g₀ hg₀ hcov W₀
+  have h_cross₁ : quadCorestrictH1 hKL W₀
       (T_H1.symm (fullH1Restrict hKL W_tw x_tw.1)) = 0 := by
     dsimp only [quadCorestrictH1, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
     rw [pointH1RelEquiv_shortTwist_symm hKL A B e s hs0 hs]
@@ -1948,13 +1504,13 @@ theorem pointShaQuadraticSplit_comp_combine
         nativeRestriction (pointRep W_tw) (GKrel K L) x_tw.1 :=
       (pointH1RelEquiv hKL W_tw).apply_symm_apply _
     rw [hrel_tw]
-    exact idx2NativeTrace_nativeCoeffMap_nativeRestriction (GKrel K L) isOpen_GKrel g₀ hg₀ hcov
+    exact corestrictionH1_twisted_restriction (GKrel K L) isOpen_GKrel g₀ hg₀ hcov
       (pointRep W_tw) (pointRep W₀) (locallyConstant_pointOrbit W_tw)
       (locallyConstant_pointOrbit W₀) (shortTwistGeomEquiv hKL A B e s hs0 hs).symm.toIntLinearEquiv.toLinearMap
       (fun hγ Q ↦ shortTwistGeomEquiv_symm_comm_of_mem hKL A B e s hs0 hs hγ Q)
       (fun hγ Q ↦ shortTwistGeomEquiv_symm_anticomm_of_not_mem hKL d g A B e s hs0 hsg hs hγ Q)
       x_tw.1
-  have h_cross₂ : quadCorestrictH1 hKL g₀ hg₀ hcov W_tw
+  have h_cross₂ : quadCorestrictH1 hKL W_tw
       (T_H1 (fullH1Restrict hKL W₀ x₀.1)) = 0 := by
     dsimp only [quadCorestrictH1, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
     rw [pointH1RelEquiv_shortTwist hKL A B e s hs0 hs]
@@ -1962,7 +1518,7 @@ theorem pointShaQuadraticSplit_comp_combine
         nativeRestriction (pointRep W₀) (GKrel K L) x₀.1 :=
       (pointH1RelEquiv hKL W₀).apply_symm_apply _
     rw [hrel₀]
-    exact idx2NativeTrace_nativeCoeffMap_nativeRestriction (GKrel K L) isOpen_GKrel g₀ hg₀ hcov
+    exact corestrictionH1_twisted_restriction (GKrel K L) isOpen_GKrel g₀ hg₀ hcov
       (pointRep W₀) (pointRep W_tw) (locallyConstant_pointOrbit W₀)
       (locallyConstant_pointOrbit W_tw) (shortTwistGeomEquiv hKL A B e s hs0 hs).toIntLinearEquiv.toLinearMap
       (fun hγ P ↦ shortTwistGeomEquiv_comm_of_mem hKL A B e s hs0 hs hγ P)
@@ -1983,10 +1539,10 @@ theorem pointShaQuadraticSplit_comp_combine
       quadPointShaCorestrict hKL d g₀ hg₀ hcov W₀
         (T_sha.symm (pointShaRestrict hKL W_tw x_tw)) = (2 : ℕ) • x₀ := by
       apply Subtype.ext
-      change quadCorestrictH1 hKL g₀ hg₀ hcov W₀ (fullH1Restrict hKL W₀ x₀.1) +
-        quadCorestrictH1 hKL g₀ hg₀ hcov W₀ (T_H1.symm (fullH1Restrict hKL W_tw x_tw.1)) =
+      change quadCorestrictH1 hKL W₀ (fullH1Restrict hKL W₀ x₀.1) +
+        quadCorestrictH1 hKL W₀ (T_H1.symm (fullH1Restrict hKL W_tw x_tw.1)) =
         (2 : ℕ) • x₀.1
-      rw [quadCorestrictH1_comp_fullH1Restrict, h_cross₁, add_zero]
+      rw [quadCorestrictH1_comp_fullH1Restrict hKL g₀ hg₀ hcov W₀, h_cross₁, add_zero]
     rw [h_fst, map_nsmul]
     change (2 : ℕ) • eK (eK.symm x.1) = (2 : ℕ) • x.1
     rw [eK.apply_symm_apply]
@@ -1994,10 +1550,10 @@ theorem pointShaQuadraticSplit_comp_combine
       (T_sha (eL (pointShaQuadraticCombine hKL W C A B e hm s hs0 hs x))) = (2 : ℕ) • x.2
     rw [h_mid, map_add, T_sha.apply_symm_apply, map_add]
     apply Subtype.ext
-    change quadCorestrictH1 hKL g₀ hg₀ hcov W_tw (T_H1 (fullH1Restrict hKL W₀ x₀.1)) +
-      quadCorestrictH1 hKL g₀ hg₀ hcov W_tw (fullH1Restrict hKL W_tw x_tw.1) =
+    change quadCorestrictH1 hKL W_tw (T_H1 (fullH1Restrict hKL W₀ x₀.1)) +
+      quadCorestrictH1 hKL W_tw (fullH1Restrict hKL W_tw x_tw.1) =
       (2 : ℕ) • x.2.1
-    rw [h_cross₂, zero_add, quadCorestrictH1_comp_fullH1Restrict]
+    rw [h_cross₂, zero_add, quadCorestrictH1_comp_fullH1Restrict hKL g₀ hg₀ hcov W_tw]
 
 set_option maxHeartbeats 800000 in
 theorem pointShaQuadraticCombine_comp_split
@@ -2063,10 +1619,11 @@ theorem pointShaQuadraticCombine_comp_split
     rw [eL.apply_symm_apply, eK.symm_apply_apply]
   rw [hlhs]
   apply Subtype.ext
-  change fullH1Restrict hKL W₀ (quadCorestrictH1 hKL g₀ hg₀ hcov W₀ y₀.1) +
-    T_H1.symm (fullH1Restrict hKL W_tw (quadCorestrictH1 hKL g₀ hg₀ hcov W_tw (T_H1 y₀.1))) =
+  change fullH1Restrict hKL W₀ (quadCorestrictH1 hKL W₀ y₀.1) +
+    T_H1.symm (fullH1Restrict hKL W_tw (quadCorestrictH1 hKL W_tw (T_H1 y₀.1))) =
     (2 : ℕ) • y₀.1
-  rw [fullH1Restrict_comp_quadCorestrictH1, fullH1Restrict_comp_quadCorestrictH1]
+  rw [fullH1Restrict_comp_quadCorestrictH1 hKL g₀ hg₀ hcov W₀,
+    fullH1Restrict_comp_quadCorestrictH1 hKL g₀ hg₀ hcov W_tw]
   have h_tw_neg : pointH1Conj hKL W_tw g₀⁻¹ (T_H1 y₀.1) =
       - T_H1 (pointH1Conj hKL W₀ g₀⁻¹ y₀.1) := by
     rw [h_anticomm, neg_neg]
@@ -2110,11 +1667,11 @@ theorem finite_pointSha_quadraticBaseChange_iff
       (finite_pointSha_iff_bounded_exponent K W_tw).mpr ⟨2 * N, hN, fun x₂ ↦ ?_⟩⟩
     · have h := hΦΨ (x₁, 0)
       have h2N : (2 * N) • (x₁, (0 : pointSha K W_tw)) = 0 := by
-        rw [mul_nsmul, ← h, ← map_nsmul, card_nsmul_eq_zero_of_finite (Ψ (x₁, 0)), map_zero]
+        rw [mul_nsmul, ← h, ← map_nsmul, card_nsmul_eq_zero' (x := Ψ (x₁, 0)), map_zero]
       exact congrArg Prod.fst h2N
     · have h := hΦΨ (0, x₂)
       have h2N : (2 * N) • ((0 : pointSha K W), x₂) = 0 := by
-        rw [mul_nsmul, ← h, ← map_nsmul, card_nsmul_eq_zero_of_finite (Ψ (0, x₂)), map_zero]
+        rw [mul_nsmul, ← h, ← map_nsmul, card_nsmul_eq_zero' (x := Ψ (0, x₂)), map_zero]
       exact congrArg Prod.snd h2N
   · rintro ⟨hfin₁, hfin₂⟩
     have _ : Finite (pointSha K W) := hfin₁
@@ -2123,7 +1680,7 @@ theorem finite_pointSha_quadraticBaseChange_iff
     let N := Nat.card (pointSha K W × pointSha K W_tw)
     have hN : 2 * N ≠ 0 := mul_ne_zero two_ne_zero Nat.card_pos.ne'
     refine (finite_pointSha_iff_bounded_exponent L (W.baseChange L)).mpr ⟨2 * N, hN, fun y ↦ ?_⟩
-    rw [mul_nsmul, ← hΨΦ y, ← map_nsmul, card_nsmul_eq_zero_of_finite (Φ y), map_zero]
+    rw [mul_nsmul, ← hΨΦ y, ← map_nsmul, card_nsmul_eq_zero' (x := Φ y), map_zero]
 
 /-- Product decomposition of the actual torsion-by subgroup. -/
 def torsionByProdEquiv {M₁ M₂ : Type*} [AddCommGroup M₁] [AddCommGroup M₂] (m : ℤ) :
@@ -2251,8 +1808,35 @@ theorem exists_two_pow_card_pointSha_quadraticBaseChange
   refine ⟨a, b, ?_⟩
   rwa [Nat.card_prod] at hab
 
+/-- Every elliptic curve over every quadratic extension admits the actual
+twist comparison, with both maps induced by the intrinsic restriction and
+corestriction. The finiteness equivalence requires no additional model
+or splitting hypotheses. -/
+theorem exists_quadraticSha_split
+    {K L : IntermediateField ℚ ℂ} [NumberField K] [NumberField L]
+    (hKL : K ≤ L) (d : letI := incAlg hKL; Module.finrank K L = 2)
+    (W : WeierstrassCurve K) [W.IsElliptic] :
+    letI := incAlg hKL
+    ∃ (C : VariableChange K) (A B e : K) (g : L ≃ₐ[K] L) (s : L)
+      (hm : C • W = shortWeierstrassCurve A B) (_he : e ≠ 0) (hs0 : s ≠ 0)
+      (hsg : g s = -s) (hs : s ^ 2 = algebraMap K L e),
+      (∀ x, pointShaQuadraticSplit hKL d g W C A B e hm s hs0 hsg hs
+        (pointShaQuadraticCombine hKL W C A B e hm s hs0 hs x) = (2 : ℕ) • x) ∧
+      (∀ y, pointShaQuadraticCombine hKL W C A B e hm s hs0 hs
+        (pointShaQuadraticSplit hKL d g W C A B e hm s hs0 hsg hs y) = (2 : ℕ) • y) ∧
+      (Finite (pointSha L (W.baseChange L)) ↔ Finite (pointSha K W) ∧
+        Finite (pointSha K (shortWeierstrassCurve (e ^ 2 * A) (e ^ 3 * B)))) := by
+  let := incAlg hKL
+  have : FiniteDimensional K L := Module.finite_of_finrank_eq_succ d
+  obtain ⟨C, A, B, hm⟩ := exists_short_model W
+  obtain ⟨g, _, s, e, hs0, he, hsg, hs⟩ := quadratic_extension_anti_fixed_sqrt (L := L) d
+  exact ⟨C, A, B, e, g, s, hm, he, hs0, hsg, hs,
+    pointShaQuadraticSplit_comp_combine hKL d g W C A B e hm s hs0 hsg hs,
+    pointShaQuadraticCombine_comp_split hKL d g W C A B e hm s hs0 hsg hs,
+    finite_pointSha_quadraticBaseChange_iff hKL d g W C A B e hm he s hs0 hsg hs⟩
+
 end QuadraticTwistShaSplitting
 
-end TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
+end TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
 
 end

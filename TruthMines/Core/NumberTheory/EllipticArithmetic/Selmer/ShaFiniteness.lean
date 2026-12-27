@@ -7,17 +7,11 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.Unramified
 @[expose] public noncomputable section
 set_option autoImplicit false
 
-namespace TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
 
 open WeierstrassCurve
 open TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
 open scoped Classical
-
-private theorem nat_card_nsmul_eq_zero {A : Type*} [AddGroup A] [Finite A] (x : A) :
-    Nat.card A • x = 0 := by
-  let _ : Fintype A := Fintype.ofFinite A
-  rw [Nat.card_eq_fintype_card]
-  exact card_nsmul_eq_zero
 
 /-- **Bounded-Exponent Criterion for `Finite (pointSha F W)`**:
 Over any number field `F ⊂ ℂ`, `Ш(W/F)` is finite if and only if it has bounded exponent. -/
@@ -27,7 +21,7 @@ theorem finite_pointSha_iff_bounded_exponent (F : IntermediateField ℚ ℂ) [Nu
   constructor
   · intro hfin
     have _ : Nonempty (pointSha F W) := ⟨0⟩
-    exact ⟨Nat.card (pointSha F W), Nat.card_pos.ne', nat_card_nsmul_eq_zero⟩
+    exact ⟨Nat.card (pointSha F W), Nat.card_pos.ne', fun _ => card_nsmul_eq_zero'⟩
   · rintro ⟨n, hn, hkill⟩
     have _ : Finite (pointShaN F W n) := finite_pointShaN F W hn
     exact Finite.of_injective
@@ -35,4 +29,4 @@ theorem finite_pointSha_iff_bounded_exponent (F : IntermediateField ℚ ℂ) [Nu
         (⟨x, AddSubgroup.torsionBy.nsmul_iff.mpr (hkill x)⟩ : pointShaN F W n))
       fun _ _ hxy ↦ congrArg Subtype.val hxy
 
-end TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
+end TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer

@@ -1,19 +1,71 @@
-# BSD comparison over number fields
+# Arithmetic comparisons for the number-field BSD quotient
 
-The definitions use the existing all-place continuous Galois cohomology, intrinsic adelic Tamagawa measure, number-field canonical heights, and Mathlib's Hasse–Weil Euler product. There is no assertion of the unsolved Birch and Swinnerton-Dyer conjecture.
+The arithmetic objects are Mathlib's actual number-field Hasse–Weil Euler product,
+the all-place continuous Galois-cohomological Sha kernel, the intrinsic adelic
+Tamagawa measure, and the relative number-field canonical heights. The modules
+do not assert the Birch and Swinnerton-Dyer conjecture or any analytic
+isogeny/base-change transfer of it.
 
-## Verified arithmetic comparisons
+## Classical comparisons
 
-- **Model invariance:** `strongBSD_variableChange_iff` in `ModelInvariance.lean` and `bsdLeadingTerm_variableChange` compare arbitrary rational Weierstrass models, without a global minimal equation.
-- **Restriction and quadratic decomposition:** `finite_pointSha_of_le`, the maps `pointShaQuadraticSplit` and `pointShaQuadraticCombine`, `finite_pointSha_quadraticBaseChange_iff`, and `pointShaN_quadraticBaseChange_odd_equiv` implement restriction/corestriction on the actual global-to-local Sha kernel. The two compositions are doubling, giving all odd torsion and odd-primary comparisons.
-- **Degree-two isogenies:** `numberFieldNeronTateHeight_twoIsogenyHom`, `card_range_twoIsogenyKummerHom_mul_dual`, `mordellWeilRegulator_twoIsogeny_kummer`, and `finite_pointSha_twoIsogeny_iff` prove the canonical height, dual Kummer index, regulator/torsion and Sha comparisons over number fields. These are the arithmetic ingredients of the classical isogeny comparison of BSD quotients. The theorem `exists_twoIsogeny_normalForm` proves that every original model with rational nonzero two-torsion admits the genuine normal form; `exists_twoIsogenySha_of_rational_twoTorsion` transports the two maps back to the arbitrary original curve.
+- **Model independence.** `bsdLeadingTerm_variableChange` and
+  `strongBSD_variableChange_iff` (`ModelInvariance.lean`) prove independence
+  from arbitrary rational Weierstrass coordinate transformations. This is
+  a comparison of the entire arithmetic quantity, not just a change to the
+  specification: local Euler polynomials, each archimedean and nonarchimedean
+  measure factor (via the genuine adelic gauge transport), relative height
+  regulator, torsion and the all-place Sha kernel all agree. No global minimal
+  equation is needed. The reusable cohomological coordinate-change comparison
+  `pointShaEquiv_eqVariableChange` lives in
+  [Selmer/PointModelChange.lean](../Selmer/PointModelChange.lean).
+- **Restriction and quadratic decomposition.**
+  [Selmer/ShaBaseChange.lean](../Selmer/ShaBaseChange.lean) proves
+  `finite_pointSha_of_le`, constructs the actual restriction/corestriction
+  maps `pointShaQuadraticSplit` and `pointShaQuadraticCombine`, proves both
+  doubling identities, and derives finiteness and all odd torsion and
+  odd-primary equivalences. `exists_quadraticSha_split` requires only the
+  quadratic extension and elliptic curve. The cocycle formula is proved for
+  the existing native transfer by Shapiro and the coefficient trace in
+  [Cohomology/IndexTwoCorestriction.lean](../Cohomology/IndexTwoCorestriction.lean).
+  The odd-prime rank consequence appears in K. Ono and M. Papanikolas,
+  *Quadratic twists of modular forms and elliptic curves*,
+  [Lemma 3.1, p. 9](https://uva.theopenscholar.com/files/ken-ono/files/068.pdf#page=9);
+  here the additive equivalences hold on the actual Sha subgroups.
+- **Degree-two isogenies.**
+  [TwoIsogenyArithmetic.lean](../TwoIsogenyArithmetic.lean) proves
+  `numberFieldNeronTateHeight_twoIsogenyHom`,
+  `card_range_twoIsogenyKummerHom_mul_dual`,
+  `mordellWeilRegulator_twoIsogeny_kummer`, and
+  `finite_pointSha_twoIsogeny_iff`. These are canonical-height, dual Kummer
+  index, regulator/torsion and genuine all-place Sha comparisons.
+  The chosen nonzero rational two-torsion point is exactly the transported
+  distinguished point in `exists_twoIsogeny_normalForm`;
+  `exists_twoIsogenySha_of_rational_twoTorsion` identifies its genuine
+  Vélu kernel and states both doubling identities for the named induced maps.
+  See Silverman, *The Arithmetic of Elliptic Curves*, VIII §9 Proposition 9.1,
+  Theorem 9.3 and X §4 Proposition 4.9 (the height normal form and degree-two
+  descent). Milne, *Arithmetic Duality Theorems*, I Lemma 7.1(b), and the
+  proof of I Theorem 7.3, supply the finiteness and index comparison context.
+  The explicit maps also identify the odd-primary groups, not merely their
+  finiteness.
 
-The classical context for the last two comparisons is J. W. S. Cassels, *Arithmetic on curves of genus 1. VIII. On conjectures of Birch and Swinnerton-Dyer*, J. Reine Angew. Math. 217 (1965), 180–199, §1, in particular (1.25)–(1.29) and the corollary following Theorem 1.2 ([DOI](https://doi.org/10.1515/crll.1965.217.180)). These maps are also the restriction/corestriction and dual-isogeny constructions used in arithmetic duality.
+## Normalizations and limits
 
-## Normalizations and scope
+The relative height pairing on the diagonal is twice the canonical height;
+the intrinsic adelic measure includes the discriminant factor
+`|disc F|^{-1/2}`. At complex places `complexInfiniteGauge` uses
+`|ω ∧ ω̄|` (twice the period-lattice covolume); a convention multiplying this
+measure by an additional two changes the total by `2^r₂(F)`. The vocabulary
+`bsdLeadingTerm` uses `Nat.card` (zero for an infinite group), and
+`StrongBSD` separately requires Sha finiteness. The meromorphic continuation
+predicate requires holomorphy specifically at one; it does not assert entire
+continuation.
 
-The arithmetic height is relative to the number field: the pairing on the diagonal is twice the canonical height (the convention of `Heights/CanonicalHeight.lean` and `MordellWeil/Invariants.lean`). The intrinsic adelic measure includes the discriminant factor; at complex places it uses the invariant differential convention in `Adelic/AdicTamagawaVolume.lean`. The leading-term vocabulary uses `Nat.card`, which is zero on an infinite group; the StrongBSD predicate separately requires Sha finiteness.
-
-The quadratic decomposition gives the Sha-rank identity in K. Ono and M. Papanikolas, *Quadratic twists of modular forms and elliptic curves*, [Lemma 3.1, p. 9](https://uva.theopenscholar.com/files/ken-ono/files/068.pdf#page=9), on odd torsion. The degree-two arithmetic corresponds to the descent and canonical-height ingredients described in Silverman, *Arithmetic of Elliptic Curves*, VIII §9 and X §§4–6. Cassels §1 is the context for comparison; this package does not prove the volume relation (1.26), the missing L-series comparison at all places, or an unconditional transfer of StrongBSD based on those additional theorems. No general BSD conjecture is asserted.
-
-The Core meromorphic-and-holomorphic-at-one continuation predicate is deliberately not a restatement of the entire-analytic continuation predicate in the existing cyclic-cubic two-part BSD result. Its intrinsic adelic volume does not require a chosen global minimal Weierstrass model. No equivalence of those differently scoped result predicates is assumed.
+J. W. S. Cassels, *Arithmetic on curves of genus 1. VIII. On conjectures
+of Birch and Swinnerton-Dyer*, J. Reine Angew. Math. 217 (1965), 180–199,
+[§1, equations (1.25)–(1.29)](https://doi.org/10.1515/crll.1965.217.180)
+is the broader setting for the arithmetic comparisons. The local volume
+relation (1.26) and unconditional analytic L-series comparisons are not
+proved here. The finite-group kernel/cokernel product identities are not the
+individual dual-kernel pairing identification in Milne I §7, pp. 96–98. No
+unproved classical theorem is assumed in the stated arithmetic comparisons.

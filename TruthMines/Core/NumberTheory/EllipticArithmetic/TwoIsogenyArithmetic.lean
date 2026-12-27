@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.MordellWeil.IndexFormula
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TwoIsogeny
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.BSD.ShaBaseChange
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer.ShaBaseChange
 
 /-!
 # Degree-two isogeny height, Kummer, regulator and Sha comparisons
@@ -37,7 +37,7 @@ noncomputable section
 
 set_option autoImplicit false
 
-namespace TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
 open CategoryTheory Filter Topology groupCohomology Matrix Module WeierstrassCurve
 open WeierstrassCurve.Affine
@@ -46,7 +46,6 @@ open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.SingleFold
 open TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.Core.NumberTheory.EllipticArithmetic
-open TruthMines.Core.NumberTheory.EllipticArithmetic.Adelic
 open TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.ContinuousCohomology
 open TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
@@ -1198,12 +1197,6 @@ theorem pointShaTwoIsogenyHom_comp_dualTwoIsogenyHom (F : IntermediateField ℚ 
 /-- **Unconditional `2`-Isogeny `Ш`-Finiteness Equivalence**:
 Over every algebraic number field `F`, `Ш(E_{a, b}/F)` is finite if and only if `Ш(E'_{a, b}/F)` is
 finite. -/
-private theorem card_nsmul_eq_zero_of_finite_grp {A : Type*} [AddGroup A] [Finite A] (x : A) :
-    Nat.card A • x = 0 := by
-  let _ : Fintype A := Fintype.ofFinite A
-  rw [Nat.card_eq_fintype_card]
-  exact card_nsmul_eq_zero
-
 theorem finite_pointSha_twoIsogeny_iff (F : IntermediateField ℚ ℂ) [NumberField F]
     {a b : F} (hb : b ≠ 0) (hdisc : a ^ 2 - 4 * b ≠ 0) :
     Finite (pointSha F (twoIsogenyCurve F a b)) ↔
@@ -1221,14 +1214,14 @@ theorem finite_pointSha_twoIsogeny_iff (F : IntermediateField ℚ ℂ) [NumberFi
     have hN : 2 * N ≠ 0 := mul_ne_zero two_ne_zero Nat.card_pos.ne'
     refine (finite_pointSha_iff_bounded_exponent F E').mpr ⟨2 * N, hN, fun y ↦ ?_⟩
     rw [mul_nsmul, ← pointShaTwoIsogenyHom_comp_dualTwoIsogenyHom F hb hdisc y, ← map_nsmul,
-      card_nsmul_eq_zero_of_finite_grp (Ψ y), map_zero]
+      card_nsmul_eq_zero' (x := Ψ y), map_zero]
   · intro hfin'
     have _ : Finite (pointSha F E') := hfin'
     let N := Nat.card (pointSha F E')
     have hN : 2 * N ≠ 0 := mul_ne_zero two_ne_zero Nat.card_pos.ne'
     refine (finite_pointSha_iff_bounded_exponent F E).mpr ⟨2 * N, hN, fun x ↦ ?_⟩
     rw [mul_nsmul, ← pointShaDualTwoIsogenyHom_comp_twoIsogenyHom F hb hdisc x, ← map_nsmul,
-      card_nsmul_eq_zero_of_finite_grp (Φ x), map_zero]
+      card_nsmul_eq_zero' (x := Φ x), map_zero]
 
 /-- **Odd-Torsion Isomorphism `Ш(E/F)[m] ≃+ Ш(E'/F)[m]`** for every odd `m ≥ 1`. -/
 def pointShaN_twoIsogeny_odd_equiv (F : IntermediateField ℚ ℂ) [NumberField F]
@@ -1343,7 +1336,11 @@ theorem exists_twoIsogeny_normalForm {K : Type*} [Field K] [CharZero K] [Decidab
     (W : WeierstrassCurve K) [W.IsElliptic] (P : W.toAffine.Point)
     (hP : P ≠ 0) (h2P : (2 : ℕ) • P = 0) :
     ∃ (C : VariableChange K) (a b : K),
-      C • W = twoIsogenyCurve K a b ∧ b ≠ 0 ∧ a ^ 2 - 4 * b ≠ 0 := by
+      ∃ (hc : C • W = twoIsogenyCurve K a b) (hb : b ≠ 0)
+        (hd : a ^ 2 - 4 * b ≠ 0),
+        variableChangePointEquiv C W
+          (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine hc.symm)
+            (twoIsogenyOrigin (two_ne_zero : (2 : K) ≠ 0) hb hd)) = P := by
   cases P with
   | zero => exact (hP rfl).elim
   | some x y h =>
@@ -1382,27 +1379,89 @@ theorem exists_twoIsogeny_normalForm {K : Type*} [Field K] [CharZero K] [Decidab
       ext <;> simp [ha₁, ha₃, ha₆, a, b]
     have hd := (C • W).isUnit_Δ.ne_zero
     rw [hc, twoIsogenyCurve_delta] at hd
-    exact ⟨C, a, b, hc, fun hb => hd (by rw [hb]; ring),
-      fun hdisc => hd (by rw [hdisc, mul_zero])⟩
+    have hb : b ≠ 0 := fun hb => hd (by rw [hb]; ring)
+    have hdisc : a ^ 2 - 4 * b ≠ 0 := fun he => hd (by rw [he, mul_zero])
+    refine ⟨C, a, b, hc, hb, hdisc, ?_⟩
+    change Point.some (variableChangeX C 0) (variableChangeY C 0 0) _ = Point.some x y h
+    simp [variableChangeX, variableChangeY, C]
 
-/-- The two genuine Sha maps composing to doubling exist on every original
-Weierstrass model with rational nonzero two-torsion. The codomain is the
-Vélu curve of its admissible normal form. -/
+/-- Actual degree-two point homomorphism on the original Weierstrass model. -/
+def twoIsogenyFromModel {K : Type*} [Field K] [CharZero K] [DecidableEq K]
+    (W : WeierstrassCurve K) (C : VariableChange K) {a b : K}
+    (hc : C • W = twoIsogenyCurve K a b) (hb : b ≠ 0) (hd : a ^ 2 - 4 * b ≠ 0) :
+    W.toAffine.Point →+ (twoIsogenyCodomain K a b).toAffine.Point :=
+  (twoIsogenyHom two_ne_zero hb hd).comp
+    ((variableChangePointEquiv C W).symm.trans
+      (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine hc))).toAddMonoidHom
+
+/-- On the original curve, the kernel of this Vélu map consists precisely
+of zero and the transported distinguished point. -/
+theorem mem_ker_twoIsogenyFromModel_iff {K : Type*} [Field K] [CharZero K] [DecidableEq K]
+    (W : WeierstrassCurve K) (C : VariableChange K) {a b : K}
+    (hc : C • W = twoIsogenyCurve K a b) (hb : b ≠ 0) (hd : a ^ 2 - 4 * b ≠ 0)
+    (P Q : W.toAffine.Point)
+    (hP : variableChangePointEquiv C W
+      (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine hc.symm)
+        (twoIsogenyOrigin (two_ne_zero : (2 : K) ≠ 0) hb hd)) = P) :
+    Q ∈ (twoIsogenyFromModel W C hc hb hd).ker ↔ Q = 0 ∨ Q = P := by
+  let e := (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine hc.symm)).trans
+    (variableChangePointEquiv C W)
+  have he : e (twoIsogenyOrigin (two_ne_zero : (2 : K) ≠ 0) hb hd) = P := hP
+  have hsym :
+      (variableChangePointEquiv C W).symm.trans
+        (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine hc)) = e.symm := by
+    ext Q
+    cases Q <;> rfl
+  change twoIsogenyHom two_ne_zero hb hd
+    (((variableChangePointEquiv C W).symm.trans
+      (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine hc))) Q) = 0 ↔ _
+  rw [hsym]
+  change e.symm Q ∈ (twoIsogenyHom two_ne_zero hb hd).ker ↔ _
+  rw [mem_ker_twoIsogenyHom_iff]
+  constructor
+  · rintro (h | h)
+    · left
+      simpa only [e.apply_symm_apply, map_zero] using congrArg e h
+    · right
+      simpa only [e.apply_symm_apply, he] using congrArg e h
+  · rintro (rfl | rfl)
+    · exact Or.inl (map_zero e.symm)
+    · right
+      rw [← he, e.symm_apply_apply]
+
+/-- The covariant map on Sha is the actual Vélu-induced map transported
+by the coordinate equivalence. -/
+def pointShaTwoIsogenyFromModel (F : IntermediateField ℚ ℂ) [NumberField F]
+    {W : WeierstrassCurve F} (C : VariableChange F) {a b : F}
+    (hc : C • W = twoIsogenyCurve F a b) (hb : b ≠ 0) (hd : a ^ 2 - 4 * b ≠ 0) :
+    pointSha F W →+ pointSha F (twoIsogenyCodomain F a b) :=
+  (pointShaTwoIsogenyHom F hb hd).comp (pointShaEquiv_eqVariableChange F C hc).symm.toAddMonoidHom
+
+/-- The transported dual Vélu-induced map on Sha. -/
+def pointShaDualTwoIsogenyFromModel (F : IntermediateField ℚ ℂ) [NumberField F]
+    {W : WeierstrassCurve F} (C : VariableChange F) {a b : F}
+    (hc : C • W = twoIsogenyCurve F a b) (hb : b ≠ 0) (hd : a ^ 2 - 4 * b ≠ 0) :
+    pointSha F (twoIsogenyCodomain F a b) →+ pointSha F W :=
+  (pointShaEquiv_eqVariableChange F C hc).toAddMonoidHom.comp (pointShaDualTwoIsogenyHom F hb hd)
+
+/-- The actual Vélu map has kernel generated by the selected rational
+nonzero two-torsion point, and its induced Sha maps compose to doubling
+on every original Weierstrass model. -/
 theorem exists_twoIsogenySha_of_rational_twoTorsion
     (F : IntermediateField ℚ ℂ) [NumberField F]
     (W : WeierstrassCurve F) [W.IsElliptic] (P : W.toAffine.Point)
     (hP : P ≠ 0) (h2P : (2 : ℕ) • P = 0) :
-    ∃ (C : VariableChange F) (a b : F),
-      C • W = twoIsogenyCurve F a b ∧ b ≠ 0 ∧ a ^ 2 - 4 * b ≠ 0 ∧
-      ∃ (φ : pointSha F W →+ pointSha F (twoIsogenyCodomain F a b))
-        (ψ : pointSha F (twoIsogenyCodomain F a b) →+ pointSha F W),
-        (∀ x, ψ (φ x) = (2 : ℕ) • x) ∧
-        (∀ y, φ (ψ y) = (2 : ℕ) • y) := by
-  obtain ⟨C, a, b, hc, hb, hd⟩ := exists_twoIsogeny_normalForm W P hP h2P
+    ∃ (C : VariableChange F) (a b : F)
+      (hc : C • W = twoIsogenyCurve F a b) (hb : b ≠ 0) (hd : a ^ 2 - 4 * b ≠ 0),
+      (∀ Q, Q ∈ (twoIsogenyFromModel W C hc hb hd).ker ↔ Q = 0 ∨ Q = P) ∧
+      (∀ x, pointShaDualTwoIsogenyFromModel F C hc hb hd
+        (pointShaTwoIsogenyFromModel F C hc hb hd x) = (2 : ℕ) • x) ∧
+      (∀ y, pointShaTwoIsogenyFromModel F C hc hb hd
+        (pointShaDualTwoIsogenyFromModel F C hc hb hd y) = (2 : ℕ) • y) := by
+  obtain ⟨C, a, b, hc, hb, hd, hP'⟩ := exists_twoIsogeny_normalForm W P hP h2P
   let e := pointShaEquiv_eqVariableChange F C hc
-  let φ := (pointShaTwoIsogenyHom F hb hd).comp e.symm.toAddMonoidHom
-  let ψ := e.toAddMonoidHom.comp (pointShaDualTwoIsogenyHom F hb hd)
-  refine ⟨C, a, b, hc, hb, hd, φ, ψ, ?_, ?_⟩
+  refine ⟨C, a, b, hc, hb, hd, fun Q => mem_ker_twoIsogenyFromModel_iff W C hc hb hd P Q hP',
+    ?_, ?_⟩
   · intro x
     change e (pointShaDualTwoIsogenyHom F hb hd
       (pointShaTwoIsogenyHom F hb hd (e.symm x))) = _
@@ -1412,5 +1471,4 @@ theorem exists_twoIsogenySha_of_rational_twoTorsion
       (e (pointShaDualTwoIsogenyHom F hb hd y))) = _
     rw [e.symm_apply_apply, pointShaTwoIsogenyHom_comp_dualTwoIsogenyHom]
 
-
-end TruthMines.Core.NumberTheory.EllipticArithmetic.BSD
+end TruthMines.Core.NumberTheory.EllipticArithmetic
