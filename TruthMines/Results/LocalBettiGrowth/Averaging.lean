@@ -197,7 +197,7 @@ def averagedTheory (F : LengthTheory R) : LengthTheory R where
       let P := syzygyComplex X n
       let S := (ShortComplex.mk f g h).map (leftFunctor P.obj)
       exact F.splitAdd i (finiteTensor P K) (finiteTensor P L) (finiteTensor P M)
-        S.f S.g S.zero (s.map _)
+        S.f S.g S.zero (s.map (leftFunctor P.obj))
     unfold averageValue
     rw [he,bettiMean_add A (averagingProfile_controlled X hb hr hu A F i K)
       (averagingProfile_controlled X hb hr hu A F i M)]

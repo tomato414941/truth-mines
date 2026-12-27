@@ -34,10 +34,10 @@ tensoring the differentials on the right with M gives zero. -/
 theorem extend_whiskerRight_zero (K : ChainComplex (ModuleCat.{u} R) ℕ)
     (M : ModuleCat.{u} R) (hK : ∀ i j, K.d i j ▷ M=0) (i j : ℤ) :
     (K.extend embeddingDownNat).d i j ▷ M=0 := by
-  by_cases hi : 0<i
+  by_cases hi : (0:ℤ) < i
   · exact (Functor.map_isZero (tensorRight M) (K.isZero_extend_X embeddingDownNat i
       (fun n h => by change -(n:ℤ)=i at h; omega))).eq_of_src _ _
-  by_cases hj : 0<j
+  by_cases hj : (0:ℤ) < j
   · exact (Functor.map_isZero (tensorRight M) (K.isZero_extend_X embeddingDownNat j
       (fun n h => by change -(n:ℤ)=j at h; omega))).eq_of_tgt _ _
   have h₁ : embeddingDownNat.f (-i).toNat=i := by
@@ -67,7 +67,7 @@ def residueTermIso (X : FiniteMod R) (n : ℕ) :
     (tensor X.freeCpx.obj (residueCpx R).obj).X (-(n:ℤ)) ≅
       ModuleCat.of R (Fin (X.rank n) →₀ ResidueField R) :=
   pointTermIso X.freeCpx.obj (ModuleCat.of R (ResidueField R)) (-(n:ℤ)) ≪≫
-    (X.freeCpx.termIso n).whiskerRight _ ≪≫
+    whiskerRightIso (X.freeCpx.termIso n) (ModuleCat.of R (ResidueField R)) ≪≫
     (TensorProduct.finsuppScalarLeft R (ResidueField R) (Fin (X.rank n))).toModuleIso
 
 end FiniteMod
@@ -114,6 +114,7 @@ theorem averageValue_residue (F : LengthTheory R) (i : ℕ) :
     rw [averagingProfile, F.residueTensor_value]
     apply sum_congr rfl
     intro j _
+    change ((X.syzygy n).freeCpx.rank j:ℝ)*_ = _
     rw [X.freeCpx_rank_syzygy,mul_comm]
   rw [averageValue, he, (bettiMean_finset hb hr hu A _ _).2]
   exact sum_congr rfl (fun j _ => mul_comm _ _)
@@ -163,7 +164,8 @@ theorem differential_residue_zero (i j : ℕ) :
   · have hz : G.chain.d i j=0 := G.chain.shape _ _ (by
       intro hj
       exact h hj.symm)
-    rw [hz,zero_whiskerRight]
+    rw [hz]
+    exact (tensorRight (ModuleCat.of R (ResidueField R))).map_zero _ _
 
 theorem koszulResidue_zero_d (i j : ℤ) :
     (tensor G.complex.obj (residueCpx R).obj).d i j=0 :=
@@ -177,26 +179,32 @@ def koszulResidueHomologyZeroIso :
   refine (ShortComplex.LeftHomologyData.ofZeros (K.sc 0)
     (G.koszulResidue_zero_d _ _) (G.koszulResidue_zero_d _ _)).homologyIso ≪≫ ?_
   refine pointTermIso G.complex.obj (ModuleCat.of R (ResidueField R)) 0 ≪≫ ?_
-  exact ((G.chain.extendXIso embeddingDownNat (show embeddingDownNat.f 0=0 from rfl) ≪≫
-    (exteriorPower.zeroEquiv R (Fin G.e → R)).toModuleIso).whiskerRight _) ≪≫
+  exact (whiskerRightIso (G.chain.extendXIso embeddingDownNat (show embeddingDownNat.f 0=0 from rfl) ≪≫
+    (exteriorPower.zeroEquiv R (Fin G.e → R)).toModuleIso) (ModuleCat.of R (ResidueField R))) ≪≫
       λ_ (ModuleCat.of R (ResidueField R))
 
 theorem baseResidueZero : G.length (residueCpx R) 0=1 := by
   have h := G.koszulResidueHomologyZeroIso.toLinearEquiv.length_eq
-  rw [Module.length_eq_of_surjective (R := ResidueField R) residue_surjective,
-    Module.length_eq_finrank, Module.finrank_self] at h
-  simpa only [length, neg_zero, h, ENat.toNat_one, Nat.cast_one]
+  have hk : Module.length R (ResidueField R)=1 := by
+    rw [Module.length_eq_of_surjective (R := ResidueField R) residue_surjective,
+      Module.length_eq_finrank, Module.finrank_self]
+    rfl
+  rw [hk] at h
+  change ((Module.length R ((tensor G.complex.obj (residueCpx R).obj).homology 0)).toNat:ℝ)=1
+  rw [h,ENat.toNat_one,Nat.cast_one]
 
 /-- The base length vanishes beyond the Koszul length on every genuine
 single finite module, hence also on its free resolution. -/
-theorem baseSingle_vanish (M : ModuleCat.{u} R) [Module.Finite R M] (i : ℤ) (hi : G.e<i) :
+theorem baseSingle_vanish (M : ModuleCat.{u} R) [Module.Finite R M] (i : ℤ) (hi : (G.e:ℤ) < i) :
     G.length (FiniteComplex.single M) i=0 := by
-  have hz := tensor_zero_lower G.complex (FiniteComplex.single M) (-(G.e:ℤ)) 0 (-i)
+  let T := tensor G.complex.obj (FiniteComplex.single M).obj
+  have hz : IsZero (T.X (-i)) := tensor_zero_lower G.complex (FiniteComplex.single M) (-(G.e:ℤ)) 0 (-i)
     G.complex_zero_lower (fun j hj => isZero_single_obj_X (.up ℤ) 0 M j (by omega)) (by omega)
-  letI : Subsingleton ((tensor G.complex.obj (FiniteComplex.single M).obj).homology (-i)) :=
-    ModuleCat.subsingleton_of_isZero ((HomologicalComplex.exactAt_iff _ _).2
-      (ShortComplex.exact_of_isZero_X₂ hz)).isZero_homology
-  simp [length, Module.length_eq_zero]
+  have he : T.ExactAt (-i) :=
+    (HomologicalComplex.exactAt_iff T (-i)).2 (ShortComplex.exact_of_isZero_X₂ (T.sc (-i)) hz)
+  letI : Subsingleton (T.homology (-i)) := ModuleCat.subsingleton_of_isZero he.isZero_homology
+  change ((Module.length R (T.homology (-i))).toNat:ℝ)=0
+  simp [Module.length_eq_zero]
 
 end MaximalGenerators
 

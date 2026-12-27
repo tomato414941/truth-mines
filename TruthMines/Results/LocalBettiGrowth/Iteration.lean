@@ -38,7 +38,7 @@ def iterTheory (F : LengthTheory R) : ℕ → LengthTheory R
   | a+1 => averagedTheory X hb hr hu A (iterTheory F a)
 
 def vanishes (F : LengthTheory R) (e : ℕ) : Prop :=
-  ∀ i : ℤ, (e:ℤ)<i → F.value i (unitCpx R)=0
+  ∀ i : ℤ, (e:ℤ) < i → F.value i (unitCpx R)=0
 
 def syzProfile (F : LengthTheory R) (e : ℕ) : ℕ → ℝ :=
   fun n => F.value ((e:ℤ)+1) (syzygyComplex X n)
@@ -51,8 +51,9 @@ theorem unitProfile_eq (F : LengthTheory R) (i : ℤ) :
 include hb hr hu A in
 theorem syzProfile_controlled (F : LengthTheory R) (e : ℕ) :
     Controlled (envelope (bettiSeq X) r) (syzProfile X F e) := by
-  simpa only [unitProfile_eq, syzProfile] using
-    averagingProfile_controlled X hb hr hu A F ((e:ℤ)+1) (unitCpx R)
+  change Controlled (envelope (bettiSeq X) r) (fun n => F.value ((e:ℤ)+1) (syzygyComplex X n))
+  rw [← unitProfile_eq X F]
+  exact averagingProfile_controlled X hb hr hu A F ((e:ℤ)+1) (unitCpx R)
 
 theorem average_unit (F : LengthTheory R) (i : ℤ) :
     averageValue X A F i (unitCpx R) =
@@ -62,7 +63,7 @@ theorem average_unit (F : LengthTheory R) (i : ℤ) :
 /-- Above the vanishing range, successive syzygies shift the index
 exactly. The equality uses both inequalities from the actual cover cone. -/
 theorem dimension_shift (F : LengthTheory R) (e : ℕ) (V : vanishes F e)
-    (n : ℕ) (i : ℤ) (hi : (e:ℤ)<i) :
+    (n : ℕ) (i : ℤ) (hi : (e:ℤ) < i) :
     F.value (i+1) (syzygyComplex X n) = F.value i (syzygyComplex X (n+1)) := by
   have h := F.coverBounds (X.syzygy n) (unitCpx R) (i+1)
   simp only [LengthTheory.tensorUnit_value, show i+1-1=i by omega,
@@ -83,7 +84,7 @@ include hb hr hu in
 error profile is annihilated by the mean. -/
 theorem preserve_vanishing (F : LengthTheory R) (e q : ℕ)
     (killer : ∀ f : ℕ → ℝ, Controlled (envelope (bettiSeq X) r) f →
-      (∃ C : ℝ, 0≤C ∧ ∀ n, |f n|≤C*(((n+1:ℕ):ℝ)^q*r^n)) →
+      (∃ C : ℝ, 0 ≤ C ∧ ∀ n, |f n| ≤ C*(((n+1:ℕ):ℝ)^q*r^n)) →
       bettiMean A f=0)
     (V : vanishes F e) (P : PolynomialProfile r q (syzProfile X F e)) :
     vanishes (averagedTheory X hb hr hu A F) e := by
@@ -99,15 +100,17 @@ theorem preserve_vanishing (F : LengthTheory R) (e q : ℕ)
   rw [he,(bettiMean_translate hb hr hu A (syzProfile_controlled X hb hr hu A F e) k).2]
   rw [killer _ (syzProfile_controlled X hb hr hu A F e) ?_,mul_zero]
   obtain ⟨C,hC,hP⟩ := P
-  exact ⟨C,hC,fun n => by rw [abs_of_nonneg (F.nonneg _ _)]; exact hP n⟩
+  exact ⟨C,hC,fun n => by
+    have hn : 0 ≤ syzProfile X F e n := F.nonneg _ _
+    rw [abs_of_nonneg hn]
+    exact hP n⟩
 
 include hb hr hu in
 /-- The one-sided recurrence comes from taking the cover sequence in
 the averaged index, not from interchanging two infinite averages. -/
 theorem profile_recurrence (F : LengthTheory R) (e : ℕ)
     (V : vanishes F e) (V' : vanishes (averagedTheory X hb hr hu A F) e) (n : ℕ) :
-    syzProfile X (averagedTheory X hb hr hu A F) e (n+1) ≤
-    r*syzProfile X (averagedTheory X hb hr hu A F) e n+syzProfile X F e (n+1) := by
+    syzProfile X (averagedTheory X hb hr hu A F) e (n+1) ≤ r*syzProfile X (averagedTheory X hb hr hu A F) e n+syzProfile X F e (n+1) := by
   let W := syzygyComplex X n
   let h := syzProfile X F e (n+1)
   let f := averagingProfile X F ((e:ℤ)+1) W
@@ -134,20 +137,24 @@ theorem profile_recurrence (F : LengthTheory R) (e : ℕ)
     bettiMean_smul A hb',bettiMean_self hb hr hu A,mul_one,hshift.2,pow_one] at hm
   change (averagedTheory X hb hr hu A F).value ((e:ℤ)+1) (syzygyComplex X (n+1)) ≤ _
   rw [← dimension_shift X (averagedTheory X hb hr hu A F) e V' n ((e:ℤ)+1) (by omega)]
-  exact hm.trans (by change h+r*bettiMean A f ≤ r*bettiMean A f+h; ring_nf; rfl)
+  exact hm.trans (le_of_eq (add_comm _ _))
 
-theorem normalizedConvolution {r : ℝ} (hr : 0<r) (h : ℕ → ℝ) (i : ℕ) :
+private theorem sum_div_real {I : Type} (s : Finset I) (f : I → ℝ) (a : ℝ) :
+    (∑ j∈s, f j)/a = ∑ j∈s, f j/a := by
+  simp only [div_eq_mul_inv, Finset.sum_mul]
+
+theorem normalizedConvolution {r : ℝ} (hr : 0 < r) (h : ℕ → ℝ) (i : ℕ) :
     (∑ j∈range (i+1), r^j*h (i-j))/r^i =
       ∑ j∈range (i+1), h j/r^j := by
-  rw [Finset.sum_div]
+  rw [sum_div_real]
   calc
     _ = ∑ j∈range (i+1), h (i-j)/r^(i-j) := by
       apply sum_congr rfl
       intro j hj
-      have hle : j≤i := by simpa using mem_range.mp hj
+      have hle : j ≤ i := Nat.le_of_lt_succ (mem_range.mp hj)
       rw [show r^i=r^j*r^(i-j) by rw [←pow_add,Nat.add_sub_of_le hle]]
       field_simp [pow_ne_zero _ hr.ne']
-    _ = _ := by rw [← Finset.sum_range_reflect]; congr 1
+    _ = _ := by simpa only [Nat.add_sub_cancel] using (Finset.sum_range_reflect (fun j => h j/r^j) (i+1))
 
 namespace MaximalGenerators
 
@@ -172,7 +179,7 @@ include hb hr hu A in
 successive averages. -/
 theorem iter_vanishes
     (killer : ∀ f : ℕ → ℝ, Controlled (envelope (bettiSeq X) r) f →
-      (∃ C : ℝ, 0≤C ∧ ∀ n, |f n|≤C*(((n+1:ℕ):ℝ)^G.polynomialDegree*r^n)) →
+      (∃ C : ℝ, 0 ≤ C ∧ ∀ n, |f n| ≤ C*(((n+1:ℕ):ℝ)^G.polynomialDegree*r^n)) →
       bettiMean A f=0) :
     vanishes (iterTheory X hb hr hu A G.baseTheory (G.polynomialDegree+2)) G.e := by
   let F := iterTheory X hb hr hu A G.baseTheory
@@ -195,7 +202,7 @@ include hb hr hu A in
 /-- Continued vanishing for D+2 stages contradicts the actual residue
 resolution's finite filtration. The decisive lower coefficient is the
 binomial arising from the nonzero degree-zero Koszul residue homology. -/
-theorem impossible_vanishing (hr1 : 1≤r)
+theorem impossible_vanishing (hr1 : 1 ≤ r)
     (V : vanishes (iterTheory X hb hr hu A G.baseTheory (G.polynomialDegree+2)) G.e) :
     False := by
   let F := iterTheory X hb hr hu A G.baseTheory
@@ -204,23 +211,26 @@ theorem impossible_vanishing (hr1 : 1≤r)
   let p := G.polynomialDegree+2
   have hu0 (i : ℕ) : U 0 i ≤ G.koszulTotal := by
     change G.length (unitCpx R) (i:ℤ)/r^i ≤ _
-    by_cases hi : i≤G.e
+    by_cases hi : i ≤ G.e
     · have h := one_le_pow₀ hr1 (n := i)
       apply (div_le_iff₀ (pow_pos hr i)).mpr
       have hbound : G.length (unitCpx R) (i:ℤ) ≤ (G.koszulTotal:ℝ) := by
         unfold length koszulTotal
-        exact_mod_cast (single_le_sum (fun j _ => Nat.zero_le _)
-          (mem_range.mpr (show i<G.e+1 by omega)))
+        let z : ℕ → ℕ := fun j =>
+          (Module.length R ((tensor G.complex.obj (unitCpx R).obj).homology (-(j:ℤ)))).toNat
+        have hz : z i ≤ ∑ j∈range (G.e+1), z j :=
+          single_le_sum (fun j _ => Nat.zero_le (z j)) (mem_range.mpr (by omega))
+        exact_mod_cast hz
       exact hbound.trans (by simpa using mul_le_mul_of_nonneg_left h (Nat.cast_nonneg G.koszulTotal))
     · rw [G.baseSingle_vanish _ _ (by omega),zero_div]
       positivity
-  have hv0 : 1≤V' 0 0 := by
-    change 1≤G.length (residueCpx R) 0/r^0
+  have hv0 : 1 ≤ V' 0 0 := by
+    change 1 ≤ G.length (residueCpx R) 0/r^0
     rw [G.baseResidueZero,pow_zero,div_one]
-  have hnonneg (a i : ℕ) : 0≤V' a i :=
+  have hnonneg (a i : ℕ) : 0 ≤ V' a i :=
     div_nonneg ((F a).nonneg _ _) (pow_nonneg hr.le i)
-  have hU (a i : ℕ) : U (a+1) i≤∑ j∈range (i+1), U a j := by
-    change averageValue X A (F a) i (unitCpx R)/r^i≤_
+  have hU (a i : ℕ) : U (a+1) i ≤ ∑ j∈range (i+1), U a j := by
+    change averageValue X A (F a) i (unitCpx R)/r^i ≤ _
     have h := div_le_div_of_nonneg_right (averageValue_upper X hb hr hu A (F a) i (unitCpx R)) (pow_nonneg hr.le i)
     have he : (∑ j∈range (i+1), r^j*(F a).value ((i:ℤ)-j) (unitCpx R))/r^i =
         ∑ j∈range (i+1), U a j := by
@@ -228,7 +238,7 @@ theorem impossible_vanishing (hr1 : 1≤r)
       congr 1
       apply sum_congr rfl
       intro j hj
-      rw [Nat.cast_sub (by omega : j≤i)]
+      rw [Nat.cast_sub (Nat.le_of_lt_succ (mem_range.mp hj))]
     exact h.trans_eq he
   have hV (a i : ℕ) : V' (a+1) i=∑ j∈range (i+1), V' a j := by
     change averageValue X A (F a) i (residueCpx R)/r^i=_
@@ -237,32 +247,32 @@ theorem impossible_vanishing (hr1 : 1≤r)
     congr 1
     apply sum_congr rfl
     intro j hj
-    rw [Nat.cast_sub (by omega : j≤i)]
+    rw [Nat.cast_sub (Nat.le_of_lt_succ (mem_range.mp hj))]
   let k := residueModule R
-  have hlast : V' p (G.e+1)≤∑ j∈range (G.e+1), (k.rank (j+1):ℝ)*U p (G.e-j) := by
+  have hlast : V' p (G.e+1) ≤ ∑ j∈range (G.e+1), (k.rank (j+1):ℝ)*U p (G.e-j) := by
     have h := (F p).tensorBound k.freeCpx (unitCpx R) (G.e+1)
     rw [LengthTheory.tensorUnit_value, (F p).quasiIso _ _ k.pointCpx k.augmentation] at h
     have hvanish : (F p).value ((G.e:ℤ)+1) (unitCpx R)=0 := V _ (by omega)
     rw [sum_range_succ', Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_one,
       hvanish,mul_zero,add_zero] at h
-    change (F p).value ((G.e+1:ℕ):ℤ) (residueCpx R)/r^(G.e+1)≤_
+    change (F p).value ((G.e+1:ℕ):ℤ) (residueCpx R)/r^(G.e+1) ≤ _
     have h' := div_le_div_of_nonneg_right h (pow_nonneg hr.le (G.e+1))
     refine h'.trans ?_
-    rw [Finset.sum_div]
+    rw [sum_div_real]
     apply sum_le_sum
     intro j hj
-    have hj' : j≤G.e := by omega
-    have hc : (0:ℝ)≤(k.rank (j+1):ℝ)*(F p).value ((G.e-j:ℕ):ℤ) (unitCpx R) :=
+    have hj' : j ≤ G.e := Nat.le_of_lt_succ (mem_range.mp hj)
+    have hc : (0:ℝ) ≤ (k.rank (j+1):ℝ)*(F p).value ((G.e-j:ℕ):ℤ) (unitCpx R) :=
       mul_nonneg (Nat.cast_nonneg _) ((F p).nonneg _ _)
     simp only [Nat.cast_add,Nat.cast_one,Nat.cast_sub hj'] at hc ⊢
-    have hpow : r^(G.e-j)≤r^(G.e+1) := pow_le_pow_right₀ hr1 (by omega)
+    have hpow : r^(G.e-j) ≤ r^(G.e+1) := pow_le_pow_right₀ hr1 (by omega)
     change (k.rank (j+1):ℝ)*(F p).value ((G.e:ℤ)+1-((j:ℤ)+1)) (unitCpx R)/r^(G.e+1) ≤ _
     rw [show (G.e:ℤ)+1-((j:ℤ)+1)=(G.e:ℤ)-j by ring]
     exact (div_le_div_of_nonneg_left hc (pow_pos hr _) hpow).trans_eq (by
       simp only [U,Nat.cast_sub hj']; ring)
   have hc := binomial_obstruction G.e p G.koszulTotal G.residueTotal (by omega)
     U V' hu0 hv0 hnonneg hU hV (fun j => k.rank (j+1)) rfl hlast
-  change p≤G.polynomialDegree at hc
+  change p ≤ G.polynomialDegree at hc
   omega
 
 end MaximalGenerators

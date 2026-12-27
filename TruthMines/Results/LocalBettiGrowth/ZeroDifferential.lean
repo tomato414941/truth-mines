@@ -32,8 +32,8 @@ theorem cut_zero_d (K : FiniteComplex R) (hK : ∀ i j, K.obj.d i j=0) (n : ℕ)
   by_cases hi : -(n:ℤ) ≤ i
   · by_cases hj : -(n:ℤ) ≤ j
     · exact (brutalGE_d_eq K.obj (-(n:ℤ)) i j hi hj).trans (by simp [hK])
-    · exact (CochainComplex.isZero_of_isStrictlyGE (brutalGE K.obj (-(n:ℤ))) _ j (by omega)).eq_of_tgt _ _
-  · exact (CochainComplex.isZero_of_isStrictlyGE (brutalGE K.obj (-(n:ℤ))) _ i (by omega)).eq_of_src _ _
+    · exact (CochainComplex.isZero_of_isStrictlyGE (brutalGE K.obj (-(n:ℤ))) (-(n:ℤ)) j (by omega)).eq_of_tgt _ _
+  · exact (CochainComplex.isZero_of_isStrictlyGE (brutalGE K.obj (-(n:ℤ))) (-(n:ℤ)) i (by omega)).eq_of_src _ _
 
 theorem single_shift_d_zero (M : ModuleCat.{u} R) [Module.Finite R M] (n : ℕ)
     (i j : ℤ) : ((single M).shift n).obj.d i j=0 := by
@@ -93,7 +93,7 @@ theorem zeroDifferential_value (K : FiniteComplex R) (hK : ∀ i j, K.obj.d i j=
   have h := F.zeroDifferential_cut K hK (i:ℤ) (i+1)
   rw [F.localIso (i:ℤ) (K.cut (i+1)) K (K.cutMap (i+1))
     (fun j hj => K.cutMap_isIso (i+1) j (by omega)),
-    sum_range_succ, F.negative _ _ (by omega), add_zero] at h
+    sum_range_succ, F.negative ((i:ℤ)-((i+1:ℕ):ℤ)) (FiniteComplex.single (K.obj.X (-((i+1:ℕ):ℤ)))) (by omega), add_zero] at h
   exact h
 
 end LengthTheory

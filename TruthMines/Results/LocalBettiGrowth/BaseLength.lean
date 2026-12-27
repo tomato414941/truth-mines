@@ -28,14 +28,14 @@ theorem enat_length_of_exact (S : ShortComplex (ModuleCat.{u} R)) (hS : S.Exact)
   let g := S.g.hom
   have hker := LinearMap.ker_rangeRestrict g
   have h := Module.length_eq_add_of_exact (LinearMap.ker g.rangeRestrict).subtype
-      g.rangeRestrict (Submodule.subtype_injective _) (LinearMap.rangeRestrict_surjective _)
+      g.rangeRestrict (Submodule.subtype_injective _) (LinearMap.surjective_rangeRestrict _)
       (LinearMap.exact_subtype_ker_map _)
   rw [hker] at h
   rw [h]
   apply add_le_add
-  · change LinearMap.range f = LinearMap.ker g at hS
-    rw [← hS]
-    exact Module.length_le_of_surjective f.rangeRestrict (LinearMap.rangeRestrict_surjective _)
+  · have he : LinearMap.range f = LinearMap.ker g := hS.moduleCat_range_eq_ker
+    rw [← he]
+    exact Module.length_le_of_surjective f.rangeRestrict (LinearMap.surjective_rangeRestrict _)
   · exact Module.length_le_of_injective (LinearMap.range g).subtype (Submodule.subtype_injective _)
 
 /-- The same inequality in real lengths when the outside lengths are
@@ -44,10 +44,45 @@ theorem real_length_of_exact (S : ShortComplex (ModuleCat.{u} R)) (hS : S.Exact)
     (h₁ : Module.length R S.X₁ ≠ ⊤) (h₃ : Module.length R S.X₃ ≠ ⊤) :
     ((Module.length R S.X₂).toNat:ℝ) ≤
       ((Module.length R S.X₁).toNat:ℝ)+((Module.length R S.X₃).toNat:ℝ) := by
-  have ht : Module.length R S.X₁+Module.length R S.X₃ ≠ ⊤ := ENat.add_ne_top.mpr ⟨h₁,h₃⟩
+  have ht : Module.length R S.X₁+Module.length R S.X₃ ≠ ⊤ := ne_of_lt (ENat.add_lt_top.2 ⟨lt_top_iff_ne_top.2 h₁,lt_top_iff_ne_top.2 h₃⟩)
   have hn := ENat.toNat_le_toNat (enat_length_of_exact S hS) ht
   rw [ENat.toNat_add h₁ h₃] at hn
   exact_mod_cast hn
+
+/-- Length inequalities from the native long exact homology sequence,
+separate from any particular tensor totalization. -/
+def homLength (K : Cpx R) (i : ℤ) : ℝ :=
+  ((Module.length R (K.homology (-i))).toNat:ℝ)
+
+theorem homLength_triangle (S : ShortComplex (Cpx R)) (hs : S.ShortExact) (i : ℤ)
+    (hA : ∀ j, Module.length R (S.X₁.homology j) ≠ ⊤)
+    (hB : ∀ j, Module.length R (S.X₂.homology j) ≠ ⊤)
+    (hC : ∀ j, Module.length R (S.X₃.homology j) ≠ ⊤) :
+    homLength S.X₂ i ≤ homLength S.X₁ i+homLength S.X₃ i ∧
+      homLength S.X₁ i ≤ homLength S.X₃ (i+1)+homLength S.X₂ i ∧
+      homLength S.X₃ i ≤ homLength S.X₂ i+homLength S.X₁ (i-1) := by
+  unfold homLength
+  let T₂ : ShortComplex (ModuleCat.{u} R) :=
+    ShortComplex.mk (HomologicalComplex.homologyMap S.f (-i))
+      (HomologicalComplex.homologyMap S.g (-i))
+      (by rw [← HomologicalComplex.homologyMap_comp,S.zero,HomologicalComplex.homologyMap_zero])
+  have h₁₂ : (ComplexShape.up ℤ).Rel (-(i+1)) (-i) := by
+    simp [ComplexShape.up_Rel] <;> omega
+  let T₁ : ShortComplex (ModuleCat.{u} R) :=
+    ShortComplex.mk (hs.δ (-(i+1)) (-i) h₁₂)
+      (HomologicalComplex.homologyMap S.f (-i)) (hs.δ_comp _ _ _)
+  have h₂₃ : (ComplexShape.up ℤ).Rel (-i) (-(i-1)) := by
+    simp [ComplexShape.up_Rel] <;> omega
+  let T₃ : ShortComplex (ModuleCat.{u} R) :=
+    ShortComplex.mk (HomologicalComplex.homologyMap S.g (-i))
+      (hs.δ (-i) (-(i-1)) h₂₃) (hs.comp_δ _ _ _)
+  have hT₂ : T₂.Exact := hs.homology_exact₂ (-i)
+  have hT₁ : T₁.Exact := hs.homology_exact₁ _ _ h₁₂
+  have hT₃ : T₃.Exact := hs.homology_exact₃ _ _ h₂₃
+  have h2 := real_length_of_exact T₂ hT₂ (hA (-i)) (hC (-i))
+  have h1 := real_length_of_exact T₁ hT₁ (hC (-(i+1))) (hB (-i))
+  have h3 := real_length_of_exact T₃ hT₃ (hB (-i)) (hA (-(i-1)))
+  exact ⟨h2,h1,h3⟩
 
 namespace MaximalGenerators
 
@@ -72,20 +107,23 @@ theorem length_iso (i : ℤ) (K L : FiniteComplex R) (e : K.obj ≅ L.obj) :
       ((leftFunctor G.complex.obj).mapIso e)).toLinearEquiv.length_eq)
 
 theorem length_negative (i : ℤ) (K : FiniteComplex R) (hi : i<0) : G.length K i=0 := by
-  letI : Subsingleton ((tensor G.complex.obj K.obj).homology (-i)) :=
-    ModuleCat.subsingleton_of_isZero (((HomologicalComplex.exactAt_iff _ _).2 (ShortComplex.exact_of_isZero_X₂
-      (tensor_zero G.complex K (-i) (by omega)))).isZero_homology)
-  simp [length, Module.length_eq_zero]
+  let T := tensor G.complex.obj K.obj
+  have hz : IsZero (T.X (-i)) := tensor_zero G.complex K (-i) (by omega)
+  have he : T.ExactAt (-i) :=
+    (HomologicalComplex.exactAt_iff T (-i)).2 (ShortComplex.exact_of_isZero_X₂ (T.sc (-i)) hz)
+  letI : Subsingleton (T.homology (-i)) := ModuleCat.subsingleton_of_isZero he.isZero_homology
+  change ((Module.length R (T.homology (-i))).toNat:ℝ)=0
+  simp [Module.length_eq_zero]
 
 theorem length_shift (i : ℤ) (K : FiniteComplex R) (a : ℕ) :
     G.length (K.shift a) i=G.length K (i-a) := by
   let e := (HomologicalComplex.homologyFunctor (ModuleCat R) (.up ℤ) (-i)).mapIso
     (CochainComplex.mapBifunctorShift₂Iso G.complex.obj K.obj (curriedTensor (ModuleCat R)) (a:ℤ)) ≪≫
       shiftHomologyIso (tensor G.complex.obj K.obj) (a:ℤ) (-i)
-  have he := e.toLinearEquiv.length_eq
+  let e' := e ≪≫ eqToIso (congrArg (fun j : ℤ => (tensor G.complex.obj K.obj).homology j)
+    (show -i+(a:ℤ)=-(i-(a:ℤ)) by omega))
   unfold length
-  rw [show -(i-(a:ℤ))=(-i)+(a:ℤ) by omega]
-  exact_mod_cast congrArg ENat.toNat he
+  exact_mod_cast congrArg ENat.toNat e'.toLinearEquiv.length_eq
 
 theorem length_sum {I : Type} [Fintype I] (i : ℤ) (K : I → FiniteComplex R) :
     G.length (FiniteComplex.sum K) i = ∑ j, G.length (K j) i := by
@@ -104,6 +142,7 @@ theorem length_localIso (i : ℤ) (K L : FiniteComplex R) (f : K.obj ⟶ L.obj)
     (hf : ∀ j, -i-1≤j → IsIso (f.f j)) : G.length K i=G.length L i := by
   let e := localHomologyIso (map (𝟙 G.complex.obj) f) (-i)
     (fun j hj => localIsoLeft G.complex f (-i-1) hf j hj)
+  unfold length
   exact_mod_cast congrArg ENat.toNat e.toLinearEquiv.length_eq
 
 theorem length_acyclic (i : ℤ) (K : FiniteComplex R)
@@ -121,15 +160,12 @@ theorem length_triangle (i : ℤ) (K L M : FiniteComplex R)
   let S := (ShortComplex.mk f g h).map (leftFunctor G.complex.obj)
   have hs : S.ShortExact := HomologicalComplex.shortExact_of_degreewise_shortExact S
     (fun j => (splitLeft G.complex.obj _ s j).shortExact)
-  refine ⟨?_,?_,?_⟩
-  · exact real_length_of_exact _ (hs.homology_exact₂ (-i))
-      (G.tensor_homology_length_ne_top K (-i)) (G.tensor_homology_length_ne_top M (-i))
-  · have hh := real_length_of_exact _ (hs.homology_exact₁ (-i-1) (-i) (by simp))
-      (G.tensor_homology_length_ne_top M (-i-1)) (G.tensor_homology_length_ne_top L (-i))
-    simpa only [length, neg_add, sub_eq_add_neg] using hh
-  · have hh := real_length_of_exact _ (hs.homology_exact₃ (-i) (-i+1) (by simp))
-      (G.tensor_homology_length_ne_top L (-i)) (G.tensor_homology_length_ne_top K (-i+1))
-    simpa only [length, neg_sub, sub_eq_add_neg] using hh
+  change homLength S.X₂ i ≤ homLength S.X₁ i+homLength S.X₃ i ∧
+      homLength S.X₁ i ≤ homLength S.X₃ (i+1)+homLength S.X₂ i ∧
+      homLength S.X₃ i ≤ homLength S.X₂ i+homLength S.X₁ (i-1)
+  exact homLength_triangle S hs i
+    (G.tensor_homology_length_ne_top K) (G.tensor_homology_length_ne_top L)
+    (G.tensor_homology_length_ne_top M)
 
 theorem length_splitAdd (i : ℤ) (K L M : FiniteComplex R)
     (f : K.obj ⟶ L.obj) (g : L.obj ⟶ M.obj) (h : f≫g=0)

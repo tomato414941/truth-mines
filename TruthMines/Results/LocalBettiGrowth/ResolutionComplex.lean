@@ -216,14 +216,14 @@ def tensorHomotopyEquiv {K L : Cpx R} (h : HomotopyEquiv K L) (W : Cpx R) :
       (𝟙 W) (curriedTensor (ModuleCat R)) (.up ℤ)
     change Homotopy ((rightFunctor W).map (h.hom≫h.inv)) ((rightFunctor W).map (𝟙 K)) at e
     change Homotopy ((rightFunctor W).map h.hom ≫ (rightFunctor W).map h.inv) (𝟙 ((rightFunctor W).obj K))
-    rw [← Functor.map_comp, ← Functor.map_id]
+    rw [← Functor.map_comp, ← (rightFunctor W).map_id K]
     exact e
   homotopyInvHomId := by
     have e := HomologicalComplex.mapBifunctorMapHomotopy₁ h.homotopyInvHomId
       (𝟙 W) (curriedTensor (ModuleCat R)) (.up ℤ)
     change Homotopy ((rightFunctor W).map (h.inv≫h.hom)) ((rightFunctor W).map (𝟙 L)) at e
     change Homotopy ((rightFunctor W).map h.inv ≫ (rightFunctor W).map h.hom) (𝟙 ((rightFunctor W).obj L))
-    rw [← Functor.map_comp, ← Functor.map_id]
+    rw [← Functor.map_comp, ← (rightFunctor W).map_id L]
     exact e
 
 end ComplexTensor
