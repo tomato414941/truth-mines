@@ -146,9 +146,10 @@ theorem commuting_nilpotent_eq_zero4 {F : Type*} [Field F]
       _ = (g.val*g.inv)*B'*(g.val*g.inv) := by simp
       _ = g.val*C*g.inv := by dsimp only [C]; noncomm_ring
       _ = _ := by rw [hc0,Matrix.mul_zero,Matrix.zero_mul]
-  apply φ.mapMatrix.injective
-  rw [map_zero]
-  exact hb0
+  ext i j
+  apply φ.injective
+  have hh := congrArg (fun M : Matrix (Fin 4) (Fin 4) E => M i j) hb0
+  simpa only [B',Matrix.map_apply,Matrix.zero_apply,map_zero] using hh
 
 /-- Ordinary cyclic frame starting at an arbitrary vector. -/
 def vectorKrylovFrame4 {R : Type*} [CommRing R]
