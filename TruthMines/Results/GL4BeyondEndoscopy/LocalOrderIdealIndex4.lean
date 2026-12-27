@@ -49,7 +49,8 @@ theorem localProductResidueCard_eq4 (w : W) :
   unfold localProductInertiaDegree4
   rw [Equiv.symm_apply_apply]
   change Nat.card (res u.val.place.Completion) = q ^ u.val.relF (algebraMap ℚ E₀)
-  rw [u.val.card_res,u.val.absNorm_relF u.property]
+  rw [u.val.card_res]
+  exact FinPlace.absNorm_relF (i := algebraMap ℚ E₀) (v := v) (w := u.val) u.property
 
 /-- The length of a genuine component DVR quotient at a prescribed
 uniformizer power gives the exact prime-power index. -/
@@ -62,8 +63,8 @@ theorem localProductComponent_quotient_card4 (w : W) (n : ℕ) :
   have hπ := localProductUniformizer4_irreducible P v w
   have hmax : m = Ideal.span {π} := hπ.maximalIdeal_eq
   have hm : m ≠ ⊥ := by
-    rw [hmax,Ideal.span_singleton_eq_bot]
-    exact hπ.ne_zero
+    rw [hmax]
+    exact Ideal.span_singleton_eq_bot.not.mpr hπ.ne_zero
   have hpow : Ideal.span {π^n} = m^n := by
     rw [hmax,Ideal.span_singleton_pow]
   rw [hpow]
@@ -80,10 +81,10 @@ theorem valuationGeneratorMul4_range_index (k : W → ℕ) :
       q ^ (∑ w : W, localProductInertiaDegree4 P v w * k w) := by
   let e := localProductIntegerEquiv4 P v
   let I (w : W) : Ideal w.val.subring := Ideal.span {(localProductUniformizer4 P v w)^k w}
-  let f : Z →+ ((w : W) → w.val.subring ⧸ I w) where
-    toFun x w := Ideal.Quotient.mk (I w) (e x w)
-    map_zero' := funext fun w => by simp
-    map_add' x y := funext fun w => by simp
+  let f : Z →+ ((w : W) → w.val.subring ⧸ I w) :=
+    { toFun := fun x w => Ideal.Quotient.mk (I w) (e x w)
+      map_zero' := funext fun w => by simp
+      map_add' x y := funext fun w => by simp }
   have hsur : Function.Surjective f := by
     intro y
     choose x hx using fun w : W => Ideal.Quotient.mk_surjective (y w)
