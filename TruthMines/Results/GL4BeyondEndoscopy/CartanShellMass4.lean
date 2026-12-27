@@ -122,7 +122,7 @@ theorem complexUnitShell_integral4 :
   rw [setIntegral_congr_fun (measurableSet_Ioi.prod measurableSet_Ioo) hpt,
     volume_eq_prod,setIntegral_prod_mul (B.indicator (fun r => r⁻¹)) (fun _ : ℝ => (1 : ℝ))
       (Ioi 0) A,setIntegral_indicator hB,
-    Set.inter_eq_right.mpr (show B ⊆ Ioi 0 from fun r hr => by linarith [hr.1])]
+    Set.inter_eq_right.mpr (show B ⊆ Ioi 0 from fun r hr => zero_lt_one.trans_le hr.1)]
   have hi : (∫ r : ℝ in B, r⁻¹) = 1/2 := by
     change (∫ r : ℝ in Icc 1 R, r⁻¹) = _
     rw [integral_Icc_eq_integral_Ioc,← intervalIntegral.integral_of_le hR.le,

@@ -50,7 +50,7 @@ theorem quotientMeasureLCSC_eq_shell_restriction4 (H : Subgroup G)
   have hk1 (g : G) : ∫⁻ u : H, k (u.val*g) ∂η = 1 := by
     by_cases hg : g ∈ D
     · have hpoint (u : H) : k (u.val*g) = B.indicator (fun _ => a) (u*χ g) := by
-        rw [show k (u.val*g) = E.indicator (fun _ => a) (u.val*g) from if_pos ((hstable u g).mpr hg)]
+        rw [show k (u.val*g) = E.indicator (fun _ => a) (u.val*g) by simp [k,(hstable u g).mpr hg]]
         by_cases hu : u*χ g ∈ B
         · have hu' : u.val*g ∈ E := by change χ (u.val*g) ∈ B; rwa [heq u g hg]
           rw [Set.indicator_of_mem hu',Set.indicator_of_mem hu]
@@ -62,14 +62,15 @@ theorem quotientMeasureLCSC_eq_shell_restriction4 (H : Subgroup G)
           (measurePreserving_mul_right η (χ g)).lintegral_comp (measurable_const.indicator hB)
         _ = a * η B := by rw [lintegral_indicator_const hB]
         _ = 1 := ENNReal.inv_mul_cancel hB₀ hBtop
-    · have hpoint (u : H) : k (u.val*g) = c (u.val*g) := if_neg (mt (hstable u g).mp hg)
+    · have hpoint (u : H) : k (u.val*g) = c (u.val*g) := by simp [k,mt (hstable u g).mp hg]
       exact (lintegral_congr hpoint).trans (hc1 g)
   have hkae : k =ᵐ[μ] E.indicator (fun _ => a) := by
     filter_upwards [hfull] with g hg
-    exact if_pos hg
+    simp [k,hg]
   have Hq := quotientMeasureLCSC_eq_cutoff H μ η hH hk hk1
   rw [withDensity_congr_ae hkae,withDensity_indicator hE,withDensity_const,
     Measure.map_smul] at Hq
-  exact Hq.symm
+  · exact Hq.symm
+  · exact (measurable_inverseCoset H).aemeasurable
 
 end TruthMines.Results.GL4BeyondEndoscopy
