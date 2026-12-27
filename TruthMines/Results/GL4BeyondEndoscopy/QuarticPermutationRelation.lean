@@ -45,10 +45,33 @@ private theorem orientedLine4_one (x : Fin 3 × Bool) :
   revert x
   decide
 
+private theorem pairLine4_entry (g : Equiv.Perm (Fin 4)) (k : Fin 3) :
+    s4PairMatrix g (pairLine4 g k) k = 1 ∨ s4PairMatrix g (pairLine4 g k) k = -1 := by
+  revert g k
+  decide
+
+private theorem pairLine4_entry_other (g : Equiv.Perm (Fin 4)) (k j : Fin 3)
+    (hj : j ≠ pairLine4 g k) : s4PairMatrix g j k = 0 := by
+  revert g k j
+  decide
+
+private theorem pairLine4_entry_mul (g h : Equiv.Perm (Fin 4)) (k : Fin 3) :
+    s4PairMatrix (g * h) (pairLine4 (g * h) k) k =
+      s4PairMatrix g (pairLine4 g (pairLine4 h k)) (pairLine4 h k) *
+        s4PairMatrix h (pairLine4 h k) k := by
+  rw [s4PairMatrix_mul, pairLine4_mul, Matrix.mul_apply]
+  exact Finset.sum_eq_single (pairLine4 h k)
+    (fun j _ hj => by rw [pairLine4_entry_other h k j hj, mul_zero])
+    (fun h => False.elim (h (Finset.mem_univ _)))
+
 private theorem orientedLine4_mul (g h : Equiv.Perm (Fin 4)) (x : Fin 3 × Bool) :
     orientedLine4 (g * h) x = orientedLine4 g (orientedLine4 h x) := by
-  revert g h x
-  decide
+  rcases x with ⟨k,b⟩
+  have hp := pairLine4_entry_mul g h k
+  have hl := pairLine4_mul g h k
+  rcases pairLine4_entry h k with hs | hs <;>
+    rcases pairLine4_entry g (pairLine4 h k) with ht | ht <;>
+    cases b <;> simp [orientedLine4, hl, hp, hs, ht]
 
 private theorem orientedLine4_flip (g : Equiv.Perm (Fin 4)) (k : Fin 3) (b : Bool) :
     orientedLine4 g (k,!b) = ((orientedLine4 g (k,b)).1, !(orientedLine4 g (k,b)).2) := by
@@ -102,6 +125,7 @@ private theorem signed_orbit_eq (hTrans : ∀ i : Fin 4, ∃ g ∈ G, g 0 = i)
     · exact ⟨g, Prod.ext hg' h⟩
     · obtain ⟨q,_,hq⟩ := signed_flip_exists G hTrans i
       refine ⟨g*q,?_⟩
+      change (g * q) • (i,true) = x
       rw [mul_smul, hq]
       have he := orientedLine4_flip g.val i true
       change orientedLine4 g.val (i,false) = x
@@ -167,6 +191,7 @@ private theorem fixed_count_from_orbit_reps {G X I : Type*} [Group G] [MulAction
         apply injective_ofQuotientStabilizer G (r i)
         rw [ofQuotientStabilizer_smul]
         change g • (q • r i) = q • r i
+        change q • r i = a.1 at hq
         rw [hq, a.2]
       exact ⟨⟨i,⟨c,hc⟩⟩, Subtype.ext hq⟩
   have he := Nat.card_congr (Equiv.ofBijective F hF).symm
@@ -188,7 +213,7 @@ theorem quartic_permutation_relation (G : Subgroup (Equiv.Perm (Fin 4)))
   classical
   let I := MulAction.orbitRel.Quotient G (Fin 3)
   let fI := Fintype.ofFinite I
-  letI : Fintype I := fI
+  let : Fintype I := fI
   let r : I → Fin 3 := Quotient.out
   let H (i : I) := stabilizer G (r i)
   let K (i : I) := stabilizer G (r i,true)
@@ -207,8 +232,13 @@ theorem quartic_permutation_relation (G : Subgroup (Equiv.Perm (Fin 4)))
     have h1 := fixed_count_from_orbit_reps r hRep g
     have h2 := fixed_count_from_orbit_reps (fun i => (r i,true)) hRepSigned g
     have h3 := fixedLines_character4 g.val
+    change _ + ∑ i : I, (TruthMines.Core.NumberTheory.Arith.CosetFixedPoints.fixed g (stabilizer G (r i)) : ℤ) =
+      1 + ∑ i : I, (TruthMines.Core.NumberTheory.Arith.CosetFixedPoints.fixed g (stabilizer G (r i,true)) : ℤ)
     rw [← Nat.cast_sum, ← Nat.cast_sum, ← h1, ← h2]
     simp only [Nat.card_eq_fintype_card, Fintype.card_subtype]
+    change ((Finset.univ.filter (fun i : Fin 4 => g.val i = i)).card : ℤ) +
+      ((Finset.univ.filter (fun i : Fin 3 => pairLine4 g.val i = i)).card : ℤ) =
+      1 + ((Finset.univ.filter (fun x : Fin 3 × Bool => orientedLine4 g.val x = x)).card : ℤ)
     omega
 
 end TruthMines.Results.GL4BeyondEndoscopy

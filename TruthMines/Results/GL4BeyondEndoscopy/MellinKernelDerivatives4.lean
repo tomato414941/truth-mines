@@ -26,7 +26,7 @@ open scoped BigOperators Topology
 
 noncomputable section
 
-private def verticalArg4 (σ t : ℝ) : ℂ := (σ : ℂ) + Complex.I * (t : ℂ)
+def verticalArg4 (σ t : ℝ) : ℂ := (σ : ℂ) + Complex.I * (t : ℂ)
 
 private def mellinEnvelopeCoeff4 (σ : ℝ) : ℝ :=
   (2 * (2 * Real.pi) ^ (-σ) * Real.Gamma σ) ^ 3 *
@@ -74,8 +74,8 @@ private lemma norm_verticalArg_pow_gaussian_le (σ : ℝ) (hσ : 0 ≤ σ) (n : 
       mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hcomplete) hfact.le
     _ = gaussianMomentEnvelope4 σ n t := by
       unfold gaussianMomentEnvelope4
-      rw [sub_eq_add_neg, Real.exp_add]
-      congr 1
+      rw [sub_eq_add_neg, Real.exp_add, mul_assoc]
+      congr 2
       ring
 
 /-- The exact log-Mellin integrand after multiplying by the spectral parameter
@@ -259,9 +259,10 @@ theorem hasDerivAt_gaussianLogCutoff4 (x : ℝ) :
     linarith
   have hd : HasDerivAt (fun a : ℝ => ∫ w in Ioi a, f w) (-f (x / 2)) (x / 2) := by
     rw [ht]
-    exact (hasDerivAt_const _ _).sub
-      (intervalIntegral.integral_hasDerivAt_right (hf.intervalIntegrable _ _)
-        hf.stronglyMeasurable.stronglyMeasurableAtFilter hf.continuousAt)
+    simpa only [zero_sub] using
+      (hasDerivAt_const (x / 2) (∫ w in Ioi (0 : ℝ), f w)).sub
+        (intervalIntegral.integral_hasDerivAt_right (hf.intervalIntegrable (0 : ℝ) (x / 2))
+          hf.stronglyMeasurable.stronglyMeasurableAtFilter hf.continuousAt)
   have hcomp := hd.comp x ((hasDerivAt_id' x).div_const 2)
   have hcomp' := hcomp.const_mul (Real.sqrt Real.pi)⁻¹
   convert hcomp' using 1
@@ -273,7 +274,7 @@ theorem hasDerivAt_gaussianLogCutoff4 (x : ℝ) :
     congr 1 <;> ring
 
 /-- Polynomial multiplier for the successive derivatives of the Gaussian cutoff. -/
-private def gaussianLogPoly4 : ℕ → ℝ[X]
+def gaussianLogPoly4 : ℕ → ℝ[X]
   | 0 => Polynomial.C (-(2 * Real.sqrt Real.pi)⁻¹)
   | n + 1 => (gaussianLogPoly4 n).derivative -
       Polynomial.C ((1 : ℝ) / 2) * Polynomial.X * gaussianLogPoly4 n
@@ -331,7 +332,7 @@ private lemma exists_polynomial_gaussian_decay (P : ℝ[X]) (N : ℕ) :
         have hpow := (div_le_iff₀ hfact).mp (Real.pow_div_factorial_le_exp x hx i)
         rw [abs_mul, abs_of_nonneg (pow_nonneg hx _), mul_assoc]
         exact mul_le_mul_of_nonneg_left (by rwa [mul_comm]) (abs_nonneg _)
-      _ = S * Real.exp x := by rw [Finset.sum_mul]; rfl
+      _ = S * Real.exp x := by rw [Finset.sum_mul]
   rw [abs_mul, abs_of_nonneg (Real.exp_pos _).le]
   have hcomplete : x - x ^ 2 / 4 ≤ ((N : ℝ) + 1) ^ 2 - (N : ℝ) * x := by
     nlinarith [sq_nonneg (x / 2 - ((N : ℝ) + 1))]
@@ -342,8 +343,10 @@ private lemma exists_polynomial_gaussian_decay (P : ℝ[X]) (N : ℕ) :
     _ ≤ S * Real.exp (((N : ℝ) + 1) ^ 2 - (N : ℝ) * x) :=
       mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr hcomplete) hS
     _ ≤ C * Real.exp (-(N : ℝ) * x) := by
-      rw [sub_eq_add_neg, Real.exp_add, neg_mul, mul_assoc]
-      dsimp [C]
+      rw [sub_eq_add_neg, Real.exp_add, neg_mul]
+      change S * (Real.exp (((N : ℝ) + 1) ^ 2) * Real.exp (-(↑N * x))) ≤
+        ((S + 1) * Real.exp (((N : ℝ) + 1) ^ 2)) * Real.exp (-(↑N * x))
+      rw [← mul_assoc]
       gcongr
       linarith
 

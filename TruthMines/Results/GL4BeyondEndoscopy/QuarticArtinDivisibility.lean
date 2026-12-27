@@ -46,14 +46,21 @@ private theorem quarticPermHom_ker (U : Subgroup (GK F))
     (e : (GK F ⧸ U) ≃ Fin 4) : (quarticPermHom U e).ker = U.normalCore := by
   rw [Subgroup.normalCore_eq_ker]
   ext g
-  simp only [MonoidHom.mem_ker, Equiv.Perm.ext_iff, quarticPermHom_apply,
-    Equiv.Perm.one_apply, ← Equiv.apply_symm_apply e]
+  simp only [MonoidHom.mem_ker]
   constructor
-  · intro h a
-    have hh := h (e a)
-    exact e.injective (by simpa using hh)
-  · intro h i
-    rw [h (e.symm i), e.apply_symm_apply]
+  · intro h
+    ext a
+    have hh := congrArg (fun p : Equiv.Perm (Fin 4) => p (e a)) h
+    change g • a = a
+    apply e.injective
+    simpa [quarticPermHom_apply] using hh
+  · intro h
+    ext i
+    rw [quarticPermHom_apply]
+    have hh := congrArg (fun p : Equiv.Perm (GK F ⧸ U) => p (e.symm i)) h
+    change g • e.symm i = e.symm i at hh
+    rw [hh, e.apply_symm_apply]
+    rfl
 
 private theorem quarticPermHom_transitive (U : Subgroup (GK F))
     (e : (GK F ⧸ U) ≃ Fin 4) :
@@ -62,10 +69,14 @@ private theorem quarticPermHom_transitive (U : Subgroup (GK F))
   obtain ⟨g,hg⟩ := QuotientGroup.mk'_surjective U (e.symm i)
   obtain ⟨h,hh⟩ := QuotientGroup.mk'_surjective U (e.symm 0)
   refine ⟨quarticPermHom U e (g*h⁻¹), ⟨_,rfl⟩, ?_⟩
-  rw [quarticPermHom_apply, ← hh, ← hg, Equiv.apply_symm_apply]
-  congr 1
-  change ((g * h⁻¹) * h : GK F) = g
-  simp
+  rw [quarticPermHom_apply]
+  calc
+    e ((g * h⁻¹) • e.symm 0) = e (e.symm i) := by
+      apply congrArg e
+      rw [← hh, ← hg]
+      change QuotientGroup.mk' U ((g * h⁻¹) * h) = QuotientGroup.mk' U g
+      simp
+    _ = i := e.apply_symm_apply i
 
 private theorem finitePerm_fixed_eq (U : Subgroup (GK F))
     (e : (GK F ⧸ U) ≃ Fin 4) (g : GK F) :
@@ -149,13 +160,13 @@ theorem quartic_relative_zetaOrder_le (hFE : F ≤ E)
     exact Subgroup.isOpen_of_isClosed_of_finiteIndex _ (U.normalCore_isClosed isClosed_GKrel)
   obtain ⟨I,fI,H,J,hrel,hchar⟩ :=
     quartic_permutation_relation G (quarticPermHom_transitive U e)
-  letI := fI
+  let := fI
   have hcH (i : I) : IsOpen ((H i).comap π : Set (GK F)) := isOpen_comap_of_kernel π hker _
   have hcJ (i : I) : IsOpen ((J i).comap π : Set (GK F)) := isOpen_comap_of_kernel π hker _
   choose A hNA hFA hA using fun i => exists_GKrel_eq ((H i).comap π) (hcH i)
   choose B hNB hFB hB using fun i => exists_GKrel_eq ((J i).comap π) (hcJ i)
-  letI (i : I) : NumberField (A i) := hNA i
-  letI (i : I) : NumberField (B i) := hNB i
+  let (i : I) : NumberField (A i) := hNA i
+  let (i : I) : NumberField (B i) := hNB i
   have hquad (i : I) : zetaOrder (A i) s ≤ zetaOrder (B i) s := by
     obtain ⟨hAB,hidx⟩ := relativeGK_index_of_comap π hπ (hrel i).1
       (hFA i) (hFB i) (hA i) (hB i)
