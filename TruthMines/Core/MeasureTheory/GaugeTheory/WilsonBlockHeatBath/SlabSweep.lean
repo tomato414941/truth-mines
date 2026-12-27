@@ -7,9 +7,9 @@ public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockHeatBath
 
 For every even temporal period at least six, with arbitrary positive
 spatial periods, the checkerboard of whole time slabs covers the torus.
-Two disjoint spatial plaquette supports at times zero and three admit a
-separated sweep with inactive components. This gives an actual use of
-the covering-sweep covariance theorem.
+Two spatial plaquette supports admit a number of separated sweeps
+proportional to their separation, with appropriate margins. The inactive
+components make the covering-sweep covariance estimate non-vacuous.
 -/
 
 @[expose] public section
@@ -106,17 +106,23 @@ private theorem timeSlabs_separated {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     rw [hj] at hfB'
     exact Finset.disjoint_left.mp hdisj heA' hfB'
 
-private theorem collar_zeroSlab_subset {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (hL : 6 ≤ L 0) :
-    collarLinks (timeSlabLinks (L := L) {0}) ⊆ timeSlabLinks {1, L 0 - 1} := by
+private theorem timeSlabLinks_mono {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {A B : Finset ℕ} (h : A ⊆ B) :
+    timeSlabLinks (L := L) A ⊆ timeSlabLinks B :=
+  fun _ he => mem_timeSlabLinks.mpr (h (mem_timeSlabLinks.mp he))
+
+/-- Every link in the collar has a time origin at distance at most one
+from a time origin in the block. The interior interval hypothesis avoids
+wrap-around at the endpoints. -/
+private theorem collar_timeInterval_subset {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {A : Finset ℕ} {a b : ℕ} (hA : A ⊆ Finset.Icc a b)
+    (ha : 0 < a) (hb : b+1 < L 0) :
+    collarLinks (timeSlabLinks (L := L) A) ⊆ timeSlabLinks (Finset.Icc (a-1) (b+1)) := by
   intro e he
-  obtain ⟨he, hnot⟩ := Finset.mem_sdiff.mp he
+  obtain ⟨he, _⟩ := Finset.mem_sdiff.mp he
   obtain ⟨p, hp, i, rfl⟩ := WilsonPolymer.mem_occupiedLinks.mp he
   obtain ⟨j, hj⟩ := (WilsonPolymer.mem_sourceFaces _ _).mp hp
-  have hj0 : ((WilsonGradient.plaquetteEdge p j).1 0).val = 0 := by
-    simpa only [mem_timeSlabLinks, Finset.mem_singleton] using hj
-  have hn0 : ((WilsonGradient.plaquetteEdge p i).1 0).val ≠ 0 := by
-    simpa only [mem_timeSlabLinks, Finset.mem_singleton] using hnot
+  have hJ := Finset.mem_Icc.mp (hA (mem_timeSlabLinks.mp hj))
   let t := p.1.1 0
   have ht := ZMod.val_lt t
   have hn : (t+1).val = if t.val+1 < L 0 then t.val+1 else 0 := by
@@ -126,127 +132,161 @@ private theorem collar_zeroSlab_subset {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ
     · have heq : t.val+1 = L 0 := by omega
       rw [heq, Nat.mod_self]
   apply mem_timeSlabLinks.mpr
-  rcases edgeTime p i with hi|hi <;> rcases edgeTime p j with hj'|hj'
-  · rw [hi]
-    rw [hi] at hn0
-    rw [hj'] at hj0
-    contradiction
-  · rw [hi]
-    rw [hi] at hn0
-    rw [hj'] at hj0
-    change (t+1).val = 0 at hj0
-    rw [hn] at hj0
-    change t.val ∈ _
-    simp only [Finset.mem_insert, Finset.mem_singleton]
-    by_cases ht' : t.val + 1 < L 0
-    · simp [ht'] at hj0
-    · omega
-  · rw [hi]
-    rw [hj'] at hj0
-    change t.val = 0 at hj0
-    change (t+1).val ∈ _
-    rw [hn, hj0]
-    simp [show 1 < L 0 by omega]
-  · rw [hi]
-    rw [hi] at hn0
-    rw [hj'] at hj0
-    contradiction
+  apply Finset.mem_Icc.mpr
+  rcases edgeTime p j with hj'|hj'
+  · rw [hj'] at hJ
+    change a ≤ t.val ∧ t.val ≤ b at hJ
+    have hlt : t.val+1 < L 0 := by omega
+    rw [ite_eq_left hlt] at hn
+    rcases edgeTime p i with hi|hi <;> rw [hi]
+    · change a-1 ≤ t.val ∧ t.val ≤ b+1
+      omega
+    · change a-1 ≤ (t+1).val ∧ (t+1).val ≤ b+1
+      omega
+  · rw [hj'] at hJ
+    change a ≤ (t+1).val ∧ (t+1).val ≤ b at hJ
+    have hlt : t.val+1 < L 0 := by
+      by_contra hn'
+      rw [ite_eq_right hn'] at hn
+      omega
+    rw [ite_eq_left hlt] at hn
+    rcases edgeTime p i with hi|hi <;> rw [hi]
+    · change a-1 ≤ t.val ∧ t.val ≤ b+1
+      omega
+    · change a-1 ≤ (t+1).val ∧ (t+1).val ≤ b+1
+      omega
 
-private theorem collar_empty {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] :
-    collarLinks (∅ : Finset (Link4D L)) = ∅ := by
-  simp [collarLinks, WilsonPolymer.occupiedLinks, WilsonPolymer.sourceFaces]
+/-- Split a parity collection into bands touching one of two disjoint
+time-coordinate sets, and the remainder, with the required independence. -/
+private theorem timeSlabSplit {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hEven : 2 ∣ L 0) (hL : 6 ≤ L 0) {D A B : Finset ℕ} {q : ℕ}
+    (hD : ∀ t ∈ D, t%2 = q) (hAB : Disjoint A B) :
+    let R := timeSlabLinks (L := L) (D ∩ A)
+    let S := timeSlabLinks (L := L) (D ∩ B)
+    let I := timeSlabLinks (L := L) (D \ (A ∪ B))
+    timeSlabLinks D = (R ∪ S) ∪ I ∧ PlaquetteSeparated R S ∧
+      PlaquetteSeparated (R ∪ S) I ∧
+      Disjoint (timeSlabLinks A) S ∧ Disjoint (timeSlabLinks B) R ∧
+      Disjoint (timeSlabLinks A) I ∧ Disjoint (timeSlabLinks B) I := by
+  dsimp only
+  have hpart : D = (D ∩ A ∪ D ∩ B) ∪ (D \ (A ∪ B)) := by
+    ext t
+    simp only [Finset.mem_union, Finset.mem_inter, Finset.mem_sdiff]
+    tauto
+  have hdisj₁ : Disjoint (D ∩ A) (D ∩ B) :=
+    hAB.mono Finset.inter_subset_right Finset.inter_subset_right
+  have hdisj₂ : Disjoint (D ∩ A ∪ D ∩ B) (D \ (A ∪ B)) := by
+    refine Finset.disjoint_left.mpr fun t ht hi => (Finset.mem_sdiff.mp hi).2 ?_
+    simp only [Finset.mem_union, Finset.mem_inter] at ht ⊢
+    tauto
+  refine ⟨?_, timeSlabs_separated hEven hL hdisj₁
+    (fun t ht => hD t (Finset.mem_inter.mp ht).1)
+    (fun t ht => hD t (Finset.mem_inter.mp ht).1), ?_,
+    timeSlabLinks_disjoint (hAB.mono_right Finset.inter_subset_right),
+    timeSlabLinks_disjoint (hAB.symm.mono_right Finset.inter_subset_right), ?_, ?_⟩
+  · rw [← timeSlabLinks_union, ← timeSlabLinks_union, ← hpart]
+  · rw [← timeSlabLinks_union]
+    exact timeSlabs_separated hEven hL hdisj₂
+      (fun t ht => (Finset.mem_union.mp ht).elim
+        (fun ht => hD t (Finset.mem_inter.mp ht).1) (fun ht => hD t (Finset.mem_inter.mp ht).1))
+      (fun t ht => hD t (Finset.mem_sdiff.mp ht).1)
+  · exact timeSlabLinks_disjoint (Finset.disjoint_left.mpr fun t ht hi =>
+      (Finset.mem_sdiff.mp hi).2 (Finset.mem_union_left _ ht))
+  · exact timeSlabLinks_disjoint (Finset.disjoint_left.mpr fun t ht hi =>
+      (Finset.mem_sdiff.mp hi).2 (Finset.mem_union_right _ ht))
 
-/-- On every even temporal torus of length at least six, whole-slab
-checkerboarding is a disjoint cover. A separated covering sweep exists for
-the entire two spatial slices at times zero and three. The unused even
-and odd slices occur as inactive blocks, not spurious support labels. -/
-theorem exists_covering_timeSlabSweep {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (hEven : 2 ∣ L 0) (hL : 6 ≤ L 0) :
-    ∃ B C S' T' : Finset (Link4D L), Disjoint B C ∧ B ∪ C = Finset.univ ∧
-      Nonempty (SeparatedSweepStep B C (timeSlabLinks {0}) (timeSlabLinks {3}) S' T') := by
-  let E := (Finset.range (L 0)).filter fun t => t % 2 = 0
-  let O := (Finset.range (L 0)).filter fun t => t % 2 = 1
-  let A := ({0} : Finset ℕ)
-  let D := ({3} : Finset ℕ)
-  let I := E \ A
-  let J := ({1, L 0 - 1} : Finset ℕ)
-  let K := O \ (J ∪ D)
-  have hA : A ⊆ E := by simp [A, E, show 0 < L 0 by omega]
-  have hJD : J ∪ D ⊆ O := by
-    intro t ht
-    simp only [J, D, Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at ht
-    simp only [O, Finset.mem_filter, Finset.mem_range]
-    rcases ht with (rfl|rfl)|rfl <;> constructor <;> omega
-  have heCover : E = (A ∪ ∅) ∪ I := by
-    simp [I, Finset.union_sdiff_of_subset hA]
-  have hoCover : O = (J ∪ D) ∪ K := by
-    simp [K, Finset.union_sdiff_of_subset hJD]
-  have hEO : Disjoint E O := Finset.disjoint_left.mpr fun t ht hu => by
-    simp only [E, Finset.mem_filter] at ht
-    simp only [O, Finset.mem_filter] at hu
+/-- A family of covering even/odd slab sweeps with the number of separated
+steps growing linearly with the initial temporal separation. In particular
+a sweep can be iterated whenever both growing bands remain separated and
+away from wrap-around. -/
+theorem exists_covering_timeSlabSweeps {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hEven : 2 ∣ L 0) (hL : 6 ≤ L 0) (n s t : ℕ)
+    (hs : 2*n < s) (hst : s + 4*n < t) (ht : t + 2*n < L 0) :
+    ∃ B C : Finset (Link4D L), Disjoint B C ∧ B ∪ C = Finset.univ ∧
+      Nonempty (∀ k < n, SeparatedSweepStep B C
+        (timeSlabLinks (Finset.Icc (s-2*k) (s+2*k)))
+        (timeSlabLinks (Finset.Icc (t-2*k) (t+2*k)))
+        (timeSlabLinks (Finset.Icc (s-2*(k+1)) (s+2*(k+1))))
+        (timeSlabLinks (Finset.Icc (t-2*(k+1)) (t+2*(k+1))))) := by
+  classical
+  let E := (Finset.range (L 0)).filter fun u => u % 2 = 0
+  let O := (Finset.range (L 0)).filter fun u => u % 2 = 1
+  have hep : ∀ u ∈ E, u%2=0 := fun _ hu => (Finset.mem_filter.mp hu).2
+  have hop : ∀ u ∈ O, u%2=1 := fun _ hu => (Finset.mem_filter.mp hu).2
+  have hEO : Disjoint E O := Finset.disjoint_left.mpr fun u he ho => by
+    have h1 := hep u he
+    have h2 := hop u ho
     omega
-  have hEOcover : timeSlabLinks (L := L) E ∪ timeSlabLinks O = Finset.univ := by
+  have hc : timeSlabLinks (L := L) E ∪ timeSlabLinks O = Finset.univ := by
     ext e
     have hv := ZMod.val_lt (e.1 0)
     simp only [Finset.mem_union, Finset.mem_univ, mem_timeSlabLinks, E, O,
       Finset.mem_filter, Finset.mem_range, iff_true]
     omega
-  have hAp : ∀ t ∈ A, t % 2 = 0 := by
-    intro t ht; simp [A] at ht; omega
-  have hIp : ∀ t ∈ I, t % 2 = 0 := fun t ht => (Finset.mem_filter.mp (Finset.mem_sdiff.mp ht).1).2
-  have hJp : ∀ t ∈ J, t % 2 = 1 :=
-    fun t ht => (Finset.mem_filter.mp (hJD (Finset.mem_union_left _ ht))).2
-  have hDp : ∀ t ∈ D, t % 2 = 1 := by
-    intro t ht; simp [D] at ht; omega
-  have hKp : ∀ t ∈ K, t % 2 = 1 := fun t ht => (Finset.mem_filter.mp (Finset.mem_sdiff.mp ht).1).2
-  have hJDdisj : Disjoint J D := by
-    refine Finset.disjoint_left.mpr ?_
-    intro t ht hu
-    simp only [J, D, Finset.mem_insert, Finset.mem_singleton] at ht hu
+  refine ⟨timeSlabLinks E, timeSlabLinks O, timeSlabLinks_disjoint hEO, hc, ⟨?_⟩⟩
+  intro k hk
+  let A := Finset.Icc (s-2*k) (s+2*k)
+  let B := Finset.Icc (t-2*k) (t+2*k)
+  let A' := Finset.Icc (s-(2*k+1)) (s+(2*k+1))
+  let B' := Finset.Icc (t-(2*k+1)) (t+(2*k+1))
+  have hAB : Disjoint A B := by
+    refine Finset.disjoint_left.mpr fun u ha hb => ?_
+    have ha' := Finset.mem_Icc.mp ha
+    have hb' := Finset.mem_Icc.mp hb
     omega
-  have hIK : Disjoint (A ∪ ∅) I := by
-    simp only [Finset.union_empty]
-    exact Finset.disjoint_left.mpr fun t ht hu => (Finset.mem_sdiff.mp hu).2 ht
-  have hJK : Disjoint (J ∪ D) K :=
-    Finset.disjoint_left.mpr fun t ht hu => (Finset.mem_sdiff.mp hu).2 ht
-  have hAK : Disjoint A I := by simpa using hIK
-  have hS' : ((timeSlabLinks (L := L) A \ timeSlabLinks A) ∪ collarLinks (timeSlabLinks A))
-      ⊆ timeSlabLinks J := by
-    simpa [A, J] using (collar_zeroSlab_subset (L := L) hL)
-  have hT' : ((timeSlabLinks (L := L) D \ timeSlabLinks ∅) ∪ collarLinks (timeSlabLinks ∅))
-      = timeSlabLinks D := by simp [timeSlabLinks_empty, collar_empty]
-  let S' := ((((timeSlabLinks (L := L) A \ timeSlabLinks A) ∪
-    collarLinks (timeSlabLinks A)) \ timeSlabLinks J) ∪ collarLinks (timeSlabLinks J))
-  let T' := ((((timeSlabLinks (L := L) D \ timeSlabLinks ∅) ∪
-    collarLinks (timeSlabLinks ∅)) \ timeSlabLinks D) ∪ collarLinks (timeSlabLinks D))
-  refine ⟨timeSlabLinks E, timeSlabLinks O, S', T', timeSlabLinks_disjoint hEO, hEOcover,
-    ⟨⟨timeSlabLinks A, timeSlabLinks ∅, timeSlabLinks I,
-      timeSlabLinks J, timeSlabLinks D, timeSlabLinks K,
-      ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, rfl, rfl⟩⟩⟩
-  · rw [← timeSlabLinks_union, ← timeSlabLinks_union, ← heCover]
-  · exact timeSlabs_separated hEven hL (Finset.disjoint_empty_right _)
-      hAp (fun t ht => (Finset.notMem_empty t ht).elim)
-  · rw [← timeSlabLinks_union]
-    exact timeSlabs_separated hEven hL hIK (by simpa using hAp) hIp
-  · simp [timeSlabLinks_empty]
-  · exact timeSlabLinks_disjoint (by decide : Disjoint ({3} : Finset ℕ) {0})
-  · exact timeSlabLinks_disjoint hAK
-  · exact timeSlabLinks_disjoint (Finset.disjoint_left.mpr (fun t ht hu => by
-      have hp := hIp t hu
-      have hq := hDp t ht
-      omega))
-  · rw [← timeSlabLinks_union, ← timeSlabLinks_union, ← hoCover]
-  · exact timeSlabs_separated hEven hL hJDdisj hJp hDp
-  · rw [← timeSlabLinks_union]
-    exact timeSlabs_separated hEven hL hJK
-      (fun t ht => (Finset.mem_union.mp ht).elim (hJp t) (hDp t)) hKp
-  · exact (timeSlabLinks_disjoint hJDdisj).mono_left hS'
-  · rw [hT']; exact timeSlabLinks_disjoint hJDdisj.symm
-  · exact (timeSlabLinks_disjoint (Finset.disjoint_left.mpr
-      (fun t ht hu => (Finset.mem_sdiff.mp hu).2 (Finset.mem_union_left _ ht)))).mono_left hS'
-  · rw [hT']
-    exact timeSlabLinks_disjoint (Finset.disjoint_left.mpr
-      (fun t ht hu => (Finset.mem_sdiff.mp hu).2 (Finset.mem_union_right _ ht)))
+  have hAB' : Disjoint A' B' := by
+    refine Finset.disjoint_left.mpr fun u ha hb => ?_
+    have ha' := Finset.mem_Icc.mp ha
+    have hb' := Finset.mem_Icc.mp hb
+    omega
+  obtain ⟨heU, heSep, heSepI, heSR, heTL, heSI, heTI⟩ :=
+    timeSlabSplit (L:=L) hEven hL hep hAB
+  obtain ⟨hoU, hoSep, hoSepI, hoSR, hoTL, hoSI, hoTI⟩ :=
+    timeSlabSplit (L:=L) hEven hL hop hAB'
+  have hAe : ((timeSlabLinks (L:=L) A \ timeSlabLinks (E∩A)) ∪
+      collarLinks (timeSlabLinks (E∩A))) ⊆ timeSlabLinks A' := by
+    apply Finset.union_subset
+    · exact Finset.sdiff_subset.trans (timeSlabLinks_mono (fun u hu => by
+        have hh := Finset.mem_Icc.mp hu
+        exact Finset.mem_Icc.mpr (by omega)))
+    · exact (collar_timeInterval_subset (A:=E∩A) Finset.inter_subset_right
+        (by omega : 0 < s-2*k) (by omega : s+2*k+1<L 0)).trans
+          (timeSlabLinks_mono (fun u hu => by
+            have hh := Finset.mem_Icc.mp hu
+            exact Finset.mem_Icc.mpr (by omega)))
+  have hBe : ((timeSlabLinks (L:=L) B \ timeSlabLinks (E∩B)) ∪
+      collarLinks (timeSlabLinks (E∩B))) ⊆ timeSlabLinks B' := by
+    apply Finset.union_subset
+    · exact Finset.sdiff_subset.trans (timeSlabLinks_mono (fun u hu => by
+        have hh := Finset.mem_Icc.mp hu
+        exact Finset.mem_Icc.mpr (by omega)))
+    · exact (collar_timeInterval_subset (A:=E∩B) Finset.inter_subset_right
+        (by omega : 0 < t-2*k) (by omega : t+2*k+1<L 0)).trans
+          (timeSlabLinks_mono (fun u hu => by
+            have hh := Finset.mem_Icc.mp hu
+            exact Finset.mem_Icc.mpr (by omega)))
+  refine ⟨timeSlabLinks (E∩A), timeSlabLinks (E∩B), timeSlabLinks (E\(A∪B)),
+    timeSlabLinks (O∩A'), timeSlabLinks (O∩B'), timeSlabLinks (O\(A'∪B')),
+    heU, heSep, heSepI, heSR, heTL, heSI, heTI, hoU, hoSep, hoSepI,
+    hoSR.mono_left hAe, hoTL.mono_left hBe, hoSI.mono_left hAe, hoTI.mono_left hBe, ?_, ?_⟩
+  · apply Finset.union_subset
+    · exact Finset.sdiff_subset.trans (hAe.trans (timeSlabLinks_mono (fun u hu => by
+        have hh := Finset.mem_Icc.mp hu
+        exact Finset.mem_Icc.mpr (by omega))))
+    · exact (collar_timeInterval_subset (A:=O∩A') Finset.inter_subset_right
+        (by omega : 0 < s-(2*k+1)) (by omega : s+(2*k+1)+1<L 0)).trans
+          (timeSlabLinks_mono (fun u hu => by
+            have hh := Finset.mem_Icc.mp hu
+            exact Finset.mem_Icc.mpr (by omega)))
+  · apply Finset.union_subset
+    · exact Finset.sdiff_subset.trans (hBe.trans (timeSlabLinks_mono (fun u hu => by
+        have hh := Finset.mem_Icc.mp hu
+        exact Finset.mem_Icc.mpr (by omega))))
+    · exact (collar_timeInterval_subset (A:=O∩B') Finset.inter_subset_right
+        (by omega : 0 < t-(2*k+1)) (by omega : t+(2*k+1)+1<L 0)).trans
+          (timeSlabLinks_mono (fun u hu => by
+            have hh := Finset.mem_Icc.mp hu
+            exact Finset.mem_Icc.mpr (by omega)))
 
 private def minusIdentitySU2 : SUN 2 :=
   ⟨-(1 : Matrix (Fin 2) (Fin 2) ℂ), Matrix.mem_specialUnitaryGroup_iff.mpr
@@ -256,7 +296,9 @@ private def minusIdentitySU2 : SUN 2 :=
 arbitrary spatial slice, as long as a transverse spatial period exceeds one. -/
 theorem exists_nonconstant_spatial_plaquette {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (htwo : 1 < L 2) (t : ℕ) (ht : t < L 0) :
-    ∃ F : GaugeConfig 2 L → ℝ, Continuous F ∧ IsGaugeInvariant F ∧
+    ∃ p : Plaquette4D L, let F : GaugeConfig 2 L → ℝ :=
+        fun U => (plaquetteHolonomy U p).1.trace.re
+      Continuous F ∧ IsGaugeInvariant F ∧
       DependsOn F ((timeSlabLinks (L := L) {t} : Finset (Link4D L)) : Set (Link4D L)) ∧
       ∃ U V, F U ≠ F V := by
   let x : Site4D L := Function.update 0 0 (t : ZMod (L 0))
@@ -274,7 +316,7 @@ theorem exists_nonconstant_spatial_plaquette {L : Fin 4 → ℕ} [∀ μ, NeZero
       (continuous_apply i).comp (continuous_apply i)
     exact Complex.continuous_re.comp
       (hentry.comp (continuous_subtype_val.comp (continuous_plaquetteHolonomy p)))
-  refine ⟨F, hF, ?_, ?_, ?_⟩
+  refine ⟨p, hF, ?_, ?_, ?_⟩
   · intro g U
     exact congrArg Complex.re (trace_plaquetteHolonomy_gaugeTransform g U p)
   · intro U V hUV
@@ -306,32 +348,32 @@ theorem exists_nonconstant_spatial_plaquette {L : Fin 4 → ℕ} [∀ μ, NeZero
       (-(1 : Matrix (Fin 2) (Fin 2) ℂ)).trace.re
     norm_num [Matrix.trace_one]
 
-/-- Concrete non-vacuous application of the covariance bound on the two
-spatial time slices. No analytic contraction hypothesis is necessary. -/
+/-- Quantitative multi-sweep covariance estimate for genuine separated spatial
+time slices. The admissible number of sweeps grows with the temporal gap
+and the margins away from periodic wrap-around. This finite-volume
+estimate is not uniform in the number of plaquettes. -/
 theorem abs_covariance_wilsonMeasure_timeSlabs_le
     (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
-    (β : ℝ) (hEven : 2 ∣ L 0) (hL : 6 ≤ L 0)
+    (β : ℝ) (hEven : 2 ∣ L 0) (hL : 6 ≤ L 0) (n s t : ℕ)
+    (hs : 2*n < s) (hst : s+4*n < t) (ht : t+2*n < L 0)
     {F G : GaugeConfig N L → ℝ} (hF : Continuous F) (hG : Continuous G)
     (hFi : IsGaugeInvariant F) (hGi : IsGaugeInvariant G)
-    (hFs : DependsOn F (↑(timeSlabLinks (L := L) {0}) : Set (Link4D L)))
-    (hGs : DependsOn G (↑(timeSlabLinks (L := L) {3}) : Set (Link4D L))) :
+    (hFs : DependsOn F (↑(timeSlabLinks (L := L) {s}) : Set (Link4D L)))
+    (hGs : DependsOn G (↑(timeSlabLinks (L := L) {t}) : Set (Link4D L))) :
     let μ := wilsonMeasure N L β
     let mF := ∫ U, F U ∂μ
     let mG := ∫ U, G U ∂μ
     |∫ U, (F U - mF) * (G U - mG) ∂μ| ≤
-      (1-wilsonSweepMinorization L β) *
+      (1-wilsonSweepMinorization L β)^n *
         Real.sqrt (∫ U, (F U - mF)^2 ∂μ) *
         Real.sqrt (∫ U, (G U - mG)^2 ∂μ) := by
-  obtain ⟨B, C, S', T', hd, hc, ⟨hstep⟩⟩ := exists_covering_timeSlabSweep (L := L) hEven hL
-  let S : ℕ → Finset (Link4D L) := fun n => if n = 0 then timeSlabLinks {0} else S'
-  let T : ℕ → Finset (Link4D L) := fun n => if n = 0 then timeSlabLinks {3} else T'
-  have hs : ∀ k < 1, SeparatedSweepStep B C (S k) (T k) (S (k+1)) (T (k+1)) := by
-    intro k hk
-    have : k = 0 := by omega
-    subst k
-    simpa [S,T] using hstep
-  have hb := abs_covariance_wilsonMeasure_le_of_covering_sweep N β B C hd hc S T hs
+  obtain ⟨B, C, hd, hc, ⟨hsteps⟩⟩ :=
+    exists_covering_timeSlabSweeps (L := L) hEven hL n s t hs hst ht
+  let S := fun k => timeSlabLinks (L := L) (Finset.Icc (s-2*k) (s+2*k))
+  let T := fun k => timeSlabLinks (L := L) (Finset.Icc (t-2*k) (t+2*k))
+  have hstep : ∀ k < n, SeparatedSweepStep B C (S k) (T k) (S (k+1)) (T (k+1)) := hsteps
+  have hoc := abs_covariance_wilsonMeasure_le_of_covering_sweep N β B C hd hc S T hstep
     hF hG hFi hGi (by simpa [S] using hFs) (by simpa [T] using hGs)
-  simpa [wilsonSweepTheta_sq] using hb
+  simpa only [pow_mul, wilsonSweepTheta_sq] using hoc
 
 end TruthMines.Core.MeasureTheory.GaugeTheory

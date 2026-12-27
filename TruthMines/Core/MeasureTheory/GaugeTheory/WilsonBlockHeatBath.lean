@@ -9,13 +9,10 @@ public import Mathlib.MeasureTheory.Function.L2Space
 The actual gauge-covariant finite-volume Gibbs resampling operators are
 constructed in `WilsonBlockHeatBath.Kernel` and identified with the native
 Markov kernel and Gibbs specification in `WilsonBlockHeatBath.ProbabilityKernel`.
-Here we prove that support
-separation through prescribed alternating sweeps transfers a given
-mean-zero gauge-invariant continuous-observable L² contraction into a
-covariance bound. For a disjoint cover of the finite torus the strict contraction
-is proved by the explicit minorization in `WilsonBlockHeatBath.FiniteMixing`.
-The block dynamics setting is discussed in Martinelli, *Lectures on Glauber
-dynamics for discrete spin models* (1999), Section 3.6. The contraction coefficient can be chosen strictly below one at fixed volume,
+Prescribed separated support propagation transfers a continuous-observable
+L² contraction into a covariance estimate. For a disjoint cover of the finite
+torus the strict contraction is proved by the explicit minorization in `WilsonBlockHeatBath.FiniteMixing`.
+The contraction coefficient is strictly below one at fixed volume,
 but it depends on the coupling and volume. No thermodynamic-limit mixing rate,
 physical spectral gap, or continuum limit is proved.
 -/
@@ -82,8 +79,8 @@ structure SeparatedSweepStep {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
   h_disj_oddL : Disjoint ((T \ evenR) ∪ collarLinks evenR) oddL
   h_disj_oddI_S : Disjoint ((S \ evenL) ∪ collarLinks evenL) oddI
   h_disj_oddI_T : Disjoint ((T \ evenR) ∪ collarLinks evenR) oddI
-  h_S_next : S_next = (((S \ evenL) ∪ collarLinks evenL) \ oddL) ∪ collarLinks oddL
-  h_T_next : T_next = (((T \ evenR) ∪ collarLinks evenR) \ oddR) ∪ collarLinks oddR
+  h_S_next : (((S \ evenL) ∪ collarLinks evenL) \ oddL) ∪ collarLinks oddL ⊆ S_next
+  h_T_next : (((T \ evenR) ∪ collarLinks evenR) \ oddR) ∪ collarLinks oddR ⊆ T_next
 
 private theorem indep_of_dependsOn_disjoint {N : ℕ} {L : Fin 4 → ℕ}
     {Φ : GaugeConfig N L → ℝ} {S B : Finset (Link4D L)}
@@ -91,7 +88,7 @@ private theorem indep_of_dependsOn_disjoint {N : ℕ} {L : Fin 4 → ℕ}
     ∀ W X : GaugeConfig N L, Φ (spliceConfig B W X) = Φ X := by
   intro W X
   refine hS fun e he => ?_
-  exact spliceConfig_apply_of_notMem (Finset.disjoint_left.mp hd (Finset.mem_coe.mp he)) W X
+  exact Finset.piecewise_eq_of_notMem B W X (Finset.disjoint_left.mp hd (Finset.mem_coe.mp he))
 
 private theorem separatedHalfStep (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) {A B I S T : Finset (Link4D L)}
@@ -138,7 +135,7 @@ theorem alternatingBlockSweep_mul_of_step (N : ℕ) {L : Fin 4 → ℕ} [∀ μ,
       DependsOn (alternatingBlockSweep N β B_even B_odd Ψ) (T_next : Set (Link4D L)) := by
   rcases hstep with
     ⟨evenL, evenR, evenI, oddL, oddR, oddI, rfl, heven, hevenI, heSR, heTL, heSI, heTI,
-      rfl, hodd, hoddI, hoSR, hoTL, hoSI, hoTI, rfl, rfl⟩
+      rfl, hodd, hoddI, hoSR, hoTL, hoSI, hoTI, hSn, hTn⟩
   obtain ⟨heven_mul, heven_Φ_eq, heven_Ψ_eq⟩ :=
     separatedHalfStep N β heven hevenI hΦ_cont hΨ_cont hΦ_dep hΨ_dep heSR heTL heSI heTI
   have hΦ'_dep : DependsOn (blockHeatBath N β ((evenL ∪ evenR) ∪ evenI) Φ)
@@ -157,10 +154,10 @@ theorem alternatingBlockSweep_mul_of_step (N : ℕ) {L : Fin 4 → ℕ} [∀ μ,
     exact hodd_mul
   · unfold alternatingBlockSweep
     rw [hodd_Φ_eq]
-    exact dependsOn_blockHeatBath N β oddL hΦ'_dep
+    exact DependsOn.mono (fun _ he => hSn he) (dependsOn_blockHeatBath N β oddL hΦ'_dep)
   · unfold alternatingBlockSweep
     rw [hodd_Ψ_eq]
-    exact dependsOn_blockHeatBath N β oddR hΨ'_dep
+    exact DependsOn.mono (fun _ he => hTn he) (dependsOn_blockHeatBath N β oddR hΨ'_dep)
 
 /-- Conditional finite-box alternating block-mixing covariance estimate.
 Suppose the alternating two-family block heat-bath sweep `P = Π_{B_odd} ∘ Π_{B_even}` contracts the

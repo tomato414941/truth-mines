@@ -159,6 +159,9 @@ only on `E`, because the edges off `E` are given by the boundary condition.
   existence of Gibbs measures for finite spin spaces.
 - [`Gibbs/FiniteSpins.lean`](Gibbs/FiniteSpins.lean): measures in finite volume given by weights, a
   condition for a specification, and monotonicity in the boundary condition.
+- [`Gibbs/ProductWeights.lean`](Gibbs/ProductWeights.lean): the general measurable product-reference
+  Gibbs specification on arbitrary sites and spin spaces, with finite positive normalizers and
+  the density ratio consistency condition.
 - [`Potts/OpenEdges.lean`](Potts/OpenEdges.lean): the Potts weight as a sum over sets of open edges,
   for spins in a finite abelian group, and correlation inequalities for these sets.
 - [`Potts/Specification.lean`](Potts/Specification.lean): the Potts measures in finite volume form a
@@ -494,6 +497,16 @@ A specification is a consistent family of probability measures `γ Λ η` on `V 
 resampling the configuration in `Λ` from `γ Λ` does not change `μ`, for every finite `Λ`. This is
 equivalent to the Dobrushin–Lanford–Ruelle equations: `γ Λ` gives the conditional probabilities of
 `μ` given the configuration off `Λ` (`isGibbsMeasure_iff_condExp`).
+
+The general finite-block product-reference construction `productWeightMeasure` uses a probability
+reference law on any measurable spin space, even for an arbitrary site set.
+`isSpecification_productWeightMeasure` proves the proper and nested consistent specification
+under the measurable weight compatibility and finite nonzero normalizer hypotheses
+(Georgii, 2nd ed., Definition 1.31 and Remark 1.32).
+The proof exchanges the old and new coordinates by a measure-preserving finite product permutation
+(`lintegral_extendSpin_swap`), extending the finite-spin sum argument to integrals.
+The periodic Wilson heat-bath is an exact instance in
+[`GaugeTheory/WilsonBlockHeatBath/ProbabilityKernel.lean`](../../MeasureTheory/GaugeTheory/WilsonBlockHeatBath/ProbabilityKernel.lean).
 
 The Potts measures on a locally finite graph form a specification
 (`isSpecification_pottsMeasure`). Let the graph be countable, `q ≥ 2` and `β ≥ 0`.

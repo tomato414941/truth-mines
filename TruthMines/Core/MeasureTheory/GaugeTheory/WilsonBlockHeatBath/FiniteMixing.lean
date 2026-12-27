@@ -27,6 +27,19 @@ def alternatingBlockSweep (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (F : GaugeConfig N L → ℝ) : GaugeConfig N L → ℝ :=
   blockHeatBath N β B_odd (blockHeatBath N β B_even F)
 
+/-- Alternating sweep expectations are exactly the action of the composed
+native Markov kernels, with the order reversed on observables. -/
+theorem integral_alternatingBlockSweep_kernel (N : ℕ) {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (β : ℝ) (B C : Finset (Link4D L))
+    {F : GaugeConfig N L → ℝ} (hF : Continuous F) (U : GaugeConfig N L) :
+    (∫ X, F X ∂(blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C) U) =
+      alternatingBlockSweep N β B C F U := by
+  have hf : Integrable F ((blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C) U) :=
+    hF.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  rw [ProbabilityTheory.Kernel.integral_comp hf]
+  simp_rw [integral_blockHeatBathKernel N β B _ hF]
+  exact integral_blockHeatBathKernel N β C U (continuous_blockHeatBath N β B hF)
+
 private def actionBound (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] (β : ℝ) : ℝ :=
   |β| * (2 * (Fintype.card (Plaquette4D L) : ℝ))
 
@@ -164,7 +177,7 @@ theorem alternatingBlockSweep_minorization (N : ℕ) {L : Fin 4 → ℕ}
     funext W
     congr 1
     funext e
-    exact spliceConfig_apply_of_mem (Finset.mem_univ e) W U
+    exact Finset.piecewise_eq_of_mem Finset.univ W U (Finset.mem_univ e)
   rw [integral_const_mul, hK_int] at hh
   have hμ := integral_wilsonMeasure_le_haar N β hF hF₀
   have he : r ^ 3 * r⁻¹ = r * r := by field_simp

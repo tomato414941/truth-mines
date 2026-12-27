@@ -280,7 +280,11 @@ finite-periodic SU(N) block heat-bath expectation on `wilsonMeasure`.
 [`ProbabilityKernel`](WilsonBlockHeatBath/ProbabilityKernel.lean) gives the
 native Markov kernel, the complete existing `IsSpecification` and
 `IsGibbsMeasure` laws for all Borel events, and the corresponding conditional
-probability given the exterior links. Separated resampling factors exactly,
+probability given the exterior links. It identifies the original full-Haar
+formula exactly with the general product-reference specification
+[`Gibbs/ProductWeights.lean`](../../Probability/StatMech/Gibbs/ProductWeights.lean),
+whose genuinely measure-valued nested consistency proof works for arbitrary
+site and measurable spin spaces. Separated resampling factors exactly,
 and gauge covariance is an actual measure-pushforward identity.
 
 [`FiniteMixing`](WilsonBlockHeatBath/FiniteMixing.lean) proves finite-volume
@@ -294,17 +298,25 @@ The alternating-sweep theorem
 covariance estimate for specified separated support propagation, with inactive
 components allowed and no additional volume prefactor.
 [`SlabSweep`](WilsonBlockHeatBath/SlabSweep.lean) supplies nontrivial covering
-sweeps of every even temporal period at least six, with arbitrary positive
-spatial periods, and nonconstant SU(2) spatial plaquette observables.
+sweeps on even temporal tori with arbitrary positive spatial periods and a
+number of admissible sweeps growing with initial temporal separation and
+periodic wrap-around margins: n sweeps between time slices s and t if
+2n < s, s + 4n < t, and t + 2n < L(0). It also gives nonconstant SU(2)
+spatial plaquette traces.
 
-This is the classical finite-volume specification construction
-(Georgii, *Gibbs Measures and Phase Transitions*, 2nd ed., Definition 1.23 and
-Sections 2.1–2.2; Chatterjee, *A probabilistic mechanism for quark confinement*,
-arXiv:2006.16229v5, Section 2.1, equation (2.1) and its specification paragraph,
-with the normalized Wilson trace convention).
-The strict finite-volume estimate uses the usual minorization mechanism
+This is the general classical density specification (Georgii, *Gibbs Measures
+and Phase Transitions*, 2nd ed., Definition 1.23, Definition 1.31 and
+Remark 1.32 (the pre-modification normalization criterion)). The Wilson instance is the finite periodic analogue of the
+infinite-lattice conditional specification of Chatterjee, *A probabilistic
+mechanism for quark confinement*, arXiv:2006.16229v5, Section 2.1, equation
+(2.1) and the paragraph immediately following it. For positive rank, the
+normalized trace uses Chatterjee coupling beta/N and a cancelling additive
+action constant.
+The strict finite-volume estimate uses the usual minorization mechanism for
+continuous tests
 (Ferré, Hervé and Ledoux, *Ann. Inst. Henri Poincaré Probab. Stat.* 48 (2012),
-396–423, Section 2.2, condition (UE)).
+396–423, Section 2.2, condition (UE)); the stated estimate is proved directly
+on continuous observables rather than asserting the eventwise (UE) condition.
 No uniform-in-volume contraction, physical mass gap, or continuum limit is
 asserted; the argument is in continuous-observable L², not an independent
 development of spectral theory on its completion.

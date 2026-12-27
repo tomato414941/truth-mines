@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonBlockHeatBath.Kernel
-public import TruthMines.Core.Probability.StatMech.Gibbs.FiniteSpins
+public import TruthMines.Core.Probability.StatMech.Gibbs.ProductWeights
 public import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 public import Mathlib.MeasureTheory.Measure.HasOuterApproxClosed
 public import Mathlib.MeasureTheory.Measure.OpenPos
@@ -145,7 +145,7 @@ theorem map_blockHeatBathKernel_exterior (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, 
   rw [Measure.map_map hπ hsplice]
   have heq : π ∘ (fun W => spliceConfig B W U) = fun _ : GaugeConfig N L => π U := by
     funext W e
-    exact spliceConfig_apply_of_notMem e.prop W U
+    exact Finset.piecewise_eq_of_notMem B W U e.prop
   rw [heq, Measure.map_const]
   have hprob := instIsProbabilityMeasureBlockHeatBathMeasure N β B U
   have ht : ((configHaar N L).withDensity (blockHeatBathDensity N β B U)) univ = 1 := by
@@ -225,8 +225,8 @@ theorem blockHeatBathMeasure_spliceConfig_right (N : ℕ) {L : Fin 4 → ℕ}
     blockHeatBathMeasure N β B (spliceConfig B W U) = blockHeatBathMeasure N β B U := by
   have hd : blockHeatBathDensity N β B (spliceConfig B W U) = blockHeatBathDensity N β B U := by
     funext V
-    simp only [blockHeatBathDensity, blockPartition, spliceConfig_spliceConfig_right]
-  simp only [blockHeatBathMeasure, spliceConfig_spliceConfig_right, hd]
+    simp only [blockHeatBathDensity, blockPartition, Finset.piecewise_idem_right]
+  simp only [blockHeatBathMeasure, Finset.piecewise_idem_right, hd]
 
 theorem measurable_exterior_blockHeatBathMeasure (N : ℕ) {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (β : ℝ) (B : Finset (Link4D L)) :
@@ -236,128 +236,145 @@ theorem measurable_exterior_blockHeatBathMeasure (N : ℕ) {L : Fin 4 → ℕ}
     rw [@measurable_pi_iff]
     intro e
     by_cases he : e ∈ B
-    · simp_rw [spliceConfig_apply_of_mem he]
+    · simp_rw [Finset.piecewise_eq_of_mem B _ _ he]
       exact measurable_const
-    · simp_rw [spliceConfig_apply_of_notMem he]
+    · simp_rw [Finset.piecewise_eq_of_notMem B _ _ he]
       exact measurable_cylinderEvent_apply he
   have hm := (measurable_blockHeatBathMeasure N β B).comp hf
   simpa only [Function.comp_def, blockHeatBathMeasure_spliceConfig_right] using hm
 
-/-- Nested resampling is consistent for every boundary configuration. The larger
-block operator is an orthogonal projection onto functions fixed by that block;
-its range is also fixed by every smaller-block projection. Strict positivity of
-the Wilson density upgrades the resulting almost-everywhere identity to every
-configuration. -/
-theorem blockHeatBath_nested (N : ℕ) {L : Fin 4 → ℕ}
-    [∀ μ, NeZero (L μ)] (β : ℝ) {B C : Finset (Link4D L)} (hBC : B ⊆ C)
-    {F : GaugeConfig N L → ℝ} (hF : Continuous F) (U : GaugeConfig N L) :
-    blockHeatBath N β C (blockHeatBath N β B F) U = blockHeatBath N β C F U := by
-  let P := blockHeatBath N β B
-  let Q := blockHeatBath N β C
-  let d : GaugeConfig N L → ℝ := fun X => Q (P F) X - Q F X
-  have hQPF := continuous_blockHeatBath N β C (continuous_blockHeatBath N β B hF)
-  have hQF := continuous_blockHeatBath N β C hF
-  have hd : Continuous d := hQPF.sub hQF
-  have hCd : ∀ W X : GaugeConfig N L, d (spliceConfig C W X) = d X := by
-    intro W X
-    dsimp only [d, Q]
-    rw [blockHeatBath_spliceConfig_right, blockHeatBath_spliceConfig_right]
-  have hBd : ∀ W X : GaugeConfig N L, d (spliceConfig B W X) = d X := by
-    intro W X
-    have hs : spliceConfig C (spliceConfig B W X) X = spliceConfig B W X := by
-      funext e
-      by_cases he : e ∈ C
-      · simp [spliceConfig, Finset.piecewise, he]
-      · have hb : e ∉ B := fun hb => he (hBC hb)
-        simp [spliceConfig, Finset.piecewise, he, hb]
-    rw [← hs, hCd]
-  have hQd : ∀ X, Q d X = d X := blockHeatBath_of_indep N β C hCd
-  have hPd : ∀ X, P d X = d X := blockHeatBath_of_indep N β B hBd
-  let μ := wilsonMeasure N L β
-  have h₁ := integral_wilsonMeasure_blockHeatBath_mul N β C
-    (continuous_blockHeatBath N β B hF) hd
-  have h₂ := integral_wilsonMeasure_blockHeatBath_mul N β C hF hd
-  have h₃ := integral_wilsonMeasure_blockHeatBath_mul N β B hF hd
-  change (∫ X, Q (P F) X * d X ∂μ) = ∫ X, P F X * Q d X ∂μ at h₁
-  change (∫ X, Q F X * d X ∂μ) = ∫ X, F X * Q d X ∂μ at h₂
-  change (∫ X, P F X * d X ∂μ) = ∫ X, F X * P d X ∂μ at h₃
-  simp_rw [hQd] at h₁ h₂
-  simp_rw [hPd] at h₃
-  have hint (f : GaugeConfig N L → ℝ) (hf : Continuous f) : Integrable f μ :=
-    hf.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hz : (∫ X, d X ^ 2 ∂μ) = 0 := by
-    have he : (fun X => d X ^ 2) = fun X => Q (P F) X * d X - Q F X * d X := by
-      funext X
-      dsimp only [d]
-      ring
-    have hi₁ : Integrable (fun X => Q (P F) X * d X) μ := hint _ (hQPF.mul hd)
-    have hi₂ : Integrable (fun X => Q F X * d X) μ := hint _ (hQF.mul hd)
-    rw [he, integral_sub hi₁ hi₂, h₁, h₂, h₃, sub_self]
-  have ha : ∀ᵐ X ∂μ, d X ^ 2 = 0 :=
-    (integral_eq_zero_iff_of_nonneg (fun X => sq_nonneg (d X)) (hint _ (hd.pow 2))).mp hz
-  have hden : Measurable (wilsonDensityENN N L β) :=
-    (ENNReal.continuous_ofReal.comp ((continuous_boltzmannWeight β).div_const _)).measurable
-  change ∀ᵐ X ∂(configHaar N L).withDensity (wilsonDensityENN N L β), d X ^ 2 = 0 at ha
-  rw [ae_withDensity_iff hden] at ha
-  have hzero : ∀ᵐ X ∂configHaar N L, d X = 0 := by
-    filter_upwards [ha] with X hX
-    have hDX := hX (by
-      unfold wilsonDensityENN
-      exact (ENNReal.ofReal_pos.mpr
-        (div_pos (boltzmannWeight_pos β X) (partitionFunction_pos N L β))).ne')
-    nlinarith
-  have heq := (configHaar N L).eq_of_ae_eq hzero hd
-    (continuous_const : Continuous (fun _ : GaugeConfig N L => (0 : ℝ)))
-  exact sub_eq_zero.mp (congrFun heq U)
+private theorem measurePreserving_linkRestrict (N : ℕ) {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (B : Finset (Link4D L)) :
+    MeasurePreserving (fun W : GaugeConfig N L => B.restrict W) (configHaar N L)
+      (Measure.pi (fun _ : B => sunHaar N)) := by
+  have h := measurePreserving_piEquivPiSubtypeProd
+    (fun _ : Link4D L => sunHaar N) (fun e => e ∈ B)
+  have he := measurePreserving_fst.comp h
+  convert he using 2 <;> rfl
+
+private theorem extendSpin_restrict_eq_splice {N : ℕ} {L : Fin 4 → ℕ} (B : Finset (Link4D L))
+    (W U : GaugeConfig N L) :
+    TruthMines.Core.Probability.StatMech.extendSpin B U (B.restrict W) = spliceConfig B W U := by
+  funext e
+  by_cases he : e ∈ B
+  · simp [TruthMines.Core.Probability.StatMech.extendSpin_of_mem he, spliceConfig, Finset.piecewise, he, Finset.restrict]
+  · simp [TruthMines.Core.Probability.StatMech.extendSpin_of_notMem he, spliceConfig, Finset.piecewise, he]
+
+private theorem productWeightNormalizer_wilson (N : ℕ) {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (β : ℝ) (B : Finset (Link4D L)) (U : GaugeConfig N L) :
+    TruthMines.Core.Probability.StatMech.productWeightNormalizer (sunHaar N)
+      (fun X : GaugeConfig N L => ENNReal.ofReal (boltzmannWeight β X)) B U =
+      ENNReal.ofReal (blockPartition N β B U) := by
+  let hs := TruthMines.Core.Probability.StatMech.measurable_extendSpin_right (S:=SUN N) B U
+  have hh : Measurable (fun τ : B → SUN N => ENNReal.ofReal
+      (boltzmannWeight β (TruthMines.Core.Probability.StatMech.extendSpin B U τ))) :=
+    (ENNReal.continuous_ofReal.comp (continuous_boltzmannWeight β)).measurable.comp hs
+  unfold TruthMines.Core.Probability.StatMech.productWeightNormalizer blockPartition
+  rw [← (measurePreserving_linkRestrict N B).lintegral_comp hh]
+  simp_rw [extendSpin_restrict_eq_splice]
+  have hc : Continuous (fun W : GaugeConfig N L => boltzmannWeight β (spliceConfig B W U)) :=
+    (continuous_boltzmannWeight β).comp
+      ((continuous_spliceConfig B).comp (continuous_id.prodMk continuous_const))
+  exact (ofReal_integral_eq_lintegral_ofReal
+    (hc.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+    (Eventually.of_forall fun W => (boltzmannWeight_pos β _).le)).symm
+
+/-- The Wilson heat-bath is the actual general product-density resampling
+kernel specialized to Haar reference law and the Boltzmann weight. -/
+theorem blockHeatBathMeasure_eq_productWeightMeasure (N : ℕ) {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (β : ℝ) (B : Finset (Link4D L)) (U : GaugeConfig N L) :
+    blockHeatBathMeasure N β B U =
+      TruthMines.Core.Probability.StatMech.productWeightMeasure (sunHaar N)
+        (fun X : GaugeConfig N L => ENNReal.ofReal (boltzmannWeight β X)) B U := by
+  classical
+  apply Measure.ext
+  intro A hA
+  rw [blockHeatBathMeasure_apply N β B U hA,
+    TruthMines.Core.Probability.StatMech.productWeightMeasure_apply (sunHaar N) B U hA]
+  have hw : Measurable (fun X : GaugeConfig N L => ENNReal.ofReal (boltzmannWeight β X)) :=
+    (ENNReal.continuous_ofReal.comp (continuous_boltzmannWeight β)).measurable
+  have hf : Measurable (fun τ : B → SUN N => A.indicator (fun X : GaugeConfig N L =>
+      ENNReal.ofReal (boltzmannWeight β X))
+        (TruthMines.Core.Probability.StatMech.extendSpin B U τ) /
+      TruthMines.Core.Probability.StatMech.productWeightNormalizer (sunHaar N)
+        (fun X : GaugeConfig N L => ENNReal.ofReal (boltzmannWeight β X)) B U) :=
+    ((hw.indicator hA).comp
+      (TruthMines.Core.Probability.StatMech.measurable_extendSpin_right B U)).div_const _
+  rw [← (measurePreserving_linkRestrict N B).lintegral_comp hf]
+  simp_rw [extendSpin_restrict_eq_splice, productWeightNormalizer_wilson N β B U]
+  apply lintegral_congr
+  intro W
+  by_cases h : spliceConfig B W U ∈ A
+  · simp [h, blockHeatBathDensity, ENNReal.ofReal_div_of_pos (blockPartition_pos N β B U)]
+  · simp [h, div_eq_mul_inv]
+
+/-- Exact interior gauge symmetry of the native star-block probability
+transition, including for gauge-variant tests. -/
+theorem map_blockHeatBathKernel_starLinks_interior_gauge (N : ℕ) {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (β : ℝ) (V_B : Finset (Site4D L))
+    {g : Site4D L → SUN N} (hg : ∀ x ∉ V_B, g x = 1) (U : GaugeConfig N L) :
+    Measure.map (gaugeTransform g) (blockHeatBathKernel N β (starLinks V_B) U) =
+      blockHeatBathKernel N β (starLinks V_B) U := by
+  apply MeasureTheory.ext_of_forall_integral_eq_of_IsFiniteMeasure
+  intro F
+  rw [integral_map (continuous_gaugeTransform g).measurable.aemeasurable
+    F.continuous.aestronglyMeasurable]
+  have hFg : Continuous (fun X : GaugeConfig N L => F (gaugeTransform g X)) :=
+    F.continuous.comp (continuous_gaugeTransform g)
+  rw [integral_blockHeatBathKernel N β (starLinks V_B) U hFg,
+    integral_blockHeatBathKernel N β (starLinks V_B) U F.continuous]
+  exact blockHeatBath_starLinks_interior_gauge N β V_B hg F U
+
+/-- The actual Wilson block distributions form a Gibbs specification, as an
+instance of the general positive-density product law on arbitrary sites. -/
+theorem isSpecification_WilsonBlockHeatBath (N : ℕ) (L : Fin 4 → ℕ)
+    [∀ μ, NeZero (L μ)] (β : ℝ) :
+    TruthMines.Core.Probability.StatMech.IsSpecification (blockHeatBathMeasure N β
+      : Finset (Link4D L) → GaugeConfig N L → Measure (GaugeConfig N L)) := by
+  have he : blockHeatBathMeasure N β =
+      fun B U => TruthMines.Core.Probability.StatMech.productWeightMeasure (sunHaar N)
+        (fun X : GaugeConfig N L => ENNReal.ofReal (boltzmannWeight β X)) B U := by
+    funext B U
+    exact blockHeatBathMeasure_eq_productWeightMeasure N β B U
+  rw [he]
+  apply TruthMines.Core.Probability.StatMech.isSpecification_productWeightMeasure (sunHaar N)
+    (w := fun _ (X : GaugeConfig N L) => ENNReal.ofReal (boltzmannWeight β X))
+  · intro B
+    exact (ENNReal.continuous_ofReal.comp (continuous_boltzmannWeight β)).measurable
+  · intro B U
+    rw [productWeightNormalizer_wilson N β B U]
+    exact (ENNReal.ofReal_pos.mpr (blockPartition_pos N β B U)).ne'
+  · intro B U
+    rw [productWeightNormalizer_wilson N β B U]
+    exact ENNReal.ofReal_ne_top
+  · intro B C hBC U ρ
+    exact mul_comm _ _
 
 theorem blockHeatBathKernel_nested (N : ℕ) {L : Fin 4 → ℕ}
     [∀ μ, NeZero (L μ)] (β : ℝ) {B C : Finset (Link4D L)} (hBC : B ⊆ C)
     (U : GaugeConfig N L) :
     (blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C) U =
       blockHeatBathKernel N β C U := by
-  apply MeasureTheory.ext_of_forall_integral_eq_of_IsFiniteMeasure
-  intro F
-  have hf : Integrable F ((blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C) U) :=
-    F.continuous.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  rw [ProbabilityTheory.Kernel.integral_comp hf]
-  simp_rw [integral_blockHeatBathKernel N β B _ F.continuous]
-  rw [integral_blockHeatBathKernel N β C U (continuous_blockHeatBath N β B F.continuous),
-    integral_blockHeatBathKernel N β C U F.continuous]
-  exact blockHeatBath_nested N β hBC F.continuous U
+  apply Measure.ext
+  intro A hA
+  rw [ProbabilityTheory.Kernel.comp_apply' _ _ _ hA]
+  exact (isSpecification_WilsonBlockHeatBath N L β).lintegral_apply hBC U hA
 
-/-- The actual Wilson block distributions form a Gibbs specification, with all
-Borel boundary events and nested finite blocks. -/
-theorem isSpecification_WilsonBlockHeatBath (N : ℕ) (L : Fin 4 → ℕ)
-    [∀ μ, NeZero (L μ)] (β : ℝ) :
-    TruthMines.Core.Probability.StatMech.IsSpecification (blockHeatBathMeasure N β
-      : Finset (Link4D L) → GaugeConfig N L → Measure (GaugeConfig N L)) := by
-  constructor
-  · exact fun B U => instIsProbabilityMeasureBlockHeatBathMeasure N β B U
-  · intro B A hA
-    exact (Measure.measurable_coe hA).comp
-      (measurable_exterior_blockHeatBathMeasure N β B)
-  · intro B U A D hA hD
-    have hExt : ∀ W : GaugeConfig N L, spliceConfig B W U ∈ D ↔ U ∈ D := by
-      intro W
-      exact Iff.of_eq (TruthMines.Core.Probability.StatMech.dependsOn_of_measurableSet_cylinderEvents
-        hD (fun e he => spliceConfig_apply_of_notMem he W U))
-    have hDm : MeasurableSet D := cylinderEvents_le_pi _ hD
-    rw [blockHeatBathMeasure_apply N β B U (hA.inter hDm)]
-    by_cases hU : U ∈ D
-    · have he : (fun W => spliceConfig B W U) ⁻¹' (A ∩ D) =
-          (fun W => spliceConfig B W U) ⁻¹' A := by
-        ext W
-        simp [hExt W, hU]
-      rw [he, ← blockHeatBathMeasure_apply N β B U hA, Set.indicator_of_mem hU]
-    · have he : (fun W => spliceConfig B W U) ⁻¹' (A ∩ D) = ∅ := by
-        ext W
-        simp [hExt W, hU]
-      rw [he, Set.indicator_empty, lintegral_zero, Set.indicator_of_notMem hU]
-  · intro B C hBC U A hA
-    have he := congrArg (fun μ : Measure (GaugeConfig N L) => μ A)
-      (blockHeatBathKernel_nested N β hBC U)
-    rw [ProbabilityTheory.Kernel.comp_apply' _ _ _ hA] at he
-    exact he
+/-- Nested expectation consistency for every boundary configuration, now a
+direct consequence of the general measure-valued specification. -/
+theorem blockHeatBath_nested (N : ℕ) {L : Fin 4 → ℕ}
+    [∀ μ, NeZero (L μ)] (β : ℝ) {B C : Finset (Link4D L)} (hBC : B ⊆ C)
+    {F : GaugeConfig N L → ℝ} (hF : Continuous F) (U : GaugeConfig N L) :
+    blockHeatBath N β C (blockHeatBath N β B F) U = blockHeatBath N β C F U := by
+  have he := congrArg (fun μ : Measure (GaugeConfig N L) => ∫ X, F X ∂μ)
+    (blockHeatBathKernel_nested N β hBC U)
+  have hf : Integrable F ((blockHeatBathKernel N β B ∘ₖ blockHeatBathKernel N β C) U) :=
+    hF.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  rw [ProbabilityTheory.Kernel.integral_comp hf] at he
+  simp_rw [integral_blockHeatBathKernel N β B _ hF] at he
+  rw [integral_blockHeatBathKernel N β C U (continuous_blockHeatBath N β B hF),
+    integral_blockHeatBathKernel N β C U hF] at he
+  exact he
 
 /-- Updating no links is the identity transition. -/
 theorem blockHeatBathKernel_empty (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
@@ -376,7 +393,7 @@ theorem blockHeatBathKernel_univ (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (
     blockHeatBathKernel N β Finset.univ U = wilsonMeasure N L β := by
   have hs (W : GaugeConfig N L) : spliceConfig Finset.univ W U = W := by
     funext e
-    exact spliceConfig_apply_of_mem (Finset.mem_univ e) W U
+    exact Finset.piecewise_eq_of_mem Finset.univ W U (Finset.mem_univ e)
   change blockHeatBathMeasure N β Finset.univ U = wilsonMeasure N L β
   unfold blockHeatBathMeasure blockHeatBathDensity blockPartition wilsonMeasure
     wilsonDensityENN partitionFunction

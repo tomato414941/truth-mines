@@ -13,7 +13,7 @@ SU(N) lattice, with continuity, positivity, idempotence, reversibility for
 continuous real observables, locality, gauge equivariance, and independent
 block factorization. The finite-volume Gibbs resampling construction is the
 one described in Georgii, *Gibbs Measures and Phase Transitions* (2nd ed.),
-Sections 1.3 and 2.1–2.2. No uniform mixing rate is asserted here.
+Definition 1.23 and Section 1.3. No uniform mixing rate is asserted here.
 -/
 
 @[expose] public section
@@ -38,39 +38,6 @@ local instance instIsInvInvariantConfigHaar (N : ℕ) (L : Fin 4 → ℕ) [∀ �
 abbrev spliceConfig {N : ℕ} {L : Fin 4 → ℕ}
     (B : Finset (Link4D L)) (W U : GaugeConfig N L) : GaugeConfig N L :=
   B.piecewise W U
-
-@[simp]
-theorem spliceConfig_apply_of_mem {N : ℕ} {L : Fin 4 → ℕ}
-    {B : Finset (Link4D L)} {e : Link4D L} (he : e ∈ B) (W U : GaugeConfig N L) :
-    spliceConfig B W U e = W e := by
-  simp [spliceConfig, Finset.piecewise, he]
-
-@[simp]
-theorem spliceConfig_apply_of_notMem {N : ℕ} {L : Fin 4 → ℕ}
-    {B : Finset (Link4D L)} {e : Link4D L} (he : e ∉ B) (W U : GaugeConfig N L) :
-    spliceConfig B W U e = U e := by
-  simp [spliceConfig, Finset.piecewise, he]
-
-@[simp]
-theorem spliceConfig_spliceConfig_right {N : ℕ} {L : Fin 4 → ℕ}
-    (B : Finset (Link4D L)) (W₁ W₂ U : GaugeConfig N L) :
-    spliceConfig B W₁ (spliceConfig B W₂ U) = spliceConfig B W₁ U := by
-  funext e
-  by_cases he : e ∈ B <;> simp [spliceConfig, Finset.piecewise, he]
-
-@[simp]
-theorem spliceConfig_spliceConfig_left {N : ℕ} {L : Fin 4 → ℕ}
-    (B : Finset (Link4D L)) (W₁ W₂ U : GaugeConfig N L) :
-    spliceConfig B (spliceConfig B W₁ W₂) U = spliceConfig B W₁ U := by
-  funext e
-  by_cases he : e ∈ B <;> simp [spliceConfig, Finset.piecewise, he]
-
-@[simp]
-theorem spliceConfig_self {N : ℕ} {L : Fin 4 → ℕ}
-    (B : Finset (Link4D L)) (U : GaugeConfig N L) :
-    spliceConfig B U U = U := by
-  funext e
-  by_cases he : e ∈ B <;> simp [spliceConfig, Finset.piecewise, he]
 
 theorem spliceConfig_mul_left {N : ℕ} {L : Fin 4 → ℕ}
     (B : Finset (Link4D L)) (U R : GaugeConfig N L) :
@@ -275,7 +242,7 @@ theorem blockHeatBath_const_mul (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L
 theorem blockHeatBath_spliceConfig_right (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) (B : Finset (Link4D L)) (F : GaugeConfig N L → ℝ) (W₀ U : GaugeConfig N L) :
     blockHeatBath N β B F (spliceConfig B W₀ U) = blockHeatBath N β B F U := by
-  simp only [blockHeatBath, blockPartition, spliceConfig_spliceConfig_right]
+  simp only [blockHeatBath, blockPartition, Finset.piecewise_idem_right]
 
 theorem blockHeatBath_of_indep (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) (B : Finset (Link4D L)) {G : GaugeConfig N L → ℝ}
@@ -472,8 +439,9 @@ theorem dependsOn_blockHeatBath (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L
 
 /-! ## Section 2: Global `SU(N)` Gauge Equivariance and Star-Box Interior Gauge Invariance -/
 
-/-- Exact 4D `SU(N)` local gauge invariance predicate for real-valued lattice observables. -/
-def IsGaugeInvariant {N : ℕ} {L : Fin 4 → ℕ} (F : GaugeConfig N L → ℝ) : Prop :=
+/-- Exact local SU(N) gauge invariance on the periodic lattice, for any
+observable codomain. The domain differs from infinite-lattice observables. -/
+def IsGaugeInvariant {N : ℕ} {L : Fin 4 → ℕ} {E : Type*} (F : GaugeConfig N L → E) : Prop :=
   ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L), F (gaugeTransform g U) = F U
 
 theorem boltzmannWeight_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
@@ -494,15 +462,11 @@ theorem integral_configHaar_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ} [∀ μ
       ∫ W : GaugeConfig N L, f W ∂(configHaar N L) := by
   let a : GaugeConfig N L := fun e => g e.1
   let d : GaugeConfig N L := fun e => (g (shiftSite e.1 e.2))⁻¹
-  have hrew : (fun W : GaugeConfig N L => f (gaugeTransform g W)) =
-      fun W => f ((a * W) * d) := rfl
-  rw [hrew]
-  calc
-    ∫ W : GaugeConfig N L, f ((a * W) * d) ∂(configHaar N L)
-        = ∫ W : GaugeConfig N L, f (W * d) ∂(configHaar N L) :=
-          integral_mul_left_eq_self (fun X => f (X * d)) a
-    _ = ∫ W : GaugeConfig N L, f W ∂(configHaar N L) :=
-          integral_mul_right_eq_self f d
+  let e := (MeasurableEquiv.mulLeft a).trans (MeasurableEquiv.mulRight d)
+  have he : MeasurePreserving e (configHaar N L) (configHaar N L) := by
+    change MeasurePreserving (gaugeTransform g) (configHaar N L) (configHaar N L)
+    simpa only [wilsonMeasure_zero] using (measurePreserving_gaugeTransform_wilsonMeasure 0 g)
+  exact he.integral_comp' f
 
 theorem blockPartition_gaugeTransform (N : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (β : ℝ) (B : Finset (Link4D L)) (g : Site4D L → SUN N) (U : GaugeConfig N L) :
@@ -716,7 +680,7 @@ theorem integral_configHaar_double_splice {N : ℕ} {L : Fin 4 → ℕ} [∀ μ,
       fun W₁ => ∫ W₂ : GaugeConfig N L, K (spliceConfig B₂ W₂ W₁) W₁ ∂(configHaar N L) := by
     funext W₁
     refine integral_congr_ae (Eventually.of_forall fun W₂ => ?_)
-    simp only [K, spliceConfig_spliceConfig_left]
+    simp only [K, Finset.piecewise_idem_left]
   rw [h1, integral_configHaar_spliceConfig B₂ hK]
   refine integral_congr_ae (Eventually.of_forall fun W₁ => ?_)
   dsimp only [K]
