@@ -78,25 +78,36 @@ theorem localYunVariable4_weight_above (v : FinPlace ℚ) (s : ℂ)
   rw [localProductInertiaDegree4,Equiv.symm_apply_apply]
   rfl
 
+/-- Group the actual Dedekind factors along the finite prime fibers
+over the rational field. -/
+theorem dedekindZeta_groupedRational4 (L : Type) [Field L] [NumberField L]
+    {s : ℂ} (hs : 1 < s.re) :
+    HasProd (fun v : FinPlace ℚ =>
+      ∏' w : FinPlace.Above (algebraMap ℚ L) v,
+        (1-Artin.Dedekind.weight L s w.val.asIdeal)⁻¹) (dedekindZeta L s) :=
+  (Artin.Dedekind.euler (K := L) hs).tprod_fiberwise (FinPlace.comap (algebraMap ℚ L))
+
+/-- The actual maximal-order denominator gives precisely the factors
+at the places of the number field above the rational prime. -/
+theorem localYunMaximalFactor4_eq (v : FinPlace ℚ) (s : ℂ) :
+    (localOrderEulerDenominator4 P v (localYunVariable4 v s))⁻¹ =
+      ∏' w : FinPlace.Above (algebraMap ℚ E₀) v,
+        (1-Artin.Dedekind.weight E₀ s w.val.asIdeal)⁻¹ := by
+  rw [tprod_fintype,←Finset.prod_inv_distrib]
+  apply congrArg Inv.inv
+  unfold localOrderEulerDenominator4
+  symm
+  exact Fintype.prod_equiv (FinPlace.aboveEquiv (algebraMap ℚ E₀) v) _ _
+    (fun w => by rw [localYunVariable4_weight_above P v s w])
+
 /-- The product of the true maximal-order local factors is precisely
 the actual Dedekind zeta function of the quartic number field. -/
 theorem localYunMaximalFactors4_hasProd {s : ℂ} (hs : 1 < s.re) :
     HasProd (fun v : FinPlace ℚ =>
       (localOrderEulerDenominator4 P v (localYunVariable4 v s))⁻¹)
-      (dedekindZeta E₀ s) := by
-  let g := FinPlace.comap (algebraMap ℚ E₀)
-  have hp := (Artin.Dedekind.euler (K := E₀) hs).tprod_fiberwise g
-  refine hp.congr_fun ?_
-  intro v
-  change (localOrderEulerDenominator4 P v (localYunVariable4 v s))⁻¹ =
-    ∏' w : FinPlace.Above (algebraMap ℚ E₀) v,
-      (1-Artin.Dedekind.weight E₀ s w.val.asIdeal)⁻¹
-  rw [tprod_fintype,←Finset.prod_inv_distrib]
-  congr 1
-  unfold localOrderEulerDenominator4
-  symm
-  exact Fintype.prod_equiv (FinPlace.aboveEquiv (algebraMap ℚ E₀) v) _ _
-    (fun w => by rw [localYunVariable4_weight_above P v s w])
+      (dedekindZeta E₀ s) :=
+  (dedekindZeta_groupedRational4 E₀ hs).congr_fun
+    (fun v => localYunMaximalFactor4_eq P v s)
 
 /-- The global Euler product of the actual ideal coefficients is the
 genuine Dedekind zeta times the finite conductor polynomial product. -/
