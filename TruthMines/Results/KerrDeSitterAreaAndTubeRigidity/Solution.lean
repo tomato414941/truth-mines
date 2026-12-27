@@ -79,7 +79,10 @@ public theorem curvatureRigidity : Claim.curvatureRigidity := by
     let h:Near f z:=⟨_,_,_,_,npos,lg,aa,cc,bb,margin,dn,dl,da,dc,db⟩
     have x:=h.flux_lower_bound (OrbitFrame.toJet regular (mul_pos pu pv) eq)
       (Real.sqrt_pos.mpr (mul_pos pu pv))
-    simpa only [weightedDivergence,directional,Fin.sum_univ_two,one_smul] using x
+    have d0 : directions (0:Fin 2)=(1,0):=rfl
+    have d1 : directions (1:Fin 2)=(0,1):=rfl
+    simpa only [weightedDivergence,directional,Fin.sum_univ_two,one_smul,d0,d1,z,f,h,j,
+      OrbitFrame.fields] using x
   refine ⟨Background.exact_geometric_exterior hl h0 hrp hpc ha m p c,?_,fluxBound,rig⟩
   intro r u hr hc hu
   obtain ⟨asq,mass,V⟩:=Radial.vieta_of_three_horizons hrp hpc m p c

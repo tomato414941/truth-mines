@@ -41,7 +41,8 @@ theorem exact_geometric_exterior {l M a rm rp rc:ℝ} (hl:0<l) (hm:0≤rm) (mr:r
       rw [rootFactor mr pc h₀ h₁ h₂]
       exact mul_pos (mul_pos (mul_pos (mul_pos hl (sub_pos.mpr (mr.trans lo))) (sub_pos.mpr lo))
         (sub_pos.mpr hi)) (by linarith)
-    exact ⟨rp0.trans lo,by nlinarith only [sq_lt_sq.mpr (by simpa using u0) : (U z.im)^2<(1:ℝ)^2],hrad,dR,dU⟩
+    have sq : (U z.im)^2<(1:ℝ)^2 := sq_lt_sq.mpr (by simpa only [abs_one] using u0)
+    exact ⟨rp0.trans lo,by simpa only [one_pow] using sq,hrad,dR,dU⟩
   obtain ⟨s,hs,crit⟩:=equatorial_radius rp0 pc h₁ h₂
   obtain ⟨x,ix,rx⟩:=rr s hs.1 hs.2
   obtain ⟨y,iy,uy⟩:=uu 0 (by norm_num)
@@ -60,7 +61,7 @@ theorem exact_geometric_exterior {l M a rm rp rc:ℝ} (hl:0<l) (hm:0≤rm) (mr:r
   have nU:∀ᶠ w in 𝓝 z,w.im∈Ioo 0 Y:=Complex.continuous_im.continuousAt (isOpen_Ioo.mem_nhds iy)
   have e:=genuine_frame hl.le mp (nR.and nU |>.mono fun w h=>chart w h.1 h.2)
   have uv : b.U z*b.V z=rho l M a r u:=div_mul_cancel₀ _ e.2.1.ne'
-  have sigv : Real.exp (2*b.a z)=sig a r u:=by exact_mod_cast v.conformal
+  have sigv : Real.exp (2*b.a z)=sig a r u:=Complex.ofReal_injective v.conformal
   have energy : b.energy (3*l) z=physicalEnergy l M a r u:=by
     rw [OrbitFrame.energy,v.density,sigv,physicalEnergy];ring
   obtain ⟨lo,hi,u0,_,_,_,_,ac,wt,wn,_,_,_,_,atop,ctop⟩:=bounds z ix iy
