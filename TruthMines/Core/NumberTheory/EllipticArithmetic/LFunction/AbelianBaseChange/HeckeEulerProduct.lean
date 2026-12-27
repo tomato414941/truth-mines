@@ -2,6 +2,9 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction.AbelianBaseChange.GoodEulerProjection
 public import TruthMines.Core.NumberTheory.Arith.CFT.HeckeFinite
+import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
+import Mathlib.Analysis.Complex.LocallyUniformLimit
+import Mathlib.Analysis.Complex.CauchyIntegral
 
 /-! # True imprimitive elliptic Hecke twists and abelian Euler products -/
 
@@ -24,7 +27,14 @@ variable {K : Type*} [Field K] [NumberField K]
 local inverse polynomial, with explicitly omitted places. This is
 the genuine Artin-twisted local factor at every good place, including
 ramified Hecke characters; at a bad place we do not identify this
-scaled polynomial with the full Artin tensor local polynomial. -/
+scaled polynomial with the full Artin tensor local polynomial.
+
+The native CFT character uses arithmetic Frobenius (as in
+`CFT.GalLocal` and `CFT.GalMatch`). For literature using inverse
+Frobenius on the character representation, including the
+Dokchitser–Evans–Wiersema convention, replace the character label by
+its inverse. Inversion permutes the norm-kernel characters and
+therefore does not change the aggregate projection. -/
 def ellipticHeckeScaledEulerFactor (W : WeierstrassCurve K)
     (S : Finset (FinPlace K)) (χ : CFT.Hecke K) (z : ℂ) (v : FinPlace K) : ℂ :=
   if v ∈ S then 1 else scaledNumberFieldEulerFactor W z v (χ.euler v : ℂ)
@@ -88,6 +98,62 @@ theorem ellipticHeckeScaledEulerProduct_ne_zero (W : WeierstrassCurve K)
     (summable_ellipticHeckeScaledEulerFactor W S χ hz)
   simpa only [ellipticHeckeScaledEulerProduct,add_sub_cancel] using hne
 
+/-- Normal convergence on the actual convergence half-plane, and
+hence holomorphy there, of the scaled elliptic Hecke Euler product. -/
+theorem ellipticHeckeScaledEulerProduct_analyticAt (W : WeierstrassCurve K)
+    (S : Finset (FinPlace K)) (χ : CFT.Hecke K) {s : ℂ} (hs : (3:ℝ)/2<s.re) :
+    AnalyticAt ℂ (ellipticHeckeScaledEulerProduct W S χ) s := by
+  obtain ⟨r,hr,hrs⟩ := exists_between hs
+  let H := {z : ℂ | r<z.re}
+  have hH : IsOpen H := isOpen_lt continuous_const Complex.continuous_re
+  let g : FinPlace K→ℂ→ℂ := fun v z=>ellipticHeckeScaledEulerFactor W S χ z v - 1
+  obtain ⟨C,hC,hmajor⟩ := exists_norm_scaledNumberFieldEulerFactor_bound W
+  let a : FinPlace K→ℝ := fun v=>C*(v.asIdeal.absNorm:ℝ)^(-(r-(1:ℝ)/2))
+  have ha : Summable a :=
+    (FinPlace.summable_absNorm K (by linarith : (1:ℝ)<r-(1:ℝ)/2)).mul_left C
+  have hbound : ∀ (v : FinPlace K) (z : ℂ), z∈H → ‖g v z‖≤a v := by
+    intro v z hz
+    have hz' : r<z.re := hz
+    by_cases hv : v∈S
+    · simp [g,ellipticHeckeScaledEulerFactor,hv,a] <;> positivity
+    · dsimp only [g,a]
+      rw [ellipticHeckeScaledEulerFactor,if_neg hv]
+      refine (hmajor z (hr.trans hz') v (χ.euler v:ℂ) (χ.norm_euler_le v)).trans ?_
+      apply mul_le_mul_of_nonneg_left _ hC
+      apply Real.rpow_le_rpow_of_exponent_le
+      · exact_mod_cast (NumberField.HeightOneSpectrum.one_lt_absNorm v).le
+      · linarith
+  have hlocal (v : FinPlace K) :
+      DifferentiableOn ℂ (fun z=>ellipticHeckeScaledEulerFactor W S χ z v) H := by
+    intro z hz
+    by_cases hv : v∈S
+    · simp [ellipticHeckeScaledEulerFactor,hv]
+    · rw [show (fun w=>ellipticHeckeScaledEulerFactor W S χ w v)=
+        (fun w=>scaledNumberFieldEulerFactor W w v (χ.euler v:ℂ)) from
+          funext fun w=>if_neg hv]
+      have hz' : r<z.re := hz
+      exact ((scaledNumberFieldEulerFactor_meromorphic_unit W v (χ.euler v:ℂ)
+        (χ.norm_euler_le v)).2 z (by linarith)).1.differentiableAt.differentiableWithinAt
+  have hcont (v : FinPlace K) : ContinuousOn (g v) H :=
+    ((hlocal v).sub (differentiableOn_const (1:ℂ))).continuousOn
+  have hprod : MultipliableLocallyUniformlyOn (fun v z=>1+g v z) H :=
+    Summable.multipliableLocallyUniformlyOn_one_add hH ha
+      (Filter.Eventually.of_forall hbound) hcont
+  have hdiff : DifferentiableOn ℂ (fun z=>∏' v,1+g v z) H :=
+    hprod.hasProdLocallyUniformlyOn.differentiableOn
+      (Filter.Eventually.of_forall fun F =>
+        DifferentiableOn.fun_finsetProd fun v _=>by
+          simpa [g,add_sub_cancel] using hlocal v)
+      hH
+  have hEq : (fun z=>∏' v,1+g v z)=ellipticHeckeScaledEulerProduct W S χ := by
+    funext z
+    unfold ellipticHeckeScaledEulerProduct
+    apply congrArg tprod
+    funext v
+    simp [g,add_comm]
+  rw [← hEq]
+  exact hdiff.analyticAt (hH.mem_nhds hrs)
+
 theorem ellipticHeckeScaledEulerProduct_one (W : WeierstrassCurve K)
     (S : Finset (FinPlace K)) {z : ℂ} (hz : (3:ℝ)/2<z.re) :
     W.LSeries z =
@@ -131,9 +197,8 @@ theorem ellipticAbelianCorrection_unit (e : F≤L) (W : WeierstrassCurve F)
   let A : ℂ→ℂ := fun z => ∏ v∈S,fieldFiber e W v z
   let B : ℂ→ℂ := fun z => ∏ v∈S,numberFieldEulerFactor W z v
   have ha := meromorphic_unit_finset S (fun v z => fieldFiber e W v z)
-    (fun v => fieldFiber_unit e W v)
-  have hb := meromorphic_unit_finset S (fun v z => numberFieldEulerFactor W z v)
-    (fun v => numberFieldEulerFactor_meromorphic_unit W v)
+    (fun v _ => fieldFiber_unit e W v)
+  have hb := finiteEulerFactors_meromorphic_unit W S
   change Meromorphic (A/B) ∧ _
   refine ⟨ha.1.div hb.1,?_⟩
   intro z hz
@@ -212,15 +277,26 @@ theorem ellipticAbelianEulerProjection_general
   rw [← hWI,fieldLSeries_variableChange,LSeries_variableChange] at h
   simpa only [ellipticHeckeScaledEulerProduct_variableChange,Q,S,← hWI] using h
 
-/-- Any two finite omission sets for the indicated scaled Hecke Euler product
-differ by an explicitly known central analytic unit. -/
+/-- The exact finite quotient relating two omission sets. Its
+orientation is the T-omitted factors divided by the S-omitted factors
+over their union. -/
+def ellipticHeckeScaledOmissionCorrection (W : WeierstrassCurve K)
+    (S T : Finset (FinPlace K)) (χ : CFT.Hecke K) (z : ℂ) : ℂ :=
+  (∏ v∈S∪T,ellipticHeckeScaledEulerFactor W T χ z v) /
+    (∏ v∈S∪T,ellipticHeckeScaledEulerFactor W S χ z v)
+
+/-- Any two finite omission sets for the indicated scaled Hecke Euler
+product differ by the explicitly defined central analytic unit. -/
 theorem ellipticHeckeScaledEulerOmissions
     (W : WeierstrassCurve K) (S T : Finset (FinPlace K)) (χ : CFT.Hecke K) :
-    ∃ Q : ℂ→ℂ, Meromorphic Q ∧
-      (∀ z, (1:ℝ)/2 < z.re → AnalyticAt ℂ Q z ∧ Q z≠0) ∧
+    Meromorphic (ellipticHeckeScaledOmissionCorrection W S T χ) ∧
+      (∀ z, (1:ℝ)/2 < z.re →
+        AnalyticAt ℂ (ellipticHeckeScaledOmissionCorrection W S T χ) z ∧
+          ellipticHeckeScaledOmissionCorrection W S T χ z≠0) ∧
       ∀ z, (3:ℝ)/2 < z.re →
         ellipticHeckeScaledEulerProduct W T χ z =
-          Q z*ellipticHeckeScaledEulerProduct W S χ z := by
+          ellipticHeckeScaledOmissionCorrection W S T χ z *
+            ellipticHeckeScaledEulerProduct W S χ z := by
   let U := S∪T
   let a := fun v z => ellipticHeckeScaledEulerFactor W S χ z v
   let b := fun v z => ellipticHeckeScaledEulerFactor W T χ z v
@@ -238,9 +314,10 @@ theorem ellipticHeckeScaledEulerOmissions
         scaledNumberFieldEulerFactor_meromorphic_unit W v (χ.euler v:ℂ) (χ.norm_euler_le v)
   let A : ℂ→ℂ := fun z => ∏ v∈U,a v z
   let B : ℂ→ℂ := fun z => ∏ v∈U,b v z
-  have ha := meromorphic_unit_finset U a (fun v=>hunit S v)
-  have hb := meromorphic_unit_finset U b (fun v=>hunit T v)
-  refine ⟨B/A,hb.1.div ha.1,fun z hz=>⟨(hb.2 z hz).1.div (ha.2 z hz).1 (ha.2 z hz).2,
+  have ha := meromorphic_unit_finset U a (fun v _=>hunit S v)
+  have hb := meromorphic_unit_finset U b (fun v _=>hunit T v)
+  change Meromorphic (B/A) ∧ _
+  refine ⟨hb.1.div ha.1,fun z hz=>⟨(hb.2 z hz).1.div (ha.2 z hz).1 (ha.2 z hz).2,
     div_ne_zero (hb.2 z hz).2 (ha.2 z hz).2⟩,?_⟩
   intro z hz
   have h := hasProd_mul_finset_eq_of_eq_off U
@@ -257,15 +334,21 @@ theorem ellipticHeckeScaledEulerOmissions
 
 
 /-- Central-unit-corrected abelian projection for any finite omission
-set in the scaled Euler products. This follows from the genuine
-good-model imprimitive projection and multiplication by explicit
-finite scaled factors, not from an equality of ramified bad Euler
-polynomials. This is the form needed for central orders. -/
+set in the scaled Euler products. The displayed correction is the
+actual good-model correction multiplied by the explicit ratios of
+finite omitted scaled factors, not by assumed bad-place identities. -/
 theorem ellipticAbelianEulerProjection_scaled
     (e : F≤L) [letI := incAlg e; IsGalois F L]
     [letI := incAlg e; IsMulCommutative Gal(L/F)]
     (W : WeierstrassCurve F) [W.IsElliptic] (S : Finset (FinPlace F)) :
-    ∃ Q : ℂ→ℂ, Meromorphic Q ∧
+    ∃ (I : WeierstrassCurve (𝓞 F)) (C : VariableChange F)
+        (hΔ : I.Δ≠0) (Q : ℂ→ℂ),
+      C • W=I.baseChange F ∧
+      Q=(fun z =>
+        ellipticAbelianCorrection e (I.baseChange F) (finitePlaceDivisors I.Δ hΔ) z *
+          ∏ χ∈(Finset.univ : Finset (heckeBaseChangeKer e)).erase 1,
+            ellipticHeckeScaledOmissionCorrection W S (finitePlaceDivisors I.Δ hΔ) χ.1 z) ∧
+      Meromorphic Q ∧
       (∀ z, (1:ℝ)/2<z.re → AnalyticAt ℂ Q z ∧ Q z≠0) ∧
       ∀ z, (3:ℝ)/2<z.re → fieldLSeries e W z =
         Q z*W.LSeries z*
@@ -275,17 +358,20 @@ theorem ellipticAbelianEulerProjection_scaled
     ellipticAbelianEulerProjection_general e W
   let T := finitePlaceDivisors I.Δ hΔ
   let J := (Finset.univ : Finset (heckeBaseChangeKer e)).erase 1
-  choose Qχ hQχm hQχa hQχ using
-    (fun χ : heckeBaseChangeKer e => ellipticHeckeScaledEulerOmissions W S T χ.1)
+  let Qχ : heckeBaseChangeKer e→ℂ→ℂ := fun χ =>
+    ellipticHeckeScaledOmissionCorrection W S T χ.1
+  have hQχ (χ : heckeBaseChangeKer e) := ellipticHeckeScaledEulerOmissions W S T χ.1
   let A : ℂ→ℂ := fun z => ∏ χ∈J,Qχ χ z
-  have hA := meromorphic_unit_finset J Qχ (fun χ=>⟨hQχm χ,hQχa χ⟩)
-  refine ⟨Q*A,hQm.mul hA.1,fun z hz=>⟨(hQa z hz).1.mul (hA.2 z hz).1,
+  have hA := meromorphic_unit_finset J Qχ (fun χ _=>⟨(hQχ χ).1,(hQχ χ).2.1⟩)
+  refine ⟨I,C,hΔ,Q*A,hWI,?_,hQm.mul hA.1,fun z hz=>⟨(hQa z hz).1.mul (hA.2 z hz).1,
     mul_ne_zero (hQa z hz).2 (hA.2 z hz).2⟩,?_⟩
+  · rw [hQdef]
+    rfl
   intro z hz
   rw [hQ z hz]
   have he : (∏ χ∈J,ellipticHeckeScaledEulerProduct W T χ.1 z)=
       ∏ χ∈J,Qχ χ z*ellipticHeckeScaledEulerProduct W S χ.1 z :=
-    Finset.prod_congr rfl fun χ _=>hQχ χ z hz
+    Finset.prod_congr rfl fun χ _=>(hQχ χ).2.2 z hz
   change Q z*W.LSeries z*(∏ χ∈J,ellipticHeckeScaledEulerProduct W T χ.1 z)=_
   rw [he,Finset.prod_mul_distrib]
   change _ = (Q z*A z)*W.LSeries z*_

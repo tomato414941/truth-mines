@@ -67,6 +67,27 @@ theorem numberFieldEulerFactor_meromorphic_unit
           numberFieldEulerFactor W s v ≠ 0 := by
   simpa using scaledNumberFieldEulerFactor_meromorphic_unit W v 1 (by simp)
 
+/-- A finite product of meromorphic functions that are analytic
+units on the central half-plane is again such a unit. Only factors
+in the actual finite set need satisfy the hypotheses. -/
+theorem meromorphic_unit_finset {ι : Type*} (s : Finset ι)
+    (f : ι → ℂ → ℂ)
+    (hf : ∀ i∈s, Meromorphic (f i) ∧ ∀ z : ℂ, (1:ℝ)/2 < z.re →
+      AnalyticAt ℂ (f i) z ∧ f i z ≠ 0) :
+    Meromorphic (fun z => ∏ i ∈ s,f i z) ∧
+      ∀ z : ℂ, (1:ℝ)/2 < z.re →
+        AnalyticAt ℂ (fun z => ∏ i ∈ s,f i z) z ∧ (∏ i ∈ s,f i z) ≠ 0 := by
+  induction s using Finset.induction_on with
+  | empty =>
+    simp only [Finset.prod_empty]
+    exact ⟨fun _ => analyticAt_const.meromorphicAt,fun _ _ => ⟨analyticAt_const,one_ne_zero⟩⟩
+  | insert i s hi ih =>
+    have hi' := hf i (Finset.mem_insert_self i s)
+    have hs := ih (fun j hj=>hf j (Finset.mem_insert_of_mem hj))
+    simp only [Finset.prod_insert hi]
+    exact ⟨hi'.1.mul hs.1,fun z hz =>
+      ⟨(hi'.2 z hz).1.mul (hs.2 z hz).1,mul_ne_zero (hi'.2 z hz).2 (hs.2 z hz).2⟩⟩
+
 /-- A finite collection of actual local Euler factors is meromorphic
 and is an analytic unit throughout the half-plane containing the central point. -/
 theorem finiteEulerFactors_meromorphic_unit
@@ -75,14 +96,7 @@ theorem finiteEulerFactors_meromorphic_unit
       ∀ s : ℂ, (1:ℝ)/2 < s.re →
         AnalyticAt ℂ (fun t : ℂ => ∏ v ∈ S, numberFieldEulerFactor W t v) s ∧
         (∏ v ∈ S, numberFieldEulerFactor W s v) ≠ 0 := by
-  induction S using Finset.induction_on with
-  | empty =>
-    simp only [Finset.prod_empty]
-    exact ⟨fun x => analyticAt_const.meromorphicAt, fun _ _ => ⟨analyticAt_const,one_ne_zero⟩⟩
-  | insert v S hv ih =>
-    simp only [Finset.prod_insert hv]
-    have h := numberFieldEulerFactor_meromorphic_unit W v
-    exact ⟨h.1.mul ih.1, fun s hs =>
-      ⟨(h.2 s hs).1.mul (ih.2 s hs).1,mul_ne_zero (h.2 s hs).2 (ih.2 s hs).2⟩⟩
+  exact meromorphic_unit_finset S (fun v z=>numberFieldEulerFactor W z v)
+    (fun v _=>numberFieldEulerFactor_meromorphic_unit W v)
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LFunction

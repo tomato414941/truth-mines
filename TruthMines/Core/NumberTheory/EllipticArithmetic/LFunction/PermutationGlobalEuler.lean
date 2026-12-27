@@ -82,22 +82,6 @@ private theorem hasProd_fieldFamily
     simp only [Finset.prod_insert hi]
     exact (fieldFiber_hasProd (h i) W hz).mul ih
 
-theorem meromorphic_unit_finset {ι : Type*} (s : Finset ι)
-    (f : ι → ℂ → ℂ)
-    (hf : ∀ i, Meromorphic (f i) ∧ ∀ z : ℂ, (1:ℝ)/2 < z.re →
-      AnalyticAt ℂ (f i) z ∧ f i z ≠ 0) :
-    Meromorphic (fun z => ∏ i ∈ s,f i z) ∧
-      ∀ z : ℂ, (1:ℝ)/2 < z.re →
-        AnalyticAt ℂ (fun z => ∏ i ∈ s,f i z) z ∧ (∏ i ∈ s,f i z) ≠ 0 := by
-  induction s using Finset.induction_on with
-  | empty =>
-    simp only [Finset.prod_empty]
-    exact ⟨fun _ => analyticAt_const.meromorphicAt,fun _ _ => ⟨analyticAt_const,one_ne_zero⟩⟩
-  | insert i s hi ih =>
-    simp only [Finset.prod_insert hi]
-    exact ⟨(hf i).1.mul ih.1,fun z hz =>
-      ⟨((hf i).2 z hz).1.mul (ih.2 z hz).1,mul_ne_zero ((hf i).2 z hz).2 (ih.2 z hz).2⟩⟩
-
 /-- Finite correction for two families of actual field Euler products. -/
 def permutationCorrection
     {ι κ : Type} (s : Finset ι) (t : Finset κ)
@@ -133,9 +117,9 @@ private theorem fieldLSeries_permutation_correction
   let A : ℂ → ℂ := fun z => ∏ v ∈ S,a v z
   let B : ℂ → ℂ := fun z => ∏ v ∈ S,b v z
   have huA : Meromorphic A ∧ ∀ z : ℂ, (1:ℝ)/2 < z.re → AnalyticAt ℂ A z ∧ A z ≠ 0 :=
-    meromorphic_unit_finset S a fun v => meromorphic_unit_finset s _ fun i => fieldFiber_unit (hF i) W v
+    meromorphic_unit_finset S a fun v _ => meromorphic_unit_finset s _ fun i _ => fieldFiber_unit (hF i) W v
   have huB : Meromorphic B ∧ ∀ z : ℂ, (1:ℝ)/2 < z.re → AnalyticAt ℂ B z ∧ B z ≠ 0 :=
-    meromorphic_unit_finset S b fun v => meromorphic_unit_finset t _ fun j => fieldFiber_unit (hG j) W v
+    meromorphic_unit_finset S b fun v _ => meromorphic_unit_finset t _ fun j _ => fieldFiber_unit (hG j) W v
   refine ⟨A/B,rfl,huA.1.div huB.1,fun z hz =>
     ⟨(huA.2 z hz).1.div (huB.2 z hz).1 (huB.2 z hz).2,
       div_ne_zero (huA.2 z hz).2 (huB.2 z hz).2⟩,?_⟩

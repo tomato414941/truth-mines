@@ -97,7 +97,8 @@ theorem ellipticGoodProjection
       Polynomial.eval_pow,Polynomial.eval_C] using h
   rw [fieldFiber_eq]
   calc (∏ w ∈ Artin.above e v, numberFieldEulerFactor ((I.baseChange F).baseChange L) z w) =
-      (∏ w ∈ Artin.above e v, ((1-α^(w.relF (inc e))*r^(w.relF (inc e)))*
+      (∏ w ∈ Artin.above e v,
+         (1-α^(w.relF (inc e))*r^(w.relF (inc e))) *
          (1-β^(w.relF (inc e))*r^(w.relF (inc e))))⁻¹ := by
        rw [← Finset.prod_inv_distrib]
        exact Finset.prod_congr rfl hloc

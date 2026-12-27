@@ -6,6 +6,7 @@ public import TruthMines.Core.NumberTheory.Arith.CFT.BaseChange
 public import TruthMines.Core.NumberTheory.Arith.CFT.Dual
 public import TruthMines.Core.NumberTheory.Arith.CFT.NormCharacter
 public import TruthMines.Core.NumberTheory.Arith.Artin.GaloisAPI
+public import TruthMines.Core.NumberTheory.Arith.Artin.EulerInduction
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
 import TruthMines.Core.NumberTheory.Arith.CFT.GalMatch
 
