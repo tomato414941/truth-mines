@@ -55,11 +55,8 @@ establish for all $k \ge 1$ (both even and odd) and all half-weights $\kappa \ge
    only if $k = 1$; at $k = 2$ (for $A = 1$) a simple pole with strictly negative real residue
    remains; and for every $k \ge 3$, both the order-$k$ and subleading order-$(k - 1)$ poles
    cancel, leaving an uncanceled pole of exact order $k - 2 \ge 1$ at $s_B = 1$ with strictly
-   negative real leading singular coefficient. (In the full level-$1$ weight-$2\kappa \ge 4$
-   trace formula, the spectral side $\sum_f L(s_B, \mathrm{Sym}^k f)$ is entire by Newton-Thorne,
-   so the full-trace comparison would force the omitted nonzero dual Poisson frequencies
-   $T_{\mathrm{ell}, \kappa}^{k, \xi \neq 0}$ cannot be regular at $s_B = 1$ for $k \ge 2$ and
-   a compensating principal part of order $\max(1, k - 2)$, compare the further summation in Cheng `arXiv:2607.25383` at $k = 2$.)
+   negative real leading singular coefficient. The result concerns the geometric partial
+   sum only; the full trace and spectral entirety are not formalized here.
    (Note on archimedean sign convention: `thetaArch` matches Altuğ `arXiv:1512.09249`, Lemma 4.1,
    and Warade `arXiv:2609.01990v1`, Proposition 5.1 eqs. (25)–(26), giving $(-1)^\kappa / \pi$ at
    $y = 0$; Warade Remark 5.2(3) contains an isolated $(-1)^{\kappa - 1}$ misprint.)
@@ -377,26 +374,6 @@ def splitEllipticDominantSummand (A : ℝ → ℝ) (κ n : ℕ) (p : ℕ × ℕ)
 $H_{1, \kappa, A}^{\xi = 0}(n)$ at determinant $n \ge 1$. -/
 def splitEllipticDominantZeroMode (A : ℝ → ℝ) (κ n : ℕ) : ℂ :=
   ∑' p : ℕ × ℕ, splitEllipticDominantSummand A κ n p
-
-/-- The $d$-th Dirichlet coefficient of the theta-split dominant ($\xi = 0$) elliptic
-$\mathrm{Sym}^k$ Beyond Endoscopy trace series. -/
-def splitEllipticDominantDirichletCoeff (A : ℝ → ℝ) (k κ d : ℕ) : ℂ :=
-  ∑ u ∈ symShellDivisors k d,
-    globalBasicShellCoeff k d u * splitEllipticDominantZeroMode A κ (d ^ k / u ^ 2)
-
-/-- The theta-split dominant ($\xi = 0$) elliptic $\mathrm{Sym}^k$ Beyond Endoscopy Dirichlet
-series $T_{\mathrm{ell}, \kappa, A}^{k, \xi = 0}(s_B)$. -/
-def splitEllipticDominantSeries (A : ℝ → ℝ) (k κ : ℕ) (s_B : ℂ) : ℂ :=
-  ∑' m : ℕ, splitEllipticDominantDirichletCoeff A k κ (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B))
-
-/-- Admissible orbital-angle log-split profiles $x : \mathbb{R} \to \mathbb{R}$ defining positive
-pre-Poisson theta splits $A(y) = e^{x(y)}$: $C^\infty$-smooth, even ($x(-y) = x(y)$, preserving trace
-symmetry $t \leftrightarrow -t$), and compactly supported strictly inside $(-1, 1)$ (so endpoint
-incomplete-Gamma Schwartz smoothing for Poisson summation in $t$ is preserved identically). -/
-def IsAdmissibleAngleSplit (x : ℝ → ℝ) : Prop :=
-  ContDiff ℝ (⊤ : ℕ∞) x ∧
-    (∀ y : ℝ, x (-y) = x y) ∧
-    ∃ c : ℝ, 0 < c ∧ c < 1 ∧ ∀ y : ℝ, c ≤ |y| → x y = 0
 
 /-! ## 3. Main Theorem Specification -/
 

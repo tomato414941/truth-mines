@@ -35,7 +35,7 @@ This module establishes the exact vertical divisor-power integral representation
 4. **Fubini Collapse & Vertical Contour Shift (`Re(w) = 1 → Re(w) = 0`)**: Combining Mellin
    inversion at `w = 1 + I * t` with `tsum_klZero_double`, `U_mellin_eq_explicit`, and
    `vertical_contour_shift` yields the vertical `E_unit κ * G_split (Real.log A)` and
-   `E_angle κ x` divisor-power representations for all constant `A > 0` and all admissible
+   constant-split divisor-power representations for all constant `A > 0`; the proof uses
    orbital-angle splits `x`.
 -/
 
@@ -1963,17 +1963,6 @@ theorem summable_ellipticDominantSummand (κ n : ℕ) (hn : 1 ≤ n) :
   have h := summable_splitEllipticDominantSummand_const κ zero_lt_one n hn
   exact h.congr (fun p => splitEllipticDominantSummand_const_one κ n p)
 
-/-- Inner `(f, l)` summability for any admissible orbital-angle split `x`. -/
-theorem summable_splitEllipticDominantSummand_angle (κ : ℕ) {x : ℝ → ℝ}
-    (hx : IsAdmissibleAngleSplit x) (n : ℕ) (hn : 1 ≤ n) :
-    Summable (splitEllipticDominantSummand (fun y => Real.exp (x y)) κ n) := by
-  have hx_cont : Continuous x := hx.1.continuous
-  obtain ⟨y_max, _, hy_max⟩ := isCompact_Icc.exists_isMaxOn
-    (nonempty_Icc.mpr (by norm_num : (-1 : ℝ) ≤ 1)) (hx_cont.norm.continuousOn)
-  refine summable_splitEllipticDominantSummand_of_bdd κ n hn (norm_nonneg (x y_max))
-    (fun y hy => ?_)
-  simpa [Real.norm_eq_abs] using hy_max (Ioo_subset_Icc_self hy)
-
 /-- Termwise `(y, t)` Fubini identity along `Re(w) = 1` for each `(f, l)` summand of
 `splitEllipticDominantZeroMode`. -/
 private lemma splitEllipticDominantSummand_eq_line_one_integral
@@ -3166,32 +3155,6 @@ theorem splitEllipticDominantZeroMode_const_eq_vertical_integral {κ : ℕ} (hκ
   exact (shift_divisor_integral_one_to_zero n hn hholo
     (exists_E_const_vertical_exp_decay hκ x₀)).symm
 
-/-- Exact vertical Mellin–Barnes divisor-power integral representation of
-`splitEllipticDominantZeroMode (fun y => Real.exp (x y)) κ n` along `Re(w) = 0` for any admissible
-orbital-angle split `x`, `κ ≥ 2`, and `n ≥ 1`. -/
-theorem splitEllipticDominantZeroMode_angle_eq_vertical_integral {κ : ℕ} (hκ : 2 ≤ κ)
-    {x : ℝ → ℝ} (hx : IsAdmissibleAngleSplit x) (n : ℕ) (hn : 1 ≤ n) :
-    splitEllipticDominantZeroMode (fun y => Real.exp (x y)) κ n =
-      (1 / (2 * (Real.pi : ℂ))) *
-        ∫ t : ℝ, E_angle κ x (I * (t : ℂ)) *
-          ∑ e ∈ n.divisors,
-            ((n : ℂ) ^ (I * (t : ℂ))) * ((e : ℂ) ^ (-2 * I * (t : ℂ))) := by
-  have hx_cont : Continuous x := hx.1.continuous
-  obtain ⟨y_max, _, hy_max⟩ := isCompact_Icc.exists_isMaxOn
-    (nonempty_Icc.mpr (by norm_num : (-1 : ℝ) ≤ 1)) (hx_cont.norm.continuousOn)
-  have hline1 := splitEllipticDominantZeroMode_eq_line_one hκ n hn hx_cont
-    (norm_nonneg (x y_max)) (fun y hy => by
-      simpa [Real.norm_eq_abs] using hy_max (Ioo_subset_Icc_self hy))
-  rw [hline1]
-  congr 1
-  have hshift := shift_divisor_integral_one_to_zero n hn
-    (analyticOnNhd_E_angle hκ hx) (exists_E_angle_vertical_exp_decay hκ hx)
-  exact hshift.symm
-
-lemma splitEllipticDominantDirichletCoeff_eq_shell (A : ℝ → ℝ) (k κ d : ℕ) :
-    splitEllipticDominantDirichletCoeff A k κ d =
-      shellDirichletCoeff k (splitEllipticDominantZeroMode A κ) d :=
-  rfl
 
 end
 

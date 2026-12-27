@@ -1607,14 +1607,17 @@ private theorem normalizedSquareResidue_integrable {κ : ℕ} (hκ : 2≤κ) :
     (hfar t).trans (div_le_div_of_nonneg_right (le_max_right _ _) (by positivity))
   have hi := (tendsto_verticalMellin_subleading_two
     (continuous_unitEvenKernel hκ) hC hnear' hfar').1.const_mul ((κ:ℝ)-1/2)
-  simpa only [normalizedSquareResidue,mul_assoc] using hi
+  rw [show normalizedSquareResidue κ = (fun t : ℝ => ((κ:ℝ)-1/2)*(unitEvenKernel κ t *
+      ‖riemannZeta (1+I*((2*t:ℝ):ℂ))‖^2)) by funext t; unfold normalizedSquareResidue; ring]
+  exact hi
 
 private theorem normalizedSquareResidue_even (κ : ℕ) (t : ℝ) :
     normalizedSquareResidue κ (-t)=normalizedSquareResidue κ t := by
   have hc : I*((-t:ℝ):ℂ)=conj (I*(t:ℂ)) := by
     simp [Complex.conj_I,map_mul]
   have hZ : 1+I*((2*(-t):ℝ):ℂ)=conj (1+I*((2*t:ℝ):ℂ)) := by
-    simp [Complex.conj_I,map_mul,map_add]
+    rw [map_add,map_one,map_mul,conj_I,conj_ofReal]
+    push_cast
     ring
   unfold normalizedSquareResidue unitEvenKernel
   rw [hc,E_unit_conj,Complex.conj_re,hZ,riemannZeta_conj,norm_conj,neg_sq]
@@ -1628,14 +1631,14 @@ private theorem compact_integral_bound {κ : ℕ} (hκ : 2≤κ) :
     have hrow := all_rowOK i hi'
     have hab : ep i<ep (i+1) := hrow.2.1
     have habR : (ep i:ℝ)≤(ep (i+1):ℝ) := by exact_mod_cast hab.le
-    have h := intervalIntegral.integral_mono_on habR (hi.intervalIntegrable _ _)
+    have h := intervalIntegral.integral_mono_on habR (hi.intervalIntegrable)
       (intervalIntegrable_const (c:=(rowUpper i:ℝ)))
       (fun t ht => row_pointwise hrow hκ ht.1 ht.2)
     rw [intervalIntegral.integral_const,smul_eq_mul] at h
     push_cast
     exact h
   have hs := Finset.sum_le_sum (fun i (hi' : i∈Finset.range 195) => hsingle i (Finset.mem_range.mp hi'))
-  rw [intervalIntegral.sum_integral_adjacent_intervals (fun _ _ => hi.intervalIntegrable _ _)] at hs
+  rw [intervalIntegral.sum_integral_adjacent_intervals (fun _ _ => hi.intervalIntegrable)] at hs
   have h₀ : (ep 0:ℝ)=1/4 := by norm_num [ep]
   have h₁ : (ep 195:ℝ)=8 := by norm_num [ep]
   rw [h₀,h₁] at hs
@@ -1656,7 +1659,7 @@ theorem unit_square_residue_neg (κ : ℕ) (hκ : 2≤κ) :
   have hi : Integrable f := normalizedSquareResidue_integrable hκ
   have hnear : (∫ t in (0:ℝ)..(1/4), f t)≤7/24 := by
     have h := intervalIntegral.integral_mono_on_of_le_Ioo
-      (by norm_num : (0:ℝ)≤1/4) (hi.intervalIntegrable _ _)
+      (by norm_num : (0:ℝ)≤1/4) (hi.intervalIntegrable)
       (intervalIntegrable_const (c:=(7/6:ℝ)))
       (fun t ht => normalizedSquareResidue_near hκ ht.1 ht.2.le)
     rw [intervalIntegral.integral_const,smul_eq_mul] at h

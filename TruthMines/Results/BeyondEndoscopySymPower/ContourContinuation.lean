@@ -1,7 +1,6 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.Analysis.Calculus.DSlope
 public import Mathlib.Analysis.Calculus.ParametricIntegral
@@ -16,8 +15,7 @@ public import TruthMines.Results.BeyondEndoscopySymPower.MellinVerticalDecay
 # Principal-Part Contour-Shift Meromorphic Continuation and Fixed-Kernel Fubini Collapse
 
 This module establishes:
-1. Explicit non-vacuity of `IsAdmissibleAngleSplit` (`x 0 ≠ 0`) via `Real.smoothTransition`, and
-   exact agreement of the constant unit split `A = 1` with Warade's `ellipticDominantSeries`.
+1. Exact agreement of the constant unit split `A = 1` with Warade's zero-mode kernel.
 2. A master fixed-kernel Fubini / shell-divisor L-series collapse theorem converting any divisor-power
    vertical line integral representation of an orbital sequence `b(n)` into absolute convergence
    and the vertical `symZetaVerticalProd` integral on `{1 < Re(s_B)}`.
@@ -38,30 +36,6 @@ open scoped BigOperators Topology
 
 noncomputable section
 
-/-! ## 1. Non-Vacuity Witness & Unit-Split (`A = 1`) Identities -/
-
-/-- Explicit smooth, even, compactly supported non-vacuity witness for `IsAdmissibleAngleSplit`
-with `x 0 = 1 ≠ 0`, constructed via `Real.smoothTransition (1 - 4 * y ^ 2)`. -/
-theorem exists_admissibleAngleSplit_nonzero :
-    ∃ x : ℝ → ℝ, IsAdmissibleAngleSplit x ∧ x 0 ≠ 0 := by
-  let x : ℝ → ℝ := fun y => Real.smoothTransition (1 - 4 * y ^ 2)
-  refine ⟨x, ⟨?_, ?_, ?_⟩, ?_⟩
-  · exact Real.smoothTransition.contDiff.comp (by fun_prop)
-  · intro y
-    dsimp [x]
-    ring_nf
-  · refine ⟨(1 : ℝ) / 2, by norm_num, by norm_num, ?_⟩
-    intro y hy
-    dsimp [x]
-    apply Real.smoothTransition.zero_of_nonpos
-    have hsq : ((1 : ℝ) / 2) ^ 2 ≤ y ^ 2 := by
-      have h1 : |(1 : ℝ) / 2| ≤ |y| := by
-        rwa [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
-      exact sq_le_sq.mpr h1
-    linarith
-  · dsimp [x]
-    norm_num [Real.smoothTransition.one]
-
 lemma splitThetaZeroModeKernel_const_one (κ l f n : ℕ) :
     splitThetaZeroModeKernel (fun _ => (1 : ℝ)) κ l f n =
       thetaSmoothedZeroModeKernel κ l f n := by
@@ -81,22 +55,6 @@ lemma splitEllipticDominantZeroMode_const_one (κ n : ℕ) :
   unfold splitEllipticDominantZeroMode ellipticDominantZeroMode
   simp_rw [splitEllipticDominantSummand_const_one]
 
-lemma splitEllipticDominantDirichletCoeff_const_one (k κ d : ℕ) :
-    splitEllipticDominantDirichletCoeff (fun _ => (1 : ℝ)) k κ d =
-      ellipticDominantDirichletCoeff k κ d := by
-  unfold splitEllipticDominantDirichletCoeff ellipticDominantDirichletCoeff
-  simp_rw [splitEllipticDominantZeroMode_const_one]
-
-lemma splitEllipticDominantSeries_const_one (k κ : ℕ) (s_B : ℂ) :
-    splitEllipticDominantSeries (fun _ => (1 : ℝ)) k κ s_B =
-      ellipticDominantSeries k κ s_B := by
-  unfold splitEllipticDominantSeries ellipticDominantSeries
-  simp_rw [splitEllipticDominantDirichletCoeff_const_one]
-
-lemma splitThetaZeroModeKernel_exp_zero (κ l f n : ℕ) :
-    splitThetaZeroModeKernel (fun _ => Real.exp 0) κ l f n =
-      thetaSmoothedZeroModeKernel κ l f n := by
-  simpa [Real.exp_zero] using splitThetaZeroModeKernel_const_one κ l f n
 /-! ## 2. Master Fixed-Kernel Fubini & Shell-Divisor L-Series Collapse -/
 
 /-- General shell-divisor weighted Dirichlet coefficient attached to an orbital sequence `b`. -/
@@ -2310,16 +2268,6 @@ theorem exists_elliptic_meromorphicContinuation (k : ℕ) (hk : 1 ≤ k)
   have hFeq : F s_B = ∑' m : ℕ, shellDirichletCoeff k b (m + 1) * (((m + 1 : ℕ) : ℂ) ^ (-s_B)) := by
     rw [hF_eq s_B hs_B, lseries_eq_tsum_succ]
   exact ⟨hsum, hint, hFeq, hFeq.trans htsum⟩
-lemma meromorphicOn_U_mellin_affine {m : ℝ} (_hm : 1 ≤ m) (U : Set ℂ) :
-    MeromorphicOn (fun s : ℂ => U_mellin ((s - 1) / (m : ℂ))) U := by
-  intro s₀ _
-  unfold U_mellin
-  have hnum : AnalyticAt ℂ (fun s : ℂ => xiEntire (4 * ((s - 1) / (m : ℂ)))) s₀ :=
-    (differentiable_xiEntire.comp (by fun_prop)).analyticAt s₀
-  have hden : AnalyticAt ℂ (fun s : ℂ => xiEntire (1 + 2 * ((s - 1) / (m : ℂ)))) s₀ :=
-    (differentiable_xiEntire.comp (by fun_prop)).analyticAt s₀
-  exact hnum.meromorphicAt.div hden.meromorphicAt
-
 lemma meromorphicOn_E_unit_affine (κ : ℕ) {m : ℝ} (hm : 1 ≤ m) (U : Set ℂ) :
     MeromorphicOn (fun s : ℂ => E_unit κ ((s - 1) / (m : ℂ))) U := by
   intro s₀ hs₀
@@ -2351,70 +2299,6 @@ lemma meromorphicOn_E_unit_affine (κ : ℕ) {m : ℝ} (hm : 1 ≤ m) (U : Set �
         simp_rw [Finset.prod_cons]
         exact (hfac a).mul ih
   exact (hU.div hden).mul hprod
-
-theorem meromorphicOn_E_const_affine (κ : ℕ) (x₀ : ℝ) {m : ℝ} (hm : 1 ≤ m) (U : Set ℂ) :
-    MeromorphicOn
-      (fun s : ℂ => E_unit κ ((s - 1) / (m : ℂ)) * G_split x₀ ((s - 1) / (m : ℂ))) U := by
-  intro s₀ hs₀
-  have hG : AnalyticAt ℂ (fun s : ℂ => G_split x₀ ((s - 1) / (m : ℂ))) s₀ :=
-    ((differentiable_G_split x₀).comp (by fun_prop)).analyticAt s₀
-  exact (meromorphicOn_E_unit_affine κ hm U s₀ hs₀).mul hG.meromorphicAt
-
-theorem meromorphicOn_E_angle_affine (κ : ℕ) {x : ℝ → ℝ} (hx : IsAdmissibleAngleSplit x)
-    {m : ℝ} (hm : 1 ≤ m) :
-    MeromorphicOn (fun s : ℂ => E_angle κ x ((s - 1) / (m : ℂ)))
-      {s : ℂ | -1 < s.re ∧ s.re < (3 : ℝ) / 2} := by
-  intro s₀ hs₀
-  unfold E_angle
-  have hE₀ := meromorphicOn_E_unit_affine κ hm {s : ℂ | -1 < s.re ∧ s.re < (3 : ℝ) / 2} s₀ hs₀
-  have hU := meromorphicOn_U_mellin_affine hm {s : ℂ | -1 < s.re ∧ s.re < (3 : ℝ) / 2} s₀ hs₀
-  have hI : AnalyticAt ℂ (fun s : ℂ => I_angle κ x ((s - 1) / (m : ℂ))) s₀ :=
-    ((differentiable_I_angle κ hx).comp (by fun_prop)).analyticAt s₀
-  have hm_pos : 0 < m := lt_of_lt_of_le zero_lt_one hm
-  have hw_re_gt : -2 < (((s₀ - 1) / (m : ℂ))).re := by
-    have hre : (((s₀ - 1) / (m : ℂ))).re = (s₀.re - 1) / m := by
-      rw [div_eq_mul_inv, ← ofReal_inv, mul_comm, mul_re, ofReal_re, ofReal_im,
-        zero_mul, sub_zero, sub_re, one_re, div_eq_mul_inv, mul_comm]
-    rw [hre]
-    have hgt : -2 / m < (s₀.re - 1) / m := div_lt_div_of_pos_right (by linarith [hs₀.1]) hm_pos
-    have hge : (-2 : ℝ) ≤ -2 / m := by
-      rw [le_div_iff₀ hm_pos]; linarith
-    linarith
-  have hGamma_pos_an : ∀ z₀ : ℂ, 0 < z₀.re → AnalyticAt ℂ Gamma z₀ := by
-    intro z₀ hz₀
-    have hopen : IsOpen {z : ℂ | 0 < z.re} := isOpen_lt continuous_const Complex.continuous_re
-    have hdiff : DifferentiableOn ℂ Gamma {z : ℂ | 0 < z.re} := by
-      intro z hz
-      refine (Complex.differentiableAt_Gamma _ (fun n hEq => ?_)).differentiableWithinAt
-      have hre : z.re = -(n : ℝ) := by rw [hEq]; simp
-      have hn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
-      change 0 < z.re at hz
-      linarith
-    exact hdiff.analyticAt (hopen.mem_nhds hz₀)
-  have hGamma_num : AnalyticAt ℂ
-      (fun s : ℂ =>
-        (((s - 1) / (m : ℂ)) + 1) * (((s - 1) / (m : ℂ)) + 2) *
-          Gamma (((s - 1) / (m : ℂ)) + (5 : ℂ) / 2)) s₀ := by
-    refine ((by fun_prop : AnalyticAt ℂ _ s₀).mul (by fun_prop : AnalyticAt ℂ _ s₀)).mul ?_
-    have hre_pos : 0 < ((((s₀ - 1) / (m : ℂ)) + (5 : ℂ) / 2)).re := by
-      simp only [add_re, div_ofNat_re, re_ofNat]; linarith
-    exact AnalyticAt.comp (g := Gamma)
-      (f := fun s : ℂ => ((s - 1) / (m : ℂ)) + (5 : ℂ) / 2)
-      (hGamma_pos_an _ hre_pos) (by fun_prop)
-  have hGamma_den : AnalyticAt ℂ
-      (fun s : ℂ =>
-        (((s - 1) / (m : ℂ)) + (3 : ℂ) / 2) * Gamma (((s - 1) / (m : ℂ)) + 3)) s₀ := by
-    refine (by fun_prop : AnalyticAt ℂ _ s₀).mul ?_
-    have hre_pos : 0 < ((((s₀ - 1) / (m : ℂ)) + 3)).re := by
-      simp only [add_re, re_ofNat]; linarith
-    exact AnalyticAt.comp (g := Gamma)
-      (f := fun s : ℂ => ((s - 1) / (m : ℂ)) + 3)
-      (hGamma_pos_an _ hre_pos) (by fun_prop)
-  have hGrat : MeromorphicAt (fun s : ℂ => gammaHalfRatio ((s - 1) / (m : ℂ))) s₀ := by
-    unfold gammaHalfRatio
-    exact hGamma_num.meromorphicAt.div hGamma_den.meromorphicAt
-  have hconst : MeromorphicAt (fun _ : ℂ => ((Real.sqrt Real.pi : ℝ) : ℂ)) s₀ := by fun_prop
-  exact hE₀.add (((hU.mul hconst).mul hGrat).mul hI.meromorphicAt)
 
 /-- Mellin-Fourier kernel $H_{\mathrm{hyp}}(\kappa, w) = -\frac{\kappa - 1/2}{(\kappa - 1/2)^2 - w^2}$
 representing `hyperbolicOrbitalTerm κ n + unipotentOrbitalTerm n`. -/
