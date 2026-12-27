@@ -13,6 +13,8 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Core.Complexity.Sparsification
 
+universe u
+
 open scoped BigOperators Classical Topology
 open Finset Real Filter
 
@@ -141,7 +143,7 @@ well as bounded-occurrence leaves. No input type, universe size,
 assignment, or clause family enters the constants. The rate is in
 natural exponential units (replace ε by ε log 2 for base two). -/
 theorem ipz_sparsification (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
-    ∃ C : ℕ, ∀ (X : Type) [Fintype X] [DecidableEq X], ∀ F : ClauseFamily X,
+    ∃ C : ℕ, ∀ (X : Type u) [Fintype X] [DecidableEq X], ∀ F : ClauseFamily X,
       (∀ p ∈ F, p.card ≤ k) →
       ∃ L : List (ClauseFamily X),
         (L.length : ℝ) ≤ Real.exp (ε * Fintype.card X) ∧
@@ -154,7 +156,8 @@ theorem ipz_sparsification (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
   refine ⟨C, ?_⟩
   intro X _ _ F hw
   by_cases hn : ∀ p ∈ F, p.Nonempty
-  · let T := makeTree (thresholdFor a) (thresholdFor_pos (Nat.zero_lt_of_lt ha)) (prune F) (prune_antichain _)
+  · let T := makeTree (thresholdFor a) (thresholdFor_pos (Nat.zero_lt_of_lt ha)) k (prune F) (prune_antichain _)
+      (fun c hc => hw c (prune_subset _ hc))
     refine ⟨T.leaves.map Prod.snd, ?_, ?_, ?_⟩
     · rw [List.length_map]
       refine (T.initial_card_le_exp ha F hw hn z hz hz1).trans (Real.exp_le_exp.mpr ?_)
@@ -184,4 +187,3 @@ theorem ipz_sparsification (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
     simp at hx
 
 end TruthMines.Core.Complexity.Sparsification
-

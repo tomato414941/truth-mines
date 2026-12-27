@@ -1,49 +1,62 @@
-# Sparsification lemma
+# IPZ sparsification
 
-This package proves the combinatorial sparsification theorem of
-R. Impagliazzo, R. Paturi, and F. Zane,
+The package proves the structural set-family sparsification theorem and
+native CNF corollary of R. Impagliazzo, R. Paturi, and F. Zane,
 [Which Problems Have Strongly Exponential Complexity?](https://cseweb.ucsd.edu/~paturi/myPapers/pubs/ImpagliazzoPaturiZane_2001_jcss.pdf),
-JCSS 63 (2001), 512–530, §2, Theorem 1 (pp. 519–523) and its CNF
-specialization Corollary 1. It gives a reusable, general finite-family
-sparsification theorem rather than a new complexity separation.
+JCSS 63 (2001), 512–530, §2, Theorem 1, Reduce, and subsequent proof (pp. 519–523), and Corollary 1.
+The result is classical reusable foundation mathematics, not a new
+complexity separation.
 
-* `ipz_sparsification` in Theorem.lean (namespace
-  `TruthMines.Core.Complexity.Sparsification`) gives, for every fixed
-  width k and ε > 0, a uniform constant C and a list of length at most
-  exp(ε n) for every k-set family on an n-element universe. Each leaf
-  is a restriction of the original family in the source's sense,
-  has at most C n sets, and has occurrence at most C at every point.
-  Every cover of the original family covers at least one leaf, and
-  conversely; this holds pointwise for all covers. Empty input clauses
-  are covered by the empty list. Use ε log 2 for the base-two form.
-* `ipz_native_cnf` in CNF.lean is the corresponding native
-  `CookLevin.CNF` theorem. Every assignment has the same truth value
-  as the disjunction of the returned linear-size bounded-width formulas.
-  Numeric variable names and repeated literals/clauses are arbitrary;
-  n is the number of distinct used variable names.
-* `Tree.cover_indicator` gives a signed pointwise inclusion–exclusion
-  extension with the third intersection branch. The same exponential
-  leaf bound applies, so downstream exact counting can avoid any
-  disjointness assumption.
-* `exists_chosen_candidate` in Search.lean gives a finite priority search through
-  hearts contained in actual clauses, at most 2^k per clause.
-  `ipz_tree_search_bound` bounds the number of bounded-width
-  subset comparisons and clause scans in the full priority tree by a
-  polynomial in n times exp(ε n), including rejected candidates.
+* `ipz_sparsification` (Theorem.lean) gives, for every fixed width k and
+  ε > 0, a uniform C and at most exp(ε n) restrictions of every width-k
+  family on any n-element finite universe. Each restriction has at most
+  C n sets and at most C occurrences of each point. Every cover of the
+  input covers one restriction and conversely, pointwise over all
+  subsets. The constants are uniform over arbitrary universe types and
+  input families. Empty clauses are handled by the empty choice of
+  leaves. Use ε log 2 for base two.
+* `ipz_native_cnf` (CNF.lean) specializes directly to the existing
+  `CookLevin.CNF` truth relation and preserves every assignment's truth
+  value, original numeric variable names, clause restriction, width,
+  linear number of clauses and bounded occurrence per variable.
+  Here n is the number of distinct variable names actually used;
+  repeated literals and clauses in the input are allowed.
+* `scanMinimum_spec`, `exists_tree`, and
+  `Tree.candidateTrace_valid` specify the finite priority scan and a
+  valid recursive search trace. The trace uses a minimum-priority
+  candidate drawn from actual clause subsets or certifies an empty
+  candidate set. `ipz_tree_search_bound` controls the explicitly
+  assigned combinatorial charges: initial pruning, both unpruned child
+  families, raw heart generation and de-duplication, rejected candidate
+  checks and priority comparisons. This is a finite search accounting
+  bound, not the implementation or bit-time conclusion of IPZ's
+  algorithmic theorem. No Turing-machine time theorem is claimed.
 
-The proof follows the weak-sunflower reduction with smallest clause and
-then smallest petal size. It tracks all introduced clauses along each
-branch, proves that removed clauses cannot be reintroduced, and bounds
-removal through point load at the time of deletion. Exponential tuning
-uses a weighted leaf sum (1,z,z)/(1+2z), rather than asymptotic estimates
-of binomial coefficients. The third branch is included solely for the
-signed counting identity; it does not change the covering equivalence.
+The proof follows the original binary heart/petal weak-sunflower
+branching, giving priority to the smallest clause size and then
+smallest petal size. Along a branch every introduced clause is new,
+removed clauses cannot reappear, and smaller introductions charge
+removals through the point load. A weighted binary leaf sum
+(1,z)/(1+z) yields the arbitrarily small exponential rate. The finite
+upper closure and minimal-family filter are explicitly related to
+Mathlib's `upperClosure` and `Minimal`, and the proof directly uses
+Mathlib's `IsAntichain` and `Finset.slice`.
 
-The tree theorem formalizes the finite combinatorial work accounting, not
-a separate low-level finite-stack Turing-machine implementation. In
-particular this classical foundation does not claim to resolve ETH or
-SETH, or to prove running-time bounds for any later SAT algorithm.
+## Prior formalizations
 
-The definitions use actual Mathlib finite sets, finite types, and
-`CookLevin` formula semantics. No external source code or additional
-dependency is used.
+The related
+[CslibFrontier sparsification module](https://www.cslib.io/cslib-frontier/CslibFrontier/Logics/Propositional/ClauseSet/Sparsification.html)
+contains the IPZ clause-set and CNF cover theorem, following the
+Calabro–Impagliazzo–Paturi approach. Uezato and Sonoda,
+[Uniform Subexponential TC⁰-Frege Refutations of CNFs](https://arxiv.org/abs/2612.06123),
+also have a quantitative sparsification-tree formalization in
+[lean-cs](https://github.com/shosonoda/lean-cs/tree/40e8c4becdf3f33f369b4ac155746a8272be2759/tc0-subexp/TC0SubExp/Sparsification)
+at commit 40e8c4becdf3f33f369b4ac155746a8272be2759.
+These are relevant prior formalizations, not missing mathematical
+novelty. The present independent proof uses an arbitrary finite
+set-family formulation with explicit restriction and occurrence
+conclusions, a different introduction-history/weighted-leaf argument,
+and the existing repository's native CNF semantics.
+No external Lean code or docstrings were copied and no additional
+dependency was added. The theorem is absent from the repository's Core
+and its current Mathlib dependencies.

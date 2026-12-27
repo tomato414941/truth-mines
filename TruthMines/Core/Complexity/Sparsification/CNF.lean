@@ -157,6 +157,65 @@ theorem nativeClauseFamily_covers_restrict (φ : CNF) (x : ℕ → Bool) :
   intro v hv
   simp [extendNative, hv]
 
+
+/-- The restriction relation is preserved under the native CNF
+translation, including arbitrary multiplicities in the old clause. -/
+theorem familyToCNF_restriction (φ : CNF) (G : ClauseFamily (NativeVariables φ × Bool))
+    (h : IsRestriction (nativeClauseFamily φ) G) :
+    ∀ c ∈ φ, ∃ d ∈ familyToCNF φ G, ∀ l ∈ d, l ∈ c := by
+  intro c hc
+  let c' : {c : Clause // c ∈ φ.toFinset} := ⟨c, List.mem_toFinset.mpr hc⟩
+  obtain ⟨d, hd, hdc⟩ := h (nativeClause φ c') (mem_image.mpr ⟨c', mem_attach _ _, rfl⟩)
+  refine ⟨d.toList.map (fun l => Lit.mk l.1.1 l.2), List.mem_map.mpr ⟨d, mem_toList.mpr hd, rfl⟩, ?_⟩
+  intro l hl
+  obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hl
+  obtain ⟨l', hl', he⟩ := mem_image.mp (hdc (mem_toList.mp hp))
+  have he' : Lit.mk p.1.1 p.2 = l'.1 := by
+    rw [← he]
+    rcases l' with ⟨⟨v,b⟩, hv⟩
+    rfl
+  rw [he']
+  exact List.mem_toFinset.mp l'.2
+
+/-- Actual number of output clauses containing a given variable,
+counting list occurrences of clauses, not just distinct clauses. -/
+theorem familyToCNF_occurrence (φ : CNF) (G : ClauseFamily (NativeVariables φ × Bool)) (C : ℕ)
+    (hC : ∀ l : NativeVariables φ × Bool, (G.filter fun c => l ∈ c).card ≤ C) (v : ℕ) :
+    ((familyToCNF φ G).filter (fun c => c.any fun l => l.var == v)).length ≤ 2 * C := by
+  classical
+  let q : Finset (NativeVariables φ × Bool) → Bool := fun c =>
+    (c.toList.map fun l => Lit.mk l.1.1 l.2).any (fun l => l.var == v)
+  let H := G.filter (fun c => ∃ l ∈ c, l.1.1 = v)
+  have he : ((familyToCNF φ G).filter (fun c => c.any fun l => l.var == v)).length = H.card := by
+    unfold familyToCNF
+    rw [List.filter_map, List.length_map,
+      ← List.toFinset_card_of_nodup (G.nodup_toList.filter _), List.toFinset_filter,
+      Finset.toList_toFinset]
+    congr 1
+    ext c
+    simp [H, List.any_eq_true]
+  rw [he]
+  by_cases hv : v ∈ usedVariables φ
+  · let v' : NativeVariables φ := ⟨v, hv⟩
+    have hs : H ⊆ (G.filter fun c => (v', true) ∈ c) ∪ (G.filter fun c => (v', false) ∈ c) := by
+      intro c hc
+      obtain ⟨l, hl, he⟩ := (mem_filter.mp hc).2
+      have heq : l.1 = v' := Subtype.ext he
+      have hbase := (mem_filter.mp hc).1
+      rcases l with ⟨w, b⟩
+      change w = v' at heq
+      subst w
+      cases b
+      · exact mem_union_right _ (mem_filter.mpr ⟨hbase, hl⟩)
+      · exact mem_union_left _ (mem_filter.mpr ⟨hbase, hl⟩)
+    exact (card_le_card hs).trans ((card_union_le _ _).trans
+      (by simpa [two_mul] using Nat.add_le_add (hC (v', true)) (hC (v', false))))
+  · have he : H = ∅ := by
+      apply filter_eq_empty_iff.mpr
+      rintro c hc ⟨l, hl, he⟩
+      exact hv (he ▸ l.1.2)
+    simp [he]
+
 /-- The native CNF form of IPZ Corollary 1, preserving the truth value
 for each actual assignment and returning linear-size bounded-width
 formulas. The rate is measured per distinct used variable, not by
@@ -166,7 +225,9 @@ theorem ipz_native_cnf (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
       ∃ L : List CNF,
         (L.length : ℝ) ≤ Real.exp (ε * (usedVariables φ).card) ∧
         (∀ ψ ∈ L, ψ.length ≤ C * (usedVariables φ).card ∧
-          ∀ c ∈ ψ, c.length ≤ k) ∧
+          (∀ c ∈ ψ, c.length ≤ k) ∧
+          (∀ c ∈ φ, ∃ d ∈ ψ, ∀ l ∈ d, l ∈ c) ∧
+          ∀ v : ℕ, (ψ.filter (fun c => c.any fun l => l.var == v)).length ≤ C) ∧
         ∀ x : ℕ → Bool, φ.eval x = true ↔ ∃ ψ ∈ L, ψ.eval x = true := by
   obtain ⟨C, h⟩ := ipz_sparsification k (ε / 2) (by positivity)
   refine ⟨2 * C, fun φ hw => ?_⟩
@@ -180,7 +241,8 @@ theorem ipz_native_cnf (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
   · intro ψ hψ
     obtain ⟨G, hG, rfl⟩ := List.mem_map.mp hψ
     have hh := hspec G hG
-    refine ⟨?_, familyToCNF_width φ G k hh.2.2.1⟩
+    refine ⟨?_, familyToCNF_width φ G k hh.2.2.1,
+      familyToCNF_restriction φ G hh.1, familyToCNF_occurrence φ G C hh.2.2.2⟩
     rw [familyToCNF_length]
     simpa [Fintype.card_prod, Fintype.card_coe, Fintype.card_bool, Nat.mul_assoc, Nat.mul_comm,
       Nat.mul_left_comm] using hh.2.1
@@ -194,4 +256,3 @@ theorem ipz_native_cnf (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
       exact ⟨G, hG, (familyToCNF_covers φ G x).mp hx⟩
 
 end TruthMines.Core.Complexity.Sparsification
-

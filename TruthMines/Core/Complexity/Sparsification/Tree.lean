@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Complexity.Sparsification.Budget
+public import TruthMines.Core.Complexity.Sparsification.Candidates
 public import Mathlib.Data.List.OfFn
 
 /-! The actual finite weak-sunflower recursion tree and the injection
@@ -18,51 +19,58 @@ open Finset
 
 variable {X : Type*} [fintypeX : Fintype X] [DecidableEq X]
 
-/-- A finite disjunction tree, also supporting signed inclusion-exclusion
-for the exact counting version of sparsification. -/
+/-- The binary disjunction tree of IPZ Reduce. -/
 inductive Tree (threshold : ℕ → ℕ) : ClauseFamily X → Type _
   | leaf (F : ClauseFamily X) (h : ¬Nonempty (Flower F threshold)) : Tree threshold F
   | branch {F : ClauseFamily X} (w : Flower F threshold) (hw : w.IsChosen)
-      (heart : Tree threshold (w.child .heart)) (petals : Tree threshold (w.child .petals))
-      (both : Tree threshold (w.child .both)) : Tree threshold F
+      (heart : Tree threshold (w.child .heart)) (petals : Tree threshold (w.child .petals)) :
+      Tree threshold F
 
 include fintypeX in
-/-- Existence by the strictly increasing upward closure; the next
-flower can be selected through a finite search among all candidate
-hearts and sizes. -/
+/-- Build the reduction tree by selecting a minimum from the explicit
+finite candidate search at every node. The recursive call terminates
+by the proved strict growth of finiteUpperClosure. -/
 theorem exists_tree (threshold : ℕ → ℕ) (hpos : ∀ i, 0 < threshold i)
-    (F : ClauseFamily X) (hF : IsAntichain F) : Nonempty (Tree threshold F) := by
-  generalize hN : 2 ^ Fintype.card X - (upwardClosure F).card = N
+    (k : ℕ) (F : ClauseFamily X)
+    (hF : IsAntichain (· ⊆ ·) (F : Set (Finset X))) (hw : ∀ c ∈ F, c.card ≤ k) :
+    Nonempty (Tree threshold F) := by
+  generalize hN : 2 ^ Fintype.card X - (finiteUpperClosure F).card = N
   induction N using Nat.strong_induction_on generalizing F with
   | h N ih =>
       by_cases h : Nonempty (Flower F threshold)
-      · obtain ⟨w, hw⟩ := exists_chosen_flower h
+      · obtain ⟨a, ha, hchosen⟩ := exists_chosen_candidate F threshold k hw hpos h
+        let w := flowerOfCandidate F threshold a (mem_filter.mp ha).2
         have hex (b : FlowerBranch) : Nonempty (Tree threshold (w.child b)) := by
-          have hu := card_lt_card (w.upwardClosure_ssubset hF (hpos _) b)
-          have hc : (upwardClosure (w.child b)).card ≤ 2 ^ Fintype.card X := by
+          have hu := card_lt_card (w.finiteUpperClosure_ssubset hF (hpos _) b)
+          have hc : (finiteUpperClosure (w.child b)).card ≤ 2 ^ Fintype.card X := by
             calc
               _ ≤ ((univ : Finset X).powerset).card :=
                 card_le_card fun p hp => mem_powerset.mpr (subset_univ p)
               _ = _ := by simp
-          have hd : 2 ^ Fintype.card X - (upwardClosure (w.child b)).card < N := by omega
-          exact ih _ hd (w.child b) (prune_antichain _) rfl
-        exact ⟨.branch w hw (hex .heart).some (hex .petals).some (hex .both).some⟩
+          have hd : 2 ^ Fintype.card X - (finiteUpperClosure (w.child b)).card < N := by omega
+          have childWidth (c : Finset X) (hc : c ∈ w.child b) : c.card ≤ k := by
+            rcases mem_union.mp (prune_subset _ hc) with hc | hc
+            · exact hw c hc
+            · obtain ⟨d, hd, hcd⟩ := w.added_proper_source (hpos _) b hc
+              exact (card_le_card hcd.le).trans (hw d hd)
+          exact ih _ hd (w.child b) (prune_antichain _) childWidth rfl
+        exact ⟨.branch w hchosen (hex .heart).some (hex .petals).some⟩
       · exact ⟨.leaf F h⟩
 
 include fintypeX in
 noncomputable def makeTree (threshold : ℕ → ℕ) (hpos : ∀ i, 0 < threshold i)
-    (F : ClauseFamily X) (hF : IsAntichain F) : Tree threshold F :=
-  (exists_tree threshold hpos F hF).some
+    (k : ℕ) (F : ClauseFamily X) (hF : IsAntichain (· ⊆ ·) (F : Set (Finset X)))
+    (hw : ∀ c ∈ F, c.card ≤ k) : Tree threshold F :=
+  (exists_tree threshold hpos k F hF hw).some
 
 /-- Leaves carry both the exact resulting clause family and the unique
 branch word from the root. -/
 noncomputable def Tree.leaves {threshold : ℕ → ℕ} {F : ClauseFamily X} :
     Tree threshold F → List (List FlowerBranch × ClauseFamily X)
   | .leaf f _ => [([], f)]
-  | .branch _ _ h p b =>
+  | .branch _ _ h p =>
     h.leaves.map (fun t => (.heart :: t.1, t.2)) ++
-    p.leaves.map (fun t => (.petals :: t.1, t.2)) ++
-    b.leaves.map (fun t => (.both :: t.1, t.2))
+    p.leaves.map (fun t => (.petals :: t.1, t.2))
 
 def rareCount (p : List FlowerBranch) : ℕ := (p.filter (· != .heart)).length
 
@@ -78,18 +86,16 @@ theorem Tree.covers_leaf_iff {threshold : ℕ → ℕ} {F : ClauseFamily X}
     Covers F s ↔ ∃ l ∈ T.leaves, Covers l.2 s := by
   induction T with
   | leaf f h => simp [Tree.leaves]
-  | branch w hw heart petals both hh hp hb =>
+  | branch w hw heart petals hh hp =>
       rw [w.covers_branch_iff, hh, hp]
       simp only [Tree.leaves, List.mem_append, List.mem_map]
       constructor
       · rintro (⟨l, hl, hc⟩ | ⟨l, hl, hc⟩)
-        · exact ⟨(.heart :: l.1, l.2), Or.inl (Or.inl ⟨l, hl, rfl⟩), hc⟩
-        · exact ⟨(.petals :: l.1, l.2), Or.inl (Or.inr ⟨l, hl, rfl⟩), hc⟩
-      · rintro ⟨l, (⟨p, hp', rfl⟩ | ⟨p, hp', rfl⟩) | ⟨p, hp', rfl⟩, hc⟩
+        · exact ⟨(.heart :: l.1, l.2), Or.inl ⟨l, hl, rfl⟩, hc⟩
+        · exact ⟨(.petals :: l.1, l.2), Or.inr ⟨l, hl, rfl⟩, hc⟩
+      · rintro ⟨l, ⟨p, hp', rfl⟩ | ⟨p, hp', rfl⟩, hc⟩
         · exact Or.inl ⟨p, hp', hc⟩
         · exact Or.inr ⟨p, hp', hc⟩
-        · have hh' := hb.mpr ⟨p, hp', hc⟩
-          exact Or.inl (hh.mp ((w.covers_both_iff s).mp hh').1)
 
 /-- The full root-to-leaf history bound, including the leaf's final
 no-flower condition. -/
@@ -105,11 +111,11 @@ theorem Tree.history_of_leaf {a k depth rare : ℕ} {F A : ClauseFamily X}
       simp only [Tree.leaves, List.mem_singleton] at hl
       subst l
       exact ⟨A, by simpa [rareCount] using h, hnf⟩
-  | branch w hw heart petals both hh hp hb =>
+  | branch w hw heart petals hh hp =>
       simp only [Tree.leaves, List.mem_append, List.mem_map] at hl
       have h0 : 1 < thresholdFor a 0 := by simpa [thresholdFor, introBudget] using ha
       have hpos := thresholdFor_pos (Nat.zero_lt_of_lt ha)
-      rcases hl with (⟨p, hp', rfl⟩ | ⟨p, hp', rfl⟩) | ⟨p, hp', rfl⟩
+      rcases hl with ⟨p, hp', rfl⟩ | ⟨p, hp', rfl⟩
       · obtain ⟨A', hA', hnf⟩ := hh (h.step w hw hpos h0 .heart) hp'
         refine ⟨A', ?_, hnf⟩
         convert hA' using 1 <;> simp [rareCount_cons]
@@ -117,10 +123,6 @@ theorem Tree.history_of_leaf {a k depth rare : ℕ} {F A : ClauseFamily X}
       · obtain ⟨A', hA', hnf⟩ := hp (h.step w hw hpos h0 .petals) hp'
         refine ⟨A', ?_, hnf⟩
         convert hA' using 1 <;> simp [rareCount_cons] <;> omega
-      · obtain ⟨A', hA', hnf⟩ := hb (h.step w hw hpos h0 .both) hp'
-        refine ⟨A', ?_, hnf⟩
-        convert hA' using 1 <;> simp [rareCount_cons] <;> omega
-
 omit [Fintype X] in
 /-- When the process halts, every variable has bounded occurrences in
 each clause-size class. -/
@@ -141,42 +143,6 @@ theorem load_le_of_no_flower {F : ClauseFamily X} {threshold : ℕ → ℕ}
         size_eq := by simp; omega
         many := by simpa [flowerClauses, load, singleton_subset_iff] using hh }
     exact hn ⟨w⟩
-
-
-/-- Sign of a branch word for exact inclusion-exclusion. -/
-def wordSign (p : List FlowerBranch) : ℤ :=
-  (-1) ^ (p.filter (· == .both)).length
-
-theorem wordSign_cons (b : FlowerBranch) (p : List FlowerBranch) :
-    wordSign (b :: p) = wordSign p * (if b = .both then -1 else 1) := by
-  cases b <;> simp [wordSign, pow_succ]
-
-omit fintypeX in
-/-- Signed inclusion-exclusion holds pointwise at every assignment;
-in particular it can be summed over actual Boolean assignments without
-requiring the leaf covering problems to be disjoint. -/
-theorem Tree.cover_indicator {threshold : ℕ → ℕ} {F : ClauseFamily X}
-    (T : Tree threshold F) (s : Finset X) :
-    (if Covers F s then (1 : ℤ) else 0) =
-      (T.leaves.map fun l => wordSign l.1 * (if Covers l.2 s then (1 : ℤ) else 0)).sum := by
-  classical
-  induction T with
-  | leaf f h => simp [Tree.leaves, wordSign]
-  | branch w hw heart petals both hh hp hb =>
-      have hs (l : List (List FlowerBranch × ClauseFamily X)) (c : ℤ) :
-          (l.map (fun t => wordSign t.1 * c * (if Covers t.2 s then (1 : ℤ) else 0))).sum =
-          c * (l.map fun t => wordSign t.1 * (if Covers t.2 s then (1 : ℤ) else 0)).sum := by
-        induction l with
-        | nil => simp
-        | cons t ts ih =>
-            simp only [List.map_cons, List.sum_cons, ih]
-            ring
-      simp only [Tree.leaves, List.map_append, List.map_map, List.sum_append]
-      simp only [Function.comp_def, wordSign_cons, reduceCtorEq, ite_true, ite_false, hs,
-        ← hh, ← hp, ← hb, one_mul, neg_one_mul]
-      rw [w.covers_branch_iff, w.covers_both_iff]
-      by_cases h₁ : Covers (w.child .heart) s <;>
-        by_cases h₂ : Covers (w.child .petals) s <;> simp [h₁, h₂]
 
 
 /-- A family G is a restriction of F in the original IPZ sense: every
@@ -214,12 +180,11 @@ theorem Tree.restriction_of_leaf {F : ClauseFamily X} {threshold : ℕ → ℕ}
       simp only [Tree.leaves, List.mem_singleton] at hl
       subst l
       exact IsRestriction.refl _
-  | branch w hw heart petals both hh hp hb =>
+  | branch w hw heart petals hh hp =>
       simp only [Tree.leaves, List.mem_append, List.mem_map] at hl
-      rcases hl with (⟨p, hp', rfl⟩ | ⟨p, hp', rfl⟩) | ⟨p, hp', rfl⟩
+      rcases hl with ⟨p, hp', rfl⟩ | ⟨p, hp', rfl⟩
       · exact (w.child_restriction .heart).trans (hh (l := p) hp')
       · exact (w.child_restriction .petals).trans (hp (l := p) hp')
-      · exact (w.child_restriction .both).trans (hb (l := p) hp')
 
 
 /-- Every recursive family at which the finite priority search is
@@ -227,25 +192,24 @@ performed. -/
 noncomputable def Tree.nodeFamilies {threshold : ℕ → ℕ} {F : ClauseFamily X} :
     Tree threshold F → List (ClauseFamily X)
   | .leaf f _ => [f]
-  | @Tree.branch _ _ _ f _ _ h p b => f :: (h.nodeFamilies ++ p.nodeFamilies ++ b.nodeFamilies)
+  | @Tree.branch _ _ _ f _ _ h p => f :: (h.nodeFamilies ++ p.nodeFamilies)
 
 omit fintypeX in
-/-- A full three-child tree uses one priority scan per node and has
+/-- A full binary tree uses one priority scan per node and has
 at most twice as many nodes as leaves. -/
 theorem Tree.nodes_le_leaves {threshold : ℕ → ℕ} {F : ClauseFamily X}
     (T : Tree threshold F) : T.nodeFamilies.length ≤ 2 * T.leaves.length - 1 := by
   induction T with
   | leaf f hn => simp [Tree.nodeFamilies, Tree.leaves]
-  | branch w hw h p b hh hp hb =>
+  | branch w hw h p hh hp =>
       have hpos (F : ClauseFamily X) (T : Tree threshold F) : 0 < T.leaves.length := by
         induction T with
         | leaf => simp [Tree.leaves]
-        | branch w hw h p b hh hp hb =>
+        | branch w hw h p hh hp =>
             simp only [Tree.leaves, List.length_append, List.length_map]
             omega
       have h₁ := hpos _ h
       have h₂ := hpos _ p
-      have h₃ := hpos _ b
       simp only [Tree.nodeFamilies, Tree.leaves, List.length_append, List.length_cons,
         List.length_map]
       omega
@@ -260,7 +224,7 @@ theorem Tree.node_width {threshold : ℕ → ℕ} {F : ClauseFamily X}
       simp only [Tree.nodeFamilies, List.mem_singleton] at hG
       subst G
       exact hw
-  | branch w hcw h p b hh hp hb =>
+  | branch w hcw h p hh hp =>
       have childWidth (b : FlowerBranch) (c : Finset X) (hc : c ∈ w.child b) :
           c.card ≤ k := by
         rcases mem_union.mp (prune_subset _ hc) with hc | hc
@@ -268,11 +232,9 @@ theorem Tree.node_width {threshold : ℕ → ℕ} {F : ClauseFamily X}
         · obtain ⟨d, hd, hcd⟩ := w.added_proper_source (hpos _) b hc
           exact (card_le_card hcd.le).trans (hw d hd)
       simp only [Tree.nodeFamilies, List.mem_cons, List.mem_append] at hG
-      rcases hG with rfl | (hG | hG) | hG
+      rcases hG with rfl | hG | hG
       · exact hw
       · exact hh (childWidth .heart) hG
       · exact hp (childWidth .petals) hG
-      · exact hb (childWidth .both) hG
 
 end TruthMines.Core.Complexity.Sparsification
-

@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Order.Antichain
+public import Mathlib.Order.UpperLower.Closure
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -25,10 +27,6 @@ variable {X : Type*} [DecidableEq X]
 
 abbrev ClauseFamily (X : Type*) := Finset (Finset X)
 
-/-- A family with no clause subsumed by a different clause. -/
-def IsAntichain (F : ClauseFamily X) : Prop :=
-  ∀ a ∈ F, ∀ b ∈ F, a ⊆ b → a = b
-
 /-- All assignments satisfying all of the clauses, represented by their
 set of true literals. -/
 def Covers (F : ClauseFamily X) (T : Finset X) : Prop :=
@@ -40,9 +38,8 @@ noncomputable def prune (F : ClauseFamily X) : ClauseFamily X :=
 
 lemma prune_subset (F : ClauseFamily X) : prune F ⊆ F := filter_subset _ _
 
-theorem prune_antichain (F : ClauseFamily X) : IsAntichain (prune F) := by
-  intro a ha b hb hab
-  by_contra hne
+theorem prune_antichain (F : ClauseFamily X) : IsAntichain (· ⊆ ·) (prune F : Set (Finset X)) := by
+  intro a ha b hb hne hab
   exact (mem_filter.mp hb).2 ⟨a, (mem_filter.mp ha).1, ⟨hab, fun hba => hne (Subset.antisymm hab hba)⟩⟩
 
 /-- Every original clause contains one of the retained minimal clauses. -/
@@ -69,13 +66,13 @@ theorem covers_prune_iff (F : ClauseFamily X) (T : Finset X) :
 
 /-- Supersets of at least one clause. A branch strengthens this upward
 closure, and pruning leaves it unchanged. -/
-noncomputable def upwardClosure [Fintype X] (F : ClauseFamily X) : ClauseFamily X :=
+noncomputable def finiteUpperClosure [Fintype X] (F : ClauseFamily X) : ClauseFamily X :=
   univ.filter fun s => ∃ t ∈ F, t ⊆ s
 
-theorem upwardClosure_prune [Fintype X] (F : ClauseFamily X) :
-    upwardClosure (prune F) = upwardClosure F := by
+theorem finiteUpperClosure_prune [Fintype X] (F : ClauseFamily X) :
+    finiteUpperClosure (prune F) = finiteUpperClosure F := by
   ext s
-  simp only [upwardClosure, mem_filter, mem_univ, true_and]
+  simp only [finiteUpperClosure, mem_filter, mem_univ, true_and]
   constructor
   · rintro ⟨t, ht, hts⟩
     exact ⟨t, prune_subset F ht, hts⟩
@@ -83,8 +80,8 @@ theorem upwardClosure_prune [Fintype X] (F : ClauseFamily X) :
     obtain ⟨u, hu, hut⟩ := exists_pruned_subset ht
     exact ⟨u, hu, hut.trans hts⟩
 
-theorem upwardClosure_mono [Fintype X] {F G : ClauseFamily X} (h : F ⊆ G) :
-    upwardClosure F ⊆ upwardClosure G := by
+theorem finiteUpperClosure_mono [Fintype X] {F G : ClauseFamily X} (h : F ⊆ G) :
+    finiteUpperClosure F ⊆ finiteUpperClosure G := by
   intro s hs
   obtain ⟨t, ht, hts⟩ := (mem_filter.mp hs).2
   exact mem_filter.mpr ⟨mem_univ _, ⟨t, h ht, hts⟩⟩
@@ -166,18 +163,15 @@ theorem Flower.petal_proper_source (w : Flower F threshold) {p : Finset X} (hp :
   have := w.heart_nonempty.card_pos
   omega
 
-/-- The two ordinary decision branches and their intersection, used
-with a minus sign for exact counting. -/
+/-- The two decision branches of IPZ Reduce. -/
 inductive FlowerBranch
   | heart
   | petals
-  | both
   deriving DecidableEq
 
 noncomputable def Flower.added (w : Flower F threshold) : FlowerBranch → ClauseFamily X
   | .heart => {w.heart}
   | .petals => w.petals
-  | .both => insert w.heart w.petals
 
 /-- Branch with genuinely strengthened clauses, then prune supersets. -/
 noncomputable def Flower.child (w : Flower F threshold) (b : FlowerBranch) : ClauseFamily X :=
@@ -191,10 +185,6 @@ theorem Flower.added_proper_source (w : Flower F threshold) (hpos : 0 < threshol
       subst a
       exact w.heart_source hpos
   | petals => exact w.petal_proper_source ha
-  | both =>
-      rcases mem_insert.mp ha with rfl | hh
-      · exact w.heart_source hpos
-      · exact w.petal_proper_source hh
 
 theorem Flower.added_nonempty_clause (w : Flower F threshold) (b : FlowerBranch)
     {a : Finset X} (ha : a ∈ w.added b) : a.Nonempty := by
@@ -205,51 +195,30 @@ theorem Flower.added_nonempty_clause (w : Flower F threshold) (b : FlowerBranch)
       have he : a = w.heart := by simpa [Flower.added] using ha
       exact he ▸ w.heart_nonempty
   | petals => exact hp a ha
-  | both =>
-      rcases mem_insert.mp ha with rfl | hp'
-      · exact w.heart_nonempty
-      · exact hp a hp'
 
 theorem Flower.added_antichain (w : Flower F threshold) (b : FlowerBranch) :
-    IsAntichain (w.added b) := by
+    IsAntichain (· ⊆ ·) (w.added b : Set (Finset X)) := by
   have hpp (a b : Finset X) (ha : a ∈ w.petals) (hb : b ∈ w.petals) (hab : a ⊆ b) :
       a = b := Finset.eq_of_subset_of_card_le hab (by rw [w.petal_card ha, w.petal_card hb])
-  have hhp (a : Finset X) (ha : a ∈ w.petals) : ¬w.heart ⊆ a := by
-    intro h
-    obtain ⟨x, hx⟩ := w.heart_nonempty
-    exact Finset.disjoint_left.mp (w.petal_disjoint ha) (h hx) hx
-  have hph (a : Finset X) (ha : a ∈ w.petals) : ¬a ⊆ w.heart := by
-    intro h
-    obtain ⟨x, hx⟩ := card_pos.mp (w.petal_card ha ▸ w.petal_pos)
-    exact Finset.disjoint_left.mp (w.petal_disjoint ha) hx (h hx)
-  intro a ha b' hb hab
+  intro a ha b' hb hne hab
+  apply hne
   cases b with
   | heart =>
       simp [Flower.added] at ha hb
       rw [ha, hb]
   | petals => exact hpp a b' ha hb hab
-  | both =>
-      rcases mem_insert.mp ha with rfl | ha
-      · rcases mem_insert.mp hb with rfl | hb
-        · rfl
-        · exact (hhp b' hb hab).elim
-      · rcases mem_insert.mp hb with rfl | hb
-        · exact (hph a ha hab).elim
-        · exact hpp a b' ha hb hab
-
 /-- Each new clause is genuinely new relative to the current antichain,
 and hence none of the old clauses can subsume it. -/
-theorem Flower.added_not_subsumed (w : Flower F threshold) (hF : IsAntichain F)
+theorem Flower.added_not_subsumed (w : Flower F threshold) (hF : IsAntichain (· ⊆ ·) (F : Set (Finset X)))
     (hpos : 0 < threshold w.i) (b : FlowerBranch) {a : Finset X} (ha : a ∈ w.added b) :
     ¬∃ s ∈ F, s ⊆ a := by
   rintro ⟨t, ht, hta⟩
   obtain ⟨s, hs, has⟩ := w.added_proper_source hpos b ha
-  have he := hF t ht s hs (hta.trans has.le)
+  have he := hF.eq ht hs (hta.trans has.le)
   exact has.2 (he ▸ hta)
 
-/-- New clauses survive pruning. This is also true of the intersection
-branch, because the nonempty heart is disjoint from every petal. -/
-theorem Flower.added_subset_child (w : Flower F threshold) (hF : IsAntichain F)
+/-- New clauses survive pruning. Both possible choices are antichains. -/
+theorem Flower.added_subset_child (w : Flower F threshold) (hF : IsAntichain (· ⊆ ·) (F : Set (Finset X)))
     (hpos : 0 < threshold w.i) (b : FlowerBranch) :
     w.added b ⊆ w.child b := by
   intro a ha
@@ -257,25 +226,25 @@ theorem Flower.added_subset_child (w : Flower F threshold) (hF : IsAntichain F)
   rintro ⟨s, hs, hsa⟩
   rcases mem_union.mp hs with hs | hs
   · exact w.added_not_subsumed hF hpos b ha ⟨s, hs, hsa.le⟩
-  · have he := w.added_antichain b s hs a ha hsa.le
+  · have he := (w.added_antichain b).eq hs ha hsa.le
     exact hsa.2 (he ▸ Subset.refl _)
 
 /-- Every branch adds a new point to the upward closure when the
 threshold is positive. This provides a finite recursion measure. -/
-theorem Flower.upwardClosure_ssubset [Fintype X] (w : Flower F threshold)
-    (hF : IsAntichain F) (hpos : 0 < threshold w.i) (b : FlowerBranch) :
-    upwardClosure F ⊂ upwardClosure (w.child b) := by
-  have hsub : upwardClosure F ⊆ upwardClosure (w.child b) := by
-    rw [Flower.child, upwardClosure_prune]
-    exact upwardClosure_mono subset_union_left
+theorem Flower.finiteUpperClosure_ssubset [Fintype X] (w : Flower F threshold)
+    (hF : IsAntichain (· ⊆ ·) (F : Set (Finset X))) (hpos : 0 < threshold w.i) (b : FlowerBranch) :
+    finiteUpperClosure F ⊂ finiteUpperClosure (w.child b) := by
+  have hsub : finiteUpperClosure F ⊆ finiteUpperClosure (w.child b) := by
+    rw [Flower.child, finiteUpperClosure_prune]
+    exact finiteUpperClosure_mono subset_union_left
   refine ⟨hsub, ?_⟩
   intro hrev
   have hn : (w.added b).Nonempty := by
     cases b with
-    | heart | both => simp [Flower.added]
+    | heart => simp [Flower.added]
     | petals => exact card_pos.mp (lt_of_lt_of_le hpos w.petal_many)
   obtain ⟨a, ha⟩ := hn
-  have hac : a ∈ upwardClosure (w.child b) :=
+  have hac : a ∈ finiteUpperClosure (w.child b) :=
     mem_filter.mpr ⟨mem_univ _, ⟨a, w.added_subset_child hF hpos b ha, Subset.refl _⟩⟩
   exact w.added_not_subsumed hF hpos b ha (mem_filter.mp (hrev hac)).2
 
@@ -306,31 +275,25 @@ theorem Flower.covers_branch_iff (w : Flower F threshold) (T : Finset X) :
     · exact h s (mem_union_left _ hs)
     · exact h s (mem_union_left _ hs)
 
-/-- The third branch is precisely the intersection of the first two.
-This permits signed inclusion-exclusion for exact counting, without
-assuming that the two decision branches are disjoint. -/
-theorem Flower.covers_both_iff (w : Flower F threshold) (T : Finset X) :
-    Covers (w.child .both) T ↔ Covers (w.child .heart) T ∧ Covers (w.child .petals) T := by
-  simp only [Flower.child, covers_prune_iff, Flower.added]
-  unfold Covers
+/-- The finite minimal-element filter is exactly Mathlib's Minimal
+predicate for membership in the input family. -/
+theorem mem_prune_iff_minimal (F : ClauseFamily X) (s : Finset X) :
+    s ∈ prune F ↔ Minimal (fun t => t ∈ F) s := by
   constructor
   · intro h
-    constructor
-    · intro s hs
-      rcases mem_union.mp hs with hs | hs
-      · exact h s (mem_union_left _ hs)
-      · have he := mem_singleton.mp hs
-        subst s
-        exact h _ (mem_union_right _ (mem_insert_self _ _))
-    · intro s hs
-      rcases mem_union.mp hs with hs | hs
-      · exact h s (mem_union_left _ hs)
-      · exact h s (mem_union_right _ (mem_insert_of_mem hs))
-  · rintro ⟨h1, h2⟩ s hs
-    rcases mem_union.mp hs with hs | hs
-    · exact h1 s (mem_union_left _ hs)
-    · rcases mem_insert.mp hs with rfl | hs
-      · exact h1 _ (mem_union_right _ (mem_singleton_self _))
-      · exact h2 s (mem_union_right _ hs)
+    have hh := mem_filter.mp h
+    refine ⟨hh.1, fun t ht hts => ?_⟩
+    by_contra hnot
+    exact hh.2 ⟨t, ht, ⟨hts, hnot⟩⟩
+  · rintro ⟨hs, hm⟩
+    refine mem_filter.mpr ⟨hs, ?_⟩
+    rintro ⟨t, ht, hts⟩
+    exact hts.2 (hm ht hts.le)
+
+/-- The finite closure is an enumeration of Mathlib's actual
+upperClosure of the family, not a separate order-theoretic notion. -/
+theorem mem_finiteUpperClosure_iff [Fintype X] (F : ClauseFamily X) (s : Finset X) :
+    s ∈ finiteUpperClosure F ↔ s ∈ (upperClosure (F : Set (Finset X))) := by
+  simp [finiteUpperClosure, mem_upperClosure]
 
 end TruthMines.Core.Complexity.Sparsification

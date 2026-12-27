@@ -14,130 +14,48 @@ set_option relaxedAutoImplicit false
 
 namespace TruthMines.Core.Complexity.Sparsification
 
+universe u
+
 open scoped BigOperators Classical
 open Finset
 
 variable {X : Type*} [DecidableEq X]
 
-/-- Every possible nonempty heart is contained in an actual clause. -/
-def candidateHearts (F : ClauseFamily X) : ClauseFamily X :=
-  F.biUnion Finset.powerset
+/-- The recorded tree is a legal execution of the finite candidate
+search. At each leaf the candidate set is empty; at a branch the
+selected candidate occurs in that set and has minimum priority. -/
+noncomputable def Tree.candidateTrace {threshold : ℕ → ℕ} {F : ClauseFamily X}
+    (k : ℕ) : Tree threshold F → Prop
+  | .leaf f _ => candidates f threshold k = ∅
+  | @Tree.branch _ _ _ f w _ h p =>
+      (w.j, w.i, w.heart) ∈ candidates f threshold k ∧
+      (∀ a ∈ candidates f threshold k,
+        candidatePriority k (w.j, w.i, w.heart) ≤ candidatePriority k a) ∧
+      h.candidateTrace k ∧ p.candidateTrace k
 
-theorem candidateHearts_card (F : ClauseFamily X) (k : ℕ)
-    (hw : ∀ c ∈ F, c.card ≤ k) :
-    (candidateHearts F).card ≤ F.card * 2 ^ k := by
-  unfold candidateHearts
-  refine card_biUnion_le.trans ?_
-  calc
-    _ ≤ ∑ _ ∈ F, 2 ^ k := by
-      apply sum_le_sum
-      intro c hc
-      rw [card_powerset]
-      exact Nat.pow_le_pow_right (by norm_num) (hw c hc)
-    _ = _ := by simp
+theorem Tree.candidateTrace_valid {threshold : ℕ → ℕ} {F : ClauseFamily X}
+    (T : Tree threshold F) (hpos : ∀ i, 0 < threshold i) (k : ℕ)
+    (hw : ∀ c ∈ F, c.card ≤ k) : T.candidateTrace k := by
+  induction T with
+  | leaf f hn =>
+      apply not_nonempty_iff_eq_empty.mp
+      exact fun h => hn ((candidates_nonempty_iff f threshold k hw hpos).mp h)
+  | branch w hcw h p hh hp =>
+      have childWidth (b : FlowerBranch) (c : Finset X) (hc : c ∈ w.child b) :
+          c.card ≤ k := by
+        rcases mem_union.mp (prune_subset _ hc) with hc | hc
+        · exact hw c hc
+        · obtain ⟨d, hd, hcd⟩ := w.added_proper_source (hpos _) b hc
+          exact (card_le_card hcd.le).trans (hw d hd)
+      refine ⟨w.mem_candidates (hpos _) k hw, ?_, hh (childWidth .heart),
+        hp (childWidth .petals)⟩
+      intro a ha
+      have hw' := w.mem_candidates (hpos _) k hw
+      have hwi := mem_range.mp (mem_product.mp (mem_product.mp (mem_filter.mp hw').1).2).1
+      have hai := mem_range.mp (mem_product.mp (mem_product.mp (mem_filter.mp ha).1).2).1
+      exact (candidatePriority_le_iff k (w.j,w.i,w.heart) a (by simpa using Nat.le_of_lt_succ hwi)
+        (Nat.le_of_lt_succ hai)).mpr (hcw (flowerOfCandidate _ _ a (mem_filter.mp ha).2))
 
-abbrev Candidate := ℕ × ℕ × Finset X
-
-def candidateValid (F : ClauseFamily X) (threshold : ℕ → ℕ) (a : Candidate (X := X)) : Prop :=
-  a.2.2.Nonempty ∧ 0 < a.2.1 ∧ a.1 = a.2.2.card + a.2.1 ∧
-    threshold a.2.1 ≤ (flowerClauses F a.1 a.2.2).card
-
-/-- Check all sizes and all hearts contained in one of the actual
-clauses. Each candidate is checked by scanning the current family. -/
-noncomputable def candidates (F : ClauseFamily X) (threshold : ℕ → ℕ) (k : ℕ) :
-    Finset (Candidate (X := X)) :=
-  ((range (k + 1)) ×ˢ ((range (k + 1)) ×ˢ candidateHearts F)).filter
-    (candidateValid F threshold)
-
-theorem candidates_card (F : ClauseFamily X) (threshold : ℕ → ℕ) (k : ℕ)
-    (hw : ∀ c ∈ F, c.card ≤ k) :
-    (candidates F threshold k).card ≤ (k + 1) * (k + 1) * (F.card * 2 ^ k) := by
-  unfold candidates
-  refine (card_filter_le _ _).trans ?_
-  rw [card_product, card_product, card_range]
-  have h := candidateHearts_card F k hw
-  calc
-    _ ≤ (k + 1) * ((k + 1) * (F.card * 2 ^ k)) :=
-      Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ h)
-    _ = _ := by ring
-
-/-- Valid candidates produce exactly the required weak flowers. -/
-def flowerOfCandidate (F : ClauseFamily X) (threshold : ℕ → ℕ)
-    (a : Candidate (X := X)) (ha : candidateValid F threshold a) :
-    Flower F threshold where
-  j := a.1
-  i := a.2.1
-  heart := a.2.2
-  heart_nonempty := ha.1
-  petal_pos := ha.2.1
-  size_eq := ha.2.2.1
-  many := ha.2.2.2
-
-theorem Flower.mem_candidates {F : ClauseFamily X} {threshold : ℕ → ℕ} (w : Flower F threshold)
-    (hpos : 0 < threshold w.i) (k : ℕ) (hw : ∀ c ∈ F, c.card ≤ k) :
-    (w.j, w.i, w.heart) ∈ candidates F threshold k := by
-  obtain ⟨c, hc⟩ := card_pos.mp (hpos.trans_le w.many)
-  have hh := mem_filter.mp hc
-  have hj : w.j ≤ k := hh.2.1 ▸ hw c hh.1
-  have hi : w.i ≤ k := by have := w.size_eq; omega
-  unfold candidates
-  exact mem_filter.mpr ⟨mem_product.mpr ⟨mem_range.mpr (Nat.lt_succ_of_le hj),
-    mem_product.mpr ⟨mem_range.mpr (Nat.lt_succ_of_le hi),
-      mem_biUnion.mpr ⟨c, hh.1, mem_powerset.mpr hh.2.2⟩⟩⟩,
-    w.heart_nonempty, w.petal_pos, w.size_eq, w.many⟩
-
-theorem candidates_nonempty_iff (F : ClauseFamily X) (threshold : ℕ → ℕ) (k : ℕ)
-    (hw : ∀ c ∈ F, c.card ≤ k) (hpos : ∀ i, 0 < threshold i) :
-    (candidates F threshold k).Nonempty ↔ Nonempty (Flower F threshold) := by
-  constructor
-  · rintro ⟨a, ha⟩
-    exact ⟨flowerOfCandidate F threshold a (mem_filter.mp ha).2⟩
-  · rintro ⟨w⟩
-    exact ⟨_, w.mem_candidates (hpos _) k hw⟩
-
-/-- Encoding the lexicographic (clause size, petal size) priority by
-a single natural number. -/
-def candidatePriority (k : ℕ) (a : Candidate (X := X)) : ℕ :=
-  a.1 * (k + 1) + a.2.1
-
-omit [DecidableEq X] in
-theorem candidatePriority_le_iff (k : ℕ) (a b : Candidate (X := X))
-    (ha : a.2.1 ≤ k) (hb : b.2.1 ≤ k) :
-    candidatePriority k a ≤ candidatePriority k b ↔
-      a.1 ≤ b.1 ∧ (a.1 = b.1 → a.2.1 ≤ b.2.1) := by
-  unfold candidatePriority
-  constructor
-  · intro h
-    have hfirst : a.1 ≤ b.1 := by
-      by_contra! hn
-      have hh := Nat.mul_le_mul_right (k + 1) (show b.1 + 1 ≤ a.1 by omega)
-      rw [Nat.add_mul, one_mul] at hh
-      omega
-    exact ⟨hfirst, fun he => by rw [he] at h; omega⟩
-  · rintro ⟨h₁, h₂⟩
-    by_cases he : a.1 = b.1
-    · rw [he]
-      exact Nat.add_le_add_left (h₂ he) _
-    · have hh := Nat.mul_le_mul_right (k + 1) (show a.1 + 1 ≤ b.1 by omega)
-      rw [Nat.add_mul, one_mul] at hh
-      omega
-
-/-- Choose a minimum-priority element among the finite candidates.
-An enumeration of this very set, not of all literal subsets, implements
-the priority rule in polynomially many candidate checks for fixed k. -/
-theorem exists_chosen_candidate (F : ClauseFamily X) (threshold : ℕ → ℕ) (k : ℕ)
-    (hw : ∀ c ∈ F, c.card ≤ k) (hpos : ∀ i, 0 < threshold i)
-    (h : Nonempty (Flower F threshold)) :
-    ∃ a : Candidate (X := X), ∃ ha : a ∈ candidates F threshold k,
-      (flowerOfCandidate F threshold a (mem_filter.mp ha).2).IsChosen := by
-  obtain ⟨a, ha, hmin⟩ := (candidates F threshold k).exists_min_image
-    (candidatePriority k) ((candidates_nonempty_iff F threshold k hw hpos).mpr h)
-  refine ⟨a, ha, fun b => ?_⟩
-  have hb := b.mem_candidates (hpos _) k hw
-  have hia := mem_range.mp (mem_product.mp (mem_product.mp (mem_filter.mp ha).1).2).1
-  have hib := mem_range.mp (mem_product.mp (mem_product.mp (mem_filter.mp hb).1).2).1
-  exact (candidatePriority_le_iff k a (b.j, b.i, b.heart) (by omega) (by omega)).mp
-    (hmin _ hb)
 
 
 section Work
@@ -181,15 +99,18 @@ theorem candidateSlots_le (F : ClauseFamily X) (k : ℕ) (hw : ∀ c ∈ F, c.ca
   have hh := (candidateHearts_card F k hw).trans (Nat.mul_le_mul_right _ (family_card_le F k hw))
   exact (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hh)).trans_eq (by ring)
 
-/-- A charged unit is one examination of a bounded-width clause or one
-bounded-width subset comparison: pruning all pairs, generating all
-hearts, and checking every candidate against the entire family. -/
+/-- A charged unit is a bounded-width set comparison or a clause
+inspection. Budget both child prunings (each unpruned child has
+at most 2*|F|+1 clauses), raw heart generation and pairwise de-duplication
+(at most |F|*2^k raw hearts), and all candidate inspections and priority
+comparisons, not merely a successful flower. -/
 noncomputable def nodeSearchWork (F : ClauseFamily X) (k : ℕ) : ℕ :=
-  (F.card + 1) ^ 2 + 2 ^ k * (F.card + 1) + candidateSlots F k * (F.card + 1)
+  16 * (F.card + 1) ^ 2 + (F.card * 2 ^ k + 1) ^ 2 +
+    candidateSlots F k * (F.card + 2)
 
 def nodeWorkBudget (X : Type*) [Fintype X] (k : ℕ) : ℕ :=
-  (familyBudget X k + 1)^2 + 2^k * (familyBudget X k + 1) +
-    ((k + 1) * (k + 1) * (familyBudget X k * 2^k)) * (familyBudget X k + 1)
+  16 * (familyBudget X k + 1)^2 + (familyBudget X k * 2^k + 1)^2 +
+    ((k + 1) * (k + 1) * (familyBudget X k * 2^k)) * (familyBudget X k + 2)
 
 theorem nodeSearchWork_le (F : ClauseFamily X) (k : ℕ) (hw : ∀ c ∈ F, c.card ≤ k) :
     nodeSearchWork F k ≤ nodeWorkBudget X k := by
@@ -224,28 +145,44 @@ weak-flower search. The finite local search at each node is bounded
 by nodeWorkBudget, and this is a polynomial for fixed k. -/
 theorem ipz_tree_search_bound (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
     ∃ a : ℕ, 1 < a ∧
-      ∀ (X : Type) [Fintype X] [DecidableEq X], ∀ F : ClauseFamily X,
+      ∀ (X : Type u) [Fintype X] [DecidableEq X], ∀ F : ClauseFamily X,
         (∀ c ∈ F, c.card ≤ k) → (∀ c ∈ F, c.Nonempty) →
         ∃ T : Tree (thresholdFor a) (prune F),
+          T.candidateTrace k ∧
           (T.leaves.length : ℝ) ≤ Real.exp (ε * Fintype.card X) ∧
-          ((T.nodeFamilies.map (fun G => nodeSearchWork G k)).sum : ℝ) ≤
-            2 * Real.exp (ε * Fintype.card X) * nodeWorkBudget X k := by
+          (((F.card + 1)^2 + (T.nodeFamilies.map (fun G => nodeSearchWork G k)).sum : ℕ) : ℝ) ≤
+            3 * Real.exp (ε * Fintype.card X) * nodeWorkBudget X k := by
   obtain ⟨a, ha, z, hz, hz1, hr⟩ := exists_small_sparsification_rate k ε hε
   refine ⟨a, ha, ?_⟩
   intro X _ _ F hw hn
   have hpos := thresholdFor_pos (Nat.zero_lt_of_lt ha)
-  let T := makeTree (thresholdFor a) hpos (prune F) (prune_antichain _)
+  let T := makeTree (thresholdFor a) hpos k (prune F) (prune_antichain _)
+    (fun c hc => hw c (prune_subset _ hc))
   have hT : (T.leaves.length : ℝ) ≤ Real.exp (ε * Fintype.card X) :=
     (T.initial_card_le_exp ha F hw hn z hz hz1).trans (Real.exp_le_exp.mpr (by
       rw [mul_comm ε]
       exact mul_le_mul_of_nonneg_left hr.le (by positivity)))
-  refine ⟨T, hT, ?_⟩
+  refine ⟨T, T.candidateTrace_valid hpos k (fun c hc => hw c (prune_subset _ hc)), hT, ?_⟩
   have h := T.totalSearchWork_le hpos k (fun c hc => hw c (prune_subset _ hc))
   have h' : ((T.nodeFamilies.map (fun G => nodeSearchWork G k)).sum : ℝ) ≤
       2 * (T.leaves.length : ℝ) * nodeWorkBudget X k := by exact_mod_cast h
-  exact h'.trans (by gcongr)
+  have hRoot : (((F.card + 1)^2 : ℕ) : ℝ) ≤ nodeWorkBudget X k := by
+    exact_mod_cast (show (F.card + 1)^2 ≤ nodeWorkBudget X k from by
+      unfold nodeWorkBudget
+      have hF := family_card_le F k hw
+      have hP : (F.card + 1)^2 ≤ (familyBudget X k + 1)^2 := by gcongr
+      omega)
+  have hE : 1 ≤ Real.exp (ε * Fintype.card X) := Real.one_le_exp (by positivity)
+  rw [Nat.cast_add]
+  calc
+    _ ≤ ((nodeWorkBudget X k : ℕ) : ℝ) + 2 * Real.exp (ε * Fintype.card X) * nodeWorkBudget X k :=
+      add_le_add hRoot (h'.trans (by gcongr))
+    _ ≤ Real.exp (ε * Fintype.card X) * nodeWorkBudget X k +
+          2 * Real.exp (ε * Fintype.card X) * nodeWorkBudget X k := by
+      have hn : 0 ≤ (nodeWorkBudget X k : ℝ) := by positivity
+      exact add_le_add (by simpa using mul_le_mul_of_nonneg_right hE hn) (le_refl _)
+    _ = _ := by ring
 
 end Work
 
 end TruthMines.Core.Complexity.Sparsification
-

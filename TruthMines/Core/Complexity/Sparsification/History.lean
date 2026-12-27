@@ -34,15 +34,15 @@ theorem smaller_union (F G : ClauseFamily X) (l : ℕ) :
   filter_union _ _ _
 
 omit [Fintype X] in
-theorem ofSize_union (F G : ClauseFamily X) (l : ℕ) :
-    ofSize (F ∪ G) l = ofSize F l ∪ ofSize G l :=
+theorem slice_union_family (F G : ClauseFamily X) (l : ℕ) :
+    Finset.slice (F ∪ G) l = Finset.slice F l ∪ Finset.slice G l :=
   filter_union _ _ _
 
 omit [Fintype X] in
 /-- Each removed original clause is subsumed by an actual newly-added
 strictly smaller clause. -/
 theorem Flower.removed_has_new_subset {F : ClauseFamily X} {threshold : ℕ → ℕ}
-    (w : Flower F threshold) (hF : IsAntichain F) (b : FlowerBranch)
+    (w : Flower F threshold) (hF : IsAntichain (· ⊆ ·) (F : Set (Finset X))) (b : FlowerBranch)
     {a : Finset X} (ha : a ∈ F) (hnot : a ∉ w.child b) :
     ∃ t ∈ w.added b, t ⊂ a := by
   classical
@@ -53,15 +53,15 @@ theorem Flower.removed_has_new_subset {F : ClauseFamily X} {threshold : ℕ → 
       exact h t ht hta⟩)
   obtain ⟨t, ht, hta⟩ := h
   rcases mem_union.mp ht with ht | ht
-  · exact (hta.2 (hF t ht a ha hta.le ▸ Subset.refl _)).elim
+  · exact (hta.2 (hF.eq ht ha hta.le ▸ Subset.refl _)).elim
   · exact ⟨t, ht, hta⟩
 
 /-- A cardinality estimate for a family all of whose members contain
 some point, via the sum of its point loads. -/
-theorem ofSize_card_le_sum_load (F : ClauseFamily X) (l : ℕ) (hl : 0 < l) :
-    (ofSize F l).card ≤ ∑ x : X, load F l x := by
+theorem slice_card_le_sum_load (F : ClauseFamily X) (l : ℕ) (hl : 0 < l) :
+    (Finset.slice F l).card ≤ ∑ x : X, load F l x := by
   classical
-  have hsub : ofSize F l ⊆ univ.biUnion (fun x : X =>
+  have hsub : Finset.slice F l ⊆ univ.biUnion (fun x : X =>
       F.filter fun a => a.card = l ∧ x ∈ a) := by
     intro a ha
     have hh := mem_filter.mp ha
@@ -73,14 +73,14 @@ theorem ofSize_card_le_sum_load (F : ClauseFamily X) (l : ℕ) (hl : 0 < l) :
 from the initial pruned family; it does not change the branching rule. -/
 structure HistoryInvariant (threshold : ℕ → ℕ) (k : ℕ)
     (F A : ClauseFamily X) (depth rare : ℕ) : Prop where
-  antichain : IsAntichain F
+  antichain : IsAntichain (· ⊆ ·) (F : Set (Finset X))
   width : ∀ a ∈ F, a.card ≤ k
   noEmpty : ∀ a ∈ F, a.Nonempty
   addedWidth : ∀ a ∈ A, 0 < a.card ∧ a.card ≤ k
-  inClosure : A ⊆ upwardClosure F
-  boundLoad : ∀ l, (ofSize A l).Nonempty → ∀ x : X,
+  inClosure : A ⊆ finiteUpperClosure F
+  boundLoad : ∀ l, (Finset.slice A l).Nonempty → ∀ x : X,
     load F l x ≤ 2 * threshold (l - 1)
-  boundRemoved : ∀ l, (ofSize (A \ F) l).card ≤
+  boundRemoved : ∀ l, (Finset.slice (A \ F) l).card ≤
     (2 * threshold (l - 1)) * (smaller A l).card
   depth_le : depth ≤ A.card
   rareCost : (rare : ℚ) ≤ ∑ a ∈ A, 1 / (threshold a.card : ℚ)
@@ -101,14 +101,14 @@ theorem Flower.removed_increment {F A : ClauseFamily X} {threshold : ℕ → ℕ
     {k depth rare : ℕ} (h : HistoryInvariant threshold k F A depth rare)
     (w : Flower F threshold) (hpos : 0 < threshold w.i) (b : FlowerBranch)
     (l : ℕ) :
-    (ofSize ((A ∪ w.added b) \ w.child b) l).card ≤
-      (ofSize (A \ F) l).card +
+    (Finset.slice ((A ∪ w.added b) \ w.child b) l).card ≤
+      (Finset.slice (A \ F) l).card +
         (2 * threshold (l - 1)) * (smaller (w.added b) l).card := by
   classical
   let D := smaller (w.added b) l
   let kill (t : Finset X) := F.filter (fun s => s ∈ A ∧ s.card = l ∧ t ⊆ s)
-  have hsub : ofSize ((A ∪ w.added b) \ w.child b) l ⊆
-      ofSize (A \ F) l ∪ D.biUnion kill := by
+  have hsub : Finset.slice ((A ∪ w.added b) \ w.child b) l ⊆
+      Finset.slice (A \ F) l ∪ D.biUnion kill := by
     intro a ha
     have hh := mem_filter.mp ha
     have hsd := mem_sdiff.mp hh.1
@@ -124,7 +124,7 @@ theorem Flower.removed_increment {F A : ClauseFamily X} {threshold : ℕ → ℕ
     · exact mem_union_left _ (mem_filter.mpr ⟨mem_sdiff.mpr ⟨haA, hf⟩, hh.2⟩)
   have hk : ∀ t ∈ D, (kill t).card ≤ 2 * threshold (l - 1) := by
     intro t ht
-    by_cases hn : (ofSize A l).Nonempty
+    by_cases hn : (Finset.slice A l).Nonempty
     · obtain ⟨x, hx⟩ := w.added_nonempty_clause b (mem_filter.mp ht).1
       refine (card_le_card (s := kill t)
           (t := F.filter fun a => a.card = l ∧ x ∈ a) ?_).trans (h.boundLoad l hn x)
@@ -137,11 +137,11 @@ theorem Flower.removed_increment {F A : ClauseFamily X} {threshold : ℕ → ℕ
         exact hn ⟨a, mem_filter.mpr ⟨hh.1, hh.2.1⟩⟩
       simp [hz]
   calc
-    _ ≤ (ofSize (A \ F) l ∪ D.biUnion kill).card := card_le_card hsub
-    _ ≤ (ofSize (A \ F) l).card + (D.biUnion kill).card := card_union_le _ _
-    _ ≤ (ofSize (A \ F) l).card + ∑ t ∈ D, (kill t).card :=
+    _ ≤ (Finset.slice (A \ F) l ∪ D.biUnion kill).card := card_le_card hsub
+    _ ≤ (Finset.slice (A \ F) l).card + (D.biUnion kill).card := card_union_le _ _
+    _ ≤ (Finset.slice (A \ F) l).card + ∑ t ∈ D, (kill t).card :=
       Nat.add_le_add_left card_biUnion_le _
-    _ ≤ (ofSize (A \ F) l).card + (2 * threshold (l - 1)) * D.card := by
+    _ ≤ (Finset.slice (A \ F) l).card + (2 * threshold (l - 1)) * D.card := by
       apply Nat.add_le_add_left
       calc
         _ ≤ ∑ _ ∈ D, 2 * threshold (l - 1) := sum_le_sum hk
@@ -156,8 +156,8 @@ theorem history_initial (threshold : ℕ → ℕ) (F : ClauseFamily X) (k : ℕ)
   noEmpty := fun a ha => hn a (prune_subset F ha)
   addedWidth := by simp
   inClosure := empty_subset _
-  boundLoad := by simp [ofSize]
-  boundRemoved := by simp [ofSize, smaller]
+  boundLoad := by simp [Finset.slice]
+  boundRemoved := by simp [Finset.slice, smaller]
   depth_le := by simp
   rareCost := by simp
 
@@ -192,12 +192,12 @@ theorem HistoryInvariant.step {F A : ClauseFamily X} {threshold : ℕ → ℕ}
     · exact ⟨(w.added_nonempty_clause b ha).card_pos, hwidth a ha⟩
   · intro a ha
     rcases mem_union.mp ha with ha | ha
-    · rw [Flower.child, upwardClosure_prune]
-      exact upwardClosure_mono subset_union_left (h.inClosure ha)
+    · rw [Flower.child, finiteUpperClosure_prune]
+      exact finiteUpperClosure_mono subset_union_left (h.inClosure ha)
     · exact mem_filter.mpr ⟨mem_univ _, ⟨a, hsurvive ha, Subset.refl _⟩⟩
   · intro l hl x
-    rw [ofSize_union] at hl
-    by_cases hn : (ofSize (w.added b) l).Nonempty
+    rw [slice_union_family] at hl
+    by_cases hn : (Finset.slice (w.added b) l).Nonempty
     · exact w.child_load_le hw hpos h0 b l x hn
     · have he := not_nonempty_iff_eq_empty.mp hn
       rw [he, union_empty] at hl
@@ -211,7 +211,7 @@ theorem HistoryInvariant.step {F A : ClauseFamily X} {threshold : ℕ → ℕ}
   · rw [card_union_of_disjoint hD]
     have hnew : (w.added b).Nonempty := by
       cases b with
-      | heart | both => simp [Flower.added]
+      | heart => simp [Flower.added]
       | petals => exact card_pos.mp (lt_of_lt_of_le (hpos _) w.petal_many)
     have hg := h.depth_le
     have hp := hnew.card_pos
@@ -235,12 +235,4 @@ theorem HistoryInvariant.step {F A : ClauseFamily X} {threshold : ℕ → ℕ}
     cases b with
     | heart => simpa using (sum_nonneg hnonneg)
     | petals => simpa [Flower.added] using hpetal
-    | both =>
-        have hp : (1 : ℚ) ≤ ∑ a ∈ w.added .both, 1 / (threshold a.card : ℚ) :=
-          hpetal.trans (sum_le_sum_of_subset_of_nonneg
-            (fun a ha => mem_insert_of_mem ha) (fun a ha _ => hnonneg a ha))
-        simpa using hp
-
 end TruthMines.Core.Complexity.Sparsification
-
-

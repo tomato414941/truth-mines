@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Complexity.Sparsification.Basic
+public import Mathlib.Data.Finset.Slice
 
 /-! Size-priority invariants for weak-sunflower branching. The proof
 uses the original set family, not a stronger disjoint-sunflower
@@ -21,10 +22,6 @@ variable {X : Type*} [DecidableEq X]
 /-- Number of clauses of size l containing a given element. -/
 noncomputable def load (F : ClauseFamily X) (l : ℕ) (x : X) : ℕ :=
   (F.filter fun p => p.card = l ∧ x ∈ p).card
-
-/-- All clauses of size l. -/
-noncomputable def ofSize (F : ClauseFamily X) (l : ℕ) : ClauseFamily X :=
-  F.filter fun p => p.card = l
 
 theorem load_one_le (F : ClauseFamily X) (x : X) : load F 1 x ≤ 1 := by
   unfold load
@@ -53,25 +50,6 @@ variable {F : ClauseFamily X} {threshold : ℕ → ℕ}
 exactly as in IPZ's Reduce algorithm. -/
 def Flower.IsChosen (w : Flower F threshold) : Prop :=
   ∀ v : Flower F threshold, w.j ≤ v.j ∧ (w.j = v.j → w.i ≤ v.i)
-
-/-- Such a priority minimum exists whenever any branching rule exists. -/
-theorem exists_chosen_flower (h : Nonempty (Flower F threshold)) :
-    ∃ w : Flower F threshold, w.IsChosen := by
-  classical
-  have hj : ∃ j : ℕ, ∃ w : Flower F threshold, w.j = j :=
-    ⟨h.some.j, h.some, rfl⟩
-  let m := Nat.find hj
-  have hm := Nat.find_spec hj
-  obtain ⟨w, hw⟩ := hm
-  have hi : ∃ i : ℕ, ∃ v : Flower F threshold, v.j = m ∧ v.i = i :=
-    ⟨w.i, w, hw, rfl⟩
-  obtain ⟨v, hvj, hvi⟩ := Nat.find_spec hi
-  refine ⟨v, fun z => ⟨?_, ?_⟩⟩
-  · rw [hvj]
-    exact Nat.find_min' hj ⟨z, rfl⟩
-  · intro hz
-    rw [hvi]
-    exact Nat.find_min' hi ⟨z, hz.symm.trans hvj, rfl⟩
 
 /-- Large load among smaller clauses would have triggered an earlier
 singleton-heart flower. -/
@@ -178,17 +156,8 @@ theorem Flower.added_size_lt (w : Flower F threshold) (_hpos : 0 < threshold w.i
       rw [w.petal_card ha, w.size_eq]
       have := w.heart_nonempty.card_pos
       omega
-  | both =>
-      rcases mem_insert.mp ha with rfl | ha
-      · rw [w.size_eq]
-        have := w.petal_pos
-        omega
-      · rw [w.petal_card ha, w.size_eq]
-        have := w.heart_nonempty.card_pos
-        omega
-
 /-- The family of additions has at most one further unit of load beyond
-the petal bound. This covers the intersection branch too. -/
+the petal bound. Both decision branches satisfy this bound. -/
 theorem Flower.added_load_le (w : Flower F threshold) (hw : w.IsChosen)
     (hpos : ∀ i, 0 < threshold i) (h0 : 1 < threshold 0)
     (b : FlowerBranch) (l : ℕ) (x : X) :
@@ -209,19 +178,13 @@ theorem Flower.added_load_le (w : Flower F threshold) (hw : w.IsChosen)
   cases b with
   | heart => exact hs.trans (hpos _)
   | petals => exact hp.le
-  | both =>
-      have he : w.added .both = {w.heart} ∪ w.petals := by simp [Flower.added]
-      rw [he]
-      have h := load_union_le {w.heart} w.petals l x
-      omega
-
 /-- Whenever a size-l clause is first introduced or introduced again,
 the total size-l load in the child is at most twice its threshold.
 When no clause of that size is added, the load cannot increase. -/
 theorem Flower.child_load_le (w : Flower F threshold) (hw : w.IsChosen)
     (hpos : ∀ i, 0 < threshold i) (h0 : 1 < threshold 0)
     (b : FlowerBranch) (l : ℕ) (x : X)
-    (hnew : (ofSize (w.added b) l).Nonempty) :
+    (hnew : (Finset.slice (w.added b) l).Nonempty) :
     load (w.child b) l x ≤ 2 * threshold (l - 1) := by
   obtain ⟨a, ha⟩ := hnew
   have hh := mem_filter.mp ha
@@ -235,11 +198,11 @@ theorem Flower.child_load_le (w : Flower F threshold) (hw : w.IsChosen)
   omega
 
 theorem Flower.child_load_le_of_no_new (w : Flower F threshold) (b : FlowerBranch)
-    (l : ℕ) (x : X) (hnew : ofSize (w.added b) l = ∅) :
+    (l : ℕ) (x : X) (hnew : Finset.slice (w.added b) l = ∅) :
     load (w.child b) l x ≤ load F l x := by
   have hz : load (w.added b) l x = 0 := by
     unfold load
-    have hs : (w.added b).filter (fun p => p.card = l ∧ x ∈ p) ⊆ ofSize (w.added b) l := by
+    have hs : (w.added b).filter (fun p => p.card = l ∧ x ∈ p) ⊆ Finset.slice (w.added b) l := by
       intro p hp
       exact mem_filter.mpr ⟨(mem_filter.mp hp).1, (mem_filter.mp hp).2.1⟩
     rw [hnew] at hs
@@ -250,4 +213,3 @@ theorem Flower.child_load_le_of_no_new (w : Flower F threshold) (b : FlowerBranc
   omega
 
 end TruthMines.Core.Complexity.Sparsification
-
