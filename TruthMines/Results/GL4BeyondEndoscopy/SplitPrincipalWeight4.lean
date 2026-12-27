@@ -25,13 +25,6 @@ def principalWeight4 (u : V3) : ℝ := |u 0|^2*|u 1|
 theorem continuous_principalWeight4 : Continuous principalWeight4 := by
   exact ((continuous_apply 0).abs.pow 2).mul (continuous_apply 1).abs
 
-private theorem rpow_sq4 (a r : ℝ) (ha : 0 ≤ a) :
-    (a^r)^2 = a^(2*r) := by
-  rw [← Real.rpow_natCast (a^r) 2,← Real.rpow_mul ha]
-  congr 1
-  push_cast
-  ring
-
 /-- The actual Borel half-density on both determinant components. -/
 theorem splitBorelModulusSqrt4_eq (ε : ℝ) (hε : |ε| = 1) (u : V3) (hu : u ∈ splitRootDomain4) :
     borelModulusSqrt4 (u 0) (u 1) (u 2) (splitFourthRoot4 ε u) =
@@ -48,23 +41,19 @@ theorem splitBorelModulusSqrt4_eq (ε : ℝ) (hε : |ε| = 1) (u : V3) (hu : u �
   have hdpos : 0 < d := by rw [hd]; positivity
   change a^((3:ℝ)/2)*b^((1:ℝ)/2)*c^(-(1:ℝ)/2)*d^(-(3:ℝ)/2) =
     a^3*b^2*c
-  have hL : 0 ≤ a^((3:ℝ)/2)*b^((1:ℝ)/2)*c^(-(1:ℝ)/2)*d^(-(3:ℝ)/2) := by positivity
-  have hR : 0 ≤ a^3*b^2*c := by positivity
-  have hsq :
-      (a^((3:ℝ)/2)*b^((1:ℝ)/2)*c^(-(1:ℝ)/2)*d^(-(3:ℝ)/2))^2 =
-        (a^3*b^2*c)^2 := by
-    rw [mul_pow,mul_pow,mul_pow,rpow_sq4 _ _ ha.le,rpow_sq4 _ _ hb.le,
-      rpow_sq4 _ _ hc.le,rpow_sq4 _ _ hdpos.le]
-    norm_num only [show (2:ℝ)*(3/2) = 3 by norm_num,show (2:ℝ)*(1/2) = 1 by norm_num,
-      show (2:ℝ)*(-1/2) = -1 by norm_num,show (2:ℝ)*(-3/2) = -3 by norm_num,
-      Real.rpow_one,Real.rpow_neg_one,Real.rpow_neg hdpos.le,Real.rpow_natCast]
-    rw [hd]
-    field_simp [ha.ne',hb.ne',hc.ne']
-    ring_nf
-    simp only [mul_pow,inv_pow]
-    field_simp [ha.ne',hb.ne',hc.ne']
-    ring
-  exact le_antisymm (le_of_sq_le_sq hsq.le hR) (le_of_sq_le_sq hsq.symm.le hL)
+  have hdR : d^(-(3:ℝ)/2) = (a*b*c)^((3:ℝ)/2) := by
+    rw [show -(3:ℝ)/2 = -(3/2) by ring,Real.rpow_neg hdpos.le,hd,
+      Real.inv_rpow (mul_nonneg (mul_nonneg ha.le hb.le) hc.le),inv_inv]
+  rw [hdR,Real.mul_rpow (mul_nonneg ha.le hb.le) hc.le,Real.mul_rpow ha.le hb.le]
+  calc
+    _ = (a^((3:ℝ)/2)*a^((3:ℝ)/2))*(b^((1:ℝ)/2)*b^((3:ℝ)/2))*
+        (c^(-(1:ℝ)/2)*c^((3:ℝ)/2)) := by ac_rfl
+    _ = _ := by
+      rw [← Real.rpow_add ha,← Real.rpow_add hb,← Real.rpow_add hc,
+        show (3:ℝ)/2+3/2 = 3 by norm_num,
+        show (1:ℝ)/2+3/2 = 2 by norm_num,
+        show -(1:ℝ)/2+3/2 = 1 by norm_num,
+        Real.rpow_one,← Real.rpow_natCast a 3,← Real.rpow_natCast b 2]
 
 theorem splitPrincipalWeight4_eq (ε : ℝ) (hε : |ε| = 1) (u : V3) (hu : u ∈ splitRootDomain4) :
     borelModulusSqrt4 (u 0) (u 1) (u 2) (splitFourthRoot4 ε u) / |splitRootProduct4 u| =
