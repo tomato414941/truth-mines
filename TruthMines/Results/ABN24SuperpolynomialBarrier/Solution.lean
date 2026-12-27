@@ -405,7 +405,6 @@ public theorem abn24_superpolynomial_soundness_barrier :
     · rw [hlayers_eq, hΨ_eq]
       have hed := energy_density_abnHParent_abnFlipState_le
         (B := BD D) hD hk1 hkD2 hB_ge_two hδ0 hδ1 hsmall
-      dsimp only at hed
       have hpow_M :
           (6 * ((D * 2 ^ (kD D) : ℝ)) * (δ D) ^ 2) ^ (BD D - 2) ≤
             (D : ℝ) ^ (-1 : ℝ) * (D : ℝ) ^ (-c) := by
