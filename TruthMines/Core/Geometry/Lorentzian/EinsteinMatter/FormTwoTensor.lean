@@ -122,7 +122,8 @@ theorem closedTwoForm_cyclic (D : Conn) (ht : D.torsion = 0)
       covariantTwoForm D A p u v w = 0 := by
   have h := exteriorDerivative_two_eq D ht A p u v w
   rw [hA] at h
-  simp only [Pi.zero_apply,zero_apply] at h
+  change (0:ℝ) = covariantFormRate D A p u ![v,w] - covariantFormRate D A p v ![u,w] +
+      covariantFormRate D A p w ![u,v] at h
   rw [←covariantTwoForm_eq_rate,←covariantTwoForm_eq_rate,←covariantTwoForm_eq_rate] at h
   rw [covariantTwoForm_skew D A p v u w] at h
   linarith only [h]
