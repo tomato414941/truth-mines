@@ -498,7 +498,7 @@ private def ellReal (κ : ℕ) (t : ℝ) : ℝ := (E_unit κ (I * (t : ℂ))).re
 
 /-- The true real even kernel on the imaginary contour. -/
 def unitEvenKernel (κ : ℕ) (t : ℝ) : ℝ :=
-  ellReal κ t - alphaR κ / ((alphaR κ)^2 + t^2)
+  (E_unit κ (Complex.I * (t : ℂ))).re - ((κ : ℝ) - 1/2) / (((κ : ℝ) - 1/2)^2 + t^2)
 
 private theorem ellReal_analyticAt {κ : ℕ} (hκ : 2 ≤ κ) (t : ℝ) :
     AnalyticAt ℝ (ellReal κ) t := by
@@ -522,7 +522,9 @@ private theorem ellReal_derivative_zero {κ : ℕ} (hκ : 2 ≤ κ) :
 private theorem ellReal_zero {κ : ℕ} (hκ : 2 ≤ κ) :
     ellReal κ 0 = (alphaR κ)⁻¹ := by
   unfold ellReal
-  simp [E_unit_zero hκ, ← Complex.ofReal_inv]
+  simp only [ofReal_zero, mul_zero, E_unit_zero hκ]
+  change ((↑(alphaR κ) : ℂ)⁻¹).re = _
+  rw [← Complex.ofReal_inv, Complex.ofReal_re]
 
 private theorem ellReal_second_zero {κ : ℕ} (hκ : 2 ≤ κ) :
     HasDerivAt (deriv (ellReal κ)) (-(deriv (deriv (E_unit κ)) 0).re) 0 := by
@@ -562,7 +564,7 @@ private theorem ellReal_taylor_limit {κ : ℕ} (hκ : 2 ≤ κ) :
 theorem continuous_unitEvenKernel {κ : ℕ} (hκ : 2 ≤ κ) : Continuous (unitEvenKernel κ) := by
   have he : Continuous (ellReal κ) :=
     continuous_iff_continuousAt.mpr fun t => (ellReal_analyticAt hκ t).continuousAt
-  unfold unitEvenKernel
+  change Continuous (fun t => ellReal κ t - alphaR κ / ((alphaR κ)^2+t^2))
   apply he.sub
   apply continuous_const.div (by fun_prop)
   intro t
@@ -570,7 +572,7 @@ theorem continuous_unitEvenKernel {κ : ℕ} (hκ : 2 ≤ κ) : Continuous (unit
   positivity
 
 theorem unitEvenKernel_zero {κ : ℕ} (hκ : 2 ≤ κ) : unitEvenKernel κ 0 = 0 := by
-  unfold unitEvenKernel
+  change ellReal κ 0 - alphaR κ / ((alphaR κ)^2+(0 : ℝ)^2) = 0
   rw [ellReal_zero hκ]
   have hα := alphaR_pos hκ
   field_simp
@@ -582,7 +584,11 @@ theorem unitEvenKernel_quadratic {κ : ℕ} (hκ : 2 ≤ κ) :
     ∃ c : ℝ, 0 < c ∧ Tendsto (fun t : ℝ => unitEvenKernel κ t / t^2)
       (𝓝[≠] 0) (𝓝 (-c)) := by
   let c := (deriv (deriv (E_unit κ)) 0).re / 2 - 1/(alphaR κ)^3
-  have hc : 0 < c := by dsimp [c]; linarith [E_second_re_gt hκ]
+  have hc : 0 < c := by
+    dsimp [c]
+    have h := E_second_re_gt hκ
+    rw [show (2 : ℝ) / alphaR κ ^ 3 = 2 * (1 / alphaR κ ^ 3) by ring] at h
+    linarith
   refine ⟨c,hc,?_⟩
   have hα := alphaR_pos hκ
   have hrat : Tendsto (fun t : ℝ => 1/(alphaR κ*((alphaR κ)^2+t^2)))
@@ -599,14 +605,12 @@ theorem unitEvenKernel_quadratic {κ : ℕ} (hκ : 2 ≤ κ) :
       (ellReal κ t - ((alphaR κ)⁻¹ - (deriv (deriv (E_unit κ)) 0).re / 2 * t^2))/t^2 -
       (deriv (deriv (E_unit κ)) 0).re / 2 + 1/(alphaR κ*((alphaR κ)^2+t^2)))
       (𝓝[≠] 0) (𝓝 (-c)) := by
-    convert h using 1
-    · dsimp [c]
-      ring
+    convert h using 1 <;> dsimp [c] <;> ring
   apply h'.congr'
   filter_upwards [self_mem_nhdsWithin] with t ht
   have ht' : t ≠ 0 := ht
   have hden : (alphaR κ)^2+t^2 ≠ 0 := by positivity
-  unfold unitEvenKernel
+  change _ = (ellReal κ t - alphaR κ / ((alphaR κ)^2+t^2))/t^2
   field_simp [ht', hα.ne',hden]
   ring
 
