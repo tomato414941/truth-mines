@@ -87,7 +87,7 @@ theorem exteriorDerivative_pullback_eq_zero {k : ℕ} (A : CoefficientSmoothForm
     (A.contDiffAt_chartForm (f s) htarget).differentiableAt (by simp)
   rw [extDeriv_pullback (f := F) hω (hF y hyV) (by simp)] at hex
   have hz : extDeriv (fun _ : X => (0 : X [⋀^Fin k]→L[ℝ] ℝ)) y = 0 := by
-    simp only [extDeriv,fderiv_const]
+    rw [extDeriv,fderiv_const_apply]
     exact (ContinuousAlternatingMap.alternatizeUncurryFinCLM ℝ X ℝ).map_zero
   rw [hz] at hex
   have hFy : F y = d (f s) := by change d (f (c.symm (c s))) = _; rw [c.left_inv hs]
