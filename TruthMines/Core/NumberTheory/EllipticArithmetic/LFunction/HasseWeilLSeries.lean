@@ -1221,7 +1221,7 @@ theorem summable_norm_numberFieldEulerFactor_sub_one
       rw [Real.rpow_neg_one, Real.rpow_neg_one]
       exact inv_anti₀ (by norm_num) hq2
     exact hle1.trans (hle2.trans (by norm_num))
-  have hhas := hasSum_localPowerSeries_eval R_v W_v (norm_absNorm_cpow_neg_lt_inv_sqrt v (by linarith))
+  have hhas := hasSum_localPowerSeries_eval R_v W_v (norm_absNorm_cpow_neg_lt_inv_sqrt (s := s) v (by linarith))
   change HasSum (fun k : ℕ ↦ ((f_v.coeff k : ℤ) : ℂ) * z_v ^ k)
     (numberFieldEulerFactor W s v) at hhas
   have hshift : HasSum (fun m : ℕ ↦ ((f_v.coeff (m + 1) : ℤ) : ℂ) * z_v ^ (m + 1))
@@ -1281,7 +1281,7 @@ private theorem lSeriesHasSum_localEulerFactor
     rw [hq_eq]
     exact lt_of_lt_of_le Nat.one_lt_two (two_le_absNorm_heightOneSpectrum v)
   have hinj : Function.Injective (fun k : ℕ ↦ q ^ k) := Nat.pow_right_injective hq_gt1
-  have hpow_has := hasSum_localPowerSeries_eval R_v W_v (norm_absNorm_cpow_neg_lt_inv_sqrt v (by linarith))
+  have hpow_has := hasSum_localPowerSeries_eval R_v W_v (norm_absNorm_cpow_neg_lt_inv_sqrt (s := s) v (by linarith))
   change LSeriesHasSum _ s _
   unfold LSeriesHasSum
   rw [← hinj.hasSum_iff]
@@ -1414,7 +1414,7 @@ theorem weierstrassLSeries_ne_zero
   rw [weierstrassLSeries_eq_tprod_numberFieldEulerFactor W hs]
   have hne := tprod_one_add_ne_zero_of_summable
     (f := fun v : HeightOneSpectrum (𝓞 K) ↦ numberFieldEulerFactor W s v - 1)
-    (fun v ↦ by simpa only [add_sub_cancel] using numberFieldEulerFactor_ne_zero W (by linarith) v)
+    (fun v ↦ by simpa only [add_sub_cancel] using numberFieldEulerFactor_ne_zero (s := s) W (by linarith) v)
     (summable_norm_numberFieldEulerFactor_sub_one W hs)
   simpa only [add_sub_cancel] using hne
 

@@ -656,8 +656,9 @@ over `K` with short model `y² = x³ + A x + B`, and
 The actual quadratic Euler identity with a finite analytic-unit correction
 and central-order additivity are proved in
 [BSD/QuadraticAnalyticDescent.lean](BSD/QuadraticAnalyticDescent.lean). The
-uncorrected equality at bad primes, the full strong-BSD quotient, and the
-value of `k` are not asserted here. The actual Sha splitting is in
+uncorrected equality at bad primes, the quadratic torsion and Tamagawa
+comparisons, the full strong-BSD quotient, and the value of `k` are not
+asserted here. The actual Sha splitting is in
 [Selmer/ShaBaseChange.lean](Selmer/ShaBaseChange.lean).
 
 ## Agreed boundary for the modular side

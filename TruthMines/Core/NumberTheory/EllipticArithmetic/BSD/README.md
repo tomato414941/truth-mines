@@ -64,7 +64,8 @@ actual corrected Euler identity and arithmetic hypotheses, not the strong leadin
   `actual_quadratic_central_order_eq` over arbitrary number fields and
   quadratic field extensions, with all denominator clearing internal
   (`QuadraticIntegralPresentation.lean`). The Euler correction is exhibited
-  as a finite quotient of the actual factors of integral models isomorphic
+  as a finite quotient over the explicit set of primes dividing twice the
+  integral radicand or the integral discriminant, for models isomorphic
   to the caller's models; `exists_quadratic_central_order_presentation`
   supplies the presentation when it is not already given.
   `weakBSD_quadratic_synthesis`, `weakBSD_quadratic_cancel` and
@@ -77,8 +78,8 @@ actual corrected Euler identity and arithmetic hypotheses, not the strong leadin
   (requiring the two factor continuations holomorphic at one, as the
   rank-zero instance of the general one-sided order comparison).
   `WeakBSD` over abstract number fields follows the Core `StrongBSD`
-  meromorphic-at-one convention, not the stronger entire-continuation
-  and explicit-basis convention of `NumberFieldWeakBsdFor` in the
+  convention of global meromorphic continuation holomorphic at one, not
+  the stronger entire-continuation and explicit-basis convention of `NumberFieldWeakBsdFor` in the
   CyclicCubicTwoPartBsd result.
   They use the existing exact Sha and Mordell–Weil comparisons together with
   the actual [quadratic Euler products](../LFunction/QuadraticBaseChange/README.md).

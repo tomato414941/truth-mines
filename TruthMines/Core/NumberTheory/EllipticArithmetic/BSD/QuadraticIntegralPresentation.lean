@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.QuadraticTwistPoints
+public import Mathlib.NumberTheory.NumberField.Basic
 
 /-! # Integral scaling for arbitrary short models and quadratic presentations -/
 

@@ -41,8 +41,11 @@ theorem actual_quadratic_euler_correction
     (C : VariableChange K) (A B e : K)
     (hm : C • W = shortWeierstrassCurve A B) (he : e ≠ 0)
     (s : L) (hs : s^2 = algebraMap K L e) (hsg : g s = -s) :
-    ∃ (Q : ℂ → ℂ) (I J : WeierstrassCurve (𝓞 K))
-      (S : Finset (IsDedekindDomain.HeightOneSpectrum (𝓞 K))) (D E : VariableChange K),
+    ∃ (Q : ℂ → ℂ) (A₀ B₀ e₀ : 𝓞 K) (he₀ : e₀ ≠ 0)
+      (hd₀ : (shortWeierstrassCurve A₀ B₀).Δ ≠ 0) (D E : VariableChange K),
+      let I := shortWeierstrassCurve A₀ B₀
+      let J := shortWeierstrassCurve (e₀^2*A₀) (e₀^3*B₀)
+      let S := quadraticBadPlaces A₀ B₀ e₀ he₀ hd₀
       Q = badFiberProduct (L := L) (I.baseChange K) S /
         badBaseProduct (I.baseChange K) (J.baseChange K) S ∧
       D • W = I.baseChange K ∧
@@ -95,7 +98,7 @@ theorem actual_quadratic_euler_correction
   have hbc := model_baseChange D' hWI (L:=L)
   have hLSL : ((I.baseChange K).baseChange L).LSeries = (W.baseChange L).LSeries := by
     rw [← hbc,LSeries_variableChange (W.baseChange L) (D'.baseChange L)]
-  refine ⟨Q,I,J,S,D',Dtw,rfl,hWI,hTJ,hQ₁.1.div hQ₂.1,?_,?_⟩
+  refine ⟨Q,A₀,B₀,e₀,he₀,hd,D',Dtw,rfl,hWI,hTJ,hQ₁.1.div hQ₂.1,?_,?_⟩
   · intro z hz
     exact ⟨(hQ₁.2 z hz).1.div (hQ₂.2 z hz).1 (hQ₂.2 z hz).2,
       div_ne_zero (hQ₁.2 z hz).2 (hQ₂.2 z hz).2⟩
@@ -127,7 +130,7 @@ theorem actual_quadratic_central_order_continuation
     (h₂ : HasMeromorphicHasseWeilL (shortWeierstrassCurve (e^2*A) (e^3*B)) L₂) :
     ∃ M, HasMeromorphicHasseWeilL (W.baseChange L) M ∧
       meromorphicOrderAt M 1 = meromorphicOrderAt L₁ 1 + meromorphicOrderAt L₂ 1 := by
-  obtain ⟨Q,_,_,_,_,_,_,_,_,hQm,hQa,hQ⟩ := actual_quadratic_euler_correction d g W C A B e hm he s hs hsg
+  obtain ⟨Q,_,_,_,_,_,_,_,_,_,_,hQm,hQa,hQ⟩ := actual_quadratic_euler_correction d g W C A B e hm he s hs hsg
   refine ⟨Q*(L₁*L₂),⟨hQm.mul (h₁.1.mul h₂.1),
     (hQa 1 (by norm_num)).1.mul (h₁.2.1.mul h₂.2.1),?_⟩,?_⟩
   · intro z hz
@@ -275,7 +278,7 @@ theorem weakBSD_quadratic_cancel
   have hrks := finrank_quadratic_baseChange d g W C A B e hm he s
     (quadraticRoot_ne_zero he hs) hsg hs
   obtain ⟨L₀,h₀,ho₀⟩ := hWL
-  obtain ⟨Q,_,_,_,_,_,_,_,_,hQm,hQa,hQ⟩ := actual_quadratic_euler_correction d g W C A B e hm he s hs hsg
+  obtain ⟨Q,_,_,_,_,_,_,_,_,_,_,hQm,hQa,hQ⟩ := actual_quadratic_euler_correction d g W C A B e hm he s hs hsg
   rcases hOne with hW | hT
   · obtain ⟨L₁,h₁,ho₁⟩ := hW
     have ho : meromorphicOrderAt L₀ 1 = meromorphicOrderAt L₁ 1 +
@@ -326,7 +329,7 @@ theorem weakBSD_quadratic_descent_of_rank_le_order
   lift meromorphicOrderAt L₂ 1 to ℤ using continuation_meromorphicOrderAt_ne_top hL₂ 1 with a₂ ha₂
   have hsum' : (Module.finrank ℤ W.toAffine.Point : ℤ) +
       (Module.finrank ℤ T.toAffine.Point : ℤ) = a₁ + a₂ := by
-    rw [← WithTop.coe_add,← WithTop.coe_add,WithTop.coe_eq_coe] at hsum
+    simp only [← WithTop.coe_add,WithTop.coe_eq_coe] at hsum
     exact hsum
   have ha₁' : (Module.finrank ℤ W.toAffine.Point : ℤ) ≤ a₁ := WithTop.coe_le_coe.mp h₁
   have ha₂' : (Module.finrank ℤ T.toAffine.Point : ℤ) ≤ a₂ := WithTop.coe_le_coe.mp h₂

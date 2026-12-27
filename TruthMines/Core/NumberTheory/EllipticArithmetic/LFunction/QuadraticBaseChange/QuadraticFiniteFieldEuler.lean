@@ -178,7 +178,7 @@ open Polynomial
 /-- The degree-two polynomial of the finite-field point count. For an
 elliptic equation this is its genuine good-reduction Euler polynomial;
 no smooth good-reduction interpretation is asserted for a singular equation. -/
-def goodFiniteFieldEuler {k : Type} [Field k]
+def goodFiniteFieldEuler {k : Type} [Field k] [Finite k]
     (W : WeierstrassCurve k) : ℤ[X] :=
   1 - C ((Nat.card k : ℤ) + 1 - Nat.card W.toAffine.Point) * X +
     C (Nat.card k : ℤ) * X ^ 2
