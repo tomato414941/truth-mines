@@ -13,6 +13,7 @@ open Matrix NumberField Filter Topology Set
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
+open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet
 open TruthMines.Core.NumberTheory.Analytic
 open scoped Classical
 namespace TruthMines.Core.NumberTheory.Automorphic.Global
@@ -20,13 +21,12 @@ namespace TruthMines.Core.NumberTheory.Automorphic.Global
 variable {K : Type*} [Field K] [NumberField K] {N : ℕ}
 variable (F : Finset (FinPlace K)) (a : FinPlace K→SatakeParameter N)
 local notation "V" => {v : FinPlace K//v∉F}
-local notation "γ" => fun (v : V)=>(a v.val).complexEigenvalues
 
 /-- The nonnegative actual logarithmic coefficients of the
 unramified Hermitian partial Euler product, with repetitions of
 prime powers of the same integer norm retained. -/
 def hermitianPartialLogCoefficient (m : ℕ) : ℝ :=
-  primePowerCoefficient F (hermitianPrimePower F γ) m
+  primePowerCoefficient F (hermitianPrimePower F (fun (v : V) => (a v.val).complexEigenvalues)) m
 
 theorem hermitianPartialLogCoefficient_nonneg (m : ℕ) :
     0≤hermitianPartialLogCoefficient F a m :=
@@ -36,7 +36,7 @@ theorem hermitianPartialLogCoefficient_nonneg (m : ℕ) :
     hermitianPartialLogCoefficient F a 0=0 := primePowerCoefficient_zero F _
 
 private theorem log_term_eq (v : V) (k : ℕ) (s : ℂ) :
-    (hermitianPrimePower F γ (v,k):ℂ)/(primePowerNorm F (v,k):ℂ)^s =
+    (hermitianPrimePower F (fun (v : V) => (a v.val).complexEigenvalues) (v,k):ℂ)/(primePowerNorm F (v,k):ℂ)^s =
       (hermitianLogCoefficient (a v.val).complexEigenvalues k:ℂ)*
         (spectralUnit v.val s:ℂ)^(k+1) := by
   unfold hermitianPrimePower primePowerNorm
@@ -58,14 +58,14 @@ theorem partialRankinSelbergL_eq_exp_logSeries
     (s : ℂ) (hs : 2*σ+1<s.re) :
     partialRankinSelbergL F a (fun v=>(a v).conj) s=
       Complex.exp (LSeries (fun m=>(hermitianPartialLogCoefficient F a m:ℂ)) s) := by
-  let c := hermitianPrimePower F γ
+  let c := hermitianPrimePower F (fun (v : V) => (a v.val).complexEigenvalues)
   have hc : ∀ x,0≤c x := fun x=>hermitianLogCoefficient_nonneg _ _
   have hγ := complexEigenvalues_bound F a σ ha
   have hcard (v : V) : ((a v.val).complexEigenvalues).card=N := by
     simp [SatakeParameter.complexEigenvalues,SatakeParameter.card_eigenvalues]
   have hsreal : LSeriesSummable (fun m=>(hermitianPartialLogCoefficient F a m:ℂ)) (s.re:ℂ) :=
     (primePower_LSeriesSummable_iff F c hc s.re).mpr
-      (hermitianPrimePower_summable F γ N σ s.re hs hcard hγ)
+      (hermitianPrimePower_summable F (fun (v : V) => (a v.val).complexEigenvalues) N σ s.re hs hcard hγ)
   have hsc : LSeriesSummable (fun m=>(hermitianPartialLogCoefficient F a m:ℂ)) s :=
     hsreal.of_re_le_re (by simp)
   obtain ⟨hg,hEq⟩ := primePower_LSeries_summable_and_eq_sum F c hc s hsc
@@ -79,7 +79,7 @@ theorem partialRankinSelbergL_eq_exp_logSeries
     let q : ℝ := v.val.asIdeal.absNorm
     have hq : 1<q := by exact_mod_cast HeightOneSpectrum.one_lt_absNorm v.val
     have hq₀ := zero_lt_one.trans hq
-    have hsmall (z : ℂ) (hz : z∈eigenProducts (γ v) (γ v)) :
+    have hsmall (z : ℂ) (hz : z∈eigenProducts ((a v.val).complexEigenvalues) ((a v.val).complexEigenvalues)) :
         ‖z*(spectralUnit v.val s:ℂ)‖<1 := by
       obtain ⟨⟨x,y⟩,hp,rfl⟩ := Multiset.mem_map.mp hz
       obtain ⟨hx,hy⟩ := Multiset.mem_product.mp hp
@@ -90,7 +90,7 @@ theorem partialRankinSelbergL_eq_exp_logSeries
               (mul_le_mul (hγ v x hx) (hγ v y hy) (norm_nonneg _) (Real.rpow_nonneg hq₀.le _))
               (Real.rpow_nonneg hq₀.le _)
            _<1 := Real.rpow_lt_one_of_one_lt_of_neg hq (by linarith)
-    obtain ⟨l,hl,hExp⟩ := hasSum_hermitian_log_product (γ v) (spectralUnit v.val s:ℂ) hsmall
+    obtain ⟨l,hl,hExp⟩ := hasSum_hermitian_log_product ((a v.val).complexEigenvalues) (spectralUnit v.val s:ℂ) hsmall
     have hrow : HasSum (fun k=>g (v,k)) l := by
       simpa only [g,c,log_term_eq F a] using hl
     rw [hrow.tsum_eq,hExp,eulerDen_tensor_conj_eval_eq_prod]
@@ -113,7 +113,7 @@ theorem hermitianPartialL_exists_positive_singularity
     ∃ r : ℝ,0<r ∧ ¬AnalyticAt ℂ D (r:ℂ) := by
   have hcard (v : V) : ((a v.val).complexEigenvalues).card=N := by
     simp [SatakeParameter.complexEigenvalues,SatakeParameter.card_eigenvalues]
-  obtain ⟨r,hr,hrT,habs⟩ := hermitianPrimePower_exists_abscissa F γ N hN σ hcard
+  obtain ⟨r,hr,hrT,habs⟩ := hermitianPrimePower_exists_abscissa F (fun (v : V) => (a v.val).complexEigenvalues) N hN σ hcard
     (fun v=>hdet v.val v.property) (complexEigenvalues_bound F a σ ha)
   exact ⟨r,hr,not_analyticAt_of_meromorphic_exp_LSeries
     (hermitianPartialLogCoefficient F a) (hermitianPartialLogCoefficient_nonneg F a)

@@ -56,7 +56,8 @@ private theorem boundedConstituent_ne_zero_at_some_point (f : B)
   rw [he,map_zero] at hf
   exact zero_ne_one hf
 
-private theorem boundedConstituent_petersson_ne_zero (f : B)
+/-- A Whittaker-normalized cusp vector has nonzero Petersson realization. -/
+theorem boundedConstituent_petersson_ne_zero (f : B)
     (hf : boundedWhittakerAt μ χ S 1 f=1) : boundedCuspToPetersson μ f.val≠0 := by
   intro hz
   let F := boundedConstituentToActual χ μ S f

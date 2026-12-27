@@ -261,8 +261,10 @@ The following modules build directly on the package above, `Global/WhittakerPeri
   number fields with finite-order central-character ratio. The actual
   cofinal finite exception set and its intrinsic Satake parameters are
   constructed from the nonzero irreducible unitary cuspidal constituents.
-  The ordinary Euler product in the right half-plane continues to a
-  normalized meromorphic function on the entire complex plane.
+  The ordinary Euler product on the guaranteed conservative half-plane
+  `Re(s) > 2σ+1`, with `σ=N+N²+1` for rank `N` (not the natural
+  abscissa of convergence), continues to a normalized meromorphic
+  function on the entire complex plane.
   - The supporting compact joint test uses the native mirabolic row
     section and the actual rapid cuspidal representatives. Its global
     joint integral unfolds and factors into the true partial Euler

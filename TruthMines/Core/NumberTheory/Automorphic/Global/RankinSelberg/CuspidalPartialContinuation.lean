@@ -89,6 +89,5 @@ theorem cuspidalConstituents_exists_partialLContinuations_on_cofinal
     hχ₁ hχ₂ hmin₁ hmin₂ hS₁₀ hS₂₀ ω₁ ω₂ hω₁ hω₂ hω J.satake₁ J.satake₂
   exact ⟨⟨J.excluded,J.a,J.b,J.satake₁,J.satake₂,M,hM,M₁,M₂,hM₁,hM₂⟩,hJ⟩
 
-include μC in
 end TruthMines.Core.NumberTheory.Automorphic.Global
 end

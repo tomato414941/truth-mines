@@ -13,6 +13,7 @@ open Matrix NumberField Filter Topology Set
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.RankinSelberg
+open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet
 open TruthMines.Core.RepresentationTheory
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
 open TruthMines.Core.Analysis.Meromorphic
