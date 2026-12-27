@@ -81,6 +81,12 @@ def architectureSize {n s : ℕ} (A : Architecture n s) : ℕ :=
 
 def architectureDepth {n s : ℕ} (A : Architecture n s) : ℕ := A.length
 
+/-- Only single-qubit phase gates depend on the classical seed; the
+physical Hadamard/CNOT schedule is fixed. -/
+def OnlyOptionalPhase {n s : ℕ} (A : Architecture n s) : Prop :=
+  ∀ l ∈ A, ∀ g ∈ l.gates, g.control ≠ none →
+    ∃ i : Fin n, g.gate = .s i
+
 /-- The actual chronological list of elementary physical gates for a seed. -/
 def enactedGates {n s : ℕ} (A : Architecture n s) (seed : Word s) : List (Gate n) :=
   A.flatMap fun l => (l.gates.filter fun g => g.enabled seed).map ScheduledGate.gate
@@ -159,7 +165,7 @@ def Claim.linearAncillaFreeQuantumGV : Prop :=
     ∃ (s : ℕ) (A : Architecture n s),
       s ≤ C*n ∧ architectureSize A ≤ C*n ∧
       architectureDepth A ≤ C*(Nat.log 2 n + 1) ∧
-      PhysicallyRealized A ∧
+      OnlyOptionalPhase A ∧ PhysicallyRealized A ∧
       (∀ p q : PauliLabel n, p ≠ 0 →
         fiberCount A p q * 4^n ≤ 2*2^s) ∧
       ∀ k : ℕ, k ≤ n → ∀ δ : ℝ, 0 < δ → δ < 3/4 →
