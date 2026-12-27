@@ -33,10 +33,10 @@ def absRealUnit4 (d : ℝˣ) : ℝˣ := Units.mk0 |(d:ℝ)| (abs_ne_zero.mpr d.n
 def signRealUnit4 (d : ℝˣ) : ℝˣ := (absRealUnit4 d)⁻¹*d
 
 theorem absRealUnit_sign_mul4 (d : ℝˣ) : absRealUnit4 d*signRealUnit4 d = d := by
-  simp [signRealUnit4,mul_assoc]
+  simp [signRealUnit4]
 
 theorem signRealUnit_abs4 (d : ℝˣ) : |(signRealUnit4 d:ℝ)| = 1 := by
-  change | |(d:ℝ)|⁻¹ * (d:ℝ)| = 1
+  change abs ((abs (d:ℝ))⁻¹ * (d:ℝ)) = 1
   rw [abs_mul,abs_of_nonneg (inv_nonneg.mpr (abs_nonneg _)),
     inv_mul_cancel₀ (abs_ne_zero.mpr d.ne_zero)]
 
@@ -44,7 +44,7 @@ theorem signRealUnit_abs4 (d : ℝˣ) : |(signRealUnit4 d:ℝ)| = 1 := by
 def splitSignOrth4 (d : Fin 4 → ℝˣ) : orthInGL 4 :=
   ⟨Gn.diag (fun i => signRealUnit4 (d i)),
     (orthInGL_iff 4 _).mpr (by
-      rw [Matrix.mem_orthogonalGroup_iff,Gn.val_diag,Matrix.transpose_diagonal,Matrix.diagonal_mul_diagonal]
+      rw [Matrix.mem_orthogonalGroup_iff,Gn.val_diag,Matrix.diagonal_transpose,Matrix.diagonal_mul_diagonal]
       ext i j
       by_cases hij : i=j
       · subst j
@@ -54,7 +54,7 @@ def splitSignOrth4 (d : Fin 4 → ℝˣ) : orthInGL 4 :=
       · simp [Matrix.diagonal_apply_ne _ hij,Matrix.one_apply_ne hij])⟩
 
 def positiveDiagMultiply4 (d : Fin 4 → ℝˣ) (a : positiveDiagonal 4) : positiveDiagonal 4 :=
-  ⟨fun i => |(d i:ℝ)|*a.val i,fun i => mul_pos (abs_pos.mpr (d i).ne_zero) (a.property i)⟩
+  ⟨fun i => abs (d i:ℝ) * a.val i,fun i => mul_pos (abs_pos.mpr (d i).ne_zero) (a.property i)⟩
 
 private theorem splitDiag_eq_Gn4 (d : Fin 4 → ℝˣ) : splitTorusHom4 d = Gn.diag d := by
   apply Units.ext
@@ -70,8 +70,8 @@ private theorem splitDiag_mul_positive4 (d : Fin 4 → ℝˣ) (a : positiveDiago
   congr 1
   funext i
   apply Units.ext
-  change (d i:ℝ)*a.val i = |(d i:ℝ)|*a.val i * (signRealUnit4 (d i):ℝ)
-  have hh : |(d i:ℝ)|*(signRealUnit4 (d i):ℝ) = d i :=
+  change (d i:ℝ)*a.val i = abs (d i:ℝ) * a.val i * (signRealUnit4 (d i):ℝ)
+  have hh : abs (d i:ℝ) * (signRealUnit4 (d i):ℝ) = d i :=
     congrArg Units.val (absRealUnit_sign_mul4 (d i))
   rw [mul_right_comm,hh]
 
@@ -90,7 +90,8 @@ theorem positiveIwasawaCoordinate4_mul (d : Fin 4 → ℝˣ) (g : RealGL4) :
   let v := rescaleEntries d⁻¹ u
   let k' : orthInGL 4 := splitSignOrth4 d*k
   have hu : Gn.diag d*(rootChart 4 u).val = (rootChart 4 v).val*Gn.diag d := by
-    rw [v,rescaleEntries_group,map_inv,inv_inv]
+    dsimp [v]
+    rw [rescaleEntries_group,map_inv,inv_inv]
     group
   have h : splitTorusHom4 d*realIwasawaHomeomorph 4 (a,u,k) =
       realIwasawaHomeomorph 4 (positiveDiagMultiply4 d a,v,k') := by
@@ -108,7 +109,8 @@ theorem positiveIwasawaCoordinate4_AN (a : positiveDiagonal 4) (u : N4) (k : ort
   let v := rescaleEntries d⁻¹ u
   have hv : (rootChart 4 v).val * positiveDiagonalGL a =
       positiveDiagonalGL a*(rootChart 4 u).val := by
-    rw [v,rescaleEntries_group,positiveDiagonalGL_eq4,map_inv,inv_inv]
+    dsimp [v]
+    rw [rescaleEntries_group,positiveDiagonalGL_eq4,map_inv,inv_inv]
     group
   rw [← hv,← show realIwasawaHomeomorph 4 (a,v,k) =
       (rootChart 4 v).val*positiveDiagonalGL a*k.val from realIwasawaHomeomorph_apply 4 (a,v,k)]
@@ -132,7 +134,7 @@ theorem splitIwasawaShellCoordinate4_mem (h : splitTorus4) (g : RealGL4) :
       Icc (1:ℝ) (Real.exp 1)) ↔
     (∀ i : Fin 4, |((splitTorusHom4 d).val*(positiveDiagonalGL a).val) i i| ∈ Icc (1:ℝ) (Real.exp 1))
   rw [positiveIwasawaCoordinate4_mul]
-  change (∀ i : Fin 4, |(Matrix.diagonal (fun j => |(d j:ℝ)|*a.val j)) i i| ∈
+  change (∀ i : Fin 4, |(Matrix.diagonal (fun j => abs (d j:ℝ) * a.val j)) i i| ∈
       Icc (1:ℝ) (Real.exp 1)) ↔
     (∀ i : Fin 4, |(Matrix.diagonal (fun j => (d j:ℝ))*Matrix.diagonal a.val) i i| ∈
       Icc (1:ℝ) (Real.exp 1))
