@@ -58,7 +58,9 @@ theorem completionIntegerRedPow4_ker (n : ℕ) :
     RingHom.ker (completionIntegerRedPow4 v n) = v.asIdeal^n := by
   ext a
   change Ideal.Quotient.mk (m^n) (v.intHom a) = 0 ↔ a ∈ v.asIdeal^n
-  rw [Ideal.Quotient.eq_zero_iff_mem,completionMaxIdealPow_mem_iff4,v.norm_intHom]
+  rw [Ideal.Quotient.eq_zero_iff_mem,completionMaxIdealPow_mem_iff4]
+  have he : ‖(v.intHom a : F)‖ = v.abv (a : K) := v.place.norm_algebraMap _
+  rw [he]
   exact (v.mem_pow_iff a n).symm
 
 /-- Canonical comparison for the entire prime-power residue tower. -/
