@@ -45,7 +45,7 @@ private def realExpPoly (x : ℝ) : ℝ :=
   ∑ j ∈ Finset.range 24, x^j/(j.factorial : ℝ)
 
 private theorem realExpPoly_error {x : ℝ} (hx : |x| ≤ 4) :
-    |Real.exp x - realExpPoly x| ≤ 2*|x|^24/(24.factorial : ℝ) := by
+    |Real.exp x - realExpPoly x| ≤ 2*|x|^24/((24:ℕ).factorial : ℝ) := by
   have h := Complex.exp_bound' (x := (x : ℂ)) (n := 24)
     (by rw [Complex.norm_real]; norm_num; linarith)
   have he : (∑ j ∈ Finset.range 24, (x : ℂ)^j/(j.factorial : ℂ)) =
@@ -68,12 +68,12 @@ private theorem qLog_error {n : ℕ} (hn : 1 ≤ n) (hn' : n ≤ 12) :
   have hlo : Real.exp ((qLog n : ℝ)-1/1000000) ≤ (n : ℝ) := by
     have h := (abs_le.mp e₁).2
     suffices realExpPoly ((qLog n : ℝ)-1/1000000) +
-        2*|(qLog n : ℝ)-1/1000000|^24/(24.factorial:ℝ) ≤ (n : ℝ) by linarith
+        2*|(qLog n : ℝ)-1/1000000|^24/((24:ℕ).factorial:ℝ) ≤ (n : ℝ) by linarith
     interval_cases n <;> norm_num [qLog,realExpPoly,Finset.sum_range_succ]
   have hhi : (n : ℝ) ≤ Real.exp ((qLog n : ℝ)+1/1000000) := by
     have h := (abs_le.mp e₂).1
     suffices (n : ℝ) ≤ realExpPoly ((qLog n : ℝ)+1/1000000) -
-        2*|(qLog n : ℝ)+1/1000000|^24/(24.factorial:ℝ) by linarith
+        2*|(qLog n : ℝ)+1/1000000|^24/((24:ℕ).factorial:ℝ) by linarith
     interval_cases n <;> norm_num [qLog,realExpPoly,Finset.sum_range_succ]
   have hp : (0:ℝ)<n := by exact_mod_cast (show 0<n by omega)
   have hloglo := (Real.le_log_iff_exp_le hp).mpr hlo
@@ -139,7 +139,7 @@ private lemma qval_scale (a : ℚ) (z : QPlane) : qval (qscale a z) = (a:ℂ)*qv
   simp [qval,qscale]; push_cast; ring
 
 private lemma qval_mul (z w : QPlane) : qval (qmul z w) = qval z*qval w := by
-  simp [qval,qmul]; push_cast; linear_combination (z.2:ℂ)*(w.2:ℂ)*I_sq
+  simp [qval,qmul]; push_cast; linear_combination -(z.2:ℂ)*(w.2:ℂ)*I_sq
 
 private lemma qval_sum {ι : Type*} (S : Finset ι) (f : ι→QPlane) :
     qval (∑ i∈S, f i) = ∑ i∈S, qval (f i) := by
@@ -188,7 +188,7 @@ private theorem exp_I_lipschitz (x y : ℝ) :
     · congr 1; push_cast; ring
     · ring
   rw [h,norm_mul,Complex.norm_exp_I_mul_ofReal,one_mul]
-  exact Complex.norm_exp_I_mul_ofReal_sub_one_le
+  simpa [Real.norm_eq_abs] using (Real.norm_exp_I_mul_ofReal_sub_one_le (x:=x-y))
 
 private theorem qExpPhase_error {y : ℚ} (hy : 0≤y) (hy' : y≤32)
     {n : ℕ} (hn : 1≤n) (hn' : n≤12) :
@@ -236,8 +236,197 @@ private theorem qExpPhase_error {y : ℚ} (hy : 0≤y) (hy' : y≤32)
     have hpow := pow_le_pow_left₀ (norm_nonneg _) hpr 24
     norm_num at *
     linarith
-  exact (norm_sub_le _ _ _).trans ((add_le_add ((exp_I_lipschitz _ _).trans hphase) happrox').trans
+  exact (norm_sub_le_norm_sub_add_norm_sub _ _ _).trans ((add_le_add ((exp_I_lipschitz _ _).trans hphase) happrox').trans
     (by norm_num))
+
+private def eNative (y : ℝ) (n : ℕ) : ℂ :=
+  Complex.exp (I*((-y*Real.log (n:ℝ):ℝ):ℂ))
+
+private def finiteZeta (y : ℝ) : ℂ :=
+  (∑ j ∈ Finset.range 11, (1/((j+1:ℕ):ℂ))*eNative y (j+1)) +
+    eNative y 12 * (-I/(y:ℂ)+1/24)
+
+private def finiteZetaSlope (y : ℝ) : ℂ :=
+  (∑ j ∈ Finset.range 11, (-I*((Real.log (j+1:ℕ):ℝ):ℂ)/((j+1:ℕ):ℂ))*
+      eNative y (j+1)) +
+    eNative y 12 * ((-(Real.log (12:ℝ):ℂ)/(y:ℂ)) +
+      I*(1/(y:ℂ)^2-(Real.log (12:ℝ):ℂ)/24))
+
+private def qZeta (y : ℚ) : QPlane :=
+  (∑ j∈Finset.range 11, qscale (1/(j+1:ℕ)) (qExpPhase y (j+1))) +
+    qmul (qExpPhase y 12) (1/24,-1/y)
+
+private def qSlope (y : ℚ) : QPlane :=
+  (∑ j∈Finset.range 11, qmul (0,-qLog (j+1)/(j+1:ℕ)) (qExpPhase y (j+1))) +
+    qmul (qExpPhase y 12) (-qLog 12/y,1/y^2-qLog 12/24)
+
+private theorem qval_Zeta (y : ℚ) :
+    qval (qZeta y) =
+      (∑ j∈Finset.range 11, (1/((j+1:ℕ):ℂ))*qval (qExpPhase y (j+1))) +
+        qval (qExpPhase y 12)*(-I/(y:ℂ)+1/24) := by
+  simp only [qZeta,qval_add,qval_sum,qval_scale,qval_mul,qval]
+  push_cast
+  congr 1
+  · rfl
+  · ring
+
+private theorem qval_Slope (y : ℚ) :
+    qval (qSlope y) =
+      (∑ j∈Finset.range 11, (-I*(qLog (j+1):ℂ)/((j+1:ℕ):ℂ))*
+        qval (qExpPhase y (j+1))) +
+      qval (qExpPhase y 12)*((-(qLog 12:ℂ)/(y:ℂ))+
+        I*(1/(y:ℂ)^2-(qLog 12:ℂ)/24)) := by
+  simp only [qSlope,qval_add,qval_sum,qval_mul,qval]
+  push_cast
+  congr 1
+  · apply Finset.sum_congr rfl
+    intro j _
+    ring
+  · ring
+
+private theorem eNative_norm (y : ℝ) (n : ℕ) : ‖eNative y n‖=1 := by
+  exact Complex.norm_exp_I_mul_ofReal _
+
+private theorem qExp_norm_le {y : ℚ} (hy : 0≤y) (hy' : y≤32)
+    {n : ℕ} (hn : 1≤n) (hn' : n≤12) : ‖qval (qExpPhase y n)‖ ≤ 1+1/10000 := by
+  have h := qExpPhase_error hy hy' hn hn'
+  change ‖eNative (y:ℝ) n - qval (qExpPhase y n)‖ ≤ _ at h
+  calc
+    ‖qval (qExpPhase y n)‖ ≤ ‖qval (qExpPhase y n)-eNative (y:ℝ) n‖+‖eNative (y:ℝ) n‖ := by
+      rw [← sub_add_cancel (qval (qExpPhase y n)) (eNative (y:ℝ) n)]
+      exact norm_add_le _ _
+    _ ≤ 1+1/10000 := by rw [norm_sub_rev,eNative_norm]; linarith
+
+private theorem log_nat_le_two_half {n : ℕ} (hn : 1≤n) (hn' : n≤12) :
+    0≤Real.log (n:ℝ) ∧ Real.log (n:ℝ)≤5/2 := by
+  have h := qLog_error hn hn'
+  have hu : (qLog n:ℝ)+1/1000000 ≤ 5/2 := by interval_cases n <;> norm_num [qLog]
+  refine ⟨Real.log_nonneg (by exact_mod_cast hn),?_⟩
+  linarith [(abs_le.mp h).2]
+
+private theorem finiteHarmonic_le :
+    (∑ j∈Finset.range 11, 1/((j+1:ℕ):ℝ)) ≤ 4 := by
+  norm_num [Finset.sum_range_succ]
+
+private theorem finiteLogSquare_le :
+    ∑ j∈Finset.range 11, (Real.log ((j+1:ℕ):ℝ))^2/((j+1:ℕ):ℝ) ≤ 6 := by
+  calc
+    ∑ j∈Finset.range 11, (Real.log ((j+1:ℕ):ℝ))^2/((j+1:ℕ):ℝ) ≤
+        ∑ j∈Finset.range 11, ((qLog (j+1):ℝ)+1/1000000)^2/((j+1:ℕ):ℝ) := by
+      apply Finset.sum_le_sum
+      intro j hj
+      have hj' : j+1 ≤ 12 := by have := Finset.mem_range.mp hj; omega
+      have hb := qLog_error (by omega : 1≤j+1) hj'
+      have hl := (log_nat_le_two_half (by omega : 1≤j+1) hj').1
+      apply div_le_div_of_nonneg_right _ (by positivity)
+      exact pow_le_pow_left₀ hl (by linarith [(abs_le.mp hb).2]) 2
+    _ ≤ 6 := by norm_num [Finset.sum_range_succ,qLog]
+
+private theorem finiteZeta_error {y : ℝ} (hy : 0<y) :
+    ‖riemannZeta (1+I*(y:ℂ)) - finiteZeta y‖ ≤
+      (y^2+5/2)/(12*12*11) := by
+  let s : ℂ := 1+I*(y:ℂ)
+  have hs : s.re=1 := by simp [s]
+  have hsne : s≠1 := by intro h; have := congrArg Complex.im h; simp [s] at this; linarith
+  have hpow (n : ℕ) (hn : 0<n) :
+      (((n:ℝ):ℂ)^(-s)) = (1/(n:ℂ))*eNative y n := by
+    have hn' : (0:ℝ)<n := by exact_mod_cast hn
+    rw [show -s = (-1:ℂ)+I*((-y:ℝ):ℂ) by dsimp [s]; push_cast; ring,
+      cpow_add _ _ (ofReal_ne_zero.mpr hn'.ne'),Complex.cpow_neg_one,
+      cpow_def_of_ne_zero (ofReal_ne_zero.mpr hn'.ne'),← Complex.ofReal_log hn'.le]
+    unfold eNative
+    rw [show (Real.log (n:ℝ):ℂ)*(I*((-y:ℝ):ℂ)) = I*((-y*Real.log (n:ℝ):ℝ):ℂ) by
+      push_cast; ring]
+    push_cast
+    ring
+  have hpow12 : (((12:ℝ):ℂ)^(1-s)) = eNative y 12 := by
+    rw [show 1-s = I*((-y:ℝ):ℂ) by dsimp [s]; push_cast; ring,
+      cpow_def_of_ne_zero (by norm_num),← Complex.ofReal_log (by norm_num : (0:ℝ)≤12)]
+    unfold eNative
+    norm_num
+    congr 1
+    ring
+  have h := riemannZeta_eq_trapezoid_cutoff 12 (by omega) (s := s)
+    (by rw [hs]; norm_num) hsne
+  have he : riemannZeta s - finiteZeta y =
+      (s*(s+1)/2)*∑' m : ℕ, trapezoidTerm (m+11) s := by
+    rw [h]
+    simp only [show (12:ℕ)-1=11 by rfl, hpow12]
+    rw [show s-1 = I*(y:ℂ) by dsimp [s]; ring,
+      ← show (12:ℂ) = (((12:ℕ):ℝ):ℂ) by norm_num,hpow 12 (by omega)]
+    unfold finiteZeta
+    have hh : (∑ j∈Finset.range 11, (((j+1:ℝ):ℂ)^(-s))) =
+        ∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative y (j+1) := by
+      apply Finset.sum_congr rfl
+      intro j _
+      exact_mod_cast hpow (j+1) (by omega)
+    rw [hh]
+    have hi : I ≠ 0 := I_ne_zero
+    have hyc : (y:ℂ)≠0 := ofReal_ne_zero.mpr hy.ne'
+    field_simp [hi,hyc]
+    ring
+  change ‖riemannZeta s - finiteZeta y‖ ≤ _
+  rw [he,norm_mul,norm_div,norm_mul]
+  have hs₀ : ‖s‖^2=1+y^2 := by rw [← Complex.normSq_eq_norm_sq]; simp [s,Complex.normSq_apply] <;> ring
+  have hs₁ : ‖s+1‖^2=4+y^2 := by rw [← Complex.normSq_eq_norm_sq]; simp [s,Complex.normSq_apply] <;> ring
+  have hprod : ‖s‖*‖s+1‖ ≤ y^2+5/2 := by nlinarith [sq_nonneg (‖s‖-‖s+1‖)]
+  have htail := norm_trapezoid_tail_le (N:=12) (by omega) (s:=s) (by rw [hs]; norm_num)
+  rw [hs] at htail
+  norm_num [Real.rpow_neg_one] at htail
+  norm_num [Complex.norm_ofNat]
+  calc ‖s‖*‖s+1‖/2 * ‖∑' m : ℕ,trapezoidTerm (m+11) s‖ ≤
+      (y^2+5/2)/2 * (1/(6*12*11)) :=
+      mul_le_mul (div_le_div_of_nonneg_right hprod (by norm_num))
+        htail (norm_nonneg _) (by positivity)
+    _ = _ := by ring
+
+private theorem norm_product_error (u v a b : ℂ) :
+    ‖u*v-a*b‖ ≤ ‖u‖*‖v-b‖+‖u-a‖*‖b‖ := by
+  rw [show u*v-a*b = u*(v-b)+(u-a)*b by ring]
+  exact (norm_add_le _ _).trans (by rw [norm_mul,norm_mul])
+
+private theorem finiteZeta_approx_error {y : ℚ} (hy : (1/2:ℚ)≤y) (hy' : y≤32) :
+    ‖finiteZeta (y:ℝ) - qval (qZeta y)‖ ≤ 1/1000 := by
+  have hyR : (1/2:ℝ)≤y := by exact_mod_cast hy
+  have hy0 : (0:ℚ)≤y := by linarith
+  rw [qval_Zeta,finiteZeta]
+  have hsum : ‖(∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative (y:ℝ) (j+1)) -
+      ∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*qval (qExpPhase y (j+1))‖ ≤
+        4/10000 := by
+    rw [← Finset.sum_sub_distrib]
+    apply (norm_sum_le _ _).trans
+    calc
+      ∑ j∈Finset.range 11,
+          ‖(1/((j+1:ℕ):ℂ))*eNative (y:ℝ) (j+1) -
+            (1/((j+1:ℕ):ℂ))*qval (qExpPhase y (j+1))‖ ≤
+        ∑ j∈Finset.range 11, (1/((j+1:ℕ):ℝ))*(1/10000) := by
+        apply Finset.sum_le_sum
+        intro j hj
+        have h := qExpPhase_error hy0 hy' (n:=j+1) (by omega)
+          (by have := Finset.mem_range.mp hj; omega)
+        rw [← mul_sub,norm_mul,norm_div,Complex.norm_one,Complex.norm_natCast]
+        exact mul_le_mul_of_nonneg_left h (by positivity)
+      _ ≤ _ := by rw [← Finset.sum_mul]; linarith [finiteHarmonic_le]
+  have hvertex : ‖eNative (y:ℝ) 12 * (-I/((y:ℝ):ℂ)+1/24) -
+      qval (qExpPhase y 12)*(-I/(y:ℂ)+1/24)‖ ≤ (2+1/24)*(1/10000) := by
+    rw [← show ((y:ℝ):ℂ)=(y:ℂ) by norm_cast,← sub_mul,norm_mul]
+    have h := qExpPhase_error hy0 hy' (n:=12) (by omega) (by omega)
+    have hb : ‖-I/((y:ℝ):ℂ)+1/24‖ ≤ (2:ℝ)+1/24 := by
+      refine (norm_add_le _ _).trans ?_
+      rw [norm_div,norm_neg,Complex.norm_I,Complex.norm_real,Real.norm_of_nonneg (by linarith),
+        show ‖(1/24:ℂ)‖ = 1/24 by norm_num]
+      have h := (div_le_iff₀ (by linarith : (0:ℝ)<y)).mpr (show (1:ℝ)≤2*(y:ℝ) by linarith)
+      linarith
+    exact (mul_le_mul h hb (norm_nonneg _) (by norm_num)).trans (by ring_nf; norm_num)
+  rw [show (∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative (y:ℝ) (j+1)) +
+    eNative (y:ℝ) 12*(-I/((y:ℝ):ℂ)+1/24) -
+    ((∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*qval (qExpPhase y (j+1))) +
+      qval (qExpPhase y 12)*(-I/(y:ℂ)+1/24)) =
+    ((∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*eNative (y:ℝ) (j+1)) -
+      (∑ j∈Finset.range 11,(1/((j+1:ℕ):ℂ))*qval (qExpPhase y (j+1)))) +
+    (eNative (y:ℝ) 12*(-I/((y:ℝ):ℂ)+1/24) -
+      qval (qExpPhase y 12)*(-I/(y:ℂ)+1/24)) by ring]
+  exact (norm_add_le _ _).trans ((add_le_add hsum hvertex).trans (by norm_num))
 
 end
 
