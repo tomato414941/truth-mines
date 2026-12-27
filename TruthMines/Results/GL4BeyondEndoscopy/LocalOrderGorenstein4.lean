@@ -49,6 +49,7 @@ def localGorensteinRoot4 : B :=
 theorem localGorensteinRoot4_mem_order : localGorensteinRoot4 P v ∈ R₀ :=
   ⟨_,rfl⟩
 
+omit [NumberField E₀] in
 theorem localGorensteinDegree4_pos (hP : P.Monic) : 0 < d := by
   unfold monogenicLocalIntegralPoly4
   rw [hP.natDegree_map]
@@ -161,7 +162,7 @@ theorem localGorensteinPair4_selfDual (hP : P.Monic) (x : B) :
       have hdiag : L (b i) (b j) = 1 := by
         change localGorensteinPair4 P v hP
           (monogenicLocalPowerBasis4 P v hP i) (monogenicLocalPowerBasis4 P v hP j) = 1
-        rw [localGorensteinPair4_antidiagonal P v hP i j (by omega),if_pos (by omega)]
+        rw [localGorensteinPair4_antidiagonal P v hP i j (by omega),ite_eq_left (by omega)]
       have hsplit : L x (b j) = b.repr x i +
           ∑ k ∈ (Finset.univ : Finset (Fin d)).erase i, b.repr x k * L (b k) (b j) := by
         rw [hsum,← Finset.sum_erase_add _ _ (Finset.mem_univ i),hdiag,mul_one,add_comm]
@@ -172,7 +173,7 @@ theorem localGorensteinPair4_selfDual (hP : P.Monic) (x : B) :
         · have he : L (b k) (b j) = 0 := by
             change localGorensteinPair4 P v hP
               (monogenicLocalPowerBasis4 P v hP k) (monogenicLocalPowerBasis4 P v hP j) = 0
-            rw [localGorensteinPair4_antidiagonal P v hP k j (by omega),if_neg (by omega)]
+            rw [localGorensteinPair4_antidiagonal P v hP k j (by omega),ite_eq_right (by omega)]
           rw [he,mul_zero]
           exact zero_mem O
         · have hki : i.val < k.val := by
@@ -224,7 +225,10 @@ theorem localGorensteinConductor4_iff (hP : P.Monic) (x : Z) :
       exact monogenicLocalOrderEmbed4_integral P v hP a
     change localGorensteinPair4 P v hP (x.val*y.val) z ∈ O
     rw [localGorensteinPair4_assoc]
-    exact hx (y*⟨z,hz'⟩)
+    change ∀ t : Z, localGorensteinPair4 P v hP x.val t.val ∈ O at hx
+    let t : Z := y * (⟨z,hz'⟩ : Z)
+    change localGorensteinPair4 P v hP x.val t.val ∈ O
+    exact hx t
   · intro hx y
     change localGorensteinLinear4 P v hP (x.val*y.val) ∈ O
     exact localGorensteinLinear4_integral P v hP (hx y)
