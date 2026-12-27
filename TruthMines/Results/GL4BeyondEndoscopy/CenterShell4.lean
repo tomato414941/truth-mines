@@ -47,7 +47,7 @@ theorem measurable_detCenterFactor4 : Measurable detCenterFactor4 := by
     apply (continuous_matrix fun i j => ?_).measurable
     by_cases hij : i = j
     · subst j
-      change Continuous (fun g : RealGL4 => (g.val.det^2 : ℝ)^((1 : ℝ)/8))
+      simp only [Matrix.scalar_apply,Matrix.diagonal_apply_eq]
       exact ((realGL_chart 4).continuous.matrix_det.pow 2).rpow_const (p := (1 : ℝ)/8) (fun _ => Or.inr (by norm_num))
     · simpa [Matrix.scalar_apply,hij] using (continuous_const : Continuous (fun _ : RealGL4 => (0 : ℝ)))
   have hv : Measurable (fun g : RealGL4 => (detCenterFactor4 g).val) :=
