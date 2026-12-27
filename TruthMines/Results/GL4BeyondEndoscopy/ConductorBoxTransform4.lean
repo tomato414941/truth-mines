@@ -2,7 +2,7 @@
 module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.FieldSimp
 
@@ -51,7 +51,6 @@ private theorem boxPrefixRecovery4_mul (r : ℝ) (hr : r ≠ 1) {d : ℕ}
       have htj : t.val-j.val=0 := by dsimp [j]; omega
       simp only [conductorBoxTail4,htk,htj,pow_zero,mul_one,ite_eq_left ht]
       field_simp [sub_ne_zero.mpr hr.symm]
-      ring
     · have he : t.val-k.val = (t.val-j.val)+1 := by dsimp [j]; omega
       simp only [conductorBoxTail4,he,pow_succ,ite_eq_right ht]
       ring
@@ -72,8 +71,8 @@ private theorem boxRecovery4_mul (r : ℝ) (hr : r ≠ 1) {d : ℕ}
       boxPrefixRecovery4_mul r hr]
     by_cases he : t=k
     · subst t
-      simp
-      omega
+      have hnon : ¬ k.val ≤ k.val-1 := by omega
+      simp [hnon]
     · have hn : t.val ≠ k.val := fun h => he (Fin.ext h)
       by_cases ht : t.val≤j.val
       · have ht' : t.val≤k.val := by dsimp [j] at ht; omega
@@ -86,7 +85,8 @@ private theorem boxRecovery4_mul (r : ℝ) (hr : r ≠ 1) {d : ℕ}
     exact propext ⟨fun h => Fin.ext (by omega),fun h => by rw [h]⟩
 
 variable {ι : Type*} [Fintype ι] (d : ι → ℕ)
-local notation "T" => (∀ i : ι, Fin (d i+1))
+abbrev ConductorBox4 {ι : Type*} (d : ι → ℕ) := (i : ι) → Fin (d i+1)
+local notation "T" => (ConductorBox4 d)
 
 /-- The genuine finite conditional-tail matrix is invertible on the
 product of valuation boxes, for arbitrary positive residue degrees. -/

@@ -49,7 +49,7 @@ theorem localGorensteinConductor4_fullSupport (w : W) :
   refine ⟨x,hx,?_⟩
   change a • (1 : w.val.Completion) ≠ 0
   rw [Algebra.smul_def,mul_one]
-  exact map_ne_zero ha
+  exact (map_ne_zero (algebraMap F w.val.Completion)).mpr ha
 
 /-- Actual nonnegative component valuations of the true conductor
 ideal, characterized by the principal ideal in the product DVR. -/

@@ -35,6 +35,7 @@ theorem conductorAnnihilator4_iff (H : AddSubgroup A) (x : A) :
     x ∈ conductorAnnihilator4 χ hcomm H ↔ ∀ y ∈ H, χ x y = 1 := Iff.rfl
 
 variable [Fintype A] (hne : ∀ x, χ x = 0 ↔ x = 0)
+include hne
 
 local instance subgroupFintype4 (H : AddSubgroup A) : Fintype H := Fintype.ofFinite H
 
@@ -50,7 +51,7 @@ theorem conductorAnnihilator4_card (H : AddSubgroup A) :
       change (∀ y : H, χ x y.val = 1) ↔ ∀ y ∈ H, χ x y = 1
       exact Subtype.forall
     change ∑ y : H, ψ y = _
-    rw [AddChar.sum_eq_ite, hψ]
+    simp only [AddChar.sum_eq_ite, hψ]
   have hs₁ : (∑ x : A, ∑ y : H, χ x y.val) =
       (Fintype.card K : ℂ) * Fintype.card H := by
     simp_rw [hsum]
@@ -60,9 +61,8 @@ theorem conductorAnnihilator4_card (H : AddSubgroup A) :
     have he (y : H) : ∑ x : A, χ x y.val =
         if y=0 then (Fintype.card A : ℂ) else 0 := by
       simp_rw [hcomm _ y.val]
-      rw [AddChar.sum_eq_ite,hne]
-      congr 1
-      exact propext ⟨fun h => Subtype.ext h,fun h => congrArg Subtype.val h⟩
+      have hh : χ y.val = 0 ↔ y=0 := (hne _).trans ⟨fun h => Subtype.ext h,fun h => congrArg Subtype.val h⟩
+      simp only [AddChar.sum_eq_ite,hh]
     simp_rw [he]
     simp
   change Fintype.card K * Fintype.card H = Fintype.card A
@@ -83,8 +83,10 @@ theorem conductorAnnihilator4_involution (H : AddSubgroup A) :
   change Fintype.card J * Fintype.card K = Fintype.card A at hc₂
   have he : Fintype.card J = Fintype.card H := Nat.eq_of_mul_eq_mul_right
     (Fintype.card_pos_iff.mpr ⟨(0 : K)⟩) (hc₂.trans (by rw [mul_comm]; exact hc₁.symm))
-  apply le_antisymm _ hle
-  exact AddSubgroup.eq_of_le_of_card_ge hle (by omega) |>.ge
+  have hh : H = J := AddSubgroup.eq_of_le_of_card_ge hle (by
+    rw [Nat.card_eq_fintype_card,Nat.card_eq_fintype_card]
+    exact he.ge)
+  exact hh.symm
 
 end
 
