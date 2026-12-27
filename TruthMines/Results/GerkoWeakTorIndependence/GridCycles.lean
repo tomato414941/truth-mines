@@ -26,12 +26,14 @@ def cxy (s : S) : F := s.snd.snd
 @[simp] theorem x_act_mk (a b c d : F) :
     x • mkS a b c d = mkS 0 a 0 c := by
   change (mkS 0 1 0 0)*mkS a b c d = _
-  ext <;> simp [mkS,mkD,smul_eq_mul]
+  rw [mkS_mul]
+  simp
 
 @[simp] theorem y_act_mk (a b c d : F) :
     y • mkS a b c d = mkS 0 0 a b := by
   change (mkS 0 0 1 0)*mkS a b c d = _
-  ext <;> simp [mkS,mkD,smul_eq_mul]
+  rw [mkS_mul]
+  simp
 
 theorem act_sum_coords (u v : S) :
     x • u + y • v = mkS 0 (c0 u) (c0 v) (cy u + cx v) := by
@@ -109,8 +111,8 @@ theorem grid_exact (n : ℕ) (v : Fin (n+2) → S)
     dsimp [w]
     split <;> rfl
   rw [act_sum_coords,hw₁,hw₀,hwx,c0_mk,cy_mk,add_zero]
-  conv_rhs => rw [mkS_surj (v p)]
-  rw [← c0,← cx,← cy,← cxy,grid_cycle_constant_zero v hv p]
+  rw [← grid_cycle_constant_zero v hv p]
+  exact (mkS_surj (v p)).symm
 
 theorem grid_zero_class_nonzero :
     ¬ ∃ w : Fin 2 → S, gridDiff w = fun _ : Fin 1 => (1:S) := by

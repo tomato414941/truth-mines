@@ -21,7 +21,7 @@ abbrev S := TrivSqZeroExt D D
 def eps : D := inr 1
 
 theorem eps_sq : eps * eps = 0 := by
-  ext <;> simp [eps, smul_eq_mul]
+  ext <;> simp [eps]
 
 /-- The restriction to the diagonal y=x in the algebra of two dual
 numbers. -/
@@ -29,9 +29,9 @@ def sigma : S →+* D where
   toFun a := a.fst + eps * a.snd
   map_zero' := by simp
   map_one' := by simp
-  map_add' a b := by simp [mul_add, add_assoc, add_left_comm, add_comm]
+  map_add' a b := by simp [mul_add, add_assoc, add_left_comm]
   map_mul' a b := by
-    simp only [fst_mul, snd_mul, smul_eq_mul]
+    simp only [fst_mul, snd_mul, op_smul_eq_smul, smul_eq_mul]
     calc
       _ = (a.fst + eps*a.snd)*(b.fst + eps*b.snd) -
           (eps*eps)*(a.snd*b.snd) := by ring
@@ -77,17 +77,54 @@ theorem mkS_surj (s : S) :
     s = mkS s.fst.fst s.fst.snd s.snd.fst s.snd.snd := by
   ext <;> rfl
 
+@[simp] theorem mkD_add (a b A B : F) :
+    mkD a b + mkD A B = mkD (a+A) (b+B) := rfl
+
+theorem mkD_mul (a b A B : F) :
+    mkD a b * mkD A B = mkD (a*A) (a*B+b*A) := by
+  apply TrivSqZeroExt.ext
+  · rfl
+  · rw [snd_mul,op_smul_eq_smul,smul_eq_mul,smul_eq_mul]
+    change a*B+A*b = a*B+b*A
+    ring
+
 @[simp] theorem sigma_mkS (a b c d : F) :
     sigma (mkS a b c d) = mkD a (b+c) := by
-  ext <;> simp [sigma, eps, mkS, mkD, smul_eq_mul, add_comm]
+  change mkD a b + mkD 0 1 * mkD c d = _
+  rw [mkD_mul,mkD_add]
+  simp
+
+theorem mkS_mul (a b c d A B C D' : F) :
+    mkS a b c d * mkS A B C D' =
+      mkS (a*A) (a*B+b*A) (a*C+c*A) (a*D'+b*C+c*B+d*A) := by
+  apply TrivSqZeroExt.ext
+  · change mkD a b * mkD A B = _
+    exact mkD_mul a b A B
+  · rw [snd_mul,op_smul_eq_smul,smul_eq_mul,smul_eq_mul]
+    change mkD a b * mkD C D' + mkD A B * mkD c d = _
+    rw [mkD_mul,mkD_mul,mkD_add]
+    apply TrivSqZeroExt.ext
+    · change a*C+A*c=a*C+c*A
+      ring
+    · change a*D'+b*C+(A*d+B*c)=a*D'+b*C+c*B+d*A
+      ring
 
 theorem mkR_mul (a b c d e f A B C D' E G : F) :
     mkR a b c d e f * mkR A B C D' E G =
       mkR (a*A) (a*B+b*A) (a*C+c*A)
         (a*D'+b*C+c*B+d*A)
         (a*E+e*A) (a*G+(b+c)*E+A*f+(B+C)*e) := by
-  ext <;> simp [mkR, mkS, mkD, sigma, eps, smul_eq_mul,
-    IsCentralScalar.unop_smul_eq_smul] <;> ring
+  apply TrivSqZeroExt.ext
+  · change mkS a b c d * mkS A B C D' = _
+    exact mkS_mul a b c d A B C D'
+  · rw [snd_mul,sigma_smul,sigma_op_smul]
+    change sigma (mkS a b c d) * mkD E G + sigma (mkS A B C D') * mkD e f = _
+    rw [sigma_mkS,sigma_mkS,mkD_mul,mkD_mul,mkD_add]
+    apply TrivSqZeroExt.ext
+    · change a*E+A*e=a*E+e*A
+      ring
+    · change a*G+(b+c)*E+(A*f+(B+C)*e)=a*G+(b+c)*E+A*f+(B+C)*e
+      ring
 
 @[simp] theorem x_mul (a b c d e f : F) :
     x * mkR a b c d e f = mkR 0 a 0 c 0 e := by
@@ -167,7 +204,7 @@ instance : IsLocalRing R :=
     rw [unit_iff, unit_iff]
     by_cases h : r.fst.fst.fst = 0
     · right
-      simpa [h]
+      simp [h]
     · exact Or.inl h
 
 theorem max_mem (r : R) :
@@ -180,7 +217,8 @@ theorem triple_mul_zero (r s t : R)
     (ht : t ∈ IsLocalRing.maximalIdeal R) : r*s*t=0 := by
   rw [max_mem] at hr hs ht
   rw [mkR_surj r, mkR_surj s, mkR_surj t, hr,hs,ht,mkR_mul,mkR_mul]
-  ext <;> rfl
+  simp only [zero_mul,mul_zero,zero_add,add_zero]
+  rfl
 
 theorem max_cube : (IsLocalRing.maximalIdeal R)^3 = ⊥ := by
   apply le_antisymm _ bot_le
