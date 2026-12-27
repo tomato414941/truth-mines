@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.RealCyclicGroupHaar4
 public import TruthMines.Results.GL4BeyondEndoscopy.WeilShellCutoff4
-private import TruthMines.Core.MeasureTheory.FactorizationHaar
+import TruthMines.Core.MeasureTheory.FactorizationHaar
 
 /-! # Equivariant polynomial centralizer coordinate for actual Cartan cosets
 
@@ -262,7 +262,7 @@ theorem realQuotientMeasureAbelian4_inv_shell
     have hL : Measure.map (g * ·) μ₀ = μ₀ := map_mul_left_eq_self μ₀ g
     have hEq : (· * g : H → H) = (g * ·) := funext fun x => hComm x g
     rwa [hEq]⟩
-  let C : PositiveCompacts H := ⟨⟨B,hBcompact⟩,hBint⟩
+  let C : TopologicalSpace.PositiveCompacts H := ⟨⟨B,hBcompact⟩,hBint⟩
   let : IsInvInvariant μ₀ := TruthMines.Core.HaarFactorization.invInvariant_of_left_right μ₀ C
   have hB : μ₀ (Inv.inv ⁻¹' B) = μ₀ B :=
     (Measure.measurePreserving_inv μ₀).measure_preimage hBcompact.measurableSet.nullMeasurableSet
