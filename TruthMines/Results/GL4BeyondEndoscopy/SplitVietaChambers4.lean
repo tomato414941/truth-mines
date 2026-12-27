@@ -13,6 +13,7 @@ Vieta chart onto the same regular split coefficient region. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 
+open TruthMines.Results.HigherRankBeyondEndoscopy
 open Matrix Polynomial MeasureTheory MeasureTheory.Measure Set Filter Topology
 open scoped Classical BigOperators Matrix ENNReal Topology
 
@@ -102,7 +103,7 @@ theorem splitRegularRootDomain4_eq_iUnion (ε : ℝ) :
     exact splitRootChamber4_regular ε σ hσ
 
 theorem pairwise_disjoint_splitRootChamber4 (ε : ℝ) :
-    Pairwise (Disjoint on splitRootChamber4 ε) := by
+    Pairwise (fun σ τ => Disjoint (splitRootChamber4 ε σ) (splitRootChamber4 ε τ)) := by
   intro σ τ hστ
   apply Set.disjoint_left.mpr
   intro u hu hv
@@ -119,7 +120,7 @@ def quarticRootPolynomial4 (r : V4) : ℝ[X] := ∏ i : Fin 4, (X - C (r i))
 
 theorem quarticRootPolynomial4_perm (r : V4) (σ : Equiv.Perm (Fin 4)) :
     quarticRootPolynomial4 (r ∘ σ) = quarticRootPolynomial4 r := by
-  exact σ.prod_comp (fun i => X - C (r i))
+  exact Equiv.prod_comp σ (fun i => X - C (r i))
 
 theorem quarticRootPolynomial4_range (r : V4) :
     Set.range r = {x | (quarticRootPolynomial4 r).eval x = 0} := by
@@ -223,7 +224,7 @@ theorem splitVieta4_image_chamber (ε : ℝ) (hε : ε ≠ 0) (σ : Equiv.Perm (
     have hu : u ∈ splitRootDomain4 := ⟨(d _).ne_zero,(d _).ne_zero,(d _).ne_zero⟩
     have hprod : ∏ i, r i = ε := by
       change (∏ i, (x ∘ τ) (σ.symm i)) = ε
-      rw [σ.symm.prod_comp,show (∏ i, (x ∘ τ) i) = ∏ i, x i from τ.prod_comp x,Fin.prod_univ_four,hc]
+      rw [Equiv.prod_comp σ.symm,show (∏ i, (x ∘ τ) i) = ∏ i, x i from Equiv.prod_comp τ x,Fin.prod_univ_four,hc]
     have hru : splitRoots4 ε u = r := by
       funext i
       fin_cases i <;> try rfl
