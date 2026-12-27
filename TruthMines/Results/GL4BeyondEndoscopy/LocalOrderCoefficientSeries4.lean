@@ -37,7 +37,9 @@ theorem localOrderIdeal_index_primePower4 (hP : P.Monic) (I : IType) :
   have hi := localOrderIdealValuation_card4 P v hP M k x.property
   have hEq : localOrderIdealOfLattice4 P v hP (valuationMultiplyNormalized4 P v hP M k) =
       I.val := congrArg Subtype.val (E.symm_apply_apply I)
-  refine ⟨_,?_⟩
+  refine ⟨normalizedLocalOrderColength4 P v hP M +
+    (∑ w : Place.Above (algebraMap ℚ (monogenicRationalAlgebra4 P)) (Place.fin v),
+      localProductInertiaDegree4 P v w * k w)-monogenicLocalOrderColength4 P v hP,?_⟩
   rw [←hEq]
   exact hi.2
 
@@ -77,8 +79,9 @@ theorem localOrderIdealIndexCount4_hasSum (hP : P.Monic) (z : ℂ)
   let g := localOrderIdealLogIndex4 P v
   have hs := (localOrderIdealSeries4 P v hP z hz₀ hz).1
   have hg := hs.hasSum.tsum_fiberwise g
-  apply hg.congr
+  refine hg.congr_fun ?_
   intro n
+  symm
   let S := g ⁻¹' {n}
   let E := localOrderIdealIndexFiberEquiv4 P v hP n
   have hterm (x : S) : localOrderIdealSeriesTerm4 P v z x.val = z^n := by
@@ -89,7 +92,7 @@ theorem localOrderIdealIndexCount4_hasSum (hP : P.Monic) (z : ℂ)
     (hs.subtype S).congr hterm
   have hfin : Finite S := by
     by_contra! hh
-    let : Infinite S := not_finite_iff_infinite.mp hh
+    let : Infinite S := hh
     exact pow_ne_zero n hz₀ ((summable_const_iff (z^n)).mp hsc)
   let : Fintype S := Fintype.ofFinite S
   change (∑' x : S, localOrderIdealSeriesTerm4 P v z x.val) = _
@@ -118,7 +121,7 @@ local notation "P" => steinbergCharPoly 4 a c
 local notation "O" => integers v.place.Completion
 local notation "A" => 𝓞 ℚ
 
-variable [Fact (Irreducible (P.map (algebraMap ℤ ℚ)))]
+variable [Fact (Irreducible (Polynomial.map (algebraMap ℤ ℚ) P))]
 variable [NumberField (monogenicRationalAlgebra4 P)]
 
 /-- The exact completed-order coefficient is precisely the coefficient
@@ -138,7 +141,6 @@ theorem quarticLocalOrderIdealCount4_eq (n : ℕ) :
       exact (map_intCast v.intHom (a i)).symm
     · exact (map_intCast v.intHom c).symm
   rw [hp]
-  rfl
 
 end Quartic
 
