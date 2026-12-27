@@ -46,9 +46,6 @@ def monogenicCompletionEquiv4 (b n : ℕ)
   rw [steinbergCharPoly_map]
   apply Associated.of_eq
   congr 1
-  · funext i
-    exact completionIntegerQuotPowEquiv4_mk v b (a i)
-  · exact completionIntegerQuotPowEquiv4_mk v b c
 
 /-- The completed local ideal count matches the actual rational
 primary count, without replacing the completed order by a proxy. -/
@@ -75,8 +72,9 @@ theorem primaryIdeal_count_eq_completion4 (k n : ℕ)
 are exactly the completed local ideal counts. -/
 theorem localization_idealCount_eq_completion4 (k n : ℕ)
     (a : Fin (n-1) → A) (c : A) :
-    localIdealCount (PrimeDVR v) n (fun i => algebraMap A (PrimeDVR v) (a i))
-      (algebraMap A (PrimeDVR v) c) k =
+    let L := PrimeDVR v
+    localIdealCount L n (fun i => algebraMap A L (a i))
+      (algebraMap A L c) k =
     localIdealCount O n (fun i => v.intHom (a i)) (v.intHom c) k :=
   (primaryIdeal_count_eq_local v k n a c).symm.trans
     (primaryIdeal_count_eq_completion4 v k n a c)
