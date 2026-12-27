@@ -25,9 +25,6 @@ private theorem oriented (F : ℝ×ℝ→ℝ) (R U : ℝ→ℝ) {z : ℂ} {k q :
   · rw [(chiral_partials F R U I D rLine uLine).2]
     apply Complex.ext <;> simp [Complex.mul_re,Complex.mul_im,Complex.sub_re,Complex.sub_im] <;> ring
 
-private theorem d_germ (s : ℂ) {f g : ℂ→ℂ} {z:ℂ} (h : f=ᶠ[𝓝 z]g) :
-    d s f z=d s g z := by unfold d;rw [h.fderiv_eq]
-
 structure FrameValues (l M a : ℝ) (R U : ℝ→ℝ) (z : ℂ) : Prop where
   hPlus : (metricFrame l M a R U).H I z =
     ⟨R z.re*dr l M a (R z.re)/sig a (R z.re) (U z.im),
@@ -88,7 +85,7 @@ theorem frame_values {l M a : ℝ} (R U : ℝ→ℝ) {z:ℂ} (hl : 0≤l) (hM : 
   have Hm : b.H (-I) z=⟨r*k/sig a r u,a^2*u*q/sig a r u⟩ := by
     rw [OrbitFrame.H,cfEq,cf.1];dsimp only [S];rw [sr,su];apply Complex.ext <;> dsimp <;>ring
   have den : b.L z=physicalL l M a r u := by
-    rw [OrbitFrame.L,d_germ _ eqR,lf.1,←lapseGradient_eq hl hu hd]
+    rw [OrbitFrame.L,chiral_congr _ eqR,lf.1,←lapseGradient_eq hl hu hd]
     dsimp only [lapseGradient,G];rw [qeq]
   refine ⟨Hp,Hm,den,?_,?_⟩
   · unfold OrbitFrame.B OrbitFrame.spin
@@ -97,7 +94,7 @@ theorem frame_values {l M a : ℝ} (R U : ℝ→ℝ) {z:ℂ} (hl : 0≤l) (hM : 
     apply Complex.ext <;> simp [coulombConnection,H,Y,A,Complex.mul_re,Complex.mul_im,
       Complex.add_re,Complex.add_im,Complex.div_ofReal_re,Complex.div_ofReal_im] <;> ring
   · unfold OrbitFrame.A OrbitFrame.C OrbitFrame.spin
-    rw [d_germ _ eqS,d_germ _ eqS,show OrbitFrame.realField b.Y=pulled Y R U from rfl,
+    rw [chiral_congr _ eqS,chiral_congr _ eqS,show OrbitFrame.realField b.Y=pulled Y R U from rfl,
       ff.1,ff.2,yf.1,yf.2,V2,qeq]
     apply Prod.ext <;> apply Complex.ext <;> simp [chiralPair,b,metricFrame,F,Y,A,
       Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,Complex.div_ofReal_re,Complex.div_ofReal_im] <;> ring

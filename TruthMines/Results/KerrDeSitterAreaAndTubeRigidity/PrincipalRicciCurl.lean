@@ -15,9 +15,6 @@ open scoped ComplexConjugate Topology
 namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Background
 open FourCurrent Gauge Radial
 
-theorem chiral_congr (s:ℂ) {z:ℂ} {f g:ℂ→ℂ} (h:f=ᶠ[𝓝 z]g) : d s f z=d s g z:=by
-  unfold d;rw [h.fderiv_eq]
-
 private theorem half_diff {f g:ℂ→ℂ} {z:ℂ} (s:ℂ) (hf:DifferentiableAt ℝ f z) (hg:DifferentiableAt ℝ g z) :
     let a:=fun p=>(f p+g p)/2; let b:=fun p=>(f p-g p)/2
     DifferentiableAt ℝ a z ∧ DifferentiableAt ℝ b z ∧

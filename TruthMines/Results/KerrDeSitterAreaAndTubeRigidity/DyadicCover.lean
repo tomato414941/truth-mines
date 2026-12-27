@@ -182,25 +182,4 @@ def halves (i : I) : I × I :=
   let m := (i.lo+i.hi)/2
   (⟨i.lo,m⟩,⟨m,i.hi⟩)
 
-def split (b : Box) : Box × Box :=
-  let p := width b.p 25; let a := width b.a 25
-  let z := width b.z 30; let r := width b.r 18
-  if p ≥ max a (max z r) then
-    let (l,h) := halves b.p
-    ({b with p := l},{b with p := h})
-  else if a ≥ max z r then
-    let (l,h) := halves b.a
-    ({b with a := l},{b with a := h})
-  else if z ≥ r then
-    let (l,h) := halves b.z
-    ({b with z := l},{b with z := h})
-  else
-    let (l,h) := halves b.r
-    ({b with r := l},{b with r := h})
-
-/-- Depth is fuel only. Exhaustion fails, never succeeds by default. -/
-def cover (s : Bool) : Nat → Box → Bool
-  | 0, b => test s b
-  | n+1, b => test s b || ((cover s n (split b).1) && (cover s n (split b).2))
-
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Enclosure

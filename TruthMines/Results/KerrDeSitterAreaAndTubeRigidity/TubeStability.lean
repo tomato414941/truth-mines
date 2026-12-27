@@ -38,7 +38,7 @@ private theorem square_perturb {z z' : ℂ} {n e a b : ℝ}
   rw [← Complex.sq_norm,← Complex.sq_norm, sq_sub_sq,abs_mul,abs_of_nonneg hsum]
   nlinarith only [mul_le_mul (k.trans d) sum hsum (mul_nonneg (mul_nonneg b0 eps) np)]
 
-private theorem product_perturb {u u' v v' : ℂ} {n e a b c d : ℝ}
+theorem product_perturb {u u' v v' : ℂ} {n e a b c d : ℝ}
     (en : 0≤e) (eu : e≤1) (np : 0≤n) (a0 : 0≤a) (c0 : 0≤c) (_d0 : 0≤d)
     (hu : ‖u‖≤a*n) (hv : ‖v‖≤b*n) (hdu : ‖u'-u‖≤c*e*n) (hdv : ‖v'-v‖≤d*e*n) :
     ‖u'*v'-u*v‖ ≤ (c*b+(a+c)*d)*e*n^2 := by

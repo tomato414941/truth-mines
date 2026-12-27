@@ -41,8 +41,9 @@ def RigidInTube (l M a rp rc : ℝ) : Prop :=
       t*‖b.A z‖≤N ∧ t*‖b.C z‖≤N),
     (∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, let z:=equivRealProdCLM.symm p
       b.T z=0 ∧ b.Udefect z=0 ∧ b.Np z= -b.E z ∧ b.Nm z= -b.E z) ∧
-    ((∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, b.E (equivRealProdCLM.symm p)=0) ∨
-      (∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, b.E (equivRealProdCLM.symm p)≠0))
+    ((∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, b.E (equivRealProdCLM.symm p)≠0) ∨
+      ((∀p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, b.E (equivRealProdCLM.symm p)=0) ∧
+       ¬ (∀s∈Ioo rp rc, ∃p∈Ioo x₀ x₁ ×ˢ Ioo y₀ y₁, r p=s ∧ u p=0)))
 
 def RealizedExterior (l M a rp rc : ℝ) : Prop :=
     ∃ X Y N : ℝ, 0<X ∧ 0<Y ∧ 0≤N ∧ ∃ (R U : ℝ→ℝ) (b : OrbitFrame),
@@ -55,7 +56,7 @@ def RealizedExterior (l M a rp rc : ℝ) : Prop :=
       rp<r ∧ r<rc ∧ |u|<1 ∧ 0<b.U z ∧ 0<b.V z ∧ b.Regular z ∧ b.Equations (3*l) z ∧
       b.V z=Real.sqrt (axial l M a r u) ∧ b.U z*b.V z=rho l M a r u ∧
       b.a z=Real.log (sig a r u)/2 ∧ b.Y z=twist l M a r u ∧ b.boost z=boost l M a r u ∧
-      b.E z=(M:ℂ)/((r:ℂ)+Complex.I*((a:ℂ)*u))^3 ∧
+      b.E z=(M:ℂ)/((r:ℂ)+Complex.I*((a:ℂ)*u))^3 ∧ b.E z≠0 ∧
       (b.A z,b.C z)=chiralPair l M a r u ∧ b.B z=coulombConnection l M a r u ∧
       b.L z=physicalL l M a r u ∧ b.energy (3*l) z=physicalEnergy l M a r u ∧
       |b.weight z|≤N ∧ b.T z=0 ∧ b.Udefect z=0 ∧ b.P z=0 ∧ b.Q z=0 ∧

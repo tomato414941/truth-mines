@@ -98,13 +98,4 @@ def withBox (b : Box) (k : Box → Bool) : Bool :=
 theorem withBox_eq (b : Box) (k : Box → Bool) : withBox b k = k b := by
   simp only [withBox,withI_eq]
 
-def strictCover (s : Bool) : Nat → Box → Bool
-  | 0, b => strictTest s b
-  | n+1, b => strictTest s b || (withBox (split b).1 (strictCover s n) && withBox (split b).2 (strictCover s n))
-
-theorem strictCover_eq (s : Bool) (n : Nat) (b : Box) : strictCover s n b = cover s n b := by
-  induction n generalizing b with
-  | zero => exact strictTest_eq s b
-  | succ n ih => simp only [strictCover,cover,strictTest_eq,withBox_eq,ih]
-
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Enclosure

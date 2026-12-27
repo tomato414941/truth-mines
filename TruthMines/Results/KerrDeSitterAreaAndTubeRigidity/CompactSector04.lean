@@ -5,5 +5,5 @@ public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.CertificateSear
 @[expose] public section
 namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Enclosure
 set_option maxHeartbeats 1350000
-certify_region cP6 plus "6"
+certify_region cP6 plus "6" using (by decide +kernel)
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Enclosure

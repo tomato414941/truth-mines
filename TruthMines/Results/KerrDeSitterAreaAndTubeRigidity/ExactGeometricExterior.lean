@@ -30,9 +30,10 @@ theorem exact_geometric_exterior {l M a rm rp rc:ℝ} (hl:0<l) (hm:0≤rm) (mr:r
   let b:=metricFrame l M a R U
   have rp0:=hm.trans_lt mr;have rc0:=rp0.trans pc
   obtain ⟨_,mass,_⟩:=vieta_of_three_horizons mr pc h₀ h₁ h₂
-  have mp : 0≤M:=by
-    nlinarith only [mass,mul_nonneg hl.le (mul_nonneg (mul_nonneg (add_nonneg rp0.le rc0.le)
-      (add_nonneg hm rp0.le)) (add_nonneg hm rc0.le))]
+  have mPos : 0<M:=by
+    nlinarith only [mass,mul_pos hl (mul_pos (mul_pos (add_pos rp0 rc0)
+      (add_pos_of_nonneg_of_pos hm rp0)) (add_pos_of_nonneg_of_pos hm rc0))]
+  have mp:=mPos.le
   have chart (z:ℂ) (ix:z.re∈Ioo 0 X) (iy:z.im∈Ioo 0 Y) : ChartPoint l M a R U z:=by
     obtain ⟨lo,hi,u0,dR,dU,_⟩:=bounds z ix iy
     have hrad : 0<delta l M a (R z.re):=by
@@ -60,7 +61,10 @@ theorem exact_geometric_exterior {l M a rm rp rc:ℝ} (hl:0<l) (hm:0≤rm) (mr:r
     rw [OrbitFrame.energy,v.density,sigv,physicalEnergy];ring
   obtain ⟨lo,hi,u0,_,_,_,_,ac,wt,wn,_,_,_,_,atop,ctop⟩:=bounds z ix iy
   have f:=frame_values R U hl.le mp p.radius p.axis p.radial p.rLine p.uLine
-  refine ⟨lo,hi,u0,e.1,e.2.1,e.2.2.1,e.2.2.2,rfl,uv,rfl,rfl,rfl,rfl,
+  have zz : (r:ℂ)+I*((a:ℂ)*u)≠0:=by
+    intro h;exact p.radius.ne' (by simpa [Complex.mul_re] using congrArg Complex.re h)
+  have en : b.E z≠0:=div_ne_zero (by exact_mod_cast mPos.ne') (pow_ne_zero 3 zz)
+  refine ⟨lo,hi,u0,e.1,e.2.1,e.2.2.1,e.2.2.2,rfl,uv,rfl,rfl,rfl,rfl,en,
     f.chiral,v.potential,v.density,energy,?_,d.1,d.2.1,d.2.2.1,d.2.2.2,?_,?_⟩
   · rw [OrbitFrame.weight,uv,←wt];exact wn
   · rw [v.chiralP];exact atop

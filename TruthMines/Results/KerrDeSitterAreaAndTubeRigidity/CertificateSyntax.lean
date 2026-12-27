@@ -36,12 +36,6 @@ macro_rules
     let p := xs[0]!; let a := xs[1]!; let z := xs[2]!; let r := xs[3]!
     `((⟨$p,$a,$z,$r⟩ : Box))
 
-syntax "replay_piece " ident term:max str num num : command
-macro_rules
-  | `(replay_piece $nm:ident $sg:term $path:str $n:num $bits:num) =>
-    `(theorem $nm : Verified $sg (dyadic_box% $path) :=
-      replay_one (fuel:=$n) (bits:=$bits) (by decide +kernel))
-
 syntax "join_pieces " ident term:max str num ident ident : command
 macro_rules
   | `(join_pieces $nm:ident $sg:term $path:str $ax:num $l:ident $r:ident) =>

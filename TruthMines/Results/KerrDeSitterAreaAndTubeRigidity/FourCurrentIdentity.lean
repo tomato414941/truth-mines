@@ -15,7 +15,11 @@ noncomputable section
 
 namespace TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.FourCurrent
 
-open scoped ComplexConjugate
+open scoped ComplexConjugate Topology
+open Filter
+
+theorem chiral_congr (s:ℂ) {z:ℂ} {f g:ℂ→ℂ} (h:f=ᶠ[𝓝 z]g) : d s f z=d s g z:=by
+  unfold d;rw [h.fderiv_eq]
 open Complex Filter
 open scoped Topology
 

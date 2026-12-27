@@ -66,34 +66,35 @@ private def boxAt (p : String) : Except String Box := do
 private def numeral (n : Nat) : TSyntax `num := ⟨Syntax.mkNumLit (toString n)⟩
 
 private partial def emitPlan (sg : TSyntax `term) (base : Name) (p suffix : String)
-    (t : Plan) : CommandElabM (TSyntax `ident) := do
+    (t : Plan) (proofTerm : TSyntax `term) : CommandElabM (TSyntax `ident) := do
   let nm := mkIdent (if suffix.isEmpty then base else base.appendAfter ("_"++suffix))
   let path := Syntax.mkStrLit p
   if t.size≤120 then
     let n := numeral t.size
     let bits := numeral t.bits
-    elabCommand (← `(replay_piece $nm $sg $path $n $bits))
+    elabCommand (← `(theorem $nm : Verified $sg (dyadic_box% $path) :=
+      replay_one (fuel:=$n) (bits:=$bits) $proofTerm))
     return nm
   else
     match t with
     | .leaf => throwError "internal size mismatch"
     | .node i _ l r =>
-      let left ← emitPlan sg base (p++toString (2*(i-1))) (suffix++"l") l
-      let right ← emitPlan sg base (p++toString (2*(i-1)+1)) (suffix++"r") r
+      let left ← emitPlan sg base (p++toString (2*(i-1))) (suffix++"l") l proofTerm
+      let right ← emitPlan sg base (p++toString (2*(i-1)+1)) (suffix++"r") r proofTerm
       let ax := numeral i
       elabCommand (← `(join_pieces $nm $sg $path $ax $left $right))
       return nm
 
-syntax "certify_region " ident ident str : command
+syntax "certify_region " ident ident str " using " term : command
 elab_rules : command
-  | `(certify_region $nm:ident $sg:ident $path:str) => do
+  | `(certify_region $nm:ident $sg:ident $path:str using $proofTerm:term) => do
     let s ← if sg.getId == `plus then pure true else if sg.getId == `minus then pure false
       else throwErrorAt sg "expected plus or minus"
     let p := path.getString
     let b ← match boxAt p with | .ok b => pure b | .error e => throwErrorAt path e
     let some t := buildPlan s 52 b | throwErrorAt path "depth exhausted without a verified cover"
     let sg ← if s then `(true) else `(false)
-    let _ ← emitPlan sg nm.getId p "" t
+    let _ ← emitPlan sg nm.getId p "" t proofTerm
     logInfo m!"{nm.getId}: {t.size} checked leaf-or-split instructions"
 
 end TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.Enclosure
