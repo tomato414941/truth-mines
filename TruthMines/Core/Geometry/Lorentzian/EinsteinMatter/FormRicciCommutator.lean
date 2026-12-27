@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.Geometry.Lorentzian.EinsteinMatter.MaxwellStress
 public import TruthMines.Core.Geometry.Lorentzian.CurvatureHessian
+public import TruthMines.Core.Geometry.Lorentzian.SpinThree.DirectionalCalculus
 import Mathlib.Analysis.Calculus.ContDiff.CPolynomial
 import Mathlib.Analysis.Calculus.VectorField
 import Mathlib.Geometry.Manifold.Algebra.LieGroup
@@ -82,12 +83,9 @@ theorem formTwo_eval_smoothOn (A : CoefficientSmoothForm E M ℝ 2)
   rw [eq] at h
   exact h.contMDiffWithinAt
 
-/-- Ordinary differentiation of a scalar function along an actual field. -/
-def scalarAlong (Y : Fld) (f : M → ℝ) (p : M) : ℝ := mvfderiv I₀ f p (Y p)
-
-theorem scalarAlong_smoothOn {U : Set M} (o : IsOpen U) (Y : Fld) (f : M → ℝ)
+theorem dir_real_smoothOn {U : Set M} (o : IsOpen U) (Y : Fld) (f : M → ℝ)
     (hY : CMDiff[U] ∞ (T% Y)) (hf : CMDiff[U] ∞ f) :
-    CMDiff[U] ∞ (scalarAlong Y f) := by
+    CMDiff[U] ∞ (SpinThree.dir Y f) := by
   intro p hp
   let X : TangentBundle I₀ M := TotalSpace.mk' E p (Y p)
   let Iℝ := 𝓘(ℝ,ℝ)
@@ -102,10 +100,10 @@ theorem scalarAlong_smoothOn {U : Set M} (o : IsOpen U) (Y : Fld) (f : M → ℝ
 /-- Scalar commutation in a normal pair of fields at the chosen point.
 It follows directly from the ordinary second derivative symmetry in
 the actual chart and the torsion-free Christoffel symmetry. -/
-theorem scalarAlong_commute_normal (D : Conn) (ht : D.torsion = 0) {p : M} (S T : Fld) (f : M → ℝ)
+theorem dir_real_commute_normal (D : Conn) (ht : D.torsion = 0) {p : M} (S T : Fld) (f : M → ℝ)
     (hS : MDiffAt (T% S) p) (hT : MDiffAt (T% T) p)
     (hf : ContMDiffAt I₀ 𝓘(ℝ,ℝ) ∞ f p) (zS : D S p = 0) (zT : D T p = 0) :
-    scalarAlong S (scalarAlong T f) p - scalarAlong T (scalarAlong S f) p = 0 := by
+    SpinThree.dir S (SpinThree.dir T f) p - SpinThree.dir T (SpinThree.dir S f) p = 0 := by
   let c := chartAt E p
   let y := c p
   let J : TangentSpace I₀ p →L[ℝ] E := mvfderiv I₀ c p
@@ -129,7 +127,7 @@ theorem scalarAlong_commute_normal (D : Conn) (ht : D.torsion = 0) {p : M} (S T 
       change MDifferentiableAt I₀ I₀ _ (c.symm (c p))
       rwa [c.left_inv hp]
     exact (h'.comp y ((contMDiffAt_symm_of_mem_maximalAtlas hc hy).mdifferentiableAt (by simp))).differentiableAt
-  have inn (Y : Fld) : (fun x => scalarAlong Y f (c.symm x)) =ᶠ[𝓝 y]
+  have inn (Y : Fld) : (fun x => SpinThree.dir Y f (c.symm x)) =ᶠ[𝓝 y]
       (fun x => fderiv ℝ F x (P Y x)) := by
     filter_upwards [c.open_target.mem_nhds hy] with x hx
     let q := c.symm x
@@ -140,16 +138,16 @@ theorem scalarAlong_commute_normal (D : Conn) (ht : D.torsion = 0) {p : M} (S T 
     rw [e,show c q = x from c.right_inv hx] at hr
     change (mfderiv I₀ 𝓘(ℝ,ℝ) f q) (Y q) = fderiv ℝ F x (P Y x)
     exact hr
-  have outer (Y Z : Fld) : scalarAlong Y (scalarAlong Z f) p =
+  have outer (Y Z : Fld) : SpinThree.dir Y (SpinThree.dir Z f) p =
       fderiv ℝ (fun x => fderiv ℝ F x (P Z x)) y (P Y y) := by
     rw [pval]
     have he : AtlasChart.field c (J (Y p)) p = Y p :=
       (AtlasChart.deriv_invertible c hc hp).injective (AtlasChart.push_field c hc (J (Y p)) hp)
     calc
-      _ = fderiv ℝ (fun x => scalarAlong Z f (c.symm x)) y (J (Y p)) := by
-        have hr := AtlasChart.rate c hc hp (scalarAlong Z f) (J (Y p))
+      _ = fderiv ℝ (fun x => SpinThree.dir Z f (c.symm x)) y (J (Y p)) := by
+        have hr := AtlasChart.rate c hc hp (SpinThree.dir Z f) (J (Y p))
         rw [he] at hr
-        change (mfderiv I₀ 𝓘(ℝ,ℝ) (scalarAlong Z f) p) (Y p) = _
+        change (mfderiv I₀ 𝓘(ℝ,ℝ) (SpinThree.dir Z f) p) (Y p) = _
         exact hr
       _ = _ := congrArg (fun f : E →L[ℝ] ℝ => f (J (Y p))) (inn Z).fderiv_eq
   have dp (Y Z : Fld) (hY : MDiffAt (T% Y) p) (zY : D Y p = 0) :
@@ -168,7 +166,7 @@ theorem scalarAlong_commute_normal (D : Conn) (ht : D.torsion = 0) {p : M} (S T 
     exact eq_neg_of_add_eq_zero_left e.symm
   have hb : VectorField.lieBracket ℝ (P S) (P T) y = 0 := by
     change fderiv ℝ (P T) y (P S y) - fderiv ℝ (P S) y (P T y) = 0
-    rw [dp T S hT zT,dp S T hS zS,pval,pval,torsionFree_symbol D ht p]
+    rw [dp T S hT zT,dp S T hS zS,pval,pval,AtlasChart.connectionSymbol_symmetric D ht c hc hp]
     abel
   rw [outer,outer,←VectorField.fderiv_apply_lieBracket hh (by simp) (hP T hT) (hP S hS),
     hb,map_zero]
@@ -182,7 +180,7 @@ def twoFormFirstOnFields (D : Conn) (A : CoefficientSmoothForm E M ℝ 2) (T X Y
 theorem twoFormFirst_eqOn (D : Conn) (A : CoefficientSmoothForm E M ℝ 2) {U : Set M}
     (o : IsOpen U) (T X Y : Fld) (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y)) :
     Set.EqOn (twoFormFirstOnFields D A T X Y)
-      (scalarAlong T (fun q => formTwo A q (X q) (Y q)) -
+      (SpinThree.dir T (fun q => formTwo A q (X q) (Y q)) -
         (fun q => formTwo A q (along D T X q) (Y q)) -
         (fun q => formTwo A q (X q) (along D T Y q))) U := by
   intro q hq
@@ -199,7 +197,7 @@ theorem twoFormFirst_smoothOn (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContM
     (o : IsOpen U) (T X Y : Fld) (hT : CMDiff[U] ∞ (T% T))
     (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y)) :
     CMDiff[U] ∞ (twoFormFirstOnFields D A T X Y) := by
-  have a := scalarAlong_smoothOn o T _ hT (formTwo_eval_smoothOn A o X Y hX hY)
+  have a := dir_real_smoothOn o T _ hT (formTwo_eval_smoothOn A o X Y hX hY)
   have b := formTwo_eval_smoothOn A o (along D T X) Y
     (CurvatureHessian.along_contMDiffOn D hs o T X hT hX) hY
   have c := formTwo_eval_smoothOn A o X (along D T Y) hX
@@ -209,11 +207,11 @@ theorem twoFormFirst_smoothOn (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContM
 private theorem twoFormFirst_rate (D : Conn) (hs : ∀ U : Set M, IsOpen U → ContMDiffCovariantDerivativeOn (I:=I₀) (V:=(TangentSpace I₀ : M → Type _)) E ∞ D.toFun U) (A : CoefficientSmoothForm E M ℝ 2) {U : Set M}
     (o : IsOpen U) {p : M} (hp : p ∈ U) (S T X Y : Fld)
     (hT : CMDiff[U] ∞ (T% T)) (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y)) :
-    scalarAlong S (twoFormFirstOnFields D A T X Y) p =
-      scalarAlong S (scalarAlong T (fun q => formTwo A q (X q) (Y q))) p -
-      scalarAlong S (fun q => formTwo A q (along D T X q) (Y q)) p -
-      scalarAlong S (fun q => formTwo A q (X q) (along D T Y q)) p := by
-  have a := ((scalarAlong_smoothOn o T _ hT (formTwo_eval_smoothOn A o X Y hX hY) p hp).contMDiffAt
+    SpinThree.dir S (twoFormFirstOnFields D A T X Y) p =
+      SpinThree.dir S (SpinThree.dir T (fun q => formTwo A q (X q) (Y q))) p -
+      SpinThree.dir S (fun q => formTwo A q (along D T X q) (Y q)) p -
+      SpinThree.dir S (fun q => formTwo A q (X q) (along D T Y q)) p := by
+  have a := ((dir_real_smoothOn o T _ hT (formTwo_eval_smoothOn A o X Y hX hY) p hp).contMDiffAt
     (o.mem_nhds hp)).mdifferentiableAt (by simp)
   have b := ((formTwo_eval_smoothOn A o (along D T X) Y
     (CurvatureHessian.along_contMDiffOn D hs o T X hT hX) hY p hp).contMDiffAt
@@ -222,7 +220,7 @@ private theorem twoFormFirst_rate (D : Conn) (hs : ∀ U : Set M, IsOpen U → C
     (CurvatureHessian.along_contMDiffOn D hs o T Y hT hY) p hp).contMDiffAt
       (o.mem_nhds hp)).mdifferentiableAt (by simp)
   have e := (twoFormFirst_eqOn D A o T X Y hX hY).eventuallyEq_of_mem (o.mem_nhds hp)
-  unfold scalarAlong
+  unfold SpinThree.dir
   have hsame := ScalarFirstJet.Same.of_eventually e ((a.sub b).sub c)
   rw [hsame.derivative (S p),mvfderiv_sub (a.sub b) c,mvfderiv_sub a b]
   rfl
@@ -234,8 +232,8 @@ theorem twoForm_normal_commutation (D : Conn) (hs : ∀ U : Set M, IsOpen U → 
     (hS : CMDiff[U] ∞ (T% S)) (hT : CMDiff[U] ∞ (T% T))
     (hX : CMDiff[U] ∞ (T% X)) (hY : CMDiff[U] ∞ (T% Y))
     (zS : D S p = 0) (zT : D T p = 0) (zX : D X p = 0) (zY : D Y p = 0) :
-    scalarAlong S (twoFormFirstOnFields D A T X Y) p -
-      scalarAlong T (twoFormFirstOnFields D A S X Y) p =
+    SpinThree.dir S (twoFormFirstOnFields D A T X Y) p -
+      SpinThree.dir T (twoFormFirstOnFields D A S X Y) p =
       -formTwo A p (curvatureTensor D hs ht p (S p) (T p) (X p)) (Y p) -
       formTwo A p (X p) (curvatureTensor D hs ht p (S p) (T p) (Y p)) := by
   have dS := ((hS p hp).contMDiffAt (o.mem_nhds hp)).mdifferentiableAt (by simp)
@@ -255,24 +253,24 @@ theorem twoForm_normal_commutation (D : Conn) (hs : ∀ U : Set M, IsOpen U → 
     (((CurvatureHessian.along_contMDiffOn D hs o V W hV hW) p hp).contMDiffAt
       (o.mem_nhds hp)).mdifferentiableAt (by simp)
   have dr₁ (V W : Fld) (hW : CMDiff[U] ∞ (T% W)) :
-      scalarAlong V (fun q => formTwo A q (along D W X q) (Y q)) p =
+      SpinThree.dir V (fun q => formTwo A q (along D W X q) (Y q)) p =
         formTwo A p (D (along D W X) p (V p)) (Y p) := by
     have h := bilinearCovariantDerivative_apply D (formTwo A) p (formTwo_differentiable D A p)
       (along D W X) Y (dAlong W X hW hX) dY (V p)
     rw [normalAlong W X zX] at h
     simp only [map_zero,zero_apply,ContinuousLinearMap.flip_apply,sub_zero] at h
-    unfold scalarAlong
+    unfold SpinThree.dir
     linarith only [h]
   have dr₂ (V W : Fld) (hW : CMDiff[U] ∞ (T% W)) :
-      scalarAlong V (fun q => formTwo A q (X q) (along D W Y q)) p =
+      SpinThree.dir V (fun q => formTwo A q (X q) (along D W Y q)) p =
         formTwo A p (X p) (D (along D W Y) p (V p)) := by
     have h := bilinearCovariantDerivative_apply D (formTwo A) p (formTwo_differentiable D A p)
       X (along D W Y) dX (dAlong W Y hW hY) (V p)
     rw [normalAlong W Y zY] at h
     simp only [map_zero,zero_apply,ContinuousLinearMap.flip_apply,sub_zero] at h
-    unfold scalarAlong
+    unfold SpinThree.dir
     linarith only [h]
-  have sc := scalarAlong_commute_normal D ht S T (fun q => formTwo A q (X q) (Y q))
+  have sc := dir_real_commute_normal D ht S T (fun q => formTwo A q (X q) (Y q))
     dS dT ((formTwo_eval_smoothOn A o X Y hX hY p hp).contMDiffAt (o.mem_nhds hp)) zS zT
   have curv (V : Fld) (hV : CMDiff[U] ∞ (T% V)) :
       curvatureTensor D hs ht p (S p) (T p) (V p) =

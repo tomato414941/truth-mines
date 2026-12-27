@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.ChartCurvature
+import TruthMines.Core.Geometry.Lorentzian.GeodesicExponential.NormalMetricChart
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.SmoothForm
 import Mathlib.Analysis.Calculus.FDeriv.ContinuousAlternatingMap
 import Mathlib.Tactic.Abel
@@ -161,21 +162,6 @@ theorem covariantFormRate_eqAt {k : ℕ} (D : Conn)
   rw [Finset.sum_add_distrib]
   abel
 
-/-- The Christoffel symbol of the actual torsion-free connection is
-symmetric in its two chart inputs. -/
-theorem torsionFree_symbol (D : Conn) (ht : D.torsion = 0) (p : M) (u v : E) :
-    AtlasChart.connectionSymbol (Module.finBasis ℝ E) (chartAt E p) D p u v =
-      AtlasChart.connectionSymbol (Module.finBasis ℝ E) (chartAt E p) D p v u := by
-  let c := chartAt E p
-  have hc : c ∈ IsManifold.maximalAtlas I₀ ∞ M := chart_mem_maximalAtlas p
-  have hp : p ∈ c.source := mem_chart_source E p
-  rw [AtlasChart.connectionSymbol_apply _ c hc D hp, AtlasChart.connectionSymbol_apply _ c hc D hp]
-  have h := D.torsion_eq_zero_iff.mp ht (AtlasChart.field_mdifferentiable c hc v hp)
-    (AtlasChart.field_mdifferentiable c hc u hp)
-  rw [AtlasChart.field_bracket c hc _ _ hp] at h
-  exact congrArg (fun w => mfderiv I₀ I₀ c p w) (sub_eq_zero.mp h)
-
-
 /-- A two-form is skew in its two actual slots. -/
 theorem formTwo_swap {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
     (A : V [⋀^Fin 2]→L[ℝ] ℝ) (u v : V) : A ![u,v] = -A ![v,u] := by
@@ -240,7 +226,8 @@ theorem exteriorDerivative_one_eq (D : Conn) (ht : D.torsion = 0)
   simp only [pow_zero,pow_one,one_zsmul,neg_one_zsmul]
   rw [fderiv_continuousAlternatingMap_apply_const_apply hB,
     fderiv_continuousAlternatingMap_apply_const_apply hB]
-  have hs : T (J v) (J u) = T (J u) (J v) := torsionFree_symbol D ht p _ _
+  have hs : T (J v) (J u) = T (J u) (J v) := AtlasChart.connectionSymbol_symmetric D ht (chartAt E p)
+    (chart_mem_maximalAtlas p) (mem_chart_source E p) _ _
   rw [hs]
   ring
 
@@ -309,9 +296,12 @@ theorem exteriorDerivative_two_eq (D : Conn) (ht : D.torsion = 0)
   rw [fderiv_continuousAlternatingMap_apply_const_apply hB,
     fderiv_continuousAlternatingMap_apply_const_apply hB,
     fderiv_continuousAlternatingMap_apply_const_apply hB]
-  have h₁ : T (J v) (J u) = T (J u) (J v) := torsionFree_symbol D ht p _ _
-  have h₂ : T (J w) (J u) = T (J u) (J w) := torsionFree_symbol D ht p _ _
-  have h₃ : T (J w) (J v) = T (J v) (J w) := torsionFree_symbol D ht p _ _
+  have h₁ : T (J v) (J u) = T (J u) (J v) := AtlasChart.connectionSymbol_symmetric D ht (chartAt E p)
+    (chart_mem_maximalAtlas p) (mem_chart_source E p) _ _
+  have h₂ : T (J w) (J u) = T (J u) (J w) := AtlasChart.connectionSymbol_symmetric D ht (chartAt E p)
+    (chart_mem_maximalAtlas p) (mem_chart_source E p) _ _
+  have h₃ : T (J w) (J v) = T (J v) (J w) := AtlasChart.connectionSymbol_symmetric D ht (chartAt E p)
+    (chart_mem_maximalAtlas p) (mem_chart_source E p) _ _
   rw [h₁,h₂,h₃, formTwo_swap (B y) (J v) (T (J u) (J w))]
   ring
 

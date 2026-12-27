@@ -114,7 +114,8 @@ variable (ht : D.torsion = 0)
 
 /-- The actual scalar equation `□φ = V'(φ)`, for the native scalar field
 and its potential. It uses the same geometric wave operator as the
-stress-energy identity. -/
+stress-energy identity. For the classical field equation the potential
+is smooth, as required by the conservation theorem below. -/
 def ScalarEquation (D : Conn) (G : LorentzianMetric I₀ M) (φ : M → ℝ) (hφ : ContMDiff I₀ 𝓘(ℝ,ℝ) ∞ φ) (V : ℝ → ℝ) : Prop :=
   ∀ p, scalarWave G.toPseudoRiemannianMetric D φ hφ p = deriv V (φ p)
 

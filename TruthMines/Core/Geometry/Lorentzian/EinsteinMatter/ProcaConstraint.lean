@@ -52,9 +52,9 @@ theorem maxwellCurrent_normal_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn
     (X : ι → Fld) (hX : ∀ i, CMDiff[U] ∞ (T% (X i))) (hx : ∀ i, X i p = b i)
     (hz : ∀ i, D (X i) p = 0) (Y Z : Fld) (hY : CMDiff[U] ∞ (T% Y)) :
     MDiffAt (fun q => maxwellCurrent g D A q (Y q)) p ∧
-      scalarAlong Z (fun q => maxwellCurrent g D A q (Y q)) p =
+      SpinThree.dir Z (fun q => maxwellCurrent g D A q (Y q)) p =
         ∑ i, ∑ j, (ChartMetricGram.gram g p b)⁻¹ i j *
-          scalarAlong Z (twoFormFirstOnFields D A (X j) (X i) Y) p := by
+          SpinThree.dir Z (twoFormFirstOnFields D A (X j) (X i) Y) p := by
   classical
   have dx (i : ι) : MDiffAt (T% (X i)) p :=
     ((hX i p hp).contMDiffAt (o.mem_nhds hp)).mdifferentiableAt (by simp)
@@ -84,7 +84,7 @@ theorem maxwellCurrent_normal_rate (g : PseudoRiemannianMetric I₀ M) (D : Conn
       (same i j).mul (ScalarFirstJet.Same.self (hP i j))
   have htotal := (ScalarFirstJet.Same.of_eventually eq hsum.differentiable_left).trans hsum
   refine ⟨htotal.differentiable_left, ?_⟩
-  unfold scalarAlong
+  unfold SpinThree.dir
   rw [htotal.derivative (Z p)]
   have dterm (i j : ι) : MDiffAt (C i j * P i j) p := mdifferentiableAt_const.mul (hP i j)
   rw [ScalarFirstJet.rate_sum _ (fun i => MDifferentiableAt.sum fun j _ => dterm i j)]
@@ -227,9 +227,9 @@ theorem maxwellCurrent_multiple_trace_zero (D : Conn)
   choose X hx hz hX using (fun i : ι => NormalFrame.exists_normal_extension D c hchart hp (b i))
   have dx (i : ι) : MDiffAt (T% (X i)) p :=
     ((hX i p hp).contMDiffAt (c.open_source.mem_nhds hp)).mdifferentiableAt (by simp)
-  let T (j i : ι) := scalarAlong (X j) (twoFormFirstOnFields D A (X i) (X i) (X j)) p
+  let T (j i : ι) := SpinThree.dir (X j) (twoFormFirstOnFields D A (X i) (X i) (X j)) p
   have hrate (j : ι) :
-      scalarAlong (X j) (fun q => maxwellCurrent g D A q (X j q)) p =
+      SpinThree.dir (X j) (fun q => maxwellCurrent g D A q (X j q)) p =
         ∑ i, ε i * T j i := by
     have h := (maxwellCurrent_normal_rate g D hm hs A c.open_source hp b X hX hx hz
       (X j) (X j) (hX j)).2
@@ -243,12 +243,12 @@ theorem maxwellCurrent_multiple_trace_zero (D : Conn)
       simp [Matrix.diagonal_apply,Ne.symm hk]
     · simp
   have hmrate (j : ι) :
-      scalarAlong (X j) (fun q => maxwellCurrent g D A q (X j q)) p =
+      SpinThree.dir (X j) (fun q => maxwellCurrent g D A q (X j q)) p =
         μ * covariantOneForm D B p (b j) (b j) := by
     have eq : (fun q => maxwellCurrent g D A q (X j q)) =
         (fun _ : M => μ) * (fun q => formOne B q (X j q)) := by
       funext q; rw [hEq]; rfl
-    unfold scalarAlong
+    unfold SpinThree.dir
     rw [eq,mvfderiv_mul (show MDiffAt (fun _ : M => μ) p from mdifferentiableAt_const)
       (oneForm_pair_mdifferentiable D B p (X j) (dx j))]
     have h := covariantOneForm_apply D B p (X j) (dx j) (X j p)
@@ -280,8 +280,8 @@ theorem maxwellCurrent_multiple_trace_zero (D : Conn)
       funext q
       exact covariantTwoForm_skew D A q _ _ _
     rw [e] at h
-    have ed : scalarAlong (X i) (-twoFormFirstOnFields D A (X j) (X j) (X i)) p = -T i j := by
-      unfold scalarAlong T
+    have ed : SpinThree.dir (X i) (-twoFormFirstOnFields D A (X j) (X j) (X i)) p = -T i j := by
+      unfold SpinThree.dir T
       rw [mvfderiv_neg,neg_apply]
       rfl
     rw [ed] at h
@@ -320,7 +320,8 @@ theorem maxwellCurrent_multiple_trace_zero (D : Conn)
   linarith only [hmain]
 
 /-- The source-free massive Proca equation for a real one-form, with its
-actual field strength defined by exterior differentiation. -/
+actual field strength defined by exterior differentiation; the physical
+massive case has μ > 0. -/
 def ProcaEquation (g : PseudoRiemannianMetric I₀ M) (D : Conn) (A : CoefficientSmoothForm E M ℝ 1) (μ : ℝ) : Prop :=
   ∀ q, maxwellCurrent g D A.exteriorDerivative q = μ • formOne A q
 
