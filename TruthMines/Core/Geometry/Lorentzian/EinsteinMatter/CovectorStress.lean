@@ -16,7 +16,7 @@ conservation; the same covector identity supplies the Proca mass term.
 @[expose] public noncomputable section
 set_option backward.isDefEq.respectTransparency false
 open Bundle Set Filter FiberBundle IsManifold
-open scoped ContDiff Manifold Topology BigOperators
+open scoped ContDiff Manifold Topology BigOperators Matrix
 
 namespace TruthMines.Core.Geometry.Lorentzian
 open TruthMines.Core.Geometry.Hodge SpacelikeMarking
@@ -26,15 +26,13 @@ variable {E M : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace
 local notation "I₀" => 𝓘(ℝ,E)
 local notation "Fld" => PseudoRiemannianMetric.TangentField I₀ M
 local notation "Conn" => CovariantDerivative I₀ E (TangentSpace I₀ : M → Type _)
-variable (g : PseudoRiemannianMetric I₀ M)
-
 namespace PseudoRiemannianMetric
-variable (p : M)
+variable (g : PseudoRiemannianMetric I₀ M) (p : M)
 local notation "V" => TangentSpace I₀ p
-local notation "Dual" => V →L[ℝ] ℝ
+local notation "Dual" => (V →L[ℝ] ℝ)
 
 /-- The inverse metric applied to two genuine covectors. -/
-def covectorPair (α β : Dual) : ℝ := β ((g.musical p).symm α.toLinearMap)
+def covectorPair (g : PseudoRiemannianMetric I₀ M) (p : M) (α β : TangentSpace I₀ p →L[ℝ] ℝ) : ℝ := β ((g.musical p).symm α.toLinearMap)
 
 /-- The inverse-metric pairing is precisely the intrinsic metric contraction
 of the ordinary covector tensor product. -/
@@ -45,7 +43,7 @@ theorem covectorPair_eq_metricTrace (α β : Dual) :
   have ha : α.toLinearMap = ∑ i, α (b i) • b.coord i := by
     apply b.ext
     intro j
-    simp [LinearMap.sum_apply,Module.Basis.coord_apply]
+    simp [LinearMap.sum_apply,Module.Basis.coord_apply,Module.Basis.repr_self,Finsupp.single_apply,mul_ite]
   rw [g.metricTrace_in_basis p b]
   unfold covectorPair
   rw [ha,map_sum,map_sum]
@@ -79,7 +77,7 @@ theorem covectorPair_in_basis (b : Module.Basis ι ℝ V) (α β : Dual) :
 
 end PseudoRiemannianMetric
 
-variable (D : Conn) (hc : g.Compatible D)
+variable (g : PseudoRiemannianMetric I₀ M) (D : Conn) (hc : g.Compatible D)
 
 /-- Squared inverse-metric norm of an actual covector field (not necessarily
 nonnegative in the Lorentzian signature). -/
@@ -210,7 +208,7 @@ namespace PseudoRiemannianMetric
 
 /-- The inverse metric is symmetric, so the trace of a bilinear tensor
 does not change when its covariant arguments are interchanged. -/
-theorem metricTrace_flip (p : M) (B : TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p →L[ℝ] ℝ) :
+theorem metricTrace_flip (g : PseudoRiemannianMetric I₀ M) (p : M) (B : TangentSpace I₀ p →L[ℝ] TangentSpace I₀ p →L[ℝ] ℝ) :
     g.metricTrace p B.flip = g.metricTrace p B := by
   classical
   let b := Module.finBasis ℝ (TangentSpace I₀ p)
