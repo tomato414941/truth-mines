@@ -31,8 +31,8 @@ local notation "F" => Place.Completion (Place.fin v)
 local notation "O" => integers F
 local notation "W" => Place.Above (algebraMap ℚ E₀) (Place.fin v)
 local notation "B" => monogenicLocalProduct4 P v
-local notation "R₀" => ((monogenicLocalOrderEmbed4 P v).range)
-local notation "d" => ((monogenicLocalIntegralPoly4 P v).natDegree)
+local notation "R₀" => (RingHom.range (monogenicLocalOrderEmbed4 P v))
+local notation "d" => (Polynomial.natDegree (monogenicLocalIntegralPoly4 P v))
 
 @[reducible] local instance localAboveNormedAlgebraGor4 (w : W) : NormedAlgebra F w.val.Completion :=
   Place.Above.algebra w
