@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.SymplecticTorus.Affine
 import Mathlib.LinearAlgebra.Dimension.Constructions
-import Mathlib.Analysis.InnerProductSpace.Orthonormal
+public import TruthMines.Results.SymplecticTorus.Four
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
@@ -17,7 +17,6 @@ namespace TruthMines.Results.SymplecticTorus.Action
 variable {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [Group G] {Λ : Submodule ℤ V}
   {A : Action G V Λ} {g h : G} {x y z : V}
-
 
 lemma i_skew (A : Action G V Λ) (x y : V) : ⟪A.I x, y⟫ = -⟪x, A.I y⟫ := by
   simpa only [A.sqI, inner_neg_right, neg_eq_iff_eq_neg] using A.I.inner_map_map x (A.I y)
@@ -43,22 +42,9 @@ variable [FiniteDimensional ℝ V]
 lemma Mirror.line_span (hg : A.Mirror g) (hx : x ∈ A.normal g) (hne : x ≠ 0) :
     Submodule.span ℝ (Set.range ![x, A.I x, A.J x, A.I (A.J x)]) = A.normal g := by
   let q : Fin 4 → V := ![x, A.I x, A.J x, A.I (A.J x)]
-  have hi : A.I x ≠ 0 := fun h => hne (A.I.injective (h.trans (map_zero _).symm))
-  have hj : A.J x ≠ 0 := fun h => hne (A.J.injective (h.trans (map_zero _).symm))
-  have hk : A.I (A.J x) ≠ 0 := fun h => hj (A.I.injective (h.trans (map_zero _).symm))
-  have h₁ : ⟪A.I x, A.J x⟫ = 0 := by rw [i_skew, k_ortho, neg_zero]
-  have h₂ : ⟪A.I x, A.I (A.J x)⟫ = 0 := by rw [A.I.inner_map_map, j_ortho]
-  have hq : LinearIndependent ℝ q := by
-    apply linearIndependent_of_ne_zero_of_inner_eq_zero
-    · intro i
-      fin_cases i <;> first | exact hne | exact hi | exact hj | exact hk
-    · intro i j hij
-      have h₃ := A.i_ortho x
-      have h₄ := A.j_ortho x
-      have h₅ := A.k_ortho x
-      have h₆ := A.i_ortho (A.J x)
-      fin_cases i <;> fin_cases j <;>
-        first | exact (hij rfl).elim | assumption | rwa [real_inner_comm]
+  have hq : LinearIndependent ℝ q := four_independent
+    A.I.toLinearEquiv.toLinearMap A.J.toLinearEquiv.toLinearMap A.sqI A.sqJ
+    (fun v => show A.J (A.I v) = -A.I (A.J v) by rw [A.anti, neg_neg]) hne
   apply Submodule.eq_of_le_of_finrank_eq
   · apply Submodule.span_le.mpr
     rintro _ ⟨i, rfl⟩

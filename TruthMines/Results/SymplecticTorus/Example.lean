@@ -17,7 +17,6 @@ open scoped RealInnerProductSpace
 
 namespace TruthMines.Results.SymplecticTorus.SumZero
 
-
 lemma normal : action.normal s = LinearMap.range root := by
   apply le_antisymm
   · rintro _ ⟨x,rfl⟩
@@ -60,7 +59,8 @@ lemma tangent_fixed (h : P) (hc : Commute h s) : perm h tangent = tangent := by
   intro i
   have he : h⁻¹ i = 2 ↔ i = 2 :=
     ⟨fun hi => (h⁻¹).injective (hi.trans hn.symm),fun hi => hi.symm ▸ hn⟩
-  simp only [perm_apply,tangent_rows,he]
+  change tangent.val (h⁻¹ i) = tangent.val i
+  simp only [tangent_rows,he]
 
 lemma positive : action.hasThird := by
   right

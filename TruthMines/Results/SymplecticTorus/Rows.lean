@@ -15,7 +15,6 @@ open scoped RealInnerProductSpace
 
 namespace TruthMines.Results.SymplecticTorus.SumZero
 
-
 abbrev P := Equiv.Perm (Fin 3)
 
 def rows (g : P) (x : T) : T :=
@@ -45,8 +44,6 @@ def perm : P →* (T ≃ₗ[ℝ] T) where
       map_smul' _ _ := rfl }
   map_one' := by ext; rfl
   map_mul' _ _ := by ext; rfl
-
-lemma perm_apply (g : P) (x : T) (i : Fin 3) : (perm g x).val i = x.val (g⁻¹ i) := rfl
 
 lemma iso (g : P) (x y : T) : ⟪perm g x,perm g y⟫ = ⟪x,y⟫ := by
   change ⟪(perm g x).val,(perm g y).val⟫ = ⟪x.val,y.val⟫

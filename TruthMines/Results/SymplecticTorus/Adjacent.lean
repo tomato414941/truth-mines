@@ -17,7 +17,6 @@ variable {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [Group G] {Λ : Submodule ℤ V}
   {A : Action G V Λ} {g h : G} {x y z : V}
 
-
 /-- The two difference operators identify the lines isometrically. -/
 structure Adjacent (A : Action G V Λ) (g h : G) : Prop where
   src : A.Scale g 4
@@ -87,15 +86,13 @@ omit [FiniteDimensional ℝ V] in
 lemma Adjacent.across (p : A.Adjacent g h) : A.Adjacent g (g*h*g⁻¹) := by
   simpa only [mul_inv_cancel_right] using p.conj g
 
-omit [FiniteDimensional ℝ V] in
-lemma Adjacent.across_move (p : A.Adjacent g h) (hx : x ∈ A.normal g) :
-    A.move (g*h*g⁻¹) x = x - A.move h x := by
-  have e := A.move_conj g h x
-  rw [p.src.minus hx, map_neg] at e
-  have d := p.left _ hx
-  rw [move_apply] at d
-  rw [← neg_inj, e, neg_sub, eq_sub_iff_add_eq, add_comm]
-  exact (sub_eq_iff_eq_add.mp d).symm
+lemma Adjacent.central_factor (p : A.Adjacent g h) {k : G} (e : k*g*k⁻¹ = h) :
+    Commute ((g*h)⁻¹*k) g := by
+  change (g*h)⁻¹*k*g = g*((g*h)⁻¹*k)
+  calc
+    _ = (g*h)⁻¹*(k*g*k⁻¹)*k := by group
+    _ = (g*h)⁻¹*((g*h)*g*(g*h)⁻¹)*k := by rw [e,p.conjugate]
+    _ = _ := by group
 
 variable [DiscreteTopology Λ] [IsZLattice ℝ Λ] {f : V →ₗ[ℝ] ℝ}
 

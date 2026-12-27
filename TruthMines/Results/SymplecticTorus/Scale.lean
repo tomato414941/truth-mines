@@ -67,10 +67,6 @@ lemma Scale.invol (hg : A.Scale g 4) : g * g = 1 := by
 lemma Scale.inv_eq (hg : A.Scale g 4) : g⁻¹ = g :=
   inv_eq_of_mul_eq_one_right hg.invol
 
-lemma Scale.delta_invol (hg : A.Scale g 4) (v : V) :
-    A.delta g v = (2 : ℝ) • A.move g v := by
-  rw [delta_apply, hg.inv_eq, two_smul]
-
 lemma Scale.cube (hg : A.Scale g 3) (hx : x ∈ A.normal g) :
     A.ρ g (A.ρ g (A.ρ g x)) = x := by
   rw [hg.sq (rho_self_mem hx), hg.sq hx]

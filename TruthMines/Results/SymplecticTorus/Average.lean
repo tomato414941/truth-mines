@@ -19,7 +19,6 @@ variable {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [Group G] {Λ : Submodule ℤ V}
   {A : Action G V Λ} {g h : G} {x y z : V}
 
-
 /-- A Kähler two-form on the normal wedged with a fixed covector. -/
 def wedge (A : Action G V Λ) (g : G) (v : V) : Trilinear V := by
   let b (u w : V) := ⟪A.I (A.move g u), A.move g w⟫
@@ -86,7 +85,8 @@ def average (A : Action G V Λ) (g : G) (v : V) : Trilinear V :=
 
 lemma average_apply (A : Action G V Λ) (g : G) (v x y z : V) :
     A.average g v x y z = ∑ k, A.wedge g v (A.ρ k x) (A.ρ k y) (A.ρ k z) := by
-  simp only [average,LinearMap.sum_apply,precompose_apply,LinearEquiv.coe_coe]
+  simp only [average,LinearMap.sum_apply]
+  rfl
 
 lemma average_mem (A : Action G V Λ) (g : G) (v : V) : A.average g v ∈ A.cubics := by
   refine ⟨?_,?_,?_⟩

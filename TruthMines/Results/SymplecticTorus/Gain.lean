@@ -5,7 +5,6 @@ public import TruthMines.Results.SymplecticTorus.UpperCubics
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Group
 import Mathlib.Tactic.Positivity
 
 @[expose] public section
@@ -20,17 +19,11 @@ variable {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [Group G] {Λ : Submodule ℤ V}
   {A : Action G V Λ} {g h : G} {x y z : V}
 
-
 variable {k : G} {v u : V}
 
 lemma FixedVector.returns (hv : A.FixedVector g v) (p : A.Adjacent g h)
     (e : k*g*k⁻¹ = h) : A.move g (A.ρ k v) = A.move g (A.move h v) := by
-  have hc : Commute ((g*h)⁻¹*k) g := by
-    change (g*h)⁻¹*k*g = g*((g*h)⁻¹*k)
-    calc
-      _ = (g*h)⁻¹*(k*g*k⁻¹)*k := by group
-      _ = (g*h)⁻¹*((g*h)*g*(g*h)⁻¹)*k := by rw [e,p.conjugate]
-      _ = _ := by group
+  have hc := p.central_factor e
   have he : A.ρ k v = A.ρ (g*h) v := by
     have h₀ := congrArg (A.ρ (g*h)) (hv.fixed _ hc)
     rwa [← rho_mul,mul_inv_cancel_left] at h₀

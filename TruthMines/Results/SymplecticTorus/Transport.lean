@@ -3,7 +3,6 @@ module
 public import TruthMines.Results.SymplecticTorus.Meeting
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Group
 
 @[expose] public section
 noncomputable section
@@ -16,7 +15,6 @@ namespace TruthMines.Results.SymplecticTorus.Action
 variable {V G : Type} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [Group G] {Λ : Submodule ℤ V}
   {A : Action G V Λ} {g h : G} {x y z : V}
-
 
 variable {k : G} {v : V}
 
@@ -57,12 +55,7 @@ lemma FixedVector.along (hv : A.FixedVector g v) (ht : A.hasThird)
     (p : A.Adjacent g h) (e : k*g*k⁻¹ = h) :
     (∀ u ∈ A.normal g, A.move g (A.ρ k u) = -u) ∨
     (∀ u ∈ A.normal g, A.move g (A.ρ k u) = u) := by
-  have hc : Commute ((g*h)⁻¹*k) g := by
-    change (g*h)⁻¹*k*g = g*((g*h)⁻¹*k)
-    calc
-      _ = (g*h)⁻¹*(k*g*k⁻¹)*k := by group
-      _ = (g*h)⁻¹*((g*h)*g*(g*h)⁻¹)*k := by rw [e,p.conjugate]
-      _ = _ := by group
+  have hc := p.central_factor e
   have he (u : V) : A.ρ k u = A.ρ (g*h) (A.ρ ((g*h)⁻¹*k) u) := by
     rw [← rho_mul,mul_inv_cancel_left]
   rcases hv.central_sign ht hc with H | H
