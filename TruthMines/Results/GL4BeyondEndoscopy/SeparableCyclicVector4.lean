@@ -30,7 +30,8 @@ private theorem diagonal_conj_of_roots4 {F : Type*} [Field F]
   let T : Module.End F (Fin 4 → F) := A.toLin'
   have hval (i : Fin 4) : Module.End.HasEigenvalue T (r i) := by
     apply (Module.End.hasEigenvalue_iff_isRoot_charpoly T _).mpr
-    rwa [show T.charpoly = A.charpoly from Matrix.charpoly_toLin' A]
+    rw [show T.charpoly = A.charpoly from Matrix.charpoly_toLin' A]
+    exact hroots i
   choose v hv using fun i => (hval i).exists_hasEigenvector
   have hli := T.eigenvectors_linearIndependent' r hr v hv
   let P : Matrix (Fin 4) (Fin 4) F := fun i j => v j i
@@ -146,7 +147,6 @@ theorem mul_vectorKrylovFrame4_companion {F : Type*} [Field F]
   have hh := congrArg (fun M : Matrix (Fin 4) (Fin 4) F => (M *ᵥ v) i) hCH
   simp only [Matrix.add_mulVec,Matrix.sub_mulVec,Matrix.smul_mulVec,Pi.add_apply,Pi.sub_apply,
     Pi.smul_apply,smul_eq_mul,Matrix.one_mulVec,Matrix.zero_mulVec,Pi.zero_apply] at hh
-  dsimp only [b,c]
   linear_combination hh
 
 end TruthMines.Results.GL4BeyondEndoscopy
