@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.LocalYunDirichlet4
+public import TruthMines.Results.GL4BeyondEndoscopy.DedekindRationalEulerFibers4
 public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalIdealZeta
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
 public import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -15,7 +16,7 @@ the actual local conductor polynomials. -/
 @[expose] public noncomputable section
 set_option autoImplicit false
 
-open NumberField Polynomial Filter
+open NumberField Polynomial Filter Set
 open scoped Classical BigOperators Polynomial Topology
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory
@@ -78,22 +79,13 @@ theorem localYunVariable4_weight_above (v : FinPlace ℚ) (s : ℂ)
   rw [localProductInertiaDegree4,Equiv.symm_apply_apply]
   rfl
 
-/-- Group the actual Dedekind factors along the finite prime fibers
-over the rational field. -/
-theorem dedekindZeta_groupedRational4 (L : Type) [Field L] [NumberField L]
-    {s : ℂ} (hs : 1 < s.re) :
-    HasProd (fun v : FinPlace ℚ =>
-      ∏' w : FinPlace.Above (algebraMap ℚ L) v,
-        (1-Artin.Dedekind.weight L s w.val.asIdeal)⁻¹) (dedekindZeta L s) :=
-  (Artin.Dedekind.euler (K := L) hs).tprod_fiberwise (FinPlace.comap (algebraMap ℚ L))
-
 /-- The actual maximal-order denominator gives precisely the factors
 at the places of the number field above the rational prime. -/
 theorem localYunMaximalFactor4_eq (v : FinPlace ℚ) (s : ℂ) :
     (localOrderEulerDenominator4 P v (localYunVariable4 v s))⁻¹ =
       ∏' w : FinPlace.Above (algebraMap ℚ E₀) v,
         (1-Artin.Dedekind.weight E₀ s w.val.asIdeal)⁻¹ := by
-  rw [tprod_fintype,←Finset.prod_inv_distrib]
+  rw [tprod_fintype,Finset.prod_inv_distrib]
   apply congrArg Inv.inv
   unfold localOrderEulerDenominator4
   symm
@@ -106,8 +98,17 @@ theorem localYunMaximalFactors4_hasProd {s : ℂ} (hs : 1 < s.re) :
     HasProd (fun v : FinPlace ℚ =>
       (localOrderEulerDenominator4 P v (localYunVariable4 v s))⁻¹)
       (dedekindZeta E₀ s) :=
-  (dedekindZeta_groupedRational4 E₀ hs).congr_fun
-    (fun v => localYunMaximalFactor4_eq P v s)
+  by
+    refine (dedekindZeta_groupedRational4 E₀ hs).congr_fun ?_
+    intro v
+    let e : ((FinPlace.comap (algebraMap ℚ E₀)) ⁻¹' ({v} : Set (FinPlace ℚ))) ≃
+        FinPlace.Above (algebraMap ℚ E₀) v :=
+      { toFun := fun w => ⟨w.val,w.property⟩
+        invFun := fun w => ⟨w.val,w.property⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+    exact (localYunMaximalFactor4_eq P v s).trans
+      (e.tprod_eq (fun w => (1-Artin.Dedekind.weight E₀ s w.val.asIdeal)⁻¹))
 
 /-- The global Euler product of the actual ideal coefficients is the
 genuine Dedekind zeta times the finite conductor polynomial product. -/
