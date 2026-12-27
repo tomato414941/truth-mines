@@ -56,7 +56,7 @@ private theorem xiPair_f_re_nonneg {t : ℝ} (ht : 0 < t) :
     rw [one_div_one_div, xiPair_g_eq, xiPair_f_top ht1] at e
     rw [e]
     simp [xiPair, HurwitzZeta.hurwitzEvenFEPair, Complex.mul_re, smul_eq_mul]
-    exact mul_nonneg (Real.rpow_nonneg ht'.le _) (xiTheta_sub_pos (by linarith : 0 < 1 / t)).le
+    exact mul_nonneg (Real.rpow_nonneg (inv_nonneg.mpr ht.le) _) (xiTheta_sub_pos (inv_pos.mpr ht)).le
   · simp [WeakFEPair.f_modif]
   · rw [xiPair_f_top h]
     simpa using (xiTheta_sub_pos ht).le
@@ -82,7 +82,7 @@ private theorem lambdaWeight_integrable (s : ℝ) :
   have h := (lambda_mellin_convergent s).re
   exact h.congr_fun (fun t ht => lambdaWeight_eq ht s) measurableSet_Ioi
 
-theorem realLambdaZero_integral (s : ℝ) :
+private theorem realLambdaZero_integral (s : ℝ) :
     realLambdaZero s = (1 / 2 : ℝ) * ∫ t in Ioi (0 : ℝ), lambdaWeight s t := by
   unfold realLambdaZero completedRiemannZeta₀ HurwitzZeta.completedHurwitzZetaEven₀
     WeakFEPair.Λ₀ mellin
@@ -104,7 +104,7 @@ theorem realLambdaZero_convex : ConvexOn ℝ Set.univ realLambdaZero := by
       ∫ t in Ioi (0 : ℝ), a * lambdaWeight x t + b * lambdaWeight y t := by
     apply integral_mono_ae (hint _) (((hint x).const_mul a).add ((hint y).const_mul b))
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    have hh := (Real.convexOn_rpow_left ht).2 (Set.mem_univ (x/2-1)) (Set.mem_univ (y/2-1)) ha hb hab
+    have hh := (convexOn_rpow_left ht).2 (Set.mem_univ (x/2-1)) (Set.mem_univ (y/2-1)) ha hb hab
     have hexp : (a*x+b*y)/2-1 = a*(x/2-1)+b*(y/2-1) := by nlinarith
     change t ^ (a*(x/2-1)+b*(y/2-1)) ≤ a*t^(x/2-1)+b*t^(y/2-1) at hh
     rw [lambdaWeight,hexp]
@@ -135,7 +135,8 @@ theorem realLambdaZero_one_pos : 0 < realLambdaZero 1 := by
 theorem realLambdaZero_one_lt_two : realLambdaZero 1 < 2 := by
   unfold realLambdaZero
   rw [show ((1 : ℝ) : ℂ) = 1 by norm_num, completedRiemannZeta₀_one,
-    ← Complex.ofReal_mul (4 : ℝ) Real.pi, ← Complex.ofReal_log (by positivity : 0 ≤ 4 * Real.pi)]
+    show (4 : ℂ) * ↑Real.pi = ((4 * Real.pi : ℝ) : ℂ) by push_cast; rfl,
+    ← Complex.ofReal_log (by positivity : 0 ≤ 4 * Real.pi)]
   simp only [Complex.add_re, Complex.ofReal_re, Complex.one_re, Complex.sub_re, Complex.div_re,
     Complex.re_ofNat, Complex.im_ofNat, zero_mul, add_zero, zero_add]
   have hγ := Real.eulerMascheroniConstant_lt_two_thirds
@@ -145,8 +146,7 @@ theorem realLambdaZero_one_lt_two : realLambdaZero 1 < 2 := by
 theorem realLambdaZero_hasDerivAt (s : ℝ) :
     HasDerivAt realLambdaZero (deriv completedRiemannZeta₀ (s : ℂ)).re s := by
   have h := (differentiable_completedZeta₀ (s : ℂ)).hasDerivAt
-  exact (Complex.reCLM.hasFDerivAt.comp_hasDerivAt s
-    (h.comp_ofReal)).hasDerivAt
+  exact Complex.reCLM.hasFDerivAt.comp_hasDerivAt s (h.comp_ofReal)
 
 theorem realLambdaZero_deriv_one_nonneg :
     0 ≤ (deriv completedRiemannZeta₀ 1).re := by
