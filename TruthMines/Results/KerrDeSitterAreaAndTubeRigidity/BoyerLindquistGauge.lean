@@ -41,7 +41,7 @@ theorem sigma_r (a r u : ℝ) :
 theorem sigma_u (a r u : ℝ) :
     HasDerivAt (fun t => sig a r t) (2*a^2*u) u := by
   convert (((hasDerivAt_id u).pow 2).const_mul (a^2)).const_add (r^2) using 1 <;>
-    simp [sig,kdsSigma] <;> ring
+    simp [sig,kdsSigma]; ring
 
 theorem polar_b (u : ℝ) : HasDerivAt (fun t : ℝ => 1-t^2) (-2*u) u := by
   simpa using (((hasDerivAt_id u).pow 2).const_sub 1)

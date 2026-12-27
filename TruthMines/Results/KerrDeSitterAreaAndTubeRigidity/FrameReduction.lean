@@ -26,7 +26,7 @@ theorem real_chain {f : ℂ→ℝ} {F : ℝ→ℝ} {z : ℂ} {m : ℝ} (s : ℂ)
   change fderiv ℝ (realField f) z = _ at h
   unfold d
   rw [e,h]
-  simp [smul_eq_mul]
+  simp
   ring
 
 private theorem conj_real_d {f : ℂ→ℝ} {z : ℂ} (hf : DifferentiableAt ℝ f z) :
@@ -97,7 +97,7 @@ private theorem defect_derivatives {b : OrbitFrame} {z : ℂ} {Λ : ℝ} (h : Re
     simp (disch := first | assumption | fun_prop) only [d_sub,d_add,e.ricciI,e.curlI,e.areaI,e.aM]
     linear_combination (b.g z/2)*spl-prod
   · unfold Udefect Q T Mm
-    simp (disch := first | assumption | fun_prop) only [d_sub,d_add,e.ricciM,e.curlM,e.areaM,e.cI]
+    simp (disch := first | assumption | fun_prop) only [d_sub,e.ricciM,e.curlM,e.areaM,e.cI]
     linear_combination (b.g z/2)*spl-prod
 
 /-- The chiral Dirac system is derived for actual curvature defects

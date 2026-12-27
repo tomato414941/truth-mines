@@ -51,8 +51,7 @@ def fields (b : OrbitFrame) (Λ : ℝ) : Fields :=
   ⟨b.weight,b.T,b.Udefect,b.P,b.Q,b.A,b.C,b.L,b.B,b.energy Λ⟩
 
 /-- Differential equations for the unshifted Weyl curvature (B1–B5).
-No equation of motion for a defect, its first derivative, or its
-second derivative is assumed. -/
+The real parts of the curl equations fix the real boost in the Coulomb gauge, up to a harmonic change. The boundary rates in the theorem further restrict that freedom. No equation of motion for a defect, its first derivative, or its second derivative is assumed. -/
 structure Equations (b : OrbitFrame) (Λ : ℝ) (z : ℂ) : Prop where
   eI : d I b.E z=(3/2:ℂ)*(b.Nm z*b.A z-conj (b.L z)*b.E z)
   eM : d (-I) b.E z=(3/2:ℂ)*(b.Np z*b.C z-b.L z*b.E z)
@@ -74,6 +73,8 @@ structure Regular (b : OrbitFrame) (z : ℂ) : Prop where
   u : DifferentiableAt ℝ b.U z
   v : DifferentiableAt ℝ b.V z
   a : DifferentiableAt ℝ b.a z
+  twist : DifferentiableAt ℝ b.Y z
+  boost : DifferentiableAt ℝ b.boost z
   frameA : DifferentiableAt ℝ b.A z
   frameC : DifferentiableAt ℝ b.C z
   connection : DifferentiableAt ℝ b.B z

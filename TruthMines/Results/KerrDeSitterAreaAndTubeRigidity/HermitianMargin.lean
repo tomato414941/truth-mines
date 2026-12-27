@@ -47,7 +47,7 @@ private theorem upper_sq (v : ℂ) {u : ℝ} (hv : ‖v‖ ≤ u) :
 /-- A coarse homogeneous test which is useful up to and across all four
 edges; the diagonal terms and the off-diagonal are bounded separately. -/
 theorem margin_of_norm_bounds {L H B : ℂ} {n h b e : ℝ}
-    (hn : 0 < n) (hh : 0 ≤ h) (hb : 0 ≤ b)
+    (hn : 0 < n) (_hh : 0 ≤ h) (hb : 0 ≤ b)
     (hL : ‖L‖ ≤ n) (hH : ‖H‖ ≤ h*n) (hB : ‖B‖ ≤ b*n)
     (u : 0 < 360-60*b^2-(h+3*b)^2-240*e)
     (v : 0 < 1440-240*b^2-(5*h+11*b)^2-960*e)

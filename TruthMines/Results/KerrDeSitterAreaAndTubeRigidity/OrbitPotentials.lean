@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.KerrDeSitterAreaAndTubeRigidity.BoyerLindquistGauge
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
 import Mathlib.Tactic
 
 /-! # The principal boost, area radius and gauged twist of the exact metric -/

@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.ProlateRegularity
 public import TruthMines.Core.Geometry.Lorentzian.Ernst.CircularRicci
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+public import Mathlib.MeasureTheory.Integral.DivergenceTheorem
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.OpenPos
@@ -50,22 +50,6 @@ theorem orbitRect_isCompact (a₁ b₁ a₂ b₂ : ℝ) : IsCompact (orbitRect a
 theorem orbitRect_measurableSet (a₁ b₁ a₂ b₂ : ℝ) : MeasurableSet (orbitRect a₁ b₁ a₂ b₂) :=
   measurableSet_Icc.prod measurableSet_Icc
 
-theorem hasDerivAt_slice_first {G : OrbitPlane → ℝ} {x y : ℝ}
-    (hG : DifferentiableAt ℝ G (x, y)) :
-    HasDerivAt (fun t : ℝ => G (t, y)) (dxConformal G (x, y)) x := by
-  have hp : HasDerivAt (fun t : ℝ => (t, y)) (1, (0 : ℝ)) x :=
-    (hasDerivAt_id x).prodMk (hasDerivAt_const x y)
-  have hc := hG.hasFDerivAt.comp_hasDerivAt x hp
-  exact hc
-
-theorem hasDerivAt_slice_second {G : OrbitPlane → ℝ} {x y : ℝ}
-    (hG : DifferentiableAt ℝ G (x, y)) :
-    HasDerivAt (fun t : ℝ => G (x, t)) (dyConformal G (x, y)) y := by
-  have hp : HasDerivAt (fun t : ℝ => (x, t)) ((0 : ℝ), 1) y :=
-    (hasDerivAt_const y x).prodMk (hasDerivAt_id y)
-  have hc := hG.hasFDerivAt.comp_hasDerivAt y hp
-  exact hc
-
 theorem contDiffOn_dxConformal {k : ℕ} {U : Set OrbitPlane} (hO : IsOpen U)
     {G : OrbitPlane → ℝ} (hG : ContDiffOn ℝ ((k + 1 : ℕ) : WithTop ℕ∞) G U) :
     ContDiffOn ℝ (k : WithTop ℕ∞) (dxConformal G) U := by
@@ -84,93 +68,6 @@ theorem contDiffOn_dyConformal {k : ℕ} {U : Set OrbitPlane} (hO : IsOpen U)
     hc.fderiv_right (m := k) (by norm_cast)
   exact ((ContinuousLinearMap.apply ℝ ℝ (directions 1)).contDiff.contDiffAt.comp p hf).contDiffWithinAt
 
-/-- Integral of `∂_x G` over `[a₁, b₁] × [a₂, b₂]` equals `∫_{a₂}^{b₂} (G(b₁, y) - G(a₁, y)) dy`. -/
-theorem rect_integral_dxConformal_eq_boundary
-    {a₁ b₁ a₂ b₂ : ℝ} (h₁ : a₁ ≤ b₁) (h₂ : a₂ ≤ b₂)
-    {U : Set OrbitPlane} (hO : IsOpen U) (hSub : orbitRect a₁ b₁ a₂ b₂ ⊆ U)
-    {G : OrbitPlane → ℝ} (hG : ContDiffOn ℝ 1 G U) :
-    (∫ p in orbitRect a₁ b₁ a₂ b₂, dxConformal G p) =
-      ∫ y in a₂..b₂, (G (b₁, y) - G (a₁, y)) := by
-  have hdx_cont : ContinuousOn (dxConformal G) (orbitRect a₁ b₁ a₂ b₂) :=
-    (contDiffOn_dxConformal (k := 0) hO hG).continuousOn.mono hSub
-  have hint_set : IntegrableOn (dxConformal G) (orbitRect a₁ b₁ a₂ b₂) volume :=
-    hdx_cont.integrableOn_compact (orbitRect_isCompact a₁ b₁ a₂ b₂)
-  let indG : OrbitPlane → ℝ := (orbitRect a₁ b₁ a₂ b₂).indicator (dxConformal G)
-  have hint_ind : Integrable indG volume :=
-    (integrable_indicator_iff (orbitRect_measurableSet a₁ b₁ a₂ b₂)).mpr hint_set
-  rw [← integral_indicator (orbitRect_measurableSet a₁ b₁ a₂ b₂)]
-  change (∫ p : OrbitPlane, indG p) = _
-  rw [Measure.volume_eq_prod ℝ ℝ] at hint_ind ⊢
-  rw [integral_prod_symm indG hint_ind]
-  have houter : (∫ y : ℝ, ∫ x : ℝ, indG (x, y)) =
-      ∫ y : ℝ, (Icc a₂ b₂).indicator (fun y => ∫ x in Icc a₁ b₁, dxConformal G (x, y)) y := by
-    refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
-    dsimp only
-    by_cases hy : y ∈ Icc a₂ b₂
-    · rw [indicator_of_mem hy, ← integral_indicator measurableSet_Icc]
-      refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-      dsimp only [indG, orbitRect]
-      by_cases hx : x ∈ Icc a₁ b₁
-      · have hxy : (x, y) ∈ Icc a₁ b₁ ×ˢ Icc a₂ b₂ := ⟨hx, hy⟩
-        rw [indicator_of_mem hxy, indicator_of_mem hx]
-      · have hnxy : (x, y) ∉ Icc a₁ b₁ ×ˢ Icc a₂ b₂ := fun h => hx h.1
-        rw [indicator_of_notMem hnxy, indicator_of_notMem hx]
-    · rw [indicator_of_notMem hy]
-      have hzero : (fun x : ℝ => indG (x, y)) = fun _ : ℝ => (0 : ℝ) := by
-        funext x; dsimp only [indG, orbitRect]
-        have hnxy : (x, y) ∉ Icc a₁ b₁ ×ˢ Icc a₂ b₂ := fun h => hy h.2
-        rw [indicator_of_notMem hnxy]
-      rw [hzero]
-      simp
-  rw [houter, integral_indicator measurableSet_Icc, integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le h₂]
-  refine intervalIntegral.integral_congr fun y hy => ?_
-  have hyIcc : y ∈ Icc a₂ b₂ := by rwa [uIcc_of_le h₂] at hy
-  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le h₁]
-  have hderiv : ∀ x ∈ uIcc a₁ b₁,
-      HasDerivAt (fun t : ℝ => G (t, y)) (dxConformal G (x, y)) x := by
-    intro x hx
-    have hxIcc : x ∈ Icc a₁ b₁ := by rwa [uIcc_of_le h₁] at hx
-    have hmem : (x, y) ∈ U := hSub ⟨hxIcc, hyIcc⟩
-    exact hasDerivAt_slice_first ((hG.contDiffAt (hO.mem_nhds hmem)).differentiableAt (by decide))
-  have hslice_cont : ContinuousOn (fun x : ℝ => dxConformal G (x, y)) (uIcc a₁ b₁) := by
-    rw [uIcc_of_le h₁]
-    exact hdx_cont.comp (continuous_id.prodMk continuous_const).continuousOn
-      (fun x hx => ⟨hx, hyIcc⟩)
-  exact intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
-    (hslice_cont.intervalIntegrable)
-
-/-- Integral of `∂_y G` over `[a₁, b₁] × [a₂, b₂]` equals `∫_{a₁}^{b₁} (G(x, b₂) - G(x, a₂)) dx`. -/
-theorem rect_integral_dyConformal_eq_boundary
-    {a₁ b₁ a₂ b₂ : ℝ} (h₁ : a₁ ≤ b₁) (h₂ : a₂ ≤ b₂)
-    {U : Set OrbitPlane} (hO : IsOpen U) (hSub : orbitRect a₁ b₁ a₂ b₂ ⊆ U)
-    {G : OrbitPlane → ℝ} (hG : ContDiffOn ℝ 1 G U) :
-    (∫ p in orbitRect a₁ b₁ a₂ b₂, dyConformal G p) =
-      ∫ x in a₁..b₁, (G (x, b₂) - G (x, a₂)) := by
-  have hdy_cont : ContinuousOn (dyConformal G) (orbitRect a₁ b₁ a₂ b₂) :=
-    (contDiffOn_dyConformal (k := 0) hO hG).continuousOn.mono hSub
-  have hint : IntegrableOn (dyConformal G) (orbitRect a₁ b₁ a₂ b₂) volume :=
-    hdy_cont.integrableOn_compact (orbitRect_isCompact a₁ b₁ a₂ b₂)
-  unfold orbitRect at hint ⊢
-  rw [Measure.volume_eq_prod ℝ ℝ] at hint ⊢
-  rw [setIntegral_prod (dyConformal G) hint, integral_Icc_eq_integral_Ioc,
-    ← intervalIntegral.integral_of_le h₁]
-  refine intervalIntegral.integral_congr fun x hx => ?_
-  have hxIcc : x ∈ Icc a₁ b₁ := by rwa [uIcc_of_le h₁] at hx
-  rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le h₂]
-  have hderiv : ∀ y ∈ uIcc a₂ b₂,
-      HasDerivAt (fun t : ℝ => G (x, t)) (dyConformal G (x, y)) y := by
-    intro y hy
-    have hyIcc : y ∈ Icc a₂ b₂ := by rwa [uIcc_of_le h₂] at hy
-    have hmem : (x, y) ∈ U := hSub ⟨hxIcc, hyIcc⟩
-    exact hasDerivAt_slice_second ((hG.contDiffAt (hO.mem_nhds hmem)).differentiableAt (by decide))
-  have hslice_cont : ContinuousOn (fun y : ℝ => dyConformal G (x, y)) (uIcc a₂ b₂) := by
-    rw [uIcc_of_le h₂]
-    exact hdy_cont.comp (continuous_const.prodMk continuous_id).continuousOn
-      (fun y hy => ⟨hxIcc, hy⟩)
-  exact intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
-    (hslice_cont.intervalIntegrable)
-
 /-- Any continuous nonnegative function on `[a₁, b₁] × [a₂, b₂]` (`a₁ < b₁`, `a₂ < b₂`)
 whose integral over the rectangle vanishes is identically zero at every point of
 the closed rectangle (including the boundary). -/
@@ -187,59 +84,10 @@ theorem nonneg_continuousOn_eq_zero_of_rect_integral_eq_zero
     refine (integral_eq_zero_iff_of_nonneg_ae ?_ hint).mp hInt
     exact (ae_restrict_iff' (orbitRect_measurableSet a₁ b₁ a₂ b₂)).mpr
       (Filter.Eventually.of_forall hNonneg)
-  intro p hp
-  by_contra hne
-  have hpos : 0 < H p := lt_of_le_of_ne (hNonneg p hp) (Ne.symm hne)
-  rcases Metric.continuousWithinAt_iff.mp (hCont p hp) (H p / 2) (half_pos hpos) with
-    ⟨ε, hε, hball⟩
-  let δ₁ : ℝ := min ((b₁ - a₁) / 3) (ε / 3)
-  let δ₂ : ℝ := min ((b₂ - a₂) / 3) (ε / 3)
-  have hδ₁ : 0 < δ₁ := lt_min (by linarith) (by linarith)
-  have hδ₂ : 0 < δ₂ := lt_min (by linarith) (by linarith)
-  let qx : ℝ := if p.1 ≤ (a₁ + b₁) / 2 then p.1 + δ₁ else p.1 - δ₁
-  let qy : ℝ := if p.2 ≤ (a₂ + b₂) / 2 then p.2 + δ₂ else p.2 - δ₂
-  let W : Set OrbitPlane := Metric.ball p ε ∩ (Ioo a₁ b₁ ×ˢ Ioo a₂ b₂)
-  have hWopen : IsOpen W := Metric.isOpen_ball.inter (isOpen_Ioo.prod isOpen_Ioo)
-  have hWsub : W ⊆ orbitRect a₁ b₁ a₂ b₂ := fun q hq =>
-    ⟨Ioo_subset_Icc_self hq.2.1, Ioo_subset_Icc_self hq.2.2⟩
-  have hWne : W.Nonempty := by
-    refine ⟨(qx, qy), ?_, ?_⟩
-    · rw [Metric.mem_ball, Prod.dist_eq]
-      refine max_lt ?_ ?_
-      · dsimp only [qx, Real.dist_eq]
-        split_ifs <;> simp only [add_sub_cancel_left, sub_sub_cancel_left, abs_of_pos hδ₁,
-          abs_neg] <;> linarith [min_le_right ((b₁ - a₁) / 3) (ε / 3)]
-      · dsimp only [qy, Real.dist_eq]
-        split_ifs <;> simp only [add_sub_cancel_left, sub_sub_cancel_left, abs_of_pos hδ₂,
-          abs_neg] <;> linarith [min_le_right ((b₂ - a₂) / 3) (ε / 3)]
-    · refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
-      · dsimp only [qx]; split_ifs with h
-        · linarith [hp.1.1]
-        · linarith [min_le_left ((b₁ - a₁) / 3) (ε / 3)]
-      · dsimp only [qx]; split_ifs with h
-        · linarith [min_le_left ((b₁ - a₁) / 3) (ε / 3)]
-        · linarith [hp.1.2]
-      · dsimp only [qy]; split_ifs with h
-        · linarith [hp.2.1]
-        · linarith [min_le_left ((b₂ - a₂) / 3) (ε / 3)]
-      · dsimp only [qy]; split_ifs with h
-        · linarith [min_le_left ((b₂ - a₂) / 3) (ε / 3)]
-        · linarith [hp.2.2]
-  have hWmeas : 0 < volume W := hWopen.measure_pos volume hWne
-  have haeW : ∀ᵐ q ∂volume, q ∈ W → H q = 0 := by
-    have h1 := (ae_restrict_iff' (orbitRect_measurableSet a₁ b₁ a₂ b₂)).mp hae
-    filter_upwards [h1] with q hq hqW
-    exact hq (hWsub hqW)
-  have hzero_exists : ∃ q ∈ W, H q = 0 := by
-    by_contra hall
-    push Not at hall
-    have hsub : W ⊆ {q | ¬(q ∈ W → H q = 0)} := fun q hqW himp => hall q hqW (himp hqW)
-    have hnull : volume {q | ¬(q ∈ W → H q = 0)} = 0 := ae_iff.mp haeW
-    exact hWmeas.ne' (measure_mono_null hsub hnull)
-  rcases hzero_exists with ⟨q, hqW, hHq0⟩
-  have hdist := hball (hWsub hqW) (Metric.mem_ball.mp hqW.1)
-  rw [Real.dist_eq, hHq0, zero_sub, abs_neg, abs_of_pos hpos] at hdist
-  linarith
+  have dense : orbitRect a₁ b₁ a₂ b₂ ⊆ closure (interior (orbitRect a₁ b₁ a₂ b₂)) := by
+    rw [orbitRect, interior_prod_eq, closure_prod_eq, closure_interior_Icc h₁.ne,
+      closure_interior_Icc h₂.ne]
+  exact fun p hp => eqOn_of_ae_eq hae hCont continuousOn_const dense hp
 
 /-- 2D Divergence Theorem on `[a₁ + δ, b₁ - δ] × [a₂ + δ, b₂ - δ]` with explicit boundary flux. -/
 theorem shrunkRect_weightedDivergence_integral_eq_flux
@@ -267,11 +115,36 @@ theorem shrunkRect_weightedDivergence_integral_eq_flux
   have hi₁ : IntegrableOn (dyConformal G₁) (orbitRect (a₁ + δ) (b₁ - δ) (a₂ + δ) (b₂ - δ)) volume :=
     ((contDiffOn_dyConformal (k := 0) hO hwF₁).continuousOn.mono hSub).integrableOn_compact
       (orbitRect_isCompact _ _ _ _)
+  let lo : OrbitPlane := (a₁+δ,a₂+δ)
+  let hi : OrbitPlane := (b₁-δ,b₂-δ)
+  have box : Icc lo hi = orbitRect lo.1 hi.1 lo.2 hi.2 := Icc_prod_eq _ _
+  have sub : Icc lo hi ⊆ U := box ▸ hSub
+  have inside : Ioo lo.1 hi.1 ×ˢ Ioo lo.2 hi.2 ⊆ Icc lo hi := by
+    rw [box]; exact Set.prod_mono Ioo_subset_Icc_self Ioo_subset_Icc_self
+  have smooth₀ : ∀ p ∈ Ioo lo.1 hi.1 ×ˢ Ioo lo.2 hi.2, HasFDerivAt G₀ (fderiv ℝ G₀ p) p :=
+    fun p hp => ((hwF₀.contDiffAt (hO.mem_nhds (sub (inside hp)))).differentiableAt (by decide)).hasFDerivAt
+  have smooth₁ : ∀ p ∈ Ioo lo.1 hi.1 ×ˢ Ioo lo.2 hi.2, HasFDerivAt G₁ (fderiv ℝ G₁ p) p :=
+    fun p hp => ((hwF₁.contDiffAt (hO.mem_nhds (sub (inside hp)))).differentiableAt (by decide)).hasFDerivAt
+  have div := integral_divergence_prod_Icc_of_hasFDerivAt_of_le G₀ G₁ (fderiv ℝ G₀)
+    (fderiv ℝ G₁) lo hi ⟨h₁,h₂⟩ (hwF₀.continuousOn.mono sub) (hwF₁.continuousOn.mono sub)
+    smooth₀ smooth₁ (by rw [box]; exact hi₀.add hi₁)
+  have vert (x : ℝ) (hx : x∈Icc lo.1 hi.1) :
+      IntervalIntegrable (fun y => G₀ (x,y)) volume lo.2 hi.2 :=
+    ContinuousOn.intervalIntegrable_of_Icc h₂ ((hwF₀.continuousOn.mono hSub).comp
+      (continuous_const.prodMk continuous_id).continuousOn (fun _ hy => ⟨hx,hy⟩))
+  have horiz (y : ℝ) (hy : y∈Icc lo.2 hi.2) :
+      IntervalIntegrable (fun x => G₁ (x,y)) volume lo.1 hi.1 :=
+    ContinuousOn.intervalIntegrable_of_Icc h₁ ((hwF₁.continuousOn.mono hSub).comp
+      (continuous_id.prodMk continuous_const).continuousOn (fun _ hx => ⟨hx,hy⟩))
+  rw [box] at div
   simp_rw [hdiv_eq]
-  rw [integral_add hi₀ hi₁,
-    rect_integral_dxConformal_eq_boundary h₁ h₂ hO hSub hwF₀,
-    rect_integral_dyConformal_eq_boundary h₁ h₂ hO hSub hwF₁]
-  rfl
+  change (∫ p in orbitRect lo.1 hi.1 lo.2 hi.2, fderiv ℝ G₀ p (1,0) + fderiv ℝ G₁ p (0,1)) =
+    (∫ y in lo.2..hi.2, G₀ (hi.1,y)-G₀ (lo.1,y)) +
+    (∫ x in lo.1..hi.1, G₁ (x,hi.2)-G₁ (x,lo.2))
+  rw [div,intervalIntegral.integral_sub (vert _ (right_mem_Icc.mpr h₁))
+    (vert _ (left_mem_Icc.mpr h₁)),intervalIntegral.integral_sub (horiz _ (right_mem_Icc.mpr h₂))
+    (horiz _ (left_mem_Icc.mpr h₂))]
+  abel
 
 /-- Exhaustion vanishing principle on `(a₁, b₁) × (a₂, b₂)`:
 Any continuous nonnegative divergence `weightedDivergence directions w F ≥ 0` on
