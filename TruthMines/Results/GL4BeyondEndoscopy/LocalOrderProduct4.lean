@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.MonogenicBaseLattice4
 public import TruthMines.Core.NumberTheory.Arith.Place.IntegerUniformizer
+public import Mathlib.Topology.Algebra.Group.Quotient
 public import TruthMines.Core.NumberTheory.Automorphic.Global.CyclicBaseChange.PrimaryTensor
 public import TruthMines.Core.NumberTheory.Arith.Place.LocalGlobal
 
@@ -325,6 +326,129 @@ theorem monogenicLocalOrder_hasConductorScalar4 (hP : P.Monic) :
     rw [norm_pow]
     exact ((mul_lt_mul_of_pos_right hN hB).trans_eq (inv_mul_cancel₀ hB.ne')).le
 
+
+
+local notation "Z" => (monogenicLocalProductIntegers4 P v)
+
+def monogenicLocalOrderIntoIntegers4 (hP : P.Monic) :
+    AdjoinRoot (monogenicLocalIntegralPoly4 P v) →+* Z :=
+  (monogenicLocalOrderEmbed4 P v).codRestrict Z (monogenicLocalOrderEmbed4_integral P v hP)
+
+/-- Scalar multiplication in the true maximal integer product. -/
+def scalarIntegralProduct4 (a : F) (ha : ‖a‖ ≤ 1) : Z →+ Z where
+  toFun x := ⟨a • x.val,by
+    intro w
+    change a • x.val w ∈ w.val.subring
+    rw [Algebra.smul_def]
+    apply (w.val.subring).mul_mem _ (x.property w)
+    apply (w.val.mem_subring _).mpr
+    intro _
+    rw [norm_algebraMap']
+    exact ha⟩
+  map_zero' := Subtype.ext (smul_zero a)
+  map_add' x y := Subtype.ext (smul_add a x.val y.val)
+
+theorem scalarIntegralProduct4_mul (a : F) (ha : ‖a‖ ≤ 1) (x y : Z) :
+    scalarIntegralProduct4 P v a ha (x*y) = scalarIntegralProduct4 P v a ha x*y := by
+  apply Subtype.ext
+  change a • (x.val*y.val) = a • x.val*y.val
+  exact (Algebra.smul_mul_assoc a x.val y.val).symm
+
+/-- The normalization condition is the actual saturation by the
+maximal integer product: O_E M = O_E. Stability under the genuine
+monogenic order is required. Conductor inclusion will be a theorem. -/
+@[ext] structure NormalizedLocalOrderLattice4 (hP : P.Monic) where
+  carrier : AddSubgroup Z
+  stable : ∀ r ∈ (monogenicLocalOrderIntoIntegers4 P v hP).range,
+    ∀ m ∈ carrier, r*m ∈ carrier
+  saturated : Ideal.span (carrier : Set Z) = ⊤
+
+/-- Every normalized R-lattice contains the same conductor ideal.
+This is derived from O_E M = O_E, not an imposed finite search bound. -/
+theorem normalizedLocalOrderLattice4_containsConductor (hP : P.Monic)
+    (a : F) (ha : ‖a‖ ≤ 1)
+    (hC : ∀ x ∈ Z, a • x ∈ Set.range (monogenicLocalOrderEmbed4 P v))
+    (M : NormalizedLocalOrderLattice4 P v hP) :
+    (scalarIntegralProduct4 P v a ha).range ≤ M.carrier := by
+  let A := scalarIntegralProduct4 P v a ha
+  have haR (x : Z) : A x ∈ (monogenicLocalOrderIntoIntegers4 P v hP).range := by
+    obtain ⟨u,hu⟩ := hC x.val x.property
+    exact ⟨u,Subtype.ext hu⟩
+  let J : Ideal Z where
+    carrier := {x | ∀ y : Z, A (y*x) ∈ M.carrier}
+    zero_mem' y := by rw [mul_zero,map_zero]; exact M.carrier.zero_mem
+    add_mem' hx hy z := by rw [mul_add,map_add]; exact M.carrier.add_mem (hx z) (hy z)
+    smul_mem' r x hx y := by
+      change A (y*(r*x)) ∈ M.carrier
+      rw [←mul_assoc]
+      exact hx (y*r)
+  have hMJ : (M.carrier : Set Z) ⊆ J := by
+    intro x hx y
+    change A (y*x) ∈ M.carrier
+    rw [scalarIntegralProduct4_mul]
+    exact M.stable (A y) (haR y) x hx
+  have htop : (⊤ : Ideal Z) ≤ J := M.saturated ▸ Ideal.span_le.mpr hMJ
+  have h1 : (1 : Z) ∈ J := htop (by simp)
+  rintro y ⟨z,rfl⟩
+  change A z ∈ M.carrier
+  have hz := (show ∀ y : Z, A (y*1) ∈ M.carrier from h1) z
+  simpa only [mul_one] using hz
+
+/-- The conductor scalar gives an open subgroup of the compact product
+integer ring. Its additive quotient is finite by actual compactness and
+discreteness. -/
+theorem scalarIntegralProduct4_finiteQuotient (a : F) (ha0 : a ≠ 0) (ha : ‖a‖ ≤ 1) :
+    Finite (Z ⧸ (scalarIntegralProduct4 P v a ha).range) := by
+  let H : AddSubgroup Z := (scalarIntegralProduct4 P v a ha).range
+  let S : Set (monogenicLocalProduct4 P v) := (fun x => a • x) '' (Z : Set (monogenicLocalProduct4 P v))
+  have hS : IsOpen S := isOpenMap_smul₀ ha0 _ (monogenicLocalProductIntegers4_isOpen P v)
+  have hEq : (H : Set Z) = Subtype.val ⁻¹' S := by
+    ext x
+    constructor
+    · rintro ⟨u,rfl⟩
+      exact ⟨u.val,u.property,rfl⟩
+    · rintro ⟨u,hu,hEq⟩
+      exact ⟨⟨u,hu⟩,Subtype.ext hEq⟩
+  have hH : IsOpen (H : Set Z) := hEq ▸ hS.preimage continuous_subtype_val
+  let : CompactSpace Z := isCompact_iff_compactSpace.mp (monogenicLocalProductIntegers4_isCompact P v)
+  let : CompactSpace (Z ⧸ H) := inferInstance
+  have himg : (QuotientAddGroup.mk : Z → Z ⧸ H) '' (H : Set Z) = {0} := by
+    ext q
+    constructor
+    · rintro ⟨z,hz,rfl⟩
+      exact Set.mem_singleton_iff.mpr ((QuotientAddGroup.eq_zero_iff z).mpr hz)
+    · intro hq
+      have hq' : q = 0 := Set.mem_singleton_iff.mp hq
+      subst q
+      exact ⟨0,H.zero_mem,by simp⟩
+  let : DiscreteTopology (Z ⧸ H) := discreteTopology_iff_isOpen_singleton_zero.mpr
+    (himg ▸ QuotientAddGroup.isOpenMap_coe _ hH)
+  exact finite_of_compact_of_discrete
+
+/-- All actual normalized local monogenic lattices form a finite type,
+because the genuine conductor is common to every one of them. -/
+theorem normalizedLocalOrderLattice4_finite (hP : P.Monic) :
+    Finite (NormalizedLocalOrderLattice4 P v hP) := by
+  obtain ⟨a,ha0,ha,hC⟩ := monogenicLocalOrder_hasConductorScalar4 P v hP
+  let H : AddSubgroup Z := (scalarIntegralProduct4 P v a ha).range
+  let : Finite (Z ⧸ H) := scalarIntegralProduct4_finiteQuotient P v a ha0 ha
+  let : Finite (AddSubgroup (Z ⧸ H)) :=
+    Finite.of_injective (fun M : AddSubgroup (Z ⧸ H) => (M : Set (Z ⧸ H))) SetLike.coe_injective
+  let q : Z →+ (Z ⧸ H) := QuotientAddGroup.mk' H
+  let f (M : NormalizedLocalOrderLattice4 P v hP) := M.carrier.map q
+  apply Finite.of_injective f
+  intro M N h
+  have hM : q.ker ≤ M.carrier := by
+    rw [QuotientAddGroup.ker_mk']
+    exact normalizedLocalOrderLattice4_containsConductor P v hP a ha hC M
+  have hN : q.ker ≤ N.carrier := by
+    rw [QuotientAddGroup.ker_mk']
+    exact normalizedLocalOrderLattice4_containsConductor P v hP a ha hC N
+  apply NormalizedLocalOrderLattice4.ext
+  calc
+    M.carrier = (M.carrier.map q).comap q := (AddSubgroup.comap_map_eq_self hM).symm
+    _ = (N.carrier.map q).comap q := congrArg (fun J : AddSubgroup (Z ⧸ H) => J.comap q) h
+    _ = N.carrier := AddSubgroup.comap_map_eq_self hN
 
 end Local
 
