@@ -41,9 +41,9 @@ theorem cuspidalConstituents_central_ratio_from_cofinite_parameters
       HasCentralAction (E:=S₂) π₂ (scalarAdelicGL (n+1)) ω₂ ∧
       ∀ t,(ξ t:ℂ)=(ω₁ t:ℂ)*star (ω₂ t:ℂ) := by
   let H₁ := @cuspConstituent_centralCharacter_satake (↥F)
-    (inferInstance : Field F) hF n μ hμ χ₁ S₁ hS₁ hc₁ hmin₁ hS₁₀
+    F.toField hF n μ hμ χ₁ S₁ hS₁ hc₁ hmin₁ hS₁₀
   let H₂ := @cuspConstituent_centralCharacter_satake (↥F)
-    (inferInstance : Field F) hF n μ hμ χ₂ S₂ hS₂ hc₂ hmin₂ hS₂₀
+    F.toField hF n μ hμ χ₂ S₂ hS₂ hc₂ hmin₂ hS₂₀
   let ω₁ := Classical.choose H₁
   let ω₂ := Classical.choose H₂
   have hω₁all := Classical.choose_spec H₁
