@@ -11,8 +11,6 @@ namespace TruthMines.Results.GenericCayleyOrderTwo
 open scoped Classical BigOperators
 open AddMonoidAlgebra
 
-abbrev Residue (n : ℕ) := ZMod (2^(n+1))
-
 def redPowerCoeff (n : ℕ) : Residue n →+* ZMod 2 :=
   ZMod.castHom (by rw [pow_succ]; exact dvd_mul_left 2 (2^n)) _
 
@@ -112,15 +110,5 @@ theorem halfSquare_red_quadratic {d : ℕ} (a : BRing ℤ d) (ha : augment a=0)
   rw [FInt,map_add,add_right_inj] at h
   rw [h]
   exact gamma_quadratic d _ hq
-
-theorem two_mul_reduceInt_eq (n : ℕ) {d : ℕ} (a b : BRing ℤ d)
-    (h : reduceInt n a=reduceInt n b) :
-    2*reduceInt (n+1) a=2*reduceInt (n+1) b := by
-  have h0 : reduceInt n (a-b)=0 := by rw [map_sub,h,sub_self]
-  obtain ⟨c,hc⟩ := (reduceInt_eq_zero_iff _ _).mp h0
-  have h2 : reduceInt (n+1) (2*(a-b))=0 :=
-    (reduceInt_eq_zero_iff _ _).mpr ⟨c,by rw [hc,pow_succ',mul_assoc]⟩
-  rw [map_mul,map_ofNat,map_sub,mul_sub,sub_eq_zero] at h2
-  exact h2
 
 end TruthMines.Results.GenericCayleyOrderTwo

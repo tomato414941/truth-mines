@@ -13,8 +13,8 @@ open AddMonoidAlgebra
 
 variable {R : Type*} [CommRing R]
 
-/-- The augmentation-square condition, defined recursively in the
-actual binary basis: the first coordinate is again quadratic, and
+/-- The zero constant and linear coefficient condition in the
+actual binary basis (the augmentation-square condition in characteristic two): the first coordinate is again quadratic, and
 the second has zero augmentation. -/
 def quadratic (R : Type*) [CommRing R] :
     (d : ℕ) → BRing R d → Prop

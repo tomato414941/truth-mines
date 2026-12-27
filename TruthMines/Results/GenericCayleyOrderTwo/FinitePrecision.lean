@@ -36,11 +36,12 @@ def augCokernel_congr {R : Type*} [CommRing R] {d : ℕ} (a b : BRing R d)
   subst b
   exact AddEquiv.refl _
 
-theorem forward_precision (d n : ℕ) (w : Vertex (d+1) → ℕ) (hw : generic w) :
-    ∃ q : Vertex d → ℕ, connected q ∧ q 0=0 ∧ ¬generic q ∧
-      Nonempty (CriticalCokernel (Residue n) w ≃+
-        CriticalCokernel (Residue n) (fun y => 2*q y)) := by
-  obtain ⟨e,he⟩ := exists_split d (generatorSum w) hw
+theorem forward_precision (d n : ℕ) (w : Vertex (d+1) → ℕ)
+    (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d) (he : e (generatorSum w)=(1,0)) :
+    (∃ q : Vertex d → ℕ, connected q ∧ q 0=0 ∧ CorrectedFoldAt n e w q) ∧
+      (∀ q : Vertex d → ℕ, CorrectedFoldAt n e w q → ¬generic q ∧
+        Nonempty (CriticalCokernel (Residue n) w ≃+
+          CriticalCokernel (Residue n) (fun y => 2*q y))) := by
   have hs := (generator_sum_split e w).symm.trans he
   have hp : ¬generic (projectedWeights e w) := by
     rw [generic,not_not]
@@ -83,14 +84,38 @@ theorem forward_precision (d n : ℕ) (w : Vertex (d+1) → ℕ) (hw : generic w
       rw [← two_mul,two_zero_bring (by decide : (2:ZMod 2)=0),zero_mul]
     rw [sub_eq_add_neg,hneg]
     exact quadratic_add d _ _ hQ (quadratic_mul d _ _ (halfSquare_red_quadratic A hA hQ))
-  let q := weightsOfResidue n D
-  refine ⟨q,weightsOfResidue_connected _ _,weightsOfResidue_zero _ _,
-    weightsOfResidue_nongeneric _ _ hD hDQ,?_⟩
+  have hCorr (q : Vertex d → ℕ) : CorrectedFoldAt n e w q ↔ ringLaplacian (Residue n) q=D := by
+    change (-∑ y : Vertex d, single y (w (e.symm (1,y)) : Residue n))*
+      (U-ringLaplacian (Residue n) q)=reduceInt (n+1) H ↔ _
+    rw [← ringLap_second (R:=Residue n) e w,show (binaryCoordinates (Residue n) e
+      (ringLaplacian (Residue n) w)).2=V from rfl,← hv]
+    constructor
+    · intro h
+      have hh := congrArg (fun z : BRing (Residue n) d => (↑v⁻¹ : BRing (Residue n) d)*z) h
+      rw [← mul_assoc,Units.inv_mul,one_mul] at hh
+      calc
+        _ = U-(U-ringLaplacian (Residue n) q) := by ring
+        _ = D := by rw [hh]; dsimp [D]; rw [mul_comm]
+    · intro h
+      rw [h]
+      dsimp [D]
+      rw [show U-(U-reduceInt (n+1) H*(↑v⁻¹ : BRing (Residue n) d))=
+        reduceInt (n+1) H*(↑v⁻¹ : BRing (Residue n) d) by ring,
+        mul_left_comm,Units.mul_inv,mul_one]
+  constructor
+  · let q := weightsOfResidue n D
+    exact ⟨q,weightsOfResidue_connected _ _,weightsOfResidue_zero _ _,
+      (hCorr q).mpr (ringLap_weightsOfResidue _ _ hD)⟩
+  intro q hq
+  have hLap := (hCorr q).mp hq
+  refine ⟨?_,?_⟩
+  · rw [← quadratic_ringLap_iff,← redPower_laplacian n,hLap]
+    exact hDQ
   have hS : 2*U-U*U*(↑v⁻¹ : BRing (Residue n) d) = ringLaplacian (Residue n) (fun y => 2*q y) := by
     have hhalf : U*U=2*reduceInt (n+1) H := by
       change reduceInt (n+1) A * reduceInt (n+1) A = _
       rw [← map_mul,← pow_two,halfSquare_spec A hA,map_mul,map_ofNat]
-    rw [ringLaplacian_twice,ringLap_weightsOfResidue _ _ hD,hhalf]
+    rw [ringLaplacian_twice,hLap,hhalf]
     dsimp [D]
     ring
   let E := pivotAugCokernel e (ringLaplacian (Residue n) w) (ringLaplacian_aug w) U v hc
@@ -175,7 +200,9 @@ theorem cartesian_second {R : Type*} [CommRing R] (d : ℕ) (p : Vertex d → �
   simp [AddMonoidAlgebra.coeff_sum,Finsupp.finsetSum_apply,AddMonoidAlgebra.coeff_single,Finsupp.single_apply,eq_comm]
 
 theorem reverse_precision (d k : ℕ) (q : Vertex d → ℕ) (hq : ¬generic q) :
-    ∃ w : Vertex (d+1) → ℕ, connected w ∧ primitive w ∧ w 0=0 ∧ generic w ∧
+    ∃ (w : Vertex (d+1) → ℕ) (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d),
+      e (generatorSum w)=(1,0) ∧ connected w ∧ primitive w ∧ w 0=0 ∧ generic w ∧
+      CorrectedFoldAt (k+1) e w q ∧
       Nonempty (CriticalCokernel (Residue (k+1)) w ≃+
         CriticalCokernel (Residue (k+1)) (fun y => 2*q y)) := by
   let A := ringLaplacian ℤ q
@@ -183,36 +210,62 @@ theorem reverse_precision (d k : ℕ) (q : Vertex d → ℕ) (hq : ¬generic q) 
   have hQ : quadratic _ d (reduceInt 1 A) := by
     rw [reduceInt_laplacian]
     exact (quadratic_ringLap_iff d _).mpr hq
-  obtain ⟨P,hP,hPQ,hFP⟩ := FInt_approx d k A hA hQ
-  let p := weightsOfResidue k (reduceInt (k+1) P)
-  have hp : reduceInt (k+1) (ringLaplacian ℤ p)=reduceInt (k+1) P := by
+  obtain ⟨P,hP,hPQ,hFP⟩ := FInt_approx d (k+1) A hA hQ
+  let p := weightsOfResidue (k+1) (reduceInt (k+2) P)
+  have hp : reduceInt (k+2) (ringLaplacian ℤ p)=reduceInt (k+2) P := by
     rw [reduceInt_laplacian,ringLap_weightsOfResidue]
     rw [augment_reduceInt,hP,map_zero]
   let B := ringLaplacian ℤ p
   have hB : augment B=0 := ringLaplacian_aug _
-  have hFB := (FInt_congr (k+1) B P hB hP hp).trans hFP
+  have hFB := (FInt_congr (k+2) B P hB hP hp).trans hFP
   let w := cartesianWeights d p
-  refine ⟨w,cartesianWeights_connected d p (weightsOfResidue_connected _ _),cartesianWeights_primitive d p,
-    cartesianWeights_zero d p (weightsOfResidue_zero _ _),cartesian_generic d p,?_⟩
   let E := coordinateSplit d
-  let U := reduceInt (k+2) B
-  let v : (BRing (Residue (k+1)) d)ˣ := -1
-  have hc : binaryCoordinates (Residue (k+1)) E (ringLaplacian (Residue (k+1)) w)=(U,(v : BRing (Residue (k+1)) d)) := by
+  have hPaug : augment (reduceInt (k+2) P)=0 := by rw [augment_reduceInt,hP,map_zero]
+  have hpg : ¬generic p := weightsOfResidue_nongeneric _ _ hPaug (by rw [redPower_reduceInt]; exact hPQ)
+  have hgen : E (generatorSum w)=(1,0) := by
+    change (coordinateSplit d) (generatorSum (cartesianWeights d p))=(1,0)
+    rw [generator_sum_split]
     apply Prod.ext
-    · rw [ringLap_first,cartesian_projected_lap]
-      exact (reduceInt_laplacian _ _).symm
-    · exact cartesian_second d p
-  have hS : 2*U-U*U*(↑v⁻¹ : BRing (Residue (k+1)) d) = ringLaplacian (Residue (k+1)) (fun y => 2*q y) := by
-    have hhalf : U*U=2*reduceInt (k+2) (halfSquare B) := by
-      change reduceInt (k+2) B * reduceInt (k+2) B = _
-      rw [← map_mul,← pow_two,halfSquare_spec B hB,map_mul,map_ofNat]
-    rw [show (↑v⁻¹ : BRing (Residue (k+1)) d)=-1 by simp [v],hhalf]
-    calc
-      _ = 2*reduceInt (k+2) (FInt B) := by simp [FInt,U]; ring
-      _ = 2*reduceInt (k+2) A := two_mul_reduceInt_eq _ _ _ hFB
-      _ = _ := by rw [ringLaplacian_twice,reduceInt_laplacian]
-  let iso := pivotAugCokernel E (ringLaplacian (Residue (k+1)) w) (ringLaplacian_aug w) U v hc
-  refine ⟨(augCokernel_laplacian w).symm.trans (iso.trans ?_)⟩
-  exact (augCokernel_congr _ _ _ _ hS).trans (augCokernel_laplacian _)
+    · simp only [cartesianWeights_one_apply,Nat.cast_ite,Nat.cast_one,Nat.cast_zero,Finset.sum_ite_eq',Finset.mem_univ,ite_true]
+    · change generatorSum (projectedWeights (coordinateSplit d) (cartesianWeights d p))=0
+      have h : generatorSum (projectedWeights (coordinateSplit d) (cartesianWeights d p))=generatorSum p := by
+        unfold generatorSum
+        apply Finset.sum_congr rfl
+        intro y _
+        rw [projectedWeights,cartesianWeights_zero_apply,cartesianWeights_one_apply]
+        by_cases hy : y=0 <;> simp [hy]
+      rw [h]
+      exact not_not.mp hpg
+  refine ⟨w,E,hgen,cartesianWeights_connected d p (weightsOfResidue_connected _ _),cartesianWeights_primitive d p,
+    cartesianWeights_zero d p (weightsOfResidue_zero _ _),cartesian_generic d p,?_,?_⟩
+  · change (-∑ y : Vertex d, single y (cartesianWeights d p (E.symm (1,y)) : Residue (k+1)))*
+        (reduceInt (k+2) (ringLaplacian ℤ (projectedWeights E w))-ringLaplacian (Residue (k+1)) q)=_
+    rw [← ringLap_second (R:=Residue (k+1)) E w,show (binaryCoordinates (Residue (k+1)) E
+      (ringLaplacian (Residue (k+1)) w)).2=-1 from cartesian_second d p,
+      show ringLaplacian ℤ (projectedWeights E w)=B from cartesian_projected_lap d p,
+      ← reduceInt_laplacian,neg_one_mul]
+    change -(reduceInt (k+2) B-reduceInt (k+2) A)=reduceInt (k+2) (halfSquare B)
+    rw [FInt,map_add] at hFB
+    rw [← hFB]
+    abel
+  · let U := reduceInt (k+2) B
+    let v : (BRing (Residue (k+1)) d)ˣ := -1
+    have hc : binaryCoordinates (Residue (k+1)) E (ringLaplacian (Residue (k+1)) w)=(U,(v : BRing (Residue (k+1)) d)) := by
+      apply Prod.ext
+      · rw [ringLap_first,cartesian_projected_lap]
+        exact (reduceInt_laplacian _ _).symm
+      · exact cartesian_second d p
+    have hS : 2*U-U*U*(↑v⁻¹ : BRing (Residue (k+1)) d) = ringLaplacian (Residue (k+1)) (fun y => 2*q y) := by
+      have hhalf : U*U=2*reduceInt (k+2) (halfSquare B) := by
+        change reduceInt (k+2) B * reduceInt (k+2) B = _
+        rw [← map_mul,← pow_two,halfSquare_spec B hB,map_mul,map_ofNat]
+      rw [show (↑v⁻¹ : BRing (Residue (k+1)) d)=-1 by simp [v],hhalf]
+      calc
+        _ = 2*reduceInt (k+2) (FInt B) := by simp [FInt,U]; ring
+        _ = 2*reduceInt (k+2) A := by rw [hFB]
+        _ = _ := by rw [ringLaplacian_twice,reduceInt_laplacian]
+    let iso := pivotAugCokernel E (ringLaplacian (Residue (k+1)) w) (ringLaplacian_aug w) U v hc
+    refine ⟨(augCokernel_laplacian w).symm.trans (iso.trans ?_)⟩
+    exact (augCokernel_congr _ _ _ _ hS).trans (augCokernel_laplacian _)
 
 end TruthMines.Results.GenericCayleyOrderTwo

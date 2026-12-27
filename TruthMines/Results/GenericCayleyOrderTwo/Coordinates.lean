@@ -20,13 +20,8 @@ namespace TruthMines.Results.GenericCayleyOrderTwo
 open scoped Classical BigOperators
 open AddMonoidAlgebra
 
-abbrev BRing (R : Type*) [CommRing R] (d : ℕ) := AddMonoidAlgebra R (Vertex d)
-
 variable {R : Type*} [CommRing R]
 variable {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
-
-def coeffCoordinates [Finite G] : AddMonoidAlgebra R G ≃ₗ[R] (G → R) :=
-  (AddMonoidAlgebra.coeffLinearEquiv R).trans (Finsupp.linearEquivFunOnFinite R R G)
 
 @[simp] theorem coeffCoordinates_apply [Finite G] (a : AddMonoidAlgebra R G) (v : G) :
     coeffCoordinates a v = a.coeff v := rfl

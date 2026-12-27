@@ -13,18 +13,9 @@ open AddMonoidAlgebra
 
 variable {R : Type*} [CommRing R]
 
-/-- Weighted directions projected under a split of the generator sum. -/
-def projectedWeights {d : ℕ} (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d)
-    (w : Vertex (d+1) → ℕ) (y : Vertex d) : ℕ :=
-  w (e.symm (0,y)) + w (e.symm (1,y))
-
 /-- Coefficients of the actual convolution operator of a Laplacian. -/
 def laplacianCoeff (R : Type*) [CommRing R] {d : ℕ} (q : Vertex d → ℕ) (y : Vertex d) : R :=
   (if y=0 then ∑ z, (q z : R) else 0) - (q y : R)
-
-def ringLaplacian (R : Type*) [CommRing R] {d : ℕ}
-    (w : Vertex d → ℕ) : BRing R d :=
-  ∑ v, (single 0 (w v : R)-single v (w v : R))
 
 theorem ringLaplacian_coeff {d : ℕ} (w : Vertex d → ℕ) (y : Vertex d) :
     (ringLaplacian R w).coeff y = laplacianCoeff R w y := by

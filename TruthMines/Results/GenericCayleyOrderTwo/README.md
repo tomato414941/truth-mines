@@ -10,20 +10,41 @@ multiset of generators in `(Z/2)^d` is nonzero (Gao–Marx-Kuo–McDonald–Yuen
 Definition 2.1). The theorem is the following two-way correspondence,
 for every `d ≥ 0`:
 
-* If `w` is connected and generic of rank `d+1`, there is a connected
-  loopless nongeneric multigraph `q` of rank `d` with
-  `2 K₂(w) ≅ K₂(q)` as finite Abelian groups.
-* Conversely, every connected nongeneric `q` of rank `d` has such a
-  realization from a connected loopless generic `w` of rank `d+1`
-  whose multiplicities have gcd one.
+* If `w` is connected and generic of rank `d+1`, choose any split
+  aligned with its generator sum and any precision `2^(k+2)` such
+  that `2^(k+1)` kills `K₂(w)`. A connected loopless graph `q` of
+  rank `d` satisfying the explicit group-ring equation
+  `V(U-L(q))=U²/2` modulo `2^(k+2)` always exists. **Every** connected
+  solution `q` is nongeneric and has `2 K₂(w) ≅ K₂(q)` as finite
+  Abelian groups. Both existence of an aligned split and existence
+  of a sufficient exponent are proved. The same theorem records that
+  `|K₂(w)/2 K₂(w)| = 2^(2^d-1)`, the known generic generator count
+  which determines the order-two padding in the classification.
+* Conversely, for every connected nongeneric `q` of rank `d` and
+  every precision with `2^k K₂(q)=0`, the same explicit correction
+  is realized by a connected loopless generic `w` of rank `d+1`
+  with gcd-one multiplicities and `2 K₂(w) ≅ K₂(q)`.
 
-The smaller graph is a **corrected** fold: it need not be the ordinary
-quotient graph. No equality of odd-primary groups or computation of the
+The smaller graph is explicitly a **corrected** fold, defined by
+`CorrectedFoldAt` in `Statement.lean`; it is not required to equal the
+ordinary quotient graph. We do not assert that the ordinary quotient
+has a different primary group, or that its primary group is always
+isomorphic to the corrected one. No equality of odd-primary groups or computation of the
 whole sandpile group of an arbitrary code quotient is asserted. Loops in
 the input have no effect. The specification uses the genuine integral
 Laplacian on vertex functions, degree-zero divisors modulo its image,
 and the actual subgroup of classes killed by a power of two. It does
 not identify a fixed modular quotient with the full critical group.
+
+For a concrete distinction between the graph operators, take the rank-two
+Cartesian graph with multiplicity one along its first coordinate and
+multiplicity two along its second. Its generator sum is the first
+coordinate. The ordinary fold has edge multiplicity two, while `V=-1`
+and `U=2(1-g)` give the corrected multiplicity six, since
+`U²/2=4(1-g)`. The larger graph's primary group is cyclic of order four
+(for instance from its three nonzero Smith factors), while both smaller
+primary groups have order two. This example illustrates the precise
+operator correction, not a counterexample to an ordinary-fold group law.
 
 ## Mathematical mechanism
 
@@ -80,7 +101,7 @@ also establishes stability of the initially unknown larger graph.
 The proof files follow these steps: `Coordinates`, `Quadratic`,
 `DividedSquare`, `GraphRing`, `IntegralLift`, `Residue`,
 `CokernelReduction`, `FinitePrecision`, `IntegralCritical`,
-`FiniteCritical`, `Primary`, `Solution`.
+`FiniteCritical`, `Primary`, `GenericCount`, `Solution`.
 
 ## External mathematical delta
 
@@ -90,7 +111,16 @@ The proof files follow these steps: `Coordinates`, `Quadratic`,
   count of nontrivial even factors, a nongeneric bound and the
   mod-two folded-cube observation. The theorem here controls all
   higher exponents as a group correspondence for arbitrary mixed
-  generators, rather than only the count of even factors.
+  generators, rather than only the count of even factors. In particular,
+  combining the known generic factor count with our two-way theorem
+  characterizes the realizable generic primary group types from the
+  nongeneric types of rank one less: raise every exponent by one and
+  insert order-two factors until the count is `2^d-1`. Conversely every
+  such type is realizable, even by primitive multiplicities. The
+  classification interpretation uses the ordinary structure theorem
+  for finite Abelian groups; the formal main claim proves the actual
+  corrected-fold relation, additive group isomorphisms and the
+  quotient cardinal specifying the padding.
 * Luengo, [The Dancing Sand Theorem](https://hexagonmath.org/abs/2610.00205),
   version 12, Theorem DW and Section 10.8: the exact full-primary
   fold law for ordinary hypercubes and their antipodal folds.
@@ -102,12 +132,20 @@ The proof files follow these steps: `Coordinates`, `Quadratic`,
   constructive converse covering every connected nongeneric graph.
   The explicit correction `U-(U²/2)V⁻¹` and its inverse-lifting
   realization are not supplied by the antipodal-fold theorem.
+* Reiner and Tseng, [Critical groups of covering, voltage and signed
+  graphs](https://arxiv.org/abs/1301.2977), Theorem 1.2: their ordinary
+  double-cover exact sequence and odd-primary splitting do not
+  determine the two-primary extension. The degree-preserving
+  elimination here gives a quotient operator in every binary
+  precision and the corrected graph realization; it does not
+  identify the ordinary fold or settle the stated signed-graph proof
+  question of Luengo, Section 11.3.
 * Betzer, [Sandpile groups of Cayley graphs over F₂ʳ: Sylow-2
   structure, isospectral counterexamples, and Boolean incidence
-  algebra](https://doi.org/10.5281/zenodo.22065778), Sections 11.5–11.10:
+  algebra](https://doi.org/10.5281/zenodo.22065778) ([direct PDF](https://zenodo.org/api/records/22065778/files/Betzer_Sandpile_Groups_Cayley_Graphs_F2r.pdf/content)), Sections 11.5–11.10:
   isospectral nongeneric examples and the behavior of the parity
   rank. No isospectral or fixed-rank bound is claimed here.
-* Cox–Steib, [arXiv-style preprint 2612.01138v1](https://hexagonmath.org/pdf/2612.01138v1),
+* Cox–Steib, [The Strong Watanabe–Yoshida Conjecture for Hilbert–Kunz Multiplicity (2612.01138v1)](https://hexagonmath.org/pdf/2612.01138v1),
   Lemmas 14.2–14.5 and Example 3.12: binary augmentation-algebra rank
   bounds. These concern binary-rank information, not an isomorphism
   of full primary groups or realization of every nongeneric graph
@@ -115,7 +153,14 @@ The proof files follow these steps: `Coordinates`, `Quadratic`,
 
 The directly inspected sources include the published Gao et al. paper,
 Luengo's version-12 theorem and open-questions text, Betzer's manuscript,
-and the Cox–Steib preprint. Topic-scoped literature and public
+the Reiner–Tseng theorem, and the Cox–Steib preprint. Topic-scoped literature and public
 formalization searches were refreshed on 26 December 2026. No
 external code is used. Search coverage is not an assertion of exhaustive
 bibliographic novelty; in particular unpublished results may exist.
+
+As a check on the boundary of the claim, ordinary fold and corrected
+fold primary invariants were compared in 2260 mixed generic examples
+(ranks 2--7) and in 782 additional higher-augmentation-degree examples.
+No difference was found within the tested precision; this is not a
+proof of the ordinary-fold law. The formal result is not conditioned on
+a counterexample to that law.

@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.GenericCayleyOrderTwo.Statement
 public import TruthMines.Results.GenericCayleyOrderTwo.Primary
 public import TruthMines.Results.GenericCayleyOrderTwo.FiniteCritical
+public import TruthMines.Results.GenericCayleyOrderTwo.GenericCount
 
 /-! The complete two-way correspondence on actual critical groups. -/
 
@@ -13,22 +14,26 @@ namespace TruthMines.Results.GenericCayleyOrderTwo
 /-- Every connected generic binary Cayley graph has a smaller connected
 nongeneric graph whose entire 2-primary critical group is exactly the
 image of doubling on the original graph's 2-primary critical group.
-Conversely every connected nongeneric smaller graph occurs this way. -/
+The explicit corrected fold works at every sufficiently deep precision,
+and conversely every connected nongeneric smaller graph occurs. -/
 theorem full_generic_primary_correspondence : Claim.full_generic_primary_correspondence := by
   intro d
   constructor
   · intro w hw hc
     letI := critical_finite d.succ w hc
     obtain ⟨k,hk⟩ := primary_uniform_exponent (A := CriticalGroup w)
-    obtain ⟨q,hqc,hq0,hqg,⟨e⟩⟩ := forward_precision d (k+1) w hw
+    refine ⟨generic_binary_count d w hw hc,⟨k,killed_mono k (k+1) (by omega) hk⟩,exists_split d _ hw,?_⟩
+    intro e he k hk
+    obtain ⟨hex,his⟩ := forward_precision d (k+1) w e he
+    refine ⟨hex,?_⟩
+    intro q hqc hq
     letI := critical_finite d q hqc
-    refine ⟨q,hqg,hqc,hq0,⟨primary_forward k (killed_mono k (k+1) (by omega) hk)
-      (precision_group_equiv (k+1) e)⟩⟩
-  · intro q hq hc
+    obtain ⟨hqg,⟨iso⟩⟩ := his q hq
+    exact ⟨hqg,⟨primary_forward k hk (precision_group_equiv (k+1) iso)⟩⟩
+  · intro q hq hc k hk
     letI := critical_finite d q hc
-    obtain ⟨k,hk⟩ := primary_uniform_exponent (A := CriticalGroup q)
-    obtain ⟨w,hwc,hwp,hw0,hwg,⟨e⟩⟩ := reverse_precision d k q hq
+    obtain ⟨w,e,he,hwc,hwp,hw0,hwg,hcorr,⟨iso⟩⟩ := reverse_precision d k q hq
     letI := critical_finite d.succ w hwc
-    exact ⟨w,hwg,hwc,hwp,hw0,⟨primary_reverse k hk (precision_group_equiv (k+1) e)⟩⟩
+    exact ⟨w,e,he,hwg,hwc,hwp,hw0,hcorr,⟨primary_reverse k hk (precision_group_equiv (k+1) iso)⟩⟩
 
 end TruthMines.Results.GenericCayleyOrderTwo

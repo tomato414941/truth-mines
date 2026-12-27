@@ -11,9 +11,6 @@ namespace TruthMines.Results.GenericCayleyOrderTwo
 open scoped Classical BigOperators
 open AddMonoidAlgebra
 
-def reduceInt (n : ℕ) {d : ℕ} : BRing ℤ d →+* BRing (ZMod (2^n)) d :=
-  AddMonoidAlgebra.mapRingHom _ (Int.castRingHom _)
-
 @[simp] theorem reduceInt_coeff (n : ℕ) {d : ℕ} (a : BRing ℤ d) (v : Vertex d) :
     (reduceInt n a).coeff v = (a.coeff v : ZMod (2^n)) := by
   exact AddMonoidAlgebra.coeff_mapRingHom _ _ _
@@ -70,9 +67,6 @@ theorem two_int_mul_injective (d : ℕ) :
     (((2:ℤ):BRing ℤ d)*b).coeff v at h'
   rw [coeff_int_scalar,coeff_int_scalar] at h'
   omega
-
-def halfSquare {d : ℕ} (a : BRing ℤ d) : BRing ℤ d :=
-  coeffCoordinates.symm fun v => (a^2).coeff v / 2
 
 theorem halfSquare_spec {d : ℕ} (a : BRing ℤ d) (ha : augment a=0) :
     a^2=2*halfSquare a := by

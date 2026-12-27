@@ -1,6 +1,10 @@
 module
 
 public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Algebra.MonoidAlgebra.Module
+public import Mathlib.Algebra.MonoidAlgebra.MapDomain
+public import Mathlib.LinearAlgebra.Finsupp.Defs
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.GroupTheory.QuotientGroup.Basic
@@ -21,8 +25,37 @@ noncomputable section
 namespace TruthMines.Results.GenericCayleyOrderTwo
 
 open scoped Classical BigOperators Matrix
+open AddMonoidAlgebra
 
 abbrev Vertex (r : ℕ) := Fin r → ZMod 2
+
+abbrev BRing (R : Type*) [CommRing R] (d : ℕ) := AddMonoidAlgebra R (Vertex d)
+
+section
+variable {R : Type*} [CommRing R]
+variable {G : Type*} [AddCommGroup G] [Module (ZMod 2) G]
+
+def coeffCoordinates [Finite G] : AddMonoidAlgebra R G ≃ₗ[R] (G → R) :=
+  (AddMonoidAlgebra.coeffLinearEquiv R).trans (Finsupp.linearEquivFunOnFinite R R G)
+
+end
+
+/-- Weighted directions projected under a split of the generator sum. -/
+def projectedWeights {d : ℕ} (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d)
+    (w : Vertex (d+1) → ℕ) (y : Vertex d) : ℕ :=
+  w (e.symm (0,y)) + w (e.symm (1,y))
+
+def ringLaplacian (R : Type*) [CommRing R] {d : ℕ}
+    (w : Vertex d → ℕ) : BRing R d :=
+  ∑ v, (single 0 (w v : R)-single v (w v : R))
+
+def reduceInt (n : ℕ) {d : ℕ} : BRing ℤ d →+* BRing (ZMod (2^n)) d :=
+  AddMonoidAlgebra.mapRingHom _ (Int.castRingHom _)
+
+def halfSquare {d : ℕ} (a : BRing ℤ d) : BRing ℤ d :=
+  coeffCoordinates.symm fun v => (a^2).coeff v / 2
+
+abbrev Residue (n : ℕ) := ZMod (2^(n+1))
 
 /-- The actual weighted Cayley multigraph Laplacian; loops cancel. -/
 def laplacian (R : Type*) [CommRing R] {r : ℕ} (w : Vertex r → ℕ) :
@@ -97,16 +130,41 @@ def TwoPrimary (A : Type*) [AddCommGroup A] : AddSubgroup A where
 def TwicePrimary (A : Type*) [AddCommGroup A] : AddSubgroup (TwoPrimary A) :=
   (nsmulAddMonoidHom 2 : TwoPrimary A →+ TwoPrimary A).range
 
-/-- The forward and reverse full 2-primary correspondences. The smaller
-graph is allowed to be a corrected quotient of the larger one; in the
-mixed-generator case it need not be the ordinary folded graph. -/
+/-- Explicit corrected-fold relation at binary precision `2^(n+1)`.
+`V` is the negative group-ring operator of the crossing directions;
+`U` is the integral projected Laplacian. The equation is exactly
+`V * (U - L(q)) = U²/2`, with integral coefficientwise half-square
+and reduction at the stated precision. -/
+def CorrectedFoldAt (n : ℕ) {d : ℕ}
+    (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d)
+    (w : Vertex (d+1) → ℕ) (q : Vertex d → ℕ) : Prop :=
+  let U := ringLaplacian ℤ (projectedWeights e w)
+  let V : BRing (Residue n) d := -∑ y : Vertex d, single y (w (e.symm (1,y)) : Residue n)
+  V * (reduceInt (n+1) U - ringLaplacian (Residue n) q) =
+    reduceInt (n+1) (halfSquare U)
+
+/-- The full two-way group correspondence with an explicit graph
+realization law. Every sufficiently deep precision of the generic
+input and every splitting aligned with its generator sum admit a
+corrected fold; every connected graph satisfying that congruence has
+the claimed full primary group. Conversely every smaller nongeneric
+graph occurs under the same correction from a primitive generic one. -/
 def Claim.full_generic_primary_correspondence : Prop :=
   ∀ d : ℕ,
     (∀ w : Vertex (d+1) → ℕ, generic w → connected w →
-      ∃ q : Vertex d → ℕ, ¬generic q ∧ connected q ∧ q 0=0 ∧
-        Nonempty (TwicePrimary (CriticalGroup w) ≃+ TwoPrimary (CriticalGroup q))) ∧
+      Nat.card ((TwoPrimary (CriticalGroup w)) ⧸ TwicePrimary (CriticalGroup w))=2^(2^d-1) ∧
+      (∃ k : ℕ, ∀ p : TwoPrimary (CriticalGroup w), (2^(k+1):ℕ) • p=0) ∧
+      (∃ e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d, e (generatorSum w)=(1,0)) ∧
+      (∀ (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d), e (generatorSum w)=(1,0) →
+        ∀ k : ℕ, (∀ p : TwoPrimary (CriticalGroup w), (2^(k+1):ℕ) • p=0) →
+          (∃ q : Vertex d → ℕ, connected q ∧ q 0=0 ∧ CorrectedFoldAt (k+1) e w q) ∧
+          (∀ q : Vertex d → ℕ, connected q → CorrectedFoldAt (k+1) e w q →
+            ¬generic q ∧ Nonempty (TwicePrimary (CriticalGroup w) ≃+ TwoPrimary (CriticalGroup q))))) ∧
     (∀ q : Vertex d → ℕ, ¬generic q → connected q →
-      ∃ w : Vertex (d+1) → ℕ, generic w ∧ connected w ∧ primitive w ∧ w 0=0 ∧
+      ∀ k : ℕ, (∀ p : TwoPrimary (CriticalGroup q), (2^k:ℕ) • p=0) →
+      ∃ (w : Vertex (d+1) → ℕ) (e : Vertex (d+1) ≃ₗ[ZMod 2] ZMod 2 × Vertex d),
+        e (generatorSum w)=(1,0) ∧ generic w ∧ connected w ∧ primitive w ∧ w 0=0 ∧
+        CorrectedFoldAt (k+1) e w q ∧
         Nonempty (TwicePrimary (CriticalGroup w) ≃+ TwoPrimary (CriticalGroup q)))
 
 end TruthMines.Results.GenericCayleyOrderTwo
