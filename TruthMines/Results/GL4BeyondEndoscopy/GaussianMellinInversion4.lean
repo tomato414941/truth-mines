@@ -137,5 +137,6 @@ theorem gaussianCutoffF_eq_mellinIntegral4 (σ x : ℝ) (hσ : 0 < σ) (hx : 0 <
   dsimp only [a]
   push_cast
   rw [show ((Real.sqrt Real.pi : ℝ) : ℂ)^2 = (Real.pi : ℂ) by exact_mod_cast hq]
+  exact mul_comm _ _
 
 end TruthMines.Results.GL4BeyondEndoscopy

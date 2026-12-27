@@ -77,7 +77,8 @@ private def shearOffset4 (d : V4) : V4 →ₗ[ℝ] M4 :=
 
 private theorem lastRowLinear4_shearOffset4 (d : V4) :
     lastRowLinear4.comp (shearOffset4 d) = 0 := by
-  ext1 a
+  apply LinearMap.ext
+  intro a
   funext i
   change companionCentralizerLinear4 d a i 0 - a i = 0
   rw [companionCentralizerLinear4_col, sub_self]
@@ -89,7 +90,7 @@ private theorem centralizerShear4_rotate (d : V4) :
   ext i j
   change frameLinear4 x j (i+1) + companionCentralizerLinear4 d (x 3) j (i+1) =
     x i j + (companionCentralizerLinear4 d (x 3) j (i+1) - (if i = 3 then x 3 j else 0))
-  fin_cases i <;> simp <;> ring
+  fin_cases i <;> simp
 
 private theorem det_centralizerShear4_rotate (d : V4) :
     (cyclicColumnEquiv4.toLinearMap.comp (centralizerShear4 d)).det = 1 := by
@@ -99,9 +100,10 @@ private theorem det_centralizerShear4_rotate (d : V4) :
   let L := LinearMap.toMatrix b c lastRowLinear4
   have hprod : L * H = 0 := by
     dsimp only [L,H]
-    rw [← LinearMap.toMatrix_comp, lastRowLinear4_shearOffset4, map_zero]
+    rw [← LinearMap.toMatrix_comp c b c lastRowLinear4 (shearOffset4 d),
+      lastRowLinear4_shearOffset4, map_zero]
   rw [centralizerShear4_rotate, ← LinearMap.det_toMatrix b, map_add, LinearMap.toMatrix_id,
-    LinearMap.toMatrix_comp]
+    LinearMap.toMatrix_comp b c b (shearOffset4 d) lastRowLinear4]
   change (1 + H * L).det = 1
   rw [Matrix.det_one_add_mul_comm, hprod, add_zero, Matrix.det_one]
 
@@ -187,7 +189,6 @@ theorem centralizerProduct_abs_det4 (d : V4) (x : M4) (hx : x ∈ centralizerPro
   change |A.det| ^ 4 * (|P.det| ^ 4 * (|A.det|⁻¹ * |P.det|⁻¹ ^ 3)) =
     |P.det| * |A.det| ^ 3
   field_simp [hp,ha]
-  ring
 
 /-- Native Frechet derivative, with the actual chart formula rather than a
 postulated Jacobian. -/
@@ -207,8 +208,8 @@ theorem centralizerProduct_hasFDerivAt4 (d : V4) (x : M4) (hx : x ∈ centralize
   change P * (frameLinear4 (tailRowMap4 A⁻¹ (rowMap4 P⁻¹ u)) +
     companionCentralizerLinear4 d ((tailRowMap4 A⁻¹ (rowMap4 P⁻¹ u)) 3)) * A =
     P * companionCentralizerLinear4 d (u 3) + frameLinear4 u * A
-  rw [frameLinear4_tailRowMap4, frameLinear4_rowMap4, tailRowMap4_apply A⁻¹ _ 3,
-    ite_eq_left.mpr rfl, rowMap4_apply P⁻¹ u 3, ite_eq_left.mpr rfl]
+  rw [frameLinear4_tailRowMap4, frameLinear4_rowMap4, tailRowMap4_apply A⁻¹ _ 3]
+  simp only [eq_self, ite_true, rowMap4_apply]
   have hAinv := companionCentralizer_inv_commutes d (x 3) hx.2
   rw [← polynomial_mul_right4 d (u 3) A⁻¹ hAinv]
   have hp := Matrix.mul_nonsing_inv P (isUnit_iff_ne_zero.mpr hx.1)
