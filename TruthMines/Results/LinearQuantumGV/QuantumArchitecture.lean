@@ -7,8 +7,10 @@ namespace TruthMines.Results.LinearQuantumGV
 
 open Finset Matrix
 
-def blockSeedLength (n : ℕ) : ℕ := familyCount*n
-def totalSeedLength (n : ℕ) : ℕ := ((blockSeedLength n+blockSeedLength n)+blockSeedLength n)+blockSeedLength n
+attribute [local irreducible] familyCount
+
+abbrev blockSeedLength (n : ℕ) : ℕ := familyCount*n
+abbrev totalSeedLength (n : ℕ) : ℕ := ((blockSeedLength n+blockSeedLength n)+blockSeedLength n)+blockSeedLength n
 
 def splitWordEquiv (a b : ℕ) : Word (a+b)≃Word a×Word b where
   toFun x := (x∘leftCol a b,x∘rightCol a b)
@@ -17,8 +19,12 @@ def splitWordEquiv (a b : ℕ) : Word (a+b)≃Word a×Word b where
     funext i
     obtain ⟨j,rfl⟩ := (finSumFinEquiv : Fin a⊕Fin b≃Fin (a+b)).surjective i
     cases j with
-    | inl j => rw [finSumFinEquiv_apply_left,Fin.append_left]; rfl
-    | inr j => rw [finSumFinEquiv_apply_right,Fin.append_right]; rfl
+    | inl j =>
+      change Fin.append (x∘leftCol a b) (x∘rightCol a b) (Fin.castAdd b j)=_
+      exact Fin.append_left _ _ _
+    | inr j =>
+      change Fin.append (x∘leftCol a b) (x∘rightCol a b) (Fin.natAdd a j)=_
+      exact Fin.append_right _ _ _
   right_inv x := by
     apply Prod.ext <;> funext i
     · exact Fin.append_left _ _ _
@@ -28,7 +34,11 @@ def blockSeedEquiv (n : ℕ) : Word (blockSeedLength n)≃PhaseSeed n where
   toFun x r i := x (finProdFinEquiv (r,i))
   invFun x i := x ((finProdFinEquiv : Fin familyCount×Fin n≃Fin (blockSeedLength n)).symm i).1
     ((finProdFinEquiv : Fin familyCount×Fin n≃Fin (blockSeedLength n)).symm i).2
-  left_inv x := by funext i; simp
+  left_inv x := by
+    funext i
+    change x ((finProdFinEquiv : Fin familyCount×Fin n≃Fin (blockSeedLength n))
+      ((finProdFinEquiv : Fin familyCount×Fin n≃Fin (blockSeedLength n)).symm i))=x i
+    exact congrArg x ((finProdFinEquiv : Fin familyCount×Fin n≃Fin (blockSeedLength n)).apply_symm_apply i)
   right_inv x := by funext r i; simp
 
 def splitSeeds (n : ℕ) : Word (totalSeedLength n)≃((PhaseSeed n×PhaseSeed n)×PhaseSeed n)×PhaseSeed n :=
@@ -63,15 +73,20 @@ noncomputable def quantumArchitecture {n : ℕ} (F : BalancingFamily n) :
 theorem quantumArchitecture_label {n : ℕ} (F : BalancingFamily n)
     (seed : Word (totalSeedLength n)) (p : PauliLabel n) :
     runLabel (quantumArchitecture F) seed p=fourShear F.B (splitSeeds n seed) p := by
+  have h1 : (splitSeeds n seed).1.1.1=(fun r i=>seed (control₁ n r i)) := rfl
+  have h2 : (splitSeeds n seed).1.1.2=(fun r i=>seed (control₂ n r i)) := rfl
+  have h3 : (splitSeeds n seed).1.2=(fun r i=>seed (control₃ n r i)) := rfl
+  have h4 : (splitSeeds n seed).2=(fun r i=>seed (control₄ n r i)) := rfl
   simp only [quantumArchitecture,runLabel_append,phaseStage_label,hLayer_label,fourShear,threeShear,
-    lowerShear,upperShear]
-  rfl
+    lowerShear,upperShear,h1,h2,h3,h4]
 
 theorem quantumArchitecture_optional {n : ℕ} (F : BalancingFamily n) :
     OnlyOptionalPhase (quantumArchitecture F) := by
   unfold quantumArchitecture
-  repeat' apply OnlyOptionalPhase.append
-  all_goals first | exact phaseStage_onlyOptionalPhase _ _ | exact siteLayer_h_fixed
+  exact (((((((phaseStage_onlyOptionalPhase F (control₁ n)).append siteLayer_h_fixed).append
+    (phaseStage_onlyOptionalPhase F (control₂ n))).append siteLayer_h_fixed).append
+    (phaseStage_onlyOptionalPhase F (control₃ n))).append siteLayer_h_fixed).append
+    (phaseStage_onlyOptionalPhase F (control₄ n))).append siteLayer_h_fixed
 
 noncomputable def quantumGateBound : ℕ := 4*familyCount*(2*balancingGateConstant+1)+4
 noncomputable def quantumDepthBound : ℕ := 4*familyCount*(4*balancingDepthConstant+1)+4
@@ -131,7 +146,8 @@ theorem quantumArchitecture_fiber_bound {n : ℕ} (F : BalancingFamily n)
   have hh' := (mul_le_mul_of_nonneg_right hh h4.le).trans_eq he
   exact_mod_cast hh'
 
-theorem normalizer_card_le {n k : ℕ} (hk : k≤n) :
+theorem normalizer_card_le {n k : ℕ} (hk : k≤n)
+    [DecidablePred (InputNormalizer (n:=n) k)] :
     (univ.filter (InputNormalizer (n:=n) k)).card≤2^(n+k) := by
   classical
   let e : PauliLabel n→Word k×Word n :=
@@ -145,7 +161,7 @@ theorem normalizer_card_le {n k : ℕ} (hk : k≤n) :
       by_cases hi : i.val<k
       · exact congrFun (congrArg Prod.fst h) ⟨i.val,hi⟩
       · rw [ha' i (by omega),hb' i (by omega)]
-    · exact congrArg Prod.snd h
+    · exact congrArg (fun p : Word k×Word n=>p.2) h
   calc
     _ ≤ (univ : Finset (Word k×Word n)).card := Finset.card_le_card_of_injOn e
       (fun _ _=>Finset.mem_univ _) hinj
@@ -200,7 +216,7 @@ theorem failure_fraction_bound {n s k : ℕ} (A : Architecture n s) (hk : k≤n)
       have hpow (j : ℕ) : (2:ℝ)^j=Real.exp ((j:ℝ)*Real.log 2) := by
         rw [Real.exp_nat_mul,Real.exp_log (by norm_num)]
       rw [hpow n,hpow k]
-      rw [← Real.exp_neg,← Real.exp_nat_mul]
+      rw [one_div,← Real.exp_neg,← Real.exp_nat_mul]
       rw [show ((k:ℝ)*Real.log 2-(n:ℝ)*(Real.log 2-Real.binEntropy δ-δ*Real.log 3))=
         (n:ℝ)*Real.log 2+(k:ℝ)*Real.log 2+(n:ℝ)*(Real.binEntropy δ+δ*Real.log 3)+
           (2:ℝ)*(-(n:ℝ)*Real.log 2) by ring]

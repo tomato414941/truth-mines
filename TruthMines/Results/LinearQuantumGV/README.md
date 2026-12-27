@@ -1,15 +1,15 @@
 # Linear-size, logarithmic-depth stabilizer Gilbert–Varshamov encoding
 
 The statement defines genuine ancilla-free Clifford architectures on exactly $n$
-qubits. Every scheduled gate is an elementary H, S or CNOT, with disjoint physical
+qubits in the logical all-to-all gate model. Every scheduled gate is an elementary H, S or CNOT, with disjoint physical
 supports in a parallel layer. Only S gates are controlled by independent classical
 bits. In particular neither a dense binary map nor an arbitrary Clifford counts as
 one gate. The main theorem is `linearAncillaFreeQuantumGV`.
 
 ## Result
 
-For all sufficiently large $n$, a fixed architecture with (O(n)) scheduled
-gates, $O(\log n)$ depth and (O(n)) independent seed bits maps every fixed
+For all sufficiently large $n$, a fixed architecture with $O(n)$ scheduled
+gates, $O(\log n)$ depth and $O(n)$ independent seed bits maps every fixed
 nonzero unsigned Pauli label to each output label with probability at most
 $2/4^n$. The architecture is independent of the desired code rate and distance.
 For every $k\le n$ and $0<\delta<3/4$, the fraction of bad seeds is bounded by
@@ -54,7 +54,7 @@ rates, the CSS region, or a positive-distance, positive-rate family.
 
 ## Closest primary literature and mathematical delta
 
-Anand et al., arXiv:2608.18536, Corollary 1.3 and Section 1.3, obtain
+Anand, Gorokhovsky, Hritz and Sun, arXiv:2608.18536v1, Corollary 1.3 and Section 1.3, obtain
 logarithmic-depth stabilizer GV encoders with $O(n\log n)$ elementary gates.
 The new result reduces the gate bound to (O(n)) while retaining the
 logarithmic depth and full stabilizer GV rate-distance region, without
@@ -66,8 +66,6 @@ the full stabilizer GV bound. The catalytic XOR idea is credited to the
 primary construction in Du–Cheng–Ma, arXiv:2609.06528, Lemma S17; here the
 finite sampling, dirty-register schedule and exact Pauli mixing are proved
 for the stated stabilizer model. Parella, arXiv:2608.13491, provides related
-$O(n\log n)$ random matching circuits. No exact design, uniform efficient
+$O(n\log n)$ random matching circuits. No geometric routing bound, exact design, uniform efficient
 construction of the fixed architecture, decoder, LDPC property or noisy
 encoding guarantee is claimed.
-
-

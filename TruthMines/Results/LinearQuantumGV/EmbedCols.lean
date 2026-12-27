@@ -81,4 +81,3 @@ theorem SparseMap.embedCols_mulVec {d c m : ℕ} (A : SparseMap d m)
     rw [Matrix.add_mulVec,Matrix.add_mulVec,SparseLayer.embedCols_mulVec,ih]
 
 end TruthMines.Results.LinearQuantumGV
-

@@ -60,6 +60,12 @@ theorem WireAdd.map_eval {I J : Type*} [DecidableEq I] [DecidableEq J]
   · have hn : f i≠f g.target := fun h' => h (f.injective h')
     simp [WireAdd.apply,WireAdd.map,h,hn,Function.comp_def]
 
+structure WireLayer (I : Type*) where
+  adds : List (WireAdd I)
+  valid : adds.Pairwise WireAdd.disjoint
+
+abbrev WireCircuit (I : Type*) := List (WireLayer I)
+
 def WireCircuit.ops {I : Type*} (C : WireCircuit I) : List (WireAdd I) :=
   C.flatMap WireLayer.adds
 

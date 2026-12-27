@@ -131,4 +131,3 @@ theorem shift_balance_rate (m : ℕ) (hm : 240≤m) :
   linarith
 
 end TruthMines.Results.LinearQuantumGV
-

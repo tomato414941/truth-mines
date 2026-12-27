@@ -144,7 +144,7 @@ theorem compression_event_bound {d m : ℕ} (S : SamplingShape d m)
   have hb := S.sample_fraction I J
   have h := S.fiber_upper J
   calc
-    _ ≤ ((((univ.filter fun b => S.source b∈J).card:ℝ)/S.N)^I.card)^6 := 
+    _ ≤ ((((univ.filter fun b => S.source b∈J).card:ℝ)/S.N)^I.card)^6 :=
       pow_le_pow_left₀ (fraction_nonneg _) hb _
     _ ≤ ((2*(J.card:ℝ)/d)^I.card)^6 :=
       pow_le_pow_left₀ (by positivity) (pow_le_pow_left₀ (by positivity) h _) _
@@ -288,4 +288,3 @@ theorem compressionMap_exists (m d : ℕ) (hm : 64≤m) (hd : d=m/16) :
     · simp [B,hJ']
 
 end TruthMines.Results.LinearQuantumGV
-

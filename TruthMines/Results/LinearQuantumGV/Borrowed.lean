@@ -20,7 +20,8 @@ theorem borrowedReadout_eval {a k m : ℕ} (E : Encoder a) (R : SparseMap (a+a) 
     (x : Word k) (y : Word m) :
     (borrowedReadout E R f g h).eval (Sum.elim x y)=
       Sum.elim x (y+R.matrix.mulVec (Fin.append (x∘f) (E.output (x∘f)))) := by
-  let e := disjointSumEmb ((disjointSumEmb f g h).trans (inlEmb _ _))
+  let e : ((Fin a⊕Fin E.scratch)⊕Fin m)↪(Fin k⊕Fin m) :=
+    disjointSumEmb ((disjointSumEmb f g h).trans (inlEmb _ _))
     (inrEmb _ _) (by intro i j; simp [inlEmb,inrEmb])
   have heq : (Sum.elim x y)∘e = Sum.elim (Sum.elim (x∘f) (x∘g)) y := by
     funext i
@@ -121,28 +122,44 @@ theorem SourceSplit.encoded_weight {k : ℕ} (D : SourceSplit k) (hk : 2≤k)
     unfold expansionRate encoderRate at *
     linarith
 
+noncomputable def SourceSplit.leftScratch {k : ℕ} (D : SourceSplit k) :
+    Fin (goodEncoder D.a).scratch↪Fin k :=
+  (Fin.castLEEmb (by
+    have h := (goodEncoder D.a).scratch_bound
+    have h' := D.a_small
+    omega)).trans D.right
+
+noncomputable def SourceSplit.rightScratch {k : ℕ} (D : SourceSplit k) :
+    Fin (goodEncoder D.b).scratch↪Fin k :=
+  (Fin.castLEEmb (by
+    have h := (goodEncoder D.b).scratch_bound
+    have h' := D.b_small
+    omega)).trans D.left
+
+theorem SourceSplit.leftScratch_disjoint {k : ℕ} (D : SourceSplit k) :
+    ∀ i j,D.left i≠D.leftScratch j :=
+  fun i j => D.nonoverlap i _
+
+theorem SourceSplit.rightScratch_disjoint {k : ℕ} (D : SourceSplit k) :
+    ∀ i j,D.right i≠D.rightScratch j :=
+  fun i j => (D.nonoverlap _ i).symm
+
 noncomputable def SourceSplit.readout {k m : ℕ} (D : SourceSplit k)
-    (hk : 2≤k) (R : SparseMap ((D.a+D.a)+(D.b+D.b)) m) :
-    WireCircuit (Fin k⊕Fin m) := by
-  let E := goodEncoder D.a
-  let F := goodEncoder D.b
-  have hE : E.scratch≤D.b := by
-    have h := E.scratch_bound; have hh := D.a_small; omega
-  have hF : F.scratch≤D.a := by
-    have h := F.scratch_bound; have hh := D.b_small; omega
-  let gE := (Fin.castLEEmb hE).trans D.right
-  let gF := (Fin.castLEEmb hF).trans D.left
-  exact borrowedReadout E (R.selectCols (leftCol (D.a+D.a) (D.b+D.b)))
-    D.left gE (fun i j => D.nonoverlap i _) ++
-    borrowedReadout F (R.selectCols (rightCol (D.a+D.a) (D.b+D.b)))
-      D.right gF (fun i j => (D.nonoverlap _ i).symm)
+    (_hk : 2≤k) (R : SparseMap ((D.a+D.a)+(D.b+D.b)) m) :
+    WireCircuit (Fin k⊕Fin m) :=
+  borrowedReadout (goodEncoder D.a) (R.selectCols (leftCol (D.a+D.a) (D.b+D.b)))
+    D.left D.leftScratch D.leftScratch_disjoint ++
+  borrowedReadout (goodEncoder D.b) (R.selectCols (rightCol (D.a+D.a) (D.b+D.b)))
+    D.right D.rightScratch D.rightScratch_disjoint
 
 theorem SourceSplit.readout_eval {k m : ℕ} (D : SourceSplit k) (hk : 2≤k)
     (R : SparseMap ((D.a+D.a)+(D.b+D.b)) m) (x : Word k) (y : Word m) :
     (D.readout hk R).eval (Sum.elim x y)=Sum.elim x (y+R.matrix.mulVec (D.encoded x)) := by
   rw [SourceSplit.readout,WireCircuit.eval_append,borrowedReadout_eval,borrowedReadout_eval]
   unfold SourceSplit.encoded
-  rw [SparseMap.split_mulVec,add_assoc]
+  rw [R.split_mulVec]
+  congr 1
+  abel
 
 theorem SourceSplit.readout_size {k m : ℕ} (D : SourceSplit k) (hk : 2≤k)
     (R : SparseMap ((D.a+D.a)+(D.b+D.b)) m) :
@@ -175,4 +192,3 @@ theorem SourceSplit.readout_depth {k m : ℕ} (D : SourceSplit k) (hk : 2≤k)
   nlinarith
 
 end TruthMines.Results.LinearQuantumGV
-

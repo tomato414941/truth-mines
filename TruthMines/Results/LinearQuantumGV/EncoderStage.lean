@@ -198,4 +198,3 @@ theorem stageCompute_targets {k l : ℕ} (T : SparseMap k l) (E : Encoder l)
     exact ⟨_,hi⟩
 
 end TruthMines.Results.LinearQuantumGV
-

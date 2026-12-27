@@ -87,4 +87,3 @@ theorem goodEncoder_good (k : ℕ) : (goodEncoder k).Good :=
   Classical.choose_spec (goodEncoder_exists k)
 
 end TruthMines.Results.LinearQuantumGV
-

@@ -87,7 +87,15 @@ theorem ReadoutModel.circuit_depth {k m : ℕ} (M : ReadoutModel k m) (hm : m≤
   have h := M.D.readout_depth M.hk (M.sparse p)
   rw [M.sparse_depth hm] at h
   unfold balancingDepthConstant
-  nlinarith
+  change (M.D.readout M.hk (M.sparse p)).depth≤_
+  refine h.trans ?_
+  calc
+    _ = 8*encoderConstant*Nat.log 2 k+4*expansionSamples*(1+66*expansionSamples) := by ring
+    _ ≤ 8*encoderConstant*(Nat.log 2 k+1)+4*expansionSamples*(1+66*expansionSamples)*(Nat.log 2 k+1) := by
+      apply Nat.add_le_add
+      · exact Nat.mul_le_mul_left _ (by omega)
+      · simpa using Nat.mul_le_mul_left (4*expansionSamples*(1+66*expansionSamples)) (show 1≤Nat.log 2 k+1 by omega)
+    _ = _ := by ring
 
 theorem StrictBalanced.ne_zero {m : ℕ} {x : Word m} (hm : 0<m)
     (h : StrictBalanced x) : x≠0 := by
@@ -136,9 +144,10 @@ theorem BalancingModel.firstHalf_eval {k l : ℕ} (A : BalancingModel k l)
   change (A.circuit p).eval x ∘ finSumFinEquiv.toEmbedding =
     (WireCircuit.map (Equiv.sumComm (Fin l) (Fin k)).toEmbedding (A.N.circuit p.2)).eval (Sum.elim u y) at h
   have h2 := WireCircuit.eval_map (A.N.circuit p.2) (Equiv.sumComm (Fin l) (Fin k)).toEmbedding (Sum.elim u y)
-  change (WireCircuit.map (Equiv.sumComm (Fin l) (Fin k)).toEmbedding (A.N.circuit p.2)).eval
-    (Sum.elim u y) ∘ (Equiv.sumComm (Fin l) (Fin k)).toEmbedding =
-      (A.N.circuit p.2).eval (Sum.elim y u) at h2
+  have he : (Sum.elim u y) ∘ (Equiv.sumComm (Fin l) (Fin k)).toEmbedding = Sum.elim y u := by
+    funext i
+    cases i <;> rfl
+  rw [he] at h2
   rw [A.N.circuit_eval] at h2
   funext i
   exact (congrFun h (.inl i)).trans (congrFun h2 (.inr i))
@@ -178,8 +187,10 @@ theorem BalancingModel.firstHalf_failure {k l : ℕ} (A : BalancingModel k l)
           fraction_mono (fun p hp hb => StrictBalanced.ne_zero (by omega : 0<l) hb hp)
         _ ≤ 2*(1/2:ℝ)^((l:ℝ)/120) := A.M.balance_failure (by omega) u hu v
         _ ≤ _ := by
-          gcongr
-          exact_mod_cast hkl
+          apply mul_le_mul_of_nonneg_left _ (by norm_num)
+          apply Real.rpow_le_rpow_of_exponent_ge (by norm_num) (by norm_num)
+          have hh : (k:ℝ)≤l := by exact_mod_cast hkl
+          linarith
   calc
     _ ≤ fraction (fun p : A.M.Seed => Y p=0)+2*(1/2:ℝ)^((k:ℝ)/120) :=
       fraction_good_bad (fun p : A.M.Seed=>Y p=0) E _ (by positivity) hcond
@@ -203,4 +214,3 @@ theorem BalancingModel.circuit_depth {k l : ℕ} (A : BalancingModel k l)
   nlinarith
 
 end TruthMines.Results.LinearQuantumGV
-

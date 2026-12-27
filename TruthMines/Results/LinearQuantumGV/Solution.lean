@@ -5,6 +5,8 @@ public import TruthMines.Results.LinearQuantumGV.QuantumArchitecture
 @[expose] public section
 namespace TruthMines.Results.LinearQuantumGV
 
+attribute [local irreducible] familyCount
+
 /-- Full stabilizer Gilbert--Varshamov encoding with linear elementary
 gate count, logarithmic depth and no quantum workspace. -/
 theorem linearAncillaFreeQuantumGV : Claim.linearAncillaFreeQuantumGV := by
@@ -24,4 +26,3 @@ theorem linearAncillaFreeQuantumGV : Claim.linearAncillaFreeQuantumGV := by
     exact failure_count_of_fraction _ hk (quantumArchitecture_point_fraction F) δ hδ hδ'
 
 end TruthMines.Results.LinearQuantumGV
-

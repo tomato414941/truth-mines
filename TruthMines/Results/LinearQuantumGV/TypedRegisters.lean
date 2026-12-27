@@ -95,4 +95,3 @@ theorem WireCircuit.map_inl_eval {I J : Type*} [DecidableEq I] [DecidableEq J]
       cases h)
 
 end TruthMines.Results.LinearQuantumGV
-

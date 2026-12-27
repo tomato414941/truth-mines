@@ -7,6 +7,8 @@ namespace TruthMines.Results.LinearQuantumGV
 
 open Finset Matrix
 
+attribute [local irreducible] familyCount
+
 abbrev PhaseSeed (n : ℕ) := Fin familyCount→Word n
 
 /-- The sum of the rank-one binary forms selected by the independent
@@ -20,8 +22,11 @@ theorem BalancingFamily.B_zero {n : ℕ} (F : BalancingFamily n) (d : PhaseSeed 
     F.B d 0=0 := by
   have hz (C : WireCircuit (Fin n)) : C.eval (0:Word n)=0 := by
     have h := C.pauliAction_x 0 0
+    change (C.pauliAction (0:PauliLabel n)).1=_ at h
     simpa [WireCircuit.pauliAction] using h.symm
-  simp [BalancingFamily.B,hz]
+  simp only [BalancingFamily.B,hz,Pi.zero_apply,mul_zero]
+  change (∑ r : Fin familyCount, (WireCircuit.reverse (F.circuits r)).zLinear (0:Word n))=0
+  simp
 
 noncomputable def BalancingFamily.Blinear {n : ℕ} (F : BalancingFamily n) (x : Word n) :
     PhaseSeed n→ₗ[Bit] Word n where
@@ -37,7 +42,10 @@ noncomputable def BalancingFamily.Blinear {n : ℕ} (F : BalancingFamily n) (x :
     simp [Pi.add_apply,add_mul]
   map_smul' a d := by
     rcases bit_cases a with h|h
-    · subst a; simp [BalancingFamily.B]
+    · subst a
+      simp only [RingHom.id_apply,zero_smul,BalancingFamily.B,Pi.zero_apply,zero_mul]
+      change (∑ r : Fin familyCount, (WireCircuit.reverse (F.circuits r)).zLinear (0:Word n))=0
+      simp
     · subst a; simp
 
 theorem BalancingFamily.B_dot {n : ℕ} (F : BalancingFamily n)
@@ -75,7 +83,7 @@ theorem BalancingFamily.Blinear_surjective {n : ℕ} (F : BalancingFamily n)
 theorem BalancingFamily.B_uniform {n : ℕ} (F : BalancingFamily n) :
     ExactActionUniform F.B := by
   intro x hx y
-  have h := fraction_addHom_fiber (F.Blinear x).toAddMonoidHom (F.Blinear_surjective x hx) y
+  have h := fraction_addHom_fiber (A:=PhaseSeed n) (B:=Word n) (F.Blinear x).toAddMonoidHom (F.Blinear_surjective x hx) y
   simpa [BalancingFamily.Blinear,Fintype.card_fun,Fintype.card_fin,ZMod.card,Nat.cast_pow] using h
 
 /-- The actual physical conjugated site-phase circuit. -/
@@ -131,8 +139,6 @@ theorem phaseStage_label {n s : ℕ} (F : BalancingFamily n)
   rcases p with ⟨x,z⟩
   rw [phaseStage,h]
   congr 1
-  unfold BalancingFamily.B
-  rw [← List.ofFn_eq_map,List.sum_ofFn]
 
 theorem phaseStage_onlyOptionalPhase {n s : ℕ} (F : BalancingFamily n)
     (f : Fin familyCount→Fin n→Fin s) : OnlyOptionalPhase (phaseStage F f) := by
@@ -169,4 +175,3 @@ theorem phaseStage_depth {n s : ℕ} (F : BalancingFamily n)
   simpa [phaseStage,Nat.mul_assoc] using h (List.finRange familyCount)
 
 end TruthMines.Results.LinearQuantumGV
-

@@ -17,32 +17,31 @@ theorem directReadout_eval {a r m : ℕ} (A : SparseMap a m) (B : SparseMap r m)
     (x : Fin a⊕Fin r→Bit) (y : Word m) :
     (directReadout A B).eval (Sum.elim x y)=
       Sum.elim x (y+A.matrix.mulVec (fun i=>x (.inl i))+B.matrix.mulVec (fun i=>x (.inr i))) := by
-  rw [directReadout,WireCircuit.eval_append]
-  funext i
-  cases i with
-  | inl i =>
-    rw [SparseMap.onRegisters_outside,SparseMap.onRegisters_outside]
-    · rfl
-    · rintro ⟨j,hj⟩
-      cases hj
-    · rintro ⟨j,hj⟩
-      cases hj
-  | inr i =>
-    change (B.onRegisters ((inrEmb (Fin a) (Fin r)).trans (inlEmb _ _)) (inrEmb _ _)
-      (by intro i j; simp [inlEmb,inrEmb])).eval
-      ((A.onRegisters ((inlEmb (Fin a) (Fin r)).trans (inlEmb _ _)) (inrEmb _ _)
-        (by intro i j; simp [inlEmb,inrEmb])).eval (Sum.elim x y)) (inrEmb _ _ i) = _
-    rw [SparseMap.onRegisters_target,SparseMap.onRegisters_target]
-    have he : (fun j : Fin r => (A.onRegisters ((inlEmb (Fin a) (Fin r)).trans
-        (inlEmb _ _)) (inrEmb _ _) (by intro i j; simp [inlEmb,inrEmb])).eval
-        (Sum.elim x y) (.inl (.inr j))) = fun j => x (.inr j) := by
-      funext j
-      rw [SparseMap.onRegisters_outside]
-      · rfl
-      · rintro ⟨i,hi⟩
-        cases hi
-    rw [he]
-    rfl
+  let fA := (inlEmb (Fin a) (Fin r)).trans (inlEmb (Fin a⊕Fin r) (Fin m))
+  let fB := (inrEmb (Fin a) (Fin r)).trans (inlEmb (Fin a⊕Fin r) (Fin m))
+  let g := inrEmb (Fin a⊕Fin r) (Fin m)
+  have hA : ∀ i j, fA i≠g j := by intro i j; simp [fA,g,inlEmb,inrEmb]
+  have hB : ∀ i j, fB i≠g j := by intro i j; simp [fB,g,inlEmb,inrEmb]
+  let C := A.onRegisters fA g hA
+  let D := B.onRegisters fB g hB
+  have hC : C.eval (Sum.elim x y) =
+      Sum.elim x (y+A.matrix.mulVec (fun i=>x (.inl i))) := by
+    funext i
+    cases i with
+    | inl i =>
+      exact A.onRegisters_outside fA g hA (Sum.elim x y) (.inl i) (by rintro ⟨j,hj⟩; cases hj)
+    | inr i =>
+      exact A.onRegisters_target fA g hA (Sum.elim x y) i
+  have hD (v : Word m) : D.eval (Sum.elim x v) =
+      Sum.elim x (v+B.matrix.mulVec (fun i=>x (.inr i))) := by
+    funext i
+    cases i with
+    | inl i =>
+      exact B.onRegisters_outside fB g hB (Sum.elim x v) (.inl i) (by rintro ⟨j,hj⟩; cases hj)
+    | inr i =>
+      exact B.onRegisters_target fB g hB (Sum.elim x v) i
+  change (WireCircuit.eval (C++D) (Sum.elim x y))=_
+  rw [WireCircuit.eval_append,hC,hD]
 
 theorem directReadout_size {a r m : ℕ} (A : SparseMap a m) (B : SparseMap r m) :
     (directReadout A B).size=A.size+B.size := by
@@ -172,4 +171,3 @@ theorem catalyticReadout_depth {a m : ℕ} (E : Encoder a) (R : SparseMap (a+a) 
   nlinarith
 
 end TruthMines.Results.LinearQuantumGV
-

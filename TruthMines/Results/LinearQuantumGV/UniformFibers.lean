@@ -2,6 +2,9 @@ module
 public import TruthMines.Results.LinearQuantumGV.FiniteCounting
 public import TruthMines.Results.LinearQuantumGV.GateAlgebra
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Module.Projective
 public import Mathlib.LinearAlgebra.Matrix.Dual
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 
@@ -99,6 +102,7 @@ theorem surjective_of_separates {M : Type*} [AddCommMonoid M] [Module Bit M] {n 
     (h : ∀ y : Word n, y≠0 → ∃ x : M, dotProduct y (f x) ≠ 0) :
     Function.Surjective f := by
   classical
+  letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hn
   have htop : LinearMap.range f < ⊤ := lt_top_iff_ne_top.mpr
     (fun hh => hn (LinearMap.range_eq_top.mp hh))

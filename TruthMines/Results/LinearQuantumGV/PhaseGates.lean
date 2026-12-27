@@ -1,5 +1,6 @@
 module
 public import TruthMines.Results.LinearQuantumGV.WireCircuit
+public import Mathlib.Data.List.FinRange
 
 @[expose] public section
 namespace TruthMines.Results.LinearQuantumGV
@@ -43,7 +44,8 @@ theorem siteLayer_enacted {n s : ℕ} (b : Bool) (control : Fin n→Option (Fin 
     enactedGates [siteLayer b control] seed =
       ((List.finRange n).filter (siteEnabled control seed)).map (siteGate b) := by
   simp [enactedGates,siteLayer,List.filter_map,List.map_map,Function.comp_def,
-    ScheduledGate.enabled,siteEnabled]
+    ScheduledGate.enabled]
+  rfl
 
 theorem siteLayer_size {n s : ℕ} (b : Bool) (control : Fin n→Option (Fin s)) :
     architectureSize [siteLayer b control]=n := by
@@ -127,7 +129,9 @@ theorem evalAdds_z {n : ℕ} (G : List (WireAdd (Fin n))) (x z : Word n) :
   induction G generalizing x z with
   | nil => rfl
   | cons g G ih =>
-    change (runGateList (G.map WireAdd.toGate) (g.toGate.act (x,z))).2=_
+    change (runGateList (G.map WireAdd.toGate)
+      (Function.update x g.target (x g.target+x g.source),
+        Function.update z g.source (z g.source+z g.target))).2=_
     rw [ih]
     rfl
 
@@ -148,7 +152,7 @@ noncomputable def WireCircuit.zLinear {n : ℕ} (C : WireCircuit (Fin n)) : Word
   toFun z := (C.pauliAction (0,z)).2
   map_add' x y := by
     change (C.pauliAction (0,x+y)).2=_
-    rw [show (0,x+y)=(0,x)+(0,y) by rfl]
+    rw [show ((0:Word n),x+y)=((0:Word n),x)+((0:Word n),y) by simp]
     exact congrArg Prod.snd (runGateList_add _ _ _)
   map_smul' a x := by
     change (C.pauliAction (0,a•x)).2=_
@@ -186,4 +190,3 @@ theorem WireCircuit.dot_reverse {n : ℕ} (C : WireCircuit (Fin n)) (y w : Word 
   simpa [symplectic] using h.symm
 
 end TruthMines.Results.LinearQuantumGV
-

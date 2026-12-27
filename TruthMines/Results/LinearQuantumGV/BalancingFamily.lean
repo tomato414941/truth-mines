@@ -21,7 +21,7 @@ theorem commonSupport_of_balance {n : ℕ} (hn : 0<n) (x y : Word n)
     · simp [Pi.add_apply,hx0,hy0]
     · simp [Pi.add_apply,hx0,hy1]
     · simp [Pi.add_apply,hx1,hy0]
-    · exact (h i hx1 hy1).elim
+    · exact (h ⟨i,hx1,hy1⟩).elim
   have hn' : (0:ℝ)<n := by exact_mod_cast hn
   rcases hxy with he|hb
   · subst y
@@ -29,7 +29,7 @@ theorem commonSupport_of_balance {n : ℕ} (hn : 0<n) (x y : Word n)
       funext i
       rcases bit_cases (x i) with h0|h1
       · exact h0
-      · exact (h i h1 h1).elim
+      · exact (h ⟨i,h1,h1⟩).elim
     exact StrictBalanced.ne_zero hn hx h0
   · have hh : (hammingNorm (x+y):ℝ)=(hammingNorm x:ℝ)+hammingNorm y := by exact_mod_cast hadd
     linarith [hx.1,hy.1,hb.2]
@@ -68,7 +68,11 @@ theorem BalancingModel.pair_failure {k l : ℕ} (A : BalancingModel k l)
           by_contra hh'
           exact hh (x+y) (by simp [T]) ⟨hn,hh'⟩
         right
-        simpa [BalancingModel.firstHalf,WireCircuit.eval_add,Function.comp_def,Pi.add_apply] using hb
+        have hAdd : A.firstHalf p (x+y)=A.firstHalf p x+A.firstHalf p y := by
+          funext i
+          simp [BalancingModel.firstHalf,WireCircuit.eval_add,Function.comp_def,Pi.add_apply]
+        rw [← hAdd]
+        exact hb
     let hk := A.hk
     obtain ⟨i,hi,hj⟩ := commonSupport_of_balance (by omega : 0<k) _ _ hx' hy' hxy
     exact hp ⟨leftCol k l i,hi,hj⟩
@@ -172,4 +176,3 @@ theorem balancingFamily_exists (n : ℕ) (hn : 4000≤n) : Nonempty (BalancingFa
   exact ⟨⟨fun r=>A.circuit (p r),hp,fun r=>A.circuit_size _,fun r=>A.circuit_depth _⟩⟩
 
 end TruthMines.Results.LinearQuantumGV
-

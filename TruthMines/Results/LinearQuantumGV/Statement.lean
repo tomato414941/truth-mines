@@ -177,4 +177,3 @@ def Claim.linearAncillaFreeQuantumGV : Prop :=
           ∃ seed : Word s, PureDistance A seed k δ ∧ PhysicalPureDistance A seed k δ)
 
 end TruthMines.Results.LinearQuantumGV
-

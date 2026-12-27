@@ -130,4 +130,3 @@ theorem sparse_balance_failure {d m : ℕ} (S : SamplingShape d m) (hd : 0<d)
     _ = _ := by simp
 
 end TruthMines.Results.LinearQuantumGV
-

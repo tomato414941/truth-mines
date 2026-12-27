@@ -172,4 +172,3 @@ theorem SparseMap.wire_depth {d m : ℕ} (A : SparseMap d m) :
   simp [SparseMap.toWireCircuit,WireCircuit.depth,SparseMap.depth]
 
 end TruthMines.Results.LinearQuantumGV
-

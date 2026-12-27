@@ -69,4 +69,3 @@ theorem hammingNorm_pos_of_ne_zero {a : ℕ} (x : Word a) (hx : x≠0) :
   exact Finset.card_pos.mpr ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_univ _,hi⟩⟩
 
 end TruthMines.Results.LinearQuantumGV
-

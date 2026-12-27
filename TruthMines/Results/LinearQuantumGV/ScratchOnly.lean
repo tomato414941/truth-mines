@@ -97,4 +97,3 @@ theorem Encoder.scratch_decompose {a : ℕ} (E : Encoder a) (x : Word a)
   cases i <;> simp [Pi.add_apply]
 
 end TruthMines.Results.LinearQuantumGV
-
