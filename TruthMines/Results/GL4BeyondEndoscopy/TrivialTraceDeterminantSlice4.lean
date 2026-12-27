@@ -16,6 +16,7 @@ set_option autoImplicit false
 open Matrix MeasureTheory MeasureTheory.Measure Set Filter Topology Module
 open scoped Classical BigOperators Matrix Matrix.Norms.Operator ENNReal Topology
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
+open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
@@ -64,7 +65,7 @@ private theorem quarticCompanionCoeff4_slice_preserving :
   rw [signedCoefficientVector4_apply]
   rfl
 
-private def quarticSliceIntegrand4 (f : RealGL4 → ℂ) (c : ℝ) (b : Fin 3 → ℝ) : ℂ :=
+def quarticSliceIntegrand4 (f : RealGL4 → ℂ) (c : ℝ) (b : Fin 3 → ℝ) : ℂ :=
   if h : |c| ∈ Icc (1:ℝ) (Real.exp 1) then
     (|c|⁻¹ ^ 4 : ℝ) • companionFrameIntegral4 f b c
       (abs_ne_zero.mp (ne_of_gt (zero_lt_one.trans_le h.1))) else 0
@@ -88,18 +89,25 @@ theorem archTrivialTrace4_eq_quarticSlices (f : RealGL4 → ℂ) (hf : IsAdmissi
   let G (d : V4) := ∫ u : U4, thickFrameIntegrand4 f (d,u)
   have hG : Integrable G := hI.integral_prod_left
   let h := quarticCompanionCoeff4_slice_preserving
-  have hP := hG.comp_measurePreserving h
+  have hP := h.integrable_comp_of_integrable hG
   have he : G ∘ (fun p : ℝ × (Fin 3 → ℝ) => quarticCompanionCoeff4 p.2 p.1) =
       (fun p => quarticSliceIntegrand4 f p.1 p.2) := by
     funext p
     exact companionInner_slice4 f p.1 p.2
   rw [he] at hP
   refine ⟨hP,?_⟩
-  rw [htrace,← h.integral_comp'']
-  · change (∫ p : ℝ × (Fin 3 → ℝ), (G ∘ _ ) p) = _
-    rw [he]
-    exact integral_prod _ hP
-  · exact hG.aestronglyMeasurable
+  have hgm : AEStronglyMeasurable G (Measure.map (fun p : ℝ × (Fin 3 → ℝ) =>
+      quarticCompanionCoeff4 p.2 p.1) volume) := by
+    rw [h.map_eq]
+    exact hG.aestronglyMeasurable
+  have hchange : (∫ p : ℝ × (Fin 3 → ℝ), G (quarticCompanionCoeff4 p.2 p.1)) = ∫ d,G d := by
+    rw [← integral_map h.measurable.aemeasurable hgm,h.map_eq]
+  calc
+    archTrivialTrace4 f = ∫ d,G d := htrace
+    _ = ∫ p : ℝ × (Fin 3 → ℝ), G (quarticCompanionCoeff4 p.2 p.1) := hchange.symm
+    _ = ∫ p : ℝ × (Fin 3 → ℝ), quarticSliceIntegrand4 f p.1 p.2 := by
+      exact integral_congr_ae (Filter.Eventually.of_forall fun p => congrFun he p)
+    _ = _ := integral_prod _ hP
 
 /-- Fixed nonzero determinant: the genuine frame integral is a measurable
 function of the three real characteristic coefficients. -/
@@ -111,6 +119,7 @@ theorem measurable_companionFrameIntegral4 (f : RealGL4 → ℂ) (hf : Measurabl
   let P (p : (Fin 3 → ℝ) × U4) := unitsOfMatrix4 (freeFrame4 p.2)
   let C (p : (Fin 3 → ℝ) × U4) := unitsOfMatrix4
     (companionMatrix4 (quarticCompanionCoeff4 p.1 c))
+  let : SecondCountableTopology RealGL4 := generalLinearGroup_secondCountable 4
   let : MeasurableMul₂ RealGL4 := ⟨continuous_mul.measurable⟩
   have hP : Measurable P := measurable_unitsOfMatrix4.comp
     (continuous_freeFrame4.measurable.comp measurable_snd)
@@ -125,9 +134,12 @@ theorem measurable_companionFrameIntegral4 (f : RealGL4 → ℂ) (hf : Measurabl
   have hCmat : Continuous (fun b : Fin 3 → ℝ => companionMatrix4 (quarticCompanionCoeff4 b c)) := by
     apply continuous_matrix
     intro i j
-    fin_cases j
-    any_goals exact continuous_const
-    exact (continuous_apply i).comp hCoeff
+    refine Fin.lastCases ?_ (fun j => ?_) j
+    · change Continuous (fun b : Fin 3 → ℝ => companionMatrix4 (quarticCompanionCoeff4 b c) i 3)
+      simp only [companionMatrix4_col_last]
+      exact (continuous_apply i).comp hCoeff
+    · simp only [companionMatrix4_col_succ]
+      exact continuous_const
   have hC : Measurable C := measurable_unitsOfMatrix4.comp (hCmat.measurable.comp measurable_fst)
   have he (p : (Fin 3 → ℝ) × U4) : C p = quarticCompanionGL4 p.1 c hc := by
     apply Units.ext
@@ -150,7 +162,7 @@ private def quarticCoefficientScaleLinear4 (r : ℝ) : (Fin 3 → ℝ) →ₗ[�
 private theorem quarticCoefficientScaleLinear4_apply (r : ℝ) (b : Fin 3 → ℝ) :
     quarticCoefficientScaleLinear4 r b = scaledQuarticCoefficients4 r b := by
   funext i
-  simp [quarticCoefficientScaleLinear4,Matrix.toLin'_apply',Matrix.diagonal_mulVec,
+  simp [quarticCoefficientScaleLinear4,Matrix.toLin'_apply',Matrix.mulVec_diagonal,
     scaledQuarticCoefficients4]
 
 private theorem quarticCoefficientScaleLinear4_map (r : ℝ) (hr : 0 < r) :
@@ -158,7 +170,8 @@ private theorem quarticCoefficientScaleLinear4_map (r : ℝ) (hr : 0 < r) :
       ENNReal.ofReal (r^6)⁻¹ • (volume : Measure (Fin 3 → ℝ)) := by
   let D : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal (fun i => r^(i.val+1))
   have hdet : D.det = r^6 := by
-    rw [D,Matrix.det_diagonal,Fin.prod_univ_three]
+    change (Matrix.diagonal (fun i : Fin 3 => r^(i.val+1))).det = r^6
+    rw [Matrix.det_diagonal,Fin.prod_univ_three]
     norm_num
     ring
   change Measure.map (Matrix.toLin' D) volume = _
@@ -198,7 +211,7 @@ private theorem real_fourthRoot4 (c : ℝ) (hc : c ≠ 0) :
 
 private theorem quarticSliceIntegral4 (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTest4 f) (c : ℝ) :
     (∫ b, quarticSliceIntegrand4 f c b) =
-      realShellDensity4 c |>.toReal •
+      (realShellDensity4 c).toReal •
         (if 0 < c then ∫ b, companionFrameIntegral4 f b 1 one_ne_zero
          else ∫ b, companionFrameIntegral4 f b (-1) (neg_ne_zero.mpr one_ne_zero)) := by
   have hfm := (admissibleArchTest4_continuous f hf).measurable
@@ -218,16 +231,14 @@ private theorem quarticSliceIntegral4 (f : RealGL4 → ℂ) (hf : IsAdmissibleAr
         simpa only [hcp] using hI
       rw [hI',ite_eq_left hp,smul_smul,← hr4]
       congr 1
-      field_simp [hr.ne']
-      ring
+      field_simp [hr.ne'] <;> ring
     · have hcn : r^4*(-1) = c := by rw [hr4,abs_of_neg (lt_of_le_of_ne (le_of_not_gt hp) hc),mul_neg_one,neg_neg]
       have hI := companionIntegral_coeffDilation4 f hfm hf.center_inv r hr (-1) (neg_ne_zero.mpr one_ne_zero)
       have hI' : (∫ b, companionFrameIntegral4 f b c hc) = _ := by
         simpa only [hcn] using hI
       rw [hI',ite_eq_right hp,smul_smul,← hr4]
       congr 1
-      field_simp [hr.ne']
-      ring
+      field_simp [hr.ne'] <;> ring
   · have he : (fun b => quarticSliceIntegrand4 f c b) = 0 := by
       funext b; rw [quarticSliceIntegrand4,dite_eq_right h]; rfl
     rw [he,integral_zero,realShellDensity4,ite_eq_right h,ENNReal.toReal_zero,zero_smul]
@@ -258,6 +269,7 @@ private theorem oneSidedUnitShellMass4 (sgn : Bool) :
         apply hc
         rw [abs_of_neg (hi.2.trans_lt (by norm_num))]
         exact ⟨by linarith [hi.2],by linarith [hi.1]⟩
+    change (∫ c : ℝ, (realShellDensity4 c).toReal * (if c ≤ 0 then 1 else 0)) = 1
     rw [hfun,integral_indicator measurableSet_Icc,integral_Icc_eq_integral_Ioc,
       ← intervalIntegral.integral_of_le (neg_le_neg he)]
     have hh := intervalIntegral.integral_comp_neg (a := (1:ℝ)) (b := e) (fun x : ℝ => |x|⁻¹)
@@ -279,6 +291,7 @@ private theorem oneSidedUnitShellMass4 (sgn : Bool) :
       · rw [realShellDensity4,ite_eq_right hc,ENNReal.toReal_zero,zero_mul,Set.indicator_of_notMem]
         intro hi
         exact hc (by rwa [abs_of_pos (zero_lt_one.trans_le hi.1)])
+    change (∫ c : ℝ, (realShellDensity4 c).toReal * (if 0 < c then 1 else 0)) = 1
     rw [hfun,integral_indicator measurableSet_Icc,integral_Icc_eq_integral_Ioc,← intervalIntegral.integral_of_le he,
       integral_inv (by rw [uIcc_of_le he]; simp),div_one]
     exact Real.log_exp 1
