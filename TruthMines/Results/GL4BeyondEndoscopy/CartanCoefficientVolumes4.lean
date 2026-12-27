@@ -48,7 +48,9 @@ theorem realShellDensity_lintegral4 : (∫⁻ x, realShellDensity4 x) = 2 := by
     exact continuous_abs.continuousOn.inv₀ fun x hx => ne_of_gt (zero_lt_one.trans_le hx.1)
   have he : realShellDensity4 = B.indicator (fun x => ENNReal.ofReal |x|⁻¹) := by
     funext x
-    by_cases hx : |x| ∈ Icc (1:ℝ) (Real.exp 1) <;> simp [realShellDensity4,B,hx]
+    by_cases hx : |x| ∈ Icc (1:ℝ) (Real.exp 1)
+    · rw [realShellDensity4,ite_eq_left hx,Set.indicator_of_mem (show x ∈ B from hx)]
+    · rw [realShellDensity4,ite_eq_right hx,Set.indicator_of_notMem (show x ∉ B from hx)]
   rw [he]
   rw [lintegral_indicator hClosed.measurableSet,← ofReal_integral_eq_lintegral_ofReal hI
     (Filter.Eventually.of_forall fun x => inv_nonneg.mpr (abs_nonneg x))]
@@ -72,7 +74,9 @@ theorem complexShellDensity_lintegral4 : (∫⁻ z, complexShellDensity4 z) = EN
       fun z hz => ne_of_gt (zero_lt_one.trans_le hz.1)
   have he : complexShellDensity4 = B.indicator (fun z => ENNReal.ofReal (‖z‖^2)⁻¹) := by
     funext z
-    by_cases hz : ‖z‖^2 ∈ Icc (1:ℝ) (Real.exp 1) <;> simp [complexShellDensity4,B,hz]
+    by_cases hz : ‖z‖^2 ∈ Icc (1:ℝ) (Real.exp 1)
+    · rw [complexShellDensity4,ite_eq_left hz,Set.indicator_of_mem (show z ∈ B from hz)]
+    · rw [complexShellDensity4,ite_eq_right hz,Set.indicator_of_notMem (show z ∉ B from hz)]
   rw [he]
   rw [lintegral_indicator hClosed.measurableSet,← ofReal_integral_eq_lintegral_ofReal hI
     (Filter.Eventually.of_forall fun z => inv_nonneg.mpr (sq_nonneg ‖z‖))]
@@ -137,16 +141,19 @@ private theorem pairProduct_lintegral4 (f g : ℝ × ℝ → ℝ≥0∞) (hf : M
     _ = _ := lintegral_prod_mul hf.aemeasurable hg.aemeasurable
 
 theorem splitEntryShellWeight_lintegral4 : (∫⁻ y, splitEntryShellWeight4 y) = 16 := by
-  rw [splitEntryShellWeight4,pairProduct_lintegral4 realPairShellDensity4 realPairShellDensity4 measurable_realPairShellDensity4 measurable_realPairShellDensity4,realPairShellDensity_lintegral4]
+  change (∫⁻ y, realPairShellDensity4 (realPairChart4 y).1 * realPairShellDensity4 (realPairChart4 y).2) = _
+  rw [pairProduct_lintegral4 realPairShellDensity4 realPairShellDensity4 measurable_realPairShellDensity4 measurable_realPairShellDensity4,realPairShellDensity_lintegral4]
   norm_num
 
 theorem mixedEntryShellWeight_lintegral4 : (∫⁻ y, mixedEntryShellWeight4 y) = ENNReal.ofReal (4*Real.pi) := by
-  rw [mixedEntryShellWeight4,pairProduct_lintegral4 realPairShellDensity4 complexPairShellDensity4 measurable_realPairShellDensity4 measurable_complexPairShellDensity4,realPairShellDensity_lintegral4,complexPairShellDensity_lintegral4,
+  change (∫⁻ y, realPairShellDensity4 (realPairChart4 y).1 * complexPairShellDensity4 (realPairChart4 y).2) = _
+  rw [pairProduct_lintegral4 realPairShellDensity4 complexPairShellDensity4 measurable_realPairShellDensity4 measurable_complexPairShellDensity4,realPairShellDensity_lintegral4,complexPairShellDensity_lintegral4,
     ENNReal.ofReal_mul (by norm_num : 0 ≤ (4:ℝ))]
   norm_num
 
 theorem ellipticEntryShellWeight_lintegral4 : (∫⁻ y, ellipticEntryShellWeight4 y) = ENNReal.ofReal (Real.pi^2) := by
-  rw [ellipticEntryShellWeight4,pairProduct_lintegral4 complexPairShellDensity4 complexPairShellDensity4 measurable_complexPairShellDensity4 measurable_complexPairShellDensity4,complexPairShellDensity_lintegral4,
+  change (∫⁻ y, complexPairShellDensity4 (realPairChart4 y).1 * complexPairShellDensity4 (realPairChart4 y).2) = _
+  rw [pairProduct_lintegral4 complexPairShellDensity4 complexPairShellDensity4 measurable_complexPairShellDensity4 measurable_complexPairShellDensity4,complexPairShellDensity_lintegral4,
     pow_two,ENNReal.ofReal_mul Real.pi_pos.le]
 
 /-- Change of variables by the native Cartan linear evaluation matrix. -/
@@ -155,6 +162,6 @@ theorem evaluation_lintegral4 (S : RealGL4) (F : V4 → ℝ≥0∞) (hF : Measur
   have hm : Measurable (Matrix.toLin' S.val) := (Matrix.toLin' S.val).continuous_on_pi.measurable
   change (∫⁻ a, F (Matrix.toLin' S.val a)) = _
   rw [← lintegral_map hF hm,Real.map_matrix_volume_pi_eq_smul_volume_pi S.det_ne_zero,
-    lintegral_smul_measure,abs_inv]
+    lintegral_smul_measure,abs_inv,smul_eq_mul]
 
 end TruthMines.Results.GL4BeyondEndoscopy
