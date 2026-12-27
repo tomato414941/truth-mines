@@ -103,7 +103,9 @@ private theorem continuous_cartan_entry4 (H : Subgroup RealGL4) (i j : Fin 4) :
     ((realGL_chart 4).continuous.comp continuous_subtype_val))
 
 private theorem isClosed_splitShell4 : IsClosed splitShell4 := by
-  change IsClosed (⋂ i : Fin 4, (fun t : splitTorus4 => |t.val.val i i|) ⁻¹' Icc 1 (Real.exp 1))
+  rw [show splitShell4 = (⋂ i : Fin 4, (fun t : splitTorus4 => |t.val.val i i|) ⁻¹' Icc 1 (Real.exp 1)) by
+    ext t
+    simp [splitShell4]]
   exact isClosed_iInter fun i => isClosed_Icc.preimage (continuous_cartan_entry4 splitTorus4 i i).abs
 
 private theorem isClosed_mixedShell4 : IsClosed mixedShell4 := by
@@ -134,10 +136,10 @@ theorem isCompact_splitShell4 : IsCompact splitShell4 := by
     by_cases hij : i=j
     · subst j; exact (ha i).2
     · change |(Matrix.diagonal (fun i => (a i:ℝ))) i j| ≤ _
-      simp [Matrix.diagonal_apply,hij,(Real.exp_pos 1).le]
+      simp [hij,(Real.exp_pos 1).le]
   · rintro ⟨_,a,rfl⟩ ha
     change 1 ≤ |(Matrix.diagonal (fun i => (a i:ℝ))).det|
-    rw [Matrix.det_diagonal,abs_prod]
+    rw [Matrix.det_diagonal,Finset.abs_prod]
     exact Finset.one_le_prod' (fun i _ => (ha i).1)
 
 theorem isCompact_mixedShell4 : IsCompact mixedShell4 := by
@@ -152,9 +154,11 @@ theorem isCompact_mixedShell4 : IsCompact mixedShell4 := by
     have ha : 1 ≤ |(a:ℝ)| := h.1.1
     have hb : 1 ≤ |(b:ℝ)| := h.2.1.1
     have hz : 1 ≤ ‖(z:ℂ)‖^2 := by
-      rw [Complex.sq_norm,Complex.normSq_apply]; nlinarith [h.2.2.1]
+      have hZ : 1 ≤ (z:ℂ).re^2+(z:ℂ).im^2 := h.2.2.1
+      rw [Complex.sq_norm,Complex.normSq_apply]
+      simpa only [pow_two] using hZ
     change 1 ≤ |(mixedMat4 (a:ℝ) (b:ℝ) (z:ℂ)).det|
-    rw [det_mixedMat4,abs_mul,abs_mul,abs_of_nonneg (sq_nonneg _)]
+    rw [det_mixedMat4,abs_mul,abs_mul,show |‖(z:ℂ)‖^2| = ‖(z:ℂ)‖^2 from abs_of_nonneg (sq_nonneg _)]
     exact one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le ha hb) hz
 
 theorem isCompact_ellipticShell4 : IsCompact ellipticShell4 := by
@@ -165,10 +169,79 @@ theorem isCompact_ellipticShell4 : IsCompact ellipticShell4 := by
     change |ellipticMat4 (z:ℂ) (w:ℂ) i j| ≤ _
     fin_cases i <;> fin_cases j <;> simp [ellipticMat4,hz,hw,(Real.exp_pos 1).le]
   · rintro ⟨_,⟨z,w⟩,rfl⟩ h
-    have hz : 1 ≤ ‖(z:ℂ)‖^2 := by rw [Complex.sq_norm,Complex.normSq_apply]; nlinarith [h.1.1]
-    have hw : 1 ≤ ‖(w:ℂ)‖^2 := by rw [Complex.sq_norm,Complex.normSq_apply]; nlinarith [h.2.1]
+    have hz : 1 ≤ ‖(z:ℂ)‖^2 := by
+      have hZ : 1 ≤ (z:ℂ).re^2+(z:ℂ).im^2 := h.1.1
+      rw [Complex.sq_norm,Complex.normSq_apply]
+      simpa only [pow_two] using hZ
+    have hw : 1 ≤ ‖(w:ℂ)‖^2 := by
+      have hW : 1 ≤ (w:ℂ).re^2+(w:ℂ).im^2 := h.2.1
+      rw [Complex.sq_norm,Complex.normSq_apply]
+      simpa only [pow_two] using hW
     change 1 ≤ |(ellipticMat4 (z:ℂ) (w:ℂ)).det|
     rw [det_ellipticMat4,abs_of_nonneg (by positivity)]
     exact one_le_mul_of_one_le_of_one_le hz hw
+
+private def shellRho4 : ℝ := Real.exp (1/4 : ℝ)
+private theorem shellRho_mem4 : shellRho4 ∈ Ioo (1:ℝ) (Real.exp 1) := by
+  exact ⟨by simpa [shellRho4,← Real.exp_zero] using Real.exp_lt_exp.mpr (show (0:ℝ)<1/4 by norm_num),
+    Real.exp_lt_exp.mpr (by norm_num)⟩
+private theorem shellRho_sq_mem4 : shellRho4^2 ∈ Ioo (1:ℝ) (Real.exp 1) := by
+  rw [show shellRho4^2 = Real.exp (1/2:ℝ) by dsimp [shellRho4]; rw [← Real.exp_nat_mul]; norm_num]
+  exact ⟨by simpa only [Real.exp_zero] using Real.exp_lt_exp.mpr (show (0:ℝ)<1/2 by norm_num),
+    Real.exp_lt_exp.mpr (by norm_num)⟩
+private def shellRealUnit4 : ℝˣ := Units.mk0 shellRho4 (Real.exp_ne_zero _)
+private def shellComplexUnit4 : ℂˣ := Units.mk0 (shellRho4:ℂ) (Complex.ofReal_ne_zero.mpr (Real.exp_ne_zero _))
+
+theorem splitShell4_interior_nonempty : (interior splitShell4).Nonempty := by
+  let U : Set splitTorus4 := ⋂ i : Fin 4, (fun t : splitTorus4 => |t.val.val i i|) ⁻¹' Ioo 1 (Real.exp 1)
+  have hU : IsOpen U := isOpen_iInter_of_finite fun i =>
+    isOpen_Ioo.preimage (continuous_cartan_entry4 splitTorus4 i i).abs
+  have hsub : U ⊆ splitShell4 := by
+    intro g hg i
+    have hi := Set.mem_iInter.mp hg i
+    exact ⟨hi.1.le,hi.2.le⟩
+  let t : splitTorus4 := ⟨splitTorusHom4 (fun _ => shellRealUnit4),⟨_,rfl⟩⟩
+  refine ⟨t,interior_mono hsub ?_⟩
+  rw [hU.interior_eq]
+  apply Set.mem_iInter.mpr
+  intro i
+  change |(Matrix.diagonal (fun _ : Fin 4 => shellRho4)) i i| ∈ Ioo 1 (Real.exp 1)
+  rw [Matrix.diagonal_apply_eq,abs_of_pos (Real.exp_pos _)]
+  exact shellRho_mem4
+
+theorem mixedShell4_interior_nonempty : (interior mixedShell4).Nonempty := by
+  let U : Set mixedTorus4 := {t | |t.val.val 0 0| ∈ Ioo (1:ℝ) (Real.exp 1) ∧
+    |t.val.val 1 1| ∈ Ioo (1:ℝ) (Real.exp 1) ∧
+    t.val.val 2 2 ^ 2 + t.val.val 3 2 ^ 2 ∈ Ioo (1:ℝ) (Real.exp 1)}
+  have hU : IsOpen U :=
+    (isOpen_Ioo.preimage (continuous_cartan_entry4 mixedTorus4 0 0).abs).inter
+      ((isOpen_Ioo.preimage (continuous_cartan_entry4 mixedTorus4 1 1).abs).inter
+        (isOpen_Ioo.preimage ((continuous_cartan_entry4 mixedTorus4 2 2).pow 2 |>.add
+          ((continuous_cartan_entry4 mixedTorus4 3 2).pow 2))))
+  have hsub : U ⊆ mixedShell4 := fun t ht =>
+    ⟨⟨ht.1.1.le,ht.1.2.le⟩,⟨ht.2.1.1.le,ht.2.1.2.le⟩,⟨ht.2.2.1.le,ht.2.2.2.le⟩⟩
+  let t : mixedTorus4 := ⟨mixedTorusHom4 (shellRealUnit4,shellRealUnit4,shellComplexUnit4),⟨_,rfl⟩⟩
+  refine ⟨t,interior_mono hsub ?_⟩
+  rw [hU.interior_eq]
+  change |shellRho4| ∈ Ioo 1 (Real.exp 1) ∧ |shellRho4| ∈ Ioo 1 (Real.exp 1) ∧
+    (shellRho4:ℂ).re^2+(shellRho4:ℂ).im^2 ∈ Ioo 1 (Real.exp 1)
+  rw [abs_of_pos (Real.exp_pos _)]
+  simpa using And.intro shellRho_mem4 (And.intro shellRho_mem4 shellRho_sq_mem4)
+
+theorem ellipticShell4_interior_nonempty : (interior ellipticShell4).Nonempty := by
+  let U : Set ellipticTorus4 := {t | t.val.val 0 0 ^ 2 + t.val.val 1 0 ^ 2 ∈ Ioo (1:ℝ) (Real.exp 1) ∧
+    t.val.val 2 2 ^ 2 + t.val.val 3 2 ^ 2 ∈ Ioo (1:ℝ) (Real.exp 1)}
+  have hU : IsOpen U :=
+    (isOpen_Ioo.preimage ((continuous_cartan_entry4 ellipticTorus4 0 0).pow 2 |>.add
+      ((continuous_cartan_entry4 ellipticTorus4 1 0).pow 2))).inter
+    (isOpen_Ioo.preimage ((continuous_cartan_entry4 ellipticTorus4 2 2).pow 2 |>.add
+      ((continuous_cartan_entry4 ellipticTorus4 3 2).pow 2)))
+  have hsub : U ⊆ ellipticShell4 := fun t ht => ⟨⟨ht.1.1.le,ht.1.2.le⟩,⟨ht.2.1.le,ht.2.2.le⟩⟩
+  let t : ellipticTorus4 := ⟨ellipticTorusHom4 (shellComplexUnit4,shellComplexUnit4),⟨_,rfl⟩⟩
+  refine ⟨t,interior_mono hsub ?_⟩
+  rw [hU.interior_eq]
+  change (shellRho4:ℂ).re^2+(shellRho4:ℂ).im^2 ∈ Ioo 1 (Real.exp 1) ∧
+    (shellRho4:ℂ).re^2+(shellRho4:ℂ).im^2 ∈ Ioo 1 (Real.exp 1)
+  simpa using And.intro shellRho_sq_mem4 shellRho_sq_mem4
 
 end TruthMines.Results.GL4BeyondEndoscopy
