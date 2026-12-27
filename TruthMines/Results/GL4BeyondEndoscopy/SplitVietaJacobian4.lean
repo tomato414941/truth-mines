@@ -135,9 +135,12 @@ theorem splitVieta4_discriminant (ε : ℝ) (u : V3)
     quarticDiscPoly (splitVieta4 ε u) ε = splitVandermonde4 (splitRoots4 ε u)^2 := by
   have h : splitRootProduct4 u*splitFourthRoot4 ε u = ε := by
     unfold splitFourthRoot4
-    rw [mul_left_comm,mul_inv_cancel₀ (mul_ne_zero (mul_ne_zero hu.1 hu.2.1) hu.2.2),mul_one]
+    rw [mul_left_comm,mul_inv_cancel₀ (show splitRootProduct4 u ≠ 0 from
+      mul_ne_zero (mul_ne_zero hu.1 hu.2.1) hu.2.2),mul_one]
   change quarticDiscPoly (vietaQuarticB (u 0) (u 1) (u 2) (splitFourthRoot4 ε u)) ε = _
-  rw [← h,show splitRootProduct4 u = u 0*u 1*u 2 from rfl,quarticDiscPoly_vieta]
-  rfl
+  have hh := quarticDiscPoly_vieta (u 0) (u 1) (u 2) (splitFourthRoot4 ε u)
+  change quarticDiscPoly (vietaQuarticB (u 0) (u 1) (u 2) (splitFourthRoot4 ε u))
+    (splitRootProduct4 u*splitFourthRoot4 ε u) = splitVandermonde4 (splitRoots4 ε u)^2 at hh
+  rwa [h] at hh
 
 end TruthMines.Results.GL4BeyondEndoscopy
