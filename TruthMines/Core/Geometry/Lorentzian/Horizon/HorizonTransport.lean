@@ -255,9 +255,13 @@ theorem curvature_generator_surfaceGravity {G : LorentzianMetric Iₘ M} (A : Ki
   have hkU : G.toPseudoRiemannianMetric.IsIntrinsicKillingOn (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) U := ⟨fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).1 r trivial,fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).2 r trivial⟩
   have hR := KillingTransport.killing_second_covariant_derivative G.toPseudoRiemannianMetric D hs hc ht (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (extend E t) (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)
     hU hpU (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn hkU hXs (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn
+  simp only [extend_apply_self] at hR
+  change curvatureTensor D hs ht p t ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) = _
   rw [← hR]
   simp only [KillingTransport.secondCovariant,extend_apply_self]
   change D W p t - D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p (D (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p t) = _
+  change D W p t = D (φ • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)) p t at e
+  change mvfderiv Iₕ (A.surfaceGravity D hc ht) q v = mvfderiv Iₘ φ p t at ch0
   rw [e,D.isCovariantDerivativeOnUniv.leibniz hk hmφ]
   simp only [ContinuousLinearMap.add_apply,ContinuousLinearMap.smulRight_apply,smul_apply]
   rw [← ch0,ha,map_smul,A.surfaceGravity_spec D hc ht q,hφp]
@@ -270,6 +274,7 @@ theorem curvature_with_generator_line {G : LorentzianMetric Iₘ M} (A : Killing
     (ht' : t ∈ A.tangent q) (hu : u ∈ A.tangent q) :
     curvatureTensor D hs ht ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) t ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q)) u ∈ ℝ ∙ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) ((KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q) := by
   let p := (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) q
+  have htMem := ht'
   obtain ⟨v,hv⟩ := ht'
   obtain ⟨w,hw⟩ := hu
   obtain ⟨Y,hY,⟨V,hV,hpV,hYs⟩,hT⟩ := exists_tangent_ambient_extension (KillingHorizon.map (X := X) (E := E) (M := M) (H := H) (G := G) A) (KillingHorizon.embedded (X := X) (E := E) (M := M) (H := H) (G := G) A) q w
@@ -289,11 +294,11 @@ theorem curvature_with_generator_line {G : LorentzianMetric Iₘ M} (A : Killing
     (congrArg (D W p) hv.symm).trans (e.trans (congrArg (D (φ • (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A)) p) hv))
   rw [D.isCovariantDerivativeOnUniv.leibniz hK hφd] at e'
   have hline : D W p t ∈ ℝ ∙ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p := by
-    obtain ⟨a,ha,_⟩ := A.covariant_generator_tangent D hc ht q t ht'
+    obtain ⟨a,ha,_⟩ := A.covariant_generator_tangent D hc ht q t htMem
     rw [e']
     simp only [add_apply,ContinuousLinearMap.smulRight_apply,smul_apply,ha]
-    exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _))
-      (Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)))
+    exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)))
+      (Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _))
   have hDt : D Y p t ∈ A.tangent q := by
     rw [← hv]
     exact A.tangent_covariant D hc ht q Y hYd hT v
@@ -309,6 +314,8 @@ theorem curvature_with_generator_line {G : LorentzianMetric Iₘ M} (A : Killing
   have hkU : G.toPseudoRiemannianMetric.IsIntrinsicKillingOn (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) U := ⟨fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).1 r trivial,fun r hr => (KillingHorizon.killing (X := X) (E := E) (M := M) (H := H) (G := G) A).2 r trivial⟩
   have hR := KillingTransport.killing_second_covariant_derivative G.toPseudoRiemannianMetric D hs hc ht (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) (extend E t) Y
     hU hpU (KillingHorizon.smooth_generator (X := X) (E := E) (M := M) (H := H) (G := G) A).contMDiffOn hkU hX (hYs.mono inter_subset_left)
+  simp only [extend_apply_self] at hR
+  change curvatureTensor D hs ht p t ((KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p) u ∈ ℝ ∙ (KillingHorizon.generator (X := X) (E := E) (M := M) (H := H) (G := G) A) p
   rw [← hYp,← hR]
   simp only [KillingTransport.secondCovariant,extend_apply_self]
   exact Submodule.sub_mem _ hline hline'
