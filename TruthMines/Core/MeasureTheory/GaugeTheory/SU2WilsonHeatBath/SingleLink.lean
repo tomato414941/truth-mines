@@ -215,24 +215,6 @@ theorem singleton_update_boltzmann {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero
   congr 1
   ring
 
-/-- Resampling a singleton is the native update of that one link. -/
-theorem spliceConfig_singleton_eq_update {N : ℕ} {L : Fin 4 → ℕ}
-    (e : Link4D L) (W U : GaugeConfig N L) :
-    spliceConfig {e} W U = Function.update U e (W e) := by
-  funext j
-  by_cases hj : j = e
-  · subst j; simp [spliceConfig, Finset.piecewise]
-  · simp [spliceConfig, Finset.piecewise, hj]
-
-theorem measurable_update_link {N : ℕ} {L : Fin 4 → ℕ}
-    (U : GaugeConfig N L) (e : Link4D L) : Measurable (Function.update U e) := by
-  rw [measurable_pi_iff]
-  intro j
-  by_cases hj : j = e
-  · subst j; simp only [Function.update_self]; exact measurable_id'
-  · simp only [Function.update_of_ne hj]
-    exact measurable_const
-
 /-- The full singleton transition is recovered from its link marginal by
 inserting that link into the fixed exterior configuration. -/
 theorem map_update_singleton_blockHeatBathMeasure {N : ℕ} {L : Fin 4 → ℕ}
@@ -241,13 +223,13 @@ theorem map_update_singleton_blockHeatBathMeasure {N : ℕ} {L : Fin 4 → ℕ}
       (Measure.map (fun X : GaugeConfig N L => X e) (blockHeatBathMeasure N β {e} U)) =
     blockHeatBathMeasure N β {e} U := by
   have he : Measurable (fun X : GaugeConfig N L => X e) := measurable_pi_apply e
-  have hu := measurable_update_link U e
+  have hu : Measurable (Function.update U e) := measurable_update U (a := e)
   have hs : Measurable (fun W : GaugeConfig N L => spliceConfig {e} W U) :=
     ((continuous_spliceConfig {e}).comp (continuous_id.prodMk continuous_const)).measurable
   rw [Measure.map_map hu he, blockHeatBathMeasure, Measure.map_map (hu.comp he) hs]
   congr 1
   funext W
-  simp [Function.comp_def, spliceConfig_singleton_eq_update]
+  simp [Function.comp_def, spliceConfig, Finset.piecewise_singleton]
 
 /-- At every rank the genuine heat bath acts on single-link observables by the
 normalized exponential density formed with the actual staple matrix. -/
@@ -263,7 +245,7 @@ theorem singleton_blockHeatBath_eq_staple {N : ℕ} {L : Fin 4 → ℕ} [∀ μ,
   let w := stapleWeight β (linkStapleMatrix U e)
   have hw : Continuous w := continuous_stapleWeight _ _
   have hs (W : GaugeConfig N L) : spliceConfig {e} W U = Function.update U e (W e) :=
-    spliceConfig_singleton_eq_update e W U
+    Finset.piecewise_singleton W U e
   have hb (g : SUN N) : boltzmannWeight β (Function.update U e g) = Real.exp C * w g :=
     singleton_update_boltzmann hge2 β e U g
   have hmp : MeasurePreserving (fun W : GaugeConfig N L => W e)
@@ -378,7 +360,10 @@ noncomputable def su2StapleScale {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
   Real.sqrt (linkStapleMatrix U e).det.re
 
 /-- Canonical normalized staple, taking the identity at zero staple.
-The rotation centre of the link law is its inverse (a mode at positive concentration). -/
+The rotation centre of the link law is its inverse (a mode at positive concentration).
+With A = s V, the Wilson density depends on halfTrace (U V), so
+the centred variable is X = U V and the sampled link is U = X V⁻¹
+(Gattringer–Lang, Eqs. (4.34)–(4.37)). -/
 noncomputable def su2StapleDirection {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (U : GaugeConfig 2 L) (e : Link4D L) : SUN 2 :=
   ⟨if su2StapleScale U e = 0 then 1

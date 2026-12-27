@@ -78,34 +78,18 @@ private def quatToSUN2 (a b : ℂ) (h : ‖a‖ ^ 2 + ‖b‖ ^ 2 = 1) : SUN 2 :
       change a * star a - b * (-star b) = 1
       linear_combination hconj_sum⟩
 
-private theorem hypot_add_le (x₁ y₁ x₂ y₂ : ℝ) :
-    Real.sqrt ((x₁ + x₂) ^ 2 + (y₁ + y₂) ^ 2) ≤
-      Real.sqrt (x₁ ^ 2 + y₁ ^ 2) + Real.sqrt (x₂ ^ 2 + y₂ ^ 2) := by
-  have hcross : x₁ * x₂ + y₁ * y₂ ≤
-      Real.sqrt (x₁ ^ 2 + y₁ ^ 2) * Real.sqrt (x₂ ^ 2 + y₂ ^ 2) := by
-    rw [← Real.sqrt_mul (by positivity)]
-    refine Real.le_sqrt_of_sq_le ?_
-    nlinarith [sq_nonneg (x₁ * y₂ - x₂ * y₁)]
-  refine Real.sqrt_le_iff.mpr ⟨by positivity, ?_⟩
-  have hs1 : Real.sqrt (x₁ ^ 2 + y₁ ^ 2) ^ 2 = x₁ ^ 2 + y₁ ^ 2 := Real.sq_sqrt (by positivity)
-  have hs2 : Real.sqrt (x₂ ^ 2 + y₂ ^ 2) ^ 2 = x₂ ^ 2 + y₂ ^ 2 := Real.sq_sqrt (by positivity)
-  nlinarith
-
 private theorem finset_hypot_sum_le {α : Type*} (S : Finset α) (a b : α → ℂ) :
     Real.sqrt (‖∑ k ∈ S, a k‖ ^ 2 + ‖∑ k ∈ S, b k‖ ^ 2) ≤
       ∑ k ∈ S, Real.sqrt (‖a k‖ ^ 2 + ‖b k‖ ^ 2) := by
-  classical
-  induction S using Finset.induction_on with
-  | empty => simp
-  | @insert x t hx ih =>
-    rw [Finset.sum_insert hx, Finset.sum_insert hx, Finset.sum_insert hx]
-    have hna : ‖a x + ∑ k ∈ t, a k‖ ≤ ‖a x‖ + ‖∑ k ∈ t, a k‖ := norm_add_le _ _
-    have hnb : ‖b x + ∑ k ∈ t, b k‖ ≤ ‖b x‖ + ‖∑ k ∈ t, b k‖ := norm_add_le _ _
-    have hmono : Real.sqrt (‖a x + ∑ k ∈ t, a k‖ ^ 2 + ‖b x + ∑ k ∈ t, b k‖ ^ 2) ≤
-        Real.sqrt ((‖a x‖ + ‖∑ k ∈ t, a k‖) ^ 2 + (‖b x‖ + ‖∑ k ∈ t, b k‖) ^ 2) := by
-      refine Real.sqrt_le_sqrt ?_
-      nlinarith [norm_nonneg (a x + ∑ k ∈ t, a k), norm_nonneg (b x + ∑ k ∈ t, b k)]
-    exact (hmono.trans (hypot_add_le _ _ _ _)).trans (by linarith [ih])
+  let v : α → EuclideanSpace ℂ (Fin 2) := fun k => WithLp.toLp 2 ![a k, b k]
+  have hsum : (∑ k ∈ S, v k) = WithLp.toLp 2 ![∑ k ∈ S, a k, ∑ k ∈ S, b k] := by
+    apply WithLp.ofLp_injective 2
+    rw [WithLp.ofLp_sum]
+    funext i
+    fin_cases i <;> simp [v, Finset.sum_apply]
+  have h := norm_sum_le S v
+  rw [hsum] at h
+  simpa [EuclideanSpace.norm_eq, Fin.sum_univ_two, v] using h
 
 /-- **Exact `SU(2)` Quaternion Sum Closure**:
 Any finite sum `∑ k ∈ S, (F k).1` of `SU(2)` matrices equals `(κ : ℂ) • V.1` for some `V : SUN 2`

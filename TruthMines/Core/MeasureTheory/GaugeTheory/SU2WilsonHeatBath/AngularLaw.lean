@@ -271,18 +271,22 @@ theorem su2_singleton_blockHeatBathMeasure_independent_samples {L : Fin 4 → �
   simpa only [inv_inv] using su2_vmf_independent_angular_axial_measure K (su2StapleDirection U e)⁻¹
 
 /-- The native quaternion reconstruction of a centred independent Creutz
-sample, using the existing unit-ball Haar parametrization. -/
+sample, using the existing open unit-ball Haar parametrization and its
+exact endpoint value -I at u = -1. The axial law has no atom there. -/
 noncomputable def creutzSample (n : S₂) (u : ℝ) : SUN 2 :=
-  (su2OfUnitBall (Real.sqrt ((1 - u) / 2) • (n : E₃))) ^ 2
+  if u = -1 then su2NegOne else
+    (su2OfUnitBall (Real.sqrt ((1 - u) / 2) • (n : E₃))) ^ 2
 
-theorem measurable_creutzSample : Measurable (fun z : S₂ × ℝ => creutzSample z.1 z.2) :=
-  (measurable_su2OfUnitBall.pow_const _).comp (by fun_prop)
+theorem measurable_creutzSample : Measurable (fun z : S₂ × ℝ => creutzSample z.1 z.2) := by
+  have hs : MeasurableSet {z : S₂ × ℝ | z.2 = -1} := measurable_snd (measurableSet_singleton _)
+  exact Measurable.ite hs measurable_const
+    ((measurable_su2OfUnitBall.pow_const _).comp (by fun_prop))
 
-/-- On the non-null axial range, this is exactly the conventional
-quaternion formula in Eq. (4): scalar part u and imaginary vector
-part sqrt(1-u²) n. The endpoint u = -1 is excluded solely because the
-existing open-ball parametrization has a default value there. -/
-theorem creutzSample_entries (n : S₂) {u : ℝ} (hu₀ : -1 < u) (hu₁ : u ≤ 1) :
+
+/-- On the whole interval [-1,1], this is exactly the conventional
+quaternion formula (Gattringer–Lang Eq. (4.24)): scalar part u and
+imaginary vector part sqrt(1-u²) n. The endpoint u = -1 is -I. -/
+theorem creutzSample_entries (n : S₂) {u : ℝ} (hu₀ : -1 ≤ u) (hu₁ : u ≤ 1) :
     (creutzSample n u).1 =
       !![((u : ℂ) + Complex.I * (↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 2) : ℂ)),
           (↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 1) : ℂ) +
@@ -290,6 +294,11 @@ theorem creutzSample_entries (n : S₂) {u : ℝ} (hu₀ : -1 < u) (hu₁ : u �
          -(↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 1) : ℂ) +
             Complex.I * (↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 0) : ℂ),
           (u : ℂ) - Complex.I * (↑(Real.sqrt (1 - u ^ 2) * (n : E₃).ofLp 2) : ℂ)] := by
+  by_cases hneg : u = -1
+  · subst u
+    ext i j
+    fin_cases i <;> fin_cases j <;> norm_num [creutzSample, su2NegOne, Matrix.one_apply]
+  have hu₀' : -1 < u := lt_of_le_of_ne hu₀ (Ne.symm hneg)
   let r := Real.sqrt ((1 - u) / 2)
   let x : E₃ := r • (n : E₃)
   let a := Real.sqrt (1 - ‖x‖ ^ 2)
@@ -331,6 +340,7 @@ theorem creutzSample_entries (n : S₂) {u : ℝ} (hu₀ : -1 < u) (hu₁ : u �
   have hvector (i : Fin 3) : 2 * a * x.ofLp i = Real.sqrt (1 - u^2) * (n : E₃).ofLp i := by
     change 2 * a * (r * (n : E₃).ofLp i) = _
     rw [← mul_assoc, hrad]
+  rw [creutzSample, ite_eq_right hneg]
   change ((su2OfUnitBall x)^2).1 = _
   rw [hsq, hscalar, hvector, hvector, hvector]
 
@@ -348,10 +358,26 @@ theorem su2_singleton_blockHeatBathMeasure_full_samples {L : Fin 4 → ℕ}
   intro K
   have h := su2_singleton_blockHeatBathMeasure_independent_samples hge2 β e U
   rw [← map_update_singleton_blockHeatBathMeasure β e U, h]
+  let μ := creutzAngularMeasure.prod (creutzAxialMeasure K)
+  let V := (su2StapleDirection U e)⁻¹
+  have hn : ∀ᵐ u ∂creutzAxialMeasure K, u ≠ -1 := by
+    rw [ae_iff]
+    simp [creutzAxialMeasure]
+  have hp : ∀ᵐ z ∂μ, z.2 ≠ -1 :=
+    (Measure.ae_prod_iff_ae_ae
+      ((measurable_snd (measurableSet_singleton (-1 : ℝ))).compl)).2
+      (Eventually.of_forall fun _ => hn)
+  have hc : (fun z : S₂ × ℝ => (su2OfUnitBall (Real.sqrt ((1 - z.2) / 2) • (z.1 : E₃))) ^ 2 * V) =ᵐ[μ]
+      fun z => creutzSample z.1 z.2 * V := by
+    filter_upwards [hp] with z hz
+    simp only [creutzSample, ite_eq_right hz]
+  change Measure.map (Function.update U e)
+    (Measure.map (fun z : S₂ × ℝ => (su2OfUnitBall (Real.sqrt ((1 - z.2) / 2) • (z.1 : E₃))) ^ 2 * V) μ) = _
+  rw [Measure.map_congr hc]
   change Measure.map (Function.update U e)
     (Measure.map (fun z : S₂ × ℝ => creutzSample z.1 z.2 * (su2StapleDirection U e)⁻¹)
       (creutzAngularMeasure.prod (creutzAxialMeasure K))) = _
-  rw [Measure.map_map (measurable_update_link U e) (measurable_creutzSample.mul_const _)]
+  rw [Measure.map_map (measurable_update U (a := e)) (measurable_creutzSample.mul_const _)]
   rfl
 
 /-- The explicit two-sample transition law is measurable in exactly the
