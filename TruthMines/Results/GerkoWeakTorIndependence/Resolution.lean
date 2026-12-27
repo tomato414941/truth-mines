@@ -40,9 +40,6 @@ def perComplex (r : R) (h : r*r=0) : ChainComplex (ModuleCat R) ℕ :=
     (perComplex r h).d (n+1) n = mulActionHom unitR r := by
   simp [perComplex]
 
-instance principalIdealTwoSided (r : R) : (Ideal.span ({r} : Set R)).IsTwoSided :=
-  ⟨fun b hb => by rw [mul_comm]; exact (Ideal.span ({r} : Set R)).smul_mem b hb⟩
-
 abbrev quotientObj (r : R) : ModuleCat R :=
   ModuleCat.of R (R ⧸ Ideal.span ({r} : Set R))
 
@@ -59,7 +56,7 @@ theorem aug_comp_zero (r : R) :
   intro a
   change Ideal.Quotient.mk (Ideal.span ({r} : Set R)) (r*a) = 0
   rw [Ideal.Quotient.eq_zero_iff_mem]
-  exact Ideal.mem_span_singleton'.2 ⟨a, mul_comm _ _⟩
+  exact Ideal.mem_span_singleton'.2 ⟨a, mul_comm a r⟩
 
 theorem aug_epi (r : R) : Epi (aug r) :=
   (ModuleCat.epi_iff_surjective _).2 (by
@@ -71,23 +68,29 @@ theorem perExact (r : R) (h : r*r=0)
     (perComplex r h).ExactAt (n+1) := by
   rw [HomologicalComplex.exactAt_iff' _ (n+1+1) (n+1) n (by simp) (by simp)]
   rw [ShortComplex.moduleCat_exact_iff]
+  change ∀ a : R, (perComplex r h).d (n+1) n a=0 →
+    ∃ c : R, (perComplex r h).d (n+1+1) (n+1) c=a
   intro a hz
-  have hz' : r*a=0 := by
-    simpa only [perComplex_d, mulActionHom_apply, smul_eq_mul] using hz
-  obtain ⟨c,hc⟩ := (ha a).1 hz'
-  exact ⟨c, by simpa only [perComplex_d, mulActionHom_apply, smul_eq_mul] using hc⟩
+  rw [perComplex_d] at hz
+  change r*a=0 at hz
+  obtain ⟨c,hc⟩ := (ha a).1 hz
+  refine ⟨c,?_⟩
+  rw [perComplex_d]
+  exact hc
 
 theorem exactAug (r : R) (h : r*r=0) :
     (ShortComplex.mk ((perComplex r h).d 1 0) (aug r)
       (by rw [show (1:ℕ)=0+1 by rfl,perComplex_d]; exact aug_comp_zero r)).Exact := by
   rw [ShortComplex.moduleCat_exact_iff]
+  change ∀ a : R, aug r a=0 → ∃ c : R, (perComplex r h).d 1 0 c=a
   intro a hz
   have hm : a ∈ Ideal.span ({r} : Set R) := Ideal.Quotient.eq_zero_iff_mem.1 hz
   obtain ⟨c,hc⟩ := Ideal.mem_span_singleton'.1 hm
-  exact ⟨c,by
-    change (perComplex r h).d (0+1) 0 c=a
-    rw [perComplex_d,mulActionHom_apply,smul_eq_mul,mul_comm]
-    exact hc⟩
+  refine ⟨c,?_⟩
+  change (perComplex r h).d (0+1) 0 c=a
+  rw [perComplex_d]
+  change r*c=a
+  exact (mul_comm r c).trans hc
 
 set_option backward.isDefEq.respectTransparency false in
 set_option backward.defeqAttrib.useBackward true in

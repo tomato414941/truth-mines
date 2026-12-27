@@ -60,6 +60,8 @@ instance : SMulCommClass S Sᵐᵒᵖ D :=
 /-- S ⋉ S/(x-y), using the actual square-zero extension. -/
 abbrev R := TrivSqZeroExt S D
 
+instance instRCommRing : CommRing R := TrivSqZeroExt.commRing
+
 def mkD (a b : F) : D := (a,b)
 def mkS (a b c d : F) : S := (mkD a b, mkD c d)
 def mkR (a b c d e f : F) : R := (mkS a b c d, mkD e f)
