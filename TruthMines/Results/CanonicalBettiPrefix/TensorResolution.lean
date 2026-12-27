@@ -7,6 +7,9 @@ public import TruthMines.Results.CanonicalBettiPrefix.TensorModules
 
 namespace TruthMines.Results.CanonicalBettiPrefix
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.defeqAttrib.useBackward true
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape ModuleCat Module LocalBettiGrowth IsLocalRing
 open scoped TensorProduct
@@ -78,7 +81,7 @@ theorem extTotal_quasiIso {R S : Type} [CommRing R] [CommRing S]
   letI := hmap
   haveI : QuasiIso ((resComplex (R ⊗[ℚ] S)).map
       (mapBifunctorMap f g (extFunctor R S) (.down ℕ))) := by
-    rw [← quasiIso_comp_iff_of_isIso _ (extTotalRestrictionIso K' L').hom]
+    rw [← quasiIso_iff_comp_right _ (extTotalRestrictionIso K' L').hom]
     infer_instance
   exact (quasiIso_map_iff_of_preservesHomology _ (rationalRestriction (R ⊗[ℚ] S))).1 inferInstance
 

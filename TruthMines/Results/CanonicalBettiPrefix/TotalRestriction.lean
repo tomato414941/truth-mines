@@ -12,6 +12,9 @@ public import Mathlib.Algebra.Category.ModuleCat.ChangeOfRingsExact
 
 namespace TruthMines.Results.CanonicalBettiPrefix
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.defeqAttrib.useBackward true
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
 open scoped TensorProduct

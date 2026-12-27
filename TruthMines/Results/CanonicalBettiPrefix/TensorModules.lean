@@ -7,6 +7,9 @@ public import TruthMines.Results.CanonicalBettiPrefix.SquareZero
 
 namespace TruthMines.Results.CanonicalBettiPrefix
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.defeqAttrib.useBackward true
+
 open CategoryTheory ModuleCat Module LocalBettiGrowth IsLocalRing
 open scoped TensorProduct
 

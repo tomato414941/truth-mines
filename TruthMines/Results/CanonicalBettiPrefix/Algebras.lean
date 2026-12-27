@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.CanonicalBettiPrefix.Statement
 public import Mathlib.RingTheory.DualNumber
 public import Mathlib.RingTheory.TensorProduct.Maps
-public import Mathlib.LinearAlgebra.TensorProduct.Finiteness
+public import Mathlib.RingTheory.TensorProduct.Finite
 public import Mathlib.RingTheory.Finiteness.Basic
 public import Mathlib.RingTheory.HopkinsLevitzki
 public import Mathlib.RingTheory.LocalRing.MaximalIdeal.Basic
@@ -88,7 +88,7 @@ def square (e : ℕ) : AugAlg where
 
 /-- The genuine product of the two augmentation homomorphisms. -/
 def tensorAug (B : AugAlg) : A ⊗[ℚ] B →ₐ[ℚ] ℚ :=
-  Algebra.TensorProduct.lift A.ε B.ε (Commute.all _ _)
+  Algebra.TensorProduct.lift A.ε B.ε (fun _ _ => Commute.all _ _)
 
 @[simp] theorem tensorAug_tmul (B : AugAlg) (a : A) (b : B) :
     tensorAug A B (a ⊗ₜ[ℚ] b) = A.ε a * B.ε b := by
@@ -97,12 +97,12 @@ def tensorAug (B : AugAlg) : A ⊗[ℚ] B →ₐ[ℚ] ℚ :=
 private theorem nil_left (B : AugAlg) {a : A} (ha : IsNilpotent a) (b : B) :
     IsNilpotent (a ⊗ₜ[ℚ] b) := by
   obtain ⟨n,hn⟩ := ha
-  exact ⟨n,by rw [Algebra.TensorProduct.tmul_pow,hn,zero_tmul]⟩
+  exact ⟨n,by rw [Algebra.TensorProduct.tmul_pow,hn,TensorProduct.zero_tmul]⟩
 
 private theorem nil_right (B : AugAlg) (a : A) {b : B} (hb : IsNilpotent b) :
     IsNilpotent (a ⊗ₜ[ℚ] b) := by
   obtain ⟨n,hn⟩ := hb
-  exact ⟨n,by rw [Algebra.TensorProduct.tmul_pow,hn,tmul_zero]⟩
+  exact ⟨n,by rw [Algebra.TensorProduct.tmul_pow,hn,TensorProduct.tmul_zero]⟩
 
 theorem tensor_nil (B : AugAlg) (z : A ⊗[ℚ] B) :
     IsNilpotent (z - algebraMap ℚ (A ⊗[ℚ] B) (tensorAug A B z)) := by
@@ -114,10 +114,14 @@ theorem tensor_nil (B : AugAlg) (z : A ⊗[ℚ] B) :
     have h1 : IsNilpotent (a-a₀) := A.nil _ (by simp [a₀])
     have h2 : IsNilpotent (b-b₀) := B.nil _ (by simp [b₀])
     have he : algebraMap ℚ (A ⊗[ℚ] B) (tensorAug A B (a ⊗ₜ[ℚ] b)) = a₀ ⊗ₜ[ℚ] b₀ := by
-      rw [tensorAug_tmul, map_mul]
-      simp only [a₀,b₀,Algebra.algebraMap_eq_smul_one]
-      simp [TensorProduct.smul_tmul,TensorProduct.tmul_smul,mul_smul,smul_smul,
-        Algebra.TensorProduct.one_def]
+      calc
+        _ = algebraMap ℚ (A ⊗[ℚ] B) (A.ε a) * algebraMap ℚ (A ⊗[ℚ] B) (B.ε b) := by
+          rw [tensorAug_tmul,map_mul]
+        _ = _ := by
+          rw [show algebraMap ℚ (A ⊗[ℚ] B) (A.ε a) = a₀ ⊗ₜ[ℚ] (1:B) from rfl,
+            show algebraMap ℚ (A ⊗[ℚ] B) (B.ε b) = (1:A) ⊗ₜ[ℚ] b₀ from
+              Algebra.TensorProduct.algebraMap_apply' _]
+          rw [Algebra.TensorProduct.tmul_mul_tmul,mul_one,one_mul]
     rw [he]
     have h : a ⊗ₜ[ℚ] b - a₀ ⊗ₜ[ℚ] b₀ =
       (a-a₀) ⊗ₜ[ℚ] b + a₀ ⊗ₜ[ℚ] (b-b₀) := by rw [TensorProduct.sub_tmul,TensorProduct.tmul_sub]; abel

@@ -11,6 +11,9 @@ public import Mathlib.CategoryTheory.Monoidal.Preadditive
 
 namespace TruthMines.Results.CanonicalBettiPrefix
 
+set_option backward.isDefEq.respectTransparency false
+set_option backward.defeqAttrib.useBackward true
+
 open CategoryTheory ModuleCat
 open scoped TensorProduct
 
@@ -56,7 +59,7 @@ def extRight : S →ₐ[ℚ] Module.End ℚ (extType R S M N) where
     simp [Algebra.lsmul_apply,add_smul,TensorProduct.tmul_add]
   commutes' q := by
     apply TensorProduct.ext'; intro x y
-    simp [Algebra.lsmul_apply,TensorProduct.tmul_smul]
+    simp [Algebra.lsmul_apply,← ModuleCat.restrictScalars.smul_def,TensorProduct.tmul_smul]
 
 @[simp] theorem extLeft_tmul (r : R) (x : (rationalRestriction R).obj M)
     (y : (rationalRestriction S).obj N) : extLeft R S M N r (x ⊗ₜ[ℚ] y) = (r • x) ⊗ₜ[ℚ] y := by
@@ -93,9 +96,13 @@ def extObj : ModuleCat (R ⊗[ℚ] S) :=
 /-- Under rational restriction the external tensor is the ordinary tensor. -/
 def extRestrictIso : (rationalRestriction (R ⊗[ℚ] S)).obj (extObj R S M N) ≅
     ModuleCat.of ℚ (extType R S M N) :=
-  LinearEquiv.toModuleIso { toFun := id, invFun := id, map_add' := by intros; rfl,
-    map_smul' := fun q x => extScalar R S M N q x,
-    left_inv := by intro x; rfl, right_inv := by intro x; rfl }
+  LinearEquiv.toModuleIso
+    { toFun := id
+      invFun := id
+      map_add' := by intros; rfl
+      map_smul' := fun q x => extScalar R S M N q x
+      left_inv := by intro x; rfl
+      right_inv := by intro x; rfl }
 
 variable {R S M N}
 
@@ -121,7 +128,9 @@ def extMap {M' : ModuleCat R} {N' : ModuleCat S} (f : M ⟶ M') (g : N ⟶ N') :
   exact TensorProduct.map_tmul _ _ _ _
 
 theorem extMap_id : extMap (𝟙 M) (𝟙 N) = 𝟙 (extObj R S M N) := by
-  ext z
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
   induction z using TensorProduct.induction_on with
   | zero => simp
   | tmul x y => simp
@@ -130,7 +139,9 @@ theorem extMap_id : extMap (𝟙 M) (𝟙 N) = 𝟙 (extObj R S M N) := by
 theorem extMap_comp {M' M'' : ModuleCat R} {N' N'' : ModuleCat S}
     (f : M ⟶ M') (f' : M' ⟶ M'') (g : N ⟶ N') (g' : N' ⟶ N'') :
     extMap (f≫f') (g≫g') = extMap f g ≫ extMap f' g' := by
-  ext z
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
   induction z using TensorProduct.induction_on with
   | zero => simp
   | tmul x y => simp
@@ -138,7 +149,9 @@ theorem extMap_comp {M' M'' : ModuleCat R} {N' N'' : ModuleCat S}
 
 theorem extMap_add_left {M' : ModuleCat R} {N' : ModuleCat S}
     (f f' : M ⟶ M') (g : N ⟶ N') : extMap (f+f') g = extMap f g + extMap f' g := by
-  ext z
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
   induction z using TensorProduct.induction_on with
   | zero => simp
   | tmul x y => simp [TensorProduct.add_tmul]
@@ -146,7 +159,9 @@ theorem extMap_add_left {M' : ModuleCat R} {N' : ModuleCat S}
 
 theorem extMap_add_right {M' : ModuleCat R} {N' : ModuleCat S}
     (f : M ⟶ M') (g g' : N ⟶ N') : extMap f (g+g') = extMap f g + extMap f g' := by
-  ext z
+  apply ModuleCat.hom_ext
+  apply LinearMap.ext
+  intro z
   induction z using TensorProduct.induction_on with
   | zero => simp
   | tmul x y => simp [TensorProduct.tmul_add]
@@ -166,8 +181,16 @@ def extFunctor : ModuleCat R ⥤ ModuleCat S ⥤ ModuleCat (R ⊗[ℚ] S) where
       naturality := fun N N' g => by
         rw [← extMap_comp,← extMap_comp,Category.id_comp,Category.comp_id,
           Category.id_comp,Category.comp_id] }
-  map_id M := by ext N : 2; apply extMap_id
-  map_comp f g := by ext N : 2; rw [← extMap_comp,Category.id_comp]
+  map_id M := by
+    apply NatTrans.ext
+    funext N
+    change extMap (𝟙 M) (𝟙 N) = 𝟙 _
+    exact extMap_id
+  map_comp f g := by
+    apply NatTrans.ext
+    funext N
+    change extMap (f≫g) (𝟙 N) = extMap f (𝟙 N) ≫ extMap g (𝟙 N)
+    rw [← extMap_comp,Category.id_comp]
 
 instance : (extFunctor R S).Additive where
   map_add := by intros; ext N : 2; exact extMap_add_left _ _ _
