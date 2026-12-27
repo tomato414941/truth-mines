@@ -4,6 +4,8 @@ public import TruthMines.Core.Geometry.Lorentzian.ManifoldDivergence.GlobalTheor
 public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import Mathlib.Geometry.Manifold.VectorField.Pullback
 import Mathlib.Analysis.Normed.Operator.Bilinear
+import Mathlib.Geometry.Manifold.VectorBundle.Hom
+import Mathlib.Geometry.Manifold.IsManifold.InteriorBoundary
 
 /-! # Metric and divergence on a genuine compact domain in a smooth slice
 
@@ -65,7 +67,7 @@ theorem inducedForm_smooth (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiema
     ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) (h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q))
   let L := inTangentCoordinates (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) id (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A)) p
   have hC : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,(EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ) ∞ C p := by
-    have h₁ := (contMDiffAt_hom_bundle.mp (h.smooth_form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p))).2
+    have h₁ := ((contMDiffAt_hom_bundle _).mp (h.smooth_form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) p))).2
     exact h₁.comp p (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.contMDiffAt
   have hL : ContMDiffAt (𝓡∂ (m+1)) 𝓘(ℝ,(EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1)))) ∞ L p :=
     (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.contMDiffAt.mfderiv_const (m := ∞) (by simp)
@@ -73,9 +75,12 @@ theorem inducedForm_smooth (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiema
       (fun q => (C q).bilinearComp (L q) (L q)) p := by
     unfold ContinuousLinearMap.bilinearComp
     have h₁ := hC.clm_comp hL
-    have h₂ := ((ContinuousLinearMap.flipₗᵢ ℝ (EuclideanSpace ℝ (Fin (m+1))) (EuclideanSpace ℝ (Fin (m+1))) ℝ).toContinuousLinearEquiv.contDiff.contMDiffAt).comp p h₁
+    let flip : ((EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ) →L[ℝ] ((EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ) := (ContinuousLinearMap.flipₗᵢ ℝ (EuclideanSpace ℝ (Fin (m+1))) (EuclideanSpace ℝ (Fin (m+1))) ℝ).toContinuousLinearEquiv.toContinuousLinearMap
+    have hf (x : ((EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ)) : ContMDiffAt 𝓘(ℝ,((EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ)) 𝓘(ℝ,((EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] ℝ)) ∞ flip x :=
+      contMDiffAt_iff_contDiffAt.mpr flip.contDiff.contDiffAt
+    have h₂ := (hf _).comp p h₁
     have h₃ := h₂.clm_comp hL
-    exact ((ContinuousLinearMap.flipₗᵢ ℝ (EuclideanSpace ℝ (Fin (m+1))) (EuclideanSpace ℝ (Fin (m+1))) ℝ).toContinuousLinearEquiv.contDiff.contMDiffAt).comp p h₃
+    exact (hf _).comp p h₃
   refine e.congr_of_eventuallyEq ?_
   filter_upwards [t.open_baseSet.mem_nhds (mem_baseSet_trivializationAt (EuclideanSpace ℝ (Fin (m+1))) (TangentSpace (𝓡∂ (m+1))) p),
     (SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.continuous.continuousAt.eventually
@@ -90,11 +95,14 @@ theorem inducedForm_smooth (A : SmoothSliceDomain (m := m) B S) (h : PseudoRiema
   let eI := u.continuousLinearEquivAt ℝ ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) hu
   have hl (v : (EuclideanSpace ℝ (Fin (m+1)))) : L q v = eI (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q (eJ.symm v)) := by
     unfold L inTangentCoordinates
-    rw [inCoordinates_eq hq hu]
+    rw [ContinuousLinearMap.inCoordinates_eq hq hu]
     rfl
   rw [hl a,hl b]
-  simp [t,u,eJ,eI,Trivialization.symm_continuousLinearEquivAt_eq',Trivialization.symmL_apply,
-    A.inducedForm]
+  change A.inducedForm h q (eJ.symm a) (eJ.symm b) =
+    h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q) (eI.symm (eI (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q (eJ.symm a))))
+      (eI.symm (eI (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q (eJ.symm b))))
+  rw [eI.symm_apply_apply,eI.symm_apply_apply]
+  rfl
 
 /-- The induced metric is the true pullback; positivity, nondegeneracy and
 smoothness are inherited, not included in the domain data. -/
@@ -183,17 +191,25 @@ theorem metricDivergence_pullback (A : SmoothSliceDomain (m := m) B S) (h : Pseu
   have hdq := (hmatch p hpc).1
   let y := (c.extend (𝓡∂ (m+1))) p
   have hy : y ∈ (c.extend (𝓡∂ (m+1))).target := (c.extend (𝓡∂ (m+1))).map_source (by simpa)
-  have hrange : range (𝓡∂ (m+1)) ∈ 𝓝 y := range_mem_nhds_isInteriorPoint hp
-  have htgt : (c.extend (𝓡∂ (m+1))).target ∈ 𝓝 y :=
-    (extend_target_eventuallyEq_range (I := (𝓡∂ (m+1))) c hy).mem_iff.mpr hrange
-  have hint : y ∈ interior (range (𝓡∂ (m+1))) := mem_interior_iff_mem_nhds.mpr hrange
+  have hcd : c.MDifferentiable (𝓡∂ (m+1)) (𝓡∂ (m+1)) := ⟨
+    fun q hq => ((contMDiffAt_of_mem_maximalAtlas hc hq).mdifferentiableAt (by simp)).mdifferentiableWithinAt,
+    fun q hq => ((contMDiffAt_symm_of_mem_maximalAtlas hc hq).mdifferentiableAt (by simp)).mdifferentiableWithinAt⟩
+  have hint0 := ((contMDiffAt_of_mem_maximalAtlas hc hpc).mdifferentiableAt (by simp)).isInteriorPoint_of_surjective_mfderiv
+    (hcd.mfderiv_surjective hpc) hp
+  have hint : y ∈ interior (range (𝓡∂ (m+1))) := by
+    simpa only [ModelWithCorners.IsInteriorPoint,extChartAt_self_apply] using hint0
+  have hrange : range (𝓡∂ (m+1)) ∈ 𝓝 y := mem_interior_iff_mem_nhds.mp hint
+  have htgt : (c.extend (𝓡∂ (m+1))).target ∈ 𝓝 y := by
+    filter_upwards [hrange,(extend_target_eventuallyEq_range (I := (𝓡∂ (m+1))) c hy).mem_iff] with z hz he
+    exact he.mpr hz
   let V := (c.extend (𝓡∂ (m+1))).target ∩ interior (range (𝓡∂ (m+1)))
-  have hyV : y ∈ V := ⟨hy,hint⟩
   have hnear : V ∈ 𝓝 y := inter_mem htgt (isOpen_interior.mem_nhds hint)
   have hV (z : (EuclideanSpace ℝ (Fin (m+1)))) (hz : z ∈ V) : V ∈ 𝓝 z := by
     have hr := mem_interior_iff_mem_nhds.mp hz.2
-    exact inter_mem ((extend_target_eventuallyEq_range (I := (𝓡∂ (m+1))) c hz.1).mem_iff.mpr hr)
-      (isOpen_interior.mem_nhds hz.2)
+    have ht : (c.extend (𝓡∂ (m+1))).target ∈ 𝓝 z := by
+      filter_upwards [hr,(extend_target_eventuallyEq_range (I := (𝓡∂ (m+1))) c hz.1).mem_iff] with r hr he
+      exact he.mpr hr
+    exact inter_mem ht (isOpen_interior.mem_nhds hz.2)
   have coord_source (z : (EuclideanSpace ℝ (Fin (m+1)))) (hz : z ∈ V) : (c.extend (𝓡∂ (m+1))).symm z ∈ c.source := by
     rw [← c.extend_source (I := (𝓡∂ (m+1)))]
     exact (c.extend (𝓡∂ (m+1))).map_target hz.1
@@ -217,17 +233,22 @@ theorem metricDivergence_pullback (A : SmoothSliceDomain (m := m) B S) (h : Pseu
     have he : (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ∘ (c.extend (𝓡∂ (m+1))).symm =ᶠ[𝓝 z] (d.symm : (EuclideanSpace ℝ (Fin (m+1))) → S) := by
       filter_upwards [hV z hz] with r hr
       exact inv_eq r hr
-    rwa [mfderivWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp hz.2),← e,he.mfderiv_eq]
+    rw [mfderivWithin_of_mem_nhds (mem_interior_iff_mem_nhds.mp hz.2),← e,he.mfderiv_eq]
+    rfl
   have eqgram (z : (EuclideanSpace ℝ (Fin (m+1)))) (hz : z ∈ V) : chartGram (A.inducedMetric h) c z = chartGram h d z := by
     ext i j
     change h.form ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ((c.extend (𝓡∂ (m+1))).symm z))
       (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ((c.extend (𝓡∂ (m+1))).symm z) (mfderivWithin (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (𝓡∂ (m+1)) (c.extend (𝓡∂ (m+1))).symm (range (𝓡∂ (m+1))) z (EuclideanSpace.single i 1)))
       (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ((c.extend (𝓡∂ (m+1))).symm z) (mfderivWithin (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (𝓡∂ (m+1)) (c.extend (𝓡∂ (m+1))).symm (range (𝓡∂ (m+1))) z (EuclideanSpace.single j 1))) = _
-    have ei := congrArg (fun T : (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) => T (EuclideanSpace.single i 1)) (eqinvDeriv z hz)
-    have ej := congrArg (fun T : (EuclideanSpace ℝ (Fin (m+1))) →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) => T (EuclideanSpace.single j 1)) (eqinvDeriv z hz)
+    have ev (v : TangentSpace (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) z) :
+        mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) ((c.extend (𝓡∂ (m+1))).symm z)
+          (mfderivWithin (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (𝓡∂ (m+1)) (c.extend (𝓡∂ (m+1))).symm (range (𝓡∂ (m+1))) z v) =
+        mfderiv (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (d.symm : (EuclideanSpace ℝ (Fin (m+1))) → S) z v :=
+      DFunLike.congr_fun (eqinvDeriv z hz) v
+    have ei := ev (EuclideanSpace.single i 1)
+    have ej := ev (EuclideanSpace.single j 1)
     change _ = h.form (d.symm z) (mfderivWithin (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) d.symm (range (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1))))) z (EuclideanSpace.single i 1))
       (mfderivWithin (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) d.symm (range (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1))))) z (EuclideanSpace.single j 1))
-    simp only [ContinuousLinearMap.comp_apply] at ei ej
     rw [inv_eq z hz,ei,ej,show range (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) = univ by simp,mfderivWithin_univ]
   have eqvec (z : (EuclideanSpace ℝ (Fin (m+1)))) (hz : z ∈ V) : chartVecCoord c (A.pullbackVector Y) z = chartVecCoord d Y z := by
     let q := (c.extend (𝓡∂ (m+1))).symm z
@@ -235,15 +256,21 @@ theorem metricDivergence_pullback (A : SmoothSliceDomain (m := m) B S) (h : Pseu
     have he : (d ∘ (SmoothSliceDomain.map (m := m) (B := B) (S := S) A)) =ᶠ[𝓝 q] (c.extend (𝓡∂ (m+1)) : B → (EuclideanSpace ℝ (Fin (m+1)))) := by
       filter_upwards [c.open_source.mem_nhds hq] with r hr
       exact (hmatch r hr).2
-    have ch := mfderiv_comp q
+    have ch := mvfderiv_comp_apply q
       ((contMDiffAt_of_mem_maximalAtlas hd (hmatch q hq).1).mdifferentiableAt (by simp))
-      ((SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.contMDiffAt.mdifferentiableAt (by simp))
-    rw [he.mfderiv_eq] at ch
-    have e := congrArg (fun T : TangentSpace (𝓡∂ (m+1)) q →L[ℝ] (EuclideanSpace ℝ (Fin (m+1))) => T (A.pullbackVector Y q)) ch
-    simp only [ContinuousLinearMap.comp_apply,A.push_pullbackVector] at e
+      ((SmoothSliceDomain.embedded (m := m) (B := B) (S := S) A).contMDiff.contMDiffAt.mdifferentiableAt (by simp)) (A.pullbackVector Y q)
+    have e : mvfderiv (𝓡∂ (m+1)) (c.extend (𝓡∂ (m+1))) q (A.pullbackVector Y q) =
+        mvfderiv (𝓡∂ (m+1)) (d ∘ (SmoothSliceDomain.map (m := m) (B := B) (S := S) A)) q (A.pullbackVector Y q) :=
+      DFunLike.congr_fun (he.mfderiv_eq (I := (𝓡∂ (m+1))) (I' := (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))))).symm _
+    have er := e.trans ch
+    change mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (c.extend (𝓡∂ (m+1))) q (A.pullbackVector Y q) =
+      mfderiv (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (d : S → (EuclideanSpace ℝ (Fin (m+1)))) ((SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q)
+        (mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q (A.pullbackVector Y q)) at er
+    rw [A.push_pullbackVector Y q] at er
     change mfderiv (𝓡∂ (m+1)) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (c.extend (𝓡∂ (m+1))) q (A.pullbackVector Y q) =
       mfderiv (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (𝓘(ℝ,EuclideanSpace ℝ (Fin (m+1)))) (d : S → (EuclideanSpace ℝ (Fin (m+1)))) (d.symm z) (Y (d.symm z))
-    rwa [inv_eq z hz] at e
+    have hi : (SmoothSliceDomain.map (m := m) (B := B) (S := S) A) q = d.symm z := inv_eq z hz
+    rwa [hi] at er
   have hdensity : chartVolumeDensity (A.inducedMetric h) c =ᶠ[𝓝 y] chartVolumeDensity h d := by
     filter_upwards [hnear] with z hz
     unfold chartVolumeDensity
