@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.RingTheory.Multiplicity
 public import Mathlib.RingTheory.PrincipalIdealDomain
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import Mathlib.RingTheory.Ideal.Colon
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.NakayamaPeriodicity
 
 /-!
@@ -341,8 +342,7 @@ theorem exists_monic_mem_of_monicDeg {R : Type*}
     exact Ideal.mem_map_of_mem (algebraMap R R[X]) (Ideal.subset_span rfl)
   obtain ⟨_, gbar, hmon, hdeg, hspan⟩ := exists_monic_resIdeal_gen hfin
   have hgbar_mem : gbar ∈ resIdeal J := by rw [hspan]; exact Ideal.subset_span rfl
-  -- Lift `gbar` to `f₀ ∈ J` via surjectivity of `resPolyHom R`? Wait: `resIdeal J = Ideal.map (resPolyHom R) J`
-  -- Since `resPolyHom R` is a RingHom, `Ideal.map (resPolyHom R) J` is STILL just the image of `J` because `resPolyHom R` is SURJECTIVE!
+  -- Lift the residue generator to J using surjectivity of the residue homomorphism.
   have himg : ∃ f₀ ∈ J, resPolyHom R f₀ = gbar := by
     obtain ⟨f_raw, hf_raw⟩ := resPolyHom_surjective R gbar
     have hcomap : f_raw ∈ Ideal.comap (resPolyHom R) (resIdeal J) := by
@@ -544,28 +544,16 @@ theorem finite_polyIdeals_of_card_monicDeg {R : Type*}
   exact le_antisymm (hsub J₁ J₂ hEq) (hsub J₂ J₁ hEq.symm)
 
 /-- The colon ideal `(J : ϖ) = {f ∈ R[X] | C ϖ * f ∈ J}`. -/
-def colonUniformizer {R : Type*} [CommRing R] (ϖ : R) (J : Ideal R[X]) : Ideal R[X] where
-  carrier := {f : R[X] | C ϖ * f ∈ J}
-  add_mem' {a b} ha hb := by
-    change C ϖ * (a + b) ∈ J
-    rw [mul_add]
-    exact J.add_mem ha hb
-  zero_mem' := by
-    change C ϖ * 0 ∈ J
-    rw [mul_zero]
-    exact J.zero_mem
-  smul_mem' p {f} hf := by
-    change C ϖ * (p * f) ∈ J
-    rw [← mul_assoc, mul_comm (C ϖ) p, mul_assoc]
-    exact J.mul_mem_left p hf
+def colonUniformizer {R : Type*} [CommRing R] (ϖ : R) (J : Ideal R[X]) : Ideal R[X] :=
+  J.colon {C ϖ}
 
 @[simp]
 theorem mem_colonUniformizer_iff {R : Type*} [CommRing R] {ϖ : R} {J : Ideal R[X]} {f : R[X]} :
-    f ∈ colonUniformizer ϖ J ↔ C ϖ * f ∈ J :=
-  Iff.rfl
+    f ∈ colonUniformizer ϖ J ↔ C ϖ * f ∈ J := by
+  rw [colonUniformizer, Submodule.mem_colon_singleton, smul_eq_mul, mul_comm]
 
 theorem le_colonUniformizer {R : Type*} [CommRing R] (ϖ : R) (J : Ideal R[X]) :
-    J ≤ colonUniformizer ϖ J := fun _ hf => J.mul_mem_left (C ϖ) hf
+    J ≤ colonUniformizer ϖ J := Ideal.le_colon
 
 /-- Multiplication by the uniformizer identifies the colon quotient with its image in
 the polynomial quotient, as an equivalence of underlying types. -/

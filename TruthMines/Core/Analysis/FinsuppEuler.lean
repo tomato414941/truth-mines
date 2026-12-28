@@ -19,26 +19,8 @@ open scoped BigOperators Classical Topology
 
 /-- Extend a finite tuple by zero. -/
 def supportTupleEquiv {ι : Type} (s : Finset ι) :
-    (s → ℕ) ≃ {e : ι →₀ ℕ // e.support ⊆ s} where
-  toFun b := ⟨(Finsupp.equivFunOnFinite.symm b).embDomain
-    (Function.Embedding.subtype (fun v => v ∈ s)), by
-      intro v hv
-      by_contra hn
-      exact (Finsupp.mem_support_iff.mp hv)
-        (Finsupp.embDomain_of_notMem_range _ _ v (by
-          rintro ⟨w,rfl⟩
-          exact hn w.2))⟩
-  invFun e v := e.1 v
-  left_inv b := by
-    funext v
-    exact Finsupp.embDomain_apply_self _ _ v
-  right_inv e := by
-    apply Subtype.ext
-    ext v
-    by_cases hv : v ∈ s
-    · exact Finsupp.embDomain_apply_self _ _ (⟨v,hv⟩ : s)
-    · rw [Finsupp.embDomain_of_notMem_range _ _ _ (by rintro ⟨w,rfl⟩; exact hv w.2)]
-      exact (Finsupp.notMem_support_iff.mp (fun h => hv (e.2 h))).symm
+    (s → ℕ) ≃ {e : ι →₀ ℕ // e.support ⊆ s} :=
+  Finsupp.equivFunOnFinite.symm.trans (Finsupp.restrictSupportEquiv (s : Set ι) ℕ).symm
 
 theorem hasSum_supported {R : Type*} {ι : Type} [NormedField R] [CompleteSpace R]
     (s : Finset ι) (f : ι → ℕ → R) (hf₀ : ∀ i, f i 0 = 1)

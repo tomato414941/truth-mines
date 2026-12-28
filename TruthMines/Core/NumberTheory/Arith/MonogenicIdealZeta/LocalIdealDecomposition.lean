@@ -42,33 +42,24 @@ theorem localIdealCount_eq_polyIdeal_card {R : Type*} [CommRing R] [IsLocalRing 
       right_inv := fun _ => rfl }
 
 /-- The scaled ideal `C ϖ · J' = {C ϖ * h | h ∈ J'}` inside `R[X]`. -/
-def scaleUniformizer {R : Type*} [CommRing R] (ϖ : R) (J' : Ideal R[X]) : Ideal R[X] where
-  carrier := {g : R[X] | ∃ h ∈ J', g = C ϖ * h}
-  add_mem' {a b} ha hb := by
-    rcases ha with ⟨h₁, hh₁, rfl⟩
-    rcases hb with ⟨h₂, hh₂, rfl⟩
-    exact ⟨h₁ + h₂, J'.add_mem hh₁ hh₂, (mul_add (C ϖ) h₁ h₂).symm⟩
-  zero_mem' := ⟨0, J'.zero_mem, (mul_zero (C ϖ)).symm⟩
-  smul_mem' p {g} hg := by
-    rcases hg with ⟨h, hh, rfl⟩
-    refine ⟨p * h, J'.mul_mem_left p hh, ?_⟩
-    change p * (C ϖ * h) = C ϖ * (p * h)
-    ring
+def scaleUniformizer {R : Type*} [CommRing R] (ϖ : R) (J' : Ideal R[X]) : Ideal R[X] :=
+  Ideal.span {C ϖ} * J'
 
 @[simp]
 theorem mem_scaleUniformizer_iff {R : Type*} [CommRing R] {ϖ : R} {J' : Ideal R[X]} {g : R[X]} :
-    g ∈ scaleUniformizer ϖ J' ↔ ∃ h ∈ J', g = C ϖ * h :=
-  Iff.rfl
+    g ∈ scaleUniformizer ϖ J' ↔ ∃ h ∈ J', g = C ϖ * h := by
+  rw [scaleUniformizer, Ideal.mem_span_singleton_mul]
+  constructor
+  · rintro ⟨h, hh, heq⟩
+    exact ⟨h, hh, heq.symm⟩
+  · rintro ⟨h, hh, heq⟩
+    exact ⟨h, hh, heq.symm⟩
 
 theorem scaleUniformizer_le_self {R : Type*} [CommRing R] (ϖ : R) (J' : Ideal R[X]) :
-    scaleUniformizer ϖ J' ≤ J' := by
-  rintro _ ⟨h, hh, rfl⟩
-  exact J'.mul_mem_left (C ϖ) hh
+    scaleUniformizer ϖ J' ≤ J' := Ideal.mul_le_right
 
 theorem scaleUniformizer_le_span {R : Type*} [CommRing R] (ϖ : R) (J' : Ideal R[X]) :
-    scaleUniformizer ϖ J' ≤ Ideal.span {C ϖ} := by
-  rintro _ ⟨h, _, rfl⟩
-  exact Ideal.mem_span_singleton.mpr ⟨h, rfl⟩
+    scaleUniformizer ϖ J' ≤ Ideal.span {C ϖ} := Ideal.mul_le_left
 
 /-! ### 2. Piece 1 (`monicDeg J = P.natDegree`): Exact `: ϖ` Colon Bijection -/
 
@@ -162,15 +153,16 @@ theorem eq_span_sup_scale_colon_of_monicDeg_eq {R : Type*}
       rw [mem_colonUniformizer_iff, ← hh]
       exact hrem_J
     have hrem_scale : f %ₘ P ∈ scaleUniformizer ϖ (colonUniformizer ϖ J) :=
-      ⟨h, hh_colon, hh⟩
+      mem_scaleUniformizer_iff.mpr ⟨h, hh_colon, hh⟩
     have hquot_span : P * (f /ₘ P) ∈ Ideal.span {P} :=
       Ideal.mem_span_singleton.mpr ⟨f /ₘ P, rfl⟩
     rw [← hdiv, add_comm]
     exact Submodule.add_mem_sup hquot_span hrem_scale
   · refine sup_le ?_ ?_
     · rw [Ideal.span_singleton_le_iff_mem]; exact hPJ
-    · rintro _ ⟨h, hh, rfl⟩
-      exact hh
+    · intro f hf
+      obtain ⟨h, hh, rfl⟩ := mem_scaleUniformizer_iff.mp hf
+      exact mem_colonUniformizer_iff.mp hh
 
 /-- Converse of `eq_span_sup_scale_colon_of_monicDeg_eq`: for any `J' ◁ R[X]` containing monic `P`
 with `|R[X] ⧸ J'| = q ^ m`, `J = (P) ⊔ C ϖ · J'` satisfies `(J : ϖ) = J'`,
@@ -195,7 +187,7 @@ theorem span_sup_scale_properties {R : Type*}
       rcases hf with ⟨p_part, hp, s_part, hs, hsum⟩
       rw [Ideal.mem_span_singleton] at hp
       rcases hp with ⟨Q, rfl⟩
-      rcases hs with ⟨h, hhJ', rfl⟩
+      rcases mem_scaleUniformizer_iff.mp hs with ⟨h, hhJ', rfl⟩
       -- Apply `resPolyHom R` to `(P * Q) + C ϖ * h = C ϖ * f`
       have hres0 : resPolyHom R (P * Q + C ϖ * h) = resPolyHom R (C ϖ * f) :=
         congrArg (resPolyHom R) hsum
@@ -220,7 +212,7 @@ theorem span_sup_scale_properties {R : Type*}
       exact J'.add_mem (J'.mul_mem_right Q' hPJ') hhJ'
     · intro h hhJ'
       rw [mem_colonUniformizer_iff]
-      exact Submodule.mem_sup_right ⟨h, hhJ', rfl⟩
+      exact Submodule.mem_sup_right (mem_scaleUniformizer_iff.mpr ⟨h, hhJ', rfl⟩)
   -- Compute `J ⊔ Ideal.span {C ϖ} = Ideal.span {P} ⊔ Ideal.span {C ϖ}` and `resIdeal J`
   have hsup_eq : J ⊔ Ideal.span {C ϖ} = Ideal.span {P} ⊔ Ideal.span {C ϖ} := by
     dsimp only [J]
@@ -232,7 +224,8 @@ theorem span_sup_scale_properties {R : Type*}
       refine sup_le ?_ ?_
       · rw [Ideal.span_singleton_le_iff_mem, Ideal.mem_comap]
         exact Ideal.subset_span rfl
-      · rintro _ ⟨h, _, rfl⟩
+      · intro f hf
+        obtain ⟨h, _, rfl⟩ := mem_scaleUniformizer_iff.mp hf
         rw [Ideal.mem_comap, map_mul]
         have h0 : resPolyHom R (C ϖ) = 0 := by
           rw [← RingHom.mem_ker, ker_resPolyHom_eq_span_C hϖ]

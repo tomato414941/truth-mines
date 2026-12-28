@@ -36,7 +36,7 @@ theorem monicDeg_eq_zero_iff_eq_top {R : Type*}
       infer_instance
     simpa using monicDeg_le_of_monic_mem hfin Submodule.mem_top Polynomial.monic_one
 
-/-! ### 4. Constant-Term Valuation `constVal` and `: ϖ` Colon-Colength Identity -/
+/-! ### 1. Constant-Term Valuation `constVal` and `: ϖ` Colon-Colength Identity -/
 
 /-- Image of `J ◁ R[X]` under evaluation at `X = 0`. -/
 def evalZeroIdeal {R : Type*} [CommRing R] (J : Ideal R[X]) : Ideal R :=
@@ -133,7 +133,7 @@ def quotSupXEquivEvalZeroQuot {R : Type*} [CommRing R] (J : Ideal R[X]) :
     rw [Ideal.comap_map_of_surjective _ hev_surj, ← RingHom.ker_eq_comap_bot, hker_ev]
   exact (Ideal.quotEquivOfEq hker.symm).trans (RingHom.quotientKerEquivOfSurjective hφ_surj)
 
-/-! ### 3. Piece 2 (`monicDeg J ≤ n - 1`): Monic Shift Elimination & Linear Fiber Count -/
+/-! ### 2. Piece 2 (`monicDeg J ≤ n - 1`): Monic Shift Elimination & Linear Fiber Count -/
 
 /-- Exact count of parameter tuples `α ∈ (R ⧸ 𝔪_R ^ k)^{n - 1}` whose characteristic polynomial
 `P_{rep k ∘ α, c}` lies in a fixed ideal `J ◁ R[X]` of quotient cardinality `q ^ k` and

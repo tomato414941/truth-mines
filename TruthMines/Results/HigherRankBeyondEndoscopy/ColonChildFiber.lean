@@ -340,7 +340,7 @@ theorem colonUniformizer_props_of_card {R : Type*}
       rw [hev', hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
       exact Ideal.subset_span rfl
     obtain ⟨h, hh, hh0⟩ := mem_evalZeroIdeal_iff.mp hmem
-    have hCh : C ϖ * h ∈ J := hh
+    have hCh : C ϖ * h ∈ J := mem_colonUniformizer_iff.mp hh
     have hev_Ch : ϖ ^ (constVal (colonUniformizer ϖ J) + 1) ∈ evalZeroIdeal J := by
       refine mem_evalZeroIdeal_iff.mpr ⟨C ϖ * h, hCh, ?_⟩
       rw [Polynomial.eval_mul, Polynomial.eval_C, hh0, pow_succ']
@@ -730,7 +730,7 @@ theorem childFiberCard_jump_and_flat {R : Type*}
         have hval : θ_quot u.1 = Ideal.Quotient.mk S (C ϖ * h) := by
           rw [← hmk_eq]; rfl
         rw [hval]
-        refine ⟨(hmk_V (C ϖ * h)).mpr hh_col, ?_⟩
+        refine ⟨(hmk_V (C ϖ * h)).mpr (mem_colonUniformizer_iff.mp hh_col), ?_⟩
         change resPolyHom R (C ϖ * h) = 0
         rw [map_mul]
         have h0 : resPolyHom R (C ϖ) = 0 := by
@@ -759,7 +759,7 @@ theorem childFiberCard_jump_and_flat {R : Type*}
           rw [← ker_resPolyHom_eq_span_C hϖ]; exact hf_res
         rw [Ideal.mem_span_singleton] at hf_span
         rcases hf_span with ⟨h, rfl⟩
-        have hh_col : h ∈ colonUniformizer ϖ J' := hfJ'
+        have hh_col : h ∈ colonUniformizer ϖ J' := mem_colonUniformizer_iff.mpr hfJ'
         refine ⟨⟨Ideal.Quotient.mk J' h, (hmk_U' h).mpr hh_col⟩, ?_⟩
         apply Subtype.ext
         rfl
@@ -839,7 +839,8 @@ theorem childFiberCard_jump_and_flat {R : Type*}
     have hF_deg : (resPolyHom R F).natDegree = D := by rw [hF_raw, hgJ_deg, hJ_deg]
     have hcprops := childSpanSup_properties hϖ hcard' hFJ' hF_mon hF_deg
     have hS_le_J : S ≤ J := by
-      rintro _ ⟨h, hhJ', rfl⟩
+      intro f hf
+      obtain ⟨h, hhJ', rfl⟩ := mem_scaleUniformizer_iff.mp hf
       rw [← hJ_col, mem_colonUniformizer_iff] at hhJ'
       exact hhJ'
     have hJ0_le_J : Ideal.span {F} ⊔ S ≤ J :=
@@ -1118,7 +1119,7 @@ theorem childFiberCard_jump_and_flat {R : Type*}
           Ideal.span_singleton_pow]
         exact Ideal.mem_span_singleton.mpr ⟨t, rfl⟩
       obtain ⟨h, hh_col, hh_ev⟩ := mem_evalZeroIdeal_iff.mp hy_ev
-      have hCh_J' : C ϖ * h ∈ J' := hh_col
+      have hCh_J' : C ϖ * h ∈ J' := mem_colonUniformizer_iff.mp hh_col
       let z : K_ideal :=
         ⟨Ideal.Quotient.mk S (C ϖ * h),
           ⟨(hmk_V _).mpr hCh_J', by
@@ -1217,7 +1218,7 @@ theorem childFiberCard_jump_and_flat {R : Type*}
         rw [← ker_resPolyHom_eq_span_C hϖ]; exact hf_res
       rw [Ideal.mem_span_singleton] at hf_span
       rcases hf_span with ⟨h, rfl⟩
-      have hh_col : h ∈ colonUniformizer ϖ J' := hfJ'
+      have hh_col : h ∈ colonUniformizer ϖ J' := mem_colonUniformizer_iff.mpr hfJ'
       have hh_ev : h.eval 0 ∈ (IsLocalRing.maximalIdeal R) ^ m'' := by
         rw [← (evalZeroIdeal_eq_maxIdeal_pow hprops'.2.1).1]
         exact mem_evalZeroIdeal_iff.mpr ⟨h, hh_col, rfl⟩
@@ -1248,7 +1249,7 @@ theorem childFiberCard_jump_and_flat {R : Type*}
           rw [← hhtilde]; exact J'.sub_mem hh₀J' (J'.mul_mem_left Q hf₀J')
         have hht_ev : htilde.eval 0 ∈ (IsLocalRing.maximalIdeal R) ^ m'' := by
           rw [← (evalZeroIdeal_eq_maxIdeal_pow hprops'.2.1).1]
-          exact mem_evalZeroIdeal_iff.mpr ⟨htilde, hCht_J', rfl⟩
+          exact mem_evalZeroIdeal_iff.mpr ⟨htilde, mem_colonUniformizer_iff.mpr hCht_J', rfl⟩
         have hh₀_eq : h₀ = Q * f₀ + C ϖ * htilde := by linear_combination hhtilde
         rw [hh₀_eq, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_mul,
           Polynomial.eval_C]
