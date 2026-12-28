@@ -49,7 +49,7 @@ theorem rationalFinResidueEquiv4_apply (m : ℕ) (hm : 0<m) (i : Fin m) :
   rw [RingEquiv.apply_symm_apply]
   rcases m with _|m
   · omega
-  change i=((i:ℕ):Fin (m+1))
+  change i=Nat.cast (R := Fin (m+1)) i.val
   apply Fin.ext
   rw [Fin.val_natCast,Nat.mod_eq_of_lt i.isLt]
 
