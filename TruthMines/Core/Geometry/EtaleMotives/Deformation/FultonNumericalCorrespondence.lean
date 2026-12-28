@@ -4,7 +4,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FultonCorrespond
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NumericalChowRing
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FultonCorrespondenceNormalization
 
-/-! # Descent of rational correspondences to numerical Chow groups
+/-! # Action of rational correspondences on numerical Chow groups
 
 Degree adjointness implies that every rational correspondence
 preserves numerical equivalence, and gives the induced rational-linear
@@ -36,15 +36,6 @@ theorem rationalIntersectionDegree_transport_right {X : Scheme.{u}}
   unfold rationalChowIndexTransport
   subst hq
   rfl
-
-theorem numericalCodimPairing_mk {X : Scheme.{u}}
-    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
-    [AlgebraicGeometry.IsNoetherian X]
-    (i j : ℤ) (hij : i + j = d)
-    (a : RationalCodimGroup s d i) (b : RationalCodimGroup s d j) :
-    numericalCodimPairing s d i j hij (mkNumericalCodim s d i a) (mkNumericalCodim s d j b) =
-      rationalIntersectionDegree s d ((d : ℤ) - i) ((d : ℤ) - j) (by omega) a b :=
-  numericalPairing_mk s d ((d : ℤ) - i) ((d : ℤ) - j) (by omega) a b
 
 theorem rationalSquareCodimAction_eq {X : Scheme.{u}}
     (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]

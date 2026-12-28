@@ -155,8 +155,8 @@ private theorem cast_properPush
   subst q
   rfl
 
-/-- The graph of any morphism of proper schemes over the base field acts
-by genuine proper pushforward on
+/-- The graph of any morphism of proper schemes over the base field, with
+smooth source of relative dimension `d`, acts by genuine proper pushforward on
 all integral Chow groups. The only transport is the integer equality
 `d+q-d=q`. -/
 theorem chowGraphAction (d : ℕ) [SmoothOfRelativeDimension d sX]

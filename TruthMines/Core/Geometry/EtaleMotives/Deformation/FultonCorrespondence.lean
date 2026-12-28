@@ -157,12 +157,12 @@ theorem rationalCorrespondenceTranspose_involutive {X Y : Scheme.{u}}
   simp [rationalCorrespondenceTranspose, ratMap, chowCorrespondenceTranspose_involutive]
 
 /-- Refined-support form of the integral Chow correspondence action
-(Fulton, *Intersection Theory*, Definition 16.1.2 and §8.1):
+(Fulton, *Intersection Theory*, Definition 8.1.1, and Stacks §42.62):
 `Γ_* : CH_p(X ×_k Y) →+ CH_q(X) →+ CH_{p + q - dX}(Y)` on proper `k`-schemes
 with `X` smooth of relative dimension `dX`, defined via `refinedIntersection` on
 `(X ×_k Y) ×_X X` followed by proper projection to `Y`. The comparison with the formula using
-ordinary multiplication after flat pullback to the smooth product has not
-been formalized here. -/
+ordinary multiplication after flat pullback to the smooth product, the classical
+form of Fulton Definition 16.1.2, has not been formalized here. -/
 def chowCorrespondenceAction {X Y : Scheme.{u}}
     (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
     [IsProper sX] [IsProper sY]
@@ -221,7 +221,8 @@ set_option backward.isDefEq.respectTransparency.types false
 variable {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))
 
 /-- Codimension-`i` rational Chow group `CH^i(X ×_k X)_ℚ` on the genuine scheme
-fiber square `pullback s s`, indexed relative to `2 * d`. -/
+fiber square `pullback s s`, indexed relative to `2 * d`. This is the
+usual codimension group when `d` is the constant dimension of `X`. -/
 abbrev RationalSquareCodimGroup [LocallyOfFiniteType s] [QuasiCompact s] (d : ℕ) (i : ℤ) :=
   letI := noetherianOverField (prodStructureMorphism s s)
   RationalChowGroup (.ofField (prodStructureMorphism s s)) (((2 * d : ℕ) : ℤ) - i)

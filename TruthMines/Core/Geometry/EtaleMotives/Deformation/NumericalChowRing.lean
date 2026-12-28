@@ -91,38 +91,6 @@ def numericalPairing (p q : ℤ) (h : p + q = d) :
   simp only [numericalPairing, LinearMap.flip_apply, LinearMap.comp_apply,
     LinearEquiv.coe_coe, numericalGroupAtEquiv_mk, numericalDegreePairing_mk]
 
-theorem numericalPairing_comm (p q : ℤ) (h : p + q = d) (h' : q + p = d)
-    (a : NumericalChowGroup s d p) (b : NumericalChowGroup s d q) :
-    numericalPairing s d p q h a b = numericalPairing s d q p h' b a := by
-  induction a using Submodule.Quotient.induction_on with
-  | _ a =>
-    induction b using Submodule.Quotient.induction_on with
-    | _ b =>
-      rw [numericalPairing_mk, numericalPairing_mk]
-      exact rationalIntersectionDegree_comm s d p q h h' a b
-
-theorem numericalPairing_nondegenerate (p q : ℤ) (h : p + q = d) :
-    (∀ a, (∀ b, numericalPairing s d p q h a b = 0) → a = 0) ∧
-    (∀ b, (∀ a, numericalPairing s d p q h a b = 0) → b = 0) := by
-  let e := numericalGroupAtEquiv s d p q h
-  let f := numericalGroupAtEquiv s d q p (by omega)
-  have hn := numericalDegreePairing_nondegenerate s d p q h (by omega)
-  constructor
-  · intro a ha
-    apply e.injective
-    rw [map_zero]
-    apply hn.1
-    intro b
-    obtain ⟨b',rfl⟩ := f.surjective b
-    simpa only [numericalPairing, LinearMap.flip_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, e, f] using ha b'
-  · intro b hb
-    apply f.injective
-    rw [map_zero]
-    apply hn.2
-    intro a
-    obtain ⟨a',rfl⟩ := e.surjective a
-    simpa only [numericalPairing, LinearMap.flip_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, e, f] using hb a'
-
 /-- Rational intersection composed with the numerical quotient projection in degree `r`. -/
 def rationalToNumericalMul (p q r : ℤ) (h : p + q = r + d) :
     RationalChowGroup (.ofField s) p →ₗ[ℚ]
@@ -292,16 +260,6 @@ for `i + j = d`. -/
 def numericalCodimPairing (i j : ℤ) (hij : i + j = d) :
     NumericalCodimGroup s d i →ₗ[ℚ] NumericalCodimGroup s d j →ₗ[ℚ] ℚ :=
   numericalPairing s d ((d : ℤ) - i) ((d : ℤ) - j) (by omega)
-
-theorem numericalCodimPairing_comm (i j : ℤ) (hij : i + j = d) (hji : j + i = d)
-    (x : NumericalCodimGroup s d i) (y : NumericalCodimGroup s d j) :
-    numericalCodimPairing s d i j hij x y = numericalCodimPairing s d j i hji y x :=
-  numericalPairing_comm s d ((d : ℤ) - i) ((d : ℤ) - j) _ (by omega) x y
-
-theorem numericalCodimPairing_nondegenerate (i j : ℤ) (hij : i + j = d) :
-    (∀ x, (∀ y, numericalCodimPairing s d i j hij x y = 0) → x = 0) ∧
-    (∀ y, (∀ x, numericalCodimPairing s d i j hij x y = 0) → y = 0) :=
-  numericalPairing_nondegenerate s d ((d : ℤ) - i) ((d : ℤ) - j) (by omega)
 
 theorem numericalCodimPairing_assoc (i j m ij jm : ℤ)
     (hij : ij = i + j) (hjm : jm = j + m) (hijm : ij + m = d) (hijm' : i + jm = d)

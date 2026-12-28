@@ -5,7 +5,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.RationalChowQuotient
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Algebra.Basic
 
-/-! # The rational Chow ring and trace associativity of the intersection pairing
+/-! # The rational Chow ring and its integral coefficient map
 
 Extends the genuine Fulton diagonal Gysin intersection product on a smooth
 scheme `s : X ⟶ Spec k` to rational Chow groups `ℚ ⊗[ℤ] CH_*(X)`, equips the
@@ -271,7 +271,9 @@ theorem rationalIntersectionHom_left_unit (p j : ℤ) (ej : j = d) (h : j + p = 
     (intersectionHom_left_unit s d p j ej h) x
 
 omit [SmoothOfRelativeDimension d s] [IsSeparated s] [QuasiCompact s] in
-/-- Codimension-indexed rational Chow group `CH^i(X)_ℚ := CH_{d - i}(X)_ℚ`. -/
+/-- Dimension-reindexed rational Chow group `CH_{d-i}(X)_ℚ`. When `d` is
+the constant relative dimension of the scheme, this is the usual codimension
+group `CH^i(X)_ℚ`. -/
 def RationalCodimGroup (i : ℤ) := RationalChowGroup (.ofField s) ((d : ℤ) - i)
 
 omit [SmoothOfRelativeDimension d s] [IsSeparated s] [QuasiCompact s] in
@@ -418,13 +420,6 @@ theorem of_rationalCodimMul_eq (i j l : ℤ) (hl : l = i + j)
       (rationalCodimMul s d i j (i + j) rfl _ x y) = _
   subst hl
   rfl
-
-theorem algebraMap_rationalChowRing_eq (c : ℚ) :
-    algebraMap ℚ (rationalChowRing s d) c =
-      DirectSum.of (RationalCodimGroup s d) 0 (c • rationalCodimOne s d) := by
-  rw [Algebra.algebraMap_eq_smul_one]
-  change c • DirectSum.of (RationalCodimGroup s d) 0 (rationalCodimOne s d) = _
-  rw [← DirectSum.of_smul]
 
 /-- The homogeneous tensor coefficient map, assembled additively. -/
 def integralToRationalAdd : chowRing s d →+ rationalChowRing s d :=

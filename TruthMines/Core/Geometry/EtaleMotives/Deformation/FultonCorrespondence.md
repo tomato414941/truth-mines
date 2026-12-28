@@ -44,7 +44,7 @@ Import `FultonNumericalCorrespondence` in the same subtree.
 For an integral correspondence Γ of dimension p on X ×ₖ Y and an
 integral Chow class w of dimension q on X, the correspondence action
 cuts on the common fibre product over X and properly pushes to Y.
-Its value is in CH_(p+q−dX)(Y). The graph of a proper morphism acts by
+Its value is in CH_(p+q−dX)(Y). The graph of any morphism of proper schemes with smooth source acts by
 that morphism’s proper pushforward in every degree, and the diagonal
 acts as the identity, after the canonical integer degree transport.
 The transpose is proper pushforward
@@ -88,9 +88,9 @@ or any standard conjecture. In particular, it does not replace a
 canonical adic cycle-class map by an arbitrary linear map.
 
 **Sources.** W. Fulton, [*Intersection Theory*, 2nd ed.](https://doi.org/10.1007/978-1-4612-1700-8),
-Definitions 16.1.1–2 (composition, transpose and correspondence actions),
-Proposition 16.1.1(b) (involution), Proposition 8.1.1(c) and
-Example 8.1.7 (refined projection formula), Remark 16.1(iii) and
+Definitions 16.1.1–2 (transpose and correspondence actions in the classical presentation),
+Proposition 16.1.1(b) (involution), Definition 8.1.1, Proposition 8.1.1(b)–(c) and
+Example 8.1.7 (refined product, commuting cuts and projection formula), Remark 16.1(iii) and
 Example 19.3.9 (numerical equivalence and its graded ideal).
 The degree-adjointness identity is the projection-formula consequence
 of these constructions, not Proposition 16.1.2(c), which concerns
@@ -101,5 +101,15 @@ not a second definition of the intersection product. Compare also the Stacks Pro
 [§45.3, Correspondences](https://stacks.math.columbia.edu/tag/0FFZ);
 our action is written in homological grading and the covariant direction.
 Thus our covariant graph corresponds to the transposed graph in the
-contravariant grading of Stacks Lemma 45.3.6(3). The refined-support
+contravariant grading of Stacks Lemma 45.3.6(3)(a). The refined-support
 product and projection formula are also described in Stacks §42.62.
+
+**Related formalization.** AxiomMath's independent Stacks project,
+[GraphAction.lean at d759079](https://github.com/AxiomMath/Stacks/blob/d759079eeb1f37f8ae49e7c725b6b6838ac64a9e/StacksFrontier/AlgebraicGeometry/WeilCohomology/Correspondences/GraphAction.lean),
+formalizes graph actions in a separate Chow/Gysin construction, including
+smooth-projective rational normalization and proper-scheme graph results.
+Here the integral refined-support action over the existing Core Chow
+groups is the starting point, and the central result is its integral and
+rational degree adjointness for two schemes, followed by numerical descent.
+The external formalization is a comparison only; no dependency or proof
+code from it is used.
