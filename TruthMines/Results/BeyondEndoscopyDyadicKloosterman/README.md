@@ -36,6 +36,53 @@ The theorem also includes literal pointwise independence of the summands
 before any residue sum, for all integral (c), and permits singular
 discriminants $\Delta=0$.
 
+## Fidelity of the corrected dyadic series
+
+The version-2 [§7.1, Theorem 7.1](https://arxiv.org/html/2404.10139v2#S7.SS1)
+prints the normalized discriminant condition as a square modulo the
+square of the local uniformizer. Its proof points directly to
+[Espinosa, Proposition 9](https://arxiv.org/html/2402.08013v1#S4)
+(the published article is the reference [Esp26] in EEKW,
+[DOI 10.1007/s40316-025-00259-6](https://doi.org/10.1007/s40316-025-00259-6)).
+That proposition identifies the divisibility condition on the quadratic
+order index with divisibility of the discriminant by the squared ideal
+and the quotient being a square modulo **4** at each prime above 2.
+This is the order-index condition used by the formalized sum. In the
+regular elliptic case it is therefore the explicit congruence predicate
+for the divisor-of-order-index sum preceding the Poisson summation, not
+an arbitrary alternative choice of modulus.
+
+The difference at ramified primes is genuine. For example, over
+$K=\mathbf Q(\sqrt 2)$ let $\pi=\sqrt 2$, $c=3$, $\mu=\pi$,
+$\mathfrak d=(\pi)$ and $\mathfrak a=(1)$. The normalized
+discriminant is $-5$, a square modulo $\pi^2=2$ but not modulo 4.
+If $(a+b\sqrt 2)^2\equiv-5\pmod 4$ for integral 2-adic $a,b$,
+then $a^2+2b^2\equiv3\pmod4$ forces both odd, while the
+coefficient $2ab$ of $\sqrt2$ cannot be divisible by 4. Thus this
+trace contributes to the printed condition but not to the corrected
+one. At an unramified prime above 2 the ideals $(\pi^2)$ and $(4)$
+coincide; for residue degree greater than one the set of squares
+modulo that ideal must not be replaced by the two classes 0 and 1.
+For instance, the square of a primitive cubic root of unity in the
+unramified quadratic extension of $\mathbf Q_2$ is not one of those
+two classes. These are elementary checks of the specification, not
+additional claimed theorems.
+
+[Definitions 7.3 and 7.6](https://arxiv.org/html/2404.10139v2#S7.SS2)
+use the Hilbert symbol of a unit with a local uniformizer, zero on
+nonunits, with the normalized discriminant multiplied by
+$\pi_v^{-2v(\mathfrak d)}$ and raised to the exponent of the
+other ideal. [Definition 8.12](https://arxiv.org/html/2404.10139v2#S8)
+uses this product in the primed residue sum modulo
+$4\mathfrak a\mathfrak d^2$.
+[Definition 9.2 and Theorem 9.3](https://arxiv.org/html/2404.10139v2#S9)
+then use the two ideal norms to the powers $z+1$ and $2z+1$.
+Those definitions and normalization are retained, replacing only
+the printed primed predicate by the congruence actually stated
+in the cited order-index proposition. We evaluate precisely that
+corrected extension of the arithmetic series, and do not claim a
+formalization of the subsequent trace formula.
+
 ## Proof structure
 
 * `DyadicConicHensel`, `DyadicConicIntegral`, and `DyadicSquareShift`:
@@ -98,6 +145,13 @@ discriminants $\Delta=0$.
   ideal-count formula are important prior art for the nonsingular local
   coefficient comparison. The present theorem uses the literal restricted
   Hilbert-conic BE summands, also at the singular discriminant.
+* Warade,
+  [Jacquet–Zagier treatment of the beyond endoscopy trace formula for GL2](https://arxiv.org/abs/2609.01990v1),
+  Lemma 11.1. It evaluates the corresponding rational-field double
+  series for integer determinant parameters. Its powers and zeta quotient
+  match the rational specialization of this result after setting the
+  present variable to twice Warade's variable minus one.
+  We make no claim of novelty for that rational formula.
 * Taiwang Deng and Malors Espinosa,
   [Yun's zeta function and the overorder zeta function for Gorenstein cubic orders](https://arxiv.org/abs/2608.22431v1),
   Theorems 1.1–1.2 and §10. Their uniform cubic local calculation uses
@@ -117,5 +171,32 @@ discriminants $\Delta=0$.
   the additional mathematical content in this package is the pointwise
   conic/overorder bridge with arbitrary dyadic behavior, and the
   convergence of the original double ideal series without grouping.
+
+### Coefficient comparison
+
+For a nonzero quadratic discriminant, the weighted sum in
+`localReducedIdealCoeff_two_eq_hilbert_sum` has the same prime-power
+shape as the discriminant character in Boylan–Skoruppa, equation (6),
+with the square divisor weight and the admissibility congruence
+modulo 4. Their Theorems 14 and 17 are substantial prior work for
+this comparison. We identify the terms directly with the projective
+conic definition in the BE series. The zero discriminant is covered
+by the same recurrence, not asserted to be independently novel.
+
+As a check on the already known averaged factor, in the residue
+ring modulo a uniformizer power $k$, the equation
+$x^2-\mu x+c=0$ is equivalent to $xy=c$ with $y=\mu-x$.
+If $q$ is the residue cardinality and $e=v(c)$, counting
+the valuations of $x$ gives the normalized trace average of the
+root count as $1+k(1-1/q)$ for $k\le e$ and
+$(e+1)(1-1/q)$ for $k>e$. The reduced coefficient recurrence
+in `QuadraticReducedCoefficients` is $C_{k+1}+C_k=\rho_{k+1}$.
+Consequently the grouped factor is not a distinct new calculation.
+The step not furnished by that averaging identity is its connection
+to the individual conic weights and the absolute summability of
+the *ungrouped* ideal pairs. In particular, at primes outside $2c$,
+`localPairTail_good_bound` gives a total absolute local tail
+$O_\sigma(q^{-1-\sigma}+q^{-2\sigma})$ for $\sigma=\Re z>1/2$.
+This is the summable estimate used before the global Euler product.
 
 The [statement](Statement.lean) is the source of truth for the exact scope.
