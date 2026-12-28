@@ -62,7 +62,7 @@ def quarticSignSet4 : Finset ℤ := {1,-1}
 abbrev QuarticIntegralParam4 (p k : ℕ) :=
   Σ ε : {ε : ℤ // ε∈quarticSignSet4}, {a : Fin 3→ℤ // a∈contributingQuarticLocus (ε.val*(p:ℤ)^k)}
 
-private theorem quarticParamConstant_ne_zero4 (p k : ℕ) (hp : p.Prime)
+theorem quarticParamConstant_ne_zero4 (p k : ℕ) (hp : p.Prime)
     (ε : ℤ) (hε : ε∈quarticSignSet4) : ε*(p:ℤ)^k≠0 := by
   have he : ε=1∨ε= -1 := by simpa [quarticSignSet4] using hε
   refine mul_ne_zero ?_ (pow_ne_zero _ (by exact_mod_cast hp.ne_zero))
@@ -99,7 +99,7 @@ theorem quarticParamClass4_injective (p k : ℕ) (hp : p.Prime) :
     rw [←hr,gl4_groupConj_charpoly]
   rw [quarticParamRepresentative4_charpoly,quarticParamRepresentative4_charpoly] at hpoly
   have he' := steinbergCharPoly4_inj (Polynomial.map_injective (algebraMap ℤ ℚ)
-    (RingHom.injective _) hpoly)
+    (Int.cast_injective (R := ℚ)) hpoly)
   have hε : t.1=s.1 := by
     apply Subtype.ext
     exact mul_right_cancel₀ (pow_ne_zero k (by exact_mod_cast hp.ne_zero)) he'.2
@@ -144,6 +144,7 @@ theorem quarticClass_nonzero_mem_range4 (p : ℕ) (hp : p.Prime) (k : ℕ)
   have hpoly : γ.val.charpoly=(steinbergCharPoly 4 a (ε*(p:ℤ)^k)).map (algebraMap ℤ ℚ) := by
     rw [matrix_charpoly_eq_steinberg4,ha,hdet,map_steinbergCharPoly4]
     push_cast
+    congr 1
   have hcont : a∈contributingQuarticLocus (ε*(p:ℤ)^k) := by
     change Irreducible ((steinbergCharPoly 4 a (ε*(p:ℤ)^k)).map (algebraMap ℤ ℚ))
     rw [←hpoly]
