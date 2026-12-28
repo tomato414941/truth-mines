@@ -167,7 +167,12 @@ theorem orbitalStabilizerMass4 (M : N) :
       _ = η (S : Set C) := by
         congr 1
         ext c
-        exact ⟨fun ⟨x,hx,rfl⟩ => hx,fun hc => ⟨⟨c,hSJ hc⟩,hc,rfl⟩⟩
+        constructor
+        · rintro ⟨x,hx,he⟩
+          have hh : x.val∈S := hx
+          exact he ▸ hh
+        · intro hc
+          exact ⟨⟨c,hSJ hc⟩,hc,rfl⟩
   have hm := J.index_mul_measure hJ ν
   rw [hνJ,hν,hi] at hm
   have hz : η (S : Set C)≠0 := by
