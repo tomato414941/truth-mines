@@ -159,7 +159,7 @@ illustrative independent coordinate check, take
 
     g = 2 dt dz + (dx − y dt)² + (dy + x dt)² + 2 z dt².
 
-This is the flat metric (2,dU,dV + dP²+dQ²) in the coordinates
+This is the flat metric 2 dU dV + dP² + dQ² in the coordinates
 U=−z exp(t), V=exp(−t), P=x cos(t)−y sin(t), Q=x sin(t)+y cos(t).
 Here X=2z+x²+y², and the volume-normalized four-form in the statement
 gives ψ=x²+y²−2z up to an additive constant (and orientation reversal).
