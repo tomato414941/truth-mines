@@ -108,8 +108,8 @@ private theorem eval_truncatedShell4 (t : T) (X : ℂ) :
   dsimp only [localOrderTailCutoff4]
   rw [pow_mul]
   by_cases h : (t w).val<d w
-  · rw [ite_eq_left h,ite_eq_left h,Polynomial.eval_sub,Polynomial.eval_one,Polynomial.eval_pow,Polynomial.eval_X]
-  · rw [ite_eq_right h,ite_eq_right h,Polynomial.eval_one]
+  · rw [ite_eq_left h,Polynomial.eval_sub,Polynomial.eval_one,Polynomial.eval_pow,Polynomial.eval_X]
+  · rw [ite_eq_right h,Polynomial.eval_one]
 
 /-- The genuine polynomial numerator, written as a sum of dual lattice
 shell polynomials. No choice of unit representative enters the result. -/
@@ -126,7 +126,6 @@ theorem localOrderShiftedEulerNumerator4_shells (X : ℂ) :
     · rw [Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_X,mul_one]
       change X^(ℓ M + ∑ w : W,localProductInertiaDegree4 P v w*(t w).val) * _ = _
       rw [pow_add,mul_assoc,eval_truncatedShell4 P v hP t X]
-      rfl
     · simp
   unfold localOrderShiftedEulerNumerator4 localConductorShellPolynomial4
   simp only [Polynomial.eval_finsetSum]
