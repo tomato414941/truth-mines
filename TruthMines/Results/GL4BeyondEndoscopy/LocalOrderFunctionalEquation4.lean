@@ -104,12 +104,12 @@ private theorem eval_truncatedShell4 (t : T) (X : ℂ) :
   rw [Polynomial.eval_prod, ← Finset.prod_pow_eq_pow_sum, ← Finset.prod_mul_distrib]
   apply Finset.prod_congr rfl
   intro w _
-  unfold localTruncatedTailFactor4 conductorShellWeight4
-  dsimp only [localOrderTailCutoff4]
-  rw [pow_mul]
-  by_cases h : (t w).val<d w
-  · rw [ite_eq_left h,Polynomial.eval_sub,Polynomial.eval_one,Polynomial.eval_pow,Polynomial.eval_X]
-  · rw [ite_eq_right h,Polynomial.eval_one]
+  have he : (localTruncatedTailFactor4 P v hP w (t w)).eval X =
+      if (t w).val<d w then 1-X^localProductInertiaDegree4 P v w else 1 := by
+    change Polynomial.eval X (if (t w).val<d w then (1:ℂ[X])-
+      Polynomial.X^localProductInertiaDegree4 P v w else 1) = _
+    by_cases h : (t w).val<d w <;> simp [h]
+  rw [he,conductorShellWeight4,pow_mul]
 
 /-- The genuine polynomial numerator, written as a sum of dual lattice
 shell polynomials. No choice of unit representative enters the result. -/
