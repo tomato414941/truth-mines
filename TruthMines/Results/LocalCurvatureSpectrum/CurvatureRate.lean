@@ -124,11 +124,8 @@ theorem curvature_one_le (b : ℕ → ℕ) (hb : ∀ n, 0<b n) :
 variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
 
 theorem betti_eq_rank (X : FiniteMod R) (n : ℕ) :
-    betti R X.obj n=X.rank n := by
-  unfold betti bettiLength
-  change (Module.length R (((CategoryTheory.Tor (ModuleCat.{u} R) n).obj
-    (ModuleCat.of R (IsLocalRing.ResidueField R))).obj X.obj)).toNat=X.rank n
-  rw [X.tor_length,ENat.toNat_natCast]
+    betti R X.obj n=X.rank n :=
+  X.betti_eq_rank n
 
 theorem curvature_eq_rank (X : FiniteMod R) :
     curvature R X.obj=sequenceCurvature (X.rank) := by

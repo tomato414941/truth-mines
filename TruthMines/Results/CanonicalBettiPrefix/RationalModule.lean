@@ -92,11 +92,8 @@ minimal-resolution and length comparison. -/
 def canonicalFiniteMod : FiniteMod A := ⟨canonicalModule A,inferInstance⟩
 
 theorem canonicalBetti_rank (n : ℕ) :
-    canonicalBetti A n = (canonicalFiniteMod A).rank n := by
-  change (Module.length A (((Tor (ModuleCat A) n).obj (ModuleCat.of A (ResidueField A))).obj
-    (canonicalFiniteMod A).obj)).toNat = _
-  rw [(canonicalFiniteMod A).tor_length]
-  rfl
+    canonicalBetti A n = (canonicalFiniteMod A).rank n :=
+  (canonicalFiniteMod A).betti_eq_rank n
 
 theorem canonical_bettiLength_finite (n : ℕ) :
     bettiLength A (canonicalModule A) n ≠ ⊤ := by

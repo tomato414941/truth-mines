@@ -118,7 +118,6 @@ private theorem trivial_series : PowerSeries.mk (fun n =>
     simp [h]
   | succ n =>
     have h : canonicalBetti AugAlg.trivial (n+1) = 0 := by
-      unfold canonicalBetti betti bettiLength
       let M : ModuleCat ℚ := canonicalModule AugAlg.trivial
       haveI : Module.Free ℚ M := Module.Free.of_divisionRing ℚ M
       haveI : Module.Projective ℚ M := Module.Projective.of_free
