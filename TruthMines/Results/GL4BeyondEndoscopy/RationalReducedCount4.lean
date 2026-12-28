@@ -108,7 +108,6 @@ theorem quarticReducedCoeffZ_eq_globalReduced4 (a : Fin 3→ℤ) (c : ℤ)
     quarticReducedCoeffZ a c m=globalReducedIdealCoeff ℚ 4
       (fun i => (a i:A)) (c:A) (rationalIndexIdeal4 m) := by
   rw [globalReducedIdealCoeff,←(rationalFactorPairsEquiv4 m hm).symm.tsum_eq]
-  letI : Fintype {x : ℕ×ℕ // x∈m.divisorsAntidiagonal} := Fintype.ofFinite _
   have h (x : {x : ℕ×ℕ // x∈m.divisorsAntidiagonal}) :
       idealMoebius ((rationalFactorPairsEquiv4 m hm).symm x).val.1 *
         (globalIdealCount ℚ 4 (fun i =>(a i:A)) (c:A) ((rationalFactorPairsEquiv4 m hm).symm x).val.2 : ℤ)
