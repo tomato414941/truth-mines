@@ -55,7 +55,7 @@ theorem rationalUnitFromAbv4 (x : ℚ) (hx : ∀ v : FinPlace ℚ, v.abv x=1) :
     intro h
     have hh := hx (ratPlaceOfPrime 2 (by decide))
     rw [h] at hh
-    exact zero_ne_one (by simpa using hh)
+    simp at hh
   have hInt : IsIntegral ℤ x := (FinPlace.isIntegral_iff x).mpr fun v => (hx v).le
   have hInti : IsIntegral ℤ x⁻¹ := (FinPlace.isIntegral_iff x⁻¹).mpr fun v => (hxi v).le
   let z := Rat.ringOfIntegersEquiv ⟨x,hInt⟩
@@ -94,7 +94,7 @@ theorem rationalDetFromShellOrders4 (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ)
   have hx (v : FinPlace ℚ) : v.abv x=1 := by
     rw [show x=d/(p:ℚ)^k from rfl,map_div₀,map_pow,rationalPrimeAbv4 p hp v,habv]
     by_cases hv : v=ratPlaceOfPrime p hp
-    · rw [ite_eq_left hv,ite_eq_left hv,hv,ratPlaceOfPrime_resPrime4,zpow_neg,zpow_natCast,inv_pow]
+    · rw [ite_eq_left hv,ite_eq_left hv,hv,ratPlaceOfPrime_resPrime4, _root_.zpow_neg,zpow_natCast,inv_pow]
       exact div_self (inv_ne_zero (pow_ne_zero _ (by exact_mod_cast hp.ne_zero)))
     · simp [hv]
   rcases rationalUnitFromAbv4 x hx with h1|h1
