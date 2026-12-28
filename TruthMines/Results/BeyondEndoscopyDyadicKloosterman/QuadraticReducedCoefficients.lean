@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.QuadraticRepeatedRoots
+import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalDecomposition
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 
@@ -19,13 +20,9 @@ variable {R:Type*}[CommRing R][IsDomain R][IsDiscreteValuationRing R]
 
 abbrev quadraticReducedCoeff (μ c:R):ℕ→ℤ:=localReducedIdealCoeff R 2 (fun _=>μ) c
 
-theorem quadraticCount_zero (μ c:R):localIdealCount R 2 (fun _=>μ) c 0=1:=by
-  rw [quadratic_ideal_count_recurrence,rootCount_zero]
-  norm_num
-
 theorem quadraticReducedCoeff_zero (μ c:R):quadraticReducedCoeff μ c 0=1:=by
   change (localIdealCount R 2 (fun _=>μ) c 0:ℤ)=1
-  rw [quadraticCount_zero];rfl
+  rw [localIdealCount_zero];rfl
 
 theorem quadraticReducedCoeff_add (μ c:R)(k:ℕ):
     quadraticReducedCoeff μ c (k+1)+quadraticReducedCoeff μ c k=(rootCount μ c (k+1):ℤ):=by
@@ -34,7 +31,7 @@ theorem quadraticReducedCoeff_add (μ c:R)(k:ℕ):
     have e:=quadratic_ideal_count_recurrence μ c 1
     simp at e
     change (localIdealCount R 2 (fun _=>μ) c 1:ℤ)-_+_=_
-    rw [e,quadraticCount_zero,quadraticReducedCoeff_zero]
+    rw [e,localIdealCount_zero,quadraticReducedCoeff_zero]
     ring
   | succ k =>
     have e:=quadratic_ideal_count_recurrence μ c (k+2)
