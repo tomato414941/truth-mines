@@ -68,36 +68,19 @@ theorem hasDerivAt_wilsonMeasure_integral (N : ℕ) {L : Fin 4 → ℕ} [∀ μ,
     rfl
   rw [hfn_eq] at hdiv
   convert hdiv using 1
-  -- Express the quotient-rule derivative in terms of `wilsonMeasure N L β`:
-  have hE_F : (∫ U : GaugeConfig N L, F U * boltzmannWeight β U ∂(configHaar N L)) =
-      (∫ U, F U ∂μ) * partitionFunction N L β := by
+  have hE (G : GaugeConfig N L → ℝ) :
+      (∫ U, G U * boltzmannWeight β U ∂(configHaar N L)) =
+        (∫ U, G U ∂μ) * partitionFunction N L β := by
     dsimp only [μ]
     rw [integral_wilsonMeasure, wilsonExpectation, div_mul_cancel₀ _ hZ_ne]
-  have hE_S : (∫ U : GaugeConfig N L, (-wilsonAction 1 U) * boltzmannWeight β U ∂(configHaar N L)) =
-      (-s_mean) * partitionFunction N L β := by
-    dsimp only [s_mean, μ]
-    rw [integral_wilsonMeasure, wilsonExpectation]
-    have hneg : (∫ U : GaugeConfig N L, (-wilsonAction 1 U) * boltzmannWeight β U ∂(configHaar N L)) =
-        -(∫ U : GaugeConfig N L, wilsonAction 1 U * boltzmannWeight β U ∂(configHaar N L)) := by
-      have hp : (fun U : GaugeConfig N L => (-wilsonAction 1 U) * boltzmannWeight β U) =
-          fun U => -(wilsonAction 1 U * boltzmannWeight β U) := by funext U; ring
-      rw [hp, integral_neg]
-    rw [hneg]
-    field_simp [hZ_ne]
-  have hE_FS : (∫ U : GaugeConfig N L,
-      (F U * (-wilsonAction 1 U)) * boltzmannWeight β U ∂(configHaar N L)) =
-      (-(∫ U, (wilsonAction 1 U * F U) ∂μ)) * partitionFunction N L β := by
-    dsimp only [μ]
-    rw [integral_wilsonMeasure, wilsonExpectation]
-    have hneg : (∫ U : GaugeConfig N L,
-        (F U * (-wilsonAction 1 U)) * boltzmannWeight β U ∂(configHaar N L)) =
-        -(∫ U : GaugeConfig N L,
-          (wilsonAction 1 U * F U) * boltzmannWeight β U ∂(configHaar N L)) := by
-      have hp : (fun U : GaugeConfig N L => (F U * (-wilsonAction 1 U)) * boltzmannWeight β U) =
-          fun U => -((wilsonAction 1 U * F U) * boltzmannWeight β U) := by funext U; ring
-      rw [hp, integral_neg]
-    rw [hneg]
-    field_simp [hZ_ne]
+  have hnegS : (∫ U, -wilsonAction 1 U ∂μ) = -s_mean := by
+    rw [integral_neg]
+  have hnegFS : (∫ U, F U * (-wilsonAction 1 U) ∂μ) =
+      -(∫ U, wilsonAction 1 U * F U ∂μ) := by
+    rw [← integral_neg]
+    congr 1
+    funext U
+    ring
   have hcov_split : (∫ U, (wilsonAction 1 U - s_mean) * F U ∂μ) =
       (∫ U, (wilsonAction 1 U * F U) ∂μ) - s_mean * (∫ U, F U ∂μ) := by
     have hi_SF : Integrable (fun U => wilsonAction 1 U * F U) μ :=
@@ -108,7 +91,7 @@ theorem hasDerivAt_wilsonMeasure_integral (N : ℕ) {L : Fin 4 → ℕ} [∀ μ,
     have hp : (fun U => (wilsonAction 1 U - s_mean) * F U) =
         fun U => wilsonAction 1 U * F U - s_mean * F U := by funext U; ring
     rw [hp, integral_sub hi_SF (hi_F.const_mul s_mean), integral_const_mul]
-  rw [hcov_split, hE_FS, hE_F, hE_S]
+  rw [hcov_split, hE, hE, hE, hnegFS, hnegS]
   field_simp [hZ_ne]
   ring
 

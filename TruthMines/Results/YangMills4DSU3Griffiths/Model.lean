@@ -324,35 +324,31 @@ theorem hasDerivAt_wilsonExpectation3 (M : ℕ) [NeZero M]
     (fun Q U => plaquetteRealTrace U Q) (fun Q _ => continuous_plaquetteRealTrace Q)]
   change wilsonCovariance3 M β F totalPlaquetteRealTrace = _
   rw [wilsonCovariance3_eq_expectation_mul_sub M β hF continuous_totalPlaquetteRealTrace]
-  simp only [TruthMines.Core.MeasureTheory.GaugeTheory.integral_wilsonMeasure]
-  change wilsonExpectation3 M β (fun U => F U * totalPlaquetteRealTrace U) -
-      wilsonExpectation3 M β F * wilsonExpectation3 M β totalPlaquetteRealTrace =
-      -wilsonExpectation3 M β (fun U =>
-        (wilsonAction3 1 U - wilsonExpectation3 M β (wilsonAction3 1)) * F U)
-  have hSfun : (wilsonAction3 1 : GaugeConfig3 M → ℝ) =
-      fun U => P + (-1) * totalPlaquetteRealTrace U := by
-    funext U
-    rw [hS U]
-    ring
-  have hmean : wilsonExpectation3 M β (wilsonAction3 1) =
-      P - wilsonExpectation3 M β totalPlaquetteRealTrace := by
-    rw [hSfun, wilsonExpectation3_add M β (F := fun _ => P)
-      (G := fun U => (-1) * totalPlaquetteRealTrace U) continuous_const
-      (continuous_const.mul continuous_totalPlaquetteRealTrace),
-      wilsonExpectation3_const, wilsonExpectation3_const_mul]
-    ring
+  let μ := TruthMines.Core.MeasureTheory.GaugeTheory.wilsonMeasure 3 (fun _ => M) β
+  have hFint : Integrable F μ :=
+    hF.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hHint : Integrable totalPlaquetteRealTrace μ :=
+    continuous_totalPlaquetteRealTrace.integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hmean : (∫ U, wilsonAction3 1 U ∂μ) = P - ∫ U, totalPlaquetteRealTrace U ∂μ := by
+    simp_rw [hS]
+    rw [integral_sub (integrable_const P) hHint]
+    simp only [integral_const, probReal_univ, one_smul]
   have hpt : (fun U : GaugeConfig3 M =>
-      (wilsonAction3 1 U - wilsonExpectation3 M β (wilsonAction3 1)) * F U) =
-      fun U => (-1) * (F U * totalPlaquetteRealTrace U) +
-        wilsonExpectation3 M β totalPlaquetteRealTrace * F U := by
+      -((wilsonAction3 1 U - (∫ V, wilsonAction3 1 V ∂μ)) * F U)) =
+      fun U => F U * totalPlaquetteRealTrace U -
+        (∫ V, totalPlaquetteRealTrace V ∂μ) * F U := by
     funext U
-    rw [hmean, hS U]
+    rw [hS U, hmean]
     ring
-  rw [hpt, wilsonExpectation3_add M β
-    (F := fun U => (-1) * (F U * totalPlaquetteRealTrace U))
-    (G := fun U => wilsonExpectation3 M β totalPlaquetteRealTrace * F U)
-    (continuous_const.mul (hF.mul continuous_totalPlaquetteRealTrace))
-    (continuous_const.mul hF), wilsonExpectation3_const_mul, wilsonExpectation3_const_mul]
+  change _ = -(∫ U, (wilsonAction3 1 U - (∫ V, wilsonAction3 1 V ∂μ)) * F U ∂μ)
+  have hI : Integrable (fun U : GaugeConfig3 M => F U * totalPlaquetteRealTrace U) μ :=
+    (hF.mul continuous_totalPlaquetteRealTrace).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hJ : Integrable (fun U : GaugeConfig3 M =>
+      (∫ V, totalPlaquetteRealTrace V ∂μ) * F U) μ := hFint.const_mul _
+  rw [← integral_neg, hpt, integral_sub hI hJ, integral_const_mul]
+  simp only [μ, TruthMines.Core.MeasureTheory.GaugeTheory.integral_wilsonMeasure]
   ring
 
 /-! ## Section 4: Oriented Lattice Paths, Simple Closed Wilson Loops, and Local Gauge Invariance -/
