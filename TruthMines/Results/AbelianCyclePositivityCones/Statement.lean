@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.PositiveCycleCones.Definitions
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.Periods
+public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbertChern
 public import Mathlib.LinearAlgebra.Matrix.Rank
 
 /-!
@@ -79,6 +81,157 @@ open TruthMines.Core.Geometry.Hodge.TorusHodgeRiemann
 open TruthMines.Core.Geometry.Hodge.TorusDolbeaultSymbols
 
 noncomputable section
+
+/-! ### Self-product complex tori `A^e` and smooth de Rham cup product -/
+
+/-- The `e`-fold direct-product period lattice `L^e ⊂ (Fin e → V)` underlying `A^e`. -/
+def powerLattice {V : Type*} [AddCommGroup V] (L : Submodule ℤ V) (e : ℕ) :
+    Submodule ℤ (Fin e → V) :=
+  Submodule.pi Set.univ (fun _ : Fin e => L)
+
+instance powerLattice_discrete {V : Type*} [TopologicalSpace V] [AddCommGroup V]
+    (L : Submodule ℤ V) [DiscreteTopology L] (e : ℕ) :
+    DiscreteTopology (powerLattice L e) := by
+  rw [discreteTopology_iff_isOpen_singleton]
+  intro x
+  have hpoint (i : Fin e) :
+      ∃ U : Set V, IsOpen U ∧ Subtype.val ⁻¹' U = ({⟨x.1 i, x.2 i trivial⟩} : Set L) :=
+    isOpen_induced_iff.mp (isOpen_discrete ({⟨x.1 i, x.2 i trivial⟩} : Set L))
+  choose U hUopen hUeq using hpoint
+  refine isOpen_induced_iff.mpr ⟨Set.univ.pi U,
+    isOpen_set_pi Set.finite_univ (fun i _ => hUopen i), ?_⟩
+  ext y
+  simp only [Set.mem_preimage, Set.mem_pi, Set.mem_univ, forall_true_left, Set.mem_singleton_iff]
+  constructor
+  · intro hy
+    ext i
+    have hyi : (⟨y.1 i, y.2 i trivial⟩ : L) ∈ Subtype.val ⁻¹' U i := hy i
+    rw [hUeq i, Set.mem_singleton_iff] at hyi
+    exact congrArg Subtype.val hyi
+  · intro hyx
+    rw [hyx]
+    intro i
+    have hxi : (⟨x.1 i, x.2 i trivial⟩ : L) ∈ ({⟨x.1 i, x.2 i trivial⟩} : Set L) := rfl
+    rw [← hUeq i] at hxi
+    exact hxi
+
+instance powerLattice_isZLattice {V : Type*} [NormedAddCommGroup V] [NormedSpace ℝ V]
+    [FiniteDimensional ℝ V] (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (e : ℕ) :
+    IsZLattice ℝ (powerLattice L e) := by
+  constructor
+  rw [eq_top_iff]
+  intro x _
+  have hsum : x = ∑ i : Fin e, Pi.single i (x i) := by
+    ext j
+    simp [Finset.sum_apply, Pi.single_apply]
+  rw [hsum]
+  refine Submodule.sum_mem _ fun i _ => ?_
+  have hxi : x i ∈ Submodule.span ℝ (L : Set V) := by
+    rw [IsZLattice.span_top (K := ℝ) (L := L)]
+    trivial
+  refine Submodule.span_induction ?_ ?_ ?_ ?_ hxi
+  · intro v hv
+    refine Submodule.subset_span ?_
+    intro j _
+    by_cases hj : j = i
+    · subst hj; simpa using hv
+    · simp [Pi.single_eq_of_ne hj]
+  · simp
+  · intro a b _ _ ha hb
+    rw [Pi.single_add]
+    exact Submodule.add_mem _ ha hb
+  · intro r a _ ha
+    rw [Pi.single_smul]
+    exact Submodule.smul_mem _ r ha
+
+/-! ### Canonical polarization subalgebra `N^\bullet_{\mathrm{can}}(A^e)` and its positivity slices -/
+
+/-- Constant `2`-covector associated to a `RiemannForm` `R` on `(V, L)`, matching the first Chern
+class covector `(AppellHumbert.IntegralHodgeForm.ofRiemannForm R).covector` of the associated
+Appell–Humbert line bundle. -/
+def riemannCovector {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
+    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V] {L : Submodule ℤ V} (R : RiemannForm L) :
+    V [⋀^Fin 2]→L[ℝ] ℂ :=
+  (AppellHumbert.IntegralHodgeForm.ofRiemannForm R).covector
+
+/-- Factor polarization class `θ_r = p_r^* θ_A ∈ H^2_{dR}(A^e)` on `A^e = ComplexTorus L^e`. -/
+def factorThetaClass {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
+    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
+    (e : ℕ) (r : Fin e) : TorusDeRhamCohomology (powerLattice L e) 2 :=
+  let pr : (Fin e → V) →L[ℝ] V := ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin e => V) r
+  torusDeRhamEquiv (powerLattice L e) 2 ((riemannCovector R).compContinuousLinearMap pr)
+
+/-- Poincaré cross-polarization class `λ_{r, s} = m_{r, s}^* θ_A - θ_r - θ_s ∈ H^2_{dR}(A^e)`
+([Debarre–Ein–Lazarsfeld–Voisin, §4, Eq. (4.1)](https://arxiv.org/abs/1003.3183);
+[Rempel `arXiv:1109.2483v2`, §3.1 & Remarque 4.12, pp. 28–29](https://arxiv.org/abs/1109.2483)). -/
+def poincareCrossClass {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
+    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
+    (e : ℕ) (r s : Fin e) : TorusDeRhamCohomology (powerLattice L e) 2 :=
+  let addRS : (Fin e → V) →L[ℝ] V :=
+    ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin e => V) r +
+      ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin e => V) s
+  torusDeRhamEquiv (powerLattice L e) 2 ((riemannCovector R).compContinuousLinearMap addRS) -
+    factorThetaClass L R e r - factorThetaClass L R e s
+
+/-- Canonical divisor class space `N^1_{\mathrm{can}}(A^e) ⊂ H^2_{dR}(A^e)`: real linear span of
+`{θ_r | r : Fin e} ∪ {λ_{r, s} | r ≠ s}`. -/
+def CanonicalDivisorSpace {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
+    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L) (e : ℕ) :
+    Set (TorusDeRhamCohomology (powerLattice L e) 2) :=
+  {δ | ∃ (a : Fin e → ℝ) (b : Fin e → Fin e → ℝ),
+    (∀ r, b r r = 0) ∧
+    δ = (∑ r : Fin e, (a r : ℂ) • factorThetaClass L R e r) +
+        (∑ r : Fin e, ∑ s : Fin e, (b r s : ℂ) • poincareCrossClass L R e r s)}
+
+/-- Canonical codimension-`k` cycle class space `N^k_{\mathrm{can}}(A^e) ⊂ H^{2k}_{dR}(A^e)`:
+real linear span of `k`-fold cup products of elements of `N^1_{\mathrm{can}}(A^e)`
+([Rempel `arXiv:1109.2483v2`, Théorème 1.2, Théorème 2.3 & Remarque 4.12](https://arxiv.org/abs/1109.2483)). -/
+def CanonicalCycleSpace {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
+    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
+    (e k : ℕ) : Set (TorusDeRhamCohomology (powerLattice L e) (2 * k)) :=
+  {α | ∃ (m : ℕ) (c : Fin m → ℝ)
+    (δ : Fin m → Fin k → TorusDeRhamCohomology (powerLattice L e) 2),
+    (∀ r j, δ r j ∈ CanonicalDivisorSpace L R e) ∧
+    α = ∑ r : Fin m, (c r : ℂ) • torusIterCupProduct (powerLattice L e) k (δ r)}
+
+/-- Analytic model of the canonical divisor cone: strongly positive real (1,1)
+classes in the canonical divisor span. The geometric pseudoeffective comparison
+on abelian varieties is not separately formalized here. -/
+def CanonicalPsef1Cone {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
+    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L) (e : ℕ) :
+    Set (TorusDeRhamCohomology (powerLattice L e) 2) :=
+  StrongPositiveCone (powerLattice L e) 1 ∩ CanonicalDivisorSpace L R e
+
+/-- The divisor-product cone `Sym^k Psef¹_{\mathrm{can}}(A^e) ⊂ N^k_{\mathrm{can}}(A^e)` generated
+by `k`-fold cup products of elements of `Psef¹_{\mathrm{can}}(A^e)`
+([Rempel `arXiv:1109.2483v2`, §1, Eq. (1)](https://arxiv.org/abs/1109.2483)). -/
+def SymPsef1CanonicalCone {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
+    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
+    (e k : ℕ) : Set (TorusDeRhamCohomology (powerLattice L e) (2 * k)) :=
+  {α | ∃ (m : ℕ) (c : Fin m → ℝ)
+    (δ : Fin m → Fin k → TorusDeRhamCohomology (powerLattice L e) 2),
+    (∀ r, 0 ≤ c r ∧ ∀ j, δ r j ∈ CanonicalPsef1Cone L R e) ∧
+    α = ∑ r : Fin m, (c r : ℂ) • torusIterCupProduct (powerLattice L e) k (δ r)}
+
+/-- Canonical strongly positive cone `Strong^k_{\mathrm{can}}(A^e)`. -/
+def StrongCanonicalCone {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
+    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
+    (e k : ℕ) : Set (TorusDeRhamCohomology (powerLattice L e) (2 * k)) :=
+  StrongPositiveCone (powerLattice L e) k ∩ CanonicalCycleSpace L R e k
+
+/-- Canonical semipositive cone `Semi^k_{\mathrm{can}}(A^e)`. -/
+def SemiCanonicalCone {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
+    [IsScalarTower ℝ ℂ V] [FiniteDimensional ℝ V]
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
+    (e k : ℕ) : Set (TorusDeRhamCohomology (powerLattice L e) (2 * k)) :=
+  SemiPositiveCone (powerLattice L e) k ∩ CanonicalCycleSpace L R e k
 
 /-! ### Extremal cone rays and Hermite-reciprocity blocks on `A × A` -/
 

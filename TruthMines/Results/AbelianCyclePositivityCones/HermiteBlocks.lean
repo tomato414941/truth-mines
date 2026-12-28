@@ -354,123 +354,6 @@ theorem hasBidegreeVanishing_sum {ι : Type*} (p q : ℕ) (s : Finset ι)
       exact hasBidegreeVanishing_add p q (hf i (Finset.mem_insert_self i s))
         (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
 
-private theorem holoR_I_local (φ : W →L[ℂ] ℂ) (z : W) :
-    holoR φ (Complex.I • z) = Complex.I * holoR φ z := by
-  change φ (Complex.I • z) = Complex.I * φ z
-  rw [φ.map_smul, smul_eq_mul]
-
-private theorem antiR_I_local (ψ : W →L[ℂ] ℂ) (z : W) :
-    antiR ψ (Complex.I • z) = -Complex.I * antiR ψ z := by
-  change starRingEnd ℂ (ψ (Complex.I • z)) = -Complex.I * starRingEnd ℂ (ψ z)
-  rw [ψ.map_smul, smul_eq_mul, map_mul, Complex.conj_I]
-
-omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem leftWedge_zero_local {n : ℕ} (ξ : W →L[ℝ] ℂ) :
-    leftWedge ξ (0 : W [⋀^Fin n]→L[ℝ] ℂ) = 0 := by
-  rw [← leftWedgeCLM_apply, map_zero]
-
-omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem leftWedge_csmul_local {n : ℕ} (ξ : W →L[ℝ] ℂ) (c : ℂ) (a : W [⋀^Fin n]→L[ℝ] ℂ) :
-    leftWedge ξ (c • a) = c • leftWedge ξ a := by
-  rw [← leftWedgeCLM_apply, map_smul, leftWedgeCLM_apply]
-
-omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem leftWedge_sum_local {ι : Type*} {n : ℕ} (ξ : W →L[ℝ] ℂ) (s : Finset ι)
-    (f : ι → W [⋀^Fin n]→L[ℝ] ℂ) :
-    leftWedge ξ (∑ i ∈ s, f i) = ∑ i ∈ s, leftWedge ξ (f i) := by
-  rw [← leftWedgeCLM_apply, map_sum]
-  refine Finset.sum_congr rfl fun i _ => leftWedgeCLM_apply ξ (f i)
-
-omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem leftWedge_cast_local {m₁ m₂ : ℕ} (h : m₁ = m₂) (ξ : W →L[ℝ] ℂ)
-    (a : W [⋀^Fin m₁]→L[ℝ] ℂ) :
-    leftWedge ξ (cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) a) =
-      cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) (congrArg (· + 1) h)) (leftWedge ξ a) := by
-  subst h; rfl
-
-private theorem holoInterior_antiWedge_local :
-    ∀ (q : ℕ) (ψ : Fin (q + 1) → (W →L[ℂ] ℂ)) (y : W),
-      holomorphicInterior y (antiWedge (q + 1) ψ) = 0
-  | 0, ψ, y => holoInterior_leftWedge_anti_zero (antiR (ψ 0)) (antiR_I_local (ψ 0)) _ y
-  | q + 1, ψ, y => by
-      change holomorphicInterior y (leftWedge (antiR (ψ 0)) (antiWedge (q + 1) (ψ ∘ Fin.succ))) = 0
-      rw [holomorphicInterior_leftWedge_anti_eq_neg (antiR (ψ 0)) (antiR_I_local (ψ 0)),
-        holoInterior_antiWedge_local q (ψ ∘ Fin.succ) y, leftWedge_zero_local, neg_zero]
-
-private theorem holoInterior_holOnAnti_local :
-    ∀ (p q : ℕ) (φ : Fin (p + 1) → (W →L[ℂ] ℂ)) (ψ : Fin q → (W →L[ℂ] ℂ)) (y : W),
-      holomorphicInterior y (holOnAnti (p + 1) q φ ψ) =
-        ∑ r : Fin (p + 1), ((-1 : ℂ) ^ r.1 * φ r y) • holOnAnti p q (φ ∘ r.succAbove) ψ
-  | 0, 0, φ, ψ, y => by
-      rw [Fin.sum_univ_one]
-      simpa [holOnAnti, holoR] using
-        holomorphicInterior_leftWedge_holo_zero (holoR (φ 0)) (holoR_I_local (φ 0)) (antiWedge 0 ψ) y
-  | 0, q + 1, φ, ψ, y => by
-      rw [Fin.sum_univ_one]
-      change holomorphicInterior y (leftWedge (holoR (φ 0)) (antiWedge (q + 1) ψ)) = _
-      have hk := holomorphicInterior_leftWedge_holo (holoR (φ 0)) (holoR_I_local (φ 0))
-        (antiWedge (q + 1) ψ) y
-      rw [holoInterior_antiWedge_local q ψ y, leftWedge_zero_local, add_zero] at hk
-      simpa [holOnAnti, holoR] using hk
-  | p + 1, q, φ, ψ, y => by
-      change holomorphicInterior y (leftWedge (holoR (φ 0)) (holOnAnti (p + 1) q (φ ∘ Fin.succ) ψ)) = _
-      have hk := holomorphicInterior_leftWedge_holo (holoR (φ 0)) (holoR_I_local (φ 0))
-        (holOnAnti (p + 1) q (φ ∘ Fin.succ) ψ) y
-      rw [eq_sub_of_add_eq hk, holoInterior_holOnAnti_local p q (φ ∘ Fin.succ) ψ y,
-        leftWedge_sum_local]
-      rw [Fin.sum_univ_succ (f := fun r : Fin (p + 2) =>
-        ((-1 : ℂ) ^ r.1 * φ r y) • holOnAnti (p + 1) q (φ ∘ r.succAbove) ψ)]
-      rw [sub_eq_add_neg, ← Finset.sum_neg_distrib]
-      congr 1
-      · simp [holoR, Fin.succAbove_zero]
-      · refine Finset.sum_congr rfl fun r _ => ?_
-        rw [leftWedge_csmul_local]
-        have hcomp : (φ ∘ r.succ.succAbove) ∘ Fin.succ = (φ ∘ Fin.succ) ∘ r.succAbove := by
-          funext j; simp [Fin.succ_succAbove_succ]
-        have h0 : (φ ∘ r.succ.succAbove) 0 = φ 0 := by simp
-        change -(((-1 : ℂ) ^ r.1 * (φ ∘ Fin.succ) r y) •
-            leftWedge (holoR (φ 0)) (holOnAnti p q ((φ ∘ Fin.succ) ∘ r.succAbove) ψ)) =
-          ((-1 : ℂ) ^ r.succ.1 * φ r.succ y) •
-            leftWedge (holoR ((φ ∘ r.succ.succAbove) 0))
-              (holOnAnti p q ((φ ∘ r.succ.succAbove) ∘ Fin.succ) ψ)
-        rw [h0, hcomp, Fin.val_succ, pow_succ]
-        simp only [Function.comp_apply, mul_neg, mul_one, neg_mul]
-        exact (neg_smul _ _).symm
-
-private theorem antiInterior_antiWedge_local :
-    ∀ (q : ℕ) (ψ : Fin (q + 1) → (W →L[ℂ] ℂ)) (x : W),
-      antiInterior x (antiWedge (q + 1) ψ) =
-        ∑ s : Fin (q + 1), ((-1 : ℂ) ^ s.1 * starRingEnd ℂ (ψ s x)) •
-          antiWedge q (ψ ∘ s.succAbove)
-  | 0, ψ, x => by
-      rw [Fin.sum_univ_one]
-      simpa [antiWedge, antiR] using
-        antiInterior_koszul_bottom (antiR (ψ 0)) (antiR_I_local (ψ 0)) (unitCov0 W) x
-  | q + 1, ψ, x => by
-      change antiInterior x (leftWedge (antiR (ψ 0)) (antiWedge (q + 1) (ψ ∘ Fin.succ))) = _
-      have hk := antiInterior_koszul (antiR (ψ 0)) (antiR_I_local (ψ 0))
-        (antiWedge (q + 1) (ψ ∘ Fin.succ)) x
-      rw [eq_sub_of_add_eq hk, antiInterior_antiWedge_local q (ψ ∘ Fin.succ) x,
-        leftWedge_sum_local]
-      rw [Fin.sum_univ_succ (f := fun s : Fin (q + 2) =>
-        ((-1 : ℂ) ^ s.1 * starRingEnd ℂ (ψ s x)) • antiWedge (q + 1) (ψ ∘ s.succAbove))]
-      rw [sub_eq_add_neg, ← Finset.sum_neg_distrib]
-      congr 1
-      · simp [antiR, Fin.succAbove_zero]
-      · refine Finset.sum_congr rfl fun s _ => ?_
-        rw [leftWedge_csmul_local]
-        have hcomp : (ψ ∘ s.succ.succAbove) ∘ Fin.succ = (ψ ∘ Fin.succ) ∘ s.succAbove := by
-          funext j; simp [Fin.succ_succAbove_succ]
-        have h0 : (ψ ∘ s.succ.succAbove) 0 = ψ 0 := by simp
-        change -(((-1 : ℂ) ^ s.1 * starRingEnd ℂ ((ψ ∘ Fin.succ) s x)) •
-            leftWedge (antiR (ψ 0)) (antiWedge q ((ψ ∘ Fin.succ) ∘ s.succAbove))) =
-          ((-1 : ℂ) ^ s.succ.1 * starRingEnd ℂ (ψ s.succ x)) •
-            leftWedge (antiR ((ψ ∘ s.succ.succAbove) 0))
-              (antiWedge q ((ψ ∘ s.succ.succAbove) ∘ Fin.succ))
-        rw [h0, hcomp, Fin.val_succ, pow_succ]
-        simp only [Function.comp_apply, mul_neg, mul_one, neg_mul]
-        exact (neg_smul _ _).symm
-
 omit [IsScalarTower ℝ ℂ W] in
 private theorem antiInterior_leftWedge_holo_zero_local
     (ξ : W →L[ℝ] ℂ) (hξ : ∀ z : W, ξ (Complex.I • z) = Complex.I * ξ z)
@@ -494,47 +377,11 @@ private theorem antiInterior_holOnAnti_zero_local :
     ∀ (p : ℕ) (φ : Fin (p + 1) → (W →L[ℂ] ℂ)) (ψ : Fin 0 → (W →L[ℂ] ℂ)) (x : W),
       antiInterior x (holOnAnti (p + 1) 0 φ ψ) = 0
   | 0, φ, ψ, x =>
-      antiInterior_leftWedge_holo_zero_local (holoR (φ 0)) (holoR_I_local (φ 0)) (antiWedge 0 ψ) x
+      antiInterior_leftWedge_holo_zero_local (holoR (φ 0)) (holoR_I (φ 0)) (antiWedge 0 ψ) x
   | p + 1, φ, ψ, x => by
       change antiInterior x (leftWedge (holoR (φ 0)) (holOnAnti (p + 1) 0 (φ ∘ Fin.succ) ψ)) = 0
-      rw [antiInterior_leftWedge_holo (holoR (φ 0)) (holoR_I_local (φ 0)),
-        antiInterior_holOnAnti_zero_local p (φ ∘ Fin.succ) ψ x, leftWedge_zero_local, neg_zero]
-
-private theorem antiInterior_holOnAnti_local :
-    ∀ (p q : ℕ) (φ : Fin p → (W →L[ℂ] ℂ)) (ψ : Fin (q + 1) → (W →L[ℂ] ℂ)) (x : W),
-      antiInterior x
-        (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (by omega : q + 1 + p = q + p + 1))
-          (holOnAnti p (q + 1) φ ψ)) =
-        (-1 : ℂ) ^ p •
-          ∑ s : Fin (q + 1), ((-1 : ℂ) ^ s.1 * starRingEnd ℂ (ψ s x)) •
-            holOnAnti p q φ (ψ ∘ s.succAbove)
-  | 0, q, _, ψ, x => by
-      rw [covector_cast_self rfl]
-      simpa [holOnAnti] using antiInterior_antiWedge_local q ψ x
-  | p + 1, q, φ, ψ, x => by
-      have hcast :
-          cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ)
-            (by omega : q + 1 + (p + 1) = q + (p + 1) + 1))
-            (holOnAnti (p + 1) (q + 1) φ ψ) =
-          leftWedge (holoR (φ 0))
-            (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (by omega : q + 1 + p = q + p + 1))
-              (holOnAnti p (q + 1) (φ ∘ Fin.succ) ψ)) := by
-        change cast _ (leftWedge (holoR (φ 0)) (holOnAnti p (q + 1) (φ ∘ Fin.succ) ψ)) = _
-        rw [leftWedge_cast_local (by omega : q + 1 + p = q + p + 1)]
-      rw [hcast, antiInterior_leftWedge_holo (holoR (φ 0)) (holoR_I_local (φ 0)),
-        antiInterior_holOnAnti_local p q (φ ∘ Fin.succ) ψ x, leftWedge_csmul_local,
-        leftWedge_sum_local]
-      have hsum_eq :
-          (∑ s : Fin (q + 1),
-            leftWedge (holoR (φ 0))
-              (((-1 : ℂ) ^ s.1 * starRingEnd ℂ (ψ s x)) •
-                holOnAnti p q (φ ∘ Fin.succ) (ψ ∘ s.succAbove))) =
-          ∑ s : Fin (q + 1),
-            ((-1 : ℂ) ^ s.1 * starRingEnd ℂ (ψ s x)) • holOnAnti (p + 1) q φ (ψ ∘ s.succAbove) :=
-        Finset.sum_congr rfl fun s _ => leftWedge_csmul_local _ _ _
-      rw [hsum_eq, pow_succ, mul_neg, mul_one]
-      ext u
-      simp [ContinuousAlternatingMap.smul_apply]
+      rw [antiInterior_leftWedge_holo (holoR (φ 0)) (holoR_I (φ 0)),
+        antiInterior_holOnAnti_zero_local p (φ ∘ Fin.succ) ψ x, leftWedge_zero_cov, neg_zero]
 
 private theorem hasBidegreeVanishing_holOnAnti_aux :
     ∀ (s p q : ℕ), p + q = s →
@@ -546,27 +393,27 @@ private theorem hasBidegreeVanishing_holOnAnti_aux :
   | s + 1, 0, 0, h, _, _ => by omega
   | s + 1, 0, q + 1, hs, φ, ψ => by
       unfold HasBidegreeVanishing
-      refine ⟨fun y => holoInterior_antiWedge_local q ψ y, fun x => ?_⟩
+      refine ⟨fun y => holoInterior_antiWedge q ψ y, fun x => ?_⟩
       change HasBidegreeVanishing 0 q (antiInterior x (antiWedge (q + 1) ψ))
-      rw [antiInterior_antiWedge_local]
+      rw [antiInterior_antiWedge]
       exact hasBidegreeVanishing_sum 0 q Finset.univ _ fun r _ =>
         hasBidegreeVanishing_csmul 0 q _
           (hasBidegreeVanishing_holOnAnti_aux s 0 q (by omega) φ (ψ ∘ r.succAbove))
   | s + 1, p + 1, 0, hs, φ, ψ => by
       unfold HasBidegreeVanishing
       refine ⟨fun x => antiInterior_holOnAnti_zero_local p φ ψ x, fun y => ?_⟩
-      rw [holoInterior_holOnAnti_local]
+      rw [holoInterior_holOnAnti]
       exact hasBidegreeVanishing_sum p 0 Finset.univ _ fun r _ =>
         hasBidegreeVanishing_csmul p 0 _
           (hasBidegreeVanishing_holOnAnti_aux s p 0 (by omega) (φ ∘ r.succAbove) ψ)
   | s + 1, p + 1, q + 1, hs, φ, ψ => by
       unfold HasBidegreeVanishing
       refine ⟨fun y => ?_, fun x => ?_⟩
-      · rw [holoInterior_holOnAnti_local]
+      · rw [holoInterior_holOnAnti]
         exact hasBidegreeVanishing_sum p (q + 1) Finset.univ _ fun r _ =>
           hasBidegreeVanishing_csmul p (q + 1) _
             (hasBidegreeVanishing_holOnAnti_aux s p (q + 1) (by omega) (φ ∘ r.succAbove) ψ)
-      · rw [antiInterior_holOnAnti_local]
+      · rw [antiInterior_holOnAnti]
         exact hasBidegreeVanishing_csmul (p + 1) q _
           (hasBidegreeVanishing_sum (p + 1) q Finset.univ _ fun r _ =>
             hasBidegreeVanishing_csmul (p + 1) q _
@@ -734,88 +581,6 @@ theorem strongPositiveCone_subset_biWedgeSpan
   rintro α ⟨m, c, ℓ, _, rfl⟩
   exact (biWedgeSpan Λ k).sum_mem fun r _ =>
     (biWedgeSpan Λ k).smul_mem (c r : ℂ) (decomposableStrongClass_mem_biWedgeSpan Λ k (ℓ r))
-
-omit [FiniteDimensional ℝ W] in
-private theorem leftWedge_antiR_holOnAnti_local :
-    ∀ (p q : ℕ) (η : W →L[ℂ] ℂ) (φ : Fin p → (W →L[ℂ] ℂ)) (ψ : Fin q → (W →L[ℂ] ℂ)),
-      leftWedge (antiR η) (holOnAnti p q φ ψ) =
-        (-1 : ℂ) ^ p •
-          cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (by omega : q + 1 + p = q + p + 1))
-            (holOnAnti p (q + 1) φ (Fin.cons η ψ))
-  | 0, q, η, _, ψ => by
-      rw [covector_cast_self rfl]
-      simp [holOnAnti, antiWedge]
-  | p + 1, q, η, φ, ψ => by
-      change leftWedge (antiR η) (leftWedge (holoR (φ 0)) (holOnAnti p q (φ ∘ Fin.succ) ψ)) = _
-      rw [leftWedge_comm, leftWedge_antiR_holOnAnti_local p q η (φ ∘ Fin.succ) ψ,
-        leftWedge_csmul_local, leftWedge_cast_local (by omega : q + 1 + p = q + p + 1),
-        pow_succ, mul_neg, mul_one]
-      ext u
-      simp [holOnAnti, ContinuousAlternatingMap.smul_apply]
-
-theorem elem11_cup_biWedge
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ]
-    (k : ℕ) (η : W →L[ℂ] ℂ) (φ ψ : Fin k → (W →L[ℂ] ℂ)) :
-    cast (congrArg (TorusDeRhamCohomology Λ) (by omega : 2 + 2 * k = 2 * (k + 1)))
-      (torusDeRhamCup Λ 2 (2 * k)
-        (torusDeRhamEquiv Λ 2 (elementaryPositive11Covector η))
-        (torusDeRhamEquiv Λ (2 * k) (biWedge k φ ψ))) =
-      torusDeRhamEquiv Λ (2 * (k + 1)) (biWedge (k + 1) (Fin.cons η φ) (Fin.cons η ψ)) := by
-  apply (torusDeRhamEquiv Λ (2 * (k + 1))).symm.injective
-  have h2k : 2 + 2 * k = 2 * (k + 1) := by omega
-  rw [cohom_symm_cast Λ h2k, torusDeRhamCup_eq_equiv, LinearEquiv.symm_apply_apply,
-    LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
-  simp only [elementaryPositive11Covector, biWedge]
-  rw [wedgeCovector_csmul_left, wedgeCovector_csmul_right, covector_cast_csmul h2k,
-    covector_cast_csmul h2k]
-  have hEq1 : k + k = 2 * k := by omega
-  have hwedge :
-      cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) h2k)
-        (wedgeCovector
-          (leftWedge (holoR η) (leftWedge (antiR η) (unitCov0 W)))
-          (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holOnAnti k k φ ψ))) =
-      (-1 : ℂ) ^ k •
-        cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ)
-          (by omega : (k + 1) + (k + 1) = 2 * (k + 1)))
-          (holOnAnti (k + 1) (k + 1) (Fin.cons η φ) (Fin.cons η ψ)) := by
-    have hstep1 := wedgeCovector_leftWedge_pair (holoR η) (antiR η)
-      (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holOnAnti k k φ ψ))
-    have hstep2 :
-        cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) h2k)
-          (wedgeCovector
-            (leftWedge (holoR η) (leftWedge (antiR η) (unitCov0 W)))
-            (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holOnAnti k k φ ψ))) =
-        cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (by omega : 2 * k + 2 = 2 * (k + 1)))
-          (leftWedge (holoR η) (leftWedge (antiR η)
-            (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holOnAnti k k φ ψ)))) := by
-      rw [← hstep1, covector_cast_cast (Nat.add_comm 2 (2 * k))
-        (by omega : 2 * k + 2 = 2 * (k + 1))]
-    rw [hstep2, leftWedge_cast_local hEq1,
-      leftWedge_cast_local (congrArg (· + 1) hEq1),
-      covector_cast_cast (congrArg (· + 1) (congrArg (· + 1) hEq1))
-        (by omega : 2 * k + 2 = 2 * (k + 1))]
-    rw [leftWedge_antiR_holOnAnti_local k k η φ ψ, leftWedge_csmul_local,
-      leftWedge_cast_local (by omega : k + 1 + k = k + k + 1),
-      covector_cast_csmul (by omega : k + k + 1 + 1 = 2 * (k + 1)),
-      covector_cast_cast (congrArg (· + 1) (by omega : k + 1 + k = k + k + 1))
-        (by omega : k + k + 1 + 1 = 2 * (k + 1))]
-    rfl
-  change (Complex.I / 2 : ℂ) •
-      (((-1 : ℂ) ^ (k * (k - 1) / 2) * (Complex.I / 2 : ℂ) ^ k) •
-        cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) h2k)
-          (wedgeCovector
-            (leftWedge (holoR η) (leftWedge (antiR η) (unitCov0 W)))
-            (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holOnAnti k k φ ψ)))) = _
-  rw [hwedge, smul_smul, smul_smul]
-  congr 1
-  have htri : (k + 1) * k / 2 = k * (k - 1) / 2 + k := by
-    cases k with
-    | zero => simp
-    | succ m =>
-        have h1 : (m + 1 + 1) * (m + 1) = (m + 1) * m + 2 * (m + 1) := by ring
-        rw [Nat.add_sub_cancel, h1, Nat.add_mul_div_left _ _ (by decide : 0 < 2)]
-  rw [Nat.add_sub_cancel, htri, pow_add, pow_succ]
-  ring
 
 theorem elem11Span_cup_biWedgeSpan
     (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (k : ℕ)

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.AbelianCyclePositivityCones.Statement
+import TruthMines.Core.Geometry.Hodge.ComplexTori.PositiveCycleCones.Pairing
 import TruthMines.Core.Geometry.Hodge.ComplexTori.Converse
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.FinCases

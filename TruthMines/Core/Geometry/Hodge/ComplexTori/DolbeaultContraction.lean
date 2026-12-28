@@ -107,6 +107,7 @@ public theorem holomorphicInterior_zero_form {k : ℕ} (z : E) :
   ext v
   simp [holomorphicInterior_eq]
 
+omit [IsScalarTower ℝ ℂ E] in
 public theorem norm_holomorphicInterior_le {k : ℕ} (z : E) (a : Alt (k + 1) E) :
     ‖holomorphicInterior z a‖ ≤ ‖a‖ * ‖z‖ := by
   rw [holomorphicInterior_eq, norm_smul, Complex.norm_div, norm_one]
@@ -215,6 +216,7 @@ private theorem curryLeft_comm_neg {k : ℕ} (u w : E) (a : Alt (k + 2) E) :
   have hm := a.map_swap f hne
   rwa [hswap] at hm
 
+omit [IsScalarTower ℝ ℂ E] in
 /-- Holomorphic interior contractions along any two vectors anticommute. -/
 public theorem holomorphicInterior_comm_neg {k : ℕ} (z w : E) (a : Alt (k + 2) E) :
     holomorphicInterior z (holomorphicInterior w a) =

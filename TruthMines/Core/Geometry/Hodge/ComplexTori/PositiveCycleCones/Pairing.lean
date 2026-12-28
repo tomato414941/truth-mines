@@ -50,11 +50,6 @@ theorem elementaryPositive11Covector_apply_pair
 
 /-! ### 1. Covector casts, complex linearity of `wedgeCovector`, and `leftWedge` compatibility -/
 
-theorem covector_cast_apply {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
-    {m₁ m₂ : ℕ} (h : m₁ = m₂) (a : W [⋀^Fin m₁]→L[ℝ] ℂ) (v : Fin m₂ → W) :
-    (cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) a) v = a (v ∘ finCongr h) := by
-  subst h; rfl
-
 theorem covector_cast_add {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
     {m₁ m₂ : ℕ} (h : m₁ = m₂) (a b : W [⋀^Fin m₁]→L[ℝ] ℂ) :
     cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (a + b) =
@@ -105,49 +100,12 @@ theorem cohom_cast_csmul {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
       c • cast (congrArg (TorusDeRhamCohomology Λ) h) a := by
   subst h; rfl
 
-theorem cohom_cast_equiv {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    [FiniteDimensional ℝ W] (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ]
-    {m₁ m₂ : ℕ} (h : m₁ = m₂) (a : W [⋀^Fin m₁]→L[ℝ] ℂ) :
-    cast (congrArg (TorusDeRhamCohomology Λ) h) (torusDeRhamEquiv Λ m₁ a) =
-      torusDeRhamEquiv Λ m₂ (cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) a) := by
-  subst h; rfl
-
 theorem cohom_symm_cast {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
     [FiniteDimensional ℝ W] (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ]
     {m₁ m₂ : ℕ} (h : m₁ = m₂) (α : TorusDeRhamCohomology Λ m₁) :
     (torusDeRhamEquiv Λ m₂).symm (cast (congrArg (TorusDeRhamCohomology Λ) h) α) =
       cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) ((torusDeRhamEquiv Λ m₁).symm α) := by
   subst h; rfl
-
-theorem wedgeCovector_zero_left {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
-    {k l : ℕ} (b : W [⋀^Fin l]→L[ℝ] ℂ) :
-    wedgeCovector (0 : W [⋀^Fin k]→L[ℝ] ℂ) b = 0 := by
-  have h := wedgeCovector_add_left (0 : W [⋀^Fin k]→L[ℝ] ℂ) 0 b
-  rw [add_zero] at h
-  exact add_left_cancel (h.symm.trans (add_zero _).symm)
-
-theorem wedgeCovector_zero_right {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
-    {k l : ℕ} (a : W [⋀^Fin k]→L[ℝ] ℂ) :
-    wedgeCovector a (0 : W [⋀^Fin l]→L[ℝ] ℂ) = 0 := by
-  have h := wedgeCovector_add_right a (0 : W [⋀^Fin l]→L[ℝ] ℂ) 0
-  rw [add_zero] at h
-  exact add_left_cancel (h.symm.trans (add_zero _).symm)
-
-theorem wedgeCovector_sum_left {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
-    {ι : Type*} {k l : ℕ} (s : Finset ι) (f : ι → W [⋀^Fin k]→L[ℝ] ℂ) (b : W [⋀^Fin l]→L[ℝ] ℂ) :
-    wedgeCovector (∑ i ∈ s, f i) b = ∑ i ∈ s, wedgeCovector (f i) b := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [wedgeCovector_zero_left]
-  | @insert i s hi ih => rw [Finset.sum_insert hi, wedgeCovector_add_left, ih, Finset.sum_insert hi]
-
-theorem wedgeCovector_sum_right {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
-    {ι : Type*} {k l : ℕ} (s : Finset ι) (a : W [⋀^Fin k]→L[ℝ] ℂ) (g : ι → W [⋀^Fin l]→L[ℝ] ℂ) :
-    wedgeCovector a (∑ j ∈ s, g j) = ∑ j ∈ s, wedgeCovector a (g j) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [wedgeCovector_zero_right]
-  | @insert j s hj ih => rw [Finset.sum_insert hj, wedgeCovector_add_right, ih, Finset.sum_insert hj]
 
 def unitCov0 (W : Type*) [NormedAddCommGroup W] [NormedSpace ℝ W] :
     W [⋀^Fin 0]→L[ℝ] ℂ :=
@@ -158,7 +116,7 @@ theorem wedgeCovector_leftWedge_one {W : Type*} [NormedAddCommGroup W] [NormedSp
     cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (Nat.add_comm 1 n))
       (wedgeCovector (leftWedge ξ (unitCov0 W)) z) = leftWedge ξ z := by
   ext v
-  rw [covector_cast_apply (Nat.add_comm 1 n)]
+  rw [TorusHodgeRiemann.covector_cast_eval (Nat.add_comm 1 n)]
   have h1 := wedgeCovector_one_eval (leftWedge ξ (unitCov0 W)) z v
   rw [h1, leftWedge_apply]
   refine Finset.sum_congr rfl fun i _ => ?_
@@ -178,7 +136,7 @@ theorem wedgeCovector_leftWedge_pair {W : Type*} [NormedAddCommGroup W] [NormedS
       leftWedge ξ (leftWedge η (unitCov0 W)) :=
     wedgeCovector_leftWedge_one ξ (leftWedge η (unitCov0 W))
   ext v
-  rw [covector_cast_apply (Nat.add_comm 2 n), ← hpair]
+  rw [TorusHodgeRiemann.covector_cast_eval (Nat.add_comm 2 n), ← hpair]
   have hassoc := wedgeCovector_assoc_eval (leftWedge ξ (unitCov0 W))
     (leftWedge η (unitCov0 W)) z (v ∘ finCongr (by omega : 1 + (1 + n) = n + 2))
   have hcomp : (v ∘ finCongr (by omega : 1 + (1 + n) = n + 2)) ∘ finCongr (Nat.add_assoc 1 1 n) =
@@ -191,7 +149,7 @@ theorem wedgeCovector_leftWedge_pair {W : Type*} [NormedAddCommGroup W] [NormedS
       covector_cast_cast (Nat.add_comm 1 n) (Nat.add_comm n 1), covector_cast_self rfl]
   rw [hη]
   have hξ := DFunLike.congr_fun (wedgeCovector_leftWedge_one ξ (leftWedge η z)) v
-  rw [covector_cast_apply (Nat.add_comm 1 (n + 1))] at hξ
+  rw [TorusHodgeRiemann.covector_cast_eval (Nat.add_comm 1 (n + 1))] at hξ
   rw [← hξ]
   have hrcast : ∀ {m₁ m₂ : ℕ} (hm : m₁ = m₂) (w : W [⋀^Fin m₁]→L[ℝ] ℂ)
       (u₁ : Fin (1 + m₂) → W) (u₂ : Fin (1 + m₁) → W),
@@ -204,29 +162,6 @@ theorem wedgeCovector_leftWedge_pair {W : Type*} [NormedAddCommGroup W] [NormedS
     congr 1; funext j; exact hu j
   exact hrcast (Nat.add_comm n 1) (leftWedge η z) _ _
     (fun j => by apply congrArg v; apply Fin.ext; simp)
-
-theorem leftWedge_comm {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W]
-    {n : ℕ} (ξ η : W →L[ℝ] ℂ) (z : W [⋀^Fin n]→L[ℝ] ℂ) :
-    leftWedge ξ (leftWedge η z) = - leftWedge η (leftWedge ξ z) := by
-  rw [← wedgeCovector_leftWedge_pair ξ η z, ← wedgeCovector_leftWedge_pair η ξ z]
-  have hswap : leftWedge ξ (leftWedge η (unitCov0 W)) =
-      (-1 : ℂ) • leftWedge η (leftWedge ξ (unitCov0 W)) := by
-    ext w
-    obtain ⟨x, y, rfl⟩ : ∃ x y : W, w = ![x, y] :=
-      ⟨w 0, w 1, by ext i; fin_cases i <;> rfl⟩
-    have hrem : (1 : Fin 2).removeNth ![x, y] = ![x] := by ext i; fin_cases i; rfl
-    rw [ContinuousAlternatingMap.smul_apply, smul_eq_mul, leftWedge_apply, leftWedge_apply,
-      Fin.sum_univ_two, Fin.sum_univ_two]
-    simp only [Fin.val_zero, pow_zero, one_smul, Matrix.cons_val_zero, Fin.removeNth_zero,
-      Fin.tail_vecCons, Fin.val_one, pow_one, neg_smul, Matrix.cons_val_one, hrem]
-    rw [leftWedge_apply, leftWedge_apply, leftWedge_apply, leftWedge_apply,
-      Fin.sum_univ_one, Fin.sum_univ_one, Fin.sum_univ_one, Fin.sum_univ_one]
-    simp only [Fin.val_zero, pow_zero, one_smul, Matrix.cons_val_zero, unitCov0,
-      ContinuousAlternatingMap.constOfIsEmpty_apply, mul_one]
-    ring
-  rw [hswap, wedgeCovector_csmul_left, covector_cast_csmul (Nat.add_comm 2 n)]
-  ext u
-  simp
 
 /-! ### 2. Koszul derivations and the Master Determinant Formula -/
 
@@ -379,12 +314,12 @@ def holoR (φ : W →L[ℂ] ℂ) : W →L[ℝ] ℂ := φ.restrictScalars ℝ
 def antiR (ψ : W →L[ℂ] ℂ) : W →L[ℝ] ℂ :=
   Complex.conjCLE.toContinuousLinearMap.comp (ψ.restrictScalars ℝ)
 
-private theorem holoR_I (φ : W →L[ℂ] ℂ) (z : W) :
+theorem holoR_I (φ : W →L[ℂ] ℂ) (z : W) :
     holoR φ (Complex.I • z) = Complex.I * holoR φ z := by
   change φ (Complex.I • z) = Complex.I * φ z
   rw [φ.map_smul, smul_eq_mul]
 
-private theorem antiR_I (ψ : W →L[ℂ] ℂ) (z : W) :
+theorem antiR_I (ψ : W →L[ℂ] ℂ) (z : W) :
     antiR ψ (Complex.I • z) = -Complex.I * antiR ψ z := by
   change starRingEnd ℂ (ψ (Complex.I • z)) = -Complex.I * starRingEnd ℂ (ψ z)
   rw [ψ.map_smul, smul_eq_mul, map_mul, Complex.conj_I]
@@ -400,30 +335,30 @@ def holOnAnti :
   | p + 1, q, φ, ψ => leftWedge (holoR (φ 0)) (holOnAnti p q (φ ∘ Fin.succ) ψ)
 
 omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem leftWedge_zero_cov {n : ℕ} (ξ : W →L[ℝ] ℂ) :
+theorem leftWedge_zero_cov {n : ℕ} (ξ : W →L[ℝ] ℂ) :
     leftWedge ξ (0 : W [⋀^Fin n]→L[ℝ] ℂ) = 0 := by
   rw [← leftWedgeCLM_apply, map_zero]
 
 omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem leftWedge_csmul_cov {n : ℕ} (ξ : W →L[ℝ] ℂ) (c : ℂ) (a : W [⋀^Fin n]→L[ℝ] ℂ) :
+theorem leftWedge_csmul_cov {n : ℕ} (ξ : W →L[ℝ] ℂ) (c : ℂ) (a : W [⋀^Fin n]→L[ℝ] ℂ) :
     leftWedge ξ (c • a) = c • leftWedge ξ a := by
   rw [← leftWedgeCLM_apply, map_smul, leftWedgeCLM_apply]
 
 omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem leftWedge_sum_cov {ι : Type*} {n : ℕ} (ξ : W →L[ℝ] ℂ) (s : Finset ι)
+theorem leftWedge_sum_cov {ι : Type*} {n : ℕ} (ξ : W →L[ℝ] ℂ) (s : Finset ι)
     (f : ι → W [⋀^Fin n]→L[ℝ] ℂ) :
     leftWedge ξ (∑ i ∈ s, f i) = ∑ i ∈ s, leftWedge ξ (f i) := by
   rw [← leftWedgeCLM_apply, map_sum]
   refine Finset.sum_congr rfl fun i _ => leftWedgeCLM_apply ξ (f i)
 
 omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem leftWedge_cast_cov {m₁ m₂ : ℕ} (h : m₁ = m₂) (ξ : W →L[ℝ] ℂ)
+theorem leftWedge_cast_cov {m₁ m₂ : ℕ} (h : m₁ = m₂) (ξ : W →L[ℝ] ℂ)
     (a : W [⋀^Fin m₁]→L[ℝ] ℂ) :
     leftWedge ξ (cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) a) =
       cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) (congrArg (· + 1) h)) (leftWedge ξ a) := by
   subst h; rfl
 
-private theorem holoInterior_antiWedge :
+theorem holoInterior_antiWedge :
     ∀ (q : ℕ) (ψ : Fin (q + 1) → (W →L[ℂ] ℂ)) (y : W),
       holomorphicInterior y (antiWedge (q + 1) ψ) = 0
   | 0, ψ, y => holoInterior_leftWedge_anti_zero (antiR (ψ 0)) (antiR_I (ψ 0)) _ y
@@ -432,7 +367,7 @@ private theorem holoInterior_antiWedge :
       rw [holomorphicInterior_leftWedge_anti_eq_neg (antiR (ψ 0)) (antiR_I (ψ 0)),
         holoInterior_antiWedge q (ψ ∘ Fin.succ) y, leftWedge_zero_cov, neg_zero]
 
-private theorem holoInterior_holOnAnti :
+theorem holoInterior_holOnAnti :
     ∀ (p q : ℕ) (φ : Fin (p + 1) → (W →L[ℂ] ℂ)) (ψ : Fin q → (W →L[ℂ] ℂ)) (y : W),
       holomorphicInterior y (holOnAnti (p + 1) q φ ψ) =
         ∑ r : Fin (p + 1), ((-1 : ℂ) ^ r.1 * φ r y) • holOnAnti p q (φ ∘ r.succAbove) ψ
@@ -470,7 +405,7 @@ private theorem holoInterior_holOnAnti :
         simp only [Function.comp_apply, mul_neg, mul_one, neg_mul]
         exact (neg_smul _ _).symm
 
-private theorem antiInterior_antiWedge :
+theorem antiInterior_antiWedge :
     ∀ (q : ℕ) (ψ : Fin (q + 1) → (W →L[ℂ] ℂ)) (x : W),
       antiInterior x (antiWedge (q + 1) ψ) =
         ∑ s : Fin (q + 1), ((-1 : ℂ) ^ s.1 * starRingEnd ℂ (ψ s x)) •
@@ -478,7 +413,7 @@ private theorem antiInterior_antiWedge :
   | 0, ψ, x => by
       rw [Fin.sum_univ_one]
       simpa [antiWedge, antiR] using
-        antiInterior_koszul_bottom (antiR (ψ 0)) (antiR_I (ψ 0)) (unitCov0 W) x
+        TorusDolbeaultModes.antiInterior_leftWedge_degreeZero (antiR (ψ 0)) (antiR_I (ψ 0)) (unitCov0 W) x
   | q + 1, ψ, x => by
       change antiInterior x (leftWedge (antiR (ψ 0)) (antiWedge (q + 1) (ψ ∘ Fin.succ))) = _
       have hk := antiInterior_koszul (antiR (ψ 0)) (antiR_I (ψ 0))
@@ -503,7 +438,7 @@ private theorem antiInterior_antiWedge :
         simp only [Function.comp_apply, mul_neg, mul_one, neg_mul]
         exact (neg_smul _ _).symm
 
-private theorem antiInterior_holOnAnti :
+theorem antiInterior_holOnAnti :
     ∀ (p q : ℕ) (φ : Fin p → (W →L[ℂ] ℂ)) (ψ : Fin (q + 1) → (W →L[ℂ] ℂ)) (x : W),
       antiInterior x
         (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (by omega : q + 1 + p = q + p + 1))
@@ -543,7 +478,7 @@ def biWedge (k : ℕ) (φ ψ : Fin k → (W →L[ℂ] ℂ)) : W [⋀^Fin (2 * k)
     cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (by omega : k + k = 2 * k))
       (holOnAnti k k φ ψ)
 
-private theorem leftWedge_antiR_holOnAnti :
+theorem leftWedge_antiR_holOnAnti :
     ∀ (p q : ℕ) (η : W →L[ℂ] ℂ) (φ : Fin p → (W →L[ℂ] ℂ)) (ψ : Fin q → (W →L[ℂ] ℂ)),
       leftWedge (antiR η) (holOnAnti p q φ ψ) =
         (-1 : ℂ) ^ p •
@@ -554,10 +489,75 @@ private theorem leftWedge_antiR_holOnAnti :
       simp [holOnAnti, antiWedge]
   | p + 1, q, η, φ, ψ => by
       change leftWedge (antiR η) (leftWedge (holoR (φ 0)) (holOnAnti p q (φ ∘ Fin.succ) ψ)) = _
-      rw [leftWedge_comm, leftWedge_antiR_holOnAnti p q η (φ ∘ Fin.succ) ψ, leftWedge_csmul_cov,
+      rw [TorusLefschetzWedge.leftWedge_flip, leftWedge_antiR_holOnAnti p q η (φ ∘ Fin.succ) ψ, leftWedge_csmul_cov,
         leftWedge_cast_cov (by omega : q + 1 + p = q + p + 1), pow_succ, mul_neg, mul_one]
       ext u
       simp [holOnAnti, ContinuousAlternatingMap.smul_apply]
+
+theorem elem11_cup_biWedge
+    [FiniteDimensional ℝ W]
+    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ]
+    (k : ℕ) (η : W →L[ℂ] ℂ) (φ ψ : Fin k → (W →L[ℂ] ℂ)) :
+    cast (congrArg (TorusDeRhamCohomology Λ) (by omega : 2 + 2 * k = 2 * (k + 1)))
+      (torusDeRhamCup Λ 2 (2 * k)
+        (torusDeRhamEquiv Λ 2 (elementaryPositive11Covector η))
+        (torusDeRhamEquiv Λ (2 * k) (biWedge k φ ψ))) =
+      torusDeRhamEquiv Λ (2 * (k + 1)) (biWedge (k + 1) (Fin.cons η φ) (Fin.cons η ψ)) := by
+  apply (torusDeRhamEquiv Λ (2 * (k + 1))).symm.injective
+  have h2k : 2 + 2 * k = 2 * (k + 1) := by omega
+  rw [cohom_symm_cast Λ h2k, torusDeRhamCup_eq_equiv, LinearEquiv.symm_apply_apply,
+    LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
+  simp only [elementaryPositive11Covector, biWedge]
+  rw [wedgeCovector_csmul_left, wedgeCovector_csmul_right, covector_cast_csmul h2k,
+    covector_cast_csmul h2k]
+  have hEq1 : k + k = 2 * k := by omega
+  have hwedge :
+      cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) h2k)
+        (wedgeCovector
+          (leftWedge (holoR η) (leftWedge (antiR η) (unitCov0 W)))
+          (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holOnAnti k k φ ψ))) =
+      (-1 : ℂ) ^ k •
+        cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ)
+          (by omega : (k + 1) + (k + 1) = 2 * (k + 1)))
+          (holOnAnti (k + 1) (k + 1) (Fin.cons η φ) (Fin.cons η ψ)) := by
+    have hstep1 := wedgeCovector_leftWedge_pair (holoR η) (antiR η)
+      (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holOnAnti k k φ ψ))
+    have hstep2 :
+        cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) h2k)
+          (wedgeCovector
+            (leftWedge (holoR η) (leftWedge (antiR η) (unitCov0 W)))
+            (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holOnAnti k k φ ψ))) =
+        cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (by omega : 2 * k + 2 = 2 * (k + 1)))
+          (leftWedge (holoR η) (leftWedge (antiR η)
+            (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holOnAnti k k φ ψ)))) := by
+      rw [← hstep1, covector_cast_cast (Nat.add_comm 2 (2 * k))
+        (by omega : 2 * k + 2 = 2 * (k + 1))]
+    rw [hstep2, leftWedge_cast_cov hEq1,
+      leftWedge_cast_cov (congrArg (· + 1) hEq1),
+      covector_cast_cast (congrArg (· + 1) (congrArg (· + 1) hEq1))
+        (by omega : 2 * k + 2 = 2 * (k + 1))]
+    rw [leftWedge_antiR_holOnAnti k k η φ ψ, leftWedge_csmul_cov,
+      leftWedge_cast_cov (by omega : k + 1 + k = k + k + 1),
+      covector_cast_csmul (by omega : k + k + 1 + 1 = 2 * (k + 1)),
+      covector_cast_cast (congrArg (· + 1) (by omega : k + 1 + k = k + k + 1))
+        (by omega : k + k + 1 + 1 = 2 * (k + 1))]
+    rfl
+  change (Complex.I / 2 : ℂ) •
+      (((-1 : ℂ) ^ (k * (k - 1) / 2) * (Complex.I / 2 : ℂ) ^ k) •
+        cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) h2k)
+          (wedgeCovector
+            (leftWedge (holoR η) (leftWedge (antiR η) (unitCov0 W)))
+            (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holOnAnti k k φ ψ)))) = _
+  rw [hwedge, smul_smul, smul_smul]
+  congr 1
+  have htri : (k + 1) * k / 2 = k * (k - 1) / 2 + k := by
+    cases k with
+    | zero => simp
+    | succ m =>
+        have h1 : (m + 1 + 1) * (m + 1) = (m + 1) * m + 2 * (m + 1) := by ring
+        rw [Nat.add_sub_cancel, h1, Nat.add_mul_div_left _ _ (by decide : 0 < 2)]
+  rw [Nat.add_sub_cancel, htri, pow_add, pow_succ]
+  ring
 
 theorem decomposableStrongClass_covector
     [FiniteDimensional ℝ W] (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] :
@@ -570,80 +570,17 @@ theorem decomposableStrongClass_covector
       simp [biWedge, holOnAnti, antiWedge, unitCov0]
   | k + 1, ℓ => by
       have ih := decomposableStrongClass_covector Λ k (ℓ ∘ Fin.succ)
+      have hclass := (torusDeRhamEquiv Λ (2 * k)).apply_symm_apply
+        (decomposableStrongClass Λ k (ℓ ∘ Fin.succ))
+      rw [ih] at hclass
       have h2k : 2 + 2 * k = 2 * (k + 1) := by omega
       change (torusDeRhamEquiv Λ (2 * (k + 1))).symm
         (cast (congrArg (TorusDeRhamCohomology Λ) h2k)
           (torusDeRhamCup Λ 2 (2 * k)
             (torusDeRhamEquiv Λ 2 (elementaryPositive11Covector (ℓ 0)))
             (decomposableStrongClass Λ k (ℓ ∘ Fin.succ)))) = _
-      rw [cohom_symm_cast Λ h2k, torusDeRhamCup_eq_equiv, LinearEquiv.symm_apply_apply,
-        LinearEquiv.symm_apply_apply, ih]
-      simp only [elementaryPositive11Covector, biWedge]
-      rw [wedgeCovector_csmul_left, wedgeCovector_csmul_right, covector_cast_csmul h2k,
-        covector_cast_csmul h2k]
-      have hEq1 : k + k = 2 * k := by omega
-      have hwedge :
-          cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) h2k)
-            (wedgeCovector
-              (leftWedge (holoR (ℓ 0)) (leftWedge (antiR (ℓ 0)) (unitCov0 W)))
-              (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1)
-                (holOnAnti k k (ℓ ∘ Fin.succ) (ℓ ∘ Fin.succ)))) =
-          (-1 : ℂ) ^ k •
-            cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ)
-              (by omega : (k + 1) + (k + 1) = 2 * (k + 1)))
-              (holOnAnti (k + 1) (k + 1) ℓ ℓ) := by
-        have hstep1 :
-            cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (Nat.add_comm 2 (2 * k)))
-              (wedgeCovector
-                (leftWedge (holoR (ℓ 0)) (leftWedge (antiR (ℓ 0)) (unitCov0 W)))
-                (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1)
-                  (holOnAnti k k (ℓ ∘ Fin.succ) (ℓ ∘ Fin.succ)))) =
-            leftWedge (holoR (ℓ 0)) (leftWedge (antiR (ℓ 0))
-              (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1)
-                (holOnAnti k k (ℓ ∘ Fin.succ) (ℓ ∘ Fin.succ)))) :=
-          wedgeCovector_leftWedge_pair _ _ _
-        have hstep2 :
-            cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) h2k)
-              (wedgeCovector
-                (leftWedge (holoR (ℓ 0)) (leftWedge (antiR (ℓ 0)) (unitCov0 W)))
-                (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1)
-                  (holOnAnti k k (ℓ ∘ Fin.succ) (ℓ ∘ Fin.succ)))) =
-            cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (by omega : 2 * k + 2 = 2 * (k + 1)))
-              (leftWedge (holoR (ℓ 0)) (leftWedge (antiR (ℓ 0))
-                (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1)
-                  (holOnAnti k k (ℓ ∘ Fin.succ) (ℓ ∘ Fin.succ))))) := by
-          rw [← hstep1, covector_cast_cast (Nat.add_comm 2 (2 * k))
-            (by omega : 2 * k + 2 = 2 * (k + 1))]
-        rw [hstep2, leftWedge_cast_cov hEq1,
-          leftWedge_cast_cov (congrArg (· + 1) hEq1),
-          covector_cast_cast (congrArg (· + 1) (congrArg (· + 1) hEq1))
-            (by omega : 2 * k + 2 = 2 * (k + 1))]
-        have hcons : Fin.cons (ℓ 0) (ℓ ∘ Fin.succ) = ℓ := Fin.cons_self_tail ℓ
-        have hcomm := leftWedge_antiR_holOnAnti k k (ℓ 0) (ℓ ∘ Fin.succ) (ℓ ∘ Fin.succ)
-        rw [hcons] at hcomm
-        rw [hcomm, leftWedge_csmul_cov,
-          leftWedge_cast_cov (by omega : k + 1 + k = k + k + 1),
-          covector_cast_csmul (by omega : k + k + 1 + 1 = 2 * (k + 1)),
-          covector_cast_cast (congrArg (· + 1) (by omega : k + 1 + k = k + k + 1))
-            (by omega : k + k + 1 + 1 = 2 * (k + 1))]
-        rfl
-      change (Complex.I / 2 : ℂ) •
-          (((-1 : ℂ) ^ (k * (k - 1) / 2) * (Complex.I / 2 : ℂ) ^ k) •
-            cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) h2k)
-              (wedgeCovector
-                (leftWedge (holoR (ℓ 0)) (leftWedge (antiR (ℓ 0)) (unitCov0 W)))
-                (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1)
-                  (holOnAnti k k (ℓ ∘ Fin.succ) (ℓ ∘ Fin.succ))))) = _
-      rw [hwedge, smul_smul, smul_smul]
-      congr 1
-      have htri : (k + 1) * k / 2 = k * (k - 1) / 2 + k := by
-        cases k with
-        | zero => simp
-        | succ m =>
-            have h1 : (m + 1 + 1) * (m + 1) = (m + 1) * m + 2 * (m + 1) := by ring
-            rw [Nat.add_sub_cancel, h1, Nat.add_mul_div_left _ _ (by decide : 0 < 2)]
-      rw [Nat.add_sub_cancel, htri, pow_add, pow_succ]
-      ring
+      have hcons : Fin.cons (ℓ 0) (ℓ ∘ Fin.succ) = ℓ := Fin.cons_self_tail ℓ
+      rw [← hclass, elem11_cup_biWedge, LinearEquiv.symm_apply_apply, hcons]
 
 theorem iterPairContraction_biWedge :
     ∀ (k : ℕ) (x y : Fin k → W) (φ ψ : Fin k → (W →L[ℂ] ℂ)),

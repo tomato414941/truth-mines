@@ -657,7 +657,7 @@ public theorem modeKoszul (m : ι → ℤ) (a : Alt (k+1) E) :
   · simp [hm, etaMode_contractionVector L b m hm]
 
 omit [IsScalarTower ℝ ℂ E] [FiniteDimensional ℝ E] in
-theorem antiInterior_leftWedge_degreeZero (ξ : E →L[ℝ] ℂ)
+public theorem antiInterior_leftWedge_degreeZero (ξ : E →L[ℝ] ℂ)
     (hξ : ∀ z, ξ (Complex.I • z) = -Complex.I * ξ z) (a : Alt 0 E) (z : E) :
     antiInterior z (leftWedge ξ a) = ξ z • a := by
   have hc (u : E) : (leftWedge ξ a).curryLeft u = ξ u • a := by
