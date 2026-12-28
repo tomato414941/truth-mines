@@ -49,7 +49,9 @@ theorem rationalFinResidueEquiv4_apply (m : ℕ) (hm : 0<m) (i : Fin m) :
   rw [RingEquiv.apply_symm_apply]
   rcases m with _|m
   · omega
-  rfl
+  change i=((i:ℕ):Fin (m+1))
+  apply Fin.ext
+  rw [Fin.val_natCast,Nat.mod_eq_of_lt i.isLt]
 
 theorem rationalResidueEq_dvd4 (m : ℕ) (x y : A)
     (h : Ideal.Quotient.mk (rationalIndexIdeal4 m) x=Ideal.Quotient.mk (rationalIndexIdeal4 m) y) :
@@ -153,8 +155,8 @@ theorem quarticCoefficientMean4_hasSum (p : ℕ) (hp : p.Prime) (k : ℕ)
       if v=ratPlaceOfPrime p hp then k else 0 from he]
     have hs := hasProd_single (ratPlaceOfPrime p hp) (f := fun v : FinPlace ℚ =>
       qBinom (if v=ratPlaceOfPrime p hp then k else 0) 3 ((v.asIdeal.absNorm:ℂ)^(-w)))
-      (fun v hv => by rw [if_neg hv,qBinom_zero_left])
-    rw [hs.tprod_eq,if_pos rfl,ratPlaceOfPrime_absNorm4]
+      (fun v hv => by rw [ite_eq_right hv,qBinom_zero_left])
+    rw [hs.tprod_eq,ite_eq_left rfl,ratPlaceOfPrime_absNorm4]
   have hζ (j : ℕ) (hj : j∈Finset.Icc 2 4) :
       dedekindZeta ℚ ((j:ℂ)*w)/dedekindZeta ℚ (((j-1:ℕ):ℂ)*w+1) =
       riemannZeta ((j:ℂ)*w)/riemannZeta (((j-1:ℕ):ℂ)*w+1) := by
@@ -172,16 +174,17 @@ theorem quarticCoefficientMean4_hasSum (p : ℕ) (hp : p.Prime) (k : ℕ)
       dedekindZeta ℚ (((j-1:ℕ):ℂ)*w+1))*qBinom k 3 ((p:ℂ)^(-w))=zeroFreqZetaSeries4 p k w := by
     rw [Finset.prod_congr rfl hζ]
     rw [show Finset.Icc 2 4=({2,3,4}:Finset ℕ) by decide]
-    simp only [Finset.prod_insert,Finset.mem_insert,Finset.mem_singleton,OfNat.ofNat_ne_ofNat,
-      or_self,not_false_eq_true,Finset.prod_singleton]
+    rw [Finset.prod_insert (by decide : (2:ℕ)∉({3,4}:Finset ℕ)),
+      Finset.prod_insert (by decide : (3:ℕ)∉({4}:Finset ℕ)),Finset.prod_singleton]
     norm_num
     unfold zeroFreqZetaSeries4
+    rw [div_mul_div_comm,div_mul_div_comm]
     ring
   rw [hq,hz] at hh
   apply hh.congr_fun
   intro m
-  change globalAverage ℚ 4 (c:A) rep (rationalIndexIdeal4 (m+1))*
-    (↑(rationalIndexIdeal4 (m+1)).absNorm:ℂ)^(-w)=_
+  change _=globalAverage ℚ 4 (c:A) rep (rationalIndexIdeal4 (m+1))*
+    (↑(rationalIndexIdeal4 (m+1)).absNorm:ℂ)^(-w)
   rw [rationalIndexIdeal4_absNorm,←quarticCoefficientMean4_eq c rep hrep (m+1) (Nat.succ_pos _)]
 
 end TruthMines.Results.GL4BeyondEndoscopy
