@@ -64,16 +64,28 @@ theorem snd_comp_eq_prodStructureMorphism {X Y : Scheme.{u}}
     pullback.snd sX sY ≫ sY = prodStructureMorphism sX sY :=
   (pullback.condition (f := sX) (g := sY)).symm
 
-theorem properChowPushOver_congr {W₁ W₂ : Scheme.{u}}
+private theorem properChowPushOver_comp {W₁ W₂ W₃ : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian W₁] [AlgebraicGeometry.IsNoetherian W₂]
+    [AlgebraicGeometry.IsNoetherian W₃]
+    (f : W₁ ⟶ W₂) (g : W₂ ⟶ W₃) [IsProper f] [IsProper g]
+    (u₃ : W₃ ⟶ Spec (.of k)) (u₂ : W₂ ⟶ Spec (.of k)) (u₁ : W₁ ⟶ Spec (.of k))
+    [LocallyOfFiniteType u₃] [LocallyOfFiniteType u₂] [LocallyOfFiniteType u₁]
+    (ef : f ≫ u₂ = u₁) (eg : g ≫ u₃ = u₂) (p : ℤ)
+    (x : ChowGroup (.ofField u₁) p) :
+    properChowPushOver g u₃ u₂ eg p (properChowPushOver f u₂ u₁ ef p x) =
+      properChowPushOver (f ≫ g) u₃ u₁ (by rw [Category.assoc, eg, ef]) p x :=
+  DFunLike.congr_fun (ChangeAmbient.properComp f g u₁ u₂ u₃ ef eg
+    (by rw [Category.assoc, eg, ef]) p) x
+
+private theorem properChowPushOver_congr {W₁ W₂ : Scheme.{u}}
     [AlgebraicGeometry.IsNoetherian W₁] [AlgebraicGeometry.IsNoetherian W₂]
     (f₁ f₂ : W₁ ⟶ W₂) [IsProper f₁] [IsProper f₂]
     (u₂ : W₂ ⟶ Spec (.of k)) (u₁ : W₁ ⟶ Spec (.of k))
     [LocallyOfFiniteType u₂] [LocallyOfFiniteType u₁]
     (ef₁ : f₁ ≫ u₂ = u₁) (ef₂ : f₂ ≫ u₂ = u₁)
     (hf : f₁ = f₂) (p : ℤ) (x : ChowGroup (.ofField u₁) p) :
-    properChowPushOver f₁ u₂ u₁ ef₁ p x = properChowPushOver f₂ u₂ u₁ ef₂ p x := by
-  subst hf
-  rfl
+    properChowPushOver f₁ u₂ u₁ ef₁ p x = properChowPushOver f₂ u₂ u₁ ef₂ p x :=
+  DFunLike.congr_fun (ChangeAmbient.properPushOver_congr hf u₂ u₁ ef₁ ef₂ p) x
 
 theorem chowDegree_properPushOver {W₁ W₂ : Scheme.{u}}
     [AlgebraicGeometry.IsNoetherian W₁] [AlgebraicGeometry.IsNoetherian W₂]
@@ -85,7 +97,8 @@ theorem chowDegree_properPushOver {W₁ W₂ : Scheme.{u}}
   subst ef
   exact DFunLike.congr_fun (chowDegree_push f u₂) x
 
-/-- General two-factor Chow exterior swap across distinct schemes over `Spec k`. -/
+/-- Heterogeneous two-factor exterior swap across possibly distinct schemes.
+The existing single-scheme diagonal-exterior swap does not have this type. -/
 theorem chowExterior_swap_general {A B : Scheme.{u}}
     (f : A ⟶ Spec (.of k)) (g : B ⟶ Spec (.of k))
     [LocallyOfFiniteType f] [LocallyOfFiniteType g]
@@ -204,7 +217,9 @@ theorem tripleSwapLast_over {P X Y : Scheme.{u}}
   have h := congrArg (· ≫ s₁) (tripleSwapLast_fst_fst s₁ s₂ s₃)
   simpa only [Category.assoc] using h
 
-/-- Pushing `((a × y) × z)` along `tripleSwapLast s₁ s₂ s₃` yields `((a × z) × y)`. -/
+/-- Pushing `((a × y) × z)` along `tripleSwapLast s₁ s₂ s₃` yields `((a × z) × y)`.
+This is the heterogeneous-support version of the existing same-scheme
+`TripleExteriorSwap.chowExterior_last_swap`; the three factors may be distinct. -/
 theorem chowExterior_tripleSwapLast {P X Y : Scheme.{u}}
     (s₁ : P ⟶ Spec (.of k)) (s₂ : X ⟶ Spec (.of k)) (s₃ : Y ⟶ Spec (.of k))
     [LocallyOfFiniteType s₁] [LocallyOfFiniteType s₂] [LocallyOfFiniteType s₃]

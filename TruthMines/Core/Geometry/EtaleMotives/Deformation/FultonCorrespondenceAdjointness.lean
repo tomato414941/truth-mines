@@ -29,6 +29,29 @@ attribute [local instance] subschemePullbackNoetherian fieldPullbackNoetherian
 
 variable {k : Type u} [Field k]
 
+private theorem properChowPushOver_comp {W₁ W₂ W₃ : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian W₁] [AlgebraicGeometry.IsNoetherian W₂]
+    [AlgebraicGeometry.IsNoetherian W₃]
+    (f : W₁ ⟶ W₂) (g : W₂ ⟶ W₃) [IsProper f] [IsProper g]
+    (u₃ : W₃ ⟶ Spec (.of k)) (u₂ : W₂ ⟶ Spec (.of k)) (u₁ : W₁ ⟶ Spec (.of k))
+    [LocallyOfFiniteType u₃] [LocallyOfFiniteType u₂] [LocallyOfFiniteType u₁]
+    (ef : f ≫ u₂ = u₁) (eg : g ≫ u₃ = u₂) (p : ℤ)
+    (x : ChowGroup (.ofField u₁) p) :
+    properChowPushOver g u₃ u₂ eg p (properChowPushOver f u₂ u₁ ef p x) =
+      properChowPushOver (f ≫ g) u₃ u₁ (by rw [Category.assoc, eg, ef]) p x :=
+  DFunLike.congr_fun (ChangeAmbient.properComp f g u₁ u₂ u₃ ef eg
+    (by rw [Category.assoc, eg, ef]) p) x
+
+private theorem properChowPushOver_congr {W₁ W₂ : Scheme.{u}}
+    [AlgebraicGeometry.IsNoetherian W₁] [AlgebraicGeometry.IsNoetherian W₂]
+    (f₁ f₂ : W₁ ⟶ W₂) [IsProper f₁] [IsProper f₂]
+    (u₂ : W₂ ⟶ Spec (.of k)) (u₁ : W₁ ⟶ Spec (.of k))
+    [LocallyOfFiniteType u₂] [LocallyOfFiniteType u₁]
+    (ef₁ : f₁ ≫ u₂ = u₁) (ef₂ : f₂ ≫ u₂ = u₁)
+    (hf : f₁ = f₂) (p : ℤ) (x : ChowGroup (.ofField u₁) p) :
+    properChowPushOver f₁ u₂ u₁ ef₁ p x = properChowPushOver f₂ u₂ u₁ ef₂ p x :=
+  DFunLike.congr_fun (ChangeAmbient.properPushOver_congr hf u₂ u₁ ef₁ ef₂ p) x
+
 /-- Structure morphism on the common intersection support `pullback iA iB ⟶ Spec k`. -/
 abbrev commonSupportField {S X₁ X₂ : Scheme.{u}}
     (s : S ⟶ Spec (.of k)) (f : S ⟶ X₁) (I₁ : X₁.IdealSheafData)
@@ -457,7 +480,7 @@ private theorem chowCorrespondenceAction_adjoint_aux {X Y : Scheme.{u}}
   exact heval_XY.symm.trans (hcomm.trans (htrans.trans (hswap.trans
     (heval_YX.trans (intersectionDegree_comm sX dX (p + r - (dY : ℤ)) q (by omega) hX _ w)))))
 
-/-- **Fulton, *Intersection Theory*, Proposition 16.1.2(c) (Integral Form)**:
+/-- **Integral degree adjointness** (Fulton, Definitions 16.1.1--2 and Proposition 8.1.1(c)):
 On any smooth proper `k`-schemes `sX : X ⟶ Spec k` (relative dimension `dX`)
 and `sY : Y ⟶ Spec k` (relative dimension `dY`), the correspondence action `Γ_*`
 and the transposed correspondence action `(Γ^t)_*` are adjoint with respect to
@@ -483,19 +506,12 @@ theorem chowCorrespondenceAction_adjoint {X Y : Scheme.{u}}
   @chowCorrespondenceAction_adjoint_aux k _ X Y (noetherianOverField sX) (noetherianOverField sY)
     sX sY _ _ dX dY _ _ p q r hY hX
 
-private def flipBilinear {A B C : Type*} [AddCommGroup A] [AddCommGroup B] [AddCommGroup C]
-    [Module ℚ A] [Module ℚ B] [Module ℚ C] :
-    (A →ₗ[ℚ] B →ₗ[ℚ] C) →ₗ[ℚ] (B →ₗ[ℚ] A →ₗ[ℚ] C) where
-  toFun F := F.flip
-  map_add' F₁ F₂ := by ext b a; rfl
-  map_smul' c F := by ext b a; rfl
-
 private theorem ratMap_one_tmul {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     (f : A →+ B) (a : A) :
     ratMap f ((1 : ℚ) ⊗ₜ[ℤ] a) = (1 : ℚ) ⊗ₜ[ℤ] (f a) := by
   simp [ratMap]
 
-/-- **Fulton, *Intersection Theory*, Proposition 16.1.2(c) (Rational Form)**:
+/-- **Rational degree adjointness** (Fulton, Definitions 16.1.1--2 and Proposition 8.1.1(c)):
 On any smooth proper `k`-schemes `sX : X ⟶ Spec k` (relative dimension `dX`)
 and `sY : Y ⟶ Spec k` (relative dimension `dY`), `rationalCorrespondenceAction`
 and `rationalCorrespondenceTranspose` are adjoint under `rationalIntersectionDegree`:
@@ -527,7 +543,7 @@ theorem rationalCorrespondenceAction_adjoint {X Y : Scheme.{u}}
     (rationalIntersectionDegree sY dY (p + q - (dX : ℤ)) r hY)
   let actT := (rationalCorrespondenceAction sY sX dY p r).comp
     (rationalCorrespondenceTranspose sX sY p)
-  let R_tri := flipBilinear.comp (actT.compr₂
+  let R_tri := (LinearMap.lflip (R₀ := ℚ)).toLinearMap.comp (actT.compr₂
     (rationalIntersectionDegree sX dX q (p + r - (dY : ℤ)) hX).flip)
   have htri : L_tri = R_tri := by
     apply ratMap_ext_one
@@ -536,8 +552,8 @@ theorem rationalCorrespondenceAction_adjoint {X Y : Scheme.{u}}
     intro w₀
     apply ratMap_ext_one
     intro u₀
-    dsimp only [L_tri, R_tri, actT, flipBilinear]
-    simp only [LinearMap.compr₂_apply, LinearMap.comp_apply, LinearMap.coe_mk,
+    dsimp only [L_tri, R_tri, actT]
+    simp only [LinearMap.compr₂_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.lflip_apply, LinearMap.coe_mk,
       AddHom.coe_mk, LinearMap.flip_apply]
     unfold rationalCorrespondenceAction rationalCorrespondenceTranspose
     rw [ratBilinear_tmul, ratMap_one_tmul, ratBilinear_tmul,

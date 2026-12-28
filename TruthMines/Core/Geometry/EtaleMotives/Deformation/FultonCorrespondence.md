@@ -31,6 +31,7 @@ finite-dimensionality or positivity assumption is needed.
 | Trace associativity | `rationalIntersectionDegree_assoc` |
 | Product respecting the degree radicals | `ker_le_rationalToNumericalMul_left`, `ker_le_rationalToNumericalMul_right` |
 | Numerical multiplication and algebra | `numericalIntersectionHom`, `NumericalChowRing`, `numericalChowRingAlgebra` |
+| Canonical surjective graded algebra map | `rationalToNumerical`, `rationalToNumerical_of`, `rationalToNumerical_surjective` |
 | Actual complementary degree of a product | `numericalRingDeg_of_mul` |
 
 ## Correspondences
@@ -59,15 +60,14 @@ numerical Chow groups.
 | --- | --- |
 | Actual integral/rational transpose and involution | `chowCorrespondenceTranspose`, `rationalCorrespondenceTranspose`, `rationalCorrespondenceTranspose_involutive` |
 | Actual integral/rational action | `chowCorrespondenceAction`, `rationalCorrespondenceAction` |
-| Actual integral/rational composition operation | `chowCorrespondenceComp`, `rationalCorrespondenceComp` |
-| Diagonal pulls an exterior class back to its product | `rationalSquareDiagonalPull_exterior` |
 | Integral and rational transpose degree adjointness | `chowCorrespondenceAction_adjoint`, `rationalCorrespondenceAction_adjoint` |
 | Preservation of the numerical radical | `ker_numerical_le_rationalCorrespondenceAction` |
-| Numerical action and adjointness | `numericalCorrespondenceAction`, `numericalSquareCodimAction`, `numericalSquareCodimAction_adjoint` |
+| Numerical action and adjointness | `numericalCorrespondenceAction`, `numericalCorrespondenceAction_mk`, `numericalCorrespondenceAction_adjoint` |
+| Codimension-graded action and numerical ring-degree adjointness | `numericalSquareCodimAction`, `numericalSquareCodimAction_ringDegree_adjoint` |
 
 The correspondence argument remains a **rational Chow class**.
-This chapter does not assert the full category laws of composition,
-a construction of numerical motives, a cohomological action,
+This chapter does not construct a correspondence category,
+numerical motives, a cohomological action,
 or any standard conjecture. In particular, it does not replace a
 canonical adic cycle-class map by an arbitrary linear map.
 

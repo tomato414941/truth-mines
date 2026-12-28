@@ -1,6 +1,8 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FultonCorrespondenceAdjointness
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NumericalChowRing
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FultonCorrespondenceNormalization
 
 /-! # Descent of rational correspondences to numerical Chow groups
 
@@ -55,7 +57,7 @@ theorem numericalCodimPairing_mk {X : Scheme.{u}}
       rationalIntersectionDegree s d ((d : ℤ) - i) ((d : ℤ) - j) (by omega) a b :=
   numericalPairing_mk s d ((d : ℤ) - i) ((d : ℤ) - j) (by omega) a b
 
-private theorem rationalSquareCodimAction_eq {X : Scheme.{u}}
+theorem rationalSquareCodimAction_eq {X : Scheme.{u}}
     (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
     [AlgebraicGeometry.IsNoetherian X]
     (c i j : ℤ) (hj : j = i + c - (d : ℤ))
@@ -67,7 +69,7 @@ private theorem rationalSquareCodimAction_eq {X : Scheme.{u}}
   unfold rationalSquareCodimAction
   rfl
 
-private theorem rationalSquareTranspose_eq {X : Scheme.{u}}
+theorem rationalSquareTranspose_eq {X : Scheme.{u}}
     (s : X ⟶ Spec (.of k)) [LocallyOfFiniteType s] [QuasiCompact s]
     (d : ℕ) (c : ℤ) (Γ : RationalSquareCodimGroup s d c) :
     rationalSquareTranspose s d c Γ =
@@ -184,38 +186,88 @@ def numericalCorrespondenceAction {X Y : Scheme.{u}}
         simp only [LinearMap.smul_apply, Submodule.liftQ_apply, LinearMap.comp_apply,
           map_smul, RingHom.id_apply] }
 
-/-- Codimension-graded numerical correspondence action on `X ×_k X`:
-`CH^c(X ×_k X)_ℚ →ₗ[ℚ] N^i(X)_ℚ →ₗ[ℚ] N^j(X)_ℚ` for `j = i + c - d`. -/
+/-- The descended operation evaluates on a representative as the genuine rational action. -/
+theorem numericalCorrespondenceAction_mk {X Y : Scheme.{u}}
+    (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
+    [IsProper sX] [IsProper sY]
+    (dX dY : ℕ) [SmoothOfRelativeDimension dX sX] [SmoothOfRelativeDimension dY sY]
+    (p q : ℤ) :
+    letI := noetherianOverField sX
+    letI := noetherianOverField sY
+    letI := noetherianOverField (prodStructureMorphism sX sY)
+    ∀ (Γ : RationalChowGroup (.ofField (prodStructureMorphism sX sY)) p)
+      (w : RationalChowGroup (.ofField sX) q),
+      numericalCorrespondenceAction sX sY dX dY p q Γ (Submodule.Quotient.mk w) =
+        Submodule.Quotient.mk (rationalCorrespondenceAction sX sY dX p q Γ w) := by
+  let := noetherianOverField sX
+  let := noetherianOverField sY
+  let := noetherianOverField (prodStructureMorphism sX sY)
+  intro Γ w
+  rfl
+
+/-- General numerical transpose adjointness for arbitrary smooth proper schemes X and Y. -/
+theorem numericalCorrespondenceAction_adjoint {X Y : Scheme.{u}}
+    (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
+    [IsProper sX] [IsProper sY]
+    (dX dY : ℕ) [SmoothOfRelativeDimension dX sX] [SmoothOfRelativeDimension dY sY]
+    (p q r : ℤ)
+    (hY : (p + q - (dX : ℤ)) + r = (dY : ℤ))
+    (hX : q + (p + r - (dY : ℤ)) = (dX : ℤ)) :
+    letI := noetherianOverField sX
+    letI := noetherianOverField sY
+    letI := noetherianOverField (prodStructureMorphism sX sY)
+    letI := noetherianOverField (prodStructureMorphism sY sX)
+    ∀ (Γ : RationalChowGroup (.ofField (prodStructureMorphism sX sY)) p)
+      (w : NumericalChowGroup sX dX q) (u : NumericalChowGroup sY dY r),
+      numericalPairing sY dY (p+q-(dX:ℤ)) r hY
+        (numericalCorrespondenceAction sX sY dX dY p q Γ w) u =
+      numericalPairing sX dX q (p+r-(dY:ℤ)) hX w
+        (numericalCorrespondenceAction sY sX dY dX p r
+          (rationalCorrespondenceTranspose sX sY p Γ) u) := by
+  let := noetherianOverField sX
+  let := noetherianOverField sY
+  let := noetherianOverField (prodStructureMorphism sX sY)
+  let := noetherianOverField (prodStructureMorphism sY sX)
+  intro Γ w u
+  induction w using Submodule.Quotient.induction_on with
+  | _ w =>
+    induction u using Submodule.Quotient.induction_on with
+    | _ u =>
+      rw [numericalCorrespondenceAction_mk, numericalCorrespondenceAction_mk,
+        numericalPairing_mk, numericalPairing_mk]
+      exact rationalCorrespondenceAction_adjoint sX sY dX dY p q r hY hX Γ w u
+
+/-- Canonical index transport for the same numerical Chow group. -/
+def numericalChowIndexTransport {X : Scheme.{u}}
+    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
+    [AlgebraicGeometry.IsNoetherian X] (p q : ℤ) (h : p=q) :
+    NumericalChowGroup s d p →ₗ[ℚ] NumericalChowGroup s d q := by
+  subst h
+  exact LinearMap.id
+
+theorem numericalChowIndexTransport_mk {X : Scheme.{u}}
+    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
+    [AlgebraicGeometry.IsNoetherian X] (p q : ℤ) (h : p=q)
+    (x : RationalChowGroup (.ofField s) p) :
+    numericalChowIndexTransport s d p q h (Submodule.Quotient.mk x) =
+      Submodule.Quotient.mk (rationalChowIndexTransport s p q h x) := by
+  subst h
+  unfold numericalChowIndexTransport rationalChowIndexTransport
+  rfl
+
+/-- The square action is just the general numerical action with its codimension reindexing. -/
 def numericalSquareCodimAction {X : Scheme.{u}}
     (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
     [AlgebraicGeometry.IsNoetherian X]
     (c i j : ℤ) (hj : j = i + c - (d : ℤ)) :
     RationalSquareCodimGroup s d c →ₗ[ℚ]
       NumericalCodimGroup s d i →ₗ[ℚ]
-      NumericalCodimGroup s d j where
-  toFun Γ := (mkNumericalCodim s d i).liftOfSurjective
-    (mkNumericalCodim_surjective s d i)
-    ⟨(mkNumericalCodim s d j).comp (rationalSquareCodimAction s d c i j hj Γ),
-    fun w hw ↦ by
-      rw [LinearMap.mem_ker] at hw ⊢
-      rw [LinearMap.comp_apply]
-      apply (numericalCodimPairing_nondegenerate s d j ((d : ℤ) - j) (by omega)).1
-      intro ubar
-      obtain ⟨u, rfl⟩ := mkNumericalCodim_surjective s d ((d : ℤ) - j) ubar
-      rw [rationalSquareCodimAction_numerical_adjoint s d c i j ((d : ℤ) - j) ((d : ℤ) - i)
-            hj (by omega) (by omega) (by omega) Γ w u,
-          hw, map_zero, LinearMap.zero_apply]⟩
-  map_add' Γ₁ Γ₂ := by
-    apply LinearMap.ext
-    intro wbar
-    obtain ⟨w, rfl⟩ := mkNumericalCodim_surjective s d i wbar
-    simp only [LinearMap.add_apply, LinearMap.equivOfSurjective_apply, LinearMap.comp_apply, map_add]
-  map_smul' q Γ := by
-    apply LinearMap.ext
-    intro wbar
-    obtain ⟨w, rfl⟩ := mkNumericalCodim_surjective s d i wbar
-    simp only [LinearMap.smul_apply, LinearMap.equivOfSurjective_apply, LinearMap.comp_apply,
-      map_smul, RingHom.id_apply]
+      NumericalCodimGroup s d j :=
+  letI := noetherianOverField (prodStructureMorphism s s)
+  (numericalCorrespondenceAction s s d d (((2 * d : ℕ) : ℤ) - c) ((d : ℤ) - i)).compr₂
+    (numericalChowIndexTransport s d
+      ((((2 * d : ℕ) : ℤ) - c) + ((d : ℤ) - i) - (d : ℤ))
+      ((d : ℤ) - j) (by omega))
 
 theorem numericalSquareCodimAction_mk {X : Scheme.{u}}
     (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
@@ -224,8 +276,16 @@ theorem numericalSquareCodimAction_mk {X : Scheme.{u}}
     (Γ : RationalSquareCodimGroup s d c)
     (w : RationalCodimGroup s d i) :
     numericalSquareCodimAction s d c i j hj Γ (mkNumericalCodim s d i w) =
-      mkNumericalCodim s d j (rationalSquareCodimAction s d c i j hj Γ w) :=
-  LinearMap.equivOfSurjective_apply _ _
+      mkNumericalCodim s d j (rationalSquareCodimAction s d c i j hj Γ w) := by
+  let := noetherianOverField (prodStructureMorphism s s)
+  unfold numericalSquareCodimAction
+  change numericalChowIndexTransport s d _ _ (by omega)
+    (numericalCorrespondenceAction s s d d (((2 * d : ℕ) : ℤ) - c) ((d : ℤ) - i)
+       Γ (Submodule.Quotient.mk w)) = Submodule.Quotient.mk (rationalSquareCodimAction s d c i j hj Γ w)
+  have H := numericalCorrespondenceAction_mk s s d d (((2*d:ℕ):ℤ)-c) ((d:ℤ)-i) Γ w
+  refine (congrArg (numericalChowIndexTransport s d _ _ (by omega)) H).trans ?_
+  refine (numericalChowIndexTransport_mk s d _ _ (by omega) _).trans ?_
+  exact congrArg Submodule.Quotient.mk (rationalSquareCodimAction_eq s d c i j hj Γ w).symm
 
 theorem numericalSquareCodimAction_adjoint {X : Scheme.{u}}
     (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]

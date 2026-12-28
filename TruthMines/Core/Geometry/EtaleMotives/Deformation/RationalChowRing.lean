@@ -411,6 +411,8 @@ theorem rationalIntersectionDegree_assoc (p q r i j : ℤ)
 end Proper
 
 section SmoothRationalAlgebra
+set_option backward.isDefEq.respectTransparency false
+set_option backward.isDefEq.respectTransparency.types false
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k))
 variable [IsSeparated s] [LocallyOfFiniteType s] [QuasiCompact s]
@@ -459,10 +461,7 @@ theorem of_rationalCodimMul_eq (i j l : ℤ) (hl : l = i + j)
   change DirectSum.of (RationalCodimGroup s d) (i + j)
       (rationalCodimMul s d i j (i + j) rfl _ x y) = _
   subst hl
-  exact prop_irrel_two
-    (fun e' h' ↦ DirectSum.of (RationalCodimGroup s d) (i + j)
-      (rationalCodimMul s d i j (i + j) e' h' x y))
-    rfl rfl _ h
+  rfl
 
 theorem algebraMap_rationalChowRing_eq (c : ℚ) :
     algebraMap ℚ (rationalChowRing s d) c =

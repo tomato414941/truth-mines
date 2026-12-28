@@ -24,12 +24,13 @@ universe u
 variable {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]
 variable (d : ℕ) [SmoothOfRelativeDimension d s] [AlgebraicGeometry.IsNoetherian X]
 
-private def numericalGroupAtEquiv (p q : ℤ) (h : p + q = d) :
+/-- The canonical identification of the numerical group with its complementary-index presentation. -/
+def numericalGroupAtEquiv (p q : ℤ) (h : p + q = d) :
     NumericalChowGroup s d p ≃ₗ[ℚ] NumericalChowGroupAt s d p q h := by
   obtain rfl : q = (d : ℤ) - p := by omega
   exact LinearEquiv.refl ℚ _
 
-private theorem numericalGroupAtEquiv_mk (p q : ℤ) (h : p + q = d)
+theorem numericalGroupAtEquiv_mk (p q : ℤ) (h : p + q = d)
     (a : RationalChowGroup (.ofField s) p) :
     numericalGroupAtEquiv s d p q h (Submodule.Quotient.mk a) =
       Submodule.Quotient.mk a := by
@@ -73,14 +74,14 @@ theorem numericalPairing_nondegenerate (p q : ℤ) (h : p + q = d) :
     apply hn.1
     intro b
     obtain ⟨b',rfl⟩ := f.surjective b
-    exact ha b'
+    simpa only [numericalPairing, LinearMap.flip_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, e, f] using ha b'
   · intro b hb
     apply f.injective
     rw [map_zero]
     apply hn.2
     intro a
     obtain ⟨a',rfl⟩ := e.surjective a
-    exact hb a'
+    simpa only [numericalPairing, LinearMap.flip_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, e, f] using hb a'
 
 /-- Rational intersection composed with the numerical quotient projection in degree `r`. -/
 def rationalToNumericalMul (p q r : ℤ) (h : p + q = r + d) :
@@ -389,11 +390,8 @@ def numericalRingDeg : NumericalChowRing s d →ₗ[ℚ] ℚ :=
 theorem numericalRingDeg_of_top (z : NumericalCodimGroup s d d) :
     numericalRingDeg s d (DirectSum.of (NumericalCodimGroup s d) d z) =
       numericalCodimPairing s d d 0 (by omega) z (numericalCodimOne s d) := by
-  change numericalCodimPairing s d d 0 (by omega)
-      (DirectSum.component ℚ ℤ (NumericalCodimGroup s d) d
-        (DirectSum.of (NumericalCodimGroup s d) d z))
-      (numericalCodimOne s d) = _
-  rw [numericalCodim_component_of]
+  unfold numericalRingDeg
+  rw [LinearMap.comp_apply, LinearMap.flip_apply, numericalCodim_component_of]
 
 theorem numericalRingDeg_of_mul (i j : ℤ) (hij : i + j = d)
     (x : NumericalCodimGroup s d i) (y : NumericalCodimGroup s d j) :
@@ -407,6 +405,68 @@ theorem numericalRingDeg_of_mul (i j : ℤ) (hij : i + j = d)
   exact (numericalCodimPairing_assoc s d i j 0 d j hij.symm (add_zero j).symm (by omega) hij x y
     (numericalCodimOne s d)).trans
     (congrArg (numericalCodimPairing s d i j hij x) (numericalCodimMul_right_unit s d j y))
+
+/-- The quotient sends each homogeneous geometric product to the descended product. -/
+theorem mkNumericalCodim_mul (i j l : ℤ) (hl : l = i + j)
+    (h : ((d : ℤ) - i) + ((d : ℤ) - j) = ((d : ℤ) - l) + d)
+    (x : RationalCodimGroup s d i) (y : RationalCodimGroup s d j) :
+    mkNumericalCodim s d l (rationalCodimMul s d i j l hl h x y) =
+      numericalCodimMul s d i j l hl (mkNumericalCodim s d i x) (mkNumericalCodim s d j y) :=
+  rfl
+
+/-- The graded projection, obtained from the canonical homogeneous quotient maps. -/
+def rationalToNumericalLinear : rationalChowRing s d →ₗ[ℚ] NumericalChowRing s d :=
+  DirectSum.toModule ℚ ℤ (NumericalChowRing s d)
+    (fun i => (DirectSum.lof ℚ ℤ (NumericalCodimGroup s d) i).comp (mkNumericalCodim s d i))
+
+@[simp] theorem rationalToNumericalLinear_of (i : ℤ) (x : RationalCodimGroup s d i) :
+    rationalToNumericalLinear s d (DirectSum.of (RationalCodimGroup s d) i x) =
+      DirectSum.of (NumericalCodimGroup s d) i (mkNumericalCodim s d i x) := by
+  exact DirectSum.toModule_lof _ _ _
+
+theorem rationalToNumericalLinear_one : rationalToNumericalLinear s d 1 = 1 := by
+  change rationalToNumericalLinear s d (DirectSum.of (RationalCodimGroup s d) 0
+    (rationalCodimOne s d)) = DirectSum.of (NumericalCodimGroup s d) 0 (numericalCodimOne s d)
+  rw [rationalToNumericalLinear_of]
+  rfl
+
+theorem rationalToNumericalLinear_mul (x y : rationalChowRing s d) :
+    rationalToNumericalLinear s d (x*y) = rationalToNumericalLinear s d x *
+      rationalToNumericalLinear s d y := by
+  induction x using DirectSum.induction_on with
+  | zero => simp only [zero_mul,map_zero]
+  | of i a =>
+    induction y using DirectSum.induction_on with
+    | zero => simp only [mul_zero,map_zero]
+    | of j b =>
+      rw [DirectSum.of_mul_of, rationalToNumericalLinear_of, rationalToNumericalLinear_of,
+        rationalToNumericalLinear_of, DirectSum.of_mul_of]
+      exact congrArg (DirectSum.of (NumericalCodimGroup s d) (i+j))
+        (mkNumericalCodim_mul s d i j (i+j) rfl (by omega) a b)
+    | add u v hu hv => rw [mul_add,map_add,map_add,hu,hv,mul_add]
+  | add u v hu hv => rw [add_mul,map_add,map_add,hu,hv,add_mul]
+
+/-- The canonical surjective homomorphism of graded rational algebras. -/
+def rationalToNumerical : rationalChowRing s d →ₐ[ℚ] NumericalChowRing s d :=
+  AlgHom.ofLinearMap (rationalToNumericalLinear s d) (rationalToNumericalLinear_one s d)
+    (rationalToNumericalLinear_mul s d)
+
+@[simp] theorem rationalToNumerical_of (i : ℤ) (x : RationalCodimGroup s d i) :
+    rationalToNumerical s d (DirectSum.of (RationalCodimGroup s d) i x) =
+      DirectSum.of (NumericalCodimGroup s d) i (mkNumericalCodim s d i x) :=
+  rationalToNumericalLinear_of s d i x
+
+theorem rationalToNumerical_surjective : Function.Surjective (rationalToNumerical s d) := by
+  intro y
+  induction y using DirectSum.induction_on with
+  | zero => exact ⟨0,map_zero _⟩
+  | of i b =>
+    obtain ⟨a,rfl⟩ := mkNumericalCodim_surjective s d i b
+    exact ⟨DirectSum.of (RationalCodimGroup s d) i a,rationalToNumerical_of s d i a⟩
+  | add u v hu hv =>
+    obtain ⟨a,rfl⟩ := hu
+    obtain ⟨b,rfl⟩ := hv
+    exact ⟨a+b,map_add _ _ _⟩
 
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal

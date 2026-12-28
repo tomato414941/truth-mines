@@ -1,18 +1,16 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.ProperRefinedProduct
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NumericalChowRing
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RationalChowRing
 
 /-! # Fulton correspondence operations on genuine Chow groups
 
-For smooth proper schemes over a field, the correspondence action,
-composition, and transpose use the actual scheme fiber products and
-Fulton diagonal refined intersection. The transpose is involutive; the
-rational exterior class pulls back to the actual intersection product.
+For smooth proper schemes over a field, the correspondence action
+and transpose use the actual scheme fiber products and
+Fulton diagonal refined intersection. The transpose is involutive.
 See Fulton, Intersection Theory, second edition, Definitions 16.1.1--2
 and Proposition 16.1.1(b). These are operations on Chow groups, not a
-construction of the action on etale cohomology, nor a claim of the full
-category laws for composition. -/
+construction of the action on etale cohomology. -/
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct DirectSum
@@ -104,22 +102,6 @@ def rationalCorrespondenceTranspose {X Y : Scheme.{u}}
   letI := noetherianOverField (prodStructureMorphism sY sX)
   ratMap (chowCorrespondenceTranspose sX sY p)
 
-/-- General composition law for `properChowPushOver` across arbitrary displayed
-structure morphisms over `Spec k`. -/
-theorem properChowPushOver_comp {W₁ W₂ W₃ : Scheme.{u}}
-    [AlgebraicGeometry.IsNoetherian W₁] [AlgebraicGeometry.IsNoetherian W₂]
-    [AlgebraicGeometry.IsNoetherian W₃]
-    (f : W₁ ⟶ W₂) (g : W₂ ⟶ W₃) [IsProper f] [IsProper g]
-    (u₃ : W₃ ⟶ Spec (.of k)) (u₂ : W₂ ⟶ Spec (.of k)) (u₁ : W₁ ⟶ Spec (.of k))
-    [LocallyOfFiniteType u₃] [LocallyOfFiniteType u₂] [LocallyOfFiniteType u₁]
-    (ef : f ≫ u₂ = u₁) (eg : g ≫ u₃ = u₂) (p : ℤ)
-    (x : ChowGroup (.ofField u₁) p) :
-    properChowPushOver g u₃ u₂ eg p (properChowPushOver f u₂ u₁ ef p x) =
-      properChowPushOver (f ≫ g) u₃ u₁ (by rw [Category.assoc, eg, ef]) p x := by
-  subst eg
-  subst ef
-  exact DFunLike.congr_fun (properChowPush_comp f g u₃ p) x
-
 /-- Involutivity `(Γ^t)^t = Γ` of integral correspondence transpose. -/
 theorem chowCorrespondenceTranspose_involutive {X Y : Scheme.{u}}
     (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
@@ -134,10 +116,11 @@ theorem chowCorrespondenceTranspose_involutive {X Y : Scheme.{u}}
   let := noetherianOverField (prodStructureMorphism sY sX)
   intro Γ
   unfold chowCorrespondenceTranspose
-  have hcomp := properChowPushOver_comp
+  have hcomp := DFunLike.congr_fun (ChangeAmbient.properComp
     (pullbackSymmetry sX sY).hom (pullbackSymmetry sY sX).hom
     (prodStructureMorphism sX sY) (prodStructureMorphism sY sX) (prodStructureMorphism sX sY)
-    (pullbackSymmetry_over sX sY) (pullbackSymmetry_over sY sX) p Γ
+    (pullbackSymmetry_over sX sY) (pullbackSymmetry_over sY sX)
+    (by rw [Category.assoc, pullbackSymmetry_over sY sX, pullbackSymmetry_over sX sY]) p) Γ
   have hsym : (pullbackSymmetry sX sY).hom ≫ (pullbackSymmetry sY sX).hom = 𝟙 _ := by
     apply pullback.hom_ext
     · rw [Category.assoc, pullbackSymmetry_hom_comp_fst, pullbackSymmetry_hom_comp_snd,
@@ -173,7 +156,7 @@ theorem rationalCorrespondenceTranspose_involutive {X Y : Scheme.{u}}
   intro Γ
   simp [rationalCorrespondenceTranspose, ratMap, chowCorrespondenceTranspose_involutive]
 
-/-- Fulton, *Intersection Theory*, §16.1.1: Genuine integral Chow correspondence
+/-- Fulton, *Intersection Theory*, Definition 16.1.2: Genuine integral Chow correspondence
 action `Γ_* : CH_p(X ×_k Y) →+ CH_q(X) →+ CH_{p + q - dX}(Y)` on proper `k`-schemes
 with `X` smooth of relative dimension `dX`, defined via `refinedIntersection` on
 `(X ×_k Y) ×_X X` followed by proper projection to `Y`. -/
@@ -223,77 +206,12 @@ def rationalCorrespondenceAction {X Y : Scheme.{u}}
   letI := noetherianOverField (prodStructureMorphism sX sY)
   ratBilinear (chowCorrespondenceAction sX sY dX p q)
 
-/-- Fulton, *Intersection Theory*, §16.1.1: Genuine integral Chow correspondence
-composition `(Γ₁, Γ₂) ↦ Γ₂ ∘ Γ₁ : CH_p(X ×_k Y) →+ CH_q(Y ×_k Z) →+ CH_{p + q - dY}(X ×_k Z)`
-across proper `k`-schemes `X, Y, Z` with `Y` smooth of relative dimension `dY`,
-defined via `refinedIntersection` on `(X ×_k Y) ×_Y (Y ×_k Z)` followed by proper
-projection onto `X ×_k Z`. -/
-def chowCorrespondenceComp {X Y Z : Scheme.{u}}
-    (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k)) (sZ : Z ⟶ Spec (.of k))
-    [IsProper sX] [IsProper sY] [IsProper sZ]
-    (dY : ℕ) [SmoothOfRelativeDimension dY sY]
-    (p q : ℤ) :
-    letI := noetherianOverField (prodStructureMorphism sX sY)
-    letI := noetherianOverField (prodStructureMorphism sY sZ)
-    letI := noetherianOverField (prodStructureMorphism sX sZ)
-    ChowGroup (.ofField (prodStructureMorphism sX sY)) p →+
-      ChowGroup (.ofField (prodStructureMorphism sY sZ)) q →+
-      ChowGroup (.ofField (prodStructureMorphism sX sZ)) (p + q - dY) := by
-  letI := noetherianOverField (prodStructureMorphism sX sY)
-  letI := noetherianOverField (prodStructureMorphism sY sZ)
-  letI := noetherianOverField (prodStructureMorphism sX sZ)
-  let f : pullback sX sY ⟶ Y := pullback.snd sX sY
-  let g : pullback sY sZ ⟶ Y := pullback.fst sY sZ
-  let b : pullback f g ⟶ Spec (.of k) := pullback.fst f g ≫ f ≫ sY
-  letI := noetherianOverField (f ≫ sY)
-  letI := noetherianOverField b
-  let outXZ : pullback f g ⟶ pullback sX sZ :=
-    pullback.lift (pullback.fst f g ≫ pullback.fst sX sY)
-      (pullback.snd f g ≫ pullback.snd sY sZ) (by
-        dsimp only [f, g]
-        rw [Category.assoc, pullback.condition (f := sX) (g := sY),
-            ← Category.assoc, pullback.condition (f := pullback.snd sX sY) (g := pullback.fst sY sZ),
-            Category.assoc, pullback.condition (f := sY) (g := sZ), ← Category.assoc])
-  have houtXZ_over : outXZ ≫ prodStructureMorphism sX sZ = b := by
-    dsimp only [outXZ, prodStructureMorphism, b, f]
-    rw [← Category.assoc, pullback.lift_fst, Category.assoc,
-        pullback.condition (f := sX) (g := sY)]
-  have houtXZ_proper : IsProper outXZ := by
-    have hcomp_prop : IsProper (outXZ ≫ prodStructureMorphism sX sZ) := by
-      rw [houtXZ_over]
-      infer_instance
-    exact (IsProper.comp_iff (f := outXZ) (g := prodStructureMorphism sX sZ)).mp hcomp_prop
-  let P_out := properChowPushOver outXZ (prodStructureMorphism sX sZ) b houtXZ_over (p + q - dY)
-  let tr_f := chowStructureTransport (prodStructureMorphism sX sY) (f ≫ sY)
-    (pullback.condition (f := sX) (g := sY)) p
-  let R := refinedIntersection sY f g dY p q
-  exact (AddMonoidHom.compHom P_out).comp (R.comp tr_f)
-
-/-- Rationalized Fulton correspondence composition
-`(Γ₁, Γ₂) ↦ Γ₂ ∘ Γ₁ : CH_p(X ×_k Y)_ℚ →ₗ[ℚ] CH_q(Y ×_k Z)_ℚ →ₗ[ℚ] CH_{p + q - dY}(X ×_k Z)_ℚ`. -/
-def rationalCorrespondenceComp {X Y Z : Scheme.{u}}
-    (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k)) (sZ : Z ⟶ Spec (.of k))
-    [IsProper sX] [IsProper sY] [IsProper sZ]
-    (dY : ℕ) [SmoothOfRelativeDimension dY sY]
-    (p q : ℤ) :
-    letI := noetherianOverField (prodStructureMorphism sX sY)
-    letI := noetherianOverField (prodStructureMorphism sY sZ)
-    letI := noetherianOverField (prodStructureMorphism sX sZ)
-    RationalChowGroup (.ofField (prodStructureMorphism sX sY)) p →ₗ[ℚ]
-      RationalChowGroup (.ofField (prodStructureMorphism sY sZ)) q →ₗ[ℚ]
-      RationalChowGroup (.ofField (prodStructureMorphism sX sZ)) (p + q - dY) :=
-  letI := noetherianOverField (prodStructureMorphism sX sY)
-  letI := noetherianOverField (prodStructureMorphism sY sZ)
-  letI := noetherianOverField (prodStructureMorphism sX sZ)
-  ratBilinear (chowCorrespondenceComp sX sY sZ dY p q)
-
 attribute [irreducible] chowCorrespondenceTranspose rationalCorrespondenceTranspose
   chowCorrespondenceAction rationalCorrespondenceAction
-  chowCorrespondenceComp rationalCorrespondenceComp
 
 end FultonCorrespondenceCalculus
 
-section ExteriorCorrespondence
+section SquareCycleGroups
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 
@@ -305,80 +223,7 @@ abbrev RationalSquareCodimGroup [LocallyOfFiniteType s] [QuasiCompact s] (d : �
   letI := noetherianOverField (prodStructureMorphism s s)
   RationalChowGroup (.ofField (prodStructureMorphism s s)) (((2 * d : ℕ) : ℤ) - i)
 
-/-- Bi-additive integral exterior product into any propositionally equal sum degree `n = p + q`. -/
-def chowExteriorAt [LocallyOfFiniteType s] [QuasiCompact s]
-    [AlgebraicGeometry.IsNoetherian X] (p q n : ℤ) (hn : n = p + q) :
-    letI := noetherianOverField (prodStructureMorphism s s)
-    ChowGroup (.ofField s) p →+ ChowGroup (.ofField s) q →+
-      ChowGroup (.ofField (prodStructureMorphism s s)) n :=
-  letI := noetherianOverField (prodStructureMorphism s s)
-  by subst hn; exact chowExterior s s p q
-
-private theorem chowExteriorAt_eq_exteriorAtField [LocallyOfFiniteType s] [QuasiCompact s]
-    [AlgebraicGeometry.IsNoetherian X] (p q n : ℤ) (hn : n = p + q)
-    (a : ChowGroup (.ofField s) p) (b : ChowGroup (.ofField s) q) :
-    letI := noetherianOverField (prodStructureMorphism s s)
-    chowExteriorAt s p q n hn a b = exteriorAtField s s p q n hn a b := by
-  subst hn
-  rfl
-
-/-- Rationalized exterior product `w × z ∈ CH^{i + j}(X ×_k X)_ℚ` of codimension-`i`
-and codimension-`j` rational cycles on a `d`-dimensional finite-type `k`-scheme `X`. -/
-def rationalExteriorCorrespondence [LocallyOfFiniteType s] [QuasiCompact s]
-    [AlgebraicGeometry.IsNoetherian X] (d : ℕ) (i j : ℤ) :
-    RationalCodimGroup s d i →ₗ[ℚ] RationalCodimGroup s d j →ₗ[ℚ]
-      RationalSquareCodimGroup s d (i + j) :=
-  letI := noetherianOverField (prodStructureMorphism s s)
-  ratBilinear (chowExteriorAt s ((d : ℤ) - i) ((d : ℤ) - j)
-    (((2 * d : ℕ) : ℤ) - (i + j)) (by omega))
-
-/-- Rationalized refined diagonal pullback `Δ^* : CH^l(X ×_k X)_ℚ →ₗ[ℚ] CH^l(X)_ℚ`. -/
-def rationalSquareDiagonalPull [IsSeparated s] [LocallyOfFiniteType s] [QuasiCompact s]
-    [AlgebraicGeometry.IsNoetherian X] (d : ℕ) [SmoothOfRelativeDimension d s] (l : ℤ) :
-    RationalSquareCodimGroup s d l →ₗ[ℚ] RationalCodimGroup s d l :=
-  letI := noetherianOverField (prodStructureMorphism s s)
-  ratMap (diagonalPull s d ((d : ℤ) - l) (((2 * d : ℕ) : ℤ) - l) (by omega))
-
-/-- Pulling back the rational exterior correspondence `w × z ∈ CH^{i + j}(X ×_k X)_ℚ`
-along the diagonal `Δ : X ⟶ X ×_k X` recovers Fulton's rational intersection product
-`w · z ∈ CH^{i + j}(X)_ℚ`. -/
-theorem rationalSquareDiagonalPull_exterior [IsSeparated s] [LocallyOfFiniteType s]
-    [QuasiCompact s] [AlgebraicGeometry.IsNoetherian X]
-    (d : ℕ) [SmoothOfRelativeDimension d s] (i j : ℤ)
-    (w : RationalCodimGroup s d i) (z : RationalCodimGroup s d j) :
-    rationalSquareDiagonalPull s d (i + j)
-        (rationalExteriorCorrespondence s d i j w z) =
-      rationalCodimMul s d i j (i + j) rfl (by omega) w z := by
-  let := noetherianOverField (prodStructureMorphism s s)
-  let extHom := ratBilinear (chowExteriorAt s ((d : ℤ) - i) ((d : ℤ) - j)
-    (((2 * d : ℕ) : ℤ) - (i + j)) (by omega))
-  let pullHom := ratMap (diagonalPull s d ((d : ℤ) - (i + j))
-    (((2 * d : ℕ) : ℤ) - (i + j)) (by omega))
-  have hhom :
-      extHom.compr₂ pullHom =
-        rationalIntersectionHom s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - (i + j)) (by omega) := by
-    apply ratMap_ext_one
-    intro a
-    apply ratMap_ext_one
-    intro b
-    rw [LinearMap.compr₂_apply]
-    dsimp only [extHom, pullHom]
-    rw [ratBilinear_tmul, rationalIntersectionHom_tmul, one_mul]
-    change (1 : ℚ) ⊗ₜ[ℤ]
-        diagonalPull s d ((d : ℤ) - (i + j)) (((2 * d : ℕ) : ℤ) - (i + j)) (by omega)
-          (chowExteriorAt s ((d : ℤ) - i) ((d : ℤ) - j)
-            (((2 * d : ℕ) : ℤ) - (i + j)) (by omega) a b) =
-      (1 : ℚ) ⊗ₜ[ℤ]
-        intersectionHom s d ((d : ℤ) - i) ((d : ℤ) - j) ((d : ℤ) - (i + j)) (by omega) a b
-    congr 1
-    rw [chowExteriorAt_eq_exteriorAtField]
-    exact (intersectionHom_eq_intersectionAt s d ((d : ℤ) - i) ((d : ℤ) - j)
-      ((d : ℤ) - (i + j)) (((2 * d : ℕ) : ℤ) - (i + j)) (by omega) (by omega) a b).symm
-  exact DFunLike.congr_fun (DFunLike.congr_fun hhom w) z
-
-attribute [irreducible] rationalExteriorCorrespondence rationalSquareDiagonalPull
-
-end ExteriorCorrespondence
+end SquareCycleGroups
 
 /-- Cycle-dimension index transport on `RationalChowGroup (.ofField u)`. -/
 def rationalChowIndexTransport {k : Type u} [Field k] {W : Scheme.{u}}
