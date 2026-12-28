@@ -29,8 +29,8 @@ local notation "O" => integers F
 local notation "B" => monogenicLocalProduct4 P v
 local notation "Z" => monogenicLocalProductIntegers4 P v
 local notation "W" => Place.Above (algebraMap ℚ (monogenicRationalAlgebra4 P)) (Place.fin v)
-local notation "R" => localOrbitalRep4 P v γ hγ
-local notation "L" => localOrbitalEval4 P v γ hγ
+local notation "Rep" => localOrbitalRep4 P v γ hγ
+local notation "Eval" => localOrbitalEval4 P v γ hγ
 local notation "E" => localOrbitalCentralizerEquiv4 P v γ hγ
 
 @[reducible] local instance localUnitAboveAlgebra4 (w : W) : NormedAlgebra F w.val.Completion := Place.Above.algebra w
@@ -40,29 +40,29 @@ local instance localUnitAboveUltra4 (w : W) : IsUltrametricDist w.val.Completion
   change IsUltrametricDist (Place.Completion (Place.fin z.val))
   infer_instance
 
-theorem localOrbitalRep4_injective : Function.Injective R := by
+theorem localOrbitalRep4_injective : Function.Injective Rep := by
   intro x y h
-  apply L.injective
+  apply (localOrbitalEval4 P v γ hγ).injective
   rw [localOrbitalEval4_apply,localOrbitalEval4_apply,h]
 
 /-- Integral characteristic coefficients force actual integrality in
 every component of the genuine completed field product. -/
-theorem localOrbitalRep4_integral (x : B) (hx : ∀ j, ‖(R x).charpoly.coeff j‖≤1) : x ∈ Z := by
-  let p := (R x).charpoly
+theorem localOrbitalRep4_integral (x : B) (hx : ∀ j, ‖(Rep x).charpoly.coeff j‖≤1) : x ∈ Z := by
+  let p := (Rep x).charpoly
   have hroot : Polynomial.aeval x p=0 := by
     apply localOrbitalRep4_injective P v γ hγ
-    rw [Polynomial.aeval_algHom_apply,map_zero,Matrix.aeval_self_charpoly]
+    rw [←Polynomial.aeval_algHom_apply,map_zero,Matrix.aeval_self_charpoly]
   have hl : p ∈ lifts (algebraMap O F) := by
     rw [lifts_iff_coeff_lifts]
     exact fun j => ⟨⟨_,Local.mem_integers.mpr (hx j)⟩,rfl⟩
-  obtain ⟨q,hq,_,hm⟩ := lifts_and_natDegree_eq_and_monic hl (R x).charpoly_monic
+  obtain ⟨q,hq,_,hm⟩ := lifts_and_natDegree_eq_and_monic hl (Rep x).charpoly_monic
   apply (localProduct_mem_integer4 P v x).mpr
   intro w
   apply (Local.isIntegral_iff_norm_le (Algebra.IsAlgebraic.isAlgebraic (R := F) (x w))).mp
   refine ⟨q,hm,?_⟩
   rw [← aeval_map_algebraMap F, hq]
   have hw := congrArg (Pi.evalAlgHom F (fun w : W => w.val.Completion) w) hroot
-  rw [Polynomial.aeval_algHom_apply,map_zero] at hw
+  rw [←Polynomial.aeval_algHom_apply,map_zero] at hw
   exact hw
 
 private theorem inverseIntegralCharpoly4 (g : Matrix.GeneralLinearGroup (Fin 4) F)
@@ -78,14 +78,14 @@ private theorem inverseIntegralCharpoly4 (g : Matrix.GeneralLinearGroup (Fin 4) 
 hyperspecial lattice in the actual four-dimensional vector space. -/
 theorem exists_localOrbitalIntegerMatrix4 :
     ∃ g : FinitePlaceGL 4 v, matrixLattice g =
-      (localProductIntegerLattice4 P v).map (L.restrictScalars O).toLinearMap := by
+      (localProductIntegerLattice4 P v).map ((localOrbitalEval4 P v γ hγ).restrictScalars O).toLinearMap := by
   let N := localProductIntegerLattice4 P v
-  let M := N.map (L.restrictScalars O).toLinearMap
+  let M := N.map ((localOrbitalEval4 P v γ hγ).restrictScalars O).toLinearMap
   have hf : M.FG := (localProductIntegerLattice4_fg P v).map _
   have hs : Submodule.span F (M : Set (Fin 4 → F))=⊤ := by
-    change Submodule.span F (L '' (N : Set B))=⊤
+    change Submodule.span F (Eval '' (N : Set B))=⊤
     rw [←Submodule.map_span,localProductIntegerLattice4_full P v,Submodule.map_top,
-      LinearMap.range_eq_top.mpr L.surjective]
+      LinearMap.range_eq_top.mpr (localOrbitalEval4 P v γ hγ).surjective]
   exact exists_matrixLattice4 M ⟨hf,hs⟩
 
 /-- In the genuine centralizer, the frozen integral characteristic-unit
@@ -102,7 +102,7 @@ theorem localOrbitalUnitLocus4 (u : Bˣ) :
     · rw [←localOrbitalCentralizerEquiv4_val]
       exact hc
     · rw [show u.inv = (u⁻¹).val from rfl,←localOrbitalCentralizerEquiv4_val,map_inv]
-      exact inverseIntegralCharpoly4 (E u).val hc hd
+      exact inverseIntegralCharpoly4 v (E u).val hc hd
   · rintro ⟨hu,hui⟩
     obtain ⟨g,hg⟩ := exists_localOrbitalIntegerMatrix4 P v γ hγ
     let t := (E u).val
@@ -113,13 +113,13 @@ theorem localOrbitalUnitLocus4 (u : Bˣ) :
         rw [hg] at hy ⊢
         obtain ⟨z,hz,rfl⟩ := Submodule.mem_map.mp hy
         refine Submodule.mem_map.mpr ⟨u.val*z,(monogenicLocalProductIntegers4 P v).mul_mem hu hz,?_⟩
-        change L (u.val*z)=t.val *ᵥ L z
+        change Eval (u.val*z)=t.val *ᵥ Eval z
         rw [localOrbitalEval4_mul,←localOrbitalCentralizerEquiv4_val]
       · intro y hy
         rw [hg] at hy ⊢
         obtain ⟨z,hz,rfl⟩ := Submodule.mem_map.mp hy
         refine Submodule.mem_map.mpr ⟨u.inv*z,(monogenicLocalProductIntegers4 P v).mul_mem hui hz,?_⟩
-        change L (u.inv*z)=t.inv *ᵥ L z
+        change Eval (u.inv*z)=t.inv *ᵥ Eval z
         rw [localOrbitalEval4_mul,show u.inv=(u⁻¹).val from rfl,
           ←localOrbitalCentralizerEquiv4_val,map_inv]
         rfl
