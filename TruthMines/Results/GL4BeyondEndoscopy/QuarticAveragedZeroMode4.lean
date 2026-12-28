@@ -42,16 +42,16 @@ def rationalFinResidueEquiv4 (m : ℕ) (hm : 0<m) :
 
 theorem rationalFinResidueEquiv4_apply (m : ℕ) (hm : 0<m) (i : Fin m) :
     rationalFinResidueEquiv4 m hm i = Ideal.Quotient.mk (rationalIndexIdeal4 m) ((i:ℕ):A) := by
-  letI : NeZero m := ⟨hm.ne'⟩
+  let : NeZero m := ⟨hm.ne'⟩
   apply (rationalResidueRingEquiv4 m).injective
   rw [rationalResidueRingEquiv4_natCast]
   change (rationalResidueRingEquiv4 m) ((rationalResidueRingEquiv4 m).symm ((ZMod.finEquiv m) i))=_
   rw [RingEquiv.apply_symm_apply]
   rcases m with _|m
   · omega
-  change i=Nat.cast (R := Fin (m+1)) i.val
-  apply Fin.ext
-  rw [Fin.val_natCast,Nat.mod_eq_of_lt i.isLt]
+  apply ZMod.val_injective (m+1)
+  rw [ZMod.val_natCast_of_lt i.isLt]
+  rfl
 
 theorem rationalResidueEq_dvd4 (m : ℕ) (x y : A)
     (h : Ideal.Quotient.mk (rationalIndexIdeal4 m) x=Ideal.Quotient.mk (rationalIndexIdeal4 m) y) :

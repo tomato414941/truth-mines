@@ -370,7 +370,7 @@ theorem companionFrameIntegral4_integrable_sign (f : RealGL4 → ℂ) (hf : IsAd
   have he0 : ε≠0 := by intro h; rw [h,abs_zero] at hε; norm_num at hε
   have hF := (archTrivialTrace4_eq_quarticSlices f hf).1.prod_right_ae
   have hExp : (1:ℝ)<Real.exp 1 := Real.one_lt_exp_iff.mpr zero_lt_one
-  obtain ⟨c,hc,hs,hI⟩ : ∃ c : ℝ, |c|∈Icc 1 (Real.exp 1) ∧ c=|c|*ε ∧
+  obtain ⟨c,hc,hs,hI⟩ : ∃ c : ℝ, |c|∈Icc 1 (Real.exp 1) ∧ c = |c| * ε ∧
       Integrable (quarticSliceIntegrand4 f c) := by
     rcases eq_or_ne ε 1 with rfl|he
     · let S := Ioo (1:ℝ) (Real.exp 1)
@@ -430,7 +430,7 @@ theorem normalizedOrbital_measurable4 (f : RealGL4 → ℂ) (hf : Measurable f)
   have hD : Continuous (fun b : Fin 3→ℝ=>quarticDiscPoly b ε) := by
     unfold quarticDiscPoly
     fun_prop
-  exact (measurable_companionFrameIntegral4 f hf ε hε).ite (hD.measurable measurableSet_singleton).compl measurable_const
+  exact (measurable_companionFrameIntegral4 f hf ε hε).ite (hD.measurable (measurableSet_singleton (0:ℝ))).compl measurable_const
 
 theorem normalizedOrbital_integrable4 (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTest4 f)
     (ε : ℝ) (hε : |ε|=1) : Integrable (archNormalizedOrbital4 f ε) := by
