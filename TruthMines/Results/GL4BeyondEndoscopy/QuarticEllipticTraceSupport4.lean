@@ -5,6 +5,7 @@ public import TruthMines.Results.GL4BeyondEndoscopy.QuarticArchRescale4
 public import TruthMines.Results.GL4BeyondEndoscopy.PrincipalCompactSupport4
 public import TruthMines.Results.GL4BeyondEndoscopy.RegularCentralizerUnitCompact4
 public import TruthMines.Results.GL4BeyondEndoscopy.RationalQuarticClasses4
+public import TruthMines.Results.GL4BeyondEndoscopy.LocalOrbitalConjugacy4
 
 /-! # Compact coefficient support and exact finite arithmetic sampling -/
 

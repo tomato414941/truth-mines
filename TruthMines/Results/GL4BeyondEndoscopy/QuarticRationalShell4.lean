@@ -103,6 +103,26 @@ theorem rationalDetFromShellOrders4 (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ)
   · right
     exact (div_eq_iff hpow).mp h1 |>.trans (neg_one_mul _)
 
+/-- Conversely, a determinant of the specified magnitude belongs to
+every prescribed local determinant-order shell. -/
+theorem rationalDetOrdersFromShell4 (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ)
+    (p : ℕ) (hp : p.Prime) (k : ℕ) (ε : ℤ) (hε : ε=1∨ε= -1)
+    (hd : γ.val.det=(ε:ℚ)*(p:ℚ)^k) (v : FinPlace ℚ) :
+    v.ord (Matrix.GeneralLinearGroup.det (embedFinitePlaceGL4 v γ))=
+      if v=ratPlaceOfPrime p hp then (k:ℤ) else 0 := by
+  apply (v.ord_eq_iff _ _).mpr
+  have hm : (Matrix.GeneralLinearGroup.det (embedFinitePlaceGL4 v γ)).val =
+      algebraMap ℚ (Place.fin v).Completion γ.val.det := by
+    change (γ.val.map (algebraMap ℚ (Place.fin v).Completion)).det = _
+    exact (RingHom.map_det _ _).symm
+  rw [hm,Place.norm_algebraMap (Place.fin v),Place.abv_fin,hd,map_mul,map_pow,rationalPrimeAbv4]
+  have hε' : v.abv (ε:ℚ)=1 := by
+    rcases hε with rfl|rfl <;> simp
+  rw [hε',one_mul,rationalStep4]
+  by_cases hv : v=ratPlaceOfPrime p hp
+  · rw [ite_eq_left hv,ite_eq_left hv,hv,ratPlaceOfPrime_resPrime4,_root_.zpow_neg,zpow_natCast,inv_pow]
+  · simp [hv]
+
 theorem rationalCharpolyIntegral4 (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ)
     (h : ∀ v : FinPlace ℚ, ∃ g : FinitePlaceGL 4 v,
       g⁻¹*embedFinitePlaceGL4 v γ*g∈GodementJacquet.integralMatrixTest v) (j : ℕ) :
