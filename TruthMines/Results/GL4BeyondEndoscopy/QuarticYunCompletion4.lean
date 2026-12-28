@@ -26,6 +26,7 @@ private theorem gammaReal_analytic4 (s : ℂ) (hs : 0<s.re) :
     AnalyticAt ℂ Complex.Gammaℝ s := by
   have ha := Complex.differentiable_Gammaℝ_inv.analyticAt s
   have he := ha.inv (inv_ne_zero (Complex.Gammaℝ_ne_zero_of_re_pos hs))
+  change AnalyticAt ℂ (fun t : ℂ => (Complex.Gammaℝ t)⁻¹⁻¹) s at he
   simpa only [inv_inv] using he
 
 private theorem natCpowLinear_analytic4 (d : ℕ) (hd : d≠0) (s k : ℂ) :
@@ -39,7 +40,10 @@ private theorem quarticGamma_analytic4 (r : ℕ) (s : ℂ) (hs : 0<s.re) :
     AnalyticAt ℂ (quarticYunGamma r) s := by
   have h₁ := gammaReal_analytic4 s hs
   have h₂ := gammaReal_analytic4 (s+1) (by simp; linarith)
-  exact (h₁.pow _).mul ((h₂.comp ((analyticAt_id : AnalyticAt ℂ id s).add analyticAt_const)).pow _)
+  have hb : AnalyticAt ℂ (fun z : ℂ => z+1) s :=
+    (analyticAt_id : AnalyticAt ℂ id s).add analyticAt_const
+  have hc : AnalyticAt ℂ (fun z : ℂ => Complex.Gammaℝ (z+1)) s := h₂.comp hb
+  exact (h₁.pow _).mul (hc.pow _)
 
 section Quartic
 variable (a : Fin 3 → ℤ) (c : ℤ)
@@ -49,7 +53,7 @@ local notation "E₀" => monogenicRationalAlgebra4 P
 variable [Fact (Irreducible ((steinbergCharPoly 4 a c).map (algebraMap ℤ ℚ)))]
 variable [NumberField (monogenicRationalAlgebra4 (steinbergCharPoly 4 a c))]
 local notation "r" => quarticRealSignatureR2 (fun i => (a i:ℝ)) (c:ℝ)
-local notation "d" => (NumberField.discr E₀).natAbs
+local notation "d" => Int.natAbs (NumberField.discr E₀)
 local notation "I" => globalYunIndex4 P (quarticMonic4 a c)
 local notation "C" => globalYunConductorCorrection4 P (quarticMonic4 a c)
 
@@ -211,6 +215,7 @@ theorem quarticYunEntireCompletion4 :
     patchEntireReflection4 _ (yunCompletion_positive_analytic4 a c L hL)
       (yunCompletion_strip_reflect4 a c L hL hEq),?_⟩
   intro s hs
+  change HasSum _ (C s*L s)
   rw [hEq s hs]
   exact quarticYunReduced4_hasSum a c s hs
 
