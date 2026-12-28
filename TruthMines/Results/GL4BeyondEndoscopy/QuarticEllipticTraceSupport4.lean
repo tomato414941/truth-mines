@@ -46,8 +46,9 @@ theorem normalizedOrbital_compactCoefficients4 (f : RealGL4→ℂ) (hf : IsAdmis
   by_contra hne
   let g := companionFrameOrbit4 b ε hc u
   have hpoly : g.val.charpoly=steinbergCharPoly 4 b ε := by
-    dsimp [g,companionFrameOrbit4]
-    rw [Matrix.charpoly_units_conj,quarticCompanionGL4_val,quarticCompanion_charpoly4]
+    change ((unitsOfMatrix4 (freeFrame4 u))*quarticCompanionGL4 b ε hc*
+      (unitsOfMatrix4 (freeFrame4 u))⁻¹).val.charpoly=_
+    rw [gl4_groupConj_charpoly,quarticCompanionGL4_val,quarticCompanion_charpoly4]
   have hdet : g.val.det=ε := by
     have hh := congrArg (fun q : ℝ[X]=>q.coeff 0) hpoly
     have hd := Matrix.det_eq_sign_charpoly_coeff g.val
@@ -71,7 +72,7 @@ theorem finite_rescaledIntegerSample4 (p k : ℕ) (hp : p.Prime)
   choose R hR using hbound
   let B (i : Fin 3) : ℤ := ⌈R i/r i⌉
   let S := Set.pi Set.univ (fun i : Fin 3 => Set.Icc (-B i) (B i))
-  have hS : S.Finite := Set.finite_pi' fun i => Set.finite_Icc _ _
+  have hS : S.Finite := Set.Finite.pi fun i => Set.finite_Icc _ _
   apply hS.subset
   intro a ha
   apply Set.mem_pi.mpr
