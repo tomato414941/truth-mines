@@ -361,4 +361,82 @@ theorem archTrivialTrace4_eq_discMoment_zero (f : RealGL4 → ℂ) (hf : IsAdmis
   rw [Finset.sum_insert (by norm_num),Finset.sum_singleton,hMoment 1 one_ne_zero,
     hMoment (-1) (neg_ne_zero.mpr one_ne_zero)]
 
+/-- Absolute integrability on each determinant-sign slice follows from
+the actual group Haar integral and positive-center dilation, not from a
+falsely assumed global pointwise regularity at the discriminant. -/
+theorem companionFrameIntegral4_integrable_sign (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTest4 f)
+    (ε : ℝ) (hε : |ε|=1) :
+    Integrable (fun b => companionFrameIntegral4 f b ε (by intro h; rw [h,abs_zero] at hε; norm_num at hε)) := by
+  have he0 : ε≠0 := by intro h; rw [h,abs_zero] at hε; norm_num at hε
+  have hF := (archTrivialTrace4_eq_quarticSlices f hf).1.prod_right_ae
+  have hExp : (1:ℝ)<Real.exp 1 := Real.one_lt_exp_iff.mpr zero_lt_one
+  obtain ⟨c,hc,hs,hI⟩ : ∃ c : ℝ, |c|∈Icc 1 (Real.exp 1) ∧ c=|c|*ε ∧
+      Integrable (quarticSliceIntegrand4 f c) := by
+    rcases eq_or_ne ε 1 with rfl|he
+    · let S := Ioo (1:ℝ) (Real.exp 1)
+      have hS : volume S≠0 := by
+        rw [show S=Ioo (1:ℝ) (Real.exp 1) from rfl,Real.volume_Ioo]
+        exact (ENNReal.ofReal_pos.mpr (sub_pos.mpr hExp)).ne'
+      obtain ⟨c,hc,hI⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hS
+        (ae_restrict_of_ae hF)
+      exact ⟨c,by rw [abs_of_pos (zero_lt_one.trans hc.1)]; exact ⟨hc.1.le,hc.2.le⟩,
+        by rw [abs_of_pos (zero_lt_one.trans hc.1),mul_one],hI⟩
+    · have hε' : ε= -1 := (abs_eq_abs.mp (hε.trans (abs_one.symm))).resolve_left he
+      let S := Ioo (-(Real.exp 1)) (-1:ℝ)
+      have hS : volume S≠0 := by
+        rw [show S=Ioo (-(Real.exp 1)) (-1:ℝ) from rfl,Real.volume_Ioo]
+        exact (ENNReal.ofReal_pos.mpr (sub_pos.mpr (neg_lt_neg hExp))).ne'
+      obtain ⟨c,hc,hI⟩ := Measure.exists_mem_of_measure_ne_zero_of_ae hS
+        (ae_restrict_of_ae hF)
+      exact ⟨c,by rw [abs_of_neg (hc.2.trans (by norm_num))]; exact ⟨by linarith [hc.2],by linarith [hc.1]⟩,
+        by rw [hε',abs_of_neg (hc.2.trans (by norm_num)),mul_neg_one,neg_neg],hI⟩
+  have hc0 : c≠0 := abs_ne_zero.mp (ne_of_gt (zero_lt_one.trans_le hc.1))
+  have hpoint : quarticSliceIntegrand4 f c = fun b => (|c|⁻¹^4:ℝ) • companionFrameIntegral4 f b c hc0 := by
+    funext b
+    exact dite_eq_left hc
+  rw [hpoint] at hI
+  have hJ : Integrable (fun b=>companionFrameIntegral4 f b c hc0) :=
+    (integrable_smul_iff (pow_ne_zero _ (inv_ne_zero (abs_ne_zero.mpr hc0))) _).mp hI
+  let r := Real.sqrt (Real.sqrt |c|)
+  obtain ⟨hr,hr4⟩ := real_fourthRoot4 c hc0
+  change 0<r at hr
+  change r^4=|c| at hr4
+  have hrc : r^4*ε=c := by rw [hr4,←hs]
+  let A := quarticCoefficientScaleLinear4 r
+  have hAmeas : Measurable A := A.continuous_on_pi.measurable
+  have hJmap : Integrable (fun b=>companionFrameIntegral4 f b c hc0) (Measure.map A volume) := by
+    rw [quarticCoefficientScaleLinear4_map r hr]
+    exact hJ.smul_measure ENNReal.ofReal_ne_top
+  have hcomp := hJmap.comp_aemeasurable hAmeas.aemeasurable
+  have he : (fun b=>companionFrameIntegral4 f b c hc0) ∘ A =
+      fun b=> (r^6:ℝ) • companionFrameIntegral4 f b ε he0 := by
+    funext b
+    change companionFrameIntegral4 f (A b) c hc0=_
+    rw [quarticCoefficientScaleLinear4_apply]
+    simpa only [hrc] using companionFrameIntegral4_dilate f
+      (admissibleArchTest4_continuous f hf).measurable hf.center_inv r hr b ε he0
+  rw [he] at hcomp
+  exact (integrable_smul_iff (pow_ne_zero _ hr.ne') _).mp hcomp
+
+theorem normalizedOrbital_measurable4 (f : RealGL4 → ℂ) (hf : Measurable f)
+    (ε : ℝ) (hε : ε≠0) : Measurable (archNormalizedOrbital4 f ε) := by
+  have he : archNormalizedOrbital4 f ε = fun b =>
+      if quarticDiscPoly b ε≠0 then companionFrameIntegral4 f b ε hε else 0 := by
+    funext b
+    by_cases h : quarticDiscPoly b ε≠0
+    · rw [ite_eq_left h,archNormalizedOrbital4_eq_frameIntegral f hf b ε hε h]
+    · simp [archNormalizedOrbital4,h]
+  rw [he]
+  have hD : Continuous (fun b : Fin 3→ℝ=>quarticDiscPoly b ε) := by
+    unfold quarticDiscPoly
+    fun_prop
+  exact (measurable_companionFrameIntegral4 f hf ε hε).ite (hD.measurable measurableSet_singleton).compl measurable_const
+
+theorem normalizedOrbital_integrable4 (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTest4 f)
+    (ε : ℝ) (hε : |ε|=1) : Integrable (archNormalizedOrbital4 f ε) := by
+  have he0 : ε≠0 := by intro h; rw [h,abs_zero] at hε; norm_num at hε
+  apply (companionFrameIntegral4_integrable_sign f hf ε hε).congr
+  filter_upwards [ae_quarticDiscriminant_nonzero4 ε he0] with b hb
+  exact (archNormalizedOrbital4_eq_frameIntegral f (admissibleArchTest4_continuous f hf).measurable b ε he0 hb).symm
+
 end TruthMines.Results.GL4BeyondEndoscopy
