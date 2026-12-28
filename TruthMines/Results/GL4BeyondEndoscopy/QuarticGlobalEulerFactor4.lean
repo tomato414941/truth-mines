@@ -61,6 +61,7 @@ theorem quarticCentralizerVolume4 :
 def quarticShellWeight4 (p : ℕ) (hp : p.Prime) (k : ℕ) : ℂ :=
   ((((residueCardSqrt (ratPlaceOfPrime p hp))⁻¹ : ℂˣ)^(3*k) : ℂ))
 
+include hγ in
 theorem globalFiniteOrbitalFactor4 (p : ℕ) (hp : p.Prime) (k : ℕ)
     (hd : ∀ v : FinPlace ℚ, v.ord (Matrix.GeneralLinearGroup.det (embedFinitePlaceGL4 v γ))=
       if v=ratPlaceOfPrime p hp then (k:ℤ) else 0) :
@@ -86,7 +87,6 @@ theorem quarticShellWeight4_dilation (p : ℕ) (hp : p.Prime) (k : ℕ) :
     quarticShellWeight4 p hp k = ((((p:ℝ)^(-(k:ℝ)/4))^6 : ℝ):ℂ) := by
   have hpR : (0:ℝ)<p := by exact_mod_cast hp.pos
   unfold quarticShellWeight4
-  rw [Units.val_pow_eq_pow_val,Units.val_inv_eq_inv_val]
   change ((Real.sqrt ((ratPlaceOfPrime p hp).asIdeal.absNorm : ℝ):ℂ)⁻¹)^(3*k)=_
   rw [ratPlaceOfPrime_absNorm4,←Complex.ofReal_inv,←Complex.ofReal_pow]
   congr 1
