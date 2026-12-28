@@ -73,14 +73,17 @@ theorem localProduct_mem_integer4 (x : B) :
 actual étale algebra. -/
 def localProductIntegerLattice4 : Submodule O B where
   carrier := Z
-  zero_mem' := Z.zero_mem
-  add_mem' := Z.add_mem
+  zero_mem' := (monogenicLocalProductIntegers4 P v).zero_mem
+  add_mem' := (monogenicLocalProductIntegers4 P v).add_mem
   smul_mem' a x hx := by
     apply (localProduct_mem_integer4 P v _).mpr
     intro w
     change ‖(a:F) • x w‖ ≤ 1
     exact (norm_smul_le _ _).trans
-      (mul_le_one₀ (Local.mem_integers.mp a.property) (norm_nonneg _) ((localProduct_mem_integer4 P v x).mp hx w))
+      (by
+        have ha := Local.mem_integers.mp a.property
+        have hx' := (localProduct_mem_integer4 P v x).mp hx w
+        nlinarith [mul_nonneg (sub_nonneg.mpr ha) (norm_nonneg (x w))])
 
 theorem localProductIntegerLattice4_fg : (localProductIntegerLattice4 P v).FG := by
   let L := localProductIntegerLattice4 P v
@@ -99,17 +102,18 @@ theorem localProductIntegerLattice4_fg : (localProductIntegerLattice4 P v).FG :=
       exact ⟨fun w => ⟨x w,Local.mem_integers.mpr (hx w)⟩,rfl⟩
   have hfin (w : W) : Module.Finite O (integers w.val.Completion) := inferInstance
   let : ∀ w : W, Module.Finite O (integers w.val.Completion) := hfin
+  change L.FG
   rw [←he]
   exact LinearMap.fg_range f
 
 theorem localProductIntegerLattice4_full : Submodule.span F (localProductIntegerLattice4 P v : Set B)=⊤ := by
   apply top_unique
   intro x _
-  obtain ⟨u,hu,hun⟩ := exists_norm_lt_one F
+  obtain ⟨u,hu,hun⟩ := NormedField.exists_norm_lt_one F
   let S := Submodule.span F (localProductIntegerLattice4 P v : Set B)
   have ht : Tendsto (fun k : ℕ => u^k • x) atTop (𝓝 (0:B)) := by
     simpa using (tendsto_pow_atTop_nhds_zero_of_norm_lt_one hun).smul_const x
-  have hn : Z ∈ 𝓝 (0:B) := (monogenicLocalProductIntegers4_isOpen P v).mem_nhds Z.zero_mem
+  have hn : Z ∈ 𝓝 (0:B) := (monogenicLocalProductIntegers4_isOpen P v).mem_nhds (monogenicLocalProductIntegers4 P v).zero_mem
   obtain ⟨k,hk⟩ := (ht.eventually_mem hn).exists
   have hy : u^k • x ∈ S := Submodule.subset_span hk
   have hu' : u^k≠0 := pow_ne_zero _ (norm_pos_iff.mp hu)
