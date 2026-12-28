@@ -46,7 +46,8 @@ variable (a : Fin 3 → ℤ) (c : ℤ)
 local notation "P" => steinbergCharPoly 4 a c
 local notation "p" => (Polynomial.map (algebraMap ℤ ℚ) P)
 local notation "E₀" => monogenicRationalAlgebra4 P
-variable [Fact (Irreducible p)] [NumberField E₀]
+variable [Fact (Irreducible ((steinbergCharPoly 4 a c).map (algebraMap ℤ ℚ)))]
+variable [NumberField (monogenicRationalAlgebra4 (steinbergCharPoly 4 a c))]
 local notation "r" => quarticRealSignatureR2 (fun i => (a i:ℝ)) (c:ℝ)
 local notation "d" => (NumberField.discr E₀).natAbs
 local notation "I" => globalYunIndex4 P (quarticMonic4 a c)

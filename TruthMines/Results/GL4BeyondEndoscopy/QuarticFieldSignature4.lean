@@ -19,7 +19,8 @@ variable (a : Fin 3 → ℤ) (c : ℤ)
 local notation "P" => steinbergCharPoly 4 a c
 local notation "p" => (Polynomial.map (algebraMap ℤ ℚ) P)
 local notation "E₀" => monogenicRationalAlgebra4 P
-variable [Fact (Irreducible p)] [NumberField E₀]
+variable [Fact (Irreducible ((steinbergCharPoly 4 a c).map (algebraMap ℤ ℚ)))]
+variable [NumberField (monogenicRationalAlgebra4 (steinbergCharPoly 4 a c))]
 local notation "D" => quarticDiscPoly (fun i => (a i:ℝ)) (c:ℝ)
 local notation "n" => InfinitePlace.nrComplexPlaces E₀
 

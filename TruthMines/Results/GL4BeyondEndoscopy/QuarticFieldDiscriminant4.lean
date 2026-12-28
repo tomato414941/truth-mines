@@ -22,12 +22,13 @@ variable (a : Fin 3 → ℤ) (c : ℤ)
 local notation "P" => steinbergCharPoly 4 a c
 local notation "p" => (Polynomial.map (algebraMap ℤ ℚ) P)
 local notation "E₀" => monogenicRationalAlgebra4 P
-variable [Fact (Irreducible p)] [NumberField E₀]
-
 theorem quarticMonic4 : (P).Monic :=
   steinbergCharPoly_monic (n:=4) (by decide) a c
 theorem quarticDegree4 : (P).natDegree=4 :=
   steinbergCharPoly_natDegree (n:=4) (by decide) a c
+
+variable [Fact (Irreducible ((steinbergCharPoly 4 a c).map (algebraMap ℤ ℚ)))]
+variable [NumberField (monogenicRationalAlgebra4 (steinbergCharPoly 4 a c))]
 
 theorem quarticFieldDegree4 : Module.finrank ℚ E₀=4 := by
   change Module.finrank ℚ (AdjoinRoot p)=4
@@ -38,7 +39,7 @@ theorem quarticRootEmbeddings4 (z : ℂ) :
     Polynomial.aeval z p=0 ↔ ∃ φ : E₀ →ₐ[ℚ] ℂ, φ (AdjoinRoot.root p)=z := by
   constructor
   · intro hz
-    exact ⟨AdjoinRoot.liftAlgHom p (Algebra.ofId ℚ ℂ) z hz,AdjoinRoot.liftAlgHom_root _ _ _⟩
+    exact ⟨AdjoinRoot.liftAlgHom p (Algebra.ofId ℚ ℂ) z hz,AdjoinRoot.liftAlgHom_root _ _ _ _⟩
   · rintro ⟨φ,rfl⟩
     exact AdjoinRoot.aeval_algHom_eq_zero p φ
 
@@ -71,7 +72,7 @@ theorem quarticPowerBasis4_discr :
       obtain ⟨i,rfl⟩ := e.surjective φ
       exact ⟨i,Finset.mem_univ _,rfl⟩
   have hfac : E = ∏ i : Fin 4, (Polynomial.X-Polynomial.C (z i)) := by
-    rw [(IsAlgClosed.splits E).eq_prod_roots_of_monic hE,←Multiset.dedup_eq_self.mpr hsep.nodup_roots]
+    rw [(IsAlgClosed.splits E).eq_prod_roots_of_monic hE,←Multiset.dedup_eq_self.mpr (Polynomial.nodup_roots hsep)]
     change (∏ w ∈ E.roots.toFinset,Polynomial.X-Polynomial.C w)=_
     rw [←hroot,Finset.prod_image hz.injOn]
   have hE' : E=steinbergCharPoly 4 (fun i => (a i:ℂ)) (c:ℂ) := by
