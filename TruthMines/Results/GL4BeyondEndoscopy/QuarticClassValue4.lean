@@ -28,7 +28,7 @@ theorem quarticArchOrbital_atPolynomial4 (γ : Matrix.GeneralLinearGroup (Fin 4)
   dsimp only
   congr 1
   · funext i
-    fin_cases i <;> norm_num [coeff_add,coeff_sub,coeff_C_mul,coeff_X_pow,coeff_X,coeff_C]
+    fin_cases i <;> simp only [coeff_add,coeff_sub,coeff_C_mul,coeff_X_pow,coeff_X,coeff_C] <;> norm_num
   · norm_num [coeff_add,coeff_sub,coeff_C_mul,coeff_X_pow,coeff_X,coeff_C]
 
 /-- Actual class-volume times finite orbital weights equals the true
