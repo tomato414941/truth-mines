@@ -43,13 +43,11 @@ theorem quarticRootEmbeddings4 (z : ℂ) :
   · rintro ⟨φ,rfl⟩
     exact AdjoinRoot.aeval_algHom_eq_zero p φ
 
-/-- The exact sixteen-term discriminant polynomial in the frozen
-statement is the discriminant of the actual rational power basis. -/
-theorem quarticPowerBasis4_discr :
-    Algebra.discr ℚ (monogenicMappedBasis4 (algebraMap ℤ ℚ) P (quarticMonic4 a c)) =
-      ((quarticDiscPoly a c : ℤ):ℚ) := by
-  let E := (Polynomial.map (algebraMap ℚ ℂ) p)
-  let e : Fin 4 ≃ (E₀ →ₐ[ℚ] ℂ) := Fintype.equivOfCardEq (by rw [Fintype.card_fin,AlgHom.card,quarticFieldDegree4 a c])
+private theorem quarticVieta4_ofEmbeddings (e : Fin 4 ≃ (E₀ →ₐ[ℚ] ℂ)) :
+    let z : Fin 4 → ℂ := fun i => e i (AdjoinRoot.root p)
+    (fun i => (a i:ℂ))=vietaQuarticB (z 0) (z 1) (z 2) (z 3) ∧
+      (c:ℂ)=z 0*z 1*z 2*z 3 := by
+  let E := Polynomial.map (algebraMap ℚ ℂ) p
   let z : Fin 4 → ℂ := fun i => e i (AdjoinRoot.root p)
   have hz : Function.Injective z := by
     intro i j h
@@ -73,7 +71,7 @@ theorem quarticPowerBasis4_discr :
       exact ⟨i,Finset.mem_univ _,rfl⟩
   have hfac : E = ∏ i : Fin 4, (Polynomial.X-Polynomial.C (z i)) := by
     rw [(IsAlgClosed.splits E).eq_prod_roots_of_monic hE,←Multiset.dedup_eq_self.mpr (Polynomial.nodup_roots hsep)]
-    change (∏ w ∈ E.roots.toFinset,Polynomial.X-Polynomial.C w)=_
+    change (∏ w ∈ E.roots.toFinset,(Polynomial.X-Polynomial.C w))=_
     rw [←hroot,Finset.prod_image hz.injOn]
   have hE' : E=steinbergCharPoly 4 (fun i => (a i:ℂ)) (c:ℂ) := by
     dsimp [E]
@@ -84,6 +82,32 @@ theorem quarticPowerBasis4_discr :
       (c:ℂ)=z 0*z 1*z 2*z 3 := by
     apply steinbergCharPoly4_inj
     rw [←hE',hfac,Fin.prod_univ_four,steinbergCharPoly4_vieta]
+  exact hvieta
+
+private theorem quarticVandermonde4_sq (z : Fin 4 → ℂ) :
+    (Matrix.vandermonde z).det^2 =
+      ((z 0-z 1)*(z 0-z 2)*(z 0-z 3)*(z 1-z 2)*(z 1-z 3)*(z 2-z 3))^2 := by
+  rw [Matrix.det_vandermonde,Fin.prod_univ_four,
+    show Finset.Ioi (0:Fin 4)={1,2,3} by decide,
+    show Finset.Ioi (1:Fin 4)={2,3} by decide,
+    show Finset.Ioi (2:Fin 4)={3} by decide,
+    show Finset.Ioi (3:Fin 4)=∅ by decide]
+  have ha : (1:Fin 4)∉({2,3}:Finset (Fin 4)) := by decide
+  have hb : (2:Fin 4)∉({3}:Finset (Fin 4)) := by decide
+  rw [Finset.prod_insert ha,Finset.prod_insert hb,Finset.prod_insert hb]
+  simp only [Finset.prod_singleton,Finset.prod_empty,mul_one]
+  ring
+
+/-- The exact sixteen-term discriminant polynomial in the frozen
+statement is the discriminant of the actual rational power basis. -/
+theorem quarticPowerBasis4_discr :
+    Algebra.discr ℚ (monogenicMappedBasis4 (algebraMap ℤ ℚ) P (quarticMonic4 a c)) =
+      ((quarticDiscPoly a c : ℤ):ℚ) := by
+  let e : Fin 4 ≃ (E₀ →ₐ[ℚ] ℂ) := Fintype.equivOfCardEq (by rw [Fintype.card_fin,AlgHom.card,quarticFieldDegree4 a c])
+  let z : Fin 4 → ℂ := fun i => e i (AdjoinRoot.root p)
+  have hvieta := quarticVieta4_ofEmbeddings a c e
+  change (fun i => (a i:ℂ))=vietaQuarticB (z 0) (z 1) (z 2) (z 3) ∧
+      (c:ℂ)=z 0*z 1*z 2*z 3 at hvieta
   let b := monogenicMappedBasis4 (algebraMap ℤ ℚ) P (quarticMonic4 a c)
   let b' := b.reindex (finCongr (quarticDegree4 a c))
   have hdisc := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ b' e
@@ -92,23 +116,18 @@ theorem quarticPowerBasis4_discr :
     change e j (b' i)=(z j)^i.val
     rw [Basis.reindex_apply,monogenicMappedBasis4_apply,map_pow]
     rfl
-  rw [hmat,Matrix.det_transpose,Matrix.det_vandermonde,Fin.prod_univ_four] at hdisc
-  rw [show Finset.Ioi (0:Fin 4)={1,2,3} by decide,
-    show Finset.Ioi (1:Fin 4)={2,3} by decide,
-    show Finset.Ioi (2:Fin 4)={3} by decide,
-    show Finset.Ioi (3:Fin 4)=∅ by decide] at hdisc
-  simp only [Finset.prod_insert,Finset.mem_insert,Finset.mem_singleton,Finset.prod_singleton,
-    Finset.prod_empty,one_mul,mul_one,Fin.zero_ne_one,Fin.one_ne_zero,not_false_eq_true] at hdisc
+  rw [hmat,Matrix.det_transpose,quarticVandermonde4_sq] at hdisc
   have hD : ((quarticDiscPoly a c : ℤ):ℂ) =
       ((z 0-z 1)*(z 0-z 2)*(z 0-z 3)*(z 1-z 2)*(z 1-z 3)*(z 2-z 3))^2 := by
-    rw [←show (algebraMap ℤ ℂ (quarticDiscPoly a c)) =
-      ((quarticDiscPoly a c : ℤ):ℂ) from rfl,map_quarticDiscPoly,hvieta.1,hvieta.2,quarticDiscPoly_vieta]
-  have hB : Algebra.discr ℚ b'=Algebra.discr ℚ b := Algebra.discr_reindex ℚ b _
-  rw [hB] at hdisc
-  have h : ((Algebra.discr ℚ b : ℚ):ℂ) = ((quarticDiscPoly a c : ℤ):ℂ) := by
-    rw [hD]
-    convert hdisc using 1
-    ring
+    change algebraMap ℤ ℂ (quarticDiscPoly a c) = _
+    rw [map_quarticDiscPoly]
+    change quarticDiscPoly (fun i => (a i:ℂ)) (c:ℂ) = _
+    rw [hvieta.1,hvieta.2,quarticDiscPoly_vieta]
+  have hB : Algebra.discr ℚ b'=Algebra.discr ℚ b := by
+    change Algebra.discr ℚ (b.reindex (finCongr (quarticDegree4 a c))) = _
+    rw [Basis.coe_reindex,Algebra.discr_reindex]
+  rw [hB,←hD] at hdisc
+  have h : ((Algebra.discr ℚ b : ℚ):ℂ) = ((quarticDiscPoly a c : ℤ):ℂ) := hdisc
   exact_mod_cast h
 
 /-- Signed discriminant and the actual positive global order index. -/
