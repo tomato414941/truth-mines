@@ -84,6 +84,30 @@ private theorem char_nonneg (χ : GalChar K) {s : ℂ} (hs : s ≠ 1) :
   rw [← WithTop.coe_nonneg, ← ordL_eq, Euler.complex_char _ χ.match_hecke]
   exact (χ.hecke.L_analyticAt ∅ (fun _ => hs)).meromorphicOrderAt_nonneg
 
+/-- An actual quadratic relative zeta Euler product is the product of
+the base trivial Hecke series and its nontrivial quadratic companion. -/
+theorem quadratic_L_factor (e : K ≤ L) (h : (GKrel K L).index = 2) :
+    ∃ ψ : Hecke K, ψ≠1 ∧ ∀ s : ℂ, 1<s.re →
+      (1 : Hecke L).L ∅ s=(1 : Hecke K).L ∅ s*ψ.L ∅ s := by
+  let χ : Bool → GalChar K := fun b => if b then sign h else 1
+  have hχ : ∀ b, (χ b).baseChange e = 1 := by
+    rintro (_|_)
+    · rfl
+    · exact sign_trivial e h
+  have hi : Function.Injective χ := by
+    rintro (_|_) (_|_) <;> simp [χ, sign_ne h, Ne.symm (sign_ne h)]
+  have he := character_ind_sum e χ 1 hχ hi (by rw [← index_GKrel e, h]; rfl)
+  refine ⟨(sign h).hecke,fun hn=>sign_ne h (GalChar.injective_hecke (hn.trans GalChar.hecke_one.symm)),?_⟩
+  intro s hs
+  have hh := (isMultiplicative_complexL (K := K) ∅ hs).of_sum Finset.univ
+    (fun b => (χ b).toArtin) (A := (1 : GalChar L).toArtin.ind e)
+    (by simpa only [Char.toArtin_character] using he)
+  rw [Euler.complex_ind,show overPlaces (inc e) ∅ = ∅ by ext; simp,
+    Euler.complex_char _ Match.one,Fintype.prod_bool] at hh
+  change (1 : Hecke L).L ∅ s =
+    (1 : GalChar K).toArtin.complexL ∅ s * (sign h).toArtin.complexL ∅ s at hh
+  rwa [Euler.complex_char _ Match.one,Euler.complex_char _ (sign h).match_hecke] at hh
+
 theorem quadratic (e : K ≤ L) (h : (GKrel K L).index = 2) {s : ℂ} (hs : s ≠ 1) :
     zetaOrder K s ≤ zetaOrder L s := by
   let χ : Bool → GalChar K := fun b => if b then sign h else 1
