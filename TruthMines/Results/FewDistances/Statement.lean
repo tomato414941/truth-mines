@@ -82,7 +82,7 @@ def Claim.three_dimensional_two_distances_large_ratio_25_finset : Prop :=
       ∀ (S : Finset E) (short long : ℝ), 0 < short → R₀ * short < long →
       (∀ p ∈ S, ∀ q ∈ S, p ≠ q → ‖p - q‖ = short ∨ ‖p - q‖ = long) → S.card ≤ 25
 
-/-- Sharp 26-point upper bound for two-distance sets in any real three-dimensional
+/-- 26-point upper bound for two-distance sets in any real three-dimensional
 normed space with `0 < short` and `2 * short < long`. -/
 def Claim.two_distance_finset_ratio_above_two_le_twenty_six : Prop :=
   ∀ {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E],

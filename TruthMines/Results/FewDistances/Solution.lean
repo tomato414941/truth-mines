@@ -39,7 +39,7 @@ public theorem three_dimensional_two_distances_large_ratio_25_finset :
     Claim.three_dimensional_two_distances_large_ratio_25_finset :=
   TruthMines.FewDistances.LargeRatio.SWLargeFinal.three_dimensional_two_distances_large_ratio_25_finset
 
-/-- Sharp 26-point upper bound for two-distance sets in any real three-dimensional
+/-- 26-point upper bound for two-distance sets in any real three-dimensional
 normed space with `0 < short` and `2 * short < long`. -/
 public theorem two_distance_finset_ratio_above_two_le_twenty_six :
     Claim.two_distance_finset_ratio_above_two_le_twenty_six :=
