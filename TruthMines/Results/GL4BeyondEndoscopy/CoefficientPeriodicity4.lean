@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.Statement
-public import TruthMines.Results.HigherRankBeyondEndoscopy.NakayamaPeriodicity
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.NakayamaPeriodicity
 public import Mathlib.Data.ZMod.QuotientRing
 public import Mathlib.LinearAlgebra.FreeModule.PID
 
@@ -21,6 +21,7 @@ uniform over all coefficient tuples, including the singular locus.
 set_option autoImplicit false
 
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
 open Module Polynomial
 open scoped Classical BigOperators
 

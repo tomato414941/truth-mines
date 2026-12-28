@@ -22,6 +22,7 @@ open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 open TruthMines.Core.MeasureTheory.InverseCoset
 open TruthMines.Core.MeasureTheory.Weil
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

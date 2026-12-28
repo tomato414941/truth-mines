@@ -14,6 +14,7 @@ open scoped Classical BigOperators Polynomial Topology
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

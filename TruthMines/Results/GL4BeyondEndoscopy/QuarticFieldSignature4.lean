@@ -12,6 +12,7 @@ set_option autoImplicit false
 open Polynomial NumberField InfinitePlace Module
 open scoped Classical Polynomial BigOperators ComplexConjugate
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

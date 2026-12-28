@@ -4,7 +4,7 @@ module
 public import TruthMines.Results.GL4BeyondEndoscopy.QuarticChamberMoment4
 public import TruthMines.Results.GL4BeyondEndoscopy.SplitVietaChambers4
 public import Mathlib.Analysis.Polynomial.CauchyBound
-public import TruthMines.Results.HigherRankBeyondEndoscopy.NakayamaPeriodicity
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.NakayamaPeriodicity
 
 /-! # Coverage of every genuine regular coefficient tuple by a bounded root chart -/
 
@@ -14,6 +14,7 @@ set_option autoImplicit false
 open Polynomial Set Filter MeasureTheory
 open scoped Classical BigOperators NNReal
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

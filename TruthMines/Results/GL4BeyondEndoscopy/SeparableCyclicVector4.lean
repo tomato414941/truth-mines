@@ -20,6 +20,7 @@ open Matrix Polynomial Module
 open scoped Classical Matrix BigOperators Polynomial
 open TruthMines.Core.LinearAlgebra.CyclicModules
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

@@ -15,6 +15,7 @@ open Set Filter MeasureTheory Complex
 open scoped Classical BigOperators Topology
 open TruthMines.Results.BeyondEndoscopySymPower
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

@@ -20,6 +20,7 @@ open scoped Classical Topology BigOperators
 open TruthMines.Core.NumberTheory
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

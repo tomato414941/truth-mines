@@ -12,6 +12,7 @@ open Filter Set NumberField Polynomial
 open scoped Classical Topology Polynomial
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

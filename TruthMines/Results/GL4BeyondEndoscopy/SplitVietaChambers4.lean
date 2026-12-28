@@ -14,6 +14,7 @@ Vieta chart onto the same regular split coefficient region. -/
 set_option autoImplicit false
 
 open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
 open Matrix Polynomial MeasureTheory MeasureTheory.Measure Set Filter Topology
 open scoped Classical BigOperators Matrix ENNReal Topology
 
