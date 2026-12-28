@@ -1,0 +1,83 @@
+# Chow correspondence action and degree adjointness
+
+Let X and Y be smooth proper schemes of constant relative dimensions dX
+and dY over an arbitrary field k. All Chow groups here use the actual
+scheme-theoretic fibre products, rational equivalence and diagonal
+refined Gysin maps. In particular, dimensions at points and degrees of
+closed points retain their residue-field multiplicities.
+
+## Chow algebras
+
+Import `RationalChowRing` and `NumericalChowRing` in the
+`TruthMines.Core.Geometry.EtaleMotives.Deformation` subtree. Their
+declarations live in the existing
+`TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal`
+namespace.
+
+The rational Chow algebra is the codimension-graded direct sum of
+the groups obtained by tensoring integral Chow groups with Q over Z.
+The multiplication is the rationalization of the diagonal Gysin
+intersection product. Numerical classes use the already existing
+complementary-degree radical. The trace associativity theorem implies
+that these radicals form an ideal for the intersection product, so the
+product, unit and graded rational algebra descend. The degree
+functional on this graded algebra is the genuine complementary
+intersection pairing in complementary codimensions. No
+finite-dimensionality or positivity assumption is needed.
+
+| Construction or property | Declaration |
+| --- | --- |
+| Rational multiplication and algebra | `rationalIntersectionHom`, `rationalChowRing`, `rationalChowRingAlgebra` |
+| Trace associativity | `rationalIntersectionDegree_assoc` |
+| Product respecting the degree radicals | `ker_le_rationalToNumericalMul_left`, `ker_le_rationalToNumericalMul_right` |
+| Numerical multiplication and algebra | `numericalIntersectionHom`, `NumericalChowRing`, `numericalChowRingAlgebra` |
+| Actual complementary degree of a product | `numericalRingDeg_of_mul` |
+
+## Correspondences
+
+Import `FultonNumericalCorrespondence` in the same subtree.
+
+For an integral correspondence Γ of dimension p on X ×ₖ Y and an
+integral Chow class w of dimension q on X, the correspondence action
+cuts on the common fibre product over X and properly pushes to Y.
+Its value is in CH_(p+q−dX)(Y). The transpose is proper pushforward
+under the actual factor swap. Rationalization supplies the
+Q-bilinear action.
+
+The principal theorem is **degree adjointness**: for complementary
+dimensions on both sides, the degree of Γ_*(w) intersected with u
+on Y equals the degree of w intersected with (Γᵗ)_*(u) on X. The
+proof compares two orders of genuine diagonal refined Gysin cuts on
+the four-factor common support and uses the actual proper transports.
+It needs neither proper intersection of the supports nor a
+finite-dimensional cycle group. It implies that each rational
+correspondence preserves numerical equivalence in its Chow-class
+argument, so the action and transpose adjointness descend to the
+numerical Chow groups.
+
+| Construction or property | Declaration |
+| --- | --- |
+| Actual integral/rational transpose and involution | `chowCorrespondenceTranspose`, `rationalCorrespondenceTranspose`, `rationalCorrespondenceTranspose_involutive` |
+| Actual integral/rational action | `chowCorrespondenceAction`, `rationalCorrespondenceAction` |
+| Actual integral/rational composition operation | `chowCorrespondenceComp`, `rationalCorrespondenceComp` |
+| Diagonal pulls an exterior class back to its product | `rationalSquareDiagonalPull_exterior` |
+| Integral and rational transpose degree adjointness | `chowCorrespondenceAction_adjoint`, `rationalCorrespondenceAction_adjoint` |
+| Preservation of the numerical radical | `ker_numerical_le_rationalCorrespondenceAction` |
+| Numerical action and adjointness | `numericalCorrespondenceAction`, `numericalSquareCodimAction`, `numericalSquareCodimAction_adjoint` |
+
+The correspondence argument remains a **rational Chow class**.
+This chapter does not assert the full category laws of composition,
+a construction of numerical motives, a cohomological action,
+or any standard conjecture. In particular, it does not replace a
+canonical adic cycle-class map by an arbitrary linear map.
+
+**Sources.** W. Fulton, [*Intersection Theory*, 2nd ed.](https://doi.org/10.1007/978-1-4612-1700-8),
+Definitions 16.1.1–2 (composition, transpose and correspondence actions),
+Proposition 16.1.1(b) (involution), Proposition 8.1.1(c) and
+Example 8.1.7 (refined projection formula), Remark 16.1(iii) and
+Example 19.3.9 (numerical equivalence and its graded ideal).
+The degree-adjointness identity is the projection-formula consequence
+of these constructions, not Proposition 16.1.2(c), which concerns
+the action of graphs of morphisms. Compare also the Stacks Project
+[§45.3, Correspondences](https://stacks.math.columbia.edu/tag/0FFZ);
+our action is written in homological grading and the covariant direction.
