@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
-public import TruthMines.Core.Geometry.Hodge.HKR.KoszulFunctoriality
 public import TruthMines.Core.Geometry.Hodge.HKR.CoordinateKoszulContraction
 public import TruthMines.Core.Geometry.Hodge.HKR.KoszulContractionCocycle
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy

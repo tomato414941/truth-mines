@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.LocalCurvatureSpectrum.Statement
 public import TruthMines.Results.LocalCurvatureSpectrum.OrdinaryMean
-public import TruthMines.Core.RingTheory.LocalHomological.GrowthBound
+public import TruthMines.Core.RingTheory.LocalHomological.Iteration
 
 @[expose] public noncomputable section
 

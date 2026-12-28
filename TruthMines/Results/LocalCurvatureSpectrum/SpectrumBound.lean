@@ -28,18 +28,6 @@ namespace MaximalGenerators
 
 variable (G : MaximalGenerators R)
 
-theorem baseUnitBound (i : ℕ) : G.baseTheory.value i (unitCpx R) ≤ (G.koszulTotal:ℝ) := by
-  change G.length (unitCpx R) (i:ℤ) ≤ _
-  by_cases hi : i ≤ G.e
-  · unfold TruthMines.Core.RingTheory.LocalHomological.MaximalGenerators.length TruthMines.Core.RingTheory.LocalHomological.MaximalGenerators.koszulTotal
-    let z : ℕ → ℕ := fun j =>
-      (Module.length R ((tensor G.complex.obj (unitCpx R).obj).homology (-(j:ℤ)))).toNat
-    have hz : z i ≤ ∑ j∈range (G.e+1), z j :=
-      single_le_sum (fun j _ => Nat.zero_le (z j)) (mem_range.mpr (by omega))
-    exact_mod_cast hz
-  · rw [G.baseSingle_vanish _ _ (by omega)]
-    positivity
-
 /-- The geometric convolution with heterogeneous rates has a uniform
 free-unit upper bound in terms of complete homogeneous coefficients. -/
 theorem rateTheory_upper (ms : List (RatedModule R)) (hn : ms≠[]) (i : ℕ) :
@@ -62,7 +50,7 @@ theorem rateTheory_upper (ms : List (RatedModule R)) (hn : ms≠[]) (i : ℕ) :
           intro j hj
           have hj' : j ≤ i := Nat.le_of_lt_succ (mem_range.mp hj)
           rw [← Nat.cast_sub hj']
-          exact mul_le_mul (pow_le_pow_right₀ M.one_le hj') (baseUnitBound G (i-j))
+          exact mul_le_mul (pow_le_pow_right₀ M.one_le hj') (G.baseUnitBound (i-j))
             (G.baseTheory.nonneg _ _) (pow_nonneg M.rate_pos.le _)
         _ = _ := by simp [nsmul_eq_mul]; ring
     · change _ ≤ (G.koszulTotal:ℝ)*((i+1:ℕ):ℝ)*homogeneous (M.r::rates ms) i
