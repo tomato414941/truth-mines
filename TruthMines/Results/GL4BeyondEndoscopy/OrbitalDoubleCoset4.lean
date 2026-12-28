@@ -63,7 +63,7 @@ theorem normalizedOrbitalMatrix4_lattice (M : N) :
 theorem normalizedOrbitalMatrix4_stable (M : N) :
     (normalizedOrbitalMatrix4 P v hP γ hγ M)⁻¹*a₀*
       normalizedOrbitalMatrix4 P v hP γ hγ M ∈ GodementJacquet.integralMatrixTest v := by
-  rw [orbitalMatrixLattice4_stable_iff,normalizedOrbitalMatrix4_lattice]
+  rw [orbitalMatrixLattice4_stable_iff P v γ hγ,normalizedOrbitalMatrix4_lattice]
   exact normalizedOrbitalLattice4_root_stable P v hP M
 
 theorem orbitalMatrixLattice4_right (g k : G) (hk : k∈K) : lat (g*k)=lat g := by
@@ -98,6 +98,7 @@ theorem orbitalDoubleCoset4_of_transfer (g k : G) (u : Bˣ)
   have hb : b∈K := (orbitalMatrixLattice4_eq_iff P v γ hγ (c.val*g) k).mp he
   exact DoubleCoset.eq.mpr ⟨c.val,c.property,b,hb,by dsimp [b]; group⟩
 
+include hγ in
 theorem orbitalDoubleCoset4_integral_iff (g k : G)
     (h : DoubleCoset.mk C K g=DoubleCoset.mk C K k) :
     g⁻¹*a₀*g∈GodementJacquet.integralMatrixTest v ↔
@@ -105,7 +106,7 @@ theorem orbitalDoubleCoset4_integral_iff (g k : G)
   have H (g k : G) (h : DoubleCoset.mk C K g=DoubleCoset.mk C K k) :
       g⁻¹*a₀*g∈GodementJacquet.integralMatrixTest v →
       k⁻¹*a₀*k∈GodementJacquet.integralMatrixTest v := by
-    rw [orbitalMatrixLattice4_stable_iff,orbitalMatrixLattice4_stable_iff]
+    rw [orbitalMatrixLattice4_stable_iff P v γ hγ,orbitalMatrixLattice4_stable_iff P v γ hγ]
     obtain ⟨u,hu⟩ := orbitalDoubleCoset4_transfer P v γ hγ g k h
     intro hg x hx
     have hy : u.inv*x∈lat g := (hu _).mpr (by rwa [←mul_assoc,Units.val_inv,one_mul])
