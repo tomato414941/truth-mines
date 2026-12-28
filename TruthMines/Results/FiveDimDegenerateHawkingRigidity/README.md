@@ -85,15 +85,12 @@ angular pair `(1, sqrt 2)` in `ExtremalMyersPerryWitness5.lean`
 (declaration `claim2_premises_nonempty`) demonstrates joint
 satisfiability, not coverage of a previously unproved non-axisymmetric
 solution: the example already has the indicated Killing symmetries.
-The earlier declaration
-`extremalMyersPerryCollar_hawking_rigidity_conclusion` gives a rational
-one-circle alternative and conditional two-circle conclusions; it
-does not by itself state every commutation/faithfulness clause of
-Claim 2. The full conclusion for the joint premise witness follows
-by applying the separately proved Claim 2. The explicit other
-parameter example `(1, 10 + sqrt 2)` proves failure of the twist
-predicate in the displayed chart; it does not rule out every possible
-adapted reslicing. The scalar counterexamples are not vacuum Einstein
+Only the actual joint premise witness and its supporting proofs are
+retained here. The independently checked rational-resonance exit,
+separate entry existence and non-subcritical parameter examples are
+preserved in the archived proof, not submitted as additional results.
+The full conclusion for the joint premise witness follows by applying
+the separately proved Claim 2. The scalar counterexamples are not vacuum Einstein
 metrics and do not refute geometric Hawking rigidity outside the
 subcritical regime.
 
@@ -293,7 +290,7 @@ proof is preserved separately. In response to review, this package
 now omits the old second-primitive, affine-clock, geodesic-tube,
 orbit-chart, and quotient-twist construction. A transitive analysis
 of the compiled theorem proof bodies and types, rooted at both
-headlines and the explicit witness module, guided removal of the
+headlines and the actual joint premise witness, guided removal of the
 unused modules and declarations. The shared geometric material
 needed in the actual given-chart proof is retained in modules
 named for its content: `ReslicingRetractionDrift5.lean`
@@ -307,7 +304,7 @@ evaluation), and `ReslicingPullbackVacuum5.lean`
 tensor invariance and the first normalization used by the affine
 jet input remain. The shared theorem and definition statements
 and their existing proofs, the two headline specifications and
-the complete witness are not weakened or changed by this cleanup.
+the actual joint witness are not weakened or changed by this cleanup.
 
 ### Scalar threshold
 
@@ -534,58 +531,20 @@ repository or recent unpublished work.
 
 ## Verification
 
-`Solution.lean` proves the two exact public `Claim.*` definitions in
-`Statement.lean`; there are no external claim dependencies. The full
-three-claim archive with the previously settled affine construction
-is preserved at commit `7918ca6395343fa2e1960313f9ff7ac9a44fee68`.
-The new package contains only the two active results and their
-supporting geometry. The earlier proof archive is not a claimed
-third result or a substitute for verifying the present package.
+The two public Solution theorems prove the exact Claim definitions in
+Statement.lean, and the only separate premise witness is
+claim2_premises_nonempty. The full three-claim proof is preserved at
+7918ca6395343fa2e1960313f9ff7ac9a44fee68. The fully checked earlier
+two-claim proof and all independently checked witness/exit examples
+are preserved at 2b38a2cdd2243433933b0556d4338ef65d6767a9.
+No previously proved mathematical asset is lost.
 
-
-The 28 December second Ready revision removes 42 wholly unused
-modules and the withdrawn-claim declarations in 27 shared modules
-(11 small shared modules renamed). A traversal of the actual compiled
-types and proof bodies from both headline roots and the explicit
-witness module has 407 starting entries and 4,417 distinct package
-constants, both before and after the change. Every one of the
-remaining 301 modules occurs in that dependency closure, including the
-complete non-vacuity witness, and all 301 are reached by the Solution
-import graph. The frozen Statement, Solution and witness source files
-are byte-identical to the first Ready revision `c74312e318fa`.
-
-The 301 scoped targets built successfully (3,515 jobs; no warnings
-or errors) and all 301 passed the compiled-only axiom audit (2,737
-reports, using only the standard axiom set). The two exact claim
-bodies, types, axiom lists and 81 expanded reachable definitions,
-the witness theorem types and axioms, and the empty external claim
-dependency list agree exactly with the first Ready revision.
-No unproved or externally assumed claim is used. The source revision
-`4eccc0082288` contains the verified dependency cleanup.
-
-The third Ready revision additionally audits each source-written declaration
-against the actual compiled closure and retained source. It removes 92
-unused declarations (including an obsolete conversion instance) across
-40 files, including the separate non-Ricci-flatness positivity proof, the
-alternative radial-gradient expansion, the former scalar/two-torus
-Carleman alternatives, and their exclusive dependencies. The actual
-Colling subcritical calibration and native cap estimates are retained.
-The second revision's module-membership check alone was not evidence
-that every declaration was used. After the declaration cleanup, the
-entire compiled dependency graph is exactly the same: 407 starting
-entries, the identical 4,417 package constants and dependency edges,
-and all 301 modules. The only retained source-written declarations outside
-this closure (apart from the protected headline, specification and witness
-files) are 20 definitional simplification helpers explicitly used in
-the retained source or required during elaboration: eleven coordinate
-application lemmas, six transport contraction rewrites, the packed-tensor
-and rotation application lemmas, and the radial-flow application simp
-lemma (whose removal failed actual elaboration). Generated structure
-projections, recursors and equation theorems are not independent results.
-
-The 301 targets build successfully again (3,515 jobs, zero warnings/errors),
-and all 301 pass the compiled-only kernel audit with 2,656 reports using
-only the standard axioms. The two exact claims, 81 expanded definitions
-and all witness theorem types and axioms remain unchanged. The three
-protected source blobs remain byte-identical to the first Ready head.
-The verified source revision is `76a1301962ab`.
+Only helpers actually needed by the two results and their real joint
+premise witness are retained in this submission. The prior affine-clock
+construction, alternative calibration and Carleman proofs, and separate
+rational-resonance exit, entry-data and non-subcritical examples have
+been omitted together with their exclusive dependencies. The
+Statement and Solution source blobs and the retained joint witness
+statement and proof text are unchanged. The actual two-headline and
+joint witness dependency graph, exact theorem audit and final
+verification are reported in the PR.
