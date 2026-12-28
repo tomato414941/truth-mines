@@ -29,7 +29,7 @@ local notation "A" => 𝓞 E₀
 
 variable (hP : P.Monic)
 local notation "S" => localYunBadPrimes4 P hP
-local notation "R" => (monogenicIntoRingOfIntegers4 P hP).range.toAddSubgroup
+local notation "R" => ((monogenicIntoRingOfIntegers4 P hP).range.toAddSubgroup)
 
 /-- The actual local additive order quotient. -/
 abbrev LocalOrderQuotient4 (v : FinPlace ℚ) :=
@@ -46,7 +46,7 @@ private theorem localOrderQuotient4_finite (v : FinPlace ℚ) : Finite (LocalOrd
   have hn : Nat.card (LocalOrderQuotient4 P hP v) =
       v.asIdeal.absNorm^monogenicLocalOrderColength4 P v hP :=
     monogenicLocalOrderColength4_spec P v hP
-  exact Finite.of_card_ne_zero (by rw [hn]; exact pow_ne_zero _ (rationalLocalAbsNorm_prime4 v).ne_zero)
+  exact Nat.finite_of_card_ne_zero (by rw [hn]; exact pow_ne_zero _ (rationalLocalAbsNorm_prime4 v).ne_zero)
 
 /-- Every simultaneous finite quotient class is represented by a
 single actual global integer, using integral approximation at all
@@ -63,7 +63,7 @@ theorem monogenicGlobalClassMap4_surjective :
   choose ε hεpos hεsub using hε
   let o : FinPlace E₀ → FinPlace ℚ := FinPlace.comap (algebraMap ℚ E₀)
   let B : Set (FinPlace E₀) := o ⁻¹' (S : Set (FinPlace ℚ))
-  have hB : B.Finite := S.finite_toSet.preimage' (fun v _ =>
+  have hB : B.Finite := (Finset.finite_toSet S).preimage' (fun v _ =>
     FinPlace.finite_comap (algebraMap ℚ E₀) v)
   let g (w : FinPlace E₀) : w.place.Completion :=
     if h : o w ∈ S then
@@ -72,10 +72,13 @@ theorem monogenicGlobalClassMap4_surjective :
   let r (w : FinPlace E₀) : ℝ := if h : o w ∈ S then ε ⟨o w,h⟩ else 1
   have hg (w : FinPlace E₀) (hw : w ∈ B) : ‖g w‖≤1 := by
     have h : o w∈S := hw
-    rw [g,dite_eq_left h]
+    dsimp only [g]
+    rw [dite_eq_left h]
     exact (Place.mem_subring_fin).mp ((x ⟨o w,h⟩).property _)
   have hr (w : FinPlace E₀) (hw : w ∈ B) : 0 < r w := by
-    exact (dite_eq_left (show o w∈S from hw)).symm ▸ hεpos ⟨o w,hw⟩
+    dsimp only [r]
+    rw [dite_eq_left (show o w∈S from hw)]
+    exact hεpos ⟨o w,hw⟩
   obtain ⟨y,hy⟩ := FinPlace.approx_integer_set hB g hg (ε := r) hr
   refine ⟨y,?_⟩
   funext v
@@ -93,6 +96,8 @@ theorem monogenicGlobalClassMap4_surjective :
     have hb : u∈B := hv
     have he := hy u hb
     change ‖algebraMap E₀ u.place.Completion (algebraMap A E₀ y) - g u‖ < r u at he
+    change ‖algebraMap E₀ u.place.Completion (algebraMap A E₀ y) -
+      (x ⟨o u,hv⟩).val ⟨Place.fin u,FinPlace.over (show o u=o u from rfl)⟩‖ < ε ⟨o u,hv⟩
     simpa only [g,r,dite_eq_left hv] using he
   obtain ⟨z,hz⟩ := hc
   exact ⟨z,Subtype.ext hz⟩
@@ -141,7 +146,7 @@ theorem monogenicGlobalClassMap4_ker :
 
 /-- The actual global additive index is the finite product of the
 local colength factors of the Yun functional equation. -/
-theorem monogenicGlobalIndex4_eq : R.index = globalYunIndex4 P hP := by
+theorem monogenicGlobalIndex4_eq : (R).index = globalYunIndex4 P hP := by
   rw [←monogenicGlobalClassMap4_ker,AddSubgroup.index_ker,
     AddMonoidHom.range_eq_top.mpr (monogenicGlobalClassMap4_surjective P hP),
     AddSubgroup.card_top]
