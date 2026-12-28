@@ -98,6 +98,16 @@ discriminants $\Delta=0$.
   ideal-count formula are important prior art for the nonsingular local
   coefficient comparison. The present theorem uses the literal restricted
   Hilbert-conic BE summands, also at the singular discriminant.
+* Taiwang Deng and Malors Espinosa,
+  [Yun's zeta function and the overorder zeta function for Gorenstein cubic orders](https://arxiv.org/abs/2608.22431v1),
+  Theorems 1.1–1.2 and §10. Their uniform cubic local calculation uses
+  overorder weights and averaged Hermite-normal-form congruences, and the
+  authors point to the same strategy for the rational rank-two setting.
+  Its explicit local series is defined through cubic orders over the
+  p-adic integers, rather than the literal restricted-conic summands with
+  arbitrary dyadic ramification considered here. This is relevant
+  structural prior art; the general ideal-count machinery is not a new
+  claim of this package.
 * [HigherRankBeyondEndoscopy](../HigherRankBeyondEndoscopy/README.md),
   previously adopted in this repository, proves the genuine averaged
   monogenic ideal-zeta coefficients and their Euler series at every rank.
