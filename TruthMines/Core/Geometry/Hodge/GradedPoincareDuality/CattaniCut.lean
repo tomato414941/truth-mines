@@ -96,7 +96,7 @@ theorem isLefschetzMultiplier_iff_det_ne_zero {m : ℕ} (C : GradedPoincareDuali
   · intro h x hx hx0
     have hfx : f ⟨x, hx⟩ = 0 := Subtype.ext hx0
     have hAx : A.mulVec (b1.equivFun ⟨x, hx⟩) = A.mulVec (b1.equivFun 0) := by
-      rw [hMV, hMV, hfx, map_zero]
+      simp only [hMV, hfx, map_zero]
     exact congrArg Subtype.val (b1.equivFun.injective (h hAx))
 
 theorem continuous_mulPieceMatrix_entry {m : ℕ} (C : GradedPoincareDualityAlgebra m)
@@ -863,10 +863,13 @@ theorem hr_along_hl_segment {m : ℕ} (C : GradedPoincareDualityAlgebra m)
         have hu_ne : uz ≠ (0 : ↥Pk) := fun h0 => hzne (congrArg Subtype.val h0)
         apply lt_of_le_of_ne (hpsd uz)
         intro heq
-        have hsym : (Qk : LinearMap.BilinForm ℝ ↥Pk).IsSymm := ⟨hQk_sym⟩
-        have hker := (LinearMap.BilinForm.apply_apply_same_eq_zero_iff Qk hpsd hsym).mp
-          heq.symm
-        exact hu_ne (hQk_nondeg uz fun v => LinearMap.congr_fun (LinearMap.mem_ker.mp hker) v)
+        let B : LinearMap.BilinForm ℝ ↥Pk := Qk
+        have hsym : B.IsSymm := ⟨hQk_sym⟩
+        have hpsdB : ∀ u, 0 ≤ B u u := hpsd
+        have hker : uz ∈ LinearMap.ker B :=
+          (B.apply_apply_same_eq_zero_iff hpsdB hsym (x := uz)).mp heq.symm
+        have hzero : B uz = 0 := LinearMap.mem_ker.mp hker
+        exact hu_ne (hQk_nondeg uz fun v => LinearMap.congr_fun hzero v)
       push Not at hnot_psd
       rcases hnot_psd with ⟨u₁, hz₁_neg⟩
       let z₁ : C.piece k := u₁.1
