@@ -157,16 +157,16 @@ theorem measurable_companionFrameIntegral4 (f : RealGL4 → ℂ) (hf : Measurabl
     exact hf.comp ((hP.mul hC).mul hP.inv)
   exact h.stronglyMeasurable.integral_prod_right'.measurable
 
-private def quarticCoefficientScaleLinear4 (r : ℝ) : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ) :=
+def quarticCoefficientScaleLinear4 (r : ℝ) : (Fin 3 → ℝ) →ₗ[ℝ] (Fin 3 → ℝ) :=
   Matrix.toLin' (Matrix.diagonal (fun i : Fin 3 => r^(i.val+1)))
 
-private theorem quarticCoefficientScaleLinear4_apply (r : ℝ) (b : Fin 3 → ℝ) :
+theorem quarticCoefficientScaleLinear4_apply (r : ℝ) (b : Fin 3 → ℝ) :
     quarticCoefficientScaleLinear4 r b = scaledQuarticCoefficients4 r b := by
   funext i
   simp [quarticCoefficientScaleLinear4,Matrix.toLin'_apply',Matrix.mulVec_diagonal,
     scaledQuarticCoefficients4]
 
-private theorem quarticCoefficientScaleLinear4_map (r : ℝ) (hr : 0 < r) :
+theorem quarticCoefficientScaleLinear4_map (r : ℝ) (hr : 0 < r) :
     Measure.map (quarticCoefficientScaleLinear4 r) volume =
       ENNReal.ofReal (r^6)⁻¹ • (volume : Measure (Fin 3 → ℝ)) := by
   let D : Matrix (Fin 3) (Fin 3) ℝ := Matrix.diagonal (fun i => r^(i.val+1))
@@ -202,7 +202,7 @@ private theorem companionIntegral_coeffDilation4 (f : RealGL4 → ℂ) (hf : Mea
   rw [smul_smul,smul_smul,mul_inv_cancel₀ (pow_ne_zero _ hr.ne'),one_smul,← pow_add] at hh
   exact hh.symm
 
-private theorem real_fourthRoot4 (c : ℝ) (hc : c ≠ 0) :
+theorem real_fourthRoot4 (c : ℝ) (hc : c ≠ 0) :
     let r := Real.sqrt (Real.sqrt |c|)
     0 < r ∧ r^4 = |c| := by
   let r := Real.sqrt (Real.sqrt |c|)

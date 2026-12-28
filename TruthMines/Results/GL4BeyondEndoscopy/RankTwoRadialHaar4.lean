@@ -107,8 +107,67 @@ theorem scalarBlock_ratioKAN4 (q : P2) (x : ℝ) (k : K2) :
     exact mul_comm _ _
   unfold realRatioKAN2 complexBlockFree4
   rw [hdiag,←mul_assoc,←mul_assoc,hcomm.eq]
-  change _=scalarBlockGL2_4 (positivePairChart2 q).1*(k.val*blockRatioGL2_4 (q.val 1) (q.property 1)*realUpper2 x)
-  simp only [mul_assoc]
+  simp only [positivePairChart2,Prod.fst,Prod.snd,mul_assoc]
+
+private def complexBlockPairAverage4 (F : G2→ℝ≥0∞) (p : PositiveScalar4×PositiveScalar4) : ℝ≥0∞ :=
+  ∫⁻ x : ℝ,∫⁻ k : K2,F (scalarBlockGL2_4 p.1*complexBlockFree4 (p.2,(x,k))) ∂realCompactHaar 2
+
+private theorem complexBlockPairAverage4_measurable (F : G2→ℝ≥0∞) (hF : Measurable F) :
+    Measurable (complexBlockPairAverage4 F) := by
+  let : IsProbabilityMeasure (realCompactHaar 2) := realCompactHaar_isProbability 2
+  have hP : Measurable (fun p : PositiveScalar4×(PositiveScalar4×(ℝ×K2))=>
+      F (scalarBlockGL2_4 p.1*complexBlockFree4 p.2)) :=
+    hF.comp ((scalarBlockGL2_4_continuous.comp continuous_fst).mul
+      (complexBlockFree4_continuous.comp continuous_snd)).measurable
+  let T (p : ((PositiveScalar4×PositiveScalar4)×ℝ)×K2) :
+      PositiveScalar4×(PositiveScalar4×(ℝ×K2)) :=
+    (p.1.1.1,(p.1.1.2,(p.1.2,p.2)))
+  have hm : Measurable T :=
+    (((measurable_fst.comp measurable_fst).comp measurable_fst).prodMk
+      (((measurable_snd.comp measurable_fst).comp measurable_fst).prodMk
+        ((measurable_snd.comp measurable_fst).prodMk measurable_snd)))
+  exact (hP.comp hm).lintegral_prod_right'.lintegral_prod_right'
+
+private theorem complexBlockFree_lintegral4 (F : G2→ℝ≥0∞) (hF : Measurable F)
+    (r : PositiveScalar4) :
+    (∫⁻ y,F (scalarBlockGL2_4 r*complexBlockFree4 y) ∂complexBlockFreeMeasure4)=
+      ∫⁻ t : PositiveScalar4,complexBlockPairAverage4 F (r,t) ∂positiveScalarLebesgue4 := by
+  let : IsProbabilityMeasure (realCompactHaar 2) := realCompactHaar_isProbability 2
+  let : SigmaFinite positiveScalarLebesgue4 := positiveScalarLebesgue4_sigmaFinite
+  let : SigmaFinite splitBlockFreeMeasure4 := inferInstanceAs
+    (SigmaFinite ((volume:Measure ℝ).prod (realCompactHaar 2)))
+  have hP : Measurable (fun y : PositiveScalar4×(ℝ×K2)=>
+      F (scalarBlockGL2_4 r*complexBlockFree4 y)) :=
+    hF.comp (continuous_const.mul complexBlockFree4_continuous).measurable
+  rw [complexBlockFreeMeasure4,lintegral_prod _ hP.aemeasurable]
+  apply lintegral_congr
+  intro t
+  have hQ : Measurable (fun p : ℝ×K2=>F (scalarBlockGL2_4 r*complexBlockFree4 (t,p))) :=
+    hP.comp (measurable_const.prodMk measurable_id)
+  rw [splitBlockFreeMeasure4,lintegral_prod _ hQ.aemeasurable]
+  rfl
+
+private theorem complexBlockPairIntegral4 (F : G2→ℝ≥0∞) (hF : Measurable F) :
+    (∫⁻ q : P2,ENNReal.ofReal (q.val 0)⁻¹*
+      (∫⁻ w : ℝ,∫⁻ k : K2,F (realRatioKAN2 q w k) ∂realCompactHaar 2) ∂positiveDiagonalLebesgue 2)=
+      ∫⁻ r : PositiveScalar4,∫⁻ y,F (scalarBlockGL2_4 r*complexBlockFree4 y)
+        ∂complexBlockFreeMeasure4 ∂positiveScalarHaar4 := by
+  let : SigmaFinite positiveScalarLebesgue4 := positiveScalarLebesgue4_sigmaFinite
+  let J (p : PositiveScalar4×PositiveScalar4) := ENNReal.ofReal p.1.val⁻¹*complexBlockPairAverage4 F p
+  have hJ : Measurable J := ((measurable_subtype_coe.comp measurable_fst).inv.ennreal_ofReal).mul
+    (complexBlockPairAverage4_measurable F hF)
+  simp_rw [scalarBlock_ratioKAN4,complexBlockFree_lintegral4 F hF]
+  change (∫⁻ q : P2,J (positivePairChart2 q) ∂positiveDiagonalLebesgue 2)=_
+  rw [positivePairChart2_preserving.lintegral_comp hJ,lintegral_prod _ hJ.aemeasurable]
+  have hP : Measurable (fun p : PositiveScalar4×PositiveScalar4=>complexBlockPairAverage4 F p) :=
+    complexBlockPairAverage4_measurable F hF
+  have hd : Measurable (fun r : PositiveScalar4=>ENNReal.ofReal r.val⁻¹) := measurable_subtype_coe.inv.ennreal_ofReal
+  rw [positiveScalarHaar4,lintegral_withDensity_eq_lintegral_mul _ hd hP.lintegral_prod_right']
+  apply lintegral_congr
+  intro r
+  change (∫⁻ t : PositiveScalar4,ENNReal.ofReal r.val⁻¹*complexBlockPairAverage4 F (r,t) ∂positiveScalarLebesgue4)=_
+  rw [lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
+  rfl
 
 theorem realGLHaar_complexBlockMeasure4 :
     realGLHaar 2=(4:ℝ≥0∞) • Measure.map
@@ -117,8 +176,10 @@ theorem realGLHaar_complexBlockMeasure4 :
   let : IsProbabilityMeasure (realCompactHaar 2) := realCompactHaar_isProbability 2
   let : SigmaFinite positiveScalarLebesgue4 := positiveScalarLebesgue4_sigmaFinite
   let : SigmaFinite positiveScalarHaar4 := positiveScalarHaar4_sigmaFinite
-  let : SigmaFinite splitBlockFreeMeasure4 := inferInstanceAs (SigmaFinite ((volume:Measure ℝ).prod (realCompactHaar 2)))
-  let : SigmaFinite complexBlockFreeMeasure4 := inferInstanceAs (SigmaFinite (positiveScalarLebesgue4.prod splitBlockFreeMeasure4))
+  let : SigmaFinite splitBlockFreeMeasure4 := inferInstanceAs
+    (SigmaFinite ((volume:Measure ℝ).prod (realCompactHaar 2)))
+  let : SigmaFinite complexBlockFreeMeasure4 := inferInstanceAs
+    (SigmaFinite (positiveScalarLebesgue4.prod splitBlockFreeMeasure4))
   have hG : Measurable (fun p : PositiveScalar4×(PositiveScalar4×(ℝ×K2))=>
       scalarBlockGL2_4 p.1*complexBlockFree4 p.2) :=
     ((scalarBlockGL2_4_continuous.comp continuous_fst).mul
@@ -129,29 +190,6 @@ theorem realGLHaar_complexBlockMeasure4 :
       F (scalarBlockGL2_4 p.1*complexBlockFree4 p.2)) := hF.comp hG
   rw [realGLHaar_ratioKAN2_lintegral4 F hF,lintegral_smul_measure,smul_eq_mul,
     lintegral_map hF hG,lintegral_prod _ hP.aemeasurable]
-  congr 1
-  let J (p : PositiveScalar4×PositiveScalar4) := ENNReal.ofReal p.1.val⁻¹*
-    (∫⁻ x : ℝ,∫⁻ k : K2,F (scalarBlockGL2_4 p.1*complexBlockFree4 (p.2,(x,k))) ∂realCompactHaar 2)
-  have hF' : Measurable (fun p : ((PositiveScalar4×PositiveScalar4)×ℝ)×K2=>
-      F (scalarBlockGL2_4 p.1.1.1*complexBlockFree4 (p.1.1.2,(p.1.2,p.2)))) :=
-    hP.comp ((((measurable_fst.comp measurable_fst).comp measurable_fst).prodMk
-      (((measurable_snd.comp measurable_fst).comp measurable_fst).prodMk
-        ((measurable_snd.comp measurable_fst).prodMk measurable_snd))))
-  have hJ : Measurable J := ((measurable_subtype_coe.comp measurable_fst).inv.ennreal_ofReal).mul
-    hF'.lintegral_prod_right'.lintegral_prod_right'
-  simp_rw [scalarBlock_ratioKAN4]
-  change (∫⁻ q : P2,J (positivePairChart2 q) ∂positiveDiagonalLebesgue 2)=_
-  rw [positivePairChart2_preserving.lintegral_comp hJ,lintegral_prod _ hJ.aemeasurable,
-    positiveScalarHaar4,lintegral_withDensity_eq_lintegral_mul _ measurable_subtype_coe.inv.ennreal_ofReal
-      hP.lintegral_prod_right']
-  apply lintegral_congr
-  intro r
-  rw [complexBlockFreeMeasure4,lintegral_prod _ (hP.comp (measurable_const.prodMk measurable_id)).aemeasurable]
-  rw [←lintegral_const_mul' _ _ ENNReal.ofReal_ne_top]
-  apply lintegral_congr
-  intro p
-  congr 1
-  rw [splitBlockFreeMeasure4,lintegral_prod _ (hP.comp (measurable_const.prodMk
-    (measurable_const.prodMk measurable_id))).aemeasurable]
+  exact congrArg ((4:ℝ≥0∞)*·) (complexBlockPairIntegral4 F hF)
 
 end TruthMines.Results.GL4BeyondEndoscopy

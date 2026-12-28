@@ -74,7 +74,7 @@ private theorem continuous_centralizerFirstVector4 (d : V4) :
   exact continuous_pi fun i => (continuous_apply 0).comp ((continuous_apply i).comp
     ((realGL_chart 4).continuous.comp continuous_inv))
 
-private theorem isOpen_cartanProductChartDomain4 (d : V4) (S : RealGL4) :
+theorem isOpen_cartanProductChartDomain4 (d : V4) (S : RealGL4) :
     IsOpen (cartanProductChartDomain4 d S) :=
   isOpen_ne_fun ((continuous_centralizerFirstVector4 d).comp
     (continuous_inv.mul continuous_const)).matrix_det continuous_const

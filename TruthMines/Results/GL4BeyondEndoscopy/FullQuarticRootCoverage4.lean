@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.GL4BeyondEndoscopy.QuarticChamberMoment4
 public import TruthMines.Results.GL4BeyondEndoscopy.SplitVietaChambers4
 public import Mathlib.Analysis.Polynomial.CauchyBound
+public import TruthMines.Results.HigherRankBeyondEndoscopy.NakayamaPeriodicity
 
 /-! # Coverage of every genuine regular coefficient tuple by a bounded root chart -/
 
@@ -11,7 +12,7 @@ public import Mathlib.Analysis.Polynomial.CauchyBound
 set_option autoImplicit false
 
 open Polynomial Set Filter MeasureTheory
-open scoped Classical BigOperators
+open scoped Classical BigOperators NNReal
 open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
@@ -32,7 +33,7 @@ theorem fullQuarticPolynomial4_injective {K : Type*} [CommRing K] :
   · exact congrFun h 2
   · exact h'
 
-private def pairedQuadratic4 (τ : Bool) (a b : ℝ) : ℝ[X] :=
+def pairedQuadratic4 (τ : Bool) (a b : ℝ) : ℝ[X] :=
   let p := quadraticRootPair4 τ a b
   X^2-C p.1*X+C p.2
 
@@ -56,6 +57,7 @@ theorem fullQuarticVieta_mixed_poly4 (a b : ℝ) (z : ℂ) :
   rw [fullQuarticVieta_poly4,charpoly_mixedMat4]
   simp [pairedQuadratic4,quadraticRootPair4,sq_abs]
   ring
+  simp
 
 theorem fullQuarticVieta_elliptic_poly4 (z w : ℂ) :
     fullQuarticPolynomial4 (fullQuarticVieta4 true true ![z.re,|z.im|,w.re,|w.im|])=
@@ -76,21 +78,24 @@ theorem quartic_rootBound4 (q : V4) (R : ℝ) (hR : 0≤R)
   have hm : P.Monic := steinbergCharPoly_monic (by decide) _ _
   have hd : P.natDegree=4 := steinbergCharPoly_natDegree (by decide) _ _
   have h := hz.norm_lt_cauchyBound hm.ne_zero
-  have hc : P.cauchyBound≤(⟨R,hR⟩:NNReal)+1 := by
-    rw [Polynomial.cauchyBound,hm.leadingCoeff,norm_one,div_one,hd]
-    apply add_le_add_right
+  have hc : P.cauchyBound≤R.toNNReal+1 := by
+    rw [Polynomial.cauchyBound,hm.leadingCoeff,nnnorm_one,div_one,hd]
+    apply add_le_add_left
     apply Finset.sup_le
     intro i hi
     have hi' : i<4 := Finset.mem_range.mp hi
     have hqi (i : Fin 4) : |q i| ≤R := abs_le.mpr ⟨hq.1 i,hq.2 i⟩
     interval_cases i
+    all_goals rw [←NNReal.coe_le_coe,Real.coe_toNNReal R hR]
     all_goals change ‖P.coeff _‖≤R
     all_goals simp only [P,fullQuarticPolynomial4,steinbergCharPoly4_eq,coeff_add,coeff_sub,
       coeff_C_mul,coeff_X_pow,coeff_C]
-    all_goals norm_num [Complex.norm_real,Real.norm_eq_abs] <;> first | exact hqi _ | simpa using hqi _
-  exact (show ‖z‖<(P.cauchyBound:ℝ) from h).le.trans (by exact_mod_cast hc)
+    all_goals norm_num [Polynomial.coeff_X,Complex.norm_real,Real.norm_eq_abs] <;> first | exact hqi _ | simpa using hqi _
+  have hh : (P.cauchyBound:ℝ)≤(R.toNNReal:ℝ)+1 := by exact_mod_cast hc
+  rw [Real.coe_toNNReal R hR] at hh
+  exact (show ‖z‖<(P.cauchyBound:ℝ) from h).le.trans (by linarith)
 
-private theorem rootBox_of_bounds4 (R : ℝ) (x : V4) (h : ∀ i,|x i| ≤R) :
+theorem rootBox_of_bounds4 (R : ℝ) (x : V4) (h : ∀ i,|x i| ≤R) :
     x∈quarticRootBox4 R :=
   ⟨fun i=>(abs_le.mp (h i)).1,fun i=>(abs_le.mp (h i)).2⟩
 
@@ -116,10 +121,13 @@ theorem fullQuarticRootCoverage4 (q : V4) (R : ℝ) (hR : 0≤R)
           fullQuarticPolynomial4_injective ((fullQuarticVieta_split_poly4 x).trans hp)]
         exact hD
       have hx : x=![x 0,x 1,x 2,x 3] := by funext i; fin_cases i <;> rfl
-      rw [hx,fullQuarticDisc_split4] at hD'
+      have hdeq := fullQuarticDisc_split4 (x 0) (x 1) (x 2) (x 3)
+      have hdeq' : fullDisc4 (fullQuarticVieta4 false false x)=(splitVandermonde4 x)^2 := by rwa [←hx] at hdeq
+      rw [hdeq'] at hD'
       intro i j hij
       fin_cases i <;> fin_cases j <;> try rfl
-      all_goals exfalso; apply hD'; unfold splitVandermonde4; simp; rw [hij] <;> ring
+      all_goals exfalso; apply hD'; unfold splitVandermonde4; simp at hij ⊢
+      all_goals first | rw [hij]; simp | rw [←hij]; simp
     obtain ⟨σ,hσ⟩ := exists_strictMono_rootPerm4 x hi
     let y : V4 := x ∘ σ
     have hy : quarticRootPolynomial4 y=fullQuarticPolynomial4 q :=
@@ -154,19 +162,25 @@ theorem fullQuarticRootCoverage4 (q : V4) (R : ℝ) (hR : 0≤R)
     have hreal : ∀ r∈({a,d}:Finset ℝ),P.IsRoot (r:ℂ) := by
       intro r hr
       rw [←hmap,←hp,fullQuarticVieta_poly4]
-      simp only [pairedQuadratic4,quadraticRootPair4,Bool.false_eq_true,ite_false,Bool.true_eq_true,ite_true,
-        y,Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three,
-        Polynomial.map_mul,Polynomial.map_add,Polynomial.map_sub,Polynomial.map_pow,Polynomial.map_X,Polynomial.map_C,
-        Polynomial.IsRoot.def,eval_mul,eval_add,eval_sub,eval_pow,eval_X,eval_C]
+      change Polynomial.IsRoot ((pairedQuadratic4 false a d*
+        pairedQuadratic4 true ξ.re |ξ.im|).map (algebraMap ℝ ℂ)) (r:ℂ)
+      rw [Polynomial.map_mul,Polynomial.IsRoot.def,Polynomial.eval_mul]
+      apply mul_eq_zero.mpr
+      left
+      change eval (r:ℂ) ((X^2-C (a+d)*X+C (a*d):ℝ[X]).map (algebraMap ℝ ℂ))=0
+      have he : (X^2-C (a+d)*X+C (a*d):ℝ[X])=(X-C a)*(X-C d) := by
+        rw [map_add,map_mul]
+        ring
+      rw [he,Polynomial.map_mul,Polynomial.eval_mul]
       simp only [Finset.mem_insert,Finset.mem_singleton] at hr
-      rcases hr with rfl|rfl <;> push_cast <;> ring
+      rcases hr with rfl|rfl <;> simp
     have hz : P.IsRoot ξ := by
       rw [←hmap,←hp,fullQuarticVieta_poly4]
       simp [pairedQuadratic4,quadraticRootPair4,y,Polynomial.IsRoot.def,sq_abs]
       have heq : ξ^2-(2*(ξ.re:ℂ))*ξ+((ξ.re^2+ξ.im^2:ℝ):ℂ)=0 := by
         apply Complex.ext <;> simp [pow_two,Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,
           Complex.sub_re,Complex.sub_im] <;> ring
-      exact Or.inr heq
+      exact Or.inr (by simpa using heq)
     have hA : |a| ≤1+R := by simpa [Complex.norm_real,Real.norm_eq_abs] using hroot (a:ℂ) (hreal a (by simp))
     have hB : |d| ≤1+R := by simpa [Complex.norm_real,Real.norm_eq_abs] using hroot (d:ℂ) (hreal d (by simp))
     have hZ := hroot ξ hz
@@ -177,7 +191,7 @@ theorem fullQuarticRootCoverage4 (q : V4) (R : ℝ) (hR : 0≤R)
       · exact hA
       · exact hB
       · exact (Complex.abs_re_le_norm ξ).trans hZ
-      · change ||ξ.im|| ≤_
+      · change abs (abs ξ.im) ≤_
         rw [abs_abs]
         exact (Complex.abs_im_le_norm ξ).trans hZ
     have hq' : fullQuarticVieta4 false true y=q := fullQuarticPolynomial4_injective hp
@@ -210,8 +224,8 @@ theorem fullQuarticRootCoverage4 (q : V4) (R : ℝ) (hR : 0≤R)
         apply Complex.ext <;> simp [pow_two,Complex.mul_re,Complex.mul_im,Complex.add_re,Complex.add_im,
           Complex.sub_re,Complex.sub_im] <;> ring
       rcases hr with rfl|rfl
-      · exact Or.inl (hroot' _)
-      · exact Or.inr (hroot' _)
+      · exact Or.inl (by simpa using hroot' ξ)
+      · exact Or.inr (by simpa using hroot' ω)
     have hξ := hroot ξ (hz ξ (Or.inl rfl))
     have hω := hroot ω (hz ω (Or.inr rfl))
     have hby : y∈quarticRootBox4 (1+R) := by
@@ -219,11 +233,11 @@ theorem fullQuarticRootCoverage4 (q : V4) (R : ℝ) (hR : 0≤R)
       intro i
       fin_cases i
       · exact (Complex.abs_re_le_norm ξ).trans hξ
-      · change ||ξ.im|| ≤_
+      · change abs (abs ξ.im) ≤_
         rw [abs_abs]
         exact (Complex.abs_im_le_norm ξ).trans hξ
       · exact (Complex.abs_re_le_norm ω).trans hω
-      · change ||ω.im|| ≤_
+      · change abs (abs ω.im) ≤_
         rw [abs_abs]
         exact (Complex.abs_im_le_norm ω).trans hω
     exact ⟨4,y,⟨hby,⟨abs_nonneg _,hord⟩⟩,fullQuarticPolynomial4_injective hp⟩

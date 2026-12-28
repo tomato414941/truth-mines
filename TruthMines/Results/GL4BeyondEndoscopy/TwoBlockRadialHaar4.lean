@@ -45,6 +45,7 @@ theorem realGLHaar_twoBlockMeasure4 :
   let : SigmaFinite (realGLHaar 2) := inferInstance
   let : SigmaFinite (realMatrixMeasure 2) := inferInstanceAs (SigmaFinite (volume:Measure (Fin 2→Fin 2→ℝ)))
   let : IsProbabilityMeasure (realCompactHaar 4) := realCompactHaar_isProbability 4
+  let : SigmaFinite blockCrossHaar4 := inferInstanceAs (SigmaFinite ((realMatrixMeasure 2).prod (realCompactHaar 4)))
   apply Measure.ext_of_lintegral
   intro F hF
   have hP : Measurable (fun p : (G2×G2)×Z=>F (twoBlockHaarMap4 p)) := hF.comp measurable_twoBlockHaarMap4
@@ -157,9 +158,13 @@ theorem realGLWeighted_blockRadial4
   let H := F ∘ twoBlockHaarMap4 ∘ W
   have hW : Measurable W := (hT₁.prodMap hT₂).prodMap measurable_id
   have hH : Measurable H := (hF.comp measurable_twoBlockHaarMap4).comp hW
+  have hmap : (Measure.map (Prod.map T₁ T₂) ((ρ₁.prod ν₁).prod (ρ₂.prod ν₂))).prod blockCrossHaar4 =
+      Measure.map W (((ρ₁.prod ν₁).prod (ρ₂.prod ν₂)).prod blockCrossHaar4) := by
+    simpa only [Measure.map_id,W] using Measure.map_prod_map ((ρ₁.prod ν₁).prod (ρ₂.prod ν₂))
+      blockCrossHaar4 (hT₁.prodMap hT₂) (measurable_id : Measurable (id:Z→Z))
   rw [realGLWeighted4_exact_Haar,realGLHaar_twoBlockMeasure4,lintegral_smul_measure,smul_eq_mul,
     lintegral_map hF measurable_twoBlockHaarMap4,hprod,Measure.prod_smul_left,
-    Measure.map_prod_map _ _ (hT₁.prodMap hT₂) measurable_id,lintegral_smul_measure,smul_eq_mul]
+    hmap,lintegral_smul_measure,smul_eq_mul]
   have he : (∫⁻ p,F (twoBlockHaarMap4 p) ∂Measure.map W (((ρ₁.prod ν₁).prod (ρ₂.prod ν₂)).prod blockCrossHaar4))=
       ∫⁻ p,H p ∂(((ρ₁.prod ν₁).prod (ρ₂.prod ν₂)).prod blockCrossHaar4) :=
     lintegral_map (hF.comp measurable_twoBlockHaarMap4) hW

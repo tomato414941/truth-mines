@@ -87,10 +87,11 @@ theorem quarticChamber_weight4 (j : Fin 5) (x : V4) :
   by_cases h0 : j=0
   · subst j
     change |fullDisc4 (fullQuarticVieta4 false false x)| =(|splitVandermonde4 x|)^2 ∧
-      |(fullQuarticVietaDiff4 false false x).det| =1 * | |splitVandermonde4 x| |
+      |(fullQuarticVietaDiff4 false false x).det| =1 * abs (abs (splitVandermonde4 x))
     rw [show fullQuarticVieta4 false false x=fullQuarticVieta4 false false ![x 0,x 1,x 2,x 3] from congrArg _ hx,
       show fullQuarticVietaDiff4 false false x=fullQuarticVietaDiff4 false false ![x 0,x 1,x 2,x 3] from congrArg _ hx,
       fullQuarticDisc_split4,fullQuarticVietaDiff_split4,←hx,abs_of_nonneg (sq_nonneg _),sq_abs,abs_abs,one_mul]
+    exact ⟨rfl,rfl⟩
   · by_cases h4 : j=4
     · subst j
       simp only [quarticChamberVieta4,quarticChamberVietaDiff4,quarticChamberVandermonde4,
@@ -110,6 +111,7 @@ theorem quarticChamber_weight4 (j : Fin 5) (x : V4) :
         ring
     · simp only [quarticChamberVieta4,quarticChamberVietaDiff4,quarticChamberVandermonde4,
         quarticChamberJacConst4,h0,h4,ite_false,decide_false,decide_true,not_false_eq_true]
+      rw [show decide (j≠0)=true from decide_eq_true h0]
       change |fullDisc4 (fullQuarticVieta4 false true x)| =_ ∧ |(fullQuarticVietaDiff4 false true x).det| =_
       rw [show fullQuarticVieta4 false true x=fullQuarticVieta4 false true ![x 0,x 1,x 2,x 3] from congrArg _ hx,
         show fullQuarticVietaDiff4 false true x=fullQuarticVietaDiff4 false true ![x 0,x 1,x 2,x 3] from congrArg _ hx,
