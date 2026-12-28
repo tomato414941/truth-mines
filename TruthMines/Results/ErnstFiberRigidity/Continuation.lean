@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ErnstFiberRigidity.FlatCenter
+public import TruthMines.Results.ErnstFiberRigidity.FluxDecay
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 
@@ -60,7 +60,8 @@ lemma flat_smooth_germ (h : D.Smooth) (hu : Flat (slice D.u x))
   have hr : 0 < ‖D.inverse (x,v)‖ := norm_pos_iff.mpr fun hh => he (h.inverse_eq_zero hh)
   have hl := ((Real.log_lt_iff_lt_exp hr).mpr hs).le
   have hh : D.Zero (D.polar x (exp (Real.log ‖D.inverse (x,v)‖)) θ) :=
-    circle_of_nonpos (h.regular x) H hl (fun _ hτ => flat_nonpos h hu hz H hτ hl) θ hθ
+    StationaryKillingPrehorizonExclusion.HorizontalDisk.Cylinder.flat_solution_zero
+      (h.regular x) rot_skew H (by positivity) (disk_circle_flat h hu hz H.radius) _ hl θ hθ
   rw [Real.exp_log hr] at hh
   exact heq ▸ hh
 

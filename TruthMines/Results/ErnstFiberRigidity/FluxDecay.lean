@@ -1,115 +1,143 @@
 module
 
 public import TruthMines.Results.ErnstFiberRigidity.FlatSystem
+public import TruthMines.Results.StationaryKillingPrehorizonExclusion.FiniteOrderErgosurface
+import Mathlib.Analysis.Calculus.Taylor
+import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FunProp
 
 @[expose] public section
 
 noncomputable section
-open Filter Set Real
+open Filter Set Real Asymptotics
 open scoped ContDiff Topology
-open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 
 namespace TruthMines.Results.ErnstFiberRigidity
 
-/-! # Weighted flux at an infinitely flat center
+/-! # Flat-center input to the existing cylinder uniqueness theorem
 
-We estimate on a compact rectangle of ordinary (signed) radius and
-angle. Only the solution and the lift discrepancy have to vanish to all
-orders. No such estimate is assumed for their angular derivatives.
--/
+Convert the already proved all-order radial estimate into vanishing Taylor
+coefficients, then use the established mixed radial/angular derivative
+bounds and weighted cylinder theorem. This avoids a second proof of the
+log-polar Carleman estimate. -/
 
-open HorizontalDisk HorizontalDisk.Cylinder MeasureTheory
-open scoped RealInnerProductSpace Interval
+private lemma flat_ray_jet {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} (hf : ContDiff ℝ ∞ f)
+    (h : ∀ n : ℕ, f =O[𝓝 (0 : ℝ)] fun r => r ^ n) :
+    StationaryKillingPrehorizonExclusion.IsFlat1D f := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    let q := iteratedDeriv n f 0
+    have ht := taylor_isLittleO_univ (x₀ := (0 : ℝ)) (n := n) (hf.of_le (by simp))
+    simp only [sub_zero] at ht
+    have hpoly : (fun r => taylorWithinEval f n univ 0 r) =
+        fun r => ((n.factorial : ℝ)⁻¹ * r ^ n) • q := by
+      funext r
+      rw [taylor_within_apply, Finset.sum_range_succ]
+      simp only [iteratedDerivWithin_univ, sub_zero]
+      have hs : (∑ k ∈ Finset.range n,
+          ((k.factorial : ℝ)⁻¹ * r ^ k) • iteratedDeriv k f 0) = 0 := by
+        apply Finset.sum_eq_zero
+        intro k hk
+        rw [ih k (Finset.mem_range.mp hk), smul_zero]
+      rw [hs, zero_add]
+      rfl
+    have hsmall := (h (n+1)).trans_isLittleO (isLittleO_pow_pow (𝕜 := ℝ) (Nat.lt_succ_self n))
+    have hpolysmall : (fun r => ((n.factorial : ℝ)⁻¹ * r ^ n) • q) =o[𝓝 0]
+        fun r : ℝ => r ^ n := by
+      rw [← hpoly]
+      refine (hsmall.sub ht).congr_left ?_
+      intro r
+      simp
+    change q = 0
+    by_contra hq
+    have hfac : 0 < (n.factorial : ℝ)⁻¹ := inv_pos.mpr (by exact_mod_cast Nat.factorial_pos n)
+    let a : ℝ := (n.factorial : ℝ)⁻¹ * ‖q‖
+    have ha : 0 < a := mul_pos hfac (norm_pos_iff.mpr hq)
+    have hh := hpolysmall.bound (show 0 < a/2 by positivity)
+    have he : ∀ᶠ r in 𝓝[≠] (0 : ℝ), r ≠ 0 ∧
+        ‖((n.factorial : ℝ)⁻¹ * r ^ n) • q‖ ≤ (a/2) * ‖r ^ n‖ := by
+      filter_upwards [self_mem_nhdsWithin, hh.filter_mono nhdsWithin_le_nhds] with r hr hb
+      exact ⟨by simpa using hr, hb⟩
+    obtain ⟨r, hr, hb⟩ := he.exists
+    have hpos : 0 < ‖r ^ n‖ := norm_pos_iff.mpr (pow_ne_zero _ hr)
+    rw [norm_smul, norm_mul, Real.norm_of_nonneg hfac.le, mul_right_comm] at hb
+    change a * ‖r ^ n‖ ≤ (a/2) * ‖r ^ n‖ at hb
+    have hc := le_of_mul_le_mul_right hb hpos
+    linarith
 
-variable {D : Disk} {x : Base} {T C B τ t : ℝ}
+private lemma ray_jet {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {F : Plane → E} (hF : ContDiff ℝ ∞ F) (hflat : Flat F) (v : Plane) :
+    StationaryKillingPrehorizonExclusion.IsFlat1D (fun r : ℝ => F (r • v)) := by
+  apply flat_ray_jet (hF.comp (contDiff_id.smul contDiff_const))
+  intro n
+  obtain ⟨C,hC,hh⟩ := hflat n
+  have he : Tendsto (fun r : ℝ => r • v) (𝓝 0) (𝓝 0) := by
+    simpa using ((continuous_id.smul continuous_const : Continuous (fun r : ℝ => r • v)).tendsto (0 : ℝ))
+  refine isBigO_iff.mpr ⟨C*‖v‖^n,?_⟩
+  filter_upwards [he.eventually hh] with r hr
+  rw [norm_smul, mul_pow] at hr
+  rw [norm_pow]
+  exact hr.trans_eq (by ring)
 
-lemma flux_norm (u v : DataSpace) (z : ℂ) (a : ℝ) :
-    ‖⟪u, rot v⟫ + a * ‖u‖ ^ 2 + ‖z‖ ^ 2‖ ≤
-      (‖u‖ + ‖z‖) * (‖v‖ + |a| * ‖u‖ + ‖z‖) := by
-  refine (norm_add_le _ _).trans ?_
-  refine (add_le_add (norm_add_le _ _) le_rfl).trans ?_
-  have hi := norm_inner_le_norm (𝕜 := ℝ) u (rot v)
-  rw [rot_norm] at hi
-  rw [norm_mul, Real.norm_eq_abs a, norm_of_nonneg (sq_nonneg _),
-    norm_of_nonneg (sq_nonneg _)]
-  nlinarith only [hi, mul_nonneg (norm_nonneg z) (norm_nonneg v),
-    mul_nonneg (norm_nonneg z) (mul_nonneg (abs_nonneg a) (norm_nonneg u)),
-    mul_nonneg (norm_nonneg u) (norm_nonneg z)]
-
-lemma angle_bound (h : D.Smooth) (x : Base) (τ B : ℝ) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, exp t ≤ 1 → ∀ θ ∈ Icc 0 (2*π),
-      ‖(D.cylinder x).flux rot τ B t θ‖ ≤
-        (‖(D.cylinder x).u t θ‖ + ‖(D.cylinder x).z t θ‖) * C := by
-  let v : Plane → DataSpace := fun y => D.u (D.polar x y.1 y.2)
+/-- The radial all-order estimates supply exactly the flatness predicate
+of the established log-polar uniqueness theorem. -/
+theorem disk_circle_flat {D : Disk} {x : Base} (h : D.Smooth)
+    (hu : Flat (slice D.u x)) (hz : Flat (slice D.z x))
+    {T : ℝ} (hT : exp T ≤ 1) :
+    StationaryKillingPrehorizonExclusion.HorizontalDisk.Cylinder.Flat
+      (D.cylinder x) rot (2*π) T := by
+  let u : Plane → DataSpace := fun y => D.u (D.polar x y.1 y.2)
   let z : Plane → ℂ := fun y => D.z (D.polar x y.1 y.2)
-  have hv : ContDiff ℝ ∞ v := Disk.smooth_slice (h.u.comp h.smooth_polar) x
-  have hz : ContDiff ℝ ∞ z := Disk.smooth_slice (h.z.comp h.smooth_polar) x
-  let H : Plane → ℝ := fun y => ‖along ey v y‖ +
-    |τ * (1-B*y.1) * D.coeffA x y| * ‖v y‖ + ‖z y‖
-  have hc : Continuous H := by
-    have h₁ := (Disk.smooth_along hv ey).continuous
-    have h₂ := (h.smoothA x).continuous
-    have h₃ := hv.continuous
-    have h₄ := hz.continuous
-    unfold H
-    fun_prop
-  obtain ⟨K,hk⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1) |>.prod
-    (isCompact_Icc (a := 0) (b := 2*π))).exists_bound_of_continuousOn hc.continuousOn
-  refine ⟨|K|,abs_nonneg _,fun t ht θ hθ => ?_⟩
-  unfold flux
-  apply (flux_norm _ _ _ _).trans
-  apply mul_le_mul_of_nonneg_left _ (by positivity)
-  have he : (D.cylinder x).uθ t θ = along ey v (exp t, θ) := Disk.logRad_dy hv t θ
-  rw [he]
-  exact (le_abs_self (H (exp t,θ))).trans
-    ((hk (exp t,θ) ⟨⟨(exp_pos _).le,ht⟩,hθ⟩).trans (le_abs_self K))
-
-lemma circle_order {E : Type} [NormedAddCommGroup E] {F : Plane → E} {n : ℕ}
-    (D : Disk) (x : Base) (hf : Order n F) :
-    ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ t in atBot, ∀ θ ∈ Icc 0 (2*π),
-      ‖F (exp t • D.direction x θ)‖ ≤ C * exp t ^ n := by
-  obtain ⟨B,hb,hh⟩ := hf
-  have hd : Continuous (D.direction x) := by unfold Disk.direction Disk.cyc Disk.sn; fun_prop
-  obtain ⟨K,hk⟩ := (isCompact_Icc (a := 0) (b := 2*π)).exists_bound_of_continuousOn
-    hd.continuousOn
-  obtain ⟨r, hr, he⟩ := Metric.mem_nhds_iff.mp hh
-  have ht : Tendsto (fun t => exp t * |K|) atBot (𝓝 0) := by
-    simpa using tendsto_exp_atBot.mul_const |K|
-  refine ⟨B * |K| ^ n, by positivity, ?_⟩
-  filter_upwards [ht.eventually (gt_mem_nhds hr)] with t ht' θ hθ
-  have hu : ‖exp t • D.direction x θ‖ ≤ exp t * |K| := by
-    rw [norm_smul, Real.norm_of_nonneg (exp_pos _).le]
-    exact mul_le_mul_of_nonneg_left ((hk θ hθ).trans (le_abs_self K)) (exp_pos _).le
-  have ha : exp t • D.direction x θ ∈ Metric.ball (0:Plane) r := by
-    rw [Metric.mem_ball, dist_zero_right]
-    exact hu.trans_lt ht'
-  apply (he ha).trans
-  rw [mul_assoc, mul_comm (|K|^n), ← mul_pow]
-  exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hu n) hb
-
-lemma mean_decay (h : D.Smooth) (hu : Flat (slice D.u x)) (hz : Flat (slice D.z x))
-    (τ B : ℝ) (n : ℕ) :
-    ∃ C : ℝ, ∀ᶠ t in atBot, (D.cylinder x).meanFlux rot (2*π) τ B t ≤ C * exp t ^ n := by
-  obtain ⟨K,hk,hh⟩ := angle_bound h x τ B
-  obtain ⟨A,_,ha⟩ := circle_order D x (hu n)
-  obtain ⟨L,_,hl⟩ := circle_order D x (hz n)
-  refine ⟨(A+L)*K*|2*π-0|, ?_⟩
-  filter_upwards [ha, hl, tendsto_exp_atBot.eventually (ge_mem_nhds zero_lt_one)] with t ht hs he
-  have hm (θ) (hθ : θ ∈ Ι (0:ℝ) (2*π)) :
-      ‖(D.cylinder x).flux rot τ B t θ‖ ≤ ((A+L)*exp t^n)*K := by
-    rw [uIoc_of_le (by positivity)] at hθ
-    have hi := Ioc_subset_Icc_self hθ
-    apply (hh t he θ hi).trans
-    rw [add_mul A L]
-    exact mul_le_mul_of_nonneg_right (add_le_add (ht θ hi) (hs θ hi)) hk
-  apply (le_abs_self _).trans
-  refine (intervalIntegral.norm_integral_le_of_norm_le_const hm).trans ?_
-  exact le_of_eq (by ring)
+  have huc : ContDiff ℝ ∞ u := Disk.smooth_slice (h.u.comp h.smooth_polar) x
+  have hzc : ContDiff ℝ ∞ z := Disk.smooth_slice (h.z.comp h.smooth_polar) x
+  have huj (θ : ℝ) : StationaryKillingPrehorizonExclusion.IsFlat1D
+      (fun r => u (r, θ)) := ray_jet (Disk.smooth_slice h.u x) hu (D.direction x θ)
+  have hzj (θ : ℝ) : StationaryKillingPrehorizonExclusion.IsFlat1D
+      (fun r => z (r, θ)) := ray_jet (Disk.smooth_slice h.z x) hz (D.direction x θ)
+  let v := along ey u
+  have hvc : ContDiff ℝ ∞ v := Disk.smooth_along huc ey
+  have hvj := StationaryKillingPrehorizonExclusion.isFlat1D_along_ey_of_radial_flat huc huj
+  intro s hs
+  let N : ℕ := Nat.ceil s
+  have hN : s ≤ (2 * (N + 1) : ℝ) := by
+    have hceil : s ≤ (N : ℝ) := Nat.le_ceil s
+    have hnn : (0 : ℝ) ≤ N := Nat.cast_nonneg N
+    linarith
+  obtain ⟨A,hA,hAu⟩ :=
+    StationaryKillingPrehorizonExclusion.uniform_exp_bound_of_radial_flat huc huj T N
+  obtain ⟨B,hB,hBv⟩ :=
+    StationaryKillingPrehorizonExclusion.uniform_exp_bound_of_radial_flat hvc hvj T N
+  obtain ⟨C,hC,hCz⟩ :=
+    StationaryKillingPrehorizonExclusion.uniform_exp_bound_of_radial_flat hzc hzj T N
+  refine ⟨A^2+B^2+C^2,by positivity,?_⟩
+  intro t ht θ hθ
+  have hu_eq : (D.cylinder x).u t θ = u (exp t, θ) := rfl
+  have hv_eq : (D.cylinder x).uθ t θ = v (exp t, θ) := Disk.logRad_dy huc t θ
+  have hz_eq : (D.cylinder x).z t θ = z (exp t, θ) := rfl
+  rw [hu_eq,hv_eq,hz_eq,rot_norm]
+  have hb (d : ℝ) {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ d * exp t ^ (N+1)) :
+      a^2 ≤ d^2 * (exp t ^ (N+1))^2 := by
+    simpa only [mul_pow] using pow_le_pow_left₀ ha ha' 2
+  have h1 := hb A (norm_nonneg _) (hAu t ht θ hθ)
+  have h2 := hb B (norm_nonneg _) (hBv t ht θ hθ)
+  have h3 := hb C (norm_nonneg _) (hCz t ht θ hθ)
+  have hpow : (exp t ^ (N+1))^2 ≤ exp (s*t) := by
+    have he : (exp t ^ (N+1))^2 = exp ((2*(N+1) : ℝ)*t) := by
+      rw [← pow_mul, ← exp_nat_mul]
+      congr 1
+      push_cast
+      ring
+    rw [he]
+    apply exp_le_exp.mpr
+    have ht0 : t ≤ 0 := exp_le_one_iff.mp ((exp_le_exp.mpr ht).trans hT)
+    nlinarith
+  calc ‖u (exp t,θ)‖ ^ 2 + ‖v (exp t,θ)‖ ^ 2 + ‖z (exp t,θ)‖ ^ 2
+      ≤ (A^2+B^2+C^2)*(exp t^(N+1))^2 := by linarith
+    _ ≤ (A^2+B^2+C^2)*exp (s*t) := mul_le_mul_of_nonneg_left hpow (by positivity)
 
 end TruthMines.Results.ErnstFiberRigidity
 end

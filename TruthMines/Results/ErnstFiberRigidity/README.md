@@ -28,7 +28,7 @@ Consequently both horizontal differentiations preserve the ideal of smooth funct
 
 ## The disk argument
 
-On a graph formed by lifting the planar radial segments horizontally from p, radial differentiation uses just H₁ and H₂. Induction with the mean value theorem gives the estimate |V|≤Cₙrⁿ for every n, uniformly in angle. It suffices that both H derivatives preserve a class of functions vanishing at p. In the characteristic case use the ideal on F, first for H₁K, H₂K and then by radial integration for K−K(p). The angular lift discrepancy z vanishes to every order as well by the radial equation |(rz)'|≤Cr(|V|+|z|), starting with bounded z. The integrated current on the logarithmic cylinder in StationaryPrehorizonClosure multiplied by each fixed exponential weight tends to zero at the center. This gives the same nonpositive current as in the open-center proof, for arbitrarily large weights. The resulting estimate gives vanishing on a disk of fixed positive radius. Only one center is needed.
+On a graph formed by lifting the planar radial segments horizontally from p, radial differentiation uses just H₁ and H₂. Induction with the mean value theorem gives the estimate |V|≤Cₙrⁿ for every n, uniformly in angle. It suffices that both H derivatives preserve a class of functions vanishing at p. In the characteristic case use the ideal on F, first for H₁K, H₂K and then by radial integration for K−K(p). The angular lift discrepancy z vanishes to every order as well by the radial equation |(rz)'|≤Cr(|V|+|z|), starting with bounded z. All-order bounds imply vanishing radial Taylor jets by Taylor’s theorem. We then reuse the established radial/angular derivative estimates and the flat cylinder uniqueness theorem of [StationaryKillingPrehorizonExclusion](../StationaryKillingPrehorizonExclusion), rather than proving a second weighted current estimate. The resulting estimate gives vanishing on a disk of fixed positive radius. Only one center is needed.
 
 ## Relation to other results
 
@@ -43,5 +43,5 @@ The countable covering theorem does not assert a uniform length bound or a smoot
 * [Cover](Cover.lean), [Inverse](Inverse.lean), [Rank](Rank.lean) give the rank-one alternative for the full ideal on the residual set.
 * [Jets](Jets.lean), [Transport](Transport.lean), [Level](Level.lean) give the differentiated rank argument for the two real equations.
 * [Orders](Orders.lean), [LiftOrders](LiftOrders.lean), [FlatSystem](FlatSystem.lean) give the uniform radial estimates, including the angular lift error.
-* [FluxDecay](FluxDecay.lean), [FlatCenter](FlatCenter.lean), [Continuation](Continuation.lean) turn infinite-order vanishing into a prehorizon without any approximating sequence.
+* [FluxDecay](FluxDecay.lean), [Continuation](Continuation.lean) turn infinite-order vanishing into a prehorizon without any approximating sequence.
 * [Characteristic](Characteristic.lean), [Bracket](Bracket.lean), [Frozen](Frozen.lean) exclude the remaining case with the gravity frozen at the center.
