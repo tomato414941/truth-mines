@@ -199,7 +199,7 @@ def tetra (x y r : G) : Subgroup G := zpowers x ⊔ zpowers y ⊔ zpowers r
 
 /-- A tetrahedron in coordinates where its two chosen axes are the
 Weyl involution and the diagonal involution. -/
-def Tetrahedral [Fintype F] (H : Subgroup PSL(2,F)) : Prop :=
+def Tetrahedral {F : Type} [Field F] (H : Subgroup PSL(2,F)) : Prop :=
   ∃ (i : Fˣ) (r : PSL(2,F)), (i : F)^2 = -1 ∧
     Frame (proj F (J F)) (diagHom F i) r ∧ (∃ w ∈ T F, IsConj r w) ∧
     H = tetra (proj F (J F)) (diagHom F i) r

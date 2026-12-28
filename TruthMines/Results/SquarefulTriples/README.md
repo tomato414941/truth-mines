@@ -8,7 +8,7 @@ $$
 N(B)=C\sqrt B + K B^{5/12}+O(B^{7/20}),\qquad C>0>K.
 $$
 
-See [`signed_secondary`](Solution.lean) (specified in [`Statement.lean`](Statement.lean)) and [the precise count](Triples.lean).
+See [`signed_secondary`](Solution.lean) (specified in [`Statement.lean`](Statement.lean)), [the precise count](Statement.lean) (`Good`, `triples`), and its [fiber/membership lemmas](Triples.lean).
 In particular $N(B)<C\sqrt B$ for all sufficiently large $B$, and the
 exponent $5/12$ for the error in the one-term estimate is optimal.
 This settles the asymptotic question in
