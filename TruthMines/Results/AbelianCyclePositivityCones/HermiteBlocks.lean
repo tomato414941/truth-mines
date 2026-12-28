@@ -18,6 +18,8 @@ This module develops two foundational tools shared by `HigherCodimStrongNotSym` 
 
 namespace TruthMines.Results.AbelianCyclePositivityCones
 
+open TruthMines.Core.Geometry.Hodge.PositiveCycleCones
+
 open Complex Set
 open scoped BigOperators Matrix
 open TruthMines.Core.Geometry.Hodge
@@ -35,9 +37,9 @@ variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ
 
 omit [IsScalarTower ℝ ℂ W] in
 theorem holoInterior_add_antiInterior {n : ℕ} (z : W) (a : W [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
-    holoInterior z a + antiInterior z a = a.curryLeft z := by
+    holomorphicInterior z a + antiInterior z a = a.curryLeft z := by
   ext v
-  simp only [holoInterior, antiInterior, ContinuousAlternatingMap.add_apply,
+  simp only [holomorphicInterior, antiInterior, ContinuousAlternatingMap.add_apply,
     ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply, smul_eq_mul]
   ring
 
@@ -85,8 +87,8 @@ private theorem curryLeft_csmul_cov {n : ℕ} (z : W) (c : ℂ) (a : W [⋀^Fin 
 
 omit [IsScalarTower ℝ ℂ W] in
 theorem holoInterior_antiInterior_comm {n : ℕ} (x y : W) (b : W [⋀^Fin (n + 2)]→L[ℝ] ℂ) :
-    holoInterior y (antiInterior x b) = -antiInterior x (holoInterior y b) := by
-  unfold holoInterior antiInterior
+    holomorphicInterior y (antiInterior x b) = -antiInterior x (holomorphicInterior y b) := by
+  unfold holomorphicInterior antiInterior
   simp only [curryLeft_csmul_cov, curryLeft_add_cov, curryLeft_sub_cov]
   rw [curryLeft_comm_neg x y b, curryLeft_comm_neg x (Complex.I • y) b,
     curryLeft_comm_neg (Complex.I • x) y b, curryLeft_comm_neg (Complex.I • x) (Complex.I • y) b]
@@ -99,13 +101,13 @@ theorem holoInterior_antiInterior_comm {n : ℕ} (x y : W) (b : W [⋀^Fin (n + 
 def HasBidegreeVanishing : (p q : ℕ) → (W [⋀^Fin (q + p)]→L[ℝ] ℂ) → Prop
   | 0, 0, _ => True
   | 0, q + 1, a =>
-      (∀ y : W, holoInterior y a = 0) ∧
+      (∀ y : W, holomorphicInterior y a = 0) ∧
         ∀ x : W, HasBidegreeVanishing 0 q (antiInterior x a)
   | p + 1, 0, a =>
       (∀ x : W, antiInterior x a = 0) ∧
-        ∀ y : W, HasBidegreeVanishing p 0 (holoInterior y a)
+        ∀ y : W, HasBidegreeVanishing p 0 (holomorphicInterior y a)
   | p + 1, q + 1, a =>
-      (∀ y : W, HasBidegreeVanishing p (q + 1) (holoInterior y a)) ∧
+      (∀ y : W, HasBidegreeVanishing p (q + 1) (holomorphicInterior y a)) ∧
       (∀ x : W, HasBidegreeVanishing (p + 1) q
         (antiInterior x
           (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ)
@@ -121,7 +123,7 @@ def iterAntiOnly : (q : ℕ) → (Fin q → W) → (W [⋀^Fin q]→L[ℝ] ℂ) 
 def iterHoloAnti :
     (p : ℕ) → (q : ℕ) → (Fin p → W) → (Fin q → W) → (W [⋀^Fin (q + p)]→L[ℝ] ℂ) → ℂ
   | 0, q, _, x, a => iterAntiOnly q x a
-  | p + 1, q, y, x, a => iterHoloAnti p q (y ∘ Fin.succ) x (holoInterior (y 0) a)
+  | p + 1, q, y, x, a => iterHoloAnti p q (y ∘ Fin.succ) x (holomorphicInterior (y 0) a)
 
 omit [IsScalarTower ℝ ℂ W] in
 private theorem iterAntiOnly_neg :
@@ -149,9 +151,9 @@ private theorem iterHoloAnti_neg :
       iterHoloAnti p q y x (-b) = -iterHoloAnti p q y x b
   | 0, q, _, x, b => iterAntiOnly_neg q x b
   | p + 1, q, y, x, b => by
-      have hh : holoInterior (y 0) (-b) = -holoInterior (y 0) b := by
+      have hh : holomorphicInterior (y 0) (-b) = -holomorphicInterior (y 0) b := by
         ext v
-        simp only [holoInterior, ContinuousAlternatingMap.smul_apply,
+        simp only [holomorphicInterior, ContinuousAlternatingMap.smul_apply,
           ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.neg_apply, smul_eq_mul]
         change (1 / 2 : ℂ) * ((-b) (Matrix.vecCons (y 0) v) -
             Complex.I * (-b) (Matrix.vecCons (Complex.I • y 0) v)) =
@@ -159,7 +161,7 @@ private theorem iterHoloAnti_neg :
             Complex.I * b (Matrix.vecCons (Complex.I • y 0) v)))
         simp only [ContinuousAlternatingMap.neg_apply]
         ring
-      change iterHoloAnti p q (y ∘ Fin.succ) x (holoInterior (y 0) (-b)) = _
+      change iterHoloAnti p q (y ∘ Fin.succ) x (holomorphicInterior (y 0) (-b)) = _
       rw [hh]
       exact iterHoloAnti_neg p q (y ∘ Fin.succ) x _
 
@@ -178,14 +180,14 @@ theorem iterHoloAnti_antiInterior_comm :
       rw [h0, pow_zero, one_mul]
       rfl
   | p + 1, q, y, x, z, a => by
-      change iterHoloAnti p q (y ∘ Fin.succ) x (holoInterior (y 0) (antiInterior z a)) = _
+      change iterHoloAnti p q (y ∘ Fin.succ) x (holomorphicInterior (y 0) (antiInterior z a)) = _
       rw [holoInterior_antiInterior_comm, iterHoloAnti_neg,
-        iterHoloAnti_antiInterior_comm p q (y ∘ Fin.succ) x z (holoInterior (y 0) a)]
+        iterHoloAnti_antiInterior_comm p q (y ∘ Fin.succ) x z (holomorphicInterior (y 0) a)]
       have hEq1 : q + p + 1 = q + 1 + p := by omega
       have hEq2 : q + (p + 1) + 1 = q + 1 + (p + 1) := by omega
       have hcast_holo :
-          cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holoInterior (y 0) a) =
-            holoInterior (y 0) (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq2) a) := by
+          cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq1) (holomorphicInterior (y 0) a) =
+            holomorphicInterior (y 0) (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq2) a) := by
         symm
         exact holoInterior_cast hEq1 (y 0) a
       rw [hcast_holo, pow_succ]
@@ -234,15 +236,15 @@ private theorem eq_zero_of_iterHoloAnti_aux :
       obtain ⟨hanti, hholo⟩ := hb
       refine covector_eq_zero_of_curryLeft a fun z => ?_
       rw [← holoInterior_add_antiInterior z, hanti z, add_zero]
-      exact eq_zero_of_iterHoloAnti_aux s p 0 (by omega) (holoInterior z a) (hholo z) fun y x =>
+      exact eq_zero_of_iterHoloAnti_aux s p 0 (by omega) (holomorphicInterior z a) (hholo z) fun y x =>
         h0 (Fin.cons z y) x
   | s + 1, p + 1, q + 1, hs, a, hb, h0 => by
       unfold HasBidegreeVanishing at hb
       obtain ⟨hholo, hanti⟩ := hb
       refine covector_eq_zero_of_curryLeft a fun z => ?_
       rw [← holoInterior_add_antiInterior z]
-      have hh0 : holoInterior z a = 0 :=
-        eq_zero_of_iterHoloAnti_aux s p (q + 1) (by omega) (holoInterior z a) (hholo z) fun y x =>
+      have hh0 : holomorphicInterior z a = 0 :=
+        eq_zero_of_iterHoloAnti_aux s p (q + 1) (by omega) (holomorphicInterior z a) (hholo z) fun y x =>
           h0 (Fin.cons z y) x
       have ha0 : antiInterior z a = 0 := by
         have hEqA : q + 1 + (p + 1) = (q + (p + 1)) + 1 := by omega
@@ -279,16 +281,16 @@ theorem hasBidegreeVanishing_zero :
   | 0, 0 => by unfold HasBidegreeVanishing; trivial
   | 0, q + 1 => by
       unfold HasBidegreeVanishing
-      refine ⟨fun y => holoInterior_zero y, fun x => ?_⟩
+      refine ⟨fun y => holomorphicInterior_zero_form y, fun x => ?_⟩
       rw [antiInterior_zero]; exact hasBidegreeVanishing_zero 0 q
   | p + 1, 0 => by
       unfold HasBidegreeVanishing
       refine ⟨fun x => antiInterior_zero x, fun y => ?_⟩
-      rw [holoInterior_zero]; exact hasBidegreeVanishing_zero p 0
+      rw [holomorphicInterior_zero_form]; exact hasBidegreeVanishing_zero p 0
   | p + 1, q + 1 => by
       unfold HasBidegreeVanishing
       refine ⟨fun y => ?_, fun x => ?_⟩
-      · rw [holoInterior_zero]; exact hasBidegreeVanishing_zero p (q + 1)
+      · rw [holomorphicInterior_zero_form]; exact hasBidegreeVanishing_zero p (q + 1)
       · rw [covector_cast_zero (by omega : q + 1 + (p + 1) = (q + (p + 1)) + 1), antiInterior_zero]
         exact hasBidegreeVanishing_zero (p + 1) q
 
@@ -301,18 +303,18 @@ theorem hasBidegreeVanishing_add :
   | 0, q + 1, _, _, ha, hb => by
       unfold HasBidegreeVanishing at ha hb ⊢
       obtain ⟨ha1, ha2⟩ := ha; obtain ⟨hb1, hb2⟩ := hb
-      refine ⟨fun y => by rw [holoInterior_add, ha1 y, hb1 y, add_zero], fun x => ?_⟩
+      refine ⟨fun y => by rw [holomorphicInterior_add_form, ha1 y, hb1 y, add_zero], fun x => ?_⟩
       rw [antiInterior_add]; exact hasBidegreeVanishing_add 0 q (ha2 x) (hb2 x)
   | p + 1, 0, _, _, ha, hb => by
       unfold HasBidegreeVanishing at ha hb ⊢
       obtain ⟨ha1, ha2⟩ := ha; obtain ⟨hb1, hb2⟩ := hb
       refine ⟨fun x => by rw [antiInterior_add, ha1 x, hb1 x, add_zero], fun y => ?_⟩
-      rw [holoInterior_add]; exact hasBidegreeVanishing_add p 0 (ha2 y) (hb2 y)
+      rw [holomorphicInterior_add_form]; exact hasBidegreeVanishing_add p 0 (ha2 y) (hb2 y)
   | p + 1, q + 1, _, _, ha, hb => by
       unfold HasBidegreeVanishing at ha hb ⊢
       obtain ⟨ha1, ha2⟩ := ha; obtain ⟨hb1, hb2⟩ := hb
       refine ⟨fun y => ?_, fun x => ?_⟩
-      · rw [holoInterior_add]; exact hasBidegreeVanishing_add p (q + 1) (ha1 y) (hb1 y)
+      · rw [holomorphicInterior_add_form]; exact hasBidegreeVanishing_add p (q + 1) (ha1 y) (hb1 y)
       · rw [covector_cast_add (by omega : q + 1 + (p + 1) = (q + (p + 1)) + 1), antiInterior_add]
         exact hasBidegreeVanishing_add (p + 1) q (ha2 x) (hb2 x)
 
@@ -324,18 +326,18 @@ theorem hasBidegreeVanishing_csmul :
   | 0, q + 1, c, _, ha => by
       unfold HasBidegreeVanishing at ha ⊢
       obtain ⟨ha1, ha2⟩ := ha
-      refine ⟨fun y => by rw [holoInterior_csmul, ha1 y]; ext v; simp, fun x => ?_⟩
+      refine ⟨fun y => by rw [holomorphicInterior_smul_form, ha1 y]; ext v; simp, fun x => ?_⟩
       rw [antiInterior_csmul]; exact hasBidegreeVanishing_csmul 0 q c (ha2 x)
   | p + 1, 0, c, _, ha => by
       unfold HasBidegreeVanishing at ha ⊢
       obtain ⟨ha1, ha2⟩ := ha
       refine ⟨fun x => by rw [antiInterior_csmul, ha1 x]; ext v; simp, fun y => ?_⟩
-      rw [holoInterior_csmul]; exact hasBidegreeVanishing_csmul p 0 c (ha2 y)
+      rw [holomorphicInterior_smul_form]; exact hasBidegreeVanishing_csmul p 0 c (ha2 y)
   | p + 1, q + 1, c, _, ha => by
       unfold HasBidegreeVanishing at ha ⊢
       obtain ⟨ha1, ha2⟩ := ha
       refine ⟨fun y => ?_, fun x => ?_⟩
-      · rw [holoInterior_csmul]; exact hasBidegreeVanishing_csmul p (q + 1) c (ha1 y)
+      · rw [holomorphicInterior_smul_form]; exact hasBidegreeVanishing_csmul p (q + 1) c (ha1 y)
       · rw [covector_cast_csmul (by omega : q + 1 + (p + 1) = (q + (p + 1)) + 1), antiInterior_csmul]
         exact hasBidegreeVanishing_csmul (p + 1) q c (ha2 x)
 
@@ -388,31 +390,31 @@ private theorem leftWedge_cast_local {m₁ m₂ : ℕ} (h : m₁ = m₂) (ξ : W
 
 private theorem holoInterior_antiWedge_local :
     ∀ (q : ℕ) (ψ : Fin (q + 1) → (W →L[ℂ] ℂ)) (y : W),
-      holoInterior y (antiWedge (q + 1) ψ) = 0
+      holomorphicInterior y (antiWedge (q + 1) ψ) = 0
   | 0, ψ, y => holoInterior_leftWedge_anti_zero (antiR (ψ 0)) (antiR_I_local (ψ 0)) _ y
   | q + 1, ψ, y => by
-      change holoInterior y (leftWedge (antiR (ψ 0)) (antiWedge (q + 1) (ψ ∘ Fin.succ))) = 0
-      rw [holoInterior_leftWedge_anti (antiR (ψ 0)) (antiR_I_local (ψ 0)),
+      change holomorphicInterior y (leftWedge (antiR (ψ 0)) (antiWedge (q + 1) (ψ ∘ Fin.succ))) = 0
+      rw [holomorphicInterior_leftWedge_anti_eq_neg (antiR (ψ 0)) (antiR_I_local (ψ 0)),
         holoInterior_antiWedge_local q (ψ ∘ Fin.succ) y, leftWedge_zero_local, neg_zero]
 
 private theorem holoInterior_holOnAnti_local :
     ∀ (p q : ℕ) (φ : Fin (p + 1) → (W →L[ℂ] ℂ)) (ψ : Fin q → (W →L[ℂ] ℂ)) (y : W),
-      holoInterior y (holOnAnti (p + 1) q φ ψ) =
+      holomorphicInterior y (holOnAnti (p + 1) q φ ψ) =
         ∑ r : Fin (p + 1), ((-1 : ℂ) ^ r.1 * φ r y) • holOnAnti p q (φ ∘ r.succAbove) ψ
   | 0, 0, φ, ψ, y => by
       rw [Fin.sum_univ_one]
       simpa [holOnAnti, holoR] using
-        holoInterior_leftWedge_holo_zero (holoR (φ 0)) (holoR_I_local (φ 0)) (antiWedge 0 ψ) y
+        holomorphicInterior_leftWedge_holo_zero (holoR (φ 0)) (holoR_I_local (φ 0)) (antiWedge 0 ψ) y
   | 0, q + 1, φ, ψ, y => by
       rw [Fin.sum_univ_one]
-      change holoInterior y (leftWedge (holoR (φ 0)) (antiWedge (q + 1) ψ)) = _
-      have hk := holoInterior_leftWedge_holo (holoR (φ 0)) (holoR_I_local (φ 0))
+      change holomorphicInterior y (leftWedge (holoR (φ 0)) (antiWedge (q + 1) ψ)) = _
+      have hk := holomorphicInterior_leftWedge_holo (holoR (φ 0)) (holoR_I_local (φ 0))
         (antiWedge (q + 1) ψ) y
       rw [holoInterior_antiWedge_local q ψ y, leftWedge_zero_local, add_zero] at hk
       simpa [holOnAnti, holoR] using hk
   | p + 1, q, φ, ψ, y => by
-      change holoInterior y (leftWedge (holoR (φ 0)) (holOnAnti (p + 1) q (φ ∘ Fin.succ) ψ)) = _
-      have hk := holoInterior_leftWedge_holo (holoR (φ 0)) (holoR_I_local (φ 0))
+      change holomorphicInterior y (leftWedge (holoR (φ 0)) (holOnAnti (p + 1) q (φ ∘ Fin.succ) ψ)) = _
+      have hk := holomorphicInterior_leftWedge_holo (holoR (φ 0)) (holoR_I_local (φ 0))
         (holOnAnti (p + 1) q (φ ∘ Fin.succ) ψ) y
       rw [eq_sub_of_add_eq hk, holoInterior_holOnAnti_local p q (φ ∘ Fin.succ) ψ y,
         leftWedge_sum_local]
@@ -443,10 +445,10 @@ private theorem antiInterior_antiWedge_local :
   | 0, ψ, x => by
       rw [Fin.sum_univ_one]
       simpa [antiWedge, antiR] using
-        antiInterior_leftWedge_anti_zero (antiR (ψ 0)) (antiR_I_local (ψ 0)) (unitCov0 W) x
+        antiInterior_koszul_bottom (antiR (ψ 0)) (antiR_I_local (ψ 0)) (unitCov0 W) x
   | q + 1, ψ, x => by
       change antiInterior x (leftWedge (antiR (ψ 0)) (antiWedge (q + 1) (ψ ∘ Fin.succ))) = _
-      have hk := antiInterior_leftWedge_anti (antiR (ψ 0)) (antiR_I_local (ψ 0))
+      have hk := antiInterior_koszul (antiR (ψ 0)) (antiR_I_local (ψ 0))
         (antiWedge (q + 1) (ψ ∘ Fin.succ)) x
       rw [eq_sub_of_add_eq hk, antiInterior_antiWedge_local q (ψ ∘ Fin.succ) x,
         leftWedge_sum_local]
@@ -597,27 +599,27 @@ theorem iterPairContraction_eq_csmul_iterHoloAnti :
       unfold pairContraction
       rw [iterPairContraction_csmul]
       have hholo :
-          holoInterior (y 0) (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq2) a) =
-            cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq4) (holoInterior (y 0) a) :=
+          holomorphicInterior (y 0) (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq2) a) =
+            cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq4) (holomorphicInterior (y 0) a) :=
         holoInterior_cast hEq4 (y 0) a
       have hpc :
           antiInterior (x 0)
-            (holoInterior (y 0) (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq2) a)) =
+            (holomorphicInterior (y 0) (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq2) a)) =
           cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq3)
             (antiInterior (x 0)
-              (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq5) (holoInterior (y 0) a))) := by
+              (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq5) (holomorphicInterior (y 0) a))) := by
         rw [hholo, ← antiInterior_cast hEq3 (x 0),
           covector_cast_cast hEq5 (congrArg (· + 1) hEq3)]
       change ((-2 * Complex.I : ℂ) *
         iterPairContraction k (x ∘ Fin.succ) (y ∘ Fin.succ)
           (antiInterior (x 0)
-            (holoInterior (y 0) (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq2) a)))) = _
+            (holomorphicInterior (y 0) (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq2) a)))) = _
       rw [hpc, iterPairContraction_eq_csmul_iterHoloAnti k (x ∘ Fin.succ) (y ∘ Fin.succ),
         iterHoloAnti_antiInterior_comm k k (y ∘ Fin.succ) (x ∘ Fin.succ) (x 0)]
       have hcc :
           cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (by omega : k + k + 1 = k + 1 + k))
-            (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq5) (holoInterior (y 0) a)) =
-          holoInterior (y 0) a := by
+            (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hEq5) (holomorphicInterior (y 0) a)) =
+          holomorphicInterior (y 0) a := by
         rw [covector_cast_cast hEq5 (by omega : k + k + 1 = k + 1 + k)]
         exact covector_cast_self rfl _
       have hcons : Fin.cons (x 0) (x ∘ Fin.succ) = x := Fin.cons_self_tail x
@@ -630,7 +632,7 @@ theorem iterPairContraction_eq_csmul_iterHoloAnti :
             rw [Nat.add_sub_cancel, h1, Nat.add_mul_div_left _ _ (by decide : 0 < 2)]
       rw [Nat.add_sub_cancel, htri, pow_add, pow_succ]
       have hdef :
-          iterHoloAnti k (k + 1) (y ∘ Fin.succ) x (holoInterior (y 0) a) =
+          iterHoloAnti k (k + 1) (y ∘ Fin.succ) x (holomorphicInterior (y 0) a) =
             iterHoloAnti (k + 1) (k + 1) y x a := rfl
       rw [hdef]
       ring
@@ -755,13 +757,13 @@ theorem elem11_cup_biWedge
     (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ]
     (k : ℕ) (η : W →L[ℂ] ℂ) (φ ψ : Fin k → (W →L[ℂ] ℂ)) :
     cast (congrArg (TorusDeRhamCohomology Λ) (by omega : 2 + 2 * k = 2 * (k + 1)))
-      (torusCupProduct Λ 2 (2 * k)
+      (torusDeRhamCup Λ 2 (2 * k)
         (torusDeRhamEquiv Λ 2 (elementaryPositive11Covector η))
         (torusDeRhamEquiv Λ (2 * k) (biWedge k φ ψ))) =
       torusDeRhamEquiv Λ (2 * (k + 1)) (biWedge (k + 1) (Fin.cons η φ) (Fin.cons η ψ)) := by
   apply (torusDeRhamEquiv Λ (2 * (k + 1))).symm.injective
   have h2k : 2 + 2 * k = 2 * (k + 1) := by omega
-  rw [cohom_symm_cast Λ h2k, torusCupProduct, LinearEquiv.symm_apply_apply,
+  rw [cohom_symm_cast Λ h2k, torusDeRhamCup_eq_equiv, LinearEquiv.symm_apply_apply,
     LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply, LinearEquiv.symm_apply_apply]
   simp only [elementaryPositive11Covector, biWedge]
   rw [wedgeCovector_csmul_left, wedgeCovector_csmul_right, covector_cast_csmul h2k,
@@ -820,7 +822,7 @@ theorem elem11Span_cup_biWedgeSpan
     {δ : TorusDeRhamCohomology Λ 2} {β : TorusDeRhamCohomology Λ (2 * k)}
     (hδ : δ ∈ elem11Span Λ) (hβ : β ∈ biWedgeSpan Λ k) :
     cast (congrArg (TorusDeRhamCohomology Λ) (by omega : 2 + 2 * k = 2 * (k + 1)))
-      (torusCupProduct Λ 2 (2 * k) δ β) ∈ biWedgeSpan Λ (k + 1) := by
+      (torusDeRhamCup Λ 2 (2 * k) δ β) ∈ biWedgeSpan Λ (k + 1) := by
   have h2k : 2 + 2 * k = 2 * (k + 1) := by omega
   refine Submodule.span_induction ?_ ?_ ?_ ?_ hδ
   · rintro _ ⟨η, rfl⟩
@@ -828,7 +830,7 @@ theorem elem11Span_cup_biWedgeSpan
     · rintro _ ⟨φ, ψ, rfl⟩
       rw [elem11_cup_biWedge]
       exact Submodule.subset_span ⟨Fin.cons η φ, Fin.cons η ψ, rfl⟩
-    · rw [torusCupProduct_zero_right]
+    · rw [map_zero]
       have hz :
           cast (congrArg (TorusDeRhamCohomology Λ) h2k) (0 : TorusDeRhamCohomology Λ (2 + 2 * k)) =
           0 := by
@@ -836,12 +838,12 @@ theorem elem11Span_cup_biWedgeSpan
         simpa using this
       rw [hz]; exact (biWedgeSpan Λ (k + 1)).zero_mem
     · intro b₁ b₂ _ _ hb₁ hb₂
-      rw [torusCupProduct_add_right, cohom_cast_add Λ h2k]
+      rw [map_add, cohom_cast_add Λ h2k]
       exact (biWedgeSpan Λ (k + 1)).add_mem hb₁ hb₂
     · intro c b _ hb
-      rw [torusCupProduct_csmul_right, cohom_cast_csmul Λ h2k]
+      rw [map_smul, cohom_cast_csmul Λ h2k]
       exact (biWedgeSpan Λ (k + 1)).smul_mem c hb
-  · rw [torusCupProduct_zero_left]
+  · rw [LinearMap.map_zero₂]
     have hz :
         cast (congrArg (TorusDeRhamCohomology Λ) h2k) (0 : TorusDeRhamCohomology Λ (2 + 2 * k)) =
         0 := by
@@ -849,10 +851,10 @@ theorem elem11Span_cup_biWedgeSpan
       simpa using this
     rw [hz]; exact (biWedgeSpan Λ (k + 1)).zero_mem
   · intro d₁ d₂ _ _ hd₁ hd₂
-    rw [torusCupProduct_add_left, cohom_cast_add Λ h2k]
+    rw [LinearMap.map_add₂, cohom_cast_add Λ h2k]
     exact (biWedgeSpan Λ (k + 1)).add_mem hd₁ hd₂
   · intro c d _ hd
-    rw [torusCupProduct_csmul_left, cohom_cast_csmul Λ h2k]
+    rw [LinearMap.map_smul₂, cohom_cast_csmul Λ h2k]
     exact (biWedgeSpan Λ (k + 1)).smul_mem c hd
 
 theorem torusIterCupProduct_mem_biWedgeSpan
@@ -1404,7 +1406,7 @@ private theorem cup_canMonomial_theta0
     (k a b : ℕ) :
     cast (congrArg (TorusDeRhamCohomology (powerLattice L 2))
         (by omega : 2 + 2 * k = 2 * (k + 1)))
-      (torusCupProduct (powerLattice L 2) 2 (2 * k)
+      (torusDeRhamCup (powerLattice L 2) 2 (2 * k)
         (factorThetaClass L R 2 0) (canMonomial L R k a b)) =
       canMonomial L R (k + 1) (a + 1) b := by
   unfold canMonomial
@@ -1425,7 +1427,7 @@ private theorem cup_canMonomial_theta0
       · rw [ite_eq_left (h2.mpr hab), ite_eq_left hab]
       · rw [ite_eq_right (fun h => hab (h2.mp h)), ite_eq_right hab]
   change _ = cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) (by omega))
-    (torusCupProduct (powerLattice L 2) 2 (2 * k) (D 0)
+    (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (D 0)
       (torusIterCupProduct (powerLattice L 2) k (D ∘ Fin.succ)))
   rw [h0, hsucc]
 
@@ -1435,7 +1437,7 @@ private theorem cup_canMonomial_theta1
     {k a b : ℕ} (hab : a + b ≤ k) :
     cast (congrArg (TorusDeRhamCohomology (powerLattice L 2))
         (by omega : 2 + 2 * k = 2 * (k + 1)))
-      (torusCupProduct (powerLattice L 2) 2 (2 * k)
+      (torusDeRhamCup (powerLattice L 2) 2 (2 * k)
         (factorThetaClass L R 2 1) (canMonomial L R k a b)) =
       canMonomial L R (k + 1) a (b + 1) := by
   let D : Fin (k + 1) → TorusDeRhamCohomology (powerLattice L 2) 2 :=
@@ -1443,12 +1445,12 @@ private theorem cup_canMonomial_theta1
   have hLHS :
       cast (congrArg (TorusDeRhamCohomology (powerLattice L 2))
           (by omega : 2 + 2 * k = 2 * (k + 1)))
-        (torusCupProduct (powerLattice L 2) 2 (2 * k)
+        (torusDeRhamCup (powerLattice L 2) 2 (2 * k)
           (factorThetaClass L R 2 1) (canMonomial L R k a b)) =
       torusIterCupProduct (powerLattice L 2) (k + 1) D := by
     have h0 : D 0 = factorThetaClass L R 2 1 := rfl
     have hsucc : D ∘ Fin.succ = canMonTuple L R (k := k) a b := by funext j; rfl
-    change _ = cast _ (torusCupProduct _ 2 (2 * k) (D 0) (torusIterCupProduct _ k (D ∘ Fin.succ)))
+    change _ = cast _ (torusDeRhamCup _ 2 (2 * k) (D 0) (torusIterCupProduct _ k (D ∘ Fin.succ)))
     rw [h0, hsucc]; rfl
   rw [hLHS]
   unfold canMonomial
@@ -1503,7 +1505,7 @@ private theorem cup_canMonomial_cross
     {k a b : ℕ} (hab : a + b ≤ k) :
     cast (congrArg (TorusDeRhamCohomology (powerLattice L 2))
         (by omega : 2 + 2 * k = 2 * (k + 1)))
-      (torusCupProduct (powerLattice L 2) 2 (2 * k)
+      (torusDeRhamCup (powerLattice L 2) 2 (2 * k)
         (poincareCrossClass L R 2 0 1) (canMonomial L R k a b)) =
       canMonomial L R (k + 1) a b := by
   let D : Fin (k + 1) → TorusDeRhamCohomology (powerLattice L 2) 2 :=
@@ -1511,12 +1513,12 @@ private theorem cup_canMonomial_cross
   have hLHS :
       cast (congrArg (TorusDeRhamCohomology (powerLattice L 2))
           (by omega : 2 + 2 * k = 2 * (k + 1)))
-        (torusCupProduct (powerLattice L 2) 2 (2 * k)
+        (torusDeRhamCup (powerLattice L 2) 2 (2 * k)
           (poincareCrossClass L R 2 0 1) (canMonomial L R k a b)) =
       torusIterCupProduct (powerLattice L 2) (k + 1) D := by
     have h0 : D 0 = poincareCrossClass L R 2 0 1 := rfl
     have hsucc : D ∘ Fin.succ = canMonTuple L R (k := k) a b := by funext j; rfl
-    change _ = cast _ (torusCupProduct _ 2 (2 * k) (D 0) (torusIterCupProduct _ k (D ∘ Fin.succ)))
+    change _ = cast _ (torusDeRhamCup _ 2 (2 * k) (D 0) (torusIterCupProduct _ k (D ∘ Fin.succ)))
     rw [h0, hsucc]; rfl
   rw [hLHS]
   unfold canMonomial
@@ -1623,17 +1625,17 @@ theorem canonicalCycle_eq_sum_canMonomial
             c₂ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1, by omega⟩) else 0)
         refine ⟨F, ?_⟩
         change cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
-          (torusCupProduct (powerLattice L 2) 2 (2 * k) (δ 0)
+          (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (δ 0)
             (torusIterCupProduct (powerLattice L 2) k (δ ∘ Fin.succ))) = _
         rw [hd0, hμ]
-        simp only [torusCupProduct_add_left, torusCupProduct_csmul_left,
+        simp only [LinearMap.map_add₂, LinearMap.map_smul₂,
           cohom_cast_add (powerLattice L 2) h2k, cohom_cast_csmul (powerLattice L 2) h2k]
-        simp only [torusCupProduct_sum_right, torusCupProduct_csmul_right,
+        simp only [map_sum, map_smul,
           cohom_cast_sum (powerLattice L 2) h2k, cohom_cast_csmul (powerLattice L 2) h2k]
         have hterm0 :
             (c₀ : ℂ) • (∑ p ∈ canMonIndexSet k, (μ p : ℂ) •
               cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
-                (torusCupProduct (powerLattice L 2) 2 (2 * k) (factorThetaClass L R 2 0)
+                (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (factorThetaClass L R 2 0)
                   (canMonomial L R k p.1.1 p.2.1))) =
             ∑ q ∈ canMonIndexSet (k + 1),
               ((if h0 : 1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k then
@@ -1681,7 +1683,7 @@ theorem canonicalCycle_eq_sum_canMonomial
         have hterm1 :
             (c₁ : ℂ) • (∑ p ∈ canMonIndexSet k, (μ p : ℂ) •
               cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
-                (torusCupProduct (powerLattice L 2) 2 (2 * k) (factorThetaClass L R 2 1)
+                (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (factorThetaClass L R 2 1)
                   (canMonomial L R k p.1.1 p.2.1))) =
             ∑ q ∈ canMonIndexSet (k + 1),
               ((if h1 : 1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k then
@@ -1729,7 +1731,7 @@ theorem canonicalCycle_eq_sum_canMonomial
         have hterm2 :
             (c₂ : ℂ) • (∑ p ∈ canMonIndexSet k, (μ p : ℂ) •
               cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
-                (torusCupProduct (powerLattice L 2) 2 (2 * k) (poincareCrossClass L R 2 0 1)
+                (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (poincareCrossClass L R 2 0 1)
                   (canMonomial L R k p.1.1 p.2.1))) =
             ∑ q ∈ canMonIndexSet (k + 1),
               ((if h2 : q.1.1 + q.2.1 ≤ k then
@@ -2086,7 +2088,7 @@ theorem hermiteSymBlock_cup_factorTheta0
     hermiteSymBlock L hk1 u
       (cast (congrArg (TorusDeRhamCohomology (powerLattice L 2))
           (by omega : 2 + 2 * k = 2 * (k + 1)))
-        (torusCupProduct (powerLattice L 2) 2 (2 * k) (factorThetaClass L R 2 0) α)) i j =
+        (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (factorThetaClass L R 2 0) α)) i j =
       if hi : 1 ≤ i.1 then
         if hj : 1 ≤ j.1 then
           ((k + 1 : ℝ) *
@@ -2134,7 +2136,7 @@ theorem hermiteSymBlock_cup_factorTheta0
       refine ite_eq_right fun hcond => ?_
       omega
   obtain ⟨μ, rfl⟩ := canonicalCycle_eq_sum_canMonomial L R hB k hα
-  simp only [torusCupProduct_sum_right, torusCupProduct_csmul_right,
+  simp only [map_sum, map_smul,
     cohom_cast_sum (powerLattice L 2) h2k, cohom_cast_csmul (powerLattice L 2) h2k,
     cup_canMonomial_theta0]
   rw [hermiteSymBlock_sum, Matrix.sum_apply]
@@ -2181,7 +2183,7 @@ def cupFactorTheta0To
       else
         cast (congrArg (TorusDeRhamCohomology (powerLattice L 2))
             (by omega : 2 + 2 * k = 2 * (k + 1)))
-          (torusCupProduct (powerLattice L 2) 2 (2 * k)
+          (torusDeRhamCup (powerLattice L 2) 2 (2 * k)
             (factorThetaClass L R 2 0) (cupFactorTheta0To L R k₀ α k))
 
 theorem cupFactorTheta0To_self
@@ -2197,7 +2199,7 @@ theorem cupFactorTheta0To_succ
     cupFactorTheta0To L R k₀ α (k + 1) =
       cast (congrArg (TorusDeRhamCohomology (powerLattice L 2))
           (by omega : 2 + 2 * k = 2 * (k + 1)))
-        (torusCupProduct (powerLattice L 2) 2 (2 * k)
+        (torusDeRhamCup (powerLattice L 2) 2 (2 * k)
           (factorThetaClass L R 2 0) (cupFactorTheta0To L R k₀ α k)) := by
   have hne : ¬(k + 1 = k₀) := by omega
   simp [cupFactorTheta0To, hne]

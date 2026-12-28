@@ -53,29 +53,34 @@ section CovectorContraction
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [NormedSpace ℂ E]
   [IsScalarTower ℝ ℂ E]
 
-/-- Holomorphic `(1, 0)`-interior contraction of a complex-valued real alternating covector along
-a tangent vector `z : E`, defined as `DerivativeTypes.plusPart a.curryLeft z`. -/
+omit [IsScalarTower ℝ ℂ E] in
+/-- Holomorphic `(1, 0)`-interior contraction of a complex-valued real alternating covector.
+The pointwise projection requires only the two scalar actions; when they are compatible
+it agrees with `DerivativeTypes.plusPart a.curryLeft z`. -/
 @[expose]
 public def holomorphicInterior {k : ℕ} (z : E) (a : Alt (k + 1) E) : Alt k E :=
-  DerivativeTypes.plusPart a.curryLeft z
+  (1 / 2 : ℂ) • (a.curryLeft z - Complex.I • a.curryLeft (Complex.I • z))
 
+omit [IsScalarTower ℝ ℂ E] in
 /-- Explicit `(1, 0)`-projection formula for `holomorphicInterior`. -/
 public theorem holomorphicInterior_eq {k : ℕ} (z : E) (a : Alt (k + 1) E) :
     holomorphicInterior z a =
-      (1 / 2 : ℂ) • (a.curryLeft z - Complex.I • a.curryLeft (Complex.I • z)) :=
-  DerivativeTypes.plusPart_apply a.curryLeft z
+      (1 / 2 : ℂ) • (a.curryLeft z - Complex.I • a.curryLeft (Complex.I • z)) := rfl
 
 /-- `holomorphicInterior` is complex-linear in the tangent vector `z : E`. -/
 @[simp]
 public theorem holomorphicInterior_smul_vec {k : ℕ} (c : ℂ) (z : E) (a : Alt (k + 1) E) :
-    holomorphicInterior (c • z) a = c • holomorphicInterior z a :=
-  DerivativeTypes.plusPart_complex_smul a.curryLeft c z
+    holomorphicInterior (c • z) a = c • holomorphicInterior z a := by
+  simpa only [holomorphicInterior_eq, DerivativeTypes.plusPart_apply] using
+    (DerivativeTypes.plusPart_complex_smul a.curryLeft c z)
 
 @[simp]
 public theorem holomorphicInterior_add_vec {k : ℕ} (z₁ z₂ : E) (a : Alt (k + 1) E) :
-    holomorphicInterior (z₁ + z₂) a = holomorphicInterior z₁ a + holomorphicInterior z₂ a :=
-  (DerivativeTypes.plusPart a.curryLeft).map_add z₁ z₂
+    holomorphicInterior (z₁ + z₂) a = holomorphicInterior z₁ a + holomorphicInterior z₂ a := by
+  simpa only [holomorphicInterior_eq, DerivativeTypes.plusPart_apply] using
+    ((DerivativeTypes.plusPart a.curryLeft).map_add z₁ z₂)
 
+omit [IsScalarTower ℝ ℂ E] in
 @[simp]
 public theorem holomorphicInterior_add_form {k : ℕ} (z : E) (a b : Alt (k + 1) E) :
     holomorphicInterior z (a + b) = holomorphicInterior z a + holomorphicInterior z b := by
@@ -85,6 +90,7 @@ public theorem holomorphicInterior_add_form {k : ℕ} (z : E) (a b : Alt (k + 1)
     ContinuousAlternatingMap.curryLeft_apply_apply, smul_eq_mul]
   ring
 
+omit [IsScalarTower ℝ ℂ E] in
 @[simp]
 public theorem holomorphicInterior_smul_form {k : ℕ} (z : E) (c : ℂ) (a : Alt (k + 1) E) :
     holomorphicInterior z (c • a) = c • holomorphicInterior z a := by
@@ -93,6 +99,13 @@ public theorem holomorphicInterior_smul_form {k : ℕ} (z : E) (c : ℂ) (a : Al
     ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.curryLeft_apply_apply,
     smul_eq_mul]
   ring
+
+omit [IsScalarTower ℝ ℂ E] in
+@[simp]
+public theorem holomorphicInterior_zero_form {k : ℕ} (z : E) :
+    holomorphicInterior z (0 : Alt (k + 1) E) = 0 := by
+  ext v
+  simp [holomorphicInterior_eq]
 
 public theorem norm_holomorphicInterior_le {k : ℕ} (z : E) (a : Alt (k + 1) E) :
     ‖holomorphicInterior z a‖ ≤ ‖a‖ * ‖z‖ := by
@@ -239,6 +252,7 @@ public theorem holomorphicInterior_self_zero {k : ℕ} (z : E) (a : Alt (k + 2) 
   change (holomorphicInterior z (holomorphicInterior z a)) v = 0
   linear_combination hv / 2
 
+omit [IsScalarTower ℝ ℂ E] in
 private theorem holomorphicInterior_leftWedge_raw {k : ℕ}
     (ξ : E →L[ℝ] ℂ) (a : Alt (k + 1) E) (z : E) :
     holomorphicInterior z (leftWedge ξ a) + leftWedge ξ (holomorphicInterior z a) =
@@ -263,6 +277,7 @@ private theorem holomorphicInterior_leftWedge_raw {k : ℕ}
         rw [leftWedge_curryLeft, leftWedge_curryLeft]
   rw [holomorphicInterior_eq, hW, ← smul_add (1 / 2 : ℂ) A B, hr]
 
+omit [IsScalarTower ℝ ℂ E] in
 /-- Holomorphic `(1, 0)`-contraction anticommutes with left exterior multiplication by any
 `(0, 1)`-covector `ξ` (`∀ w, ξ (I • w) = -I * ξ w`). -/
 public theorem holomorphicInterior_leftWedge_anti {k : ℕ}
@@ -277,6 +292,7 @@ public theorem holomorphicInterior_leftWedge_anti {k : ℕ}
   rw [Complex.I_sq]
   ring
 
+omit [IsScalarTower ℝ ℂ E] in
 /-- Koszul pairing identity between holomorphic `(1, 0)`-contraction and left exterior
 multiplication by a `(1, 0)`-covector `ξ` (`∀ w, ξ (I • w) = I * ξ w`). -/
 public theorem holomorphicInterior_leftWedge_holo {k : ℕ}
@@ -927,6 +943,7 @@ end AntiHolomorphicOneFormWedge
 section HolomorphicOneFormWedge
 
 omit [FiniteDimensional ℝ E] in
+omit [IsScalarTower ℝ ℂ E] in
 public theorem holomorphicInterior_leftWedge_holo_zero
     (l : E →L[ℝ] ℂ) (hl : ∀ w, l (Complex.I • w) = Complex.I * l w)
     (a : Alt 0 E) (z : E) :
