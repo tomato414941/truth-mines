@@ -125,36 +125,11 @@ theorem annIdeal_le_ker_cutDecompPre :
   have hu0 : cutPieceProj A L k (d k) = 0 := Subtype.ext hmk0
   rw [hu0, map_zero]
 
-/-- Helper lifting an `ℝ`-linear map `A.Carrier →ₗ[ℝ] M` vanishing on `annIdeal A L` to
-`A.Carrier ⧸ annIdeal A L` without `restrictScalars` quotient overhead. -/
-noncomputable def liftAnnQuot {M : Type*} [AddCommMonoid M] [Module ℝ M]
-    (f : A.Carrier →ₗ[ℝ] M) (hf : ∀ x ∈ annIdeal A L, f x = 0) :
-    (A.Carrier ⧸ annIdeal A L) →ₗ[ℝ] M where
-  toFun z :=
-    Quotient.liftOn' z f fun a b hab => by
-      have hmk : Ideal.Quotient.mk (annIdeal A L) a = Ideal.Quotient.mk (annIdeal A L) b :=
-        Quotient.sound' hab
-      have hsub : a - b ∈ annIdeal A L := by
-        rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, hmk, sub_self]
-      have ha : a = (a - b) + b := (sub_add_cancel a b).symm
-      calc
-        f a = f ((a - b) + b) := congrArg f ha
-        _ = f (a - b) + f b := map_add f (a - b) b
-        _ = 0 + f b := by rw [hf (a - b) hsub]
-        _ = f b := zero_add (f b)
-  map_add' z₁ z₂ := Quotient.inductionOn₂' z₁ z₂ fun a b => map_add f a b
-  map_smul' c z := Quotient.inductionOn' z fun a => map_smul f c a
-
-@[simp]
-theorem liftAnnQuot_mk {M : Type*} [AddCommMonoid M] [Module ℝ M]
-    (f : A.Carrier →ₗ[ℝ] M) (hf : ∀ x ∈ annIdeal A L, f x = 0) (x : A.Carrier) :
-    liftAnnQuot A L f hf (cutMk A L x) = f x :=
-  rfl
-
 /-- Linear decomposition map `(A ⧸ annIdeal A L) →ₗ[ℝ] ⨁ k, cutPiece A L k`. -/
 noncomputable def cutDecomp :
     (A.Carrier ⧸ annIdeal A L) →ₗ[ℝ] ⨁ k : ℕ, cutPiece A L k :=
-  liftAnnQuot A L (cutDecompPre A L) (annIdeal_le_ker_cutDecompPre A L)
+  ((annIdeal A L).restrictScalars ℝ).liftQ (cutDecompPre A L)
+    (fun x hx => LinearMap.mem_ker.mpr (annIdeal_le_ker_cutDecompPre A L x hx))
 
 @[simp]
 theorem cutDecomp_mk (x : A.Carrier) :
@@ -224,11 +199,11 @@ noncomputable instance cutGradedAlgebra : GradedAlgebra (cutPiece A L) where
 
 /-- Orientation functional `[x] ↦ A.deg (L * x)` on `A ⧸ annIdeal A L`. -/
 noncomputable def cutDeg : (A.Carrier ⧸ annIdeal A L) →ₗ[ℝ] ℝ :=
-  liftAnnQuot A L (A.deg.comp (LinearMap.mulLeft ℝ (L : A.Carrier)))
-    (fun x hx => by
+  ((annIdeal A L).restrictScalars ℝ).liftQ (A.deg.comp (LinearMap.mulLeft ℝ (L : A.Carrier)))
+    (fun x hx => LinearMap.mem_ker.mpr (by
       simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply]
       have hx0 : (L : A.Carrier) * x = 0 := hx
-      rw [hx0, map_zero])
+      rw [hx0, map_zero]))
 
 @[simp]
 theorem cutDeg_mk (x : A.Carrier) :

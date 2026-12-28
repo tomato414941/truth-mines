@@ -63,35 +63,15 @@ theorem eq_smul_one_of_mem_piece_zero {x : A.Carrier} (hx : x ∈ A.piece 0) :
   rcases hx with ⟨c, rfl⟩
   exact ⟨c, rfl⟩
 
-theorem smul_one_eq_zero_iff (c : ℝ) :
-    (c • (1 : A.Carrier) = 0) ↔ c = 0 := by
-  constructor
-  · intro h
-    by_contra hc
-    have h1 : (1 : A.Carrier) = c⁻¹ • (c • (1 : A.Carrier)) := by
-      rw [smul_smul, inv_mul_cancel₀ hc, one_smul]
-    rw [h, smul_zero] at h1
-    exact A.connected.2 h1
-  · rintro rfl
-    exact zero_smul ℝ (1 : A.Carrier)
-
 theorem pow_mem_piece_one {L : A.Carrier} (hL : L ∈ A.piece 1) (m : ℕ) :
     L ^ m ∈ A.piece m := by
   simpa using SetLike.pow_mem_graded m hL
 
 theorem prod_mem_piece_one {m : ℕ} (L : Fin m → A.piece 1) :
     (∏ i : Fin m, (L i : A.Carrier)) ∈ A.piece m := by
-  classical
-  have haux : ∀ (s : Finset (Fin m)),
-      (∏ i ∈ s, (L i : A.Carrier)) ∈ A.piece s.card := by
-    intro s
-    refine Finset.induction_on s ?_ ?_
-    · simpa using one_mem_piece_zero A
-    · intro a s ha ih
-      rw [Finset.prod_insert ha, Finset.card_insert_of_notMem ha]
-      have hmul := SetLike.mul_mem_graded (L a).2 ih
-      simpa [Nat.add_comm] using hmul
-  simpa using haux Finset.univ
+  simpa using (SetLike.prod_mem_graded A.piece
+    (fun _ : Fin m => (1 : ℕ)) (fun i => (L i : A.Carrier))
+    (F := Finset.univ) (fun i _ => (L i).2))
 
 /-- Left Poincaré pairing `A.piece k →ₗ[ℝ] Module.Dual ℝ (A.piece (n - k))`. -/
 def pairingLeft (k : ℕ) : A.piece k →ₗ[ℝ] Module.Dual ℝ (A.piece (n - k)) where

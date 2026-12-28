@@ -7,8 +7,8 @@ Maintainer-approved Core foundation track: `hodge-abelian-geometry`.
 [GradedPoincareDuality/](GradedPoincareDuality/README.md) provides the
 ordinary and mixed Hodge–Riemann properties on finite-dimensional
 graded oriented real algebras, the genuine colon hyperplane quotient,
-and the equivalence of ordinary and mixed Hodge–Riemann with mixed
-Hard Lefschetz on arbitrary convex sets. The existing
+and the equivalence of ordinary and mixed Hodge–Riemann on arbitrary
+convex sets, each implying mixed Hard Lefschetz. The existing
 ConvexMixedHodgeRiemann result uses this engine directly.
 
 ## Smooth Chern–Weil character

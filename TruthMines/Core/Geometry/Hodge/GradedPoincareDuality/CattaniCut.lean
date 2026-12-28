@@ -6,6 +6,7 @@ public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.Connected.PathConnected
@@ -31,48 +32,6 @@ set_option autoImplicit false
 namespace TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
 
 open scoped BigOperators
-
-section PosDefUpgrade
-
-/-- A symmetric, positive-semidefinite, nondegenerate `ℝ`-bilinear form is strictly positive
-definite on all nonzero vectors. -/
-theorem pos_of_psd_nondeg {V : Type*} [AddCommGroup V] [Module ℝ V]
-    (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ)
-    (hsym : ∀ u v : V, B u v = B v u)
-    (hpsd : ∀ u : V, 0 ≤ B u u)
-    (hnondeg : ∀ u : V, (∀ v : V, B u v = 0) → u = 0)
-    (u : V) (hu : u ≠ 0) :
-    0 < B u u := by
-  by_contra hnot
-  have hu0 : B u u = 0 := le_antisymm (not_lt.mp hnot) (hpsd u)
-  apply hu
-  refine hnondeg u fun v => ?_
-  have hden : 0 < B v v + 1 := by linarith [hpsd v]
-  let t : ℝ := -(B u v) / (B v v + 1)
-  have hexp : B (u + t • v) (u + t • v) = B u u + 2 * t * B u v + t ^ 2 * B v v := by
-    simp only [map_add, LinearMap.add_apply, map_smul, LinearMap.smul_apply, smul_eq_mul,
-      hsym v u]
-    ring
-  have hineq : 0 ≤ 2 * t * B u v + t ^ 2 * (B v v + 1) := by
-    have h0 := hpsd (u + t • v)
-    rw [hexp, hu0, zero_add] at h0
-    have hle : t ^ 2 * B v v ≤ t ^ 2 * (B v v + 1) := by
-      nlinarith [sq_nonneg t]
-    linarith
-  have hcalc : 2 * t * B u v + t ^ 2 * (B v v + 1) = -((B u v) ^ 2) / (B v v + 1) := by
-    dsimp [t]
-    field_simp [ne_of_gt hden]
-    ring
-  rw [hcalc] at hineq
-  have hsq_le : (B u v) ^ 2 ≤ 0 := by
-    have hmul := mul_nonneg hineq (le_of_lt hden)
-    have hsimp : -((B u v) ^ 2) / (B v v + 1) * (B v v + 1) = -((B u v) ^ 2) :=
-      div_mul_cancel₀ (-((B u v) ^ 2)) (ne_of_gt hden)
-    rw [hsimp] at hmul
-    linarith
-  exact sq_eq_zero_iff.mp (le_antisymm hsq_le (sq_nonneg (B u v)))
-
-end PosDefUpgrade
 
 section CattaniHyperplaneDescent
 
@@ -937,7 +896,12 @@ theorem hr_along_hl_segment {m : ℕ} (C : GradedPoincareDualityAlgebra m)
         refine ⟨hs_star_I, fun z hzne hprim => ?_⟩
         let uz : ↥Pk := ⟨z, Subtype.ext hprim⟩
         have hu_ne : uz ≠ (0 : ↥Pk) := fun h0 => hzne (congrArg Subtype.val h0)
-        exact pos_of_psd_nondeg (V := ↥Pk) Qk hQk_sym hpsd hQk_nondeg uz hu_ne
+        apply lt_of_le_of_ne (hpsd uz)
+        intro heq
+        have hsym : (Qk : LinearMap.BilinForm ℝ ↥Pk).IsSymm := ⟨hQk_sym⟩
+        have hker := (LinearMap.BilinForm.apply_apply_same_eq_zero_iff Qk hpsd hsym).mp
+          heq.symm
+        exact hu_ne (hQk_nondeg uz fun v => LinearMap.congr_fun (LinearMap.mem_ker.mp hker) v)
       push Not at hnot_psd
       rcases hnot_psd with ⟨u₁, hz₁_neg⟩
       let z₁ : C.piece k := u₁.1
