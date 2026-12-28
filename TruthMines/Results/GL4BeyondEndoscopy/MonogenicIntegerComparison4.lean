@@ -39,6 +39,7 @@ def monogenicIntoRingOfIntegers4 (hP : P.Monic) : AdjoinRoot P →+* A := by
       map_zero' := Subtype.ext (map_zero f)
       map_add' := fun x y => Subtype.ext (map_add f x y) }
 
+omit [NumberField E₀] in
 theorem monogenicIntoRingOfIntegers4_injective (hP : P.Monic) :
     Function.Injective (monogenicIntoRingOfIntegers4 P hP) := by
   intro x y h
@@ -84,7 +85,7 @@ def monogenicGlobalToLocalIntegers4 : A →+* Z := by
 variable (hP : P.Monic)
 
 def localPowerIndex4 : Fin P.natDegree ≃ Fin (monogenicLocalIntegralPoly4 P v).natDegree :=
-    finCongr (hP.natDegree_map (algebraMap ℤ O))
+    finCongr (by unfold monogenicLocalIntegralPoly4; exact (hP.natDegree_map (algebraMap ℤ O)).symm)
 
 /-- The rational global power-basis coordinates extend literally to
 the actual local characteristic algebra. -/
@@ -120,19 +121,19 @@ theorem monogenicGlobalToLocalProduct4_repr (x : E₀) (i : Fin P.natDegree) :
         rw [Algebra.smul_def,map_mul,hscalar,hb,Algebra.smul_def]
   have hc : c'.repr (diag x) i = algebraMap ℚ F (b.repr x i) := by
     rw [he,c'.repr_sum_self]
-  exact hc
+  simpa only [c',Basis.repr_reindex_apply,Equiv.symm_symm] using hc
 
 theorem monogenicGlobalToLocalProduct4_mem_local_iff (x : E₀) :
     monogenicGlobalToLocalProduct4 P v x ∈ Set.range (monogenicLocalOrderEmbed4 P v) ↔
       ∀ i : Fin P.natDegree, v.abv ((monogenicMappedBasis4 (algebraMap ℤ ℚ) P hP).repr x i)≤1 := by
-  rw [monogenicLocalOrderRange4_iff]
+  rw [monogenicLocalOrderRange4_iff P v hP]
   constructor
   · intro h i
     have he := h (localPowerIndex4 P v hP i)
-    rwa [monogenicGlobalToLocalProduct4_repr P v hP,Place.norm_algebraMap] at he
+    rwa [monogenicGlobalToLocalProduct4_repr P v hP,Place.norm_algebraMap (Place.fin v)] at he
   · intro h j
     obtain ⟨i,rfl⟩ := (localPowerIndex4 P v hP).surjective j
-    rw [monogenicGlobalToLocalProduct4_repr P v hP,Place.norm_algebraMap]
+    rw [monogenicGlobalToLocalProduct4_repr P v hP,Place.norm_algebraMap (Place.fin v)]
     exact h i
 
 end Local
@@ -155,7 +156,9 @@ theorem monogenicGlobalOrder4_mem_iff (hP : P.Monic) (x : E₀) :
   let r := (monogenicMappedBasis4 (algebraMap ℤ ℚ) P hP).repr x i
   rw [← FinPlace.isIntegral_iff r]
   constructor
-  · rintro ⟨z,rfl⟩
+  · rintro ⟨z,hz⟩
+    change (algebraMap ℤ ℚ) z = r at hz
+    rw [←hz]
     exact isIntegral_algebraMap
   · intro h
     exact ⟨Rat.ringOfIntegersEquiv ⟨r,h⟩,Rat.ringOfIntegersEquiv_apply_coe _⟩
