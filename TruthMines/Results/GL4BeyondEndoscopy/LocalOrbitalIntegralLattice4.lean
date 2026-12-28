@@ -104,7 +104,7 @@ theorem localProductIntegerLattice4_fg : (localProductIntegerLattice4 P v).FG :=
   let : ∀ w : W, Module.Finite O (integers w.val.Completion) := hfin
   change L.FG
   rw [←he]
-  exact LinearMap.fg_range f
+  exact Submodule.fg_range f
 
 theorem localProductIntegerLattice4_full : Submodule.span F (localProductIntegerLattice4 P v : Set B)=⊤ := by
   apply top_unique
@@ -112,8 +112,11 @@ theorem localProductIntegerLattice4_full : Submodule.span F (localProductInteger
   obtain ⟨u,hu,hun⟩ := NormedField.exists_norm_lt_one F
   let S := Submodule.span F (localProductIntegerLattice4 P v : Set B)
   have ht : Tendsto (fun k : ℕ => u^k • x) atTop (𝓝 (0:B)) := by
-    simpa using (tendsto_pow_atTop_nhds_zero_of_norm_lt_one hun).smul_const x
-  have hn : Z ∈ 𝓝 (0:B) := (monogenicLocalProductIntegers4_isOpen P v).mem_nhds (monogenicLocalProductIntegers4 P v).zero_mem
+    apply tendsto_pi_nhds.mpr
+    intro w
+    change Tendsto (fun k : ℕ => u^k • x w) atTop (𝓝 (0:w.val.Completion))
+    simpa using (tendsto_pow_atTop_nhds_zero_of_norm_lt_one hun).smul_const (x w)
+  have hn : (Z : Set B) ∈ 𝓝 (0:B) := (monogenicLocalProductIntegers4_isOpen P v).mem_nhds (monogenicLocalProductIntegers4 P v).zero_mem
   obtain ⟨k,hk⟩ := (ht.eventually_mem hn).exists
   have hy : u^k • x ∈ S := Submodule.subset_span hk
   have hu' : u^k≠0 := pow_ne_zero _ (norm_pos_iff.mp hu)
