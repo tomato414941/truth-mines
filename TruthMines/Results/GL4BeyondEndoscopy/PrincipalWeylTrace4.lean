@@ -44,6 +44,14 @@ private theorem splitRootJacobian4_pos (ε : ℝ) (u : V3) (hu : u ∈ splitRegu
 
 /-- The actual Jacobian times the true split orbital equals the weighted
 principal joint integral, with the calibrated Haar constant. -/
+theorem measurableSet_splitQuarticPoint4 (ε : ℝ) (hε : ε≠0) :
+    MeasurableSet {b | IsSplitQuarticPoint b ε} := by
+  let σ : Equiv.Perm (Fin 4) := 1
+  rw [← splitVieta4_image_chamber ε hε σ,← Set.range_domRestrict]
+  exact (measurableEmbedding_of_fderivWithin (isOpen_splitRootChamber4 ε σ).measurableSet
+    (fun u hu => (splitVieta4_hasFDerivAt ε u hu.1).hasFDerivWithinAt)
+    (splitVieta4_injOn_chamber ε σ)).measurableSet_range
+
 theorem splitVieta4_orbital_weight (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTest4 f)
     (ε : ℝ) (hε : |ε| = 1) (u : V3) (hu : u ∈ splitRegularRootDomain4 ε) :
     |(splitVietaDerivative4 ε u).det| • realOrbitalAtCoeff4 f (splitVieta4 ε u) ε =
@@ -90,12 +98,7 @@ theorem principalWeyl_chamber4 (f : RealGL4 → ℂ) (hf : IsAdmissibleArchTest4
         (splitRootChamber4_regular ε σ hu)).symm
     _ = ∫ b in {b | IsSplitQuarticPoint b ε}, realOrbitalAtCoeff4 f b ε := h.symm
     _ = _ := by
-      have hm : MeasurableSet {b | IsSplitQuarticPoint b ε} := by
-        rw [← splitVieta4_image_chamber ε hε' σ]
-        rw [← Set.range_domRestrict]
-        exact (measurableEmbedding_of_fderivWithin hC
-          (fun u hu => (splitVieta4_hasFDerivAt ε u hu.1).hasFDerivWithinAt)
-          (splitVieta4_injOn_chamber ε σ)).measurableSet_range
+      have hm := measurableSet_splitQuarticPoint4 ε hε'
       rw [← integral_indicator hm]
       rfl
 

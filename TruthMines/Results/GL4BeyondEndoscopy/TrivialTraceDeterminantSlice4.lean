@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.TrivialTraceCyclicFubini4
+public import TruthMines.Results.GL4BeyondEndoscopy.QuarticArchRescale4
 
 /-! # Determinant slicing of the genuine GL4 trivial trace
 
@@ -438,5 +439,29 @@ theorem normalizedOrbital_integrable4 (f : RealGL4 → ℂ) (hf : IsAdmissibleAr
   apply (companionFrameIntegral4_integrable_sign f hf ε hε).congr
   filter_upwards [ae_quarticDiscriminant_nonzero4 ε he0] with b hb
   exact (archNormalizedOrbital4_eq_frameIntegral f (admissibleArchTest4_continuous f hf).measurable b ε he0 hb).symm
+
+theorem measurable_rescaleQuarticCoeff4 (p k : ℕ) (hp : p.Prime) :
+    Measurable (rescaleQuarticCoeff4 p k) := by
+  have he : rescaleQuarticCoeff4 p k=quarticCoefficientScaleLinear4 ((p:ℝ)^(-(k:ℝ)/4)) := by
+    funext b
+    rw [rescaleQuarticCoeff4_eq_dilation p k hp,quarticCoefficientScaleLinear4_apply]
+  rw [he]
+  exact (quarticCoefficientScaleLinear4 _).continuous_on_pi.measurable
+
+theorem normalizedOrbital_rescale_integrable4 (f : RealGL4→ℂ) (hf : IsAdmissibleArchTest4 f)
+    (ε : ℝ) (hε : |ε|=1) (p k : ℕ) (hp : p.Prime) :
+    Integrable (fun x=>archNormalizedOrbital4 f ε (rescaleQuarticCoeff4 p k x)) := by
+  let r := (p:ℝ)^(-(k:ℝ)/4)
+  have hr : 0<r := Real.rpow_pos_of_pos (by exact_mod_cast hp.pos) _
+  let A := quarticCoefficientScaleLinear4 r
+  have h := normalizedOrbital_integrable4 f hf ε hε
+  have hI : Integrable (archNormalizedOrbital4 f ε) (Measure.map A volume) := by
+    rw [quarticCoefficientScaleLinear4_map r hr]
+    exact h.smul_measure ENNReal.ofReal_ne_top
+  have ha := hI.comp_aemeasurable A.continuous_on_pi.measurable.aemeasurable
+  apply ha.congr
+  filter_upwards with b
+  change archNormalizedOrbital4 f ε (A b)=_
+  rw [quarticCoefficientScaleLinear4_apply, rescaleQuarticCoeff4_eq_dilation p k hp]
 
 end TruthMines.Results.GL4BeyondEndoscopy
