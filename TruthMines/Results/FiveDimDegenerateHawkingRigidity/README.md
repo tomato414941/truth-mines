@@ -548,3 +548,24 @@ Statement and Solution source blobs and the retained joint witness
 statement and proof text are unchanged. The actual two-headline and
 joint witness dependency graph, exact theorem audit and final
 verification are reported in the PR.
+
+The final compiled proof/type graph has exactly three roots: the
+two headline theorems and claim2_premises_nonempty. Its 4,353
+package constants and 41,199 distinct dependency edges are identical
+before and after the last side-example cleanup; every one of the
+301 modules is in that graph. Outside the graph, the retained
+source-written helpers (excluding the frozen specification and
+solution) are 21 definitional simplifiers with actual source or
+elaboration uses; these include the witness matrix-entry expansion.
+Generated structure projections/equations are not independent results.
+No separate unused witness or exit theorem is retained.
+
+All 301 scoped targets build successfully (3,515 jobs; no warning or
+error), and the compiled-only audit passes 301/301 with 2,645 reports
+restricted to the standard axioms. The exact two claim bodies,
+types, axiom lists and 81 expanded definitions, the empty external
+claim dependency list, and the 56 remaining witness theorem types
+and axioms agree with the archived earlier Ready proof. The joint
+witness depends on the exact same supporting proof graph and retains
+its original statement and proof text. The source revision
+cd83aea4af7a contains the verified cleanup.
