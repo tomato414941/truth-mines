@@ -28,17 +28,18 @@ variable (P : ℤ[X]) [Fact (Irreducible (P.map (algebraMap ℤ ℚ)))]
 variable [NumberField (monogenicRationalAlgebra4 P)] (v : FinPlace ℚ)
 variable (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ)
 variable (hγ : γ.val.charpoly=P.map (algebraMap ℤ ℚ))
-local notation "F" => (Place.fin v).Completion
+local notation "F" => Place.Completion (Place.fin v)
 local notation "B" => monogenicLocalProduct4 P v
 local notation "Z" => monogenicLocalProductIntegers4 P v
 local notation "Pq" => Polynomial.map (algebraMap ℤ ℚ) P
-local notation "A" => (embedFinitePlaceGL4 v γ).val
+local notation "A" => Units.val (embedFinitePlaceGL4 v γ)
 local notation "W" => Place.Above (algebraMap ℚ (monogenicRationalAlgebra4 P)) (Place.fin v)
 
 @[reducible] local instance localAboveAlgebra4 (w : W) : NormedAlgebra F w.val.Completion := Place.Above.algebra w
 @[reducible] local instance localOrbitalProductAlgebra4 : Algebra F B :=
   inferInstanceAs (Algebra F ((w : W) → w.val.Completion))
 
+include hγ in
 private theorem localOrbitalIrreducible4 : Irreducible γ.val.charpoly :=
   hγ.symm ▸ Fact.out
 
@@ -53,7 +54,7 @@ def localOrbitalRep4 : B →ₐ[F] Matrix (Fin 4) (Fin 4) F :=
   (extensionRep F γ.val).comp (localOrbitalTensorEquiv4 P v γ hγ).toAlgHom
 
 def localOrbitalRoot4 : B :=
-  monogenicLocalToProduct4 P v (AdjoinRoot.root (Pq.map (algebraMap ℚ F)))
+  monogenicLocalToProduct4 P v (AdjoinRoot.root (Polynomial.map (algebraMap ℚ F) Pq))
 
 theorem localOrbitalRep4_root : localOrbitalRep4 P v γ hγ (localOrbitalRoot4 P v) = A := by
   rw [localOrbitalRep4, AlgHom.comp_apply, localOrbitalRoot4, localOrbitalTensorEquiv4,
@@ -65,7 +66,7 @@ theorem localOrbitalRep4_root : localOrbitalRep4 P v γ hγ (localOrbitalRoot4 P
   rw [he,extensionRep_root]
   rfl
 
-private def orbitalCyclicVector4 : Fin 4 → ℚ := Pi.single 0 1
+def orbitalCyclicVector4 : Fin 4 → ℚ := Pi.single 0 1
 
 private theorem orbitalCyclicVector4_ne_zero : orbitalCyclicVector4≠0 := by
   intro h

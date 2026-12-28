@@ -145,8 +145,8 @@ private theorem completedQuarticYunL_factor4 (L : ℂ → ℂ) (s : ℂ) :
   unfold completedQuarticYunL relativeCompleted4
   rw [hD,Complex.ofReal_mul,Complex.mul_cpow_ofReal_nonneg (sq_nonneg _) (Nat.cast_nonneg d),
     Complex.ofReal_pow,Complex.ofReal_natCast,←Complex.natCast_cpow_natCast_mul]
-  rw [show (2:ℂ)*(s/2)=s by ring]
   push_cast
+  rw [show (2:ℂ)*(s/2)=s by ring]
   ring
 
 private theorem yunCompletion_positive_analytic4 (L : ℂ → ℂ) (hL : Differentiable ℂ L)
