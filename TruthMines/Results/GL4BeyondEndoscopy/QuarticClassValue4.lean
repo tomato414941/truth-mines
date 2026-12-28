@@ -25,6 +25,7 @@ theorem quarticArchOrbital_atPolynomial4 (γ : Matrix.GeneralLinearGroup (Fin 4)
     archOrbitalIntegral4 γ f=realOrbitalAtCoeff4 f (fun i => (a i:ℝ)) (c:ℝ) := by
   unfold archOrbitalIntegral4
   rw [hγ,map_steinbergCharPoly4,steinbergCharPoly4_eq]
+  dsimp only
   congr 1
   · funext i
     fin_cases i <;> norm_num [coeff_add,coeff_sub,coeff_C_mul,coeff_X_pow,coeff_X,coeff_C]
@@ -49,7 +50,10 @@ theorem quarticParamClassValue4 (p : ℕ) (hp : p.Prime) (k : ℕ)
   let γ := quarticParamRepresentative4 p k hp t
   have hg : IsRegularEllipticGL4Q γ := quarticParamRepresentative4_elliptic p k hp t
   have hγ : γ.val.charpoly=P.map (algebraMap ℤ ℚ) := quarticParamRepresentative4_charpoly p k hp t
-  have hε : ε=1∨ε= -1 := by simpa [ε,quarticSignSet4] using t.1.property
+  have hε : ε=1∨ε= -1 := by
+    rcases Finset.mem_insert.mp (show ε∈({1,-1}:Finset ℤ) from t.1.property) with h|h
+    · exact Or.inl h
+    · exact Or.inr (Finset.mem_singleton.mp h)
   have hc : c≠0 := mul_ne_zero (by rcases hε with h|h <;> rw [h] <;> norm_num)
     (pow_ne_zero _ (by exact_mod_cast hp.ne_zero))
   have hd : γ.val.det=(ε:ℚ)*(p:ℚ)^k := by
