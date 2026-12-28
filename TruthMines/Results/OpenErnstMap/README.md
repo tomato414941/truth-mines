@@ -3,8 +3,8 @@
 [Statement](Statement.lean) and [solution](Solution.lean) for
 `TruthMines.Results.OpenErnstMap.critical_ernst_open`.
 
-Let T be a nonzero Killing vector on a smooth four-dimensional vacuum
-chart, X its squared norm and ψ a local twist potential. At every point
+Let T = ∂t be the nonzero stationary Killing vector on a smooth four-dimensional vacuum
+chart, X its squared norm and ψ a local twist potential in the orientation and normalization of the statement. At every point
 where X = 0 and dψ = 0, except on local Killing prehorizons, each
 sufficiently small spatial ball of radius r maps by (X,ψ) onto a set
 containing a ball of radius c r^N about the central value, for c > 0
@@ -15,8 +15,8 @@ can be approached on the stationary limit by twist values of both signs
 relative to its own. The result imposes no condition on a single
 separately selected branch of that limit.
 
-The spatial coordinates are arbitrary in a stationary chart with T = ∂t
-and g₀₃ > 0 at the given point. This last condition is obtainable by
+The theorem concerns an arbitrary constant-time coordinate section of a stationary chart with T = ∂t
+and g₀₃ > 0 at the given point, with no spacelike-section requirement. This last condition is obtainable by
 permutation and choice of sign since T is null and nonzero. The
 Papapetrou four-form specifies the twist with a choice of orientation,
 as in [ErnstFiberRigidity](../ErnstFiberRigidity). Reversing the sign of
@@ -145,9 +145,33 @@ In the global setting the exception is related to the closedness theorem
 exclusion theorem of Chruściel and Galloway
 ([1004.0513](https://arxiv.org/abs/1004.0513)). A dimension bound on an
 Ernst fiber alone does not imply openness, as even the smooth map
-(x,y,z) ↦ (x²,y²) shows. The present theorem includes singular
-stationary limits, excluded by regularity hypotheses such as (E) of
-[Alexakis](https://arxiv.org/abs/2612.32747).
+(x,y,z) ↦ (x²,y²) shows. The present theorem concerns a case not covered by the nondegeneracy hypothesis (E) in
+[Alexakis, arXiv:2612.32747v1, Lemma 3.2](https://arxiv.org/html/2612.32747v1).
+The regularity in that lemma, and in [Radu, arXiv:2609.23872v3, Lemma 2.2](https://arxiv.org/html/2609.23872v3),
+is unavailable at points where the twist covector vanishes. Here the quantitative
+image ball is proved at every such non-prehorizon point, whether dX vanishes or
+not. This advances the local analysis needed to understand failure of (E), not
+a proof that (E) holds or that compact ergosurface components cannot exist.
+In particular the theorem does not assert regular preimages, connected
+one-sided arcs, or openness in a chosen complementary sector. The additional
+fiber-covering theorem is proved separately in [ErnstFiberRigidity](../ErnstFiberRigidity).
+
+The closest classical comparison is Chruściel–Greuel–Meinel–Szybka,
+[Theorem 5.6](https://arxiv.org/html/gr-qc/0603041v2), which classifies
+the leading two-dimensional Weyl-base polynomials. The displaced-disk and
+nonzero transverse-norm cases here arise without axisymmetry or a given
+finite-order jet. The finite jet is derived using the existing flat-cylinder
+estimate of [#1723](https://github.com/tomato414941/truth-mines/pull/1723);
+finite order of X alone would not give the image ball for the pair (X, ψ).
+
+Literature and prior formalization scope checked on 2026-12-28: primary
+sources identified above, recent smooth uniqueness work including
+[Huang–Li–Li–Zhu, arXiv:2611.16853v1](https://arxiv.org/abs/2611.16853),
+topic-scoped public literature and repository searches, and upstream
+open/recent pull requests. No prior theorem implying this exact unrestricted
+local image estimate was identified in the accessible material. The scope
+of the searches is not exhaustive, and the global uniqueness problem is
+not claimed to be settled by this work.
 
 ## Files
 

@@ -1,12 +1,12 @@
 # A curve covering theorem for all null Ernst fibers
 
-**Theorem** ([`null_ernst_fibers`](Solution.lean), [statement](Statement.lean)). On a spatial section of any smooth stationary four-dimensional vacuum chart, put X=g(T,T), dψ=*(T♭∧dT♭) with the orientation fixed by the twist definition. The form is closed by vacuum, so one can always work in potential charts. The definition uses the volume-density relation for the twist in the existing four-form vocabulary. [Level.lean](Level.lean) identifies this with the coordinate twist used in the proof. Reversing orientation only changes the sign of the potential. For every real a,
+**Theorem** ([`null_ernst_fibers`](Solution.lean), [statement](Statement.lean)). On a constant-time coordinate section of a smooth stationary four-dimensional vacuum chart with T = ∂t, let X=g(T,T), dψ=*(T♭∧dT♭) with the orientation and normalization fixed by the statement. The covered points are those in the patch g₀₃>0 (a coordinate choice at a nonzero null T); the section need not be spacelike. The form is closed by vacuum, so one can always work in potential charts. The definition uses the volume-density relation for the twist in the existing four-form vocabulary. [Level.lean](Level.lean) identifies this with the coordinate twist used in the proof. Reversing orientation only changes the sign of the potential. For every real a,
 
     { X=0, ψ=a } ∖ { points on local T-prehorizons }
 
-is covered by countably many smooth curves. In particular it has Hausdorff dimension at most one. No axial Killing field, prescribed Taylor jet, nondegeneracy, or analyticity condition is imposed. This is a statement about all points of the fiber, including where both differentials are zero. The Lean target is the countable covering itself.
+is covered by countably many smooth curves. As a mathematical consequence of this covering it has Hausdorff dimension at most one; the formal headline is the covering itself. No axial Killing field, prescribed Taylor jet, nondegeneracy, or analyticity condition is imposed. This is a statement about all points of the fiber, including where both differentials are zero. The Lean target is the countable covering itself.
 
-The dimension is sharp even on a singular stationary limit. For example the vacuum metric
+The following illustrative coordinate calculations, separate from the Lean headline, show the dimension is sharp even on a singular stationary limit. For example the vacuum metric
 
     2 dt dz + dx² + dy² + 2 x dt dy + (x²/2) dt²
 
@@ -33,8 +33,10 @@ On a graph formed by lifting the planar radial segments horizontally from p, rad
 ## Relation to other results
 
 * In [gr-qc/0603041](https://arxiv.org/abs/gr-qc/0603041) Chruściel, Greuel, Meinel and Szybka use the axisymmetric Ernst equation on a two-dimensional Weyl base. The present result needs no axisymmetry or prior finite-order condition. In particular an arbitrary smooth change of the spatial chart is allowed.
-* [Alexakis, arXiv:2612.32747](https://arxiv.org/abs/2612.32747) imposes condition (E) at the stationary limit and excludes ergoregion islands for his global theorem. Neither condition is assumed here. No global uniqueness statement is deduced.
-* [#1675](https://github.com/tomato414941/truth-mines/pull/1675) proves relative closedness of the exceptional set, which by itself gives no dimension estimate for a fiber in its complement. Even finite order of X alone gives only a countable covering by surfaces.
+* [Alexakis, arXiv:2612.32747v1, Lemmas 3.1–3.2](https://arxiv.org/html/2612.32747v1) identifies the regular fibers and excludes compact detached components assuming the nondegeneracy condition (E). [Radu, arXiv:2609.23872v3, Lemma 2.2](https://arxiv.org/html/2609.23872v3) obtains regular fibers from orthogonal nontrapping in the global exterior. The all-value covering theorem deals with the singular fibers outside local prehorizons without _either_ such global assumption. It directly strengthens the available structure of the stationary limit; it does not give a smooth immersed foliation or prove global uniqueness.
+* [#1675](https://github.com/tomato414941/truth-mines/pull/1675) proves relative closedness of the exceptional set. [#1723](https://github.com/tomato414941/truth-mines/pull/1723) proves finite order of the Killing norm in its exterior setting and supplies the flat cylinder estimate reused in this proof. Neither result gives the simultaneous fiber dimension bound; finite order of X alone only provides a covering of its zero set by surfaces.
+
+Literature and prior formalization scope checked on 2026-12-28: the cited primary sources, recent work on smooth stationary black-hole uniqueness (including [Huang–Li–Li–Zhu, arXiv:2611.16853v1](https://arxiv.org/abs/2611.16853)), topic-scoped public literature and repository searches, and upstream open/recent pull requests. No prior result implying the stated singular-fiber covering was identified in the accessible material. The searches are not exhaustive; recent unverified manuscripts are not assertions of settled mathematical status.
 
 The countable covering theorem does not assert a uniform length bound or a smooth stratification. The exceptional set is needed locally. For the global application, Chruściel and Galloway [arXiv:1004.0513](https://arxiv.org/abs/1004.0513) exclude a closed union of Killing prehorizons under their exterior hypotheses. The statement proved here concerns arbitrary local vacuum charts.
 
