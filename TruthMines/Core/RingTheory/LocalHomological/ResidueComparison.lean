@@ -1,15 +1,15 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.BaseLength
-public import TruthMines.Results.LocalBettiGrowth.Averaging
-public import TruthMines.Results.LocalBettiGrowth.ZeroDifferential
+public import TruthMines.Core.RingTheory.LocalHomological.BaseLength
+public import TruthMines.Core.RingTheory.LocalHomological.Averaging
+public import TruthMines.Core.RingTheory.LocalHomological.ZeroDifferential
 public import Mathlib.LinearAlgebra.DirectSum.Finsupp
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open ComplexTensor HomologyBasics
 open TruthMines.Core.Geometry.Hodge.PolynomialHKR.Koszul
@@ -208,4 +208,4 @@ theorem baseSingle_vanish (M : ModuleCat.{u} R) [Module.Finite R M] (i : ℤ) (h
 
 end MaximalGenerators
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

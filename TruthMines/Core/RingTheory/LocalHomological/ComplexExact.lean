@@ -1,14 +1,14 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.ComplexTensor
+public import TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 public import Mathlib.Algebra.Homology.HomotopyCategory.DegreewiseSplit
 public import Mathlib.Algebra.Homology.ShortComplex.Linear
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth.ComplexTensor
+namespace TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape
 
 universe u
@@ -227,4 +227,4 @@ theorem localIsoRight (P : FiniteComplex R) {K L : Cpx R}
       simp [g, hi]
     · exact (summand_zero_right L P.obj i j (P.zero j (by omega))).eq_of_src _ _
 
-end TruthMines.Results.LocalBettiGrowth.ComplexTensor
+end TruthMines.Core.RingTheory.LocalHomological.ComplexTensor

@@ -8,8 +8,8 @@ public import Mathlib.Data.Finset.Sort
 
 namespace TruthMines.Results.LocalCurvatureSpectrum
 
-open LocalBettiGrowth CategoryTheory Finset
-open LocalBettiGrowth.ComplexTensor
+open TruthMines.Core.RingTheory.LocalHomological CategoryTheory Finset
+open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 
 universe u
 variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
@@ -31,7 +31,7 @@ variable (G : MaximalGenerators R)
 theorem baseUnitBound (i : ℕ) : G.baseTheory.value i (unitCpx R) ≤ (G.koszulTotal:ℝ) := by
   change G.length (unitCpx R) (i:ℤ) ≤ _
   by_cases hi : i ≤ G.e
-  · unfold LocalBettiGrowth.MaximalGenerators.length LocalBettiGrowth.MaximalGenerators.koszulTotal
+  · unfold TruthMines.Core.RingTheory.LocalHomological.MaximalGenerators.length TruthMines.Core.RingTheory.LocalHomological.MaximalGenerators.koszulTotal
     let z : ℕ → ℕ := fun j =>
       (Module.length R ((tensor G.complex.obj (unitCpx R).obj).homology (-(j:ℤ)))).toNat
     have hz : z i ≤ ∑ j∈range (G.e+1), z j :=
@@ -120,7 +120,7 @@ theorem count_rates (ms : List (RatedModule R)) (hs : ms.Pairwise (fun M N => M.
   by_cases hn : ms=[]
   · simp [hn]
   let F := rateTheory G ms
-  let k := LocalBettiGrowth.MaximalGenerators.residueModule R
+  let k := TruthMines.Core.RingTheory.LocalHomological.MaximalGenerators.residueModule R
   let H := homogeneous (rates ms)
   have hrates := rates_one_le ms
   have hne : rates ms≠[] := by simpa using hn

@@ -2,13 +2,13 @@ module
 
 public import TruthMines.Results.LocalCurvatureSpectrum.Statement
 public import TruthMines.Results.LocalCurvatureSpectrum.OrdinaryMean
-public import TruthMines.Results.LocalBettiGrowth.GrowthBound
+public import TruthMines.Core.RingTheory.LocalHomological.GrowthBound
 
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.LocalCurvatureSpectrum
 
-open LocalBettiGrowth CategoryTheory Filter Finset
+open TruthMines.Core.RingTheory.LocalHomological CategoryTheory Filter Finset
 open scoped ENNReal Topology
 
 universe u

@@ -1,14 +1,14 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.BaseLength
-public import TruthMines.Results.LocalBettiGrowth.ResidueComparison
-public import TruthMines.Results.LocalBettiGrowth.ProfileRecurrence
+public import TruthMines.Core.RingTheory.LocalHomological.BaseLength
+public import TruthMines.Core.RingTheory.LocalHomological.ResidueComparison
+public import TruthMines.Core.RingTheory.LocalHomological.ProfileRecurrence
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open ComplexTensor
 
@@ -277,4 +277,4 @@ theorem impossible_vanishing (hr1 : 1 ≤ r)
 
 end MaximalGenerators
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological

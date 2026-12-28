@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.ComplexTensor
+public import TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 public import TruthMines.Core.Geometry.Hodge.HKR.KoszulFunctoriality
 public import Mathlib.Algebra.Homology.Embedding.ExtendHomotopy
 public import Mathlib.Algebra.Homology.Linear
@@ -13,9 +13,9 @@ public import Mathlib.Basic.Real.Basic
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalBettiGrowth
+namespace TruthMines.Core.RingTheory.LocalHomological
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Module
 open ComplexTensor
 open TruthMines.Core.Geometry.Hodge.Hochschild
@@ -250,4 +250,4 @@ theorem length_nonneg (W : FiniteComplex R) (i : ℤ) : 0 ≤ G.length W i := by
 
 end MaximalGenerators
 
-end TruthMines.Results.LocalBettiGrowth
+end TruthMines.Core.RingTheory.LocalHomological
