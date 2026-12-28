@@ -42,7 +42,8 @@ private theorem quarticGamma_analytic4 (r : ℕ) (s : ℂ) (hs : 0<s.re) :
   have h₂ := gammaReal_analytic4 (s+1) (by simp; linarith)
   have hb : AnalyticAt ℂ (fun z : ℂ => z+1) s :=
     (analyticAt_id : AnalyticAt ℂ id s).add analyticAt_const
-  have hc : AnalyticAt ℂ (fun z : ℂ => Complex.Gammaℝ (z+1)) s := h₂.comp hb
+  have hc : AnalyticAt ℂ (fun z : ℂ => Complex.Gammaℝ (z+1)) s :=
+    h₂.comp (f := fun z : ℂ => z+1) (x := s) hb
   exact (h₁.pow _).mul (hc.pow _)
 
 section Quartic
@@ -142,7 +143,7 @@ private theorem completedQuarticYunL_factor4 (L : ℂ → ℂ) (s : ℂ) :
     rw [quarticFieldDiscriminant4_real a c,abs_mul,abs_of_nonneg (sq_nonneg _),
       ←Int.cast_abs,←Int.natCast_natAbs,Int.cast_natCast]
   unfold completedQuarticYunL relativeCompleted4
-  rw [hD,Complex.mul_cpow_ofReal_nonneg (sq_nonneg _) (Nat.cast_nonneg d),
+  rw [hD,Complex.ofReal_mul,Complex.mul_cpow_ofReal_nonneg (sq_nonneg _) (Nat.cast_nonneg d),
     Complex.ofReal_pow,Complex.ofReal_natCast,←Complex.natCast_cpow_natCast_mul]
   rw [show (2:ℂ)*(s/2)=s by ring]
   push_cast
@@ -217,7 +218,7 @@ theorem quarticYunEntireCompletion4 :
   intro s hs
   change HasSum _ (C s*L s)
   rw [hEq s hs]
-  exact quarticYunReduced4_hasSum a c s hs
+  exact quarticYunReduced4_hasSum a c hs
 
 end Quartic
 end TruthMines.Results.GL4BeyondEndoscopy
