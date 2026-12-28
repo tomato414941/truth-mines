@@ -2,7 +2,7 @@
 
 ## Result and scope
 
-The theorem `unconditional_beyond_endoscopy_kloosterman_dirichlet_series_holds`
+The theorem `unconditional_beyond_endoscopy_kloosterman_dirichlet_series`
 proves the exact statement frozen in [Statement.lean](Statement.lean). For
 every number field, every nonzero integral principal determinant parameter
 `c`, every choice of local uniformizers and every choice of residue-class

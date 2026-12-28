@@ -24,7 +24,7 @@ private theorem beKloostermanClosedForm_unit_mul (c : 𝓞 K) (u : (𝓞 K)ˣ) (
     simp
   simp [beKloostermanClosedForm,H]
 
-theorem unconditional_beyond_endoscopy_kloosterman_dirichlet_series_holds :
+theorem unconditional_beyond_endoscopy_kloosterman_dirichlet_series :
     Claim.unconditional_beyond_endoscopy_kloosterman_dirichlet_series := by
   intro K _ _
   refine ⟨uniformizerFamily_exists K,cosetSection_exists K,?_,?_⟩
