@@ -1,16 +1,16 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.KernelLengths
-public import TruthMines.Results.AvramovComplexityCodepth.TopTerm
-public import TruthMines.Results.AvramovComplexityCodepth.KoszulGrade
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.KernelLengths
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.TopTerm
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.KoszulGrade
 
 @[expose] public noncomputable section
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -213,4 +213,4 @@ theorem cut_product_inequality (G : MaximalGenerators R) (X : FiniteMod R) (c : 
       exact maximalImage_comp (stepMap_maximal X _ (stateAfter_minimal X D unit_minimal j) k) _)
   exact (initial_length_lower G X ns).trans (ghost_length_bound G X D (c+1) hn.symm _ hz)
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

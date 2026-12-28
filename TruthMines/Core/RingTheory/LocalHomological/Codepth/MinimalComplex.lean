@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.MaximalTensorMaps
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.MaximalTensorMaps
 public import TruthMines.Core.RingTheory.LocalHomological.ResidueComparison
 public import Mathlib.LinearAlgebra.DirectSum.Basis
 
@@ -8,9 +8,9 @@ public import Mathlib.LinearAlgebra.DirectSum.Basis
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -150,4 +150,4 @@ theorem free_tensor (K L : Cpx R) (hK : ∀ i, Module.Free R (K.X i))
   change Module.Free R (∐ Z : ModuleCat R)
   exact Module.Free.of_equiv (ModuleCat.coprodIsoDirectSum Z).toLinearEquiv.symm
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

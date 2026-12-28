@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.MinimalGenerators
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.MinimalGenerators
 public import TruthMines.Core.RingTheory.LocalHomological.ResidueComparison
+public import Mathlib.RingTheory.Depth.Basic
 public import Mathlib.RingTheory.Flat.CategoryTheory
 public import Mathlib.RingTheory.Regular.Category
 
@@ -9,9 +10,9 @@ public import Mathlib.RingTheory.Regular.Category
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -250,4 +251,4 @@ theorem depth_witness_koszul_vanish (G : MaximalGenerators R) :
     exact ((HomologicalComplex.exactAt_iff G.complex.obj _).2
       (ShortComplex.exact_of_isZero_X₂ (G.complex.obj.sc _) hz)).isZero_homology
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

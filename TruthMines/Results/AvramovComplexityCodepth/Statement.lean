@@ -2,7 +2,7 @@ module
 
 public import Mathlib.RingTheory.Depth.Basic
 public import Mathlib.RingTheory.Ideal.Cotangent
-public import TruthMines.Core.RingTheory.LocalHomological.Betti
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.Complexity
 public import Mathlib.Basic.Real.Basic
 
 @[expose] public section
@@ -17,10 +17,7 @@ open TruthMines.Core.RingTheory.LocalHomological
 /-- The standard polynomial complexity bound for a sequence of Betti numbers.
 Complexity zero means finite projective dimension for a finite local module;
 complexity at most d+1 means growth bounded by a polynomial of degree d. -/
-def complexityLE (b : ℕ → ℕ) : ℕ → Prop
-  | 0 => ∃ N : ℕ, ∀ n ≥ N, b n = 0
-  | d + 1 => ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ,
-      (b n : ℝ) ≤ C * ((n + 1 : ℕ) : ℝ) ^ d
+abbrev complexityLE := TruthMines.Core.RingTheory.LocalHomological.Codepth.complexityLE
 
 /-- Avramov, Infinite Free Resolutions (1998), Problem 4.3.4, p. 41:
 finite complexity implies complexity at most embedding dimension minus depth.

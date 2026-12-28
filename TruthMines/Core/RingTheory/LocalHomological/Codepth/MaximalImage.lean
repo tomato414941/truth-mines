@@ -7,9 +7,9 @@ public import Mathlib.LinearAlgebra.TensorProduct.Quotient
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.MonoidalCategory IsLocalRing
+open _root_.CategoryTheory _root_.CategoryTheory.MonoidalCategory IsLocalRing
 open scoped TensorProduct Pointwise
 
 variable {R : Type u} [CommRing R] [IsLocalRing R]
@@ -70,4 +70,4 @@ theorem whiskerLeft_zero_of_annihilated (H : ModuleCat.{u} R)
   · intro y z hy hz
     rw [TensorProduct.tmul_add, hy, hz, add_zero]
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

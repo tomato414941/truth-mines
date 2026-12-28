@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.ProductCuts
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.ProductCuts
 public import TruthMines.Core.RingTheory.LocalHomological.Iteration
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 
@@ -8,9 +8,9 @@ public import Mathlib.LinearAlgebra.Dimension.Constructions
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -209,4 +209,4 @@ theorem initial_length_lower (G : MaximalGenerators R) (X : FiniteMod R) (ns : L
   rw [he]
   exact_mod_cast h'
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth

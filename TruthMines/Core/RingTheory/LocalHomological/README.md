@@ -17,3 +17,15 @@ The existing native growth argument is also shared here:
 - `WeightedMean`, `GeometricWeights`, `GeometricMoments`, `RateMean`, `ShiftEnvelope`, `BettiMean`, `ProfileRecurrence`, `Iteration` and `GrowthBound` supply the positive normalized averages and combinatorial iteration of the native Betti argument.
 
 The established general theorem `uniformPolynomialMultiplicity` in `GrowthBound` gives, for each commutative Noetherian local ring, a uniform polynomial exponent for every finite module after removing an exponential upper rate. This is the already adopted proof of Avramov, *Infinite Free Resolutions*, Problem 4.3.7; the Result package now invokes exactly this Core theorem. No additional theorem or weakening is claimed. The existing complexity–codepth and curvature-spectrum results use the shared complex, length and averaging machinery directly. The original MinimalCover and MinimalResolution Result modules remain as import/name compatibility shims for users of the earlier adopted package. The geometric averages are grouped here with their concrete local Betti-growth consumers. The actual coordinate covector, contraction identity and indexed Koszul complex are reused from the existing Core HKR API.
+
+
+## Complexity–codepth and native ghost filtration
+
+The adopted complexity–codepth proof of Avramov, *Infinite Free Resolutions*, Problem 4.3.4 (#1818), uses the shared local homological API directly. Its full proof chain is in the `Codepth` subpackage:
+
+- `Complexity` defines ordinary polynomial complexity, including eventual vanishing at degree zero.
+- `TensorComponents`, `BoundaryLift`, `MaximalImage`, `MaximalTensorMaps`, `GhostFiltration` and `GhostNilpotence` give actual tensor totalization projections, maximal-ideal-image maps, filtration lowering and the native homology composite vanishing theorem `Codepth.homologyIter_zero`.
+- `MinimalGenerators` and `KoszulGrade` identify the actual maximal-ideal Koszul homology amplitude from native embedding dimension and depth; in particular `Codepth.depth_witness_koszul_vanish`.
+- `MinimalComplex`, `ResolutionCuts`, `Connectors`, `ProductCuts`, `TopTerm`, `KernelLengths`, `GhostInequality`, `MomentBounds` and `AverageLoss` supply the genuine resolution cuts, iterated connecting morphisms, length estimates and positive averaging used by the adopted proof.
+
+Import `TruthMines.Core.RingTheory.LocalHomological.Codepth.ComplexityBound` for the general theorem `TruthMines.Core.RingTheory.LocalHomological.Codepth.complexity_le_codepth`. It has exactly the original claim's quantifiers, native Tor-defined Betti numbers, cotangent-space embedding dimension and local depth. The existing Result invokes this Core theorem without changing its Claim, including the eventual-vanishing conclusion when codepth is zero. This is a consolidation, not a new result.

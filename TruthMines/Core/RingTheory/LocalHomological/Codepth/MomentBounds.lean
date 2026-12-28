@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.AvramovComplexityCodepth.ProductCuts
+public import TruthMines.Core.RingTheory.LocalHomological.Codepth.ProductCuts
 public import TruthMines.Core.RingTheory.LocalHomological.GrowthBound
 public import Mathlib.Algebra.Order.Field.GeomSum
 
@@ -8,9 +8,9 @@ public import Mathlib.Algebra.Order.Field.GeomSum
 
 universe u
 
-namespace TruthMines.Results.AvramovComplexityCodepth
+namespace TruthMines.Core.RingTheory.LocalHomological.Codepth
 
-open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
+open _root_.CategoryTheory _root_.CategoryTheory.Limits _root_.CategoryTheory.MonoidalCategory
 open HomologicalComplex ComplexShape IsLocalRing Finset
 open TruthMines.Core.RingTheory.LocalHomological
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
@@ -92,7 +92,7 @@ theorem nestedCutBound (F : LengthTheory R) (W A : FiniteComplex R)
 them into a fixed complex preserves its polynomial growth degree. -/
 theorem PolyBound.advance {F : LengthTheory R} {W A : FiniteComplex R} {d : ℕ}
     (h : PolyBound F (finiteTensor W A) d) (X : FiniteMod R) (n : ℕ) :
-    PolyBound F (finiteTensor W (TruthMines.Results.AvramovComplexityCodepth.advance X A n)) d := by
+    PolyBound F (finiteTensor W (TruthMines.Core.RingTheory.LocalHomological.Codepth.advance X A n)) d := by
   have hb : PolyBound F (finiteTensor W (finiteTensor (resolutionHead X n) A)) d := by
     by_cases hn : n=0
     · subst n
@@ -144,7 +144,7 @@ theorem PolyBound.advance {F : LengthTheory R} {W A : FiniteComplex R} {d : ℕ}
 /-- Fold the converted heads in the same order as the chain connectors. -/
 def headProduct (X : FiniteMod R) (A : FiniteComplex R) : List ℕ → FiniteComplex R
   | [] => A
-  | n::ns => headProduct X (TruthMines.Results.AvramovComplexityCodepth.advance X A n) ns
+  | n::ns => headProduct X (TruthMines.Core.RingTheory.LocalHomological.Codepth.advance X A n) ns
 
 theorem PolyBound.headProduct {F : LengthTheory R} {W A : FiniteComplex R} {d : ℕ}
     (h : PolyBound F (finiteTensor W A) d) (X : FiniteMod R) (ns : List ℕ) :
@@ -223,4 +223,4 @@ theorem mean_head_poly (s : ℕ) (ns : List ℕ) :
     ⟨C,hC,fun i => by rw [(meanTheory G X hb hu A s).tensorUnit_value]; exact hb' i⟩
   exact h0.headProduct X ns
 
-end TruthMines.Results.AvramovComplexityCodepth
+end TruthMines.Core.RingTheory.LocalHomological.Codepth
