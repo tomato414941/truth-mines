@@ -153,7 +153,7 @@ theorem smoothedAFEKernel_lattice_summable4 (f : RealGL4→ℂ) (hf : IsAdmissib
     by_contra! hn
     exact ha (hzero _ hn))
   have hG : Summable (fun a=>‖G a‖) := (summable_of_hasFiniteSupport hfG).norm
-  obtain ⟨C,hC,hbound⟩ := smoothedAFEKernel4_norm_decay f hf p k hp ε he α hα hα' 19
+  obtain ⟨C,hC,hbound⟩ := smoothedAFEKernel4_norm_decay f hf p k hp ε he α hα hα' 18
   let U (m : ℕ) := C*(((m+1:ℕ):ℝ)^2)⁻¹
   have hU : ∀ m,0≤U m := fun _=>by dsimp [U]; positivity
   have hUS : Summable U := ((summable_nat_add_iff 1).mpr
@@ -174,13 +174,17 @@ theorem smoothedAFEKernel_lattice_summable4 (f : RealGL4→ℂ) (hf : IsAdmissib
       smoothedAFEKernel4 f p k M ε α (fun i=>(ma.2 i:ℝ))‖≤_
   rw [norm_mul,norm_div,Complex.norm_natCast]
   calc
-    _ ≤ ((M:ℝ)^17/(M:ℝ))*((C*(M:ℝ)^(-(19:ℝ)))*‖G ma.2‖) :=
+    _ ≤ ((M:ℝ)^17/(M:ℝ))*((C*(M:ℝ)^(-(18:ℝ)))*‖G ma.2‖) :=
       mul_le_mul (div_le_div_of_nonneg_right hCnorm hM0.le) hKnorm (norm_nonneg _) (by positivity)
     _ = U ma.1*‖G ma.2‖ := by
       unfold U
-      rw [Real.rpow_neg hM0.le,show (19:ℝ)=(19:ℕ) by norm_num,Real.rpow_natCast]
+      rw [Real.rpow_neg hM0.le,show (18:ℝ)=(18:ℕ) by norm_num,Real.rpow_natCast]
       change _=C*((M:ℝ)^2)⁻¹*_
       field_simp [hM0.ne'] <;> ring
+
+private theorem summable_prod_subtype4 {ι κ : Type*} (P : κ→Prop) (F : ι×κ→ℂ)
+    (hF : Summable F) : Summable (fun ma : ι×{a : κ // P a}=>F (ma.1,ma.2.val)) :=
+  hF.comp_injective (Function.Injective.prodMap Function.injective_id Subtype.val_injective)
 
 theorem boundaryCompletion_summable4 (f : RealGL4→ℂ) (hf : IsAdmissibleArchTest4 f)
     (p k : ℕ) (hp : p.Prime) (ε : ℤ) (he : |(ε:ℝ)|=1)
@@ -189,8 +193,9 @@ theorem boundaryCompletion_summable4 (f : RealGL4→ℂ) (hf : IsAdmissibleArchT
       ((quarticReducedCoeffZ ma.2.val (ε*(p:ℤ)^k) (ma.1+1):ℂ)/((ma.1+1:ℕ):ℂ))*
       smoothedAFEKernel4 f p k (ma.1+1) ε α (fun i=>(ma.2.val i:ℝ))) :=
 by
-  let e (ma : ℕ×{a : Fin 3→ℤ // a∉contributingQuarticLocus (ε*(p:ℤ)^k)}) : ℕ×(Fin 3→ℤ) := (ma.1,ma.2.val)
-  have he' : Function.Injective e := Function.Injective.prodMap Function.injective_id Subtype.val_injective
-  exact (smoothedAFEKernel_lattice_summable4 f hf p k hp ε he α hα hα').comp_injective he'
+  let G (ma : ℕ×(Fin 3→ℤ)) := ((quarticReducedCoeffZ ma.2 (ε*(p:ℤ)^k) (ma.1+1):ℂ)/((ma.1+1:ℕ):ℂ))*
+    smoothedAFEKernel4 f p k (ma.1+1) ε α (fun i=>(ma.2 i:ℝ))
+  change Summable (fun ma : ℕ×{a : Fin 3→ℤ // a∉contributingQuarticLocus (ε*(p:ℤ)^k)}=>G (ma.1,ma.2.val))
+  exact summable_prod_subtype4 _ G (smoothedAFEKernel_lattice_summable4 f hf p k hp ε he α hα hα')
 
 end TruthMines.Results.GL4BeyondEndoscopy
