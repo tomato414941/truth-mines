@@ -32,6 +32,7 @@ and `ℂ_[p]` for **all** primes `p ≥ 2` without excluding `p = 2` or `p = 3`)
 3. **Roquette–Tate Kernel Truncation (`tateZetaKernel_sub_poly_eq`)**:
    - Establishes the finite geometric truncation identity `tateZetaKernel_sub_poly_eq` used in the
      Roquette–Tate logarithmic derivative and cubic curve identity engine.
+
 The coordinate kernels and the series definitions are also used over the
 complex numbers. Their algebraic inversion identities and the bilateral
 reindexing theorem under explicit summability hypotheses do not require
@@ -456,8 +457,11 @@ theorem summable_tateYKernel_inv_shift {q : K} (hq : ‖q‖ < 1) (w : K) :
   filter_upwards [eventually_norm_q_pow_mul_lt_one hq w] with n hn
   rw [norm_tateYKernel_inv_of_norm_one_sub (norm_one_sub_eq_one_of_lt_one hn), norm_mul, norm_pow]
 
-/-- Bilateral `q`-orbit sum `F(u) + ∑_{n ≥ 1} (F(q^n u) + F(q^{-n} u))` represented via one-sided
-`ℕ`-series so ultrametric summability holds unconditionally for `‖q‖ < 1`. -/
+/-- Bilateral orbit expression `F(u) + ∑_{n ≥ 1} (F(q^n u) + F(q^{-n} u))`,
+represented by a one-sided `ℕ`-series. The preceding estimates prove
+summability for the Tate coordinate kernels in the ultrametric setting
+when `‖q‖ < 1`. For a general kernel `F`, the reindexing theorems
+below explicitly require summability of both shifted tails. -/
 def bilateralTateSum (F : K → K) (u q : K) : K :=
   F u + ∑' n : ℕ, (F (q ^ (n + 1) * u) + F (q ^ (n + 1) * u⁻¹)⁻¹)
 
