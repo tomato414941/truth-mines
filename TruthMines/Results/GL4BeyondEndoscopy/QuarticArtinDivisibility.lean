@@ -140,14 +140,18 @@ private theorem relativeGK_index_of_comap {G : Type*} [Group G]
     rfl
   exact ⟨hAB,by rw [hrel, Subgroup.index_comap_of_surjective _ hp]; rfl⟩
 
-/-- The quartic augmentation character implies the Dedekind-zeta order
-inequality at every point other than the common simple pole. The base
-field may be any number field, and no normality of the quartic field is
-required. -/
-theorem quartic_relative_zetaOrder_le (hFE : F ≤ E)
-    (hrank : letI := incAlg hFE; Module.finrank F E = 4)
-    {s : ℂ} (hs : s ≠ 1) :
-    zetaOrder F s ≤ zetaOrder E s := by
+/-- The quartic augmentation character is an actual sum of induced
+quadratic characters. This supplies a finite product of genuine
+nontrivial Hecke L-functions, including all archimedean types. -/
+theorem quartic_relative_zeta_heckeProduct (hFE : F ≤ E)
+    (hrank : letI := incAlg hFE; Module.finrank F E = 4) :
+    ∃ (I : Type) (fI : Fintype I) (A : I→IntermediateField ℚ ℂ)
+      (hNA : ∀ i, NumberField (A i)),
+      letI := fI
+      let (i : I) : NumberField (A i) := hNA i
+      ∃ ψ : ∀ i, Hecke (A i), (∀ i, ψ i≠1) ∧
+        ∀ s : ℂ, 1<s.re → dedekindZeta E s/dedekindZeta F s =
+          ∏ i, (ψ i).L ∅ s := by
   classical
   let := classFieldTheory
   let := Thesis.assemblyStepLTheory.{0}
@@ -175,11 +179,13 @@ theorem quartic_relative_zetaOrder_le (hFE : F ≤ E)
   choose B hNB hFB hB using fun i => exists_GKrel_eq ((J i).comap π) (hcJ i)
   let (i : I) : NumberField (A i) := hNA i
   let (i : I) : NumberField (B i) := hNB i
-  have hquad (i : I) : zetaOrder (A i) s ≤ zetaOrder (B i) s := by
+  have hquad (i : I) : ∃ ψ : Hecke (A i), ψ≠1 ∧ ∀ s : ℂ, 1<s.re →
+      (1 : Hecke (B i)).L ∅ s=(1 : Hecke (A i)).L ∅ s*ψ.L ∅ s := by
     obtain ⟨hAB,hidx⟩ := relativeGK_index_of_comap π hπ (hrel i).1
       (hFA i) (hFB i) (hA i) (hB i)
     rw [(hrel i).2] at hidx
-    exact quadratic hAB hidx hs
+    exact quadratic_L_factor hAB hidx
+  choose ψ hψ hQB using hquad
   let P := Artin.perm qbar hU
   let T := Artin.triv qbar (GK F)
   let PH (i : I) := Artin.perm qbar (isOpen_GKrel (K := F) (L := A i))
@@ -208,67 +214,47 @@ theorem quartic_relative_zetaOrder_le (hFE : F ≤ E)
       ∑ i : I, (CosetFixedPoints.fixed (π g) (H i) : ℤ) =
       1 + ∑ i : I, (CosetFixedPoints.fixed (π g) (J i) : ℤ) at hc
     exact_mod_cast hc
-  have ho := (Artin.isAdditive_ordL ∅ s).congr hrep
-  rw [(Artin.isAdditive_ordL ∅ s).prod, (Artin.isAdditive_ordL ∅ s).prod,
-    (Artin.isAdditive_ordL ∅ s).directSum, (Artin.isAdditive_ordL ∅ s).directSum] at ho
-  have hP : P.ordL ∅ s = zetaOrder E s := order_perm hFE s
-  have hT : T.ordL ∅ s = zetaOrder F s := by
-    rw [← ord_one F s]
-    apply (Artin.isAdditive_ordL ∅ s).congr
+  refine ⟨I,fI,A,hNA,ψ,hψ,fun s hs=>?_⟩
+  have hm := Artin.isMultiplicative_complexL (K := F) ∅ hs
+  have he := hm.congr hrep
+  rw [hm.prod,hm.prod,hm.directSum,hm.directSum] at he
+  have hP : P.complexL ∅ s=(1 : Hecke E).L ∅ s := congrFun (complexL_perm hFE) s
+  have hT : T.complexL ∅ s=(1 : Hecke F).L ∅ s := by
+    rw [←Artin.Euler.complex_char _ Match.one]
+    apply congrFun (Artin.Euler.complex_congr _ _ ∅ _)
     dsimp only [T]
-    rw [Artin.character_triv, Char.toArtin_character]
+    rw [Artin.character_triv,Char.toArtin_character]
     rfl
-  have hPH (i : I) : (PH i).ordL ∅ s = zetaOrder (A i) s := order_perm (hFA i) s
-  have hPJ (i : I) : (PJ i).ordL ∅ s = zetaOrder (B i) s := order_perm (hFB i) s
-  rw [hP,hT] at ho
-  simp_rw [hPH,hPJ] at ho
-  have hsum := Finset.sum_le_sum (fun i (_ : i ∈ Finset.univ) => hquad i)
-  omega
+  have hPH (i : I) : (PH i).complexL ∅ s=(1 : Hecke (A i)).L ∅ s := congrFun (complexL_perm (hFA i)) s
+  have hPJ (i : I) : (PJ i).complexL ∅ s=(1 : Hecke (B i)).L ∅ s := congrFun (complexL_perm (hFB i)) s
+  rw [hP,hT] at he
+  simp_rw [hPH,hPJ,fun i=>hQB i s hs] at he
+  rw [Finset.prod_mul_distrib] at he
+  have hn : (∏ i : I,(1 : Hecke (A i)).L ∅ s)≠0 :=
+    Finset.prod_ne_zero_iff.mpr fun i _ => (1 : Hecke (A i)).L_ne_zero ∅ hs
+  have hEq : (1 : Hecke E).L ∅ s=(1 : Hecke F).L ∅ s*∏ i, (ψ i).L ∅ s :=
+    mul_right_cancel₀ hn (he.trans (by ring))
+  have hF0 : dedekindZeta F s≠0 := by
+    rw [←zeta_eq F hs]
+    exact (1 : Hecke F).L_ne_zero ∅ hs
+  apply (div_eq_iff hF0).mpr
+  rw [←zeta_eq E hs,←zeta_eq F hs]
+  exact hEq.trans (mul_comm _ _)
 
-/-- Holomorphic continuation of the ratio of genuine Dedekind zeta
-series for any quartic extension of number fields in the fixed closure. -/
+/-- The relative product is holomorphic on the whole plane. -/
 theorem quartic_relative_zeta_entire (hFE : F ≤ E)
     (hrank : letI := incAlg hFE; Module.finrank F E = 4) :
     ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
       ∀ s : ℂ, 1 < s.re → L s = dedekindZeta E s / dedekindZeta F s := by
+  let := classFieldTheory
   let := Thesis.assemblyStepLTheory.{0}
-  let r : ℂ → ℂ := zeta E / zeta F
-  have hr : MeromorphicOn r univ :=
-    ((1 : Hecke E).L_meromorphicOn ∅).div ((1 : Hecke F).L_meromorphicOn ∅)
-  let L := toMeromorphicNFOn r univ
-  have hL : MeromorphicNFOn L univ := meromorphicNFOn_toMeromorphicNFOn ..
-  have he (s : ℂ) : L =ᶠ[𝓝[≠] s] r := hr.toMeromorphicNFOn_eq_self_on_nhdsNE (mem_univ s)
-  have hnonneg (s : ℂ) : 0 ≤ meromorphicOrderAt L s := by
-    rw [meromorphicOrderAt_congr (he s)]
-    change 0 ≤ meromorphicOrderAt (zeta E / zeta F) s
-    have hE : MeromorphicAt (zeta E) s := (1 : Hecke E).L_meromorphicAt ∅ s
-    have hF : MeromorphicAt (zeta F) s := (1 : Hecke F).L_meromorphicAt ∅ s
-    rw [meromorphicOrderAt_div hE hF, zeta_order E, zeta_order F]
-    by_cases h : s = 1
-    · subst s
-      have hE : zetaOrder E 1 = -1 := by
-        unfold zetaOrder
-        rw [(1 : Hecke E).L_order_proof ∅]
-        simp
-        rfl
-      have hF : zetaOrder F 1 = -1 := by
-        unfold zetaOrder
-        rw [(1 : Hecke F).L_order_proof ∅]
-        simp
-        rfl
-      rw [hE,hF]
-      norm_num
-    · change (0 : WithTop ℤ) ≤ ((zetaOrder E s - zetaOrder F s : ℤ) : WithTop ℤ)
-      exact_mod_cast (sub_nonneg.mpr (quartic_relative_zetaOrder_le hFE hrank h))
-  refine ⟨L,fun s => ((hL (mem_univ s)).meromorphicOrderAt_nonneg_iff_analyticAt.mp
-    (hnonneg s)).differentiableAt,?_⟩
-  intro s hs
-  have hne : s ≠ 1 := fun h => by simp [h] at hs
-  have hFa := zeta_analytic F hne
-  have hEa := zeta_analytic E hne
-  have hz : zeta F s ≠ 0 := (1 : Hecke F).L_ne_zero ∅ hs
-  have hra : AnalyticAt ℂ r s := hEa.div hFa hz
-  have hv := Thesis.mero_eval (hL (mem_univ s)) hra.meromorphicNFAt (he s)
-  rw [hv, show r s = zeta E s / zeta F s by rfl, zeta_eq E hs, zeta_eq F hs]
+  obtain ⟨I,fI,A,hNA,ψ,hψ,h⟩ := quartic_relative_zeta_heckeProduct hFE hrank
+  let := fI
+  let (i : I) : NumberField (A i) := hNA i
+  refine ⟨fun s=>∏ i,(ψ i).L ∅ s,?_ ,fun s hs=>(h s hs).symm⟩
+  apply Differentiable.fun_finsetProd
+  intro i _
+  intro s
+  exact ((ψ i).L_analytic_proof ∅ s (fun h=>False.elim (hψ i h))).differentiableAt
 
 end TruthMines.Results.GL4BeyondEndoscopy
