@@ -37,19 +37,6 @@ def linCoef (f : (Fin 6 → F) → F) (i : Fin 6) : F :=
 def quadCoef (f : (Fin 6 → F) → F) (i j : Fin 6) : F :=
   f 0 + f (basis6 i) + f (basis6 j) + f (basis6 i + basis6 j)
 
-theorem quadCoef_symm (f : (Fin 6 → F) → F) (i j : Fin 6) :
-    quadCoef f i j = quadCoef f j i := by
-  simp only [quadCoef, add_comm (basis6 i) (basis6 j)]
-  ring
-
-theorem quadCoef_self (f : (Fin 6 → F) → F) (i : Fin 6) :
-    quadCoef f i i = 0 := by
-  have h2 : basis6 i + basis6 i = 0 := by
-    ext k; exact F_add_self _
-  simp only [quadCoef, h2]
-  have hf2 : (2 : F) = 0 := F_two_eq_zero
-  linear_combination (f 0 + f (basis6 i)) * hf2
-
 theorem linCoef_add (f g : (Fin 6 → F) → F) (i : Fin 6) :
     linCoef (fun x => f x + g x) i = linCoef f i + linCoef g i := by
   simp only [linCoef]; ring
@@ -114,23 +101,6 @@ theorem quadCoef_affine_evalBelow {g : ℕ} (A : Affine (Fin 6) g) (bound : ℕ)
   split_ifs
   · exact quadCoef_smul (A.gat k) (v k) i j
   · exact quadCoef_const 0 i j
-
-theorem linCoef_affine_evalBelow {g : ℕ} (A : Affine (Fin 6) g) (bound : ℕ)
-    (v : Fin g → (Fin 6 → F) → F) (i : Fin 6) :
-    linCoef (fun x => A.evalBelow x bound (fun k _ => v k x)) i =
-      A.lin i + ∑ k : Fin g, (if k.val < bound then A.gat k * linCoef (v k) i else 0) := by
-  simp only [Affine.evalBelow]
-  rw [linCoef_add, linCoef_add, linCoef_const, zero_add, linCoef_sum]
-  have hlin : ∑ m : Fin 6, linCoef (fun x => A.lin m * x m) i = A.lin i := by
-    have : ∀ m : Fin 6, linCoef (fun x => A.lin m * x m) i = if i = m then A.lin m else 0 := by
-      intro m; rw [linCoef_smul, linCoef_coord]; split_ifs <;> simp
-    simp [this]
-  rw [hlin, linCoef_sum]
-  congr 1
-  refine Finset.sum_congr rfl fun k _ => ?_
-  split_ifs
-  · exact linCoef_smul (A.gat k) (v k) i
-  · exact linCoef_const 0 i
 
 /-- Exact product formula for `quadCoef (f * g) i j`: depends only on values on `{∅, eᵢ, eⱼ, eᵢ+eⱼ}`,
 hence holds for Boolean functions of *arbitrary* degree! -/

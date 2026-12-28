@@ -55,8 +55,8 @@ def Circuit.outVal (C : Circuit I O) (x : I → F) (o : O) : F :=
 def Circuit.IsQuadratic (C : Circuit I O) : Prop :=
   ∀ r j, (C.left r).gat j = 0 ∧ (C.right r).gat j = 0
 
-/-- The five quadratic forms (0-based variable indices; `x_{ij}` in the proof note is
-`x (i-1) * x (j-1)`). -/
+/-- The five quadratic forms from Obuchi (2026) (`x_{ij}` in 1-based notation corresponds to
+`x (i - 1) * x (j - 1)` in 0-based `Fin 6` indices). -/
 def Qmap (x : Fin 6 → F) : Fin 5 → F :=
   ![x 0 * x 1 + x 0 * x 2 + x 0 * x 3,
     x 0 * x 2 + x 0 * x 3 + x 2 * x 3,

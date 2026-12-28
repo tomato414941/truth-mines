@@ -24,12 +24,6 @@ theorem F_add_self (a : F) : a + a = 0 := by
 theorem F_mul_self (a : F) : a * a = a := by
   revert a; decide
 
-theorem F_neg_eq (a : F) : -a = a := by
-  revert a; decide
-
-theorem F_sub_eq_add (a b : F) : a - b = a + b := by
-  revert a b; decide
-
 theorem F_two_eq_zero : (2 : F) = 0 := by decide
 
 theorem F_eq_zero_or_one (a : F) : a = 0 ∨ a = 1 := by
@@ -40,9 +34,6 @@ theorem F_add_eq_zero_iff {a b : F} : a + b = 0 ↔ a = b := by
 
 theorem F_add_cancel_self (a b : F) : a + (a + b) = b := by
   rw [← add_assoc, F_add_self, zero_add]
-
-theorem F_eq_zero_of_mul_eq_zero {a b : F} (h : a * b = 0) : a = 0 ∨ b = 0 := by
-  revert a b h; decide
 
 /-- For a quadratic circuit, every gate value depends only on the affine parts of its inputs. -/
 theorem Circuit.gateVal_of_isQuadratic (C : Circuit I O) (hC : C.IsQuadratic)

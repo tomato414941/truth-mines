@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MultiplicativeComplexity.Statement
-import TruthMines.Results.MultiplicativeComplexity.CircuitEval
+public import TruthMines.Results.MultiplicativeComplexity.CircuitEval
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Ring
 
@@ -21,11 +21,8 @@ output against `Qmap x a + direction m a * Qmap x (pivot m)`.
 
 namespace TruthMines.Results.MultiplicativeComplexity.OutputProjections
 
-/-- Bit `i` of `n` as an element of `𝔽₂`. -/
-def bit (n i : ℕ) : F := if n.testBit i then 1 else 0
-
 /-- The direction with bit mask `m`. -/
-def direction (m : Fin 32) : Fin 5 → F := fun a => bit m.val a.val
+def direction (m : Fin 32) : Fin 5 → F := fun a => bitF m.val a.val
 
 -- BEGIN GENERATED
 /-- Left input of each AND gate, as a bit mask of the six variables. Row `m` is for the direction with bit mask `m`. -/
@@ -180,9 +177,9 @@ def pivot : Fin 32 → Fin 5 :=
 /-- The quadratic circuit for the direction with bit mask `m`. -/
 def circuit (m : Fin 32) : Circuit (Fin 6) (Fin 5) where
   size := 6
-  left := fun k => ⟨0, fun i => bit (lefts m k) i.val, 0⟩
-  right := fun k => ⟨0, fun i => bit (rights m k) i.val, 0⟩
-  out := fun a => ⟨0, fun i => bit (outVars m a) i.val, fun k => bit (outGates m a) k.val⟩
+  left := fun k => ⟨0, fun i => bitF (lefts m k) i.val, 0⟩
+  right := fun k => ⟨0, fun i => bitF (rights m k) i.val, 0⟩
+  out := fun a => ⟨0, fun i => bitF (outVars m a) i.val, fun k => bitF (outGates m a) k.val⟩
 
 theorem circuit_isQuadratic (m : Fin 32) : (circuit m).IsQuadratic :=
   fun _ _ => ⟨rfl, rfl⟩
@@ -293,33 +290,33 @@ private theorem mul_expand6 (l r x : Fin 6 → F) :
   simpa only [hsq] using h
 
 private theorem mask_mul_expand (L R : ℕ) (x : Fin 6 → F) :
-    (∑ i : Fin 6, bit L i.val * x i) * (∑ i : Fin 6, bit R i.val * x i) =
+    (∑ i : Fin 6, bitF L i.val * x i) * (∑ i : Fin 6, bitF R i.val * x i) =
       ∑ i : Fin 6, b2f (L.testBit i.val && R.testBit i.val) * x i +
       ∑ p : Fin 15, b2f (xor (L.testBit (qPairs p).1.val && R.testBit (qPairs p).2.val)
                               (L.testBit (qPairs p).2.val && R.testBit (qPairs p).1.val)) *
         (x (qPairs p).1 * x (qPairs p).2) := by
-  have h1 := mul_expand6 (fun i => bit L i.val) (fun i => bit R i.val) x
-  have hbit : ∀ i : Fin 6, bit L i.val = b2f (L.testBit i.val) := fun _ => rfl
-  have hbitR : ∀ i : Fin 6, bit R i.val = b2f (R.testBit i.val) := fun _ => rfl
+  have h1 := mul_expand6 (fun i => bitF L i.val) (fun i => bitF R i.val) x
+  have hbit : ∀ i : Fin 6, bitF L i.val = b2f (L.testBit i.val) := fun _ => rfl
+  have hbitR : ∀ i : Fin 6, bitF R i.val = b2f (R.testBit i.val) := fun _ => rfl
   rw [Fin.sum_univ_six, Fin.sum_univ_six, Fin.sum_univ_six]
   rw [show (∑ p : Fin 15, b2f (xor (L.testBit (qPairs p).1.val && R.testBit (qPairs p).2.val)
                               (L.testBit (qPairs p).2.val && R.testBit (qPairs p).1.val)) *
         (x (qPairs p).1 * x (qPairs p).2)) =
-      (bit L 0 * bit R 1 + bit L 1 * bit R 0) * (x 0 * x 1) +
-      (bit L 0 * bit R 2 + bit L 2 * bit R 0) * (x 0 * x 2) +
-      (bit L 0 * bit R 3 + bit L 3 * bit R 0) * (x 0 * x 3) +
-      (bit L 0 * bit R 4 + bit L 4 * bit R 0) * (x 0 * x 4) +
-      (bit L 0 * bit R 5 + bit L 5 * bit R 0) * (x 0 * x 5) +
-      (bit L 1 * bit R 2 + bit L 2 * bit R 1) * (x 1 * x 2) +
-      (bit L 1 * bit R 3 + bit L 3 * bit R 1) * (x 1 * x 3) +
-      (bit L 1 * bit R 4 + bit L 4 * bit R 1) * (x 1 * x 4) +
-      (bit L 1 * bit R 5 + bit L 5 * bit R 1) * (x 1 * x 5) +
-      (bit L 2 * bit R 3 + bit L 3 * bit R 2) * (x 2 * x 3) +
-      (bit L 2 * bit R 4 + bit L 4 * bit R 2) * (x 2 * x 4) +
-      (bit L 2 * bit R 5 + bit L 5 * bit R 2) * (x 2 * x 5) +
-      (bit L 3 * bit R 4 + bit L 4 * bit R 3) * (x 3 * x 4) +
-      (bit L 3 * bit R 5 + bit L 5 * bit R 3) * (x 3 * x 5) +
-      (bit L 4 * bit R 5 + bit L 5 * bit R 4) * (x 4 * x 5) by
+      (bitF L 0 * bitF R 1 + bitF L 1 * bitF R 0) * (x 0 * x 1) +
+      (bitF L 0 * bitF R 2 + bitF L 2 * bitF R 0) * (x 0 * x 2) +
+      (bitF L 0 * bitF R 3 + bitF L 3 * bitF R 0) * (x 0 * x 3) +
+      (bitF L 0 * bitF R 4 + bitF L 4 * bitF R 0) * (x 0 * x 4) +
+      (bitF L 0 * bitF R 5 + bitF L 5 * bitF R 0) * (x 0 * x 5) +
+      (bitF L 1 * bitF R 2 + bitF L 2 * bitF R 1) * (x 1 * x 2) +
+      (bitF L 1 * bitF R 3 + bitF L 3 * bitF R 1) * (x 1 * x 3) +
+      (bitF L 1 * bitF R 4 + bitF L 4 * bitF R 1) * (x 1 * x 4) +
+      (bitF L 1 * bitF R 5 + bitF L 5 * bitF R 1) * (x 1 * x 5) +
+      (bitF L 2 * bitF R 3 + bitF L 3 * bitF R 2) * (x 2 * x 3) +
+      (bitF L 2 * bitF R 4 + bitF L 4 * bitF R 2) * (x 2 * x 4) +
+      (bitF L 2 * bitF R 5 + bitF L 5 * bitF R 2) * (x 2 * x 5) +
+      (bitF L 3 * bitF R 4 + bitF L 4 * bitF R 3) * (x 3 * x 4) +
+      (bitF L 3 * bitF R 5 + bitF L 5 * bitF R 3) * (x 3 * x 5) +
+      (bitF L 4 * bitF R 5 + bitF L 5 * bitF R 4) * (x 4 * x 5) by
         simp [Fin.sum_univ_succ, qPairs, b2f_xor, b2f_and, ← hbit, ← hbitR]; ring]
   simp only [b2f_and, ← hbit, ← hbitR]
   have hv3 : ((3 : Fin 6) : ℕ) = 3 := rfl
@@ -334,8 +331,8 @@ private theorem circuit_outVal_anf (m : Fin 32) (x : Fin 6 → F) (a : Fin 5) :
       ∑ p : Fin 15, b2f (circQuadBool m a p) * (x (qPairs p).1 * x (qPairs p).2) := by
   rw [Circuit.outVal_of_isQuadratic (circuit m) (circuit_isQuadratic m)]
   simp only [circuit, zero_add]
-  have hgates : ∑ r : Fin 6, bit (outGates m a) r.val *
-      ((∑ i : Fin 6, bit (lefts m r) i.val * x i) * (∑ i : Fin 6, bit (rights m r) i.val * x i)) =
+  have hgates : ∑ r : Fin 6, bitF (outGates m a) r.val *
+      ((∑ i : Fin 6, bitF (lefts m r) i.val * x i) * (∑ i : Fin 6, bitF (rights m r) i.val * x i)) =
       ∑ i : Fin 6, (∑ r : Fin 6, b2f ((outGates m a).testBit r.val &&
         (lefts m r).testBit i.val && (rights m r).testBit i.val)) * x i +
       ∑ p : Fin 15, (∑ r : Fin 6, b2f ((outGates m a).testBit r.val &&
@@ -343,8 +340,8 @@ private theorem circuit_outVal_anf (m : Fin 32) (x : Fin 6 → F) (a : Fin 5) :
             ((lefts m r).testBit (qPairs p).2.val && (rights m r).testBit (qPairs p).1.val))) *
         (x (qPairs p).1 * x (qPairs p).2) := by
     have hstep : ∀ r : Fin 6,
-        bit (outGates m a) r.val *
-          ((∑ i : Fin 6, bit (lefts m r) i.val * x i) * (∑ i : Fin 6, bit (rights m r) i.val * x i)) =
+        bitF (outGates m a) r.val *
+          ((∑ i : Fin 6, bitF (lefts m r) i.val * x i) * (∑ i : Fin 6, bitF (rights m r) i.val * x i)) =
         ∑ i : Fin 6, b2f ((outGates m a).testBit r.val &&
           (lefts m r).testBit i.val && (rights m r).testBit i.val) * x i +
         ∑ p : Fin 15, b2f ((outGates m a).testBit r.val &&
@@ -375,9 +372,9 @@ private theorem circuit_outVal_anf (m : Fin 32) (x : Fin 6 → F) (a : Fin 5) :
       exact Finset.sum_congr rfl fun i _ => (Finset.sum_mul ..).symm
     · rw [Finset.sum_comm]
       exact Finset.sum_congr rfl fun p _ => (Finset.sum_mul ..).symm
-  change ∑ i : Fin 6, bit (outVars m a) i.val * x i +
-    ∑ r : Fin 6, bit (outGates m a) r.val *
-      ((∑ i : Fin 6, bit (lefts m r) i.val * x i) * (∑ i : Fin 6, bit (rights m r) i.val * x i)) = _
+  change ∑ i : Fin 6, bitF (outVars m a) i.val * x i +
+    ∑ r : Fin 6, bitF (outGates m a) r.val *
+      ((∑ i : Fin 6, bitF (lefts m r) i.val * x i) * (∑ i : Fin 6, bitF (rights m r) i.val * x i)) = _
   rw [hgates, ← add_assoc]
   refine congrArg₂ (· + ·) ?_ ?_
   · rw [← Finset.sum_add_distrib]
@@ -419,7 +416,7 @@ theorem circuit_outVal (m : Fin 32) (hm : m ≠ 0) (x : Fin 6 → F) (a : Fin 5)
   rw [qmap_eq_quad_sum x a, qmap_eq_quad_sum x (pivot m), Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun p _ => ?_
   rw [circQuadBool_eq_target m hm a p, targetQuadBool, Bool.bne_eq_xor, b2f_xor, b2f_and]
-  dsimp only [direction, bit, b2f]; ring
+  dsimp only [direction, bitF, b2f]; ring
 
 theorem direction_surjective (n : Fin 5 → F) : ∃ m : Fin 32, direction m = n := by
   revert n

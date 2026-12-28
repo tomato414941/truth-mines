@@ -375,7 +375,7 @@ private theorem coset_planes_disjoint (k₁ k₂ : Fin 3) (hne : k₁ ≠ k₂)
   have hz := hzero k₁ k₂ hne s₁ t₁ s₂ t₂ heq
   apply hd; funext i; rw [h₁ i, hz.1, hz.2]; simp
 
-private theorem caseA_mem_plane {r₀ w : Biv} (_hr : Decomp r₀) (hr45 : r₀ 14 = 0)
+private theorem caseA_mem_plane {r₀ w : Biv} (hr45 : r₀ 14 = 0)
     (hw : w ∈ Wsub) (hs : w ∉ Ssub) (hrw : Decomp (r₀ + w))
     {l4 l5 : F} {d : Fin 4 → F}
     (hru : ∀ i : Fin 4, r₀ (uIdx i) = l4 * d i) (hrv : ∀ i : Fin 4, r₀ (vIdx i) = l5 * d i) :
@@ -447,8 +447,8 @@ private theorem caseA_impossible {r₀ w₁ w₂ : Biv} (hr : Decomp r₀) (hr45
     simp [Pi.add_apply, hall.1, hall.2] at h
     exact hmin h
   obtain ⟨l4, l5, d, hdne, hru, hrv⟩ := decomp_c45_zero_factor hr hr45 hr_uv
-  obtain ⟨c₁, s₁, t₁, hc₁, hne₁, hp₁⟩ := caseA_mem_plane hr hr45 hw₁ hs₁ hrw₁ hru hrv
-  obtain ⟨c₂, s₂, t₂, hc₂, hne₂, hp₂⟩ := caseA_mem_plane hr hr45 hw₂ hs₂ hrw₂ hru hrv
+  obtain ⟨c₁, s₁, t₁, hc₁, hne₁, hp₁⟩ := caseA_mem_plane hr45 hw₁ hs₁ hrw₁ hru hrv
+  obtain ⟨c₂, s₂, t₂, hc₂, hne₂, hp₂⟩ := caseA_mem_plane hr45 hw₂ hs₂ hrw₂ hru hrv
   have hcos_ne : cosetOfCoords c₁ ≠ cosetOfCoords c₂ := by
     intro heq
     apply hdiff; rw [hc₁, hc₂]

@@ -8,8 +8,7 @@ public import TruthMines.Results.MultiplicativeComplexity.OutputProjections
 
 Obuchi's map separates multiplicative complexity from quadratic multiplicative complexity with
 six inputs, five outputs, and six AND gates. The propositions here ask how small a separation
-can be. None of them is proved in this library. Several are answered outside it, and each
-proposition says what was found there and when.
+can be. None of them is proved in this library; individual docstrings note external results where known.
 -/
 
 @[expose] public section

@@ -21,14 +21,13 @@ private def aff6 {g : ℕ} (vMask gMask : ℕ) : Affine (Fin 6) g where
   gat j := bitF gMask j.val
 
 private theorem f_sq (a : F) : a ^ 2 = a := by rw [sq, F_mul_self]
-private theorem f_two : (2 : F) = 0 := by decide
 private theorem f_three : (3 : F) = 1 := by decide
 private theorem f_four : (4 : F) = 0 := by decide
 
 private theorem mul_diff (a b u v : F) :
     a * b + (a + u) * (b + v) = a * v + b * u + u * v := by
   ring_nf
-  simp [f_two]
+  simp [F_two_eq_zero]
 
 /-- Helper to evaluate the input-linear part of `aff6` quickly without unfolding `Nat.testBit`. -/
 private theorem sum_lin_aff6 {g : ℕ} (v gM : ℕ) (x : Fin 6 → F) :
@@ -126,7 +125,7 @@ private theorem g6_2 (x : Fin 6 → F) :
 
 private theorem g6_0_simp (x : Fin 6 → F) :
     g6 x 0 = x 0 * x 1 + x 0 * x 2 + x 0 * x 3 + x 1 + x 2 + x 3 := by
-  rw [g6_0]; ring_nf; simp [f_sq, f_two]; ring
+  rw [g6_0]; ring_nf; simp [f_sq, F_two_eq_zero]; ring
 
 private theorem g6_1_simp (x : Fin 6 → F) :
     g6 x 1 = x 0 * x 2 + x 0 * x 3 + x 2 * x 3 + x 3 := by
@@ -134,16 +133,16 @@ private theorem g6_1_simp (x : Fin 6 → F) :
 
 private theorem g6_2_simp (x : Fin 6 → F) :
     g6 x 2 = x 0 * x 1 + x 0 * x 2 + x 1 * x 2 + x 1 * x 3 + x 2 * x 3 + x 0 + x 3 := by
-  rw [g6_2]; ring_nf; simp [f_sq, f_two]; ring
+  rw [g6_2]; ring_nf; simp [f_sq, F_two_eq_zero]; ring
 
 private theorem a_eq (x : Fin 6 → F) :
     x 1 + x 2 + x 4 + g6 x 0 + g6 x 1 = x 0 * x 1 + x 2 * x 3 + x 4 := by
-  rw [g6_0_simp, g6_1_simp]; ring_nf; simp [f_two]
+  rw [g6_0_simp, g6_1_simp]; ring_nf; simp [F_two_eq_zero]
 
 private theorem b_eq (x : Fin 6 → F) :
     x 0 + x 1 + x 5 + g6 x 2 =
       x 0 * x 1 + x 0 * x 2 + x 1 * x 2 + x 1 * x 3 + x 2 * x 3 + x 1 + x 3 + x 5 := by
-  rw [g6_2_simp]; ring_nf; simp [f_two]
+  rw [g6_2_simp]; ring_nf; simp [F_two_eq_zero]
 
 private theorem g6_3 (x : Fin 6 → F) :
     g6 x 3 = (x 0 * x 1 + x 2 * x 3 + x 4) *
@@ -170,9 +169,9 @@ private theorem g6_4 (x : Fin 6 → F) :
   rw [sum_lin_aff6, sum_lin_aff6, sum_gat_below_aff6, sum_gat_below_aff6]
   simp only [Nat.testBit_eq_decide_div_mod_eq]; norm_num
   rw [show x 2 + x 3 + x 4 + (g6 x 0 + g6 x 1) = (x 1 + x 2 + x 4 + g6 x 0 + g6 x 1) + x 1 + x 3 by
-        ring_nf; simp [f_two],
+        ring_nf; simp [F_two_eq_zero],
       show x 1 + x 2 + x 3 + x 5 + g6 x 2 = (x 0 + x 1 + x 5 + g6 x 2) + x 0 + x 2 + x 3 by
-        ring_nf; simp [f_two],
+        ring_nf; simp [F_two_eq_zero],
       a_eq, b_eq]
 
 private theorem g6_5 (x : Fin 6 → F) :
@@ -188,7 +187,7 @@ private theorem g6_5 (x : Fin 6 → F) :
   simp only [Nat.testBit_eq_decide_div_mod_eq]; norm_num
   rw [show x 1 + x 2 + x 3 + x 4 + (g6 x 0 + g6 x 1) = (x 1 + x 2 + x 4 + g6 x 0 + g6 x 1) + x 3 by ring,
       show x 3 + x 5 + g6 x 2 = (x 0 + x 1 + x 5 + g6 x 2) + x 0 + x 1 + x 3 by
-        ring_nf; simp [f_two],
+        ring_nf; simp [F_two_eq_zero],
       a_eq, b_eq]
 
 private theorem circuit6_out_eq (x : Fin 6 → F) (o : Fin 5) :
@@ -205,17 +204,17 @@ private theorem circuit6_computes : Computes circuit6 Qmap := by
       ∑ j : Fin 6, (aff6 (g := 6) 14 1).gat j * g6 x j = _
     rw [sum_lin_aff6, sum_gat_aff6]; simp only [Nat.testBit_eq_decide_div_mod_eq]; norm_num
     rw [g6_0_simp]; simp only [Qmap, Matrix.cons_val]
-    ring_nf; simp [f_two]
+    ring_nf; simp [F_two_eq_zero]
   · change (aff6 (g := 6) 8 2).const + ∑ i, (aff6 (g := 6) 8 2).lin i * x i +
       ∑ j : Fin 6, (aff6 (g := 6) 8 2).gat j * g6 x j = _
     rw [sum_lin_aff6, sum_gat_aff6]; simp only [Nat.testBit_eq_decide_div_mod_eq]; norm_num
     rw [g6_1_simp]; simp only [Qmap, Matrix.cons_val]
-    ring_nf; simp [f_two]
+    ring_nf; simp [F_two_eq_zero]
   · change (aff6 (g := 6) 9 4).const + ∑ i, (aff6 (g := 6) 9 4).lin i * x i +
       ∑ j : Fin 6, (aff6 (g := 6) 9 4).gat j * g6 x j = _
     rw [sum_lin_aff6, sum_gat_aff6]; simp only [Nat.testBit_eq_decide_div_mod_eq]; norm_num
     rw [g6_2_simp]; simp only [Qmap, Matrix.cons_val]
-    ring_nf; simp [f_two]
+    ring_nf; simp [F_two_eq_zero]
   · change (aff6 (g := 6) 11 28).const + ∑ i, (aff6 (g := 6) 11 28).lin i * x i +
       ∑ j : Fin 6, (aff6 (g := 6) 11 28).gat j * g6 x j = _
     rw [sum_lin_aff6, sum_gat_aff6]; simp only [Nat.testBit_eq_decide_div_mod_eq]; norm_num
@@ -233,9 +232,9 @@ private theorem circuit6_computes : Computes circuit6 Qmap := by
         hpair, g6_2_simp]
     simp only [Qmap, Matrix.cons_val]
     ring_nf
-    simp only [f_sq, f_two, f_four, mul_zero, add_zero]
+    simp only [f_sq, F_two_eq_zero, f_four, mul_zero, add_zero]
     ring_nf
-    simp only [f_two, mul_zero, add_zero]
+    simp only [F_two_eq_zero, mul_zero, add_zero]
     ring
   · change (aff6 (g := 6) 15 47).const + ∑ i, (aff6 (g := 6) 15 47).lin i * x i +
       ∑ j : Fin 6, (aff6 (g := 6) 15 47).gat j * g6 x j = _
@@ -252,7 +251,7 @@ private theorem circuit6_computes : Computes circuit6 Qmap := by
           x 0 + x 1 + x 2 + x 3 + g6 x 0 + g6 x 1 + g6 x 2 + (g6 x 3 + g6 x 5) by ring,
         hpair, g6_0_simp, g6_1_simp, g6_2_simp]
     simp only [Qmap, Matrix.cons_val]
-    have h2 := f_two; have h3 := f_three; have h4 := f_four
+    have h2 := F_two_eq_zero; have h3 := f_three; have h4 := f_four
     ring_nf; simp only [f_sq, h2, h3, h4, mul_zero, add_zero]
     ring_nf; simp only [h2, mul_zero, add_zero]; ring
 
@@ -284,7 +283,7 @@ private theorem circuit7_computes : Computes circuit7 Qmap := by
   have hv5 : ((5 : Fin 7) : ℕ) = 5 := rfl
   have hv6 : ((6 : Fin 7) : ℕ) = 6 := rfl
   rw [Fin.sum_univ_seven]
-  have h2 := f_two; have h3 := f_three
+  have h2 := F_two_eq_zero; have h3 := f_three
   fin_cases o <;>
     (simp only [circuit7, Fin.val_zero, Fin.val_one, Fin.val_two, hv3, hv4, hv5, hv6,
         aff6, bitF, Qmap, Nat.testBit_eq_decide_div_mod_eq, Fin.sum_univ_six]
