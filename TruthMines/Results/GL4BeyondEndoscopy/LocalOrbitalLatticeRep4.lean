@@ -40,6 +40,7 @@ local notation "W" => Place.Above (algebraMap ℚ (monogenicRationalAlgebra4 P))
   inferInstanceAs (Algebra F ((w : W) → w.val.Completion))
 
 include hγ in
+omit [NumberField (monogenicRationalAlgebra4 P)] in
 theorem localOrbitalIrreducible4 : Irreducible γ.val.charpoly :=
   hγ.symm ▸ Fact.out
 
@@ -62,7 +63,11 @@ theorem localOrbitalRep4_root : localOrbitalRep4 P v γ hγ (localOrbitalRoot4 P
   simp only [AlgEquiv.trans_apply,AlgEquiv.symm_apply_apply,AdjoinRoot.algEquivOfEq_root]
   have he := (rootBaseChangeLeft (E := F) γ.val.charpoly).symm_apply_apply
     ((1:F) ⊗ₜ[ℚ] AdjoinRoot.root γ.val.charpoly)
-  rw [rootBaseChange_root] at he
+  have hr : rootBaseChangeLeft (E := F) γ.val.charpoly
+      ((1:F) ⊗ₜ[ℚ] AdjoinRoot.root γ.val.charpoly) =
+      AdjoinRoot.root (γ.val.charpoly.map (algebraMap ℚ F)) :=
+    rootBaseChange_root (E := F) γ.val.charpoly
+  rw [hr] at he
   rw [he,extensionRep_root]
   rfl
 
@@ -95,6 +100,21 @@ def localOrbitalCentralizerEquiv4 : Bˣ ≃* localCentralizerGL4 v γ :=
   (Units.mapEquiv (((localOrbitalTensorEquiv4 P v γ hγ).restrictScalars ℚ).trans
     (Algebra.TensorProduct.comm ℚ F (AdjoinRoot γ.val.charpoly))).toMulEquiv).trans
     (EllipticNorm.ellipticCentralizerUnitsEquiv (E := F) γ (localOrbitalIrreducible4 P γ hγ))
+
+theorem localOrbitalCentralizerEquiv4_val (u : Bˣ) :
+    (localOrbitalCentralizerEquiv4 P v γ hγ u).val.val =
+      localOrbitalRep4 P v γ hγ u.val := by
+  change EllipticNorm.rep γ.val
+    (Algebra.TensorProduct.comm ℚ F (AdjoinRoot γ.val.charpoly)
+      (localOrbitalTensorEquiv4 P v γ hγ u.val)) = _
+  change extensionRep F γ.val
+    ((Algebra.TensorProduct.comm ℚ (AdjoinRoot γ.val.charpoly) F)
+      (Algebra.TensorProduct.comm ℚ F (AdjoinRoot γ.val.charpoly)
+        (localOrbitalTensorEquiv4 P v γ hγ u.val))) = _
+  rw [show Algebra.TensorProduct.comm ℚ (AdjoinRoot γ.val.charpoly) F =
+    (Algebra.TensorProduct.comm ℚ F (AdjoinRoot γ.val.charpoly)).symm from rfl,
+    AlgEquiv.symm_apply_apply]
+  rfl
 
 end Local
 end TruthMines.Results.GL4BeyondEndoscopy
