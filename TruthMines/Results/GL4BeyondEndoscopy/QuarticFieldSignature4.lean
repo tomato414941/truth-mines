@@ -17,7 +17,7 @@ namespace TruthMines.Results.GL4BeyondEndoscopy
 
 variable (a : Fin 3 → ℤ) (c : ℤ)
 local notation "P" => steinbergCharPoly 4 a c
-local notation "p" => P.map (algebraMap ℤ ℚ)
+local notation "p" => (Polynomial.map (algebraMap ℤ ℚ) P)
 local notation "E₀" => monogenicRationalAlgebra4 P
 variable [Fact (Irreducible p)] [NumberField E₀]
 local notation "D" => quarticDiscPoly (fun i => (a i:ℝ)) (c:ℝ)

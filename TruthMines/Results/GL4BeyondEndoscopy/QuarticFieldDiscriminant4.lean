@@ -20,13 +20,13 @@ namespace TruthMines.Results.GL4BeyondEndoscopy
 section Quartic
 variable (a : Fin 3 → ℤ) (c : ℤ)
 local notation "P" => steinbergCharPoly 4 a c
-local notation "p" => P.map (algebraMap ℤ ℚ)
+local notation "p" => (Polynomial.map (algebraMap ℤ ℚ) P)
 local notation "E₀" => monogenicRationalAlgebra4 P
 variable [Fact (Irreducible p)] [NumberField E₀]
 
-theorem quarticMonic4 : P.Monic :=
+theorem quarticMonic4 : (P).Monic :=
   steinbergCharPoly_monic (n:=4) (by decide) a c
-theorem quarticDegree4 : P.natDegree=4 :=
+theorem quarticDegree4 : (P).natDegree=4 :=
   steinbergCharPoly_natDegree (n:=4) (by decide) a c
 
 theorem quarticFieldDegree4 : Module.finrank ℚ E₀=4 := by
@@ -46,8 +46,8 @@ theorem quarticRootEmbeddings4 (z : ℂ) :
 statement is the discriminant of the actual rational power basis. -/
 theorem quarticPowerBasis4_discr :
     Algebra.discr ℚ (monogenicMappedBasis4 (algebraMap ℤ ℚ) P (quarticMonic4 a c)) =
-      (quarticDiscPoly a c : ℚ) := by
-  let E := (p.map (algebraMap ℚ ℂ))
+      ((quarticDiscPoly a c : ℤ):ℚ) := by
+  let E := (Polynomial.map (algebraMap ℚ ℂ) p)
   let e : Fin 4 ≃ (E₀ →ₐ[ℚ] ℂ) := Fintype.equivOfCardEq (by rw [Fintype.card_fin,AlgHom.card,quarticFieldDegree4 a c])
   let z : Fin 4 → ℂ := fun i => e i (AdjoinRoot.root p)
   have hz : Function.Injective z := by
@@ -112,7 +112,7 @@ theorem quarticPowerBasis4_discr :
 
 /-- Signed discriminant and the actual positive global order index. -/
 theorem quarticFieldDiscriminant4 :
-    (quarticDiscPoly a c : ℚ) =
+    ((quarticDiscPoly a c : ℤ):ℚ) =
       (globalYunIndex4 P (quarticMonic4 a c) : ℚ)^2 * (NumberField.discr E₀ : ℚ) := by
   rw [←quarticPowerBasis4_discr a c,monogenicMappedBasis4_discr P]
 

@@ -23,7 +23,7 @@ open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
-private theorem quarticRelativeZeta4 (K : Type) [Field K] [NumberField K]
+theorem quarticRelativeZeta4 (K : Type) [Field K] [NumberField K]
     (hK : Module.finrank ℚ K = 4) :
     ∃ L : ℂ → ℂ, Differentiable ℂ L ∧
       ∀ s : ℂ, 1 < s.re → L s = dedekindZeta K s / riemannZeta s := by
