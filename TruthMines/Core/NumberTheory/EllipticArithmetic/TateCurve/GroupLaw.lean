@@ -213,19 +213,20 @@ theorem tsum_powerSeries_eq_lambertSeries {P : ℕ → ℤ} {F : K → K}
     simp [lambertTerm, tateZetaKernel, mul_div_assoc]
   rw [← hlhs, hcomm, hrhs]
 
-/-- Eulerian rational generating functions `E_1(v)`, `E_3(v)`, `E_5(v)` for `∑_{m ≥ 1} m^r v^m`. -/
-def eulerianRat1 (v : K) : K :=
-  v / (1 - v) ^ 2
-
+/-- Weight-three Eulerian generating function `∑_{m ≥ 1} m³ v^m`.
+The weight-one case is the existing `tateXKernel`. -/
 def eulerianRat3 (v : K) : K :=
   v * (v ^ 2 + 4 * v + 1) / (1 - v) ^ 4
 
+/-- Weight-five Eulerian generating function `∑_{m ≥ 1} m⁵ v^m`. -/
 def eulerianRat5 (v : K) : K :=
   v * (v ^ 4 + 26 * v ^ 3 + 66 * v ^ 2 + 26 * v + 1) / (1 - v) ^ 6
 
+/-- Numerator of the shifted weight-one Eulerian series remainder. -/
 def eulerianRemPoly1 (M : ℕ) (v : K) : K :=
   ((-(M : ℤ)) : K) * v + ((M + 1 : ℤ) : K)
 
+/-- Numerator of the shifted weight-three Eulerian series remainder. -/
 def eulerianRemPoly3 (M : ℕ) (v : K) : K :=
   let m : ℤ := M
   ((-m ^ 3 : ℤ) : K) * v ^ 3 +
@@ -233,6 +234,7 @@ def eulerianRemPoly3 (M : ℕ) (v : K) : K :=
     ((-3 * m ^ 3 - 6 * m ^ 2 + 4 : ℤ) : K) * v +
     ((m ^ 3 + 3 * m ^ 2 + 3 * m + 1 : ℤ) : K)
 
+/-- Numerator of the shifted weight-five Eulerian series remainder. -/
 def eulerianRemPoly5 (M : ℕ) (v : K) : K :=
   let m : ℤ := M
   ((-m ^ 5 : ℤ) : K) * v ^ 5 +
@@ -314,7 +316,7 @@ theorem norm_intCast_mul_pow_le_one (c : ℤ) {v : K} (hv : ‖v‖ < 1) (k : �
 
 omit [CharZero K] in
 theorem tsum_eulerianRat1_eq_tateS1 {q : K} (hq1 : ‖q‖ < 1) :
-    (∑' n : ℕ, eulerianRat1 (q ^ (n + 1))) = tateS 1 q :=
+    (∑' n : ℕ, tateXKernel (q ^ (n + 1))) = tateS 1 q :=
   tsum_eulerianRat_eq_tateS (Q := eulerianRemPoly1)
     (fun M {v} hv ↦ by
       unfold eulerianRemPoly1
@@ -322,7 +324,7 @@ theorem tsum_eulerianRat1_eq_tateS1 {q : K} (hq1 : ‖q‖ < 1) :
       · simpa only [Int.cast_neg, Int.cast_natCast, pow_one] using
           norm_intCast_mul_pow_le_one (-(M : ℤ)) hv 1
       · exact IsUltrametricDist.norm_intCast_le_one K _)
-    (fun v ↦ by unfold eulerianRat1 eulerianRemPoly1; push_cast; congr 1; ring)
+    (fun v ↦ by unfold tateXKernel eulerianRemPoly1; push_cast; congr 1; ring)
     (fun M v ↦ by unfold eulerianRemPoly1; push_cast; ring) hq1
 
 omit [CharZero K] in
@@ -1127,7 +1129,7 @@ theorem tateZeta_and_tateShortX_one_add_approx {q : K} (hq1 : ‖q‖ < 1) :
     exact ⟨hn, fun h0 ↦ zero_ne_one (by rwa [h0, norm_zero] at hn)⟩
   -- Express Eulerian combinations at `v = q ^ (n + 1)` in terms of `w_n = tateZetaKernel (q ^ (n + 1))`:
   have heul_sum :
-      (∑' n : ℕ, eulerianRat1 (q ^ (n + 1))) = tateS 1 q ∧
+      (∑' n : ℕ, tateXKernel (q ^ (n + 1))) = tateS 1 q ∧
       (∑' n : ℕ, eulerianRat3 (q ^ (n + 1))) = tateS 3 q ∧
       (∑' n : ℕ, eulerianRat5 (q ^ (n + 1))) = tateS 5 q :=
     ⟨tsum_eulerianRat1_eq_tateS1 hq1, tsum_eulerianRat3_eq_tateS3 hq1,
@@ -1137,9 +1139,9 @@ theorem tateZeta_and_tateShortX_one_add_approx {q : K} (hq1 : ‖q‖ < 1) :
     rw [norm_mul, norm_pow]
     exact mul_le_of_le_one_right (norm_nonneg _) (pow_le_one₀ (norm_nonneg v) hv.le) |>.trans
       (IsUltrametricDist.norm_natCast_le_one K c)
-  have hsE1 : Summable (fun n : ℕ ↦ eulerianRat1 (q ^ (n + 1))) := by
+  have hsE1 : Summable (fun n : ℕ ↦ tateXKernel (q ^ (n + 1))) := by
     have hs := summable_tateXKernel_shift hq1 1
-    simpa only [mul_one, eulerianRat1, tateXKernel] using hs
+    simpa only [mul_one] using hs
   have hsE3 : Summable (fun n : ℕ ↦ eulerianRat3 (q ^ (n + 1))) := by
     rw [NonarchimedeanAddGroup.summable_iff_tendsto_cofinite_zero, Nat.cofinite_eq_atTop]
     refine squeeze_zero_norm (fun n ↦ ?_)
@@ -1170,13 +1172,13 @@ theorem tateZeta_and_tateShortX_one_add_approx {q : K} (hq1 : ‖q‖ < 1) :
     rw [norm_pow]; exact pow_le_one₀ (norm_nonneg _) (hqn_lt n).le
   have hZ_eul : ∀ {v : K}, (1 : K) - v ≠ 0 →
       let w := tateZetaKernel v
-      (tateLiePos 1 w + tateLieNeg 1 w = 2 * eulerianRat1 v) ∧
-      (tateLiePos 2 w + tateLieNeg 2 w = -eulerianRat1 v) ∧
-      (tateLiePos 3 w + tateLieNeg 3 w = (eulerianRat3 v + 2 * eulerianRat1 v) / 3) ∧
-      (tateLiePos 4 w + tateLieNeg 4 w = -(eulerianRat3 v + eulerianRat1 v) / 2) ∧
+      (tateLiePos 1 w + tateLieNeg 1 w = 2 * tateXKernel v) ∧
+      (tateLiePos 2 w + tateLieNeg 2 w = -tateXKernel v) ∧
+      (tateLiePos 3 w + tateLieNeg 3 w = (eulerianRat3 v + 2 * tateXKernel v) / 3) ∧
+      (tateLiePos 4 w + tateLieNeg 4 w = -(eulerianRat3 v + tateXKernel v) / 2) ∧
       (tateLiePos 5 w + tateLieNeg 5 w =
-        eulerianRat5 v / 60 + 7 * eulerianRat3 v / 12 + 2 * eulerianRat1 v / 5) ∧
-      (2 * w * (w + 1) = 2 * eulerianRat1 v) ∧
+        eulerianRat5 v / 60 + 7 * eulerianRat3 v / 12 + 2 * tateXKernel v / 5) ∧
+      (2 * w * (w + 1) = 2 * tateXKernel v) ∧
       (tateXLiePos 1 w + tateXLieNeg 1 w = 0) ∧
       (tateXLiePos 2 w + tateXLieNeg 2 w = eulerianRat3 v) ∧
       (tateXLiePos 3 w + tateXLieNeg 3 w = -eulerianRat3 v) ∧
@@ -1187,7 +1189,7 @@ theorem tateZeta_and_tateShortX_one_add_approx {q : K} (hq1 : ‖q‖ < 1) :
     have hv_den4 : ((1 : K) - v) ^ 4 ≠ 0 := pow_ne_zero 4 hv1
     have hv_den6 : ((1 : K) - v) ^ 6 ≠ 0 := pow_ne_zero 6 hv1
     unfold tateXLiePos tateXLieNeg tateLiePos tateLieNeg tateZetaKernel
-      eulerianRat1 eulerianRat3 eulerianRat5
+      tateXKernel eulerianRat3 eulerianRat5
     push_cast
     norm_num
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -1212,11 +1214,11 @@ theorem tateZeta_and_tateShortX_one_add_approx {q : K} (hq1 : ‖q‖ < 1) :
     let fZ : ℕ → K := fun n ↦
       tateZetaKernel (q ^ (n + 1) * (1 + t)) - tateZetaKernel (q ^ (n + 1) * (1 + t)⁻¹)
     let pZ : ℕ → K := fun n ↦
-      2 * eulerianRat1 (q ^ (n + 1)) * t - eulerianRat1 (q ^ (n + 1)) * t ^ 2 +
-        ((eulerianRat3 (q ^ (n + 1)) + 2 * eulerianRat1 (q ^ (n + 1))) / 3) * t ^ 3 -
-        ((eulerianRat3 (q ^ (n + 1)) + eulerianRat1 (q ^ (n + 1))) / 2) * t ^ 4 +
+      2 * tateXKernel (q ^ (n + 1)) * t - tateXKernel (q ^ (n + 1)) * t ^ 2 +
+        ((eulerianRat3 (q ^ (n + 1)) + 2 * tateXKernel (q ^ (n + 1))) / 3) * t ^ 3 -
+        ((eulerianRat3 (q ^ (n + 1)) + tateXKernel (q ^ (n + 1))) / 2) * t ^ 4 +
         (eulerianRat5 (q ^ (n + 1)) / 60 + 7 * eulerianRat3 (q ^ (n + 1)) / 12 +
-          2 * eulerianRat1 (q ^ (n + 1)) / 5) * t ^ 5
+          2 * tateXKernel (q ^ (n + 1)) / 5) * t ^ 5
     have hfZ_sum : Summable fZ :=
       (summable_tateZetaKernel_shift hq1 (1 + t)).sub
         (summable_tateZetaKernel_shift hq1 (1 + t)⁻¹)
@@ -1294,7 +1296,7 @@ theorem tateZeta_and_tateShortX_one_add_approx {q : K} (hq1 : ‖q‖ < 1) :
     let fX : ℕ → K := fun n ↦
       tateXKernel (q ^ (n + 1) * (1 + t)) + tateXKernel (q ^ (n + 1) * (1 + t)⁻¹)
     let pX : ℕ → K := fun n ↦
-      2 * eulerianRat1 (q ^ (n + 1)) + eulerianRat3 (q ^ (n + 1)) * t ^ 2 -
+      2 * tateXKernel (q ^ (n + 1)) + eulerianRat3 (q ^ (n + 1)) * t ^ 2 -
         eulerianRat3 (q ^ (n + 1)) * t ^ 3 +
         (eulerianRat5 (q ^ (n + 1)) / 12 + 11 * eulerianRat3 (q ^ (n + 1)) / 12) * t ^ 4
     have hfX_sum : Summable fX :=

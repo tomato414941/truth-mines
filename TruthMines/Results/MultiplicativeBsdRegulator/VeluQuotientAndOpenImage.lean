@@ -2892,12 +2892,12 @@ end OddOrderSubgroupVelu
 
 end ElementaryVeluIsogeny
 
-/-! ## Section 4: Roquette–Tate Telescoping Addition Law, Curve Equation, and Local `μ_ℓ` Vélu Quotient -/
+/-! ## Section 4: Local `μ_ℓ` Vélu Quotient and Period Isogenies -/
 
 section RoquetteTateAndLocalMuQuotient
 
 /-! The Roquette–Tate addition identity, short equation, and exact parameter
-group law now reside in the shared TateCurve modules. -/
+group law are supplied by the shared TateCurve modules. -/
 
 
 /-! ### 4.2 Étale `μ_ℓ` and Multiplicative `⟨q⟩` Vélu Isogenies and Exact `E_q(K)[ℓ]` Classification -/
