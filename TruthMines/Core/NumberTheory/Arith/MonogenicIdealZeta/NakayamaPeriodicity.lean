@@ -1,7 +1,7 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement.IdealZeta
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
 import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.Ring
@@ -18,11 +18,11 @@ Proves:
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
-open NumberField Polynomial
+open Polynomial
 open scoped BigOperators Classical Polynomial
-open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.Local
 
 /-! ### 1. Monicity, Degree, and Ring-Homomorphism Naturality of `steinbergCharPoly` -/
 
@@ -153,16 +153,6 @@ def monogenicQuotBaseChangeEquiv {R : Type*} [CommRing R] (J : Ideal R)
     (steinbergCharPoly_map (Ideal.Quotient.mk J) n a c)
 
 /-! ### 3. Characteristic-Free DVR Annihilation & Mod-`𝔪_R^k` Periodicity -/
-
-theorem residueCard_one_lt (R : Type*) [CommRing R] [IsLocalRing R]
-    [Finite (IsLocalRing.ResidueField R)] :
-    1 < residueCard R :=
-  Finite.one_lt_card
-
-theorem residueCard_pos (R : Type*) [CommRing R] [IsLocalRing R]
-    [Finite (IsLocalRing.ResidueField R)] :
-    0 < residueCard R :=
-  zero_lt_one.trans (residueCard_one_lt R)
 
 private lemma dvr_submodule_card_ge_residueCard_mul {R M : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
@@ -533,4 +523,4 @@ theorem localReducedIdealCoeff_congr_mod {R : Type*}
     rw [localIdealCount_congr_mod n le_rfl ha hc,
       localIdealCount_congr_mod n (Nat.le_succ k) ha hc]
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

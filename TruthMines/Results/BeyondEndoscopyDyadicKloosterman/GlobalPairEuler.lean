@@ -13,7 +13,7 @@ and precedes the infinite Euler expansion. -/
 
 open NumberField IsDedekindDomain
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

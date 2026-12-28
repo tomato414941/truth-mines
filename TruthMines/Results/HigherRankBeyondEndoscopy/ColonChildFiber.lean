@@ -26,6 +26,8 @@ noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+
 open NumberField Polynomial
 open scoped BigOperators Classical Polynomial
 
@@ -451,47 +453,8 @@ theorem childSpanSup_properties {R : Type*}
     rw [Nat.card_congr (heq1.trans heq2).toEquiv, hresJ, card_quot_monic_span hF_res_mon,
       hF_res_deg]
     rfl
-  let ψ_raw : R[X] →+ W :=
-    { toFun := fun f =>
-        ⟨Ideal.Quotient.mk J (C ϖ * f),
-          Ideal.mem_map_of_mem _ (Submodule.mem_sup_right
-            (Ideal.mem_span_singleton.mpr ⟨f, rfl⟩))⟩
-      map_zero' := by apply Subtype.ext; simp
-      map_add' := fun f₁ f₂ => by
-        apply Subtype.ext
-        change Ideal.Quotient.mk J (C ϖ * (f₁ + f₂)) =
-          Ideal.Quotient.mk J (C ϖ * f₁) + Ideal.Quotient.mk J (C ϖ * f₂)
-        rw [mul_add, map_add] }
-  have hker : ∀ f : R[X], ψ_raw f = 0 ↔ f ∈ J' := by
-    intro f
-    rw [Subtype.ext_iff]
-    change Ideal.Quotient.mk J (C ϖ * f) = 0 ↔ f ∈ J'
-    rw [Ideal.Quotient.eq_zero_iff_mem, ← mem_colonUniformizer_iff, hcolon]
-  let ψ : (R[X] ⧸ J') → W :=
-    QuotientAddGroup.lift J'.toAddSubgroup ψ_raw (fun f hf => (hker f).mpr hf)
-  have hψ_bij : Function.Bijective ψ := by
-    refine ⟨?_, ?_⟩
-    · intro a b hab
-      obtain ⟨fa, rfl⟩ := Ideal.Quotient.mk_surjective a
-      obtain ⟨fb, rfl⟩ := Ideal.Quotient.mk_surjective b
-      rw [Ideal.Quotient.eq]
-      exact (hker (fa - fb)).mp (by rw [map_sub, sub_eq_zero]; exact hab)
-    · rintro ⟨y, hy⟩
-      obtain ⟨g, rfl⟩ := Ideal.Quotient.mk_surjective y
-      have hg_comap : g ∈ Ideal.comap (Ideal.Quotient.mk J) W := hy
-      rw [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
-        ← RingHom.ker_eq_comap_bot, Ideal.mk_ker,
-        sup_eq_left.mpr (le_sup_left : J ≤ J ⊔ Ideal.span {C ϖ}),
-        Submodule.mem_sup] at hg_comap
-      rcases hg_comap with ⟨j, hjJ, z, hz, rfl⟩
-      rw [Ideal.mem_span_singleton] at hz
-      rcases hz with ⟨f, rfl⟩
-      refine ⟨Ideal.Quotient.mk J' f, ?_⟩
-      apply Subtype.ext
-      change Ideal.Quotient.mk J (C ϖ * f) = Ideal.Quotient.mk J (j + C ϖ * f)
-      rw [map_add, Ideal.Quotient.eq_zero_iff_mem.mpr hjJ, zero_add]
   have hW_card : Nat.card W = (residueCard R) ^ k' :=
-    (Nat.card_congr (Equiv.ofBijective ψ hψ_bij).symm).trans hcard'
+    (Nat.card_congr (colonUniformizerQuotEquivImage ϖ J).symm).trans (by rw [hcolon]; exact hcard')
   have hM_card : Nat.card M = (residueCard R) ^ (k' + D) := by
     have hlag := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup W.toAddSubgroup
     have hq_eq : Nat.card (M ⧸ W.toAddSubgroup) = Nat.card (M ⧸ W) := rfl

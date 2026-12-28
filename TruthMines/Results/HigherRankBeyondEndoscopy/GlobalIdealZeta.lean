@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalDecomposition
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeCoefficients
 public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 public import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticDedekind
 public import TruthMines.Core.Analysis.FiniteProductSeries
@@ -16,48 +17,13 @@ noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function Filter
 open scoped BigOperators Classical Polynomial Topology
 open TruthMines.Core.NumberTheory.Arith
 
 variable {K : Type} [Field K] [NumberField K]
-
-/-- Chinese remainder theorem at the actual residue rings of the prime localizations. -/
-def residueCRT {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) :
-    (𝓞 K ⧸ m) ≃+*
-      ∀ v : (idealExponents m).support,
-        PrimeDVR v.1 ⧸ IsLocalRing.maximalIdeal (PrimeDVR v.1) ^ idealExponents m v.1 := by
-  let e := idealExponents m
-  let p (v : e.support) := v.1.asIdeal ^ e v.1
-  have hc : Pairwise (IsCoprime on p) := fun v w h =>
-    HeightOneSpectrum.isCoprime_pow_of_ne v.1 w.1 (Subtype.coe_injective.ne h) _ _
-  have hprod : m = ∏ v : e.support, p v := by
-    rw [← idealFromExponents_exponents hm]
-    exact (Finset.prod_coe_sort e.support (fun v => v.asIdeal ^ e v)).symm
-  have hi : m = ⨅ v : e.support, p v := by
-    rw [hprod, Ideal.prod_eq_iInf_of_pairwise_isCoprime
-      (s := Finset.univ) (hc.set_pairwise _)]
-    simp
-  exact (Ideal.quotEquivOfEq hi).trans ((Ideal.quotientInfRingEquivPiQuotient p hc).trans
-    (RingEquiv.piCongrRight fun v =>
-      (IsLocalization.AtPrime.equivQuotMaximalIdealPow v.1.asIdeal (PrimeDVR v.1) (e v.1)).toRingEquiv))
-
-theorem residueCRT_mk {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) (x : 𝓞 K)
-    (v : (idealExponents m).support) :
-    residueCRT hm (Ideal.Quotient.mk m x) v =
-      Ideal.Quotient.mk _ (algebraMap (𝓞 K) (PrimeDVR v.1) x) := by
-  rfl
-
-/-- Independent coefficient choices become independent local coefficient choices,
-with no constraint on sections or residue characteristic. -/
-def residueTupleEquiv {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) (d : ℕ) :
-    (Fin d → (𝓞 K ⧸ m)) ≃
-      (∀ v : (idealExponents m).support, Fin d →
-        (PrimeDVR v.1 ⧸ IsLocalRing.maximalIdeal (PrimeDVR v.1) ^ idealExponents m v.1)) where
-  toFun := fun a v i => residueCRT hm (a i) v
-  invFun := fun b i => (residueCRT hm).symm (fun v => b v i)
-  left_inv a := by funext i; exact (residueCRT hm).symm_apply_apply (a i)
-  right_inv b := by funext v i; exact congrFun ((residueCRT hm).apply_symm_apply (fun w => b w i)) v
 
 /-- The global average in the formal statement, before analytic weighting. -/
 def globalAverage (K : Type) [Field K] [NumberField K] (n : ℕ) (c : 𝓞 K)
@@ -65,19 +31,6 @@ def globalAverage (K : Type) [Field K] [NumberField K] (n : ℕ) (c : 𝓞 K)
   ((m.absNorm : ℂ) ^ (n - 1))⁻¹ *
     ∑' α : Fin (n - 1) → (𝓞 K ⧸ m),
       (globalReducedIdealCoeff K n (fun i => rep m (α i)) c m : ℂ)
-
-def primeRep (v : FinPlace K) (k : ℕ)
-    (x : PrimeDVR v ⧸ IsLocalRing.maximalIdeal (PrimeDVR v) ^ k) : PrimeDVR v :=
-  Classical.choose (Ideal.Quotient.mk_surjective x)
-
-omit [NumberField K] in
-@[simp] theorem primeRep_mk (v : FinPlace K) (k : ℕ)
-    (x : PrimeDVR v ⧸ IsLocalRing.maximalIdeal (PrimeDVR v) ^ k) :
-    Ideal.Quotient.mk _ (primeRep v k x) = x :=
-  Classical.choose_spec (Ideal.Quotient.mk_surjective x)
-
-def averagedPrimeCoeff (n : ℕ) (c : 𝓞 K) (v : FinPlace K) (k : ℕ) : ℂ :=
-  averagedLocalReducedIdealCoeff (PrimeDVR v) n (algebraMap (𝓞 K) (PrimeDVR v) c) (primeRep v) k
 
 set_option maxHeartbeats 800000 in
 theorem globalAverage_eq_prod (n : ℕ) (c : 𝓞 K)

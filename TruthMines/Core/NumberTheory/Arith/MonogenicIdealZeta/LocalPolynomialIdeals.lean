@@ -5,7 +5,7 @@ public import Mathlib.Algebra.Polynomial.Div
 public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.RingTheory.Multiplicity
 public import Mathlib.RingTheory.PrincipalIdealDomain
-public import TruthMines.Results.HigherRankBeyondEndoscopy.NakayamaPeriodicity
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.NakayamaPeriodicity
 
 /-!
 # Finite-Colength Polynomial Ideals over Discrete Valuation Rings
@@ -28,9 +28,10 @@ over an arbitrary discrete valuation ring `R` with finite residue field `κ = R 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
-open NumberField Polynomial
+open Polynomial
+open TruthMines.Core.NumberTheory.Arith.Local
 open scoped BigOperators Classical Polynomial
 
 /-! ### 1. DVR Uniformizer Valuation, Maximal-Ideal Powers & Quotient Cardinalities -/
@@ -858,21 +859,12 @@ theorem mem_colonUniformizer_iff {R : Type*} [CommRing R] {ϖ : R} {J : Ideal R[
 theorem le_colonUniformizer {R : Type*} [CommRing R] (ϖ : R) (J : Ideal R[X]) :
     J ≤ colonUniformizer ϖ J := fun _ hf => J.mul_mem_left (C ϖ) hf
 
-/-- Lagrange colon-colength identity: for any finite-quotient ideal `J ◁ R[X]` over a DVR `R`
-with uniformizer `ϖ`, `|R[X] ⧸ J| = q ^ monicDeg J * |R[X] ⧸ (J : ϖ)|`. -/
-theorem card_quot_eq_pow_monicDeg_mul_colon {R : Type*}
-    [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
-    {ϖ : R} (hϖ : Irreducible ϖ) {J : Ideal R[X]} (hfin : Finite (R[X] ⧸ J)) :
-    Nat.card (R[X] ⧸ J) =
-      (residueCard R) ^ monicDeg J * Nat.card (R[X] ⧸ colonUniformizer ϖ J) := by
-  let M := R[X] ⧸ J
-  let W : Ideal M := Ideal.map (Ideal.Quotient.mk J) (J ⊔ Ideal.span {C ϖ})
-  have hle : J ≤ J ⊔ Ideal.span {C ϖ} := le_sup_left
-  have hquot_card : Nat.card (M ⧸ W) = (residueCard R) ^ monicDeg J := by
-    have heq1 := DoubleQuot.quotQuotEquivQuotOfLE hle
-    have heq2 := quotSupUniformizerEquivResQuot hϖ J
-    exact (Nat.card_congr (heq1.trans heq2).toEquiv).trans (card_resQuot_eq_pow_monicDeg hfin)
-  -- Identify `W` additively with `R[X] ⧸ colonUniformizer ϖ J` via `f ↦ mk J (C ϖ * f)`
+/-- Multiplication by the uniformizer identifies the colon quotient with its image in
+the polynomial quotient, as an equivalence of underlying types. -/
+def colonUniformizerQuotEquivImage {R : Type*} [CommRing R] (ϖ : R) (J : Ideal R[X]) :
+    (R[X] ⧸ colonUniformizer ϖ J) ≃
+      (Ideal.map (Ideal.Quotient.mk J) (J ⊔ Ideal.span {C ϖ}) : Ideal (R[X] ⧸ J)) := by
+  let W : Ideal (R[X] ⧸ J) := Ideal.map (Ideal.Quotient.mk J) (J ⊔ Ideal.span {C ϖ})
   let ψ_raw : R[X] →+ W :=
     { toFun := fun f =>
         ⟨Ideal.Quotient.mk J (C ϖ * f),
@@ -905,7 +897,7 @@ theorem card_quot_eq_pow_monicDeg_mul_colon {R : Type*}
       obtain ⟨g, rfl⟩ := Ideal.Quotient.mk_surjective y
       have hg_comap : g ∈ Ideal.comap (Ideal.Quotient.mk J) W := hy
       rw [Ideal.comap_map_of_surjective _ Ideal.Quotient.mk_surjective,
-        ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.mpr hle,
+        ← RingHom.ker_eq_comap_bot, Ideal.mk_ker, sup_eq_left.mpr (le_sup_left : J ≤ J ⊔ Ideal.span {C ϖ}),
         Submodule.mem_sup] at hg_comap
       rcases hg_comap with ⟨j, hjJ, z, hz, rfl⟩
       rw [Ideal.mem_span_singleton] at hz
@@ -914,11 +906,27 @@ theorem card_quot_eq_pow_monicDeg_mul_colon {R : Type*}
       apply Subtype.ext
       change Ideal.Quotient.mk J (C ϖ * f) = Ideal.Quotient.mk J (j + C ϖ * f)
       rw [map_add, Ideal.Quotient.eq_zero_iff_mem.mpr hjJ, zero_add]
+  exact Equiv.ofBijective ψ hψ_bij
+
+/-- Lagrange colon-colength identity: for any finite-quotient ideal `J ◁ R[X]` over a DVR `R`
+with uniformizer `ϖ`, `|R[X] ⧸ J| = q ^ monicDeg J * |R[X] ⧸ (J : ϖ)|`. -/
+theorem card_quot_eq_pow_monicDeg_mul_colon {R : Type*}
+    [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
+    {ϖ : R} (hϖ : Irreducible ϖ) {J : Ideal R[X]} (hfin : Finite (R[X] ⧸ J)) :
+    Nat.card (R[X] ⧸ J) =
+      (residueCard R) ^ monicDeg J * Nat.card (R[X] ⧸ colonUniformizer ϖ J) := by
+  let M := R[X] ⧸ J
+  let W : Ideal M := Ideal.map (Ideal.Quotient.mk J) (J ⊔ Ideal.span {C ϖ})
+  have hle : J ≤ J ⊔ Ideal.span {C ϖ} := le_sup_left
+  have hquot_card : Nat.card (M ⧸ W) = (residueCard R) ^ monicDeg J := by
+    have heq1 := DoubleQuot.quotQuotEquivQuotOfLE hle
+    have heq2 := quotSupUniformizerEquivResQuot hϖ J
+    exact (Nat.card_congr (heq1.trans heq2).toEquiv).trans (card_resQuot_eq_pow_monicDeg hfin)
   have hW_card : Nat.card W = Nat.card (R[X] ⧸ colonUniformizer ϖ J) :=
-    Nat.card_congr (Equiv.ofBijective ψ hψ_bij).symm
+    Nat.card_congr (colonUniformizerQuotEquivImage ϖ J).symm
   have hlagrange : Nat.card M = Nat.card (M ⧸ W.toAddSubgroup) * Nat.card W :=
     AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup W.toAddSubgroup
   have hquot_eq : Nat.card (M ⧸ W.toAddSubgroup) = Nat.card (M ⧸ W) := rfl
   rw [hlagrange, hquot_eq, hquot_card, hW_card]
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

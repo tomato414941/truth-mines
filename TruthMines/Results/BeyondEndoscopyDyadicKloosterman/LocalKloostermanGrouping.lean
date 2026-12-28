@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.LocalKloostermanSum
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalConvergence
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeCoefficients
 import Mathlib.Tactic.FieldSimp
 
 /-! Group a local summation only after the equality of finite coefficients
@@ -12,7 +12,7 @@ zeta average, with its native coefficients and residue rings. -/
 
 open IsDiscreteValuationRing IsLocalRing NumberField IsDedekindDomain
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

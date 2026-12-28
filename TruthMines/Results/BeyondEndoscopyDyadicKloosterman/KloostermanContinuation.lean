@@ -16,7 +16,7 @@ are entire geometric polynomials, including at their removable zeros. -/
 open Filter NumberField IsDedekindDomain
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical Topology
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 
