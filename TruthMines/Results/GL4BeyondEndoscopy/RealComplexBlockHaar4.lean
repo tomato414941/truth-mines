@@ -69,6 +69,7 @@ private theorem realIwasawaDensity2_eq4 (a : P2) :
   rw [Fin.prod_univ_two,Fintype.prod_unique]
   rw [←ENNReal.ofReal_ofNat,←ENNReal.ofReal_mul (by norm_num : 0≤(4:ℝ))]
   congr 1
+  change (2/a.val 0)*(2/a.val 1)*(a.val 1/a.val 0)=4*(a.val 0^2)⁻¹
   field_simp [(a.property 0).ne',(a.property 1).ne']
   ring
 
@@ -92,7 +93,7 @@ private theorem inverseANK2_measure4 (F : G2→ℝ≥0∞) (hF : Measurable F) (
     have hh : ((rootChart 2 u).val)⁻¹=realUpper2 (-(e u)) := by
       rw [←realUpper2_inv,realUpper2_rootChart,he]
     simp_rw [hh,←Subgroup.coe_inv]
-    exact lintegral_inv_eq_self _
+    simpa only [Q,mul_assoc] using lintegral_inv_eq_self (μ:=realCompactHaar 2) (fun k : K2=>F (k.val*positiveDiagonalGL (inversePositiveDiag2 a)*realUpper2 (-(e u))))
   simp_rw [heq]
   rw [←(measurePreserving_neg (volume : Measure ℝ)).lintegral_comp hQ]
   exact hE.lintegral_comp (hQ.comp measurable_neg)
@@ -105,7 +106,7 @@ theorem realGLHaar_ratioKAN2_lintegral4 (F : G2→ℝ≥0∞) (hF : Measurable F
   rw [←(realGLHaar_inv_measurePreserving 2).lintegral_comp hF]
   change (∫⁻ g : G2,(F ∘ Inv.inv) g ∂realGLHaar 2)=_
   rw [realGLHaar_iwasawa_lintegral 2 (F ∘ Inv.inv) (hF.comp continuous_inv.measurable)]
-  simp_rw [inverseANK2_measure4 F hF,realIwasawaDensity2_eq4,mul_assoc]
+  simp_rw [Function.comp_apply,inverseANK2_measure4 F hF,realIwasawaDensity2_eq4,mul_assoc]
   rw [lintegral_const_mul' _ _ (by norm_num : (4:ℝ≥0∞)≠⊤)]
   congr 1
   let H (a : V2) := if ha : a∈P2 then
@@ -121,12 +122,13 @@ theorem realGLHaar_ratioKAN2_lintegral4 (F : G2→ℝ≥0∞) (hF : Measurable F
     _ = ∫⁻ a : P2,ENNReal.ofReal ((a.val 0^2)⁻¹)*H a.val ∂positiveDiagonalLebesgue 2 := by
       apply lintegral_congr
       intro a
-      simp [H,a.property]
-    _ = ∫⁻ a in P2,ENNReal.ofReal ((a 0^2)⁻¹)*H a := hchange _
+      simp [H,a.property,mul_assoc]
+    _ = ∫⁻ a in P2,ENNReal.ofReal ((a 0^2)⁻¹)*H a  := hchange (fun a=>ENNReal.ofReal ((a 0^2)⁻¹)*H a)
     _ = ∫⁻ q in P2,ENNReal.ofReal (q 0)⁻¹*H (inverseRatioMap4 q) := inverseRatio_density_lintegral4 H
     _ = ∫⁻ q in P2,ENNReal.ofReal (q 0)⁻¹*G q := by
       apply setLIntegral_congr_fun (isOpen_positiveDiagonal 2).measurableSet
       intro q hq
+      change ENNReal.ofReal (q 0)⁻¹*H (inverseRatioMap4 q)=ENNReal.ofReal (q 0)⁻¹*G q
       rw [show H (inverseRatioMap4 q)=G q by simp [H,G,hq,inverseRatioMap4_mem q hq,
         inverseRatioDiag2 ⟨q,hq⟩,realRatioKAN2]]
     _ = _ := by

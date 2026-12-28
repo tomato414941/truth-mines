@@ -30,7 +30,6 @@ def complexMat2_4 (z : ℂ) : M2 := !![z.re,-z.im;z.im,z.re]
 theorem complexMat2_4_det (z : ℂ) : (complexMat2_4 z).det=‖z‖^2 := by
   rw [Matrix.det_fin_two,Complex.sq_norm,Complex.normSq_apply]
   simp [complexMat2_4]
-  ring
 
 def complexGL2_4 (z : ℂˣ) : G2 :=
   Matrix.GeneralLinearGroup.mkOfDetNeZero (complexMat2_4 z.val) (by
@@ -85,17 +84,17 @@ theorem complexBlockConj4_entries (z : ℂˣ) (k : orthInGL 2) (t : ℝ) (ht : 0
       !![a-b*t*x,-b/t-b*t*x^2;
           b*t,a+b*t*x] := by
   dsimp only [complexBlockConj4]
-  simp only [mul_inv_rev,Units.val_mul]
+  simp only [_root_.mul_inv_rev,Units.val_mul]
   rw [show (realUpper2 x)⁻¹=realUpper2 (-x) from realUpper2_inv x]
   rw [show (blockRatioGL2_4 t ht)⁻¹.val=!![t⁻¹,0;0,1] from blockRatioGL2_inv4 t ht]
   have h := complexGL2_orth_conj4 z k
-  rw [show (realUpper2 (-x)).val*!![t⁻¹,0;0,1]*(k.val⁻¹).val*(complexGL2_4 z).val*
-      k.val.val*(blockRatioGL2_4 t ht).val*(realUpper2 x).val=
+  rw [show (realUpper2 (-x)).val*(!![t⁻¹,0;0,1]*(k.val⁻¹).val)*(complexGL2_4 z).val*
+      (k.val.val*(blockRatioGL2_4 t ht).val*(realUpper2 x).val)=
         (realUpper2 (-x)).val*!![t⁻¹,0;0,1]*
           ((k.val⁻¹).val*(complexGL2_4 z).val*k.val.val)*
           (blockRatioGL2_4 t ht).val*(realUpper2 x).val by simp only [mul_assoc],h]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [realUpper2,blockRatioGL2_4,rotationJ2_4,Matrix.mul_apply,
+  fin_cases i <;> fin_cases j <;> simp [realUpper2,blockRatioGL2_4,rotationJ2_4,Matrix.mul_apply,Matrix.vecMul,dotProduct,Matrix.one_apply,
     Fin.sum_univ_two,smul_eq_mul,div_eq_mul_inv] <;> field_simp [ht.ne'] <;> ring
 
 /-- Lower positive magnitude v and diagonal displacement u are the two
@@ -105,15 +104,16 @@ theorem complexBlockConj4_uv (z : ℂˣ) (k : orthInGL 2) (t : ℝ) (ht : 0<t) (
     (hb : z.val.im≠0) :
     let a := z.val.re
     let y := z.val.im
-    let v := |y|*t
+    let v := |y| * t
     let u := v*x
-    let s := y/|y|*k.val.val.det
+    let s := y/|y| * k.val.val.det
     (complexBlockConj4 z k t ht x).val=!![a-s*u,-s*(y^2+u^2)/v;s*v,a+s*u] := by
   dsimp only
   rw [complexBlockConj4_entries]
   ext i j
   have hy := abs_pos.mpr hb
   have hsq := sq_abs z.val.im
-  fin_cases i <;> fin_cases j <;> simp <;> field_simp [hy.ne',ht.ne'] <;> ring_nf <;> nlinarith
+  fin_cases i <;> fin_cases j <;> simp <;> field_simp [hy.ne',ht.ne'] <;> ring_nf
+  rw [hsq]
 
 end TruthMines.Results.GL4BeyondEndoscopy
