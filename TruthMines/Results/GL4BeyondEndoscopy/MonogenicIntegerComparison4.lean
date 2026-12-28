@@ -118,7 +118,8 @@ theorem monogenicGlobalToLocalProduct4_repr (x : E₀) (i : Fin P.natDegree) :
         rw [map_sum]
         apply Finset.sum_congr rfl
         intro j _
-        rw [Algebra.smul_def,map_mul,hscalar,hb,Algebra.smul_def]
+        rw [Algebra.smul_def,map_mul,Algebra.smul_def]
+        exact congrArg₂ (fun a b : B => a*b) (hscalar (b.repr x j)) (hb j)
   have hc : c'.repr (diag x) i = algebraMap ℚ F (b.repr x i) := by
     rw [he,c'.repr_sum_self]
   simpa only [c',Basis.repr_reindex_apply,Equiv.symm_symm] using hc
@@ -130,11 +131,12 @@ theorem monogenicGlobalToLocalProduct4_mem_local_iff (x : E₀) :
   constructor
   · intro h i
     have he := h (localPowerIndex4 P v hP i)
-    rwa [monogenicGlobalToLocalProduct4_repr P v hP,Place.norm_algebraMap (Place.fin v)] at he
+    rw [monogenicGlobalToLocalProduct4_repr P v hP] at he
+    exact (Place.norm_algebraMap (Place.fin v) _).symm.trans_le he
   · intro h j
     obtain ⟨i,rfl⟩ := (localPowerIndex4 P v hP).surjective j
-    rw [monogenicGlobalToLocalProduct4_repr P v hP,Place.norm_algebraMap (Place.fin v)]
-    exact h i
+    rw [monogenicGlobalToLocalProduct4_repr P v hP]
+    exact (Place.norm_algebraMap (Place.fin v) _).trans_le (h i)
 
 end Local
 
