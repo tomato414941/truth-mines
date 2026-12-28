@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.ConvexMixedHodgeRiemann.Statement
+public import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.Definitions
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 
@@ -19,7 +19,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.ConvexMixedHodgeRiemann
+namespace TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
 
 open scoped BigOperators
 
@@ -234,4 +234,4 @@ theorem deg_pow_pos_of_hodgeRiemann {K : Set (A.piece 1)}
 
 end BasicGPDA
 
-end TruthMines.Results.ConvexMixedHodgeRiemann
+end TruthMines.Core.Geometry.Hodge.GradedPoincareDuality

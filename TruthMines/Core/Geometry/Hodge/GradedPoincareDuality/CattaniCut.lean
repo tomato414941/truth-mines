@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.ConvexMixedHodgeRiemann.Constructions
+public import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.Constructions
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.ConvexMixedHodgeRiemann
+namespace TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
 
 open scoped BigOperators
 
@@ -1571,4 +1571,4 @@ theorem kahlerPackage_of_convex_hyperplaneCut {m : ℕ}
 
 end CattaniHyperplaneDescent
 
-end TruthMines.Results.ConvexMixedHodgeRiemann
+end TruthMines.Core.Geometry.Hodge.GradedPoincareDuality

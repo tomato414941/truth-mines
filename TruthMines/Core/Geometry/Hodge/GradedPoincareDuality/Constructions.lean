@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.ConvexMixedHodgeRiemann.Basic
+public import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.Basic
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 
 /-!
@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-namespace TruthMines.Results.ConvexMixedHodgeRiemann
+namespace TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
 
 open scoped BigOperators DirectSum
 
@@ -339,4 +339,4 @@ theorem isHyperplaneCutGPDA_cutGPDA (KA : Set (A.piece 1))
 
 end HyperplaneCut
 
-end TruthMines.Results.ConvexMixedHodgeRiemann
+end TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
