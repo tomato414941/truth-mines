@@ -4,14 +4,14 @@ public import Mathlib.AlgebraicGeometry.EllipticCurve.IsomOfJ
 public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Topology.Algebra.InfiniteSum.NatInt
-public import TruthMines.Results.MultiplicativeBsdRegulator.PadicTateCurve
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Padic
 
 set_option autoImplicit false
 
 /-!
 # Canonical Tate Scaling Isomorphism, Analytic `(tateX, tateY, tateZeta)` Series, and Ultrametric Torsion Integrality
 
-Building directly on `TruthMines.Results.MultiplicativeBsdRegulator.PadicTateCurve`, this module constructs
+Building directly on `TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.Padic`, this module constructs
 over any complete nonarchimedean (ultrametric) normed field `K` (`[CharZero K]`, covering `ℚ_[p]`
 and `ℂ_[p]` for **all** primes `p ≥ 2` without excluding `p = 2` or `p = 3`):
 
@@ -37,7 +37,7 @@ and `ℂ_[p]` for **all** primes `p ≥ 2` without excluding `p = 2` or `p = 3`)
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.MultiplicativeBsdRegulator
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 open Filter Topology
 open scoped BigOperators NNReal
@@ -93,7 +93,8 @@ theorem norm_tateWeierstrassCurve_c6 {q : K} (hq : ‖q‖ < 1) :
     refine lt_of_le_of_lt ((IsUltrametricDist.norm_add_le_max _ _).trans ?_) hq
     rw [norm_neg]
     exact max_le h72 h864
-  simpa only [norm_neg, norm_one] using ultrametric_norm_add_eq_left_of_lt hdiff
+  simpa only [norm_neg, norm_one] using
+    (IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hdiff.ne').trans (max_eq_left hdiff.le)
 
 omit [CompleteSpace K] in
 theorem tateWeierstrassCurve_c6_ne_zero {q : K} (hq : ‖q‖ < 1) :
@@ -379,12 +380,6 @@ theorem tateYKernel_inv_add_tateYKernel_add_tateXKernel (v : K) :
   field_simp [h1]
   ring
 
-omit [CompleteSpace K] in
-theorem norm_one_sub_eq_one_of_lt_one {v : K} (hv : ‖v‖ < 1) :
-    ‖(1 : K) - v‖ = 1 := by
-  simpa only [norm_one] using ultrametric_norm_sub_eq_left_of_lt (a := (1 : K)) (b := v)
-    (by simpa only [norm_one] using hv)
-
 omit [IsUltrametricDist K] [CompleteSpace K] in
 theorem norm_tateZetaKernel_of_norm_one_sub {v : K} (h : ‖(1 : K) - v‖ = 1) :
     ‖tateZetaKernel v‖ = ‖v‖ := by
@@ -404,11 +399,6 @@ omit [IsUltrametricDist K] [CompleteSpace K] in
 theorem norm_tateYKernel_inv_of_norm_one_sub {v : K} (h : ‖(1 : K) - v‖ = 1) :
     ‖tateYKernel v⁻¹‖ = ‖v‖ := by
   rw [tateYKernel_inv_eq, norm_neg, norm_div, norm_pow, h, one_pow, div_one]
-
-omit [IsUltrametricDist K] [CompleteSpace K] in
-theorem tsum_eq_zero_add_of_summable {f : ℕ → K} (hf : Summable (fun n ↦ f (n + 1))) :
-    (∑' n : ℕ, f n) = f 0 + ∑' n : ℕ, f (n + 1) :=
-  (HasSum.zero_add (f := f) hf.hasSum).tsum_eq
 
 omit [IsUltrametricDist K] [CompleteSpace K] in
 theorem tendsto_norm_q_pow_succ_mul {q : K} (hq : ‖q‖ < 1) (w : K) :
@@ -476,7 +466,7 @@ theorem bilateralTateSum_q_mul {F : K → K} {u q : K} (hq0 : q ≠ 0)
     have hsum1 : Summable (fun n : ℕ ↦ F (q ^ (n + 1 + 1) * u)) := by
       rw [hpos_shift]
       exact hpos (q * u)
-    rw [tsum_eq_zero_add_of_summable (f := fun n : ℕ ↦ F (q ^ (n + 1) * u)) hsum1,
+    rw [tsum_eq_zero_add' (f := fun n : ℕ ↦ F (q ^ (n + 1) * u)) hsum1,
       zero_add, pow_one, hpos_shift]
   have hneg_shift : (fun n : ℕ ↦ F (q ^ (n + 1 + 1) * (q * u)⁻¹)⁻¹) =
       (fun n : ℕ ↦ F (q ^ (n + 1) * u⁻¹)⁻¹) := by
@@ -492,7 +482,7 @@ theorem bilateralTateSum_q_mul {F : K → K} {u q : K} (hq0 : q ≠ 0)
     have hsum2 : Summable (fun n : ℕ ↦ F (q ^ (n + 1 + 1) * (q * u)⁻¹)⁻¹) := by
       rw [hneg_shift]
       exact hneg u⁻¹
-    rw [tsum_eq_zero_add_of_summable (f := fun n : ℕ ↦ F (q ^ (n + 1) * (q * u)⁻¹)⁻¹) hsum2,
+    rw [tsum_eq_zero_add' (f := fun n : ℕ ↦ F (q ^ (n + 1) * (q * u)⁻¹)⁻¹) hsum2,
       hneg_zero, hneg_shift]
   rw [bilateralTateSum, bilateralTateSum,
     (hpos (q * u)).tsum_add (hneg (q * u)⁻¹), (hpos u).tsum_add (hneg u⁻¹),
@@ -674,6 +664,6 @@ theorem tateZetaKernel_sub_poly_eq {v : K} (hv1 : (1 : K) - v ≠ 0) (M : ℕ) :
 
 end TorsionIntegrality
 
-end TruthMines.Results.MultiplicativeBsdRegulator
+end TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 end
