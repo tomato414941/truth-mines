@@ -47,14 +47,15 @@ theorem rescaleQuarticCoeff4_eq_dilation (p k : ℕ) (hp : p.Prime) (b : Fin 3 �
   funext i
   unfold rescaleQuarticCoeff4 scaledQuarticCoefficients4
   congr 1
-  rw [←Real.rpow_mul_natCast (by positivity)]
+  have hpR : (0:ℝ)<p := by exact_mod_cast hp.pos
+  rw [←Real.rpow_mul_natCast hpR.le]
   push_cast
   congr 1
   ring
 
 theorem quarticRootDilation4_det (p k : ℕ) (hp : p.Prime) (ε : ℝ) :
     (((p:ℝ)^(-(k:ℝ)/4))^4)*(ε*(p:ℝ)^k)=ε := by
-  rw [←Real.rpow_mul_natCast (by positivity),show -(k:ℝ)/4*(4:ℕ)=-(k:ℝ) by norm_num; ring,
+  rw [←Real.rpow_mul_natCast (by positivity),show -(k:ℝ)/4*(4:ℕ)=-(k:ℝ) by norm_num,
     Real.rpow_neg (by positivity),Real.rpow_natCast]
   have hp0 : (p:ℝ)^k≠0 := pow_ne_zero _ (by exact_mod_cast hp.ne_zero)
   field_simp
