@@ -77,9 +77,9 @@ structure Rechart (g : Sym2Field4) (U : Set Vec4) (p : Vec4) (Z : Height)
 
 lemma Lifted.rechart (h : Lifted g U ψ p Z) (ht : Xd g 3 p ≠ 0) :
     ∃ H, Rechart g U p Z H := by
-  have hs : ∀ᶠ q in 𝓝 p, ContDiffAt ℝ ∞ (straight (X g)) q :=
-    (h.vacuum.open_domain.mem_nhds h.base.mem).mono fun _ hq =>
-      straight_smooth (h.smoothα hq 0)
+  have hs : ∀ᶠ q in 𝓝 p, ContDiffAt ℝ ∞ (straight (X g)) q := by
+    filter_upwards [h.vacuum.open_domain.mem_nhds h.base.mem] with q hq
+    exact straight_smooth (h.smoothα hq 0)
   obtain ⟨G,hl,hg',hr⟩ := inverse_near hs (straight_injective (h.smoothα h.base.mem 0) ht)
   have hg := hg'.self_of_nhds
   have hz : heightInput p Z 0 = straight (X g) p := by
