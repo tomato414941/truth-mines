@@ -553,8 +553,8 @@ theorem rationalCorrespondenceAction_adjoint {X Y : Scheme.{u}}
     apply ratMap_ext_one
     intro u₀
     dsimp only [L_tri, R_tri, actT]
-    simp only [LinearMap.compr₂_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.lflip_apply, LinearMap.coe_mk,
-      AddHom.coe_mk, LinearMap.flip_apply]
+    simp only [LinearMap.compr₂_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.lflip_apply,
+      LinearMap.flip_apply]
     unfold rationalCorrespondenceAction rationalCorrespondenceTranspose
     rw [ratBilinear_tmul, ratMap_one_tmul, ratBilinear_tmul,
         rationalIntersectionDegree_tmul, rationalIntersectionDegree_tmul]

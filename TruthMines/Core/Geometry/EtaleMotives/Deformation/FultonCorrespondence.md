@@ -41,7 +41,10 @@ Import `FultonNumericalCorrespondence` in the same subtree.
 For an integral correspondence Γ of dimension p on X ×ₖ Y and an
 integral Chow class w of dimension q on X, the correspondence action
 cuts on the common fibre product over X and properly pushes to Y.
-Its value is in CH_(p+q−dX)(Y). The transpose is proper pushforward
+Its value is in CH_(p+q−dX)(Y). The graph of a proper morphism acts by
+that morphism’s proper pushforward in every degree, and the diagonal
+acts as the identity, after the canonical integer degree transport.
+The transpose is proper pushforward
 under the actual factor swap. Rationalization supplies the
 Q-bilinear action.
 
@@ -60,6 +63,7 @@ numerical Chow groups.
 | --- | --- |
 | Actual integral/rational transpose and involution | `chowCorrespondenceTranspose`, `rationalCorrespondenceTranspose`, `rationalCorrespondenceTranspose_involutive` |
 | Actual integral/rational action | `chowCorrespondenceAction`, `rationalCorrespondenceAction` |
+| Graph normalization and diagonal identity | `chowGraphAction`, `rationalGraphAction`, `chowDiagonalAction`, `rationalDiagonalAction`, `numericalDiagonalAction` |
 | Integral and rational transpose degree adjointness | `chowCorrespondenceAction_adjoint`, `rationalCorrespondenceAction_adjoint` |
 | Preservation of the numerical radical | `ker_numerical_le_rationalCorrespondenceAction` |
 | Numerical action and adjointness | `numericalCorrespondenceAction`, `numericalCorrespondenceAction_mk`, `numericalCorrespondenceAction_adjoint` |
@@ -78,6 +82,9 @@ Example 8.1.7 (refined projection formula), Remark 16.1(iii) and
 Example 19.3.9 (numerical equivalence and its graded ideal).
 The degree-adjointness identity is the projection-formula consequence
 of these constructions, not Proposition 16.1.2(c), which concerns
-the action of graphs of morphisms. Compare also the Stacks Project
+the action of graphs of morphisms (implemented by the graph normalization
+above). The three-factor exterior swap in the proof is the
+heterogeneous-support extension of the existing same-scheme swap,
+not a second definition of the intersection product. Compare also the Stacks Project
 [§45.3, Correspondences](https://stacks.math.columbia.edu/tag/0FFZ);
 our action is written in homological grading and the covariant direction.

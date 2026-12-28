@@ -325,6 +325,24 @@ theorem numericalSquareCodimAction_ringDegree_adjoint {X : Scheme.{u}}
   rw [numericalRingDeg_of_mul s d j j' hjj', numericalRingDeg_of_mul s d i i' hii']
   exact numericalSquareCodimAction_adjoint s d c i j j' i' hj hjj' hi' hii' Γ w u
 
+/-- Diagonal normalization survives passage to numerical classes in every degree. -/
+theorem numericalDiagonalAction {X : Scheme.{u}}
+    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
+    (q : ℤ) :
+    letI := noetherianOverField s
+    letI := noetherianOverField (prodStructureMorphism s s)
+    ∀ z : NumericalChowGroup s d q,
+    numericalChowIndexTransport s d ((d:ℤ)+q-d) q (by omega)
+      (numericalCorrespondenceAction s s d d d q
+        ((1 : ℚ) ⊗ₜ[ℤ] chowGraphClass s s (𝟙 X) (Category.id_comp s) d) z) = z := by
+  let := noetherianOverField s
+  let := noetherianOverField (prodStructureMorphism s s)
+  intro z
+  induction z using Submodule.Quotient.induction_on with
+  | _ w =>
+    rw [numericalCorrespondenceAction_mk, numericalChowIndexTransport_mk]
+    exact congrArg Submodule.Quotient.mk (DFunLike.congr_fun (rationalDiagonalAction s d q) w)
+
 end NumericalCorrespondenceAction
 
 end
