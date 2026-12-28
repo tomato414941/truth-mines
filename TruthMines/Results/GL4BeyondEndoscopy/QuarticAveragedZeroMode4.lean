@@ -42,6 +42,7 @@ def rationalFinResidueEquiv4 (m : ℕ) (hm : 0<m) :
 
 theorem rationalFinResidueEquiv4_apply (m : ℕ) (hm : 0<m) (i : Fin m) :
     rationalFinResidueEquiv4 m hm i = Ideal.Quotient.mk (rationalIndexIdeal4 m) ((i:ℕ):A) := by
+  letI : NeZero m := ⟨hm.ne'⟩
   apply (rationalResidueRingEquiv4 m).injective
   rw [rationalResidueRingEquiv4_natCast]
   change (rationalResidueRingEquiv4 m) ((rationalResidueRingEquiv4 m).symm ((ZMod.finEquiv m) i))=_
@@ -98,7 +99,10 @@ are interchangeable, with their exact norm. -/
 def rationalNonzeroIdealEquiv4 : ℕ ≃ {I : Ideal A // I≠⊥} where
   toFun m := ⟨rationalIndexIdeal4 (m+1),rationalIndexIdeal4_ne_bot (Nat.succ_pos m)⟩
   invFun I := I.val.absNorm-1
-  left_inv m := by rw [rationalIndexIdeal4_absNorm]; omega
+  left_inv m := by
+    change (rationalIndexIdeal4 (m+1)).absNorm-1=m
+    rw [rationalIndexIdeal4_absNorm]
+    omega
   right_inv I := Subtype.ext (by
     change rationalIndexIdeal4 (I.val.absNorm-1+1)=I.val
     have hp : 0<I.val.absNorm := Nat.pos_of_ne_zero (fun h=>I.property (Ideal.absNorm_eq_zero_iff.mp h))
@@ -112,7 +116,7 @@ theorem rationalDeterminantIdeal4 (p : ℕ) (hp : p.Prime) (k : ℕ) (ε : ℤ)
     rw [←Ideal.span_singleton_pow]
     congr 1
     change rationalIndexIdeal4 p=_
-    rw [←ratPlaceOfPrime_absNorm4 p hp,rationalIdeal4_eq_span_absNorm]
+    exact (congrArg rationalIndexIdeal4 (ratPlaceOfPrime_absNorm4 p hp).symm).trans (rationalIdeal4_eq_span_absNorm _)
   rcases hε with rfl|rfl
   · simpa using h
   · simpa only [Int.cast_neg,Int.cast_one,neg_one_mul,Ideal.span_singleton_neg] using h
@@ -123,7 +127,8 @@ theorem rationalDeterminantMultiplicity4 (p : ℕ) (hp : p.Prime) (k : ℕ) (ε 
       if v=ratPlaceOfPrime p hp then k else 0 := by
   rw [rationalDeterminantIdeal4 p hp k ε hε,
     ←idealExponents_apply (pow_ne_zero _ (ratPlaceOfPrime p hp).ne_bot),
-    idealExponents_prime_pow,Finsupp.single_apply,eq_comm]
+    idealExponents_prime_pow,Finsupp.single_apply]
+  by_cases h : v=ratPlaceOfPrime p hp <;> simp [h,eq_comm]
 
 /-- Actual all-rank mean, specialized to the two determinant signs and
 the exact prime-power shell. The right half-plane of convergence is
@@ -146,21 +151,24 @@ theorem quarticCoefficientMean4_hasSum (p : ℕ) (hp : p.Prime) (k : ℕ)
     change ∏' v : FinPlace ℚ,qBinom _ 3 _=_
     simp_rw [show ∀ v : FinPlace ℚ, multiplicity v.asIdeal (Ideal.span {(c:A)}) =
       if v=ratPlaceOfPrime p hp then k else 0 from he]
-    rw [tprod_eq_single (ratPlaceOfPrime p hp)]
-    · rw [if_pos rfl,ratPlaceOfPrime_absNorm4]
-    · intro v hv
-      rw [if_neg hv,qBinom_zero_left]
+    have hs := hasProd_single (ratPlaceOfPrime p hp) (f := fun v : FinPlace ℚ =>
+      qBinom (if v=ratPlaceOfPrime p hp then k else 0) 3 ((v.asIdeal.absNorm:ℂ)^(-w)))
+      (fun v hv => by rw [if_neg hv,qBinom_zero_left])
+    rw [hs.tprod_eq,if_pos rfl,ratPlaceOfPrime_absNorm4]
   have hζ (j : ℕ) (hj : j∈Finset.Icc 2 4) :
       dedekindZeta ℚ ((j:ℂ)*w)/dedekindZeta ℚ (((j-1:ℕ):ℂ)*w+1) =
       riemannZeta ((j:ℂ)*w)/riemannZeta (((j-1:ℕ):ℂ)*w+1) := by
-    rw [ExtendedRiemannHypothesis.dedekindZeta_rat,ExtendedRiemannHypothesis.dedekindZeta_rat]
-    all_goals
+    have hj2 := (Finset.mem_Icc.mp hj).1
+    have h1 : (1:ℝ)≤((j-1:ℕ):ℝ) := by exact_mod_cast (show 1≤j-1 by omega)
+    have h2 : (2:ℝ)≤(j:ℝ) := by exact_mod_cast hj2
+    have hnum : 1<((j:ℂ)*w).re := by
+      simp only [Complex.mul_re,Complex.natCast_re,Complex.natCast_im,zero_mul,sub_zero]
+      nlinarith
+    have hden : 1<(((j-1:ℕ):ℂ)*w+1).re := by
       simp only [Complex.add_re,Complex.mul_re,Complex.natCast_re,Complex.natCast_im,Complex.one_re,zero_mul,sub_zero]
-    · have h1 : (1:ℝ)≤((j-1:ℕ):ℝ) := by exact_mod_cast (show 1≤j-1 from by omega)
       nlinarith
-    · have h2 : (2:ℝ)≤(j:ℝ) := by exact_mod_cast (Finset.mem_Icc.mp hj).1
-      nlinarith
-  have hz : (∏ j∈Finset.Icc 2 4, dedekindZeta ℚ ((j:ℂ)*w) /
+    rw [ExtendedRiemannHypothesis.dedekindZeta_rat hnum,ExtendedRiemannHypothesis.dedekindZeta_rat hden]
+  have hz : (∏ j∈Finset.Icc (2:ℕ) 4, dedekindZeta ℚ ((j:ℂ)*w) /
       dedekindZeta ℚ (((j-1:ℕ):ℂ)*w+1))*qBinom k 3 ((p:ℂ)^(-w))=zeroFreqZetaSeries4 p k w := by
     rw [Finset.prod_congr rfl hζ]
     rw [show Finset.Icc 2 4=({2,3,4}:Finset ℕ) by decide]
@@ -169,7 +177,8 @@ theorem quarticCoefficientMean4_hasSum (p : ℕ) (hp : p.Prime) (k : ℕ)
     norm_num
     unfold zeroFreqZetaSeries4
     ring
-  apply HasSum.congr_fun (hh.trans_eq (by rw [hq,hz]))
+  rw [hq,hz] at hh
+  apply hh.congr_fun
   intro m
   change globalAverage ℚ 4 (c:A) rep (rationalIndexIdeal4 (m+1))*
     (↑(rationalIndexIdeal4 (m+1)).absNorm:ℂ)^(-w)=_
