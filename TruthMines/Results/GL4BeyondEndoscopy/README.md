@@ -169,5 +169,7 @@ resolution of Langlands functoriality.
   `DualIndentedZeroModeShift4.lean`, `IntermediatePoleCancel.lean`:
   the real poles and central indentation, exact cancellation at $m=2$,
   and the two surviving intermediate contributions.
-- `Solution.lean`: all five clauses of the original claim.
+- `IsolationAssembly4.lean`: the final contour identity and all fifth-clause
+  convergence assertions.
+- `Solution.lean`: the exact five-clause assembly of the original claim.
 
