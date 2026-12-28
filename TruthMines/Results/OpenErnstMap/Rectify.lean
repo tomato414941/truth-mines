@@ -67,27 +67,6 @@ lemma input_smooth (hz : IsLift (A g 1) (A g 2) p Z) :
   · exact contDiffAt_pi.mp hd 2
   · exact contDiffAt_snd
 
-lemma local_inverse (hf : ContDiffAt ℝ ∞ f p) (ht : pderiv4 3 f p ≠ 0) :
-    ∃ G : Vec4 → Vec4, ContDiffAt ℝ ∞ G (straight f p) ∧
-      (∀ᶠ q in 𝓝 p, G (straight f q) = q) ∧
-      ∀ᶠ x in 𝓝 (straight f p), straight f (G x) = x := by
-  let L := (fderiv ℝ (straight f) p).toLinearMap
-  have hi : Function.Injective L := straight_injective hf ht
-  let A := (LinearEquiv.ofBijective L ⟨hi,
-    LinearMap.injective_iff_surjective.mp hi⟩).toContinuousLinearEquiv
-  have ha : (A : Vec4 →L[ℝ] Vec4) = fderiv ℝ (straight f) p := ContinuousLinearMap.ext fun _ => rfl
-  have hs := straight_smooth hf
-  have hd : HasFDerivAt (straight f) (A : Vec4 →L[ℝ] Vec4) p := ha.symm ▸
-    (hs.differentiableAt (by simp)).hasFDerivAt
-  let e := hs.toOpenPartialHomeomorph (straight f) hd (by simp)
-  have he : p ∈ e.source := hs.mem_toOpenPartialHomeomorph_source hd (by simp)
-  have hF : straight f p ∈ e.target := e.map_source he
-  refine ⟨e.symm,?_,(e.open_source.eventually_mem he).mono fun _ hq => e.left_inv hq,
-    (e.open_target.eventually_mem hF).mono fun _ hx => e.right_inv hx⟩
-  have hh : e.symm (straight f p) = p := e.left_inv he
-  apply e.contDiffAt_symm hF
-  · rw [hh]; exact hd
-  · rw [hh]; exact hs
 
 structure Rechart (g : Sym2Field4) (U : Set Vec4) (p : Vec4) (Z : Height)
     (H : Box → Vec4) : Prop where
@@ -98,7 +77,11 @@ structure Rechart (g : Sym2Field4) (U : Set Vec4) (p : Vec4) (Z : Height)
 
 lemma Lifted.rechart (h : Lifted g U ψ p Z) (ht : Xd g 3 p ≠ 0) :
     ∃ H, Rechart g U p Z H := by
-  obtain ⟨G,hg,hl,hr⟩ := local_inverse (h.smoothα h.base.mem 0) ht
+  have hs : ∀ᶠ q in 𝓝 p, ContDiffAt ℝ ∞ (straight (X g)) q :=
+    (h.vacuum.open_domain.mem_nhds h.base.mem).mono fun _ hq =>
+      straight_smooth (h.smoothα hq 0)
+  obtain ⟨G,hl,hg',hr⟩ := inverse_near hs (straight_injective (h.smoothα h.base.mem 0) ht)
+  have hg := hg'.self_of_nhds
   have hz : heightInput p Z 0 = straight (X g) p := by
     change slot (diskMap Z p 0) 0 = slot p (X g p)
     rw [disk_zero h.lift,h.null]

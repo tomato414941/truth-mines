@@ -25,29 +25,11 @@ lemma Flat.center {E : Type} [NormedAddCommGroup E] {F : Plane → E}
   obtain ⟨C,_,hs⟩ := h 1
   simpa using hs.self_of_nhds
 
-lemma controls_exist (h : D.Smooth)
-    (ht : ∀ᶠ y in 𝓝 (x,(0:Plane)), D.Tests K y) :
-    ∃ T C B : ℝ, (D.cylinder x).Controls rot (2*π) T C B := by
-  obtain ⟨M, hm, δ, hδ, hh⟩ := h.uniform_good ht
-  let C := Disk.budget K M
-  let B := 2 * (C + 1)
-  obtain ⟨T,hT,hB,hR⟩ := Disk.terminal hδ B
-  have hC := (Disk.budget_ge hm.le K).1
-  have hf := hh.self_of_nhds
-  have hs {t : ℝ} (ht : t ≤ T) : exp t ≤ δ := (exp_le_exp.mpr ht).trans hT
-  refine ⟨T,C,B,?_,?_,?_,(by norm_num : (0:ℝ) ≤ 2).trans hC,le_rfl,hB,hR⟩
-  · intro t ht θ hθ
-    have hg := hf (exp t) ⟨(exp_pos _).le, hs ht⟩ θ hθ
-    exact ⟨hg.lower, hg.upper.trans hC⟩
-  · intro t ht θ hθ
-    exact h.drift hm (fun s hy => hf s ⟨hy.1, hy.2.trans (hs ht)⟩ θ hθ)
-  · intro t ht θ hθ
-    exact h.residual hm (hf (exp t) ⟨(exp_pos _).le, hs ht⟩ θ hθ)
 
 lemma flat_smooth_germ (h : D.Smooth) (hu : Flat (slice D.u x))
     (ht : ∀ᶠ y in 𝓝 (x,(0:Plane)), D.Tests K y) : D.Germ x := by
   have hz := flat_defect (Eventually.of_forall (Disk.smooth_iff.mp h)) ht hu
-  obtain ⟨T,C,B,H⟩ := controls_exist h ht
+  obtain ⟨T,C,B,H⟩ := StationaryKillingPrehorizonExclusion.disk_controls_exist h ht
   have hv : ‖D.inverse (x,0)‖ < exp T := by
     rw [Disk.inverse_zero, norm_zero]
     exact exp_pos _

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ErnstFiberRigidity.FlatSystem
-public import TruthMines.Results.StationaryKillingPrehorizonExclusion.FiniteOrderErgosurface
+public import TruthMines.Results.StationaryKillingPrehorizonExclusion.PolarFlatness
 import Mathlib.Analysis.Calculus.Taylor
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
@@ -44,7 +44,6 @@ private lemma flat_ray_jet {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
         intro k hk
         rw [ih k (Finset.mem_range.mp hk), smul_zero]
       rw [hs, zero_add]
-      rfl
     have hsmall := (h (n+1)).trans_isLittleO (isLittleO_pow_pow (𝕜 := ℝ) (Nat.lt_succ_self n))
     have hpolysmall : (fun r => ((n.factorial : ℝ)⁻¹ * r ^ n) • q) =o[𝓝 0]
         fun r : ℝ => r ^ n := by
@@ -76,68 +75,23 @@ private lemma ray_jet {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
   intro n
   obtain ⟨C,hC,hh⟩ := hflat n
   have he : Tendsto (fun r : ℝ => r • v) (𝓝 0) (𝓝 0) := by
-    simpa using ((continuous_id.smul continuous_const : Continuous (fun r : ℝ => r • v)).tendsto (0 : ℝ))
+    have hc : Continuous (fun r : ℝ => r • v) := continuous_id.smul continuous_const
+    simpa only [zero_smul] using hc.tendsto 0
   refine isBigO_iff.mpr ⟨C*‖v‖^n,?_⟩
   filter_upwards [he.eventually hh] with r hr
   rw [norm_smul, mul_pow] at hr
   rw [norm_pow]
   exact hr.trans_eq (by ring)
 
-/-- The radial all-order estimates supply exactly the flatness predicate
-of the established log-polar uniqueness theorem. -/
+/-- All-order radial estimates supply the established flat-cylinder input. -/
 theorem disk_circle_flat {D : Disk} {x : Base} (h : D.Smooth)
     (hu : Flat (slice D.u x)) (hz : Flat (slice D.z x))
     {T : ℝ} (hT : exp T ≤ 1) :
     StationaryKillingPrehorizonExclusion.HorizontalDisk.Cylinder.Flat
-      (D.cylinder x) rot (2*π) T := by
-  let u : Plane → DataSpace := fun y => D.u (D.polar x y.1 y.2)
-  let z : Plane → ℂ := fun y => D.z (D.polar x y.1 y.2)
-  have huc : ContDiff ℝ ∞ u := Disk.smooth_slice (h.u.comp h.smooth_polar) x
-  have hzc : ContDiff ℝ ∞ z := Disk.smooth_slice (h.z.comp h.smooth_polar) x
-  have huj (θ : ℝ) : StationaryKillingPrehorizonExclusion.IsFlat1D
-      (fun r => u (r, θ)) := ray_jet (Disk.smooth_slice h.u x) hu (D.direction x θ)
-  have hzj (θ : ℝ) : StationaryKillingPrehorizonExclusion.IsFlat1D
-      (fun r => z (r, θ)) := ray_jet (Disk.smooth_slice h.z x) hz (D.direction x θ)
-  let v := along ey u
-  have hvc : ContDiff ℝ ∞ v := Disk.smooth_along huc ey
-  have hvj := StationaryKillingPrehorizonExclusion.isFlat1D_along_ey_of_radial_flat huc huj
-  intro s hs
-  let N : ℕ := Nat.ceil s
-  have hN : s ≤ (2 * (N + 1) : ℝ) := by
-    have hceil : s ≤ (N : ℝ) := Nat.le_ceil s
-    have hnn : (0 : ℝ) ≤ N := Nat.cast_nonneg N
-    linarith
-  obtain ⟨A,hA,hAu⟩ :=
-    StationaryKillingPrehorizonExclusion.uniform_exp_bound_of_radial_flat huc huj T N
-  obtain ⟨B,hB,hBv⟩ :=
-    StationaryKillingPrehorizonExclusion.uniform_exp_bound_of_radial_flat hvc hvj T N
-  obtain ⟨C,hC,hCz⟩ :=
-    StationaryKillingPrehorizonExclusion.uniform_exp_bound_of_radial_flat hzc hzj T N
-  refine ⟨A^2+B^2+C^2,by positivity,?_⟩
-  intro t ht θ hθ
-  have hu_eq : (D.cylinder x).u t θ = u (exp t, θ) := rfl
-  have hv_eq : (D.cylinder x).uθ t θ = v (exp t, θ) := Disk.logRad_dy huc t θ
-  have hz_eq : (D.cylinder x).z t θ = z (exp t, θ) := rfl
-  rw [hu_eq,hv_eq,hz_eq,rot_norm]
-  have hb (d : ℝ) {a : ℝ} (ha : 0 ≤ a) (ha' : a ≤ d * exp t ^ (N+1)) :
-      a^2 ≤ d^2 * (exp t ^ (N+1))^2 := by
-    simpa only [mul_pow] using pow_le_pow_left₀ ha ha' 2
-  have h1 := hb A (norm_nonneg _) (hAu t ht θ hθ)
-  have h2 := hb B (norm_nonneg _) (hBv t ht θ hθ)
-  have h3 := hb C (norm_nonneg _) (hCz t ht θ hθ)
-  have hpow : (exp t ^ (N+1))^2 ≤ exp (s*t) := by
-    have he : (exp t ^ (N+1))^2 = exp ((2*(N+1) : ℝ)*t) := by
-      rw [← pow_mul, ← exp_nat_mul]
-      congr 1
-      push_cast
-      ring
-    rw [he]
-    apply exp_le_exp.mpr
-    have ht0 : t ≤ 0 := exp_le_one_iff.mp ((exp_le_exp.mpr ht).trans hT)
-    nlinarith
-  calc ‖u (exp t,θ)‖ ^ 2 + ‖v (exp t,θ)‖ ^ 2 + ‖z (exp t,θ)‖ ^ 2
-      ≤ (A^2+B^2+C^2)*(exp t^(N+1))^2 := by linarith
-    _ ≤ (A^2+B^2+C^2)*exp (s*t) := mul_le_mul_of_nonneg_left hpow (by positivity)
+      (D.cylinder x) rot (2*π) T :=
+  StationaryKillingPrehorizonExclusion.disk_cylinder_flat h
+    (fun θ => ray_jet (Disk.smooth_slice h.u x) hu (D.direction x θ))
+    (fun θ => ray_jet (Disk.smooth_slice h.z x) hz (D.direction x θ)) hT
 
 end TruthMines.Results.ErnstFiberRigidity
 end
