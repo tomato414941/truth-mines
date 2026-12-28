@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.CompletionResiduePowers4
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalDecomposition
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimaryCount
 
 /-! # The completed monogenic ideal count is the actual primary count
 

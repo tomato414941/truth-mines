@@ -12,12 +12,14 @@ nonsplit dyadic rank-two Kloosterman Dirichlet series, and the quartic trace-iso
   and the shared colon quotient equivalence.
 * `LocalIdealDecomposition` proves the monic shift and characteristic-coefficient
   fiber counts, and defines the normalized residue-class averages.
+* `PrimaryCount` compares the actual prime-localized order and primary finite-index ideal counts.
 * `PrimeCoefficients` specializes these averages at the actual prime localizations
   using the shared number-field ideal exponent coordinates and CRT in
   `Arith.Place.IdealExponents`.
 
 These are the same ideal-counting objects and proofs already used by all three archive
-results. The all-rank generating-series identities and analytic evaluation, the
+results. The existing generic absolutely convergent Euler expansion is shared through
+`TruthMines.Core.Analysis.FinsuppEuler`. The all-rank generating-series identities and analytic evaluation, the
 global index-ideal condition, and the dyadic Hilbert-symbol restriction remain in
 their respective result packages. No new mathematical result or orbital-integral
 identification is claimed by the extraction.

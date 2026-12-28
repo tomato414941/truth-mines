@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.AbsoluteEulerTail
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.KloostermanContinuation
 import Mathlib.Tactic.FieldSimp
+import TruthMines.Core.Analysis.FinsuppEuler
 
 /-! Unconditional double ideal series via the positive absolute local
 tails. Each finitely supported digit encodes the two independent ideal
@@ -13,6 +14,7 @@ and precedes the infinite Euler expansion. -/
 
 open NumberField IsDedekindDomain
 open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.Analysis
 open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman

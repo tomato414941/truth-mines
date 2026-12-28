@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalIdealZeta
 public import TruthMines.Results.HigherRankBeyondEndoscopy.LocalIdealZeta
+public import TruthMines.Core.Analysis.FinsuppEuler
 
 /-! # Absolute convergence and exact Dedekind Euler evaluation -/
 
@@ -11,7 +12,7 @@ noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.Analysis
 
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function Filter
 open scoped BigOperators Classical Polynomial Topology

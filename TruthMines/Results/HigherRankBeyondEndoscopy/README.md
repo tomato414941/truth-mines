@@ -46,8 +46,8 @@ For rank two, the quadratic congruence equation is $u^2-tu+c=0$; at odd moduli m
   - `ColonMarkovZeta.lean`: Two-state Markov generating-function recurrence (`prod_mul_weightedSumSeries_eq`) and all-rank formal power-series identity (`prod_mul_averagedReducedIdealSeries_eq`).
   - `LocalIdealZeta.lean`: Proof of `Claim.all_rank_local_averaged_monogenic_ideal_zeta` (`all_rank_local_averaged_monogenic_ideal_zeta_holds`) together with uniform unramified Euler-factor bounds (`averagedLocalReducedIdealCoeff_zero`, `averagedLocalReducedIdealCoeff_unramified_props`).
 - **Global Synthesis Modules**:
-  - `Core.NumberTheory.Arith.Place.IdealExponents` and `Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeCoefficients`: actual prime localizations, finite-place ideal exponent coordinates, CRT residue tuples, and the shared local coefficient at a prime.
+  - `Core.NumberTheory.Arith.Place.IdealExponents` and `Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeCoefficients`: actual prime localizations, finite-place ideal exponent coordinates, CRT residue tuples, and the shared local coefficient at a prime. The primary count comparison is in `Core.NumberTheory.Arith.MonogenicIdealZeta.PrimaryCount`.
   - `GlobalDecomposition.lean`: Dedekind-domain primary CRT decomposition of `MonogenicOrder (𝓞 K) n a c ⧸ I`, unique `HasIndexIdeal` existence, Möbius deconvolution, and the exact prime-localization residue-ring isomorphism.
-  - `GlobalIdealZeta.lean`: exact normalized coefficient averaging through CRT and arbitrary local residue sections, and the absolute-summability criterion for the full finitely supported Euler expansion.
+  - `GlobalIdealZeta.lean`: exact normalized coefficient averaging through CRT and arbitrary local residue sections, with the generic absolute-summability criterion imported from `Core.Analysis.FinsuppEuler`.
   - `GlobalConvergence.lean`: absolute convergence on $\operatorname{Re}(z)>1/2$ using the unramified first-coefficient cancellation and uniform polynomial-geometric tail, and the global Dedekind Euler identity.
   - `Solution.lean`: the two exact `Claim.*` theorems.
