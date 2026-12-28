@@ -128,8 +128,9 @@ theorem annIdeal_le_ker_cutDecompPre :
 /-- Linear decomposition map `(A ⧸ annIdeal A L) →ₗ[ℝ] ⨁ k, cutPiece A L k`. -/
 noncomputable def cutDecomp :
     (A.Carrier ⧸ annIdeal A L) →ₗ[ℝ] ⨁ k : ℕ, cutPiece A L k :=
-  ((annIdeal A L).restrictScalars ℝ).liftQ (cutDecompPre A L)
-    (fun x hx => LinearMap.mem_ker.mpr (annIdeal_le_ker_cutDecompPre A L x hx))
+  (((annIdeal A L).restrictScalars ℝ).liftQ (cutDecompPre A L)
+    (fun x hx => LinearMap.mem_ker.mpr (annIdeal_le_ker_cutDecompPre A L x hx))).comp
+      (Submodule.Quotient.restrictScalarsEquiv ℝ (annIdeal A L)).symm.toLinearMap
 
 @[simp]
 theorem cutDecomp_mk (x : A.Carrier) :
@@ -199,11 +200,12 @@ noncomputable instance cutGradedAlgebra : GradedAlgebra (cutPiece A L) where
 
 /-- Orientation functional `[x] ↦ A.deg (L * x)` on `A ⧸ annIdeal A L`. -/
 noncomputable def cutDeg : (A.Carrier ⧸ annIdeal A L) →ₗ[ℝ] ℝ :=
-  ((annIdeal A L).restrictScalars ℝ).liftQ (A.deg.comp (LinearMap.mulLeft ℝ (L : A.Carrier)))
+  (((annIdeal A L).restrictScalars ℝ).liftQ (A.deg.comp (LinearMap.mulLeft ℝ (L : A.Carrier)))
     (fun x hx => LinearMap.mem_ker.mpr (by
       simp only [LinearMap.comp_apply, LinearMap.mulLeft_apply]
       have hx0 : (L : A.Carrier) * x = 0 := hx
-      rw [hx0, map_zero]))
+      rw [hx0, map_zero]))).comp
+      (Submodule.Quotient.restrictScalarsEquiv ℝ (annIdeal A L)).symm.toLinearMap
 
 @[simp]
 theorem cutDeg_mk (x : A.Carrier) :
