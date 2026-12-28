@@ -4165,4 +4165,3 @@ theorem abnRescaledHParent_nonneg_and_ker {n D : ℕ} (hD : 0 < D) (a : ℕ)
 end
 
 end TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier
-
