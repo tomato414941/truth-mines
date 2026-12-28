@@ -73,16 +73,8 @@ variable [IsLocalRing R] [IsNoetherianRing R]
 the connective support. -/
 theorem koszul_flat (G : MaximalGenerators R) (i : ℤ) :
     Module.Flat R (G.complex.obj.X i) := by
-  by_cases hi : 0 < i
-  · letI := ModuleCat.subsingleton_of_isZero (G.complex.zero i hi)
-    infer_instance
-  · have h : embeddingDownNat.f (-i).toNat = i := by
-      change -(((-i).toNat : ℕ) : ℤ) = i
-      omega
-    letI := G.chain_free (-i).toNat
-    letI : Module.Free R (G.complex.obj.X i) :=
-      Module.Free.of_equiv (G.chain.extendXIso embeddingDownNat h).symm.toLinearEquiv
-    infer_instance
+  letI : Module.Free R (G.complex.obj.X i) := freeComplex_term G.freeComplex i
+  infer_instance
 
 /-- The wedge homotopy kills multiplication by every maximal-ideal
 generator, even after attaching an arbitrary coefficient module. -/
@@ -102,12 +94,8 @@ theorem coefficient_homology_annihilated (G : MaximalGenerators R) (M : ModuleCa
     intro l
     change (G.covector v • 𝟙 (G.complex.obj.X l)) ▷ M = _
     simp [HomologicalComplex.smul_f_apply, MonoidalLinear.smul_whiskerRight]
-  rw [hm, Functor.map_zero, homologyMap_scalar, homologyMap_zero, G.covector_basis j] at e
-  apply Module.mem_annihilator.mpr
-  intro z
-  have ez := congrArg (fun f : ((coefficientTensor G.complex.obj).obj M).homology i ⟶ _ =>
-    f.hom z) e
-  simpa [F, ModuleCat.hom_smul, ModuleCat.hom_id] using ez
+  rw [hm, Functor.map_zero, G.covector_basis j] at e
+  exact scalar_mem_annihilator_of_homologyMap_eq_zero _ i _ e
 
 /-- A regular scalar quotient increases the range in which nonzero
 Koszul homology can occur by one. Iterating gives the required half of

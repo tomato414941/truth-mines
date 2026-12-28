@@ -194,16 +194,7 @@ theorem cut_product_inequality (G : MaximalGenerators R) (X : FiniteMod R) (c : 
   have hz := homologyIter_zero G.complex.obj (fun j => (stateAt X D j).obj) (stateMap X D)
     (-(ns.sum:ℤ)) G.e c hc G.complex.zero
     (fun j hj => G.complex_zero_lower j (by omega)) hh
-    (fun j => by
-      rw [← G.generates, Ideal.span_le]
-      rintro _ ⟨k,rfl⟩
-      let v := Pi.basisFun R (Fin G.e) k
-      have h := (G.complexHomotopy v).homologyMap_eq j
-      rw [homologyMap_scalar, homologyMap_zero, G.covector_basis k] at h
-      apply Module.mem_annihilator.mpr
-      intro z
-      have he := congrArg (fun f : G.complex.obj.homology j ⟶ _ => f.hom z) h
-      simpa [ModuleCat.hom_smul] using he)
+    G.complex_homology_annihilated
     (fun j k => by
       letI := tailProduct_free X (stateAfter X D j).1 (stateAfter_free X D unit_free j)
         (stateAfter X D j).2 k
