@@ -37,7 +37,7 @@ theorem continuous_quarticDirichletTerm_vertical4 (A : ℕ→ℂ) (x : ℝ) (m :
 /-- An integrable vertical test can be exchanged with the actual
 absolutely convergent ordinary Dirichlet series. -/
 theorem dirichletMellin_exchange4 (A : ℕ→ℂ) (L : ℂ→ℂ) (x : ℝ)
-    (hL : Continuous L)
+    (hL : Continuous (fun t : ℝ=>L (vertical4 x t)))
     (hS : ∀ t : ℝ,HasSum (quarticDirichletTerm4 A (vertical4 x t)) (L (vertical4 x t)))
     (H : ℝ→ℂ) (hH : Integrable H) :
     Integrable (fun t : ℝ=>H t*L (vertical4 x t)) ∧
@@ -60,7 +60,7 @@ theorem dirichletMellin_exchange4 (A : ℕ→ℂ) (L : ℂ→ℂ) (x : ℝ)
     unfold F
     rw [tsum_mul_left,(hS t).tsum_eq]
   refine ⟨?_,?_⟩
-  · have hcont : Continuous (fun t : ℝ=>L (vertical4 x t)) := hL.comp (by fun_prop)
+  · have hcont : Continuous (fun t : ℝ=>L (vertical4 x t)) := hL
     refine (hH.norm.const_mul (∑' m,‖quarticDirichletTerm4 A (x:ℂ) m‖)).mono'
       (hH.aestronglyMeasurable.mul hcont.aestronglyMeasurable) (Filter.Eventually.of_forall fun t=>?_ )
     rw [←hEq]

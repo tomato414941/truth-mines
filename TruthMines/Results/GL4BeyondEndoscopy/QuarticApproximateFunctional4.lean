@@ -150,8 +150,8 @@ theorem quarticYun_afe4 (a : Fin 3→ℤ) (c : ℤ)
     hS _ (by simp [vertical4])
   have hS₂ (t : ℝ) : HasSum (quarticDirichletTerm4 A (vertical4 2 t)) (L (vertical4 2 t)) :=
     hS _ (by simp [vertical4])
-  obtain ⟨hI₁,hSum₁⟩ := dirichletMellin_exchange4 A L 3 hL.continuous hS₁ H hH
-  obtain ⟨hI₂,hSum₂⟩ := dirichletMellin_exchange4 A L 2 hL.continuous hS₂ J hJ
+  obtain ⟨hI₁,hSum₁⟩ := dirichletMellin_exchange4 A L 3 (hL.continuous.comp (by fun_prop)) hS₁ H hH
+  obtain ⟨hI₂,hSum₂⟩ := dirichletMellin_exchange4 A L 2 (hL.continuous.comp (by fun_prop)) hS₂ J hJ
   have hlin (t : ℝ) : 1+vertical4 2 t=vertical4 3 t := by simp [vertical4]; ring
   have hleft (t : ℝ) : F (vertical4 2 t)*gaussianMellinTilde (vertical4 2 t)=H t*L (vertical4 3 t) := by
     dsimp [F,H]
