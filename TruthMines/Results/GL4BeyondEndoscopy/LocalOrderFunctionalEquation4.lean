@@ -71,7 +71,7 @@ private theorem unitMeanDual_sum4 (M : L) (t : T) :
   change (Fintype.card {u : U // p u} : ℂ) / Fintype.card U =
     (∑ u : U, if p u then (1 : ℂ) else 0) / Fintype.card U
   congr 1
-  simp [Finset.sum_ite,Fintype.card_subtype]
+  simp [Fintype.card_subtype]
 
 /-- Averaging actual dual membership preserves the full admissible
 lattice sum, because multiplication by a unit is a permutation
