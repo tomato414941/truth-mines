@@ -33,7 +33,7 @@ private theorem conductorWeightClip1_4 {R : Type*} [CommRing R] (r : R) {d e : �
       · rintro rfl
         simp [t₀,Nat.min_eq_left (Nat.le_of_lt hs)]
     simp_rw [h]
-    rw [Finset.sum_ite_eq',if_pos (Finset.mem_univ t₀)]
+    rw [Finset.sum_ite_eq',ite_eq_left (Finset.mem_univ t₀)]
     have ht : t₀.val<d := by dsimp [t₀]; omega
     simp [conductorShellWeight4,t₀,hs,ht]
   · have hse : s.val=e := by omega
@@ -94,15 +94,24 @@ theorem conductorBoxReduceWeightedSum4 {R : Type*} [CommRing R] (r : ι → R)
 /-- Translate the truncated lower faces of a coordinate box by a
 nonnegative valuation tuple. -/
 def conductorBoxShiftEquiv4 (j : ι → ℕ) (hj : ∀ i,j i≤d i) :
-    ConductorBox4 (fun i => d i-j i) ≃ {t : ConductorBox4 d // ∀ i,j i≤(t i).val} where
-  toFun s := ⟨fun i => ⟨j i+(s i).val,by omega⟩,fun i => Nat.le_add_right _ _⟩
-  invFun t := fun i => ⟨(t.val i).val-j i,by have := t.property i; omega⟩
-  left_inv s := funext fun i => Fin.ext (by
-    change j i+(s i).val-j i=(s i).val; omega)
-  right_inv t := Subtype.ext (funext fun i => Fin.ext (by
-    change j i+((t.val i).val-j i)=(t.val i).val
-    have := t.property i
-    omega))
+    ConductorBox4 (fun i => d i-j i) ≃ {t : ConductorBox4 d // ∀ i,j i≤(t i).val} := by
+  let f : ConductorBox4 (fun i => d i-j i) → {t : ConductorBox4 d // ∀ i,j i≤(t i).val} :=
+    fun s => ⟨fun i => ⟨j i+(s i).val,by
+      have hs : (s i).val<d i-j i+1 := (s i).isLt
+      have hj' := hj i
+      omega⟩,fun i => Nat.le_add_right _ _⟩
+  let g : {t : ConductorBox4 d // ∀ i,j i≤(t i).val} → ConductorBox4 (fun i => d i-j i) :=
+    fun t i => ⟨(t.val i).val-j i,by
+      change (t.val i).val-j i < d i-j i+1
+      have ht := t.property i
+      have ht' : (t.val i).val<d i+1 := (t.val i).isLt
+      omega⟩
+  exact
+    { toFun := f
+      invFun := g
+      left_inv := fun s => funext fun i => Fin.ext (show j i+(s i).val-j i=(s i).val by omega)
+      right_inv := fun t => Subtype.ext (funext fun i => Fin.ext (show
+          j i+((t.val i).val-j i)=(t.val i).val by have := t.property i; omega)) }
 
 /-- Multiplicative weight of translation by actual valuation powers. -/
 theorem conductorBoxShiftedWeightedSum4 {R : Type*} [CommRing R] (r : ι → R)
@@ -113,7 +122,17 @@ theorem conductorBoxShiftedWeightedSum4 {R : Type*} [CommRing R] (r : ι → R)
         ∏ i : ι, conductorShellWeight4 (r i) (t i) else 0) =
       (∏ i : ι, r i^j i) *
         ∑ s : ConductorBox4 (fun i => d i-j i), g s * ∏ i : ι, conductorShellWeight4 (r i) (s i) := by
-  rw [← Finset.sum_subtype_of_mem]
+  let f : ConductorBox4 d → R := fun t => if ht : ∀ i,j i≤(t i).val then
+      g ((conductorBoxShiftEquiv4 d j hj).symm ⟨t,ht⟩) *
+        ∏ i : ι, conductorShellWeight4 (r i) (t i) else 0
+  have hs := (Fintype.sum_subtype_add_sum_subtype (fun t : ConductorBox4 d => ∀ i,j i≤(t i).val) f).symm
+  change (∑ t, f t)=_ at hs
+  change (∑ t, f t)=_
+  rw [hs]
+  have hz : (∑ t : {x : ConductorBox4 d // ¬ ∀ i,j i≤(x i).val}, f t.val)=0 :=
+    Finset.sum_eq_zero fun t _ => by simp [f,t.property]
+  rw [hz,add_zero]
+  simp only [f,dite_eq_left Subtype.property]
   rw [Finset.mul_sum]
   apply Fintype.sum_equiv (conductorBoxShiftEquiv4 d j hj).symm
   intro t

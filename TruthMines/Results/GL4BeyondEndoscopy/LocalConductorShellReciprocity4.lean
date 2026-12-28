@@ -176,8 +176,8 @@ theorem localConductorShellPolynomial4_dual (M : NormalizedLocalOrderLattice4 P 
     rw [Finset.prod_inv_distrib,Finset.prod_pow_eq_pow_sum]
     push_cast
     rfl
-  change ((q : ℝ)^ℓ * (∏ w : W, (localConductorResidueInv4 P v w)^(u w).val) *
-      a u : ℂ) * X^wt t =
+  change (((q : ℝ)^ℓ * (∏ w : W, (localConductorResidueInv4 P v w)^(u w).val) *
+      a u : ℝ) : ℂ) * X^wt t =
       (q : ℂ)^ℓ * X^(2*δ) * ((a u : ℂ) * ((q*X)⁻¹)^wt u)
   push_cast only [Nat.cast_pow,Complex.ofReal_mul,Complex.ofReal_pow]
   have hrev : conductorBoxReverse4 d u=t := conductorBoxReverse4_involutive d t
