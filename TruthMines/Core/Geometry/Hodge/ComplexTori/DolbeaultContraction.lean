@@ -136,6 +136,7 @@ public def holomorphicInteriorCLM (k : ℕ) (z : E) : Alt (k + 1) E →L[ℂ] Al
       rw [mul_comm]
       exact norm_holomorphicInterior_le z a)
 
+omit [IsScalarTower ℝ ℂ E] in
 @[simp]
 public theorem holomorphicInteriorCLM_apply (k : ℕ) (z : E) (a : Alt (k + 1) E) :
     holomorphicInteriorCLM k z a = holomorphicInterior z a := by
@@ -243,6 +244,7 @@ public theorem holomorphicInterior_comm_neg {k : ℕ} (z w : E) (a : Alt (k + 2)
   rw [ContinuousAlternatingMap.neg_apply, expand z w, expand w z, hv1, hv2, hv3, hv4]
   ring
 
+omit [IsScalarTower ℝ ℂ E] in
 /-- Holomorphic interior contraction along the same vector squares to zero. -/
 @[simp]
 public theorem holomorphicInterior_self_zero {k : ℕ} (z : E) (a : Alt (k + 2) E) :

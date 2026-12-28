@@ -1351,6 +1351,158 @@ private theorem cup_canMonomial_cross
     (fun n => canonicalDivisor_mem_elem11Span L R hB
       (canMonTuple_mem_canonicalDivisorSpace L R a b n)) π
 
+private theorem sum_cup_canMonomial_theta0
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
+    (k : ℕ) (μ : Fin (k + 1) × Fin (k + 1) → ℝ) (c₀ : ℝ)
+    (h2k : 2 + 2 * k = 2 * (k + 1)) :
+    (c₀ : ℂ) • (∑ p ∈ canMonIndexSet k, (μ p : ℂ) •
+      cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
+        (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (factorThetaClass L R 2 0)
+          (canMonomial L R k p.1.1 p.2.1))) =
+    ∑ q ∈ canMonIndexSet (k + 1),
+      ((if h0 : 1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k then
+        c₀ * μ (⟨q.1.1 - 1, by omega⟩, ⟨q.2.1, by omega⟩) else 0 : ℝ) : ℂ) •
+        canMonomial L R (k + 1) q.1.1 q.2.1 := by
+  rw [Finset.smul_sum]
+  symm
+  rw [← Finset.sum_filter_add_sum_filter_not (canMonIndexSet (k + 1))
+    (fun q => 1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k)]
+  have hzero_part :
+      (∑ q ∈ (canMonIndexSet (k + 1)).filter
+        (fun q => ¬(1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k)),
+        ((if h0 : 1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k then
+          c₀ * μ (⟨q.1.1 - 1, by omega⟩, ⟨q.2.1, by omega⟩) else 0 : ℝ) : ℂ) •
+          canMonomial L R (k + 1) q.1.1 q.2.1) = 0 := by
+    refine Finset.sum_eq_zero fun q hq => ?_
+    have hn := (Finset.mem_filter.mp hq).2
+    simp [hn]
+  rw [hzero_part, add_zero]
+  refine Finset.sum_bij
+    (fun q hq =>
+      have h := (Finset.mem_filter.mp hq).2
+      (⟨q.1.1 - 1, by omega⟩, ⟨q.2.1, by omega⟩))
+    ?_ ?_ ?_ ?_
+  · intro q hq
+    have h := (Finset.mem_filter.mp hq).2
+    simp [canMonIndexSet, h.2]
+  · intro q₁ hq₁ q₂ hq₂ heq
+    have h₁ := (Finset.mem_filter.mp hq₁).2
+    have h₂ := (Finset.mem_filter.mp hq₂).2
+    have ha := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.1.1) heq
+    have hb := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.2.1) heq
+    dsimp at ha hb
+    exact Prod.ext (Fin.ext (by omega)) (Fin.ext hb)
+  · intro p hp
+    have hp_le : p.1.1 + p.2.1 ≤ k := (Finset.mem_filter.mp hp).2
+    refine ⟨(⟨p.1.1 + 1, by omega⟩, ⟨p.2.1, by omega⟩), ?_, ?_⟩
+    · simp [canMonIndexSet]; omega
+    · exact Prod.ext (Fin.ext (by simp)) (Fin.ext rfl)
+  · intro q hq
+    have h := (Finset.mem_filter.mp hq).2
+    rw [dite_eq_left h, cup_canMonomial_theta0]
+    have hqa : q.1.1 - 1 + 1 = q.1.1 := by omega
+    rw [hqa, Complex.ofReal_mul, smul_smul]
+
+private theorem sum_cup_canMonomial_theta1
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
+    {g : ℕ} (hB : Nonempty (PrincipalMarking R (Fin g)))
+    (k : ℕ) (μ : Fin (k + 1) × Fin (k + 1) → ℝ) (c₁ : ℝ)
+    (h2k : 2 + 2 * k = 2 * (k + 1)) :
+    (c₁ : ℂ) • (∑ p ∈ canMonIndexSet k, (μ p : ℂ) •
+      cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
+        (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (factorThetaClass L R 2 1)
+          (canMonomial L R k p.1.1 p.2.1))) =
+    ∑ q ∈ canMonIndexSet (k + 1),
+      ((if h1 : 1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k then
+        c₁ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1 - 1, by omega⟩) else 0 : ℝ) : ℂ) •
+        canMonomial L R (k + 1) q.1.1 q.2.1 := by
+  rw [Finset.smul_sum]
+  symm
+  rw [← Finset.sum_filter_add_sum_filter_not (canMonIndexSet (k + 1))
+    (fun q => 1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k)]
+  have hzero_part :
+      (∑ q ∈ (canMonIndexSet (k + 1)).filter
+        (fun q => ¬(1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k)),
+        ((if h1 : 1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k then
+          c₁ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1 - 1, by omega⟩) else 0 : ℝ) : ℂ) •
+          canMonomial L R (k + 1) q.1.1 q.2.1) = 0 := by
+    refine Finset.sum_eq_zero fun q hq => ?_
+    have hn := (Finset.mem_filter.mp hq).2
+    simp [hn]
+  rw [hzero_part, add_zero]
+  refine Finset.sum_bij
+    (fun q hq =>
+      have h := (Finset.mem_filter.mp hq).2
+      (⟨q.1.1, by omega⟩, ⟨q.2.1 - 1, by omega⟩))
+    ?_ ?_ ?_ ?_
+  · intro q hq
+    have h := (Finset.mem_filter.mp hq).2
+    simp [canMonIndexSet, h.2]
+  · intro q₁ hq₁ q₂ hq₂ heq
+    have h₁ := (Finset.mem_filter.mp hq₁).2
+    have h₂ := (Finset.mem_filter.mp hq₂).2
+    have ha := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.1.1) heq
+    have hb := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.2.1) heq
+    dsimp at ha hb
+    exact Prod.ext (Fin.ext ha) (Fin.ext (by omega))
+  · intro p hp
+    have hp_le : p.1.1 + p.2.1 ≤ k := (Finset.mem_filter.mp hp).2
+    refine ⟨(⟨p.1.1, by omega⟩, ⟨p.2.1 + 1, by omega⟩), ?_, ?_⟩
+    · simp [canMonIndexSet]; omega
+    · exact Prod.ext (Fin.ext rfl) (Fin.ext (by simp))
+  · intro q hq
+    have h := (Finset.mem_filter.mp hq).2
+    rw [dite_eq_left h, cup_canMonomial_theta1 L R hB h.2]
+    have hqb : q.2.1 - 1 + 1 = q.2.1 := by omega
+    rw [hqb, Complex.ofReal_mul, smul_smul]
+
+private theorem sum_cup_canMonomial_cross
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
+    {g : ℕ} (hB : Nonempty (PrincipalMarking R (Fin g)))
+    (k : ℕ) (μ : Fin (k + 1) × Fin (k + 1) → ℝ) (c₂ : ℝ)
+    (h2k : 2 + 2 * k = 2 * (k + 1)) :
+    (c₂ : ℂ) • (∑ p ∈ canMonIndexSet k, (μ p : ℂ) •
+      cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
+        (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (poincareCrossClass L R 2 0 1)
+          (canMonomial L R k p.1.1 p.2.1))) =
+    ∑ q ∈ canMonIndexSet (k + 1),
+      ((if h2 : q.1.1 + q.2.1 ≤ k then
+        c₂ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1, by omega⟩) else 0 : ℝ) : ℂ) •
+        canMonomial L R (k + 1) q.1.1 q.2.1 := by
+  rw [Finset.smul_sum]
+  symm
+  rw [← Finset.sum_filter_add_sum_filter_not (canMonIndexSet (k + 1))
+    (fun q => q.1.1 + q.2.1 ≤ k)]
+  have hzero_part :
+      (∑ q ∈ (canMonIndexSet (k + 1)).filter (fun q => ¬(q.1.1 + q.2.1 ≤ k)),
+        ((if h2 : q.1.1 + q.2.1 ≤ k then
+          c₂ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1, by omega⟩) else 0 : ℝ) : ℂ) •
+          canMonomial L R (k + 1) q.1.1 q.2.1) = 0 := by
+    refine Finset.sum_eq_zero fun q hq => ?_
+    have hn := (Finset.mem_filter.mp hq).2
+    simp [hn]
+  rw [hzero_part, add_zero]
+  refine Finset.sum_bij
+    (fun q hq =>
+      have h := (Finset.mem_filter.mp hq).2
+      (⟨q.1.1, by omega⟩, ⟨q.2.1, by omega⟩))
+    ?_ ?_ ?_ ?_
+  · intro q hq
+    have h := (Finset.mem_filter.mp hq).2
+    simp [canMonIndexSet, h]
+  · intro q₁ _ q₂ _ heq
+    have ha := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.1.1) heq
+    have hb := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.2.1) heq
+    exact Prod.ext (Fin.ext ha) (Fin.ext hb)
+  · intro p hp
+    have hp_le : p.1.1 + p.2.1 ≤ k := (Finset.mem_filter.mp hp).2
+    refine ⟨(⟨p.1.1, by omega⟩, ⟨p.2.1, by omega⟩), ?_, ?_⟩
+    · simp [canMonIndexSet]; omega
+    · exact Prod.ext (Fin.ext rfl) (Fin.ext rfl)
+  · intro q hq
+    have h := (Finset.mem_filter.mp hq).2
+    rw [dite_eq_left h, cup_canMonomial_cross L R hB h, Complex.ofReal_mul, smul_smul]
+
 /-- Every `α ∈ CanonicalCycleSpace L R 2 k` expands as a real linear combination of the canonical
 monomials `canMonomial L R k p.1.1 p.2.1` over `p ∈ canMonIndexSet k`. -/
 theorem canonicalCycle_eq_sum_canMonomial
@@ -1397,144 +1549,9 @@ theorem canonicalCycle_eq_sum_canMonomial
           cohom_cast_add (powerLattice L 2) h2k, cohom_cast_csmul (powerLattice L 2) h2k]
         simp only [map_sum, map_smul,
           cohom_cast_sum (powerLattice L 2) h2k, cohom_cast_csmul (powerLattice L 2) h2k]
-        have hterm0 :
-            (c₀ : ℂ) • (∑ p ∈ canMonIndexSet k, (μ p : ℂ) •
-              cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
-                (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (factorThetaClass L R 2 0)
-                  (canMonomial L R k p.1.1 p.2.1))) =
-            ∑ q ∈ canMonIndexSet (k + 1),
-              ((if h0 : 1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k then
-                c₀ * μ (⟨q.1.1 - 1, by omega⟩, ⟨q.2.1, by omega⟩) else 0 : ℝ) : ℂ) •
-                canMonomial L R (k + 1) q.1.1 q.2.1 := by
-          rw [Finset.smul_sum]
-          symm
-          rw [← Finset.sum_filter_add_sum_filter_not (canMonIndexSet (k + 1))
-            (fun q => 1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k)]
-          have hzero_part :
-              (∑ q ∈ (canMonIndexSet (k + 1)).filter
-                (fun q => ¬(1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k)),
-                ((if h0 : 1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k then
-                  c₀ * μ (⟨q.1.1 - 1, by omega⟩, ⟨q.2.1, by omega⟩) else 0 : ℝ) : ℂ) •
-                  canMonomial L R (k + 1) q.1.1 q.2.1) = 0 := by
-            refine Finset.sum_eq_zero fun q hq => ?_
-            have hn := (Finset.mem_filter.mp hq).2
-            simp [hn]
-          rw [hzero_part, add_zero]
-          refine Finset.sum_bij
-            (fun q hq =>
-              have h := (Finset.mem_filter.mp hq).2
-              (⟨q.1.1 - 1, by omega⟩, ⟨q.2.1, by omega⟩))
-            ?_ ?_ ?_ ?_
-          · intro q hq
-            have h := (Finset.mem_filter.mp hq).2
-            simp [canMonIndexSet, h.2]
-          · intro q₁ hq₁ q₂ hq₂ heq
-            have h₁ := (Finset.mem_filter.mp hq₁).2
-            have h₂ := (Finset.mem_filter.mp hq₂).2
-            have ha := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.1.1) heq
-            have hb := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.2.1) heq
-            dsimp at ha hb
-            exact Prod.ext (Fin.ext (by omega)) (Fin.ext hb)
-          · intro p hp
-            have hp_le : p.1.1 + p.2.1 ≤ k := (Finset.mem_filter.mp hp).2
-            refine ⟨(⟨p.1.1 + 1, by omega⟩, ⟨p.2.1, by omega⟩), ?_, ?_⟩
-            · simp [canMonIndexSet]; omega
-            · exact Prod.ext (Fin.ext (by simp)) (Fin.ext rfl)
-          · intro q hq
-            have h := (Finset.mem_filter.mp hq).2
-            rw [dite_eq_left h, cup_canMonomial_theta0]
-            have hqa : q.1.1 - 1 + 1 = q.1.1 := by omega
-            rw [hqa, Complex.ofReal_mul, smul_smul]
-        have hterm1 :
-            (c₁ : ℂ) • (∑ p ∈ canMonIndexSet k, (μ p : ℂ) •
-              cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
-                (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (factorThetaClass L R 2 1)
-                  (canMonomial L R k p.1.1 p.2.1))) =
-            ∑ q ∈ canMonIndexSet (k + 1),
-              ((if h1 : 1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k then
-                c₁ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1 - 1, by omega⟩) else 0 : ℝ) : ℂ) •
-                canMonomial L R (k + 1) q.1.1 q.2.1 := by
-          rw [Finset.smul_sum]
-          symm
-          rw [← Finset.sum_filter_add_sum_filter_not (canMonIndexSet (k + 1))
-            (fun q => 1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k)]
-          have hzero_part :
-              (∑ q ∈ (canMonIndexSet (k + 1)).filter
-                (fun q => ¬(1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k)),
-                ((if h1 : 1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k then
-                  c₁ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1 - 1, by omega⟩) else 0 : ℝ) : ℂ) •
-                  canMonomial L R (k + 1) q.1.1 q.2.1) = 0 := by
-            refine Finset.sum_eq_zero fun q hq => ?_
-            have hn := (Finset.mem_filter.mp hq).2
-            simp [hn]
-          rw [hzero_part, add_zero]
-          refine Finset.sum_bij
-            (fun q hq =>
-              have h := (Finset.mem_filter.mp hq).2
-              (⟨q.1.1, by omega⟩, ⟨q.2.1 - 1, by omega⟩))
-            ?_ ?_ ?_ ?_
-          · intro q hq
-            have h := (Finset.mem_filter.mp hq).2
-            simp [canMonIndexSet, h.2]
-          · intro q₁ hq₁ q₂ hq₂ heq
-            have h₁ := (Finset.mem_filter.mp hq₁).2
-            have h₂ := (Finset.mem_filter.mp hq₂).2
-            have ha := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.1.1) heq
-            have hb := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.2.1) heq
-            dsimp at ha hb
-            exact Prod.ext (Fin.ext ha) (Fin.ext (by omega))
-          · intro p hp
-            have hp_le : p.1.1 + p.2.1 ≤ k := (Finset.mem_filter.mp hp).2
-            refine ⟨(⟨p.1.1, by omega⟩, ⟨p.2.1 + 1, by omega⟩), ?_, ?_⟩
-            · simp [canMonIndexSet]; omega
-            · exact Prod.ext (Fin.ext rfl) (Fin.ext (by simp))
-          · intro q hq
-            have h := (Finset.mem_filter.mp hq).2
-            rw [dite_eq_left h, cup_canMonomial_theta1 L R hB h.2]
-            have hqb : q.2.1 - 1 + 1 = q.2.1 := by omega
-            rw [hqb, Complex.ofReal_mul, smul_smul]
-        have hterm2 :
-            (c₂ : ℂ) • (∑ p ∈ canMonIndexSet k, (μ p : ℂ) •
-              cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
-                (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (poincareCrossClass L R 2 0 1)
-                  (canMonomial L R k p.1.1 p.2.1))) =
-            ∑ q ∈ canMonIndexSet (k + 1),
-              ((if h2 : q.1.1 + q.2.1 ≤ k then
-                c₂ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1, by omega⟩) else 0 : ℝ) : ℂ) •
-                canMonomial L R (k + 1) q.1.1 q.2.1 := by
-          rw [Finset.smul_sum]
-          symm
-          rw [← Finset.sum_filter_add_sum_filter_not (canMonIndexSet (k + 1))
-            (fun q => q.1.1 + q.2.1 ≤ k)]
-          have hzero_part :
-              (∑ q ∈ (canMonIndexSet (k + 1)).filter (fun q => ¬(q.1.1 + q.2.1 ≤ k)),
-                ((if h2 : q.1.1 + q.2.1 ≤ k then
-                  c₂ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1, by omega⟩) else 0 : ℝ) : ℂ) •
-                  canMonomial L R (k + 1) q.1.1 q.2.1) = 0 := by
-            refine Finset.sum_eq_zero fun q hq => ?_
-            have hn := (Finset.mem_filter.mp hq).2
-            simp [hn]
-          rw [hzero_part, add_zero]
-          refine Finset.sum_bij
-            (fun q hq =>
-              have h := (Finset.mem_filter.mp hq).2
-              (⟨q.1.1, by omega⟩, ⟨q.2.1, by omega⟩))
-            ?_ ?_ ?_ ?_
-          · intro q hq
-            have h := (Finset.mem_filter.mp hq).2
-            simp [canMonIndexSet, h]
-          · intro q₁ _ q₂ _ heq
-            have ha := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.1.1) heq
-            have hb := congrArg (fun p : Fin (k + 1) × Fin (k + 1) => p.2.1) heq
-            exact Prod.ext (Fin.ext ha) (Fin.ext hb)
-          · intro p hp
-            have hp_le : p.1.1 + p.2.1 ≤ k := (Finset.mem_filter.mp hp).2
-            refine ⟨(⟨p.1.1, by omega⟩, ⟨p.2.1, by omega⟩), ?_, ?_⟩
-            · simp [canMonIndexSet]; omega
-            · exact Prod.ext (Fin.ext rfl) (Fin.ext rfl)
-          · intro q hq
-            have h := (Finset.mem_filter.mp hq).2
-            rw [dite_eq_left h, cup_canMonomial_cross L R hB h, Complex.ofReal_mul, smul_smul]
+        have hterm0 := sum_cup_canMonomial_theta0 L R k μ c₀ h2k
+        have hterm1 := sum_cup_canMonomial_theta1 L R hB k μ c₁ h2k
+        have hterm2 := sum_cup_canMonomial_cross L R hB k μ c₂ h2k
         rw [hterm0, hterm1, hterm2, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
         refine Finset.sum_congr rfl fun q _ => ?_
         dsimp [F]
