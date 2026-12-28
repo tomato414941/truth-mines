@@ -270,60 +270,8 @@ theorem hasDerivAt_integral_mul_exp_shifted (M : ℕ) [NeZero M]
         F U * totalPlaquetteRealTrace U *
           Real.exp (β₀ * totalPlaquetteRealTrace U) ∂(configHaar3 M))
       β₀ := by
-  let P : ℝ := (Fintype.card (Plaquette4D M) : ℝ)
-  have hweight (b : ℝ) (U : GaugeConfig3 M) :
-      Real.exp (b * P) * boltzmannWeight3 b U =
-        Real.exp (b * totalPlaquetteRealTrace U) := by
-    change Real.exp (b * P) * Real.exp (-(b * unitWilsonAction3 U)) = _
-    rw [← Real.exp_add, unitWilsonAction3_eq_card_sub]
-    congr 1
-    dsimp [P]
-    ring
-  have hS (U : GaugeConfig3 M) : wilsonAction3 1 U = unitWilsonAction3 U := by
-    simp [TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction, unitWilsonAction3, plaquetteRealTrace]
-  have hraw := TruthMines.Core.MeasureTheory.GaugeTheory.hasDerivAt_weighted_boltzmann_integral
-    (N := 3) (L := fun _ => M) hF β₀
-  have hc : HasDerivAt (fun b : ℝ => Real.exp (b * P))
-      (Real.exp (β₀ * P) * P) β₀ := by
-    simpa only [Function.comp_def, id_eq, one_mul] using
-      (Real.hasDerivAt_exp (β₀ * P)).comp β₀ ((hasDerivAt_id β₀).mul_const P)
-  have hprod := hc.mul hraw
-  have hfun : (fun b : ℝ => Real.exp (b * P) *
-      (∫ U : GaugeConfig3 M, F U * boltzmannWeight3 b U ∂(configHaar3 M))) =
-      fun b : ℝ => ∫ U : GaugeConfig3 M,
-        F U * Real.exp (b * totalPlaquetteRealTrace U) ∂(configHaar3 M) := by
-    funext b
-    rw [← integral_const_mul]
-    apply integral_congr_ae
-    filter_upwards with U
-    rw [← hweight b U]
-    ring
-  change HasDerivAt (fun b : ℝ => Real.exp (b * P) *
-      (∫ U : GaugeConfig3 M, F U * boltzmannWeight3 b U ∂(configHaar3 M))) _ β₀ at hprod
-  rw [hfun] at hprod
-  have hI₀ : Integrable (fun U : GaugeConfig3 M =>
-      F U * boltzmannWeight3 β₀ U) (configHaar3 M) :=
-    (hF.mul (continuous_boltzmannWeight3 β₀)).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  have hI₁ : Integrable (fun U : GaugeConfig3 M =>
-      (F U * (-wilsonAction3 1 U)) * boltzmannWeight3 β₀ U) (configHaar3 M) :=
-    ((hF.mul (TruthMines.Core.MeasureTheory.GaugeTheory.continuous_wilsonAction 1).neg).mul
-      (continuous_boltzmannWeight3 β₀)).integrable_of_hasCompactSupport
-      (HasCompactSupport.of_compactSpace _)
-  convert hprod using 1
-  symm
-  change (Real.exp (β₀ * P) * P) *
-      (∫ U : GaugeConfig3 M, F U * boltzmannWeight3 β₀ U ∂(configHaar3 M)) +
-      Real.exp (β₀ * P) *
-      (∫ U : GaugeConfig3 M, (F U * (-wilsonAction3 1 U)) *
-        boltzmannWeight3 β₀ U ∂(configHaar3 M)) = _
-  rw [← integral_const_mul, ← integral_const_mul,
-    ← integral_add (hI₀.const_mul _) (hI₁.const_mul _)]
-  apply integral_congr_ae
-  filter_upwards with U
-  rw [hS U, unitWilsonAction3_eq_card_sub U, ← hweight β₀ U]
-  dsimp [P]
-  ring
+  exact TruthMines.Core.Probability.StatMech.hasDerivAt_compact_exp_integral
+    (μ := configHaar3 M) hF continuous_totalPlaquetteRealTrace β₀
 
 theorem shiftedPartition3_pos (M : ℕ) [NeZero M] (β : ℝ) :
     0 < ∫ U : GaugeConfig3 M, Real.exp (β * totalPlaquetteRealTrace U) ∂(configHaar3 M) := by
