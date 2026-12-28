@@ -10,7 +10,8 @@ the integral and rational actions of a correspondence and its transpose
 are adjoint under complementary intersection degree. This is the
 intersection-theoretic adjointness consequence of Fulton's Definitions
 16.1.1--2 and the refined projection formula (Proposition 8.1.1(c),
-Example 8.1.7). Both independent diagonal cuts and their common support
+Example 8.1.7). The interchange of independent refined Gysin maps is
+Fulton Theorem 6.4. Both independent diagonal cuts and their common support
 are constructed; no abstract pairing compatibility is assumed. -/
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
@@ -37,24 +38,23 @@ abbrev commonSupportField {S X₁ X₂ : Scheme.{u}}
   pullback.fst (I₁.comap f).subschemeι (I₂.comap g).subschemeι ≫
     (I₁.comap f).subschemeι ≫ s
 
-/-- The induced centre map of an actual changed test scheme. -/
-def comapCenterMap {S₁ S₂ W : Scheme.{u}}
+/-- The existing centre map with the displayed target-test equality. -/
+private abbrev comapCenterMap {S₁ S₂ W : Scheme.{u}}
     (Φ : S₁ ⟶ S₂) (g₁ : S₁ ⟶ W) (g₂ : S₂ ⟶ W) (hg : Φ ≫ g₂ = g₁)
     (I : W.IdealSheafData) :
     (I.comap g₁).subscheme ⟶ (I.comap g₂).subscheme :=
-  eqToHom (congrArg Scheme.IdealSheafData.subscheme (congrArg I.comap hg.symm)) ≫
-    testCenterMap Φ g₂ I
+  centerOn Φ (I.comap g₂) (I.comap g₁)
+    ((congrArg I.comap hg.symm).trans (I.comap_comp Φ g₂))
 
 private theorem comapCenterMap_ambient {S₁ S₂ W : Scheme.{u}}
     (Φ : S₁ ⟶ S₂) (g₁ : S₁ ⟶ W) (g₂ : S₂ ⟶ W) (hg : Φ ≫ g₂ = g₁)
     (I : W.IdealSheafData) :
     comapCenterMap Φ g₁ g₂ hg I ≫ (I.comap g₂).subschemeι =
       (I.comap g₁).subschemeι ≫ Φ := by
-  dsimp only [comapCenterMap]
-  rw [Category.assoc, testCenter_ambient, ← Category.assoc,
-      correspondence_subscheme_eqToHom_ι (congrArg I.comap hg.symm)]
+  subst g₁
+  exact testCenter_ambient Φ g₂ I
 
-local instance comapCenterMap_isProper {S₁ S₂ W : Scheme.{u}}
+private theorem comapCenterMap_isProper {S₁ S₂ W : Scheme.{u}}
     (Φ : S₁ ⟶ S₂) [IsProper Φ] (g₁ : S₁ ⟶ W) (g₂ : S₂ ⟶ W) (hg : Φ ≫ g₂ = g₁)
     (I : W.IdealSheafData) :
     IsProper (comapCenterMap Φ g₁ g₂ hg I) := by
@@ -64,6 +64,8 @@ local instance comapCenterMap_isProper {S₁ S₂ W : Scheme.{u}}
   exact (IsProper.comp_iff
     (f := comapCenterMap Φ g₁ g₂ hg I)
     (g := (I.comap g₂).subschemeι)).mp hcomp_p
+
+attribute [local instance] comapCenterMap_isProper
 
 private theorem comapCenterMap_over {S₁ S₂ W : Scheme.{u}}
     (s₁ : S₁ ⟶ Spec (.of k)) (s₂ : S₂ ⟶ Spec (.of k))
@@ -459,7 +461,7 @@ private theorem chowCorrespondenceAction_adjoint_aux {X Y : Scheme.{u}}
   exact heval_XY.symm.trans (hcomm.trans (htrans.trans (hswap.trans
     (heval_YX.trans (intersectionDegree_comm sX dX (p + r - (dY : ℤ)) q (by omega) hX _ w)))))
 
-/-- **Integral degree adjointness** (Fulton, Definitions 16.1.1--2 and Proposition 8.1.1(c)):
+/-- **Integral degree adjointness** (Fulton, Theorem 6.4 and Proposition 8.1.1(c)):
 On any smooth proper `k`-schemes `sX : X ⟶ Spec k` (relative dimension `dX`)
 and `sY : Y ⟶ Spec k` (relative dimension `dY`), the correspondence action `Γ_*`
 and the transposed correspondence action `(Γ^t)_*` are adjoint with respect to
@@ -490,7 +492,7 @@ private theorem ratMap_one_tmul {A B : Type*} [AddCommGroup A] [AddCommGroup B]
     ratMap f ((1 : ℚ) ⊗ₜ[ℤ] a) = (1 : ℚ) ⊗ₜ[ℤ] (f a) := by
   simp [ratMap]
 
-/-- **Rational degree adjointness** (Fulton, Definitions 16.1.1--2 and Proposition 8.1.1(c)):
+/-- **Rational degree adjointness** (Fulton, Theorem 6.4 and Proposition 8.1.1(c)):
 On any smooth proper `k`-schemes `sX : X ⟶ Spec k` (relative dimension `dX`)
 and `sY : Y ⟶ Spec k` (relative dimension `dY`), `rationalCorrespondenceAction`
 and `rationalCorrespondenceTranspose` are adjoint under `rationalIntersectionDegree`:

@@ -72,8 +72,9 @@ numerical Chow groups.
 | Numerical action and adjointness | `numericalCorrespondenceAction`, `numericalCorrespondenceAction_mk`, `numericalCorrespondenceAction_adjoint` |
 | Codimension-graded action and numerical ring-degree adjointness | `numericalSquareCodimAction`, `numericalSquareCodimAction_ringDegree_adjoint` |
 
-The homogeneous correspondence operators extend linearly to the
-full graded Chow spaces; the canonical graded algebra quotient
+For homogeneous self-correspondences of codimension c on X of dimension d,
+the operators extend linearly to the full graded Chow spaces with shift
+i ↦ i+c−d; the canonical graded algebra quotient
 intertwines these two full-space actions
 (`rationalToNumerical_intertwines`). A general correspondence
 is not claimed to act by an algebra homomorphism.
@@ -89,8 +90,9 @@ canonical adic cycle-class map by an arbitrary linear map.
 
 **Sources.** W. Fulton, [*Intersection Theory*, 2nd ed.](https://doi.org/10.1007/978-1-4612-1700-8),
 Definitions 16.1.1–2 (transpose and correspondence actions in the classical presentation),
-Proposition 16.1.1(b) (involution), Definition 8.1.1, Proposition 8.1.1(b)–(c) and
-Example 8.1.7 (refined product, commuting cuts and projection formula), Remark 16.1(iii) and
+Proposition 16.1.1(b) (involution), Definition 8.1.1, Theorem 6.4, Proposition 8.1.1(b)–(c) and
+Example 8.1.7 (refined product, independent Gysin interchange,
+commuting refined products and projection formula), Remark 16.1(iii) and
 Example 19.3.9 (numerical equivalence and its graded ideal).
 The degree-adjointness identity is the projection-formula consequence
 of these constructions, not Proposition 16.1.2(c), which concerns
@@ -108,6 +110,9 @@ product and projection formula are also described in Stacks §42.62.
 [GraphAction.lean at d759079](https://github.com/AxiomMath/Stacks/blob/d759079eeb1f37f8ae49e7c725b6b6838ac64a9e/StacksFrontier/AlgebraicGeometry/WeilCohomology/Correspondences/GraphAction.lean),
 formalizes graph actions in a separate Chow/Gysin construction, including
 smooth-projective rational normalization and proper-scheme graph results.
+At the same revision, Transpose.lean includes transpose involutivity and
+CompositionAction.lean treats compatibility with composition of
+correspondences for its diagonal class families.
 Here the integral refined-support action over the existing Core Chow
 groups is the starting point, and the central result is its integral and
 rational degree adjointness for two schemes, followed by numerical descent.

@@ -32,7 +32,7 @@ local instance subschemePullbackNoetherian {S X₁ X₂ : Scheme.{u}}
     AlgebraicGeometry.IsNoetherian (pullback (I₁.comap f).subschemeι (I₂.comap g).subschemeι) :=
   noetherian_of_immersion (pullback.fst (I₁.comap f).subschemeι (I₂.comap g).subschemeι)
 
-theorem correspondence_subscheme_eqToHom_ι {W : Scheme.{u}} {L₁ L₂ : W.IdealSheafData} (h : L₁ = L₂) :
+private theorem correspondence_subscheme_eqToHom_ι {W : Scheme.{u}} {L₁ L₂ : W.IdealSheafData} (h : L₁ = L₂) :
     eqToHom (congrArg Scheme.IdealSheafData.subscheme h) ≫ L₂.subschemeι = L₁.subschemeι := by
   subst h
   exact Category.id_comp _
@@ -305,10 +305,6 @@ theorem chowExterior_tripleSwapLast {P X Y : Scheme.{u}}
           a (chowExterior s₂ s₃ q r y z)) =
       exteriorAtField s₁ (pullback.fst s₃ s₂ ≫ s₃) p (r + q) ((p + q) + r) (by omega)
         a (chowExterior s₃ s₂ r q z y) := by
-    have h1 := chowExterior_proper_push s₁ (pullback.fst s₂ s₃ ≫ s₂)
-      s₁ (pullback.fst s₃ s₂ ≫ s₃) (𝟙 P) (pullbackSymmetry s₂ s₃).hom
-      (Category.id_comp _).symm (pullbackSymmetry_over s₂ s₃).symm
-      p (q + r) a (chowExterior s₂ s₃ q r y z)
     have hswap' : properChowPushOver (pullbackSymmetry s₂ s₃).hom
         (pullback.fst s₃ s₂ ≫ s₃) (pullback.fst s₂ s₃ ≫ s₂)
         (pullbackSymmetry_over s₂ s₃) (q + r) (chowExterior s₂ s₃ q r y z) =
