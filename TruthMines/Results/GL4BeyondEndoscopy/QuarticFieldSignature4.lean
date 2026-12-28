@@ -49,7 +49,10 @@ private theorem quarticRealRoot_iff_embedding4 (z : ℂ) :
     rw [hmap,map_steinbergCharPoly4]
     change steinbergCharPoly 4 (fun i => ((a i:ℝ):ℂ)) ((c:ℝ):ℂ) =
       steinbergCharPoly 4 (fun i => (a i:ℂ)) (c:ℂ)
-    push_cast
+    congr 1
+    · funext i
+      exact Complex.ofReal_intCast _
+    · exact Complex.ofReal_intCast _
   rw [he,quarticRootEmbeddings4 a c]
 
 /-- Total reality of the actual characteristic field is equivalent
