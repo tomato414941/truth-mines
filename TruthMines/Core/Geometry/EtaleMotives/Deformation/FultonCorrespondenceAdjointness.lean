@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.FultonCorrespondenceGeometry
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NumericalPairing
 
 /-! # Degree adjointness of a correspondence and its transpose
 
@@ -21,36 +22,12 @@ open NormalDeformation NormalDeformation.ChangeAmbient ChowPush
 universe u
 
 section FultonTransposeAdjointness
-set_option quotPrecheck false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] NormalDeformation.centerNoetherian
 attribute [local instance] subschemePullbackNoetherian fieldPullbackNoetherian
 
 variable {k : Type u} [Field k]
-
-private theorem properChowPushOver_comp {W₁ W₂ W₃ : Scheme.{u}}
-    [AlgebraicGeometry.IsNoetherian W₁] [AlgebraicGeometry.IsNoetherian W₂]
-    [AlgebraicGeometry.IsNoetherian W₃]
-    (f : W₁ ⟶ W₂) (g : W₂ ⟶ W₃) [IsProper f] [IsProper g]
-    (u₃ : W₃ ⟶ Spec (.of k)) (u₂ : W₂ ⟶ Spec (.of k)) (u₁ : W₁ ⟶ Spec (.of k))
-    [LocallyOfFiniteType u₃] [LocallyOfFiniteType u₂] [LocallyOfFiniteType u₁]
-    (ef : f ≫ u₂ = u₁) (eg : g ≫ u₃ = u₂) (p : ℤ)
-    (x : ChowGroup (.ofField u₁) p) :
-    properChowPushOver g u₃ u₂ eg p (properChowPushOver f u₂ u₁ ef p x) =
-      properChowPushOver (f ≫ g) u₃ u₁ (by rw [Category.assoc, eg, ef]) p x :=
-  DFunLike.congr_fun (ChangeAmbient.properComp f g u₁ u₂ u₃ ef eg
-    (by rw [Category.assoc, eg, ef]) p) x
-
-private theorem properChowPushOver_congr {W₁ W₂ : Scheme.{u}}
-    [AlgebraicGeometry.IsNoetherian W₁] [AlgebraicGeometry.IsNoetherian W₂]
-    (f₁ f₂ : W₁ ⟶ W₂) [IsProper f₁] [IsProper f₂]
-    (u₂ : W₂ ⟶ Spec (.of k)) (u₁ : W₁ ⟶ Spec (.of k))
-    [LocallyOfFiniteType u₂] [LocallyOfFiniteType u₁]
-    (ef₁ : f₁ ≫ u₂ = u₁) (ef₂ : f₂ ≫ u₂ = u₁)
-    (hf : f₁ = f₂) (p : ℤ) (x : ChowGroup (.ofField u₁) p) :
-    properChowPushOver f₁ u₂ u₁ ef₁ p x = properChowPushOver f₂ u₂ u₁ ef₂ p x :=
-  DFunLike.congr_fun (ChangeAmbient.properPushOver_congr hf u₂ u₁ ef₁ ef₂ p) x
 
 /-- Structure morphism on the common intersection support `pullback iA iB ⟶ Spec k`. -/
 abbrev commonSupportField {S X₁ X₂ : Scheme.{u}}
@@ -60,6 +37,7 @@ abbrev commonSupportField {S X₁ X₂ : Scheme.{u}}
   pullback.fst (I₁.comap f).subschemeι (I₂.comap g).subschemeι ≫
     (I₁.comap f).subschemeι ≫ s
 
+/-- The induced centre map of an actual changed test scheme. -/
 def comapCenterMap {S₁ S₂ W : Scheme.{u}}
     (Φ : S₁ ⟶ S₂) (g₁ : S₁ ⟶ W) (g₂ : S₂ ⟶ W) (hg : Φ ≫ g₂ = g₁)
     (I : W.IdealSheafData) :
@@ -300,13 +278,14 @@ private theorem orderedDegree_eval_push {X Y : Scheme.{u}}
     · dsimp only [prodProjY, f, quadTestSecond]
       rw [Category.assoc, pullback.lift_snd, Category.comp_id,
           exteriorCenterIso_snd, Category.assoc, pullback.lift_snd]
-  rw [properChowPushOver_congr (iB ≫ f) (ex.hom ≫ prodProjY) sYY (iB ≫ corrQuadStructure sX sY)
+  rw [ChangeAmbient.properPushOver_congr hex_comp.symm sYY (iB ≫ corrQuadStructure sX sY)
         (quadSecondOnFirst_over sX sY)
-        (by rw [Category.assoc, hprodProjY_over, exteriorCenter_field]) hex_comp.symm,
-      ← properChowPushOver_comp ex.hom prodProjY
-        sYY (pullback.fst sA₁ sY ≫ sA₁) (iB ≫ corrQuadStructure sX sY)
+        (by rw [Category.assoc, hprodProjY_over, exteriorCenter_field]),
+      ← ChangeAmbient.properComp ex.hom prodProjY
+        (iB ≫ corrQuadStructure sX sY) (pullback.fst sA₁ sY ≫ sA₁) sYY
         (exteriorCenter_field (corrTripleStructure sX sY) sY (corrFirstTest sX sY) I_X)
-        hprodProjY_over]
+        hprodProjY_over (by rw [Category.assoc, hprodProjY_over, exteriorCenter_field]),
+      AddMonoidHom.comp_apply]
   have hrg := refinedGysin_exterior (corrTripleStructure sX sY) sY (corrFirstTest sX sY)
     I_X dX R_X p' r X_pair u
   dsimp only [exteriorTestGysin, AddMonoidHom.comp_apply] at hrg

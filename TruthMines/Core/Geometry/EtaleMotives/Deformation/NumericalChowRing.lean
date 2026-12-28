@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.RationalChowRing
+public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NumericalPairing
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Algebra.Basic
 
@@ -20,6 +21,45 @@ namespace TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal
 open ChowPush
 @[expose] public noncomputable section
 universe u
+
+section Proper
+variable {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]
+variable (d : ℕ) [SmoothOfRelativeDimension d s] [AlgebraicGeometry.IsNoetherian X]
+
+attribute [local instance] squareNoetherian
+
+/-- Integral trace associativity: `deg((x · y) · z) = deg(x · (y · z))`. -/
+theorem intersectionDegree_assoc (p q r i j : ℤ)
+    (hpq : p + q = i + d) (hqr : q + r = j + d) (hir : i + r = d) (hpj : p + j = d)
+    (x : ChowGroup (.ofField s) p) (y : ChowGroup (.ofField s) q) (z : ChowGroup (.ofField s) r) :
+    intersectionDegree s d i r hir (intersectionHom s d p q i hpq x y) z =
+      intersectionDegree s d p j hpj x (intersectionHom s d q r j hqr y z) := by
+  let xy := intersectionHom s d p q i hpq x y
+  let yz := intersectionHom s d q r j hqr y z
+  refine (intersectionDegree_common s d i r (i + r) hir rfl (by omega) xy z).trans ?_
+  refine (congrArg (chowDegree s) (intersectionHom_apply s d i r 0 (by omega) xy z).symm).trans ?_
+  refine (congrArg (chowDegree s)
+    (intersectionHom_assoc s d p q r i j 0 hpq hqr (by omega) (by omega) x y z)).trans ?_
+  refine (congrArg (chowDegree s) (intersectionHom_apply s d p j 0 (by omega) x yz)).trans ?_
+  exact (intersectionDegree_common s d p j (p + j) hpj rfl (by omega) x yz).symm
+
+/-- Frobenius trace associativity of the rational intersection degree pairing on any
+smooth proper scheme over an arbitrary field: `deg((x · y) · z) = deg(x · (y · z))`. -/
+theorem rationalIntersectionDegree_assoc (p q r i j : ℤ)
+    (hpq : p + q = i + d) (hqr : q + r = j + d) (hir : i + r = d) (hpj : p + j = d)
+    (x : RationalChowGroup (.ofField s) p) (y : RationalChowGroup (.ofField s) q)
+    (z : RationalChowGroup (.ofField s) r) :
+    rationalIntersectionDegree s d i r hir (rationalIntersectionHom s d p q i hpq x y) z =
+      rationalIntersectionDegree s d p j hpj x (rationalIntersectionHom s d q r j hqr y z) :=
+  ratBilinear_degree_assoc
+    (intersectionHom s d p q i hpq) (rationalIntersectionDegree s d i r hir)
+    (intersectionHom s d q r j hqr) (rationalIntersectionDegree s d p j hpj)
+    (fun a b c ↦ by
+      rw [rationalIntersectionDegree_tmul, rationalIntersectionDegree_tmul,
+          intersectionDegree_assoc s d p q r i j hpq hqr hir hpj a b c])
+    x y z
+
+end Proper
 
 variable {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]
 variable (d : ℕ) [SmoothOfRelativeDimension d s] [AlgebraicGeometry.IsNoetherian X]
@@ -467,6 +507,45 @@ theorem rationalToNumerical_surjective : Function.Surjective (rationalToNumerica
     obtain ⟨a,rfl⟩ := hu
     obtain ⟨b,rfl⟩ := hv
     exact ⟨a+b,map_add _ _ _⟩
+
+private theorem intersectionHom_transport_output (p q r t : ℤ) (e : r=t)
+    (h : p+q=r+d) (h' : p+q=t+d) (a : ChowGroup (.ofField s) p)
+    (b : ChowGroup (.ofField s) q) :
+    cast (congrArg (ChowGroup (.ofField s)) e) (intersectionHom s d p q r h a b) =
+      intersectionHom s d p q t h' a b := by
+  subst t
+  rfl
+
+private theorem degree_with_fundamental (p j : ℤ) (hp : p=0) (hj : j=d)
+    (z : ChowGroup (.ofField s) p) :
+    intersectionDegree s d p j (by omega) z (fundamentalAt s d j hj) =
+      chowDegree s (cast (congrArg (ChowGroup (.ofField s)) hp) z) := by
+  let f := fundamentalAt s d j hj
+  have A := intersectionDegree_common s d p j (p+j) (by omega) rfl (by omega) z f
+  have B := intersectionHom_apply s d p j 0 (by omega) z f
+  have C := intersectionHom_transport_output s d p j p 0 hp (by omega) (by omega) z f
+  have D := intersectionHom_right_unit s d p j hj (by omega) z
+  exact A.trans ((congrArg (chowDegree s) B.symm).trans
+    ((congrArg (chowDegree s) C.symm).trans
+      (congrArg (fun x ↦ chowDegree s (cast (congrArg (ChowGroup (.ofField s)) hp) x)) D)))
+
+/-- In top codimension the coefficient and numerical quotient maps preserve
+the actual residue-field-weighted degree of an integral zero-cycle class. -/
+theorem numericalRingDeg_integral_top (z : codimensionGroup s d (d:ℤ)) :
+    numericalRingDeg s d ((rationalToNumerical s d)
+      (integralToRational s d (DirectSum.of (codimensionGroup s d) d z))) =
+      (chowDegree s (cast (congrArg (ChowGroup (.ofField s)) (sub_self (d:ℤ))) z) : ℚ) := by
+  let a : ChowGroup (.ofField s) ((d:ℤ)-d) := z
+  let zR : RationalCodimGroup s d (d:ℤ) := (1:ℚ) ⊗ₜ[ℤ] a
+  have H : integralToRational s d (DirectSum.of (codimensionGroup s d) d z) =
+      DirectSum.of (RationalCodimGroup s d) d zR := integralToRational_of s d d z
+  rw [H, rationalToNumerical_of, numericalRingDeg_of_top]
+  change numericalPairing s d ((d:ℤ)-d) ((d:ℤ)-0) (by omega)
+    (Submodule.Quotient.mk ((1:ℚ) ⊗ₜ[ℤ] a))
+    (Submodule.Quotient.mk ((1:ℚ) ⊗ₜ[ℤ] fundamentalAt s d ((d:ℤ)-0) (sub_zero _))) = _
+  rw [numericalPairing_mk,rationalIntersectionDegree_tmul,one_mul,one_mul]
+  exact congrArg (fun n : ℤ ↦ (n:ℚ)) (degree_with_fundamental s d _ _
+    (sub_self _) (sub_zero _) a)
 
 end
 end TruthMines.Core.Geometry.EtaleMotives.NormalDeformation.SmoothDiagonal

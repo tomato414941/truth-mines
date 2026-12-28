@@ -26,17 +26,6 @@ section NumericalCorrespondenceAction
 
 variable {k : Type u} [Field k]
 
-theorem rationalIntersectionDegree_transport_left {X : Scheme.{u}}
-    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
-    [AlgebraicGeometry.IsNoetherian X]
-    (p₁ p₂ q : ℤ) (hp : p₁ = p₂) (h₁ : p₁ + q = d) (h₂ : p₂ + q = d)
-    (a : RationalChowGroup (.ofField s) p₁) (b : RationalChowGroup (.ofField s) q) :
-    rationalIntersectionDegree s d p₂ q h₂ (rationalChowIndexTransport s p₁ p₂ hp a) b =
-      rationalIntersectionDegree s d p₁ q h₁ a b := by
-  unfold rationalChowIndexTransport
-  subst hp
-  rfl
-
 theorem rationalIntersectionDegree_transport_right {X : Scheme.{u}}
     (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
     [AlgebraicGeometry.IsNoetherian X]
@@ -76,41 +65,6 @@ theorem rationalSquareTranspose_eq {X : Scheme.{u}}
       rationalCorrespondenceTranspose s s (((2 * d : ℕ) : ℤ) - c) Γ := by
   unfold rationalSquareTranspose
   rfl
-
-/-- **Unconditional Codimension-Graded Numerical Adjointness on `X ×_k X`**:
-For any `d`-dimensional smooth proper `Scheme` `s : X ⟶ Spec k` and any
-codimensions `c, i, j, i', j'` with `j = i + c - d`, `j + j' = d`, `i' = j' + c - d`,
-and `i + i' = d`, `rationalSquareCodimAction` and `rationalSquareTranspose`
-are unconditionally adjoint under `numericalCodimPairing`. -/
-theorem rationalSquareCodimAction_numerical_adjoint {X : Scheme.{u}}
-    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
-    [AlgebraicGeometry.IsNoetherian X]
-    (c i j j' i' : ℤ)
-    (hj : j = i + c - (d : ℤ))
-    (hjj' : j + j' = (d : ℤ))
-    (hi' : i' = j' + c - (d : ℤ))
-    (hii' : i + i' = (d : ℤ))
-    (Γ : RationalSquareCodimGroup s d c)
-    (w : RationalCodimGroup s d i)
-    (u : RationalCodimGroup s d j') :
-    numericalCodimPairing s d j j' hjj'
-      (mkNumericalCodim s d j (rationalSquareCodimAction s d c i j hj Γ w))
-      (mkNumericalCodim s d j' u) =
-    numericalCodimPairing s d i i' hii'
-      (mkNumericalCodim s d i w)
-      (mkNumericalCodim s d i' (rationalSquareCodimAction s d c j' i' hi'
-        (rationalSquareTranspose s d c Γ) u)) := by
-  rw [numericalCodimPairing_mk, numericalCodimPairing_mk,
-      rationalSquareCodimAction_eq, rationalSquareCodimAction_eq,
-      rationalSquareTranspose_eq]
-  exact (rationalIntersectionDegree_transport_left s d
-      ((((2 * d : ℕ) : ℤ) - c) + ((d : ℤ) - i) - (d : ℤ)) ((d : ℤ) - j) ((d : ℤ) - j')
-      (by omega) (by omega) (by omega) _ u).trans
-    ((rationalCorrespondenceAction_adjoint s s d d
-      (((2 * d : ℕ) : ℤ) - c) ((d : ℤ) - i) ((d : ℤ) - j') (by omega) (by omega) Γ w u).trans
-      (rationalIntersectionDegree_transport_right s d ((d : ℤ) - i)
-        ((((2 * d : ℕ) : ℤ) - c) + ((d : ℤ) - j') - (d : ℤ)) ((d : ℤ) - i')
-        (by omega) (by omega) (by omega) w _).symm)
 
 /-- Every rational correspondence `Γ ∈ CH_p(X ×_k Y)_ℚ` preserves numerical equivalence
 and therefore descends to a linear operator on `NumericalChowGroup`s. -/
@@ -255,6 +209,28 @@ theorem numericalChowIndexTransport_mk {X : Scheme.{u}}
   unfold numericalChowIndexTransport rationalChowIndexTransport
   rfl
 
+private theorem numericalPairing_transport_left {X : Scheme.{u}}
+    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
+    [AlgebraicGeometry.IsNoetherian X] (p₁ p₂ q : ℤ) (hp : p₁=p₂)
+    (h₁ : p₁+q=d) (h₂ : p₂+q=d) (a : NumericalChowGroup s d p₁)
+    (b : NumericalChowGroup s d q) :
+    numericalPairing s d p₂ q h₂ (numericalChowIndexTransport s d p₁ p₂ hp a) b =
+      numericalPairing s d p₁ q h₁ a b := by
+  subst p₂
+  unfold numericalChowIndexTransport
+  rfl
+
+private theorem numericalPairing_transport_right {X : Scheme.{u}}
+    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
+    [AlgebraicGeometry.IsNoetherian X] (p q₁ q₂ : ℤ) (hq : q₁=q₂)
+    (h₁ : p+q₁=d) (h₂ : p+q₂=d) (a : NumericalChowGroup s d p)
+    (b : NumericalChowGroup s d q₁) :
+    numericalPairing s d p q₂ h₂ a (numericalChowIndexTransport s d q₁ q₂ hq b) =
+      numericalPairing s d p q₁ h₁ a b := by
+  subst q₂
+  unfold numericalChowIndexTransport
+  rfl
+
 /-- The square action is just the general numerical action with its codimension reindexing. -/
 def numericalSquareCodimAction {X : Scheme.{u}}
     (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
@@ -302,10 +278,26 @@ theorem numericalSquareCodimAction_adjoint {X : Scheme.{u}}
       (numericalSquareCodimAction s d c i j hj Γ wbar) ubar =
     numericalCodimPairing s d i i' hii'
       wbar (numericalSquareCodimAction s d c j' i' hi' (rationalSquareTranspose s d c Γ) ubar) := by
-  obtain ⟨w, rfl⟩ := mkNumericalCodim_surjective s d i wbar
-  obtain ⟨u, rfl⟩ := mkNumericalCodim_surjective s d j' ubar
-  rw [numericalSquareCodimAction_mk, numericalSquareCodimAction_mk]
-  exact rationalSquareCodimAction_numerical_adjoint s d c i j j' i' hj hjj' hi' hii' Γ w u
+  let := noetherianOverField (prodStructureMorphism s s)
+  let p : ℤ := ((2*d:ℕ):ℤ)-c
+  let q : ℤ := (d:ℤ)-i
+  let r : ℤ := (d:ℤ)-j'
+  change numericalPairing s d ((d:ℤ)-j) r (by omega)
+    (numericalChowIndexTransport s d (p+q-d) ((d:ℤ)-j) (by dsimp [p,q]; omega)
+      (numericalCorrespondenceAction s s d d p q Γ wbar)) ubar =
+    numericalPairing s d q ((d:ℤ)-i') (by omega) wbar
+      (numericalChowIndexTransport s d (p+r-d) ((d:ℤ)-i') (by dsimp [p,r]; omega)
+        (numericalCorrespondenceAction s s d d p r (rationalSquareTranspose s d c Γ) ubar))
+  have hY : (p+q-d)+r=d := by dsimp [p,q,r]; omega
+  have hX : q+(p+r-d)=d := by dsimp [p,q,r]; omega
+  refine (numericalPairing_transport_left s d (p+q-d) ((d:ℤ)-j) r
+    (by dsimp [p,q]; omega) hY (by omega) _ ubar).trans ?_
+  have hT : rationalSquareTranspose s d c Γ = rationalCorrespondenceTranspose s s p Γ :=
+    rationalSquareTranspose_eq s d c Γ
+  refine (numericalCorrespondenceAction_adjoint s s d d p q r hY hX Γ wbar ubar).trans ?_
+  rw [hT]
+  exact (numericalPairing_transport_right s d q (p+r-d) ((d:ℤ)-i')
+    (by dsimp [p,r]; omega) hX (by omega) wbar _).symm
 
 /-- Degree adjointness in the genuine codimension-graded numerical algebra. -/
 theorem numericalSquareCodimAction_ringDegree_adjoint {X : Scheme.{u}}
@@ -342,6 +334,61 @@ theorem numericalDiagonalAction {X : Scheme.{u}}
   | _ w =>
     rw [numericalCorrespondenceAction_mk, numericalChowIndexTransport_mk]
     exact congrArg Submodule.Quotient.mk (DFunLike.congr_fun (rationalDiagonalAction s d q) w)
+
+/-- The full graded rational Chow space action of a homogeneous correspondence. -/
+def rationalChowRingAction {X : Scheme.{u}}
+    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
+    [AlgebraicGeometry.IsNoetherian X] (c : ℤ) (Γ : RationalSquareCodimGroup s d c) :
+    rationalChowRing s d →ₗ[ℚ] rationalChowRing s d :=
+  DirectSum.toModule ℚ ℤ (rationalChowRing s d) fun i =>
+    (DirectSum.lof ℚ ℤ (RationalCodimGroup s d) (i+c-d)).comp
+      (rationalSquareCodimAction s d c i (i+c-d) rfl Γ)
+
+/-- The corresponding full graded-space action on the numerical Chow algebra.
+No multiplicativity of a general correspondence is asserted. -/
+def numericalChowRingAction {X : Scheme.{u}}
+    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
+    [AlgebraicGeometry.IsNoetherian X] (c : ℤ) (Γ : RationalSquareCodimGroup s d c) :
+    NumericalChowRing s d →ₗ[ℚ] NumericalChowRing s d :=
+  DirectSum.toModule ℚ ℤ (NumericalChowRing s d) fun i =>
+    (DirectSum.lof ℚ ℤ (NumericalCodimGroup s d) (i+c-d)).comp
+      (numericalSquareCodimAction s d c i (i+c-d) rfl Γ)
+
+@[simp] theorem rationalChowRingAction_of {X : Scheme.{u}}
+    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
+    [AlgebraicGeometry.IsNoetherian X] (c i : ℤ) (Γ : RationalSquareCodimGroup s d c)
+    (z : RationalCodimGroup s d i) :
+    rationalChowRingAction s d c Γ (DirectSum.of (RationalCodimGroup s d) i z) =
+      DirectSum.of (RationalCodimGroup s d) (i+c-d)
+        (rationalSquareCodimAction s d c i (i+c-d) rfl Γ z) :=
+  DirectSum.toModule_lof _ _ _
+
+@[simp] theorem numericalChowRingAction_of {X : Scheme.{u}}
+    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
+    [AlgebraicGeometry.IsNoetherian X] (c i : ℤ) (Γ : RationalSquareCodimGroup s d c)
+    (z : NumericalCodimGroup s d i) :
+    numericalChowRingAction s d c Γ (DirectSum.of (NumericalCodimGroup s d) i z) =
+      DirectSum.of (NumericalCodimGroup s d) (i+c-d)
+        (numericalSquareCodimAction s d c i (i+c-d) rfl Γ z) :=
+  DirectSum.toModule_lof _ _ _
+
+/-- The canonical graded algebra projection intertwines the genuine rational
+and descended numerical correspondence actions on the entire direct sums. -/
+theorem rationalToNumerical_intertwines {X : Scheme.{u}}
+    (s : X ⟶ Spec (.of k)) [IsProper s] (d : ℕ) [SmoothOfRelativeDimension d s]
+    [AlgebraicGeometry.IsNoetherian X] (c : ℤ) (Γ : RationalSquareCodimGroup s d c) :
+    (rationalToNumerical s d).toLinearMap.comp (rationalChowRingAction s d c Γ) =
+      (numericalChowRingAction s d c Γ).comp (rationalToNumerical s d).toLinearMap := by
+  apply LinearMap.ext
+  intro z
+  change rationalToNumerical s d (rationalChowRingAction s d c Γ z) =
+    numericalChowRingAction s d c Γ (rationalToNumerical s d z)
+  induction z using DirectSum.induction_on with
+  | zero => simp only [map_zero]
+  | of i z =>
+    rw [rationalChowRingAction_of, rationalToNumerical_of, rationalToNumerical_of,
+      numericalChowRingAction_of, numericalSquareCodimAction_mk]
+  | add a b ha hb => rw [map_add,map_add,map_add,map_add,ha,hb]
 
 end NumericalCorrespondenceAction
 

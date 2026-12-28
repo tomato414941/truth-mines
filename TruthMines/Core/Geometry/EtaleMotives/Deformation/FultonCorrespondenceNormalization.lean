@@ -9,7 +9,7 @@ public import TruthMines.Core.Geometry.EtaleMotives.Deformation.SmoothChowUnit
 The actual graph of a morphism acts by proper pushforward, after the
 canonical identification of the integer degree. In particular the diagonal
 acts as the identity. Fulton, Intersection Theory, second edition,
-Proposition 16.1.2(c). -/
+Proposition 16.1.2(c), the graph pushforward part. -/
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct
@@ -155,11 +155,13 @@ private theorem cast_properPush
   subst q
   rfl
 
-/-- The graph of any proper morphism acts by genuine proper pushforward on
+/-- The graph of any morphism of proper schemes over the base field acts
+by genuine proper pushforward on
 all integral Chow groups. The only transport is the integer equality
 `d+q-d=q`. -/
 theorem chowGraphAction (d : ℕ) [SmoothOfRelativeDimension d sX]
-    [IsProper h] (q : ℤ) :
+    (q : ℤ) :
+    letI : IsProper h := (IsProper.comp_iff (f:=h) (g:=sY)).mp (by rw [eh]; infer_instance)
     letI := noetherianOverField sX
     letI := noetherianOverField sY
     letI := noetherianOverField (prodStructureMorphism sX sY)
@@ -167,6 +169,7 @@ theorem chowGraphAction (d : ℕ) [SmoothOfRelativeDimension d sX]
     cast (congrArg (ChowGroup (.ofField sY)) (show (d:ℤ)+q-d=q by omega))
       (chowCorrespondenceAction sX sY d d q (chowGraphClass sX sY h eh d) z) =
         properChowPushOver h sY sX eh q z := by
+  let : IsProper h := (IsProper.comp_iff (f:=h) (g:=sY)).mp (by rw [eh]; infer_instance)
   let := noetherianOverField sX
   let := noetherianOverField sY
   let := noetherianOverField (prodStructureMorphism sX sY)
@@ -203,7 +206,8 @@ private theorem rationalTransport_tmul [AlgebraicGeometry.IsNoetherian X]
 This proves the normalization on every rational class, not only on
 representatives of the integral Chow group. -/
 theorem rationalGraphAction (d : ℕ) [SmoothOfRelativeDimension d sX]
-    [IsProper h] (q : ℤ) :
+    (q : ℤ) :
+    letI : IsProper h := (IsProper.comp_iff (f:=h) (g:=sY)).mp (by rw [eh]; infer_instance)
     letI := noetherianOverField sX
     letI := noetherianOverField sY
     letI := noetherianOverField (prodStructureMorphism sX sY)
@@ -211,6 +215,7 @@ theorem rationalGraphAction (d : ℕ) [SmoothOfRelativeDimension d sX]
       (rationalCorrespondenceAction sX sY d d q
         ((1 : ℚ) ⊗ₜ[ℤ] chowGraphClass sX sY h eh d)) =
       ratMap (properChowPushOver h sY sX eh q) := by
+  let : IsProper h := (IsProper.comp_iff (f:=h) (g:=sY)).mp (by rw [eh]; infer_instance)
   let := noetherianOverField sX
   let := noetherianOverField sY
   let := noetherianOverField (prodStructureMorphism sX sY)

@@ -22,7 +22,6 @@ open NormalDeformation NormalDeformation.ChangeAmbient ChowPush
 universe u
 
 section FultonTransposeAdjointness
-set_option quotPrecheck false
 set_option backward.isDefEq.respectTransparency false
 set_option backward.isDefEq.respectTransparency.types false
 attribute [local instance] NormalDeformation.centerNoetherian

@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 public import TruthMines.Core.Geometry.EtaleMotives.Deformation.SmoothChowRing
-public import TruthMines.Core.Geometry.EtaleMotives.Deformation.NumericalPairing
+public import TruthMines.Core.Geometry.EtaleMotives.RationalChowQuotient
 public import Mathlib.Algebra.DirectSum.Module
 public import Mathlib.Algebra.Algebra.Basic
 
@@ -9,10 +9,9 @@ public import Mathlib.Algebra.Algebra.Basic
 
 Extends the genuine Fulton diagonal Gysin intersection product on a smooth
 scheme `s : X ⟶ Spec k` to rational Chow groups `ℚ ⊗[ℤ] CH_*(X)`, equips the
-codimension-indexed direct sum with its canonical commutative graded rational algebra, and proves Frobenius trace associativity
-`deg((x · y) · z) = deg(x · (y · z))` for the complementary intersection
-degree pairing on any smooth proper scheme over a field of arbitrary
-characteristic. -/
+codimension-indexed direct sum with its canonical commutative graded rational algebra, on a separated smooth scheme of finite type over an arbitrary field.
+Its compatibility with the complementary degree pairing on proper schemes
+is established in NumericalChowRing. -/
 
 open AlgebraicGeometry CategoryTheory CategoryTheory.Limits
 open scoped TensorProduct DirectSum
@@ -203,17 +202,13 @@ theorem intersectionHom_assoc (p q r i j m : ℤ)
   refine (intersectionHom_apply s d p j m hB x uR).symm.trans ?_
   exact congrArg (intersectionHom s d p j m hB x) hR1.symm
 
-private theorem unitAt_right' (p j : ℤ) (ej : j = d) (hp : p + d = p + j)
+-- Separate the dependent index conversion from the bundled map
+-- application, so the kernel does not unfold the geometric intersection.
+private theorem intersectionAt_right_unit_transport (p j : ℤ) (ej : j = d) (hp : p + d = p + j)
     (x : ChowGroup (.ofField s) p) :
     intersectionAt s d p j p (p + d) hp rfl x (fundamentalAt s d j ej) = x := by
   subst j
   exact intersection_right_unit s d p x
-
-private theorem unitAt_left' (p j : ℤ) (ej : j = d) (hp : p + d = j + p)
-    (x : ChowGroup (.ofField s) p) :
-    intersectionAt s d j p p (p + d) hp rfl (fundamentalAt s d j ej) x = x := by
-  subst j
-  exact intersection_left_unit s d p x
 
 theorem intersectionHom_right_unit (p j : ℤ) (ej : j = d) (h : p + j = p + d)
     (x : ChowGroup (.ofField s) p) :
@@ -221,15 +216,14 @@ theorem intersectionHom_right_unit (p j : ℤ) (ej : j = d) (h : p + j = p + d)
   (intersectionHom_apply s d p j p h x (fundamentalAt s d j ej)).trans
     ((intersectionAt_congr_deg s d p j p (p + j) (p + d) rfl h h.symm rfl x
       (fundamentalAt s d j ej)).trans
-      (unitAt_right' s d p j ej h.symm x))
+      (intersectionAt_right_unit_transport s d p j ej h.symm x))
 
 theorem intersectionHom_left_unit (p j : ℤ) (ej : j = d) (h : j + p = p + d)
     (x : ChowGroup (.ofField s) p) :
-    intersectionHom s d j p p h (fundamentalAt s d j ej) x = x :=
-  (intersectionHom_apply s d j p p h (fundamentalAt s d j ej) x).trans
-    ((intersectionAt_congr_deg s d j p p (j + p) (p + d) rfl h h.symm rfl
-      (fundamentalAt s d j ej) x).trans
-      (unitAt_left' s d p j ej h.symm x))
+    intersectionHom s d j p p h (fundamentalAt s d j ej) x = x := by
+  subst j
+  exact (intersectionHom_eq_intersectionAt s d d p p (p+d) (by omega) rfl
+    (smoothFundamentalClass s d) x).trans (intersection_left_unit s d p x)
 
 /-- The `ℚ`-bilinear Fulton diagonal intersection product on genuine rational Chow groups. -/
 def rationalIntersectionHom (p q r : ℤ) (h : p + q = r + d) :
@@ -371,44 +365,6 @@ abbrev rationalChowRing := ⨁ i : ℤ, RationalCodimGroup s d i
 
 end Smooth
 
-section Proper
-variable {k : Type u} [Field k] {X : Scheme.{u}} (s : X ⟶ Spec (.of k)) [IsProper s]
-variable (d : ℕ) [SmoothOfRelativeDimension d s] [AlgebraicGeometry.IsNoetherian X]
-
-attribute [local instance] squareNoetherian
-
-/-- Integral trace associativity: `deg((x · y) · z) = deg(x · (y · z))`. -/
-theorem intersectionDegree_assoc (p q r i j : ℤ)
-    (hpq : p + q = i + d) (hqr : q + r = j + d) (hir : i + r = d) (hpj : p + j = d)
-    (x : ChowGroup (.ofField s) p) (y : ChowGroup (.ofField s) q) (z : ChowGroup (.ofField s) r) :
-    intersectionDegree s d i r hir (intersectionHom s d p q i hpq x y) z =
-      intersectionDegree s d p j hpj x (intersectionHom s d q r j hqr y z) := by
-  let xy := intersectionHom s d p q i hpq x y
-  let yz := intersectionHom s d q r j hqr y z
-  refine (intersectionDegree_common s d i r (i + r) hir rfl (by omega) xy z).trans ?_
-  refine (congrArg (chowDegree s) (intersectionHom_apply s d i r 0 (by omega) xy z).symm).trans ?_
-  refine (congrArg (chowDegree s)
-    (intersectionHom_assoc s d p q r i j 0 hpq hqr (by omega) (by omega) x y z)).trans ?_
-  refine (congrArg (chowDegree s) (intersectionHom_apply s d p j 0 (by omega) x yz)).trans ?_
-  exact (intersectionDegree_common s d p j (p + j) hpj rfl (by omega) x yz).symm
-
-/-- Frobenius trace associativity of the rational intersection degree pairing on any
-smooth proper scheme over an arbitrary field: `deg((x · y) · z) = deg(x · (y · z))`. -/
-theorem rationalIntersectionDegree_assoc (p q r i j : ℤ)
-    (hpq : p + q = i + d) (hqr : q + r = j + d) (hir : i + r = d) (hpj : p + j = d)
-    (x : RationalChowGroup (.ofField s) p) (y : RationalChowGroup (.ofField s) q)
-    (z : RationalChowGroup (.ofField s) r) :
-    rationalIntersectionDegree s d i r hir (rationalIntersectionHom s d p q i hpq x y) z =
-      rationalIntersectionDegree s d p j hpj x (rationalIntersectionHom s d q r j hqr y z) :=
-  ratBilinear_degree_assoc
-    (intersectionHom s d p q i hpq) (rationalIntersectionDegree s d i r hir)
-    (intersectionHom s d q r j hqr) (rationalIntersectionDegree s d p j hpj)
-    (fun a b c ↦ by
-      rw [rationalIntersectionDegree_tmul, rationalIntersectionDegree_tmul,
-          intersectionDegree_assoc s d p q r i j hpq hqr hir hpj a b c])
-    x y z
-
-end Proper
 
 section SmoothRationalAlgebra
 set_option backward.isDefEq.respectTransparency false
@@ -469,6 +425,57 @@ theorem algebraMap_rationalChowRing_eq (c : ℚ) :
   rw [Algebra.algebraMap_eq_smul_one]
   change c • DirectSum.of (RationalCodimGroup s d) 0 (rationalCodimOne s d) = _
   rw [← DirectSum.of_smul]
+
+/-- The homogeneous tensor coefficient map, assembled additively. -/
+def integralToRationalAdd : chowRing s d →+ rationalChowRing s d :=
+  DirectSum.toAddMonoid fun i =>
+    (DirectSum.of (RationalCodimGroup s d) i).comp
+      (TensorProduct.mk ℤ ℚ (codimensionGroup s d i) 1).toAddMonoidHom
+
+@[simp] theorem integralToRationalAdd_of (i : ℤ) (x : codimensionGroup s d i) :
+    integralToRationalAdd s d (DirectSum.of (codimensionGroup s d) i x) =
+      DirectSum.of (RationalCodimGroup s d) i ((1 : ℚ) ⊗ₜ[ℤ] x) :=
+  DirectSum.toAddMonoid_of _ _ _
+
+theorem integralToRationalAdd_one : integralToRationalAdd s d 1 = 1 := by
+  rw [← chowRing_of_fundamental, integralToRationalAdd_of]
+  rfl
+
+theorem integralToRationalAdd_mul (x y : chowRing s d) :
+    integralToRationalAdd s d (x * y) =
+      integralToRationalAdd s d x * integralToRationalAdd s d y := by
+  induction x using DirectSum.induction_on with
+  | zero => simp only [zero_mul,map_zero]
+  | of i a =>
+    induction y using DirectSum.induction_on with
+    | zero => simp only [mul_zero,map_zero]
+    | of j b =>
+      rw [chowRing_of_mul,integralToRationalAdd_of,integralToRationalAdd_of,integralToRationalAdd_of,
+        of_rationalCodimMul_eq s d i j (i+j) rfl (by omega)]
+      apply congrArg (DirectSum.of (RationalCodimGroup s d) (i+j))
+      change (1:ℚ) ⊗ₜ[ℤ] codimensionMul s d i j (i+j) rfl a b =
+        rationalIntersectionHom s d ((d:ℤ)-i) ((d:ℤ)-j) ((d:ℤ)-(i+j)) (by omega)
+          ((1:ℚ) ⊗ₜ[ℤ] a) ((1:ℚ) ⊗ₜ[ℤ] b)
+      rw [rationalIntersectionHom_tmul,one_mul]
+      exact congrArg (fun z ↦ (1:ℚ) ⊗ₜ[ℤ] z)
+        (intersectionHom_eq_intersectionAt s d ((d:ℤ)-i) ((d:ℤ)-j) ((d:ℤ)-(i+j))
+          ((d:ℤ)-(i+j)+d) (by omega) rfl a b).symm
+    | add a b ha hb => rw [mul_add,map_add,map_add,ha,hb,mul_add]
+  | add a b ha hb => rw [add_mul,map_add,map_add,ha,hb,add_mul]
+
+/-- The geometric integral Chow ring maps to its rational coefficient
+Chow algebra, by the natural coefficient map on homogeneous components. -/
+def integralToRational : chowRing s d →+* rationalChowRing s d where
+  toFun := integralToRationalAdd s d
+  map_zero' := map_zero _
+  map_add' := map_add _
+  map_one' := integralToRationalAdd_one s d
+  map_mul' := integralToRationalAdd_mul s d
+
+@[simp] theorem integralToRational_of (i : ℤ) (x : codimensionGroup s d i) :
+    integralToRational s d (DirectSum.of (codimensionGroup s d) i x) =
+      DirectSum.of (RationalCodimGroup s d) i ((1 : ℚ) ⊗ₜ[ℤ] x) :=
+  integralToRationalAdd_of s d i x
 
 end SmoothRationalAlgebra
 

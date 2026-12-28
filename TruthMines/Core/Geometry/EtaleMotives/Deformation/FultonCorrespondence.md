@@ -17,7 +17,9 @@ namespace.
 The rational Chow algebra is the codimension-graded direct sum of
 the groups obtained by tensoring integral Chow groups with Q over Z.
 The multiplication is the rationalization of the diagonal Gysin
-intersection product. Numerical classes use the already existing
+intersection product. The integral ring coefficient map is the
+canonical ring homomorphism taking each homogeneous class to
+its tensor with 1. Numerical classes use the already existing
 complementary-degree radical. The trace associativity theorem implies
 that these radicals form an ideal for the intersection product, so the
 product, unit and graded rational algebra descend. The degree
@@ -28,11 +30,12 @@ finite-dimensionality or positivity assumption is needed.
 | Construction or property | Declaration |
 | --- | --- |
 | Rational multiplication and algebra | `rationalIntersectionHom`, `rationalChowRing`, `rationalChowRingAlgebra` |
+| Integral coefficient map | `integralToRational`, `integralToRational_of` |
 | Trace associativity | `rationalIntersectionDegree_assoc` |
 | Product respecting the degree radicals | `ker_le_rationalToNumericalMul_left`, `ker_le_rationalToNumericalMul_right` |
 | Numerical multiplication and algebra | `numericalIntersectionHom`, `NumericalChowRing`, `numericalChowRingAlgebra` |
 | Canonical surjective graded algebra map | `rationalToNumerical`, `rationalToNumerical_of`, `rationalToNumerical_surjective` |
-| Actual complementary degree of a product | `numericalRingDeg_of_mul` |
+| Actual complementary degree of a product; zero-cycle normalization | `numericalRingDeg_of_mul`, `numericalRingDeg_integral_top` |
 
 ## Correspondences
 
@@ -69,7 +72,16 @@ numerical Chow groups.
 | Numerical action and adjointness | `numericalCorrespondenceAction`, `numericalCorrespondenceAction_mk`, `numericalCorrespondenceAction_adjoint` |
 | Codimension-graded action and numerical ring-degree adjointness | `numericalSquareCodimAction`, `numericalSquareCodimAction_ringDegree_adjoint` |
 
+The homogeneous correspondence operators extend linearly to the
+full graded Chow spaces; the canonical graded algebra quotient
+intertwines these two full-space actions
+(`rationalToNumerical_intertwines`). A general correspondence
+is not claimed to act by an algebra homomorphism.
+
 The correspondence argument remains a **rational Chow class**.
+The action is constructed in the refined-support form. The comparison
+with the ordinary product formula using flat pullback along the first
+projection on a smooth product is not separately formalized.
 This chapter does not construct a correspondence category,
 numerical motives, a cohomological action,
 or any standard conjecture. In particular, it does not replace a
@@ -82,9 +94,12 @@ Example 8.1.7 (refined projection formula), Remark 16.1(iii) and
 Example 19.3.9 (numerical equivalence and its graded ideal).
 The degree-adjointness identity is the projection-formula consequence
 of these constructions, not Proposition 16.1.2(c), which concerns
-the action of graphs of morphisms (implemented by the graph normalization
-above). The three-factor exterior swap in the proof is the
+the action of graphs of morphisms; the pushforward half is implemented
+by the graph normalization above, not the transposed-graph Gysin pullback. The three-factor exterior swap in the proof is the
 heterogeneous-support extension of the existing same-scheme swap,
 not a second definition of the intersection product. Compare also the Stacks Project
 [§45.3, Correspondences](https://stacks.math.columbia.edu/tag/0FFZ);
 our action is written in homological grading and the covariant direction.
+Thus our covariant graph corresponds to the transposed graph in the
+contravariant grading of Stacks Lemma 45.3.6(3). The refined-support
+product and projection formula are also described in Stacks §42.62.

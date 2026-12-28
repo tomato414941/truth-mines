@@ -156,10 +156,13 @@ theorem rationalCorrespondenceTranspose_involutive {X Y : Scheme.{u}}
   intro Γ
   simp [rationalCorrespondenceTranspose, ratMap, chowCorrespondenceTranspose_involutive]
 
-/-- Fulton, *Intersection Theory*, Definition 16.1.2: Genuine integral Chow correspondence
-action `Γ_* : CH_p(X ×_k Y) →+ CH_q(X) →+ CH_{p + q - dX}(Y)` on proper `k`-schemes
+/-- Refined-support form of the integral Chow correspondence action
+(Fulton, *Intersection Theory*, Definition 16.1.2 and §8.1):
+`Γ_* : CH_p(X ×_k Y) →+ CH_q(X) →+ CH_{p + q - dX}(Y)` on proper `k`-schemes
 with `X` smooth of relative dimension `dX`, defined via `refinedIntersection` on
-`(X ×_k Y) ×_X X` followed by proper projection to `Y`. -/
+`(X ×_k Y) ×_X X` followed by proper projection to `Y`. The comparison with the formula using
+ordinary multiplication after flat pullback to the smooth product has not
+been formalized here. -/
 def chowCorrespondenceAction {X Y : Scheme.{u}}
     (sX : X ⟶ Spec (.of k)) (sY : Y ⟶ Spec (.of k))
     [IsProper sX] [IsProper sY]
