@@ -27,15 +27,15 @@ theorem ratPlaceOfPrime_absNorm4 (p : ℕ) (hp : p.Prime) :
   rw [(ratPlaceOfPrime p hp).absNorm_of_rank_one (by simp),ratPlaceOfPrime_resPrime4]
 
 private theorem rationalStep4 (v : FinPlace ℚ) : v.step=(v.resPrime.val:ℝ) := by
-  have he : v.e=1 := (Nat.mul_eq_one.mp (v.deg_one (by simp))).1
+  have he : v.e=1 := (mul_eq_one.mp (v.deg_one (by simp))).1
   simpa [he] using v.step_pow_e
 
 private theorem rationalPrimeAbv4 (p : ℕ) (hp : p.Prime) (v : FinPlace ℚ) :
     v.abv (p:ℚ) = if v=ratPlaceOfPrime p hp then (p:ℝ)⁻¹ else 1 := by
   by_cases hv : v=ratPlaceOfPrime p hp
   · subst v
-    rw [ite_eq_left rfl, ←ratPlaceOfPrime_resPrime4 p hp]
-    exact (ratPlaceOfPrime p hp).abv_resPrime
+    rw [ite_eq_left rfl]
+    simpa only [ratPlaceOfPrime_resPrime4] using (ratPlaceOfPrime p hp).abv_resPrime
   · rw [ite_eq_right hv]
     have hn : v.resPrime.val≠p := by
       intro h
@@ -50,8 +50,12 @@ theorem rationalUnitFromAbv4 (x : ℚ) (hx : ∀ v : FinPlace ℚ, v.abv x=1) :
     x=1∨x= -1 := by
   have hxi : ∀ v : FinPlace ℚ, v.abv x⁻¹=1 := by
     intro v
-    rw [map_inv,hx v,inv_one]
-  have h0 : x≠0 := by intro h; rw [h,map_zero] at hx; exact zero_ne_one (hx (ratPlaceOfPrime 2 (by decide)))
+    rw [map_inv₀,hx v,inv_one]
+  have h0 : x≠0 := by
+    intro h
+    have hh := hx (ratPlaceOfPrime 2 (by decide))
+    rw [h] at hh
+    exact zero_ne_one (by simpa using hh)
   have hInt : IsIntegral ℤ x := (FinPlace.isIntegral_iff x).mpr fun v => (hx v).le
   have hInti : IsIntegral ℤ x⁻¹ := (FinPlace.isIntegral_iff x⁻¹).mpr fun v => (hxi v).le
   let z := Rat.ringOfIntegersEquiv ⟨x,hInt⟩
@@ -60,7 +64,7 @@ theorem rationalUnitFromAbv4 (x : ℚ) (hx : ∀ v : FinPlace ℚ, v.abv x=1) :
   have hw : (w:ℚ)=x⁻¹ := Rat.ringOfIntegersEquiv_apply_coe _
   have hzw : z*w=1 := by
     exact_mod_cast (show (z:ℚ)*(w:ℚ)=1 by rw [hz,hw,mul_inv_cancel₀ h0])
-  rcases Int.isUnit_iff.mp (isUnit_of_mul_eq_one z w hzw) with h|h
+  rcases Int.isUnit_iff.mp ((isUnit_iff_exists_inv.mpr ⟨w,hzw⟩)) with h|h
   · left
     rw [←hz,h,Int.cast_one]
   · right
@@ -85,10 +89,10 @@ theorem rationalDetFromShellOrders4 (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ)
         algebraMap ℚ (Place.fin v).Completion d := by
       change (γ.val.map (algebraMap ℚ (Place.fin v).Completion)).det = _
       exact (RingHom.map_det _ _).symm
-    rw [hm,Place.norm_algebraMap] at he
-    exact he
+    rw [hm] at he
+    exact (Place.norm_algebraMap (Place.fin v) d).symm.trans he
   have hx (v : FinPlace ℚ) : v.abv x=1 := by
-    rw [show x=d/(p:ℚ)^k from rfl,map_div,map_pow,rationalPrimeAbv4 p hp v,habv]
+    rw [show x=d/(p:ℚ)^k from rfl,map_div₀,map_pow,rationalPrimeAbv4 p hp v,habv]
     by_cases hv : v=ratPlaceOfPrime p hp
     · rw [ite_eq_left hv,ite_eq_left hv,hv,ratPlaceOfPrime_resPrime4,zpow_neg,zpow_natCast,inv_pow]
       exact div_self (inv_ne_zero (pow_ne_zero _ (by exact_mod_cast hp.ne_zero)))
@@ -118,8 +122,8 @@ theorem rationalCharpolyIntegral4 (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ)
       exact Local.mem_integers.mp (A.charpoly.coeff j).property
     rw [hp] at hn
     change ‖(γ.val.map (algebraMap ℚ F)).charpoly.coeff j‖≤1 at hn
-    rw [Matrix.charpoly_map,Polynomial.coeff_map,Place.norm_algebraMap] at hn
-    exact hn
+    rw [Matrix.charpoly_map,Polynomial.coeff_map] at hn
+    exact (Place.norm_algebraMap (Place.fin v) x).symm.trans_le hn
   exact ⟨Rat.ringOfIntegersEquiv ⟨x,hi⟩,Rat.ringOfIntegersEquiv_apply_coe _⟩
 
 end TruthMines.Results.GL4BeyondEndoscopy
