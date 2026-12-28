@@ -59,7 +59,7 @@ private theorem localYunCorrectionFactor4_functional (hP : P.Monic) (v : FinPlac
   let n := monogenicLocalOrderColength4 P v hP
   change (v.asIdeal.absNorm : ℂ)^n * ((v.asIdeal.absNorm : ℂ)^(-s))^(2*n) = _
   rw [← Complex.cpow_nat_mul, ← Complex.cpow_natCast, ← Complex.cpow_add _ _ hq,
-      ← Complex.natCast_cpow_natCast_mul]
+      Nat.cast_pow, ← Complex.natCast_cpow_natCast_mul]
   congr 1
   push_cast
   ring
