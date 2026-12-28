@@ -39,10 +39,10 @@ theorem realANK2_continuous : Continuous (fun p : P2×ℝ=>realANK2 p.1 p.2) :=
 theorem realGLHaar2_ANK_lintegral (F : G2→ℝ≥0∞) (hF : Measurable F) :
     (∫⁻ g,F g ∂realGLHaar 2)=4*(∫⁻ a : P2,positiveTorusDensityANK a*
       (∫⁻ x : ℝ,∫⁻ k : K2,F (realANK2 a x*k.val) ∂realCompactHaar 2) ∂positiveDiagonalLebesgue 2) := by
-  letI : Unique (Unitriangular.UpperIndex 2) := ⟨⟨(0,1),by decide⟩,by decide⟩
+  let : Unique (Unitriangular.UpperIndex 2) := ⟨⟨(0,1),by decide⟩,by decide⟩
   let e := MeasurableEquiv.funUnique (Unitriangular.UpperIndex 2) ℝ
   have hE : MeasurePreserving e volume volume := volume_preserving_funUnique _ _
-  letI : IsProbabilityMeasure (realCompactHaar 2) := realCompactHaar_isProbability 2
+  let : IsProbabilityMeasure (realCompactHaar 2) := realCompactHaar_isProbability 2
   rw [realGLHaar_ANK_lintegral F hF]
   norm_num
   congr 1
@@ -58,6 +58,7 @@ theorem realGLHaar2_ANK_lintegral (F : G2→ℝ≥0∞) (hF : Measurable F) :
   intro u
   apply lintegral_congr
   intro k
+  unfold realANK2
   rw [realUpper2_rootChart]
   have he : (fun _ : Unitriangular.UpperIndex 2=>e u)=u := by funext i; rw [Unique.eq_default i]; rfl
   rw [he]
@@ -67,7 +68,15 @@ def twoBlockAverage4 (F : RealGL4→ℝ≥0∞) (g h : G2) : ℝ≥0∞ :=
 
 theorem measurable_twoBlockAverage4 (F : RealGL4→ℝ≥0∞) (hF : Measurable F) :
     Measurable (fun p : G2×G2=>twoBlockAverage4 F p.1 p.2) := by
-  letI : IsProbabilityMeasure (realCompactHaar 4) := realCompactHaar_isProbability 4
+  let : BorelSpace G2 := inferInstance
+  let : BorelSpace RealGL4 := inferInstance
+  let : BorelSpace K4 := inferInstanceAs (BorelSpace {g : RealGL4 // g∈orthInGL 4})
+  let : SecondCountableTopology RealGL4 := generalLinearGroup_secondCountable 4
+  let : SecondCountableTopology G2 := generalLinearGroup_secondCountable 2
+  let : SecondCountableTopology M2 := inferInstanceAs (SecondCountableTopology (Fin 2→Fin 2→ℝ))
+  let : BorelSpace M2 := inferInstanceAs (BorelSpace (Fin 2→Fin 2→ℝ))
+  let : SigmaFinite (realMatrixMeasure 2) := inferInstanceAs (SigmaFinite (volume : Measure (Fin 2→Fin 2→ℝ)))
+  let : IsProbabilityMeasure (realCompactHaar 4) := realCompactHaar_isProbability 4
   have h : Continuous (fun p : ((G2×G2)×M2)×K4=>
       realBlockDiag4 p.1.1.1 p.1.1.2*realCrossUnipotent4 p.1.2*p.2.val) :=
     ((realBlockDiag_continuous4.comp (continuous_fst.comp continuous_fst)).mul
@@ -80,7 +89,14 @@ cross-root/ambient compact average. -/
 theorem twoBlockAverage_rightCompact4 (F : RealGL4→ℝ≥0∞) (hF : Measurable F)
     (g h : G2) (k l : K2) :
     twoBlockAverage4 F (g*k.val) (h*l.val)=twoBlockAverage4 F g h := by
-  letI : IsHaarMeasure (realCompactHaar 4) := realCompactHaar_isHaar 4
+  let : SecondCountableTopology RealGL4 := generalLinearGroup_secondCountable 4
+  let : SecondCountableTopology G2 := generalLinearGroup_secondCountable 2
+  let : SecondCountableTopology M2 := inferInstanceAs (SecondCountableTopology (Fin 2→Fin 2→ℝ))
+  let : BorelSpace M2 := inferInstanceAs (BorelSpace (Fin 2→Fin 2→ℝ))
+  let : BorelSpace K4 := inferInstanceAs (BorelSpace {g : RealGL4 // g∈orthInGL 4})
+  let : SigmaFinite (realMatrixMeasure 2) := inferInstanceAs (SigmaFinite (volume : Measure (Fin 2→Fin 2→ℝ)))
+  let : IsProbabilityMeasure (realCompactHaar 4) := realCompactHaar_isProbability 4
+  let : IsHaarMeasure (realCompactHaar 4) := realCompactHaar_isHaar 4
   let E := realBlockCompact4 k l
   let Q (X : M2) := ∫⁻ v : K4,F (realBlockDiag4 g h*realCrossUnipotent4 X*v.val) ∂realCompactHaar 4
   have hQ : Measurable Q := (hF.comp (((continuous_const.mul (realCrossUnipotent_continuous4.comp continuous_fst)).mul
@@ -106,9 +122,9 @@ private theorem rankTwoHaar_removeCompact4 (F : G2→ℝ≥0∞) (hF : Measurabl
     (hK : ∀ (g : G2) (k : K2),F (g*k.val)=F g) :
     (∫⁻ g,F g ∂realGLHaar 2)=4*(∫⁻ a : P2,positiveTorusDensityANK a*
       (∫⁻ x : ℝ,F (realANK2 a x)) ∂positiveDiagonalLebesgue 2) := by
-  letI : IsProbabilityMeasure (realCompactHaar 2) := realCompactHaar_isProbability 2
+  let : IsProbabilityMeasure (realCompactHaar 2) := realCompactHaar_isProbability 2
   rw [realGLHaar2_ANK_lintegral F hF]
-  simp_rw [hK,lintegral_const,measure_univ,one_mul,mul_one]
+  simp [hK]
 
 private theorem twoBlock_upperAverage4 (F : RealGL4→ℝ≥0∞) (hF : Measurable F) (a : P4) :
     (∫⁻ u : UpperCoordinates 4,∫⁻ k : K4,
@@ -116,7 +132,15 @@ private theorem twoBlock_upperAverage4 (F : RealGL4→ℝ≥0∞) (hF : Measurab
       ∫⁻ x : ℝ,∫⁻ y : ℝ,
         twoBlockAverage4 F (realANK2 (positiveBlockChart4 a).1 x)
           (realANK2 (positiveBlockChart4 a).2 y) := by
-  letI : IsProbabilityMeasure (realCompactHaar 4) := realCompactHaar_isProbability 4
+  let : BorelSpace G2 := inferInstance
+  let : BorelSpace RealGL4 := inferInstance
+  let : BorelSpace K4 := inferInstanceAs (BorelSpace {g : RealGL4 // g∈orthInGL 4})
+  let : SecondCountableTopology RealGL4 := generalLinearGroup_secondCountable 4
+  let : SecondCountableTopology G2 := generalLinearGroup_secondCountable 2
+  let : SecondCountableTopology M2 := inferInstanceAs (SecondCountableTopology (Fin 2→Fin 2→ℝ))
+  let : BorelSpace M2 := inferInstanceAs (BorelSpace (Fin 2→Fin 2→ℝ))
+  let : SigmaFinite (realMatrixMeasure 2) := inferInstanceAs (SigmaFinite (volume : Measure (Fin 2→Fin 2→ℝ)))
+  let : IsProbabilityMeasure (realCompactHaar 4) := realCompactHaar_isProbability 4
   let G (g : RealGL4) := ∫⁻ k : K4,F (positiveDiagonalGL a*g*k.val) ∂realCompactHaar 4
   have hG : Measurable G := (hF.comp ((continuous_const.mul continuous_fst).mul
     (continuous_subtype_val.comp continuous_snd)).measurable).lintegral_prod_right'
@@ -139,7 +163,9 @@ private theorem twoBlock_upperAverage4 (F : RealGL4→ℝ≥0∞) (hF : Measurab
   have hQ : Measurable Q := hH.lintegral_prod_right'
   change (∫⁻ xy : V2,Q xy)=_
   rw [←(volume_preserving_finTwoArrow ℝ).symm.lintegral_comp hQ]
-  rw [lintegral_prod _ (hQ.comp (MeasurableEquiv.finTwoArrow (α:=ℝ)).symm.measurable).aemeasurable]
+  change (∫⁻ a : ℝ×ℝ,Q ((MeasurableEquiv.finTwoArrow (α:=ℝ)).symm a) ∂((volume : Measure ℝ).prod volume))=_
+  rw [lintegral_prod (fun p : ℝ×ℝ=>Q ((MeasurableEquiv.finTwoArrow (α:=ℝ)).symm p))
+    (hQ.comp (MeasurableEquiv.finTwoArrow (α:=ℝ)).symm.measurable).aemeasurable]
   apply lintegral_congr
   intro x
   apply lintegral_congr
@@ -149,62 +175,105 @@ private theorem twoBlock_upperAverage4 (F : RealGL4→ℝ≥0∞) (hF : Measurab
   apply lintegral_congr
   intro k
   dsimp [Q,H,G,twoBlockAverage4,realANK2]
-  rw [positiveBlockChart4_group,←realBlockDiag4_mul,mul_assoc,mul_assoc]
+  rw [positiveBlockChart4_group,←realBlockDiag4_mul]
+  change F (realBlockDiag4 _ _ * (realBlockDiag4 (realUpper2 x) (realUpper2 y)*_)*_) = _
+  simp only [mul_assoc]
 
-/-- Exact real parabolic Haar formula, using the original rank-four and
-rank-two Haar normalizations and ordinary free cross entries. -/
-theorem realGLHaar_twoBlock_lintegral4 (F : RealGL4→ℝ≥0∞) (hF : Measurable F) :
-    (∫⁻ g,F g ∂realGLHaar 4)=∫⁻ g : G2,∫⁻ h : G2,twoBlockAverage4 F g h ∂realGLHaar 2 ∂realGLHaar 2 := by
+private theorem measurable_ANK4_mixed
+    (Q : G2→G2→ℝ≥0∞) (hQ : Measurable (Function.uncurry Q)) :
+    Measurable (fun p : ((P2×P2)×ℝ)×ℝ=>
+      Q (realANK2 p.1.1.1 p.1.2) (realANK2 p.1.1.2 p.2)) := by
+  have hANK : Measurable (Function.uncurry realANK2) := realANK2_continuous.measurable
+  let A (p : ((P2×P2)×ℝ)×ℝ) : P2×ℝ := (p.1.1.1,p.1.2)
+  let B (p : ((P2×P2)×ℝ)×ℝ) : P2×ℝ := (p.1.1.2,p.2)
+  have hA : Measurable A :=
+    ((measurable_fst.comp measurable_fst).comp measurable_fst).prodMk
+      (measurable_snd.comp measurable_fst)
+  have hB : Measurable B :=
+    ((measurable_snd.comp measurable_fst).comp measurable_fst).prodMk measurable_snd
+  exact hQ.comp ((hANK.comp hA).prodMk (hANK.comp hB))
+
+private theorem measurable_ANK4_one
+    (Q : G2→G2→ℝ≥0∞) (hQ : Measurable (Function.uncurry Q)) (a : P2) :
+    Measurable (fun p : (ℝ×P2)×ℝ=>
+      Q (realANK2 a p.1.1) (realANK2 p.1.2 p.2)) := by
+  have hANK : Measurable (Function.uncurry realANK2) := realANK2_continuous.measurable
+  exact hQ.comp ((hANK.comp (measurable_const.prodMk (measurable_fst.comp measurable_fst))).prodMk
+    (hANK.comp ((measurable_snd.comp measurable_fst).prodMk measurable_snd)))
+
+private theorem weighted_ANK_swap4 (Q : G2→G2→ℝ≥0∞)
+    (hQ : Measurable (Function.uncurry Q)) (a : P2) :
+    (∫⁻ b : P2,positiveTorusDensityANK a*positiveTorusDensityANK b*
+      (∫⁻ x : ℝ,∫⁻ y : ℝ,Q (realANK2 a x) (realANK2 b y)) ∂positiveDiagonalLebesgue 2)=
+    positiveTorusDensityANK a*(∫⁻ x : ℝ,∫⁻ b : P2,positiveTorusDensityANK b*
+      (∫⁻ y : ℝ,Q (realANK2 a x) (realANK2 b y)) ∂positiveDiagonalLebesgue 2) := by
   let : SigmaFinite (positiveDiagonalLebesgue 2) := positiveDiagonalLebesgue_sigmaFinite4 2
-  letI : IsHaarMeasure (realGLHaar 2) := realGLHaar_isHaar 2
-  let Q (g h : G2) := twoBlockAverage4 F g h
-  have hQ : Measurable (fun p : G2×G2=>Q p.1 p.2) := measurable_twoBlockAverage4 F hF
-  have hright (g h : G2) (k : K2) : Q (g*k.val) h=Q g h := by
-    simpa using twoBlockAverage_rightCompact4 F hF g h k 1
-  have hleft (g h : G2) (k : K2) : Q g (h*k.val)=Q g h := by
-    simpa using twoBlockAverage_rightCompact4 F hF g h 1 k
-  let R (a b : P2) (x y : ℝ) := Q (realANK2 a x) (realANK2 b y)
-  let V (a b : P2) := ∫⁻ x : ℝ,∫⁻ y : ℝ,R a b x y
-  have hV : Measurable (fun p : P2×P2=>V p.1 p.2) := by
-    have h : Measurable (fun p : ((P2×P2)×ℝ)×ℝ=>R p.1.1.1 p.1.1.2 p.1.2 p.2) := hQ.comp
-      ((realANK2_continuous.comp
-        (((continuous_fst.comp continuous_fst).comp continuous_fst).prodMk (continuous_snd.comp continuous_fst))).prodMk
-        (realANK2_continuous.comp
-          (((continuous_snd.comp continuous_fst).comp continuous_fst).prodMk continuous_snd))).measurable
-    exact h.lintegral_prod_right'.lintegral_prod_right'
-  have hL : (∫⁻ g,F g ∂realGLHaar 4)=16*(∫⁻ a : P2,∫⁻ b : P2,
-    positiveTorusDensityANK a*positiveTorusDensityANK b*V a b ∂positiveDiagonalLebesgue 2 ∂positiveDiagonalLebesgue 2) := by
-    rw [realGLHaar_ANK_lintegral F hF]
-    norm_num
-    simp_rw [twoBlock_upperAverage4 F hF]
-    exact congrArg ((16:ℝ≥0∞)*·) (positiveBlock_lintegral4 (fun p=>V p.1 p.2) hV)
-  rw [hL]
-  change _=∫⁻ g : G2,∫⁻ h : G2,Q g h ∂realGLHaar 2 ∂realGLHaar 2
+  let S (x : ℝ) (b : P2) := positiveTorusDensityANK b*
+    (∫⁻ y : ℝ,Q (realANK2 a x) (realANK2 b y))
+  have hS : Measurable (Function.uncurry S) :=
+    (measurable_positiveTorusDensityANK.comp measurable_snd).mul
+      (measurable_ANK4_one Q hQ a).lintegral_prod_right'
+  have hswap := lintegral_lintegral_swap (μ:=(volume:Measure ℝ)) (ν:=positiveDiagonalLebesgue 2) hS.aemeasurable
+  have hfin (a : P2) : positiveTorusDensityANK a≠⊤ := ENNReal.ofReal_ne_top
+  change _=positiveTorusDensityANK a*(∫⁻ x : ℝ,∫⁻ b : P2,S x b ∂positiveDiagonalLebesgue 2)
+  rw [hswap,←lintegral_const_mul' _ _ (hfin a)]
+  apply lintegral_congr
+  intro b
+  unfold S
+  rw [lintegral_const_mul' _ _ (hfin b),mul_assoc]
+
+private theorem rankTwoHaar_product4 (Q : G2→G2→ℝ≥0∞)
+    (hQ : Measurable (Function.uncurry Q))
+    (hright : ∀ (g h : G2) (k : K2), Q (g*k.val) h=Q g h)
+    (hleft : ∀ (g h : G2) (k : K2), Q g (h*k.val)=Q g h) :
+    (∫⁻ g : G2,∫⁻ h : G2,Q g h ∂realGLHaar 2 ∂realGLHaar 2)=
+      16*(∫⁻ a : P2,∫⁻ b : P2,positiveTorusDensityANK a*positiveTorusDensityANK b*
+        (∫⁻ x : ℝ,∫⁻ y : ℝ,Q (realANK2 a x) (realANK2 b y)) ∂positiveDiagonalLebesgue 2
+        ∂positiveDiagonalLebesgue 2) := by
+  let : SigmaFinite (positiveDiagonalLebesgue 2) := positiveDiagonalLebesgue_sigmaFinite4 2
+  let : LocallyCompactSpace M2 := inferInstanceAs (LocallyCompactSpace (Fin 2→Fin 2→ℝ))
+  let : LocallyCompactSpace G2 := (realGL_chart 2).locallyCompactSpace
+  let : SecondCountableTopology G2 := generalLinearGroup_secondCountable 2
+  let : IsHaarMeasure (realGLHaar 2) := realGLHaar_isHaar 2
+  let : SigmaFinite (realGLHaar 2) := inferInstance
   have hQ' : Measurable (fun g : G2=>∫⁻ h : G2,Q g h ∂realGLHaar 2) := hQ.lintegral_prod_right'
   have hK' (g : G2) (k : K2) : (∫⁻ h : G2,Q (g*k.val) h ∂realGLHaar 2)=
       ∫⁻ h : G2,Q g h ∂realGLHaar 2 := by simp_rw [hright]
   rw [rankTwoHaar_removeCompact4 _ hQ' hK']
   have hMeas (g : G2) : Measurable (Q g) := hQ.comp (measurable_const.prodMk measurable_id)
-  simp_rw [rankTwoHaar_removeCompact4 (Q _) (hMeas _) (hleft _)]
-  simp_rw [lintegral_const_mul' _ _ (by norm_num : (4:ℝ≥0∞)≠⊤)]
-  simp_rw [mul_left_comm (positiveTorusDensityANK _) (4:ℝ≥0∞),lintegral_const_mul' _ _ (by norm_num : (4:ℝ≥0∞)≠⊤)]
-  rw [←mul_assoc]
+  have hinner (g : G2) := rankTwoHaar_removeCompact4 (Q g) (hMeas g) (hleft g)
+  simp_rw [hinner,lintegral_const_mul' _ _ (by norm_num : (4:ℝ≥0∞)≠⊤)]
+  simp_rw [mul_left_comm (positiveTorusDensityANK _) (4:ℝ≥0∞)]
+  rw [lintegral_const_mul' _ _ (by norm_num : (4:ℝ≥0∞)≠⊤),←mul_assoc]
   norm_num
   congr 1
   apply lintegral_congr
   intro a
-  let S (x : ℝ) (b : P2) := positiveTorusDensityANK a*positiveTorusDensityANK b*(∫⁻ y : ℝ,R a b x y)
-  have hS : Measurable (Function.uncurry S) := by
-    have hR : Measurable (fun p : (ℝ×P2)×ℝ=>R a p.1.2 p.1.1 p.2) :=
-      hQ.comp ((realANK2_continuous.comp (continuous_const.prodMk (continuous_fst.comp continuous_fst))).prodMk
-        (realANK2_continuous.comp ((continuous_snd.comp continuous_fst).prodMk continuous_snd))).measurable
-    exact ((measurable_const.mul (measurable_positiveTorusDensityANK.comp measurable_snd)).mul
-      hR.lintegral_prod_right')
-  have hswap := lintegral_lintegral_swap (μ:=(volume:Measure ℝ)) (ν:=positiveDiagonalLebesgue 2)
-    hS.aemeasurable
-  -- Move the fixed finite positive density through the ordinary integrals.
-  have hfin (a : P2) : positiveTorusDensityANK a≠⊤ := ENNReal.ofReal_ne_top
-  simp_rw [lintegral_const_mul' _ _ (hfin _)]
-  simpa [S,V,mul_assoc,lintegral_const_mul' _ _ (hfin _)] using hswap.symm
+  exact (weighted_ANK_swap4 Q hQ a).symm
+
+private theorem realGLHaar_ANK_twoBlock4 (F : RealGL4→ℝ≥0∞) (hF : Measurable F) :
+    (∫⁻ g,F g ∂realGLHaar 4)=16*(∫⁻ a : P2,∫⁻ b : P2,
+      positiveTorusDensityANK a*positiveTorusDensityANK b*(∫⁻ x : ℝ,∫⁻ y : ℝ,
+        twoBlockAverage4 F (realANK2 a x) (realANK2 b y)) ∂positiveDiagonalLebesgue 2
+      ∂positiveDiagonalLebesgue 2) := by
+  let Q := twoBlockAverage4 F
+  let V (a b : P2) := ∫⁻ x : ℝ,∫⁻ y : ℝ,Q (realANK2 a x) (realANK2 b y)
+  have hV : Measurable (fun p : P2×P2=>V p.1 p.2) :=
+    (measurable_ANK4_mixed Q (measurable_twoBlockAverage4 F hF)).lintegral_prod_right'.lintegral_prod_right'
+  rw [realGLHaar_ANK_lintegral F hF]
+  norm_num
+  simp_rw [twoBlock_upperAverage4 F hF]
+  exact congrArg ((16:ℝ≥0∞)*·) (positiveBlock_lintegral4 (fun p=>V p.1 p.2) hV)
+
+/-- Exact real parabolic Haar formula, using the original rank-four and
+rank-two Haar normalizations and ordinary free cross entries. -/
+theorem realGLHaar_twoBlock_lintegral4 (F : RealGL4→ℝ≥0∞) (hF : Measurable F) :
+    (∫⁻ g,F g ∂realGLHaar 4)=∫⁻ g : G2,∫⁻ h : G2,twoBlockAverage4 F g h ∂realGLHaar 2 ∂realGLHaar 2 := by
+  have hright (g h : G2) (k : K2) : twoBlockAverage4 F (g*k.val) h=twoBlockAverage4 F g h := by
+    simpa using twoBlockAverage_rightCompact4 F hF g h k 1
+  have hleft (g h : G2) (k : K2) : twoBlockAverage4 F g (h*k.val)=twoBlockAverage4 F g h := by
+    simpa using twoBlockAverage_rightCompact4 F hF g h 1 k
+  exact (realGLHaar_ANK_twoBlock4 F hF).trans
+    (rankTwoHaar_product4 (twoBlockAverage4 F) (measurable_twoBlockAverage4 F hF) hright hleft).symm
 
 end TruthMines.Results.GL4BeyondEndoscopy

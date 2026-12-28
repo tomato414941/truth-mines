@@ -17,6 +17,7 @@ open Matrix MeasureTheory MeasureTheory.Measure Set
 open scoped Classical ENNReal Matrix BigOperators
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
+open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
@@ -46,7 +47,9 @@ theorem realUpper2_inv (x : ℝ) : (realUpper2 x)⁻¹=realUpper2 (-x) := by
   fin_cases i <;> fin_cases j <;> simp [realUpper2,Matrix.mul_apply,Fin.sum_univ_two]
 
 def ratioDiag2 (q : P2) : P2 :=
-  ⟨![q.val 0*q.val 1,q.val 0],by intro i; fin_cases i
+  ⟨![q.val 0*q.val 1,q.val 0],by
+    intro i
+    fin_cases i
     · exact mul_pos (q.property 0) (q.property 1)
     · exact q.property 0⟩
 
@@ -61,7 +64,7 @@ def realRatioKAN2 (q : P2) (w : ℝ) (k : K2) : G2 :=
 
 private theorem realIwasawaDensity2_eq4 (a : P2) :
     realIwasawaDensity a=4*ENNReal.ofReal ((a.val 0^2)⁻¹) := by
-  letI : Unique (UpperRoots 2) := ⟨⟨(0,1),by decide⟩,by decide⟩
+  let : Unique (Unitriangular.UpperIndex 2) := ⟨⟨(0,1),by decide⟩,by decide⟩
   unfold realIwasawaDensity
   rw [Fin.prod_univ_two,Fintype.prod_unique]
   rw [←ENNReal.ofReal_ofNat,←ENNReal.ofReal_mul (by norm_num : 0≤(4:ℝ))]
@@ -73,9 +76,9 @@ private theorem inverseANK2_measure4 (F : G2→ℝ≥0∞) (hF : Measurable F) (
     (∫⁻ u : UpperCoordinates 2,∫⁻ k : K2,F (((rootChart 2 u).val*positiveDiagonalGL a*k.val)⁻¹)
       ∂realCompactHaar 2)=
       ∫⁻ w : ℝ,∫⁻ k : K2,F (k.val*positiveDiagonalGL (inversePositiveDiag2 a)*realUpper2 w) ∂realCompactHaar 2 := by
-  letI : IsInvInvariant (realCompactHaar 2) := realCompactHaar_invInvariant 2
-  letI : IsProbabilityMeasure (realCompactHaar 2) := realCompactHaar_isProbability 2
-  letI : Unique (Unitriangular.UpperIndex 2) := ⟨⟨(0,1),by decide⟩,by decide⟩
+  let : IsInvInvariant (realCompactHaar 2) := realCompactHaar_invInvariant 2
+  let : IsProbabilityMeasure (realCompactHaar 2) := realCompactHaar_isProbability 2
+  let : Unique (Unitriangular.UpperIndex 2) := ⟨⟨(0,1),by decide⟩,by decide⟩
   let e := MeasurableEquiv.funUnique (Unitriangular.UpperIndex 2) ℝ
   have hE : MeasurePreserving e volume volume := volume_preserving_funUnique _ _
   let Q (w : ℝ) := ∫⁻ k : K2,F (k.val*positiveDiagonalGL (inversePositiveDiag2 a)*realUpper2 w) ∂realCompactHaar 2
@@ -84,7 +87,7 @@ private theorem inverseANK2_measure4 (F : G2→ℝ≥0∞) (hF : Measurable F) (
   change _=∫⁻ w : ℝ,Q w
   have heq (u : UpperCoordinates 2) :
       (∫⁻ k : K2,F (((rootChart 2 u).val*positiveDiagonalGL a*k.val)⁻¹) ∂realCompactHaar 2)=Q (-(e u)) := by
-    simp_rw [mul_inv_rev,positiveDiagonalGL_inv2]
+    simp_rw [_root_.mul_inv_rev,positiveDiagonalGL_inv2]
     have he : (fun _ : Unitriangular.UpperIndex 2=>e u)=u := by funext i; rw [Unique.eq_default i]; rfl
     have hh : ((rootChart 2 u).val)⁻¹=realUpper2 (-(e u)) := by
       rw [←realUpper2_inv,realUpper2_rootChart,he]
@@ -99,8 +102,9 @@ theorem realGLHaar_ratioKAN2_lintegral4 (F : G2→ℝ≥0∞) (hF : Measurable F
     (∫⁻ g,F g ∂realGLHaar 2)=
       4*(∫⁻ q : P2,ENNReal.ofReal (q.val 0)⁻¹*
         (∫⁻ w : ℝ,∫⁻ k : K2,F (realRatioKAN2 q w k) ∂realCompactHaar 2) ∂positiveDiagonalLebesgue 2) := by
-  rw [←(realGLHaar_inv_measurePreserving 2).lintegral_comp hF,
-    realGLHaar_iwasawa_lintegral 2 _ (hF.comp continuous_inv.measurable)]
+  rw [←(realGLHaar_inv_measurePreserving 2).lintegral_comp hF]
+  change (∫⁻ g : G2,(F ∘ Inv.inv) g ∂realGLHaar 2)=_
+  rw [realGLHaar_iwasawa_lintegral 2 (F ∘ Inv.inv) (hF.comp continuous_inv.measurable)]
   simp_rw [inverseANK2_measure4 F hF,realIwasawaDensity2_eq4,mul_assoc]
   rw [lintegral_const_mul' _ _ (by norm_num : (4:ℝ≥0∞)≠⊤)]
   congr 1

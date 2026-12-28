@@ -75,20 +75,21 @@ theorem inverseRatioMap4_hasFDerivAt (q : V2) (hq : q∈P2) :
   have h01 := h0.mul h1
   have hleft := (hasFDerivAt_inv (𝕜:=ℝ) (mul_ne_zero (hq 0).ne' (hq 1).ne')).comp q h01
   have hright := (hasFDerivAt_inv (𝕜:=ℝ) (hq 0).ne').comp q h0
-  apply hasFDerivAt_pi.mpr
+  apply hasFDerivAt_pi''
   intro i
   fin_cases i
   · change HasFDerivAt (fun q : V2=>(q 0*q 1)⁻¹) _ q
     apply hleft.congr_fderiv
     ext v
-    simp [inverseRatioDiff4,inverseRatioDiffMat4,ratioProj4,Matrix.toLin'_apply,Matrix.mulVec,dotProduct,
+    simp [inverseRatioDiff4,inverseRatioDiffMat4,ratioProj4,Matrix.toLin'_apply,dotProduct,
       Fin.sum_univ_two,ContinuousLinearMap.comp_apply,ContinuousLinearMap.toSpanSingleton_apply]
     ring
   · change HasFDerivAt (fun q : V2=>(q 0)⁻¹) _ q
     apply hright.congr_fderiv
     ext v
-    simp [inverseRatioDiff4,inverseRatioDiffMat4,ratioProj4,Matrix.toLin'_apply,Matrix.mulVec,dotProduct,
+    simp [inverseRatioDiff4,inverseRatioDiffMat4,ratioProj4,Matrix.toLin'_apply,dotProduct,
       Fin.sum_univ_two,ContinuousLinearMap.comp_apply,ContinuousLinearMap.toSpanSingleton_apply]
+    ring
 
 theorem inverseRatioDiff4_abs_det (q : V2) (hq : q∈P2) :
     |(inverseRatioDiff4 q).det|=(q 0^3*q 1^2)⁻¹ := by
@@ -96,7 +97,7 @@ theorem inverseRatioDiff4_abs_det (q : V2) (hq : q∈P2) :
     exact LinearMap.det_toLin' _]
   rw [Matrix.det_fin_two]
   simp [inverseRatioDiffMat4]
-  rw [abs_of_nonneg (by positivity : 0≤((q 0*q 1)⁻¹^2*q 0*((q 0)⁻¹^2)))]
+  rw [abs_of_pos (hq 0),abs_of_pos (hq 1)]
   field_simp [(hq 0).ne',(hq 1).ne']
 
 /-- The exact radial/ratio change of variables in the upper Iwasawa
@@ -111,7 +112,8 @@ theorem inverseRatio_density_lintegral4 (F : V2→ℝ≥0∞) :
   rw [inverseRatioMap4_image]
   apply setLIntegral_congr_fun (isOpen_positiveDiagonal 2).measurableSet
   intro q hq
-  rw [inverseRatioDiff4_abs_det q hq,←mul_assoc,←ENNReal.ofReal_mul (by positivity)]
+  change ENNReal.ofReal |(inverseRatioDiff4 q).det| * (ENNReal.ofReal ((inverseRatioMap4 q 0)^2)⁻¹*F (inverseRatioMap4 q))=_
+  rw [inverseRatioDiff4_abs_det q hq,←mul_assoc,←ENNReal.ofReal_mul (inv_nonneg.mpr (mul_nonneg (pow_nonneg (hq 0).le _) (sq_nonneg _)))]
   congr 2
   simp [inverseRatioMap4]
   field_simp [(hq 0).ne',(hq 1).ne']

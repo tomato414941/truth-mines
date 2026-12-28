@@ -95,7 +95,9 @@ theorem positiveBlockChart4_preserving :
   rw [h₄.map_comap,Subtype.range_coe,←twoBlockDiagonalChart4_preimage,
     ←twoBlockDiagonalChart4.measurableEmbedding.restrict_map,twoBlockDiagonalChart4_preserving.map_eq]
   rw [←Measure.map_prod_map _ _ h₂.measurable h₂.measurable]
-  simp only [h₂.map_comap,Subtype.range_coe,←Measure.prod_restrict]
+  simp only [h₂.map_comap,Subtype.range_coe]
+  change ((volume : Measure V2).prod volume).restrict (P2 ×ˢ P2)=_
+  exact (Measure.prod_restrict P2 P2).symm
 
 theorem positiveBlockChart4_density (a : P4) :
     positiveTorusDensityANK a=positiveTorusDensityANK (positiveBlockChart4 a).1*

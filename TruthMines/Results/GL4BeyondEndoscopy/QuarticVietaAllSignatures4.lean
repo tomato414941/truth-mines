@@ -159,7 +159,9 @@ theorem fullQuarticVietaDiff_det4 (τ₁ τ₂ : Bool) (x : V4) :
         ((if τ₁ then 4*x 1 else x 0-x 1)*(if τ₂ then 4*x 3 else x 2-x 3)) := by
   dsimp only
   change ((quadraticProductDiff4 _).toLinearMap.comp (quarticPairDiff4 τ₁ τ₂ x).toLinearMap).det=_
-  rw [LinearMap.det_comp,quadraticProductDiff_det4,quarticPairDiff_det4]
+  rw [LinearMap.det_comp]
+  change (quadraticProductDiff4 _).det*(quarticPairDiff4 τ₁ τ₂ x).det=_
+  rw [quadraticProductDiff_det4,quarticPairDiff_det4]
 
 /-- Exact mixed signature determinant with real roots a,b and
 complex pair r ± i y. -/
