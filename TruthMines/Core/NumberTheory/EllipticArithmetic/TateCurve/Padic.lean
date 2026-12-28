@@ -17,7 +17,8 @@ Over any complete nonarchimedean (ultrametric) normed field `K` (including `ℚ_
 **all** primes `p ≥ 2`, with no exclusion of `p = 2` or `p = 3`), this module constructs the
 convergent `p`-adic Tate elliptic curve `E_q` (`0 < ‖q‖ < 1`) directly as a genuine Mathlib
 `WeierstrassCurve K` and establishes ultrametric Banach-contraction inversion of the `j`-series for
-every elliptic curve `E` with multiplicative reduction (`1 < ‖E.j‖`):
+every elliptic curve `E` with `1 < ‖E.j‖` (the potentially
+multiplicative condition over local fields):
 
 1. **Integral Tate Coefficient Divisibility (`twelve_dvd_five_cube_add_seven_fifth`)**:
    For every `n : ℕ`, `12 ∣ 5 * n³ + 7 * n⁵`, so both `a₄(q) = -5 s₃(q)` and

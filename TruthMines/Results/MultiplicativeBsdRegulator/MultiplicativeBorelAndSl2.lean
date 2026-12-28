@@ -15,8 +15,9 @@ set_option autoImplicit false
 /-!
 # Multiplicative Borel–`SL₂` Dichotomy, Perfectness, and Vélu Exponential Cutoff
 
-For an elliptic curve `E / ℚ` with multiplicative reduction `v_p(j(E)) = -n_p < 0`, local Tate
-uniformization `E_{q_E}` (`PadicTateCurve`, `TateUniformizationAndTorsion`) equips the mod-`ℓ`
+For an elliptic curve `E / ℚ` with potentially multiplicative reduction `v_p(j(E)) = -n_p < 0`, local Tate
+uniformization `E_{q_E}` (`Core.NumberTheory.EllipticArithmetic.TateCurve.Padic`,
+`Core.NumberTheory.EllipticArithmetic.TateCurve.Coordinates`) equips the mod-`ℓ`
 Galois image (`ℓ ∤ 6 p n_p Δ`) with the upper unipotent transvection group `U_ℓ⁺` fixing the
 unique local Tate `μ_ℓ`-line `L_{1, ℓ} ⊂ E[ℓ]`. This module proves the Borel–`SL₂` generation
 criterion, `SL(2, ZMod ℓ)` perfectness (`ℓ ≥ 5`), and the exponential-vs-polynomial Vélu cutoff.
