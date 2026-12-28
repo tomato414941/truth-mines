@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.Depth.Basic
 public import Mathlib.RingTheory.Ideal.Cotangent
+public import TruthMines.Core.RingTheory.LocalHomological.Betti
 public import TruthMines.Core.RingTheory.LocalHomological.Codepth.Complexity
 public import Mathlib.Basic.Real.Basic
 
