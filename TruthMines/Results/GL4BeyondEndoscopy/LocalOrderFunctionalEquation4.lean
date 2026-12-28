@@ -96,7 +96,6 @@ private theorem unitMeanDual_weightedSum4 (t : T) (X : ℂ) :
   have hn : (Fintype.card U : ℂ)≠0 :=
     Nat.cast_ne_zero.mpr Fintype.card_ne_zero
   rw [mul_comm, mul_div_cancel_right₀ _ hn]
-  rfl
 
 private theorem eval_truncatedShell4 (t : T) (X : ℂ) :
     X^(∑ w : W, localProductInertiaDegree4 P v w*(t w).val) *
@@ -106,8 +105,11 @@ private theorem eval_truncatedShell4 (t : T) (X : ℂ) :
   apply Finset.prod_congr rfl
   intro w _
   unfold localTruncatedTailFactor4 conductorShellWeight4
-  dsimp [localOrderTailCutoff4]
-  split_ifs <;> simp [pow_mul]
+  dsimp only [localOrderTailCutoff4]
+  rw [pow_mul]
+  by_cases h : (t w).val<d w
+  · rw [ite_eq_left h,ite_eq_left h,Polynomial.eval_sub,Polynomial.eval_one,Polynomial.eval_pow,Polynomial.eval_X]
+  · rw [ite_eq_right h,ite_eq_right h,Polynomial.eval_one]
 
 /-- The genuine polynomial numerator, written as a sum of dual lattice
 shell polynomials. No choice of unit representative enters the result. -/
@@ -121,8 +123,9 @@ theorem localOrderShiftedEulerNumerator4_shells (X : ℂ) :
           ∏ w : W, localTruncatedTailFactor4 P v hP w (t w) else 0).eval X =
       (X^ℓ M * (if localValuationValid4 P v hP M (fun w => (t w).val) then 1 else 0)) * g t := by
     split_ifs
-    · rw [Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_X,localTruncatedTupleWeight4,
-        pow_add,mul_one,mul_assoc,eval_truncatedShell4 P v hP t X]
+    · rw [Polynomial.eval_mul,Polynomial.eval_pow,Polynomial.eval_X,mul_one]
+      change X^(ℓ M + ∑ w : W,localProductInertiaDegree4 P v w*(t w).val) * _ = _
+      rw [pow_add,mul_assoc,eval_truncatedShell4 P v hP t X]
       rfl
     · simp
   unfold localOrderShiftedEulerNumerator4 localConductorShellPolynomial4
@@ -134,8 +137,8 @@ theorem localOrderShiftedEulerNumerator4_shells (X : ℂ) :
   conv_rhs => rw [Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro t _
-  change (∑ M : L, (X^ℓ M * (if localValuationValid4 P v hP M
-    (fun w => (t w).val) then 1 else 0)) * g t) =
+  change (∑ M : L, X^ℓ M * ((if localValuationValid4 P v hP M
+    (fun w => (t w).val) then 1 else 0) * g t)) =
     ∑ M : L, X^ℓ M * ((localConductorUnitMean4 P v hP ((D M.carrier).map ϕ) t : ℂ)*g t)
   simp_rw [←mul_assoc]
   rw [←Finset.sum_mul,←Finset.sum_mul,unitMeanDual_weightedSum4 P v hP]
@@ -233,7 +236,6 @@ theorem localOrderEulerNumerator4_functional (X : ℂ) (hX : X≠0) :
   have hq : (q : ℂ)≠0 := Nat.cast_ne_zero.mpr (rationalLocalAbsNorm_prime4 v).ne_zero
   simp only [show 2*δ=δ+δ by omega,show 4*δ=δ+δ+δ+δ by omega, pow_add,inv_pow,mul_pow]
   field_simp
-  ring
 
 end Local
 end TruthMines.Results.GL4BeyondEndoscopy
