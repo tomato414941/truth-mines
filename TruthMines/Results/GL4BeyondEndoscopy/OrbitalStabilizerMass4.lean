@@ -69,7 +69,7 @@ theorem orbitalIntegerUnitSubgroup4_carrier :
 
 /-- The actual subgroup fixing a hyperspecial right coset. -/
 def orbitalLatticeStabilizer4 (g : G) : Subgroup C :=
-  (K).comap ((MulAut.conj g⁻¹).toMonoidHom.comp C.subtype)
+  (K).comap ((MulAut.conj g⁻¹).toMonoidHom.comp (C).subtype)
 
 theorem orbitalLatticeStabilizer4_carrier (g : G) :
     (orbitalLatticeStabilizer4 v γ g : Set C)=compactStabilizer C K g := by
@@ -156,10 +156,10 @@ theorem orbitalStabilizerMass4 (M : N) :
   let : IsMulLeftInvariant ν := IsMulLeftInvariant.comap η (f := (U).subtype)
     (MeasurableEmbedding.subtype_coe hUo.measurableSet)
   have hν : ν Set.univ=1 := by
-    rw [show ν=Measure.comap Subtype.val η from rfl,Measure.comap_subtype_coe_apply hUo.measurableSet,
+    rw [show ν=Measure.comap Subtype.val η from rfl,(MeasurableEmbedding.subtype_coe hUo.measurableSet).comap_apply,
       Set.image_univ,Subtype.range_coe,hU]
   have hνJ : ν (J : Set U)=η (S : Set C) := by
-    rw [show ν=Measure.comap Subtype.val η from rfl,Measure.comap_subtype_coe_apply hUo.measurableSet]
+    rw [show ν=Measure.comap Subtype.val η from rfl,(MeasurableEmbedding.subtype_coe hUo.measurableSet).comap_apply]
     congr 1
     ext c
     exact ⟨fun ⟨x,hx,rfl⟩ => hx,fun hc => ⟨⟨c,hSJ hc⟩,hc,rfl⟩⟩
