@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.UnipotentTriangularConjugation4
+public import TruthMines.Results.GL4BeyondEndoscopy.RealANKHaar4
 public import TruthMines.Core.NumberTheory.Automorphic.GodementJacquet.RealHaarDensity
 public import TruthMines.Core.NumberTheory.Automorphic.RealWhittaker.RankStepRows
 
@@ -52,11 +53,10 @@ theorem realGLWeighted4_exact_Haar :
   rw [h,smul_smul,← ENNReal.ofReal_mul (by positivity),mul_inv_cancel₀ (by positivity),
     ENNReal.ofReal_one,one_smul]
 
-def positiveDiagonalUnits4 (a : positiveDiagonal 4) : Fin 4 → ℝˣ :=
-  fun i => Units.mk0 (a.val i) (a.property i).ne'
+abbrev positiveDiagonalUnits4 (a : positiveDiagonal 4) : Fin 4 → ℝˣ := positiveDiagonalUnitsANK a
 
 theorem positiveDiagonalGL_eq4 (a : positiveDiagonal 4) :
-    positiveDiagonalGL a = Gn.diag (positiveDiagonalUnits4 a) := rfl
+    positiveDiagonalGL a = Gn.diag (positiveDiagonalUnits4 a) := positiveDiagonalGL_eqANK a
 
 theorem positiveDiagonalGL_splitTorus4 (a : positiveDiagonal 4) :
     positiveDiagonalGL a ∈ splitTorus4 := by
@@ -64,92 +64,16 @@ theorem positiveDiagonalGL_splitTorus4 (a : positiveDiagonal 4) :
   apply Units.ext
   rfl
 
-/-- Positive torus product Haar density without the sign multiplicity. -/
-def positiveTorusDensity4 (a : positiveDiagonal 4) : ℝ≥0∞ :=
-  ENNReal.ofReal (∏ i : Fin 4, (a.val i)⁻¹)
+abbrev positiveTorusDensity4 (a : positiveDiagonal 4) : ℝ≥0∞ := positiveTorusDensityANK a
 
 theorem measurable_positiveTorusDensity4 : Measurable positiveTorusDensity4 :=
-  (Finset.measurable_prod _ (fun i _ =>
-    ((measurable_pi_apply i).comp measurable_subtype_coe).inv)).ennreal_ofReal
+  measurable_positiveTorusDensityANK
 
-private theorem realIwasawaDensity4_fact (a : positiveDiagonal 4) :
-    realIwasawaDensity a =
-      16 * positiveTorusDensity4 a * ENNReal.ofReal (rootJacobian (positiveDiagonalUnits4 a)) := by
-  have h : ∏ i : Fin 4, (2:ℝ) / a.val i = 16 * ∏ i : Fin 4, (a.val i)⁻¹ := by
-    rw [show (fun i : Fin 4 => (2:ℝ)/a.val i) = fun i => 2*(a.val i)⁻¹ from funext fun _ => div_eq_mul_inv _ _,
-      Finset.prod_mul_distrib]
-    norm_num
-  have ha : 0 ≤ ∏ i : Fin 4, (a.val i)⁻¹ := Finset.prod_nonneg fun i _ => inv_nonneg.mpr (a.property i).le
-  rw [realIwasawaDensity,h,← show rootJacobian (positiveDiagonalUnits4 a) =
-      ∏ p : Unitriangular.UpperIndex 4, a.val p.val.2 / a.val p.val.1 from rfl,
-    ENNReal.ofReal_mul (mul_nonneg (by norm_num : 0≤(16:ℝ)) ha),ENNReal.ofReal_mul (by norm_num : 0 ≤ (16:ℝ)),
-    positiveTorusDensity4]
-  norm_num
+theorem continuous_positiveDiagonalGL4 : Continuous (fun a : positiveDiagonal 4 => positiveDiagonalGL a) :=
+  continuous_positiveDiagonalGL_ANK
 
-theorem continuous_positiveDiagonalGL4 : Continuous (fun a : positiveDiagonal 4 => positiveDiagonalGL a) := by
-  apply (realGL_chart 4).isEmbedding.isInducing.continuous_iff.mpr
-  change Continuous (fun a : positiveDiagonal 4 => Matrix.diagonal a.val)
-  apply continuous_matrix
-  intro i j
-  by_cases hij : i=j
-  · subst j
-    simp only [Matrix.diagonal_apply_eq]
-    exact (continuous_apply i).comp continuous_subtype_val
-  · simp only [Matrix.diagonal_apply_ne _ hij]
-    exact continuous_const
-
-theorem continuous_rootGL4 : Continuous (fun u : UpperCoordinates 4 => (rootChart 4 u).val) := by
-  apply (realGL_chart 4).isEmbedding.isInducing.continuous_iff.mpr
-  change Continuous (fun u : UpperCoordinates 4 => (Unitriangular.ofUpper u).toMatrix)
-  apply continuous_matrix
-  intro i j
-  by_cases hij : i < j
-  · simp only [Unitriangular.ofUpper_apply _ hij]
-    exact continuous_apply _
-  · by_cases he : i=j
-    · subst j; simp [Unitriangular.ofUpper]; exact continuous_const
-    · have hm (u : UpperCoordinates 4) : (Unitriangular.ofUpper u).toMatrix i j = 0 := by
-        simp [Unitriangular.ofUpper,hij,he]
-      simp_rw [hm]
-      exact continuous_const
-
-private theorem iwasawa_NA_to_AN_factor4 (F : RealGL4 → ℝ≥0∞) (hF : Measurable F)
-    (a : positiveDiagonal 4) :
-    realIwasawaDensity a * (∫⁻ u : UpperCoordinates 4, ∫⁻ k : orthInGL 4,
-      F ((rootChart 4 u).val*positiveDiagonalGL a*k.val) ∂realCompactHaar 4) =
-      16 * (positiveTorusDensity4 a * ∫⁻ u : UpperCoordinates 4, ∫⁻ k : orthInGL 4,
-        F (positiveDiagonalGL a*(rootChart 4 u).val*k.val) ∂realCompactHaar 4) := by
-  let : IsProbabilityMeasure (realCompactHaar 4) := realCompactHaar_isProbability 4
-  let d := positiveDiagonalUnits4 a
-  let J := rootJacobian d
-  have hJ : 0 < J := Finset.prod_pos fun p _ => div_pos (a.property p.val.2) (a.property p.val.1)
-  let G (p : UpperCoordinates 4 × orthInGL 4) := F (positiveDiagonalGL a*(rootChart 4 p.1).val*p.2.val)
-  have hG : Measurable G := hF.comp
-    ((continuous_const.mul (continuous_rootGL4.comp continuous_fst)).mul
-      (continuous_subtype_val.comp continuous_snd)).measurable
-  let Q (u : UpperCoordinates 4) := ∫⁻ k : orthInGL 4, G (u,k) ∂realCompactHaar 4
-  have hQ : Measurable Q := hG.lintegral_prod_right'
-  have hr (u : UpperCoordinates 4) (k : orthInGL 4) :
-      F ((rootChart 4 u).val*positiveDiagonalGL a*k.val) = G (rescaleEntries d u,k) := by
-    change _ = F (positiveDiagonalGL a*(rootChart 4 (rescaleEntries d u)).val*k.val)
-    rw [rescaleEntries_group,positiveDiagonalGL_eq4]
-    congr 1
-    change (rootChart 4 u).val*Gn.diag d*k.val =
-      Gn.diag d*((Gn.diag d)⁻¹*(rootChart 4 u).val*Gn.diag d)*k.val
-    group
-  have hI : (∫⁻ u : UpperCoordinates 4, ∫⁻ k : orthInGL 4,
-      F ((rootChart 4 u).val*positiveDiagonalGL a*k.val) ∂realCompactHaar 4) =
-      ∫⁻ u, Q (rescaleEntries d u) := by
-    simp_rw [hr]
-    rfl
-  rw [hI,← lintegral_map hQ (measurable_rescaleEntries d),map_rescaleEntries d,
-    lintegral_smul_measure,smul_eq_mul,abs_of_nonneg (inv_nonneg.mpr hJ.le),
-    realIwasawaDensity4_fact]
-  change 16 * positiveTorusDensity4 a * ENNReal.ofReal J *
-    (ENNReal.ofReal J⁻¹ * ∫⁻ u, Q u) = _
-  rw [mul_assoc (16*positiveTorusDensity4 a),← mul_assoc (ENNReal.ofReal J),
-    ← ENNReal.ofReal_mul hJ.le,mul_inv_cancel₀ hJ.ne',ENNReal.ofReal_one,one_mul]
-  exact mul_assoc _ _ _
+theorem continuous_rootGL4 : Continuous (fun u : UpperCoordinates 4 => (rootChart 4 u).val) :=
+  continuous_rootGL_ANK
 
 /-- Exact actual ANK nonnegative integration, with native N coordinates,
 probability K and the full signed diagonal calibration. -/
@@ -159,8 +83,8 @@ theorem realGLWeighted4_AN_lintegral (F : RealGL4 → ℝ≥0∞) (hF : Measurab
         (∫⁻ a, positiveTorusDensity4 a * (∫⁻ u : UpperCoordinates 4, ∫⁻ k : orthInGL 4,
           F (positiveDiagonalGL a * (rootChart 4 u).val * k.val) ∂realCompactHaar 4)
           ∂positiveDiagonalLebesgue 4) := by
-  rw [realGLWeighted4_exact_Haar,lintegral_smul_measure,smul_eq_mul,realGLHaar_iwasawa_lintegral 4 F hF]
-  simp_rw [iwasawa_NA_to_AN_factor4 F hF]
-  rw [lintegral_const_mul' 16 _ (by norm_num),← mul_assoc]
+  rw [realGLWeighted4_exact_Haar,lintegral_smul_measure,smul_eq_mul,realGLHaar_ANK_lintegral F hF]
+  norm_num
+  rw [mul_assoc]
 
 end TruthMines.Results.GL4BeyondEndoscopy
