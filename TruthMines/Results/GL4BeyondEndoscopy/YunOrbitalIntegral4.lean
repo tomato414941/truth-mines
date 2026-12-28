@@ -39,9 +39,10 @@ local notation "a₀" => embedFinitePlaceGL4 v γ
 local notation "η" => localCentralizerHaar4 v γ
 local notation "f₀" => normalizedOrbitalDoubleCoset4 P v hP γ hγ
 
+include hγ
+
 /-- Weighted double-coset mass is the number of all genuine normalized
 lattices, with no restriction to good reduction or maximal orders. -/
-include hγ in
 theorem orbitalDoubleCosetMassSum4 :
     ∑' i : D, (η (compactStabilizer C K i.out))⁻¹ *
       (if i.out⁻¹*a₀*i.out∈GodementJacquet.integralMatrixTest v then (1:ℝ≥0∞) else 0) =
@@ -87,7 +88,6 @@ theorem orbitalDoubleCosetMassSum4 :
 /-- Yun's normalized orbital integral of the integral matrix cutoff
 equals the exact order numerator at one. The quotient here is the
 frozen actual Haar quotient, not a combinatorial replacement. -/
-include hγ in
 theorem yunOrbitalIntegral4 :
     padicOrbitalIntegral4 v γ (fun g => if g∈GodementJacquet.integralMatrixTest v then 1 else 0) =
       (localOrderEulerNumerator4 P v hP).eval 1 := by
@@ -112,7 +112,6 @@ theorem yunOrbitalIntegral4 :
   have hq : qf=S.indicator (fun _ => (1:ℝ≥0∞)) := by
     funext q
     obtain ⟨g,rfl⟩ := inverseCoset_surj C q
-    change qf (inverseCoset C g)=_
     have he : qf (inverseCoset C g)=f g := descend_inverseCoset C f hC g
     by_cases hg : g⁻¹*a₀*g∈GodementJacquet.integralMatrixTest v
     · have hm : inverseCoset C g∈S := by change qf (inverseCoset C g)=1; rw [he]; exact ite_eq_left hg
