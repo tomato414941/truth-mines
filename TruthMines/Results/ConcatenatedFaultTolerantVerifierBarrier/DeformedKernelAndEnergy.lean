@@ -757,7 +757,7 @@ theorem abnBellProj_mul_same {n D : ℕ} (ℓ : Fin D) (j : Fin n) (p q : ABNBel
           dsimp [mkZ]; simp [hne, hb_eq ℓ' j' h hne]
         have hab0 : (mkZ ab).1 (ℓ, j, 0) = ab.1 := by dsimp [mkZ]; simp
         have hab1 : (mkZ ab).1 (ℓ, j, 1) = ab.2 := by dsimp [mkZ]; simp
-        rw [if_pos h1, if_pos h2, hab0, hab1]
+        rw [ite_eq_left h1, ite_eq_left h2, hab0, hab1]
       · rintro ⟨a₁, a₂⟩ ⟨b₁, b₂⟩ heq
         have h0 := congrFun (congrArg Prod.fst heq) (ℓ, j, 0)
         have h1 := congrFun (congrArg Prod.fst heq) (ℓ, j, 1)
@@ -767,7 +767,7 @@ theorem abnBellProj_mul_same {n D : ℕ} (ℓ : Fin D) (j : Fin n) (p q : ABNBel
         have hxz : x.2 = z.2 ∧ ∀ (ℓ' : Fin D) (j' : Fin n) (h : Fin 2),
             (ℓ', j') ≠ (ℓ, j) → x.1 (ℓ', j', h) = z.1 (ℓ', j', h) := by
           by_contra hc
-          rw [if_neg hc, zero_mul] at hne
+          rw [ite_eq_right hc, zero_mul] at hne
           exact hne rfl
         refine ⟨(z.1 (ℓ, j, 0), z.1 (ℓ, j, 1)), ?_⟩
         apply Prod.ext
@@ -793,7 +793,7 @@ theorem abnBellProj_mul_same {n D : ℕ} (ℓ : Fin D) (j : Fin n) (p q : ABNBel
     by_cases hpq : p = q
     · subst hpq
       simp only [↓reduceIte, mul_one, Matrix.of_apply]
-      rw [if_pos ⟨hy_eq, hb_eq⟩]
+      rw [ite_eq_left ⟨hy_eq, hb_eq⟩]
     · simp [hpq]
   · have hzero : ∀ z : ABNSystem n D,
         (if x.2 = z.2 ∧ ∀ (ℓ' : Fin D) (j' : Fin n) (h : Fin 2),
@@ -811,11 +811,11 @@ theorem abnBellProj_mul_same {n D : ℕ} (ℓ : Fin D) (j : Fin n) (p q : ABNBel
             (ℓ', j') ≠ (ℓ, j) → z.1 (ℓ', j', h) = y.1 (ℓ', j', h)) := by
           intro hc
           exact hxy ⟨h1.1.trans hc.1, fun ℓ' j' h hne => (h1.2 ℓ' j' h hne).trans (hc.2 ℓ' j' h hne)⟩
-        rw [if_neg h2, mul_zero]
-      · rw [if_neg h1, zero_mul]
+        rw [ite_eq_right h2, mul_zero]
+      · rw [ite_eq_right h1, zero_mul]
     simp_rw [hzero, Finset.sum_const_zero]
     by_cases hpq : p = q
-    · subst hpq; simp only [↓reduceIte, Matrix.of_apply, if_neg hxy]
+    · subst hpq; simp only [↓reduceIte, Matrix.of_apply, ite_eq_right hxy]
     · simp [hpq]
 
 /-- Completeness `∑_p |Φ_p⟩⟨Φ_p| = 1` of the four shifted-EPR Bell projectors at `(ℓ, j)`. -/
@@ -835,10 +835,10 @@ theorem sum_abnBellProj_eq_one {n D : ℕ} (ℓ : Fin D) (j : Fin n) :
   simp only [Matrix.sum_apply, abnBellProj, Matrix.of_apply, Matrix.one_apply]
   by_cases hxy : x.2 = y.2 ∧
       ∀ (ℓ' : Fin D) (j' : Fin n) (h : Fin 2), (ℓ', j') ≠ (ℓ, j) → x.1 (ℓ', j', h) = y.1 (ℓ', j', h)
-  · simp_rw [if_pos hxy]
+  · simp_rw [ite_eq_left hxy]
     rw [ABNBellLabel.sum_vec_mul_star_vec]
     by_cases heq : (x.1 (ℓ, j, 0), x.1 (ℓ, j, 1)) = (y.1 (ℓ, j, 0), y.1 (ℓ, j, 1))
-    · rw [if_pos heq]
+    · rw [ite_eq_left heq]
       have hx_eq_y : x = y := by
         apply Prod.ext
         · funext ⟨l, w, h⟩
@@ -849,16 +849,16 @@ theorem sum_abnBellProj_eq_one {n D : ℕ} (ℓ : Fin D) (j : Fin n) :
             · exact (Prod.mk.inj heq).2
           · exact hxy.2 l w h hlw
         · exact hxy.1
-      rw [if_pos hx_eq_y]
-    · rw [if_neg heq]
+      rw [ite_eq_left hx_eq_y]
+    · rw [ite_eq_right heq]
       have hne : x ≠ y := by
         intro h; subst h; exact heq rfl
-      rw [if_neg hne]
-  · simp_rw [if_neg hxy, Finset.sum_const_zero]
+      rw [ite_eq_right hne]
+  · simp_rw [ite_eq_right hxy, Finset.sum_const_zero]
     have hne : x ≠ y := by
       intro h; subst h
       exact hxy ⟨rfl, fun _ _ _ _ => rfl⟩
-    rw [if_neg hne]
+    rw [ite_eq_right hne]
 
 /-- Explicit inverse `δ⁻¹ |Φ_I⟩⟨Φ_I| + ∑_{p ≠ I} |Φ_p⟩⟨Φ_p|` of `abnLambda ℓ j δ` when `δ ≠ 0`. -/
 def abnLambdaInv {n D : ℕ} (ℓ : Fin D) (j : Fin n) (δ : ℝ) : ABNMat n D :=
@@ -1238,24 +1238,24 @@ private theorem sum_layer_bell_pauli_contract {n : ℕ}
     · rcases h with ⟨rfl, rfl⟩
       simp only [and_self, ↓reduceIte, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
       ring
-    · rw [if_neg h]
+    · rw [ite_eq_right h]
       have hex : ∃ j₀ : Fin n, ¬ (b0 j₀ = w j₀ ∧ b1 j₀ = u j₀) := by
         by_contra hall; push Not at hall
         exact h ⟨funext fun j => (hall j).1, funext fun j => (hall j).2⟩
       rcases hex with ⟨j₀, hj₀⟩
-      rw [Finset.prod_eq_zero (Finset.mem_univ j₀) (if_neg hj₀), mul_zero]
+      rw [Finset.prod_eq_zero (Finset.mem_univ j₀) (ite_eq_right hj₀), mul_zero]
   simp_rw [hinner]
   rw [Finset.sum_eq_single b1]
   · rw [Finset.sum_eq_single b0]
     · simp
     · intro w _ hw
       have hn : ¬ (b0 = w ∧ b1 = b1) := fun hc => hw hc.1.symm
-      exact if_neg hn
+      exact ite_eq_right hn
     · intro h; exact absurd (Finset.mem_univ b0) h
   · intro u _ hu
     refine Finset.sum_eq_zero fun w _ => ?_
     have hn : ¬ (b0 = w ∧ b1 = u) := fun hc => hu hc.2.symm
-    exact if_neg hn
+    exact ite_eq_right hn
   · intro h; exact absurd (Finset.mem_univ b1) h
 
 private theorem abnCustomPrefix_congr {n D : ℕ}
@@ -1339,11 +1339,11 @@ private theorem sum_bell_abnCustomPrefix_eq_rawStepHistory {n D : ℕ}
             · funext ⟨i, j⟩
               dsimp only
               have hi : (i.castSucc).1 < k + 1 := i.2
-              rw [dif_pos hi]; rfl
+              rw [dite_eq_left hi]; rfl
             · funext j
               dsimp only
               have hn : ¬ ((Fin.last (k + 1)).1 < k + 1) := Nat.lt_irrefl (k + 1)
-              rw [dif_neg hn] }
+              rw [dite_eq_right hn] }
       rw [← Equiv.sum_comp eStep.symm, Fintype.sum_prod_type]
       have hterm : ∀ (P₀ : Fin (k + 1) × Fin n → ABNBellLabel) (Q : Fin n → ABNBellLabel),
           (∏ loc : Fin (k + 2) × Fin n,
@@ -1376,11 +1376,11 @@ private theorem sum_bell_abnCustomPrefix_eq_rawStepHistory {n D : ℕ}
           · refine Finset.prod_congr rfl fun i _ => Finset.prod_congr rfl fun j _ => ?_
             have hi : (i.castSucc).1 < k + 1 := i.2
             dsimp only [eStep, Equiv.coe_fn_symm_mk]
-            rw [dif_pos hi]; rfl
+            rw [dite_eq_left hi]; rfl
           · refine Finset.prod_congr rfl fun j _ => ?_
             have hn : ¬ ((Fin.last (k + 1)).1 < k + 1) := Nat.lt_irrefl (k + 1)
             dsimp only [eStep, Equiv.coe_fn_symm_mk]
-            rw [dif_neg hn]; rfl
+            rw [dite_eq_right hn]; rfl
         rw [hprod_split, mul_assoc]
         congr 1; congr 1
         conv_lhs => rw [abnCustomPrefix]
@@ -1391,7 +1391,7 @@ private theorem sum_bell_abnCustomPrefix_eq_rawStepHistory {n D : ℕ}
           have h1 : k + 1 < k + 2 := Nat.lt_succ_self (k + 1)
           have hn : ¬ (k + 1 < k + 1) := Nat.lt_irrefl (k + 1)
           dsimp only [eStep, Equiv.coe_fn_symm_mk]
-          rw [dif_pos h1, dif_neg hn]
+          rw [dite_eq_left h1, dite_eq_right hn]
         have hpre : abnCustomPrefix W
             (fun loc => if h : loc.1.1 < k + 2 then eStep.symm (P₀, Q) (⟨loc.1.1, h⟩, loc.2) else .bI)
             (k + 1) (Nat.le_of_succ_le hk) ξ =
@@ -1401,7 +1401,7 @@ private theorem sum_bell_abnCustomPrefix_eq_rawStepHistory {n D : ℕ}
           refine abnCustomPrefix_congr W ξ (k + 1) (Nat.le_of_succ_le hk) fun ℓ j hlt => ?_
           have hlt2 : ℓ.1 < k + 2 := Nat.lt_succ_of_lt hlt
           dsimp only [eStep, Equiv.coe_fn_symm_mk]
-          rw [dif_pos hlt2, dif_pos hlt, dif_pos hlt]
+          rw [dite_eq_left hlt2, dite_eq_left hlt, dite_eq_left hlt]
         rw [hQ, hpre]
       simp_rw [hterm, ← Finset.mul_sum, sum_layer_bell_pauli_contract]
       have hfactor : ∀ P₀ : Fin (k + 1) × Fin n → ABNBellLabel,
@@ -1505,10 +1505,10 @@ private theorem abnBellProj_mul_comm_inProj {n D : ℕ} (ℓ0 : Fin D) (j0 : Fin
   simp only [Matrix.of_apply]
   by_cases hxy : x.2 = y.2 ∧
       ∀ (ℓ' : Fin D) (j' : Fin n) (h : Fin 2), (ℓ', j') ≠ (ℓ, j) → x.1 (ℓ', j', h) = y.1 (ℓ', j', h)
-  · rw [if_pos hxy]
+  · rw [ite_eq_left hxy]
     have h0 : x.1 (ℓ0, j0, 0) = y.1 (ℓ0, j0, 0) := hxy.2 ℓ0 j0 0 hne.symm
     rw [h0, mul_comm]
-  · rw [if_neg hxy, zero_mul, mul_zero]
+  · rw [ite_eq_right hxy, zero_mul, mul_zero]
 
 private theorem abnLambda_mul_comm_inProj {n D : ℕ} (ℓ0 : Fin D) (j0 : Fin n)
     {ℓ : Fin D} {j : Fin n} (hne : (ℓ, j) ≠ (ℓ0, j0)) (δ : ℝ) :
@@ -1574,7 +1574,7 @@ private theorem abnBellProj_mul_comm_bulkChoi {n D : ℕ} (ℓ : Fin D) (hlt : �
           · rcases Prod.mk.inj hlw with ⟨rfl, rfl⟩
             simp only [↓reduceIte]; fin_cases h <;> rfl
           · simp only [hlw, ↓reduceIte]; exact hmatch.2 l₁ w₁ h hlw hn1 hn2 hn3 hn4
-        rw [if_pos hz1, if_pos hz2]
+        rw [ite_eq_left hz1, ite_eq_left hz2]
         have ha0 : z₀.1 (l, w, 0) = y.1 (l, w, 0) := by dsimp [z₀, mkL]; simp
         have ha1 : z₀.1 (l, w, 1) = y.1 (l, w, 1) := by dsimp [z₀, mkL]; simp
         have hc1 : z₀.1 (ℓ, g.j₁, 1) = x.1 (ℓ, g.j₁, 1) := by dsimp [z₀, mkL]; simp [h1.symm]
@@ -1615,8 +1615,8 @@ private theorem abnBellProj_mul_comm_bulkChoi {n D : ℕ} (ℓ : Fin D) (hlt : �
               · simp only [hlw, ↓reduceIte]
                 exact (hz1.2 l₁ w₁ h hlw).symm
             · exact hz1.1.symm
-          rw [if_neg hz2, mul_zero]
-        · rw [if_neg hz1, zero_mul]
+          rw [ite_eq_right hz2, mul_zero]
+        · rw [ite_eq_right hz1, zero_mul]
       · intro h; exact absurd (Finset.mem_univ z₀) h
     have hrhs :
         (∑ z : ABNSystem n D,
@@ -1651,7 +1651,7 @@ private theorem abnBellProj_mul_comm_bulkChoi {n D : ℕ} (ℓ : Fin D) (hlt : �
         have hz2 : z₁.2 = y.2 ∧ ∀ (ℓ₁ : Fin D) (j₁ : Fin n) (h : Fin 2),
             (ℓ₁, j₁) ≠ (l, w) → z₁.1 (ℓ₁, j₁, h) = y.1 (ℓ₁, j₁, h) := by
           refine ⟨rfl, fun ℓ₁ j₁ h hne => ?_⟩; dsimp [z₁, mkR]; simp [hne]
-        rw [if_pos hz1, if_pos hz2]
+        rw [ite_eq_left hz1, ite_eq_left hz2]
         have ha0 : z₁.1 (l, w, 0) = x.1 (l, w, 0) := by dsimp [z₁, mkR]; simp
         have ha1 : z₁.1 (l, w, 1) = x.1 (l, w, 1) := by dsimp [z₁, mkR]; simp
         have hc1 : z₁.1 (ℓ, g.j₁, 1) = y.1 (ℓ, g.j₁, 1) := by dsimp [z₁, mkR]; simp [h1.symm]
@@ -1692,8 +1692,8 @@ private theorem abnBellProj_mul_comm_bulkChoi {n D : ℕ} (ℓ : Fin D) (hlt : �
               · simp only [hlw, ↓reduceIte]
                 exact hz2.2 l₁ w₁ h hlw
             · exact hz2.1
-          rw [if_neg hz1, zero_mul]
-        · rw [if_neg hz2, mul_zero]
+          rw [ite_eq_right hz1, zero_mul]
+        · rw [ite_eq_right hz2, mul_zero]
       · intro h; exact absurd (Finset.mem_univ z₁) h
     rw [hlhs, hrhs, mul_comm]
   · have hl0 : ∀ z : ABNSystem n D,
@@ -1719,8 +1719,8 @@ private theorem abnBellProj_mul_comm_bulkChoi {n D : ℕ} (ℓ : Fin D) (hlt : �
           intro hc
           exact hmatch ⟨hz1.1.trans hc.1, fun l' w' h hlw hn1 hn2 hn3 hn4 =>
             (hz1.2 l' w' h hlw).trans (hc.2 l' w' h hn1 hn2 hn3 hn4)⟩
-        rw [if_neg hz2, mul_zero]
-      · rw [if_neg hz1, zero_mul]
+        rw [ite_eq_right hz2, mul_zero]
+      · rw [ite_eq_right hz1, zero_mul]
     have hr0 : ∀ z : ABNSystem n D,
         (if x.2 = z.2 ∧ ∀ (l₁ : Fin D) (w₁ : Fin n) (h : Fin 2),
             (l₁, w₁, h) ≠ (ℓ, g.j₁, 1) → (l₁, w₁, h) ≠ (ℓ, g.j₂, 1) →
@@ -1744,8 +1744,8 @@ private theorem abnBellProj_mul_comm_bulkChoi {n D : ℕ} (ℓ : Fin D) (hlt : �
           intro hc
           exact hmatch ⟨hz1.1.trans hc.1, fun l' w' h hlw hn1 hn2 hn3 hn4 =>
             (hz1.2 l' w' h hn1 hn2 hn3 hn4).trans (hc.2 l' w' h hlw)⟩
-        rw [if_neg hz2, mul_zero]
-      · rw [if_neg hz1, zero_mul]
+        rw [ite_eq_right hz2, mul_zero]
+      · rw [ite_eq_right hz1, zero_mul]
     rw [Finset.sum_eq_zero fun z _ => hl0 z, Finset.sum_eq_zero fun z _ => hr0 z]
 
 private theorem abnLambda_mul_comm_bulkChoi {n D : ℕ} (ℓ : Fin D) (hlt : ℓ.1 + 1 < D)
@@ -1813,7 +1813,7 @@ private theorem abnBellProj_mul_comm_finalChoi {n D : ℕ} (ℓ : Fin D)
           · rcases Prod.mk.inj hlw with ⟨rfl, rfl⟩
             simp only [↓reduceIte]; fin_cases h <;> rfl
           · simp only [hlw, ↓reduceIte]; exact hmatch.2 l₁ w₁ h hlw hn1 hn2
-        rw [if_pos hz1, if_pos hz2]
+        rw [ite_eq_left hz1, ite_eq_left hz2]
         have ha0 : z₀.1 (l, w, 0) = y.1 (l, w, 0) := by dsimp [z₀, mkL]; simp
         have ha1 : z₀.1 (l, w, 1) = y.1 (l, w, 1) := by dsimp [z₀, mkL]; simp
         have hc1 : z₀.1 (ℓ, g.j₁, 1) = x.1 (ℓ, g.j₁, 1) := by dsimp [z₀, mkL]; simp [h1.symm]
@@ -1846,8 +1846,8 @@ private theorem abnBellProj_mul_comm_finalChoi {n D : ℕ} (ℓ : Fin D)
               · simp only [hlw, ↓reduceIte]
                 exact (hz1.2 l₁ w₁ h hlw).symm
             · exact hz1.1.symm
-          rw [if_neg hz2, mul_zero]
-        · rw [if_neg hz1, zero_mul]
+          rw [ite_eq_right hz2, mul_zero]
+        · rw [ite_eq_right hz1, zero_mul]
       · intro h; exact absurd (Finset.mem_univ z₀) h
     have hrhs :
         (∑ z : ABNSystem n D,
@@ -1882,7 +1882,7 @@ private theorem abnBellProj_mul_comm_finalChoi {n D : ℕ} (ℓ : Fin D)
         have hz2 : z₁.2 = y.2 ∧ ∀ (ℓ₁ : Fin D) (j₁ : Fin n) (h : Fin 2),
             (ℓ₁, j₁) ≠ (l, w) → z₁.1 (ℓ₁, j₁, h) = y.1 (ℓ₁, j₁, h) := by
           refine ⟨rfl, fun ℓ₁ j₁ h hne => ?_⟩; dsimp [z₁, mkR]; simp [hne]
-        rw [if_pos hz1, if_pos hz2]
+        rw [ite_eq_left hz1, ite_eq_left hz2]
         have ha0 : z₁.1 (l, w, 0) = x.1 (l, w, 0) := by dsimp [z₁, mkR]; simp
         have ha1 : z₁.1 (l, w, 1) = x.1 (l, w, 1) := by dsimp [z₁, mkR]; simp
         have hc1 : z₁.1 (ℓ, g.j₁, 1) = y.1 (ℓ, g.j₁, 1) := by dsimp [z₁, mkR]; simp [h1.symm]
@@ -1915,8 +1915,8 @@ private theorem abnBellProj_mul_comm_finalChoi {n D : ℕ} (ℓ : Fin D)
               · simp only [hlw, ↓reduceIte]
                 exact hz2.2 l₁ w₁ h hlw
             · exact hz2.1
-          rw [if_neg hz1, zero_mul]
-        · rw [if_neg hz2, mul_zero]
+          rw [ite_eq_right hz1, zero_mul]
+        · rw [ite_eq_right hz2, mul_zero]
       · intro h; exact absurd (Finset.mem_univ z₁) h
     rw [hlhs, hrhs, mul_comm]
   · have hl0 : ∀ z : ABNSystem n D,
@@ -1942,8 +1942,8 @@ private theorem abnBellProj_mul_comm_finalChoi {n D : ℕ} (ℓ : Fin D)
           intro hc
           exact hmatch ⟨fun w' h1' h2' => (congrFun hz1.1 w').trans (hc.1 w' h1' h2'),
             fun l' w' h hlw hn1 hn2 => (hz1.2 l' w' h hlw).trans (hc.2 l' w' h hn1 hn2)⟩
-        rw [if_neg hz2, mul_zero]
-      · rw [if_neg hz1, zero_mul]
+        rw [ite_eq_right hz2, mul_zero]
+      · rw [ite_eq_right hz1, zero_mul]
     have hr0 : ∀ z : ABNSystem n D,
         (if (∀ w₁ : Fin n, w₁ ≠ g.j₁ → w₁ ≠ g.j₂ → x.2 w₁ = z.2 w₁) ∧
             ∀ (l₁ : Fin D) (w₁ : Fin n) (h : Fin 2),
@@ -1967,8 +1967,8 @@ private theorem abnBellProj_mul_comm_finalChoi {n D : ℕ} (ℓ : Fin D)
           intro hc
           exact hmatch ⟨fun w' h1' h2' => (hz1.1 w' h1' h2').trans (congrFun hc.1 w'),
             fun l' w' h hlw hn1 hn2 => (hz1.2 l' w' h hn1 hn2).trans (hc.2 l' w' h hlw)⟩
-        rw [if_neg hz2, mul_zero]
-      · rw [if_neg hz1, zero_mul]
+        rw [ite_eq_right hz2, mul_zero]
+      · rw [ite_eq_right hz1, zero_mul]
     rw [Finset.sum_eq_zero fun z _ => hl0 z, Finset.sum_eq_zero fun z _ => hr0 z]
 
 private theorem abnLambda_mul_comm_finalChoi {n D : ℕ} (ℓ : Fin D)
@@ -2409,7 +2409,7 @@ theorem abnGatePropTerm_mulVec_abnCustomPEPSVec_eq_zero {n D : ℕ} (hD : 0 < D)
               x.1 (l, w, h) = (setBulkChoi ℓ hlt g x (c, a)).1 (l, w, h) :=
           ⟨rfl, fun l w h e1 e2 e3 e4 =>
             (setBulkChoi_fst_of_ne ℓ hlt g x (c, a) (l, w, h) e1 e2 e3 e4).symm⟩
-        rw [if_pos hcond]
+        rw [ite_eq_left hcond]
         rcases setBulkChoi_eval ℓ hlt g x c a with ⟨hc1, hc2, ha1, ha2⟩
         rw [hc1, hc2, ha1, ha2]
         ring
@@ -2418,7 +2418,7 @@ theorem abnGatePropTerm_mulVec_abnCustomPEPSVec_eq_zero {n D : ℕ} (hD : 0 < D)
             (l, w, h) ≠ (ℓ, g.j₁, 1) → (l, w, h) ≠ (ℓ, g.j₂, 1) →
             (l, w, h) ≠ (⟨ℓ.1 + 1, hlt⟩, g.j₁, 0) → (l, w, h) ≠ (⟨ℓ.1 + 1, hlt⟩, g.j₂, 0) →
             x.1 (l, w, h) = z.1 (l, w, h) := by
-          by_contra hc; rw [if_neg hc, zero_mul] at hne; exact hne rfl
+          by_contra hc; rw [ite_eq_right hc, zero_mul] at hne; exact hne rfl
         refine ⟨((z.1 (⟨ℓ.1 + 1, hlt⟩, g.j₁, 0), z.1 (⟨ℓ.1 + 1, hlt⟩, g.j₂, 0)),
           (z.1 (ℓ, g.j₁, 1), z.1 (ℓ, g.j₂, 1))), ?_⟩
         apply Prod.ext
@@ -2566,7 +2566,7 @@ theorem abnGatePropTerm_mulVec_abnCustomPEPSVec_eq_zero {n D : ℕ} (hD : 0 < D)
           refine ⟨fun w e1 e2 => ?_, fun l w h e1 e2 => ?_⟩
           · dsimp [setFinal16, setOnPair]; simp [e1, e2]
           · dsimp [setFinal16]; simp [e1, e2]
-        rw [if_pos hcond]
+        rw [ite_eq_left hcond]
         have hn12 : (ℓlast, g.j₂, (1 : Fin 2)) ≠ (ℓlast, g.j₁, 1) :=
           fun h => g.hne (Prod.mk.inj (Prod.mk.inj h).2).1.symm
         have hc1 : (setFinal16 (c, a)).2 g.j₁ = c.1 := by simp [setFinal16, setOnPair]
@@ -2588,7 +2588,7 @@ theorem abnGatePropTerm_mulVec_abnCustomPEPSVec_eq_zero {n D : ℕ} (hD : 0 < D)
             ∀ (l : Fin (D' + 1)) (w : Fin n) (h : Fin 2),
               (l, w, h) ≠ (ℓlast, g.j₁, 1) → (l, w, h) ≠ (ℓlast, g.j₂, 1) →
               x.1 (l, w, h) = z.1 (l, w, h) := by
-          by_contra hc; rw [if_neg hc, zero_mul] at hne; exact hne rfl
+          by_contra hc; rw [ite_eq_right hc, zero_mul] at hne; exact hne rfl
         refine ⟨((z.2 g.j₁, z.2 g.j₂), (z.1 (ℓlast, g.j₁, 1), z.1 (ℓlast, g.j₂, 1))), ?_⟩
         apply Prod.ext
         · funext t; dsimp [setFinal16]
@@ -2784,10 +2784,10 @@ private theorem prod_abnGateUnitary_apply_of_nodup {n : ℕ} :
       simp only [List.map_nil, List.prod_nil, Matrix.one_apply, coveredWires_nil]
       by_cases h : u = v
       · subst h; simp
-      · rw [if_neg h]
+      · rw [ite_eq_right h]
         have hn : ¬ (∀ w : Fin n, w ∉ ([] : List (Fin n)) → u w = v w) := fun hc =>
           h (funext fun w => hc w (List.not_mem_nil))
-        rw [if_neg hn]
+        rw [ite_eq_right hn]
   | g :: Gs, hnd, u, v => by
       rw [coveredWires_cons, List.nodup_cons, List.nodup_cons] at hnd
       rcases hnd with ⟨hj1_not, hj2_not, hnd_Gs⟩
@@ -2795,14 +2795,14 @@ private theorem prod_abnGateUnitary_apply_of_nodup {n : ℕ} :
       have hj2_Gs : g.j₂ ∉ coveredWires Gs := hj2_not
       simp only [List.map_cons, List.prod_cons, Matrix.mul_apply]
       by_cases hout : ∀ w : Fin n, w ∉ coveredWires (g :: Gs) → u w = v w
-      · rw [if_pos hout]
+      · rw [ite_eq_left hout]
         let z₀ : ABNOut n := setOnPair g.j₁ g.j₂ u (v g.j₁, v g.j₂)
         rw [Finset.sum_eq_single z₀]
         · have hg_entry : abnGateUnitary g u z₀ = g.U (u g.j₁, u g.j₂) (v g.j₁, v g.j₂) := by
             unfold abnGateUnitary; rw [Matrix.of_apply]
             have hcond : ∀ w : Fin n, w ≠ g.j₁ → w ≠ g.j₂ → u w = z₀ w := by
               intro w h1 h2; simp [z₀, setOnPair, h1, h2]
-            rw [if_pos hcond]
+            rw [ite_eq_left hcond]
             simp [z₀, setOnPair, g.hne.symm]
           rw [hg_entry, prod_abnGateUnitary_apply_of_nodup Gs hnd_Gs z₀ v]
           have hGs_out : ∀ w : Fin n, w ∉ coveredWires Gs → z₀ w = v w := by
@@ -2814,7 +2814,7 @@ private theorem prod_abnGateUnitary_apply_of_nodup {n : ℕ} :
               · have hnot : w ∉ coveredWires (g :: Gs) := by
                   rw [coveredWires_cons]; simp [h1, h2, hw]
                 dsimp [z₀, setOnPair]; simp [h1, h2, hout w hnot]
-          rw [if_pos hGs_out]
+          rw [ite_eq_left hGs_out]
           congr 1; congr 1
           refine List.map_congr_left fun g' hg' => ?_
           have h11 : g'.j₁ ≠ g.j₁ := fun e => hj1_Gs (e ▸ mem_coveredWires_left hg')
@@ -2835,10 +2835,10 @@ private theorem prod_abnGateUnitary_apply_of_nodup {n : ℕ} :
               · by_cases h2 : w = g.j₂
                 · subst h2; simp [h1]; exact hc g.j₂ hj2_Gs
                 · simp [h1, h2]; exact (hg_cond w h1 h2).symm
-            rw [if_neg hnGs, mul_zero]
-          · unfold abnGateUnitary; rw [Matrix.of_apply, if_neg hg_cond, zero_mul]
+            rw [ite_eq_right hnGs, mul_zero]
+          · unfold abnGateUnitary; rw [Matrix.of_apply, ite_eq_right hg_cond, zero_mul]
         · intro h; exact absurd (Finset.mem_univ z₀) h
-      · rw [if_neg hout]
+      · rw [ite_eq_right hout]
         refine Finset.sum_eq_zero fun z _ => ?_
         by_cases hg_cond : ∀ w : Fin n, w ≠ g.j₁ → w ≠ g.j₂ → u w = z w
         · rw [prod_abnGateUnitary_apply_of_nodup Gs hnd_Gs z v]
@@ -2849,8 +2849,8 @@ private theorem prod_abnGateUnitary_apply_of_nodup {n : ℕ} :
             rw [coveredWires_cons] at hw
             simp only [List.mem_cons, not_or] at hw
             exact (hg_cond w hw.1 hw.2.1).trans (hc w hw.2.2)
-          rw [if_neg hnGs, mul_zero]
-        · unfold abnGateUnitary; rw [Matrix.of_apply, if_neg hg_cond, zero_mul]
+          rw [ite_eq_right hnGs, mul_zero]
+        · unfold abnGateUnitary; rw [Matrix.of_apply, ite_eq_right hg_cond, zero_mul]
 
 private theorem coveredWires_of_isWirePartitionLayer {n : ℕ} {L : List (ABNTwoQubitGate n)}
     (hL : IsWirePartitionLayer L) :
@@ -3014,7 +3014,7 @@ private theorem factor_of_all_projGateChoi {n : ℕ} {L : List (ABNTwoQubitGate 
       (L.map fun g => g.U (u g.j₁, u g.j₂) (v g.j₁, v g.j₂)).prod := by
     unfold abnLayerUnitary
     rw [prod_abnGateUnitary_apply_of_nodup L hnd_L u v,
-      if_pos (fun w hw => absurd (hcov_L w) hw)]
+      ite_eq_left (fun w hw => absurd (hcov_L w) hw)]
   have hconst : avgGateListChoi L F u v = avgGateListChoi L F 0 0 := by
     refine avgGateListChoi_indep L ∅ F
       (fun u₁ u₂ v₁ v₂ h => by
@@ -3146,7 +3146,7 @@ private theorem exists_abnRawSuffixProd_ne_zero {n D : ℕ}
               rcases hcond with hle | ⟨_, hh0⟩
               · omega
               · rw [hh] at hh0; exact absurd hh0 (by decide)
-            dsimp [b₂]; rw [if_neg hnot]
+            dsimp [b₂]; rw [ite_eq_right hnot]
             exact hb₁_agree l w h (by rcases hcond with h1 | ⟨h2, _⟩ <;> [left; left] <;> omega)
           · rw [abnRawSuffixProd_of_lt W b₂ y₁ hlt]
             simp only [hk2, ↓reduceDIte]
@@ -3155,11 +3155,11 @@ private theorem exists_abnRawSuffixProd_ne_zero {n D : ℕ}
               have hnot : ¬ (l.1 = k + 1 ∧ h = 1) := by
                 rintro ⟨hl, _⟩
                 rcases hcond with h1 | ⟨h2, _⟩ <;> omega
-              dsimp [b₂]; rw [if_neg hnot]
+              dsimp [b₂]; rw [ite_eq_right hnot]
             have h0_eq : (fun j => b₂ (⟨k + 2, hk2⟩, j, 0)) = u_target := by
               funext j; dsimp [b₂, u_target]
               have hnot : ¬ (k + 2 = k + 1 ∧ (0 : Fin 2) = 1) := by omega
-              rw [if_neg hnot]
+              rw [ite_eq_right hnot]
             have h1_eq : (fun j => b₂ (⟨k + 1, hlt⟩, j, 1)) = v_col := by
               funext j; dsimp [b₂]; simp
             rw [hsuf_eq, h0_eq, h1_eq]
@@ -3289,8 +3289,8 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
       have hle : expVal (if j.1 < a then abnSingleInTerm hD j δ else 0) Φ ≤ 0 := by
         have h1 := Finset.single_le_sum (fun j' _ => hIn_nn j') (Finset.mem_univ j)
         linarith
-      rw [if_pos hj] at hle
-      have hnn := hIn_nn j; rw [if_pos hj] at hnn
+      rw [ite_eq_left hj] at hle
+      have hnn := hIn_nn j; rw [ite_eq_left hj] at hnn
       linarith
     have hHerm : (abnSingleInTerm hD j δ)ᴴ = abnSingleInTerm hD j δ := by
       rw [show abnSingleInTerm hD j δ = _ from abnInTerm_eq_sq ⟨0, hD⟩ j δ,
@@ -3420,7 +3420,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
                       b_top (l, w, h) = (setBulkChoi ℓ₁ hk2' g (b_top, y_top) (c, a)).1 (l, w, h) :=
                   ⟨rfl, fun l w h e1 e2 e3 e4 =>
                     (setBulkChoi_fst_of_ne ℓ₁ hk2' g (b_top, y_top) (c, a) (l, w, h) e1 e2 e3 e4).symm⟩
-                rw [if_pos hcond]
+                rw [ite_eq_left hcond]
                 rcases setBulkChoi_eval ℓ₁ hk2' g (b_top, y_top) c a with ⟨hc1, hc2, ha1, ha2⟩
                 rw [hc1, hc2, ha1, ha2]; ring
               · intro z hne
@@ -3428,7 +3428,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
                     (l, w, h) ≠ (ℓ₁, g.j₁, 1) → (l, w, h) ≠ (ℓ₁, g.j₂, 1) →
                     (l, w, h) ≠ (ℓ₂, g.j₁, 0) → (l, w, h) ≠ (ℓ₂, g.j₂, 0) →
                     b_top (l, w, h) = z.1 (l, w, h) := by
-                  by_contra hc; rw [if_neg hc, zero_mul] at hne; exact hne rfl
+                  by_contra hc; rw [ite_eq_right hc, zero_mul] at hne; exact hne rfl
                 refine ⟨((z.1 (ℓ₂, g.j₁, 0), z.1 (ℓ₂, g.j₂, 0)), (z.1 (ℓ₁, g.j₁, 1), z.1 (ℓ₁, g.j₂, 1))), ?_⟩
                 apply Prod.ext
                 · funext t; unfold setBulkChoi; dsimp only
@@ -3449,7 +3449,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
               rw [hb_top_agree ℓ₁ j 1 (Or.inl (le_refl _))]
               dsimp [b_seed, setB1]
               have hne : ¬ (ℓ₁ = ℓ₂ ∧ (1 : Fin 2) = 0) := fun hc => hll' hc.1
-              rw [if_neg hne]; simp
+              rw [ite_eq_right hne]; simp
             have hrhs_val : Θ (b_top, y_top) =
                 abnRawSuffixProd W b_top y_top (k + 1) * F_layer b u v := by
               rw [hΘ_prev_eq b_top y_top]
@@ -3462,7 +3462,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
               dsimp [b_seed]
               have hne : ¬ (l = ℓ₂ ∧ h = 0) := fun hc => by
                 have := congrArg Fin.val hc.1; dsimp [ℓ₂, ℓ₁] at this; omega
-              rw [if_neg hne]
+              rw [ite_eq_right hne]
             have hlhs_term : ∀ c a : Fin 2 × Fin 2,
                 Θ (setBulkChoi ℓ₁ hk2' g (b_top, y_top) (c, a)) =
                 abnRawSuffixProd W b_top y_top (k + 1) *
@@ -3520,7 +3520,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
                 dsimp [b_seed, setB1]
                 have hne2 : ¬ (l = ℓ₂ ∧ h = 0) := fun hc => by
                   have := congrArg Fin.val hc.1; dsimp [ℓ₂, ℓ₁] at this; omega
-                rw [if_neg hne2, if_neg hl1, if_neg hl1]
+                rw [ite_eq_right hne2, ite_eq_right hl1, ite_eq_right hl1]
             simp_rw [hlhs_term] at hbulk_eq
             rw [hrhs_val] at hbulk_eq
             have hu1 : b_top (ℓ₂, g.j₁, 0) = u g.j₁ := congrFun hb_top_u g.j₁
@@ -3567,7 +3567,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
                   refine ⟨fun w e1 e2 => ?_, fun l w h e1 e2 => ?_⟩
                   · dsimp [setF16, setOnPair]; simp [e1, e2]
                   · dsimp [setF16]; simp [e1, e2]
-                rw [if_pos hcond]
+                rw [ite_eq_left hcond]
                 have hn12 : (ℓlast, g.j₂, (1 : Fin 2)) ≠ (ℓlast, g.j₁, 1) :=
                   fun h => g.hne (Prod.mk.inj (Prod.mk.inj h).2).1.symm
                 have hc1 : (setF16 (c, a)).2 g.j₁ = c.1 := by simp [setF16, setOnPair]
@@ -3589,7 +3589,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
                     ∀ (l : Fin D) (w : Fin n) (h : Fin 2),
                       (l, w, h) ≠ (ℓlast, g.j₁, 1) → (l, w, h) ≠ (ℓlast, g.j₂, 1) →
                       (setB1 b v) (l, w, h) = z.1 (l, w, h) := by
-                  by_contra hc; rw [if_neg hc, zero_mul] at hne; exact hne rfl
+                  by_contra hc; rw [ite_eq_right hc, zero_mul] at hne; exact hne rfl
                 refine ⟨((z.2 g.j₁, z.2 g.j₂), (z.1 (ℓlast, g.j₁, 1), z.1 (ℓlast, g.j₂, 1))), ?_⟩
                 apply Prod.ext
                 · funext t; dsimp [setF16]
@@ -3655,10 +3655,10 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
             dsimp [setB1, setB0]
             by_cases h1 : l = ℓ₁ ∧ h = 1
             · simp [h1]
-            · rw [if_neg h1, if_neg h1]
+            · rw [ite_eq_right h1, ite_eq_right h1]
               by_cases h0 : l = ℓ₁ ∧ h = 0
               · simp [h0]
-              · rw [if_neg h0, if_neg h0]
+              · rw [ite_eq_right h0, ite_eq_right h0]
                 have hlek : l.1 ≤ k := by
                   by_cases heq : l.1 = k + 1
                   · have hfin : l = ℓ₁ := Fin.ext heq
@@ -3742,7 +3742,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
                 b_top (l, w, h) = (setBulkChoi ℓ0 h1' g (b_top, y_top) (c, a)).1 (l, w, h) :=
             ⟨rfl, fun l w h e1 e2 e3 e4 =>
               (setBulkChoi_fst_of_ne ℓ0 h1' g (b_top, y_top) (c, a) (l, w, h) e1 e2 e3 e4).symm⟩
-          rw [if_pos hcond]
+          rw [ite_eq_left hcond]
           rcases setBulkChoi_eval ℓ0 h1' g (b_top, y_top) c a with ⟨hc1, hc2, ha1, ha2⟩
           rw [hc1, hc2, ha1, ha2]; ring
         · intro z hne
@@ -3750,7 +3750,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
               (l, w, h) ≠ (ℓ0, g.j₁, 1) → (l, w, h) ≠ (ℓ0, g.j₂, 1) →
               (l, w, h) ≠ (ℓ₁, g.j₁, 0) → (l, w, h) ≠ (ℓ₁, g.j₂, 0) →
               b_top (l, w, h) = z.1 (l, w, h) := by
-            by_contra hc; rw [if_neg hc, zero_mul] at hne; exact hne rfl
+            by_contra hc; rw [ite_eq_right hc, zero_mul] at hne; exact hne rfl
           refine ⟨((z.1 (ℓ₁, g.j₁, 0), z.1 (ℓ₁, g.j₂, 0)), (z.1 (ℓ0, g.j₁, 1), z.1 (ℓ0, g.j₂, 1))), ?_⟩
           apply Prod.ext
           · funext t; unfold setBulkChoi; dsimp only
@@ -3768,7 +3768,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
         funext j; rw [hb_top_agree ℓ0 j 1 (Or.inl (le_refl 0))]
         dsimp only [b_seed, setB1_0]
         have hne : ¬ (ℓ0 = ℓ₁ ∧ (1 : Fin 2) = 0) := fun hc => hll' hc.1
-        rw [if_neg hne, if_pos ⟨rfl, rfl⟩]
+        rw [ite_eq_right hne, ite_eq_left ⟨rfl, rfl⟩]
       have hrhs_val : Θ (b_top, y_top) = abnRawSuffixProd W b_top y_top 0 * F0 b u v := by
         rw [hΘ_0_eq b_top y_top]; simp only [h1, ↓reduceDIte]
         have hℓ1_eq : (⟨1, h1⟩ : Fin D) = ℓ₁ := rfl
@@ -3778,7 +3778,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
         dsimp [b_seed]
         have hne : ¬ (l = ℓ₁ ∧ h = 0) := fun hc => by
           have := congrArg Fin.val hc.1; dsimp [ℓ₁, ℓ0] at this; omega
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
       have hlhs_term : ∀ c a : Fin 2 × Fin 2,
           Θ (setBulkChoi ℓ0 h1' g (b_top, y_top) (c, a)) =
           abnRawSuffixProd W b_top y_top 0 *
@@ -3816,7 +3816,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
         subst hl0
         rcases fin2_eq_zero_or_one h with rfl | rfl
         · dsimp only [setB1_0]
-          rw [if_neg (fun hc => absurd hc.2 (by decide))]
+          rw [ite_eq_right (fun hc => absurd hc.2 (by decide))]
           have hz_eq : z_ca.1 (ℓ0, w, 0) = b_top (ℓ0, w, 0) :=
             setBulkChoi_fst_of_ne ℓ0 h1' g (b_top, y_top) (c, a) (ℓ0, w, 0)
               (fun e => absurd (Prod.mk.inj (Prod.mk.inj e).2).2 (by decide))
@@ -3826,9 +3826,9 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
           rw [hz_eq, hb_top_agree ℓ0 w 0 (Or.inl (le_refl 0))]
           dsimp only [b_seed, setB1_0]
           have hne : ¬ (ℓ0 = ℓ₁ ∧ (0 : Fin 2) = 0) := fun hc => hll' hc.1
-          rw [if_neg hne, if_neg (fun hc => absurd hc.2 (by decide))]
+          rw [ite_eq_right hne, ite_eq_right (fun hc => absurd hc.2 (by decide))]
         · dsimp only [setB1_0]
-          rw [if_pos ⟨rfl, rfl⟩]
+          rw [ite_eq_left ⟨rfl, rfl⟩]
           have h2 := congrFun (setBulkChoi_slice_lower1 ℓ0 h1' g (b_top, y_top) c a) w
           rw [hb_top_v] at h2
           exact h2
@@ -3878,7 +3878,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
             refine ⟨fun w e1 e2 => ?_, fun l w h e1 e2 => ?_⟩
             · dsimp [setF16, setOnPair]; simp [e1, e2]
             · dsimp [setF16]; simp [e1, e2]
-          rw [if_pos hcond]
+          rw [ite_eq_left hcond]
           have hn12 : (ℓlast, g.j₂, (1 : Fin 2)) ≠ (ℓlast, g.j₁, 1) :=
             fun h => g.hne (Prod.mk.inj (Prod.mk.inj h).2).1.symm
           have hc1 : (setF16 (c, a)).2 g.j₁ = c.1 := by simp [setF16, setOnPair]
@@ -3900,7 +3900,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
               ∀ (l : Fin D) (w : Fin n) (h : Fin 2),
                 (l, w, h) ≠ (ℓlast, g.j₁, 1) → (l, w, h) ≠ (ℓlast, g.j₂, 1) →
                 (setB1_0 b v) (l, w, h) = z.1 (l, w, h) := by
-            by_contra hc; rw [if_neg hc, zero_mul] at hne; exact hne rfl
+            by_contra hc; rw [ite_eq_right hc, zero_mul] at hne; exact hne rfl
           refine ⟨((z.2 g.j₁, z.2 g.j₂), (z.1 (ℓlast, g.j₁, 1), z.1 (ℓlast, g.j₂, 1))), ?_⟩
           apply Prod.ext
           · funext t; dsimp [setF16]; split_ifs with e1 e2 <;> [rw [e1]; rw [e2]; exact hcond.2 t.1 t.2.1 t.2.2 e1 e2]
@@ -3965,11 +3965,11 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
       subst hl
       rcases fin2_eq_zero_or_one h with rfl | rfl
       · dsimp only [setB1_0, mkB0]
-        rw [if_neg (fun hc => absurd hc.2 (by decide)),
-            if_neg (fun hc => absurd hc.2 (by decide)),
-            if_pos ⟨rfl, rfl⟩]
+        rw [ite_eq_right (fun hc => absurd hc.2 (by decide)),
+            ite_eq_right (fun hc => absurd hc.2 (by decide)),
+            ite_eq_left ⟨rfl, rfl⟩]
       · dsimp only [setB1_0]
-        rw [if_pos ⟨rfl, rfl⟩, if_pos ⟨rfl, rfl⟩]
+        rw [ite_eq_left ⟨rfl, rfl⟩, ite_eq_left ⟨rfl, rfl⟩]
     rw [← hF0_self, hfac, hmk_eq]
     have hstep0 : abnLayerUnitary (layers ℓ0) u0 (fun j => b (ℓ0, j, 1)) *
         avgGateListChoi (layers ℓ0) (F0 (mkB0 fun j => b (ℓ0, j, 0))) 0 0 =
@@ -3996,7 +3996,7 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
     have hbj1 : b_test (ℓ0, j, 0) = 1 := by
       dsimp only [b_test]
       have hne : ¬ (ℓ0 = ℓ0 ∧ (0 : Fin 2) = 1) := fun hc => absurd hc.2 (by decide)
-      rw [if_neg hne, hb_agree ℓ0 j 0 (Or.inl (le_refl 0))]
+      rw [ite_eq_right hne, hb_agree ℓ0 j 0 (Or.inl (le_refl 0))]
       simp [mkB0, hxj1]
     have hzero := hΘ_in j hj (b_test, y_top) hbj1
     rw [hΘ_eq_raw, ← abnRawSuffixProd_mul_rawStepHistory W hD ζ b_test y_top 0 hD] at hzero
@@ -4005,21 +4005,21 @@ theorem exists_initValid_of_expVal_abnHParent_eq_zero {n D : ℕ} (hD : 0 < D) (
       dsimp only [b_test]
       have hne : ¬ (l = ℓ0 ∧ h = 1) := by
         rintro ⟨rfl, _⟩; dsimp [ℓ0] at hcond; rcases hcond with h1 | ⟨h2, _⟩ <;> omega
-      rw [if_neg hne]
+      rw [ite_eq_right hne]
     have hu_eq : (if hk1 : 1 < D then fun j' => b_test (⟨1, hk1⟩, j', 0) else y_top) =
         (if hk1 : 1 < D then fun j' => b_top (⟨1, hk1⟩, j', 0) else y_top) := by
       split_ifs with hk1
       · funext j'; dsimp only [b_test]
         have hne : ¬ ((⟨1, hk1⟩ : Fin D) = ℓ0 ∧ (0 : Fin 2) = 1) :=
           fun hc => absurd hc.2 (by decide)
-        rw [if_neg hne]
+        rw [ite_eq_right hne]
       · rfl
     have hv_eq : (fun j' => b_test (ℓ0, j', 1)) = v0 := by
-      funext j'; dsimp only [b_test]; rw [if_pos ⟨rfl, rfl⟩]
+      funext j'; dsimp only [b_test]; rw [ite_eq_left ⟨rfl, rfl⟩]
     have hb0_eq : (fun j' => b_test (ℓ0, j', 0)) = x₀ := by
       funext j'; dsimp only [b_test]
       have hne : ¬ (ℓ0 = ℓ0 ∧ (0 : Fin 2) = 1) := fun hc => absurd hc.2 (by decide)
-      rw [if_neg hne, hb_agree ℓ0 j' 0 (Or.inl (le_refl 0))]
+      rw [ite_eq_right hne, hb_agree ℓ0 j' 0 (Or.inl (le_refl 0))]
       simp [mkB0]
     dsimp only [abnRawStepHistory] at hzero
     change abnRawSuffixProd W b_test y_top 0 *
@@ -4118,7 +4118,7 @@ theorem abnRescaledHParent_nonneg_and_ker {n D : ℕ} (hD : 0 < D) (a : ℕ)
       have hj_le := Finset.single_le_sum (fun j' _ => hIn_nn Φ j') (Finset.mem_univ j)
       have hj_exp : expVal (hInResc j) Φ = 0 := by
         have h1 : expVal (if j.1 < a then hInResc j else 0) Φ ≤ 0 := by linarith
-        rw [if_pos hj] at h1
+        rw [ite_eq_left hj] at h1
         exact le_antisymm h1 (((hIn j hj).2.1 Φ).1)
       have hresc0 := mulVec_eq_zero_of_hermitian_psd_expVal_zero
         (hIn j hj).1 (fun ψ => ((hIn j hj).2.1 ψ).1) hj_exp
