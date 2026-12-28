@@ -156,13 +156,18 @@ theorem orbitalStabilizerMass4 (M : N) :
   let : IsMulLeftInvariant ν := IsMulLeftInvariant.comap η (f := (U).subtype)
     (MeasurableEmbedding.subtype_coe hUo.measurableSet)
   have hν : ν Set.univ=1 := by
-    rw [show ν=Measure.comap Subtype.val η from rfl,(MeasurableEmbedding.subtype_coe hUo.measurableSet).comap_apply,
-      Set.image_univ,Subtype.range_coe,hU]
+    calc
+      ν Set.univ = η (Subtype.val '' (Set.univ : Set U)) :=
+        (MeasurableEmbedding.subtype_coe hUo.measurableSet).comap_apply η _
+      _ = 1 := by rw [Set.image_univ,Subtype.range_coe,hU]
   have hνJ : ν (J : Set U)=η (S : Set C) := by
-    rw [show ν=Measure.comap Subtype.val η from rfl,(MeasurableEmbedding.subtype_coe hUo.measurableSet).comap_apply]
-    congr 1
-    ext c
-    exact ⟨fun ⟨x,hx,rfl⟩ => hx,fun hc => ⟨⟨c,hSJ hc⟩,hc,rfl⟩⟩
+    calc
+      ν (J : Set U)=η (Subtype.val '' (J : Set U)) :=
+        (MeasurableEmbedding.subtype_coe hUo.measurableSet).comap_apply η _
+      _ = η (S : Set C) := by
+        congr 1
+        ext c
+        exact ⟨fun ⟨x,hx,rfl⟩ => hx,fun hc => ⟨⟨c,hSJ hc⟩,hc,rfl⟩⟩
   have hm := J.index_mul_measure hJ ν
   rw [hνJ,hν,hi] at hm
   have hz : η (S : Set C)≠0 := by
