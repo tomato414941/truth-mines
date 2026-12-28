@@ -22,7 +22,7 @@ namespace TruthMines.Results.GL4BeyondEndoscopy
 local notation "M4" => Matrix (Fin 4) (Fin 4) ℝ
 local notation "V4" => Fin 4 → ℝ
 
-private theorem vieta_root4 {R : Type*} [CommRing R] (z : Fin 4 → R) (i : Fin 4) :
+theorem vieta_root4 {R : Type*} [CommRing R] (z : Fin 4 → R) (i : Fin 4) :
     z i^4 - (vietaQuarticB (z 0) (z 1) (z 2) (z 3)) 0 * z i^3 +
       (vietaQuarticB (z 0) (z 1) (z 2) (z 3)) 1 * z i^2 -
       (vietaQuarticB (z 0) (z 1) (z 2) (z 3)) 2 * z i + z 0*z 1*z 2*z 3 = 0 := by
@@ -58,7 +58,7 @@ theorem splitEvaluation_data4 (u : Fin 4 → ℝˣ) (b : Fin 3 → ℝ) (c : ℝ
   · change |E.det| = Real.sqrt |quarticDiscPoly b c|
     rw [show |quarticDiscPoly b c| = E.det^2 by rw [hsq,abs_of_nonneg (sq_nonneg _)],Real.sqrt_sq_eq_abs]
 
-private theorem mixedVieta4 (a₀ a₁ : ℝ) (z : ℂ) (b : Fin 3 → ℝ) (c : ℝ)
+theorem mixedVieta4 (a₀ a₁ : ℝ) (z : ℂ) (b : Fin 3 → ℝ) (c : ℝ)
     (ht : (mixedMat4 a₀ a₁ z).charpoly = steinbergCharPoly 4 b c) :
     (fun i => (b i : ℂ)) = vietaQuarticB (a₀ : ℂ) (a₁ : ℂ) z (conj z) ∧
       (c : ℂ) = (a₀ : ℂ)*(a₁ : ℂ)*z*(conj z) := by
@@ -70,7 +70,7 @@ private theorem mixedVieta4 (a₀ a₁ : ℝ) (z : ℂ) (b : Fin 3 → ℝ) (c :
   obtain ⟨hb,hc⟩ := steinbergCharPoly4_inj hC
   exact ⟨hb.symm,hc.symm⟩
 
-private theorem ellipticVieta4 (z w : ℂ) (b : Fin 3 → ℝ) (c : ℝ)
+theorem ellipticVieta4 (z w : ℂ) (b : Fin 3 → ℝ) (c : ℝ)
     (ht : (ellipticMat4 z w).charpoly = steinbergCharPoly 4 b c) :
     (fun i => (b i : ℂ)) = vietaQuarticB z (conj z) w (conj w) ∧
       (c : ℂ) = z*(conj z)*w*(conj w) := by
