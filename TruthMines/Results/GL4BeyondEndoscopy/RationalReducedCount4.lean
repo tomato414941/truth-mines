@@ -121,6 +121,6 @@ theorem quarticReducedCoeffZ_eq_globalReduced4 (a : Fin 3→ℤ) (c : ℤ)
   rw [tsum_fintype]
   unfold quarticReducedCoeffZ
   rw [←Nat.sum_divisorsAntidiagonal' (fun x y => ArithmeticFunction.moebius x * (quarticIdealCountZ a c y:ℤ))]
-  exact (Finset.sum_attach _ _).symm
+  simpa only [Finset.attach_eq_univ] using (Finset.sum_attach m.divisorsAntidiagonal (fun x : ℕ×ℕ => ArithmeticFunction.moebius x.1 * (quarticIdealCountZ a c x.2:ℤ))).symm
 
 end TruthMines.Results.GL4BeyondEndoscopy
