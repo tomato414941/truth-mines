@@ -20,6 +20,7 @@ variable {R:Type*}[CommRing R][IsDomain R][IsDiscreteValuationRing R]
 
 abbrev quadraticReducedCoeff (μ c:R):ℕ→ℤ:=localReducedIdealCoeff R 2 (fun _=>μ) c
 
+omit [Finite (ResidueField R)] in
 theorem quadraticReducedCoeff_zero (μ c:R):quadraticReducedCoeff μ c 0=1:=by
   change (localIdealCount R 2 (fun _=>μ) c 0:ℤ)=1
   rw [localIdealCount_zero];rfl
