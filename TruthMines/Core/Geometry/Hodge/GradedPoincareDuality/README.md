@@ -2,7 +2,9 @@
 
 This subtree contains the general mathematical engine already verified in
 [Result #1722](https://github.com/tomato414941/truth-mines/pull/1722), relocated
-without changing the hypotheses or proof bodies. It depends only on Mathlib.
+without changing the hypotheses or mathematical conclusions. The two elementary
+matrix-continuity helpers now use Mathlib's `Continuous.matrix_det` and
+`Continuous.matrix_adjugate` directly. It depends only on Mathlib.
 The original result statement and its explicit non-vacuity witness are still in
 [`ConvexMixedHodgeRiemann`](../../../../Results/ConvexMixedHodgeRiemann).
 
