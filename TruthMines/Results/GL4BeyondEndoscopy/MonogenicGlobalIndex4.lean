@@ -73,7 +73,7 @@ theorem monogenicGlobalClassMap4_surjective :
     have h : o w∈S := hw
     dsimp only [g]
     rw [dite_eq_left h]
-    exact (Place.mem_subring_fin w _).mp ((x ⟨o w,h⟩).property _)
+    exact (Place.mem_subring_fin w _).mp ((x ⟨o w,h⟩).property ⟨Place.fin w,FinPlace.over (show o w=o w from rfl)⟩)
   have hr (w : FinPlace E₀) (hw : w ∈ B) : 0 < r w := by
     dsimp only [r]
     rw [dite_eq_left (show o w∈S from hw)]
@@ -101,47 +101,55 @@ theorem monogenicGlobalClassMap4_surjective :
   obtain ⟨z,hz⟩ := hc
   exact ⟨z,Subtype.ext hz⟩
 
+private theorem localIntegerImage_mem_iff4 (v : FinPlace ℚ) (y : A) :
+    monogenicGlobalToLocalIntegers4 P v y ∈
+      (monogenicLocalOrderIntoIntegers4 P v hP).range.toAddSubgroup ↔
+      monogenicGlobalToLocalProduct4 P v (algebraMap A E₀ y) ∈
+        Set.range (monogenicLocalOrderEmbed4 P v) := by
+  constructor
+  · rintro ⟨z,hz⟩
+    exact ⟨z,congrArg Subtype.val hz⟩
+  · rintro ⟨z,hz⟩
+    exact ⟨z,Subtype.ext hz⟩
+
+private theorem outsideBadPrimeLocalOrder4 (v : FinPlace ℚ) (hv : v∉S) :
+    (monogenicLocalOrderIntoIntegers4 P v hP).range.toAddSubgroup=⊤ := by
+  have h1 : localOrderEulerNumerator4 P v hP=1 := by
+    by_contra! h
+    exact hv ((mem_localYunBadPrimes4 P hP v).mpr h)
+  have h0 := localOrderEulerNumerator4_one_colength_zero P hP v h1
+  exact AddSubgroup.index_eq_one.mp (by rw [monogenicLocalOrderColength4_spec P v hP,h0,pow_zero])
+
+private theorem monogenicGlobalClassMap4_mem_ker_iff (y : A) :
+    y ∈ (monogenicGlobalClassMap4 P hP).ker ↔
+      ∀ v : ↥S, monogenicGlobalToLocalProduct4 P v.val (algebraMap A E₀ y) ∈
+        Set.range (monogenicLocalOrderEmbed4 P v.val) := by
+  rw [AddMonoidHom.mem_ker,funext_iff]
+  apply forall_congr'
+  intro v
+  change (QuotientAddGroup.mk (monogenicGlobalToLocalIntegers4 P v.val y) :
+    LocalOrderQuotient4 P hP v.val) = QuotientAddGroup.mk 0 ↔ _
+  rw [QuotientAddGroup.eq_iff_sub_mem,sub_zero,localIntegerImage_mem_iff4 P hP]
+
 /-- The kernel is the actual embedded global order, not a proxy
 subgroup chosen by its cardinality. -/
 theorem monogenicGlobalClassMap4_ker :
     (monogenicGlobalClassMap4 P hP).ker=(monogenicIntoRingOfIntegers4 P hP).range.toAddSubgroup := by
   ext y
+  rw [monogenicGlobalClassMap4_mem_ker_iff P hP]
   constructor
   · intro hy
     have hloc (v : FinPlace ℚ) : monogenicGlobalToLocalProduct4 P v (algebraMap A E₀ y) ∈
         Set.range (monogenicLocalOrderEmbed4 P v) := by
       by_cases hv : v∈S
-      · have he := congrFun (show monogenicGlobalClassMap4 P hP y=0 from hy) ⟨v,hv⟩
-        have hm : monogenicGlobalToLocalIntegers4 P v y ∈
-            (monogenicLocalOrderIntoIntegers4 P v hP).range.toAddSubgroup := by
-          change (QuotientAddGroup.mk (monogenicGlobalToLocalIntegers4 P v y) :
-            LocalOrderQuotient4 P hP v) = QuotientAddGroup.mk 0 at he
-          have hmem := QuotientAddGroup.eq_iff_sub_mem.mp he
-          simpa only [sub_zero] using hmem
-        obtain ⟨z,hz⟩ := hm
-        exact ⟨z,congrArg Subtype.val hz⟩
-      · have h1 : localOrderEulerNumerator4 P v hP=1 := by
-          by_contra! h
-          exact hv ((mem_localYunBadPrimes4 P hP v).mpr h)
-        have h0 := localOrderEulerNumerator4_one_colength_zero P hP v h1
-        have ht : (monogenicLocalOrderIntoIntegers4 P v hP).range.toAddSubgroup=⊤ :=
-          AddSubgroup.index_eq_one.mp (by rw [monogenicLocalOrderColength4_spec P v hP,h0,pow_zero])
-        have hm : monogenicGlobalToLocalIntegers4 P v y∈
-            (monogenicLocalOrderIntoIntegers4 P v hP).range.toAddSubgroup := by rw [ht]; trivial
-        obtain ⟨z,hz⟩ := hm
-        exact ⟨z,congrArg Subtype.val hz⟩
+      · exact hy ⟨v,hv⟩
+      · apply (localIntegerImage_mem_iff4 P hP v y).mp
+        rw [outsideBadPrimeLocalOrder4 P hP v hv]
+        exact AddSubgroup.mem_top _
     obtain ⟨z,hz⟩ := (monogenicGlobalOrder4_mem_iff P hP (algebraMap A E₀ y)).mpr hloc
     exact ⟨z,Subtype.ext hz⟩
-  · rintro ⟨z,rfl⟩
-    change monogenicGlobalClassMap4 P hP (monogenicIntoRingOfIntegers4 P hP z)=0
-    funext v
-    have hloc := (monogenicGlobalOrder4_mem_iff P hP (monogenicRatEmbed4 P z)).mp ⟨z,rfl⟩ v.val
-    obtain ⟨u,hu⟩ := hloc
-    have hm : monogenicGlobalToLocalIntegers4 P v.val (monogenicIntoRingOfIntegers4 P hP z) ∈
-        (monogenicLocalOrderIntoIntegers4 P v.val hP).range.toAddSubgroup :=
-      ⟨u,Subtype.ext hu⟩
-    change QuotientAddGroup.mk _ = 0
-    exact QuotientAddGroup.eq_iff_sub_mem.mpr (by simpa using hm)
+  · rintro ⟨z,rfl⟩ v
+    exact (monogenicGlobalOrder4_mem_iff P hP (monogenicRatEmbed4 P z)).mp ⟨z,rfl⟩ v.val
 
 /-- The actual global additive index is the finite product of the
 local colength factors of the Yun functional equation. -/
@@ -149,14 +157,14 @@ theorem monogenicGlobalIndex4_eq : (monogenicIntoRingOfIntegers4 P hP).range.toA
   rw [←monogenicGlobalClassMap4_ker,AddSubgroup.index_ker,
     AddMonoidHom.range_eq_top.mpr (monogenicGlobalClassMap4_surjective P hP),
     AddSubgroup.card_top]
-  letI (v : ↥S) : Finite (LocalOrderQuotient4 P hP v.val) :=
+  let (v : ↥S) : Finite (LocalOrderQuotient4 P hP v.val) :=
     localOrderQuotient4_finite P hP v.val
   rw [Nat.card_pi]
   simp_rw [show ∀ v : ↥S, Nat.card (LocalOrderQuotient4 P hP v.val) =
       v.val.asIdeal.absNorm^monogenicLocalOrderColength4 P v.val hP from
     fun v => monogenicLocalOrderColength4_spec P v.val hP]
   unfold globalYunIndex4
-  exact Finset.prod_attach S _
+  exact Finset.prod_attach S (fun v : FinPlace ℚ => v.asIdeal.absNorm^monogenicLocalOrderColength4 P v hP)
 
 end Global
 end TruthMines.Results.GL4BeyondEndoscopy
