@@ -99,7 +99,7 @@ theorem quarticParamClass4_injective (p k : ℕ) (hp : p.Prime) :
     rw [←hr,gl4_groupConj_charpoly]
   rw [quarticParamRepresentative4_charpoly,quarticParamRepresentative4_charpoly] at hpoly
   have he' := steinbergCharPoly4_inj (Polynomial.map_injective (algebraMap ℤ ℚ)
-    (Int.cast_injective (R := ℚ)) hpoly)
+    (Int.cast_injective (α := ℚ)) hpoly)
   have hε : t.1=s.1 := by
     apply Subtype.ext
     exact mul_right_cancel₀ (pow_ne_zero k (by exact_mod_cast hp.ne_zero)) he'.2
