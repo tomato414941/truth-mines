@@ -18,8 +18,8 @@ namespace TruthMines.Results.GL4BeyondEndoscopy
 variable (a : Fin 3 → ℤ) (c : ℤ)
 local notation "P" => steinbergCharPoly 4 a c
 local notation "E₀" => monogenicRationalAlgebra4 P
-variable [Fact (Irreducible (Polynomial.map (algebraMap ℤ ℚ) P))]
-variable [NumberField (monogenicRationalAlgebra4 P)]
+variable [Fact (Irreducible ((steinbergCharPoly 4 a c).map (algebraMap ℤ ℚ)))]
+variable [NumberField (monogenicRationalAlgebra4 (steinbergCharPoly 4 a c))]
 local notation "cor" => globalYunConductorCorrection4 P (quarticMonic4 a c)
 
 /-- The prescribed Dirichlet series determines the residue value of
