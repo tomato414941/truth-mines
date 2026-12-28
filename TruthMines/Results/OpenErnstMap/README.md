@@ -126,7 +126,9 @@ not be a power of a planar complex coordinate. A local example is
 Direct substitution gives Ric = 0. The quadratic part is z times a
 complex linear form in x,y. On a spacelike section t = c z, c > 0,
 the radial lift at zero changes z by O(|(x,y)|³), missing this quadratic
-order on the central disk. For an arbitrary n ≥ 2 the vacuum metric
+order on the central disk. At x=z=0 and y≠0 in this same solution, dψ=0
+and dX=y dz is nonzero. On X=0 the twist has leading cubic term −yx³/6.
+This is the third, nonzero-norm-gradient case of the theorem. For an arbitrary n ≥ 2 the vacuum metric
 
     g = 2 dt dz + dx² + dy² + Re((x+i y)^n) dt²
 
@@ -152,6 +154,22 @@ is unavailable at points where the twist covector vanishes. Here the quantitativ
 image ball is proved at every such non-prehorizon point, whether dX vanishes or
 not. This advances the local analysis needed to understand failure of (E), not
 a proof that (E) holds or that compact ergosurface components cannot exist.
+The full dψ=0 hypothesis is essential even in flat spacetime. For an
+illustrative independent coordinate check, take
+
+    g = 2 dt dz + (dx − y dt)² + (dy + x dt)² + 2 z dt².
+
+This is the flat metric (2,dU,dV + dP²+dQ²) in the coordinates
+U=−z exp(t), V=exp(−t), P=x cos(t)−y sin(t), Q=x sin(t)+y cos(t).
+Here X=2z+x²+y², and the volume-normalized four-form in the statement
+gives ψ=x²+y²−2z up to an additive constant (and orientation reversal).
+At the origin both gradients are nonzero with dψ=−dX; (E) fails.
+On X=0, ψ=2(x²+y²) has a strict minimum on the constant-time section,
+so the joint map is not locally open. Moreover
+T♭∧dT♭=2 dz∧dx∧dy at the origin, which precludes a smooth Killing
+prehorizon there. This coordinate example is a paper comparison, not
+an additional machine-checked headline.
+
 In particular the theorem does not assert regular preimages, connected
 one-sided arcs, or openness in a chosen complementary sector. The additional
 fiber-covering theorem is proved separately in [ErnstFiberRigidity](../ErnstFiberRigidity).
@@ -163,6 +181,20 @@ nonzero transverse-norm cases here arise without axisymmetry or a given
 finite-order jet. The finite jet is derived using the existing flat-cylinder
 estimate of [#1723](https://github.com/tomato414941/truth-mines/pull/1723);
 finite order of X alone would not give the image ball for the pair (X, ψ).
+
+A substantially stronger global classification is claimed by Dehao Lin,
+[Theorem 1.2, *Classification of Smooth Stationary Einstein–Maxwell Black Holes in Four Dimensions*](https://github.com/LeoLam233/einstein-maxwell-black-holes/blob/ac84bdc014bfad2a01b9e24c619d36029f6d975c/02-exterior-classification/exterior-classification.tex#L124-L222)
+([Hexagon manuscript 2612.08140v1](https://hexagonmath.org/abs/2612.08140v1)).
+The [public Lean theorem `c30r_exterior_classification`](https://github.com/LeoLam233/einstein-maxwell-black-holes/blob/ac84bdc014bfad2a01b9e24c619d36029f6d975c/02-exterior-classification/lean/src/Main/C30RPaperClassification.lean#L28-L49)
+asserts a classification under a complete stationary field, inherited Maxwell
+stationarity, an asymptotically flat end, globally hyperbolic exterior, and
+original acausal spacelike compact-core cut hypotheses. The author reports
+Lean verification; the source and the theorem statement were inspected,
+but the complete external proof has not been independently rebuilt or audited
+here. If correct, its vacuum specialization resolves that global exterior
+classification, so no unresolved-global-classification claim is made on
+the basis of the local analysis here. Neither the global assumptions nor
+the global conclusion applies to arbitrary local stationary charts.
 
 Literature and prior formalization scope checked on 2026-12-28: primary
 sources identified above, recent smooth uniqueness work including

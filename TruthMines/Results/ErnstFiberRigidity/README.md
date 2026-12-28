@@ -33,8 +33,22 @@ On a graph formed by lifting the planar radial segments horizontally from p, rad
 ## Relation to other results
 
 * In [gr-qc/0603041](https://arxiv.org/abs/gr-qc/0603041) Chruściel, Greuel, Meinel and Szybka use the axisymmetric Ernst equation on a two-dimensional Weyl base. The present result needs no axisymmetry or prior finite-order condition. In particular an arbitrary smooth change of the spatial chart is allowed.
-* [Alexakis, arXiv:2612.32747v1, Lemmas 3.1–3.2](https://arxiv.org/html/2612.32747v1) identifies the regular fibers and excludes compact detached components assuming the nondegeneracy condition (E). [Radu, arXiv:2609.23872v3, Lemma 2.2](https://arxiv.org/html/2609.23872v3) obtains regular fibers from orthogonal nontrapping in the global exterior. The all-value covering theorem deals with the singular fibers outside local prehorizons without _either_ such global assumption. It directly strengthens the available structure of the stationary limit; it does not give a smooth immersed foliation or prove global uniqueness.
+* [Alexakis, arXiv:2612.32747v1, Lemmas 3.1–3.2](https://arxiv.org/html/2612.32747v1) identifies the regular fibers and excludes compact detached components assuming the nondegeneracy condition (E). [Radu, arXiv:2609.23872v3, Lemma 2.2](https://arxiv.org/html/2609.23872v3) obtains regular fibers from orthogonal nontrapping in the global exterior. The all-value covering theorem deals with the singular fibers outside local prehorizons without the exterior nontrapping hypothesis or the pointwise nondegeneracy condition (E). The exact advance is the singular-fiber covering, rather than a regular-fiber or global-component conclusion.
 * [#1675](https://github.com/tomato414941/truth-mines/pull/1675) proves relative closedness of the exceptional set. [#1723](https://github.com/tomato414941/truth-mines/pull/1723) proves finite order of the Killing norm in its exterior setting and supplies the flat cylinder estimate reused in this proof. Neither result gives the simultaneous fiber dimension bound; finite order of X alone only provides a covering of its zero set by surfaces.
+
+A substantially stronger global classification is claimed by Dehao Lin,
+[Theorem 1.2, *Classification of Smooth Stationary Einstein–Maxwell Black Holes in Four Dimensions*](https://github.com/LeoLam233/einstein-maxwell-black-holes/blob/ac84bdc014bfad2a01b9e24c619d36029f6d975c/02-exterior-classification/exterior-classification.tex#L124-L222)
+([Hexagon manuscript 2612.08140v1](https://hexagonmath.org/abs/2612.08140v1)).
+The [public Lean theorem `c30r_exterior_classification`](https://github.com/LeoLam233/einstein-maxwell-black-holes/blob/ac84bdc014bfad2a01b9e24c619d36029f6d975c/02-exterior-classification/lean/src/Main/C30RPaperClassification.lean#L28-L49)
+asserts a classification under a complete stationary field, inherited Maxwell
+stationarity, an asymptotically flat end, globally hyperbolic exterior, and
+original acausal spacelike compact-core cut hypotheses. The author reports
+Lean verification; the source and the theorem statement were inspected,
+but the complete external proof has not been independently rebuilt or audited
+here. If correct, its vacuum specialization resolves that global exterior
+classification, so no unresolved-global-classification claim is made on
+the basis of the local analysis here. Neither the global assumptions nor
+the global conclusion applies to arbitrary local stationary charts.
 
 Literature and prior formalization scope checked on 2026-12-28: the cited primary sources, recent work on smooth stationary black-hole uniqueness (including [Huang–Li–Li–Zhu, arXiv:2611.16853v1](https://arxiv.org/abs/2611.16853)), topic-scoped public literature and repository searches, and upstream open/recent pull requests. No prior result implying the stated singular-fiber covering was identified in the accessible material. The searches are not exhaustive; recent unverified manuscripts are not assertions of settled mathematical status.
 
