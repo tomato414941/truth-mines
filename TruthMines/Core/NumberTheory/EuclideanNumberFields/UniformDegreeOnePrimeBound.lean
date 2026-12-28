@@ -329,15 +329,18 @@ private lemma norm_Z_standard_boundary_le {F : Type*} [Field F] [NumberField F] 
       _ = zetaThreeHalvesConst ^ (Module.finrank ℚ F) := one_mul _
   refine ⟨h2, fun z hz => ?_⟩
   have hlt0 : z.re < 0 := by linarith
-  rw [Z_standard_of_re_lt_zero hlt0, norm_mul]
+  rw [Z_standard_discriminant_reflect z
+      (by intro h; rw [h] at hlt0; simp at hlt0)
+      (by intro h; rw [h] at hlt0; norm_num at hlt0), norm_mul]
   have h1z_re : (1 - z).re = 2 := by simp [hz]; norm_num
   have hdisc_pow :
-      ‖((discFactor F : ℝ) : ℂ) ^ ((1 / 2 : ℂ) - z)‖ ≤
+      ‖((NumberField.discr F).natAbs : ℂ) ^ ((1 / 2 : ℂ) - z)‖ ≤
         ((NumberField.discr F).natAbs : ℝ) ^ (3 / 2 : ℝ) := by
-    rw [Complex.norm_cpow_eq_rpow_re_of_pos (discFactor_pos F)]
+    have hpos : (0 : ℝ) < (NumberField.discr F).natAbs := by
+      exact_mod_cast Int.natAbs_pos.mpr (NumberField.discr_ne_zero F)
+    rw [← Complex.ofReal_natCast,Complex.norm_cpow_eq_rpow_re_of_pos hpos]
     have hre : ((1 / 2 : ℂ) - z).re = 3 / 2 := by simp [hz]; norm_num
     rw [hre]
-    exact Real.rpow_le_rpow (discFactor_pos F).le (discFactor_eq_natAbs_discr F).le (by norm_num)
   exact mul_le_mul hdisc_pow (h2 (1 - z) h1z_re) (norm_nonneg _) (by positivity)
 
 /-- Hadamard three-lines convexity bound on the entire Tate numerator

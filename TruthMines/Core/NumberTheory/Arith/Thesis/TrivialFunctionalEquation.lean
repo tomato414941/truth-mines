@@ -83,14 +83,14 @@ private lemma finiteMulSupport_localDiscFactor (F : Type*) [Field F] [NumberFiel
   eventually_localDiscFactor_eq_one F
 
 /-- Global adelic dual-ball factor `∏ᶠ w : FinPlace F, localDiscFactor w`. -/
-def discFactor (F : Type*) [Field F] [NumberField F] : ℝ :=
+private def discFactor (F : Type*) [Field F] [NumberField F] : ℝ :=
   ∏ᶠ w : FinPlace F, localDiscFactor w
 
 private lemma one_le_discFactor (F : Type*) [Field F] [NumberField F] :
     1 ≤ discFactor F :=
   one_le_finprod fun w => one_le_localDiscFactor w
 
-lemma discFactor_pos (F : Type*) [Field F] [NumberField F] :
+private lemma discFactor_pos (F : Type*) [Field F] [NumberField F] :
     0 < discFactor F :=
   zero_lt_one.trans_le (one_le_discFactor F)
 
@@ -131,7 +131,7 @@ private lemma dx_closedBall_sq_eq_inv_localDiscFactor {F : Type*} [Field F] [Num
 
 /-- Exact global discriminant identity `discFactor F = (NumberField.discr F).natAbs`,
 derived from `Arith.finiteLocalSelfDualProduct_square_eq_inv_discriminant`. -/
-lemma discFactor_eq_natAbs_discr (F : Type*) [Field F] [NumberField F] :
+private lemma discFactor_eq_natAbs_discr (F : Type*) [Field F] [NumberField F] :
     discFactor F = ((NumberField.discr F).natAbs : ℝ) := by
   let m (w : FinPlace F) : ℝ := (Place.fin w).dx.real (Place.fin w).subring
   have hm_supp : Function.HasFiniteMulSupport m := by
@@ -269,7 +269,7 @@ private lemma localZeta_hat_standard_fin {F : Type*} [Field F] [NumberField F]
 
 /-- Functional equation of `Z (1 : Hecke F).standard 1` evaluated on `{s : ℂ | s.re < 0}`:
 `Z std 1 s = (discFactor F) ^ (1 / 2 - s) * Z std 1 (1 - s)`. -/
-lemma Z_standard_of_re_lt_zero {F : Type*} [Field F] [NumberField F]
+private lemma Z_standard_of_re_lt_zero {F : Type*} [Field F] [NumberField F]
     {s : ℂ} (hs : s.re < 0) :
     Z (1 : Hecke F).standard (1 : Hecke F) s =
       ((discFactor F : ℂ) ^ ((1 / 2 : ℂ) - s)) *
@@ -331,7 +331,7 @@ lemma Z_standard_of_re_lt_zero {F : Type*} [Field F] [NumberField F]
 /-- At every ordinary value (including the critical strip), the
 actual Tate standard tensor's Fourier dual differs by the
 discriminant multiplier. -/
-theorem Z_hat_standard_eq {F : Type*} [Field F] [NumberField F] (s : ℂ)
+private theorem Z_hat_standard_eq {F : Type*} [Field F] [NumberField F] (s : ℂ)
     (hs0 : s ≠ 0) (hs1 : s ≠ 1) :
     Z (hat (1 : Hecke F).standard) (1 : Hecke F) s =
       ((discFactor F : ℝ) : ℂ) ^ (s-(1/2:ℂ)) *
@@ -352,7 +352,7 @@ theorem Z_hat_standard_eq {F : Type*} [Field F] [NumberField F] (s : ℂ)
     change f z = g z
     dsimp [f,g,C,ψ] at *
     rw [h]
-    congr 2 <;> ring
+    congr 2; ring
   have hf : MeromorphicOn f univ := (Z_nf _ _).meromorphicOn
   have hg : MeromorphicOn g univ := fun z hz =>
     (hC.analyticAt z).meromorphicAt.mul ((Z_nf ψ.standard ψ hz).meromorphicAt)
@@ -374,6 +374,6 @@ theorem Z_standard_discriminant_reflect {F : Type*} [Field F] [NumberField F] (s
     (by intro h; apply hs1; linear_combination -h)
     (by intro h; apply hs0; linear_combination -h),discFactor_eq_natAbs_discr]
   push_cast
-  congr 2 <;> ring
+  congr 2; ring
 
 end TruthMines.Core.NumberTheory.Arith.Thesis
