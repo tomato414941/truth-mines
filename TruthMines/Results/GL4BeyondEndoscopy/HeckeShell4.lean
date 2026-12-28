@@ -865,6 +865,93 @@ private lemma mem_detShellSet4_iff (v : FinPlace ℚ) (k : ℕ) (g : FinitePlace
       exact hdet
     exact ⟨⟨ell, (mem_detShellCartanWeights4_iff k ell).mpr ⟨hnonneg, hsum⟩⟩, hg_dc⟩
 
+private theorem cartanCoefficients_detShellIndicator4 (v : FinPlace ℚ) (k : ℕ)
+    (ell : AscendingWeight 4) :
+    cartanCoefficients v (detShellIndicatorHecke4 v k) ell =
+      if ell ∈ detShellCartanWeights4 k then 1 else 0 := by
+  classical
+  rw [detShellIndicatorHecke4, _root_.map_sum]
+  simp only [Finsupp.finsetSum_apply, cartanCoefficients_operator, Finsupp.single_apply]
+  by_cases he : ell ∈ detShellCartanWeights4 k
+  · rw [ite_eq_left he, Finset.sum_eq_single ell]
+    · simp
+    · intro b hb hbe
+      simp [hbe]
+    · exact fun h => (h he).elim
+  · rw [ite_eq_right he]
+    apply Finset.sum_eq_zero
+    intro b hb
+    have hbne : b ≠ ell := fun h => he (h ▸ hb)
+    simp [hbne]
+
+/-- The actual operator symbol is the normalized pointwise indicator. -/
+theorem detShellHeckeOperator4_symbol (v : FinPlace ℚ) (k : ℕ)
+    (g : FinitePlaceGL 4 v) :
+    (CompactOpenHecke.symbol (Hyperspecial 4 v) (detShellHeckeOperator4 v k)).val.coeff
+        (QuotientGroup.mk g) =
+      ((((residueCardSqrt v)⁻¹ : ℂˣ) ^ (3 * k) : ℂ)) * detShellMatrixIndicator4 v k g := by
+  classical
+  obtain ⟨ell, U, V, hEq⟩ := finitePlace_hasUniformizerCartan 4 v g
+  have hdc : DoubleCoset.mk (Hyperspecial 4 v) (Hyperspecial 4 v) g =
+      cartanDoubleCoset v ell := by
+    rw [hEq]
+    exact (DoubleCoset.eq.mpr ⟨U.val,U.2,V.val,V.2,rfl⟩).symm
+  have hs : g ∈ detShellSet4 v k ↔ ell ∈ detShellCartanWeights4 k := by
+    simp only [detShellSet4, Set.mem_iUnion]
+    constructor
+    · rintro ⟨⟨e,he⟩,hg⟩
+      change DoubleCoset.mk (Hyperspecial 4 v) (Hyperspecial 4 v) g =
+        cartanDoubleCoset v e at hg
+      have h : ell = e := cartanDoubleCoset_injective v (hdc.symm.trans hg)
+      exact h.symm ▸ he
+    · intro he
+      exact ⟨⟨ell,he⟩,hdc⟩
+  have hi : detShellMatrixIndicator4 v k g =
+      if ell ∈ detShellCartanWeights4 k then 1 else 0 := by
+    have he := (mem_detShellSet4_iff v k g).symm.trans hs
+    by_cases hm : ell ∈ detShellCartanWeights4 k
+    · rw [detShellMatrixIndicator4, ite_eq_left (he.mpr hm), ite_eq_left hm]
+    · rw [detShellMatrixIndicator4, ite_eq_right (fun h => hm (he.mp h)), ite_eq_right hm]
+  have hc : DoubleCoset.mk (Hyperspecial 4 v) (Hyperspecial 4 v) g =
+      DoubleCoset.mk (Hyperspecial 4 v) (Hyperspecial 4 v)
+        (uniformizerDiagonal v ell.val) := hdc
+  have hsym := CompactOpenHecke.invariant_coeff_of_doubleClass_eq (Hyperspecial 4 v)
+    (CompactOpenHecke.symbol (Hyperspecial 4 v) (detShellHeckeOperator4 v k)) hc
+  rw [hsym, ← cartanCoefficients_apply, detShellHeckeOperator4, map_smul,
+    Finsupp.smul_apply, smul_eq_mul, cartanCoefficients_detShellIndicator4, hi]
+
+private theorem detShellHeckeOperator4_zero (v : FinPlace ℚ) :
+    detShellHeckeOperator4 v 0 = 1 := by
+  have he : detShellCartanWeights4 0 = {constantCartanWeight 4 0} := by
+    ext ell
+    simp only [Finset.mem_singleton, mem_detShellCartanWeights4_iff, Nat.cast_zero]
+    constructor
+    · rintro ⟨hn,hs⟩
+      apply Subtype.ext
+      funext i
+      change ell.val i = 0
+      have hlo : 0 ≤ ell.val i := hn i
+      have hle : ell.val i ≤ ∑ j : Fin 4, ell.val j :=
+        Finset.single_le_sum (fun j _ => hn j) (Finset.mem_univ i)
+      omega
+    · rintro rfl
+      simp [constantCartanWeight]
+  simp [detShellHeckeOperator4, detShellIndicatorHecke4, he, cartanOperator_constant_zero]
+
+/-- The Hecke vector in the spectral trace is precisely the pointwise
+test function in the geometric orbital integral, at every finite place. -/
+theorem beLocalHecke4_symbol (p : ℕ) (hp : p.Prime) (k : ℕ)
+    (v : FinPlace ℚ) (g : FinitePlaceGL 4 v) :
+    (CompactOpenHecke.symbol (Hyperspecial 4 v) (beLocalHecke4 p hp k v)).val.coeff
+      (QuotientGroup.mk g) = beLocalTestFunction4 p hp k v g := by
+  classical
+  by_cases hv : v = ratPlaceOfPrime p hp
+  · simp only [beLocalHecke4, beLocalTestFunction4, ite_eq_left hv]
+    exact detShellHeckeOperator4_symbol v k g
+  · rw [beLocalHecke4, ite_eq_right hv, beLocalTestFunction4, ite_eq_right hv,
+      ← detShellHeckeOperator4_zero v]
+    simpa using detShellHeckeOperator4_symbol v 0 g
+
 private lemma integralMatrixTest_eq_iUnion_detShellSet4 (v : FinPlace ℚ) :
     (GodementJacquet.integralMatrixTest v : Set (FinitePlaceGL 4 v)) =
       ⋃ k : ℕ, detShellSet4 v k := by

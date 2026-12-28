@@ -9,10 +9,13 @@ elliptic part $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ of the Arthur–Selber
 $\mathrm{GL}_4(\mathbb{Q})$, extending the zero-mode isolation identity of Altuğ
 (*Compositio Math.* **151** (2015)) for $\mathrm{GL}_2(\mathbb{Q})$ and Deng & Espinosa
 (`arXiv:2603.21506v2`, Theorem 6; cf. Lee, `arXiv:2607.03083v1`, Theorem 1.3) for
-$\mathrm{GL}_3(\mathbb{Q})$ to $\mathrm{GL}_4(\mathbb{Q})$ (towards Arthur, *Problems for Beyond
-Endoscopy*, *Adv. Math.* **327** (2018), §§2–3).
+$\mathrm{GL}_3(\mathbb{Q})$ to $\mathrm{GL}_4(\mathbb{Q})$, advancing the first problem in
+Arthur, *A stratification related to characteristic polynomials*, *Adv. Math.* **327** (2018),
+425–469 ([DOI](https://doi.org/10.1016/j.aim.2017.06.020)), and the Poisson-summation
+program of *Problems beyond endoscopy*, Progr. Math. 323 (2017), 23–45
+([DOI](https://doi.org/10.1007/978-3-319-59728-7_2)).
 
-The five-part frozen statement lives in `Statement.lean` and `Statement/Setup.lean`.
+The five-part original mathematical statement (unchanged) lives in `Statement.lean` and `Statement/Setup.lean`.
 The assembly theorem is `TruthMines.Results.GL4BeyondEndoscopy.gl4_beyond_endoscopy_isolation`
 in `Solution.lean`. It uses the actual orbital integrals, integer order series,
 normalized finite Hecke operators, discriminant moments, and full Euclidean Poisson
@@ -22,11 +25,12 @@ resolution of Langlands functoriality.
 
 ## Mathematical Delta vs. Deng–Espinosa (`GL_3`, `arXiv:2603.21506v2`)
 
-1. **Monogenic Yun $L$-Series Bypassing Degree-4 Non-Gorenstein Overorders**:
-   In $\mathrm{GL}_3$, every overorder of a cubic monogenic ring $\mathbb{Z}[X]/(P(X))$ is
-   Gorenstein with explicit Dedekind index weights; in degree $4$, non-Gorenstein overorders break
-   that recursive correction formula (Deng & Espinosa, `arXiv:2608.22431v1`, §1.5, p. 5). Rather
-   than solving the quartic overorder recursion problem, we bypass overorder decompositions by
+1. **Monogenic Yun $L$-series bypassing the quartic overorder correction problem**:
+   Non-Gorenstein overorders occur already in degree three (Deng--Espinosa,
+   [arXiv:2608.22431](https://arxiv.org/abs/2608.22431), §§1.3, 2 and Corollary 4.10).
+   Their cubic correction factors account for them, but §1.5 points out that the same
+   factors are insufficient in quartic examples. Rather than solving that new overorder
+   recursion, we bypass overorder decompositions by
    applying a single-sum approximate functional equation directly to Yun's monogenic order
    $L$-function $L^{\mathrm{Yun}}(s, R_{a, \epsilon p^k}) = J_{R_{a, \epsilon p^k}}(s) /
    \zeta_{\mathbb{Q}}(s)$, whose coefficients $C_4(a, \epsilon p^k; m)$ are strictly periodic
@@ -38,8 +42,14 @@ resolution of Langlands functoriality.
    coordinates (real, mixed, and two complex pairs), their actual Jacobians
    and collision bounds. This opens the primary contour window
    $\max(-1,-3/(4\alpha))<\sigma_1<-3/4$, separating all four real primary poles.
-   For Poisson summation no differentiability of an unintegrated orbital
-   density is assumed. Thirteen genuine cyclic-frame charts cover every
+   González--Kwan--Miller--van Peski--Wong,
+   [arXiv:1608.05938](https://arxiv.org/abs/1608.05938), Theorem 1.1,
+   established the higher-rank smoothing of normalized real orbital integrals by
+   rapidly decaying functions of the inverse discriminant; their §6 discusses
+   remaining obstructions to Poisson summation. Here we need in addition
+   uniform bounds for the actual arithmetic-index-dependent test functions,
+   and a summable Poisson exchange over all moduli. No differentiability of
+   an unintegrated orbital density is assumed. Thirteen genuine cyclic-frame charts cover every
    regular orbit; `CyclicPartition4.lean` and `OrbitalPartitionIntegral4.lean`
    use weights given by powers of their cyclic determinants. On each chart
    the coefficients act affinely, with one inverse free-frame determinant.
@@ -74,8 +84,11 @@ resolution of Langlands functoriality.
   $(e_1 + e_2) - (e_3 + e_4)$, $(e_1 + e_3) - (e_2 + e_4)$, $(e_1 + e_4) - (e_2 + e_3)$ decompose
   the 3D augmentation representation $\operatorname{Ind}_{\operatorname{Gal}(M/E)}^G(\mathbf{1})
   \ominus \mathbf{1}_G$ into a direct sum of $1, 2,$ or $3$ monomial representations induced from
-  non-trivial 1D characters on subfields of $M$ (`TruthMines.Core.NumberTheory.Artin.AnalyticLead` +
-  `Continuation.L_analytic_proof`), while $\Lambda_E(s) = \Lambda_E(1 - s)$ and local Gorenstein
+  non-trivial 1D characters on subfields of $M$. The proof in
+  `QuarticPermutationRelation.lean` and `QuarticArtinDivisibility.lean` uses the
+  actual permutation Artin character and the quadratic-factor identity
+  `TruthMines.ZetaMultiplicity.quadratic_L_factor`, followed by nontrivial
+  Hecke-character holomorphy; it does not assume general Artin entireness, while $\Lambda_E(s) = \Lambda_E(1 - s)$ and local Gorenstein
   factors come from Tate (`TruthMines.Core.NumberTheory.Arith.Thesis.Test.Z_fe`, `CodifferentHaar`)
   and Yun (`arXiv:1303.2420`, Theorems 1.2 & 2.5, Corollary 4.6). (Note: `IntermediatePoleCancel.lean`
   is an internal algebraic helper analogous to Deng–Espinosa Lemma 10, not a standalone claim.)
@@ -92,6 +105,49 @@ resolution of Langlands functoriality.
      eliminate Speh representations. Nonregular classes, the full trace
      formula, and asymptotic estimates of the nonzero-frequency and contour
      remainders as $k\to\infty$ are outside this theorem.
+
+## Normalizations and induced-character identification
+
+* **Finite places.** The ambient Haar is normalized by hyperspecial volume one.
+  `localCentralizerHaar4_unitMass` proves that the integral centralizer units have
+  mass one; `orbitalIntegerUnitSubgroup4_carrier` identifies those units with the
+  units of the product of the actual characteristic-field local integer rings.
+  Core `Place.dmul_units` has the same unit normalization, so their product has
+  mass one on this compact open subgroup. The Haar uniqueness comparison is
+  the usual local one under the characteristic-field centralizer isomorphism.
+  `yunOrbitalIntegral4` and `globalFiniteOrbitalFactor4` compute the exact orbital
+  mass, with `quarticShellWeight4_dilation` giving the matching real-dilation
+  factor. The pointwise test and Hecke vector agree by `beLocalHecke4_symbol`,
+  including the unramified unit away from $p$.
+* **Infinite places.** Core `Place.Infinity.dmul_real` and
+  `Place.Infinity.dmul_complex` give $dx/|x|$ and $2\,dx\,dy/|z|^2$,
+  respectively. Their unit logarithmic norm shells have masses $2$ and
+  $2\pi$; hence the three product calibrations are $16$, $8\pi$, $4\pi^2$.
+  `CartanFrameMeasure4.lean` proves the actual Weil quotient measures with
+  these calibrations; Core `GodementJacquet.realGLHaar_eq_entry_determinant_density`
+  gives the real ambient Haar scalar, with inverse $2\pi^4$ in rank four.
+  The positive-center quotient uses the logarithmic determinant measure.
+  The resulting global centralizer volume uses `Idele.classSlice`,
+  built from the product of these Tate local measures, and
+  `ideleClassShell_volume_eq_dedekindResidue` / `quarticCentralizerVolume4`
+  prove the shell-volume and class-number residue identity.
+* **Induced character.** In the standard character formula for normalized
+  parabolic induction (Adams, *Computing Global Characters*, Proposition 8.1,
+  equation (8.2), [preprint](https://math.umd.edu/~jda/preprints/characters.pdf);
+  cf. Deng--Espinosa, Proposition 12), the trivial size-one inducing characters
+  give character $24/\sqrt{D_G(t)}$ on the regular split Cartan, and zero on the
+  two nonsplit Cartans. On the unit-determinant slice $D_G(t)$ is the absolute
+  polynomial discriminant. Weyl integration identifies its distribution
+  with $24$ times the split coefficient-space orbital integral.
+  The formal definition `archPrincipalSeriesTrace4` is the corresponding
+  explicit normalized Borel trace integral, with the half-modulus factor
+  $\delta_B^{1/2}$, compact probability Haar and the ambient Haar scalar.
+  `archPrincipalSeriesTrace4_eq_splitOrbital` proves its equality to that
+  character distribution without assuming the orbital identity. The
+  identification with the real induced representation uses the cited
+  classical character formula as its mathematical interpretation; the
+  theorem does not claim a formal construction of a complete spectral trace
+  formula. Finite-place traces are actual linear-map traces on spherical lines.
 
 ## Proof map
 

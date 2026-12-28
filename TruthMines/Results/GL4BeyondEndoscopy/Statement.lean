@@ -17,18 +17,20 @@ $\mathrm{GL}_4(\mathbb{Q})$:
   $\mathrm{GL}_2(\mathbb{Q})$ (Altuğ, *Compositio Math.* **151** (2015)) and
   $\mathrm{GL}_3(\mathbb{Q})$ (Deng & Espinosa, `arXiv:2603.21506v2`, Theorem 6; cf. Lee,
   `arXiv:2607.03083v1`, Theorem 1.3) to the regular elliptic trace $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$
-  of $\mathrm{GL}_4(\mathbb{Q})$ (towards Arthur, *Problems for Beyond Endoscopy*,
-  *Adv. Math.* **327** (2018), §§2–3), while leaving non-trivial Moeglin–Waldspurger Speh residual
-  representations $J(\pi, 2)$ ($\pi$ cuspidal on $\mathrm{GL}_2(\mathbb{A}_{\mathbb{Q}})$) inside
-  the unestimated dual/contour remainder terms and excluding non-regular elliptic classes
-  ($Q(X)^2$ and $4 \mid k$ central classes) from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$; and
+  of $\mathrm{GL}_4(\mathbb{Q})$ (towards the first problem in Arthur, *A stratification related to
+  characteristic polynomials*, *Adv. Math.* **327** (2018), 425–469,
+  DOI 10.1016/j.aim.2017.06.020), excluding non-regular elliptic classes
+  ($Q(X)^2$ and $4 \mid k$ central classes) from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$.
+  No spectral decomposition or identification of the Speh contributions in the remainder is
+  asserted; and
 * bypassing (rather than solving) the degree-4 non-Gorenstein overorder recursion problem posed in
   Deng & Espinosa (`arXiv:2608.22431v1`, §1.5, p. 5) by feeding known quartic monogenic inputs—Yun's
   local orbital/ideal-zeta identity and local functional equation (`arXiv:1303.2420`, Theorems 1.2 &
   2.5, Corollary 4.6), Tate's global Hecke functional equation (`TruthMines.Core.NumberTheory.Arith.Thesis`),
   and Uchida / van der Waall Dedekind divisibility $\zeta_{\mathbb{Q}}(s) \mid \zeta_E(s)$ via the
   solvable $S_4$ Galois closure and monomial Artin induction of the 3D augmentation representation
-  (`TruthMines.Core.NumberTheory.Artin.AnalyticLead`)—into an overorder-free single-sum approximate
+  (the signed pair-partition argument in `QuarticArtinDivisibility.lean`, using the Core
+  Artin Euler theory and nontrivial quadratic Hecke $L$-function holomorphy)—into an overorder-free single-sum approximate
   functional equation, `HigherRankBeyondEndoscopy` zero-frequency $q$-binomial evaluation, and
   three-torus ($T_{4, 0}, T_{2, 1}, T_{0, 2}$) Weyl integration on $\mathrm{GL}_4(\mathbb{R})$.
 
@@ -50,7 +52,7 @@ open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.Spherical
 open TruthMines.Results.HigherRankBeyondEndoscopy
 
-/-- **Unconditional Beyond Endoscopy Spectral Isolation from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ for $\mathrm{GL}_4(\mathbb{Q})$**:
+/-- **Unconditional Beyond Endoscopy Poisson isolation from $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ for $\mathrm{GL}_4(\mathbb{Q})$**:
 1. **Non-vacuity**: There exists an admissible smooth compactly-supported-mod-$Z_+$ archimedean
    test function $f_\infty \in C_c^\infty(Z_+ \backslash \mathrm{GL}_4(\mathbb{R}))$ whose
    trivial-representation trace and zero-parameter principal-series trace are both non-zero.
@@ -77,7 +79,7 @@ open TruthMines.Results.HigherRankBeyondEndoscopy
    functions on $\mathbb{C}$ satisfying $\Lambda^{\mathrm{Yun}}(s) = \Lambda^{\mathrm{Yun}}(1 - s)$,
    and $I_{\mathrm{ell}}^{\mathrm{reg}}(f^{p, k})$ equals
    $\sum_{\epsilon = \pm 1} \sum_{a \in V_4(\epsilon p^k)} \theta_\infty^\epsilon(p^{-k \bullet / 4} a) L^{\mathrm{Yun}}(1, R_{a, \epsilon p^k})$.
-5. **Overorder-free 3D Poisson summation, $m = 2$ residue cancellation & spectral isolation**:
+5. **Overorder-free 3D Poisson summation and the exact regular-elliptic identity**:
    For every prime $p$, degree $k \ge 0$, admissible $f_\infty$, balance parameter
    $\alpha \in (0, 1)$, shifted primary abscissa $\max(-1, -3/(4\alpha)) < \sigma_1 < -3/4$,
    shifted dual abscissa $0 < \eta < 1/4$, and box height $T_0 > 0$, all double series, Fourier
@@ -178,7 +180,7 @@ def Claim.gl4_beyond_endoscopy_isolation : Prop :=
                 (rescaleQuarticCoeff4 p k (fun i => (a.1 i : ℝ))) *
                 L_family ε a.1 1)) ∧
   -- (5) Joint absolute convergence, swallowtail integrability, exact m = 2 pole cancellation,
-  --     and full GL_4(ℚ) spectral isolation
+  --     and the exact regular-elliptic geometric identity
   (∀ (p : ℕ) (hp : p.Prime) (k : ℕ) (f_inf : RealGL4 → ℂ),
     IsAdmissibleArchTest4 f_inf →
     Multipliable (fun v : FinPlace ℚ => localTrivialTrace4 v (beLocalHecke4 p hp k v)) ∧
