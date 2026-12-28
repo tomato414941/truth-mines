@@ -5,9 +5,9 @@ This subtree contains the general mathematical engine already verified in
 without changing the hypotheses or mathematical conclusions. Elementary
 matrix continuity, graded products, positive-semidefinite form kernels
 and the orientation quotient lift now use the corresponding Mathlib APIs
-directly. The original graded decomposition quotient lift remains a private
-helper for the dependent direct sum, avoiding its monoid/group instance
-diamond. It depends only on Mathlib.
+directly. The original graded decomposition quotient lift is specialized
+inside the decomposition map for the dependent direct sum, avoiding its
+monoid/group instance diamond. It depends only on Mathlib.
 The original result statement and its explicit non-vacuity witness are still in
 [`ConvexMixedHodgeRiemann`](../../../../Results/ConvexMixedHodgeRiemann).
 
