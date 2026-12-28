@@ -58,6 +58,7 @@ private theorem derivative_ne_zero (μ c:R)(hΔ:IsUnit (quadDisc μ c))(x:Residu
   rw [e'] at e
   exact fun h=> (hΔ.map (residue R)).ne_zero (by rw [←e,h];norm_num)
 
+omit [Finite (ResidueField R)] in
 private theorem root_simple_lift [HenselianLocalRing R] (μ c:R)
     (hΔ:IsUnit (quadDisc μ c))(x:ResidueRoot μ c):
     ∃ a:R,quadEval μ c a=0∧residue R a=x.1:=by
@@ -68,6 +69,7 @@ private theorem root_simple_lift [HenselianLocalRing R] (μ c:R)
   obtain ⟨a,ha,hx⟩:=exists_simple_lift (quadPoly_monic μ c) x.1 h₀ h₁
   exact ⟨a,by simpa [quadPoly,quadEval] using ha,hx⟩
 
+omit [Finite (ResidueField R)] in
 private theorem rootReduce_injective (μ c:R)(hΔ:IsUnit (quadDisc μ c))
     (k:ℕ)(hk:1≤k):Function.Injective (rootReduce μ c k hk):=by
   intro x y he
@@ -104,6 +106,7 @@ private theorem rootReduce_injective (μ c:R)(hΔ:IsUnit (quadDisc μ c))
   rw [←ha,←hb,Ideal.Quotient.eq,E]
   exact Ideal.mul_mem_right _ _ fa
 
+omit [Finite (ResidueField R)] in
 theorem rootCount_unit_disc_eq_residueCount [HenselianLocalRing R]
     (μ c:R)(hΔ:IsUnit (quadDisc μ c))(k:ℕ)(hk:1≤k):
     rootCount μ c k=Nat.card (ResidueRoot μ c):=by
@@ -132,6 +135,7 @@ private theorem root_exists_of_square (μ c:R)(h:∃ s:R,s^2=quadDisc μ c):
   have h₄:(4:R)≠0:=by norm_num
   exact (mul_eq_zero.mp (show 4*quadEval μ c a=0 by linear_combination -H)).resolve_left h₄
 
+omit [Finite (ResidueField R)] [CharZero R] in
 private theorem residueRoot_card_eq_two (μ c:R)(hΔ:IsUnit (quadDisc μ c))
     (a:R)(ha:quadEval μ c a=0):Nat.card (ResidueRoot μ c)=2:=by
   let A:=residue R a
@@ -163,6 +167,7 @@ private theorem residueRoot_card_eq_two (μ c:R)(hΔ:IsUnit (quadDisc μ c))
     · exact ⟨false,Subtype.ext (sub_eq_zero.mp h).symm⟩
   simpa using (Nat.card_congr (Equiv.ofBijective F ⟨inj,surj⟩)).symm
 
+omit [Finite (ResidueField R)] in
 /-- When the discriminant is a unit, every positive-exponent root count
 is two or zero, according to the genuine square class. -/
 theorem rootCount_unit_disc [HenselianLocalRing R]
