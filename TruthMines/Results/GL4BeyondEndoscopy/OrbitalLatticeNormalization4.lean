@@ -95,7 +95,7 @@ def orbitalScaledIntegralLattice4 (J : Submodule O B)
     let z : Z := ⟨y,haJ hy⟩
     refine ⟨z,hy,?_⟩
     change algebraMap F w.val.Completion a*x w≠0
-    exact mul_ne_zero ((algebraMap F w.val.Completion).injective.ne (by simpa using ha)) hx0
+    exact mul_ne_zero (by simpa only [map_zero] using (algebraMap F w.val.Completion).injective.ne ha) hx0
 
 theorem orbitalScaledIntegralLattice4_mem (J : Submodule O B)
     (hJ : ∀ x∈J, localOrbitalRoot4 P v*x∈J) (hJfull : Submodule.span F (J : Set B)=⊤)
