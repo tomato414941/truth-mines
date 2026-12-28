@@ -85,6 +85,6 @@ theorem realGLWeighted4_AN_lintegral (F : RealGL4 → ℝ≥0∞) (hF : Measurab
           ∂positiveDiagonalLebesgue 4) := by
   rw [realGLWeighted4_exact_Haar,lintegral_smul_measure,smul_eq_mul,realGLHaar_ANK_lintegral F hF]
   norm_num
-  rw [mul_assoc]
+  simp only [←mul_assoc]
 
 end TruthMines.Results.GL4BeyondEndoscopy

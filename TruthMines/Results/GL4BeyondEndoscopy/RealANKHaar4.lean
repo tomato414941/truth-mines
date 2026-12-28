@@ -17,7 +17,6 @@ open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 open TruthMines.Core.NumberTheory.Automorphic.GodementJacquet
 open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.LinearAlgebra.GeneralLinear
-open TruthMines.Core.MeasureTheory.InverseCoset
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
@@ -89,14 +88,14 @@ private theorem iwasawa_NA_to_AN_factorANK (F : G → ℝ≥0∞) (hF : Measurab
   let d := positiveDiagonalUnitsANK a
   let J := rootJacobian d
   have hJ : 0 < J := Finset.prod_pos fun p _ => div_pos (a.property p.val.2) (a.property p.val.1)
-  let G (p : UpperCoordinates n × orthInGL n) := F (positiveDiagonalGL a*(rootChart n p.1).val*p.2.val)
-  have hG : Measurable G := hF.comp
+  let Kfun (p : UpperCoordinates n × orthInGL n) := F (positiveDiagonalGL a*(rootChart n p.1).val*p.2.val)
+  have hG : Measurable Kfun := hF.comp
     ((continuous_const.mul (continuous_rootGL_ANK.comp continuous_fst)).mul
       (continuous_subtype_val.comp continuous_snd)).measurable
-  let Q (u : UpperCoordinates n) := ∫⁻ k : orthInGL n, G (u,k) ∂realCompactHaar n
+  let Q (u : UpperCoordinates n) := ∫⁻ k : orthInGL n, Kfun (u,k) ∂realCompactHaar n
   have hQ : Measurable Q := hG.lintegral_prod_right'
   have hr (u : UpperCoordinates n) (k : orthInGL n) :
-      F ((rootChart n u).val*positiveDiagonalGL a*k.val) = G (rescaleEntries d u,k) := by
+      F ((rootChart n u).val*positiveDiagonalGL a*k.val) = Kfun (rescaleEntries d u,k) := by
     change _ = F (positiveDiagonalGL a*(rootChart n (rescaleEntries d u)).val*k.val)
     rw [rescaleEntries_group,positiveDiagonalGL_eqANK]
     congr 1

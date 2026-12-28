@@ -37,6 +37,7 @@ private theorem exp_neg_of_horizontal4 (s : ℂ) (h : quarticHorizontalPhase4 s)
     Complex.exp (-s)=-(Real.exp (-s.re):ℂ) := by
   have he : Complex.exp s = -(Real.exp s.re:ℂ) := by
     rw [←Complex.re_add_im s,Complex.exp_add,←Complex.ofReal_exp,h,mul_neg_one]
+    simp
   rw [Complex.exp_neg,he,inv_neg,←Complex.ofReal_inv,←Real.exp_neg]
 
 private theorem horizontalPhase4_sub_one (s : ℂ) (h : quarticHorizontalPhase4 s) :
@@ -47,8 +48,7 @@ private theorem horizontalPhase4_sub_one (s : ℂ) (h : quarticHorizontalPhase4 
 private theorem zetaTwist_radialInverse4 (ψ : Hecke K) (a : Idele K)
     (ha : moduleCharacter a=Real.exp 1) (hψ : ψ a=1) (s : ℂ) :
     ψ.zetaTwist s a⁻¹=Complex.exp (-s) := by
-  rw [Hecke.zetaTwist_apply,map_inv,hψ,inv_one,Complex.ofReal_inv,map_inv,ha]
-  simp only [Units.val_one,one_mul]
+  rw [Hecke.zetaTwist_apply,map_inv,hψ,inv_one,map_inv,ha]
   rw [←Real.exp_neg,Complex.cpow_def_of_ne_zero (Complex.ofReal_ne_zero.mpr (Real.exp_ne_zero _)),
     ←Complex.ofReal_log (Real.exp_pos _).le,Real.log_exp]
   norm_num
@@ -63,7 +63,7 @@ private theorem delta_horizontal4 (ψ : Hecke K) (a : Idele K)
 
 /-- Uniform bound for the actual centered Tate integral on a positive
 horizontal sequence; the test and the idèle are kept fixed. -/
-theorem exists_Z_horizontal_bound4 (ψ : Hecke K) (a b : ℝ) (hab : a≤b) :
+theorem exists_Z_horizontal_bound4 (ψ : Hecke K) (a b : ℝ) (_hab : a≤b) :
     ∃ C : ℝ, 0<C ∧ ∀ s : ℂ, a≤s.re → s.re≤b → quarticHorizontalPhase4 s →
       ‖Z ψ.standard ψ s‖≤C := by
   obtain ⟨u,hu,hψu⟩ := Tate.exists_exp ψ 1
@@ -95,6 +95,7 @@ theorem exists_Z_horizontal_bound4 (ψ : Hecke K) (a b : ℝ) (hab : a≤b) :
     unfold zeta
     refine (norm_integral_le_integral_norm _).trans ?_
     have h := integral_mono (hI s).norm ((hI (a:ℂ)).norm.add (hI (b:ℂ)).norm) hN
+    simp only [Pi.add_apply] at h
     rw [integral_add (hI (a:ℂ)).norm (hI (b:ℂ)).norm] at h
     exact h.trans (by dsimp [C]; linarith)
   have hd1 := delta_horizontal4 K ψ u hu hψu s hs
@@ -124,8 +125,8 @@ theorem exists_invGammaR_strip_bound4 (a b : ℝ) (ha : 0<a) (hab : a≤b) :
   let N := M+Real.pi/2
   refine ⟨B,N,by dsimp [B]; positivity,by dsimp [N]; positivity,fun s hs₁ hs₂=>?_⟩
   have ht : 0≤|s.im|/2 := by positivity
-  have hlow := (hΓ (s/2) (by simp [Complex.div_re]; linarith) (by simp [Complex.div_re]; linarith)).1
-  have him : |(s/2).im|=|s.im|/2 := by simp [Complex.div_im,abs_div]
+  have hlow := (hΓ (s/2) (by simp; linarith) (by simp; linarith)).1
+  have him : |(s/2).im|=|s.im|/2 := by simp [abs_div]
   rw [him] at hlow
   have hL : 0<C₁*(1+|s.im|/2)^(-M)*Real.exp (-(Real.pi/2)*(|s.im|/2)) := by positivity
   have hInv := (inv_le_inv₀ (lt_of_lt_of_le hL hlow) hL).mpr hlow
@@ -149,9 +150,9 @@ theorem exists_invGammaR_strip_bound4 (a b : ℝ) (ha : 0<a) (hab : a≤b) :
         nlinarith [abs_nonneg s.im,Real.pi_pos]
   rw [Complex.Gammaℝ_def,norm_inv,norm_mul,mul_inv,Complex.norm_cpow_eq_rpow_re_of_pos Real.pi_pos,
     ←Real.rpow_neg Real.pi_pos.le]
-  have he : -(-s/2).re=s.re/2 := by simp [Complex.div_re]
+  have he : -(-s/2).re=s.re/2 := by simp; ring
   rw [he]
-  have hp := Real.rpow_le_rpow_of_exponent_le Real.one_le_pi (show s.re/2≤b/2 by linarith)
+  have hp := Real.rpow_le_rpow_of_exponent_le (show 1 ≤ Real.pi by linarith [Real.pi_gt_three]) (show s.re/2≤b/2 by linarith)
   exact (mul_le_mul hp hInv' (inv_nonneg.mpr (norm_nonneg _)) (Real.rpow_nonneg Real.pi_pos.le _)).trans_eq (by dsimp [B]; ring)
 
 /-- Bound the genuine product of all reciprocal archimedean factors. -/
@@ -180,7 +181,8 @@ theorem exists_heckeInvArch_strip_bound4 {K : Type} [Field K] [NumberField K]
       calc
         _ ≤ Real.pi⁻¹*((C*Real.exp (M*|s.im|))*(C*Real.exp (M*|s.im|))) :=
           mul_le_mul_of_nonneg_left (mul_le_mul h₀ h₁ (norm_nonneg _) (by positivity)) (by positivity)
-        _ = (Real.pi⁻¹*C^2)*Real.exp (2*M*|s.im|) := by rw [←Real.exp_add]; congr 1 <;> ring
+        _ = (Real.pi⁻¹*C^2)*(Real.exp (M*|s.im|)*Real.exp (M*|s.im|)) := by ring
+        _ = (Real.pi⁻¹*C^2)*Real.exp (2*M*|s.im|) := by rw [←Real.exp_add]; congr 2; ring
         _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.exp_nonneg _)
   unfold Hecke.invArch
   rw [norm_prod]
@@ -189,7 +191,6 @@ theorem exists_heckeInvArch_strip_bound4 {K : Type} [Field K] [NumberField K]
       Finset.prod_le_prod₀ (fun _ _=>norm_nonneg _) (fun w _=>hfactor w)
     _ = _ := by
       rw [Finset.prod_const,Finset.card_univ,mul_pow,←Real.exp_nat_mul]
-      change _=D^n*Real.exp (2*M*(n:ℝ)*|s.im|)
       congr 1
       congr 1
       ring
