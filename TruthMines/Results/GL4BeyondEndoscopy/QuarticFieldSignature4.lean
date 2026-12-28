@@ -26,11 +26,11 @@ local notation "n" => InfinitePlace.nrComplexPlaces E₀
 
 theorem quarticFieldDiscriminant4_real :
     D = (globalYunIndex4 P (quarticMonic4 a c) : ℝ)^2 * (NumberField.discr E₀ : ℝ) := by
-  have h := congrArg (algebraMap ℚ ℝ) (quarticFieldDiscriminant4 a c)
-  rw [map_mul,map_pow] at h
+  have h := congrArg (fun q : ℚ => (q:ℝ)) (quarticFieldDiscriminant4 a c)
   push_cast at h
-  rw [← map_quarticDiscPoly (algebraMap ℤ ℝ)]
-  exact h
+  have hm := map_quarticDiscPoly (algebraMap ℤ ℝ) a c
+  change ((quarticDiscPoly a c : ℤ):ℝ) = D at hm
+  exact hm.symm.trans h
 
 theorem quarticFieldDiscriminant4_ne_zero : D≠0 := by
   rw [quarticFieldDiscriminant4_real a c]
@@ -44,10 +44,12 @@ private theorem quarticRealRoot_iff_embedding4 (z : ℂ) :
       Polynomial.aeval z p := by
     simp only [Polynomial.aeval_def,Polynomial.eval₂_eq_eval_map]
     congr 1
-    rw [map_steinbergCharPoly4,←map_steinbergCharPoly4 (algebraMap ℤ ℝ) a c,
-      Polynomial.map_map,Polynomial.map_map]
-    congr 1
-    exact Subsingleton.elim _ _
+    rw [map_steinbergCharPoly4, Polynomial.map_map]
+    have hmap : (algebraMap ℚ ℂ).comp (algebraMap ℤ ℚ)=algebraMap ℤ ℂ := Subsingleton.elim _ _
+    rw [hmap,map_steinbergCharPoly4]
+    change steinbergCharPoly 4 (fun i => ((a i:ℝ):ℂ)) ((c:ℝ):ℂ) =
+      steinbergCharPoly 4 (fun i => (a i:ℂ)) (c:ℂ)
+    push_cast
   rw [he,quarticRootEmbeddings4 a c]
 
 /-- Total reality of the actual characteristic field is equivalent
@@ -67,7 +69,7 @@ theorem quarticSplit_iff_totallyReal4 :
     · change conj (ψ (AdjoinRoot.root p))=ψ (AdjoinRoot.root p)
       exact Complex.conj_eq_iff_im.mpr him
   · intro h
-    letI : IsTotallyReal E₀ := h
+    let : IsTotallyReal E₀ := h
     refine ⟨quarticFieldDiscriminant4_ne_zero a c,fun z hz => ?_⟩
     obtain ⟨φ,rfl⟩ := (quarticRealRoot_iff_embedding4 a c z).mp hz
     have hr := NumberField.IsTotallyReal.complexEmbedding_isReal φ.toRingHom
@@ -92,30 +94,21 @@ theorem quarticRealSignatureR2_eq_nrComplexPlaces4 :
   have hp : 0 < (globalYunIndex4 P (quarticMonic4 a c) : ℝ) := by
     exact_mod_cast globalYunIndex4_pos P (quarticMonic4 a c)
   have hsign := NumberField.sign_discr E₀
-  have hnon := NumberField.discr_ne_zero E₀
   have hcases : n=1∨n=2 := by omega
   rcases hcases with hn₁|hn₂
   · rw [hn₁] at hsign
     norm_num at hsign
-    have hd : NumberField.discr E₀<0 := by
-      by_contra! hh
-      have hp : 0 < NumberField.discr E₀ := lt_of_le_of_ne hh hnon.symm
-      rw [Int.sign_eq_one_of_pos hp] at hsign
-      norm_num at hsign
+    have hd : NumberField.discr E₀<0 := hsign
     have hm : D<0 := by
       rw [quarticFieldDiscriminant4_real a c]
       exact mul_neg_of_pos_of_neg (pow_pos hp _) (by exact_mod_cast hd)
-    rw [ite_eq_left hm,hn₁]
+    rw [ite_eq_left (show IsMixedQuarticPoint (fun i => (a i:ℝ)) (c:ℝ) from hm),hn₁]
   · rw [hn₂] at hsign
     norm_num at hsign
-    have hd : 0 < NumberField.discr E₀ := by
-      by_contra! hh
-      have hm : NumberField.discr E₀<0 := lt_of_le_of_ne hh hnon
-      rw [Int.sign_eq_neg_one_of_neg hm] at hsign
-      norm_num at hsign
+    have hd : 0 < NumberField.discr E₀ := hsign
     have hm : 0<D := by
       rw [quarticFieldDiscriminant4_real a c]
       exact mul_pos (pow_pos hp _) (by exact_mod_cast hd)
-    rw [ite_eq_right (not_lt_of_ge hm.le),hn₂]
+    rw [ite_eq_right (show ¬IsMixedQuarticPoint (fun i => (a i:ℝ)) (c:ℝ) from not_lt_of_ge hm.le),hn₂]
 
 end TruthMines.Results.GL4BeyondEndoscopy
