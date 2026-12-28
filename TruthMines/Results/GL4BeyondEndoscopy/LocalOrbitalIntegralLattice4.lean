@@ -37,7 +37,11 @@ theorem exists_matrixLattice4 {F : Type*} [NontriviallyNormedField F] [IsUltrame
   obtain ⟨g,hg⟩ := hA
   refine ⟨g,?_⟩
   rw [matrixLattice,hg]
-  change Submodule.span (integers F) (Set.range (fun j => (b j : Fin 4 → F)))=L
+  have hcol : A.col = fun j => (b j : Fin 4 → F) := by
+    funext j i
+    change e j i = (b j : Fin 4 → F) i
+    rw [Module.Basis.extendOfIsLattice_apply]
+  rw [hcol]
   rw [show (fun j => (b j : Fin 4 → F))=L.subtype ∘ b from rfl,
     Set.range_comp, ←Submodule.map_span,b.span_eq,Submodule.map_top,Submodule.range_subtype]
 
@@ -50,13 +54,14 @@ local notation "B" => monogenicLocalProduct4 P v
 local notation "Z" => monogenicLocalProductIntegers4 P v
 local notation "W" => Place.Above (algebraMap ℚ (monogenicRationalAlgebra4 P)) (Place.fin v)
 
-@[reducible] local instance localAboveAlgebra4 (w : W) : NormedAlgebra F w.val.Completion := Place.Above.algebra w
+@[reducible] local instance localIntegerLatticeAboveAlgebra4 (w : W) : NormedAlgebra F w.val.Completion := Place.Above.algebra w
 attribute [local instance] Place.Above.finite
 local instance localAboveUltra4 (w : W) : IsUltrametricDist w.val.Completion := by
   obtain ⟨z,rfl⟩ := (FinPlace.aboveEquiv (algebraMap ℚ (monogenicRationalAlgebra4 P)) v).surjective w
+  change IsUltrametricDist (Place.Completion (Place.fin z.val))
   infer_instance
 
-private theorem localProduct_mem_integer4 (x : B) :
+theorem localProduct_mem_integer4 (x : B) :
     x ∈ Z ↔ ∀ w : W, ‖x w‖ ≤ 1 := by
   change (∀ w : W, x w ∈ w.val.subring) ↔ _
   apply forall_congr'
@@ -79,10 +84,10 @@ def localProductIntegerLattice4 : Submodule O B where
 
 theorem localProductIntegerLattice4_fg : (localProductIntegerLattice4 P v).FG := by
   let L := localProductIntegerLattice4 P v
-  let f : ((w : W) → integers w.val.Completion) →ₗ[O] B where
-    toFun x w := (x w).val
-    map_add' _ _ := rfl
-    map_smul' _ _ := rfl
+  let f : ((w : W) → integers w.val.Completion) →ₗ[O] B :=
+    { toFun := fun x w => (x w).val
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl }
   have he : LinearMap.range f=L := by
     ext x
     change (∃ y, f y=x) ↔ x ∈ Z
@@ -95,7 +100,7 @@ theorem localProductIntegerLattice4_fg : (localProductIntegerLattice4 P v).FG :=
   have hfin (w : W) : Module.Finite O (integers w.val.Completion) := inferInstance
   let : ∀ w : W, Module.Finite O (integers w.val.Completion) := hfin
   rw [←he]
-  exact Module.Finite.fg_range f
+  exact LinearMap.fg_range f
 
 theorem localProductIntegerLattice4_full : Submodule.span F (localProductIntegerLattice4 P v : Set B)=⊤ := by
   apply top_unique
@@ -108,7 +113,8 @@ theorem localProductIntegerLattice4_full : Submodule.span F (localProductInteger
   obtain ⟨k,hk⟩ := (ht.eventually_mem hn).exists
   have hy : u^k • x ∈ S := Submodule.subset_span hk
   have hu' : u^k≠0 := pow_ne_zero _ (norm_pos_iff.mp hu)
-  exact (inv_smul_smul₀ hu' x) ▸ S.smul_mem (u^k)⁻¹ hy
+  have h := S.smul_mem (u^k)⁻¹ hy
+  rwa [inv_smul_smul₀ hu'] at h
 
 theorem localProductIntegerLattice4_isLattice : Submodule.IsLattice F (localProductIntegerLattice4 P v) :=
   ⟨localProductIntegerLattice4_fg P v,localProductIntegerLattice4_full P v⟩
