@@ -324,6 +324,7 @@ private def holomorphicInteriorRaw {k : ℕ} (z : E) (a : TorusSmoothForm L (k +
   TorusSmoothForm.ofPeriodic (A ∘ a.lift) (A.contDiff.comp a.lift_contDiff)
     (fun v hv x => congrArg A (a.period v hv x))
 
+omit [IsScalarTower ℝ ℂ E] in
 private theorem lift_holomorphicInteriorRaw {k : ℕ} (z : E) (a : TorusSmoothForm L (k + 1)) :
     (holomorphicInteriorRaw L z a).lift = fun x => holomorphicInterior z (a.lift x) := by
   unfold holomorphicInteriorRaw

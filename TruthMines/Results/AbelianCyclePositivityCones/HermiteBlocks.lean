@@ -1503,6 +1503,58 @@ private theorem sum_cup_canMonomial_cross
     have h := (Finset.mem_filter.mp hq).2
     rw [dite_eq_left h, cup_canMonomial_cross L R hB h, Complex.ofReal_mul, smul_smul]
 
+private theorem canonicalIterCup_eq_sum_canMonomial
+    (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L] (R : RiemannForm L)
+    {g : ℕ} (hB : Nonempty (PrincipalMarking R (Fin g))) :
+    ∀ (k : ℕ) (δ : Fin k → TorusDeRhamCohomology (powerLattice L 2) 2),
+      (∀ j, δ j ∈ CanonicalDivisorSpace L R 2) →
+      ∃ μ : Fin (k + 1) × Fin (k + 1) → ℝ,
+        torusIterCupProduct (powerLattice L 2) k δ =
+          ∑ p ∈ canMonIndexSet k, (μ p : ℂ) • canMonomial L R k p.1.1 p.2.1 := by
+  intro k
+  induction k with
+  | zero =>
+      intro δ _
+      refine ⟨fun _ => 1, ?_⟩
+      have hset : canMonIndexSet 0 = {(0, 0)} := by
+        ext ⟨a, b⟩
+        fin_cases a; fin_cases b; simp [canMonIndexSet]
+      rw [hset, Finset.sum_singleton, Complex.ofReal_one, one_smul]
+      rfl
+  | succ k ih =>
+      intro δ hδ
+      obtain ⟨c₀, c₁, c₂, hd0⟩ := canonicalDivisor_two_decomp L R (hδ 0)
+      obtain ⟨μ, hμ⟩ := ih (δ ∘ Fin.succ) (fun j => hδ j.succ)
+      have h2k : 2 + 2 * k = 2 * (k + 1) := by omega
+      let F : Fin (k + 2) × Fin (k + 2) → ℝ := fun q =>
+        (if h0 : 1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k then
+          c₀ * μ (⟨q.1.1 - 1, by omega⟩, ⟨q.2.1, by omega⟩) else 0) +
+        (if h1 : 1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k then
+          c₁ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1 - 1, by omega⟩) else 0) +
+        (if h2 : q.1.1 + q.2.1 ≤ k then
+          c₂ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1, by omega⟩) else 0)
+      refine ⟨F, ?_⟩
+      change cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
+        (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (δ 0)
+          (torusIterCupProduct (powerLattice L 2) k (δ ∘ Fin.succ))) = _
+      rw [hd0, hμ]
+      simp only [LinearMap.map_add₂, LinearMap.map_smul₂,
+        cohom_cast_add (powerLattice L 2) h2k, cohom_cast_csmul (powerLattice L 2) h2k]
+      simp only [map_sum, map_smul,
+        cohom_cast_sum (powerLattice L 2) h2k, cohom_cast_csmul (powerLattice L 2) h2k]
+      have hterm0 := sum_cup_canMonomial_theta0 L R k μ c₀ h2k
+      have hterm1 := sum_cup_canMonomial_theta1 L R hB k μ c₁ h2k
+      have hterm2 := sum_cup_canMonomial_cross L R hB k μ c₂ h2k
+      have hcombined := congrArg₂
+        (fun a b : TorusDeRhamCohomology (powerLattice L 2) (2 * (k + 1)) => a + b)
+        (congrArg₂ (fun a b : TorusDeRhamCohomology (powerLattice L 2) (2 * (k + 1)) => a + b)
+          hterm0 hterm1) hterm2
+      refine hcombined.trans ?_
+      rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun q _ => ?_
+      dsimp [F]
+      simp only [add_smul]
+
 /-- Every `α ∈ CanonicalCycleSpace L R 2 k` expands as a real linear combination of the canonical
 monomials `canMonomial L R k p.1.1 p.2.1` over `p ∈ canMonIndexSet k`. -/
 theorem canonicalCycle_eq_sum_canMonomial
@@ -1512,53 +1564,9 @@ theorem canonicalCycle_eq_sum_canMonomial
       α ∈ CanonicalCycleSpace L R 2 k →
       ∃ μ : Fin (k + 1) × Fin (k + 1) → ℝ,
         α = ∑ p ∈ canMonIndexSet k, (μ p : ℂ) • canMonomial L R k p.1.1 p.2.1 := by
-  have hsingle :
-      ∀ (k : ℕ) (δ : Fin k → TorusDeRhamCohomology (powerLattice L 2) 2),
-        (∀ j, δ j ∈ CanonicalDivisorSpace L R 2) →
-        ∃ μ : Fin (k + 1) × Fin (k + 1) → ℝ,
-          torusIterCupProduct (powerLattice L 2) k δ =
-            ∑ p ∈ canMonIndexSet k, (μ p : ℂ) • canMonomial L R k p.1.1 p.2.1 := by
-    intro k
-    induction k with
-    | zero =>
-        intro δ _
-        refine ⟨fun _ => 1, ?_⟩
-        have hset : canMonIndexSet 0 = {(0, 0)} := by
-          ext ⟨a, b⟩
-          fin_cases a; fin_cases b; simp [canMonIndexSet]
-        rw [hset, Finset.sum_singleton, Complex.ofReal_one, one_smul]
-        rfl
-    | succ k ih =>
-        intro δ hδ
-        obtain ⟨c₀, c₁, c₂, hd0⟩ := canonicalDivisor_two_decomp L R (hδ 0)
-        obtain ⟨μ, hμ⟩ := ih (δ ∘ Fin.succ) (fun j => hδ j.succ)
-        have h2k : 2 + 2 * k = 2 * (k + 1) := by omega
-        let F : Fin (k + 2) × Fin (k + 2) → ℝ := fun q =>
-          (if h0 : 1 ≤ q.1.1 ∧ q.1.1 - 1 + q.2.1 ≤ k then
-            c₀ * μ (⟨q.1.1 - 1, by omega⟩, ⟨q.2.1, by omega⟩) else 0) +
-          (if h1 : 1 ≤ q.2.1 ∧ q.1.1 + (q.2.1 - 1) ≤ k then
-            c₁ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1 - 1, by omega⟩) else 0) +
-          (if h2 : q.1.1 + q.2.1 ≤ k then
-            c₂ * μ (⟨q.1.1, by omega⟩, ⟨q.2.1, by omega⟩) else 0)
-        refine ⟨F, ?_⟩
-        change cast (congrArg (TorusDeRhamCohomology (powerLattice L 2)) h2k)
-          (torusDeRhamCup (powerLattice L 2) 2 (2 * k) (δ 0)
-            (torusIterCupProduct (powerLattice L 2) k (δ ∘ Fin.succ))) = _
-        rw [hd0, hμ]
-        simp only [LinearMap.map_add₂, LinearMap.map_smul₂,
-          cohom_cast_add (powerLattice L 2) h2k, cohom_cast_csmul (powerLattice L 2) h2k]
-        simp only [map_sum, map_smul,
-          cohom_cast_sum (powerLattice L 2) h2k, cohom_cast_csmul (powerLattice L 2) h2k]
-        have hterm0 := sum_cup_canMonomial_theta0 L R k μ c₀ h2k
-        have hterm1 := sum_cup_canMonomial_theta1 L R hB k μ c₁ h2k
-        have hterm2 := sum_cup_canMonomial_cross L R hB k μ c₂ h2k
-        rw [hterm0, hterm1, hterm2, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl fun q _ => ?_
-        dsimp [F]
-        simp only [add_smul]
   intro k α hα
   obtain ⟨m, c, δ, hδ, rfl⟩ := hα
-  choose μ hμ using fun r : Fin m => hsingle k (δ r) (hδ r)
+  choose μ hμ using fun r : Fin m => canonicalIterCup_eq_sum_canMonomial L R hB k (δ r) (hδ r)
   refine ⟨fun p => ∑ r : Fin m, c r * μ r p, ?_⟩
   simp_rw [hμ, Finset.smul_sum]
   rw [Finset.sum_comm]
