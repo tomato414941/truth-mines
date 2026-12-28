@@ -183,6 +183,7 @@ theorem localConductorShellPolynomial4_dual (M : NormalizedLocalOrderLattice4 P 
   have hrev : conductorBoxReverse4 d u=t := conductorBoxReverse4_involutive d t
   rw [hprod,← hLen u,hrev,pow_add,inv_pow,mul_pow]
   field_simp [pow_ne_zero _ hq, pow_ne_zero _ hX]
+  push_cast
   ring
 
 end Local
