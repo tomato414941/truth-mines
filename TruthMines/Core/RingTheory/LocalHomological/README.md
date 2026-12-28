@@ -25,7 +25,9 @@ The adopted complexity–codepth proof of Avramov, *Infinite Free Resolutions*, 
 
 - `Complexity` defines ordinary polynomial complexity, including eventual vanishing at degree zero.
 - `TensorComponents`, `BoundaryLift`, `MaximalImage`, `MaximalTensorMaps`, `GhostFiltration` and `GhostNilpotence` give actual tensor totalization projections, maximal-ideal-image maps, filtration lowering and the native homology composite vanishing theorem `Codepth.homologyIter_zero`.
-- `MinimalGenerators` and `KoszulGrade` identify the actual maximal-ideal Koszul homology amplitude from native embedding dimension and depth; in particular `Codepth.depth_witness_koszul_vanish`.
+- `MinimalGenerators` and `KoszulGrade` bound the actual maximal-ideal Koszul homology amplitude from native embedding dimension and depth; in particular `Codepth.depth_witness_koszul_vanish`.
 - `MinimalComplex`, `ResolutionCuts`, `Connectors`, `ProductCuts`, `TopTerm`, `KernelLengths`, `GhostInequality`, `MomentBounds` and `AverageLoss` supply the genuine resolution cuts, iterated connecting morphisms, length estimates and positive averaging used by the adopted proof.
 
 Import `TruthMines.Core.RingTheory.LocalHomological.Codepth.ComplexityBound` for the general theorem `TruthMines.Core.RingTheory.LocalHomological.Codepth.complexity_le_codepth`. It has exactly the original claim's quantifiers, native Tor-defined Betti numbers, cotangent-space embedding dimension and local depth. The existing Result invokes this Core theorem without changing its Claim, including the eventual-vanishing conclusion when codepth is zero. This is a consolidation, not a new result.
+
+The shared `LengthTheory.nestedFreePoint` and `nestedCutBound` use one genuine two-sided finite-filtration proof; the existing one-sided `freePoint` and `cutBound` are its left-unit specializations. The actual base Koszul length vanishing on a free resolution is shared by the three already adopted growth, complexity and curvature proofs through `MaximalGenerators.base_resolution_vanish`.

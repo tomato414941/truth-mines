@@ -79,7 +79,7 @@ theorem rank_complexity_codepth (G : MaximalGenerators R) (X : FiniteMod R)
     have hmid := hh'.trans (min_le_right _ _)
     change (X.rank n:ℝ) ≤ G.baseTheory.value (n:ℤ)
       (finiteTensor X.freeCpx.toFiniteComplex (unitCpx R)) at hmid
-    rw [G.baseTheory.tensorUnit_value, base_resolution_vanish (G:=G) (X:=X) n (by omega)] at hmid
+    rw [G.baseTheory.tensorUnit_value, G.base_resolution_vanish X n (by omega)] at hmid
     exact Nat.eq_zero_of_le_zero (by exact_mod_cast hmid)
   by_cases hz : ∃ N, X.rank N=0
   · obtain ⟨N,hN⟩ := hz

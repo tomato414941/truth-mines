@@ -18,7 +18,8 @@ open TruthMines.Core.RingTheory.LocalHomological
 /-- The standard polynomial complexity bound for a sequence of Betti numbers.
 Complexity zero means finite projective dimension for a finite local module;
 complexity at most d+1 means growth bounded by a polynomial of degree d. -/
-abbrev complexityLE := TruthMines.Core.RingTheory.LocalHomological.Codepth.complexityLE
+abbrev complexityLE (b : ℕ → ℕ) (d : ℕ) : Prop :=
+  TruthMines.Core.RingTheory.LocalHomological.Codepth.complexityLE b d
 
 /-- Avramov, Infinite Free Resolutions (1998), Problem 4.3.4, p. 41:
 finite complexity implies complexity at most embedding dimension minus depth.
