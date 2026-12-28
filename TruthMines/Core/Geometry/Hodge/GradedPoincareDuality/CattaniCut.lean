@@ -175,6 +175,50 @@ theorem isLefschetzMultiplier_iff_det_ne_zero {m : ℕ} (C : GradedPoincareDuali
       exact hv0
     exact congrArg Subtype.val hx_sub
 
+theorem continuous_mulPieceMatrix_entry {m : ℕ} (C : GradedPoincareDualityAlgebra m)
+    {k : ℕ} (hk : 2 * k ≤ m)
+    (M₀ M₁ : C.piece 1) (a b : ℝ → ℝ) (ha : Continuous a) (hb : Continuous b)
+    (i j : Fin (Module.finrank ℝ (C.piece k))) :
+    Continuous fun t =>
+      mulPieceMatrix C hk
+        ((a t • (M₀ : C.Carrier) + b t • (M₁ : C.Carrier)) ^ (m - 2 * k))
+        (pow_mem_piece_one C
+          (Submodule.add_mem _ (Submodule.smul_mem _ _ M₀.2) (Submodule.smul_mem _ _ M₁.2))
+          (m - 2 * k))
+        i j := by
+  let _ : TopologicalSpace C.Carrier := moduleTopology ℝ C.Carrier
+  have _ : IsModuleTopology ℝ C.Carrier := ⟨rfl⟩
+  have _ : ContinuousAdd C.Carrier := ModuleTopology.continuousAdd ℝ C.Carrier
+  have _ : ContinuousSMul ℝ C.Carrier := ModuleTopology.continuousSMul ℝ C.Carrier
+  have _ : IsTopologicalRing C.Carrier := IsModuleTopology.isTopologicalRing ℝ C.Carrier
+  let φ : C.Carrier →ₗ[ℝ] ℝ :=
+    ((finBasisTarget C k (by omega)).coord i).comp (projPiece C (m - k))
+  have hφ : Continuous φ := IsModuleTopology.continuous_of_linearMap φ
+  let γ : ℝ → C.Carrier := fun t => a t • (M₀ : C.Carrier) + b t • (M₁ : C.Carrier)
+  have hγ : Continuous γ :=
+    (ha.smul continuous_const).add (hb.smul continuous_const)
+  let bj : C.Carrier := (finBasisPiece C k j : C.Carrier)
+  have hEq : (fun t =>
+      mulPieceMatrix C hk ((γ t) ^ (m - 2 * k))
+        (pow_mem_piece_one C
+          (Submodule.add_mem _ (Submodule.smul_mem _ _ M₀.2) (Submodule.smul_mem _ _ M₁.2))
+          (m - 2 * k))
+        i j) = fun t => φ (((γ t) ^ (m - 2 * k)) * bj) := by
+    funext t
+    have hmem : (γ t) ^ (m - 2 * k) * bj ∈ C.piece (m - k) :=
+      (mulPieceMap C hk ((γ t) ^ (m - 2 * k))
+        (pow_mem_piece_one C
+          (Submodule.add_mem _ (Submodule.smul_mem _ _ M₀.2) (Submodule.smul_mem _ _ M₁.2))
+          (m - 2 * k))
+        (finBasisPiece C k j)).2
+    change (LinearMap.toMatrix (finBasisPiece C k) (finBasisTarget C k (by omega))
+      (mulPieceMap C hk ((γ t) ^ (m - 2 * k)) _)) i j =
+      (finBasisTarget C k (by omega)).coord i (projPiece C (m - k) (((γ t) ^ (m - 2 * k)) * bj))
+    rw [LinearMap.toMatrix_apply, projPiece_of_mem C (m - k) hmem, Module.Basis.coord_apply]
+    rfl
+  rw [hEq]
+  exact hφ.comp ((hγ.pow (m - 2 * k)).mul continuous_const)
+
 /-- Proof-independent degree-`k` Lefschetz determinant of `M : C.piece 1` (equal to `1` for
 `2 * k > m`), eliminating dependent-proof congruence overhead during homotopy arguments. -/
 noncomputable def lefschetzDet {m : ℕ} (C : GradedPoincareDualityAlgebra m)
