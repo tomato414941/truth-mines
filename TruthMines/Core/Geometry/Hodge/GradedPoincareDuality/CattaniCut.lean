@@ -34,6 +34,23 @@ namespace TruthMines.Core.Geometry.Hodge.GradedPoincareDuality
 
 open scoped BigOperators
 
+/-- A local application of Mathlib's semidefinite kernel characterization,
+with nondegeneracy supplied by the primitive pairing. -/
+private theorem pos_of_psd_nondeg {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (B : LinearMap.BilinForm ℝ V)
+    (hsym : ∀ u v : V, B u v = B v u)
+    (hpsd : ∀ u : V, 0 ≤ B u u)
+    (hnondeg : ∀ u : V, (∀ v : V, B u v = 0) → u = 0)
+    (u : V) (hu : u ≠ 0) :
+    0 < B u u := by
+  apply lt_of_le_of_ne (hpsd u)
+  intro heq
+  have hsymB : B.IsSymm := ⟨hsym⟩
+  have hker : u ∈ LinearMap.ker B :=
+    (B.apply_apply_same_eq_zero_iff hpsd hsymB (x := u)).mp heq.symm
+  have hzero : B u = 0 := LinearMap.mem_ker.mp hker
+  exact hu (hnondeg u fun v => LinearMap.congr_fun hzero v)
+
 section CattaniHyperplaneDescent
 
 /-- Canonical `Fin`-indexed `ℝ`-basis on `C.piece k`. -/
@@ -96,7 +113,7 @@ theorem isLefschetzMultiplier_iff_det_ne_zero {m : ℕ} (C : GradedPoincareDuali
   · intro h x hx hx0
     have hfx : f ⟨x, hx⟩ = 0 := Subtype.ext hx0
     have hAx : A.mulVec (b1.equivFun ⟨x, hx⟩) = A.mulVec (b1.equivFun 0) := by
-      simp only [hMV, hfx, map_zero]
+      simp only [hMV, hfx, map_zero, Matrix.mulVec_zero]
     exact congrArg Subtype.val (b1.equivFun.injective (h hAx))
 
 theorem continuous_mulPieceMatrix_entry {m : ℕ} (C : GradedPoincareDualityAlgebra m)
@@ -861,15 +878,7 @@ theorem hr_along_hl_segment {m : ℕ} (C : GradedPoincareDualityAlgebra m)
         refine ⟨hs_star_I, fun z hzne hprim => ?_⟩
         let uz : ↥Pk := ⟨z, Subtype.ext hprim⟩
         have hu_ne : uz ≠ (0 : ↥Pk) := fun h0 => hzne (congrArg Subtype.val h0)
-        apply lt_of_le_of_ne (hpsd uz)
-        intro heq
-        let B : LinearMap.BilinForm ℝ ↥Pk := Qk
-        have hsym : B.IsSymm := ⟨hQk_sym⟩
-        have hpsdB : ∀ u, 0 ≤ B u u := hpsd
-        have hker : uz ∈ LinearMap.ker B :=
-          (B.apply_apply_same_eq_zero_iff hpsdB hsym (x := uz)).mp heq.symm
-        have hzero : B uz = 0 := LinearMap.mem_ker.mp hker
-        exact hu_ne (hQk_nondeg uz fun v => LinearMap.congr_fun hzero v)
+        exact pos_of_psd_nondeg Qk hQk_sym hpsd hQk_nondeg uz hu_ne
       push Not at hnot_psd
       rcases hnot_psd with ⟨u₁, hz₁_neg⟩
       let z₁ : C.piece k := u₁.1
