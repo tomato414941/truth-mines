@@ -28,7 +28,7 @@ local notation "a₀" => embedFinitePlaceGL4 v γ
 theorem orbitalDeterminant4 (x : G) :
     Matrix.GeneralLinearGroup.det (x⁻¹*a₀*x)=Matrix.GeneralLinearGroup.det a₀ := by
   simp only [map_mul,map_inv]
-  group
+  rw [mul_comm (_⁻¹),mul_assoc,inv_mul_cancel,mul_one]
 
 theorem padicOrbitalIntegral4_mul (z : ℂ) (f : G→ℂ) :
     padicOrbitalIntegral4 v γ (fun g => z*f g) = z*padicOrbitalIntegral4 v γ f := by
@@ -55,7 +55,7 @@ theorem padicOrbitalIntegral4_detShell (r : ℕ) :
     simp [h]
   · rw [ite_eq_right h]
     unfold padicOrbitalIntegral4
-    rw [←integral_zero (μ := localOrbitalQuotientMeasure4 v γ)]
+    rw [show (0:ℂ) = ∫ _ : G ⧸ C₀, (0:ℂ) ∂localOrbitalQuotientMeasure4 v γ by simp]
     apply integral_congr_ae
     filter_upwards with q
     obtain ⟨g,rfl⟩ := inverseCoset_surj C₀ q
@@ -96,13 +96,13 @@ theorem nonzero_beLocalOrbital4_exists (p : ℕ) (hp : p.Prime) (k : ℕ)
   by_contra! hne
   apply h
   unfold padicOrbitalIntegral4
-  rw [←integral_zero (μ := localOrbitalQuotientMeasure4 v γ)]
+  rw [show (0:ℂ) = ∫ _ : G ⧸ C₀, (0:ℂ) ∂localOrbitalQuotientMeasure4 v γ by simp]
   apply integral_congr_ae
   filter_upwards with q
   obtain ⟨g,rfl⟩ := inverseCoset_surj C₀ q
   rw [descend_inverseCoset,beLocalTestFunction4]
   by_cases hv : v=ratPlaceOfPrime p hp
-  · rw [ite_eq_left hv,detShellMatrixIndicator4,orbitalDeterminant4 v γ g,ite_eq_right (by simpa only [hv,ite_true] using hne g),mul_zero]
-  · rw [ite_eq_right hv,detShellMatrixIndicator4,orbitalDeterminant4 v γ g,ite_eq_right (by simpa only [hv,ite_false,Nat.cast_zero] using hne g)]
+  · rw [ite_eq_left hv,detShellMatrixIndicator4,orbitalDeterminant4 v γ g,ite_eq_right (fun hh => (hne g hh.1) (by simpa only [hv,ite_true] using hh.2)),mul_zero]
+  · rw [ite_eq_right hv,detShellMatrixIndicator4,orbitalDeterminant4 v γ g,ite_eq_right (fun hh => (hne g hh.1) (by simpa only [hv,ite_false,Nat.cast_zero] using hh.2))]
 
 end TruthMines.Results.GL4BeyondEndoscopy
