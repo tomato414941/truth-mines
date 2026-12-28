@@ -69,7 +69,7 @@ theorem orbitalIntegerUnitSubgroup4_carrier :
 
 /-- The actual subgroup fixing a hyperspecial right coset. -/
 def orbitalLatticeStabilizer4 (g : G) : Subgroup C :=
-  K.comap ((MulAut.conj g⁻¹).toMonoidHom.comp C.subtype)
+  (K).comap ((MulAut.conj g⁻¹).toMonoidHom.comp C.subtype)
 
 theorem orbitalLatticeStabilizer4_carrier (g : G) :
     (orbitalLatticeStabilizer4 v γ g : Set C)=compactStabilizer C K g := by
@@ -79,6 +79,7 @@ theorem orbitalLatticeStabilizer4_carrier (g : G) :
 
 theorem orbitalLatticeStabilizer4_iff (g : G) (c : C) :
     c∈orbitalLatticeStabilizer4 v γ g ↔ lat g=lat (c.val*g) := by
+  change c∈(orbitalLatticeStabilizer4 v γ g : Set C) ↔ _
   rw [orbitalLatticeStabilizer4_carrier]
   change g⁻¹*c.val*g∈K ↔ _
   rw [orbitalMatrixLattice4_eq_iff,mul_assoc]
@@ -97,6 +98,7 @@ theorem orbitalLatticeStabilizer4_le (M : N) :
     have h := orbitalMatrixLattice4_centralizer P v γ hγ g u x
     rw [hu,←he,normalizedOrbitalMatrix4_lattice] at h
     exact h.symm
+  change c∈(U : Set C)
   rw [orbitalIntegerUnitSubgroup4_carrier,←hu,localOrbitalUnitLocus4]
   exact normalizedOrbital_mem_integerUnit4 P v hP M M u ht
 
@@ -143,20 +145,21 @@ theorem orbitalStabilizerMass4 (M : N) :
   have hJ : MeasurableSet (J : Set U) :=
     (hSo.preimage continuous_subtype_val).measurableSet
   have hi : J.index=(MulAction.orbit Zˣ M).ncard := by
+    change S.relIndex (orbitalIntegerUnitHom4 P v γ hγ).range = _
     rw [←Subgroup.index_comap (H := S) (orbitalIntegerUnitHom4 P v γ hγ),
       orbitalLatticeStabilizer4_comap,MulAction.index_stabilizer]
   let : Finite N := normalizedLocalOrderLattice4_finite P v hP
   have hn : (MulAction.orbit Zˣ M).ncard≠0 :=
-    (Set.ncard_pos.mpr ⟨M,MulAction.mem_orbit_self M⟩).ne'
-  let : J.FiniteIndex := ⟨hi ▸ hn⟩
-  let ν : Measure U := η.comap Subtype.val
+    ((Set.ncard_pos (Set.toFinite (MulAction.orbit Zˣ M))).mpr ⟨M,MulAction.mem_orbit_self M⟩).ne'
+  let : J.FiniteIndex := ⟨hi.symm ▸ hn⟩
+  let ν : Measure U := Measure.comap Subtype.val η
   let : IsMulLeftInvariant ν := IsMulLeftInvariant.comap η (f := (U).subtype)
     (MeasurableEmbedding.subtype_coe hUo.measurableSet)
   have hν : ν Set.univ=1 := by
-    rw [show ν=η.comap Subtype.val from rfl,Measure.comap_subtype_coe_apply hUo.measurableSet,
+    rw [show ν=Measure.comap Subtype.val η from rfl,Measure.comap_subtype_coe_apply hUo.measurableSet,
       Set.image_univ,Subtype.range_coe,hU]
   have hνJ : ν (J : Set U)=η (S : Set C) := by
-    rw [show ν=η.comap Subtype.val from rfl,Measure.comap_subtype_coe_apply hUo.measurableSet]
+    rw [show ν=Measure.comap Subtype.val η from rfl,Measure.comap_subtype_coe_apply hUo.measurableSet]
     congr 1
     ext c
     exact ⟨fun ⟨x,hx,rfl⟩ => hx,fun hc => ⟨⟨c,hSJ hc⟩,hc,rfl⟩⟩
