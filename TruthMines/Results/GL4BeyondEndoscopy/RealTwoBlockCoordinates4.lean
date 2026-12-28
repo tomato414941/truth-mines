@@ -27,6 +27,8 @@ abbrev realPairBlockMat4 (A B X : M2) : Matrix (Fin 4) (Fin 4) ℝ :=
 theorem realPairBlockMat4_det (A B X : M2) :
     (realPairBlockMat4 A B X).det=A.det*B.det := by
   unfold realPairBlockMat4 upperBlocks
+  change (Matrix.reindex (leadingBlockEquiv (by decide : 2≤4))
+    (leadingBlockEquiv (by decide : 2≤4)) (Matrix.fromBlocks A X 0 B)).det=_
   rw [Matrix.det_reindex_self,Matrix.det_fromBlocks_zero₂₁]
 
 theorem realPairBlockMat4_mul (A B X C D Y : M2) :
@@ -67,6 +69,7 @@ theorem realCrossUnipotent4_mul (X Y : M2) :
   apply Units.ext
   change realPairBlockMat4 1 1 X*realPairBlockMat4 1 1 Y=_
   rw [realPairBlockMat4_mul,one_mul,one_mul,mul_one,add_comm]
+  rfl
 
 theorem realCrossUnipotent4_inv (X : M2) :
     (realCrossUnipotent4 X)⁻¹=realCrossUnipotent4 (-X) := by
@@ -82,7 +85,8 @@ theorem realBlockDiag_cross_conj4 (g h : G2) (X : M2) :
   change realPairBlockMat4 g.val h.val 0*realPairBlockMat4 1 1 X*
     realPairBlockMat4 (g⁻¹).val (h⁻¹).val 0=_
   rw [realPairBlockMat4_mul,realPairBlockMat4_mul]
-  simp [←Units.val_mul]
+  simp
+  rfl
 
 /-- The normal form of the full upper block with a native unipotent
 cross block, using the actual ambient group multiplication. -/
@@ -92,25 +96,41 @@ theorem realBlockDiag_cross4 (g h : G2) (X : M2) :
   change realPairBlockMat4 g.val h.val 0*realPairBlockMat4 1 1 X=_
   rw [realPairBlockMat4_mul]
   simp
+  rfl
 
 theorem realBlockDiag_continuous4 : Continuous (fun p : G2×G2=>realBlockDiag4 p.1 p.2) := by
   apply (realGL_chart 4).isEmbedding.isInducing.continuous_iff.mpr
   change Continuous (fun p : G2×G2=>realPairBlockMat4 p.1.val p.2.val 0)
   apply continuous_matrix
   intro i j
-  fin_cases i <;> fin_cases j <;> first
-    | exact continuous_const
-    | exact continuous_apply _ |>.comp ((continuous_apply _).comp ((realGL_chart 2).continuous.comp continuous_fst))
-    | exact continuous_apply _ |>.comp ((continuous_apply _).comp ((realGL_chart 2).continuous.comp continuous_snd))
+  let h : 2≤4 := by decide
+  rcases leadingBlockIndex_cases h i with ⟨i,rfl⟩|⟨i,rfl⟩ <;>
+    rcases leadingBlockIndex_cases h j with ⟨j,rfl⟩|⟨j,rfl⟩
+  · simp only [realPairBlockMat4,upperBlocks_apply_head_head]
+    exact (continuous_apply j).comp ((continuous_apply i).comp ((realGL_chart 2).continuous.comp continuous_fst))
+  · simp only [realPairBlockMat4,upperBlocks_apply_head_tail,Matrix.zero_apply]
+    exact continuous_const
+  · simp only [realPairBlockMat4,upperBlocks_apply_tail_head]
+    exact continuous_const
+  · simp only [realPairBlockMat4,upperBlocks_apply_tail_tail]
+    exact (continuous_apply j).comp ((continuous_apply i).comp ((realGL_chart 2).continuous.comp continuous_snd))
 
 theorem realCrossUnipotent_continuous4 : Continuous realCrossUnipotent4 := by
   apply (realGL_chart 4).isEmbedding.isInducing.continuous_iff.mpr
   change Continuous (fun X : M2=>realPairBlockMat4 1 1 X)
   apply continuous_matrix
   intro i j
-  fin_cases i <;> fin_cases j <;> first
-    | exact continuous_const
-    | exact (continuous_apply _).comp (continuous_apply _)
+  let h : 2≤4 := by decide
+  rcases leadingBlockIndex_cases h i with ⟨i,rfl⟩|⟨i,rfl⟩ <;>
+    rcases leadingBlockIndex_cases h j with ⟨j,rfl⟩|⟨j,rfl⟩
+  · simp only [realPairBlockMat4,upperBlocks_apply_head_head]
+    exact continuous_const
+  · simp only [realPairBlockMat4,upperBlocks_apply_head_tail]
+    exact (continuous_apply j).comp (continuous_apply i)
+  · simp only [realPairBlockMat4,upperBlocks_apply_tail_head]
+    exact continuous_const
+  · simp only [realPairBlockMat4,upperBlocks_apply_tail_tail]
+    exact continuous_const
 
 /-- Matrix transpose respects the actual standard block diagonal. -/
 theorem realBlockDiag_transpose_val4 (g h : G2) :

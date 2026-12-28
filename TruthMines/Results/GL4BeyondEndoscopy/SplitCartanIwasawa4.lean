@@ -64,7 +64,8 @@ theorem positiveDiagonalGL_splitTorus4 (a : positiveDiagonal 4) :
   apply Units.ext
   rfl
 
-abbrev positiveTorusDensity4 (a : positiveDiagonal 4) : ℝ≥0∞ := positiveTorusDensityANK a
+def positiveTorusDensity4 (a : positiveDiagonal 4) : ℝ≥0∞ :=
+  ENNReal.ofReal (∏ i : Fin 4, (a.val i)⁻¹)
 
 theorem measurable_positiveTorusDensity4 : Measurable positiveTorusDensity4 :=
   measurable_positiveTorusDensityANK
@@ -85,6 +86,6 @@ theorem realGLWeighted4_AN_lintegral (F : RealGL4 → ℝ≥0∞) (hF : Measurab
           ∂positiveDiagonalLebesgue 4) := by
   rw [realGLWeighted4_exact_Haar,lintegral_smul_measure,smul_eq_mul,realGLHaar_ANK_lintegral F hF]
   norm_num
-  simp only [←mul_assoc]
+  simp only [←mul_assoc,positiveTorusDensity4,positiveTorusDensityANK]
 
 end TruthMines.Results.GL4BeyondEndoscopy
