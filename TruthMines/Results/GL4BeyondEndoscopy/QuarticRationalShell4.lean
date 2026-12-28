@@ -115,7 +115,9 @@ theorem rationalDetOrdersFromShell4 (γ : Matrix.GeneralLinearGroup (Fin 4) ℚ)
       algebraMap ℚ (Place.fin v).Completion γ.val.det := by
     change (γ.val.map (algebraMap ℚ (Place.fin v).Completion)).det = _
     exact (RingHom.map_det _ _).symm
-  rw [hm,Place.norm_algebraMap (Place.fin v),Place.abv_fin,hd,map_mul,map_pow,rationalPrimeAbv4]
+  rw [hm]
+  refine (Place.norm_algebraMap (Place.fin v) γ.val.det).trans ?_
+  rw [Place.abv_fin,hd,map_mul,map_pow,rationalPrimeAbv4]
   have hε' : v.abv (ε:ℚ)=1 := by
     rcases hε with rfl|rfl <;> simp
   rw [hε',one_mul,rationalStep4]
