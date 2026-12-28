@@ -12,13 +12,16 @@ namespace TruthMines.Results.WeylBlackLens
 
 noncomputable section
 
-/-- Every regular one-horizon vacuum Weyl exterior with
-finitely many axes has one of the two indicated full rod diagrams.
-In particular its horizon determinant is 1 or 0, excluding every
-L(p,q) with p ≥ 2. Both the horizon segment and puncture are included.
+/-- Every one-horizon Weyl-chart boundary problem satisfying
+VacuumExterior with finitely many axes has one of the two indicated
+full rod diagrams. Its horizon determinant is 1 or 0. The
+spacetime-to-chart reduction and horizon topology identification
+are not formalized here; with those geometric inputs the bound
+excludes L(p,q) for p ≥ 2. Both the segment and puncture are included.
 In each regime separately the spherical diagram occurs under
 the same differential and geometric hypotheses. The upper bound
-allows the selected Gram-slope opening fractions to be at most one.
+allows the selected Gram-slope opening fractions in (0,1] (one means
+smooth): the first two finite axes from the left and first from the right.
 For their interpretation as absolute physical cone openings, use a
 product-cone corner model and the asymptotically normalized proper
 radial metric. With that interpretation, a forbidden diagram needs
