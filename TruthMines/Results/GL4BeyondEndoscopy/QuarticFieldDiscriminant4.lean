@@ -1,0 +1,120 @@
+-- SPDX-License-Identifier: MIT
+module
+
+public import TruthMines.Results.GL4BeyondEndoscopy.MonogenicDiscriminantIndex4
+public import TruthMines.Results.GL4BeyondEndoscopy.QuarticSignature4
+public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
+
+/-! # The frozen quartic discriminant is the actual field-order discriminant -/
+
+@[expose] public noncomputable section
+set_option autoImplicit false
+
+open Polynomial Set Module Matrix NumberField
+open scoped Classical Polynomial BigOperators
+open TruthMines.Core.NumberTheory.Arith
+open TruthMines.Results.HigherRankBeyondEndoscopy
+
+namespace TruthMines.Results.GL4BeyondEndoscopy
+
+section Quartic
+variable (a : Fin 3 → ℤ) (c : ℤ)
+local notation "P" => steinbergCharPoly 4 a c
+local notation "p" => P.map (algebraMap ℤ ℚ)
+local notation "E₀" => monogenicRationalAlgebra4 P
+variable [Fact (Irreducible p)] [NumberField E₀]
+
+theorem quarticMonic4 : P.Monic :=
+  steinbergCharPoly_monic (n:=4) (by decide) a c
+theorem quarticDegree4 : P.natDegree=4 :=
+  steinbergCharPoly_natDegree (n:=4) (by decide) a c
+
+private theorem quarticFieldDegree4 : Module.finrank ℚ E₀=4 := by
+  change Module.finrank ℚ (AdjoinRoot p)=4
+  rw [(AdjoinRoot.powerBasis ((quarticMonic4 a c).map (algebraMap ℤ ℚ)).ne_zero).finrank,
+    AdjoinRoot.powerBasis_dim, (quarticMonic4 a c).natDegree_map, quarticDegree4 a c]
+
+private theorem quarticRootEmbeddings4 (z : ℂ) :
+    Polynomial.aeval z p=0 ↔ ∃ φ : E₀ →ₐ[ℚ] ℂ, φ (AdjoinRoot.root p)=z := by
+  constructor
+  · intro hz
+    exact ⟨AdjoinRoot.liftAlgHom p (Algebra.ofId ℚ ℂ) z hz,AdjoinRoot.liftAlgHom_root _ _ _⟩
+  · rintro ⟨φ,rfl⟩
+    exact AdjoinRoot.aeval_algHom_eq_zero p φ
+
+/-- The exact sixteen-term discriminant polynomial in the frozen
+statement is the discriminant of the actual rational power basis. -/
+theorem quarticPowerBasis4_discr :
+    Algebra.discr ℚ (monogenicMappedBasis4 (algebraMap ℤ ℚ) P (quarticMonic4 a c)) =
+      (quarticDiscPoly a c : ℚ) := by
+  let E := (p.map (algebraMap ℚ ℂ))
+  let e : Fin 4 ≃ (E₀ →ₐ[ℚ] ℂ) := Fintype.equivOfCardEq (by rw [Fintype.card_fin,AlgHom.card,quarticFieldDegree4 a c])
+  let z : Fin 4 → ℂ := fun i => e i (AdjoinRoot.root p)
+  have hz : Function.Injective z := by
+    intro i j h
+    apply e.injective
+    apply AdjoinRoot.algHom_ext
+    exact h
+  have hE : E.Monic := ((quarticMonic4 a c).map (algebraMap ℤ ℚ)).map _
+  have hsep : E.Separable := (Fact.out : Irreducible p).separable.map
+  have hroot : Finset.univ.image z = E.roots.toFinset := by
+    ext w
+    rw [Finset.mem_image,Multiset.mem_toFinset,Polynomial.mem_roots hE.ne_zero]
+    change (∃ i, i∈(Finset.univ : Finset (Fin 4)) ∧ z i=w) ↔ E.IsRoot w
+    have he : E.IsRoot w ↔ Polynomial.aeval w p=0 := by
+      rw [Polynomial.IsRoot,Polynomial.eval_map,Polynomial.aeval_def]
+    rw [he,quarticRootEmbeddings4 a c]
+    constructor
+    · rintro ⟨i,_,rfl⟩
+      exact ⟨e i,rfl⟩
+    · rintro ⟨φ,rfl⟩
+      obtain ⟨i,rfl⟩ := e.surjective φ
+      exact ⟨i,Finset.mem_univ _,rfl⟩
+  have hfac : E = ∏ i : Fin 4, (Polynomial.X-Polynomial.C (z i)) := by
+    rw [(IsAlgClosed.splits E).eq_prod_roots_of_monic hE,←Multiset.dedup_eq_self.mpr hsep.nodup_roots]
+    change (∏ w ∈ E.roots.toFinset,Polynomial.X-Polynomial.C w)=_
+    rw [←hroot,Finset.prod_image hz.injOn]
+  have hE' : E=steinbergCharPoly 4 (fun i => (a i:ℂ)) (c:ℂ) := by
+    dsimp [E]
+    rw [map_steinbergCharPoly4,map_steinbergCharPoly4]
+    push_cast
+    rfl
+  have hvieta : (fun i => (a i:ℂ))=vietaQuarticB (z 0) (z 1) (z 2) (z 3) ∧
+      (c:ℂ)=z 0*z 1*z 2*z 3 := by
+    apply steinbergCharPoly4_inj
+    rw [←hE',hfac,Fin.prod_univ_four,steinbergCharPoly4_vieta]
+  let b := monogenicMappedBasis4 (algebraMap ℤ ℚ) P (quarticMonic4 a c)
+  let b' := b.reindex (finCongr (quarticDegree4 a c))
+  have hdisc := Algebra.discr_eq_det_embeddingsMatrixReindex_pow_two ℚ ℂ b' e
+  have hmat : Algebra.embeddingsMatrixReindex ℚ ℂ b' e = (Matrix.vandermonde z)ᵀ := by
+    ext i j
+    change e j (b' i)=(z j)^i.val
+    rw [Basis.reindex_apply,monogenicMappedBasis4_apply,map_pow]
+    rfl
+  rw [hmat,Matrix.det_transpose,Matrix.det_vandermonde,Fin.prod_univ_four] at hdisc
+  rw [show Finset.Ioi (0:Fin 4)={1,2,3} by decide,
+    show Finset.Ioi (1:Fin 4)={2,3} by decide,
+    show Finset.Ioi (2:Fin 4)={3} by decide,
+    show Finset.Ioi (3:Fin 4)=∅ by decide] at hdisc
+  simp only [Finset.prod_insert,Finset.mem_insert,Finset.mem_singleton,Finset.prod_singleton,
+    Finset.prod_empty,one_mul,mul_one,Fin.zero_ne_one,Fin.one_ne_zero,not_false_eq_true] at hdisc
+  have hD : ((quarticDiscPoly a c : ℤ):ℂ) =
+      ((z 0-z 1)*(z 0-z 2)*(z 0-z 3)*(z 1-z 2)*(z 1-z 3)*(z 2-z 3))^2 := by
+    rw [←show (algebraMap ℤ ℂ (quarticDiscPoly a c)) =
+      ((quarticDiscPoly a c : ℤ):ℂ) from rfl,map_quarticDiscPoly,hvieta.1,hvieta.2,quarticDiscPoly_vieta]
+  have hB : Algebra.discr ℚ b'=Algebra.discr ℚ b := Algebra.discr_reindex b _
+  rw [hB] at hdisc
+  have h : ((Algebra.discr ℚ b : ℚ):ℂ) = ((quarticDiscPoly a c : ℤ):ℂ) := by
+    rw [hD]
+    convert hdisc using 1
+    ring
+  exact_mod_cast h
+
+/-- Signed discriminant and the actual positive global order index. -/
+theorem quarticFieldDiscriminant4 :
+    (quarticDiscPoly a c : ℚ) =
+      (globalYunIndex4 P (quarticMonic4 a c) : ℚ)^2 * (NumberField.discr E₀ : ℚ) := by
+  rw [←quarticPowerBasis4_discr a c,monogenicMappedBasis4_discr P]
+
+end Quartic
+end TruthMines.Results.GL4BeyondEndoscopy

@@ -131,25 +131,41 @@ private theorem monogenicGlobalClassMap4_mem_ker_iff (y : A) :
     LocalOrderQuotient4 P hP v.val) = QuotientAddGroup.mk 0 ↔ _
   rw [QuotientAddGroup.eq_iff_sub_mem,sub_zero,localIntegerImage_mem_iff4 P hP]
 
+private theorem monogenicGlobalBadLocal_iff_all4 (y : A) :
+    (∀ v : ↥S, monogenicGlobalToLocalProduct4 P v.val (algebraMap A E₀ y) ∈
+        Set.range (monogenicLocalOrderEmbed4 P v.val)) ↔
+    (∀ v : FinPlace ℚ, monogenicGlobalToLocalProduct4 P v (algebraMap A E₀ y) ∈
+        Set.range (monogenicLocalOrderEmbed4 P v)) := by
+  constructor
+  · intro hy v
+    by_cases hv : v∈S
+    · let u : ↥S := ⟨v,hv⟩
+      exact hy u
+    · apply (localIntegerImage_mem_iff4 P hP v y).mp
+      rw [outsideBadPrimeLocalOrder4 P hP v hv]
+      exact AddSubgroup.mem_top _
+  · intro h v
+    exact h v.val
+
+private theorem monogenicGlobalIntegerImage_mem_iff (y : A) :
+    y ∈ (monogenicIntoRingOfIntegers4 P hP).range.toAddSubgroup ↔
+      algebraMap A E₀ y ∈ Set.range (monogenicRatEmbed4 P) := by
+  constructor
+  · rintro ⟨z,hz⟩
+    exact ⟨z,congrArg Subtype.val hz⟩
+  · rintro ⟨z,hz⟩
+    exact ⟨z,Subtype.ext hz⟩
+
 /-- The kernel is the actual embedded global order, not a proxy
 subgroup chosen by its cardinality. -/
 theorem monogenicGlobalClassMap4_ker :
     (monogenicGlobalClassMap4 P hP).ker=(monogenicIntoRingOfIntegers4 P hP).range.toAddSubgroup := by
-  ext y
-  rw [monogenicGlobalClassMap4_mem_ker_iff P hP]
-  constructor
-  · intro hy
-    have hloc (v : FinPlace ℚ) : monogenicGlobalToLocalProduct4 P v (algebraMap A E₀ y) ∈
-        Set.range (monogenicLocalOrderEmbed4 P v) := by
-      by_cases hv : v∈S
-      · exact hy ⟨v,hv⟩
-      · apply (localIntegerImage_mem_iff4 P hP v y).mp
-        rw [outsideBadPrimeLocalOrder4 P hP v hv]
-        exact AddSubgroup.mem_top _
-    obtain ⟨z,hz⟩ := (monogenicGlobalOrder4_mem_iff P hP (algebraMap A E₀ y)).mpr hloc
-    exact ⟨z,Subtype.ext hz⟩
-  · rintro ⟨z,rfl⟩ v
-    exact (monogenicGlobalOrder4_mem_iff P hP (monogenicRatEmbed4 P z)).mp ⟨z,rfl⟩ v.val
+  apply AddSubgroup.ext
+  intro y
+  rw [monogenicGlobalClassMap4_mem_ker_iff P hP,
+    monogenicGlobalIntegerImage_mem_iff P hP,
+    monogenicGlobalOrder4_mem_iff P hP]
+  exact monogenicGlobalBadLocal_iff_all4 P hP y
 
 /-- The actual global additive index is the finite product of the
 local colength factors of the Yun functional equation. -/
