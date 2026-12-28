@@ -5,17 +5,15 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.ExitPackaging5
 
 /-!
-# Global Pole-Free 5D Extremal Myers–Perry Pure-Vacuum Horizon Collar Satisfiability Witness
+# Global pole-free 5D extremal Myers–Perry near-horizon premise witness
 
-Establishes machine-verified satisfiability of the entry data and selected
-Killing-flow exit predicates for arbitrary nonzero angular-velocity pairs.
-The particular irrational pair `(1, sqrt 2)` satisfies the complete premises
-of Claim 2, by `claim2_premises_nonempty`. These facts concern the already
-symmetric near-horizon geometry, not the full asymptotically flat family or
-the complete Claim 2 conclusion for all pairs. The witness uses the
-exact 5D equal-spin (`a = b`) extremal Myers–Perry vacuum near-horizon collar geometry
-(Kunduri–Lucietti, `arXiv:0806.2051`, §2.2 eq. (4)) in global pole-free Cartesian coordinates on
-`ℝ_u × {X ∈ ℝ⁴ | 1/2 < ‖X‖ < 3/2} ⊂ ℝ⁵`.
+The exact equal-spin Ricci-flat vacuum near-horizon collar
+(Kunduri–Lucietti, arXiv:0806.2051, §2.2 eq. (4)) in global pole-free
+Cartesian coordinates on R times the spherical shell gives the
+joint satisfiability theorem claim2_premises_nonempty at the
+irrational pair (1, sqrt 2). This is an already symmetric
+near-horizon example, not a full asymptotically flat black-hole
+family or an additional rigidity theorem.
 -/
 
 @[expose] public section
@@ -3246,57 +3244,6 @@ theorem extremalMyersPerryCollar_horizonData {Ω₁ Ω₂ : ℝ} (hΩ : Ω₁ �
       simp_rw [hα0 y hy, zero_mul, intervalIntegral.integral_zero]
     rw [intervalIntegral.integral_congr hint, intervalIntegral.integral_zero]
 
-/-- Explicit irrational-ratio (`(Ω₁, Ω₂) = (1, √2)`) non-vacuity witness for
-`FiveDimDegenerateHorizonCollarData`. -/
-theorem fiveDimDegenerateHorizonCollarData_nonempty :
-    ∃ (S : CompactT2HorizonShell3) (g : Sym2Field5) (Ω₁ Ω₂ : ℝ),
-      Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁) ∧
-      FiveDimDegenerateHorizonCollarData S g Ω₁ Ω₂ :=
-  ⟨unitSphere3Shell, nhempMetric5, 1, Real.sqrt 2, one_ne_zero,
-   by simpa using irrational_sqrt_two,
-   extremalMyersPerryCollar_horizonData (Or.inl one_ne_zero)⟩
-
-/-- Selected exit predicates for arbitrary nonzero angular-velocity pairs via
-`hawking_rigidity_conclusion_of_killing_K`: a rational one-circle alternative
-and conditional irrational two-circle conclusions. This theorem does not
-state all the joint faithfulness, commutation, or other clauses of Claim 2.
-The separate joint-premise witness and the complete Claim 2 theorem have
-their own exact types. -/
-theorem extremalMyersPerryCollar_hawking_rigidity_conclusion
-    {Ω₁ Ω₂ : ℝ} (hΩ : Ω₁ ≠ 0 ∨ Ω₂ ≠ 0) :
-    ∃ U : Set Vec5,
-      U ⊆ unitSphere3Shell.collarDomain5 ∧
-      unitSphere3Shell.horizonSet5 ⊆ U ∧
-      (∀ ψ₁ ψ₂ : ℝ, MapsTo (rotT2_5 ψ₁ ψ₂) U U) ∧
-      IsDegenerateKillingHorizon5 nhempMetric5 horizonNullGen5 U unitSphere3Shell.horizonSet5 ∧
-      (∃ (Z : VecField5) (ΦZ : ℝ → Vec5 → Vec5),
-        IsEffectivePeriodicKillingFlow5 nhempMetric5
-          (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂) Z ΦZ U unitSphere3Shell.horizonSet5 ∧
-        ∀ x ∈ U, lieBracket5 horizonNullGen5 Z x = 0) ∧
-      (¬ (Ω₁ ≠ 0 ∧ Irrational (Ω₂ / Ω₁)) →
-        ∃ (Z : VecField5) (ΦZ : ℝ → Vec5 → Vec5) (ω₀ : ℝ),
-          ω₀ ≠ 0 ∧
-          IsEffectivePeriodicKillingFlow5 nhempMetric5
-            (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂) Z ΦZ U unitSphere3Shell.horizonSet5 ∧
-          ∀ x ∈ U, horizonNullGen5 x = stationaryGen5 Ω₁ Ω₂ x - ω₀ • Z x) ∧
-      (Ω₁ ≠ 0 → Irrational (Ω₂ / Ω₁) →
-        IsEffectivePeriodicKillingFlow5 nhempMetric5
-          (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂)
-          torusGen1_5 (fun θ => rotT2_5 θ 0) U unitSphere3Shell.horizonSet5 ∧
-        IsEffectivePeriodicKillingFlow5 nhempMetric5
-          (stationaryGen5 Ω₁ Ω₂) (stationaryFlow5 Ω₁ Ω₂)
-          torusGen2_5 (fun θ => rotT2_5 0 θ) U unitSphere3Shell.horizonSet5 ∧
-        ∀ x ∈ U,
-          horizonNullGen5 x =
-            stationaryGen5 Ω₁ Ω₂ x - Ω₁ • torusGen1_5 x - Ω₂ • torusGen2_5 x) := by
-  refine hawking_rigidity_conclusion_of_killing_K
-    (extremalMyersPerryCollar_horizonData hΩ)
-    unitSphere3Shell.hr₀ (le_refl unitSphere3Shell.r₀) ?_
-  intro x hx μ ν
-  exact isKillingField5_horizonNullGen5_nhempMetric5 x hx.1 μ ν
-
-/-! ### 8. Entry-Data and Joint Claim 2 Satisfiability Witnesses -/
-
 /-- Unadapted entry-data witness `FiveDimUnadaptedDegenerateHorizonData` on
 `(unitSphere3Shell, nhempMetric5, Ω₁, Ω₂)` for every `(Ω₁, Ω₂) ≠ (0, 0)`. -/
 theorem extremalMyersPerryCollar_unadaptedData
@@ -3671,7 +3618,7 @@ lemma quadForm5_nhempMetric5_stationaryTorusGen4
     Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, Fin.isValue]
   ring
 
-/-- **Irrational Twist-Misaligned Subcritical Witness (`REVIEW.md` Item 3)**:
+/-- **Irrational twist-misaligned subcritical premise witness**:
 at the irrational velocity pair `(Ω₁, Ω₂) = (1, √2)` (where `Δ_tw ≠ 0` and `0 < sup_{S³} ℬ < 1`),
 `nhempMetric5` satisfies `IsSubcriticalTwistHorizon5` globally across all of `S³` with uniform
 margin `≥ 8 > 0`. -/
@@ -3697,37 +3644,6 @@ theorem extremalMyersPerryCollar_subcriticalTwist_one_sqrt_two :
     rw [← Real.sqrt_one]
     exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
   nlinarith [sq_nonneg u₁, sq_nonneg u₂, mul_nonneg hu₁ hu₂]
-
-/-- **Non-Redundancy Witness for `IsSubcriticalTwistHorizon5`**:
-at the irrational velocity pair `(Ω₁, Ω₂) = (1, 10 + √2)` (above the critical ratio `5 + 2√6`),
-`(unitSphere3Shell, nhempMetric5, 1, 10 + √2)` still satisfies
-`FiveDimUnadaptedDegenerateHorizonData`, yet violates `IsSubcriticalTwistHorizon5` at `y = 2/3`. -/
-theorem extremalMyersPerryCollar_not_subcriticalTwist_supercritical :
-    FiveDimUnadaptedDegenerateHorizonData unitSphere3Shell nhempMetric5 1 (10 + Real.sqrt 2) ∧
-    ¬ IsSubcriticalTwistHorizon5 unitSphere3Shell nhempMetric5 1 (10 + Real.sqrt 2) := by
-  refine ⟨extremalMyersPerryCollar_unadaptedData (Or.inl one_ne_zero), ?_⟩
-  intro hsub
-  let q := unitSphere3Shell.chart (2 / 3 : ℝ) 0 0
-  have hq_mem := unitSphere3Shell.chart_mem_section (2 / 3 : ℝ) (by norm_num) 0 0
-  have hq : q ∈ unitSphere3Shell.crossSectionSet3 := hq_mem
-  have hineq := hsub q hq
-  rw [horizonLapseQuad5_nhempMetric5 hq,
-      quadForm5_nhempMetric5_stationaryTorusGen4 hq 1 (10 + Real.sqrt 2),
-      horizonTwistForm5_nhempMetric5_stationaryTorusGen4 hq 1 (10 + Real.sqrt 2)] at hineq
-  have hu₁ : (q 0) ^ 2 + (q 1) ^ 2 = 5 / 6 := by
-    dsimp [q, unitSphere3Shell, hopfChart3, mkVec4]
-    simp only [Real.cos_zero, Real.sin_zero, mul_one, mul_zero]
-    rw [Real.sq_sqrt (by norm_num)]
-    norm_num
-  have hu₂ : (q 2) ^ 2 + (q 3) ^ 2 = 1 / 6 := by
-    dsimp [q, unitSphere3Shell, hopfChart3, mkVec4]
-    simp only [Real.cos_zero, Real.sin_zero, mul_one, mul_zero]
-    rw [Real.sq_sqrt (by norm_num)]
-    norm_num
-  rw [hu₁, hu₂] at hineq
-  have hsq2 : (Real.sqrt 2) ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-  have hrt2_pos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
-  nlinarith
 
 /-- **Joint Non-Vacuity Witness for All Hypotheses of `Claim 2`**:
 there exists a smooth 5D pure-vacuum (`Ric(g) = 0`), non-Ricci-flat (`Ric^{(3)} ≠ 0`),
