@@ -21,7 +21,8 @@ theorem integrable_gaussianMellin_vertical4 (x : ℝ) (hx : x≠0) :
   have hC : Continuous (fun t : ℝ=>gaussianMellinTilde (vertical4 x t)) := by
     unfold gaussianMellinTilde
     apply Continuous.div
-    · fun_prop
+    · unfold vertical4; fun_prop
+    · unfold vertical4; fun_prop
     · intro t h
       apply hx
       simpa [vertical4] using congrArg Complex.re h
@@ -54,8 +55,9 @@ theorem gaussianMellin_shift_residue4 (F : ℂ→ℂ) (x : ℝ) (hx : 0<x)
     dsimp [H,gaussianMellinTilde]
     have he := sub_smul_dslope F 0 z
     simp only [sub_zero,smul_eq_mul] at he
-    field_simp
-    linear_combination Complex.exp (z^2)*he
+    have he' : dslope F 0 z=(F z-F 0)/z := (eq_div_iff hz).mpr (by rw [mul_comm]; exact he)
+    rw [he']
+    ring
   have hne (v : ℝ) (hv : v≠0) (t : ℝ) : vertical4 v t≠0 := by
     intro h
     exact hv (by simpa [vertical4] using congrArg Complex.re h)
@@ -91,7 +93,7 @@ theorem gaussianMellin_shift_residue4 (F : ℂ→ℂ) (x : ℝ) (hx : 0<x)
         have hh : |u|≤x := abs_le.mpr hu
         nlinarith [sq_abs u,mul_nonneg (sub_nonneg.mpr hh) (by positivity : 0≤x+|u|),
           sq_nonneg (horizontalHeight4 n)]
-      have he : H z=(F z*Complex.exp(z^2)-F 0*Complex.exp(z^2))/z := by
+      have he : H z=(F z*Complex.exp (z^2)-F 0*Complex.exp (z^2))/z := by
         rw [hEq z hz,gaussianMellinTilde]
         ring
       rw [he,norm_div]
@@ -100,18 +102,20 @@ theorem gaussianMellin_shift_residue4 (F : ℂ→ℂ) (x : ℝ) (hx : 0<x)
       rw [norm_mul (F 0)]
       exact (add_le_add (hbound u hu n sgn hsgn) (mul_le_mul_of_nonneg_left hexp (norm_nonneg _))).trans_eq (by dsimp [K]; ring)
     have hdecay : Tendsto (fun n : ℕ=>
-        K*|x-(-x)|*Real.exp (-(1/2:ℝ)*(horizontalHeight4 n)^2)) atTop (𝓝 0) := by
-      have hpow := horizontalHeight4_tendsto.atTop_pow (n:=2) (by decide)
+        K * |x-(-x)| * Real.exp (-(1/2:ℝ)*(horizontalHeight4 n)^2)) atTop (𝓝 0) := by
+      have hpow := (tendsto_pow_atTop (show (2:ℕ)≠0 by decide) : Tendsto (fun t : ℝ=>t^2) atTop atTop).comp horizontalHeight4_tendsto
       have he := Real.tendsto_exp_atBot.comp
-        (tendsto_const_mul_atTop_of_neg (by norm_num : -(1/2:ℝ)<0) |>.mpr hpow)
-      simpa using he.const_mul (K*|x-(-x)|)
+        (hpow.const_mul_atTop_of_neg (by norm_num : -(1/2:ℝ)<0))
+      simpa using he.const_mul (K * |x-(-x)|)
     rw [tendsto_zero_iff_norm_tendsto_zero]
-    apply squeeze_zero_norm' ?_ hdecay
+    apply squeeze_zero' (Filter.Eventually.of_forall fun _=>norm_nonneg _) ?_ hdecay
     filter_upwards [ht] with n hn
-    exact (intervalIntegral.norm_integral_le_of_norm_le_const (hNorm n hn)).trans_eq (by ring)
+    exact (intervalIntegral.norm_integral_le_of_norm_le_const (fun u hu=>hNorm n hn u (uIoc_subset_uIcc hu))).trans_eq (by ring)
   have hShift := vertical_shift_sequence4 H (-x) x (by linarith) hH.differentiableOn
     hHB hHA (by simpa using hsBound 1 (by norm_num)) (by simpa using hsBound (-1) (by norm_num))
-  simp_rw [hEq _ (hne x hx.ne' _),hEq _ (hne (-x) (neg_ne_zero.mpr hx.ne') _)] at hShift
+  have hp (t : ℝ) := hEq (vertical4 x t) (hne x hx.ne' t)
+  have hn (t : ℝ) := hEq (vertical4 (-x) t) (hne (-x) (neg_ne_zero.mpr hx.ne') t)
+  simp_rw [hp,hn] at hShift
   rw [integral_sub h₂ ((integrable_gaussianMellin_vertical4 (-x) (neg_ne_zero.mpr hx.ne')).const_mul (F 0)),
     integral_sub h₁ ((integrable_gaussianMellin_vertical4 x hx.ne').const_mul (F 0)),
     integral_const_mul,integral_const_mul] at hShift

@@ -9,7 +9,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 @[expose] public noncomputable section
 set_option autoImplicit false
 
-open Matrix MeasureTheory
+open Matrix MeasureTheory MeasureTheory.Measure
 open scoped Classical Matrix
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
@@ -25,16 +25,18 @@ def matrixFlat2Chart4 : M2 ≃ᵐ V4 :=
     ((MeasurableEquiv.finTwoArrow (α:=ℝ)).prodCongr
       (MeasurableEquiv.finTwoArrow (α:=ℝ)))).trans realPairChart4.symm
 
-theorem matrixFlat2Chart4_preserving : MeasurePreserving matrixFlat2Chart4 volume volume :=
+theorem matrixFlat2Chart4_preserving : MeasurePreserving matrixFlat2Chart4 (realMatrixMeasure 2) volume :=
   (measurePreserving_realPairChart4.symm).comp
     (((volume_preserving_finTwoArrow ℝ).prod (volume_preserving_finTwoArrow ℝ)).comp
       (volume_preserving_finTwoArrow V2))
 
 theorem matrixFlat2Chart4_apply (A : M2) :
-    matrixFlat2Chart4 A=![A 0 0,A 0 1,A 1 0,A 1 1] := rfl
+    matrixFlat2Chart4 A=![A 0 0,A 0 1,A 1 0,A 1 1] := by
+  funext i
+  fin_cases i <;> rfl
 
 theorem transpose2_measurePreserving4 :
-    MeasurePreserving (Matrix.transpose : M2→M2) volume volume := by
+    MeasurePreserving (Matrix.transpose : M2→M2) (realMatrixMeasure 2) (realMatrixMeasure 2) := by
   let e := MeasurableEquiv.piCongrLeft (fun _ : Fin 4=>ℝ) (Equiv.swap (1:Fin 4) 2)
   have hE : MeasurePreserving e volume volume := volume_measurePreserving_piCongrLeft _ _
   have he : Matrix.transpose=(matrixFlat2Chart4.symm : V4→M2) ∘ e ∘ matrixFlat2Chart4 := by
@@ -48,33 +50,41 @@ theorem transpose2_measurePreserving4 :
 /-- Right multiplication by an actual orthogonal two-by-two matrix is a
 measure-preserving change in the four free real cross entries. -/
 theorem rightOrthogonalCross_preserving4 (k : orthInGL 2) :
-    MeasurePreserving (fun X : M2=>X*k.val.val) volume volume := by
+    MeasurePreserving (fun X : M2=>X*k.val.val) (realMatrixMeasure 2) (realMatrixMeasure 2) := by
+  let Y := Fin 2→Fin 2→ℝ
   let Q := k.val.val
   let T := Matrix.toLin' Qᵀ
-  have hm : Measurable T := by fun_prop
-  have hd : Qᵀ.det≠0 := by rw [Matrix.det_transpose]; exact k.val.det_ne_zero
-  have hmap : Measure.map T (volume : Measure V2)=volume := by
-    rw [Real.map_matrix_volume_pi_eq_smul_volume_pi hd,Matrix.det_transpose,abs_inv,realBlockDetAbs4 k,
-      inv_one,ENNReal.ofReal_one,one_smul]
-  haveI : SigmaFinite ((volume : Measure V2).map T) := by rw [hmap]; infer_instance
-  have he (X : M2) (i : Fin 2) : (X*Q) i=T (X i) := by
-    funext j
-    simp [T,Matrix.toLin'_apply,Matrix.mulVec,Matrix.dotProduct,Matrix.mul_apply,mul_comm]
-  refine ⟨?_,?_⟩
-  · exact measurable_pi_lambda _ (fun i=>by simp_rw [he]; exact hm.comp (measurable_pi_apply i))
-  · change (Measure.pi fun _ : Fin 2=>(volume : Measure V2)).map (fun X=>X*Q)=_
-    simp_rw [show (fun X : M2=>X*Q)=fun X i=>T (X i) from funext fun X=>funext (he X)]
-    rw [Measure.pi_map_pi (fun _=>hm.aemeasurable)]
-    simp only [hmap]
-    rfl
+  let P : Y→ₗ[ℝ]Y := LinearMap.pi (fun i : Fin 2=>T.comp (LinearMap.proj i))
+  have hdet : P.det=Q.det^2 := by
+    unfold P
+    rw [LinearMap.det_pi]
+    change (∏ _ : Fin 2,(Matrix.toLin' Qᵀ).det)=_
+    simp [LinearMap.det_toLin',Matrix.det_transpose]
+  have hdet0 : P.det≠0 := by rw [hdet]; exact pow_ne_zero _ k.val.det_ne_zero
+  have he : (fun X : M2=>X*Q)=(P : Y→Y) := by
+    funext X i j
+    change (X*Q) i j=T (X i) j
+    simp [T,Matrix.toLin'_apply,Matrix.mulVec,dotProduct,Matrix.mul_apply,mul_comm]
+  rw [he]
+  let μ : Measure Y := volume
+  let : IsAddHaarMeasure (volume : Measure V2) := isAddHaarMeasure_volume_pi (Fin 2)
+  let : IsAddHaarMeasure μ := by
+    change IsAddHaarMeasure (Measure.pi fun _ : Fin 2=>(volume : Measure V2))
+    infer_instance
+  refine ⟨P.continuous_of_finiteDimensional.measurable,?_⟩
+  change μ.map P=μ
+  rw [map_linearMap_addHaar_eq_smul_addHaar μ (f:=P) hdet0,hdet,abs_inv,abs_pow,realBlockDetAbs4 k]
+  simp
 
 theorem leftOrthogonalCross_preserving4 (k : orthInGL 2) :
-    MeasurePreserving (fun X : M2=>k.val.val*X) volume volume := by
+    MeasurePreserving (fun X : M2=>k.val.val*X) (realMatrixMeasure 2) (realMatrixMeasure 2) := by
   have hk : k.val⁻¹∈orthInGL 2 := (orthInGL 2).inv_mem k.property
   let k' : orthInGL 2 := ⟨k.val⁻¹,hk⟩
   have ht : k'.val.val=k.val.valᵀ := by
-    apply Matrix.inv_eq_left_inv
-    exact (Matrix.mem_orthogonalGroup_iff _ _).mp ((orthInGL_iff _ _).mp k.property)
+    change (k.val⁻¹).val=k.val.valᵀ
+    have h := (Matrix.mem_orthogonalGroup_iff _ _).mp ((orthInGL_iff _ _).mp k.property)
+    calc _ = (k.val⁻¹).val*(k.val.val*k.val.valᵀ) := by rw [h,mul_one]
+      _ = _ := by rw [←mul_assoc,←Units.val_mul,inv_mul_cancel,Units.val_one,one_mul]
   have he : (fun X : M2=>k.val.val*X)=Matrix.transpose ∘ (fun X : M2=>X*k'.val.val) ∘ Matrix.transpose := by
     funext X
     simp [Function.comp_def,ht,Matrix.transpose_mul]
@@ -82,7 +92,7 @@ theorem leftOrthogonalCross_preserving4 (k : orthInGL 2) :
   exact transpose2_measurePreserving4.comp ((rightOrthogonalCross_preserving4 k').comp transpose2_measurePreserving4)
 
 theorem blockOrthogonalCross_preserving4 (k l : orthInGL 2) :
-    MeasurePreserving (fun X : M2=>k.val.val*X*(l.val⁻¹).val) volume volume :=
+    MeasurePreserving (fun X : M2=>k.val.val*X*(l.val⁻¹).val) (realMatrixMeasure 2) (realMatrixMeasure 2) :=
   (rightOrthogonalCross_preserving4 ⟨l.val⁻¹,(orthInGL 2).inv_mem l.property⟩).comp
     (leftOrthogonalCross_preserving4 k)
 

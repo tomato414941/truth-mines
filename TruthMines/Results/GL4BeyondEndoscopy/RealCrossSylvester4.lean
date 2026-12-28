@@ -15,6 +15,7 @@ set_option autoImplicit false
 open Matrix MeasureTheory
 open scoped Classical Matrix ENNReal
 open TruthMines.Core.NumberTheory.Automorphic
+open TruthMines.Core.NumberTheory.Automorphic.RealWhittaker
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
@@ -34,7 +35,7 @@ theorem crossSylvester_flat4 (A B X : M2) :
       (crossSylvesterMatrix4 A B).mulVec (matrixFlat2Chart4 X) := by
   rw [matrixFlat2Chart4_apply,matrixFlat2Chart4_apply]
   ext i
-  fin_cases i <;> simp [crossSylvester4,crossSylvesterMatrix4,Matrix.mulVec,Matrix.dotProduct,
+  fin_cases i <;> simp [crossSylvester4,crossSylvesterMatrix4,Matrix.mulVec,dotProduct,
     Matrix.mul_apply,Fin.sum_univ_two,Fin.sum_univ_four] <;> ring
 
 /-- Classical quadratic resultant formula, with no eigenvalue existence
@@ -43,8 +44,8 @@ theorem crossSylvester_det4 (A B : M2) :
     (crossSylvesterMatrix4 A B).det=
       (A.det-B.det)^2+(A.trace-B.trace)*(A.trace*B.det-B.trace*A.det) := by
   rw [Matrix.det_succ_row_zero,Fin.sum_univ_four]
-  simp [Matrix.det_fin_three,Matrix.det_fin_two,Matrix.trace,Fin.sum_univ_two,
-    crossSylvesterMatrix4,Matrix.submatrix]
+  norm_num [Matrix.det_fin_three,Matrix.det_fin_two,Matrix.trace,Fin.sum_univ_two,
+    crossSylvesterMatrix4,Matrix.submatrix,Fin.succAbove]
   ring
 
 theorem crossSylvester_det_conj4 (A B : M2) (g h : Matrix.GeneralLinearGroup (Fin 2) ℝ) :
@@ -65,8 +66,8 @@ theorem crossSylvester_det_conj4 (A B : M2) (g h : Matrix.GeneralLinearGroup (Fi
 
 /-- The genuine free cross-matrix Lebesgue change of variables. -/
 theorem crossSylvester_map_volume4 (A B : M2) (h : (crossSylvesterMatrix4 A B).det≠0) :
-    (volume : Measure M2).map (crossSylvester4 A B)=
-      ENNReal.ofReal |(crossSylvesterMatrix4 A B).det⁻¹| • volume := by
+    (realMatrixMeasure 2).map (crossSylvester4 A B)=
+      ENNReal.ofReal |(crossSylvesterMatrix4 A B).det⁻¹| • realMatrixMeasure 2 := by
   let e := matrixFlat2Chart4
   let T := Matrix.toLin' (crossSylvesterMatrix4 A B)
   have he : crossSylvester4 A B=(e.symm : V4→M2) ∘ T ∘ e := by
@@ -77,5 +78,6 @@ theorem crossSylvester_map_volume4 (A B : M2) (h : (crossSylvesterMatrix4 A B).d
   rw [he,←Measure.map_map e.symm.measurable (by fun_prop),←Measure.map_map (by fun_prop) e.measurable,
     matrixFlat2Chart4_preserving.map_eq,Real.map_matrix_volume_pi_eq_smul_volume_pi h,
     Measure.map_smul,matrixFlat2Chart4_preserving.symm.map_eq]
+  exact e.symm.measurable.aemeasurable
 
 end TruthMines.Results.GL4BeyondEndoscopy

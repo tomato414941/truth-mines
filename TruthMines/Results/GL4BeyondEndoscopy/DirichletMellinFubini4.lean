@@ -21,8 +21,7 @@ theorem norm_quarticDirichletTerm_vertical4 (A : ℕ→ℂ) (x : ℝ) (t : ℝ) 
     ‖quarticDirichletTerm4 A (vertical4 x t) m‖=‖quarticDirichletTerm4 A (x:ℂ) m‖ := by
   simp only [quarticDirichletTerm4,norm_div]
   have hM : 0<((m+1:ℕ):ℝ) := by positivity
-  rw [←Complex.ofReal_natCast,←Complex.ofReal_natCast,
-    Complex.norm_cpow_eq_rpow_re_of_pos hM,Complex.norm_cpow_eq_rpow_re_of_pos hM]
+  simp only [←Complex.ofReal_natCast,Complex.norm_cpow_eq_rpow_re_of_pos hM]
   simp [vertical4]
 
 theorem continuous_quarticDirichletTerm_vertical4 (A : ℕ→ℂ) (x : ℝ) (m : ℕ) :

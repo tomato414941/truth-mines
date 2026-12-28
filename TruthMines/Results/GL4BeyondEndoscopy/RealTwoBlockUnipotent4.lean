@@ -34,7 +34,11 @@ def blockUnipotentIndex4 : J → Fin 6
   | .inr (.inr i) => ![3,4] i
 
 def blockUnipotentEquiv4 : J ≃ Fin 6 :=
-  Equiv.ofBijective blockUnipotentIndex4 (by decide)
+  { toFun := blockUnipotentIndex4
+    invFun := ![Sum.inl 0,Sum.inr (Sum.inl 0),Sum.inr (Sum.inl 1),
+      Sum.inr (Sum.inr 0),Sum.inr (Sum.inr 1),Sum.inl 1]
+    left_inv := by decide
+    right_inv := by decide }
 
 def blockUnipotentLinearChart4 : N6 ≃ᵐ V2×M2 :=
   ((MeasurableEquiv.piCongrLeft (fun _ : J=>ℝ) blockUnipotentEquiv4.symm).trans
@@ -44,17 +48,19 @@ def blockUnipotentLinearChart4 : N6 ≃ᵐ V2×M2 :=
         (MeasurableEquiv.finTwoArrow (α:=V2)).symm))
 
 theorem blockUnipotentLinearChart4_preserving :
-    MeasurePreserving blockUnipotentLinearChart4 volume volume := by
-  apply MeasurePreserving.comp
-  · apply (MeasurePreserving.id (volume : Measure V2)).prod
-    exact (volume_preserving_finTwoArrow V2).symm.comp
-      (volume_measurePreserving_sumPiEquivProdPi _)
-  · exact (volume_measurePreserving_sumPiEquivProdPi _).comp
-      (volume_measurePreserving_piCongrLeft _ _)
+    MeasurePreserving blockUnipotentLinearChart4 volume ((volume : Measure V2).prod (realMatrixMeasure 2)) := by
+  unfold blockUnipotentLinearChart4
+  exact ((MeasurePreserving.id (volume : Measure V2)).prod
+    ((volume_preserving_finTwoArrow V2).symm.comp
+      (volume_measurePreserving_sumPiEquivProdPi (fun _ : Fin 2⊕Fin 2=>ℝ)))).comp
+    ((volume_measurePreserving_sumPiEquivProdPi (fun _ : J=>ℝ)).comp
+      (volume_measurePreserving_piCongrLeft (fun _ : J=>ℝ) blockUnipotentEquiv4.symm))
 
 theorem blockUnipotentLinearChart4_apply (x : N6) :
     blockUnipotentLinearChart4 x=(![x 0,x 5],!![x 1,x 2;x 3,x 4]) := by
-  rfl
+  apply Prod.ext
+  · funext i; fin_cases i <;> rfl
+  · ext i j; fin_cases i <;> fin_cases j <;> rfl
 
 def blockUnipotentShear4 (x : N6) : N6 :=
   ![x 0,x 1+x 0*x 3,x 2+x 0*x 4,x 3,x 4,x 5]
@@ -109,7 +115,7 @@ theorem realUpper4_block_factor (x : N6) :
 theorem blockUnipotent_chart_formula4 (F : RealGL4→ℝ≥0∞) (hF : Measurable F) :
     (∫⁻ n : N6,F (upperUnitriangularGL4 n))=
       ∫⁻ z : V2×M2, F (realBlockDiag4 (realUpper2 (z.1 0)) (realUpper2 (z.1 1))*
-        realCrossUnipotent4 z.2) := by
+        realCrossUnipotent4 z.2) ∂((volume : Measure V2).prod (realMatrixMeasure 2)) := by
   have hmeas : Measurable (fun n : N6=>F (upperUnitriangularGL4 n)) :=
     hF.comp measurable_upperUnitriangularGL4
   have hmeas' : Measurable (fun z : V2×M2=>F

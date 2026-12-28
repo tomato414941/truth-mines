@@ -21,6 +21,9 @@ open scoped Classical Topology Interval
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
+@[fun_prop]
+theorem continuous_vertical4 (x : ℝ) : Continuous (vertical4 x) := by unfold vertical4; fun_prop
+
 def horizontalHeight4 (n : ℕ) : ℝ := (2*(n:ℝ)+1)*Real.pi
 
 theorem horizontalHeight4_pos (n : ℕ) : 0<horizontalHeight4 n := by
@@ -108,11 +111,12 @@ theorem gaussianMellin_center4 (x : ℝ) (hx : 0<x) :
     rw [show (∫ w in Ioi (0:ℝ),Real.exp (-(w^2)))=Real.sqrt Real.pi/2 by
       simpa only [neg_one_mul,div_one] using integral_gaussian_Ioi (1:ℝ)]
     push_cast
-    field_simp [Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr Real.pi_pos)]] at h
+    field_simp [Complex.ofReal_ne_zero.mpr (Real.sqrt_ne_zero'.mpr Real.pi_pos)]
+    ] at h
   simpa using h.symm
 
 theorem gaussianMellin_neg4 (z : ℂ) : gaussianMellinTilde (-z)= -gaussianMellinTilde z := by
-  simp [gaussianMellinTilde,neg_sq]
+  simp [gaussianMellinTilde,div_neg]
 
 theorem gaussianMellin_center_neg4 (x : ℝ) (hx : 0<x) :
     ((2*Real.pi:ℝ):ℂ)⁻¹*(∫ t : ℝ,gaussianMellinTilde (vertical4 (-x) t))= -(1/2) := by

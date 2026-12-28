@@ -60,7 +60,7 @@ private theorem dual_weight_eq4 (r : ℕ) (D α : ℝ) (hD : 0<D) (u : ℂ) :
       dualArchComplexIntegrand4 r ((D^(1-α))⁻¹) u := by
   rw [cpow_real_rpow4 D hD,dualArchComplexIntegrand4,
     ←one_div,cpow_real_div4 1 (D^(1-α)) zero_lt_one (Real.rpow_pos_of_pos hD _)]
-  simp
+  simp only [Complex.ofReal_one,Complex.one_cpow,div_one]
   ring
 
 private theorem mixed_kernel_horizontal4 (F : ℂ→ℂ) (D α : ℝ) (hD : 0<D)
@@ -84,11 +84,12 @@ private theorem mixed_kernel_horizontal4 (F : ℂ→ℂ) (D α : ℝ) (hD : 0<D)
     rw [hi,abs_mul,habs,one_mul,abs_of_nonneg (horizontalHeight4_pos n).le]
   have hphase : quarticHorizontalPhase4 (1+z) := by
     have h₂ : sgn=1 ∨ sgn= -1 := by rcases sq_eq_sq_iff_eq_or_eq_neg.mp (hsgn.trans (one_pow 2).symm) with h|h <;> simp_all
+    have hphase' : quarticHorizontalPhase4 z := by
+      rcases h₂ with h₁|h₁
+      · subst sgn; simpa only [z,one_mul] using horizontalHeight4_phase x n
+      · subst sgn; simpa only [z,neg_one_mul] using horizontalHeight4_phase_neg x n
     unfold quarticHorizontalPhase4 at *
-    simp only [Complex.add_im,Complex.one_im,zero_add]
-    rcases h₂ with h₁|h₁
-    · subst sgn; simpa only [z,one_mul] using horizontalHeight4_phase x n
-    · subst sgn; simpa only [z,neg_one_mul] using horizontalHeight4_phase_neg x n
+    simpa only [Complex.add_im,Complex.one_im,zero_add] using hphase'
   have hZ := h (1+z) (by simp [hr]; linarith [hx.1]) (by simp [hr]; linarith [hx.2]) hphase
   simp only [Complex.add_im,Complex.one_im,zero_add,hiabs] at hZ
   have hP : ‖(D:ℂ)^((α:ℂ)*z)‖≤Q := by
@@ -96,12 +97,12 @@ private theorem mixed_kernel_horizontal4 (F : ℂ→ℂ) (D α : ℝ) (hD : 0<D)
     rcases le_total 1 E with h₁|h₁
     · exact (Real.rpow_le_rpow_of_exponent_le h₁ hx.2).trans (le_max_right _ _)
     · exact (Real.rpow_le_rpow_of_exponent_ge hE h₁ hx.1).trans (le_max_left _ _)
-  have hGauss : ‖Complex.exp(z^2)‖≤Real.exp (4-(horizontalHeight4 n)^2) := by
+  have hGauss : ‖Complex.exp (z^2)‖≤Real.exp (4-(horizontalHeight4 n)^2) := by
     rw [Complex.norm_exp]
     apply Real.exp_le_exp.mpr
     rw [pow_two,Complex.mul_re,hr,hi,←pow_two (sgn*horizontalHeight4 n),mul_pow,hsgn,one_mul]
     nlinarith [mul_nonneg (show 0≤2-x by linarith [hx.2]) (show 0≤2+x by linarith [hx.1])]
-  change ‖(F (1+z)*(D:ℂ)^((α:ℂ)*z))*Complex.exp(z^2)‖≤_
+  change ‖(F (1+z)*(D:ℂ)^((α:ℂ)*z))*Complex.exp (z^2)‖≤_
   rw [norm_mul,norm_mul]
   calc
     _ ≤ C*Real.exp (M*horizontalHeight4 n)*Q*Real.exp (4-(horizontalHeight4 n)^2) :=
@@ -113,7 +114,7 @@ private theorem mixed_kernel_horizontal4 (F : ℂ→ℂ) (D α : ℝ) (hD : 0<D)
     _ ≤ C*Q*Real.exp ((4+M^2/2)-(1/2:ℝ)*(horizontalHeight4 n)^2) := by
       apply mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr _) (by positivity)
       nlinarith [sq_nonneg (horizontalHeight4 n-M)]
-    _ = _ := by rw [Real.exp_sub,←Real.exp_neg]; ring
+    _ = _ := by rw [Real.exp_sub,div_eq_mul_inv,←Real.exp_neg]; ring
 
 /-- Exact AFE for the frozen quartic coefficients and true archimedean
 dual kernel, for every positive discriminant of an actual field order. -/
@@ -167,13 +168,15 @@ theorem quarticYun_afe4 (a : Fin 3→ℤ) (c : ℤ)
     have hpow : (D:ℂ)^((1-2*(1-u))/2)*(D:ℂ)^((α:ℂ)*(-u))=
         ((Real.sqrt D:ℝ):ℂ)⁻¹*(D:ℂ)^((1-α:ℝ)*u) := by
       have hD0 : (D:ℂ)≠0 := Complex.ofReal_ne_zero.mpr hD.ne'
-      rw [←Complex.cpow_add _ _ hD0,Real.sqrt_eq_rpow,←cpow_real_rpow4 D hD,
-        mul_one,←Complex.cpow_neg,←Complex.cpow_add _ _ hD0]
+      have hsqrt : ((Real.sqrt D:ℝ):ℂ)=(D:ℂ)^((1/2:ℝ):ℂ) := by
+        rw [Real.sqrt_eq_rpow]
+        simpa using (cpow_real_rpow4 D hD (1/2) 1).symm
+      rw [←Complex.cpow_add _ _ hD0,hsqrt,←Complex.cpow_neg,←Complex.cpow_add _ _ hD0]
       congr 1
       push_cast
       ring
-    dsimp [J,u]
-    fold u
+    change _= -((Real.sqrt D:ℝ):ℂ)⁻¹*(((D:ℂ)^((1-α:ℝ)*u)*
+      (quarticYunGamma r u/quarticYunGamma r (1-u))*gaussianMellinTilde u)*L u)
     calc _ = -((D:ℂ)^((1-2*(1-u))/2)*(D:ℂ)^((α:ℂ)*(-u)))*
         ((D:ℂ)^0*(quarticYunGamma r u/quarticYunGamma r (1-u))*gaussianMellinTilde u*L u) := by simp; ring
       _ = _ := by rw [hpow]; simp; ring
@@ -203,8 +206,10 @@ theorem quarticYun_afe4 (a : Fin 3→ℤ) (c : ℤ)
         cpow_real_rpow4 D hD,cpow_real_div4 q (D^α) hm (Real.rpow_pos_of_pos hD _)]
       ring
     simp_rw [hterm,mul_assoc (A m/(q:ℂ)),integral_const_mul]
+    rw [mul_left_comm N]
+    dsimp [N]
     rw [←gaussianCutoffF_eq_mellinIntegral4 2 (q/D^α) (by norm_num) (div_pos hm (Real.rpow_pos_of_pos hD _))]
-    ring
+    simp [q]
   have hEq₂ (m : ℕ) : N*(∫ t : ℝ,J t*quarticDirichletTerm4 A (vertical4 2 t) m)=
       A m*dualArchKernel4 r (((m+1:ℕ):ℝ)/D^(1-α)) := by
     have hm : 0<((m+1:ℕ):ℝ) := by positivity
@@ -213,11 +218,13 @@ theorem quarticYun_afe4 (a : Fin 3→ℤ) (c : ℤ)
       dsimp [J,quarticDirichletTerm4,dualArchComplexIntegrand4]
       rw [cpow_real_rpow4 D hD,cpow_real_div4 _ _ hm (Real.rpow_pos_of_pos hD _),Complex.ofReal_natCast]
       ring
-    simp_rw [hw,integral_const_mul,mul_comm N (A m),mul_assoc]
+    simp_rw [hw,integral_const_mul]
+    rw [mul_left_comm N]
+    dsimp [N]
     rw [dualArchKernel4_eq_shifted r hr (div_pos hm (Real.rpow_pos_of_pos hD _)) (by norm_num : (1:ℝ)/4≤2)]
-    rfl
-  have hsum₁ := (hSum₁.mul_left N).congr_fun fun m=>hEq₁ m
-  have hsum₂ := (hSum₂.mul_left N).congr_fun fun m=>hEq₂ m
+    simp [vertical4]
+  have hsum₁ := (hSum₁.mul_left N).congr_fun fun m=>(hEq₁ m).symm
+  have hsum₂ := (hSum₂.mul_left N).congr_fun fun m=>(hEq₂ m).symm
   have hsum := hsum₁.add (hsum₂.mul_left (((Real.sqrt D:ℝ):ℂ)⁻¹))
   have htarget : (N*(∫ t : ℝ,H t*L (vertical4 3 t)))+
       ((Real.sqrt D:ℝ):ℂ)⁻¹*(N*(∫ t : ℝ,J t*L (vertical4 2 t)))=L 1 := by
@@ -229,6 +236,5 @@ theorem quarticYun_afe4 (a : Fin 3→ℤ) (c : ℤ)
   dsimp [quarticAFEWeight4,r,D,A]
   push_cast
   field_simp
-  ring
 
 end TruthMines.Results.GL4BeyondEndoscopy
