@@ -77,11 +77,11 @@ theorem localConductorQuotientMap4_ker :
   change Ideal.Quotient.mk C₀ x = 0 ↔ x ∈ C₀
   exact Ideal.Quotient.eq_zero_iff_mem
 
-private theorem localConductorCharacter4_comm (x y : G) :
+theorem localConductorCharacter4_comm (x y : G) :
     localConductorCharacter4 P v hP x y = localConductorCharacter4 P v hP y x :=
   localConductorPair4_comm P v hP x y
 
-private theorem localConductorLatticeDual4_map (M : AddSubgroup Z) :
+theorem localConductorLatticeDual4_map (M : AddSubgroup Z) :
     (localConductorLatticeDual4 P v hP M).map (localConductorQuotientMap4 P v hP) =
       conductorAnnihilator4 (localConductorCharacter4 P v hP)
         (localConductorCharacter4_comm P v hP) (M.map (localConductorQuotientMap4 P v hP)) := by

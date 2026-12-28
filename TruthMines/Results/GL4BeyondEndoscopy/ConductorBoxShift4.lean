@@ -154,7 +154,7 @@ theorem conductorBoxShiftedWeightedSum4 {R : Type*} [CommRing R] (r : ι → R)
   change (if ht : ∀ i,j i≤(t.val i).val then
       g ((conductorBoxShiftEquiv4 d j hj).symm ⟨t.val,ht⟩) *
         ∏ i : ι, conductorShellWeight4 (r i) (t.val i) else 0) = _
-  rw [dif_pos t.property]
+  rw [dite_eq_left t.property]
   change g s * _ = _
   rw [he]
   ring

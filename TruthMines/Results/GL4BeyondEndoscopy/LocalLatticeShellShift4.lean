@@ -121,7 +121,7 @@ theorem localLatticeUnitMeanAt4_shift (M : AddSubgroup Z) (j k : W → ℕ) :
         localValuationGenerator4_mul_add P v _ _]
       congr 1
       funext w
-      omega
+      exact Nat.add_sub_of_le (hj w)
     have h (u : U) :
         (localConductorUnitRep4 P v hP u).val*b ∈ M.map A.toAddMonoidHom ↔
           (localConductorUnitRep4 P v hP u).val*c∈M := by
@@ -172,7 +172,7 @@ theorem localLatticeShift_contains4 (M : AddSubgroup Z) (j : W → ℕ)
     intro w
     change (localProductUniformizer4 P v w)^d w ∣
       (localProductUniformizer4 P v w)^j w * localProductIntegerEquiv4 P v x w
-    have h : d w=j w+(d w-j w) := by omega
+    have h : d w=j w+(d w-j w) := (Nat.add_sub_of_le (hj w)).symm
     rw [h,pow_add]
     exact mul_dvd_mul_left _ (hx' w)
   obtain ⟨y,hy,hy'⟩ := hN hAx
@@ -193,7 +193,9 @@ theorem localConductorShellPolynomial4_shift (M : AddSubgroup Z) (j : W → ℕ)
   have he : ∀ w,e w≤d w := fun w => Nat.sub_le _ _
   have hMe := localLatticeShift_contains4 P v hP M j hj hN
   unfold localConductorShellPolynomial4
-  simp_rw [localLatticeUnitMeanAt4_eq P v hP N hN,localLatticeUnitMeanAt4_eq P v hP M hM]
+  simp_rw [localLatticeUnitMeanAt4_eq P v hP _ hN,localLatticeUnitMeanAt4_eq P v hP M hM]
+  change (∑ t : T, (localLatticeUnitMeanAt4 P v hP N (fun w => (t w).val) : ℂ) *
+      ∏ w : W, conductorShellWeight4 (r w) (t w)) = _
   have hshift (t : T) :
       (localLatticeUnitMeanAt4 P v hP N (fun w => (t w).val) : ℂ) *
         ∏ w : W, conductorShellWeight4 (r w) (t w) =
@@ -229,10 +231,12 @@ theorem localNormalizedDual4_colengthSum (M : NormalizedLocalOrderLattice4 P v h
     (normalizedLocalOrderLattice4_containsExactConductor P v hP M)
   have he : N.carrier.map A.toAddMonoidHom = localConductorLatticeDual4 P v hP M.carrier :=
     congrArg IntegralLocalOrderLattice4.carrier (localNormalizedDual4_spec P v hP M)
-  rw [←he,AddSubgroup.index_map_of_injective (valuationGeneratorMul4_injective P v j),
+  rw [←he,N.carrier.index_map_of_injective (f := A.toAddMonoidHom)
+    (valuationGeneratorMul4_injective P v j),
     normalizedLocalOrderColength4_spec,normalizedLocalOrderColength4_spec,
-    valuationGeneratorMul4_range_index,localConductor4_index,localConductorValuations4_sum,
-    ←pow_add,←pow_add] at h
+    show A.toAddMonoidHom.range.index = q^(∑ w : W,localProductInertiaDegree4 P v w*j w) from
+      valuationGeneratorMul4_range_index P v j,localConductor4_index,localConductorValuations4_sum,
+    ←mul_assoc,←pow_add,←pow_add] at h
   have hh := (Nat.pow_right_injective (rationalLocalAbsNorm_prime4 v).one_lt) h
   omega
 
