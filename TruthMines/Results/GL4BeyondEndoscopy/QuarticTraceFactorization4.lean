@@ -128,7 +128,7 @@ theorem clause4_gl4_complete :
     have hg : Function.HasFiniteSupport g := (hF.image e).subset (by
       intro c hc
       obtain ⟨t,rfl⟩ := quarticClass_nonzero_mem_range4 p hp k f c hc
-      exact ⟨t,by rw [←he]; exact hc,rfl⟩)
+      exact ⟨t,by change F t≠0; rw [←he]; exact hc,rfl⟩)
     refine ⟨summable_of_hasFiniteSupport hg,fun ε hε =>
       summable_of_hasFiniteSupport (quarticTraceSliceFiniteSupport4 p k hp f hf L ε hε),?_⟩
     change (∑' c, g c)=_
@@ -140,7 +140,10 @@ theorem clause4_gl4_complete :
     change (∑ ε : {ε : ℤ // ε∈quarticSignSet4},
       ∑' a : {a : Fin 3→ℤ // a∈contributingQuarticLocus (ε.val*(p:ℤ)^k)},
         archNormalizedOrbital4 f (ε.val:ℝ) (rescaleQuarticCoeff4 p k (fun i => (a.val i:ℝ)))*L ε.val a.val 1)=_
+    change _ = ∑ ε ∈ quarticSignSet4,
+      ∑' a : {a : Fin 3→ℤ // a∈contributingQuarticLocus (ε*(p:ℤ)^k)},
+        archNormalizedOrbital4 f (ε:ℝ) (rescaleQuarticCoeff4 p k (fun i => (a.val i:ℝ)))*L ε a.val 1
     rw [←Finset.sum_attach (s := quarticSignSet4)]
-    rfl
+    simp only [Finset.attach_eq_univ]
 
 end TruthMines.Results.GL4BeyondEndoscopy
