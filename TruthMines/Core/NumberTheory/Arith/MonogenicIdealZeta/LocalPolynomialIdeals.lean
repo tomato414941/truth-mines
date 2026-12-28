@@ -145,7 +145,7 @@ theorem card_quot_maxIdeal_pow (R : Type*)
     change IsLocalRing.maximalIdeal R ≠ ⊥
     rw [hϖ.maximalIdeal_eq]
     exact Ideal.span_singleton_eq_bot.not.mpr hϖ.ne_zero
-  letI : P.IsPrime := (IsLocalRing.maximalIdeal.isMaximal R).isPrime
+  let : P.IsPrime := (IsLocalRing.maximalIdeal.isMaximal R).isPrime
   change Nat.card (R ⧸ P ^ k) = Nat.card (R ⧸ P) ^ k
   simpa only [Submodule.cardQuot_apply] using
     (cardQuot_pow_of_prime (P := P) hP (i := k))
@@ -474,6 +474,74 @@ theorem exists_monic_mem_of_monicDeg {R : Type*}
     exact J.mul_mem_right _ hϖk_mem
   have hsub := J.sub_mem hmem_k hϖk1_mem
   simpa using hsub
+
+/-- Finiteness of the set of polynomial ideals `J ◁ R[X]` of given quotient cardinality `q ^ k`
+and bounded monic degree `monicDeg J ≤ d`. -/
+theorem finite_polyIdeals_of_card_monicDeg {R : Type*}
+    [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
+    (k d : ℕ) :
+    Finite {J : Ideal R[X] // Nat.card (R[X] ⧸ J) = (residueCard R) ^ k ∧ monicDeg J ≤ d} := by
+  obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible R
+  let Ik : Ideal R := (IsLocalRing.maximalIdeal R) ^ k
+  let coeffSet (J : Ideal R[X]) : Set (Fin (d + 1) → (R ⧸ Ik)) :=
+    {v | ∃ p ∈ J, p.natDegree ≤ d ∧ ∀ i : Fin (d + 1), Ideal.Quotient.mk Ik (p.coeff (i : ℕ)) = v i}
+  refine Finite.of_injective
+    (fun J : {J : Ideal R[X] // Nat.card (R[X] ⧸ J) = (residueCard R) ^ k ∧ monicDeg J ≤ d} =>
+      coeffSet J.1) ?_
+  intro J₁ J₂ hEq
+  apply Subtype.ext
+  have hsub : ∀ A B : {J : Ideal R[X] // Nat.card (R[X] ⧸ J) = (residueCard R) ^ k ∧ monicDeg J ≤ d},
+      coeffSet A.1 = coeffSet B.1 → A.1 ≤ B.1 := by
+    intro A B hAB
+    have hIk_le_B : Ideal.map (algebraMap R R[X]) Ik ≤ B.1 :=
+      dvr_maxIdeal_pow_le_of_quotient_card (R := R) (S := R[X]) le_rfl B.2.1
+    have hdeg_le_B : ∀ p ∈ A.1, p.natDegree ≤ d → p ∈ B.1 := by
+      intro p hpA hp_deg
+      have hv_mem : (fun i : Fin (d + 1) => Ideal.Quotient.mk Ik (p.coeff (i : ℕ))) ∈ coeffSet B.1 := by
+        rw [← hAB]
+        exact ⟨p, hpA, hp_deg, fun _ => rfl⟩
+      rcases hv_mem with ⟨p₂, hp₂B, hp₂_deg, hp₂_eq⟩
+      have hdiff_mem : p - p₂ ∈ B.1 := by
+        rw [Polynomial.as_sum_support_C_mul_X_pow (p - p₂)]
+        refine Submodule.sum_mem B.1 fun m hm => ?_
+        refine B.1.mul_mem_right (X ^ m) ?_
+        have hle_m : m ≤ d := by
+          have h1 : (p - p₂).natDegree ≤ d :=
+            (Polynomial.natDegree_sub_le p p₂).trans (max_le hp_deg hp₂_deg)
+          exact (Polynomial.le_natDegree_of_mem_supp m hm).trans h1
+        have hmk_eq := hp₂_eq ⟨m, by omega⟩
+        dsimp only at hmk_eq
+        have hcoeff_Ik : (p - p₂).coeff m ∈ Ik := by
+          rw [Polynomial.coeff_sub, ← Ideal.Quotient.eq]
+          exact hmk_eq.symm
+        exact hIk_le_B (Ideal.mem_map_of_mem (algebraMap R R[X]) hcoeff_Ik)
+      simpa using B.1.add_mem hdiff_mem hp₂B
+    obtain ⟨g, hgA, hg_mon, hg_deg⟩ := exists_monic_mem_of_monicDeg A.2.1
+    let G : R[X] := X ^ (d - monicDeg A.1) * g
+    have hG_mon : G.Monic := (Polynomial.monic_X_pow _).mul hg_mon
+    have hG_deg : G.natDegree = d := by
+      dsimp only [G]
+      rw [(Polynomial.monic_X_pow (d - monicDeg A.1)).natDegree_mul hg_mon,
+        Polynomial.natDegree_X_pow, hg_deg, Nat.sub_add_cancel A.2.2]
+    have hG_A : G ∈ A.1 := A.1.mul_mem_left _ hgA
+    have hG_B : G ∈ B.1 := hdeg_le_B G hG_A (le_of_eq hG_deg)
+    intro f hfA
+    have hdiv := Polynomial.modByMonic_add_div f G
+    have hrem_A : f %ₘ G ∈ A.1 := by
+      have heq_rem : f %ₘ G = f - G * (f /ₘ G) := by linear_combination hdiv
+      rw [heq_rem]
+      exact A.1.sub_mem hfA (A.1.mul_mem_right _ hG_A)
+    have hrem_deg : (f %ₘ G).natDegree ≤ d := by
+      by_cases hrem0 : f %ₘ G = 0
+      · simp [hrem0]
+      · have hlt := Polynomial.degree_modByMonic_lt f hG_mon
+        rw [Polynomial.degree_eq_natDegree hrem0, Polynomial.degree_eq_natDegree hG_mon.ne_zero,
+          hG_deg] at hlt
+        exact le_of_lt (Nat.cast_lt.mp hlt)
+    have hrem_B : f %ₘ G ∈ B.1 := hdeg_le_B (f %ₘ G) hrem_A hrem_deg
+    rw [← hdiv]
+    exact B.1.add_mem hrem_B (B.1.mul_mem_right _ hG_B)
+  exact le_antisymm (hsub J₁ J₂ hEq) (hsub J₂ J₁ hEq.symm)
 
 /-- The colon ideal `(J : ϖ) = {f ∈ R[X] | C ϖ * f ∈ J}`. -/
 def colonUniformizer {R : Type*} [CommRing R] (ϖ : R) (J : Ideal R[X]) : Ideal R[X] where
