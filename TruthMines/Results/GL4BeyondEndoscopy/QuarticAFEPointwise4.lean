@@ -84,15 +84,16 @@ theorem smoothedAFEKernel4_norm_decay (f : RealGL4→ℂ) (hf : IsAdmissibleArch
   let b := rescaleQuarticCoeff4 p k x
   let c : ℝ := (ε:ℝ)*(p:ℝ)^k
   let D := |quarticDiscPoly x c|
+  change ‖(if D=0 then (0:ℂ) else archNormalizedOrbital4 f (ε:ℝ) b*
+      quarticAFEWeight4 (quarticRealSignatureR2 b (ε:ℝ)) (m:ℝ) D α)‖≤_
   by_cases hb : b∈K
   · by_cases hD : D=0
-    · simp only [smoothedAFEKernel4,show |quarticDiscPoly x ((ε:ℝ)*(p:ℝ)^k)|=D from rfl,hD,ite_eq_left rfl,norm_zero]
+    · rw [ite_eq_left hD,norm_zero]
       positivity
     have hpos : 0<D := abs_pos.mpr (abs_ne_zero.mp hD)
     have hdisc : |quarticDiscPoly b (ε:ℝ)| = r^12*D := by
       rw [show b=rescaleQuarticCoeff4 p k x from rfl,rescaleQuarticCoeff4_eq_dilation p k hp,
         ←quarticRootDilation4_det p k hp (ε:ℝ),quarticDiscPoly_dilate4,abs_mul,abs_of_pos (pow_pos hr _)]
-      rfl
     have hDB : D≤B' := by
       apply le_trans _ (le_max_right _ _)
       apply (le_div_iff₀ (pow_pos hr _)).mpr
@@ -100,13 +101,10 @@ theorem smoothedAFEKernel4_norm_decay (f : RealGL4→ℂ) (hf : IsAdmissibleArch
       exact hB ⟨b,hb,rfl⟩
     have hwt := hbound (quarticRealSignatureR2 b (ε:ℝ)) (m:ℝ) D
       (quarticRealSignatureR2_le4 _ _) (by exact_mod_cast hm) hpos hDB
-    change ‖smoothedAFEKernel4 f p k m ε α x‖≤_
-    rw [smoothedAFEKernel4,ite_eq_right hD,show b=rescaleQuarticCoeff4 p k x from rfl,
-      ←quarticAFEWeight4,norm_mul,mul_comm]
+    rw [ite_eq_right hD,norm_mul,mul_comm]
     exact mul_le_mul_of_nonneg_right hwt (norm_nonneg _)
   · have hθ : archNormalizedOrbital4 f (ε:ℝ) b=0 := hzero b hb
-    unfold smoothedAFEKernel4
-    split_ifs <;> simp [show rescaleQuarticCoeff4 p k x=b from rfl,hθ]
+    by_cases hD : D=0 <;> simp [hD,hθ,show rescaleQuarticCoeff4 p k x=b from rfl]
 
 /-- Integrability of every genuine Fourier integral appearing in the
 statement, including at every real scaled frequency. -/
@@ -124,6 +122,7 @@ theorem smoothedAFEKernel_fourier_integrable4 (f : RealGL4→ℂ) (hf : IsAdmiss
   have hG : Integrable G := normalizedOrbital_rescale_integrable4 f hf (ε:ℝ) he p k hp
   apply (hG.norm.const_mul (C*(m:ℝ)^(-(0:ℝ)))).mono' (hF.mul hE.measurable).aestronglyMeasurable
   filter_upwards with x
+  change ‖smoothedAFEKernel4 f p k m ε α x*Complex.exp (-2*(Real.pi:ℂ)*Complex.I*((∑ i : Fin 3,x i*ξ i:ℝ):ℂ))‖≤_
   rw [norm_mul,Complex.norm_exp]
   have him : (-2*(Real.pi:ℂ)*Complex.I*((∑ i : Fin 3,x i*ξ i:ℝ):ℂ)).re=0 := by
     simp [Complex.mul_re,Complex.mul_im]
@@ -150,13 +149,16 @@ theorem smoothedAFEKernel_lattice_summable4 (f : RealGL4→ℂ) (hf : IsAdmissib
   let U (m : ℕ) := C*(((m+1:ℕ):ℝ)^2)⁻¹
   have hU : ∀ m,0≤U m := fun _=>by dsimp [U]; positivity
   have hUS : Summable U := ((summable_nat_add_iff 1).mpr
-    (Real.summable_nat_pow_inv (p := 2)).mpr (by decide)).mul_left C
+    ((Real.summable_nat_pow_inv (p := 2)).mpr (by decide))).mul_left C
   have hS : Summable (fun ma : ℕ×(Fin 3→ℤ)=>U ma.1*‖G ma.2‖) := by
-    apply (summable_prod_of_nonneg (fun ma=>mul_nonneg (hU ma.1) (norm_nonneg _))).mpr
+    apply (summable_prod_of_nonneg (f := fun ma : ℕ×(Fin 3→ℤ)=>U ma.1*‖G ma.2‖) (fun ma=>mul_nonneg (hU ma.1) (norm_nonneg _))).mpr
     refine ⟨fun m=>hG.mul_left _,?_⟩
     simp_rw [tsum_mul_left]
     exact hUS.mul_right _
-  refine Summable.of_norm_bounded hS ?_
+  let F (ma : ℕ×(Fin 3→ℤ)) := ((quarticReducedCoeffZ ma.2 (ε*(p:ℤ)^k) (ma.1+1):ℂ)/((ma.1+1:ℕ):ℂ))*
+      smoothedAFEKernel4 f p k (ma.1+1) ε α (fun i=>(ma.2 i:ℝ))
+  change Summable F
+  refine Summable.of_norm_bounded (f := F) hS ?_
   intro ma
   let M := ma.1+1
   have hM : 0<M := Nat.succ_pos _
@@ -173,7 +175,7 @@ theorem smoothedAFEKernel_lattice_summable4 (f : RealGL4→ℂ) (hf : IsAdmissib
       unfold U
       rw [Real.rpow_neg hM0.le,show (19:ℝ)=(19:ℕ) by norm_num,Real.rpow_natCast]
       change _=C*((M:ℝ)^2)⁻¹*_
-      field_simp [hM0.ne']
+      field_simp [hM0.ne'] <;> ring
 
 theorem boundaryCompletion_summable4 (f : RealGL4→ℂ) (hf : IsAdmissibleArchTest4 f)
     (p k : ℕ) (hp : p.Prime) (ε : ℤ) (he : |(ε:ℝ)|=1)
