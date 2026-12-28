@@ -40,7 +40,7 @@ local notation "W" => Place.Above (algebraMap ℚ (monogenicRationalAlgebra4 P))
   inferInstanceAs (Algebra F ((w : W) → w.val.Completion))
 
 include hγ in
-private theorem localOrbitalIrreducible4 : Irreducible γ.val.charpoly :=
+theorem localOrbitalIrreducible4 : Irreducible γ.val.charpoly :=
   hγ.symm ▸ Fact.out
 
 /-- The completed characteristic algebra of the frozen rational class,
@@ -57,9 +57,9 @@ def localOrbitalRoot4 : B :=
   monogenicLocalToProduct4 P v (AdjoinRoot.root (Polynomial.map (algebraMap ℚ F) Pq))
 
 theorem localOrbitalRep4_root : localOrbitalRep4 P v γ hγ (localOrbitalRoot4 P v) = A := by
-  rw [localOrbitalRep4, AlgHom.comp_apply, localOrbitalRoot4, localOrbitalTensorEquiv4,
-    AlgEquiv.toAlgHom_eq_coe, AlgEquiv.trans_apply, AlgEquiv.symm_apply_apply,
-    AlgEquiv.trans_apply, AdjoinRoot.algEquivOfEq_root]
+  change extensionRep F γ.val ((localOrbitalTensorEquiv4 P v γ hγ) (localOrbitalRoot4 P v)) = A
+  unfold localOrbitalTensorEquiv4 localOrbitalRoot4
+  simp only [AlgEquiv.trans_apply,AlgEquiv.symm_apply_apply,AdjoinRoot.algEquivOfEq_root]
   have he := (rootBaseChangeLeft (E := F) γ.val.charpoly).symm_apply_apply
     ((1:F) ⊗ₜ[ℚ] AdjoinRoot.root γ.val.charpoly)
   rw [rootBaseChange_root] at he
@@ -68,7 +68,7 @@ theorem localOrbitalRep4_root : localOrbitalRep4 P v γ hγ (localOrbitalRoot4 P
 
 def orbitalCyclicVector4 : Fin 4 → ℚ := Pi.single 0 1
 
-private theorem orbitalCyclicVector4_ne_zero : orbitalCyclicVector4≠0 := by
+theorem orbitalCyclicVector4_ne_zero : orbitalCyclicVector4≠0 := by
   intro h
   have hh := congrFun h 0
   simp [orbitalCyclicVector4] at hh
