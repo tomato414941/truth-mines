@@ -26,7 +26,7 @@ theorem gaussianCutoffF_rapid_decay_pos4 (N : ℕ) :
   · have h' := gaussianCutoffF_nonneg_and_le_one y
     rw [abs_of_nonneg h'.1]
     exact h'.2.trans (by
-      have hp := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hy (le_of_not_ge h1) (by positivity : -(N:ℝ)≤0)
+      have hp := Real.one_le_rpow_of_pos_of_le_one_of_nonpos hy (le_of_not_ge h1) (neg_nonpos.mpr (Nat.cast_nonneg N))
       have hM : 1≤max C 1 := le_max_right _ _
       nlinarith)
 
@@ -85,7 +85,7 @@ theorem quarticAFEWeight4_uniform_decay (B α : ℝ) (hB : 1≤B)
         apply mul_le_mul_of_nonneg_right _ (Real.rpow_nonneg hm0.le _)
         exact mul_le_mul hrC (Real.rpow_le_rpow hD.le hDB hsβ) (Real.rpow_nonneg hD.le _) hC₁.le
       _ ≤ _ := mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hm (by linarith))
-        (by dsimp [V]; positivity)
+        (by positivity)
   unfold quarticAFEWeight4
   calc
     _ ≤ ‖(gaussianCutoffF (m/D^α):ℂ)‖+‖((m/Real.sqrt D:ℝ):ℂ)*dualArchKernel4 r (m/D^β)‖ :=
