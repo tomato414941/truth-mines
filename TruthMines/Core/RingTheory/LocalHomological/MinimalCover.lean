@@ -22,6 +22,7 @@ def coverRank (M : Type u) [AddCommGroup M] [Module R M] : ℕ :=
 
 variable (M : Type u) [AddCommGroup M] [Module R M] [Module.Finite R M]
 
+/-- A basis of the residue-field head of the finite module. -/
 def headBasis : Basis (Fin (coverRank R M)) (ResidueField R)
     (ResidueField R ⊗[R] M) := Module.finBasis _ _
 

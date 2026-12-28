@@ -7,7 +7,7 @@ public import TruthMines.Results.CanonicalBettiPrefix.TensorResolution
 namespace TruthMines.Results.CanonicalBettiPrefix
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
-open HomologicalComplex ComplexShape ModuleCat Module LocalBettiGrowth IsLocalRing
+open HomologicalComplex ComplexShape ModuleCat Module TruthMines.Core.RingTheory.LocalHomological IsLocalRing
 open scoped TensorProduct
 
 set_option backward.isDefEq.respectTransparency false

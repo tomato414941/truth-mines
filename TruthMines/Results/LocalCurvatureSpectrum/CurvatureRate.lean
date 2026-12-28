@@ -123,16 +123,12 @@ theorem curvature_one_le (b : ℕ → ℕ) (hb : ∀ n, 0<b n) :
 
 variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
 
-theorem betti_eq_rank (X : FiniteMod R) (n : ℕ) :
-    betti R X.obj n=X.rank n :=
-  X.betti_eq_rank n
-
 theorem curvature_eq_rank (X : FiniteMod R) :
     curvature R X.obj=sequenceCurvature (X.rank) := by
   unfold curvature
   congr 1
   funext n
-  rw [betti_eq_rank]
+  rw [X.betti_eq_rank]
 
 /-- A representative of a finite positive realized curvature, with the
 verified exponential-rate facts needed for the mean. -/

@@ -79,10 +79,6 @@ abbrev complex (X : FiniteMod R) := TruthMines.Core.RingTheory.LocalHomological.
     X.complex.d i j = 0 :=
   TruthMines.Core.RingTheory.LocalHomological.FiniteMod.complex_d_other X h
 
-theorem exact_diff (X : FiniteMod R) (n : ℕ) :
-    Function.Exact (X.diff (n+1)).hom (X.diff n).hom :=
-  TruthMines.Core.RingTheory.LocalHomological.FiniteMod.exact_diff X n
-
 theorem diff_zero_cover (X : FiniteMod R) : X.diff 0 ≫ X.cover = 0 :=
   TruthMines.Core.RingTheory.LocalHomological.FiniteMod.diff_zero_cover X
 
@@ -90,22 +86,9 @@ theorem exact_zero_cover (X : FiniteMod R) :
     Function.Exact (X.diff 0).hom X.cover.hom :=
   TruthMines.Core.RingTheory.LocalHomological.FiniteMod.exact_zero_cover X
 
-theorem complex_exact_succ (X : FiniteMod R) (n : ℕ) :
-    X.complex.ExactAt (n+1) :=
-  TruthMines.Core.RingTheory.LocalHomological.FiniteMod.complex_exact_succ X n
-
-theorem exact_augmentation (X : FiniteMod R) :
-    (ShortComplex.mk ((X.complex).d 1 0) X.cover
-      (by rw [show (1 : ℕ) = 0+1 by rfl, complex_d_succ]; exact X.diff_zero_cover)).Exact :=
-  TruthMines.Core.RingTheory.LocalHomological.FiniteMod.exact_augmentation X
-
 abbrev resolution (X : FiniteMod R) := TruthMines.Core.RingTheory.LocalHomological.FiniteMod.resolution X
 
 abbrev residueTensor := TruthMines.Core.RingTheory.LocalHomological.FiniteMod.residueTensor (R := R)
-
-theorem residueTensor_cover_mono (X : FiniteMod R) :
-    Mono ((residueTensor (R := R)).map X.cover) :=
-  TruthMines.Core.RingTheory.LocalHomological.FiniteMod.residueTensor_cover_mono X
 
 theorem residueTensor_incl_zero (X : FiniteMod R) :
     (residueTensor (R := R)).map X.incl = 0 :=
@@ -119,8 +102,6 @@ theorem residueComplex_d_zero (X : FiniteMod R) (i j : ℕ) :
     (((residueTensor (R := R)).mapHomologicalComplex (ComplexShape.down ℕ)).obj
       X.complex).d i j = 0 :=
   TruthMines.Core.RingTheory.LocalHomological.FiniteMod.residueComplex_d_zero X i j
-
-abbrev torTermIso (X : FiniteMod R) (n : ℕ) := TruthMines.Core.RingTheory.LocalHomological.FiniteMod.torTermIso X n
 
 theorem tor_length (X : FiniteMod R) (n : ℕ) :
     Module.length R
@@ -143,6 +124,8 @@ theorem bettiLength_eq_rank (X : FiniteMod R) (n : ℕ) :
 theorem betti_eq_rank (X : FiniteMod R) (n : ℕ) :
     betti R X.obj n = X.rank n :=
   TruthMines.Core.RingTheory.LocalHomological.FiniteMod.betti_eq_rank X n
+
+export TruthMines.Core.RingTheory.LocalHomological.FiniteMod (exact_diff exact_augmentation torTermIso complex_exact_succ residueTensor_cover_mono)
 
 end FiniteMod
 

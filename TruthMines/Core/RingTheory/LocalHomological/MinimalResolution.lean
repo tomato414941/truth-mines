@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.RingTheory.LocalHomological.MinimalCover
 public import TruthMines.Core.RingTheory.LocalHomological.Betti
+public import Mathlib.Algebra.Category.FGModuleCat.Basic
 public import Mathlib.CategoryTheory.Abelian.Projective.Resolution
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
@@ -16,15 +17,25 @@ open scoped TensorProduct
 
 universe u
 
-/-- The finite modules over a fixed local ring, retaining the native bundled
-module and actual finiteness instance. -/
-structure FiniteMod (R : Type u) [CommRing R] where
-  obj : ModuleCat.{u} R
-  finite : Module.Finite R obj
-
-attribute [instance] FiniteMod.finite
+/-- Mathlib's full subcategory of finitely generated modules, used as the
+input to the native local minimal-resolution construction. -/
+abbrev FiniteMod (R : Type u) [CommRing R] := FGModuleCat.{u} R
 
 namespace FiniteMod
+
+variable {R : Type u} [CommRing R]
+
+/-- The underlying native bundled module. -/
+abbrev obj (X : FiniteMod R) : ModuleCat.{u} R :=
+  (show FGModuleCat.{u} R from X).obj
+
+/-- Construct the finite module using Mathlib's existing full subcategory. -/
+abbrev mk (M : ModuleCat.{u} R) (h : Module.Finite R M) : FiniteMod R :=
+  ⟨M, h⟩
+
+/-- The actual finiteness property of the underlying module. -/
+abbrev finite (X : FiniteMod R) : Module.Finite R X.obj :=
+  (show FGModuleCat.{u} R from X).property
 
 variable {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetherianRing R]
 
@@ -44,7 +55,7 @@ instance (X : FiniteMod R) : Epi X.cover :=
 
 /-- The actual kernel of the minimal cover, finite by Noetherianity. -/
 def next (X : FiniteMod R) : FiniteMod R :=
-  ⟨ModuleCat.of R (LinearMap.ker X.cover.hom), inferInstance⟩
+  FiniteMod.mk (ModuleCat.of R (LinearMap.ker X.cover.hom)) inferInstance
 
 /-- Its inclusion into the free source. -/
 def incl (X : FiniteMod R) : X.next.obj ⟶ X.free :=

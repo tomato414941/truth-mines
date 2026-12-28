@@ -1,12 +1,11 @@
 module
 
-public import Mathlib.Algebra.Category.ModuleCat.Ext.Basic
 public import Mathlib.Algebra.Category.ModuleCat.Monoidal.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
 public import Mathlib.Algebra.Category.ModuleCat.Projective
 public import Mathlib.CategoryTheory.Monoidal.Tor
 public import Mathlib.RingTheory.LocalRing.ResidueField.Basic
 public import Mathlib.RingTheory.Length
-public import Mathlib.Basic.Real.Basic
 
 @[expose] public section
 
@@ -16,8 +15,9 @@ namespace TruthMines.Core.RingTheory.LocalHomological
 
 open CategoryTheory IsLocalRing
 
-/-- The native Tor length computing a local Betti number. The theorem will
-in particular show that this length is finite. -/
+/-- The native Tor length computing a local Betti number. For finite modules
+over Noetherian local rings, the minimal-resolution comparison proves that
+this length is finite. -/
 noncomputable def bettiLength (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type u) [AddCommGroup M] [Module R M] (n : ℕ) : ℕ∞ :=
   Module.length R

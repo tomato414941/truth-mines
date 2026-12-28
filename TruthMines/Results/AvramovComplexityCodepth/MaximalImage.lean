@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.LocalBettiGrowth.MinimalResolution
+public import TruthMines.Core.RingTheory.LocalHomological.MinimalResolution
 public import Mathlib.LinearAlgebra.TensorProduct.Quotient
 
 @[expose] public noncomputable section

@@ -75,7 +75,7 @@ theorem uniformPolynomialMultiplicityProof : Claim.uniformPolynomialMultiplicity
   let G := maximalGenerators R
   refine ⟨G.polynomialDegree,?_⟩
   intro M _ _ _
-  let X : FiniteMod R := ⟨ModuleCat.of R M,inferInstance⟩
+  let X : FiniteMod R := FiniteMod.mk (ModuleCat.of R M) inferInstance
   have hlen n : bettiLength R M n=(X.rank n:ℕ∞) := X.bettiLength_eq_rank n
   have hβ n : betti R M n=X.rank n := X.betti_eq_rank n
   refine ⟨fun n => by rw [hlen]; simp,?_⟩
