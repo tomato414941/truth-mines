@@ -60,7 +60,7 @@ theorem localOrbitalRep4_integral (x : B) (hx : ∀ j, ‖(Rep x).charpoly.coeff
   intro w
   apply (Local.isIntegral_iff_norm_le (Algebra.IsAlgebraic.isAlgebraic (R := F) (x w))).mp
   refine ⟨q,hm,?_⟩
-  rw [← aeval_map_algebraMap F, hq]
+  rw [←aeval_def,← aeval_map_algebraMap F, hq]
   have hw := congrArg (Pi.evalAlgHom F (fun w : W => w.val.Completion) w) hroot
   rw [←Polynomial.aeval_algHom_apply,map_zero] at hw
   exact hw
@@ -83,7 +83,7 @@ theorem exists_localOrbitalIntegerMatrix4 :
   let M := N.map ((localOrbitalEval4 P v γ hγ).restrictScalars O).toLinearMap
   have hf : M.FG := (localProductIntegerLattice4_fg P v).map _
   have hs : Submodule.span F (M : Set (Fin 4 → F))=⊤ := by
-    change Submodule.span F (Eval '' (N : Set B))=⊤
+    change Submodule.span F ((localOrbitalEval4 P v γ hγ).toLinearMap '' (N : Set B))=⊤
     rw [←Submodule.map_span,localProductIntegerLattice4_full P v,Submodule.map_top,
       LinearMap.range_eq_top.mpr (localOrbitalEval4 P v γ hγ).surjective]
   exact exists_matrixLattice4 M ⟨hf,hs⟩
@@ -124,10 +124,11 @@ theorem localOrbitalUnitLocus4 (u : Bˣ) :
           ←localOrbitalCentralizerEquiv4_val,map_inv]
         rfl
     let f := g⁻¹*t*g
-    have hpoly : f.val.charpoly=t.val.charpoly := gl4_groupConj_charpoly t g |>.symm
+    have hpoly : f.val.charpoly=t.val.charpoly := by
+      simpa only [f,inv_inv] using gl4_groupConj_charpoly g⁻¹ t
     have hd : f.val.det=t.val.det := Matrix.det_units_conj' g t.val
     let A := localMatrixLift4 F f.val (finitePlaceIntegralEntryNorm v hs)
-    have hA : A.map O.toSubring.subtype = f.val := rfl
+    have hA : A.map (O).toSubring.subtype = f.val := rfl
     constructor
     · intro j
       change ‖t.val.charpoly.coeff j‖≤1
