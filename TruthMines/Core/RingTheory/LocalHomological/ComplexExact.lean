@@ -79,18 +79,6 @@ theorem componentMap_add_left {K K' L : Cpx R}
   intro i j hij
   simp [inclusion_componentMap, tensorHom_id, Preadditive.comp_add, Preadditive.add_comp]
 
-theorem componentMap_zero_right (K L L' : Cpx R) (n : ℤ) :
-    componentMap (fun i => 𝟙 (K.X i)) (fun j => (0 : L.X j ⟶ L'.X j)) n = 0 := by
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro i j h
-  simp [inclusion_componentMap, id_tensorHom]
-
-theorem componentMap_zero_left (K K' L : Cpx R) (n : ℤ) :
-    componentMap (fun i => (0 : K.X i ⟶ K'.X i)) (fun j => 𝟙 (L.X j)) n = 0 := by
-  apply HomologicalComplex.mapBifunctor.hom_ext
-  intro i j h
-  simp [inclusion_componentMap, tensorHom_id]
-
 abbrev leftFunctor (K : Cpx R) : Cpx R ⥤ Cpx R :=
   ((curriedTensor (ModuleCat.{u} R)).map₂CochainComplex).obj K
 
