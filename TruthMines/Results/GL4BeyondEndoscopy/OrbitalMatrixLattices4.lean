@@ -53,6 +53,7 @@ theorem exists_orbitalScalarIntegral4 (N : Submodule O B) (hN : N.FG) :
   have he : ∀ᶠ k : ℕ in atTop, ∀ x ∈ s, u^k • x ∈ Z :=
     by
       classical
+      clear hs
       induction s using Finset.induction_on with
       | empty => simp
       | insert x s hx ih =>
@@ -119,7 +120,7 @@ theorem orbitalMatrixLattice4_stable_iff (g : G) :
         localOrbitalRoot4 P v*x ∈ orbitalMatrixLattice4 P v γ hγ g := by
   have he : g⁻¹*a₀*g ∈ GodementJacquet.integralMatrixTest v ↔
       matrixLattice (a₀*g) ≤ matrixLattice g := by
-    rw [matrixLattice_le_iff]
+    rw [matrixLattice_le_iff,mul_assoc]
     rfl
   rw [he]
   constructor
@@ -127,15 +128,15 @@ theorem orbitalMatrixLattice4_stable_iff (g : G) :
     rw [orbitalMatrixLattice4_mem, localOrbitalEval4_mul,localOrbitalRep4_root]
     exact h ((matrixLattice_mul_left a₀ g (Eval x)).mpr ((orbitalMatrixLattice4_mem P v γ hγ g x).mp hx))
   · intro h y hy
-    let x := (Eval).symm (a₀.inv *ᵥ y)
+    let x := (Eval).symm ((a₀).inv *ᵥ y)
     have hx : x ∈ orbitalMatrixLattice4 P v γ hγ g := by
       apply (orbitalMatrixLattice4_mem P v γ hγ g x).mpr
-      rw [show Eval x = a₀.inv *ᵥ y from (Eval).apply_symm_apply _]
+      rw [show Eval x = (a₀).inv *ᵥ y from (Eval).apply_symm_apply _]
       apply (matrixLattice_mul_left a₀ g _).mp
-      rwa [Matrix.mulVec_mulVec,a₀.val_inv,Matrix.one_mulVec]
+      rwa [Matrix.mulVec_mulVec,(a₀).val_inv,Matrix.one_mulVec]
     have hh := (orbitalMatrixLattice4_mem P v γ hγ g _).mp (h x hx)
-    rw [localOrbitalEval4_mul,localOrbitalRep4_root,show Eval x=a₀.inv *ᵥ y from (Eval).apply_symm_apply _,
-      Matrix.mulVec_mulVec,a₀.val_inv,Matrix.one_mulVec] at hh
+    rw [localOrbitalEval4_mul,localOrbitalRep4_root,show Eval x=(a₀).inv *ᵥ y from (Eval).apply_symm_apply _,
+      Matrix.mulVec_mulVec,(a₀).val_inv,Matrix.one_mulVec] at hh
     exact hh
 
 theorem orbitalMatrixLattice4_centralizer (g : G) (u : Bˣ) (x : B) :
