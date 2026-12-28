@@ -40,7 +40,8 @@ instance normalizedOrbitalMulAction4 : MulAction Zˣ N where
     apply NormalizedLocalOrderLattice4.ext
     change M.carrier.map (localOrderUnitMul4 P v 1).toLinearMap.toAddMonoidHom = _
     have he : (localOrderUnitMul4 P v 1).toLinearMap.toAddMonoidHom = AddMonoidHom.id Z := by
-      ext x
+      apply AddMonoidHom.ext
+      intro x
       change (1:Z)*x=x
       exact one_mul x
     rw [he,AddSubgroup.map_id]
@@ -51,7 +52,8 @@ instance normalizedOrbitalMulAction4 : MulAction Zˣ N where
         (localOrderUnitMul4 P v u).toLinearMap.toAddMonoidHom
     rw [AddSubgroup.map_map]
     congr 1
-    ext x
+    apply AddMonoidHom.ext
+    intro x
     change (u.val*w.val)*x=u.val*(w.val*x)
     exact mul_assoc _ _ _
 
@@ -82,7 +84,10 @@ theorem normalizedOrbital_mul_mem_integer4 (M : N) (u : B)
     (h : ∀ x∈normalizedOrbitalLattice4 P v hP M, u*x∈Z) : u∈Z := by
   let I : Ideal Z :=
     { carrier := {z | u*z.val∈Z}
-      zero_mem' := by simpa only [Subtype.coe_zero,mul_zero] using (monogenicLocalProductIntegers4 P v).zero_mem
+      zero_mem' := by
+        change u*(0:B)∈Z
+        rw [mul_zero]
+        exact (monogenicLocalProductIntegers4 P v).zero_mem
       add_mem' := by
         intro x y hx hy
         change u*(x.val+y.val)∈Z
@@ -114,7 +119,7 @@ theorem normalizedOrbital_mem_integerUnit4 (M J : N) (u : Bˣ)
   · intro x hx
     have h' : u.inv*x∈normalizedOrbitalLattice4 P v hP M := by
       apply (h _).mpr
-      rwa [←mul_assoc,Units.val_inv,mul_one]
+      rwa [←mul_assoc,Units.val_inv,one_mul]
     obtain ⟨z,_,he⟩ := h'
     exact he ▸ z.property
 
@@ -139,8 +144,8 @@ theorem normalizedOrbital_unitOrbit_iff4 (M J : N) (u : Bˣ)
   ext y
   have he := normalizedOrbitalLattice4_smul_mem P v hP a M (u.inv*y)
   change u.val*(u.inv*y)∈_ ↔ _ at he
-  rw [←mul_assoc,Units.val_inv,mul_one] at he
-  rw [he,h,←mul_assoc,Units.val_inv,mul_one]
+  rw [←mul_assoc,Units.val_inv,one_mul] at he
+  rw [he,h,←mul_assoc,Units.val_inv,one_mul]
 
 end Local
 end TruthMines.Results.GL4BeyondEndoscopy
