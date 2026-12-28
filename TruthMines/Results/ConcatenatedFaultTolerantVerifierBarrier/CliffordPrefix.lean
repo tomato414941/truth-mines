@@ -40,9 +40,6 @@ def bellProductLabel (p q : ABNBellLabel) : ABNBellLabel :=
 def bellProductPhase (p q : ABNBellLabel) : ℂ :=
   if p.xBit = 1 ∧ bellZBit q = 1 then -1 else 1
 
-theorem norm_bellProductPhase (p q : ABNBellLabel) : ‖bellProductPhase p q‖ = 1 := by
-  unfold bellProductPhase; split_ifs <;> simp
-
 theorem bellPauliMat_mul (p q : ABNBellLabel) :
     p.pauliMat * q.pauliMat = bellProductPhase p q • (bellProductLabel p q).pauliMat := by
   cases p <;> cases q <;>
@@ -75,9 +72,6 @@ def bellHadamardLabel (p : ABNBellLabel) : ABNBellLabel :=
 
 def bellHadamardPhase (p : ABNBellLabel) : ℂ :=
   if p = .bXZ then -1 else 1
-
-theorem norm_bellHadamardPhase (p : ABNBellLabel) : ‖bellHadamardPhase p‖ = 1 := by
-  unfold bellHadamardPhase; split_ifs <;> simp
 
 theorem hadamard_mul_bellPauli (p : ABNBellLabel) :
     hadamard1Q * p.pauliMat =

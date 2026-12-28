@@ -66,14 +66,6 @@ def assembleBottom {lv : ℕ} (f : Fin (9 ^ lv) → Qubits (Fin 9)) :
   dsimp only
   exact Nat.div_add_mod q.1 9
 
-/-- Equivalence `(Fin (9 ^ lv) → Qubits (Fin 9)) ≃ Qubits (Fin (9 ^ (lv + 1)))`. -/
-def assembleBottomEquiv (lv : ℕ) :
-    (Fin (9 ^ lv) → Qubits (Fin 9)) ≃ Qubits (Fin (9 ^ (lv + 1))) where
-  toFun := assembleBottom
-  invFun := bottomShorSlice
-  left_inv f := funext (bottomShorSlice_assembleBottom f)
-  right_inv := assembleBottom_bottomShorSlice
-
 /-- Intra-block `M`-bit string placing `α br p` on stride-`9^r` data wires `(br, p * 9^r)`,
 `w idx` on witness wires `localConcatWitIdx L idx`, and `0` on all remaining intra-block wires. -/
 def mkStrideDataWitBits {L lv r : ℕ} (h : lv + r = L)
@@ -101,12 +93,6 @@ def mkFrame9Bits {L lv r : ℕ} (hlv : lv + 1 + r = L)
     (B : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9))
     (w : Qubits (Fin (ftConcatCodeLen L))) : ABNOut (ftConcatM L) :=
   mkStrideDataWitBits hlv (fun br => assembleBottom fun p => B (br, p)) w
-
-theorem mkFrame9Bits_eq_mkStrideDataWitBits {L lv r : ℕ} (hlv : lv + 1 + r = L)
-    (B : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9))
-    (w : Qubits (Fin (ftConcatCodeLen L))) :
-    mkFrame9Bits hlv B w =
-      mkStrideDataWitBits hlv (fun br => assembleBottom fun p => B (br, p)) w := rfl
 
 theorem mkStrideDataWitBits_prev_eq_mkFrame9Bits {L lv r : ℕ}
     (hprev : lv + (r + 1) = L) (hlv : lv + 1 + r = L)
@@ -241,20 +227,6 @@ theorem mkFrame9Bits_outside {L lv r : ℕ} (hlv : lv + 1 + r = L)
       omega
     · split_ifs; rfl
   · split_ifs; all_goals rfl
-
-theorem mkFrame9Bits_eq_zero_of_outside_data_wit {L lv r : ℕ} (hlv : lv + 1 + r = L)
-    (B : (Fin (3 ^ L) × Fin (9 ^ lv)) → Qubits (Fin 9))
-    (w : Qubits (Fin (ftConcatCodeLen L)))
-    {u : Fin (ftConcatM L)}
-    (hu_act : ∀ (br : Fin (3 ^ L)) (p : Fin (9 ^ lv)) (k : Fin 9),
-      u ≠ localConcatDataIdx L (shorActiveCodeIdx hlv br p k))
-    (hu_wit : u.1 < ftConcatAncPerBlock L) :
-    mkFrame9Bits hlv B w u = 0 := by
-  have h0 := mkFrame9Bits_outside hlv B (fun _ _ => 0) w hu_act
-  rw [h0]
-  unfold mkFrame9Bits mkStrideDataWitBits
-  have hnw : ¬ ftConcatAncPerBlock L ≤ u.1 := by omega
-  split_ifs <;> rfl
 
 /-! ## 2. Frame-Parallel `shorFrameHadamardLayer`, `shorFrameCnotLayer`, and `7`-Step `MAJ_3` -/
 
@@ -815,11 +787,6 @@ theorem sum_pmQubit_mul_pmQubit (γ y : Fin 2) :
     simp
   · linear_combination hsq
   · linear_combination hsq
-
-theorem pmQubit_symm (a b : Fin 2) : pmQubit a b = pmQubit b a := by
-  rw [pmQubit_apply, pmQubit_apply]
-  rcases fin2_eq_zero_or_one a with rfl | rfl <;>
-    rcases fin2_eq_zero_or_one b with rfl | rfl <;> simp
 
 theorem bitSign_mul_pmQubit (z s c : Fin 2) :
     (if z * s = 0 then (1 : ℂ) else -1) * pmQubit s c = pmQubit s (c + z) := by

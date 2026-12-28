@@ -121,13 +121,6 @@ def gateBellConj {n : ℕ} (g : ABNTwoQubitGate n) (Q : Fin n → ABNBellLabel) 
 def gateBellPhase {n : ℕ} (g : ABNTwoQubitGate n) (Q : Fin n → ABNBellLabel) : ℂ :=
   if g.U = gateHadamardLeft then bellHadamardPhase (Q g.j₁) else 1
 
-theorem gateBellPhase_norm {n : ℕ} (g : ABNTwoQubitGate n)
-    (Q : Fin n → ABNBellLabel) : ‖gateBellPhase g Q‖ = 1 := by
-  unfold gateBellPhase
-  split_ifs
-  · exact norm_bellHadamardPhase _
-  · simp
-
 theorem abnGateUnitary_mul_bellPauli_of_clifford {n : ℕ} (g : ABNTwoQubitGate n)
     (Q : Fin n → ABNBellLabel)
     (hg : g.U = gateHadamardLeft ∨ g.U = gateCtrl1 pauliXMat ∨ g.U = 1) :

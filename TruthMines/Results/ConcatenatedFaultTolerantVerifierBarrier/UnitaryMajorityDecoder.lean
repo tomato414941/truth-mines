@@ -12,12 +12,10 @@ Constructs the zero-ancilla `3`-wire reversible ternary majority gadget
 the universal disjoint-gate padding combinator `padDisjointGates` and the `s`-level `7s`-layer
 concatenated `MAJ_3^{⊗ s}` tree circuit, proving:
 1. `maj3Tree_const`: exact fixed-point decoding `maj3Tree s (fun _ => u) = u` for `u ∈ {0, 1}`;
-2. `maj3Tree_eq_zero_of_lt_two_pow`: deterministic fault threshold `< 2^s` (any `3^s`-bit leaf word
-   of Hamming weight `≤ 2^s - 1` evaluates `maj3Tree s` to `0`);
-3. `isWirePartitionLayer_padDisjointGates` and `abnLayerUnitary_padDisjointGates`: every list of
+2. `isWirePartitionLayer_padDisjointGates` and `abnLayerUnitary_padDisjointGates`: every list of
    pairwise-disjoint `2`-qubit unitary gates on an even number of wires extends via `gateId2` pairs
    to a full `IsWirePartitionLayer` without altering `abnLayerUnitary`; and
-4. `abnCircuitRangeApply_maj3Tree`: running `7s` layers of `MAJ_3^{⊗ s}` on any computational basis
+3. `abnCircuitRangeApply_maj3Tree`: running `7s` layers of `MAJ_3^{⊗ s}` on any computational basis
    ket `abnBasisKet x` maps it to a pure computational basis ket `abnBasisKet y` whose root wire
    equals `maj3Tree s (fun a => x (leaf a))` and leaves all wires outside `{leaf a}` unchanged.
 -/
@@ -48,10 +46,6 @@ def maj3 (b₀ b₁ b₂ : Fin 2) : Fin 2 :=
 @[simp] theorem maj3_const (u : Fin 2) : maj3 u u u = u := by
   fin_cases u <;> decide
 
-theorem two_le_bitWt_of_maj3_eq_one {b₀ b₁ b₂ : Fin 2} (h : maj3 b₀ b₁ b₂ = 1) :
-    2 ≤ bitWt b₀ + bitWt b₁ + bitWt b₂ := by
-  fin_cases b₀ <;> fin_cases b₁ <;> fin_cases b₂ <;> revert h <;> decide
-
 /-- `s`-level concatenated ternary majority `MAJ_3^{⊗ s}` on `3^s` leaves. -/
 def maj3Tree : ∀ (s : ℕ), (Fin (3 ^ s) → Fin 2) → Fin 2
   | 0, f => f ⟨0, Nat.one_pos⟩
@@ -71,81 +65,6 @@ def maj3Tree : ∀ (s : ℕ), (Fin (3 ^ s) → Fin 2) → Fin 2
       simp_rw [maj3_const]
       exact ih
 
-theorem hammingWeight_eq_sum_bitWt {m : ℕ} (f : Qubits (Fin m)) :
-    hammingWeight f = ∑ i : Fin m, bitWt (f i) := by
-  unfold hammingWeight
-  rw [Finset.card_filter]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rcases fin2_eq_zero_or_one (f i) with h0 | h1
-  · rw [h0]; simp [bitWt]
-  · rw [h1]; simp [bitWt]
-
-/-- Equivalence `Fin (3 ^ s) × Fin 3 ≃ Fin (3 ^ (s + 1))` mapping `(q, r) ↦ 3 * q + r`. -/
-def finThreeSuccEquiv (s : ℕ) : (Fin (3 ^ s) × Fin 3) ≃ Fin (3 ^ (s + 1)) where
-  toFun p := ⟨3 * p.1.1 + p.2.1, by have := p.1.2; have := p.2.2; rw [Nat.pow_succ]; omega⟩
-  invFun i :=
-    (⟨i.1 / 3, Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm, ← Nat.pow_succ]; exact i.2)⟩,
-     ⟨i.1 % 3, Nat.mod_lt _ (by decide)⟩)
-  left_inv p := by
-    rcases p with ⟨⟨q, hq⟩, ⟨r, hr⟩⟩
-    ext <;> dsimp <;> omega
-  right_inv i := by
-    ext; dsimp; omega
-
-/-- Flipping `maj3Tree s` from `0` to `1` requires at least `2^s` leaf `1`s. -/
-theorem two_pow_le_hammingWeight_of_maj3Tree_eq_one :
-    ∀ (s : ℕ) (f : Qubits (Fin (3 ^ s))), maj3Tree s f = 1 → 2 ^ s ≤ hammingWeight f
-  | 0, f, h => by
-      rw [hammingWeight_eq_sum_bitWt]
-      change 1 ≤ ∑ i : Fin 1, bitWt (f i)
-      rw [Fin.sum_univ_one]
-      have h0 : f ⟨0, Nat.one_pos⟩ = 1 := h
-      have h0' : f 0 = 1 := h0
-      simp [h0', bitWt]
-  | s + 1, f, h => by
-      let g : Qubits (Fin (3 ^ s)) := fun q =>
-        maj3 (f ⟨3 * q.1, by rw [Nat.pow_succ]; omega⟩)
-             (f ⟨3 * q.1 + 1, by rw [Nat.pow_succ]; omega⟩)
-             (f ⟨3 * q.1 + 2, by rw [Nat.pow_succ]; omega⟩)
-      have ih : 2 ^ s ≤ hammingWeight g :=
-        two_pow_le_hammingWeight_of_maj3Tree_eq_one s g h
-      have hwt_f : hammingWeight f =
-          ∑ q : Fin (3 ^ s),
-            (bitWt (f ⟨3 * q.1, by rw [Nat.pow_succ]; omega⟩) +
-             bitWt (f ⟨3 * q.1 + 1, by rw [Nat.pow_succ]; omega⟩) +
-             bitWt (f ⟨3 * q.1 + 2, by rw [Nat.pow_succ]; omega⟩)) := by
-        rw [hammingWeight_eq_sum_bitWt, ← Equiv.sum_comp (finThreeSuccEquiv s),
-          Fintype.sum_prod_type]
-        refine Finset.sum_congr rfl fun q _ => ?_
-        rw [Fin.sum_univ_three]
-        dsimp [finThreeSuccEquiv]
-      have hterm : ∀ q : Fin (3 ^ s),
-          2 * bitWt (g q) ≤
-            bitWt (f ⟨3 * q.1, by rw [Nat.pow_succ]; omega⟩) +
-            bitWt (f ⟨3 * q.1 + 1, by rw [Nat.pow_succ]; omega⟩) +
-            bitWt (f ⟨3 * q.1 + 2, by rw [Nat.pow_succ]; omega⟩) := by
-        intro q
-        rcases fin2_eq_zero_or_one (g q) with h0 | h1
-        · simp [h0, bitWt]
-        · have h2 := two_le_bitWt_of_maj3_eq_one h1
-          simpa [h1, bitWt] using h2
-      calc
-        2 ^ (s + 1) = 2 * 2 ^ s := by rw [Nat.pow_succ, Nat.mul_comm]
-        _ ≤ 2 * hammingWeight g := Nat.mul_le_mul_left 2 ih
-        _ = ∑ q : Fin (3 ^ s), 2 * bitWt (g q) := by
-              rw [hammingWeight_eq_sum_bitWt, Finset.mul_sum]
-        _ ≤ hammingWeight f := by
-              rw [hwt_f]
-              exact Finset.sum_le_sum fun q _ => hterm q
-
-theorem maj3Tree_eq_zero_of_lt_two_pow {s : ℕ} {f : Qubits (Fin (3 ^ s))}
-    (h : hammingWeight f < 2 ^ s) :
-    maj3Tree s f = 0 := by
-  rcases fin2_eq_zero_or_one (maj3Tree s f) with h0 | h1
-  · exact h0
-  · exfalso
-    exact Nat.not_le_of_lt h (two_pow_le_hammingWeight_of_maj3Tree_eq_one s f h1)
-
 /-! ## 2. Controlled Single-Qubit Unitaries and Barenco `√X` Toffoli Algebra -/
 
 /-- Single-qubit Pauli `X` matrix. -/
@@ -159,11 +78,6 @@ def sqrtXMat : Matrix (Fin 2) (Fin 2) ℂ :=
 /-- Single-qubit `(√X)^† = ((1 - i)/2) I + ((1 + i)/2) X` unitary matrix. -/
 def sqrtXDagMat : Matrix (Fin 2) (Fin 2) ℂ :=
   Matrix.of fun a b => if a = b then (1 - Complex.I) / 2 else (1 + Complex.I) / 2
-
-theorem gateCtrl1_pauliX_eq_gateCNOT : gateCtrl1 pauliXMat = gateCNOT := by
-  ext ⟨a₁, a₂⟩ ⟨b₁, b₂⟩
-  fin_cases a₁ <;> fin_cases a₂ <;> fin_cases b₁ <;> fin_cases b₂ <;>
-    simp [gateCtrl1, gateCNOT, pauliXMat, SinglePauli.mat]
 
 theorem gateCtrl1_mem_unitaryGroup {W : Matrix (Fin 2) (Fin 2) ℂ}
     (hW : W ∈ Matrix.unitaryGroup (Fin 2) ℂ) :
@@ -250,10 +164,6 @@ theorem length_coveredWires {m : ℕ} (L : List (ABNTwoQubitGate m)) :
       simp only [coveredWires, List.flatMap_cons, List.length_append, List.length_cons,
         List.length_nil] at ih ⊢
       omega
-
-theorem mem_coveredWires_iff {m : ℕ} (L : List (ABNTwoQubitGate m)) (w : Fin m) :
-    w ∈ coveredWires L ↔ ∃ g ∈ L, w = g.j₁ ∨ w = g.j₂ := by
-  simp [coveredWires]
 
 theorem filter_gate_length_of_nodup {m : ℕ} :
     ∀ (L : List (ABNTwoQubitGate m)), (coveredWires L).Nodup → ∀ w : Fin m,

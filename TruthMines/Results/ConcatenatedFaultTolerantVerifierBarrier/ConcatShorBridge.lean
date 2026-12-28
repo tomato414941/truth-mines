@@ -14,8 +14,7 @@ Connects the upgraded macroscopic-distance `Statement.lean` specification direct
    non-Cliffordness `¬ IsTwoQubitClifford ctrlMagicReflMat`;
 2. Defines the recursive `[[9^L, 1, 3^L]]` concatenated Shor `Z`-basis coset-decoding sign
    `concatShorSign L : Qubits (Fin (9 ^ L)) → Fin 2` and `Z`-codeword predicate `IsConcatShorCZ L`,
-   proving exact coset linearity `concatShorSign L (c + e) = concatShorSign L c + concatShorSign L e`
-   and complement antisymmetry `concatShorSign L (x + 1) = 1 + concatShorSign L x`; and
+   proving exact coset linearity `concatShorSign L (c + e) = concatShorSign L c + concatShorSign L e`; and
 3. Wires the `15`-layer zero-ancilla `[[9, 1, 3]]` unitary block decoder `shor9DecodeStepLayer`
    directly to `UnitaryMajorityDecoder.maj3StepLayer` (`steps 0..6` inner `MAJ_3`, `step 7`
    Hadamard transition, `steps 8..14` outer `MAJ_3`), proving `IsWirePartitionLayer`.
@@ -224,40 +223,6 @@ theorem concatShorSign_add_of_isConcatShorCZ :
       simp_rw [hterm]
       exact Finset.sum_add_distrib
 
-/-- **Exact `1^{9^L}`-Complement Antisymmetry** (`D_{f_L} X^{⊗ 9^L} = - X^{⊗ 9^L} D_{f_L}`). -/
-theorem concatShorSign_compl :
-    ∀ (L : ℕ) (x : Qubits (Fin (9 ^ L))),
-      concatShorSign L (x + fun _ => 1) = 1 + concatShorSign L x
-  | 0, x => by
-      change x ⟨0, Nat.one_pos⟩ + 1 = 1 + x ⟨0, Nat.one_pos⟩
-      exact add_comm _ _
-  | r + 1, x => by
-      have h1 : IsConcatShorCZ (r + 1) (fun _ => (1 : Fin 2)) := by
-        clear x
-        induction r with
-        | zero =>
-            refine ⟨fun _ _ => trivial, fun _ _ => rfl⟩
-        | succ k ih =>
-            refine ⟨fun _ _ => ih, fun _ _ => rfl⟩
-      have hlin := concatShorSign_add_of_isConcatShorCZ (r + 1) x h1
-      have hones : concatShorSign (r + 1) (fun _ => (1 : Fin 2)) = 1 := by
-        clear x h1 hlin
-        induction r with
-        | zero => decide
-        | succ k ih =>
-            have hk : concatShorSign (k + 1) (fun _ => (1 : Fin 2)) = 1 := ih
-            have hsub : ∀ a b : Fin 3,
-                concatSubBlock (fun _ : Fin (9 ^ (k + 2)) => (1 : Fin 2)) a b =
-                  (fun _ : Fin (9 ^ (k + 1)) => (1 : Fin 2)) := fun _ _ => rfl
-            change (∑ a : Fin 3,
-              maj3 (concatShorSign (k + 1) (concatSubBlock (fun _ => 1) a 0))
-                   (concatShorSign (k + 1) (concatSubBlock (fun _ => 1) a 1))
-                   (concatShorSign (k + 1) (concatSubBlock (fun _ => 1) a 2))) = 1
-            simp_rw [hsub, hk, maj3_const]
-            rw [Fin.sum_univ_three]
-            decide
-      rw [add_comm x, hlin, hones]
-
 /-! ## 3. `15`-Layer Zero-Ancilla `[[9, 1, 3]]` Unitary Decoder Wired to `maj3StepLayer` -/
 
 /-- Hadamard matrix `H = 2^{-1/2} [[1, 1], [1, -1]]` on `Fin 2`. -/
@@ -268,15 +233,6 @@ def hadamard1Q : Matrix (Fin 2) (Fin 2) ℂ :=
 /-- `2`-qubit gate `H ⊗ I` acting with Hadamard on `j₁` and identity on `j₂`. -/
 def gateHadamardLeft : Matrix (Fin 2 × Fin 2) (Fin 2 × Fin 2) ℂ :=
   Matrix.of fun a b => hadamard1Q a.1 b.1 * (if a.2 = b.2 then 1 else 0)
-
-theorem hadamard1Q_mem_unitaryGroup :
-    hadamard1Q ∈ Matrix.unitaryGroup (Fin 2) ℂ := by
-  rw [Matrix.mem_unitaryGroup_iff']
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [hadamard1Q, Matrix.mul_apply, Fin.sum_univ_two]
-  · linear_combination inv_sqrt2_mul_self_two
-  · linear_combination inv_sqrt2_mul_self_two
 
 theorem gateHadamardLeft_mem_unitaryGroup :
     gateHadamardLeft ∈ Matrix.unitaryGroup (Fin 2 × Fin 2) ℂ := by

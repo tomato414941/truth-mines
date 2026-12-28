@@ -1416,65 +1416,6 @@ def magicBlockWitnessVec (L : ℕ) (s : Fin 2) :
     Qubits (Fin (ftConcatCodeLen L)) → ℂ :=
   fun w => ∏ idx : Fin (ftConcatCodeLen L), magicEigenVec s (w idx)
 
-theorem isUnitVec_magicBlockWitnessVec (L : ℕ) (s : Fin 2) :
-    IsUnitVec (magicBlockWitnessVec L s) := by
-  unfold IsUnitVec magicBlockWitnessVec
-  have hnorm : ∀ w : Qubits (Fin (ftConcatCodeLen L)),
-      ‖∏ idx : Fin (ftConcatCodeLen L), magicEigenVec s (w idx)‖ ^ 2 =
-        ∏ idx : Fin (ftConcatCodeLen L), ‖magicEigenVec s (w idx)‖ ^ 2 := by
-    intro w
-    rw [norm_prod, ← Finset.prod_pow]
-  simp_rw [hnorm]
-  change (∑ w : Fin (ftConcatCodeLen L) → Fin 2,
-      ∏ idx : Fin (ftConcatCodeLen L), ‖magicEigenVec s (w idx)‖ ^ 2) = 1
-  rw [← Fintype.prod_sum (fun (_ : Fin (ftConcatCodeLen L)) (b : Fin 2) =>
-    ‖magicEigenVec s b‖ ^ 2)]
-  have h1 := isUnitVec_magicEigenVec s
-  unfold IsUnitVec at h1
-  exact Finset.prod_eq_one fun _ _ => h1
-
-theorem dotProduct_magicEigenVec_one_zero :
-    star (magicEigenVec 1) ⬝ᵥ magicEigenVec 0 = 0 := by
-  rw [dotProduct, Fin.sum_univ_two]
-  have hm00 : magicEigenVec 0 0 = ((Real.sqrt 2 : ℂ))⁻¹ := rfl
-  have hm10 : magicEigenVec 1 0 = ((Real.sqrt 2 : ℂ))⁻¹ := rfl
-  have hm01 : magicEigenVec 0 1 = (1 + Complex.I) / 2 := by unfold magicEigenVec; simp
-  have hm11 : magicEigenVec 1 1 = -((1 + Complex.I) / 2) := by unfold magicEigenVec; simp
-  simp only [Pi.star_apply, hm00, hm10, hm01, hm11]
-  have hstar_sqrt : star ((Real.sqrt 2 : ℂ))⁻¹ = ((Real.sqrt 2 : ℂ))⁻¹ := by
-    rw [star_inv₀, Complex.star_def, Complex.conj_ofReal]
-  have hsq : ((Real.sqrt 2 : ℂ))⁻¹ * ((Real.sqrt 2 : ℂ))⁻¹ = (1 / 2 : ℂ) := by
-    have hr : (Real.sqrt 2)⁻¹ * (Real.sqrt 2)⁻¹ = (1 / 2 : ℝ) := by
-      have hs : Real.sqrt 2 * Real.sqrt 2 = 2 := Real.mul_self_sqrt (by norm_num)
-      have hne : Real.sqrt 2 ≠ 0 := by positivity
-      field_simp [hne]; linarith
-    simpa using congrArg (fun r : ℝ => (r : ℂ)) hr
-  have hstar_I : star (-((1 + Complex.I) / 2)) = -((1 - Complex.I) / 2) := by
-    simp; ring
-  rw [hstar_sqrt, hsq, hstar_I]
-  calc
-    (1 / 2 : ℂ) + -((1 - Complex.I) / 2) * ((1 + Complex.I) / 2)
-      = (1 / 2 : ℂ) - ((1 - Complex.I ^ 2) / 4) := by ring
-    _ = 0 := by rw [Complex.I_sq]; ring
-
-theorem dotProduct_magicBlockWitnessVec_one_zero (L : ℕ) :
-    star (magicBlockWitnessVec L 1) ⬝ᵥ magicBlockWitnessVec L 0 = 0 := by
-  rw [dotProduct]
-  have hpt : ∀ w : Qubits (Fin (ftConcatCodeLen L)),
-      (star (magicBlockWitnessVec L 1)) w * magicBlockWitnessVec L 0 w =
-        ∏ idx : Fin (ftConcatCodeLen L),
-          (star (magicEigenVec 1 (w idx)) * magicEigenVec 0 (w idx)) := by
-    intro w
-    simp only [Pi.star_apply, magicBlockWitnessVec, star_prod, ← Finset.prod_mul_distrib]
-  simp_rw [hpt]
-  change (∑ w : Fin (ftConcatCodeLen L) → Fin 2,
-      ∏ idx : Fin (ftConcatCodeLen L),
-        (star (magicEigenVec 1 (w idx)) * magicEigenVec 0 (w idx))) = 0
-  rw [← Fintype.prod_sum (fun (_ : Fin (ftConcatCodeLen L)) (b : Fin 2) =>
-    star (magicEigenVec 1 b) * magicEigenVec 0 b)]
-  refine Finset.prod_eq_zero (Finset.mem_univ ⟨0, ftConcatCodeLen_pos L⟩) ?_
-  exact dotProduct_magicEigenVec_one_zero
-
 /-- On `inst = false` (NO), stages `6L + 1`, `6L + 2`, `6L + 3` act as the exact identity on every
 single-block state `ξ`. -/
 theorem localConcat_mid_false {D L : ℕ} (hMid : (6 * L + 1) + 3 ≤ D)
@@ -1815,34 +1756,6 @@ theorem localConcat_mid_true_magic {D L : ℕ} (hMid : (6 * L + 1) + 3 ≤ D) (s
       · simp [h0]
     rw [h1, mul_comm]
     exact prod_bitSign_mul_cssLogicalPhase_macroShorCode_zero L c
-
-/-- **Single-Block Full `0 .. D` NO Basis Evolution:**
-On `inst = false`, every initialized block with computational-basis witness `w` evolves across all
-`D` layers to a pure computational basis ket `|y⟩` with `accIdx = 0`, `repIdx br = 0`, and
-`witIdx idx = w idx`. -/
-theorem localConcat_full_false_basis {D L : ℕ} (hSched : 29 * L + 6 < D)
-    (w : Qubits (Fin (ftConcatCodeLen L))) :
-    ∃ y : ABNOut (ftConcatM L),
-      abnCircuitRangeApply (localConcatLayersFin false D L) 0 D
-          (abnBasisKet (mkStrideDataWitBits (Nat.zero_add L) (fun _ _ => 0) w)) =
-        abnBasisKet y ∧
-      y (localConcatAccIdx L) = 0 ∧
-      (∀ br : Fin (3 ^ L), y (localConcatRepIdx L br) = 0) ∧
-      (∀ idx : Fin (ftConcatCodeLen L), y (localConcatWitIdx L idx) = w idx) := by
-  have hsplit_app :
-      abnCircuitRangeApply (localConcatLayersFin false D L) 0 D
-        (abnBasisKet (mkStrideDataWitBits (Nat.zero_add L) (fun _ _ => 0) w)) =
-      abnCircuitRangeApply (localConcatLayersFin false D L) 0
-        ((6 * L + 1) + (3 + (D - (6 * L + 4))))
-        (abnBasisKet (mkStrideDataWitBits (Nat.zero_add L) (fun _ _ => 0) w)) := by
-    congr 1; omega
-  rw [hsplit_app, abnCircuitRangeApply_add,
-    localConcat_prefix_basis false (by omega) w,
-    Nat.zero_add, abnCircuitRangeApply_add,
-    localConcat_mid_false (by omega)]
-  have hbase : (6 * L + 1) + 3 = 6 * L + 4 := by omega
-  rw [hbase]
-  exact localConcat_suffix_basis false hSched 0 w
 
 /-- **Global Full `0 .. D` NO Basis Evolution:**
 For every computational-basis witness assignment `witBasis`, `ftConcatVerifierLayersL false D L`

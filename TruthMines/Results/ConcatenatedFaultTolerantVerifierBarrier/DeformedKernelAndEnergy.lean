@@ -43,13 +43,6 @@ open TruthMines.Results.ABN24SuperpolynomialBarrier
 def singleBellProb (δ : ℝ) (q : ABNBellLabel) : ℝ :=
   (if q = .bI then (1 : ℝ) else δ ^ 2) / (1 + 3 * δ ^ 2)
 
-theorem singleBellProb_nonneg (δ : ℝ) (q : ABNBellLabel) :
-    0 ≤ singleBellProb δ q := by
-  unfold singleBellProb
-  have hden : 0 < 1 + 3 * δ ^ 2 := by positivity
-  apply div_nonneg _ hden.le
-  split_ifs <;> positivity
-
 theorem sum_singleBellProb (δ : ℝ) :
     (∑ q : ABNBellLabel, singleBellProb δ q) = 1 := by
   have hden : 0 < 1 + 3 * δ ^ 2 := by positivity

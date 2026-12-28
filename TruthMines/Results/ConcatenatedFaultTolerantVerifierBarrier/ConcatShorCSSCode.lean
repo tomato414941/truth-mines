@@ -6,7 +6,7 @@ public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Concat
 # Compositional CSS Code Concatenation and Macroscopic `[[3^L · 9^L, 1, 3^L]]` Shor Codes
 
 Constructs a general binary Calderbank–Shor–Steane (CSS) concatenation combinator `concatCSS`
-preserving `CSSOneLogicalCode`, `HasDualOneLogical`, multiplicative asymmetric quantum distances
+preserving `CSSOneLogicalCode`, multiplicative asymmetric quantum distances
 `(d_X, d_Z) ↦ (d_{X,1} · d_{X,2}, d_{Z,1} · d_{Z,2})`, stabilizer cardinality
 `|CXperp| = |CXperp₁| · |CXperp₂|^{n₁}`, and logical basis factorization (`cssLogicalZero`,
 `cssLogicalOne`, `cssLogicalPhase`).
@@ -38,12 +38,7 @@ open TruthMines.Results.ABN24SuperpolynomialBarrier
 private theorem fin2_eq_of_add_eq_zero {a b : Fin 2} (h : a + b = 0) : a = b := by
   fin_cases a <;> fin_cases b <;> revert h <;> decide
 
-/-! ## 1. Asymmetric Distance, Dual Completeness, and Index Transport for `CSSOneLogicalCode` -/
-
-/-- Dual `1`-logical-qubit completeness `C_X = C_Z^⊥ ⊔ (C_Z^⊥ + z̄_L)`. -/
-def HasDualOneLogical {m : ℕ} (C : CSSOneLogicalCode m) : Prop :=
-  ∀ w : Qubits (Fin m),
-    (∀ u ∈ C.CXperp, mod2Dot u w = 0) → w ∈ C.CZperp ∨ w + C.zBar ∈ C.CZperp
+/-! ## 1. Asymmetric Distance and Index Transport for `CSSOneLogicalCode` -/
 
 @[simp] theorem mod2Dot_zero_left {m : ℕ} (y : Qubits (Fin m)) :
     mod2Dot (0 : Qubits (Fin m)) y = 0 := by
@@ -115,41 +110,6 @@ theorem css_decomp_of_ortho_czperp {m : ℕ} (C : CSSOneLogicalCode m) {c : Qubi
     c + (if mod2Dot c C.zBar = 1 then C.xBar else 0) ∈ C.CXperp := by
   have hiff := css_mem_cxperp_iff_zBar C hc
   by_cases h1 : mod2Dot c C.zBar = 1
-  · simp only [h1, ↓reduceIte]; exact hiff.2.2 h1
-  · simp only [h1, ↓reduceIte, add_zero]
-    exact hiff.1.2 (fin2_eq_zero_of_ne_one h1)
-
-theorem css_mem_czperp_iff_xBar {m : ℕ} (C : CSSOneLogicalCode m)
-    (hDual : HasDualOneLogical C) {w : Qubits (Fin m)}
-    (hw : ∀ u ∈ C.CXperp, mod2Dot u w = 0) :
-    (w ∈ C.CZperp ↔ mod2Dot C.xBar w = 0) ∧
-    (w + C.zBar ∈ C.CZperp ↔ mod2Dot C.xBar w = 1) := by
-  rcases hDual w hw with h0 | h1
-  · have hx : mod2Dot C.xBar w = 0 := C.hxBar_in_CZ w h0
-    have hnot : w + C.zBar ∉ C.CZperp := by
-      intro hcz
-      have hz := C.hAddZ _ h0 _ hcz
-      have heq : w + (w + C.zBar) = C.zBar := by
-        rw [← add_assoc, qubits_add_self, zero_add]
-      rw [heq] at hz
-      exact C.hzBar_not_CZperp hz
-    exact ⟨⟨fun _ => hx, fun _ => h0⟩, ⟨fun h => absurd h hnot, fun h => by rw [hx] at h; cases h⟩⟩
-  · have hx0 : mod2Dot C.xBar (w + C.zBar) = 0 := C.hxBar_in_CZ _ h1
-    rw [mod2Dot_add_right, C.hAnticomm] at hx0
-    have hx : mod2Dot C.xBar w = 1 := fin2_eq_one_of_add_one_eq_zero hx0
-    have hnot : w ∉ C.CZperp := by
-      intro h0
-      have h0x := C.hxBar_in_CZ w h0
-      rw [hx] at h0x; cases h0x
-    exact ⟨⟨fun h => absurd h hnot, fun h => by rw [hx] at h; cases h⟩,
-           ⟨fun _ => hx, fun _ => h1⟩⟩
-
-theorem css_decomp_of_ortho_cxperp {m : ℕ} (C : CSSOneLogicalCode m)
-    (hDual : HasDualOneLogical C) {w : Qubits (Fin m)}
-    (hw : ∀ u ∈ C.CXperp, mod2Dot u w = 0) :
-    w + (if mod2Dot C.xBar w = 1 then C.zBar else 0) ∈ C.CZperp := by
-  have hiff := css_mem_czperp_iff_xBar C hDual hw
-  by_cases h1 : mod2Dot C.xBar w = 1
   · simp only [h1, ↓reduceIte]; exact hiff.2.2 h1
   · simp only [h1, ↓reduceIte, add_zero]
     exact hiff.1.2 (fin2_eq_zero_of_ne_one h1)
@@ -226,19 +186,6 @@ def reindexCSSCode {m m' : ℕ} (e : Fin m' ≃ Fin m) (C : CSSOneLogicalCode m)
       simp [hv]
     have hdot := hc (pullQubits e v) hmem
     rwa [← mod2Dot_pullQubits e.symm c (pullQubits e v), pullQubits_symm_apply] at hdot
-
-theorem hasDualOneLogical_reindexCSSCode {m m' : ℕ} (e : Fin m' ≃ Fin m)
-    {C : CSSOneLogicalCode m} (hDual : HasDualOneLogical C) :
-    HasDualOneLogical (reindexCSSCode e C) := by
-  intro w hw
-  simp only [reindexCSSCode, Finset.mem_filter, Finset.mem_univ, true_and, pullQubits_add,
-    pullQubits_symm_apply]
-  apply hDual
-  intro u hu
-  have hmem : pullQubits e u ∈ (reindexCSSCode e C).CXperp := by
-    simp [reindexCSSCode, hu]
-  have hdot := hw (pullQubits e u) hmem
-  rwa [← mod2Dot_pullQubits e.symm (pullQubits e u) w, pullQubits_symm_apply] at hdot
 
 theorem hasAsymCSSDistance_reindexCSSCode {m m' dX dZ : ℕ} (e : Fin m' ≃ Fin m)
     {C : CSSOneLogicalCode m} (hd : HasAsymCSSDistance C dX dZ) :
@@ -474,66 +421,6 @@ def concatCSS {n₁ n₂ : ℕ} (C₁ : CSSOneLogicalCode n₁) (C₂ : CSSOneLo
           simp [cssLiftOuter, mod2Dot_bit_ite, C₂.hAnticomm, α]
         rw [hfun]; exact h1
 
-theorem hasDualOneLogical_concatCSS {n₁ n₂ : ℕ}
-    {C₁ : CSSOneLogicalCode n₁} {C₂ : CSSOneLogicalCode n₂}
-    (hDual₁ : HasDualOneLogical C₁) :
-    HasDualOneLogical (concatCSS C₁ C₂) := by
-  intro w hw
-  have hblk_cx : ∀ (i₀ : Fin n₁), ∀ u ∈ C₂.CXperp, mod2Dot u (cssBlockSlice w i₀) = 0 := by
-    intro i₀ u hu
-    have hmem : cssSingleBlock i₀ u ∈ (concatCSS C₁ C₂).CXperp := by
-      simp only [concatCSS, Finset.mem_filter, Finset.mem_univ, true_and, cssSingleBlock,
-        cssBlockSlice_ofBlocks]
-      refine ⟨fun i v hv => ?_, ?_⟩
-      · split_ifs
-        · exact C₂.hOrtho u hu v hv
-        · simp
-      · have hzero : (fun i : Fin n₁ => mod2Dot (if i = i₀ then u else 0) C₂.zBar) = 0 := by
-          funext i
-          split_ifs
-          · exact C₂.hzBar_in_CX u hu
-          · simp
-        rw [hzero]; exact C₁.hZeroX
-    have hdot := hw _ hmem
-    rw [mod2Dot_eq_sum_cssBlockSlice, Finset.sum_eq_single i₀] at hdot
-    · simpa [cssSingleBlock] using hdot
-    · intro i _ hne; simp [cssSingleBlock, hne]
-    · intro h; exact absurd (Finset.mem_univ i₀) h
-  let β : Qubits (Fin n₁) := fun i => mod2Dot C₂.xBar (cssBlockSlice w i)
-  have hβ_cx : ∀ α ∈ C₁.CXperp, mod2Dot α β = 0 := by
-    intro α hα
-    have hmem : cssLiftOuter α C₂.xBar ∈ (concatCSS C₁ C₂).CXperp := by
-      simp only [concatCSS, Finset.mem_filter, Finset.mem_univ, true_and, cssLiftOuter,
-        cssBlockSlice_ofBlocks]
-      refine ⟨fun i v hv => ?_, ?_⟩
-      · rw [mod2Dot_bit_ite, C₂.hxBar_in_CZ v hv, mul_zero]
-      · have hfun : (fun i : Fin n₁ => mod2Dot (if α i = 1 then C₂.xBar else 0) C₂.zBar) = α := by
-          funext i; simp [mod2Dot_bit_ite, C₂.hAnticomm]
-        rw [hfun]; exact hα
-    have hdot := hw _ hmem
-    rw [mod2Dot_eq_sum_cssBlockSlice] at hdot
-    have hpt : ∀ i : Fin n₁,
-        mod2Dot (cssBlockSlice (cssLiftOuter α C₂.xBar) i) (cssBlockSlice w i) = α i * β i := by
-      intro i; simp [cssLiftOuter, mod2Dot_bit_ite, β]
-    simp_rw [hpt] at hdot
-    exact hdot
-  rcases hDual₁ β hβ_cx with h0 | h1
-  · left
-    simp only [concatCSS, Finset.mem_filter, Finset.mem_univ, true_and]
-    exact ⟨hblk_cx, h0⟩
-  · right
-    simp only [concatCSS, Finset.mem_filter, Finset.mem_univ, true_and, cssBlockSlice_add]
-    refine ⟨fun i u hu => ?_, ?_⟩
-    · rw [mod2Dot_add_right, hblk_cx i u hu, zero_add]
-      simp [cssLiftOuter, mod2Dot_ite_bit, C₂.hzBar_in_CX u hu]
-    · have hfun : (fun i : Fin n₁ =>
-          mod2Dot C₂.xBar (cssBlockSlice w i + cssBlockSlice (cssLiftOuter C₁.zBar C₂.zBar) i)) =
-          β + C₁.zBar := by
-        funext i
-        rw [mod2Dot_add_right]
-        simp [cssLiftOuter, mod2Dot_ite_bit, C₂.hAnticomm, β]
-      rw [hfun]; exact h1
-
 /-- **Multiplicative Quantum Distance Theorem for CSS Concatenation:**
 `(d_X(C₁ ∘ C₂), d_Z(C₁ ∘ C₂)) ≥ (d_{X,1} · d_{X,2}, d_{Z,1} · d_{Z,2})`. -/
 theorem hasAsymCSSDistance_concatCSS {n₁ n₂ dX₁ dZ₁ dX₂ dZ₂ : ℕ}
@@ -670,9 +557,6 @@ def trivialCSSCode : CSSOneLogicalCode 1 where
   hAnticomm := by decide
   hOneLogical := by decide
 
-theorem hasDualOneLogical_trivialCSSCode : HasDualOneLogical trivialCSSCode := by
-  unfold HasDualOneLogical trivialCSSCode; decide
-
 theorem hasAsymCSSDistance_trivialCSSCode : HasAsymCSSDistance trivialCSSCode 1 1 := by
   unfold HasAsymCSSDistance trivialCSSCode; decide
 
@@ -694,9 +578,6 @@ def innerGHZ3 : CSSOneLogicalCode 3 where
   hzBar_not_CZperp := by decide
   hAnticomm := by decide
   hOneLogical := by decide
-
-theorem hasDualOneLogical_innerGHZ3 : HasDualOneLogical innerGHZ3 := by
-  unfold HasDualOneLogical innerGHZ3; decide
 
 theorem hasAsymCSSDistance_innerGHZ3 : HasAsymCSSDistance innerGHZ3 3 1 := by
   unfold HasAsymCSSDistance innerGHZ3; decide
@@ -720,9 +601,6 @@ def outerPhase3 : CSSOneLogicalCode 3 where
   hAnticomm := by decide
   hOneLogical := by decide
 
-theorem hasDualOneLogical_outerPhase3 : HasDualOneLogical outerPhase3 := by
-  unfold HasDualOneLogical outerPhase3; decide
-
 theorem hasAsymCSSDistance_outerPhase3 : HasAsymCSSDistance outerPhase3 1 3 := by
   unfold HasAsymCSSDistance outerPhase3; decide
 
@@ -732,10 +610,6 @@ def fin9Equiv : Fin 9 ≃ Fin (3 * 3) := finCongr rfl
 /-- Base `[[9, 1, 3]]` Shor CSS code `outerPhase3 ∘ innerGHZ3`. -/
 def shor9CSSCode : CSSOneLogicalCode 9 :=
   reindexCSSCode fin9Equiv (concatCSS outerPhase3 innerGHZ3)
-
-theorem hasDualOneLogical_shor9CSSCode : HasDualOneLogical shor9CSSCode :=
-  hasDualOneLogical_reindexCSSCode fin9Equiv
-    (hasDualOneLogical_concatCSS hasDualOneLogical_outerPhase3)
 
 theorem hasAsymCSSDistance_shor9CSSCode : HasAsymCSSDistance shor9CSSCode 3 3 := by
   unfold shor9CSSCode
@@ -767,22 +641,6 @@ theorem hasAsymCSSDistance_concatShorCode :
       have hpow : 3 * 3 ^ r = 3 ^ (r + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
       unfold concatShorCode
       simpa only [hpow] using hre
-
-/-- Recursive `3^L`-qubit outer phase-repetition CSS code (`(d_X, d_Z) = (1, 3^L)`). -/
-def outerPhaseRepCode : ∀ L : ℕ, CSSOneLogicalCode (3 ^ L)
-  | 0 => trivialCSSCode
-  | r + 1 => reindexCSSCode (finThreePowSuccEquiv r) (concatCSS outerPhase3 (outerPhaseRepCode r))
-
-theorem hasAsymCSSDistance_outerPhaseRepCode :
-    ∀ L : ℕ, HasAsymCSSDistance (outerPhaseRepCode L) 1 (3 ^ L)
-  | 0 => hasAsymCSSDistance_trivialCSSCode
-  | r + 1 => by
-      have ih := hasAsymCSSDistance_outerPhaseRepCode r
-      have hmul := hasAsymCSSDistance_concatCSS hasAsymCSSDistance_outerPhase3 ih
-      have hre := hasAsymCSSDistance_reindexCSSCode (finThreePowSuccEquiv r) hmul
-      have hpow : 3 * 3 ^ r = 3 ^ (r + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
-      unfold outerPhaseRepCode
-      simpa only [Nat.one_mul, hpow] using hre
 
 private theorem sum_three_pow_one_fin2 :
     ∀ L : ℕ, (∑ _a : Fin (3 ^ L), (1 : Fin 2)) = 1
@@ -1063,9 +921,6 @@ theorem cssLogicalPhase_reindexCSSCode {m m' : ℕ} (e : Fin m' ≃ Fin m) (C : 
     cssLogicalPhase (reindexCSSCode e C) b y = cssLogicalPhase C b (pullQubits e.symm y) := by
   unfold cssLogicalPhase
   rw [cssLogicalZero_reindexCSSCode, cssLogicalOne_reindexCSSCode]
-
-theorem cxperp_pos {m : ℕ} (C : CSSOneLogicalCode m) : 0 < C.CXperp.card :=
-  Finset.card_pos.2 ⟨0, C.hZeroX⟩
 
 /-- Stabilizer cardinality multiplication `|(C₁ ∘ C₂).CXperp| = |C₁.CXperp| · |C₂.CXperp|^{n₁}`. -/
 theorem card_cxperp_concatCSS {n₁ n₂ : ℕ}

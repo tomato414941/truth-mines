@@ -101,12 +101,6 @@ def layerBellPhase {n : ℕ} :
   | [], _ => 1
   | g :: gs, Q => layerBellPhase gs Q * gateBellPhase g (layerBellConj gs Q)
 
-theorem layerBellPhase_norm {n : ℕ} (gs : List (ABNTwoQubitGate n))
-    (Q : Fin n → ABNBellLabel) : ‖layerBellPhase gs Q‖ = 1 := by
-  induction gs with
-  | nil => simp [layerBellPhase]
-  | cons g gs ih => simp [layerBellPhase, ih, gateBellPhase_norm]
-
 theorem abnLayerUnitary_mul_bellPauli {n : ℕ} (gs : List (ABNTwoQubitGate n))
     (Q : Fin n → ABNBellLabel)
     (hg : ∀ g ∈ gs, g.U = gateHadamardLeft ∨ g.U = gateCtrl1 pauliXMat ∨ g.U = 1) :
@@ -145,16 +139,6 @@ def prefixBellPhase {n D : ℕ} (layers : Fin D → List (ABNTwoQubitGate n))
     prefixBellPhase layers P s (Nat.le_of_succ_le hs) *
       (∏ i, bellProductPhase (P (⟨s, hs⟩, i)) (Q i)) *
       layerBellPhase (layers ⟨s, hs⟩) (fun i => bellProductLabel (P (⟨s, hs⟩, i)) (Q i))
-
-theorem prefixBellPhase_norm {n D : ℕ} (layers : Fin D → List (ABNTwoQubitGate n))
-    (P : Fin D × Fin n → ABNBellLabel) :
-    ∀ (s : ℕ) (hs : s ≤ D), ‖prefixBellPhase layers P s hs‖ = 1
-  | 0, _ => by simp [prefixBellPhase]
-  | s+1, hs => by
-    unfold prefixBellPhase
-    rw [norm_mul, norm_mul, prefixBellPhase_norm layers P s (Nat.le_of_succ_le hs),
-      norm_prod, layerBellPhase_norm]
-    simp [norm_bellProductPhase]
 
 /-- Every noisy Clifford prefix is exactly a single Pauli applied to the
 noiseless prefix, with the *same* error and phase for arbitrary input states. -/

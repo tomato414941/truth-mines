@@ -103,18 +103,6 @@ theorem frameDataRegion_disjoint_levels {D L : ℕ} {j j' : Fin L}
   subst k'
   exact frameOwnsTime_disjoint_deeper h j'.2 hkt hkt'
 
-theorem frameDataRegion_disjoint_same_level {D L : ℕ} (j : Fin L)
-    {p p' : Fin (9^j.1)} (h : p ≠ p') :
-    Disjoint (frameDataRegion D L j p) (frameDataRegion D L j p') := by
-  apply Finset.disjoint_left.mpr
-  intro loc hl hr
-  obtain ⟨k,hk,_⟩ := mem_frameDataRegion.1 hl
-  obtain ⟨k',hk',_⟩ := mem_frameDataRegion.1 hr
-  have he := injective_shorStrideSubIdx (frameDepth_eq j)
-    (show Function.uncurry (shorStrideSubIdx (frameDepth_eq j)) (p,k) =
-      Function.uncurry (shorStrideSubIdx (frameDepth_eq j)) (p',k') from hk.symm.trans hk')
-  exact h (Prod.mk.inj he).1
-
 /-- Put the actual frame region into the global ABN spacetime register. -/
 def frameGlobalRegion {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
     (b : Fin (ftConcatR D L)) (br : Fin (3^L)) (j : Fin L) (p : Fin (9^j.1)) :

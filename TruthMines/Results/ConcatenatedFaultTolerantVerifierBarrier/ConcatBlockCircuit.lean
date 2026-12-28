@@ -5,9 +5,9 @@ public import TruthMines.Results.ConcatenatedFaultTolerantVerifierBarrier.Concat
 /-!
 # Macro-Distance Concatenated-Shor + Non-Clifford Magic-Witness Verifier Circuit
 
-Constructs the `2^D`-wire block/witness/branch wire geometry (`L = D / 32`, `M = 2^(6L + 4)`,
+Constructs the `2^D`-wire block/witness/branch wire geometry for every admissible `L` with `29L + 6 < D` (`M = 2^(6L + 4)`,
 `R = 2^(D - (6L + 4))`, `m = 3^L · 9^L`, `r = dCode = 3^L`, `a = R · (M - m)`) and the shared-
-skeleton YES/NO `2`-qubit unitary verifier circuit `ftConcatVerifierLayers : Bool → ...`:
+skeleton YES/NO two-qubit circuit. Its macroscopic specialization is `L = D / 32`:
 
 1. **Stage 1 (`t = 0` and `1 ≤ t ≤ 6L`, `ℓMem = 6L + 1`)**:
    Layer `0` prepares `|+⟩` on all `3^L` branch root wires (`H ⊗ I` against dedicated branch dummy
@@ -174,14 +174,6 @@ theorem injective_localBranchRootIdx (L : ℕ) : Function.Injective (localBranch
 theorem localConcatDataIdx_lt_anc (L : ℕ) (idx : Fin (ftConcatCodeLen L)) :
     (localConcatDataIdx L idx).1 < ftConcatAncPerBlock L := by
   dsimp [localConcatDataIdx]
-  have h1 := ftConcatCodeLen_lt_sixtyFour_pow L
-  have h2 := four_sixtyFour_le_ftConcatAncPerBlock L
-  have h3 := idx.2
-  omega
-
-theorem localConcatDummyIdx_lt_anc (L : ℕ) (idx : Fin (ftConcatCodeLen L)) :
-    (localConcatDummyIdx L idx).1 < ftConcatAncPerBlock L := by
-  dsimp [localConcatDummyIdx]
   have h1 := ftConcatCodeLen_lt_sixtyFour_pow L
   have h2 := four_sixtyFour_le_ftConcatAncPerBlock L
   have h3 := idx.2
@@ -384,10 +376,6 @@ def ftConcatBlockEquiv {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) :
           (j.1 - ftConcatAncCount D L) % ftConcatCodeLen L := by omega
       rw [hsub]
       omega
-
-theorem bijective_uncurry_ftConcatBlockWire {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D) :
-    Function.Bijective (Function.uncurry (ftConcatBlockWire hqD)) :=
-  (ftConcatBlockEquiv hqD).bijective
 
 /-- Global `m`-qubit CSS data wire embedding `Fin R → Fin (3^L * 9^L) → Fin (2^D)`. -/
 def ftConcatDataWire {D L : ℕ} (hqD : ftConcatBlockExp L ≤ D)
@@ -1280,27 +1268,6 @@ theorem ftConcatVerifierLayersL_idle_mem {D L : ℕ} (hqD : ftConcatBlockExp L �
   simp only [hnot0, hnot_enc, ↓reduceDIte] at hg₀
   exact dataDummyIdleLayer_U_eq_one L g₀ hg₀
 
-theorem ftConcatVerifierLayersL_idle_last {D L : ℕ} (hD : 0 < D)
-    (hSched : 29 * L + 6 < D) (inst : Bool) :
-    ∀ g ∈ ftConcatVerifierLayersL inst D L ⟨D - 1, Nat.sub_lt hD Nat.one_pos⟩, g.U = 1 := by
-  have hqD : ftConcatBlockExp L ≤ D := by unfold ftConcatBlockExp; omega
-  intro g hg
-  unfold ftConcatVerifierLayersL at hg
-  simp only [hqD, ↓reduceDIte] at hg
-  rcases (mem_tileConcatBlocks_iff hqD).1 hg with ⟨_, g₀, hg₀, rfl⟩
-  unfold localConcatLayerNat at hg₀
-  have h1 : ¬ (D - 1 = 0) := by omega
-  have h2 : ¬ (D - 1 ≤ 6 * L) := by omega
-  have h3 : ¬ (D - 1 = 6 * L + 1) := by omega
-  have h4 : ¬ (D - 1 = 6 * L + 2) := by omega
-  have h5 : ¬ (D - 1 = 6 * L + 3) := by omega
-  have h6 : ¬ (D - 1 < 22 * L + 4) := by omega
-  have h7 : ¬ (D - 1 = 22 * L + 4) := by omega
-  have h8 : ¬ (D - 1 = 22 * L + 5) := by omega
-  have h9 : ¬ (D - 1 < 29 * L + 6) := by omega
-  simp only [h1, h2, h3, h4, h5, h6, h7, h8, h9, ↓reduceIte, ↓reduceDIte] at hg₀
-  exact padDisjointGates_nil_U_eq_one _ g₀ hg₀
-
 theorem ftConcatVerifierLayersL_controlled_witness {D L : ℕ}
     (hqD : ftConcatBlockExp L ≤ D) (hlt : 6 * L + 2 < D)
     (b : Fin (ftConcatR D L)) (idx : Fin (ftConcatCodeLen L)) :
@@ -1322,16 +1289,6 @@ theorem ftConcatVerifierLayersL_controlled_witness {D L : ℕ}
   · exact congrArg (ftConcatBlockWire hqD b) hj1
   · exact congrArg (ftConcatBlockWire hqD b) hj2
   · exact hU
-
-theorem ftConcatVerifierLayersL_nonClifford_witness {D L : ℕ}
-    (hqD : ftConcatBlockExp L ≤ D) (hlt : 6 * L + 2 < D)
-    (b : Fin (ftConcatR D L)) (idx : Fin (ftConcatCodeLen L)) :
-    ∃ g ∈ ftConcatVerifierLayersL false D L ⟨6 * L + 2, hlt⟩,
-      ((g.j₁ = ftConcatDataWire hqD b idx ∧ g.j₂ = ftConcatWitWire hqD b idx) ∨
-       (g.j₁ = ftConcatWitWire hqD b idx ∧ g.j₂ = ftConcatDataWire hqD b idx)) ∧
-      ¬ IsTwoQubitClifford g.U := by
-  obtain ⟨g,hg,h₁,h₂,hU⟩:=ftConcatVerifierLayersL_controlled_witness hqD hlt b idx
-  exact ⟨g,hg,Or.inl ⟨h₁,h₂⟩,by rw [hU];exact not_isTwoQubitClifford_ctrlMagicReflMat⟩
 
 theorem ftConcatVerifierLayersL_repeat_controlled {D L : ℕ}
     (hqD:ftConcatBlockExp L≤D) (hSched:29*L+6<D) :
