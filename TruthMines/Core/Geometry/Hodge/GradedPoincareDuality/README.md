@@ -4,8 +4,10 @@ This subtree contains the general mathematical engine already verified in
 [Result #1722](https://github.com/tomato414941/truth-mines/pull/1722), relocated
 without changing the hypotheses or mathematical conclusions. Elementary
 matrix continuity, graded products, positive-semidefinite form kernels
-and quotient lifting now use the corresponding Mathlib APIs directly.
-It depends only on Mathlib.
+and the orientation quotient lift now use the corresponding Mathlib APIs
+directly. The original graded decomposition quotient lift remains a private
+helper for the dependent direct sum, avoiding its monoid/group instance
+diamond. It depends only on Mathlib.
 The original result statement and its explicit non-vacuity witness are still in
 [`ConvexMixedHodgeRiemann`](../../../../Results/ConvexMixedHodgeRiemann).
 
