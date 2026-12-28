@@ -29,7 +29,6 @@ local notation "A" => 𝓞 E₀
 
 variable (hP : P.Monic)
 local notation "S" => localYunBadPrimes4 P hP
-local notation "R" => ((monogenicIntoRingOfIntegers4 P hP).range.toAddSubgroup)
 
 /-- The actual local additive order quotient. -/
 abbrev LocalOrderQuotient4 (v : FinPlace ℚ) :=
@@ -74,7 +73,7 @@ theorem monogenicGlobalClassMap4_surjective :
     have h : o w∈S := hw
     dsimp only [g]
     rw [dite_eq_left h]
-    exact (Place.mem_subring_fin).mp ((x ⟨o w,h⟩).property _)
+    exact (Place.mem_subring_fin w _).mp ((x ⟨o w,h⟩).property _)
   have hr (w : FinPlace E₀) (hw : w ∈ B) : 0 < r w := by
     dsimp only [r]
     rw [dite_eq_left (show o w∈S from hw)]
@@ -105,7 +104,7 @@ theorem monogenicGlobalClassMap4_surjective :
 /-- The kernel is the actual embedded global order, not a proxy
 subgroup chosen by its cardinality. -/
 theorem monogenicGlobalClassMap4_ker :
-    (monogenicGlobalClassMap4 P hP).ker=R := by
+    (monogenicGlobalClassMap4 P hP).ker=(monogenicIntoRingOfIntegers4 P hP).range.toAddSubgroup := by
   ext y
   constructor
   · intro hy
@@ -146,7 +145,7 @@ theorem monogenicGlobalClassMap4_ker :
 
 /-- The actual global additive index is the finite product of the
 local colength factors of the Yun functional equation. -/
-theorem monogenicGlobalIndex4_eq : (R).index = globalYunIndex4 P hP := by
+theorem monogenicGlobalIndex4_eq : (monogenicIntoRingOfIntegers4 P hP).range.toAddSubgroup.index = globalYunIndex4 P hP := by
   rw [←monogenicGlobalClassMap4_ker,AddSubgroup.index_ker,
     AddMonoidHom.range_eq_top.mpr (monogenicGlobalClassMap4_surjective P hP),
     AddSubgroup.card_top]
