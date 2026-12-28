@@ -18,8 +18,11 @@ In particular its horizon determinant is 1 or 0, excluding every
 L(p,q) with p ≥ 2. Both the horizon segment and puncture are included.
 In each regime separately the spherical diagram occurs under
 the same differential and geometric hypotheses. The upper bound
-allows product-cone deficits on the tested finite axes. A forbidden
-diagram requires an excess on at least one of these axes.
+allows the selected Gram-slope opening fractions to be at most one.
+For their interpretation as absolute physical cone openings, use a
+product-cone corner model and the asymptotically normalized proper
+radial metric. With that interpretation, a forbidden diagram needs
+an excess on at least one of the tested axes.
 
 The external question is the one in §S7.1 of arXiv:2612.22142v1 and
 §1 of arXiv:2012.00381v2. The Weyl equations and charts follow
