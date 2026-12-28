@@ -148,7 +148,8 @@ theorem quarticYun_fullHorizontal4 (L Λ : ℂ→ℂ)
     have huIm : |(1-s).im|=|s.im| := by simp
     have hG := hΓ (1-s) hu hu'
     have hP := hpos (1-s) hu hu' (phase_reflect4 s hp)
-    rw [huIm] at hG hP
+    rw [huIm,sub_sub_cancel] at hG
+    rw [huIm] at hP
     calc
       _ ≤ A'*(B*Real.exp ((3*Real.pi/2)*|s.im|))*(C*Real.exp (M*|s.im|)) :=
         mul_le_mul (mul_le_mul hA'' hG (norm_nonneg _) hA'.le) hP (norm_nonneg _) (by positivity)

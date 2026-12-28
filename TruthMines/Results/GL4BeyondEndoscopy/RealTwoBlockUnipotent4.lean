@@ -14,7 +14,7 @@ give the ordinary six root coordinates by a unit triangular shear.
 set_option autoImplicit false
 
 open Matrix MeasureTheory
-open scoped Classical BigOperators Matrix
+open scoped Classical BigOperators Matrix ENNReal
 open TruthMines.Core.LinearAlgebra
 open TruthMines.Core.LinearAlgebra.GeneralLinear
 open TruthMines.Core.NumberTheory.Automorphic
@@ -28,12 +28,12 @@ local notation "N6" => Fin 6 → ℝ
 local notation "V2" => Fin 2 → ℝ
 local notation "J" => Fin 2 ⊕ (Fin 2 ⊕ Fin 2)
 
-private def blockUnipotentIndex4 : J → Fin 6
+def blockUnipotentIndex4 : J → Fin 6
   | .inl i => ![0,5] i
   | .inr (.inl i) => ![1,2] i
   | .inr (.inr i) => ![3,4] i
 
-private def blockUnipotentEquiv4 : J ≃ Fin 6 :=
+def blockUnipotentEquiv4 : J ≃ Fin 6 :=
   Equiv.ofBijective blockUnipotentIndex4 (by decide)
 
 def blockUnipotentLinearChart4 : N6 ≃ᵐ V2×M2 :=
@@ -104,7 +104,7 @@ theorem realUpper4_block_factor (x : N6) :
   ext i j
   fin_cases i <;> fin_cases j <;> norm_num [upperUnitriangularGL4,upperUnitriangularMat4,
     blockUnipotentShear4,realPairBlockGL4,realPairBlockMat4,upperBlocks,realUpper2,
-    Matrix.mul_apply,Fin.sum_univ_two]
+    Matrix.mul_apply,Fin.sum_univ_two] <;> rfl
 
 theorem blockUnipotent_chart_formula4 (F : RealGL4→ℝ≥0∞) (hF : Measurable F) :
     (∫⁻ n : N6,F (upperUnitriangularGL4 n))=

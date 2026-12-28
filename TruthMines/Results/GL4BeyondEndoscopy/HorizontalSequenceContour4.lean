@@ -105,9 +105,6 @@ theorem gaussianMellin_center4 (x : ℝ) (hx : 0<x) :
   rw [show (gaussianCutoffF 1:ℂ)=1/2 by
     unfold gaussianCutoffF
     rw [ite_eq_left zero_lt_one,Real.log_one,zero_div]
-    have hG := integral_gaussian_Ioi (1:ℝ)
-    rw [one_div] at hG
-    simp only [one_mul,neg_one_mul,div_one] at hG
     rw [show (∫ w in Ioi (0:ℝ),Real.exp (-(w^2)))=Real.sqrt Real.pi/2 by
       simpa only [neg_one_mul,div_one] using integral_gaussian_Ioi (1:ℝ)]
     push_cast
