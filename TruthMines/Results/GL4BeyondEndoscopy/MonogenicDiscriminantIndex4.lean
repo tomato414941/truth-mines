@@ -54,7 +54,8 @@ theorem monogenicMappedBasis4_discr (hP : P.Monic) :
     exact NumberField.integralBasis_repr_apply E₀ (t j) (e.symm i)
   have hdiscB : Algebra.discr ℚ b = (NumberField.discr E₀ : ℚ) := by
     rw [NumberField.coe_discr]
-    exact Algebra.discr_reindex ℚ b₀ e
+    change Algebra.discr ℚ (b₀.reindex e) = Algebra.discr ℚ b₀
+    rw [Basis.coe_reindex,Algebra.discr_reindex]
   have hdisc : Algebra.discr ℚ c =
       ((M.det : ℤ):ℚ)^2 * (NumberField.discr E₀ : ℚ) := by
     rw [← b.toMatrix_map_vecMul c,Algebra.discr_of_matrix_vecMul,hm,hdiscB]
