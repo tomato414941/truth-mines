@@ -5,8 +5,8 @@ public import TruthMines.Results.GL4BeyondEndoscopy.QuarticPermutationRelation
 public import TruthMines.Core.NumberTheory.Arith.Artin.ActualGaloisPermutation
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.LFunction.ClassFieldTheory
 public import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import TruthMines.ZetaMultiplicity.RelativeOrders
-public import TruthMines.ZetaMultiplicity.Continuation
+public import TruthMines.Results.ZetaMultiplicity.RelativeOrders
+public import TruthMines.Results.ZetaMultiplicity.Continuation
 
 /-!
 # Nonnormal quartic Dedekind divisibility
