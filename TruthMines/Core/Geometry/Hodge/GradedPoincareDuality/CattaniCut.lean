@@ -5,6 +5,7 @@ public import TruthMines.Core.Geometry.Hodge.GradedPoincareDuality.Constructions
 public import Mathlib.LinearAlgebra.Basis.VectorSpace
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 public import Mathlib.LinearAlgebra.SesquilinearForm.Basic
 public import Mathlib.Topology.Algebra.Module.ModuleTopology
@@ -60,18 +61,6 @@ theorem projPiece_of_mem {m : ℕ} (C : GradedPoincareDualityAlgebra m) (r : ℕ
   change DirectSum.decompose C.piece x r = ⟨x, hx⟩
   exact Subtype.ext (DirectSum.decompose_of_mem_same C.piece hx)
 
-/-- Linear map `C.piece k →ₗ[ℝ] C.piece (m - k)` given by multiplication by
-`P ∈ C.piece (m - 2 * k)`. -/
-def mulPieceMap {m : ℕ} (C : GradedPoincareDualityAlgebra m)
-    {k : ℕ} (hk : 2 * k ≤ m) (P : C.Carrier) (hP : P ∈ C.piece (m - 2 * k)) :
-    C.piece k →ₗ[ℝ] C.piece (m - k) where
-  toFun x := ⟨P * x.1, by
-    have hmul := SetLike.mul_mem_graded hP x.2
-    have hdeg : m - 2 * k + k = m - k := by omega
-    rwa [hdeg] at hmul⟩
-  map_add' x y := by ext; exact mul_add P x.1 y.1
-  map_smul' c x := by ext; exact mul_smul_comm c P x.1
-
 /-- Square matrix representation of `mulPieceMap C hk P hP`. -/
 noncomputable def mulPieceMatrix {m : ℕ} (C : GradedPoincareDualityAlgebra m)
     {k : ℕ} (hk : 2 * k ≤ m) (P : C.Carrier) (hP : P ∈ C.piece (m - 2 * k)) :
@@ -87,52 +76,28 @@ theorem isLefschetzMultiplier_iff_det_ne_zero {m : ℕ} (C : GradedPoincareDuali
   let b2 := finBasisTarget C k (by omega)
   let f := mulPieceMap C hk P hP
   let A := mulPieceMatrix C hk P hP
+  have hMV (x : C.piece k) : A.mulVec (b1.equivFun x) = b2.equivFun (f x) :=
+    LinearMap.toMatrix_mulVec_repr b1 b2 f x
+  rw [isLefschetzMultiplier_iff_inj C hk hP]
+  change (∀ x ∈ C.piece k, P * x = 0 → x = 0) ↔ A.det ≠ 0
+  rw [← isUnit_iff_ne_zero, ← Matrix.isUnit_iff_isUnit_det,
+    ← Matrix.mulVec_injective_iff_isUnit]
   constructor
-  · intro hMult
-    have hbij : Function.Bijective f := by
-      refine ⟨?_, ?_⟩
-      · intro x y hxy
-        have hsub : P * (x.1 - y.1) = 0 := by
-          have hv : P * x.1 = P * y.1 := congrArg Subtype.val hxy
-          rw [mul_sub, hv, sub_self]
-        ext
-        exact sub_eq_zero.mp (hMult.2.1 (x.1 - y.1) (Submodule.sub_mem _ x.2 y.2) hsub)
-      · intro y
-        rcases hMult.2.2 y.1 y.2 with ⟨x, hx, hxy⟩
-        exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
-    let e : C.piece k ≃ₗ[ℝ] C.piece (m - k) := LinearEquiv.ofBijective f hbij
-    let B := LinearMap.toMatrix b2 b1 e.symm.toLinearMap
-    have hBA : B * A = 1 := by
-      change LinearMap.toMatrix b2 b1 e.symm.toLinearMap * LinearMap.toMatrix b1 b2 f = 1
-      rw [← LinearMap.toMatrix_comp]
-      have hcomp : e.symm.toLinearMap.comp f = LinearMap.id := by
-        ext x
-        exact congrArg Subtype.val (e.symm_apply_apply x)
-      rw [hcomp, LinearMap.toMatrix_id]
-    have hdet : B.det * A.det = 1 := by
-      rw [← Matrix.det_mul, hBA, Matrix.det_one]
-    intro h0
-    rw [h0, mul_zero] at hdet
-    exact zero_ne_one hdet
-  · intro hdet
-    rw [isLefschetzMultiplier_iff_inj C hk hP]
-    intro x hx hPx
-    have hfx : f ⟨x, hx⟩ = 0 := Subtype.ext hPx
-    let v : Fin (Module.finrank ℝ (C.piece k)) → ℝ := b1.equivFun ⟨x, hx⟩
-    have hAv : A.mulVec v = 0 := by
-      have h1 := LinearMap.toMatrix_mulVec_repr b1 b2 f ⟨x, hx⟩
-      change A.mulVec (b1.equivFun ⟨x, hx⟩) = b2.equivFun (f ⟨x, hx⟩) at h1
-      change A.mulVec v = 0
-      rw [h1, hfx, map_zero]
-    have hadj : (A.adjugate * A).mulVec v = 0 := by
-      rw [← Matrix.mulVec_mulVec, hAv, Matrix.mulVec_zero]
-    rw [Matrix.adjugate_mul, Matrix.smul_mulVec, Matrix.one_mulVec] at hadj
-    have hv0 : v = 0 := (smul_eq_zero.mp hadj).resolve_left hdet
-    have hx_sub : (⟨x, hx⟩ : C.piece k) = 0 := by
-      apply b1.equivFun.injective
-      rw [map_zero]
-      exact hv0
-    exact congrArg Subtype.val hx_sub
+  · intro h
+    have hf : Function.Injective f := by
+      rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
+      intro x hx
+      exact Subtype.ext (h x.1 x.2 (congrArg Subtype.val (LinearMap.mem_ker.mp hx)))
+    intro u v huv
+    apply b1.equivFun.symm.injective
+    apply hf
+    apply b2.equivFun.injective
+    simpa only [← hMV, LinearEquiv.apply_symm_apply] using huv
+  · intro h x hx hx0
+    have hfx : f ⟨x, hx⟩ = 0 := Subtype.ext hx0
+    have hAx : A.mulVec (b1.equivFun ⟨x, hx⟩) = A.mulVec (b1.equivFun 0) := by
+      rw [hMV, hMV, hfx, map_zero]
+    exact congrArg Subtype.val (b1.equivFun.injective (h hAx))
 
 theorem continuous_mulPieceMatrix_entry {m : ℕ} (C : GradedPoincareDualityAlgebra m)
     {k : ℕ} (hk : 2 * k ≤ m)
