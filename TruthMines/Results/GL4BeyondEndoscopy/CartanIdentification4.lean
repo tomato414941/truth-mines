@@ -15,8 +15,7 @@ set_option autoImplicit false
 
 open Matrix Polynomial Set
 open scoped Classical Matrix Polynomial ComplexConjugate
-open TruthMines.Results.HigherRankBeyondEndoscopy
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

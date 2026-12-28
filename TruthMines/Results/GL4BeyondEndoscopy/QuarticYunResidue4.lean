@@ -11,8 +11,7 @@ set_option autoImplicit false
 open Filter Set NumberField Polynomial
 open scoped Classical Topology Polynomial
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

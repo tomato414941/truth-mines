@@ -10,7 +10,7 @@ public import TruthMines.Core.NumberTheory.Arith.Place.Residue
 
 The local order and counts are imported from Core; this file retains the result-specific global index-ideal vocabulary and q-binomial normalization.
 
-Arithmetic objects for all-rank averaged reduced monogenic ideal-zeta series over arbitrary
+Arithmetic objects (including the imported local definitions) for all-rank averaged reduced monogenic ideal-zeta series over arbitrary
 discrete valuation rings and arbitrary number fields `K`. The definitions count ideals;
 no orbital-integral identification is built into them:
 
@@ -43,7 +43,7 @@ def qBinom (e m : ℕ) (x : ℂ) : ℂ :=
       (fun d => (∑ i : Fin (m + 1), d i) = e),
     x ^ (∑ i : Fin (m + 1), (i : ℕ) * d i)
 
-/-! ### 3. Global Number-Field Ideal-Indexed Reduced Ideal Coefficients -/
+/-! ### Global Number-Field Ideal-Indexed Reduced Ideal Coefficients -/
 
 /-- An ideal `I ◁ (𝓞 K)[X] ⧸ (P_{a,c}(X))` has `(𝓞 K)`-Jordan–Hölder index ideal `𝔪` (`𝔪 ≠ ⊥`) if
 `𝔪 ≠ ⊥`, `𝔪 · R_{a,c} ⊆ I`, and at every finite place `v : FinPlace K` its `v`-primary quotient

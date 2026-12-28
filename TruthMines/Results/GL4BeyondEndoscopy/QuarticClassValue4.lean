@@ -12,8 +12,7 @@ open Matrix Polynomial NumberField
 open scoped Classical Matrix Polynomial BigOperators
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
-open TruthMines.Results.HigherRankBeyondEndoscopy
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

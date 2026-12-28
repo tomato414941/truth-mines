@@ -17,7 +17,6 @@ open scoped Classical BigOperators
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Results.HigherRankBeyondEndoscopy
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

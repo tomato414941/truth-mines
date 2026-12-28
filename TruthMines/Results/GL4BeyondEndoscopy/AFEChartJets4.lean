@@ -13,8 +13,7 @@ set_option autoImplicit false
 
 open Matrix Set Filter MeasureTheory Polynomial
 open scoped Classical BigOperators Matrix Matrix.Norms.Operator Topology
-open TruthMines.Results.HigherRankBeyondEndoscopy
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

@@ -93,7 +93,7 @@ theorem localPairWeight_denominator (v : FinPlace K) (p : LocalIntegers v)
       (v.asIdeal.absNorm:ℂ)^fourExponent v * localPairWeight v p c z r ν := by
   let q := (v.asIdeal.absNorm:ℂ)
   let X := q^z
-  have hq : q≠0 := by dsimp [q];exact_mod_cast (zero_lt_one.trans (absNorm_prime_gt_one v)).ne'
+  have hq : q≠0 := by dsimp [q];exact_mod_cast (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
   have hX : X≠0 := Complex.cpow_ne_zero_iff.mpr (Or.inl hq)
   have A : q^((ν:ℂ)*(z+1))=X^ν*q^ν := by
     rw [Complex.cpow_nat_mul,Complex.cpow_add z 1 hq,Complex.cpow_one,mul_pow]

@@ -33,13 +33,14 @@ abbrev MonogenicOrder (R : Type*) [CommRing R] (n : ℕ)
   AdjoinRoot (steinbergCharPoly n a c)
 
 /-- Number `N_n(a, c; k)` of ideals `I ◁ R[X] ⧸ (P_{a,c}(X))` of finite quotient cardinality
-`|R_{a,c} ⧸ I| = q^k`. -/
+`|R_{a,c} ⧸ I| = q^k` when the residue field is finite. The defining expression uses
+`Nat.card`; for infinite residue field it is not an index-by-residue-size count. -/
 def localIdealCount (R : Type*) [CommRing R] [IsLocalRing R]
     (n : ℕ) (a : Fin (n - 1) → R) (c : R) (k : ℕ) : ℕ :=
   Nat.card {I : Ideal (MonogenicOrder R n a c) //
     Nat.card (MonogenicOrder R n a c ⧸ I) = (residueCard R) ^ k}
 
-/-- Reduced local ideal coefficient `C_n(a, c; k) = [q^{-k s}] ((1 - q^{-s}) Z_{R_{a,c}}(s))`. -/
+/-- Reduced local ideal coefficient `C_n(a, c; k) = [q^{-k s}] ((1 - q^{-s}) Z_{R_{a,c}}(s))` for finite residue field. -/
 def localReducedIdealCoeff (R : Type*) [CommRing R] [IsLocalRing R]
     (n : ℕ) (a : Fin (n - 1) → R) (c : R) : ℕ → ℤ
   | 0 => (localIdealCount R n a c 0 : ℤ)

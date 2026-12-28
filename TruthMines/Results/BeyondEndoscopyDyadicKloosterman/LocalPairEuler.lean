@@ -32,7 +32,7 @@ def localPairIndexWeight (p : LocalIntegers v) (c : 𝓞 K) (z : ℂ) (n : ℕ) 
 
 theorem localPairWeight_zero (p : LocalIntegers v) (c : 𝓞 K) (z : ℂ) :
     localPairWeight v p c z 0 0 = 1 := by
-  have hq : (v.asIdeal.absNorm:ℂ)≠0 := by exact_mod_cast (zero_lt_one.trans (absNorm_prime_gt_one v)).ne'
+  have hq : (v.asIdeal.absNorm:ℂ)≠0 := by exact_mod_cast (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'
   unfold localPairWeight
   rw [localKloostermanSum_zero]
   simp [hq]
@@ -55,7 +55,7 @@ theorem localPairWeight_norm_crude (p : LocalIntegers v) (c : 𝓞 K) (z : ℂ) 
       ‖(v.asIdeal.absNorm:ℂ)^(-z)‖^ν := by
   let q := (v.asIdeal.absNorm:ℝ)
   let X := ‖(v.asIdeal.absNorm:ℂ)^(-z)‖
-  have hq : 0 < q := by dsimp [q];exact_mod_cast (zero_lt_one.trans (absNorm_prime_gt_one v))
+  have hq : 0 < q := by dsimp [q];exact_mod_cast (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v))
   rw [localPairWeight_norm]
   calc
     _ ≤ q^(fourExponent v+ν+2*r)*q^r*X^(ν+2*r)/q^(fourExponent v+ν+2*r) := by
@@ -74,7 +74,7 @@ theorem localPairWeight_norm_good_positive (p : LocalIntegers v) (hp : Irreducib
         ‖(v.asIdeal.absNorm:ℂ)^(-z)‖^ν := by
   let q := (v.asIdeal.absNorm:ℝ)
   let X := ‖(v.asIdeal.absNorm:ℂ)^(-z)‖
-  have hq : 0 < q := by dsimp [q];exact_mod_cast (zero_lt_one.trans (absNorm_prime_gt_one v))
+  have hq : 0 < q := by dsimp [q];exact_mod_cast (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v))
   have hX : 0≤X := norm_nonneg _
   rw [localPairWeight_norm]
   calc
@@ -137,13 +137,13 @@ private theorem geom_product_summable {x y : ℝ} (hx : 0≤x) (hx1:x<1) (hy:0�
 
 private theorem prime_norm_expr (z:ℂ) :
     ‖(v.asIdeal.absNorm:ℂ)^(-z)‖=(v.asIdeal.absNorm:ℝ)^(-z.re) := by
-  rw [Complex.norm_natCast_cpow_of_pos (zero_lt_one.trans (absNorm_prime_gt_one v)),Complex.neg_re]
+  rw [Complex.norm_natCast_cpow_of_pos (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)),Complex.neg_re]
 
 theorem localPairWeight_abs_summable (p : LocalIntegers v) (c : 𝓞 K) {z : ℂ} (hz : 1/2<z.re) :
     Summable (fun i:ℕ×ℕ=>‖localPairWeight v p c z i.1 i.2‖) := by
   let X := ‖(v.asIdeal.absNorm:ℂ)^(-z)‖
   let q := (v.asIdeal.absNorm:ℝ)
-  have hq : 1<q := by dsimp [q];exact_mod_cast absNorm_prime_gt_one v
+  have hq : 1<q := by dsimp [q];exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v
   have hX0 : 0≤X := norm_nonneg _
   have hX1 : X<1 := by
     dsimp [X]

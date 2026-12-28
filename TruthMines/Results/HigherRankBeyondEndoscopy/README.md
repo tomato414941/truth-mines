@@ -40,8 +40,8 @@ For rank two, the quadratic congruence equation is $u^2-tu+c=0$; at odd moduli m
   - `QBinomIdentities.lean`: Gaussian $q$-binomial simplex evaluation and Pascal recurrence, with the coefficient shift for reduced counts.
   - `Core.NumberTheory.Arith.MonogenicIdealZeta.NakayamaPeriodicity`: Characteristic-free Jordan–Hölder uniformizer-power annihilation and mod-$\mathfrak{m}_R^k$ congruence periodicity of `localIdealCount` and `localReducedIdealCoeff`.
   - `Core.NumberTheory.Arith.MonogenicIdealZeta.LocalPolynomialIdeals`: Monic reduction degree `monicDeg`, constant-term valuation `constVal`, Newton monic degree-preservation lifting, and Lagrange colon-colength identity `|R[X] ⧸ J| = q^{\operatorname{monicDeg} J} \cdot |R[X] ⧸ (J : \varpi)|`.
-  - `Core.NumberTheory.Arith.MonogenicIdealZeta.LocalIdealDecomposition`: top-degree monic shift elimination, Steinberg fiber cardinality, and shared average definitions.
-  - `MonicShiftReduction.lean`: reduction of $(1 - X^n) \sum_k B_k X^k$ to weighted polynomial-ideal sums (`averagedIdealSeries_eq`).
+  - `Core.NumberTheory.Arith.MonogenicIdealZeta.LocalIdealDecomposition`: top-degree monic shift elimination and shared reduced-average definition.
+  - `MonicShiftReduction.lean`: constant-term valuation, Steinberg fiber cardinality, ordinary average, and reduction of $(1 - X^n) \sum_k B_k X^k$ to weighted polynomial-ideal sums (`averagedIdealSeries_eq`).
   - `ColonChildFiber.lean`: Exact `: \varpi` child fiber bijection in `R[X] ⧸ scaleUniformizer \varpi J'` and two-state jump/flat transition counts (`childFiberCard_jump_and_flat`).
   - `ColonMarkovZeta.lean`: Two-state Markov generating-function recurrence (`prod_mul_weightedSumSeries_eq`) and all-rank formal power-series identity (`prod_mul_averagedReducedIdealSeries_eq`).
   - `LocalIdealZeta.lean`: Proof of `Claim.all_rank_local_averaged_monogenic_ideal_zeta` (`all_rank_local_averaged_monogenic_ideal_zeta_holds`) together with uniform unramified Euler-factor bounds (`averagedLocalReducedIdealCoeff_zero`, `averagedLocalReducedIdealCoeff_unramified_props`).

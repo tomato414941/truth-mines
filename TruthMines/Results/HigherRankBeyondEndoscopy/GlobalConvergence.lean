@@ -54,7 +54,7 @@ theorem norm_primeSeriesTerm (n : ℕ) (c : 𝓞 K) (z : ℂ) (v : FinPlace K) (
     ‖primeSeriesTerm n c z v k‖ =
       ‖averagedPrimeCoeff n c v k‖ * ((v.asIdeal.absNorm : ℝ) ^ (-z.re)) ^ k := by
   rw [primeSeriesTerm, norm_mul, Complex.norm_natCast_cpow_of_pos
-    (zero_lt_one.trans (absNorm_prime_gt_one v)), ← Real.rpow_mul_natCast (by positivity)]
+    (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)), ← Real.rpow_mul_natCast (by positivity)]
   simp only [Complex.neg_re, Complex.mul_re, Complex.natCast_re, Complex.natCast_im,
     Complex.neg_im, neg_zero, zero_mul, sub_zero]
   congr 2
@@ -93,7 +93,7 @@ theorem primeSeries_tail_summable {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c 
     let r := q ^ (-σ)
     have hq : 2 ≤ q := by
       change (2 : ℝ) ≤ (v.asIdeal.absNorm : ℝ)
-      exact_mod_cast (show 2 ≤ v.asIdeal.absNorm from absNorm_prime_gt_one v)
+      exact_mod_cast (show 2 ≤ v.asIdeal.absNorm from NumberField.HeightOneSpectrum.one_lt_absNorm v)
     have hq0 : 0 < q := by linarith
     have hr : 0 ≤ r := Real.rpow_nonneg hq0.le _
     have hrρ : r ≤ ρ := Real.rpow_le_rpow_of_nonpos (by norm_num) hq (neg_nonpos.mpr hσ.le)

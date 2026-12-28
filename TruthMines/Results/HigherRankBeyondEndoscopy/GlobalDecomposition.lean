@@ -273,7 +273,7 @@ theorem hasIndexIdeal_unique {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
   change Nat.card (_ ⧸ (I ⊔ primaryIdeal (idealExponents m) v)) = _ at hmc
   change Nat.card (_ ⧸ (I ⊔ primaryIdeal (idealExponents d) v)) = _ at hdc
   rw [hsup, hdc] at hmc
-  exact (Nat.pow_right_injective (absNorm_prime_gt_one v)) hmc.symm
+  exact (Nat.pow_right_injective (NumberField.HeightOneSpectrum.one_lt_absNorm v)) hmc.symm
 
 theorem hasIndexIdeal_exists {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
     (I : Ideal (MonogenicOrder (𝓞 K) n a c)) (hcard : 0 < Nat.card (_ ⧸ I)) :
@@ -306,7 +306,7 @@ theorem hasIndexIdeal_exists {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
     have hz : b v = 0 := Finsupp.notMem_support_iff.mp hv
     have h := (hf v).1
     simp [A, primaryIdeal, hz, Ideal.map_top] at h
-    exact Nat.pow_right_injective (absNorm_prime_gt_one v) (h.symm.trans (pow_zero _).symm)
+    exact Nat.pow_right_injective (NumberField.HeightOneSpectrum.one_lt_absNorm v) (h.symm.trans (pow_zero _).symm)
   let e : FinPlace K →₀ ℕ := Finsupp.onFinset b.support f
     (fun v hv => by_contra fun hn => hv (hzero v hn))
   have he (v : FinPlace K) : e v = f v := Finsupp.onFinset_apply

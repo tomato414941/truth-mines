@@ -42,7 +42,7 @@ theorem placeIdeal_injective (K : Type) [Field K] [NumberField K] :
     Function.Injective (fun v : FinPlace K => v.asIdeal) := fun _ _ h =>
   HeightOneSpectrum.ext h
 
-/-- Mathlib's ideal factorization, reindexed onto the finite-place Finsupp space used by
+/-- The ideal factorization of a nonzero ideal, reindexed onto the finite-place Finsupp space used by
 CRT residue tuples and the Dedekind Euler product. This is a coordinate adapter, not a
 second ideal factorization construction. -/
 noncomputable def idealExponents (m : Ideal (𝓞 K)) : FinPlace K →₀ ℕ :=
@@ -140,10 +140,6 @@ theorem idealFromExponents_exponents {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) :
 theorem idealExponents_injective {m d : Ideal (𝓞 K)} (hm : m ≠ ⊥) (hd : d ≠ ⊥)
     (h : idealExponents m = idealExponents d) : m = d := by
   rw [← idealFromExponents_exponents hm, ← idealFromExponents_exponents hd, h]
-
-theorem absNorm_prime_gt_one (v : FinPlace K) : 1 < v.asIdeal.absNorm := by
-  rw [← primeDVR_residueCard v]
-  exact residueCard_one_lt _
 
 theorem idealFromExponents_norm (e : FinPlace K →₀ ℕ) :
     (idealFromExponents e).absNorm = ∏ v ∈ e.support, v.asIdeal.absNorm ^ e v := by

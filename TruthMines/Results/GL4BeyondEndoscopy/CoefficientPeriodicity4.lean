@@ -20,8 +20,7 @@ uniform over all coefficient tuples, including the singular locus.
 @[expose] public noncomputable section
 set_option autoImplicit false
 
-open TruthMines.Results.HigherRankBeyondEndoscopy
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 open Module Polynomial
 open scoped Classical BigOperators
 
