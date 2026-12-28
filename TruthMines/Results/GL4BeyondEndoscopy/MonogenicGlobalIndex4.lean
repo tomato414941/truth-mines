@@ -131,22 +131,29 @@ private theorem monogenicGlobalClassMap4_mem_ker_iff (y : A) :
     LocalOrderQuotient4 P hP v.val) = QuotientAddGroup.mk 0 ↔ _
   rw [QuotientAddGroup.eq_iff_sub_mem,sub_zero,localIntegerImage_mem_iff4 P hP]
 
+private theorem finiteBadCover4 {ι : Type*} (T : Finset ι) (p : ι → Prop)
+    (h : ∀ i, i∉T → p i) : (∀ i : ↥T, p i.val) ↔ ∀ i, p i := by
+  constructor
+  · intro hp i
+    by_cases hi : i∈T
+    · exact hp ⟨i,hi⟩
+    · exact h i hi
+  · intro hp i
+    exact hp i.val
+
 private theorem monogenicGlobalBadLocal_iff_all4 (y : A) :
     (∀ v : ↥S, monogenicGlobalToLocalProduct4 P v.val (algebraMap A E₀ y) ∈
         Set.range (monogenicLocalOrderEmbed4 P v.val)) ↔
     (∀ v : FinPlace ℚ, monogenicGlobalToLocalProduct4 P v (algebraMap A E₀ y) ∈
         Set.range (monogenicLocalOrderEmbed4 P v)) := by
-  constructor
-  · intro hy v
-    by_cases hv : v∈S
-    · let u : ↥S := ⟨v,hv⟩
-      exact hy u
-    · apply (localIntegerImage_mem_iff4 P hP v y).mp
-      rw [outsideBadPrimeLocalOrder4 P hP v hv]
-      exact AddSubgroup.mem_top _
-  · intro h v
-    exact h v.val
+  apply finiteBadCover4 S (fun v => monogenicGlobalToLocalProduct4 P v
+      (algebraMap A E₀ y) ∈ Set.range (monogenicLocalOrderEmbed4 P v))
+  intro v hv
+  apply (localIntegerImage_mem_iff4 P hP v y).mp
+  rw [outsideBadPrimeLocalOrder4 P hP v hv]
+  exact AddSubgroup.mem_top _
 
+omit [NumberField E₀] in
 private theorem monogenicGlobalIntegerImage_mem_iff (y : A) :
     y ∈ (monogenicIntoRingOfIntegers4 P hP).range.toAddSubgroup ↔
       algebraMap A E₀ y ∈ Set.range (monogenicRatEmbed4 P) := by
