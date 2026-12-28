@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import TruthMines.Results.YangMills4DSU3Griffiths.Statement
 public import TruthMines.Core.MeasureTheory.GaugeTheory.Lattice4DWilson
+public import TruthMines.Core.MeasureTheory.GaugeTheory.WilsonCouplingDerivative
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNSchurWeingarten
 
 /-!
@@ -269,65 +270,60 @@ theorem hasDerivAt_integral_mul_exp_shifted (M : ℕ) [NeZero M]
         F U * totalPlaquetteRealTrace U *
           Real.exp (β₀ * totalPlaquetteRealTrace U) ∂(configHaar3 M))
       β₀ := by
-  have : CompactSpace (GaugeConfig3 M) := Pi.compactSpace
-  obtain ⟨CF, hCF⟩ : ∃ C : ℝ, ∀ U : GaugeConfig3 M, |F U| ≤ C := by
-    obtain ⟨U₀, _, hmax⟩ := isCompact_univ.exists_isMaxOn Set.univ_nonempty hF.abs.continuousOn
-    exact ⟨|F U₀|, fun U => hmax (Set.mem_univ U)⟩
-  let A : ℝ := (Fintype.card (Plaquette4D M) : ℝ)
-  have hA_nn : 0 ≤ A := Nat.cast_nonneg _
-  let bound : GaugeConfig3 M → ℝ :=
-    fun _ => (max CF 0) * A * Real.exp ((|β₀| + 1) * A)
-  have hcont_exp : ∀ β : ℝ, Continuous (fun U : GaugeConfig3 M =>
-      Real.exp (β * totalPlaquetteRealTrace U)) :=
-    fun β => Real.continuous_exp.comp (continuous_const.mul continuous_totalPlaquetteRealTrace)
-  have hF_meas : ∀ᶠ β in 𝓝 β₀,
-      AEStronglyMeasurable
-        (fun U : GaugeConfig3 M => F U * Real.exp (β * totalPlaquetteRealTrace U))
-        (configHaar3 M) :=
-    Filter.Eventually.of_forall fun β => (hF.mul (hcont_exp β)).aestronglyMeasurable
-  have hF_int : Integrable
-      (fun U : GaugeConfig3 M => F U * Real.exp (β₀ * totalPlaquetteRealTrace U))
-      (configHaar3 M) :=
-    (hF.mul (hcont_exp β₀)).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
-  have hF'_meas : AEStronglyMeasurable
-      (fun U : GaugeConfig3 M =>
-        F U * totalPlaquetteRealTrace U * Real.exp (β₀ * totalPlaquetteRealTrace U))
-      (configHaar3 M) :=
-    ((hF.mul continuous_totalPlaquetteRealTrace).mul (hcont_exp β₀)).aestronglyMeasurable
-  have hbound_int : Integrable bound (configHaar3 M) := integrable_const _
-  have hderiv : ∀ U : GaugeConfig3 M, ∀ β ∈ Metric.ball β₀ 1,
-      HasDerivAt (fun b : ℝ => F U * Real.exp (b * totalPlaquetteRealTrace U))
-        (F U * totalPlaquetteRealTrace U * Real.exp (β * totalPlaquetteRealTrace U)) β := by
-    intro U β _
-    have h1 : HasDerivAt (fun b : ℝ => b * totalPlaquetteRealTrace U)
-        (totalPlaquetteRealTrace U) β := by
-      simpa [one_mul] using (hasDerivAt_id β).mul_const (totalPlaquetteRealTrace U)
-    have h2 := (h1.exp).const_mul (F U)
-    convert h2 using 1
+  let P : ℝ := (Fintype.card (Plaquette4D M) : ℝ)
+  have hweight (b : ℝ) (U : GaugeConfig3 M) :
+      Real.exp (b * P) * boltzmannWeight3 b U =
+        Real.exp (b * totalPlaquetteRealTrace U) := by
+    change Real.exp (b * P) * Real.exp (-(b * unitWilsonAction3 U)) = _
+    rw [← Real.exp_add, unitWilsonAction3_eq_card_sub]
+    congr 1
+    dsimp [P]
     ring
-  have hle : ∀ᵐ U ∂(configHaar3 M), ∀ β ∈ Metric.ball β₀ 1,
-      ‖F U * totalPlaquetteRealTrace U * Real.exp (β * totalPlaquetteRealTrace U)‖ ≤ bound U := by
-    refine Filter.Eventually.of_forall fun U β hβ => ?_
-    rw [Metric.mem_ball, Real.dist_eq] at hβ
-    have hβ_abs : |β| ≤ |β₀| + 1 := by
-      have h1 : |β| - |β₀| ≤ |β - β₀| := abs_sub_abs_le_abs_sub β β₀
-      linarith
-    have hH_abs : |totalPlaquetteRealTrace U| ≤ A := abs_totalPlaquetteRealTrace_le_card U
-    have hexp_le : Real.exp (β * totalPlaquetteRealTrace U) ≤ Real.exp ((|β₀| + 1) * A) := by
-      apply Real.exp_le_exp.mpr
-      have hprod : |β * totalPlaquetteRealTrace U| ≤ (|β₀| + 1) * A := by
-        rw [abs_mul]
-        exact mul_le_mul hβ_abs hH_abs (abs_nonneg _) (by positivity)
-      linarith [le_abs_self (β * totalPlaquetteRealTrace U)]
-    have hCF_le : |F U| ≤ max CF 0 := le_trans (hCF U) (le_max_left _ _)
-    have hCF_nn : 0 ≤ max CF 0 := le_max_right _ _
-    rw [Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (Real.exp_pos _)]
-    dsimp only [bound]
-    exact mul_le_mul (mul_le_mul hCF_le hH_abs (abs_nonneg _) hCF_nn) hexp_le
-      (le_of_lt (Real.exp_pos _)) (mul_nonneg hCF_nn hA_nn)
-  exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (Metric.ball_mem_nhds β₀ zero_lt_one) hF_meas hF_int hF'_meas hle hbound_int
-    (Filter.Eventually.of_forall hderiv)).2
+  have hS (U : GaugeConfig3 M) : wilsonAction3 1 U = unitWilsonAction3 U := by
+    simp [TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction, unitWilsonAction3, plaquetteRealTrace]
+  have hraw := TruthMines.Core.MeasureTheory.GaugeTheory.hasDerivAt_weighted_boltzmann_integral
+    (N := 3) (L := fun _ => M) hF β₀
+  have hc : HasDerivAt (fun b : ℝ => Real.exp (b * P))
+      (Real.exp (β₀ * P) * P) β₀ := by
+    simpa only [Function.comp_def, id_eq, one_mul] using
+      (Real.hasDerivAt_exp (β₀ * P)).comp β₀ ((hasDerivAt_id β₀).mul_const P)
+  have hprod := hc.mul hraw
+  have hfun : (fun b : ℝ => Real.exp (b * P) *
+      (∫ U : GaugeConfig3 M, F U * boltzmannWeight3 b U ∂(configHaar3 M))) =
+      fun b : ℝ => ∫ U : GaugeConfig3 M,
+        F U * Real.exp (b * totalPlaquetteRealTrace U) ∂(configHaar3 M) := by
+    funext b
+    rw [← integral_const_mul]
+    apply integral_congr_ae
+    filter_upwards with U
+    rw [← hweight b U]
+    ring
+  change HasDerivAt (fun b : ℝ => Real.exp (b * P) *
+      (∫ U : GaugeConfig3 M, F U * boltzmannWeight3 b U ∂(configHaar3 M))) _ β₀ at hprod
+  rw [hfun] at hprod
+  have hI₀ : Integrable (fun U : GaugeConfig3 M =>
+      F U * boltzmannWeight3 β₀ U) (configHaar3 M) :=
+    (hF.mul (continuous_boltzmannWeight3 β₀)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hI₁ : Integrable (fun U : GaugeConfig3 M =>
+      (F U * (-wilsonAction3 1 U)) * boltzmannWeight3 β₀ U) (configHaar3 M) :=
+    ((hF.mul (TruthMines.Core.MeasureTheory.GaugeTheory.continuous_wilsonAction 1).neg).mul
+      (continuous_boltzmannWeight3 β₀)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  convert hprod using 1
+  symm
+  change (Real.exp (β₀ * P) * P) *
+      (∫ U : GaugeConfig3 M, F U * boltzmannWeight3 β₀ U ∂(configHaar3 M)) +
+      Real.exp (β₀ * P) *
+      (∫ U : GaugeConfig3 M, (F U * (-wilsonAction3 1 U)) *
+        boltzmannWeight3 β₀ U ∂(configHaar3 M)) = _
+  rw [← integral_const_mul, ← integral_const_mul,
+    ← integral_add (hI₀.const_mul _) (hI₁.const_mul _)]
+  apply integral_congr_ae
+  filter_upwards with U
+  rw [hS U, unitWilsonAction3_eq_card_sub U, ← hweight β₀ U]
+  dsimp [P]
+  ring
 
 theorem shiftedPartition3_pos (M : ℕ) [NeZero M] (β : ℝ) :
     0 < ∫ U : GaugeConfig3 M, Real.exp (β * totalPlaquetteRealTrace U) ∂(configHaar3 M) := by
@@ -361,45 +357,55 @@ theorem hasDerivAt_wilsonExpectation3 (M : ℕ) [NeZero M]
       (∑ Q : Plaquette4D M,
         wilsonCovariance3 M β F (fun U => plaquetteRealTrace U Q))
       β := by
-  have hnum := hasDerivAt_integral_mul_exp_shifted M hF β
-  have hden0 := hasDerivAt_integral_mul_exp_shifted M (F := fun _ => (1 : ℝ)) continuous_const β
-  have hden : HasDerivAt
-      (fun b : ℝ => ∫ U : GaugeConfig3 M,
-        Real.exp (b * totalPlaquetteRealTrace U) ∂(configHaar3 M))
-      (∫ U : GaugeConfig3 M,
-        totalPlaquetteRealTrace U * Real.exp (β * totalPlaquetteRealTrace U) ∂(configHaar3 M))
-      β := by
-    simpa [one_mul] using hden0
-  have hZne : (∫ U : GaugeConfig3 M,
-      Real.exp (β * totalPlaquetteRealTrace U) ∂(configHaar3 M)) ≠ 0 :=
-    ne_of_gt (shiftedPartition3_pos M β)
-  have hquot := HasDerivAt.div hnum hden hZne
-  have hfun : (fun b : ℝ => wilsonExpectation3 M b F) =
-      fun b : ℝ =>
-        (∫ U : GaugeConfig3 M, F U * Real.exp (b * totalPlaquetteRealTrace U) ∂(configHaar3 M)) /
-        (∫ U : GaugeConfig3 M, Real.exp (b * totalPlaquetteRealTrace U) ∂(configHaar3 M)) := by
-    funext b; exact wilsonExpectation3_eq_shifted M b F
-  rw [hfun]
-  convert hquot using 1
+  let P : ℝ := (Fintype.card (Plaquette4D M) : ℝ)
+  have hS (U : GaugeConfig3 M) : wilsonAction3 1 U = P - totalPlaquetteRealTrace U := by
+    have he : wilsonAction3 1 U = unitWilsonAction3 U := by
+      simp [TruthMines.Core.MeasureTheory.GaugeTheory.wilsonAction, unitWilsonAction3, plaquetteRealTrace]
+    exact he.trans (unitWilsonAction3_eq_card_sub U)
+  have hD := TruthMines.Core.MeasureTheory.GaugeTheory.hasDerivAt_wilsonMeasure_integral
+    3 (L := fun _ => M) hF β
+  dsimp only at hD
+  have hfun : (fun b : ℝ => ∫ U,
+      F U ∂(TruthMines.Core.MeasureTheory.GaugeTheory.wilsonMeasure 3 (fun _ => M) b)) =
+      (fun b : ℝ => wilsonExpectation3 M b F) := by
+    funext b
+    exact TruthMines.Core.MeasureTheory.GaugeTheory.integral_wilsonMeasure b F
+  rw [hfun] at hD
+  convert hD using 1
   rw [← wilsonCovariance3_finset_sum_right M β hF Finset.univ
     (fun Q U => plaquetteRealTrace U Q) (fun Q _ => continuous_plaquetteRealTrace Q)]
-  have hH : (fun U : GaugeConfig3 M => ∑ Q : Plaquette4D M, plaquetteRealTrace U Q) =
-      totalPlaquetteRealTrace := rfl
-  rw [hH, wilsonCovariance3_eq_expectation_mul_sub M β hF continuous_totalPlaquetteRealTrace,
-    wilsonExpectation3_eq_shifted M β (fun U => F U * totalPlaquetteRealTrace U),
-    wilsonExpectation3_eq_shifted M β F,
-    wilsonExpectation3_eq_shifted M β totalPlaquetteRealTrace]
-  set Zs : ℝ := ∫ U : GaugeConfig3 M,
-      Real.exp (β * totalPlaquetteRealTrace U) ∂(configHaar3 M)
-  set IF : ℝ := ∫ U : GaugeConfig3 M,
-      F U * Real.exp (β * totalPlaquetteRealTrace U) ∂(configHaar3 M)
-  set IH : ℝ := ∫ U : GaugeConfig3 M,
-      totalPlaquetteRealTrace U * Real.exp (β * totalPlaquetteRealTrace U) ∂(configHaar3 M)
-  set IFH : ℝ := ∫ U : GaugeConfig3 M,
-      F U * totalPlaquetteRealTrace U * Real.exp (β * totalPlaquetteRealTrace U) ∂(configHaar3 M)
-  change IFH / Zs - (IF / Zs) * (IH / Zs) = (IFH * Zs - IF * IH) / Zs ^ 2
-  have hZs : Zs ≠ 0 := hZne
-  field_simp [hZs]
+  change wilsonCovariance3 M β F totalPlaquetteRealTrace = _
+  rw [wilsonCovariance3_eq_expectation_mul_sub M β hF continuous_totalPlaquetteRealTrace]
+  simp only [TruthMines.Core.MeasureTheory.GaugeTheory.integral_wilsonMeasure]
+  change wilsonExpectation3 M β (fun U => F U * totalPlaquetteRealTrace U) -
+      wilsonExpectation3 M β F * wilsonExpectation3 M β totalPlaquetteRealTrace =
+      -wilsonExpectation3 M β (fun U =>
+        (wilsonAction3 1 U - wilsonExpectation3 M β (wilsonAction3 1)) * F U)
+  have hSfun : (wilsonAction3 1 : GaugeConfig3 M → ℝ) =
+      fun U => P + (-1) * totalPlaquetteRealTrace U := by
+    funext U
+    rw [hS U]
+    ring
+  have hmean : wilsonExpectation3 M β (wilsonAction3 1) =
+      P - wilsonExpectation3 M β totalPlaquetteRealTrace := by
+    rw [hSfun, wilsonExpectation3_add M β (F := fun _ => P)
+      (G := fun U => (-1) * totalPlaquetteRealTrace U) continuous_const
+      (continuous_const.mul continuous_totalPlaquetteRealTrace),
+      wilsonExpectation3_const, wilsonExpectation3_const_mul]
+    ring
+  have hpt : (fun U : GaugeConfig3 M =>
+      (wilsonAction3 1 U - wilsonExpectation3 M β (wilsonAction3 1)) * F U) =
+      fun U => (-1) * (F U * totalPlaquetteRealTrace U) +
+        wilsonExpectation3 M β totalPlaquetteRealTrace * F U := by
+    funext U
+    rw [hmean, hS U]
+    ring
+  rw [hpt, wilsonExpectation3_add M β
+    (F := fun U => (-1) * (F U * totalPlaquetteRealTrace U))
+    (G := fun U => wilsonExpectation3 M β totalPlaquetteRealTrace * F U)
+    (continuous_const.mul (hF.mul continuous_totalPlaquetteRealTrace))
+    (continuous_const.mul hF), wilsonExpectation3_const_mul, wilsonExpectation3_const_mul]
+  ring
 
 /-! ## Section 4: Oriented Lattice Paths, Simple Closed Wilson Loops, and Local Gauge Invariance -/
 
