@@ -29,12 +29,12 @@ theorem quarticMonic4 : P.Monic :=
 theorem quarticDegree4 : P.natDegree=4 :=
   steinbergCharPoly_natDegree (n:=4) (by decide) a c
 
-private theorem quarticFieldDegree4 : Module.finrank ℚ E₀=4 := by
+theorem quarticFieldDegree4 : Module.finrank ℚ E₀=4 := by
   change Module.finrank ℚ (AdjoinRoot p)=4
   rw [(AdjoinRoot.powerBasis ((quarticMonic4 a c).map (algebraMap ℤ ℚ)).ne_zero).finrank,
     AdjoinRoot.powerBasis_dim, (quarticMonic4 a c).natDegree_map, quarticDegree4 a c]
 
-private theorem quarticRootEmbeddings4 (z : ℂ) :
+theorem quarticRootEmbeddings4 (z : ℂ) :
     Polynomial.aeval z p=0 ↔ ∃ φ : E₀ →ₐ[ℚ] ℂ, φ (AdjoinRoot.root p)=z := by
   constructor
   · intro hz
@@ -102,7 +102,7 @@ theorem quarticPowerBasis4_discr :
       ((z 0-z 1)*(z 0-z 2)*(z 0-z 3)*(z 1-z 2)*(z 1-z 3)*(z 2-z 3))^2 := by
     rw [←show (algebraMap ℤ ℂ (quarticDiscPoly a c)) =
       ((quarticDiscPoly a c : ℤ):ℂ) from rfl,map_quarticDiscPoly,hvieta.1,hvieta.2,quarticDiscPoly_vieta]
-  have hB : Algebra.discr ℚ b'=Algebra.discr ℚ b := Algebra.discr_reindex b _
+  have hB : Algebra.discr ℚ b'=Algebra.discr ℚ b := Algebra.discr_reindex ℚ b _
   rw [hB] at hdisc
   have h : ((Algebra.discr ℚ b : ℚ):ℂ) = ((quarticDiscPoly a c : ℤ):ℂ) := by
     rw [hD]

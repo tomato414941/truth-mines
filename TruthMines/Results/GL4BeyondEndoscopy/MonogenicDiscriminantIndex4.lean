@@ -41,7 +41,6 @@ theorem monogenicMappedBasis4_discr (hP : P.Monic) :
   let M : Matrix (Fin P.natDegree) (Fin P.natDegree) ℤ := B.toMatrix t
   have hindex : R.index=M.det.natAbs := by
     rw [AddSubgroup.index_eq_natAbs_det B R C,Basis.det_apply]
-    rfl
   have hglobal : M.det.natAbs=globalYunIndex4 P hP :=
     hindex.symm.trans (monogenicGlobalIndex4_eq P hP)
   have htc (j : Fin P.natDegree) : algebraMap A E₀ (t j) = c j :=
@@ -52,15 +51,16 @@ theorem monogenicMappedBasis4_discr (hP : P.Monic) :
     change b.repr (c j) i = algebraMap ℤ ℚ (B.repr (t j) i)
     rw [←htc j]
     simp only [b,B,Basis.repr_reindex_apply]
-    exact NumberField.integralBasis_repr_apply (t j) (e.symm i)
+    exact NumberField.integralBasis_repr_apply E₀ (t j) (e.symm i)
   have hdiscB : Algebra.discr ℚ b = (NumberField.discr E₀ : ℚ) := by
     rw [NumberField.coe_discr]
-    exact Algebra.discr_reindex b₀ e
+    exact Algebra.discr_reindex ℚ b₀ e
   have hdisc : Algebra.discr ℚ c =
       ((M.det : ℤ):ℚ)^2 * (NumberField.discr E₀ : ℚ) := by
-    rw [← b.toMatrix_map_vecMul c,Algebra.discr_of_matrix_vecMul,hm,
-      ←RingHom.map_det,hdiscB]
-    rfl
+    rw [← b.toMatrix_map_vecMul c,Algebra.discr_of_matrix_vecMul,hm,hdiscB]
+    have he : (M.map (algebraMap ℤ ℚ)).det=((M.det:ℤ):ℚ) :=
+      (RingHom.map_det (algebraMap ℤ ℚ) M).symm
+    rw [he]
   change Algebra.discr ℚ c = _
   rw [hdisc,←sq_abs ((M.det : ℤ):ℚ),←Int.cast_abs,←Int.natCast_natAbs,Int.cast_natCast,hglobal]
 
