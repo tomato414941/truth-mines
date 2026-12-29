@@ -99,33 +99,17 @@ theorem exists_XE_eq_of_not_mem {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHa
       filter_upwards [hopen.mem_nhds hz₀] with z hz
       dsimp only [g]
       exact ite_eq_right hz
-  have hhalf_not : ((ω₁ / 2 : ℝ) : ℂ) ∉ Λ := by
-    rintro ⟨m₁, m₂, hm⟩
-    have him := congrArg Complex.im hm
-    simp only [Complex.ofReal_im, Complex.add_im, Complex.mul_im, Complex.intCast_im,
-      Complex.intCast_re, Complex.ofReal_re, mul_zero, add_zero, zero_mul, zero_add] at him
-    have hm₂0 : (m₂ : ℝ) = 0 :=
-      (mul_eq_zero.mp him.symm).resolve_right (mul_pos hω₁ τ.im_pos).ne'
-    have hm₂_z : m₂ = 0 := Int.cast_eq_zero.mp hm₂0
-    rw [hm₂_z] at hm
-    have hre := congrArg Complex.re hm
-    simp only [Int.cast_zero, zero_mul, add_zero, Complex.ofReal_re, Complex.mul_re,
-      Complex.intCast_re, Complex.intCast_im, Complex.ofReal_im, mul_zero, sub_zero] at hre
-    have h2m : (2 * m₁ : ℝ) = 1 := by
-      apply mul_right_cancel₀ hω₁.ne'
-      linarith
-    have hZ : 2 * m₁ = 1 := by exact_mod_cast h2m
-    omega
+  obtain ⟨z, hz⟩ := (eventually_not_mem_periodLattice_nhdsNE_zero hω₁ τ).exists
+  have hz' : z ∉ Λ := hz
   have hcompact := isCompact_range_of_periodic_pairPeriodLattice
     (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ g hg_diff.continuous hper
-  have heq0 := hg_diff.apply_eq_apply_of_bounded hcompact.isBounded
-    ((ω₁ / 2 : ℝ) : ℂ) 0
+  have heq0 := hg_diff.apply_eq_apply_of_bounded hcompact.isBounded z 0
   have hg0 : g 0 = 0 := ite_eq_left (Λ.zero_mem)
-  have hgh : g ((ω₁ / 2 : ℝ) : ℂ) ≠ 0 := by
+  have hgz : g z ≠ 0 := by
     dsimp only [g]
-    rw [ite_eq_right hhalf_not]
-    exact inv_ne_zero (sub_ne_zero.mpr (hno' _ hhalf_not))
-  exact hgh (heq0.trans hg0)
+    rw [ite_eq_right hz']
+    exact inv_ne_zero (sub_ne_zero.mpr (hno' _ hz'))
+  exact hgz (heq0.trans hg0)
 
 /-- Surjectivity of `ellipticParamPoint hω₁ τ hA hB` onto all complex affine points of
 `shortWeierstrassCurve A B`. -/

@@ -1841,7 +1841,8 @@ theorem isAddQuotientCoveringMap_ellCoverMap {k : Type} [Field k] [CharZero k] {
       change pt (ellCoordX k A B x_S) = (x_S : ℂ) at h0
       rw [h0, sub_self, zero_mul] at hm
       exact zero_ne_one hm
-    obtain ⟨w₀, hw₀_Λ, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
+    obtain ⟨w₀, hw₀_Λ_native, hw₀_X⟩ := exists_XE_eq_of_not_mem hω₁ τ x₀
+    have hw₀_Λ : w₀ ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := hw₀_Λ_native
     have hw₀_Y_sq : YE ω₁ q w₀ ^ 2 = y₀ ^ 2 := by
       rw [YE_sq_eq_cubic hω₁ τ hA_τ hB_τ hw₀_Λ, hw₀_X, hpt_curve]
     have hmk_u : ∀ w : ℂ, w ∉ Λ → XE ω₁ q w = x₀ → YE ω₁ q w = y₀ →
