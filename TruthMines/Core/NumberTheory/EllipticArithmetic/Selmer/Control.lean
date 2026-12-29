@@ -7,8 +7,10 @@ public import Mathlib.GroupTheory.PGroup
 import Mathlib.Algebra.Group.Action.Hom
 import Mathlib.Algebra.Group.Subgroup.Map
 import Mathlib.Algebra.GroupWithZero.Action.End
+import Mathlib.GroupTheory.GroupAction.ConjAct
 import TruthMines.Core.NumberTheory.Arith.Adelic.Often
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NormalConjugation
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.FiniteInflation
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ContinuousTransgression
 
 /-!
@@ -64,7 +66,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.Selmer
 
-open Filter CategoryTheory groupCohomology
+open Filter _root_.CategoryTheory groupCohomology
 open scoped Classical Topology WeierstrassCurve.Affine
 open WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory
