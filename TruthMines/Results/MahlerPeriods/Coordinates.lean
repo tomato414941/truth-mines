@@ -13,15 +13,11 @@ not require any independence between the coordinates.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Filter
-
-/-- A rational sequence with numerator and denominator of at most
-exponential size. It suffices to give representatives for large indices. -/
-def Controlled (u : ℕ → ℚ) : Prop :=
-  ∃ (B : ℝ), 0 ≤ B ∧ ∃ (p d : ℕ → ℤ), ∀ᶠ n in atTop,
-    d n ≠ 0 ∧ (p n : ℚ) = d n * u n ∧ ‖p n‖ ≤ scale B n ∧ ‖d n‖ ≤ scale B n
 
 variable {ι : Type} [Fintype ι] {x : ι → ℕ → ℚ}
 

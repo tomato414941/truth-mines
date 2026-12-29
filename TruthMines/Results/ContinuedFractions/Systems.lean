@@ -15,6 +15,8 @@ many exponent sequences.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions
 
 open Filter MahlerPeriods Finset

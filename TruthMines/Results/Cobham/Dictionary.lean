@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.Cobham.Affine
 
-open Core.NumberTheory Arith MahlerPeriods Filter Finset
+open Core.NumberTheory Arith TruthMines.Core.Combinatorics.Words Filter Finset
 
 variable {A X K : Type} [Field K] [NumberField K] [Sampling]
 

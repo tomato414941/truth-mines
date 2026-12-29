@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.Cobham
 
-open Filter MahlerPeriods
+open Filter TruthMines.Core.Combinatorics.Words
 open scoped Classical
 
 variable {K A B D : Type} [Field K] [NumberField K] [Sampling]

@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.ContinuedFractions.Centered
 public import TruthMines.Results.ContinuedFractions.Contraction
-public import TruthMines.Results.MahlerPeriods.CoordinateArithmetic
+public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -15,6 +15,8 @@ most exponential in n, uniformly in the starting point.
 
 @[expose] public section
 noncomputable section
+
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.ContinuedFractions
 

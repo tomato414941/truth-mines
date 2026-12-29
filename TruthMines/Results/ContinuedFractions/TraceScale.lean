@@ -14,6 +14,8 @@ share a denominator. Its inverse is a parameter of filtered degree zero.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions
 
 open MahlerPeriods Filter

@@ -13,6 +13,8 @@ of using the word bounds at all lengths.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.IndependentBases
 
 open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology

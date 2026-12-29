@@ -16,6 +16,8 @@ subsequence, an irrational number must be Liouville.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.IndependentBases
 
 open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology

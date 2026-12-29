@@ -14,6 +14,8 @@ approximant and then on its difference from a fixed target.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.PadicDynamics
 
 open Core Core.NumberTheory Arith MahlerPeriods Cobham Filter Real

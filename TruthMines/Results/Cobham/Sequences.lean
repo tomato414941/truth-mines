@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.LacunarySeries.Subspace
-public import TruthMines.Results.MahlerPeriods.Growth
+public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 /-!
 # Sequences over a number field
@@ -18,7 +18,7 @@ noncomputable section
 namespace TruthMines.Cobham
 
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open MahlerPeriods LacunarySeries Filter
+open TruthMines.Core.Combinatorics.Words LacunarySeries Filter
 open scoped Classical
 
 variable {K I : Type} [Field K] [Sampling]

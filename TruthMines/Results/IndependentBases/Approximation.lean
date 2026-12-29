@@ -12,6 +12,8 @@ to every exponential order, with a fixed linear height bound.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.IndependentBases
 
 open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology

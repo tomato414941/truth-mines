@@ -13,6 +13,8 @@ at which the entries are used need no height bound.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods.Digits
 
 open Filter

@@ -14,6 +14,8 @@ independence condition on the germs, the weights, or the parameter.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence Filter

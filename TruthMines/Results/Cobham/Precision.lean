@@ -17,7 +17,7 @@ noncomputable section
 namespace TruthMines.Cobham
 
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open MahlerPeriods Filter Module
+open TruthMines.Core.Combinatorics.Words Filter Module
 open scoped Classical
 
 variable {K I J A : Type} [Field K] [NumberField K] [Algebra K ℂ]

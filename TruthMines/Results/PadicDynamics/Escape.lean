@@ -14,6 +14,8 @@ of the states or the sizes of the individual multipliers at this place.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.PadicDynamics
 
 open Core Core.NumberTheory Arith MahlerPeriods Cobham Filter Real

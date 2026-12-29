@@ -13,6 +13,8 @@ the finite tables. The positions themselves are free to vary.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods.Digits
 
 open Filter

@@ -15,9 +15,11 @@ constant multiple of the sampling length.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.Cobham
 
-open Filter Finset MahlerPeriods
+open Filter Finset TruthMines.Core.Combinatorics.Words
 
 variable {ρ D : ℝ} {z : ℕ → ℂ}
 

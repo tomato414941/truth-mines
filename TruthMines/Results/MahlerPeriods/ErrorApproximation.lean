@@ -14,6 +14,8 @@ of n, the discrepancies cost a bounded number of variable shifts.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods.Digits
 
 open Filter Finset Core.NumberTheory.Transcendence

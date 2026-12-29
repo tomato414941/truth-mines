@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.Cobham
 
-open IntermediateField MahlerPeriods Morphism
+open IntermediateField TruthMines.Core.Combinatorics.Words Morphism
 open Core.NumberTheory.Transcendence.CurvePeriods
 
 variable (K : IntermediateField ℚ ℂ)

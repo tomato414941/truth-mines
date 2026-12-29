@@ -14,6 +14,8 @@ basis so every coordinate is a sum of a fixed number of conjugates.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Filter Module Core.NumberTheory.Arith Core.NumberTheory.Transcendence

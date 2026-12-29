@@ -13,6 +13,8 @@ system handles all finite sets of exponent sequences.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.ContinuedFractions
 
 open Filter MahlerPeriods

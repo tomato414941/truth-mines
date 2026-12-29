@@ -13,6 +13,8 @@ linear span of the power shifts of a fixed finite set of blocks.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.BetaExpansions
 
 open Core.NumberTheory Arith MahlerPeriods Cobham Filter Real Module

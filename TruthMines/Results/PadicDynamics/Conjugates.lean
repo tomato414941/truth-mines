@@ -16,6 +16,8 @@ exponentially large conjugate, even if the original orbit is bounded.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.PadicDynamics
 
 open Core.NumberTheory Arith MahlerPeriods Cobham Filter Real

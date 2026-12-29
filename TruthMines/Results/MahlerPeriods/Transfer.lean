@@ -20,6 +20,8 @@ does not increase the height or the required precision.
 public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.MahlerPeriods
 
 open Module Core.NumberTheory.Transcendence

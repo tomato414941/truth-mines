@@ -17,7 +17,7 @@ noncomputable section
 namespace TruthMines.Cobham
 
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open MahlerPeriods LacunarySeries Filter Real
+open TruthMines.Core.Combinatorics.Words LacunarySeries Filter Real
 open scoped Classical
 
 variable (K : Type) [Field K] [NumberField K] [Algebra K ℂ]

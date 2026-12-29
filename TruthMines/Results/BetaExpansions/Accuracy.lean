@@ -15,6 +15,8 @@ with arbitrary exponential precision.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.BetaExpansions
 
 open Core.NumberTheory Arith MahlerPeriods Cobham Filter Real
