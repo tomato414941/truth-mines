@@ -5,6 +5,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Operations
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.LinearAlgebra.Matrix.Symmetric
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.NormNum
 
 /-!
 # Levi-Civita calculus in finite coordinates
@@ -61,18 +62,22 @@ theorem smooth_christoffel (ho : IsOpen U)
     (smooth_inv hg hdet a k).mul (((hp i j k).add (hp j i k)).sub (hp k i j)))
 
 omit [Fintype ι] [DecidableEq ι] in
-theorem partial_comm (ho : IsOpen U) {f : E → ℝ} (hf : ContDiffOn ℝ ∞ f U)
-    {x : E} (hx : x ∈ U) (a b : ι) :
+theorem partial_comm_at {f : E → ℝ} {x : E} (h : ContDiffAt ℝ 2 f x) (a b : ι) :
     partialAlong e a (partialAlong e b f) x = partialAlong e b (partialAlong e a f) x := by
-  have h := hf.contDiffAt (ho.mem_nhds hx)
   have hd : DifferentiableAt ℝ (fderiv ℝ f) x :=
-    (h.fderiv_right (m := 1) (by simp)).differentiableAt (by simp)
+    (h.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
   have hp (i j : ι) : partialAlong e i (partialAlong e j f) x =
       fderiv ℝ (fderiv ℝ f) x (e i) (e j) := by
     have hcomp := (ContinuousLinearMap.apply ℝ ℝ (e j)).hasFDerivAt.comp x hd.hasFDerivAt
     exact congr_arg (fun L => L (e i)) hcomp.fderiv
   rw [hp, hp]
-  exact h.isSymmSndFDerivAt (by simp) (e a) (e b)
+  exact h.isSymmSndFDerivAt (by norm_num) (e a) (e b)
+
+omit [Fintype ι] [DecidableEq ι] in
+theorem partial_comm (ho : IsOpen U) {f : E → ℝ} (hf : ContDiffOn ℝ ∞ f U)
+    {x : E} (hx : x ∈ U) (a b : ι) :
+    partialAlong e a (partialAlong e b f) x = partialAlong e b (partialAlong e a f) x :=
+  partial_comm_at e ((hf.contDiffAt (ho.mem_nhds hx)).of_le (by simp)) a b
 
 omit [Fintype ι] [DecidableEq ι] in
 theorem partial_symm (ho : IsOpen U) (hs : ∀ x ∈ U, (g x).IsSymm)
