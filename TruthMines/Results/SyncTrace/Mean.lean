@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SyncTrace.Block
-public import TruthMines.Results.RepeatChannel.ComplexExpectation
+public import TruthMines.Results.AverageTrace.ComplexExpectation
 
 /-!
 # Complex expectations over a random block

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.CircularTrace.Allocation
-public import TruthMines.Results.RepeatChannel.ComplexExpectation
+public import TruthMines.Results.AverageTrace.ComplexExpectation
 
 /-!
 # Bounded tests distinguishing any two circular words

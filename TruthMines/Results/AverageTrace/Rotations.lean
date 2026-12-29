@@ -14,7 +14,6 @@ noncomputable section
 
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
-open TruthMines.Core.Analysis.ComplexDirection
 
 variable {a b c t u δ E B L : ℝ} {z v q w α β γ : ℂ}
 variable {M : ℂ → Prop} {φ F G : ℂ → ℂ} {n : ℕ}

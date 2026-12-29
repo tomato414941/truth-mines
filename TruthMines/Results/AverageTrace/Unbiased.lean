@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.AverageTrace.NativeDeletion
-public import TruthMines.Results.RepeatChannel.ComplexExpectation
+public import TruthMines.Results.AverageTrace.ComplexExpectation
 
 /-!
 # Complex tests and exact deconvolution

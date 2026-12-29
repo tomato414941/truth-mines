@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Core.InformationTheory.FiniteEntropy
-public import TruthMines.Core.Analysis.ComplexDirection
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Normed.Module.Normalize
 
 /-!
 # Complex expectation and exact real-test projection for finite laws
@@ -21,8 +22,6 @@ open scoped ComplexConjugate
 
 namespace TruthMines.Core.InformationTheory.Law
 
-open TruthMines.Core.Analysis.ComplexDirection
-
 variable {Ω : Type} [Fintype Ω] (p : Law Ω)
 
 /-- Expectation of a complex function under the existing finite law. -/
@@ -33,24 +32,9 @@ lemma complexMean_eq_sum (f : Ω → ℂ) :
     p.complexMean f = ∑ a, (p.w a : ℂ)*f a := by
   apply Complex.ext <;> simp [complexMean, mean, Complex.re_sum, Complex.im_sum]
 
-lemma complexMean_add (f g : Ω → ℂ) :
-    p.complexMean (fun a => f a + g a) = p.complexMean f + p.complexMean g := by
-  apply Complex.ext <;> simp [complexMean, p.add]
-
-lemma complexMean_sub (f g : Ω → ℂ) :
-    p.complexMean (fun a => f a - g a) = p.complexMean f - p.complexMean g := by
-  apply Complex.ext <;> simp [complexMean, p.sub]
-
 lemma complexMean_mul (z : ℂ) (f : Ω → ℂ) :
     p.complexMean (fun a => z*f a) = z*p.complexMean f := by
   apply Complex.ext <;> simp [complexMean, Complex.mul_re, Complex.mul_im, p.add, p.sub, p.mul]
-
-@[simp] lemma complexMean_const (z : ℂ) : p.complexMean (fun _ => z) = z := by
-  apply Complex.ext <;> simp [complexMean]
-
-lemma complexMean_real (f : Ω → ℝ) :
-    p.complexMean (fun a => (f a : ℂ)) = (p.mean f : ℂ) := by
-  apply Complex.ext <;> simp [complexMean]
 
 lemma complexMean_norm (f : Ω → ℂ) : ‖p.complexMean f‖ ≤ p.mean (fun a => ‖f a‖) := by
   rw [complexMean_eq_sum, mean]
@@ -71,10 +55,18 @@ lemma exists_real_test_of_complex_gap (q : Law Ω) {f : Ω → ℂ} {B : ℝ}
   have hunit : ‖NormedSpace.normalize z‖ = 1 :=
     NormedSpace.norm_normalize (norm_pos_iff.mp hg)
   have hv : ‖v‖ = 1 := (Complex.norm_conj _).trans hunit
+  have hscale : (‖z‖ : ℂ) * NormedSpace.normalize z = z := by
+    simpa only [Complex.real_smul] using NormedSpace.norm_smul_normalize z
+  have hunitinv : v * NormedSpace.normalize z = 1 := by
+    change conj (NormedSpace.normalize z) * NormedSpace.normalize z = 1
+    rw [← Complex.inv_eq_conj hunit]
+    apply inv_mul_cancel₀
+    intro h
+    simp [h] at hunit
   have hz : v * z = (‖z‖:ℂ) := by
     calc
-      _ = v * ((‖z‖:ℂ) * NormedSpace.normalize z) := by rw [norm_mul_normalize]
-      _ = _ := by rw [mul_left_comm,show v * NormedSpace.normalize z = 1 from conj_mul_unit hunit,mul_one]
+      _ = v * ((‖z‖:ℂ) * NormedSpace.normalize z) := by rw [hscale]
+      _ = _ := by rw [mul_left_comm,hunitinv,mul_one]
   let T (a : Ω) := if ‖f a‖ ≤ B then B⁻¹ * (v*f a).re else 0
   have he (r : Law Ω) (hr : ∀ a, 0 < r.w a → ‖f a‖ ≤ B) :
       r.mean T = B⁻¹ * (v*r.complexMean f).re := by

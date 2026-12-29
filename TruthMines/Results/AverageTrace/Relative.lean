@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.AverageTrace.Pivot
-public import TruthMines.Core.Analysis.ComplexDirection
+public import TruthMines.Results.AverageTrace.Unit
 
 /-!
 # Phase information from product comparisons
@@ -15,7 +15,6 @@ noncomputable section
 
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
-open TruthMines.Core.Analysis.ComplexDirection
 
 variable {a b c t u δ E B L : ℝ} {z v q w α β γ : ℂ}
 
@@ -25,11 +24,11 @@ lemma rel_norm (hz : 0 < ‖z‖) (hw : 0 < ‖w‖) : ‖relative z w‖ = 1 :=
   rw [relative,norm_mul,Complex.norm_conj,NormedSpace.norm_normalize (norm_pos_iff.mp hz),NormedSpace.norm_normalize (norm_pos_iff.mp hw),one_mul]
 
 lemma rel_mul (z w v q : ℂ) : relative (z*v) (w*q) = relative z w*relative v q := by
-  simp only [relative,TruthMines.Core.Analysis.ComplexDirection.normalize_mul,map_mul]
+  simp only [relative,complex_normalize_mul,map_mul]
   ring
 
 lemma rel_conj (z w : ℂ) : relative (conj z) (conj w) = conj (relative z w) := by
-  simp only [relative,TruthMines.Core.Analysis.ComplexDirection.normalize_conj,map_mul]
+  simp only [relative,complex_normalize_conj,map_mul]
 
 lemma rel_dist (hz : 0 < ‖z‖) (hw : 0 < ‖w‖) :
     ‖z‖*‖1-relative z w‖ = ‖z-(‖z‖:ℂ)*NormedSpace.normalize w‖ := by

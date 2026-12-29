@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MatrixTrace.Model
-public import TruthMines.Results.RepeatChannel.ComplexExpectation
+public import TruthMines.Results.AverageTrace.ComplexExpectation
 
 /-!
 # From a complex test to a bounded real test

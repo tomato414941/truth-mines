@@ -19,9 +19,11 @@ noncomputable section
 open Finset Real
 open TruthMines.Core.InformationTheory
 
-namespace TruthMines.Results.RepeatChannel
+namespace TruthMines.Results.AverageTrace
 
-namespace Experiment
+open RepeatChannel
+
+section NativeSupport
 
 variable {α : Type} (P : Experiment α)
 
@@ -37,11 +39,11 @@ def nativeLawOn (s : Finset α)
 /-- Exact comparison for all real tests on the original alphabet. -/
 lemma nativeLawOn_mean (s : Finset α)
     (hs : ∀ f : α → ℝ, P.E f = ∑ a ∈ s, P.mass a * f a) (f : α → ℝ) :
-    (P.nativeLawOn s hs).mean (fun a => f a) = P.E f := by
+    (nativeLawOn P s hs).mean (fun a => f a) = P.E f := by
   change (∑ a : s, P.mass (a : α) * f a) = P.E f
   exact (Finset.sum_coe_sort s (fun a : α => P.mass a * f a)).trans (hs f).symm
 
-end Experiment
+end NativeSupport
 
 variable {α : Type}
 
@@ -51,10 +53,10 @@ def cm (P : Experiment α) (f : α → ℂ) : ℂ :=
 
 lemma cm_eq_native (P : Experiment α) (s : Finset α)
     (hs : ∀ f : α → ℝ, P.E f = ∑ a ∈ s, P.mass a * f a) (f : α → ℂ) :
-    cm P f = (P.nativeLawOn s hs).complexMean (fun a => f a) := by
+    cm P f = (nativeLawOn P s hs).complexMean (fun a => f a) := by
   apply Complex.ext
-  · exact (P.nativeLawOn_mean s hs (fun a => (f a).re)).symm
-  · exact (P.nativeLawOn_mean s hs (fun a => (f a).im)).symm
+  · exact (nativeLawOn_mean P s hs (fun a => (f a).re)).symm
+  · exact (nativeLawOn_mean P s hs (fun a => (f a).im)).symm
 
 lemma expand_cm {P : Experiment α} {s : Finset α}
     (hs : ∀ f : α → ℝ, P.E f = ∑ a ∈ s, P.mass a * f a) (f : α → ℂ) :
@@ -65,36 +67,40 @@ lemma expand_cm {P : Experiment α} {s : Finset α}
 
 lemma cm_add (P : Experiment α) (f g : α → ℂ) :
     cm P (fun a => f a + g a) = cm P f + cm P g := by
-  obtain ⟨s,hs⟩ := P.expand
-  simp only [cm_eq_native P s hs, Law.complexMean_add]
+  apply Complex.ext <;> simp [cm,P.add]
 
 lemma cm_sub (P : Experiment α) (f g : α → ℂ) :
     cm P (fun a => f a-g a) = cm P f-cm P g := by
-  obtain ⟨s,hs⟩ := P.expand
-  simp only [cm_eq_native P s hs, Law.complexMean_sub]
+  apply Complex.ext <;> simp [cm,P.sub]
 
 lemma cm_mul (P : Experiment α) (z : ℂ) (f : α → ℂ) :
     cm P (fun a => z*f a) = z * cm P f := by
-  obtain ⟨s,hs⟩ := P.expand
-  simp only [cm_eq_native P s hs, Law.complexMean_mul]
+  apply Complex.ext <;> simp [cm,Complex.mul_re,Complex.mul_im,P.add,P.sub,P.mul]
 
 lemma cm_mul' (P : Experiment α) (f : α → ℂ) (z : ℂ) :
     cm P (fun a => f a*z) = cm P f * z := by
   simp_rw [mul_comm _ z, cm_mul]
 
 lemma cm_const (P : Experiment α) (z : ℂ) : cm P (fun _ => z) = z := by
-  obtain ⟨s,hs⟩ := P.expand
-  simp only [cm_eq_native P s hs, Law.complexMean_const]
+  apply Complex.ext <;> simp [cm]
 
 lemma cm_real (P : Experiment α) (f : α → ℝ) :
     cm P (fun a => (f a:ℂ)) = (P.E f:ℂ) := by
-  obtain ⟨s,hs⟩ := P.expand
-  rw [cm_eq_native P s hs, Law.complexMean_real, P.nativeLawOn_mean]
+  apply Complex.ext <;> simp [cm]
+
+lemma cm_congr (P : Experiment α) (f g : α → ℂ)
+    (h : ∀ a, 0 < P.mass a → f a = g a) : cm P f = cm P g := by
+  apply Complex.ext <;> simp only [cm] <;> apply le_antisymm <;>
+    apply P.mono_mass <;> intro a ha <;> rw [h a ha]
+
+lemma cm_sum {β : Type} (P : Experiment α) (s : Finset β) (f : α → β → ℂ) :
+    cm P (fun a => ∑ i ∈ s, f a i) = ∑ i ∈ s, cm P (fun a => f a i) := by
+  apply Complex.ext <;> simp [cm,Complex.re_sum,Complex.im_sum,P.sum]
 
 lemma cm_norm (P : Experiment α) (f : α → ℂ) : ‖cm P f‖ ≤ P.E (fun a => ‖f a‖) := by
   obtain ⟨s,hs⟩ := P.expand
-  rw [cm_eq_native P s hs, ← P.nativeLawOn_mean s hs]
-  exact (P.nativeLawOn s hs).complexMean_norm _
+  rw [cm_eq_native P s hs, ← nativeLawOn_mean P s hs]
+  exact (nativeLawOn P s hs).complexMean_norm _
 
 lemma cm_bound {P : Experiment α} {f : α → ℂ} {B : ℝ}
     (h : ∀ a, 0 < P.mass a → ‖f a‖ ≤ B) : ‖cm P f‖ ≤ B :=
@@ -117,20 +123,20 @@ lemma exists_real_test_of_cm_gap (P Q : Experiment α) {f : α → ℂ} {B : ℝ
     fun F => P.expand_on hs Finset.subset_union_left F
   have hQ : ∀ F : α → ℝ, Q.E F = ∑ a ∈ U, Q.mass a * F a :=
     fun F => Q.expand_on ht Finset.subset_union_right F
-  have hg' : 0 < ‖(P.nativeLawOn U hP).complexMean (fun a => f a) -
-      (Q.nativeLawOn U hQ).complexMean (fun a => f a)‖ := by
+  have hg' : 0 < ‖(nativeLawOn P U hP).complexMean (fun a => f a) -
+      (nativeLawOn Q U hQ).complexMean (fun a => f a)‖ := by
     rw [← cm_eq_native P U hP, ← cm_eq_native Q U hQ]
     exact hg
-  obtain ⟨T,hT,he⟩ := (P.nativeLawOn U hP).exists_real_test_of_complex_gap
-    (Q.nativeLawOn U hQ) hB (fun a ha => hp a ha) (fun a ha => hq a ha) hg'
+  obtain ⟨T,hT,he⟩ := (nativeLawOn P U hP).exists_real_test_of_complex_gap
+    (nativeLawOn Q U hQ) hB (fun a ha => hp a ha) (fun a ha => hq a ha) hg'
   let T' (a : α) := if ha : a ∈ U then T ⟨a,ha⟩ else 0
   have hT' (a : U) : T' a = T a := by simp [T', a.property]
-  have hP' : P.E T' = (P.nativeLawOn U hP).mean T := by
-    rw [← P.nativeLawOn_mean U hP T']
-    exact (P.nativeLawOn U hP).congr (fun a _ => hT' a)
-  have hQ' : Q.E T' = (Q.nativeLawOn U hQ).mean T := by
-    rw [← Q.nativeLawOn_mean U hQ T']
-    exact (Q.nativeLawOn U hQ).congr (fun a _ => hT' a)
+  have hP' : P.E T' = (nativeLawOn P U hP).mean T := by
+    rw [← nativeLawOn_mean P U hP T']
+    exact (nativeLawOn P U hP).congr (fun a _ => hT' a)
+  have hQ' : Q.E T' = (nativeLawOn Q U hQ).mean T := by
+    rw [← nativeLawOn_mean Q U hQ T']
+    exact (nativeLawOn Q U hQ).congr (fun a _ => hT' a)
   refine ⟨T', fun a => ?_, ?_⟩
   · unfold T'
     split
@@ -138,4 +144,4 @@ lemma exists_real_test_of_cm_gap (P Q : Experiment α) {f : α → ℂ} {B : ℝ
     simp
   rw [hP',hQ',he,← cm_eq_native P U hP,← cm_eq_native Q U hQ]
 
-end TruthMines.Results.RepeatChannel
+end TruthMines.Results.AverageTrace

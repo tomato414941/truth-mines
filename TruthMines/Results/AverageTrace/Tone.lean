@@ -14,7 +14,6 @@ noncomputable section
 
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
-open TruthMines.Core.Analysis.ComplexDirection
 
 variable {σ : Type} [Inhabited σ] [Marks σ]
 variable {x y w : List σ} {p : Parameter} {i j k l m n N R r s d : ℕ}

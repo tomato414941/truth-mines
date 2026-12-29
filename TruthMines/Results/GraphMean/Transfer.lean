@@ -21,16 +21,6 @@ variable {p : Parameter} {i j k l m n N R M r s d t u a b : ℕ}
 variable {c δ ε E H B L K A S X Y : ℝ} {z v q w α β γ : ℂ}
 variable {G F : Graph n} {x y : Vertices} {f g : Vertices → ℂ}
 
-variable (P : Experiment Vertices)
-
-lemma cm_uniform (f g : Vertices → ℂ) (h : ∀ x, 0 < P.mass x → f x = g x) :
-    cm P f = cm P g := by
-  apply Complex.ext <;> simp only [cm] <;> apply econgr <;> intro x hx <;> rw [h x hx]
-
-lemma cm_sum (N : ℕ) (f : Vertices → ℕ → ℂ) :
-    cm P (fun x => ∑ i ∈ range N, f x i) = ∑ i ∈ range N, cm P (fun x => f x i) := by
-  apply Complex.ext <;> simp [cm,Complex.re_sum,Complex.im_sum,P.sum]
-
 def channel (p : Parameter) (z : ℂ) := (p.d:ℂ) + rate p*z
 
 lemma length_mean (p : Parameter) (w : ℂ) (x : Vertices) :

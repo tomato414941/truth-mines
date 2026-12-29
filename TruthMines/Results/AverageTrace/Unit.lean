@@ -5,7 +5,7 @@ public import Mathlib.Analysis.InnerProductSpace.Basic
 public import Mathlib.Analysis.Normed.Module.Normalize
 
 /-!
-# Complex normalization, unit rotations, and a short half rotation
+# Complex normalization and short rotations in the trace proof
 
 The complex direction of a vector is Mathlib's `NormedSpace.normalize`,
 not a separate normalization. These identities, extracted from the trace
@@ -19,7 +19,7 @@ noncomputable section
 open Real
 open scoped ComplexConjugate
 
-namespace TruthMines.Core.Analysis.ComplexDirection
+namespace TruthMines.Results.AverageTrace
 
 variable {z w : ℂ}
 
@@ -42,11 +42,11 @@ lemma turn_dist (hz : ‖z‖ = 1) (w : ℂ) : ‖z-w*z‖ = ‖1-w‖ := by
 lemma normalize_eq_div (z : ℂ) : NormedSpace.normalize z = z / ‖z‖ := by
   rw [NormedSpace.normalize, Complex.real_smul, Complex.ofReal_inv, div_eq_inv_mul]
 
-lemma normalize_mul (z w : ℂ) :
+lemma complex_normalize_mul (z w : ℂ) :
     NormedSpace.normalize (z*w) = NormedSpace.normalize z * NormedSpace.normalize w := by
   simp only [normalize_eq_div, norm_mul, Complex.ofReal_mul, mul_div_mul_comm]
 
-lemma normalize_conj (z : ℂ) :
+lemma complex_normalize_conj (z : ℂ) :
     NormedSpace.normalize (conj z) = conj (NormedSpace.normalize z) := by
   rw [normalize_eq_div, normalize_eq_div, Complex.norm_conj, map_div₀, Complex.conj_ofReal]
 
@@ -65,9 +65,9 @@ lemma half_rotation (hz : ‖z‖ = 1) (hf : ‖1-z‖ ≤ 1) :
   have hh : z*conj w = w := by
     unfold w
     have hdz := NormedSpace.normalize_eq_self_of_norm_eq_one hz
-    rw [← normalize_conj]
+    rw [← complex_normalize_conj]
     calc
-      _ = NormedSpace.normalize (z*conj (1+z)) := by rw [normalize_mul,hdz]
+      _ = NormedSpace.normalize (z*conj (1+z)) := by rw [complex_normalize_mul,hdz]
       _ = _ := by
         rw [show z*conj (1+z) = 1+z by rw [map_add,map_one,mul_add,mul_one,mul_conj_unit hz,add_comm]]
   have hs : w*w = z := by rw [← hh,show z*conj w*(z*conj w) = z*(conj w*(z*conj w)) by ring,
@@ -87,4 +87,4 @@ lemma half_rotation (hz : ‖z‖ = 1) (hf : ‖1-z‖ ≤ 1) :
   rw [← hs,show 1-w*w = (1-w)*(1+w) by ring,norm_mul]
   nlinarith [norm_nonneg (1-w)]
 
-end TruthMines.Core.Analysis.ComplexDirection
+end TruthMines.Results.AverageTrace
