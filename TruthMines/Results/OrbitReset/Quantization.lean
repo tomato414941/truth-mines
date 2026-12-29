@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.OrbitReset.Placement
 public import TruthMines.Results.OrbitReset.Rounding
 public import TruthMines.Results.OrbitReset.Transport
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 /-!
 # Exact equations from approximate balance
