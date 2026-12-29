@@ -16,5 +16,5 @@ The modules contain the original proof machinery used by
 single Core namespace. The single-letter defect bound, singular-letter cost estimates, recursive reset thresholds,
 result-specific placement applications, and final estimates remain in the result packages.
 
-The shared support-elimination and weighted subset placement machinery is in
+The shared support-elimination, averaging, and cutoff machinery is in
 [Placement/](Placement/README.md).
