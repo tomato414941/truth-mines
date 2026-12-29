@@ -138,9 +138,9 @@ private theorem partial_pullback_entry (hframe : ∀ u, u = ∑ i, π i u • e 
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, hcomp, partialAlong]
   ring
 
+omit [Fintype ι] in
 /-- Equality of second directional derivatives needs only C²
 regularity at the evaluation point. -/
-omit [Fintype ι] in
 theorem partial_comm_at {f : E → ℝ} {x : E} (h : ContDiffAt ℝ 2 f x) (a b : ι) :
     partialAlong e a (partialAlong e b f) x = partialAlong e b (partialAlong e a f) x := by
   have hd : DifferentiableAt ℝ (fderiv ℝ f) x :=
