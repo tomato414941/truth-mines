@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.SandglassCoupling.Combine
 public import TruthMines.Results.Sandglass.Linear
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 
 /-!
 # Supporting lines for the two difference probabilities and the mask
@@ -18,6 +19,7 @@ noncomputable section
 namespace TruthMines.Sandglass.Antithetic
 
 open Finset Filter Real
+open TruthMines.Core.InformationTheory
 open scoped Classical
 
 open TruthMines.Core.InformationTheory.Grid
@@ -39,7 +41,7 @@ private theorem diff_tangent {p : ℝ} (hp : 0 ≤ p) (hp1 : p ≤ 1) :
     rw [← log_div (by norm_num) (by norm_num)]
     norm_num [TruthMines.Core.InformationTheory.Grid.val,scale] at hh ⊢
     exact hh
-  have hh := tangent (y := 0.199) hp hp1 (by norm_num) (by norm_num)
+  have hh := binEntropy_tangent (y := 0.199) hp hp1 (by norm_num) (by norm_num)
   linarith only [hh,h₀,mul_le_mul_of_nonneg_right h₁ hp]
 
 private theorem mask_tangent {z : ℝ} (hz : 0 ≤ z) (hz1 : z ≤ 1) :
@@ -54,7 +56,7 @@ private theorem mask_tangent {z : ℝ} (hz : 0 ≤ z) (hz1 : z ≤ 1) :
     rw [← log_div (by norm_num) (by norm_num)]
     norm_num [TruthMines.Core.InformationTheory.Grid.val,scale] at hh ⊢
     exact hh
-  have hh := tangent (y := 0.305) hz hz1 (by norm_num) (by norm_num)
+  have hh := binEntropy_tangent (y := 0.305) hz hz1 (by norm_num) (by norm_num)
   linarith only [hh,h₀,mul_le_mul_of_nonneg_right h₁ hz,sq_nonneg (z-0.305)]
 
 theorem global_linear {p q z u v : ℝ}

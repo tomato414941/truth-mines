@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.InformationTheory.DyadicLog
-public import TruthMines.Results.Sandglass.Tangent
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 public import TruthMines.Results.Sandglass.Side
 public import TruthMines.Core.InformationTheory.SubsetEntropy
 
@@ -137,7 +137,7 @@ theorem Line.majorant {l : Line} (hl : l.good = true) {x : ℝ} (hx : 0 ≤ x) (
   have ho' : -log (TruthMines.Core.InformationTheory.Grid.val l.p) ≤ TruthMines.Core.InformationTheory.Grid.val l.o := by
     rw [← log_inv,TruthMines.Core.InformationTheory.Grid.val,inv_div]
     exact log_upper ho
-  have ht := tangent hx hx1 (by unfold TruthMines.Core.InformationTheory.Grid.val; positivity : 0 < TruthMines.Core.InformationTheory.Grid.val l.p) hp'
+  have ht := binEntropy_tangent hx hx1 (by unfold TruthMines.Core.InformationTheory.Grid.val; positivity : 0 < TruthMines.Core.InformationTheory.Grid.val l.p) hp'
   unfold eval
   linarith only [ht,sq_nonneg (x-TruthMines.Core.InformationTheory.Grid.val l.p),mul_le_mul_of_nonneg_left hz' (sub_nonneg.mpr hx1),
     mul_le_mul_of_nonneg_left ho' hx]

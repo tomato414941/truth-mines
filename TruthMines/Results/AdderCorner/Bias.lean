@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.AdderCorner.Query
 public import TruthMines.Core.InformationTheory.FiniteConditional
-public import TruthMines.Results.RecoveringSets.Curvature
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 
 /-!
 # Entropy cost of bias in one conditional bit
@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.AdderCorner
 
-open Finset Real TruthMines.Sandglass TruthMines.Sandglass.Antithetic
+open Finset Real
 open TruthMines.Core.InformationTheory
 open scoped Classical
 
@@ -32,7 +32,7 @@ private theorem bit_bias (f : Bool → ℝ) (hf : ∀ i j, f i - f j ≤ L) :
       (f true + f false)/2 + t * log 2 + L^2/(8*t) := by
   let x := p.cell b false
   have hx : x ≤ 1 := by linarith only [split_cell p b,p.cell_nonneg b true]
-  have hh := RecoveringSets.quadratic (p.cell_nonneg b false) hx (y := 1/2)
+  have hh := binEntropy_quadratic_upper (p.cell_nonneg b false) hx (y := 1/2)
     (by norm_num) (by norm_num)
   rw [show (1:ℝ)-1/2 = 1/2 by norm_num,one_div,log_inv] at hh
   have hsq : (f false-f true)^2 ≤ L^2 := by

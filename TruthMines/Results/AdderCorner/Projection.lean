@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.AdderCorner
 
-open Finset Function Real TruthMines.Sandglass
+open Finset Function Real
 open TruthMines.Core.InformationTheory
 open scoped Classical
 

@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.Core.InformationTheory.Law
 
-open Finset Filter Real
+open Finset Real
 open scoped Classical
 
 variable {Ω Γ I : Type} [Fintype Ω]

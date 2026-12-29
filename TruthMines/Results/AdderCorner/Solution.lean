@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.AdderCorner.Statement
 import TruthMines.Results.AdderCorner.Projection
+public import TruthMines.Core.InformationTheory.DyadicLog
 
 /-!
 # Unbalanced uniquely decodable code pairs

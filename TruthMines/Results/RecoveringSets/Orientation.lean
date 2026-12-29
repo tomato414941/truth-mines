@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.InformationTheory.SubsetEntropy
+public import TruthMines.Core.InformationTheory.FiniteEntropy
 
 /-!
 # Recovering an ordered pair by supplying its orientation
