@@ -14,7 +14,7 @@ permutation-word constructions.
 The modules contain the original proof machinery used by
 `TransitiveReset`, `OrbitReset`, and `SubcubicSynchronization`, now in a
 single Core namespace. The single-letter defect bound, singular-letter cost estimates, recursive reset thresholds,
-placement arguments, and final estimates remain in the result packages.
+result-specific placement applications, and final estimates remain in the result packages.
 
 The shared support-elimination and weighted subset placement machinery is in
 [Placement/](Placement/README.md).

@@ -23,7 +23,7 @@ def Defect {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α) (d : 
 def rate (r : ℕ) := (2 ^ r) ^ 2 + 1
 
 def threshold (r q : ℕ) :=
-  saving r q * limit r (2 ^ r) (rate r * r) (saving r q) (2 ^ r + 1)
+  cut r (rate r) q
 
 /-! ## Claims -/
 

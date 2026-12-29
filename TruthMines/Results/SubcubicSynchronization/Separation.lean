@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Automata.PermutationWords.Placement.Means
+public import TruthMines.Results.SubcubicSynchronization.Means
 public import TruthMines.Results.SubcubicSynchronization.Mass
 public import Mathlib.Algebra.Order.Floor.Semiring
 

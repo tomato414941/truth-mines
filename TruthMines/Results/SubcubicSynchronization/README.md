@@ -120,7 +120,7 @@ the estimate above gives $|D p(Fu^{-1})-Dz|\le1$ throughout $L$.
 Each atom can be steered into $F$ within $n$ letters by transitivity,
 so $p_x\le z+1\le 1000k+2$. Set $g_x=\lfloor Dp_x\rfloor$.
 
-[Weights](../../Core/Automata/PermutationWords/Placement/Weights.lean) and [Means](../../Core/Automata/PermutationWords/Placement/Means.lean) apply the
+[Weights](Weights.lean) and [Means](Means.lean) apply the
 [permutation cost elimination](../../Core/Automata/PermutationWords/Placement/Iteration.lean)
 to $g$ and its complement in $D(1000k+2)$. The weighted table is the
 sum of the original costs of missing the complements of singletons,
