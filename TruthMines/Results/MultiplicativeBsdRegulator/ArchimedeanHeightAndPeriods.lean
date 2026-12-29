@@ -1336,7 +1336,8 @@ theorem exists_XE_eq_of_not_mem {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHa
     change t / (t ^ 2 * XE ω₁ q t - x₀ * t ^ 2) = t⁻¹ • (g (0 + t) - g 0)
     rw [zero_add, hg0, sub_zero]
     dsimp only [g]
-    rw [ite_eq_right ht_Λ, smul_eq_mul]
+    have ht_Λ' : t ∉ Λ := ht_Λ
+    rw [ite_eq_right ht_Λ', smul_eq_mul]
     field_simp [ht_ne', hsub_ne]
   have hg_diff : Differentiable ℂ g := by
     intro z₀
