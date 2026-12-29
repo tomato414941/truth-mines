@@ -443,7 +443,7 @@ structure IsOddOrderFiniteSubgroup {A B : K}
   add_mem : ∀ {P Q}, P ∈ G → Q ∈ G → P + Q ∈ G
   ne_neg_of_ne_zero : ∀ {Q}, Q ∈ G → Q ≠ 0 → Q ≠ -Q
 
-/-- Set `S = { x(Q) : Q ∈ G \ {0} }` of distinct `x`-coordinates of nonzero points of `G`. -/
+/-- Set `S = { x(Q) : Q ∈ G \ {0} }` of distinct `x`-coordinates of nonidentity points of `G`. -/
 def veluXCoordSet {A B : K} (G : Finset (shortWeierstrassCurve A B).toAffine.Point) :
     Finset K :=
   (G.erase 0).image shortPointX
@@ -710,7 +710,7 @@ theorem curvePowerPair_eval (f E₀ : K[X]) (c₀ : K) (j : ℕ) {x y : K}
           rw [ih, hy, sub_self, mul_zero, add_zero, pow_succ]
 
 /-- **Exact Vanishing of Vélu's Residual Polynomial over Algebraically Closed Fields**:
-For any odd-order finite subgroup `G` of `shortWeierstrassCurve A B` over `[IsAlgClosed K]`,
+For any odd-order finite subgroup `G` of `shortWeierstrassCurve A B` over an algebraically closed field `K` of characteristic zero,
 `veluResidualPoly (veluXCoordSet G) A B = 0`. -/
 theorem veluResidualPoly_eq_zero_of_isAlgClosed [IsAlgClosed K] {A B : K}
     {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
