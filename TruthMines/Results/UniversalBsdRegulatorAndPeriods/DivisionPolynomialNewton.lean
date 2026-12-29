@@ -4412,7 +4412,7 @@ theorem irreducible_ordinary_criterion
     exact ⟨γ_hyp, hγ_GK, hγ_mod1, hγ_det1, hγ_tr_ne2,
       padicTorsionMat_trace_ne_neg_two_of_mod_one hℓ5 Ψ_ord hcompat hγ_mod1⟩
   · push Not at hbc0
-    have hbc_dvd : ∃ b'_c : ℤ_[ℓ], b_c = (ℓ : ℤ_[ℓ]) * b'_c := by
+    have hbc_dvd : (ℓ : ℤ_[ℓ]) ∣ b_c := by
       simpa only [Nat.zero_add, pow_one] using (toZModEllLvl_eq_zero_iff_dvd ℓ 0 b_c).mp hbc0
     obtain ⟨b'_c, hb'_c⟩ := hbc_dvd
     have : IsDomain (ZMod (ellLvl ℓ 0)) := inferInstanceAs (IsDomain (ZMod ℓ))
