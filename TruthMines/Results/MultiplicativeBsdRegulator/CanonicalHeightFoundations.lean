@@ -25,6 +25,7 @@ on elliptic curves `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`):
   homogeneity), together with `det_add_single_zero_zero` for rank-`1` `(0, 0)`-cofactor expansion.
 * `neronTateHeight_variableChange` and `bsdRegulator_variableChange`: exact invariance of canonical
   heights, pairings, and subgroup regulators under arbitrary rational Weierstrass `VariableChange`s.
+
 The independent rational denominator arithmetic is shared in Core's
 `EllipticArithmetic.ShortRationalDenominators`.
 

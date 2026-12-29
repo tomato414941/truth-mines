@@ -244,6 +244,25 @@ theorem short_two_nsmul_coords (A B : ℤ)
   rw [two_nsmul, Point.add_self_of_Y_ne hy_neg]
   simp only [E, haddX]
 
+private theorem short_doubling_x_fraction (A B : ℤ) (x y : ℚ) (d : ℕ)
+    (hd_pos : 0 < d) (hxd_eq : x.den = d ^ 2) (hyd_eq : y.den = d ^ 3)
+    (hy_num_ne0 : y.num ≠ 0) :
+    ((x ^ 2 - (A : ℚ)) ^ 2 - 8 * (B : ℚ) * x) / (4 * y ^ 2) =
+      (((x.num ^ 2 - A * (d : ℤ) ^ 4) ^ 2 - 8 * B * x.num * (d : ℤ) ^ 6 : ℤ) : ℚ) /
+        (((2 * y.num * (d : ℤ) : ℤ) : ℚ) ^ 2) := by
+  have hx_eq : x = (x.num : ℚ) / ((d : ℚ) ^ 2) := by
+    calc x = (x.num : ℚ) / (x.den : ℚ) := x.num_div_den.symm
+      _ = (x.num : ℚ) / ((d : ℚ) ^ 2) := by rw [hxd_eq]; push_cast; rfl
+  have hy_eq : y = (y.num : ℚ) / ((d : ℚ) ^ 3) := by
+    calc y = (y.num : ℚ) / (y.den : ℚ) := y.num_div_den.symm
+      _ = (y.num : ℚ) / ((d : ℚ) ^ 3) := by rw [hyd_eq]; push_cast; rfl
+  have hd_ne : (d : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hd_pos.ne'
+  have hynum_ne : (y.num : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hy_num_ne0
+  rw [hx_eq, hy_eq]
+  push_cast
+  field_simp [hd_ne, hynum_ne]
+  ring
+
 /-- When `2^(e + 1) ∣ shortDen A B Q`, `Q` is non-zero with `y(Q) ≠ 0`, and doubling `Q` raises the
 `2`-adic valuation of `shortDen A B` by at least `1` (`2^(e + 2) ∣ shortDen A B (2 • Q)`). -/
 theorem shortDen_two_pow_succ_dvd_two_nsmul (A B : ℤ)
@@ -259,7 +278,7 @@ theorem shortDen_two_pow_succ_dvd_two_nsmul (A B : ℤ)
         _ ≤ 2 ^ (e + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     exact absurd (Nat.le_of_dvd one_pos h1) (by omega)
   | some x y hns =>
-    obtain ⟨hd_pos, hxd_eq, hyd_eq, hcop_x, hcop_y, hcurve⟩ :=
+    obtain ⟨hd_pos, hxd_eq, hyd_eq, hcop_x, hcop_y, _⟩ :=
       short_point_den_structure A B hns
     set d : ℕ := y.den / x.den
     have hd_def : shortDen A B (Point.some x y hns) = d := rfl
@@ -267,18 +286,8 @@ theorem shortDen_two_pow_succ_dvd_two_nsmul (A B : ℤ)
     have h2_dvd_d : 2 ∣ d := (pow_dvd_pow 2 (Nat.succ_pos e)).trans hdvd
     have hy_num_ne0 : y.num ≠ 0 := by
       intro hy0
-      rw [hy0] at hcurve
-      have h2_dvd_x3 : (2 : ℤ) ∣ x.num ^ 3 := by
-        have h2Z : (2 : ℤ) ∣ (d : ℤ) := Int.ofNat_dvd.mpr h2_dvd_d
-        have hsum : x.num ^ 3 = -(A * x.num * (d : ℤ) ^ 4 + B * (d : ℤ) ^ 6) := by linarith
-        rw [hsum]
-        exact dvd_neg.mpr (dvd_add
-          (dvd_mul_of_dvd_right (dvd_pow h2Z (by norm_num)) _)
-          (dvd_mul_of_dvd_right (dvd_pow h2Z (by norm_num)) _))
-      have h2_dvd_x : (2 : ℤ) ∣ x.num :=
-        (Nat.prime_iff_prime_int.mp Nat.prime_two).dvd_of_dvd_pow h2_dvd_x3
       exact (Nat.prime_iff_prime_int.mp Nat.prime_two).not_isUnit
-        (hcop_x.isUnit_of_dvd' h2_dvd_x (Int.ofNat_dvd.mpr h2_dvd_d))
+        (hcop_y.isUnit_of_dvd' (by simp [hy0]) (Int.ofNat_dvd.mpr h2_dvd_d))
     have hy_ne0 : y ≠ 0 := by
       intro hy0
       exact hy_num_ne0 (by simp [hy0])
@@ -297,21 +306,8 @@ theorem shortDen_two_pow_succ_dvd_two_nsmul (A B : ℤ)
       push_cast
       exact mul_ne_zero (mul_ne_zero (by norm_num) (Int.cast_ne_zero.mpr hy_num_ne0))
         (Nat.cast_ne_zero.mpr hd_pos.ne')
-    have hx₂_frac : x₂ = (Φ : ℚ) / ((D : ℚ) ^ 2) := by
-      have hx_eq : x = (x.num : ℚ) / ((d : ℚ) ^ 2) := by
-        calc x = (x.num : ℚ) / (x.den : ℚ) := x.num_div_den.symm
-          _ = (x.num : ℚ) / ((d : ℚ) ^ 2) := by rw [hxd_eq]; push_cast; rfl
-      have hy_eq : y = (y.num : ℚ) / ((d : ℚ) ^ 3) := by
-        calc y = (y.num : ℚ) / (y.den : ℚ) := y.num_div_den.symm
-          _ = (y.num : ℚ) / ((d : ℚ) ^ 3) := by rw [hyd_eq]; push_cast; rfl
-      have hd_ne : (d : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hd_pos.ne'
-      have hynum_ne : (y.num : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hy_num_ne0
-      dsimp only [x₂]
-      rw [hx_eq, hy_eq]
-      dsimp only [Φ, D]
-      push_cast
-      field_simp [hd_ne, hynum_ne]
-      ring
+    have hx₂_frac : x₂ = (Φ : ℚ) / ((D : ℚ) ^ 2) :=
+      short_doubling_x_fraction A B x y d hd_pos hxd_eq hyd_eq hy_num_ne0
     have hx₂_cross : x₂.num * D ^ 2 = Φ * (x₂.den : ℤ) := by
       have hx₂d_ne : (x₂.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr x₂.den_nz
       have hq : (x₂.num : ℚ) / (x₂.den : ℚ) = (Φ : ℚ) / ((D : ℚ) ^ 2) :=
@@ -403,14 +399,6 @@ theorem shortDen_two_nsmul_eq_of_bad_primes_dvd (A B : ℤ)
       q ∣ shortDen A B Q) :
     shortDen A B ((2 : ℕ) • Q) =
       2 * (shortYNum A B Q).natAbs * shortDen A B Q := by
-  have hdisc_ne0 : 4 * A ^ 3 + 27 * B ^ 2 ≠ 0 := by
-    intro h0
-    have hΔ : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).Δ = 0 := by
-      have hcast : (4 * (A : ℚ) ^ 3 + 27 * (B : ℚ) ^ 2) = 0 := by exact_mod_cast h0
-      simp only [WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-        WeierstrassCurve.b₆, WeierstrassCurve.b₈, shortWeierstrassCurve]
-      linarith
-    exact hEll.isUnit.ne_zero hΔ
   have h2_dvd_Q : 2 ∣ shortDen A B Q :=
     hbad 2 Nat.prime_two (dvd_mul_right 2 _)
   cases Q with
@@ -418,25 +406,15 @@ theorem shortDen_two_nsmul_eq_of_bad_primes_dvd (A B : ℤ)
     have hle := Nat.le_of_dvd one_pos h2_dvd_Q
     omega
   | some x y hns =>
-    obtain ⟨hd_pos, hxd_eq, hyd_eq, hcop_x, _, hcurve⟩ :=
+    obtain ⟨hd_pos, hxd_eq, hyd_eq, hcop_x, hcop_y, hcurve⟩ :=
       short_point_den_structure A B hns
     set d : ℕ := y.den / x.den
     have hd_def : shortDen A B (Point.some x y hns) = d := rfl
     rw [hd_def] at hbad h2_dvd_Q ⊢
     have hy_num_ne0 : y.num ≠ 0 := by
       intro hy0
-      rw [hy0] at hcurve
-      have h2_dvd_x3 : (2 : ℤ) ∣ x.num ^ 3 := by
-        have h2Z : (2 : ℤ) ∣ (d : ℤ) := Int.ofNat_dvd.mpr h2_dvd_Q
-        have hsum : x.num ^ 3 = -(A * x.num * (d : ℤ) ^ 4 + B * (d : ℤ) ^ 6) := by linarith
-        rw [hsum]
-        exact dvd_neg.mpr (dvd_add
-          (dvd_mul_of_dvd_right (dvd_pow h2Z (by norm_num)) _)
-          (dvd_mul_of_dvd_right (dvd_pow h2Z (by norm_num)) _))
-      have h2_dvd_x : (2 : ℤ) ∣ x.num :=
-        (Nat.prime_iff_prime_int.mp Nat.prime_two).dvd_of_dvd_pow h2_dvd_x3
       exact (Nat.prime_iff_prime_int.mp Nat.prime_two).not_isUnit
-        (hcop_x.isUnit_of_dvd' h2_dvd_x (Int.ofNat_dvd.mpr h2_dvd_Q))
+        (hcop_y.isUnit_of_dvd' (by simp [hy0]) (Int.ofNat_dvd.mpr h2_dvd_Q))
     have hy_ne0 : y ≠ 0 := fun hy0 ↦ hy_num_ne0 (by simp [hy0])
     obtain ⟨hns₂, h2Q⟩ := short_two_nsmul_coords A B hns hy_ne0
     rw [h2Q]
@@ -455,21 +433,8 @@ theorem shortDen_two_nsmul_eq_of_bad_primes_dvd (A B : ℤ)
       dsimp [D]; push_cast
       exact mul_ne_zero (mul_ne_zero (by norm_num) (Int.cast_ne_zero.mpr hy_num_ne0))
         (Nat.cast_ne_zero.mpr hd_pos.ne')
-    have hx₂_frac : x₂ = (Φ : ℚ) / ((D : ℚ) ^ 2) := by
-      have hx_eq : x = (x.num : ℚ) / ((d : ℚ) ^ 2) := by
-        calc x = (x.num : ℚ) / (x.den : ℚ) := x.num_div_den.symm
-          _ = (x.num : ℚ) / ((d : ℚ) ^ 2) := by rw [hxd_eq]; push_cast; rfl
-      have hy_eq : y = (y.num : ℚ) / ((d : ℚ) ^ 3) := by
-        calc y = (y.num : ℚ) / (y.den : ℚ) := y.num_div_den.symm
-          _ = (y.num : ℚ) / ((d : ℚ) ^ 3) := by rw [hyd_eq]; push_cast; rfl
-      have hd_ne : (d : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hd_pos.ne'
-      have hynum_ne : (y.num : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hy_num_ne0
-      dsimp only [x₂]
-      rw [hx_eq, hy_eq]
-      dsimp only [Φ, D]
-      push_cast
-      field_simp [hd_ne, hynum_ne]
-      ring
+    have hx₂_frac : x₂ = (Φ : ℚ) / ((D : ℚ) ^ 2) :=
+      short_doubling_x_fraction A B x y d hd_pos hxd_eq hyd_eq hy_num_ne0
     have hx₂_cross : x₂.num * D ^ 2 = Φ * (x₂.den : ℤ) := by
       have hx₂d_ne : (x₂.den : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr x₂.den_nz
       have hq : (x₂.num : ℚ) / (x₂.den : ℚ) = (Φ : ℚ) / ((D : ℚ) ^ 2) :=
