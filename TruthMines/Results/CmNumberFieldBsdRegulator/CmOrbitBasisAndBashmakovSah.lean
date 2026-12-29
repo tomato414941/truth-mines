@@ -1514,12 +1514,13 @@ theorem exists_cm_bashmakov_sah_heisenberg_elements_nf
       hσ₁_0 (hrep_compat (σ₁ : GQ)) n
     rw [Subgroup.coe_pow, map_pow, Units.val_pow_eq_pow_val]
     exact hpow
-  obtain ⟨a_ns, ha_ns⟩ := FiniteField.exists_nonsquare (F := ZMod ℓ)
-    (by rw [ZMod.ringChar_zmod_n]; omega)
-  have ha_ns_ne : a_ns ≠ 0 := fun h ↦ ha_ns ⟨0, by simp [h]⟩
-  let u_ns : (ZMod ℓ)ˣ := Units.mk0 a_ns ha_ns_ne
-  have hu_ns : ∀ z : ZMod ℓ, z ^ 2 ≠ u_ns.val :=
-    fun z h ↦ ha_ns ⟨z, by simpa [u_ns, pow_two] using h.symm⟩
+  obtain ⟨u_ns, hu_ns⟩ : ∃ u : (ZMod ℓ)ˣ, ∀ z : ZMod ℓ, z ^ 2 ≠ u.val := by
+    obtain ⟨a_ns, ha_ns⟩ := FiniteField.exists_nonsquare (F := ZMod ℓ)
+      (by rw [ZMod.ringChar_zmod_n]; omega)
+    have ha_ns_ne : a_ns ≠ 0 := fun h ↦ ha_ns ⟨0, by simp [h]⟩
+    refine ⟨Units.mk0 a_ns ha_ns_ne, ?_⟩
+    intro z hz
+    exact ha_ns ⟨z, by simpa [pow_two] using hz.symm⟩
   obtain ⟨g_ns, hg_ns_in, hg_ns_cyc⟩ := modCyc_inertia_prime_surjective ι_ℓ u_ns
   let σ_ns : GK L := ⟨resQ ι_ℓ g_ns, (mem_localGal (K := L) (ι := ι_ℓ)).mp (hinertia_le hg_ns_in)⟩
   have hdet_ns : (galoisTorsionRep (Ψ_an 0) (σ_ns : GQ)).val.det = u_ns.val :=

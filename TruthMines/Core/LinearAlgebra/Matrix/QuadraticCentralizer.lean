@@ -4,6 +4,7 @@ module
 public import TruthMines.Core.LinearAlgebra.Matrix.TraceTwo
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Algebra.CharP.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.CharP
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
@@ -28,13 +29,20 @@ theorem det_mulVec_pair {R : Type*} [CommRing R]
       M.det * (w₁ 0 * w₀ 1 - w₁ 1 * w₀ 0) := by
   let W : Matrix (Fin 2) (Fin 2) R := fun i j ↦ if j = 0 then w₁ i else w₀ i
   have h0 (i : Fin 2) : (M * W) i 0 = M.mulVec w₁ i := by
-    simp [W, Matrix.mul_apply, Matrix.mulVec, dotProduct]
+    rw [Matrix.mul_apply, Matrix.mulVec, dotProduct]
+    simp [W]
   have h1 (i : Fin 2) : (M * W) i 1 = M.mulVec w₀ i := by
-    simp [W, Matrix.mul_apply, Matrix.mulVec, dotProduct]
+    rw [Matrix.mul_apply, Matrix.mulVec, dotProduct]
+    simp [W]
   calc
-    _ = (M * W).det := by simp only [Matrix.det_fin_two, h0, h1]
+    _ = (M * W).det := by
+      simp only [Matrix.det_fin_two, h0, h1]
+      ring
     _ = M.det * W.det := Matrix.det_mul M W
-    _ = _ := by simp [W, Matrix.det_fin_two]
+    _ = _ := by
+      rw [Matrix.det_fin_two W]
+      simp only [W, if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0)]
+      ring
 
 /-- Determinant `(c • 1 + d • J).det = c² + t c d + q d²` whenever `J.trace = t` and `J.det = q`. -/
 theorem det_smul_one_add_smul_of_trace_det {R : Type*} [CommRing R] {t q : R}

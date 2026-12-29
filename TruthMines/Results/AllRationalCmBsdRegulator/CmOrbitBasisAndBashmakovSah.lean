@@ -7,7 +7,6 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevel
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.AdelicGl2AndMultiEmbeddingHeisenberg
-public import TruthMines.Results.CmNumberFieldBsdRegulator.CmOrbitBasisAndBashmakovSah
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 
 /-!
@@ -48,7 +47,6 @@ open TruthMines.Core.NumberTheory.Arith.Local
 open TruthMines.Results.MultiplicativeBsdRegulator
 open TruthMines.Results.UniversalBsdRegulatorAndPeriods
 open TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
-open TruthMines.Results.CmNumberFieldBsdRegulator
 open TruthMines.Core.LinearAlgebra.QuadraticCentralizer
 open scoped Matrix BigOperators Polynomial Topology
 
@@ -353,6 +351,7 @@ private lemma genCmMat_pow_ell_add_one_zmod {t : ℤ} {q : ℕ} {ℓ : ℕ} [Fac
     linear_combination hij
   exact pow_card_succ_eq_det_smul_one (J := J₀) (by rw [htr]; exact hJ_pow_ell) c d
 
+set_option maxHeartbeats 1400000 in
 /-- **General-Norm Cartan-Field Bashmakov–Sah Arbitrary-Level Kummer Target Realization Over
 `GK L`**:
 For any `C : RationalModelCmEndoData L A B`, any inert prime `ℓ ≥ 7` with `C.q_norm < ℓ` and
@@ -1358,12 +1357,13 @@ theorem exists_gen_cm_bashmakov_sah_heisenberg_elements_nf
       hσ₁_0 (hrep_compat (σ₁ : GQ)) n
     rw [Subgroup.coe_pow, map_pow, Units.val_pow_eq_pow_val]
     exact hpow
-  obtain ⟨a_ns, ha_ns⟩ := FiniteField.exists_nonsquare (F := ZMod ℓ)
-    (by rw [ZMod.ringChar_zmod_n]; omega)
-  have ha_ns_ne : a_ns ≠ 0 := fun h ↦ ha_ns ⟨0, by simp [h]⟩
-  let u_ns : (ZMod ℓ)ˣ := Units.mk0 a_ns ha_ns_ne
-  have hu_ns : ∀ z : ZMod ℓ, z ^ 2 ≠ u_ns.val :=
-    fun z h ↦ ha_ns ⟨z, by simpa [u_ns, pow_two] using h.symm⟩
+  obtain ⟨u_ns, hu_ns⟩ : ∃ u : (ZMod ℓ)ˣ, ∀ z : ZMod ℓ, z ^ 2 ≠ u.val := by
+    obtain ⟨a_ns, ha_ns⟩ := FiniteField.exists_nonsquare (F := ZMod ℓ)
+      (by rw [ZMod.ringChar_zmod_n]; omega)
+    have ha_ns_ne : a_ns ≠ 0 := fun h ↦ ha_ns ⟨0, by simp [h]⟩
+    refine ⟨Units.mk0 a_ns ha_ns_ne, ?_⟩
+    intro z hz
+    exact ha_ns ⟨z, by simpa [pow_two] using hz.symm⟩
   obtain ⟨g_ns, hg_ns_in, hg_ns_cyc⟩ := modCyc_inertia_prime_surjective ι_ℓ u_ns
   let σ_ns : GK L := ⟨resQ ι_ℓ g_ns, (mem_localGal (K := L) (ι := ι_ℓ)).mp (hinertia_le hg_ns_in)⟩
   have hdet_ns : (galoisTorsionRep (Ψ_an 0) (σ_ns : GQ)).val.det = u_ns.val :=
