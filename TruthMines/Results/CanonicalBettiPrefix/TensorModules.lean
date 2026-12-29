@@ -10,7 +10,7 @@ namespace TruthMines.Results.CanonicalBettiPrefix
 set_option backward.isDefEq.respectTransparency false
 set_option backward.defeqAttrib.useBackward true
 
-open CategoryTheory ModuleCat Module TruthMines.Core.RingTheory.LocalHomological IsLocalRing AugAlg
+open CategoryTheory CategoryTheory.MonoidalCategory ModuleCat Module TruthMines.Core.RingTheory.LocalHomological IsLocalRing AugAlg
 open scoped TensorProduct
 
 variable (A B : AugAlg)
