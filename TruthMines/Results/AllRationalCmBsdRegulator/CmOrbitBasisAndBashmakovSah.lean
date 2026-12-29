@@ -1183,32 +1183,10 @@ theorem exists_gen_cm_bashmakov_sah_heisenberg_elements_nf
   have hJ_compat : ∀ n : ℕ,
       (J_mat (n + 1)).map (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) = J_mat n := by
     intro n
-    let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
-    have hdvd : ellLvl ℓ n ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_succ ℓ n
-    have hquot : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
-      Nat.mul_div_right ℓ (ellLvl_pos hℓ.pos n)
-    ext a b
-    set col_b := (J_mat (n + 1)).mulVec (Pi.single b 1)
-    have hpt_hi : (Ψ_an (n + 1) col_b).1 = C.φ_qb (Ψ_an (n + 1) (Pi.single b 1)).1 :=
-      hJ_spec (n + 1) (Pi.single b 1)
-    have hpt_lo := congrArg (fun P ↦ ℓ • P) hpt_hi
-    rw [← map_nsmul C.φ_qb] at hpt_lo
-    have hlhs : ℓ • (Ψ_an (n + 1) col_b).1 = (Ψ_an n (fun j ↦ φ (col_b j))).1 := by
-      have h1 := D₀.div_nsmul_torsionHom hdvd col_b
-      rwa [hquot] at h1
-    have hrhs : ℓ • (Ψ_an (n + 1) (Pi.single b 1)).1 = (Ψ_an n (Pi.single b 1)).1 := by
-      have h1 := D₀.div_nsmul_torsionHom hdvd (Pi.single b (1 : ZMod (ellLvl ℓ (n + 1))))
-      rw [hquot] at h1
-      refine h1.trans (congrArg Subtype.val (congrArg (D₀.torsionHom (ellLvl ℓ n)) ?_))
-      ext j; by_cases hj : j = b <;> simp [hj]
-    rw [hlhs, hrhs, ← hJ_spec n (Pi.single b 1)] at hpt_lo
-    have hvec := (Ψ_an n).injective (Subtype.ext hpt_lo)
-    have ha := congrFun hvec a
-    rw [Matrix.mulVec_single_one] at ha
-    have hcol_a : col_b a = J_mat (n + 1) a b := by
-      dsimp [col_b]; rw [Matrix.mulVec_single_one]; rfl
-    change φ (J_mat (n + 1) a b) = J_mat n a b
-    rw [← hcol_a]; exact ha
+    apply matrix_map_ellLvl_of_nsmul Ψ_an J_mat C.φ_qb hJ_spec n
+    intro v
+    have h := D₀.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v
+    rwa [Nat.mul_div_right ℓ (ellLvl_pos hℓ.pos n)] at h
   have hJ_comm : ∀ (n : ℕ) (g : GK L),
       (galoisTorsionRep (Ψ_an n) (g : GQ)).val * J_mat n =
         J_mat n * (galoisTorsionRep (Ψ_an n) (g : GQ)).val := by

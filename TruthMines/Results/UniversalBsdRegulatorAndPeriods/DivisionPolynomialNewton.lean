@@ -1335,26 +1335,29 @@ theorem exists_compatible_torsion_tower_and_det_ellLvl
   let Ψ_ref (n : ℕ) : (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
       torsionAddSubgroup (Affine.baseChange E.toAffine qbar) (ellLvl ℓ n) :=
     (Ψ_d n).trans (torsMap n)
-  have hΨ_ref_step : ∀ (n : ℕ) (b : Fin 2),
-      ℓ • (Ψ_ref (n + 1) (Pi.single b 1)).1 = (Ψ_ref n (Pi.single b 1)).1 := by
-    intro n b
+  have hΨ_ref_div : ∀ (n : ℕ) (v : Fin 2 → ZMod (ellLvl ℓ (n + 1))),
+      ℓ • (Ψ_ref (n + 1) v).1 = (Ψ_ref n (fun j ↦ (v j).cast)).1 := by
+    intro n v
     have hℓ_pos : 0 < ℓ := Nat.pos_of_ne_zero (NeZero.ne ℓ)
     have hdvd : ellLvl ℓ n ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_succ ℓ n
     have hquot : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
       Nat.mul_div_right ℓ (ellLvl_pos hℓ_pos n)
-    change ℓ • ptMap (Ψ_d (n + 1) (Pi.single b 1)).1 = ptMap (Ψ_d n (Pi.single b 1)).1
+    change ℓ • ptMap (Ψ_d (n + 1) v).1 = ptMap (Ψ_d n (fun j ↦ (v j).cast)).1
     rw [← map_nsmul]
-    refine congrArg ptMap ?_
-    have h1 := D_d.div_nsmul_torsionHom hdvd (Pi.single b (1 : ZMod (ellLvl ℓ (n + 1))))
-    rw [hquot] at h1
-    refine h1.trans (congrArg Subtype.val (congrArg (D_d.torsionHom (ellLvl ℓ n)) ?_))
+    apply congrArg ptMap
+    have h1 := D_d.div_nsmul_torsionHom hdvd v
+    rwa [hquot] at h1
+  have hΨ_ref_step : ∀ (n : ℕ) (b : Fin 2),
+      ℓ • (Ψ_ref (n + 1) (Pi.single b 1)).1 = (Ψ_ref n (Pi.single b 1)).1 := by
+    intro n b
+    refine (hΨ_ref_div n (Pi.single b 1)).trans
+      (congrArg Subtype.val (congrArg (Ψ_ref n) ?_))
     ext j; by_cases hj : j = b <;> simp [hj]
   have hΨ_ref_compat : ∀ (σ : GQ) (n : ℕ),
       (galoisTorsionRep (Ψ_ref (n + 1)) σ).val.map
         (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
-      (galoisTorsionRep (Ψ_ref n) σ).val := by
-    intro σ n
-    exact galoisTorsionRep_map_ellLvl_of_basis_step Ψ_ref n (hΨ_ref_step n) σ
+      (galoisTorsionRep (Ψ_ref n) σ).val :=
+    fun σ n ↦ galoisTorsionRep_map_ellLvl_of_nsmul Ψ_ref n (hΨ_ref_div n) σ
   refine ⟨⟨Ψ_ref, hΨ_ref_step, hΨ_ref_compat⟩, fun n Ψ_n σ ↦ ?_⟩
   have : NeZero (ellLvl ℓ n) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
   have hσ_u : σ u_qb = u_qb ∨ σ u_qb = -u_qb :=

@@ -4,15 +4,14 @@ module
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 import Mathlib.Tactic.Abel
-import Mathlib.Tactic.FinCases
 
 /-!
 # Compatible finite torsion basis towers
 
-The existing analytic division maps have an identical prime-power lifting
-argument over the actual elliptic torsion subgroup. A compatible basis tower
-also gives the actual finite Galois matrix reduction. These are the common
-algebraic parts of the existing rational, number-field and CM proofs.
+An injective compatible family of torsion coordinates extends a basis at the
+initial level to every prime-power level. Division-compatible bases imply
+residue-compatible matrices for additive endomorphisms, in particular the
+actual finite Galois representations.
 -/
 
 public noncomputable section
@@ -85,8 +84,44 @@ theorem torsionHom_bijective_ellLvl_of_baseEquiv
     rw [map_add, AddSubgroup.coe_add, hmul n u, hu]
     dsimp; abel
 
-/-- Scalar division between actual torsion bases implies finite-level
-compatibility of the associated Galois matrices. -/
+/-- Division-compatible torsion bases give residue-compatible coordinate
+matrices for an additive endomorphism. -/
+theorem matrix_map_ellLvl_of_nsmul
+    {F : Type*} [Field F] [DecidableEq F] {W : WeierstrassCurve.Affine F}
+    {ℓ : ℕ} [NeZero ℓ]
+    (Ψ : ∀ n : ℕ, (Fin 2 → ZMod (ellLvl ℓ n)) ≃+ torsionAddSubgroup W (ellLvl ℓ n))
+    (M : ∀ n : ℕ, Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ n)))
+    (f : W.Point →+ W.Point)
+    (hM : ∀ (n : ℕ) (v : Fin 2 → ZMod (ellLvl ℓ n)),
+      (Ψ n ((M n).mulVec v)).1 = f (Ψ n v).1)
+    (n : ℕ)
+    (hstep : ∀ v : Fin 2 → ZMod (ellLvl ℓ (n + 1)),
+      ℓ • (Ψ (n + 1) v).1 = (Ψ n (fun j ↦ (v j).cast)).1) :
+    (M (n + 1)).map (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) = M n := by
+  let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
+  ext a b
+  set col_b := (M (n + 1)).mulVec (Pi.single b 1)
+  have hpt_hi : (Ψ (n + 1) col_b).1 = f (Ψ (n + 1) (Pi.single b 1)).1 :=
+    hM (n + 1) (Pi.single b 1)
+  have hpt_lo := congrArg (fun P ↦ ℓ • P) hpt_hi
+  rw [← map_nsmul f] at hpt_lo
+  have hlhs : ℓ • (Ψ (n + 1) col_b).1 = (Ψ n (fun j ↦ φ (col_b j))).1 :=
+    hstep col_b
+  have hrhs : ℓ • (Ψ (n + 1) (Pi.single b 1)).1 = (Ψ n (Pi.single b 1)).1 := by
+    have h := hstep (Pi.single b 1)
+    refine h.trans (congrArg Subtype.val (congrArg (Ψ n) ?_))
+    ext j; by_cases hj : j = b <;> simp [hj]
+  rw [hlhs, hrhs, ← hM n (Pi.single b 1)] at hpt_lo
+  have hvec := (Ψ n).injective (Subtype.ext hpt_lo)
+  have ha := congrFun hvec a
+  rw [Matrix.mulVec_single_one] at ha
+  have hcol_a : col_b a = M (n + 1) a b := by
+    dsimp [col_b]; rw [Matrix.mulVec_single_one]; rfl
+  change φ (M (n + 1) a b) = M n a b
+  rw [← hcol_a]; exact ha
+
+/-- The finite Galois representation matrices reduce when the actual elliptic
+torsion bases are compatible under scalar division. -/
 theorem galoisTorsionRep_map_ellLvl_of_nsmul
     {W : WeierstrassCurve ℚ} {ℓ : ℕ} [NeZero ℓ]
     (Ψ : ∀ n : ℕ, (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
@@ -98,69 +133,9 @@ theorem galoisTorsionRep_map_ellLvl_of_nsmul
     (galoisTorsionRep (Ψ (n + 1)) σ).val.map
       (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
     (galoisTorsionRep (Ψ n) σ).val := by
-  let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
-  ext a b
-  set col_b := (galoisTorsionRep (Ψ (n + 1)) σ).val.mulVec (Pi.single b 1)
-  have hpt_hi : Point.map σ.toAlgHom (Ψ (n + 1) (Pi.single b 1)).1 =
-      (Ψ (n + 1) col_b).1 :=
-    (galoisTorsionRep_mulVec_iff (Ψ (n + 1)) σ (Pi.single b 1) col_b).mp rfl
-  have hpt_lo := congrArg (fun P ↦ ℓ • P) hpt_hi
-  rw [← map_nsmul] at hpt_lo
-  have hlhs : ℓ • (Ψ (n + 1) (Pi.single b 1)).1 = (Ψ n (Pi.single b 1)).1 := by
-    have h := hstep (Pi.single b 1)
-    refine h.trans (congrArg Subtype.val (congrArg (Ψ n) ?_))
-    ext j; by_cases hj : j = b <;> simp [hj]
-  have hrhs : ℓ • (Ψ (n + 1) col_b).1 = (Ψ n (fun j ↦ φ (col_b j))).1 :=
-    hstep col_b
-  rw [hlhs, hrhs] at hpt_lo
-  have hmv_lo := (galoisTorsionRep_mulVec_iff (Ψ n) σ (Pi.single b 1)
-    (fun j ↦ φ (col_b j))).mpr hpt_lo
-  have ha := congrFun hmv_lo a
-  rw [Matrix.mulVec_single_one] at ha
-  have hcol_a : col_b a = (galoisTorsionRep (Ψ (n + 1)) σ).val a b := by
-    dsimp [col_b]; rw [Matrix.mulVec_single_one]; rfl
-  change φ ((galoisTorsionRep (Ψ (n + 1)) σ).val a b) =
-    (galoisTorsionRep (Ψ n) σ).val a b
-  rw [← hcol_a]; exact ha.symm
-
-/-- It suffices to know scalar division on the two displayed basis vectors. -/
-theorem galoisTorsionRep_map_ellLvl_of_basis_step
-    {W : WeierstrassCurve ℚ} {ℓ : ℕ} [NeZero ℓ]
-    (Ψ : ∀ n : ℕ, (Fin 2 → ZMod (ellLvl ℓ n)) ≃+
-      torsionAddSubgroup (Affine.baseChange W.toAffine qbar) (ellLvl ℓ n))
-    (n : ℕ)
-    (hstep : ∀ b : Fin 2, ℓ • (Ψ (n + 1) (Pi.single b 1)).1 =
-      (Ψ n (Pi.single b 1)).1)
-    (σ : GQ) :
-    (galoisTorsionRep (Ψ (n + 1)) σ).val.map
-      (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
-    (galoisTorsionRep (Ψ n) σ).val := by
-  apply galoisTorsionRep_map_ellLvl_of_nsmul Ψ n ?_ σ
-  intro v
-  let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
-  change ℓ • (Ψ (n + 1) v).1 = (Ψ n (fun j ↦ φ (v j))).1
-  have hv_hi : v = v 0 • Pi.single 0 1 + v 1 • Pi.single 1 1 := by
-    ext j; fin_cases j <;> simp
-  have hv_lo : (fun j ↦ φ (v j)) =
-      φ (v 0) • Pi.single 0 1 + φ (v 1) • Pi.single 1 1 := by
-    ext j; fin_cases j <;> simp
-  conv_lhs => rw [hv_hi]
-  rw [map_add, AddSubgroup.coe_add, nsmul_add,
-    show v 0 • (Pi.single (0 : Fin 2) (1 : ZMod (ellLvl ℓ (n + 1)))) =
-      (v 0).val • Pi.single 0 1 by ext j; simp [nsmul_eq_mul],
-    show v 1 • (Pi.single (1 : Fin 2) (1 : ZMod (ellLvl ℓ (n + 1)))) =
-      (v 1).val • Pi.single 1 1 by ext j; simp [nsmul_eq_mul],
-    map_nsmul, map_nsmul, AddSubgroup.coe_nsmul, AddSubgroup.coe_nsmul,
-    smul_comm ℓ (v 0).val, smul_comm ℓ (v 1).val,
-    hstep 0, hstep 1]
-  conv_rhs => rw [hv_lo]
-  rw [map_add, AddSubgroup.coe_add,
-    show φ (v 0) • (Pi.single (0 : Fin 2) (1 : ZMod (ellLvl ℓ n))) =
-      ((v 0).val : ZMod (ellLvl ℓ n)) • Pi.single 0 1 by
-        ext j; simp [φ, ZMod.castHom_apply],
-    show φ (v 1) • (Pi.single (1 : Fin 2) (1 : ZMod (ellLvl ℓ n))) =
-      ((v 1).val : ZMod (ellLvl ℓ n)) • Pi.single 1 1 by
-        ext j; simp [φ, ZMod.castHom_apply]]
-  simp only [Nat.cast_smul_eq_nsmul, map_nsmul, AddSubgroup.coe_nsmul]
+  apply matrix_map_ellLvl_of_nsmul Ψ (fun m ↦ (galoisTorsionRep (Ψ m) σ).val)
+    (Affine.Point.map (W' := W.toAffine) σ.toAlgHom) ?_ n hstep
+  intro m v
+  exact ((galoisTorsionRep_mulVec_iff (Ψ m) σ v _).mp rfl).symm
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic
