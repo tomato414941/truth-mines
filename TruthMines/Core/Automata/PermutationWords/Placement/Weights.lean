@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Placement
+public import TruthMines.Core.Automata.PermutationWords.Placement.Average
 
 /-!
 # Additive weights in the permutation placement argument
@@ -15,7 +15,7 @@ independent of the number of states.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords.Placement
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {s t : Finset (Finset Q)} {F : Finset Q} {M L r C : ℕ}
@@ -109,4 +109,4 @@ lemma weighted_costs [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
     ((H.initial_costs G hc (univ.erase x) 1 hr).small I hi hl) (by positivity)
 
 end Groups
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords.Placement

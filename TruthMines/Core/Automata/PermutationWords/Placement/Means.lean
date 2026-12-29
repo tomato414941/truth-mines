@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubcubicSynchronization.Weights
+public import TruthMines.Core.Automata.PermutationWords.Placement.Weights
 
 /-!
 # Approximating a mean on a bounded number of labels
@@ -14,10 +14,7 @@ with a different word.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
-namespace TruthMines.Results.TransitiveReset
-
-def cut (r C q : ℕ) :=
-  saving r q * limit r (2^r) (C*r) (saving r q) (2^r+1)
+namespace TruthMines.Core.Automata.PermutationWords.Placement
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automaton Q α}
     {F : Finset Q} {q r C : ℕ} {g : Q → ℕ}
@@ -87,4 +84,4 @@ lemma high (G : Permutes A) (hc : A.IsStronglyConnected)
   unfold f at *
   linarith only [hl,congrArg (fun t => #F*t) hs,congrArg (fun t => Fintype.card Q*t) hh]
 
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords.Placement

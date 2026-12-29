@@ -17,7 +17,7 @@ term, we keep a budget for its mean whenever the orbit is small.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords.Placement
 
 abbrev Table (Q : Type*) := Finset Q → Finset Q → ℚ
 
@@ -121,4 +121,4 @@ theorem smooth (G : Permutes A) {b : ℚ} {h J : ℕ} (H : Costs A s f c B M L)
     rw [Nat.cast_succ] at he
     linarith only [he,hj,mix_energy G s f w]
 
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords.Placement
