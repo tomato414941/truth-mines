@@ -2561,7 +2561,6 @@ private lemma fiveForm_caseC_A2_Bge6 {B Cu Cw : ℤ}
                 · dsimp [fiveFormVec]; norm_num
                   exact quarter_le_distInt_of_mem_Icc (by norm_num) (by norm_num)
                 · dsimp [fiveFormVec]; norm_num
-                  exact quarter_le_distInt_of_mem_Icc (by norm_num) (by norm_num)
                 · dsimp [fiveFormVec]; push_cast
                   have : ((2 : ℝ) / 2) * (1 / 4) = 1 / 4 := by ring
                   rw [this]; exact quarter_le_distInt_of_mem_Icc (by norm_num) (by norm_num)
@@ -2578,7 +2577,6 @@ private lemma fiveForm_caseC_A2_Bge6 {B Cu Cw : ℤ}
                   have : ((1 / 4 : ℝ) - 3 / 4) / 2 = -(1 / 4 : ℝ) := by ring
                   rw [this, distInt_neg]; exact quarter_le_distInt_of_mem_Icc (by norm_num) (by norm_num)
                 · dsimp [fiveFormVec]; norm_num
-                  exact quarter_le_distInt_of_mem_Icc (by norm_num) (by norm_num)
                 · dsimp [fiveFormVec]; push_cast
                   have : ((2 : ℝ) / 2) * (3 / 4) = 3 / 4 := by ring
                   rw [this]; exact quarter_le_distInt_of_mem_Icc (by norm_num) (by norm_num)
