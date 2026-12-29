@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.AverageTrace.Unit
+public import TruthMines.Results.AverageTrace.Pivot
+public import TruthMines.Core.Analysis.ComplexDirection
 public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 
 /-!
@@ -22,7 +23,7 @@ open scoped ComplexConjugate
 
 variable {δ t q : ℝ} {w u z : ℂ}
 
-open AverageTrace
+open AverageTrace TruthMines.Core.Analysis.ComplexDirection
 
 lemma log_bounds (hz : Disk 0 δ 1 z) (hd : δ ≤ 1/4) :
     z ≠ 0 ∧ ‖Complex.log z‖ ≤ 1 ∧ ‖Complex.log z‖^2 ≤ -(Complex.log z).re := by
@@ -85,9 +86,9 @@ lemma growth (hz : Disk 0 δ 1 z) (hd : δ ≤ 1/4) (ht : 0 < t) (ht' : t ≤ 1/
     (Complex.log z * point w).re ≤ 6*t^2 := by
   obtain ⟨_,hc,he⟩ := log_bounds hz hd
   have hw' := (radii ht ht' hw).1
-  let u := direction w
-  have hh := distance (dir_norm hw') ht ht' hw
-  rw [norm_dir hw'] at hh
+  let u := NormedSpace.normalize w
+  have hh := distance (NormedSpace.norm_normalize (norm_pos_iff.mp hw')) ht ht' hw
+  rw [norm_mul_normalize] at hh
   let x := ‖1+u‖
   let y := ‖Complex.log z‖
   have hx : 0 ≤ x := norm_nonneg _
