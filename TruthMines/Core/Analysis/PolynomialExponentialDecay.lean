@@ -18,7 +18,7 @@ theorem eventually_pow_add_one_mul_exp_neg_le (k : ℕ) {a b : ℝ} (ha : 0 < a)
   have h := ((tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (k:ℝ) a ha).comp hh).mul_const (exp a)
   rw [zero_mul] at h
   filter_upwards [h.eventually (gt_mem_nhds hb)] with n hn
-  simp only [comp_apply, rpow_natCast, mul_assoc, ← exp_add] at hn
+  simp only [Function.comp_apply, rpow_natCast, mul_assoc, ← exp_add] at hn
   rw [show -(n:ℝ) * a = -a * ((n:ℝ)+1) + a by ring]
   exact le_of_lt hn
 

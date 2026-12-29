@@ -81,7 +81,8 @@ theorem retained_small (hp : p ∈ Set.Ioo (0:ℝ) 1) :
     ∀ᶠ n : ℕ in atTop, loss p (retained p : Word n → Prop) ≤ 0.00000000000000000001 := by
   filter_upwards [Core.InformationTheory.BernoulliWord.loss_small hp tol_pos (by norm_num : (0:ℝ) < 0.000000000000000000005),
     Core.Analysis.eventually_pow_add_one_mul_exp_neg_le 2 tol_pos (by norm_num : (0:ℝ) < 0.000000000000000000005)] with n h1 h2
-  exact (retained_loss hp n).trans (by linarith)
+  have h1' : loss p (typical p : Word n → Prop) ≤ 0.000000000000000000005 := h1
+  exact (retained_loss hp n).trans (by linarith [h1', h2])
 
 theorem level_entry {X : Cube n} (hi : Fixed X) (hx : X.PosSemidef)
     (hs : diagonal (mask (retained p)) * X = X) (x : Word n) :
