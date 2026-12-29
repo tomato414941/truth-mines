@@ -32,7 +32,7 @@ theorem spin_symm (p : Word n) : (spin p).IsSymmetric := by
 
 theorem spin_product (p q : Word n) : ∃ c : ℂ, ∀ v,
     spin p (spin q v) = c • spin (p+q) v := by
-  have hp : phase (p+q) ≠ 0 := norm_ne_zero_iff.mp (by rw [phase_norm]; exact one_ne_zero)
+  have hp : phase (p+q) ≠ 0 := phase_ne _
   refine ⟨phase q * (phase p * sign (dotProduct q.2 p.1)) * (phase (p+q))⁻¹, ?_⟩
   intro v
   rw [spin_apply q, map_smul, spin_apply p, pauli_comp, spin_apply, smul_smul, smul_smul,

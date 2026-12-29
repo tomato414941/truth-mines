@@ -2,7 +2,10 @@
 module
 
 public import Mathlib.Analysis.InnerProductSpace.PiL2
-public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.PauliAlgebra
+public import Mathlib.Algebra.CharP.Two
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.Matrix.Mul
+import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
@@ -22,7 +25,6 @@ namespace TruthMines.Core.InformationTheory.Quantum.BinaryWeyl
 
 open Finset Matrix
 open scoped InnerProductSpace
-open TruthMines.Core.InformationTheory.Quantum
 
 abbrev Bits (n : ℕ) := Fin n → ZMod 2
 abbrev Word (n : ℕ) := Bits n × Bits n
@@ -62,10 +64,8 @@ theorem sign_eq_one (a : ZMod 2) :
   rcases binary a with rfl | rfl <;> norm_num [sign]
 
 theorem sign_add (z w : ZMod 2) : sign (z + w) = sign z * sign w := by
-  simp only [sign_eq_one]
-  have h := (zmod2_neg_one_pow_sum (fun i : Fin 2 => ![z,w] i)).symm
-  simp only [Fin.sum_univ_two, Fin.prod_univ_two, Matrix.cons_val_zero, Matrix.cons_val_one] at h
-  exact h
+  rcases binary z with rfl | rfl <;> rcases binary w with rfl | rfl <;>
+    simp [sign, CharTwo.add_self_eq_zero]
 
 theorem opposite_signs (x : ZMod 2) : sign x * sign x = 1 := by
   rw [← sign_add, CharTwo.add_self_eq_zero]

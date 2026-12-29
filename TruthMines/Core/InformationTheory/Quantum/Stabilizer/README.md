@@ -32,5 +32,5 @@ of `Results/StabilizerEnergy` and `Results/StabilizerBarrier`. Its actual
 standard-basis entries are compared with the shared matrix Pauli strings
 using the existing binary coordinate equivalence and explicit phase.
 The character resolution and matrix-coefficient connectivity use the
-same canonical Pauli completeness theorem. The problem-specific maximal
+same canonical Pauli completeness theorem, also used for the zero-state projector\nexpansion in UnboundedAncillaMagicHamiltonians. The problem-specific maximal
 commuting-system predicate remains in the stabilizer energy specification.

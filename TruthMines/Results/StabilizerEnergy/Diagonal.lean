@@ -89,7 +89,7 @@ theorem refine_all (T : Finset (Word n)) (H : Op n)
     intro q hq
     rcases mem_insert.mp hq with rfl | hq
     · exact outcome_definite hw
-    · exact (htu q hq).keep (hc p (mem_insert_self ..) q (mem_insert_of_mem hq)) hw
+    · exact Definite.keep (htu q hq) (hc p (mem_insert_self ..) q (mem_insert_of_mem hq)) hw
 
 theorem diagonalize (T : Finset (Word n)) (H : Op n)
     (ht : ∀ p, p ∈ T ↔ ∀ q ∈ T, Compatible p q)

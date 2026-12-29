@@ -74,7 +74,7 @@ theorem invariant.term {σ : Density n} {i : Fin m} (h : σ.invariant A) (hi : S
     have he : spin p (σ.op x) = σ.op (spin p x) :=
       LinearMap.congr_fun (h p (hi hp)).eq _
     rw [spin_apply, spin_apply, map_smul] at he
-    exact smul_right_injective _ (norm_ne_zero_iff.mp ((phase_norm p).trans_ne one_ne_zero)) he.symm
+    exact smul_right_injective _ (phase_ne p) he.symm
   change _ * _ = _ * _
   apply LinearMap.ext
   intro x
