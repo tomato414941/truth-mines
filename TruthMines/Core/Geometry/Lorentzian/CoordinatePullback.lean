@@ -138,6 +138,20 @@ private theorem partial_pullback_entry (hframe : ∀ u, u = ∑ i, π i u • e 
   simp only [_root_.add_apply, _root_.smul_apply, smul_eq_mul, hcomp, partialAlong]
   ring
 
+/-- Equality of second directional derivatives needs only C²
+regularity at the evaluation point. -/
+omit [Fintype ι] in
+theorem partial_comm_at {f : E → ℝ} {x : E} (h : ContDiffAt ℝ 2 f x) (a b : ι) :
+    partialAlong e a (partialAlong e b f) x = partialAlong e b (partialAlong e a f) x := by
+  have hd : DifferentiableAt ℝ (fderiv ℝ f) x :=
+    (h.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero
+  have hp (i j : ι) : partialAlong e i (partialAlong e j f) x =
+      fderiv ℝ (fderiv ℝ f) x (e i) (e j) := by
+    have hcomp := (ContinuousLinearMap.apply ℝ ℝ (e j)).hasFDerivAt.comp x hd.hasFDerivAt
+    exact congr_arg (fun L => L (e i)) hcomp.fderiv
+  rw [hp, hp]
+  exact h.isSymmSndFDerivAt (by norm_num) (e a) (e b)
+
 variable [DecidableEq ι]
 
 /-- Transformation of a Levi-Civita connection for a smooth local pullback metric.
