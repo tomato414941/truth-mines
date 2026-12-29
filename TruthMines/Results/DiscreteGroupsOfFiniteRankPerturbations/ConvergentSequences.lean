@@ -136,7 +136,7 @@ theorem exists_convergent_of_notMem (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
     (hx₀ : T x₀ - x₀ ∉ finiteDimOrbitSpace 𝒢) :
     ∃ Γ : ℕ → E ≃ₗᵢ[ℝ] E, (∀ n, Γ n ∈ 𝒢 ∧ n ≤ moveRank (Γ n)) ∧
       ∀ m x, ∃ y, Tendsto (fun n => Γ n (Γ m x - x)) (hyperfilter ℕ) (𝓝 y) := by
-  have hDfin := IsFiniteRankIsometry.finiteDimensional_range (hfin T hT)
+  have hDfin : FiniteDimensional ℝ (displacement T).range := (hfin T hT).finiteDimensional_range
   have hNfin : FiniteDimensional ℝ
       ((displacement T).range ⊓ finiteDimOrbitSpace 𝒢 : Submodule ℝ E) :=
     Submodule.finiteDimensional_of_le inf_le_left
@@ -170,7 +170,8 @@ theorem exists_convergent_of_notMem (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
         exact ⟨_, ⟨x, rfl⟩, by rw [displacement_apply, displacement_apply, map_sub, hΓ]⟩
       · rintro ⟨_, ⟨x, rfl⟩, rfl⟩
         exact ⟨U.mkQ x, by rw [displacement_apply, displacement_apply, map_sub, hΓ]⟩
-    have h2 := IsFiniteRankIsometry.finiteDimensional_range (hfin _ (hΓ𝒢 n))
+    have h2 : FiniteDimensional ℝ (displacement (Γ n)).range :=
+      (hfin _ (hΓ𝒢 n)).finiteDimensional_range
     change finrank ℝ (displacement (g n)).range ≤ finrank ℝ (displacement (Γ n)).range
     rw [h1]
     exact Submodule.finrank_map_le _ _

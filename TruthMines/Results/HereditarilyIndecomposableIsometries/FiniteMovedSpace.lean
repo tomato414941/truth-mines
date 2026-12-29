@@ -121,7 +121,8 @@ theorem IsHereditarilyIndecomposable.finiteDimensional_finiteMovedSpace [Complet
   have hUV : U ≤ V := fun u hu => ⟨U, hUfin, hU, hUm, hu⟩
   obtain ⟨h, hh, hhg⟩ := exists_mem_restrictGroup hYinv hg
   have h5 := hR h hh
-  have h6 := (isFiniteRankIsometry_of_mem_restrictGroup hfin h hh).finiteDimensional_range
+  have h6 : FiniteDimensional ℂ (subOne h : Y →ₗ[ℂ] Y).range :=
+    (isFiniteRankIsometry_of_mem_restrictGroup hfin h hh).finiteDimensional_range
   have h7 : U.map ((g.toLinearEquiv : X →ₗ[ℂ] X) - LinearMap.id) ≤
       ((subOne h : Y →L[ℂ] Y) : Y →ₗ[ℂ] Y).range.map Y.subtype := by
     rintro _ ⟨u, hu, rfl⟩

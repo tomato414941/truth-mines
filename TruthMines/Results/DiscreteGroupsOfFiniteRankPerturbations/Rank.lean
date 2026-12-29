@@ -36,8 +36,8 @@ noncomputable def moveRank (g : E ≃ₗᵢ[ℝ] E) : ℕ := finrank ℝ (displa
 
 theorem moveRank_mul_le {g h : E ≃ₗᵢ[ℝ] E} (hg : IsFiniteRankIsometry g)
     (hh : IsFiniteRankIsometry h) : moveRank (g * h) ≤ moveRank g + moveRank h := by
-  have h1 := IsFiniteRankIsometry.finiteDimensional_range hg
-  have h2 := IsFiniteRankIsometry.finiteDimensional_range hh
+  have h1 : FiniteDimensional ℝ (displacement g).range := hg.finiteDimensional_range
+  have h2 : FiniteDimensional ℝ (displacement h).range := hh.finiteDimensional_range
   have h3 : (displacement (g * h)).range ≤ (displacement g).range ⊔ (displacement h).range := by
     rintro _ ⟨x, rfl⟩
     have h4 : displacement (g * h) x = displacement g (h x) + displacement h x := by
@@ -92,8 +92,8 @@ theorem moveRank_lt_moveRank_mul {g h : E ≃ₗᵢ[ℝ] E} (hg : IsFiniteRankIs
     (hh : IsFiniteRankIsometry h) (hh1 : h ≠ 1)
     (hgh : Disjoint (displacement h).range (displacement g).range) :
     moveRank g < moveRank (h * g) := by
-  have hgfin := IsFiniteRankIsometry.finiteDimensional_range hg
-  have hhfin := IsFiniteRankIsometry.finiteDimensional_range hh
+  have hgfin : FiniteDimensional ℝ (displacement g).range := hg.finiteDimensional_range
+  have hhfin : FiniteDimensional ℝ (displacement h).range := hh.finiteDimensional_range
   -- some vector is fixed by `g` and moved by `h`
   obtain ⟨y, hgy, hhy⟩ : ∃ y, g y = y ∧ h y ≠ y := by
     by_contra! hcon

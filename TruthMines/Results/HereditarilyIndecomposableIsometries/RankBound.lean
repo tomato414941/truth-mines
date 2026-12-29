@@ -255,8 +255,10 @@ theorem IsHereditarilyIndecomposable.exists_finrank_range_le [CompleteSpace Y]
     have hq : q ∈ (Subtype.val ⁻¹' rankSet Y R : Set 𝒦) := hV'sub hakV
     exact hq
   have h1 := finrank_range_le_of_mem_rankSet hY.infinite (hfin _ hak) hakR
-  have h2 := (hfin _ hak).finiteDimensional_range
-  have h3 := (hfin _ (𝒢.inv_mem ha)).finiteDimensional_range
+  have h2 : FiniteDimensional ℂ (subOne (a * k) : Y →ₗ[ℂ] Y).range :=
+    (hfin _ hak).finiteDimensional_range
+  have h3 : FiniteDimensional ℂ (subOne a⁻¹ : Y →ₗ[ℂ] Y).range :=
+    (hfin _ (𝒢.inv_mem ha)).finiteDimensional_range
   have h4 : (subOne k : Y →ₗ[ℂ] Y).range ≤ (subOne a⁻¹ : Y →ₗ[ℂ] Y).range ⊔
       (subOne (a * k) : Y →ₗ[ℂ] Y).range.map (a⁻¹.toLinearEquiv : Y →ₗ[ℂ] Y) := by
     rintro _ ⟨y, rfl⟩

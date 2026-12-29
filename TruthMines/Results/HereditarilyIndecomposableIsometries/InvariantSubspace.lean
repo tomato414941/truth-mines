@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.ScalarRestriction
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Lacunary
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.OrthogonalConjugates
 

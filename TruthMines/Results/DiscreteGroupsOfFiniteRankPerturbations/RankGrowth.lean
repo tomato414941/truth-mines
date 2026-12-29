@@ -158,7 +158,7 @@ theorem exists_seq_le_moveRank (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
     | succ k ih =>
       intro n
       obtain ⟨g, hg𝒢, hgD, hgk, hgz⟩ := ih (n + 1)
-      have hgfin := IsFiniteRankIsometry.finiteDimensional_range (hfin g hg𝒢)
+      have hgfin : FiniteDimensional ℝ (displacement g).range := (hfin g hg𝒢).finiteDimensional_range
       obtain ⟨C, hC⟩ := exists_uniform_decay (Q := Q) (displacement g).range (by
         rintro _ ⟨x, rfl⟩
         exact hgD x)

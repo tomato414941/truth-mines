@@ -102,7 +102,8 @@ theorem exists_almostFixesRanges {𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)}
   choose σ hσ𝒢 hσp hσL hσ using step
   let next : ℕ → State → State := fun n W => ⟨W.1 ⊔ (displacement (σ n W)).range, by
     have := W.2.1
-    have := IsFiniteRankIsometry.finiteDimensional_range (hfin _ (hσ𝒢 n W))
+    have : FiniteDimensional ℝ (displacement (σ n W)).range :=
+      (hfin _ (hσ𝒢 n W)).finiteDimensional_range
     infer_instance, sup_le W.2.2 (by
       rintro _ ⟨x, rfl⟩
       exact hσL n W x)⟩
