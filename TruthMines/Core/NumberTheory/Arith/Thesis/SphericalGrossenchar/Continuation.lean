@@ -5,7 +5,7 @@ public import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.Loc
 /-!
 # Spherical Größencharakter Tate continuation
 
-Centered difference integrals, the functional equation, Euler product, entireness of nontrivial characters and the positive residue of the trivial character.
+Centered difference integrals and their functional equation, Euler product, entireness of nontrivial characters and the positive residue of the trivial character.
 -/
 
 open Finset Filter MeasureTheory Set NumberField
@@ -406,21 +406,6 @@ lemma L_analyticAt (ψ : SphericalGrossenchar F) (u : ℂ) (hu : ψ = 1 → u �
 lemma differentiable_L_of_ne_one {ψ : SphericalGrossenchar F} (hψ : ψ ≠ 1) :
     Differentiable ℂ ψ.L :=
   fun u => (ψ.L_analyticAt u (fun h => (hψ h).elim)).differentiableAt
-
-lemma L_eq_zetaCentered_of_ne_one {ψ : SphericalGrossenchar F} (hψ : ψ ≠ 1)
-    {a : Idele F} (ha : Idele.moduleCharacter a ≠ 1)
-    {u : ℂ} (hd : ψ.denom a u ≠ 0) :
-    ψ.L u = ψ.invArch u * (zetaCentered ψ.standard ψ a u / ψ.denom a u) := by
-  have hraw : AnalyticAt ℂ (ψ.rawZ a) u :=
-    (analyticAt_zetaCentered ψ.test_standard ψ a u).div (ψ.analyticAt_denom a u) hd
-  have hZ : ψ.completedZ u = ψ.rawZ a u :=
-    Thesis.mero_eval (ψ.completedZ_nf (mem_univ u)) hraw.meromorphicNFAt
-      (ψ.completedZ_eq_rawZ ha u)
-  have hL : ψ.L u = ψ.invArch u * ψ.completedZ u :=
-    Thesis.mero_eval (ψ.L_meromorphicNFOn (mem_univ u))
-      (((ψ.analyticAt_invArch u).mul (ψ.completedZ_analyticAt u (fun h => (hψ h).elim))).meromorphicNFAt)
-      (ψ.L_eq_nhdsNE u)
-  rw [hL, hZ, rawZ]
 
 lemma L_eq_zetaCentered {ψ : SphericalGrossenchar F}
     {a : Idele F} (ha : Idele.moduleCharacter a ≠ 1)

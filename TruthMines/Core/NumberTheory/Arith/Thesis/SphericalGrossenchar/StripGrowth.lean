@@ -161,6 +161,7 @@ private lemma norm_gammaℝ_inv_strip_le {s : ℂ}
   exact mul_le_mul hG2s_bound hcos_bound (norm_nonneg _)
     (mul_nonneg (by positivity) (by positivity))
 
+/-- Exponential growth control for the reciprocal archimedean product on the convexity strip. -/
 lemma exists_norm_invArch_strip_le (ψ : SphericalGrossenchar F) :
     ∃ C_arch B_arch : ℝ, 0 < C_arch ∧ 0 < B_arch ∧
       ∀ {z : ℂ}, (-1 / 2 : ℝ) ≤ z.re → z.re ≤ 2 → ψ.archNorm + 2 ≤ |z.im| →
@@ -260,6 +261,7 @@ lemma exists_norm_invArch_strip_le (ψ : SphericalGrossenchar F) :
       refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (pow_nonneg hCw_pos.le _)
       nlinarith [abs_nonneg z.im]
 
+/-- Uniform centered-integral bound over modulus parameters in a fixed compact positive interval. -/
 lemma exists_norm_zetaCentered_strip_le {f : Thesis.Tests F} (hf : Thesis.Test f) :
     ∃ C_zc : ℝ, 0 < C_zc ∧
       ∀ (ψ : SphericalGrossenchar F) {b : Idele F},
@@ -546,6 +548,7 @@ lemma exists_norm_zetaCentered_strip_le {f : Thesis.Tests F} (hf : Thesis.Test f
   dsimp only [C_zc]
   linarith
 
+/-- Choose one archimedean idele so that the Tate difference denominator stays away from zero at large ordinate. -/
 lemma exists_single_inf_denom_ge_one (ψ : SphericalGrossenchar F)
     {z : ℂ} (him : ψ.archNorm + 4 ≤ |z.im|) :
     ∃ b : Idele F, Idele.moduleCharacter b ≠ 1 ∧

@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.Complex.PhragmenLindelof
 public import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.StripGrowth
 
 /-!
@@ -86,7 +87,7 @@ theorem uniform_vertical_strip_convexity
     obtain ⟨bz, hbz_ne, hbz1, hbze, hden_ge⟩ := exists_single_inf_denom_ge_one ψ him
     have hden_ne : ψ.denom bz z ≠ 0 :=
       norm_ne_zero_iff.mp (by linarith)
-    have hL_val := ψ.L_eq_zetaCentered_of_ne_one hψ hbz_ne hden_ne
+    have hL_val := L_eq_zetaCentered (ψ := ψ) hbz_ne (fun h => (hψ h).elim) hden_ne
     have hL_le : ‖ψ.L z‖ ≤ C_arch * C_zc * Real.exp (B_arch * |z.im|) := by
       rw [hL_val, norm_mul, norm_div]
       have h1 : ‖ψ.invArch z‖ ≤ C_arch * Real.exp (B_arch * |z.im|) :=

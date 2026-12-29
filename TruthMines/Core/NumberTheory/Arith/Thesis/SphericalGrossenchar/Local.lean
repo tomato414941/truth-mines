@@ -1,17 +1,13 @@
 module
 
-public import Mathlib.Analysis.Complex.AbsMax
-public import Mathlib.Analysis.Complex.PhragmenLindelof
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.Analysis.SpecialFunctions.Log.Summable
-public import Mathlib.FieldTheory.Galois.Basic
 public import TruthMines.Core.NumberTheory.Arith.Adele.Ideal
 public import TruthMines.Core.NumberTheory.Arith.Place.Unramified
 public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
 public import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import TruthMines.Core.NumberTheory.Transcendence.PeriodRelations.Frobenius.CharacterSums
 public import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.Basic
+import all TruthMines.Core.NumberTheory.Arith.Thesis.TrivialFunctionalEquation
 
 /-!
 # Local spherical Größencharakter integrals
@@ -388,46 +384,8 @@ lemma test_standard (ψ : SphericalGrossenchar F) : Thesis.Test ψ.standard wher
 /-- Exact Fourier self-duality of the standard spherical Gaussian at every infinite place
 (both real and complex). -/
 lemma hat_standard_inf (ψ : SphericalGrossenchar F) (w : InfinitePlace F) :
-    (Thesis.hat ψ.standard) (.inf w) = ψ.standard (.inf w) := by
-  change (Place.inf w).fourier ((1 : CFT.Hecke F).standard (.inf w)) =
-    (1 : CFT.Hecke F).standard (.inf w)
-  rcases w.isReal_or_isComplex with hw | hw
-  · rw [CFT.Hecke.standard_real _ hw, CFT.Hecke.parityBit_one,
-      Place.Infinity.fourier_wave_small hw (.inl rfl)]
-    funext x; simp
-  · rw [CFT.Hecke.standard_complex _ hw,
-      Place.Infinity.fourier_complex hw
-        (fun z : ℂ => (Real.exp (-(2 * Real.pi) * ‖z‖ ^ 2) : ℂ))]
-    funext x
-    have hfg := fourier_gaussian_innerProductSpace (V := ℂ) (b := (2 * Real.pi : ℂ))
-      (by simp [Real.pi_pos]) (conj (Place.Infinity.equivComplex hw (2 * x)))
-    have hfun : (fun z : ℂ => (Real.exp (-(2 * Real.pi) * ‖z‖ ^ 2) : ℂ)) =
-        (fun v : ℂ => Complex.exp (-(2 * (Real.pi : ℂ)) * (‖v‖ : ℂ) ^ 2)) := by
-      funext z
-      rw [Complex.ofReal_exp]
-      congr 1; push_cast; ring
-    rw [hfun, hfg]
-    have hfin : (Module.finrank ℝ ℂ : ℂ) = 2 := by
-      rw [Complex.finrank_real_complex]
-      norm_num
-    have hnorm : ‖conj (Place.Infinity.equivComplex hw (2 * x))‖ =
-        2 * ‖Place.Infinity.equivComplex hw x‖ := by
-      rw [Complex.norm_conj, map_mul, map_ofNat, norm_mul, Complex.norm_ofNat]
-    rw [hfin, hnorm]
-    have hpi : (Real.pi : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr Real.pi_ne_zero
-    have hdiv : (Real.pi : ℂ) / (2 * (Real.pi : ℂ)) = (1 / 2 : ℂ) := by field_simp
-    have hpow : ((1 / 2 : ℂ)) ^ ((2 : ℂ) / 2) = (1 / 2 : ℂ) := by norm_num
-    rw [hdiv, hpow]
-    have hexp : -(Real.pi : ℂ) ^ 2 *
-        ((2 * ‖Place.Infinity.equivComplex hw x‖ : ℝ) : ℂ) ^ 2 / (2 * (Real.pi : ℂ)) =
-        -(2 * (Real.pi : ℂ)) * (‖Place.Infinity.equivComplex hw x‖ : ℂ) ^ 2 := by
-      push_cast; field_simp
-    rw [hexp, Complex.ofReal_exp]
-    have hexp_eq : -(2 * (Real.pi : ℂ)) * (‖Place.Infinity.equivComplex hw x‖ : ℂ) ^ 2 =
-        (-(2 * Real.pi) * ‖Place.Infinity.equivComplex hw x‖ ^ 2 : ℝ) := by
-      push_cast; ring
-    rw [hexp_eq]
-    ring
+    (Thesis.hat ψ.standard) (.inf w) = ψ.standard (.inf w) :=
+  Thesis.hat_standard_inf w
 
 
 lemma zetaTwist_apply (ψ : SphericalGrossenchar F) (u : ℂ) (t : Idele F) :

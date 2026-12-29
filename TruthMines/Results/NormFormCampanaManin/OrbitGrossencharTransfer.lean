@@ -1,16 +1,8 @@
 module
 
-public import Mathlib.Analysis.Complex.AbsMax
-public import Mathlib.Analysis.Complex.PhragmenLindelof
-public import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
-public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
-public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 public import Mathlib.FieldTheory.Galois.Basic
 public import TruthMines.Core.NumberTheory.Arith.Adele.Ideal
 public import TruthMines.Core.NumberTheory.Arith.Place.Unramified
-public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
-public import TruthMines.Core.NumberTheory.Arith.Thesis.LTheory
-public import TruthMines.Core.NumberTheory.Transcendence.PeriodRelations.Frobenius.CharacterSums
 public import TruthMines.Results.NormFormCampanaManin.NormTorusHeight
 public import TruthMines.Results.NormFormCampanaManin.OrbitExponent
 public import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.Local

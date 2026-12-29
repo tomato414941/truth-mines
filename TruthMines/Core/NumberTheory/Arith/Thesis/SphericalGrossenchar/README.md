@@ -18,4 +18,12 @@ frequency sum zero. This is distinct from the finite-order `CFT.Hecke F` (whose 
 The four current result packages using the shared theory are NormFormCampanaManin,
 AnisotropicToricMPoints, QuinticDelPezzoOneThreeManin, and VectorGroupMPoints.
 The first package's weight-orbit transfer and pullback remain in its own result module.
+The finite-order `Thesis/Functional.lean` centered Tate machinery has a different character
+type and is not a substitute for the unitary spherical case. The degree-one prime bound in
+`Core/NumberTheory/EuclideanNumberFields/UniformDegreeOnePrimeBound.lean` also contains
+trivial-character strip-growth ingredients, but its bounds have explicit discriminant dependence
+and a different strip and growth rate. We retain that existing proof. The self-dual Gaussian is
+reused directly from the existing trivial-character functional equation. The three supporting
+strip estimates are shared with the convexity module; the circle lemma is private.
+
 This is a consolidation, not a claim of new analytic results or a new model for all Hecke characters.
