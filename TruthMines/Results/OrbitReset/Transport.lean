@@ -19,7 +19,7 @@ positive in at most as many steps as there are colors.
 
 @[expose] public section
 
-open Finset TruthMines.Results.TransitiveReset
+open Finset TruthMines.Results.TransitiveReset TruthMines.Core.Automata.PermutationWords
 open TruthMines.Results.SubcubicSynchronization TruthMines.Core.Automata
 
 namespace TruthMines.Results.OrbitReset

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.OrbitReset.Statement
-public import TruthMines.Results.TransitiveReset.Letters
+public import TruthMines.Core.Automata.PermutationWords.Letters
 
 /-!
 # Averages on the orbits of points and sets
@@ -14,7 +14,7 @@ positions is the sum of the color means on the initial set.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.OrbitReset
 

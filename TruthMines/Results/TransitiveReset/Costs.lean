@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Orbits
+public import TruthMines.Core.Automata.PermutationWords.Orbits
 
 /-!
 # Local costs on positions of subsets
@@ -12,7 +12,7 @@ term, we keep a budget for its mean whenever the orbit is small.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.TransitiveReset
 

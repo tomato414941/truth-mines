@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Statement
-public import TruthMines.Results.TransitiveReset.Orbits
+public import TruthMines.Core.Automata.PermutationWords.Basic
+public import TruthMines.Core.Automata.PermutationWords.Orbits
 
 /-!
 # Permutation letters and the number of singular steps
@@ -17,7 +17,7 @@ exactly the same length.
 
 open Finset TruthMines.Core.Automata
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords
 
 variable {Q α : Type*} (A : Automaton Q α)
 
@@ -128,4 +128,4 @@ lemma Defect.omitted {d : ℕ} (hd : Defect A d) (w : List α) :
     change _ ≤ #(A.image S w) + _
     omega
 
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords

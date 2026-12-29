@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.SubcubicSynchronization.Separation
 public import TruthMines.Results.SubcubicSynchronization.Tests
-public import TruthMines.Results.TransitiveReset.Letters
+public import TruthMines.Core.Automata.PermutationWords.Letters
 
 /-!
 # From approximate mass preservation to exact cardinality
@@ -14,7 +14,7 @@ new preimage, using the remaining time on inverse permutation words.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.SubcubicSynchronization
 

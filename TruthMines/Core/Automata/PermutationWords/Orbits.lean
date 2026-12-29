@@ -19,7 +19,7 @@ bijectively, so every member can be taken to every other member.
 
 open Finset TruthMines.Core.Automata
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords
 
 variable {Q α : Type*} {A : Automaton Q α}
 
@@ -189,4 +189,4 @@ lemma overlap (hc : A.IsStronglyConnected) (h : (I ∩ J).Nonempty) :
   simpa only [sum_const,nsmul_eq_mul,Nat.cast_id] using sum_le_sum hw
 
 end Permutes
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords

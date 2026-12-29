@@ -12,7 +12,7 @@ all proper supersets of parts for exceptional penalties.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.TransitiveReset
 
@@ -73,7 +73,7 @@ theorem groups [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
     obtain ⟨hI,hI'⟩ := lt' I hi
     obtain ⟨hJ,hJ'⟩ := lt' J hj
     have hu : I ∪ J ∈ V := (mv _).mpr ⟨union_subset hI hJ,
-      G.union_small hc hr hg hI hJ (not_disjoint_iff_nonempty_inter.mp hn) hI' hJ'⟩
+      Permutes.union_small G hc hr hg hI hJ (not_disjoint_iff_nonempty_inter.mp hn) hI' hJ'⟩
     exact hne (((mem_filter.mp hi).2 _ hu subset_union_left).symm.trans
       ((mem_filter.mp hj).2 _ hu subset_union_right))
   · exact fun I hi => (ms _).mpr ⟨(lt' I hi).1,I,hi,Subset.refl _⟩
