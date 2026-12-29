@@ -7,14 +7,21 @@ public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Tactic.Linarith
 
 /-!
-# Smooth finite-dimensional parameter dependence of a fixed interval integral
+# Smooth local parameter dependence of a fixed real interval integral
 
-The general all-order theorem from the accepted five-dimensional
-horizon calibration is extracted without changing its hypotheses.
-The four-dimensional polar Hadamard division uses the same theorem.
-The directional derivative calculation uses the native continuous
-linear map evaluation of the interval integral instead of repeating
-the differentiation-under-the-integral argument.
+For a finite-dimensional real normed parameter space, a jointly smooth
+real-valued integrand on an open product strip containing a fixed
+ordered interval has a smooth interval integral. The positive strip
+margin supplies open neighborhoods at both endpoints; no global
+smoothness of the integrand outside that strip is needed.
+
+The local strip hypothesis is distinct from global vector-valued
+interval averaging and from integration lemmas requiring separately
+dominated jets. The pinned Mathlib revision 56a005855ea1 provides the
+first-order dominated differentiation and interval-integral evaluation
+used here. A later Mathlib revision (8c9d7de22f76) has the stronger
+`ContDiffOn.parametric_intervalIntegral`; replace this local proof by
+that API when that revision is available in the project pin.
 -/
 
 @[expose] public noncomputable section
@@ -67,12 +74,13 @@ private theorem intervalIntegral_diff_eval
       hF.continuousOn.comp (continuousOn_const.prodMk continuousOn_id)
         fun s hs => ⟨hx₀, hIcc_sub hs⟩
     exact hc.intervalIntegrable_of_Icc hab
-  have hF'_meas : AEStronglyMeasurable (F' x₀) (volume.restrict (Set.uIoc a b)) := by
-    rw [Set.uIoc_of_le hab]
+  have hF'_int : IntervalIntegrable (F' x₀) volume a b := by
     have hc : ContinuousOn (F' x₀) (Icc a b) :=
       hF'_cont.comp (continuousOn_const.prodMk continuousOn_id)
         fun s hs => ⟨hx₀, hIcc_sub hs⟩
-    exact (hc.aestronglyMeasurable measurableSet_Icc).mono_set Set.Ioc_subset_Icc_self
+    exact hc.intervalIntegrable_of_Icc hab
+  have hF'_meas : AEStronglyMeasurable (F' x₀) (volume.restrict (Set.uIoc a b)) :=
+    hF'_int.aestronglyMeasurable_restrict_uIoc
   have h_bound : ∀ᵐ s ∂volume, s ∈ Set.uIoc a b → ∀ x ∈ B, ‖F' x s‖ ≤ M := by
     filter_upwards with s hs x hx
     rw [Set.uIoc_of_le hab] at hs
@@ -88,16 +96,12 @@ private theorem intervalIntegral_diff_eval
   have hfd := intervalIntegral.hasFDerivAt_integral_of_dominated_of_fderiv_le
     (𝕜 := ℝ) hB_nhds hF_meas hF_int hF'_meas h_bound intervalIntegrable_const h_diff
   refine ⟨hfd.differentiableAt, fun v => ?_⟩
-  have hF'_int : IntervalIntegrable (F' x₀) volume a b := by
-    have hc : ContinuousOn (F' x₀) (Icc a b) :=
-      hF'_cont.comp (continuousOn_const.prodMk continuousOn_id)
-        fun s hs => ⟨hx₀, hIcc_sub hs⟩
-    exact hc.intervalIntegrable_of_Icc hab
   rw [hfd.fderiv]
   exact ContinuousLinearMap.intervalIntegral_apply hF'_int v
 
-/-- Directional derivative formula in the actual compact-parameter
-integration underlying the smoothness theorem already used by Colling. -/
+/-- Directional derivative under a fixed real interval integral.
+A positive open strip margin permits taking the full Fréchet
+derivative of the integrand at every point of the compact interval. -/
 theorem fderiv_intervalIntegral_eval {H : Type*} [NormedAddCommGroup H]
     [NormedSpace ℝ H] [FiniteDimensional ℝ H]
     {U : Set H} (hOpen : IsOpen U) {a b ε_s : ℝ} (hab : a≤b) (hε_s : 0<ε_s)
