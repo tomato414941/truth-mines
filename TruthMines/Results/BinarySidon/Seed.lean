@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Results.BinarySidon.Tensor
-public import TruthMines.Core.InformationTheory.BernoulliWord
+public import TruthMines.Results.BinarySidon.ProductLaw
 
 /-!
 # A binary seed with prescribed spectral and spatial laws
@@ -14,7 +13,6 @@ noncomputable section
 namespace TruthMines.Results.BinarySidon
 
 open Finset Function Real
-open TruthMines.Core.InformationTheory.BernoulliWord (law law_pos)
 open scoped Classical
 
 open Matrix
