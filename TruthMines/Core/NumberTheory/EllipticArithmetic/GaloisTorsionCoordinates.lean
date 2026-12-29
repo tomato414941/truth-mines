@@ -124,7 +124,9 @@ def galoisTorsionRep {W : WeierstrassCurve ℚ} {ℓ : ℕ} [NeZero ℓ]
         change Affine.Point.map (W' := W.toAffine) (σ * τ).toAlgHom (Ψ v).1 =
           Affine.Point.map (W' := W.toAffine) σ.toAlgHom
             (Affine.Point.map (W' := W.toAffine) τ.toAlgHom (Ψ v).1)
-        rw [Affine.Point.map_map]
+        have hmul : (σ * τ).toAlgHom = σ.toAlgHom.comp τ.toAlgHom :=
+          AlgHom.ext fun x => AlgEquiv.mul_apply σ τ x
+        rw [Affine.Point.map_map, hmul]
       change Ψ.symm (galTorsionAut W ℓ (σ * τ) (Ψ v)) =
         Ψ.symm (galTorsionAut W ℓ σ (Ψ (Ψ.symm (galTorsionAut W ℓ τ (Ψ v)))))
       rw [Ψ.apply_symm_apply, hmul_pt]
@@ -175,7 +177,6 @@ theorem galoisTorsionRep_changeBasis {W : WeierstrassCurve ℚ} {ℓ : ℕ} [NeZ
     rw [hC_w₁]
     apply (galoisTorsionRep_mulVec_iff Ψ₂ σ (Pi.single b 1) _).mpr
     rw [Ψ₂.apply_symm_apply]
-    change Affine.Point.map (W' := W.toAffine) σ.toAlgHom (Ψ₂ (Pi.single b 1)).1 = (Ψ₁ w₁).1
     rwa [← hΨ₁_w₀]
   simpa [Matrix.mulVec_single_one] using congrFun hmv1 a
 
