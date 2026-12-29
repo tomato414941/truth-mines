@@ -21,11 +21,6 @@ variable {f g h : Bits → ℂ} {α β γ : ℂ}
 
 lemma trace_empty (p : Parameter) (f : List ι → ℝ) : (trace p []).E f = f [] := rfl
 
-lemma trace_cons (p : Parameter) (a : ι) (x : List ι) (f : List ι → ℝ) :
-    (trace p (a::x)).E f = p.d * (trace p x).E f +
-      rate p * (trace p x).E (fun y => f (a::y)) := by
-  simp [trace,eval_push,sample_succ,coin_mean,selectBits]
-
 def cm (P : Experiment ι) (f : ι → ℂ) : ℂ :=
   ⟨P.E fun x => (f x).re,P.E fun x => (f x).im⟩
 
@@ -49,12 +44,6 @@ lemma cm_bound {P : Experiment ι} {f : ι → ℂ} (h : ∀ x, 0 < P.mass x →
 
 def observed (p : Parameter) (f : Bits → ℂ) (k : ℕ) (x : Bits) :=
   cm (trace p x) (fun u => f (u.drop k))
-
-lemma observed_cons (p : Parameter) (f : Bits → ℂ) (k : ℕ) (x : Bits) (a : Sym) :
-    observed p f (k+1) (a::x) =
-      p.d * observed p f (k+1) x + rate p * observed p f k x := by
-  apply Complex.ext <;> simp only [observed,cm,trace_cons,List.drop_succ_cons,Complex.add_re,Complex.add_im,
-    Complex.re_ofReal_mul,Complex.im_ofReal_mul]
 
 private lemma selectBits_zip (u : List Bool) (x : List ι) :
     selectBits u x = (u.zip x).filterMap (fun ba => if ba.1 then some ba.2 else none) := by
@@ -81,6 +70,13 @@ private lemma trace_native_mean (p : Parameter) (x : List ι) (f : List ι → �
   rw [eval_push, sample_mask_native]
   simp only [selectBits_zip, TruthMines.Core.InformationTheory.DeletionChannel.masked]
 
+lemma trace_cons (p : Parameter) (a : ι) (x : List ι) (f : List ι → ℝ) :
+    (trace p (a :: x)).E f = p.d * (trace p x).E f +
+      rate p * (trace p x).E (fun y => f (a :: y)) := by
+  rw [trace_native_mean, TruthMines.Core.InformationTheory.DeletionChannel.mean_cons,
+    trace_native_mean, trace_native_mean]
+  rfl
+
 /-- The ordinary trace experiment agrees with the native iid mask law on
 every complex test, including alphabets that are not finite. The comparison
 uses the actual iid Boolean sample and equality of retained lists. -/
@@ -95,6 +91,11 @@ lemma cm_cons (p : Parameter) (a : ι) (x : List ι) (f : List ι → ℂ) :
   rw [cm_trace_native, TruthMines.Core.InformationTheory.DeletionChannel.complexMean_cons,
     cm_trace_native, cm_trace_native]
   rfl
+
+lemma observed_cons (p : Parameter) (f : Bits → ℂ) (k : ℕ) (x : Bits) (a : Sym) :
+    observed p f (k+1) (a :: x) =
+      p.d * observed p f (k+1) x + rate p * observed p f k x := by
+  simp only [observed, cm_cons, List.drop_succ_cons]
 
 lemma cm_append (p : Parameter) (x : List ι) (a : ι) (g : List ι → ℂ) :
     cm (trace p (x ++ [a])) g = cm (trace p x)

@@ -36,7 +36,7 @@ lemma bend_sq (hz : ‖z‖ = 1) :
   have he : bend z = z^2*(2*conj z+8-z)/9 := by
     unfold bend
     have hu : z * conj z = 1 := by
-      rw [Complex.mul_conj, Complex.normSq_eq_norm_sq, hz]
+      rw [Complex.mul_conj', hz]
       norm_num
     rw [show z^2*(2*conj z+8-z) = z*(2*(z*conj z)+8*z-z^2) by ring, hu, mul_one]
   have hu : z.re*z.re+z.im*z.im = 1 := by
