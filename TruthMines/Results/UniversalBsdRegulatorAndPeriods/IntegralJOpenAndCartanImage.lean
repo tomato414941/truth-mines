@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
@@ -2247,9 +2248,10 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
         let yK : K_gauss := ⟨(y_qb : ℂ), hy_K⟩
         have hxK_incl : inclQbar K_gauss xK = x_qb := Subtype.ext rfl
         have hyK_incl : inclQbar K_gauss yK = y_qb := Subtype.ext rfl
-        have hns_K : (Affine.baseChange E.toAffine K_gauss).Nonsingular xK yK :=
-          shortBaseChange_nonsingular_of_algHom_injective (inclQbar K_gauss)
-            hxK_incl hyK_incl hns_qb
+        have hns_K : (Affine.baseChange E.toAffine K_gauss).Nonsingular xK yK := by
+          apply (E.toAffine.baseChange_nonsingular (f := inclQbar K_gauss)
+            (inclQbar K_gauss).injective xK yK).mp
+          rwa [hxK_incl, hyK_incl]
         refine ⟨Point.some xK yK hns_K, ?_⟩
         rw [Point.map_some]; congr 1
     have hrel_K : ∑ i : Fin r, (c i).val • toBaseChangePoint E K_gauss (Q i) = ℓ • R_K := by
