@@ -80,7 +80,7 @@ lemma frozen_high (i : Jx) (hi : Order (k+1) (horizontalEntry g i ∘ diskMap Z 
     apply Complex.ofRealCLM.continuous.continuousAt.comp
     rw [ContinuousAt,Function.comp_apply,disk_zero h.lift]
     exact (h.smoothA h.base i.succ).continuousAt.tendsto.comp (disk_limit h.lift)
-  refine (hi.sub (left_order hc hv)).congr' ?_ Filter.EventuallyEq.rfl
+  refine (hi.sub (order_mul_continuous_left hc hv)).congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards [h.near_reg] with w hw
   let q := diskMap Z p w
   change horizontalEntry g i q - (A g i.succ q : ℂ) *

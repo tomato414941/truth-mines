@@ -54,9 +54,13 @@ theorem order_mul {R : Type*} [NormedRing R] {f g : X → R} {k : ℕ}
     (h : Order n f) (hg : Order k g) : Order (n+k) (fun w => f w * g w) := by
   simpa only [Order, pow_add] using h.mul hg
 
-theorem order_mul_continuous {R : Type*} [NormedRing R] {f g : X → R}
+theorem order_mul_continuous_right {R : Type*} [NormedRing R] {f g : X → R}
     (h : Order n f) (hg : ContinuousAt g 0) : Order n (fun w => f w * g w) := by
   simpa only [Nat.add_zero] using order_mul h (order_zero hg)
+
+theorem order_mul_continuous_left {R : Type*} [NormedRing R] {f g : X → R}
+    (hf : ContinuousAt f 0) (h : Order n g) : Order n (fun w => f w * g w) := by
+  simpa only [Nat.zero_add] using order_mul (order_zero hf) h
 
 theorem order_weaken {k : ℕ} (h : Order n F) (hk : k ≤ n) : Order k F := by
   rcases lt_or_eq_of_le hk with hlt | rfl
@@ -132,6 +136,25 @@ theorem euler_order (hf : ∀ᶠ w in 𝓝 (0 : X), DifferentiableAt ℝ F w)
   simpa only [one_smul, zero_smul, sub_zero] using
     norm_image_sub_le_of_norm_deriv_le_segment_01'
       (fun t ht => (hd t ht).hasDerivWithinAt) hb
+
+/-- The common induction step for an Euler defect controlled by two
+vanishing fields. No differential equation for the controlling field is needed. -/
+theorem euler_order_of_bound {A : Type*} [NormedAddCommGroup A]
+    {u : X → A} {z : X → E} {K : ℝ}
+    (hd : ∀ᶠ w in 𝓝 (0 : X), DifferentiableAt ℝ z w)
+    (hu : Order n u) (hz : Order n z)
+    (hbound : ∀ᶠ w in 𝓝 (0 : X),
+      ‖fderiv ℝ z w w + z w‖ ≤ ‖w‖ * (K * (‖u w‖ + ‖z w‖))) :
+    Order (n+1) z := by
+  apply euler_order hd
+  obtain ⟨C,hC,hh⟩ := order_bound_iff.mp hz
+  obtain ⟨B,hB,hv⟩ := order_bound_iff.mp hu
+  refine order_bound_iff.mpr ⟨|K| * (B+C),by positivity,?_⟩
+  filter_upwards [hh,hv,hbound] with w hw hw' hq
+  apply hq.trans
+  have he := mul_le_mul (le_abs_self K) (add_le_add hw' hw) (by positivity) (abs_nonneg _)
+  exact (mul_le_mul_of_nonneg_left he (norm_nonneg w)).trans
+    (by rw [pow_succ]; exact le_of_eq (by ring))
 
 end TruthMines.Core.Analysis.VanishingOrder
 end

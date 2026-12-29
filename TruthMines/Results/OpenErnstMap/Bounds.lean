@@ -20,11 +20,7 @@ namespace TruthMines.Results.OpenErnstMap
 /-! # Calculus of finite-order remainders on the lifted plane -/
 
 variable {E B : Type} [NormedAddCommGroup E] [NormedAddCommGroup B]
-  {n k : ℕ} {F G : Plane → E}
-
-lemma left_order {f g : Plane → ℂ} (h : ContinuousAt f 0) (hg : Order k g) :
-    Order k (fun w => f w * g w) := by
-  simpa only [zero_add] using order_mul (order_zero h) hg
+  {n : ℕ} {F : Plane → E}
 
 lemma pair_order {f : Plane → ℂ} (hr : Order n (fun w => (f w).re))
     (hi : Order n (fun w => (f w).im)) : Order n f := by
@@ -39,7 +35,7 @@ variable [NormedSpace ℝ E] [NormedSpace ℝ B]
 
 lemma mapped (h : Order n F) (L : E →L[ℝ] B) :
     Order n (fun w => L (F w)) :=
-  (L.isBoundedLinearMap.isBigO_comp (𝓝 (0 : E))).trans h
+  (L.isBoundedLinearMap.isBigO_comp (f := F) (𝓝 (0 : Plane))).trans h
 
 lemma order_along (hs : DiscSmooth F) (h : Order (n+1) F) (L : E →L[ℝ] ℝ) (v : Plane) :
     Order n (fun w => L (along v F w)) := by

@@ -174,7 +174,7 @@ theorem chronological_flat_weighted_gap {k : ℕ} (f : Test (k+1)) (hf : Chronol
       have ht1 : timeVector 1 0 = 1 := by simp [timeVector,EuclideanSpace.single]
       rw [ht1] at h
       dsimp [t] at h
-      simp only [PiLp.zero_apply,mul_zero,mul_one,sub_zero] at h
+      simp only [mul_zero,mul_one,sub_zero] at h
       linarith
     have hBack : c+t • v = x := by dsimp [c]; abel
     have h₁ := weighted_flat_ray f p q c v hV (t := t) ⟨ht,hsmall⟩

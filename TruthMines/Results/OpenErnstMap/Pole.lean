@@ -95,7 +95,7 @@ lemma scalar_cr {k m n : ℕ} (hu : Order k (frozenData g p Z)) (hv : Order m (n
   have hd := discrepancy_order ha.self_of_nhds.continuousAt hz
   rw [← h.symbol_zero]
   apply freeze h.slice_smoothness ha hf
-  have hr := left_order h.continuous_rhs (mapped (mapped hf Complex.reCLM) Complex.ofRealCLM)
+  have hr := order_mul_continuous_left h.continuous_rhs (mapped (mapped hf Complex.reCLM) Complex.ofRealCLM)
   have hg := order_mul hd hv
   refine (hr.add (order_weaken hg hb)).congr' ?_ Filter.EventuallyEq.rfl
   exact h.scalar_disk.mono fun _ hw => hw.symm

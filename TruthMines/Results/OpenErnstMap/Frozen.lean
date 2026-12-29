@@ -80,22 +80,17 @@ lemma comp_smooth (i : Ix) : DiscSmooth (component D x i) :=
 
 lemma defect_order (hu : Order k (slice D.u x)) :
     Order (k+1) (slice D.z x) := by
-  obtain ⟨K,hK,ht⟩ := h.tests
+  obtain ⟨K,_,ht⟩ := h.tests
   have hd := h.defect_smooth
   have ht' (n : ℕ) (hn : n ≤ k+1) : Order n (slice D.z x) := by
     induction n with
     | zero => exact order_zero hd.self_of_nhds.continuousAt
     | succ n ih =>
-      obtain ⟨B,hb,hv⟩ := order_bound_iff.mp (order_weaken hu (Nat.le_of_succ_le_succ hn))
-      obtain ⟨C,hc,hh⟩ := order_bound_iff.mp (ih (Nat.le_of_succ_le hn))
-      apply euler_order (hd.mono fun _ hw => hw.differentiableAt (by simp))
-      refine order_bound_iff.mpr ⟨K * (B+C),by positivity,?_⟩
-      filter_upwards [hh,hv,ht] with w hw hw' hq
-      apply hq.2.trans
-      change ‖w‖ * (K * (‖slice D.u x w‖ + ‖slice D.z x w‖)) ≤ _
-      have he := mul_le_mul_of_nonneg_left (add_le_add hw' hw) hK.le
-      exact (mul_le_mul_of_nonneg_left he (norm_nonneg w)).trans
-        (by rw [pow_succ]; exact le_of_eq (by ring))
+      apply euler_order_of_bound (K := K)
+        (hd.mono fun _ hw => hw.differentiableAt (by simp))
+        (order_weaken hu (Nat.le_of_succ_le_succ hn))
+        (ih (Nat.le_of_succ_le hn))
+      exact ht.mono fun _ hq => hq.2
   exact ht' _ le_rfl
 
 lemma first_order (hu : Order k (slice D.u x)) :

@@ -43,12 +43,12 @@ lemma defect_product : Order (k+2) (fun w =>
   have hv : Order 1 (fun w => V w - d) :=
     one_of_zero (h.normal_smooth.mono fun _ hw => hw.sub contDiffAt_const)
       (sub_eq_zero.mpr h.normal_center)
-  have hx := left_order h.continuous_rhs
+  have hx := order_mul_continuous_left h.continuous_rhs
     (mapped (mapped h.delayed Complex.reCLM) Complex.ofRealCLM)
   have hz := order_mul (discrepancy_order ha.self_of_nhds.continuousAt h.gap) hv
   have hr := mapped (mapped h.gap Complex.imCLM) Complex.ofRealCLM
   have hy := complex_diff h.slice_smoothness h.delayed ey
-  have he := (left_order (continuousAt_const (y := d)) hr).sub hy
+  have he := (order_mul_continuous_left (continuousAt_const (y := d)) hr).sub hy
   have hh := order_mul he hd
   refine ((hx.add hz).add hh).congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards [h.scalar_disk] with w hw
@@ -64,7 +64,7 @@ lemma source (hb : Order (k+1) (fun w =>
     frozenComponent g p Z 2 w - b * lin (symb g p) w ^ k)) :
     Order (k+2) (fun w => cr (symb g p) (restriction g ψ p Z) w -
       primitive (symb g p) b k (weight g p * Xd g 3 p) w) := by
-  refine (h.defect_product.add (left_order (continuousAt_const (y := (Xd g 3 p : ℂ)))
+  refine (h.defect_product.add (order_mul_continuous_left (continuousAt_const (y := (Xd g 3 p : ℂ)))
     (h.error_leading hb))).congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards with w
   simp only [primitive,Complex.ofReal_mul]

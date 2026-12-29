@@ -60,7 +60,7 @@ lemma along_cont {f : Scalar} (hf : ContDiffAt ℝ ∞ f p) :
 lemma weighted_error {f v : Scalar} (hf : Order (k+1) (f ∘ diskMap Z p))
     (hv : ContDiffAt ℝ ∞ v p) :
     Order (k+1) (fun w => f (diskMap Z p w) * v (diskMap Z p w)) :=
-  order_mul_continuous hf (h.along_cont hv)
+  order_mul_continuous_right hf (h.along_cont hv)
 
 lemma raw_curl :
     Order (k+1) (fun w => curvature g (diskMap Z p w) -
@@ -71,7 +71,7 @@ lemma raw_curl :
   have he := h.weighted_error h.norm_high (((hm 2).mul (hq 1)).sub ((hm 1).mul (hq 2)))
   have hx := h.weighted_error h.first_two.2 ((hm 1).mul hc)
   have hy := h.weighted_error h.first_two.1 ((hm 2).mul hc)
-  refine (order_mul_continuous ((he.add hx).sub hy)
+  refine (order_mul_continuous_right ((he.add hx).sub hy)
     (h.along_cont (factor_smooth h.toStationary h.base))).congr' ?_ Filter.EventuallyEq.rfl
   exact h.near_reg.mono fun _ hw => (curvature_expansion h.toStationary hw).symm
 
@@ -97,13 +97,13 @@ lemma disk_curl (hb : Order (k+1) (fun w =>
       (b * lin (symb g p) w ^ k).im) := by
     refine (mapped hb Complex.imCLM).congr' ?_ Filter.EventuallyEq.rfl
     exact Eventually.of_forall fun _ => Complex.sub_im _ _
-  have hx := order_mul_continuous (mapped h.gap Complex.reCLM)
+  have hx := order_mul_continuous_right (mapped h.gap Complex.reCLM)
     (h.along_cont (part_smoothAt (h.smoothA h.base 2) 2))
-  have hy := order_mul_continuous (mapped h.gap Complex.imCLM)
+  have hy := order_mul_continuous_right (mapped h.gap Complex.imCLM)
     (h.along_cont (part_smoothAt (h.smoothA h.base 1) 2))
-  refine (((h.fixed_curl.add (order_mul_continuous hv
+  refine (((h.fixed_curl.add (order_mul_continuous_right hv
     (continuousAt_const (y := weight g p)))).add hx).add
-    (order_mul_continuous hy (continuousAt_const (y := -1)))).congr' ?_ Filter.EventuallyEq.rfl
+    (order_mul_continuous_right hy (continuousAt_const (y := -1)))).congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards with w
   change _ + (defectY g p (heightAt Z p) w * _) * (-1) = _
   simp only [diskCurl,diskMap,Function.comp_apply,error,slice,onDisk,complexify,

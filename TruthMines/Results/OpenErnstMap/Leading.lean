@@ -75,7 +75,7 @@ lemma cr_power (a b : ℂ) (n : ℕ) (w : Plane) :
 lemma cr_raise (hs : DiscSmooth F) (hz : F 0 = 0)
     (hy : Order n (along ey F)) (hc : Order n (cr a F)) : Order (n+1) F := by
   apply gradient_raise hs hz _ hy
-  refine (hc.sub (left_order (continuousAt_const (y := a)) hy)).congr' ?_ Filter.EventuallyEq.rfl
+  refine (hc.sub (order_mul_continuous_left (continuousAt_const (y := a)) hy)).congr' ?_ Filter.EventuallyEq.rfl
   exact Eventually.of_forall fun w => add_sub_cancel_right _ _
 
 theorem leading (hs : DiscSmooth F) (hf : Order n F) (hc : Order n (cr a F)) :

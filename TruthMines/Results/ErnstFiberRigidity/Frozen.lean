@@ -126,7 +126,7 @@ theorem frozen_flat (hp : p ∈ residual (level g U ψ t a))
     have ha : ContinuousAt (α g i.succ ∘ diskMap Z p) 0 := by
       rw [ContinuousAt, Function.comp_apply, disk_zero hz]
       exact (h.smoothα hr.mem i.succ).continuousAt.tendsto.comp (disk_limit hz)
-    refine ((hi.flat hz hf n).add (order_mul_continuous (h.gravity_flat hp hz n) ha)).congr' ?_ Filter.EventuallyEq.rfl
+    refine ((hi.flat hz hf n).add (order_mul_continuous_right (h.gravity_flat hp hz n) ha)).congr' ?_ Filter.EventuallyEq.rfl
     filter_upwards with w
     simp only [Function.comp_apply, f, P]
     ring

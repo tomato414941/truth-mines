@@ -22,8 +22,6 @@ namespace TruthMines.Results.ErnstFiberRigidity
 
 open Asymptotics
 
-variable {E : Type} [NormedAddCommGroup E] {F : Plane → E} {n : ℕ}
-
 variable {g : Sym2Field4} {U R : Set Vec4} {p : Vec4} {Z : Height}
   {ψ : Scalar} {t a k : ℝ} {D : Disk} {x : Base}
 
@@ -54,15 +52,9 @@ theorem flat_defect {K : ℝ}
   induction n with
   | zero => exact order_zero hd.self_of_nhds.continuousAt
   | succ n ih =>
-    apply euler_order (hd.mono fun _ hw => hw.differentiableAt (by simp))
-    obtain ⟨C,hc,hh⟩ := order_bound_iff.mp ih
-    obtain ⟨B,hb,hv⟩ := order_bound_iff.mp (hu n)
-    refine order_bound_iff.mpr ⟨|K| * (B+C),by positivity,?_⟩
-    filter_upwards [hh,hv,near_slice ht] with w hw hw' hq
-    apply hq.2.trans
-    change ‖w‖ * (K * (‖slice D.u x w‖ + ‖slice D.z x w‖)) ≤ _
-    have he := mul_le_mul (le_abs_self K) (add_le_add hw' hw) (by positivity) (abs_nonneg _)
-    exact (mul_le_mul_of_nonneg_left he (norm_nonneg w)).trans (by rw [pow_succ]; exact le_of_eq (by ring))
+    apply euler_order_of_bound (K := K)
+      (hd.mono fun _ hw => hw.differentiableAt (by simp)) (hu n) ih
+    exact (near_slice ht).mono fun _ hq => hq.2
 
 /-- On a patch with a noncharacteristic conormal all ambient spatial
 derivatives vanish, so zero is an admissible frozen gravity. -/

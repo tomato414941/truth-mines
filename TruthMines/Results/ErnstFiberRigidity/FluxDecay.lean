@@ -31,15 +31,15 @@ private lemma ray_jet {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
     IsFlat1D (fun r : ℝ => F (r • v)) := by
   apply isFlat1D_of_isBigO_pow (hF.comp (contDiff_id.smul contDiff_const))
   intro n
-  obtain ⟨C,hC,hh⟩ := order_bound_iff.mp (hflat n)
   have he : Tendsto (fun r : ℝ => r • v) (𝓝 0) (𝓝 0) := by
     have hc : Continuous (fun r : ℝ => r • v) := continuous_id.smul continuous_const
     simpa only [zero_smul] using hc.tendsto 0
-  refine isBigO_iff.mpr ⟨C*‖v‖^n,?_⟩
-  filter_upwards [he.eventually hh] with r hr
-  rw [norm_smul, mul_pow] at hr
-  rw [norm_pow]
-  exact hr.trans_eq (by ring)
+  refine ((hflat n).comp_tendsto he).trans
+    (isBigO_iff.mpr ⟨‖v‖ ^ n, Eventually.of_forall ?_⟩)
+  intro r
+  change ‖‖r • v‖ ^ n‖ ≤ ‖v‖ ^ n * ‖r ^ n‖
+  rw [Real.norm_of_nonneg (pow_nonneg (norm_nonneg _) _), norm_smul, mul_pow, norm_pow]
+  exact le_of_eq (mul_comm _ _)
 
 /-- All-order radial estimates supply the established flat-cylinder input. -/
 theorem disk_circle_flat {D : Disk} {x : Base} (h : D.Smooth)

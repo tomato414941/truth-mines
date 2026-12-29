@@ -53,7 +53,7 @@ theorem norm_le_mul_pow_of_zero_jets {F : Type*}
   exact hRem.trans (div_le_self (mul_nonneg hC (pow_nonneg hx.1 _)) hFac)
 
 /-- A smooth curve with an all-order asymptotic power bound has zero Taylor jets. -/
-theorem isFlat1D_of_isBigO_pow {E : Type} [NormedAddCommGroup E] [NormedSpace ℝ E]
+theorem isFlat1D_of_isBigO_pow {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {f : ℝ → E} (hf : ContDiff ℝ ∞ f)
     (h : ∀ n : ℕ, f =O[𝓝 (0 : ℝ)] fun r => r ^ n) :
     IsFlat1D f := by
