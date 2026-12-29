@@ -12,8 +12,8 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 
 Auerbach's theorem with constants: a real normed space `M` of finite dimension `d` carries a
 symmetric bilinear form `B` preserved by every linear isometry of `M` and satisfying
-`auerbachConst d * ‖x‖ ^ 2 ≤ B x x ≤ ‖x‖ ^ 2`. It matters below that the lower constant depends only
-on the dimension.
+`auerbachConst d * ‖x‖ ^ 2 ≤ B x x ≤ ‖x‖ ^ 2`. The lower constant depends only on the
+dimension, as required by the downstream applications.
 
 The form is the average of `f x * f y` over the closed unit ball of the dual of `M`, taken with
 respect to the Hausdorff measure of the dual norm. Isometries of `M` act on the dual ball and
@@ -199,6 +199,10 @@ theorem exists_form_of_bounded_group {V : Type*} [NormedAddCommGroup V] [NormedS
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
+/-- `g` is a finite-rank isometry: `g - 1` takes values in a finite-dimensional subspace. -/
+def IsFiniteRankIsometry (g : E ≃ₗᵢ[ℝ] E) : Prop :=
+  ∃ M : Submodule ℝ E, FiniteDimensional ℝ M ∧ ∀ x, g x - x ∈ M
+
 /-- The isometry of `M` induced by an isometry `g` of `E` with `(g - 1) E ⊆ M`. -/
 def restrictIsometry (M : Submodule ℝ E) (g : E ≃ₗᵢ[ℝ] E) (hg : ∀ x, g x - x ∈ M) :
     M ≃ₗᵢ[ℝ] M where
@@ -227,24 +231,29 @@ theorem exists_form_on_subspace (M : Submodule ℝ E) [FiniteDimensional ℝ M] 
       hπM _ (restrictIsometry M g hg ⟨z, hz⟩).2
     simp only [LinearMap.compl₁₂_apply, hgM x hx, hgM y hy, hπM x hx, hπM y hy, hi]
 
+/-- The inner-product core of a positive definite symmetric real bilinear form. -/
+noncomputable def innerProductCoreOfBilinForm {V : Type*} [AddCommGroup V] [Module ℝ V]
+    (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hs : ∀ x y, B x y = B y x)
+    (hp : ∀ x, x ≠ 0 → 0 < B x x) : InnerProductSpace.Core ℝ V :=
+  { inner := fun x y => B x y
+    conj_inner_symm := fun x y => by simp [hs x y]
+    re_inner_nonneg := fun x => by
+      rcases eq_or_ne x 0 with rfl | hx
+      · simp
+      · simpa using (hp x hx).le
+    add_left := fun x y z => by simp
+    smul_left := fun x y r => by simp
+    definite := fun x hx => by
+      by_contra h
+      exact (hp x h).ne' hx }
+
 /-- A symmetric operator for a positive definite form on a nonzero finite-dimensional real vector
 space has a real eigenvector. -/
 theorem exists_eigenvector_of_symm {V : Type*} [AddCommGroup V] [Module ℝ V]
     [FiniteDimensional ℝ V] [Nontrivial V] (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hs : ∀ x y, B x y = B y x)
     (hp : ∀ x, x ≠ 0 → 0 < B x x) (a : V →ₗ[ℝ] V) (ha : ∀ x y, B (a x) y = B x (a y)) :
     ∃ r : ℝ, ∃ v : V, v ≠ 0 ∧ a v = r • v := by
-  let c : InnerProductSpace.Core ℝ V :=
-    { inner := fun x y => B x y
-      conj_inner_symm := fun x y => by simp [hs x y]
-      re_inner_nonneg := fun x => by
-        rcases eq_or_ne x 0 with rfl | hx
-        · simp
-        · simpa using (hp x hx).le
-      add_left := fun x y z => by simp
-      smul_left := fun x y r => by simp
-      definite := fun x hx => by
-        by_contra h
-        exact (hp x h).ne' hx }
+  let c := innerProductCoreOfBilinForm B hs hp
   let _ : NormedAddCommGroup V := c.toNormedAddCommGroup
   let _ : InnerProductSpace ℝ V := InnerProductSpace.ofCore c.toCore
   have hsymm : a.IsSymmetric := fun x y => ha x y

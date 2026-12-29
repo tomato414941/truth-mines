@@ -40,10 +40,6 @@ theorem toOp_inv_mul (g : E ≃ₗᵢ[ℝ] E) : toOp g⁻¹ * toOp g = 1 := by
 theorem toOp_mul_inv (g : E ≃ₗᵢ[ℝ] E) : toOp g * toOp g⁻¹ = 1 := by
   rw [← map_mul, mul_inv_cancel, map_one]
 
-/-- `g` is a finite-rank isometry: `g - 1` takes values in a finite-dimensional subspace. -/
-def IsFiniteRankIsometry (g : E ≃ₗᵢ[ℝ] E) : Prop :=
-  ∃ M : Submodule ℝ E, FiniteDimensional ℝ M ∧ ∀ x, g x - x ∈ M
-
 section PairsOn
 
 /-- The span of the pairs `(g - 1, g⁻¹ - 1)` for the isometries `g` with `(g - 1) E ⊆ M`. -/
