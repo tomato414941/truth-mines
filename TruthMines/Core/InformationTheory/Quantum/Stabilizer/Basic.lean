@@ -41,7 +41,8 @@ def pauliString {M : ℕ} (p : Fin M → Fin 4) :
     ∏ i : Fin M, pauliMatrix (p i) (bitToFin2 (x i)) (bitToFin2 (y i))
 
 /-- An `M`-qubit unitary `U` belongs to the `M`-qubit Clifford group if conjugation by `U` maps
-every `M`-qubit Hermitian Pauli string to a signed `M`-qubit Hermitian Pauli string `± Q`. -/
+every `M`-qubit Hermitian Pauli string to a signed `M`-qubit Hermitian Pauli string `± Q`.
+The condition is unchanged by multiplying `U` by a global phase of modulus one. -/
 def IsCliffordUnitary (M : ℕ) (U : Matrix (QubitBasis M) (QubitBasis M) ℂ) : Prop :=
   U ∈ Matrix.unitaryGroup (QubitBasis M) ℂ ∧
     ∀ p : Fin M → Fin 4, ∃ (s : Bool) (q : Fin M → Fin 4),

@@ -30,16 +30,16 @@ theorem embedSingleGate_entry {n : ℕ} (i : Fin n)
   classical
   rw [embedSingleGate,Matrix.of_apply]
   by_cases h : ∀ j : Fin n, j ≠ i → x j = y j
-  · rw [if_pos h,Finset.prod_eq_single i]
+  · rw [ite_eq_left h,Finset.prod_eq_single i]
     · simp
     · intro j _ hj
       simp [Matrix.one_apply,hj,h j hj]
     · simp
   · push Not at h
     obtain ⟨j,hji,hxy⟩ := h
-    rw [if_neg (fun h => hxy (h j hji))]
+    rw [ite_eq_right (fun h => hxy (h j hji))]
     exact Finset.prod_eq_zero (Finset.mem_univ j) (by
-      simp [hji,Matrix.one_apply,show bitToFin2 (x j) ≠ bitToFin2 (y j)
+      simp [hji,show bitToFin2 (x j) ≠ bitToFin2 (y j)
         from fun he => hxy (bitToFin2_injective he)])
 
 theorem Gate.h_matrix_eq {n : ℕ} (i : Fin n) :
@@ -55,7 +55,7 @@ theorem Gate.s_matrix_eq {n : ℕ} (i : Fin n) :
   change (if x=y then (if y i then Complex.I else 1) else 0) = _
   by_cases hxy : x = y
   · subst y
-    cases hx : x i <;> simp [singleQubitS,bitToFin2,hx]
+    cases hx : x i <;> simp [singleQubitS,bitToFin2]
   · by_cases h : ∀ j : Fin n, j ≠ i → x j = y j
     · have hne : x i ≠ y i := by
         intro he
@@ -64,7 +64,7 @@ theorem Gate.s_matrix_eq {n : ℕ} (i : Fin n) :
         by_cases hj : j=i
         · simpa [hj] using he
         · exact h j hj
-      rw [if_neg hxy,if_pos h]
+      rw [ite_eq_right hxy,ite_eq_left h]
       cases hx : x i <;> cases hy : y i <;>
         simp_all [singleQubitS,bitToFin2]
     · simp [hxy,h]
@@ -87,7 +87,7 @@ def cnotLinear {n : ℕ} (i j : Fin n) (hij : i ≠ j) : Word n ≃ₗ[Bit] Word
     · simp [h]
   map_add' x y := by
     funext k
-    by_cases h : k=j <;> simp [h,Pi.add_apply,add_comm,add_left_comm,add_assoc]
+    by_cases h : k=j <;> simp [h,Pi.add_apply,add_comm,add_left_comm]
   map_smul' a x := by
     funext k
     by_cases h : k=j <;> simp [h,Pi.smul_apply,smul_eq_mul,mul_add]
@@ -206,7 +206,7 @@ theorem gateListMatrix_eq_foldl {n : ℕ} (G : List (Gate n))
 theorem gateListMatrix_unitary {n : ℕ} (G : List (Gate n)) :
     gateListMatrix G ∈ Matrix.unitaryGroup (QubitBasis n) ℂ := by
   induction G with
-  | nil => simpa [gateListMatrix] using (one_mem (Matrix.unitaryGroup (QubitBasis n) ℂ))
+  | nil => simp [gateListMatrix]
   | cons g G ih => rw [gateListMatrix_cons]; exact mul_mem ih g.matrix_unitary
 
 theorem gateListMatrix_conj {n : ℕ} (G : List (Gate n)) (p : PauliLabel n) :

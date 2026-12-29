@@ -120,7 +120,7 @@ private theorem linearPermUnitary_eq_permMatrix {M : ℕ}
       rw [Equiv.apply_symm_apply] at he
       have he' := congr_arg (qubitEquivZMod2 M) he.symm
       simpa [basisPermutation] using he'
-  simp [hp, eq_comm]
+  simp [hp]
 
 private theorem basisPermutation_inv {M : ℕ}
     (L : (Fin M → ZMod 2) ≃ₗ[ZMod 2] (Fin M → ZMod 2)) :

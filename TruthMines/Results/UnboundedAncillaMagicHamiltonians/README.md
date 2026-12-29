@@ -38,7 +38,7 @@ For an `N`-qubit system register and `A ∈ ℕ` discarded ancilla qubits traced
 
 ## Modules
 
-- `Statement.lean`: multi-qubit registers, `partialTraceAncillaMat`, `pauliString`, `IsCliffordUnitary`, `OneSandwichDiagStates`, `SingleQubitMagicInjectedStates`, `psi2Vec`, `cczPlusVec`, and `Claim` specifications.
+- `Statement.lean`: imports the shared multi-qubit register and Clifford vocabulary; defines `partialTraceAncillaMat`, `OneSandwichDiagStates`, `SingleQubitMagicInjectedStates`, `psi2Vec`, `cczPlusVec`, and `Claim` specifications.
 - [Shared Core stabilizer theory](../../Core/InformationTheory/Quantum/Stabilizer/README.md): Pauli multiplication/symplectic algebra, Parseval completeness, Clifford closure, and `GL(M, 𝔽₂)` permutation Cliffords.
 - `AncillaTraceAlgebra.lean`: projector identities and ancilla partial-trace duality.
 - [Core Darboux](../../Core/InformationTheory/Quantum/Stabilizer/Darboux.lean): constructive symplectic frame normalizers `isotropic_frame_to_clifford` and `darboux_pairs_to_clifford`.
