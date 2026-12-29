@@ -48,6 +48,41 @@ theorem padicInt_ext_of_toZModEllLvl {ℓ : ℕ} [Fact ℓ.Prime] {x y : ℤ_[�
     have hn := congrArg ψ (h n)
     simpa [toZModEllLvl, ψ] using hn
 
+/-- The genuine shifted reductions commute with the successive finite
+residue transition, directly from the native p-adic reduction maps. -/
+theorem zmod_castHom_toZModEllLvl (ℓ : ℕ) [Fact ℓ.Prime] [NeZero ℓ] (n : ℕ) (x : ℤ_[ℓ]) :
+    ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n)) (toZModEllLvl ℓ (n + 1) x) =
+      toZModEllLvl ℓ n x := by
+  have h := DFunLike.congr_fun
+    (PadicInt.zmod_cast_comp_toZModPow (p := ℓ) (n + 1) (n + 2) (Nat.le_succ (n + 1))) x
+  change ZMod.castHom (pow_dvd_pow ℓ (Nat.le_succ (n + 1))) (ZMod (ℓ ^ (n + 1)))
+    (PadicInt.toZModPow (n + 2) x) = PadicInt.toZModPow (n + 1) x at h
+  have hc :
+      (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))).comp
+        (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ (n + 1))) (ZMod (ellLvl ℓ (n + 1)))) =
+      (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ n)) (ZMod (ellLvl ℓ n))).comp
+        (ZMod.castHom (pow_dvd_pow ℓ (Nat.le_succ (n + 1))) (ZMod (ℓ ^ (n + 1)))) := by
+    rw [ZMod.castHom_comp, ZMod.castHom_comp]
+  unfold toZModEllLvl
+  simp only [RingHom.comp_apply]
+  rw [← h]
+  exact DFunLike.congr_fun hc (PadicInt.toZModPow (n + 2) x)
+
+/-- The kernel of the shifted residue map is the actual prime-power ideal. -/
+theorem toZModEllLvl_eq_zero_iff_dvd (ℓ : ℕ) [Fact ℓ.Prime] (n : ℕ) (z : ℤ_[ℓ]) :
+    toZModEllLvl ℓ n z = 0 ↔ (ℓ : ℤ_[ℓ]) ^ (n + 1) ∣ z := by
+  have heqv : toZModEllLvl ℓ n z = 0 ↔ PadicInt.toZModPow (n + 1) z = 0 := by
+    constructor
+    · intro h0
+      let ψ : ZMod (ellLvl ℓ n) →+* ZMod (ℓ ^ (n + 1)) :=
+        ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ n).symm) (ZMod (ℓ ^ (n + 1)))
+      have hc := congrArg ψ h0
+      simpa [toZModEllLvl, ψ] using hc
+    · intro h0
+      unfold toZModEllLvl
+      simp [h0]
+  rw [heqv, ← RingHom.mem_ker, PadicInt.ker_toZModPow, Ideal.mem_span_singleton]
+
 /-- A compatible sequence in the shifted prime-power normal form has an
 integral p-adic lift. Transport the sequence to the ordinary powers and apply
 the existing native residue-limit theorem. -/
@@ -87,7 +122,8 @@ theorem exists_padicInt_of_ellLvl_seq {ℓ : ℕ} [hℓ : Fact ℓ.Prime] [NeZer
 
 
 /-- Projective-limit `ℓ`-adic torsion matrix `padicTorsionMat Ψ_an hcompat σ : Matrix (Fin 2) (Fin 2) ℤ_[ℓ]`
-built from any compatible `ℓ^{n+1}`-torsion basis tower `Ψ_an`. -/
+built from a `ℓ^{n+1}`-torsion basis tower `Ψ_an` whose induced finite
+Galois matrices satisfy the consecutive reduction identities. -/
 def padicTorsionMat
     {W : WeierstrassCurve ℚ} {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
     (Ψ_an : ∀ n : ℕ,

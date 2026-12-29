@@ -2946,24 +2946,6 @@ private lemma mat2Adj_unip_conj {R : Type*} [CommRing R] (b : R) (M : Matrix (Fi
       ite_true, ite_false, (by decide : (1 : Fin 2) ≠ 0),
       h10, h11] <;> ring
 
-private lemma zmod_castHom_toZModEllLvl (ℓ : ℕ) [hℓ : Fact ℓ.Prime] [NeZero ℓ] (n : ℕ) (x : ℤ_[ℓ]) :
-    ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n)) (toZModEllLvl ℓ (n + 1) x) =
-      toZModEllLvl ℓ n x := by
-  let p_ℓ : Nat.Primes := ⟨ℓ, hℓ.out⟩
-  let y : ZHat := Function.update (0 : ZHat) p_ℓ x
-  have hproj : ZHat.proj p_ℓ y = x :=
-    @Function.update_self Nat.Primes (fun p ↦ ℤ_[p.1]) _ p_ℓ x (0 : ZHat)
-  have hy1 : toZModEllLvl ℓ (n + 1) x = ZHat.mod (ellLvl ℓ (n + 1)) y := by
-    have h1 := DFunLike.congr_fun (toZModEllLvl_comp_proj ℓ (n + 1)) y
-    change toZModEllLvl ℓ (n + 1) (ZHat.proj p_ℓ y) = _ at h1
-    rwa [hproj] at h1
-  have hy0 : toZModEllLvl ℓ n x = ZHat.mod (ellLvl ℓ n) y := by
-    have h0 := DFunLike.congr_fun (toZModEllLvl_comp_proj ℓ n) y
-    change toZModEllLvl ℓ n (ZHat.proj p_ℓ y) = _ at h0
-    rwa [hproj] at h0
-  rw [hy1, hy0, ZMod.castHom_apply]
-  exact ZHat.cast_mod (ellLvl_dvd_succ ℓ n) y
-
 private def mat2UnitsEquiv {R : Type*} [CommRing R] (C : Matrix (Fin 2) (Fin 2) R)
     (u : Rˣ) (hu : (u : R) = C.det) :
     (Fin 2 → R) ≃+ (Fin 2 → R) :=
@@ -5631,23 +5613,6 @@ private lemma poly_eq_C_leadingCoeff_mul_prod_of_roots {F : Type*} [Field F]
   calc f = P_S * Polynomial.C (q.coeff 0) := by rw [hfq, ← hq_C]
     _ = Polynomial.C f.leadingCoeff * P_S := by rw [hlead, mul_comm]
 
-private lemma padicInt_toZModEllLvl_eq_zero_iff_dvd {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    (m : ℕ) (x : ℤ_[ℓ]) :
-    toZModEllLvl ℓ m x = 0 ↔ (ℓ : ℤ_[ℓ]) ^ (m + 1) ∣ x := by
-  have hinj : Function.Injective
-      (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ m)) (ZMod (ellLvl ℓ m))) := by
-    intro a b hab
-    have hback := congrArg
-      (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ m).symm) (ZMod (ℓ ^ (m + 1)))) hab
-    simpa only [← RingHom.comp_apply, ZMod.castHom_comp, ZMod.castHom_self,
-      RingHom.id_apply] using hback
-  unfold toZModEllLvl
-  rw [RingHom.comp_apply]
-  have hiff : ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ m)) (ZMod (ellLvl ℓ m))
-      (PadicInt.toZModPow (m + 1) x) = 0 ↔ PadicInt.toZModPow (m + 1) x = 0 :=
-    ⟨fun h ↦ hinj (h.trans (map_zero _).symm), fun h ↦ by rw [h, map_zero]⟩
-  rw [hiff, ← RingHom.mem_ker, PadicInt.ker_toZModPow (m + 1), Ideal.mem_span_singleton]
-
 private lemma mat2_nilpotent_conj_trace_identity {R : Type*} [CommRing R]
     (N T : Matrix (Fin 2) (Fin 2) R) (htr : N.trace = 0) (hdet : N.det = 0) :
     (N * T * N * mat2Adj T).trace = -((N * T).trace) ^ 2 := by
@@ -6249,7 +6214,7 @@ private lemma pro_ell_hyperbolic_from_nontrivial_mod_ell5
       (ℓ : ℤ_[ℓ]) ^ r ∣ (M₁ - 1) i j := by
     intro i j
     have : NeZero (ellLvl ℓ r₀) := ⟨ellLvl_ne_zero (NeZero.ne ℓ) r₀⟩
-    rw [show r = r₀ + 1 from rfl, ← padicInt_toZModEllLvl_eq_zero_iff_dvd r₀,
+    rw [show r = r₀ + 1 from rfl, ← toZModEllLvl_eq_zero_iff_dvd ℓ r₀,
       Matrix.sub_apply, map_sub, ← hM₁_def,
       toZModEllLvl_padicTorsionMat Ψ hcompat γ₁ r₀ i j, hr₀_eq1]
     fin_cases i <;> fin_cases j <;> simp
@@ -6273,13 +6238,13 @@ private lemma pro_ell_hyperbolic_from_nontrivial_mod_ell5
     have h0_ij : toZModEllLvl ℓ 0 (B i j) = 0 := by
       have := congrFun (congrFun (hB_bar_def.trans hB0) i) j
       simpa using this
-    obtain ⟨b', hb'⟩ := (padicInt_toZModEllLvl_eq_zero_iff_dvd 0 (B i j)).mp h0_ij
+    obtain ⟨b', hb'⟩ := (toZModEllLvl_eq_zero_iff_dvd ℓ 0 (B i j)).mp h0_ij
     rw [pow_one] at hb'
     have hdvd_r1 : (ℓ : ℤ_[ℓ]) ^ (r + 1) ∣ (M₁ - 1) i j := by
       refine ⟨b', ?_⟩
       rw [hB_entry i j, hb', pow_succ]; ring
     have hmod_r0 : toZModEllLvl ℓ r ((M₁ - 1) i j) = 0 :=
-      (padicInt_toZModEllLvl_eq_zero_iff_dvd r ((M₁ - 1) i j)).mpr hdvd_r1
+      (toZModEllLvl_eq_zero_iff_dvd ℓ r ((M₁ - 1) i j)).mpr hdvd_r1
     rw [Matrix.sub_apply, map_sub, sub_eq_zero] at hmod_r0
     rw [hmod_r0]
     fin_cases i <;> fin_cases j <;> simp
@@ -6293,7 +6258,7 @@ private lemma pro_ell_hyperbolic_from_nontrivial_mod_ell5
         toZModEllLvl_padicTorsionMat Ψ hcompat γ₁ 4,
         ← Matrix.det_fin_two, hγ₁_det4, sub_self]
     have hdvd5 : (ℓ : ℤ_[ℓ]) ^ 5 ∣ (M₁.det - 1) :=
-      (padicInt_toZModEllLvl_eq_zero_iff_dvd 4 (M₁.det - 1)).mp hdet4_mod
+      (toZModEllLvl_eq_zero_iff_dvd ℓ 4 (M₁.det - 1)).mp hdet4_mod
     have hdvd_r1_det : (ℓ : ℤ_[ℓ]) ^ (r + 1) ∣ (M₁.det - 1) :=
       (pow_dvd_pow (ℓ : ℤ_[ℓ]) (by omega : r + 1 ≤ 5)).trans hdvd5
     have hdet_exp : M₁.det - 1 =
@@ -6314,7 +6279,7 @@ private lemma pro_ell_hyperbolic_from_nontrivial_mod_ell5
       apply mul_left_cancel₀ (pow_ne_zero r hℓ_ne0_zp)
       rw [hq_tr, pow_succ, pow_one]; ring
     have htr_mod0 : toZModEllLvl ℓ 0 B.trace = 0 :=
-      (padicInt_toZModEllLvl_eq_zero_iff_dvd 0 B.trace).mpr htr_dvd1
+      (toZModEllLvl_eq_zero_iff_dvd ℓ 0 B.trace).mpr htr_dvd1
     rw [← hB_bar_def]
     simpa [Matrix.trace_fin_two] using htr_mod0
   have hex_nc_mat : ∃ E : Matrix (Fin 2) (Fin 2) (ZMod (ellLvl ℓ 0)),
