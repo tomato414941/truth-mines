@@ -3,7 +3,7 @@ module
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Dimension.Constructions
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.AverageProjection
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.AverageProjection
 
 /-!
 # Almost orthogonal conjugates of a finite-rank projection
@@ -23,9 +23,8 @@ at most twice the rank of `P`.
 @[expose] public section
 
 open Module Set
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
@@ -462,4 +461,4 @@ theorem exists_almost_orthogonal_conjugate (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E)
   refine ⟨key h (hsΓ h hh) g hg hlt', key g hg h (hsΓ h hh) ?_⟩
   rwa [opTrace_comp_comm]
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

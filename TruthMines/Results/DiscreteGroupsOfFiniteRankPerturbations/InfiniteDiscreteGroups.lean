@@ -21,7 +21,7 @@ Since `G` is discrete, there is a vector `x` for which `g n x - x` does not tend
 @[expose] public section
 
 open Module Set
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 

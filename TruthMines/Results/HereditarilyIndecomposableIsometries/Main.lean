@@ -18,6 +18,8 @@ Every isometry is a unimodular scalar multiple of an element of `𝒢`.
 
 @[expose] public section
 
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
+
 open Module Set
 
 namespace TruthMines.Results.HereditarilyIndecomposableIsometries
@@ -27,7 +29,7 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 /-- The group of surjective linear isometries that are finite-rank perturbations of the identity. -/
 def finitaryGroup (X : Type*) [NormedAddCommGroup X] [NormedSpace ℂ X] :
     Subgroup (X ≃ₗᵢ[ℂ] X) where
-  carrier := {g | IsFinitary g}
+  carrier := {g | IsFiniteRankIsometry g}
   one_mem' := ⟨⊥, inferInstance, fun x => by simp⟩
   mul_mem' := by
     rintro g h ⟨M, hMfin, hM⟩ ⟨N, hNfin, hN⟩
@@ -47,7 +49,7 @@ theorem IsHereditarilyIndecomposable.isometryGroup_acts_nearly_trivially [Comple
     ∃ F H : Submodule ℂ X, FiniteDimensional ℂ F ∧ IsClosed (H : Set X) ∧ IsCompl F H ∧
       ∀ T : X ≃ₗᵢ[ℂ] X, (∀ x ∈ F, T x ∈ F) ∧ ∃ c : ℂ, ‖c‖ = 1 ∧ ∀ x ∈ H, T x = c • x := by
   let 𝒢 := finitaryGroup X
-  have hfin : ∀ g ∈ 𝒢, IsFinitary g := fun g hg => hg
+  have hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g := fun g hg => hg
   have hF : FiniteDimensional ℂ (movedSpace 𝒢) := hX.finiteDimensional_movedSpace 𝒢 hfin
   refine ⟨movedSpace 𝒢, fixedSpace 𝒢, hF, isClosed_fixedSpace 𝒢,
     ⟨Submodule.disjoint_def.mpr fun x hx hx' => eq_zero_of_mem_movedSpace_of_fixed hfin hx hx',

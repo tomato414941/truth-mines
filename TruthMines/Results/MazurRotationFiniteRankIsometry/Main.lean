@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.ScalarRestriction
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import Mathlib.Analysis.InnerProductSpace.Projection.Reflection
 public import TruthMines.Results.MazurRotationFiniteRankIsometry.ConvexTransitive
@@ -54,29 +55,6 @@ theorem isConvexTransitiveNorm_of_almostTransitive {E : Type*} [NormedAddCommGro
     obtain ⟨S, hS⟩ := h x y hx (by simpa using hy) ε hε
     exact ⟨S x, ⟨S, rfl⟩, by rwa [dist_comm, dist_eq_norm]⟩
 
-section RestrictScalars
-
-variable {𝕜 : Type*} [RCLike 𝕜] {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
-  [NormedSpace 𝕜 X] [IsScalarTower ℝ 𝕜 X]
-
-/-- A `𝕜`-linear isometry, viewed as a real-linear one. -/
-def toRealIsometry (S : X ≃ₗᵢ[𝕜] X) : X ≃ₗᵢ[ℝ] X :=
-  { S.toLinearEquiv.restrictScalars ℝ with norm_map' := S.norm_map }
-
-@[simp] theorem toRealIsometry_apply (S : X ≃ₗᵢ[𝕜] X) (x : X) : toRealIsometry S x = S x := rfl
-
-theorem toRealIsometry_ne_one {T : X ≃ₗᵢ[𝕜] X} (hT : T ≠ 1) : toRealIsometry T ≠ 1 := fun h =>
-  hT (LinearIsometryEquiv.ext fun x => congrArg (fun S : X ≃ₗᵢ[ℝ] X => S x) h)
-
-theorem isFiniteRankIsometry_toRealIsometry {T : X ≃ₗᵢ[𝕜] X}
-    (hfin : FiniteDimensional 𝕜
-      (LinearMap.range ((T.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id))) :
-    IsFiniteRankIsometry (toRealIsometry T) := by
-  let M := LinearMap.range ((T.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id)
-  exact ⟨M.restrictScalars ℝ, Module.Finite.trans (R := ℝ) 𝕜 M, fun x => ⟨x, rfl⟩⟩
-
-end RestrictScalars
-
 /-- **Main theorem.** Let `X` be a real or complex normed space with a convex-transitive norm: for
 every unit vector `x`, the closed convex hull of the orbit of `x` under the surjective linear
 isometries of `X` is the closed unit ball. If `X` has a surjective linear isometry `T ≠ 1` such that
@@ -90,8 +68,8 @@ theorem innerProductSpaceable_of_convexTransitive_of_finiteRank_isometry_proof
     (hfin : FiniteDimensional 𝕜
       (LinearMap.range ((T.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id))) :
     InnerProductSpaceable X := by
-  refine innerProductSpaceable_of_convexTransitive (fun x hx => ?_) (toRealIsometry_ne_one hT)
-    (isFiniteRankIsometry_toRealIsometry hfin)
+  refine innerProductSpaceable_of_convexTransitive (fun x hx => ?_) (realIsometry_ne_one hT)
+    (isFiniteRankIsometry_realIsometry_of_range hfin)
   refine Set.Subset.antisymm ?_ ?_
   · refine closure_minimal (convexHull_min ?_ (convex_closedBall _ _)) isClosed_closedBall
     rintro _ ⟨S, rfl⟩
@@ -99,7 +77,7 @@ theorem innerProductSpaceable_of_convexTransitive_of_finiteRank_isometry_proof
   · rw [← hct x hx]
     refine closure_mono (convexHull_mono ?_)
     rintro _ ⟨S, rfl⟩
-    exact ⟨toRealIsometry S, rfl⟩
+    exact ⟨realIsometry S, rfl⟩
 
 /-- **The almost transitive case.** Let `X` be a real or complex normed space with an almost
 transitive norm: for unit vectors `x`, `y` and `ε > 0` some surjective linear isometry `S` satisfies
@@ -116,9 +94,9 @@ theorem innerProductSpaceable_of_almostTransitive_of_finiteRank_isometry_proof
   have _ : IsScalarTower ℝ 𝕜 X := RestrictScalars.isScalarTower ℝ 𝕜 X
   refine innerProductSpaceable_of_convexTransitive
     (isConvexTransitiveNorm_of_almostTransitive fun x y hx hy ε hε => ?_)
-    (toRealIsometry_ne_one hT) (isFiniteRankIsometry_toRealIsometry hfin)
+    (realIsometry_ne_one hT) (isFiniteRankIsometry_realIsometry_of_range hfin)
   obtain ⟨S, hS⟩ := htrans x y hx hy ε hε
-  exact ⟨toRealIsometry S, hS⟩
+  exact ⟨realIsometry S, hS⟩
 
 /-- **Maximal norms.** Let `X` be a real normed space whose norm is maximal: every equivalent norm
 `N` that is invariant under the surjective linear isometries of `X` has no other surjective linear
@@ -138,7 +116,7 @@ theorem innerProductSpaceable_of_maximalNorm_of_finiteRank_isometry_proof
       (LinearMap.range ((T.toLinearEquiv : X →ₗ[ℝ] X) - LinearMap.id))) :
     InnerProductSpaceable X :=
   innerProductSpaceable_of_maximalNorm hδ hhull hmax hT
-    (isFiniteRankIsometry_toRealIsometry (𝕜 := ℝ) hfin)
+    (isFiniteRankIsometry_realIsometry_of_range (𝕜 := ℝ) hfin)
 
 /-- A nonzero real normed space is an inner product space if and only if its norm is
 convex-transitive and it has an isometry `T ≠ 1` with `T - 1` of finite rank. -/

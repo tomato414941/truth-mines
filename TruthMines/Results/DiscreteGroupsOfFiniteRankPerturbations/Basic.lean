@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.Statement
 public import Mathlib.Topology.DiscreteSubset
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.RankBound
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.PointwiseTopology
 
 /-!
 # Bounded groups that are discrete in the strong operator topology
@@ -16,7 +16,7 @@ discrete if and only if finitely many vectors distinguish all its elements from 
 
 open Set
 open scoped Topology
-open TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 

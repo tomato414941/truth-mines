@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.InvariantSubspace
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.OrthogonalConjugates
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.ScalarRestriction
 
 /-!
 # The space moved by a group of finite-rank isometries
@@ -15,9 +16,8 @@ vectors it spans the whole space.
 @[expose] public section
 
 open Module Set
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
@@ -196,4 +196,4 @@ theorem codisjoint_movedSpace_fixedSpace (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X))
   rw [h1]
   exact Submodule.add_mem_sup (F.neg_mem hZF) hZH
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

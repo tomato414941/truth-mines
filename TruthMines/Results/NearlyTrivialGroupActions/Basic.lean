@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.NearlyTrivialGroupActions.Statement
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.Renorming
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovedSpaceDimension
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovedSpaceDimension
 
 /-!
 # Groups that act nearly trivially
@@ -17,7 +17,7 @@ vectors `g x - x` with `g ∈ G` span a finite-dimensional space.
 
 open Module Set
 open TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
-open TruthMines.Results.HereditarilyIndecomposableIsometries
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.NearlyTrivialGroupActions
 

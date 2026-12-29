@@ -1,8 +1,8 @@
 module
 
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.InducedActions
-public import TruthMines.Results.HereditarilyIndecomposableIsometries.MovedSpace
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InducedActions
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovedSpace
 
 /-!
 # The dimension of the moved space
@@ -19,9 +19,8 @@ moved by a finitely generated subgroup.
 @[expose] public section
 
 open Module Set
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
 
@@ -128,4 +127,4 @@ theorem exists_le_two_mul_finrank_range (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X))
   exact ⟨g, hℋ hg, h1.trans (h.trans (Nat.mul_le_mul_left 2
     (Submodule.finrank_mono LinearMap.map_le_range)))⟩
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

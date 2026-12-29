@@ -200,8 +200,9 @@ theorem exists_form_of_bounded_group {V : Type*} [NormedAddCommGroup V] [NormedS
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- `g` is a finite-rank isometry: `g - 1` takes values in a finite-dimensional subspace. -/
-def IsFiniteRankIsometry (g : E ≃ₗᵢ[ℝ] E) : Prop :=
-  ∃ M : Submodule ℝ E, FiniteDimensional ℝ M ∧ ∀ x, g x - x ∈ M
+def IsFiniteRankIsometry {𝕜 V : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+    (g : V ≃ₗᵢ[𝕜] V) : Prop :=
+  ∃ M : Submodule 𝕜 V, FiniteDimensional 𝕜 M ∧ ∀ x, g x - x ∈ M
 
 /-- The isometry of `M` induced by an isometry `g` of `E` with `(g - 1) E ⊆ M`. -/
 def restrictIsometry (M : Submodule ℝ E) (g : E ≃ₗᵢ[ℝ] E) (hg : ∀ x, g x - x ∈ M) :
