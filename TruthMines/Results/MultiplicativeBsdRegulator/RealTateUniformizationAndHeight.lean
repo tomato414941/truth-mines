@@ -1,7 +1,5 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.RealUniformization
-
 public import TruthMines.Results.MultiplicativeBsdRegulator.CanonicalHeightFoundations
 
 /-!
@@ -14,10 +12,8 @@ The bad-prime formal-disk and denominator-multiple arguments for the integral sh
 
 noncomputable section
 
-open Filter Topology WeierstrassCurve WeierstrassCurve.Affine Matrix Complex
+open Filter Topology WeierstrassCurve WeierstrassCurve.Affine Matrix
 open scoped Real Topology Matrix
-
-open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 
