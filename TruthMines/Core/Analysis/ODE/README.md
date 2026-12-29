@@ -61,7 +61,17 @@ rigidity package (#999).
   domain, the local flow extends to all real times, with joint smoothness,
   invariance, derivative equation and exact group law.
 
-The finite-dimensional real inner-product hypotheses for the established
-compact and global constructions are retained. Local existence and
-smoothness are supplied by `exists_autonomous_smooth_flow`; autonomous
-curve uniqueness specializes `eqOn_of_hasDerivAt_Ioo`.
+The compact-neighborhood theorem works on the complete real normed
+spaces already used in the accepted five-dimensional reslicing flow;
+it includes the empty compact set and the local group law. The complete
+global construction retains its original finite-dimensional
+real inner-product hypotheses. Local existence and smoothness use
+`exists_autonomous_smooth_flow`; autonomous curve uniqueness
+specializes `eqOn_of_hasDerivAt_Ioo` on a real normed space.
+
+The manifold maximal-flow and compact-escape theorems in
+`Geometry/Lorentzian/ManifoldFlow/` address evolution on manifolds.
+The direct normed-space results here use the existing analytic local
+flow layer without importing the geometry tree. The specialized
+global cutoff and bounded-derivative flows in the geometry packages
+have different premises and remain in their existing homes.

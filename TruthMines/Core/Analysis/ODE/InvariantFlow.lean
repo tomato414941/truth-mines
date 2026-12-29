@@ -27,8 +27,8 @@ namespace TruthMines.Core.Analysis.ODE
 
 /-- Autonomous specialization of the existing uniqueness theorem for
 nonautonomous integral curves on an open interval. -/
-theorem ode_solution_unique_on_Ioo {E : Type}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+theorem ode_solution_unique_on_Ioo {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E]
     {Ω_E : Set E} (hOpen : IsOpen Ω_E) {F : E → E} (hF : ContDiffOn ℝ 1 F Ω_E)
     {a b t₀ : ℝ} (ht₀ : t₀ ∈ Ioo a b) {γ₁ γ₂ : ℝ → E}
     (hγ₁ : ∀ t ∈ Ioo a b, γ₁ t ∈ Ω_E ∧ HasDerivAt γ₁ (F (γ₁ t)) t)
@@ -47,8 +47,8 @@ Given an open set `Ω_E ⊆ E`, a compact subset `K ⊆ Ω_E`, and a `C^∞` vec
 there exist `ε > 0`, an open neighborhood `W` (`K ⊆ W ⊆ Ω_E`), and a smooth local flow
 `Φ : ℝ → E → E` on `Ioo (-ε) ε ×ˢ W` satisfying `(d/dt) Φ(t, x) = F(Φ(t, x))`, `Φ(0, x) = x`,
 and the autonomous local group law `Φ (t + s) x = Φ t (Φ s x)`. -/
-theorem exists_contDiffOn_ode_flow_on_compact {E : Type}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
+theorem exists_contDiffOn_ode_flow_on_compact {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
     {Ω_E K : Set E} (hOpen : IsOpen Ω_E) (hK_comp : IsCompact K) (hK_sub : K ⊆ Ω_E)
     {F : E → E} (hF : ContDiffOn ℝ (⊤ : ℕ∞) F Ω_E) :
     ∃ (ε : ℝ) (W : Set E) (Φ : ℝ → E → E),

@@ -6,13 +6,13 @@ public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.MeasureTheory.Function.Jacobian
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import TruthMines.Core.Analysis.ODE.InvariantFlow
+public import TruthMines.Core.Analysis.ODE.Nemytskii
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollarMetric
 
 /-!
-# Step 1A Foundation: `C^∞` Parametric ODE Flows, Parametric `2π`-Integrals, Sphere Zeros, and 1D Near-Horizon Einstein ODE Classification
+# Step 1A Foundation: Parametric `2π`-Integrals, Sphere Zeros, and 1D Near-Horizon Einstein ODE Classification
 
-Provides four analytical pillars for constructing the calibrated two-sided stationary Gaussian null
+Uses shared flows and provides three analytical pillars for constructing the calibrated two-sided stationary Gaussian null
 collar (`StationaryGaussianNullCollar4`) from `RotatingMeanDegenerateHorizonData4`:
 
 1. **Smooth compact and invariant ODE flows**, now supplied by
@@ -120,7 +120,7 @@ theorem contDiffOn_parametric_twoPi_integral {E W : Type}
   dsimp [I]
   rw [hdiff, hsub, smul_smul, mul_inv_cancel₀ Real.pi_ne_zero, one_smul]
 
-/-! ### Part 3: Calculus Hairy Ball Theorem on `unitSphere2` -/
+/-! ### Part 2: Calculus Hairy Ball Theorem on `unitSphere2` -/
 
 /-- `(√(1 + t²))³` cannot agree with any cubic polynomial `c₀ + c₁ t + c₂ t² + c₃ t³` on `(-δ, δ)`
 for `δ > 0`. -/
@@ -707,7 +707,7 @@ theorem exists_zero_of_smooth_tangent_field_on_unitSphere2
     _ = 1 + I₁ / V₀ * t + I₂ / V₀ * t ^ 2 + I₃ / V₀ * t ^ 3 := by
           field_simp [hV₀_ne]
 
-/-! ### Part 4: 1D Pure-Vacuum Near-Horizon ODE Classification -/
+/-! ### Part 3: 1D Pure-Vacuum Near-Horizon ODE Classification -/
 
 /-- Derivative of a quadratic polynomial `s ↦ a + b * s + c * s ^ 2`. -/
 private lemma hasDerivAt_quad (a b c y : ℝ) :
