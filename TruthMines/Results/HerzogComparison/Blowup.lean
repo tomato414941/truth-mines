@@ -17,7 +17,7 @@ namespace TruthMines.Results.HerzogComparison
 
 open TruthMines.Core.Combinatorics.BlockExpansion
 
-open Finset StanleyIdeal
+open Finset
 
 variable {V W : Type} [Fintype V] [Fintype W]
 

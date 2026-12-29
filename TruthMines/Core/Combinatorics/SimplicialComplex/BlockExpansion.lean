@@ -27,6 +27,7 @@ section Omissions
 variable {V W : Type} [DecidableEq V] [DecidableEq W]
   {p : W → V} {U R : Finset W} {D : Finset V} {z : W}
 
+/-- Subsets of `U` omitting at least one representative in `R` of each color in `D`. -/
 def avoid (p : W → V) (U R : Finset W) (D : Finset V) : Set (Finset W) :=
   {u | u ⊆ U ∧ ∀ v ∈ D, ∃ t ∈ R, p t = v ∧ t ∉ u}
 
@@ -75,6 +76,8 @@ private theorem both_parts (p : W → V) (U R : Finset W) (D : Finset V) (z : W)
   exact ⟨fun h => ⟨h.1.1, h.2.2⟩, fun h =>
     ⟨⟨h.1, fun v hv => h.2 v (mem_erase.mp hv).2⟩, ⟨h.1.trans (erase_subset _ _), h.2⟩⟩⟩
 
+/-- If every prescribed color has a representative, the avoidance family is
+constructible with rank equal to the size of `U` minus the number of colors. -/
 theorem avoid_constructible (hru : R ⊆ U) (hd : D ⊆ R.image p) :
     Constructible (U.card - D.card) (avoid p U R D) := by
   induction R using Finset.strongInductionOn generalizing D U with
@@ -123,6 +126,7 @@ section Expansion
 variable {V W : Type} [Fintype V] [Fintype W]
 
 open scoped Classical in
+/-- The vertices whose entire fiber under `p` is contained in the set of copies. -/
 noncomputable def full (p : W → V) (t : Finset W) : Finset V :=
   univ.filter fun v => ∀ z, p z = v → z ∈ t
 
@@ -131,6 +135,7 @@ noncomputable def full (p : W → V) (t : Finset W) : Finset V :=
   classical
   simp [full]
 
+/-- The inverse image of a face family under the full-block map. -/
 def expanded (p : W → V) (K : Set (Finset V)) := {t | full p t ∈ K}
 
 private theorem simplex_expanded [DecidableEq V] (p : W → V) (s : Finset V) :
@@ -149,6 +154,8 @@ private theorem simplex_expanded [DecidableEq V] (p : W → V) (s : Finset V) :
   obtain ⟨z, _, hz, ht⟩ := h v (mem_sdiff.mpr ⟨mem_univ _, hn⟩)
   exact ht (mem_full.mp hv z hz)
 
+/-- Block expansion along a surjection preserves constructibility, shifting rank
+by the exact number of additional vertices. -/
 theorem expanded_constructible {K : Set (Finset V)} {r : ℕ} (h : Constructible r K)
     {p : W → V} (hp : Function.Surjective p) :
     Constructible (Fintype.card W - Fintype.card V + r) (expanded p K) := by
@@ -174,11 +181,14 @@ end Expansion
 section PrincipalFilter
 
 variable {V U : Type} [Fintype V] [Fintype U] [DecidableEq V] [DecidableEq U]
-  {K : Set (Finset V)} {a : V → U} {s t : Finset V} {x : Finset (V × U)}
+  {a : V → U} {s t : Finset V} {x : Finset (V × U)}
 
+/-- Lift a set of vertices by including every copy except the designated copies
+of vertices outside the set. -/
 def liftSet (a : V → U) (s : Finset V) : Finset (V × U) :=
   univ.filter fun z => z.2 ≠ a z.1 ∨ z.1 ∈ s
 
+/-- The least set of copies containing every nondesignated copy. -/
 def cut (a : V → U) := liftSet a ∅
 
 @[simp] theorem mem_lift {v : V} {b : U} :
@@ -187,6 +197,7 @@ def cut (a : V → U) := liftSet a ∅
 @[simp] theorem mem_cut {v : V} {b : U} :
     (v, b) ∈ cut a ↔ b ≠ a v := by simp [cut]
 
+/-- Taking full blocks recovers the original set of vertices. -/
 @[simp] theorem full_lift (a : V → U) (s : Finset V) :
     full Prod.fst (liftSet a s) = s := by
   ext v
@@ -202,6 +213,7 @@ theorem cut_subset (a : V → U) (s : Finset V) : cut a ⊆ liftSet a s := by
   rintro ⟨v, b⟩ h
   exact mem_lift.mpr (.inl (mem_cut.mp h))
 
+/-- The lift preserves and reflects containment. -/
 theorem lift_subset : liftSet a s ⊆ liftSet a t ↔ s ⊆ t := by
   constructor
   · intro h v hv
@@ -210,6 +222,7 @@ theorem lift_subset : liftSet a s ⊆ liftSet a t ↔ s ⊆ t := by
   rintro h ⟨v, b⟩ hb
   exact mem_lift.mpr ((mem_lift.mp hb).imp_right (@h v))
 
+/-- Above the cut, the lift and full-block maps are inverse. -/
 theorem lift_full (h : cut a ⊆ x) : liftSet a (full Prod.fst x) = x := by
   ext ⟨v, b⟩
   rw [mem_lift, mem_full]
@@ -224,6 +237,7 @@ theorem lift_full (h : cut a ⊆ x) : liftSet a (full Prod.fst x) = x := by
     exact h (mem_cut.mpr (fun he' => he (he'.trans hb.symm)))
   exact .inl hb
 
+/-- Lifting shifts set cardinality by the number of nondesignated copies. -/
 theorem card_lift (a : V → U) (s : Finset V) :
     (liftSet a s).card = Fintype.card (V × U) - Fintype.card V + s.card := by
   have he : (liftSet a s)ᶜ = sᶜ.image (fun i => (i, a i)) := by
