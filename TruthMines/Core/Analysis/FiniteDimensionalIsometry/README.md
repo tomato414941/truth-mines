@@ -21,11 +21,12 @@ No additional result is claimed.
 - [MovingProjection.lean](MovingProjection.lean), [AverageProjection.lean](AverageProjection.lean),
   [OrthogonalConjugates.lean](OrthogonalConjugates.lean): projection onto the moving range along
   the fixed space, finite-dimensional averaging and trace bounds, and almost orthogonal conjugates.
-- [InducedActions.lean](InducedActions.lean), [PointwiseTopology.lean](PointwiseTopology.lean):
+- [InducedActions.lean](InducedActions.lean), [PointwiseMetric.lean](../../Topology/PointwiseMetric.lean):
   invariant-subspace and quotient isometries, preservation of finite-rank displacement, and
   finite-coordinate neighbourhoods in the pointwise topology.
 - [MovedSpace.lean](MovedSpace.lean), [MovedSpaceDimension.lean](MovedSpaceDimension.lean):
-  moved and fixed spaces of arbitrary groups of linear isometries, their direct-sum property
+  the native representation-theoretic coinvariant kernels and invariant spaces of groups of
+  linear isometries, their direct-sum property
   when the moved space is finite-dimensional, and the half-dimension lower bound on an element's
   displacement rank. These existing theorems serve the HI, discrete finite-rank groups, and nearly
   trivial groups proofs without a proof-module dependency on the HI result package.

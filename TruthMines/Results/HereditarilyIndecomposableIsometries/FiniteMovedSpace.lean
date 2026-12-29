@@ -144,6 +144,7 @@ theorem IsHereditarilyIndecomposable.finiteDimensional_movedSpace [CompleteSpace
   have hVcl : IsClosed (V : Set X) := V.closed_of_finiteDimensional
   have hVinv : ∀ g ∈ 𝒢, ∀ v ∈ V, g v ∈ V := fun g hg v hv => apply_mem_finiteMovedSpace hg hv
   suffices h : movedSpace 𝒢 ≤ V from Submodule.finiteDimensional_of_le h
+  rw [movedSpace_eq_span]
   refine Submodule.span_le.mpr ?_
   rintro _ ⟨g, hg, y, rfl⟩
   by_contra hgy

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Essential
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Gelfand
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.Lacunary
@@ -20,6 +21,7 @@ finite codimension: this leaves a closed `T`-invariant subspace `X₀` of finite
 @[expose] public section
 
 open Module Set
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.HereditarilyIndecomposableIsometries
 
@@ -124,14 +126,7 @@ theorem IsHereditarilyIndecomposable.exists_scalar_add_finiteRank [CompleteSpace
     obtain ⟨y, rfl⟩ := hx μ hμ
     exact ⟨T.symm y, by simp⟩
   have hcomp : CompleteSpace X₀ := hX₀cl.completeSpace_coe
-  have hm : X₀.map (T.toLinearEquiv : X →ₗ[ℂ] X) = X₀ := by
-    refine le_antisymm ?_ ?_
-    · rintro _ ⟨x, hx, rfl⟩
-      exact hinv x hx
-    · intro x hx
-      exact ⟨T.symm x, hinv' _ hx, T.apply_symm_apply x⟩
-  let T₀ : X₀ ≃ₗᵢ[ℂ] X₀ :=
-    (LinearIsometryEquiv.submoduleMap X₀ T).trans (LinearIsometryEquiv.ofEq _ _ hm)
+  let T₀ : X₀ ≃ₗᵢ[ℂ] X₀ := restrictInvariant T X₀ hinv hinv'
   -- off the essential scalars, `T₀ - μ` is bijective
   have hbij : ∀ μ, BoundedBelowCofinite (subScalar T μ) →
       Function.Bijective fun x => T₀ x - μ • x := by

@@ -52,7 +52,7 @@ theorem IsHereditarilyIndecomposable.isometryGroup_acts_nearly_trivially [Comple
   have hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g := fun g hg => hg
   have hF : FiniteDimensional ℂ (movedSpace 𝒢) := hX.finiteDimensional_movedSpace 𝒢 hfin
   refine ⟨movedSpace 𝒢, fixedSpace 𝒢, hF, isClosed_fixedSpace 𝒢,
-    ⟨Submodule.disjoint_def.mpr fun x hx hx' => eq_zero_of_mem_movedSpace_of_fixed hfin hx hx',
+    ⟨Submodule.disjoint_def.mpr fun x hx hx' => eq_zero_of_mem_movedSpace_of_fixed hfin hx (mem_fixedSpace_iff.mp hx'),
       codisjoint_movedSpace_fixedSpace 𝒢⟩, fun T => ?_⟩
   obtain ⟨c, hc, M, hMfin, hM⟩ := hX.exists_scalar_add_finiteRank T
   have hc0 : c ≠ 0 := norm_ne_zero_iff.mp (by rw [hc]; exact one_ne_zero)
@@ -68,6 +68,6 @@ theorem IsHereditarilyIndecomposable.isometryGroup_acts_nearly_trivially [Comple
   refine ⟨fun x hx => ?_, c, hc, fun x hx => ?_⟩
   · rw [hTS]
     exact Submodule.smul_mem _ c (apply_mem_movedSpace hS hx)
-  · rw [hTS, hx S hS]
+  · rw [hTS, mem_fixedSpace_iff.mp hx S hS]
 
 end TruthMines.Results.HereditarilyIndecomposableIsometries

@@ -48,7 +48,7 @@ def movingSubgroup {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E] [Normed
 finite-dimensional subspace. -/
 theorem exists_finiteDimensional_moving {𝕜 E : Type*} [RCLike 𝕜] [NormedAddCommGroup E]
     [NormedSpace 𝕜 E] (K : Finset (E ≃ₗᵢ[𝕜] E))
-    (hK : ∀ g ∈ K, ∃ M : Submodule 𝕜 E, FiniteDimensional 𝕜 M ∧ ∀ x, g x - x ∈ M) :
+    (hK : ∀ g ∈ K, IsFiniteRankIsometry g) :
     ∃ L : Submodule 𝕜 E, FiniteDimensional 𝕜 L ∧ ∀ g ∈ K, g ∈ movingSubgroup L := by
   classical
   induction K using Finset.induction_on with

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.MovedSpaceDimension
 public import TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations.Reflexive
 public import TruthMines.Results.NearlyTrivialGroupActions.ClosedGroups
 public import TruthMines.Results.NearlyTrivialGroupActions.DiscreteGroups

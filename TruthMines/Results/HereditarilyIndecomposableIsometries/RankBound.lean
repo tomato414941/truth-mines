@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.PointwiseTopology
+public import TruthMines.Core.Topology.PointwiseMetric
 public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.InvariantSubspace
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.SingleIsometry
@@ -221,7 +221,7 @@ theorem IsHereditarilyIndecomposable.exists_finrank_range_le [CompleteSpace Y]
   obtain ⟨V', hV'sub, hV'open, hf₀V'⟩ := mem_interior.mp hf₀
   obtain ⟨V, hV, rfl⟩ := isOpen_induced_iff.mp hV'open
   obtain ⟨_, hg₀V, g₀, hg₀, rfl⟩ := mem_closure_iff.mp f₀.2 V hV hf₀V'
-  obtain ⟨I, ε, hε, hI⟩ := exists_finset_dist_lt hV hg₀V
+  obtain ⟨I, ε, hε, hI⟩ := TruthMines.Core.Topology.PointwiseMetric.exists_finset_dist_lt hV hg₀V
   let W : (Y → Y) → Set (Y → Y) := fun f' => {f | ∀ y ∈ I, dist (f y) (f' y) < ε}
   have hWopen : ∀ f', IsOpen (W f') := by
     intro f'

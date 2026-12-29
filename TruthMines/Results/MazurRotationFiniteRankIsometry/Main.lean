@@ -55,6 +55,23 @@ theorem isConvexTransitiveNorm_of_almostTransitive {E : Type*} [NormedAddCommGro
     obtain ⟨S, hS⟩ := h x y hx (by simpa using hy) ε hε
     exact ⟨S x, ⟨S, rfl⟩, by rwa [dist_comm, dist_eq_norm]⟩
 
+section RestrictScalars
+
+variable {𝕜 X : Type*} [RCLike 𝕜] [NormedAddCommGroup X] [NormedSpace 𝕜 X]
+  [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X]
+
+theorem realIsometry_ne_one {T : X ≃ₗᵢ[𝕜] X} (hT : T ≠ 1) : realIsometry T ≠ 1 := fun h =>
+  hT (LinearIsometryEquiv.ext fun x => congrArg (fun S : X ≃ₗᵢ[ℝ] X => S x) h)
+
+theorem isFiniteRankIsometry_realIsometry_of_range {T : X ≃ₗᵢ[𝕜] X}
+    (hfin : FiniteDimensional 𝕜
+      (LinearMap.range ((T.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id))) :
+    IsFiniteRankIsometry (realIsometry T) := by
+  let M := LinearMap.range ((T.toLinearEquiv : X →ₗ[𝕜] X) - LinearMap.id)
+  exact IsFiniteRankIsometry.real (g := T) ⟨M, hfin, fun x => ⟨x, rfl⟩⟩
+
+end RestrictScalars
+
 /-- **Main theorem.** Let `X` be a real or complex normed space with a convex-transitive norm: for
 every unit vector `x`, the closed convex hull of the orbit of `x` under the surjective linear
 isometries of `X` is the closed unit ball. If `X` has a surjective linear isometry `T ≠ 1` such that
