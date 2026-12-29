@@ -33,8 +33,8 @@ theorem controlled_of_sized (hb : 1 < b) {z : ℕ → ℚ} (hz : ∀ n, Sized b 
   apply linearHeight_iff_representatives.mpr
   refine ⟨C * Real.log b, by positivity, p, d, Eventually.of_forall fun n => ?_⟩
   have h : (0 : ℝ) < b := by positivity
-  have hs : scale (C * Real.log b) n = (b : ℝ) ^ (C * n) := by
-    rw [scale, mul_right_comm, ← Nat.cast_mul, Real.exp_nat_mul, Real.exp_log h]
+  have hs : Real.exp (C * Real.log b * n) = (b : ℝ) ^ (C * n) := by
+    rw [mul_right_comm, ← Nat.cast_mul, Real.exp_nat_mul, Real.exp_log h]
   rw [hs, he, mul_div_cancel₀ _ (by exact_mod_cast (hd n).ne'), Int.norm_eq_abs,
     Int.norm_eq_abs, abs_of_nonneg (by exact_mod_cast hp n : (0 : ℝ) ≤ p n),
     abs_of_nonneg (by exact_mod_cast (hd n).le : (0 : ℝ) ≤ d n)]

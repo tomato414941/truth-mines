@@ -69,7 +69,10 @@ variable [Sampling]
 
 theorem height_monomials (hx : ∀ i, LinearHeight (x i)) :
     ∃ H : ℝ, 0 < H ∧ ∀ D : ℕ, HeightBound (fun a : Box ι D => monomial x a) (D * H) := by
-  choose B hB p d h using fun i => linearHeight_iff_representatives.mp (hx i)
+  have hx' (i : ι) : ∃ (B : ℝ), 0 ≤ B ∧ ∃ (p d : ℕ → ℤ), ∀ᶠ n in atTop,
+      d n ≠ 0 ∧ (p n : ℚ) = d n * x i n ∧ ‖p n‖ ≤ scale B n ∧ ‖d n‖ ≤ scale B n :=
+    linearHeight_iff_representatives.mp (hx i)
+  choose B hB p d h using hx'
   refine ⟨1 + ∑ i, B i, add_pos_of_pos_of_nonneg zero_lt_one
     (Finset.sum_nonneg fun i _ => hB i), fun D => ?_⟩
   refine ⟨fun n => ∏ i, d i n ^ D,

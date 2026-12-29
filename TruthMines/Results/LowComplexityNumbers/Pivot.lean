@@ -16,7 +16,7 @@ the possible translations range over a short interval.
 @[expose] public section
 noncomputable section
 
-open TruthMines.Core.Combinatorics.Words
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 namespace TruthMines.LowComplexityNumbers
 

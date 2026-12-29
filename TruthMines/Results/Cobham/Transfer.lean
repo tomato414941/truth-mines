@@ -21,7 +21,8 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 namespace TruthMines.Cobham
 
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open TruthMines.Core.Combinatorics.Words Filter Module Real
+open Filter Module Real
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical Topology
 
 variable {K A D : Type} [Field K] [NumberField K] [Algebra K ℂ]

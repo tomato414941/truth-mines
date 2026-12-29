@@ -13,7 +13,7 @@ can be separated even in an estimate with an error term.
 @[expose] public section
 noncomputable section
 
-open TruthMines.Core.Combinatorics.Words
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 namespace TruthMines.DigitIndependence
 

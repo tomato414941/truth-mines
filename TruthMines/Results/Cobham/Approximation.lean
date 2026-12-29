@@ -17,7 +17,8 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.Cobham
 
-open TruthMines.Core.Combinatorics.Words Filter
+open Filter
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Topology Classical
 
 variable (K : Type) [Field K] [NumberField K] [Algebra K ℂ] [Sampling]

@@ -19,7 +19,8 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.Cobham
 
-open Filter Finset TruthMines.Core.Combinatorics.Words
+open Filter Finset
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 variable {ρ D : ℝ} {z : ℕ → ℂ}
 

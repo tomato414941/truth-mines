@@ -16,7 +16,7 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
-open TruthMines.Core.Combinatorics.Words
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 namespace TruthMines.DigitIndependence
 
@@ -26,7 +26,7 @@ open scoped Classical
 variable [Sampling]
 
 def samplingScale : ExpScale ℕ :=
-  ⟨Sampling.filter, fun n => n, scale_tendsto⟩
+  ⟨TruthMines.Core.Combinatorics.Words.Sampling.filter, fun n => n, scale_tendsto⟩
 
 abbrev Limit := samplingScale.Residue ℝ
 abbrev MildSeq := samplingScale.mildRing ℝ

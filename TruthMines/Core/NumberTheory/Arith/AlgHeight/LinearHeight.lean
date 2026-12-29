@@ -28,14 +28,15 @@ def LinearHeight {K : Type} [Field K] [CharZero K] (u : ℕ → K) : Prop :=
 
 namespace LinearHeight
 
-variable {K : Type} [Field K] [CharZero K] [Algebra.IsAlgebraic ℚ K]
-  {u v : ℕ → K}
+variable {K : Type} [Field K] [CharZero K] {u v : ℕ → K}
 
 /-- Constant sequences have at most linear height. -/
 theorem const (a : K) : LinearHeight (fun _ : ℕ => a) := by
   refine ⟨height a, height_nonneg _, ?_⟩
   filter_upwards [eventually_ge_atTop (1 : ℕ)] with n hn
   exact le_mul_of_one_le_right (height_nonneg _) (by exact_mod_cast hn)
+
+variable [Algebra.IsAlgebraic ℚ K]
 
 theorem neg (hu : LinearHeight u) : LinearHeight (fun n => -u n) := by
   obtain ⟨B,hB,h⟩ := hu
@@ -101,6 +102,7 @@ theorem linearHeight_iff_representatives {u : ℕ → ℚ} :
   · rintro ⟨B,hB,h⟩
     refine ⟨B,hB,fun n => (u n).num,fun n => (u n).den,?_⟩
     filter_upwards [h] with n hn
+    have hd := (u n).den_pos
     have hb := height_rat_num_den_bounds (u n)
     have he := Real.exp_le_exp.mpr hn
     refine ⟨by positivity,?_,?_,by rw [Int.norm_natCast]; exact hb.2.trans he⟩

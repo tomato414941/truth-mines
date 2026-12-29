@@ -13,7 +13,7 @@ length. Almost all places have the stronger uniform bound one.
 public section
 noncomputable section
 
-open TruthMines.Core.Combinatorics.Words
+open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
 namespace TruthMines.BetaExpansions
 
