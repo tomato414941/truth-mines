@@ -60,11 +60,13 @@ lemma distInt_int_mul_fract_add (v : ℤ) (t s : ℝ) :
     ring
   rw [hdecomp, distInt_sub_int]
 
-/-- Exact evaluation of `distInt x` on `[0, 1)`. -/
-lemma distInt_of_mem_Ico_zero_one {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x < 1) :
-    distInt x = min x (1 - x) := by
-  simp only [distInt_eq_fract]
-  rw [Int.fract_eq_iff.mpr ⟨hx0, hx1, 0, by ring⟩]
+lemma le_distInt_iff_exists_int_Icc {δ u : ℝ} :
+    δ ≤ distInt u ↔ ∃ m : ℤ, (m : ℝ) + δ ≤ u ∧ u ≤ (m : ℝ) + 1 - δ := by
+  constructor
+  · intro h
+    exact ⟨⌊u⌋,(le_distInt_iff_floor_Icc.mp h).1,(le_distInt_iff_floor_Icc.mp h).2⟩
+  · rintro ⟨m,h1,h2⟩
+    exact distInt_ge_of_Icc m h1 h2
 
 /-- Exact evaluation of `distInt x` on `[1, 2)`. -/
 lemma distInt_of_mem_Ico_one_two {x : ℝ} (hx1 : 1 ≤ x) (hx2 : x < 2) :

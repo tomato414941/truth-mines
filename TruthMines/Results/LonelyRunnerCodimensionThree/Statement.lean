@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.UnitCircleDistance
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
 
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.Data.Finset.Lattice.Fold

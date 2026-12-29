@@ -1181,8 +1181,9 @@ private lemma exists_active_five_sixths_of_max {v : Fin 5 → ℕ} (hv : ∀ i, 
           (1 / 6 - Int.fract (s * (v 0 : ℝ))) / 2 := by field_simp [ne_of_gt hv0_pos]
       rwa [hrew] at h
     have hmul_pos : 0 < δ * (v 0 : ℝ) := mul_pos hδ_pos hv0_pos
-    have hd_s : distInt (s * (v 0 : ℝ)) = Int.fract (s * (v 0 : ℝ)) :=
-      min_eq_left (by linarith)
+    have hd_s : distInt (s * (v 0 : ℝ)) = Int.fract (s * (v 0 : ℝ)) := by
+      rw [distInt_eq_fract]
+      exact min_eq_left (by linarith)
     have heq : (s + δ) * (v 0 : ℝ) =
         (Int.fract (s * (v 0 : ℝ)) + δ * (v 0 : ℝ)) + (⌊s * (v 0 : ℝ)⌋ : ℝ) := by
       linarith [Int.floor_add_fract (s * (v 0 : ℝ)), add_mul s δ (v 0 : ℝ)]

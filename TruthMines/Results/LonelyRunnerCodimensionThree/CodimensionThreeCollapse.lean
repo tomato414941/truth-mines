@@ -4,6 +4,7 @@ public import TruthMines.Core.Geometry.UnitCircleDistance
 
 public import TruthMines.Results.LonelyRunnerCodimensionThree.SubtorusSpectra
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Algebra.BigOperators.Fin
 
 open TruthMines.Core.Geometry.UnitCircleDistance
@@ -1607,7 +1608,7 @@ private lemma min_one_two_three_le_quarter (t : ℝ) :
   let f : ℝ := Int.fract t
   have hf0 : 0 ≤ f := Int.fract_nonneg t
   have hf1 : f < 1 := Int.fract_lt_one t
-  have hd1 : distInt t = min f (1 - f) := by simp only [distInt_eq_fract]
+  have hd1 : distInt t = min f (1 - f) := distInt_eq_fract t
   rw [hd1, lt_min_iff] at h1
   have hfl1 : 1 / 4 < f := h1.1
   have hfl2 : f < 3 / 4 := by linarith [h1.2]
@@ -2053,10 +2054,10 @@ theorem no_free_coord_five_subtorus_eq_two_ninths :
     let x : ℝ := Int.fract X
     let y : ℝ := Int.fract Y
     have hx_bounds : 2 / 9 < x ∧ x < 7 / 9 := by
-      have h : 2 / 9 < min x (1 - x) := hdX
+      have h : 2 / 9 < min x (1 - x) := by simpa only [distInt_eq_fract] using hdX
       rw [lt_min_iff] at h; exact ⟨h.1, by linarith⟩
     have hy_bounds : 2 / 9 < y ∧ y < 7 / 9 := by
-      have h : 2 / 9 < min y (1 - y) := hdY
+      have h : 2 / 9 < min y (1 - y) := by simpa only [distInt_eq_fract] using hdY
       rw [lt_min_iff] at h; exact ⟨h.1, by linarith⟩
     have hxy_f : 2 / 9 < distInt (x + y) := by
       have : X + Y = (x + y) + ((⌊X⌋ + ⌊Y⌋ : ℤ) : ℝ) := by

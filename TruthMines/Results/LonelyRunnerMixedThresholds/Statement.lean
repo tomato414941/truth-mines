@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.UnitCircleDistance
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
 
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Analysis.Convex.Combination
@@ -89,7 +89,7 @@ def mixedLonelinessNotFinitelyDetermined : Prop :=
   ∀ k : ℕ, 3 ≤ k → ∀ F : Finset (Fin k → ℕ),
     ∃ d : Fin k → ℝ, IsValidThresholdVec d ∧
       (∀ s ∈ F, IsDistinctPosSpeeds s →
-        ∃ t : ℝ, ∀ i : Fin k, d i ≤ TruthMines.Core.Geometry.UnitCircleDistance.distInt ((s i : ℝ) * t)) ∧
+        ∃ t : ℝ, ∀ i : Fin k, d i ≤ distInt ((s i : ℝ) * t)) ∧
       d ∉ mixedLonelinessParamSpace k
 
 end TruthMines.Results.LonelyRunnerMixedThresholds.Claim

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.UnitCircleDistance
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Arctan

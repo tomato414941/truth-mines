@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
 public import TruthMines.Core.Geometry.UnitCircleDistance
 
 public import TruthMines.Results.LonelyRunnerShiftedLacunary.Statement
@@ -218,13 +220,10 @@ private lemma zslSubdivideList_exact {T v s δ : ℝ} {L : List (ℝ × ℝ)}
       by simpa only [zslSubdivideOne] using hpair_map.filter _⟩,
       fun q hq ↦ (hsub q hq).2.2.2, fun t htp hdist ↦ ?_⟩
     set m : ℤ := ⌊v * t + s⌋
-    have hf_eq : (m : ℝ) + Int.fract (v * t + s) = v * t + s := Int.floor_add_fract (v * t + s)
-    have hm_low : (m : ℝ) + δ ≤ v * t + s := by
-      simp only [distInt_eq_fract] at hdist
-      linarith [le_trans hdist (min_le_left _ _)]
-    have hm_high : v * t + s ≤ (m : ℝ) + 1 - δ := by
-      simp only [distInt_eq_fract] at hdist
-      linarith [le_trans hdist (min_le_right _ _)]
+    have hm_low : (m : ℝ) + δ ≤ v * t + s :=
+      (le_distInt_iff_floor_Icc.mp hdist).1
+    have hm_high : v * t + s ≤ (m : ℝ) + 1 - δ :=
+      (le_distInt_iff_floor_Icc.mp hdist).2
     have hm_mem : m ∈ (Finset.Icc ⌊v * p.1 + s⌋ ⌈v * p.2 + s⌉).toList := by
       rw [Finset.mem_toList, Finset.mem_Icc]
       refine ⟨Int.floor_mono (by nlinarith [htp.1]),

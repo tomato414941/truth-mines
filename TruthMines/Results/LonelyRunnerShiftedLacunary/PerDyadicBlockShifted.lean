@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
 public import TruthMines.Core.Geometry.UnitCircleDistance
 
 public import Mathlib.Data.Set.Card

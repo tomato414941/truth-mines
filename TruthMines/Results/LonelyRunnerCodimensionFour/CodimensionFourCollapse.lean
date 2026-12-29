@@ -648,10 +648,8 @@ private lemma saturated_kernel_basis_four {n : ℕ} (hn7 : 7 ≤ n)
 
 private lemma fifth_le_distInt_mul_fifth {m : ℕ} (hm1 : 1 ≤ m) (hm4 : m ≤ 4) :
     (1 : ℝ) / 5 ≤ distInt ((m : ℝ) * (1 / 5 : ℝ)) := by
-  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) := by
-    intro x h0 h1
-    have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-    simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp
+  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) :=
+    @distInt_of_mem_Ico_zero_one
   interval_cases m <;>
     (push_cast; rw [h01 (by norm_num) (by norm_num)]; norm_num)
 
@@ -1491,7 +1489,7 @@ private lemma min_one_to_four_le_fifth (t : ℝ) :
        1 / 5 < distInt (3 * t) ∧ 1 / 5 < distInt (4 * t)) := by
   rintro ⟨h1, h2, h3, h4⟩
   let f : ℝ := Int.fract t
-  have hd1 : distInt t = min f (1 - f) := by simp only [distInt_eq_fract]
+  have hd1 : distInt t = min f (1 - f) := distInt_eq_fract t
   rw [hd1, lt_min_iff] at h1
   have hfl1 : 1 / 5 < f := h1.1
   have hfl2 : f < 4 / 5 := by linarith [h1.2]

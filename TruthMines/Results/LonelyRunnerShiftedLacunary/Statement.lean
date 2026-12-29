@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Geometry.UnitCircleDistance
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real

@@ -696,22 +696,6 @@ lemma lonely_runner_three_rat {r₀ r₁ r₂ : ℚ} (h₀ : r₀ ≠ 0) (h₁ :
 
 /-! ### Section 3: The Rational Five-Form Dichotomy Theorem -/
 
-/-- Nearest integer `⌊x + 1 / 2⌋` realizing `|x - z| = distInt x`. -/
-private lemma exists_int_abs_sub_eq_distInt (x : ℝ) :
-    ∃ z : ℤ, |x - (z : ℝ)| = distInt x := by
-  by_cases hle : Int.fract x ≤ 1 / 2
-  · refine ⟨⌊x⌋, ?_⟩
-    have hf : x - (⌊x⌋ : ℝ) = Int.fract x := by linarith [Int.floor_add_fract x]
-    rw [hf, abs_of_nonneg (Int.fract_nonneg x)]
-    simp only [distInt_eq_fract]
-    exact (min_eq_left (by linarith)).symm
-  · refine ⟨⌊x⌋ + 1, ?_⟩
-    have hf : x - ((⌊x⌋ + 1 : ℤ) : ℝ) = -(1 - Int.fract x) := by
-      push_cast; linarith [Int.floor_add_fract x]
-    rw [hf, abs_neg, abs_of_nonneg (by linarith [Int.fract_lt_one x])]
-    simp only [distInt_eq_fract]
-    exact (min_eq_right (by linarith)).symm
-
 /-- **Case A (`cw = 0`, `cu > 0`)**: five-form dichotomy when `f₄(u, w) = cu * u` depends only on `u`. -/
 private lemma fiveFormDichotomy_cw_zero_pos {α β cu : ℚ}
     (hα : 0 < α) (hβ : 0 < β) (hcu : 0 < cu) :
@@ -997,7 +981,7 @@ private lemma fiveFormDichotomy_cw_zero_pos {α β cu : ℚ}
             have : ((1 : ℚ) : ℝ) * u + (-1 / 2) = u - 1 / 2 := by push_cast; ring
             rwa [← this]
           linarith
-        rcases exists_int_abs_sub_eq_distInt u with ⟨k₁, hk₁⟩
+        rcases exists_abs_sub_int_eq_distInt u with ⟨k₁, hk₁⟩
         let k₂ : ℤ := k₁ + 1
         let wa : ℝ := (k₂ : ℝ) - (1 / 2 - distInt u)
         let wb : ℝ := (k₂ : ℝ) + (1 / 2 - distInt u)
@@ -1076,7 +1060,7 @@ private lemma distInt_double_avoid_half (θ : ℝ) :
   · exact Or.inl h1
   · right
     replace h1 : distInt (θ - 1 / 2) < 1 / 16 := not_le.mp h1
-    rcases exists_int_abs_sub_eq_distInt (θ - 1 / 2) with ⟨z, hz⟩
+    rcases exists_abs_sub_int_eq_distInt (θ - 1 / 2) with ⟨z, hz⟩
     have hδ : |(θ - 1 / 2) - (z : ℝ)| < 1 / 16 := by linarith
     rw [abs_lt] at hδ
     let δ : ℝ := (θ - 1 / 2) - (z : ℝ)
@@ -1097,8 +1081,8 @@ private lemma distInt_two_three_avoid_half (Φ : ℝ) :
     by_contra h3
     replace h2 : distInt (2 * Φ - 1 / 2) < 1 / 16 := not_le.mp h2
     replace h3 : distInt (3 * Φ - 1 / 2) < 1 / 16 := not_le.mp h3
-    rcases exists_int_abs_sub_eq_distInt (2 * Φ - 1 / 2) with ⟨z₂, hz₂⟩
-    rcases exists_int_abs_sub_eq_distInt (3 * Φ - 1 / 2) with ⟨z₃, hz₃⟩
+    rcases exists_abs_sub_int_eq_distInt (2 * Φ - 1 / 2) with ⟨z₂, hz₂⟩
+    rcases exists_abs_sub_int_eq_distInt (3 * Φ - 1 / 2) with ⟨z₃, hz₃⟩
     have hδ₂ : |(2 * Φ - 1 / 2) - (z₂ : ℝ)| < 1 / 16 := by linarith
     have hδ₃ : |(3 * Φ - 1 / 2) - (z₃ : ℝ)| < 1 / 16 := by linarith
     rw [abs_lt] at hδ₂ hδ₃
@@ -1117,7 +1101,7 @@ private lemma distInt_two_three_avoid_half (Φ : ℝ) :
 private lemma distInt_int_mul_ge_quarter_of_mem_Icc {γ : ℝ} {n : ℤ}
     (hlo : 1 / 4 ≤ (n : ℝ) * distInt γ) (hhi : (n : ℝ) * distInt γ ≤ 3 / 4) :
     1 / 4 ≤ distInt ((n : ℝ) * γ) := by
-  rcases exists_int_abs_sub_eq_distInt γ with ⟨z, hz⟩
+  rcases exists_abs_sub_int_eq_distInt γ with ⟨z, hz⟩
   rcases abs_cases (γ - (z : ℝ)) with ⟨hpos, _⟩ | ⟨hneg, _⟩
   · have hγ : γ - (z : ℝ) = distInt γ := by linarith
     have heq : (n : ℝ) * γ = (n : ℝ) * distInt γ + ((n * z : ℤ) : ℝ) := by
@@ -1221,7 +1205,7 @@ lemma exists_int_mul_hit_avoiding_half {γ : ℝ}
         have hd_small : distInt (1 - 2 * d₀) = 1 - 2 * d₀ := by
           simp only [distInt_eq_fract]
           rw [hfr, min_eq_left (by dsimp [d₀] at *; linarith)]
-        rcases exists_int_abs_sub_eq_distInt γ with ⟨z, hz⟩
+        rcases exists_abs_sub_int_eq_distInt γ with ⟨z, hz⟩
         rcases abs_cases (γ - (z : ℝ)) with ⟨hp, _⟩ | ⟨hn, _⟩
         · have hγ : γ - (z : ℝ) = d₀ := by dsimp [d₀]; linarith
           have heq : 2 * γ = -(1 - 2 * d₀) + ((2 * z + 1 : ℤ) : ℝ) := by

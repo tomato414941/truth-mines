@@ -1,5 +1,7 @@
 module
 
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
 public import TruthMines.Core.Geometry.UnitCircleDistance
 
 public import Mathlib.Analysis.Convex.Basic
@@ -2312,10 +2314,8 @@ private lemma staircase_segment_not_mem_mlps {k m n : ℕ}
   let z : ℤ := ⌊t⌋
   let f : ℝ := Int.fract t
   have htf : t = (z : ℝ) + f := (Int.floor_add_fract t).symm
-  have hf_lo : q i0 ≤ f := le_trans ht0 (min_le_left _ _)
-  have hf_hi : f ≤ 1 - q i0 := by
-    have := le_trans ht0 (min_le_right _ _)
-    linarith
+  have hf_lo : q i0 ≤ f := (distInt_ge_iff t (q i0)).mp ht0 |>.1
+  have hf_hi : f ≤ 1 - q i0 := (distInt_ge_iff t (q i0)).mp ht0 |>.2
   have h2_mid : q i2 ≤ |(2 : ℝ) * t - ((2 * z + 1 : ℤ) : ℝ)| :=
     (le_distInt_iff_forall_int.mp ht2) (2 * z + 1)
   have h2f : |(2 : ℝ) * t - ((2 * z + 1 : ℤ) : ℝ)| = |2 * f - 1| := by

@@ -98,10 +98,8 @@ lemma fifth_le_distInt_of_isGoodZ5 (α : ℝ) (z : ZMod 5)
 
 lemma fifth_le_distInt_zmod5_div5_6 {z : ZMod 5} (hz : z ≠ 0) :
     (1 : ℝ) / 5 ≤ distInt ((z.val : ℝ) / 5) := by
-  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) := by
-    intro x h0 h1
-    have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-    simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp
+  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) :=
+    @distInt_of_mem_Ico_zero_one
   fin_cases z
   · exact False.elim (hz rfl)
   all_goals

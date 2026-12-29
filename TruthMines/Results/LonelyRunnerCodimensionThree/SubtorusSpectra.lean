@@ -1,5 +1,9 @@
 module
 
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+
+public import Mathlib.Algebra.BigOperators.Field
+
 public import TruthMines.Core.Geometry.UnitCircleDistance
 
 public import TruthMines.Results.LonelyRunnerCodimensionThree.Statement

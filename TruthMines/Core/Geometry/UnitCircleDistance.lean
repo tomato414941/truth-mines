@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Analysis.Normed.Group.AddCircle
+public import TruthMines.Core.Geometry.UnitCircleDistance.Basic
 
 set_option autoImplicit false
 
@@ -16,16 +16,6 @@ by several of the existing lonely-runner proofs.
 @[expose] public section
 
 namespace TruthMines.Core.Geometry.UnitCircleDistance
-
-/-- Real-coordinate view of the native unit additive circle norm. -/
-noncomputable abbrev distInt (x : ℝ) : ℝ := ‖(x : UnitAddCircle)‖
-
-private theorem distInt_eq_round (x : ℝ) : distInt x = |x - (round x : ℝ)| :=
-  UnitAddCircle.norm_eq
-
-theorem distInt_eq_fract (x : ℝ) : distInt x =
-    min (Int.fract x) (1 - Int.fract x) := by
-  rw [distInt_eq_round, abs_sub_round_eq_min]
 
 lemma distInt_nonneg (x : ℝ) : 0 ≤ distInt x := norm_nonneg _
 
@@ -51,26 +41,13 @@ lemma le_distInt_iff_forall_int {δ x : ℝ} :
     exact h z
 
 lemma abs_distInt_sub_distInt_le (x y : ℝ) : |distInt x - distInt y| ≤ |x - y| := by
-  rw [abs_sub_le_iff]
-  constructor
-  · rcases exists_abs_sub_int_eq_distInt y with ⟨z, hz⟩
-    have h1 : distInt x ≤ |x - (z : ℝ)| := distInt_le_abs_sub_int x z
-    have h2 : |x - (z : ℝ)| ≤ |x - y| + |y - (z : ℝ)| := by
-      simpa [sub_add_sub_cancel] using abs_add_le (x - y) (y - (z : ℝ))
-    linarith
-  · rcases exists_abs_sub_int_eq_distInt x with ⟨z, hz⟩
-    have h1 : distInt y ≤ |y - (z : ℝ)| := distInt_le_abs_sub_int y z
-    have h2 : |y - (z : ℝ)| ≤ |y - x| + |x - (z : ℝ)| := by
-      simpa [sub_add_sub_cancel] using abs_add_le (y - x) (x - (z : ℝ))
-    rw [abs_sub_comm x y]
-    linarith
+  calc
+    _ ≤ ‖(x : UnitAddCircle) - (y : UnitAddCircle)‖ := abs_norm_sub_norm_le _ _
+    _ = distInt (x - y) := rfl
+    _ ≤ _ := by simpa using distInt_le_abs_sub_int (x - y) 0
 
-lemma continuous_distInt : Continuous distInt := by
-  rw [Metric.continuous_iff]
-  intro x ε hε
-  refine ⟨ε, hε, fun y hy ↦ ?_⟩
-  rw [Real.dist_eq] at hy ⊢
-  exact lt_of_le_of_lt (abs_distInt_sub_distInt_le y x) hy
+lemma continuous_distInt : Continuous distInt :=
+  continuous_norm.comp (AddCircle.continuous_mk' (1 : ℝ))
 
 lemma distInt_add_int (x : ℝ) (z : ℤ) : distInt (x + (z : ℝ)) = distInt x := by
   rw [distInt_eq_round,distInt_eq_round,round_add_intCast]
@@ -126,21 +103,51 @@ lemma distInt_add_half (x : ℝ) : distInt (x + 1 / 2) = 1 / 2 - distInt x := by
   rw [heq, distInt_add_int, distInt_sub_half]
 
 lemma distInt_pos_iff_not_int (x : ℝ) : 0 < distInt x ↔ ¬ ∃ z : ℤ, x = (z : ℝ) := by
+  change 0 < ‖(x : UnitAddCircle)‖ ↔ _
+  rw [norm_pos_iff]
+  apply not_congr
+  rw [AddCircle.coe_eq_zero_iff (p := (1 : ℝ))]
+  simp only [zsmul_eq_mul, mul_one]
   constructor
-  · rintro hpos ⟨z, rfl⟩
-    rw [distInt_int_cast] at hpos
-    exact lt_irrefl 0 hpos
-  · intro hnot
-    have hf_pos : 0 < Int.fract x := by
-      rcases lt_or_eq_of_le (Int.fract_nonneg x) with h | h
-      · exact h
-      · exfalso
-        apply hnot
-        refine ⟨⌊x⌋, ?_⟩
-        linarith [Int.floor_add_fract x, h]
-    simp only [distInt_eq_fract]
-    exact lt_min hf_pos (by linarith [Int.fract_lt_one x])
+  · rintro ⟨z,hz⟩
+    exact ⟨z,hz.symm⟩
+  · rintro ⟨z,hz⟩
+    exact ⟨z,hz.symm⟩
 
+lemma distInt_ge_iff (x r : ℝ) :
+    r ≤ distInt x ↔ r ≤ Int.fract x ∧ Int.fract x ≤ 1 - r := by
+  simp only [distInt_eq_fract]
+  constructor
+  · intro h
+    exact ⟨le_trans h (min_le_left _ _), by linarith [le_trans h (min_le_right _ _)]⟩
+  · intro ⟨h1, h2⟩
+    exact le_min h1 (by linarith)
+
+lemma distInt_gt_iff (x r : ℝ) :
+    r < distInt x ↔ r < Int.fract x ∧ Int.fract x < 1 - r := by
+  simp only [distInt_eq_fract]
+  constructor
+  · intro h
+    exact ⟨lt_of_lt_of_le h (min_le_left _ _), by linarith [lt_of_lt_of_le h (min_le_right _ _)]⟩
+  · intro ⟨h1, h2⟩
+    exact lt_min h1 (by linarith)
+
+lemma distInt_lt_iff (x r : ℝ) :
+    distInt x < r ↔ Int.fract x < r ∨ 1 - r < Int.fract x := by
+  simp only [distInt_eq_fract]
+  rw [min_lt_iff]
+  constructor
+  · rintro (h | h)
+    · exact Or.inl h
+    · exact Or.inr (by linarith)
+  · rintro (h | h)
+    · exact Or.inl h
+    · exact Or.inr (by linarith)
+
+lemma distInt_of_mem_Ico_zero_one {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
+    distInt x = min x (1 - x) := by
+  rw [distInt_eq_fract,
+    Int.fract_eq_iff.mpr ⟨h0,h1,⟨0,by push_cast; ring⟩⟩]
 
 /-- The exact integer interval in which the circle norm is at least a given distance. -/
 lemma distInt_ge_of_Icc {u δ : ℝ} (m : ℤ)
@@ -156,16 +163,10 @@ lemma distInt_ge_of_Icc {u δ : ℝ} (m : ℤ)
     rw [abs_sub_comm]
     exact le_trans (by linarith) (le_abs_self ((z : ℝ) - u))
 
-lemma le_distInt_iff_exists_int_Icc {δ u : ℝ} :
-    δ ≤ distInt u ↔ ∃ m : ℤ, (m : ℝ) + δ ≤ u ∧ u ≤ (m : ℝ) + 1 - δ := by
-  constructor
-  · intro h
-    simp only [distInt_eq_fract] at h
-    have hf : (⌊u⌋ : ℝ) + Int.fract u = u := Int.floor_add_fract u
-    refine ⟨⌊u⌋, ?_, ?_⟩
-    · linarith [le_trans h (min_le_left _ _)]
-    · linarith [le_trans h (min_le_right _ _)]
-  · rintro ⟨m, h1, h2⟩
-    exact distInt_ge_of_Icc m h1 h2
+lemma le_distInt_iff_floor_Icc {δ u : ℝ} :
+    δ ≤ distInt u ↔ (⌊u⌋ : ℝ) + δ ≤ u ∧ u ≤ (⌊u⌋ : ℝ) + 1 - δ := by
+  rw [distInt_ge_iff]
+  have hf := Int.floor_add_fract u
+  constructor <;> rintro ⟨h1,h2⟩ <;> constructor <;> linarith
 
 end TruthMines.Core.Geometry.UnitCircleDistance

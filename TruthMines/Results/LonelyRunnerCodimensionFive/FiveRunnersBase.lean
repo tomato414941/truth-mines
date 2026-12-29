@@ -37,92 +37,18 @@ open TruthMines.LonelyRunnerCodimensionFour
 
 /-! ### Section 1: Elementary `distInt` Arithmetic Helpers -/
 
-lemma distInt_ge_iff (x r : ℝ) :
-    r ≤ distInt x ↔ r ≤ Int.fract x ∧ Int.fract x ≤ 1 - r := by
-  simp only [distInt_eq_fract]
-  constructor
-  · intro h
-    exact ⟨le_trans h (min_le_left _ _), by linarith [le_trans h (min_le_right _ _)]⟩
-  · intro ⟨h1, h2⟩
-    exact le_min h1 (by linarith)
-
-lemma distInt_gt_iff (x r : ℝ) :
-    r < distInt x ↔ r < Int.fract x ∧ Int.fract x < 1 - r := by
-  simp only [distInt_eq_fract]
-  constructor
-  · intro h
-    exact ⟨lt_of_lt_of_le h (min_le_left _ _), by linarith [lt_of_lt_of_le h (min_le_right _ _)]⟩
-  · intro ⟨h1, h2⟩
-    exact lt_min h1 (by linarith)
-
-lemma distInt_lt_iff (x r : ℝ) :
-    distInt x < r ↔ Int.fract x < r ∨ 1 - r < Int.fract x := by
-  simp only [distInt_eq_fract]
-  rw [min_lt_iff]
-  constructor
-  · rintro (h | h)
-    · exact Or.inl h
-    · exact Or.inr (by linarith)
-  · rintro (h | h)
-    · exact Or.inl h
-    · exact Or.inr (by linarith)
-
 lemma distInt_le_of_abs_sub_int (x : ℝ) (k : ℤ) {r : ℝ} (h : |x - (k : ℝ)| ≤ r) :
     distInt x ≤ r := by
-  have h1 : distInt x = distInt (x - (k : ℝ)) := by
-    have hsub : x = (x - (k : ℝ)) + (k : ℝ) := by ring
-    conv_lhs => rw [hsub]
-    exact distInt_add_int _ k
-  rw [h1]
-  have habs := abs_le.mp h
-  by_cases h0 : 0 ≤ x - (k : ℝ)
-  · by_cases hlt : x - (k : ℝ) < 1
-    · have hfl : ⌊x - (k : ℝ)⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using hlt⟩
-      simp only [distInt_eq_fract]
-      rw [Int.fract, hfl]
-      simp only [Int.cast_zero, sub_zero]
-      exact le_trans (min_le_left _ _) habs.2
-    · exact le_trans (distInt_le_half _) (by linarith)
-  · push Not at h0
-    by_cases hgt : -1 ≤ x - (k : ℝ)
-    · have hfl : ⌊x - (k : ℝ)⌋ = -1 := Int.floor_eq_iff.mpr ⟨by simpa using hgt, by simpa using h0⟩
-      simp only [distInt_eq_fract]
-      rw [Int.fract, hfl]
-      simp only [Int.cast_neg, Int.cast_one, sub_neg_eq_add]
-      exact le_trans (min_le_right _ _) (by linarith)
-    · exact le_trans (distInt_le_half _) (by linarith)
+  exact le_trans (distInt_le_abs_sub_int x k) h
 
 lemma distInt_lt_of_abs_sub_int (x : ℝ) (k : ℤ) {r : ℝ} (h : |x - (k : ℝ)| < r) :
     distInt x < r := by
-  have h1 : distInt x = distInt (x - (k : ℝ)) := by
-    have hsub : x = (x - (k : ℝ)) + (k : ℝ) := by ring
-    conv_lhs => rw [hsub]
-    exact distInt_add_int _ k
-  rw [h1]
-  have habs := abs_lt.mp h
-  by_cases h0 : 0 ≤ x - (k : ℝ)
-  · by_cases hlt : x - (k : ℝ) < 1
-    · have hfl : ⌊x - (k : ℝ)⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using hlt⟩
-      simp only [distInt_eq_fract]
-      rw [Int.fract, hfl]
-      simp only [Int.cast_zero, sub_zero]
-      exact lt_of_le_of_lt (min_le_left _ _) habs.2
-    · exact lt_of_le_of_lt (distInt_le_half _) (by linarith)
-  · push Not at h0
-    by_cases hgt : -1 ≤ x - (k : ℝ)
-    · have hfl : ⌊x - (k : ℝ)⌋ = -1 := Int.floor_eq_iff.mpr ⟨by simpa using hgt, by simpa using h0⟩
-      simp only [distInt_eq_fract]
-      rw [Int.fract, hfl]
-      simp only [Int.cast_neg, Int.cast_one, sub_neg_eq_add]
-      exact lt_of_le_of_lt (min_le_right _ _) (by linarith)
-    · exact lt_of_le_of_lt (distInt_le_half _) (by linarith)
+  exact lt_of_le_of_lt (distInt_le_abs_sub_int x k) h
 
 lemma distInt_ge_of_mem_Icc_shift (x : ℝ) (k : ℤ) {r : ℝ}
-    (h1 : (k : ℝ) + r ≤ x) (h2 : x ≤ (k : ℝ) + 1 - r) (hr : 0 < r) :
-    r ≤ distInt x := by
-  have hfl : ⌊x⌋ = k := Int.floor_eq_iff.mpr ⟨by linarith, by linarith⟩
-  rw [distInt_ge_iff, Int.fract, hfl]
-  exact ⟨by linarith, by linarith⟩
+    (h1 : (k : ℝ) + r ≤ x) (h2 : x ≤ (k : ℝ) + 1 - r) (_hr : 0 < r) :
+    r ≤ distInt x :=
+  distInt_ge_of_Icc k h1 h2
 
 lemma distInt_gt_of_mem_Ioo_shift (x : ℝ) (k : ℤ) {r : ℝ}
     (h1 : (k : ℝ) + r < x) (h2 : x < (k : ℝ) + 1 - r) (hr : 0 ≤ r) :
@@ -132,24 +58,11 @@ lemma distInt_gt_of_mem_Ioo_shift (x : ℝ) (k : ℤ) {r : ℝ}
   exact ⟨by linarith, by linarith⟩
 
 lemma distInt_eq_abs_sub_nearest (x : ℝ) :
-    ∃ k : ℤ, distInt x = |x - (k : ℝ)| := by
-  simp only [distInt_eq_fract]
-  by_cases h : Int.fract x ≤ 1 - Int.fract x
-  · refine ⟨⌊x⌋, ?_⟩
-    rw [min_eq_left h, Int.fract, abs_of_nonneg (sub_nonneg.mpr (Int.floor_le x))]
-  · refine ⟨⌊x⌋ + 1, ?_⟩
-    rw [min_eq_right (le_of_not_ge h), Int.fract]
-    push_cast
-    rw [abs_of_nonpos (by linarith [Int.lt_floor_add_one x])]
-    ring
+    ∃ k : ℤ, distInt x = |x - (k : ℝ)| :=
+  ⟨round x,distInt_eq_round x⟩
 
-lemma distInt_sub_le_abs (x y : ℝ) : distInt x - distInt y ≤ |x - y| := by
-  rcases distInt_eq_abs_sub_nearest y with ⟨k, hk⟩
-  have hx : distInt x ≤ |x - (k : ℝ)| := distInt_le_of_abs_sub_int x k le_rfl
-  have htri : |x - (k : ℝ)| ≤ |x - y| + |y - (k : ℝ)| := by
-    have : x - (k : ℝ) = (x - y) + (y - (k : ℝ)) := by ring
-    rw [this]; exact abs_add_le _ _
-  linarith
+lemma distInt_sub_le_abs (x y : ℝ) : distInt x - distInt y ≤ |x - y| :=
+  le_trans (le_abs_self _) (abs_distInt_sub_distInt_le x y)
 
 lemma distInt_add_rat_int_mul (x : ℝ) {d : ℕ} (hd : d ≠ 0) {v : ℕ} (hdiv : d ∣ v) (m : ℤ) :
     distInt ((x + (m : ℝ) / (d : ℝ)) * (v : ℝ)) = distInt (x * (v : ℝ)) := by
@@ -898,7 +811,7 @@ private lemma distInt_mul_3_gt_of_lt_sixth {x : ℝ}
   have hmul : 3 * x = ((3 : ℕ) : ℝ) * x := by norm_num
   rw [hmul, distInt_mul_nat_eq_mul_fract]
   set y := Int.fract x
-  have hdx : distInt x = min y (1 - y) := by simp only [distInt_eq_fract]
+  have hdx : distInt x = min y (1 - y) := distInt_eq_fract x
   rcases (distInt_lt_iff x (1 / 6)).mp h6 with hlt | hgt
   · change y < 1 / 6 at hlt
     have hy0 : 0 < y := by rw [hdx, min_eq_left (by linarith)] at h0; exact h0
@@ -918,7 +831,7 @@ private lemma distInt_mul_5_gt_of_lt_sixth {x : ℝ}
   have hmul : 5 * x = ((5 : ℕ) : ℝ) * x := by norm_num
   rw [hmul, distInt_mul_nat_eq_mul_fract]
   set y := Int.fract x
-  have hdx : distInt x = min y (1 - y) := by simp only [distInt_eq_fract]
+  have hdx : distInt x = min y (1 - y) := distInt_eq_fract x
   rcases (distInt_lt_iff x (1 / 6)).mp h6 with hlt | hgt
   · change y < 1 / 6 at hlt
     have hy0 : 0 < y := by rw [hdx, min_eq_left (by linarith)] at h0; exact h0
@@ -1207,7 +1120,7 @@ private lemma renault_prop_3_1_score_contra {v : Fin 5 → ℕ} (hv : ∀ i, 0 <
     · exact distInt_ge_of_mem_Icc_shift (4 * yb) 2 (by push_cast; linarith) (by push_cast; linarith) (by norm_num)
   set ya := Int.fract (t₀ * (v a : ℝ))
   have hya_band : (1 / 10 < ya ∧ ya < 1 / 6) ∨ (5 / 6 < ya ∧ ya < 9 / 10) := by
-    have hda : distInt (t₀ * (v a : ℝ)) = min ya (1 - ya) := by simp only [distInt_eq_fract]
+    have hda : distInt (t₀ * (v a : ℝ)) = min ya (1 - ya) := distInt_eq_fract _
     rw [ha_eq] at hda
     rcases (distInt_lt_iff (t₀ * (v a : ℝ)) (1 / 6)).mp (by linarith) with hlt | hgt
     · change ya < 1 / 6 at hlt; left; exact ⟨by linarith [min_le_left ya (1 - ya)], hlt⟩

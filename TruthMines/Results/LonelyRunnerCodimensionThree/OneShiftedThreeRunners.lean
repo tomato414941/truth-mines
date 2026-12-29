@@ -1931,9 +1931,9 @@ theorem not_exists_one_shifted_quarter_of_four_mul {m : ℤ} (hm : 1 ≤ m) {θ 
   let r : ℝ := Int.fract t
   let kt : ℤ := ⌊t⌋
   have hr_eq : t = r + (kt : ℝ) := by dsimp [r, kt]; linarith [Int.floor_add_fract t]
-  have hr_lo : 1 / 4 ≤ r := le_trans ht0 (min_le_left _ _)
+  have hr_lo : 1 / 4 ≤ r := (distInt_ge_iff t (1 / 4)).mp ht0 |>.1
   have hr_hi : r ≤ 3 / 4 := by
-    have h : 1 / 4 ≤ 1 - Int.fract t := le_trans ht0 (min_le_right _ _)
+    have h := (distInt_ge_iff t (1 / 4)).mp ht0 |>.2
     dsimp [r]; linarith
   let s : ℝ := Int.fract (θ - 1 / 2)
   have hs0 : 0 ≤ s := Int.fract_nonneg _
@@ -1949,8 +1949,9 @@ theorem not_exists_one_shifted_quarter_of_four_mul {m : ℤ} (hm : 1 ≤ m) {θ 
       rw [abs_of_nonneg hs0, ← hd]
       exact hθ
     · refine ⟨⌊θ - 1 / 2⌋ + 1, s - 1, by push_cast; linarith, ?_⟩
-      have hd : distInt (θ - 1 / 2) = 1 - s :=
-        min_eq_right (by dsimp [s] at hslt ⊢; linarith)
+      have hd : distInt (θ - 1 / 2) = 1 - s := by
+        rw [distInt_eq_fract]
+        exact min_eq_right (by dsimp [s] at hslt ⊢; linarith)
       have habs : |s - 1| = 1 - s := by rw [abs_of_neg (by linarith)]; ring
       rw [habs, ← hd]
       exact hθ

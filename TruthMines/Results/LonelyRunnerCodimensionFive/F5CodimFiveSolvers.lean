@@ -154,10 +154,8 @@ lemma sixth_le_distInt_of_isGood123 (α : ℝ) (z : ZMod 5)
 
 lemma sixth_le_distInt_zmod5_div5 {z : ZMod 5} (hz : z ≠ 0) :
     (1 : ℝ) / 6 ≤ distInt ((z.val : ℝ) / 5) := by
-  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) := by
-    intro x h0 h1
-    have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-    simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp
+  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) :=
+    @distInt_of_mem_Ico_zero_one
   rcases zmod5_eq_cases z with rfl | rfl | rfl | rfl | rfl
   · exact False.elim (hz rfl)
   · rw [(by decide : (1 : ZMod 5).val = 1), Nat.cast_one, h01 (by norm_num) (by norm_num)]; norm_num
@@ -167,10 +165,8 @@ lemma sixth_le_distInt_zmod5_div5 {z : ZMod 5} (hz : z ≠ 0) :
 
 lemma sixth_le_distInt_mul_sixth {c : ℕ} (hc1 : 1 ≤ c) (hc5 : c ≤ 5) :
     (1 : ℝ) / 6 ≤ distInt ((c : ℝ) * (1 / 6 : ℝ)) := by
-  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) := by
-    intro x h0 h1
-    have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-    simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp
+  have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) :=
+    @distInt_of_mem_Ico_zero_one
   interval_cases c <;>
     (push_cast; rw [h01 (by norm_num) (by norm_num)]; norm_num)
 
@@ -181,10 +177,10 @@ lemma exists_c_one_to_five_distInt_le_sixth (y : ℝ) :
   · exact ⟨1, by norm_num, by norm_num, by simpa using h1⟩
   · have hgt : 1 / 6 < distInt y := lt_of_not_ge h1
     let f : ℝ := Int.fract y
-    have hf_lo : 1 / 6 < f := lt_of_lt_of_le hgt (min_le_left _ _)
+    have hf_lo : 1 / 6 < f := (distInt_gt_iff y (1 / 6)).mp hgt |>.1
     have hf_hi : f < 5 / 6 := by
-      have : 1 / 6 < 1 - f := lt_of_lt_of_le hgt (min_le_right _ _)
-      linarith
+      have h := (distInt_gt_iff y (1 / 6)).mp hgt |>.2
+      dsimp [f]; linarith
     have hhalf : ∀ u : ℝ, 1 / 6 < u → u ≤ 1 / 2 →
         ∃ c : ℕ, 1 ≤ c ∧ c ≤ 5 ∧ distInt ((c : ℝ) * u) ≤ 1 / 6 := by
       intro u hu_lo hu_hi
