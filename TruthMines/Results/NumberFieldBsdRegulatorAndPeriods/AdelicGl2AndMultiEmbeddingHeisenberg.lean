@@ -1293,10 +1293,8 @@ theorem analyticTorsionEquiv_of_sl2_nf
         (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
       (galoisTorsionRep (Ψ_an n) σ).val := by
     intro σ n
-    apply galoisTorsionRep_map_ellLvl_of_nsmul Ψ_an n ?_ σ
-    intro v
-    have h := D₀.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v
-    rwa [Nat.mul_div_right ℓ (ellLvl_pos hℓ.pos n)] at h
+    exact galoisTorsionRep_map_ellLvl_of_nsmul Ψ_an n
+      (fun v ↦ D₀.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v) σ
   have hσ₁_pow_negI : ∀ n : ℕ,
       (galoisTorsionRep (Ψ_an n) ((σ₁ ^ (ℓ ^ n) : GK L) : GQ)).val = -1 := by
     intro n

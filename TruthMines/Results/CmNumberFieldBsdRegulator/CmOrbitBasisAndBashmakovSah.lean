@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
-public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.DivisionPolynomialNewton
 public import TruthMines.Core.LinearAlgebra.Matrix.QuadraticCentralizer
 public import TruthMines.Core.LinearAlgebra.QuadraticOrbitBasis
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
@@ -1255,10 +1254,8 @@ theorem exists_cm_bashmakov_sah_heisenberg_elements_nf
         (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
       (galoisTorsionRep (Ψ_an n) σ).val := by
     intro σ n
-    apply galoisTorsionRep_map_ellLvl_of_nsmul Ψ_an n ?_ σ
-    intro v
-    have h := D₀.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v
-    rwa [Nat.mul_div_right ℓ (ellLvl_pos hℓ.pos n)] at h
+    exact galoisTorsionRep_map_ellLvl_of_nsmul Ψ_an n
+      (fun v ↦ D₀.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v) σ
   -- Levelwise CM matrices.
   have hφ_tors : ∀ (m : ℕ) {T : (Affine.baseChange E.toAffine qbar).Point},
       T ∈ torsionAddSubgroup (Affine.baseChange E.toAffine qbar) m →
@@ -1338,10 +1335,8 @@ theorem exists_cm_bashmakov_sah_heisenberg_elements_nf
   have hJ_compat : ∀ n : ℕ,
       (J_mat (n + 1)).map (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) = J_mat n := by
     intro n
-    apply matrix_map_ellLvl_of_nsmul Ψ_an J_mat φ_qb hJ_spec n
-    intro v
-    have h := D₀.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v
-    rwa [Nat.mul_div_right ℓ (ellLvl_pos hℓ.pos n)] at h
+    exact matrix_map_ellLvl_of_nsmul Ψ_an J_mat φ_qb hJ_spec n
+      (fun v ↦ D₀.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v)
   have hJ_comm : ∀ (n : ℕ) (g : GK L),
       (galoisTorsionRep (Ψ_an n) (g : GQ)).val * J_mat n =
         J_mat n * (galoisTorsionRep (Ψ_an n) (g : GQ)).val := by

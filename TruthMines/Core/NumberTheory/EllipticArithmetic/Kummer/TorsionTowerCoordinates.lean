@@ -8,8 +8,8 @@ import Mathlib.Tactic.Abel
 /-!
 # Compatible finite torsion basis towers
 
-An injective compatible family of torsion coordinates extends a basis at the
-initial level to every prime-power level. Division-compatible bases imply
+An injective compatible family of torsion coordinates is bijective at every
+prime-power level when the initial torsion subgroup admits a basis. Division-compatible bases imply
 residue-compatible matrices for additive endomorphisms, in particular the
 actual finite Galois representations.
 -/
@@ -22,7 +22,8 @@ open TruthMines.Core.NumberTheory.Transcendence
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
 /-- An injective compatible family of finite torsion coordinates is bijective
-at all prime-power levels once an actual basis is available at the first level. -/
+at all prime-power levels once an actual basis is available at the first level.
+The initial equivalence witnesses the cardinality; it need not equal `T 0`. -/
 theorem torsionHom_bijective_ellLvl_of_baseEquiv
     {F : Type*} [Field F] [DecidableEq F] (W : WeierstrassCurve.Affine F)
     (ℓ : ℕ) [NeZero ℓ]
@@ -96,8 +97,12 @@ theorem matrix_map_ellLvl_of_nsmul
       (Ψ n ((M n).mulVec v)).1 = f (Ψ n v).1)
     (n : ℕ)
     (hstep : ∀ v : Fin 2 → ZMod (ellLvl ℓ (n + 1)),
-      ℓ • (Ψ (n + 1) v).1 = (Ψ n (fun j ↦ (v j).cast)).1) :
+      (ellLvl ℓ (n + 1) / ellLvl ℓ n) • (Ψ (n + 1) v).1 =
+        (Ψ n (fun j ↦ (v j).cast)).1) :
     (M (n + 1)).map (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) = M n := by
+  have hquot : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
+    Nat.mul_div_right ℓ (ellLvl_pos (Nat.pos_of_ne_zero (NeZero.ne ℓ)) n)
+  rw [hquot] at hstep
   let φ := ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))
   ext a b
   set col_b := (M (n + 1)).mulVec (Pi.single b 1)
@@ -128,7 +133,8 @@ theorem galoisTorsionRep_map_ellLvl_of_nsmul
       torsionAddSubgroup (Affine.baseChange W.toAffine qbar) (ellLvl ℓ n))
     (n : ℕ)
     (hstep : ∀ v : Fin 2 → ZMod (ellLvl ℓ (n + 1)),
-      ℓ • (Ψ (n + 1) v).1 = (Ψ n (fun j ↦ (v j).cast)).1)
+      (ellLvl ℓ (n + 1) / ellLvl ℓ n) • (Ψ (n + 1) v).1 =
+        (Ψ n (fun j ↦ (v j).cast)).1)
     (σ : GQ) :
     (galoisTorsionRep (Ψ (n + 1)) σ).val.map
       (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =

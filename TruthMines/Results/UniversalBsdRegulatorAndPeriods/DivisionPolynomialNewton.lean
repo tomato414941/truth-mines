@@ -198,10 +198,8 @@ theorem analyticTorsionEquiv_compat
     (galoisTorsionRep (analyticTorsionEquiv D ℓ (n + 1)) σ).val.map
       (ZMod.castHom (ellLvl_dvd_succ ℓ n) (ZMod (ellLvl ℓ n))) =
     (galoisTorsionRep (analyticTorsionEquiv D ℓ n) σ).val := by
-  apply galoisTorsionRep_map_ellLvl_of_nsmul (analyticTorsionEquiv D ℓ) n ?_ σ
-  intro v
-  have h := D.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v
-  rwa [Nat.mul_div_right ℓ (ellLvl_pos (Nat.pos_of_ne_zero (NeZero.ne ℓ)) n)] at h
+  exact galoisTorsionRep_map_ellLvl_of_nsmul (analyticTorsionEquiv D ℓ) n
+    (fun v ↦ D.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v) σ
 
 /-- Explicit action of standard complex conjugation `conjQ : GQ` on `D.analyticTorsionEquiv ℓ n`
 whenever `cexp (2 * π * I * τ) = q_r ∈ ℝ \ {0}` (`|q_r| < 1`): there exists `k₂ : ℤ` (`2 * τ.re = k₂`)
@@ -1336,22 +1334,19 @@ theorem exists_compatible_torsion_tower_and_det_ellLvl
       torsionAddSubgroup (Affine.baseChange E.toAffine qbar) (ellLvl ℓ n) :=
     (Ψ_d n).trans (torsMap n)
   have hΨ_ref_div : ∀ (n : ℕ) (v : Fin 2 → ZMod (ellLvl ℓ (n + 1))),
-      ℓ • (Ψ_ref (n + 1) v).1 = (Ψ_ref n (fun j ↦ (v j).cast)).1 := by
+      (ellLvl ℓ (n + 1) / ellLvl ℓ n) • (Ψ_ref (n + 1) v).1 =
+        (Ψ_ref n (fun j ↦ (v j).cast)).1 := by
     intro n v
-    have hℓ_pos : 0 < ℓ := Nat.pos_of_ne_zero (NeZero.ne ℓ)
-    have hdvd : ellLvl ℓ n ∣ ellLvl ℓ (n + 1) := ellLvl_dvd_succ ℓ n
-    have hquot : ellLvl ℓ (n + 1) / ellLvl ℓ n = ℓ :=
-      Nat.mul_div_right ℓ (ellLvl_pos hℓ_pos n)
-    change ℓ • ptMap (Ψ_d (n + 1) v).1 = ptMap (Ψ_d n (fun j ↦ (v j).cast)).1
+    change (ellLvl ℓ (n + 1) / ellLvl ℓ n) • ptMap (Ψ_d (n + 1) v).1 =
+      ptMap (Ψ_d n (fun j ↦ (v j).cast)).1
     rw [← map_nsmul]
-    apply congrArg ptMap
-    have h1 := D_d.div_nsmul_torsionHom hdvd v
-    rwa [hquot] at h1
+    exact congrArg ptMap (D_d.div_nsmul_torsionHom (ellLvl_dvd_succ ℓ n) v)
   have hΨ_ref_step : ∀ (n : ℕ) (b : Fin 2),
       ℓ • (Ψ_ref (n + 1) (Pi.single b 1)).1 = (Ψ_ref n (Pi.single b 1)).1 := by
     intro n b
-    refine (hΨ_ref_div n (Pi.single b 1)).trans
-      (congrArg Subtype.val (congrArg (Ψ_ref n) ?_))
+    have h := hΨ_ref_div n (Pi.single b 1)
+    rw [Nat.mul_div_right ℓ (ellLvl_pos (Nat.pos_of_ne_zero (NeZero.ne ℓ)) n)] at h
+    refine h.trans (congrArg Subtype.val (congrArg (Ψ_ref n) ?_))
     ext j; by_cases hj : j = b <;> simp [hj]
   have hΨ_ref_compat : ∀ (σ : GQ) (n : ℕ),
       (galoisTorsionRep (Ψ_ref (n + 1)) σ).val.map
