@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.SubcubicSynchronization.Design
-public import TruthMines.Core.Automata.Basic
+public import TruthMines.Core.Automata.Pushforward
 
 /-!
 # Distributions of words and state masses
@@ -24,58 +24,49 @@ variable {Q α I : Type*} [Fintype Q] [DecidableEq Q] [Fintype I]
 /-- Total mass. -/
 noncomputable def total (p : Q → ℝ) : ℝ := ∑ x, p x
 
-/-- Forward transport by a deterministic map. -/
+/-- Real forward transport by the shared finite-automaton linear pushforward. -/
 noncomputable def push (A : Automaton Q α) (p : Q → ℝ) (w : List α) (j : Q) : ℝ :=
-  ∑ x, if A.eval x w = j then p x else 0
+  A.pushMap w p j
 
 lemma push_nonneg {p : Q → ℝ} (hp : ∀ x, 0 ≤ p x) (A : Automaton Q α)
     (w : List α) (j : Q) : 0 ≤ push A p w j :=
-  sum_nonneg fun x _ => by split <;> first | exact hp _ | exact le_rfl
+  A.pushMap_nonneg hp w j
 
 lemma le_push {p : Q → ℝ} (hp : ∀ x, 0 ≤ p x) (A : Automaton Q α)
     (w : List α) (x : Q) : p x ≤ push A p w (A.eval x w) := by
-  unfold push
+  simp only [push, Automaton.pushMap_apply_eq_sum_ite]
   apply le_trans _ (single_le_sum (fun y _ => ?_) (mem_univ x))
   · simp
   · split <;> first | exact hp _ | exact le_rfl
 
-@[simp] lemma push_nil (A : Automaton Q α) (p : Q → ℝ) : push A p [] = p := by
-  ext j
-  exact Fintype.sum_ite_eq' j p
+@[simp] lemma push_nil (A : Automaton Q α) (p : Q → ℝ) : push A p [] = p :=
+  A.pushMap_nil p
 
 @[simp] lemma total_push (A : Automaton Q α) (p : Q → ℝ) (w : List α) :
-    total (push A p w) = total p := by
-  unfold total push
-  rw [sum_comm]
-  simp
+    total (push A p w) = total p :=
+  A.sum_univ_pushMap w p
 
 lemma push_append (A : Automaton Q α) (p : Q → ℝ) (v w : List α) :
-    push A p (v ++ w) = push A (push A p v) w := by
-  ext j
-  unfold push
-  calc
-    _ = ∑ x, ∑ y, if A.eval x v = y then
-          (if A.eval y w = j then p x else 0) else 0 := by
-      exact sum_congr rfl fun x _ => by rw [Fintype.sum_ite_eq, A.eval_append]
-    _ = _ := by
-      rw [sum_comm]
-      refine sum_congr rfl fun y _ => ?_
-      by_cases h : A.eval y w = j <;> simp [h]
+    push A p (v ++ w) = push A (push A p v) w :=
+  A.pushMap_append v w p
 
 lemma push_add (A : Automaton Q α) (p q : Q → ℝ) (w : List α) (j : Q) :
-    push A (fun x => p x + q x) w j = push A p w j + push A q w j := by
-  simp [push, ite_add_ite, ← sum_add_distrib]
+    push A (fun x => p x + q x) w j = push A p w j + push A q w j :=
+  congrFun ((A.pushMap w).map_add p q) j
 
 lemma push_mix (A : Automaton Q α) (p : I → Q → ℝ) (μ : I → ℝ) (w : List α) (j : Q) :
     push A (fun x => ∑ i, μ i * p i x) w j = ∑ i, μ i * push A (p i) w j := by
-  unfold push
-  simp_rw [Finset.mul_sum]
-  rw [sum_comm]
-  exact sum_congr rfl fun x _ => by split <;> simp_all
+  have hv : (fun x => ∑ i, μ i * p i x) = ∑ i, μ i • p i := by
+    ext x
+    simp [Finset.sum_apply, smul_eq_mul]
+  rw [hv]
+  change A.pushMap w (∑ i, μ i • p i) j = _
+  rw [map_sum]
+  simp [push, Finset.sum_apply, smul_eq_mul]
 
 lemma push_dot (A : Automaton Q α) (p : Q → ℝ) (w : List α) (j : Q) :
     push A p w j = p ⬝ᵥ (fun x => if A.eval x w = j then 1 else 0) := by
-  simp [push, dotProduct, mul_ite]
+  simp [push, Automaton.pushMap_apply_eq_sum_ite, dotProduct, mul_ite]
 
 omit [DecidableEq Q] [Fintype Q] in
 /-- Each realizable transformation has a shortest representative. This
@@ -180,7 +171,7 @@ lemma exists_probe [Nonempty Q] (A : Automaton Q α) (p : Q → ℝ) (L : ℕ)
       unfold x D
       rw [sub_dotProduct, push_append, push_dot, push_dot]
     have eq : D v = x i ⬝ᵥ a := by
-      have ep : push A p (r i) = push A p v := by ext y; simp [push, he]
+      have ep : push A p (r i) = push A p v := by ext y; simp [push, Automaton.pushMap_apply_eq_sum_ite, he]
       rw [link]
       unfold D
       rw [push_append, push_append, ep]

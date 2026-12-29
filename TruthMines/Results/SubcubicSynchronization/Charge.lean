@@ -60,10 +60,8 @@ variable {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automaton 
 omit [Nonempty Q] in
 lemma push_preimage (A : Automaton Q α) (p : Q → ℝ) (v w : List α) (j : Q) :
     push A p (v++w) j = ∑ x ∈ A.preimage (A.preimage {j} w) v, p x := by
-  have he : A.preimage (A.preimage {j} w) v =
-      univ.filter (fun x => A.eval x (v++w) = j) := by ext; simp
-  rw [he,sum_filter]
-  rfl
+  rw [← A.preimage_append]
+  simpa [push] using A.sum_pushMap_eq_sum_preimage p (v ++ w) {j}
 
 theorem no_charge (h : Transitive A) (hs : A.IsSynchronizing)
     (hk : 0 < k) (hn : onset k ≤ Fintype.card Q)
