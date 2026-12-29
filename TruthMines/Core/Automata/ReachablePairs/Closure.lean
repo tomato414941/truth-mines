@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Combinatorics.FiniteRelationCounting
-public import TruthMines.Results.CompressWithAnother.PairCount
+public import TruthMines.Core.Automata.ReachablePairs.PairCount
 public import TruthMines.Core.Automata.MergeGraph
 
 /-!
@@ -20,7 +20,7 @@ open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
-namespace TruthMines.Results.CompressWithAnother
+namespace TruthMines.Core.Automata.ReachablePairs
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α)
   (R : Finset Q) (t P k i : ℕ)
@@ -211,4 +211,4 @@ lemma hull_eq_of_cross {u v : List α}
       (include_image hv hu h₂ h₁ (hd v hv) (hsymm.trans_lt hcross) hull_closed subset_hull)
       hull_closed
 
-end TruthMines.Results.CompressWithAnother
+end TruthMines.Core.Automata.ReachablePairs

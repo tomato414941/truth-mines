@@ -2,8 +2,8 @@ module
 
 public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import TruthMines.Results.CompressWithAnother.PriceBalance
-public import TruthMines.Results.CompressWithAnother.Reachable
-public import TruthMines.Results.TripleRendezvous.Balance
+public import TruthMines.Core.Automata.ReachablePairs.Bounds
+public import TruthMines.Core.Automata.ReachablePairs.Scales
 
 /-!
 # The cost of isolating a prescribed state
@@ -20,7 +20,7 @@ For corank `c` the two competing inequalities are `2T ≤ c²` and
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs Finset
 
 
 open scoped Classical

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.FourRendezvous.Balance
+public import TruthMines.Core.Automata.ReachablePairs.Scales
 
 /-!
 # Uniform choices for the error terms
@@ -12,7 +13,7 @@ losses from the translated rectangles.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
+open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs
 
 namespace TruthMines.Results.FourRendezvous
 

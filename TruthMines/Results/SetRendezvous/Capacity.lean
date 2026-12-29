@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Combinatorics.FiniteRelationCounting
-public import TruthMines.Results.TripleRendezvous.ReachablePairs
+public import TruthMines.Core.Automata.ReachablePairs.Basic
 
 /-!
 # Growing a fiber using two merge graphs at once
@@ -17,7 +17,7 @@ to reach `y` can be different in every row.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs Finset
 open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
