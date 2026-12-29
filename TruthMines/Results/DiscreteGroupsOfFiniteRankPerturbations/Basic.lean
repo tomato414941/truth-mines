@@ -16,7 +16,6 @@ discrete if and only if finitely many vectors distinguish all its elements from 
 
 open Set
 open scoped Topology
-open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.DiscreteGroupsOfFiniteRankPerturbations
 

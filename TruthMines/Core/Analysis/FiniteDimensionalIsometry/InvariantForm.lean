@@ -206,7 +206,7 @@ def IsFiniteRankIsometry {𝕜 V : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [
   ∃ M : Submodule 𝕜 V, FiniteDimensional 𝕜 M ∧ ∀ x, g x - x ∈ M
 
 /-- An isometry restricts to a subspace stable under both it and its inverse. -/
-def restrictInvariant {𝕜 V : Type*} [RCLike 𝕜] [NormedAddCommGroup V] [NormedSpace 𝕜 V]
+def restrictInvariant {𝕜 V : Type*} [Ring 𝕜] [SeminormedAddCommGroup V] [Module 𝕜 V]
     (g : V ≃ₗᵢ[𝕜] V) (M : Submodule 𝕜 V) (h : ∀ x ∈ M, g x ∈ M)
     (h' : ∀ x ∈ M, g.symm x ∈ M) : M ≃ₗᵢ[𝕜] M :=
   (LinearIsometryEquiv.submoduleMap M g).trans (LinearIsometryEquiv.ofEq _ _ (by
