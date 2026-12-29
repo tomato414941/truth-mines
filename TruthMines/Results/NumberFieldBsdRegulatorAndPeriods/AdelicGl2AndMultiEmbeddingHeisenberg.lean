@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevelLifting
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldCoverAndPeriodFrame
 public import TruthMines.Core.NumberTheory.Arith.Local.ModCyc
@@ -43,6 +45,8 @@ open TruthMines.Results.UniversalBsdRegulatorAndPeriods (realPeriod)
 open scoped Topology Matrix BigOperators MatrixGroups
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 namespace TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
 
@@ -1314,29 +1318,7 @@ theorem analyticTorsionEquiv_of_sl2_nf
     let C_gl : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ) := addEquivToGL e_chg
     have hconj_rep : ∀ σ : GQ,
         (galoisTorsionRep (Ψ_an 0) σ).val =
-          C_gl.val * (galoisTorsionRep Ψ_p σ).val * (C_gl⁻¹).val := by
-      intro σ
-      ext a b
-      have hmv1 : (galoisTorsionRep (Ψ_an 0) σ).val.mulVec (Pi.single b 1) =
-          (C_gl.val * (galoisTorsionRep Ψ_p σ).val * (C_gl⁻¹).val).mulVec (Pi.single b 1) := by
-        rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-        have hC_inv : (C_gl⁻¹).val.mulVec (Pi.single b 1) = e_chg.symm (Pi.single b 1) :=
-          addEndToMatrix_mulVec e_chg.symm.toAddMonoidHom (Pi.single b 1)
-        rw [hC_inv]
-        set w₀ := e_chg.symm (Pi.single b 1)
-        have hΨp_w₀ : (Ψ_p w₀).1 = (Ψ_an 0 (Pi.single b 1)).1 := by
-          dsimp [w₀, e_chg]; rw [Ψ_p.apply_symm_apply]
-        set w₁ := (galoisTorsionRep Ψ_p σ).val.mulVec w₀
-        have hw₁ : Point.map σ.toAlgHom (Ψ_p w₀).1 = (Ψ_p w₁).1 :=
-          (galoisTorsionRep_mulVec_iff Ψ_p σ w₀ w₁).mp rfl
-        have hC_w₁ : C_gl.val.mulVec w₁ = (Ψ_an 0).symm (Ψ_p w₁) :=
-          addEndToMatrix_mulVec e_chg.toAddMonoidHom w₁
-        rw [hC_w₁]
-        apply (galoisTorsionRep_mulVec_iff (Ψ_an 0) σ (Pi.single b 1) _).mpr
-        rw [(Ψ_an 0).apply_symm_apply]
-        change Point.map σ.toAlgHom (Ψ_an 0 (Pi.single b 1)).1 = (Ψ_p w₁).1
-        rwa [← hΨp_w₀]
-      simpa [Matrix.mulVec_single_one] using congrFun hmv1 a
+          C_gl.val * (galoisTorsionRep Ψ_p σ).val * (C_gl⁻¹).val := fun σ => galoisTorsionRep_changeBasis Ψ_p (Ψ_an 0) σ
     let s' : SL(2, ZMod ℓ) :=
       ⟨(C_gl⁻¹).val * s.1 * C_gl.val, by
         rw [Matrix.det_mul, Matrix.det_mul, s.2, mul_one, ← Matrix.det_mul,
@@ -1948,103 +1930,9 @@ theorem bashmakov_sah_target_exists_nf
     exact hc_ne0 (hB_mod c R_L hrel_L)
   have hsurj_all : ∀ n : ℕ,
       ∀ target : Fin R_dim → (Fin 2 → ZMod (ellLvl ℓ n)),
-        ∃ h ∈ H_sub n, kumVec n h = target := by
-    intro n
-    have hstep : ∀ (k : ℕ), k ≤ n →
-        ∀ target : Fin R_dim → (Fin 2 → ZMod (ellLvl ℓ k)),
-          ∃ h ∈ H_sub n, kumVec k h = target := by
-      intro k hk_le
-      induction k with
-      | zero => exact hsurj_level0 n
-      | succ k ih =>
-        intro target
-        have hk_le' : k ≤ n := Nat.le_of_succ_le hk_le
-        let target_lo : Fin R_dim → (Fin 2 → ZMod (ellLvl ℓ k)) :=
-          fun i b ↦ (target i b).cast
-        obtain ⟨h₀, hh₀_mem, hh₀_eq⟩ := ih hk_le' target_lo
-        let diff_hi : Fin R_dim → (Fin 2 → ZMod (ellLvl ℓ (k + 1))) :=
-          target - kumVec (k + 1) h₀
-        have hdiff_cast0 : ∀ (i : Fin R_dim) (b : Fin 2),
-            ((diff_hi i b).cast : ZMod (ellLvl ℓ k)) = 0 := by
-          intro i b
-          dsimp [diff_hi]
-          have hcast_sub : ((target i b - kumVec (k + 1) h₀ i b).cast : ZMod (ellLvl ℓ k)) =
-              (target i b).cast - (kumVec (k + 1) h₀ i b).cast := by
-            let φ := ZMod.castHom (ellLvl_dvd_succ ℓ k) (ZMod (ellLvl ℓ k))
-            exact map_sub φ (target i b) (kumVec (k + 1) h₀ i b)
-          rw [hcast_sub, hkumVec_compat k h₀ i b]
-          have hlo := congrFun (congrFun hh₀_eq i) b
-          dsimp [target_lo] at hlo
-          rw [hlo, sub_self]
-        have hdiff_dvd : ∀ (i : Fin R_dim) (b : Fin 2), ellLvl ℓ k ∣ (diff_hi i b).val := by
-          intro i b
-          have hc0 := hdiff_cast0 i b
-          rw [ZMod.cast_eq_val, ZMod.natCast_eq_zero_iff] at hc0
-          exact hc0
-        let u : Fin R_dim → (Fin 2 → ZMod ℓ) :=
-          fun i b ↦ (((diff_hi i b).val / ellLvl ℓ k : ℕ) : ZMod ℓ)
-        obtain ⟨h₁, hh₁_mem, hh₁_eq⟩ := hsurj_level0 n u
-        have hh₀_k1 : h₀ ∈ H_sub (k + 1) := hH_desc hk_le hh₀_mem
-        have hh₁_k1 : h₁ ∈ H_sub (k + 1) := hH_desc hk_le hh₁_mem
-        refine ⟨h₀ * h₁ ^ (ellLvl ℓ k),
-          (H_sub n).mul_mem hh₀_mem ((H_sub n).pow_mem hh₁_mem _), ?_⟩
-        rw [hkumVec_H_add (k + 1) _ hh₀_k1, hkumVec_H_pow (k + 1) hh₁_k1]
-        have hcast_0 : ∀ (i : Fin R_dim) (b : Fin 2),
-            ((kumVec (k + 1) h₁ i b).cast : ZMod ℓ) = u i b := by
-          have hdesc_kum : ∀ (m : ℕ) (i : Fin R_dim) (b : Fin 2),
-              ((kumVec m h₁ i b).cast : ZMod ℓ) = kumVec 0 h₁ i b := by
-            intro m
-            induction m with
-            | zero => intro i b; exact ZMod.cast_id ℓ (kumVec 0 h₁ i b)
-            | succ m ihm =>
-              intro i b
-              have hcomp : ((kumVec (m + 1) h₁ i b).cast : ZMod ℓ) =
-                  (((kumVec (m + 1) h₁ i b).cast : ZMod (ellLvl ℓ m)).cast : ZMod ℓ) := by
-                simp only [ZMod.cast_eq_val, ZMod.val_natCast]
-                conv_lhs => rw [← Nat.div_add_mod (kumVec (m + 1) h₁ i b).val (ellLvl ℓ m)]
-                push_cast
-                have hm0 : ((ellLvl ℓ m : ℕ) : ZMod ℓ) = 0 :=
-                  (ZMod.natCast_eq_zero_iff _ _).mpr (ellLvl_dvd_zero ℓ m)
-                rw [hm0, zero_mul, zero_add]
-              rw [hcomp, hkumVec_compat m h₁ i b, ihm i b]
-          intro i b
-          rw [hdesc_kum (k + 1) i b, hh₁_eq]
-        have hpow_eq : (ellLvl ℓ k) • kumVec (k + 1) h₁ = diff_hi := by
-          ext i b
-          simp only [Pi.smul_apply, nsmul_eq_mul]
-          have hc_eq := hcast_0 i b
-          dsimp [u] at hc_eq
-          rw [ZMod.cast_eq_val] at hc_eq
-          have hdvd_ell : (ℓ : ℤ) ∣
-              (((kumVec (k + 1) h₁ i b).val : ℤ) -
-                (((diff_hi i b).val / ellLvl ℓ k : ℕ) : ℤ)) := by
-            refine (ZMod.intCast_zmod_eq_zero_iff_dvd _ ℓ).mp ?_
-            rw [Int.cast_sub, Int.cast_natCast, Int.cast_natCast]
-            exact sub_eq_zero.mpr hc_eq
-          obtain ⟨q_z, hq_z⟩ := hdvd_ell
-          have hmul_z : ((ellLvl ℓ k : ℕ) : ℤ) * ((kumVec (k + 1) h₁ i b).val : ℤ) -
-              ((diff_hi i b).val : ℤ) = ((ellLvl ℓ (k + 1) : ℕ) : ℤ) * q_z := by
-            have hdiv_z : ((ellLvl ℓ k : ℕ) : ℤ) *
-                (((diff_hi i b).val / ellLvl ℓ k : ℕ) : ℤ) = ((diff_hi i b).val : ℤ) := by
-              exact_mod_cast Nat.mul_div_cancel' (hdiff_dvd i b)
-            have hpow_z : ((ellLvl ℓ k : ℕ) : ℤ) * (ℓ : ℤ) = ((ellLvl ℓ (k + 1) : ℕ) : ℤ) := by
-              exact_mod_cast (ellLvl_succ ℓ k).symm
-            calc ((ellLvl ℓ k : ℕ) : ℤ) * ((kumVec (k + 1) h₁ i b).val : ℤ) -
-                  ((diff_hi i b).val : ℤ)
-                = ((ellLvl ℓ k : ℕ) : ℤ) *
-                    (((kumVec (k + 1) h₁ i b).val : ℤ) -
-                      (((diff_hi i b).val / ellLvl ℓ k : ℕ) : ℤ)) := by
-                    rw [mul_sub, hdiv_z]
-              _ = ((ellLvl ℓ (k + 1) : ℕ) : ℤ) * q_z := by
-                    rw [hq_z, ← mul_assoc, hpow_z]
-          have hzero_zmod : (((ellLvl ℓ k : ℕ) : ZMod (ellLvl ℓ (k + 1))) *
-              kumVec (k + 1) h₁ i b) - diff_hi i b = 0 := by
-            have hz := (ZMod.intCast_zmod_eq_zero_iff_dvd _ (ellLvl ℓ (k + 1))).mpr ⟨q_z, hmul_z⟩
-            push_cast at hz
-            simpa only [ZMod.natCast_zmod_val] using hz
-          exact sub_eq_zero.mp hzero_zmod
-        rw [hpow_eq]; dsimp [diff_hi]; abel
-    exact hstep n le_rfl
+        ∃ h ∈ H_sub n, kumVec n h = target :=
+    compatible_kummerVector_surjective H_sub kumVec hH_desc hkumVec_H_add
+      hkumVec_H_pow hkumVec_compat hsurj_level0
   intro n target
   obtain ⟨h, hh_H, hh_kum⟩ := hsurj_all n target
   exact ⟨h, hH_fix_tors n hh_H, fun i ↦ by rw [hkumVec_spec n h i, hh_kum]⟩
