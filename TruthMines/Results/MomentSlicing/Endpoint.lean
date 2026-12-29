@@ -1,12 +1,15 @@
 module
 
-public import TruthMines.Results.MomentSlicing.PowerLaws
+public import TruthMines.Results.MomentSlicing.WeakEndpoint
+public import TruthMines.Core.Analysis.TransportDual.PowerTailScaling
 
 /-!
 # One coupling for all thresholds and all noncritical powers
 -/
 
 @[expose] public section
+
+open TruthMines.Core.MeasureTheory.WeakMoment
 
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace

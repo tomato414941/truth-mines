@@ -9,6 +9,8 @@ public import TruthMines.Results.SobolevTransport.Signal
 
 @[expose] public section
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
 

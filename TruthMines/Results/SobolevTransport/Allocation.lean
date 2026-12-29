@@ -10,6 +10,8 @@ public import TruthMines.Results.WeightedFourier.Pitch
 
 @[expose] public section
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
 

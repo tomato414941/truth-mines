@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.MomentSlicing.Exponents
+public import TruthMines.Results.MomentSlicing.Localization
+public import TruthMines.Core.Analysis.TransportDual.PowerTailScaling
 
 /-!
 # Cost at the balanced radius

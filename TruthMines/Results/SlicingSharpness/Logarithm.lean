@@ -8,6 +8,8 @@ public import TruthMines.Results.SlicingSharpness.PlanLower
 
 @[expose] public section
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open Set Metric MeasureTheory Real Filter Topology
 open scoped ENNReal RealInnerProductSpace
 
