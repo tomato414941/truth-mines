@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Calculus
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Basic
 public import Mathlib.RingTheory.Localization.FractionRing
 public import Mathlib.RingTheory.MvPolynomial.Basic

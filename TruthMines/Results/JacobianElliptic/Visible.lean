@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Results.JacobianIntermediate.Vertical
 public import TruthMines.Results.JacobianElliptic.Axis
 
 /-!

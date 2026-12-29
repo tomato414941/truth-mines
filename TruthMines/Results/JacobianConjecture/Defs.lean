@@ -12,21 +12,11 @@ public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Calculus
 
 
 /-!
-# Planar Jacobian Conjecture and the `(72, 108)` Reduced Polygons
+# Reduced Newton polygons for the planar Jacobian problem
 
-Foundational definitions for the two-dimensional Jacobian Conjecture in characteristic zero and
-the two reduced Newton polygon configurations of Guccione, Guccione, Horruitiner, and Valqui
-(`arXiv:2204.14178`, Proposition 4.3, root-corner case `(8, 28)` with `(m, n) = (3, 2)`), which
-represent the unique unresolved total-degree pair `(72, 108)` (up to exchange) below maximum
-component degree `125`.
-
-- `xyExp i j`: exponent vector `(i, j) : Fin 2 →₀ ℕ` for `x^i y^j` in `MvPolynomial (Fin 2) R`.
-- `monomXY i j c`: monomial `c * x^i * y^j` in `MvPolynomial (Fin 2) R`.
-- `coeffXY P i j`: coefficient of `x^i y^j` in `P`.
-- `jacobianBracket P Q`: planar Jacobian determinant `∂P/∂x · ∂Q/∂y - ∂P/∂y · ∂Q/∂x`.
-- `IsPlanarKellerPair P Q`: constant-unit Jacobian condition `∃ κ : Rˣ, jacobianBracket P Q = C κ`.
-- `inCaseOnePolygonP`, `inCaseOnePolygonQ`, `inCaseTwoPolygonP`, `inCaseTwoPolygonQ`: exact lattice
-  convex hulls of the two reduced polygon pairs of `arXiv:2204.14178`, Proposition 4.3.
+The general bivariate vocabulary and bracket calculus come from Core.
+This module supplies the specific Case 1 and Case 2 lattice regions and
+support-containment implications for the adopted reduced-polygon results.
 -/
 
 set_option autoImplicit false

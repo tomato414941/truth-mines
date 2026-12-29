@@ -89,6 +89,10 @@ theorem jacobianBracket_C_left (c : R) (Q : MvPolynomial (Fin 2) R) :
   unfold jacobianBracket
   simp
 
+theorem jacobianBracket_one (P : MvPolynomial (Fin 2) R) :
+    jacobianBracket P 1 = 0 := by
+  simpa only [map_one] using jacobianBracket_C_right P 1
+
 theorem coeffXY_eq_zero_of_not_mem {S : ℕ → ℕ → Prop} {P : MvPolynomial (Fin 2) R}
     (hP : SupportedIn S P) {i j : ℕ} (hij : ¬ S i j) :
     coeffXY P i j = 0 := by
@@ -103,7 +107,7 @@ end MonomialsAndBracket
 
 noncomputable section
 
-variable {K : Type*} [Field K]
+variable {K : Type*} [CommRing K]
 
 theorem bracket_mul (P F G : MvPolynomial (Fin 2) K) :
     jacobianBracket P (F*G) = F*jacobianBracket P G+G*jacobianBracket P F := by
@@ -132,8 +136,7 @@ theorem bracket_power (P F : MvPolynomial (Fin 2) K) (n : ℕ) :
     F*jacobianBracket P (F^n)=(n:MvPolynomial (Fin 2) K)*F^n*jacobianBracket P F := by
   induction n with
   | zero =>
-    have ho : jacobianBracket P 1=0 := by simpa only [map_one] using jacobianBracket_C_right P 1
-    rw [pow_zero,ho,mul_zero,Nat.cast_zero,zero_mul,zero_mul]
+    rw [pow_zero,jacobianBracket_one,mul_zero,Nat.cast_zero,zero_mul,zero_mul]
   | succ n ih =>
     rw [pow_succ,bracket_mul,Nat.cast_succ]
     linear_combination F*ih
