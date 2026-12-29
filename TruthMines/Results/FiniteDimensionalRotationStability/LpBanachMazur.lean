@@ -18,7 +18,7 @@ open scoped ENNReal InnerProductSpace RealInnerProductSpace BigOperators
 
 namespace TruthMines.Results.FiniteDimensionalRotationStability
 
-/-! ### Basic properties of `banachMazurDist`, `orbitGap`, `orbitDefect`, `minLinearExtensionNorm` -/
+/-! ### Basic properties of `banachMazurDist`, `orbitGap`, `orbitDefect` -/
 
 lemma norm_mul_symm_ge_one {𝕂 : Type*} [RCLike 𝕂] {X Y : Type*}
     [NormedAddCommGroup X] [NormedSpace 𝕂 X]
@@ -140,35 +140,6 @@ lemma exists_mem_sphere_of_nontrivial {𝕂 : Type*} [RCLike 𝕂] {X : Type*}
   simp only [Metric.mem_sphere, dist_zero_right, norm_smul, RCLike.norm_ofReal,
     abs_of_nonneg (inv_nonneg.mpr (norm_nonneg v))]
   exact inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv)
-
-lemma minLinearExtensionNorm_bddBelow {𝕂 : Type*} [RCLike 𝕂] {X Y : Type*}
-    [NormedAddCommGroup X] [NormedSpace 𝕂 X]
-    [NormedAddCommGroup Y] [NormedSpace 𝕂 Y]
-    {E : Submodule 𝕂 X} (u : E →ₗ[𝕂] Y) :
-    BddBelow { r : ℝ | ∃ T : X →L[𝕂] Y, (∀ x : E, T (x : X) = u x) ∧ r = ‖T‖ } := by
-  refine ⟨0, ?_⟩
-  rintro r ⟨T, _, rfl⟩
-  exact norm_nonneg T
-
-lemma minLinearExtensionNorm_le {𝕂 : Type*} [RCLike 𝕂] {X Y : Type*}
-    [NormedAddCommGroup X] [NormedSpace 𝕂 X]
-    [NormedAddCommGroup Y] [NormedSpace 𝕂 Y]
-    {E : Submodule 𝕂 X} {u : E →ₗ[𝕂] Y}
-    (T : X →L[𝕂] Y) (hT : ∀ x : E, T (x : X) = u x) :
-    minLinearExtensionNorm 𝕂 u ≤ ‖T‖ :=
-  csInf_le (minLinearExtensionNorm_bddBelow u) ⟨T, hT, rfl⟩
-
-lemma le_minLinearExtensionNorm {𝕂 : Type*} [RCLike 𝕂] {X Y : Type*}
-    [NormedAddCommGroup X] [NormedSpace 𝕂 X]
-    [NormedAddCommGroup Y] [NormedSpace 𝕂 Y]
-    {E : Submodule 𝕂 X} {u : E →ₗ[𝕂] Y}
-    (hne : ∃ T : X →L[𝕂] Y, ∀ x : E, T (x : X) = u x) {c : ℝ}
-    (hc : ∀ T : X →L[𝕂] Y, (∀ x : E, T (x : X) = u x) → c ≤ ‖T‖) :
-    c ≤ minLinearExtensionNorm 𝕂 u := by
-  obtain ⟨T₀, hT₀⟩ := hne
-  refine le_csInf ⟨‖T₀‖, T₀, hT₀, rfl⟩ ?_
-  rintro r ⟨T, hT, rfl⟩
-  exact hc T hT
 
 /-! ### Exact Banach–Mazur distance `d_BM(ℓ_p^n, ℓ_2^n)` -/
 

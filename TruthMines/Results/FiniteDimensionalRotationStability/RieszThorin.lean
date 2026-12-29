@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Analysis.Complex.PhragmenLindelof
+public import Mathlib.Analysis.Complex.Hadamard
 public import Mathlib.Analysis.MeanInequalities
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Complex
@@ -11,7 +11,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Shared analytic interpolation helpers:
 - `hadamard_three_lines`: Hadamard's three-lines theorem on the closed strip `0 ≤ re z ≤ 1`,
-  deduced from Mathlib's `PhragmenLindelof.vertical_strip`.
+  delegating to Mathlib's `Complex.HadamardThreeLines.norm_le_interp_of_mem_verticalClosedStrip₀₁'`.
 - `weightedLpNorm` and `weightedLinfNorm`: weighted `ℓ_p` and `ℓ_∞` norms on finite index sets.
 - Weighted discrete Hölder inequalities and dual-norm attainment.
 - `riesz_thorin_weighted_complex_ge_two` and `riesz_thorin_weighted_complex_le_two`:
@@ -36,92 +36,22 @@ if `F` is holomorphic on `0 < re z < 1`, continuous and bounded on `0 ≤ re z �
 `‖F z‖ ≤ M₀` on `re z = 0` and `‖F z‖ ≤ M₁` on `re z = 1` with `M₀, M₁ > 0`, then
 `‖F θ‖ ≤ M₀ ^ (1 - θ) * M₁ ^ θ` for every `θ ∈ [0, 1]`. -/
 theorem hadamard_three_lines {F : ℂ → ℂ} {M₀ M₁ K : ℝ}
-    (hM₀ : 0 < M₀) (hM₁ : 0 < M₁)
+    (_hM₀ : 0 < M₀) (_hM₁ : 0 < M₁)
     (hdiff : DiffContOnCl ℂ F (Complex.re ⁻¹' Set.Ioo (0 : ℝ) 1))
     (hbound : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 → ‖F z‖ ≤ K)
     (h0 : ∀ z : ℂ, z.re = 0 → ‖F z‖ ≤ M₀)
     (h1 : ∀ z : ℂ, z.re = 1 → ‖F z‖ ≤ M₁)
     {θ : ℝ} (hθ0 : 0 ≤ θ) (hθ1 : θ ≤ 1) :
     ‖F (θ : ℂ)‖ ≤ M₀ ^ (1 - θ) * M₁ ^ θ := by
-  let ψ : ℂ → ℂ := fun z =>
-    Complex.exp (-((1 - z) * (Real.log M₀ : ℂ) + z * (Real.log M₁ : ℂ)))
-  let g : ℂ → ℂ := fun z => ψ z * F z
-  have hψ_norm : ∀ z : ℂ, ‖ψ z‖ = (M₀ ^ (1 - z.re) * M₁ ^ z.re)⁻¹ := by
-    intro z
-    dsimp only [ψ]
-    rw [Complex.norm_exp]
-    have hre : (-((1 - z) * (Real.log M₀ : ℂ) + z * (Real.log M₁ : ℂ))).re =
-        -((1 - z.re) * Real.log M₀ + z.re * Real.log M₁) := by
-      simp [Complex.mul_re]
-    rw [hre, Real.exp_neg, Real.exp_add]
-    rw [Real.rpow_def_of_pos hM₀, Real.rpow_def_of_pos hM₁, mul_comm (Real.log M₀),
-      mul_comm (Real.log M₁)]
-  have hψ_diff : Differentiable ℂ ψ := by
-    unfold ψ
-    fun_prop
-  have hg_diff : DiffContOnCl ℂ g (Complex.re ⁻¹' Set.Ioo (0 : ℝ) 1) :=
-    ⟨hψ_diff.differentiableOn.mul hdiff.differentiableOn,
-      hψ_diff.continuous.continuousOn.mul hdiff.continuousOn⟩
-  have hg_bound : ∃ C : ℝ, ∀ z : ℂ, 0 < z.re → z.re < 1 → ‖g z‖ ≤ C := by
-    refine ⟨Real.exp (|Real.log M₀| + |Real.log M₁|) * max K 0, fun z hz0 hz1 => ?_⟩
-    rw [norm_mul]
-    have h1 : ‖ψ z‖ ≤ Real.exp (|Real.log M₀| + |Real.log M₁|) := by
-      dsimp only [ψ]
-      rw [Complex.norm_exp]
-      apply Real.exp_le_exp.mpr
-      have hre : (-((1 - z) * (Real.log M₀ : ℂ) + z * (Real.log M₁ : ℂ))).re =
-          -((1 - z.re) * Real.log M₀ + z.re * Real.log M₁) := by
-        simp [Complex.mul_re]
-      rw [hre]
-      have ha : -( (1 - z.re) * Real.log M₀ ) ≤ |Real.log M₀| := by
-        calc -((1 - z.re) * Real.log M₀)
-            ≤ |(1 - z.re) * Real.log M₀| := neg_le_abs _
-          _ = |1 - z.re| * |Real.log M₀| := abs_mul _ _
-          _ = (1 - z.re) * |Real.log M₀| := by rw [abs_of_pos (by linarith)]
-          _ ≤ 1 * |Real.log M₀| := mul_le_mul_of_nonneg_right (by linarith) (abs_nonneg _)
-          _ = |Real.log M₀| := one_mul _
-      have hb : -(z.re * Real.log M₁) ≤ |Real.log M₁| := by
-        calc -(z.re * Real.log M₁)
-            ≤ |z.re * Real.log M₁| := neg_le_abs _
-          _ = |z.re| * |Real.log M₁| := abs_mul _ _
-          _ = z.re * |Real.log M₁| := by rw [abs_of_pos hz0]
-          _ ≤ 1 * |Real.log M₁| := mul_le_mul_of_nonneg_right hz1.le (abs_nonneg _)
-          _ = |Real.log M₁| := one_mul _
-      linarith
-    have h2 : ‖F z‖ ≤ max K 0 := (hbound z hz0.le hz1.le).trans (le_max_left _ _)
-    exact mul_le_mul h1 h2 (norm_nonneg _) (Real.exp_pos _).le
-  have hB : ∃ c < Real.pi / ((1 : ℝ) - 0), ∃ B : ℝ,
-      g =O[Filter.comap (_root_.abs ∘ Complex.im) Filter.atTop ⊓
-        Filter.principal (Complex.re ⁻¹' Set.Ioo (0 : ℝ) 1)]
-      fun z => Real.exp (B * Real.exp (c * |z.im|)) := by
-    rcases hg_bound with ⟨C, hC⟩
-    refine ⟨0, by simp [Real.pi_pos], 0, ?_⟩
-    rw [Asymptotics.isBigO_iff]
-    refine ⟨max C 0, ?_⟩
-    rw [Filter.eventually_inf_principal]
-    refine Filter.Eventually.of_forall fun z hz => ?_
-    simp only [Set.mem_preimage, Set.mem_Ioo] at hz
-    simp only [zero_mul, Real.exp_zero, Real.norm_eq_abs, abs_one, mul_one]
-    exact (hC z hz.1 hz.2).trans (le_max_left _ _)
-  have hle_0 : ∀ z : ℂ, z.re = 0 → ‖g z‖ ≤ 1 := by
-    intro z hz
-    rw [norm_mul, hψ_norm, hz]
-    simp only [sub_zero, Real.rpow_one, Real.rpow_zero, mul_one]
-    rw [inv_mul_le_iff₀ hM₀, mul_one]
-    exact h0 z hz
-  have hle_1 : ∀ z : ℂ, z.re = 1 → ‖g z‖ ≤ 1 := by
-    intro z hz
-    rw [norm_mul, hψ_norm, hz]
-    simp only [sub_self, Real.rpow_zero, Real.rpow_one, one_mul]
-    rw [inv_mul_le_iff₀ hM₁, mul_one]
-    exact h1 z hz
-  have hres : ‖g (θ : ℂ)‖ ≤ 1 :=
-    PhragmenLindelof.vertical_strip hg_diff hB hle_0 hle_1 (by simpa using hθ0) (by simpa using hθ1)
-  rw [norm_mul, hψ_norm] at hres
-  simp only [Complex.ofReal_re] at hres
-  have hpos : 0 < M₀ ^ (1 - θ) * M₁ ^ θ :=
-    mul_pos (Real.rpow_pos_of_pos hM₀ _) (Real.rpow_pos_of_pos hM₁ _)
-  rwa [inv_mul_le_iff₀ hpos, mul_one] at hres
+  have hmem : (θ : ℂ) ∈ Complex.HadamardThreeLines.verticalClosedStrip 0 1 := by
+    simp [Complex.HadamardThreeLines.verticalClosedStrip, hθ0, hθ1]
+  have hbdd : BddAbove (norm ∘ F '' Complex.HadamardThreeLines.verticalClosedStrip 0 1) := by
+    refine ⟨K, ?_⟩
+    rintro _ ⟨z, hz, rfl⟩
+    exact hbound z hz.1 hz.2
+  have hres := Complex.HadamardThreeLines.norm_le_interp_of_mem_verticalClosedStrip₀₁' F hmem hdiff
+    hbdd (fun z hz => h0 z hz) (fun z hz => h1 z hz)
+  simpa using hres
 
 /-! ## Finite-dimensional weighted `ℓ_p` norms -/
 

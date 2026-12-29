@@ -3,15 +3,12 @@ module
 public import TruthMines.Results.FiniteDimensionalRotationStability.Statement
 import TruthMines.Results.FiniteDimensionalRotationStability.QuarticPlanes
 import TruthMines.Results.FiniteDimensionalRotationStability.TensorPowers
-import TruthMines.Results.FiniteDimensionalRotationStability.LpBanachMazur
 import TruthMines.Results.FiniteDimensionalRotationStability.OrbitDefect
 import TruthMines.Results.FiniteDimensionalRotationStability.WeightedTransport
-import TruthMines.Results.FiniteDimensionalRotationStability.LinfExtension
 import TruthMines.Results.FiniteDimensionalRotationStability.PlotkinRudinExtension
-import TruthMines.Results.FiniteDimensionalRotationStability.EvenTensorMultiplicativity
 
 /-!
-# Proofs for Finite-Dimensional Stability of Rotations (Problem 5.1 and Exponent Classification)
+# Proofs for Finite-Dimensional Stability of Rotations (Problem 5.1)
 
 Every public theorem in this file corresponds 1-to-1 with a `Claim.*` declaration in
 `TruthMines.Results.FiniteDimensionalRotationStability.Statement`.
@@ -36,10 +33,6 @@ public theorem orbitDefect_banachMazur_sharp :
     Claim.orbitDefect_banachMazur_sharp :=
   orbitDefect_banachMazur_sharp_proof
 
-public theorem banachMazurDist_lpSpace :
-    Claim.banachMazurDist_lpSpace :=
-  fun 𝕂 _ p _ _ hn => banachMazurDist_lpSpace_eq (𝕂 := 𝕂) (p := p) hn
-
 public theorem lpSpace_unitVector_transport :
     Claim.lpSpace_unitVector_transport :=
   lpSpace_unitVector_transport_proof
@@ -51,17 +44,5 @@ public theorem lpSpace_subspace_isometry_extension_nonEven :
 public theorem problem51_asymptotic_transitivity_counterexample :
     Claim.problem51_asymptotic_transitivity_counterexample :=
   problem51_asymptotic_transitivity_counterexample_proof
-
-public theorem lpSpace_inf_subspace_isometry_extension :
-    Claim.lpSpace_inf_subspace_isometry_extension :=
-  lpSpace_inf_subspace_isometry_extension_proof
-
-public theorem evenExponent_tensorPower_exact_extension_norm :
-    Claim.evenExponent_tensorPower_exact_extension_norm :=
-  evenExponent_tensorPower_exact_extension_norm_proof
-
-public theorem uniformAutomorphismExtension_iff :
-    Claim.uniformAutomorphismExtension_iff :=
-  uniformAutomorphismExtension_iff_proof
 
 end TruthMines.Results.FiniteDimensionalRotationStability

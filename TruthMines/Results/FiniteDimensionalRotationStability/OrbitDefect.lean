@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.FiniteDimensionalRotationStability.Statement
 public import TruthMines.Results.FiniteDimensionalRotationStability.LpBanachMazur
-public import TruthMines.Results.FiniteDimensionalRotationStability.CompactConvex
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.ScalarRestriction
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -82,6 +81,23 @@ private def withInvInnerEquiv (𝕂 X : Type*) [RCLike 𝕂] [AddCommGroup X] [M
   right_inv _ := rfl
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
+
+/-- Any `RCLike` scalar field is finite-dimensional over `ℝ`. -/
+private lemma finiteDimensional_real_of_rclike (𝕂 : Type*) [RCLike 𝕂] :
+    FiniteDimensional ℝ 𝕂 := by
+  refine Module.Finite.of_fg_top ⟨{(1 : 𝕂), (RCLike.I : 𝕂)}, ?_⟩
+  rw [eq_top_iff]
+  intro c _
+  have h1 : (1 : 𝕂) ∈ Submodule.span ℝ ({(1 : 𝕂), (RCLike.I : 𝕂)} : Finset 𝕂) :=
+    Submodule.subset_span (by simp)
+  have hI : (RCLike.I : 𝕂) ∈ Submodule.span ℝ ({(1 : 𝕂), (RCLike.I : 𝕂)} : Finset 𝕂) :=
+    Submodule.subset_span (by simp)
+  have hmem : (RCLike.re c) • (1 : 𝕂) + (RCLike.im c) • (RCLike.I : 𝕂) ∈
+      Submodule.span ℝ ({(1 : 𝕂), (RCLike.I : 𝕂)} : Finset 𝕂) :=
+    Submodule.add_mem _ (Submodule.smul_mem _ _ h1) (Submodule.smul_mem _ _ hI)
+  have heq : (RCLike.re c) • (1 : 𝕂) + (RCLike.im c) • (RCLike.I : 𝕂) = c := by
+    rw [RCLike.real_smul_eq_coe_mul, RCLike.real_smul_eq_coe_mul, mul_one, RCLike.re_add_im]
+  rwa [heq] at hmem
 
 /-- Over `𝕂 ∈ {ℝ, ℂ}`, every finite-dimensional normed space `X` admits a `𝕂`-linear
 isomorphism `φ : X ≃ₗ[𝕂] EuclideanSpace 𝕂 (Fin (finrank 𝕂 X))` whose induced norm is preserved
