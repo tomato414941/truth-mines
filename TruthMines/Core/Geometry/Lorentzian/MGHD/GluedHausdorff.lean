@@ -8,7 +8,7 @@ import TruthMines.Core.Geometry.Lorentzian.MGHD.HarmonicMatching
 import TruthMines.Core.Geometry.Lorentzian.MGHD.HarmonicPullback
 import TruthMines.Core.Geometry.Lorentzian.MGHD.GluedExtension
 import TruthMines.Core.Geometry.Lorentzian.MGHD.CausalCompactness
-import TruthMines.Core.Analysis.MatrixSmoothness.Basic
+import TruthMines.Core.Geometry.Lorentzian.CoordinateCalculus
 
 /-!
 # Hausdorffness of the maximal common-subdevelopment gluing
@@ -90,15 +90,6 @@ private lemma splitChart_symm_succ (t : ℝ) (x : Vec3) (i : Fin 3) : (splitChar
 private theorem spacePart_continuous : Continuous (fun _y => (splitChart _y).2) :=
   (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearMap.continuous.comp
     (continuous_pi fun i : Fin 3 => (EuclideanSpace.proj i.succ).continuous)
-
-/-- Entrywise smoothness of the inverse on an open set of nonsingular matrices. -/
-private theorem contDiffOn_matrix_inv_entry {U : Set Vec4} (oU : IsOpen U)
-    {M : Vec4 → Matrix (Fin 4) (Fin 4) ℝ}
-    (hM : ∀ i j : Fin 4, ContDiffOn ℝ ∞ (fun y => M y i j) U)
-    (hdet : ∀ y ∈ U, (M y).det ≠ 0) (a b : Fin 4) :
-    ContDiffOn ℝ ∞ (fun y => (M y)⁻¹ a b) U := fun y hy => by
-  exact (TruthMines.Core.Analysis.MatrixSmoothness.contDiffAt_inv_entry
-    (fun i j => (hM i j).contDiffAt (oU.mem_nhds hy)) (hdet y hy) a b).contDiffWithinAt
 
 /-- Smoothness of the contracted Christoffel coefficient `B y α = g^{pr}(y) Γ^α_{pr}(y)`. -/
 private theorem harmonic_B_smooth
@@ -2301,9 +2292,9 @@ private theorem not_future_frontier_pair {m : ℕ}
       (EuclideanSpace.single i 1) (EuclideanSpace.single j 1)).comp y
       (hsm₂.contMDiffAt (exp₂.open_source.mem_nhds (hball₂ hy)))).contDiffAt.contDiffWithinAt
   have hg₁_inv_sm (i j : Fin 4) : ContDiffOn ℝ ∞ (fun y => (g₁ y)⁻¹ i j) (Metric.ball 0 ρ₀) :=
-    contDiffOn_matrix_inv_entry Metric.isOpen_ball hg₁_sm (fun y hy => (hball₁_prop y hy).1) i j
+    TruthMines.Core.Geometry.Lorentzian.Coordinate.smooth_inv hg₁_sm (fun y hy => (hball₁_prop y hy).1) i j
   have hg₂_inv_sm (i j : Fin 4) : ContDiffOn ℝ ∞ (fun y => (g₂ y)⁻¹ i j) (Metric.ball 0 ρ₀) :=
-    contDiffOn_matrix_inv_entry Metric.isOpen_ball hg₂_sm (fun y hy => (hball₂_prop y hy).1) i j
+    TruthMines.Core.Geometry.Lorentzian.Coordinate.smooth_inv hg₂_sm (fun y hy => (hball₂_prop y hy).1) i j
   have hB₁_sm (α : Fin 4) : ContDiffOn ℝ ∞ (fun y => B₁ y α) (Metric.ball 0 ρ₀) :=
     harmonic_B_smooth D₁.metric DM₁ hmet₁ htor₁ exp₁.symm hexp₁_atlas hball₁ hg₁_inv_sm α
   have hB₂_sm (α : Fin 4) : ContDiffOn ℝ ∞ (fun y => B₂ y α) (Metric.ball 0 ρ₀) :=
