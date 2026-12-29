@@ -30,7 +30,11 @@ The ancilla trace, magic-state threshold and separation theorems are in the corr
 The `BinaryWeyl` operator model uses the exact original shift/phase convention
 of `Results/StabilizerEnergy` and `Results/StabilizerBarrier`. Its actual
 standard-basis entries are compared with the shared matrix Pauli strings
-using the existing binary coordinate equivalence and explicit phase.
+using the existing binary coordinate equivalence and explicit phase. In the
+single-site case with both binary coordinates equal to one, the canonical
+matrix is Y = -i ZX whereas the Hermitian operator spin is i ZX = -Y.
+The phase in the comparison preserves this distinction.
 The character resolution and matrix-coefficient connectivity use the
-same canonical Pauli completeness theorem, also used for the zero-state projector\nexpansion in UnboundedAncillaMagicHamiltonians. The problem-specific maximal
+same canonical Pauli completeness theorem, also used for the zero-state projector
+expansion in UnboundedAncillaMagicHamiltonians. The problem-specific maximal
 commuting-system predicate remains in the stabilizer energy specification.

@@ -136,7 +136,7 @@ To obtain every sufficiently large N use the bounded consecutive size ratio in E
 
 ## Proof files
 
-* Statement gives the physical hypotheses. Character, Qubits, Locality and Neighborhood construct the spectral Pauli action, the seed condition and the affected lists. System contains the internal bookkeeping.
+* Statement gives the physical hypotheses. The shared BinaryWeylComparison, and Qubits, Locality and Neighborhood, construct the spectral Pauli action, the seed condition and the affected lists. System contains the internal bookkeeping.
 * Frame, Coordinate, Measurement, Completion, Witness, Centered and Functional implement local completion and scalar compression. Transport, Rank and Failure give the dimension obstruction.
 * First, Residual, RowBound and Fluctuation prove (4)-(5) and the exterior estimate. DoubleExponential, AnalyticRows and GateEstimate handle (6).
 * Copies, Protection, CopyTransfer, ShiftedFailure and Boundary prove the transfer through the energy boundary using the distinct affected lists. Cut, SpectralCut and TransferRank compare ranks via (7). Solution applies the argument to the given physical unitary.

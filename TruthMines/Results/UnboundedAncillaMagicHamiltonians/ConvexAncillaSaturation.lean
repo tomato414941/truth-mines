@@ -96,7 +96,8 @@ theorem pureProjMat_allZeroVec (M : ℕ) :
       simpa [BinaryWeyl.sign, BinaryWeyl.Bits] using
         BinaryWeyl.character_pair (e x) (0 : BinaryWeyl.Bits M)
     have hzero : e (allZeroBasis M) = 0 := by funext i; rfl
-    rw [← hzero, e.injective.eq_iff] at hs
+    rw [← hzero] at hs
+    simp only [e.injective.eq_iff] at hs
     rw [hs]
     by_cases hx0 : x = allZeroBasis M
     · simp only [allZeroVec, hx0, ↓reduceIte, star_one, mul_one]
