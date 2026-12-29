@@ -113,7 +113,7 @@ variable [DecidableEq Q]
 
 private lemma right_inter {U V : Finset Q}
     (f : Rectangle A R t X Y) (g : Rectangle A R t U V)
-    (hd : ∀ x ∈ R, #(Finset.bipartiteAbove (Slow A t) R x) ≤ D)
+    (hd : ∀ x ∈ R, #(bipartiteAbove (Slow A t) R x) ≤ D)
     (hxu : (X ∩ U).Nonempty) (h : D < Y.card+V.card) : (Y ∩ V).Nonempty := by
   have := (f.combine g hxu).right_le hd
   have := card_union_add_card_inter Y V
@@ -133,7 +133,7 @@ private lemma overlap_of_product {U V : Finset Q}
 /-- Uniform overlap for every two short translates of the smaller side. -/
 lemma large_overlap (hR : R.card ≤ n) (hq : 0 < q) (he : steps q * e ≤ n)
     (hloss : ∀ u, Return A R (2*B) u → R.card ≤ #(A.image R u) + e)
-    (hd : ∀ x ∈ R, #(Finset.bipartiteAbove (Slow A t) R x) ≤ D)
+    (hd : ∀ x ∈ R, #(bipartiteAbove (Slow A t) R x) ≤ D)
     (f : Rectangle A R (t+2*B) X Y) (hxy : X.card ≤ Y.card)
     (hs : D + 6*(n/q+1) ≤ X.card+Y.card)
     (hpeak : peak A R (q*n) t ≤ score (q*n) X.card Y.card + cap q n / steps q)

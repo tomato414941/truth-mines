@@ -56,7 +56,7 @@ private lemma Isolated.low_corank (hT : Isolated A q T)
     have hh := hrank (v ++ u) (by rw [List.length_append]; omega)
     rwa [A.image_append] at hh
   have hd (u : List α) (hu : u.length ≤ P) (x : Q) (hx : x ∈ A.image R u) :
-      #(Finset.bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e := by
+      #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e := by
     obtain ⟨a, ha, hcut⟩ := hT.omissions (t := t+P) hsc (v ++ u)
       (by rw [List.length_append]; omega) x (by rwa [A.image_append])
     rw [A.image_append univ v u, ← show R = A.image univ v from rfl] at hcut

@@ -20,14 +20,12 @@ open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
-attribute [local simp] Rel.mk_mem_interedges_iff
-
 namespace TruthMines.Results.DenseCompression
 
 variable {Q I : Type*} [Fintype Q] [DecidableEq Q] {E : Q → Q → Prop}
     {X Y H : Finset Q} {m e D b h : ℕ}
 
-private lemma outside (hhigh : ∀ x ∉ H, #(Finset.bipartiteAbove E univ x) ≤ m/D)
+private lemma outside (hhigh : ∀ x ∉ H, #(bipartiteAbove E univ x) ≤ m/D)
     (hy : Fintype.card Q ≤ Y.card + m) (hey : #(Rel.interedges E Y Y) ≤ 2*m*e) :
     #(Rel.interedges E (X \ (X ∩ H)) Y) ≤ 2*m*e + m*(m/D) := by
   let L := (X \ (X ∩ H)) \ Y
@@ -44,10 +42,10 @@ private lemma outside (hhigh : ∀ x ∉ H, #(Finset.bipartiteAbove E univ x) �
   intro x hx
   obtain ⟨hx', hh⟩ := mem_sdiff.mp (mem_sdiff.mp hx).1
   refine le_trans (card_le_card ?_) (hhigh x (fun h => hh (mem_inter.mpr ⟨hx', h⟩)))
-  exact fun _ h => (Finset.mem_bipartiteAbove _).mpr ⟨mem_univ _, ((Finset.mem_bipartiteAbove _).mp h).2⟩
+  exact fun _ h => (mem_bipartiteAbove _).mpr ⟨mem_univ _, ((mem_bipartiteAbove _).mp h).2⟩
 
 private lemma trim_cross (hs : ∀ ⦃x y⦄, E x y → E y x)
-    (hhigh : ∀ x ∉ H, #(Finset.bipartiteAbove E univ x) ≤ m/D)
+    (hhigh : ∀ x ∉ H, #(bipartiteAbove E univ x) ≤ m/D)
     (hx : Fintype.card Q ≤ X.card + m) (hy : Fintype.card Q ≤ Y.card + m)
     (hex : #(Rel.interedges E X X) ≤ 2*m*e) (hey : #(Rel.interedges E Y Y) ≤ 2*m*e)
     (hsmall : 4*(2*m*e + m*(m/D)) ≤ h^2)
@@ -70,12 +68,12 @@ lemma dense_packing (hs : ∀ ⦃x y⦄, E x y → E y x)
     {F : I → Finset Q} (J : Finset I)
     (hlarge : ∀ i ∈ J, Fintype.card Q ≤ (F i).card + m)
     (hcost : ∀ i ∈ J, #(Rel.interedges E (F i) (F i)) ≤ 2*m*e)
-    (hd : ∀ i ∈ J, ∀ x ∈ F i, #(Finset.bipartiteAbove E (F i) x) ≤ e)
+    (hd : ∀ i ∈ J, ∀ x ∈ F i, #(bipartiteAbove E (F i) x) ≤ e)
     (hcross : ∀ i ∈ J, ∀ j ∈ J, i ≠ j → h^2 ≤ #(Rel.interedges E (F i) (F j))) :
     J.card ≤ b ^ b := by
   obtain ⟨V, hv, hl⟩ := few_high hedge hD
   obtain ⟨H, hsub, hc⟩ := exists_superset_card_eq hv hn
-  have hh (x : Q) (hx : x ∉ H) : #(Finset.bipartiteAbove E univ x) ≤ m/D :=
+  have hh (x : Q) (hx : x ∉ H) : #(bipartiteAbove E univ x) ≤ m/D :=
     hl x (fun h => hx (hsub h))
   have hcard : Fintype.card H = 2*D*m := (Fintype.card_coe H).trans hc
   let G := fun x y : H => E x.val y.val
@@ -86,8 +84,8 @@ lemma dense_packing (hs : ∀ ⦃x y⦄, E x y → E y x)
     refine le_trans (card_le_card_of_injOn Subtype.val ?_ Subtype.val_injective.injOn)
       (hd i hi x.val (mem_filter.mp hx).2)
     intro y hy
-    obtain ⟨hy, he⟩ := (Finset.mem_bipartiteAbove _).mp hy
-    exact (Finset.mem_bipartiteAbove _).mpr ⟨(mem_filter.mp hy).2, he⟩
+    obtain ⟨hy, he⟩ := (mem_bipartiteAbove _).mp hy
+    exact (mem_bipartiteAbove _).mpr ⟨(mem_filter.mp hy).2, he⟩
   · intro i hi j hj hij
     have h₁ := trim_cross hs hh (hlarge _ hi) (hlarge _ hj)
       (hcost _ hi) (hcost _ hj) hsmall (hcross _ hi _ hj hij)

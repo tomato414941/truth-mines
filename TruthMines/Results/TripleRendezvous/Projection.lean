@@ -20,8 +20,6 @@ open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
-attribute [local simp] Rel.mk_mem_interedges_iff
-
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q I : Type*} [Fintype Q] [DecidableEq Q] {G E : Q → Q → Prop}
@@ -38,14 +36,14 @@ private lemma repeated_bound (hm : Function.Involutive m)
   apply count_le_of_degree
   intro x _
   obtain ⟨X, hx, hX⟩ := hs x
-  let N := Finset.bipartiteAbove G X x
-  have hsub : Finset.bipartiteAbove (repeated G m) univ x ⊆ missed m X ∪ N ∪ N.image m := by
+  let N := bipartiteAbove G X x
+  have hsub : bipartiteAbove (repeated G m) univ x ⊆ missed m X ∪ N ∪ N.image m := by
     intro y hy
-    obtain ⟨_, hxy, hxm⟩ := (Finset.mem_bipartiteAbove _).mp hy
+    obtain ⟨_, hxy, hxm⟩ := (mem_bipartiteAbove _).mp hy
     by_cases h : y ∈ X
-    · exact mem_union.mpr (.inl (mem_union.mpr (.inr ((Finset.mem_bipartiteAbove _).mpr ⟨h, hxy⟩))))
+    · exact mem_union.mpr (.inl (mem_union.mpr (.inr ((mem_bipartiteAbove _).mpr ⟨h, hxy⟩))))
     by_cases h' : m y ∈ X
-    · exact mem_union.mpr (.inr (mem_image.mpr ⟨m y, (Finset.mem_bipartiteAbove _).mpr ⟨h', hxm⟩, hm y⟩))
+    · exact mem_union.mpr (.inr (mem_image.mpr ⟨m y, (mem_bipartiteAbove _).mpr ⟨h', hxm⟩, hm y⟩))
     exact mem_union.mpr (.inl (mem_union.mpr (.inl (mem_missed.mpr ⟨h,h'⟩))))
   have hN : N.card ≤ e := hX.deg x hx
   have hu := (card_le_card hsub).trans ((card_union_le _ _).trans
@@ -86,8 +84,7 @@ lemma projection_bound (hG : ∀ ⦃x y⦄, G x y → G y x)
   let T := fun x y => R y x
   let D := complementary G m
   have h₁ : #(Rel.interedges G univ univ) ≤ #(Rel.interedges (single G m) univ univ) +
-      #(@Rel.interedges Q Q (fun x y => R x y ∨ T x y ∨ D x y)
-        (fun _ _ => Classical.propDecidable _) univ univ) := by
+      #(Rel.interedges (fun x y => R x y ∨ T x y ∨ D x y) univ univ) := by
     apply count_or_le
     intro x y he
     by_cases h : G x (m y)
@@ -124,7 +121,7 @@ private lemma container_count (hG : ∀ x y, G x y → E x y)
   have he := (card_le_card hsub).trans hX.miss
   let D := complementary G m
   have hle : #(Rel.interedges D X X) ≤ Fintype.card Q * e := by
-    have h := edges_mono (E := D) (F := E) (fun x y hh => hG _ _ hh.1)
+    have h := interedges_mono_rel (E := D) (F := E) (fun x y hh => hG _ _ hh.1)
       (Subset.refl X) (Subset.refl X)
     exact (card_le_card h).trans ((count_le_of_degree hX.deg).trans
       (Nat.mul_le_mul_right _ (card_le_univ X)))

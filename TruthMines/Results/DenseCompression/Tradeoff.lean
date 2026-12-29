@@ -22,8 +22,6 @@ open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
 open scoped Classical
 
 
-attribute [local simp] Rel.mk_mem_interedges_iff
-
 namespace TruthMines.Results.DenseCompression
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
@@ -89,7 +87,7 @@ private lemma pair_budget (hsc : A.IsStronglyConnected) (hsync : A.IsSynchronizi
     unfold R
     omega
   have hd (u : List α) (hu : u.length ≤ P) : ∀ x ∈ A.image R u,
-      #(Finset.bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e := by
+      #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e := by
     unfold R
     rw [← A.image_append, he]
     apply stable_degree hsc (bound (T-m) (by omega)) hk hnk hpk

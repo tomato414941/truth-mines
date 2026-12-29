@@ -21,15 +21,13 @@ open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
-attribute [local simp] Rel.mk_mem_interedges_iff
-
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q I : Type*} [Fintype Q] [DecidableEq Q] {E : Q → Q → Prop}
   {b e : ℕ} {V X Y : Finset Q}
 
 private noncomputable def high (E : Q → Q → Prop) (V : Finset Q) (b : ℕ) : Finset Q :=
-  V.filter fun x => Fintype.card Q < b * #(Finset.bipartiteAbove E V x)
+  V.filter fun x => Fintype.card Q < b * #(bipartiteAbove E V x)
 
 private lemma high_incidence (hn : 0 < Fintype.card Q)
     (herr : 2 * b ^ 2 * e ≤ Fintype.card Q)
@@ -45,7 +43,7 @@ private lemma high_incidence (hn : 0 < Fintype.card Q)
   have h₂ := (Rel.card_interedges_le_mul E X (Y \ V)).trans (Nat.mul_le_mul (card_le_univ X) hY)
   have hlo : b * #(Rel.interedges E (X ∩ V) V) ≤ n ^ 2 + b * #(U ∩ X) * n := by
     rw [count_rows, mul_sum]
-    have hrow : ∀ x ∈ X ∩ V, b * #(Finset.bipartiteAbove E V x) ≤
+    have hrow : ∀ x ∈ X ∩ V, b * #(bipartiteAbove E V x) ≤
         n + (if x ∈ U then b * n else 0) := by
       intro x hx
       by_cases h : x ∈ U
@@ -98,7 +96,7 @@ private lemma packing_step {S : Finset I} {X : I → Finset Q}
     (hs : 1 < S.card) (hV : ∀ i ∈ S, #(X i \ V) ≤ b * e)
     (hsep : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
       4 * Fintype.card Q ^ 2 ≤ b * #(Rel.interedges E (X i) (X j))) :
-    ∃ x, Fintype.card Q < b * #(Finset.bipartiteAbove E V x) ∧
+    ∃ x, Fintype.card Q < b * #(bipartiteAbove E V x) ∧
       S.card ≤ b * #(S.filter fun i => x ∈ X i) := by
   obtain ⟨j, hj, k, hk, hjk⟩ := one_lt_card.mp hs
   have h : ∀ i ∈ S, Fintype.card Q ≤ b * #(high E V b ∩ X i) := by
@@ -115,7 +113,7 @@ private lemma packing_aux {X : I → Finset Q}
     (l : ℕ) (hl : l ≤ b) (S : Finset I) (V : Finset Q)
     (hsize : b * V.card ≤ l * Fintype.card Q)
     (hV : ∀ i ∈ S, #(X i \ V) ≤ (b - l) * e)
-    (hd : ∀ i ∈ S, ∀ x ∈ X i, #(Finset.bipartiteAbove E (X i) x) ≤ e)
+    (hd : ∀ i ∈ S, ∀ x ∈ X i, #(bipartiteAbove E (X i) x) ≤ e)
     (hsep : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
       4 * Fintype.card Q ^ 2 ≤ b * #(Rel.interedges E (X i) (X j))) :
     S.card ≤ b ^ l := by
@@ -123,7 +121,7 @@ private lemma packing_aux {X : I → Finset Q}
   · exact hs.trans (Nat.pow_pos hb)
   obtain ⟨x, hx, hfreq⟩ := packing_step hn herr (lt_of_not_ge hs)
     (fun i hi => (hV i hi).trans (Nat.mul_le_mul_right _ (Nat.sub_le _ _))) hsep
-  let N := Finset.bipartiteAbove E V x
+  let N := bipartiteAbove E V x
   have hNV : N ⊆ V := filter_subset _ _
   have hnV := card_sdiff_add_card_eq_card hNV
   have hh := congrArg (b * ·) hnV
@@ -137,9 +135,9 @@ private lemma packing_aux {X : I → Finset Q}
     have hsub : S' ⊆ S := filter_subset _ _
     have hV' (i : I) (hi : i ∈ S') : #(X i \ (V \ N)) ≤ (b - k) * e := by
       have hxi := (mem_filter.mp hi).2
-      have hcut : X i \ (V \ N) ⊆ X i \ V ∪ Finset.bipartiteAbove E (X i) x := by
+      have hcut : X i \ (V \ N) ⊆ X i \ V ∪ bipartiteAbove E (X i) x := by
         intro y hy
-        simp only [N, mem_sdiff, Finset.mem_bipartiteAbove, mem_union] at hy ⊢
+        simp only [N, mem_sdiff, mem_bipartiteAbove, mem_union] at hy ⊢
         tauto
       have hcnt := (card_le_card hcut).trans ((card_union_le _ _).trans
         (Nat.add_le_add (hV i (hsub hi)) (hd i (hsub hi) x hxi)))
@@ -156,7 +154,7 @@ cross counts at least `4n²/b`, when `2b²e ≤ n`. -/
 lemma packing_bound {X : I → Finset Q}
     (hn : 0 < Fintype.card Q) (hb : 0 < b) (herr : 2 * b ^ 2 * e ≤ Fintype.card Q)
     (S : Finset I)
-    (hd : ∀ i ∈ S, ∀ x ∈ X i, #(Finset.bipartiteAbove E (X i) x) ≤ e)
+    (hd : ∀ i ∈ S, ∀ x ∈ X i, #(bipartiteAbove E (X i) x) ≤ e)
     (hsep : ∀ i ∈ S, ∀ j ∈ S, i ≠ j →
       4 * Fintype.card Q ^ 2 ≤ b * #(Rel.interedges E (X i) (X j))) :
     S.card ≤ b ^ b :=

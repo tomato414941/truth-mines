@@ -24,8 +24,6 @@ open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 open scoped Classical
 
-attribute [local simp] Rel.mk_mem_interedges_iff
-
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q α : Type*} [DecidableEq Q] {A : Automaton Q α} {R : Finset Q} {t : ℕ}
@@ -85,7 +83,7 @@ lemma reachable_lower (hsync : A.IsSynchronizing)
     have hsub : insert (b, a) (insert (a, b) S) ⊆ Rel.interedges (Reachable A R (t+1)) univ univ := by
       refine insert_subset_iff.mpr ⟨Rel.mk_mem_interedges_iff.mpr ⟨mem_univ _, mem_univ _, hab.symm⟩,
         insert_subset_iff.mpr ⟨Rel.mk_mem_interedges_iff.mpr ⟨mem_univ _, mem_univ _, hab⟩, ?_⟩⟩
-      exact edges_mono (fun _ _ h => ⟨A.areMergedWithin_mono (Nat.le_succ t) h.1, h.2⟩)
+      exact interedges_mono_rel (fun _ _ h => ⟨A.areMergedWithin_mono (Nat.le_succ t) h.1, h.2⟩)
         (subset_refl _) (subset_refl _)
     have hc := card_le_card hsub
     rw [card_insert_of_notMem h₂, card_insert_of_notMem h₁] at hc
@@ -123,8 +121,8 @@ lemma reachable_upper
     refine ⟨hm, fun _ _ => A.areMergedWithin_symm, hsmall, fun x hx => ?_⟩
     refine (hdeg x hx).trans (card_le_card ?_)
     intro y hy
-    obtain ⟨hy, h₁, h₂⟩ := (Finset.mem_bipartiteAbove _).mp hy
-    exact (Finset.mem_bipartiteAbove _).mpr ⟨hy, h₁.1, h₂.1⟩
+    obtain ⟨hy, h₁, h₂⟩ := (mem_bipartiteAbove _).mp hy
+    exact (mem_bipartiteAbove _).mpr ⟨hy, h₁.1, h₂.1⟩
   obtain ⟨J, U, hJ, hcover, hU⟩ := containers hn hb herr hsep hP hR hc hs
   have hcov (x y : Q) (he : G x y) : ∃ j ∈ J, x ∈ U j ∧ y ∈ U j := by
     obtain ⟨w, hx, hy⟩ := he.2

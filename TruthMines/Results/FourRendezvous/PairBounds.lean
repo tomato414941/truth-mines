@@ -21,8 +21,6 @@ open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
-attribute [local simp] Rel.mk_mem_interedges_iff
-
 namespace TruthMines.Results.FourRendezvous
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
@@ -30,7 +28,7 @@ variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
 
 omit [Fintype Q] [DecidableEq Q] in
 lemma degree_split (A : Automaton Q α) (t : ℕ) (S : Finset Q) (x : Q) :
-    #(Finset.bipartiteAbove (A.AreMergedWithin t) S x) + #(Finset.bipartiteAbove (Slow A t) S x) = S.card :=
+    #(bipartiteAbove (A.AreMergedWithin t) S x) + #(bipartiteAbove (Slow A t) S x) = S.card :=
   @card_filter_add_card_filter_not Q S (A.AreMergedWithin t x)
     (fun _ => Classical.propDecidable _) (fun _ => Classical.propDecidable _)
 
@@ -48,17 +46,17 @@ lemma Rectangle.lower (f : Rectangle A R t X Y) (hsync : A.IsSynchronizing)
 private lemma global_count {d : ℕ} (hsc : A.IsStronglyConnected)
     (hR : R.Nonempty) (hB : Fintype.card Q ≤ B)
     (hd : ∀ u : List α, u.length ≤ B → ∀ y ∈ A.image R u,
-      d ≤ #(Finset.bipartiteAbove (Slow A (t+P)) (A.image R u) y) + r)
+      d ≤ #(bipartiteAbove (Slow A (t+P)) (A.image R u) y) + r)
     (hl : 2*t ≤ #(Rel.interedges (Reachable A R t) univ univ)) :
     2*t + Fintype.card Q*d ≤ Fintype.card Q^2 + Fintype.card Q*r := by
   obtain ⟨x,hx⟩ := hR
   have hh (y : Q) (_ : y ∈ (univ : Finset Q)) :
-      d-r ≤ #(Finset.bipartiteAbove (Slow A t) univ y) := by
+      d-r ≤ #(bipartiteAbove (Slow A t) univ y) := by
     obtain ⟨u,hu,he⟩ := A.exists_word_le_pred_card hsc x y
     have hh := hd u (by omega) y (A.mem_image.mpr ⟨x,hx,he⟩)
     refine (Nat.sub_le_iff_le_add.mpr hh).trans (card_le_card ?_)
     intro z hz
-    exact (Finset.mem_bipartiteAbove _).mpr ⟨mem_univ _, fun h => ((Finset.mem_bipartiteAbove _).mp hz).2
+    exact (mem_bipartiteAbove _).mpr ⟨mem_univ _, fun h => ((mem_bipartiteAbove _).mp hz).2
       (A.areMergedWithin_mono (Nat.le_add_right _ _) h)⟩
   let S := Rel.interedges (Slow A t) univ univ
   let U := Rel.interedges (Reachable A R t) univ univ
@@ -90,7 +88,7 @@ lemma rectangle_time (hsync : A.IsSynchronizing) (hsc : A.IsStronglyConnected)
       2*t + Fintype.card Q*(X.card+Y.card) ≤ Fintype.card Q^2 + Fintype.card Q*r) ∨
     2*t ≤ c^2 + (3*h + 9*r + 6 + b^b*r) * Fintype.card Q := by
   have hd (u : List α) (hu : u.length ≤ B) (y : Q) (hy : y ∈ A.image R u) :
-      min R.card (X.card+Y.card) ≤ #(Finset.bipartiteAbove (Slow A (t+P)) (A.image R u) y) + r := by
+      min R.card (X.card+Y.card) ≤ #(bipartiteAbove (Slow A (t+P)) (A.image R u) y) + r := by
     have := all_degrees hsync hsc hR hB hq he hloss f hu hy
     omega
   have hl := (f.mono (show t ≤ t+P+2*B+steps q*(2*B) by omega)).lower hsync hs
@@ -100,7 +98,7 @@ lemma rectangle_time (hsync : A.IsSynchronizing) (hsc : A.IsStronglyConnected)
     exact .inl ⟨h,global_count hsc hne (by omega) hd hl⟩
   · rw [min_eq_left (le_of_not_gt h)] at hd
     have hdeg (u : List α) (hu : u.length ≤ P) (y : Q) (hy : y ∈ A.image R u) :
-        #(Finset.bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R u) y) ≤ r := by
+        #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R u) y) ≤ r := by
       have := hd u (hu.trans hPB) y hy
       have := degree_split A (t+P) (A.image R u) y
       have := A.card_image_le R u

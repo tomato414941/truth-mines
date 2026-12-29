@@ -42,18 +42,18 @@ private lemma doubled_count {m n a : ℕ} (hm : m ≤ n) (hq : 0 < q)
 private lemma total_degree (hsc : A.IsStronglyConnected)
     (hR : R = A.image univ v) (hB : Fintype.card Q + 1 + v.length ≤ B)
     (f : Rectangle A R (t+2*B) X Y)
-    (hd : ∀ x ∈ R, #(Finset.bipartiteAbove (Slow A t) R x) ≤ D)
+    (hd : ∀ x ∈ R, #(bipartiteAbove (Slow A t) R x) ≤ D)
     {r : ℕ} (hc : ∀ u, Return A R B u → X.card ≤ #(X ∩ A.image X u) + r) :
     R.card*(X.card-r) ≤ X.card*D := by
-  have hh (y : Q) (hy : y ∈ R) : X.card-r ≤ #(Finset.bipartiteAbove (Slow A t) X y) := by
+  have hh (y : Q) (hy : y ∈ R) : X.card-r ≤ #(bipartiteAbove (Slow A t) X y) := by
     obtain ⟨z,hz⟩ := f.yr
     obtain ⟨w,hw,he⟩ := has_return hsc hB z (hR ▸ hy : y ∈ A.image univ v)
     rw [← hR] at hw
     have g := f.shift (show w.length+t ≤ t+2*B by have := hw.1; omega) hw.2
-    have hsub : X ∩ A.image X w ⊆ Finset.bipartiteAbove (Slow A t) X y := by
+    have hsub : X ∩ A.image X w ⊆ bipartiteAbove (Slow A t) X y := by
       intro x hx
       obtain ⟨hx,hx'⟩ := mem_inter.mp hx
-      exact (Finset.mem_bipartiteAbove _).mpr ⟨hx,(g.cross x hx' y (A.mem_image.mpr ⟨z,hz,he⟩)).symm⟩
+      exact (mem_bipartiteAbove _).mpr ⟨hx,(g.cross x hx' y (A.mem_image.mpr ⟨z,hz,he⟩)).symm⟩
     exact (Nat.sub_le_iff_le_add.mpr (hc _ hw)).trans (card_le_card hsub)
   have he := count_ge_of_degree (Subset.refl R) hh
   have : Std.Symm (Slow A t) := ⟨fun _ _ h => Slow.symm h⟩
@@ -68,23 +68,23 @@ lemma rectangle_degree (hsync : A.IsSynchronizing) (hsc : A.IsStronglyConnected)
     (hloss : ∀ u, Return A R (2*B) u → R.card ≤ #(A.image R u) + e)
     (f : Rectangle A R (t+steps q*(2*B)) X Y) :
     ∃ x ∈ R, min R.card (X.card+Y.card) ≤
-      #(Finset.bipartiteAbove (Slow A t) R x) + 8*(Fintype.card Q/q+1) := by
+      #(bipartiteAbove (Slow A t) R x) + 8*(Fintype.card Q/q+1) := by
   let n := Fintype.card Q
-  obtain ⟨x,hx,hmax⟩ := exists_max_image R (fun x => #(Finset.bipartiteAbove (Slow A t) R x))
+  obtain ⟨x,hx,hmax⟩ := exists_max_image R (fun x => #(bipartiteAbove (Slow A t) R x))
     (f.xl.mono f.left)
   refine ⟨x,hx,?_⟩
-  let D := #(Finset.bipartiteAbove (Slow A t) R x)
+  let D := #(bipartiteAbove (Slow A t) R x)
   by_contra! h
   have hm : D + 8*(n/q+1) ≤ R.card := (lt_min_iff.mp h).1.le
   have hxy : D + 8*(n/q+1) ≤ X.card+Y.card := (lt_min_iff.mp h).2.le
   have hr : R.card ≤ n := card_le_univ _
   obtain ⟨s,U,V,ht,g,hUV,hs,hpeak⟩ := stable_rectangle hr (by omega) hq f hxy
-  have hd (y : Q) (hy : y ∈ R) : #(Finset.bipartiteAbove (Slow A s) R y) ≤ D := by
+  have hd (y : Q) (hy : y ∈ R) : #(bipartiteAbove (Slow A s) R y) ≤ D := by
     apply le_trans _ (hmax y hy)
     apply card_le_card
     intro z hz
-    obtain ⟨hz,hz'⟩ := (Finset.mem_bipartiteAbove _).mp hz
-    exact (Finset.mem_bipartiteAbove _).mpr ⟨hz,fun hh => hz' (A.areMergedWithin_mono ht hh)⟩
+    obtain ⟨hz,hz'⟩ := (mem_bipartiteAbove _).mp hz
+    exact (mem_bipartiteAbove _).mpr ⟨hz,fun hh => hz' (A.areMergedWithin_mono ht hh)⟩
   have hv := (g.mono (Nat.le_add_right _ _)).right_le hd
   have ha : 6*(n/q+1) ≤ U.card := by omega
   have hover := large_overlap hr hq he hloss hd g hUV hs hpeak
@@ -99,13 +99,13 @@ omit [Fintype Q] in
 vertex, with only the loss in rank as a penalty. -/
 lemma degree_transport {s : ℕ} {S : Finset Q} {x : Q}
     (hu : u.length + t ≤ s) (hsub : A.image R u ⊆ S) (he : R.card ≤ #(A.image R u) + e) :
-    #(Finset.bipartiteAbove (Slow A s) R x) ≤ #(Finset.bipartiteAbove (Slow A t) S (A.eval x u)) + e := by
-  have h : Finset.bipartiteAbove (Slow A s) R x ⊆ R := filter_subset _ _
+    #(bipartiteAbove (Slow A s) R x) ≤ #(bipartiteAbove (Slow A t) S (A.eval x u)) + e := by
+  have h : bipartiteAbove (Slow A s) R x ⊆ R := filter_subset _ _
   refine (loss_on_subset h he).trans (Nat.add_le_add_right (card_le_card ?_) _)
   intro z hz
   obtain ⟨y,hy,rfl⟩ := A.mem_image.mp hz
-  obtain ⟨hy,hs⟩ := (Finset.mem_bipartiteAbove _).mp hy
-  refine (Finset.mem_bipartiteAbove _).mpr ⟨hsub (A.mem_image.mpr ⟨y,hy,rfl⟩),?_⟩
+  obtain ⟨hy,hs⟩ := (mem_bipartiteAbove _).mp hy
+  refine (mem_bipartiteAbove _).mpr ⟨hsub (A.mem_image.mpr ⟨y,hy,rfl⟩),?_⟩
   rintro ⟨hne,w,hw,hw'⟩
   exact hs ⟨fun h => hne (by rw [h]),u ++ w,by rw [List.length_append]; omega,by simpa using hw'⟩
 
@@ -116,7 +116,7 @@ lemma all_degrees (hsync : A.IsSynchronizing) (hsc : A.IsStronglyConnected)
     (f : Rectangle A R (t+2*B+steps q*(2*B)) X Y)
     (hu : u.length ≤ B) {y : Q} (hy : y ∈ A.image R u) :
     min R.card (X.card+Y.card) ≤
-      #(Finset.bipartiteAbove (Slow A t) (A.image R u) y) + 8*(Fintype.card Q/q+1) + e := by
+      #(bipartiteAbove (Slow A t) (A.image R u) y) + 8*(Fintype.card Q/q+1) + e := by
   obtain ⟨x,_,hd⟩ := rectangle_degree hsync hsc hR hB hq he (fun w hw => hloss w hw.1) f
   obtain ⟨z,hz,rfl⟩ := A.mem_image.mp hy
   obtain ⟨w,hw,hw'⟩ := has_return hsc hB x (hR ▸ hz : z ∈ A.image univ v)

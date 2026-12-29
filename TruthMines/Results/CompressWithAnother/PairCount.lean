@@ -22,8 +22,6 @@ meets every other marked pair. Repeat after unmarking both orientations.
 open TruthMines.Core.Automata TruthMines.Core.Combinatorics.FiniteRelationCounting Finset
 open scoped Classical
 
-attribute [local simp] Rel.mk_mem_interedges_iff
-
 namespace TruthMines.Results.CompressWithAnother
 
 variable {Q J : Type*} [DecidableEq Q] {r d : ℕ} {S : Finset (Q × Q)}
@@ -72,7 +70,7 @@ variable [Fintype Q] {E : Q → Q → Prop}
 /-- Every set containing the seed and closed under adjoining a vertex with at
 least `d` non-neighbors already present contains the whole container. -/
 def Generated (E : Q → Q → Prop) (d : ℕ) (X U : Finset Q) : Prop :=
-  ∀ W : Finset Q, X ⊆ W → (∀ y, d ≤ #(W \ Finset.bipartiteAbove E W y) → y ∈ W) → U ⊆ W
+  ∀ W : Finset Q, X ⊆ W → (∀ y, d ≤ #(W \ bipartiteAbove E W y) → y ∈ W) → U ⊆ W
 
 private lemma separate (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y x)
     {D : Finset (Q × Q)} (he : ∀ p ∈ D, E p.1 p.2)
@@ -86,7 +84,7 @@ private lemma separate (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y
   obtain ⟨W, hw, hmax⟩ := exists_max_image F card
     ⟨X, mem_filter.mpr ⟨mem_univ _, Subset.rfl, hx⟩⟩
   obtain ⟨hxw, hgood⟩ := (mem_filter.mp hw).2
-  have hn : ¬ ∀ y, d ≤ #(W \ Finset.bipartiteAbove E W y) → y ∈ W := by
+  have hn : ¬ ∀ y, d ≤ #(W \ bipartiteAbove E W y) → y ∈ W := by
     intro h
     obtain ⟨p, hp, h₁, h₂⟩ := hu
     exact hgood p hp (hg W hxw h h₁) (hg W hxw h h₂)
@@ -105,7 +103,7 @@ private lemma separate (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y
   obtain ⟨N, hn, hcard⟩ := exists_subset_card_eq hy
   have hnw : N ⊆ W := hn.trans sdiff_subset
   have hno (x : Q) (hh : E y x) : x ∉ N :=
-    fun h => (mem_sdiff.mp (hn h)).2 ((Finset.mem_bipartiteAbove _).mpr ⟨hnw h, hh⟩)
+    fun h => (mem_sdiff.mp (hn h)).2 ((mem_bipartiteAbove _).mpr ⟨hnw h, hh⟩)
   have pick : ∃ x ∈ W, E y x ∧ ((a,b) = (x,y) ∨ (a,b) = (y,x)) := by
     rcases mem_insert.mp ha with h | h <;> rcases mem_insert.mp hb with g | g
     · change a = y at h
@@ -194,7 +192,7 @@ lemma generated_count_of_cost (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y 
 /-- Specialize the seed cost to a uniform degree bound. -/
 lemma generated_count (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y x)
     {I : Finset J} {X U : J → Finset Q} {e : ℕ}
-    (hdeg : ∀ j ∈ I, ∀ x ∈ X j, #(Finset.bipartiteAbove E (X j) x) ≤ e)
+    (hdeg : ∀ j ∈ I, ∀ x ∈ X j, #(bipartiteAbove E (X j) x) ≤ e)
     (hg : ∀ j ∈ I, Generated E d (X j) (U j))
     (he : ∀ p ∈ S, E p.1 p.2)
     (hcover : ∀ p ∈ S, ∃ j ∈ I, p.1 ∈ U j ∧ p.2 ∈ U j) :

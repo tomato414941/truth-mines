@@ -188,9 +188,9 @@ lemma sparse_extensions [Nonempty Q] (hsc : A.IsStronglyConnected)
     have hd : Doubled A w y := by
       have hd' := (hx.append b).append (v ++ u)
       rwa [hxb, hzy] at hd'
-    have hsub : Finset.bipartiteAbove (A.AreMergedWithin (t+P)) X y ⊆ X \ A.image univ w := by
+    have hsub : bipartiteAbove (A.AreMergedWithin (t+P)) X y ⊆ X \ A.image univ w := by
       intro q hq
-      obtain ⟨hq, he⟩ := (Finset.mem_bipartiteAbove _).mp hq
+      obtain ⟨hq, he⟩ := (mem_bipartiteAbove _).mp hq
       exact mem_sdiff.mpr ⟨hq, fun hq' => h.no_third hd (by omega) hq' he⟩
     have hwX : A.image univ w ⊆ X := by
       have hi := A.image_univ_append_subset (v ++ b) (v ++ u)

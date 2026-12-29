@@ -22,8 +22,6 @@ open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 open scoped Classical
 
-attribute [local simp] Rel.mk_mem_interedges_iff
-
 namespace TruthMines.Results.CompressWithAnother
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
@@ -140,16 +138,16 @@ lemma Isolated.omissions (hT : Isolated A q T) (hsc : A.IsStronglyConnected)
     (v : List α) (ht : v.length + Fintype.card Q + t ≤ T)
     (x : Q) (hx : x ∈ A.image univ v) :
     ∃ a : List α, a.length ≤ Fintype.card Q - 1 ∧
-      #(Finset.bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x) +
+      #(bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x) +
         #(A.image univ (a ++ v)) ≤ #(A.image univ v) := by
   obtain ⟨z, _, hzx⟩ := A.mem_image.mp hx
   obtain ⟨a, ha, haz⟩ := A.exists_word_le_pred_card hsc q z
   have hwx : A.eval q (a ++ v) = x := by rw [A.eval_append, haz, hzx]
   have hsub := A.image_univ_append_subset a v
-  have hcut : Finset.bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x ⊆
+  have hcut : bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x ⊆
       A.image univ v \ A.image univ (a ++ v) := by
     intro y hy
-    obtain ⟨hy, he⟩ := (Finset.mem_bipartiteAbove _).mp hy
+    obtain ⟨hy, he⟩ := (mem_bipartiteAbove _).mp hy
     rw [← hwx] at he
     exact mem_sdiff.mpr ⟨hy, fun h => hT.image (by rw [List.length_append]; omega) h he⟩
   have hdeg := card_le_card hcut

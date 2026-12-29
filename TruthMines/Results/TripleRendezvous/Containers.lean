@@ -28,8 +28,6 @@ open Finset
 open scoped Classical
 
 
-attribute [local simp] Rel.mk_mem_interedges_iff
-
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q α I : Type*} [Fintype Q] [DecidableEq Q]

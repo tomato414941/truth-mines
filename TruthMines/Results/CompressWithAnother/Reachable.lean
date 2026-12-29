@@ -21,8 +21,6 @@ open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
-attribute [local simp] Rel.mk_mem_interedges_iff
-
 namespace TruthMines.Results.CompressWithAnother
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
@@ -102,7 +100,7 @@ lemma reachable_count_of_packing {q cost N : ℕ} (hR : R.Nonempty)
       S.card ≤ N)
     (hloss : ∀ w : List α, w.length ≤ 2*P → R.card ≤ #(A.image R w) + e)
     (hd : ∀ w : List α, w.length ≤ P → ∀ x ∈ A.image R w,
-      #(Finset.bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e) :
+      #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e) :
     #(Rel.interedges (Reachable A R t) univ univ) ≤
       (Fintype.card Q - (R.card - (h+2*e) - e) + 2)^2 + N * cost := by
   let k := R.card - (h+2*e)
@@ -119,7 +117,7 @@ lemma reachable_count_of_packing {q cost N : ℕ} (hR : R.Nonempty)
     ((Nat.mul_le_mul_right _ hJ).trans_lt hP) (fun j hj => hlarge j (hlen j hj)) hrep hloss
   have hseed (j : List α) (hj : j ∈ J) :
       #(Rel.interedges (A.AreMergedWithin t) (A.image R j) (A.image R j)) ≤ cost :=
-    (card_le_card (edges_mono (fun _ _ => A.areMergedWithin_mono (Nat.le_add_right t P))
+    (card_le_card (interedges_mono_rel (fun _ _ => A.areMergedWithin_mono (Nat.le_add_right t P))
       (subset_refl _) (subset_refl _))).trans (hcost j (hlen j hj))
   have hu := generated_count_of_cost (S := Rel.interedges (Reachable A R t) univ univ)
     (A.not_areMergedWithin_self t) (fun _ _ => A.areMergedWithin_symm) hseed hg
@@ -139,7 +137,7 @@ lemma sparse_reachable_count (hn : 0 < Fintype.card Q) (hR : R.Nonempty)
     (hP : b^b * Fintype.card Q < P)
     (hloss : ∀ w : List α, w.length ≤ 2*P → R.card ≤ #(A.image R w) + e)
     (hd : ∀ w : List α, w.length ≤ P → ∀ x ∈ A.image R w,
-      #(Finset.bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e) :
+      #(bipartiteAbove (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e) :
     #(Rel.interedges (Reachable A R t) univ univ) ≤
       (Fintype.card Q - (R.card - (h+2*e) - e) + 2)^2 + b^b * e * Fintype.card Q := by
   rw [mul_assoc (b^b)]
