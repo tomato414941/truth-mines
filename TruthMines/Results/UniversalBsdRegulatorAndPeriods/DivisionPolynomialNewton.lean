@@ -26,7 +26,7 @@ Weierstrass elliptic curves `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)` (`4 
 
 * `AnalyticPointData.analyticTorsionEquiv` & `padicTorsionMat`: unconditional `ℓ^{n+1}`-torsion
   isomorphisms `(Fin 2 → ZMod (ellLvl ℓ n)) ≃+ E(qbar)[ellLvl ℓ n]`, complex-conjugation reflection
-  matrix `!![1, k₂; 0, -1]`, and `ℓ`-adic matrix representation `GQ →* GL (Fin 2) ℤ_[ℓ]`.
+  matrix `!![1, k₂; 0, -1]`, and compatible `ℓ`-adic Galois matrices with identity and multiplication laws.
 * `GHom_topLeft_and_det_eq_cycQ` & `exists_compatible_torsion_tower_and_det_ellLvl`: general `4 × 4`
   Betti-to-de Rham period-frame Galois action for arbitrary `σ ∈ GK K_gauss` and exact Weil
   determinant identity `(galoisTorsionRep Ψ_n σ).val.det = (modCyc (ellLvl ℓ n) σ).val` at every
@@ -2726,19 +2726,6 @@ theorem ringHomPointMap_injective {F K : Type*} [Field F] [DecidableEq F] [Field
     rw [Point.some.injEq]
     exact ⟨f.injective h.1, f.injective h.2⟩
 
-private lemma padicInt_isUnit_of_toZModEllLvl_ne_zero {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
-    {x : ℤ_[ℓ]} (hx : toZModEllLvl ℓ 0 x ≠ 0) : IsUnit x := by
-  by_contra hnu
-  apply hx
-  unfold toZModEllLvl
-  rw [RingHom.comp_apply]
-  have hmem1 : x ∈ RingHom.ker (PadicInt.toZModPow 1 : ℤ_[ℓ] →+* ZMod (ℓ ^ 1)) := by
-    rw [PadicInt.ker_toZModPow, pow_one, ← PadicInt.maximalIdeal_eq_span_p,
-      IsLocalRing.mem_maximalIdeal, mem_nonunits_iff]
-    exact hnu
-  rw [RingHom.mem_ker] at hmem1
-  simp [hmem1]
-
 private lemma norm_intCast_qpbar_eq_one_of_not_dvd {p : ℕ} [Fact p.Prime] {z : ℤ}
     (hz : ¬ (p : ℤ) ∣ z) : ‖(z : Qpbar p)‖ = 1 := by
   have hp : p.Prime := Fact.out
@@ -4426,19 +4413,7 @@ theorem irreducible_ordinary_criterion
       padicTorsionMat_trace_ne_neg_two_of_mod_one hℓ5 Ψ_ord hcompat hγ_mod1⟩
   · push Not at hbc0
     have hbc_dvd : ∃ b'_c : ℤ_[ℓ], b_c = (ℓ : ℤ_[ℓ]) * b'_c := by
-      have hker : b_c ∈ RingHom.ker (PadicInt.toZModPow 1 : ℤ_[ℓ] →+* ZMod (ℓ ^ 1)) := by
-        rw [RingHom.mem_ker]
-        have h0' : ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ 0)) (ZMod (ellLvl ℓ 0))
-            (PadicInt.toZModPow 1 b_c) = 0 := hbc0
-        have hinj : Function.Injective
-            (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ 0)) (ZMod (ellLvl ℓ 0))) := by
-          intro x y hxy
-          have hback := congrArg (ZMod.castHom (dvd_of_eq (ellLvl_eq_pow ℓ 0).symm) (ZMod (ℓ ^ 1))) hxy
-          simpa only [← RingHom.comp_apply, ZMod.castHom_comp, ZMod.castHom_self,
-            RingHom.id_apply] using hback
-        exact hinj (h0'.trans (map_zero _).symm)
-      rw [PadicInt.ker_toZModPow 1, pow_one, Ideal.mem_span_singleton] at hker
-      exact hker
+      simpa only [Nat.zero_add, pow_one] using (toZModEllLvl_eq_zero_iff_dvd ℓ 0 b_c).mp hbc0
     obtain ⟨b'_c, hb'_c⟩ := hbc_dvd
     have : IsDomain (ZMod (ellLvl ℓ 0)) := inferInstanceAs (IsDomain (ZMod ℓ))
     obtain ⟨σ_S, hM10, hM_quad⟩ :=

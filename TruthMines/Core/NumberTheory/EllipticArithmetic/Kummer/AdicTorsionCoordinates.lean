@@ -83,6 +83,17 @@ theorem toZModEllLvl_eq_zero_iff_dvd (ℓ : ℕ) [Fact ℓ.Prime] (n : ℕ) (z :
       simp [h0]
   rw [heqv, ← RingHom.mem_ker, PadicInt.ker_toZModPow, Ideal.mem_span_singleton]
 
+/-- A p-adic integer with nonzero first shifted residue is a unit.
+The shared kernel criterion and the native p-adic norm criterion suffice. -/
+theorem padicInt_isUnit_of_toZModEllLvl_ne_zero {ℓ : ℕ} [Fact ℓ.Prime] [NeZero ℓ]
+    {x : ℤ_[ℓ]} (hx : toZModEllLvl ℓ 0 x ≠ 0) : IsUnit x := by
+  apply PadicInt.isUnit_iff.mpr
+  refine le_antisymm (PadicInt.norm_le_one _) (le_of_not_gt ?_)
+  intro h
+  apply hx
+  apply (toZModEllLvl_eq_zero_iff_dvd ℓ 0 x).mpr
+  simpa only [Nat.zero_add, pow_one] using (PadicInt.norm_lt_one_iff_dvd x).mp h
+
 /-- A compatible sequence in the shifted prime-power normal form has an
 integral p-adic lift. Transport the sequence to the ordinary powers and apply
 the existing native residue-limit theorem. -/
