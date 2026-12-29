@@ -19,7 +19,10 @@ product and complex Hodge covectors.
   `decomposableStrongClass_isRealHodgeType` and
   `strongPositive_subset_semiPositive` for every degree, on arbitrary
   compact complex tori. The positivity test is on all finite sums of
-  exterior vectors, not only decomposable vectors.
+  exterior vectors, not only decomposable vectors. The strong cone is
+  closed under nonnegative real scaling and addition; its multiplication
+  by a degree-one strongly positive class and iterated divisor cup
+  products remain strongly positive.
 
 See Debarre–Ein–Lazarsfeld–Voisin [arXiv:1003.3183](https://arxiv.org/abs/1003.3183)
 §1.2 and Rempel [arXiv:1109.2483v2](https://arxiv.org/abs/1109.2483)

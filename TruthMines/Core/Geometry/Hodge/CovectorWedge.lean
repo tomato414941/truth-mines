@@ -175,6 +175,41 @@ def wedgeCovectorBilinear (k l : ℕ) :
   LinearMap.mk₂ ℝ wedgeCovector wedgeCovector_add_left wedgeCovector_smul_left
     wedgeCovector_add_right wedgeCovector_smul_right
 
+theorem covector_cast_add {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {m₁ m₂ : ℕ} (h : m₁ = m₂) (a b : W [⋀^Fin m₁]→L[ℝ] ℂ) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (a + b) =
+      cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) a +
+        cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) b := by
+  subst h; rfl
+
+theorem covector_cast_csmul {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {m₁ m₂ : ℕ} (h : m₁ = m₂) (c : ℂ) (a : W [⋀^Fin m₁]→L[ℝ] ℂ) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (c • a) =
+      c • cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) a := by
+  subst h; rfl
+
+theorem covector_cast_zero {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {m₁ m₂ : ℕ} (h : m₁ = m₂) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (0 : W [⋀^Fin m₁]→L[ℝ] ℂ) = 0 := by
+  subst h; rfl
+
+theorem covector_cast_sum {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {ι : Type*} {m₁ m₂ : ℕ} (h : m₁ = m₂) (s : Finset ι) (f : ι → W [⋀^Fin m₁]→L[ℝ] ℂ) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (∑ i ∈ s, f i) =
+      ∑ i ∈ s, cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) (f i) := by
+  subst h; rfl
+
+theorem covector_cast_cast {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {m₁ m₂ m₃ : ℕ} (h₁ : m₁ = m₂) (h₂ : m₂ = m₃) (a : W [⋀^Fin m₁]→L[ℝ] ℂ) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h₂)
+      (cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h₁) a) =
+      cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) (h₁.trans h₂)) a := by
+  subst h₁; subst h₂; rfl
+
+theorem covector_cast_self {W : Type*} [TopologicalSpace W] [AddCommGroup W] [Module ℝ W]
+    {m : ℕ} (h : m = m) (a : W [⋀^Fin m]→L[ℝ] ℂ) :
+    cast (congrArg (fun n => W [⋀^Fin n]→L[ℝ] ℂ) h) a = a := rfl
+
 end TopologicalCovectors
 
 section FiniteNormedCovectors

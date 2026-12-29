@@ -38,114 +38,6 @@ section CupMultilinearityAndCones
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
   [IsScalarTower ℝ ℂ W] [FiniteDimensional ℝ W]
 
-theorem decomposableStrongClass_one
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (ℓ : Fin 1 → (W →L[ℂ] ℂ)) :
-    decomposableStrongClass Λ 1 ℓ = torusDeRhamEquiv Λ 2 (elementaryPositive11Covector (ℓ 0)) := by
-  apply (torusDeRhamEquiv Λ 2).symm.injective
-  have hcov := decomposableStrongClass_covector Λ 1 ℓ
-  change (torusDeRhamEquiv Λ 2).symm (decomposableStrongClass Λ 1 ℓ) = biWedge 1 ℓ ℓ at hcov
-  rw [hcov, LinearEquiv.symm_apply_apply]
-  ext v
-  obtain ⟨x, y, rfl⟩ : ∃ x y : W, v = ![x, y] :=
-    ⟨v 0, v 1, by ext i; fin_cases i <;> rfl⟩
-  simp only [biWedge, elementaryPositive11Covector]
-  have hcast :
-      cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) (by omega : 1 + 1 = 2 * 1))
-        (holOnAnti 1 1 ℓ ℓ) =
-      leftWedge (holoR (ℓ 0)) (leftWedge (antiR (ℓ 0)) (unitCov0 W)) := rfl
-  rw [hcast]
-  simp [holoR, antiR, unitCov0]
-
-theorem strongPositiveCone_zero
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (k : ℕ) :
-    (0 : TorusDeRhamCohomology Λ (2 * k)) ∈ StrongPositiveCone Λ k :=
-  ⟨0, Fin.elim0, Fin.elim0, fun r => Fin.elim0 r, by simp⟩
-
-theorem strongPositiveCone_real_smul
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (k : ℕ)
-    {a : ℝ} (ha : 0 ≤ a) {α : TorusDeRhamCohomology Λ (2 * k)} (hα : α ∈ StrongPositiveCone Λ k) :
-    (a : ℂ) • α ∈ StrongPositiveCone Λ k := by
-  obtain ⟨m, c, ℓ, hc, rfl⟩ := hα
-  refine ⟨m, fun r => a * c r, ℓ, fun r => mul_nonneg ha (hc r), ?_⟩
-  rw [Finset.smul_sum]
-  refine Finset.sum_congr rfl fun r _ => ?_
-  rw [Complex.ofReal_mul, smul_smul]
-
-theorem strongPositiveCone_add
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (k : ℕ)
-    {α β : TorusDeRhamCohomology Λ (2 * k)}
-    (hα : α ∈ StrongPositiveCone Λ k) (hβ : β ∈ StrongPositiveCone Λ k) :
-    α + β ∈ StrongPositiveCone Λ k := by
-  obtain ⟨m₁, c₁, ℓ₁, hc₁, rfl⟩ := hα
-  obtain ⟨m₂, c₂, ℓ₂, hc₂, rfl⟩ := hβ
-  refine ⟨m₁ + m₂, Fin.append c₁ c₂, Fin.append ℓ₁ ℓ₂, ?_, ?_⟩
-  · intro r
-    exact Fin.addCases (m := m₁) (n := m₂) (motive := fun r => 0 ≤ Fin.append c₁ c₂ r)
-      (fun i => by simpa [Fin.append_left] using hc₁ i)
-      (fun j => by simpa [Fin.append_right] using hc₂ j) r
-  · rw [Fin.sum_univ_add]
-    simp only [Fin.append_left, Fin.append_right]
-
-theorem strongPositiveCone_sum {ι : Type*}
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (k : ℕ)
-    (s : Finset ι) (f : ι → TorusDeRhamCohomology Λ (2 * k))
-    (hf : ∀ i ∈ s, f i ∈ StrongPositiveCone Λ k) :
-    (∑ i ∈ s, f i) ∈ StrongPositiveCone Λ k := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [strongPositiveCone_zero]
-  | @insert i s hi ih =>
-      rw [Finset.sum_insert hi]
-      exact strongPositiveCone_add Λ k (hf i (Finset.mem_insert_self i s))
-        (ih fun j hj => hf j (Finset.mem_insert_of_mem hj))
-
-omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] [FiniteDimensional ℝ W] in
-theorem cohom_cast_sum {ι : Type*}
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] {m₁ m₂ : ℕ} (h : m₁ = m₂)
-    (s : Finset ι) (f : ι → TorusDeRhamCohomology Λ m₁) :
-    cast (congrArg (TorusDeRhamCohomology Λ) h) (∑ i ∈ s, f i) =
-      ∑ i ∈ s, cast (congrArg (TorusDeRhamCohomology Λ) h) (f i) := by
-  subst h; rfl
-
-theorem strongPositive_one_cup_strongPositive
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] (k : ℕ)
-    {δ : TorusDeRhamCohomology Λ 2} {β : TorusDeRhamCohomology Λ (2 * k)}
-    (hδ : δ ∈ StrongPositiveCone Λ 1) (hβ : β ∈ StrongPositiveCone Λ k) :
-    cast (congrArg (TorusDeRhamCohomology Λ) (by omega : 2 + 2 * k = 2 * (k + 1)))
-      (torusDeRhamCup Λ 2 (2 * k) δ β) ∈ StrongPositiveCone Λ (k + 1) := by
-  have h2k : 2 + 2 * k = 2 * (k + 1) := by omega
-  obtain ⟨m₁, c₁, ℓ₁, hc₁, rfl⟩ := hδ
-  obtain ⟨m₂, c₂, ℓ₂, hc₂, rfl⟩ := hβ
-  rw [LinearMap.map_sum₂, cohom_cast_sum Λ h2k]
-  refine strongPositiveCone_sum Λ (k + 1) Finset.univ _ fun p _ => ?_
-  rw [map_sum, cohom_cast_sum Λ h2k]
-  refine strongPositiveCone_sum Λ (k + 1) Finset.univ _ fun q _ => ?_
-  rw [LinearMap.map_smul₂, map_smul, smul_smul,
-    cohom_cast_csmul Λ h2k, decomposableStrongClass_one Λ (ℓ₁ p), ← Complex.ofReal_mul]
-  refine strongPositiveCone_real_smul Λ (k + 1) (mul_nonneg (hc₁ p) (hc₂ q)) ?_
-  refine ⟨1, fun _ => 1, fun _ => Fin.cons (ℓ₁ p 0) (ℓ₂ q), fun _ => zero_le_one, ?_⟩
-  rw [Fin.sum_univ_one]
-  simp only [Complex.ofReal_one, one_smul]
-  let L' : Fin (k + 1) → W →L[ℂ] ℂ := Fin.cons (ℓ₁ p 0) (ℓ₂ q)
-  have h0 : L' 0 = ℓ₁ p 0 := rfl
-  have hsucc : L' ∘ Fin.succ = ℓ₂ q := by funext j; rfl
-  change _ = cast (congrArg (TorusDeRhamCohomology Λ) h2k)
-    (torusDeRhamCup Λ 2 (2 * k)
-      (torusDeRhamEquiv Λ 2 (elementaryPositive11Covector (L' 0)))
-      (decomposableStrongClass Λ k (L' ∘ Fin.succ)))
-  rw [h0, hsucc]
-
-theorem torusIterCupProduct_mem_strongPositive
-    (Λ : Submodule ℤ W) [DiscreteTopology Λ] [IsZLattice ℝ Λ] :
-    ∀ (k : ℕ) (δ : Fin k → TorusDeRhamCohomology Λ 2),
-      (∀ j, δ j ∈ StrongPositiveCone Λ 1) →
-        torusIterCupProduct Λ k δ ∈ StrongPositiveCone Λ k
-  | 0, _, _ => ⟨1, fun _ => 1, fun _ => Fin.elim0, fun _ => zero_le_one, by
-      rw [Fin.sum_univ_one]; simp [decomposableStrongClass, torusIterCupProduct]⟩
-  | k + 1, δ, hδ =>
-      strongPositive_one_cup_strongPositive Λ k (hδ 0)
-        (torusIterCupProduct_mem_strongPositive Λ k (δ ∘ Fin.succ) fun j => hδ j.succ)
-
 /-- Universal inclusion `Sym^k Psef¹_can(A^e) ⊆ Strong^k_can(A^e)`. -/
 theorem symPsef1Canonical_subset_strongCanonical
     {V : Type*} [NormedAddCommGroup V] [NormedSpace ℂ V] [NormedSpace ℝ V]
@@ -1615,18 +1507,6 @@ theorem pullbackLinearCohom_strongPositive
   rw [map_smul, pullbackLinearCohom_decomposableStrong]
 
 omit [FiniteDimensional ℝ W₁] [FiniteDimensional ℝ W₂] in
-private theorem curryLeft_compCLM {n : ℕ}
-    (f : W₁ →L[ℂ] W₂) (z : W₁) (a : W₂ [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
-    (a.compContinuousLinearMap (f.restrictScalars ℝ)).curryLeft z =
-      (a.curryLeft (f z)).compContinuousLinearMap (f.restrictScalars ℝ) := by
-  ext v
-  change a (f.restrictScalars ℝ ∘ Matrix.vecCons z v) =
-    a (Matrix.vecCons (f z) (f.restrictScalars ℝ ∘ v))
-  congr 1
-  funext i
-  exact Fin.cases rfl (fun _ => rfl) i
-
-omit [FiniteDimensional ℝ W₁] [FiniteDimensional ℝ W₂] in
 theorem holoInterior_compCLM {n : ℕ}
     (f : W₁ →L[ℂ] W₂) (y : W₁) (a : W₂ [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
     holomorphicInterior y (a.compContinuousLinearMap (f.restrictScalars ℝ)) =
@@ -1634,7 +1514,7 @@ theorem holoInterior_compCLM {n : ℕ}
   ext v
   simp only [holomorphicInterior, ContinuousAlternatingMap.compContinuousLinearMap_apply,
     ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply,
-    curryLeft_compCLM, f.map_smul]
+    ContinuousAlternatingMap.curryLeft_compContinuousLinearMap, f.map_smul]
 
 omit [FiniteDimensional ℝ W₁] [FiniteDimensional ℝ W₂] in
 theorem antiInterior_compCLM {n : ℕ}
@@ -1644,7 +1524,7 @@ theorem antiInterior_compCLM {n : ℕ}
   ext v
   simp only [antiInterior, ContinuousAlternatingMap.compContinuousLinearMap_apply,
     ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.add_apply,
-    curryLeft_compCLM, f.map_smul]
+    ContinuousAlternatingMap.curryLeft_compContinuousLinearMap, f.map_smul]
 
 omit [FiniteDimensional ℝ W₁] [FiniteDimensional ℝ W₂] in
 theorem pairContraction_compCLM {n : ℕ}

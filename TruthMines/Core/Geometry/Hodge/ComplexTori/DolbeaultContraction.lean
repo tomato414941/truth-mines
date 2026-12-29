@@ -218,6 +218,41 @@ private theorem curryLeft_comm_neg {k : ℕ} (u w : E) (a : Alt (k + 2) E) :
   rwa [hswap] at hm
 
 omit [IsScalarTower ℝ ℂ E] in
+public theorem holomorphicInterior_add_antiInterior {n : ℕ} (z : E) (a : E [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
+    holomorphicInterior z a + antiInterior z a = a.curryLeft z := by
+  ext v
+  simp only [holomorphicInterior, antiInterior, ContinuousAlternatingMap.add_apply,
+    ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply, smul_eq_mul]
+  ring
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+private theorem curryLeft_add_cov {n : ℕ} (z : E) (a b : E [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
+    (a + b).curryLeft z = a.curryLeft z + b.curryLeft z := by
+  ext v; rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+private theorem curryLeft_sub_cov {n : ℕ} (z : E) (a b : E [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
+    (a - b).curryLeft z = a.curryLeft z - b.curryLeft z := by
+  ext v; rfl
+
+omit [NormedSpace ℂ E] [IsScalarTower ℝ ℂ E] in
+private theorem curryLeft_csmul_cov {n : ℕ} (z : E) (c : ℂ) (a : E [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
+    (c • a).curryLeft z = c • a.curryLeft z := by
+  ext v; rfl
+
+omit [IsScalarTower ℝ ℂ E] in
+public theorem holomorphicInterior_antiInterior_comm {n : ℕ} (x y : E) (b : E [⋀^Fin (n + 2)]→L[ℝ] ℂ) :
+    holomorphicInterior y (antiInterior x b) = -antiInterior x (holomorphicInterior y b) := by
+  unfold holomorphicInterior antiInterior
+  simp only [curryLeft_csmul_cov, curryLeft_add_cov, curryLeft_sub_cov]
+  rw [curryLeft_comm_neg x y b, curryLeft_comm_neg x (Complex.I • y) b,
+    curryLeft_comm_neg (Complex.I • x) y b, curryLeft_comm_neg (Complex.I • x) (Complex.I • y) b]
+  ext v
+  simp only [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.add_apply,
+    ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.neg_apply, smul_eq_mul]
+  ring
+
+omit [IsScalarTower ℝ ℂ E] in
 /-- Holomorphic interior contractions along any two vectors anticommute. -/
 public theorem holomorphicInterior_comm_neg {k : ℕ} (z w : E) (a : Alt (k + 2) E) :
     holomorphicInterior z (holomorphicInterior w a) =

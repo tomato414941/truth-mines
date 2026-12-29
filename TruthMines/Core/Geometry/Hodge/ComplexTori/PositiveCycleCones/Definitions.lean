@@ -57,8 +57,7 @@ def elementaryPositive11Covector {W : Type*} [NormedAddCommGroup W] [NormedSpace
     [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] (φ : W →L[ℂ] ℂ) : W [⋀^Fin 2]→L[ℝ] ℂ :=
   let φR : W →L[ℝ] ℂ := φ.restrictScalars ℝ
   let φBarR : W →L[ℝ] ℂ := Complex.conjCLE.toContinuousLinearMap.comp φR
-  let one0 : W [⋀^Fin 0]→L[ℝ] ℂ := ContinuousAlternatingMap.constOfIsEmpty ℝ W (Fin 0) (1 : ℂ)
-  (Complex.I / 2 : ℂ) • leftWedge φR (leftWedge φBarR one0)
+  (Complex.I / 2 : ℂ) • leftWedge φR (leftWedge φBarR (TorusLefschetz.unitCov (E := W)))
 
 /-- Decomposable strongly positive `(k, k)`-class `[(i / 2) ℓ₀ ∧ ℓ̄₀] ⌣ ⋯ ⌣ [(i / 2) ℓ_{k-1} ∧ ℓ̄_{k-1}]`
 on `ComplexTorus Λ` ([Rempel `arXiv:1109.2483v2`, §1, p. 2](https://arxiv.org/abs/1109.2483)). -/
@@ -86,9 +85,10 @@ def pairContraction {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [Norm
     W [⋀^Fin n]→L[ℝ] ℂ :=
   (-2 * Complex.I : ℂ) • antiInterior x (holomorphicInterior y a)
 
-/-- The Hermitian form `H_a(x₀ ∧ ⋯ ∧ x_{k-1}, y₀ ∧ ⋯ ∧ y_{k-1})` on `Λ^k_ℂ W` associated to a
-`(k, k)`-covector `a` ([Rempel `arXiv:1109.2483v2`, §2.1, p. 5](https://arxiv.org/abs/1109.2483)),
-conjugate-linear in each `x_j` and complex-linear in each `y_j`. -/
+/-- The sesquilinear exterior pairing `H_a(x₀ ∧ ⋯ ∧ x_{k-1}, y₀ ∧ ⋯ ∧ y_{k-1})` on
+`Λ^k_ℂ W` associated to a `(k, k)`-covector `a` ([Rempel `arXiv:1109.2483v2`, §2.1, p. 5](https://arxiv.org/abs/1109.2483)),
+conjugate-linear in each `x_j` and complex-linear in each `y_j`. For a real `(k,k)` covector
+this is the Hermitian pairing. -/
 def iterPairContraction {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
     [IsScalarTower ℝ ℂ W] :
     (k : ℕ) → (Fin k → W) → (Fin k → W) → (W [⋀^Fin (2 * k)]→L[ℝ] ℂ) → ℂ

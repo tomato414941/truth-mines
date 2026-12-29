@@ -35,68 +35,6 @@ section BiWedgeFaithfulness
 variable {W : Type*} [NormedAddCommGroup W] [NormedSpace ℝ W] [NormedSpace ℂ W]
   [IsScalarTower ℝ ℂ W]
 
-omit [IsScalarTower ℝ ℂ W] in
-theorem holoInterior_add_antiInterior {n : ℕ} (z : W) (a : W [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
-    holomorphicInterior z a + antiInterior z a = a.curryLeft z := by
-  ext v
-  simp only [holomorphicInterior, antiInterior, ContinuousAlternatingMap.add_apply,
-    ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply, smul_eq_mul]
-  ring
-
-omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-theorem curryLeft_comm_neg {n : ℕ} (x y : W) (b : W [⋀^Fin (n + 2)]→L[ℝ] ℂ) :
-    (b.curryLeft x).curryLeft y = -((b.curryLeft y).curryLeft x) := by
-  ext v
-  change b (Matrix.vecCons x (Matrix.vecCons y v)) =
-    -b (Matrix.vecCons y (Matrix.vecCons x v))
-  let w : Fin (n + 2) → W := Matrix.vecCons y (Matrix.vecCons x v)
-  have h01 : (0 : Fin (n + 2)) ≠ 1 := fun h => by
-    have := congrArg Fin.val h; norm_num at this
-  have hswap :
-      Matrix.vecCons x (Matrix.vecCons y v) = w ∘ Equiv.swap (0 : Fin (n + 2)) 1 := by
-    funext i
-    cases i using Fin.cases with
-    | zero => rfl
-    | succ j =>
-        cases j using Fin.cases with
-        | zero => rfl
-        | succ r =>
-            have h0 : (r.succ.succ : Fin (n + 2)) ≠ 0 := Fin.succ_ne_zero _
-            have h1 : (r.succ.succ : Fin (n + 2)) ≠ 1 :=
-              fun h => Fin.succ_ne_zero r (Fin.succ_injective _ h)
-            change v r = w (Equiv.swap (0 : Fin (n + 2)) 1 r.succ.succ)
-            rw [Equiv.swap_apply_of_ne_of_ne h0 h1]
-            rfl
-  rw [hswap]
-  exact b.map_swap w h01
-
-omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem curryLeft_add_cov {n : ℕ} (z : W) (a b : W [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
-    (a + b).curryLeft z = a.curryLeft z + b.curryLeft z := by
-  ext v; rfl
-
-omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem curryLeft_sub_cov {n : ℕ} (z : W) (a b : W [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
-    (a - b).curryLeft z = a.curryLeft z - b.curryLeft z := by
-  ext v; rfl
-
-omit [NormedSpace ℂ W] [IsScalarTower ℝ ℂ W] in
-private theorem curryLeft_csmul_cov {n : ℕ} (z : W) (c : ℂ) (a : W [⋀^Fin (n + 1)]→L[ℝ] ℂ) :
-    (c • a).curryLeft z = c • a.curryLeft z := by
-  ext v; rfl
-
-omit [IsScalarTower ℝ ℂ W] in
-theorem holoInterior_antiInterior_comm {n : ℕ} (x y : W) (b : W [⋀^Fin (n + 2)]→L[ℝ] ℂ) :
-    holomorphicInterior y (antiInterior x b) = -antiInterior x (holomorphicInterior y b) := by
-  unfold holomorphicInterior antiInterior
-  simp only [curryLeft_csmul_cov, curryLeft_add_cov, curryLeft_sub_cov]
-  rw [curryLeft_comm_neg x y b, curryLeft_comm_neg x (Complex.I • y) b,
-    curryLeft_comm_neg (Complex.I • x) y b, curryLeft_comm_neg (Complex.I • x) (Complex.I • y) b]
-  ext v
-  simp only [ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.add_apply,
-    ContinuousAlternatingMap.sub_apply, ContinuousAlternatingMap.neg_apply, smul_eq_mul]
-  ring
-
 /-- Bidegree-`(p, q)` interior vanishing condition on `(q + p)`-covectors. -/
 def HasBidegreeVanishing : (p q : ℕ) → (W [⋀^Fin (q + p)]→L[ℝ] ℂ) → Prop
   | 0, 0, _ => True
@@ -181,7 +119,7 @@ theorem iterHoloAnti_antiInterior_comm :
       rfl
   | p + 1, q, y, x, z, a => by
       change iterHoloAnti p q (y ∘ Fin.succ) x (holomorphicInterior (y 0) (antiInterior z a)) = _
-      rw [holoInterior_antiInterior_comm, iterHoloAnti_neg,
+      rw [holomorphicInterior_antiInterior_comm, iterHoloAnti_neg,
         iterHoloAnti_antiInterior_comm p q (y ∘ Fin.succ) x z (holomorphicInterior (y 0) a)]
       have hEq1 : q + p + 1 = q + 1 + p := by omega
       have hEq2 : q + (p + 1) + 1 = q + 1 + (p + 1) := by omega
@@ -228,21 +166,21 @@ private theorem eq_zero_of_iterHoloAnti_aux :
       unfold HasBidegreeVanishing at hb
       obtain ⟨hholo, hanti⟩ := hb
       refine covector_eq_zero_of_curryLeft a fun z => ?_
-      rw [← holoInterior_add_antiInterior z, hholo z, zero_add]
+      rw [← holomorphicInterior_add_antiInterior z, hholo z, zero_add]
       exact eq_zero_of_iterHoloAnti_aux s 0 q (by omega) (antiInterior z a) (hanti z) fun y x =>
         h0 y (Fin.cons z x)
   | s + 1, p + 1, 0, hs, a, hb, h0 => by
       unfold HasBidegreeVanishing at hb
       obtain ⟨hanti, hholo⟩ := hb
       refine covector_eq_zero_of_curryLeft a fun z => ?_
-      rw [← holoInterior_add_antiInterior z, hanti z, add_zero]
+      rw [← holomorphicInterior_add_antiInterior z, hanti z, add_zero]
       exact eq_zero_of_iterHoloAnti_aux s p 0 (by omega) (holomorphicInterior z a) (hholo z) fun y x =>
         h0 (Fin.cons z y) x
   | s + 1, p + 1, q + 1, hs, a, hb, h0 => by
       unfold HasBidegreeVanishing at hb
       obtain ⟨hholo, hanti⟩ := hb
       refine covector_eq_zero_of_curryLeft a fun z => ?_
-      rw [← holoInterior_add_antiInterior z]
+      rw [← holomorphicInterior_add_antiInterior z]
       have hh0 : holomorphicInterior z a = 0 :=
         eq_zero_of_iterHoloAnti_aux s p (q + 1) (by omega) (holomorphicInterior z a) (hholo z) fun y x =>
           h0 (Fin.cons z y) x
