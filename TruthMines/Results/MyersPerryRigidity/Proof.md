@@ -38,8 +38,10 @@ horizon, taking T to time translation and the horizon to r=1.
 For an asymptotically flat vacuum black hole admitting such a
 comparison, pull the action back through that chart. The theorem
 does not construct the chart or characterize the null surface as
-an event horizon. The result leaves classification and the
-existence of nonsymmetric perturbations open. There is no uniformity
+an event horizon. The result excludes metrics without an effective circle in this
+comparison class. It leaves classification, existence of nearby metrics not
+isometric to a Myers–Perry member, and existence of examples with only one
+independent rotational symmetry open. There is no uniformity
 asserted at extremality or zero spin. General smooth higher-dimensional
 rigidity remains open.
 
