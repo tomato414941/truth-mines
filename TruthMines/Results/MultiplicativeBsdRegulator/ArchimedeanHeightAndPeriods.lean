@@ -10,12 +10,8 @@ public import TruthMines.Core.NumberTheory.Transcendence.Curves.Integrals.Piecew
 public import TruthMines.Core.NumberTheory.Transcendence.Curves.GM.Cover
 public import TruthMines.Core.NumberTheory.Transcendence.Deep.Lisse.EtGalois
 public import TruthMines.Core.NumberTheory.Transcendence.Proofs.CurvePeriodFoundations
-public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.Deriv
 public import Mathlib.Analysis.Complex.Liouville
-public import Mathlib.Analysis.Complex.LocallyUniformLimit
-public import Mathlib.Analysis.SpecialFunctions.Log.Summable
-public import Mathlib.Analysis.Normed.Module.Connected
 public import Mathlib.Topology.Homotopy.Lifting
 
 /-!
@@ -1751,21 +1747,10 @@ instance instContinuousConstVAddEllUniformDomain (ω₁ : ℝ) (τ : UpperHalfPl
 
 theorem pathConnectedSpace_ellUniformDomain {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z_S : ℂ) :
     PathConnectedSpace (EllUniformDomain ω₁ τ z_S) := by
-  have hopen : IsOpen (ellBadSet ω₁ τ z_S)ᶜ := (isClosed_ellBadSet hω₁ τ z_S).isOpen_compl
-  have hpre : IsPreconnected (ellBadSet ω₁ τ z_S)ᶜ :=
-    ((countable_ellBadSet ω₁ τ z_S).isPathConnected_compl_of_one_lt_rank (by rw [Complex.rank_real_complex]; norm_num)).isConnected.isPreconnected
-  have hne : (ellBadSet ω₁ τ z_S)ᶜ.Nonempty := by
-    by_contra hemp
-    rw [Set.not_nonempty_iff_eq_empty, Set.compl_empty_iff] at hemp
-    have hunc : ¬ (Set.univ : Set ℂ).Countable := by
-      intro hc
-      have hsub_R : (Set.univ : Set ℝ) ⊆ Complex.re '' (Set.univ : Set ℂ) :=
-        fun x _ ↦ ⟨(x : ℂ), trivial, Complex.ofReal_re x⟩
-      exact Cardinal.not_countable_real (Set.Countable.mono hsub_R (hc.image Complex.re))
-    exact hunc (hemp ▸ countable_ellBadSet ω₁ τ z_S)
-  have hpc : IsPathConnected (ellBadSet ω₁ τ z_S)ᶜ :=
-    hopen.isConnected_iff_isPathConnected.mp ⟨hne, hpre⟩
-  exact isPathConnected_iff_pathConnectedSpace.mp hpc
+  clear hω₁
+  exact isPathConnected_iff_pathConnectedSpace.mp
+    ((countable_ellBadSet ω₁ τ z_S).isPathConnected_compl_of_one_lt_rank
+      (by rw [Complex.rank_real_complex]; norm_num))
 
 theorem isAnalyticCurve_ellUniformDomain {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z_S : ℂ) :
     IsAnalyticCurve (EllUniformDomain ω₁ τ z_S) :=
@@ -1975,20 +1960,6 @@ theorem continuous_ellCoverMap {k : Type} [Field k] [CharZero k] {A B : ℤ} {x_
     Continuous (ellCoverMap (k := k) ι hω₁ τ hA_τ hB_τ hz_S hx_S) :=
   continuous_iff_continuousAt.mpr fun u ↦
     (holAt_ellCoverMap ι hω₁ τ hA_τ hB_τ hz_S hx_S u).continuousAt
-
-theorem YE_eq_zero_of_two_mul_mem_periodLattice {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {w : ℂ} (h2 : 2 * w ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
-    YE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) w = 0 := by
-  let q := cexp (2 * Real.pi * I * (τ : ℂ))
-  have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  have hneg : YE ω₁ q (-w) = YE ω₁ q w := by
-    have heq : w = -w + 2 * w := by ring
-    conv_rhs => rw [heq]
-    exact (YE_add_period hω₁ τ (-w) h2).symm
-  rw [YE_neg ω₁ hq1] at hneg
-  apply mul_left_cancel₀ (two_ne_zero : (2 : ℂ) ≠ 0)
-  rw [mul_zero, two_mul]
-  exact add_eq_zero_iff_eq_neg.mpr hneg.symm
 
 /-- **Punctured Lattice-Quotient Covering Theorem (`IsAddQuotientCoveringMap`)**:
 `ellCoverMap : EllUniformDomain ω₁ τ z_S → (puncturedEllipticCover k A B x_S).Pt ι`

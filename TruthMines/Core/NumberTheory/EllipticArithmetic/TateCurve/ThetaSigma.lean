@@ -11,10 +11,12 @@ public import Mathlib.Analysis.Normed.Module.Connected
 # Symmetric Tate theta and normalized sigma
 
 The adopted complex Tate analytic construction gives the symmetric product
-and the normalized sigma function for the scaled elliptic parametrization.
+and the derivative-normalized symmetric Tate theta (called sigmaE).
+This normalization is not an identification with the unmodified classical
+Weierstrass sigma function.
 The product converges locally uniformly for |q| < 1, with the genuine
 period-pair zero locus when q comes from the upper half-plane. The
-logarithmic derivative, simple zero at the origin, doubling and three-term
+logarithmic derivative, simple zero at the origin, doubling and two-variable
 addition identities are reused by the existing regulator packages.
 -/
 
@@ -28,8 +30,8 @@ open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
-local notation "periodLattice" => (fun (a : ℝ) (b : ℂ) =>
-  (TruthMines.Core.Geometry.Hodge.pairPeriodLattice (a : ℂ) b : Set ℂ))
+open TruthMines.Core.Geometry.Hodge (pairPeriodLattice countable_pairPeriodLattice
+  mem_pairPeriodLattice_iff_exp isClosed_pairPeriodLattice)
 
 /-- Leading double-pole limit `z² · XE(z) → 1` as `z → 0` (`z ≠ 0`) for any `0 < ω₁` and
 `‖q‖ < 1`. -/
@@ -137,10 +139,10 @@ theorem tendsto_sq_mul_XE_zero {ω₁ : ℝ} (hω₁ : 0 < ω₁) {q : ℂ} (hq1
   unfold XE
   field_simp [hne]
 
-/-- Punctured neighborhood of `0` disjoint from `periodLattice ω₁ (ω₁ * τ)`. -/
+/-- Punctured neighborhood of `0` disjoint from `pairPeriodLattice ω₁ (ω₁ * τ)`. -/
 theorem eventually_not_mem_periodLattice_nhdsNE_zero {ω₁ : ℝ} (hω₁ : 0 < ω₁)
     (τ : UpperHalfPlane) :
-    ∀ᶠ z : ℂ in 𝓝[≠] (0 : ℂ), z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
+    ∀ᶠ z : ℂ in 𝓝[≠] (0 : ℂ), z ∉ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ) := by
   let r₀ : ℝ := min (ω₁ / 2) (ω₁ * τ.im / 2)
   have hr₀_pos : 0 < r₀ := lt_min (half_pos hω₁) (half_pos (mul_pos hω₁ τ.im_pos))
   rw [eventually_nhdsWithin_iff]
@@ -747,16 +749,16 @@ theorem deriv_thetaSym_zero_ne_zero {ω₁ : ℝ} (hω₁ : 0 < ω₁) {q : ℂ}
   rw [(hasDerivAt_thetaSym_zero ω₁ hq1).deriv]
   exact mul_ne_zero (scaleLam_ne_zero hω₁) (thetaProd_zero_ne_zero ω₁ hq1)
 
-/-- Exact zero-locus theorem: `thetaSym ω₁ q z = 0 ↔ z ∈ periodLattice ω₁ (ω₁ * τ)`. -/
+/-- Exact zero-locus theorem: `thetaSym ω₁ q z = 0 ↔ z ∈ pairPeriodLattice ω₁ (ω₁ * τ)`. -/
 theorem thetaSym_eq_zero_iff {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z : ℂ) :
     thetaSym ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z = 0 ↔
-      z ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
+      z ∈ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ) := by
   set q := cexp (2 * Real.pi * I * (τ : ℂ))
   have hq0 : q ≠ 0 := Complex.exp_ne_zero _
   have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
   change thetaSym ω₁ q z = 0 ↔
-    z ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
-  rw [TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z]
+    z ∈ pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
+  rw [mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z]
   change thetaSym ω₁ q z = 0 ↔ ∃ m : ℤ, q ^ m * uParam ω₁ z = 1
   constructor
   · intro h0
@@ -822,9 +824,9 @@ theorem thetaSym_eq_zero_iff {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfP
       rw [hprod0, mul_zero]
 
 /-- Logarithmic derivative of `thetaSym`:
-for every `z ∉ periodLattice ω₁ (ω₁ * τ)`, `logDeriv (thetaSym ω₁ q) z = -ZE ω₁ q z`. -/
+for every `z ∉ pairPeriodLattice ω₁ (ω₁ * τ)`, `logDeriv (thetaSym ω₁ q) z = -ZE ω₁ q z`. -/
 theorem logDeriv_thetaSym_eq_neg_ZE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {z : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
+    {z : ℂ} (hz : z ∉ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ)) :
     let q := cexp (2 * Real.pi * I * (τ : ℂ))
     logDeriv (thetaSym ω₁ q) z = -ZE ω₁ q z := by
   dsimp only
@@ -834,7 +836,7 @@ theorem logDeriv_thetaSym_eq_neg_ZE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : Upp
   set u := uParam ω₁ z
   have hu_ne : u ≠ 0 := uParam_ne_zero ω₁ z
   have hu_not_pow : ∀ m : ℤ, q ^ m * u ≠ 1 := fun m hm ↦
-    hz ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z).mpr ⟨m, hm⟩)
+    hz ((mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z).mpr ⟨m, hm⟩)
   have hu_ne1 : u ≠ 1 := by simpa using hu_not_pow 0
   have hlead_ne : uHalf ω₁ z - (uHalf ω₁ z)⁻¹ ≠ 0 :=
     fun h0 ↦ hu_ne1 ((uHalf_sub_inv_eq_zero_iff ω₁ z).mp h0)
@@ -956,7 +958,7 @@ theorem logDeriv_thetaSym_eq_neg_ZE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : Upp
     simpa [neg_mul] using (complex_tendsto_tateZetaPartial (u := u) hq1).const_mul (-scaleLam ω₁)
   exact tendsto_nhds_unique (ht_ld.congr hpartial_ld) ht_zeta
 
-/-- Normalized entire Weierstrass sigma function `σ_E(z) = θ_sym(z) / θ_sym'(0)` (`σ_E'(0) = 1`). -/
+/-- Entire derivative-normalized symmetric Tate theta `σ_E(z) = θ_sym(z) / θ_sym'(0)` (`σ_E'(0) = 1`). -/
 def sigmaE (ω₁ : ℝ) (q z : ℂ) : ℂ :=
   thetaSym ω₁ q z / deriv (thetaSym ω₁ q) 0
 
@@ -991,7 +993,7 @@ theorem sigmaE_add_omega1 {ω₁ : ℝ} (hω₁ : 0 < ω₁) (q z : ℂ) :
 
 theorem sigmaE_eq_zero_iff {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z : ℂ) :
     sigmaE ω₁ (cexp (2 * Real.pi * I * (τ : ℂ))) z = 0 ↔
-      z ∈ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
+      z ∈ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ) := by
   set q := cexp (2 * Real.pi * I * (τ : ℂ))
   have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
   unfold sigmaE
@@ -999,7 +1001,7 @@ theorem sigmaE_eq_zero_iff {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPla
   exact ⟨fun h ↦ h.resolve_right (deriv_thetaSym_zero_ne_zero hω₁ hq1), Or.inl⟩
 
 theorem logDeriv_sigmaE_eq_neg_ZE {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {z : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
+    {z : ℂ} (hz : z ∉ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ)) :
     let q := cexp (2 * Real.pi * I * (τ : ℂ))
     logDeriv (sigmaE ω₁ q) z = -ZE ω₁ q z := by
   dsimp only
@@ -1062,32 +1064,28 @@ theorem im_sigmaE_ofReal {ω₁ q_r : ℝ} (_hω₁ : 0 < ω₁) (hq_abs : |q_r|
   unfold sigmaE
   rw [map_div₀, hconj_sym, hconj_der0, neg_div_neg_eq]
 
-/-- **Weierstrass Sigma Doubling Theorem (`C_doub² = 4`)**:
+/-- **Doubling identity for the theta-normalized sigma (`C_doub² = 4`)**:
 There exists `C_doub ∈ ℂ` with `C_doub ^ 2 = 4` (hence `‖C_doub‖ = 2` and `C_doub ^ 4 = 16`)
 such that `sigmaE ω₁ q (2 * z) = C_doub * (YE ω₁ q z * sigmaE ω₁ q z ^ 4)` for every
-`z ∈ ℂ` with `2 * z ∉ periodLattice ω₁ (ω₁ * τ)`. -/
+`z ∈ ℂ` with `2 * z ∉ pairPeriodLattice ω₁ (ω₁ * τ)`. -/
 theorem exists_sigmaE_two_mul {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
     (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
     (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B) :
     let q := cexp (2 * Real.pi * I * (τ : ℂ))
     ∃ C_doub : ℂ, C_doub ^ 2 = 4 ∧
-      ∀ {z : ℂ}, 2 * z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) →
+      ∀ {z : ℂ}, 2 * z ∉ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ) →
         sigmaE ω₁ q (2 * z) = C_doub * (YE ω₁ q z * sigmaE ω₁ q z ^ 4) := by
   dsimp only
   set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
+  set Λ := (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ)
   have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr (Complex.exp_ne_zero _)
   have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
   set s_half : Set ℂ := (fun z : ℂ ↦ 2 * z) ⁻¹' Λ
   have hs_closed : IsClosed s_half :=
-    (TruthMines.Core.Geometry.Hodge.isClosed_pairPeriodLattice (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ).preimage (by fun_prop)
-  have hs_count : s_half.Countable := by
-    let g : ℤ × ℤ → ℂ := fun p ↦ ((p.1 : ℂ) * (ω₁ : ℂ) + (p.2 : ℂ) * ((ω₁ : ℂ) * (τ : ℂ))) / 2
-    have hsub : s_half ⊆ Set.range g := by
-      rintro z ⟨m₁, m₂, hm⟩
-      refine ⟨(m₁, m₂), ?_⟩
-      dsimp [g]; rw [← hm]; ring
-    exact (Set.countable_range g).mono hsub
+    (isClosed_pairPeriodLattice (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ).preimage (by fun_prop)
+  have hs_count : s_half.Countable :=
+    (countable_pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))).preimage
+      (mul_right_injective₀ (two_ne_zero : (2 : ℂ) ≠ 0))
   set U₂ : Set ℂ := s_halfᶜ
   have hU₂_open : IsOpen U₂ := hs_closed.isOpen_compl
   have hU₂_pre : IsPreconnected U₂ := ((hs_count).isPathConnected_compl_of_one_lt_rank (by rw [Complex.rank_real_complex]; norm_num)).isConnected.isPreconnected
@@ -1096,7 +1094,7 @@ theorem exists_sigmaE_two_mul {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalf
     apply hz
     change 2 * z ∈ Λ
     rw [two_mul]
-    exact (TruthMines.Core.Geometry.Hodge.pairPeriodLattice _ _).add_mem hmem hmem
+    exact (pairPeriodLattice _ _).add_mem hmem hmem
   let f : ℂ → ℂ := fun z ↦ sigmaE ω₁ q (2 * z)
   let g : ℂ → ℂ := fun z ↦ YE ω₁ q z * sigmaE ω₁ q z ^ 4
   have hf_diff : DifferentiableOn ℂ f U₂ :=
@@ -1137,10 +1135,10 @@ theorem exists_sigmaE_two_mul {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalf
       ring
     -- Use `complex_tateZeta_tangent_slope` scaled by `scaleLam ω₁ ^ 4`:
     have hu : ∀ m : ℤ, q ^ m * uParam ω₁ z ≠ 1 := fun m hm ↦
-      hz1 ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z).mpr ⟨m, hm⟩)
+      hz1 ((mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) z).mpr ⟨m, hm⟩)
     have hu2 : ∀ m : ℤ, q ^ m * (uParam ω₁ z * uParam ω₁ z) ≠ 1 := by
       intro m hm; apply hz2
-      apply (TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (2 * z)).mpr
+      apply (mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (2 * z)).mpr
       change ∃ m : ℤ, q ^ m * uParam ω₁ (2 * z) = 1
       rw [show (2 : ℂ) * z = z + z from two_mul z, uParam_add hω₁]
       exact ⟨m, hm⟩
@@ -1199,7 +1197,7 @@ theorem exists_sigmaE_two_mul {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalf
 theorem norm_sigmaE_two_mul {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) {A B : ℂ}
     (hA : scaleLam ω₁ ^ 4 * tateShortA (cexp (2 * Real.pi * I * (τ : ℂ))) = A)
     (hB : scaleLam ω₁ ^ 6 * tateShortB (cexp (2 * Real.pi * I * (τ : ℂ))) = B)
-    {z : ℂ} (h2z : 2 * z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
+    {z : ℂ} (h2z : 2 * z ∉ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ)) :
     let q := cexp (2 * Real.pi * I * (τ : ℂ))
     ‖sigmaE ω₁ q (2 * z)‖ = 2 * ‖YE ω₁ q z‖ * ‖sigmaE ω₁ q z‖ ^ 4 := by
   dsimp only
@@ -1210,25 +1208,25 @@ theorem norm_sigmaE_two_mul {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPl
     nlinarith [norm_nonneg C_doub]
   rw [hEq h2z, norm_mul, norm_mul, norm_pow, hnorm_C, ← mul_assoc]
 
-/-- **Weierstrass Sigma Three-Term Addition Theorem**:
-For `z, w ∉ periodLattice ω₁ (ω₁ * τ)` with `z + w ∉ periodLattice ω₁ (ω₁ * τ)` and
-`z - w ∉ periodLattice ω₁ (ω₁ * τ)`,
+/-- **Two-variable addition identity for the theta-normalized sigma**:
+For `z, w ∉ pairPeriodLattice ω₁ (ω₁ * τ)` with `z + w ∉ pairPeriodLattice ω₁ (ω₁ * τ)` and
+`z - w ∉ pairPeriodLattice ω₁ (ω₁ * τ)`,
 `sigmaE ω₁ q (z + w) * sigmaE ω₁ q (z - w) = -(XE ω₁ q z - XE ω₁ q w) * sigmaE ω₁ q z ^ 2 * sigmaE ω₁ q w ^ 2`. -/
 theorem sigmaE_add_mul_sub {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane)
-    {z w : ℂ} (hz : z ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
-    (hw : w ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
-    (hzw_add : z + w ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)))
-    (hzw_sub : z - w ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))) :
+    {z w : ℂ} (hz : z ∉ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ))
+    (hw : w ∉ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ))
+    (hzw_add : z + w ∉ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ))
+    (hzw_sub : z - w ∉ (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ)) :
     let q := cexp (2 * Real.pi * I * (τ : ℂ))
     sigmaE ω₁ q (z + w) * sigmaE ω₁ q (z - w) =
       -(XE ω₁ q z - XE ω₁ q w) * sigmaE ω₁ q z ^ 2 * sigmaE ω₁ q w ^ 2 := by
   dsimp only
   set q := cexp (2 * Real.pi * I * (τ : ℂ))
-  set Λ := periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ))
+  set Λ := (pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ)) : Set ℂ)
   have hq0 : 0 < ‖q‖ := norm_pos_iff.mpr (Complex.exp_ne_zero _)
   have hq1 : ‖q‖ < 1 := UpperHalfPlane.norm_exp_two_pi_I_lt_one τ
-  have hΛ_closed : IsClosed Λ := TruthMines.Core.Geometry.Hodge.isClosed_pairPeriodLattice (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ
-  have hΛ_count : Λ.Countable := TruthMines.Core.Geometry.Hodge.countable_pairPeriodLattice _ _
+  have hΛ_closed : IsClosed Λ := isClosed_pairPeriodLattice (ω₁ : ℂ) (Complex.ofReal_ne_zero.mpr hω₁.ne') τ
+  have hΛ_count : Λ.Countable := countable_pairPeriodLattice _ _
   set bad : Set ℂ := Λ ∪ ((fun u ↦ u + w) ⁻¹' Λ) ∪ ((fun u ↦ u - w) ⁻¹' Λ)
   have hbad_closed : IsClosed bad :=
     ((hΛ_closed.union (hΛ_closed.preimage (by fun_prop))).union
@@ -1270,18 +1268,18 @@ theorem sigmaE_add_mul_sub {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPla
       apply mul_left_cancel₀ (pow_ne_zero 2 (scaleLam_ne_zero hω₁))
       exact sub_eq_zero.mp h0
     have hu_p : ∀ m : ℤ, q ^ m * uParam ω₁ u ≠ 1 := fun m hm ↦
-      hu_Λ ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) u).mpr ⟨m, hm⟩)
+      hu_Λ ((mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) u).mpr ⟨m, hm⟩)
     have hw_p : ∀ m : ℤ, q ^ m * uParam ω₁ w ≠ 1 := fun m hm ↦
-      hw ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) w).mpr ⟨m, hm⟩)
+      hw ((mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) w).mpr ⟨m, hm⟩)
     rcases complex_tateShortX_eq_of_eq hq0 hq1 (uParam_ne_zero ω₁ u) (uParam_ne_zero ω₁ w)
         hu_p hw_p hxeq with ⟨m, hm⟩ | ⟨m, hm⟩
     · apply hu_sub
-      apply (TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (u - w)).mpr
+      apply (mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (u - w)).mpr
       change ∃ m : ℤ, q ^ m * uParam ω₁ (u - w) = 1
       rw [uParam_sub hω₁]
       exact ⟨m, hm⟩
     · apply hu_add
-      apply (TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (u + w)).mpr
+      apply (mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (u + w)).mpr
       change ∃ m : ℤ, q ^ m * uParam ω₁ (u + w) = 1
       rw [uParam_add hω₁]
       exact ⟨m, hm⟩
@@ -1340,23 +1338,23 @@ theorem sigmaE_add_mul_sub {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPla
       ring
     -- Sum `complex_tateZeta_chord_slope` at `(u, w)` and `(u, -w)`:
     have hu_p : ∀ m : ℤ, q ^ m * uParam ω₁ u ≠ 1 := fun m hm ↦
-      hu_Λ ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) u).mpr ⟨m, hm⟩)
+      hu_Λ ((mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) u).mpr ⟨m, hm⟩)
     have hw_p : ∀ m : ℤ, q ^ m * uParam ω₁ w ≠ 1 := fun m hm ↦
-      hw ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) w).mpr ⟨m, hm⟩)
+      hw ((mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) w).mpr ⟨m, hm⟩)
     have hnw_Λ : -w ∉ Λ := fun hmem ↦ hw (by
-        change w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
-        simpa using (TruthMines.Core.Geometry.Hodge.pairPeriodLattice _ _).neg_mem hmem)
+        change w ∈ pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
+        simpa using (pairPeriodLattice _ _).neg_mem hmem)
     have hnw_p : ∀ m : ℤ, q ^ m * uParam ω₁ (-w) ≠ 1 := fun m hm ↦
-      hnw_Λ ((TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (-w)).mpr ⟨m, hm⟩)
+      hnw_Λ ((mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (-w)).mpr ⟨m, hm⟩)
     have huw_add_p : ∀ m : ℤ, q ^ m * (uParam ω₁ u * uParam ω₁ w) ≠ 1 := by
       intro m hm; apply hu_add
-      apply (TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (u + w)).mpr
+      apply (mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (u + w)).mpr
       change ∃ m : ℤ, q ^ m * uParam ω₁ (u + w) = 1
       rw [uParam_add hω₁]
       exact ⟨m, hm⟩
     have huw_sub_p : ∀ m : ℤ, q ^ m * (uParam ω₁ u * uParam ω₁ (-w)) ≠ 1 := by
       intro m hm; apply hu_sub
-      apply (TruthMines.Core.Geometry.Hodge.mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (u - w)).mpr
+      apply (mem_pairPeriodLattice_iff_exp (Complex.ofReal_ne_zero.mpr hω₁.ne') (τ : ℂ) (u - w)).mpr
       change ∃ m : ℤ, q ^ m * uParam ω₁ (u - w) = 1
       rw [sub_eq_add_neg, uParam_add hω₁]
       exact ⟨m, hm⟩
@@ -1392,8 +1390,8 @@ theorem sigmaE_add_mul_sub {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPla
     (logDeriv_eqOn_iff hf_diff hg_diff hUw_open hUw_pre hg_ne hf_ne).mp hld_eq
   -- Pin down `C_w = -1` by letting `u → 0` in `𝓝[≠] 0`:
   have hnw_Λ : -w ∉ Λ := fun hmem ↦ hw (by
-        change w ∈ TruthMines.Core.Geometry.Hodge.pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
-        simpa using (TruthMines.Core.Geometry.Hodge.pairPeriodLattice _ _).neg_mem hmem)
+        change w ∈ pairPeriodLattice (ω₁ : ℂ) ((ω₁ : ℂ) * (τ : ℂ))
+        simpa using (pairPeriodLattice _ _).neg_mem hmem)
   obtain ⟨ε₁, hε₁_pos, hball₁⟩ := Metric.isOpen_iff.mp hΛ_closed.isOpen_compl w hw
   obtain ⟨ε₂, hε₂_pos, hball₂⟩ := Metric.isOpen_iff.mp hΛ_closed.isOpen_compl (-w) hnw_Λ
   have hev_Uw : ∀ᶠ u : ℂ in 𝓝[≠] (0 : ℂ), u ∈ U_w := by
