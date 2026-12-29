@@ -36,7 +36,7 @@ namespace TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 variable {Q : Type*} (E : Q → Q → Prop)
 
-lemma count_rows (X Y : Finset Q) :
+lemma count_rows [DecidableRel E] (X Y : Finset Q) :
     #(Rel.interedges E X Y) = ∑ x ∈ X, #(Finset.bipartiteAbove E Y x) := by
   simp only [Rel.interedges, Finset.bipartiteAbove, card_filter, sum_product]
 
