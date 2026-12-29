@@ -44,3 +44,24 @@ proposes the factorial resolvent for general continuous triangular kernels;
 it is not present at the pinned Mathlib revision. The existing extracted
 construction additionally gives joint smooth dependence on the coefficient,
 forcing, and initial value. No new open-problem result is claimed.
+
+## Uniform and complete autonomous flows
+
+[`InvariantFlow.lean`](InvariantFlow.lean) extends the existing
+`LocalFlow` and `SmoothFlow` constructions using the established
+compact-domain results from the accepted rotating degenerate horizon
+rigidity package (#999).
+
+* `exists_contDiffOn_ode_flow_on_compact`: one smooth autonomous local
+  flow on an open neighborhood of a compact set, a uniform positive
+  time interval, trajectories in the vector-field domain, the initial
+  value and derivative equations, and the local group law.
+* `exists_global_contDiffOn_ode_flow_on_open_invariant`: if an open
+  invariant subset lies in a compact subset of the smooth vector-field
+  domain, the local flow extends to all real times, with joint smoothness,
+  invariance, derivative equation and exact group law.
+
+The finite-dimensional real inner-product hypotheses for the established
+compact and global constructions are retained. Local existence and
+smoothness are supplied by `exists_autonomous_smooth_flow`; autonomous
+curve uniqueness specializes `eqOn_of_hasDerivAt_Ioo`.
