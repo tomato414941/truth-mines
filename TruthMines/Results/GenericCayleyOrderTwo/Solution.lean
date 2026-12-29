@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.GenericCayleyOrderTwo.Statement
-public import TruthMines.Results.GenericCayleyOrderTwo.Primary
+public import TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
 public import TruthMines.Results.GenericCayleyOrderTwo.FiniteCritical
 public import TruthMines.Results.GenericCayleyOrderTwo.GenericCount
 public import TruthMines.Results.GenericCayleyOrderTwo.TypeClassification
@@ -11,6 +11,7 @@ public import TruthMines.Results.GenericCayleyOrderTwo.TypeClassification
 @[expose] public section
 noncomputable section
 namespace TruthMines.Results.GenericCayleyOrderTwo
+open TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
 
 universe u
 
