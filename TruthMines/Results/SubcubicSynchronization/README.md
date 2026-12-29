@@ -15,7 +15,7 @@ cycle structure, primitivity or alphabet size.
 `onset (2*m)` from [Charge.lean](Charge.lean), an explicit and very large
 integer. The automaton model is the one in
 [AutomataAndCorank](../CernyCubicResetBound/AutomataAndCorank.lean).
-`Transitive` in [Statement](../TransitiveReset/Statement.lean) is strong
+`Transitive` in [PermutationWords.Basic](../../Core/Automata/PermutationWords/Basic.lean) is strong
 connectivity using just the injective letters. On a finite state set
 these are precisely the permutations, and positive words in them
 realize their group. Equivalently some subset of the letters generates
@@ -121,7 +121,7 @@ Each atom can be steered into $F$ within $n$ letters by transitivity,
 so $p_x\le z+1\le 1000k+2$. Set $g_x=\lfloor Dp_x\rfloor$.
 
 [Weights](Weights.lean) and [Means](Means.lean) apply the
-[permutation cost elimination](../TransitiveReset/Iteration.lean)
+[permutation cost elimination](../../Core/Automata/PermutationWords/Placement/Iteration.lean)
 to $g$ and its complement in $D(1000k+2)$. The weighted table is the
 sum of the original costs of missing the complements of singletons,
 with coefficients $g_x$. It has a bound depending only on $k$ because

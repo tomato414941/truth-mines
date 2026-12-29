@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TransitiveReset.Exceptions
+public import TruthMines.Core.Automata.PermutationWords.Placement.Exceptions
 
 /-!
 # Elimination of one support
@@ -12,9 +12,9 @@ reason to remove a minimal support at each step.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata
+open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
-namespace TruthMines.Results.TransitiveReset
+namespace TruthMines.Core.Automata.PermutationWords.Placement
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {s : Finset (Finset Q)} {f : Table Q} {c : Finset Q → ℚ} {B M L P M' t K : ℕ}
@@ -116,4 +116,4 @@ theorem eliminate (G : Permutes A) (H : Costs A s f c B M L)
   unfold total
   linarith only [hfloor,hcard,hl,hsum]
 
-end TruthMines.Results.TransitiveReset
+end TruthMines.Core.Automata.PermutationWords.Placement
