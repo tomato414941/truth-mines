@@ -1319,28 +1319,7 @@ private theorem exists_unified_span_neg_hyperbolic
       let C_gl : Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ) := addEquivToGL e_chg
       have hconj_rep : ∀ σ : GQ,
           (galoisTorsionRep (Ψ_ord 0) σ).val =
-            C_gl.val * (galoisTorsionRep Ψ_p σ).val * (C_gl⁻¹).val := by
-        intro σ; ext a b
-        have hmv1 : (galoisTorsionRep (Ψ_ord 0) σ).val.mulVec (Pi.single b 1) =
-            (C_gl.val * (galoisTorsionRep Ψ_p σ).val * (C_gl⁻¹).val).mulVec (Pi.single b 1) := by
-          rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-          have hC_inv : (C_gl⁻¹).val.mulVec (Pi.single b 1) = e_chg.symm (Pi.single b 1) :=
-            LinearMap.toMatrix'_mulVec (e_chg.symm.toAddMonoidHom.toZModLinearMap _) (Pi.single b 1)
-          rw [hC_inv]
-          set w₀ := e_chg.symm (Pi.single b 1)
-          have hΨp_w₀ : (Ψ_p w₀).1 = (Ψ_ord 0 (Pi.single b 1)).1 := by
-            dsimp [w₀, e_chg]; rw [Ψ_p.apply_symm_apply]
-          set w₁ := (galoisTorsionRep Ψ_p σ).val.mulVec w₀
-          have hw₁ : Point.map σ.toAlgHom (Ψ_p w₀).1 = (Ψ_p w₁).1 :=
-            (galoisTorsionRep_mulVec_iff Ψ_p σ w₀ w₁).mp rfl
-          have hC_w₁ : C_gl.val.mulVec w₁ = (Ψ_ord 0).symm (Ψ_p w₁) :=
-            LinearMap.toMatrix'_mulVec (e_chg.toAddMonoidHom.toZModLinearMap _) w₁
-          rw [hC_w₁]
-          apply (galoisTorsionRep_mulVec_iff (Ψ_ord 0) σ (Pi.single b 1) _).mpr
-          rw [(Ψ_ord 0).apply_symm_apply]
-          change Point.map σ.toAlgHom (Ψ_ord 0 (Pi.single b 1)).1 = (Ψ_p w₁).1
-          rwa [← hΨp_w₀]
-        simpa [Matrix.mulVec_single_one] using congrFun hmv1 a
+            C_gl.val * (galoisTorsionRep Ψ_p σ).val * (C_gl⁻¹).val := fun σ => galoisTorsionRep_changeBasis Ψ_p (Ψ_ord 0) σ
       have hsl2_ord : ∀ s : SL(2, ZMod ℓ),
           ∃ σ : GQ, (galoisTorsionRep (Ψ_ord 0) σ).val = s.1 := by
         intro s
@@ -1769,28 +1748,7 @@ private theorem transfer_unified_triple_to_analytic
     rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
   have hconj0 : ∀ σ : GQ,
       (galoisTorsionRep (Ψ_an 0) σ).val =
-        C_gl.val * (galoisTorsionRep (Ψ 0) σ).val * (C_gl⁻¹).val := by
-    intro σ; ext a b
-    have hmv1 : (galoisTorsionRep (Ψ_an 0) σ).val.mulVec (Pi.single b 1) =
-        (C_gl.val * (galoisTorsionRep (Ψ 0) σ).val * (C_gl⁻¹).val).mulVec (Pi.single b 1) := by
-      rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
-      have hC_inv : (C_gl⁻¹).val.mulVec (Pi.single b 1) = e_chg.symm (Pi.single b 1) :=
-        LinearMap.toMatrix'_mulVec (e_chg.symm.toAddMonoidHom.toZModLinearMap _) (Pi.single b 1)
-      rw [hC_inv]
-      set w₀ := e_chg.symm (Pi.single b 1)
-      have hΨ_w₀ : (Ψ 0 w₀).1 = (Ψ_an 0 (Pi.single b 1)).1 := by
-        dsimp [w₀, e_chg]; rw [(Ψ 0).apply_symm_apply]
-      set w₁ := (galoisTorsionRep (Ψ 0) σ).val.mulVec w₀
-      have hw₁ : Point.map σ.toAlgHom (Ψ 0 w₀).1 = (Ψ 0 w₁).1 :=
-        (galoisTorsionRep_mulVec_iff (Ψ 0) σ w₀ w₁).mp rfl
-      have hC_w₁ : C_gl.val.mulVec w₁ = (Ψ_an 0).symm (Ψ 0 w₁) :=
-        LinearMap.toMatrix'_mulVec (e_chg.toAddMonoidHom.toZModLinearMap _) w₁
-      rw [hC_w₁]
-      apply (galoisTorsionRep_mulVec_iff (Ψ_an 0) σ (Pi.single b 1) _).mpr
-      rw [(Ψ_an 0).apply_symm_apply]
-      change Point.map σ.toAlgHom (Ψ_an 0 (Pi.single b 1)).1 = (Ψ 0 w₁).1
-      rwa [← hΨ_w₀]
-    simpa [Matrix.mulVec_single_one] using congrFun hmv1 a
+        C_gl.val * (galoisTorsionRep (Ψ 0) σ).val * (C_gl⁻¹).val := fun σ => galoisTorsionRep_changeBasis (Ψ 0) (Ψ_an 0) σ
   refine ⟨?_, ?_, ?_⟩
   · intro M
     obtain ⟨S, c, hM_eq⟩ := hspan ((C_gl⁻¹).val * M * C_gl.val)
