@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisPointTransport
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.AdicTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortRationalDenominators
@@ -2222,28 +2223,7 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
       dsimp [R₀]; rw [map_add, map_nsmul, hg_Pc, hg_T₁, hm_T₁]; abel
     obtain ⟨R_K, hR_K⟩ : ∃ R_K : (Affine.baseChange E.toAffine K_gauss).Point,
         Point.map (W' := E.toAffine) (inclQbar K_gauss) R_K = R₀ := by
-      cases hR₀ : R₀ with
-      | zero => exact ⟨0, Point.map_zero _⟩
-      | some x_qb y_qb hns_qb =>
-        have hxy_fix : ∀ g ∈ GK K_gauss, g x_qb = x_qb ∧ g y_qb = y_qb := by
-          intro g hg
-          have hpt := hR₀_GK_fixed ⟨g, hg⟩
-          rw [hR₀, Point.map_some, Point.some.injEq] at hpt
-          exact hpt
-        have hx_K : (x_qb : ℂ) ∈ K_gauss :=
-          (forall_GK_apply_eq_iff K_gauss).mp (fun g hg => (hxy_fix g hg).1)
-        have hy_K : (y_qb : ℂ) ∈ K_gauss :=
-          (forall_GK_apply_eq_iff K_gauss).mp (fun g hg => (hxy_fix g hg).2)
-        let xK : K_gauss := ⟨(x_qb : ℂ), hx_K⟩
-        let yK : K_gauss := ⟨(y_qb : ℂ), hy_K⟩
-        have hxK_incl : inclQbar K_gauss xK = x_qb := Subtype.ext rfl
-        have hyK_incl : inclQbar K_gauss yK = y_qb := Subtype.ext rfl
-        have hns_K : (Affine.baseChange E.toAffine K_gauss).Nonsingular xK yK :=
-          (E.toAffine.baseChange_nonsingular (f := inclQbar K_gauss)
-            (inclQbar K_gauss).injective xK yK).mp
-              (by rw [hxK_incl, hyK_incl]; exact hns_qb)
-        refine ⟨Point.some xK yK hns_K, ?_⟩
-        rw [Point.map_some]; congr 1
+      exact exists_rationalBaseChangePoint_of_GK_fixed K_gauss E R₀ hR₀_GK_fixed
     have hrel_K : ∑ i : Fin r, (c i).val • toBaseChangePoint E K_gauss (Q i) = ℓ • R_K := by
       apply Point.map_injective (W' := E.toAffine) (inclQbar K_gauss)
       rw [map_sum, map_nsmul, hR_K, hℓ_R₀, map_sum]

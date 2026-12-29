@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisPointTransport
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.PrimePowerMatrixCongruence
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.TorsionTowerCoordinates
@@ -1073,38 +1074,16 @@ theorem bashmakov_sah_cm_target_exists_nf
       abel
     obtain ⟨R_L, hR_L⟩ : ∃ R_L : (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point,
         toQbarPointNF L A B R_L = R₀ := by
-      cases hR₀ : R₀ with
-      | zero => exact ⟨0, map_zero _⟩
-      | some x_qb y_qb hns_qb =>
-        have hx_fix : ∀ g ∈ GK L, g x_qb = x_qb := by
-          intro g hg
-          have hpt := hR₀_GK_fixed ⟨g, hg⟩
-          rw [hR₀, Point.map_some, Point.some.injEq] at hpt
-          exact hpt.1
-        have hy_fix : ∀ g ∈ GK L, g y_qb = y_qb := by
-          intro g hg
-          have hpt := hR₀_GK_fixed ⟨g, hg⟩
-          rw [hR₀, Point.map_some, Point.some.injEq] at hpt
-          exact hpt.2
-        have hx_L : (x_qb : ℂ) ∈ L := (forall_GK_apply_eq_iff L).mp hx_fix
-        have hy_L : (y_qb : ℂ) ∈ L := (forall_GK_apply_eq_iff L).mp hy_fix
-        let xL : L := ⟨(x_qb : ℂ), hx_L⟩
-        let yL : L := ⟨(y_qb : ℂ), hy_L⟩
-        have hxL_incl : inclQbar L xL = x_qb := Subtype.ext rfl
-        have hyL_incl : inclQbar L yL = y_qb := Subtype.ext rfl
-        have hns_bc : (Affine.baseChange E.toAffine L).Nonsingular xL yL := by
-          apply (E.toAffine.baseChange_nonsingular (f := inclQbar L)
-            (inclQbar L).injective xL yL).mp
-          rwa [hxL_incl, hyL_incl]
-        let eqv := affineCurveEqPointEquiv (by
-          ext <;> simp [E, Affine.baseChange, shortWeierstrassCurve] :
-            Affine.baseChange E.toAffine L =
-              (shortWeierstrassCurve (A : L) (B : L)).toAffine)
-        refine ⟨eqv (Point.some xL yL hns_bc), ?_⟩
-        dsimp [toQbarPointNF]
-        change Point.map (inclQbar L) (eqv.symm (eqv (Point.some xL yL hns_bc))) = _
-        rw [eqv.symm_apply_apply, Point.map_some]
-        congr 1
+      obtain ⟨Q, hQ⟩ := exists_rationalBaseChangePoint_of_GK_fixed L E R₀ hR₀_GK_fixed
+      let eqv := affineCurveEqPointEquiv (by
+        ext <;> simp [E, Affine.baseChange, shortWeierstrassCurve] :
+          Affine.baseChange E.toAffine L =
+            (shortWeierstrassCurve (A : L) (B : L)).toAffine)
+      refine ⟨eqv Q, ?_⟩
+      dsimp [toQbarPointNF]
+      change Point.map (inclQbar L) (eqv.symm (eqv Q)) = _
+      rw [eqv.symm_apply_apply]
+      exact hQ
     have hrel_L :
         ∑ a : Fin R_CM, ((c a).val • B_pts a + (d a).val • φ_L (B_pts a)) = ℓ • R_L := by
       apply toQbarPointNF_injective L A B
