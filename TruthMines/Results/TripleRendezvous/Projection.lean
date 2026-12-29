@@ -86,7 +86,8 @@ lemma projection_bound (hG : ∀ ⦃x y⦄, G x y → G y x)
   let T := fun x y => R y x
   let D := complementary G m
   have h₁ : #(Rel.interedges G univ univ) ≤ #(Rel.interedges (single G m) univ univ) +
-      #(Rel.interedges (fun x y => R x y ∨ T x y ∨ D x y) univ univ) := by
+      #(@Rel.interedges Q Q (fun x y => R x y ∨ T x y ∨ D x y)
+        (fun _ _ => Classical.propDecidable _) univ univ) := by
     apply count_or_le
     intro x y he
     by_cases h : G x (m y)
