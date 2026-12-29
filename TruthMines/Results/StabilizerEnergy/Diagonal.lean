@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.StabilizerEnergy.Pauli
+public import TruthMines.Results.StabilizerEnergy.Dephase
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.BinaryWeyl
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 @[expose] public section
@@ -11,6 +12,8 @@ open Finset TruthMines.Core.InformationTheory
 open scoped Classical InnerProductSpace
 
 namespace TruthMines.Results.StabilizerEnergy
+
+open TruthMines.Core.InformationTheory.Quantum.BinaryWeyl
 noncomputable section
 
 variable {n m : ℕ}

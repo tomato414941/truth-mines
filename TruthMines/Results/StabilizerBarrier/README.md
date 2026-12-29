@@ -1,5 +1,7 @@
 # A distributed energy barrier for stabilizer resources
 
+The finite binary Weyl operator algebra is shared in [`Core/InformationTheory/Quantum/Stabilizer`](../../Core/InformationTheory/Quantum/Stabilizer/README.md). The original Z^b X^a phase convention and the native joint-eigenvector specification are unchanged.
+
 ## Consequence
 
 Give any number of parties **any common stabilizer state** on an arbitrary finite number of qubits. Each can perform arbitrary quantum computation locally, with arbitrary private auxiliaries and discard. Allow shared randomness and no communication. Then allow a final circuit of depth D of arbitrary disjoint one- and two-qubit gates per layer across all parties, with unrestricted connectivity and arbitrary further discard. Only N output qubits are retained.
