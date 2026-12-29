@@ -116,12 +116,10 @@ theorem compatible_kummerVector_surjective {ℓ : ℕ} [NeZero ℓ] {r : ℕ}
             intro i b
             have hcomp : ((kumVec (m + 1) h₁ i b).cast : ZMod ℓ) =
                 (((kumVec (m + 1) h₁ i b).cast : ZMod (ellLvl ℓ m)).cast : ZMod ℓ) := by
-              simp only [ZMod.cast_eq_val, ZMod.val_natCast]
-              conv_lhs => rw [← Nat.div_add_mod (kumVec (m + 1) h₁ i b).val (ellLvl ℓ m)]
-              push_cast
-              have hm0 : ((ellLvl ℓ m : ℕ) : ZMod ℓ) = 0 :=
-                (ZMod.natCast_eq_zero_iff _ _).mpr (ellLvl_dvd_zero ℓ m)
-              rw [hm0, zero_mul, zero_add]
+              simpa only [RingHom.comp_apply, ZMod.castHom_apply] using
+                (DFunLike.congr_fun
+                  (ZMod.castHom_comp (ellLvl_dvd_zero ℓ m) (ellLvl_dvd_succ ℓ m))
+                  (kumVec (m + 1) h₁ i b)).symm
             rw [hcomp, hkumVec_compat m h₁ i b, ihm i b]
         intro i b; rw [hdesc_kum (k + 1) i b, hh₁_eq]
       have hpow_eq : (ellLvl ℓ k) • kumVec (k + 1) h₁ = diff_hi := by

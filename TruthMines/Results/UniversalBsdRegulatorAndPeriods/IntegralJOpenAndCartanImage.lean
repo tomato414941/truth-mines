@@ -894,9 +894,6 @@ end CFTAndPotentialGoodModels
 
 section UnifiedArithmeticTriple
 
-local instance instNeZeroEllLvlU (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
-  ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-
 /-- At a fixed good prime `p₀ ≥ 5` of `E = shortWeierstrassCurve (A : ℚ) (B : ℚ)`, no nonzero
 `ℓ`-torsion point (`ℓ > 2 * p₀ ^ M_exp + 1` prime) can be fixed by `resQ ι₀ ((g_frob ^ M_exp)⁻¹)`
 for `IsGeoFrob g_frob p₀` (`M_exp ≥ 1`). -/
@@ -1779,9 +1776,6 @@ end UnifiedArithmeticTriple
 /-! ## Section 3: Generalized Bashmakov–Sah Kummer Isolation and Hyperbolic Matrix Recurrence -/
 
 section GeneralizedBashmakovSahAndRecurrence
-
-local instance instNeZeroEllLvlG (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
-  ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
 
 /-- **Generalized Bashmakov–Sah Kummer Target Realization Over `K_gauss = ℚ(i)`**:
 Replaces the `SL₂(𝔽_ℓ) ⊆ ρ_{E, ℓ}(GK K_gauss)` hypothesis of `bashmakov_sah_target_exists` by

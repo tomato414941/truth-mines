@@ -464,9 +464,6 @@ end GeneralNormCmOrbitBasis
 
 section GeneralNormInertCartanBashmakovSah
 
-local instance instNeZeroEllLvlGenCM (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
-  ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-
 /-- For any `(t : ℤ)` and `(q : ℕ)` with `t² - 4 q < 0` (`D = 4 q - t² > 0`) and any cutoff `N : ℕ`,
 quadratic reciprocity on `M = 8 D (N + 1)! - 1` produces a prime `ℓ > N` with
 `jacobiSym (t² - 4 q) ℓ = -1`. -/

@@ -454,9 +454,6 @@ end CmOrbitBasisExtraction
 
 section CartanFieldBashmakovSah
 
-local instance instNeZeroEllLvlCM (ℓ : ℕ) [NeZero ℓ] (n : ℕ) : NeZero (ellLvl ℓ n) :=
-  ⟨ellLvl_ne_zero (NeZero.ne ℓ) n⟩
-
 private lemma exists_prime_factor_mod4_eq3 : ∀ m : ℕ, m % 4 = 3 → ∃ p : ℕ, p.Prime ∧ p ∣ m ∧ p % 4 = 3 := by
   intro m
   induction m using Nat.strong_induction_on with
