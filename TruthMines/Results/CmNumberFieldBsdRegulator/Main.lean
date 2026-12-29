@@ -2012,7 +2012,7 @@ theorem cubicSexticTwistPoint_not_isOfFinAddOrder :
         have hr_pos : 0 < r := hz_pos
         have hr_lt : r < 1 := hz_lt
         have hQ_disk : inUltrametricFormalDisk A_v B_v r Q :=
-          Or.inr ⟨x, y, hns, hQ, hx1, le_of_eq (by rw [hQ]; rfl)⟩
+          Or.inr ⟨x, y, hns, hQ, hx1, le_of_eq (by simp only [hQ, nativeZ_some, r])⟩
         have hm_disk := (ultrametricFormalDisk_nsmul hA_v hB_v hr_pos.le hr_lt hQ_disk m).1
         rcases hm_disk with hm0 | ⟨x', y', hns', hm_pt, hx'1, hz'_le⟩
         · exact (hmQ_ne0 hm0).elim
