@@ -15,7 +15,7 @@ short images are available for comparison even at the initial step.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+open TruthMines.Core.Automata Finset
 open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting

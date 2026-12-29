@@ -15,7 +15,7 @@ vertex of every short image.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
+open Finset TruthMines.Core.Automata
 open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
