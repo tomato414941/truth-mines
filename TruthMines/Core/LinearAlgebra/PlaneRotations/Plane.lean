@@ -3,15 +3,16 @@ module
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Instances.Matrix
+import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Coordinate plane rotations in four dimensions
+# Coordinate plane rotations in arbitrary finite dimensions
 
-The usual real 4-by-4 Givens rotations, with their exact multiplication,
+The usual real Givens rotations, with their exact multiplication,
 inverse and determinant, acting on the actual matrix special orthogonal
 group. They will be used for the classical rotation generation theorem.
 -/
@@ -22,11 +23,13 @@ noncomputable section
 
 open Matrix
 
-namespace TruthMines.Core.Geometry.PythagoreanSO4
+namespace TruthMines.Core.LinearAlgebra.PlaneRotations
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The identity matrix outside the ordered coordinate plane `(i,j)`,
 and the rotation block `[[c,-s],[s,c]]` in that plane. -/
-def planeRotation (i j : Fin 4) (c s : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
+def planeRotation {R : Type*} [Ring R] (i j : ι) (c s : R) : Matrix ι ι R :=
   fun r k ↦
     if r = i then
       if k = i then c else if k = j then -s else 0
@@ -34,10 +37,18 @@ def planeRotation (i j : Fin 4) (c s : ℝ) : Matrix (Fin 4) (Fin 4) ℝ :=
       if k = i then s else if k = j then c else 0
     else if r = k then 1 else 0
 
+omit [Fintype ι] in
+theorem planeRotation_map {R S : Type*} [Ring R] [Ring S] (f : R →+* S)
+    (i j : ι) (c s : R) :
+    (planeRotation i j c s).map f = planeRotation i j (f c) (f s) := by
+  ext r k
+  simp only [Matrix.map_apply, planeRotation]
+  split_ifs <;> simp
+
 /-- Left multiplication by a plane rotation is exactly the two-row
 Givens operation. -/
-theorem planeRotation_mul_apply {i j : Fin 4} (h : i ≠ j) (c s : ℝ)
-    (M : Matrix (Fin 4) (Fin 4) ℝ) (r k : Fin 4) :
+theorem planeRotation_mul_apply {i j : ι} (h : i ≠ j) (c s : ℝ)
+    (M : Matrix (ι) (ι) ℝ) (r k : ι) :
     (planeRotation i j c s * M) r k =
       if r = i then c * M i k - s * M j k
       else if r = j then s * M i k + c * M j k else M r k := by
@@ -46,8 +57,8 @@ theorem planeRotation_mul_apply {i j : Fin 4} (h : i ≠ j) (c s : ℝ)
   by_cases hi : r = i
   · subst r
     have he : (∑ l, planeRotation i j c s i l * M l k) =
-        (∑ l : Fin 4, if l = i then c * M i k else 0) +
-        (∑ l : Fin 4, if l = j then -s * M j k else 0) := by
+        (∑ l : ι, if l = i then c * M i k else 0) +
+        (∑ l : ι, if l = j then -s * M j k else 0) := by
       rw [← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl
       intro l _
@@ -63,8 +74,8 @@ theorem planeRotation_mul_apply {i j : Fin 4} (h : i ≠ j) (c s : ℝ)
   · by_cases hj : r = j
     · subst r
       have he : (∑ l, planeRotation i j c s j l * M l k) =
-          (∑ l : Fin 4, if l = i then s * M i k else 0) +
-          (∑ l : Fin 4, if l = j then c * M j k else 0) := by
+          (∑ l : ι, if l = i then s * M i k else 0) +
+          (∑ l : ι, if l = j then c * M j k else 0) := by
         rw [← Finset.sum_add_distrib]
         apply Finset.sum_congr rfl
         intro l _
@@ -78,7 +89,7 @@ theorem planeRotation_mul_apply {i j : Fin 4} (h : i ≠ j) (c s : ℝ)
       rw [he]
       simp [h.symm]
     · have he : (∑ l, planeRotation i j c s r l * M l k) =
-          ∑ l : Fin 4, if l = r then M r k else 0 := by
+          ∑ l : ι, if l = r then M r k else 0 := by
         apply Finset.sum_congr rfl
         intro l _
         by_cases hl : l = r
@@ -88,8 +99,9 @@ theorem planeRotation_mul_apply {i j : Fin 4} (h : i ≠ j) (c s : ℝ)
       rw [he]
       simp [hi, hj]
 
-theorem planeRotation_one_zero {i j : Fin 4} (h : i ≠ j) :
-    planeRotation i j 1 0 = 1 := by
+omit [Fintype ι] in
+theorem planeRotation_one_zero {i j : ι} (h : i ≠ j) :
+    planeRotation i j (1 : ℝ) 0 = 1 := by
   ext r k
   by_cases hi : r = i
   · subst r
@@ -105,7 +117,7 @@ theorem planeRotation_one_zero {i j : Fin 4} (h : i ≠ j) :
       · simp [planeRotation, h.symm, hk, Ne.symm hk]
     · simp [planeRotation, Matrix.one_apply, hi, hj]
 
-theorem planeRotation_mul {i j : Fin 4} (h : i ≠ j) (c s d t : ℝ) :
+theorem planeRotation_mul {i j : ι} (h : i ≠ j) (c s d t : ℝ) :
     planeRotation i j c s * planeRotation i j d t =
       planeRotation i j (c*d-s*t) (s*d+c*t) := by
   ext r k
@@ -130,7 +142,8 @@ theorem planeRotation_mul {i j : Fin 4} (h : i ≠ j) (c s d t : ℝ) :
         · simp [planeRotation, h.symm, hk, hkj]
     · simp [planeRotation, hi, hj]
 
-theorem planeRotation_transpose {i j : Fin 4} (h : i ≠ j) (c s : ℝ) :
+omit [Fintype ι] in
+theorem planeRotation_transpose {i j : ι} (h : i ≠ j) (c s : ℝ) :
     (planeRotation i j c s)ᵀ = planeRotation i j c (-s) := by
   ext r k
   rw [Matrix.transpose_apply]
@@ -160,19 +173,49 @@ theorem planeRotation_transpose {i j : Fin 4} (h : i ≠ j) (c s : ℝ) :
           simp [planeRotation, h.symm, hr, hj]
         · simp [planeRotation, hr, hj, hk, hkj, eq_comm]
 
-/-- The determinant of an actual coordinate plane rotation is the
-determinant of its 2-by-2 block. -/
-theorem planeRotation_det {i j : Fin 4} (h : i ≠ j) (c s : ℝ) :
-    (planeRotation i j c s).det = c^2+s^2 := by
-  fin_cases i <;> fin_cases j <;> try norm_num at h
-  all_goals
-    rw [Matrix.det_succ_row_zero]
-    simp (config := {decide := true}) [Fin.sum_univ_succ, Matrix.det_fin_three, Matrix.submatrix_apply, planeRotation]
-    ring
+/-- Decompose an arbitrary finite coordinate set into the ordered plane
+and its complement. -/
+private def planeIndexEquiv (i j : ι) (h : i ≠ j) :
+    (Fin 2 ⊕ {k : ι // k ≠ i ∧ k ≠ j}) ≃ ι where
+  toFun x := match x with
+    | .inl a => if a = 0 then i else j
+    | .inr a => a
+  invFun k := if hi : k = i then Sum.inl 0 else
+    if hj : k = j then Sum.inl 1 else Sum.inr ⟨k, hi, hj⟩
+  left_inv x := by
+    rcases x with a | a
+    · fin_cases a <;> simp [h.symm]
+    · simp [a.property.1, a.property.2]
+  right_inv k := by
+    by_cases hi : k = i
+    · simp [hi]
+    · by_cases hj : k = j
+      · simp [hj, h.symm]
+      · simp [hi, hj]
 
-theorem planeRotation_mem_SO {i j : Fin 4} (h : i ≠ j) {c s : ℝ}
+/-- The determinant of a coordinate plane rotation in any finite
+dimension is the determinant of its actual two-by-two block. -/
+theorem planeRotation_det {i j : ι} (h : i ≠ j) (c s : ℝ) :
+    (planeRotation i j c s).det = c^2+s^2 := by
+  let e := planeIndexEquiv i j h
+  rw [← Matrix.det_submatrix_equiv_self e]
+  have hb : (planeRotation i j c s).submatrix e e =
+      Matrix.fromBlocks (!![c,-s;s,c]) 0 0 1 := by
+    ext r k
+    rcases r with r | r <;> rcases k with k | k
+    · fin_cases r <;> fin_cases k <;> simp [e, planeIndexEquiv, planeRotation, h.symm]
+    · fin_cases r <;> simp [e, planeIndexEquiv, planeRotation, h.symm,
+        k.property.1, k.property.2]
+    · fin_cases k <;> simp [e, planeIndexEquiv, planeRotation, r.property.1, r.property.2]
+    · simp [e, planeIndexEquiv, planeRotation, r.property.1, r.property.2, Matrix.one_apply,
+        Subtype.ext_iff]
+  rw [hb, Matrix.det_fromBlocks_zero₂₁, Matrix.det_one, mul_one, Matrix.det_fin_two]
+  simp
+  ring
+
+theorem planeRotation_mem_SO {i j : ι} (h : i ≠ j) {c s : ℝ}
     (hcs : c^2+s^2 = 1) :
-    planeRotation i j c s ∈ Matrix.specialOrthogonalGroup (Fin 4) ℝ := by
+    planeRotation i j c s ∈ Matrix.specialOrthogonalGroup (ι) ℝ := by
   rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.mem_orthogonalGroup_iff]
   constructor
   · rw [planeRotation_transpose h, planeRotation_mul h]
@@ -181,7 +224,7 @@ theorem planeRotation_mem_SO {i j : Fin 4} (h : i ≠ j) {c s : ℝ}
     rw [h1, h2, planeRotation_one_zero h]
   · rw [planeRotation_det h, hcs]
 
-theorem planeRotation_mul_inverse {i j : Fin 4} (h : i ≠ j) {c s : ℝ}
+theorem planeRotation_mul_inverse {i j : ι} (h : i ≠ j) {c s : ℝ}
     (hcs : c^2+s^2 = 1) :
     planeRotation i j c (-s) * planeRotation i j c s = 1 := by
   rw [planeRotation_mul h]
@@ -189,27 +232,6 @@ theorem planeRotation_mul_inverse {i j : Fin 4} (h : i ≠ j) {c s : ℝ}
   have h2 : (-s)*c+c*s=0 := by ring
   rw [h1, h2, planeRotation_one_zero h]
 
-/-- The rational 3-4-5 rotation in the first coordinate plane. -/
-def pythagoreanRotation : Matrix (Fin 4) (Fin 4) ℝ :=
-  planeRotation 0 1 (3/5) (4/5)
-
-theorem pythagoreanRotation_mem_SO :
-    pythagoreanRotation ∈ Matrix.specialOrthogonalGroup (Fin 4) ℝ := by
-  apply planeRotation_mem_SO
-  · decide
-  · norm_num
-
-/-- Multiplication by the rational rotation maps the lattice of mesh
-`5a` into the lattice of mesh `a`, with exact integer coordinates. -/
-theorem pythagoreanRotation_lattice (a : ℝ) (z : Fin 4 → ℤ) :
-    ∃ w : Fin 4 → ℤ, pythagoreanRotation *ᵥ (fun i ↦ 5*a*(z i : ℝ)) =
-      fun i ↦ a*(w i : ℝ) := by
-  refine ⟨![3*z 0-4*z 1, 4*z 0+3*z 1, 5*z 2, 5*z 3], ?_⟩
-  funext i
-  fin_cases i <;>
-    norm_num [pythagoreanRotation, planeRotation, Matrix.mulVec, dotProduct, Fin.sum_univ_succ]
-    <;> ring
-
-end TruthMines.Core.Geometry.PythagoreanSO4
+end TruthMines.Core.LinearAlgebra.PlaneRotations
 
 end
