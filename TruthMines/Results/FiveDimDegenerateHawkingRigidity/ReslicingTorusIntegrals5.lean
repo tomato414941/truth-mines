@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Analysis.ParametricIntervalIntegral
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.UnadaptedTwistDrift5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.CollingCalibration5
@@ -102,9 +103,9 @@ theorem contDiffOn_boxAverage {H : Type*} [NormedAddCommGroup H] [NormedSpace �
   have hT : 0<T := mul_pos (by norm_num) Real.pi_pos
   have hInner : ContDiffOn ℝ (⊤ : ℕ∞)
       (fun p : H×ℝ => ∫ b in (0:ℝ)..T,F (p,b)) (U×ˢ univ) :=
-    contDiffOn_intervalIntegral_finiteDim (hU.prod isOpen_univ) hT.le (ε_s := 1) zero_lt_one
+    TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim (hU.prod isOpen_univ) hT.le (ε_s := 1) zero_lt_one
       (hF.mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
-  have hOuter := contDiffOn_intervalIntegral_finiteDim hU hT.le (ε_s := 1) zero_lt_one
+  have hOuter := TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim hU hT.le (ε_s := 1) zero_lt_one
     (hInner.mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
   exact contDiffOn_const.mul hOuter
 
@@ -121,11 +122,11 @@ theorem fderiv_boxAverage {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]
   let c := (T^2)⁻¹
   let I := fun p : H×ℝ => ∫ b in (0:ℝ)..T,F (p,b)
   have hInner : ContDiffOn ℝ (⊤ : ℕ∞) I (U×ˢ univ) :=
-    contDiffOn_intervalIntegral_finiteDim (hU.prod isOpen_univ) hT.le (ε_s := 1) zero_lt_one
+    TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim (hU.prod isOpen_univ) hT.le (ε_s := 1) zero_lt_one
       (hF.mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
   let O := fun x : H => ∫ a in (0:ℝ)..T,I (x,a)
   have hOuter : ContDiffOn ℝ (⊤ : ℕ∞) O U :=
-    contDiffOn_intervalIntegral_finiteDim hU hT.le (ε_s := 1) zero_lt_one
+    TruthMines.Core.Analysis.contDiffOn_intervalIntegral_finiteDim hU hT.le (ε_s := 1) zero_lt_one
       (hInner.mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
   have hd := (hOuter.contDiffAt (hU.mem_nhds hx)).differentiableAt (by simp)
   change fderiv ℝ (fun y => c*O y) x v =
