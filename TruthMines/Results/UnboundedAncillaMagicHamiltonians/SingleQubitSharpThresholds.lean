@@ -832,17 +832,6 @@ theorem torus4_psi2_linear_bound {w₀ w₁ w₂ w₃ : ℂ}
   have hle := sq_le_sq_imp_le_sqst hR_nn hsq_le
   linarith
 
-private theorem eq_pauliIdx_of_pauliString_eq_smul_sqst {M : ℕ}
-    {p q : Fin M → Fin 4} {c : ℂ}
-    (h : pauliString p = c • pauliString q) : p = q := by
-  by_contra hpq
-  have htr := congr_arg (fun X => (X * pauliString p).trace) h
-  rw [pauliString_sq, Matrix.trace_one, card_qubitBasis, Matrix.smul_mul, Matrix.trace_smul,
-    pauliString_trace_mul] at htr
-  simp only [Ne.symm hpq, ↓reduceIte, smul_zero] at htr
-  have hne : ((2 ^ M : ℕ) : ℂ) ≠ 0 := by positivity
-  exact hne htr
-
 private theorem signed_pauliString_entry_zero_of_xvec_ne {M : ℕ}
     (s : Bool) (p : Fin M → Fin 4) {x y : QubitBasis M}
     (hne : qubitEquivZMod2 M x ≠ qubitEquivZMod2 M y + pauliXVec p) :
@@ -930,7 +919,7 @@ private theorem trace_pureProjMat_monomial_pauli2
       cases s₂ <;> norm_num
     rw [hss, one_smul] at h2
     have hp_eq : p₂ = fun i => pauliMulIdx (p₁ i) (p₃ i) :=
-      eq_pauliIdx_of_pauliString_eq_smul_sqst h2
+      eq_pauliIdx_of_pauliString_eq_smul h2
     funext i
     rw [hp_eq]
     dsimp [pauliXVec, a_vec, c_vec]
@@ -1287,7 +1276,7 @@ private theorem pauliXVec_add_of_signed_mul {M : ℕ} {s₁ s₂ s₃ : Bool}
     cases s₃ <;> norm_num
   rw [hss, one_smul] at h2
   have hp_eq : p₃ = fun i => pauliMulIdx (p₁ i) (p₂ i) :=
-    eq_pauliIdx_of_pauliString_eq_smul_sqst h2
+    eq_pauliIdx_of_pauliString_eq_smul h2
   funext i
   rw [hp_eq]
   dsimp [pauliXVec]
@@ -1461,7 +1450,7 @@ theorem two_qubit_psi2_upper_bound :
     have hss : (if σ_S 0 then (-1 : ℂ) else 1) * (if σ_S 0 then (-1 : ℂ) else 1) = 1 := by
       cases σ_S 0 <;> norm_num
     rw [hss, one_smul] at h2
-    rw [eq_pauliIdx_of_pauliString_eq_smul_sqst h2]
+    rw [eq_pauliIdx_of_pauliString_eq_smul h2]
     funext i; fin_cases i <;> decide
   have hP_S_mul : ∀ w₁ w₂ : Fin 2 → ZMod 2, P_S (w₁ + w₂) = P_S w₁ * P_S w₂ := by
     intro w₁ w₂

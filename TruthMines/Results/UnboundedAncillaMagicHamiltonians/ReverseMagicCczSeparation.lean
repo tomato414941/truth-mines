@@ -3,7 +3,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import TruthMines.Core.InformationTheory.Quantum.UhlmannFidelity
-public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.PauliCliffordBasics
+public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.AncillaTraceAlgebra
 
 /-!
 # Unbounded-Ancilla Single-Qubit Reverse-Magic Ceiling on `CCZ|+++⟩` and Two-Way Separation

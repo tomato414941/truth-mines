@@ -1,0 +1,22 @@
+# Native binary Pauli and Clifford theory
+
+The previously adopted shared algebra of actual qubit operators, using the
+existing `Core.pauliMatrix` in order `I,X,Y,Z` and the computational basis
+`Fin n → Bool`. The signed Hermitian Pauli normalizer is the original
+`IsCliffordUnitary`; no abstract substitute for its action is introduced.
+
+| Module | Scope |
+| --- | --- |
+| [Basic](Basic.lean) | Native qubit, Pauli, Clifford and stabilizer vocabulary, Hadamard gate, binary coordinate identification |
+| [PauliAlgebra](PauliAlgebra.lean) | Multiplication/phase, symplectic commutation, orthogonality and Pauli-basis Parseval |
+| [Clifford](Clifford.lean) | Clifford closure, exact conjugation, stabilization and single-qubit H/S gates |
+| [PermutationClifford](PermutationClifford.lean) | Actual matrix permutations for binary linear equivalences and their inverse-transpose action |
+| [ElementaryFrameClifford](ElementaryFrameClifford.lean) | Single-site Pauli and explicit transvection Clifford formulas |
+| [FrameReduction](FrameReduction.lean) | Internal alignment steps with earlier qubits fixed |
+| [Darboux](Darboux.lean) | Exact signed symplectic Darboux-pair normalization and maximal isotropic-frame normalization by actual Clifford matrices |
+
+Current consumers: `Results/UnboundedAncillaMagicHamiltonians` uses the full
+symplectic frame theory for arbitrary-ancilla convex saturation; `Results/LinearQuantumGV`
+uses the same native Pauli/Clifford matrix identities for its physical gate and encoder proofs.
+The magic-state-specific projectors, ancilla trace, threshold and separation proofs stay at
+their result. This consolidation does not assert a new result or change either package's claims.

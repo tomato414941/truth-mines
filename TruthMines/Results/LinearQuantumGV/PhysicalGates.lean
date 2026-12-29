@@ -1,12 +1,12 @@
 module
 public import TruthMines.Results.LinearQuantumGV.GateAlgebra
 public import Mathlib.Tactic.NoncommRing
-public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.SymplecticStabilizerSlices
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.ElementaryFrameClifford
 
 @[expose] public section
 namespace TruthMines.Results.LinearQuantumGV
 
-open Finset Matrix TruthMines.Core TruthMines.Results.UnboundedAncillaMagicHamiltonians
+open Finset Matrix TruthMines.Core TruthMines.Core.InformationTheory.Quantum
 
 theorem pauliIndex_eq (x z : Bit) : pauliIndex x z = sympPairToPauli (x,z) := rfl
 
@@ -40,7 +40,7 @@ theorem embedSingleGate_entry {n : ℕ} (i : Fin n)
     rw [if_neg (fun h => hxy (h j hji))]
     exact Finset.prod_eq_zero (Finset.mem_univ j) (by
       simp [hji,Matrix.one_apply,show bitToFin2 (x j) ≠ bitToFin2 (y j)
-        from fun he => hxy (equivBitFin2.injective he)])
+        from fun he => hxy (bitToFin2_injective he)])
 
 theorem Gate.h_matrix_eq {n : ℕ} (i : Fin n) :
     (Gate.h i : Gate n).matrix = embedSingleGate i singleQubitH := by
@@ -161,7 +161,7 @@ theorem Gate.matrix_conj_label {n : ℕ} (g : Gate n) (p : PauliLabel n) :
       by_cases hj : j=i
       · subst j
         rcases bit_cases (x i) with hx | hx <;> rcases bit_cases (z i) with hz | hz <;>
-          simp [p,pauliIndex,hx,hz]
+          simp [p,pauliIndex,sympPairToPauli,hx,hz]
       · simp [p,hj]
     rw [heq] at h
     simpa [pauliMatrixOfLabel,Gate.act,p] using h
@@ -176,7 +176,7 @@ theorem Gate.matrix_conj_label {n : ℕ} (g : Gate n) (p : PauliLabel n) :
       by_cases hj : j=i
       · subst j
         rcases bit_cases (x i) with hx | hx <;> rcases bit_cases (z i) with hz | hz <;>
-          simp [p,pauliIndex,hx,hz,bit_add_self]
+          simp [p,pauliIndex,sympPairToPauli,hx,hz,bit_add_self]
       · simp [p,hj]
     rw [heq] at h
     simpa [pauliMatrixOfLabel,Gate.act,p] using h
