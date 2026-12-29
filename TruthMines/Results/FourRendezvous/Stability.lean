@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.FourRendezvous.Overlap
 public import TruthMines.Results.FourRendezvous.Rectangles
 
@@ -18,6 +19,8 @@ the size of the two differences on the smaller side.
 
 open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.FourRendezvous
 

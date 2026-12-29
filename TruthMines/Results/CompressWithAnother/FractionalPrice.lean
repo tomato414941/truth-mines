@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.CompressWithAnother.RankPrice
 
 /-!
@@ -14,6 +15,8 @@ larger independent set.
 @[expose] public section
 
 open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.CompressWithAnother
 

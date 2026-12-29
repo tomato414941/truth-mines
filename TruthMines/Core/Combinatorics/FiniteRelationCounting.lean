@@ -12,11 +12,13 @@ public import Mathlib.Data.Fintype.Card
 public import Mathlib.Tactic.Linarith
 
 /-!
-# Counting ordered edges
+# Counting ordered pairs in a finite relation
 
-The two vertex sets in an edge count may overlap. In particular a symmetric
-loop-free relation contributes two ordered edges for every unordered edge
-in the induced subgraph.
+For an arbitrary binary relation, count its restriction to a product of finite
+sets and the corresponding row sizes. The two sets may overlap and the
+relation may contain loops. A symmetric loop-free relation contributes two
+ordered pairs for each unordered edge. The degree-core estimate uses
+symmetry, but not irreflexivity.
 -/
 
 @[expose] public section
@@ -24,7 +26,7 @@ in the induced subgraph.
 open Finset
 open scoped Classical
 
-namespace TruthMines.Results.TripleRendezvous
+namespace TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 variable {Q : Type*} (E : Q → Q → Prop)
 
@@ -135,4 +137,4 @@ lemma exists_core [Fintype Q] (hs : ∀ ⦃x y⦄, E x y → E y x) (h : ℕ) :
     zify
     linarith [show 0 ≤ (2 : ℤ) * h * C.card by positivity]
 
-end TruthMines.Results.TripleRendezvous
+end TruthMines.Core.Combinatorics.FiniteRelationCounting

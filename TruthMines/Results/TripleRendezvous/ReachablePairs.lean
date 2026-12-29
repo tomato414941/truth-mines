@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.TripleRendezvous.Containers
 public import TruthMines.Results.TripleRendezvous.Projection
 public import TruthMines.Results.TripleRendezvous.ShortImages
@@ -18,6 +19,8 @@ bound gives the estimate for low corank.
 
 open TruthMines.Core.Automata
 open Finset
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.TripleRendezvous
 

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.CompressWithAnother.PriceBalance
 public import TruthMines.Results.CompressWithAnother.Reachable
 public import TruthMines.Results.TripleRendezvous.Balance
@@ -20,6 +21,8 @@ For corank `c` the two competing inequalities are `2T ≤ c²` and
 @[expose] public section
 
 open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.CompressWithAnother
 

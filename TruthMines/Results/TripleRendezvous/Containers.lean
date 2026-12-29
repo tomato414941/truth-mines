@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Core.Automata.MergeGraph
 public import TruthMines.Results.TripleRendezvous.Agreement
 public import TruthMines.Results.TripleRendezvous.Packing
@@ -25,6 +26,8 @@ relation records choices within pairs of states.
 open TruthMines.Core.Automata
 open Finset
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.TripleRendezvous
 

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.TripleRendezvous.Deficiency
 public import TruthMines.Results.TripleRendezvous.Agreement
 
@@ -20,6 +21,8 @@ output, at the cost of omitting only a few points of that image.
 
 open TruthMines.Core.Automata
 open Finset
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.TripleRendezvous
 

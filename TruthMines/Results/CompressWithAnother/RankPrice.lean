@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.CompressWithAnother.Independent
 
 /-!
@@ -15,6 +16,8 @@ image can be grown and then tested against any second word.
 @[expose] public section
 
 open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.CompressWithAnother
 

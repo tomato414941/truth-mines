@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TripleRendezvous.EdgeCounts
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 /-!
 # Agreement on a dense part of the complementary edges
@@ -18,6 +18,8 @@ omit some fibers.
 
 open Finset
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.TripleRendezvous
 

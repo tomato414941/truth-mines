@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.CompressWithAnother.Reachable
 public import TruthMines.Results.DenseCompression.Packing
 
@@ -18,6 +19,8 @@ only in the defect of the original set.
 open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
   TruthMines.Results.CompressWithAnother
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.DenseCompression
 

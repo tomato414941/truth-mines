@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.DenseCompression.Sparsity
 public import TruthMines.Results.TripleRendezvous.Packing
 
@@ -16,6 +17,8 @@ of size proportional to m.
 
 open Finset TruthMines.Results.TripleRendezvous
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.DenseCompression
 

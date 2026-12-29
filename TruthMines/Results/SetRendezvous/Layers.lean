@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.SetRendezvous.Capacity
 
 /-!
@@ -15,6 +16,8 @@ destination. Each unit has its own pair-distance constraint. Reserve
 
 open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.SetRendezvous.Column
 

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Automata.MergeGraph
-public import TruthMines.Results.TripleRendezvous.EdgeCounts
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 /-!
 # Uncrossing rectangles of slowly merging pairs
@@ -14,7 +14,7 @@ large, without iterating intersections of cliques.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
+open Finset TruthMines.Core.Automata TruthMines.Core.Combinatorics.FiniteRelationCounting
 open scoped Classical
 
 namespace TruthMines.Results.FourRendezvous

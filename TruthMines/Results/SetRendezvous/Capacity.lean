@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.TripleRendezvous.ReachablePairs
 
 /-!
@@ -18,6 +19,8 @@ to reach `y` can be different in every row.
 
 open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.SetRendezvous
 

@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.CompressWithAnother.Closure
 public import TruthMines.Results.TripleRendezvous.ReachablePairs
 
@@ -17,6 +18,8 @@ cover the images of `R` under arbitrary words.
 
 open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.CompressWithAnother
 

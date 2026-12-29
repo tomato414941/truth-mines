@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Algebra.BigOperators.Ring.Finset
-public import TruthMines.Results.TripleRendezvous.EdgeCounts
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 /-!
 # A packing bound for sets of small internal degree
@@ -18,6 +18,8 @@ of short images.
 
 open Finset
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.TripleRendezvous
 

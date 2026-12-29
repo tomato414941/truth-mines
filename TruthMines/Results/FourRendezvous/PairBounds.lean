@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 public import TruthMines.Results.FourRendezvous.Degree
 public import TruthMines.Results.CompressWithAnother.Reachable
 
@@ -17,6 +18,8 @@ the slow degree of every vertex of the whole automaton.
 open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
   TruthMines.Results.CompressWithAnother
 open scoped Classical
+
+open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 namespace TruthMines.Results.FourRendezvous
 

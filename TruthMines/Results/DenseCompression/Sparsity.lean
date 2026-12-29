@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.DenseCompression.Growth
-public import TruthMines.Results.TripleRendezvous.EdgeCounts
+public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 
 /-!
 # Sparsity in the defect scale
@@ -14,7 +14,7 @@ of the high-degree vertices before applying the word giving that image.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Results.TripleRendezvous
+open Finset TruthMines.Core.Automata TruthMines.Core.Combinatorics.FiniteRelationCounting
 open scoped Classical
 
 namespace TruthMines.Results.DenseCompression
