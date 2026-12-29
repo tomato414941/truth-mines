@@ -57,17 +57,12 @@ theorem wedgeCovector_leftWedge_pair {W : Type*} [NormedAddCommGroup W] [NormedS
   have hξ := DFunLike.congr_fun (wedgeCovector_leftWedge_one ξ (leftWedge η z)) v
   rw [TorusHodgeRiemann.covector_cast_eval (Nat.add_comm 1 (n + 1))] at hξ
   rw [← hξ]
-  have hrcast : ∀ {m₁ m₂ : ℕ} (hm : m₁ = m₂) (w : W [⋀^Fin m₁]→L[ℝ] ℂ)
-      (u₁ : Fin (1 + m₂) → W) (u₂ : Fin (1 + m₁) → W),
-      (∀ j : Fin (1 + m₁), u₁ (finCongr (congrArg (1 + ·) hm) j) = u₂ j) →
-      wedgeCovector (leftWedge ξ (TorusLefschetz.unitCov (E := W)))
-        (cast (congrArg (fun m => W [⋀^Fin m]→L[ℝ] ℂ) hm) w) u₁ =
-        wedgeCovector (leftWedge ξ (TorusLefschetz.unitCov (E := W))) w u₂ := by
-    intro m₁ m₂ hm w u₁ u₂ hu
-    subst hm
-    congr 1; funext j; exact hu j
-  exact hrcast (Nat.add_comm n 1) (leftWedge η z) _ _
-    (fun j => by apply congrArg v; apply Fin.ext; simp)
+  rw [wedge_cast_right_eval (Nat.add_comm n 1)]
+  congr 1
+  funext j
+  apply congrArg v
+  apply Fin.ext
+  simp
 
 end
 

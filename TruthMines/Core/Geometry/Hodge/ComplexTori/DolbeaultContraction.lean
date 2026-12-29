@@ -18,8 +18,9 @@ On a complex vector space `E` and compact complex torus `ComplexTorus L = E ⧸ 
 constructs the holomorphic `(1, 0)`-interior contraction `ι_z` (`holomorphicInterior`), dual to
 the antiholomorphic insertion `TorusDolbeaultSymbols.antiInterior`:
 
-1. `holomorphicInterior`: the `(1, 0)`-part `DerivativeTypes.plusPart a.curryLeft z` of covector
-   insertion, complex-linear in both `z : E` and `a : Alt (k + 1) E`, bounded by `‖a‖ * ‖z‖`
+1. `holomorphicInterior`: the explicit `(1, 0)`-projection of covector insertion, equal to
+   `DerivativeTypes.plusPart a.curryLeft z` under compatible scalar actions
+   (`holomorphicInterior_eq_plusPart`), complex-linear in both `z : E` and `a : Alt (k + 1) E`, bounded by `‖a‖ * ‖z‖`
    (`holomorphicInteriorCLM`), lowering Hodge weight `(p + 1, q) → (p, q)`
    (`holomorphicInterior_weight`), annihilating `(0, k + 1)`-covectors
    (`holomorphicInterior_antiholomorphic_zero`), satisfying `ι_z (ι_w a) = - ι_w (ι_z a)` and
@@ -67,17 +68,23 @@ public theorem holomorphicInterior_eq {k : ℕ} (z : E) (a : Alt (k + 1) E) :
     holomorphicInterior z a =
       (1 / 2 : ℂ) • (a.curryLeft z - Complex.I • a.curryLeft (Complex.I • z)) := rfl
 
+/-- With compatible scalar actions the pointwise projection is exactly the
+original complex-linear part of covector insertion. -/
+public theorem holomorphicInterior_eq_plusPart {k : ℕ} (z : E) (a : Alt (k + 1) E) :
+    holomorphicInterior z a = DerivativeTypes.plusPart a.curryLeft z := by
+  rw [holomorphicInterior_eq, DerivativeTypes.plusPart_apply]
+
 /-- `holomorphicInterior` is complex-linear in the tangent vector `z : E`. -/
 @[simp]
 public theorem holomorphicInterior_smul_vec {k : ℕ} (c : ℂ) (z : E) (a : Alt (k + 1) E) :
     holomorphicInterior (c • z) a = c • holomorphicInterior z a := by
-  simpa only [holomorphicInterior_eq, DerivativeTypes.plusPart_apply] using
+  simpa only [holomorphicInterior_eq_plusPart] using
     (DerivativeTypes.plusPart_complex_smul a.curryLeft c z)
 
 @[simp]
 public theorem holomorphicInterior_add_vec {k : ℕ} (z₁ z₂ : E) (a : Alt (k + 1) E) :
     holomorphicInterior (z₁ + z₂) a = holomorphicInterior z₁ a + holomorphicInterior z₂ a := by
-  simpa only [holomorphicInterior_eq, DerivativeTypes.plusPart_apply] using
+  simpa only [holomorphicInterior_eq_plusPart] using
     ((DerivativeTypes.plusPart a.curryLeft).map_add z₁ z₂)
 
 omit [IsScalarTower ℝ ℂ E] in
