@@ -59,10 +59,6 @@ theorem wedgeCovector_leftWedge_pair {W : Type*} [NormedAddCommGroup W] [NormedS
   rw [← hξ]
   rw [wedge_cast_right_eval (Nat.add_comm n 1)]
   congr 1
-  funext j
-  apply congrArg v
-  apply Fin.ext
-  simp
 
 end
 
