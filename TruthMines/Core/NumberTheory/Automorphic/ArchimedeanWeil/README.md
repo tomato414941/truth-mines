@@ -51,7 +51,8 @@ Tate's archimedean local zeta integrals and functional equation on the convergen
   `realWeilAbEquiv : Abelianization RealWeil ≃ₜ* ℝˣ`, Weil norms, and universal
   character factorization.
 - [Representations.lean](Representations.lean): Continuity, boundedness, and
-  unitarizability for `Representation ℂ G V`; canonical representations `χ_{n, t}`,
+  unitarizability for `Representation ℂ G V` (proving `IsUnitarizableRep` implies
+  boundedness, which implies semisimplicity); canonical representations `χ_{n, t}`,
   `η̃_{δ, t}`, and `I(n, t)` (with explicit `coind` and `ind` isomorphisms);
   classification of irreducible and semisimple continuous finite-dimensional complex
   representations of `W_ℂ` and `W_ℝ`; restriction, induction, norm twists,

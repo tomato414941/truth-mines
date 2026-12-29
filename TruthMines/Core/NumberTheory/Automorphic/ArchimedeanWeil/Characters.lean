@@ -39,31 +39,6 @@ open scoped Topology ComplexConjugate
 
 namespace TruthMines.Core.NumberTheory.Automorphic.ArchimedeanWeil
 
-/-! ### Normalized archimedean absolute values -/
-
-/-- Normalized complex archimedean absolute value `|z|_ℂ = |z|² = z z̄`. -/
-def normAbsC (z : ℂ) : ℝ := Complex.normSq z
-
-@[simp] lemma normAbsC_eq_norm_sq (z : ℂ) : normAbsC z = ‖z‖ ^ 2 := by
-  simp [normAbsC, Complex.normSq_eq_norm_sq]
-
-@[simp] lemma normAbsC_one : normAbsC 1 = 1 := by simp [normAbsC]
-
-lemma normAbsC_mul (z w : ℂ) : normAbsC (z * w) = normAbsC z * normAbsC w :=
-  Complex.normSq_mul z w
-
-lemma normAbsC_inv (z : ℂ) : normAbsC z⁻¹ = (normAbsC z)⁻¹ :=
-  Complex.normSq_inv z
-
-lemma normAbsC_pos {z : ℂ} (hz : z ≠ 0) : 0 < normAbsC z :=
-  Complex.normSq_pos.mpr hz
-
-@[simp] lemma normAbsC_conj (z : ℂ) : normAbsC (conj z) = normAbsC z :=
-  Complex.normSq_conj z
-
-lemma normAbsC_ofReal (x : ℝ) : normAbsC (x : ℂ) = |x| ^ 2 := by
-  simp [normAbsC, Complex.normSq_ofReal, sq]
-
 /-! ### Unitarity predicates -/
 
 /-- A multiplicative character `χ : G →* ℂˣ` is unitary if it takes values in the unit circle. -/
@@ -557,21 +532,6 @@ lemma realChar_injective : Function.Injective (Function.uncurry realChar) := by
 
 /-! ### Quasicharacters of `ℂˣ` -/
 
-/-- Complex conjugation on `ℂˣ`. -/
-noncomputable def conjUnit (z : ℂˣ) : ℂˣ :=
-  Units.mk0 (conj (z : ℂ)) (by simp)
-
-@[simp] lemma conjUnit_coe (z : ℂˣ) : (conjUnit z : ℂ) = conj (z : ℂ) := rfl
-
-lemma conjUnit_mul (z w : ℂˣ) : conjUnit (z * w) = conjUnit z * conjUnit w := by
-  ext; simp [map_mul]
-
-lemma conjUnit_inv (z : ℂˣ) : conjUnit z⁻¹ = (conjUnit z)⁻¹ := by
-  ext; simp [map_inv₀]
-
-@[simp] lemma conjUnit_conjUnit (z : ℂˣ) : conjUnit (conjUnit z) = z := by
-  ext; simp
-
 /-- The complex quasicharacter `χ_{n, t}(z) = (z / ‖z‖)^n |z|^{2t}` as a homomorphism `ℂˣ →* ℂˣ`,
 defined globally without branch cuts. -/
 noncomputable def complexChar (n : ℤ) (t : ℂ) : ℂˣ →* ℂˣ where
@@ -595,18 +555,20 @@ noncomputable def complexChar (n : ℤ) (t : ℂ) : ℂˣ →* ℂˣ where
       ((z : ℂ) / ‖(z : ℂ)‖) ^ n * Complex.exp (2 * t * Real.log ‖(z : ℂ)‖) := rfl
 
 lemma complexChar_coe_eq_cpow (n : ℤ) (t : ℂ) (z : ℂˣ) :
-    (complexChar n t z : ℂ) = ((z : ℂ) / ‖(z : ℂ)‖) ^ n * ((normAbsC (z : ℂ) : ℝ) : ℂ) ^ t := by
-  have hz : normAbsC (z : ℂ) ≠ 0 := (normAbsC_pos z.ne_zero).ne'
+    (complexChar n t z : ℂ) = ((z : ℂ) / ‖(z : ℂ)‖) ^ n * ((Complex.normSq (z : ℂ) : ℝ) : ℂ) ^ t := by
+  have hz : Complex.normSq (z : ℂ) ≠ 0 := (Complex.normSq_pos.mpr z.ne_zero).ne'
   rw [complexChar_coe, Complex.cpow_def_of_ne_zero (by exact_mod_cast hz)]
   congr 2
-  rw [← Complex.ofReal_log (normAbsC_pos z.ne_zero).le, normAbsC_eq_norm_sq,
+  rw [← Complex.ofReal_log (Complex.normSq_pos.mpr z.ne_zero).le, Complex.normSq_eq_norm_sq,
     Real.log_pow]
   push_cast; ring
 
-lemma complexChar_conjUnit (n : ℤ) (t : ℂ) (z : ℂˣ) :
-    complexChar n t (conjUnit z) = complexChar (-n) t z := by
+lemma complexChar_star (n : ℤ) (t : ℂ) (z : ℂˣ) :
+    complexChar n t (star z) = complexChar (-n) t z := by
   ext
-  simp only [complexChar_coe, conjUnit_coe, Complex.norm_conj]
+  simp only [complexChar_coe]
+  change (conj (z : ℂ) / ‖conj (z : ℂ)‖) ^ n * Complex.exp (2 * t * Real.log ‖conj (z : ℂ)‖) = _
+  simp only [Complex.norm_conj]
   have hz : (z : ℂ) ≠ 0 := z.ne_zero
   have hn : (‖(z : ℂ)‖ : ℂ) ≠ 0 := by exact_mod_cast norm_ne_zero_iff.mpr hz
   have hunit : conj (z : ℂ) / (‖(z : ℂ)‖ : ℂ) = ((z : ℂ) / (‖(z : ℂ)‖ : ℂ))⁻¹ := by

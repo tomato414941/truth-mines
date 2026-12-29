@@ -283,10 +283,10 @@ lemma norm_epsFactorIrredR2_half (n : ℤ) {t : ℂ} (ht : t.re = 0) (a : ℝˣ)
 -- Additive-character scaling (Tate 1979, §3.4.5)
 lemma epsFactorIrredC_scale (n : ℤ) (t s : ℂ) (a : ℂˣ) :
     epsFactorIrredC n t s a =
-      detIrredC (n, t) a * ((normAbsC (a : ℂ) : ℝ) : ℂ) ^ (s - 1 / 2) *
+      detIrredC (n, t) a * ((Complex.normSq (a : ℂ) : ℝ) : ℂ) ^ (s - 1 / 2) *
         epsFactorIrredC n t s 1 := by
   simp only [epsFactorIrredC, detIrredC, map_one, Units.val_one, one_mul,
-    complexChar_coe, normAbsC_eq_norm_sq]
+    complexChar_coe, Complex.normSq_eq_norm_sq]
   rw [Complex.cpow_def_of_ne_zero (by exact_mod_cast (sq_pos_of_pos (norm_pos_iff.mpr a.ne_zero)).ne'),
     ← Complex.ofReal_log (sq_nonneg _), Real.log_pow]
   have hexp : Complex.exp (2 * (s + t - 1 / 2) * (Real.log ‖(a : ℂ)‖ : ℂ)) =
@@ -1096,7 +1096,7 @@ theorem epsFactorMultisetR_twist (m : Multiset IrredParamR) (s s₀ : ℂ) (a : 
 -- Additive-character scaling (Tate 1979, §3.4.5)
 theorem epsFactorMultisetC_scale (m : Multiset IrredParamC) (s : ℂ) (a : ℂˣ) :
     epsFactorMultisetC m s a =
-      detMultisetC m a * (((normAbsC (a : ℂ) : ℝ) : ℂ) ^ (s - 1 / 2)) ^ m.card *
+      detMultisetC m a * (((Complex.normSq (a : ℂ) : ℝ) : ℂ) ^ (s - 1 / 2)) ^ m.card *
         epsFactorMultisetC m s 1 := by
   induction m using Multiset.induction_on with
   | empty => simp
@@ -1405,7 +1405,7 @@ noncomputable def sgnTwistR_repR2_equiv (n : ℤ) (t : ℂ) :
       rcases realWeil_cases w with ⟨z, rfl⟩ | ⟨z, rfl⟩
       · have hs : signC (recR (complexToRealWeil z) : ℝ) = 1 := by
           rw [recR_complexToRealWeil]
-          rw [signC, ite_eq_right (not_lt.mpr (normAbsC_pos z.ne_zero).le)]
+          rw [signC, ite_eq_right (not_lt.mpr (Complex.normSq_pos.mpr z.ne_zero).le)]
         fin_cases i
         · change signC (recR (complexToRealWeil z) : ℝ) * (repR2 n t (complexToRealWeil z) v 0) =
             repR2 n t (complexToRealWeil z) ![v 0, -v 1] 0
@@ -1415,7 +1415,7 @@ noncomputable def sgnTwistR_repR2_equiv (n : ℤ) (t : ℂ) :
           rw [hs, one_mul]; simp [repR2_complexToRealWeil]
       · have hs : signC (recR (weilJ * complexToRealWeil z) : ℝ) = -1 := by
           rw [recR_weilJ_mul]
-          rw [signC, ite_eq_left (neg_lt_zero.mpr (normAbsC_pos z.ne_zero))]
+          rw [signC, ite_eq_left (neg_lt_zero.mpr (Complex.normSq_pos.mpr z.ne_zero))]
         fin_cases i
         · change signC (recR (weilJ * complexToRealWeil z) : ℝ) *
             (repR2 n t (weilJ * complexToRealWeil z) v 0) = _
@@ -2134,14 +2134,14 @@ lemma isContinuousRep_normTwistC {V : Type*} [AddCommGroup V] [Module ℂ V]
     IsContinuousRep (normTwistC s ρ) := fun v => by
   have hw : Continuous weilNormC := by
     have : weilNormC = fun z : ComplexWeil => ‖(z : ℂ)‖ ^ 2 := by
-      funext z; exact normAbsC_eq_norm_sq (z : ℂ)
+      funext z; exact Complex.normSq_eq_norm_sq (z : ℂ)
     rw [this]
     exact (continuous_norm.comp Units.continuous_val).pow 2
   have hc : Continuous fun z : ComplexWeil =>
       Complex.exp (s * (Real.log (weilNormC z) : ℂ)) :=
     Complex.continuous_exp.comp
       (continuous_const.mul (Complex.continuous_ofReal.comp
-        (hw.log fun z => (normAbsC_pos z.ne_zero).ne')))
+        (hw.log fun z => (Complex.normSq_pos.mpr z.ne_zero).ne')))
   exact hc.smul (h v)
 
 lemma isContinuousRep_normTwistR {V : Type*} [AddCommGroup V] [Module ℂ V]
@@ -2620,7 +2620,7 @@ theorem epsFactorC_scale {V : Type*} [AddCommGroup V] [Module ℂ V]
     (hss : ρ.IsSemisimpleRepresentation) (s : ℂ) (a : ℂˣ) :
     epsFactorC ρ hcont hss s a =
       LinearMap.det (ρ a) *
-        (((normAbsC (a : ℂ) : ℝ) : ℂ) ^ (s - 1 / 2)) ^ Module.finrank ℂ V *
+        (((Complex.normSq (a : ℂ) : ℝ) : ℂ) ^ (s - 1 / 2)) ^ Module.finrank ℂ V *
         epsFactorC ρ hcont hss s 1 := by
   rw [epsFactorC, epsFactorC, epsFactorMultisetC_scale,
     detMultisetC_paramOfRepC, card_paramOfRepC]

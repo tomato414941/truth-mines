@@ -150,12 +150,12 @@ lemma weilJ_mul_self : weilJ * weilJ = complexToRealWeil (-1) := by
   simp
 
 lemma weilJ_mul_complexToRealWeil_mul_inv (z : ComplexWeil) :
-    weilJ * complexToRealWeil z * weilJ⁻¹ = complexToRealWeil (conjUnit z) := by
+    weilJ * complexToRealWeil z * weilJ⁻¹ = complexToRealWeil (star z) := by
   apply Subtype.ext; apply Units.ext
   exact quatJ_conj_coeComplex (z : ℂ)
 
 lemma complexToRealWeil_mul_weilJ (z : ComplexWeil) :
-    complexToRealWeil z * weilJ = weilJ * complexToRealWeil (conjUnit z) := by
+    complexToRealWeil z * weilJ = weilJ * complexToRealWeil (star z) := by
   apply Subtype.ext; apply Units.ext
   exact coeComplex_mul_quatJ (z : ℂ)
 
@@ -243,7 +243,7 @@ noncomputable def galoisProj : RealWeil →* ℤˣ where
     rcases realWeil_cases b with ⟨zb, rfl⟩ | ⟨zb, rfl⟩
     · rw [← map_mul, hc, hc, hc, mul_one]
     · have hmul : complexToRealWeil za * (weilJ * complexToRealWeil zb) =
-          weilJ * complexToRealWeil (conjUnit za * zb) := by
+          weilJ * complexToRealWeil (star za * zb) := by
         rw [← mul_assoc, complexToRealWeil_mul_weilJ, mul_assoc, ← map_mul]
       rw [hmul, hj, hc, hj, one_mul]
     · have hmul : weilJ * complexToRealWeil za * complexToRealWeil zb =
@@ -251,15 +251,15 @@ noncomputable def galoisProj : RealWeil →* ℤˣ where
         rw [mul_assoc, ← map_mul]
       rw [hmul, hj, hj, hc, mul_one]
     · have hmul : (weilJ * complexToRealWeil za) * (weilJ * complexToRealWeil zb) =
-          complexToRealWeil (-1 * conjUnit za * zb) := by
+          complexToRealWeil (-1 * star za * zb) := by
         calc weilJ * complexToRealWeil za * (weilJ * complexToRealWeil zb)
             = weilJ * (complexToRealWeil za * weilJ) * complexToRealWeil zb := by group
-          _ = weilJ * (weilJ * complexToRealWeil (conjUnit za)) * complexToRealWeil zb := by
+          _ = weilJ * (weilJ * complexToRealWeil (star za)) * complexToRealWeil zb := by
               rw [complexToRealWeil_mul_weilJ]
-          _ = (weilJ * weilJ) * complexToRealWeil (conjUnit za) * complexToRealWeil zb := by group
-          _ = complexToRealWeil (-1) * complexToRealWeil (conjUnit za) * complexToRealWeil zb := by
+          _ = (weilJ * weilJ) * complexToRealWeil (star za) * complexToRealWeil zb := by group
+          _ = complexToRealWeil (-1) * complexToRealWeil (star za) * complexToRealWeil zb := by
               rw [weilJ_mul_self]
-          _ = complexToRealWeil (-1 * conjUnit za * zb) := by
+          _ = complexToRealWeil (-1 * star za * zb) := by
               rw [← map_mul, ← map_mul]
       rw [hmul, hc, hj, hj]; decide
 
@@ -352,20 +352,22 @@ theorem not_split_realWeil : ¬ ∃ s : ℤˣ →* RealWeil, galoisProj.comp s =
     exact absurd hpi (by decide)
   · rw [hz] at hsq
     have hq : ((weilJ * complexToRealWeil z) * (weilJ * complexToRealWeil z)) =
-        complexToRealWeil (-(conjUnit z * z)) := by
+        complexToRealWeil (-(star z * z)) := by
       calc weilJ * complexToRealWeil z * (weilJ * complexToRealWeil z)
           = weilJ * (complexToRealWeil z * weilJ) * complexToRealWeil z := by group
-        _ = weilJ * (weilJ * complexToRealWeil (conjUnit z)) * complexToRealWeil z := by
+        _ = weilJ * (weilJ * complexToRealWeil (star z)) * complexToRealWeil z := by
             rw [complexToRealWeil_mul_weilJ]
-        _ = (weilJ * weilJ) * complexToRealWeil (conjUnit z) * complexToRealWeil z := by group
-        _ = complexToRealWeil (-1) * complexToRealWeil (conjUnit z) * complexToRealWeil z := by
+        _ = (weilJ * weilJ) * complexToRealWeil (star z) * complexToRealWeil z := by group
+        _ = complexToRealWeil (-1) * complexToRealWeil (star z) * complexToRealWeil z := by
             rw [weilJ_mul_self]
-        _ = complexToRealWeil (-1 * conjUnit z * z) := by rw [← map_mul, ← map_mul]
-        _ = complexToRealWeil (-(conjUnit z * z)) := by congr 1; simp
+        _ = complexToRealWeil (-1 * star z * z) := by rw [← map_mul, ← map_mul]
+        _ = complexToRealWeil (-(star z * z)) := by congr 1; simp
     rw [hq] at hsq
-    have hc : (-(conjUnit z * z) : ComplexWeil) = 1 := complexToRealWeil_injective (by simpa using hsq)
+    have hc : (-(star z * z) : ComplexWeil) = 1 := complexToRealWeil_injective (by simpa using hsq)
     have h1 : -(conj (z : ℂ) * (z : ℂ)) = 1 := by
-      simpa [Units.val_neg, Units.val_mul, conjUnit_coe] using congrArg Units.val hc
+      have hv := congrArg Units.val hc
+      simp only [Units.val_neg, Units.val_mul, Units.val_one] at hv
+      simpa using hv
     have hre : (-(conj (z : ℂ) * (z : ℂ))).re = 1 := congrArg Complex.re h1
     rw [Complex.neg_re, Complex.conj_mul'] at hre
     have hre' : -(‖(z : ℂ)‖ ^ 2) = 1 := by
@@ -380,8 +382,8 @@ theorem not_split_realWeil : ¬ ∃ s : ℤˣ →* RealWeil, galoisProj.comp s =
 def recC : ComplexWeil →* ℂˣ := MonoidHom.id _
 
 private lemma quat_normSq_coeComplex (z : ℂ) :
-    Quaternion.normSq (z : Quaternion ℝ) = normAbsC z := by
-  simp [Quaternion.normSq_def', normAbsC, Complex.normSq_apply, sq]
+    Quaternion.normSq (z : Quaternion ℝ) = Complex.normSq z := by
+  simp [Quaternion.normSq_def', Complex.normSq_apply, sq]
 
 /-- The real local reciprocity map `rec_ℝ(q) = π(q) · Nrd(q) : W_ℝ →* ℝˣ`. -/
 noncomputable def recR : RealWeil →* ℝˣ where
@@ -404,7 +406,7 @@ noncomputable def recR : RealWeil →* ℝˣ where
     (recR w : ℝ) = (galoisProj w : ℝ) * Quaternion.normSq w.val.val := rfl
 
 @[simp] lemma recR_complexToRealWeil (z : ComplexWeil) :
-    (recR (complexToRealWeil z) : ℝ) = normAbsC (z : ℂ) := by
+    (recR (complexToRealWeil z) : ℝ) = Complex.normSq (z : ℂ) := by
   rw [recR_coe, galoisProj_complexToRealWeil, complexToRealWeil_val, quat_normSq_coeComplex]
   simp
 
@@ -415,12 +417,12 @@ noncomputable def recR : RealWeil →* ℝˣ where
   rw [quatJ_normSq]; norm_num
 
 lemma recR_weilJ_mul (z : ComplexWeil) :
-    (recR (weilJ * complexToRealWeil z) : ℝ) = -normAbsC (z : ℂ) := by
+    (recR (weilJ * complexToRealWeil z) : ℝ) = -Complex.normSq (z : ℂ) := by
   rw [map_mul, Units.val_mul, recR_weilJ, recR_complexToRealWeil]
   simp
 
 /-- The complex Weil norm `‖z‖_{W_ℂ} = |z|_ℂ = |z|²`. -/
-def weilNormC (z : ComplexWeil) : ℝ := normAbsC (z : ℂ)
+def weilNormC (z : ComplexWeil) : ℝ := Complex.normSq (z : ℂ)
 
 /-- The real Weil norm `‖w‖_{W_ℝ} = |rec_ℝ(w)|_ℝ = Nrd(w)`. -/
 noncomputable def weilNormR (w : RealWeil) : ℝ := |(recR w : ℝ)|
@@ -431,7 +433,7 @@ lemma weilNormR_eq_normSq (w : RealWeil) : weilNormR w = Quaternion.normSq w.val
 
 @[simp] lemma weilNormR_complexToRealWeil (z : ComplexWeil) :
     weilNormR (complexToRealWeil z) = weilNormC z := by
-  rw [weilNormR, recR_complexToRealWeil, weilNormC, abs_of_pos (normAbsC_pos z.ne_zero)]
+  rw [weilNormR, recR_complexToRealWeil, weilNormC, abs_of_pos (Complex.normSq_pos.mpr z.ne_zero)]
 
 @[simp] lemma weilNormR_weilJ : weilNormR weilJ = 1 := by
   simp [weilNormR]
@@ -454,12 +456,12 @@ lemma recR_surjective : Function.Surjective recR := by
       (by exact_mod_cast (Real.sqrt_pos.mpr (neg_pos.mpr hr)).ne')), ?_⟩
     apply Units.ext
     rw [recR_weilJ_mul]
-    simp [Real.sq_sqrt (neg_pos.mpr hr).le]
+    simp [Complex.normSq_ofReal, Real.mul_self_sqrt (neg_pos.mpr hr).le]
   · refine ⟨complexToRealWeil (Units.mk0 (Real.sqrt r : ℂ)
       (by exact_mod_cast (Real.sqrt_pos.mpr hr).ne')), ?_⟩
     apply Units.ext
     rw [recR_complexToRealWeil]
-    simp [Real.sq_sqrt hr.le]
+    simp [Complex.normSq_ofReal, Real.mul_self_sqrt hr.le]
 
 lemma isOpenMap_recR : IsOpenMap recR := by
   intro U hU
@@ -502,10 +504,10 @@ lemma isOpenMap_recR : IsOpenMap recR := by
       (by show (0 : ℝ) < (recR w : ℝ) / (recR w : ℝ); rw [hdiv1]; exact one_pos)] with t ht hpos
   refine ⟨f ⟨(t : ℝ) / (recR w : ℝ), hpos⟩, hVU ht, ?_⟩
   apply Units.ext
-  have hsq : normAbsC ((Real.sqrt ((t : ℝ) / (recR w : ℝ)) : ℝ) : ℂ) = (t : ℝ) / (recR w : ℝ) := by
-    rw [normAbsC_ofReal, sq_abs, Real.sq_sqrt hpos.le]
+  have hsq : Complex.normSq ((Real.sqrt ((t : ℝ) / (recR w : ℝ)) : ℝ) : ℂ) = (t : ℝ) / (recR w : ℝ) := by
+    rw [Complex.normSq_ofReal, Real.mul_self_sqrt hpos.le]
   calc (recR (f ⟨(t : ℝ) / (recR w : ℝ), hpos⟩) : ℝ)
-      = (recR w : ℝ) * normAbsC ((Real.sqrt ((t : ℝ) / (recR w : ℝ)) : ℝ) : ℂ) := by
+      = (recR w : ℝ) * Complex.normSq ((Real.sqrt ((t : ℝ) / (recR w : ℝ)) : ℝ) : ℂ) := by
         dsimp only [f, posScale]
         rw [map_mul, Units.val_mul, recR_complexToRealWeil]
         rfl
@@ -519,10 +521,10 @@ theorem ker_recR_eq_commutator : recR.ker = commutator RealWeil := by
     rw [MonoidHom.mem_ker] at hw
     rcases realWeil_cases w with ⟨z, rfl⟩ | ⟨z, rfl⟩
     · have hnorm : ‖(z : ℂ)‖ = 1 := by
-        have h1 : normAbsC (z : ℂ) = 1 := by
+        have h1 : Complex.normSq (z : ℂ) = 1 := by
           have := congrArg Units.val hw
           rwa [recR_complexToRealWeil, Units.val_one] at this
-        rw [normAbsC_eq_norm_sq] at h1
+        rw [Complex.normSq_eq_norm_sq] at h1
         nlinarith [norm_nonneg (z : ℂ)]
       let u : ComplexWeil := Units.mk0 (Complex.exp (Complex.I * ((Complex.arg (z : ℂ) / 2 : ℝ) : ℂ)))
         (Complex.exp_ne_zero _)
@@ -534,7 +536,9 @@ theorem ker_recR_eq_commutator : recR.ker = commutator RealWeil := by
           weilJ_mul_complexToRealWeil_mul_inv, ← map_mul]
         congr 1
         apply Units.ext
-        simp only [u, Units.val_mul, conjUnit_coe, Units.val_inv_eq_inv_val, Units.val_mk0]
+        simp only [u, Units.val_mul, Units.val_mk0]
+        change Complex.exp (Complex.I * ((Complex.arg (z : ℂ) / 2 : ℝ) : ℂ)) *
+          conj (Complex.exp (Complex.I * ((Complex.arg (z : ℂ) / 2 : ℝ) : ℂ)))⁻¹ = (z : ℂ)
         rw [show conj (Complex.exp (Complex.I * ((Complex.arg (z : ℂ) / 2 : ℝ) : ℂ)))⁻¹ =
             Complex.exp (Complex.I * ((Complex.arg (z : ℂ) / 2 : ℝ) : ℂ)) by
           rw [map_inv₀, ← Complex.exp_conj, ← Complex.exp_neg]
@@ -545,10 +549,10 @@ theorem ker_recR_eq_commutator : recR.ker = commutator RealWeil := by
         simpa [hnorm] using Complex.norm_mul_exp_arg_mul_I (z : ℂ)
       rw [← hcomm]
       exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-    · have h1 : -normAbsC (z : ℂ) = 1 := by
+    · have h1 : -Complex.normSq (z : ℂ) = 1 := by
         have := congrArg Units.val hw
         rwa [recR_weilJ_mul, Units.val_one] at this
-      linarith [normAbsC_pos z.ne_zero]
+      linarith [Complex.normSq_pos.mpr z.ne_zero]
   · rw [commutator_def, Subgroup.commutator_le]
     intro a _ b _
     rw [MonoidHom.mem_ker, commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv]
@@ -562,16 +566,16 @@ theorem ker_recR_eq_circle :
   · intro hw
     rcases realWeil_cases w with ⟨z, rfl⟩ | ⟨z, rfl⟩
     · refine ⟨z, rfl, ?_⟩
-      have h1 : normAbsC (z : ℂ) = 1 := by
+      have h1 : Complex.normSq (z : ℂ) = 1 := by
         have := congrArg Units.val hw; rwa [recR_complexToRealWeil, Units.val_one] at this
-      rw [normAbsC_eq_norm_sq] at h1
+      rw [Complex.normSq_eq_norm_sq] at h1
       nlinarith [norm_nonneg (z : ℂ)]
-    · have h1 : -normAbsC (z : ℂ) = 1 := by
+    · have h1 : -Complex.normSq (z : ℂ) = 1 := by
         have := congrArg Units.val hw; rwa [recR_weilJ_mul, Units.val_one] at this
-      linarith [normAbsC_pos z.ne_zero]
+      linarith [Complex.normSq_pos.mpr z.ne_zero]
   · rintro ⟨z, rfl, hnorm⟩
     apply Units.ext
-    rw [recR_complexToRealWeil, normAbsC_eq_norm_sq, hnorm]; norm_num
+    rw [recR_complexToRealWeil, Complex.normSq_eq_norm_sq, hnorm]; norm_num
 
 theorem isClosed_commutator_realWeil : IsClosed (commutator RealWeil : Set RealWeil) := by
   rw [← ker_recR_eq_commutator]

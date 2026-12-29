@@ -17,11 +17,13 @@ import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!
-# Classification of Continuous Finite-Dimensional Complex Representations of `W_ℂ` and `W_ℝ`
+# Classification of Irreducible and Semisimple Continuous Finite-Dimensional Complex Representations of `W_ℂ` and `W_ℝ`
 
 This module defines continuity and boundedness for `Representation ℂ G V`, constructs
 the canonical representations `χ_{n, t}` of `W_ℂ`, `η̃_{δ, t}` and `I(n, t)` of `W_ℝ`,
-and proves Theorems 3.3, 3.4, and 3.5 following:
+and proves the classification of irreducible and semisimple continuous
+finite-dimensional complex representations (along with multiset Langlands parameter
+bijections and non-semisimple counterexamples) following:
 
 * A. W. Knapp, *Local Langlands Correspondence: The Archimedean Case*,
   Proc. Sympos. Pure Math. 55, Part 2 (1994), §2–§4.
@@ -272,11 +274,11 @@ noncomputable def repR2 (n : ℤ) (t : ℂ) : Representation ℂ RealWeil (Fin 2
         repR2Map_complexToRealWeil, repR2Map_complexToRealWeil]
       fin_cases i <;> simp [map_mul, mul_assoc]
     · have hmul : complexToRealWeil za * (weilJ * complexToRealWeil zb) =
-          weilJ * complexToRealWeil (conjUnit za * zb) := by
+          weilJ * complexToRealWeil (star za * zb) := by
         rw [← mul_assoc, complexToRealWeil_mul_weilJ, mul_assoc, ← map_mul]
       rw [hmul, repR2Map_weilJ_mul, Module.End.mul_apply,
         repR2Map_weilJ_mul, repR2Map_complexToRealWeil]
-      fin_cases i <;> simp [map_mul, complexChar_conjUnit, mul_assoc, mul_left_comm]
+      fin_cases i <;> simp [map_mul, complexChar_star, mul_assoc, mul_left_comm]
     · have hmul : weilJ * complexToRealWeil za * complexToRealWeil zb =
           weilJ * complexToRealWeil (za * zb) := by
         rw [mul_assoc, ← map_mul]
@@ -284,20 +286,20 @@ noncomputable def repR2 (n : ℤ) (t : ℂ) : Representation ℂ RealWeil (Fin 2
         repR2Map_complexToRealWeil, repR2Map_weilJ_mul]
       fin_cases i <;> simp [map_mul, mul_assoc, mul_left_comm]
     · have hmul : (weilJ * complexToRealWeil za) * (weilJ * complexToRealWeil zb) =
-          complexToRealWeil (-1 * conjUnit za * zb) := by
+          complexToRealWeil (-1 * star za * zb) := by
         calc weilJ * complexToRealWeil za * (weilJ * complexToRealWeil zb)
             = weilJ * (complexToRealWeil za * weilJ) * complexToRealWeil zb := by group
-          _ = weilJ * (weilJ * complexToRealWeil (conjUnit za)) * complexToRealWeil zb := by
+          _ = weilJ * (weilJ * complexToRealWeil (star za)) * complexToRealWeil zb := by
               rw [complexToRealWeil_mul_weilJ]
-          _ = (weilJ * weilJ) * complexToRealWeil (conjUnit za) * complexToRealWeil zb := by group
-          _ = complexToRealWeil (-1) * complexToRealWeil (conjUnit za) * complexToRealWeil zb := by
+          _ = (weilJ * weilJ) * complexToRealWeil (star za) * complexToRealWeil zb := by group
+          _ = complexToRealWeil (-1) * complexToRealWeil (star za) * complexToRealWeil zb := by
               rw [weilJ_mul_self]
-          _ = complexToRealWeil (-1 * conjUnit za * zb) := by rw [map_mul, map_mul]
+          _ = complexToRealWeil (-1 * star za * zb) := by rw [map_mul, map_mul]
       rw [hmul, repR2Map_complexToRealWeil, Module.End.mul_apply,
         repR2Map_weilJ_mul, repR2Map_weilJ_mul]
       fin_cases i
       · dsimp only [Fin.zero_eta, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.head_cons]
-        simp only [map_mul, Units.val_mul, complexChar_conjUnit, complexChar_neg_one]
+        simp only [map_mul, Units.val_mul, complexChar_star, complexChar_neg_one]
         ring
       · have hneg1 : (-1 : ℂ) ^ (-n) = (-1 : ℂ) ^ n := by
           rw [zpow_neg]
@@ -305,7 +307,7 @@ noncomputable def repR2 (n : ℤ) (t : ℂ) : Representation ℂ RealWeil (Fin 2
           · rw [show k + k = 2 * k by ring, zpow_mul]; norm_num
           · rw [zpow_add_one₀ (by norm_num : (-1 : ℂ) ≠ 0), zpow_mul]; norm_num
         dsimp only [Fin.mk_one, Matrix.cons_val_one, Matrix.head_cons, Matrix.cons_val_zero]
-        simp only [map_mul, Units.val_mul, complexChar_conjUnit, complexChar_neg_one, neg_neg, hneg1]
+        simp only [map_mul, Units.val_mul, complexChar_star, complexChar_neg_one, neg_neg, hneg1]
         ring
 
 @[simp] lemma repR2_complexToRealWeil (n : ℤ) (t : ℂ) (z : ComplexWeil) (v : Fin 2 → ℂ) :
@@ -488,9 +490,9 @@ noncomputable def repR2EquivCoind (n : ℤ) (t : ℂ) :
     rcases realWeil_cases w with ⟨zw, rfl⟩ | ⟨zw, rfl⟩
     · rw [← map_mul, hto_c, hto_c]; simp [repC, map_mul, mul_assoc]
     · have hmul : complexToRealWeil z * (weilJ * complexToRealWeil zw) =
-          weilJ * complexToRealWeil (conjUnit z * zw) := by
+          weilJ * complexToRealWeil (star z * zw) := by
         rw [← mul_assoc, complexToRealWeil_mul_weilJ, mul_assoc, ← map_mul]
-      rw [hmul, hto_j, hto_j]; simp [repC, map_mul, complexChar_conjUnit, mul_assoc, mul_left_comm]
+      rw [hmul, hto_j, hto_j]; simp [repC, map_mul, complexChar_star, mul_assoc, mul_left_comm]
   let eLin : (Fin 2 → ℂ) ≃ₗ[ℂ] Representation.coindV complexToRealWeil (repC n t) :=
     { toFun := fun v => ⟨toFun v, hmem v⟩
       map_add' := fun u v => by
@@ -523,15 +525,15 @@ noncomputable def repR2EquivCoind (n : ℤ) (t : ℂ) :
               f.1 (weilJ * complexToRealWeil z)
           rw [hto_j]
           have h1 : f.1 (weilJ * complexToRealWeil z) =
-              f.1 (complexToRealWeil (conjUnit z) * weilJ) := by
-            rw [complexToRealWeil_mul_weilJ, conjUnit_conjUnit]
-          rw [h1, f.2 (conjUnit z) weilJ]
+              f.1 (complexToRealWeil (star z) * weilJ) := by
+            rw [complexToRealWeil_mul_weilJ, star_star]
+          rw [h1, f.2 (star z) weilJ]
           have hsq : (-1 : ℂ) ^ n * (-1 : ℂ) ^ n = 1 := by
             rw [← zpow_add₀ (by norm_num : (-1 : ℂ) ≠ 0), show n + n = 2 * n by ring, zpow_mul]
             norm_num
           change (-1 : ℂ) ^ n * (complexChar (-n) t z : ℂ) * ((-1 : ℂ) ^ n * f.1 weilJ) =
-            (complexChar n t (conjUnit z) : ℂ) * f.1 weilJ
-          rw [complexChar_conjUnit]
+            (complexChar n t (star z) : ℂ) * f.1 weilJ
+          rw [complexChar_star]
           calc (-1 : ℂ) ^ n * (complexChar (-n) t z : ℂ) * ((-1 : ℂ) ^ n * f.1 weilJ)
               = ((-1 : ℂ) ^ n * (-1 : ℂ) ^ n) * ((complexChar (-n) t z : ℂ) * f.1 weilJ) := by ring
             _ = (complexChar (-n) t z : ℂ) * f.1 weilJ := by rw [hsq, one_mul] }
@@ -546,24 +548,24 @@ noncomputable def repR2EquivCoind (n : ℤ) (t : ℂ) :
   · rw [mul_assoc, ← map_mul, hto_j, hto_j, repR2_complexToRealWeil]
     simp [map_mul, mul_assoc]
   · have hmul : complexToRealWeil zw * (weilJ * complexToRealWeil zg) =
-        weilJ * complexToRealWeil (conjUnit zw * zg) := by
+        weilJ * complexToRealWeil (star zw * zg) := by
       rw [← mul_assoc, complexToRealWeil_mul_weilJ, mul_assoc, ← map_mul]
     rw [hmul, hto_c, hto_j, show (repR2 n t (weilJ * complexToRealWeil zg)) v =
       repR2Map n t (weilJ * complexToRealWeil zg) v from rfl, repR2Map_weilJ_mul]
-    simp [map_mul, complexChar_conjUnit, mul_assoc, mul_left_comm]
+    simp [map_mul, complexChar_star, mul_assoc, mul_left_comm]
   · have hmul : (weilJ * complexToRealWeil zw) * (weilJ * complexToRealWeil zg) =
-        complexToRealWeil (-1 * conjUnit zw * zg) := by
+        complexToRealWeil (-1 * star zw * zg) := by
       calc weilJ * complexToRealWeil zw * (weilJ * complexToRealWeil zg)
           = weilJ * (complexToRealWeil zw * weilJ) * complexToRealWeil zg := by group
-        _ = weilJ * (weilJ * complexToRealWeil (conjUnit zw)) * complexToRealWeil zg := by
+        _ = weilJ * (weilJ * complexToRealWeil (star zw)) * complexToRealWeil zg := by
             rw [complexToRealWeil_mul_weilJ]
-        _ = (weilJ * weilJ) * complexToRealWeil (conjUnit zw) * complexToRealWeil zg := by group
-        _ = complexToRealWeil (-1) * complexToRealWeil (conjUnit zw) * complexToRealWeil zg := by
+        _ = (weilJ * weilJ) * complexToRealWeil (star zw) * complexToRealWeil zg := by group
+        _ = complexToRealWeil (-1) * complexToRealWeil (star zw) * complexToRealWeil zg := by
             rw [weilJ_mul_self]
-        _ = complexToRealWeil (-1 * conjUnit zw * zg) := by rw [map_mul, map_mul]
+        _ = complexToRealWeil (-1 * star zw * zg) := by rw [map_mul, map_mul]
     rw [hmul, hto_j, hto_c, show (repR2 n t (weilJ * complexToRealWeil zg)) v =
       repR2Map n t (weilJ * complexToRealWeil zg) v from rfl, repR2Map_weilJ_mul]
-    simp only [map_mul, Units.val_mul, complexChar_conjUnit, complexChar_neg_one,
+    simp only [map_mul, Units.val_mul, complexChar_star, complexChar_neg_one,
       Matrix.cons_val_one, Matrix.cons_val_zero]
     ring
 
@@ -613,15 +615,15 @@ noncomputable def repR2ZeroEquiv (t : ℂ) :
         · simp
       right_inv := fun p => by ext <;> simp <;> ring }
     (fun g => by
-      have hlog : ∀ z : ComplexWeil, Real.log (normAbsC (z : ℂ)) = 2 * Real.log ‖(z : ℂ)‖ :=
-        fun z => by rw [normAbsC_eq_norm_sq, Real.log_pow]; ring
+      have hlog : ∀ z : ComplexWeil, Real.log (Complex.normSq (z : ℂ)) = 2 * Real.log ‖(z : ℂ)‖ :=
+        fun z => by rw [Complex.normSq_eq_norm_sq, Real.log_pow]; ring
       apply LinearMap.ext; intro v; apply Prod.ext
       · rcases realWeil_cases g with ⟨z, rfl⟩ | ⟨z, rfl⟩
         · have hval : (realChar 0 t (recR (complexToRealWeil z)) : ℂ) =
               (complexChar 0 t z : ℂ) := by
             rw [realChar_coe, recR_complexToRealWeil, complexChar_coe]
             simp only [ZMod.val_zero, pow_zero, one_mul, zpow_zero,
-              abs_of_pos (normAbsC_pos z.ne_zero), hlog]
+              abs_of_pos (Complex.normSq_pos.mpr z.ne_zero), hlog]
             congr 1; push_cast; ring
           change (repR2 0 t (complexToRealWeil z) v) 0 + (repR2 0 t (complexToRealWeil z) v) 1 =
             (realChar 0 t (recR (complexToRealWeil z)) : ℂ) * (v 0 + v 1)
@@ -632,7 +634,7 @@ noncomputable def repR2ZeroEquiv (t : ℂ) :
               (complexChar 0 t z : ℂ) := by
             rw [realChar_coe, recR_weilJ_mul, complexChar_coe]
             simp only [ZMod.val_zero, pow_zero, one_mul, zpow_zero, abs_neg,
-              abs_of_pos (normAbsC_pos z.ne_zero), hlog]
+              abs_of_pos (Complex.normSq_pos.mpr z.ne_zero), hlog]
             congr 1; push_cast; ring
           change (repR2Map 0 t (weilJ * complexToRealWeil z) v) 0 +
               (repR2Map 0 t (weilJ * complexToRealWeil z) v) 1 =
@@ -644,7 +646,7 @@ noncomputable def repR2ZeroEquiv (t : ℂ) :
         · have hval1 : (realChar 1 t (recR (complexToRealWeil z)) : ℂ) =
               (complexChar 0 t z : ℂ) := by
             rw [realChar_coe, recR_complexToRealWeil, complexChar_coe]
-            have hpos : 0 < normAbsC (z : ℂ) := normAbsC_pos z.ne_zero
+            have hpos : 0 < Complex.normSq (z : ℂ) := Complex.normSq_pos.mpr z.ne_zero
             simp only [show (1 : ZMod 2).val = 1 by decide, pow_one,
               signC, ite_eq_right (not_lt.mpr hpos.le), one_mul, zpow_zero, abs_of_pos hpos, hlog]
             congr 1; push_cast; ring
@@ -656,7 +658,7 @@ noncomputable def repR2ZeroEquiv (t : ℂ) :
         · have hval1 : (realChar 1 t (recR (weilJ * complexToRealWeil z)) : ℂ) =
               -(complexChar 0 t z : ℂ) := by
             rw [realChar_coe, recR_weilJ_mul, complexChar_coe]
-            have hpos : 0 < normAbsC (z : ℂ) := normAbsC_pos z.ne_zero
+            have hpos : 0 < Complex.normSq (z : ℂ) := Complex.normSq_pos.mpr z.ne_zero
             simp only [show (1 : ZMod 2).val = 1 by decide, pow_one,
               signC, ite_eq_left (neg_lt_zero.mpr hpos), neg_one_mul, zpow_zero, one_mul, abs_neg,
               abs_of_pos hpos, hlog]
@@ -1260,10 +1262,10 @@ theorem classify_irreducible_real {V : Type*} [AddCommGroup V] [Module ℂ V]
     intro z
     calc ρ (complexToRealWeil z) (ρ weilJ v)
         = ρ (complexToRealWeil z * weilJ) v := by rw [← Module.End.mul_apply, ← map_mul]
-      _ = ρ (weilJ * complexToRealWeil (conjUnit z)) v := by rw [complexToRealWeil_mul_weilJ]
-      _ = ρ weilJ (ρ (complexToRealWeil (conjUnit z)) v) := by rw [map_mul, Module.End.mul_apply]
-      _ = ρ weilJ ((complexChar n t (conjUnit z) : ℂ) • v) := by rw [hlam, hlam_eq]
-      _ = (complexChar (-n) t z : ℂ) • v' := by rw [map_smul, complexChar_conjUnit]
+      _ = ρ (weilJ * complexToRealWeil (star z)) v := by rw [complexToRealWeil_mul_weilJ]
+      _ = ρ weilJ (ρ (complexToRealWeil (star z)) v) := by rw [map_mul, Module.End.mul_apply]
+      _ = ρ weilJ ((complexChar n t (star z) : ℂ) • v) := by rw [hlam, hlam_eq]
+      _ = (complexChar (-n) t z : ℂ) • v' := by rw [map_smul, complexChar_star]
   have hjv' : ρ weilJ v' = (-1 : ℂ) ^ n • v := by
     calc ρ weilJ (ρ weilJ v)
         = ρ (weilJ * weilJ) v := by rw [← Module.End.mul_apply, ← map_mul]
@@ -1472,8 +1474,8 @@ noncomputable def normTwistC {V : Type*} [AddCommGroup V] [Module ℂ V]
       Complex.exp (s * (Real.log (weilNormC z) : ℂ)) • ρ z
         (Complex.exp (s * (Real.log (weilNormC w) : ℂ)) • ρ w v)
     rw [map_mul, map_smul, smul_smul, Module.End.mul_apply,
-      weilNormC, weilNormC, weilNormC, Units.val_mul, normAbsC_mul,
-      Real.log_mul (normAbsC_pos z.ne_zero).ne' (normAbsC_pos w.ne_zero).ne',
+      weilNormC, weilNormC, weilNormC, Units.val_mul, Complex.normSq_mul,
+      Real.log_mul (Complex.normSq_pos.mpr z.ne_zero).ne' (Complex.normSq_pos.mpr w.ne_zero).ne',
       Complex.ofReal_add, mul_add, Complex.exp_add]
 
 /-- Norm twist of a `W_ℝ`-representation by `‖·‖_{W_ℝ}^s`. -/
@@ -1498,9 +1500,9 @@ noncomputable def restrict_repR1_equiv (δ : ZMod 2) (t : ℂ) :
     change (realChar δ t (recR (complexToRealWeil z)) : ℂ) * c = (complexChar 0 t z : ℂ) * c
     congr 1
     rw [realChar_coe, recR_complexToRealWeil, complexChar_coe]
-    have hpos : 0 < normAbsC (z : ℂ) := normAbsC_pos z.ne_zero
-    rw [show signC (normAbsC (z : ℂ)) = 1 by simp [signC],
-      one_pow, one_mul, abs_of_pos hpos, normAbsC_eq_norm_sq, Real.log_pow, zpow_zero, one_mul]
+    have hpos : 0 < Complex.normSq (z : ℂ) := Complex.normSq_pos.mpr z.ne_zero
+    rw [show signC (Complex.normSq (z : ℂ)) = 1 by simp [signC, not_lt.mpr hpos.le],
+      one_pow, one_mul, abs_of_pos hpos, Complex.normSq_eq_norm_sq, Real.log_pow, zpow_zero, one_mul]
     congr 1; push_cast; ring
 
 noncomputable def restrict_repR2_equiv (n : ℤ) (t : ℂ) :
@@ -1522,7 +1524,7 @@ noncomputable def normTwistC_repC (n : ℤ) (t s : ℂ) :
       (complexChar n (t + s) z : ℂ) * c
     rw [← mul_assoc]
     congr 1
-    rw [complexChar_coe, complexChar_coe, weilNormC, normAbsC_eq_norm_sq, Real.log_pow]
+    rw [complexChar_coe, complexChar_coe, weilNormC, Complex.normSq_eq_norm_sq, Real.log_pow]
     calc Complex.exp (s * ((2 * Real.log ‖(z : ℂ)‖ : ℝ) : ℂ)) *
             (((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) ^ n * Complex.exp (2 * t * (Real.log ‖(z : ℂ)‖ : ℂ)))
         = ((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) ^ n *
@@ -1557,7 +1559,7 @@ noncomputable def normTwistR_repR2 (n : ℤ) (t s : ℂ) :
     have hexp_eq : ∀ (m : ℤ) (z : ComplexWeil),
         Complex.exp (s * (Real.log (weilNormC z) : ℂ)) * (complexChar m t z : ℂ) =
           (complexChar m (t + s) z : ℂ) := fun m z => by
-      rw [complexChar_coe, complexChar_coe, weilNormC, normAbsC_eq_norm_sq, Real.log_pow]
+      rw [complexChar_coe, complexChar_coe, weilNormC, Complex.normSq_eq_norm_sq, Real.log_pow]
       calc Complex.exp (s * ((2 * Real.log ‖(z : ℂ)‖ : ℝ) : ℂ)) *
               (((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) ^ m * Complex.exp (2 * t * (Real.log ‖(z : ℂ)‖ : ℂ)))
           = ((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) ^ m *
@@ -1581,7 +1583,7 @@ noncomputable def normTwistR_repR2 (n : ℤ) (t s : ℂ) :
         rw [← mul_assoc, hexp_eq (-n) z]
     · have hwn : weilNormR (weilJ * complexToRealWeil z) = weilNormC z := by
         simp only [weilNormR, recR_weilJ_mul, weilNormC, abs_neg,
-          abs_of_pos (normAbsC_pos z.ne_zero)]
+          abs_of_pos (Complex.normSq_pos.mpr z.ne_zero)]
       fin_cases i
       · change Complex.exp (s * (Real.log (weilNormR (weilJ * complexToRealWeil z)) : ℂ)) *
             ((repR2Map n t (weilJ * complexToRealWeil z) v) 0) =
@@ -1715,28 +1717,28 @@ noncomputable def dual_repR2_equiv (n : ℤ) (t : ℂ) :
             (complexChar (-n) (-t) z : ℂ) * ((-1 : ℂ) ^ n * f ![1, 0])
           ring
       · have hwinv : (weilJ * complexToRealWeil z)⁻¹ =
-            weilJ * complexToRealWeil (-1 * (conjUnit z)⁻¹) := by
+            weilJ * complexToRealWeil (-1 * (star z)⁻¹) := by
           apply mul_eq_one_iff_inv_eq.mp
-          calc (weilJ * complexToRealWeil z) * (weilJ * complexToRealWeil (-1 * (conjUnit z)⁻¹))
-              = weilJ * (complexToRealWeil z * weilJ) * complexToRealWeil (-1 * (conjUnit z)⁻¹) := by group
-            _ = (weilJ * weilJ) * complexToRealWeil (conjUnit z) * complexToRealWeil (-1 * (conjUnit z)⁻¹) := by
+          calc (weilJ * complexToRealWeil z) * (weilJ * complexToRealWeil (-1 * (star z)⁻¹))
+              = weilJ * (complexToRealWeil z * weilJ) * complexToRealWeil (-1 * (star z)⁻¹) := by group
+            _ = (weilJ * weilJ) * complexToRealWeil (star z) * complexToRealWeil (-1 * (star z)⁻¹) := by
                 rw [complexToRealWeil_mul_weilJ]; group
-            _ = complexToRealWeil (-1 * conjUnit z * (-1 * (conjUnit z)⁻¹)) := by
+            _ = complexToRealWeil (-1 * star z * (-1 * (star z)⁻¹)) := by
                 rw [weilJ_mul_self, ← map_mul, ← map_mul]
             _ = 1 := by
-                have : (-1 : ComplexWeil) * conjUnit z * (-1 * (conjUnit z)⁻¹) = 1 := by
+                have : (-1 : ComplexWeil) * star z * (-1 * (star z)⁻¹) = 1 := by
                   simp [mul_comm]
                 rw [this, map_one]
         fin_cases i
         · change f (repR2 n t (weilJ * complexToRealWeil z)⁻¹ ![0, 1]) =
             (repR2Map n (-t) (weilJ * complexToRealWeil z) ![f ![0, 1], (-1 : ℂ) ^ n * f ![1, 0]]) 0
           rw [hwinv]
-          have hval : (-1 : ℂ) ^ n * (complexChar (-n) t (-1 * (conjUnit z)⁻¹) : ℂ) =
+          have hval : (-1 : ℂ) ^ n * (complexChar (-n) t (-1 * (star z)⁻¹) : ℂ) =
               (complexChar (-n) (-t) z : ℂ) := by
-            rw [map_mul, Units.val_mul, complexChar_neg_one, hinv (-n) (conjUnit z), neg_neg,
-              complexChar_conjUnit, hneg, ← mul_assoc, hsq, one_mul]
-          rw [show repR2 n t (weilJ * complexToRealWeil (-1 * (conjUnit z)⁻¹)) ![0, 1] =
-              ((-1 : ℂ) ^ n * (complexChar (-n) t (-1 * (conjUnit z)⁻¹) : ℂ)) • ![1, 0] by
+            rw [map_mul, Units.val_mul, complexChar_neg_one, hinv (-n) (star z), neg_neg,
+              complexChar_star, hneg, ← mul_assoc, hsq, one_mul]
+          rw [show repR2 n t (weilJ * complexToRealWeil (-1 * (star z)⁻¹)) ![0, 1] =
+              ((-1 : ℂ) ^ n * (complexChar (-n) t (-1 * (star z)⁻¹) : ℂ)) • ![1, 0] by
               ext j; fin_cases j <;> simp [repR2, repR2Map_weilJ_mul],
             map_smul, smul_eq_mul, hval, repR2Map_weilJ_mul]
           simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -1747,11 +1749,11 @@ noncomputable def dual_repR2_equiv (n : ℤ) (t : ℂ) :
         · change (-1 : ℂ) ^ n * f (repR2 n t (weilJ * complexToRealWeil z)⁻¹ ![1, 0]) =
             (repR2Map n (-t) (weilJ * complexToRealWeil z) ![f ![0, 1], (-1 : ℂ) ^ n * f ![1, 0]]) 1
           rw [hwinv]
-          have hval : (complexChar n t (-1 * (conjUnit z)⁻¹) : ℂ) =
+          have hval : (complexChar n t (-1 * (star z)⁻¹) : ℂ) =
               (-1 : ℂ) ^ n * (complexChar n (-t) z : ℂ) := by
-            rw [map_mul, Units.val_mul, complexChar_neg_one, hinv n (conjUnit z), complexChar_conjUnit, neg_neg]
-          rw [show repR2 n t (weilJ * complexToRealWeil (-1 * (conjUnit z)⁻¹)) ![1, 0] =
-              (complexChar n t (-1 * (conjUnit z)⁻¹) : ℂ) • ![0, 1] by
+            rw [map_mul, Units.val_mul, complexChar_neg_one, hinv n (star z), complexChar_star, neg_neg]
+          rw [show repR2 n t (weilJ * complexToRealWeil (-1 * (star z)⁻¹)) ![1, 0] =
+              (complexChar n t (-1 * (star z)⁻¹) : ℂ) • ![0, 1] by
               ext j; fin_cases j <;> simp [repR2, repR2Map_weilJ_mul],
             map_smul, smul_eq_mul, hval, repR2Map_weilJ_mul]
           simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
@@ -1765,8 +1767,8 @@ theorem det_repR2 (n : ℤ) (t : ℂ) (w : RealWeil) :
   let b := Pi.basisFun ℂ (Fin 2)
   rw [← LinearMap.det_toMatrix b]
   have hdet_eq : ∀ z : ComplexWeil, (complexChar n t z : ℂ) * (complexChar (-n) t z : ℂ) =
-      Complex.exp (2 * t * Real.log (normAbsC (z : ℂ))) := fun z => by
-    rw [complexChar_coe, complexChar_coe, normAbsC_eq_norm_sq, Real.log_pow]
+      Complex.exp (2 * t * Real.log (Complex.normSq (z : ℂ))) := fun z => by
+    rw [complexChar_coe, complexChar_coe, Complex.normSq_eq_norm_sq, Real.log_pow]
     calc ((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) ^ n * Complex.exp (2 * t * (Real.log ‖(z : ℂ)‖ : ℂ)) *
             (((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) ^ (-n) * Complex.exp (2 * t * (Real.log ‖(z : ℂ)‖ : ℂ)))
         = (((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) ^ n * ((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) ^ (-n)) *
@@ -1783,8 +1785,8 @@ theorem det_repR2 (n : ℤ) (t : ℂ) (w : RealWeil) :
       Pi.single_eq_of_ne (by decide : (1 : Fin 2) ≠ 0), mul_one, mul_zero,
       Matrix.cons_val_zero, Matrix.cons_val_one, sub_zero]
     rw [hdet_eq z, realChar_coe, recR_complexToRealWeil]
-    have hpos : 0 < normAbsC (z : ℂ) := normAbsC_pos z.ne_zero
-    simp [signC]
+    have hpos : 0 < Complex.normSq (z : ℂ) := Complex.normSq_pos.mpr z.ne_zero
+    simp [signC, not_lt.mpr hpos.le]
   · rw [Matrix.det_fin_two]
     simp only [LinearMap.toMatrix_apply, b, Pi.basisFun_apply, Pi.basisFun_repr,
       show repR2 n t (weilJ * complexToRealWeil z) = repR2Map n t (weilJ * complexToRealWeil z) from rfl,
@@ -1795,8 +1797,8 @@ theorem det_repR2 (n : ℤ) (t : ℂ) (w : RealWeil) :
         (-1 : ℂ) ^ (n + 1) * ((complexChar n t z : ℂ) * (complexChar (-n) t z : ℂ)) by
         rw [zpow_add_one₀ (by norm_num : (-1 : ℂ) ≠ 0)]; ring]
     rw [hdet_eq z, realChar_coe, recR_weilJ_mul]
-    have hpos : 0 < normAbsC (z : ℂ) := normAbsC_pos z.ne_zero
-    have hsgn : signC (-normAbsC (z : ℂ)) = -1 := by simp [signC]
+    have hpos : 0 < Complex.normSq (z : ℂ) := Complex.normSq_pos.mpr z.ne_zero
+    have hsgn : signC (-Complex.normSq (z : ℂ)) = -1 := by simp [signC]
     have hpow : (-1 : ℂ) ^ (n + 1) = (-1 : ℂ) ^ (((n : ZMod 2) + 1).val) := by
       rcases Int.even_or_odd n with ⟨k, rfl⟩ | ⟨k, rfl⟩
       · have hmod : (((k + k : ℤ) : ZMod 2) + 1) = 1 := by
@@ -2025,7 +2027,7 @@ theorem not_isSemisimple_nonSemisimpleCounterexampleR :
     have := congrFun huv 1; simpa using this
   let z : ComplexWeil := Units.mk0 (Complex.exp 1) (Complex.exp_ne_zero 1)
   have hlog : Real.log (weilNormR (complexToRealWeil z)) / 2 = 1 := by
-    rw [weilNormR_complexToRealWeil, weilNormC, normAbsC_eq_norm_sq, Real.log_pow]
+    rw [weilNormR_complexToRealWeil, weilNormC, Complex.normSq_eq_norm_sq, Real.log_pow]
     change (2 : ℝ) * Real.log ‖Complex.exp 1‖ / 2 = 1
     rw [Complex.norm_exp, Complex.one_re, Real.log_exp]; ring
   have hdiff : nonSemisimpleCounterexampleR (complexToRealWeil z) v - v ∈ T.toSubmodule :=
@@ -2073,7 +2075,7 @@ theorem not_isSemisimple_nonSemisimpleCounterexampleC :
     have := congrFun huv 1; simpa using this
   let z : ComplexWeil := Units.mk0 (Complex.exp 1) (Complex.exp_ne_zero 1)
   have hlog : Real.log (weilNormR (complexToRealWeil z)) / 2 = 1 := by
-    rw [weilNormR_complexToRealWeil, weilNormC, normAbsC_eq_norm_sq, Real.log_pow]
+    rw [weilNormR_complexToRealWeil, weilNormC, Complex.normSq_eq_norm_sq, Real.log_pow]
     change (2 : ℝ) * Real.log ‖Complex.exp 1‖ / 2 = 1
     rw [Complex.norm_exp, Complex.one_re, Real.log_exp]; ring
   have hdiff : nonSemisimpleCounterexampleR (complexToRealWeil z) v - v ∈ T.toSubmodule :=
@@ -2154,20 +2156,20 @@ noncomputable def tprod_repR2_repR1_equiv (n : ℤ) (δ : ZMod 2) (t s : ℂ) :
   apply TensorProduct.ext'
   intro v c
   have hchar_mul : ∀ (m : ℤ) (z : ComplexWeil),
-      (complexChar m t z : ℂ) * Complex.exp (s * Real.log (normAbsC (z : ℂ))) =
+      (complexChar m t z : ℂ) * Complex.exp (s * Real.log (Complex.normSq (z : ℂ))) =
         (complexChar m (t + s) z : ℂ) := fun m z => by
-    simp only [complexChar_coe, normAbsC_eq_norm_sq, Real.log_pow]
+    simp only [complexChar_coe, Complex.normSq_eq_norm_sq, Real.log_pow]
     rw [mul_assoc, ← Complex.exp_add]
     congr 2; push_cast; ring
   have hsq : (-1 : ℂ) ^ δ.val * (-1 : ℂ) ^ δ.val = 1 := by rw [← mul_pow]; norm_num
   have hfin2 : ∀ f g : Fin 2 → ℂ, f 0 = g 0 → f 1 = g 1 → f = g :=
     fun f g h0 h1 => funext fun i => by fin_cases i <;> assumption
   rcases realWeil_cases w with ⟨z, rfl⟩ | ⟨z, rfl⟩
-  · have hpos : 0 < normAbsC (z : ℂ) := normAbsC_pos z.ne_zero
+  · have hpos : 0 < Complex.normSq (z : ℂ) := Complex.normSq_pos.mpr z.ne_zero
     have hr : (realChar δ s (recR (complexToRealWeil z)) : ℂ) =
-        Complex.exp (s * Real.log (normAbsC (z : ℂ))) := by
+        Complex.exp (s * Real.log (Complex.normSq (z : ℂ))) := by
       rw [realChar_coe, recR_complexToRealWeil,
-        show signC (normAbsC (z : ℂ)) = 1 by simp [signC],
+        show signC (Complex.normSq (z : ℂ)) = 1 by simp [signC, not_lt.mpr hpos.le],
         one_pow, one_mul, abs_of_pos hpos]
     refine hfin2 _ _ ?_ ?_
     · simp only [eLin', LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
@@ -2187,11 +2189,11 @@ noncomputable def tprod_repR2_repR1_equiv (n : ℤ) (δ : ZMod 2) (t s : ℂ) :
           ((complexChar (-n) t z : ℂ) * v 1)) =
         (complexChar (-n) (t + s) z : ℂ) * ((-1 : ℂ) ^ δ.val * (c * v 1))
       rw [hr, ← hchar_mul (-n) z]; ring
-  · have hpos : 0 < normAbsC (z : ℂ) := normAbsC_pos z.ne_zero
+  · have hpos : 0 < Complex.normSq (z : ℂ) := Complex.normSq_pos.mpr z.ne_zero
     have hr : (realChar δ s (recR (weilJ * complexToRealWeil z)) : ℂ) =
-        (-1 : ℂ) ^ δ.val * Complex.exp (s * Real.log (normAbsC (z : ℂ))) := by
+        (-1 : ℂ) ^ δ.val * Complex.exp (s * Real.log (Complex.normSq (z : ℂ))) := by
       rw [realChar_coe, recR_weilJ_mul,
-        show signC (-normAbsC (z : ℂ)) = -1 by simp [signC],
+        show signC (-Complex.normSq (z : ℂ)) = -1 by simp [signC],
         abs_neg, abs_of_pos hpos]
     refine hfin2 _ _ ?_ ?_
     · simp only [eLin', LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
@@ -2211,11 +2213,11 @@ noncomputable def tprod_repR2_repR1_equiv (n : ℤ) (δ : ZMod 2) (t s : ℂ) :
           ((complexChar n t z : ℂ) * v 0)) =
         (complexChar n (t + s) z : ℂ) * (c * v 0)
       rw [hr, ← hchar_mul n z]
-      calc (-1 : ℂ) ^ δ.val * ((-1 : ℂ) ^ δ.val * Complex.exp (s * Real.log (normAbsC (z : ℂ))) * c *
+      calc (-1 : ℂ) ^ δ.val * ((-1 : ℂ) ^ δ.val * Complex.exp (s * Real.log (Complex.normSq (z : ℂ))) * c *
               ((complexChar n t z : ℂ) * v 0))
           = ((-1 : ℂ) ^ δ.val * (-1 : ℂ) ^ δ.val) *
-              ((complexChar n t z : ℂ) * Complex.exp (s * Real.log (normAbsC (z : ℂ))) * (c * v 0)) := by ring
-        _ = (complexChar n t z : ℂ) * Complex.exp (s * Real.log (normAbsC (z : ℂ))) * (c * v 0) := by
+              ((complexChar n t z : ℂ) * Complex.exp (s * Real.log (Complex.normSq (z : ℂ))) * (c * v 0)) := by ring
+        _ = (complexChar n t z : ℂ) * Complex.exp (s * Real.log (Complex.normSq (z : ℂ))) * (c * v 0) := by
             rw [hsq, one_mul]
 
 /-- `I(n, t) ⊗ I(m, s) ≅ I(n + m, t + s) ⊕ I(n - m, t + s)` (Knapp 1994, §3).
@@ -2620,10 +2622,10 @@ lemma realWeil_cases_right (w : RealWeil) :
     (∃ z : ComplexWeil, w = complexToRealWeil z * weilJ) := by
   rcases realWeil_cases w with ⟨z, rfl⟩ | ⟨z, rfl⟩
   · left; exact ⟨z, rfl⟩
-  · right; refine ⟨conjUnit z, ?_⟩
+  · right; refine ⟨star z, ?_⟩
     calc weilJ * complexToRealWeil z
-        = weilJ * complexToRealWeil (conjUnit (conjUnit z)) := by rw [conjUnit_conjUnit]
-      _ = complexToRealWeil (conjUnit z) * weilJ := (complexToRealWeil_mul_weilJ (conjUnit z)).symm
+        = weilJ * complexToRealWeil (star (star z)) := by rw [star_star]
+      _ = complexToRealWeil (star z) * weilJ := (complexToRealWeil_mul_weilJ (star z)).symm
 
 private lemma complexToRealWeil_ne_mul_weilJ (z₁ z₂ : ComplexWeil) :
     complexToRealWeil z₁ ≠ complexToRealWeil z₂ * weilJ := fun h => by
@@ -2812,29 +2814,30 @@ noncomputable def repR2EquivInd (n : ℤ) (t : ℂ) :
       Representation.ind φ ρ (φ z) (mkInd weilJ 1) = (complexChar (-n) t z : ℂ) • mkInd weilJ 1 := fun z => by
     rw [Representation.ind_mk,
       show (φ z)⁻¹ = φ z⁻¹ from (map_inv φ z).symm,
-      show weilJ * φ z⁻¹ = φ (conjUnit z⁻¹) * weilJ by
-        calc weilJ * φ z⁻¹ = weilJ * φ (conjUnit (conjUnit z⁻¹)) := by rw [conjUnit_conjUnit]
-          _ = φ (conjUnit z⁻¹) * weilJ := (complexToRealWeil_mul_weilJ (conjUnit z⁻¹)).symm]
-    have hconj_mul : conjUnit z * conjUnit z⁻¹ = 1 := by ext; simp [conjUnit]
-    have := hrel (conjUnit z) (φ (conjUnit z⁻¹) * weilJ) 1
-    rw [show φ (conjUnit z) * (φ (conjUnit z⁻¹) * weilJ) = weilJ by
+      show weilJ * φ z⁻¹ = φ (star z⁻¹) * weilJ by
+        calc weilJ * φ z⁻¹ = weilJ * φ (star (star z⁻¹)) := by rw [star_star]
+          _ = φ (star z⁻¹) * weilJ := (complexToRealWeil_mul_weilJ (star z⁻¹)).symm]
+    have hconj_mul : star z * star z⁻¹ = 1 := by rw [← star_mul, mul_comm, mul_inv_cancel, star_one]
+    have := hrel (star z) (φ (star z⁻¹) * weilJ) 1
+    rw [show φ (star z) * (φ (star z⁻¹) * weilJ) = weilJ by
       rw [← mul_assoc, ← map_mul, hconj_mul, map_one, one_mul]] at this
     rw [← this]
-    change mkInd weilJ ((complexChar n t (conjUnit z) : ℂ) * 1) = (complexChar (-n) t z : ℂ) • mkInd weilJ 1
-    have hsm := hmk_smul weilJ (complexChar n t (conjUnit z) : ℂ) 1
-    rw [complexChar_conjUnit] at hsm
-    rw [complexChar_conjUnit]
+    change mkInd weilJ ((complexChar n t (star z) : ℂ) * 1) = (complexChar (-n) t z : ℂ) • mkInd weilJ 1
+    have hsm := hmk_smul weilJ (complexChar n t (star z) : ℂ) 1
+    rw [complexChar_star] at hsm
+    rw [complexChar_star]
     simpa only [mul_one] using hsm
   have hmk_j_1 : Representation.ind φ ρ weilJ (mkInd 1 1) = (-1 : ℂ) ^ n • mkInd weilJ 1 := by
     rw [Representation.ind_mk, one_mul,
       show weilJ⁻¹ = φ (-1) * weilJ by
         apply mul_eq_one_iff_inv_eq.mp
-        have hc : conjUnit (-1) = -1 := by ext; simp [conjUnit]
+        have hc : star (-1 : ComplexWeil) = -1 := by
+          apply Units.ext; change star (-1 : ℂ) = (-1 : ℂ); simp
         calc weilJ * (φ (-1) * weilJ) = (weilJ * φ (-1)) * weilJ := by rw [mul_assoc]
-          _ = (φ (conjUnit (-1)) * weilJ) * weilJ := by
-              rw [show weilJ * φ (-1) = φ (conjUnit (-1)) * weilJ by
-                calc weilJ * φ (-1) = weilJ * φ (conjUnit (conjUnit (-1))) := by rw [conjUnit_conjUnit]
-                  _ = φ (conjUnit (-1)) * weilJ := (complexToRealWeil_mul_weilJ (conjUnit (-1))).symm]
+          _ = (φ (star (-1)) * weilJ) * weilJ := by
+              rw [show weilJ * φ (-1) = φ (star (-1)) * weilJ by
+                calc weilJ * φ (-1) = weilJ * φ (star (star (-1))) := by rw [star_star]
+                  _ = φ (star (-1)) * weilJ := (complexToRealWeil_mul_weilJ (star (-1))).symm]
           _ = φ (-1) * (weilJ * weilJ) := by rw [hc, mul_assoc]
           _ = φ (-1) * φ (-1) := by rw [weilJ_mul_self]
           _ = 1 := by rw [← map_mul]; simp]
@@ -3662,10 +3665,10 @@ private lemma repConsR2_apply (n : ℕ+) (t : ℂ) {d : ℕ}
 
 private lemma realChar_recR_complexToRealWeil (δ : ZMod 2) (t : ℂ) (z : ComplexWeil) :
     (realChar δ t (recR (complexToRealWeil z)) : ℂ) = (complexChar 0 t z : ℂ) := by
-  have hpos : 0 < (normAbsC (z : ℂ) : ℝ) := normAbsC_pos z.ne_zero
+  have hpos : 0 < (Complex.normSq (z : ℂ) : ℝ) := Complex.normSq_pos.mpr z.ne_zero
   rw [realChar_coe, recR_complexToRealWeil, complexChar_coe]
-  have hs : signC (normAbsC (z : ℂ)) = 1 := by simp [signC]
-  rw [hs, one_pow, one_mul, zpow_zero, one_mul, normAbsC_eq_norm_sq, abs_of_nonneg (sq_nonneg _),
+  have hs : signC (Complex.normSq (z : ℂ)) = 1 := by simp [signC, not_lt.mpr hpos.le]
+  rw [hs, one_pow, one_mul, zpow_zero, one_mul, Complex.normSq_eq_norm_sq, abs_of_nonneg (sq_nonneg _),
     Real.log_pow]
   congr 1; push_cast; ring
 
@@ -3958,10 +3961,10 @@ theorem isSemisimple_real_iff_res {V : Type*} [AddCommGroup V] [Module ℂ V]
       fun z => by
         calc ρ (complexToRealWeil z) (ρ weilJ (b k))
             = ρ (complexToRealWeil z * weilJ) (b k) := by rw [map_mul, Module.End.mul_apply]
-          _ = ρ (weilJ * complexToRealWeil (conjUnit z)) (b k) := by rw [complexToRealWeil_mul_weilJ]
-          _ = ρ weilJ (ρ (complexToRealWeil (conjUnit z)) (b k)) := by rw [map_mul, Module.End.mul_apply]
-          _ = ρ weilJ ((complexChar n t (conjUnit z) : ℂ) • b k) := by rw [hbk_z]
-          _ = (complexChar (-n) t z : ℂ) • v' := by rw [map_smul, complexChar_conjUnit]
+          _ = ρ (weilJ * complexToRealWeil (star z)) (b k) := by rw [complexToRealWeil_mul_weilJ]
+          _ = ρ weilJ (ρ (complexToRealWeil (star z)) (b k)) := by rw [map_mul, Module.End.mul_apply]
+          _ = ρ weilJ ((complexChar n t (star z) : ℂ) • b k) := by rw [hbk_z]
+          _ = (complexChar (-n) t z : ℂ) • v' := by rw [map_smul, complexChar_star]
     have hjj : ρ weilJ v' = (-1 : ℂ) ^ n • b k := by
       calc ρ weilJ (ρ weilJ (b k)) = ρ (weilJ * weilJ) (b k) := by rw [map_mul, Module.End.mul_apply]
         _ = ρ (complexToRealWeil (-1)) (b k) := by rw [weilJ_mul_self]
@@ -4222,9 +4225,9 @@ theorem isSemisimple_real_iff_forall_diagonalizable {V : Type*} [AddCommGroup V]
                   (realChar dt.1 dt.2 (recR (weilJ * complexToRealWeil z)) : ℂ) * u' i
                 exact congrArg _ (congrArg u' (Subsingleton.elim (α := Fin 1) 0 i))
               | inr nt =>
-                let c : ℂ := (-1 : ℂ) ^ (nt.1 : ℤ) * (complexChar 0 nt.2 (z * conjUnit z) : ℂ)
+                let c : ℂ := (-1 : ℂ) ^ (nt.1 : ℤ) * (complexChar 0 nt.2 (z * star z) : ℂ)
                 have hc_ne : c ≠ 0 := mul_ne_zero (zpow_ne_zero _ (by norm_num))
-                  (complexChar 0 nt.2 (z * conjUnit z)).ne_zero
+                  (complexChar 0 nt.2 (z * star z)).ne_zero
                 refine sq_scalar_diagonalizable (repR2 (nt.1 : ℤ) nt.2 (weilJ * complexToRealWeil z))
                   hc_ne ?_
                 apply LinearMap.ext; intro u
@@ -4232,8 +4235,8 @@ theorem isSemisimple_real_iff_forall_diagonalizable {V : Type*} [AddCommGroup V]
                     (repR2Map (nt.1 : ℤ) nt.2 (weilJ * complexToRealWeil z) u) = c • u
                 rw [repR2Map_weilJ_mul, repR2Map_weilJ_mul]
                 have hprod : (complexChar (-(nt.1 : ℤ)) nt.2 z : ℂ) * (complexChar (nt.1 : ℤ) nt.2 z : ℂ) =
-                    (complexChar 0 nt.2 (z * conjUnit z) : ℂ) := by
-                  rw [map_mul, Units.val_mul, complexChar_conjUnit]
+                    (complexChar 0 nt.2 (z * star z) : ℂ) := by
+                  rw [map_mul, Units.val_mul, complexChar_star]
                   simp only [complexChar_coe, zpow_zero, neg_zero, one_mul]
                   have hcan : ((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) ^ (-(nt.1 : ℤ)) *
                       ((z : ℂ) / (‖(z : ℂ)‖ : ℂ)) ^ (nt.1 : ℤ) = 1 := by
