@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.TransitiveReset.Neighbors
+public import Mathlib.Tactic.Positivity
 
 /-!
 # A linear rendezvous bound at fixed defect and multiplicity

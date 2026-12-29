@@ -16,6 +16,9 @@ open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords
 
 namespace TruthMines.Results.TransitiveReset
 
+def Defect {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α) (d : ℕ) : Prop :=
+  ∀ a : α, Fintype.card Q ≤ #(A.image univ [a]) + d
+
 def allowance (K B D U : ℕ) := 4 * K * B * D * U ^ 2
 
 def increase (K B D U : ℕ) := U + K * (U * allowance K B D U) * B

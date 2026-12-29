@@ -4,13 +4,12 @@ public import TruthMines.Core.Automata.PermutationWords.Basic
 public import TruthMines.Core.Automata.PermutationWords.Orbits
 
 /-!
-# Permutation letters and the number of singular steps
+# Forward and inverse permutation-letter words
 
-The group is used in two directions. When placing a fiber inside
-the target we walk backwards, so we apply the placement theorem to
-an automaton whose generators are the inverses of the permutation
-letters. Reversing that word recovers positive input letters at
-exactly the same length.
+Injective letters on a finite state set give permutations. Their inverse
+automaton runs the inverse generators; reversing a word of inverse
+generators and taking the original letters exactly recovers its starting
+state. This gives the corresponding image/preimage transport identity.
 -/
 
 @[expose] public section
@@ -32,40 +31,6 @@ lemma forward_perm : Permutes (forward A) := by
   induction w with
   | nil => exact Function.injective_id
   | cons a w ih => exact ih.comp a.property
-
-open Classical in
-noncomputable def fee (a : α) : ℕ :=
-  if Function.Injective (fun x => A.step x a) then 0 else 1
-
-noncomputable def price (w : List α) := (w.map (fee A)).sum
-
-lemma price_append (v w : List α) :
-    price A (v++w) = price A v + price A w := by simp [price]
-
-lemma price_cons (a : α) (w : List α) : price A (a::w) ≤ price A w + 1 := by
-  simp only [price,List.map_cons,List.sum_cons,fee]
-  split <;> omega
-
-lemma free (w : List (Letter A)) : price A (w.map Subtype.val) = 0 := by
-  induction w with
-  | nil => rfl
-  | cons a w ih =>
-    rw [List.map_cons]
-    change fee A a.val + price A (w.map Subtype.val) = 0
-    rw [ih]
-    simp [fee,a.property]
-
-lemma price_drop (w : List α) (i : ℕ) : price A (w.drop i) ≤ price A w := by
-  conv => rhs; rw [← List.take_append_drop i w,price_append]
-  exact Nat.le_add_left _ _
-
-lemma price_cut (w : List α) {i j : ℕ} (h : i ≤ j) :
-    price A (w.take i ++ w.drop j) ≤ price A w := by
-  have hh := price_drop A (w.drop i) (j-i)
-  rw [List.drop_drop,Nat.add_sub_of_le h] at hh
-  rw [price_append]
-  conv => rhs; rw [← List.take_append_drop i w,price_append]
-  exact Nat.add_le_add_left hh _
 
 variable [Fintype Q]
 
@@ -101,31 +66,17 @@ lemma Transitive.backwards (h : Transitive A) : (backward A).IsStronglyConnected
 
 variable [DecidableEq Q]
 
-lemma Defect.omitted {d : ℕ} (hd : Defect A d) (w : List α) :
-    Fintype.card Q ≤ #(A.image univ w) + d * price A w := by
-  induction w with
-  | nil => simp [price]
-  | cons a w ih =>
-    let S := A.image univ [a]
-    have hu : Fintype.card Q ≤ #S + d * fee A a := by
-      unfold fee
-      split
-      · next h =>
-          have he : #S = Fintype.card Q :=
-            (card_image_of_injective _ h).trans card_univ
-          simp [he]
-      simpa using hd a
-    have hh : A.image univ w ⊆ A.image S w ∪ A.image (univ \ S) w := by
-      rw [← show A.image (S ∪ (univ \ S)) w = A.image S w ∪ A.image (univ \ S) w from
-        Finset.image_union ..]
-      exact A.image_subset_image (by simp) w
-    have hl := (card_le_card hh).trans (card_union_le ..)
-    have hm := A.card_image_le (univ \ S) w
-    rw [card_sdiff_of_subset (subset_univ _),card_univ] at hm
-    have he : #S ≤ Fintype.card Q := card_le_univ _
-    change _ ≤ #(A.image univ ([a]++w)) + d * (fee A a + price A w)
-    rw [Automaton.image_append,mul_add]
-    change _ ≤ #(A.image S w) + _
-    omega
+lemma pullback (A : Automaton Q α) (F : Finset Q) (v : List (Letter A)) (u : List α) :
+    A.preimage F (v.reverse.map Subtype.val ++ u) =
+      (backward A).image (A.preimage F u) v := by
+  ext x
+  rw [Automaton.mem_preimage,Automaton.eval_append,Automaton.mem_image]
+  constructor
+  · intro hx
+    refine ⟨_,A.mem_preimage.mpr hx,forward_perm A v.reverse ?_⟩
+    exact (by simpa only [forward_eval] using undo A v (A.eval x (v.reverse.map Subtype.val)))
+  rintro ⟨y,hy,rfl⟩
+  rw [undo]
+  exact A.mem_preimage.mp hy
 
 end TruthMines.Core.Automata.PermutationWords

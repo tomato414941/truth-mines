@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Automata.PermutationWords.Letters
+public import TruthMines.Results.TransitiveReset.LetterCosts
 
 /-!
 # Counting pairs within a budget of singular letters

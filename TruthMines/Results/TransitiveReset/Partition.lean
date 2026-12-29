@@ -28,15 +28,6 @@ structure Groups (A : Automaton Q α) (F : Finset Q) (t s : Finset (Finset Q))
   small : ∀ I ∈ t, #(orbit A I) ≤ M
   family : Family A s L
 
-lemma singleton_le (A : Automaton Q α) (x : Q) :
-    #(orbit A {x}) ≤ Fintype.card Q := by
-  let f := fun y : Q => ({y} : Finset Q)
-  have he : orbit A {x} ⊆ univ.image f := by
-    intro I hI
-    obtain ⟨w,rfl⟩ := mem_orbit.mp hI
-    exact Finset.mem_image.mpr ⟨A.eval x w,mem_univ _,by simp [f,Automaton.image]⟩
-  exact (card_le_card he).trans (card_image_le.trans (card_univ.le))
-
 theorem groups [Nonempty Q] (G : Permutes A) (hc : A.IsStronglyConnected)
     (hr : #F ≤ r) (ha : 0 < a)
     (hg : ∀ I ⊆ F, #(orbit A I) ≤ Fintype.card Q * step r K B D a →

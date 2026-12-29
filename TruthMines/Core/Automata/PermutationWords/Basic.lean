@@ -6,7 +6,7 @@ public import TruthMines.Core.Automata.Basic
 # Permutation letters of a finite automaton
 
 The actual injective-letter subalphabet, forward automaton, transitivity
-condition, and single-letter image-defect bound. These definitions are
+condition. These definitions are
 shared by the transitive and bounded-orbit synchronization results.
 -/
 
@@ -24,8 +24,5 @@ def forward {Q α : Type*} (A : Automaton Q α) : Automaton Q (Letter A) :=
 
 def Transitive {Q α : Type*} (A : Automaton Q α) :=
   (forward A).IsStronglyConnected
-
-def Defect {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α) (d : ℕ) : Prop :=
-  ∀ a : α, Fintype.card Q ≤ #(A.image univ [a]) + d
 
 end TruthMines.Core.Automata.PermutationWords

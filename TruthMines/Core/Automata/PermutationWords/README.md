@@ -4,14 +4,14 @@ The existing automaton model in `Automata.Basic` supports these shared
 permutation-word constructions.
 
 - `Basic`: injective-letter subalphabet (`Letter`), forward automaton,
-  transitivity of the permutation letters, and a single-letter defect bound.
+  and transitivity of the permutation letters.
 - `Orbits`: finite positive-word subset orbit, invariance and connectivity
   under permutation words, shortest escape from a forbidden set, incidence
-  counting and an overlap bound.
+  counting, a singleton bound and an overlap bound.
 - `Letters`: inverse permutation-letter automaton, word reversal,
-  transitivity backwards, and singular-letter costs controlling the image defect.
+  transitivity backwards, and the word-reversal image/preimage identity.
 
 The modules contain the original proof machinery used by
 `TransitiveReset`, `OrbitReset`, and `SubcubicSynchronization`, now in a
-single Core namespace. The problem-specific recursive reset thresholds,
+single Core namespace. The single-letter defect bound, singular-letter cost estimates, recursive reset thresholds,
 placement arguments, and final estimates remain in the result packages.

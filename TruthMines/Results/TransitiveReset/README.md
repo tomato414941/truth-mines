@@ -63,7 +63,7 @@ We need two different ways of handling several points simultaneously.
 
 ### Building one large fiber
 
-[Letters.lean](Letters.lean), [Neighbors.lean](Neighbors.lean) and
+[LetterCosts.lean](LetterCosts.lean), [Neighbors.lean](Neighbors.lean) and
 [Fiber.lean](Fiber.lean) count singular letters separately from total
 length. For $s\ge0$, let $N_s(x)$ consist of all $y$ which can be merged
 with $x$ using at most $s$ singular letters. Include $x$ itself. A

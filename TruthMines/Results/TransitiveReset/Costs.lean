@@ -1,6 +1,9 @@
 module
 
 public import TruthMines.Core.Automata.PermutationWords.Orbits
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Local costs on positions of subsets

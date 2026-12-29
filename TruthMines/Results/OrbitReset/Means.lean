@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Results.OrbitReset.Statement
 public import TruthMines.Core.Automata.PermutationWords.Letters
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Averages on the orbits of points and sets

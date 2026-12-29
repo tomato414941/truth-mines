@@ -16,7 +16,6 @@ the same exact target on every small preimage.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata TruthMines.Results.TransitiveReset TruthMines.Core.Automata.PermutationWords
-open TruthMines.Results.SubcubicSynchronization
 
 namespace TruthMines.Results.OrbitReset
 
