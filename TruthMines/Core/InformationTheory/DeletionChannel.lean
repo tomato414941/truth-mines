@@ -50,7 +50,7 @@ theorem mean_cons (p : Law Bool) (x : List α) (a : α) (f : List α → ℝ) :
     mean p (a :: x) f = p.w false * mean p x f +
       p.w true * mean p x (fun y => f (a :: y)) := by
   unfold mean
-  rw [List.length_cons, Law.iid_step, Law.mean]
+  rw [Law.iid_step, Law.mean]
   simp [add_comm]
 
 /-- Real and imaginary expectations of a complex test of the retained list. -/
@@ -64,9 +64,9 @@ def complexMean (p : Law Bool) (x : List α) (f : List α → ℂ) : ℂ :=
 theorem complexMean_cons (p : Law Bool) (x : List α) (a : α) (f : List α → ℂ) :
     complexMean p (a :: x) f = p.w false * complexMean p x f +
       p.w true * complexMean p x (fun y => f (a :: y)) := by
-  apply Complex.ext <;>
-    simp [complexMean, mean_cons, Complex.add_re, Complex.add_im,
-      Complex.re_ofReal_mul, Complex.im_ofReal_mul]
+  apply Complex.ext
+  · simp [complexMean, mean_cons, Complex.re_ofReal_mul]
+  · simp [complexMean, mean_cons, Complex.im_ofReal_mul]
 
 theorem complexMean_append_singleton (p : Law Bool) (x : List α) (a : α)
     (f : List α → ℂ) :
