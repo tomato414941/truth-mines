@@ -7,6 +7,8 @@ public import Mathlib.RingTheory.Multiplicity
 public import Mathlib.RingTheory.PrincipalIdealDomain
 public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
 public import Mathlib.RingTheory.Ideal.Colon
+public import Mathlib.RingTheory.Polynomial.Basic
+public import Mathlib.RingTheory.DedekindDomain.Ideal.Lemmas
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.NakayamaPeriodicity
 
 /-!
@@ -22,7 +24,8 @@ over an arbitrary discrete valuation ring `R` with finite residue field `κ = R 
    polynomial `g` over a commutative ring `A`.
 3. `resIdeal`, `monicDeg`, and `exists_monic_mem_of_monicDeg`: mod-`𝔪_R` monic degree `d(J)` and
    Newton-division lifting of a monic degree-`d(J)` polynomial inside `J`.
-4. `colonUniformizer` and the Lagrange colon-colength identity `|R[X] ⧸ J| = q ^ d(J) · |R[X] ⧸ (J : ϖ)|`.
+4. `colonUniformizer` and the Lagrange colon-colength identity
+   `|R[X] ⧸ J| = q ^ d(J) · |R[X] ⧸ (J : ϖ)|`.
 -/
 
 @[expose] public section
@@ -53,19 +56,13 @@ theorem dvr_multiplicity_maxIdeal_span_singleton {R : Type*}
     exact Ideal.span_singleton_eq_span_singleton.mpr (Associated.symm ⟨u, mul_comm _ _⟩)
   have hdvd : (IsLocalRing.maximalIdeal R) ^ e₀ ∣ Ideal.span {(u : R) * ϖ ^ e₀} := by
     rw [hspan_eq]
-  have hnot_le_succ : ¬ (IsLocalRing.maximalIdeal R) ^ e₀ ≤ (IsLocalRing.maximalIdeal R) ^ (e₀ + 1) := by
-    intro hle
-    rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.span_singleton_pow,
-      Ideal.span_singleton_le_span_singleton] at hle
-    rcases hle with ⟨r, hr⟩
-    have hϖ_ne : ϖ ^ e₀ ≠ 0 := pow_ne_zero e₀ hϖ.ne_zero
-    have h1 : (1 : R) = ϖ * r := by
-      apply mul_left_cancel₀ hϖ_ne
-      calc
-        ϖ ^ e₀ * 1 = ϖ ^ e₀ := mul_one _
-        _ = ϖ ^ (e₀ + 1) * r := hr
-        _ = ϖ ^ e₀ * (ϖ * r) := by rw [pow_succ, mul_assoc]
-    exact hϖ.not_isUnit (isUnit_of_mul_isUnit_left (show IsUnit (ϖ * r) by rw [← h1]; exact isUnit_one))
+  have hmax_ne_bot : IsLocalRing.maximalIdeal R ≠ ⊥ := by
+    rw [hϖ.maximalIdeal_eq]
+    exact Ideal.span_singleton_eq_bot.not.mpr hϖ.ne_zero
+  have hstrict := (IsLocalRing.maximalIdeal R).pow_right_strictAnti hmax_ne_bot
+    (IsLocalRing.maximalIdeal.isMaximal R).isPrime.ne_top
+  have hnot_le_succ : ¬ (IsLocalRing.maximalIdeal R) ^ e₀ ≤ (IsLocalRing.maximalIdeal R) ^ (e₀ + 1) :=
+    not_le_of_gt (hstrict (Nat.lt_succ_self e₀))
   have hnot_dvd : ¬ (IsLocalRing.maximalIdeal R) ^ (e₀ + 1) ∣ Ideal.span {(u : R) * ϖ ^ e₀} := by
     rw [hspan_eq]
     rintro ⟨I, hI⟩
@@ -95,45 +92,11 @@ theorem dvr_ideal_eq_maxIdeal_pow_unique {R : Type*}
     rw [hm, hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
   · have heq : (IsLocalRing.maximalIdeal R) ^ m' = (IsLocalRing.maximalIdeal R) ^ m := by
       rw [← hm', hm, hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
-    have hmem_iff :=
-      (dvr_multiplicity_maxIdeal_span_singleton hϖ (pow_ne_zero m hϖ.ne_zero)).2
-    have hspan_m : Ideal.span {ϖ ^ m} = (IsLocalRing.maximalIdeal R) ^ m := by
-      rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
-    have hmult_m : multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {ϖ ^ m}) = m := by
-      have h1 := (hmem_iff m).mp (by rw [← hspan_m]; exact Ideal.subset_span rfl)
-      have h2 : ¬ m + 1 ≤ multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {ϖ ^ m}) := by
-        intro hle
-        have hmem := (hmem_iff (m + 1)).mpr hle
-        rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton] at hmem
-        rcases hmem with ⟨r, hr⟩
-        have h1' : (1 : R) = ϖ * r := by
-          apply mul_left_cancel₀ (pow_ne_zero m hϖ.ne_zero)
-          calc
-            ϖ ^ m * 1 = ϖ ^ m := mul_one _
-            _ = ϖ ^ (m + 1) * r := hr
-            _ = ϖ ^ m * (ϖ * r) := by rw [pow_succ, mul_assoc]
-        exact hϖ.not_isUnit (isUnit_of_mul_isUnit_left (show IsUnit (ϖ * r) by rw [← h1']; exact isUnit_one))
-      omega
-    rw [hmult_m] at hmem_iff
-    have hm'_le : m' ≤ m := (hmem_iff m').mp (by
-      rw [heq, ← hspan_m]
-      exact Ideal.subset_span rfl)
-    by_contra hne
-    have hm'_lt : m' + 1 ≤ m := by omega
-    have hsub : (IsLocalRing.maximalIdeal R) ^ m' ≤ (IsLocalRing.maximalIdeal R) ^ (m' + 1) := by
-      calc
-        (IsLocalRing.maximalIdeal R) ^ m' = (IsLocalRing.maximalIdeal R) ^ m := heq
-        _ ≤ (IsLocalRing.maximalIdeal R) ^ (m' + 1) := Ideal.pow_le_pow_right hm'_lt
-    rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.span_singleton_pow,
-      Ideal.span_singleton_le_span_singleton] at hsub
-    rcases hsub with ⟨r, hr⟩
-    have h1' : (1 : R) = ϖ * r := by
-      apply mul_left_cancel₀ (pow_ne_zero m' hϖ.ne_zero)
-      calc
-        ϖ ^ m' * 1 = ϖ ^ m' := mul_one _
-        _ = ϖ ^ (m' + 1) * r := hr
-        _ = ϖ ^ m' * (ϖ * r) := by rw [pow_succ, mul_assoc]
-    exact hϖ.not_isUnit (isUnit_of_mul_isUnit_left (show IsUnit (ϖ * r) by rw [← h1']; exact isUnit_one))
+    have hmax_ne_bot : IsLocalRing.maximalIdeal R ≠ ⊥ := by
+      rw [hϖ.maximalIdeal_eq]
+      exact Ideal.span_singleton_eq_bot.not.mpr hϖ.ne_zero
+    exact ((IsLocalRing.maximalIdeal R).pow_right_strictAnti hmax_ne_bot
+      (IsLocalRing.maximalIdeal.isMaximal R).isPrime.ne_top).injective heq
 
 /-- Over a DVR `R` with finite residue field of size `q`, `|R ⧸ 𝔪_R ^ k| = q ^ k`. -/
 theorem card_quot_maxIdeal_pow (R : Type*)
@@ -181,35 +144,8 @@ theorem resPolyHom_surjective (R : Type*) [CommRing R] [IsLocalRing R] :
 theorem ker_resPolyHom_eq_span_C {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] {ϖ : R} (hϖ : Irreducible ϖ) :
     RingHom.ker (resPolyHom R) = Ideal.span {C ϖ} := by
-  ext f
-  rw [RingHom.mem_ker, Ideal.mem_span_singleton]
-  constructor
-  · intro hf
-    have hcoeff : ∀ m : ℕ, ∃ r : R, f.coeff m = ϖ * r := by
-      intro m
-      have hm : (resPolyHom R f).coeff m = 0 := by rw [hf, Polynomial.coeff_zero]
-      unfold resPolyHom at hm
-      rw [Polynomial.coe_mapRingHom, Polynomial.coeff_map] at hm
-      have hmem : f.coeff m ∈ IsLocalRing.maximalIdeal R :=
-        Ideal.Quotient.eq_zero_iff_mem.mp hm
-      rw [hϖ.maximalIdeal_eq, Ideal.mem_span_singleton] at hmem
-      exact hmem
-    choose g hg using hcoeff
-    refine ⟨∑ m ∈ f.support, C (g m) * X ^ m, ?_⟩
-    conv_lhs => rw [Polynomial.as_sum_support_C_mul_X_pow f]
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun m _ => ?_
-    rw [hg m, map_mul, mul_assoc]
-  · rintro ⟨g, rfl⟩
-    rw [map_mul]
-    have h0 : resPolyHom R (C ϖ) = 0 := by
-      unfold resPolyHom
-      rw [Polynomial.coe_mapRingHom, Polynomial.map_C]
-      have hmem : ϖ ∈ IsLocalRing.maximalIdeal R := by
-        rw [hϖ.maximalIdeal_eq]; exact Ideal.subset_span rfl
-      have hres0 : IsLocalRing.residue R ϖ = 0 := Ideal.Quotient.eq_zero_iff_mem.mpr hmem
-      rw [hres0, map_zero]
-    rw [h0, zero_mul]
+  rw [resPolyHom, Polynomial.ker_mapRingHom, IsLocalRing.ker_residue,
+    hϖ.maximalIdeal_eq, Ideal.map_span, Set.image_singleton]
 
 /-- Image of `J ◁ R[X]` in `(ResidueField R)[X]`. -/
 def resIdeal {R : Type*} [CommRing R] [IsLocalRing R] (J : Ideal R[X]) :

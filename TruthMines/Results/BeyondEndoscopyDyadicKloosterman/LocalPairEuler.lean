@@ -118,7 +118,7 @@ theorem localPairWeight_good_first (p : LocalIntegers v) (hp : Irreducible p)
   norm_num at E
   rw [E,primeSeriesTerm,averagedPrimeCoeff]
   have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
-    by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
+    by simpa only [map_zero] using (IsLocalization.injective (PrimeDVR v) v.asIdeal.primeCompl_le_nonZeroDivisors).ne hc
   have hval' : multiplicity (maximalIdeal (PrimeDVR v))
       (Ideal.span {algebraMap (𝓞 K) (PrimeDVR v) c})=0 := by
     rw [primeDVR_det_multiplicity v hc,hval]

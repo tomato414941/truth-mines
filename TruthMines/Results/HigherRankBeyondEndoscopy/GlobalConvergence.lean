@@ -35,7 +35,7 @@ theorem primeSeries_hasSum {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
     {z : ℂ} (hz : 0 < z.re) (v : FinPlace K) :
     HasSum (primeSeriesTerm n c z v) (primeFactorValue n c z v) := by
   have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
-    by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
+    by simpa only [map_zero] using (IsLocalization.injective (PrimeDVR v) v.asIdeal.primeCompl_le_nonZeroDivisors).ne hc
   have h := all_rank_local_averaged_monogenic_ideal_zeta_holds (PrimeDVR v) hn hc'
     (primeRep v) (primeRep_mk v) z hz
   change HasSum (fun k => averagedPrimeCoeff n c v k * (v.asIdeal.absNorm : ℂ) ^ (-(k : ℂ) * z)) _
@@ -45,7 +45,7 @@ theorem primeSeries_hasSum {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
 theorem primeSeries_zero {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c ≠ 0)
     (z : ℂ) (v : FinPlace K) : primeSeriesTerm n c z v 0 = 1 := by
   have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
-    by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
+    by simpa only [map_zero] using (IsLocalization.injective (PrimeDVR v) v.asIdeal.primeCompl_le_nonZeroDivisors).ne hc
   unfold primeSeriesTerm averagedPrimeCoeff
   rw [averagedLocalReducedIdealCoeff_zero hn hc' _ (primeRep_mk v)]
   simp
@@ -98,7 +98,7 @@ theorem primeSeries_tail_summable {n : ℕ} (hn : 2 ≤ n) {c : 𝓞 K} (hc : c 
     have hr : 0 ≤ r := Real.rpow_nonneg hq0.le _
     have hrρ : r ≤ ρ := Real.rpow_le_rpow_of_nonpos (by norm_num) hq (neg_nonpos.mpr hσ.le)
     have hc' : algebraMap (𝓞 K) (PrimeDVR v) c ≠ 0 :=
-      by simpa only [map_zero] using (primeDVR_algebraMap_injective v).ne hc
+      by simpa only [map_zero] using (IsLocalization.injective (PrimeDVR v) v.asIdeal.primeCompl_le_nonZeroDivisors).ne hc
     have hval : multiplicity (IsLocalRing.maximalIdeal (PrimeDVR v))
         (Ideal.span {algebraMap (𝓞 K) (PrimeDVR v) c}) = 0 := by
       rw [primeDVR_det_multiplicity v hc,

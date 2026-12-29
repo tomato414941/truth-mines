@@ -38,16 +38,12 @@ theorem primeDVR_residueCard (v : FinPlace K) :
   exact (Nat.card_congr (IsLocalization.AtPrime.equivQuotMaximalIdeal v.asIdeal
     (PrimeDVR v)).toEquiv.symm)
 
-theorem placeIdeal_injective (K : Type) [Field K] [NumberField K] :
-    Function.Injective (fun v : FinPlace K => v.asIdeal) := fun _ _ h =>
-  HeightOneSpectrum.ext h
-
 /-- The ideal factorization of a nonzero ideal, reindexed onto the finite-place Finsupp space used by
 CRT residue tuples and the Dedekind Euler product. This is a coordinate adapter, not a
 second ideal factorization construction. -/
 noncomputable def idealExponents (m : Ideal (𝓞 K)) : FinPlace K →₀ ℕ :=
   Finsupp.comapDomain (fun v : FinPlace K => v.asIdeal) (factorization m)
-    (placeIdeal_injective K).injOn
+    (HeightOneSpectrum.asIdeal_injective (R := 𝓞 K)).injOn
 
 theorem idealExponents_apply {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) (v : FinPlace K) :
     idealExponents m v = multiplicity v.asIdeal m := by
@@ -101,7 +97,7 @@ theorem idealExponents_prime_pow (v : FinPlace K) (k : ℕ) :
   by_cases h : v = w
   · subst w; simp
   · have hn : w.asIdeal ≠ v.asIdeal :=
-      fun h' => h ((placeIdeal_injective K h').symm)
+      fun h' => h ((HeightOneSpectrum.asIdeal_injective h').symm)
     rw [Multiset.count_replicate, Finsupp.single_eq_of_ne (Ne.symm h)]
     split_ifs with h'
     · exact (Ne.symm hn h').elim
@@ -121,7 +117,7 @@ theorem idealFromExponents_exponents {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) :
   have hbij : Set.BijOn (fun v : FinPlace K => v.asIdeal)
       ((fun v : FinPlace K => v.asIdeal) ⁻¹' ↑(factorization m).support)
       ↑(factorization m).support := by
-    refine ⟨fun _ h => h, (placeIdeal_injective K).injOn, ?_⟩
+    refine ⟨fun _ h => h, (HeightOneSpectrum.asIdeal_injective (R := 𝓞 K)).injOn, ?_⟩
     intro p hp
     have hmem : p ∈ normalizedFactors m := by
       have h' : p ∈ (factorization m).support := hp
@@ -185,11 +181,6 @@ theorem primeDVR_map_ideal {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) (v : FinPlace K
       · intro hv
         simp [Finsupp.notMem_support_iff.mp hv, Ideal.one_eq_top, Ideal.map_top]
 
-omit [NumberField K] in
-theorem primeDVR_algebraMap_injective (v : FinPlace K) :
-    Function.Injective (algebraMap (𝓞 K) (PrimeDVR v)) :=
-  IsLocalization.injective (PrimeDVR v) v.asIdeal.primeCompl_le_nonZeroDivisors
-
 theorem primeDVR_det_multiplicity (v : FinPlace K) {c : 𝓞 K} (hc : c ≠ 0) :
     multiplicity (IsLocalRing.maximalIdeal (PrimeDVR v))
       (Ideal.span {algebraMap (𝓞 K) (PrimeDVR v) c}) =
@@ -243,6 +234,7 @@ def residueTupleEquiv {m : Ideal (𝓞 K)} (hm : m ≠ ⊥) (d : ℕ) :
   left_inv a := by funext i; exact (residueCRT hm).symm_apply_apply (a i)
   right_inv b := by funext v i; exact congrFun ((residueCRT hm).apply_symm_apply (fun w => b w i)) v
 
+/-- A chosen representative of a class in the finite prime-power residue ring. -/
 def primeRep (v : FinPlace K) (k : ℕ)
     (x : PrimeDVR v ⧸ IsLocalRing.maximalIdeal (PrimeDVR v) ^ k) : PrimeDVR v :=
   Classical.choose (Ideal.Quotient.mk_surjective x)

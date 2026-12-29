@@ -11,8 +11,6 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Arith.Local
 
-
-
 /-- Residue field cardinality `q = |R ⧸ 𝔪_R|` of a local commutative ring `R`. -/
 def residueCard (R : Type*) [CommRing R] [IsLocalRing R] : ℕ :=
   Nat.card (IsLocalRing.ResidueField R)
