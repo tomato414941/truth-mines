@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.MazurRotationFiniteRankIsometry.InvariantForm
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 
 /-!
 # The adjoint algebra of the finite-rank isometries
@@ -20,6 +20,7 @@ existence of a self-adjoint idempotent `e` for which every self-adjoint element 
 @[expose] public section
 
 open Module
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.MazurRotationFiniteRankIsometry
 

@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.InnerProductSpace.Trace
 public import Mathlib.LinearAlgebra.PID
-public import TruthMines.Results.MazurRotationFiniteRankIsometry.InvariantForm
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.InvariantForm
 
 /-!
 # Averaging over isometries in finite dimensions
@@ -18,9 +18,9 @@ public import TruthMines.Results.MazurRotationFiniteRankIsometry.InvariantForm
 
 @[expose] public section
 
-open Module Set TruthMines.Results.MazurRotationFiniteRankIsometry
+open Module Set
 
-namespace TruthMines.Results.HereditarilyIndecomposableIsometries
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 /-- A positive definite symmetric bilinear form on a finite-dimensional space is the square of the
 Euclidean norm in suitable coordinates. -/
@@ -199,4 +199,4 @@ theorem exists_finrank_le_two_mul_finrank_range {M : Type*} [NormedAddCommGroup 
     exact_mod_cast h5
   omega
 
-end TruthMines.Results.HereditarilyIndecomposableIsometries
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry

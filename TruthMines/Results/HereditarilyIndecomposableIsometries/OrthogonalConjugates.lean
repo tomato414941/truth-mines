@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.Analysis.FiniteDimensionalIsometry.Averaging
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Dimension.Constructions
 public import TruthMines.Results.HereditarilyIndecomposableIsometries.AverageProjection
@@ -23,6 +24,7 @@ at most twice the rank of `P`.
 @[expose] public section
 
 open Module Set TruthMines.Results.MazurRotationFiniteRankIsometry
+open TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 namespace TruthMines.Results.HereditarilyIndecomposableIsometries
 

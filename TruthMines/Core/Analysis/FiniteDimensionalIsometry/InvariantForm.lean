@@ -26,7 +26,7 @@ open MeasureTheory Metric Module
 
 open scoped MeasureTheory
 
-namespace TruthMines.Results.MazurRotationFiniteRankIsometry
+namespace TruthMines.Core.Analysis.FiniteDimensionalIsometry
 
 /-- The lower constant in Auerbach's theorem for a space of dimension `d`. -/
 noncomputable def auerbachConst (d : ℕ) : ℝ := (1 / 4) ^ 2 * (1 / 4) ^ d
@@ -251,4 +251,4 @@ theorem exists_eigenvector_of_symm {V : Type*} [AddCommGroup V] [Module ℝ V]
   obtain ⟨v, hv⟩ := hsymm.hasEigenvalue_iSup_of_finiteDimensional.exists_hasEigenvector
   exact ⟨_, v, hv.2, hv.apply_eq_smul⟩
 
-end TruthMines.Results.MazurRotationFiniteRankIsometry
+end TruthMines.Core.Analysis.FiniteDimensionalIsometry
