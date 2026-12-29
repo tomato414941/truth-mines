@@ -27,22 +27,8 @@ theorem det_mulVec_pair {R : Type*} [CommRing R]
     (M : Matrix (Fin 2) (Fin 2) R) (w₁ w₀ : Fin 2 → R) :
     (M.mulVec w₁ 0) * (M.mulVec w₀ 1) - (M.mulVec w₁ 1) * (M.mulVec w₀ 0) =
       M.det * (w₁ 0 * w₀ 1 - w₁ 1 * w₀ 0) := by
-  let W : Matrix (Fin 2) (Fin 2) R := fun i j ↦ if j = 0 then w₁ i else w₀ i
-  have h0 (i : Fin 2) : (M * W) i 0 = M.mulVec w₁ i := by
-    rw [Matrix.mul_apply, Matrix.mulVec, dotProduct]
-    simp [W]
-  have h1 (i : Fin 2) : (M * W) i 1 = M.mulVec w₀ i := by
-    rw [Matrix.mul_apply, Matrix.mulVec, dotProduct]
-    simp [W]
-  calc
-    _ = (M * W).det := by
-      simp only [Matrix.det_fin_two, h0, h1]
-      ring
-    _ = M.det * W.det := Matrix.det_mul M W
-    _ = _ := by
-      rw [Matrix.det_fin_two W]
-      simp only [W, if_pos rfl, if_neg (by decide : (1 : Fin 2) ≠ 0)]
-      ring
+  simp only [Matrix.det_fin_two, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
+  ring
 
 /-- Determinant `(c • 1 + d • J).det = c² + t c d + q d²` whenever `J.trace = t` and `J.det = q`. -/
 theorem det_smul_one_add_smul_of_trace_det {R : Type*} [CommRing R] {t q : R}
@@ -146,7 +132,10 @@ theorem pow_card_succ_eq_det_smul_one {p : ℕ} [Fact p.Prime]
     rw [add_pow_char_of_commute p hcomm, _root_.smul_pow, _root_.smul_pow,
       one_pow, ZMod.pow_card, ZMod.pow_card, hJpow]
     ext i j
-    by_cases hij : i = j <;> simp [hij] <;> ring
+    by_cases hij : i = j
+    · simp [hij]
+      ring
+    · simp [hij]
   have hadj : (c + J.trace * d) • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) - d • J =
       (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod p)) + d • J).adjugate := by
     rw [Matrix.adjugate_fin_two, Matrix.trace_fin_two]

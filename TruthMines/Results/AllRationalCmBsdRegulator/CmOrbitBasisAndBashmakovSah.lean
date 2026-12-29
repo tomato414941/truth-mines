@@ -7,6 +7,7 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteLevel
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.AdelicGl2AndMultiEmbeddingHeisenberg
+public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.DivisionPolynomialNewton
 public import Mathlib.NumberTheory.LegendreSymbol.JacobiSymbol
 
 /-!

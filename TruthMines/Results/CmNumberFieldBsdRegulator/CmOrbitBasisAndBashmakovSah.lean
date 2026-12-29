@@ -340,7 +340,7 @@ private lemma cmMat_pow_ell_add_one_zmod (isJ0 : Bool) {ℓ : ℕ} [Fact ℓ.Pri
     (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) + d • J₀) ^ (ℓ + 1) =
       (c • (1 : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) + d • J₀).det • 1 := by
   have h10_ne : J₀ 1 0 ≠ 0 := cmMat_zmod_entry10_ne_zero isJ0 hℓ7 hcongr hJ₀
-  obtain ⟨htr, _⟩ := trace_det_of_quadratic_relation (t := (cmTrace isJ0 : ZMod ℓ)) (q := 1)
+  obtain ⟨htr, _⟩ := trace_det_of_quadratic_relation (J := J₀) (t := (cmTrace isJ0 : ZMod ℓ)) (q := 1)
       (by simpa only [one_smul] using hJ₀) (Units.mk0 _ h10_ne) rfl
   have hJ_sq : J₀ ^ 2 = (cmTrace isJ0 : ZMod ℓ) • J₀ - 1 := by rw [sq, hJ₀]
   have hJ_pow_ell : J₀ ^ ℓ = (cmTrace isJ0 : ZMod ℓ) • 1 - J₀ := by
