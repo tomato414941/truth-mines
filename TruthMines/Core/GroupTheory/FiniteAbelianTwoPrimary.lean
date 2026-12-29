@@ -178,7 +178,7 @@ def primary_forward (k : ℕ) [Finite A] [Finite B]
   exact e'.trans (residue_stable (k+1) (killed_mono k (k+1) (by omega) hB))
 
 /-- Reverse stabilization: finite precision chosen from the target suffices
-also for the unknown larger critical group. -/
+also for the unknown source group. -/
 def primary_reverse (k : ℕ) [Finite A] [Finite B]
     (h : ∀ x : AddCommGroup.primaryComponent B 2, (2^k:ℕ) • x=0)
     (e : Multiple 2 (ResidueGroup (k+2) A) ≃+ ResidueGroup (k+1) B) :

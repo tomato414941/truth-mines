@@ -6,6 +6,7 @@ module
 public import TruthMines.Core.NumberTheory.SingleFold.FiniteGeneration
 
 public import Mathlib.GroupTheory.FiniteAbelian.Basic
+public import Mathlib.GroupTheory.IndexNSmul
 public import TruthMines.Core.GroupTheory.NaturalMultiples
 
 @[expose] public section
@@ -40,8 +41,8 @@ lemma index_le_of_cover (F : Finset A) (hF : ∀ P, ∃ R ∈ F, ∃ Q, P=R+(2:�
   simpa [AddSubgroup.index, Nat.card_eq_fintype_card] using Nat.card_le_card_of_surjective _ hs
 
 lemma free_index (n : ℕ) : (Multiple 2 (Fin n → ℤ)).index = 2^n := by
-  rw [multiple_pi,AddSubgroup.index_pi]
-  simp [Multiple, Int.range_nsmulAddMonoidHom,Int.index_zmultiples]
+  change (nsmulAddMonoidHom (α := Fin n → ℤ) 2).range.index = 2^n
+  rw [AddSubgroup.index_range_nsmul, Module.finrank_fin_fun]
 
 lemma finite_index_eq_kernel [Finite A] : (Multiple 2 A).index = Nat.card (doubleKernel A) :=
   AddSubgroup.index_range

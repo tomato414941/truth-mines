@@ -41,15 +41,9 @@ theorem multiple_prod (m : ℕ) (A B : Type*) [AddCommGroup A] [AddCommGroup B] 
 /-- Natural multiplication on a family of groups has pointwise image. -/
 theorem multiple_pi {ι : Type*} (G : ι → Type*) [∀ i, AddCommGroup (G i)] (m : ℕ) :
     Multiple m (∀ i, G i) = AddSubgroup.pi Set.univ (fun i => Multiple m (G i)) := by
-  classical
-  ext x
-  constructor
-  · rintro ⟨y, rfl⟩
-    exact (AddSubgroup.mem_pi _).2 fun i _ => ⟨y i, rfl⟩
-  · intro h
-    have hmem : ∀ i, ∃ y : G i, m • y = x i := fun i =>
-      (AddSubgroup.mem_pi _).1 h i (Set.mem_univ i)
-    choose y hy using hmem
-    exact ⟨y, funext hy⟩
+  apply SetLike.coe_injective
+  change Set.range (Pi.map fun i => (fun x : G i => m • x)) =
+    Set.pi Set.univ (fun i => Set.range (fun x : G i => m • x))
+  exact Set.range_piMap _
 
 end TruthMines.Core.GroupTheory.NaturalMultiples
