@@ -2,15 +2,15 @@
 
 These modules develop the classical rotation factorization and density
 theorems for arbitrary finite dimension, using the native special
-orthogonal groups over the reals and rationals. They also give an exact
-finite generating set whose closure is SO(4), without using any
-physical model or continuum-limit hypothesis.
+orthogonal groups over the reals and rationals. They also give exact finite dense generating sets, including the single
+3-4-5 plane rotation and even coordinate permutations in dimension four.
 
 * **Plane**: a coordinate rotation is the identity on the complement
   of its designated two axes and has the actual two-by-two rotation
   block on the plane. Its determinant is proved by a genuine
   finite-index equivalence with the block decomposition. The
-  definition is compatible with ring-homomorphism entrywise maps.
+  algebraic identities hold over arbitrary commutative rings, and
+  the definition is compatible with entrywise ring homomorphisms.
 * **Generation**: `exists_planeRotation_factorization` proves the
   full finite product factorization of a real determinant-one
   orthogonal matrix of dimension n, with at most n(n-1)/2 rotations.
@@ -29,23 +29,28 @@ physical model or continuum-limit hypothesis.
   `dense_generatedPlaneGroup` show that placing one infinite-order
   circle element in every coordinate plane generates a dense
   subgroup of SO(n). The group and its generated subgroup are native
-  group types; the topology is induced directly from the existing
-  orthogonal group topology in `OrthogonalHaar`.
+  group types; matrix multiplication and transpose inversion give the
+  topological group structure without a measure-theory dependency.
+  The generators take only the increasing orientation of each plane.
 * **RationalDensity**: `denseRange_rationalSOToReal` proves density of
   the genuine entrywise embedding of SO(n,Q) into SO(n,R), for every
   n. Each Pythagorean rotation is already defined over Q, so the
   finite products stay in the actual rational special orthogonal
   group, not merely in the set of approximate orthogonal matrices.
 * **PermutationGenerators**:
-  `permutationPlaneGroup_topologicalClosure` proves for every n ≥ 4
-  that one infinite-order rotation and all even coordinate
-  permutation matrices generate a dense subgroup. It reuses
-  Mathlib's alternating-group multiple transitivity. Its
-  four-dimensional exact rational specialization is
-  `pythagorean_hypercubic_dense_SO4`, with
-  `continuous_eq_of_pythagorean_hypercubic_SO4` as the continuous
-  equality extension property. No inverse generator is inserted
-  redundantly: inverses belong to the generated subgroup.
+  `permutationPlaneGroup_topologicalClosure` and
+  `dense_permutationPlaneGroup` prove in every dimension with two
+  distinct axes that one infinite-order rotation and all unsigned
+  even coordinate permutation matrices generate a dense subgroup.
+  Native permutation multiple transitivity supplies an ordered pair;
+  if the permutation is odd, interchanging the target axes makes it
+  even and reverses the plane rotation, whose inverse belongs to the
+  subgroup. In particular the exact SO(4) density statement is
+  `dense_permutationPlaneGroup (n := 4) 0 1 (by decide)
+    pythagoreanCircle pythagoreanCircle_pow_ne_one`.
+  Continuous equality on this dense subgroup extends to the whole
+  group by Mathlib's general `Continuous.ext_on`, without a
+  duplicate specialized continuity lemma.
 
 ## Sources and scope
 
@@ -66,7 +71,8 @@ physical model or continuum-limit hypothesis.
 * D. Ž. Đoković, S. Severini and F. Szöllősi, *Rational orthogonal
   versus real orthogonal*, Electronic Journal of Linear Algebra
   18 (2009), 649–673, Proposition 4.1 (density of SO(n,Q) in SO(n,R)):
-  [paper](https://journals.uwyo.edu/index.php/ela/article/download/673/673/673).
+  [published paper, p. 662](https://journals.uwyo.edu/index.php/ela/article/download/673/673/673#page=14);
+  also [arXiv:0903.2853v1](https://arxiv.org/abs/0903.2853v1), Proposition 8.
   `denseRange_rationalSOToReal` gives this classical arithmetic
   density theorem via exact Pythagorean generators rather than the
   Cayley-transform proof in that source.
@@ -76,6 +82,4 @@ results. The explicit 3-4-5 integrality argument also appears in
 Tripodo, [Hexagon 2612.08968v1](https://hexagonmath.org/2612.08968v1),
 §13. The present package proves native arbitrary-dimensional group
 factorization and generation rather than relying on an assumed
-density condition for any physical application. It does not identify
-lattice measures, establish a limiting field theory, or assume any
-rotational-invariance property of such a limit.
+density condition for any physical application. 

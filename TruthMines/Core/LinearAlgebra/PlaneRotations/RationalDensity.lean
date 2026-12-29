@@ -60,34 +60,18 @@ theorem circlePlane_pythagorean_mem_rationalRange (i j : Fin n) (h : i ≠ j) :
     change planeRotation i j ((Rat.castHom ℝ) (3/5)) ((Rat.castHom ℝ) (4/5)) =
       planeRotation i j (pythagoreanCircle : ℂ).re (pythagoreanCircle : ℂ).im
     norm_num [pythagoreanCircle_re, pythagoreanCircle_im]
-  obtain ⟨hO,hD⟩ := Matrix.mem_specialOrthogonalGroup_iff.mp A.property
-  have hB : B ∈ Matrix.specialOrthogonalGroup (Fin n) ℚ := by
-    rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.mem_orthogonalGroup_iff]
-    constructor
-    · have hcast : (B*Bᵀ).map (Rat.castHom ℝ) =
-          (1 : Matrix (Fin n) (Fin n) ℚ).map (Rat.castHom ℝ) := by
-        rw [Matrix.map_mul, Matrix.map_one _ (map_zero _) (map_one _)]
-        change B.map (Rat.castHom ℝ) * (B.map (Rat.castHom ℝ))ᵀ = 1
-        rw [he]
-        exact (Matrix.mem_orthogonalGroup_iff (Fin n) ℝ).mp hO
-      ext a b
-      apply Rat.cast_injective (α := ℝ)
-      exact congrArg (fun M : Matrix (Fin n) (Fin n) ℝ ↦ M a b) hcast
-    · apply Rat.cast_injective (α := ℝ)
-      change (Rat.castHom ℝ) B.det = (Rat.castHom ℝ) 1
-      rw [(Rat.castHom ℝ).map_det]
-      change (B.map (Rat.castHom ℝ)).det = (Rat.castHom ℝ) 1
-      rw [he, hD, map_one]
+  have hB : B ∈ Matrix.specialOrthogonalGroup (Fin n) ℚ :=
+    planeRotation_mem_SO h (by norm_num)
   exact ⟨⟨B,hB⟩,Subtype.ext he⟩
 
-/-- The arithmetic subgroup SO(n,Q) is dense in SO(n,R), including
+/-- The group of rational points SO(n,Q) is dense in SO(n,R), including
 the two degenerate small dimensions. -/
 theorem denseRange_rationalSOToReal (n : ℕ) : DenseRange (rationalSOToReal n) := by
   have hle : generatedPlaneGroup (n := n) pythagoreanCircle ≤
       (rationalSOToReal n).range := by
     apply (Subgroup.closure_le _).mpr
     rintro A ⟨i,j,h,rfl⟩
-    exact circlePlane_pythagorean_mem_rationalRange i j h
+    exact circlePlane_pythagorean_mem_rationalRange i j h.ne
   exact (dense_generatedPlaneGroup pythagoreanCircle pythagoreanCircle_pow_ne_one).mono hle
 
 end TruthMines.Core.LinearAlgebra.PlaneRotations

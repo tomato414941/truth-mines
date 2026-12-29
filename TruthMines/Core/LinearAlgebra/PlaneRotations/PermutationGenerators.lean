@@ -8,9 +8,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # A single circle generator and even permutation matrices
 
-For all dimensions n ≥ 4 the alternating group acts transitively on
-ordered pairs of distinct axes; its native 2-transitivity suffices to
-conjugate one plane rotation into every plane. The resulting subgroup
+The alternating group acts transitively on unordered pairs of distinct
+axes (an odd coordinate permutation can be made even by exchanging the
+two target axes). Inverses remove the resulting orientation ambiguity. The resulting subgroup
 is dense whenever the circle generator has infinite order.
 -/
 
@@ -24,15 +24,25 @@ namespace TruthMines.Core.LinearAlgebra.PlaneRotations
 
 variable {n : ℕ}
 
-/-- Even coordinate permutations, as actual determinant-one matrices. -/
-def evenPermSO (σ : alternatingGroup (Fin n)) : SO n :=
-  ⟨σ.val.permMatrix ℝ, by
+/-- Even coordinate permutations as determinant-one matrices, using
+the inverse permutation to match Mathlib's permutation-matrix
+multiplication convention. -/
+def evenPermSO : alternatingGroup (Fin n) →* SO n where
+  toFun σ := ⟨(σ⁻¹).val.permMatrix ℝ, by
     rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.mem_orthogonalGroup_iff]
     constructor
     · rw [Matrix.transpose_permMatrix, ← Matrix.permMatrix_mul, inv_mul_cancel,
         Matrix.permMatrix_one]
-    · rw [Matrix.det_permutation, Equiv.Perm.mem_alternatingGroup.mp σ.property]
+    · rw [Matrix.det_permutation, Equiv.Perm.mem_alternatingGroup.mp (σ⁻¹).property]
       norm_num⟩
+  map_one' := by
+    apply Subtype.ext
+    simp [Matrix.permMatrix_one]
+  map_mul' σ τ := by
+    apply Subtype.ext
+    change ((σ.val * τ.val)⁻¹).permMatrix ℝ =
+      (σ.val⁻¹).permMatrix ℝ * (τ.val⁻¹).permMatrix ℝ
+    rw [_root_.mul_inv_rev,Matrix.permMatrix_mul]
 
 /-- Simultaneous reindexing is literal conjugation by permutation matrices. -/
 theorem reindex_eq_permMatrix_conj (σ : Equiv.Perm (Fin n))
@@ -55,9 +65,40 @@ orientation-preserving coordinate permutation matrices. -/
 def permutationPlaneGroup (i j : Fin n) (h : i ≠ j) (z : Circle) : Subgroup (SO n) :=
   Subgroup.closure ({circlePlaneHom i j h z} ∪ Set.range evenPermSO)
 
+/-- Even permutations are transitive on the unordered coordinate planes
+in every dimension admitting a pair of distinct axes. -/
+private theorem exists_even_perm_unordered_pair (i j a b : Fin n)
+    (h : i ≠ j) (hab : a ≠ b) :
+    ∃ σ : alternatingGroup (Fin n),
+      (σ.val i=a ∧ σ.val j=b) ∨ (σ.val i=b ∧ σ.val j=a) := by
+  let : MulAction.IsMultiplyPretransitive (Equiv.Perm (Fin n)) (Fin n)
+      (Nat.card (Fin n)) := Equiv.Perm.isMultiplyPretransitive _ _
+  have htwo : MulAction.IsMultiplyPretransitive (Equiv.Perm (Fin n)) (Fin n) 2 := by
+    apply MulAction.isMultiplyPretransitive_of_le (n := Nat.card (Fin n))
+    · simp only [Nat.card_fin]
+      have hne : i.val ≠ j.val := fun hh ↦ h (Fin.ext hh)
+      omega
+    · exact le_rfl
+  obtain ⟨σ,h1,h2⟩ := MulAction.is_two_pretransitive_iff.mp htwo h hab
+  change σ i=a at h1
+  change σ j=b at h2
+  rcases Int.units_eq_one_or σ.sign with hs|hs
+  · exact ⟨⟨σ,Equiv.Perm.mem_alternatingGroup.mpr hs⟩,Or.inl ⟨h1,h2⟩⟩
+  · let τ : Equiv.Perm (Fin n) := σ.trans (Equiv.swap a b)
+    have ht : τ.sign=1 := by
+      change Equiv.Perm.sign (σ.trans (Equiv.swap a b))=1
+      rw [Equiv.Perm.sign_trans,hs,Equiv.Perm.sign_swap hab]
+      norm_num
+    refine ⟨⟨τ,Equiv.Perm.mem_alternatingGroup.mpr ht⟩,Or.inr ⟨?_,?_⟩⟩
+    · change Equiv.swap a b (σ i)=b
+      simp [h1]
+    · change Equiv.swap a b (σ j)=a
+      simp [h2]
+
 /-- One infinite-order plane rotation together with all even coordinate
-permutations generates a dense subgroup of SO(n), for n ≥ 4. -/
-theorem permutationPlaneGroup_topologicalClosure (hn : 4 ≤ n)
+permutations generates a dense subgroup of SO(n). Distinct base axes
+ensure n ≥ 2; no additional dimension restriction is needed. -/
+theorem permutationPlaneGroup_topologicalClosure
     (i j : Fin n) (h : i ≠ j) (z : Circle)
     (hz : ∀ k : ℕ, 0 < k → z^k ≠ 1) :
     (permutationPlaneGroup i j h z).topologicalClosure = ⊤ := by
@@ -66,50 +107,43 @@ theorem permutationPlaneGroup_topologicalClosure (hn : 4 ≤ n)
     Subgroup.subset_closure (Or.inl rfl)
   have hperm (σ : alternatingGroup (Fin n)) : evenPermSO σ ∈ H :=
     Subgroup.subset_closure (Or.inr ⟨σ,rfl⟩)
-  let : MulAction.IsMultiplyPretransitive (alternatingGroup (Fin n)) (Fin n)
-      (Nat.card (Fin n)-2) := alternatingGroup.isMultiplyPretransitive _
-  have htwo : MulAction.IsMultiplyPretransitive (alternatingGroup (Fin n)) (Fin n) 2 := by
-    apply MulAction.isMultiplyPretransitive_of_le (n := Nat.card (Fin n)-2)
-    · simp only [Nat.card_fin]; omega
-    · exact Nat.sub_le _ _
-  have hle : generatedPlaneGroup (n := n) z ≤ H := by
-    apply (Subgroup.closure_le _).mpr
-    rintro _ ⟨a,b,hab,rfl⟩
-    obtain ⟨σ,hσa,hσb⟩ := MulAction.is_two_pretransitive_iff.mp htwo h hab
-    change σ.val i = a at hσa
-    change σ.val j = b at hσb
+  have hconj (σ : alternatingGroup (Fin n)) (a b : Fin n) (hab : a≠b)
+      (hσa : σ.val i=a) (hσb : σ.val j=b) :
+      circlePlaneHom a b hab z ∈ H := by
     have he : circlePlaneHom a b hab z =
-        evenPermSO σ⁻¹ * circlePlaneHom i j h z * evenPermSO σ := by
+        evenPermSO σ * circlePlaneHom i j h z * evenPermSO σ⁻¹ := by
       apply Subtype.ext
       change planeRotation a b (z : ℂ).re (z : ℂ).im =
         (σ.val⁻¹).permMatrix ℝ * planeRotation i j (z : ℂ).re (z : ℂ).im *
-          σ.val.permMatrix ℝ
-      rw [← reindex_eq_permMatrix_conj]
-      simpa [hσa,hσb] using (reindex_planeRotation σ.val i j (z : ℂ).re (z : ℂ).im).symm
+          ((σ.val⁻¹)⁻¹).permMatrix ℝ
+      rw [inv_inv,← reindex_eq_permMatrix_conj]
+      simpa [hσa,hσb] using
+        (reindex_planeRotation σ.val i j (z : ℂ).re (z : ℂ).im).symm
     rw [he]
-    exact H.mul_mem (H.mul_mem (hperm σ⁻¹) hbase) (hperm σ)
+    exact H.mul_mem (H.mul_mem (hperm σ) hbase) (hperm σ⁻¹)
+  have hle : generatedPlaneGroup (n := n) z ≤ H := by
+    apply (Subgroup.closure_le _).mpr
+    rintro _ ⟨a,b,hab,rfl⟩
+    change circlePlaneHom a b hab.ne z ∈ H
+    obtain ⟨σ,hσ|hσ⟩ := exists_even_perm_unordered_pair i j a b h hab.ne
+    · exact hconj σ a b hab.ne hσ.1 hσ.2
+    · have hg := hconj σ b a hab.ne.symm hσ.1 hσ.2
+      rw [circlePlaneHom_swap hab.ne] at hg
+      have hg' := H.inv_mem hg
+      rw [inv_inv] at hg'
+      exact hg'
   apply top_unique
   rw [← generatedPlaneGroup_topologicalClosure z hz]
   exact Subgroup.topologicalClosure_mono hle
 
-/-- The explicit 3-4-5 rotation in the first two coordinates, and the
-orientation-preserving hypercubic permutation matrices, are dense in
-the actual SO(4). -/
-theorem pythagorean_hypercubic_dense_SO4 :
-    Dense ((permutationPlaneGroup (n := 4) 0 1 (by decide)
-      pythagoreanCircle : Subgroup (SO 4)) : Set (SO 4)) := by
+/-- The corresponding density statement in the native special
+orthogonal group. -/
+theorem dense_permutationPlaneGroup
+    (i j : Fin n) (h : i ≠ j) (z : Circle)
+    (hz : ∀ k : ℕ, 0 < k → z^k ≠ 1) :
+    Dense (permutationPlaneGroup i j h z : Set (SO n)) := by
   rw [dense_iff_closure_eq, ← Subgroup.topologicalClosure_coe,
-    permutationPlaneGroup_topologicalClosure (by decide) _ _ _ _ pythagoreanCircle_pow_ne_one,
-    Subgroup.coe_top]
-
-/-- Continuous observations agreeing on the explicit dense four-dimensional
-rotation words agree throughout SO(4). -/
-theorem continuous_eq_of_pythagorean_hypercubic_SO4 {X : Type*}
-    [TopologicalSpace X] [T2Space X] (f : SO 4 → X) (hf : Continuous f) (x : X)
-    (h : ∀ A ∈ permutationPlaneGroup (n := 4) 0 1 (by decide)
-      pythagoreanCircle, f A = x) : ∀ A, f A = x := by
-  have hc : IsClosed {A | f A = x} := isClosed_eq hf continuous_const
-  exact fun A ↦ (hc.closure_subset_iff.mpr h) (pythagorean_hypercubic_dense_SO4 A)
+    permutationPlaneGroup_topologicalClosure i j h z hz, Subgroup.coe_top]
 
 end TruthMines.Core.LinearAlgebra.PlaneRotations
 

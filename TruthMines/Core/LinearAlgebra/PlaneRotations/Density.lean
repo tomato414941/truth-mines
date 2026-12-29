@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.LinearAlgebra.PlaneRotations.CircleDensity
 public import TruthMines.Core.LinearAlgebra.PlaneRotations.Generation
-public import TruthMines.Core.MeasureTheory.OrthogonalHaar
+public import Mathlib.Topology.Instances.Matrix
 public import Mathlib.Topology.Algebra.Group.Subgroup
 import Mathlib.Tactic.FunProp
 import Mathlib.Tactic.Linarith
@@ -27,17 +27,20 @@ namespace TruthMines.Core.LinearAlgebra.PlaneRotations
 
 abbrev SO (n : ℕ) := Matrix.specialOrthogonalGroup (Fin n) ℝ
 
-/-- The inclusion of the special orthogonal group into O(n). -/
-def soInclusion (n : ℕ) : SO n →* TruthMines.Core.OrthogonalHaar.Orth n where
-  toFun A := ⟨A.val, (Matrix.mem_specialOrthogonalGroup_iff.mp A.property).1⟩
-  map_one' := rfl
-  map_mul' _ _ := rfl
-
-/-- The actual SO(n) inherits the topological group structure of O(n). -/
-instance instIsTopologicalGroupSO (n : ℕ) : IsTopologicalGroup (SO n) := by
-  apply Topology.IsInducing.isTopologicalGroup (soInclusion n)
-  apply Topology.IsInducing.subtypeVal.of_comp_iff.mp
-  exact Topology.IsInducing.subtypeVal
+/-- Matrix multiplication and transpose inversion give the native
+special orthogonal group its topological group structure. -/
+instance instIsTopologicalGroupSO (n : ℕ) : IsTopologicalGroup (SO n) where
+  continuous_mul := by
+    refine Continuous.subtype_mk ?_ _
+    exact (continuous_subtype_val.comp continuous_fst).matrix_mul
+      (continuous_subtype_val.comp continuous_snd)
+  continuous_inv := by
+    refine Continuous.subtype_mk ?_ _
+    change Continuous (fun A : SO n ↦ star A.val)
+    have h : (fun A : SO n ↦ star A.val) = fun A : SO n ↦ A.valᵀ := by
+      funext A; simp [Matrix.star_eq_conjTranspose]
+    rw [h]
+    exact continuous_subtype_val.matrix_transpose
 
 variable {n : ℕ}
 
@@ -72,6 +75,17 @@ theorem continuous_circlePlaneHom (i j : Fin n) (h : i ≠ j) :
   simp only [planeRotation]
   split_ifs <;> fun_prop
 
+/-- Reversing the ordered indices of a plane gives the inverse
+rotation. -/
+theorem circlePlaneHom_swap {i j : Fin n} (h : i ≠ j) (z : Circle) :
+    circlePlaneHom j i h.symm z = (circlePlaneHom i j h z)⁻¹ := by
+  rw [← map_inv]
+  apply Subtype.ext
+  change planeRotation j i (z : ℂ).re (z : ℂ).im =
+    planeRotation i j ((z⁻¹ : Circle) : ℂ).re ((z⁻¹ : Circle) : ℂ).im
+  rw [planeRotation_swap h, Circle.coe_inv_eq_conj]
+  rfl
+
 /-- The coordinate plane circles together generate every element of SO(n). -/
 theorem subgroup_eq_top_of_circlePlanes (H : Subgroup (SO n))
     (hH : ∀ i j : Fin n, ∀ h : i ≠ j, ∀ z : Circle, circlePlaneHom i j h z ∈ H) :
@@ -92,10 +106,10 @@ theorem subgroup_eq_top_of_circlePlanes (H : Subgroup (SO n))
   have hBA : B = A := Subtype.ext he
   exact hBA ▸ hB
 
-/-- Copies of one circle element in every coordinate plane. The inverse
-need not be added separately, as the generated object is a subgroup. -/
+/-- Copies of one circle element in all unordered coordinate planes,
+using the increasing orientation. Reverse orientations are inverses. -/
 def planeGenerators (z : Circle) : Set (SO n) :=
-  {A | ∃ i j : Fin n, ∃ h : i ≠ j, A = circlePlaneHom i j h z}
+  {A | ∃ i j : Fin n, ∃ h : i < j, A = circlePlaneHom i j h.ne z}
 
 def generatedPlaneGroup (z : Circle) : Subgroup (SO n) :=
   Subgroup.closure (planeGenerators z)
@@ -109,8 +123,14 @@ theorem generatedPlaneGroup_topologicalClosure (z : Circle)
     ((generatedPlaneGroup (n := n) z).topologicalClosure : Set (SO n))
   have hC : IsClosed C :=
     (Subgroup.isClosed_topologicalClosure _).preimage (continuous_circlePlaneHom i j h)
-  have hgen : circlePlaneHom i j h z ∈ generatedPlaneGroup z :=
-    Subgroup.subset_closure ⟨i,j,h,rfl⟩
+  have hgen : circlePlaneHom i j h z ∈ generatedPlaneGroup z := by
+    by_cases hij : i < j
+    · exact Subgroup.subset_closure ⟨i,j,hij,rfl⟩
+    · have hji : j < i := lt_of_le_of_ne (le_of_not_gt hij) h.symm
+      have hg : circlePlaneHom j i h.symm z ∈ generatedPlaneGroup z :=
+        Subgroup.subset_closure ⟨j,i,hji,rfl⟩
+      rw [circlePlaneHom_swap h] at hg
+      simpa only [inv_inv] using (generatedPlaneGroup (n := n) z).inv_mem hg
   have hsub : Set.range (fun k : ℤ ↦ z^k) ⊆ C := by
     rintro _ ⟨k,rfl⟩
     apply Subgroup.le_topologicalClosure
@@ -124,16 +144,6 @@ theorem dense_generatedPlaneGroup (z : Circle)
     Dense (generatedPlaneGroup (n := n) z : Set (SO n)) := by
   rw [dense_iff_closure_eq, ← Subgroup.topologicalClosure_coe,
     generatedPlaneGroup_topologicalClosure z hz, Subgroup.coe_top]
-
-/-- Equality of a continuous observable on the dense generating words
-extends to every rotation. -/
-theorem continuous_eq_of_generatedPlaneGroup {X : Type*}
-    [TopologicalSpace X] [T2Space X] (z : Circle)
-    (hz : ∀ k : ℕ, 0 < k → z^k ≠ 1)
-    (f : SO n → X) (hf : Continuous f) (x : X)
-    (h : ∀ A ∈ generatedPlaneGroup z, f A = x) : ∀ A, f A = x := by
-  have hc : IsClosed {A | f A = x} := isClosed_eq hf continuous_const
-  exact fun A ↦ (hc.closure_subset_iff.mpr h) (dense_generatedPlaneGroup z hz A)
 
 end TruthMines.Core.LinearAlgebra.PlaneRotations
 

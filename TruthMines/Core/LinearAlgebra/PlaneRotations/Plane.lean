@@ -1,11 +1,8 @@
 module
 
 public import Mathlib.LinearAlgebra.UnitaryGroup
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Topology.Instances.Matrix
 import Mathlib.LinearAlgebra.Matrix.Block
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
@@ -45,10 +42,12 @@ theorem planeRotation_map {R S : Type*} [Ring R] [Ring S] (f : R →+* S)
   simp only [Matrix.map_apply, planeRotation]
   split_ifs <;> simp
 
+variable {R : Type*} [CommRing R]
+
 /-- Left multiplication by a plane rotation is exactly the two-row
 Givens operation. -/
-theorem planeRotation_mul_apply {i j : ι} (h : i ≠ j) (c s : ℝ)
-    (M : Matrix (ι) (ι) ℝ) (r k : ι) :
+theorem planeRotation_mul_apply {i j : ι} (h : i ≠ j) (c s : R)
+    (M : Matrix (ι) (ι) R) (r k : ι) :
     (planeRotation i j c s * M) r k =
       if r = i then c * M i k - s * M j k
       else if r = j then s * M i k + c * M j k else M r k := by
@@ -101,7 +100,7 @@ theorem planeRotation_mul_apply {i j : ι} (h : i ≠ j) (c s : ℝ)
 
 omit [Fintype ι] in
 theorem planeRotation_one_zero {i j : ι} (h : i ≠ j) :
-    planeRotation i j (1 : ℝ) 0 = 1 := by
+    planeRotation i j (1 : R) 0 = 1 := by
   ext r k
   by_cases hi : r = i
   · subst r
@@ -117,7 +116,7 @@ theorem planeRotation_one_zero {i j : ι} (h : i ≠ j) :
       · simp [planeRotation, h.symm, hk, Ne.symm hk]
     · simp [planeRotation, Matrix.one_apply, hi, hj]
 
-theorem planeRotation_mul {i j : ι} (h : i ≠ j) (c s d t : ℝ) :
+theorem planeRotation_mul {i j : ι} (h : i ≠ j) (c s d t : R) :
     planeRotation i j c s * planeRotation i j d t =
       planeRotation i j (c*d-s*t) (s*d+c*t) := by
   ext r k
@@ -143,7 +142,7 @@ theorem planeRotation_mul {i j : ι} (h : i ≠ j) (c s d t : ℝ) :
     · simp [planeRotation, hi, hj]
 
 omit [Fintype ι] in
-theorem planeRotation_transpose {i j : ι} (h : i ≠ j) (c s : ℝ) :
+theorem planeRotation_transpose {i j : ι} (h : i ≠ j) (c s : R) :
     (planeRotation i j c s)ᵀ = planeRotation i j c (-s) := by
   ext r k
   rw [Matrix.transpose_apply]
@@ -173,6 +172,15 @@ theorem planeRotation_transpose {i j : ι} (h : i ≠ j) (c s : ℝ) :
           simp [planeRotation, h.symm, hr, hj]
         · simp [planeRotation, hr, hj, hk, hkj, eq_comm]
 
+omit [Fintype ι] in
+/-- Reversing the ordered plane reverses its rotation angle. -/
+theorem planeRotation_swap {i j : ι} (h : i ≠ j) (c s : R) :
+    planeRotation j i c s = planeRotation i j c (-s) := by
+  ext r k
+  by_cases hr : r=i <;> by_cases hrj : r=j <;>
+    by_cases hk : k=i <;> by_cases hkj : k=j <;>
+      simp_all [planeRotation]
+
 /-- Decompose an arbitrary finite coordinate set into the ordered plane
 and its complement. -/
 private def planeIndexEquiv (i j : ι) (h : i ≠ j) :
@@ -195,7 +203,7 @@ private def planeIndexEquiv (i j : ι) (h : i ≠ j) :
 
 /-- The determinant of a coordinate plane rotation in any finite
 dimension is the determinant of its actual two-by-two block. -/
-theorem planeRotation_det {i j : ι} (h : i ≠ j) (c s : ℝ) :
+theorem planeRotation_det {i j : ι} (h : i ≠ j) (c s : R) :
     (planeRotation i j c s).det = c^2+s^2 := by
   let e := planeIndexEquiv i j h
   rw [← Matrix.det_submatrix_equiv_self e]
@@ -213,22 +221,28 @@ theorem planeRotation_det {i j : ι} (h : i ≠ j) (c s : ℝ) :
   simp
   ring
 
-theorem planeRotation_mem_SO {i j : ι} (h : i ≠ j) {c s : ℝ}
+theorem planeRotation_mem_SO {i j : ι} (h : i ≠ j) {c s : R}
     (hcs : c^2+s^2 = 1) :
-    planeRotation i j c s ∈ Matrix.specialOrthogonalGroup (ι) ℝ := by
+    planeRotation i j c s ∈ Matrix.specialOrthogonalGroup (ι) R := by
   rw [Matrix.mem_specialOrthogonalGroup_iff, Matrix.mem_orthogonalGroup_iff]
   constructor
   · rw [planeRotation_transpose h, planeRotation_mul h]
-    have h1 : c*c-s*(-s)=1 := by nlinarith
+    have h1 : c*c-s*(-s)=1 := by
+      calc
+        c*c-s*(-s) = c^2+s^2 := by ring
+        _ = 1 := hcs
     have h2 : s*c+c*(-s)=0 := by ring
     rw [h1, h2, planeRotation_one_zero h]
   · rw [planeRotation_det h, hcs]
 
-theorem planeRotation_mul_inverse {i j : ι} (h : i ≠ j) {c s : ℝ}
+theorem planeRotation_mul_inverse {i j : ι} (h : i ≠ j) {c s : R}
     (hcs : c^2+s^2 = 1) :
     planeRotation i j c (-s) * planeRotation i j c s = 1 := by
   rw [planeRotation_mul h]
-  have h1 : c*c-(-s)*s=1 := by nlinarith
+  have h1 : c*c-(-s)*s=1 := by
+    calc
+      c*c-(-s)*s = c^2+s^2 := by ring
+      _ = 1 := hcs
   have h2 : (-s)*c+c*s=0 := by ring
   rw [h1, h2, planeRotation_one_zero h]
 
