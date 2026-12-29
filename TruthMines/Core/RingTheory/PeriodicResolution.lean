@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.Algebra.Homology.SingleHomology
+public import Mathlib.Algebra.Homology.AlternatingConst
 public import Mathlib.RingTheory.Ideal.Quotient.Operations
 public import Mathlib.Algebra.Homology.ShortComplex.ModuleCat
 public import Mathlib.Algebra.Category.ModuleCat.Projective
@@ -38,12 +39,14 @@ theorem mulActionHom_sq (r : R) (h : r*r=0) :
 /-- Rank-one free complex with the same square-zero multiplication map
 at every positive differential. -/
 def perComplex (r : R) (h : r*r=0) : ChainComplex (ModuleCat R) ℕ :=
-  ChainComplex.of (fun _ => (unitR R)) (fun _ => mulActionHom (unitR R) r)
-    (fun _ => mulActionHom_sq r h)
+  HomologicalComplex.alternatingConst (unitR R)
+    (φ := mulActionHom (unitR R) r) (ψ := mulActionHom (unitR R) r)
+    (mulActionHom_sq r h) (mulActionHom_sq r h)
+    (fun _ _ hij => ComplexShape.down_nat_odd_add hij)
 
 @[simp] theorem perComplex_d (r : R) (h : r*r=0) (n : ℕ) :
     (perComplex r h).d (n+1) n = mulActionHom (unitR R) r := by
-  simp [perComplex]
+  simp [perComplex, HomologicalComplex.alternatingConst]
 
 abbrev quotientObj (r : R) : ModuleCat R :=
   ModuleCat.of R (R ⧸ Ideal.span ({r} : Set R))
@@ -116,7 +119,7 @@ def perResolution (r : R) (h : r*r=0)
         refine (ShortComplex.exact_and_epi_g_iff_of_iso ?_).2
           ⟨exactAug r h,aug_epi r⟩
         exact ShortComplex.isoMk (Iso.refl _) (Iso.refl _) (Iso.refl _)
-          (by simp [perComplex]) (by
+          (by simp [perComplex, HomologicalComplex.alternatingConst]) (by
             simpa only [Iso.refl_hom,Category.id_comp,Category.comp_id] using
               (ChainComplex.toSingle₀Equiv_symm_apply_f_zero
                 (C := perComplex r h) (aug r)
@@ -126,6 +129,17 @@ def perResolution (r : R) (h : r*r=0)
       rw [quasiIsoAt_iff_exactAt']
       · exact perExact r h ha n
       · exact ChainComplex.exactAt_succ_single_obj _ _⟩
+
+/-- Tensoring a native scalar identity in the left factor and then
+composing is scalar multiplication on the output. -/
+theorem scalar_whiskerRight_comp {A B C : ModuleCat R} (r : R) (f : A ⊗ B ⟶ C) :
+    (mulActionHom A r) ▷ B ≫ f = f ≫ mulActionHom C r := by
+  simp [mulActionHom, MonoidalLinear.smul_whiskerRight, Linear.smul_comp, Linear.comp_smul]
+
+/-- The corresponding scalar transport from the right tensor factor. -/
+theorem scalar_whiskerLeft_comp {A B C : ModuleCat R} (r : R) (f : A ⊗ B ⟶ C) :
+    A ◁ (mulActionHom B r) ≫ f = f ≫ mulActionHom C r := by
+  simp [mulActionHom, MonoidalLinear.whiskerLeft_smul, Linear.smul_comp, Linear.comp_smul]
 
 /-- The actual periodic complex after tensoring with an arbitrary
 coefficient module on the left. -/
@@ -139,19 +153,9 @@ right tensor unitor; it is the actual scalar action on the coefficient. -/
 theorem tensor_d_unitor (M : ModuleCat R) (r : R) (h : r*r=0) (n : ℕ) :
     (tensorComplex M r h).d (n+1) n ≫ (ρ_ M).hom =
       (ρ_ M).hom ≫ mulActionHom M r := by
-  change ((tensoringLeft (ModuleCat R)).obj M).map ((perComplex r h).d (n+1) n) ≫
-      (ρ_ M).hom = _
+  change M ◁ ((perComplex r h).d (n+1) n) ≫ (ρ_ M).hom = _
   rw [perComplex_d]
-  ext1
-  apply TensorProduct.ext'
-  intro b a
-  change (ρ_ M).hom (b ⊗ₜ[R] (r * (show R from a))) =
-    r • (ρ_ M).hom (b ⊗ₜ[R] a)
-  calc
-    _ = (r*(show R from a)) • b := ModuleCat.MonoidalCategory.rightUnitor_hom_apply b _
-    _ = r • ((show R from a) • b) := mul_smul _ _ _
-    _ = _ := congrArg (fun z : M => r • z)
-      (ModuleCat.MonoidalCategory.rightUnitor_hom_apply b (show R from a)).symm
+  exact scalar_whiskerLeft_comp r (ρ_ M).hom
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Exactness at any positive degree of the genuine periodic tensor
