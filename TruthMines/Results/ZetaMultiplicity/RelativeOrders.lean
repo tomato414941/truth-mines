@@ -42,13 +42,11 @@ private theorem char_nonneg (χ : GalChar K) {s : ℂ} (hs : s ≠ 1) :
 
 theorem quadratic (e : K ≤ L) (h : (GKrel K L).index = 2) {s : ℂ} (hs : s ≠ 1) :
     zetaOrder K s ≤ zetaOrder L s := by
-  obtain ⟨η, _, he⟩ := Artin.relativeQuadraticInduction e h
-  let χ : Bool → GalChar K := fun b => if b then η else 1
+  obtain ⟨η, _, he⟩ := Artin.character_ind_one_of_index_two e h
   rw [← ord_ind e s, ← ord_one K]
-  have ha := (isAdditive_ordL ∅ s).of_sum Finset.univ
-    (fun b => (χ b).toArtin) (A := (1 : GalChar L).toArtin.ind e)
-    (by simpa [χ, Fintype.sum_bool, add_comm] using he)
-  rw [ha, Fintype.sum_bool]
+  have hm := isAdditive_ordL (K := K) ∅ s
+  have ha := (hm.congr he).trans (hm.prod η.toArtin (1 : GalChar K).toArtin)
+  rw [ha]
   exact le_add_of_nonneg_left (char_nonneg _ hs)
 
 end TruthMines.ZetaMultiplicity

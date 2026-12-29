@@ -3,7 +3,6 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticLead
 public import TruthMines.Core.NumberTheory.Arith.Artin.GaloisAPI
-public import TruthMines.Core.NumberTheory.Arith.CFT.Field
 
 /-! # Relative permutation and quadratic L-functions
 
@@ -58,10 +57,10 @@ end Quadratic
 
 /-- Induction of the trivial character through an index-two relative Galois subgroup
 decomposes into the base trivial character and a nontrivial quadratic character. -/
-theorem relativeQuadraticInduction (e : K ≤ L) (h : (GKrel K L).index = 2) :
+theorem character_ind_one_of_index_two (e : K ≤ L) (h : (GKrel K L).index = 2) :
     ∃ η : GalChar K, η ≠ 1 ∧
       ((1 : GalChar L).toArtin.ind e).character =
-        η.toArtin.character + (1 : GalChar K).toArtin.character := by
+        (η.toArtin.prod (1 : GalChar K).toArtin).character := by
   let χ : Bool → GalChar K := fun b => if b then sign h else 1
   have hχ : ∀ b, (χ b).baseChange e = 1 := by
     rintro (_|_)
@@ -92,15 +91,13 @@ the base trivial Hecke series and its nontrivial quadratic companion. -/
 theorem quadratic_L_factor (e : K ≤ L) (h : (GKrel K L).index = 2) :
     ∃ ψ : Hecke K, ψ≠1 ∧ ∀ s : ℂ, 1<s.re →
       (1 : Hecke L).L ∅ s=(1 : Hecke K).L ∅ s*ψ.L ∅ s := by
-  obtain ⟨η, hη, he⟩ := relativeQuadraticInduction e h
-  let χ : Bool → GalChar K := fun b => if b then η else 1
+  obtain ⟨η, hη, he⟩ := character_ind_one_of_index_two e h
   refine ⟨η.hecke,fun hn=>hη (GalChar.injective_hecke (hn.trans GalChar.hecke_one.symm)),?_⟩
   intro s hs
-  have hh := (isMultiplicative_complexL (K := K) ∅ hs).of_sum Finset.univ
-    (fun b => (χ b).toArtin) (A := (1 : GalChar L).toArtin.ind e)
-    (by simpa [χ, Fintype.sum_bool, add_comm] using he)
+  have hm := isMultiplicative_complexL (K := K) ∅ hs
+  have hh := (hm.congr he).trans (hm.prod η.toArtin (1 : GalChar K).toArtin)
   rw [Euler.complex_ind,show overPlaces (inc e) ∅ = ∅ by ext; simp,
-    Euler.complex_char _ Match.one,Fintype.prod_bool] at hh
+    Euler.complex_char _ Match.one] at hh
   change (1 : Hecke L).L ∅ s =
     η.toArtin.complexL ∅ s * (1 : GalChar K).toArtin.complexL ∅ s at hh
   rwa [Euler.complex_char _ Match.one,Euler.complex_char _ η.match_hecke,mul_comm] at hh
