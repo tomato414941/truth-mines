@@ -2,6 +2,7 @@
 module
 
 public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.Clifford
+import Mathlib.LinearAlgebra.Matrix.Permutation
 
 /-!
 # Binary linear permutation Cliffords
@@ -94,53 +95,61 @@ def linearPermUnitary {M : ℕ}
   Matrix.of fun x y =>
     if qubitEquivZMod2 M x = L (qubitEquivZMod2 M y) then 1 else 0
 
+/-- The permutation of computational basis vectors induced by the binary linear map. -/
+private def basisPermutation {M : ℕ}
+    (L : (Fin M → ZMod 2) ≃ₗ[ZMod 2] (Fin M → ZMod 2)) : Equiv.Perm (QubitBasis M) :=
+  ((qubitEquivZMod2 M).trans L.toEquiv).trans (qubitEquivZMod2 M).symm
+
+private theorem linearPermUnitary_eq_permMatrix {M : ℕ}
+    (L : (Fin M → ZMod 2) ≃ₗ[ZMod 2] (Fin M → ZMod 2)) :
+    linearPermUnitary L = Matrix.permMatrixHom (R := ℂ) (basisPermutation L) := by
+  ext x y
+  change (if qubitEquivZMod2 M x = L (qubitEquivZMod2 M y) then (1 : ℂ) else 0) =
+    (basisPermutation L).symm.toPEquiv.toMatrix x y
+  rw [PEquiv.toMatrix_toPEquiv_apply, Pi.single_apply]
+  have hp : qubitEquivZMod2 M x = L (qubitEquivZMod2 M y) ↔
+      y = (basisPermutation L).symm x := by
+    constructor
+    · intro h
+      apply (basisPermutation L).injective
+      rw [Equiv.apply_symm_apply]
+      apply (qubitEquivZMod2 M).injective
+      simpa [basisPermutation] using h.symm
+    · intro h
+      have he := congr_arg (basisPermutation L) h
+      rw [Equiv.apply_symm_apply] at he
+      have he' := congr_arg (qubitEquivZMod2 M) he.symm
+      simpa [basisPermutation] using he'
+  simp [hp, eq_comm]
+
+private theorem basisPermutation_inv {M : ℕ}
+    (L : (Fin M → ZMod 2) ≃ₗ[ZMod 2] (Fin M → ZMod 2)) :
+    (basisPermutation L)⁻¹ = basisPermutation L.symm := rfl
+
+private theorem basisPermutation_mul {M : ℕ}
+    (L₁ L₂ : (Fin M → ZMod 2) ≃ₗ[ZMod 2] (Fin M → ZMod 2)) :
+    basisPermutation L₁ * basisPermutation L₂ = basisPermutation (L₂.trans L₁) := by
+  ext x
+  simp [basisPermutation, Equiv.Perm.mul_apply]
+
 theorem linearPermUnitary_conjTranspose {M : ℕ}
     (L : (Fin M → ZMod 2) ≃ₗ[ZMod 2] (Fin M → ZMod 2)) :
     (linearPermUnitary L)ᴴ = linearPermUnitary L.symm := by
-  ext x y
-  simp only [linearPermUnitary, Matrix.of_apply, Matrix.conjTranspose_apply]
-  by_cases h : qubitEquivZMod2 M y = L (qubitEquivZMod2 M x)
-  · have h' : qubitEquivZMod2 M x = L.symm (qubitEquivZMod2 M y) := by
-      rw [h, LinearEquiv.symm_apply_apply]
-    have h1 : (if qubitEquivZMod2 M y = L (qubitEquivZMod2 M x) then (1 : ℂ) else 0) = 1 := by simp [h]
-    have h2 : (if qubitEquivZMod2 M x = L.symm (qubitEquivZMod2 M y) then (1 : ℂ) else 0) = 1 := by simp [h']
-    rw [h1, h2]; norm_num
-  · have h' : qubitEquivZMod2 M x ≠ L.symm (qubitEquivZMod2 M y) := by
-      intro hc
-      apply h
-      rw [hc, LinearEquiv.apply_symm_apply]
-    have h1 : (if qubitEquivZMod2 M y = L (qubitEquivZMod2 M x) then (1 : ℂ) else 0) = 0 := by simp [h]
-    have h2 : (if qubitEquivZMod2 M x = L.symm (qubitEquivZMod2 M y) then (1 : ℂ) else 0) = 0 := by simp [h']
-    rw [h1, h2]; norm_num
+  simp only [linearPermUnitary_eq_permMatrix, Matrix.permMatrixHom_apply,
+    Matrix.conjTranspose_permMatrix, inv_inv, ← basisPermutation_inv]
 
 theorem linearPermUnitary_mul {M : ℕ}
     (L₁ L₂ : (Fin M → ZMod 2) ≃ₗ[ZMod 2] (Fin M → ZMod 2)) :
     linearPermUnitary L₁ * linearPermUnitary L₂ = linearPermUnitary (L₂.trans L₁) := by
-  ext x z
-  simp only [Matrix.mul_apply, linearPermUnitary, Matrix.of_apply, LinearEquiv.trans_apply]
-  let y₀ : QubitBasis M := (qubitEquivZMod2 M).symm (L₂ (qubitEquivZMod2 M z))
-  rw [Finset.sum_eq_single y₀]
-  · have hy₀ : qubitEquivZMod2 M y₀ = L₂ (qubitEquivZMod2 M z) :=
-      (qubitEquivZMod2 M).apply_symm_apply _
-    split_ifs with h1 h2 <;> simp_all
-  · intro y _ hy
-    have hne : qubitEquivZMod2 M y ≠ L₂ (qubitEquivZMod2 M z) := by
-      intro hc
-      apply hy
-      apply (qubitEquivZMod2 M).injective
-      simpa [y₀] using hc
-    simp [hne]
-  · intro h; exact (h (Finset.mem_univ y₀)).elim
+  simp only [linearPermUnitary_eq_permMatrix, ← map_mul, basisPermutation_mul]
 
 theorem linearPermUnitary_refl (M : ℕ) :
     linearPermUnitary (LinearEquiv.refl (ZMod 2) (Fin M → ZMod 2)) = 1 := by
-  ext x y
-  simp only [linearPermUnitary, Matrix.of_apply, LinearEquiv.refl_apply, Matrix.one_apply]
-  by_cases h : x = y
-  · subst h; simp
-  · have hne : qubitEquivZMod2 M x ≠ qubitEquivZMod2 M y :=
-      fun hc => h ((qubitEquivZMod2 M).injective hc)
-    simp [h, hne]
+  rw [linearPermUnitary_eq_permMatrix]
+  have hp : basisPermutation (LinearEquiv.refl (ZMod 2) (Fin M → ZMod 2)) = 1 := by
+    ext x
+    simp [basisPermutation]
+  rw [hp, map_one]
 
 theorem linearPermUnitary_mem_unitaryGroup {M : ℕ}
     (L : (Fin M → ZMod 2) ≃ₗ[ZMod 2] (Fin M → ZMod 2)) :

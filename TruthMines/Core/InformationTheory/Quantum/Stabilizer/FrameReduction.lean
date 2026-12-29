@@ -20,8 +20,6 @@ open Matrix
 open scoped BigOperators ComplexOrder Kronecker
 open TruthMines.Core
 
-private instance instFactPrimeTwoFrameReduction : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
 private theorem clear_x_above_k {u : ℕ} (k : ℕ) (p : Fin u → Fin 4) :
     ∃ U : Matrix (QubitBasis u) (QubitBasis u) ℂ,
       IsCliffordUnitary u U ∧

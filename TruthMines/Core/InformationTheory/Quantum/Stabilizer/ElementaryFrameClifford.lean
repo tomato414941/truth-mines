@@ -23,8 +23,6 @@ open Matrix
 open scoped BigOperators ComplexOrder Kronecker
 open TruthMines.Core
 
-private instance instFactPrimeTwoElementaryFrameClifford : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
 /-- Single-site Pauli index string placing `b : Fin 4` on wire `q : Fin M` and `0` (`I`) elsewhere. -/
 def singleSitePauli (M : ℕ) [DecidableEq (Fin M)] (q : Fin M) (b : Fin 4) : Fin M → Fin 4 :=
   Function.update (fun _ : Fin M => (0 : Fin 4)) q b
@@ -93,43 +91,6 @@ theorem conj_smul_pauliString {M : ℕ}
       (if s then (-1 : ℂ) else 1) • (U * pauliString p * Uᴴ) := by
   rw [Matrix.mul_smul, Matrix.smul_mul]
 
-theorem embedSingleH_conj_pauliString_explicit {M : ℕ} (q : Fin M) (p : Fin M → Fin 4) :
-    embedSingleGate q singleQubitH * pauliString p * (embedSingleGate q singleQubitH)ᴴ =
-      (if p q = 2 then (-1 : ℂ) else 1) •
-        pauliString (Function.update p q
-          (if p q = 0 then 0 else if p q = 1 then 3 else if p q = 2 then 2 else 1)) := by
-  have h := embedSingleGate_conj_pauliString q singleQubitH p (decide (p q = 2))
-    (if p q = 0 then 0 else if p q = 1 then 3 else if p q = 2 then 2 else 1) (by
-      have hc2 : ((1 / Real.sqrt 2 : ℝ) : ℂ) * ((1 / Real.sqrt 2 : ℝ) : ℂ) = 1 / 2 := by
-        have hR : (1 / Real.sqrt 2 : ℝ) * (1 / Real.sqrt 2 : ℝ) = 1 / 2 := by
-          rw [div_mul_div_comm, one_mul, Real.mul_self_sqrt (by norm_num)]
-        have hC := congr_arg Complex.ofReal hR
-        push_cast at hC ⊢; exact hC
-      have hH_sym : singleQubitHᴴ = singleQubitH := by
-        ext i j; fin_cases i <;> fin_cases j <;> simp [singleQubitH, Matrix.conjTranspose_apply]
-      rw [hH_sym]
-      set H₀ : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 1; 1, -1]
-      change (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) * pauliMatrix (p q) *
-          (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) = _
-      rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hc2]
-      generalize p q = b
-      fin_cases b <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-        norm_num [H₀, pauliMatrix, Matrix.mul_apply, Fin.sum_univ_two] <;> ring)
-  simpa using h
-
-theorem embedSingleS_conj_pauliString_explicit {M : ℕ} (q : Fin M) (p : Fin M → Fin 4) :
-    embedSingleGate q singleQubitS * pauliString p * (embedSingleGate q singleQubitS)ᴴ =
-      (if p q = 2 then (-1 : ℂ) else 1) •
-        pauliString (Function.update p q
-          (if p q = 0 then 0 else if p q = 1 then 2 else if p q = 2 then 1 else 3)) := by
-  have h := embedSingleGate_conj_pauliString q singleQubitS p (decide (p q = 2))
-    (if p q = 0 then 0 else if p q = 1 then 2 else if p q = 2 then 1 else 3) (by
-      generalize p q = b
-      fin_cases b <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-        norm_num [singleQubitS, pauliMatrix, Matrix.mul_apply, Fin.sum_univ_two,
-          Matrix.conjTranspose_apply, Complex.I_mul_I])
-  simpa using h
-
 theorem embedSingleGate_fixes_other_singleSite {M : ℕ}
     {q a : Fin M} (hqa : a ≠ q) (b : Fin 4)
     {u : Matrix (Fin 2) (Fin 2) ℂ} (hu : u * uᴴ = 1) :
@@ -142,26 +103,6 @@ theorem embedSingleGate_fixes_other_singleSite {M : ℕ}
   have hupd : Function.update (singleSitePauli M a b) q 0 = singleSitePauli M a b :=
     Function.update_eq_self_iff.mpr hpq.symm
   simpa [hupd] using h1
-
-theorem singleQubitH_mul_conjTranspose : singleQubitH * singleQubitHᴴ = 1 := by
-  have hc2 : ((1 / Real.sqrt 2 : ℝ) : ℂ) * ((1 / Real.sqrt 2 : ℝ) : ℂ) = 1 / 2 := by
-    have hR : (1 / Real.sqrt 2 : ℝ) * (1 / Real.sqrt 2 : ℝ) = 1 / 2 := by
-      rw [div_mul_div_comm, one_mul, Real.mul_self_sqrt (by norm_num)]
-    have hC := congr_arg Complex.ofReal hR
-    push_cast at hC ⊢; exact hC
-  have hH_sym : singleQubitHᴴ = singleQubitH := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [singleQubitH, Matrix.conjTranspose_apply]
-  rw [hH_sym]
-  set H₀ : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 1; 1, -1]
-  change (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) * (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) = 1
-  rw [smul_mul_smul_comm, hc2]
-  ext i j; fin_cases i <;> fin_cases j <;>
-    norm_num [H₀, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem singleQubitS_mul_conjTranspose : singleQubitS * singleQubitSᴴ = 1 := by
-  ext i j; fin_cases i <;> fin_cases j <;>
-    norm_num [singleQubitS, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
-      Complex.I_mul_I]
 
 theorem linearPermUnitary_fixes_singleSite_three {M : ℕ}
     (L : (Fin M → ZMod 2) ≃ₗ[ZMod 2] (Fin M → ZMod 2)) (a : Fin M)

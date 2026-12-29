@@ -83,7 +83,12 @@ theorem sympPairToPauli_right_inv (p : ZMod 2 × ZMod 2) :
 
 theorem pauliMatrix_trace_split (a : Fin 4) :
     pauliMatrix a 0 0 + pauliMatrix a 1 1 = if a = 0 then (2 : ℂ) else 0 := by
-  fin_cases a <;> norm_num [pauliMatrix]
+  rw [← show (pauliMatrix a).trace = pauliMatrix a 0 0 + pauliMatrix a 1 1 by
+    simp [Matrix.trace, Fin.sum_univ_two]]
+  by_cases h : a = 0
+  · subst a
+    simp [pauliMatrix_zero]
+  · simp [h, pauliMatrix_trace_of_ne_zero h]
 
 /-! ## 2. Multi-Qubit Pauli String Algebra, Symplectic Form, and Parseval Identity -/
 
@@ -279,12 +284,6 @@ theorem pauliString_trace_mul {M : ℕ} (p q : Fin M → Fin 4) :
       funext i
       exact (pauliMulIdx_eq_zero_iff (p i) (q i)).mp (congr_fun h i)
     simp [hne]
-
-theorem pauliMatrix_complete_entry (b₁ b₂ c₁ c₂ : Fin 2) :
-    (∑ a : Fin 4, star (pauliMatrix a b₁ b₂) * pauliMatrix a c₁ c₂) =
-      if b₁ = c₁ ∧ b₂ = c₂ then (2 : ℂ) else 0 := by
-  fin_cases b₁ <;> fin_cases b₂ <;> fin_cases c₁ <;> fin_cases c₂ <;>
-    norm_num [Fin.sum_univ_four, pauliMatrix, Complex.I_mul_I]
 
 theorem pauliString_complete_entry {M : ℕ} (x₁ y₁ x₂ y₂ : QubitBasis M) :
     (∑ p : Fin M → Fin 4, star (pauliString p y₁ x₁) * pauliString p y₂ x₂) =

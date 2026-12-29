@@ -359,62 +359,74 @@ theorem embedSingleGate_conj_pauliString {M : ℕ} (q : Fin M)
 def singleQubitS : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(1 : ℂ), 0; 0, Complex.I]
 
+private theorem hadamard_scale_sq : ((1 / Real.sqrt 2 : ℝ) : ℂ) * ((1 / Real.sqrt 2 : ℝ) : ℂ) = 1 / 2 := by
+  have hR : (1 / Real.sqrt 2 : ℝ) * (1 / Real.sqrt 2 : ℝ) = 1 / 2 := by
+    rw [div_mul_div_comm, one_mul, Real.mul_self_sqrt (by norm_num)]
+  have hC := congr_arg Complex.ofReal hR
+  push_cast at hC ⊢; exact hC
+
+private theorem hadamard_conjTranspose : singleQubitHᴴ = singleQubitH := by
+  ext i j; fin_cases i <;> fin_cases j <;> simp [singleQubitH, Matrix.conjTranspose_apply]
+
+theorem singleQubitH_mul_conjTranspose : singleQubitH * singleQubitHᴴ = 1 := by
+  rw [hadamard_conjTranspose]
+  set H₀ : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 1; 1, -1]
+  change (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) * (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) = 1
+  rw [smul_mul_smul_comm, hadamard_scale_sq]
+  ext i j; fin_cases i <;> fin_cases j <;>
+    norm_num [H₀, Matrix.mul_apply, Fin.sum_univ_two]
+
+theorem singleQubitS_mul_conjTranspose : singleQubitS * singleQubitSᴴ = 1 := by
+  ext i j; fin_cases i <;> fin_cases j <;>
+    norm_num [singleQubitS, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
+      Complex.I_mul_I]
+
+theorem embedSingleH_conj_pauliString_explicit {M : ℕ} (q : Fin M) (p : Fin M → Fin 4) :
+    embedSingleGate q singleQubitH * pauliString p * (embedSingleGate q singleQubitH)ᴴ =
+      (if p q = 2 then (-1 : ℂ) else 1) •
+        pauliString (Function.update p q
+          (if p q = 0 then 0 else if p q = 1 then 3 else if p q = 2 then 2 else 1)) := by
+  have h := embedSingleGate_conj_pauliString q singleQubitH p (decide (p q = 2))
+    (if p q = 0 then 0 else if p q = 1 then 3 else if p q = 2 then 2 else 1) (by
+      rw [hadamard_conjTranspose]
+      set H₀ : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 1; 1, -1]
+      change (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) * pauliMatrix (p q) *
+          (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) = _
+      rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hadamard_scale_sq]
+      generalize p q = b
+      fin_cases b <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+        norm_num [H₀, pauliMatrix, Matrix.mul_apply, Fin.sum_univ_two] <;> ring)
+  simpa using h
+
+theorem embedSingleS_conj_pauliString_explicit {M : ℕ} (q : Fin M) (p : Fin M → Fin 4) :
+    embedSingleGate q singleQubitS * pauliString p * (embedSingleGate q singleQubitS)ᴴ =
+      (if p q = 2 then (-1 : ℂ) else 1) •
+        pauliString (Function.update p q
+          (if p q = 0 then 0 else if p q = 1 then 2 else if p q = 2 then 1 else 3)) := by
+  have h := embedSingleGate_conj_pauliString q singleQubitS p (decide (p q = 2))
+    (if p q = 0 then 0 else if p q = 1 then 2 else if p q = 2 then 1 else 3) (by
+      generalize p q = b
+      fin_cases b <;> ext i j <;> fin_cases i <;> fin_cases j <;>
+        norm_num [singleQubitS, pauliMatrix, Matrix.mul_apply, Fin.sum_univ_two,
+          Matrix.conjTranspose_apply, Complex.I_mul_I])
+  simpa using h
+
 theorem isCliffordUnitary_embedSingleH {M : ℕ} (q : Fin M) :
     IsCliffordUnitary M (embedSingleGate q singleQubitH) := by
-  set H₀ : Matrix (Fin 2) (Fin 2) ℂ := !![(1 : ℂ), 1; 1, -1]
-  have hc2 : ((1 / Real.sqrt 2 : ℝ) : ℂ) * ((1 / Real.sqrt 2 : ℝ) : ℂ) = 1 / 2 := by
-    have hR : (1 / Real.sqrt 2 : ℝ) * (1 / Real.sqrt 2 : ℝ) = 1 / 2 := by
-      rw [div_mul_div_comm, one_mul, Real.mul_self_sqrt (by norm_num)]
-    have hC := congr_arg (Complex.ofReal) hR
-    push_cast at hC ⊢
-    exact hC
-  have hH_sym : singleQubitHᴴ = singleQubitH := by
-    ext i j; fin_cases i <;> fin_cases j <;> simp [singleQubitH, Matrix.conjTranspose_apply]
-  have hHH : singleQubitH * singleQubitHᴴ = 1 := by
-    rw [hH_sym]
-    change (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) * (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) = 1
-    rw [smul_mul_smul_comm, hc2]
-    ext i j; fin_cases i <;> fin_cases j <;>
-      norm_num [H₀, Matrix.mul_apply, Fin.sum_univ_two]
-  have hunit : embedSingleGate q singleQubitH ∈ Matrix.unitaryGroup (QubitBasis M) ℂ := by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, embedSingleGate_conjTranspose,
-      embedSingleGate_mul, hHH, embedSingleGate_one]
-  refine ⟨hunit, fun p => ?_⟩
-  let hMap : Fin 4 → Bool × Fin 4 := fun a =>
-    if a = 0 then (false, 0)
-    else if a = 1 then (false, 3)
-    else if a = 2 then (true, 2)
-    else (false, 1)
-  refine ⟨(hMap (p q)).1, Function.update p q (hMap (p q)).2,
-    embedSingleGate_conj_pauliString q singleQubitH p _ _ ?_⟩
-  generalize p q = ha
-  rw [hH_sym]
-  change (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) * pauliMatrix ha *
-      (((1 / Real.sqrt 2 : ℝ) : ℂ) • H₀) = _
-  rw [Matrix.smul_mul, Matrix.smul_mul, Matrix.mul_smul, smul_smul, hc2]
-  fin_cases ha <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    norm_num [hMap, H₀, pauliMatrix, Matrix.mul_apply, Fin.sum_univ_two] <;> ring
+  refine ⟨?_, fun p => ?_⟩
+  · rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, embedSingleGate_conjTranspose,
+      embedSingleGate_mul, singleQubitH_mul_conjTranspose, embedSingleGate_one]
+  · refine ⟨decide (p q = 2), Function.update p q
+      (if p q = 0 then 0 else if p q = 1 then 3 else if p q = 2 then 2 else 1), ?_⟩
+    simpa using embedSingleH_conj_pauliString_explicit q p
 
 theorem isCliffordUnitary_embedSingleS {M : ℕ} (q : Fin M) :
     IsCliffordUnitary M (embedSingleGate q singleQubitS) := by
-  have hSS : singleQubitS * singleQubitSᴴ = 1 := by
-    ext i j; fin_cases i <;> fin_cases j <;>
-      norm_num [singleQubitS, Matrix.mul_apply, Fin.sum_univ_two, Matrix.conjTranspose_apply,
-        Complex.I_mul_I]
-  have hunit : embedSingleGate q singleQubitS ∈ Matrix.unitaryGroup (QubitBasis M) ℂ := by
-    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, embedSingleGate_conjTranspose,
-      embedSingleGate_mul, hSS, embedSingleGate_one]
-  refine ⟨hunit, fun p => ?_⟩
-  let sMap : Fin 4 → Bool × Fin 4 := fun a =>
-    if a = 0 then (false, 0)
-    else if a = 1 then (false, 2)
-    else if a = 2 then (true, 1)
-    else (false, 3)
-  refine ⟨(sMap (p q)).1, Function.update p q (sMap (p q)).2,
-    embedSingleGate_conj_pauliString q singleQubitS p _ _ ?_⟩
-  generalize p q = ha
-  fin_cases ha <;> ext i j <;> fin_cases i <;> fin_cases j <;>
-    norm_num [sMap, singleQubitS, pauliMatrix, Matrix.mul_apply, Fin.sum_univ_two,
-      Matrix.conjTranspose_apply, Complex.I_mul_I]
+  refine ⟨?_, fun p => ?_⟩
+  · rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose, embedSingleGate_conjTranspose,
+      embedSingleGate_mul, singleQubitS_mul_conjTranspose, embedSingleGate_one]
+  · refine ⟨decide (p q = 2), Function.update p q
+      (if p q = 0 then 0 else if p q = 1 then 2 else if p q = 2 then 1 else 3), ?_⟩
+    simpa using embedSingleS_conj_pauliString_explicit q p
 
 end TruthMines.Core.InformationTheory.Quantum

@@ -34,8 +34,6 @@ open scoped BigOperators ComplexOrder
 open TruthMines.Core
 open TruthMines.Core.InformationTheory.Quantum
 
-private instance instFactPrimeTwoSat : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
 private theorem zmod2_card_eq_two_pow_finrank {V : Type}
     [AddCommGroup V] [Module (ZMod 2) V] [Fintype V] :
     Fintype.card V = 2 ^ Module.finrank (ZMod 2) V := by

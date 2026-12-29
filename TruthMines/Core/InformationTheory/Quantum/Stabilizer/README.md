@@ -18,5 +18,8 @@ existing `Core.pauliMatrix` in order `I,X,Y,Z` and the computational basis
 Current consumers: `Results/UnboundedAncillaMagicHamiltonians` uses the full
 symplectic frame theory for arbitrary-ancilla convex saturation; `Results/LinearQuantumGV`
 uses the same native Pauli/Clifford matrix identities for its physical gate and encoder proofs.
-The magic-state-specific projectors, ancilla trace, threshold and separation proofs stay at
-their result. This consolidation does not assert a new result or change either package's claims.
+The magic-state-specific projector vocabulary remains definitionally unchanged and its
+trace/conjugation identities reuse Quantum.Separability. The existing Results/Depolarizing
+uses an arbitrary finite site type with Fin 2 bits, not this register type; it shares the
+single-qubit completeness theorem in Core/LinearAlgebra/PauliOperators directly.
+The ancilla trace, threshold and separation proofs stay at their result. This consolidation does not assert a new result or change either package's claims.

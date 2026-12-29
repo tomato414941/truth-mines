@@ -7,6 +7,7 @@ public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
 public import TruthMines.Results.UnboundedAncillaMagicHamiltonians.Statement
 public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.PermutationClifford
+public import TruthMines.Core.InformationTheory.Quantum.Separability.Duality
 
 /-!
 # Ancilla trace and projector identities for the magic-state proof
@@ -31,18 +32,13 @@ theorem pureProjMat_apply {ι : Type*} (ψ : ι → ℂ) (i j : ι) :
     pureProjMat ψ i j = ψ i * star (ψ j) := rfl
 
 theorem pureProjMat_conjTranspose {ι : Type*} (ψ : ι → ℂ) :
-    (pureProjMat ψ)ᴴ = pureProjMat ψ := by
-  ext i j
-  simp [pureProjMat_apply, Matrix.conjTranspose_apply, mul_comm]
+    (pureProjMat ψ)ᴴ = pureProjMat ψ :=
+  (pureProj_isHermitian ψ).eq
 
 theorem trace_mul_pureProjMat {ι : Type*} [Fintype ι]
     (H : Matrix ι ι ℂ) (ψ : ι → ℂ) :
-    (H * pureProjMat ψ).trace = star ψ ⬝ᵥ (H *ᵥ ψ) := by
-  simp only [Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, pureProjMat_apply,
-    dotProduct, Pi.star_apply, Matrix.mulVec]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun j _ => by ring
+    (H * pureProjMat ψ).trace = star ψ ⬝ᵥ (H *ᵥ ψ) :=
+  trace_mul_pureProj H ψ
 
 theorem trace_pureProjMat_mul {ι : Type*} [Fintype ι]
     (ψ : ι → ℂ) (H : Matrix ι ι ℂ) :
@@ -51,14 +47,8 @@ theorem trace_pureProjMat_mul {ι : Type*} [Fintype ι]
 
 theorem mul_pureProjMat_conjTranspose {ι : Type*} [Fintype ι]
     (U : Matrix ι ι ℂ) (ψ : ι → ℂ) :
-    U * pureProjMat ψ * Uᴴ = pureProjMat (U *ᵥ ψ) := by
-  ext i j
-  simp only [Matrix.mul_apply, pureProjMat_apply, Matrix.conjTranspose_apply,
-    Matrix.mulVec, dotProduct, star_sum, star_mul']
-  simp_rw [Finset.sum_mul, Finset.mul_sum]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  refine Finset.sum_congr rfl fun l _ => by ring
+    U * pureProjMat ψ * Uᴴ = pureProjMat (U *ᵥ ψ) :=
+  mul_pureProj_mul_conjTranspose U ψ
 
 /-- Density matrix `Tr_A(|Ψ⟩⟨Ψ|)` obtained by tracing out `A` ancilla qubits from a unit vector `Ψ`. -/
 def densityOfPureAncilla (N A : ℕ) {Ψ : QubitBasis (N + A) → ℂ}
@@ -77,6 +67,22 @@ def densityOfPureAncilla (N A : ℕ) {Ψ : QubitBasis (N + A) → ℂ}
     rw [hcomp]
     simpa [DensityMatrix.pureVec, Matrix.trace, Matrix.diag_apply, Matrix.vecMulVec_apply] using
       (DensityMatrix.pureVec hΨ).trace_one
+
+theorem partialTraceAncillaMat_zero (N : ℕ)
+    (M : Matrix (QubitBasis (N + 0)) (QubitBasis (N + 0)) ℂ) :
+    partialTraceAncillaMat N 0 M = M := by
+  ext x y
+  simp only [partialTraceAncillaMat, partialTraceRight, Matrix.of_apply, Matrix.submatrix_apply]
+  have huniq : (Finset.univ : Finset (QubitBasis 0)) = {allZeroBasis 0} := by
+    ext z
+    simp only [Finset.mem_univ, Finset.mem_singleton, true_iff]
+    funext j; exact Fin.elim0 j
+  rw [huniq, Finset.sum_singleton]
+  have hx : splitBasis N 0 (x, allZeroBasis 0) = x := by
+    funext i; simp [splitBasis]
+  have hy : splitBasis N 0 (y, allZeroBasis 0) = y := by
+    funext i; simp [splitBasis]
+  rw [hx, hy]
 
 /-- Pad an `N`-qubit Pauli index string with `A` trailing identities (`0`). -/
 def padPauli (N A : ℕ) (p : Fin N → Fin 4) : Fin (N + A) → Fin 4 :=

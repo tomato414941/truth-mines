@@ -21,8 +21,6 @@ open Matrix
 open scoped BigOperators ComplexOrder Kronecker
 open TruthMines.Core
 
-private instance instFactPrimeTwoDarboux : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-
 /-- Any `m₀ ≤ u` symplectic Darboux pairs of signed `u`-qubit Pauli operators map under a single
 global Clifford `C ∈ Clif(u)` to `(+ Z_a, + X_a)_{a < m₀}` on the first `m₀` qubits. -/
 theorem darboux_pairs_to_clifford {m₀ u : ℕ} (hm : m₀ ≤ u)
@@ -96,8 +94,9 @@ theorem darboux_pairs_to_clifford {m₀ u : ℕ} (hm : m₀ ≤ u)
         have hne : ak ≠ am := by intro hc; have := congr_arg Fin.val hc; dsimp [ak, am] at this; omega
         simp [hne]
       simp only [pauliXVec, pauliZVec] at hX0 hZ0
-      generalize qM a = b at hX0 hZ0 ⊢
-      fin_cases b <;> first | rfl | (simp [pauliSympPair] at hX0 hZ0)
+      have hp : pauliSympPair (qM a) = (0, 0) := Prod.ext hX0 hZ0
+      rw [← sympPairToPauli_left_inv (qM a), hp]
+      rfl
     -- Since `sympForm qM qH = 1`, `qM i₀ ≠ 0` for some `i₀ ≥ k`
     have hsym_MH : sympForm qM qH = 1 := by
       rw [clifford_conj_sympForm hC.1 hqM hqH, hMH ak ak]
@@ -178,8 +177,9 @@ theorem darboux_pairs_to_clifford {m₀ u : ℕ} (hm : m₀ ≤ u)
         rw [← sympForm_singleSitePauli_one_left, ← ham_eq,
           clifford_conj_sympForm hC₁.1 (hC₁_lt am ha).2 hC₁_H_ak, hHH am ak]
       simp only [pauliXVec, pauliZVec] at hX0 hZ0
-      generalize qH' a = b at hX0 hZ0 ⊢
-      fin_cases b <;> first | rfl | (simp [pauliSympPair] at hX0 hZ0)
+      have hp : pauliSympPair (qH' a) = (0, 0) := Prod.ext hX0 hZ0
+      rw [← sympPairToPauli_left_inv (qH' a), hp]
+      rfl
     have hqH'_Xqk : pauliXVec qH' qk = 1 := by
       rw [← sympForm_singleSitePauli_three_left,
         clifford_conj_sympForm hC₁.1 hC₁_M_ak hC₁_H_ak, hMH ak ak]

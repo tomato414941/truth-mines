@@ -1,7 +1,7 @@
 module
 public import TruthMines.Results.LinearQuantumGV.GateAlgebra
 public import Mathlib.Tactic.NoncommRing
-public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.ElementaryFrameClifford
+public import TruthMines.Core.InformationTheory.Quantum.Stabilizer.PermutationClifford
 
 @[expose] public section
 namespace TruthMines.Results.LinearQuantumGV
