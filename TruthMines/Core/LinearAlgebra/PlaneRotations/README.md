@@ -82,4 +82,4 @@ results. The explicit 3-4-5 integrality argument also appears in
 Tripodo, [Hexagon 2612.08968v1](https://hexagonmath.org/2612.08968v1),
 §13. The present package proves native arbitrary-dimensional group
 factorization and generation rather than relying on an assumed
-density condition for any physical application. 
+density condition for any physical application.
