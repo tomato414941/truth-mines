@@ -1513,7 +1513,13 @@ theorem solveLinearVODE_eq_weighted_legacy (z : Vec4) :
     have hΛ : 0 < Λ := adaptiveLambda_pos hv₀ hA z
     have hop : linODEOp hv₀ hA Λ hΛ z = 0 := by simp [linODEOp, hM]
     have hrhs : linODERhs hv₀ hF y₀ Λ z = constExpI01 n (-Λ) (y₀ (initSlice4 v₀ z)) := by
-      rw [linODERhs, hG, map_zero, smul_zero, add_zero]
+      rw [linODERhs, hG, map_zero]
+      apply BoundedContinuousFunction.ext
+      intro t
+      funext i
+      change constExpI01 n (-Λ) (y₀ (initSlice4 v₀ z)) t i +
+        (z 1 - v₀) * 0 = constExpI01 n (-Λ) (y₀ (initSlice4 v₀ z)) t i
+      ring
     have hinv : invOneSubCLM (0 : (UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ]
         (UnitInterval01 →ᵇ (Fin n → ℝ))) = 1 := by
       have h := one_sub_mul_invOneSubCLM (T := (0 : (UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ]
