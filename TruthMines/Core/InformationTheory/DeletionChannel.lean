@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.InformationTheory.FiniteProductInformation
-public import TruthMines.Core.InformationTheory.LawComplexMean
+public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Data.List.OfFn
 public import Mathlib.Data.List.Induction
 
@@ -57,20 +57,16 @@ theorem mean_cons (p : Law Bool) (x : List α) (a : α) (f : List α → ℝ) :
 
 /-- Real and imaginary expectations of a complex test of the retained list. -/
 def complexMean (p : Law Bool) (x : List α) (f : List α → ℂ) : ℂ :=
-  (p.iid x.length).complexMean (fun m => f (masked x m))
+  ⟨mean p x (fun y => (f y).re), mean p x (fun y => (f y).im)⟩
 
 @[simp] theorem complexMean_nil (p : Law Bool) (f : List α → ℂ) :
     complexMean p [] f = f [] := by
-  change (⟨mean p [] (fun y => (f y).re), mean p [] (fun y => (f y).im)⟩ : ℂ) = f []
-  apply Complex.ext <;> simp
+  apply Complex.ext <;> simp [complexMean]
 
 theorem complexMean_cons (p : Law Bool) (x : List α) (a : α) (f : List α → ℂ) :
     complexMean p (a :: x) f = p.w false * complexMean p x f +
       p.w true * complexMean p x (fun y => f (a :: y)) := by
-  change (⟨mean p (a :: x) (fun y => (f y).re), mean p (a :: x) (fun y => (f y).im)⟩ : ℂ) =
-    p.w false * (⟨mean p x (fun y => (f y).re), mean p x (fun y => (f y).im)⟩ : ℂ) +
-    p.w true * (⟨mean p x (fun y => (f (a :: y)).re), mean p x (fun y => (f (a :: y)).im)⟩ : ℂ)
-  apply Complex.ext <;> simp [mean_cons]
+  apply Complex.ext <;> simp [complexMean, mean_cons]
 
 theorem complexMean_append_singleton (p : Law Bool) (x : List α) (a : α)
     (f : List α → ℂ) :

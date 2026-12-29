@@ -39,7 +39,7 @@ lemma turn_dist (hz : ‖z‖ = 1) (w : ℂ) : ‖z-w*z‖ = ‖1-w‖ := by
   rw [show z-w*z = (1-w)*z by ring,norm_mul,hz,mul_one]
 
 /-- The Cartesian formula for the existing real normed-space normalization. -/
-lemma normalize_eq_div (z : ℂ) : NormedSpace.normalize z = z / ‖z‖ := by
+private lemma normalize_eq_div (z : ℂ) : NormedSpace.normalize z = z / ‖z‖ := by
   rw [NormedSpace.normalize, Complex.real_smul, Complex.ofReal_inv, div_eq_inv_mul]
 
 lemma complex_normalize_mul (z w : ℂ) :
