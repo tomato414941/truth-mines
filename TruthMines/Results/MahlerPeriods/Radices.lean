@@ -17,6 +17,8 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.MahlerPeriods
 
 open Core.NumberTheory.Transcendence Filter Finset
@@ -46,7 +48,8 @@ theorem step_eq (b : Radix) (n : ℕ) : (b.step n : ℝ) = scale b.cost n := by
   rw [mul_right_comm, ← Nat.cast_ofNat (R := ℝ) (n := 2), ← Nat.cast_mul,
     Real.exp_nat_mul, Real.exp_log hb]
 
-theorem controlled (b : Radix) : Controlled b.clock := by
+theorem controlled (b : Radix) : LinearHeight b.clock := by
+  apply linearHeight_iff_representatives.mpr
   refine ⟨b.cost, b.cost_nonneg, fun _ => 1, fun n => b.step n, Eventually.of_forall fun n => ?_⟩
   have hp := b.step_pos n
   rw [← b.step_eq]

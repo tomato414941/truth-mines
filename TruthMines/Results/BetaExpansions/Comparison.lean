@@ -15,9 +15,11 @@ defined using the first.
 public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words
+
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory Arith MahlerPeriods Cobham Filter Real
+open Core.NumberTheory Arith Cobham Filter Real
 open scoped Classical
 
 variable {K A I J : Type} [Field K] [NumberField K] [Algebra K ℂ]

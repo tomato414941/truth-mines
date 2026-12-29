@@ -12,9 +12,11 @@ all the finite growth rates forces agreement at infinity.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words
+
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
 open LacunarySeries Core.NumberTheory.Transcendence.CurvePeriods

@@ -15,9 +15,11 @@ among their individual shifts.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words
+
 namespace TruthMines
 
-open Core Core.NumberTheory Arith MahlerPeriods Cobham Filter Real
+open Core Core.NumberTheory Arith Cobham Filter Real
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Sampling]

@@ -18,7 +18,7 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
 open Core.Combinatorics.Words BetaExpansions

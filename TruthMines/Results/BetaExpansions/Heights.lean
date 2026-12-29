@@ -12,9 +12,11 @@ at a place has disappeared from the bound except for a constant.
 public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words
+
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory Arith Transcendence.CurvePeriods MahlerPeriods
+open Core.NumberTheory Arith Transcendence.CurvePeriods
 open LacunarySeries Filter Real
 open scoped Classical Topology
 

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.MahlerPeriods.SampleRank
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.LinearHeight
 
 /-!
 # Rational coordinates of exponential height
@@ -14,6 +15,8 @@ not require any independence between the coordinates.
 noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
+open TruthMines.Core.NumberTheory.Arith
 
 namespace TruthMines.MahlerPeriods
 
@@ -64,9 +67,9 @@ private theorem bound_monomial {D : ℕ} (a : Box ι D) (p d : ι → ℤ) (m : 
 
 variable [Sampling]
 
-theorem height_monomials (hx : ∀ i, Controlled (x i)) :
+theorem height_monomials (hx : ∀ i, LinearHeight (x i)) :
     ∃ H : ℝ, 0 < H ∧ ∀ D : ℕ, HeightBound (fun a : Box ι D => monomial x a) (D * H) := by
-  choose B hB p d h using hx
+  choose B hB p d h using fun i => linearHeight_iff_representatives.mp (hx i)
   refine ⟨1 + ∑ i, B i, add_pos_of_pos_of_nonneg zero_lt_one
     (Finset.sum_nonneg fun i _ => hB i), fun D => ?_⟩
   refine ⟨fun n => ∏ i, d i n ^ D,

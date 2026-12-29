@@ -18,9 +18,11 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
+open TruthMines.Core.Combinatorics.Words
+
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Cobham Filter Real
+open Core.NumberTheory Arith Cobham Filter Real
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] {v w : Place K}

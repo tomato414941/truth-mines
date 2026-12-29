@@ -14,9 +14,11 @@ It depends on the number of blocks and the sum of their heights.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words
+
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith IndependentBases Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
 open Module

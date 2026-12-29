@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.Cobham.Affine
 
-open Core.NumberTheory Arith TruthMines.Core.Combinatorics.Words Filter Finset
+open Core.NumberTheory Arith Filter Finset
 
 variable {A K : Type} [Field K] (r t : A → K)
 

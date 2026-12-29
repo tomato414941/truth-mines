@@ -14,9 +14,11 @@ height constants.
 public section
 noncomputable section
 
+open TruthMines.Core.Combinatorics.Words
+
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Cobham Filter Real
+open Core.NumberTheory Arith Cobham Filter Real
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Fintype A] [Sampling]

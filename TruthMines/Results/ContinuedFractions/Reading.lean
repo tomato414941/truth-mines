@@ -15,6 +15,8 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.ContinuedFractions
 
 open Filter MahlerPeriods
@@ -99,7 +101,7 @@ theorem action_of_path [Fintype T] (F : IntermediateField ℚ ℂ)
   let P (j : T) := Series.traces hd (J j)
   let v : Channel T → ℕ → ℚ := Sum.elim (fun _ => c) (Sum.elim (fun _ => two.clock)
     (Sum.elim (fun j => (P j).clock) (fun u => Series.term (J u.1) u.2.1 u.2.2)))
-  have hv : ∀ j, Controlled (v j) := by
+  have hv : ∀ j, LinearHeight (v j) := by
     rintro (_|_|j|⟨j,t,s⟩)
     · exact hd.center_controlled (fun _ => 0)
     · exact two.controlled

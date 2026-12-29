@@ -15,6 +15,8 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
+open TruthMines.Core.NumberTheory.Arith
+
 namespace TruthMines.MahlerPeriods.Digits
 
 open Filter
@@ -24,10 +26,11 @@ variable {F : IntermediateField ℚ ℂ}
 variable {b n C i : ℕ}
 
 theorem controlled_of_sized (hb : 1 < b) {z : ℕ → ℚ} (hz : ∀ n, Sized b (C * n) (z n)) :
-    Controlled z := by
+    LinearHeight z := by
   unfold Sized at hz
   choose p d hp hp' hd hd' he using hz
   have hlog := Real.log_nonneg (show (1 : ℝ) ≤ b by exact_mod_cast hb.le)
+  apply linearHeight_iff_representatives.mpr
   refine ⟨C * Real.log b, by positivity, p, d, Eventually.of_forall fun n => ?_⟩
   have h : (0 : ℝ) < b := by positivity
   have hs : scale (C * Real.log b) n = (b : ℝ) ^ (C * n) := by

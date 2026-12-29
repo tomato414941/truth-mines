@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.LacunarySeries.Subspace
 public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+public import Mathlib.Order.Filter.Germ.Basic
 
 /-!
 # Sequences over a number field
