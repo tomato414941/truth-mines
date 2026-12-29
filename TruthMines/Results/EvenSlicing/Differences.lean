@@ -18,6 +18,8 @@ noncomputable section
 
 namespace TruthMines.EvenSlicing
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open Finset
 
 /-- The signed coefficients of the reversed forward difference. -/

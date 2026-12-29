@@ -18,6 +18,8 @@ noncomputable section
 
 namespace TruthMines.EvenSlicing
 
+open TruthMines.Core.Analysis.SlicedTransport
+
 open TruthMines.Core.OrthogonalHaar
 open scoped InnerProductSpace
 
@@ -65,7 +67,7 @@ lemma random_unit (f : Space d → ℝ) {u v : Space d} (hu : ‖u‖ = 1) (hv :
 lemma keep_dist (V : Submodule ℝ (Space d)) (u v : Space d) :
     dist (Vᗮ.starProjection u) (Vᗮ.starProjection v) ≤ dist u v := by
   rw [dist_eq_norm, dist_eq_norm, ← map_sub]
-  exact keep_norm V _
+  exact Submodule.norm_starProjection_apply_le Vᗮ _
 
 lemma split_norm (V : Submodule ℝ (Space d)) (u : Space d) (z : V) :
     ‖(z : Space d) + Vᗮ.starProjection u‖^2 = ‖Vᗮ.starProjection u‖^2 + ‖z‖^2 := by

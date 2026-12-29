@@ -26,7 +26,7 @@ end TruthMines.WeakSlicing
 
 namespace TruthMines.Results.WeakSlicing
 
-open MeasureTheory TruthMines.EvenSlicing
+open MeasureTheory TruthMines.Core.Analysis.SlicedTransport
 
 def Claim.endpoint : Prop :=
   ∃ C : ℝ, 0 < C ∧
