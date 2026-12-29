@@ -1,20 +1,41 @@
 module
 
 public import Mathlib.Analysis.Normed.Lp.PiLp
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.Analysis.Normed.Operator.Basic
+public import Mathlib.Analysis.Normed.Operator.LinearIsometry
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.RCLike.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Quotient.Basic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Definitions and Claims for Finite-Dimensional Stability of Rotations (Quartic Obstruction)
+# Definitions and Claims for Finite-Dimensional Stability of Rotations
 
-Defines the binomially weighted planes `evenPlane` (`J_e`) and `oddPlane` (`J_o`) in `ℓ₄³`,
-their tensor powers in `ℓ₄^{3^h}`, and the two headline claims:
-- `Claim.quarticPlaneIsometryExtensionObstruction`
-- `Claim.quarticTensorPowerExtensionGrowth`
+Formalizes Cabello Sánchez–Ferenczi–Randrianantoanina (2022, arXiv:2012.08344v2, Problem 5.1,
+p. 46) and the complete exponent classification (`1 ≤ p ≤ ∞`) of dimension-independent subspace
+isometry extensions in `ℓ_p^n`:
+
+* Existing quartic obstruction claims (preserved unchanged):
+  - `Claim.quarticPlaneIsometryExtensionObstruction`
+  - `Claim.quarticTensorPowerExtensionGrowth`
+* Theorem 1 (δ-transitivity):
+  - `Claim.orbitDefect_banachMazur_bound`
+  - `Claim.orbitDefect_banachMazur_sharp`
+* Theorem 2 & Corollary (exact `d_BM(ℓ_p^n, ℓ_2^n)`, unit-vector transport, non-even subspace
+  isometry extension, and negative resolution of Problem 5.1 under δ-asymptotic transitivity):
+  - `Claim.banachMazurDist_lpSpace`
+  - `Claim.lpSpace_unitVector_transport`
+  - `Claim.lpSpace_subspace_isometry_extension_nonEven`
+  - `Claim.problem51_asymptotic_transitivity_counterexample`
+* Complete exponent classification (`1 ≤ p ≤ ∞`):
+  - `Claim.lpSpace_inf_subspace_isometry_extension`
+  - `Claim.evenExponent_tensorPower_exact_extension_norm`
+  - `Claim.uniformAutomorphismExtension_iff`
 -/
 
 open scoped ENNReal
@@ -22,6 +43,8 @@ open scoped ENNReal
 @[expose] public section
 
 namespace TruthMines.Results.FiniteDimensionalRotationStability
+
+/-! ### Existing quartic definitions and claims (preserved unchanged) -/
 
 instance fact_one_le_four_ennreal : Fact (1 ≤ (4 : ℝ≥0∞)) := ⟨by norm_num⟩
 
@@ -92,5 +115,222 @@ def Claim.quarticPlaneIsometryExtensionObstruction : Prop :=
 /-- Claim: tensor-power extension norm growth in `ℓ₄^{3^h}`. -/
 def Claim.quarticTensorPowerExtensionGrowth : Prop :=
   QuarticTensorPowerExtensionGrowth
+
+/-! ### Shared Problem 5.1 and exponent-classification vocabulary -/
+
+/-- Finite-dimensional `ℓ_p^n` space over `𝕂` (`ℝ` or `ℂ`). -/
+abbrev LpSpace (𝕂 : Type*) [RCLike 𝕂] (p : ℝ≥0∞) (n : ℕ) :=
+  PiLp p (fun _ : Fin n => 𝕂)
+
+/-- The Banach–Mazur distance `d_BM(X, Y) = inf { ‖T‖ ‖T⁻¹‖ | T : X ≃L[𝕂] Y }`. -/
+noncomputable def banachMazurDist (𝕂 : Type*) [RCLike 𝕂] (X Y : Type*)
+    [NormedAddCommGroup X] [NormedSpace 𝕂 X]
+    [NormedAddCommGroup Y] [NormedSpace 𝕂 Y] : ℝ :=
+  sInf { d : ℝ | ∃ T : X ≃L[𝕂] Y, d = ‖(T : X →L[𝕂] Y)‖ * ‖(T.symm : Y →L[𝕂] X)‖ }
+
+/-- Distance from `y` to the orbit of `x` under surjective linear isometries `X ≃ₗᵢ[𝕂] X`. -/
+noncomputable def orbitGap (𝕂 : Type*) [RCLike 𝕂] {X : Type*}
+    [NormedAddCommGroup X] [NormedSpace 𝕂 X] (x y : X) : ℝ :=
+  sInf { r : ℝ | ∃ U : X ≃ₗᵢ[𝕂] X, r = ‖U x - y‖ }
+
+/-- The orbit defect `δ_X = sup_{x, y ∈ S_X} inf_{U ∈ G} ‖U x - y‖`. -/
+noncomputable def orbitDefect (𝕂 : Type*) [RCLike 𝕂] (X : Type*)
+    [NormedAddCommGroup X] [NormedSpace 𝕂 X] : ℝ :=
+  sSup { r : ℝ | ∃ x ∈ Metric.sphere (0 : X) 1, ∃ y ∈ Metric.sphere (0 : X) 1,
+    r = orbitGap 𝕂 x y }
+
+/-- A normed space `X` is `δ`-asymptotically transitive if any two unit vectors are sent to
+each other by an automorphism `T : X ≃L[𝕂] X` with `max ‖T‖ ‖T⁻¹‖ ≤ 1 + δ`. -/
+def IsAsymptoticallyTransitive (𝕂 : Type*) [RCLike 𝕂] (X : Type*)
+    [NormedAddCommGroup X] [NormedSpace 𝕂 X] (δ : ℝ) : Prop :=
+  ∀ x ∈ Metric.sphere (0 : X) 1, ∀ y ∈ Metric.sphere (0 : X) 1,
+    ∃ T : X ≃L[𝕂] X, T x = y ∧
+      max ‖(T : X →L[𝕂] X)‖ ‖(T.symm : X →L[𝕂] X)‖ ≤ 1 + δ
+
+/-- Existence of a norm-one continuous linear projection onto a hyperplane (codimension-one
+subspace) of `X`. -/
+def HasNormOneHyperplaneProjection (𝕂 : Type*) [RCLike 𝕂] (X : Type*)
+    [NormedAddCommGroup X] [NormedSpace 𝕂 X] : Prop :=
+  ∃ (H : Submodule 𝕂 X) (P : X →L[𝕂] X),
+    Module.finrank 𝕂 (X ⧸ H) = 1 ∧
+    P.comp P = P ∧
+    LinearMap.range P.toLinearMap = H ∧
+    ‖P‖ = 1
+
+/-- Every linear isometry between subspaces of `X` extends to an automorphism of `X` with
+both forward and inverse operator norms at most `C`. -/
+def HasSubspaceIsometryExtensionBound (𝕂 : Type*) [RCLike 𝕂] (X : Type*)
+    [NormedAddCommGroup X] [NormedSpace 𝕂 X] (C : ℝ) : Prop :=
+  ∀ (E F : Submodule 𝕂 X) (u : E ≃ₗᵢ[𝕂] F),
+    ∃ T : X ≃L[𝕂] X,
+      (∀ x : E, T (x : X) = (u x : X)) ∧
+      max ‖(T : X →L[𝕂] X)‖ ‖(T.symm : X →L[𝕂] X)‖ ≤ C
+
+/-- Dimension-independent automorphism extension property for the family `ℓ_p^n`. -/
+def HasUniformAutomorphismExtension (𝕂 : Type*) [RCLike 𝕂] (p : ℝ≥0∞) [Fact (1 ≤ p)] : Prop :=
+  ∃ C : ℝ, ∀ n : ℕ, HasSubspaceIsometryExtensionBound 𝕂 (LpSpace 𝕂 p n) C
+
+/-- Minimum operator norm among all continuous linear extensions of `u : E →ₗ[𝕂] Y`. -/
+noncomputable def minLinearExtensionNorm (𝕂 : Type*) [RCLike 𝕂] {X Y : Type*}
+    [NormedAddCommGroup X] [NormedSpace 𝕂 X]
+    [NormedAddCommGroup Y] [NormedSpace 𝕂 Y]
+    {E : Submodule 𝕂 X} (u : E →ₗ[𝕂] Y) : ℝ :=
+  sInf { r : ℝ | ∃ T : X →L[𝕂] Y, (∀ x : E, T (x : X) = u x) ∧ r = ‖T‖ }
+
+/-- The interpolation distance parameter `r(p) = |1 - 2/p|` for `1 ≤ p < ∞`, and `1` for
+`p = ∞`. -/
+noncomputable def lpExponentGap (p : ℝ≥0∞) : ℝ :=
+  if p = ∞ then 1 else |1 - 2 / p.toReal|
+
+/-- Binomial weight `c_j = binom(2k + 1, j)^{1/(2k)}` for general even exponents `p = 2k`. -/
+noncomputable def evenWeight (k j : ℕ) : ℝ :=
+  ((Nat.choose (2 * k + 1) j : ℕ) : ℝ) ^ (((2 * k : ℕ) : ℝ)⁻¹)
+
+/-- The map `(s, t) ↦ (c_{ν(i)} (s + ν(i) t))_i` into `ℓ_{2k}^{k+1}` for nodes `ν`. -/
+noncomputable def evenPlaneMapGen {𝕂 : Type*} [RCLike 𝕂] (k : ℕ) (node : Fin (k + 1) → ℕ) :
+    𝕂 × 𝕂 →ₗ[𝕂] LpSpace 𝕂 ((2 * k : ℕ) : ℝ≥0∞) (k + 1) where
+  toFun z := WithLp.toLp ((2 * k : ℕ) : ℝ≥0∞)
+    (fun i => ((evenWeight k (node i) : ℝ) : 𝕂) * (z.1 + (node i : 𝕂) * z.2))
+  map_add' z w := by
+    ext i
+    simp only [Prod.fst_add, Prod.snd_add, PiLp.add_apply]
+    ring
+  map_smul' a z := by
+    ext i
+    simp only [Prod.smul_fst, Prod.smul_snd, smul_eq_mul, PiLp.smul_apply, RingHom.id_apply]
+    ring
+
+/-- General even-node plane `J_e : 𝕂² → ℓ_{2k}^{k+1}` with nodes `0, 2, …, 2k`. -/
+noncomputable def evenPlaneGen (𝕂 : Type*) [RCLike 𝕂] (k : ℕ) :
+    𝕂 × 𝕂 →ₗ[𝕂] LpSpace 𝕂 ((2 * k : ℕ) : ℝ≥0∞) (k + 1) :=
+  evenPlaneMapGen k (fun i => 2 * (i : ℕ))
+
+/-- General odd-node plane `J_o : 𝕂² → ℓ_{2k}^{k+1}` with nodes `1, 3, …, 2k + 1`. -/
+noncomputable def oddPlaneGen (𝕂 : Type*) [RCLike 𝕂] (k : ℕ) :
+    𝕂 × 𝕂 →ₗ[𝕂] LpSpace 𝕂 ((2 * k : ℕ) : ℝ≥0∞) (k + 1) :=
+  evenPlaneMapGen k (fun i => 2 * (i : ℕ) + 1)
+
+/-- Elementary `h`-fold tensor product in `ℓ_{2k}^{(k+1)^h}` indexed by words
+`Fin h → Fin (k + 1)`. -/
+noncomputable def tensorPowGen {𝕂 : Type*} [RCLike 𝕂] {k h : ℕ}
+    (f : Fin h → LpSpace 𝕂 ((2 * k : ℕ) : ℝ≥0∞) (k + 1)) :
+    PiLp ((2 * k : ℕ) : ℝ≥0∞) (fun _ : Fin h → Fin (k + 1) => 𝕂) :=
+  WithLp.toLp ((2 * k : ℕ) : ℝ≥0∞) (fun w => ∏ l, f l (w l))
+
+/-! ### New headline claims for Problem 5.1 and full exponent classification -/
+
+/-- Claim (Theorem 1, upper bound): for every nonzero finite-dimensional normed space `X` over
+`𝕂 ∈ {ℝ, ℂ}` with orbit defect `δ_X < 1`, `d_BM(X, ℓ_2^n) ≤ (1 - δ_X^2)^(-1/2)`. -/
+def Claim.orbitDefect_banachMazur_bound : Prop :=
+  ∀ (𝕂 : Type) [RCLike 𝕂] (X : Type) [NormedAddCommGroup X] [NormedSpace 𝕂 X]
+    [FiniteDimensional 𝕂 X] [Nontrivial X],
+    orbitDefect 𝕂 X < 1 →
+    banachMazurDist 𝕂 X (EuclideanSpace 𝕂 (Fin (Module.finrank 𝕂 X))) ≤
+      (1 - (orbitDefect 𝕂 X) ^ 2) ^ (-(1 / 2 : ℝ))
+
+/-- Claim (Theorem 1, sharpness and cutoff `δ < 1`):
+1. Regular `(4j + 2)`-gon real normed planes (`j ≥ 1`) achieve exact equality
+   `d_BM(X, ℓ_2^2) = (1 - δ_X^2)^(-1/2)` with positive defects `δ_X = sin(π / (4j + 2)) → 0`.
+2. Real `ℓ_∞^n` (`n ≥ 1`) satisfies `δ_{ℓ_∞^n} ≤ 1` while `d_BM(ℓ_∞^n, ℓ_2^n) = √n`, showing
+   that the cutoff `δ < 1` is sharp for any dimension-independent bound. -/
+def Claim.orbitDefect_banachMazur_sharp : Prop :=
+  (∀ j : ℕ, 1 ≤ j →
+    ∃ (X : Type) (_ : NormedAddCommGroup X) (_ : NormedSpace ℝ X)
+      (_ : FiniteDimensional ℝ X) (_ : Nontrivial X),
+      Module.finrank ℝ X = 2 ∧
+      orbitDefect ℝ X = Real.sin (Real.pi / (4 * j + 2 : ℝ)) ∧
+      0 < orbitDefect ℝ X ∧ orbitDefect ℝ X < 1 ∧
+      banachMazurDist ℝ X (EuclideanSpace ℝ (Fin 2)) =
+        (1 - (orbitDefect ℝ X) ^ 2) ^ (-(1 / 2 : ℝ))) ∧
+  (∀ n : ℕ, 1 ≤ n →
+    orbitDefect ℝ (LpSpace ℝ ∞ n) ≤ 1 ∧
+    banachMazurDist ℝ (LpSpace ℝ ∞ n) (EuclideanSpace ℝ (Fin n)) = Real.sqrt n)
+
+/-- Claim: exact Banach–Mazur distance `d_BM(ℓ_p^n, ℓ_2^n) = n^(|1 - 2/p|/2)` for `1 ≤ p < ∞`
+and `√n` for `p = ∞`, over both `ℝ` and `ℂ`. -/
+def Claim.banachMazurDist_lpSpace : Prop :=
+  ∀ (𝕂 : Type) [RCLike 𝕂] (p : ℝ≥0∞) [Fact (1 ≤ p)] (n : ℕ), 1 ≤ n →
+    banachMazurDist 𝕂 (LpSpace 𝕂 p n) (EuclideanSpace 𝕂 (Fin n)) =
+      (n : ℝ) ^ (lpExponentGap p / 2)
+
+/-- Claim (Theorem 2, unit-vector transport): for every `1 ≤ p < ∞` and any two unit vectors
+`x, y ∈ ℓ_p^n` over `𝕂 ∈ {ℝ, ℂ}`, there is an automorphism `T` with `T x = y` and
+`max ‖T‖ ‖T⁻¹‖ ≤ 18^|1 - 2/p|` (in particular `1` for `p = 2`). -/
+def Claim.lpSpace_unitVector_transport : Prop :=
+  ∀ (𝕂 : Type) [RCLike 𝕂] (p : ℝ≥0∞) [Fact (1 ≤ p)], p ≠ ∞ →
+    ∀ (n : ℕ) (x y : LpSpace 𝕂 p n),
+      x ∈ Metric.sphere (0 : LpSpace 𝕂 p n) 1 →
+      y ∈ Metric.sphere (0 : LpSpace 𝕂 p n) 1 →
+      ∃ T : LpSpace 𝕂 p n ≃L[𝕂] LpSpace 𝕂 p n,
+        T x = y ∧
+        max ‖(T : LpSpace 𝕂 p n →L[𝕂] LpSpace 𝕂 p n)‖
+            ‖(T.symm : LpSpace 𝕂 p n →L[𝕂] LpSpace 𝕂 p n)‖ ≤
+          (18 : ℝ) ^ (lpExponentGap p)
+
+/-- Claim (Theorem 2, subspace isometry extension off even integers `≥ 4`): for every
+`1 ≤ p < ∞` not an even integer `≥ 4` (including `p = 2` with bound `1`), every linear isometry
+between subspaces of `ℓ_p^n` over `𝕂 ∈ {ℝ, ℂ}` extends to an automorphism `T` with
+`max ‖T‖ ‖T⁻¹‖ ≤ 18^|1 - 2/p|`. -/
+def Claim.lpSpace_subspace_isometry_extension_nonEven : Prop :=
+  ∀ (𝕂 : Type) [RCLike 𝕂] (p : ℝ≥0∞) [Fact (1 ≤ p)], p ≠ ∞ →
+    (∀ k : ℕ, 2 ≤ k → p ≠ ((2 * k : ℕ) : ℝ≥0∞)) →
+    ∀ n : ℕ,
+      HasSubspaceIsometryExtensionBound 𝕂 (LpSpace 𝕂 p n) ((18 : ℝ) ^ (lpExponentGap p))
+
+/-- Claim (Corollary, negative answer to Problem 5.1 under δ-asymptotic transitivity):
+for every `δ > 0` and `M : ℝ`, over both `ℝ` and `ℂ`, there exists a nonzero finite-dimensional
+normed space `X` that is `δ`-asymptotically transitive, admits a norm-1 hyperplane projection,
+and satisfies `(1 + δ)`-extension of all linear isometries between subspaces of every dimension,
+yet `d_BM(X, ℓ_2^{dim X}) > M`. -/
+def Claim.problem51_asymptotic_transitivity_counterexample : Prop :=
+  ∀ (𝕂 : Type) [RCLike 𝕂] (δ M : ℝ), 0 < δ →
+    ∃ (X : Type) (_ : NormedAddCommGroup X) (_ : NormedSpace 𝕂 X)
+      (_ : FiniteDimensional 𝕂 X) (_ : Nontrivial X),
+      IsAsymptoticallyTransitive 𝕂 X δ ∧
+      HasNormOneHyperplaneProjection 𝕂 X ∧
+      HasSubspaceIsometryExtensionBound 𝕂 X (1 + δ) ∧
+      M < banachMazurDist 𝕂 X (EuclideanSpace 𝕂 (Fin (Module.finrank 𝕂 X)))
+
+/-- Claim (`p = ∞` endpoint): every linear isometry between subspaces of `ℓ_∞^n` over
+`𝕂 ∈ {ℝ, ℂ}` extends to an automorphism with both forward and inverse norms at most `3`. -/
+def Claim.lpSpace_inf_subspace_isometry_extension : Prop :=
+  ∀ (𝕂 : Type) [RCLike 𝕂] (n : ℕ),
+    HasSubspaceIsometryExtensionBound 𝕂 (LpSpace 𝕂 ∞ n) 3
+
+/-- Claim (Theorem 3, all even integers `p = 2k ≥ 4` and exact tensor multiplicativity):
+for every `k ≥ 2` and `𝕂 ∈ {ℝ, ℂ}`, the binomially weighted planes `evenPlaneGen 𝕂 k` and
+`oddPlaneGen 𝕂 k` in `ℓ_{2k}^{k+1}` are isometric via `u` with minimum linear extension norm
+`λ_k > 1`, and for every `h : ℕ` the `h`-fold tensor power isometry `u^{⊗h}` on the
+`2^h`-dimensional subspace `E^{⊗h} ⊆ ℓ_{2k}^{(k+1)^h}` has exact minimum linear extension norm
+`λ_k^h`. -/
+def Claim.evenExponent_tensorPower_exact_extension_norm : Prop :=
+  ∀ (𝕂 : Type) [RCLike 𝕂] (k : ℕ), 2 ≤ k →
+    let p : ℝ≥0∞ := ((2 * k : ℕ) : ℝ≥0∞)
+    ∀ [Fact (1 ≤ p)],
+    ∃ (u : LinearMap.range (evenPlaneGen 𝕂 k) ≃ₗᵢ[𝕂] LinearMap.range (oddPlaneGen 𝕂 k))
+      (lam : ℝ),
+      (∀ z : 𝕂 × 𝕂,
+        (u ⟨evenPlaneGen 𝕂 k z, LinearMap.mem_range_self _ z⟩ : LpSpace 𝕂 p (k + 1)) =
+          oddPlaneGen 𝕂 k z) ∧
+      1 < lam ∧
+      minLinearExtensionNorm 𝕂
+        ((LinearMap.range (oddPlaneGen 𝕂 k)).subtype.comp u.toLinearMap) = lam ∧
+      ∀ h : ℕ,
+        ∃ (Eh Fh : Submodule 𝕂 (PiLp p (fun _ : Fin h → Fin (k + 1) => 𝕂)))
+          (uh : Eh ≃ₗᵢ[𝕂] Fh),
+          Module.finrank 𝕂 Eh = 2 ^ h ∧
+          (∀ z : Fin h → 𝕂 × 𝕂,
+            ∃ hx : tensorPowGen (k := k) (fun l => evenPlaneGen 𝕂 k (z l)) ∈ Eh,
+              (uh ⟨_, hx⟩ : PiLp p (fun _ : Fin h → Fin (k + 1) => 𝕂)) =
+                tensorPowGen (k := k) (fun l => oddPlaneGen 𝕂 k (z l))) ∧
+          minLinearExtensionNorm 𝕂 (Fh.subtype.comp uh.toLinearMap) = lam ^ h
+
+/-- Claim (Complete exponent classification for `1 ≤ p ≤ ∞`):
+the spaces `ℓ_p^n` over `𝕂 ∈ {ℝ, ℂ}` admit a dimension-independent automorphism extension bound
+for subspace isometries if and only if `p ∉ {4, 6, 8, …}`. -/
+def Claim.uniformAutomorphismExtension_iff : Prop :=
+  ∀ (𝕂 : Type) [RCLike 𝕂] (p : ℝ≥0∞) [Fact (1 ≤ p)],
+    HasUniformAutomorphismExtension 𝕂 p ↔
+      ¬ ∃ k : ℕ, 2 ≤ k ∧ p = ((2 * k : ℕ) : ℝ≥0∞)
 
 end TruthMines.Results.FiniteDimensionalRotationStability

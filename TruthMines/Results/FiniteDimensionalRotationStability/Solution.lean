@@ -3,9 +3,18 @@ module
 public import TruthMines.Results.FiniteDimensionalRotationStability.Statement
 import TruthMines.Results.FiniteDimensionalRotationStability.QuarticPlanes
 import TruthMines.Results.FiniteDimensionalRotationStability.TensorPowers
+import TruthMines.Results.FiniteDimensionalRotationStability.LpBanachMazur
+import TruthMines.Results.FiniteDimensionalRotationStability.OrbitDefect
+import TruthMines.Results.FiniteDimensionalRotationStability.WeightedTransport
+import TruthMines.Results.FiniteDimensionalRotationStability.LinfExtension
+import TruthMines.Results.FiniteDimensionalRotationStability.PlotkinRudinExtension
+import TruthMines.Results.FiniteDimensionalRotationStability.EvenTensorMultiplicativity
 
 /-!
-# Proofs for Finite-Dimensional Stability of Rotations (Quartic Obstruction)
+# Proofs for Finite-Dimensional Stability of Rotations (Problem 5.1 and Exponent Classification)
+
+Every public theorem in this file corresponds 1-to-1 with a `Claim.*` declaration in
+`TruthMines.Results.FiniteDimensionalRotationStability.Statement`.
 -/
 
 namespace TruthMines.Results.FiniteDimensionalRotationStability
@@ -18,5 +27,41 @@ public theorem quarticPlaneIsometryExtensionObstruction :
 public theorem quarticTensorPowerExtensionGrowth :
     Claim.quarticTensorPowerExtensionGrowth :=
   fun _ _ h T hT => tensor_extension_opNorm_pow_four_ge h T hT
+
+public theorem orbitDefect_banachMazur_bound :
+    Claim.orbitDefect_banachMazur_bound :=
+  orbitDefect_banachMazur_bound_proof
+
+public theorem orbitDefect_banachMazur_sharp :
+    Claim.orbitDefect_banachMazur_sharp :=
+  orbitDefect_banachMazur_sharp_proof
+
+public theorem banachMazurDist_lpSpace :
+    Claim.banachMazurDist_lpSpace :=
+  fun 𝕂 _ p _ _ hn => banachMazurDist_lpSpace_eq (𝕂 := 𝕂) (p := p) hn
+
+public theorem lpSpace_unitVector_transport :
+    Claim.lpSpace_unitVector_transport :=
+  lpSpace_unitVector_transport_proof
+
+public theorem lpSpace_subspace_isometry_extension_nonEven :
+    Claim.lpSpace_subspace_isometry_extension_nonEven :=
+  lpSpace_subspace_isometry_extension_nonEven_proof
+
+public theorem problem51_asymptotic_transitivity_counterexample :
+    Claim.problem51_asymptotic_transitivity_counterexample :=
+  problem51_asymptotic_transitivity_counterexample_proof
+
+public theorem lpSpace_inf_subspace_isometry_extension :
+    Claim.lpSpace_inf_subspace_isometry_extension :=
+  lpSpace_inf_subspace_isometry_extension_proof
+
+public theorem evenExponent_tensorPower_exact_extension_norm :
+    Claim.evenExponent_tensorPower_exact_extension_norm :=
+  evenExponent_tensorPower_exact_extension_norm_proof
+
+public theorem uniformAutomorphismExtension_iff :
+    Claim.uniformAutomorphismExtension_iff :=
+  uniformAutomorphismExtension_iff_proof
 
 end TruthMines.Results.FiniteDimensionalRotationStability

@@ -1,32 +1,50 @@
-# Finite-dimensional stability of rotations: the quartic extension obstruction and its tensor powers
+# Finite-dimensional stability of rotations: Problem 5.1 and full `ℓ_p^n` exponent classification
 
-This directory formalizes, over Mathlib's `PiLp 4 (fun _ : Fin 3 => 𝕜)` (the space $\ell_4^3$) for every `RCLike` field `𝕜` (so both $\mathbb R$ and $\mathbb C$), the explicit quartic case of the even-exponent obstruction in `experiments/finite-dimensional-rotation-stability/README.md` (Theorem 3, "A pair of planes" and "A rational lower bound for the quartic example").
+This directory gives a complete, self-contained Lean 4 formalization resolving **Problem 5.1** of Cabello Sánchez, Ferenczi, and Randrianantoanina (*On almost transitive Banach spaces*, arXiv:2012.08344v2, p. 46) over both $\mathbb{R}$ and $\mathbb{C}$, together with the complete exponent classification ($1 \le p \le \infty$) of dimension-independent subspace isometry extension bounds in $\ell_p^n$.
 
-Put $c_j = \binom{5}{j}^{1/4}$ and define
-$J_e(s,t) = (c_j(s+jt))_{j=0,2,4}$ and $J_o(s,t) = (c_j(s+jt))_{j=1,3,5}$ as linear maps $\mathbb F^2 \to \ell_4^3$.
+## Summary of proved claims
 
-`Claim.quarticPlaneIsometryExtensionObstruction` (in `Statement.lean`, proved by `quarticPlaneIsometryExtensionObstruction` in `Solution.lean`) states and proves:
+All 11 headline theorems are declared as `Claim.*` propositions in `Statement.lean` and proved 1-to-1 as public theorems in `Solution.lean`:
 
-1. `evenPlane_injective`, `oddPlane_injective`: both maps are injective.
-2. `norm_oddPlane_eq_norm_evenPlane`: $\|J_o z\|_4 = \|J_e z\|_4$ for all $z \in \mathbb F^2$, so $u = J_o J_e^{-1}$ is a linear isometry between two planes of $\ell_4^3$. The proof is the vanishing fifth signed binomial difference of $|s+jt|^4$, which is a quartic polynomial in $j$, and it also holds for complex $s, t$.
-3. `extension_opNorm_pow_four_ge`: every continuous linear $T : \ell_4^3 \to \ell_4^3$ with $T \circ J_e = J_o$ satisfies $\|T\|^4 \ge 68608/66929$. The proof follows the certificate in the source. It uses the test vectors $J_e(s,1) \pm \tfrac12 e_0$ for $s = -7, -3, -2, -1$ with weights $1, 25, 16, 10$, the tangent inequality $\|y+w\|^4 \ge y^4 + 4y^3\operatorname{Re} w$, and the cubic identity $\sum_s b_s (s+j)^3 = 30(j-1)(j-3)(j-5)$, which vanishes at the odd nodes.
-4. `not_exists_contractive_extension`: consequently no contraction of $\ell_4^3$ extends $u$. In particular, no isometry of $\ell_4^3$ extends $u$.
+1. **`Claim.quarticPlaneIsometryExtensionObstruction`** (`QuarticPlanes.lean`, preserved baseline): Explicit binomially weighted planes $J_e, J_o : \mathbb{K}^2 \to \ell_4^3$ forming an isometric pair with every linear extension satisfying $\|T\|^4 \ge 68608/66929$, hence admitting no contractive extension.
+2. **`Claim.quarticTensorPowerExtensionGrowth`** (`TensorPowers.lean`, preserved baseline): Explicit rational lower bound $\|T\|^4 \ge (68608/66929)^h$ for any linear extension of $u^{\otimes h}$ on $\ell_4^{3^h}$.
+3. **`Claim.orbitDefect_banachMazur_bound`** (`OrbitDefect.lean`, Theorem 1 upper bound): For every nonzero finite-dimensional normed space $X$ over $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ with orbit defect $\delta_X < 1$,
+   $$d_{\mathrm{BM}}(X, \ell_2^{\dim X}) \le (1 - \delta_X^2)^{-1/2}.$$
+4. **`Claim.orbitDefect_banachMazur_sharp`** (`OrbitDefect.lean`, Theorem 1 sharpness and cutoff $\delta < 1$):
+   - Regular $(4j+2)$-gon real normed planes ($j \ge 1$) have positive orbit defects $\delta_X = \sin(\pi/(4j+2)) \to 0$ and achieve exact equality $d_{\mathrm{BM}}(X, \ell_2^2) = (1 - \delta_X^2)^{-1/2}$.
+   - Real $\ell_\infty^n$ ($n \ge 1$) satisfies $\delta_{\ell_\infty^n} \le 1$ while $d_{\mathrm{BM}}(\ell_\infty^n, \ell_2^n) = \sqrt{n}$, showing the threshold $\delta < 1$ is sharp.
+5. **`Claim.banachMazurDist_lpSpace`** (`LpBanachMazur.lean`): Exact Banach–Mazur distance
+   $$d_{\mathrm{BM}}(\ell_p^n, \ell_2^n) = n^{|1 - 2/p|/2} \quad (1 \le p < \infty), \qquad d_{\mathrm{BM}}(\ell_\infty^n, \ell_2^n) = \sqrt{n}$$
+   over both $\mathbb{R}$ and $\mathbb{C}$.
+6. **`Claim.lpSpace_unitVector_transport`** (`WeightedTransport.lean`, Theorem 2 unit-vector transport): For every $1 \le p < \infty$ and any two unit vectors $x, y \in \ell_p^n$ ($\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$), there is an automorphism $T$ with $Tx = y$ and $\max(\|T\|, \|T^{-1}\|) \le 18^{|1 - 2/p|}$ (and $1$ for $p = 2$), via weighted finite-dimensional Riesz–Thorin interpolation (`RieszThorin.lean`).
+7. **`Claim.lpSpace_subspace_isometry_extension_nonEven`** (`PlotkinRudinExtension.lean`, Theorem 2 subspace extension off even integers): For every $1 \le p < \infty$ with $p \notin \{4, 6, 8, \dots\}$, every linear isometry between subspaces of $\ell_p^n$ extends to an automorphism $T$ with $\max(\|T\|, \|T^{-1}\|) \le 18^{|1 - 2/p|}$, combining finite atomic Plotkin–Rudin equimeasurability with weighted Riesz–Thorin interpolation.
+8. **`Claim.problem51_asymptotic_transitivity_counterexample`** (`PlotkinRudinExtension.lean`, Corollary): Negative answer to Problem 5.1 under $\delta$-asymptotic transitivity: for every $\delta > 0$ and $M > 0$ over both $\mathbb{R}$ and $\mathbb{C}$, there exists a nonzero finite-dimensional normed space $X$ that is $\delta$-asymptotically transitive, admits a norm-1 hyperplane projection, and satisfies $(1+\delta)$-extension of all linear isometries between subspaces of every dimension, yet $d_{\mathrm{BM}}(X, \ell_2^{\dim X}) > M$.
+9. **`Claim.lpSpace_inf_subspace_isometry_extension`** (`LinfExtension.lean`, $p = \infty$ endpoint): Every linear isometry between subspaces of $\ell_\infty^n$ over $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ extends to an automorphism with both forward and inverse norms at most $3$.
+10. **`Claim.evenExponent_tensorPower_exact_extension_norm`** (`EvenObstruction.lean`, `EvenTensorMultiplicativity.lean`, Theorem 3): For every even integer $p = 2k \ge 4$ ($k \ge 2$) and $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$, the binomially weighted planes in $\ell_{2k}^{k+1}$ form an isometric pair $u$ with minimum linear extension norm $\lambda_k > 1$, and for every $h \in \mathbb{N}$ the $h$-fold tensor power isometry $u^{\otimes h}$ on the $2^h$-dimensional subspace $E_h \subseteq \ell_{2k}^{(k+1)^h}$ has exact minimum linear extension norm $\lambda_k^h$.
+11. **`Claim.uniformAutomorphismExtension_iff`** (`EvenTensorMultiplicativity.lean`, complete classification): For every $\mathbb{K} \in \{\mathbb{R}, \mathbb{C}\}$ and $1 \le p \le \infty$,
+    $$\mathrm{HasUniformAutomorphismExtension}\;\mathbb{K}\;p \iff p \notin \{4, 6, 8, \dots\}.$$
 
-`Claim.quarticTensorPowerExtensionGrowth` (in `Statement.lean`, proved by `quarticTensorPowerExtensionGrowth` in `Solution.lean` from `tensor_extension_opNorm_pow_four_ge` in `TensorPowers.lean`) is the tensor-power family. Identify $\ell_4^{3^h}$ with `PiLp 4` over the words `Fin h → Fin 3`, so that the elementary tensor of $f_1, \dots, f_h \in \ell_4^3$ is $w \mapsto \prod_l f_l(w_l)$. Every continuous linear $T$ on $\ell_4^{3^h}$ with $T(J_e z_1 \otimes \dots \otimes J_e z_h) = J_o z_1 \otimes \dots \otimes J_o z_h$ for all $z_l \in \mathbb F^2$ satisfies $\|T\|^4 \ge (68608/66929)^h$. So the least norm of an extension of $u^{\otimes h}$ grows like a positive power of the dimension $3^h$. The proof tensorizes the certificate directly and does not use Hahn–Banach. The test vectors are the tensor products of $J_e(s_l,1) + a_l e_0$ with product weights. The multilinear expansion over subsets of slots isolates the main term. Every other term contains $e_0$ in some slot, and the cubic identity in that slot cancels it after summing over the offsets.
+## Module structure
 
-## Not formalized here
-
-- The exact multiplicativity $\lambda_k^h$ of the extension constant, and the fact that $u^{\otimes h}$ is an isometry on the span of the elementary tensors $J_e z_1 \otimes \dots \otimes J_e z_h$ (which follows slot by slot from item 2).
-- Theorem 1, the orbit-defect estimate $d_{\rm BM}(X,\ell_2^n) \le (1-\delta_X^2)^{-1/2}$. It needs Haar averaging over the compact isometry group of a finite-dimensional normed space.
-- Theorem 2 and its corollary for exponents off the even integers. They need Riesz–Thorin interpolation, which is not in Mathlib, and finite atomic Plotkin–Rudin equimeasurability.
-- The $p = \infty$ shear extension. It needs extreme points of the dual ball of a subspace of $\ell_\infty^n$.
+- `Statement.lean`: Shared Problem 5.1 definitions and all 11 `Claim.*` propositions.
+- `Solution.lean`: Exact 1-to-1 public theorem proofs for every `Claim.*`.
+- `QuarticPlanes.lean`, `TensorPowers.lean`: Preserved $p = 4$ explicit rational certificate and tensor-power lower bound.
+- `CompactConvex.lean`: Finite-dimensional Carathéodory compactness and balanced bipolar separation.
+- `RieszThorin.lean`: Hadamard three-lines theorem and weighted finite-dimensional complex Riesz–Thorin interpolation for $1 \le p < \infty$.
+- `LpBanachMazur.lean`: Exact Banach–Mazur distance $d_{\mathrm{BM}}(\ell_p^n, \ell_2^n)$.
+- `OrbitDefect.lean`: Theorem 1 upper bound (via Auerbach's invariant quadratic form) and sharpness (regular $(4j+2)$-gons and $\ell_\infty^n$ cutoff).
+- `WeightedTransport.lean`: Weighted coordinate-to-unit transport and unit-vector transport bound $18^{|1 - 2/p|}$.
+- `PlotkinRudinExtension.lean`: Finite atomic Plotkin–Rudin equimeasurability, non-even subspace isometry extension, and the Problem 5.1 $\delta$-asymptotic transitivity counterexample.
+- `LinfExtension.lean`: $p = \infty$ shear automorphism extension with norm bound $3$.
+- `EvenObstruction.lean`: General even-exponent ($p = 2k \ge 4$) non-contractive plane pair and existence of a minimum-norm linear extension $\lambda_k > 1$.
+- `EvenTensorMultiplicativity.lean`: Hahn–Banach + projective tensor dual factorization proving exact multiplicativity $\lambda_k^h$ and the complete $1 \le p \le \infty$ classification.
 
 ## Verification
 
 ```bash
 lake build TruthMines.Results.FiniteDimensionalRotationStability.Solution
-python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json TruthMines/Results/FiniteDimensionalRotationStability/*.lean
-python3 -E -B -O experiments/finite-dimensional-rotation-stability/verify.py
+python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/Results/FiniteDimensionalRotationStability/*.lean
+python3 -E -B -O tools/check_submission.py --diff upstream/main
 ```
 
-All declarations depend only on `propext`, `Classical.choice` and `Quot.sound`, with no `sorry` and no `native_decide`.
+All declarations depend only on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`, zero custom `axiom`, and zero `native_decide`.
