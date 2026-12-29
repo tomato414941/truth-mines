@@ -207,7 +207,9 @@ theorem exists_convergent_sequence (𝒢 : Subgroup (E ≃ₗᵢ[ℝ] E))
       fun n => (LinearIsometryEquiv.norm_map _ _).le
   · obtain ⟨T, hT, x₀, hx₀⟩ : ∃ T ∈ 𝒢, ∃ x, T x - x ∉ finiteDimOrbitSpace 𝒢 := by
       by_contra! hcon
-      refine h (Submodule.span_le.mpr ?_)
+      apply h
+      rw [movedSpace_eq_span]
+      refine Submodule.span_le.mpr ?_
       rintro _ ⟨g, hg, x, rfl⟩
       exact hcon g hg x
     exact exists_convergent_of_notMem 𝒢 hfin hT hx₀
