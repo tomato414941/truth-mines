@@ -3,11 +3,10 @@ module
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Operations
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Rational
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
-public import Mathlib.NumberTheory.Height.NumberField
 public import Mathlib.RingTheory.Trace.Basic
 
 /-!
-# Heights of trace coordinates and common integral denominators
+# Heights of traces and integral-basis coordinates
 
 The absolute logarithmic height bounds the field trace via the sum of
 embeddings. In a fixed number field the rational integral-basis coordinates
@@ -57,8 +56,6 @@ theorem LinearHeight.trace_mul (h : LinearHeight u) (b : K) :
 end Trace
 
 namespace IntegralBasisHeight
-
-variable {K : Type} [Field K] [NumberField K]
 
 theorem coord_height (K : Type) [Field K] [NumberField K] :
     ∃ H : ℝ, 0 ≤ H ∧ ∀ (x : K) i, height ((NumberField.integralBasis K).repr x i) ≤ H * (1 + height x) := by

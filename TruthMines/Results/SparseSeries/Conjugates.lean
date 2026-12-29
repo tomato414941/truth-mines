@@ -65,8 +65,8 @@ theorem row_components (hF : σ.fieldRange ≤ F) (i : Free.ChooseBasisIndex ℤ
   funext n
   have hc : (NumberField.integralBasis K).repr (u (counts a) n) i =
       Algebra.trace ℚ K (u (counts a) n * (NumberField.integralBasis K).traceDual i) := by
-    rw [← (NumberField.integralBasis K).traceDual_traceDual, Basis.traceDual_repr_apply,
-      Algebra.traceForm_apply]
+    simpa only [Basis.traceDual_traceDual, Algebra.traceForm_apply] using
+      (NumberField.integralBasis K).traceDual.traceDual_repr_apply (u (counts a) n) i
   rw [complexify_apply, row, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast, hc]
   rw [show ∀ x : ℚ, (x : ℂ) = σ (algebraMap ℚ K x) from fun x => (σ.commutes x).symm,
     trace_eq_sum_automorphisms, map_sum, sum_div, Finset.sum_apply]
