@@ -44,6 +44,9 @@ theorem wedge_flatOmega (z : Alt 2 E) :
   simp only [flatOmega, wedgePairsCovector, LinearMap.sum_apply, LinearMap.comp_apply,
     ContinuousLinearMap.coe_coe, leftWedgeCLM_apply, map_sum]
   refine Finset.sum_congr rfl (fun i _ => ?_)
+  change wedgeCovector (leftWedge (leftCoordinate B i)
+      (leftWedge (rightCoordinate B i) unitCov)) z =
+    leftWedge (leftCoordinate B i) (leftWedge (rightCoordinate B i) z)
   simpa only [covector_cast_self] using
     (wedgeCovector_leftWedge_pair (leftCoordinate B i) (rightCoordinate B i) z)
 

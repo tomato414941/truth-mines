@@ -1514,7 +1514,8 @@ theorem holoInterior_compCLM {n : ℕ}
   ext v
   simp only [holomorphicInterior, ContinuousAlternatingMap.compContinuousLinearMap_apply,
     ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.sub_apply,
-    ContinuousAlternatingMap.curryLeft_compContinuousLinearMap, f.map_smul]
+    ContinuousAlternatingMap.curryLeft_compContinuousLinearMap,
+    ContinuousLinearMap.coe_restrictScalars', f.map_smul]
 
 omit [FiniteDimensional ℝ W₁] [FiniteDimensional ℝ W₂] in
 theorem antiInterior_compCLM {n : ℕ}
@@ -1524,7 +1525,8 @@ theorem antiInterior_compCLM {n : ℕ}
   ext v
   simp only [antiInterior, ContinuousAlternatingMap.compContinuousLinearMap_apply,
     ContinuousAlternatingMap.smul_apply, ContinuousAlternatingMap.add_apply,
-    ContinuousAlternatingMap.curryLeft_compContinuousLinearMap, f.map_smul]
+    ContinuousAlternatingMap.curryLeft_compContinuousLinearMap,
+    ContinuousLinearMap.coe_restrictScalars', f.map_smul]
 
 omit [FiniteDimensional ℝ W₁] [FiniteDimensional ℝ W₂] in
 theorem pairContraction_compCLM {n : ℕ}

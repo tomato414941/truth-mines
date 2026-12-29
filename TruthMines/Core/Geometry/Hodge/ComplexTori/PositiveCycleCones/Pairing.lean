@@ -37,7 +37,7 @@ theorem elementaryPositive11Covector_apply_pair
   simp only [elementaryPositive11Covector, ContinuousAlternatingMap.smul_apply, smul_eq_mul,
     TorusLefschetz.leftWedge_pair_unit, Matrix.cons_val_zero, Matrix.cons_val_one,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.coe_restrictScalars',
-    ContinuousLinearEquiv.coe_coe, Complex.conjCLE_apply] <;> rfl
+    ContinuousLinearEquiv.coe_coe, Complex.conjCLE_apply]
 
 /-! ### 1. Covector casts, complex linearity of `wedgeCovector`, and `leftWedge` compatibility -/
 
