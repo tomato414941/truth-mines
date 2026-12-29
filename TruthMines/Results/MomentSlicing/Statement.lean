@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.WeakSlicing.Statement
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.EvenSlicing.Statement
+public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Results.CramerWold.Statement
 public import TruthMines.Results.SlicingSharpness.Statement
 public import TruthMines.Results.FourierTransport.Statement
