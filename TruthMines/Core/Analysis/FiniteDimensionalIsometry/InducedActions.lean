@@ -52,7 +52,7 @@ theorem isFiniteRankIsometry_of_mem_restrictGroup {𝒢 : Subgroup (E ≃ₗᵢ[
     (hfin : ∀ g ∈ 𝒢, IsFiniteRankIsometry g) : ∀ h ∈ restrictGroup 𝒢 M, IsFiniteRankIsometry h := by
   rintro h ⟨g, hg, hh⟩
   obtain ⟨N, hNfin, hN⟩ := hfin g hg
-  letI : FiniteDimensional 𝕜 M.subtype.ker := by
+  have : FiniteDimensional 𝕜 M.subtype.ker := by
     rw [Submodule.ker_subtype]
     infer_instance
   refine ⟨N.comap M.subtype, inferInstance, fun y => ?_⟩

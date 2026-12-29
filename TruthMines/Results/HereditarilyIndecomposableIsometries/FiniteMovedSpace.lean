@@ -86,7 +86,7 @@ theorem IsHereditarilyIndecomposable.finiteDimensional_finiteMovedSpace [Complet
   have hD : Dense {y : Y | HasFiniteOrbit (restrictGroup 𝒢 Y) y} := by
     have h1 : ∀ y : Y, (y : X) ∈ V → HasFiniteOrbit (restrictGroup 𝒢 Y) y := by
       rintro y ⟨U, hUfin, hU, -, hyU⟩
-      letI : FiniteDimensional ℂ Y.subtype.ker := by
+      have : FiniteDimensional ℂ Y.subtype.ker := by
         rw [Submodule.ker_subtype]
         infer_instance
       refine ⟨U.comap Y.subtype, inferInstance, ?_, hyU⟩

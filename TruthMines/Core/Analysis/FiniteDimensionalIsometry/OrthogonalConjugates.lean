@@ -206,7 +206,7 @@ theorem traceOn_eq_of_le {M L : Submodule ℝ E} [FiniteDimensional ℝ L] (h : 
 theorem IsMovingProjection.modelOp {T : E ≃ₗᵢ[ℝ] E} {P : E →L[ℝ] E} (hP : IsMovingProjection T P)
     (φ : L ≃ₗ[ℝ] H) (u : H ≃ₗᵢ[ℝ] H) (hu : ∀ (x : L) (hx : T x ∈ L), u (φ x) = φ ⟨T x, hx⟩)
     (hT : T ∈ movingSubgroup L) (hPL : ∀ x, P x ∈ L) :
-    IsMovingProjection u (HereditarilyIndecomposableIsometries.modelOp φ P hPL) := by
+    IsMovingProjection u (FiniteDimensionalIsometry.modelOp φ P hPL) := by
   have hTL : ∀ x ∈ L, T x ∈ L := fun x hx => by simpa using L.add_mem (hT x) hx
   refine ⟨fun ξ => ?_, fun ξ => ?_⟩
   · obtain ⟨x, rfl⟩ := φ.surjective ξ
