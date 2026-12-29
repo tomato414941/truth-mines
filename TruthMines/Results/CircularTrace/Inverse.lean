@@ -15,6 +15,8 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
 open scoped ComplexConjugate
 
+open TruthMines.Core.InformationTheory.DeletionChannel (inverse_mix)
+
 variable {ι : Type} {x y w u U V : List ι} {p : Parameter} {i j k l m n N R M r s d : ℕ}
 variable {a b c t δ ε E H B L K A S X Y : ℝ} {z v q α β γ : ℂ}
 variable {f g : List ι → ℂ} {P Q : Experiment Bits} {σ τ : Sym}
@@ -44,7 +46,7 @@ lemma inverse_bound (hf : State 0 δ r f) (H : Room p 1 δ R N B)
     rw [he]
     exact hc.trans (one_le_pow₀ H.one)
   | mix _ _ hm ih₁ ih₂ =>
-    rw [inv_mix]
+    rw [inverse_mix]
     exact norm_mix hm (ih₁ hr hx) (ih₂ hr hx)
   | @step r f z hz h0 hs ih =>
     have hδ := H.nonneg

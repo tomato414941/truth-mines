@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.GraphMean.Transfer
+public import TruthMines.Results.AverageTrace.Unbiased
 
 /-!
 # Reading off the mean data from the coefficients

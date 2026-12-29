@@ -33,7 +33,7 @@ lemma inverse_mix (p : Parameter) (d : ℕ) (I : Axes d) (f g : Axes d → ℂ) 
     obtain ⟨I,J⟩ := I
     rw [inverse,inverse,inverse]
     simp_rw [ih J (fun K => f (_,K)) (fun K => g (_,K))]
-    exact inv_mix _ _ _ _ _ _
+    exact TruthMines.Core.InformationTheory.DeletionChannel.inverse_mix _ _ _ _ _ _
 
 lemma inverse_const (p : Parameter) (d : ℕ) (I : Axes d) (z : ℂ) :
     inverse p d (fun _ => z) I = z := by

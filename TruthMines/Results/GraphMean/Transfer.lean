@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.GraphMean.Edges
+public import TruthMines.Results.AverageTrace.Unbiased
 
 /-!
 # How vertex deletion acts on the edge generating function

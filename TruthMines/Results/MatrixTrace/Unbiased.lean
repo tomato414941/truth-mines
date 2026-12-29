@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.MatrixTrace.Model
+public import TruthMines.Results.AverageTrace.Unbiased
 
 /-!
 # A two-dimensional unbiased inverse
@@ -18,6 +19,8 @@ noncomputable section
 
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
 
+open TruthMines.Core.InformationTheory.DeletionChannel (inverse_append inverse_nil)
+
 variable {p : Parameter} {n : ℕ} {U V : Grid} {I : List ℕ}
 
 def undo (p : Parameter) (F : Probe) (m : ℕ) (U : Grid) :=
@@ -33,7 +36,7 @@ lemma inv_map {ι κ : Type} (p : Parameter) (u : ι → κ) (l : List ι)
   induction l using List.reverseRecOn generalizing f g with
   | nil => simpa using h [] (by simp) (by simp)
   | append_singleton l a ih =>
-    rw [List.map_append,List.map_singleton,inv_append,inv_append,
+    rw [List.map_append,List.map_singleton,inverse_append,inverse_append,
       ih (fun w => f (w++[a])) (fun w => g (w++[u a])) (by
         intro w hl hw
         rw [h (w++[a]) (by simpa) (by
@@ -60,7 +63,7 @@ lemma recover_fixed (F : Probe) (h : 0 < (trace p (columns U I)).mass V) :
       rw [show weighted 1 (fun _ : List ℕ => F []) = fun _ => F [] by
         funext x; simp [weighted],inverse_one,one_pow,one_mul] at hh
       exact hh
-    simp only [recover,inv_nil,he]
+    simp only [recover,inverse_nil,he]
   | cons x v =>
     obtain ⟨x,_,rfl⟩ := List.mem_map.mp (trace_mem h (List.mem_cons_self ..))
     simp [recover,width,pick]

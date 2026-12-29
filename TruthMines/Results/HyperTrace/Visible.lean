@@ -19,6 +19,8 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace MatrixTrace
 open scoped ComplexConjugate
 
+open TruthMines.Core.InformationTheory.DeletionChannel (inverse_nil)
+
 variable {p : Parameter} {d n m k : ℕ}
 variable {I J : Axes d} {f g : Axes d → ℂ} {α β z : ℂ}
 
@@ -73,7 +75,7 @@ lemma align (p : Parameter) (d : ℕ) (I : Axes d) (f g : Axes d → ℂ)
     cases I with
     | nil =>
       have he (A B : Axes d) : f ([],A) = g ([],B) := h _ _ (fun _ => rfl)
-      simp only [inverse,canonical,whole,List.range_zero,inv_nil]
+      simp only [inverse,canonical,whole,List.range_zero,inverse_nil]
       rw [show (fun A => f ([],A)) = fun _ => g ([],J) from funext fun _ => he _ J,
         show (fun B => g ([],B)) = fun _ => f ([],J) from funext fun _ => (he J _).symm,
         inverse_const,inverse_const,he J J]
