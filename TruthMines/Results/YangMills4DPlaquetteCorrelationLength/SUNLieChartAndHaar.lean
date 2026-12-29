@@ -10,6 +10,7 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import TruthMines.Core.LinearAlgebra.Unitary
 public import TruthMines.Results.YangMills4DPlaquetteCorrelationLength.PlaquetteLinearization
 public import TruthMines.Core.MeasureTheory.GaugeTheory.SUNHaar
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 
 /-!
 # Flat-Vector-Space `𝔰𝔲(N)` Exponential Chart and Quadratic `SU(N)` Haar Jacobian
@@ -713,21 +714,6 @@ private theorem contDiff_finset_sum_vec {E F ι : Type*}
       exact (hg a (Finset.mem_insert_self a s)).add
         (ih fun i hi => hg i (Finset.mem_insert_of_mem hi))
 
-private theorem contDiff_finset_prod_complex {E ι : Type*}
-    [NormedAddCommGroup E] [NormedSpace ℝ E] {n : WithTop ℕ∞}
-    (s : Finset ι) {g : ι → E → ℂ} (hg : ∀ i ∈ s, ContDiff ℝ n (g i)) :
-    ContDiff ℝ n (fun x => ∏ i ∈ s, g i x) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simpa using (contDiff_const : ContDiff ℝ n fun _ : E => (1 : ℂ))
-  | insert a s ha ih =>
-      have hfn : (fun x => ∏ i ∈ insert a s, g i x) =
-          fun x => g a x * ∏ i ∈ s, g i x := by
-        funext x; exact Finset.prod_insert ha
-      rw [hfn]
-      exact (hg a (Finset.mem_insert_self a s)).mul
-        (ih fun i hi => hg i (Finset.mem_insert_of_mem hi))
-
 section LocalInjectivity
 
 private abbrev MFlat (N : ℕ) := Fin N → Fin N → ℂ
@@ -787,15 +773,8 @@ private theorem flatDet_eq_real_smul_sum (N : ℕ) (M : MFlat N) :
 
 private theorem contDiff_flatDet (N : ℕ) :
     ContDiff ℝ (⊤ : ℕ∞) (flatDet N) := by
-  have hfn : flatDet N =
-      fun M : MFlat N => ∑ σ : Equiv.Perm (Fin N),
-        (((Equiv.Perm.sign σ : ℤ) : ℝ)) • ∏ i : Fin N, M (σ i) i :=
-    funext (flatDet_eq_real_smul_sum N)
-  rw [hfn]
-  refine contDiff_finset_sum_vec Finset.univ fun σ _ => ?_
-  refine (contDiff_const (c := ((Equiv.Perm.sign σ : ℤ) : ℝ))).smul ?_
-  refine contDiff_finset_prod_complex Finset.univ fun i _ => ?_
-  exact (flatEntryCLM N (σ i) i).contDiff
+  exact TruthMines.Core.Analysis.MatrixSmoothness.contDiff_det
+    (M := fun A : MFlat N => Matrix.of A) (fun i j => (flatEntryCLM N i j).contDiff)
 
 private theorem hasFDerivAt_flatDet_one (N : ℕ) :
     HasFDerivAt (flatDet N) (flatTraceCLM N) (toMFlat (1 : Matrix (Fin N) (Fin N) ℂ)) := by
