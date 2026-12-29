@@ -13,6 +13,8 @@
 
 ## Intrinsic curvature and the vacuum Ricci tensor
 
+* [CoordinateCurvaturePullback.lean](CoordinateCurvaturePullback.lean) extends the shared [coordinate Levi-Civita pullback law](CoordinatePullback.lean) with the finite-coordinate Riemann intertwining identity, Ricci pullback and smoothness, and dense-chart transfer of Ricci-flatness for arbitrary finite coordinate frames and nondegenerate metrics. Both five-dimensional Hawking-rigidity results call this same MIT proof directly; the result-specific coordinate definitions and witnesses stay in their packages.
+
 * [CurvatureOperator.lean](CurvatureOperator.lean) forms the commutator of two covariant derivatives minus the derivative along the Lie bracket. First-slot tensoriality defines a tangent endomorphism and its ordinary trace.
 * [CurvatureBianchi.lean](CurvatureBianchi.lean) proves the algebraic first Bianchi identity on smooth germs. [CurvatureTensor.lean](CurvatureTensor.lean) obtains a continuous trilinear curvature tensor in each tangent fibre, proves its cyclic identity, and contracts it to a bilinear Ricci tensor. With the application's convention, `Ric(z,y) = tr (x ↦ R(x,y)z)`.
 * [The four-dimensional chart theorem](../../../Results/BlackHoleUniqueness/ManifoldCurvature.lean) recovers the original `riemann4` and `ricci4` components in every maximal-atlas chart of the intrinsic metric. [The Weyl–Papapetrou application](../../../Results/BlackHoleUniqueness/IntrinsicWeylErnstRicci.lean) concludes that the whole bilinear Ricci tensor vanishes, not just a formal coordinate array.
