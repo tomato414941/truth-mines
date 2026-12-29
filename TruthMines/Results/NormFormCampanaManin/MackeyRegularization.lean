@@ -6,7 +6,8 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import TruthMines.Results.NormFormCampanaManin.NormTorusHeight
 public import TruthMines.Results.NormFormCampanaManin.OrbitExponent
-public import TruthMines.Results.NormFormCampanaManin.SphericalGrossenchar
+public import TruthMines.Results.NormFormCampanaManin.OrbitGrossencharTransfer
+public import TruthMines.Core.NumberTheory.Arith.Thesis.SphericalGrossenchar.Convexity
 
 import Mathlib.Algebra.Polynomial.AlgebraMap
 import Mathlib.Algebra.Polynomial.Degree.Lemmas
