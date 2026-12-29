@@ -2351,7 +2351,9 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
             push_cast at hz
             simpa only [ZMod.natCast_zmod_val] using hz
           exact sub_eq_zero.mp hzero_zmod
-        rw [hpow_eq]; dsimp [diff_hi]; abel
+        rw [hpow_eq]
+        exact (add_comm (kumVec (k + 1) h₀) diff_hi).trans
+          (sub_add_cancel target (kumVec (k + 1) h₀))
     exact hstep_ind n le_rfl
   dsimp only
   intro n target
