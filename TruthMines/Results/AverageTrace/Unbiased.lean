@@ -56,23 +56,45 @@ lemma observed_cons (p : Parameter) (f : Bits → ℂ) (k : ℕ) (x : Bits) (a :
   apply Complex.ext <;> simp only [observed,cm,trace_cons,List.drop_succ_cons,Complex.add_re,Complex.add_im,
     Complex.re_ofReal_mul,Complex.im_ofReal_mul]
 
+private lemma selectBits_zip (u : List Bool) (x : List ι) :
+    selectBits u x = (u.zip x).filterMap (fun ba => if ba.1 then some ba.2 else none) := by
+  induction u generalizing x with
+  | nil => cases x <;> simp [selectBits]
+  | cons b u ih =>
+    cases x with
+    | nil => simp [selectBits]
+    | cons a x => cases b <;> simp [selectBits, ih]
+
+private lemma sample_mask_native (p : Parameter) (n : ℕ) (f : List Bool → ℝ) :
+    (sample (toss p) n).E f = ((nativeMaskLaw p).iid n).mean (fun m => f (List.ofFn m)) := by
+  induction n generalizing f with
+  | zero => simp
+  | succ n ih =>
+    rw [sample_succ, coin_mean, TruthMines.Core.InformationTheory.Law.iid_step,
+      TruthMines.Core.InformationTheory.Law.mean]
+    simp [List.ofFn_succ, ih, nativeMaskLaw, Parameter.bit, rate, add_comm]
+
+private lemma trace_native_mean (p : Parameter) (x : List ι) (f : List ι → ℝ) :
+    (trace p x).E f = TruthMines.Core.InformationTheory.DeletionChannel.mean
+      (nativeMaskLaw p) x f := by
+  unfold trace TruthMines.Core.InformationTheory.DeletionChannel.mean
+  rw [eval_push, sample_mask_native]
+  simp only [selectBits_zip, TruthMines.Core.InformationTheory.DeletionChannel.masked]
+
 /-- The ordinary trace experiment agrees with the native iid mask law on
-every complex test, including alphabets that are not finite. -/
+every complex test, including alphabets that are not finite. The comparison
+uses the actual iid Boolean sample and equality of retained lists. -/
 lemma cm_trace_native (p : Parameter) (f : List ι → ℂ) (x : List ι) :
     cm (trace p x) f =
       TruthMines.Core.InformationTheory.DeletionChannel.complexMean (nativeMaskLaw p) x f := by
-  induction x generalizing f with
-  | nil =>
-    apply Complex.ext <;>
-      simp [cm, trace_empty]
-  | cons a x ih =>
-    have h : cm (trace p (a :: x)) f =
-        p.d * cm (trace p x) f + rate p * cm (trace p x) (fun y => f (a :: y)) := by
-      apply Complex.ext <;>
-        simp [cm, trace_cons, Complex.add_re, Complex.add_im]
-    rw [h, ih, ih,
-      TruthMines.Core.InformationTheory.DeletionChannel.complexMean_cons]
-    rfl
+  apply Complex.ext <;> exact trace_native_mean p x _
+
+lemma cm_cons (p : Parameter) (a : ι) (x : List ι) (f : List ι → ℂ) :
+    cm (trace p (a :: x)) f =
+      p.d * cm (trace p x) f + rate p * cm (trace p x) (fun y => f (a :: y)) := by
+  rw [cm_trace_native, TruthMines.Core.InformationTheory.DeletionChannel.complexMean_cons,
+    cm_trace_native, cm_trace_native]
+  rfl
 
 lemma cm_append (p : Parameter) (x : List ι) (a : ι) (g : List ι → ℂ) :
     cm (trace p (x ++ [a])) g = cm (trace p x)

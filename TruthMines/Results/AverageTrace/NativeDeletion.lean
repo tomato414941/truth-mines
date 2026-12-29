@@ -43,6 +43,11 @@ lemma inv_mix {ι : Type} (p : Parameter) (f g : List ι → ℂ) (x : List ι) 
       c * invTest p f x + d * invTest p g x :=
   TruthMines.Core.InformationTheory.DeletionChannel.inverse_mix (nativeMaskLaw p) f g x c d
 
+lemma inv_const {ι : Type} (p : Parameter) (c : ℂ) (x : List ι) :
+    invTest p (fun _ => c) x = c :=
+  TruthMines.Core.InformationTheory.DeletionChannel.inverse_const
+    (nativeMaskLaw p) (rate_pos p) c x
+
 end
 
 end TruthMines.Results.AverageTrace

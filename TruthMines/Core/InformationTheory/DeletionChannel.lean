@@ -9,10 +9,10 @@ public import Mathlib.Data.List.Induction
 # Exact inversion of independent deletion
 
 The retained subsequence is obtained from an independent Boolean mask with
-the positive finite probability law `Law.iid`. Its complex expectation is
-the pair of real expectations. The triangular inverse on arbitrary source
-functionals is the existing deletion inverse from AverageTrace; positive
-retention probability is sufficient for the unbiasedness identity.
+the finite probability law `Law.iid`. Its complex expectation is the pair
+of real expectations. The triangular inverse on arbitrary source functionals
+recovers the source exactly in expectation when retention probability is
+positive; zero deletion mass is allowed.
 -/
 
 @[expose] public section

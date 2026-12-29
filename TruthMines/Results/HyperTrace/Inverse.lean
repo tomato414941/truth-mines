@@ -43,8 +43,7 @@ lemma inverse_const (p : Parameter) (d : ℕ) (I : Axes d) (z : ℂ) :
     obtain ⟨I,J⟩ := I
     rw [inverse]
     simp_rw [ih]
-    exact TruthMines.Core.InformationTheory.DeletionChannel.inverse_const
-      (nativeMaskLaw p) (rate_pos p) z I
+    exact inv_const p z I
 
 lemma inverse_exact (p : Parameter) (d : ℕ) (I : Axes d) (f : Axes d → ℂ) :
     cm (masks p d I) (inverse p d f) = f I := by

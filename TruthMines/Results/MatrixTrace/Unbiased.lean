@@ -57,9 +57,7 @@ lemma recover_fixed (F : Probe) (h : 0 < (trace p (columns U I)).mass V) :
   cases V with
   | nil =>
     have he (m : ℕ) : undo p F m [] = F [] := by
-      simpa [undo, columns] using
-        TruthMines.Core.InformationTheory.DeletionChannel.inverse_const
-          (nativeMaskLaw p) (rate_pos p) (F []) (List.range m)
+      simpa [undo, columns] using inv_const p (F []) (List.range m)
     simp only [recover,inv_nil,he]
   | cons x v =>
     obtain ⟨x,_,rfl⟩ := List.mem_map.mp (trace_mem h (List.mem_cons_self ..))
