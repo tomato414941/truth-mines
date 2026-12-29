@@ -101,6 +101,18 @@ theorem inverse_mix (p : Law Bool) (f g : List α → ℂ) (x : List α) (c d : 
       ih, inverse_append, inverse_append]
     ring
 
+/-- A constant test needs no correction, since the two mask masses sum to one. -/
+theorem inverse_const (p : Law Bool) (hp : 0 < p.w true) (c : ℂ) (x : List α) :
+    inverseTest p (fun _ => c) x = c := by
+  induction x using List.reverseRecOn with
+  | nil => simp
+  | append_singleton x a ih =>
+    rw [inverse_append, ih]
+    have hs : p.w false + p.w true = 1 := by simpa [add_comm] using p.total
+    have hs' : (p.w false : ℂ) + p.w true = 1 := by exact_mod_cast hs
+    apply (div_eq_iff (Complex.ofReal_ne_zero.mpr hp.ne')).mpr
+    linear_combination -c * hs'
+
 /-- Every source test is recovered in expectation from its exact inverse
 test under independent deletion, with positive retention probability. -/
 theorem inverse_unbiased (p : Law Bool) (hp : 0 < p.w true)

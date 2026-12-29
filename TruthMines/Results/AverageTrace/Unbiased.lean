@@ -42,7 +42,7 @@ lemma cm_bound {P : Experiment ι} {f : ι → ℂ} (h : ∀ x, 0 < P.mass x →
   refine (norm_sum_le _ _).trans ?_
   conv_rhs => rw [← P.const B,hs]
   refine sum_le_sum fun x _ => ?_
-  rw [norm_rmul _ (P.mass_nonneg _)]
+  rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (P.mass_nonneg _)]
   rcases (P.mass_nonneg x).eq_or_lt with hn | hp
   · rw [← hn,zero_mul,zero_mul]
   exact mul_le_mul_of_nonneg_left (h x hp) hp.le
@@ -55,12 +55,6 @@ lemma observed_cons (p : Parameter) (f : Bits → ℂ) (k : ℕ) (x : Bits) (a :
       p.d * observed p f (k+1) x + rate p * observed p f k x := by
   apply Complex.ext <;> simp only [observed,cm,trace_cons,List.drop_succ_cons,Complex.add_re,Complex.add_im,
     Complex.re_ofReal_mul,Complex.im_ofReal_mul]
-
-lemma cm_append (p : Parameter) (x : List ι) (a : ι) (g : List ι → ℂ) :
-    cm (trace p (x++[a])) g = cm (trace p x)
-      (fun l => p.d*g l + rate p*g (l++[a])) := by
-  apply Complex.ext <;> simp only [cm,trace_append,trace_cons,trace_empty,List.append_nil,
-    Complex.add_re,Complex.add_im,Complex.re_ofReal_mul,Complex.im_ofReal_mul]
 
 /-- The ordinary trace experiment agrees with the native iid mask law on
 every complex test, including alphabets that are not finite. -/
@@ -75,10 +69,16 @@ lemma cm_trace_native (p : Parameter) (f : List ι → ℂ) (x : List ι) :
     have h : cm (trace p (a :: x)) f =
         p.d * cm (trace p x) f + rate p * cm (trace p x) (fun y => f (a :: y)) := by
       apply Complex.ext <;>
-        simp [cm, trace_cons, Complex.add_re, Complex.add_im,
-          Complex.re_ofReal_mul, Complex.im_ofReal_mul]
+        simp [cm, trace_cons, Complex.add_re, Complex.add_im]
     rw [h, ih, ih,
-      TruthMines.Core.InformationTheory.DeletionChannel.complexMean_cons] <;> rfl
+      TruthMines.Core.InformationTheory.DeletionChannel.complexMean_cons]
+
+lemma cm_append (p : Parameter) (x : List ι) (a : ι) (g : List ι → ℂ) :
+    cm (trace p (x ++ [a])) g = cm (trace p x)
+      (fun l => p.d * g l + rate p * g (l ++ [a])) := by
+  rw [cm_trace_native,
+    TruthMines.Core.InformationTheory.DeletionChannel.complexMean_append_singleton,
+    cm_trace_native]
 
 lemma unbiased (p : Parameter) (f : List ι → ℂ) (x : List ι) :
     cm (trace p x) (invTest p f) = f x := by

@@ -20,8 +20,6 @@ noncomputable section
 
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
 
-open TruthMines.Core.InformationTheory.DeletionChannel (inverse_mix)
-
 variable {n m D r : ℕ} {δ ε B L : ℝ} {p : Parameter} {F : Probe} {U : Grid}
 
 variable {ι κ : Type} {Γ : Grades κ} {A : Surface ι κ}
@@ -65,7 +63,7 @@ lemma Layer.undo_state (hA : Layer (singles n) δ ε D r (fun U I => F (columns 
   have hh := hA.apply (normal n p m (B^D)) (by
     intro f g α β
     unfold normal
-    rw [inverse_mix (nativeMaskLaw p) (fun I => f (cap n I)) (fun I => g (cap n I))]
+    rw [inv_mix p (fun I => f (cap n I)) (fun I => g (cap n I))]
     ring) (by
       rintro _ ⟨u,hu,rfl⟩
       unfold normal
@@ -79,7 +77,7 @@ lemma Layer.undo_state (hA : Layer (singles n) δ ε D r (fun U I => F (columns 
 
 lemma inv_div {ι : Type} (p : Parameter) (g : List ι → ℂ) (U : List ι) (z : ℂ) :
     invTest p (fun y => g y/z) U = invTest p g U/z := by
-  simpa [div_eq_inv_mul] using inverse_mix (nativeMaskLaw p) g g U z⁻¹ 0
+  simpa [div_eq_inv_mul] using inv_mix p g g U z⁻¹ 0
 
 lemma Layer.recover_bound (hA : Layer (singles n) δ ε D r (fun U I => F (columns U I.val)))
     (H : Room p 1 ε D n B) (H' : Room p 1 δ r n L)

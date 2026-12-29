@@ -15,8 +15,6 @@ noncomputable section
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
 
-open TruthMines.Core.InformationTheory.DeletionChannel (inverse_mix)
-
 variable {ι : Type} {x y w : List ι} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
 variable {f g h : List ι → ℂ} {α β γ : ℂ}
@@ -63,7 +61,7 @@ lemma State.inverse (hf : State a δ r f) (H : Room p a δ R N B)
   | @mix r f g α β _ _ hm ih₁ ih₂ =>
     rw [show weighted z (fun l => α*f l+β*g l) =
           fun l => α*weighted z f l + β*weighted z g l by funext l; unfold weighted; ring,
-        inverse_mix]
+        inv_mix]
     exact norm_mix hm (ih₁ hr hx) (ih₂ hr hx)
   | @step r f v hv h0 hs ih =>
     have ht := Nat.le_of_succ_le hr

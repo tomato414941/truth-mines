@@ -17,8 +17,6 @@ open RepeatChannel hiding rate
 open Finset Real MultiTrace AverageTrace CircularTrace
 open scoped ComplexConjugate
 
-open TruthMines.Core.InformationTheory.DeletionChannel (inverse_mix)
-
 variable {p : Parameter} {i j k l m n N R M r s d t u a b : ℕ}
 variable {c δ ε E H B L K A S X Y : ℝ} {z v q w α β γ : ℂ}
 variable {x y : Bits} {f g : Signal}
@@ -46,7 +44,7 @@ lemma piece_mix (p : Parameter) (N i : ℕ) (U : Pattern) (f g : Signal) (α β 
     piece p N i U (fun x => α*f x + β*g x) =
       α • piece p N i U f + β • piece p N i U g := by
   funext x
-  simp only [piece,Pi.add_apply,Pi.smul_apply,smul_eq_mul,inverse_mix]
+  simp only [piece,Pi.add_apply,Pi.smul_apply,smul_eq_mul,inv_mix]
   split <;> simp
 
 def next (f : Signal) (z : ℂ) (r : ℕ) (b : Sym) : Signal :=

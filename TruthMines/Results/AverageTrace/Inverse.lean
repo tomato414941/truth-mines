@@ -15,7 +15,6 @@ noncomputable section
 
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace
 open scoped ComplexConjugate
-open TruthMines.Core.InformationTheory.DeletionChannel (inverse_append inverse_mix)
 
 variable {ι : Type} {x y w : List ι} {p : Parameter} {i j k l m n N R r s d : ℕ}
 variable {a b c t u δ E B L : ℝ} {z v q : ℂ}
@@ -25,8 +24,8 @@ lemma inv_dynamic (p : Parameter) (f g : List ι → ℂ) (x : List ι) (b : ι)
     (h : ∀ l, f (l++[b]) = z*f l+α*g l) :
     invTest p f (x++[b]) = inverseStep p z * invTest p f x +
       (α / rate p) * invTest p g x := by
-  rw [inverse_append,show (fun l => f (l++[b])) = (fun l => z*f l+α*g l) by funext l; rw [h],
-    inverse_mix,inverseStep]
+  rw [inv_append,show (fun l => f (l++[b])) = (fun l => z*f l+α*g l) by funext l; rw [h],
+    inv_mix,inverseStep]
   ring
 
 lemma inverse_one (p : Parameter) : inverseStep p 1 = 1 := by

@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.MatrixTrace.Model
 public import TruthMines.Results.AverageTrace.Unit
-public import TruthMines.Results.AverageTrace.Unbiased
 
 /-!
 # From a complex test to a bounded real test

@@ -33,7 +33,7 @@ lemma inverse_mix (p : Parameter) (d : ℕ) (I : Axes d) (f g : Axes d → ℂ) 
     obtain ⟨I,J⟩ := I
     rw [inverse,inverse,inverse]
     simp_rw [ih J (fun K => f (_,K)) (fun K => g (_,K))]
-    exact TruthMines.Core.InformationTheory.DeletionChannel.inverse_mix _ _ _ _ _ _
+    exact inv_mix _ _ _ _ _ _
 
 lemma inverse_const (p : Parameter) (d : ℕ) (I : Axes d) (z : ℂ) :
     inverse p d (fun _ => z) I = z := by
@@ -43,9 +43,8 @@ lemma inverse_const (p : Parameter) (d : ℕ) (I : Axes d) (z : ℂ) :
     obtain ⟨I,J⟩ := I
     rw [inverse]
     simp_rw [ih]
-    have hh := inv_geometric p 1 z I
-    rwa [show weighted 1 (fun _ : List ℕ => z) = fun _ => z by
-      funext x; simp [weighted],inverse_one,one_pow,one_mul] at hh
+    exact TruthMines.Core.InformationTheory.DeletionChannel.inverse_const
+      (nativeMaskLaw p) (rate_pos p) z I
 
 lemma inverse_exact (p : Parameter) (d : ℕ) (I : Axes d) (f : Axes d → ℂ) :
     cm (masks p d I) (inverse p d f) = f I := by

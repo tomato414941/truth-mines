@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.GraphMean.Statement
-public import TruthMines.Results.AverageTrace.Orthogonal
 public import TruthMines.Results.AverageTrace.Channel
 
 /-!
