@@ -1,5 +1,6 @@
 module
 public import TruthMines.Core.NumberTheory.Arith.Local.Basic
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.InfinityCoordinates
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Reduction
 public import Mathlib.Analysis.Calculus.Deriv.Basic
@@ -45,16 +46,6 @@ structure NormIntegral (W : WeierstrassCurve K) : Prop where
   norm_a₃ : ‖W.a₃‖ ≤ 1
   norm_a₄ : ‖W.a₄‖ ≤ 1
   norm_a₆ : ‖W.a₆‖ ≤ 1
-
-def fwLin (W : WeierstrassCurve K) (t : K) : K := W.a₁ * t + W.a₂ * t^2
-
-def fwQuad (W : WeierstrassCurve K) (t : K) : K := W.a₃ + W.a₄ * t
-
-def fw (W : WeierstrassCurve K) (t w : K) : K :=
-  t^3 + fwLin W t * w + fwQuad W t * w^2 + W.a₆ * w^3
-
-def fwJacobian (W : WeierstrassCurve K) (t w : K) : K :=
-  1 - (fwLin W t + 2 * fwQuad W t * w + 3 * W.a₆ * w^2)
 
 omit [CompleteSpace K] in
 theorem add_norm_bound {x y : K} {r : ℝ} (hx : ‖x‖ ≤ r) (hy : ‖y‖ ≤ r) :
@@ -241,38 +232,6 @@ theorem reduces_infinity_affine_iff {x y : K} :
 def nativeReducesInfinity (W : WeierstrassCurve K) : W.toAffine.Point → Prop
   | .zero => True
   | .some x y _ => ∃ u : K, ‖u*x‖ < 1 ∧ ‖u*y‖ = 1 ∧ ‖u‖ < 1
-
-def nativeZ (W : WeierstrassCurve K) : W.toAffine.Point → K
-  | .zero => 0
-  | .some x y _ => -(x / y)
-
-def nativeW (W : WeierstrassCurve K) : W.toAffine.Point → K
-  | .zero => 0
-  | .some _ y _ => -(y⁻¹)
-
-omit [IsUltrametricDist K] [CompleteSpace K] in
-/-- The ordinary projective chart at infinity rewrites the affine
-Weierstrass equation as the fixed-point equation in its coordinates. -/
-theorem nativeEquation_chart_iff (W : WeierstrassCurve K) {t w : K} (hw : w ≠ 0) :
-    W.toAffine.Equation (t/w) (-(w⁻¹)) ↔ fw W t w = w := by
-  rw [Affine.equation_iff']
-  have hmul : w^3 * ((-(w⁻¹))^2 + W.a₁*(t/w)*(-(w⁻¹)) + W.a₃*(-(w⁻¹)) -
-      ((t/w)^3 + W.a₂*(t/w)^2 + W.a₄*(t/w)+ W.a₆)) = w - fw W t w := by
-    unfold fw fwLin fwQuad
-    field_simp [hw]; ring
-  constructor
-  · intro h
-    have hh : w - fw W t w = 0 := by rw [← hmul,h,mul_zero]
-    exact (sub_eq_zero.mp hh).symm
-  · intro h
-    exact (mul_eq_zero.mp (by rw [hmul,h,sub_self])).resolve_left (pow_ne_zero 3 hw)
-
-omit [IsUltrametricDist K] [CompleteSpace K] in
-private theorem infinity_coords_recover {x y : K} (hy : y ≠ 0) :
-    (-(x/y))/(-(y⁻¹))=x ∧ -((-(y⁻¹))⁻¹)=y := by
-  constructor
-  · field_simp [hy]
-  · simp
 
 omit [IsUltrametricDist K] [CompleteSpace K] in
 theorem nativeChart_small_fixed (W : WeierstrassCurve K) {P : W.toAffine.Point}
