@@ -3,7 +3,11 @@ module
 
 public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Core.MeasureTheory.WeakMoment
-public import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.NormNum
 
 /-!
 # Sliced first distances for unbounded Euclidean measures
@@ -34,7 +38,7 @@ variable (μ ν : Measure (Space d)) (V : Submodule ℝ (Space d))
 
 def mean (p : Probe d) (g : Orth d) := ∫ x, p.f (project V g x) ∂μ
 
-/-- Kantorovich–Rubinstein duality with the additive constant fixed at zero. -/
+/-- Kantorovich–Rubinstein dual form with the additive constant fixed at zero. -/
 def direction (g : Orth d) := ⨆ p, mean μ V p g - mean ν V p g
 
 /-- Haar average, with the usual Euclidean distance on every target. -/

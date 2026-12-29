@@ -2,7 +2,11 @@
 module
 
 public import TruthMines.Core.MeasureTheory.WeakMoment
-public import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.LinearCombination
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Power-tail interpolation and balanced transport scaling
@@ -36,6 +40,9 @@ def weight (m q : ℝ) := q/(q+m)
 
 def power (p m q t : ℝ) := min (t/(m+p)) ((q-t)/(q-p))
 
+/-- The strong-cost coefficient for a coupling whose q-tail bound is
+`2 * 2^q * M`, as obtained from the two marginal tails by the triangle inequality.
+The generic two-tail interpolation theorem has independent tail coefficients. -/
 def momentFactor (s C q t : ℝ) :=
   if t < s then s/(s-t) * C^(t/s)
   else (t/(t-s) + t/(q-t)) * C^((q-t)/(q-s)) * (2 * 2^q)^((t-s)/(q-s))
@@ -138,26 +145,6 @@ lemma critical_mix (m : ℕ) (q : ℝ) : critical m q = (m+1:ℝ) * mix m q := b
   unfold critical mix radiusPower
   ring
 
-lemma mix_eq (m : ℕ) (hq : 1 < q) : critical m q + (q-1) * mix m q = q := by
-  rw [critical_mix,← add_mul,mix,show (m+1:ℝ)+(q-1) = q+m by ring,
-    mul_div_cancel₀ _ (by linarith [Nat.cast_nonneg (α := ℝ) m])]
-
-lemma radius_range (m : ℕ) (hq : 1 < q) (hr : 0 < r) (hu : r ≤ 1) :
-    r ≤ r ^ radiusPower m q ∧ r ^ radiusPower m q ≤ 1 := by
-  constructor
-  · simpa only [Real.rpow_one] using
-      Real.rpow_le_rpow_of_exponent_ge hr hu (radius_lt m hq).le
-  exact Real.rpow_le_one hr.le hu (radius_pos m hq).le
-
-lemma tail_scale (a q : ℝ) (hr : 0 < r) (hL : 0 < L) :
-    (L * r ^ a)^q = L^q * r ^ (a*q) := by
-  rw [Real.mul_rpow hL.le (by positivity),← Real.rpow_mul hr.le]
-
-lemma test_scale (m : ℕ) (hq : 1 < q) (hr : 0 < r) :
-    r ^ critical m q * (r ^ radiusPower m q)^m = r^m * r := by
-  rw [← Real.rpow_natCast,← Real.rpow_mul hr.le,← Real.rpow_add hr,critical_eq m hq,
-    Real.rpow_add hr, Real.rpow_natCast,Real.rpow_one]
-
 lemma mix_pos (m : ℕ) (hq : 1 < q) : 0 < mix m q := by
   have : 0 < q := by linarith
   unfold mix
@@ -168,14 +155,6 @@ lemma mix_lt (hm : 0 < m) (hq : 1 < q) : mix m q < 1 := by
   exact (div_lt_one (by linarith : 0 < q+m)).mpr (by linarith)
 
 lemma loss_ge (hq : 1 < q) : 1 ≤ lossFactor q := (one_le_div (by linarith : 0 < q-1)).mpr (by linarith)
-
-lemma critical_gap (hm : 0 < m) (hq : 1 < q) : (q-1)/(q+1) ≤ critical m q-1 := by
-  have hq' : 0 < q := by linarith
-  have hm' : (1:ℝ) ≤ m := by exact_mod_cast hm
-  unfold critical radiusPower
-  have : 0 < q+(m:ℝ) := by linarith
-  field_simp
-  linarith [mul_nonneg (sub_nonneg.mpr hm') (mul_nonneg hq'.le (sub_nonneg.mpr hq.le))]
 
 end FirstScale
 
@@ -233,6 +212,9 @@ lemma upper_formula (ht : point p m q < t) (hqu : t < q) (hC : 0 ≤ C)
     ← Real.rpow_mul hM,← Real.rpow_mul hD,he,← hf,Real.rpow_add_of_nonneg hM (by positivity) (by positivity)]
   ring
 
+/-- Apply the generic two-tail interpolation bound to the endpoint weak cost and
+the coupling q-tail coefficient `2 * 2^q * M`. The latter is an explicit hypothesis,
+not a universal bound for arbitrary measures or functions. -/
 lemma strong {X : Type*} [MeasurableSpace X] {η : Measure X} [IsProbabilityMeasure η]
     {f : X → ℝ} (hf : Measurable f) (hn : ∀ x, 0 ≤ f x)
     (hC : 0 ≤ C) (hM : 0 ≤ M) (hD : 0 ≤ D)
@@ -248,12 +230,6 @@ lemma strong {X : Type*} [MeasurableSpace X] {η : Measure X} [IsProbabilityMeas
 end Scaling
 
 variable {d m : ℕ} {q M S p : ℝ}
-
-lemma exponent_break (m : ℕ) (hq : 1 < q) (p : ℝ) :
-    p/(m+1:ℝ) ≤ (q-p)/(q-1) ↔ p ≤ critical m q := by
-  rw [div_le_div_iff₀ (by positivity) (by linarith),critical,radiusPower,div_mul_eq_mul_div,
-    le_div_iff₀ (by linarith [Nat.cast_nonneg (α := ℝ) m])]
-  constructor <;> intro h <;> linarith
 
 end MomentCosts
 

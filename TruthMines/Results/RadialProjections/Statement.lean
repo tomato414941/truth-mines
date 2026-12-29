@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Core.Analysis.TransportDual.Sliced
 public import TruthMines.Core.Analysis.TransportDual.UnboundedSliced
-public import TruthMines.Core.Analysis.TransportDual.PowerTailScaling
 public import TruthMines.Results.CramerWold.Statement
 public import TruthMines.Results.FourierTransport.Statement
 public import TruthMines.Results.Zolotarev.Statement

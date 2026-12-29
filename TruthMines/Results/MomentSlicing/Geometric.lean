@@ -54,7 +54,6 @@ lemma scale_decay (ha : 0 < a) (i : ℕ) :
   exact (by linarith [mul_le_mul_of_nonneg_right he ha.le] :
     1+a ≤ log 256 * a + 1).trans (Real.add_one_le_exp _)
 
-
 lemma target_funded (hq : 1 < q) (hs : (q-1)/(q+1) ≤ s-1) (hk : 0 < k) (hc : s ≤ k)
     (ht : 0 < t) : Funded s (t^(k+1)/t^s * (4 * lossFactor q)) (target hk ht).cost := by
   let a := (q-1)/(q+1)
@@ -74,5 +73,12 @@ lemma target_funded (hq : 1 < q) (hs : (q-1)/(q+1) ≤ s-1) (hk : 0 < k) (hc : s
     (fun i => scale (i+1) ^ a) (fun i => Real.rpow_pos_of_pos (scale_pos _) _)
     (fun i => scale_decay ha (i+1)) N) (by positivity)
 
+lemma critical_gap (hm : 0 < m) (hq : 1 < q) : (q-1)/(q+1) ≤ critical m q-1 := by
+  have hq' : 0 < q := by linarith
+  have hm' : (1:ℝ) ≤ m := by exact_mod_cast hm
+  unfold critical radiusPower
+  have : 0 < q+(m:ℝ) := by linarith
+  field_simp
+  linarith [mul_nonneg (sub_nonneg.mpr hm') (mul_nonneg hq'.le (sub_nonneg.mpr hq.le))]
 
 end TruthMines.MomentSlicing

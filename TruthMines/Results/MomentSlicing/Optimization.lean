@@ -20,8 +20,9 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 
 variable {d m : ℕ} {q M S : ℝ}
 
-
-
+lemma mix_eq (m : ℕ) (hq : 1 < q) : critical m q + (q-1) * mix m q = q := by
+  rw [critical_mix,← add_mul,mix,show (m+1:ℝ)+(q-1) = q+m by ring,
+    mul_div_cancel₀ _ (by linarith [Nat.cast_nonneg (α := ℝ) m])]
 
 lemma absolute_ge : 1 ≤ absolute :=
   one_le_mul_of_one_le_of_one_le (by norm_num) global_ge

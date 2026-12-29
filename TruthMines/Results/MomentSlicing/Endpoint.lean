@@ -20,6 +20,18 @@ namespace TruthMines.MomentSlicing
 
 open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.OrthogonalHaar TruthMines.Core.TransportDual TruthMines.WeakSlicing
 
+section
+
+variable {q : ℝ}
+
+lemma exponent_break (m : ℕ) (hq : 1 < q) (p : ℝ) :
+    p/(m+1:ℝ) ≤ (q-p)/(q-1) ↔ p ≤ critical m q := by
+  rw [div_le_div_iff₀ (by positivity) (by linarith),critical,radiusPower,div_mul_eq_mul_div,
+    le_div_iff₀ (by linarith [Nat.cast_nonneg (α := ℝ) m])]
+  constructor <;> intro h <;> linarith
+
+end
+
 variable {d m : ℕ} [NeZero d] {V : Submodule ℝ (Space d)}
   {μ ν : Measure (Space d)} [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
   {q M : ℝ}

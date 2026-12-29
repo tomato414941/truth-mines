@@ -1,14 +1,16 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.MeasureTheory.Integral.Layercake
-public import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.FunProp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.Ring
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+import Mathlib.MeasureTheory.Integral.Layercake
+import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FunProp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Weak power tails and strong moments
@@ -23,7 +25,12 @@ noncomputable section
 
 namespace TruthMines.Core.MeasureTheory.WeakMoment
 
-/-- The coefficient A includes the power of the weak norm. -/
+/-- The coefficient `A` includes the power of the weak norm. This is a real-valued
+tail bound for finite measures, or measures whose relevant superlevel sets have
+finite mass. The inherited definition uses `Measure.real`, which sends infinite
+mass to zero; it is not a weak-Lp predicate for arbitrary infinite measures.
+All integration and zero-tail results below requiring finite tail mass use the
+stated finite-measure hypotheses. -/
 def Weak {X : Type*} [MeasurableSpace X] (μ : Measure X) (f : X → ℝ) (a A : ℝ) : Prop :=
   ∀ t : ℝ, 0 < t → t^a * μ.real {x | t ≤ f x} ≤ A
 
