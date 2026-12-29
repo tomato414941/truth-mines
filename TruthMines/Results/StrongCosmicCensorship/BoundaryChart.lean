@@ -332,7 +332,7 @@ theorem exists_nearlyMinkowskiBoundaryChart4
         contMDiffAt_symm_of_mem_maximalAtlas hc₀ hy.2
       exact (h1.comp y h2.contMDiff.contMDiffAt).contMDiffWithinAt
   have hp_src : p ∈ c.source := ⟨hp₀, trivial⟩
-  have hc_zero : c p = 0 := by simp [c, aff, affineVec4Chart, C0ExtensionChart.affineCoordinateChange]
+  have hc_zero : c p = 0 := by simp [c, aff, C0ExtensionChart.affineCoordinateChange]
   have h0_target : (0 : Vec4) ∈ c.target := hc_zero ▸ c.map_source hp_src
   -- Identify mfderiv I₄ I₄ c p and AtlasChart.field c (basisVec4 i) p = b i
   have hmf_c : mfderiv I₄ I₄ c p = (A_cle : Vec4 →L[ℝ] Vec4).comp (mfderiv I₄ I₄ c₀ p) := by

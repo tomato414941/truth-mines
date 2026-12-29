@@ -373,7 +373,7 @@ theorem exists_alignedNearlyMinkowskiChart4
         contMDiffAt_symm_of_mem_maximalAtlas hc₀ hy.2
       exact (h1.comp y h2.contMDiff.contMDiffAt).contMDiffWithinAt
   have hp₁ : p ∈ c₁.source := ⟨hp₀, trivial⟩
-  have hc₁_zero : c₁ p = 0 := by simp [c₁, aff, affineVec4Chart, C0ExtensionChart.affineCoordinateChange]
+  have hc₁_zero : c₁ p = 0 := by simp [c₁, aff, C0ExtensionChart.affineCoordinateChange]
   have hmf_c₁ : mfderiv I₄ I₄ c₁ p = (A_cle : Vec4 →L[ℝ] Vec4).comp (mfderiv I₄ I₄ c₀ p) := by
     have haff_fd : HasFDerivAt (aff : Vec4 → Vec4) (A_cle : Vec4 →L[ℝ] Vec4) (c₀ p) := by
       have hsub : HasFDerivAt (fun z : Vec4 => z - c₀ p) (ContinuousLinearMap.id ℝ Vec4) (c₀ p) := by
