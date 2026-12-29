@@ -12,6 +12,7 @@ public import TruthMines.Results.GenericCayleyOrderTwo.TypeClassification
 noncomputable section
 namespace TruthMines.Results.GenericCayleyOrderTwo
 open TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
+open TruthMines.Core.GroupTheory.NaturalMultiples
 
 universe u
 

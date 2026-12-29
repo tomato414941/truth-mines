@@ -11,6 +11,7 @@ interpretation of the corrected-fold correspondence. -/
 noncomputable section
 namespace TruthMines.Results.GenericCayleyOrderTwo
 open TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
+open TruthMines.Core.GroupTheory.NaturalMultiples
 open scoped Classical BigOperators
 
 /-- Split the unrestricted finite divisor group by its degree. -/

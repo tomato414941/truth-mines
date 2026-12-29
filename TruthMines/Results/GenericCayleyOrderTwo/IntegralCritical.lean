@@ -12,6 +12,7 @@ binary quotients. The free degree factor is never included. -/
 noncomputable section
 namespace TruthMines.Results.GenericCayleyOrderTwo
 open TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
+open TruthMines.Core.GroupTheory.NaturalMultiples
 open scoped Classical BigOperators
 open AddMonoidAlgebra
 

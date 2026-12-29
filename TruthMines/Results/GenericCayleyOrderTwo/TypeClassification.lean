@@ -9,6 +9,7 @@ factor-count padding and the constructive nongeneric correspondence. -/
 noncomputable section
 namespace TruthMines.Results.GenericCayleyOrderTwo
 open TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
+open TruthMines.Core.GroupTheory.NaturalMultiples
 
 variable {P : Type*} [AddCommGroup P] [Finite P]
 

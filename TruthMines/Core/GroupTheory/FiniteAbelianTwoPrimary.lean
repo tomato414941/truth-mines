@@ -2,7 +2,7 @@
 module
 
 public import Mathlib.GroupTheory.Torsion
-public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import TruthMines.Core.GroupTheory.NaturalMultiples
 public import Mathlib.GroupTheory.FiniteAbelian.Basic
 public import Mathlib.GroupTheory.Coset.Card
 public import Mathlib.GroupTheory.OrderOfElement
@@ -28,22 +28,10 @@ iterated images in the standard cyclic decomposition.
 noncomputable section
 namespace TruthMines.Core.GroupTheory.FiniteAbelianTwoPrimary
 open scoped Classical BigOperators
+open TruthMines.Core.GroupTheory.NaturalMultiples
 
-abbrev Multiple (m : ℕ) (A : Type*) [AddCommGroup A] : AddSubgroup A :=
-  (nsmulAddMonoidHom m : A →+ A).range
-
-abbrev ModMultiple (m : ℕ) (A : Type*) [AddCommGroup A] := A ⧸ Multiple m A
-
+/-- Quotient at binary precision, using the native subgroup of multiples. -/
 abbrev ResidueGroup (k : ℕ) (A : Type*) [AddCommGroup A] := ModMultiple (2^k) A
-
-def modMultipleCongr {A B : Type*} [AddCommGroup A] [AddCommGroup B]
-    (m : ℕ) (e : A ≃+ B) : ModMultiple m A ≃+ ModMultiple m B :=
-  QuotientAddGroup.congr _ _ e (e.map_range_nsmulAddMonoidHom m)
-
-def multipleCongr {A B : Type*} [AddCommGroup A] [AddCommGroup B]
-    (m : ℕ) (e : A ≃+ B) : Multiple m A ≃+ Multiple m B :=
-  (e.addSubgroupMap (Multiple m A)).trans
-    (AddEquiv.addSubgroupCongr (e.map_range_nsmulAddMonoidHom m))
 
 variable {A B : Type*} [AddCommGroup A] [AddCommGroup B]
 
@@ -52,6 +40,7 @@ theorem residue_killed (n : ℕ) (x : ResidueGroup n A) : (2^n:ℕ) • x=0 := b
   rw [← map_nsmul]
   exact (QuotientAddGroup.eq_zero_iff _).mpr ⟨a,rfl⟩
 
+/-- Binary reduction of a finite abelian group is exactly binary reduction of its 2-primary component. -/
 def primary_mod_equiv (n : ℕ) [Finite A] :
     ResidueGroup n (AddCommGroup.primaryComponent A 2) ≃+ ResidueGroup n A := by
   let P := AddCommGroup.primaryComponent A 2
@@ -113,18 +102,15 @@ theorem killed_mono (m n : ℕ) (hmn : m≤n) (h : ∀ x : A, (2^m:ℕ) • x=0)
   rw [pow_add,mul_nsmul,h,nsmul_zero]
 
 def residue_stable (n : ℕ) (h : ∀ x : A, (2^n:ℕ) • x=0) : ResidueGroup n A ≃+ A := by
-  let q := QuotientAddGroup.mk' (Multiple (2^n) A)
-  have hker : q.ker=⊥ := by
+  have hr : Multiple (2^n) A = ⊥ := by
     ext x
-    change q x=0 ↔ x=0
     constructor
+    · rintro ⟨y, rfl⟩
+      exact (AddSubgroup.mem_bot).2 (h y)
     · intro hx
-      obtain ⟨y,hy⟩ := (QuotientAddGroup.eq_zero_iff _).mp hx
-      exact hy.symm.trans (h y)
-    · rintro rfl
-      exact map_zero _
-  exact (AddEquiv.ofBijective q ⟨(AddMonoidHom.ker_eq_bot_iff _).mp hker,
-    QuotientAddGroup.mk'_surjective _⟩).symm
+      obtain rfl := (AddSubgroup.mem_bot).1 hx
+      exact ⟨0, nsmul_zero _⟩
+  exact (QuotientAddGroup.quotientAddEquivOfEq hr).trans QuotientAddGroup.quotientBot
 
 /-- If one digit of the primary quotient vanishes, the same digit of
 the entire finite-exponent primary group already vanishes. -/
@@ -204,6 +190,7 @@ def primary_reverse (k : ℕ) [Finite A] [Finite B]
   exact (multipleCongr 2 (residue_stable (k+2) (killed_mono (k+1) (k+2) (by omega) hA)).symm).trans e'
 
 
+/-- The native finite abelian group structure theorem, restricted to positive powers of two. -/
 theorem primary_decomposition (A : Type*) [AddCommGroup A] [Finite A]
     (hA : ∀ a : A, ∃ k : ℕ, (2^k:ℕ) • a=0) :
     ∃ (ι : Type) (_ : Fintype ι) (e : ι → ℕ),
@@ -254,44 +241,12 @@ def multipleNestedEquiv (m n : ℕ) : Multiple m (Multiple n A) ≃+ Multiple (n
     change m • n • a=(n*m:ℕ) • a
     rw [mul_nsmul]
 
-def multiplePiEquiv {ι : Type*} (G : ι → Type*) [∀ i, AddCommGroup (G i)]
-    (m : ℕ) : Multiple m (∀ i, G i) ≃+ (∀ i, Multiple m (G i)) := by
-  let F : Multiple m (∀ i, G i) →+ (∀ i, Multiple m (G i)) :=
-    { toFun x i := ⟨x.val i,by
-        obtain ⟨y,hy⟩ := x.property
-        exact ⟨y i,congrFun hy i⟩⟩
-      map_zero' := by ext i; rfl
-      map_add' _ _ := by ext i; rfl }
-  apply AddEquiv.ofBijective F
-  constructor
-  · intro x y h
-    apply Subtype.ext
-    funext i
-    exact congrArg Subtype.val (congrFun h i)
-  · intro y
-    have h i : ∃ a : G i, m • a=(y i).val := (y i).property
-    choose a ha using h
-    refine ⟨⟨m • a,⟨a,rfl⟩⟩,?_⟩
-    ext i
-    exact ha i
-
-theorem multiple_zmod_eq_zmultiples (m n : ℕ) [NeZero n] :
-    Multiple m (ZMod n) = AddSubgroup.zmultiples (m : ZMod n) := by
-  ext x
-  constructor
-  · rintro ⟨y,rfl⟩
-    refine ⟨(y.val : ℤ),?_⟩
-    change (y.val : ℤ) • (m : ZMod n)=m • y
-    rw [zsmul_eq_mul,nsmul_eq_mul,Int.cast_natCast,ZMod.natCast_zmod_val,mul_comm]
-  · rintro ⟨z,rfl⟩
-    refine ⟨(z : ZMod n),?_⟩
-    change m • (z : ZMod n)=z • (m : ZMod n)
-    rw [nsmul_eq_mul,zsmul_eq_mul,mul_comm]
-
+/-- The exact cardinality of a power-of-two image in a cyclic factor,
+using the native finite cyclic group cardinality theorem. -/
 theorem card_multiple_cyclic (k e : ℕ) :
     Nat.card (Multiple (2^k) (ZMod (2^e)))=2^(e-k) := by
   letI : NeZero (2^e) := ⟨by positivity⟩
-  rw [multiple_zmod_eq_zmultiples,Nat.card_zmultiples,ZMod.addOrderOf_coe _ (by positivity)]
+  rw [IsAddCyclic.card_nsmulAddMonoidHom_range, Nat.card_zmod]
   by_cases h : k≤e
   · rw [Nat.gcd_eq_right (pow_dvd_pow 2 h),Nat.pow_div h (by decide : 0<2)]
   · have he : e≤k := by omega
@@ -299,7 +254,11 @@ theorem card_multiple_cyclic (k e : ℕ) :
 
 theorem card_multiple_product {ι : Type*} [Fintype ι] (e : ι → ℕ) (k : ℕ) :
     Nat.card (Multiple (2^k) (∀ i, ZMod (2^e i)))=2^(∑ i, (e i-k)) := by
-  rw [Nat.card_congr (multiplePiEquiv (fun i => ZMod (2^e i)) (2^k)).toEquiv,Nat.card_pi]
+  rw [multiple_pi]
+  have E : (AddSubgroup.pi Set.univ (fun i => Multiple (2^k) (ZMod (2^e i)))) ≃
+      (∀ i, Multiple (2^k) (ZMod (2^e i))) :=
+    Equiv.Set.univPi (fun i => (Multiple (2^k) (ZMod (2^e i)) : Set (ZMod (2^e i))))
+  rw [Nat.card_congr E, Nat.card_pi]
   simp only [card_multiple_cyclic,Finset.prod_pow_eq_pow_sum]
 
 theorem iterated_image_card_eq [Finite A] [Finite B]
@@ -366,6 +325,7 @@ def exponentProductEquiv {ι κ : Type*} [Fintype ι] [Fintype κ] (a : ι → �
   exact F.trans (AddEquiv.piCongrRight fun j =>
     (ZMod.ringEquivCongr (congrArg (fun x : ℕ => 2^x) (by simpa using (he (e.symm j)).symm : a (e.symm j)=b j))).toAddEquiv)
 
+/-- A finite abelian 2-group is determined up to isomorphism by its doubled image and the cardinality of its mod-two quotient. -/
 theorem primary_type_unique [Finite A] [Finite B]
     (hA : ∀ x : A, ∃ n : ℕ, (2^n:ℕ) • x=0)
     (hB : ∀ x : B, ∃ n : ℕ, (2^n:ℕ) • x=0)
