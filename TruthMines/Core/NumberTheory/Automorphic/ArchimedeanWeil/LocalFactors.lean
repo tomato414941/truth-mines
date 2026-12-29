@@ -12,7 +12,9 @@ Tate–Langlands local `L`-, `ε`-, and `γ`-factors for continuous semisimple f
 complex representations of `W_ℂ` and `W_ℝ`, built directly on Mathlib's `Complex.Gammaℝ` and
 `Complex.Gammaℂ`.
 
-It establishes Theorems 3.6 and 3.7(3) following:
+It establishes the properties of local `L`-, `ε`-, and `γ`-factors (on both parameter
+multisets and general continuous semisimple finite-dimensional representations) and
+the uniqueness theorem following:
 
 * A. W. Knapp, *Local Langlands Correspondence: The Archimedean Case*,
   Proc. Sympos. Pure Math. 55, Part 2 (1994), §3.
@@ -190,7 +192,7 @@ private lemma realChar_neg_one_zmod2 (δ : ZMod 2) (t : ℂ) :
     (realChar δ t (-1) : ℂ) = (-1 : ℂ) ^ δ.val := by
   simp [realChar_coe, signC]
 
-/-! ### Core identities on the three irreducible families (Theorem 3.6) -/
+/-! ### Core identities on the three irreducible families (Tate 1979, §§3.2–3.4; Knapp 1994, §3) -/
 
 -- Analyticity and nonvanishing
 lemma differentiable_LFactorIrredC_inv (n : ℤ) (t : ℂ) :
@@ -278,7 +280,7 @@ lemma norm_epsFactorIrredR2_half (n : ℤ) {t : ℂ} (ht : t.re = 0) (a : ℝˣ)
   have hs : ‖signC (a : ℝ)‖ = 1 := by by_cases ha : (a : ℝ) < 0 <;> simp [signC, ha]
   simp [hs, ht]
 
--- Additive-character scaling (Theorem 3.6(5))
+-- Additive-character scaling (Tate 1979, §3.4.5)
 lemma epsFactorIrredC_scale (n : ℤ) (t s : ℂ) (a : ℂˣ) :
     epsFactorIrredC n t s a =
       detIrredC (n, t) a * ((normAbsC (a : ℂ) : ℝ) : ℂ) ^ (s - 1 / 2) *
@@ -320,7 +322,7 @@ lemma epsFactorIrredR2_scale (n : ℕ+) (t s : ℂ) (a : ℝˣ) :
     rw [← Complex.exp_add]; congr 1; ring
   rw [hexp]; simp only [Int.natAbs_natCast, Int.cast_natCast]; ring
 
--- Duality / involution identities (Theorem 3.6(6))
+-- Duality / involution identities (Tate 1979, §3.4.4)
 lemma epsFactorIrredC_mul_dual_neg (n : ℤ) (t s : ℂ) (a : ℂˣ) :
     epsFactorIrredC n t s a * epsFactorIrredC (-n) (-t) (1 - s) (-a) = 1 := by
   simp only [epsFactorIrredC, complexChar_coe, Units.val_neg, norm_neg, Int.natAbs_neg]
@@ -426,7 +428,7 @@ lemma epsFactorIrredR2_mul_dual_neg (n : ℤ) (t s : ℂ) (a : ℝˣ) :
     _ = (-1 : ℂ) ^ (n.natAbs + 1) * (-1 : ℂ) ^ (n.natAbs + 1) := by rw [mul_one, hpar]
     _ = 1 := by rw [← mul_pow]; norm_num
 
--- Induction and restriction compatibility (Theorem 3.6(7))
+-- Induction and restriction compatibility (Tate 1979, §§3.3–3.4)
 lemma epsFactorIrredR2_eq_lambda_mul_epsFactorIrredC (n : ℤ) (t s : ℂ) (a : ℝˣ) :
     langlandsLambda a * epsFactorIrredC n t s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) =
       epsFactorIrredR2 n t s a := by
@@ -474,7 +476,7 @@ lemma LFactorIrredR1_pair_eq_LFactorIrredC (t s : ℂ) :
     Int.natAbs_zero, zero_div]
   exact Complex.Gammaℝ_mul_Gammaℝ_add_one (s + t)
 
-/-! ### Classical specializations (Theorem 3.6(8)) -/
+/-! ### Classical specializations (Knapp 1994, §3; Tate 1979, §3.2) -/
 
 @[simp] lemma LFactorIrredR1_trivial (s : ℂ) :
     LFactorIrredR1 0 0 s = Complex.Gammaℝ s := by
@@ -504,7 +506,7 @@ lemma epsFactorIrredR2_discrete_series {k : ℕ} (hk : 2 ≤ k) (s : ℂ) :
   simp only [epsFactorIrredR2, map_one, Units.val_one, one_mul]
   rw [show ((k : ℤ) - 1).natAbs + 1 = k by omega]
 
-/-! ### Explicit pole locations and simple-pole residues (Theorem 3.6(3)) -/
+/-! ### Explicit pole locations and simple-pole residues (Tate 1979, §3.2) -/
 
 /-- Zeros of `Γ_ℂ(s)⁻¹` are precisely the nonpositive integers `s = -k` (`k : ℕ`). -/
 lemma Gammaℂ_eq_zero_iff (s : ℂ) :
@@ -732,7 +734,12 @@ noncomputable def LFactorMultisetC (m : Multiset IrredParamC) (s : ℂ) : ℂ :=
 noncomputable def epsFactorMultisetC (m : Multiset IrredParamC) (s : ℂ) (a : ℂˣ) : ℂ :=
   (m.map fun p => epsFactorIrredC p.1 p.2 s a).prod
 
-/-- Local `γ`-factor on a multiset of complex irreducible parameters. -/
+/-- Local `γ`-factor on a multiset of complex irreducible parameters.
+
+Note: this is defined by pointwise division of totalized Gamma values, which can differ
+from the meromorphic continuation at removable singularities (for example, for `(0, 0)`
+and `(0, 1)` with `a = 1` at `s = 0`, the pointwise value is `0` whereas the continued
+quotient has limit `-1`). Involution identities assume nonvanishing of the `L`-factors. -/
 noncomputable def gammaFactorMultisetC (m : Multiset IrredParamC) (s : ℂ) (a : ℂˣ) : ℂ :=
   epsFactorMultisetC m s a * LFactorMultisetC (m.map dualParamC) (1 - s) / LFactorMultisetC m s
 
@@ -748,7 +755,11 @@ noncomputable def LFactorMultisetR (m : Multiset IrredParamR) (s : ℂ) : ℂ :=
 noncomputable def epsFactorMultisetR (m : Multiset IrredParamR) (s : ℂ) (a : ℝˣ) : ℂ :=
   (m.map fun p => epsFactorIrredR p s a).prod
 
-/-- Local `γ`-factor on a multiset of real irreducible parameters. -/
+/-- Local `γ`-factor on a multiset of real irreducible parameters.
+
+Note: this is defined by pointwise division of totalized Gamma values, which can differ
+from the meromorphic continuation at removable singularities. Involution identities assume
+nonvanishing of the `L`-factors. -/
 noncomputable def gammaFactorMultisetR (m : Multiset IrredParamR) (s : ℂ) (a : ℝˣ) : ℂ :=
   epsFactorMultisetR m s a * LFactorMultisetR (m.map dualParamR) (1 - s) / LFactorMultisetR m s
 
@@ -923,7 +934,7 @@ lemma epsFactorIrredR2_mul_dual (n : ℕ+) (t s : ℂ) (a : ℝˣ) :
           (Complex.I ^ ((n : ℕ) + 1) * Complex.I ^ ((n : ℕ) + 1)) := by ring
     _ = signC (-1 : ℝ) ^ (((n : ℤ) : ZMod 2) + 1).val := by rw [hs, hexp, hI, one_mul, one_mul, hpar]
 
--- Analyticity, nonvanishing, and root-number modulus on multisets (Theorem 3.6(3))
+-- Analyticity, nonvanishing, and root-number modulus on multisets (Tate 1979, §§3.2–3.4)
 theorem differentiable_LFactorMultisetC_inv (m : Multiset IrredParamC) :
     Differentiable ℂ (fun s => (LFactorMultisetC m s)⁻¹) := by
   induction m using Multiset.induction_on with
@@ -1042,7 +1053,7 @@ theorem norm_epsFactorMultisetR_half (m : Multiset IrredParamR)
     | inl dt => exact norm_epsFactorIrredR1_half dt.1 hp a
     | inr nt => exact norm_epsFactorIrredR2_half (nt.1 : ℤ) hp a
 
--- Norm-twist shift (Theorem 3.6(4))
+-- Norm-twist shift (Tate 1979, §3.4.3)
 theorem LFactorMultisetC_twist (m : Multiset IrredParamC) (s s₀ : ℂ) :
     LFactorMultisetC (m.map (twistParamC s₀)) s = LFactorMultisetC m (s + s₀) := by
   induction m using Multiset.induction_on with
@@ -1082,7 +1093,7 @@ theorem epsFactorMultisetR_twist (m : Multiset IrredParamR) (s s₀ : ℂ) (a : 
       simp only [twistParamR, epsFactorIrredR, epsFactorIrredR2]
       congr 3; ring
 
--- Additive-character scaling (Theorem 3.6(5))
+-- Additive-character scaling (Tate 1979, §3.4.5)
 theorem epsFactorMultisetC_scale (m : Multiset IrredParamC) (s : ℂ) (a : ℂˣ) :
     epsFactorMultisetC m s a =
       detMultisetC m a * (((normAbsC (a : ℂ) : ℝ) : ℂ) ^ (s - 1 / 2)) ^ m.card *
@@ -1116,7 +1127,7 @@ theorem epsFactorMultisetR_scale (m : Multiset IrredParamR) (s : ℂ) (a : ℝˣ
       simp only [epsFactorIrredR, IrredParamR.weight, epsFactorIrredR2_scale nt.1 nt.2 s a, hsq]
       ring
 
--- Duality identities (Theorem 3.6(6))
+-- Duality identities (Tate 1979, §3.4.4)
 theorem epsFactorMultisetC_mul_dual_neg (m : Multiset IrredParamC) (s : ℂ) (a : ℂˣ) :
     epsFactorMultisetC m s a * epsFactorMultisetC (m.map dualParamC) (1 - s) (-a) = 1 := by
   induction m using Multiset.induction_on with
@@ -1198,7 +1209,7 @@ theorem gammaFactorMultisetR_mul_dual_neg (m : Multiset IrredParamR) (s : ℂ) (
   field_simp [h1, h2]
   exact he
 
--- Induction and restriction compatibility on multisets (Theorem 3.6(7))
+-- Induction and restriction compatibility on multisets (Tate 1979, §§3.3–3.4)
 theorem LFactorMultisetR_indMultiset (m : Multiset IrredParamC) (s : ℂ) :
     LFactorMultisetR (indMultiset m) s = LFactorMultisetC m s := by
   induction m using Multiset.induction_on with
@@ -1347,26 +1358,74 @@ theorem epsFactorMultisetC_resMultiset (m : Multiset IrredParamR) (s : ℂ) (a :
         field_simp [hlam]
     rw [hhead]; ring
 
-/-! ### Representation-level local factors (Theorem 3.6(1)–(2)) -/
+/-! ### Representation-level local factors and functorial bridge (Tate 1979, §§3.2–3.4; Deligne 1979, §5.3) -/
 
-/-- Direct sum (product) representation on `V × W`. -/
-def repProd {G V W : Type*} [Group G]
-    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
-    (ρ₁ : Representation ℂ G V) (ρ₂ : Representation ℂ G W) : Representation ℂ G (V × W) where
-  toFun g := (ρ₁ g).prodMap (ρ₂ g)
-  map_one' := by apply LinearMap.ext; rintro ⟨v, w⟩; simp
-  map_mul' g₁ g₂ := by apply LinearMap.ext; rintro ⟨v, w⟩; simp
+/-- Sign twist of a `W_ℝ`-representation by `sgn ∘ rec_ℝ`. -/
+noncomputable def sgnTwistR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    (ρ : Representation ℂ RealWeil V) : Representation ℂ RealWeil V where
+  toFun w := signC (recR w : ℝ) • ρ w
+  map_one' := by simp [signC]
+  map_mul' a b := by
+    apply LinearMap.ext; intro v
+    change signC (recR (a * b) : ℝ) • ρ (a * b) v =
+      signC (recR a : ℝ) • ρ a (signC (recR b : ℝ) • ρ b v)
+    rw [map_mul, map_mul, Units.val_mul, signC_mul (recR a).ne_zero (recR b).ne_zero,
+      map_smul, smul_smul, Module.End.mul_apply]
 
-lemma repProd_isContinuous {G V W : Type*} [Group G] [TopologicalSpace G]
-    [AddCommGroup V] [Module ℂ V] [TopologicalSpace V]
-    [AddCommGroup W] [Module ℂ W] [TopologicalSpace W]
-    {ρ₁ : Representation ℂ G V} {ρ₂ : Representation ℂ G W}
-    (h₁ : IsContinuousRep ρ₁) (h₂ : IsContinuousRep ρ₂) :
-    IsContinuousRep (repProd ρ₁ ρ₂) := fun ⟨v, w⟩ =>
-  (h₁ v).prodMk (h₂ w)
+noncomputable def sgnTwistR_repR1_equiv (δ : ZMod 2) (t : ℂ) :
+    Representation.Equiv (sgnTwistR (repR1 δ t)) (repR1 (δ + 1) t) :=
+  Representation.Equiv.mk (LinearEquiv.refl ℂ ℂ) fun w => by
+    apply LinearMap.ext; intro c
+    change signC (recR w : ℝ) * ((realChar δ t (recR w) : ℂ) * c) =
+      (realChar (δ + 1) t (recR w) : ℂ) * c
+    rw [← mul_assoc]; congr 1
+    rw [realChar_coe, realChar_coe]
+    have hs : signC (recR w : ℝ) ^ (δ + 1).val =
+        signC (recR w : ℝ) * signC (recR w : ℝ) ^ δ.val := by
+      rcases (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) δ with rfl | rfl
+      · simp [show (0 : ZMod 2).val = 0 by decide, show (1 : ZMod 2).val = 1 by decide]
+      · simp [show (1 + 1 : ZMod 2).val = 0 by decide, show (1 : ZMod 2).val = 1 by decide]
+        simpa [sq] using (signC_sq (recR w : ℝ)).symm
+    rw [hs]; ring
+
+noncomputable def sgnTwistR_repR2_equiv (n : ℤ) (t : ℂ) :
+    Representation.Equiv (sgnTwistR (repR2 n t)) (repR2 n t) :=
+  Representation.Equiv.mk
+    { toFun := fun v => ![v 0, -v 1]
+      map_add' := fun u v => by
+        funext i; fin_cases i
+        · simp
+        · simp; ring
+      map_smul' := fun c v => by funext i; fin_cases i <;> simp
+      invFun := fun v => ![v 0, -v 1]
+      left_inv := fun v => by funext i; fin_cases i <;> simp
+      right_inv := fun v => by funext i; fin_cases i <;> simp }
+    (fun w => by
+      apply LinearMap.ext; intro v; funext i
+      rcases realWeil_cases w with ⟨z, rfl⟩ | ⟨z, rfl⟩
+      · have hs : signC (recR (complexToRealWeil z) : ℝ) = 1 := by
+          rw [recR_complexToRealWeil]
+          rw [signC, ite_eq_right (not_lt.mpr (normAbsC_pos z.ne_zero).le)]
+        fin_cases i
+        · change signC (recR (complexToRealWeil z) : ℝ) * (repR2 n t (complexToRealWeil z) v 0) =
+            repR2 n t (complexToRealWeil z) ![v 0, -v 1] 0
+          rw [hs, one_mul]; simp [repR2_complexToRealWeil]
+        · change -(signC (recR (complexToRealWeil z) : ℝ) * (repR2 n t (complexToRealWeil z) v 1)) =
+            repR2 n t (complexToRealWeil z) ![v 0, -v 1] 1
+          rw [hs, one_mul]; simp [repR2_complexToRealWeil]
+      · have hs : signC (recR (weilJ * complexToRealWeil z) : ℝ) = -1 := by
+          rw [recR_weilJ_mul]
+          rw [signC, ite_eq_left (neg_lt_zero.mpr (normAbsC_pos z.ne_zero))]
+        fin_cases i
+        · change signC (recR (weilJ * complexToRealWeil z) : ℝ) *
+            (repR2 n t (weilJ * complexToRealWeil z) v 0) = _
+          rw [hs]; simp [repR2, repR2Map_weilJ_mul]
+        · change -(signC (recR (weilJ * complexToRealWeil z) : ℝ) *
+            (repR2 n t (weilJ * complexToRealWeil z) v 1)) = _
+          rw [hs]; simp [repR2, repR2Map_weilJ_mul])
 
 /-- Unique multiset of irreducible parameters attached to a continuous finite-dimensional
-semisimple representation of `W_ℂ` (Theorem 3.5(3)). -/
+semisimple representation of `W_ℂ` (Knapp 1994, §2). -/
 noncomputable def paramOfRepC {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
     [FiniteDimensional ℂ V] [T2Space V]
@@ -1375,13 +1434,47 @@ noncomputable def paramOfRepC {V : Type*} [AddCommGroup V] [Module ℂ V]
   Classical.choose (existsUnique_multiset_complex ρ hcont hss)
 
 /-- Unique multiset of irreducible parameters attached to a continuous finite-dimensional
-semisimple representation of `W_ℝ` (Theorem 3.5(3)). -/
+semisimple representation of `W_ℝ` (Knapp 1994, §§3–4). -/
 noncomputable def paramOfRepR {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
     [FiniteDimensional ℂ V] [T2Space V]
     (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
     (hss : ρ.IsSemisimpleRepresentation) : Multiset IrredParamR :=
   Classical.choose (existsUnique_multiset_real ρ hcont hss)
+
+lemma paramOfRepC_eq_of_equiv_repOfMultisetC {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    {ρ : Representation ℂ ComplexWeil V} (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) {m : Multiset IrredParamC}
+    (e : ρ.Equiv (repOfMultisetC m).2) :
+    paramOfRepC ρ hcont hss = m :=
+  ((Classical.choose_spec (existsUnique_multiset_complex ρ hcont hss)).2 m ⟨e⟩).symm
+
+lemma paramOfRepR_eq_of_equiv_repOfMultisetR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    {ρ : Representation ℂ RealWeil V} (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) {m : Multiset IrredParamR}
+    (e : ρ.Equiv (repOfMultisetR m).2) :
+    paramOfRepR ρ hcont hss = m :=
+  ((Classical.choose_spec (existsUnique_multiset_real ρ hcont hss)).2 m ⟨e⟩).symm
+
+lemma paramOfRepC_equiv_repOfMultisetC {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) :
+    Nonempty (ρ.Equiv (repOfMultisetC (paramOfRepC ρ hcont hss)).2) :=
+  (Classical.choose_spec (existsUnique_multiset_complex ρ hcont hss)).1
+
+lemma paramOfRepR_equiv_repOfMultisetR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) :
+    Nonempty (ρ.Equiv (repOfMultisetR (paramOfRepR ρ hcont hss)).2) :=
+  (Classical.choose_spec (existsUnique_multiset_real ρ hcont hss)).1
 
 lemma paramOfRepC_eq_of_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
@@ -1393,9 +1486,8 @@ lemma paramOfRepC_eq_of_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
     {ρ₂ : Representation ℂ ComplexWeil W} (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
     (e : ρ₁.Equiv ρ₂) :
     paramOfRepC ρ₁ h₁ hs₁ = paramOfRepC ρ₂ h₂ hs₂ := by
-  obtain ⟨e₁⟩ := (Classical.choose_spec (existsUnique_multiset_complex ρ₁ h₁ hs₁)).1
-  exact (Classical.choose_spec (existsUnique_multiset_complex ρ₂ h₂ hs₂)).2 _
-    ⟨e.symm.trans e₁⟩
+  obtain ⟨e₁⟩ := paramOfRepC_equiv_repOfMultisetC ρ₁ h₁ hs₁
+  exact (paramOfRepC_eq_of_equiv_repOfMultisetC h₂ hs₂ (e.symm.trans e₁)).symm
 
 lemma paramOfRepR_eq_of_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
@@ -1407,9 +1499,878 @@ lemma paramOfRepR_eq_of_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
     {ρ₂ : Representation ℂ RealWeil W} (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
     (e : ρ₁.Equiv ρ₂) :
     paramOfRepR ρ₁ h₁ hs₁ = paramOfRepR ρ₂ h₂ hs₂ := by
-  obtain ⟨e₁⟩ := (Classical.choose_spec (existsUnique_multiset_real ρ₁ h₁ hs₁)).1
-  exact (Classical.choose_spec (existsUnique_multiset_real ρ₂ h₂ hs₂)).2 _
-    ⟨e.symm.trans e₁⟩
+  obtain ⟨e₁⟩ := paramOfRepR_equiv_repOfMultisetR ρ₁ h₁ hs₁
+  exact (paramOfRepR_eq_of_equiv_repOfMultisetR h₂ hs₂ (e.symm.trans e₁)).symm
+
+/-! #### Internal functoriality helpers for `Representation.prod`, `dual`, `ind`, `repList` -/
+
+private noncomputable def prodEquivCongr {G V₁ V₂ W₁ W₂ : Type*} [Monoid G]
+    [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup V₂] [Module ℂ V₂]
+    [AddCommGroup W₁] [Module ℂ W₁] [AddCommGroup W₂] [Module ℂ W₂]
+    {ρ₁ : Representation ℂ G V₁} {σ₁ : Representation ℂ G W₁}
+    {ρ₂ : Representation ℂ G V₂} {σ₂ : Representation ℂ G W₂}
+    (e₁ : ρ₁.Equiv σ₁) (e₂ : ρ₂.Equiv σ₂) :
+    (ρ₁.prod ρ₂).Equiv (σ₁.prod σ₂) :=
+  Representation.Equiv.mk (e₁.toLinearEquiv.prodCongr e₂.toLinearEquiv) fun g => by
+    apply LinearMap.ext; rintro ⟨v₁, v₂⟩
+    exact Prod.ext (congrArg (fun L => L v₁) (e₁.isIntertwining' g))
+      (congrArg (fun L => L v₂) (e₂.isIntertwining' g))
+
+private noncomputable def prodAssocEquiv {G V₁ V₂ V₃ : Type*} [Monoid G]
+    [AddCommGroup V₁] [Module ℂ V₁] [AddCommGroup V₂] [Module ℂ V₂]
+    [AddCommGroup V₃] [Module ℂ V₃]
+    (ρ₁ : Representation ℂ G V₁) (ρ₂ : Representation ℂ G V₂)
+    (ρ₃ : Representation ℂ G V₃) :
+    ((ρ₁.prod ρ₂).prod ρ₃).Equiv (ρ₁.prod (ρ₂.prod ρ₃)) :=
+  Representation.Equiv.mk (LinearEquiv.prodAssoc ℂ V₁ V₂ V₃) fun _ => by
+    apply LinearMap.ext; rintro ⟨⟨_, _⟩, _⟩; rfl
+
+private noncomputable def prodTrivialZeroLeft {G V : Type*} [Monoid G]
+    [AddCommGroup V] [Module ℂ V] (ρ : Representation ℂ G V) :
+    ((Representation.trivial ℂ G (Fin 0 → ℂ)).prod ρ).Equiv ρ :=
+  Representation.Equiv.mk
+    { toFun := fun p => p.2
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl
+      invFun := fun v => (0, v)
+      left_inv := fun p => Prod.ext (Subsingleton.elim _ _) rfl
+      right_inv := fun _ => rfl }
+    (fun _ => by apply LinearMap.ext; rintro ⟨_, _⟩; rfl)
+
+private noncomputable def repConsC_equiv_prod (n : ℤ) (t : ℂ) {d : ℕ}
+    (ρ : Representation ℂ ComplexWeil (Fin d → ℂ)) :
+    (repConsC n t ρ).Equiv ((repC n t).prod ρ) :=
+  Representation.Equiv.mk
+    { toFun := fun v => (v ⟨0, by omega⟩, fun j => v ⟨j.val + 1, by omega⟩)
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl
+      invFun := fun p i => if h : i.val = 0 then p.1 else p.2 ⟨i.val - 1, by omega⟩
+      left_inv := fun v => by
+        funext i; by_cases h : i.val = 0
+        · simp only [h, ↓reduceDIte]; congr 1; exact Fin.ext h.symm
+        · simp only [h, ↓reduceDIte]; congr 1; exact Fin.ext (by dsimp; omega)
+      right_inv := fun p => Prod.ext
+        (by simp)
+        (funext fun j => by simp) }
+    (fun z => by
+      apply LinearMap.ext; intro v
+      exact Prod.ext rfl (funext fun j => by simp [repConsC]))
+
+private noncomputable def repConsR1_equiv_prod (δ : ZMod 2) (t : ℂ) {d : ℕ}
+    (ρ : Representation ℂ RealWeil (Fin d → ℂ)) :
+    (repConsR1 δ t ρ).Equiv ((repR1 δ t).prod ρ) :=
+  Representation.Equiv.mk
+    { toFun := fun v => (v ⟨0, by omega⟩, fun j => v ⟨j.val + 1, by omega⟩)
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl
+      invFun := fun p i => if h : i.val = 0 then p.1 else p.2 ⟨i.val - 1, by omega⟩
+      left_inv := fun v => by
+        funext i; by_cases h : i.val = 0
+        · simp only [h, ↓reduceDIte]; congr 1; exact Fin.ext h.symm
+        · simp only [h, ↓reduceDIte]; congr 1; exact Fin.ext (by dsimp; omega)
+      right_inv := fun p => Prod.ext
+        (by simp)
+        (funext fun j => by simp) }
+    (fun w => by
+      apply LinearMap.ext; intro v
+      exact Prod.ext rfl (funext fun j => by simp [repConsR1]))
+
+private noncomputable def repConsR2_equiv_prod (n : ℕ+) (t : ℂ) {d : ℕ}
+    (ρ : Representation ℂ RealWeil (Fin d → ℂ)) :
+    (repConsR2 n t ρ).Equiv ((repR2 (n : ℤ) t).prod ρ) :=
+  Representation.Equiv.mk
+    { toFun := fun v => (![v ⟨0, by omega⟩, v ⟨1, by omega⟩], fun j => v ⟨j.val + 2, by omega⟩)
+      map_add' := fun u v => Prod.ext (funext fun k => by fin_cases k <;> rfl) rfl
+      map_smul' := fun c v => Prod.ext (funext fun k => by fin_cases k <;> rfl) rfl
+      invFun := fun p i =>
+        if h : i.val < 2 then p.1 ⟨i.val, h⟩ else p.2 ⟨i.val - 2, by omega⟩
+      left_inv := fun v => by
+        funext i; by_cases h : i.val < 2
+        · simp only [h, ↓reduceDIte]
+          have h01 : i.val = 0 ∨ i.val = 1 := by omega
+          rcases h01 with h0 | h1
+          · change (![v ⟨0, by omega⟩, v ⟨1, by omega⟩] : Fin 2 → ℂ) ⟨i.val, h⟩ = v i
+            rw [show (⟨i.val, h⟩ : Fin 2) = 0 from Fin.ext h0, Matrix.cons_val_zero]
+            exact congrArg v (Fin.ext h0.symm)
+          · change (![v ⟨0, by omega⟩, v ⟨1, by omega⟩] : Fin 2 → ℂ) ⟨i.val, h⟩ = v i
+            rw [show (⟨i.val, h⟩ : Fin 2) = 1 from Fin.ext h1, Matrix.cons_val_one]
+            exact congrArg v (Fin.ext h1.symm)
+        · simp only [h, ↓reduceDIte]; congr 1; exact Fin.ext (by dsimp; omega)
+      right_inv := fun p => Prod.ext
+        (funext fun k => by fin_cases k <;> simp)
+        (funext fun j => by simp [show ¬(j.val + 2 < 2) by omega]) }
+    (fun w => by
+      apply LinearMap.ext; intro v
+      exact Prod.ext
+        (funext fun k => by fin_cases k <;> simp [repConsR2])
+        (funext fun j => by simp [repConsR2]))
+
+private noncomputable def repListC_append_equiv (l₁ l₂ : List IrredParamC) :
+    (repListC (l₁ ++ l₂)).2.Equiv ((repListC l₁).2.prod (repListC l₂).2) :=
+  match l₁ with
+  | [] => (prodTrivialZeroLeft (repListC l₂).2).symm
+  | (n, t) :: rest =>
+    (repConsC_equiv_prod n t (repListC (rest ++ l₂)).2).trans <|
+      (prodEquivCongr (Representation.Equiv.refl _) (repListC_append_equiv rest l₂)).trans <|
+        (prodAssocEquiv (repC n t) (repListC rest).2 (repListC l₂).2).symm.trans <|
+          prodEquivCongr (repConsC_equiv_prod n t (repListC rest).2).symm (Representation.Equiv.refl _)
+
+private noncomputable def repListR_append_equiv (l₁ l₂ : List IrredParamR) :
+    (repListR (l₁ ++ l₂)).2.Equiv ((repListR l₁).2.prod (repListR l₂).2) :=
+  match l₁ with
+  | [] => (prodTrivialZeroLeft (repListR l₂).2).symm
+  | Sum.inl (δ, t) :: rest =>
+    (repConsR1_equiv_prod δ t (repListR (rest ++ l₂)).2).trans <|
+      (prodEquivCongr (Representation.Equiv.refl _) (repListR_append_equiv rest l₂)).trans <|
+        (prodAssocEquiv (repR1 δ t) (repListR rest).2 (repListR l₂).2).symm.trans <|
+          prodEquivCongr (repConsR1_equiv_prod δ t (repListR rest).2).symm (Representation.Equiv.refl _)
+  | Sum.inr (n, t) :: rest =>
+    (repConsR2_equiv_prod n t (repListR (rest ++ l₂)).2).trans <|
+      (prodEquivCongr (Representation.Equiv.refl _) (repListR_append_equiv rest l₂)).trans <|
+        (prodAssocEquiv (repR2 (n : ℤ) t) (repListR rest).2 (repListR l₂).2).symm.trans <|
+          prodEquivCongr (repConsR2_equiv_prod n t (repListR rest).2).symm (Representation.Equiv.refl _)
+
+private noncomputable def repOfMultisetC_add_equiv (m₁ m₂ : Multiset IrredParamC) :
+    ((repOfMultisetC m₁).2.prod (repOfMultisetC m₂).2).Equiv (repOfMultisetC (m₁ + m₂)).2 :=
+  have hperm : (m₁.toList ++ m₂.toList).Perm (m₁ + m₂).toList := by
+    rw [← Multiset.coe_eq_coe]
+    rw [show Multiset.ofList (m₁.toList ++ m₂.toList) =
+      Multiset.ofList m₁.toList + Multiset.ofList m₂.toList from rfl]
+    simp only [Multiset.coe_toList]
+  (repListC_append_equiv m₁.toList m₂.toList).symm.trans
+    (Classical.choice (repListC_perm_equiv hperm))
+
+private noncomputable def repOfMultisetR_add_equiv (m₁ m₂ : Multiset IrredParamR) :
+    ((repOfMultisetR m₁).2.prod (repOfMultisetR m₂).2).Equiv (repOfMultisetR (m₁ + m₂)).2 :=
+  have hperm : (m₁.toList ++ m₂.toList).Perm (m₁ + m₂).toList := by
+    rw [← Multiset.coe_eq_coe]
+    rw [show Multiset.ofList (m₁.toList ++ m₂.toList) =
+      Multiset.ofList m₁.toList + Multiset.ofList m₂.toList from rfl]
+    simp only [Multiset.coe_toList]
+  (repListR_append_equiv m₁.toList m₂.toList).symm.trans
+    (Classical.choice (repListR_perm_equiv hperm))
+
+private noncomputable def dualEquivCongr {G V W : Type*} [Group G]
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    {ρ : Representation ℂ G V} {σ : Representation ℂ G W} (e : ρ.Equiv σ) :
+    ρ.dual.Equiv σ.dual :=
+  Representation.Equiv.mk
+    { toFun := fun f => f.comp e.toLinearEquiv.symm.toLinearMap
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl
+      invFun := fun g => g.comp e.toLinearEquiv.toLinearMap
+      left_inv := fun f => by
+        apply LinearMap.ext; intro v
+        exact congrArg f (e.toLinearEquiv.symm_apply_apply v)
+      right_inv := fun g => by
+        apply LinearMap.ext; intro w
+        exact congrArg g (e.toLinearEquiv.apply_symm_apply w) }
+    (fun g => by
+      apply LinearMap.ext; intro f; apply LinearMap.ext; intro w
+      change f (ρ g⁻¹ (e.toLinearEquiv.symm w)) = f (e.toLinearEquiv.symm (σ g⁻¹ w))
+      congr 1
+      have h := congrArg (fun L => L (e.toLinearEquiv.symm w)) (e.isIntertwining' g⁻¹)
+      change e.toLinearEquiv (ρ g⁻¹ (e.toLinearEquiv.symm w)) =
+        σ g⁻¹ (e.toLinearEquiv (e.toLinearEquiv.symm w)) at h
+      rw [e.toLinearEquiv.apply_symm_apply] at h
+      apply e.toLinearEquiv.injective
+      rw [e.toLinearEquiv.apply_symm_apply]
+      exact h)
+
+private noncomputable def dualProdEquiv {G V W : Type*} [Group G]
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    (ρ₁ : Representation ℂ G V) (ρ₂ : Representation ℂ G W) :
+    (ρ₁.prod ρ₂).dual.Equiv (ρ₁.dual.prod ρ₂.dual) :=
+  Representation.Equiv.mk
+    { toFun := fun f => (f.comp (LinearMap.inl ℂ V W), f.comp (LinearMap.inr ℂ V W))
+      map_add' := fun _ _ => rfl
+      map_smul' := fun _ _ => rfl
+      invFun := fun p => p.1.coprod p.2
+      left_inv := fun f => by
+        apply LinearMap.ext; rintro ⟨v, w⟩
+        change f (v, 0) + f (0, w) = f (v, w)
+        rw [← map_add]; congr 1; simp
+      right_inv := fun p => Prod.ext
+        (by apply LinearMap.ext; intro v; simp)
+        (by apply LinearMap.ext; intro w; simp) }
+    (fun g => by
+      apply LinearMap.ext; intro f
+      exact Prod.ext
+        (by apply LinearMap.ext; intro v
+            change f (ρ₁ g⁻¹ v, ρ₂ g⁻¹ 0) = f (ρ₁ g⁻¹ v, 0)
+            rw [map_zero])
+        (by apply LinearMap.ext; intro w
+            change f (ρ₁ g⁻¹ 0, ρ₂ g⁻¹ w) = f (0, ρ₂ g⁻¹ w)
+            rw [map_zero]))
+
+private noncomputable def dualTrivialZeroEquiv {G : Type*} [Group G] :
+    (Representation.trivial ℂ G (Fin 0 → ℂ)).dual.Equiv
+      (Representation.trivial ℂ G (Fin 0 → ℂ)) :=
+  Representation.Equiv.mk
+    { toFun := fun _ => 0
+      map_add' := fun _ _ => (add_zero 0).symm
+      map_smul' := fun _ _ => by simp
+      invFun := fun _ => 0
+      left_inv := fun f => by
+        apply LinearMap.ext; intro v
+        change (0 : ℂ) = f v
+        rw [Subsingleton.elim v 0, map_zero]
+      right_inv := fun v => Subsingleton.elim _ _ }
+    (fun _ => by apply LinearMap.ext; intro _; exact Subsingleton.elim _ _)
+
+private noncomputable def repListC_dual_equiv (l : List IrredParamC) :
+    (repListC l).2.dual.Equiv (repListC (l.map dualParamC)).2 :=
+  match l with
+  | [] => dualTrivialZeroEquiv
+  | (n, t) :: rest =>
+    (dualEquivCongr (repConsC_equiv_prod n t (repListC rest).2)).trans <|
+      (dualProdEquiv (repC n t) (repListC rest).2).trans <|
+        (prodEquivCongr (dual_repC_equiv n t) (repListC_dual_equiv rest)).trans
+          (repConsC_equiv_prod (-n) (-t) (repListC (rest.map dualParamC)).2).symm
+
+private noncomputable def repListR_dual_equiv (l : List IrredParamR) :
+    (repListR l).2.dual.Equiv (repListR (l.map dualParamR)).2 :=
+  match l with
+  | [] => dualTrivialZeroEquiv
+  | Sum.inl (δ, t) :: rest =>
+    (dualEquivCongr (repConsR1_equiv_prod δ t (repListR rest).2)).trans <|
+      (dualProdEquiv (repR1 δ t) (repListR rest).2).trans <|
+        (prodEquivCongr (dual_repR1_equiv δ t) (repListR_dual_equiv rest)).trans
+          (repConsR1_equiv_prod δ (-t) (repListR (rest.map dualParamR)).2).symm
+  | Sum.inr (n, t) :: rest =>
+    (dualEquivCongr (repConsR2_equiv_prod n t (repListR rest).2)).trans <|
+      (dualProdEquiv (repR2 (n : ℤ) t) (repListR rest).2).trans <|
+        (prodEquivCongr (dual_repR2_equiv (n : ℤ) t) (repListR_dual_equiv rest)).trans
+          (repConsR2_equiv_prod n (-t) (repListR (rest.map dualParamR)).2).symm
+
+private noncomputable def normTwistC_equivCongr {V W : Type*}
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    (s : ℂ) {ρ : Representation ℂ ComplexWeil V} {σ : Representation ℂ ComplexWeil W}
+    (e : ρ.Equiv σ) : (normTwistC s ρ).Equiv (normTwistC s σ) :=
+  Representation.Equiv.mk e.toLinearEquiv fun z => by
+    apply LinearMap.ext; intro v
+    change e.toLinearEquiv (Complex.exp (s * (Real.log (weilNormC z) : ℂ)) • ρ z v) =
+      Complex.exp (s * (Real.log (weilNormC z) : ℂ)) • σ z (e.toLinearEquiv v)
+    rw [map_smul]
+    exact congrArg _ (congrArg (fun L => L v) (e.isIntertwining' z))
+
+private noncomputable def normTwistR_equivCongr {V W : Type*}
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    (s : ℂ) {ρ : Representation ℂ RealWeil V} {σ : Representation ℂ RealWeil W}
+    (e : ρ.Equiv σ) : (normTwistR s ρ).Equiv (normTwistR s σ) :=
+  Representation.Equiv.mk e.toLinearEquiv fun w => by
+    apply LinearMap.ext; intro v
+    change e.toLinearEquiv (Complex.exp (s * (Real.log (weilNormR w) : ℂ)) • ρ w v) =
+      Complex.exp (s * (Real.log (weilNormR w) : ℂ)) • σ w (e.toLinearEquiv v)
+    rw [map_smul]
+    exact congrArg _ (congrArg (fun L => L v) (e.isIntertwining' w))
+
+private noncomputable def normTwistC_prod {V W : Type*}
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    (s : ℂ) (ρ₁ : Representation ℂ ComplexWeil V) (ρ₂ : Representation ℂ ComplexWeil W) :
+    (normTwistC s (ρ₁.prod ρ₂)).Equiv ((normTwistC s ρ₁).prod (normTwistC s ρ₂)) :=
+  Representation.Equiv.mk (LinearEquiv.refl ℂ (V × W)) fun _ => by
+    apply LinearMap.ext; rintro ⟨_, _⟩; rfl
+
+private noncomputable def normTwistR_prod {V W : Type*}
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    (s : ℂ) (ρ₁ : Representation ℂ RealWeil V) (ρ₂ : Representation ℂ RealWeil W) :
+    (normTwistR s (ρ₁.prod ρ₂)).Equiv ((normTwistR s ρ₁).prod (normTwistR s ρ₂)) :=
+  Representation.Equiv.mk (LinearEquiv.refl ℂ (V × W)) fun _ => by
+    apply LinearMap.ext; rintro ⟨_, _⟩; rfl
+
+private noncomputable def sgnTwistR_equivCongr {V W : Type*}
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    {ρ : Representation ℂ RealWeil V} {σ : Representation ℂ RealWeil W}
+    (e : ρ.Equiv σ) : (sgnTwistR ρ).Equiv (sgnTwistR σ) :=
+  Representation.Equiv.mk e.toLinearEquiv fun w => by
+    apply LinearMap.ext; intro v
+    change e.toLinearEquiv (signC (recR w : ℝ) • ρ w v) =
+      signC (recR w : ℝ) • σ w (e.toLinearEquiv v)
+    rw [map_smul]
+    exact congrArg _ (congrArg (fun L => L v) (e.isIntertwining' w))
+
+private noncomputable def sgnTwistR_prod {V W : Type*}
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    (ρ₁ : Representation ℂ RealWeil V) (ρ₂ : Representation ℂ RealWeil W) :
+    (sgnTwistR (ρ₁.prod ρ₂)).Equiv ((sgnTwistR ρ₁).prod (sgnTwistR ρ₂)) :=
+  Representation.Equiv.mk (LinearEquiv.refl ℂ (V × W)) fun _ => by
+    apply LinearMap.ext; rintro ⟨_, _⟩; rfl
+
+private noncomputable def repListC_normTwist_equiv (s : ℂ) (l : List IrredParamC) :
+    (normTwistC s (repListC l).2).Equiv (repListC (l.map (twistParamC s))).2 :=
+  match l with
+  | [] => Representation.Equiv.mk (LinearEquiv.refl ℂ (Fin 0 → ℂ)) fun _ => by
+      apply LinearMap.ext; intro v
+      exact (Subsingleton.elim (α := Fin 0 → ℂ) _ _)
+  | (n, t) :: rest =>
+    (normTwistC_equivCongr s (repConsC_equiv_prod n t (repListC rest).2)).trans <|
+      (normTwistC_prod s (repC n t) (repListC rest).2).trans <|
+        (prodEquivCongr (normTwistC_repC n t s) (repListC_normTwist_equiv s rest)).trans
+          (repConsC_equiv_prod n (t + s) (repListC (rest.map (twistParamC s))).2).symm
+
+private noncomputable def repListR_normTwist_equiv (s : ℂ) (l : List IrredParamR) :
+    (normTwistR s (repListR l).2).Equiv (repListR (l.map (twistParamR s))).2 :=
+  match l with
+  | [] => Representation.Equiv.mk (LinearEquiv.refl ℂ (Fin 0 → ℂ)) fun _ => by
+      apply LinearMap.ext; intro v
+      exact (Subsingleton.elim (α := Fin 0 → ℂ) _ _)
+  | Sum.inl (δ, t) :: rest =>
+    (normTwistR_equivCongr s (repConsR1_equiv_prod δ t (repListR rest).2)).trans <|
+      (normTwistR_prod s (repR1 δ t) (repListR rest).2).trans <|
+        (prodEquivCongr (normTwistR_repR1 δ t s) (repListR_normTwist_equiv s rest)).trans
+          (repConsR1_equiv_prod δ (t + s) (repListR (rest.map (twistParamR s))).2).symm
+  | Sum.inr (n, t) :: rest =>
+    (normTwistR_equivCongr s (repConsR2_equiv_prod n t (repListR rest).2)).trans <|
+      (normTwistR_prod s (repR2 (n : ℤ) t) (repListR rest).2).trans <|
+        (prodEquivCongr (normTwistR_repR2 (n : ℤ) t s) (repListR_normTwist_equiv s rest)).trans
+          (repConsR2_equiv_prod n (t + s) (repListR (rest.map (twistParamR s))).2).symm
+
+private noncomputable def repListR_sgnTwist_equiv (l : List IrredParamR) :
+    (sgnTwistR (repListR l).2).Equiv (repListR (l.map twistSgnParamR)).2 :=
+  match l with
+  | [] => Representation.Equiv.mk (LinearEquiv.refl ℂ (Fin 0 → ℂ)) fun _ => by
+      apply LinearMap.ext; intro v
+      exact (Subsingleton.elim (α := Fin 0 → ℂ) _ _)
+  | Sum.inl (δ, t) :: rest =>
+    (sgnTwistR_equivCongr (repConsR1_equiv_prod δ t (repListR rest).2)).trans <|
+      (sgnTwistR_prod (repR1 δ t) (repListR rest).2).trans <|
+        (prodEquivCongr (sgnTwistR_repR1_equiv δ t) (repListR_sgnTwist_equiv rest)).trans
+          (repConsR1_equiv_prod (δ + 1) t (repListR (rest.map twistSgnParamR)).2).symm
+  | Sum.inr (n, t) :: rest =>
+    (sgnTwistR_equivCongr (repConsR2_equiv_prod n t (repListR rest).2)).trans <|
+      (sgnTwistR_prod (repR2 (n : ℤ) t) (repListR rest).2).trans <|
+        (prodEquivCongr (sgnTwistR_repR2_equiv (n : ℤ) t) (repListR_sgnTwist_equiv rest)).trans
+          (repConsR2_equiv_prod n t (repListR (rest.map twistSgnParamR)).2).symm
+
+private def compEquivCongr {G H V W : Type*} [Monoid G] [Monoid H] (φ : G →* H)
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    {ρ : Representation ℂ H V} {σ : Representation ℂ H W} (e : ρ.Equiv σ) :
+    Representation.Equiv (ρ.comp φ) (σ.comp φ) :=
+  Representation.Equiv.mk e.toLinearEquiv fun g => e.isIntertwining' (φ g)
+
+private def resParamList : IrredParamR → List IrredParamC
+  | Sum.inl (_, t) => [(0, t)]
+  | Sum.inr (n, t) => [((n : ℤ), t), (-(n : ℤ), t)]
+
+private lemma coe_resParamList (p : IrredParamR) :
+    Multiset.ofList (resParamList p) = resParam p := by
+  cases p <;> rfl
+
+private noncomputable def repListR_res_equiv (l : List IrredParamR) :
+    Representation.Equiv ((repListR l).2.comp complexToRealWeil) (repListC (l.flatMap resParamList)).2 :=
+  match l with
+  | [] =>
+      Representation.Equiv.mk (LinearEquiv.refl ℂ (Fin 0 → ℂ)) fun _ => by
+        apply LinearMap.ext; intro v
+        exact (Subsingleton.elim (α := Fin 0 → ℂ) _ _)
+  | Sum.inl (δ, t) :: rest =>
+    (compEquivCongr complexToRealWeil (repConsR1_equiv_prod δ t (repListR rest).2)).trans <|
+      (prodEquivCongr (restrict_repR1_equiv δ t) (repListR_res_equiv rest)).trans
+        (repConsC_equiv_prod 0 t (repListC (rest.flatMap resParamList)).2).symm
+  | Sum.inr (n, t) :: rest =>
+    (compEquivCongr complexToRealWeil (repConsR2_equiv_prod n t (repListR rest).2)).trans <|
+      (prodEquivCongr (restrict_repR2_equiv (n : ℤ) t) (repListR_res_equiv rest)).trans <|
+        (prodAssocEquiv (repC (n : ℤ) t) (repC (-(n : ℤ)) t)
+          (repListC (rest.flatMap resParamList)).2).trans <|
+          (prodEquivCongr (Representation.Equiv.refl _)
+            (repConsC_equiv_prod (-(n : ℤ)) t (repListC (rest.flatMap resParamList)).2).symm).trans
+            (repConsC_equiv_prod (n : ℤ) t
+              (repConsC (-(n : ℤ)) t (repListC (rest.flatMap resParamList)).2)).symm
+
+private noncomputable def indEquivCongr {G H V W : Type*} [Group G] [Group H] (φ : G →* H)
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    {ρ : Representation ℂ G V} {σ : Representation ℂ G W} (e : ρ.Equiv σ) :
+    (Representation.ind φ ρ).Equiv (Representation.ind φ σ) :=
+  let toMap : Representation.IndV φ ρ →ₗ[ℂ] Representation.IndV φ σ :=
+    Representation.Coinvariants.map _ _
+      ⟨e.toLinearEquiv.toLinearMap.lTensor _, fun g => by
+        apply TensorProduct.ext'; intro a v
+        simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul,
+          Representation.tprod_apply, TensorProduct.map_tmul,
+          MonoidHom.comp_apply]
+        congr 1; exact congrArg (fun L => L v) (e.isIntertwining' g)⟩
+  let invMap : Representation.IndV φ σ →ₗ[ℂ] Representation.IndV φ ρ :=
+    Representation.Coinvariants.map _ _
+      ⟨e.toLinearEquiv.symm.toLinearMap.lTensor _, fun g => by
+        apply TensorProduct.ext'; intro a w
+        simp only [LinearMap.comp_apply, LinearMap.lTensor_tmul,
+          Representation.tprod_apply, TensorProduct.map_tmul,
+          MonoidHom.comp_apply]
+        congr 1
+        have hi := congrArg (fun L => L (e.toLinearEquiv.symm w)) (e.isIntertwining' g)
+        change e.toLinearEquiv (ρ g (e.toLinearEquiv.symm w)) =
+          σ g (e.toLinearEquiv (e.toLinearEquiv.symm w)) at hi
+        rw [e.toLinearEquiv.apply_symm_apply] at hi
+        apply e.toLinearEquiv.injective
+        change e.toLinearEquiv (e.toLinearEquiv.symm (σ g w)) =
+          e.toLinearEquiv (ρ g (e.toLinearEquiv.symm w))
+        rw [e.toLinearEquiv.apply_symm_apply]
+        exact hi.symm⟩
+  Representation.Equiv.mk
+    { toFun := toMap
+      map_add' := toMap.map_add
+      map_smul' := toMap.map_smul
+      invFun := invMap
+      left_inv := fun x => by
+        have hcomp : invMap.comp toMap = LinearMap.id := by
+          apply Representation.IndV.hom_ext; intro h; apply LinearMap.ext; intro v
+          simp only [LinearMap.comp_apply, LinearMap.id_apply, toMap, invMap,
+            Representation.IndV.mk, Representation.Coinvariants.map_mk,
+            Representation.IntertwiningMap.coe_mk, TensorProduct.mk_apply,
+            LinearMap.lTensor_tmul]
+          congr 2; exact e.toLinearEquiv.symm_apply_apply v
+        exact congrArg (fun L => L x) hcomp
+      right_inv := fun y => by
+        have hcomp : toMap.comp invMap = LinearMap.id := by
+          apply Representation.IndV.hom_ext; intro h; apply LinearMap.ext; intro w
+          simp only [LinearMap.comp_apply, LinearMap.id_apply, toMap, invMap,
+            Representation.IndV.mk, Representation.Coinvariants.map_mk,
+            Representation.IntertwiningMap.coe_mk, TensorProduct.mk_apply,
+            LinearMap.lTensor_tmul]
+          congr 2; exact e.toLinearEquiv.apply_symm_apply w
+        exact congrArg (fun L => L y) hcomp }
+    (fun h => by
+      apply Representation.IndV.hom_ext; intro h₁; apply LinearMap.ext; intro v
+      simp [toMap])
+
+private noncomputable def indProdEquiv {G H V W : Type*} [Group G] [Group H] (φ : G →* H)
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    (ρ₁ : Representation ℂ G V) (ρ₂ : Representation ℂ G W) :
+    (Representation.ind φ (ρ₁.prod ρ₂)).Equiv
+      ((Representation.ind φ ρ₁).prod (Representation.ind φ ρ₂)) :=
+  let toL : Representation.IndV φ (ρ₁.prod ρ₂) →ₗ[ℂ] Representation.IndV φ ρ₁ :=
+    Representation.Coinvariants.map _ _
+      ⟨(LinearMap.fst ℂ V W).lTensor _, fun g => by
+        apply TensorProduct.ext; apply MonoidAlgebra.lhom_ext'; intro h
+        apply LinearMap.ext_ring; apply LinearMap.ext; rintro ⟨v, w⟩; rfl⟩
+  let toR : Representation.IndV φ (ρ₁.prod ρ₂) →ₗ[ℂ] Representation.IndV φ ρ₂ :=
+    Representation.Coinvariants.map _ _
+      ⟨(LinearMap.snd ℂ V W).lTensor _, fun g => by
+        apply TensorProduct.ext; apply MonoidAlgebra.lhom_ext'; intro h
+        apply LinearMap.ext_ring; apply LinearMap.ext; rintro ⟨v, w⟩; rfl⟩
+  let invL : Representation.IndV φ ρ₁ →ₗ[ℂ] Representation.IndV φ (ρ₁.prod ρ₂) :=
+    Representation.Coinvariants.map _ _
+      ⟨(LinearMap.inl ℂ V W).lTensor _, fun g => by
+        apply TensorProduct.ext; apply MonoidAlgebra.lhom_ext'; intro h
+        apply LinearMap.ext_ring; apply LinearMap.ext; intro v
+        simp [Representation.tprod_apply]⟩
+  let invR : Representation.IndV φ ρ₂ →ₗ[ℂ] Representation.IndV φ (ρ₁.prod ρ₂) :=
+    Representation.Coinvariants.map _ _
+      ⟨(LinearMap.inr ℂ V W).lTensor _, fun g => by
+        apply TensorProduct.ext; apply MonoidAlgebra.lhom_ext'; intro h
+        apply LinearMap.ext_ring; apply LinearMap.ext; intro w
+        simp [Representation.tprod_apply]⟩
+  let toProd : Representation.IndV φ (ρ₁.prod ρ₂) →ₗ[ℂ]
+      Representation.IndV φ ρ₁ × Representation.IndV φ ρ₂ := toL.prod toR
+  let invCoprod : Representation.IndV φ ρ₁ × Representation.IndV φ ρ₂ →ₗ[ℂ]
+      Representation.IndV φ (ρ₁.prod ρ₂) := invL.coprod invR
+  Representation.Equiv.mk
+    { toLinearMap := toProd
+      invFun := invCoprod
+      left_inv := fun x => by
+        have hcomp : invCoprod.comp toProd = LinearMap.id := by
+          apply Representation.IndV.hom_ext; intro h; apply LinearMap.ext; rintro ⟨v, w⟩
+          change invL (Representation.IndV.mk φ ρ₁ h v) + invR (Representation.IndV.mk φ ρ₂ h w) =
+            Representation.IndV.mk φ (ρ₁.prod ρ₂) h (v, w)
+          simp only [invL, invR, Representation.IndV.mk, LinearMap.comp_apply,
+            Representation.Coinvariants.map_mk, Representation.IntertwiningMap.coe_mk,
+            TensorProduct.mk_apply, LinearMap.lTensor_tmul,
+            LinearMap.inl_apply, LinearMap.inr_apply,
+            ← map_add, ← TensorProduct.tmul_add]
+          simp
+        exact congrArg (fun L => L x) hcomp
+      right_inv := fun p => by
+        rcases p with ⟨x, y⟩
+        refine Prod.ext ?_ ?_
+        · change toL (invL x + invR y) = x
+          rw [map_add]
+          have h1 : toL.comp invL = LinearMap.id := by
+            apply Representation.IndV.hom_ext; intro h; apply LinearMap.ext; intro v
+            simp [toL, invL]
+          have h2 : toL.comp invR = 0 := by
+            apply Representation.IndV.hom_ext; intro h; apply LinearMap.ext; intro w
+            simp [toL, invR]
+          change (toL.comp invL) x + (toL.comp invR) y = x
+          rw [h1, h2]; simp
+        · change toR (invL x + invR y) = y
+          rw [map_add]
+          have h1 : toR.comp invL = 0 := by
+            apply Representation.IndV.hom_ext; intro h; apply LinearMap.ext; intro v
+            simp [toR, invL]
+          have h2 : toR.comp invR = LinearMap.id := by
+            apply Representation.IndV.hom_ext; intro h; apply LinearMap.ext; intro w
+            simp [toR, invR]
+          change (toR.comp invL) x + (toR.comp invR) y = y
+          rw [h1, h2]; simp }
+    (fun h => by
+      apply Representation.IndV.hom_ext; intro h₁; apply LinearMap.ext; rintro ⟨v, w⟩
+      simp [toProd, toL, toR])
+
+private noncomputable def indTrivialZeroEquiv :
+    (Representation.ind complexToRealWeil (Representation.trivial ℂ ComplexWeil (Fin 0 → ℂ))).Equiv
+      (Representation.trivial ℂ RealWeil (Fin 0 → ℂ)) :=
+  Representation.Equiv.mk
+    { toFun := fun _ => 0
+      map_add' := fun _ _ => (add_zero 0).symm
+      map_smul' := fun _ _ => by simp
+      invFun := fun _ => 0
+      left_inv := fun x => by
+        have hz : (LinearMap.id : Representation.IndV complexToRealWeil
+            (Representation.trivial ℂ ComplexWeil (Fin 0 → ℂ)) →ₗ[ℂ] _) = 0 := by
+          apply Representation.IndV.hom_ext; intro h; apply LinearMap.ext; intro v
+          change Representation.IndV.mk complexToRealWeil
+            (Representation.trivial ℂ ComplexWeil (Fin 0 → ℂ)) h v = 0
+          rw [Subsingleton.elim v 0, map_zero]
+        exact (congrArg (fun L => L x) hz).symm
+      right_inv := fun v => Subsingleton.elim _ _ }
+    (fun _ => by apply LinearMap.ext; intro _; exact Subsingleton.elim _ _)
+
+private def indParamList (p : IrredParamC) : List IrredParamR :=
+  if h : p.1 = 0 then [Sum.inl (0, p.2), Sum.inl (1, p.2)]
+  else [Sum.inr (⟨p.1.natAbs, Int.natAbs_pos.mpr h⟩, p.2)]
+
+private lemma coe_indParamList (p : IrredParamC) :
+    Multiset.ofList (indParamList p) = indParam p := by
+  by_cases h : p.1 = 0 <;> simp [indParamList, indParam, h]; rfl
+
+private noncomputable def repListC_ind_equiv (l : List IrredParamC) :
+    (Representation.ind complexToRealWeil (repListC l).2).Equiv
+      (repListR (l.flatMap indParamList)).2 :=
+  match l with
+  | [] => indTrivialZeroEquiv
+  | (n, t) :: rest =>
+    (indEquivCongr complexToRealWeil (repConsC_equiv_prod n t (repListC rest).2)).trans <|
+      (indProdEquiv complexToRealWeil (repC n t) (repListC rest).2).trans <|
+        if h : n = 0 then
+          by
+            subst h
+            change ((Representation.ind complexToRealWeil (repC 0 t)).prod
+              (Representation.ind complexToRealWeil (repListC rest).2)).Equiv
+              (repConsR1 0 t (repConsR1 1 t (repListR (rest.flatMap indParamList)).2))
+            exact (prodEquivCongr (ind_repC_zero_equiv t) (repListC_ind_equiv rest)).trans <|
+              (prodAssocEquiv (repR1 0 t) (repR1 1 t)
+                (repListR (rest.flatMap indParamList)).2).trans <|
+                (prodEquivCongr (Representation.Equiv.refl _)
+                  (repConsR1_equiv_prod 1 t (repListR (rest.flatMap indParamList)).2).symm).trans
+                  (repConsR1_equiv_prod 0 t
+                    (repConsR1 1 t (repListR (rest.flatMap indParamList)).2)).symm
+        else
+          by
+            have hflat : ((n, t) :: rest).flatMap indParamList =
+                Sum.inr (⟨n.natAbs, Int.natAbs_pos.mpr h⟩, t) :: rest.flatMap indParamList := by
+              simp [indParamList, h]
+            rw [hflat]
+            exact (prodEquivCongr (ind_repC_equiv_repR2_abs n t) (repListC_ind_equiv rest)).trans
+              (repConsR2_equiv_prod ⟨n.natAbs, Int.natAbs_pos.mpr h⟩ t
+                (repListR (rest.flatMap indParamList)).2).symm
+
+private lemma det_repEquiv {G V W : Type*} [Monoid G]
+    [AddCommGroup V] [Module ℂ V] [AddCommGroup W] [Module ℂ W]
+    {ρ : Representation ℂ G V} {σ : Representation ℂ G W} (e : ρ.Equiv σ) (g : G) :
+    LinearMap.det (ρ g) = LinearMap.det (σ g) := by
+  have h : σ g = e.toLinearEquiv.conj (ρ g) := by
+    apply LinearMap.ext; intro w
+    have hi := congrArg (fun L => L (e.toLinearEquiv.symm w)) (e.isIntertwining' g)
+    rw [LinearMap.comp_apply, LinearMap.comp_apply] at hi
+    change σ g w = e.toLinearEquiv (ρ g (e.toLinearEquiv.symm w))
+    change e.toLinearEquiv (ρ g (e.toLinearEquiv.symm w)) =
+      σ g (e.toLinearEquiv (e.toLinearEquiv.symm w)) at hi
+    rw [e.toLinearEquiv.apply_symm_apply] at hi
+    exact hi.symm
+  rw [h]
+  change LinearMap.det (ρ g) =
+    LinearMap.det (e.toLinearEquiv.toLinearMap ∘ₗ ρ g ∘ₗ e.toLinearEquiv.symm.toLinearMap)
+  exact (LinearMap.det_conj (ρ g) e.toLinearEquiv).symm
+
+private lemma det_repListC (l : List IrredParamC) (z : ComplexWeil) :
+    LinearMap.det ((repListC l).2 z) = detMultisetC (Multiset.ofList l) z := by
+  induction l with
+  | nil =>
+    change LinearMap.det (LinearMap.id : (Fin 0 → ℂ) →ₗ[ℂ] (Fin 0 → ℂ)) = 1
+    exact LinearMap.det_id
+  | cons p rest ih =>
+    rcases p with ⟨n, t⟩
+    change LinearMap.det ((repConsC n t (repListC rest).2) z) = _
+    rw [det_repEquiv (repConsC_equiv_prod n t (repListC rest).2) z]
+    change LinearMap.det ((repC n t z).prodMap ((repListC rest).2 z)) = _
+    rw [LinearMap.det_prodMap, ih]
+    have h1 : LinearMap.det (repC n t z) = (complexChar n t z : ℂ) := by
+      have heq : repC n t z = LinearMap.lsmul ℂ ℂ (complexChar n t z : ℂ) := rfl
+      rw [heq]; simp
+    rw [h1]; simp [detMultisetC, detIrredC]
+
+private lemma det_repListR (l : List IrredParamR) (w : RealWeil) :
+    LinearMap.det ((repListR l).2 w) = detMultisetR (Multiset.ofList l) (recR w) := by
+  induction l with
+  | nil =>
+    change LinearMap.det (LinearMap.id : (Fin 0 → ℂ) →ₗ[ℂ] (Fin 0 → ℂ)) = 1
+    exact LinearMap.det_id
+  | cons p rest ih =>
+    cases p with
+    | inl dt =>
+      rcases dt with ⟨δ, t⟩
+      change LinearMap.det ((repConsR1 δ t (repListR rest).2) w) = _
+      rw [det_repEquiv (repConsR1_equiv_prod δ t (repListR rest).2) w]
+      change LinearMap.det ((repR1 δ t w).prodMap ((repListR rest).2 w)) = _
+      rw [LinearMap.det_prodMap, ih]
+      have h1 : LinearMap.det (repR1 δ t w) = (realChar δ t (recR w) : ℂ) := by
+        have heq : repR1 δ t w = LinearMap.lsmul ℂ ℂ (realChar δ t (recR w) : ℂ) := rfl
+        rw [heq]; simp
+      rw [h1]
+      simp only [detMultisetR, detIrredR, ← Multiset.cons_coe, Multiset.map_cons, Multiset.prod_cons]
+    | inr nt =>
+      rcases nt with ⟨n, t⟩
+      change LinearMap.det ((repConsR2 n t (repListR rest).2) w) = _
+      rw [det_repEquiv (repConsR2_equiv_prod n t (repListR rest).2) w]
+      change LinearMap.det ((repR2 (n : ℤ) t w).prodMap ((repListR rest).2 w)) = _
+      rw [LinearMap.det_prodMap, ih, det_repR2]
+      simp only [detMultisetR, detIrredR, ← Multiset.cons_coe, Multiset.map_cons, Multiset.prod_cons]
+      norm_cast
+
+lemma isContinuousRep_normTwistC {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [ContinuousSMul ℂ V]
+    {ρ : Representation ℂ ComplexWeil V} (h : IsContinuousRep ρ) (s : ℂ) :
+    IsContinuousRep (normTwistC s ρ) := fun v => by
+  have hw : Continuous weilNormC := by
+    have : weilNormC = fun z : ComplexWeil => ‖(z : ℂ)‖ ^ 2 := by
+      funext z; exact normAbsC_eq_norm_sq (z : ℂ)
+    rw [this]
+    exact (continuous_norm.comp Units.continuous_val).pow 2
+  have hc : Continuous fun z : ComplexWeil =>
+      Complex.exp (s * (Real.log (weilNormC z) : ℂ)) :=
+    Complex.continuous_exp.comp
+      (continuous_const.mul (Complex.continuous_ofReal.comp
+        (hw.log fun z => (normAbsC_pos z.ne_zero).ne')))
+  exact hc.smul (h v)
+
+lemma isContinuousRep_normTwistR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [ContinuousSMul ℂ V]
+    {ρ : Representation ℂ RealWeil V} (h : IsContinuousRep ρ) (s : ℂ) :
+    IsContinuousRep (normTwistR s ρ) := fun v => by
+  have hw : Continuous weilNormR := continuous_abs.comp (Units.continuous_val.comp continuous_recR)
+  have hc : Continuous fun w : RealWeil =>
+      Complex.exp (s * (Real.log (weilNormR w) : ℂ)) :=
+    Complex.continuous_exp.comp
+      (continuous_const.mul (Complex.continuous_ofReal.comp
+        (hw.log fun w => abs_ne_zero.mpr (recR w).ne_zero)))
+  exact hc.smul (h v)
+
+lemma isContinuousRep_sgnTwistR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [ContinuousSMul ℂ V]
+    {ρ : Representation ℂ RealWeil V} (h : IsContinuousRep ρ) :
+    IsContinuousRep (sgnTwistR ρ) := fun v =>
+  (continuous_signC_units.comp continuous_recR).smul (h v)
+
+lemma isContinuousRep_res {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] {ρ : Representation ℂ RealWeil V} (h : IsContinuousRep ρ) :
+    IsContinuousRep (ρ.comp complexToRealWeil) := fun v =>
+  (h v).comp continuous_complexToRealWeil
+
+/-! #### Functorial bridge theorems for `paramOfRepC` and `paramOfRepR` -/
+
+theorem card_paramOfRepC {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) :
+    (paramOfRepC ρ hcont hss).card = Module.finrank ℂ V := by
+  obtain ⟨e⟩ := paramOfRepC_equiv_repOfMultisetC ρ hcont hss
+  rw [e.toLinearEquiv.finrank_eq, Module.finrank_fin_fun]
+  simp [repOfMultisetC, repListC_fst]
+
+theorem weight_sum_paramOfRepR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) :
+    ((paramOfRepR ρ hcont hss).map IrredParamR.weight).sum = Module.finrank ℂ V := by
+  obtain ⟨e⟩ := paramOfRepR_equiv_repOfMultisetR ρ hcont hss
+  rw [e.toLinearEquiv.finrank_eq, Module.finrank_fin_fun]
+  simp only [repOfMultisetR, repListR_fst, weightListR]
+  rw [← Multiset.sum_coe, ← Multiset.map_coe, Multiset.coe_toList]
+
+theorem paramOfRepC_prod {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [AddCommGroup W] [Module ℂ W]
+    [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℂ W]
+    [FiniteDimensional ℂ W] [T2Space W]
+    (ρ₁ : Representation ℂ ComplexWeil V) (h₁ : IsContinuousRep ρ₁) (hs₁ : ρ₁.IsSemisimpleRepresentation)
+    (ρ₂ : Representation ℂ ComplexWeil W) (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
+    (hss : (ρ₁.prod ρ₂).IsSemisimpleRepresentation) :
+    paramOfRepC (ρ₁.prod ρ₂) (h₁.prod h₂) hss =
+      paramOfRepC ρ₁ h₁ hs₁ + paramOfRepC ρ₂ h₂ hs₂ := by
+  obtain ⟨e₁⟩ := paramOfRepC_equiv_repOfMultisetC ρ₁ h₁ hs₁
+  obtain ⟨e₂⟩ := paramOfRepC_equiv_repOfMultisetC ρ₂ h₂ hs₂
+  exact paramOfRepC_eq_of_equiv_repOfMultisetC (h₁.prod h₂) hss
+    ((prodEquivCongr e₁ e₂).trans (repOfMultisetC_add_equiv _ _))
+
+theorem paramOfRepR_prod {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [AddCommGroup W] [Module ℂ W]
+    [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℂ W]
+    [FiniteDimensional ℂ W] [T2Space W]
+    (ρ₁ : Representation ℂ RealWeil V) (h₁ : IsContinuousRep ρ₁) (hs₁ : ρ₁.IsSemisimpleRepresentation)
+    (ρ₂ : Representation ℂ RealWeil W) (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
+    (hss : (ρ₁.prod ρ₂).IsSemisimpleRepresentation) :
+    paramOfRepR (ρ₁.prod ρ₂) (h₁.prod h₂) hss =
+      paramOfRepR ρ₁ h₁ hs₁ + paramOfRepR ρ₂ h₂ hs₂ := by
+  obtain ⟨e₁⟩ := paramOfRepR_equiv_repOfMultisetR ρ₁ h₁ hs₁
+  obtain ⟨e₂⟩ := paramOfRepR_equiv_repOfMultisetR ρ₂ h₂ hs₂
+  exact paramOfRepR_eq_of_equiv_repOfMultisetR (h₁.prod h₂) hss
+    ((prodEquivCongr e₁ e₂).trans (repOfMultisetR_add_equiv _ _))
+
+theorem paramOfRepC_normTwistC {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (s₀ : ℂ) (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hsst : (normTwistC s₀ ρ).IsSemisimpleRepresentation) :
+    paramOfRepC (normTwistC s₀ ρ) (isContinuousRep_normTwistC hcont s₀) hsst =
+      (paramOfRepC ρ hcont hss).map (twistParamC s₀) := by
+  set m := paramOfRepC ρ hcont hss
+  obtain ⟨e⟩ := paramOfRepC_equiv_repOfMultisetC ρ hcont hss
+  have hperm : (m.toList.map (twistParamC s₀)).Perm (m.map (twistParamC s₀)).toList := by
+    rw [← Multiset.coe_eq_coe, Multiset.coe_toList, ← Multiset.map_coe, Multiset.coe_toList]
+  obtain ⟨ep⟩ := repListC_perm_equiv hperm
+  exact paramOfRepC_eq_of_equiv_repOfMultisetC _ hsst
+    ((normTwistC_equivCongr s₀ e).trans ((repListC_normTwist_equiv s₀ m.toList).trans ep))
+
+theorem paramOfRepR_normTwistR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (s₀ : ℂ) (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hsst : (normTwistR s₀ ρ).IsSemisimpleRepresentation) :
+    paramOfRepR (normTwistR s₀ ρ) (isContinuousRep_normTwistR hcont s₀) hsst =
+      (paramOfRepR ρ hcont hss).map (twistParamR s₀) := by
+  set m := paramOfRepR ρ hcont hss
+  obtain ⟨e⟩ := paramOfRepR_equiv_repOfMultisetR ρ hcont hss
+  have hperm : (m.toList.map (twistParamR s₀)).Perm (m.map (twistParamR s₀)).toList := by
+    rw [← Multiset.coe_eq_coe, Multiset.coe_toList, ← Multiset.map_coe, Multiset.coe_toList]
+  obtain ⟨ep⟩ := repListR_perm_equiv hperm
+  exact paramOfRepR_eq_of_equiv_repOfMultisetR _ hsst
+    ((normTwistR_equivCongr s₀ e).trans ((repListR_normTwist_equiv s₀ m.toList).trans ep))
+
+theorem paramOfRepR_sgnTwistR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hsst : (sgnTwistR ρ).IsSemisimpleRepresentation) :
+    paramOfRepR (sgnTwistR ρ) (isContinuousRep_sgnTwistR hcont) hsst =
+      (paramOfRepR ρ hcont hss).map twistSgnParamR := by
+  set m := paramOfRepR ρ hcont hss
+  obtain ⟨e⟩ := paramOfRepR_equiv_repOfMultisetR ρ hcont hss
+  have hperm : (m.toList.map twistSgnParamR).Perm (m.map twistSgnParamR).toList := by
+    rw [← Multiset.coe_eq_coe, Multiset.coe_toList, ← Multiset.map_coe, Multiset.coe_toList]
+  obtain ⟨ep⟩ := repListR_perm_equiv hperm
+  exact paramOfRepR_eq_of_equiv_repOfMultisetR _ hsst
+    ((sgnTwistR_equivCongr e).trans ((repListR_sgnTwist_equiv m.toList).trans ep))
+
+theorem paramOfRepC_dual {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [TopologicalSpace (Module.Dual ℂ V)] [IsTopologicalAddGroup (Module.Dual ℂ V)]
+    [ContinuousSMul ℂ (Module.Dual ℂ V)] [T2Space (Module.Dual ℂ V)]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hdcont : IsContinuousRep ρ.dual) (hdss : ρ.dual.IsSemisimpleRepresentation) :
+    paramOfRepC ρ.dual hdcont hdss = (paramOfRepC ρ hcont hss).map dualParamC := by
+  set m := paramOfRepC ρ hcont hss
+  obtain ⟨e⟩ := paramOfRepC_equiv_repOfMultisetC ρ hcont hss
+  have hperm : (m.toList.map dualParamC).Perm (m.map dualParamC).toList := by
+    rw [← Multiset.coe_eq_coe, Multiset.coe_toList, ← Multiset.map_coe, Multiset.coe_toList]
+  obtain ⟨ep⟩ := repListC_perm_equiv hperm
+  exact paramOfRepC_eq_of_equiv_repOfMultisetC hdcont hdss
+    ((dualEquivCongr e).trans ((repListC_dual_equiv m.toList).trans ep))
+
+theorem paramOfRepR_dual {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [TopologicalSpace (Module.Dual ℂ V)] [IsTopologicalAddGroup (Module.Dual ℂ V)]
+    [ContinuousSMul ℂ (Module.Dual ℂ V)] [T2Space (Module.Dual ℂ V)]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hdcont : IsContinuousRep ρ.dual) (hdss : ρ.dual.IsSemisimpleRepresentation) :
+    paramOfRepR ρ.dual hdcont hdss = (paramOfRepR ρ hcont hss).map dualParamR := by
+  set m := paramOfRepR ρ hcont hss
+  obtain ⟨e⟩ := paramOfRepR_equiv_repOfMultisetR ρ hcont hss
+  have hperm : (m.toList.map dualParamR).Perm (m.map dualParamR).toList := by
+    rw [← Multiset.coe_eq_coe, Multiset.coe_toList, ← Multiset.map_coe, Multiset.coe_toList]
+  obtain ⟨ep⟩ := repListR_perm_equiv hperm
+  exact paramOfRepR_eq_of_equiv_repOfMultisetR hdcont hdss
+    ((dualEquivCongr e).trans ((repListR_dual_equiv m.toList).trans ep))
+
+theorem paramOfRepC_res {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hrss : Representation.IsSemisimpleRepresentation (ρ.comp complexToRealWeil)) :
+    paramOfRepC (ρ.comp complexToRealWeil) (isContinuousRep_res hcont) hrss =
+      resMultiset (paramOfRepR ρ hcont hss) := by
+  set m := paramOfRepR ρ hcont hss
+  obtain ⟨e⟩ := paramOfRepR_equiv_repOfMultisetR ρ hcont hss
+  have hperm : (m.toList.flatMap resParamList).Perm (resMultiset m).toList := by
+    rw [← Multiset.coe_eq_coe, Multiset.coe_toList, resMultiset]
+    calc Multiset.ofList (m.toList.flatMap resParamList)
+        = (Multiset.ofList m.toList).bind (fun p => Multiset.ofList (resParamList p)) := by
+            rw [← Multiset.coe_bind]
+      _ = m.bind resParam := by
+            rw [Multiset.coe_toList]
+            congr 1; funext p; exact coe_resParamList p
+  obtain ⟨ep⟩ := repListC_perm_equiv hperm
+  exact paramOfRepC_eq_of_equiv_repOfMultisetC _ hrss
+    ((compEquivCongr complexToRealWeil e).trans ((repListR_res_equiv m.toList).trans ep))
+
+theorem paramOfRepR_ind {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    [TopologicalSpace (Representation.IndV complexToRealWeil ρ)]
+    [IsTopologicalAddGroup (Representation.IndV complexToRealWeil ρ)]
+    [ContinuousSMul ℂ (Representation.IndV complexToRealWeil ρ)]
+    [FiniteDimensional ℂ (Representation.IndV complexToRealWeil ρ)]
+    [T2Space (Representation.IndV complexToRealWeil ρ)]
+    (hicont : IsContinuousRep (Representation.ind complexToRealWeil ρ))
+    (hiss : (Representation.ind complexToRealWeil ρ).IsSemisimpleRepresentation) :
+    paramOfRepR (Representation.ind complexToRealWeil ρ) hicont hiss =
+      indMultiset (paramOfRepC ρ hcont hss) := by
+  set m := paramOfRepC ρ hcont hss
+  obtain ⟨e⟩ := paramOfRepC_equiv_repOfMultisetC ρ hcont hss
+  have hperm : (m.toList.flatMap indParamList).Perm (indMultiset m).toList := by
+    rw [← Multiset.coe_eq_coe, Multiset.coe_toList, indMultiset]
+    calc Multiset.ofList (m.toList.flatMap indParamList)
+        = (Multiset.ofList m.toList).bind (fun p => Multiset.ofList (indParamList p)) := by
+            rw [← Multiset.coe_bind]
+      _ = m.bind indParam := by
+            rw [Multiset.coe_toList]
+            congr 1; funext p; exact coe_indParamList p
+  obtain ⟨ep⟩ := repListR_perm_equiv hperm
+  exact paramOfRepR_eq_of_equiv_repOfMultisetR hicont hiss
+    ((indEquivCongr complexToRealWeil e).trans ((repListC_ind_equiv m.toList).trans ep))
+
+theorem detMultisetC_paramOfRepC {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) (z : ComplexWeil) :
+    detMultisetC (paramOfRepC ρ hcont hss) z = LinearMap.det (ρ z) := by
+  obtain ⟨e⟩ := paramOfRepC_equiv_repOfMultisetC ρ hcont hss
+  rw [det_repEquiv e z, repOfMultisetC, det_repListC, Multiset.coe_toList]
+
+theorem detMultisetR_paramOfRepR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) (w : RealWeil) :
+    detMultisetR (paramOfRepR ρ hcont hss) (recR w) = LinearMap.det (ρ w) := by
+  obtain ⟨e⟩ := paramOfRepR_equiv_repOfMultisetR ρ hcont hss
+  rw [det_repEquiv e w, repOfMultisetR, det_repListR, Multiset.coe_toList]
 
 /-- Local `L`-factor of a continuous finite-dimensional semisimple representation of `W_ℂ`. -/
 noncomputable def LFactorC {V : Type*} [AddCommGroup V] [Module ℂ V]
@@ -1427,7 +2388,10 @@ noncomputable def epsFactorC {V : Type*} [AddCommGroup V] [Module ℂ V]
     (hss : ρ.IsSemisimpleRepresentation) (s : ℂ) (a : ℂˣ) : ℂ :=
   epsFactorMultisetC (paramOfRepC ρ hcont hss) s a
 
-/-- Local `γ`-factor of a continuous finite-dimensional semisimple representation of `W_ℂ`. -/
+/-- Local `γ`-factor of a continuous finite-dimensional semisimple representation of `W_ℂ`.
+
+Note: defined via pointwise division of totalized Gamma values; see `gammaFactorMultisetC`
+for behavior at removable singularities. -/
 noncomputable def gammaFactorC {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
     [FiniteDimensional ℂ V] [T2Space V]
@@ -1451,7 +2415,10 @@ noncomputable def epsFactorR {V : Type*} [AddCommGroup V] [Module ℂ V]
     (hss : ρ.IsSemisimpleRepresentation) (s : ℂ) (a : ℝˣ) : ℂ :=
   epsFactorMultisetR (paramOfRepR ρ hcont hss) s a
 
-/-- Local `γ`-factor of a continuous finite-dimensional semisimple representation of `W_ℝ`. -/
+/-- Local `γ`-factor of a continuous finite-dimensional semisimple representation of `W_ℝ`.
+
+Note: defined via pointwise division of totalized Gamma values; see `gammaFactorMultisetR`
+for behavior at removable singularities. -/
 noncomputable def gammaFactorR {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
     [FiniteDimensional ℂ V] [T2Space V]
@@ -1459,7 +2426,7 @@ noncomputable def gammaFactorR {V : Type*} [AddCommGroup V] [Module ℂ V]
     (hss : ρ.IsSemisimpleRepresentation) (s : ℂ) (a : ℝˣ) : ℂ :=
   gammaFactorMultisetR (paramOfRepR ρ hcont hss) s a
 
--- Theorem 3.6(1): Isomorphism invariance
+-- Isomorphism invariance (Tate 1979, §3.4)
 theorem LFactorC_eq_of_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
     [FiniteDimensional ℂ V] [T2Space V]
@@ -1532,12 +2499,329 @@ theorem gammaFactorR_eq_of_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
     gammaFactorR ρ₁ h₁ hs₁ s a = gammaFactorR ρ₂ h₂ hs₂ s a := by
   rw [gammaFactorR, gammaFactorR, paramOfRepR_eq_of_equiv h₁ hs₁ h₂ hs₂ e]
 
-/-! ### Uniqueness of `(L, ε)` on semisimple representations (Theorem 3.7(3)) -/
+/-! #### Representation-level local-factor laws (Tate 1979, §§3.2–3.4; Deligne 1979, §5.3) -/
 
-/-- Theorem 3.7(3): any pair `(L', ε')` of isomorphism-invariant assignments on
-`SemisimpleRepC` and `SemisimpleRepR` that is multiplicative on direct sums (via multisets),
-satisfies `L'(Ind ρ) = L'(ρ)` and degree-0 inductivity for `ε'`, and agrees with `(L, ε)` on
-all 1-dimensional quasicharacters of `W_ℂ` and `W_ℝ` coincides identically with `(L, ε)`. -/
+theorem LFactorC_prod {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [AddCommGroup W] [Module ℂ W]
+    [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℂ W]
+    [FiniteDimensional ℂ W] [T2Space W]
+    (ρ₁ : Representation ℂ ComplexWeil V) (h₁ : IsContinuousRep ρ₁) (hs₁ : ρ₁.IsSemisimpleRepresentation)
+    (ρ₂ : Representation ℂ ComplexWeil W) (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
+    (hss : (ρ₁.prod ρ₂).IsSemisimpleRepresentation) (s : ℂ) :
+    LFactorC (ρ₁.prod ρ₂) (h₁.prod h₂) hss s = LFactorC ρ₁ h₁ hs₁ s * LFactorC ρ₂ h₂ hs₂ s := by
+  simp only [LFactorC, paramOfRepC_prod ρ₁ h₁ hs₁ ρ₂ h₂ hs₂ hss, LFactorMultisetC_add]
+
+theorem epsFactorC_prod {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [AddCommGroup W] [Module ℂ W]
+    [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℂ W]
+    [FiniteDimensional ℂ W] [T2Space W]
+    (ρ₁ : Representation ℂ ComplexWeil V) (h₁ : IsContinuousRep ρ₁) (hs₁ : ρ₁.IsSemisimpleRepresentation)
+    (ρ₂ : Representation ℂ ComplexWeil W) (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
+    (hss : (ρ₁.prod ρ₂).IsSemisimpleRepresentation) (s : ℂ) (a : ℂˣ) :
+    epsFactorC (ρ₁.prod ρ₂) (h₁.prod h₂) hss s a =
+      epsFactorC ρ₁ h₁ hs₁ s a * epsFactorC ρ₂ h₂ hs₂ s a := by
+  simp only [epsFactorC, paramOfRepC_prod ρ₁ h₁ hs₁ ρ₂ h₂ hs₂ hss, epsFactorMultisetC_add]
+
+theorem gammaFactorC_prod {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [AddCommGroup W] [Module ℂ W]
+    [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℂ W]
+    [FiniteDimensional ℂ W] [T2Space W]
+    (ρ₁ : Representation ℂ ComplexWeil V) (h₁ : IsContinuousRep ρ₁) (hs₁ : ρ₁.IsSemisimpleRepresentation)
+    (ρ₂ : Representation ℂ ComplexWeil W) (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
+    (hss : (ρ₁.prod ρ₂).IsSemisimpleRepresentation) (s : ℂ) (a : ℂˣ) :
+    gammaFactorC (ρ₁.prod ρ₂) (h₁.prod h₂) hss s a =
+      gammaFactorC ρ₁ h₁ hs₁ s a * gammaFactorC ρ₂ h₂ hs₂ s a := by
+  simp only [gammaFactorC, paramOfRepC_prod ρ₁ h₁ hs₁ ρ₂ h₂ hs₂ hss, gammaFactorMultisetC_add]
+
+theorem LFactorR_prod {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [AddCommGroup W] [Module ℂ W]
+    [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℂ W]
+    [FiniteDimensional ℂ W] [T2Space W]
+    (ρ₁ : Representation ℂ RealWeil V) (h₁ : IsContinuousRep ρ₁) (hs₁ : ρ₁.IsSemisimpleRepresentation)
+    (ρ₂ : Representation ℂ RealWeil W) (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
+    (hss : (ρ₁.prod ρ₂).IsSemisimpleRepresentation) (s : ℂ) :
+    LFactorR (ρ₁.prod ρ₂) (h₁.prod h₂) hss s = LFactorR ρ₁ h₁ hs₁ s * LFactorR ρ₂ h₂ hs₂ s := by
+  simp only [LFactorR, paramOfRepR_prod ρ₁ h₁ hs₁ ρ₂ h₂ hs₂ hss, LFactorMultisetR_add]
+
+theorem epsFactorR_prod {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [AddCommGroup W] [Module ℂ W]
+    [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℂ W]
+    [FiniteDimensional ℂ W] [T2Space W]
+    (ρ₁ : Representation ℂ RealWeil V) (h₁ : IsContinuousRep ρ₁) (hs₁ : ρ₁.IsSemisimpleRepresentation)
+    (ρ₂ : Representation ℂ RealWeil W) (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
+    (hss : (ρ₁.prod ρ₂).IsSemisimpleRepresentation) (s : ℂ) (a : ℝˣ) :
+    epsFactorR (ρ₁.prod ρ₂) (h₁.prod h₂) hss s a =
+      epsFactorR ρ₁ h₁ hs₁ s a * epsFactorR ρ₂ h₂ hs₂ s a := by
+  simp only [epsFactorR, paramOfRepR_prod ρ₁ h₁ hs₁ ρ₂ h₂ hs₂ hss, epsFactorMultisetR_add]
+
+theorem gammaFactorR_prod {V W : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [AddCommGroup W] [Module ℂ W]
+    [TopologicalSpace W] [IsTopologicalAddGroup W] [ContinuousSMul ℂ W]
+    [FiniteDimensional ℂ W] [T2Space W]
+    (ρ₁ : Representation ℂ RealWeil V) (h₁ : IsContinuousRep ρ₁) (hs₁ : ρ₁.IsSemisimpleRepresentation)
+    (ρ₂ : Representation ℂ RealWeil W) (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
+    (hss : (ρ₁.prod ρ₂).IsSemisimpleRepresentation) (s : ℂ) (a : ℝˣ) :
+    gammaFactorR (ρ₁.prod ρ₂) (h₁.prod h₂) hss s a =
+      gammaFactorR ρ₁ h₁ hs₁ s a * gammaFactorR ρ₂ h₂ hs₂ s a := by
+  simp only [gammaFactorR, paramOfRepR_prod ρ₁ h₁ hs₁ ρ₂ h₂ hs₂ hss, gammaFactorMultisetR_add]
+
+theorem LFactorC_normTwistC {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (s s₀ : ℂ) (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) (hsst : (normTwistC s₀ ρ).IsSemisimpleRepresentation) :
+    LFactorC (normTwistC s₀ ρ) (isContinuousRep_normTwistC hcont s₀) hsst s =
+      LFactorC ρ hcont hss (s + s₀) := by
+  rw [LFactorC, LFactorC, paramOfRepC_normTwistC s₀ ρ hcont hss hsst, LFactorMultisetC_twist]
+
+theorem epsFactorC_normTwistC {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (s s₀ : ℂ) (a : ℂˣ) (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) (hsst : (normTwistC s₀ ρ).IsSemisimpleRepresentation) :
+    epsFactorC (normTwistC s₀ ρ) (isContinuousRep_normTwistC hcont s₀) hsst s a =
+      epsFactorC ρ hcont hss (s + s₀) a := by
+  rw [epsFactorC, epsFactorC, paramOfRepC_normTwistC s₀ ρ hcont hss hsst, epsFactorMultisetC_twist]
+
+theorem LFactorR_normTwistR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (s s₀ : ℂ) (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) (hsst : (normTwistR s₀ ρ).IsSemisimpleRepresentation) :
+    LFactorR (normTwistR s₀ ρ) (isContinuousRep_normTwistR hcont s₀) hsst s =
+      LFactorR ρ hcont hss (s + s₀) := by
+  rw [LFactorR, LFactorR, paramOfRepR_normTwistR s₀ ρ hcont hss hsst, LFactorMultisetR_twist]
+
+theorem epsFactorR_normTwistR {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (s s₀ : ℂ) (a : ℝˣ) (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) (hsst : (normTwistR s₀ ρ).IsSemisimpleRepresentation) :
+    epsFactorR (normTwistR s₀ ρ) (isContinuousRep_normTwistR hcont s₀) hsst s a =
+      epsFactorR ρ hcont hss (s + s₀) a := by
+  rw [epsFactorR, epsFactorR, paramOfRepR_normTwistR s₀ ρ hcont hss hsst, epsFactorMultisetR_twist]
+
+theorem epsFactorC_scale {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) (s : ℂ) (a : ℂˣ) :
+    epsFactorC ρ hcont hss s a =
+      LinearMap.det (ρ a) *
+        (((normAbsC (a : ℂ) : ℝ) : ℂ) ^ (s - 1 / 2)) ^ Module.finrank ℂ V *
+        epsFactorC ρ hcont hss s 1 := by
+  rw [epsFactorC, epsFactorC, epsFactorMultisetC_scale,
+    detMultisetC_paramOfRepC, card_paramOfRepC]
+
+theorem epsFactorR_scale {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation) (s : ℂ) (a : ℝˣ) (w : RealWeil) (hw : recR w = a) :
+    epsFactorR ρ hcont hss s a =
+      LinearMap.det (ρ w) *
+        (((|(a : ℝ)| : ℝ) : ℂ) ^ (s - 1 / 2)) ^ Module.finrank ℂ V *
+        epsFactorR ρ hcont hss s 1 := by
+  rw [epsFactorR, epsFactorR, epsFactorMultisetR_scale, ← hw,
+    detMultisetR_paramOfRepR, weight_sum_paramOfRepR]
+
+theorem epsFactorC_mul_dual_neg {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [TopologicalSpace (Module.Dual ℂ V)] [IsTopologicalAddGroup (Module.Dual ℂ V)]
+    [ContinuousSMul ℂ (Module.Dual ℂ V)] [T2Space (Module.Dual ℂ V)]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hdcont : IsContinuousRep ρ.dual) (hdss : ρ.dual.IsSemisimpleRepresentation)
+    (s : ℂ) (a : ℂˣ) :
+    epsFactorC ρ hcont hss s a * epsFactorC ρ.dual hdcont hdss (1 - s) (-a) = 1 := by
+  rw [epsFactorC, epsFactorC, paramOfRepC_dual ρ hcont hss hdcont hdss]
+  exact epsFactorMultisetC_mul_dual_neg _ s a
+
+theorem epsFactorC_mul_dual {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [TopologicalSpace (Module.Dual ℂ V)] [IsTopologicalAddGroup (Module.Dual ℂ V)]
+    [ContinuousSMul ℂ (Module.Dual ℂ V)] [T2Space (Module.Dual ℂ V)]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hdcont : IsContinuousRep ρ.dual) (hdss : ρ.dual.IsSemisimpleRepresentation)
+    (s : ℂ) (a : ℂˣ) :
+    epsFactorC ρ hcont hss s a * epsFactorC ρ.dual hdcont hdss (1 - s) a =
+      LinearMap.det (ρ (-1)) := by
+  rw [epsFactorC, epsFactorC, paramOfRepC_dual ρ hcont hss hdcont hdss,
+    epsFactorMultisetC_mul_dual, detMultisetC_paramOfRepC]
+
+theorem gammaFactorC_mul_dual_neg {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [TopologicalSpace (Module.Dual ℂ V)] [IsTopologicalAddGroup (Module.Dual ℂ V)]
+    [ContinuousSMul ℂ (Module.Dual ℂ V)] [T2Space (Module.Dual ℂ V)]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hdcont : IsContinuousRep ρ.dual) (hdss : ρ.dual.IsSemisimpleRepresentation)
+    (s : ℂ) (a : ℂˣ)
+    (h1 : LFactorC ρ hcont hss s ≠ 0) (h2 : LFactorC ρ.dual hdcont hdss (1 - s) ≠ 0) :
+    gammaFactorC ρ hcont hss s a * gammaFactorC ρ.dual hdcont hdss (1 - s) (-a) = 1 := by
+  rw [gammaFactorC, gammaFactorC, paramOfRepC_dual ρ hcont hss hdcont hdss]
+  exact gammaFactorMultisetC_mul_dual_neg _ s a h1
+    (by rwa [LFactorC, paramOfRepC_dual ρ hcont hss hdcont hdss] at h2)
+
+theorem epsFactorR_mul_dual_neg {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [TopologicalSpace (Module.Dual ℂ V)] [IsTopologicalAddGroup (Module.Dual ℂ V)]
+    [ContinuousSMul ℂ (Module.Dual ℂ V)] [T2Space (Module.Dual ℂ V)]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hdcont : IsContinuousRep ρ.dual) (hdss : ρ.dual.IsSemisimpleRepresentation)
+    (s : ℂ) (a : ℝˣ) :
+    epsFactorR ρ hcont hss s a * epsFactorR ρ.dual hdcont hdss (1 - s) (-a) = 1 := by
+  rw [epsFactorR, epsFactorR, paramOfRepR_dual ρ hcont hss hdcont hdss]
+  exact epsFactorMultisetR_mul_dual_neg _ s a
+
+theorem epsFactorR_mul_dual {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [TopologicalSpace (Module.Dual ℂ V)] [IsTopologicalAddGroup (Module.Dual ℂ V)]
+    [ContinuousSMul ℂ (Module.Dual ℂ V)] [T2Space (Module.Dual ℂ V)]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hdcont : IsContinuousRep ρ.dual) (hdss : ρ.dual.IsSemisimpleRepresentation)
+    (s : ℂ) (a : ℝˣ) (w : RealWeil) (hw : recR w = -1) :
+    epsFactorR ρ hcont hss s a * epsFactorR ρ.dual hdcont hdss (1 - s) a =
+      LinearMap.det (ρ w) := by
+  rw [epsFactorR, epsFactorR, paramOfRepR_dual ρ hcont hss hdcont hdss,
+    epsFactorMultisetR_mul_dual, ← hw, detMultisetR_paramOfRepR]
+
+theorem gammaFactorR_mul_dual_neg {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    [TopologicalSpace (Module.Dual ℂ V)] [IsTopologicalAddGroup (Module.Dual ℂ V)]
+    [ContinuousSMul ℂ (Module.Dual ℂ V)] [T2Space (Module.Dual ℂ V)]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hdcont : IsContinuousRep ρ.dual) (hdss : ρ.dual.IsSemisimpleRepresentation)
+    (s : ℂ) (a : ℝˣ)
+    (h1 : LFactorR ρ hcont hss s ≠ 0) (h2 : LFactorR ρ.dual hdcont hdss (1 - s) ≠ 0) :
+    gammaFactorR ρ hcont hss s a * gammaFactorR ρ.dual hdcont hdss (1 - s) (-a) = 1 := by
+  rw [gammaFactorR, gammaFactorR, paramOfRepR_dual ρ hcont hss hdcont hdss]
+  exact gammaFactorMultisetR_mul_dual_neg _ s a h1
+    (by rwa [LFactorR, paramOfRepR_dual ρ hcont hss hdcont hdss] at h2)
+
+theorem LFactorR_ind {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    [TopologicalSpace (Representation.IndV complexToRealWeil ρ)]
+    [IsTopologicalAddGroup (Representation.IndV complexToRealWeil ρ)]
+    [ContinuousSMul ℂ (Representation.IndV complexToRealWeil ρ)]
+    [FiniteDimensional ℂ (Representation.IndV complexToRealWeil ρ)]
+    [T2Space (Representation.IndV complexToRealWeil ρ)]
+    (hicont : IsContinuousRep (Representation.ind complexToRealWeil ρ))
+    (hiss : (Representation.ind complexToRealWeil ρ).IsSemisimpleRepresentation)
+    (s : ℂ) :
+    LFactorR (Representation.ind complexToRealWeil ρ) hicont hiss s =
+      LFactorC ρ hcont hss s := by
+  rw [LFactorR, LFactorC, paramOfRepR_ind ρ hcont hss hicont hiss, LFactorMultisetR_indMultiset]
+
+theorem epsFactorR_ind {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ ComplexWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    [TopologicalSpace (Representation.IndV complexToRealWeil ρ)]
+    [IsTopologicalAddGroup (Representation.IndV complexToRealWeil ρ)]
+    [ContinuousSMul ℂ (Representation.IndV complexToRealWeil ρ)]
+    [FiniteDimensional ℂ (Representation.IndV complexToRealWeil ρ)]
+    [T2Space (Representation.IndV complexToRealWeil ρ)]
+    (hicont : IsContinuousRep (Representation.ind complexToRealWeil ρ))
+    (hiss : (Representation.ind complexToRealWeil ρ).IsSemisimpleRepresentation)
+    (s : ℂ) (a : ℝˣ) :
+    epsFactorR (Representation.ind complexToRealWeil ρ) hicont hiss s a =
+      langlandsLambda a ^ Module.finrank ℂ V *
+        epsFactorC ρ hcont hss s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) := by
+  rw [epsFactorR, epsFactorC, paramOfRepR_ind ρ hcont hss hicont hiss,
+    epsFactorMultisetR_indMultiset, card_paramOfRepC]
+
+theorem epsFactorR_ind_degree_zero {V₁ V₂ : Type*} [AddCommGroup V₁] [Module ℂ V₁]
+    [TopologicalSpace V₁] [IsTopologicalAddGroup V₁] [ContinuousSMul ℂ V₁]
+    [FiniteDimensional ℂ V₁] [T2Space V₁]
+    [AddCommGroup V₂] [Module ℂ V₂]
+    [TopologicalSpace V₂] [IsTopologicalAddGroup V₂] [ContinuousSMul ℂ V₂]
+    [FiniteDimensional ℂ V₂] [T2Space V₂]
+    (ρ₁ : Representation ℂ ComplexWeil V₁) (h₁ : IsContinuousRep ρ₁) (hs₁ : ρ₁.IsSemisimpleRepresentation)
+    (ρ₂ : Representation ℂ ComplexWeil V₂) (h₂ : IsContinuousRep ρ₂) (hs₂ : ρ₂.IsSemisimpleRepresentation)
+    [TopologicalSpace (Representation.IndV complexToRealWeil ρ₁)]
+    [IsTopologicalAddGroup (Representation.IndV complexToRealWeil ρ₁)]
+    [ContinuousSMul ℂ (Representation.IndV complexToRealWeil ρ₁)]
+    [FiniteDimensional ℂ (Representation.IndV complexToRealWeil ρ₁)]
+    [T2Space (Representation.IndV complexToRealWeil ρ₁)]
+    [TopologicalSpace (Representation.IndV complexToRealWeil ρ₂)]
+    [IsTopologicalAddGroup (Representation.IndV complexToRealWeil ρ₂)]
+    [ContinuousSMul ℂ (Representation.IndV complexToRealWeil ρ₂)]
+    [FiniteDimensional ℂ (Representation.IndV complexToRealWeil ρ₂)]
+    [T2Space (Representation.IndV complexToRealWeil ρ₂)]
+    (hi₁ : IsContinuousRep (Representation.ind complexToRealWeil ρ₁))
+    (his₁ : (Representation.ind complexToRealWeil ρ₁).IsSemisimpleRepresentation)
+    (hi₂ : IsContinuousRep (Representation.ind complexToRealWeil ρ₂))
+    (his₂ : (Representation.ind complexToRealWeil ρ₂).IsSemisimpleRepresentation)
+    (hdim : Module.finrank ℂ V₁ = Module.finrank ℂ V₂) (s : ℂ) (a : ℝˣ) :
+    epsFactorR (Representation.ind complexToRealWeil ρ₁) hi₁ his₁ s a /
+        epsFactorR (Representation.ind complexToRealWeil ρ₂) hi₂ his₂ s a =
+      epsFactorC ρ₁ h₁ hs₁ s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) /
+        epsFactorC ρ₂ h₂ hs₂ s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) := by
+  rw [epsFactorR_ind ρ₁ h₁ hs₁ hi₁ his₁, epsFactorR_ind ρ₂ h₂ hs₂ hi₂ his₂, hdim]
+  exact mul_div_mul_left _ _ (pow_ne_zero _ (langlandsLambda_ne_zero a))
+
+theorem LFactorC_res {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hrss : Representation.IsSemisimpleRepresentation (ρ.comp complexToRealWeil))
+    (hsgn : (sgnTwistR ρ).IsSemisimpleRepresentation) (s : ℂ) :
+    LFactorC (ρ.comp complexToRealWeil) (isContinuousRep_res hcont) hrss s =
+      LFactorR ρ hcont hss s * LFactorR (sgnTwistR ρ) (isContinuousRep_sgnTwistR hcont) hsgn s := by
+  rw [LFactorC, LFactorR, LFactorR, paramOfRepC_res ρ hcont hss hrss,
+    paramOfRepR_sgnTwistR ρ hcont hss hsgn, LFactorMultisetC_resMultiset]
+
+theorem epsFactorC_res {V : Type*} [AddCommGroup V] [Module ℂ V]
+    [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
+    [FiniteDimensional ℂ V] [T2Space V]
+    (ρ : Representation ℂ RealWeil V) (hcont : IsContinuousRep ρ)
+    (hss : ρ.IsSemisimpleRepresentation)
+    (hrss : Representation.IsSemisimpleRepresentation (ρ.comp complexToRealWeil))
+    (hsgn : (sgnTwistR ρ).IsSemisimpleRepresentation) (s : ℂ) (a : ℝˣ) :
+    epsFactorC (ρ.comp complexToRealWeil) (isContinuousRep_res hcont) hrss s
+        (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) =
+      (langlandsLambda a)⁻¹ ^ Module.finrank ℂ V *
+        epsFactorR ρ hcont hss s a *
+        epsFactorR (sgnTwistR ρ) (isContinuousRep_sgnTwistR hcont) hsgn s a := by
+  rw [epsFactorC, epsFactorR, epsFactorR, paramOfRepC_res ρ hcont hss hrss,
+    paramOfRepR_sgnTwistR ρ hcont hss hsgn, epsFactorMultisetC_resMultiset,
+    weight_sum_paramOfRepR]
+
+/-! ### Uniqueness of `(L, ε)` on semisimple representations (Deligne 1979, §5.3; Tate 1979, §3.4) -/
+
+/-- Any pair `(L', ε')` of isomorphism-invariant assignments on `SemisimpleRepC` and
+`SemisimpleRepR` that is multiplicative on direct sums (`Representation.prod`), satisfies
+`L'(Ind ρ) = L'(ρ)` and degree-0 inductivity for `ε'` (with Mathlib's `Representation.ind`),
+takes value `1` on the zero representation, and agrees with `(L, ε)` on all 1-dimensional
+quasicharacters `repC n t` and `repR1 δ t` coincides identically with `(LFactorC/R, epsFactorC/R)`. -/
 theorem localFactors_unique
     (L'C : ∀ {d : ℕ}, SemisimpleRepC d → ℂ → ℂ)
     (L'R : ∀ {d : ℕ}, SemisimpleRepR d → ℂ → ℂ)
@@ -1547,118 +2831,312 @@ theorem localFactors_unique
     (hLR_inv : ∀ {d : ℕ} (ρ₁ ρ₂ : SemisimpleRepR d), Nonempty (ρ₁.1.Equiv ρ₂.1) → ∀ s, L'R ρ₁ s = L'R ρ₂ s)
     (hEC_inv : ∀ {d : ℕ} (ρ₁ ρ₂ : SemisimpleRepC d), Nonempty (ρ₁.1.Equiv ρ₂.1) → ∀ s a, eps'C ρ₁ s a = eps'C ρ₂ s a)
     (hER_inv : ∀ {d : ℕ} (ρ₁ ρ₂ : SemisimpleRepR d), Nonempty (ρ₁.1.Equiv ρ₂.1) → ∀ s a, eps'R ρ₁ s a = eps'R ρ₂ s a)
-    (hLC_zero : ∀ s, L'C (Quotient.out (semisimpleParamEquivC 0 |>.symm ⟨0, rfl⟩)) s = 1)
-    (hLR_zero : ∀ s, L'R (Quotient.out (semisimpleParamEquivR 0 |>.symm ⟨0, rfl⟩)) s = 1)
-    (hEC_zero : ∀ s a, eps'C (Quotient.out (semisimpleParamEquivC 0 |>.symm ⟨0, rfl⟩)) s a = 1)
-    (hER_zero : ∀ s a, eps'R (Quotient.out (semisimpleParamEquivR 0 |>.symm ⟨0, rfl⟩)) s a = 1)
-    (hLC_add : ∀ (m₁ m₂ : Multiset IrredParamC) s,
-      L'C (Quotient.out (semisimpleParamEquivC (m₁ + m₂).card |>.symm ⟨m₁ + m₂, rfl⟩)) s =
-        L'C (Quotient.out (semisimpleParamEquivC m₁.card |>.symm ⟨m₁, rfl⟩)) s *
-          L'C (Quotient.out (semisimpleParamEquivC m₂.card |>.symm ⟨m₂, rfl⟩)) s)
-    (hLR_add : ∀ (m₁ m₂ : Multiset IrredParamR) s,
-      L'R (Quotient.out (semisimpleParamEquivR ((m₁ + m₂).map IrredParamR.weight).sum |>.symm ⟨m₁ + m₂, rfl⟩)) s =
-        L'R (Quotient.out (semisimpleParamEquivR (m₁.map IrredParamR.weight).sum |>.symm ⟨m₁, rfl⟩)) s *
-          L'R (Quotient.out (semisimpleParamEquivR (m₂.map IrredParamR.weight).sum |>.symm ⟨m₂, rfl⟩)) s)
-    (hEC_add : ∀ (m₁ m₂ : Multiset IrredParamC) s a,
-      eps'C (Quotient.out (semisimpleParamEquivC (m₁ + m₂).card |>.symm ⟨m₁ + m₂, rfl⟩)) s a =
-        eps'C (Quotient.out (semisimpleParamEquivC m₁.card |>.symm ⟨m₁, rfl⟩)) s a *
-          eps'C (Quotient.out (semisimpleParamEquivC m₂.card |>.symm ⟨m₂, rfl⟩)) s a)
-    (hER_add : ∀ (m₁ m₂ : Multiset IrredParamR) s a,
-      eps'R (Quotient.out (semisimpleParamEquivR ((m₁ + m₂).map IrredParamR.weight).sum |>.symm ⟨m₁ + m₂, rfl⟩)) s a =
-        eps'R (Quotient.out (semisimpleParamEquivR (m₁.map IrredParamR.weight).sum |>.symm ⟨m₁, rfl⟩)) s a *
-          eps'R (Quotient.out (semisimpleParamEquivR (m₂.map IrredParamR.weight).sum |>.symm ⟨m₂, rfl⟩)) s a)
-    (hL_ind : ∀ (m : Multiset IrredParamC) s,
-      L'R (Quotient.out (semisimpleParamEquivR ((indMultiset m).map IrredParamR.weight).sum |>.symm ⟨indMultiset m, rfl⟩)) s =
-        L'C (Quotient.out (semisimpleParamEquivC m.card |>.symm ⟨m, rfl⟩)) s)
-    (hE_ind0 : ∀ (m₁ m₂ : Multiset IrredParamC), m₁.card = m₂.card → ∀ s a,
-      eps'R (Quotient.out (semisimpleParamEquivR ((indMultiset m₁).map IrredParamR.weight).sum |>.symm ⟨indMultiset m₁, rfl⟩)) s a /
-        eps'R (Quotient.out (semisimpleParamEquivR ((indMultiset m₂).map IrredParamR.weight).sum |>.symm ⟨indMultiset m₂, rfl⟩)) s a =
-      eps'C (Quotient.out (semisimpleParamEquivC m₁.card |>.symm ⟨m₁, rfl⟩)) s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) /
-        eps'C (Quotient.out (semisimpleParamEquivC m₂.card |>.symm ⟨m₂, rfl⟩)) s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a))
-    (hLC_one : ∀ (p : IrredParamC) s,
-      L'C (Quotient.out (semisimpleParamEquivC ({p} : Multiset IrredParamC).card |>.symm ⟨{p}, rfl⟩)) s =
-        LFactorIrredC p.1 p.2 s)
-    (hLR_one : ∀ (δ : ZMod 2) (t s : ℂ),
-      L'R (Quotient.out (semisimpleParamEquivR (({Sum.inl (δ, t)} : Multiset IrredParamR).map IrredParamR.weight).sum |>.symm
-        ⟨{Sum.inl (δ, t)}, rfl⟩)) s = LFactorIrredR1 δ t s)
-    (hEC_one : ∀ (p : IrredParamC) s a,
-      eps'C (Quotient.out (semisimpleParamEquivC ({p} : Multiset IrredParamC).card |>.symm ⟨{p}, rfl⟩)) s a =
-        epsFactorIrredC p.1 p.2 s a)
-    (hER_one : ∀ (δ : ZMod 2) (t s : ℂ) (a : ℝˣ),
-      eps'R (Quotient.out (semisimpleParamEquivR (({Sum.inl (δ, t)} : Multiset IrredParamR).map IrredParamR.weight).sum |>.symm
-        ⟨{Sum.inl (δ, t)}, rfl⟩)) s a = epsFactorIrredR1 δ t s a) :
+    (hLC_zero : ∀ (ρ : SemisimpleRepC 0) s, L'C ρ s = 1)
+    (hLR_zero : ∀ (ρ : SemisimpleRepR 0) s, L'R ρ s = 1)
+    (hEC_zero : ∀ (ρ : SemisimpleRepC 0) s a, eps'C ρ s a = 1)
+    (hER_zero : ∀ (ρ : SemisimpleRepR 0) s a, eps'R ρ s a = 1)
+    (hLC_prod : ∀ {d₁ d₂ : ℕ} (ρ₁ : SemisimpleRepC d₁) (ρ₂ : SemisimpleRepC d₂)
+      (ρ : SemisimpleRepC (d₁ + d₂)), Nonempty (ρ.1.Equiv (ρ₁.1.prod ρ₂.1)) →
+      ∀ s, L'C ρ s = L'C ρ₁ s * L'C ρ₂ s)
+    (hLR_prod : ∀ {d₁ d₂ : ℕ} (ρ₁ : SemisimpleRepR d₁) (ρ₂ : SemisimpleRepR d₂)
+      (ρ : SemisimpleRepR (d₁ + d₂)), Nonempty (ρ.1.Equiv (ρ₁.1.prod ρ₂.1)) →
+      ∀ s, L'R ρ s = L'R ρ₁ s * L'R ρ₂ s)
+    (hEC_prod : ∀ {d₁ d₂ : ℕ} (ρ₁ : SemisimpleRepC d₁) (ρ₂ : SemisimpleRepC d₂)
+      (ρ : SemisimpleRepC (d₁ + d₂)), Nonempty (ρ.1.Equiv (ρ₁.1.prod ρ₂.1)) →
+      ∀ s a, eps'C ρ s a = eps'C ρ₁ s a * eps'C ρ₂ s a)
+    (hER_prod : ∀ {d₁ d₂ : ℕ} (ρ₁ : SemisimpleRepR d₁) (ρ₂ : SemisimpleRepR d₂)
+      (ρ : SemisimpleRepR (d₁ + d₂)), Nonempty (ρ.1.Equiv (ρ₁.1.prod ρ₂.1)) →
+      ∀ s a, eps'R ρ s a = eps'R ρ₁ s a * eps'R ρ₂ s a)
+    (hL_ind : ∀ {d : ℕ} (ρ : SemisimpleRepC d) (ρind : SemisimpleRepR (2 * d)),
+      Nonempty (ρind.1.Equiv (Representation.ind complexToRealWeil ρ.1)) →
+      ∀ s, L'R ρind s = L'C ρ s)
+    (hE_ind0 : ∀ {d : ℕ} (ρ₁ ρ₂ : SemisimpleRepC d)
+      (ρind₁ ρind₂ : SemisimpleRepR (2 * d)),
+      Nonempty (ρind₁.1.Equiv (Representation.ind complexToRealWeil ρ₁.1)) →
+      Nonempty (ρind₂.1.Equiv (Representation.ind complexToRealWeil ρ₂.1)) →
+      ∀ s a, eps'R ρind₁ s a / eps'R ρind₂ s a =
+        eps'C ρ₁ s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) /
+          eps'C ρ₂ s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a))
+    (hLC_one : ∀ (n : ℤ) (t : ℂ) (ρ : SemisimpleRepC 1),
+      Nonempty (ρ.1.Equiv (repC n t)) → ∀ s, L'C ρ s = LFactorIrredC n t s)
+    (hLR_one : ∀ (δ : ZMod 2) (t : ℂ) (ρ : SemisimpleRepR 1),
+      Nonempty (ρ.1.Equiv (repR1 δ t)) → ∀ s, L'R ρ s = LFactorIrredR1 δ t s)
+    (hEC_one : ∀ (n : ℤ) (t : ℂ) (ρ : SemisimpleRepC 1),
+      Nonempty (ρ.1.Equiv (repC n t)) → ∀ s a, eps'C ρ s a = epsFactorIrredC n t s a)
+    (hER_one : ∀ (δ : ZMod 2) (t : ℂ) (ρ : SemisimpleRepR 1),
+      Nonempty (ρ.1.Equiv (repR1 δ t)) → ∀ s a, eps'R ρ s a = epsFactorIrredR1 δ t s a) :
     (∀ {d : ℕ} (ρ : SemisimpleRepC d) s, L'C ρ s = LFactorC ρ.1 ρ.2.1 ρ.2.2 s) ∧
     (∀ {d : ℕ} (ρ : SemisimpleRepR d) s, L'R ρ s = LFactorR ρ.1 ρ.2.1 ρ.2.2 s) ∧
     (∀ {d : ℕ} (ρ : SemisimpleRepC d) s a, eps'C ρ s a = epsFactorC ρ.1 ρ.2.1 ρ.2.2 s a) ∧
     (∀ {d : ℕ} (ρ : SemisimpleRepR d) s a, eps'R ρ s a = epsFactorR ρ.1 ρ.2.1 ρ.2.2 s a) := by
-  have hLC_m : ∀ (m : Multiset IrredParamC) s,
-      L'C (Quotient.out (semisimpleParamEquivC m.card |>.symm ⟨m, rfl⟩)) s = LFactorMultisetC m s := by
+  let mkC : ∀ (m : Multiset IrredParamC), SemisimpleRepC m.card := fun m =>
+    Quotient.out (semisimpleParamEquivC m.card |>.symm ⟨m, rfl⟩)
+  let mkR : ∀ (m : Multiset IrredParamR), SemisimpleRepR (m.map IrredParamR.weight).sum := fun m =>
+    Quotient.out (semisimpleParamEquivR (m.map IrredParamR.weight).sum |>.symm ⟨m, rfl⟩)
+  have hmkC_equiv : ∀ (m : Multiset IrredParamC), Nonempty ((mkC m).1.Equiv (repOfMultisetC m).2) := by
+    intro m
+    have hq : semisimpleParamEquivC m.card (Quotient.mk _ (mkC m)) = ⟨m, rfl⟩ := by
+      rw [Quotient.out_eq]; exact (semisimpleParamEquivC m.card).apply_symm_apply _
+    have hp : paramOfRepC (mkC m).1 (mkC m).2.1 (mkC m).2.2 = m := congrArg Subtype.val hq
+    have h := paramOfRepC_equiv_repOfMultisetC (mkC m).1 (mkC m).2.1 (mkC m).2.2
+    rwa [hp] at h
+  have hmkR_equiv : ∀ (m : Multiset IrredParamR), Nonempty ((mkR m).1.Equiv (repOfMultisetR m).2) := by
+    intro m
+    have hq : semisimpleParamEquivR (m.map IrredParamR.weight).sum (Quotient.mk _ (mkR m)) = ⟨m, rfl⟩ := by
+      rw [Quotient.out_eq]; exact (semisimpleParamEquivR _).apply_symm_apply _
+    have hp : paramOfRepR (mkR m).1 (mkR m).2.1 (mkR m).2.2 = m := congrArg Subtype.val hq
+    have h := paramOfRepR_equiv_repOfMultisetR (mkR m).1 (mkR m).2.1 (mkR m).2.2
+    rwa [hp] at h
+  have hind_card : ∀ (m : Multiset IrredParamC),
+      ((indMultiset m).map IrredParamR.weight).sum = 2 * m.card := by
+    intro m
+    induction m using Multiset.induction_on with
+    | empty => simp [indMultiset]
+    | cons p m ih =>
+      have hbind : indMultiset (p ::ₘ m) = indParam p + indMultiset m :=
+        Multiset.cons_bind p m indParam
+      rw [hbind, Multiset.map_add, Multiset.sum_add, Multiset.card_cons, ih]
+      have hp : ((indParam p).map IrredParamR.weight).sum = 2 := by
+        by_cases h : p.1 = 0 <;> simp [indParam, h, IrredParamR.weight]
+      omega
+  have hmkC_add_equiv : ∀ (m₁ m₂ : Multiset IrredParamC),
+      Nonempty ((mkC (m₁ + m₂)).1.Equiv ((mkC m₁).1.prod (mkC m₂).1)) := by
+    intro m₁ m₂
+    obtain ⟨e⟩ := hmkC_equiv (m₁ + m₂)
+    obtain ⟨e₁⟩ := hmkC_equiv m₁
+    obtain ⟨e₂⟩ := hmkC_equiv m₂
+    exact ⟨e.trans ((repOfMultisetC_add_equiv m₁ m₂).symm.trans (prodEquivCongr e₁.symm e₂.symm))⟩
+  have hmkR_add_equiv : ∀ (m₁ m₂ : Multiset IrredParamR),
+      Nonempty ((mkR (m₁ + m₂)).1.Equiv ((mkR m₁).1.prod (mkR m₂).1)) := by
+    intro m₁ m₂
+    obtain ⟨e⟩ := hmkR_equiv (m₁ + m₂)
+    obtain ⟨e₁⟩ := hmkR_equiv m₁
+    obtain ⟨e₂⟩ := hmkR_equiv m₂
+    exact ⟨e.trans ((repOfMultisetR_add_equiv m₁ m₂).symm.trans (prodEquivCongr e₁.symm e₂.symm))⟩
+  have hmkR_ind_equiv : ∀ (m : Multiset IrredParamC),
+      Nonempty ((mkR (indMultiset m)).1.Equiv
+        (Representation.ind complexToRealWeil (mkC m).1)) := by
+    intro m
+    obtain ⟨eR⟩ := hmkR_equiv (indMultiset m)
+    obtain ⟨eC⟩ := hmkC_equiv m
+    have hperm : (m.toList.flatMap indParamList).Perm (indMultiset m).toList := by
+      rw [← Multiset.coe_eq_coe, Multiset.coe_toList, indMultiset]
+      calc Multiset.ofList (m.toList.flatMap indParamList)
+          = (Multiset.ofList m.toList).bind (fun p => Multiset.ofList (indParamList p)) := by
+              rw [← Multiset.coe_bind]
+        _ = m.bind indParam := by
+              rw [Multiset.coe_toList]
+              congr 1; funext p; exact coe_indParamList p
+    obtain ⟨ep⟩ := repListR_perm_equiv hperm
+    exact ⟨eR.trans (ep.symm.trans ((repListC_ind_equiv m.toList).symm.trans
+      (indEquivCongr complexToRealWeil eC.symm)))⟩
+  have hmkC_one_equiv : ∀ (p : IrredParamC), Nonempty ((mkC {p}).1.Equiv (repC p.1 p.2)) := by
+    intro p
+    obtain ⟨e⟩ := hmkC_equiv {p}
+    have hperm : ([p]).Perm ({p} : Multiset IrredParamC).toList := by
+      rw [← Multiset.coe_eq_coe, Multiset.coe_toList]; rfl
+    obtain ⟨ep⟩ := repListC_perm_equiv hperm
+    have h1 : (repListC [p]).2.Equiv (repC p.1 p.2) :=
+      (repConsC_equiv_prod p.1 p.2 (Representation.trivial ℂ ComplexWeil (Fin 0 → ℂ))).trans <|
+        Representation.Equiv.mk
+          { toFun := fun q => q.1
+            map_add' := fun _ _ => rfl
+            map_smul' := fun _ _ => rfl
+            invFun := fun c => (c, 0)
+            left_inv := fun q => Prod.ext rfl (Subsingleton.elim _ _)
+            right_inv := fun _ => rfl }
+          (fun _ => by apply LinearMap.ext; rintro ⟨_, _⟩; rfl)
+    exact ⟨e.trans (ep.symm.trans h1)⟩
+  have hmkR_one_equiv : ∀ (δ : ZMod 2) (t : ℂ),
+      Nonempty ((mkR {Sum.inl (δ, t)}).1.Equiv (repR1 δ t)) := by
+    intro δ t
+    obtain ⟨e⟩ := hmkR_equiv {Sum.inl (δ, t)}
+    have hperm : ([Sum.inl (δ, t)]).Perm ({Sum.inl (δ, t)} : Multiset IrredParamR).toList := by
+      rw [← Multiset.coe_eq_coe, Multiset.coe_toList]; rfl
+    obtain ⟨ep⟩ := repListR_perm_equiv hperm
+    have h1 : (repListR [Sum.inl (δ, t)]).2.Equiv (repR1 δ t) :=
+      (repConsR1_equiv_prod δ t (Representation.trivial ℂ RealWeil (Fin 0 → ℂ))).trans <|
+        Representation.Equiv.mk
+          { toFun := fun q => q.1
+            map_add' := fun _ _ => rfl
+            map_smul' := fun _ _ => rfl
+            invFun := fun c => (c, 0)
+            left_inv := fun q => Prod.ext rfl (Subsingleton.elim _ _)
+            right_inv := fun _ => rfl }
+          (fun _ => by apply LinearMap.ext; rintro ⟨_, _⟩; rfl)
+    exact ⟨e.trans (ep.symm.trans h1)⟩
+  have hcastLC : ∀ {d₁ d₂ : ℕ} (h : d₁ = d₂) (ρ : SemisimpleRepC d₁) (s : ℂ),
+      L'C (cast (congrArg SemisimpleRepC h) ρ) s = L'C ρ s := by
+    rintro d _ rfl ρ s; rfl
+  have hcastEC : ∀ {d₁ d₂ : ℕ} (h : d₁ = d₂) (ρ : SemisimpleRepC d₁) (s : ℂ) (u : ℂˣ),
+      eps'C (cast (congrArg SemisimpleRepC h) ρ) s u = eps'C ρ s u := by
+    rintro d _ rfl ρ s u; rfl
+  have hcastLR : ∀ {d₁ d₂ : ℕ} (h : d₁ = d₂) (ρ : SemisimpleRepR d₁) (s : ℂ),
+      L'R (cast (congrArg SemisimpleRepR h) ρ) s = L'R ρ s := by
+    rintro d _ rfl ρ s; rfl
+  have hcastER : ∀ {d₁ d₂ : ℕ} (h : d₁ = d₂) (ρ : SemisimpleRepR d₁) (s : ℂ) (u : ℝˣ),
+      eps'R (cast (congrArg SemisimpleRepR h) ρ) s u = eps'R ρ s u := by
+    rintro d _ rfl ρ s u; rfl
+  have hcastEqC : ∀ {d₁ d₂ : ℕ} (h : d₁ = d₂) (ρ₁ : SemisimpleRepC d₁) (σ : Representation ℂ ComplexWeil (Fin d₂ → ℂ)),
+      Nonempty (ρ₁.1.Equiv σ) → Nonempty ((cast (congrArg SemisimpleRepC h) ρ₁).1.Equiv σ) := by
+    rintro d _ rfl ρ₁ σ he; exact he
+  have hcastEqR : ∀ {d₁ d₂ : ℕ} (h : d₁ = d₂) (ρ₁ : SemisimpleRepR d₁) (σ : Representation ℂ RealWeil (Fin d₂ → ℂ)),
+      Nonempty (ρ₁.1.Equiv σ) → Nonempty ((cast (congrArg SemisimpleRepR h) ρ₁).1.Equiv σ) := by
+    rintro d _ rfl ρ₁ σ he; exact he
+  have hcastEqC' : ∀ {d₁ d₂ : ℕ} (h : d₁ = d₂) (ρ₁ : SemisimpleRepC d₁) {V : Type}
+      [AddCommGroup V] [Module ℂ V] (σ : Representation ℂ ComplexWeil V),
+      Nonempty (ρ₁.1.Equiv σ) → Nonempty ((cast (congrArg SemisimpleRepC h) ρ₁).1.Equiv σ) := by
+    rintro d _ rfl ρ₁ _ _ _ σ he; exact he
+  have hcastEqR' : ∀ {d₁ d₂ : ℕ} (h : d₁ = d₂) (ρ₁ : SemisimpleRepR d₁) {V : Type}
+      [AddCommGroup V] [Module ℂ V] (σ : Representation ℂ RealWeil V),
+      Nonempty (ρ₁.1.Equiv σ) → Nonempty ((cast (congrArg SemisimpleRepR h) ρ₁).1.Equiv σ) := by
+    rintro d _ rfl ρ₁ _ _ _ σ he; exact he
+  have hLC_one_m : ∀ (p : IrredParamC) s, L'C (mkC {p}) s = LFactorIrredC p.1 p.2 s := by
+    intro p s
+    have h1 : ({p} : Multiset IrredParamC).card = 1 := Multiset.card_singleton p
+    rw [← hcastLC h1 (mkC {p}) s]
+    exact hLC_one p.1 p.2 (cast (congrArg SemisimpleRepC h1) (mkC {p}))
+      (hcastEqC' h1 (mkC {p}) (repC p.1 p.2) (hmkC_one_equiv p)) s
+  have hEC_one_m : ∀ (p : IrredParamC) s a, eps'C (mkC {p}) s a = epsFactorIrredC p.1 p.2 s a := by
+    intro p s a
+    have h1 : ({p} : Multiset IrredParamC).card = 1 := Multiset.card_singleton p
+    rw [← hcastEC h1 (mkC {p}) s a]
+    exact hEC_one p.1 p.2 (cast (congrArg SemisimpleRepC h1) (mkC {p}))
+      (hcastEqC' h1 (mkC {p}) (repC p.1 p.2) (hmkC_one_equiv p)) s a
+  have hLR_one_m : ∀ (δ : ZMod 2) (t : ℂ) s,
+      L'R (mkR {Sum.inl (δ, t)}) s = LFactorIrredR1 δ t s := by
+    intro δ t s
+    have h1 : (({Sum.inl (δ, t)} : Multiset IrredParamR).map IrredParamR.weight).sum = 1 := by
+      simp [IrredParamR.weight]
+    rw [← hcastLR h1 (mkR {Sum.inl (δ, t)}) s]
+    exact hLR_one δ t (cast (congrArg SemisimpleRepR h1) (mkR {Sum.inl (δ, t)}))
+      (hcastEqR' h1 (mkR {Sum.inl (δ, t)}) (repR1 δ t) (hmkR_one_equiv δ t)) s
+  have hER_one_m : ∀ (δ : ZMod 2) (t : ℂ) s a,
+      eps'R (mkR {Sum.inl (δ, t)}) s a = epsFactorIrredR1 δ t s a := by
+    intro δ t s a
+    have h1 : (({Sum.inl (δ, t)} : Multiset IrredParamR).map IrredParamR.weight).sum = 1 := by
+      simp [IrredParamR.weight]
+    rw [← hcastER h1 (mkR {Sum.inl (δ, t)}) s a]
+    exact hER_one δ t (cast (congrArg SemisimpleRepR h1) (mkR {Sum.inl (δ, t)}))
+      (hcastEqR' h1 (mkR {Sum.inl (δ, t)}) (repR1 δ t) (hmkR_one_equiv δ t)) s a
+  have hLC_add : ∀ (m₁ m₂ : Multiset IrredParamC) s,
+      L'C (mkC (m₁ + m₂)) s = L'C (mkC m₁) s * L'C (mkC m₂) s := by
+    intro m₁ m₂ s
+    have hc : (m₁ + m₂).card = m₁.card + m₂.card := Multiset.card_add m₁ m₂
+    rw [← hcastLC hc (mkC (m₁ + m₂)) s]
+    exact hLC_prod (mkC m₁) (mkC m₂) (cast (congrArg SemisimpleRepC hc) (mkC (m₁ + m₂)))
+      (hcastEqC' hc (mkC (m₁ + m₂)) ((mkC m₁).1.prod (mkC m₂).1) (hmkC_add_equiv m₁ m₂)) s
+  have hEC_add : ∀ (m₁ m₂ : Multiset IrredParamC) s a,
+      eps'C (mkC (m₁ + m₂)) s a = eps'C (mkC m₁) s a * eps'C (mkC m₂) s a := by
+    intro m₁ m₂ s a
+    have hc : (m₁ + m₂).card = m₁.card + m₂.card := Multiset.card_add m₁ m₂
+    rw [← hcastEC hc (mkC (m₁ + m₂)) s a]
+    exact hEC_prod (mkC m₁) (mkC m₂) (cast (congrArg SemisimpleRepC hc) (mkC (m₁ + m₂)))
+      (hcastEqC' hc (mkC (m₁ + m₂)) ((mkC m₁).1.prod (mkC m₂).1) (hmkC_add_equiv m₁ m₂)) s a
+  have hLR_add : ∀ (m₁ m₂ : Multiset IrredParamR) s,
+      L'R (mkR (m₁ + m₂)) s = L'R (mkR m₁) s * L'R (mkR m₂) s := by
+    intro m₁ m₂ s
+    have hc : ((m₁ + m₂).map IrredParamR.weight).sum =
+        (m₁.map IrredParamR.weight).sum + (m₂.map IrredParamR.weight).sum := by
+      simp [Multiset.map_add, Multiset.sum_add]
+    rw [← hcastLR hc (mkR (m₁ + m₂)) s]
+    exact hLR_prod (mkR m₁) (mkR m₂) (cast (congrArg SemisimpleRepR hc) (mkR (m₁ + m₂)))
+      (hcastEqR' hc (mkR (m₁ + m₂)) ((mkR m₁).1.prod (mkR m₂).1) (hmkR_add_equiv m₁ m₂)) s
+  have hER_add : ∀ (m₁ m₂ : Multiset IrredParamR) s a,
+      eps'R (mkR (m₁ + m₂)) s a = eps'R (mkR m₁) s a * eps'R (mkR m₂) s a := by
+    intro m₁ m₂ s a
+    have hc : ((m₁ + m₂).map IrredParamR.weight).sum =
+        (m₁.map IrredParamR.weight).sum + (m₂.map IrredParamR.weight).sum := by
+      simp [Multiset.map_add, Multiset.sum_add]
+    rw [← hcastER hc (mkR (m₁ + m₂)) s a]
+    exact hER_prod (mkR m₁) (mkR m₂) (cast (congrArg SemisimpleRepR hc) (mkR (m₁ + m₂)))
+      (hcastEqR' hc (mkR (m₁ + m₂)) ((mkR m₁).1.prod (mkR m₂).1) (hmkR_add_equiv m₁ m₂)) s a
+  have hL_ind_m : ∀ (m : Multiset IrredParamC) s, L'R (mkR (indMultiset m)) s = L'C (mkC m) s := by
+    intro m s
+    have hc := hind_card m
+    rw [← hcastLR hc (mkR (indMultiset m)) s]
+    exact hL_ind (mkC m) (cast (congrArg SemisimpleRepR hc) (mkR (indMultiset m)))
+      (hcastEqR' hc (mkR (indMultiset m)) (Representation.ind complexToRealWeil (mkC m).1)
+        (hmkR_ind_equiv m)) s
+  have hE_ind0_m : ∀ (m₁ m₂ : Multiset IrredParamC) (_ : m₁.card = m₂.card) s a,
+      eps'R (mkR (indMultiset m₁)) s a / eps'R (mkR (indMultiset m₂)) s a =
+      eps'C (mkC m₁) s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) /
+        eps'C (mkC m₂) s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) := by
+    intro m₁ m₂ hcard s a
+    have hc₁ := hind_card m₁
+    have hc₂ : ((indMultiset m₂).map IrredParamR.weight).sum = 2 * m₁.card := by
+      rw [hind_card m₂, hcard]
+    have he₁ := hcastEqR' hc₁ (mkR (indMultiset m₁))
+      (Representation.ind complexToRealWeil (mkC m₁).1) (hmkR_ind_equiv m₁)
+    have hcast_ind : ∀ {d₁ d₂ : ℕ} (h : d₁ = d₂) (ρ : SemisimpleRepC d₁)
+        (ρind : SemisimpleRepR (2 * d₂)),
+        Nonempty (ρind.1.Equiv (Representation.ind complexToRealWeil ρ.1)) →
+        Nonempty (ρind.1.Equiv (Representation.ind complexToRealWeil
+          (cast (congrArg SemisimpleRepC h) ρ).1)) := by
+      rintro d _ rfl ρ ρind he; exact he
+    have he₂ := hcast_ind hcard.symm (mkC m₂)
+      (cast (congrArg SemisimpleRepR hc₂) (mkR (indMultiset m₂)))
+      (hcastEqR' hc₂ (mkR (indMultiset m₂))
+        (Representation.ind complexToRealWeil (mkC m₂).1) (hmkR_ind_equiv m₂))
+    have hres := hE_ind0 (mkC m₁) (cast (congrArg SemisimpleRepC hcard.symm) (mkC m₂))
+      (cast (congrArg SemisimpleRepR hc₁) (mkR (indMultiset m₁)))
+      (cast (congrArg SemisimpleRepR hc₂) (mkR (indMultiset m₂)))
+      he₁ he₂ s a
+    rw [hcastER hc₁, hcastER hc₂, hcastEC hcard.symm] at hres; exact hres
+  have hLC_m : ∀ (m : Multiset IrredParamC) s, L'C (mkC m) s = LFactorMultisetC m s := by
     intro m s
     induction m using Multiset.induction_on with
-    | empty => exact hLC_zero s
+    | empty => exact hLC_zero (mkC 0) s
     | cons p m ih =>
-      have hcons : p ::ₘ m = {p} + m := (Multiset.singleton_add p m).symm
-      rw [show L'C (Quotient.out (semisimpleParamEquivC (p ::ₘ m).card |>.symm ⟨p ::ₘ m, rfl⟩)) s =
-          L'C (Quotient.out (semisimpleParamEquivC ({p} + m).card |>.symm ⟨{p} + m, rfl⟩)) s by
-        congr!, hLC_add {p} m s, hLC_one p s, ih]
+      rw [show L'C (mkC (p ::ₘ m)) s = L'C (mkC ({p} + m)) s by congr!,
+        hLC_add {p} m s, hLC_one_m p s, ih]
       simp [LFactorMultisetC_cons]
-  have hEC_m : ∀ (m : Multiset IrredParamC) s a,
-      eps'C (Quotient.out (semisimpleParamEquivC m.card |>.symm ⟨m, rfl⟩)) s a =
-        epsFactorMultisetC m s a := by
+  have hEC_m : ∀ (m : Multiset IrredParamC) s a, eps'C (mkC m) s a = epsFactorMultisetC m s a := by
     intro m s a
     induction m using Multiset.induction_on with
-    | empty => exact hEC_zero s a
+    | empty => exact hEC_zero (mkC 0) s a
     | cons p m ih =>
-      rw [show eps'C (Quotient.out (semisimpleParamEquivC (p ::ₘ m).card |>.symm ⟨p ::ₘ m, rfl⟩)) s a =
-          eps'C (Quotient.out (semisimpleParamEquivC ({p} + m).card |>.symm ⟨{p} + m, rfl⟩)) s a by
-        congr!, hEC_add {p} m s a, hEC_one p s a, ih]
+      rw [show eps'C (mkC (p ::ₘ m)) s a = eps'C (mkC ({p} + m)) s a by congr!,
+        hEC_add {p} m s a, hEC_one_m p s a, ih]
       simp [epsFactorMultisetC_cons]
   have hR_eq : ∀ {m₁ m₂ : Multiset IrredParamR} (_ : m₁ = m₂) (s : ℂ),
-      L'R (Quotient.out (semisimpleParamEquivR (m₁.map IrredParamR.weight).sum |>.symm ⟨m₁, rfl⟩)) s =
-        L'R (Quotient.out (semisimpleParamEquivR (m₂.map IrredParamR.weight).sum |>.symm ⟨m₂, rfl⟩)) s := by
-    rintro m _ rfl s; rfl
+      L'R (mkR m₁) s = L'R (mkR m₂) s := by rintro m _ rfl s; rfl
   have hER_eq : ∀ {m₁ m₂ : Multiset IrredParamR} (_ : m₁ = m₂) (s : ℂ) (a : ℝˣ),
-      eps'R (Quotient.out (semisimpleParamEquivR (m₁.map IrredParamR.weight).sum |>.symm ⟨m₁, rfl⟩)) s a =
-        eps'R (Quotient.out (semisimpleParamEquivR (m₂.map IrredParamR.weight).sum |>.symm ⟨m₂, rfl⟩)) s a := by
-    rintro m _ rfl s a; rfl
-  have hLR_m : ∀ (m : Multiset IrredParamR) s,
-      L'R (Quotient.out (semisimpleParamEquivR (m.map IrredParamR.weight).sum |>.symm ⟨m, rfl⟩)) s =
-        LFactorMultisetR m s := by
+      eps'R (mkR m₁) s a = eps'R (mkR m₂) s a := by rintro m _ rfl s a; rfl
+  have hLR_m : ∀ (m : Multiset IrredParamR) s, L'R (mkR m) s = LFactorMultisetR m s := by
     intro m s
     induction m using Multiset.induction_on with
-    | empty => exact hLR_zero s
+    | empty => exact hLR_zero (mkR 0) s
     | cons p m ih =>
       rw [hR_eq (show p ::ₘ m = {p} + m from (Multiset.singleton_add p m).symm) s,
         hLR_add {p} m s, ih, LFactorMultisetR_cons]
       congr 1
       cases p with
-      | inl dt => exact hLR_one dt.1 dt.2 s
+      | inl dt => exact hLR_one_m dt.1 dt.2 s
       | inr nt =>
         have hi : indMultiset {((nt.1 : ℤ), nt.2)} = {Sum.inr nt} := by
           simp only [indMultiset, Multiset.singleton_bind, indParam,
             Int.natCast_eq_zero, PNat.ne_zero, ↓reduceDIte]
           exact congrArg (fun x => ({Sum.inr x} : Multiset IrredParamR))
             (Prod.ext (PNat.eq (Int.natAbs_natCast nt.1)) rfl)
-        have hind := hL_ind {((nt.1 : ℤ), nt.2)} s
-        rw [hLC_one _ s] at hind
+        have hind := hL_ind_m {((nt.1 : ℤ), nt.2)} s
+        rw [hLC_one_m ((nt.1 : ℤ), nt.2) s] at hind
         rw [hR_eq hi.symm s, hind]; simp [LFactorIrredR, LFactorIrredR2, LFactorIrredC]
-  have hER_m : ∀ (m : Multiset IrredParamR) s a,
-      eps'R (Quotient.out (semisimpleParamEquivR (m.map IrredParamR.weight).sum |>.symm ⟨m, rfl⟩)) s a =
-        epsFactorMultisetR m s a := by
+  have hER_m : ∀ (m : Multiset IrredParamR) s a, eps'R (mkR m) s a = epsFactorMultisetR m s a := by
     intro m s a
     induction m using Multiset.induction_on with
-    | empty => exact hER_zero s a
+    | empty => exact hER_zero (mkR 0) s a
     | cons p m ih =>
       rw [hER_eq (show p ::ₘ m = {p} + m from (Multiset.singleton_add p m).symm) s a,
         hER_add {p} m s a, ih, epsFactorMultisetR_cons]
       congr 1
       cases p with
-      | inl dt => exact hER_one dt.1 dt.2 s a
+      | inl dt => exact hER_one_m dt.1 dt.2 s a
       | inr nt =>
         let p₁ : IrredParamC := ((nt.1 : ℤ), nt.2)
         let p₀ : IrredParamC := (0, 0)
-        have hind := hE_ind0 {p₁} {p₀} (by simp) s a
-        rw [hEC_one p₁ s _, hEC_one p₀ s _] at hind
+        have hind := hE_ind0_m {p₁} {p₀} (by simp) s a
+        rw [hEC_one_m p₁ s _, hEC_one_m p₀ s _] at hind
         have hi₁ : indMultiset {p₁} = {Sum.inr nt} := by
           simp only [indMultiset, Multiset.singleton_bind, p₁, indParam,
             Int.natCast_eq_zero, PNat.ne_zero, ↓reduceDIte]
@@ -1666,10 +3144,10 @@ theorem localFactors_unique
             (Prod.ext (PNat.eq (Int.natAbs_natCast nt.1)) rfl)
         have hi₀ : indMultiset {p₀} = {Sum.inl (0, 0)} + {Sum.inl (1, 0)} := by
           simp [indMultiset, indParam, p₀]
-        have hval₀ : eps'R (Quotient.out (semisimpleParamEquivR ((indMultiset {p₀}).map IrredParamR.weight).sum |>.symm
-              ⟨indMultiset {p₀}, rfl⟩)) s a =
+        have hval₀ : eps'R (mkR (indMultiset {p₀})) s a =
             epsFactorIrredR1 0 0 s a * epsFactorIrredR1 1 0 s a := by
-          rw [hER_eq hi₀ s a, hER_add, hER_one, hER_one]
+          rw [hER_eq hi₀ s a, hER_add,
+            hER_one_m 0 0, hER_one_m 1 0]
         rw [hER_eq hi₁.symm s a]
         rw [hval₀, epsFactorIrredR1_pair_eq_lambda_mul_epsFactorIrredC 0 s a] at hind
         have hden_ne : langlandsLambda a * epsFactorIrredC 0 0 s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) ≠ 0 :=
@@ -1683,57 +3161,46 @@ theorem localFactors_unique
             langlandsLambda a * epsFactorIrredC p₁.1 p₁.2 s (Units.map (Complex.ofRealHom : ℝ →* ℂ) a) by
           field_simp [h0_ne]]
         exact epsFactorIrredR2_eq_lambda_mul_epsFactorIrredC (nt.1 : ℤ) nt.2 s a
-  -- Transport from canonical `Quotient.out` to arbitrary `ρ : SemisimpleRepC d` / `SemisimpleRepR d`.
   have hrepC : ∀ {d : ℕ} (ρ : SemisimpleRepC d),
       ∃ (heq : (paramOfRepC ρ.1 ρ.2.1 ρ.2.2).card = d),
-        Nonempty (ρ.1.Equiv (Quotient.out (semisimpleParamEquivC d |>.symm ⟨paramOfRepC ρ.1 ρ.2.1 ρ.2.2, heq⟩)).1) := by
+        Nonempty (ρ.1.Equiv (mkC (paramOfRepC ρ.1 ρ.2.1 ρ.2.2)).1) := by
     intro d ρ
     let m := semisimpleParamEquivC d (Quotient.mk _ ρ)
     have hm_eq : m.1 = paramOfRepC ρ.1 ρ.2.1 ρ.2.2 := rfl
     refine ⟨hm_eq ▸ m.2, ?_⟩
-    have hq : Quotient.mk (instSetoidSemisimpleRepC d)
-        (Quotient.out (semisimpleParamEquivC d |>.symm ⟨paramOfRepC ρ.1 ρ.2.1 ρ.2.2, hm_eq ▸ m.2⟩)) =
-        Quotient.mk _ ρ := by
-      rw [Quotient.out_eq]
-      exact (semisimpleParamEquivC d).symm_apply_apply (Quotient.mk _ ρ)
-    exact (Quotient.exact hq).elim fun e => ⟨e.symm⟩
+    obtain ⟨eρ⟩ := paramOfRepC_equiv_repOfMultisetC ρ.1 ρ.2.1 ρ.2.2
+    obtain ⟨em⟩ := hmkC_equiv (paramOfRepC ρ.1 ρ.2.1 ρ.2.2)
+    exact ⟨eρ.trans em.symm⟩
   have hrepR : ∀ {d : ℕ} (ρ : SemisimpleRepR d),
       ∃ (heq : ((paramOfRepR ρ.1 ρ.2.1 ρ.2.2).map IrredParamR.weight).sum = d),
-        Nonempty (ρ.1.Equiv (Quotient.out (semisimpleParamEquivR d |>.symm ⟨paramOfRepR ρ.1 ρ.2.1 ρ.2.2, heq⟩)).1) := by
+        Nonempty (ρ.1.Equiv (mkR (paramOfRepR ρ.1 ρ.2.1 ρ.2.2)).1) := by
     intro d ρ
     let m := semisimpleParamEquivR d (Quotient.mk _ ρ)
     have hm_eq : m.1 = paramOfRepR ρ.1 ρ.2.1 ρ.2.2 := rfl
     refine ⟨hm_eq ▸ m.2, ?_⟩
-    have hq : Quotient.mk (instSetoidSemisimpleRepR d)
-        (Quotient.out (semisimpleParamEquivR d |>.symm ⟨paramOfRepR ρ.1 ρ.2.1 ρ.2.2, hm_eq ▸ m.2⟩)) =
-        Quotient.mk _ ρ := by
-      rw [Quotient.out_eq]
-      exact (semisimpleParamEquivR d).symm_apply_apply (Quotient.mk _ ρ)
-    exact (Quotient.exact hq).elim fun e => ⟨e.symm⟩
+    obtain ⟨eρ⟩ := paramOfRepR_equiv_repOfMultisetR ρ.1 ρ.2.1 ρ.2.2
+    obtain ⟨em⟩ := hmkR_equiv (paramOfRepR ρ.1 ρ.2.1 ρ.2.2)
+    exact ⟨eρ.trans em.symm⟩
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro d ρ s
     obtain ⟨heq, he⟩ := hrepC ρ
-    rw [hLC_inv _ _ he s]
-    unfold LFactorC
-    generalize hm : paramOfRepC ρ.1 ρ.2.1 ρ.2.2 = m at heq he ⊢
-    subst heq; exact hLC_m m s
+    have he' : Nonempty (ρ.1.Equiv (cast (congrArg SemisimpleRepC heq) (mkC _)).1) :=
+      (hcastEqC heq (mkC _) ρ.1 (let ⟨e⟩ := he; ⟨e.symm⟩)).map (·.symm)
+    rw [hLC_inv ρ _ he' s, hcastLC heq, hLC_m]; rfl
   · intro d ρ s
     obtain ⟨heq, he⟩ := hrepR ρ
-    rw [hLR_inv _ _ he s]
-    unfold LFactorR
-    generalize hm : paramOfRepR ρ.1 ρ.2.1 ρ.2.2 = m at heq he ⊢
-    subst heq; exact hLR_m m s
+    have he' : Nonempty (ρ.1.Equiv (cast (congrArg SemisimpleRepR heq) (mkR _)).1) :=
+      (hcastEqR heq (mkR _) ρ.1 (let ⟨e⟩ := he; ⟨e.symm⟩)).map (·.symm)
+    rw [hLR_inv ρ _ he' s, hcastLR heq, hLR_m]; rfl
   · intro d ρ s a
     obtain ⟨heq, he⟩ := hrepC ρ
-    rw [hEC_inv _ _ he s a]
-    unfold epsFactorC
-    generalize hm : paramOfRepC ρ.1 ρ.2.1 ρ.2.2 = m at heq he ⊢
-    subst heq; exact hEC_m m s a
+    have he' : Nonempty (ρ.1.Equiv (cast (congrArg SemisimpleRepC heq) (mkC _)).1) :=
+      (hcastEqC heq (mkC _) ρ.1 (let ⟨e⟩ := he; ⟨e.symm⟩)).map (·.symm)
+    rw [hEC_inv ρ _ he' s a, hcastEC heq, hEC_m]; rfl
   · intro d ρ s a
     obtain ⟨heq, he⟩ := hrepR ρ
-    rw [hER_inv _ _ he s a]
-    unfold epsFactorR
-    generalize hm : paramOfRepR ρ.1 ρ.2.1 ρ.2.2 = m at heq he ⊢
-    subst heq; exact hER_m m s a
+    have he' : Nonempty (ρ.1.Equiv (cast (congrArg SemisimpleRepR heq) (mkR _)).1) :=
+      (hcastEqR heq (mkR _) ρ.1 (let ⟨e⟩ := he; ⟨e.symm⟩)).map (·.symm)
+    rw [hER_inv ρ _ he' s a, hcastER heq, hER_m]; rfl
 
 end TruthMines.Core.NumberTheory.Automorphic.ArchimedeanWeil

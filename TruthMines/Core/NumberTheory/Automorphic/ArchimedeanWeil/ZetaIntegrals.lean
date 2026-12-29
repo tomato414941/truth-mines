@@ -25,7 +25,8 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module defines the self-dual additive Haar measures, scaled Fourier
 transforms, standard Gaussian-polynomial test functions, and multiplicative
-local zeta integrals over `ℝ` and `ℂ`, and proves Theorem 3.7(1)–(2) following:
+local zeta integrals over `ℝ` and `ℂ`, and proves explicit Mellin–Gamma evaluations and
+the local functional equation on the convergence strip following:
 
 * J. Tate, *Fourier analysis in number fields, and Hecke's zeta-functions*
   (1950), Ch. XV, §2.5.
@@ -67,7 +68,8 @@ noncomputable def fourierC (a : ℂˣ) (f : ℂ → ℂ) (w : ℂ) : ℂ :=
   ∫ z : ℂ, f z * psiCScale a (z * w) ∂(selfDualAddC a)
 
 lemma fourierR_eq_integral_volume (a : ℝˣ) (f : ℝ → ℂ) (y : ℝ) :
-    fourierR a f y = (Real.sqrt |(a : ℝ)| : ℂ) * ∫ x : ℝ, f x * psiR ((a : ℝ) * x * y) := by
+    fourierR a f y = (Real.sqrt |(a : ℝ)| : ℂ) *
+      ∫ x : ℝ, f x * TruthMines.Core.NumberTheory.Arith.Thesis.phase ((a : ℝ) * x * y) := by
   rw [fourierR, selfDualAddR, integral_smul_measure (μ := (volume : Measure ℝ)),
     ENNReal.toReal_ofReal (Real.sqrt_nonneg _), Complex.real_smul]
   congr 1; refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
@@ -117,17 +119,18 @@ noncomputable def stdTestC (n : ℤ) (z : ℂ) : ℂ :=
 
 /-! ### Explicit Fourier transforms of `stdTestR` and `stdTestC` -/
 
-/-- `∫_ℝ e^{-π x² + 2πi x y} dx = e^{-π y²}` (Theorem 3.7(1), `δ = 0`). -/
+/-- `∫_ℝ e^{-π x² + 2πi x y} dx = e^{-π y²}` (Tate 1950, §2.5; `δ = 0`). -/
 theorem fourierR_stdTestR_zero (y : ℝ) :
     fourierR 1 (stdTestR 0) y = stdTestR 0 y := by
   rw [fourierR_eq_integral_volume]
   simp only [Units.val_one, abs_one, Real.sqrt_one, Complex.ofReal_one, one_mul,
     stdTestR, ZMod.val_zero, pow_zero]
-  have hrew : (fun x : ℝ => Complex.exp (-Real.pi * (x : ℂ) ^ 2) * psiR (x * y)) =
+  have hrew : (fun x : ℝ => Complex.exp (-Real.pi * (x : ℂ) ^ 2) *
+        TruthMines.Core.NumberTheory.Arith.Thesis.phase (x * y)) =
       fun x : ℝ => Complex.exp (-Real.pi * (y : ℂ) ^ 2) *
         Complex.exp (-(Real.pi : ℂ) * ((x : ℂ) + (-y : ℝ) * Complex.I) ^ 2) := by
     ext x
-    rw [psiR_apply, ← Complex.exp_add, ← Complex.exp_add]
+    rw [TruthMines.Core.NumberTheory.Arith.Thesis.phase_def, ← Complex.exp_add, ← Complex.exp_add]
     congr 1; push_cast; ring_nf; rw [Complex.I_sq]; ring
   rw [hrew, integral_const_mul,
     GaussianFourier.integral_cexp_neg_mul_sq_add_real_mul_I (b := (Real.pi : ℂ))
@@ -135,7 +138,7 @@ theorem fourierR_stdTestR_zero (y : ℝ) :
   have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
   simp [mul_comm]
 
-/-- `∫_ℝ x e^{-π x² + 2πi x y} dx = i y e^{-π y²}` (Theorem 3.7(1), `δ = 1`). -/
+/-- `∫_ℝ x e^{-π x² + 2πi x y} dx = i y e^{-π y²}` (Tate 1950, §2.5; `δ = 1`). -/
 theorem fourierR_stdTestR_one (y : ℝ) :
     fourierR 1 (stdTestR 1) y = Complex.I * stdTestR 1 y := by
   -- Differentiate `∫ e^{-π x² + 2πi x t} dx = e^{-π t²}` with respect to `t` at `y`.
@@ -146,7 +149,8 @@ theorem fourierR_stdTestR_one (y : ℝ) :
     simp only [Units.val_one, abs_one, Real.sqrt_one, Complex.ofReal_one, one_mul,
       stdTestR, ZMod.val_zero, pow_zero] at h0
     convert h0 using 2
-    ext x; rw [psiR_apply, ← Complex.exp_add]; congr 1; push_cast; ring
+    ext x; rw [TruthMines.Core.NumberTheory.Arith.Thesis.phase_def, ← Complex.exp_add]
+    congr 1; push_cast; ring
   let F : ℝ → ℝ → ℂ := fun t x =>
     Complex.exp (-Real.pi * (x : ℂ) ^ 2 + 2 * Real.pi * Complex.I * x * t)
   let F' : ℝ → ℝ → ℂ := fun t x =>
@@ -230,9 +234,9 @@ theorem fourierR_stdTestR_one (y : ℝ) :
     simp only [Units.val_one, abs_one, Real.sqrt_one, Complex.ofReal_one, one_mul,
       stdTestR, ZMod.val_one, pow_one, ← integral_const_mul]
     refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
-    simp only [F', F, psiR_apply]
+    simp only [F', F, TruthMines.Core.NumberTheory.Arith.Thesis.phase_def]
     rw [show (x : ℂ) * Complex.exp (-Real.pi * (x : ℂ) ^ 2) *
-        Complex.exp (2 * Real.pi * Complex.I * ((x * y : ℝ) : ℂ)) =
+        Complex.exp (((2 * Real.pi * (x * y) : ℝ) : ℂ) * Complex.I) =
         (x : ℂ) * Complex.exp (-Real.pi * (x : ℂ) ^ 2 + 2 * Real.pi * Complex.I * x * y) by
       rw [mul_assoc, ← Complex.exp_add]; congr 2; push_cast; ring]
     ring
@@ -647,7 +651,8 @@ private lemma fourierC_conj_pow (k : ℕ) (w : ℂ) :
     have hcz : conj z = (z.re : ℂ) - Complex.I * z.im := by apply Complex.ext <;> simp
     have hns : (normAbsC z : ℂ) = (z.re : ℂ) ^ 2 + (z.im : ℂ) ^ 2 := by
       simp [normAbsC, Complex.normSq_apply]; ring
-    rw [hcz, hns, mul_assoc, psiC_apply, psiR_apply, ← Complex.exp_add]
+    rw [hcz, hns, mul_assoc, psiC_apply, TruthMines.Core.NumberTheory.Arith.Thesis.phase_def,
+      ← Complex.exp_add]
     congr 2
     simp only [Complex.mul_re]; push_cast; ring
   rw [heq_fn]
@@ -663,7 +668,7 @@ private lemma fourierC_conj_pow (k : ℕ) (w : ℂ) :
     congrArg (2 * ·) htr
   rw [hstep, hbase k w.re w.im, hw_eq, hnw]
 
-/-- `f̂_{n, ψ_{ℂ, 1}}(w) = i^{|n|} f_{-n}(w)` (Theorem 3.7(1), complex case). -/
+/-- `f̂_{n, ψ_{ℂ, 1}}(w) = i^{|n|} f_{-n}(w)` (Tate 1950, §2.5; complex case). -/
 theorem fourierC_stdTestC (n : ℤ) (w : ℂ) :
     fourierC 1 (stdTestC n) w = Complex.I ^ n.natAbs * stdTestC (-n) w := by
   rw [fourierC_eq_integral_volume]
@@ -723,7 +728,7 @@ noncomputable def zetaIntegralC (s : ℂ) (f : ℂ → ℂ) (χ : ℂˣ →* ℂ
   2 * ∫ z : ℂ, (if hz : z ≠ 0 then f z * (χ (Units.mk0 z hz) : ℂ) * ((normAbsC z : ℝ) : ℂ) ^ (s - 1) else 0)
 
 /-- Explicit Mellin–Gamma evaluation over `ℝ`:
-`Z(s, f_δ, η_{δ, t}) = Γ_ℝ(s + t + δ)` for `Re(s + t + δ) > 0` (Theorem 3.7(1)). -/
+`Z(s, f_δ, η_{δ, t}) = Γ_ℝ(s + t + δ)` for `Re(s + t + δ) > 0` (Tate 1950, §2.5). -/
 theorem zetaIntegralR_stdTestR (s t : ℂ) (δ : ZMod 2) (hre : 0 < (s + t + (δ.val : ℂ)).re) :
     zetaIntegralR s (stdTestR δ) (realChar δ t) = Complex.Gammaℝ (s + t + (δ.val : ℂ)) := by
   set w : ℂ := s + t + (δ.val : ℂ)
@@ -903,7 +908,7 @@ theorem zetaIntegralR_stdTestR (s t : ℂ) (δ : ZMod 2) (hre : 0 < (s + t + (δ
   rw [Complex.ofReal_exp, Complex.ofReal_neg]
 
 /-- Explicit Mellin–Gamma evaluation over `ℂ`:
-`Z(s, f_n, χ_{n, t}) = π Γ_ℂ(s + t + |n|/2)` for `Re(s + t + |n|/2) > 0` (Theorem 3.7(1))
+`Z(s, f_n, χ_{n, t}) = π Γ_ℂ(s + t + |n|/2)` for `Re(s + t + |n|/2) > 0` (Tate 1950, §2.5)
 with `d×z = 2 dx dy / |z|²`. (The positive constant `π` cancels in the local functional equation.) -/
 theorem zetaIntegralC_stdTestC (s t : ℂ) (n : ℤ)
     (hre : 0 < (s + t + (n.natAbs : ℂ) / 2).re) :
@@ -1289,10 +1294,10 @@ lemma zetaIntegralC_fourier_scale (s : ℂ) (a : ℂˣ) (f : ℂ → ℂ) (n : �
           ((normAbsC (a : ℂ))⁻¹ : ℝ)) * (2 * I) := by ring
     _ = (complexChar n (s + t - 1 / 2) a : ℂ) * (2 * I) := by rw [hfactor]
 
-/-! ### Explicit local functional equations on standard test functions (Theorem 3.7(1)) -/
+/-! ### Explicit local functional equations on standard test functions (Tate 1950, §2.5) -/
 
 /-- Explicit local functional equation on `stdTestR` for all `a ∈ ℝˣ` on the convergence strip
-`-(δ + Re τ) < Re s < 1 + δ - Re τ` (Theorem 3.7(1), real case). -/
+`-(δ + Re τ) < Re s < 1 + δ - Re τ` (Tate 1950, §2.5; real case). -/
 theorem zetaIntegralR_stdTestR_functional_eq (s τ : ℂ) (δ : ZMod 2) (a : ℝˣ)
     (h1 : 0 < (s + τ + (δ.val : ℂ)).re)
     (h2 : 0 < ((1 - s) + (-τ) + (δ.val : ℂ)).re) :
@@ -1314,7 +1319,7 @@ theorem zetaIntegralR_stdTestR_functional_eq (s τ : ℂ) (δ : ZMod 2) (a : ℝ
   field_simp [hL_ne]
 
 /-- Explicit local functional equation on `stdTestC` for all `a ∈ ℂˣ` on the convergence strip
-`-|n|/2 - Re τ < Re s < 1 + |n|/2 - Re τ` (Theorem 3.7(1), complex case). -/
+`-|n|/2 - Re τ < Re s < 1 + |n|/2 - Re τ` (Tate 1950, §2.5; complex case). -/
 theorem zetaIntegralC_stdTestC_functional_eq (s τ : ℂ) (n : ℤ) (a : ℂˣ)
     (h1 : 0 < (s + τ + (n.natAbs : ℂ) / 2).re)
     (h2 : 0 < ((1 - s) + (-τ) + ((-n).natAbs : ℂ) / 2).re) :
@@ -1360,22 +1365,13 @@ lemma fourierRSchwartz_apply (f : 𝓢(ℝ, ℂ)) (y : ℝ) :
   simp only [Units.val_one, abs_one, Real.sqrt_one, Complex.ofReal_one, one_mul]
   refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
   dsimp only
-  rw [psiR_apply, Circle.smul_def, smul_eq_mul, mul_comm (f x), Real.fourierChar_apply]
+  rw [TruthMines.Core.NumberTheory.Arith.Thesis.phase_def, Circle.smul_def, smul_eq_mul,
+    mul_comm (f x), Real.fourierChar_apply]
   congr 1; congr 1
   simp only [Real.inner_apply]; push_cast; ring
 
-/-- Standard real isometric linear equivalence `EuclideanSpace ℝ (Fin 2) ≃L[ℝ] ℂ`. -/
-noncomputable def euclid2ToComplex : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] ℂ :=
-  LinearEquiv.toContinuousLinearEquiv
-    { toFun := fun p => (p 0 : ℂ) + (p 1 : ℂ) * Complex.I
-      map_add' := fun p q => by apply Complex.ext <;> simp
-      map_smul' := fun r p => by apply Complex.ext <;> simp [Complex.real_smul]
-      invFun := fun z => WithLp.toLp 2 ![z.re, z.im]
-      left_inv := fun p => by ext i; fin_cases i <;> simp
-      right_inv := fun z => by apply Complex.ext <;> simp }
-
-private lemma euclid2ToComplex_measurePreserving :
-    MeasurePreserving euclid2ToComplex volume volume := by
+private lemma orthonormalBasisOneI_measurePreserving :
+    MeasurePreserving Complex.orthonormalBasisOneI.repr.symm volume volume := by
   let e1 : EuclideanSpace ℝ (Fin 2) ≃ᵐ (Fin 2 → ℝ) := (MeasurableEquiv.toLp 2 (Fin 2 → ℝ)).symm
   let e2 : (Fin 2 → ℝ) ≃ᵐ (ℝ × ℝ) := MeasurableEquiv.finTwoArrow
   let e3 : (ℝ × ℝ) ≃ᵐ ℂ := Complex.measurableEquivRealProd.symm
@@ -1385,19 +1381,22 @@ private lemma euclid2ToComplex_measurePreserving :
     volume_preserving_finTwoArrow ℝ
   have h3 : MeasurePreserving e3 volume volume :=
     Complex.volume_preserving_equiv_real_prod.symm _
-  have heq : (euclid2ToComplex : EuclideanSpace ℝ (Fin 2) → ℂ) = e3 ∘ e2 ∘ e1 := by
-    ext1 p; apply Complex.ext <;> simp [euclid2ToComplex, e1, e2, e3, Complex.measurableEquivRealProd]
+  have heq : (Complex.orthonormalBasisOneI.repr.symm : EuclideanSpace ℝ (Fin 2) → ℂ) = e3 ∘ e2 ∘ e1 := by
+    ext1 p; apply Complex.ext <;>
+      simp [Complex.orthonormalBasisOneI_repr_symm_apply, e1, e2, e3, Complex.measurableEquivRealProd]
   rw [heq]
   exact h3.comp (h2.comp h1)
 
-/-- `fourierC 1 f` as a Schwartz function. -/
+/-- `fourierC 1 f` as a Schwartz function, built on Mathlib's `Complex.orthonormalBasisOneI`. -/
 noncomputable def fourierCSchwartz (f : 𝓢(ℂ, ℂ)) : 𝓢(ℂ, ℂ) :=
+  let e : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] ℂ :=
+    Complex.orthonormalBasisOneI.repr.symm.toContinuousLinearEquiv
   let g : 𝓢(EuclideanSpace ℝ (Fin 2), ℂ) :=
-    SchwartzMap.compCLMOfContinuousLinearEquiv ℂ euclid2ToComplex f
+    SchwartzMap.compCLMOfContinuousLinearEquiv ℂ e f
   let sm : EuclideanSpace ℝ (Fin 2) ≃L[ℝ] EuclideanSpace ℝ (Fin 2) :=
     ContinuousLinearEquiv.smulLeft (Units.mk0 (-2 : ℝ) (by norm_num))
   let T : ℂ ≃L[ℝ] EuclideanSpace ℝ (Fin 2) :=
-    (Complex.conjCLE.trans euclid2ToComplex.symm).trans sm
+    (Complex.conjCLE.trans e.symm).trans sm
   (2 : ℂ) • SchwartzMap.compCLMOfContinuousLinearEquiv ℂ T (SchwartzMap.fourierTransformCLM ℂ g)
 
 lemma fourierCSchwartz_apply (f : 𝓢(ℂ, ℂ)) (w : ℂ) :
@@ -1409,29 +1408,31 @@ lemma fourierCSchwartz_apply (f : 𝓢(ℂ, ℂ)) (w : ℂ) :
     SchwartzMap.fourierTransformCLM_apply]
   congr 1
   rw [SchwartzMap.fourier_coe, Real.fourier_eq]
-  have hcomp := euclid2ToComplex_measurePreserving.integral_comp
-    euclid2ToComplex.toHomeomorph.measurableEmbedding
+  have hcomp := orthonormalBasisOneI_measurePreserving.integral_comp
+    Complex.orthonormalBasisOneI.repr.symm.toHomeomorph.measurableEmbedding
     (fun z : ℂ => f z * psiC (z * w))
   rw [← hcomp]
   refine integral_congr_ae (Filter.Eventually.of_forall fun p => ?_)
   dsimp only
-  rw [Circle.smul_def, smul_eq_mul, mul_comm, Real.fourierChar_apply, psiC_apply, psiR_apply]
+  rw [Circle.smul_def, smul_eq_mul, mul_comm, Real.fourierChar_apply, psiC_apply,
+    TruthMines.Core.NumberTheory.Arith.Thesis.phase_def]
   congr 1; congr 1
-  have hinner : inner ℝ p ((-2 : ℝ) • euclid2ToComplex.symm (conj w)) =
-      -2 * (euclid2ToComplex p * w).re := by
+  have hinner : inner ℝ p ((-2 : ℝ) • Complex.orthonormalBasisOneI.repr (conj w)) =
+      -2 * (Complex.orthonormalBasisOneI.repr.symm p * w).re := by
     rw [inner_smul_right, EuclideanSpace.inner_eq_star_dotProduct]
-    have hsym : euclid2ToComplex.symm (conj w) = WithLp.toLp 2 ![w.re, -w.im] := by
-      ext i; fin_cases i <;> simp [euclid2ToComplex]
-    have hp_val : euclid2ToComplex p = (p.ofLp 0 : ℂ) + (p.ofLp 1 : ℂ) * Complex.I := rfl
+    have hsym : Complex.orthonormalBasisOneI.repr (conj w) = WithLp.toLp 2 ![w.re, -w.im] := by
+      ext i; fin_cases i <;> simp [Complex.orthonormalBasisOneI_repr_apply]
+    have hp_val : Complex.orthonormalBasisOneI.repr.symm p = (p.ofLp 0 : ℂ) + (p.ofLp 1 : ℂ) * Complex.I := by
+      simp [Complex.orthonormalBasisOneI_repr_symm_apply]
     rw [hsym, hp_val]
     simp only [star_trivial, dotProduct, Fin.sum_univ_two,
       Matrix.cons_val_zero, Matrix.cons_val_one, Complex.mul_re,
       Complex.add_re, Complex.add_im, Complex.ofReal_re, Complex.ofReal_im,
       Complex.mul_im, Complex.I_re, Complex.I_im]
     ring
-  rw [show ((Complex.conjCLE.trans euclid2ToComplex.symm).trans
+  rw [show ((Complex.conjCLE.trans Complex.orthonormalBasisOneI.repr.symm.toContinuousLinearEquiv.symm).trans
       (ContinuousLinearEquiv.smulLeft (Units.mk0 (-2 : ℝ) (by norm_num)))) w =
-      (-2 : ℝ) • euclid2ToComplex.symm (conj w) from rfl, hinner]
+      (-2 : ℝ) • Complex.orthonormalBasisOneI.repr (conj w) from rfl, hinner]
   push_cast; ring
 
 /-! ### Absolute convergence of zeta integrals for Schwartz functions -/
@@ -2145,25 +2146,28 @@ private lemma integrable_zetaIntegralC_of_decay {g : ℂ → ℂ} (hcont : Conti
       dsimp only; rw [dite_eq_left hz, complexChar_coe_eq_cpow]; rfl)
   exact hmaj_int.mono' hmeas (Filter.Eventually.of_forall hnorm_le)
 
-/-! ### Additive Parseval and Tate's multiplication formula (Theorem 3.7(2)) -/
+/-! ### Additive Parseval and Tate's multiplication formula (Tate 1950, §2.5; Tate 1979, §3.1) -/
 
 private lemma parsevalR_one_aux (f : 𝓢(ℝ, ℂ)) {g : ℝ → ℂ} (hg_cont : Continuous g)
     (hg_int : Integrable g volume) {u : ℝ} (hu : u ≠ 0) :
     ∫ x : ℝ, f (u * x) * fourierR 1 g x =
       (|u|⁻¹ : ℝ) • ∫ y : ℝ, fourierR 1 f (u⁻¹ * y) * g y := by
-  have hprod_int : Integrable (fun p : ℝ × ℝ => f (u * p.1) * g p.2 * psiR (p.1 * p.2)) volume := by
+  have hprod_int : Integrable (fun p : ℝ × ℝ =>
+      f (u * p.1) * g p.2 * TruthMines.Core.NumberTheory.Arith.Thesis.phase (p.1 * p.2)) volume := by
     have hf_int : Integrable (fun x : ℝ => f (u * x)) volume :=
       (f.integrable (μ := volume)).comp_mul_left' hu
     have hdom := hf_int.norm.mul_prod hg_int.norm
     refine hdom.mono' (by
-      have hc : Continuous (fun p : ℝ × ℝ => f (u * p.1) * g p.2 * psiR (p.1 * p.2)) :=
+      have hc : Continuous (fun p : ℝ × ℝ =>
+          f (u * p.1) * g p.2 * TruthMines.Core.NumberTheory.Arith.Thesis.phase (p.1 * p.2)) :=
         ((f.continuous.comp (continuous_const.mul continuous_fst)).mul
           (hg_cont.comp continuous_snd)).mul
-          (continuous_psiR.comp (continuous_fst.mul continuous_snd))
+          (TruthMines.Core.NumberTheory.Arith.Thesis.continuous_phase.comp (continuous_fst.mul continuous_snd))
       exact hc.aestronglyMeasurable) (Filter.Eventually.of_forall fun p => ?_)
-    simp [norm_psiR]
+    simp [TruthMines.Core.NumberTheory.Arith.Thesis.norm_phase]
   have hLHS : ∫ x : ℝ, f (u * x) * fourierR 1 g x =
-      ∫ x : ℝ, ∫ y : ℝ, f (u * x) * g y * psiR (x * y) := by
+      ∫ x : ℝ, ∫ y : ℝ, f (u * x) * g y *
+        TruthMines.Core.NumberTheory.Arith.Thesis.phase (x * y) := by
     refine integral_congr_ae (Filter.Eventually.of_forall fun x => ?_)
     dsimp only
     rw [fourierR_eq_integral_volume]
@@ -2172,15 +2176,18 @@ private lemma parsevalR_one_aux (f : 𝓢(ℝ, ℂ)) {g : ℝ → ℂ} (hg_cont 
     refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
     dsimp only; rw [mul_comm _ x]; ring
   rw [hLHS, MeasureTheory.integral_integral_swap hprod_int]
-  have hswap : ∫ y : ℝ, ∫ x : ℝ, f (u * x) * g y * psiR (x * y) =
+  have hswap : ∫ y : ℝ, ∫ x : ℝ, f (u * x) * g y *
+        TruthMines.Core.NumberTheory.Arith.Thesis.phase (x * y) =
       (|u|⁻¹ : ℝ) • ∫ y : ℝ, fourierR 1 f (u⁻¹ * y) * g y := by
     rw [← integral_smul]
     refine integral_congr_ae (Filter.Eventually.of_forall fun y => ?_)
     dsimp only
     have hsub := Measure.integral_comp_mul_left
-      (fun v : ℝ => f v * psiR (v * (u⁻¹ * y))) u
-    have hrew : (fun x : ℝ => f (u * x) * g y * psiR (x * y)) =
-        fun x : ℝ => g y * (f (u * x) * psiR ((u * x) * (u⁻¹ * y))) := by
+      (fun v : ℝ => f v * TruthMines.Core.NumberTheory.Arith.Thesis.phase (v * (u⁻¹ * y))) u
+    have hrew : (fun x : ℝ => f (u * x) * g y *
+          TruthMines.Core.NumberTheory.Arith.Thesis.phase (x * y)) =
+        fun x : ℝ => g y * (f (u * x) *
+          TruthMines.Core.NumberTheory.Arith.Thesis.phase ((u * x) * (u⁻¹ * y))) := by
       ext x; rw [show (u * x) * (u⁻¹ * y) = x * y by field_simp [hu]]; ring
     rw [hrew, integral_const_mul, hsub, fourierR_eq_integral_volume]
     simp only [Units.val_one, abs_one, Real.sqrt_one, Complex.ofReal_one, one_mul,
@@ -2824,7 +2831,7 @@ theorem zetaIntegralR_mul_eq_one (f g : 𝓢(ℝ, ℂ)) (s τ : ℂ) (δ : ZMod 
     h1 h2
 
 /-- Local functional equation over `ℝ` for ALL Schwartz functions `f : 𝓢(ℝ, ℂ)` and ALL
-fixed `a ∈ ℝˣ` on the convergence strip (Theorem 3.7(2), real case). -/
+fixed `a ∈ ℝˣ` on the convergence strip `0 < Re(s + τ) < 1` (Tate 1950, §2.5; Tate 1979, §3.1). -/
 theorem zetaIntegralR_functional_eq (f : 𝓢(ℝ, ℂ)) (s τ : ℂ) (δ : ZMod 2) (a : ℝˣ)
     (h1 : 0 < (s + τ).re) (h2 : (s + τ).re < 1) :
     zetaIntegralR (1 - s) (fourierR a f) (realChar δ τ)⁻¹ =
@@ -3716,7 +3723,7 @@ theorem zetaIntegralC_mul_eq_one (f g : 𝓢(ℂ, ℂ)) (s τ : ℂ) (n : ℤ)
     h1 h2
 
 /-- Local functional equation over `ℂ` for ALL Schwartz functions `f : 𝓢(ℂ, ℂ)` and ALL
-fixed `a ∈ ℂˣ` on the convergence strip (Theorem 3.7(2), complex case). -/
+fixed `a ∈ ℂˣ` on the convergence strip `0 < Re(s + τ) < 1` (Tate 1950, §2.5; Tate 1979, §3.1). -/
 theorem zetaIntegralC_functional_eq (f : 𝓢(ℂ, ℂ)) (s τ : ℂ) (n : ℤ) (a : ℂˣ)
     (h1 : 0 < (s + τ).re) (h2 : (s + τ).re < 1) :
     zetaIntegralC (1 - s) (fourierC a f) (complexChar n τ)⁻¹ =

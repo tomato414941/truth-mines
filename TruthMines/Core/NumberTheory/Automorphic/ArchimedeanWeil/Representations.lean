@@ -256,7 +256,7 @@ lemma complexChar_neg_one (n : ℤ) (t : ℂ) :
     (complexChar n t (-1) : ℂ) = (-1 : ℂ) ^ n := by
   simp [complexChar_coe]
 
-/-- The canonical 2-dimensional representation `I(n, t)` of `W_ℝ` (Theorem 3.3(2)). -/
+/-- The canonical 2-dimensional representation `I(n, t)` of `W_ℝ` (Knapp 1994, §3). -/
 noncomputable def repR2 (n : ℤ) (t : ℂ) : Representation ℂ RealWeil (Fin 2 → ℂ) where
   toFun := repR2Map n t
   map_one' := by
@@ -668,7 +668,7 @@ noncomputable def repR2ZeroEquiv (t : ℂ) :
           simp only [Matrix.cons_val_zero, Matrix.cons_val_one, neg_zero, zpow_zero]
           ring)
 
-/-- `I(n, t)` is irreducible if and only if `n ≠ 0` (Theorem 3.3(2)). -/
+/-- `I(n, t)` is irreducible if and only if `n ≠ 0` (Knapp 1994, §3). -/
 theorem repR2_isIrreducible_iff (n : ℤ) (t : ℂ) :
     (repR2 n t).IsIrreducible ↔ n ≠ 0 := by
   constructor
@@ -799,7 +799,7 @@ theorem repR2_isIrreducible_iff (n : ℤ) (t : ℂ) :
       rw [hw]
       exact S.toSubmodule.add_mem (S.toSubmodule.smul_mem _ he0_mem) (S.toSubmodule.smul_mem _ he1_mem)
 
-/-! ### Common eigenvector lemma and complete classification of irreducibles (Theorem 3.3) -/
+/-! ### Common eigenvector lemma and classification of irreducibles (Knapp 1994, §§2–3) -/
 
 universe u
 
@@ -887,7 +887,7 @@ private lemma continuous_eigenchar {G V : Type*} [Group G] [TopologicalSpace G]
   exact ⟨hval, (hval.inv₀ fun g => (χ g).ne_zero).congr fun g => by simp⟩
 
 /-- Complete classification of irreducible continuous finite-dimensional complex
-representations of `W_ℂ` (Theorem 3.3(1)). -/
+representations of `W_ℂ` (Knapp 1994, §2). -/
 theorem classify_irreducible_complex {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
     [FiniteDimensional ℂ V] [T2Space V]
@@ -1219,7 +1219,7 @@ theorem repOfParamR_nonempty_equiv_iff (p q : IrredParamR) :
   · rintro rfl; exact ⟨Representation.Equiv.refl _⟩
 
 /-- Complete classification of irreducible continuous finite-dimensional complex
-representations of `W_ℝ` (Theorem 3.3(2)). -/
+representations of `W_ℝ` (Knapp 1994, §3). -/
 theorem classify_irreducible_real {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
     [FiniteDimensional ℂ V] [T2Space V]
@@ -1459,7 +1459,7 @@ theorem classify_irreducible_real {V : Type*} [AddCommGroup V] [Module ℂ V]
   obtain ⟨eq⟩ := hq
   exact (repOfParamR_nonempty_equiv_iff q p).mp ⟨eq.symm.trans ep⟩
 
-/-! ### Algebraic functoriality (Theorem 3.4) -/
+/-! ### Algebraic functoriality (Knapp 1994, §§2–4; Tate 1979, §2.2) -/
 
 /-- Norm twist of a `W_ℂ`-representation by `‖·‖_{W_ℂ}^s`. -/
 noncomputable def normTwistC {V : Type*} [AddCommGroup V] [Module ℂ V]
@@ -1759,7 +1759,7 @@ noncomputable def dual_repR2_equiv (n : ℤ) (t : ℂ) :
               = ((-1 : ℂ) ^ n * (-1 : ℂ) ^ n) * ((complexChar n (-t) z : ℂ) * f ![0, 1]) := by ring
             _ = (complexChar n (-t) z : ℂ) * f ![0, 1] := by rw [hsq, one_mul])
 
-/-- Determinant of `I(n, t)` equals `η̃_{(n+1) mod 2, 2t}` (Theorem 3.4(5)). -/
+/-- Determinant of `I(n, t)` equals `η̃_{(n+1) mod 2, 2t}` (Knapp 1994, §3). -/
 theorem det_repR2 (n : ℤ) (t : ℂ) (w : RealWeil) :
     LinearMap.det (repR2 n t w) = (realChar ((n : ZMod 2) + 1) (2 * t) (recR w) : ℂ) := by
   let b := Pi.basisFun ℂ (Fin 2)
@@ -1816,7 +1816,7 @@ theorem det_repR2 (n : ℤ) (t : ℂ) (w : RealWeil) :
         simp [show 2 * k + 1 + 1 = 2 * (k + 1) by ring, zpow_mul]
     rw [hsgn, abs_neg, abs_of_pos hpos, hpow]
 
-/-! ### Semisimplicity criterion, boundedness, multiset bijection, and counterexample (Theorem 3.5) -/
+/-! ### Semisimplicity criterion, boundedness, multiset bijection, and counterexample (Knapp 1994, §§2–4) -/
 
 /-- Helper: a linear operator `A` on a finite-dimensional `ℂ`-space is diagonalizable
 (its eigenspaces span `V`) iff every generalized eigenspace equals its eigenspace. -/
@@ -1960,9 +1960,9 @@ private lemma bounded_end_diagonalizable {V : Type*} [AddCommGroup V] [Module �
     exact sub_eq_zero.mp (hstep k hk)
   exact le_iSup (fun μ => Module.End.eigenspace A.toLinearMap μ) μ hmem
 
-/-- Counterexample showing semisimplicity is strictly necessary in Theorem 3.5(3):
+/-- Counterexample showing semisimplicity is strictly necessary for the multiset classification:
 `z ↦ [[1, log ‖z‖], [0, 1]]`, `j ↦ I₂` is a continuous 2-dimensional complex representation
-of `W_ℝ` (and `W_ℂ`) that is not semisimple (Theorem 3.5(4)). -/
+of `W_ℝ` (and `W_ℂ`) that is not semisimple (Knapp 1994, §§2–3). -/
 noncomputable def nonSemisimpleCounterexampleR : Representation ℂ RealWeil (Fin 2 → ℂ) where
   toFun w :=
     { toFun := fun v => ![v 0 + (Real.log (weilNormR w) / 2 : ℝ) * v 1, v 1]
@@ -2092,7 +2092,7 @@ theorem not_isSemisimple_nonSemisimpleCounterexampleC :
   have := congrFun hmem_inf 0
   norm_num at this
 
-/-! ### Tensor products of canonical representations (Theorem 3.4(6)) -/
+/-! ### Tensor products of canonical representations (Knapp 1994, §3) -/
 
 /-- `χ_{n, t} ⊗ χ_{m, s} ≅ χ_{n+m, t+s}`. -/
 noncomputable def tprod_repC_equiv (n m : ℤ) (t s : ℂ) :
@@ -2218,7 +2218,7 @@ noncomputable def tprod_repR2_repR1_equiv (n : ℤ) (δ : ZMod 2) (t s : ℂ) :
         _ = (complexChar n t z : ℂ) * Complex.exp (s * Real.log (normAbsC (z : ℂ))) * (c * v 0) := by
             rw [hsq, one_mul]
 
-/-- `I(n, t) ⊗ I(m, s) ≅ I(n + m, t + s) ⊕ I(n - m, t + s)` (Theorem 3.4(6)).
+/-- `I(n, t) ⊗ I(m, s) ≅ I(n + m, t + s) ⊕ I(n - m, t + s)` (Knapp 1994, §3).
 When `n = m`, combine with `repR2ZeroEquiv` to get
 `I(2n, t + s) ⊕ η̃_{0, t + s} ⊕ η̃_{1, t + s}`. -/
 noncomputable def tprod_repR2_repR2_equiv (n m : ℤ) (t s : ℂ) :
@@ -2352,7 +2352,7 @@ noncomputable def tprod_repR2_repR2_equiv (n m : ℤ) (t s : ℂ) :
               (complexChar (-m) s z : ℂ) * (u 0 * v 1)) := by ring
         _ = _ := by rw [hsq, one_mul]
 
-/-! ### Semisimplicity criterion, boundedness, and multiset classification (Theorem 3.5) -/
+/-! ### Semisimplicity criterion, boundedness, and multiset classification (Knapp 1994, §§2–4) -/
 
 /-- Helper: prepend a 1-dimensional complex character `χ_{n, t}` to a representation on `Fin d → ℂ`. -/
 noncomputable def repConsC (n : ℤ) (t : ℂ) {d : ℕ}
@@ -2613,7 +2613,7 @@ theorem exists_simultaneous_eigenspace_decomp {ι V : Type*} [AddCommGroup V] [M
           rw [hbk]
           exact congrArg Subtype.val hμ
 
-/-! ### Induction isomorphism `I(n, t) ≅ Ind_{W_ℂ}^{W_ℝ}(χ_{n, t})` (Theorem 3.3(2) & 3.4(2)) -/
+/-! ### Induction isomorphism `I(n, t) ≅ Ind_{W_ℂ}^{W_ℝ}(χ_{n, t})` (Knapp 1994, §3) -/
 
 lemma realWeil_cases_right (w : RealWeil) :
     (∃ z : ComplexWeil, w = complexToRealWeil z) ∨
@@ -2886,18 +2886,18 @@ noncomputable def repR2EquivInd (n : ℤ) (t : ℂ) :
             = ((-1 : ℂ) ^ n * (-1 : ℂ) ^ n) * (v 1 * (complexChar (-n) t z : ℂ)) := by ring
           _ = v 1 * (complexChar (-n) t z : ℂ) := by rw [hsq, one_mul])
 
-/-- `Ind_{W_ℂ}^{W_ℝ}(χ_{n, t}) ≅ I(n, t)` (Theorem 3.4(2)). -/
+/-- `Ind_{W_ℂ}^{W_ℝ}(χ_{n, t}) ≅ I(n, t)` (Knapp 1994, §3). -/
 noncomputable def ind_repC_equiv_repR2 (n : ℤ) (t : ℂ) :
     Representation.Equiv (Representation.ind complexToRealWeil (repC n t)) (repR2 n t) :=
   (repR2EquivInd n t).symm
 
-/-- `Ind_{W_ℂ}^{W_ℝ}(χ_{0, t}) ≅ η̃_{0, t} ⊕ η̃_{1, t}` (Theorem 3.4(2)). -/
+/-- `Ind_{W_ℂ}^{W_ℝ}(χ_{0, t}) ≅ η̃_{0, t} ⊕ η̃_{1, t}` (Knapp 1994, §3). -/
 noncomputable def ind_repC_zero_equiv (t : ℂ) :
     Representation.Equiv (Representation.ind complexToRealWeil (repC 0 t))
       ((repR1 0 t).prod (repR1 1 t)) :=
   (ind_repC_equiv_repR2 0 t).trans (repR2ZeroEquiv t)
 
-/-- `Ind_{W_ℂ}^{W_ℝ}(χ_{n, t}) ≅ I(|n|, t)` (Theorem 3.4(2)). -/
+/-- `Ind_{W_ℂ}^{W_ℝ}(χ_{n, t}) ≅ I(|n|, t)` (Knapp 1994, §3). -/
 noncomputable def ind_repC_equiv_repR2_abs (n : ℤ) (t : ℂ) :
     Representation.Equiv (Representation.ind complexToRealWeil (repC n t))
       (repR2 (n.natAbs : ℤ) t) :=
@@ -2906,7 +2906,7 @@ noncomputable def ind_repC_equiv_repR2_abs (n : ℤ) (t : ℂ) :
   else
     by rw [show (n.natAbs : ℤ) = -n by omega]; exact (repR2NegEquiv n t).symm)
 
-/-! ### Semisimplicity criterion, boundedness, and multiset classification (Theorem 3.5) -/
+/-! ### Semisimplicity criterion, boundedness, and multiset classification (Knapp 1994, §§2–4) -/
 
 /-- A representation whose simple subrepresentations span the whole space is semisimple. -/
 theorem isSemisimple_of_sSup_simple_eq_top {G V : Type*} [Monoid G] [AddCommGroup V]
@@ -3354,7 +3354,7 @@ theorem repListC_perm_equiv {l₁ l₂ : List IrredParamC} (hp : l₁.Perm l₂)
     obtain ⟨e₁⟩ := ih₁; obtain ⟨e₂⟩ := ih₂
     exact ⟨e₁.trans e₂⟩
 
-/-- Theorem 3.5(1), complex case: a continuous finite-dimensional complex representation of
+/-- Complex case (Knapp 1994, §2): a continuous finite-dimensional complex representation of
 `W_ℂ` is semisimple iff every operator `ρ z` is diagonalizable over `ℂ`. -/
 theorem isSemisimple_complex_iff_forall_diagonalizable {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
@@ -3511,7 +3511,7 @@ theorem isSemisimple_complex_iff_forall_diagonalizable {V : Type*} [AddCommGroup
       exact Submodule.subset_span (Set.mem_singleton _)
     exact (le_sSup hL_simple : iso L ≤ M) hbk_mem
 
-/-- Theorem 3.5(2), complex case: every bounded continuous finite-dimensional complex
+/-- Complex case (Knapp 1994, §2): every bounded continuous finite-dimensional complex
 representation of `W_ℂ` is semisimple. -/
 theorem isBoundedRep_isSemisimple_complex {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
@@ -3622,7 +3622,7 @@ theorem exists_repListC_equiv {V : Type*} [AddCommGroup V] [Module ℂ V]
     rw [hget]
   · simp [Module.Basis.repr_self, Finsupp.single_eq_of_ne hik]
 
-/-- Theorem 3.5(3), complex case: every continuous finite-dimensional semisimple representation
+/-- Complex case (Knapp 1994, §2): every continuous finite-dimensional semisimple representation
 of `W_ℂ` corresponds to a unique finite multiset `m : Multiset IrredParamC`. -/
 theorem existsUnique_multiset_complex {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
@@ -3644,7 +3644,7 @@ theorem existsUnique_multiset_complex {V : Type*} [AddCommGroup V] [Module ℂ V
     conv_lhs => rw [← Multiset.coe_toList m, Multiset.coe_count]
     rw [h1, ← Multiset.coe_count]
 
-/-! ### Real case of Theorem 3.5(1)–(3): semisimplicity, boundedness, and multiset bijection -/
+/-! ### Real case: semisimplicity, boundedness, and multiset bijection (Knapp 1994, §§3–4) -/
 
 private lemma repConsR1_apply (δ : ZMod 2) (t : ℂ) {d : ℕ}
     (ρ : Representation ℂ RealWeil (Fin d → ℂ))
@@ -3788,7 +3788,7 @@ private lemma sq_scalar_diagonalizable {V : Type*} [AddCommGroup V] [Module ℂ 
     (le_iSup (fun μ => Module.End.eigenspace T μ) μ hv₁)
     (le_iSup (fun μ => Module.End.eigenspace T μ) (-μ) hv₂)
 
-/-- Theorem 3.5(1), real case (restriction criterion): a continuous finite-dimensional complex
+/-- Real case (restriction criterion; Knapp 1994, §3): a continuous finite-dimensional complex
 representation of `W_ℝ` is semisimple iff its restriction to `W_ℂ` is semisimple. -/
 theorem isSemisimple_real_iff_res {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
@@ -4159,7 +4159,7 @@ theorem isSemisimple_real_iff_res {V : Type*} [AddCommGroup V] [Module ℂ V]
         rw [LinearEquiv.apply_symm_apply]; exact Submodule.subset_span (by simp)
       exact (le_sSup hW_simple : iso W ≤ M) hbk_mem
 
-/-- Theorem 3.5(1), real case (operator criterion): a continuous finite-dimensional complex
+/-- Real case (operator criterion; Knapp 1994, §3): a continuous finite-dimensional complex
 representation of `W_ℝ` is semisimple iff every operator `ρ w` is diagonalizable over `ℂ`. -/
 theorem isSemisimple_real_iff_forall_diagonalizable {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
@@ -4299,7 +4299,7 @@ theorem isSemisimple_real_iff_forall_diagonalizable {V : Type*} [AddCommGroup V]
       ((isSemisimple_complex_iff_forall_diagonalizable (ρ.comp complexToRealWeil) hcont_C).mpr
         fun z => hdiag (complexToRealWeil z))
 
-/-- Theorem 3.5(2), real case: every bounded continuous finite-dimensional complex
+/-- Real case (Knapp 1994, §3): every bounded continuous finite-dimensional complex
 representation of `W_ℝ` is semisimple. -/
 theorem isBoundedRep_isSemisimple_real {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
@@ -4375,7 +4375,7 @@ lemma isBoundedRep_repR2_re_eq_zero (n : ℤ) (t : ℂ) (hbdd : IsBoundedRep (re
   rw [← hnorm]
   simpa [f, repR2_complexToRealWeil] using h
 
-/-! ### Simultaneous eigenspace multiplicities and multiset bijection over `W_ℝ` (Theorem 3.5(3)) -/
+/-! ### Simultaneous eigenspace multiplicities and multiset bijection over `W_ℝ` (Knapp 1994, §§3–4) -/
 
 lemma simEigenspaceR_C_finrank_eq_of_equiv {V W : Type*} [AddCommGroup V] [Module ℂ V]
     [AddCommGroup W] [Module ℂ W] {ρ₁ : Representation ℂ RealWeil V}
@@ -5427,7 +5427,7 @@ theorem exists_repListR_equiv {V : Type*} [AddCommGroup V] [Module ℂ V]
       fun _ => rfl
   exact ⟨l, ⟨eTop.trans e⟩⟩
 
-/-- Theorem 3.5(3), real case: every continuous finite-dimensional semisimple representation
+/-- Real case (Knapp 1994, §§3–4): every continuous finite-dimensional semisimple representation
 of `W_ℝ` corresponds to a unique finite multiset `m : Multiset IrredParamR`. -/
 theorem existsUnique_multiset_real {V : Type*} [AddCommGroup V] [Module ℂ V]
     [TopologicalSpace V] [IsTopologicalAddGroup V] [ContinuousSMul ℂ V]
@@ -5489,7 +5489,7 @@ theorem existsUnique_multiset_real {V : Type*} [AddCommGroup V] [Module ℂ V]
       rw [← Multiset.coe_toList m, Multiset.coe_count, Multiset.coe_count]
       exact h1
 
-/-! ### Explicit bijections for isomorphism classes of dimension `d` (Theorem 3.5(3)) -/
+/-! ### Explicit bijections for isomorphism classes of dimension `d` (Knapp 1994, §§2–4) -/
 
 /-- A continuous semisimple complex representation of `W_ℂ` on `Fin d → ℂ`. -/
 abbrev SemisimpleRepC (d : ℕ) :=
@@ -5859,7 +5859,7 @@ public lemma isSemisimple_of_equiv {G V W : Type*} [Group G]
     rw [← hw]
     exact Submodule.add_mem_sup hu ⟨t, ht, rfl⟩
 
-/-- Theorem 3.5(3), complex case: bijection between isomorphism classes of `d`-dimensional
+/-- Complex case (Knapp 1994, §2): bijection between isomorphism classes of `d`-dimensional
 continuous semisimple representations of `W_ℂ` and multisets of cardinality `d` in
 `IrredParamC`. -/
 noncomputable def semisimpleParamEquivC (d : ℕ) :
@@ -5907,7 +5907,7 @@ noncomputable def semisimpleParamEquivC (d : ℕ) :
     let eR : (repOfMultisetC m.1).2.Equiv ρm := repTransportEquiv eF (repListC m.1.toList).2
     exact ((Classical.choose_spec (existsUnique_multiset_complex ρm hcont hss)).2 m.1 ⟨eR.symm⟩).symm
 
-/-- Theorem 3.5(3), real case: bijection between isomorphism classes of `d`-dimensional
+/-- Real case (Knapp 1994, §§3–4): bijection between isomorphism classes of `d`-dimensional
 continuous semisimple representations of `W_ℝ` and multisets of total weight `d` in
 `IrredParamR`. -/
 noncomputable def semisimpleParamEquivR (d : ℕ) :

@@ -1091,8 +1091,10 @@ decay; this does not identify a completed Euler product.
 ## Archimedean Weil groups, representations, and local factors
 
 [ArchimedeanWeil/](ArchimedeanWeil/README.md) (MIT) formalizes the archimedean
-Weil groups `W_ℂ` and `W_ℝ`, the complete classification of their continuous
-finite-dimensional complex representations (and semisimple `d`-dimensional
-archimedean Langlands parameters), Tate–Langlands local `L`-, `ε`-, and
-`γ`-factors built on Mathlib's `Complex.Gammaℝ` and `Complex.Gammaℂ`, and
-Tate's archimedean local zeta integrals and functional equation.
+Weil groups `W_ℂ` and `W_ℝ`, the classification of their irreducible and
+semisimple continuous finite-dimensional complex representations (and
+`d`-dimensional semisimple archimedean Langlands parameters, alongside
+non-semisimple counterexamples), Tate–Langlands local `L`-, `ε`-, and
+`γ`-factors built on Mathlib's `Complex.Gammaℝ` and `Complex.Gammaℂ` (with
+representation-level functoriality and uniqueness), and Tate's archimedean
+local zeta integrals and functional equation on the convergence strip.

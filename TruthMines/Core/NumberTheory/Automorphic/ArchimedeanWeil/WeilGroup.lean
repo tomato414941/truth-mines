@@ -5,7 +5,7 @@ public import Mathlib.Analysis.Quaternion
 public import Mathlib.GroupTheory.Abelianization.Defs
 public import Mathlib.Topology.Algebra.Group.Basic
 public import Mathlib.Topology.Algebra.Group.Quotient
-public import Mathlib.Topology.Algebra.GroupWithZero
+public import Mathlib.Topology.Algebra.ContinuousMonoidHom
 public import TruthMines.Core.NumberTheory.Automorphic.ArchimedeanWeil.Characters
 
 import Mathlib.Topology.Algebra.Module.FiniteDimension
@@ -16,7 +16,7 @@ import Mathlib.Topology.Homeomorph.Lemmas
 
 This module constructs the complex Weil group `W_ℂ = ℂˣ` and the real Weil group
 `W_ℝ = ℂˣ ⊔ jℂˣ ⊂ ℍˣ` inside Hamilton's real quaternion algebra `Quaternion ℝ`,
-and proves Theorem 3.1 following:
+and establishes the structure and local reciprocity of `W_ℝ` following:
 
 * J. Tate, *Number Theoretic Background*, Proc. Sympos. Pure Math. 33, Part 2
   (1979), §1.4.
@@ -339,7 +339,7 @@ lemma continuous_galoisProj : Continuous galoisProj := by
       ext w; simp [galoisProj]; split_ifs <;> simp [h1, h2]
     rw [this]; exact isOpen_empty
 
-/-- The extension `1 → W_ℂ → W_ℝ → {±1} → 1` does not split (Theorem 3.1(2)). -/
+/-- The extension `1 → W_ℂ → W_ℝ → {±1} → 1` does not split (Tate 1979, §1.4). -/
 theorem not_split_realWeil : ¬ ∃ s : ℤˣ →* RealWeil, galoisProj.comp s = MonoidHom.id ℤˣ := by
   rintro ⟨s, hs⟩
   have hpi : galoisProj (s (-1)) = -1 := by
@@ -512,7 +512,7 @@ lemma isOpenMap_recR : IsOpenMap recR := by
     _ = (recR w : ℝ) * ((t : ℝ) / (recR w : ℝ)) := by rw [hsq]
     _ = (t : ℝ) := mul_div_cancel₀ _ (recR w).ne_zero
 
-/-- `ker rec_ℝ = [W_ℝ, W_ℝ]` (Theorem 3.1(1)). -/
+/-- `ker rec_ℝ = [W_ℝ, W_ℝ]` (Tate 1979, §1.4). -/
 theorem ker_recR_eq_commutator : recR.ker = commutator RealWeil := by
   apply le_antisymm
   · intro w hw
@@ -577,56 +577,56 @@ theorem isClosed_commutator_realWeil : IsClosed (commutator RealWeil : Set RealW
   rw [← ker_recR_eq_commutator]
   exact isClosed_singleton.preimage continuous_recR
 
-/-- Topological group isomorphism `W_ℝ^{ab} ≃* ℝˣ` (Theorem 3.1(1)). -/
-noncomputable def realWeilAbEquiv : Abelianization RealWeil ≃* ℝˣ :=
-  MulEquiv.ofBijective (Abelianization.lift recR) (by
-    constructor
-    · intro x y hxy
-      induction x using QuotientGroup.induction_on with
-      | H a =>
-      induction y using QuotientGroup.induction_on with
-      | H b =>
-        change recR a = recR b at hxy
-        have hmem : a⁻¹ * b ∈ commutator RealWeil := by
-          rw [← ker_recR_eq_commutator, MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
-        exact QuotientGroup.eq.mpr hmem
-    · intro r
-      obtain ⟨w, rfl⟩ := recR_surjective r
-      exact ⟨Abelianization.of w, rfl⟩)
+instance : TopologicalSpace (Abelianization RealWeil) :=
+  inferInstanceAs (TopologicalSpace (RealWeil ⧸ commutator RealWeil))
+
+/-- Topological group isomorphism `W_ℝ^{ab} ≃ₜ* ℝˣ` (Tate 1979, §1.4). -/
+noncomputable def realWeilAbEquiv : Abelianization RealWeil ≃ₜ* ℝˣ :=
+  let e : Abelianization RealWeil ≃* ℝˣ :=
+    MulEquiv.ofBijective (Abelianization.lift recR) (by
+      constructor
+      · intro x y hxy
+        induction x using QuotientGroup.induction_on with
+        | H a =>
+        induction y using QuotientGroup.induction_on with
+        | H b =>
+          change recR a = recR b at hxy
+          have hmem : a⁻¹ * b ∈ commutator RealWeil := by
+            rw [← ker_recR_eq_commutator, MonoidHom.mem_ker, map_mul, map_inv, hxy, inv_mul_cancel]
+          exact QuotientGroup.eq.mpr hmem
+      · intro r
+        obtain ⟨w, rfl⟩ := recR_surjective r
+        exact ⟨Abelianization.of w, rfl⟩)
+  { toMulEquiv := e
+    continuous_toFun := continuous_quot_lift _ continuous_recR
+    continuous_invFun := by
+      rw [continuous_def]
+      intro U hU
+      have hpre : e.symm ⁻¹' U = e '' U := by
+        ext r
+        exact ⟨fun h => ⟨e.symm r, h, e.apply_symm_apply r⟩,
+          fun ⟨x, hx, hxr⟩ => by
+            show e.symm r ∈ U
+            rwa [← hxr, e.symm_apply_apply]⟩
+      change IsOpen (e.symm ⁻¹' U)
+      rw [hpre]
+      have hq : IsOpen (Abelianization.of ⁻¹' U) := hU.preimage continuous_quot_mk
+      have himg : e '' U = recR '' (Abelianization.of ⁻¹' U) := by
+        ext r
+        constructor
+        · rintro ⟨x, hx, rfl⟩
+          induction x using QuotientGroup.induction_on with
+          | H w => exact ⟨w, hx, rfl⟩
+        · rintro ⟨w, hw, rfl⟩
+          exact ⟨Abelianization.of w, hw, rfl⟩
+      rw [himg]
+      exact isOpenMap_recR _ hq }
 
 lemma isQuotientMap_recR : Topology.IsQuotientMap recR :=
   isOpenMap_recR.isQuotientMap continuous_recR recR_surjective
 
-instance : TopologicalSpace (Abelianization RealWeil) :=
-  inferInstanceAs (TopologicalSpace (RealWeil ⧸ commutator RealWeil))
-
-lemma continuous_realWeilAbEquiv : Continuous realWeilAbEquiv :=
-  continuous_quot_lift _ continuous_recR
-
-lemma continuous_realWeilAbEquiv_symm : Continuous realWeilAbEquiv.symm := by
-  rw [continuous_def]
-  intro U hU
-  have hpre : realWeilAbEquiv.symm ⁻¹' U = realWeilAbEquiv '' U := by
-    ext r
-    exact ⟨fun h => ⟨realWeilAbEquiv.symm r, h, realWeilAbEquiv.apply_symm_apply r⟩,
-      fun ⟨x, hx, hxr⟩ => by
-        show realWeilAbEquiv.symm r ∈ U
-        rwa [← hxr, realWeilAbEquiv.symm_apply_apply]⟩
-  rw [hpre]
-  have hq : IsOpen (Abelianization.of ⁻¹' U) := hU.preimage continuous_quot_mk
-  have himg : realWeilAbEquiv '' U = recR '' (Abelianization.of ⁻¹' U) := by
-    ext r
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      induction x using QuotientGroup.induction_on with
-      | H w => exact ⟨w, hx, rfl⟩
-    · rintro ⟨w, hw, rfl⟩
-      exact ⟨Abelianization.of w, hw, rfl⟩
-  rw [himg]
-  exact isOpenMap_recR _ hq
-
 /-- Every continuous 1-dimensional complex character of `W_ℝ` factors uniquely through `rec_ℝ`
-(Theorem 3.1(3)). -/
+(Tate 1979, §1.4; Knapp 1994, §2). -/
 theorem existsUnique_factor_recR (χ : RealWeil →* ℂˣ) (hχ : Continuous χ) :
     ∃! η : ℝˣ →* ℂˣ, Continuous η ∧ χ = η.comp recR := by
   have hker : recR.ker ≤ χ.ker := by

@@ -7,6 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Topology.Algebra.Group.Basic
 public import Mathlib.Topology.Algebra.GroupWithZero
+public import TruthMines.Core.NumberTheory.Arith.Thesis.Local
 
 import Mathlib.Analysis.Calculus.Deriv.Comp
 import Mathlib.Analysis.SpecialFunctions.Complex.Arg
@@ -75,52 +76,29 @@ def IsUnitaryAddChar {A : Type*} [AddCommGroup A] (ψ : AddChar A ℂ) : Prop :=
 
 /-! ### Standard additive characters `ψ_ℝ`, `ψ_ℂ`, and their scalings -/
 
-/-- The standard additive character `ψ_ℝ(x) = e^{2πix}` of `ℝ` (Tate 1979, §3.2). -/
-noncomputable def psiR : AddChar ℝ ℂ where
-  toFun x := Complex.exp (2 * Real.pi * Complex.I * x)
-  map_zero_eq_one' := by simp
-  map_add_eq_mul' x y := by
-    push_cast
-    rw [← Complex.exp_add]
-    congr 1; ring
-
-lemma psiR_apply (x : ℝ) : psiR x = Complex.exp (2 * Real.pi * Complex.I * x) := rfl
-
-lemma psiR_eq_fourierChar (x : ℝ) : psiR x = (Real.fourierChar x : ℂ) := by
-  rw [psiR_apply, Real.fourierChar_apply]
-  congr 1; push_cast; ring
-
-@[fun_prop] lemma continuous_psiR : Continuous psiR := by
-  change Continuous fun x : ℝ => Complex.exp (2 * Real.pi * Complex.I * x)
-  fun_prop
-
-lemma norm_psiR (x : ℝ) : ‖psiR x‖ = 1 := by
-  rw [psiR_eq_fourierChar]; exact Circle.norm_coe _
-
-lemma isUnitaryAddChar_psiR : IsUnitaryAddChar psiR := norm_psiR
-
-lemma psiR_ne_zero (x : ℝ) : psiR x ≠ 0 := Complex.exp_ne_zero _
-
-/-- The scaled additive character `ψ_{ℝ, a}(x) = ψ_ℝ(a x)` for `a ∈ ℝˣ`. -/
+/-- The scaled additive character `ψ_{ℝ, a}(x) = ψ_ℝ(a x)` for `a ∈ ℝˣ`, built directly
+on `TruthMines.Core.NumberTheory.Arith.Thesis.phase`. -/
 noncomputable def psiRScale (a : ℝˣ) : AddChar ℝ ℂ where
-  toFun x := psiR ((a : ℝ) * x)
+  toFun x := TruthMines.Core.NumberTheory.Arith.Thesis.phase ((a : ℝ) * x)
   map_zero_eq_one' := by simp
   map_add_eq_mul' x y := by rw [mul_add, AddChar.map_add_eq_mul]
 
-@[simp] lemma psiRScale_apply (a : ℝˣ) (x : ℝ) : psiRScale a x = psiR ((a : ℝ) * x) := rfl
+@[simp] lemma psiRScale_apply (a : ℝˣ) (x : ℝ) :
+    psiRScale a x = TruthMines.Core.NumberTheory.Arith.Thesis.phase ((a : ℝ) * x) := rfl
 
 @[fun_prop] lemma continuous_psiRScale (a : ℝˣ) : Continuous (psiRScale a) := by
-  change Continuous fun x : ℝ => psiR ((a : ℝ) * x)
+  change Continuous fun x : ℝ => TruthMines.Core.NumberTheory.Arith.Thesis.phase ((a : ℝ) * x)
   fun_prop
 
 lemma isUnitaryAddChar_psiRScale (a : ℝˣ) : IsUnitaryAddChar (psiRScale a) :=
-  fun x => norm_psiR ((a : ℝ) * x)
+  fun x => TruthMines.Core.NumberTheory.Arith.Thesis.norm_phase ((a : ℝ) * x)
 
 lemma psiRScale_ne_one (a : ℝˣ) : psiRScale a ≠ 1 := by
   intro h
   have := congrArg (fun ψ : AddChar ℝ ℂ => ψ ((4 * (a : ℝ))⁻¹)) h
-  simp only [psiRScale_apply, psiR_apply, AddChar.one_apply] at this
-  have harg : 2 * (Real.pi : ℂ) * Complex.I * (((a : ℝ) * (4 * (a : ℝ))⁻¹ : ℝ) : ℂ) =
+  simp only [psiRScale_apply, TruthMines.Core.NumberTheory.Arith.Thesis.phase_def,
+    AddChar.one_apply] at this
+  have harg : ((2 * Real.pi * ((a : ℝ) * (4 * (a : ℝ))⁻¹) : ℝ) : ℂ) * Complex.I =
       (Real.pi / 2 : ℂ) * Complex.I := by
     have ha : (a : ℝ) ≠ 0 := a.ne_zero
     push_cast
@@ -130,32 +108,36 @@ lemma psiRScale_ne_one (a : ℝˣ) : psiRScale a ≠ 1 := by
   have hI : Complex.I.im = (1 : ℂ).im := congrArg Complex.im this
   norm_num at hI
 
-/-- The standard additive character `ψ_ℂ(z) = ψ_ℝ(Tr_{ℂ/ℝ}(z)) = e^{4πi Re(z)}` of `ℂ`. -/
+/-- The standard additive character `ψ_ℂ(z) = ψ_ℝ(Tr_{ℂ/ℝ}(z)) = e^{4πi Re(z)}` of `ℂ`,
+built directly on `TruthMines.Core.NumberTheory.Arith.Thesis.phase`. -/
 noncomputable def psiC : AddChar ℂ ℂ where
-  toFun z := psiR (2 * z.re)
+  toFun z := TruthMines.Core.NumberTheory.Arith.Thesis.phase (2 * z.re)
   map_zero_eq_one' := by simp
   map_add_eq_mul' z w := by simp [mul_add, AddChar.map_add_eq_mul]
 
-lemma psiC_apply (z : ℂ) : psiC z = psiR (2 * z.re) := rfl
+lemma psiC_apply (z : ℂ) :
+    psiC z = TruthMines.Core.NumberTheory.Arith.Thesis.phase (2 * z.re) := rfl
 
 lemma psiC_eq_trace (z : ℂ) : psiC z = Complex.exp (2 * Real.pi * Complex.I * (z + conj z)) := by
-  rw [psiC_apply, psiR_apply]
+  rw [psiC_apply, TruthMines.Core.NumberTheory.Arith.Thesis.phase_def]
   congr 1
   have htr : z + conj z = (2 * z.re : ℝ) := by
     apply Complex.ext
     · simp; ring
     · simp
-  rw [htr]
+  rw [htr]; push_cast; ring
 
 @[fun_prop] lemma continuous_psiC : Continuous psiC := by
-  change Continuous fun z : ℂ => psiR (2 * z.re)
+  change Continuous fun z : ℂ => TruthMines.Core.NumberTheory.Arith.Thesis.phase (2 * z.re)
   fun_prop
 
-lemma norm_psiC (z : ℂ) : ‖psiC z‖ = 1 := norm_psiR _
+lemma norm_psiC (z : ℂ) : ‖psiC z‖ = 1 :=
+  TruthMines.Core.NumberTheory.Arith.Thesis.norm_phase _
 
 lemma isUnitaryAddChar_psiC : IsUnitaryAddChar psiC := norm_psiC
 
-lemma psiC_ne_zero (z : ℂ) : psiC z ≠ 0 := Complex.exp_ne_zero _
+lemma psiC_ne_zero (z : ℂ) : psiC z ≠ 0 :=
+  TruthMines.Core.NumberTheory.Arith.Thesis.phase_ne_zero _
 
 /-- The scaled additive character `ψ_{ℂ, a}(z) = ψ_ℂ(a z)` for `a ∈ ℂˣ`. -/
 noncomputable def psiCScale (a : ℂˣ) : AddChar ℂ ℂ where
@@ -175,14 +157,15 @@ lemma isUnitaryAddChar_psiCScale (a : ℂˣ) : IsUnitaryAddChar (psiCScale a) :=
 lemma psiCScale_ne_one (a : ℂˣ) : psiCScale a ≠ 1 := by
   intro h
   have := congrArg (fun ψ : AddChar ℂ ℂ => ψ ((8 : ℂ)⁻¹ * (a : ℂ)⁻¹)) h
-  simp only [psiCScale_apply, psiC_apply, psiR_apply, AddChar.one_apply] at this
+  simp only [psiCScale_apply, psiC_apply,
+    TruthMines.Core.NumberTheory.Arith.Thesis.phase_def, AddChar.one_apply] at this
   have hmul : (a : ℂ) * ((8 : ℂ)⁻¹ * (a : ℂ)⁻¹) = (8 : ℂ)⁻¹ := by
     have ha : (a : ℂ) ≠ 0 := a.ne_zero
     field_simp
   rw [hmul] at this
   have hre : ((8 : ℂ)⁻¹).re = (8 : ℝ)⁻¹ := by norm_num
   rw [hre] at this
-  have harg : 2 * (Real.pi : ℂ) * Complex.I * ((2 * (8 : ℝ)⁻¹ : ℝ) : ℂ) =
+  have harg : ((2 * Real.pi * (2 * (8 : ℝ)⁻¹) : ℝ) : ℂ) * Complex.I =
       (Real.pi / 2 : ℂ) * Complex.I := by
     push_cast; ring
   rw [harg, Complex.exp_pi_div_two_mul_I] at this
@@ -228,7 +211,7 @@ private lemma log_pow_of_re_pos {z : ℂ} (hz : 0 < z.re) :
     push_cast; ring
 
 /-- Every continuous group homomorphism `g : ℝ → ℂˣ` is of the form `u ↦ exp(c u)` for a
-unique `c : ℂ` (Theorem 3.2(1)). -/
+unique `c : ℂ` (standard classification of continuous characters `(ℝ, +) → ℂˣ`). -/
 theorem existsUnique_exp_of_continuous_addToUnits (g : ℝ → ℂ)
     (h0 : g 0 = 1) (hadd : ∀ u v : ℝ, g (u + v) = g u * g v) (hcont : Continuous g) :
     ∃! c : ℂ, ∀ u : ℝ, g u = Complex.exp (c * u) := by
@@ -495,7 +478,7 @@ private lemma zmod2_cases (δ : ZMod 2) : δ = 0 ∨ δ = 1 := by
     have := ZMod.natCast_zmod_val δ
     rw [h1] at this; exact this.symm
 
-/-- Complete classification of continuous quasicharacters of `ℝˣ` (Theorem 3.2(2)). -/
+/-- Complete classification of continuous quasicharacters of `ℝˣ` (Knapp 1994, §2; Tate 1979, §3.1). -/
 theorem existsUnique_realChar_of_continuous (η : ℝˣ →* ℂˣ) (hη : Continuous η) :
     ∃! p : ZMod 2 × ℂ, η = realChar p.1 p.2 := by
   let g : ℝ → ℂ := fun u => (η (Units.mk0 (Real.exp u) (Real.exp_ne_zero u)) : ℂ)
@@ -695,7 +678,7 @@ lemma complexChar_hodge_eq (n : ℤ) (t : ℂ) (z : ℂˣ) :
   dsimp [hodgeParamEquiv]
   congr 2; ring
 
-/-- Complete classification of continuous quasicharacters of `ℂˣ` (Theorem 3.2(3)). -/
+/-- Complete classification of continuous quasicharacters of `ℂˣ` (Knapp 1994, §2; Tate 1979, §3.1). -/
 theorem existsUnique_complexChar_of_continuous (χ : ℂˣ →* ℂˣ) (hχ : Continuous χ) :
     ∃! p : ℤ × ℂ, χ = complexChar p.1 p.2 := by
   let gRad : ℝ → ℂ := fun u => (χ (Units.mk0 (Complex.exp ((u / 2 : ℝ) : ℂ)) (Complex.exp_ne_zero _)) : ℂ)
@@ -820,7 +803,7 @@ lemma complexChar_injective : Function.Injective (Function.uncurry complexChar) 
 /-! ### Classification of nontrivial continuous unitary additive characters -/
 
 /-- Every nontrivial continuous unitary additive character of `ℝ` is uniquely `ψ_{ℝ, a}`
-for some `a ∈ ℝˣ` (Theorem 3.2(4), real case). -/
+for some `a ∈ ℝˣ` (Tate 1979, §3.2, real case). -/
 theorem existsUnique_psiRScale_of_continuous (ψ : AddChar ℝ ℂ)
     (hcont : Continuous ψ) (hunit : IsUnitaryAddChar ψ) (hne : ψ ≠ 1) :
     ∃! a : ℝˣ, ψ = psiRScale a := by
@@ -852,14 +835,14 @@ theorem existsUnique_psiRScale_of_continuous (ψ : AddChar ℝ ℂ)
       rw [this]; dsimp [aReal]; field_simp
   refine ⟨a, ?_, ?_⟩
   · ext x
-    rw [hc x, psiRScale_apply, psiR_apply, hc_eq]
+    rw [hc x, psiRScale_apply, TruthMines.Core.NumberTheory.Arith.Thesis.phase_def, hc_eq]
     congr 1; simp [a]; ring
   · intro a' ha'
     have hc' : 2 * Real.pi * Complex.I * (a' : ℝ) = c := by
       apply hc_uniq
       intro x
       have hx : ψ x = psiRScale a' x := congrArg (fun φ : AddChar ℝ ℂ => φ x) ha'
-      rw [hx, psiRScale_apply, psiR_apply]
+      rw [hx, psiRScale_apply, TruthMines.Core.NumberTheory.Arith.Thesis.phase_def]
       congr 1; push_cast; ring
     rw [hc_eq] at hc'
     apply Units.ext
@@ -869,7 +852,7 @@ theorem existsUnique_psiRScale_of_continuous (ψ : AddChar ℝ ℂ)
     exact Complex.ofReal_injective this
 
 /-- Every nontrivial continuous unitary additive character of `ℂ` is uniquely `ψ_{ℂ, a}`
-for some `a ∈ ℂˣ` (Theorem 3.2(4), complex case). -/
+for some `a ∈ ℂˣ` (Tate 1979, §3.2, complex case). -/
 theorem existsUnique_psiCScale_of_continuous (ψ : AddChar ℂ ℂ)
     (hcont : Continuous ψ) (hunit : IsUnitaryAddChar ψ) (hne : ψ ≠ 1) :
     ∃! a : ℂˣ, ψ = psiCScale a := by
@@ -915,7 +898,8 @@ theorem existsUnique_psiCScale_of_continuous (ψ : AddChar ℂ ℂ)
     have hz : z = (z.re : ℂ) + Complex.I * (z.im : ℂ) := by apply Complex.ext <;> simp
     conv_lhs => rw [hz, ψ.map_add_eq_mul]
     change ψ1 z.re * ψ2 z.im = psiC (aC * z)
-    rw [hc1 z.re, hc2 z.im, ← Complex.exp_add, psiC_apply, psiR_apply, hc1_eq, hc2_eq]
+    rw [hc1 z.re, hc2 z.im, ← Complex.exp_add, psiC_apply,
+      TruthMines.Core.NumberTheory.Arith.Thesis.phase_def, hc1_eq, hc2_eq]
     congr 1
     simp only [aC, Complex.mul_re]
     push_cast; ring
@@ -928,7 +912,8 @@ theorem existsUnique_psiCScale_of_continuous (ψ : AddChar ℂ ℂ)
     apply hc1_uniq
     intro x
     have hx : ψ (x : ℂ) = psiCScale a' (x : ℂ) := congrArg (fun φ : AddChar ℂ ℂ => φ (x : ℂ)) ha'
-    rw [show ψ1 x = ψ (x : ℂ) from rfl, hx, psiCScale_apply, psiC_apply, psiR_apply]
+    rw [show ψ1 x = ψ (x : ℂ) from rfl, hx, psiCScale_apply, psiC_apply,
+      TruthMines.Core.NumberTheory.Arith.Thesis.phase_def]
     congr 1
     simp only [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
     push_cast; ring
@@ -937,7 +922,8 @@ theorem existsUnique_psiCScale_of_continuous (ψ : AddChar ℂ ℂ)
     intro y
     have hy : ψ (Complex.I * y) = psiCScale a' (Complex.I * y) :=
       congrArg (fun φ : AddChar ℂ ℂ => φ (Complex.I * y)) ha'
-    rw [show ψ2 y = ψ (Complex.I * y) from rfl, hy, psiCScale_apply, psiC_apply, psiR_apply]
+    rw [show ψ2 y = ψ (Complex.I * y) from rfl, hy, psiCScale_apply, psiC_apply,
+      TruthMines.Core.NumberTheory.Arith.Thesis.phase_def]
     congr 1
     have hre : ((a' : ℂ) * (Complex.I * (y : ℂ))).re = -(a' : ℂ).im * y := by
       simp [Complex.mul_re, Complex.mul_im]
