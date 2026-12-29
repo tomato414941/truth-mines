@@ -1,7 +1,8 @@
 # Smooth matrix calculus
 
-For actual finite matrices with entrywise regularity over a normed
-coefficient field (the field of differentiation can be different):
+For actual finite matrices with entrywise regularity over a nontrivially normed
+coefficient field (the field of differentiation can be different; inversion
+requires complete coefficients):
 
 * [Basic.lean](Basic.lean): `contDiffAt_det`, `contDiff_det` use the native determinant expansion and finite products. `contDiffAt_inv_entry`, `contDiff_inv_entry` use smooth inversion in the complete matrix normed algebra, requiring nonzero determinant, and extract actual entries.
 * [Manifold.lean](Manifold.lean): `contMDiffAt_det` and `contMDiffAt_inv_entry` transfer the ordinary calculus through the native finite-product chart map.

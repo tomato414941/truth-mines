@@ -6,6 +6,8 @@ public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Data.Matrix.Basis
 import Mathlib.Topology.Instances.Matrix
+import Mathlib.Analysis.Normed.Module.FiniteDimension
+import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 
 /-! # Componentwise smoothness of determinants and inverse entries
 
@@ -22,7 +24,7 @@ open scoped ContDiff Matrix.Norms.Operator
 
 namespace TruthMines.Core.Analysis.MatrixSmoothness
 
-variable {𝕜 𝕂 E ι : Type*} [NontriviallyNormedField 𝕜] [NormedField 𝕂]
+variable {𝕜 𝕂 E ι : Type*} [NontriviallyNormedField 𝕜] [NontriviallyNormedField 𝕂]
   [NormedAlgebra 𝕜 𝕂]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [Fintype ι] [DecidableEq ι]
   {n : ℕ∞ω} {M : E → Matrix ι ι 𝕂} {x : E}
@@ -55,6 +57,7 @@ The only local input is Mathlib's smooth Banach-algebra inversion. -/
 theorem contDiffAt_inv_entry (hM : ∀ i j, ContDiffAt 𝕜 n (fun y => M y i j) x)
     (hdet : (M x).det ≠ 0) (i j : ι) :
     ContDiffAt 𝕜 n (fun y => (M y)⁻¹ i j) x := by
+  let _ : CompleteSpace (Matrix ι ι 𝕂) := FiniteDimensional.complete 𝕂 (Matrix ι ι 𝕂)
   obtain ⟨u, hu⟩ := (Matrix.isUnit_iff_isUnit_det _).mpr (isUnit_iff_ne_zero.mpr hdet)
   have hInv : ContDiffAt 𝕜 n Ring.inverse (M x) := hu ▸ contDiffAt_ringInverse 𝕜 u
   have hInvM : ContDiffAt 𝕜 n (fun y => (M y)⁻¹) x := by

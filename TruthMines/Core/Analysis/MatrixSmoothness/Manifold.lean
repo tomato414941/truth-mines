@@ -18,7 +18,7 @@ open scoped ContDiff Manifold
 
 namespace TruthMines.Core.Analysis.MatrixSmoothness
 
-variable {𝕜 𝕂 E H X ι : Type*} [NontriviallyNormedField 𝕜] [NormedField 𝕂]
+variable {𝕜 𝕂 E H X ι : Type*} [NontriviallyNormedField 𝕜] [NontriviallyNormedField 𝕂]
   [NormedAlgebra 𝕜 𝕂] [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   [TopologicalSpace H] {I : ModelWithCorners 𝕜 E H}
   [TopologicalSpace X] [ChartedSpace H X] [Fintype ι] [DecidableEq ι]
