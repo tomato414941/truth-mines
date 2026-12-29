@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Combinatorics.FiniteRelationCounting
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import TruthMines.Results.TripleRendezvous.Deficiency
 public import TruthMines.Results.TripleRendezvous.Agreement
 
@@ -22,7 +22,8 @@ output, at the cost of omitting only a few points of that image.
 open TruthMines.Core.Automata
 open Finset
 
-open TruthMines.Core.Combinatorics.FiniteRelationCounting
+
+open scoped Classical
 
 namespace TruthMines.Results.TripleRendezvous
 
@@ -187,9 +188,9 @@ lemma sparse_extensions [Nonempty Q] (hsc : A.IsStronglyConnected)
     have hd : Doubled A w y := by
       have hd' := (hx.append b).append (v ++ u)
       rwa [hxb, hzy] at hd'
-    have hsub : neighbors (A.AreMergedWithin (t+P)) X y ⊆ X \ A.image univ w := by
+    have hsub : Finset.bipartiteAbove (A.AreMergedWithin (t+P)) X y ⊆ X \ A.image univ w := by
       intro q hq
-      obtain ⟨hq, he⟩ := mem_neighbors.mp hq
+      obtain ⟨hq, he⟩ := Finset.mem_bipartiteAbove.mp hq
       exact mem_sdiff.mpr ⟨hq, fun hq' => h.no_third hd (by omega) hq' he⟩
     have hwX : A.image univ w ⊆ X := by
       have hi := A.image_univ_append_subset (v ++ b) (v ++ u)

@@ -76,7 +76,7 @@ private lemma layer_sum (hsync : A.IsSynchronizing) (s h i : ℕ) :
   rw [sum_comm]
   have hh := slow_bound hsync (time (Fintype.card Q) s h i)
   rw [count_rows] at hh
-  simp only [neighbors, card_filter] at hh
+  simp only [Finset.bipartiteAbove, card_filter] at hh
   exact hh.trans (Nat.sub_le_sub_right (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) _)
 
 /-- The extra charge for the starting fiber pays for twice its size

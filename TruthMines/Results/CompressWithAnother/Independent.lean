@@ -20,6 +20,10 @@ open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
+open scoped Classical
+
+attribute [local simp] Rel.mk_mem_interedges_iff
+
 namespace TruthMines.Results.CompressWithAnother
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
@@ -136,16 +140,16 @@ lemma Isolated.omissions (hT : Isolated A q T) (hsc : A.IsStronglyConnected)
     (v : List α) (ht : v.length + Fintype.card Q + t ≤ T)
     (x : Q) (hx : x ∈ A.image univ v) :
     ∃ a : List α, a.length ≤ Fintype.card Q - 1 ∧
-      #(neighbors (A.AreMergedWithin t) (A.image univ v) x) +
+      #(Finset.bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x) +
         #(A.image univ (a ++ v)) ≤ #(A.image univ v) := by
   obtain ⟨z, _, hzx⟩ := A.mem_image.mp hx
   obtain ⟨a, ha, haz⟩ := A.exists_word_le_pred_card hsc q z
   have hwx : A.eval q (a ++ v) = x := by rw [A.eval_append, haz, hzx]
   have hsub := A.image_univ_append_subset a v
-  have hcut : neighbors (A.AreMergedWithin t) (A.image univ v) x ⊆
+  have hcut : Finset.bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x ⊆
       A.image univ v \ A.image univ (a ++ v) := by
     intro y hy
-    obtain ⟨hy, he⟩ := mem_neighbors.mp hy
+    obtain ⟨hy, he⟩ := Finset.mem_bipartiteAbove.mp hy
     rw [← hwx] at he
     exact mem_sdiff.mpr ⟨hy, fun h => hT.image (by rw [List.length_append]; omega) h he⟩
   have hdeg := card_le_card hcut
@@ -190,13 +194,13 @@ lemma Isolated.finite_bound (h : Isolated A q T) (hsync : A.IsSynchronizing)
         (show 1 < #(univ : Finset Q) by rw [card_univ]; exact hn) q
       have hlo := reachable_lower (t := t) hsync (mem_univ q) hp' hpq.symm
         (fun he => h p (A.areMergedWithin_mono (by omega) he))
-      have hsub : edges (Reachable A univ t) univ univ ⊆ edges (A.AreMergedWithin t) U univ := by
+      have hsub : Rel.interedges (Reachable A univ t) univ univ ⊆ Rel.interedges (A.AreMergedWithin t) U univ := by
         rintro ⟨x, y⟩ he
-        obtain ⟨hx, hy, he, _⟩ := mem_edges.mp he
+        obtain ⟨hx, hy, he, _⟩ := Rel.mk_mem_interedges_iff.mp he
         have hne : x ≠ q := by
           rintro rfl
           exact h _ (A.areMergedWithin_mono (by omega) he)
-        exact mem_edges.mpr ⟨mem_erase.mpr ⟨hne, hx⟩, hy, he⟩
+        exact Rel.mk_mem_interedges_iff.mpr ⟨mem_erase.mpr ⟨hne, hx⟩, hy, he⟩
       have he := (hlo.trans (card_le_card hsub)).trans
         (count_le_of_degree (e := c) fun x _ => (A.mergeDeg_le_maxMergeDeg t x).trans hmax)
       have hU : U.card = n-1 := by simp [U, n]

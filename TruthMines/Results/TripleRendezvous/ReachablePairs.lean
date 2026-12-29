@@ -22,6 +22,10 @@ open Finset
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
+open scoped Classical
+
+attribute [local simp] Rel.mk_mem_interedges_iff
+
 namespace TruthMines.Results.TripleRendezvous
 
 variable {Q α : Type*} [DecidableEq Q] {A : Automaton Q α} {R : Finset Q} {t : ℕ}
@@ -64,23 +68,23 @@ variable [Fintype Q]
 lemma reachable_lower (hsync : A.IsSynchronizing)
     {x y : Q} (hx : x ∈ R) (hy : y ∈ R) (hne : x ≠ y)
     (hlate : ¬ A.AreMergedWithin t x y) :
-    2*t ≤ #(edges (Reachable A R t) univ univ) := by
+    2*t ≤ #(Rel.interedges (Reachable A R t) univ univ) := by
   induction t with
   | zero => simp
   | succ t ih =>
     have hle : ¬ A.AreMergedWithin t x y :=
       fun h => hlate (A.areMergedWithin_mono (Nat.le_succ t) h)
     obtain ⟨a, b, hab, hold⟩ := new_edge hsync hx hy hne hle
-    let S := edges (Reachable A R t) univ univ
-    have h₁ : (a, b) ∉ S := fun h => hold (mem_edges.mp h).2.2.1
+    let S := Rel.interedges (Reachable A R t) univ univ
+    have h₁ : (a, b) ∉ S := fun h => hold (Rel.mk_mem_interedges_iff.mp h).2.2.1
     have h₂ : (b, a) ∉ insert (a, b) S := by
       intro h
       rcases mem_insert.mp h with he | h
       · exact hab.1.1 (congrArg Prod.snd he)
-      · exact hold (A.areMergedWithin_symm (mem_edges.mp h).2.2.1)
-    have hsub : insert (b, a) (insert (a, b) S) ⊆ edges (Reachable A R (t+1)) univ univ := by
-      refine insert_subset_iff.mpr ⟨mem_edges.mpr ⟨mem_univ _, mem_univ _, hab.symm⟩,
-        insert_subset_iff.mpr ⟨mem_edges.mpr ⟨mem_univ _, mem_univ _, hab⟩, ?_⟩⟩
+      · exact hold (A.areMergedWithin_symm (Rel.mk_mem_interedges_iff.mp h).2.2.1)
+    have hsub : insert (b, a) (insert (a, b) S) ⊆ Rel.interedges (Reachable A R (t+1)) univ univ := by
+      refine insert_subset_iff.mpr ⟨Rel.mk_mem_interedges_iff.mpr ⟨mem_univ _, mem_univ _, hab.symm⟩,
+        insert_subset_iff.mpr ⟨Rel.mk_mem_interedges_iff.mpr ⟨mem_univ _, mem_univ _, hab⟩, ?_⟩⟩
       exact edges_mono (fun _ _ h => ⟨A.areMergedWithin_mono (Nat.le_succ t) h.1, h.2⟩)
         (subset_refl _) (subset_refl _)
     have hc := card_le_card hsub
@@ -100,7 +104,7 @@ lemma reachable_upper
     (hB : ∀ x, m x ≠ x → f x ∈ B)
     (hs : ∀ u : List α, u.length ≤ 2*P →
       Sparse (A.AreMergedWithin (t+P)) m e (A.image R u)) :
-    #(edges (Reachable A R t) univ univ) ≤ B.card^2 +
+    #(Rel.interedges (Reachable A R t) univ univ) ≤ B.card^2 +
       (6*e + 4*h + b^b*(3*e))*Fintype.card Q := by
   let G := Reachable A R t
   have gsymm : ∀ ⦃x y⦄, G x y → G y x := fun _ _ he => he.symm
@@ -119,8 +123,8 @@ lemma reachable_upper
     refine ⟨hm, fun _ _ => A.areMergedWithin_symm, hsmall, fun x hx => ?_⟩
     refine (hdeg x hx).trans (card_le_card ?_)
     intro y hy
-    obtain ⟨hy, h₁, h₂⟩ := mem_neighbors.mp hy
-    exact mem_neighbors.mpr ⟨hy, h₁.1, h₂.1⟩
+    obtain ⟨hy, h₁, h₂⟩ := Finset.mem_bipartiteAbove.mp hy
+    exact Finset.mem_bipartiteAbove.mpr ⟨hy, h₁.1, h₂.1⟩
   obtain ⟨J, U, hJ, hcover, hU⟩ := containers hn hb herr hsep hP hR hc hs
   have hcov (x y : Q) (he : G x y) : ∃ j ∈ J, x ∈ U j ∧ y ∈ U j := by
     obtain ⟨w, hx, hy⟩ := he.2

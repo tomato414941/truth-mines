@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Combinatorics.FiniteRelationCounting
+public import Mathlib.Combinatorics.Enumerative.DoubleCounting
 public import TruthMines.Results.CompressWithAnother.RankPrice
 
 /-!
@@ -16,7 +16,8 @@ larger independent set.
 
 open TruthMines.Core.Automata TruthMines.Results.TripleRendezvous Finset
 
-open TruthMines.Core.Combinatorics.FiniteRelationCounting
+
+open scoped Classical
 
 namespace TruthMines.Results.CompressWithAnother
 
@@ -53,7 +54,7 @@ lemma QuarterPriced.length_le {i : ℕ} {w : List α}
 private lemma QuarterPriced.degree (hv : QuarterPriced A j v) (hj : 0 < j)
     (hT : Isolated A q T) (hsc : A.IsStronglyConnected)
     (ht : v.length + Fintype.card Q + t ≤ T) (x : Q) (hx : x ∈ A.image univ v) :
-    4 * #(neighbors (A.AreMergedWithin t) (A.image univ v) x) < j := by
+    4 * #(Finset.bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x) < j := by
   obtain ⟨a, ha, hcut⟩ := hT.omissions hsc v ht x hx
   have hn := Fintype.card_pos_iff.mpr (show Nonempty Q from ⟨q⟩)
   have hc := hv (a ++ v)
@@ -61,12 +62,12 @@ private lemma QuarterPriced.degree (hv : QuarterPriced A j v) (hj : 0 < j)
   have hd := Nat.mul_le_mul_left (4 * Fintype.card Q) hcut
   rw [mul_add] at hd
   have hprice := Nat.mul_lt_mul_of_pos_left (show a.length < Fintype.card Q by omega) hj
-  have h : (4 * Fintype.card Q) * #(neighbors (A.AreMergedWithin t) (A.image univ v) x) <
+  have h : (4 * Fintype.card Q) * #(Finset.bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x) <
       j * Fintype.card Q := by omega
-  have h' : (4 * #(neighbors (A.AreMergedWithin t) (A.image univ v) x)) *
+  have h' : (4 * #(Finset.bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x)) *
       Fintype.card Q < j * Fintype.card Q := by
     calc
-      _ = (4 * Fintype.card Q) * #(neighbors (A.AreMergedWithin t) (A.image univ v) x) := by ac_rfl
+      _ = (4 * Fintype.card Q) * #(Finset.bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x) := by ac_rfl
       _ < _ := h
   exact Nat.lt_of_mul_lt_mul_right h'
 
@@ -93,13 +94,13 @@ private lemma reach_set (A : Automaton Q α) (hsc : A.IsStronglyConnected)
 private lemma QuarterPriced.degree_tail (hv : QuarterPriced A j v) (hjd : 4*d ≤ j)
     (hT : Isolated A q T) (hsc : A.IsStronglyConnected)
     (ht : v.length + Fintype.card Q + t ≤ T) :
-    j * #((A.image univ v).filter fun x => d ≤ #(neighbors
+    j * #((A.image univ v).filter fun x => d ≤ #(Finset.bipartiteAbove
       (A.AreMergedWithin t) (A.image univ v) x)) + (4*d)*Fintype.card Q ≤
       j*Fintype.card Q := by
   classical
   let n := Fintype.card Q
   let R := A.image univ v
-  let H := R.filter fun x => d ≤ #(neighbors (A.AreMergedWithin t) R x)
+  let H := R.filter fun x => d ≤ #(Finset.bipartiteAbove (A.AreMergedWithin t) R x)
   change j * H.card + (4*d)*n ≤ j*n
   by_cases hH : H.Nonempty
   · let B := A.preimage H v
@@ -115,9 +116,9 @@ private lemma QuarterPriced.degree_tail (hv : QuarterPriced A j v) (hjd : 4*d �
       change A.eval q (a ++ v) ∈ H
       rw [Automaton.eval_append]
       exact A.mem_preimage.mp ha
-    have hcut : neighbors (A.AreMergedWithin t) R x ⊆ R \ A.image univ (a ++ v) := by
+    have hcut : Finset.bipartiteAbove (A.AreMergedWithin t) R x ⊆ R \ A.image univ (a ++ v) := by
       intro y hy
-      obtain ⟨hy, he⟩ := mem_neighbors.mp hy
+      obtain ⟨hy, he⟩ := Finset.mem_bipartiteAbove.mp hy
       exact mem_sdiff.mpr ⟨hy, fun hh =>
         hT.image (by rw [List.length_append]; omega) hh he⟩
     have hsub := A.image_univ_append_subset a v
@@ -144,8 +145,8 @@ private lemma QuarterPriced.degree_tail (hv : QuarterPriced A j v) (hjd : 4*d �
 /-- Greedily choose a low-degree vertex while one survives. The potential
 gives an extra unit to each low-degree vertex. -/
 private lemma independent_stratified (A : Automaton Q α) (R H : Finset Q)
-    (hd : ∀ x ∈ R, #(neighbors (A.AreMergedWithin t) R x) ≤ d)
-    (hl : ∀ x ∈ R, x ∉ H → #(neighbors (A.AreMergedWithin t) R x) < d) :
+    (hd : ∀ x ∈ R, #(Finset.bipartiteAbove (A.AreMergedWithin t) R x) ≤ d)
+    (hl : ∀ x ∈ R, x ∉ H → #(Finset.bipartiteAbove (A.AreMergedWithin t) R x) < d) :
     ∃ S : Finset Q, S ⊆ R ∧ A.IsMergeIndependent t S ∧
       d*R.card + (R \ H).card ≤ (d*(d+1))*S.card := by
   induction R using Finset.strongInductionOn with
@@ -157,15 +158,15 @@ private lemma independent_stratified (A : Automaton Q α) (R H : Finset Q)
           exact ⟨x, (mem_sdiff.mp hx).1, fun _ => (mem_sdiff.mp hx).2⟩
         · obtain ⟨x, hx⟩ := hR
           exact ⟨x, hx, fun h' => (h h').elim⟩
-      let B := insert x (neighbors (A.AreMergedWithin t) R x)
+      let B := insert x (Finset.bipartiteAbove (A.AreMergedWithin t) R x)
       let U := R \ B
       have hxb : x ∈ B := mem_insert_self _ _
-      have hbr : B ⊆ R := insert_subset hx (fun y hy => (mem_neighbors.mp hy).1)
+      have hbr : B ⊆ R := insert_subset hx (fun y hy => (Finset.mem_bipartiteAbove.mp hy).1)
       have hsub : U ⊆ R := sdiff_subset
       have hno : x ∉ U := fun h => (mem_sdiff.mp h).2 hxb
-      have hnbr (y : Q) : neighbors (A.AreMergedWithin t) U y ⊆
-          neighbors (A.AreMergedWithin t) R y :=
-        fun z hz => mem_neighbors.mpr ⟨hsub (mem_neighbors.mp hz).1, (mem_neighbors.mp hz).2⟩
+      have hnbr (y : Q) : Finset.bipartiteAbove (A.AreMergedWithin t) U y ⊆
+          Finset.bipartiteAbove (A.AreMergedWithin t) R y :=
+        fun z hz => Finset.mem_bipartiteAbove.mpr ⟨hsub (Finset.mem_bipartiteAbove.mp hz).1, (Finset.mem_bipartiteAbove.mp hz).2⟩
       obtain ⟨S, hsu, hi, hc⟩ := ih U ⟨hsub, fun h => hno (h hx)⟩
         (fun y hy => (card_le_card (hnbr y)).trans (hd y (hsub hy)))
         (fun y hy hlo => (card_le_card (hnbr y)).trans_lt (hl y (hsub hy) hlo))
@@ -173,7 +174,7 @@ private lemma independent_stratified (A : Automaton Q α) (R H : Finset Q)
       have hsep (y : Q) (hy : y ∈ S) : ¬ A.AreMergedWithin t x y := by
         intro he
         exact (mem_sdiff.mp (hsu hy)).2
-          (mem_insert_of_mem (mem_neighbors.mpr ⟨hsub (hsu hy), he⟩))
+          (mem_insert_of_mem (Finset.mem_bipartiteAbove.mpr ⟨hsub (hsu hy), he⟩))
       refine ⟨insert x S, insert_subset hx (hsu.trans hsub), ?_, ?_⟩
       · intro y hy z hz he
         have hem := A.mem_mergeNeighbors.mp he
@@ -228,14 +229,14 @@ lemma QuarterPriced.compare (hv : QuarterPriced A j v) (hd : 0 < d)
     let n := Fintype.card Q
     let t := T - (v.length+n)
     let R := A.image univ v
-    let H := R.filter fun x => d ≤ #(neighbors (A.AreMergedWithin t) R x)
+    let H := R.filter fun x => d ≤ #(Finset.bipartiteAbove (A.AreMergedWithin t) R x)
     have hlen : v.length+n+t = T := by unfold t n; omega
-    have hdeg (x : Q) (hx : x ∈ R) : #(neighbors (A.AreMergedWithin t) R x) ≤ d := by
-      have h : 4 * #(neighbors (A.AreMergedWithin t) R x) < j :=
+    have hdeg (x : Q) (hx : x ∈ R) : #(Finset.bipartiteAbove (A.AreMergedWithin t) R x) ≤ d := by
+      have h : 4 * #(Finset.bipartiteAbove (A.AreMergedWithin t) R x) < j :=
         hv.degree (by omega) hT hsc hlen.le x hx
       omega
     have hlo (x : Q) (hx : x ∈ R) (hh : x ∉ H) :
-        #(neighbors (A.AreMergedWithin t) R x) < d :=
+        #(Finset.bipartiteAbove (A.AreMergedWithin t) R x) < d :=
       lt_of_not_ge fun h => hh (mem_filter.mpr ⟨hx,h⟩)
     obtain ⟨S, _, hi, hw⟩ := independent_stratified (d := d) (t := t) A R H hdeg hlo
     have hH : H ⊆ R := filter_subset _ _
