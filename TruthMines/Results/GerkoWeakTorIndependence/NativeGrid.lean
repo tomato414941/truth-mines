@@ -9,6 +9,8 @@ public import Mathlib.Algebra.Homology.ComplexShapeSigns
 
 namespace TruthMines.Results.GerkoWeakTorIndependence
 
+open TruthMines.Core.RingTheory.PeriodicResolution
+
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MonoidalCategory
 open HomologicalComplex
 open scoped TensorProduct BigOperators
