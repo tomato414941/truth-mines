@@ -2142,11 +2142,14 @@ theorem neronTateHeight_eq_log_shortDen_sub_log_sigmaE {A B : ℤ}
     have h1 : S_seq k ≠ 0 := hS_ne0 (2 ^ k) (Nat.one_le_pow k 2 (by norm_num))
     have h2 : S_seq (k + 1) ≠ 0 := hS_ne0 (2 ^ (k + 1)) (Nat.one_le_pow _ 2 (by norm_num))
     refine ⟨?_, ?_⟩
-    · rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ, hpt_seq k]
+    · refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ (z_seq k : ℂ)).not.mp ?_
+      rw [hpt_seq k]
       exact mapShortRatPoint_ne_zero_of_ne_zero A B h1
     · have h2z : 2 * (z_seq k : ℂ) = (z_seq (k + 1) : ℂ) := by
         dsimp [z_seq]; push_cast; ring
-      rw [h2z, ← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ, hpt_seq (k + 1)]
+      rw [h2z]
+      refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ (z_seq (k + 1) : ℂ)).not.mp ?_
+      rw [hpt_seq (k + 1)]
       exact mapShortRatPoint_ne_zero_of_ne_zero A B h2
   -- Bad-prime divisibility and telescoping invariant across all `k : ℕ`:
   have hinv_seq : ∀ k : ℕ,
@@ -2395,8 +2398,8 @@ theorem four_mul_neronTateHeight_eq_psiTheta_and_rat {A B : ℤ}
   have hmul_not_lat : ∀ n : ℕ, 1 ≤ n →
       ((n : ℂ) * (z_S : ℂ)) ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
     intro n hn
-    rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ,
-      ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, ← map_nsmul]
+    refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((n : ℂ) * (z_S : ℂ))).not.mp ?_
+    rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, ← map_nsmul]
     exact mapShortRatPoint_ne_zero_of_ne_zero A B (hS_ne n hn)
   have hz1 : (z_S : ℂ) ∉ periodLattice ω₁ ((ω₁ : ℂ) * (τ : ℂ)) := by
     simpa using hmul_not_lat 1 le_rfl
@@ -4533,8 +4536,8 @@ theorem eight_mul_omega1_neronTateHeight_period_identity
     hS_inf (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨n, by omega, h0⟩)
   have hmul_not_lat : ∀ n : ℕ, 1 ≤ n → ((n : ℂ) * (z_S : ℂ)) ∉ Λ := by
     intro n hn
-    rw [← ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ,
-      ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, ← map_nsmul]
+    refine (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ ((n : ℂ) * (z_S : ℂ))).not.mp ?_
+    rw [ellipticParamPoint_nsmul hω₁ τ hA_τ hB_τ n (z_S : ℂ), hz_S_pt, ← map_nsmul]
     exact mapShortRatPoint_ne_zero_of_ne_zero A B (hS_ne n hn)
   have hz1 : (z_S : ℂ) ∉ Λ := by simpa using hmul_not_lat 1 le_rfl
   have hz2 : 2 * (z_S : ℂ) ∉ Λ := by simpa using hmul_not_lat 2 (by omega)
