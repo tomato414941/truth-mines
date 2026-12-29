@@ -128,7 +128,7 @@ lemma fderiv_firstPrimitiveBelt {β₁ β₂ : Vec3→ℝ}
   congr 1
   funext a b
   unfold primitivePath
-  rw [fderiv_intervalIntegral_eval ((isOpen_beltDomain3.prod isOpen_univ).prod isOpen_univ)
+  rw [TruthMines.Core.Analysis.fderiv_intervalIntegral_eval ((isOpen_beltDomain3.prod isOpen_univ).prod isOpen_univ)
     zero_le_one (ε_s := 1) one_pos
     ((primitiveKernel_smooth hb₁ hb₂).mono (Set.prod_mono subset_rfl (Set.subset_univ _)))
       ⟨⟨hx,mem_univ a⟩,mem_univ b⟩ ((v,0),0)]
