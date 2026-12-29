@@ -112,14 +112,12 @@ section VolterraResolvent
 
 open scoped Nat
 
-lemma end_apply (P Q : Path Y →L[ℝ] Path Y) (w : Path Y) : (P*Q) w = P (Q w) := rfl
-
 lemma iterate_bound (A : Path (Y →L[ℝ] Y)) (w : Path Y) (n : ℕ) (t : unitInterval) :
     ‖(volterra A ^ n) w t‖ ≤ ‖A‖^n / n ! * ‖w‖ * (t:ℝ)^n := by
   induction n generalizing t with
   | zero => simpa using w.norm_coe_le_norm t
   | succ n ih =>
-    rw [pow_succ', end_apply, volterra_apply]
+    rw [pow_succ', mul_apply_eq_comp, volterra_apply]
     let C := ‖A‖ * (‖A‖^n / n ! * ‖w‖)
     let f := fun r : ℝ => A (time r) ((volterra A ^ n) w (time r))
     have hpt : ∀ᵐ r : ℝ, r ∈ Ioc (0:ℝ) (t:ℝ) → ‖f r‖ ≤ C * r^n := by
@@ -176,7 +174,7 @@ lemma resolvent_eq (A : Path (Y →L[ℝ] Y)) (w : Path Y) :
 
 end VolterraResolvent
 
-/-! ## Transport on paths and naturality under a change of interval -/
+/-! ## Inhomogeneous solution paths -/
 
 variable [CompleteSpace Y]
 

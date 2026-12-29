@@ -28,15 +28,16 @@ Pointwise application of the coefficient path uses the existing
 `Analysis.ODE.nemytskiiApplyCLM` through Mathlib's compact-domain linear
 isometric equivalence between continuous and bounded continuous maps.
 
-The original parametric flow, angular readout, and finite-dimensional
-coordinate-chart transport use this same resolvent. The literal equality
-to the previous exponentially weighted endpoint, for every coordinate
-including its zero-ray extension outside the cylinder, is kernel-checked
-in the preserved comparison commit
-[a45e2d303](https://github.com/autonomy414941/truth-mines/commit/a45e2d3031138957a10b177ce437ab228ff5f476)
-(`solveLinearVODE_eq_weighted_legacy`). The now-redundant weighted
-implementation is removed after this comparison. The actual chart API,
-initial-slice behavior, and accepted claims are unchanged.
+The bounded-continuous-function convention on [0,1] matches the
+normalized ray and angular transport in the Subextremal Kerr gluing
+package. The existing `Analysis.ODE.volterraCLM` is a primitive on
+continuous maps on [-1,1], used for the local smooth-flow construction;
+it does not provide the global affine resolvent here. The existing
+`OperatorTheory/ManyBody/LiebRobinson/Volterra.lean` provides factorial
+convergence and homogeneous evolution in a complete normed algebra
+on a general interval. The construction here instead acts on
+arbitrary real Banach spaces with continuous operator coefficients,
+independent forcing, uniqueness, and joint smoothness.
 
 [Mathlib PR #46918](https://github.com/leanprover-community/mathlib4/pull/46918)
 proposes the factorial resolvent for general continuous triangular kernels;
