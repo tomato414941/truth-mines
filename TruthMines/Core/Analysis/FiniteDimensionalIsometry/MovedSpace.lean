@@ -146,7 +146,7 @@ theorem eq_zero_of_mem_movedSpace_of_fixed {𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X
   exact congrArg Subtype.val (φ.map_eq_zero_iff.mp h3)
 
 /-- The subspace of invariant vectors in the natural isometry representation. -/
-def fixedSpace (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)) : Submodule 𝕜 X :=
+noncomputable def fixedSpace (𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)) : Submodule 𝕜 X :=
   Representation.invariants (isometryRepresentation 𝒢)
 
 theorem mem_fixedSpace_iff {𝒢 : Subgroup (X ≃ₗᵢ[𝕜] X)} {x : X} :
