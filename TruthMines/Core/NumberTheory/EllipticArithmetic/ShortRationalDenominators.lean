@@ -250,6 +250,10 @@ private theorem short_doubling_x_fraction (A B : ℤ) (x y : ℚ) (d : ℕ)
     ((x ^ 2 - (A : ℚ)) ^ 2 - 8 * (B : ℚ) * x) / (4 * y ^ 2) =
       (((x.num ^ 2 - A * (d : ℤ) ^ 4) ^ 2 - 8 * B * x.num * (d : ℤ) ^ 6 : ℤ) : ℚ) /
         (((2 * y.num * (d : ℤ) : ℤ) : ℚ) ^ 2) := by
+  set Φ : ℤ := (x.num ^ 2 - A * (d : ℤ) ^ 4) ^ 2 - 8 * B * x.num * (d : ℤ) ^ 6
+  set D : ℤ := 2 * y.num * (d : ℤ)
+  change ((x ^ 2 - (A : ℚ)) ^ 2 - 8 * (B : ℚ) * x) / (4 * y ^ 2) =
+    (Φ : ℚ) / ((D : ℚ) ^ 2)
   have hx_eq : x = (x.num : ℚ) / ((d : ℚ) ^ 2) := by
     calc x = (x.num : ℚ) / (x.den : ℚ) := x.num_div_den.symm
       _ = (x.num : ℚ) / ((d : ℚ) ^ 2) := by rw [hxd_eq]; push_cast; rfl
@@ -259,6 +263,7 @@ private theorem short_doubling_x_fraction (A B : ℤ) (x y : ℚ) (d : ℕ)
   have hd_ne : (d : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr hd_pos.ne'
   have hynum_ne : (y.num : ℚ) ≠ 0 := Int.cast_ne_zero.mpr hy_num_ne0
   rw [hx_eq, hy_eq]
+  dsimp only [Φ, D]
   push_cast
   field_simp [hd_ne, hynum_ne]
   ring
