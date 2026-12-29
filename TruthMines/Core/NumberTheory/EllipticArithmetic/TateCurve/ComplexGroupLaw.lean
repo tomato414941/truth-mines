@@ -1,8 +1,9 @@
+-- SPDX-License-Identifier: MIT
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
 
-public import TruthMines.Results.MultiplicativeBsdRegulator.RealTateUniformizationAndHeight
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexAnalytic
 public import Mathlib.Analysis.Calculus.LogDerivUniformlyOn
 public import Mathlib.Analysis.Calculus.LogDeriv
 public import Mathlib.Analysis.Normed.Module.MultipliableUniformlyOn
@@ -39,9 +40,8 @@ noncomputable section
 open Filter Topology Complex WeierstrassCurve WeierstrassCurve.Affine
 open scoped Topology ArithmeticFunction.sigma
 
-open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
-namespace TruthMines.Results.MultiplicativeBsdRegulator
+namespace TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 /-! ## Section 1: Complex Eulerian–Eisenstein Identities, Cubic Equation, and Tate Group Law -/
 
@@ -2445,6 +2445,6 @@ theorem complexTateShortPoint_mul {q : ℂ} (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ <
 end ComplexTateCubicAndGroupLaw
 
 
-end TruthMines.Results.MultiplicativeBsdRegulator
+end TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
 
 end

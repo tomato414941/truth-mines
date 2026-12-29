@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 public import TruthMines.Results.MultiplicativeBsdRegulator.EllipticCoverKummerAndHeisenberg

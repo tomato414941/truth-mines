@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 public import TruthMines.Results.AllRationalCmBsdRegulator.Statement
 import TruthMines.Results.AllRationalCmBsdRegulator.VeluAnalyticIdentification
 import TruthMines.Results.AllRationalCmBsdRegulator.CmOrbitBasisAndBashmakovSah

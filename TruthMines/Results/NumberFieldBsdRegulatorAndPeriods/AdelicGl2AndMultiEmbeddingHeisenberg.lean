@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.NumberFieldCoverAndPeriodFrame
 public import TruthMines.Core.NumberTheory.Arith.Local.ModCyc
 public import Mathlib.LinearAlgebra.FreeModule.PID

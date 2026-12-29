@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.OddVeluCoordinates
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ShortModel
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.ComplexUniformization
 public import TruthMines.Results.AllRationalCmBsdRegulator.VeluCmEndomorphism
 public import TruthMines.Results.AllRationalCmBsdRegulator.CmOrbitBasisAndBashmakovSah
 
