@@ -15,7 +15,7 @@ open scoped ContDiff
 
 namespace TruthMines.SubextremalKerrHorizonGluing.Parametric
 
-open TruthMines.Core.Analysis.ODE.Volterra (Path source last source_smooth)
+open TruthMines.Core.Analysis.ODE.Volterra (Path source source_smooth)
 
 variable {X Y : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
     [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
@@ -43,7 +43,7 @@ def trajectory (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
 
 def flow (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
     (hF : ContDiff ℝ ∞ F) (y : X → Y) (q : X × ℝ) : Y :=
-  trajectory ha hA hF y q last
+  trajectory ha hA hF y q (1 : unitInterval)
 
 lemma sample_smooth (ha : ContDiff ℝ ∞ a) (hF : ContDiff ℝ ∞ F) :
     ContDiff ℝ ∞ (sample ha hF) :=
@@ -68,6 +68,6 @@ lemma trajectory_smooth (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
 theorem flow_smooth (ha : ContDiff ℝ ∞ a) (hA : ContDiff ℝ ∞ A)
     (hF : ContDiff ℝ ∞ F) (hy : ContDiff ℝ ∞ y) :
     ContDiff ℝ ∞ (flow ha hA hF y) := by
-  exact (evaluate (F := Y) last).contDiff.comp (trajectory_smooth ha hA hF hy)
+  exact (evaluate (F := Y) (1 : unitInterval)).contDiff.comp (trajectory_smooth ha hA hF hy)
 
 end TruthMines.SubextremalKerrHorizonGluing.Parametric

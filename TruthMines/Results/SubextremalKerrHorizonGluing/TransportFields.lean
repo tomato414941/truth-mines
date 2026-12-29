@@ -81,7 +81,7 @@ end MatrixFlow
 section ObservedFlow
 
 open Parametric
-open TruthMines.Core.Analysis.ODE.Volterra (Path source last time time_cont source_spec)
+open TruthMines.Core.Analysis.ODE.Volterra (Path source time time_cont source_spec)
 variable {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
     {n : ℕ}
 
@@ -113,7 +113,7 @@ theorem solve_of_source (L : Y →L[ℝ] (Fin n → ℝ))
     (hy : L y = I (initSlice4 a z))
     (he : ∀ (t : unitInterval) (w : Y), L (A t w + F t) =
       (z 1 - a) • (B (rayToZ4 a t z) (L w) + G (rayToZ4 a t z))) :
-    solveLinearVODE ha hB hG I z = L (source A F y last) := by
+    solveLinearVODE ha hB hG I z = L (source A F y (1 : unitInterval)) := by
   let u := source A F y
   have hu : observe L u = source
       ((z 1 - a) • rayMapI01 lo hi a ha B hB z)

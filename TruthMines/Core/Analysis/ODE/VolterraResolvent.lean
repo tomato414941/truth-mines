@@ -1,6 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
+public import TruthMines.Core.Analysis.ODE.Nemytskii
 public import Mathlib.Topology.UnitInterval
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 public import Mathlib.Topology.Order.ProjIcc
@@ -36,6 +37,7 @@ open _root_.MeasureTheory
 /-- Continuous Banach-valued paths on Mathlib's unit interval. -/
 abbrev Path (Y : Type*) [PseudoMetricSpace Y] := (↥unitInterval →ᵇ Y)
 
+/-- Clamp a real time to Mathlib's closed unit interval. -/
 def time (s : ℝ) : ↥unitInterval := projIcc 0 1 zero_le_one s
 
 lemma time_cont : Continuous time := continuous_projIcc (h := zero_le_one)
@@ -43,14 +45,16 @@ lemma time_cont : Continuous time := continuous_projIcc (h := zero_le_one)
 @[simp] lemma coe_time {s : ℝ} (h : s ∈ unitInterval) : (time s : ℝ) = s := by
   rw [time, projIcc_of_mem _ h]
 
-variable {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
+variable {Y : Type*} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
+/-- Bochner primitive from zero, evaluated at each unit-interval time. -/
 def primitiveAt (w : Path Y) : Path Y :=
   BoundedContinuousFunction.mkOfCompact ⟨fun t => ∫ s : ℝ in 0..(t:ℝ), w (time s),
     (intervalIntegral.continuous_primitive
       (fun a b => (w.continuous.comp time_cont).intervalIntegrable a b) 0).comp
         continuous_subtype_val⟩
 
+/-- The continuous linear Bochner primitive on the unit path space. -/
 def primitive : Path Y →L[ℝ] Path Y :=
   LinearMap.mkContinuous
     { toFun := primitiveAt
@@ -77,36 +81,29 @@ def primitive : Path Y →L[ℝ] Path Y :=
 @[simp] theorem primitive_apply (f : Path Y) (t : unitInterval) :
     primitive f t = ∫ s : ℝ in 0..(t:ℝ), f (time s) := rfl
 
-def actionAt (A : Path (Y →L[ℝ] Y)) : Path Y →L[ℝ] Path Y :=
-  LinearMap.mkContinuous
-    { toFun := fun w : Path Y => BoundedContinuousFunction.mkOfCompact
-        ⟨fun t => A t (w t), A.continuous.clm_apply w.continuous⟩
-      map_add' := by intro w z; ext; simp
-      map_smul' := by intro c w; ext; simp }
-    ‖A‖ fun w => by
-      apply (BoundedContinuousFunction.norm_le (by positivity)).mpr
-      intro t
-      exact ((A t).le_opNorm (w t)).trans
-        (mul_le_mul (A.norm_coe_le_norm t) (w.norm_coe_le_norm t) (norm_nonneg (w t)) (norm_nonneg A))
-
+/-- Pointwise evaluation of the operator path on the vector path,
+transporting the existing Core Nemytskii bilinear map through Mathlib's
+linear isometry for compact continuous maps. -/
 def action : Path (Y →L[ℝ] Y) →L[ℝ] Path Y →L[ℝ] Path Y :=
-  LinearMap.mkContinuous
-    { toFun := fun A : Path (Y →L[ℝ] Y) => actionAt A
-      map_add' := by intro A B; ext; rfl
-      map_smul' := by intro c A; ext; rfl }
-    1 fun A => by
-      rw [one_mul]
-      refine (actionAt A).opNorm_le_bound (norm_nonneg A) fun w => ?_
-      apply (BoundedContinuousFunction.norm_le (by positivity)).mpr
-      intro t
-      exact ((A t).le_opNorm (w t)).trans
-        (mul_le_mul (A.norm_coe_le_norm t) (w.norm_coe_le_norm t) (norm_nonneg (w t)) (norm_nonneg A))
+  let e := (ContinuousMap.linearIsometryBoundedOfCompact (↥unitInterval) Y ℝ).toContinuousLinearEquiv
+  let eA := (ContinuousMap.linearIsometryBoundedOfCompact (↥unitInterval)
+    (Y →L[ℝ] Y) ℝ).toContinuousLinearEquiv
+  ((ContinuousLinearMap.compL ℝ (Path Y) (C(↥unitInterval, Y)) (Path Y))
+    e.toContinuousLinearMap).comp
+    ((nemytskiiApplyCLM (↥unitInterval) Y Y).bilinearComp
+      eA.symm.toContinuousLinearMap e.symm.toContinuousLinearMap)
 
+@[simp] theorem action_apply (A : Path (Y →L[ℝ] Y)) (w : Path Y) (t : unitInterval) :
+    action A w t = A t (w t) := rfl
+
+/-- The Volterra integral operator associated to a continuous coefficient path. -/
 def volterra : Path (Y →L[ℝ] Y) →L[ℝ] Path Y →L[ℝ] Path Y :=
   ((ContinuousLinearMap.compL ℝ (Path Y) (Path Y) (Path Y)) primitive).comp action
 
 @[simp] theorem volterra_apply (A : Path (Y →L[ℝ] Y)) (w : Path Y) (t : unitInterval) :
-    volterra A w t = ∫ s : ℝ in 0..(t:ℝ), A (time s) (w (time s)) := rfl
+    volterra A w t = ∫ s : ℝ in 0..(t:ℝ), A (time s) (w (time s)) := by
+  change primitive (action A w) t = _
+  simp only [primitive_apply, action_apply]
 
 
 /-! ## The Volterra resolvent and its smooth dependence on the coefficient -/
@@ -114,7 +111,6 @@ def volterra : Path (Y →L[ℝ] Y) →L[ℝ] Path Y →L[ℝ] Path Y :=
 section VolterraResolvent
 
 open scoped Nat
-variable {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
 lemma end_apply (P Q : Path Y →L[ℝ] Path Y) (w : Path Y) : (P*Q) w = P (Q w) := rfl
 
@@ -157,6 +153,8 @@ lemma volterra_unit (A : Path (Y →L[ℝ] Y)) : IsUnit (1 - volterra A) := by
     Summable.of_norm_bounded (Real.summable_pow_div_factorial ‖A‖) (iterate_norm A)
   exact ⟨⟨_, _, h.one_sub_mul_tsum_pow, h.tsum_pow_mul_one_sub⟩, rfl⟩
 
+/-- The inverse of one minus the Volterra operator; factorial summability
+ensures it exists for every coefficient path. -/
 def resolvent (A : Path (Y →L[ℝ] Y)) : Path Y →L[ℝ] Path Y :=
   Ring.inverse (1 - volterra A)
 
@@ -180,8 +178,9 @@ end VolterraResolvent
 
 /-! ## Transport on paths and naturality under a change of interval -/
 
-variable {Y : Type} [NormedAddCommGroup Y] [NormedSpace ℝ Y] [CompleteSpace Y]
+variable [CompleteSpace Y]
 
+/-- The constant path associated with a vector. -/
 def constant : Y →L[ℝ] Path Y :=
   LinearMap.mkContinuous
     { toFun := fun y => BoundedContinuousFunction.mkOfCompact ⟨fun _ => y, continuous_const⟩
@@ -191,6 +190,7 @@ def constant : Y →L[ℝ] Path Y :=
       rw [one_mul]
       exact (BoundedContinuousFunction.norm_le (norm_nonneg _)).mpr fun _ => le_rfl
 
+/-- The solution path with coefficient A, forcing F, and initial value y. -/
 def source (A : Path (Y →L[ℝ] Y)) (F : Path Y) (y : Y) :=
   resolvent A (constant y + primitive F)
 
@@ -201,6 +201,7 @@ lemma source_smooth :
   exact ((constant (Y := Y)).contDiff.comp (contDiff_snd.comp contDiff_snd)).add
     ((primitive (Y := Y)).contDiff.comp (contDiff_fst.comp contDiff_snd))
 
+/-- The literal inhomogeneous integral equation on the whole unit interval. -/
 def Equation (A : Path (Y →L[ℝ] Y)) (F : Path Y) (y : Y) (w : Path Y) : Prop :=
   ∀ t : unitInterval, w t = y + ∫ r : ℝ in 0..(t:ℝ), A (time r) (w (time r)) + F (time r)
 
@@ -218,10 +219,6 @@ lemma equation_iff (A : Path (Y →L[ℝ] Y)) (F : Path Y) (y : Y) (w : Path Y) 
 theorem source_spec (A : Path (Y →L[ℝ] Y)) (F : Path Y) (y : Y) :
     Equation A F y (source A F y) :=
   (equation_iff _ _ _ _).mpr (resolvent_eq A _)
-
-/-- The endpoint of the normalized integration interval. -/
-def last : unitInterval := ⟨1, zero_le_one, le_rfl⟩
-
 
 /-- Uniqueness of the inhomogeneous Volterra equation: the factorial
 resolvent gives its only continuous solution, with no smallness condition. -/

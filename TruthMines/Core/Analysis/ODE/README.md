@@ -24,9 +24,22 @@ u(t)=y+\int_0^t(A(s)u(s)+F(s))\,ds.
 * `Volterra.source_smooth`: joint smooth dependence on coefficient, forcing,
   and initial value.
 
+Pointwise application of the coefficient path uses the existing
+`Analysis.ODE.nemytskiiApplyCLM` through Mathlib's compact-domain linear
+isometric equivalence between continuous and bounded continuous maps.
+
 The original parametric flow, angular readout, and finite-dimensional
-coordinate-chart transport use this same resolvent. The coordinate-chart
-transport proves exact equality with its earlier exponentially weighted
-solver, including evaluation outside the normalized cylinder where the
-original ray extension is zero. The old weighted auxiliary results remain
-in their original package; no new open-problem result is claimed.
+coordinate-chart transport use this same resolvent. The literal equality
+to the previous exponentially weighted endpoint, for every coordinate
+including its zero-ray extension outside the cylinder, is kernel-checked
+in the preserved comparison commit
+[a45e2d303](https://github.com/autonomy414941/truth-mines/commit/a45e2d3031138957a10b177ce437ab228ff5f476)
+(`solveLinearVODE_eq_weighted_legacy`). The now-redundant weighted
+implementation is removed after this comparison. The actual chart API,
+initial-slice behavior, and accepted claims are unchanged.
+
+[Mathlib PR #46918](https://github.com/leanprover-community/mathlib4/pull/46918)
+proposes the factorial resolvent for general continuous triangular kernels;
+it is not present at the pinned Mathlib revision. The existing extracted
+construction additionally gives joint smooth dependence on the coefficient,
+forcing, and initial value. No new open-problem result is claimed.
