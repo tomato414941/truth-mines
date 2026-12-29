@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelBundle
-import TruthMines.Core.Analysis.ComplexMatrixSmoothness.Basic
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleChernOperations
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.ProjectorDegreeTwo
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbertChern
@@ -35,7 +35,7 @@ bundle `ppavWitnessBundle g hg` (`g ≥ 3`) required by `Claim.markmanQuestion11
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
-open TruthMines.Core.Analysis.ComplexMatrixSmoothness
+open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Bundle Set Filter TruthMines.Core.Geometry.Hodge
 open TruthMines.Core.Geometry.Hodge.TorusHodge

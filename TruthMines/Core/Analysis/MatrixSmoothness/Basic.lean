@@ -2,15 +2,15 @@
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.Operations
-public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Data.Matrix.Basis
 import Mathlib.Topology.Instances.Matrix
 
-/-! # Componentwise smoothness of complex determinants and inverse entries
+/-! # Componentwise smoothness of determinants and inverse entries
 
-The scalar of differentiation may be real or complex. The determinant
+The field of matrix coefficients may differ from the field of differentiation.
+The determinant
 uses Mathlib's permutation expansion; for inversion we use the native
 smooth inverse of the complete matrix algebra with its operator norm.
 -/
@@ -20,11 +20,12 @@ noncomputable section
 
 open scoped ContDiff Matrix.Norms.Operator
 
-namespace TruthMines.Core.Analysis.ComplexMatrixSmoothness
+namespace TruthMines.Core.Analysis.MatrixSmoothness
 
-variable {𝕜 E ι : Type*} [NontriviallyNormedField 𝕜] [NormedAlgebra 𝕜 ℂ]
+variable {𝕜 𝕂 E ι : Type*} [NontriviallyNormedField 𝕜] [NormedField 𝕂]
+  [NormedAlgebra 𝕜 𝕂]
   [NormedAddCommGroup E] [NormedSpace 𝕜 E] [Fintype ι] [DecidableEq ι]
-  {n : ℕ∞ω} {M : E → Matrix ι ι ℂ} {x : E}
+  {n : ℕ∞ω} {M : E → Matrix ι ι 𝕂} {x : E}
 
 /-- The determinant is smooth wherever all the component functions are. -/
 theorem contDiffAt_det (hM : ∀ i j, ContDiffAt 𝕜 n (fun y => M y i j) x) :
@@ -45,7 +46,9 @@ private theorem contDiffAt_matrix (hM : ∀ i j, ContDiffAt 𝕜 n (fun y => M y
   rw [he]
   refine ContDiffAt.sum fun i _ => ContDiffAt.sum fun j _ => ?_
   simpa only [Matrix.smul_single, smul_eq_mul, mul_one] using
-    (hM i j).smul_const (Matrix.single i j (1 : ℂ))
+    (hM i j).smul_const (Matrix.single i j (1 : 𝕂))
+
+variable [CompleteSpace 𝕂]
 
 /-- Smoothness of an actual inverse entry at a point with nonzero determinant.
 The only local input is Mathlib's smooth Banach-algebra inversion. -/
@@ -57,8 +60,8 @@ theorem contDiffAt_inv_entry (hM : ∀ i j, ContDiffAt 𝕜 n (fun y => M y i j)
   have hInvM : ContDiffAt 𝕜 n (fun y => (M y)⁻¹) x := by
     simpa only [Function.comp_def, Matrix.nonsing_inv_eq_ringInverse] using
       hInv.comp x (contDiffAt_matrix hM)
-  let e : Matrix ι ι ℂ →L[𝕜] ℂ :=
-    ⟨Matrix.entryLinearMap 𝕜 ℂ i j, (continuous_apply j).comp (continuous_apply i)⟩
+  let e : Matrix ι ι 𝕂 →L[𝕜] 𝕂 :=
+    ⟨Matrix.entryLinearMap 𝕜 𝕂 i j, (continuous_apply j).comp (continuous_apply i)⟩
   exact e.contDiff.contDiffAt.comp x hInvM
 
 theorem contDiff_inv_entry (hM : ∀ i j, ContDiff 𝕜 n (fun y => M y i j))
@@ -67,5 +70,5 @@ theorem contDiff_inv_entry (hM : ∀ i j, ContDiff 𝕜 n (fun y => M y i j))
   contDiff_iff_contDiffAt.mpr fun y =>
     contDiffAt_inv_entry (fun a b => (hM a b).contDiffAt) (hdet y) i j
 
-end TruthMines.Core.Analysis.ComplexMatrixSmoothness
+end TruthMines.Core.Analysis.MatrixSmoothness
 end

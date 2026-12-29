@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelBundle
-import TruthMines.Core.Analysis.ComplexMatrixSmoothness.Manifold
+import TruthMines.Core.Analysis.MatrixSmoothness.Manifold
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.DolbeaultHomotopy
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.LefschetzWedge
 public import Mathlib.Analysis.Complex.RealDeriv
@@ -55,7 +55,7 @@ frames and the two automorphy cocycles constructed in `ThetaKernelBundle`.
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
-open TruthMines.Core.Analysis.ComplexMatrixSmoothness
+open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Complex Set Filter Bundle
 open scoped BigOperators ContDiff Manifold Matrix Topology
@@ -339,24 +339,6 @@ private theorem d5FrameForward_det_ne (b : X → Y) (φ : ∀ x, V x ≃ₗ[ℂ]
   rw [h0,zero_mul] at h
   exact zero_ne_one h
 
-private theorem d5FrameInverse_entry (b : X → Y) (φ : ∀ x, V x ≃ₗ[ℂ] W (b x))
-    (e : Trivialization (Fin 4 → ℂ) (π (Fin 4 → ℂ) V)) [MemTrivializationAtlas e]
-    (f : Trivialization (Fin 4 → ℂ) (π (Fin 4 → ℂ) W)) [MemTrivializationAtlas f]
-    {x : X} (he : x ∈ e.baseSet) (hf : b x ∈ f.baseSet) (i j : Fin 4) :
-    d5FrameInverse b φ e f x i j =
-      (d5FrameForward b φ e f x).det⁻¹ * (d5FrameForward b φ e f x).adjugate i j := by
-  let P := d5FrameForward b φ e f x
-  let Q := d5FrameInverse b φ e f x
-  have hpq : P * Q = 1 := d5FrameForward_mul_inverse b φ e f he hf
-  have hdet : P.det ≠ 0 := d5FrameForward_det_ne b φ e f he hf
-  have h := congrArg (fun D => P.adjugate * D) hpq
-  rw [← Matrix.mul_assoc,Matrix.adjugate_mul,Matrix.smul_mul,Matrix.one_mul,Matrix.mul_one] at h
-  have h' := congrArg (fun D => D i j) h
-  simp only [Matrix.smul_apply,smul_eq_mul] at h'
-  change Q i j = P.det⁻¹ * P.adjugate i j
-  rw [← h']
-  exact (inv_mul_cancel_left₀ hdet _).symm
-
 private theorem d5InverseEntry_holomorphic (b : X → Y)
     (hb : ContMDiff 𝓘(ℂ,E) 𝓘(ℂ,E') ∞ b)
     (φ : ∀ x, V x ≃ₗ[ℂ] W (b x))
@@ -373,8 +355,8 @@ private theorem d5InverseEntry_holomorphic (b : X → Y)
   refine (contMDiffAt_inv_entry hm h0 i j).congr_of_eventuallyEq ?_
   filter_upwards [e.open_baseSet.mem_nhds he,
     (f.open_baseSet.preimage hb.continuous).mem_nhds hf] with y hy₁ hy₂
-  simpa only [Matrix.inv_def, Ring.inverse_eq_inv', Matrix.smul_apply, smul_eq_mul] using
-    (d5FrameInverse_entry b φ e f hy₁ hy₂ i j)
+  exact congrArg (fun A : Matrix (Fin 4) (Fin 4) ℂ => A i j)
+    (Matrix.inv_eq_right_inv (d5FrameForward_mul_inverse b φ e f hy₁ hy₂)).symm
 
 end NativeBundleFrames
 
@@ -24017,7 +23999,7 @@ end
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
-open TruthMines.Core.Analysis.ComplexMatrixSmoothness
+open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Complex Set Filter Bundle
 open scoped BigOperators ContDiff Manifold Matrix Topology

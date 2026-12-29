@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.WeakSemiregularityObstruction.PPAVPeriodFamily
-import TruthMines.Core.Analysis.ComplexMatrixSmoothness.Basic
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 public import TruthMines.Core.Geometry.Hodge.ComplexTori.AppellHumbert
 public import TruthMines.Core.Geometry.Hodge.ChernWeil.BundleChernOperations
 public import Mathlib.Analysis.Complex.CauchyIntegral
@@ -41,7 +41,7 @@ Constructs the untwisted rank-`4` native holomorphic vector bundle
 
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
-open TruthMines.Core.Analysis.ComplexMatrixSmoothness
+open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Complex Set Filter Bundle
 open scoped BigOperators ContDiff Manifold Matrix Topology

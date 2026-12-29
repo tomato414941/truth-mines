@@ -1,6 +1,6 @@
 module
 public import TruthMines.Results.WeakSemiregularityObstruction.ThetaKernelBundle
-import TruthMines.Core.Analysis.ComplexMatrixSmoothness.Basic
+import TruthMines.Core.Analysis.MatrixSmoothness.Basic
 import all TruthMines.Results.WeakSemiregularityObstruction.PPAVSecondOrderObstruction
 public import TruthMines.Results.WeakSemiregularityObstruction.PPAVChernCharacter
 
@@ -14,7 +14,7 @@ The analytic comparison is made with the actual two-term theta presentation.
 @[expose] public section
 namespace TruthMines.Results.WeakSemiregularityObstruction
 
-open TruthMines.Core.Analysis.ComplexMatrixSmoothness
+open TruthMines.Core.Analysis.MatrixSmoothness
 
 open Bundle Set Filter Complex
 open TruthMines.Core.Geometry.Hodge
