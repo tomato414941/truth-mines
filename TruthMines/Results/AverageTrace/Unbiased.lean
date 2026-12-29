@@ -72,6 +72,7 @@ lemma cm_trace_native (p : Parameter) (f : List ι → ℂ) (x : List ι) :
         simp [cm, trace_cons, Complex.add_re, Complex.add_im]
     rw [h, ih, ih,
       TruthMines.Core.InformationTheory.DeletionChannel.complexMean_cons]
+    rfl
 
 lemma cm_append (p : Parameter) (x : List ι) (a : ι) (g : List ι → ℂ) :
     cm (trace p (x ++ [a])) g = cm (trace p x)
@@ -79,6 +80,7 @@ lemma cm_append (p : Parameter) (x : List ι) (a : ι) (g : List ι → ℂ) :
   rw [cm_trace_native,
     TruthMines.Core.InformationTheory.DeletionChannel.complexMean_append_singleton,
     cm_trace_native]
+  rfl
 
 lemma unbiased (p : Parameter) (f : List ι → ℂ) (x : List ι) :
     cm (trace p x) (invTest p f) = f x := by
