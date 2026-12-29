@@ -16,6 +16,7 @@ noncomputable section
 namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
+open TruthMines.Core.NumberTheory.Arith.IntegralBasisHeight
 open TruthMines.MahlerPeriods Filter Real Finset Module
 open scoped Classical Topology
 
@@ -62,7 +63,7 @@ theorem covered (hL : 0 < L) (hc : Light c) (u : ℕ → J → I → ℕ) :
     Covered (H := charge α L) (residues α L c u) := by
   intro m
   filter_upwards [hc.budget m, (eventually_gt_atTop 0).filter_mono along_le] with n hn hn'
-  let d := (∏ j, clear (c n j) ^ m) * ∏ i, clear (α i) ^ (L*n)
+  let d := (∏ j, denominator (c n j) ^ m) * ∏ i, denominator (α i) ^ (L*n)
   refine ⟨∏ _τ : Sym K, d, fun a => ?_⟩
   have bound (τ : Sym K) : Covers d ((1 + L * ∑ i, cost (α i)) * n)
       (τ (part α (c n) (u n) (L*n) (fun k => counts a (τ,k)))) := by
