@@ -2,8 +2,8 @@
 
 These modules develop the classical rotation factorization and density
 theorems for arbitrary finite dimension, using the native special
-orthogonal groups over the reals and rationals. They also give exact finite dense generating sets, including the single
-3-4-5 plane rotation and even coordinate permutations in dimension four.
+orthogonal groups over the reals and rationals. They also give exact finite dense generating sets from copies of the
+3-4-5 plane rotation in the coordinate planes.
 
 * **Plane**: a coordinate rotation is the identity on the complement
   of its designated two axes and has the actual two-by-two rotation
@@ -32,31 +32,17 @@ orthogonal groups over the reals and rationals. They also give exact finite dens
   group types; matrix multiplication and transpose inversion give the
   topological group structure without a measure-theory dependency.
   The generators take only the increasing orientation of each plane.
-* **PermutationGenerators** is the finite-generator step in the
-  proof of rational density. It replaces all coordinate-plane
-  generators by one infinite-order rotation and the unsigned even
-  permutation matrices. Native permutation multiple transitivity
-  supplies an ordered pair; if the permutation is odd,
-  interchanging the target axes makes it even and reverses the plane
-  rotation, whose inverse belongs to the subgroup. This works
-  whenever two distinct axes exist. In particular the exact SO(4)
-  density is the direct application
-  `dense_permutationPlaneGroup (n := 4) 0 1 (by decide)
-    pythagoreanCircle pythagoreanCircle_pow_ne_one`.
-  Continuous equality on a dense subgroup into a Hausdorff codomain
-  extends to the whole group by Mathlib's `Continuous.ext_on`.
-* **RationalDensity**: the headline
-  `denseRange_rationalSOToReal` proves density of the genuine
-  entrywise embedding of SO(n,Q) into SO(n,R) for every n. For n ≥ 2
-  both the single 3-4-5 rotation and the even permutation matrices
-  lie in the image of the rational group. Their generated subgroup
-  is dense by the preceding step, giving the rational-density
-  theorem directly from this explicit smaller generating family.
-  The zero- and one-dimensional cases use the degenerate
-  coordinate-plane formulation. The permutation-matrix group
-  homomorphism is the native Mathlib one restricted to the
-  determinant-one group; its rational and real versions agree
-  entrywise.
+* **RationalDensity**: `denseRange_rationalSOToReal` proves density of
+  the genuine entrywise embedding of SO(n,Q) into SO(n,R), in every
+  dimension. Each Pythagorean rotation is already defined over Q, so
+  the products stay in the actual rational special orthogonal group,
+  rather than merely being approximations to orthogonal matrices.
+  In particular the exact rational coordinate-plane rotations
+  generate a dense subgroup of SO(4) by the direct application
+  `dense_generatedPlaneGroup (n := 4) pythagoreanCircle
+    pythagoreanCircle_pow_ne_one`. Continuous equality on a dense
+  subgroup into a Hausdorff codomain extends to the whole group
+  via Mathlib's general `Continuous.ext_on`.
 
 ## Sources and scope
 
