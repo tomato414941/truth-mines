@@ -18,7 +18,7 @@ dimension at least five. In the pinned public formalization
 the four-coordinate tests are actual eigenvalue counts, the closure is the ordinary
 closure of the coordinate-area realization set, and the same file's
 mem_realization_of_compact_convex includes arbitrary nonempty compact convex subsets.
-This formally implies the qualitative second assertion below. The author reports
+This formally establishes the qualitative failure of the conjecture and its closure variant. The author reports
 Palomar record PALOMAR-2026-11-20-000004 v1; the linked formal statement was inspected,
 and an indexed registry summary corroborates the scope, although the registry page
 itself could not be retrieved. Folkerts's open-family proof chooses a sufficiently
@@ -67,8 +67,13 @@ parallelotopes exceeding that subclass bound. The
 reports exact odd-cycle supremum 2 for zonotopes and counterexamples to an ordinary
 width-normalized triangle inequality for three-coordinate projections. These results
 do not assert the present 13/10 relaxed triangle bound for arbitrary convex bodies.
-Only the accessible public abstracts of these reports were examined; their linked
-full PDFs could not be retrieved. No all-convex-body 13/5 assertion was found in the
+The reported zonotope supremum 2 also gives a lower bound 2 for the supremum
+over all convex bodies of the smallest pentagonal ratio, whereas this package gives
+the explicit upper bound 13/5. The reported normalized triangle counterexamples
+show why a coefficient above one is necessary; the all-body coefficient 13/10 is
+the geometric content of this proof, not an assumption from a known metric theorem.
+Only the accessible public abstracts of these reports were examined; the linked
+full PDFs could not be retrieved through the available public access. No all-convex-body 13/5 assertion was found in the
 checked public source statements or reports (29 December 2026).
 
 The comparison is to the cited versions and accessible public reports. The exact counterexample
@@ -76,7 +81,7 @@ is not a consequence of the dimension-four test alone, since every such test is 
 The argument uses actual compact convex subsets of real coordinate space and product
 Lebesgue measure.
 
-## Quantitative Claim and known application
+## Sole quantitative Claim and proof
 
 - Claim.pentagonal_projection_area_ratio_bound (proved by
   pentagonal_projection_area_ratio_bound): for every nonempty compact convex subset of
@@ -86,17 +91,13 @@ Lebesgue measure.
   q_{i,i+1}q_{i+2,i+4}\ \leq\ \frac{13}{5}\,q_{i,i+2}q_{i+1,i+4}.
   \]
   All indices are modulo five. The factor \(13/5\) is smaller than \((3+\sqrt5)/2\).
-- **Known application.** The theorem huh_conjecture_1_7_false in ExplicitCounterexample.lean
-  records the qualitative consequence with no additional Claim: the equivalence
-  stated in the conjecture is false. A hollow symmetric nonnegative matrix with all five
-  four-coordinate tests lies outside even the closure of realizable matrices.
-
-The first assertion is the quantitative theorem; the second records its known qualitative
-application via the specific integer matrix. It is not an additional novelty assertion. The proof
-works without smoothness or nonempty-interior assumptions beyond the actual conditions in
-the statement (in particular the counterexample rules out all ordinary convex bodies).
-The ordinary unit cube witnesses strictly positive areas: every distinct pair projection
-is the unit square. The threshold is below the golden-ratio square since (11/5)^2 < 5.
+The positivity hypothesis ensures that all the cyclic ratios are well-defined;
+the statement is the specified positive-area quantitative restriction. The proof works
+without smoothness or nonempty-interior assumptions beyond the actual conditions in
+the statement. The ordinary unit cube witnesses strictly positive areas: every distinct pair
+projection is the unit square. The threshold is below the golden-ratio square since
+(11/5)^2 < 5. The package has no second Claim or standalone qualitative
+disproof module.
 
 1. **PlaneSlice / SliceEnvelopes.** For each normalized planar strip, its vertical slices
    are the actual closed intervals from their lower to upper boundary. The upper boundary
@@ -137,17 +138,21 @@ is the unit square. The threshold is below the golden-ratio square since (11/5)^
    \(a_i\leq(13/10)(b_{i+1}+b_{i+3})\). Multiplication by \(b_{i+2}\) and summation
    gives the required existential cyclic inequality. The positive affine factors cancel
    because the two products involve the same four distinct coordinates.
-5. **ExplicitCounterexample.** The matrix QStar has zero diagonal, cyclic-adjacent
-   entries \(34\), and remaining entries \(13\). For each deleted index, exact rational
-   sums of squares show that the quadratic form of the corresponding \(4\times4\)
-   submatrix is nonpositive on the actual sum-zero hyperplane. Two distinct positive
-   eigenvectors would yield a nonzero vector on that hyperplane with strictly positive
-   quadratic form, a contradiction. This proves precisely the required spectral tests
-   using the real Hermitian spectrum. An explicit rational inverse also establishes that QStar has full rank, distinguishing
-   this concrete matrix from the rank-three boundary problem. The positive entries and all five strict reversed
-   cyclic inequalities define an open set containing QStar; each adjacent-to-diagonal
-   ratio of products at QStar is strictly greater than \(13/5\). The open set is disjoint
-   from realizable matrices by the first claim, which proves exclusion from their closure.
+## Concrete numerical illustration
+
+Take the symmetric hollow circulant matrix with cycle-adjacent entries 34 and diagonal
+entries 13. Every four-coordinate restriction is a cyclic relabeling of the same
+four-by-four matrix. Its three opposite-pair square roots are 34, 13 and sqrt(442);
+they satisfy strict triangle inequalities because 442 > 21^2. The four-dimensional
+Lorentzian criterion therefore accepts it. The matrix is invertible, as can also be
+checked by multiplying it by the circulant inverse with diagonal -1767/94, cycle
+entries -545/94, and other entries 1429/94. Each pentagonal ratio of the matrix
+equals 34/13 > 13/5, so the quantitative theorem excludes it from the realization
+closure by continuity, on an open neighborhood with positive entries. This gives
+a concrete exact integer illustration of the effective bound, rather than another
+claim of qualitative separation; Folkerts already provides an open family of
+nonrealizable arrays. The application and its separately verified proof are not
+bundled into the quantitative Result.
 
 The numerical inequalities in the proof use exact rational arithmetic and the spectral
 argument uses the real Hilbert-space spectrum, with no approximate eigenvalues or external
