@@ -232,7 +232,7 @@ theorem exists_form_on_subspace (M : Submodule ℝ E) [FiniteDimensional ℝ M] 
     simp only [LinearMap.compl₁₂_apply, hgM x hx, hgM y hy, hπM x hx, hπM y hy, hi]
 
 /-- The inner-product core of a positive definite symmetric real bilinear form. -/
-noncomputable def innerProductCoreOfBilinForm {V : Type*} [AddCommGroup V] [Module ℝ V]
+@[instance_reducible] noncomputable def innerProductCoreOfBilinForm {V : Type*} [AddCommGroup V] [Module ℝ V]
     (B : V →ₗ[ℝ] V →ₗ[ℝ] ℝ) (hs : ∀ x y, B x y = B y x)
     (hp : ∀ x, x ≠ 0 → 0 < B x x) : InnerProductSpace.Core ℝ V :=
   { inner := fun x y => B x y

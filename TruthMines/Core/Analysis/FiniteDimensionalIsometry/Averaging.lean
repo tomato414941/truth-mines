@@ -114,10 +114,11 @@ theorem trace_le_mul_finrank_range {n : ℕ}
 /-- Postcomposition by a surjective linear isometry, with its actual inverse. -/
 private noncomputable def leftMulIsometry {M : Type*} [NormedAddCommGroup M] [NormedSpace ℝ M]
     (h : M ≃ₗᵢ[ℝ] M) : (M →L[ℝ] M) ≃ₗᵢ[ℝ] (M →L[ℝ] M) :=
-  LinearIsometryEquiv.ofLinearIsometry (h.toLinearIsometry.postcomp (E := M))
-    (h.symm.toLinearIsometry.postcomp (E := M))
-    (by ext A x; simp [LinearIsometry.postcomp])
-    (by ext A x; simp [LinearIsometry.postcomp])
+  let f : (M →L[ℝ] M) →ₗᵢ[ℝ] (M →L[ℝ] M) := h.toLinearIsometry.postcomp
+  let g : (M →L[ℝ] M) →ₗᵢ[ℝ] (M →L[ℝ] M) := h.symm.toLinearIsometry.postcomp
+  LinearIsometryEquiv.ofLinearIsometry f g
+    (by ext A x; change h (h.symm (A x)) = A x; exact h.apply_symm_apply _)
+    (by ext A x; change h.symm (h (A x)) = A x; exact h.symm_apply_apply _)
 
 /-- A nonempty family of isometries of a finite-dimensional space that is closed under
 multiplication and has no common nonzero fixed vector contains an isometry `g` such that the rank of
