@@ -2,6 +2,7 @@ module
 
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
@@ -76,6 +77,18 @@ theorem infinity_coords_recover {x y : K} (hy : y ≠ 0) :
   constructor
   · field_simp [hy]
   · simp
+
+def fwDifferenceDenom (W : WeierstrassCurve K) (t u v : K) : K :=
+  1 - (fwLin W t + fwQuad W t * (u+v) + W.a₆ * (u^2+u*v+v^2))
+
+def fwDifferenceNumer (W : WeierstrassCurve K) (s t u : K) : K :=
+  s^2 + s*t + t^2 + W.a₁*u + W.a₂*(s+t)*u + W.a₄*u^2
+
+theorem fwDifference_eq (W : WeierstrassCurve K) {s t u v : K}
+    (hu : fw W s u = u) (hv : fw W t v = v) :
+    (u-v) * fwDifferenceDenom W t u v = (s-t) * fwDifferenceNumer W s t u := by
+  unfold fwDifferenceDenom fwDifferenceNumer fw fwLin fwQuad at *
+  linear_combination -hu + hv
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 

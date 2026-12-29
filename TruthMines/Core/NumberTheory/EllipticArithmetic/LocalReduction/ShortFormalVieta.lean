@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.InfinityCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortAffineCoordinates
-public import Mathlib.Algebra.Polynomial.Derivative
+import Mathlib.Algebra.Polynomial.Derivative
 import Mathlib.Algebra.Polynomial.Div
 import Mathlib.Algebra.Polynomial.Degree.SmallDegree
 import Mathlib.Tactic.ComputeDegree
@@ -31,7 +31,7 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 variable {K : Type*} [Field K]
 
-theorem shortWeierstrass_zw_equation {A B x y : K}
+private theorem shortWeierstrass_zw_equation {A B x y : K}
     (heq : (shortWeierstrassCurve A B).toAffine.Equation x y) (hy : y ≠ 0) :
     (-1 / y) = (-x / y) ^ 3 + A * (-x / y) * (-1 / y) ^ 2 + B * (-1 / y) ^ 3 := by
   have hw : (-1 / y : K) ≠ 0 := div_ne_zero (by simp) hy
@@ -44,12 +44,19 @@ theorem shortWeierstrass_zw_equation {A B x y : K}
     (t := -x / y) (w := -1 / y) hw).mp (by rwa [ht,hy'])
   simpa [fw,fwLin,fwQuad,shortWeierstrassCurve] using hW.symm
 
-theorem vieta_sub_zw_identity {A B z₁ w₁ z₂ w₂ : K}
+private theorem vieta_sub_zw_identity {A B z₁ w₁ z₂ w₂ : K}
     (h₁ : w₁ = z₁ ^ 3 + A * z₁ * w₁ ^ 2 + B * w₁ ^ 3)
     (h₂ : w₂ = z₂ ^ 3 + A * z₂ * w₂ ^ 2 + B * w₂ ^ 3) :
     (w₂ - w₁) * (1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)) =
       (z₂ - z₁) * (z₂ ^ 2 + z₂ * z₁ + z₁ ^ 2 + A * w₂ ^ 2) := by
-  linear_combination h₂ - h₁
+  have h₁' : fw (shortWeierstrassCurve A B) z₁ w₁ = w₁ := by
+    simpa [fw, fwLin, fwQuad, shortWeierstrassCurve] using h₁.symm
+  have h₂' : fw (shortWeierstrassCurve A B) z₂ w₂ = w₂ := by
+    simpa [fw, fwLin, fwQuad, shortWeierstrassCurve] using h₂.symm
+  have h := fwDifference_eq (shortWeierstrassCurve A B) h₂' h₁'
+  simp only [fwDifferenceDenom, fwDifferenceNumer, fwLin, fwQuad, shortWeierstrassCurve,
+    zero_mul, zero_add, add_zero] at h
+  linear_combination h
 
 /-- Unified secant/tangent `(z, w)`-slope
 `λ = (z₂² + z₂ z₁ + z₁² + A w₂²) / (1 - A z₁ (w₂ + w₁) - B (w₂² + w₂ w₁ + w₁²))`. -/
@@ -64,20 +71,20 @@ def vietaIntercept (A B z₁ w₁ z₂ w₂ : K) : K :=
 /-- Cubic Vieta polynomial
 `(1 + A λ² + B λ³) Z³ + (2 A λ ν + 3 B λ² ν) Z² + (A ν² + 3 B λ ν² - λ) Z + (B ν³ - ν)`
 cutting out `w = λ z + ν` against `w = z³ + A z w² + B w³`. -/
-def vietaCubic (A B lam nu : K) : K[X] :=
+private def vietaCubic (A B lam nu : K) : K[X] :=
   C (1 + A * lam ^ 2 + B * lam ^ 3) * X ^ 3 +
     C (2 * A * lam * nu + 3 * B * lam ^ 2 * nu) * X ^ 2 +
     C (A * nu ^ 2 + 3 * B * lam * nu ^ 2 - lam) * X +
     C (B * nu ^ 3 - nu)
 
-theorem vietaCubic_eval (A B lam nu z : K) :
+private theorem vietaCubic_eval (A B lam nu z : K) :
     (vietaCubic A B lam nu).eval z =
       z ^ 3 + A * z * (lam * z + nu) ^ 2 + B * (lam * z + nu) ^ 3 - (lam * z + nu) := by
   unfold vietaCubic
   simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X]
   ring
 
-theorem vietaCubic_derivative_eval (A B lam nu z : K) :
+private theorem vietaCubic_derivative_eval (A B lam nu z : K) :
     (vietaCubic A B lam nu).derivative.eval z =
       3 * z ^ 2 + A * (lam * z + nu) ^ 2 +
         (2 * A * z * (lam * z + nu) + 3 * B * (lam * z + nu) ^ 2 - 1) * lam := by
@@ -87,13 +94,13 @@ theorem vietaCubic_derivative_eval (A B lam nu z : K) :
     add_zero, Nat.cast_ofNat]
   ring
 
-theorem cubic_factor_of_dvd_quad {c₃ c₂ c₁ c₀ z₁ z₂ : K} (hc₃ : c₃ ≠ 0) {L : K[X]}
+private theorem cubic_factor_of_dvd_quad {c₃ c₂ c₁ c₀ z₁ z₂ : K} (hc₃ : c₃ ≠ 0) {L : K[X]}
     (hL : C c₃ * X ^ 3 + C c₂ * X ^ 2 + C c₁ * X + C c₀ = (X - C z₁) * (X - C z₂) * L) :
     C c₃ * X ^ 3 + C c₂ * X ^ 2 + C c₁ * X + C c₀ =
       C c₃ * (X - C z₁) * (X - C z₂) * (X - C (-(z₁ + z₂) - c₂ / c₃)) := by
   have hL_deg : L.natDegree ≤ 1 := by
-    have hdeg_le : (C c₃ * X ^ 3 + C c₂ * X ^ 2 + C c₁ * X + C c₀).natDegree ≤ 3 := by
-      compute_degree
+    have hdeg_le : (C c₃ * X ^ 3 + C c₂ * X ^ 2 + C c₁ * X + C c₀).natDegree ≤ 3 :=
+      Polynomial.natDegree_cubic_le
     have hq_ne : (X - C z₁) * (X - C z₂) ≠ 0 :=
       mul_ne_zero (X_sub_C_ne_zero z₁) (X_sub_C_ne_zero z₂)
     by_cases hL0 : L = 0
@@ -133,7 +140,7 @@ theorem cubic_factor_of_dvd_quad {c₃ c₂ c₁ c₀ z₁ z₂ : K} (hc₃ : c�
   simp only [map_neg, map_sub, map_add, map_mul]
   ring
 
-theorem homog_cubic_eq_vietaCubic {A B lam nu : K} (hnu : nu ≠ 0) :
+private theorem homog_cubic_eq_vietaCubic {A B lam nu : K} (hnu : nu ≠ 0) :
     let m := lam / nu
     let b := -1 / nu
     let Wpoly : K[X] := C lam * X + C nu
@@ -155,7 +162,7 @@ theorem homog_cubic_eq_vietaCubic {A B lam nu : K} (hnu : nu ≠ 0) :
   simp only [C_add, C_sub, C_mul, C_neg, C_pow, C_1, C_ofNat]
   ring
 
-theorem quad_lead_eq_zero_of_homog_zero {a₂ a₁ a₀ lam nu : K} (hnu : nu ≠ 0)
+private theorem quad_lead_eq_zero_of_homog_zero {a₂ a₁ a₀ lam nu : K} (hnu : nu ≠ 0)
     (hq : C a₂ * X ^ 2 + C a₁ * X * (C lam * X + C nu) + C a₀ * (C lam * X + C nu) ^ 2 = 0) :
     a₂ = 0 := by
   by_cases hlam : lam = 0

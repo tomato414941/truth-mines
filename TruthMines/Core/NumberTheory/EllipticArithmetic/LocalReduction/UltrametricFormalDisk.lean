@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.ShortFormalVieta
 public import Mathlib.Analysis.Normed.Ring.Ultra
+import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.UltrametricUnits
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -24,18 +25,14 @@ No completeness or algebraic-closure embedding is assumed.
 noncomputable section
 
 open WeierstrassCurve
+open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve (norm_one_sub_eq_one_of_lt_one)
 open TruthMines.Core.NumberTheory.EllipticArithmetic
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 variable {K : Type*} [NormedField K] [IsUltrametricDist K]
 
-theorem ultrametric_norm_one_add_eq_one_of_lt {u : K} (h : ‖u‖ < 1) :
-    ‖(1 : K) + u‖ = 1 := by
-  have h1 : ‖u‖ < ‖(1 : K)‖ := by simpa using h
-  simpa using (IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm h1.ne').trans (max_eq_left h1.le)
-
-theorem ultrametric_norm_y_le_one_of_norm_x_le_one {A B x y : K}
+private theorem ultrametric_norm_y_le_one_of_norm_x_le_one {A B x y : K}
     (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1)
     (heq : (shortWeierstrassCurve A B).toAffine.Equation x y) (hx : ‖x‖ ≤ 1) :
     ‖y‖ ≤ 1 := by
@@ -187,8 +184,7 @@ theorem ultrametricFormalDisk_add [DecidableEq K] [CharZero K] {A B : K} {r : �
     have hrew : 1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2) =
         1 - (A * z₁ * (w₂ + w₁) + B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)) := by ring
     rw [hrew]
-    rw [sub_eq_add_neg]
-    exact ultrametric_norm_one_add_eq_one_of_lt (by simpa only [norm_neg] using hden_rem)
+    exact norm_one_sub_eq_one_of_lt_one hden_rem
   have hden_lam_ne : 1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2) ≠ 0 := by
     intro h0
     rw [h0, norm_zero] at hden_lam_norm
@@ -224,7 +220,8 @@ theorem ultrametricFormalDisk_add [DecidableEq K] [CharZero K] {A B : K} {r : �
       (max_le h1 (h2.trans hr6_le_r4))).trans_lt (hr_pow_lt (by omega : 1 ≤ 4))
   have hc3_norm : ‖1 + A * lam ^ 2 + B * lam ^ 3‖ = 1 := by
     rw [add_assoc]
-    exact ultrametric_norm_one_add_eq_one_of_lt hc3_rem
+    simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+      (v := -(A * lam ^ 2 + B * lam ^ 3)) (by simpa only [norm_neg] using hc3_rem))
   have hc3_ne : 1 + A * lam ^ 2 + B * lam ^ 3 ≠ 0 := by
     intro h0; rw [h0, norm_zero] at hc3_norm; norm_num at hc3_norm
   have hnu_le : ‖nu‖ ≤ r ^ 3 := by
@@ -241,8 +238,7 @@ theorem ultrametricFormalDisk_add [DecidableEq K] [CharZero K] {A B : K} {r : �
       exact ((mul_le_mul hB hn2 (by positivity) zero_le_one).trans_eq (one_mul _)).trans_lt
         (hr_pow_lt (by omega : 1 ≤ 6))
     have hn1 : ‖1 - B * nu ^ 2‖ = 1 := by
-      rw [sub_eq_add_neg]
-      exact ultrametric_norm_one_add_eq_one_of_lt (by simpa only [norm_neg] using hrem)
+      exact norm_one_sub_eq_one_of_lt_one hrem
     intro h0; rw [h0, norm_zero] at hn1; norm_num at hn1
   obtain ⟨herr_eq, hw3_eq, hne_zw⟩ :=
     shortPointZW_add_vieta h₁ h₂ hx₁_ne hx₂_ne hy₁_ne hy₂_ne hden_lam_ne hc3_ne hnu_unit_ne

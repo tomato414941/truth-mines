@@ -10,6 +10,7 @@ public import TruthMines.Core.NumberTheory.Arith.Local.ModCyc
 public import TruthMines.Core.NumberTheory.Arith.Local.Unramified
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortHomothety
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
 public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -1521,13 +1522,19 @@ theorem sum_erase_zero_tateShortX_zeta {q : K} (hq0 : 0 < ‖q‖) (hq1 : ‖q�
     have h1pT_eq : (1 : K) + T = (1 + t) ^ ℓ := by dsimp only [T]; ring
     have h1pt_ne0 : (1 : K) + t ≠ 0 := fun h0 ↦
       zero_ne_one (by
-        have hn := ultrametric_norm_one_add_eq_one_of_lt (ht_half.trans_lt (by norm_num))
+        have hn : ‖(1 : K) + t‖ = 1 := by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -t) (by simpa only [norm_neg] using
+              (show ‖t‖ < 1 from ht_half.trans_lt (by norm_num))))
         rwa [h0, norm_zero] at hn)
     have hv_not_pow : ∀ r : ℤ, (q ^ ℓ) ^ r * (1 + t) ^ ℓ ≠ 1 := by
       intro r hr
       rw [← h1pT_eq] at hr
       have h1pT_norm : ‖(1 : K) + T‖ = 1 :=
-        ultrametric_norm_one_add_eq_one_of_lt (hT_half.trans_lt (by norm_num))
+        by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -T) (by simpa only [norm_neg] using
+              (show ‖T‖ < 1 from hT_half.trans_lt (by norm_num))))
       have hqr_norm : ‖(q ^ ℓ) ^ r‖ = 1 := by
         have hn := congrArg norm hr
         rwa [norm_mul, h1pT_norm, mul_one, norm_one] at hn
@@ -2051,7 +2058,10 @@ theorem mu_orbit_tateShortXY {q : K} (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ < 1)
         ((min_le_right _ _).trans (min_le_right _ _))))
     have h1pt_ne0 : (1 : K) + t ≠ 0 := fun h0 ↦
       zero_ne_one (by
-        have hn := ultrametric_norm_one_add_eq_one_of_lt (ht_half.trans_lt (by norm_num))
+        have hn : ‖(1 : K) + t‖ = 1 := by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -t) (by simpa only [norm_neg] using
+              (show ‖t‖ < 1 from ht_half.trans_lt (by norm_num))))
         rwa [h0, norm_zero] at hn)
     have hvt_pow : (v * (1 + t)) ^ ℓ = v ^ ℓ * (1 + T) := by
       dsimp only [T]; rw [mul_pow]; ring
@@ -2965,7 +2975,8 @@ theorem norm_tateShortX_one_add_eq_inv_sq {q' : K} (hq'1 : ‖q'‖ < 1) :
   have hn1 : ‖T ^ 2 * tateShortX (1 + T) q'‖ = 1 := by
     have heq : T ^ 2 * tateShortX (1 + T) q' = 1 + (T ^ 2 * tateShortX (1 + T) q' - 1) := by ring
     rw [heq]
-    exact ultrametric_norm_one_add_eq_one_of_lt hdiff
+    simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+      (v := -(T ^ 2 * tateShortX (1 + T) q' - 1)) (by simpa only [norm_neg] using hdiff))
   rw [norm_mul, norm_pow] at hn1
   exact eq_inv_of_mul_eq_one_right hn1
 
@@ -3080,11 +3091,14 @@ theorem veluA_B_Delta_muSubgroup [DecidableEq K] [IsAlgClosed K]
         have hdiv : (ℓ : K) * t + (T - (ℓ : K) * t) =
             ((ℓ : K) * t) * (1 + (T - (ℓ : K) * t) / ((ℓ : K) * t)) := by
           field_simp [mul_ne_zero hℓ_cast_ne0 ht_ne0]
-        rw [hdiv, norm_mul,
-          ultrametric_norm_one_add_eq_one_of_lt (by
-            rw [norm_div, div_lt_one (norm_pos_iff.mpr (mul_ne_zero hℓ_cast_ne0 ht_ne0))]
-            exact hlt),
-          mul_one]
+        have hsmall : ‖(T - (ℓ : K) * t) / ((ℓ : K) * t)‖ < 1 := by
+          rw [norm_div, div_lt_one (norm_pos_iff.mpr (mul_ne_zero hℓ_cast_ne0 ht_ne0))]
+          exact hlt
+        have hone : ‖(1 : K) + (T - (ℓ : K) * t) / ((ℓ : K) * t)‖ = 1 := by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -((T - (ℓ : K) * t) / ((ℓ : K) * t)))
+            (by simpa only [norm_neg] using hsmall))
+        rw [hdiv, norm_mul, hone, mul_one]
       rwa [norm_mul, norm_pow] at hn
     have hT_ne0 : T ≠ 0 := norm_pos_iff.mp (by rw [hT_norm]; exact mul_pos hℓ_norm_pos (pow_pos hq0 m))
     have hT_δx : ‖T‖ ≤ δ_x := by
@@ -3093,14 +3107,20 @@ theorem veluA_B_Delta_muSubgroup [DecidableEq K] [IsAlgClosed K]
         (IsUltrametricDist.norm_natCast_le_one K ℓ)).trans hm_δx.le
     have h1pt_ne0 : (1 : K) + t ≠ 0 := fun h0 ↦
       zero_ne_one (by
-        have hn := ultrametric_norm_one_add_eq_one_of_lt (ht_half.trans_lt (by norm_num))
+        have hn : ‖(1 : K) + t‖ = 1 := by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -t) (by simpa only [norm_neg] using
+              (show ‖t‖ < 1 from ht_half.trans_lt (by norm_num))))
         rwa [h0, norm_zero] at hn)
     have h1pT_eq : (1 : K) + T = (1 + t) ^ ℓ := by dsimp only [T]; ring
     have hv_not_pow : ∀ r : ℤ, (q ^ ℓ) ^ r * (1 + t) ^ ℓ ≠ 1 := by
       intro r hr
       rw [← h1pT_eq] at hr
       have h1pT_norm : ‖(1 : K) + T‖ = 1 :=
-        ultrametric_norm_one_add_eq_one_of_lt ((hT_δx.trans hδx_half).trans_lt (by norm_num))
+        by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -T) (by simpa only [norm_neg] using
+              (show ‖T‖ < 1 from (hT_δx.trans hδx_half).trans_lt (by norm_num))))
       have hqr_norm : ‖(q ^ ℓ) ^ r‖ = 1 := by
         have hn := congrArg norm hr
         rwa [norm_mul, h1pT_norm, mul_one, norm_one] at hn
@@ -3844,7 +3864,9 @@ theorem tateShort_torsion_eq_grid_of_isAlgClosed [DecidableEq K] [IsAlgClosed K]
     have ht_half : ‖t‖ ≤ 1 / 2 := hm_δ.le.trans hδx0_half
     have ht_lt1 : ‖t‖ < 1 := ht_half.trans_lt (by norm_num)
     have ht_le1 : ‖t‖ ≤ 1 := ht_lt1.le
-    have h1pt_norm : ‖(1 : K) + t‖ = 1 := ultrametric_norm_one_add_eq_one_of_lt ht_lt1
+    have h1pt_norm : ‖(1 : K) + t‖ = 1 := by
+      simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+        (v := -t) (by simpa only [norm_neg] using ht_lt1))
     have h1pt_ne0 : (1 : K) + t ≠ 0 := norm_pos_iff.mp (by rw [h1pt_norm]; exact zero_lt_one)
     have hk_not_pow : ∀ {k : ℕ}, 1 ≤ k → k ≤ 2 * ℓ →
         ∀ r : ℤ, q ^ r * ((1 : K) + t) ^ k ≠ 1 := by
@@ -5365,7 +5387,9 @@ private theorem shortMulPoly_rat_ne_zero
   have ht₀_ne0 : t₀ ≠ 0 := pow_ne_zero m₀ (norm_pos_iff.mp hq_cp0)
   have ht₀_pos : 0 < ‖t₀‖ := norm_pos_iff.mpr ht₀_ne0
   have ht₀_lt1 : ‖t₀‖ < 1 := by rw [norm_pow]; linarith
-  have h1pt₀_norm : ‖(1 : ℂ_[p]) + t₀‖ = 1 := ultrametric_norm_one_add_eq_one_of_lt ht₀_lt1
+  have h1pt₀_norm : ‖(1 : ℂ_[p]) + t₀‖ = 1 := by
+    simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+      (v := -t₀) (by simpa only [norm_neg] using ht₀_lt1))
   have h1pt₀_ne0 : (1 : ℂ_[p]) + t₀ ≠ 0 := norm_pos_iff.mp (by rw [h1pt₀_norm]; norm_num)
   have hk_np : ∀ {k : ℕ}, 1 ≤ k → k ≤ 2 * ℓ →
       ∀ r : ℤ, q_cp ^ r * ((1 : ℂ_[p]) + t₀) ^ k ≠ 1 := by
