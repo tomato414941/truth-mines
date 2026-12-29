@@ -1007,7 +1007,9 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
           nhdsWithin_le_nhds
       filter_upwards [hev1, hev_q, hev_α] with z hz1 hzq hzα
       have hzw_not_Λ : z + w ∉ Λ := fun hm ↦
-        hz1 (by simpa using sub_mem_periodLattice hm hw)
+        hz1 (by
+          change z ∈ Λ
+          simpa using sub_mem_periodLattice hm hw)
       have hzw_not_S : XE ω₁ q (z + w) ∉ S_C := by
         intro hxS
         have hqw := hS_q_mem_Λ hzw_not_Λ hxS
@@ -1017,6 +1019,7 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
             (ellipticParamPoint_eq_zero_iff hω₁ τ hA_τ hB_τ w).mpr hw, nsmul_zero]
         apply hzq
         have hsub := sub_mem_periodLattice hqw hqw_Λ
+        change (cert.q_norm : ℂ) * z ∈ Λ
         simpa [mul_add] using hsub
       exact hU_mem.mpr ⟨hzw_not_Λ, hzα, hzw_not_S⟩
     have hlhs0 : Tendsto (fun z : ℂ ↦ z ^ 2 * W₂ (z + w)) (𝓝[≠] (0 : ℂ)) (𝓝 0) := by
@@ -1069,6 +1072,7 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
         refine hU_mem.mpr ⟨hz_not, hα_not, fun hxS ↦ hq_not ?_⟩
         have hqz := hS_q_mem_Λ hz_not hxS
         have hsub := sub_mem_periodLattice hqz hqz₁_Λ
+        change (cert.q_norm : ℂ) * (z - z₁) ∈ Λ
         simpa [mul_sub] using hsub
       have hX_cont₁ : ContinuousAt (XE ω₁ q) z₁ :=
         ((differentiableOn_XE hω₁ τ).differentiableAt
@@ -1174,6 +1178,7 @@ theorem cert_complex_uniformization_identities (cert : OddVeluKernelCert)
           z hz_not hxS_not hα_diff_not
         refine hU_mem.mpr ⟨hz_not, fun hαz_Λ ↦ hα_diff_not ?_, hxS_not⟩
         have hsub := sub_mem_periodLattice hαz_Λ hα_Λ
+        change α_C * (z - z₁) ∈ Λ
         simpa [mul_sub] using hsub
       have hW₁_cont : ContinuousAt W₁ z₁ := by
         have hsum_cont : ContinuousAt
