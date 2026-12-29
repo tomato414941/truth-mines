@@ -14,6 +14,7 @@ noncomputable section
 namespace TruthMines.Results.BinarySidon
 
 open Finset Function Real
+open TruthMines.Core.InformationTheory.BernoulliWord (prob prob_total loss)
 open scoped Classical
 
 open Matrix
@@ -52,7 +53,7 @@ theorem trial_sq (hq : q ∈ Set.Ioo (0:ℝ) 1) (hs : s ∈ Set.Ioo (0:ℝ) 1) (
 theorem trial_diag (hq : q ∈ Set.Ioo (0:ℝ) 1) (hs : s ∈ Set.Ioo (0:ℝ) 1) (x : Word n) :
     (trial q s n * (trial q s n)ᵀ) x x = prob (spatial q s) x := by
   rw [transpose_of_psd (trial_psd _ _ _), trial, ← tensor_mul]
-  simp only [tensor, of_apply, seed_diag hq hs, prob, product]
+  simp only [tensor, of_apply, seed_diag hq hs, prob]
 
 theorem spectral_fixed (q s : ℝ) (n : ℕ) : Fixed (spectral q s n) := by
   have he : Fixed (diagonal (mask (typical q : Word n → Prop))) :=
@@ -69,7 +70,7 @@ theorem spectral_rank (hq : q ∈ Set.Ioo (0:ℝ) 1) (s : ℝ) (n : ℕ) :
   rw [rank_diagonal, Fintype.card_subtype] at h
   have he (x : Word n) : mask (typical q) x ≠ 0 ↔ typical q x := by simp [mask]
   simp only [he] at h
-  exact (Nat.cast_le.mpr h).trans (typical_count hq n)
+  exact (Nat.cast_le.mpr h).trans (Core.InformationTheory.BernoulliWord.typical_count hq tol n)
 
 theorem spectral_loss (hq : q ∈ Set.Ioo (0:ℝ) 1) (hs : s ∈ Set.Ioo (0:ℝ) 1) (n : ℕ) :
     mass (trial q s n - spectral q s n * trial q s n) = loss q (typical q : Word n → Prop) := by

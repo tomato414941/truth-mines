@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BinarySidon.Typical
+import TruthMines.Core.Analysis.PolynomialExponentialDecay
 
 /-!
 # Restricting to large Hamming levels at negligible cost
@@ -13,6 +14,7 @@ noncomputable section
 namespace TruthMines.Results.BinarySidon
 
 open Finset Function Real
+open TruthMines.Core.InformationTheory.BernoulliWord (prob loss)
 open scoped Classical
 
 open Filter Matrix
@@ -51,7 +53,7 @@ theorem levelLoss_bound (hp : p ∈ Set.Ioo (0:ℝ) 1) (u : Pattern n) :
       unfold levelLoss
       split
       · rename_i h
-        exact (typical_bounds hp h.1).2
+        exact (Core.InformationTheory.BernoulliWord.typical_bounds (ε := tol) hp h.1).2
       · exact (exp_pos _).le
     _ = ((level u).card : ℝ) * exp (-(n:ℝ)*(binEntropy p - tol)) := by simp
     _ ≤ minSize p n * exp (-(n:ℝ)*(binEntropy p - tol)) :=
@@ -77,8 +79,8 @@ theorem retained_loss (hp : p ∈ Set.Ioo (0:ℝ) 1) (n : ℕ) :
 
 theorem retained_small (hp : p ∈ Set.Ioo (0:ℝ) 1) :
     ∀ᶠ n : ℕ in atTop, loss p (retained p : Word n → Prop) ≤ 0.00000000000000000001 := by
-  filter_upwards [loss_small hp (by norm_num : (0:ℝ) < 0.000000000000000000005),
-    exponential_decay 2 tol_pos (by norm_num : (0:ℝ) < 0.000000000000000000005)] with n h1 h2
+  filter_upwards [Core.InformationTheory.BernoulliWord.loss_small hp tol_pos (by norm_num : (0:ℝ) < 0.000000000000000000005),
+    Core.Analysis.eventually_pow_add_one_mul_exp_neg_le 2 tol_pos (by norm_num : (0:ℝ) < 0.000000000000000000005)] with n h1 h2
   exact (retained_loss hp n).trans (by linarith)
 
 theorem level_entry {X : Cube n} (hi : Fixed X) (hx : X.PosSemidef)

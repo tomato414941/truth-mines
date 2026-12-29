@@ -46,7 +46,7 @@ theorem trial_energy (n : ℕ) :
 
 theorem eventually_witness : ∀ᶠ n : ℕ in atTop, ∃ (X : Cube n) (ρ : ℝ), Witness X ρ := by
   filter_upwards [eventually_gt_atTop 0,
-    loss_small bias_range (by norm_num : (0:ℝ) < 0.00000000000000000001),
+    Core.InformationTheory.BernoulliWord.loss_small bias_range tol_pos (by norm_num : (0:ℝ) < 0.00000000000000000001),
     retained_small induced_range] with n hn hs hd
   let d := mask (retained induced : Word n → Prop)
   have he : Fixed (diagonal d) := by
