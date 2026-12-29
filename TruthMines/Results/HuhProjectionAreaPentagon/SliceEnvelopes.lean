@@ -61,13 +61,6 @@ theorem prefix_ge {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : f x ≤ prefixPeak f 
   · rw [min_eq_right hax]
     exact h.peak_max x hx
 
-theorem suffix_ge {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : f x ≤ suffix f a x := by
-  unfold suffix
-  rcases le_total x a with hxa | hax
-  · rw [max_eq_right hxa]
-    exact h.peak_max x hx
-  · rw [max_eq_left hax]
-
 private theorem min_image : (fun x : ℝ => min x a) '' Icc 0 1 = Icc 0 a := by
   apply Subset.antisymm
   · rintro _ ⟨x,hx,rfl⟩
@@ -108,12 +101,6 @@ theorem suffix_continuous : ContinuousOn (suffix f a) (Icc (0 : ℝ) 1) := by
   apply h.continuous.comp (continuous_id.max continuous_const).continuousOn
   exact fun x hx => Icc_subset_Icc h.peak_mem.1 le_rfl (h.max_mem hx)
 
-theorem prefix_le_peak {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : prefixPeak f a x ≤ f a :=
-  h.peak_max _ (Icc_subset_Icc le_rfl h.peak_mem.2 (h.min_mem hx))
-
-theorem suffix_le_peak {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) : suffix f a x ≤ f a :=
-  h.peak_max _ (Icc_subset_Icc h.peak_mem.1 le_rfl (h.max_mem hx))
-
 omit h in
 theorem prefix_add_suffix (x : ℝ) : prefixPeak f a x + suffix f a x = f x + f a := by
   unfold prefixPeak suffix
@@ -133,19 +120,6 @@ theorem le_forward {s y t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
   · have h1 := h.anti_right (show s ∈ Icc a 1 from ⟨has,hs.2⟩)
         (show y ∈ Icc a 1 from ⟨has.trans hsy,hy.2⟩) hsy
     linarith [h.prefix_mono hs ht (hsy.trans hyt)]
-
-/-- The same enclosure measured backward from the far endpoint. -/
-theorem le_backward {s y t : ℝ} (hs : s ∈ Icc (0 : ℝ) 1)
-    (ht : t ∈ Icc (0 : ℝ) 1) (hsy : s ≤ y) (hyt : y ≤ t) :
-    f y ≤ f t + (suffix f a s - suffix f a t) := by
-  have hy : y ∈ Icc (0 : ℝ) 1 := ⟨hs.1.trans hsy,hyt.trans ht.2⟩
-  rcases le_total a t with hat | hta
-  · have h1 := (h.suffix_ge hy).trans (h.suffix_anti hs hy hsy)
-    have h2 : suffix f a t = f t := by simp [suffix,max_eq_left hat]
-    linarith
-  · have h1 := h.mono_left (show y ∈ Icc 0 a from ⟨hy.1,hyt.trans hta⟩)
-        (show t ∈ Icc 0 a from ⟨ht.1,hta⟩) hyt
-    linarith [h.suffix_anti hs ht (hsy.trans hyt)]
 
 end UnitPeak
 

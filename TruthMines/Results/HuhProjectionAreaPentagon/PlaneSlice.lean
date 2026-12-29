@@ -86,10 +86,6 @@ theorem lo_le_hi {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) : stripLo P y ≤ stripH
 theorem width_nonneg {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) : 0 ≤ stripWidth P y :=
   sub_nonneg.mpr (hP.lo_le_hi hy)
 
-theorem width_le_one {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) : stripWidth P y ≤ 1 := by
-  unfold stripWidth
-  linarith [(hP.lo_bounds hy).1,(hP.hi_bounds hy).2]
-
 theorem slice_eq_Icc {y : ℝ} (hy : y ∈ Icc (0 : ℝ) 1) :
     stripSlice P y = Icc (stripLo P y) (stripHi P y) := by
   apply Subset.antisymm

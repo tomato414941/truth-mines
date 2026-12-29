@@ -5,10 +5,10 @@
 June Huh, [*Volume polynomials*, arXiv:2601.13249v4](https://arxiv.org/abs/2601.13249v4),
 §1.2, Conjecture 1.7, asks whether the five four-coordinate Lorentzian tests suffice to
 realize ten numbers as the two-dimensional coordinate projection areas of a convex body in
-five dimensions. The quantitative result here is a universal pentagonal inequality and an explicit positive
-off-diagonal integer matrix that meets all those spectral tests but violates the inequality
-strictly. The strict separation also excludes the topological closure of realizable matrices.
-The qualitative failure of the conjecture is already known; it is not claimed here as new.
+five dimensions. The sole quantitative result proved here is a universal pentagonal
+inequality with the explicit constant 13/5. A numerical illustration of the constraint's
+strictness appears below, separately from the submitted formal proof. The qualitative
+failure of the conjecture is already known; it is not claimed here as new.
 
 **Overlapping qualitative result.** C. Folkerts, [*Projection area matrices of rank at most three*](https://github.com/caiusdfolkerts/research/tree/main/projection_areas),
 Theorem 1.1 and Corollary 5.3, has established nonapproximation of positive rank-three
@@ -72,14 +72,29 @@ over all convex bodies of the smallest pentagonal ratio, whereas this package gi
 the explicit upper bound 13/5. The reported normalized triangle counterexamples
 show why a coefficient above one is necessary; the all-body coefficient 13/10 is
 the geometric content of this proof, not an assumption from a known metric theorem.
-Only the accessible public abstracts of these reports were examined; the linked
-full PDFs could not be retrieved through the available public access. No all-convex-body 13/5 assertion was found in the
-checked public source statements or reports (29 December 2026).
 
-The comparison is to the cited versions and accessible public reports. The exact counterexample
-is not a consequence of the dimension-four test alone, since every such test is verified.
-The argument uses actual compact convex subsets of real coordinate space and product
-Lebesgue measure.
+For an elementary lower-bound illustration, take the convex hull of the five unit
+squares supported on successive cycle-coordinate pairs, with all other coordinates
+zero. Each cycle-edge projection is the entire unit square. Each diagonal projection
+is the convex hull of the two coordinate unit segments (no chosen square has both
+diagonal coordinates), hence is a unit right triangle. The corresponding five
+ratios are all exactly 2. Thus 2 is attainable for genuine convex bodies and the
+proved bound places the full-body supremum in [2, 13/5]. This is a geometric
+illustration in the documentation, not an additional formal Claim.
+
+Jung's [global pentagonal report (v1.0.2)](https://www.transoperability.com/research/679/)
+gives a golden-ratio bound for three-dimensional bodies in five dimensions and a bound
+of 2 for flat bodies, for **three-dimensional** coordinate projection volumes.
+His [odd-dimensional report (v1.0.0)](https://www.transoperability.com/research/672/)
+extends that analysis to codimension-two projections in odd dimensions. Neither of these
+is the area setting on all convex bodies addressed here. Only the accessible public
+abstracts of these reports were examined; the linked full PDFs and the earlier record at
+DOI 10.5281/zenodo.25383905 could not be retrieved through available public access.
+No all-convex-body 13/5 area assertion was found in the checked public source statements
+or reports (29 December 2026). No claim of optimality is made.
+
+The comparison is to the cited versions and accessible public reports. The proof uses
+actual compact convex subsets of real coordinate space and product Lebesgue measure.
 
 ## Sole quantitative Claim and proof
 
@@ -138,6 +153,7 @@ disproof module.
    \(a_i\leq(13/10)(b_{i+1}+b_{i+3})\). Multiplication by \(b_{i+2}\) and summation
    gives the required existential cyclic inequality. The positive affine factors cancel
    because the two products involve the same four distinct coordinates.
+
 ## Concrete numerical illustration
 
 Take the symmetric hollow circulant matrix with cycle-adjacent entries 34 and diagonal
@@ -154,7 +170,6 @@ claim of qualitative separation; Folkerts already provides an open family of
 nonrealizable arrays. The application and its separately verified proof are not
 bundled into the quantitative Result.
 
-The numerical inequalities in the proof use exact rational arithmetic and the spectral
-argument uses the real Hilbert-space spectrum, with no approximate eigenvalues or external
-numerical oracle. The package does not address three-dimensional projection volumes, or
+The numerical inequalities in the submitted proof use exact rational arithmetic,
+with no external numerical oracle. No spectral verification theorem is bundled. The package does not address three-dimensional projection volumes, or
 claim a full characterization of the realizable five-dimensional area matrices.
