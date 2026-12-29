@@ -58,7 +58,7 @@ private lemma global_count {d : ℕ} (hsc : A.IsStronglyConnected)
     have hh := hd u (by omega) y (A.mem_image.mpr ⟨x,hx,he⟩)
     refine (Nat.sub_le_iff_le_add.mpr hh).trans (card_le_card ?_)
     intro z hz
-    exact Finset.mem_bipartiteAbove.mpr ⟨mem_univ _, fun h => (Finset.mem_bipartiteAbove.mp hz).2
+    exact (Finset.mem_bipartiteAbove _).mpr ⟨mem_univ _, fun h => ((Finset.mem_bipartiteAbove _).mp hz).2
       (A.areMergedWithin_mono (Nat.le_add_right _ _) h)⟩
   let S := Rel.interedges (Slow A t) univ univ
   let U := Rel.interedges (Reachable A R t) univ univ

@@ -149,7 +149,7 @@ lemma Isolated.omissions (hT : Isolated A q T) (hsc : A.IsStronglyConnected)
   have hcut : Finset.bipartiteAbove (A.AreMergedWithin t) (A.image univ v) x ⊆
       A.image univ v \ A.image univ (a ++ v) := by
     intro y hy
-    obtain ⟨hy, he⟩ := Finset.mem_bipartiteAbove.mp hy
+    obtain ⟨hy, he⟩ := (Finset.mem_bipartiteAbove _).mp hy
     rw [← hwx] at he
     exact mem_sdiff.mpr ⟨hy, fun h => hT.image (by rw [List.length_append]; omega) h he⟩
   have hdeg := card_le_card hcut

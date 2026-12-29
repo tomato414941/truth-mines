@@ -53,10 +53,10 @@ private lemma total_degree (hsc : A.IsStronglyConnected)
     have hsub : X ∩ A.image X w ⊆ Finset.bipartiteAbove (Slow A t) X y := by
       intro x hx
       obtain ⟨hx,hx'⟩ := mem_inter.mp hx
-      exact Finset.mem_bipartiteAbove.mpr ⟨hx,(g.cross x hx' y (A.mem_image.mpr ⟨z,hz,he⟩)).symm⟩
+      exact (Finset.mem_bipartiteAbove _).mpr ⟨hx,(g.cross x hx' y (A.mem_image.mpr ⟨z,hz,he⟩)).symm⟩
     exact (Nat.sub_le_iff_le_add.mpr (hc _ hw)).trans (card_le_card hsub)
   have he := count_ge_of_degree (Subset.refl R) hh
-  letI : Std.Symm (Slow A t) := ⟨fun _ _ h => Slow.symm h⟩
+  have : Std.Symm (Slow A t) := ⟨fun _ _ h => Slow.symm h⟩
   rw [Rel.card_interedges_comm (r := Slow A t)] at he
   exact he.trans (count_le_of_degree fun x hx => hd x (f.left hx))
 
@@ -83,8 +83,8 @@ lemma rectangle_degree (hsync : A.IsSynchronizing) (hsc : A.IsStronglyConnected)
     apply le_trans _ (hmax y hy)
     apply card_le_card
     intro z hz
-    obtain ⟨hz,hz'⟩ := Finset.mem_bipartiteAbove.mp hz
-    exact Finset.mem_bipartiteAbove.mpr ⟨hz,fun hh => hz' (A.areMergedWithin_mono ht hh)⟩
+    obtain ⟨hz,hz'⟩ := (Finset.mem_bipartiteAbove _).mp hz
+    exact (Finset.mem_bipartiteAbove _).mpr ⟨hz,fun hh => hz' (A.areMergedWithin_mono ht hh)⟩
   have hv := (g.mono (Nat.le_add_right _ _)).right_le hd
   have ha : 6*(n/q+1) ≤ U.card := by omega
   have hover := large_overlap hr hq he hloss hd g hUV hs hpeak
@@ -104,8 +104,8 @@ lemma degree_transport {s : ℕ} {S : Finset Q} {x : Q}
   refine (loss_on_subset h he).trans (Nat.add_le_add_right (card_le_card ?_) _)
   intro z hz
   obtain ⟨y,hy,rfl⟩ := A.mem_image.mp hz
-  obtain ⟨hy,hs⟩ := Finset.mem_bipartiteAbove.mp hy
-  refine Finset.mem_bipartiteAbove.mpr ⟨hsub (A.mem_image.mpr ⟨y,hy,rfl⟩),?_⟩
+  obtain ⟨hy,hs⟩ := (Finset.mem_bipartiteAbove _).mp hy
+  refine (Finset.mem_bipartiteAbove _).mpr ⟨hsub (A.mem_image.mpr ⟨y,hy,rfl⟩),?_⟩
   rintro ⟨hne,w,hw,hw'⟩
   exact hs ⟨fun h => hne (by rw [h]),u ++ w,by rw [List.length_append]; omega,by simpa using hw'⟩
 

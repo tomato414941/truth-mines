@@ -41,11 +41,11 @@ private lemma repeated_bound (hm : Function.Involutive m)
   let N := Finset.bipartiteAbove G X x
   have hsub : Finset.bipartiteAbove (repeated G m) univ x ⊆ missed m X ∪ N ∪ N.image m := by
     intro y hy
-    obtain ⟨_, hxy, hxm⟩ := Finset.mem_bipartiteAbove.mp hy
+    obtain ⟨_, hxy, hxm⟩ := (Finset.mem_bipartiteAbove _).mp hy
     by_cases h : y ∈ X
-    · exact mem_union.mpr (.inl (mem_union.mpr (.inr (Finset.mem_bipartiteAbove.mpr ⟨h, hxy⟩))))
+    · exact mem_union.mpr (.inl (mem_union.mpr (.inr ((Finset.mem_bipartiteAbove _).mpr ⟨h, hxy⟩))))
     by_cases h' : m y ∈ X
-    · exact mem_union.mpr (.inr (mem_image.mpr ⟨m y, Finset.mem_bipartiteAbove.mpr ⟨h', hxm⟩, hm y⟩))
+    · exact mem_union.mpr (.inr (mem_image.mpr ⟨m y, (Finset.mem_bipartiteAbove _).mpr ⟨h', hxm⟩, hm y⟩))
     exact mem_union.mpr (.inl (mem_union.mpr (.inl (mem_missed.mpr ⟨h,h'⟩))))
   have hN : N.card ≤ e := hX.deg x hx
   have hu := (card_le_card hsub).trans ((card_union_le _ _).trans

@@ -123,8 +123,8 @@ lemma reachable_upper
     refine ⟨hm, fun _ _ => A.areMergedWithin_symm, hsmall, fun x hx => ?_⟩
     refine (hdeg x hx).trans (card_le_card ?_)
     intro y hy
-    obtain ⟨hy, h₁, h₂⟩ := Finset.mem_bipartiteAbove.mp hy
-    exact Finset.mem_bipartiteAbove.mpr ⟨hy, h₁.1, h₂.1⟩
+    obtain ⟨hy, h₁, h₂⟩ := (Finset.mem_bipartiteAbove _).mp hy
+    exact (Finset.mem_bipartiteAbove _).mpr ⟨hy, h₁.1, h₂.1⟩
   obtain ⟨J, U, hJ, hcover, hU⟩ := containers hn hb herr hsep hP hR hc hs
   have hcov (x y : Q) (he : G x y) : ∃ j ∈ J, x ∈ U j ∧ y ∈ U j := by
     obtain ⟨w, hx, hy⟩ := he.2

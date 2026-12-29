@@ -114,7 +114,7 @@ lemma hull_generated (hi : i ≤ P)
   have hsub : A.image B w ⊆ W \ Finset.bipartiteAbove (A.AreMergedWithin t) W y := by
     intro z hz
     refine mem_sdiff.mpr ⟨him hz, fun h => ?_⟩
-    obtain ⟨_, _, u, hu, heq⟩ := Finset.mem_bipartiteAbove.mp h
+    obtain ⟨_, _, u, hu, heq⟩ := (Finset.mem_bipartiteAbove _).mp h
     exact he z hz u (by omega) heq
   exact (show k-e ≤ #(A.image B w) by omega).trans (card_le_card hsub)
 
@@ -146,7 +146,7 @@ private lemma ClosedAt.adjoin (hc : ClosedAt A R t P k i W)
   · rw [he]
     intro z hz' u hu heq
     obtain ⟨hzZ, hn⟩ := mem_sdiff.mp hz'
-    exact hn (Finset.mem_bipartiteAbove.mpr ⟨hzZ, fun h => hy (h ▸ hs hzZ), u, by omega, heq⟩)
+    exact hn ((Finset.mem_bipartiteAbove _).mpr ⟨hzZ, fun h => hy (h ▸ hs hzZ), u, by omega, heq⟩)
 
 /-- Fewer than `h²` fast cross pairs leave fewer than `h` exceptional
 vertices. Adjoin all ordinary vertices first, then use these new vertices
@@ -181,8 +181,8 @@ private lemma include_image {u v : List α}
   intro x hx
   have hle : Finset.bipartiteAbove E (X \ D) x ⊆ Finset.bipartiteAbove E X x := by
     intro z hz
-    obtain ⟨hz, he⟩ := Finset.mem_bipartiteAbove.mp hz
-    exact Finset.mem_bipartiteAbove.mpr ⟨sdiff_subset hz, he⟩
+    obtain ⟨hz, he⟩ := (Finset.mem_bipartiteAbove _).mp hz
+    exact (Finset.mem_bipartiteAbove _).mpr ⟨sdiff_subset hz, he⟩
   have hcnt := (card_le_card hle).trans (hd x hx)
   apply hc.adjoin hu sdiff_subset hfirst
   change R.card - (h+2*e) + #(Finset.bipartiteAbove E (X \ D) x) ≤ #(X \ D)
@@ -201,7 +201,7 @@ lemma hull_eq_of_cross {u v : List α}
     hull A R t P (R.card - (h+2*e)) i (A.image R v) := by
   have h₁ := hloss u (by omega)
   have h₂ := hloss v (by omega)
-  letI : Std.Symm (A.AreMergedWithin (t+P)) := ⟨fun _ _ => A.areMergedWithin_symm⟩
+  have : Std.Symm (A.AreMergedWithin (t+P)) := ⟨fun _ _ => A.areMergedWithin_symm⟩
   have hsymm := Rel.card_interedges_comm (r := A.AreMergedWithin (t+P))
     (A.image R v) (A.image R u)
   apply Subset.antisymm

@@ -68,7 +68,7 @@ lemma Sparse.mono (hx : Sparse E m e X) {F : Q → Q → Prop}
     (hsub : ∀ x y, F x y → E x y) : Sparse F m e X := by
   refine ⟨hx.miss, fun x hxx => le_trans (card_le_card ?_) (hx.deg x hxx)⟩
   intro y hy
-  exact Finset.mem_bipartiteAbove.mpr ⟨(Finset.mem_bipartiteAbove.mp hy).1, hsub _ _ (Finset.mem_bipartiteAbove.mp hy).2⟩
+  exact (Finset.mem_bipartiteAbove _).mpr ⟨((Finset.mem_bipartiteAbove _).mp hy).1, hsub _ _ ((Finset.mem_bipartiteAbove _).mp hy).2⟩
 
 private lemma Sparse.exception_count (hx : Sparse E m e X) {x : Q} (hx' : x ∈ X) :
     #(missed m X ∪ Finset.bipartiteAbove E X x) ≤ 2 * e := by
@@ -89,12 +89,12 @@ lemma many_neighbors (hc : Core E m C e h) (hx : Sparse E m e X)
   let B := missed m X ∪ Finset.bipartiteAbove E X (m x)
   have hsub : Finset.bipartiteAbove (complementary E m) C x ⊆ Finset.bipartiteAbove E X x ∪ B.image m := by
     intro y hy
-    obtain ⟨_, hxy, hm⟩ := Finset.mem_bipartiteAbove.mp hy
+    obtain ⟨_, hxy, hm⟩ := (Finset.mem_bipartiteAbove _).mp hy
     by_cases hmem : m y ∈ B
     · exact mem_union.mpr (.inr (mem_image.mpr ⟨m y, hmem, hc.invol y⟩))
     · have hmy := hx.mate_mem hm hmem
       rw [hc.invol y] at hmy
-      exact mem_union.mpr (.inl (Finset.mem_bipartiteAbove.mpr ⟨hmy, hxy⟩))
+      exact mem_union.mpr (.inl ((Finset.mem_bipartiteAbove _).mpr ⟨hmy, hxy⟩))
   have hs := (hc.rich x hxc).trans ((card_le_card hsub).trans (card_union_le _ _))
   have hB : #(B.image m) ≤ 2 * e := card_image_le.trans (hx.exception_count hxm)
   have := hc.small
@@ -111,7 +111,7 @@ lemma reverse_count (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E m
   have hsub : Finset.bipartiteAbove (complementary E m) C x ⊆
       disagreements m C Y X ∪ (B ∪ B'.image m) := by
     intro y h
-    obtain ⟨hyc, he, hm⟩ := Finset.mem_bipartiteAbove.mp h
+    obtain ⟨hyc, he, hm⟩ := (Finset.mem_bipartiteAbove _).mp h
     by_cases hmem : y ∈ B
     · exact mem_union.mpr (.inr (mem_union.mpr (.inl hmem)))
     by_cases hmem' : m y ∈ B'
@@ -165,7 +165,7 @@ lemma agree_of_cross (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E 
     fun _ h => hc.many_neighbors hx (mem_disagreements.mp h).1 (mem_disagreements.mp h).2.2
   have hu := (Nat.mul_le_mul_right h (hc.reverse_count hx hy hn)).trans
     (count_ge_of_degree hsub hd)
-  letI : Std.Symm E := ⟨fun _ _ he => hc.symm he⟩
+  have : Std.Symm E := ⟨fun _ _ he => hc.symm he⟩
   rw [Rel.card_interedges_comm (r := E), ← pow_two] at hu
   omega
 

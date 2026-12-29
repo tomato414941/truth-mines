@@ -96,7 +96,7 @@ minimum row size `h`, possibly empty, losing at most `2 h n` ordered pairs. -/
 lemma exists_core [Fintype Q] (hs : ∀ ⦃x y⦄, E x y → E y x) (h : ℕ) :
     ∃ C : Finset Q, (∀ x ∈ C, h ≤ #(Finset.bipartiteAbove E C x)) ∧
       #(Rel.interedges E univ univ) ≤ #(Rel.interedges E C C) + 2 * h * Fintype.card Q := by
-  letI : Std.Symm E := ⟨fun _ _ he => hs he⟩
+  have : Std.Symm E := ⟨fun _ _ he => hs he⟩
   obtain ⟨C, _, hc⟩ := exists_max_image (univ : Finset (Finset Q))
     (fun S => (#(Rel.interedges E S S) : ℤ) - 2 * (h : ℤ) * S.card) univ_nonempty
   refine ⟨C, ?_, ?_⟩

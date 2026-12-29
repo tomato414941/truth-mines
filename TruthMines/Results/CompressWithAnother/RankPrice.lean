@@ -69,12 +69,12 @@ private lemma independent_fraction (A : Automaton Q α) (R : Finset Q)
         intro y hy
         refine lt_of_le_of_lt (card_le_card ?_) (hd y (hsub hy))
         intro z hz
-        exact Finset.mem_bipartiteAbove.mpr ⟨hsub (Finset.mem_bipartiteAbove.mp hz).1, (Finset.mem_bipartiteAbove.mp hz).2⟩)
+        exact (Finset.mem_bipartiteAbove _).mpr ⟨hsub ((Finset.mem_bipartiteAbove _).mp hz).1, ((Finset.mem_bipartiteAbove _).mp hz).2⟩)
       have hxs : x ∉ S := fun hs => hno (hsu hs)
       have hsep (y : Q) (hy : y ∈ S) : ¬ A.AreMergedWithin t x y := by
         intro he
         exact (mem_sdiff.mp (hsu hy)).2
-          (mem_insert_of_mem (Finset.mem_bipartiteAbove.mpr ⟨hsub (hsu hy), he⟩))
+          (mem_insert_of_mem ((Finset.mem_bipartiteAbove _).mpr ⟨hsub (hsu hy), he⟩))
       refine ⟨insert x S, insert_subset hx (hsu.trans hsub), ?_, ?_⟩
       · intro y hy z hz he
         have hem := A.mem_mergeNeighbors.mp he
@@ -87,7 +87,7 @@ private lemma independent_fraction (A : Automaton Q α) (R : Finset Q)
         exact hi y hyS z hz he
       · rw [card_insert_of_notMem hxs, mul_add, mul_one]
         have hb : B.card ≤ j := (card_insert_le _ _).trans (hd x hx)
-        have hbr : B ⊆ R := insert_subset hx (fun y hy => (Finset.mem_bipartiteAbove.mp hy).1)
+        have hbr : B ⊆ R := insert_subset hx (fun y hy => ((Finset.mem_bipartiteAbove _).mp hy).1)
         have he : U.card = R.card - B.card := card_sdiff_of_subset hbr
         omega
     · rw [not_nonempty_iff_eq_empty.mp h]

@@ -44,7 +44,7 @@ private lemma outside (hhigh : ∀ x ∉ H, #(Finset.bipartiteAbove E univ x) �
   intro x hx
   obtain ⟨hx', hh⟩ := mem_sdiff.mp (mem_sdiff.mp hx).1
   refine le_trans (card_le_card ?_) (hhigh x (fun h => hh (mem_inter.mpr ⟨hx', h⟩)))
-  exact fun _ h => Finset.mem_bipartiteAbove.mpr ⟨mem_univ _, (Finset.mem_bipartiteAbove.mp h).2⟩
+  exact fun _ h => (Finset.mem_bipartiteAbove _).mpr ⟨mem_univ _, ((Finset.mem_bipartiteAbove _).mp h).2⟩
 
 private lemma trim_cross (hs : ∀ ⦃x y⦄, E x y → E y x)
     (hhigh : ∀ x ∉ H, #(Finset.bipartiteAbove E univ x) ≤ m/D)
@@ -54,7 +54,7 @@ private lemma trim_cross (hs : ∀ ⦃x y⦄, E x y → E y x)
     (hc : h^2 ≤ #(Rel.interedges E X Y)) :
     h^2 ≤ 2 * #(Rel.interedges E (X ∩ H) (Y ∩ H)) := by
   have h₁ := count_cut E X Y (X ∩ H) (Y ∩ H)
-  letI : Std.Symm E := ⟨fun _ _ he => hs he⟩
+  have : Std.Symm E := ⟨fun _ _ he => hs he⟩
   rw [Rel.card_interedges_comm (r := E) X (Y \ (Y ∩ H))] at h₁
   have h₂ := outside (X := X) hhigh hy hey
   have h₃ := outside (X := Y) hhigh hx hex
@@ -86,8 +86,8 @@ lemma dense_packing (hs : ∀ ⦃x y⦄, E x y → E y x)
     refine le_trans (card_le_card_of_injOn Subtype.val ?_ Subtype.val_injective.injOn)
       (hd i hi x.val (mem_filter.mp hx).2)
     intro y hy
-    obtain ⟨hy, he⟩ := Finset.mem_bipartiteAbove.mp hy
-    exact Finset.mem_bipartiteAbove.mpr ⟨(mem_filter.mp hy).2, he⟩
+    obtain ⟨hy, he⟩ := (Finset.mem_bipartiteAbove _).mp hy
+    exact (Finset.mem_bipartiteAbove _).mpr ⟨(mem_filter.mp hy).2, he⟩
   · intro i hi j hj hij
     have h₁ := trim_cross hs hh (hlarge _ hi) (hlarge _ hj)
       (hcost _ hi) (hcost _ hj) hsmall (hcross _ hi _ hj hij)

@@ -105,7 +105,7 @@ private lemma separate (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y
   obtain ⟨N, hn, hcard⟩ := exists_subset_card_eq hy
   have hnw : N ⊆ W := hn.trans sdiff_subset
   have hno (x : Q) (hh : E y x) : x ∉ N :=
-    fun h => (mem_sdiff.mp (hn h)).2 (Finset.mem_bipartiteAbove.mpr ⟨hnw h, hh⟩)
+    fun h => (mem_sdiff.mp (hn h)).2 ((Finset.mem_bipartiteAbove _).mpr ⟨hnw h, hh⟩)
   have pick : ∃ x ∈ W, E y x ∧ ((a,b) = (x,y) ∨ (a,b) = (y,x)) := by
     rcases mem_insert.mp ha with h | h <;> rcases mem_insert.mp hb with g | g
     · change a = y at h

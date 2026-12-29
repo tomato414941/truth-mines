@@ -74,7 +74,7 @@ lemma Rectangle.right_le (h : Rectangle A R t X Y) {D : ℕ}
     (hd : ∀ x ∈ R, #(Finset.bipartiteAbove (Slow A t) R x) ≤ D) : Y.card ≤ D := by
   obtain ⟨x,hx⟩ := h.xl
   exact (card_le_card (show Y ⊆ Finset.bipartiteAbove (Slow A t) R x from
-    fun y hy => Finset.mem_bipartiteAbove.mpr ⟨h.right hy,h.cross x hx y hy⟩)).trans (hd x (h.left hx))
+    fun y hy => (Finset.mem_bipartiteAbove _).mpr ⟨h.right hy,h.cross x hx y hy⟩)).trans (hd x (h.left hx))
 
 /-- The linear term rewards total size. The quadratic term controls
 the cost of uncrossing two different rectangles. -/

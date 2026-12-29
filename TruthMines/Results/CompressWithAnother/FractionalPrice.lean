@@ -118,7 +118,7 @@ private lemma QuarterPriced.degree_tail (hv : QuarterPriced A j v) (hjd : 4*d �
       exact A.mem_preimage.mp ha
     have hcut : Finset.bipartiteAbove (A.AreMergedWithin t) R x ⊆ R \ A.image univ (a ++ v) := by
       intro y hy
-      obtain ⟨hy, he⟩ := Finset.mem_bipartiteAbove.mp hy
+      obtain ⟨hy, he⟩ := (Finset.mem_bipartiteAbove _).mp hy
       exact mem_sdiff.mpr ⟨hy, fun hh =>
         hT.image (by rw [List.length_append]; omega) hh he⟩
     have hsub := A.image_univ_append_subset a v
@@ -161,12 +161,12 @@ private lemma independent_stratified (A : Automaton Q α) (R H : Finset Q)
       let B := insert x (Finset.bipartiteAbove (A.AreMergedWithin t) R x)
       let U := R \ B
       have hxb : x ∈ B := mem_insert_self _ _
-      have hbr : B ⊆ R := insert_subset hx (fun y hy => (Finset.mem_bipartiteAbove.mp hy).1)
+      have hbr : B ⊆ R := insert_subset hx (fun y hy => ((Finset.mem_bipartiteAbove _).mp hy).1)
       have hsub : U ⊆ R := sdiff_subset
       have hno : x ∉ U := fun h => (mem_sdiff.mp h).2 hxb
       have hnbr (y : Q) : Finset.bipartiteAbove (A.AreMergedWithin t) U y ⊆
           Finset.bipartiteAbove (A.AreMergedWithin t) R y :=
-        fun z hz => Finset.mem_bipartiteAbove.mpr ⟨hsub (Finset.mem_bipartiteAbove.mp hz).1, (Finset.mem_bipartiteAbove.mp hz).2⟩
+        fun z hz => (Finset.mem_bipartiteAbove _).mpr ⟨hsub ((Finset.mem_bipartiteAbove _).mp hz).1, ((Finset.mem_bipartiteAbove _).mp hz).2⟩
       obtain ⟨S, hsu, hi, hc⟩ := ih U ⟨hsub, fun h => hno (h hx)⟩
         (fun y hy => (card_le_card (hnbr y)).trans (hd y (hsub hy)))
         (fun y hy hlo => (card_le_card (hnbr y)).trans_lt (hl y (hsub hy) hlo))
@@ -174,7 +174,7 @@ private lemma independent_stratified (A : Automaton Q α) (R H : Finset Q)
       have hsep (y : Q) (hy : y ∈ S) : ¬ A.AreMergedWithin t x y := by
         intro he
         exact (mem_sdiff.mp (hsu hy)).2
-          (mem_insert_of_mem (Finset.mem_bipartiteAbove.mpr ⟨hsub (hsu hy), he⟩))
+          (mem_insert_of_mem ((Finset.mem_bipartiteAbove _).mpr ⟨hsub (hsu hy), he⟩))
       refine ⟨insert x S, insert_subset hx (hsu.trans hsub), ?_, ?_⟩
       · intro y hy z hz he
         have hem := A.mem_mergeNeighbors.mp he

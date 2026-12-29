@@ -40,7 +40,7 @@ lemma few_internal (hm : S.card + m = Fintype.card Q) (hs : A.IsMergeIndependent
     obtain ⟨hx, hy, he⟩ := Rel.mk_mem_interedges_iff.mp h
     exact hs x hx y hy (A.mem_mergeNeighbors.mpr he)
   have hc := count_cut (A.AreMergedWithin t) X X S S
-  letI : Std.Symm (A.AreMergedWithin t) := ⟨fun _ _ => A.areMergedWithin_symm⟩
+  have : Std.Symm (A.AreMergedWithin t) := ⟨fun _ _ => A.areMergedWithin_symm⟩
   rw [hz, card_empty, Rel.card_interedges_comm (r := A.AreMergedWithin t) X (X \ S)] at hc
   have h := (count_le_of_degree (X := X \ S) (fun x hx => hd x (mem_sdiff.mp hx).1)).trans
     (Nat.mul_le_mul_right _ (small_diff X hm.ge))
@@ -56,7 +56,7 @@ lemma degree_bound (hsc : A.IsStronglyConnected) (hm : S.card + m = Fintype.card
   refine le_trans (card_le_card ?_) (small_diff (S := A.image S w) univ (m := m) (by omega))
   intro y hy
   exact mem_sdiff.mpr ⟨mem_univ _, fun h => hi x hx y h
-    (A.mem_mergeNeighbors.mpr (Finset.mem_bipartiteAbove.mp hy).2)⟩
+    (A.mem_mergeNeighbors.mpr ((Finset.mem_bipartiteAbove _).mp hy).2)⟩
 
 omit [DecidableEq Q] in
 /-- At scale `m/K`, only `2Km` vertices can have larger degree. -/
@@ -80,9 +80,9 @@ private lemma lift_neighbors {w : List α} (z : Q) (hw : w.length + t ≤ T) :
       #(Finset.bipartiteAbove (A.AreMergedWithin T) univ z) := by
   refine le_trans (card_le_card ?_) (A.card_image_le _ w)
   intro x hx
-  obtain ⟨hx, hne, u, hu, he⟩ := Finset.mem_bipartiteAbove.mp hx
+  obtain ⟨hx, hne, u, hu, he⟩ := (Finset.mem_bipartiteAbove _).mp hx
   obtain ⟨y, hy, rfl⟩ := A.mem_image.mp hx
-  exact A.mem_image.mpr ⟨y, Finset.mem_bipartiteAbove.mpr ⟨hy, fun h => hne (by rw [h]),
+  exact A.mem_image.mpr ⟨y, (Finset.mem_bipartiteAbove _).mpr ⟨hy, fun h => hne (by rw [h]),
     w ++ u, by rw [List.length_append]; omega, by simpa using he⟩, rfl⟩
 
 /-- A short prefix puts a low-degree preimage over any chosen point of
@@ -113,9 +113,9 @@ lemma stable_degree (hsc : A.IsStronglyConnected)
     refine le_trans (card_le_card ?_) (hl.trans (hd a (mem_sdiff.mp ha).2))
     intro b hb'
     obtain ⟨h, h'⟩ := mem_inter.mp hb'
-    exact Finset.mem_bipartiteAbove.mpr ⟨h', (Finset.mem_bipartiteAbove.mp h).2⟩
+    exact (Finset.mem_bipartiteAbove _).mpr ⟨h', ((Finset.mem_bipartiteAbove _).mp h).2⟩
   have h₂ : #(N \ Y) ≤ m/K := by
-    have hsub : N ⊆ A.image univ w := fun _ h => (Finset.mem_bipartiteAbove.mp h).1
+    have hsub : N ⊆ A.image univ w := fun _ h => ((Finset.mem_bipartiteAbove _).mp h).1
     have hc := card_sdiff_add_card_eq_card (A.image_univ_append_subset u w)
     have := hloss u (by omega)
     refine (card_le_card (sdiff_subset_sdiff hsub (Subset.refl Y))).trans ?_
