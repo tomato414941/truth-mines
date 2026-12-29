@@ -379,6 +379,15 @@ bad reduction, no finiteness of the whole Tate–Shafarevich group, and no
 identification of the descent image of `MordellWeil/SplitModel.lean` with the
 Core 2-Selmer group is claimed.
 
+## Rational short-Weierstrass denominators
+
+[ShortRationalDenominators.lean](ShortRationalDenominators.lean) shares the canonical
+denominator of a rational point on an integral short Weierstrass curve: the reduced
+x- and y-coordinate denominators are its square and cube, respectively. It provides
+the exact doubling arithmetic, including growth of an even denominator and the
+resulting non-torsion criterion. The existing regulator packages use these
+declarations directly.
+
 ## Odd-order Vélu coordinate identities
 
 [ShortAffineCoordinates.lean](ShortAffineCoordinates.lean) supplies the x- and y-projections of
@@ -789,7 +798,7 @@ square root at simple real roots and by an inverse three-halves power
 at positive infinity. The existing rational real period
 `UniversalBsdRegulatorAndPeriods.realPeriod` agrees with the total mass
 after real base change in
-[RealGaugeComparison.lean](../../../UniversalBsdRegulatorAndPeriods/RealGaugeComparison.lean). The differential is attached to the chosen
+[RealGaugeComparison.lean](../../../Results/UniversalBsdRegulatorAndPeriods/RealGaugeComparison.lean). The differential is attached to the chosen
 equation; the mass is the BSD real factor when it is a Néron differential,
 for example for a global minimal model over the rationals.
 
@@ -831,8 +840,8 @@ native Borel set by the two measurable sheet preimages.
 specifies this `|ω ∧ ω̄|` normalization. Dokchitser--Dokchitser's convention
 has a further factor of two at each complex place; it is not used here.
 The scalar formulas in
-[NumberFieldBsdRegulatorAndPeriods](../../../NumberFieldBsdRegulatorAndPeriods/ComplexGaugeComparison.lean)
-and [CyclicCubicTwoPartBsd](../../../CyclicCubicTwoPartBsd/ArchimedeanGaugeComparison.lean)
+[NumberFieldBsdRegulatorAndPeriods](../../../Results/NumberFieldBsdRegulatorAndPeriods/ComplexGaugeComparison.lean)
+and [CyclicCubicTwoPartBsd](../../../Results/CyclicCubicTwoPartBsd/ArchimedeanGaugeComparison.lean)
 are identified with the actual measure's mass in their own packages.
 The
 [Formal Conjectures scalar complex period](https://google-deepmind.github.io/formal-conjectures/src/FormalConjecturesForMathlib/AlgebraicGeometry/EllipticCurve/GlobalPeriod/)
@@ -871,7 +880,7 @@ Adelic/HaarNormalization.lean.
 [Adelic/DifferentialScaling.lean](Adelic/DifferentialScaling.lean)
 proves that any nonzero global scalar multiple of the fixed invariant
 differential gives the same normalized measure by the product formula.
-[AdelicGaugeVolume.lean](../../../CyclicCubicTwoPartBsd/AdelicGaugeVolume.lean)
+[AdelicGaugeVolume.lean](../../../Results/CyclicCubicTwoPartBsd/AdelicGaugeVolume.lean)
 identifies the archimedean factors with the existing BSD scalar
 periods. The theorem does not identify schematic Néron component
 groups, compare the functor of points over the adele ring, or assert
@@ -920,7 +929,7 @@ computed from the codifferent in
 [Arith/Thesis/CodifferentHaar.lean](../Arith/Thesis/CodifferentHaar.lean).
 No general abelian-variety or Weil-restriction formula is asserted.
 
-The downstream [AdelicTamagawaComparison.lean](../../../CyclicCubicTwoPartBsd/AdelicTamagawaComparison.lean)
+The downstream [AdelicTamagawaComparison.lean](../../../Results/CyclicCubicTwoPartBsd/AdelicTamagawaComparison.lean)
 expresses those archimedean factors in the existing BSD period convention.
 The correction there is written as a product of local scales. The
 Core fractional-ideal formula above identifies that same product
