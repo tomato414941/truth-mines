@@ -49,7 +49,7 @@ theorem noTriple_bound (k : ℕ) (hk : 0 < k) :
       (A : Automaton Q α), A.IsSynchronizing → A.IsStronglyConnected →
       3 ≤ Fintype.card Q → ∀ T, NoTriple A T →
       12*k*T ≤ (k+1)*Fintype.card Q^2 + C*Fintype.card Q := by
-  obtain ⟨D, hp⟩ := parameters k hk
+  obtain ⟨D, hp⟩ := exists_uniform_scale_parameters k hk
   refine ⟨16*k + 48*k*D, ?_⟩
   intro Q α _ _ _ A hsync hsc hn T hT
   obtain ⟨b, h, M, P, hM, hb, herr, hsmall, hsep, hP, hscale, hcost⟩ :=

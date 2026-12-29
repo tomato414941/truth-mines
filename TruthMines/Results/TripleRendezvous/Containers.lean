@@ -31,9 +31,7 @@ open scoped Classical
 
 namespace TruthMines.Results.TripleRendezvous
 
-variable {Q α I : Type*} [Fintype Q] [DecidableEq Q]
-
-variable (A : Automaton Q α)
+variable {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α)
 
 omit [Fintype Q] in
 private lemma cross_pullback (X Y : Finset Q) {t P : ℕ} {u : List α} (hu : u.length ≤ P) :

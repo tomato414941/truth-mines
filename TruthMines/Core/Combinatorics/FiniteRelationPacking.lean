@@ -165,6 +165,8 @@ section Representatives
 
 variable {ι : Type*}
 
+/-- A uniform bound on pairwise separated finite subfamilies gives a
+finite representative cover for the original reflexive symmetric relation. -/
 lemma exists_representatives (P : ι → Prop) (B : ι → ι → Prop) {K : ℕ}
     (hrefl : ∀ i, P i → B i i)
     (hsymm : ∀ i j, P i → P j → B i j → B j i)

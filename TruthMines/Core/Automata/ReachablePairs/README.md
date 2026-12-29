@@ -7,7 +7,7 @@ finite ordered relation counts, and Frankl's skew set-pairs inequality;
 they do not assume any of those result packages' problem-specific claims.
 
 - `Basic`: the actual reachable merge relation, symmetry, lower count
-  `reachable_lower`, and simultaneous container stabilization.
+  `reachable_lower`, combined fiber cardinality, and simultaneous container stabilization.
 - `PairCount`: `Generated` and `generated_count_of_cost`, counting ordered
   edges covered by containers generated from seeds of bounded internal cost.
 - `Closure`: the concrete short-word closure rule `ClosedAt`, its least
@@ -17,7 +17,7 @@ they do not assume any of those result packages' problem-specific claims.
   packing and seed cost; `square_estimate` expresses the consequence in
   terms of corank.
 - `Scales`: the slow-growth choice of a geometric scale and the uniform
-  finite parameters of the packing/rank argument.
+  finite parameters (`exists_uniform_scale_parameters`) of the packing/rank argument.
 
 The independent combinatorial packing theorem and representative selection
 live in `TruthMines.Core.Combinatorics.FiniteRelationPacking`.

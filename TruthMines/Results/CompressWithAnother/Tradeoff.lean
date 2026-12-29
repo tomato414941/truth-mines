@@ -80,7 +80,7 @@ lemma short_image_pair_tradeoff (k : ℕ) (hk : 0 < k) :
       ∃ (v : List α) (c : ℕ), v.length ≤ D*Fintype.card Q ∧
         #(A.image univ v)+c = Fintype.card Q ∧
         2*k*(T+1) ≤ k*c^2 + Fintype.card Q^2 + C*Fintype.card Q := by
-  obtain ⟨D, hp⟩ := parameters k hk
+  obtain ⟨D, hp⟩ := exists_uniform_scale_parameters k hk
   let C := 24*k + 4*k*D
   refine ⟨D, C, ?_⟩
   intro Q α _ _ _ A hsync hsc hn q T hT

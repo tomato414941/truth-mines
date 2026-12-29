@@ -54,6 +54,7 @@ lemma simultaneous_step_above {q : ℕ} (J : Finset I) (U : ℕ → I → Finset
   omega
 
 omit [DecidableEq Q] in
+/-- A common unchanged step of finitely many increasing finite sets. -/
 lemma simultaneous_step (J : Finset I) (U : ℕ → I → Finset Q)
     (hmono : ∀ i j, U i j ⊆ U (i + 1) j)
     {P : ℕ} (hP : J.card * Fintype.card Q < P) :
@@ -64,7 +65,8 @@ end Stabilization
 
 variable {Q α : Type*} [DecidableEq Q] {A : Automaton Q α} {R : Finset Q} {t : ℕ}
 
-/-- An edge in the merge graph whose endpoints occur in a common image of `R`. -/
+/-- A distinct pair merging within time `t` whose endpoints occur together
+in a common image of `R` under a word of arbitrary length. -/
 def Reachable (A : Automaton Q α) (R : Finset Q) (t : ℕ) (x y : Q) : Prop :=
   A.AreMergedWithin t x y ∧ ∃ w, x ∈ A.image R w ∧ y ∈ A.image R w
 
@@ -99,6 +101,8 @@ private lemma new_edge (hsync : A.IsSynchronizing)
 
 variable [Fintype Q]
 
+/-- Every earlier time contributes two oriented reachable merge edges if a
+pair in the seed has not yet merged. -/
 lemma reachable_lower (hsync : A.IsSynchronizing)
     {x y : Q} (hx : x ∈ R) (hy : y ∈ R) (hne : x ≠ y)
     (hlate : ¬ A.AreMergedWithin t x y) :
@@ -125,5 +129,22 @@ lemma reachable_lower (hsync : A.IsSynchronizing)
     rw [card_insert_of_notMem h₂, card_insert_of_notMem h₁] at hc
     have : 2*t ≤ S.card := ih hle
     omega
+
+/-- Merging two destinations combines the whole of both fibers. -/
+lemma merged_fiber_count {w v : List α} {x y : Q} (hne : x ≠ y)
+    (he : A.eval x v = A.eval y v) :
+    #{q | A.eval q w = x} + #{q | A.eval q w = y} ≤
+      #{q | A.eval q (w ++ v) = A.eval x v} := by
+  have hd : Disjoint (univ.filter fun q => A.eval q w = x)
+      (univ.filter fun q => A.eval q w = y) :=
+    disjoint_left.mpr fun _ hx hy => hne ((mem_filter.mp hx).2.symm.trans (mem_filter.mp hy).2)
+  rw [← card_union_of_disjoint hd]
+  apply card_le_card
+  intro q hq
+  refine mem_filter.mpr ⟨mem_univ _, ?_⟩
+  rw [A.eval_append]
+  rcases mem_union.mp hq with h | h
+  · rw [(mem_filter.mp h).2]
+  · rw [(mem_filter.mp h).2, he]
 
 end TruthMines.Core.Automata.ReachablePairs
