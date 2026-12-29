@@ -24,49 +24,27 @@ variable {Q α I : Type*} [Fintype Q] [DecidableEq Q] [Fintype I]
 /-- Total mass. -/
 noncomputable def total (p : Q → ℝ) : ℝ := ∑ x, p x
 
-/-- Real forward transport by the shared finite-automaton linear pushforward. -/
-noncomputable def push (A : Automaton Q α) (p : Q → ℝ) (w : List α) (j : Q) : ℝ :=
-  A.pushMap w p j
-
-lemma push_nonneg {p : Q → ℝ} (hp : ∀ x, 0 ≤ p x) (A : Automaton Q α)
-    (w : List α) (j : Q) : 0 ≤ push A p w j :=
-  A.pushMap_nonneg hp w j
-
-lemma le_push {p : Q → ℝ} (hp : ∀ x, 0 ≤ p x) (A : Automaton Q α)
-    (w : List α) (x : Q) : p x ≤ push A p w (A.eval x w) := by
-  simp only [push, Automaton.pushMap_apply_eq_sum_ite]
-  apply le_trans _ (single_le_sum (fun y _ => ?_) (mem_univ x))
-  · simp
-  · split <;> first | exact hp _ | exact le_rfl
-
-@[simp] lemma push_nil (A : Automaton Q α) (p : Q → ℝ) : push A p [] = p :=
-  A.pushMap_nil p
-
 @[simp] lemma total_push (A : Automaton Q α) (p : Q → ℝ) (w : List α) :
-    total (push A p w) = total p :=
+    total (A.pushMap w p) = total p :=
   A.sum_univ_pushMap w p
 
-lemma push_append (A : Automaton Q α) (p : Q → ℝ) (v w : List α) :
-    push A p (v ++ w) = push A (push A p v) w :=
-  A.pushMap_append v w p
-
 lemma push_add (A : Automaton Q α) (p q : Q → ℝ) (w : List α) (j : Q) :
-    push A (fun x => p x + q x) w j = push A p w j + push A q w j :=
+    A.pushMap w (fun x => p x + q x) j = A.pushMap w p j + A.pushMap w q j :=
   congrFun ((A.pushMap w).map_add p q) j
 
 lemma push_mix (A : Automaton Q α) (p : I → Q → ℝ) (μ : I → ℝ) (w : List α) (j : Q) :
-    push A (fun x => ∑ i, μ i * p i x) w j = ∑ i, μ i * push A (p i) w j := by
+    A.pushMap w (fun x => ∑ i, μ i * p i x) j = ∑ i, μ i * A.pushMap w (p i) j := by
   have hv : (fun x => ∑ i, μ i * p i x) = ∑ i, μ i • p i := by
     ext x
     simp [Finset.sum_apply, smul_eq_mul]
   rw [hv]
   change A.pushMap w (∑ i, μ i • p i) j = _
   rw [map_sum]
-  simp [push, Finset.sum_apply, smul_eq_mul]
+  simp [Finset.sum_apply, smul_eq_mul]
 
 lemma push_dot (A : Automaton Q α) (p : Q → ℝ) (w : List α) (j : Q) :
-    push A p w j = p ⬝ᵥ (fun x => if A.eval x w = j then 1 else 0) := by
-  simp [push, Automaton.pushMap_apply_eq_sum_ite, dotProduct, mul_ite]
+    A.pushMap w p j = p ⬝ᵥ (fun x => if A.eval x w = j then 1 else 0) := by
+  simp [Automaton.pushMap_apply_eq_sum_ite, dotProduct, mul_ite]
 
 omit [DecidableEq Q] [Fintype Q] in
 /-- Each realizable transformation has a shortest representative. This
@@ -109,10 +87,10 @@ structure Probe (A : Automaton Q α) (p : Q → ℝ) (L : ℕ) (ρ : ℝ) where
   nil : word none = []
   heavy : 1/2 ≤ weight none
   test : ∀ v : List α, v.length ≤ L → ∀ w : List α, ∀ j,
-    (push A p (v ++ w) j - push A p w j)^2 ≤
+    (A.pushMap (v ++ w) p j - A.pushMap w p j)^2 ≤
       2 * Fintype.card Q * ((v.length : ℝ)+1) *
         (ρ * Fintype.card Q + 2 * ∑ i, weight i *
-          (push A p (word i ++ w) j - push A p w j)^2)
+          (A.pushMap (word i ++ w) p j - A.pushMap w p j)^2)
 
 private lemma half_design {μ c : I → ℝ} (hm : ∀ i, 0 ≤ μ i) (hc : ∀ i, 1 ≤ c i)
     (ht : ∑ i, μ i * c i ≤ 1) :
@@ -149,7 +127,7 @@ private lemma fiber_norm (A : Automaton Q α) (w : List α) (j : Q) :
 lemma exists_probe [Nonempty Q] (A : Automaton Q α) (p : Q → ℝ) (L : ℕ)
     {ρ : ℝ} (hρ : 0 < ρ) : Nonempty (Probe A p L ρ) := by
   obtain ⟨r, hr, hrep⟩ := representatives A L
-  let x (i : Q → Q) := push A p (r i) - p
+  let x (i : Q → Q) := A.pushMap (r i) p - p
   let c (i : Q → Q) := ((r i).length : ℝ) + 1
   have hc (i) : 1 ≤ c i := by unfold c; simp
   obtain ⟨μ, hm, ht, hb⟩ := exists_design x c (fun i => lt_of_lt_of_le zero_lt_one (hc i)) hρ
@@ -166,15 +144,15 @@ lemma exists_probe [Nonempty Q] (A : Automaton Q α) (p : Q → ℝ) (L : ℕ)
   · intro v h w j
     obtain ⟨i, hi, he⟩ := hrep v h
     let a : Q → ℝ := fun y => if A.eval y w = j then 1 else 0
-    let D (t : List α) := push A p (t ++ w) j - push A p w j
+    let D (t : List α) := A.pushMap (t ++ w) p j - A.pushMap w p j
     have link (l : Q → Q) : x l ⬝ᵥ a = D (r l) := by
       unfold x D
-      rw [sub_dotProduct, push_append, push_dot, push_dot]
+      rw [sub_dotProduct, Automaton.pushMap_append, push_dot, push_dot]
     have eq : D v = x i ⬝ᵥ a := by
-      have ep : push A p (r i) = push A p v := by ext y; simp [push, Automaton.pushMap_apply_eq_sum_ite, he]
+      have ep : A.pushMap (r i) p = A.pushMap v p := by ext y; simp [Automaton.pushMap_apply_eq_sum_ite, he]
       rw [link]
       unfold D
-      rw [push_append, push_append, ep]
+      rw [Automaton.pushMap_append, Automaton.pushMap_append, ep]
     have hsum : ∑ l, μ l * (x l ⬝ᵥ a)^2 = 2 * ∑ l, ν l * D (word l)^2 := by
       rw [Fintype.sum_option, show D (word none) = 0 by simp [word, D]]
       simp only [ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,

@@ -1,9 +1,7 @@
 module
 
 public import TruthMines.Core.Automata.Basic
-public import Mathlib.Algebra.Module.LinearMap.Basic
-public import Mathlib.Algebra.Module.Pi
-public import Mathlib.Algebra.Module.BigOperators
+public import Mathlib.LinearAlgebra.Finsupp.Pi
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
@@ -26,17 +24,28 @@ open Finset
 
 namespace Automaton
 
-variable {Q α R : Type*} [Fintype Q] [DecidableEq Q] [CommSemiring R]
+variable {Q α R : Type*} [Fintype Q] [DecidableEq Q] [Semiring R]
 
-/-- Linear pushforward on state weights over a commutative semiring, induced by word evaluation. -/
+/-- The explicit fiber-sum evaluation is the native pushforward on finite functions. -/
+private lemma pushFun_eq_native (A : Automaton Q α) (w : List α) :
+    (fun z : Q → R => fun dst : Q => ∑ src ∈ Finset.univ.filter (fun p => A.eval p w = dst), z src) =
+      ⇑(FunOnFinite.linearMap R R (fun x => A.eval x w)) := by
+  funext z dst
+  exact (FunOnFinite.linearMap_apply_apply R R (fun x => A.eval x w) z dst).symm
+
+/-- Linear pushforward along word evaluation, with explicit computable fiber sums.
+The linearity proofs come from Mathlib's finite-function pushforward. -/
 def pushMap (A : Automaton Q α) (w : List α) : (Q → R) →ₗ[R] (Q → R) where
   toFun z dst := ∑ src ∈ Finset.univ.filter (fun p => A.eval p w = dst), z src
-  map_add' zL zR := by
-    ext dst
-    simp [Finset.sum_add_distrib]
-  map_smul' scalar z := by
-    ext dst
-    simp [smul_eq_mul, Finset.mul_sum]
+  map_add' := (pushFun_eq_native (R := R) A w).symm ▸
+    (FunOnFinite.linearMap R R (fun x => A.eval x w)).map_add'
+  map_smul' := (pushFun_eq_native (R := R) A w).symm ▸
+    (FunOnFinite.linearMap R R (fun x => A.eval x w)).map_smul'
+
+/-- Agreement with Mathlib's native linear map on finite functions. -/
+lemma pushMap_eq_native (A : Automaton Q α) (w : List α) :
+    A.pushMap (R := R) w = FunOnFinite.linearMap R R (fun x => A.eval x w) :=
+  DFunLike.ext' (pushFun_eq_native (R := R) A w)
 
 /-- Equivalent indicator-sum expression for the pushforward at one state. -/
 lemma pushMap_apply_eq_sum_ite (A : Automaton Q α) (w : List α) (p : Q → R) (j : Q) :
@@ -47,44 +56,34 @@ lemma pushMap_apply_eq_sum_ite (A : Automaton Q α) (w : List α) (p : Q → R) 
 @[simp]
 lemma pushMap_nil (A : Automaton Q α) (z : Q → R) :
     A.pushMap [] z = z := by
-  ext dst
-  change (∑ src ∈ Finset.univ.filter (fun p : Q => p = dst), z src) = z dst
-  rw [Finset.sum_eq_single dst]
-  · intro other hMem hNe
-    exact absurd (Finset.mem_filter.mp hMem).2 hNe
-  · intro hNotIn
-    simp at hNotIn
+  rw [pushMap_eq_native]
+  change FunOnFinite.linearMap R R (id : Q → Q) z = z
+  rw [FunOnFinite.linearMap_id] <;> rfl
 
 lemma pushMap_append (A : Automaton Q α) (firstWord secondWord : List α) (z : Q → R) :
     A.pushMap (firstWord ++ secondWord) z = A.pushMap secondWord (A.pushMap firstWord z) := by
-  ext finalDst
-  change (∑ src ∈ Finset.univ.filter (fun p => A.eval p (firstWord ++ secondWord) = finalDst),
-      z src) =
-    ∑ mid ∈ Finset.univ.filter (fun m => A.eval m secondWord = finalDst),
-      ∑ src ∈ Finset.univ.filter (fun p => A.eval p firstWord = mid), z src
-  rw [← Finset.sum_biUnion]
-  · refine Finset.sum_congr ?_ (fun _ _ => rfl)
-    ext src
-    simp [Automaton.eval_append]
-  · intro midA _ midB _ hNe
-    change Disjoint _ _
-    rw [Finset.disjoint_left]
-    intro src hInA hInB
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hInA hInB
-    exact hNe (hInA.symm.trans hInB)
+  simp only [pushMap_eq_native]
+  have he : (fun x => A.eval x (firstWord ++ secondWord)) =
+      (fun x => A.eval x secondWord).comp (fun x => A.eval x firstWord) :=
+    funext fun x => A.eval_append x firstWord secondWord
+  rw [he, FunOnFinite.linearMap_comp] <;> rfl
 
 lemma pushMap_nonneg [Preorder R] [AddLeftMono R] (A : Automaton Q α) {p : Q → R} (hp : ∀ x, 0 ≤ p x)
     (w : List α) (y : Q) :
     0 ≤ A.pushMap w p y :=
   Finset.sum_nonneg fun x _ => hp x
 
+/-- A nonnegative weight remains a lower bound on the weight at its destination. -/
+lemma le_pushMap [Preorder R] [AddLeftMono R] (A : Automaton Q α)
+    {p : Q → R} (hp : ∀ x, 0 ≤ p x) (w : List α) (x : Q) :
+    p x ≤ A.pushMap w p (A.eval x w) :=
+  Finset.single_le_sum (fun y _ => hp y) (Finset.mem_filter.mpr ⟨Finset.mem_univ _,rfl⟩)
+
 /-- Pushforward-preimage duality: summing `A.pushMap w p` over `F` equals summing `p` over
 `A.preimage F w`. -/
 lemma sum_pushMap_eq_sum_preimage (A : Automaton Q α) (p : Q → R) (w : List α) (F : Finset Q) :
     ∑ y ∈ F, A.pushMap w p y = ∑ x ∈ A.preimage F w, p x := by
-  simp only [pushMap, LinearMap.coe_mk, AddHom.coe_mk, preimage, Finset.sum_filter]
-  rw [Finset.sum_comm]
-  simp
+  exact Finset.sum_fiberwise_eq_sum_filter Finset.univ F (fun x => A.eval x w) p
 
 /-- Total mass conservation under `A.pushMap w`. -/
 lemma sum_univ_pushMap (A : Automaton Q α) (w : List α) (p : Q → R) :
