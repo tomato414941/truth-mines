@@ -50,7 +50,9 @@ variable {A}
 
 lemma doubleRange_index_equiv {B : Type v} [AddCommGroup B] (f : A ≃+ B) :
     (Multiple 2 A).index=(Multiple 2 B).index := by
-  rw [← f.map_range_nsmulAddMonoidHom 2]
+  have h : (Multiple 2 A).map f.toAddMonoidHom = Multiple 2 B :=
+    f.map_range_nsmulAddMonoidHom 2
+  rw [← h]
   exact (AddSubgroup.index_map_equiv _ f).symm
 
 noncomputable def doubleKernel_equiv {B : Type v} [AddCommGroup B] (f : A ≃+ B) :

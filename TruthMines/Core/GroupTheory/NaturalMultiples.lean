@@ -32,7 +32,8 @@ theorem multiple_prod (m : ℕ) (A B : Type*) [AddCommGroup A] [AddCommGroup B] 
     Multiple m (A × B) = (Multiple m A).prod (Multiple m B) := by
   have h : (nsmulAddMonoidHom m : A × B →+ A × B) =
       (nsmulAddMonoidHom m : A →+ A).prodMap (nsmulAddMonoidHom m : B →+ B) := by
-    ext x
+    apply AddMonoidHom.ext
+    intro x
     rfl
   change (nsmulAddMonoidHom m : A × B →+ A × B).range = _
   rw [h, AddMonoidHom.range_prodMap]
