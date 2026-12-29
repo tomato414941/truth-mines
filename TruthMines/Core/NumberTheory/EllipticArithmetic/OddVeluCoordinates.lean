@@ -14,14 +14,16 @@ import Mathlib.Tactic.Ring
 The explicit rational coordinate functions, denominator and numerator
 polynomials, and translation-invariance and curve-equation identities for
 a finite subgroup with no nonzero 2-torsion. The actual affine point
-group is the Mathlib Weierstrass point type.
+group is the Mathlib Weierstrass point type. The group-sum, fibre and
+translation identities hold over fields; the curve-equation result
+uses characteristic zero and algebraic closedness.
 -/
 
 @[expose] public section
 
 noncomputable section
 
-open Filter Topology Polynomial WeierstrassCurve
+open Polynomial WeierstrassCurve
 open scoped BigOperators
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic
@@ -29,8 +31,6 @@ namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 /-! ## Rational Vélu coordinates and the finite-subgroup curve equation -/
 
 section ElementaryVeluIsogeny
-
-open scoped BigOperators
 
 section VeluPolynomialIdentities
 
@@ -45,7 +45,7 @@ def veluVx (A a : K) : K :=
 def veluUx (A B a : K) : K :=
   4 * (a ^ 3 + A * a + B)
 
-/-- Total Vélu `v`-sum `V_S = ∑_{a ∈ S} (6 a² + 2 A)` over the set `S` of nonzero `x`-coordinates. -/
+/-- Total Vélu `v`-sum `V_S = ∑_{a ∈ S} (6 a² + 2 A)` over the set `S` of x-coordinates of the nonidentity kernel points (possibly including zero). -/
 def veluSumV (S : Finset K) (A : K) : K :=
   ∑ a ∈ S, veluVx A a
 
@@ -434,7 +434,8 @@ section OddOrderSubgroupVelu
 variable {K : Type*} [Field K] [DecidableEq K] [CharZero K]
 
 /-- Predicate that a `Finset` `G` of points on `shortWeierstrassCurve A B` is a finite subgroup of
-odd order (containing `0`, closed under `-` and `+`, and free of nonzero `2`-torsion points). -/
+odd order: containing `0`, closed under `-` and `+`, and free of nonzero `2`-torsion points.
+The last field expresses odd order for a finite subgroup, by Cauchy's theorem. -/
 structure IsOddOrderFiniteSubgroup {A B : K}
     (G : Finset (shortWeierstrassCurve A B).toAffine.Point) : Prop where
   zero_mem : (0 : (shortWeierstrassCurve A B).toAffine.Point) ∈ G
@@ -447,24 +448,6 @@ def veluXCoordSet {A B : K} (G : Finset (shortWeierstrassCurve A B).toAffine.Poi
     Finset K :=
   (G.erase 0).image shortPointX
 
-omit [DecidableEq K] [CharZero K] in
-theorem shortPoint_eq_or_eq_neg_of_same_x {A B x y₁ y₂ : K}
-    (h₁ : (shortWeierstrassCurve A B).toAffine.Nonsingular x y₁)
-    (h₂ : (shortWeierstrassCurve A B).toAffine.Nonsingular x y₂) :
-    Affine.Point.some x y₁ h₁ = Affine.Point.some x y₂ h₂ ∨
-      Affine.Point.some x y₁ h₁ = -Affine.Point.some x y₂ h₂ := by
-  have hc1 := shortCurve_eq_of_affine h₁.1
-  have hc2 := shortCurve_eq_of_affine h₂.1
-  have hsq : y₁ ^ 2 = y₂ ^ 2 := hc1.trans hc2.symm
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq with rfl | hy
-  · exact Or.inl rfl
-  · right
-    rw [Affine.Point.neg_some]
-    have hneg : (shortWeierstrassCurve A B).toAffine.negY x y₂ = -y₂ := by
-      simp [Affine.negY, shortWeierstrassCurve]
-    congr 1
-    exact hy.trans hneg.symm
-
 omit [CharZero K] in
 theorem not_mem_of_x_not_mem_veluXCoordSet {A B x y : K}
     {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
@@ -476,6 +459,61 @@ theorem not_mem_of_x_not_mem_veluXCoordSet {A B x y : K}
   unfold veluXCoordSet
   refine Finset.mem_image.mpr ⟨Affine.Point.some x y h, ?_, rfl⟩
   exact Finset.mem_erase.mpr ⟨(fun h0 ↦ by nomatch h0), hmem⟩
+
+omit [CharZero K] in
+theorem oddOrderSubgroup_fiber_eq_pair {A B : K}
+    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
+    (hG : IsOddOrderFiniteSubgroup G) {a : K} (ha : a ∈ veluXCoordSet G) :
+    ∃ (b : K) (hns : (shortWeierstrassCurve A B).toAffine.Nonsingular a b),
+      let Q := Affine.Point.some a b hns
+      Q ≠ -Q ∧
+        {R ∈ G.erase 0 | shortPointX R = a} = ({Q, -Q} : Finset _) := by
+  obtain ⟨Q, hQ_er, hQx⟩ := Finset.mem_image.mp ha
+  have hQ_ne0 : Q ≠ 0 := (Finset.mem_erase.mp hQ_er).1
+  have hQ_G : Q ∈ G := (Finset.mem_erase.mp hQ_er).2
+  cases Q with
+  | zero => exact (hQ_ne0 rfl).elim
+  | some a' b hns =>
+    dsimp only [shortPointX, LocalReduction.nativeAffineCoordinates] at hQx
+    subst hQx
+    have hne_neg : Affine.Point.some a' b hns ≠ -Affine.Point.some a' b hns :=
+      hG.ne_neg_of_ne_zero hQ_G hQ_ne0
+    refine ⟨b, hns, hne_neg, ?_⟩
+    ext R
+    simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton]
+    constructor
+    · rintro ⟨⟨hR0, _⟩, hRx⟩
+      cases R with
+      | zero => exact (hR0 rfl).elim
+      | some rx ry hnsR =>
+        dsimp only [shortPointX, LocalReduction.nativeAffineCoordinates] at hRx
+        subst hRx
+        exact (Affine.Point.X_eq_iff (h₁ := hnsR) (h₂ := hns)).mp rfl
+    · rintro (rfl | rfl)
+      · exact ⟨⟨hQ_ne0, hQ_G⟩, rfl⟩
+      · refine ⟨⟨?_, hG.neg_mem hQ_G⟩, ?_⟩
+        · intro h0
+          apply hQ_ne0
+          simpa using congrArg Neg.neg h0
+        · rw [Affine.Point.neg_some]
+          rfl
+
+omit [CharZero K] in
+theorem veluXCoordSet_card_mul_two_add_one {A B : K}
+    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
+    (hG : IsOddOrderFiniteSubgroup G) :
+    2 * (veluXCoordSet G).card + 1 = G.card := by
+  have hmaps : ∀ Q ∈ G.erase 0, shortPointX Q ∈ veluXCoordSet G :=
+    fun Q hQ ↦ Finset.mem_image_of_mem shortPointX hQ
+  have hcard_fb := Finset.card_eq_sum_card_fiberwise hmaps
+  have hcard_er : (G.erase 0).card = ∑ a ∈ veluXCoordSet G, 2 := by
+    rw [hcard_fb]
+    refine Finset.sum_congr rfl fun a ha ↦ ?_
+    obtain ⟨b, hns, hne_neg, hfib⟩ := oddOrderSubgroup_fiber_eq_pair hG ha
+    rw [hfib, Finset.card_pair hne_neg]
+  rw [Finset.sum_const, smul_eq_mul, mul_comm] at hcard_er
+  have hG_er : (G.erase 0).card + 1 = G.card := Finset.card_erase_add_one hG.zero_mem
+  omega
 
 omit [CharZero K] in
 theorem pair_sum_veluX_and_veluY {A B x y a b : K}
@@ -498,7 +536,7 @@ theorem pair_sum_veluX_and_veluY {A B x y a b : K}
       ((shortWeierstrassCurve A B).toAffine.negY a b)) :=
     fun h ↦ hxa h.1
   rw [Affine.Point.neg_some, Affine.Point.add_some hsum1, Affine.Point.add_some hsum2]
-  dsimp only [shortPointX, shortPointY, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates]
+  dsimp only [shortPointX, shortPointY, LocalReduction.nativeAffineCoordinates]
   rw [Affine.slope_of_X_ne hxa, Affine.slope_of_X_ne hxa]
   dsimp [Affine.addX, Affine.addY, Affine.negAddY, Affine.negY, shortWeierstrassCurve,
     veluVx, veluUx]
@@ -536,42 +574,15 @@ theorem veluX_and_veluY_eq_group_sum {A B : K}
       (∑ Q ∈ (G.erase 0).filter (fun Q ↦ shortPointX Q = a), shortPointY (P + Q)) =
         y * (-(veluVx A a / (x - a) ^ 2 + 2 * veluUx A B a / (x - a) ^ 3)) := by
     intro a ha
-    obtain ⟨Q₀, hQ₀_er, ha_eq⟩ := Finset.mem_image.mp ha
-    obtain ⟨hQ₀_ne0, hQ₀_G⟩ := Finset.mem_erase.mp hQ₀_er
-    cases Q₀ with
-    | zero => exact (hQ₀_ne0 rfl).elim
-    | some a' b hQ₀ =>
-      dsimp only [shortPointX, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates] at ha_eq
-      subst a'
-      set Q := Affine.Point.some a b hQ₀
-      have hQ_ne_neg : Q ≠ -Q := hG.ne_neg_of_ne_zero hQ₀_G hQ₀_ne0
-      have hnegQ_ne0 : -Q ≠ 0 := neg_ne_zero.mpr hQ₀_ne0
-      have hnegQ_er : -Q ∈ G.erase 0 := Finset.mem_erase.mpr ⟨hnegQ_ne0, hG.neg_mem hQ₀_G⟩
-      have hfilter_eq : (G.erase 0).filter (fun R ↦ shortPointX R = a) = {Q, -Q} := by
-        ext R
-        simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
-        constructor
-        · rintro ⟨hR_er, hRx⟩
-          obtain ⟨hR_ne0, _⟩ := Finset.mem_erase.mp hR_er
-          cases R with
-          | zero => exact (hR_ne0 rfl).elim
-          | some rx ry hR =>
-            dsimp only [shortPointX, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates] at hRx
-            subst rx
-            exact shortPoint_eq_or_eq_neg_of_same_x hR hQ₀
-        · rintro (rfl | rfl)
-          · exact ⟨hQ₀_er, rfl⟩
-          · refine ⟨hnegQ_er, ?_⟩
-            dsimp only [Q]
-            rw [Affine.Point.neg_some]
-            rfl
-      have hxa : x ≠ a := fun h ↦ hx (h ▸ ha)
-      obtain ⟨hpairX, hpairY⟩ := pair_sum_veluX_and_veluY hP hQ₀ hxa
-      have hneg_x : shortPointX (-Q) = a := by
-        dsimp only [Q]; rw [Affine.Point.neg_some]; rfl
-      have hxQ : shortPointX Q = a := rfl
-      rw [hfilter_eq, Finset.sum_pair hQ_ne_neg, Finset.sum_pair hQ_ne_neg, hxQ, hneg_x]
-      exact ⟨hpairX, hpairY⟩
+    obtain ⟨b, hQ₀, hQ_ne_neg, hfilter_eq⟩ := oddOrderSubgroup_fiber_eq_pair hG ha
+    set Q := Affine.Point.some a b hQ₀
+    have hxa : x ≠ a := fun h ↦ hx (h ▸ ha)
+    obtain ⟨hpairX, hpairY⟩ := pair_sum_veluX_and_veluY hP hQ₀ hxa
+    have hneg_x : shortPointX (-Q) = a := by
+      dsimp only [Q]; rw [Affine.Point.neg_some]; rfl
+    have hxQ : shortPointX Q = a := rfl
+    rw [hfilter_eq, Finset.sum_pair hQ_ne_neg, Finset.sum_pair hQ_ne_neg, hxQ, hneg_x]
+    exact ⟨hpairX, hpairY⟩
   constructor
   · unfold veluX
     rw [hpartX]
@@ -625,9 +636,9 @@ theorem velu_translate_invariance {A B : K}
       cases Q₁ with
       | zero => exact (hQ₁_ne0 rfl).elim
       | some a₁ b₁ hQ₁ =>
-        dsimp only [shortPointX, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates] at hQ₁_x
+        dsimp only [shortPointX, LocalReduction.nativeAffineCoordinates] at hQ₁_x
         subst hQ₁_x
-        rcases shortPoint_eq_or_eq_neg_of_same_x hP₁ hQ₁ with heq | heq
+        rcases (Affine.Point.X_eq_iff (h₁ := hP₁) (h₂ := hQ₁)).mp rfl with heq | heq
         · exact hPQ₀_not_G (hPQ₀ ▸ heq ▸ hQ₁_G)
         · exact hPQ₀_not_G (hPQ₀ ▸ heq ▸ hG.neg_mem hQ₁_G)
     refine ⟨x₁, y₁, hP₁, rfl, hx₁_not_S, ?_, ?_⟩
@@ -754,7 +765,7 @@ theorem veluResidualPoly_eq_zero_of_isAlgClosed [IsAlgClosed K] {A B : K}
         cases Q₀ with
         | zero => exact (hQ₀_ne0 rfl).elim
         | some a₀' b₀ hQ₀ =>
-          dsimp only [shortPointX, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates] at hQ₀_x
+          dsimp only [shortPointX, LocalReduction.nativeAffineCoordinates] at hQ₀_x
           subst a₀'
           have hb₀_ne : b₀ ≠ 0 := by
             intro hb0
@@ -880,7 +891,7 @@ theorem veluResidualPoly_eq_zero_of_isAlgClosed [IsAlgClosed K] {A B : K}
                   fun h ↦ hx₁_ne_a₀ h.1
                 rw [Affine.Point.neg_some, Affine.Point.add_some hsum_ne] at hadd_eq
                 have hx_inj := congrArg shortPointX hadd_eq
-                dsimp only [shortPointX, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates] at hx_inj
+                dsimp only [shortPointX, LocalReduction.nativeAffineCoordinates] at hx_inj
                 rw [← hx_inj, Affine.slope_of_X_ne hx₁_ne_a₀]
                 dsimp [Affine.addX, Affine.negY, shortWeierstrassCurve]
                 ring
@@ -1033,66 +1044,5 @@ theorem velu_point_curve_equation_of_isAlgClosed [IsAlgClosed K] {A B : K}
 end OddOrderSubgroupVelu
 
 end ElementaryVeluIsogeny
-
-/-! ## The opposite-point fibres of the kernel x-coordinate set -/
-
-section UniversalVeluOrbitSum
-
-variable {K : Type*} [Field K] [DecidableEq K]
-
-theorem oddOrderSubgroup_fiber_eq_pair {A B : K}
-    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
-    (hG : IsOddOrderFiniteSubgroup G) {a : K} (ha : a ∈ veluXCoordSet G) :
-    ∃ (b : K) (hns : (shortWeierstrassCurve A B).toAffine.Nonsingular a b),
-      let Q := Affine.Point.some a b hns
-      Q ≠ -Q ∧
-        {R ∈ G.erase 0 | shortPointX R = a} = ({Q, -Q} : Finset _) := by
-  obtain ⟨Q, hQ_er, hQx⟩ := Finset.mem_image.mp ha
-  have hQ_ne0 : Q ≠ 0 := (Finset.mem_erase.mp hQ_er).1
-  have hQ_G : Q ∈ G := (Finset.mem_erase.mp hQ_er).2
-  cases Q with
-  | zero => exact (hQ_ne0 rfl).elim
-  | some a' b hns =>
-    dsimp only [shortPointX, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates] at hQx
-    subst hQx
-    have hne_neg : Affine.Point.some a' b hns ≠ -Affine.Point.some a' b hns :=
-      hG.ne_neg_of_ne_zero hQ_G hQ_ne0
-    refine ⟨b, hns, hne_neg, ?_⟩
-    ext R
-    simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨⟨hR0, _⟩, hRx⟩
-      cases R with
-      | zero => exact (hR0 rfl).elim
-      | some rx ry hnsR =>
-        dsimp only [shortPointX, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates] at hRx
-        subst hRx
-        exact shortPoint_eq_or_eq_neg_of_same_x hnsR hns
-    · rintro (rfl | rfl)
-      · exact ⟨⟨hQ_ne0, hQ_G⟩, rfl⟩
-      · refine ⟨⟨?_, hG.neg_mem hQ_G⟩, ?_⟩
-        · intro h0
-          apply hQ_ne0
-          simpa using congrArg Neg.neg h0
-        · rw [Affine.Point.neg_some]
-          rfl
-
-theorem veluXCoordSet_card_mul_two_add_one {A B : K}
-    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
-    (hG : IsOddOrderFiniteSubgroup G) :
-    2 * (veluXCoordSet G).card + 1 = G.card := by
-  have hmaps : ∀ Q ∈ G.erase 0, shortPointX Q ∈ veluXCoordSet G :=
-    fun Q hQ ↦ Finset.mem_image_of_mem shortPointX hQ
-  have hcard_fb := Finset.card_eq_sum_card_fiberwise hmaps
-  have hcard_er : (G.erase 0).card = ∑ a ∈ veluXCoordSet G, 2 := by
-    rw [hcard_fb]
-    refine Finset.sum_congr rfl fun a ha ↦ ?_
-    obtain ⟨b, hns, hne_neg, hfib⟩ := oddOrderSubgroup_fiber_eq_pair hG ha
-    rw [hfib, Finset.card_pair hne_neg]
-  rw [Finset.sum_const, smul_eq_mul, mul_comm] at hcard_er
-  have hG_er : (G.erase 0).card + 1 = G.card := Finset.card_erase_add_one hG.zero_mem
-  omega
-
-end UniversalVeluOrbitSum
 
 end TruthMines.Core.NumberTheory.EllipticArithmetic

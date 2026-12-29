@@ -1850,7 +1850,7 @@ end ArchimedeanFormalDiskTorsion
 
 end LutzVietaTorsionBounds
 
-/-! ## Section 3: Local `μ_ℓ` Vélu Quotient and Period Isogenies -/
+/-! ## Local `μ_ℓ` Vélu Quotient and Period Isogenies -/
 
 section RoquetteTateAndLocalMuQuotient
 
@@ -3778,7 +3778,7 @@ theorem cyclicTateSubgroup_props [DecidableEq K] {q' : K} (hq'0 : 0 < ‖q'‖) 
         tateShortPoint_of_not_pow hq'0 hq'1 (u := g ^ k)
           (by simpa only [Units.val_pow_eq_pow_val] using hgk_not_pow hk1 hk_lt)
     rw [hφk_some] at hQx
-    dsimp only [shortPointX, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates] at hQx
+    dsimp only [shortPointX, LocalReduction.nativeAffineCoordinates] at hQx
     rcases tateShortX_eq_of_eq hq'0 hq'1 (pow_ne_zero k g.ne_zero) u.ne_zero
       (hgk_not_pow hk1 hk_lt) hu0_not_pow hQx with ⟨m, hm⟩ | ⟨m, hm⟩
     · obtain ⟨r, hr⟩ := (tateShortPoint_eq_zero_iff hq'0 hq'1 (g ^ ℓ)).mp hg_pow
@@ -3831,7 +3831,7 @@ theorem cyclicTateSubgroup_props [DecidableEq K] {q' : K} (hq'0 : 0 < ‖q'‖) 
       (by simpa only [Units.val_pow_eq_pow_val] using hgk_not_pow (by omega) hk_lt)
     dsimp only [φ]
     rw [h1, h2]
-    simp only [shortPointX, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates, Units.val_mul, Units.val_pow_eq_pow_val]
+    simp only [shortPointX, LocalReduction.nativeAffineCoordinates, Units.val_mul, Units.val_pow_eq_pow_val]
   · rw [hvY]
     change ∑ Q ∈ (Finset.range ℓ).image φ, _ = _
     rw [Finset.sum_image hφ_inj]
@@ -3845,7 +3845,7 @@ theorem cyclicTateSubgroup_props [DecidableEq K] {q' : K} (hq'0 : 0 < ‖q'‖) 
     have h1 := tateShortPoint_of_not_pow hq'0 hq'1 (u := g ^ k * u)
       (by simpa only [Units.val_mul, Units.val_pow_eq_pow_val] using hu_not_pow k hk_lt)
     rw [h1]
-    simp only [shortPointY, TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.nativeAffineCoordinates, Units.val_mul, Units.val_pow_eq_pow_val]
+    simp only [shortPointY, LocalReduction.nativeAffineCoordinates, Units.val_mul, Units.val_pow_eq_pow_val]
 
 /-- Asymptotic norm growth `‖tateShortX (1 + T) q'‖ = (‖T‖ ^ 2)⁻¹` for small nonzero `T`,
 valid in all residue characteristics (including `2` and `3`). -/
@@ -4424,7 +4424,7 @@ theorem shortMulPolys_eval_prime_torsion {F : Type*} [Field F] [CharZero F] [Dec
       have hns_j' : (shortWeierstrassCurve A B).toAffine.Nonsingular x₀ y_j := hx_eq ▸ hns_j
       have hjp' : j • P₀ = Affine.Point.some x₀ y_j hns_j' := by
         cases hx_eq; exact hjp
-      rcases shortPoint_eq_or_eq_neg_of_same_x hns₀ hns_j' with heq | hneg
+      rcases (Affine.Point.X_eq_iff (h₁ := hns₀) (h₂ := hns_j')).mp rfl with heq | hneg
       · apply hj_ne0 (j - 1) (by omega) (by omega)
         have hsum : (j - 1) • P₀ + P₀ = P₀ := by
           calc (j - 1) • P₀ + P₀ = (j - 1 + 1) • P₀ := by rw [add_nsmul, one_nsmul]
@@ -5095,7 +5095,7 @@ theorem tateShort_torsion_eq_grid_of_isAlgClosed [DecidableEq K] [IsAlgClosed K]
         | some x₂ y₂ hns₂ =>
           have hx_eq : x₂ = x₁ := hP₂.2
           subst hx_eq
-          rcases shortPoint_eq_or_eq_neg_of_same_x hns₁ hns₂ with heq | hneg
+          rcases (Affine.Point.X_eq_iff (h₁ := hns₁) (h₂ := hns₂)).mp rfl with heq | hneg
           · rw [← heq]; exact Finset.mem_insert_self _ _
           · have hneg' : Affine.Point.some x₂ y₂ hns₂ = -Affine.Point.some x₂ y₁ hns₁ := by
               rw [hneg, neg_neg]
