@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SandglassCoupling.Gain
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Lower interpolation of the correlation gain

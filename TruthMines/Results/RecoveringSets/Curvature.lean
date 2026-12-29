@@ -41,8 +41,8 @@ theorem quarter {x : ℝ} (hx : 0 ≤ x) (hu : x ≤ 1) :
   have h := quadratic hx hu (y := 1/4) (by norm_num) (by norm_num)
   have hl : -log (1-1/4) ≤ 0.28769 := by
     rw [← log_inv,show ((1:ℝ)-1/4)⁻¹=4/3 by norm_num]
-    have hh := Grid.log_upper (n := 4) (d := 3) (x := 287690000) (by decide +kernel)
-    norm_num [Grid.val,Grid.scale] at hh
+    have hh := TruthMines.Core.InformationTheory.Grid.log_upper (n := 4) (d := 3) (x := 287690000) (by decide +kernel)
+    norm_num [TruthMines.Core.InformationTheory.Grid.val,TruthMines.Core.InformationTheory.Grid.scale] at hh
     linarith only [hh]
   have hr : -log (1/4) ≤ 1.386295 := by
     rw [one_div,log_inv,neg_neg,show (4:ℝ)=2^2 by norm_num,log_pow]
