@@ -117,7 +117,10 @@ theorem linearHeight_iff_representatives {u : ℕ → ℚ} :
       (eq_div_iff hd').2 (by simpa [mul_comm] using he.symm)
     have hBn : 0 ≤ B * n := mul_nonneg hB (Nat.cast_nonneg _)
     rw [hu]
-    exact (height_div_le ..).trans (by rw [add_mul]; exact add_le_add
-      (intHeight_le_exp hBn hp) (intHeight_le_exp hBn hq))
+    calc
+      height ((p n : ℚ) / (d n : ℚ)) ≤ height (p n : ℚ) + height (d n : ℚ) :=
+        height_div_le _ _
+      _ ≤ B * n + B * n := add_le_add (intHeight_le_exp hBn hp) (intHeight_le_exp hBn hq)
+      _ = (B + B) * n := by rw [add_mul]
 
 end TruthMines.Core.NumberTheory.Arith
