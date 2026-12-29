@@ -1,7 +1,11 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionThree.SubtorusSpectra
 public import Mathlib.Algebra.Field.ZMod
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -30,7 +34,7 @@ maximum-slope coalescing and the resulting codimension-`≤ 3` subtorus bound:
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 
 /-! ### Section 1: Universal `20`-Point Mod-`5` Shift-Scale Lemma -/
@@ -39,7 +43,7 @@ private lemma distInt_of_mem_Ico {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
     distInt x = min x (1 - x) := by
   have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
   have hfr : Int.fract x = x := by rw [Int.fract, hfl]; simp
-  unfold distInt
+  simp only [distInt_eq_fract]
   rw [hfr]
 
 private lemma fifth_le_distInt_div5_add_fract {M : ZMod 5}

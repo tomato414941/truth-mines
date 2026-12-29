@@ -1,7 +1,11 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import Mathlib.Analysis.Convex.Basic
 public import TruthMines.Results.LonelyRunnerMixedThresholds.Defs
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -21,7 +25,7 @@ Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Section 5, p. 20:
 namespace TruthMines.LonelyRunnerMixedThresholds
 
 open scoped BigOperators
-open MeasureTheory Set TruthMines.LonelyRunnerSpectralGap
+open MeasureTheory Set
 
 /-! ### Private distance-to-nearest-integer and periodic subinterval measure helpers -/
 

@@ -1,7 +1,11 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionThree.Statement
 public import TruthMines.Results.LonelyRunnerCodimensionThree.OneShiftedThreeRunners
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -38,7 +42,7 @@ codimension-`3` spectrum stabilization on `(1 / 4, 1 / 2]`:
 
 namespace TruthMines.LonelyRunnerCodimensionThree
 
-open TruthMines.LonelyRunnerSpectralGap
+
 open scoped BigOperators Matrix
 
 /-! ### Section 1: Signed Coordinate Permutations and Subtorus Invariance -/
@@ -699,13 +703,13 @@ private lemma exists_int_abs_sub_eq_distInt (x : ℝ) :
   · refine ⟨⌊x⌋, ?_⟩
     have hf : x - (⌊x⌋ : ℝ) = Int.fract x := by linarith [Int.floor_add_fract x]
     rw [hf, abs_of_nonneg (Int.fract_nonneg x)]
-    unfold distInt
+    simp only [distInt_eq_fract]
     exact (min_eq_left (by linarith)).symm
   · refine ⟨⌊x⌋ + 1, ?_⟩
     have hf : x - ((⌊x⌋ + 1 : ℤ) : ℝ) = -(1 - Int.fract x) := by
       push_cast; linarith [Int.floor_add_fract x]
     rw [hf, abs_neg, abs_of_nonneg (by linarith [Int.fract_lt_one x])]
-    unfold distInt
+    simp only [distInt_eq_fract]
     exact (min_eq_right (by linarith)).symm
 
 /-- **Case A (`cw = 0`, `cu > 0`)**: five-form dichotomy when `f₄(u, w) = cu * u` depends only on `u`. -/
@@ -1215,7 +1219,7 @@ lemma exists_int_mul_hit_avoiding_half {γ : ℝ}
           Int.fract_eq_iff.mpr ⟨by dsimp [d₀] at *; linarith,
             by dsimp [d₀] at *; linarith, ⟨0, by push_cast; ring⟩⟩
         have hd_small : distInt (1 - 2 * d₀) = 1 - 2 * d₀ := by
-          unfold distInt
+          simp only [distInt_eq_fract]
           rw [hfr, min_eq_left (by dsimp [d₀] at *; linarith)]
         rcases exists_int_abs_sub_eq_distInt γ with ⟨z, hz⟩
         rcases abs_cases (γ - (z : ℝ)) with ⟨hp, _⟩ | ⟨hn, _⟩
@@ -1293,7 +1297,7 @@ private lemma fiveForm_caseB2_pos {α β cu cw : ℚ}
     ∃ u w : ℝ, ∀ i : Fin 5, 1 / 4 ≤ distInt (fiveFormVec α β cu cw u w i) := by
   -- Extract `ka : ℤ` such that `2 * α = ka + 1 / 2` (`4 * α = 2 * ka + 1`):
   have hfr : Int.fract (2 * (α : ℝ)) = 1 / 2 := by
-    unfold distInt at hhalf
+    simp only [distInt_eq_fract] at hhalf
     have h1 : 1 / 2 ≤ Int.fract (2 * (α : ℝ)) :=
       hhalf ▸ min_le_left (Int.fract (2 * (α : ℝ))) (1 - Int.fract (2 * (α : ℝ)))
     have h2 : 1 / 2 ≤ 1 - Int.fract (2 * (α : ℝ)) :=
@@ -1420,7 +1424,7 @@ private lemma fiveForm_caseB2_pos {α β cu cw : ℚ}
           rw [h2β_eq]
           exact Int.fract_eq_iff.mpr ⟨by linarith, by linarith, ⟨0, by push_cast; ring⟩⟩
         have hd2β : distInt (2 * (β : ℝ)) = 1 / (4 * (m₂ : ℝ)) := by
-          unfold distInt; rw [hfr2β, min_eq_left (by linarith)]
+          simp only [distInt_eq_fract]; rw [hfr2β, min_eq_left (by linarith)]
         rcases fiveForm_caseB1_pos (α := β) (β := α) (cu := cw) (cw := cu)
             hα hcu (by linarith) (by linarith) with ⟨w', u', hwu⟩
         refine ⟨u', w', fun i ↦ ?_⟩

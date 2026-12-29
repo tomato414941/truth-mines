@@ -1,10 +1,14 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFive.F5CodimFiveMasks
 public import TruthMines.Results.LonelyRunnerCodimensionFive.F5CodimFiveS1Masks0
 public import TruthMines.Results.LonelyRunnerCodimensionFive.F5CodimFiveS1Masks1
 public import TruthMines.Results.LonelyRunnerCodimensionFive.F5CodimFiveS1Masks2
 public import TruthMines.Results.LonelyRunnerCodimensionFive.FiveRunners
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -31,7 +35,7 @@ and mod-`5` proportional-column reductions guarantee that `R : Fin (5 - s) → F
 namespace TruthMines.LonelyRunnerCodimensionFive
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 open TruthMines.LonelyRunnerCodimensionFour
 
@@ -142,7 +146,7 @@ lemma sixth_le_distInt_of_isGood123 (α : ℝ) (z : ZMod 5)
   have hw0 : 0 ≤ w := by dsimp [w]; linarith
   have hw1 : w < 1 := by dsimp [w]; linarith
   have hfl : ⌊w⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using hw0, by simpa using hw1⟩
-  unfold distInt
+  simp only [distInt_eq_fract]
   rw [Int.fract, hfl]
   simp only [Int.cast_zero, sub_zero, le_min_iff]
   dsimp [w]
@@ -153,7 +157,7 @@ lemma sixth_le_distInt_zmod5_div5 {z : ZMod 5} (hz : z ≠ 0) :
   have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) := by
     intro x h0 h1
     have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-    unfold distInt; rw [Int.fract, hfl]; simp
+    simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp
   rcases zmod5_eq_cases z with rfl | rfl | rfl | rfl | rfl
   · exact False.elim (hz rfl)
   · rw [(by decide : (1 : ZMod 5).val = 1), Nat.cast_one, h01 (by norm_num) (by norm_num)]; norm_num
@@ -166,7 +170,7 @@ lemma sixth_le_distInt_mul_sixth {c : ℕ} (hc1 : 1 ≤ c) (hc5 : c ≤ 5) :
   have h01 : ∀ {x : ℝ}, 0 ≤ x → x < 1 → distInt x = min x (1 - x) := by
     intro x h0 h1
     have hfl : ⌊x⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using h0, by simpa using h1⟩
-    unfold distInt; rw [Int.fract, hfl]; simp
+    simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp
   interval_cases c <;>
     (push_cast; rw [h01 (by norm_num) (by norm_num)]; norm_num)
 
@@ -231,7 +235,7 @@ lemma exists_badMod5_of_distInt_five_mul_le_sixth (α : ℝ)
       push_cast; linarith
     rw [h5α, distInt_add_int]
     have hfl : ⌊θ⌋ = 0 := Int.floor_eq_iff.mpr ⟨by simpa using hθ0, by simpa using hθ1⟩
-    unfold distInt; rw [Int.fract, hfl]; simp
+    simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp
   rw [h5α_dist] at h5
   let q5 : ZMod 5 := (qZ : ZMod 5)
   have hdecomp : ∀ z : ZMod 5,
@@ -266,7 +270,7 @@ lemma exists_badMod5_of_distInt_five_mul_le_sixth (α : ℝ)
     have h4 : (M.val : ℝ) ≤ 4 := by exact_mod_cast (by omega : M.val ≤ 4)
     set w : ℝ := ((M.val : ℝ) + θ) / 5
     have hfl : ⌊w⌋ = 0 := Int.floor_eq_iff.mpr ⟨by dsimp [w]; linarith, by dsimp [w]; linarith⟩
-    unfold distInt; rw [Int.fract, hfl]; simp only [Int.cast_zero, sub_zero, le_min_iff]
+    simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp only [Int.cast_zero, sub_zero, le_min_iff]
     dsimp [w]; constructor <;> linarith
   · -- `5 / 6 ≤ θ`: `bad = 4 - q5` (`z + q5 ≠ 4`, so `0 ≤ (z + q5).val ≤ 3`):
     refine ⟨4 - q5, fun z hz ↦ ?_⟩
@@ -284,7 +288,7 @@ lemma exists_badMod5_of_distInt_five_mul_le_sixth (α : ℝ)
     have h3 : (M.val : ℝ) ≤ 3 := by exact_mod_cast hM_le3
     set w : ℝ := ((M.val : ℝ) + θ) / 5
     have hfl : ⌊w⌋ = 0 := Int.floor_eq_iff.mpr ⟨by dsimp [w]; linarith, by dsimp [w]; linarith⟩
-    unfold distInt; rw [Int.fract, hfl]; simp only [Int.cast_zero, sub_zero, le_min_iff]
+    simp only [distInt_eq_fract]; rw [Int.fract, hfl]; simp only [Int.cast_zero, sub_zero, le_min_iff]
     dsimp [w]; constructor <;> linarith
 
 /-! ### Section 2: Finite `ZMod 5` Hitting Helpers and `s = 3` (`3 × 3 × 3`) Solver -/

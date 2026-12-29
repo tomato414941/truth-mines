@@ -1,8 +1,12 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Topology.Constructions
 public import TruthMines.Results.LonelyRunnerMixedThresholds.Defs
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -29,7 +33,7 @@ thresholds in the Lonely Runner Conjecture*, `arXiv:2605.27941v1` (May 2026), Se
 namespace TruthMines.LonelyRunnerMixedThresholds
 
 open scoped BigOperators
-open MeasureTheory Set TruthMines.LonelyRunnerSpectralGap
+open MeasureTheory Set
 
 /-! ### Single-interval width lemma and periodic-grid Bézout lemma -/
 

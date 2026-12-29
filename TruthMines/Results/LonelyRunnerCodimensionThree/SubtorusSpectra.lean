@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionThree.Statement
 public import TruthMines.Results.LonelyRunnerCodimensionThree.ThreeRunners
 public import Mathlib.LinearAlgebra.FreeModule.PID
@@ -12,6 +14,8 @@ public import Mathlib.Data.Fin.SuccPred
 public import Mathlib.Algebra.EuclideanDomain.Int
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.Order.IntermediateValue
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -39,7 +43,7 @@ and Trakulthongchai (`arXiv:2611.38398v1`, §1.1 & Conjecture 1.1):
 namespace TruthMines.LonelyRunnerCodimensionThree
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap Module
+open Module
 
 /-! ### Section 1: Subtori of `(ℝ/ℤ)^n`, `D(U)`, `ML(U)`, and `S_k(𝕋^n)` -/
 

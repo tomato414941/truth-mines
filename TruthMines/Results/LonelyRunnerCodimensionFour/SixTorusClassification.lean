@@ -1,9 +1,13 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.CodimensionFourCollapse
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusF5Structure
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusKZEngine
 public import TruthMines.Results.LonelyRunnerCodimensionFour.SixTorusCertAll
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -42,7 +46,7 @@ with the `n ≥ 7` codimension-four collapse theorem (`CodimensionFourCollapse.l
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators Matrix
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 
 /-! ### Section 1: Five-Runner Dirichlet Subtorus `T_{(1, 2, 3, 4, 5)} ⊆ (ℝ/ℤ)^5` (`D = 1 / 3`) -/
@@ -58,7 +62,7 @@ def dirichletFiveSubtorus : Set (Fin 5 → ℝ) :=
 
 private lemma distInt_of_mem_Ico_six {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
     distInt x = min x (1 - x) := by
-  unfold distInt
+  simp only [distInt_eq_fract]
   have hfr : Int.fract x = x := Int.fract_eq_iff.mpr ⟨h0, h1, ⟨0, by push_cast; ring⟩⟩
   rw [hfr]
 

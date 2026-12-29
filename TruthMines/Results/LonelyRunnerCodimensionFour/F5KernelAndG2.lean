@@ -1,8 +1,12 @@
 module
 
+public import TruthMines.Core.Geometry.UnitCircleDistance
+
 public import TruthMines.Results.LonelyRunnerCodimensionFour.Statement
 public import TruthMines.Results.LonelyRunnerCodimensionThree.TopBandStabilization
 public import Mathlib.Algebra.Field.ZMod
+
+open TruthMines.Core.Geometry.UnitCircleDistance
 
 set_option autoImplicit false
 
@@ -40,7 +44,7 @@ the first accumulation ceiling `3 / 10` (`ML(U) < 1 / 5`):
 namespace TruthMines.LonelyRunnerCodimensionFour
 
 open scoped BigOperators
-open TruthMines.LonelyRunnerSpectralGap
+
 open TruthMines.LonelyRunnerCodimensionThree
 open Module
 
@@ -48,7 +52,7 @@ open Module
 
 private lemma distInt_of_mem_Ico {x : ℝ} (h0 : 0 ≤ x) (h1 : x < 1) :
     distInt x = min x (1 - x) := by
-  unfold distInt
+  simp only [distInt_eq_fract]
   have hfr : Int.fract x = x := Int.fract_eq_iff.mpr ⟨h0, h1, ⟨0, by push_cast; ring⟩⟩
   rw [hfr]
 
