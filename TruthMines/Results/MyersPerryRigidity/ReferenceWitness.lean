@@ -39,6 +39,7 @@ theorem reference_stationaryVacuum (a b : ℝ) :
       (Ref.pullback a b) (fun _ hw => Ref.model_det_ne a b _ hw)
       (fun _ hw => (Ref.det_neg a b hw).ne)
       (fun _ hw => Ref.ricci_model a b _ hw) (coords.symm x) he i j
+    change ricci5 (reference a b ∘ coords) (coords.symm x) i j = 0 at hv
     simpa only [ricci_coords, ContinuousLinearEquiv.apply_symm_apply] using hv
   null _ hx := Ref.null a b hx
 
