@@ -113,7 +113,8 @@ theorem exists_cm_galois_orbit_free_basis_and_bad_clearing
   let orbPt (p : (L →+* ℂ) × Fin r) : E_L.toAffine.Point :=
     mapShortPointRingHom A B (galAutOfEmb L p.1).toRingHom (Q₁ p.2)
   obtain ⟨R_CM, hR_pos, B_pts, hB_indep, hB0, hex_orb⟩ :=
-    TruthMines.Core.LinearAlgebra.exists_quadraticOrbitBasis (q := 1) φ_L.toAddMonoidHom
+    TruthMines.Core.LinearAlgebra.exists_quadraticOrbitBasis (t := cmTrace isJ0) (q := 1)
+      φ_L.toAddMonoidHom
       (by rcases ht_cases with ht | ht <;> rw [ht] <;> norm_num)
       (by simpa only [Nat.cast_one, one_zsmul] using hquad_L) hQ₁0_inf (orbPt ∘ e_idx.symm)
   choose k_fn hk_ge1 c_raw d_raw horb_eq using fun p : (L →+* ℂ) × Fin r ↦ hex_orb (e_idx p)
@@ -1293,7 +1294,7 @@ theorem exists_cm_bashmakov_sah_heisenberg_elements_nf
     {R_CM : ℕ} (hR : 0 < R_CM)
     {B_pts : Fin R_CM → (shortWeierstrassCurve (A : L) (B : L)).toAffine.Point}
     (hB_double : LinearIndependent ℤ
-      ((Sum.elim B_pts (cmEndoEquiv isJ0 hAB (cmZeta_quad isJ0 hI_L hω₃) ∘ B_pts))))
+      (Sum.elim B_pts (cmEndoEquiv isJ0 hAB (cmZeta_quad isJ0 hI_L hω₃) ∘ B_pts)))
     (D : ∀ a : Fin R_CM, AnalyticPointDataNF L A B hω₁ τ hA_τ hB_τ (B_pts a)) :
     ∃ (ℓ : ℕ) (_ : Fact ℓ.Prime) (_ : NeZero ℓ),
       7 ≤ ℓ ∧

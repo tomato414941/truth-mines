@@ -1,7 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import Mathlib.Algebra.QuadraticAlgebra.Discriminant
+public import Mathlib.Algebra.QuadraticAlgebra.Basic
 public import Mathlib.LinearAlgebra.LinearIndependent.Defs
 public import Mathlib.GroupTheory.Torsion
 public import Mathlib.Data.Fin.VecNotation
@@ -26,17 +26,14 @@ open scoped BigOperators
 
 namespace TruthMines.Core.LinearAlgebra
 
-private theorem quadraticNorm_pos {t : ℤ} {q : ℕ} (hΔ : t ^ 2 - 4 * (q : ℤ) < 0)
+/-- The norm of nonzero integer coordinates is positive when the quadratic discriminant is negative. -/
+theorem quadraticNorm_pos {t : ℤ} {q : ℕ} (hΔ : t ^ 2 - 4 * (q : ℤ) < 0)
     {u v : ℤ} (huv : u ≠ 0 ∨ v ≠ 0) :
     0 < (⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm := by
   have hD_pos : 0 < 4 * (q : ℤ) - t ^ 2 := by omega
-  have h4 : 4 * (⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm = (2 * u + t * v) ^ 2 + (4 * (q : ℤ) - t ^ 2) * v ^ 2 := by
-    have hd := QuadraticAlgebra.im_sq_mul_discr
-      (⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t)
-    rw [QuadraticAlgebra.discr_def, QuadraticAlgebra.trace_def] at hd
-    change v ^ 2 * (t ^ 2 + 4 * -(q : ℤ)) =
-      (2 * u + t * v) ^ 2 - 4 * (⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm at hd
-    nlinarith only [hd]
+  have h4 : 4 * (⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm =
+      (2 * u + t * v) ^ 2 + (4 * (q : ℤ) - t ^ 2) * v ^ 2 := by
+    rw [QuadraticAlgebra.norm_def]; ring
   by_contra! hle
   have hsq1 : 0 ≤ (2 * u + t * v) ^ 2 := sq_nonneg _
   have hsq2 : 0 ≤ v ^ 2 := sq_nonneg _
@@ -72,7 +69,8 @@ private lemma quadratic_conjugate_kill {G : Type*} [AddCommGroup G] (φ : G →+
           rw [add_zsmul, sub_zsmul, sub_zsmul]
           abel
     _ = (⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm • X := by
-          have hc1 : (u + t * v) * u + v * (v * (q : ℤ)) = (⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm := by
+          have hc1 : (u + t * v) * u + v * (v * (q : ℤ)) =
+              (⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm := by
             rw [QuadraticAlgebra.norm_def]; ring
           have hc2 : (u + t * v) * v - v * u - v * (v * t) = 0 := by ring
           rw [hc1, hc2, zero_zsmul, add_zero]
@@ -90,17 +88,8 @@ private lemma quadraticOrbit_singleton_indep {G : Type*} [AddCommGroup G] (φ : 
   set v := g (.inr 0)
   have hkill := quadratic_conjugate_kill φ t q hquad u v P
   rw [hsum, smul_zero, map_zero, smul_zero, sub_zero] at hkill
-  have hnorm0 : (⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm = 0 := by
-    by_contra hne
-    have hk_pos : 0 < ((⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm).natAbs := Int.natAbs_pos.mpr hne
-    have hnsmul : ((⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm).natAbs • P = 0 := by
-      rcases Int.natAbs_eq ((⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm) with hpos | hneg
-      · have h1 : (((⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm).natAbs : ℤ) • P = 0 := hpos ▸ hkill.symm
-        simpa [natCast_zsmul] using h1
-      · have h1 : -((((⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm).natAbs : ℤ) • P) = 0 := by
-          rw [← neg_smul, ← hneg]; exact hkill.symm
-        simpa [natCast_zsmul] using neg_eq_zero.mp h1
-    exact hP (isOfFinAddOrder_iff_nsmul_eq_zero.mpr ⟨_, hk_pos, hnsmul⟩)
+  have hnorm0 : (⟨u, v⟩ : QuadraticAlgebra ℤ (-(q : ℤ)) t).norm = 0 :=
+    (injective_zsmul_iff_not_isOfFinAddOrder.mpr hP) (by simpa only [zero_zsmul] using hkill.symm)
   have huv0 : u = 0 ∧ v = 0 := by
     by_contra hnot
     have hor : u ≠ 0 ∨ v ≠ 0 := by
