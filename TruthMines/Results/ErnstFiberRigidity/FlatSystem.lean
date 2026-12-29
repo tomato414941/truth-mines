@@ -14,6 +14,8 @@ open scoped ContDiff Topology
 open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.ErnstFiberRigidity
 
 /-! # Flatness of the vector system and the angular lift error -/
@@ -21,16 +23,6 @@ namespace TruthMines.Results.ErnstFiberRigidity
 open Asymptotics
 
 variable {E : Type} [NormedAddCommGroup E] {F : Plane → E} {n : ℕ}
-
-lemma order_iff : Order n F ↔ F =O[𝓝 0] (fun w => ‖w‖ ^ n) := by
-  constructor
-  · rintro ⟨C,_,hs⟩
-    refine isBigO_iff.mpr ⟨C, ?_⟩
-    simpa using hs
-  · intro h
-    obtain ⟨C,hc,hs⟩ := h.exists_pos
-    refine ⟨C,hc.le,?_⟩
-    simpa using hs.bound
 
 variable {g : Sym2Field4} {U R : Set Vec4} {p : Vec4} {Z : Height}
   {ψ : Scalar} {t a k : ℝ} {D : Disk} {x : Base}
@@ -40,18 +32,17 @@ theorem flat_state (hz : Flat (X g ∘ diskMap Z p))
     (hw : ∀ i, Flat (W g i ∘ diskMap Z p)) :
     Flat (slice (onDisk g Z).u (k,p)) := by
   intro n
-  apply order_iff.mpr
   apply vec_bound
   · intro i
     cases i using Fin.cases with
-    | zero => exact order_iff.mp (hz n)
-    | succ j => exact order_iff.mp (hp j n)
+    | zero => exact hz n
+    | succ j => exact hp j n
   · intro i
     cases i using Fin.cases with
     | zero =>
       change (fun _ : Plane => (0:ℝ)) =O[𝓝 0] _
       exact isBigO_zero _ _
-    | succ j => exact order_iff.mp (hw j n)
+    | succ j => exact hw j n
 
 theorem flat_defect {K : ℝ}
     (hs : ∀ᶠ y in 𝓝 (x,(0:Plane)), D.SmoothAt y)
@@ -64,9 +55,9 @@ theorem flat_defect {K : ℝ}
   | zero => exact order_zero hd.self_of_nhds.continuousAt
   | succ n ih =>
     apply euler_order (hd.mono fun _ hw => hw.differentiableAt (by simp))
-    obtain ⟨C,hc,hh⟩ := ih
-    obtain ⟨B,hb,hv⟩ := hu n
-    refine ⟨|K| * (B+C),by positivity,?_⟩
+    obtain ⟨C,hc,hh⟩ := order_bound_iff.mp ih
+    obtain ⟨B,hb,hv⟩ := order_bound_iff.mp (hu n)
+    refine order_bound_iff.mpr ⟨|K| * (B+C),by positivity,?_⟩
     filter_upwards [hh,hv,near_slice ht] with w hw hw' hq
     apply hq.2.trans
     change ‖w‖ * (K * (‖slice D.u x w‖ + ‖slice D.z x w‖)) ≤ _

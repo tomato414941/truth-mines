@@ -11,6 +11,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # The normal component and the two winding alternatives -/

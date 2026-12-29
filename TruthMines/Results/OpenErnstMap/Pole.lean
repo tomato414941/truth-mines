@@ -11,6 +11,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # Frozen gravity at an arbitrary twist-stationary point -/
@@ -94,8 +96,8 @@ lemma scalar_cr {k m n : ℕ} (hu : Order k (frozenData g p Z)) (hv : Order m (n
   rw [← h.symbol_zero]
   apply freeze h.slice_smoothness ha hf
   have hr := left_order h.continuous_rhs (mapped (mapped hf Complex.reCLM) Complex.ofRealCLM)
-  have hg := mul_order hd hv
-  apply (hr.add (weaker hg hb)).congr
+  have hg := order_mul hd hv
+  refine (hr.add (order_weaken hg hb)).congr' ?_ Filter.EventuallyEq.rfl
   exact h.scalar_disk.mono fun _ hw => hw.symm
 
 lemma first_term {k m : ℕ} (hu : Order k (frozenData g p Z)) (hv : Order m (normal g p Z))
@@ -105,7 +107,7 @@ lemma first_term {k m : ℕ} (hu : Order k (frozenData g p Z)) (hv : Order m (no
     (fun hh => he (hh _))
   have hx : n ≤ k+1+m := by
     by_contra! hh
-    exact he (weaker hf hh)
+    exact he (order_weaken hf hh)
   exact ⟨n,hn,leading_nonzero h.slice_smoothness hf (h.scalar_cr hu hv hn hx hf) hb⟩
 
 end Pole

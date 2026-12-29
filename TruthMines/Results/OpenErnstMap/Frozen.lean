@@ -14,6 +14,8 @@ open TruthMines.Results.SmoothExtremalKerrUniqueness
 open TruthMines.Results.StationaryPrehorizonClosure
 open TruthMines.Results.ErnstFiberRigidity
 
+open TruthMines.Core.Analysis.VanishingOrder
+
 namespace TruthMines.Results.OpenErnstMap
 
 /-! # The symbol on a single disk, including the normal component -/
@@ -25,9 +27,9 @@ lemma freeze (hs : DiscSmooth F) (ha : DiscSmooth a) (hf : Order (n+1) F)
     Order (n+1) (cr (a 0) F) := by
   have hd := one_of_zero (F := fun w => a w - a 0)
     (ha.mono fun _ hw => hw.sub contDiffAt_const) (sub_self _)
-  have hq := mul_order hd (complex_diff hs hf ey)
+  have hq := order_mul hd (complex_diff hs hf ey)
   rw [add_comm 1] at hq
-  apply (diff_order hp hq).congr
+  refine (hp.sub hq).congr' ?_ Filter.EventuallyEq.rfl
   filter_upwards with w
   simp only [cr]
   ring
@@ -38,7 +40,7 @@ lemma last_order {E : Type} [NormedAddCommGroup E] {G : Plane → E}
   apply hn
   intro n
   induction n with
-  | zero => exact weaker hg (by decide)
+  | zero => exact order_weaken hg (by decide)
   | succ n ih =>
     by_cases he : n = 0
     · exact he ▸ hg
@@ -84,10 +86,10 @@ lemma defect_order (hu : Order k (slice D.u x)) :
     induction n with
     | zero => exact order_zero hd.self_of_nhds.continuousAt
     | succ n ih =>
-      obtain ⟨B,hb,hv⟩ := weaker hu (Nat.le_of_succ_le_succ hn)
-      obtain ⟨C,hc,hh⟩ := ih (Nat.le_of_succ_le hn)
+      obtain ⟨B,hb,hv⟩ := order_bound_iff.mp (order_weaken hu (Nat.le_of_succ_le_succ hn))
+      obtain ⟨C,hc,hh⟩ := order_bound_iff.mp (ih (Nat.le_of_succ_le hn))
       apply euler_order (hd.mono fun _ hw => hw.differentiableAt (by simp))
-      refine ⟨K * (B+C),by positivity,?_⟩
+      refine order_bound_iff.mpr ⟨K * (B+C),by positivity,?_⟩
       filter_upwards [hh,hv,ht] with w hw hw' hq
       apply hq.2.trans
       change ‖w‖ * (K * (‖slice D.u x w‖ + ‖slice D.z x w‖)) ≤ _
@@ -98,10 +100,10 @@ lemma defect_order (hu : Order k (slice D.u x)) :
 
 lemma first_order (hu : Order k (slice D.u x)) :
     Order k (slice D.first x) := by
-  obtain ⟨C,hc,hh⟩ := weaker (h.defect_order hu) (Nat.le_succ _)
-  obtain ⟨B,hb,hv⟩ := hu
+  obtain ⟨C,hc,hh⟩ := order_bound_iff.mp (order_weaken (h.defect_order hu) (Nat.le_succ _))
+  obtain ⟨B,hb,hv⟩ := order_bound_iff.mp hu
   obtain ⟨K,hK,ht⟩ := h.tests
-  refine ⟨K * (B+C),by positivity,?_⟩
+  refine order_bound_iff.mpr ⟨K * (B+C),by positivity,?_⟩
   filter_upwards [hh,hv,ht] with w hw hw' hq
   apply hq.1.trans
   rw [mul_assoc,add_mul]
@@ -126,7 +128,7 @@ lemma component_cr (hk : 0 < k) (hu : Order k (slice D.u x)) (i : Ix) :
     Order k (cr (coefficient D x 0) (component D x i)) := by
   obtain ⟨n,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk.ne'
   apply freeze (h.comp_smooth i) h.coef_smooth (mapped hu (proj i))
-  exact (mapped (h.first_order hu) (proj i)).congr (h.component_first i)
+  exact (mapped (h.first_order hu) (proj i)).congr' (h.component_first i) Filter.EventuallyEq.rfl
 
 end Model
 end Frozen
