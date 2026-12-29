@@ -19,6 +19,7 @@ open scoped ContDiff
 namespace TruthMines.SubextremalKerrHorizonGluing.Collar
 
 open Superposition Parametric TruthMines.BlackHoleUniqueness
+open TruthMines.Core.Analysis.ODE.Volterra (last primitive time time_cont coe_time)
 
 variable {X : Type} [NormedAddCommGroup X] [NormedSpace ℝ X]
     {P : Patch} {s : ℕ} {a : X→ℝ} {f : Field X}

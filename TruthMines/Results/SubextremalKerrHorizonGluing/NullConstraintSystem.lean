@@ -8,6 +8,7 @@ public import Mathlib.Analysis.ODE.ExistUnique
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Normed
 public import Mathlib.Topology.MetricSpace.Contracting
+public import TruthMines.Core.Analysis.ODE.VolterraResolvent
 public import TruthMines.Results.SubextremalKerrHorizonGluing.DoubleNullBridge4
 
 /-!
@@ -1394,6 +1395,52 @@ lemma linODESolCurve_integral_eq {Λ : ℝ} (hΛ : 0 < Λ) {z : Vec4} (hz : z �
               F (rayToZ4 v₀ (projIcc (0 : ℝ) 1 zero_le_one s : ℝ) z) i)) := by
           rw [hexp_cancel, one_mul]
 
+/-- The chart-specific scalar integral equation is the ordinary vector
+Volterra equation, hence its curve agrees with the general resolvent solution. -/
+theorem eq_source_of_chart_integral {z : Vec4} (hz : z ∈ cylH4 v_lo v_hi)
+    (u : UnitInterval01 →ᵇ (Fin n → ℝ))
+    (hu : ∀ (t : UnitInterval01) (i : Fin n),
+      u t i = y₀ (initSlice4 v₀ z) i +
+        (z 1 - v₀) * ∫ s in (0 : ℝ)..(t : ℝ),
+          (A (rayToZ4 v₀ (projIcc (0 : ℝ) 1 zero_le_one s : ℝ) z)
+            (u (projIcc (0 : ℝ) 1 zero_le_one s)) i +
+           F (rayToZ4 v₀ (projIcc (0 : ℝ) 1 zero_le_one s : ℝ) z) i)) :
+    u = TruthMines.Core.Analysis.ODE.Volterra.source
+      ((z 1 - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ A hA z)
+      ((z 1 - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ F hF z)
+      (y₀ (initSlice4 v₀ z)) := by
+  apply TruthMines.Core.Analysis.ODE.Volterra.eq_source_of_equation
+  intro t
+  funext i
+  let M := (z 1 - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ A hA z
+  let G := (z 1 - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ F hF z
+  let e : (Fin n → ℝ) →L[ℝ] ℝ := ContinuousLinearMap.proj i
+  let time := TruthMines.Core.Analysis.ODE.Volterra.time
+  have ht : Continuous time := TruthMines.Core.Analysis.ODE.Volterra.time_cont
+  have hc : Continuous (fun r : ℝ => M (time r) (u (time r)) + G (time r)) :=
+    ((M.continuous.comp ht).clm_apply (u.continuous.comp ht)).add (G.continuous.comp ht)
+  change u t i = y₀ (initSlice4 v₀ z) i +
+    e (∫ r : ℝ in 0..(t:ℝ), M (time r) (u (time r)) + G (time r))
+  rw [← e.intervalIntegral_comp_comm (hc.intervalIntegrable _ _), hu t i,
+    ← intervalIntegral.integral_const_mul]
+  congr 1
+  refine intervalIntegral.integral_congr fun r _ => ?_
+  simp only [M, G, e, time, TruthMines.Core.Analysis.ODE.Volterra.time,
+    BoundedContinuousFunction.smul_apply, _root_.smul_apply,
+    Pi.smul_apply, smul_eq_mul, ContinuousLinearMap.proj_apply, Pi.add_apply,
+    rayMapI01_apply hv₀ hA hz, rayMapI01_apply hv₀ hF hz]
+  ring
+
+private theorem linODESolCurve_eq_source {Λ : ℝ} (hΛ : 0 < Λ) {z : Vec4}
+    (hz : z ∈ cylH4 v_lo v_hi) (hnorm : ‖linODEOp hv₀ hA Λ hΛ z‖ < 1) :
+    linODESolCurve hv₀ hA hF y₀ Λ hΛ z =
+      TruthMines.Core.Analysis.ODE.Volterra.source
+        ((z 1 - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ A hA z)
+        ((z 1 - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ F hF z)
+        (y₀ (initSlice4 v₀ z)) :=
+  eq_source_of_chart_integral hv₀ hA hF y₀ hz _
+    (linODESolCurve_integral_eq hv₀ hA hF y₀ hΛ hz hnorm)
+
 /-- Uniqueness characterization: ANY `u : UnitInterval01 →ᵇ (Fin n → ℝ)` satisfying the unweighted
 `[0, 1]` Volterra integral equation at `z ∈ cylH4` equals `linODESolCurve Λ hΛ z` for every
 `Λ > 0` with `‖linODEOp Λ hΛ z‖ < 1`. -/
@@ -1407,83 +1454,8 @@ lemma eq_linODESolCurve_of_integral {Λ : ℝ} (hΛ : 0 < Λ) {z : Vec4} (hz : z
             (u (projIcc (0 : ℝ) 1 zero_le_one s)) i +
            F (rayToZ4 v₀ (projIcc (0 : ℝ) 1 zero_le_one s : ℝ) z) i)) :
     u = linODESolCurve hv₀ hA hF y₀ Λ hΛ z := by
-  let w : UnitInterval01 →ᵇ (Fin n → ℝ) :=
-    BoundedContinuousFunction.mkOfCompact
-      ⟨fun t : UnitInterval01 => Real.exp (-Λ * (t : ℝ)) • u t,
-       (Real.continuous_exp.comp (continuous_const.mul continuous_subtype_val)).smul u.continuous⟩
-  have hw_app : ∀ s : UnitInterval01, w s = Real.exp (-Λ * (s : ℝ)) • u s := fun _ => rfl
-  have hw_fp : (1 - linODEOp hv₀ hA Λ hΛ z) w = linODERhs hv₀ hF y₀ Λ z := by
-    refine BoundedContinuousFunction.ext fun t => funext fun i => ?_
-    change w t i - linODEOp hv₀ hA Λ hΛ z w t i = linODERhs hv₀ hF y₀ Λ z t i
-    simp only [hw_app, Pi.smul_apply, smul_eq_mul, linODEOp, linODERhs, weightedVolterraI01_apply,
-      BoundedContinuousFunction.add_apply, BoundedContinuousFunction.smul_apply,
-      Pi.add_apply, constExpI01_apply, weightedForcingI01_apply, _root_.smul_apply]
-    rw [hu t i]
-    have hcA : Continuous (fun s : ℝ =>
-        A (rayToZ4 v₀ (projIcc (0 : ℝ) 1 zero_le_one s : ℝ) z)
-          (u (projIcc (0 : ℝ) 1 zero_le_one s)) i) := by
-      have hp : Continuous (projIcc (0 : ℝ) 1 zero_le_one) := continuous_projIcc
-      have h1 := (rayMapI01 v_lo v_hi v₀ hv₀ A hA z).continuous.comp hp
-      have h2 := u.continuous.comp hp
-      have h3 := (ContinuousLinearMap.proj (R := ℝ) i).continuous.comp (h1.clm_apply h2)
-      refine h3.congr fun s => ?_
-      simp [rayMapI01_apply hv₀ hA hz]
-    have hcF : Continuous (fun s : ℝ =>
-        F (rayToZ4 v₀ (projIcc (0 : ℝ) 1 zero_le_one s : ℝ) z) i) := by
-      have hp : Continuous (projIcc (0 : ℝ) 1 zero_le_one) := continuous_projIcc
-      have h1 := (ContinuousLinearMap.proj (R := ℝ) i).continuous.comp
-        ((rayMapI01 v_lo v_hi v₀ hv₀ F hF z).continuous.comp hp)
-      refine h1.congr fun s => ?_
-      simp [rayMapI01_apply hv₀ hF hz]
-    rw [intervalIntegral.integral_add (hcA.intervalIntegrable 0 _) (hcF.intervalIntegrable 0 _)]
-    have hA_int : (∫ s in (0 : ℝ)..(t : ℝ),
-          Real.exp (Λ * s) * ((z 1 - v₀) * (rayMapI01 v_lo v_hi v₀ hv₀ A hA z
-            (projIcc (0 : ℝ) 1 zero_le_one s)
-            (Real.exp (-Λ * (projIcc (0 : ℝ) 1 zero_le_one s : ℝ)) •
-              u (projIcc (0 : ℝ) 1 zero_le_one s)) i))) =
-        (z 1 - v₀) * ∫ s in (0 : ℝ)..(t : ℝ),
-          A (rayToZ4 v₀ (projIcc (0 : ℝ) 1 zero_le_one s : ℝ) z)
-            (u (projIcc (0 : ℝ) 1 zero_le_one s)) i := by
-      rw [← intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_congr fun s hs => ?_
-      rw [Set.uIcc_of_le t.2.1] at hs
-      have hs01 : s ∈ Icc (0 : ℝ) 1 := ⟨hs.1, le_trans hs.2 t.2.2⟩
-      let st := projIcc (0 : ℝ) 1 zero_le_one s
-      have hst_val : (st : ℝ) = s := congr_arg Subtype.val (projIcc_of_mem zero_le_one hs01)
-      change Real.exp (Λ * s) * ((z 1 - v₀) * (rayMapI01 v_lo v_hi v₀ hv₀ A hA z st
-          (Real.exp (-Λ * (st : ℝ)) • u st) i)) =
-        (z 1 - v₀) * A (rayToZ4 v₀ (st : ℝ) z) (u st) i
-      rw [rayMapI01_apply hv₀ hA hz st, map_smul, Pi.smul_apply, smul_eq_mul, hst_val]
-      have hexp_s : Real.exp (Λ * s) * Real.exp (-Λ * s) = 1 := by
-        rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
-      calc Real.exp (Λ * s) * ((z 1 - v₀) * (Real.exp (-Λ * s) *
-              A (rayToZ4 v₀ s z) (u st) i))
-          = (Real.exp (Λ * s) * Real.exp (-Λ * s)) *
-              ((z 1 - v₀) * A (rayToZ4 v₀ s z) (u st) i) := by ring
-        _ = (z 1 - v₀) * A (rayToZ4 v₀ s z) (u st) i := by rw [hexp_s, one_mul]
-    have hF_int : (∫ s in (0 : ℝ)..(t : ℝ),
-          rayMapI01 v_lo v_hi v₀ hv₀ F hF z (projIcc (0 : ℝ) 1 zero_le_one s) i) =
-        ∫ s in (0 : ℝ)..(t : ℝ),
-          F (rayToZ4 v₀ (projIcc (0 : ℝ) 1 zero_le_one s : ℝ) z) i := by
-      refine intervalIntegral.integral_congr fun s _ => ?_
-      rw [rayMapI01_apply hv₀ hF hz]
-    rw [hA_int, hF_int]
-    ring
-  have hw_eq : w = invOneSubCLM (linODEOp hv₀ hA Λ hΛ z) (linODERhs hv₀ hF y₀ Λ z) := by
-    have h1 := congr_arg (invOneSubCLM (linODEOp hv₀ hA Λ hΛ z)) hw_fp
-    have h2 : invOneSubCLM (linODEOp hv₀ hA Λ hΛ z) ((1 - linODEOp hv₀ hA Λ hΛ z) w) =
-        (invOneSubCLM (linODEOp hv₀ hA Λ hΛ z) * (1 - linODEOp hv₀ hA Λ hΛ z)) w := rfl
-    rw [h2, invOneSubCLM_mul_one_sub hnorm] at h1
-    exact h1
-  refine BoundedContinuousFunction.ext fun t => funext fun i => ?_
-  have hwi := congr_fun (congr_arg (fun g : UnitInterval01 →ᵇ (Fin n → ℝ) => g t) hw_eq) i
-  change Real.exp (-Λ * (t : ℝ)) * u t i = _ at hwi
-  simp only [linODESolCurve_apply, Pi.smul_apply, smul_eq_mul, ← hwi]
-  have hexp_t : Real.exp (Λ * (t : ℝ)) * Real.exp (-Λ * (t : ℝ)) = 1 := by
-    rw [← Real.exp_add]; ring_nf; exact Real.exp_zero
-  calc u t i = (Real.exp (Λ * (t : ℝ)) * Real.exp (-Λ * (t : ℝ))) * u t i := by
-          rw [hexp_t, one_mul]
-    _ = Real.exp (Λ * (t : ℝ)) * (Real.exp (-Λ * (t : ℝ)) * u t i) := by ring
+  exact (eq_source_of_chart_integral hv₀ hA hF y₀ hz u hu).trans
+    (linODESolCurve_eq_source hv₀ hA hF y₀ hΛ hz hnorm).symm
 
 /-- Adaptive weight `Λ(z) = 2 * (1 + |z 1 - v₀| * ‖rayMapI01 A z‖) ≥ 2 > 0` making
 `‖linODEOp (adaptiveLambda z) z‖ ≤ 1/2 < 1` globally at every `z`. -/
@@ -1519,14 +1491,53 @@ lemma norm_linODEOp_adaptiveLambda_lt_one (z : Vec4) :
 /-- Global zero-loss solution `y(z)` of the linear non-autonomous `v`-transport ODE
 `∂_v y = A(projH4 z) y + F(projH4 z)`, `y|_{v = v₀} = y₀|_{v = v₀}`. -/
 def solveLinearVODE (z : Vec4) : Fin n → ℝ :=
-  evalOneI01 n (linODESolCurve hv₀ hA hF y₀
-    (adaptiveLambda hv₀ hA z) (adaptiveLambda_pos hv₀ hA z) z)
+  TruthMines.Core.Analysis.ODE.Volterra.source
+    ((z 1 - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ A hA z)
+    ((z 1 - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ F hF z)
+    (y₀ (initSlice4 v₀ z)) TruthMines.Core.Analysis.ODE.Volterra.last
+
+/-- The general resolvent endpoint equals the former weighted implementation
+at every coordinate, including the zero-ray extension outside the cylinder. -/
+theorem solveLinearVODE_eq_weighted_legacy (z : Vec4) :
+    solveLinearVODE hv₀ hA hF y₀ z =
+      evalOneI01 n (linODESolCurve hv₀ hA hF y₀
+        (adaptiveLambda hv₀ hA z) (adaptiveLambda_pos hv₀ hA z) z) := by
+  by_cases hz : z ∈ cylH4 v_lo v_hi
+  · unfold solveLinearVODE
+    rw [linODESolCurve_eq_source hv₀ hA hF y₀ (adaptiveLambda_pos hv₀ hA z) hz
+      (norm_linODEOp_adaptiveLambda_lt_one hv₀ hA z)]
+    rfl
+  · have hM : rayMapI01 v_lo v_hi v₀ hv₀ A hA z = 0 := by simp [rayMapI01, hz]
+    have hG : rayMapI01 v_lo v_hi v₀ hv₀ F hF z = 0 := by simp [rayMapI01, hz]
+    let Λ := adaptiveLambda hv₀ hA z
+    have hΛ : 0 < Λ := adaptiveLambda_pos hv₀ hA z
+    have hop : linODEOp hv₀ hA Λ hΛ z = 0 := by simp [linODEOp, hM]
+    have hrhs : linODERhs hv₀ hF y₀ Λ z = constExpI01 n (-Λ) (y₀ (initSlice4 v₀ z)) := by
+      rw [linODERhs, hG, map_zero, smul_zero, add_zero]
+    have hinv : invOneSubCLM (0 : (UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ]
+        (UnitInterval01 →ᵇ (Fin n → ℝ))) = 1 := by
+      have h := one_sub_mul_invOneSubCLM (T := (0 : (UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ]
+        (UnitInterval01 →ᵇ (Fin n → ℝ)))) (by simp)
+      simpa using h
+    have hsource : TruthMines.Core.Analysis.ODE.Volterra.source 0 0 (y₀ (initSlice4 v₀ z)) =
+        TruthMines.Core.Analysis.ODE.Volterra.constant (y₀ (initSlice4 v₀ z)) := by
+      symm
+      apply TruthMines.Core.Analysis.ODE.Volterra.eq_source_of_equation
+      intro t
+      simp [TruthMines.Core.Analysis.ODE.Volterra.constant] <;> rfl
+    unfold solveLinearVODE
+    rw [hM, hG, smul_zero, smul_zero, hsource]
+    change y₀ (initSlice4 v₀ z) = evalOneI01 n (linODESolCurve hv₀ hA hF y₀ Λ hΛ z)
+    rw [evalOneI01_apply, linODESolCurve_apply, hop, hrhs, hinv]
+    simp only [one_apply_eq_self, constExpI01_apply, smul_smul]
+    rw [← Real.exp_add]
+    simp
 
 lemma solveLinearVODE_eq_fixed_lambda {Λ : ℝ} (hΛ : 0 < Λ) {z : Vec4}
     (hz : z ∈ cylH4 v_lo v_hi) (hnorm : ‖linODEOp hv₀ hA Λ hΛ z‖ < 1) :
     solveLinearVODE hv₀ hA hF y₀ z =
       evalOneI01 n (linODESolCurve hv₀ hA hF y₀ Λ hΛ z) := by
-  unfold solveLinearVODE
+  rw [solveLinearVODE_eq_weighted_legacy]
   congr 1
   exact eq_linODESolCurve_of_integral hv₀ hA hF y₀ hΛ hz hnorm _
     (linODESolCurve_integral_eq hv₀ hA hF y₀ (adaptiveLambda_pos hv₀ hA z) hz
@@ -1552,18 +1563,13 @@ lemma solveLinearVODE_projH4 (z : Vec4) :
       rw [rayMapI01_apply hv₀ hF hpz t, rayMapI01_apply hv₀ hF hz t, hray_eq]
     · have hpz : projH4 z ∉ cylH4 v_lo v_hi := mt projH4_mem_cylH4.mp hz
       simp [rayMapI01, hz, hpz]
-  have hΛ : adaptiveLambda hv₀ hA (projH4 z) = adaptiveLambda hv₀ hA z := by
-    simp [adaptiveLambda, hrmA]
   unfold solveLinearVODE
-  congr 1
-  refine BoundedContinuousFunction.ext fun t => ?_
-  simp only [linODESolCurve_apply, hΛ, linODEOp, linODERhs, projH4_one, initSlice4_projH4,
-    hrmA, hrmF]
+  rw [projH4_one, initSlice4_projH4, hrmA, hrmF]
 
 lemma solveLinearVODE_at_v0 {z : Vec4} (hz : z ∈ cylH4 v_lo v_hi) (hz1 : z 1 = v₀) :
     solveLinearVODE hv₀ hA hF y₀ z = y₀ (mkVec4 0 v₀ (z 2) (z 3)) := by
   ext i
-  unfold solveLinearVODE
+  rw [solveLinearVODE_eq_weighted_legacy]
   rw [evalOneI01_apply]
   have hint := linODESolCurve_integral_eq hv₀ hA hF y₀ (adaptiveLambda_pos hv₀ hA z) hz
     (norm_linODEOp_adaptiveLambda_lt_one hv₀ hA z) ⟨1, right_mem_Icc.mpr zero_le_one⟩ i
@@ -1653,7 +1659,10 @@ lemma linODESolCurve_eq_solveLinearVODE_ray {z : Vec4} (hz : z ∈ cylH4 v_lo v_
   simp only [evalOneI01_apply] at heval
   have h1 : mulτ ⟨1, right_mem_Icc.mpr zero_le_one⟩ = τ := by
     ext; simp [mulτ]
-  change u (mulτ ⟨1, right_mem_Icc.mpr zero_le_one⟩) = solveLinearVODE hv₀ hA hF y₀ z_τ at heval
+  rw [solveLinearVODE_eq_weighted_legacy]
+  change u (mulτ ⟨1, right_mem_Icc.mpr zero_le_one⟩) =
+    evalOneI01 n (linODESolCurve hv₀ hA hF y₀
+      (adaptiveLambda hv₀ hA z_τ) (adaptiveLambda_pos hv₀ hA z_τ) z_τ) at heval
   rwa [h1] at heval
 
 /-- Global 1D `v`-integral equation satisfied by `solveLinearVODE` on `cylH4 v_lo v_hi`. -/
@@ -1668,7 +1677,8 @@ lemma solveLinearVODE_v_integral_eq {z : Vec4} (hz : z ∈ cylH4 v_lo v_hi) (i :
   dsimp only at hint
   have hlhs : solveLinearVODE hv₀ hA hF y₀ z i =
       linODESolCurve hv₀ hA hF y₀ (adaptiveLambda hv₀ hA z)
-        (adaptiveLambda_pos hv₀ hA z) z ⟨1, right_mem_Icc.mpr zero_le_one⟩ i := rfl
+        (adaptiveLambda_pos hv₀ hA z) z ⟨1, right_mem_Icc.mpr zero_le_one⟩ i := by
+    rw [solveLinearVODE_eq_weighted_legacy, evalOneI01_apply]
   rw [hlhs, hint, initSlice4_eq_mkVec4]
   congr 1
   have hcongr : (∫ τ in (0 : ℝ)..1,
@@ -1718,60 +1728,24 @@ theorem contDiffOn_solveLinearVODE {r n : ℕ} {v_lo v_hi v₀ : ℝ}
     (hy₀ : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞) y₀ (cylH4 v_lo v_hi)) :
     ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
       (solveLinearVODE hv₀ hA.continuousOn hF.continuousOn y₀) (cylH4 v_lo v_hi) := by
-  let _ : NormedAddCommGroup (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
-  let _ : NormedSpace ℝ (UnitInterval01 →ᵇ (Fin n → ℝ)) := inferInstance
-  have hopen := isOpen_cylH4 v_lo v_hi
-  intro z₀ hz₀
-  let Λ₀ := adaptiveLambda hv₀ hA.continuousOn z₀
-  have hΛ₀ : 0 < Λ₀ := adaptiveLambda_pos hv₀ hA.continuousOn z₀
-  have hOp_cd : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
-      (linODEOp hv₀ hA.continuousOn Λ₀ hΛ₀) (cylH4 v_lo v_hi) := by
-    have hrm := contDiffOn_rayMapI01 r hv₀ hA
-    have hsm : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
-        (fun z : Vec4 => ((z 1 : ℝ) - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ A hA.continuousOn z)
-        (cylH4 v_lo v_hi) :=
-      ((contDiffOn_coord4 1 _).sub (contDiffOn_const (c := v₀))).smul hrm
-    exact (weightedVolterraI01 n Λ₀ hΛ₀).contDiff.comp_contDiffOn hsm
-  have hRhs_cd : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
-      (linODERhs hv₀ hF.continuousOn y₀ Λ₀) (cylH4 v_lo v_hi) := by
-    have hy_init : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
-        (fun z => y₀ (initSlice4 v₀ z)) (cylH4 v_lo v_hi) :=
-      hy₀.comp (contDiff_initSlice4 v₀).contDiffOn fun _ hz => initSlice4_mem_cylH4 hv₀ hz
-    have h1 := (constExpI01 n (-Λ₀)).contDiff.comp_contDiffOn hy_init
-    have hrmF := contDiffOn_rayMapI01 r hv₀ hF
-    have h2 : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
-        (fun z : Vec4 => ((z 1 : ℝ) - v₀) •
-          weightedForcingI01 n Λ₀ (rayMapI01 v_lo v_hi v₀ hv₀ F hF.continuousOn z))
-        (cylH4 v_lo v_hi) :=
-      ((contDiffOn_coord4 1 _).sub (contDiffOn_const (c := v₀))).smul
-        ((weightedForcingI01 n Λ₀).contDiff.comp_contDiffOn hrmF)
-    exact h1.add h2
-  let U₀ : Set Vec4 :=
-    {z ∈ cylH4 v_lo v_hi | linODEOp hv₀ hA.continuousOn Λ₀ hΛ₀ z ∈ Metric.ball 0 1}
-  have hU₀_open : IsOpen U₀ :=
-    hOp_cd.continuousOn.isOpen_inter_preimage hopen Metric.isOpen_ball
-  have hz₀_U₀ : z₀ ∈ U₀ := by
-    refine ⟨hz₀, ?_⟩
-    rw [Metric.mem_ball, dist_zero_right]
-    exact norm_linODEOp_adaptiveLambda_lt_one hv₀ hA.continuousOn z₀
-  have hInv_cd : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
-      (fun z => invOneSubCLM (linODEOp hv₀ hA.continuousOn Λ₀ hΛ₀ z)) U₀ :=
-    (contDiffOn_invOneSubCLM r).comp (hOp_cd.mono inter_subset_left) fun _ hz => hz.2
-  have hApply_cd : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
-      (fun z => Real.exp Λ₀ • evalOneI01 n
-        (invOneSubCLM (linODEOp hv₀ hA.continuousOn Λ₀ hΛ₀ z)
-          (linODERhs hv₀ hF.continuousOn y₀ Λ₀ z))) U₀ := by
-    have hw_cd := hInv_cd.clm_apply (hRhs_cd.mono inter_subset_left)
-    exact (contDiffOn_const (c := Real.exp Λ₀)).smul
-      ((evalOneI01 n).contDiff.comp_contDiffOn hw_cd)
-  have hloc_cd : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
-      (solveLinearVODE hv₀ hA.continuousOn hF.continuousOn y₀) U₀ := by
-    refine hApply_cd.congr fun z hz => ?_
-    have hnorm_z : ‖linODEOp hv₀ hA.continuousOn Λ₀ hΛ₀ z‖ < 1 := by
-      simpa [Metric.mem_ball, dist_zero_right] using hz.2
-    rw [solveLinearVODE_eq_fixed_lambda hv₀ hA.continuousOn hF.continuousOn y₀ hΛ₀ hz.1 hnorm_z]
-    simp [evalOneI01_apply, linODESolCurve_apply]
-  exact (hloc_cd.contDiffAt (hU₀_open.mem_nhds hz₀_U₀)).contDiffWithinAt
+  have hM : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
+      (fun z : Vec4 => (z 1 - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ A hA.continuousOn z)
+      (cylH4 v_lo v_hi) :=
+    ((contDiffOn_coord4 1 _).sub (contDiffOn_const (c := v₀))).smul
+      (contDiffOn_rayMapI01 r hv₀ hA)
+  have hG : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
+      (fun z : Vec4 => (z 1 - v₀) • rayMapI01 v_lo v_hi v₀ hv₀ F hF.continuousOn z)
+      (cylH4 v_lo v_hi) :=
+    ((contDiffOn_coord4 1 _).sub (contDiffOn_const (c := v₀))).smul
+      (contDiffOn_rayMapI01 r hv₀ hF)
+  have hx : ContDiffOn ℝ ((r : ℕ∞) : WithTop ℕ∞)
+      (fun z => y₀ (initSlice4 v₀ z)) (cylH4 v_lo v_hi) :=
+    hy₀.comp (contDiff_initSlice4 v₀).contDiffOn fun _ hz => initSlice4_mem_cylH4 hv₀ hz
+  have hs := ((TruthMines.Core.Analysis.ODE.Volterra.source_smooth (Y := Fin n → ℝ)).of_le
+    (show ((r : ℕ∞) : WithTop ℕ∞) ≤ ∞ by simp)).comp_contDiffOn (hM.prodMk (hG.prodMk hx))
+  let e : (UnitInterval01 →ᵇ (Fin n → ℝ)) →L[ℝ] (Fin n → ℝ) :=
+    BoundedContinuousFunction.evalCLM ℝ TruthMines.Core.Analysis.ODE.Volterra.last
+  exact e.contDiff.comp_contDiffOn hs
 
 /-- When `1 ≤ r`, `solveLinearVODE` satisfies the pointwise `v`-transport differential equation
 `pderiv4 1 (y · i) z = A (projH4 z) (y z) i + F (projH4 z) i` and `pderiv4 0 (y · i) z = 0`
