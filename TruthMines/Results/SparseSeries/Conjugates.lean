@@ -18,7 +18,6 @@ noncomputable section
 namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.Core.NumberTheory.Arith.IntegralBasisHeight
 open TruthMines.MahlerPeriods Filter Real Finset Module
 open scoped Classical Topology NumberField
 
@@ -64,7 +63,11 @@ theorem row_components (hF : σ.fieldRange ≤ F) (i : Free.ChooseBasisIndex ℤ
       ∑ τ : Sym K, scalar σ hF (τ ((NumberField.integralBasis K).traceDual i)) •
         component σ s τ (u (counts a)) := by
   funext n
-  rw [complexify_apply, row, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast, coord_trace]
+  have hc : (NumberField.integralBasis K).repr (u (counts a) n) i =
+      Algebra.trace ℚ K (u (counts a) n * (NumberField.integralBasis K).traceDual i) := by
+    rw [← (NumberField.integralBasis K).traceDual_traceDual, Basis.traceDual_repr_apply,
+      Algebra.traceForm_apply]
+  rw [complexify_apply, row, Rat.cast_div, Rat.cast_pow, Rat.cast_natCast, hc]
   rw [show ∀ x : ℚ, (x : ℂ) = σ (algebraMap ℚ K x) from fun x => (σ.commutes x).symm,
     trace_eq_sum_automorphisms, map_sum, sum_div, Finset.sum_apply]
   apply sum_congr rfl

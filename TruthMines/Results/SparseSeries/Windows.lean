@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SparseSeries.Density
+public import TruthMines.Results.MahlerPeriods.Growth
 
 /-!
 # Common sampling scales
@@ -15,7 +16,6 @@ noncomputable section
 
 namespace TruthMines.SparseSeries
 
-open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods Filter Real Finset Module
 open scoped Classical Topology
 

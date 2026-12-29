@@ -15,7 +15,6 @@ noncomputable section
 
 namespace TruthMines.SparseSeries
 
-open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods Filter Real Finset Module
 open scoped Classical Topology
 

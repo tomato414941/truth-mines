@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Arith.AlgHeight.TraceCoordinates
+public import TruthMines.Results.SparseSeries.IntegralBudget
 public import TruthMines.Results.MahlerPeriods.ResidueFamily
 
 /-!
