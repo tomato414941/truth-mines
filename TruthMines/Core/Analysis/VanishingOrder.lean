@@ -3,6 +3,7 @@ module
 
 public import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Calculus.Deriv.Comp
+import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Linarith
