@@ -12,7 +12,7 @@ public import TruthMines.Results.RotatingDegenerateHawkingRigidity.BoostedCollar
 /-!
 # Step 1A Foundation: Parametric `2π`-Integrals, Sphere Zeros, and 1D Near-Horizon Einstein ODE Classification
 
-Uses shared flows and provides three analytical pillars for constructing the calibrated two-sided stationary Gaussian null
+Uses the following four analytical pillars for constructing the calibrated two-sided stationary Gaussian null
 collar (`StationaryGaussianNullCollar4`) from `RotatingMeanDegenerateHorizonData4`:
 
 1. **Smooth compact and invariant ODE flows**, now supplied by
@@ -42,7 +42,7 @@ open scoped ContDiff NNReal Pointwise Real Topology
 
 namespace TruthMines.Results.RotatingDegenerateHawkingRigidity
 
-/-! ### Smooth parametric integration
+/-! ### Part 1: Smooth parametric integration
 
 The uniform local and complete invariant flow constructions and
 autonomous uniqueness are supplied by `Core.Analysis.ODE.InvariantFlow`.
