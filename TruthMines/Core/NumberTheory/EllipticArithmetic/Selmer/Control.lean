@@ -10,7 +10,6 @@ import Mathlib.Algebra.GroupWithZero.Action.End
 import Mathlib.GroupTheory.GroupAction.ConjAct
 import TruthMines.Core.NumberTheory.Arith.Adelic.Often
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.NormalConjugation
-import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.FiniteInflation
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Cohomology.ContinuousTransgression
 
 /-!
