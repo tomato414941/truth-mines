@@ -214,6 +214,7 @@ namespace MaximalGenerators
 
 variable (G : MaximalGenerators R)
 
+omit [IsNoetherianRing R] in
 /-- The scalar wedge homotopies annihilate the actual Koszul homology. -/
 theorem complex_homology_annihilated (i : ℤ) :
     maximalIdeal R ≤ Module.annihilator R (G.complex.obj.homology i) := by
@@ -224,6 +225,7 @@ theorem complex_homology_annihilated (i : ℤ) :
   rw [G.covector_basis j] at e
   exact scalar_mem_annihilator_of_homologyMap_eq_zero _ i _ e
 
+omit [IsNoetherianRing R] in
 /-- All generators of the maximal ideal act trivially on the actual
 homology of the tensor totalization, by the tensor of the wedge homotopy. -/
 theorem tensor_homology_annihilated (W : FiniteComplex R) (i : ℤ) :

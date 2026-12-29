@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.RingTheory.LocalHomological.Codepth.GhostFiltration
-public import TruthMines.Core.RingTheory.LocalHomological.Codepth.MaximalImage
+public import TruthMines.Core.RingTheory.LocalHomological.MaximalImage
 public import Mathlib.Data.Int.Interval
 
 @[expose] public noncomputable section

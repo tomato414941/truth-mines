@@ -24,7 +24,7 @@ The established general theorem `uniformPolynomialMultiplicity` in `GrowthBound`
 The adopted complexity–codepth proof of Avramov, *Infinite Free Resolutions*, Problem 4.3.4 (#1818), uses the shared local homological API directly. Its full proof chain is in the `Codepth` subpackage:
 
 - `Complexity` defines ordinary polynomial complexity, including eventual vanishing at degree zero.
-- `TensorComponents`, `BoundaryLift`, `MaximalImage`, `MaximalTensorMaps`, `GhostFiltration` and `GhostNilpotence` give actual tensor totalization projections, maximal-ideal-image maps, filtration lowering and the native homology composite vanishing theorem `Codepth.homologyIter_zero`.
+- `TensorComponents`, `BoundaryLift`, `MaximalTensorMaps`, `GhostFiltration` and `GhostNilpotence` give actual tensor totalization projections, maximal-ideal-image maps, filtration lowering and the native homology composite vanishing theorem `Codepth.homologyIter_zero`.
 - `MinimalGenerators` and `KoszulGrade` bound the actual maximal-ideal Koszul homology amplitude from native embedding dimension and depth; in particular `Codepth.depth_witness_koszul_vanish`.
 - `MinimalComplex`, `ResolutionCuts`, `Connectors`, `ProductCuts`, `TopTerm`, `KernelLengths`, `GhostInequality`, `MomentBounds` and `AverageLoss` supply the genuine resolution cuts, iterated connecting morphisms, length estimates and positive averaging used by the adopted proof.
 
@@ -32,4 +32,6 @@ Import `TruthMines.Core.RingTheory.LocalHomological.Codepth.ComplexityBound` for
 
 The shared `LengthTheory.nestedFreePoint` and `nestedCutBound` use one genuine two-sided finite-filtration proof; the existing one-sided `freePoint` and `cutBound` are its left-unit specializations. The actual base Koszul length vanishing on a free resolution is shared by the three already adopted growth, complexity and curvature proofs through `MaximalGenerators.base_resolution_vanish`.
 
-The ghost and Koszul arguments also share the scalar-null-homotopy annihilator calculation in `KoszulLength` and the right/left residue-symmetry test in `Codepth.MinimalComplex`. General tensor upper support and degreewise free terms are in the existing generic complex modules, rather than duplicated in the problem-specific argument.
+The ghost and Koszul arguments also share the scalar-null-homotopy annihilator calculation in `KoszulLength` and the right/left residue-symmetry test in the shared `MaximalImage` module. General tensor upper support and degreewise free terms are in the existing generic complex modules, rather than duplicated in the problem-specific argument.
+
+The canonical `MaximalImage` module also serves the existing `CanonicalBettiPrefix` proof: its radical-image tests for syzygies and differentials, and residue-map vanishing now invoke the same native lemmas. The generic left/right tensor-vanishing symmetry is adjacent in `TensorSingle`.

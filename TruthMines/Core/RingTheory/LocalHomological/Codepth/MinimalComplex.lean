@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Core.RingTheory.LocalHomological.Codepth.MaximalTensorMaps
 public import TruthMines.Core.RingTheory.LocalHomological.ResidueComparison
-public import Mathlib.LinearAlgebra.DirectSum.Basis
 
 @[expose] public noncomputable section
 
@@ -112,15 +111,6 @@ theorem minimalComplex_brutalLE (K : Cpx R) (hK : MinimalComplex K) (n : ℤ) :
     exact maximalImage_zero _ _
 
 variable [IsNoetherianRing R]
-
-/-- The residue test may be performed on the right using the
-actual symmetry of module tensor product. -/
-theorem maximalImage_of_whiskerRight_residueZero {M N : ModuleCat.{u} R}
-    (f : M ⟶ N) (hf : f ▷ ModuleCat.of R (ResidueField R) = 0) : MaximalImage f := by
-  apply maximalImage_of_residueZero
-  change ModuleCat.of R (ResidueField R) ◁ f = 0
-  apply (cancel_mono (β_ (ModuleCat.of R (ResidueField R)) _).hom).1
-  rw [BraidedCategory.braiding_naturality_right, zero_comp, hf, comp_zero]
 
 theorem minimalComplex_resolution (X : FiniteMod R) : MinimalComplex X.freeCpx.obj := by
   intro i j

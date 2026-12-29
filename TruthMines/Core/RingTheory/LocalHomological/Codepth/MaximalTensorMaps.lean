@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.RingTheory.LocalHomological.Codepth.MaximalImage
+public import TruthMines.Core.RingTheory.LocalHomological.MaximalImage
 public import TruthMines.Core.RingTheory.LocalHomological.Codepth.TensorComponents
 
 @[expose] public noncomputable section
