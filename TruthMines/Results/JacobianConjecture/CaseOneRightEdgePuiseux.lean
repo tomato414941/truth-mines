@@ -210,7 +210,8 @@ private theorem jacobianBracket_sum_left {ι : Type*} (s : Finset ι)
     jacobianBracket (∑ i ∈ s, f i) Q = ∑ i ∈ s, jacobianBracket (f i) Q := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [jacobianBracket]
+  | empty =>
+      simpa only [Finset.sum_empty, map_zero] using jacobianBracket_C_left (0 : R) Q
   | @insert a s ha ih =>
       rw [Finset.sum_insert ha, jacobianBracket_add_left, ih, Finset.sum_insert ha]
 

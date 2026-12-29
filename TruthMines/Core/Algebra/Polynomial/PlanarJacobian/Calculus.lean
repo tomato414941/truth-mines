@@ -141,6 +141,8 @@ theorem bracket_power (P F : MvPolynomial (Fin 2) K) (n : ℕ) :
     rw [pow_succ,bracket_mul,Nat.cast_succ]
     linear_combination F*ih
 
+/-- Numerator of the bracket logarithmic derivative of the product of powers,
+after clearing the factors F and G. -/
 def logTerm (P F G : MvPolynomial (Fin 2) K) (m n : ℕ) :=
   (m:MvPolynomial (Fin 2) K)*G*jacobianBracket P F+
     (n:MvPolynomial (Fin 2) K)*F*jacobianBracket P G
