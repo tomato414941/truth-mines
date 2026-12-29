@@ -76,6 +76,12 @@ lemma First.probe (h : First μ) (p : Probe d) (g : Orth d) :
     (ae_of_all _ fun x => (p.bound _).trans (project_bound ..))
 
 lemma First.mean_cont (h : First μ) (p : Probe d) : Continuous (mean μ V p) := by
+  have : FirstCountableTopology (Matrix (Fin d) (Fin d) ℝ) := by
+    change FirstCountableTopology (Fin d → Fin d → ℝ)
+    infer_instance
+  have : FirstCountableTopology (Orth d) := by
+    change FirstCountableTopology ((↑(Matrix.orthogonalGroup (Fin d) ℝ) : Set (Matrix (Fin d) (Fin d) ℝ)))
+    infer_instance
   unfold mean
   exact continuous_of_dominated (fun g => by fun_prop)
     (fun g => ae_of_all _ fun x => (p.bound _).trans (project_bound ..)) h
