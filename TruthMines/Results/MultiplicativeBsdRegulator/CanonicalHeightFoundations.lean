@@ -5,6 +5,8 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.CanonicalH
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.VariableChange
 public import Mathlib.NumberTheory.Height.EllipticCurve
 public import Mathlib.LinearAlgebra.Matrix.PosDef
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 /-!
 # Canonical Néron–Tate Heights, Positive Definiteness, and Variable-Change Invariance

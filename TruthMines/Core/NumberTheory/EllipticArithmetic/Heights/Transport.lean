@@ -2,10 +2,8 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.NumberFieldExtension
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointBaseChange
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.CanonicalHeight
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.VariableChange
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
@@ -21,9 +19,7 @@ theorems are exported from the independent VariableChange module.
 
 noncomputable section
 
-open Filter Topology WeierstrassCurve WeierstrassCurve.Affine Matrix NumberField
-open scoped Matrix Topology
-open TruthMines.Core.NumberTheory.SingleFold
+open WeierstrassCurve WeierstrassCurve.Affine
 open TruthMines.Core.NumberTheory.Arith (logHeight₁_algebraMap_eq_finrank_mul)
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic

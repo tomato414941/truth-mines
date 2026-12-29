@@ -19,8 +19,8 @@ change. This does not require the arithmetic of a number-field extension.
 
 noncomputable section
 
-open Filter Topology WeierstrassCurve WeierstrassCurve.Affine Matrix NumberField
-open scoped Matrix Topology
+open Filter Topology WeierstrassCurve WeierstrassCurve.Affine
+open scoped Topology
 
 namespace TruthMines.Core.NumberTheory.EllipticArithmetic
 
