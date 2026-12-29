@@ -1746,9 +1746,8 @@ instance instContinuousConstVAddEllUniformDomain (ω₁ : ℝ) (τ : UpperHalfPl
         add_period_not_mem_ellBadSet u.2 m⟩ : EllUniformDomain ω₁ τ z_S)
     exact Continuous.subtype_mk (continuous_subtype_val.add continuous_const) _
 
-theorem pathConnectedSpace_ellUniformDomain {ω₁ : ℝ} (hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z_S : ℂ) :
+theorem pathConnectedSpace_ellUniformDomain {ω₁ : ℝ} (_hω₁ : 0 < ω₁) (τ : UpperHalfPlane) (z_S : ℂ) :
     PathConnectedSpace (EllUniformDomain ω₁ τ z_S) := by
-  clear hω₁
   exact isPathConnected_iff_pathConnectedSpace.mp
     ((countable_ellBadSet ω₁ τ z_S).isPathConnected_compl_of_one_lt_rank
       (by rw [Complex.rank_real_complex]; norm_num))
