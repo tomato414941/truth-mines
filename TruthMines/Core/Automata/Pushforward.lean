@@ -27,7 +27,7 @@ namespace Automaton
 variable {Q α R : Type*} [Fintype Q] [DecidableEq Q] [Semiring R]
 
 /-- The explicit fiber-sum evaluation is the native pushforward on finite functions. -/
-private lemma pushFun_eq_native (A : Automaton Q α) (w : List α) :
+lemma pushFun_eq_native (A : Automaton Q α) (w : List α) :
     (fun z : Q → R => fun dst : Q => ∑ src ∈ Finset.univ.filter (fun p => A.eval p w = dst), z src) =
       ⇑(FunOnFinite.linearMap R R (fun x => A.eval x w)) := by
   funext z dst
@@ -58,7 +58,7 @@ lemma pushMap_nil (A : Automaton Q α) (z : Q → R) :
     A.pushMap [] z = z := by
   rw [pushMap_eq_native]
   change FunOnFinite.linearMap R R (id : Q → Q) z = z
-  rw [FunOnFinite.linearMap_id] <;> rfl
+  rw [FunOnFinite.linearMap_id]
 
 lemma pushMap_append (A : Automaton Q α) (firstWord secondWord : List α) (z : Q → R) :
     A.pushMap (firstWord ++ secondWord) z = A.pushMap secondWord (A.pushMap firstWord z) := by
@@ -66,7 +66,7 @@ lemma pushMap_append (A : Automaton Q α) (firstWord secondWord : List α) (z : 
   have he : (fun x => A.eval x (firstWord ++ secondWord)) =
       (fun x => A.eval x secondWord).comp (fun x => A.eval x firstWord) :=
     funext fun x => A.eval_append x firstWord secondWord
-  rw [he, FunOnFinite.linearMap_comp] <;> rfl
+  rw [he, FunOnFinite.linearMap_comp]
 
 lemma pushMap_nonneg [Preorder R] [AddLeftMono R] (A : Automaton Q α) {p : Q → R} (hp : ∀ x, 0 ≤ p x)
     (w : List α) (y : Q) :
