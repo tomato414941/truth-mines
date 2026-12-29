@@ -252,8 +252,6 @@ private theorem short_doubling_x_fraction (A B : ℤ) (x y : ℚ) (d : ℕ)
         (((2 * y.num * (d : ℤ) : ℤ) : ℚ) ^ 2) := by
   set Φ : ℤ := (x.num ^ 2 - A * (d : ℤ) ^ 4) ^ 2 - 8 * B * x.num * (d : ℤ) ^ 6
   set D : ℤ := 2 * y.num * (d : ℤ)
-  change ((x ^ 2 - (A : ℚ)) ^ 2 - 8 * (B : ℚ) * x) / (4 * y ^ 2) =
-    (Φ : ℚ) / ((D : ℚ) ^ 2)
   have hx_eq : x = (x.num : ℚ) / ((d : ℚ) ^ 2) := by
     calc x = (x.num : ℚ) / (x.den : ℚ) := x.num_div_den.symm
       _ = (x.num : ℚ) / ((d : ℚ) ^ 2) := by rw [hxd_eq]; push_cast; rfl

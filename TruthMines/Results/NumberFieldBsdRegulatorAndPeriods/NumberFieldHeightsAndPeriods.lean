@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.NumberFieldBsdRegulatorAndPeriods.Statement.Defs
+public import TruthMines.Results.MultiplicativeBsdRegulator.Statement.Defs
 public import TruthMines.Results.UniversalBsdRegulatorAndPeriods.RealPeriodAndTwist
 public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.Heights.CanonicalHeight
@@ -58,6 +59,7 @@ open Filter Topology WeierstrassCurve WeierstrassCurve.Affine Matrix NumberField
 open scoped Matrix Topology
 open TruthMines.Core.NumberTheory.SingleFold
 open TruthMines.Core.NumberTheory.EllipticArithmetic (shortWeierstrassCurve variableChangeX)
+open TruthMines.Results.MultiplicativeBsdRegulator (neronTateHeight bsdRegulator)
 open TruthMines.Results.UniversalBsdRegulatorAndPeriods (realPeriod realPeriod_variableChange)
 
 namespace TruthMines.Results.NumberFieldBsdRegulatorAndPeriods
