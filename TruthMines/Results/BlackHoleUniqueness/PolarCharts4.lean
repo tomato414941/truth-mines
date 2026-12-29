@@ -3,7 +3,6 @@ module
 public import TruthMines.Core.Analysis.ParametricIntervalIntegral
 public import TruthMines.Results.BlackHoleUniqueness.Statement.Kerr
 
-public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
