@@ -61,7 +61,7 @@ lemma reachable_upper
   have dsymm : ∀ ⦃x y⦄, complementary G m x y → complementary G m y x :=
     fun _ _ he => ⟨gsymm he.1, gsymm he.2⟩
   obtain ⟨C, hdeg, hd⟩ := exists_core dsymm (2*h)
-  have hc : TruthMines.Core.Combinatorics.PairedFiberAgreement.Core (A.AreMergedWithin t) m C e h := by
+  have hc : TruthMines.Core.Combinatorics.PairedFiberAgreement.DenseCore (A.AreMergedWithin t) m C e h := by
     refine ⟨hm, fun _ _ => A.areMergedWithin_symm, hsmall, fun x hx => ?_⟩
     refine (hdeg x hx).trans (card_le_card ?_)
     intro y hy

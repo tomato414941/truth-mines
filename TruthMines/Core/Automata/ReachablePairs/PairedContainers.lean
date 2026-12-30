@@ -69,7 +69,7 @@ private lemma mem_classUnion {i : ℕ} {v : List α} {x : Q} :
 private lemma records_cover
     (hn : 0 < Fintype.card Q) (hb : 0 < b) (herr : 2 * b ^ 2 * e ≤ Fintype.card Q)
     (hsep : 4 * Fintype.card Q ^ 2 ≤ b * h ^ 2)
-    (hc : TruthMines.Core.Combinatorics.PairedFiberAgreement.Core (A.AreMergedWithin t) m C e h)
+    (hc : TruthMines.Core.Combinatorics.PairedFiberAgreement.DenseCore (A.AreMergedWithin t) m C e h)
     (hs : ∀ u : List α, u.length ≤ 2*P →
       Sparse (A.AreMergedWithin (t+P)) m e (A.image R u)) :
     ∃ J : Finset (List α), J.card ≤ b^b ∧ (∀ j ∈ J, j.length ≤ P) ∧
@@ -102,7 +102,7 @@ lemma containers
     (hn : 0 < Fintype.card Q) (hb : 0 < b) (herr : 2 * b ^ 2 * e ≤ Fintype.card Q)
     (hsep : 4 * Fintype.card Q ^ 2 ≤ b * h ^ 2)
     (hP : b^b * Fintype.card Q < P) (hR : R.Nonempty)
-    (hc : TruthMines.Core.Combinatorics.PairedFiberAgreement.Core (A.AreMergedWithin t) m C e h)
+    (hc : TruthMines.Core.Combinatorics.PairedFiberAgreement.DenseCore (A.AreMergedWithin t) m C e h)
     (hs : ∀ u : List α, u.length ≤ 2*P →
       Sparse (A.AreMergedWithin (t+P)) m e (A.image R u)) :
     ∃ (J : Finset (List α)) (U : List α → Finset Q), J.card ≤ b^b ∧

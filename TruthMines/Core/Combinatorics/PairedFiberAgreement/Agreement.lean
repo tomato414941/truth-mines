@@ -42,7 +42,7 @@ def complementary (G : Q → Q → Prop) (m : Q → Q) (x y : Q) : Prop :=
   G x y ∧ G (m x) (m y)
 
 /-- Every vertex in `C` has at least `2h` complementary neighbors in `C`. -/
-structure Core (E : Q → Q → Prop) (m : Q → Q) (C : Finset Q) (e h : ℕ) : Prop where
+structure DenseCore (E : Q → Q → Prop) (m : Q → Q) (C : Finset Q) (e h : ℕ) : Prop where
   invol : Function.Involutive m
   symm : ∀ ⦃x y⦄, E x y → E y x
   small : 5 * e < h
@@ -79,10 +79,10 @@ private lemma Sparse.mate_mem (_hx : Sparse E m e X) {x y : Q} (he : E x y)
   simp only [mem_union, mem_missed, mem_bipartiteAbove] at hy
   tauto
 
-namespace Core
+namespace DenseCore
 
 /-- A chosen mate forces many actual neighbors of the unchosen vertex. -/
-lemma many_neighbors (hc : Core E m C e h) (hx : Sparse E m e X)
+lemma many_neighbors (hc : DenseCore E m C e h) (hx : Sparse E m e X)
     {x : Q} (hxc : x ∈ C) (hxm : m x ∈ X) : h ≤ #(bipartiteAbove E X x) := by
   let B := missed m X ∪ bipartiteAbove E X (m x)
   have hsub : bipartiteAbove (complementary E m) C x ⊆ bipartiteAbove E X x ∪ B.image m := by
@@ -99,7 +99,7 @@ lemma many_neighbors (hc : Core E m C e h) (hx : Sparse E m e X)
   omega
 
 /-- Even one disagreement forces at least `h` with the reversed orientation. -/
-lemma reverse_count (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E m e Y)
+lemma reverse_count (hc : DenseCore E m C e h) (hx : Sparse E m e X) (hy : Sparse E m e Y)
     (hne : ¬ Agree m C X Y) : h ≤ #(disagreements m C Y X) := by
   unfold Agree at hne
   push Not at hne
@@ -124,13 +124,13 @@ lemma reverse_count (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E m
   have := hc.small
   omega
 
-lemma agree_self (hc : Core E m C e h) (hx : Sparse E m e X) : Agree m C X X := by
+lemma agree_self (hc : DenseCore E m C e h) (hx : Sparse E m e X) : Agree m C X X := by
   intro x hxc hxx hxm
   have := (hc.many_neighbors hx hxc hxm).trans (hx.deg x hxx)
   have := hc.small
   omega
 
-lemma agree_symm (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E m e Y)
+lemma agree_symm (hc : DenseCore E m C e h) (hx : Sparse E m e X) (hy : Sparse E m e Y)
     (hag : Agree m C X Y) : Agree m C Y X := by
   by_contra hn
   have he : disagreements m C X Y = ∅ := by
@@ -142,7 +142,7 @@ lemma agree_symm (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E m e 
   have := hc.small
   omega
 
-lemma agree_trans (hc : Core E m C e h) (hx : Sparse E m e X)
+lemma agree_trans (hc : DenseCore E m C e h) (hx : Sparse E m e X)
     (hy : Sparse E m e Y) (hz : Sparse E m e Z)
     (hxy : Agree m C X Y) (hyz : Agree m C Y Z) : Agree m C X Z := by
   by_contra hn
@@ -155,7 +155,7 @@ lemma agree_trans (hc : Core E m C e h) (hx : Sparse E m e X)
   have := hc.small
   omega
 
-lemma agree_of_cross (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E m e Y)
+lemma agree_of_cross (hc : DenseCore E m C e h) (hx : Sparse E m e X) (hy : Sparse E m e Y)
     (hs : #(Rel.interedges E X Y) < h ^ 2) : Agree m C X Y := by
   by_contra hn
   have hsub : disagreements m C Y X ⊆ Y := fun _ h => (mem_disagreements.mp h).2.1
@@ -167,6 +167,6 @@ lemma agree_of_cross (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E 
   rw [Rel.card_interedges_comm (r := E), ← pow_two] at hu
   omega
 
-end Core
+end DenseCore
 
 end TruthMines.Core.Combinatorics.PairedFiberAgreement
