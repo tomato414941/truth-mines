@@ -10,7 +10,7 @@ public import Mathlib.Tactic.Ring
 
 The actual additive monoid algebra on integer and natural exponents models
 K[x±¹,y]. This module contains its two derivations, bracket, weighted homogeneous
-components, ordered face endpoints, support predicates, and coordinate shears.
+components, ordered face endpoints, the polynomial-support predicate and coordinate shears.
 These are the established definitions used by the planar Jacobian results.
 -/
 
@@ -78,7 +78,9 @@ def weight (ρ σ : ℤ) (p : ℤ × ℕ) : ℤ :=
 def cross (ρ σ : ℤ) (p : ℤ × ℕ) : ℤ :=
   ρ * (p.2 : ℤ) - σ * p.1
 
-/-- Maximum `(ρ, σ)`-weight `v_{ρ,σ}(P)` of `P` (`0` when `P = 0`). -/
+/-- Maximum `(ρ, σ)`-weight `v_{ρ,σ}(P)` of `P`. The empty-support convention is
+`vWeight ρ σ 0 = 0`, rather than a value of negative infinity; use the nonzero
+hypotheses of the weighted multiplicativity theorems. -/
 noncomputable def vWeight (ρ σ : ℤ) (P : LaurentPolyY K) : ℤ :=
   if h : P.coeff.support.Nonempty then P.coeff.support.sup' h (weight ρ σ) else 0
 
@@ -120,30 +122,13 @@ end FaceEndpoints
 
 end LaurentPolyY
 
-section LemaJosephDef
-
-variable {K : Type*} [Field K]
-
-/-- Recursive commutator sequence `G_0 := G`, `G_{i+1} := [G_i, P]`. -/
-noncomputable def iteratedCommutator (P : LaurentPolyY K) : ℕ → LaurentPolyY K → LaurentPolyY K
-  | 0, G => G
-  | n + 1, G => LaurentPolyY.laurentBracket (iteratedCommutator P n G) P
-
-end LemaJosephDef
-
-/-- Primitive outward direction `dir(u, v) = (-v / gcd(u, v), u / gcd(u, v))` (`[GGV1]`, §1). -/
-def primDir (v : ℤ × ℤ) : ℤ × ℤ :=
-  (-v.2 / (Int.gcd v.1 v.2 : ℤ), v.1 / (Int.gcd v.1 v.2 : ℤ))
-
 section LaurentShearAndInversion
 
-open LaurentPolyY
+open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
 
 variable {K : Type*} [Field K]
 
-/-- Polynomial-Laurent `K`-algebra endomorphism `φ_{k, α}(x, y) = (x, y + α x^{-k})` on
-`LaurentPolyY K` (`L^{(1)} = K[x^{±1}, y]`), realizing the negative-`x` shears `φ₂` and `φ₃` of
-GGHV Proposition 4.3 at the actual Laurent-polynomial level. -/
+/-- Polynomial-Laurent `K`-algebra endomorphism `φ_{k, α}(x, y) = (x, y + α x^{-k})` on the actual polynomial-Laurent algebra `LaurentPolyY K`. -/
 noncomputable def shearAut (k : ℤ) (α : K) : LaurentPolyY K →+* LaurentPolyY K :=
   AddMonoidAlgebra.liftNCRingHom (algebraMap K (LaurentPolyY K))
     { toFun := fun m =>
@@ -169,7 +154,7 @@ noncomputable def shearAut (k : ℤ) (α : K) : LaurentPolyY K →+* LaurentPoly
 
 /-- Birational inversion-shear `K`-algebra automorphism `Φ_c(x, y) = (x^{-1}, x^c y)` on
 `LaurentPolyY K` (`L^{(1)} = K[x^{±1}, y]`), sending `x^i y^j ↦ x^{c j - i} y^j`.
-This is the inversion and power shear used in GGHV Proposition 4.3. -/
+ -/
 noncomputable def invPowAut (c : ℤ) : LaurentPolyY K →+* LaurentPolyY K :=
   AddMonoidAlgebra.liftNCRingHom (algebraMap K (LaurentPolyY K))
     { toFun := fun m =>
@@ -195,9 +180,5 @@ noncomputable def invPowAut (c : ℤ) : LaurentPolyY K →+* LaurentPolyY K :=
     (fun _ _ => Commute.all _ _)
 
 end LaurentShearAndInversion
-
-/-- Support containment of a Laurent polynomial `P : LaurentPolyY K` in `S : ℤ → ℕ → Prop`. -/
-def LaurentSupportedIn {K : Type*} [Field K] (S : ℤ → ℕ → Prop) (P : LaurentPolyY K) : Prop :=
-  ∀ p ∈ P.coeff.support, S p.1 p.2
 
 end TruthMines.Core.Algebra.PlanarJacobian

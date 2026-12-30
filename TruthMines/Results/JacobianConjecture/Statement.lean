@@ -43,6 +43,25 @@ def inCaseOnePolygonP (i j : ℕ) : Prop :=
 def inCaseOnePolygonQ (i j : ℕ) : Prop :=
   i ≤ 12 ∧ j ≤ i + 12 ∧ 2 * i ≤ j + 3 ∧ i ≤ 2 * j
 
+section LemaJosephDef
+
+variable {K : Type*} [Field K]
+
+/-- Recursive commutator sequence `G_0 := G`, `G_{i+1} := [G_i, P]`. -/
+noncomputable def iteratedCommutator (P : LaurentPolyY K) : ℕ → LaurentPolyY K → LaurentPolyY K
+  | 0, G => G
+  | n + 1, G => LaurentPolyY.laurentBracket (iteratedCommutator P n G) P
+
+end LemaJosephDef
+
+/-- Primitive outward direction `dir(u, v) = (-v / gcd(u, v), u / gcd(u, v))` (`[GGV1]`, §1). -/
+def primDir (v : ℤ × ℤ) : ℤ × ℤ :=
+  (-v.2 / (Int.gcd v.1 v.2 : ℤ), v.1 / (Int.gcd v.1 v.2 : ℤ))
+
+/-- Support containment of a Laurent polynomial `P : LaurentPolyY K` in `S : ℤ → ℕ → Prop`. -/
+def LaurentSupportedIn {K : Type*} [Field K] (S : ℤ → ℕ → Prop) (P : LaurentPolyY K) : Prop :=
+  ∀ p ∈ P.coeff.support, S p.1 p.2
+
 /-- Exact lattice convex hull `conv{(-1, 0), (0, 0), (48, 14), (56, 16)}` of `N(P₁)` in `ℤ × ℕ`
 for GGHV Proposition 4.3 Cases (a) and (b) prior to `Φ_4(x, y) = (x^{-1}, x^4 y)`. -/
 def inPreInversionAbP (i : ℤ) (j : ℕ) : Prop :=
@@ -57,7 +76,7 @@ end TruthMines.JacobianConjecture
 
 namespace TruthMines.Results.JacobianConjecture
 
-open TruthMines.JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
+open TruthMines.JacobianConjecture TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
 
 /-- **Unconditional Homogeneous Joseph (1975) Lemma 2.2 and `[GGV1]` Theorem 2.6 (`central`)**
 (`arXiv:1401.1784`, Lemma 2.3 and Theorem 2.6; Joseph, *Amer. J. Math.* 97 (1975), Lemma 2.2;

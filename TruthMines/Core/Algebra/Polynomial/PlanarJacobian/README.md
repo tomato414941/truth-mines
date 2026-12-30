@@ -9,14 +9,21 @@ the existing planar Jacobian result packages.
   and power formulae for the polynomial bracket.
 - [LaurentDefinitions](LaurentDefinitions.lean): the existing actual additive
   monoid algebra K[x±¹,y], its partial derivations, bracket and weighted
-  homogeneous forms, cross-product face endpoints, and coordinate shears.
+  homogeneous forms, cross-product face endpoints and coordinate shears.
 - [LaurentWeightedAlgebra](LaurentWeightedAlgebra.lean): monomial/coefficients,
   derivation and bracket calculus, universal endomorphism chain rule,
   the injective polynomial embedding and extraction, weighted leading-form
   multiplication, Euler and dehomogenization identities, plus the ordered
-  endpoint comparison theorems of Guccione–Guccione–Valqui, arXiv:1401.1784.
+  bracket endpoint comparison of Guccione–Guccione–Valqui, arXiv:1401.1784.
+
+- [CoordinateChanges](CoordinateChanges.lean): native exchange of the two
+  ordinary polynomial variables, Laurent shears and inversion-shears, their
+  coefficient, composition, weight-preservation and Jacobian chain-rule
+  identities, directly shared by the existing JacobianF11 and other packages.
 
 The generic algebra uses the original Mathlib-backed types and proof
 implementations. Problem-specific polygon regions, the Joseph and
-central-theorem results, and exclusion arguments remain in their
-respective result packages. No new result is claimed by this relocation.
+central-theorem results, special coordinate-cut and normal-form corollaries,
+and exclusion arguments remain in their respective result packages.
+Existing companion endpoint theorems without current consumers are retained
+in the original Joseph result namespace. No new result is claimed by this relocation.
