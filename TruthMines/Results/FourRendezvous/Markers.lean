@@ -14,7 +14,7 @@ member of a fast triple excludes at least one of the other members.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Results.TripleRendezvous TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.FourRendezvous.Cover
 

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.TripleRendezvous.PairPrices
+public import TruthMines.Core.Automata.SubsetReset.Avoidance
 
 /-!
 # Minimum-cost covers
@@ -15,6 +16,8 @@ since it then costs exactly as much as its two singletons.
 @[expose] public section
 
 open TruthMines.Core.Automata Finset
+
+open TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.TripleRendezvous.Pricing
 

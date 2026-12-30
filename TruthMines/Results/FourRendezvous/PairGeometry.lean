@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TripleRendezvous.Cells
+public import TruthMines.Core.Automata.SubsetReset.Basic
 
 /-!
 # Pair times inside a cell
@@ -14,7 +14,7 @@ minimum pair or a singleton.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Results.TripleRendezvous.Pricing
+open TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.FourRendezvous.Cover
 
