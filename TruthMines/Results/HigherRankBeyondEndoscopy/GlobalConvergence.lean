@@ -1,15 +1,9 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIdealZeta
+public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalIdealZeta
 public import TruthMines.Results.HigherRankBeyondEndoscopy.LocalIdealZeta
 public import TruthMines.Core.Analysis.FinsuppEuler
-public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
-public import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticDedekind
-public import TruthMines.Core.Analysis.FiniteProductSeries
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
-public import Mathlib.Data.Fintype.Option
 
 /-! # Absolute convergence and exact Dedekind Euler evaluation -/
 
