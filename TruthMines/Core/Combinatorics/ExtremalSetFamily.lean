@@ -28,7 +28,7 @@ open scoped FinsetFamily
 
 section Sections
 
-variable {X : Type} [DecidableEq X] {D : Finset (Finset X)}
+variable {X : Type*} [DecidableEq X] {D : Finset (Finset X)}
 
 private theorem fixed_bit {U : Finset (Finset X)} {s : Finset X} {i : X}
     (h : U.Shatters s) (hu : (∀ t ∈ U, i ∈ t) ∨ ∀ t ∈ U, i ∉ t) : i ∉ s := by
@@ -128,14 +128,9 @@ private theorem distance_one {s t : Finset X}
     obtain ⟨ht, hs⟩ := mem_sdiff.mp hi
     apply mem_shatterer.mpr
     intro v hv
-    by_cases hvi : i ∈ v
-    · exact ⟨t, by simp, (inter_eq_left.mpr (singleton_subset_iff.mpr ht)).trans
-        (Finset.Subset.antisymm (singleton_subset_iff.mpr hvi) hv)⟩
-    have he : v = ∅ := by
-      ext j
-      simp only [notMem_empty, iff_false]
-      exact fun hj => hvi (mem_singleton.mp (hv hj) ▸ hj)
-    exact ⟨s, by simp, by simp [he, hs]⟩
+    rcases subset_singleton_iff.mp hv with rfl | rfl
+    · exact ⟨s, by simp, by simp [hs]⟩
+    exact ⟨t, by simp, inter_eq_left.mpr (singleton_subset_iff.mpr ht)⟩
   obtain ⟨i, hit, his⟩ := exists_of_ssubset hst
   refine ⟨i, his, Finset.Subset.antisymm (insert_subset_iff.mpr ⟨hit, hst.1⟩) ?_⟩
   intro j hj
@@ -184,7 +179,7 @@ theorem grow_of_extremal (h : D.card = D.shatterer.card) (hu : univ ∈ D) :
   exact ⟨i, hi, heq.symm ▸ htD⟩
 
 /-- Flipping the labels at a fixed set of coordinates preserves shattering. -/
-theorem unflip {X : Type} [DecidableEq X] {D : Finset (Finset X)}
+theorem unflip {X : Type*} [DecidableEq X] {D : Finset (Finset X)}
     {s F : Finset X} (h : (D.image (symmDiff F)).Shatters s) :
     D.Shatters s := by
   intro t ht
@@ -201,7 +196,7 @@ end Sections
 
 section DirectionEdges
 
-variable {X : Type} [DecidableEq X] {D : Finset (Finset X)} {i : X}
+variable {X : Type*} [DecidableEq X] {D : Finset (Finset X)} {i : X}
 
 def edges (i : X) (D : Finset (Finset X)) : Finset (Finset X) :=
   (𝓓 i D).filter fun s => i ∈ s
@@ -214,20 +209,38 @@ theorem mem_edges {s : Finset X} : s ∈ edges i D ↔ i ∈ s ∧ s ∈ D ∧ s
     exact ⟨hi, h.resolve_right fun he => he.1 he.2⟩
   exact fun h => ⟨.inl h.2, h.1⟩
 
+/-- Down-compression does not lose shattered sets in the equality case of Pajor's bound. -/
+theorem shatterer_down_compression_eq (h : D.card = D.shatterer.card) (i : X) :
+    (𝓓 i D).shatterer = D.shatterer := by
+  refine eq_of_subset_of_card_le (shatterer_compress_subset_shatterer i D) ?_
+  rw [← h, ← Down.card_compression i D]
+  exact card_le_card_shatterer _
+
+/-- Down-compression preserves extremality. -/
+theorem extremal_down_compression (h : D.card = D.shatterer.card) (i : X) :
+    (𝓓 i D).card = (𝓓 i D).shatterer.card := by
+  rw [Down.card_compression, shatterer_down_compression_eq h i, h]
+
+/-- If a coordinate varies in an extremal family, there is an edge in that direction. -/
+theorem edges_nonempty (h : D.card = D.shatterer.card) {x y : Finset X}
+    (hx : x ∈ D) (hy : y ∈ D) (hi : i ∈ x) (hj : i ∉ y) : (edges i D).Nonempty := by
+  have hs : {i} ∈ (𝓓 i D).shatterer := by
+    rw [shatterer_down_compression_eq h i, mem_shatterer]
+    intro t ht
+    rcases subset_singleton_iff.mp ht with rfl | rfl
+    · exact ⟨y, hy, by simp [hj]⟩
+    exact ⟨x, hx, by simp [hi]⟩
+  obtain ⟨w, hw, hwi⟩ := (mem_shatterer.mp hs).exists_superset
+  exact ⟨w, mem_filter.mpr ⟨hw, singleton_subset_iff.mp hwi⟩⟩
+
 theorem extremal_edges (h : D.card = D.shatterer.card) (i : X) :
-    (edges i D).card = (edges i D).shatterer.card := by
-  have hc : (𝓓 i D).card = (𝓓 i D).shatterer.card := by
-    refine le_antisymm (card_le_card_shatterer _) ?_
-    rw [Down.card_compression, h]
-    exact card_le_card (shatterer_compress_subset_shatterer i D)
-  exact (fixed_sections hc i).1
+    (edges i D).card = (edges i D).shatterer.card :=
+  (fixed_sections (extremal_down_compression h i) i).1
 
 private theorem lift {s : Finset X} (h : (edges i D).Shatters s) :
     i ∉ s ∧ D.Shatters (insert i s) := by
   constructor
-  · intro hi
-    obtain ⟨u, hu, he⟩ := h (empty_subset _)
-    exact notMem_empty i (he ▸ mem_inter.mpr ⟨hi, (mem_edges.mp hu).1⟩)
+  · exact fixed_bit h (.inl fun u hu => (mem_edges.mp hu).1)
   intro t ht
   obtain ⟨u, hu, he⟩ := h (subset_insert_iff.mp ht)
   obtain ⟨hi, h₁, h₂⟩ := mem_edges.mp hu

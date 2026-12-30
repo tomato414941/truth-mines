@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.ExtremalEmbedding.Pivot
-public import TruthMines.Results.IntersectionEmbedding.Paths
+import TruthMines.Results.IntersectionEmbedding.Paths
 import TruthMines.Core.Combinatorics.ExtremalSetFamily
 public import TruthMines.Results.ExtremalEmbedding.Traces
 

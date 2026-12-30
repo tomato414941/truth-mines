@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Combinatorics.SetFamily.Shatter
-public import Mathlib.Data.Finset.SymmDiff
 import TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 /-!
