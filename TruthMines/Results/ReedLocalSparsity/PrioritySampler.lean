@@ -106,12 +106,13 @@ lemma inIndepSet_not_adj {W : Type*} (H : SimpleGraph W) {k Q : ℕ}
 /-- Locality of `inIndepSet H ω v`: depends only on `insert v (H.neighborFinset v)`. -/
 lemma inIndepSet_dependsOnCoords {W : Type*} [Fintype W] [DecidableEq W]
     (H : SimpleGraph W) [DecidableRel H.Adj] {k Q : ℕ} (v : W) :
-    DependsOnCoords (insert v (H.neighborFinset v))
-      (fun ω : PrioritySpace W k Q => inIndepSet H ω v) := by
+    DependsOn (fun ω : PrioritySpace W k Q => inIndepSet H ω v)
+      (insert v (H.neighborFinset v) : Finset W) := by
   intro ω₁ ω₂ hω
   have hv : ω₁ v = ω₂ v := hω v (Finset.mem_insert_self v _)
   have hN : ∀ u : W, H.Adj v u → ω₁ u = ω₂ u := fun u hadj =>
     hω u (Finset.mem_insert_of_mem ((H.mem_neighborFinset v u).mpr hadj))
+  apply propext
   dsimp only
   unfold inIndepSet isAct prio
   rw [hv]
@@ -380,7 +381,7 @@ lemma unifProb_comp_inj {α β Ω₀ : Type*} [Fintype α] [DecidableEq α]
     (f : α → β) (hf : Function.Injective f) (E : (α → Ω₀) → Prop) :
     unifProb (fun ω : β → Ω₀ => E (fun a => ω (f a))) = unifProb E := by
   let S : Finset β := Finset.univ.image f
-  let eS := piSplitEquiv (Ω := fun _ : β => Ω₀) S
+  let eS := Equiv.piEquivPiSubtypeProd (fun i => i ∈ S) (fun _ : β => Ω₀)
   let eα : {b : β // b ∈ S} ≃ α :=
     Equiv.symm (Equiv.ofBijective (fun a : α => ⟨f a, Finset.mem_image_of_mem f (Finset.mem_univ a)⟩)
       ⟨fun a₁ a₂ h => hf (congrArg Subtype.val h), fun ⟨b, hb⟩ => by
@@ -392,7 +393,7 @@ lemma unifProb_comp_inj {α β Ω₀ : Type*} [Fintype α] [DecidableEq α]
     have hfun : (fun a => (eS.symm (u, v)) (f a)) = eU u := by
       funext a
       have hmem : f a ∈ S := Finset.mem_image_of_mem f (Finset.mem_univ a)
-      simp only [eS, piSplitEquiv, Equiv.coe_fn_symm_mk, dite_eq_left hmem]
+      simp only [eS, Equiv.piEquivPiSubtypeProd, Equiv.coe_fn_symm_mk, dite_eq_left hmem]
       exact rfl
     rw [hfun]
   let cU : ℝ := (Fintype.card (α → Ω₀) : ℝ)
@@ -461,13 +462,14 @@ lemma unifProb_forall_singleton {ι : Type*} [Fintype ι] [DecidableEq ι]
       apply unifProb_congr
       intro ω
       simp
-    have hdep1 : DependsOnCoords ({a} : Finset ι) (fun ω : Π i : ι, Ω i => P a (ω a)) := by
+    have hdep1 : DependsOn (fun ω : Π i : ι, Ω i => P a (ω a)) (({a} : Finset ι) : Set ι) := by
       intro ω₁ ω₂ h
       dsimp only
       rw [h a (Finset.mem_singleton_self a)]
-    have hdep2 : DependsOnCoords S (fun ω : Π i : ι, Ω i => ∀ i ∈ S, P i (ω i)) := by
+    have hdep2 : DependsOn (fun ω : Π i : ι, Ω i => ∀ i ∈ S, P i (ω i)) (S : Set ι) := by
       intro ω₁ ω₂ h
       dsimp only
+      apply propext
       exact forall₂_congr fun i hi => by rw [h i hi]
     have hdisj : Disjoint ({a} : Finset ι) S := Finset.disjoint_singleton_left.mpr ha
     rw [heq, unifProb_and_eq_mul_of_disjoint hdep1 hdep2 hdisj, ih, Finset.prod_cons]
@@ -478,7 +480,7 @@ lemma unifProb_coord_pred {ι : Type*} [Fintype ι] [DecidableEq ι]
     (i : ι) (P : Ω i → Prop) [DecidablePred P] :
     unifProb (fun ω : Π j : ι, Ω j => P (ω i)) =
       ((Finset.univ.filter P).card : ℝ) / (Fintype.card (Ω i) : ℝ) := by
-  let e := piSplitEquiv (Ω := Ω) ({i} : Finset ι)
+  let e := Equiv.piEquivPiSubtypeProd (fun j => j ∈ ({i} : Finset ι)) Ω
   let e1 : (Π j : {j // j ∈ ({i} : Finset ι)}, Ω j.1) ≃ Ω i :=
     { toFun := fun u => u ⟨i, Finset.mem_singleton_self i⟩
       invFun := fun x j => (Finset.mem_singleton.mp j.2).symm ▸ x
@@ -490,7 +492,7 @@ lemma unifProb_coord_pred {ι : Type*} [Fintype ι] [DecidableEq ι]
       right_inv := fun _ => rfl }
   have hval : ∀ u v, P ((e.symm (u, v)) i) ↔ P (e1 u) := by
     intro u v
-    simp [e, e1, piSplitEquiv]
+    simp [e, e1, Equiv.piEquivPiSubtypeProd]
   let cV : ℝ := (Fintype.card (Π j : {j // j ∉ ({i} : Finset ι)}, Ω j.1) : ℝ)
   have hcard : (Fintype.card (Π j : ι, Ω j) : ℝ) = (Fintype.card (Ω i) : ℝ) * cV := by
     have hc : Fintype.card (Π j : ι, Ω j) =

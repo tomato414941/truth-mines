@@ -11,6 +11,8 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Logic.Function.DependsOn
+public import Mathlib.Logic.Equiv.Prod
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
@@ -24,9 +26,9 @@ Self-contained finite-product probability engine and Variable-Model Symmetric Lo
 
 * Native Mathlib finite expectation on the whole dependent product space and `unifProb` for events.
   Nonemptiness is required only where the probability identities need it.
-* `DependsOnCoords S E`: coordinate-support locality of an event `E : (Π i : ι, Ω i) → Prop`.
+* Mathlib's `DependsOn E (S : Set ι)`: coordinate-support locality of a dependent-product event.
 * `unifProb_and_eq_mul_of_disjoint`: exact independence of events with disjoint coordinate
-  supports, proved via the coordinate-splitting equivalence `piSplitEquiv` and Fubini summation.
+  supports, proved via Mathlib's `Equiv.piEquivPiSubtypeProd` and Fubini summation.
 * `unifProb_forall_not_pos_of_symmetric_lll` and `exists_avoiding_of_symmetric_lll`: the Erdős–Lovász
   (1975) Symmetric Local Lemma (`p < 1` and `4 * p * d ≤ 1`) for finite families of coordinate-local
   bad events.
@@ -172,58 +174,20 @@ end ProductSpace
 
 section CoordinateLocality
 
-/-- An event `E` on `Π i : ι, Ω i` depends only on coordinates in `S : Finset ι` if changing
-coordinates outside `S` preserves truth of `E`. -/
-def DependsOnCoords {ι : Type*} {Ω : ι → Type*} (S : Finset ι)
-    (E : (Π i : ι, Ω i) → Prop) : Prop :=
-  ∀ ω₁ ω₂ : Π i : ι, Ω i, (∀ i ∈ S, ω₁ i = ω₂ i) → (E ω₁ ↔ E ω₂)
-
-lemma DependsOnCoords.mono {ι : Type*} {Ω : ι → Type*} {S T : Finset ι}
-    {E : (Π i : ι, Ω i) → Prop} (h : DependsOnCoords S E) (hST : S ⊆ T) :
-    DependsOnCoords T E :=
-  fun ω₁ ω₂ hω => h ω₁ ω₂ fun i hi => hω i (hST hi)
-
-lemma DependsOnCoords.not {ι : Type*} {Ω : ι → Type*} {S : Finset ι}
-    {E : (Π i : ι, Ω i) → Prop} (h : DependsOnCoords S E) :
-    DependsOnCoords S (fun ω => ¬ E ω) :=
-  fun ω₁ ω₂ hω => not_congr (h ω₁ ω₂ hω)
-
-lemma DependsOnCoords.and {ι : Type*} {Ω : ι → Type*} {S : Finset ι}
-    {E F : (Π i : ι, Ω i) → Prop} (hE : DependsOnCoords S E) (hF : DependsOnCoords S F) :
-    DependsOnCoords S (fun ω => E ω ∧ F ω) :=
-  fun ω₁ ω₂ hω => and_congr (hE ω₁ ω₂ hω) (hF ω₁ ω₂ hω)
-
-lemma DependsOnCoords.forall_finset {ι α : Type*} {Ω : ι → Type*} {S : Finset ι} (s : Finset α)
-    {E : α → (Π i : ι, Ω i) → Prop} (h : ∀ a ∈ s, DependsOnCoords S (E a)) :
-    DependsOnCoords S (fun ω => ∀ a ∈ s, E a ω) :=
-  fun ω₁ ω₂ hω => forall₂_congr fun a ha => h a ha ω₁ ω₂ hω
-
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {Ω : ι → Type*} [∀ i, Fintype (Ω i)]
-
-/-- Coordinate-splitting equivalence partitioning `Π i : ι, Ω i` along `S : Finset ι`. -/
-def piSplitEquiv (S : Finset ι) :
-    (Π i : ι, Ω i) ≃ (Π i : {i // i ∈ S}, Ω i.1) × (Π i : {i // i ∉ S}, Ω i.1) where
-  toFun ω := (fun i => ω i.1, fun i => ω i.1)
-  invFun p i := if h : i ∈ S then p.1 ⟨i, h⟩ else p.2 ⟨i, h⟩
-  left_inv ω := by
-    funext i
-    by_cases h : i ∈ S <;> simp [h]
-  right_inv p := by
-    rcases p with ⟨u, v⟩
-    ext ⟨i, h⟩ <;> simp [h]
 
 /-- Two events depending on disjoint coordinate sets are independent under `unifProb`. -/
 theorem unifProb_and_eq_mul_of_disjoint [∀ i, Nonempty (Ω i)]
     {S T : Finset ι} {E F : (Π i : ι, Ω i) → Prop}
-    (hE : DependsOnCoords S E) (hF : DependsOnCoords T F) (hdisj : Disjoint S T) :
+    (hE : DependsOn E (S : Set ι)) (hF : DependsOn F (T : Set ι)) (hdisj : Disjoint S T) :
     unifProb (fun ω => E ω ∧ F ω) = unifProb E * unifProb F := by
-  have hF' : DependsOnCoords (Finset.univ \ S) F := by
-    apply hF.mono
+  have hF' : DependsOn F ((Finset.univ \ S : Finset ι) : Set ι) := by
+    apply DependsOn.mono _ hF
     intro i hi
     exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ i, Finset.disjoint_right.mp hdisj hi⟩
   let ω₀ : Π i : ι, Ω i := fun i => Classical.arbitrary (Ω i)
-  let e := piSplitEquiv (Ω := Ω) S
+  let e := Equiv.piEquivPiSubtypeProd (fun i => i ∈ S) Ω
   let f : (Π i : {i // i ∈ S}, Ω i.1) → ℝ :=
     fun u => if E (e.symm (u, fun i => ω₀ i.1)) then 1 else 0
   let g : (Π i : {i // i ∉ S}, Ω i.1) → ℝ :=
@@ -231,9 +195,11 @@ theorem unifProb_and_eq_mul_of_disjoint [∀ i, Nonempty (Ω i)]
   have hE_eq : ∀ u v, (if E (e.symm (u, v)) then (1 : ℝ) else 0) = f u := by
     intro u v
     have hiff : E (e.symm (u, v)) ↔ E (e.symm (u, fun i => ω₀ i.1)) := by
+      apply iff_of_eq
       apply hE
       intro i hi
-      simp [e, piSplitEquiv, hi]
+      have hi' : i ∈ S := hi
+      simp [e, Equiv.piEquivPiSubtypeProd, hi']
     by_cases h1 : E (e.symm (u, v))
     · have h2 := hiff.mp h1; simp [f, h1, h2]
     · have h2 : ¬ E (e.symm (u, fun i => ω₀ i.1)) := fun hc => h1 (hiff.mpr hc)
@@ -241,10 +207,11 @@ theorem unifProb_and_eq_mul_of_disjoint [∀ i, Nonempty (Ω i)]
   have hF_eq : ∀ u v, (if F (e.symm (u, v)) then (1 : ℝ) else 0) = g v := by
     intro u v
     have hiff : F (e.symm (u, v)) ↔ F (e.symm (fun i => ω₀ i.1, v)) := by
+      apply iff_of_eq
       apply hF'
       intro i hi
       have hiS : i ∉ S := (Finset.mem_sdiff.mp hi).2
-      simp [e, piSplitEquiv, hiS]
+      simp [e, Equiv.piEquivPiSubtypeProd, hiS]
     by_cases h1 : F (e.symm (u, v))
     · have h2 := hiff.mp h1; simp [g, h1, h2]
     · have h2 : ¬ F (e.symm (fun i => ω₀ i.1, v)) := fun hc => h1 (hiff.mpr hc)
@@ -360,7 +327,7 @@ if there exist `x : B → ℝ` with `0 ≤ x b < 1` and
 coordinate support intersects `supp a`, then `0 < unifProb (∀ b, ¬ A b)`. -/
 theorem unifProb_forall_not_pos_of_general_lll {B : Type*} [Fintype B] [DecidableEq B]
     (A : B → (Π i : ι, Ω i) → Prop) (supp : B → Finset ι) (x : B → ℝ)
-    (hsupp : ∀ b, DependsOnCoords (supp b) (A b))
+    (hsupp : ∀ b, DependsOn (A b) (supp b : Set ι))
     (hx0 : ∀ b, 0 ≤ x b) (hx1 : ∀ b, x b < 1)
     (hbound : ∀ a : B,
       unifProb (A a) ≤
@@ -417,13 +384,13 @@ theorem unifProb_forall_not_pos_of_general_lll {B : Type*} [Fintype B] [Decidabl
         apply unifProb_mono
         rintro ω ⟨ha, hS⟩
         exact ⟨ha, fun b hb => hS b (Finset.mem_of_mem_filter b hb)⟩
-      have hS₂_dep : DependsOnCoords (Finset.univ \ supp a) (avoid S₂) := by
-        apply DependsOnCoords.forall_finset
-        intro b hb
-        apply (hsupp b).not.mono
+      have hS₂_dep : DependsOn (avoid S₂) ((Finset.univ \ supp a : Finset ι) : Set ι) := by
+        intro ω₁ ω₂ hω
+        apply propext
+        refine forall₂_congr fun b hb => not_congr (iff_of_eq ((hsupp b) ?_))
         intro i hi
         have hdisj : Disjoint (supp a) (supp b) := (Finset.mem_filter.mp hb).2
-        exact Finset.mem_sdiff.mpr ⟨Finset.mem_univ i, Finset.disjoint_right.mp hdisj hi⟩
+        exact hω i (Finset.mem_sdiff.mpr ⟨Finset.mem_univ i, Finset.disjoint_right.mp hdisj hi⟩)
       have hindep : unifProb (fun ω => A a ω ∧ avoid S₂ ω) =
           unifProb (A a) * unifProb (avoid S₂) :=
         unifProb_and_eq_mul_of_disjoint (hsupp a) hS₂_dep disjoint_sdiff_self_right
@@ -525,7 +492,7 @@ theorem unifProb_forall_not_pos_of_general_lll {B : Type*} [Fintype B] [Decidabl
 finite uniform product space `Π i : ι, Ω i`. -/
 theorem unifProb_forall_not_pos_of_symmetric_lll {B : Type*} [Fintype B] [DecidableEq B]
     (A : B → (Π i : ι, Ω i) → Prop) (supp : B → Finset ι) (p : ℝ) (d : ℕ)
-    (hsupp : ∀ b, DependsOnCoords (supp b) (A b))
+    (hsupp : ∀ b, DependsOn (A b) (supp b : Set ι))
     (hp_prob : ∀ b, unifProb (A b) ≤ p)
     (hdeg : ∀ a : B,
       (Finset.univ.filter (fun b => b ≠ a ∧ ¬ Disjoint (supp a) (supp b))).card ≤ d)
@@ -580,7 +547,7 @@ theorem unifProb_forall_not_pos_of_symmetric_lll {B : Type*} [Fintype B] [Decida
 /-- Existential form of the Symmetric Lovász Local Lemma (`4 * p * d ≤ 1`, `p < 1`). -/
 theorem exists_avoiding_of_symmetric_lll {B : Type*} [Fintype B] [DecidableEq B]
     (A : B → (Π i : ι, Ω i) → Prop) (supp : B → Finset ι) (p : ℝ) (d : ℕ)
-    (hsupp : ∀ b, DependsOnCoords (supp b) (A b))
+    (hsupp : ∀ b, DependsOn (A b) (supp b : Set ι))
     (hp_prob : ∀ b, unifProb (A b) ≤ p)
     (hdeg : ∀ a : B,
       (Finset.univ.filter (fun b => b ≠ a ∧ ¬ Disjoint (supp a) (supp b))).card ≤ d)

@@ -1362,13 +1362,14 @@ private lemma unifProb_forall_tentColor_eq_le {W : Type*} [Fintype W] [Decidable
         apply unifProb_congr
         intro ω; simp [E₁, E₂]
       rw [heq_ev]
-      have hS₁ : DependsOnCoords {(w₀, (⟨0, hm⟩ : Fin m))} E₁ := by
+      have hS₁ : DependsOn E₁ (({(w₀, (⟨0, hm⟩ : Fin m))} : Finset (W × Fin m)) : Set (W × Fin m)) := by
         intro ω₁ ω₂ h
         dsimp only [E₁, tentColor]
         rw [h _ (Finset.mem_singleton_self _)]
-      have hS₂ : DependsOnCoords (T₀.image (fun w => (w, (⟨0, hm⟩ : Fin m)))) E₂ := by
+      have hS₂ : DependsOn E₂ (T₀.image (fun w => (w, (⟨0, hm⟩ : Fin m))) : Set (W × Fin m)) := by
         intro ω₁ ω₂ h
         dsimp only [E₂, tentColor]
+        apply propext
         exact forall_congr' fun w => imp_congr_right fun hw => by
           rw [h _ (Finset.mem_image.mpr ⟨w, hw, rfl⟩)]
       have hdisj : Disjoint ({(w₀, (⟨0, hm⟩ : Fin m))} : Finset (W × Fin m))
@@ -2360,7 +2361,7 @@ theorem exists_nibble_step_of_isLocallySparseAt {ι₀ : ℝ} (hι₀ : 0 < ι�
     | Sum.inr p => p.1.1
   let supp : BadIdx → Finset (W × Fin m) := fun b =>
     ball₂ H (center b) ×ˢ (Finset.univ : Finset (Fin m))
-  have hsupp : ∀ b : BadIdx, DependsOnCoords (supp b) (BadEvent b) := by
+  have hsupp : ∀ b : BadIdx, DependsOn (BadEvent b) (supp b : Set (W × Fin m)) := by
     intro b ω₁ ω₂ hω
     cases b with
     | inl w =>
