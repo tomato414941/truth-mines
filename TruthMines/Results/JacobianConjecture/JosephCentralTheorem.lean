@@ -2161,7 +2161,7 @@ theorem laurent_central_theorem {ρ σ : ℤ} (hgcd : Int.gcd ρ σ = 1) (hsum :
       rw [coeff_leadForm] at hc
       exact hPp p (Finsupp.mem_support_iff.mpr fun h0 => hc (by simp [h0]))
     exact hF_poly hLG₀p hLPp
-  -- Items (2) and (3): endpoint alignment dichotomy from `[GGV1]` Proposition 2.5.
+  -- Items (2) and (3): endpoint alignment dichotomy from `[GGV1]` Proposition 2.4.
   have hitems23 : ∀ stP enP stF enF : ℤ × ℤ,
       IsFaceEndpoints ρ σ P stP enP → IsFaceEndpoints ρ σ F stF enF →
       (CollinearOrigin stP stF ∨ stF = (1, 1)) ∧
@@ -2565,7 +2565,7 @@ theorem esquina3_direction_unconditional {P Q : LaurentPolyY K} {c : K} (hc : c 
 end CentralTheoremAndEsquina3
 
 
-/-! ### Retained companion endpoint facts
+/-! ### Retained companion bracket and endpoint facts
 
 These previously formalized statements retain their original result namespace.
 Their present callers do not require them through the generic Core algebra.
@@ -2574,6 +2574,16 @@ Their present callers do not require them through the generic Core algebra.
 namespace LaurentPolyY
 
 open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
+
+section BracketCompanion
+
+variable {K : Type*} [CommRing K]
+
+@[simp]
+theorem laurentBracket_one_left (Q : LaurentPolyY K) : laurentBracket 1 Q = 0 :=
+  laurentBracket_C_left 1 Q
+
+end BracketCompanion
 
 section FaceEndpoints
 
@@ -2647,7 +2657,7 @@ theorem isFaceEndpoints_iff_yExtremal_of_rho_pos {ρ σ : ℤ} (hρ : 0 < ρ)
 
 variable [CharZero K]
 
-/-- **`[GGV1]` Proposition 2.4 (`extremosalineados`)**: if `(ρ, σ) ≠ (0, 0)` and
+/-- **`[GGV1]` Proposition 2.3 (`extremosalineados`)**: if `(ρ, σ) ≠ (0, 0)` and
 `[ℓ_{ρ,σ}(P), ℓ_{ρ,σ}(Q)] = 0` in characteristic zero, then `st_{ρ,σ}(P) ∼ st_{ρ,σ}(Q)` and
 `en_{ρ,σ}(P) ∼ en_{ρ,σ}(Q)`. -/
 theorem faceEndpoints_collinear_of_bracket_eq_zero {ρ σ : ℤ} (hρσ : ρ ≠ 0 ∨ σ ≠ 0)

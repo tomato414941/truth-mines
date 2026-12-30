@@ -16,7 +16,7 @@ public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Calculus
 
 Formalization of the bivariate polynomial-Laurent algebra `L^{(1)} = K[x^{±1}, y]`
 (`LaurentPolyY K := AddMonoidAlgebra K (ℤ × ℕ)`) underlying Guccione–Guccione–Valqui
-(`arXiv:1401.1784`, `[GGV1]`, §1–§2) and Guccione–Guccione–Horruitiner–Valqui
+(`arXiv:1401.1784v3`, `[GGV1]`, §1–§2) and Guccione–Guccione–Horruitiner–Valqui
 (`arXiv:2204.14178`, `GGHV`, §2–§4):
 
 1. Partial derivations `pderivX`, `pderivY`, the Laurent Jacobian bracket `laurentBracket`,
@@ -31,7 +31,7 @@ Formalization of the bivariate polynomial-Laurent algebra `L^{(1)} = K[x^{±1}, 
    (`x ↦ 1, y ↦ X`), and the dehomogenized Wronskian identity.
 4. Cross-product face endpoints `IsFaceEndpoints` (`st_{ρ,σ}`, `en_{ρ,σ}` via `ρ b - σ a`),
    existence of endpoints, multiplicativity of `vWeight` and `leadForm`,
-   commutator leading-form law, `[GGV1]` Proposition 2.5 (`extremosnoalineados`),
+   commutator leading-form law, `[GGV1]` Proposition 2.4 (`extremosnoalineados`),
    and `[GGV1]` Remark 2.5 (`F no es monomio`).
 -/
 
@@ -381,10 +381,6 @@ theorem laurentBracket_C_left (c : K) (Q : LaurentPolyY K) : laurentBracket (C c
 @[simp]
 theorem laurentBracket_C_right (P : LaurentPolyY K) (c : K) : laurentBracket P (C c) = 0 := by
   unfold laurentBracket; simp
-
-@[simp]
-theorem laurentBracket_one_left (Q : LaurentPolyY K) : laurentBracket 1 Q = 0 :=
-  laurentBracket_C_left 1 Q
 
 @[simp]
 theorem laurentBracket_one_right (P : LaurentPolyY K) : laurentBracket P 1 = 0 :=
@@ -1249,7 +1245,7 @@ theorem homogPart_laurentBracket_top (ρ σ : ℤ) (P Q : LaurentPolyY K) :
     dsimp only; rw [hjcast]; linarith
   rw [hmain, hrem1, hrem2, add_zero, add_zero]
 
-/-- **`[GGV1]` Proposition 1.9 (`pr v de un conmutador`)**: whenever `[ℓ(P), ℓ(Q)] ≠ 0`,
+/-- **`[GGV1]` Proposition 1.13 (`pr v de un conmutador`)**: whenever `[ℓ(P), ℓ(Q)] ≠ 0`,
 `[P, Q] ≠ 0`, `v([P, Q]) = v(P) + v(Q) - (ρ + σ)`, and `ℓ([P, Q]) = [ℓ(P), ℓ(Q)]`. -/
 theorem leadForm_laurentBracket_of_ne_zero {ρ σ : ℤ} {P Q : LaurentPolyY K}
     (hbr : laurentBracket (leadForm ρ σ P) (leadForm ρ σ Q) ≠ 0) :
@@ -1428,7 +1424,7 @@ theorem dehomX_laurentBracket_of_isWeightedHomog {ρ σ d₁ d₂ : ℤ} {U V : 
 
 end WeightedGrading
 
-/-! ### Cross-product face endpoints (`st_{ρ,σ}`, `en_{ρ,σ}`) and `[GGV1]` Propositions 2.4–2.5 -/
+/-! ### Cross-product face endpoints (`st_{ρ,σ}`, `en_{ρ,σ}`) and `[GGV1]` Proposition 2.4 -/
 
 section FaceEndpoints
 
@@ -1446,7 +1442,7 @@ theorem exists_isFaceEndpoints (ρ σ : ℤ) {P : LaurentPolyY K} (hP : P ≠ 0)
   exact ⟨(a.1, (a.2 : ℤ)), (b.1, (b.2 : ℤ)), a, ha, rfl, b, hb, rfl,
     fun p hp => ⟨hamin p hp, hbmax p hp⟩⟩
 
-/-- Multiplicativity of `vWeight` and `leadForm` (`[GGV1]`, Remark 1.8): over any field `K`,
+/-- Multiplicativity of `vWeight` and `leadForm` (`[GGV1]`, Remark 1.9): over any field `K`,
 for `P ≠ 0` and `Q ≠ 0`, `v_{ρ,σ}(P Q) = v_{ρ,σ}(P) + v_{ρ,σ}(Q)` and
 `ℓ_{ρ,σ}(P Q) = ℓ_{ρ,σ}(P) · ℓ_{ρ,σ}(Q)`. -/
 theorem vWeight_and_leadForm_mul (ρ σ : ℤ) {P Q : LaurentPolyY K}
@@ -1466,7 +1462,7 @@ section CharZeroEndpoints
 
 variable [CharZero K]
 
-/-- **`[GGV1]` Proposition 2.5 (`extremosnoalineados`)**: if `(ρ, σ) ≠ (0, 0)` and
+/-- **`[GGV1]` Proposition 2.4 (`extremosnoalineados`)**: if `(ρ, σ) ≠ (0, 0)` and
 `[ℓ_{ρ,σ}(P), ℓ_{ρ,σ}(Q)] = ℓ_{ρ,σ}(R)` with `R ≠ 0`, then:
 1. `¬ (st(P) ∼ st(Q)) ↔ (st(P).1 + st(Q).1 - 1, st(P).2 + st(Q).2 - 1) = st(R)`;
 2. `¬ (en(P) ∼ en(Q)) ↔ (en(P).1 + en(Q).1 - 1, en(P).2 + en(Q).2 - 1) = en(R)`. -/

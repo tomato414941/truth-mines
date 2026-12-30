@@ -60,7 +60,7 @@ theorem swapPoly_involutive (P : MvPolynomial (Fin 2) K) :
     exact Equiv.swap_apply_self _ _ _
   rw [h, MvPolynomial.rename_id_apply]
 
-private theorem xyExp_swap_mapDomain (i j : ℕ) :
+theorem xyExp_swap_mapDomain (i j : ℕ) :
     (xyExp i j).mapDomain (Equiv.swap (0 : Fin 2) 1) = xyExp j i := by
   apply Finsupp.ext
   intro k
@@ -71,13 +71,6 @@ private theorem xyExp_swap_mapDomain (i j : ℕ) :
   · change (xyExp i j).mapDomain (Equiv.swap (0 : Fin 2) 1) 1 = xyExp j i 1
     rw [Finsupp.mapDomain_equiv_apply]
     simp
-
-theorem swapPoly_monomXY (i j : ℕ) (r : K) :
-    swapPoly (monomXY i j r) = monomXY j i r := by
-  unfold swapPoly monomXY
-  change MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1)
-    (MvPolynomial.monomial (xyExp i j) r) = _
-  rw [MvPolynomial.rename_monomial, xyExp_swap_mapDomain]
 
 theorem coeffXY_swapPoly (P : MvPolynomial (Fin 2) K) (i j : ℕ) :
     coeffXY (swapPoly P) i j = coeffXY P j i := by
@@ -134,11 +127,6 @@ theorem shearAut_C (k : ℤ) (α r : K) : shearAut k α (C r) = C r := by
 @[simp]
 theorem shearAut_X (k : ℤ) (α : K) : shearAut k α X = X := by
   unfold X
-  rw [shearAut_monom, pow_zero, mul_one]
-
-@[simp]
-theorem shearAut_XInv (k : ℤ) (α : K) : shearAut k α XInv = XInv := by
-  unfold XInv
   rw [shearAut_monom, pow_zero, mul_one]
 
 @[simp]
@@ -310,13 +298,6 @@ theorem invPowAut_X (c : ℤ) : invPowAut c (X : LaurentPolyY K) = XInv := by
   unfold X XInv
   rw [invPowAut_monom]
   have h : c * ((0 : ℕ) : ℤ) - 1 = -1 := by ring
-  rw [h]
-
-@[simp]
-theorem invPowAut_XInv (c : ℤ) : invPowAut c (XInv : LaurentPolyY K) = X := by
-  unfold X XInv
-  rw [invPowAut_monom]
-  have h : c * ((0 : ℕ) : ℤ) - (-1) = 1 := by ring
   rw [h]
 
 @[simp]

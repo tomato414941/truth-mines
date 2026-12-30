@@ -74,7 +74,7 @@ def weight (ρ σ : ℤ) (p : ℤ × ℕ) : ℤ :=
   ρ * p.1 + σ * (p.2 : ℤ)
 
 /-- Cross product `(ρ, σ) × (i, j) = ρ j - σ i` ordering points counterclockwise along any
-`(ρ, σ)`-face (`[GGV1]`, Notation 1.5 and Remark 1.6). -/
+`(ρ, σ)`-face (`[GGV1]`, Notation 1.6 and Remark 1.7). -/
 def cross (ρ σ : ℤ) (p : ℤ × ℕ) : ℤ :=
   ρ * (p.2 : ℤ) - σ * p.1
 
@@ -109,7 +109,7 @@ def CollinearOrigin (u v : ℤ × ℤ) : Prop :=
 
 /-- `IsFaceEndpoints ρ σ P st en` asserts that `st` and `en` are the starting and ending lattice
 points of the `(ρ, σ)`-leading face `ℓ_{ρ,σ}(P)`, ordered by `[GGV1]`'s cross product
-`(ρ, σ) × (a, b) = ρ b - σ a` (Notation 1.5 and Remark 1.6 of `arXiv:1401.1784`). -/
+`(ρ, σ) × (a, b) = ρ b - σ a` (Notation 1.6 and Remark 1.7 of `arXiv:1401.1784v3`). -/
 def IsFaceEndpoints (ρ σ : ℤ) (P : LaurentPolyY K) (st en : ℤ × ℤ) : Prop :=
   ∃ p_st ∈ (leadForm ρ σ P).coeff.support,
     (p_st.1, (p_st.2 : ℤ)) = st ∧

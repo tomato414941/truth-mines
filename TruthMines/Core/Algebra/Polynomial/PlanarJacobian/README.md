@@ -14,8 +14,8 @@ the existing planar Jacobian result packages.
   derivation and bracket calculus, universal endomorphism chain rule,
   the injective polynomial embedding and extraction, weighted leading-form
   multiplication, Euler and dehomogenization identities, plus the ordered
-  bracket endpoint comparison of Guccione–Guccione–Valqui, arXiv:1401.1784.
-
+  bracket endpoint comparison of Guccione–Guccione–Valqui, arXiv:1401.1784v3
+  (Remark 1.9, Propositions 1.13 and 2.4, Remark 2.5).
 - [CoordinateChanges](CoordinateChanges.lean): native exchange of the two
   ordinary polynomial variables, Laurent shears and inversion-shears, their
   coefficient, composition, weight-preservation and Jacobian chain-rule
@@ -25,5 +25,5 @@ The generic algebra uses the original Mathlib-backed types and proof
 implementations. Problem-specific polygon regions, the Joseph and
 central-theorem results, special coordinate-cut and normal-form corollaries,
 and exclusion arguments remain in their respective result packages.
-Existing companion endpoint theorems without current consumers are retained
-in the original Joseph result namespace. No new result is claimed by this relocation.
+Companion bracket, endpoint and coordinate-change facts without current
+cross-package callers remain in their original result namespaces. No new result is claimed by this relocation.

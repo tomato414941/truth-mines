@@ -15,14 +15,14 @@ Machine-checked Lean 4 formalization at the actual polynomial-Laurent level
 `L^{(1)} = K[x^{±1}, y]` (`LaurentPolyY K`) and `K[x, y]` (`MvPolynomial (Fin 2) K`) of the
 birational normal-form transformations and reduction steps of Guccione, Guccione, Horruitiner, and
 Valqui (`arXiv:2204.14178`, Proposition 4.3, root-corner `(8, 28)` at degree pair `(72, 108)`),
-closing the polynomial-Laurent layer (`R14`) and carried parallel-edge parameter hypothesis
+using the shared coordinate changes in Core and closing the polynomial-Laurent layer (`R14`) and carried parallel-edge parameter hypothesis
 (`k_ne2`) left unformalized in McCrary's dependency-closure workspace
 (`doi:10.5281/zenodo.24646113`, `gghv_full_s4_2026-11-06.lean`, 2026-11-29):
 
-1. **Variable-swap automorphism `φ₁(x, y) = (y, x)`** (`swapPoly`): involutive `K`-algebra
+1. **Core variable-swap automorphism `φ₁(x, y) = (y, x)`** (`swapPoly`): involutive `K`-algebra
    automorphism of `K[x, y]` swapping `coeffXY` coordinates and negating `jacobianBracket`
    (`[φ₁(P), φ₁(Q)] = -φ₁([P, Q])`), preserving `IsPlanarKellerPair`.
-2. **Laurent shear automorphism `φ_{k, α}(x, y) = (x, y + α x^{-k})`** (`shearAut`): group of
+2. **Core Laurent shear automorphism `φ_{k, α}(x, y) = (x, y + α x^{-k})`** (`shearAut`): group of
    `K`-algebra automorphisms of `L^{(1)} = K[x^{±1}, y]` preserving `laurentBracket`
    (`[φ_{k,α}(P), φ_{k,α}(Q)] = φ_{k,α}([P, Q])`), preserving `(-1, k)`-homogeneous components,
    `vWeight (-1) k`, and `leadForm (-1) k`, and executing the Proposition 4.3 `φ₃ = shearAut 4 α`
@@ -34,7 +34,7 @@ closing the polynomial-Laurent layer (`R14`) and carried parallel-edge parameter
    `{en_{ρ,σ}(P₁), en_{ρ,σ}(Q₁)} = {(-k, 0), (k + 1, 1)}`, shared-direction orthogonality forces
    `k = 1`, `en(P₁) = (-1, 0)`, `en(Q₁) = (2, 1)`, `(ρ, σ) = (-2, 7)`, `v_{-2,7}(P₁) = 2`, and
    `v_{-2,7}(Q₁) = 3` (discharging `k ≠ 2` and all `k > 1` unconditionally).
-4. **Birational inversion-shear automorphism `Φ_c(x, y) = (x^{-1}, x^c y)`** (`invPowAut`):
+4. **Core birational inversion-shear automorphism `Φ_c(x, y) = (x^{-1}, x^c y)`** (`invPowAut`):
    involutive `K`-algebra automorphism of `L^{(1)}` satisfying the exact polynomial-level Jacobian
    chain rule `[Φ_c(P₁), Φ_c(Q₁)] = -x^{c - 2} · Φ_c([P₁, Q₁])` (`laurentBracket_invPowAut`),
    mapping `[P₁, Q₁] = C κ` to `[Φ_4(P₁), Φ_4(Q₁)] = C (-κ) * X ^ 2` at `c = 4` and
@@ -67,6 +67,13 @@ section VariableSwap
 
 variable {K : Type*} [CommRing K]
 
+theorem swapPoly_monomXY (i j : ℕ) (r : K) :
+    swapPoly (monomXY i j r) = monomXY j i r := by
+  unfold swapPoly monomXY
+  change MvPolynomial.rename (Equiv.swap (0 : Fin 2) 1)
+    (MvPolynomial.monomial (xyExp i j) r) = _
+  rw [MvPolynomial.rename_monomial, xyExp_swap_mapDomain]
+
 theorem isPlanarKellerPair_swapPoly {P Q : MvPolynomial (Fin 2) K}
     (h : IsPlanarKellerPair P Q) :
     IsPlanarKellerPair (swapPoly P) (swapPoly Q) := by
@@ -81,6 +88,11 @@ end VariableSwap
 section LaurentShear
 
 variable {K : Type*} [Field K]
+
+@[simp]
+theorem shearAut_XInv (k : ℤ) (α : K) : shearAut k α XInv = XInv := by
+  unfold XInv
+  rw [shearAut_monom, pow_zero, mul_one]
 
 theorem isWeightedHomog_shearAut (k d : ℤ) (α : K) {P : LaurentPolyY K}
     (hP : IsWeightedHomog (-1) k d P) :
@@ -339,6 +351,13 @@ end Prop43EsquinaDetermination
 section InversionShear
 
 variable {K : Type*} [Field K]
+
+@[simp]
+theorem invPowAut_XInv (c : ℤ) : invPowAut c (XInv : LaurentPolyY K) = X := by
+  unfold X XInv
+  rw [invPowAut_monom]
+  have h : c * ((0 : ℕ) : ℤ) - (-1) = 1 := by ring
+  rw [h]
 
 theorem invPowAut_bijective (c : ℤ) :
     Function.Bijective (invPowAut c : LaurentPolyY K → LaurentPolyY K) :=
