@@ -6,7 +6,10 @@ public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Order.Compact
-import Mathlib.Topology.MetricSpace.Sequences
+import Mathlib.Topology.Sequences
+import Mathlib.Analysis.Normed.Group.Real
+import Mathlib.Analysis.Normed.Group.Continuity
+import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.BigOperators
