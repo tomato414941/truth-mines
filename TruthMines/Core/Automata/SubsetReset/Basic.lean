@@ -54,6 +54,14 @@ lemma time_pull (hs : A.IsSynchronizing) (F : Finset Q) (v : List α) :
     exact he _ (A.mem_preimage.mp hz)
   exact (time_le h).trans (by rw [List.length_append, hw, add_comm])
 
+/-- A missing output can be erased before taking a word preimage. -/
+lemma preimage_subset_erase_of_miss {v : List α} {y : Q}
+    (hm : y ∉ A.image univ v) :
+    A.preimage F v ⊆ A.preimage (F.erase y) v := by
+  intro z hz
+  exact A.mem_preimage.mpr (mem_erase.mpr
+    ⟨fun he => hm (A.mem_image.mpr ⟨z, mem_univ _, he⟩), A.mem_preimage.mp hz⟩)
+
 /-- Omitting one element of a pair leaves a preimage merged by the
 omitting word itself. -/
 lemma time_of_miss {v : List α} {y : Q} (hc : F.card ≤ 2)
@@ -64,7 +72,7 @@ lemma time_of_miss {v : List α} {y : Q} (hc : F.card ≤ 2)
     apply time_le (x := A.eval p v)
     have hcard : (F.erase y).card ≤ 1 := by rw [card_erase_of_mem hy]; omega
     have mem (z) (hz : z ∈ A.preimage F v) : A.eval z v ∈ F.erase y :=
-      mem_erase.mpr ⟨fun he => hm (A.mem_image.mpr ⟨z, mem_univ _, he⟩), A.mem_preimage.mp hz⟩
+      A.mem_preimage.mp (preimage_subset_erase_of_miss hm hz)
     exact fun z hz => card_le_one.mp hcard _ (mem _ hz) _ (mem _ hp)
   · apply time_le (x := y)
     exact fun z hz => (h ⟨z, hz⟩).elim

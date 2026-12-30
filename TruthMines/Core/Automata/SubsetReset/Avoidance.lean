@@ -25,8 +25,8 @@ namespace TruthMines.Core.Automata.SubsetReset
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {F : Finset Q} {t T B : ℕ}
 
-lemma card_le_two (hs : A.IsSynchronizing) (h : NoTriple A T) (ht : time A F ≤ T) :
-    F.card ≤ 2 := by
+lemma FiberBound.card_le (h : FiberBound A T B) (hs : A.IsSynchronizing) (ht : time A F ≤ T) :
+    F.card ≤ B := by
   obtain ⟨w, x, hw, he⟩ := realize hs F
   refine le_trans (card_le_card ?_) (h w (hw.le.trans ht) x)
   exact fun z hz => mem_filter.mpr ⟨mem_univ _, he _ hz⟩
@@ -72,7 +72,7 @@ lemma avoid_cell (hs : A.IsSynchronizing) (hc : A.IsStronglyConnected)
       ∑ z ∈ A.preimage F w, p z = 2 := by
     have htime : time A (A.preimage F w) ≤ t :=
       (time_pull hs _ _).trans (Nat.add_le_add hF hw)
-    have hsize := card_le_two hs h (htime.trans (by unfold t; omega))
+    have hsize := FiberBound.card_le (B := 2) h hs (htime.trans (by unfold t; omega))
     have hpos := card_pos.mpr (hno w (by omega))
     rcases (show (A.preimage F w).card = 1 ∨ (A.preimage F w).card = 2 by omega) with h1 | h2
     · obtain ⟨x, he⟩ := card_eq_one.mp h1

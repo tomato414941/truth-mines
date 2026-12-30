@@ -12,7 +12,7 @@ rendezvous proofs, not a new rendezvous bound.
   under the no-triple hypothesis, using the existing Krylov
   short-word stabilization.
 - [Sink](Sink.lean): the common absorption-and-sink-reset argument
-  for any finite fiber cap. The original sharp numerical sink
+  for any finite fiber cap, plus its positive fiber witness shared by SetRendezvous. The original sharp numerical sink
   estimates remain in both Results.
 
 Existing specialized prices, cell covers, and quantitative

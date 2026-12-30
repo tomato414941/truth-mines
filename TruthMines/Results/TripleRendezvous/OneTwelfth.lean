@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import TruthMines.Core.Automata.SubsetReset.Sink
+public import TruthMines.Core.Automata.Compression
 public import TruthMines.Results.TripleRendezvous.Balance
 
 /-!

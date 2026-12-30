@@ -91,20 +91,12 @@ lemma exists_doubled [Nonempty Q] (hsync : A.IsSynchronizing) (hn : 3 ≤ Fintyp
     (hc : #(A.image univ v) + A.maxCorankAtLength L = Fintype.card Q) :
     ∃ x, Doubled A v x := by
   have hpos : 0 < A.maxCorankAtLength L := by
+    obtain ⟨a, p, q, hpq, he⟩ := A.exists_letter_merging_pair hsync (by omega)
     by_contra! hzero
-    have hi (a : α) : Function.Injective fun q => A.step q a := by
-      have hle := A.corank_le_maxCorankAtLength (w := [a]) hL
-      have hcard := card_le_univ (A.image univ [a])
-      have he : #(A.image univ [a]) = #(univ : Finset Q) := by rw [card_univ]; omega
-      exact fun _ _ h => card_image_iff.mp he (mem_univ _) (mem_univ _) h
-    have hinj (w : List α) : Function.Injective fun q => A.eval q w := by
-      induction w with
-      | nil => exact Function.injective_id
-      | cons a w ih => exact ih.comp (hi a)
-    obtain ⟨w, q, hw⟩ := hsync
-    obtain ⟨p, _, z, _, hpz⟩ := one_lt_card.mp
-      (show 1 < #(univ : Finset Q) by rw [card_univ]; omega)
-    exact hpz (hinj w ((hw p).trans (hw z).symm))
+    have hle := A.corank_le_maxCorankAtLength (w := [a]) hL
+    have hcard := card_le_univ (A.image univ [a])
+    have hEq : #(A.image univ [a]) = #(univ : Finset Q) := by rw [card_univ]; omega
+    exact hpq (card_image_iff.mp hEq (mem_univ _) (mem_univ _) he)
   have hlt : #(A.image univ v) < #(univ : Finset Q) := by rw [card_univ]; omega
   obtain ⟨p, _, q, _, hpq, he⟩ := exists_ne_map_eq_of_card_image_lt hlt
   exact ⟨_, p, q, hpq, he, rfl⟩
