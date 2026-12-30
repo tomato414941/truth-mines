@@ -31,14 +31,6 @@ theorem slow_mul (hx : x ∈ slower v (r - rate v y)) (hy : Moderate y) :
   rw [map_mul] at h
   exact lt_sub_iff_add_lt.mp (hx.2 (left_ne_zero_of_mul h))
 
-theorem moderate_sum {a : A → ℕ → K} (ha : ∀ i, Moderate (a i)) :
-    Moderate (∑ i, a i) := by
-  suffices ∀ s : Finset A, Moderate (∑ i ∈ s, a i) from this _
-  intro s
-  induction s using Finset.induction_on with
-  | empty => rw [Finset.sum_empty]; exact Moderate.const 0
-  | insert i s hi ih => rw [Finset.sum_insert hi]; exact (ha i).add ih
-
 def negligible (v : Place K) (u : ℕ → ℕ → K) :=
   ∀ r : ℝ, ∀ᶠ j in atTop, u j ∈ slower v r
 
@@ -99,7 +91,7 @@ theorem stabilizes.sum {a : A → ℕ → K} (ha : ∀ i, Moderate (a i))
     {c : ℕ → A → ℕ → K} (hc : ∀ i, stabilizes v (fun j => c j i)) :
     stabilizes v (fun j => ∑ i, a i * c j i) := by
   choose z hz he using hc
-  refine ⟨_, moderate_sum (fun i => (ha i).mul (hz i)), fun r => ?_⟩
+  refine ⟨_, Moderate.sum (fun i => (ha i).mul (hz i)), fun r => ?_⟩
   filter_upwards [eventually_all.mpr (fun i => (he i).mul (ha i) r)] with j hj
   rw [← Finset.sum_sub_distrib]
   refine Submodule.sum_mem _ (fun i _ => ?_)
