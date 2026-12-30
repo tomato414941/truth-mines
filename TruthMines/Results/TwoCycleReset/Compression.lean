@@ -16,49 +16,12 @@ of the points enter it.
 
 open Finset TruthMines.Core.Automata
 
+open TruthMines.Core.Automata.LetterCycles
+
 namespace TruthMines.Results.TwoCycleReset
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {c : α} {S X Y : Finset Q} {m n K D E L : ℕ}
-
-lemma rotate (H : Cycle A c X) {w : List α} {y : Q}
-    (h : #X < #(S ∩ X) * #(X ∩ A.preimage {y} w)) :
-    ∃ z, z.length ≤ Fintype.card Q + w.length ∧ #(A.image S z) < #S := by
-  let T := S ∩ X
-  let F := A.preimage {y} w
-  let R (i : ℕ) := T.filter (fun x => turn A c x i ∈ F)
-  have he : ∑ i ∈ range #X, #(R i) = #T * #(X ∩ F) := by
-    have hc (i : ℕ) : #(R i) = ∑ x ∈ T, if turn A c x i ∈ F then (1:ℕ) else 0 := by
-      rw [← sum_filter]; simp [R]
-    simp_rw [hc]
-    rw [sum_comm]
-    have hb (x) (hx : x ∈ T) :
-        (∑ i ∈ range #X, if turn A c x i ∈ F then (1:ℕ) else 0) = #(X ∩ F) := by
-      have hh := H.sum_turn (mem_inter.mp hx).2 (fun z => if z ∈ F then (1:ℕ) else 0)
-      rw [hh,← sum_filter,filter_mem_eq_inter]
-      simp
-    rw [sum_congr rfl hb,sum_const,nsmul_eq_mul,Nat.cast_id]
-  have hw : ∃ i ∈ range #X, 1 < #(R i) := by
-    by_contra! hle
-    have hh := sum_le_sum hle
-    rw [he,sum_const,card_range,nsmul_eq_mul,mul_one] at hh
-    exact h.not_ge hh
-  obtain ⟨i,hi,hu⟩ := hw
-  refine ⟨List.replicate i c ++ w,?_,?_⟩
-  · rw [List.length_append,List.length_replicate]
-    exact Nat.add_le_add_right ((mem_range.mp hi).le.trans (card_le_univ _)) _
-  by_contra! hle
-  have hinj := card_image_iff.mp (le_antisymm (A.card_image_le S _) hle)
-  apply hu.not_ge
-  apply card_le_one.mpr
-  intro x hx z hz
-  obtain ⟨hx',hx''⟩ := mem_filter.mp hx
-  obtain ⟨hz',hz''⟩ := mem_filter.mp hz
-  have he₁ := mem_singleton.mp (A.mem_preimage.mp hx'')
-  have he₂ := mem_singleton.mp (A.mem_preimage.mp hz'')
-  apply hinj (mem_inter.mp hx').1 (mem_inter.mp hz').1
-  simp only [Automaton.eval_append]
-  exact he₁.trans he₂.symm
 
 private lemma target {a b t : ℕ} (ht : m ≤ 2*t) (hm : 3 ≤ m) (ha : t ≤ a)
     (han : a ≤ n) (hbn : b ≤ n) (hk : 2*n ≤ K*m) :
