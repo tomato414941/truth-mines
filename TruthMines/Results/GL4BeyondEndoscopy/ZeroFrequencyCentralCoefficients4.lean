@@ -6,6 +6,7 @@ public import TruthMines.Results.GL4BeyondEndoscopy.TrivialTraceDeterminantSlice
 public import TruthMines.Results.GL4BeyondEndoscopy.PrincipalWeylTrace4
 public import TruthMines.Results.GL4BeyondEndoscopy.HeckeShell4
 public import TruthMines.Results.GL4BeyondEndoscopy.QuarticRationalShell4
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! # Exact central spectral coefficients of the two Mellin contours -/
 
@@ -19,6 +20,8 @@ open TruthMines.Core.NumberTheory.Automorphic
 open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 private theorem qBinom_closed123_4 (x : ℂ) (h₁ : 1-x≠0) (h₂ : 1-x^2≠0) (h₃ : 1-x^3≠0)
     (k : ℕ) :

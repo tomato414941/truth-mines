@@ -4,6 +4,7 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 public import TruthMines.Results.HigherRankBeyondEndoscopy.ColonMarkovZeta
 public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-!
 # Analytic Evaluation of the All-Rank Local Averaged Reduced Ideal-Zeta Series
@@ -23,6 +24,8 @@ Deduces from the formal power-series identity `prod_mul_averagedReducedIdealSeri
 noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 
@@ -221,12 +224,12 @@ theorem averagedLocalReducedIdealCoeff_zero {R : Type*}
     refine Finset.prod_eq_one fun r hr => ?_
     rw [Finset.mem_Icc] at hr
     rw [zero_pow (by omega), mul_zero, sub_zero]
-  rw [hr1, one_mul, qBinom_eq_sum_simplex]
+  rw [hr1, one_mul, qBinom]
   let d₀ : Fin ((n - 1) + 1) → ℕ :=
     fun i => if i = 0 then multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c}) else 0
-  have hd₀_mem : d₀ ∈ simplexFinset
-      (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) (n - 1) := by
-    rw [mem_simplexFinset_iff]
+  have hd₀_mem : d₀ ∈ Finset.finAntidiagonal ((n - 1) + 1)
+      (multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {c})) := by
+    rw [Finset.mem_finAntidiagonal]
     rw [Finset.sum_eq_single (0 : Fin ((n - 1) + 1))]
     · simp [d₀]
     · intro i _ hi0
@@ -248,7 +251,7 @@ theorem averagedLocalReducedIdealCoeff_zero {R : Type*}
       funext i
       by_cases hi0 : i = 0
       · subst hi0
-        have hsum_d := (mem_simplexFinset_iff.mp hd)
+        have hsum_d := (Finset.mem_finAntidiagonal.mp hd)
         have htail : ∀ j : Fin ((n - 1) + 1), j ≠ 0 → d j = 0 := by
           intro j hj0
           have hj_nat : (j : ℕ) ≠ 0 := fun h => hj0 (Fin.ext h)
