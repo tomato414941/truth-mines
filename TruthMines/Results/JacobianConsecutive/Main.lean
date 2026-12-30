@@ -12,9 +12,11 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianConsecutive
 
-open MvPolynomial JacobianConjecture
+open MvPolynomial
 
 variable {K : Type*} [Field K] [CharZero K] {P Q : MvPolynomial (Fin 2) K}
 

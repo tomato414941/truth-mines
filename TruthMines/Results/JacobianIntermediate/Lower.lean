@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.JacobianIntermediate.Start
 public import TruthMines.Results.JacobianIntermediate.Fraction
-public import TruthMines.Results.JacobianIntermediate.Bracket
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Calculus
 
 /-!
 # Reducing the second degree by shears over the base
@@ -12,9 +12,11 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianIntermediate
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive
+open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive
 open JacobianDoubleGap (Sharp sharp_exact sharp_one)
 
 noncomputable section

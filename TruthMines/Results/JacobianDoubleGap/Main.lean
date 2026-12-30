@@ -25,9 +25,11 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianDoubleGap
 
-open MvPolynomial JacobianConjecture JacobianDegreeSparsity
+open MvPolynomial JacobianDegreeSparsity
 
 variable {K : Type*} [Field K] [CharZero K] {P Q : MvPolynomial (Fin 2) K}
 

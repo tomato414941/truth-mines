@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Rational
 public import TruthMines.Results.DigitIndependence.Rational
 
 /-!
@@ -13,9 +14,11 @@ is then small enough for the noncancellation theorem.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.LowComplexityNumbers
 
-open Core.NumberTheory Arith MahlerPeriods Real
+open Core.NumberTheory Arith Real
 
 variable {D H C W e : ℝ} {m n : ℕ}
 
@@ -37,10 +40,8 @@ theorem choose_scale (hD : 0 < D) (hH : 0 < H) (hm : 1 ≤ (m:ℝ))
 
 private theorem lower_bound {q : ℚ} (hq : q ≠ 0) (hh : height q ≤ n) :
     scale (-1) n ≤ |(q:ℝ)| := by
-  rw [height_eq,Module.finrank_self,Nat.cast_one,div_one,Rat.logHeight₁_eq_log_max] at hh
   have hp := q.den_pos
-  have hd := (log_le_iff_le_exp (by positivity : 0 < (q.den:ℝ))).mp
-    ((log_le_log (by positivity) (Nat.cast_le.mpr (le_max_right q.num.natAbs q.den))).trans hh)
+  have hd := (height_rat_num_den_bounds q).2.trans (exp_le_exp.mpr hh)
   have hq' := Int.one_le_abs (show q.num ≠ 0 by simpa)
   rw [scale,neg_one_mul,exp_neg,Rat.cast_def,abs_div,
     abs_of_nonneg (Nat.cast_nonneg (α := ℝ) q.den),← one_div]
