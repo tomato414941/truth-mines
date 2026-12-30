@@ -1,6 +1,9 @@
 module
 
 public import TruthMines.Results.Cobham.Sequences
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.Spec
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
 
 /-!
 # The cost of testing a basis of shifted blocks
@@ -16,8 +19,12 @@ noncomputable section
 
 namespace TruthMines.Cobham
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open LacunarySeries Filter Real
+open Filter Real
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
 
@@ -153,7 +160,7 @@ theorem basis_upper [Nonempty J] {v : J → ℕ → K} (hi : LinearIndependent K
   obtain ⟨S,hS⟩ := common_marks ht
   let σ := algebraMap K ℂ
   let w := evaluation S σ
-  have hm := matrix_forms (escapes hi) scale_tendsto hB hHt w σ (fun _ => rfl)
+  have hm := matrix_forms (escapes hi) scale_tendsto hB hHt w σ (fun x => (abv_evaluation S σ x).symm)
     M hM h zero_lt_one A a
   filter_upwards [hm] with n hn
   refine ⟨fun j => norm_pos_iff.mp (hn.1 j), ?_⟩

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.LacunarySeries.Statement
-public import TruthMines.Results.LacunarySeries.Places
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Algebra.Module.Submodule.Union
 
@@ -18,6 +18,8 @@ the whole family satisfies multiplicative relations.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

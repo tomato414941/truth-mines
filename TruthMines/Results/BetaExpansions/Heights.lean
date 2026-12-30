@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BetaExpansions.Local
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Logarithmic height of remainders
@@ -16,8 +17,10 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.BetaExpansions
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open LacunarySeries Filter Real
+open Filter Real
 open scoped Classical Topology
 
 variable {K : Type} [Field K] [NumberField K] [Algebra K ℂ] [Sampling]

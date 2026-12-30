@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.IndependentBases.Pivot
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Finite places of the monomial square
@@ -14,10 +15,12 @@ noncomputable section
 
 namespace TruthMines.IndependentBases
 
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
 open Core.NumberTheory Arith Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open LacunarySeries Core.NumberTheory.Transcendence.CurvePeriods
+open Core.NumberTheory.Transcendence.CurvePeriods
 
 namespace Grid
 

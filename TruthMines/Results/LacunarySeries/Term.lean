@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Results.LacunarySeries.Coordinates
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+public import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodDefs
+public import Mathlib.Order.Filter.Ultrafilter.Basic
 
 /-!
 # Products in a moving window of exponents
@@ -15,6 +17,8 @@ factor can vanish and is charged separately.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods

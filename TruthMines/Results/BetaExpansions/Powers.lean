@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.Cobham.Transfer
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Comparing powers at two contracting places
@@ -18,7 +19,9 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory Arith Cobham LacunarySeries Filter Real
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
+
+open Core.NumberTheory Arith Cobham Filter Real
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] [Sampling] {α : K}

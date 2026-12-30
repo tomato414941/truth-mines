@@ -11,13 +11,14 @@ public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.H
 A summand is a small-height factor times a product of powers of the bases.
 At unmarked places all the bases have absolute value one. Both the defect
 in the product formula on the marked places and the part of the projective
-height lost there can be charged to the small-height factors.
+height lost there can be charged to the small-height factors. The indexed common-factor estimate specializes
+to independent factors by taking the index map to be the identity.
 -/
 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.LacunarySeries
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods
@@ -165,13 +166,6 @@ theorem projHt_outside_factors {A : Type} [Fintype A] {x u : d → K} {c : A →
     rw [hi]
     exact log_le_log (supNormAt_pos v hx) (le_max_left _ _)
 
-/-- Removing the marked places from the height costs at most the sum of
-the heights of the factors left after the units are stripped off. -/
-theorem projHt_outside {x c u : d → K} (hx : x ≠ 0) (hcu : ∀ j, x j = c j * u j)
-    (hu : ∀ j, Supported S (u j)) :
-    projHt x - ∑ v : S, v.val.weight * log (supNormAt v.val x) ≤ ∑ j, height (c j) :=
-  projHt_outside_factors hx id hcu hu
-
 theorem exists_marks {ι : Type} [Finite ι] {u : ι → K} (hu : ∀ i, u i ≠ 0) :
     ∃ S : Marks K, ∀ i, Supported S (u i) := by
   have h : ∀ᶠ v : FinPlace K in cofinite, ∀ i, (Place.fin v).abv (u i) = 1 :=
@@ -184,4 +178,4 @@ theorem exists_marks {ι : Type} [Finite ι] {u : ι → K} (hu : ∀ i, u i ≠
     have h' : w ∉ hf.toFinset := hv
     exact (not_not.mp (mt hf.mem_toFinset.mpr h')) i
 
-end TruthMines.LacunarySeries
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights

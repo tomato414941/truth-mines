@@ -6,6 +6,7 @@ public import TruthMines.Results.LacunarySeries.CollisionTransfer
 public import TruthMines.Results.LacunarySeries.Offsets
 public import TruthMines.Results.LacunarySeries.Minimal
 public import TruthMines.Results.LacunarySeries.Rays
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Local linear constraints from a relation of least degree
@@ -20,6 +21,8 @@ derivatives, with the same coefficients for all scales.
 noncomputable section
 
 namespace TruthMines.LacunarySeries
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
 open TruthMines.Core.NumberTheory
 open Arith Transcendence.CurvePeriods
