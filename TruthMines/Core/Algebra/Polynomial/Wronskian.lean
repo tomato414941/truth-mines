@@ -46,23 +46,26 @@ theorem eq_C_mul_of_derivative_wronskian {u v : Polynomial K} (hv : v ≠ 0)
       apply mul_right_cancel₀ (mul_ne_zero hlp hlq)
       linear_combination hcoeff
     exact_mod_cast hK
-  let c : K := u.coeff v.natDegree / v.coeff v.natDegree
-  refine ⟨c, ?_⟩
-  by_contra hne
-  let r : Polynomial K := u - Polynomial.C c * v
-  have hr_ne : r ≠ 0 := sub_ne_zero.mpr hne
-  have hrw : r.derivative * v = r * v.derivative := by
-    dsimp [r]
-    rw [map_sub, Polynomial.derivative_C_mul, sub_mul, sub_mul, hw]
-    ring
-  have hrdeg : r.natDegree = v.natDegree := eq_deg hr_ne hv hrw
-  have htop0 : r.coeff v.natDegree = 0 := by
-    dsimp [r, c]
-    rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_natDegree]
-    have hlv : v.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hv
-    rw [div_mul_cancel₀ _ hlv, sub_self]
-  rw [← hrdeg] at htop0
-  exact (Polynomial.leadingCoeff_ne_zero.mpr hr_ne) htop0
+  by_cases hu : u = 0
+  · exact ⟨0, by simp [hu]⟩
+  · have hdeg : u.natDegree = v.natDegree := eq_deg hu hv hw
+    let c : K := u.coeff v.natDegree / v.coeff v.natDegree
+    refine ⟨c, ?_⟩
+    by_contra hne
+    let r : Polynomial K := u - Polynomial.C c * v
+    have hr_ne : r ≠ 0 := sub_ne_zero.mpr hne
+    have hrw : r.derivative * v = r * v.derivative := by
+      dsimp [r]
+      rw [map_sub, Polynomial.derivative_C_mul, sub_mul, sub_mul, hw]
+      ring
+    have hrdeg : r.natDegree = v.natDegree := eq_deg hr_ne hv hrw
+    have htop0 : r.coeff v.natDegree = 0 := by
+      dsimp [r, c]
+      rw [Polynomial.coeff_sub, Polynomial.coeff_C_mul, Polynomial.coeff_natDegree]
+      have hlv : v.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hv
+      rw [div_mul_cancel₀ _ hlv, sub_self]
+    rw [← hrdeg] at htop0
+    exact (Polynomial.leadingCoeff_ne_zero.mpr hr_ne) htop0
 
 private theorem not_dvd_derivative_of_irreducible {p : Polynomial K} (hp : Irreducible p) :
     ¬ (p ∣ p.derivative) := by
