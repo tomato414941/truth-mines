@@ -1065,7 +1065,8 @@ theorem brouwer_fixed_point_unitCube {d : ℕ} {f : (Fin d → ℝ) → (Fin d �
     hK_comp.tendsto_subseq (fun m => by rw [hK_eq]; exact hxm_mem m)
   have hxStar : ∀ i, xStar i ∈ Icc (0 : ℝ) 1 := by rwa [hK_eq] at hxStar_K
   have hδ_lim : Tendsto (fun n : ℕ => δ (φ n)) atTop (𝓝 0) := by
-    refine squeeze_zero (fun n => (hδ_pos (φ n)).le) (fun n => ?_)
+    refine squeeze_zero (g := fun n : ℕ => (1 : ℝ) / ((n + 1 : ℕ) : ℝ))
+      (fun n => (hδ_pos (φ n)).le) (fun n => ?_)
       (by simpa only [Nat.cast_add, Nat.cast_one] using
         (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)))
     dsimp [δ]
