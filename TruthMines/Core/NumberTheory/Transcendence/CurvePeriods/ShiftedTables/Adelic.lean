@@ -46,11 +46,6 @@ variable {K} {I J A : Type} [Fintype I] [Fintype J] [Fintype A] [Sampling]
 
 def lin (b : J → ℂ) (v : J → K) : ℂ := ∑ j, b j * algebraMap K ℂ (v j)
 
-omit [Sampling] in
-theorem lin_map (b v : J → K) :
-    lin (algebraMap K ℂ ∘ b) v = algebraMap K ℂ (∑ j, b j * v j) := by
-  simp [lin]
-
 omit [Algebra K ℂ] in
 private theorem proj_bound [Nonempty J] {v : J → ℕ → K}
     (hi : LinearIndependent K (atScale ∘ v)) (hv : ∀ j, Moderate (v j)) :

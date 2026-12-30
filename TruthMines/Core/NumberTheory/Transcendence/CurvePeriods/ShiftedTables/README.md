@@ -12,12 +12,18 @@ specialized to that scale; `moderate_iff` gives exactly the original
 positive eventual linear-height bound. The existing native height-growth
 operations supply addition, multiplication, constants, negation and
 inversion, without separate estimates in the Result packages.
+The existing natural-sequence constructor `Arith.natScale` belongs to
+the older complex-algebra scale model in `Arith/Scale/Basic`. Importing
+that model together with the generic residue scale causes a pre-existing
+`ExpScale.mildRing` declaration collision. The sampling specialization
+therefore retains its original lightweight `ExpScale` constructor
+instead of importing the unrelated older model.
 
 * [Sequences](Sequences.lean): sampling germs, S-unit shifts, common marks
   and finite total height bounds.
 * [ShiftSpace](ShiftSpace.lean) and [GermBasis](GermBasis.lean): shifted
   submodules, finite shift extraction, independent germ bases and stable
-  product rank using the shared polynomial-growth lemma.
+  product rank using the shared [polynomial-growth lemma](../../../../Analysis/PolynomialGrowth.lean).
 * [Tables](Tables.lean): actual multiplication tables with bounded rank
   ratio and finite shifts.
 * [Adelic](Adelic.lean) and [Restrictions](Restrictions.lean): the

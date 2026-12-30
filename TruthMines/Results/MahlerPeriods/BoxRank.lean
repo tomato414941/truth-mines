@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.MahlerPeriods.ResidueFamily
-import TruthMines.Core.Analysis.PolynomialExponentialDecay
+import TruthMines.Core.Analysis.PolynomialGrowth
 
 /-!
 # Stabilizing the extra dimensions

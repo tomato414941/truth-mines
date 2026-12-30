@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Sequences
-import TruthMines.Core.Analysis.PolynomialExponentialDecay
+import TruthMines.Core.Analysis.PolynomialGrowth
 
 /-!
 # Bases of germs of products of shifts
