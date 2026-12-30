@@ -55,7 +55,7 @@ theorem clear_denominator {A : Type} [Fintype A] {x : A → ℕ → K} (hm : ∀
   · refine ⟨A,inferInstance,x,1,hm,hx,coeff_mem (shifts K).one_mem,
       shift_ne (shifts K).one_mem,fun v w p u hu => ?_⟩
     simpa only [mul_one] using hu
-  unfold Free at hx
+  unfold Free FreeOn at hx
   push Not at hx
   obtain ⟨b,hb,he,k,hk⟩ := hx
   obtain ⟨I,hI,z,d,hz,hf,hd,hn,h⟩ := clear_denominator

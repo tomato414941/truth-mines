@@ -54,7 +54,7 @@ theorem no_gap {A : Type} [Fintype A] {x b : A → ℕ → K} {y : ℕ → K}
   intro h
   by_cases hx : Free x
   · exact free_case hm hx hy hb he h
-  unfold Free at hx
+  unfold Free FreeOn at hx
   push Not at hx
   obtain ⟨p,hp,hz,hp'⟩ := hx
   obtain ⟨j,hj,hmax⟩ := pivot w x hp'
