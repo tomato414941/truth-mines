@@ -72,7 +72,7 @@ def FrobergConjectureFiveVariableQuinticsCharZeroAndTwo : Prop :=
   (∀ (K : Type) [Field K], (CharZero K ∨ ringChar K = 2) →
     ∀ r : ℕ, ∃ F : Fin r → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 r j) ∧
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 r j) ∧
   (∀ (K : Type) [Field K], (CharZero K ∨ ringChar K = 2) →
     ∀ r : ℕ, 6 ≤ r →
       ∃ P : MvPolynomial (Fin r × QuinticMonomial) K,
@@ -80,27 +80,27 @@ def FrobergConjectureFiveVariableQuinticsCharZeroAndTwo : Prop :=
         ∀ c : Fin r × QuinticMonomial → K,
           MvPolynomial.eval c P ≠ 0 →
           ∀ j : ℕ,
-            quotientHilbertFunc (quinticTupleOfCoeffs c) j =
+            hilbert (quinticTupleOfCoeffs c) j =
               frobergPredictedHilbert 5 5 r j)
 
 /-- **Characteristic-Free Fröberg Lexicographic Lower Bound and Boundary Attainment for
 Five-Variable Quintics**:
 over **every** field `K` of arbitrary characteristic `char(K) ≥ 0`:
 1. For every `r ≥ 6`, every homogeneous quintic `r`-tuple `F` in `K[X_0, ..., X_4]` satisfies
-   Fröberg's lexicographic lower bound: at the first degree `j` where `quotientHilbertFunc F` could
-   deviate from `frobergPredictedHilbert 5 5 r`, `frobergPredictedHilbert 5 5 r j ≤ quotientHilbertFunc F j`.
+   Fröberg's lexicographic lower bound: at the first degree `j` where `hilbert F` could
+   deviate from `frobergPredictedHilbert 5 5 r`, `frobergPredictedHilbert 5 5 r j ≤ hilbert F j`.
 2. For every `0 ≤ r ≤ 5` and every `r ≥ 126`, there exists a homogeneous quintic `r`-tuple in
    `K[X_0, ..., X_4]` attaining `frobergPredictedHilbert 5 5 r` in every degree `j : ℕ`. -/
 def FrobergLexicographicBoundAndBoundaryQuinticsAllChar : Prop :=
   (∀ (K : Type) [Field K] (r : ℕ), 6 ≤ r →
     ∀ (F : Fin r → MvPolynomial (Fin 5) K), (∀ i, (F i).IsHomogeneous 5) →
       ∀ j : ℕ,
-        (∀ m < j, quotientHilbertFunc F m = frobergPredictedHilbert 5 5 r m) →
-        frobergPredictedHilbert 5 5 r j ≤ quotientHilbertFunc F j) ∧
+        (∀ m < j, hilbert F m = frobergPredictedHilbert 5 5 r m) →
+        frobergPredictedHilbert 5 5 r j ≤ hilbert F j) ∧
   (∀ (K : Type) [Field K] (r : ℕ), (r ≤ 5 ∨ 126 ≤ r) →
     ∃ F : Fin r → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 r j)
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 r j)
 
 /-! ## Open questions -/
 
@@ -114,7 +114,7 @@ def FrobergConjectureFiveVariableQuinticsOddPositiveChar : Prop :=
     ∀ r : ℕ, 6 ≤ r → r ≤ 125 →
       ∃ F : Fin r → MvPolynomial (Fin 5) K,
         (∀ i, (F i).IsHomogeneous 5) ∧
-        ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 r j
+        ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 r j
 
 /-- **Fröberg's Conjecture for Equal-Degree Sextics in Five Variables (`n = 5, d = 6`,
 Characteristic Zero)**:
@@ -124,7 +124,7 @@ def FrobergConjectureFiveVariableSexticsCharZero : Prop :=
   ∀ (K : Type) [Field K] [CharZero K] (r : ℕ),
     ∃ F : Fin r → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 6) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 6 r j
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 6 r j
 
 end TruthMines.FrobergFiveVariableQuintics
 

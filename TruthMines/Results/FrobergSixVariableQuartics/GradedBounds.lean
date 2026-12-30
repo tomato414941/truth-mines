@@ -90,41 +90,41 @@ theorem card_degSet6 (j : ℕ) :
   card_degSet (n := 6) (by decide) j
 
 theorem finrank_homogSpace (K : Type*) [Field K] (j : ℕ) :
-    Module.finrank K (HomogSpace K j) = Nat.choose (j + 5) 5 :=
+    Module.finrank K (Piece 6 K j) = Nat.choose (j + 5) 5 :=
   finrank_piece (n := 6) (by decide) K j
 
 theorem quotientHilbertFunc_add_finrank {K : Type*} [Field K] {r : ℕ}
     (F : Fin r → MvPolynomial (Fin 6) K) (j : ℕ) :
-    quotientHilbertFunc F j + Module.finrank K (idealHomogSubmodule F j) =
+    hilbert F j + Module.finrank K (part F j) =
       Nat.choose (j + 5) 5 :=
   hilbert_add_finrank (n := 6) (by decide) F j
 
 theorem quotientHilbertFunc_of_lt_four {K : Type*} [Field K] {r : ℕ}
     (F : Fin r → MvPolynomial (Fin 6) K) (hF : ∀ i, (F i).IsHomogeneous 4)
     {j : ℕ} (hj : j < 4) :
-    quotientHilbertFunc F j = Nat.choose (j + 5) 5 :=
+    hilbert F j = Nat.choose (j + 5) 5 :=
   hilbert_of_lt_degree (n := 6) (by decide) F hF hj
 
 theorem finrank_pi_homogSpace (K : Type*) [Field K] (r k : ℕ) :
-    Module.finrank K (Fin r → HomogSpace K k) = r * Nat.choose (k + 5) 5 :=
+    Module.finrank K (Fin r → Piece 6 K k) = r * Nat.choose (k + 5) 5 :=
   finrank_pi_piece (n := 6) (by decide) K r k
 
 theorem macaulayMap_injective_iff_quotientHilbertFunc_eq {K : Type*} [Field K] {r j : ℕ}
     (F : Fin r → MvPolynomial (Fin 6) K) (hF : ∀ i, (F i).IsHomogeneous 4)
     (hj : 4 ≤ j) (hcap : r * Nat.choose (j - 4 + 5) 5 ≤ Nat.choose (j + 5) 5) :
     Function.Injective (macaulayMap F hF j hj) ↔
-      quotientHilbertFunc F j = Nat.choose (j + 5) 5 - r * Nat.choose (j - 4 + 5) 5 :=
+      hilbert F j = Nat.choose (j + 5) 5 - r * Nat.choose (j - 4 + 5) 5 :=
   macaulayMap_injective_iff_hilbert_eq (n := 6) (by decide) F hF hj hcap
 
 /-- **Unconditional Fröberg Lexicographic Lower Bound for Quartics in Six Variables (`r ≥ 7`)**:
 over any field `K` of arbitrary characteristic `char(K) ≥ 0`, for every `r ≥ 7` and every `r`-tuple
-`F` of homogeneous degree-`4` forms in `K[X_0, ..., X_5]`, if `quotientHilbertFunc F m` matches
+`F` of homogeneous degree-`4` forms in `K[X_0, ..., X_5]`, if `hilbert F m` matches
 `frobergPredictedHilbert 6 4 r m` for all `m < j`, then
-`frobergPredictedHilbert 6 4 r j ≤ quotientHilbertFunc F j`. -/
+`frobergPredictedHilbert 6 4 r j ≤ hilbert F j`. -/
 theorem froberg_lex_lower_bound_six_quartics {K : Type*} [Field K] {r : ℕ} (hr : 7 ≤ r)
     (F : Fin r → MvPolynomial (Fin 6) K) (hF : ∀ i, (F i).IsHomogeneous 4)
-    {j : ℕ} (hprev : ∀ m < j, quotientHilbertFunc F m = frobergPredictedHilbert 6 4 r m) :
-    frobergPredictedHilbert 6 4 r j ≤ quotientHilbertFunc F j := by
+    {j : ℕ} (hprev : ∀ m < j, hilbert F m = frobergPredictedHilbert 6 4 r m) :
+    frobergPredictedHilbert 6 4 r j ≤ hilbert F j := by
   by_cases hj4 : j < 4
   · rw [quotientHilbertFunc_of_lt_four F hF hj4, frobergPredictedHilbert_of_lt_four r hj4]
   have hj4' : 4 ≤ j := Nat.not_lt.mp hj4
@@ -200,9 +200,9 @@ theorem froberg_lex_lower_bound_six_quartics {K : Type*} [Field K] {r : ℕ} (hr
           Nat.choose r 2 * Nat.choose (j - 8 + 5) 5 ≤
             Module.finrank K (LinearMap.ker (macaulayMap F hF j hj4')) := by
         have hdom :
-            Module.finrank K (↥(koszulPairs r) → HomogSpace K (j - 8)) =
+            Module.finrank K (↥(koszulPairs r) → Piece 6 K (j - 4 - 4)) =
               Nat.choose r 2 * Nat.choose (j - 8 + 5) 5 := by
-          rw [Module.finrank_pi_fintype]
+          rw [show j - 4 - 4 = j - 8 by omega, Module.finrank_pi_fintype]
           simp [finrank_homogSpace, card_koszulPairs]
         have hrn_k := LinearMap.finrank_range_add_finrank_ker (koszulSecondMap F hF j hj8')
         have hker0 : Module.finrank K (LinearMap.ker (koszulSecondMap F hF j hj8')) = 0 :=
@@ -222,20 +222,20 @@ theorem froberg_lex_lower_bound_six_quartics {K : Type*} [Field K] {r : ℕ} (hr
     rw [hpred]
     exact Nat.zero_le _
 
-/-- **Upper-Bound-to-Exact-Equality Criterion (`r ≥ 7`)**: if `quotientHilbertFunc F j` is bounded
+/-- **Upper-Bound-to-Exact-Equality Criterion (`r ≥ 7`)**: if `hilbert F j` is bounded
 above by `frobergPredictedHilbert 6 4 r j` on `4 ≤ j ≤ q` and vanishes at `q + 1` where
-`frobergUntruncatedCoeff 6 4 r (q + 1) ≤ 0`, then `quotientHilbertFunc F` equals
+`frobergUntruncatedCoeff 6 4 r (q + 1) ≤ 0`, then `hilbert F` equals
 `frobergPredictedHilbert 6 4 r` in **every** degree `j : ℕ`. -/
 theorem quotientHilbertFunc_eq_froberg_of_upper_bounds {K : Type*} [Field K] {r q : ℕ}
     (hr : 7 ≤ r) (F : Fin r → MvPolynomial (Fin 6) K) (hF : ∀ i, (F i).IsHomogeneous 4)
     (hnonpos : frobergUntruncatedCoeff 6 4 r (q + 1) ≤ 0)
-    (hvanish : quotientHilbertFunc F (q + 1) = 0)
-    (hub : ∀ j, 4 ≤ j → j ≤ q → quotientHilbertFunc F j ≤ frobergPredictedHilbert 6 4 r j) :
-    ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 6 4 r j := by
+    (hvanish : hilbert F (q + 1) = 0)
+    (hub : ∀ j, 4 ≤ j → j ≤ q → hilbert F j ≤ frobergPredictedHilbert 6 4 r j) :
+    ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 6 4 r j := by
   intro j
   induction j using Nat.strong_induction_on with
   | h j ih =>
-    have hlb : frobergPredictedHilbert 6 4 r j ≤ quotientHilbertFunc F j :=
+    have hlb : frobergPredictedHilbert 6 4 r j ≤ hilbert F j :=
       froberg_lex_lower_bound_six_quartics hr F hF ih
     by_cases hj4 : j < 4
     · rw [quotientHilbertFunc_of_lt_four F hF hj4, frobergPredictedHilbert_of_lt_four r hj4]
@@ -243,7 +243,7 @@ theorem quotientHilbertFunc_eq_froberg_of_upper_bounds {K : Type*} [Field K] {r 
     by_cases hjq : j ≤ q
     · exact le_antisymm (hub j hj4' hjq) hlb
     · have hjq' : q + 1 ≤ j := by omega
-      have hz1 : quotientHilbertFunc F j = 0 :=
+      have hz1 : hilbert F j = 0 :=
         hilbert_eq_zero_of_ge (by decide) F hvanish hjq'
       have hnot : ¬ (∀ m ≤ j, 0 < frobergUntruncatedCoeff 6 4 r m) := fun hall => by
         have := hall (q + 1) hjq'

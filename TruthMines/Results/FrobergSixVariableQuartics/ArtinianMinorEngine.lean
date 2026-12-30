@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.FrobergSixVariableQuartics.GradedBounds
+public import TruthMines.Core.Algebra.ArtinianMinorEngine.PartialArtinian
 public import TruthMines.Results.FrobergSixVariableQuartics.MinorCertChecker
 
 /-!
@@ -19,7 +20,7 @@ This module bridges the 24-bit packed `GF(2)` binary-search-tree certificate che
    `verifyMinorCert s j m forms bTree bst cTree = true` certifies an `m × m` integer Macaulay
    submatrix `N_ℤ` with `B · N_{ZMod 2} = 1`, hence odd integer determinant `det N_ℤ`, forcing
    `det N_K ≠ 0` over every field `K` with `CharZero K ∨ ringChar K = 2` and bounding
-   `quotientHilbertFunc (artinianWitnessForms K forms s) j ≤ |A_j| - m`.
+   `hilbert (artinianWitnessForms K forms s) j ≤ |A_j| - m`.
 3. **One-Example-to-Principal-Zariski-Open Theorem (`zariski_open_froberg_of_witness`)**:
    Extracts nonsingular maximal minors via Schur-complement induction (`Matrix.det_fromBlocks₁₁`)
    to construct a nonzero universal determinant-product polynomial
@@ -343,286 +344,19 @@ theorem verifyColTree_spec (s jSub : ℕ) (forms : BTree (List (Mon6 × ℕ)))
 
 noncomputable section
 
-/-- Degree-`j` exponent tuples with `d k ≤ 3` on the first `r` variables. -/
-def partialArtinianExponents6 (r j : ℕ) : Finset (Fin 6 →₀ ℕ) :=
-  (homogExponents6 j).filter fun d => ∀ k : Fin 6, k.1 < r → d k ≤ 3
-
-theorem mem_partialArtinianExponents6 {r j : ℕ} (d : Fin 6 →₀ ℕ) :
-    d ∈ partialArtinianExponents6 r j ↔
-      d.degree = j ∧ ∀ k : Fin 6, k.1 < r → d k ≤ 3 := by
-  simp [partialArtinianExponents6, mem_homogExponents6]
-
-/-- Monomial regular sequence `(X_0^4, ..., X_{r-1}^4)` for `r ≤ 6`. -/
-def pureFourthForms (K : Type*) [Field K] (r : ℕ) (hr : r ≤ 6) :
-    Fin r → MvPolynomial (Fin 6) K :=
-  fun i => (MvPolynomial.X (⟨i.1, lt_of_lt_of_le i.2 hr⟩ : Fin 6)) ^ 4
-
-theorem pureFourthForms_isHomogeneous (K : Type*) [Field K] (r : ℕ) (hr : r ≤ 6) :
-    ∀ i, (pureFourthForms K r hr i).IsHomogeneous 4 :=
-  fun i => MvPolynomial.isHomogeneous_X_pow (⟨i.1, lt_of_lt_of_le i.2 hr⟩ : Fin 6) 4
-
-/-- Coefficient restriction `HomogSpace K j →ₗ[K] (partialArtinianExponents6 r j → K)`. -/
-def partialArtinianProj (K : Type*) [Field K] (r j : ℕ) :
-    HomogSpace K j →ₗ[K] (↥(partialArtinianExponents6 r j) → K) where
-  toFun p d := (p : MvPolynomial (Fin 6) K).coeff d.1
-  map_add' p₁ p₂ := by
-    funext d
-    exact map_add (MvPolynomial.coeffAddMonoidHom d.1)
-      (p₁ : MvPolynomial (Fin 6) K) (p₂ : MvPolynomial (Fin 6) K)
-  map_smul' c p := by funext d; simp
-
-theorem partialArtinianProj_surjective (K : Type*) [Field K] (r j : ℕ) :
-    Function.Surjective (partialArtinianProj K r j) := by
-  intro f
-  let poly : MvPolynomial (Fin 6) K :=
-    ∑ d ∈ (partialArtinianExponents6 r j).attach, MvPolynomial.monomial d.1 (f d)
-  have hpoly : poly ∈ MvPolynomial.homogeneousSubmodule (Fin 6) K j := by
-    rw [MvPolynomial.mem_homogeneousSubmodule]
-    refine MvPolynomial.IsHomogeneous.sum _ _ _ fun d _ => ?_
-    have hd := (mem_partialArtinianExponents6 d.1).mp d.2
-    exact MvPolynomial.isHomogeneous_monomial (f d) hd.1
-  refine ⟨⟨poly, hpoly⟩, ?_⟩
-  funext d₀
-  change poly.coeff d₀.1 = f d₀
-  dsimp only [poly]
-  rw [MvPolynomial.coeff_sum]
-  have hite : ∀ d ∈ (partialArtinianExponents6 r j).attach,
-      (MvPolynomial.monomial d.1 (f d)).coeff d₀.1 = if d = d₀ then f d₀ else 0 := by
-    intro d _
-    rw [MvPolynomial.coeff_monomial]
-    by_cases hd : d = d₀
-    · subst hd; simp
-    · have hne : d.1 ≠ d₀.1 := fun h => hd (Subtype.ext h)
-      simp [hd, hne]
-  rw [Finset.sum_congr rfl hite, Finset.sum_ite_eq' _ d₀]
-  have hmem : d₀ ∈ (partialArtinianExponents6 r j).attach := Finset.mem_attach _ d₀
-  exact ite_eq_left_of_eq_true _ _ (eq_true hmem)
-
-theorem ker_partialArtinianProj_eq (K : Type*) [Field K] {r : ℕ} (hr : r ≤ 6) (j : ℕ) :
-    LinearMap.ker (partialArtinianProj K r j) =
-      idealHomogSubmodule (pureFourthForms K r hr) j := by
-  ext p
-  simp only [LinearMap.mem_ker, mem_part]
-  constructor
-  · intro hker
-    have hp_hom : (p : MvPolynomial (Fin 6) K).IsHomogeneous j := p.2
-    rw [← MvPolynomial.homogeneousComponent_eq_self hp_hom, MvPolynomial.homogeneousComponent_apply]
-    refine Ideal.sum_mem _ fun d hd => ?_
-    simp only [Finset.mem_filter] at hd
-    by_cases hpart : d ∈ partialArtinianExponents6 r j
-    · have hzero : (p : MvPolynomial (Fin 6) K).coeff d = 0 :=
-        congrFun hker ⟨d, hpart⟩
-      rw [hzero, map_zero]
-      exact Ideal.zero_mem _
-    · rw [mem_partialArtinianExponents6] at hpart
-      have hex : ∃ k : Fin 6, k.1 < r ∧ 4 ≤ d k := by
-        by_contra hno
-        apply hpart
-        refine ⟨hd.2, fun k hkr => ?_⟩
-        by_contra hgt
-        exact hno ⟨k, hkr, by omega⟩
-      rcases hex with ⟨k, hkr, hdk⟩
-      let d' : Fin 6 →₀ ℕ := d - Finsupp.single k 4
-      have hd'_add : Finsupp.single k 4 + d' = d := by
-        ext i
-        simp only [d', Finsupp.coe_add, Finsupp.coe_tsub, Pi.add_apply, Pi.sub_apply,
-          Finsupp.single_apply]
-        by_cases hik : k = i
-        · subst hik; simp; omega
-        · simp [hik]
-      have hfac : MvPolynomial.monomial d ((p : MvPolynomial (Fin 6) K).coeff d) =
-          MvPolynomial.monomial d' ((p : MvPolynomial (Fin 6) K).coeff d) *
-            pureFourthForms K r hr ⟨k.1, hkr⟩ := by
-        have hk_eq : (⟨k.1, lt_of_lt_of_le hkr hr⟩ : Fin 6) = k := Fin.ext rfl
-        simp only [pureFourthForms, hk_eq, MvPolynomial.X_pow_eq_monomial,
-          MvPolynomial.monomial_mul_monomial, mul_one, add_comm d' (Finsupp.single k 4), hd'_add]
-      rw [hfac]
-      exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨⟨k.1, hkr⟩, rfl⟩)
-  · intro hp
-    rw [Ideal.mem_span_range_iff_exists_fun] at hp
-    rcases hp with ⟨c, hc⟩
-    funext d
-    change (p : MvPolynomial (Fin 6) K).coeff d.1 = 0
-    rw [← hc, MvPolynomial.coeff_sum]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    let ki : Fin 6 := ⟨i.1, lt_of_lt_of_le i.2 hr⟩
-    have hd_le : d.1 ki ≤ 3 := ((mem_partialArtinianExponents6 d.1).mp d.2).2 ki i.2
-    rw [mul_comm (c i)]
-    change ((MvPolynomial.X ki ^ 4) * c i).coeff d.1 = 0
-    rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.coeff_monomial_mul']
-    have hnot : ¬ Finsupp.single ki 4 ≤ d.1 := fun hle => by
-      have := hle ki
-      simp at this
-      omega
-    exact ite_eq_right_of_eq_false _ _ (eq_false hnot)
-
-theorem finrank_ker_partialArtinianProj (K : Type*) [Field K] (r j : ℕ) :
-    Module.finrank K (LinearMap.ker (partialArtinianProj K r j)) +
-      (partialArtinianExponents6 r j).card = Nat.choose (j + 5) 5 := by
-  have hrn := LinearMap.finrank_range_add_finrank_ker (partialArtinianProj K r j)
-  have hsurj : LinearMap.range (partialArtinianProj K r j) = ⊤ :=
-    LinearMap.range_eq_top.mpr (partialArtinianProj_surjective K r j)
-  rw [hsurj, finrank_top, Module.finrank_pi, finrank_homogSpace] at hrn
-  simp only [Fintype.card_coe] at hrn
-  omega
-
-theorem quotientHilbertFunc_pureFourthForms (K : Type*) [Field K] {r : ℕ} (hr : r ≤ 6) (j : ℕ) :
-    quotientHilbertFunc (pureFourthForms K r hr) j = (partialArtinianExponents6 r j).card := by
-  have h1 := quotientHilbertFunc_add_finrank (pureFourthForms K r hr) j
-  have h2 := finrank_ker_partialArtinianProj K r j
-  rw [ker_partialArtinianProj_eq K hr j] at h2
-  omega
-
-private theorem frobergUntruncatedCoeff_succ_r (r j : ℕ) :
-    frobergUntruncatedCoeff 6 4 (r + 1) j =
-      frobergUntruncatedCoeff 6 4 r j -
-        if 4 ≤ j then frobergUntruncatedCoeff 6 4 r (j - 4) else 0 := by
-  by_cases hj : j < 4
-  · have hnot : ¬ 4 ≤ j := by omega
-    have hdiv : j / 4 = 0 := Nat.div_eq_of_lt hj
-    simp [frobergUntruncatedCoeff, hdiv, hnot]
-  · have hj4 : 4 ≤ j := Nat.not_lt.mp hj
-    rw [ite_eq_left_of_eq_true _ _ (eq_true hj4)]
-    unfold frobergUntruncatedCoeff
-    dsimp only [Nat.reduceSub]
-    have hdiv : j / 4 = (j - 4) / 4 + 1 := by omega
-    rw [hdiv]
-    conv_lhs => rw [Finset.sum_range_succ']
-    conv_rhs => enter [1]; rw [Finset.sum_range_succ']
-    simp only [pow_zero, Nat.choose_zero_right, one_mul, Nat.zero_mul, Nat.sub_zero]
-    have hcombine :
-        (∑ k ∈ Finset.range ((j - 4) / 4 + 1),
-          (-1 : ℤ) ^ (k + 1) * (Nat.choose (r + 1) (k + 1) : ℤ) *
-            (Nat.choose (j - (k + 1) * 4 + 5) 5 : ℤ)) =
-        (∑ k ∈ Finset.range ((j - 4) / 4 + 1),
-          (-1 : ℤ) ^ (k + 1) * (Nat.choose r (k + 1) : ℤ) *
-            (Nat.choose (j - (k + 1) * 4 + 5) 5 : ℤ)) -
-        (∑ k ∈ Finset.range ((j - 4) / 4 + 1),
-          (-1 : ℤ) ^ k * (Nat.choose r k : ℤ) *
-            (Nat.choose (j - 4 - k * 4 + 5) 5 : ℤ)) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have hsub : j - (k + 1) * 4 = j - 4 - k * 4 := by omega
-      rw [hsub, Nat.choose_succ_succ r k, pow_succ]
-      push_cast
-      ring
-    rw [hcombine]
-    ring
-
-theorem card_partialArtinianExponents6_eq_froberg {r : ℕ} (hr : r ≤ 6) (j : ℕ) :
-    ((partialArtinianExponents6 r j).card : ℤ) = frobergUntruncatedCoeff 6 4 r j := by
-  induction r generalizing j with
-  | zero =>
-    have heq : partialArtinianExponents6 0 j = homogExponents6 j := by
-      ext d
-      simp [partialArtinianExponents6]
-    rw [heq, card_homogExponents6]
-    unfold frobergUntruncatedCoeff
-    rw [Finset.sum_range_succ']
-    have htail :
-        (∑ k ∈ Finset.range (j / 4),
-          (-1 : ℤ) ^ (k + 1) * (Nat.choose 0 (k + 1) : ℤ) *
-            (Nat.choose (j - (k + 1) * 4 + 5) 5 : ℤ)) = 0 :=
-      Finset.sum_eq_zero fun k _ => by simp
-    rw [htail]
-    simp
-  | succ r ih =>
-    have hr_lt : r < 6 := by omega
-    let kr : Fin 6 := ⟨r, hr_lt⟩
-    have hsplit :
-        (partialArtinianExponents6 r j).card =
-          (partialArtinianExponents6 (r + 1) j).card +
-            ((partialArtinianExponents6 r j).filter (fun d => 4 ≤ d kr)).card := by
-      rw [← Finset.card_union_of_disjoint]
-      · congr 1
-        ext d
-        simp only [Finset.mem_union, Finset.mem_filter, mem_partialArtinianExponents6]
-        constructor
-        · intro hd
-          by_cases hle : d kr ≤ 3
-          · left
-            refine ⟨hd.1, fun k hk => ?_⟩
-            by_cases hkr : k.1 < r
-            · exact hd.2 k hkr
-            · have hkeq : k = kr := Fin.ext (by change k.1 = r; omega)
-              rwa [hkeq]
-          · right
-            exact ⟨hd, by omega⟩
-        · rintro (hd | ⟨hd, _⟩)
-          · exact ⟨hd.1, fun k hk => hd.2 k (by omega)⟩
-          · exact hd
-      · rw [Finset.disjoint_left]
-        intro d h1 h2
-        simp only [Finset.mem_filter, mem_partialArtinianExponents6] at h1 h2
-        have hle := h1.2 kr (Nat.lt_succ_self r)
-        omega
-    have hshift :
-        ((partialArtinianExponents6 r j).filter (fun d => 4 ≤ d kr)).card =
-          if 4 ≤ j then (partialArtinianExponents6 r (j - 4)).card else 0 := by
-      split_ifs with hj4
-      · symm
-        refine Finset.card_bij (fun d _ => d + Finsupp.single kr 4)
-          (fun d hd => ?_) (fun d₁ _ d₂ _ h => add_right_cancel h) (fun d hd => ?_)
-        · simp only [Finset.mem_filter, mem_partialArtinianExponents6] at hd ⊢
-          refine ⟨⟨?_, fun k hk => ?_⟩, ?_⟩
-          · rw [map_add, hd.1, Finsupp.degree_single]
-            omega
-          · have hne : kr ≠ k := fun h => by
-              have : r = k.1 := congrArg Fin.val h
-              omega
-            simp [hne, hd.2 k hk]
-          · simp
-        · simp only [Finset.mem_filter, mem_partialArtinianExponents6] at hd
-          let d' : Fin 6 →₀ ℕ := d - Finsupp.single kr 4
-          have hd'_add : d' + Finsupp.single kr 4 = d := by
-            ext i
-            simp only [d', Finsupp.coe_add, Finsupp.coe_tsub, Pi.add_apply, Pi.sub_apply,
-              Finsupp.single_apply]
-            by_cases hik : kr = i
-            · subst hik; simp; have := hd.2; omega
-            · simp [hik]
-          refine ⟨d', ?_, hd'_add⟩
-          rw [mem_partialArtinianExponents6]
-          refine ⟨?_, fun k hk => ?_⟩
-          · have hdeg := congrArg Finsupp.degree hd'_add
-            rw [map_add, Finsupp.degree_single, hd.1.1] at hdeg
-            omega
-          · have hne : kr ≠ k := fun h => by
-              have : r = k.1 := congrArg Fin.val h
-              omega
-            simp [d', hne, hd.1.2 k hk]
-      · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-        intro d hd
-        rw [mem_partialArtinianExponents6] at hd
-        have hle : d kr ≤ d.degree := Finsupp.le_degree kr d
-        omega
-    rw [hshift] at hsplit
-    rw [frobergUntruncatedCoeff_succ_r r j, ← ih (by omega) j]
-    split_ifs with hj4
-    · rw [← ih (by omega) (j - 4)]
-      have hsplitZ :
-          ((partialArtinianExponents6 r j).card : ℤ) =
-            ((partialArtinianExponents6 (r + 1) j).card : ℤ) +
-              ((partialArtinianExponents6 r (j - 4)).card : ℤ) := by
-        rw [ite_eq_left_of_eq_true _ _ (eq_true hj4)] at hsplit
-        exact_mod_cast hsplit
-      linarith
-    · rw [ite_eq_right_of_eq_false _ _ (eq_false hj4), add_zero] at hsplit
-      rw [hsplit, sub_zero]
-
 private def checkArtinianPosUpTo18 : Bool :=
   (List.range 19).all fun j => decide (0 < frobergUntruncatedCoeff 6 4 6 j)
 
 private theorem checkArtinianPosUpTo18_ok : checkArtinianPosUpTo18 = true := by decide
 
 theorem card_partialArtinianExponents6_eq_predicted {r : ℕ} (hr : r ≤ 6) (j : ℕ) :
-    (partialArtinianExponents6 r j).card = frobergPredictedHilbert 6 4 r j := by
+    (partialArtinianExponents 6 4 r j).card = frobergPredictedHilbert 6 4 r j := by
   by_cases hr5 : r ≤ 5
   · have hpos : ∀ m : ℕ, 0 < frobergUntruncatedCoeff 6 4 r m := by
       intro m
-      rw [← card_partialArtinianExponents6_eq_froberg hr m]
-      have hmem : Finsupp.single (5 : Fin 6) m ∈ partialArtinianExponents6 r m := by
-        rw [mem_partialArtinianExponents6]
+      rw [← card_partialArtinianExponents_eq_froberg 6 4 (by decide) (by decide) hr m]
+      have hmem : Finsupp.single (5 : Fin 6) m ∈ partialArtinianExponents 6 4 r m := by
+        rw [mem_partialArtinianExponents 6 4]
         refine ⟨by simp, fun k hk => ?_⟩
         have hne : (5 : Fin 6) ≠ k := fun h => by
           have : 5 = k.1 := congrArg Fin.val h
@@ -631,7 +365,7 @@ theorem card_partialArtinianExponents6_eq_predicted {r : ℕ} (hr : r ≤ 6) (j 
       exact_mod_cast Finset.card_pos.mpr ⟨_, hmem⟩
     unfold frobergPredictedHilbert
     have hall : ∀ m ≤ j, 0 < frobergUntruncatedCoeff 6 4 r m := fun m _ => hpos m
-    rw [ite_eq_left_of_eq_true _ _ (eq_true hall), ← card_partialArtinianExponents6_eq_froberg hr j]
+    rw [ite_eq_left_of_eq_true _ _ (eq_true hall), ← card_partialArtinianExponents_eq_froberg 6 4 (by decide) (by decide) hr j]
     simp
   · have hr6 : r = 6 := by omega
     subst hr6
@@ -642,12 +376,12 @@ theorem card_partialArtinianExponents6_eq_predicted {r : ℕ} (hr : r ≤ 6) (j 
         exact of_decide_eq_true ((List.all_eq_true.mp checkArtinianPosUpTo18_ok) m hmem)
       unfold frobergPredictedHilbert
       rw [ite_eq_left_of_eq_true _ _ (eq_true hall),
-        ← card_partialArtinianExponents6_eq_froberg (le_refl 6) j]
+        ← card_partialArtinianExponents_eq_froberg 6 4 (by decide) (by decide) (le_refl 6) j]
       simp
-    · have hempty : partialArtinianExponents6 6 j = ∅ := by
+    · have hempty : partialArtinianExponents 6 4 6 j = ∅ := by
         rw [Finset.eq_empty_iff_forall_notMem]
         intro d hd
-        rw [mem_partialArtinianExponents6, Finsupp.degree_eq_sum] at hd
+        rw [mem_partialArtinianExponents 6 4, Finsupp.degree_eq_sum] at hd
         have hle18 : ∑ k : Fin 6, d k ≤ ∑ _k : Fin 6, 3 :=
           Finset.sum_le_sum fun k _ => hd.2 k k.isLt
         simp at hle18
@@ -665,9 +399,9 @@ characteristic, `(X_0^4, ..., X_{r-1}^4)` attains `frobergPredictedHilbert 6 4 r
 theorem exists_quartic_witness_of_le_6 (K : Type*) [Field K] {r : ℕ} (hr : r ≤ 6) :
     ∃ F : Fin r → MvPolynomial (Fin 6) K,
       (∀ i, (F i).IsHomogeneous 4) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 6 4 r j :=
-  ⟨pureFourthForms K r hr, pureFourthForms_isHomogeneous K r hr, fun j => by
-    rw [quotientHilbertFunc_pureFourthForms K hr j, card_partialArtinianExponents6_eq_predicted hr j]⟩
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 6 4 r j :=
+  ⟨purePowerForms 6 4 K r hr, purePowerForms_isHomogeneous 6 4 K r hr, fun j => by
+    rw [hilbert_purePowerForms 6 4 (by decide) K hr j, card_partialArtinianExponents6_eq_predicted hr j]⟩
 
 /-- **High-Count Full-Span Attainment (`r ≥ 126`)**: over any field `K` of arbitrary
 characteristic, enumerating all `126` quartic monomials (padded with `0`) attains
@@ -675,7 +409,7 @@ characteristic, enumerating all `126` quartic monomials (padded with `0`) attain
 theorem exists_quartic_witness_of_ge_126 (K : Type*) [Field K] {r : ℕ} (hr : 126 ≤ r) :
     ∃ F : Fin r → MvPolynomial (Fin 6) K,
       (∀ i, (F i).IsHomogeneous 4) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 6 4 r j := by
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 6 4 r j := by
   have hcard : Fintype.card {d : Fin 6 →₀ ℕ | d.degree = 4} = 126 := by
     rw [card_degSet6]
     decide
@@ -690,8 +424,8 @@ theorem exists_quartic_witness_of_ge_126 (K : Type*) [Field K] {r : ℕ} (hr : 1
     split_ifs with h
     · exact MvPolynomial.isHomogeneous_monomial 1 (e ⟨i.1, h⟩).2
     · exact MvPolynomial.isHomogeneous_zero (σ := Fin 6) (R := K) 4
-  have hq4 : quotientHilbertFunc F 4 = 0 := by
-    suffices htop : idealHomogSubmodule F 4 = ⊤ by
+  have hq4 : hilbert F 4 = 0 := by
+    suffices htop : part F 4 = ⊤ by
       have hsum := quotientHilbertFunc_add_finrank F 4
       rw [htop, finrank_top, finrank_homogSpace] at hsum
       omega
@@ -907,16 +641,16 @@ private theorem xorFormTerms_zmod2_sum {m : ℕ} (bTree : BTree ℕ) (bst : RowB
 
 /-- **Soundness of `verifyMinorCert`**: over any field `K` of characteristic `0` or `2`, a
 certified `m × m` minor on pre-validated `forms` bounds
-`quotientHilbertFunc (artinianWitnessForms K forms s) j` above by
-`(partialArtinianExponents6 6 j).card - m`. -/
+`hilbert (artinianWitnessForms K forms s) j` above by
+`(partialArtinianExponents 6 4 6 j).card - m`. -/
 theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2)
     {s j m : ℕ} {forms : BTree (List (Mon6 × ℕ))}
     {bTree : BTree ℕ} {bst : RowBST} {cTree : ColTree}
     (hforms : validQuarticForms forms = true)
     (hcert : verifyMinorCert s j m forms bTree bst cTree = true) :
-    quotientHilbertFunc (artinianWitnessForms K forms s) j ≤
-      (partialArtinianExponents6 6 j).card - m := by
+    hilbert (artinianWitnessForms K forms s) j ≤
+      (partialArtinianExponents 6 4 6 j).card - m := by
   unfold verifyMinorCert at hcert
   cases hvc : verifyColTree s (j - 4) forms bTree bst 0 1 cTree with
   | none =>
@@ -980,15 +714,15 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
       rw [← hmap]
       exact intCast_ne_zero_of_zmod2_ne_zero hchar hdet_Z_mod2
     let F := artinianWitnessForms K forms s
-    let W : Submodule K (↥(partialArtinianExponents6 6 j) → K) :=
-      (idealHomogSubmodule F j).map (partialArtinianProj K 6 j)
-    let rowExp : Fin m → ↥(partialArtinianExponents6 6 j) := fun r =>
+    let W : Submodule K (↥(partialArtinianExponents 6 4 6 j) → K) :=
+      (part F j).map (partialArtinianProj K 6 j)
+    let rowExp : Fin m → ↥(partialArtinianExponents 6 4 6 j) := fun r =>
       ⟨mon6ToFinsupp (bst.atIdx r.1), by
-        rw [mem_partialArtinianExponents6]
+        rw [mem_partialArtinianExponents 6 4]
         have ha := (isArtinianDeg_iff j (bst.atIdx r.1)).mp
           (hbst_at r.1 (Nat.zero_le _) r.2).1
         exact ⟨ha.1, fun k _ => ha.2 k⟩⟩
-    let vSub : Fin m → HomogSpace K j := fun p =>
+    let vSub : Fin m → Piece 6 K j := fun p =>
       ⟨MvPolynomial.monomial (mon6ToFinsupp (colPair p).2) (1 : K) *
         formOfMonList K (forms.getD [] (colPair p).1), by
         rw [MvPolynomial.mem_homogeneousSubmodule]
@@ -998,7 +732,7 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
         have hf : (formOfMonList K (forms.getD [] (colPair p).1)).IsHomogeneous 4 :=
           formOfMonList_isHomogeneous K (BTree.all_getD _ [] rfl forms hforms _)
         simpa [show (j - 4) + 4 = j by omega] using hu.mul hf⟩
-    have hvSub_mem : ∀ p : Fin m, vSub p ∈ idealHomogSubmodule F j := by
+    have hvSub_mem : ∀ p : Fin m, vSub p ∈ part F j := by
       intro p
       rw [mem_part]
       obtain ⟨hfp_lt, _, _⟩ := hcol_spec p.1 (by omega)
@@ -1037,18 +771,18 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
       exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hdet_K hmul)
     have hcard_le_W : m ≤ Module.finrank K W := by
       simpa using hli_w.fintype_card_le_finrank
-    have hker_sub : LinearMap.ker (partialArtinianProj K 6 j) ≤ idealHomogSubmodule F j := by
+    have hker_sub : LinearMap.ker (partialArtinianProj K 6 j) ≤ part F j := by
       rw [ker_partialArtinianProj_eq K (le_refl 6) j]
       intro q hq
       rw [mem_part] at hq ⊢
       refine Ideal.span_mono ?_ hq
       rintro _ ⟨i, rfl⟩
       refine ⟨⟨i.1, by omega⟩, ?_⟩
-      simp [F, artinianWitnessForms, i.isLt, pureFourthForms]
+      simp [F, artinianWitnessForms, i.isLt, purePowerForms 6 4]
     let qMap := W.mkQ.comp (partialArtinianProj K 6 j)
     have hqMap_surj : Function.Surjective qMap :=
       (Submodule.mkQ_surjective W).comp (partialArtinianProj_surjective K 6 j)
-    have hqMap_ker : LinearMap.ker qMap = idealHomogSubmodule F j := by
+    have hqMap_ker : LinearMap.ker qMap = part F j := by
       ext p
       simp only [qMap, LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
         Submodule.Quotient.mk_eq_zero, W, Submodule.mem_map]
@@ -1058,7 +792,7 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
           rw [LinearMap.mem_ker, map_sub, hqp, sub_self]
         have hp_eq : p = (p - q) + q := by abel
         rw [hp_eq]
-        exact (idealHomogSubmodule F j).add_mem (hker_sub hdiff) hq_mem
+        exact (part F j).add_mem (hker_sub hdiff) hq_mem
       · intro hp_mem
         exact ⟨p, hp_mem, rfl⟩
     have hrn_q := LinearMap.finrank_range_add_finrank_ker qMap
@@ -1067,7 +801,7 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
     rw [Module.finrank_pi] at hquot_W
     simp only [Fintype.card_coe] at hquot_W
     have hqf := quotientHilbertFunc_add_finrank F j
-    change quotientHilbertFunc F j ≤ _
+    change hilbert F j ≤ _
     omega
 
 /-! ## Section 4: Schur-Complement Minor Extraction and Principal Zariski Openness -/
@@ -1135,7 +869,7 @@ theorem macaulayEntry_eq_coeff {K : Type*} [Field K] {r : ℕ}
 
 theorem finrank_ideal_eq_span_macaulayCols {K : Type*} [Field K] {r : ℕ}
     (c : Fin r × QuarticMonomial → K) (j : ℕ) (hj : 4 ≤ j) :
-    Module.finrank K (idealHomogSubmodule (quarticTupleOfCoeffs c) j) =
+    Module.finrank K (part (quarticTupleOfCoeffs c) j) =
       Module.finrank K
         (Submodule.span K
           (Set.range fun col : Fin r × ↥(homogExponents6 (j - 4)) =>
@@ -1154,14 +888,14 @@ theorem finrank_ideal_eq_span_macaulayCols {K : Type*} [Field K] {r : ℕ}
 in **every** degree `j : ℕ`. -/
 theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 7 ≤ r)
     (F₀ : Fin r → MvPolynomial (Fin 6) K) (hF₀ : ∀ i, (F₀ i).IsHomogeneous 4)
-    (hwit : ∀ j : ℕ, quotientHilbertFunc F₀ j = frobergPredictedHilbert 6 4 r j) :
+    (hwit : ∀ j : ℕ, hilbert F₀ j = frobergPredictedHilbert 6 4 r j) :
     ∃ P : MvPolynomial (Fin r × QuarticMonomial) K,
       P ≠ 0 ∧
       MvPolynomial.eval (coeffsOfQuarticTuple F₀) P ≠ 0 ∧
       ∀ c : Fin r × QuarticMonomial → K,
         MvPolynomial.eval c P ≠ 0 →
         ∀ j : ℕ,
-          quotientHilbertFunc (quarticTupleOfCoeffs c) j =
+          hilbert (quarticTupleOfCoeffs c) j =
             frobergPredictedHilbert 6 4 r j := by
   obtain ⟨c₀, hc₀_def⟩ : ∃ c₀ : Fin r × QuarticMonomial → K, coeffsOfQuarticTuple F₀ = c₀ :=
     ⟨_, rfl⟩
@@ -1174,11 +908,11 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 7 
         MvPolynomial.eval c₀ Δ ≠ 0 ∧
         ∀ c : Fin r × QuarticMonomial → K,
           MvPolynomial.eval c Δ ≠ 0 →
-          quotientHilbertFunc (quarticTupleOfCoeffs c) j ≤
+          hilbert (quarticTupleOfCoeffs c) j ≤
             frobergPredictedHilbert 6 4 r j := by
     intro j hj4
     obtain ⟨k, hk_def⟩ :
-        ∃ k : ℕ, Module.finrank K (idealHomogSubmodule (quarticTupleOfCoeffs c₀) j) = k :=
+        ∃ k : ℕ, Module.finrank K (part (quarticTupleOfCoeffs c₀) j) = k :=
       ⟨_, rfl⟩
     have hk_sum : frobergPredictedHilbert 6 4 r j + k = Nat.choose (j + 5) 5 := by
       have hq := quotientHilbertFunc_add_finrank (quarticTupleOfCoeffs c₀) j
@@ -1193,7 +927,7 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 7 
         · exact map_zero _) c₀ k
       ((finrank_ideal_eq_span_macaulayCols c₀ j hj4).symm.trans hk_def)
     refine ⟨Δ, hΔ, fun c hc_ne => ?_⟩
-    have hk_le : k ≤ Module.finrank K (idealHomogSubmodule (quarticTupleOfCoeffs c) j) := by
+    have hk_le : k ≤ Module.finrank K (part (quarticTupleOfCoeffs c) j) := by
       rw [finrank_ideal_eq_span_macaulayCols c j hj4]
       exact hbound c hc_ne
     have hqc := quotientHilbertFunc_add_finrank (quarticTupleOfCoeffs c) j
@@ -1213,7 +947,7 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 7 
     rw [map_prod, Finset.prod_ne_zero_iff] at hc_ne
     exact fun j => hc_ne j (Finset.mem_univ j)
   have hub_11 : ∀ j : ℕ, 4 ≤ j → j ≤ 11 →
-      quotientHilbertFunc (quarticTupleOfCoeffs c) j ≤ frobergPredictedHilbert 6 4 r j :=
+      hilbert (quarticTupleOfCoeffs c) j ≤ frobergPredictedHilbert 6 4 r j :=
     fun j hj4 hj11 => hΔ_ub ⟨j, Finset.mem_Icc.mpr ⟨hj4, hj11⟩⟩ c
       (hall_ne ⟨j, Finset.mem_Icc.mpr ⟨hj4, hj11⟩⟩)
   have hex_nonpos : ∃ m ≤ 11, frobergUntruncatedCoeff 6 4 r m ≤ 0 := by
@@ -1245,7 +979,7 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 7 
       have := h m₀ (le_refl m₀)
       omega
     exact ite_eq_right_of_eq_false _ _ (eq_false hnot)
-  have hq_m₀ : quotientHilbertFunc (quarticTupleOfCoeffs c) m₀ = 0 := by
+  have hq_m₀ : hilbert (quarticTupleOfCoeffs c) m₀ = 0 := by
     have := hub_11 m₀ hm₀_ge4 hm₀_le
     omega
   by_cases hm₀_eq4 : m₀ = 4

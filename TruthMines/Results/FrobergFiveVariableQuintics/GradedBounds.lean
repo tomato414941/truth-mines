@@ -87,41 +87,41 @@ theorem card_degSet5 (j : ℕ) :
   card_degSet (n := 5) (by decide) j
 
 theorem finrank_homogSpace (K : Type*) [Field K] (j : ℕ) :
-    Module.finrank K (HomogSpace K j) = Nat.choose (j + 4) 4 :=
+    Module.finrank K (Piece 5 K j) = Nat.choose (j + 4) 4 :=
   finrank_piece (n := 5) (by decide) K j
 
 theorem quotientHilbertFunc_add_finrank {K : Type*} [Field K] {r : ℕ}
     (F : Fin r → MvPolynomial (Fin 5) K) (j : ℕ) :
-    quotientHilbertFunc F j + Module.finrank K (idealHomogSubmodule F j) =
+    hilbert F j + Module.finrank K (part F j) =
       Nat.choose (j + 4) 4 :=
   hilbert_add_finrank (n := 5) (by decide) F j
 
 theorem quotientHilbertFunc_of_lt_five {K : Type*} [Field K] {r : ℕ}
     (F : Fin r → MvPolynomial (Fin 5) K) (hF : ∀ i, (F i).IsHomogeneous 5)
     {j : ℕ} (hj : j < 5) :
-    quotientHilbertFunc F j = Nat.choose (j + 4) 4 :=
+    hilbert F j = Nat.choose (j + 4) 4 :=
   hilbert_of_lt_degree (n := 5) (by decide) F hF hj
 
 theorem finrank_pi_homogSpace (K : Type*) [Field K] (r k : ℕ) :
-    Module.finrank K (Fin r → HomogSpace K k) = r * Nat.choose (k + 4) 4 :=
+    Module.finrank K (Fin r → Piece 5 K k) = r * Nat.choose (k + 4) 4 :=
   finrank_pi_piece (n := 5) (by decide) K r k
 
 theorem macaulayMap_injective_iff_quotientHilbertFunc_eq {K : Type*} [Field K] {r j : ℕ}
     (F : Fin r → MvPolynomial (Fin 5) K) (hF : ∀ i, (F i).IsHomogeneous 5)
     (hj : 5 ≤ j) (hcap : r * Nat.choose (j - 5 + 4) 4 ≤ Nat.choose (j + 4) 4) :
     Function.Injective (macaulayMap F hF j hj) ↔
-      quotientHilbertFunc F j = Nat.choose (j + 4) 4 - r * Nat.choose (j - 5 + 4) 4 :=
+      hilbert F j = Nat.choose (j + 4) 4 - r * Nat.choose (j - 5 + 4) 4 :=
   macaulayMap_injective_iff_hilbert_eq (n := 5) (by decide) F hF hj hcap
 
 /-- **Unconditional Fröberg Lexicographic Lower Bound for Quintics in Five Variables (`r ≥ 6`)**:
 over any field `K` of arbitrary characteristic `char(K) ≥ 0`, for every `r ≥ 6` and every `r`-tuple
-`F` of homogeneous degree-`5` forms in `K[x_1, ..., x_5]`, if `quotientHilbertFunc F m` matches
+`F` of homogeneous degree-`5` forms in `K[x_1, ..., x_5]`, if `hilbert F m` matches
 `frobergPredictedHilbert 5 5 r m` for all `m < j`, then
-`frobergPredictedHilbert 5 5 r j ≤ quotientHilbertFunc F j`. -/
+`frobergPredictedHilbert 5 5 r j ≤ hilbert F j`. -/
 theorem froberg_lex_lower_bound_five_quintics {K : Type*} [Field K] {r : ℕ} (hr : 6 ≤ r)
     (F : Fin r → MvPolynomial (Fin 5) K) (hF : ∀ i, (F i).IsHomogeneous 5)
-    {j : ℕ} (hprev : ∀ m < j, quotientHilbertFunc F m = frobergPredictedHilbert 5 5 r m) :
-    frobergPredictedHilbert 5 5 r j ≤ quotientHilbertFunc F j := by
+    {j : ℕ} (hprev : ∀ m < j, hilbert F m = frobergPredictedHilbert 5 5 r m) :
+    frobergPredictedHilbert 5 5 r j ≤ hilbert F j := by
   by_cases hj5 : j < 5
   · rw [quotientHilbertFunc_of_lt_five F hF hj5, frobergPredictedHilbert_of_lt_five r hj5]
   have hj5' : 5 ≤ j := Nat.not_lt.mp hj5
@@ -197,9 +197,9 @@ theorem froberg_lex_lower_bound_five_quintics {K : Type*} [Field K] {r : ℕ} (h
           Nat.choose r 2 * Nat.choose (j - 10 + 4) 4 ≤
             Module.finrank K (LinearMap.ker (macaulayMap F hF j hj5')) := by
         have hdom :
-            Module.finrank K (↥(koszulPairs r) → HomogSpace K (j - 10)) =
+            Module.finrank K (↥(koszulPairs r) → Piece 5 K (j - 5 - 5)) =
               Nat.choose r 2 * Nat.choose (j - 10 + 4) 4 := by
-          rw [Module.finrank_pi_fintype]
+          rw [show j - 5 - 5 = j - 10 by omega, Module.finrank_pi_fintype]
           simp [finrank_homogSpace, card_koszulPairs]
         have hrn_k := LinearMap.finrank_range_add_finrank_ker (koszulSecondMap F hF j hj10')
         have hker0 : Module.finrank K (LinearMap.ker (koszulSecondMap F hF j hj10')) = 0 :=
@@ -219,20 +219,20 @@ theorem froberg_lex_lower_bound_five_quintics {K : Type*} [Field K] {r : ℕ} (h
     rw [hpred]
     exact Nat.zero_le _
 
-/-- **Upper-Bound-to-Exact-Equality Criterion (`r ≥ 6`)**: if `quotientHilbertFunc F j` is bounded
+/-- **Upper-Bound-to-Exact-Equality Criterion (`r ≥ 6`)**: if `hilbert F j` is bounded
 above by `frobergPredictedHilbert 5 5 r j` on `5 ≤ j ≤ q` and vanishes at `q + 1` where
-`frobergUntruncatedCoeff 5 5 r (q + 1) ≤ 0`, then `quotientHilbertFunc F` equals
+`frobergUntruncatedCoeff 5 5 r (q + 1) ≤ 0`, then `hilbert F` equals
 `frobergPredictedHilbert 5 5 r` in **every** degree `j : ℕ`. -/
 theorem quotientHilbertFunc_eq_froberg_of_upper_bounds {K : Type*} [Field K] {r q : ℕ}
     (hr : 6 ≤ r) (F : Fin r → MvPolynomial (Fin 5) K) (hF : ∀ i, (F i).IsHomogeneous 5)
     (hnonpos : frobergUntruncatedCoeff 5 5 r (q + 1) ≤ 0)
-    (hvanish : quotientHilbertFunc F (q + 1) = 0)
-    (hub : ∀ j, 5 ≤ j → j ≤ q → quotientHilbertFunc F j ≤ frobergPredictedHilbert 5 5 r j) :
-    ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 r j := by
+    (hvanish : hilbert F (q + 1) = 0)
+    (hub : ∀ j, 5 ≤ j → j ≤ q → hilbert F j ≤ frobergPredictedHilbert 5 5 r j) :
+    ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 r j := by
   intro j
   induction j using Nat.strong_induction_on with
   | h j ih =>
-    have hlb : frobergPredictedHilbert 5 5 r j ≤ quotientHilbertFunc F j :=
+    have hlb : frobergPredictedHilbert 5 5 r j ≤ hilbert F j :=
       froberg_lex_lower_bound_five_quintics hr F hF ih
     by_cases hj5 : j < 5
     · rw [quotientHilbertFunc_of_lt_five F hF hj5, frobergPredictedHilbert_of_lt_five r hj5]
@@ -240,7 +240,7 @@ theorem quotientHilbertFunc_eq_froberg_of_upper_bounds {K : Type*} [Field K] {r 
     by_cases hjq : j ≤ q
     · exact le_antisymm (hub j hj5' hjq) hlb
     · have hjq' : q + 1 ≤ j := by omega
-      have hz1 : quotientHilbertFunc F j = 0 :=
+      have hz1 : hilbert F j = 0 :=
         hilbert_eq_zero_of_ge (by decide) F hvanish hjq'
       have hnot : ¬ (∀ m ≤ j, 0 < frobergUntruncatedCoeff 5 5 r m) := fun hall => by
         have := hall (q + 1) hjq'

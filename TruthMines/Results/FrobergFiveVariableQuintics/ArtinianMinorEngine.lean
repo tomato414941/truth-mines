@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.FrobergFiveVariableQuintics.GradedBounds
+public import TruthMines.Core.Algebra.ArtinianMinorEngine.PartialArtinian
 public import TruthMines.Results.FrobergFiveVariableQuintics.MinorCertChecker
 
 /-!
@@ -18,7 +19,7 @@ This module bridges the `GF(2)` binary-search-tree certificate checker
    Proves that `verifyMinorCert s j m forms bTree bst cTree = true` certifies an `m × m` integer
    Macaulay submatrix `N_ℤ` with `B · N_{ZMod 2} = 1`, hence odd integer determinant `det N_ℤ`,
    forcing `det N_K ≠ 0` over every field `K` with `CharZero K ∨ ringChar K = 2` and bounding
-   `quotientHilbertFunc (artinianWitnessForms K forms s) j ≤ |A_j| - m`.
+   `hilbert (artinianWitnessForms K forms s) j ≤ |A_j| - m`.
 3. **One-Example-to-Principal-Zariski-Open Theorem (`zariski_open_froberg_of_witness`)**:
    Extracts nonsingular maximal minors via Schur-complement induction (`Matrix.det_fromBlocks₁₁`)
    to construct a nonzero universal determinant-product polynomial
@@ -378,286 +379,19 @@ theorem verifyColTree_spec (s jSub : ℕ) (forms : BTree (List Mon5))
 
 noncomputable section
 
-/-- Degree-`j` exponent tuples with `d k ≤ 4` on the first `r` variables. -/
-def partialArtinianExponents5 (r j : ℕ) : Finset (Fin 5 →₀ ℕ) :=
-  (homogExponents5 j).filter fun d => ∀ k : Fin 5, k.1 < r → d k ≤ 4
-
-theorem mem_partialArtinianExponents5 {r j : ℕ} (d : Fin 5 →₀ ℕ) :
-    d ∈ partialArtinianExponents5 r j ↔
-      d.degree = j ∧ ∀ k : Fin 5, k.1 < r → d k ≤ 4 := by
-  simp [partialArtinianExponents5, mem_homogExponents5]
-
-/-- Monomial regular sequence `(X_0^5, ..., X_{r-1}^5)` for `r ≤ 5`. -/
-def pureFifthForms (K : Type*) [Field K] (r : ℕ) (hr : r ≤ 5) :
-    Fin r → MvPolynomial (Fin 5) K :=
-  fun i => (MvPolynomial.X (⟨i.1, lt_of_lt_of_le i.2 hr⟩ : Fin 5)) ^ 5
-
-theorem pureFifthForms_isHomogeneous (K : Type*) [Field K] (r : ℕ) (hr : r ≤ 5) :
-    ∀ i, (pureFifthForms K r hr i).IsHomogeneous 5 :=
-  fun i => MvPolynomial.isHomogeneous_X_pow (⟨i.1, lt_of_lt_of_le i.2 hr⟩ : Fin 5) 5
-
-/-- Coefficient restriction `HomogSpace K j →ₗ[K] (partialArtinianExponents5 r j → K)`. -/
-def partialArtinianProj (K : Type*) [Field K] (r j : ℕ) :
-    HomogSpace K j →ₗ[K] (↥(partialArtinianExponents5 r j) → K) where
-  toFun p d := (p : MvPolynomial (Fin 5) K).coeff d.1
-  map_add' p₁ p₂ := by
-    funext d
-    exact map_add (MvPolynomial.coeffAddMonoidHom d.1)
-      (p₁ : MvPolynomial (Fin 5) K) (p₂ : MvPolynomial (Fin 5) K)
-  map_smul' c p := by funext d; simp
-
-theorem partialArtinianProj_surjective (K : Type*) [Field K] (r j : ℕ) :
-    Function.Surjective (partialArtinianProj K r j) := by
-  intro f
-  let poly : MvPolynomial (Fin 5) K :=
-    ∑ d ∈ (partialArtinianExponents5 r j).attach, MvPolynomial.monomial d.1 (f d)
-  have hpoly : poly ∈ MvPolynomial.homogeneousSubmodule (Fin 5) K j := by
-    rw [MvPolynomial.mem_homogeneousSubmodule]
-    refine MvPolynomial.IsHomogeneous.sum _ _ _ fun d _ => ?_
-    have hd := (mem_partialArtinianExponents5 d.1).mp d.2
-    exact MvPolynomial.isHomogeneous_monomial (f d) hd.1
-  refine ⟨⟨poly, hpoly⟩, ?_⟩
-  funext d₀
-  change poly.coeff d₀.1 = f d₀
-  dsimp only [poly]
-  rw [MvPolynomial.coeff_sum]
-  have hite : ∀ d ∈ (partialArtinianExponents5 r j).attach,
-      (MvPolynomial.monomial d.1 (f d)).coeff d₀.1 = if d = d₀ then f d₀ else 0 := by
-    intro d _
-    rw [MvPolynomial.coeff_monomial]
-    by_cases hd : d = d₀
-    · subst hd; simp
-    · have hne : d.1 ≠ d₀.1 := fun h => hd (Subtype.ext h)
-      simp [hd, hne]
-  rw [Finset.sum_congr rfl hite, Finset.sum_ite_eq' _ d₀]
-  have hmem : d₀ ∈ (partialArtinianExponents5 r j).attach := Finset.mem_attach _ d₀
-  exact ite_eq_left_of_eq_true _ _ (eq_true hmem)
-
-theorem ker_partialArtinianProj_eq (K : Type*) [Field K] {r : ℕ} (hr : r ≤ 5) (j : ℕ) :
-    LinearMap.ker (partialArtinianProj K r j) =
-      idealHomogSubmodule (pureFifthForms K r hr) j := by
-  ext p
-  simp only [LinearMap.mem_ker, mem_part]
-  constructor
-  · intro hker
-    have hp_hom : (p : MvPolynomial (Fin 5) K).IsHomogeneous j := p.2
-    rw [← MvPolynomial.homogeneousComponent_eq_self hp_hom, MvPolynomial.homogeneousComponent_apply]
-    refine Ideal.sum_mem _ fun d hd => ?_
-    simp only [Finset.mem_filter] at hd
-    by_cases hpart : d ∈ partialArtinianExponents5 r j
-    · have hzero : (p : MvPolynomial (Fin 5) K).coeff d = 0 :=
-        congrFun hker ⟨d, hpart⟩
-      rw [hzero, map_zero]
-      exact Ideal.zero_mem _
-    · rw [mem_partialArtinianExponents5] at hpart
-      have hex : ∃ k : Fin 5, k.1 < r ∧ 5 ≤ d k := by
-        by_contra hno
-        apply hpart
-        refine ⟨hd.2, fun k hkr => ?_⟩
-        by_contra hgt
-        exact hno ⟨k, hkr, by omega⟩
-      rcases hex with ⟨k, hkr, hdk⟩
-      let d' : Fin 5 →₀ ℕ := d - Finsupp.single k 5
-      have hd'_add : Finsupp.single k 5 + d' = d := by
-        ext i
-        simp only [d', Finsupp.coe_add, Finsupp.coe_tsub, Pi.add_apply, Pi.sub_apply,
-          Finsupp.single_apply]
-        by_cases hik : k = i
-        · subst hik; simp; omega
-        · simp [hik]
-      have hfac : MvPolynomial.monomial d ((p : MvPolynomial (Fin 5) K).coeff d) =
-          MvPolynomial.monomial d' ((p : MvPolynomial (Fin 5) K).coeff d) *
-            pureFifthForms K r hr ⟨k.1, hkr⟩ := by
-        have hk_eq : (⟨k.1, lt_of_lt_of_le hkr hr⟩ : Fin 5) = k := Fin.ext rfl
-        simp only [pureFifthForms, hk_eq, MvPolynomial.X_pow_eq_monomial,
-          MvPolynomial.monomial_mul_monomial, mul_one, add_comm d' (Finsupp.single k 5), hd'_add]
-      rw [hfac]
-      exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨⟨k.1, hkr⟩, rfl⟩)
-  · intro hp
-    rw [Ideal.mem_span_range_iff_exists_fun] at hp
-    rcases hp with ⟨c, hc⟩
-    funext d
-    change (p : MvPolynomial (Fin 5) K).coeff d.1 = 0
-    rw [← hc, MvPolynomial.coeff_sum]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    let ki : Fin 5 := ⟨i.1, lt_of_lt_of_le i.2 hr⟩
-    have hd_le : d.1 ki ≤ 4 := ((mem_partialArtinianExponents5 d.1).mp d.2).2 ki i.2
-    rw [mul_comm (c i)]
-    change ((MvPolynomial.X ki ^ 5) * c i).coeff d.1 = 0
-    rw [MvPolynomial.X_pow_eq_monomial, MvPolynomial.coeff_monomial_mul']
-    have hnot : ¬ Finsupp.single ki 5 ≤ d.1 := fun hle => by
-      have := hle ki
-      simp at this
-      omega
-    exact ite_eq_right_of_eq_false _ _ (eq_false hnot)
-
-theorem finrank_ker_partialArtinianProj (K : Type*) [Field K] (r j : ℕ) :
-    Module.finrank K (LinearMap.ker (partialArtinianProj K r j)) +
-      (partialArtinianExponents5 r j).card = Nat.choose (j + 4) 4 := by
-  have hrn := LinearMap.finrank_range_add_finrank_ker (partialArtinianProj K r j)
-  have hsurj : LinearMap.range (partialArtinianProj K r j) = ⊤ :=
-    LinearMap.range_eq_top.mpr (partialArtinianProj_surjective K r j)
-  rw [hsurj, finrank_top, Module.finrank_pi, finrank_homogSpace] at hrn
-  simp only [Fintype.card_coe] at hrn
-  omega
-
-theorem quotientHilbertFunc_pureFifthForms (K : Type*) [Field K] {r : ℕ} (hr : r ≤ 5) (j : ℕ) :
-    quotientHilbertFunc (pureFifthForms K r hr) j = (partialArtinianExponents5 r j).card := by
-  have h1 := quotientHilbertFunc_add_finrank (pureFifthForms K r hr) j
-  have h2 := finrank_ker_partialArtinianProj K r j
-  rw [ker_partialArtinianProj_eq K hr j] at h2
-  omega
-
-private theorem frobergUntruncatedCoeff_succ_r (r j : ℕ) :
-    frobergUntruncatedCoeff 5 5 (r + 1) j =
-      frobergUntruncatedCoeff 5 5 r j -
-        if 5 ≤ j then frobergUntruncatedCoeff 5 5 r (j - 5) else 0 := by
-  by_cases hj : j < 5
-  · have hnot : ¬ 5 ≤ j := by omega
-    have hdiv : j / 5 = 0 := Nat.div_eq_of_lt hj
-    simp [frobergUntruncatedCoeff, hdiv, hnot]
-  · have hj5 : 5 ≤ j := Nat.not_lt.mp hj
-    rw [ite_eq_left_of_eq_true _ _ (eq_true hj5)]
-    unfold frobergUntruncatedCoeff
-    dsimp only [Nat.reduceSub]
-    have hdiv : j / 5 = (j - 5) / 5 + 1 := by omega
-    rw [hdiv]
-    conv_lhs => rw [Finset.sum_range_succ']
-    conv_rhs => enter [1]; rw [Finset.sum_range_succ']
-    simp only [pow_zero, Nat.choose_zero_right, one_mul, Nat.zero_mul, Nat.sub_zero]
-    have hcombine :
-        (∑ k ∈ Finset.range ((j - 5) / 5 + 1),
-          (-1 : ℤ) ^ (k + 1) * (Nat.choose (r + 1) (k + 1) : ℤ) *
-            (Nat.choose (j - (k + 1) * 5 + 4) 4 : ℤ)) =
-        (∑ k ∈ Finset.range ((j - 5) / 5 + 1),
-          (-1 : ℤ) ^ (k + 1) * (Nat.choose r (k + 1) : ℤ) *
-            (Nat.choose (j - (k + 1) * 5 + 4) 4 : ℤ)) -
-        (∑ k ∈ Finset.range ((j - 5) / 5 + 1),
-          (-1 : ℤ) ^ k * (Nat.choose r k : ℤ) *
-            (Nat.choose (j - 5 - k * 5 + 4) 4 : ℤ)) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have hsub : j - (k + 1) * 5 = j - 5 - k * 5 := by omega
-      rw [hsub, Nat.choose_succ_succ r k, pow_succ]
-      push_cast
-      ring
-    rw [hcombine]
-    ring
-
-theorem card_partialArtinianExponents5_eq_froberg {r : ℕ} (hr : r ≤ 5) (j : ℕ) :
-    ((partialArtinianExponents5 r j).card : ℤ) = frobergUntruncatedCoeff 5 5 r j := by
-  induction r generalizing j with
-  | zero =>
-    have heq : partialArtinianExponents5 0 j = homogExponents5 j := by
-      ext d
-      simp [partialArtinianExponents5]
-    rw [heq, card_homogExponents5]
-    unfold frobergUntruncatedCoeff
-    rw [Finset.sum_range_succ']
-    have htail :
-        (∑ k ∈ Finset.range (j / 5),
-          (-1 : ℤ) ^ (k + 1) * (Nat.choose 0 (k + 1) : ℤ) *
-            (Nat.choose (j - (k + 1) * 5 + 4) 4 : ℤ)) = 0 :=
-      Finset.sum_eq_zero fun k _ => by simp
-    rw [htail]
-    simp
-  | succ r ih =>
-    have hr_lt : r < 5 := by omega
-    let kr : Fin 5 := ⟨r, hr_lt⟩
-    have hsplit :
-        (partialArtinianExponents5 r j).card =
-          (partialArtinianExponents5 (r + 1) j).card +
-            ((partialArtinianExponents5 r j).filter (fun d => 5 ≤ d kr)).card := by
-      rw [← Finset.card_union_of_disjoint]
-      · congr 1
-        ext d
-        simp only [Finset.mem_union, Finset.mem_filter, mem_partialArtinianExponents5]
-        constructor
-        · intro hd
-          by_cases hle : d kr ≤ 4
-          · left
-            refine ⟨hd.1, fun k hk => ?_⟩
-            by_cases hkr : k.1 < r
-            · exact hd.2 k hkr
-            · have hkeq : k = kr := Fin.ext (by change k.1 = r; omega)
-              rwa [hkeq]
-          · right
-            exact ⟨hd, by omega⟩
-        · rintro (hd | ⟨hd, _⟩)
-          · exact ⟨hd.1, fun k hk => hd.2 k (by omega)⟩
-          · exact hd
-      · rw [Finset.disjoint_left]
-        intro d h1 h2
-        simp only [Finset.mem_filter, mem_partialArtinianExponents5] at h1 h2
-        have hle := h1.2 kr (Nat.lt_succ_self r)
-        omega
-    have hshift :
-        ((partialArtinianExponents5 r j).filter (fun d => 5 ≤ d kr)).card =
-          if 5 ≤ j then (partialArtinianExponents5 r (j - 5)).card else 0 := by
-      split_ifs with hj5
-      · symm
-        refine Finset.card_bij (fun d _ => d + Finsupp.single kr 5)
-          (fun d hd => ?_) (fun d₁ _ d₂ _ h => add_right_cancel h) (fun d hd => ?_)
-        · simp only [Finset.mem_filter, mem_partialArtinianExponents5] at hd ⊢
-          refine ⟨⟨?_, fun k hk => ?_⟩, ?_⟩
-          · rw [map_add, hd.1, Finsupp.degree_single]
-            omega
-          · have hne : kr ≠ k := fun h => by
-              have : r = k.1 := congrArg Fin.val h
-              omega
-            simp [hne, hd.2 k hk]
-          · simp
-        · simp only [Finset.mem_filter, mem_partialArtinianExponents5] at hd
-          let d' : Fin 5 →₀ ℕ := d - Finsupp.single kr 5
-          have hd'_add : d' + Finsupp.single kr 5 = d := by
-            ext i
-            simp only [d', Finsupp.coe_add, Finsupp.coe_tsub, Pi.add_apply, Pi.sub_apply,
-              Finsupp.single_apply]
-            by_cases hik : kr = i
-            · subst hik; simp; have := hd.2; omega
-            · simp [hik]
-          refine ⟨d', ?_, hd'_add⟩
-          rw [mem_partialArtinianExponents5]
-          refine ⟨?_, fun k hk => ?_⟩
-          · have hdeg := congrArg Finsupp.degree hd'_add
-            rw [map_add, Finsupp.degree_single, hd.1.1] at hdeg
-            omega
-          · have hne : kr ≠ k := fun h => by
-              have : r = k.1 := congrArg Fin.val h
-              omega
-            simp [d', hne, hd.1.2 k hk]
-      · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-        intro d hd
-        rw [mem_partialArtinianExponents5] at hd
-        have hle : d kr ≤ d.degree := Finsupp.le_degree kr d
-        omega
-    rw [hshift] at hsplit
-    rw [frobergUntruncatedCoeff_succ_r r j, ← ih (by omega) j]
-    split_ifs with hj5
-    · rw [← ih (by omega) (j - 5)]
-      have hsplitZ :
-          ((partialArtinianExponents5 r j).card : ℤ) =
-            ((partialArtinianExponents5 (r + 1) j).card : ℤ) +
-              ((partialArtinianExponents5 r (j - 5)).card : ℤ) := by
-        rw [ite_eq_left_of_eq_true _ _ (eq_true hj5)] at hsplit
-        exact_mod_cast hsplit
-      linarith
-    · rw [ite_eq_right_of_eq_false _ _ (eq_false hj5), add_zero] at hsplit
-      rw [hsplit, sub_zero]
-
 private def checkArtinianPosUpTo20 : Bool :=
   (List.range 21).all fun j => decide (0 < frobergUntruncatedCoeff 5 5 5 j)
 
 private theorem checkArtinianPosUpTo20_ok : checkArtinianPosUpTo20 = true := by decide
 
 theorem card_partialArtinianExponents5_eq_predicted {r : ℕ} (hr : r ≤ 5) (j : ℕ) :
-    (partialArtinianExponents5 r j).card = frobergPredictedHilbert 5 5 r j := by
+    (partialArtinianExponents 5 5 r j).card = frobergPredictedHilbert 5 5 r j := by
   by_cases hr4 : r ≤ 4
   · have hpos : ∀ m : ℕ, 0 < frobergUntruncatedCoeff 5 5 r m := by
       intro m
-      rw [← card_partialArtinianExponents5_eq_froberg hr m]
-      have hmem : Finsupp.single (4 : Fin 5) m ∈ partialArtinianExponents5 r m := by
-        rw [mem_partialArtinianExponents5]
+      rw [← card_partialArtinianExponents_eq_froberg 5 5 (by decide) (by decide) hr m]
+      have hmem : Finsupp.single (4 : Fin 5) m ∈ partialArtinianExponents 5 5 r m := by
+        rw [mem_partialArtinianExponents 5 5]
         refine ⟨by simp, fun k hk => ?_⟩
         have hne : (4 : Fin 5) ≠ k := fun h => by
           have : 4 = k.1 := congrArg Fin.val h
@@ -666,7 +400,7 @@ theorem card_partialArtinianExponents5_eq_predicted {r : ℕ} (hr : r ≤ 5) (j 
       exact_mod_cast Finset.card_pos.mpr ⟨_, hmem⟩
     unfold frobergPredictedHilbert
     have hall : ∀ m ≤ j, 0 < frobergUntruncatedCoeff 5 5 r m := fun m _ => hpos m
-    rw [ite_eq_left_of_eq_true _ _ (eq_true hall), ← card_partialArtinianExponents5_eq_froberg hr j]
+    rw [ite_eq_left_of_eq_true _ _ (eq_true hall), ← card_partialArtinianExponents_eq_froberg 5 5 (by decide) (by decide) hr j]
     simp
   · have hr5 : r = 5 := by omega
     subst hr5
@@ -677,12 +411,12 @@ theorem card_partialArtinianExponents5_eq_predicted {r : ℕ} (hr : r ≤ 5) (j 
         exact of_decide_eq_true ((List.all_eq_true.mp checkArtinianPosUpTo20_ok) m hmem)
       unfold frobergPredictedHilbert
       rw [ite_eq_left_of_eq_true _ _ (eq_true hall),
-        ← card_partialArtinianExponents5_eq_froberg (le_refl 5) j]
+        ← card_partialArtinianExponents_eq_froberg 5 5 (by decide) (by decide) (le_refl 5) j]
       simp
-    · have hempty : partialArtinianExponents5 5 j = ∅ := by
+    · have hempty : partialArtinianExponents 5 5 5 j = ∅ := by
         rw [Finset.eq_empty_iff_forall_notMem]
         intro d hd
-        rw [mem_partialArtinianExponents5, Finsupp.degree_eq_sum] at hd
+        rw [mem_partialArtinianExponents 5 5, Finsupp.degree_eq_sum] at hd
         have hle20 : ∑ k : Fin 5, d k ≤ ∑ _k : Fin 5, 4 :=
           Finset.sum_le_sum fun k _ => hd.2 k k.isLt
         simp at hle20
@@ -700,9 +434,9 @@ characteristic, `(X_0^5, ..., X_{r-1}^5)` attains `frobergPredictedHilbert 5 5 r
 theorem exists_quintic_witness_of_le_5 (K : Type*) [Field K] {r : ℕ} (hr : r ≤ 5) :
     ∃ F : Fin r → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 r j :=
-  ⟨pureFifthForms K r hr, pureFifthForms_isHomogeneous K r hr, fun j => by
-    rw [quotientHilbertFunc_pureFifthForms K hr j, card_partialArtinianExponents5_eq_predicted hr j]⟩
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 r j :=
+  ⟨purePowerForms 5 5 K r hr, purePowerForms_isHomogeneous 5 5 K r hr, fun j => by
+    rw [hilbert_purePowerForms 5 5 (by decide) K hr j, card_partialArtinianExponents5_eq_predicted hr j]⟩
 
 /-- **High-Count Full-Span Attainment (`r ≥ 126`)**: over any field `K` of arbitrary
 characteristic, enumerating all `126` quintic monomials (padded with `0`) attains
@@ -710,7 +444,7 @@ characteristic, enumerating all `126` quintic monomials (padded with `0`) attain
 theorem exists_quintic_witness_of_ge_126 (K : Type*) [Field K] {r : ℕ} (hr : 126 ≤ r) :
     ∃ F : Fin r → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 r j := by
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 r j := by
   have hcard : Fintype.card {d : Fin 5 →₀ ℕ | d.degree = 5} = 126 := by
     rw [card_degSet5]
     decide
@@ -725,8 +459,8 @@ theorem exists_quintic_witness_of_ge_126 (K : Type*) [Field K] {r : ℕ} (hr : 1
     split_ifs with h
     · exact MvPolynomial.isHomogeneous_monomial 1 (e ⟨i.1, h⟩).2
     · exact MvPolynomial.isHomogeneous_zero (σ := Fin 5) (R := K) 5
-  have hq5 : quotientHilbertFunc F 5 = 0 := by
-    suffices htop : idealHomogSubmodule F 5 = ⊤ by
+  have hq5 : hilbert F 5 = 0 := by
+    suffices htop : part F 5 = ⊤ by
       have hsum := quotientHilbertFunc_add_finrank F 5
       rw [htop, finrank_top, finrank_homogSpace] at hsum
       omega
@@ -925,15 +659,15 @@ private theorem xorFormTerms_zmod2_sum {m : ℕ} (bTree : BTree ℕ) (bst : RowB
       rw [Nat.testBit_xor, ← zmod2_indicator_xor]
 
 /-- **Soundness of `verifyMinorCert`**: over any field `K` of characteristic `0` or `2`, a
-certified `m × m` minor bounds `quotientHilbertFunc (artinianWitnessForms K forms s) j` above by
-`(partialArtinianExponents5 5 j).card - m`. -/
+certified `m × m` minor bounds `hilbert (artinianWitnessForms K forms s) j` above by
+`(partialArtinianExponents 5 5 5 j).card - m`. -/
 theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2)
     {s j m : ℕ} {forms : BTree (List Mon5)}
     {bTree : BTree ℕ} {bst : RowBST} {cTree : ColTree}
     (hcert : verifyMinorCert s j m forms bTree bst cTree = true) :
-    quotientHilbertFunc (artinianWitnessForms K forms s) j ≤
-      (partialArtinianExponents5 5 j).card - m := by
+    hilbert (artinianWitnessForms K forms s) j ≤
+      (partialArtinianExponents 5 5 5 j).card - m := by
   unfold verifyMinorCert at hcert
   cases hvc : verifyColTree s (j - 5) forms bTree bst 0 1 cTree with
   | none =>
@@ -996,15 +730,15 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
       rw [← hmap]
       exact intCast_ne_zero_of_zmod2_ne_zero hchar hdet_Z_mod2
     let F := artinianWitnessForms K forms s
-    let W : Submodule K (↥(partialArtinianExponents5 5 j) → K) :=
-      (idealHomogSubmodule F j).map (partialArtinianProj K 5 j)
-    let rowExp : Fin m → ↥(partialArtinianExponents5 5 j) := fun r =>
+    let W : Submodule K (↥(partialArtinianExponents 5 5 5 j) → K) :=
+      (part F j).map (partialArtinianProj K 5 j)
+    let rowExp : Fin m → ↥(partialArtinianExponents 5 5 5 j) := fun r =>
       ⟨mon5ToFinsupp (bst.atIdx r.1), by
-        rw [mem_partialArtinianExponents5]
+        rw [mem_partialArtinianExponents 5 5]
         have ha := (isArtinianDeg_iff j (bst.atIdx r.1)).mp
           (hbst_at r.1 (Nat.zero_le _) r.2).1
         exact ⟨ha.1, fun k _ => ha.2 k⟩⟩
-    let vSub : Fin m → HomogSpace K j := fun p =>
+    let vSub : Fin m → Piece 5 K j := fun p =>
       ⟨MvPolynomial.monomial (mon5ToFinsupp (colPair p).2) (1 : K) *
         formOfMonList K (forms.getD [] (colPair p).1), by
         rw [MvPolynomial.mem_homogeneousSubmodule]
@@ -1015,7 +749,7 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
           formOfMonList_isHomogeneous K
             (BTree.all_getD (fun ts => ts.all (isHomogDeg 5)) [] rfl forms hforms _)
         simpa [show (j - 5) + 5 = j by omega] using hu.mul hf⟩
-    have hvSub_mem : ∀ p : Fin m, vSub p ∈ idealHomogSubmodule F j := by
+    have hvSub_mem : ∀ p : Fin m, vSub p ∈ part F j := by
       intro p
       rw [mem_part]
       obtain ⟨hfp_lt, _, _⟩ := hcol_spec p.1 (by omega)
@@ -1054,19 +788,19 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
       exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hdet_K hmul)
     have hcard_le_W : m ≤ Module.finrank K W := by
       simpa using hli_w.fintype_card_le_finrank
-    -- Compare quotients via `qMap : HomogSpace K j →ₗ[K] ((partialArtinianExponents5 5 j → K) ⧸ W)`
-    have hker_sub : LinearMap.ker (partialArtinianProj K 5 j) ≤ idealHomogSubmodule F j := by
+    -- Compare quotients via `qMap : Piece 5 K j →ₗ[K] ((partialArtinianExponents 5 5 5 j → K) ⧸ W)`
+    have hker_sub : LinearMap.ker (partialArtinianProj K 5 j) ≤ part F j := by
       rw [ker_partialArtinianProj_eq K (le_refl 5) j]
       intro q hq
       rw [mem_part] at hq ⊢
       refine Ideal.span_mono ?_ hq
       rintro _ ⟨i, rfl⟩
       refine ⟨⟨i.1, by omega⟩, ?_⟩
-      simp [F, artinianWitnessForms, i.isLt, pureFifthForms]
+      simp [F, artinianWitnessForms, i.isLt, purePowerForms 5 5]
     let qMap := W.mkQ.comp (partialArtinianProj K 5 j)
     have hqMap_surj : Function.Surjective qMap :=
       (Submodule.mkQ_surjective W).comp (partialArtinianProj_surjective K 5 j)
-    have hqMap_ker : LinearMap.ker qMap = idealHomogSubmodule F j := by
+    have hqMap_ker : LinearMap.ker qMap = part F j := by
       ext p
       simp only [qMap, LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
         Submodule.Quotient.mk_eq_zero, W, Submodule.mem_map]
@@ -1076,7 +810,7 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
           rw [LinearMap.mem_ker, map_sub, hqp, sub_self]
         have hp_eq : p = (p - q) + q := by abel
         rw [hp_eq]
-        exact (idealHomogSubmodule F j).add_mem (hker_sub hdiff) hq_mem
+        exact (part F j).add_mem (hker_sub hdiff) hq_mem
       · intro hp_mem
         exact ⟨p, hp_mem, rfl⟩
     have hrn_q := LinearMap.finrank_range_add_finrank_ker qMap
@@ -1085,7 +819,7 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
     rw [Module.finrank_pi] at hquot_W
     simp only [Fintype.card_coe] at hquot_W
     have hqf := quotientHilbertFunc_add_finrank F j
-    change quotientHilbertFunc F j ≤ _
+    change hilbert F j ≤ _
     omega
 
 /-! ## Section 4: Schur-Complement Minor Extraction and Principal Zariski Openness -/
@@ -1152,7 +886,7 @@ theorem macaulayEntry_eq_coeff {K : Type*} [Field K] {r : ℕ}
 
 theorem finrank_ideal_eq_span_macaulayCols {K : Type*} [Field K] {r : ℕ}
     (c : Fin r × QuinticMonomial → K) (j : ℕ) (hj : 5 ≤ j) :
-    Module.finrank K (idealHomogSubmodule (quinticTupleOfCoeffs c) j) =
+    Module.finrank K (part (quinticTupleOfCoeffs c) j) =
       Module.finrank K
         (Submodule.span K
           (Set.range fun col : Fin r × ↥(homogExponents5 (j - 5)) =>
@@ -1171,14 +905,14 @@ theorem finrank_ideal_eq_span_macaulayCols {K : Type*} [Field K] {r : ℕ}
 in **every** degree `j : ℕ`. -/
 theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 6 ≤ r)
     (F₀ : Fin r → MvPolynomial (Fin 5) K) (hF₀ : ∀ i, (F₀ i).IsHomogeneous 5)
-    (hwit : ∀ j : ℕ, quotientHilbertFunc F₀ j = frobergPredictedHilbert 5 5 r j) :
+    (hwit : ∀ j : ℕ, hilbert F₀ j = frobergPredictedHilbert 5 5 r j) :
     ∃ P : MvPolynomial (Fin r × QuinticMonomial) K,
       P ≠ 0 ∧
       MvPolynomial.eval (coeffsOfQuinticTuple F₀) P ≠ 0 ∧
       ∀ c : Fin r × QuinticMonomial → K,
         MvPolynomial.eval c P ≠ 0 →
         ∀ j : ℕ,
-          quotientHilbertFunc (quinticTupleOfCoeffs c) j =
+          hilbert (quinticTupleOfCoeffs c) j =
             frobergPredictedHilbert 5 5 r j := by
   obtain ⟨c₀, hc₀_def⟩ : ∃ c₀ : Fin r × QuinticMonomial → K, coeffsOfQuinticTuple F₀ = c₀ :=
     ⟨_, rfl⟩
@@ -1191,11 +925,11 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 6 
         MvPolynomial.eval c₀ Δ ≠ 0 ∧
         ∀ c : Fin r × QuinticMonomial → K,
           MvPolynomial.eval c Δ ≠ 0 →
-          quotientHilbertFunc (quinticTupleOfCoeffs c) j ≤
+          hilbert (quinticTupleOfCoeffs c) j ≤
             frobergPredictedHilbert 5 5 r j := by
     intro j hj5
     obtain ⟨k, hk_def⟩ :
-        ∃ k : ℕ, Module.finrank K (idealHomogSubmodule (quinticTupleOfCoeffs c₀) j) = k :=
+        ∃ k : ℕ, Module.finrank K (part (quinticTupleOfCoeffs c₀) j) = k :=
       ⟨_, rfl⟩
     have hk_sum : frobergPredictedHilbert 5 5 r j + k = Nat.choose (j + 4) 4 := by
       have hq := quotientHilbertFunc_add_finrank (quinticTupleOfCoeffs c₀) j
@@ -1210,7 +944,7 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 6 
         · exact map_zero _) c₀ k
       ((finrank_ideal_eq_span_macaulayCols c₀ j hj5).symm.trans hk_def)
     refine ⟨Δ, hΔ, fun c hc_ne => ?_⟩
-    have hk_le : k ≤ Module.finrank K (idealHomogSubmodule (quinticTupleOfCoeffs c) j) := by
+    have hk_le : k ≤ Module.finrank K (part (quinticTupleOfCoeffs c) j) := by
       rw [finrank_ideal_eq_span_macaulayCols c j hj5]
       exact hbound c hc_ne
     have hqc := quotientHilbertFunc_add_finrank (quinticTupleOfCoeffs c) j
@@ -1230,7 +964,7 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 6 
     rw [map_prod, Finset.prod_ne_zero_iff] at hc_ne
     exact fun j => hc_ne j (Finset.mem_univ j)
   have hub_13 : ∀ j : ℕ, 5 ≤ j → j ≤ 13 →
-      quotientHilbertFunc (quinticTupleOfCoeffs c) j ≤ frobergPredictedHilbert 5 5 r j :=
+      hilbert (quinticTupleOfCoeffs c) j ≤ frobergPredictedHilbert 5 5 r j :=
     fun j hj5 hj13 => hΔ_ub ⟨j, Finset.mem_Icc.mpr ⟨hj5, hj13⟩⟩ c
       (hall_ne ⟨j, Finset.mem_Icc.mpr ⟨hj5, hj13⟩⟩)
   have hex_nonpos : ∃ m ≤ 13, frobergUntruncatedCoeff 5 5 r m ≤ 0 := by
@@ -1262,7 +996,7 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 6 
       have := h m₀ (le_refl m₀)
       omega
     exact ite_eq_right_of_eq_false _ _ (eq_false hnot)
-  have hq_m₀ : quotientHilbertFunc (quinticTupleOfCoeffs c) m₀ = 0 := by
+  have hq_m₀ : hilbert (quinticTupleOfCoeffs c) m₀ = 0 := by
     have := hub_13 m₀ hm₀_ge5 hm₀_le
     omega
   by_cases hm₀_eq5 : m₀ = 5

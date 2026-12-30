@@ -86,7 +86,7 @@ private theorem frobergUntruncatedCoeff_five_mono_r {r₁ r₂ j : ℕ}
 /-- Downward & prefix propagation of an injective minor certificate at `(s_max, q)` (`5 ≤ q ≤ 9`):
 certifying an `(s_max * Choose(q - 1, 4))`-minor in `A_q` with strict room
 `(5 + s_max) * Choose(q - 1, 4) < Choose(q + 4, 4)` forces `macaulayMap` injectivity and exact
-Fröberg upper bound `quotientHilbertFunc ≤ frobergPredictedHilbert` for every `s ≤ s_max` and every
+Fröberg upper bound `hilbert ≤ frobergPredictedHilbert` for every `s ≤ s_max` and every
 `5 ≤ j ≤ q`. -/
 theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2)
@@ -97,7 +97,7 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
     (hcap_strict : (5 + s_max) * Nat.choose (q - 5 + 4) 4 < Nat.choose (q + 4) 4)
     (hcert : verifyMinorCert s_max q m_inj forms bTree bst cTree = true)
     {j : ℕ} (hj5 : 5 ≤ j) (hjq : j ≤ q) :
-    quotientHilbertFunc (artinianWitnessForms K forms s) j ≤
+    hilbert (artinianWitnessForms K forms s) j ≤
       frobergPredictedHilbert 5 5 (5 + s) j := by
   have hforms := forms_homog_of_verifyMinorCert hcert
   have hF_max := artinianWitnessForms_isHomogeneous K forms s_max hforms
@@ -111,10 +111,10 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
       5 * Nat.choose (q - 5 + 4) 4 + s_max * Nat.choose (q - 5 + 4) 4 :=
     add_mul 5 s_max _
   have heq_max :
-      quotientHilbertFunc (artinianWitnessForms K forms s_max) q =
+      hilbert (artinianWitnessForms K forms s_max) q =
         Nat.choose (q + 4) 4 - (5 + s_max) * Nat.choose (q - 5 + 4) 4 := by
     omega
-  have hpos_max : 0 < quotientHilbertFunc (artinianWitnessForms K forms s_max) q := by
+  have hpos_max : 0 < hilbert (artinianWitnessForms K forms s_max) q := by
     omega
   have hinj_max : Function.Injective
       (macaulayMap (artinianWitnessForms K forms s_max) hF_max q hq5) :=
@@ -125,11 +125,11 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
     fun i => artinianWitnessForms K forms s_max (Fin.castLE hr_le i)
   have hF' : ∀ i, (F' i).IsHomogeneous 5 := fun i => hF_max (Fin.castLE hr_le i)
   have hcast : F' = artinianWitnessForms K forms s := artinianWitnessForms_castLE K forms hs
-  have hpos_F'_q : 0 < quotientHilbertFunc F' q :=
+  have hpos_F'_q : 0 < hilbert F' q :=
     lt_of_lt_of_le hpos_max
       (hilbert_prefix_ge (by decide) hr_le (artinianWitnessForms K forms s_max) q)
   have hexact_m : ∀ m, 5 ≤ m → m ≤ q →
-      quotientHilbertFunc F' m + (5 + s) * Nat.choose (m - 5 + 4) 4 =
+      hilbert F' m + (5 + s) * Nat.choose (m - 5 + 4) 4 =
         Nat.choose (m + 4) 4 := by
     intro m hm5 hmq
     have hinj_m : Function.Injective (macaulayMap F' hF' m hm5) :=
@@ -148,7 +148,7 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
     · have hm5' : 5 ≤ m := Nat.not_lt.mp hm5
       have hmq : m ≤ q := le_trans hmj hjq
       have hm9 : m ≤ 9 := le_trans hmq hq9
-      have hne0 : quotientHilbertFunc F' m ≠ 0 := fun h0 => by
+      have hne0 : hilbert F' m ≠ 0 := fun h0 => by
         have hq0 := hilbert_eq_zero_of_ge (by decide) F' h0 hmq
         omega
       have hsum_m := hexact_m m hm5' hmq
@@ -163,7 +163,7 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
   omega
 
 /-- Upward & extension propagation of a surjective minor certificate at `(s_min, q1)`:
-certifying an `|A_{q1}|`-minor at `s_min` forces `quotientHilbertFunc = 0` at degree `q1` for
+certifying an `|A_{q1}|`-minor at `s_min` forces `hilbert = 0` at degree `q1` for
 every `s ≥ s_min`. -/
 theorem quotientHilbertFunc_eq_zero_of_surj_cert {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2)
@@ -172,10 +172,10 @@ theorem quotientHilbertFunc_eq_zero_of_surj_cert {K : Type*} [Field K]
     (hs : s_min ≤ s)
     (hm_surj : frobergPredictedHilbert 5 5 5 q1 ≤ m_surj)
     (hcert : verifyMinorCert s_min q1 m_surj forms bTree bst cTree = true) :
-    quotientHilbertFunc (artinianWitnessForms K forms s) q1 = 0 := by
+    hilbert (artinianWitnessForms K forms s) q1 = 0 := by
   have hub := quotientHilbertFunc_le_of_verifyMinorCert (K := K) hchar hcert
   rw [card_partialArtinianExponents5_eq_predicted (le_refl 5) q1] at hub
-  have h0_min : quotientHilbertFunc (artinianWitnessForms K forms s_min) q1 = 0 := by omega
+  have h0_min : hilbert (artinianWitnessForms K forms s_min) q1 = 0 := by omega
   have hpre := hilbert_prefix_ge (by decide) (Nat.add_le_add_left hs 5)
     (artinianWitnessForms K forms s) q1
   rw [artinianWitnessForms_castLE K forms hs, h0_min] at hpre
@@ -188,7 +188,7 @@ private theorem quotientHilbertFunc_le_predicted_of_deg_cert {K : Type*} [Field 
     {bTree : BTree ℕ} {bst : RowBST} {cTree : ColTree}
     (hcert : verifyMinorCert s j m forms bTree bst cTree = true)
     (hbound : frobergPredictedHilbert 5 5 5 j - m ≤ frobergPredictedHilbert 5 5 (5 + s) j) :
-    quotientHilbertFunc (artinianWitnessForms K forms s) j ≤
+    hilbert (artinianWitnessForms K forms s) j ≤
       frobergPredictedHilbert 5 5 (5 + s) j := by
   have hub := quotientHilbertFunc_le_of_verifyMinorCert (K := K) hchar hcert
   rw [card_partialArtinianExponents5_eq_predicted (le_refl 5) j] at hub
@@ -212,7 +212,7 @@ theorem witness_attainment_of_endpoint_block {K : Type*} [Field K]
     (hnonpos : frobergUntruncatedCoeff 5 5 (5 + s) (q + 1) ≤ 0) :
     ∃ F : Fin (5 + s) → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 (5 + s) j := by
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 (5 + s) j := by
   have hforms := forms_homog_of_verifyMinorCert hinj
   have hF := artinianWitnessForms_isHomogeneous K forms s hforms
   refine ⟨artinianWitnessForms K forms s, hF, ?_⟩
@@ -230,7 +230,7 @@ theorem exists_quintic_witness_6 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∃ F : Fin 6 → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 6 j := by
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 6 j := by
   have hforms := forms_homog_of_verifyMinorCert quintics6Deg9Cert_ok
   have hF := artinianWitnessForms_isHomogeneous K quintics6Forms 1 hforms
   refine ⟨artinianWitnessForms K quintics6Forms 1, hF, ?_⟩
@@ -255,7 +255,7 @@ theorem exists_quintic_witness_7 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∃ F : Fin 7 → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 7 j := by
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 7 j := by
   have hforms := forms_homog_of_verifyMinorCert quintics8Deg9InjCert_ok
   have hF := artinianWitnessForms_isHomogeneous K quintics7To8Forms 2 hforms
   refine ⟨artinianWitnessForms K quintics7To8Forms 2, hF, ?_⟩
@@ -276,7 +276,7 @@ theorem exists_quintic_witness_8 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) :
     ∃ F : Fin 8 → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 8 j := by
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 8 j := by
   have hforms := forms_homog_of_verifyMinorCert quintics8Deg9InjCert_ok
   have hF := artinianWitnessForms_isHomogeneous K quintics7To8Forms 3 hforms
   refine ⟨artinianWitnessForms K quintics7To8Forms 3, hF, ?_⟩
@@ -297,7 +297,7 @@ theorem exists_quintic_witness_9_to_125 {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) {s : ℕ} (hs4 : 4 ≤ s) (hs120 : s ≤ 120) :
     ∃ F : Fin (5 + s) → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 (5 + s) j := by
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 (5 + s) j := by
   by_cases hs5 : s ≤ 5
   · have hnp : frobergUntruncatedCoeff 5 5 (5 + s) 10 ≤ 0 := by
       have hc : s = 4 ∨ s = 5 := by omega
@@ -347,7 +347,7 @@ theorem exists_five_variable_quintic_froberg_witness {K : Type*} [Field K]
     (hchar : CharZero K ∨ ringChar K = 2) (r : ℕ) :
     ∃ F : Fin r → MvPolynomial (Fin 5) K,
       (∀ i, (F i).IsHomogeneous 5) ∧
-      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 5 5 r j := by
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 r j := by
   by_cases hr5 : r ≤ 5
   · exact exists_quintic_witness_of_le_5 K hr5
   by_cases hr126 : 126 ≤ r
@@ -366,7 +366,7 @@ theorem exists_five_variable_quintic_froberg_witness {K : Type*} [Field K]
       constructor
       · rintro ⟨i, rfl⟩; exact ⟨Fin.cast hadd.symm i, rfl⟩
       · rintro ⟨i, rfl⟩; exact ⟨Fin.cast hadd i, by simp⟩
-    have hsub : idealHomogSubmodule (F₀ ∘ Fin.cast hadd.symm) j = idealHomogSubmodule F₀ j := by
+    have hsub : part (F₀ ∘ Fin.cast hadd.symm) j = part F₀ j := by
       ext p
       simp only [mem_part, hrange]
     have h1 := quotientHilbertFunc_add_finrank (F₀ ∘ Fin.cast hadd.symm) j
@@ -390,7 +390,7 @@ theorem froberg_conjecture_five_variable_quintics_zariski_open {K : Type*} [Fiel
       ∀ c : Fin r × QuinticMonomial → K,
         MvPolynomial.eval c P ≠ 0 →
         ∀ j : ℕ,
-          quotientHilbertFunc (quinticTupleOfCoeffs c) j =
+          hilbert (quinticTupleOfCoeffs c) j =
             frobergPredictedHilbert 5 5 r j := by
   obtain ⟨F₀, hF₀, hwit₀⟩ := exists_five_variable_quintic_froberg_witness (K := K) hchar r
   obtain ⟨P, hP_ne, _, hopen⟩ := zariski_open_froberg_of_witness hr F₀ hF₀ hwit₀
