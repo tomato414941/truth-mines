@@ -3,9 +3,18 @@ module
 public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
-public import Mathlib.Topology.Order.Compact
-public import Mathlib.Topology.MetricSpace.Sequences
-public import TruthMines.Results.PPWEigenvalueSumConjecture3D.RayleighRitz3D
+public import Mathlib.Algebra.Ring.Parity
+public import Mathlib.Topology.Instances.Real.Lemmas
+import Mathlib.Topology.Order.Compact
+import Mathlib.Topology.MetricSpace.Sequences
+import Mathlib.Data.Finset.Card
+import Mathlib.Data.Finset.Max
+import Mathlib.Data.Fintype.BigOperators
+import Mathlib.Topology.Algebra.Order.Field
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # Cubical Sperner Parity Lemma and Finite-Dimensional Brouwer Fixed-Point Theorem
@@ -31,7 +40,7 @@ set_option autoImplicit false
 open scoped Topology
 open Filter Set
 
-namespace TruthMines.PPWEigenvalueSumConjecture3D
+namespace TruthMines.Core.Topology.BrouwerFixedPoint
 
 /-! ### 1. Fixed-Point-Free Involution Parity and Pigeonhole Door Counting -/
 
@@ -1154,4 +1163,4 @@ theorem brouwer_fixed_point_box {d : ℕ} {R : ℝ} (hR : 0 < R)
     rw [add_mul, div_mul_cancel₀ _ hR_ne, one_mul] at hi3
     linarith [hxi, hi3]
 
-end TruthMines.PPWEigenvalueSumConjecture3D
+end TruthMines.Core.Topology.BrouwerFixedPoint

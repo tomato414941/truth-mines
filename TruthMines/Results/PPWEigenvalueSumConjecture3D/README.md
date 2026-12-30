@@ -80,7 +80,7 @@ all bounded open sets $\Omega \subset \mathbb{R}^3$ goes back to Payne, Pólya, 
 * `SphericalBesselQuotient3D.lean`: Power-series calculus for the 3D spherical Bessel quotient
   $j_{3/2} / j_{1/2}$ ($(\tan z - z)/z^2$ scaled by $j_{3/2, 1}$), root bounds on $j_{3/2, 1}$,
   and global $C^1$ Ashbaugh–Benguria trial profiles `abProfile3`.
-* `BrouwerFixedPoint5D.lean`: Constructive Brouwer fixed-point theorem on `[-R, R]^d` via cubic
+* `../../Core/Topology/BrouwerFixedPoint.lean`: Constructive Brouwer fixed-point theorem on `[-R, R]^d` via cubic
   Kuhn triangulation and parity counting (`brouwer_fixed_point_box`).
 * `WeinbergerIsotropicMass3D.lean`: Variational centering and 5D topological existence of a
   diagonalized isotropic 3D trial frame with ordered positive anisotropy triple
