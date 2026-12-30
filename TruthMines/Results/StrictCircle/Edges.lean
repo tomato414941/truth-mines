@@ -18,6 +18,8 @@ open scoped Classical
 open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
+open TruthMines.Core.InformationTheory.UniformAverage
+
 abbrev Close (a b : Site) := a = b ∨ Near a b
 abbrev Step := Fin 3
 abbrev View := Bool × Site
@@ -33,18 +35,18 @@ theorem common : ∀ a b, ∃ c, Close a c ∧ Close b c := by decide
 def left (v : View) (u : Step) := if v.1 then move v.2 u else v.2
 def right (v : View) (u : Step) := if v.1 then v.2 else move v.2 u
 def expose (h : Site → Site → ℝ) (v : View) (u : Hidden) := h (left v u.1) (right v u.2)
-def outMean (h : Site → Site → ℝ) (a : Site) := av fun t => h a (move a t)
-def walk (h : Site → Site → ℝ) := av (outMean h)
+def outMean (h : Site → Site → ℝ) (a : Site) := avg fun t => h a (move a t)
+def walk (h : Site → Site → ℝ) := avg (outMean h)
 
 theorem outMean_sum (h : Site → Site → ℝ) (a : Site) :
     outMean h a = (∑ b, if Close a b then h a b else 0) / 3 := by
-  fin_cases a <;> norm_num [outMean,av,Fin.sum_univ_succ,move,Close,near_iff_add,Fin.reduceFinMk]
+  fin_cases a <;> norm_num [outMean,Fintype.expect_eq_sum_div_card,Fin.sum_univ_succ,move,Close,near_iff_add,Fin.reduceFinMk]
   · rfl
   all_goals ring
 
 theorem walk_sum (h : Site → Site → ℝ) :
     walk h = (∑ a, ∑ b, if Close a b then h a b else 0) / 15 := by
-  simp only [walk,av,outMean_sum,← sum_div, Fintype.card_fin,Nat.cast_ofNat]
+  simp only [walk,Fintype.expect_eq_sum_div_card,outMean_sum,← sum_div, Fintype.card_fin,Nat.cast_ofNat]
   ring
 
 theorem walk_swap (h : Site → Site → ℝ) : walk h = walk (fun a b => h b a) := by
@@ -52,54 +54,54 @@ theorem walk_swap (h : Site → Site → ℝ) : walk h = walk (fun a b => h b a)
   congr 1
 
 theorem walk_nonneg {h : Site → Site → ℝ} (hh : ∀ a b, Close a b → 0 ≤ h a b) :
-    0 ≤ walk h := av_nonneg fun a => av_nonneg fun t => hh _ _ (close_move a t)
+    0 ≤ walk h := avg_nonneg fun a => avg_nonneg fun t => hh _ _ (close_move a t)
 
 theorem walk_le {h g : Site → Site → ℝ} (p : ∀ a b, Close a b → h a b ≤ g a b) :
-    walk h ≤ walk g := av_le fun a => av_le fun t => p _ _ (close_move a t)
+    walk h ≤ walk g := avg_mono fun a => avg_mono fun t => p _ _ (close_move a t)
 
 theorem walk_single {h : Site → Site → ℝ} (hh : ∀ a b, 0 ≤ h a b)
     {a b : Site} (hab : Close a b) : h a b ≤ 15 * walk h := by
   obtain ⟨t,rfl⟩ := move_close a b hab
-  have p := av_single (f := outMean h) (fun _ => av_nonneg fun _ => hh _ _) a
+  have p := av_single (f := outMean h) (fun _ => avg_nonneg fun _ => hh _ _) a
   have q := av_single (f := fun u => h a (move a u)) (fun _ => hh _ _) t
   change _ ≤ _ * outMean h a at q
   simp only [Fintype.card_fin,Nat.cast_ofNat] at p q
   unfold walk
   linarith
 
-theorem walk_const (c : ℝ) : walk (fun _ _ => c) = c := by unfold walk outMean; simp [av_const]
+theorem walk_const (c : ℝ) : walk (fun _ _ => c) = c := by unfold walk outMean; simp
 
 theorem walk_mul (h : Site → Site → ℝ) (z : ℝ) :
-    walk (fun a b => h a b * z) = walk h * z := by unfold walk outMean; simp [av_mul]
+    walk (fun a b => h a b * z) = walk h * z := by unfold walk outMean; simp [← Finset.expect_mul]
 
 theorem mul_walk (z : ℝ) (h : Site → Site → ℝ) :
-    walk (fun a b => z * h a b) = z * walk h := by unfold walk outMean; simp [mul_av]
+    walk (fun a b => z * h a b) = z * walk h := by unfold walk outMean; simp [avg_const_mul]
 
 theorem walk_add (h g : Site → Site → ℝ) :
-    walk (fun a b => h a b + g a b) = walk h + walk g := by unfold walk outMean; simp [av_add]
+    walk (fun a b => h a b + g a b) = walk h + walk g := by unfold walk outMean; simp [avg_add]
 
 theorem walk_sub (h g : Site → Site → ℝ) :
-    walk (fun a b => h a b - g a b) = walk h - walk g := by unfold walk outMean; simp [av_sub]
+    walk (fun a b => h a b - g a b) = walk h - walk g := by unfold walk outMean; simp [avg_sub]
 
 theorem av_view (f : View → ℝ) :
-    av f = (av (fun a => f (false,a)) + av (fun a => f (true,a))) / 2 := by
-  rw [av_pair]
-  unfold av
+    avg f = (avg (fun a => f (false,a)) + avg (fun a => f (true,a))) / 2 := by
+  rw [avg_prod]
+  rw [Fintype.expect_eq_sum_div_card]
   simp only [Fintype.sum_bool, Fintype.card_bool,Nat.cast_ofNat]
   ring
 
 theorem expose_false (h : Site → Site → ℝ) (a : Site) :
-    av (expose h (false,a)) = outMean h a := by
-  rw [av_pair]
-  simp [expose,left,right,av_const,outMean]
+    avg (expose h (false,a)) = outMean h a := by
+  rw [avg_prod]
+  simp [expose,left,right,outMean]
 
 theorem expose_true (h : Site → Site → ℝ) (a : Site) :
-    av (expose h (true,a)) = outMean (fun x y => h y x) a := by
-  rw [av_pair]
-  simp [expose,left,right,av_const,outMean]
+    avg (expose h (true,a)) = outMean (fun x y => h y x) a := by
+  rw [avg_prod]
+  simp [expose,left,right,outMean]
 
 theorem walk_expose (h : Site → Site → ℝ) :
-    av (fun v => av (expose h v)) = walk h := by
+    avg (fun v => avg (expose h v)) = walk h := by
   rw [av_view]
   simp_rw [expose_false,expose_true]
   change (walk h + walk (fun a b => h b a))/2 = _
