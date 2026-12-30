@@ -2,7 +2,7 @@
 
 The Results entry points in `TruthMines.Results.Cobham` are [Statement.lean](Statement.lean) and [Solution.lean](Solution.lean).
 
-The shared [escaping germ coordinates](../../Core/NumberTheory/Transcendence/CurvePeriods/Geometry/GermCoordinates.lean) and [single-place linear-form estimates](../../Core/NumberTheory/Transcendence/CurvePeriods/Projective/SinglePlaceForms.lean) supply the general avoidance and adelic gain arguments.
+The shared [escaping germ coordinates](../../Core/NumberTheory/Transcendence/CurvePeriods/Geometry/GermCoordinates.lean) and [single-place linear-form estimates](../../Core/NumberTheory/Transcendence/CurvePeriods/Projective/SinglePlaceForms.lean) supply the general avoidance and adelic gain arguments. The actual shared [shifted-block tables and uniform precision](../../Core/NumberTheory/Transcendence/CurvePeriods/ShiftedTables/README.md) are used here and by the other existing digit, algebraic-base and p-adic orbit proofs.
 
 Let $\sigma$ be a substitution on a finite alphabet, $a$ a starting
 letter and $d$ an infinite sequence of nonnegative integers. Suppose

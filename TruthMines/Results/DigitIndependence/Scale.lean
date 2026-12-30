@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Arith.Scale.Residue
 public import TruthMines.Results.IndependentBases.Slopes
+public import TruthMines.Core.NumberTheory.Transcendence.Shared.SamplingScale
 
 /-!
 # Exponential precision in a common field
@@ -21,12 +22,12 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.DigitIndependence
 
 open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
 variable [Sampling]
 
-def samplingScale : ExpScale ℕ :=
-  ⟨TruthMines.Core.Combinatorics.Words.Sampling.filter, fun n => n, scale_tendsto⟩
+open TruthMines.Core.NumberTheory.Transcendence.ExpScale (samplingScale)
 
 abbrev Limit := samplingScale.Residue ℝ
 abbrev MildSeq := samplingScale.mildRing ℝ

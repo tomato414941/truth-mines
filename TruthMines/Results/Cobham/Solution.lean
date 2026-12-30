@@ -12,6 +12,7 @@ noncomputable section
 namespace TruthMines.Results.Cobham
 
 open TruthMines.Cobham
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 public theorem morphicField_disjoint : Claim.morphicField_disjoint :=
   fun K _ => TruthMines.Cobham.morphicField_disjoint K

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Cobham.Statement
-public import TruthMines.Results.Cobham.ShiftSpace
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.ShiftSpace
 
 /-!
 # Affine codings of finite words
@@ -14,6 +14,8 @@ and the two coefficients have logarithmic height linear in the length.
 noncomputable section
 
 namespace TruthMines.Cobham.Affine
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 open Core.NumberTheory Arith Filter Finset
 

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.Cobham.Sequences
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Sequences
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.Spec
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
@@ -17,13 +17,13 @@ form cannot improve on any coordinate it uses by a positive linear margin.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Cobham
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith Transcendence.CurvePeriods
+open TruthMines.Core.NumberTheory Arith Transcendence.CurvePeriods
 open Filter Real
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
@@ -165,4 +165,4 @@ theorem basis_upper [Nonempty J] {v : J → ℕ → K} (hi : LinearIndependent K
       (fun _ _ => height_nonneg _) (Finset.mem_univ _)
   linarith only [hle]
 
-end TruthMines.Cobham
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
