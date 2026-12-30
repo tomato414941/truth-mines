@@ -75,7 +75,7 @@ private theorem read_path [Fintype T]
     apply Eventually.of_forall
     intro n
     rw [state, Complex.norm_real, Real.norm_eq_abs, scale_zero]
-    exact (TruthMines.ContinuedFractions.Expansion.centered_bound hx) hd (zoom_ge n) ((TruthMines.ContinuedFractions.Alphabet.zoom_sq hd) ..)
+    exact (TruthMines.ContinuedFractions.Expansion.centered_bound hx) hd (zoom_ge n) (TruthMines.ContinuedFractions.Alphabet.zoom_sq hd ..)
   intro j
   obtain ⟨t, h⟩ := Ultrafilter.eventually_exists_iff.mp (ha.mono fun n hn => hn j)
   have he := h.mono fun n hn => Jump.equation hd hx hn (zoom_ge n)

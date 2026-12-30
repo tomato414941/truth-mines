@@ -34,7 +34,7 @@ include hd
 private theorem next_le (i : ℕ) : Q d (i+1) ≤ (b+1 : ℝ) * Q d i := by
   rw [next, add_mul, one_mul, mul_comm (b : ℝ)]
   exact add_le_add (mul_le_mul_of_nonneg_left (by exact_mod_cast (hd i).2) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) i).le)
-    ((le_abs_self _).trans ((TruthMines.ContinuedFractions.Alphabet.Q_entry hd) ..))
+    ((le_abs_self _).trans (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..))
 
 private theorem last_lt (hj : 1 ≤ j) (hne : d i < d j) :
     Q d (i+1) * Q d (j+1) ≤ (b+1 : ℝ)^3 * |(ret d (i+1) (j+1) 0 1 : ℝ)| := by
@@ -43,7 +43,7 @@ private theorem last_lt (hj : 1 ≤ j) (hne : d i < d j) :
       (mul_le_mul_of_nonneg_left (by exact_mod_cast (show d i + 1 ≤ d j by omega))
         ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) _).le)
     rw [next, mul_add, mul_one]
-    exact add_le_add le_rfl ((le_abs_self _).trans ((TruthMines.ContinuedFractions.Alphabet.Q_entry hd) ..))
+    exact add_le_add le_rfl ((le_abs_self _).trans (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..))
   have hl : Q d i * (word d 0 j 0 1 : ℝ) ≤ |(ret d (i+1) (j+1) 0 1 : ℝ)| := by
     apply le_trans _ (neg_le_abs _)
     rw [diff, next d j]

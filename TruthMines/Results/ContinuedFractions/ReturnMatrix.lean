@@ -84,7 +84,7 @@ theorem ret_trace (h : i ≤ j) : (ret d i j).trace ≠ 0 := by
 theorem adj_entry (i : ℕ) (u s : Fin 2) :
     |((word d 0 i).adjugate u s : ℝ)| ≤ Q d i := by
   rw [adjugate_fin_two]
-  fin_cases u <;> fin_cases s <;> simp <;> exact (TruthMines.ContinuedFractions.Alphabet.Q_entry hd) ..
+  fin_cases u <;> fin_cases s <;> simp <;> exact TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..
 
 theorem ret_size (i j : ℕ) (r s : Fin 2) :
     |(ret d i j r s : ℝ)| ≤ 2 * Q d j * Q d i := by
@@ -92,8 +92,8 @@ theorem ret_size (i j : ℕ) (r s : Fin 2) :
     two_mul, add_mul]
   apply (abs_add_le ..).trans
   rw [abs_mul, abs_mul]
-  exact add_le_add (mul_le_mul ((TruthMines.ContinuedFractions.Alphabet.Q_entry hd) ..) ((TruthMines.ContinuedFractions.Alphabet.adj_entry hd) ..) (abs_nonneg _) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) ..).le)
-    (mul_le_mul ((TruthMines.ContinuedFractions.Alphabet.Q_entry hd) ..) ((TruthMines.ContinuedFractions.Alphabet.adj_entry hd) ..) (abs_nonneg _) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) ..).le)
+  exact add_le_add (mul_le_mul (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..) (TruthMines.ContinuedFractions.Alphabet.adj_entry hd ..) (abs_nonneg _) (TruthMines.ContinuedFractions.Alphabet.Q_pos hd ..).le)
+    (mul_le_mul (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..) (TruthMines.ContinuedFractions.Alphabet.adj_entry hd ..) (abs_nonneg _) (TruthMines.ContinuedFractions.Alphabet.Q_pos hd ..).le)
 
 end Alphabet
 

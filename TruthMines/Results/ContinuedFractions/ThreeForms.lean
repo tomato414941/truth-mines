@@ -97,7 +97,7 @@ theorem three_forms (hp : x 0 ∈ PeriodReal) (hq : Nonquadratic (x 0))
     filter_upwards [hj, (eventually_ge_atTop 1).filter_mono along_le] with n hm hn
     have hu (k l : Fin 2) : ‖word d 0 (j n) k l‖ ≤ scale B n := by
       rw [Int.norm_eq_abs]
-      exact ((TruthMines.ContinuedFractions.Alphabet.Q_entry hd) ..).trans (((TruthMines.ContinuedFractions.Alphabet.size hd) _ _ _ hn hm.2).trans
+      exact (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..).trans (((TruthMines.ContinuedFractions.Alphabet.size hd) _ _ _ hn hm.2).trans
         (scale_mono (lt_add_one _).le _))
     apply (pi_norm_le_iff_of_nonneg (scale_pos ..).le).mpr
     intro k

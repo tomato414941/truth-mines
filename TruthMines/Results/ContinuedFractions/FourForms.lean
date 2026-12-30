@@ -59,7 +59,7 @@ private theorem height (hd : Alphabet d b) {i j : ℕ} (hij : i ≤ j) (hj : j �
     ‖vec d i j‖ ≤ scale (TruthMines.ContinuedFractions.Alphabet.cost b H + TruthMines.ContinuedFractions.Alphabet.cost b H + 1) n := by
   have he (r s : Fin 2) : ‖ret d i j r s‖ ≤ scale (TruthMines.ContinuedFractions.Alphabet.cost b H + TruthMines.ContinuedFractions.Alphabet.cost b H + 1) n := by
     rw [Int.norm_eq_abs]
-    refine ((TruthMines.ContinuedFractions.Alphabet.ret_size hd) ..).trans (le_trans ?_ ha)
+    refine (TruthMines.ContinuedFractions.Alphabet.ret_size hd ..).trans (le_trans ?_ ha)
     rw [scale_add, ← mul_assoc]
     exact mul_le_mul (mul_le_mul_of_nonneg_left ((TruthMines.ContinuedFractions.Alphabet.size hd) _ _ _ hn hj) (by norm_num))
       ((TruthMines.ContinuedFractions.Alphabet.size hd) _ _ _ hn (hij.trans hj)) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) i).le

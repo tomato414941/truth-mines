@@ -93,7 +93,7 @@ private theorem size (k : ℕ) (i j : Fin 2) :
     have hq := (TruthMines.ContinuedFractions.Alphabet.Q_pos hd) k
     rw [abs_mul, abs_mul]
     refine (mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)).trans_eq (mul_one _)
-    exact (mul_le_mul ((TruthMines.ContinuedFractions.Alphabet.Q_entry hd) ..) ((TruthMines.ContinuedFractions.Expansion.err_bound hx) hd k m) (abs_nonneg _) hq.le).trans_eq
+    exact (mul_le_mul (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..) ((TruthMines.ContinuedFractions.Expansion.err_bound hx) hd k m) (abs_nonneg _) hq.le).trans_eq
       (mul_inv_cancel₀ hq.ne')
   have hh : (changeBasis d a s t k i j : ℝ) = -(((s : ℝ) + t*x 0) * (w 0 j * e i) +
       s * (w 0 i * e j) + t * (w 1 i * e j)) := by

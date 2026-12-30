@@ -50,8 +50,8 @@ theorem ret_upper (i j : ℕ) :
     two_mul, add_mul]
   apply (abs_add_le ..).trans
   rw [abs_mul, abs_mul]
-  exact add_le_add (mul_le_mul ((TruthMines.ContinuedFractions.Alphabet.Q_entry hd) ..) ((TruthMines.ContinuedFractions.Expansion.gap_bound hx) hd i) (abs_nonneg _) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) j).le)
-    (mul_le_mul ((TruthMines.ContinuedFractions.Alphabet.Q_entry hd) ..) ((TruthMines.ContinuedFractions.Expansion.err_bound hx) hd i 0) (abs_nonneg _) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) j).le)
+  exact add_le_add (mul_le_mul (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..) ((TruthMines.ContinuedFractions.Expansion.gap_bound hx) hd i) (abs_nonneg _) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) j).le)
+    (mul_le_mul (TruthMines.ContinuedFractions.Alphabet.Q_entry hd ..) ((TruthMines.ContinuedFractions.Expansion.err_bound hx) hd i 0) (abs_nonneg _) ((TruthMines.ContinuedFractions.Alphabet.Q_pos hd) j).le)
 
 theorem ret_lower (i j : ℕ) (s : Fin 2) :
     |(ret d i j 1 s : ℝ) - x 0 * ret d i j 0 s| ≤ 2 * Q d i * (Q d j)⁻¹ := by
