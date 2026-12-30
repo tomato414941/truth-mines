@@ -30,7 +30,6 @@ theorem exists_center_first {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
   obtain ⟨K,hK⟩ := eventually_atTop.mp (hlim.eventually (gt_mem_nhds hε))
   obtain ⟨N,hNK,hN⟩ := hl η hη hη' K
   refine ⟨N, ?_⟩
-  have hp := mass_pos hb hr ht ht' hg N
   have hmass := (hN.trans (mass_ge_center (fun n => (hb n).le) hr ht ht' hg N))
   rw [coefficient_mul hr, normalized, pow_zero, div_one, window, Nat.dist_zero_left]
   calc

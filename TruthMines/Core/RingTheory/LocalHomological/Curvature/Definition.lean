@@ -21,10 +21,13 @@ abbrev growthRoot (b : ℕ → ℕ) (n : ℕ) : ℝ≥0∞ :=
 abbrev sequenceCurvature (b : ℕ → ℕ) : ℝ≥0∞ :=
   Filter.limsup (growthRoot b) atTop
 
-/-- The classical curvature, the limit superior of the n-th roots of
-the finite local Betti numbers. The native Tor lengths are finite for
-finite modules by the established minimal-resolution theorem. The
-extended nonnegative real codomain makes the definition unconditional. -/
+/-- The limit superior of the n-th roots of the native natural-valued
+Betti function. For finite modules over commutative Noetherian local
+rings, the established minimal-resolution theorem identifies these
+numbers with finite Tor lengths, giving the classical curvature.
+For a general local ring this uses the existing naturalized Tor-length
+convention of `betti`; no finiteness of Tor length is asserted there.
+The extended nonnegative real codomain accommodates the limit superior. -/
 def curvature (R : Type u) [CommRing R] [IsLocalRing R]
     (M : Type u) [AddCommGroup M] [Module R M] : ℝ≥0∞ :=
   sequenceCurvature (betti R M)
