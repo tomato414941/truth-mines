@@ -1,14 +1,20 @@
 module
 
 public import TruthMines.Core.GroupTheory.AbelianCharacterFourier
+public import TruthMines.Core.GroupTheory.AugmentationTransferArithmetic
+public import Mathlib.Data.Fin.Tuple.Basic
+public import Mathlib.Algebra.Group.Pi.Basic
+public import Mathlib.Algebra.Group.Equiv.Basic
 
 /-!
 # Augmentation-matched transfers for integer circulant determinants
 
-For any finite additive group `G` and odd prime `p`, the existing transfer vector
-on `G × ZMod p` preserves augmentation at `k = 1` and multiplies the determinant by
-the exact factor `k p² det(M)^p`. The proof uses a Fourier decomposition of the
-second coordinate and the canonical rank-one constant-shift identity.
+For any finite additive group `G`, odd prime `p`, and integer vector whose
+augmentation equals the group order, the existing transfer vector on `G × ZMod p`
+preserves this augmentation condition at `k = 1`. Its determinant is exactly
+`k p² det(M)^p`. The proof uses a Fourier decomposition of the second coordinate
+and the canonical rank-one constant-shift identity. Iteration propagates such
+witnesses across any number of elementary abelian factors.
 
 Extracted from the existing verified integer group-determinant proof; no
 additional mathematical claim is made. The matrix throughout is Mathlib's
@@ -22,7 +28,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.GroupTheory
 
 open scoped BigOperators
-open Finset Matrix Polynomial
+open Finset Matrix
 
 /-! ## Augmentation-matched block-circulant transfer vector and exact determinant theorem -/
 
@@ -132,21 +138,12 @@ private theorem det_circulant_transferVec_eq_over_field {K : Type*} [Field K] [C
           simp only [F_inv, F_mat, Matrix.of_apply, ↓reduceIte, Matrix.smul_apply,
             Matrix.one_apply_ne hne_pair, smul_eq_mul, mul_zero]
           have hsub_ne : b₂ - b₁ ≠ 0 := sub_ne_zero.mpr (Ne.symm hb)
-          have hcop : Nat.Coprime (b₂ - b₁).val p := by
-            refine (hp.coprime_iff_not_dvd.mpr fun hdvd => ?_).symm
-            have hpos : 0 < (b₂ - b₁).val :=
-              Nat.pos_of_ne_zero fun hz => hsub_ne ((ZMod.val_eq_zero _).mp hz)
-            have := Nat.le_of_dvd hpos hdvd
-            have := (b₂ - b₁).val_lt
-            omega
-          let η : K := ζ ^ (b₂ - b₁).val
-          have hη : IsPrimitiveRoot η p := hζ.pow_of_coprime _ hcop
           have hterm : ∀ c : ZMod p,
-              ζ ^ (-(b₁ * c)).val * ζ ^ (c * b₂).val = η ^ c.val := by
+              ζ ^ (-(b₁ * c)).val * ζ ^ (c * b₂).val = ζ ^ ((b₂ - b₁) * c).val := by
             intro c
-            rw [← hζ_add, show -(b₁ * c) + c * b₂ = (b₂ - b₁) * c by ring, hζ_mul]
+            rw [← hζ_add, show -(b₁ * c) + c * b₂ = (b₂ - b₁) * c by ring]
           simp_rw [hterm]
-          exact sum_zmod_pow_primitiveRoot_eq_zero hp.one_lt hη
+          simpa only [hsub_ne, ↓reduceIte] using sum_zmod_pow_isPrimitiveRoot hζ (b₂ - b₁)
       · intro x _ hxg
         have hgx : g₁ ≠ x := Ne.symm hxg
         simp [F_inv, hgx]
@@ -341,5 +338,96 @@ theorem det_circulant_transferVec_eq {G : Type*} [AddGroup G] [Fintype G] [Decid
     (Matrix.circulant (transferVec p v₁ k)).det = k * (p : ℤ) ^ 2 * (Matrix.circulant v₁).det ^ p := by
   obtain ⟨ζ, hζ⟩ := exists_charZero_primitiveRoot_pos p hp.pos
   exact det_circulant_transferVec_eq_over_field hp hp_odd hζ v₁ hsum k
+
+/-- Split off the last coordinate of a finite tuple of additive elements. -/
+def finLastAddEquiv {A : Type*} [Add A] (d : ℕ) :
+    (Fin (d + 1) → A) ≃+ (Fin d → A) × A where
+  toFun f := (Fin.init f, f (Fin.last d))
+  invFun x := Fin.snoc x.1 x.2
+  left_inv f := Fin.snoc_init_self f
+  right_inv x := by ext <;> simp
+  map_add' f g := by
+    ext i
+    · simp [Fin.init]
+    · simp
+
+/-! ## General Base-Group Inductive Augmentation-Matched Transfer -/
+
+/-- Canonical additive equivalence `G₀ × C_p^{m + 1} ≃+ (G₀ × C_p^m) × ZMod p`. -/
+def prodElemAbelianSuccAddEquiv (G₀ : Type*) [AddGroup G₀] (p m : ℕ) :
+    G₀ × (Fin (m + 1) → ZMod p) ≃+ (G₀ × (Fin m → ZMod p)) × ZMod p :=
+  ((AddEquiv.refl G₀).prodCongr (finLastAddEquiv (A := ZMod p) m)).trans
+    AddEquiv.prodAssoc.symm
+
+/-- Inductive propagation of an augmentation-matched witness `v₀ : G₀ → ℤ` (`∑ v₀ = |G₀|`,
+`(Matrix.circulant v₀).det = p^{e₀}`) across arbitrary elementary abelian extensions `G₀ × C_p^m`. -/
+theorem exists_augmentation_matched_witness_prod_elemAbelian {G₀ : Type*}
+    [AddGroup G₀] [Fintype G₀] [DecidableEq G₀] {p : ℕ} [NeZero p]
+    (hp : p.Prime) (hp_odd : 3 ≤ p) {e₀ : ℕ}
+    (v₀ : G₀ → ℤ)
+    (hsum₀ : ∑ g : G₀, v₀ g = (Fintype.card G₀ : ℤ))
+    (hdet₀ : (Matrix.circulant v₀).det = (p : ℤ) ^ e₀) :
+    ∀ m : ℕ, ∃ v : G₀ × (Fin m → ZMod p) → ℤ,
+      (∑ x : G₀ × (Fin m → ZMod p), v x =
+        (Fintype.card (G₀ × (Fin m → ZMod p)) : ℤ)) ∧
+      (Matrix.circulant v).det = (p : ℤ) ^ augmentationTransferExponent p e₀ m := by
+  intro m
+  induction m with
+  | zero =>
+    let e0 : G₀ × (Fin 0 → ZMod p) ≃+ G₀ :=
+      { toFun := Prod.fst
+        invFun := fun g => (g, 0)
+        left_inv := fun ⟨g, f⟩ => by
+          refine Prod.ext rfl ?_
+          funext i
+          exact Fin.elim0 i
+        right_inv := fun _ => rfl
+        map_add' := fun _ _ => rfl }
+    refine ⟨v₀ ∘ e0, ?_, ?_⟩
+    · have heq : ∑ x : G₀ × (Fin 0 → ZMod p), (v₀ ∘ e0) x = ∑ g : G₀, v₀ g :=
+        Fintype.sum_equiv e0.toEquiv (fun x => v₀ (e0 x)) v₀ (fun _ => rfl)
+      rw [heq, hsum₀, Fintype.card_congr e0.toEquiv]
+    · rw [det_circulant_comp_addEquiv e0 v₀, augmentationTransferExponent_zero p e₀, hdet₀]
+  | succ m ih =>
+    rcases ih with ⟨vm, hsum_m, hdet_m⟩
+    let e := prodElemAbelianSuccAddEquiv G₀ p m
+    let w : (G₀ × (Fin m → ZMod p)) × ZMod p → ℤ := transferVec p vm 1
+    refine ⟨w ∘ e, ?_, ?_⟩
+    · have hsum_w := sum_transferVec_one p hp_odd vm hsum_m
+      have heq : ∑ x : G₀ × (Fin (m + 1) → ZMod p), (w ∘ e) x =
+          ∑ y : (G₀ × (Fin m → ZMod p)) × ZMod p, w y :=
+        Fintype.sum_equiv e.toEquiv (fun x => w (e x)) w (fun _ => rfl)
+      rw [heq, hsum_w, Fintype.card_congr e.toEquiv]
+    · rw [det_circulant_comp_addEquiv e w, det_circulant_transferVec_eq hp hp_odd vm hsum_m 1,
+        hdet_m, one_mul, ← pow_mul, mul_comm (augmentationTransferExponent p e₀ m) p,
+        ← pow_add, add_comm 2, ← augmentationTransferExponent_succ (by omega) e₀ m]
+
+/-- Full-tail realization for `G₀ × C_p^m` (`m ≥ 1`) from an augmentation-matched base witness:
+Whenever `v₀ : G₀ → ℤ` satisfies `∑ v₀ = |G₀|` and `(Matrix.circulant v₀).det = p^{e₀}` for an odd prime `p`,
+every `m ≥ 1` and every `k : ℤ` satisfies
+`p^{p^m * e₀ + 2 * ((p^m - 1) / (p - 1))} * k ∈ S(G₀ × C_p^m)`. -/
+theorem full_tail_prod_elemAbelian_of_witness {G₀ : Type*}
+    [AddGroup G₀] [Fintype G₀] [DecidableEq G₀] {p : ℕ} [NeZero p]
+    (hp : p.Prime) (hp_odd : 3 ≤ p) {e₀ : ℕ}
+    (v₀ : G₀ → ℤ)
+    (hsum₀ : ∑ g : G₀, v₀ g = (Fintype.card G₀ : ℤ))
+    (hdet₀ : (Matrix.circulant v₀).det = (p : ℤ) ^ e₀)
+    {m : ℕ} (hm : 1 ≤ m) (k : ℤ) :
+    ((p : ℤ) ^ augmentationTransferExponent p e₀ m * k) ∈
+      Set.range (fun v : G₀ × (Fin m → ZMod p) → ℤ => (Matrix.circulant v).det) := by
+  obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+  obtain ⟨vm, hsum_m, hdet_m⟩ :=
+    exists_augmentation_matched_witness_prod_elemAbelian hp hp_odd v₀ hsum₀ hdet₀ m'
+  let e := prodElemAbelianSuccAddEquiv G₀ p m'
+  let w : (G₀ × (Fin m' → ZMod p)) × ZMod p → ℤ := transferVec p vm k
+  refine ⟨w ∘ e, ?_⟩
+  change (Matrix.circulant (w ∘ e)).det = _
+  rw [det_circulant_comp_addEquiv e w, det_circulant_transferVec_eq hp hp_odd vm hsum_m k,
+    hdet_m, ← pow_mul, mul_comm (augmentationTransferExponent p e₀ m') p]
+  calc
+    k * (p : ℤ) ^ 2 * (p : ℤ) ^ (p * augmentationTransferExponent p e₀ m')
+      = ((p : ℤ) ^ (p * augmentationTransferExponent p e₀ m') * (p : ℤ) ^ 2) * k := by ring
+    _ = (p : ℤ) ^ augmentationTransferExponent p e₀ (m' + 1) * k := by
+        rw [← pow_add, ← augmentationTransferExponent_succ (by omega) e₀ m']
 
 end TruthMines.Core.GroupTheory

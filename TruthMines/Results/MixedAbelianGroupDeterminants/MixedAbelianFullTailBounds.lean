@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.MixedAbelianGroupDeterminants.CyclicPowerExtensionTransfer
 public import TruthMines.Results.MixedAbelianGroupDeterminants.FrobeniusGroupRingLinearization
 public import TruthMines.Results.MixedAbelianGroupDeterminants.PrimeThreeAndZMod25Telescoping
-public import TruthMines.Results.ThreeGroupDeterminants.Cyclotomic9Fourier
+public import TruthMines.Core.GroupTheory.AugmentationTransfer
 
 /-!
 # Sub-Mossinghoff–Pinner Full-Tail Group Determinant Bounds for Mixed Abelian `p`-Groups
@@ -13,7 +13,7 @@ Combining single-generator level-1 Frobenius group-ring linearization on `ℤ_{p
 Frobenius linearization (`LevelTwoCyclotomicTelescoping.lean`,
 `PrimeThreeAndZMod25Telescoping.lean`), index-`p` cyclic-power extension transfer
 (`CyclicPowerExtensionTransfer.lean`), and general-base elementary abelian transfer
-(`TruthMines.ThreeGroupDeterminants.Cyclotomic9Fourier`), this module proves improved full-tail
+(`Core.GroupTheory.AugmentationTransfer`), this module proves improved full-tail
 integer group determinant bounds advancing Theorems 3.2(i) and 3.3 (Equations (14) and (22)) of
 Michael J. Mossinghoff and Christopher Pinner, *The integer group determinants for `ℤ_p^n`*
 (`arXiv:2609.21224v1`, September 2026):
@@ -65,8 +65,8 @@ set_option autoImplicit false
 namespace TruthMines.MixedAbelianGroupDeterminants
 
 open scoped BigOperators
-open TruthMines.Core.GroupTheory (det_circulant_comp_addEquiv)
-open Finset TruthMines.VandiverBernoulliGroupDeterminants TruthMines.ThreeGroupDeterminants
+open TruthMines.Core.GroupTheory (det_circulant_comp_addEquiv full_tail_prod_elemAbelian_of_witness)
+open Finset TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Rank-2 Mixed Abelian Groups `ℤ_{p^t} × ℤ_p` (`t ≥ 2, p ≥ 5`) — Improving Theorem 3.2(i) -/
 
@@ -237,6 +237,7 @@ theorem zmod_pow_prod_elemAbelian_full_tail_ge_7 {p : ℕ} [NeZero p]
   obtain ⟨v₁, hsum₁, hdet₁⟩ := exists_zmod_pow_prod_zmod_witness_ge_7 hp hp7 ht
   obtain ⟨w, hw⟩ :=
     full_tail_prod_elemAbelian_of_witness hp (by omega) v₁ hsum₁ hdet₁ hm_pos k
+  change groupDet w = (p : ℤ) ^ higherRankTransferExponent p (2 * t * p - p + 5) m * k at hw
   rw [hm_n2, hm_eq]
   let e := zmodPowProdElemAbelianSplitAddEquiv p t m
   exact ⟨w ∘ e, by rw [(show groupDet (w ∘ e) = groupDet w from det_circulant_comp_addEquiv e w), hw]⟩
@@ -285,6 +286,7 @@ theorem zmod_pow_prod_elemAbelian_full_tail_five {t n : ℕ}
   obtain ⟨v₁, hsum₁, hdet₁⟩ := exists_zmod_pow_prod_zmod_witness_five ht
   obtain ⟨w, hw⟩ :=
     full_tail_prod_elemAbelian_of_witness hp5 (by decide) v₁ hsum₁ hdet₁ hm_pos k
+  change groupDet w = (5 : ℤ) ^ higherRankTransferExponent 5 (10 * t) m * k at hw
   rw [hm_n2, hm_eq]
   let e := zmodPowProdElemAbelianSplitAddEquiv 5 t m
   exact ⟨w ∘ e, by rw [(show groupDet (w ∘ e) = groupDet w from det_circulant_comp_addEquiv e w)]; simpa using hw⟩

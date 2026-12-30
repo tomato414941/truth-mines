@@ -214,22 +214,7 @@ private theorem prod_one_sub_pow_top {K : Type*} [Field K] [CharZero K] {p : ℕ
       · exact Or.inr hmod
   have hprod_ω : (∏ α ∈ Finset.univ.erase (0 : ZMod (p ^ 2)), (1 - ω ^ α.val)) =
       ((p ^ 2 : ℕ) : K) := by
-    rw [← prod_one_sub_pow_isPrimitiveRoot (pow_pos hp.pos 2) hω]
-    refine Finset.prod_bij (fun (α : ZMod (p ^ 2)) _ => α.val) ?_ ?_ ?_ ?_
-    · intro α hα
-      refine Finset.mem_erase.mpr ⟨?_, Finset.mem_range.mpr (ZMod.val_lt α)⟩
-      intro hv0; exact (Finset.mem_erase.mp hα).1 ((ZMod.val_eq_zero α).mp hv0)
-    · intro α₁ _ α₂ _ h; exact ZMod.val_injective _ h
-    · intro j hj
-      have hj0 := (Finset.mem_erase.mp hj).1
-      have hjlt := Finset.mem_range.mp (Finset.mem_erase.mp hj).2
-      refine ⟨(j : ZMod (p ^ 2)), Finset.mem_erase.mpr ⟨?_, Finset.mem_univ _⟩,
-        ZMod.val_natCast_of_lt hjlt⟩
-      intro hz
-      have hv := congrArg ZMod.val hz
-      rw [ZMod.val_natCast_of_lt hjlt, ZMod.val_zero] at hv
-      exact hj0 hv
-    · intro _ _; rfl
+    exact prod_zmod_one_sub_pow_isPrimitiveRoot hω
   calc
     (p : K) * ∏ α ∈ S_top, (1 - ω ^ α.val)
       = (∏ α ∈ S_mid, (1 - ω ^ α.val)) * ∏ α ∈ S_top, (1 - ω ^ α.val) := by rw [hmid_prod]

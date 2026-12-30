@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.GroupTheory.AugmentationTransfer
 public import TruthMines.Results.ThreeGroupDeterminants.WitnessesAndQuotientPullback
 public import TruthMines.Results.ThreeGroupDeterminants.Statement
 
@@ -48,7 +49,7 @@ set_option autoImplicit false
 namespace TruthMines.ThreeGroupDeterminants
 
 open scoped BigOperators
-open TruthMines.Core.GroupTheory (det_circulant_comp_addEquiv finLastAddEquiv augmentationTransferExponent_zero augmentationTransferExponent_succ)
+open TruthMines.Core.GroupTheory (det_circulant_comp_addEquiv finLastAddEquiv augmentationTransferExponent_zero augmentationTransferExponent_succ prodElemAbelianSuccAddEquiv full_tail_prod_elemAbelian_of_witness)
 open Finset TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Closed-form `p = 3` transfer exponent and canonical additive group equivalences -/
@@ -141,6 +142,8 @@ theorem higher_rank_full_tail_prime_3 {n : ℕ} (hn : 4 ≤ n) (k : ℤ) :
   have hm : 1 ≤ n - 3 := by omega
   have hmem := full_tail_prod_elemAbelian_of_witness (p := 3) Nat.prime_three (by decide)
     witnessZ3Cube sum_witnessZ3Cube_eq_card groupDet_witnessZ3Cube hm k
+  change ((3 : ℤ) ^ higherRankTransferExponent 3 21 (n - 3) * k) ∈
+    groupDetSet (ElemAbelianGroup 3 3 × ElemAbelianGroup 3 (n - 3)) at hmem
   rw [higherRankTransferExponent_three 21 (n - 3)] at hmem
   have heq : 3 + (n - 3) = n := by omega
   let e : ElemAbelianGroup 3 n ≃+ ElemAbelianGroup 3 3 × ElemAbelianGroup 3 (n - 3) :=
@@ -177,6 +180,8 @@ theorem zmod9_prod_elemAbelian3_full_tail {n : ℕ} (hn : 3 ≤ n) (k : ℤ) :
   have hm : 1 ≤ n - 2 := by omega
   have hmem := full_tail_prod_elemAbelian_of_witness (p := 3) Nat.prime_three (by decide)
     witnessZ9Z3 sum_witnessZ9Z3_eq_card groupDet_witnessZ9Z3 hm k
+  change ((3 : ℤ) ^ higherRankTransferExponent 3 12 (n - 2) * k) ∈
+    groupDetSet ((ZMod 9 × ZMod 3) × ElemAbelianGroup 3 (n - 2)) at hmem
   rw [higherRankTransferExponent_three 12 (n - 2)] at hmem
   have heq : 1 + (n - 2) = n - 1 := by omega
   let eSplit : ElemAbelianGroup 3 (n - 1) ≃+ ZMod 3 × ElemAbelianGroup 3 (n - 2) :=
@@ -239,6 +244,8 @@ theorem zmod9_sq_prod_elemAbelian3_full_tail (m : ℕ) (k : ℤ) :
     have hm : 1 ≤ m' + 1 := by omega
     have hmem := full_tail_prod_elemAbelian_of_witness (p := 3) Nat.prime_three (by decide)
       (witnessZ9Sq 1) sum_witnessZ9Sq_one_eq_card groupDet_witnessZ9Sq_one hm k
+    change ((3 : ℤ) ^ higherRankTransferExponent 3 38 (m' + 1) * k) ∈
+      groupDetSet ((ZMod 9 × ZMod 9) × ElemAbelianGroup 3 (m' + 1)) at hmem
     rw [higherRankTransferExponent_three 38 (m' + 1)] at hmem
     exact hmem
 

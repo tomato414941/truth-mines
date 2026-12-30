@@ -32,8 +32,9 @@ for $S_0(G)$).
      specializing to `groupDet_z3Cube_eq_prod_fourier` on `ElemAbelianGroup 3 3`,
      `groupDet_z9Z3_eq_prod_fourier` on `ZMod 9 × ZMod 3`, and
      `groupDet_z9Sq_eq_prod_fourier` on `ZMod 9 × ZMod 9`.
-   - Generalizes `TruthMines.Results.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer` from
-     $C_p^2$ bases to any finite `AddGroup G₀` admitting an augmentation-matched witness
+   - Uses the general-base transfer now proved in
+     [Core/GroupTheory/AugmentationTransfer](../../Core/GroupTheory/AugmentationTransfer.lean) for
+     any finite `AddGroup G₀` admitting an augmentation-matched witness
      $\sum_{g \in G_0} v_0(g) = |G_0|$ with $\Theta_{G_0}(v_0) = p^{e_0}$, proving
      `exists_augmentation_matched_witness_prod_elemAbelian` and
      `full_tail_prod_elemAbelian_of_witness` ($p^{p^m e_0 + 2(p^m - 1)/(p - 1)} \mathbb{Z} \subseteq S(G_0 \times C_p^m)$

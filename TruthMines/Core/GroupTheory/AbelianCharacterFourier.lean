@@ -27,7 +27,8 @@ Fourier diagonalization over arbitrary commutative rings, built directly on Math
   constant-shift determinant identity `s * det(M + c • J) = (s + |G| * c) * det M` for any matrix
   with constant row sum `s`,
 * `exists_charZero_primitiveRoot_pos`, `prod_one_sub_pow_isPrimitiveRoot`,
-  `sum_zmod_pow_isPrimitiveRoot`: general `N > 0` cyclotomic primitive-root existence, norm
+  `prod_zmod_one_sub_pow_isPrimitiveRoot`, `sum_zmod_pow_isPrimitiveRoot`, and
+  `sum_zmod_pow_primitiveRoot_eq_zero`: general `N > 0` cyclotomic primitive-root existence, norm
   product `∏_{j=1}^{N-1} (1 - ω^j) = N`, and 1D character orthogonality,
 * `OrthogonalCharacterPairing G R`: abstract orthogonal character pairing closed under cyclic
   primitive roots (`ofZModPrimitiveRoot`) and binary products (`prod`), yielding the
