@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.SubcubicSynchronization.Rigidity
+public import TruthMines.Core.Automata.MassBalance.Balanced
 
 /-!
 # No positive quadratic charge per loss in the transitive case
@@ -54,12 +55,7 @@ theorem no_charge (h : Transitive A) (hs : A.IsSynchronizing)
   unfold onset at hn
   obtain ⟨hq,hl,ht⟩ := time (n := n) hk (by unfold n; omega)
   obtain ⟨p,w,J,T,_⟩ := H.balanced hk (by omega) hd hl
-  have he : J.Nonempty := by
-    have hh := T.many
-    by_contra he
-    rw [not_nonempty_iff_eq_empty.mp he,card_empty,mul_zero] at hh
-    exact hn'.not_ge hh
-  obtain ⟨j,hj⟩ := he
+  obtain ⟨j,hj⟩ := T.nonempty
   have hb : Stable A (A.preimage {j} w) p (A.pushMap w p j) (width k) (period k) := by
     intro v hv
     have ha := accuracy hn' hv ht (T.variation _ hj v hv)

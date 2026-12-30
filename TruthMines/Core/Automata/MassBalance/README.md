@@ -8,7 +8,8 @@ bounded-orbit reset estimates, without either result's special hypothesis.
   and the native finite-word pushforward.
 - [Potential](Potential.lean): the utility and averaging gap, optimizing
   the anchor mass, and the probe response.
-- [Fibers](Fibers.lean): slow subsets, quiet disjoint fibers, and mass
+- [Slow](Slow.lean): the common slow-subset predicate, independent of real mass.
+- [Fibers](Fibers.lean): quiet disjoint fibers and mass
   estimates on a positive fraction of the cells.
 - [Variation](Variation.lean): uniform control of mass variation under
   short prefixes.

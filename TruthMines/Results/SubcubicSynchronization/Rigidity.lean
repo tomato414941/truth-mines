@@ -16,8 +16,6 @@ new preimage, using the remaining time on inverse permutation words.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
 
-open TruthMines.Core.Automata.MassBalance
-
 namespace TruthMines.Results.SubcubicSynchronization
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automaton Q α}

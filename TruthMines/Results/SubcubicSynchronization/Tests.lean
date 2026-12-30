@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Automata.MassBalance.Balanced
+public import TruthMines.Core.Automata.MassBalance.Mass
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 
 /-!

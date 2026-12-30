@@ -1,7 +1,9 @@
 module
 
 public import TruthMines.Results.SubcubicSynchronization.Means
-public import TruthMines.Core.Automata.MassBalance.Mass
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.GCongr
 public import Mathlib.Algebra.Order.Floor.Semiring
 
 /-!
@@ -18,8 +20,6 @@ is sufficiently accurate to distinguish the two cardinalities.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
-
-open TruthMines.Core.Automata.MassBalance
 
 namespace TruthMines.Results.SubcubicSynchronization
 

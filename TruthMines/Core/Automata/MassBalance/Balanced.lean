@@ -36,6 +36,13 @@ structure Balanced (A : Automaton Q α) (k L : ℕ) (p : Q → ℝ)
     (Fintype.card Q : ℝ)^2 * (A.pushMap (v ++ w) p j - A.pushMap w p j)^2 ≤
       variationBound k * ((v.length : ℝ) + 1)
 
+/-- The balanced family contains a fiber whenever the state space is nonempty. -/
+lemma Balanced.nonempty [Nonempty Q] (T : Balanced A k L p w J) : J.Nonempty := by
+  have hh := T.many
+  by_contra he
+  rw [not_nonempty_iff_eq_empty.mp he,card_empty,mul_zero] at hh
+  exact (Fintype.card_pos (α := Q)).not_ge hh
+
 private lemma prices {n s : ℕ} (hk : 0 < k) (hn : 50*k ≤ n) (hs : n ≤ k*s) :
     ∃ c t : ℝ, 0 < c ∧ c ≤ n ∧ c * (n:ℝ)^2 = 1200 * (k:ℝ)^2 ∧
       0 < t ∧ 6*t ≤ 1 ∧ 3*t*s = c ∧ (n:ℝ)^3 * t ≤ 400 * (k:ℝ)^3 := by

@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Core.Automata.Compression
-public import TruthMines.Core.Automata.MassBalance.Fibers
+public import TruthMines.Core.Automata.MassBalance.Slow
+import Mathlib.Tactic.Push
 
 /-!
 # Reset-threshold bound from excluding slow sets
