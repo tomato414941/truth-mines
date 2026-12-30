@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.MixedRadix
+import TruthMines.Core.NumberTheory.MixedRadix
 public import TruthMines.Results.FixedOrderBases.Coverage
 public import Mathlib.Data.Sym.Card
 

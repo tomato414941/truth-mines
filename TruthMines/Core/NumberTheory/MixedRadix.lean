@@ -12,8 +12,8 @@ import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 The integer place weights are successive products of the preceding radices.
 The additive encoding records arbitrary signed integer coordinates modulo
 the product of the radices, without requiring coprimality or digit bounds.
-If all earlier coordinates vanish and the encoding is zero, the next
-coordinate is divisible by its radix. Extracted from the existing
+For positive radices, if all earlier coordinates vanish and the encoding
+is zero, the next coordinate is divisible by its radix. Extracted from the existing
 cyclic-basis constructions.
 -/
 
@@ -25,8 +25,10 @@ namespace TruthMines.Core.NumberTheory.MixedRadix
 
 variable {ι : Type} [Fintype ι] [LinearOrder ι] (r : ι → ℕ)
 
+/-- Product of the radices strictly preceding the coordinate. -/
 def place (j : ι) : ℤ := ∏ i ∈ univ.filter (· < j), (r i : ℤ)
 
+/-- Additive encoding with these integer place weights, reduced modulo their radix product. -/
 def pack : (ι → ℤ) →+ ZMod (∏ i, r i) where
   toFun x := ((∑ j, place r j * x j : ℤ) : ZMod (∏ i, r i))
   map_zero' := by simp
@@ -45,6 +47,7 @@ private lemma place_dvd (j : ι) (s : Finset ι) (hs : ∀ i, i ≤ j → i ∈ 
   rw [prod_insert ht, mul_comm] at H
   exact H
 
+/-- At positive radices, a zero encoding with vanishing preceding coordinates forces divisibility. -/
 theorem read_pack (hr : ∀ i, 0 < r i) (x : ι → ℤ) (hx : pack r x = 0)
     (j : ι) (hl : ∀ i, i < j → x i = 0) : (r j : ℤ) ∣ x j := by
   let d := place r j * (r j : ℤ)

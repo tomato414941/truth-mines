@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.CyclicTripleBasis.Accuracy
 public import TruthMines.Results.CyclicTripleBasis.Primes
-public import Mathlib.Data.ZMod.QuotientRing
+import Mathlib.Data.ZMod.QuotientRing
 public import TruthMines.Results.CyclicTripleBasis.LinearImages
 
 /-! # Private linear blocks -/

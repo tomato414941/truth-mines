@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.FixedOrderBases.Fill
-public import Mathlib.Data.ZMod.QuotientRing
+import Mathlib.Data.ZMod.QuotientRing
 
 /-! # Exact coverage over each good mark -/
 

@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.ZMod.QuotientRing
+import Mathlib.Data.ZMod.QuotientRing
 public import TruthMines.Results.UndirectedCirculants.Offsets
 
 

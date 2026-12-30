@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.FixedOrderBases.LinearConstraint
 public import TruthMines.Results.CyclicTripleBasis.Accuracy
 public import TruthMines.Results.CyclicTripleBasis.Primes
-public import Mathlib.Data.ZMod.QuotientRing
+import Mathlib.Data.ZMod.QuotientRing
 
 /-! # A private linear block for every critical family with slack -/
 

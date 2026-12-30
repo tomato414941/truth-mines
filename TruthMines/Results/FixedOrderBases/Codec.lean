@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.FixedOrderBases.Array
 public import TruthMines.Results.CyclicTripleBasis.Exponential
 public import TruthMines.Results.CyclicTripleBasis.Primes
-public import Mathlib.Data.ZMod.QuotientRing
+import Mathlib.Data.ZMod.QuotientRing
 public import TruthMines.Core.NumberTheory.MixedRadix
 
 /-! # The mixed-radix block and its prime rows -/

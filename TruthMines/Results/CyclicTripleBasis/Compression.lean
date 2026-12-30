@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.MixedRadix
+import TruthMines.Core.NumberTheory.MixedRadix
 public import TruthMines.Results.CyclicTripleBasis.NonlinearSums
 public import Mathlib.Data.Sym.Card
 

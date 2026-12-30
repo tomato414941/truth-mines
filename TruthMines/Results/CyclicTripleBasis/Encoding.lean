@@ -4,7 +4,7 @@ public import TruthMines.Results.CyclicTripleBasis.Layout
 public import TruthMines.Core.NumberTheory.MixedRadix
 public import TruthMines.Results.CyclicTripleBasis.Exponential
 public import TruthMines.Results.CyclicTripleBasis.Primes
-public import Mathlib.Data.ZMod.QuotientRing
+import Mathlib.Data.ZMod.QuotientRing
 
 /-! # The nonlinear block
 
