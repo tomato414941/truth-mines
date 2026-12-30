@@ -14,7 +14,6 @@ other accounts rise in the same step.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata
-open TruthMines.Core.Automata.SubsetReset
 
 namespace TruthMines.Results.FourRendezvous.Cover
 
