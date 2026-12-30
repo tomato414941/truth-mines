@@ -38,7 +38,7 @@ private theorem free_case (hm : ∀ a, Moderate (x a)) (hx : Free x)
     exact hne heq
   have hg (a : A) : ExpGap w.abv along (x a * b a) y := by
     obtain ⟨R,hR⟩ := match_gap (hb a) v w (x a) y
-    obtain ⟨W,hW,ha⟩ := hx.accuracy hm hx' v R
+    obtain ⟨W,hW,ha⟩ := Free.accuracy hx hm hx' v R
     obtain ⟨c,hc,ht,hg⟩ := h W hW
     refine hR _ (hc a) (ha (fun i => b i - c i)
       (fun i => (coeff K).sub_mem (hb i) (hc i)) (ht.congr ?_) a) (hg a)

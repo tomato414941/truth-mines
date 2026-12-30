@@ -78,7 +78,7 @@ theorem extract_on {S : Submonoid (ℕ → K)} (hS : S ≤ shifts K) (v : Place 
   have hM {u : ℕ → K} (hu : u ∈ coeffOn S) : Moderate u :=
     coeff_moderate (Submodule.span_mono (show (S : Set (ℕ → K)) ⊆ shifts K from hS) hu)
   by_cases hn : ∃ i, atScale (x i) ≠ 0
-  · obtain ⟨W,_,h⟩ := hf.accuracy hS hm hn v (1 - r)
+  · obtain ⟨W,_,h⟩ := PadicDynamics.FreeOn.accuracy hf hS hm hn v (1 - r)
     refine ⟨-W,fun b hb ht i => ⟨hM (hb i),fun hi => ?_⟩⟩
     have hu := tiny_of_below ht
     rw [neg_neg] at hu
