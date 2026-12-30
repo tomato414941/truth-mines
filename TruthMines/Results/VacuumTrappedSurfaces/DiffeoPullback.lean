@@ -609,28 +609,6 @@ lemma inv_pullbackSym2_3_apply {Φ : Vec3 → Vec3} {g : Sym2Field3} {x : Vec3}
   simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul]
   rw [Finset.sum_comm]
 
-/-- Tensorial + second-derivative transformation law for `christoffel3` under `pullbackSym2_3`. -/
-lemma christoffel3_pullback {Φ : Vec3 → Vec3} {g : Sym2Field3} {x : Vec3}
-    (hΦ : ContDiff ℝ 2 Φ)
-    (hg_diff : ∀ p q : Fin 3, Differentiable ℝ (fun y => g y p q))
-    (hg_symm : ∀ y : Vec3, (g y).IsSymm)
-    (hJ : IsUnit (jacobianMat3 Φ x).det)
-    (hG : IsUnit (g (Φ x)).det) (c a b : Fin 3) :
-    christoffel3 (pullbackSym2_3 Φ g) x c a b =
-      ∑ k : Fin 3, (jacobianMat3 Φ x)⁻¹ c k *
-        ((∑ p : Fin 3, ∑ q : Fin 3,
-            christoffel3 g (Φ x) k p q * jacobianMat3 Φ x p a * jacobianMat3 Φ x q b) +
-         pderiv3 a (pderiv3 b (fun y => Φ y k)) x) := by
-  have hJ' : (jacobianMat3 Φ x).det ≠ 0 := isUnit_iff_ne_zero.mp hJ
-  have hG' : (g (Φ x)).det ≠ 0 := isUnit_iff_ne_zero.mp hG
-  have hdet : (pullbackSym2_3 Φ g x).det ≠ 0 := by
-    simp only [pullbackSym2_3,Matrix.det_mul,Matrix.det_transpose]
-    exact mul_ne_zero (mul_ne_zero hJ' hG') hJ'
-  exact Coordinate.christoffel_pullback_inverse_c2 basisVec3 coordCLM3 vec3_eq_sum_basisVec3
-    isOpen_univ isOpen_univ hΦ.contDiffOn (Set.mapsTo_univ _ _)
-    (fun i j => (hg_diff i j).differentiableOn) (fun y _ => hg_symm y)
-    (g := pullbackSym2_3 Φ g) (fun _ _ => rfl) (Set.mem_univ x) hdet hG' hJ' c a b
-
 lemma covTrace3_eq_trace_mul_transpose (g k : Sym2Field3) (x : Vec3) :
     covTrace3 g k x = Matrix.trace ((g x)⁻¹ * (k x).transpose) := by
   simp only [covTrace3, Matrix.trace, Matrix.diag_apply, Matrix.mul_apply, Matrix.transpose_apply]
