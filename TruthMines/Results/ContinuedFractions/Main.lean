@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.ContinuedFractions.Disjoint
 public import TruthMines.Results.ContinuedFractions.FirstRepetition
-public import TruthMines.Results.ContinuedFractions.Lagrange
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Lagrange
 public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 
 /-!

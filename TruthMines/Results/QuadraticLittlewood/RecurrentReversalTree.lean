@@ -5,6 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import TruthMines.Results.QuadraticLittlewood.Foundations
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Lagrange
 public import Mathlib.LinearAlgebra.LinearIndependent.Basic
 public import Mathlib.Analysis.Real.Cardinality
 
@@ -40,7 +41,7 @@ set_option autoImplicit false
 
 namespace TruthMines.QuadraticLittlewood
 
-open Cardinal Filter Matrix TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.ContinuedFractions
+open Cardinal Filter Matrix TruthMines.Core.NumberTheory.ContinuedFractions
 open TruthMines.Core.Geometry.UnitCircleDistance
 
 attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg

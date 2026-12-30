@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
-public import TruthMines.Core.LinearAlgebra.Matrix.TraceTwo
 public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 import Mathlib.Tactic.FinCases
 

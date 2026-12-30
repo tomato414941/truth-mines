@@ -7,7 +7,7 @@ module
 public import TruthMines.Results.QuadraticLittlewood.Statement
 public import TruthMines.Results.LittlewoodConjecture.Statement
 public import TruthMines.Core.Geometry.UnitCircleDistance
-public import TruthMines.Results.ContinuedFractions.Lagrange
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Expansion
 public import Mathlib.NumberTheory.Real.Irrational
 
 /-!
@@ -34,7 +34,7 @@ set_option autoImplicit false
 
 namespace TruthMines.QuadraticLittlewood
 
-open Filter Matrix TruthMines.LittlewoodConjecture TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.ContinuedFractions
+open Filter Matrix TruthMines.LittlewoodConjecture TruthMines.Core.NumberTheory.ContinuedFractions
 open TruthMines.Core.Geometry.UnitCircleDistance
 
 attribute [local simp] distInt_nonneg distInt_int_cast distInt_neg

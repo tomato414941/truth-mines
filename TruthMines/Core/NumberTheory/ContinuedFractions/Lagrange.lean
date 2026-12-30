@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
-public import TruthMines.Results.ContinuedFractions.Forms
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Forms
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Tails
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -17,8 +17,7 @@ rational polynomial of degree at most two.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ContinuedFractions
-open TruthMines.Core.NumberTheory.ContinuedFractions
+namespace TruthMines.Core.NumberTheory.ContinuedFractions
 
 variable {b : ℕ} {d : ℕ → ℤ} {x : ℕ → ℝ}
 
@@ -73,7 +72,7 @@ theorem nonquadratic_of_not_periodic (h : ¬ UltimatelyPeriodic d) : Nonquadrati
   apply of_integral
   intro a s t he
   by_contra hn
-  exact Set.infinite_range_of_injective hi ((TruthMines.ContinuedFractions.Expansion.finite_of_quadratic hx) hd he hn)
+  exact Set.infinite_range_of_injective hi ((TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.finite_of_quadratic hx) hd he hn)
 
 theorem not_periodic (h : Nonquadratic (x 0)) : ¬ UltimatelyPeriodic d := by
   rintro ⟨i,j,hij,he⟩
@@ -97,6 +96,6 @@ theorem nonquadratic_iff (hd : Alphabet d b) :
     Nonquadratic (value d) ↔ ¬ UltimatelyPeriodic d := by
   obtain ⟨x,hx⟩ := hd.exists_expansion
   rw [hx.value_eq hd]
-  exact ⟨(TruthMines.ContinuedFractions.Expansion.not_periodic hx) hd, (TruthMines.ContinuedFractions.Expansion.nonquadratic_of_not_periodic hx) hd⟩
+  exact ⟨(TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.not_periodic hx) hd, (TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.nonquadratic_of_not_periodic hx) hd⟩
 
-end TruthMines.ContinuedFractions
+end TruthMines.Core.NumberTheory.ContinuedFractions
