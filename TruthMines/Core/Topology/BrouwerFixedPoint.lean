@@ -11,6 +11,8 @@ import Mathlib.Analysis.Normed.Group.Real
 import Mathlib.Analysis.Normed.Group.Continuity
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
+import Mathlib.Logic.Equiv.Fin.Rotate
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.BigOperators
@@ -47,52 +49,6 @@ open Filter Set
 namespace TruthMines.Core.Topology.BrouwerFixedPoint
 
 /-! ### 1. Fixed-Point-Free Involution Parity and Pigeonhole Door Counting -/
-
-private lemma even_card_of_involution {α : Type*} [DecidableEq α] :
-    ∀ (S : Finset α) (f : α → α),
-      (∀ x ∈ S, f x ∈ S) →
-      (∀ x ∈ S, f (f x) = x) →
-      (∀ x ∈ S, f x ≠ x) →
-      Even S.card := by
-  intro S
-  induction S using Finset.strongInduction with
-  | H S ih =>
-    intro f hmem hinv hne
-    by_cases hS : S.Nonempty
-    · obtain ⟨x, hx⟩ := hS
-      let y := f x
-      have hy : y ∈ S := hmem x hx
-      have hxy : y ≠ x := hne x hx
-      let S' : Finset α := (S.erase y).erase x
-      have hx_er : x ∈ S.erase y := Finset.mem_erase.mpr ⟨hxy.symm, hx⟩
-      have hsub : S' ⊂ S :=
-        (Finset.erase_ssubset hx_er).trans (Finset.erase_ssubset hy)
-      have hcard : S.card = S'.card + 2 := by
-        have h1 : (S.erase y).card + 1 = S.card := Finset.card_erase_add_one hy
-        have h2 : S'.card + 1 = (S.erase y).card := Finset.card_erase_add_one hx_er
-        omega
-      have hmem' : ∀ z ∈ S', f z ∈ S' := by
-        intro z hz
-        have hz1 : z ≠ x := (Finset.mem_erase.mp hz).1
-        have hz2 : z ∈ S.erase y := (Finset.mem_erase.mp hz).2
-        have hz3 : z ≠ y := (Finset.mem_erase.mp hz2).1
-        have hzS : z ∈ S := (Finset.mem_erase.mp hz2).2
-        refine Finset.mem_erase.mpr ⟨?_, Finset.mem_erase.mpr ⟨?_, hmem z hzS⟩⟩
-        · intro hfz_x
-          have : f (f z) = f x := congrArg f hfz_x
-          rw [hinv z hzS] at this
-          exact hz3 this
-        · intro hfz_y
-          have : f (f z) = f y := congrArg f hfz_y
-          rw [hinv z hzS, hinv x hx] at this
-          exact hz1 this
-      have hev' := ih S' hsub f hmem'
-        (fun z hz => hinv z ((Finset.mem_erase.mp (Finset.mem_erase.mp hz).2).2))
-        (fun z hz => hne z ((Finset.mem_erase.mp (Finset.mem_erase.mp hz).2).2))
-      rw [hcard]
-      exact hev'.add ⟨1, rfl⟩
-    · rw [Finset.not_nonempty_iff_eq_empty.mp hS, Finset.card_empty]
-      exact Even.zero
 
 /-- For `g : Fin (d + 1) → Fin (d + 1)`, call `k : Fin (d + 1)` a *door* of `g` if every
 `c : Fin d` (`c.castSucc`) appears among `{g j : j ≠ k}`. Then the number of doors of `g` is odd
@@ -330,48 +286,6 @@ lemma kuhnVertex_le {d M : ℕ} (s : KuhnSimplex d M) (k : Fin (d + 1)) (i : Fin
   have hz : (s.1 i).val ≤ M := Nat.le_of_lt_succ (s.1 i).isLt
   split_ifs <;> omega
 
-private def cycPerm (n : ℕ) : Equiv.Perm (Fin (n + 1)) where
-  toFun m := ⟨(m.val + 1) % (n + 1), Nat.mod_lt _ (Nat.succ_pos n)⟩
-  invFun m := ⟨(m.val + n) % (n + 1), Nat.mod_lt _ (Nat.succ_pos n)⟩
-  left_inv m := by
-    apply Fin.ext
-    dsimp only
-    have hm := m.isLt
-    by_cases h : m.val + 1 = n + 1
-    · have h0 : (m.val + 1) % (n + 1) = 0 := by rw [h, Nat.mod_self]
-      have hn : n % (n + 1) = n := Nat.mod_eq_of_lt (Nat.lt_succ_self n)
-      rw [h0, zero_add, hn]; omega
-    · have hlt : m.val + 1 < n + 1 := by omega
-      have h1 : (m.val + 1) % (n + 1) = m.val + 1 := Nat.mod_eq_of_lt hlt
-      rw [h1]
-      have h2 : m.val + 1 + n = (n + 1) + m.val := by omega
-      rw [h2, Nat.add_mod_left, Nat.mod_eq_of_lt hm]
-  right_inv m := by
-    apply Fin.ext
-    dsimp only
-    have hm := m.isLt
-    by_cases h0 : m.val = 0
-    · have hn : n % (n + 1) = n := Nat.mod_eq_of_lt (Nat.lt_succ_self n)
-      rw [h0, zero_add, hn, Nat.mod_self]
-    · have h1 : m.val + n = (n + 1) + (m.val - 1) := by omega
-      have h2 : (m.val - 1) % (n + 1) = m.val - 1 := Nat.mod_eq_of_lt (by omega)
-      have h3 : m.val - 1 + 1 = m.val := by omega
-      rw [h1, Nat.add_mod_left, h2, h3, Nat.mod_eq_of_lt hm]
-
-private lemma cycPerm_last (n : ℕ) : cycPerm n (Fin.last n) = 0 := by
-  apply Fin.ext; dsimp [cycPerm, Fin.last]; exact Nat.mod_self (n + 1)
-
-private lemma cycPerm_symm_zero (n : ℕ) : (cycPerm n).symm 0 = Fin.last n := by
-  apply (cycPerm n).injective
-  rw [Equiv.apply_symm_apply, cycPerm_last]
-
-private lemma cycPerm_symm_val_of_pos {n : ℕ} {a : Fin (n + 1)} (ha : 0 < a.val) :
-    ((cycPerm n).symm a).val = a.val - 1 := by
-  dsimp [cycPerm]
-  have hlt := a.isLt
-  have : a.val + n = (n + 1) + (a.val - 1) := by omega
-  rw [this, Nat.add_mod_left, Nat.mod_eq_of_lt (by omega)]
-
 private def isBndFacet {n M : ℕ} (p : KuhnSimplex (n + 1) M × Fin (n + 2)) : Prop :=
   (p.2 = 0 ∧ (p.1.1 (p.1.2 0)).val = M) ∨
     (p.2 = Fin.last (n + 1) ∧ (p.1.1 (p.1.2 (Fin.last n))).val = 0)
@@ -385,13 +299,13 @@ private def kuhnPartner {n M : ℕ}
   if hk0 : k = 0 then
     if hM : (z (σ 0)).val < M then
       ((fun i => if i = σ 0 then ⟨(z (σ 0)).val + 1, by omega⟩ else z i,
-        σ * cycPerm n),
+        σ * (finRotate (n + 1))),
        Fin.last (n + 1))
     else p
   else if hkL : k = Fin.last (n + 1) then
     if h0 : 0 < (z (σ (Fin.last n))).val then
       ((fun i => if i = σ (Fin.last n) then ⟨(z (σ (Fin.last n))).val - 1, by omega⟩ else z i,
-        σ * (cycPerm n).symm),
+        σ * (finRotate (n + 1)).symm),
        0)
     else p
   else
@@ -407,21 +321,22 @@ private lemma kuhnPartner_ShiftUp_vertex {n M : ℕ}
     (hM : (z (σ 0)).val < M) (j : Fin (n + 1)) :
     let z' : Fin (n + 1) → Fin (M + 1) :=
       fun i => if i = σ 0 then ⟨(z (σ 0)).val + 1, by omega⟩ else z i
-    kuhnVertex (z', σ * cycPerm n) j.castSucc = kuhnVertex (z, σ) j.succ := by
+    kuhnVertex (z', σ * (finRotate (n + 1))) j.castSucc = kuhnVertex (z, σ) j.succ := by
   intro z'
   ext i
   dsimp only [kuhnVertex, z', Equiv.Perm.mul_def]
   rw [Equiv.symm_trans_apply]
   by_cases hi : i = σ 0
   · subst hi
-    simp only [↓reduceIte, Equiv.symm_apply_apply, cycPerm_symm_zero, Fin.val_last,
+    have hrotate : (finRotate (n + 1)).symm 0 = Fin.last n :=
+      (finRotate (n + 1)).injective (by rw [Equiv.apply_symm_apply, finRotate_last])
+    simp only [↓reduceIte, Equiv.symm_apply_apply, hrotate, Fin.val_last,
       Fin.val_castSucc, Fin.val_succ, Fin.val_zero, Nat.zero_lt_succ]
     have hnot : ¬ (n < j.val) := not_lt.mpr (Nat.le_of_lt_succ j.isLt)
     simp only [hnot, ↓reduceIte, add_zero]
   · simp only [hi, ↓reduceIte, Fin.val_castSucc, Fin.val_succ]
     have ha_ne : σ.symm i ≠ 0 := fun h => hi (by rw [← h, Equiv.apply_symm_apply])
-    have ha_pos : 0 < (σ.symm i).val := Nat.pos_of_ne_zero (fun h => ha_ne (Fin.ext h))
-    rw [cycPerm_symm_val_of_pos ha_pos]
+    rw [coe_finRotate_symm_of_ne_zero ha_ne]
     by_cases hlt : (σ.symm i).val - 1 < j.val
     · have hlt2 : (σ.symm i).val < j.val + 1 := by omega
       simp [hlt, hlt2]
@@ -471,31 +386,33 @@ private lemma kuhnPartner_props {n M : ℕ}
       lt_of_le_of_ne (Nat.le_of_lt_succ (z (σ 0)).isLt) hneM
     let z' : Fin (n + 1) → Fin (M + 1) :=
       fun i => if i = σ 0 then ⟨(z (σ 0)).val + 1, by omega⟩ else z i
-    have hkp : kuhnPartner ((z, σ), 0) = ((z', σ * cycPerm n), Fin.last (n + 1)) := by
+    have hkp : kuhnPartner ((z, σ), 0) = ((z', σ * (finRotate (n + 1))), Fin.last (n + 1)) := by
       simp [kuhnPartner, hltM, z']
     rw [hkp]
-    have hσL : (σ * cycPerm n) (Fin.last n) = σ 0 := by
-      change σ (cycPerm n (Fin.last n)) = σ 0
-      rw [cycPerm_last]
-    have hz'0 : 0 < (z' ((σ * cycPerm n) (Fin.last n))).val := by
+    have hσL : (σ * (finRotate (n + 1))) (Fin.last n) = σ 0 := by
+      change σ ((finRotate (n + 1)) (Fin.last n)) = σ 0
+      rw [finRotate_last]
+    have hz'0 : 0 < (z' ((σ * (finRotate (n + 1))) (Fin.last n))).val := by
       rw [hσL]; dsimp [z']; simp
     have hz_back :
-        (fun i => if i = (σ * cycPerm n) (Fin.last n) then
-          (⟨(z' ((σ * cycPerm n) (Fin.last n))).val - 1, by omega⟩ : Fin (M + 1)) else z' i) = z := by
+        (fun i => if i = (σ * (finRotate (n + 1))) (Fin.last n) then
+          (⟨(z' ((σ * (finRotate (n + 1))) (Fin.last n))).val - 1, by omega⟩ : Fin (M + 1)) else z' i) = z := by
       funext i
       apply Fin.ext
-      by_cases hi : i = (σ * cycPerm n) (Fin.last n)
+      by_cases hi : i = (σ * (finRotate (n + 1))) (Fin.last n)
       · simp only [hi, ↓reduceIte]
         rw [hσL]; dsimp [z']; simp
       · simp only [hi, ↓reduceIte]
         have hi0 : i ≠ σ 0 := fun h => hi (h.trans hσL.symm)
         dsimp [z']; simp only [hi0, ↓reduceIte]
-    have hσ_back : (σ * cycPerm n) * (cycPerm n).symm = σ := by
-      ext m; simp [Equiv.Perm.mul_def]
+    have hσ_back : (σ * (finRotate (n + 1))) * (finRotate (n + 1)).symm = σ := by
+      ext m
+      change σ (finRotate (n + 1) ((finRotate (n + 1)).symm m)) = σ m
+      rw [Equiv.apply_symm_apply]
     refine ⟨?_, ?_, ?_, ?_⟩
     · rintro (⟨h1, _⟩ | ⟨_, h2⟩)
       · exact hlast_ne0 h1
-      · change (z' ((σ * cycPerm n) (Fin.last n))).val = 0 at h2
+      · change (z' ((σ * (finRotate (n + 1))) (Fin.last n))).val = 0 at h2
         omega
     · simp only [kuhnPartner, hlast_ne0, ↓reduceDIte, hz'0]
       exact Prod.ext (Prod.ext hz_back hσ_back) rfl
@@ -511,32 +428,35 @@ private lemma kuhnPartner_props {n M : ℕ}
       have hpos0 : 0 < (z (σ (Fin.last n))).val := Nat.pos_of_ne_zero hne0
       let z'' : Fin (n + 1) → Fin (M + 1) :=
         fun i => if i = σ (Fin.last n) then ⟨(z (σ (Fin.last n))).val - 1, by omega⟩ else z i
-      have hkp : kuhnPartner ((z, σ), Fin.last (n + 1)) = ((z'', σ * (cycPerm n).symm), 0) := by
+      have hkp : kuhnPartner ((z, σ), Fin.last (n + 1)) = ((z'', σ * (finRotate (n + 1)).symm), 0) := by
         simp [kuhnPartner, hlast_ne0, hpos0, z'']
       rw [hkp]
-      have hσ0 : (σ * (cycPerm n).symm) 0 = σ (Fin.last n) := by
-        change σ ((cycPerm n).symm 0) = σ (Fin.last n)
-        rw [cycPerm_symm_zero]
-      have hz''M : (z'' ((σ * (cycPerm n).symm) 0)).val < M := by
+      have hσ0 : (σ * (finRotate (n + 1)).symm) 0 = σ (Fin.last n) := by
+        change σ ((finRotate (n + 1)).symm 0) = σ (Fin.last n)
+        rw [show (finRotate (n + 1)).symm 0 = Fin.last n from
+          (finRotate (n + 1)).injective (by rw [Equiv.apply_symm_apply, finRotate_last])]
+      have hz''M : (z'' ((σ * (finRotate (n + 1)).symm) 0)).val < M := by
         rw [hσ0]; dsimp [z'']; simp
         have hle : (z (σ (Fin.last n))).val ≤ M := Nat.le_of_lt_succ (z (σ (Fin.last n))).isLt
         omega
       have hz_rec :
-          (fun i => if i = (σ * (cycPerm n).symm) 0 then
-            (⟨(z'' ((σ * (cycPerm n).symm) 0)).val + 1, by omega⟩ : Fin (M + 1)) else z'' i) = z := by
+          (fun i => if i = (σ * (finRotate (n + 1)).symm) 0 then
+            (⟨(z'' ((σ * (finRotate (n + 1)).symm) 0)).val + 1, by omega⟩ : Fin (M + 1)) else z'' i) = z := by
         funext i
         apply Fin.ext
-        by_cases hi : i = (σ * (cycPerm n).symm) 0
+        by_cases hi : i = (σ * (finRotate (n + 1)).symm) 0
         · simp only [hi, ↓reduceIte]
           rw [hσ0]; dsimp [z'']; simp; omega
         · simp only [hi, ↓reduceIte]
           have hiL : i ≠ σ (Fin.last n) := fun h => hi (h.trans hσ0.symm)
           dsimp [z'']; simp only [hiL, ↓reduceIte]
-      have hσ_rec : (σ * (cycPerm n).symm) * cycPerm n = σ := by
-        ext m; simp [Equiv.Perm.mul_def]
+      have hσ_rec : (σ * (finRotate (n + 1)).symm) * (finRotate (n + 1)) = σ := by
+        ext m
+        change σ ((finRotate (n + 1)).symm (finRotate (n + 1) m)) = σ m
+        rw [Equiv.symm_apply_apply]
       refine ⟨?_, ?_, ?_, ?_⟩
       · rintro (⟨_, h1⟩ | ⟨h2, _⟩)
-        · change (z'' ((σ * (cycPerm n).symm) 0)).val = M at h1
+        · change (z'' ((σ * (finRotate (n + 1)).symm) 0)).val = M at h1
           omega
         · exact hlast_ne0 h2.symm
       · simp only [kuhnPartner, ↓reduceDIte, hz''M]
@@ -549,7 +469,7 @@ private lemma kuhnPartner_props {n M : ℕ}
         let j' : Fin (n + 1) := ⟨j.val, hj_lt⟩
         have hj_eq : j = j'.castSucc := Fin.ext rfl
         refine ⟨j'.succ, Fin.succ_ne_zero j', ?_⟩
-        have hshift := kuhnPartner_ShiftUp_vertex z'' (σ * (cycPerm n).symm) hz''M j'
+        have hshift := kuhnPartner_ShiftUp_vertex z'' (σ * (finRotate (n + 1)).symm) hz''M j'
         dsimp only at hshift
         rw [hz_rec, hσ_rec] at hshift
         rw [← hshift, ← hj_eq]
@@ -702,16 +622,20 @@ theorem kuhn_cubical_sperner_odd :
     have hSplit : Doors.card = BndDoors.card + IntDoors.card :=
       (Finset.card_filter_add_card_filter_not isBndFacet).symm
     have hInt_even : Even IntDoors.card := by
-      refine even_card_of_involution IntDoors kuhnPartner ?_ ?_ ?_
-      · intro p hp
-        have hpD : isDoorPair p := (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).2
-        have hnotB : ¬ isBndFacet p := (Finset.mem_filter.mp hp).2
-        obtain ⟨hnotB', _, _, hdoor'⟩ := kuhnPartner_props hnotB
-        exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hdoor' hpD⟩, hnotB'⟩
-      · intro p hp
-        exact (kuhnPartner_props (Finset.mem_filter.mp hp).2).2.1
-      · intro p hp
-        exact (kuhnPartner_props (Finset.mem_filter.mp hp).2).2.2.1
+      have hsign : (∏ p ∈ IntDoors, (-1 : ℤ)) = 1 := by
+        refine Finset.prod_involution (fun p _ => kuhnPartner p)
+          (fun _ _ => by norm_num) ?_ ?_ ?_
+        · intro p hp _
+          exact (kuhnPartner_props (Finset.mem_filter.mp hp).2).2.2.1
+        · intro p hp
+          have hpD : isDoorPair p := (Finset.mem_filter.mp (Finset.mem_filter.mp hp).1).2
+          have hnotB : ¬ isBndFacet p := (Finset.mem_filter.mp hp).2
+          obtain ⟨hnotB', _, _, hdoor'⟩ := kuhnPartner_props hnotB
+          exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hdoor' hpD⟩, hnotB'⟩
+        · intro p hp
+          exact (kuhnPartner_props (Finset.mem_filter.mp hp).2).2.1
+      exact (neg_one_pow_eq_one_iff_even (by decide : (-1 : ℤ) ≠ 1)).mp
+        (by simpa only [Finset.prod_const] using hsign)
     -- 3. Restrict `ℓ` to the bottom face `v_{Fin.last n} = 0` and match `BndDoors` 1-to-1
     have hℓ_lt : ∀ v' : Fin n → ℕ, (∀ i, v' i ≤ M + 1) →
         (ℓ (extendGrid v')).val < n + 1 := by
