@@ -15,8 +15,6 @@ noncomputable section
 
 namespace TruthMines.Cobham.Affine
 
-open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
-
 open Core.NumberTheory Arith Filter Finset
 
 variable {A K : Type} [Field K] (r t : A → K)

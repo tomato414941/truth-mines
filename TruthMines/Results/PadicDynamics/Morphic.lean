@@ -21,7 +21,6 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 namespace TruthMines.PadicDynamics
 
 open Core.NumberTheory Arith Cobham Morphism BetaExpansions Filter
-open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 
 variable {K A : Type} [Field K] [NumberField K] [Fintype A]
   {v w : Place K} {y : ℕ → K} {r t : ℤ → K} {d : ℕ → ℤ}
