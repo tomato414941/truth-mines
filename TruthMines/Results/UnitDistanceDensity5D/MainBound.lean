@@ -13,7 +13,7 @@ the radial-derivative and cut-augmented spectral duals in `ℝ⁵`:
 * `unitDistanceSupremeDensity < 2111724251 / 50000000000` (`= 0.04223448502`),
 * `unitDistanceSupremeDensity < 42234949 / 1000000000` (`= 0.042234949`, strictly improving
   James Davies, October 2026),
-* `24 ≤ measurableChromaticNumber` (`χ_m(ℝ⁵) ≥ 24`) and `24 ≤ k` for every finite cover of `ℝ⁵`
+* `24 ≤ measurableChromaticNumber 5` (`χ_m(ℝ⁵) ≥ 24`) and `24 ≤ k` for every finite cover of `ℝ⁵`
   by `k` Lebesgue-measurable unit-distance-avoiding sets,
 * `isLeast_radialDual_besselDualOpt` and `isLeast_generalCutDual_besselDualOpt`: `besselDualOpt`
   is the exact global minimum of both the radial-derivative spectral dual and any cut-augmented
@@ -45,7 +45,9 @@ theorem extremalProfile_eq_dualProfile (t : ℝ) :
 Every compact unit-distance-avoiding set `K ⊆ [-L / 2, L / 2]⁵` (`L > 0`) satisfies
 `(volume K).toReal ≤ besselDualOpt * (L + 2) ^ 5`. -/
 theorem compact_volume_le_besselDualOpt {L : ℝ} (hL : 0 < L) {K : Set Space5}
-    (hK_comp : IsCompact K) (hK_cube : K ⊆ centeredCube L) (hK_avoid : IsUnitDistanceAvoiding K) :
+    (hK_comp : IsCompact K)
+    (hK_cube : K ⊆ TruthMines.Core.Geometry.EuclideanPeriodization.centeredCube 5 L)
+    (hK_avoid : IsUnitDistanceAvoiding K) :
     (volume K).toReal ≤ besselDualOpt * (L + 2) ^ 5 :=
   compact_volume_le_of_dualProfile besselDualOpt_pos.le
     (1 + besselDualOpt) (-3 * besselDualOpt) besselDualOpt []
@@ -58,7 +60,7 @@ Every Lebesgue-measurable unit-distance-avoiding subset `A ⊆ ℝ⁵` has cente
 at most `besselDualOpt` (`B₅* ≈ 0.0422344850146194`). -/
 theorem upperCubeDensity_le_besselDualOpt {A : Set Space5}
     (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
-    upperCubeDensity A ≤ besselDualOpt :=
+    TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity (d := 5) A ≤ besselDualOpt :=
   upperCubeDensity_le_of_dualProfile besselDualOpt_pos.le
     (1 + besselDualOpt) (-3 * besselDualOpt) besselDualOpt []
     (by rw [← extremalProfile_eq_dualProfile, extremalProfile_zero])
@@ -124,7 +126,7 @@ Every Lebesgue-measurable unit-distance-avoiding set `A ⊆ ℝ⁵` satisfies
 `upperCubeDensity A < 2111724251 / 50000000000` (`= 0.04223448502`). -/
 theorem upperCubeDensity_lt_2111724251_div_50000000000 {A : Set Space5}
     (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
-    upperCubeDensity A < 2111724251 / 50000000000 :=
+    TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity (d := 5) A < 2111724251 / 50000000000 :=
   (upperCubeDensity_le_besselDualOpt hA_meas hA_avoid).trans_lt besselDualOpt_lt_rat
 
 /-- **11-Digit Rational Upper Bound for Measurable Sets (`2111724251 / 50000000000`)**:
@@ -132,7 +134,7 @@ Every Lebesgue-measurable unit-distance-avoiding set `A ⊆ ℝ⁵` satisfies
 `upperCubeDensity A ≤ 2111724251 / 50000000000`. -/
 theorem upperCubeDensity_le_2111724251_div_50000000000 {A : Set Space5}
     (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
-    upperCubeDensity A ≤ 2111724251 / 50000000000 :=
+    TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity (d := 5) A ≤ 2111724251 / 50000000000 :=
   (upperCubeDensity_lt_2111724251_div_50000000000 hA_meas hA_avoid).le
 
 /-- **Strict 11-Digit Rational Supreme Density Bound (`m₁(ℝ⁵) < 2111724251 / 50000000000`)**:
@@ -163,8 +165,9 @@ theorem unitDistanceSupremeDensity_lt_1_div_23 :
 /-- **Obstruction to `< 24`-Color Measurable Unit-Distance Colorings of `ℝ⁵`**:
 No proper Lebesgue-measurable `k`-coloring of `ℝ⁵` exists for any `k < 24`. -/
 theorem not_exists_measurableUnitDistanceColoring_of_lt_24 {k : ℕ} (hk : k < 24) :
-    ¬ ∃ c : Space5 → Fin k, IsMeasurableUnitDistanceColoring k c := by
-  refine not_exists_measurable_coloring_of_lt
+    ¬ ∃ c : Space5 → Fin k,
+      TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring (d := 5) k c := by
+  refine TruthMines.Core.Geometry.EuclideanPeriodization.not_exists_measurable_coloring_of_lt (d := 5)
     unitDistanceSupremeDensity_le_2111724251_div_50000000000 ?_
   have hk_le : (k : ℝ) ≤ 23 := by exact_mod_cast (by omega : k ≤ 23)
   calc (k : ℝ) * (2111724251 / 50000000000)
@@ -174,8 +177,9 @@ theorem not_exists_measurableUnitDistanceColoring_of_lt_24 {k : ℕ} (hk : k < 2
 /-- **Unconditional 24-Color Measurable Chromatic Number Bound (`χ_m(ℝ⁵) ≥ 24`)**:
 The measurable chromatic number of five-dimensional Euclidean space is at least `24`. -/
 theorem measurableChromaticNumber_ge_24 :
-    24 ≤ measurableChromaticNumber :=
-  measurableChromaticNumber_ge_of_supreme_le (m := 23)
+    24 ≤ TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber 5 :=
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurableChromaticNumber_ge_of_supreme_le
+    (d := 5) (m := 23)
     unitDistanceSupremeDensity_le_2111724251_div_50000000000 (by norm_num) (by norm_num)
 
 /-- **24-Set Lower Bound for Measurable Unit-Distance-Avoiding Covers of `ℝ⁵`**:
@@ -219,7 +223,7 @@ theorem measurable_unitDistanceAvoiding_cover_24_le {k : ℕ} (C : Fin k → Set
         let j : Fin k := ⟨Nat.find (hex x), (Nat.find_spec (hex x)).1⟩
         exact hmin j hlt (Nat.find_spec (hex x)).2
       · exact heq
-  have hc : IsMeasurableUnitDistanceColoring k c := by
+  have hc : TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring (d := 5) k c := by
     refine ⟨fun i => ?_, fun x y hdist heq => ?_⟩
     · rw [hpre i]
       refine (hC_meas i).diff ?_
@@ -229,7 +233,7 @@ theorem measurable_unitDistanceAvoiding_cover_24_le {k : ℕ} (C : Fin k → Set
         have hy_cy : y ∈ C (c y) := (Nat.find_spec (hex y)).2
         rwa [← heq] at hy_cy
       exact hC_avoid (c x) hx_in hy_in hdist
-  exact card_ge_of_measurable_coloring hc
+  exact TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 5) hc
     unitDistanceSupremeDensity_le_2111724251_div_50000000000 (by norm_num) (by norm_num)
 
 end

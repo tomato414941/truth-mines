@@ -1286,7 +1286,7 @@ theorem upperSquareDensity_le_of_ambrusBooleanCert (cert : AmbrusBooleanCert)
     (h_prof : ∀ t : ℝ, 0 ≤ t → 1 ≤ cert.profile t)
     {A : Set Space2} (hA_meas : NullMeasurableSet A volume) (hA_avoid : IsUnitDistanceAvoiding A) :
     upperSquareDensity A ≤ cert.bound :=
-  upperSquareDensity_le_of_compact_volume_bound
+  TruthMines.Core.Geometry.EuclideanPeriodization.upperCubeDensity_le_of_compact_volume_bound (d := 2)
     (fun hL _ hK_comp hK_sq hK_avoid =>
       compact_volume_le_of_ambrusBooleanCert cert h_prof hL hK_comp hK_sq hK_avoid)
     hA_meas hA_avoid
@@ -1294,7 +1294,7 @@ theorem upperSquareDensity_le_of_ambrusBooleanCert (cert : AmbrusBooleanCert)
 theorem unitDistanceSupremeDensity_le_of_ambrusBooleanCert (cert : AmbrusBooleanCert)
     (h_prof : ∀ t : ℝ, 0 ≤ t → 1 ≤ cert.profile t) :
     unitDistanceSupremeDensity ≤ cert.bound :=
-  unitDistanceSupremeDensity_le_of_compact_volume_bound
+  TruthMines.Core.Geometry.EuclideanPeriodization.unitDistanceSupremeDensity_le_of_compact_volume_bound (d := 2)
     (fun hL _ hK_comp hK_sq hK_avoid =>
       compact_volume_le_of_ambrusBooleanCert cert h_prof hL hK_comp hK_sq hK_avoid)
 
