@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FrobergFiveVariableQuintics.GradedPolynomialHilbert
+public import TruthMines.Results.FrobergFiveVariableQuintics.GradedBounds
 public import TruthMines.Results.FrobergFiveVariableQuintics.MinorCertChecker
 
 /-!
@@ -8,7 +8,7 @@ public import TruthMines.Results.FrobergFiveVariableQuintics.MinorCertChecker
 
 This module bridges the `GF(2)` binary-search-tree certificate checker
 (`MinorCertChecker.lean`) with the graded Hilbert-function framework on `MvPolynomial (Fin 5) K`
-(`GradedPolynomialHilbert.lean`):
+(`GradedBounds.lean`):
 
 1. **Monomial Complete-Intersection & High-Count Regimes (`0 ≤ r ≤ 5` and `r ≥ 126`)**:
    Proves over every field `K` that `(X_0^5, ..., X_{r-1}^5)` attains `frobergPredictedHilbert 5 5 r`
@@ -437,7 +437,7 @@ theorem ker_partialArtinianProj_eq (K : Type*) [Field K] {r : ℕ} (hr : r ≤ 5
     LinearMap.ker (partialArtinianProj K r j) =
       idealHomogSubmodule (pureFifthForms K r hr) j := by
   ext p
-  simp only [LinearMap.mem_ker, mem_idealHomogSubmodule]
+  simp only [LinearMap.mem_ker, mem_part]
   constructor
   · intro hker
     have hp_hom : (p : MvPolynomial (Fin 5) K).IsHomogeneous j := p.2
@@ -732,7 +732,7 @@ theorem exists_quintic_witness_of_ge_126 (K : Type*) [Field K] {r : ℕ} (hr : 1
       omega
     rw [Submodule.eq_top_iff']
     intro p
-    rw [mem_idealHomogSubmodule]
+    rw [mem_part]
     have hp_hom : (p : MvPolynomial (Fin 5) K).IsHomogeneous 5 := p.2
     rw [← MvPolynomial.homogeneousComponent_eq_self hp_hom, MvPolynomial.homogeneousComponent_apply]
     refine Ideal.sum_mem _ fun d hd => ?_
@@ -752,7 +752,7 @@ theorem exists_quintic_witness_of_ge_126 (K : Type*) [Field K] {r : ℕ} (hr : 1
   by_cases hj5 : j < 5
   · rw [quotientHilbertFunc_of_lt_five F hF hj5, frobergPredictedHilbert_of_lt_five r hj5]
   · have hj5' : 5 ≤ j := Nat.not_lt.mp hj5
-    rw [quotientHilbertFunc_eq_zero_of_ge F hq5 hj5']
+    rw [hilbert_eq_zero_of_ge (by decide) F hq5 hj5']
     have hc5 : frobergUntruncatedCoeff 5 5 r 5 = 126 - (r : ℤ) := by
       unfold frobergUntruncatedCoeff
       have hdiv : 5 / 5 = 1 := rfl
@@ -1017,7 +1017,7 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
         simpa [show (j - 5) + 5 = j by omega] using hu.mul hf⟩
     have hvSub_mem : ∀ p : Fin m, vSub p ∈ idealHomogSubmodule F j := by
       intro p
-      rw [mem_idealHomogSubmodule]
+      rw [mem_part]
       obtain ⟨hfp_lt, _, _⟩ := hcol_spec p.1 (by omega)
       have hcp_lt : (colPair p).1 < s := hfp_lt
       let idxF : Fin (5 + s) := ⟨5 + (colPair p).1, by omega⟩
@@ -1058,7 +1058,7 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
     have hker_sub : LinearMap.ker (partialArtinianProj K 5 j) ≤ idealHomogSubmodule F j := by
       rw [ker_partialArtinianProj_eq K (le_refl 5) j]
       intro q hq
-      rw [mem_idealHomogSubmodule] at hq ⊢
+      rw [mem_part] at hq ⊢
       refine Ideal.span_mono ?_ hq
       rintro _ ⟨i, rfl⟩
       refine ⟨⟨i.1, by omega⟩, ?_⟩
@@ -1160,8 +1160,8 @@ theorem finrank_ideal_eq_span_macaulayCols {K : Type*} [Field K] {r : ℕ}
   let F := quinticTupleOfCoeffs c
   have hF := quinticTupleOfCoeffs_isHomogeneous c
   refine finrank_eq_span_of_macaulayMap hj F hF homogExponents5 mem_homogExponents5
-    _ (macaulayMap F hF j hj) (idealHomogSubmodule_eq_range_macaulayMap F hF j hj)
-    (mem_idealHomogSubmodule F j) (fun _ => rfl) (macaulayEntry c j) ?_
+    _ (macaulayMap F hF j hj) (part_eq_range_macaulayMap F hF j hj)
+    (mem_part F j) (fun _ => rfl) (macaulayEntry c j) ?_
   exact macaulayEntry_eq_coeff c j
 
 /-- **One-Example-to-Principal-Zariski-Open Theorem (`r ≥ 6`)**: from any single witness `r`-tuple
@@ -1272,7 +1272,7 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 6 
     · rw [quotientHilbertFunc_of_lt_five _ (quinticTupleOfCoeffs_isHomogeneous c) hj5,
         frobergPredictedHilbert_of_lt_five r hj5]
     · have hj5' : 5 ≤ j := Nat.not_lt.mp hj5
-      rw [quotientHilbertFunc_eq_zero_of_ge _ hq_m₀ hj5']
+      rw [hilbert_eq_zero_of_ge (by decide) _ hq_m₀ hj5']
       unfold frobergPredictedHilbert
       have hnot : ¬ (∀ m ≤ j, 0 < frobergUntruncatedCoeff 5 5 r m) := fun h => by
         have := h 5 hj5'

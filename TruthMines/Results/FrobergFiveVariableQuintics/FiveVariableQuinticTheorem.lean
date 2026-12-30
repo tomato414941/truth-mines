@@ -10,7 +10,7 @@ public import TruthMines.Results.FrobergFiveVariableQuintics.HighCountQuinticCer
 
 This module combines:
 1. The unconditional Koszul second-syzygy Fröberg lexicographic lower bound and endpoint
-   injectivity/surjectivity propagation (`GradedPolynomialHilbert.lean`),
+   injectivity/surjectivity propagation (`GradedBounds.lean`),
 2. The Artinian monomial quotient reduction, odd-determinant `GF(2)` certificate soundness, and
    universal Macaulay principal-Zariski-openness (`ArtinianMinorEngine.lean`), and
 3. The 19 pure-kernel `decide`-verified `GF(2)` left-inverse certificates across the seven
@@ -104,7 +104,7 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
   have hub_max := quotientHilbertFunc_le_of_verifyMinorCert (K := K) hchar hcert
   rw [card_artinian5_of_koszulFree hq5 hq9, hm_inj] at hub_max
   have hq_sum_max := quotientHilbertFunc_add_finrank (artinianWitnessForms K forms s_max) q
-  rw [idealHomogSubmodule_eq_range_macaulayMap _ hF_max q hq5] at hq_sum_max
+  rw [part_eq_range_macaulayMap _ hF_max q hq5] at hq_sum_max
   have hrn_max := LinearMap.finrank_range_add_finrank_ker (macaulayMap _ hF_max q hq5)
   rw [finrank_pi_homogSpace] at hrn_max
   have hadd_mul : (5 + s_max) * Nat.choose (q - 5 + 4) 4 =
@@ -127,17 +127,17 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
   have hcast : F' = artinianWitnessForms K forms s := artinianWitnessForms_castLE K forms hs
   have hpos_F'_q : 0 < quotientHilbertFunc F' q :=
     lt_of_lt_of_le hpos_max
-      (quotientHilbertFunc_prefix_ge hr_le (artinianWitnessForms K forms s_max) q)
+      (hilbert_prefix_ge (by decide) hr_le (artinianWitnessForms K forms s_max) q)
   have hexact_m : ∀ m, 5 ≤ m → m ≤ q →
       quotientHilbertFunc F' m + (5 + s) * Nat.choose (m - 5 + 4) 4 =
         Nat.choose (m + 4) 4 := by
     intro m hm5 hmq
     have hinj_m : Function.Injective (macaulayMap F' hF' m hm5) :=
-      macaulayMap_injective_propagate hr_le hm5 hmq _ hF_max hinj_max
+      macaulayMap_injective_propagate (by decide) hr_le hm5 hmq _ hF_max hinj_max
     have hker0 : Module.finrank K (LinearMap.ker (macaulayMap F' hF' m hm5)) = 0 :=
       Submodule.finrank_eq_zero.mpr (LinearMap.ker_eq_bot.mpr hinj_m)
     have hqm := quotientHilbertFunc_add_finrank F' m
-    rw [idealHomogSubmodule_eq_range_macaulayMap F' hF' m hm5] at hqm
+    rw [part_eq_range_macaulayMap F' hF' m hm5] at hqm
     have hrnm := LinearMap.finrank_range_add_finrank_ker (macaulayMap F' hF' m hm5)
     rw [finrank_pi_homogSpace, hker0, add_zero] at hrnm
     omega
@@ -149,7 +149,7 @@ theorem quotientHilbertFunc_le_predicted_of_inj_cert {K : Type*} [Field K]
       have hmq : m ≤ q := le_trans hmj hjq
       have hm9 : m ≤ 9 := le_trans hmq hq9
       have hne0 : quotientHilbertFunc F' m ≠ 0 := fun h0 => by
-        have hq0 := quotientHilbertFunc_eq_zero_of_ge F' h0 hmq
+        have hq0 := hilbert_eq_zero_of_ge (by decide) F' h0 hmq
         omega
       have hsum_m := hexact_m m hm5' hmq
       rw [frobergUntruncatedCoeff_five_of_koszulFree (5 + s) hm5' hm9]
@@ -176,7 +176,7 @@ theorem quotientHilbertFunc_eq_zero_of_surj_cert {K : Type*} [Field K]
   have hub := quotientHilbertFunc_le_of_verifyMinorCert (K := K) hchar hcert
   rw [card_partialArtinianExponents5_eq_predicted (le_refl 5) q1] at hub
   have h0_min : quotientHilbertFunc (artinianWitnessForms K forms s_min) q1 = 0 := by omega
-  have hpre := quotientHilbertFunc_prefix_ge (Nat.add_le_add_left hs 5)
+  have hpre := hilbert_prefix_ge (by decide) (Nat.add_le_add_left hs 5)
     (artinianWitnessForms K forms s) q1
   rw [artinianWitnessForms_castLE K forms hs, h0_min] at hpre
   omega
@@ -368,7 +368,7 @@ theorem exists_five_variable_quintic_froberg_witness {K : Type*} [Field K]
       · rintro ⟨i, rfl⟩; exact ⟨Fin.cast hadd i, by simp⟩
     have hsub : idealHomogSubmodule (F₀ ∘ Fin.cast hadd.symm) j = idealHomogSubmodule F₀ j := by
       ext p
-      simp only [mem_idealHomogSubmodule, hrange]
+      simp only [mem_part, hrange]
     have h1 := quotientHilbertFunc_add_finrank (F₀ ∘ Fin.cast hadd.symm) j
     have h2 := quotientHilbertFunc_add_finrank F₀ j
     rw [hsub] at h1

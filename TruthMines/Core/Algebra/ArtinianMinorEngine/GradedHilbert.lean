@@ -9,6 +9,8 @@ argument give homogeneous basis dimensions, Macaulay multiplication,
 the vanishing and range descriptions, and prefix monotonicity.
 -/
 
+set_option autoImplicit false
+
 @[expose] public section
 
 namespace TruthMines.Core.Algebra.ArtinianMinorEngine
@@ -254,4 +256,316 @@ theorem hilbert_prefix_ge (hn : 0 < n) {r₀ r : ℕ} (hr : r₀ ≤ r)
   have h₂ := hilbert_add_finrank hn (fun i : Fin r₀ => F (Fin.castLE hr i)) j
   omega
 
+theorem finrank_pi_piece (hn : 0 < n) (K : Type*) [Field K] (r k : ℕ) :
+    Module.finrank K (Fin r → Piece n K k) = r * dim n k := by
+  rw [Module.finrank_pi_fintype]
+  simp [finrank_piece hn]
+
+theorem macaulayMap_injective_iff_hilbert_eq (hn : 0 < n) {r j : ℕ}
+    (F : Fin r → MvPolynomial (Fin n) K) (hF : ∀ i, (F i).IsHomogeneous d)
+    (hj : d ≤ j) (hcap : r * dim n (j - d) ≤ dim n j) :
+    Function.Injective (macaulayMap F hF j hj) ↔
+      hilbert F j = dim n j - r * dim n (j - d) := by
+  have hq := hilbert_add_finrank hn F j
+  rw [part_eq_range_macaulayMap F hF j hj] at hq
+  have hrn := LinearMap.finrank_range_add_finrank_ker (macaulayMap F hF j hj)
+  rw [finrank_pi_piece hn] at hrn
+  rw [← LinearMap.ker_eq_bot, ← Submodule.finrank_eq_zero]
+  omega
+
+/-! ## Homogeneous Macaulay injectivity and the second Koszul differential -/
+
+/-- Injectivity descends to any smaller generator prefix and lower eligible degree. -/
+theorem macaulayMap_injective_propagate (hn : 0 < n) {r' r j q : ℕ}
+    (hr : r' ≤ r) (hj : d ≤ j) (hjq : j ≤ q)
+    (F : Fin r → MvPolynomial (Fin n) K) (hF : ∀ i, (F i).IsHomogeneous d)
+    (hinj : Function.Injective (macaulayMap F hF q (by omega))) :
+    Function.Injective
+      (macaulayMap (fun i : Fin r' => F (Fin.castLE hr i))
+        (fun i => hF (Fin.castLE hr i)) j hj) := by
+  intro g₁ g₂ hEq
+  have hsub :
+      (∑ i : Fin r', (((g₁ - g₂) i : Piece n K (j - d)) : MvPolynomial (Fin n) K) *
+        F (Fin.castLE hr i)) = 0 := by
+    have hm : macaulayMap (fun i : Fin r' => F (Fin.castLE hr i))
+        (fun i => hF (Fin.castLE hr i)) j hj (g₁ - g₂) = 0 := by
+      rw [map_sub, hEq, sub_self]
+    exact congrArg Subtype.val hm
+  let x : Fin n := ⟨0, hn⟩
+  let xpow : MvPolynomial (Fin n) K := (MvPolynomial.X x) ^ (q - j)
+  have hxpow_hom : xpow.IsHomogeneous (q - j) := MvPolynomial.isHomogeneous_X_pow x (q - j)
+  have hxpow_ne : xpow ≠ 0 := pow_ne_zero (q - j) (MvPolynomial.X_ne_zero x)
+  let gPad : Fin r → Piece n K (q - d) := fun i =>
+    if hlt : i.1 < r' then
+      ⟨xpow * (((g₁ - g₂) ⟨i.1, hlt⟩ : Piece n K (j - d)) : MvPolynomial (Fin n) K), by
+        rw [MvPolynomial.mem_homogeneousSubmodule]
+        have hhom :
+            (xpow * (((g₁ - g₂) ⟨i.1, hlt⟩ : Piece n K (j - d)) : MvPolynomial (Fin n) K)).IsHomogeneous
+              ((q - j) + (j - d)) :=
+          hxpow_hom.mul (((g₁ - g₂) ⟨i.1, hlt⟩).2)
+        simpa [show (q - j) + (j - d) = q - d by omega] using hhom⟩
+    else 0
+  have hPadZero : macaulayMap F hF q (by omega) gPad = 0 := by
+    ext1
+    simp only [macaulayMap, LinearMap.coe_mk, AddHom.coe_mk, ZeroMemClass.coe_zero]
+    let emb : Fin r' ↪ Fin r :=
+      ⟨Fin.castLE hr, fun a b hab => Fin.ext (by simpa using congrArg Fin.val hab)⟩
+    have hsub_set :
+        (∑ i : Fin r, (gPad i : MvPolynomial (Fin n) K) * F i) =
+          ∑ i ∈ (Finset.univ : Finset (Fin r')).map emb,
+            (gPad i : MvPolynomial (Fin n) K) * F i := by
+      symm
+      refine Finset.sum_subset (Finset.subset_univ _) fun b _ hb => ?_
+      simp only [Finset.mem_map, Finset.mem_univ, true_and] at hb
+      have hge : ¬ b.1 < r' := fun hlt => hb ⟨⟨b.1, hlt⟩, Fin.ext rfl⟩
+      simp [gPad, hge]
+    rw [hsub_set, Finset.sum_map]
+    have hpull :
+        (∑ i : Fin r', (gPad (emb i) : MvPolynomial (Fin n) K) * F (emb i)) =
+          xpow * ∑ i : Fin r',
+            (((g₁ - g₂) i : Piece n K (j - d)) : MvPolynomial (Fin n) K) *
+              F (Fin.castLE hr i) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      have hpad_i : (gPad (emb i) : MvPolynomial (Fin n) K) =
+          xpow * (((g₁ - g₂) i : Piece n K (j - d)) : MvPolynomial (Fin n) K) := by
+        change (gPad (Fin.castLE hr i) : MvPolynomial (Fin n) K) = _
+        have hlt : (Fin.castLE hr i).1 < r' := i.isLt
+        simp only [gPad, hlt, ↓reduceDIte]
+        rfl
+      rw [hpad_i]
+      change (xpow * _) * F (Fin.castLE hr i) = _
+      rw [mul_assoc]
+    rw [hpull, hsub, mul_zero]
+  have hgPad : gPad = 0 := hinj (by rw [hPadZero, map_zero])
+  funext i
+  have hi := congrFun hgPad (Fin.castLE hr i)
+  have hlt : (Fin.castLE hr i).1 < r' := i.isLt
+  simp only [gPad, hlt, ↓reduceDIte, Pi.zero_apply] at hi
+  have hval : xpow * (((g₁ - g₂) i : Piece n K (j - d)) : MvPolynomial (Fin n) K) = 0 :=
+    congrArg Subtype.val hi
+  have hdiff_zero : (((g₁ - g₂) i : Piece n K (j - d)) : MvPolynomial (Fin n) K) = 0 :=
+    (mul_eq_zero.mp hval).resolve_left hxpow_ne
+  have hsub_i : (g₁ - g₂) i = 0 := Subtype.ext hdiff_zero
+  exact sub_eq_zero.mp hsub_i
+
+
+/-- The second Koszul differential, sending a coefficient on a pair of generators
+to the corresponding alternating relation. -/
+def koszulSecondMap {r : ℕ}
+    (F : Fin r → MvPolynomial (Fin n) K) (hF : ∀ i, (F i).IsHomogeneous d)
+    (j : ℕ) (hj : 2 * d ≤ j) :
+    (↥(koszulPairs r) → Piece n K (j - d - d)) →ₗ[K] (Fin r → Piece n K (j - d)) where
+  toFun g b :=
+    ⟨(∑ p : ↥(koszulPairs r),
+        if p.1.2 = b then ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.1 else 0) -
+      (∑ p : ↥(koszulPairs r),
+        if p.1.1 = b then ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.2 else 0), by
+      rw [MvPolynomial.mem_homogeneousSubmodule]
+      have h1 :
+          (∑ p : ↥(koszulPairs r),
+            if p.1.2 = b then ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.1 else 0).IsHomogeneous
+              ((j - d - d) + d) := by
+        refine MvPolynomial.IsHomogeneous.sum Finset.univ _ _ fun p _ => ?_
+        split_ifs
+        · exact ((g p).2).mul (hF p.1.1)
+        · exact MvPolynomial.isHomogeneous_zero (σ := Fin n) (R := K) _
+      have h2 :
+          (∑ p : ↥(koszulPairs r),
+            if p.1.1 = b then ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.2 else 0).IsHomogeneous
+              ((j - d - d) + d) := by
+        refine MvPolynomial.IsHomogeneous.sum Finset.univ _ _ fun p _ => ?_
+        split_ifs
+        · exact ((g p).2).mul (hF p.1.2)
+        · exact MvPolynomial.isHomogeneous_zero (σ := Fin n) (R := K) _
+      simpa [show (j - d - d) + d = j - d by omega] using h1.sub h2⟩
+  map_add' g₁ g₂ := by
+    funext b
+    ext1
+    change
+      (∑ p : ↥(koszulPairs r),
+          if p.1.2 = b then (((g₁ p : MvPolynomial (Fin n) K) + (g₂ p : MvPolynomial (Fin n) K)) * F p.1.1) else 0) -
+        (∑ p : ↥(koszulPairs r),
+          if p.1.1 = b then (((g₁ p : MvPolynomial (Fin n) K) + (g₂ p : MvPolynomial (Fin n) K)) * F p.1.2) else 0) =
+      ((∑ p : ↥(koszulPairs r), if p.1.2 = b then (g₁ p : MvPolynomial (Fin n) K) * F p.1.1 else 0) -
+        (∑ p : ↥(koszulPairs r), if p.1.1 = b then (g₁ p : MvPolynomial (Fin n) K) * F p.1.2 else 0)) +
+      ((∑ p : ↥(koszulPairs r), if p.1.2 = b then (g₂ p : MvPolynomial (Fin n) K) * F p.1.1 else 0) -
+        (∑ p : ↥(koszulPairs r), if p.1.1 = b then (g₂ p : MvPolynomial (Fin n) K) * F p.1.2 else 0))
+    have hs1 :
+        (∑ p : ↥(koszulPairs r),
+          if p.1.2 = b then (((g₁ p : MvPolynomial (Fin n) K) + (g₂ p : MvPolynomial (Fin n) K)) * F p.1.1) else 0) =
+        (∑ p : ↥(koszulPairs r), if p.1.2 = b then (g₁ p : MvPolynomial (Fin n) K) * F p.1.1 else 0) +
+        (∑ p : ↥(koszulPairs r), if p.1.2 = b then (g₂ p : MvPolynomial (Fin n) K) * F p.1.1 else 0) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      split_ifs <;> ring
+    have hs2 :
+        (∑ p : ↥(koszulPairs r),
+          if p.1.1 = b then (((g₁ p : MvPolynomial (Fin n) K) + (g₂ p : MvPolynomial (Fin n) K)) * F p.1.2) else 0) =
+        (∑ p : ↥(koszulPairs r), if p.1.1 = b then (g₁ p : MvPolynomial (Fin n) K) * F p.1.2 else 0) +
+        (∑ p : ↥(koszulPairs r), if p.1.1 = b then (g₂ p : MvPolynomial (Fin n) K) * F p.1.2 else 0) := by
+      rw [← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun p _ => ?_
+      split_ifs <;> ring
+    rw [hs1, hs2]
+    ring
+  map_smul' c g := by
+    funext b
+    ext1
+    simp only [SetLike.val_smul, Pi.smul_apply, RingHom.id_apply]
+    rw [smul_sub, Finset.smul_sum, Finset.smul_sum]
+    congr 1 <;> refine Finset.sum_congr rfl fun p _ => ?_ <;> split_ifs <;>
+      simp [Algebra.smul_mul_assoc]
+
+theorem macaulayMap_comp_koszulSecondMap {r : ℕ}
+    (F : Fin r → MvPolynomial (Fin n) K) (hF : ∀ i, (F i).IsHomogeneous d)
+    (j : ℕ) (hj : 2 * d ≤ j)
+    (g : ↥(koszulPairs r) → Piece n K (j - d - d)) :
+    macaulayMap F hF j (by omega) (koszulSecondMap F hF j hj g) = 0 := by
+  ext1
+  simp only [macaulayMap, koszulSecondMap, LinearMap.coe_mk, AddHom.coe_mk,
+    ZeroMemClass.coe_zero, sub_mul, Finset.sum_sub_distrib]
+  have h1 :
+      (∑ b : Fin r,
+        (∑ p : ↥(koszulPairs r),
+          if p.1.2 = b then ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.1 else 0) * F b) =
+      ∑ p : ↥(koszulPairs r), ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.1 * F p.1.2 := by
+    simp_rw [Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    have : ∀ b : Fin r,
+        (if p.1.2 = b then ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.1 else 0) * F b =
+          if p.1.2 = b then ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.1 * F p.1.2 else 0 := by
+      intro b
+      split_ifs with hb
+      · rw [hb]
+      · simp
+    simp_rw [this]
+    simp
+  have h2 :
+      (∑ b : Fin r,
+        (∑ p : ↥(koszulPairs r),
+          if p.1.1 = b then ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.2 else 0) * F b) =
+      ∑ p : ↥(koszulPairs r), ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.1 * F p.1.2 := by
+    simp_rw [Finset.sum_mul]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    have : ∀ b : Fin r,
+        (if p.1.1 = b then ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.2 else 0) * F b =
+          if p.1.1 = b then ((g p : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F p.1.1 * F p.1.2 else 0 := by
+      intro b
+      split_ifs with hb
+      · rw [← hb]; ring
+      · simp
+    simp_rw [this]
+    simp
+  rw [h1, h2, sub_self]
+
+/-- If `macaulayMap F hF (j - d)` is injective, then `koszulSecondMap F hF j` is injective. -/
+theorem koszulSecondMap_injective {r : ℕ}
+    (F : Fin r → MvPolynomial (Fin n) K) (hF : ∀ i, (F i).IsHomogeneous d)
+    (j : ℕ) (hj : 2 * d ≤ j)
+    (hinj : Function.Injective (macaulayMap F hF (j - d) (by omega))) :
+    Function.Injective (koszulSecondMap F hF j hj) := by
+  rw [← LinearMap.ker_eq_bot, Submodule.eq_bot_iff]
+  intro g hg
+  rw [LinearMap.mem_ker] at hg
+  suffices hstep : ∀ k : ℕ, ∀ p : ↥(koszulPairs r), r - k ≤ p.1.2.1 → g p = 0 by
+    funext p
+    exact hstep r p (by simp)
+  intro k
+  induction k with
+  | zero =>
+    intro p hp
+    exfalso
+    have := p.1.2.isLt
+    omega
+  | succ k ih =>
+    intro p hp
+    by_cases hprev : r - k ≤ p.1.2.1
+    · exact ih p hprev
+    · let b : Fin r := p.1.2
+      have hgb : (koszulSecondMap F hF j hj g b : MvPolynomial (Fin n) K) = 0 := by
+        rw [hg]; rfl
+      simp only [koszulSecondMap, LinearMap.coe_mk, AddHom.coe_mk] at hgb
+      have hright_zero :
+          (∑ q : ↥(koszulPairs r),
+            if q.1.1 = b then ((g q : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F q.1.2 else 0) = 0 := by
+        refine Finset.sum_eq_zero fun q _ => ?_
+        split_ifs with hqb
+        · have hlt : b < q.1.2 := by
+            have hmem := q.2
+            simp only [koszulPairs, Finset.mem_filter, Finset.mem_univ, true_and] at hmem
+            rwa [hqb] at hmem
+          have hge : r - k ≤ q.1.2.1 := by
+            have : b.1 < q.1.2.1 := hlt
+            change p.1.2.1 < q.1.2.1 at this
+            omega
+          rw [ih q hge]
+          simp
+        · rfl
+      rw [hright_zero, sub_zero] at hgb
+      let vec : Fin r → Piece n K (j - d - d) := fun a =>
+        if hmem : (a, b) ∈ koszulPairs r then g ⟨(a, b), hmem⟩ else 0
+      have hvec_zero : macaulayMap F hF (j - d) (by omega) vec = 0 := by
+        ext1
+        simp only [macaulayMap, LinearMap.coe_mk, AddHom.coe_mk, ZeroMemClass.coe_zero]
+        have hsum_eq :
+            (∑ a : Fin r, (vec a : MvPolynomial (Fin n) K) * F a) =
+              ∑ q : ↥(koszulPairs r),
+                if q.1.2 = b then ((g q : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F q.1.1 else 0 := by
+          have hexpand : ∀ q : ↥(koszulPairs r),
+              (if q.1.2 = b then ((g q : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F q.1.1 else 0) =
+                ∑ a : Fin r,
+                  if q.1 = (a, b) then ((g q : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F a else 0 := by
+            intro q
+            have hterm_a : ∀ a : Fin r,
+                (if q.1 = (a, b) then ((g q : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F a else 0) =
+                  if a = q.1.1 then
+                    (if q.1.2 = b then ((g q : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F q.1.1 else 0)
+                  else 0 := by
+              intro a
+              rcases q with ⟨⟨q1, q2⟩, _⟩
+              by_cases ha : q1 = a
+              · subst ha
+                by_cases hb : q2 = b
+                · subst hb; simp
+                · simp [hb]
+              · have hna : a ≠ q1 := fun h => ha h.symm
+                simp [ha, hna]
+            simp_rw [hterm_a]
+            simp
+          simp_rw [hexpand]
+          rw [Finset.sum_comm]
+          refine Finset.sum_congr rfl fun a _ => ?_
+          by_cases hmem : (a, b) ∈ koszulPairs r
+          · have hq_ite : ∀ q : ↥(koszulPairs r),
+                (if q.1 = (a, b) then ((g q : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F a else 0) =
+                  if q = ⟨(a, b), hmem⟩ then
+                    ((g ⟨(a, b), hmem⟩ : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F a
+                  else 0 := by
+              intro q
+              by_cases hq : q = ⟨(a, b), hmem⟩
+              · subst hq; simp
+              · have hne : q.1 ≠ (a, b) := fun h => hq (Subtype.ext h)
+                simp [hq, hne]
+            simp_rw [hq_ite]
+            simp [vec, hmem]
+          · have hzero :
+                (∑ q : ↥(koszulPairs r),
+                  if q.1 = (a, b) then ((g q : Piece n K (j - d - d)) : MvPolynomial (Fin n) K) * F a else 0) = 0 := by
+              refine Finset.sum_eq_zero fun q _ => ?_
+              have hne : q.1 ≠ (a, b) := fun h => hmem (h ▸ q.2)
+              exact ite_eq_right_of_eq_false _ _ (eq_false hne)
+            rw [hzero]
+            simp [vec, hmem]
+        rw [hsum_eq, hgb]
+      have hvec : vec = 0 := hinj (by rw [hvec_zero, map_zero])
+      have hp_pair : (p.1.1, b) ∈ koszulPairs r := p.2
+      have hpa := congrFun hvec p.1.1
+      simp only [vec, hp_pair, ↓reduceDIte, Pi.zero_apply] at hpa
+      have hpeq : (⟨(p.1.1, b), hp_pair⟩ : ↥(koszulPairs r)) = p := Subtype.ext (Prod.ext rfl rfl)
+      rwa [hpeq] at hpa
+
+end
 end TruthMines.Core.Algebra.ArtinianMinorEngine

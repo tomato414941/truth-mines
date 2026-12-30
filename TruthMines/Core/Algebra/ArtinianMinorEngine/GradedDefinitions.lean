@@ -8,6 +8,8 @@ The finite exponent enumeration and graded ideal definitions are shared by the
 five-variable quintic, six-variable quartic and integral-flag arguments.
 -/
 
+set_option autoImplicit false
+
 @[expose] public section
 
 namespace TruthMines.Core.Algebra.ArtinianMinorEngine
@@ -53,4 +55,5 @@ theorem mem_exps {j : ℕ} (d : Fin n →₀ ℕ) :
     rfl
 
 
+end
 end TruthMines.Core.Algebra.ArtinianMinorEngine
