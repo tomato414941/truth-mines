@@ -4,7 +4,7 @@ public import TruthMines.Results.JacobianConjecture.Defs
 public import TruthMines.Results.JacobianConjecture.SupportAndPuiseux
 public import TruthMines.Results.JacobianConjecture.DarbouxBands
 public import TruthMines.Results.JacobianConjecture.CaseTwoExclusion
-public import TruthMines.Results.JacobianConjecture.LaurentWeightedAlgebra
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.LaurentWeightedAlgebra
 public import TruthMines.Results.JacobianConjecture.JosephCentralTheorem
 
 

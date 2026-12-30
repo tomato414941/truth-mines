@@ -5,7 +5,7 @@ public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
-public import TruthMines.Results.JacobianConjecture.LaurentWeightedAlgebra
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.LaurentWeightedAlgebra
 
 
 /-!

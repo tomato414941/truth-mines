@@ -6,7 +6,8 @@ public import Mathlib.Algebra.Polynomial.AlgebraMap
 public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Linarith
-public import TruthMines.Results.JacobianConjecture.Defs
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.LaurentDefinitions
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Calculus
 
 
 /-!
@@ -38,9 +39,7 @@ set_option autoImplicit false
 
 @[expose] public section
 
-open TruthMines.Core.Algebra.PlanarJacobian
-
-namespace TruthMines.JacobianConjecture
+namespace TruthMines.Core.Algebra.PlanarJacobian
 
 open MvPolynomial
 
@@ -1951,4 +1950,4 @@ end CharZeroEndpoints
 end FaceEndpoints
 
 end LaurentPolyY
-end TruthMines.JacobianConjecture
+end TruthMines.Core.Algebra.PlanarJacobian
