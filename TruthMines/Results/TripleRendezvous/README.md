@@ -180,8 +180,7 @@ Work first in a strongly connected automaton on $Q$. Suppose no triple has
 met through time $T$. Write $E_t$ for the symmetric graph on distinct states
 that can be merged in at most $t$ steps. Count edges with both orientations.
 Let $D(L)$ be the maximum corank at length at most $L$, and fix a word $v$
-attaining $d=D(L)$. Put $R=Qv$. There are exactly $d$ two-element fibers
-of $v$, and every other nonempty fiber is a singleton.
+attaining $d=D(L)$. Put $R=Qv$, so $|R|=n-d$.
 
 #### The cost of the remaining deficiency levels
 
@@ -221,8 +220,8 @@ $D(2L+n+2P)\le d+r$ for a prescribed small fraction $r/n$ (rounded down).
 Let $t=T-(2L+n+3P)$, treating negative values separately by a linear bound.
 
 [NoTripleBound.lean](../../Core/Automata/ReachablePairs/NoTripleBound.lean)
-proves that short images $X=Ru$ of length at most $2P$ lose at most $r$
-points of $R$. Every vertex of a short image (length at most $P$) has
+proves the cardinality bound $|Ru| \ge |R|-r$ for words $u$ of
+length at most $2P$. Every vertex of a short image (length at most $P$) has
 at most $r$ internal fast neighbors in $E_{t+P}$. Steer a doubled output
 of $v$ to an input of $vu$ that reaches the vertex, by a word of length
 at most $n$. The resulting longer image is contained in $X$ and misses
@@ -248,7 +247,7 @@ $$2t\le d^2+(6e+4h+3b^be)n.\qquad (2)$$
 
 #### Balance and reduction
 
-[The shared scale selection](../../Core/Automata/ReachablePairs/Scales.lean) chooses $h/n$ small first, then $b$ and $K$,
+[The shared scale selection](../../Core/Automata/ReachablePairs/Scales.lean) chooses $h/n$ small first, then $b$ and $K=b^b$,
 then $e/n$ sufficiently small in terms of these constants. With four times
 (2) added to (1), the terms in $d^2$ cancel and the leading left side is
 $12T$. The choice of scale costs only a uniform linear error for each
