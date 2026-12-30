@@ -29,7 +29,7 @@ theorem toFun_ofFun (n : ℕ) (f : Fin (n + 1) → ℕ) : toFun n (ofFun n f) = 
   induction n with
   | zero =>
     funext i
-    have hi : i = 0 := Subsingleton.elim _ _
+    have hi : i = 0 := Fin.ext (by have hi := i.isLt; omega)
     subst i
     rfl
   | succ n ih =>
@@ -64,7 +64,10 @@ theorem allBelow_iff (n d : ℕ) (x : Tuple n) :
   induction n with
   | zero => simp [allBelow, toFun]
   | succ n ih =>
-    simp only [allBelow, Bool.and_eq_true, decide_eq_true_eq, Fin.forall_fin_succ]
+    rw [Fin.forall_fin_succ]
+    simp only [allBelow, Bool.and_eq_true, decide_eq_true_eq]
+    change (x.1 < d ∧ allBelow n d x.2 = true) ↔
+      x.1 < d ∧ ∀ i : Fin (n + 1), toFun n x.2 i < d
     exact and_congr_right fun _ => ih x.2
 
 noncomputable def toFinsupp (n : ℕ) (x : Tuple n) : Fin (n + 1) →₀ ℕ :=

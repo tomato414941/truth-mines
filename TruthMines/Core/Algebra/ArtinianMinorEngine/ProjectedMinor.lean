@@ -18,11 +18,11 @@ set_option autoImplicit false
 namespace TruthMines.Core.Algebra.ArtinianMinorEngine
 
 open TruthMines.Core.Verification.ExponentTuple MvPolynomial Module
-open scoped BigOperators
+open scoped BigOperators Matrix
 
 noncomputable section
 
-variable {T : Type*} {n : ℕ}
+variable {T : Type} {n : ℕ}
 
 def formOfTerms (view : T → Tuple n) (K : Type*) [CommSemiring K]
     (ts : List T) : MvPolynomial (Fin (n + 1)) K :=
@@ -51,8 +51,20 @@ theorem coeff_monomial_mul_formOfTerms [DecidableEq (Tuple n)] (view : T → Tup
   | nil => simp [formOfTerms]
   | cons t rest ih =>
     unfold formOfTerms at ih ⊢
-    simp only [List.map_cons, List.sum_cons, mul_add, MvPolynomial.coeff_add]
-    rw [ih, MvPolynomial.monomial_mul_monomial, one_mul, ← toFinsupp_add,
+    simp only [List.map_cons, List.sum_cons, mul_add]
+    have hadd :
+        (MvPolynomial.monomial (toFinsupp n u) (1 : K) *
+            MvPolynomial.monomial (toFinsupp n (view t)) (1 : K) +
+          MvPolynomial.monomial (toFinsupp n u) (1 : K) *
+            (rest.map fun t => MvPolynomial.monomial (toFinsupp n (view t)) (1 : K)).sum).coeff
+          (toFinsupp n r) =
+        (MvPolynomial.monomial (toFinsupp n u) (1 : K) *
+            MvPolynomial.monomial (toFinsupp n (view t)) (1 : K)).coeff (toFinsupp n r) +
+        (MvPolynomial.monomial (toFinsupp n u) (1 : K) *
+            (rest.map fun t => MvPolynomial.monomial (toFinsupp n (view t)) (1 : K)).sum).coeff
+          (toFinsupp n r) :=
+      map_add (MvPolynomial.coeffAddMonoidHom (toFinsupp n r)) _ _
+    rw [hadd, ih, MvPolynomial.monomial_mul_monomial, one_mul, ← toFinsupp_add,
       MvPolynomial.coeff_monomial, List.filter_cons]
     by_cases heq : add n u (view t) = r
     · have hfeq : toFinsupp n (add n u (view t)) = toFinsupp n r :=

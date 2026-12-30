@@ -22,7 +22,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * **Tensor / polynomial rank & strength**: [SliceRank](Algebra/SliceRank.lean), [PartitionRank](Algebra/PartitionRank.lean), [TensorStrength](Algebra/TensorStrength.lean), [PolynomialStrength](Algebra/PolynomialStrength.lean)
 * **Power sums & finite differences**: [IdealPte](Algebra/IdealPte.lean) (Vieta–Newton), [MixedDifferences](Algebra/MixedDifferences.lean)
-* **Commutative / formal algebra**: [ArtinianMinorEngine](Algebra/ArtinianMinorEngine.lean) (Fröberg Hilbert series, Koszul pairs), [Polynomial/](Algebra/Polynomial) *(mixed)* (matroid circuits, [univariate Wronskians](Algebra/Polynomial/Wronskian.lean), determinant jets), [PowerSeries/](Algebra/PowerSeries) *(Apache-2.0)* (matrix ODE IVPs)
+* **Commutative / formal algebra**: [ArtinianMinorEngine](Algebra/ArtinianMinorEngine/README.md) (Fröberg series, graded Hilbert spaces, Macaulay/Koszul maps and projected minors), [Polynomial/](Algebra/Polynomial) *(mixed)* (matroid circuits, [univariate Wronskians](Algebra/Polynomial/Wronskian.lean), determinant jets), [PowerSeries/](Algebra/PowerSeries) *(Apache-2.0)* (matrix ODE IVPs)
 
 ### Analysis
 
@@ -146,6 +146,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * **Zero-Mathlib stream & interval engines (+ soundness)**: [PureKernelStreamEngine](Verification/PureKernelStreamEngine.lean) / [Soundness](Verification/PureKernelStreamSoundness.lean), [SignedKernelEngine](Verification/SignedKernelEngine.lean) / [Soundness](Verification/SignedKernelSoundness.lean), [IntervalChainEngine](Verification/IntervalChainEngine.lean) / [Soundness](Verification/IntervalChainSoundness.lean), [IntervalBnB](Verification/IntervalBnB.lean)
 * **Fixed-point trig / Bessel & radial dual LP checkers (+ soundness)**: [KernelFixedPoint](Verification/KernelFixedPoint.lean) / [TrigHornerSoundness](Verification/TrigHornerSoundness.lean), [BesselFixedPoint](Verification/BesselFixedPoint.lean) / [BesselIntervalSoundness](Verification/BesselIntervalSoundness.lean), [SphericalBesselChecker](Verification/SphericalBesselChecker.lean) / [Horner](Verification/SphericalBesselHorner.lean) / [DualLP](Verification/SphericalDualLP.lean)
+* **Macaulay minor certificates**: [ColumnMinorChecker](Verification/ColumnMinorChecker.lean) / [Soundness](Verification/ColumnMinorSoundness.lean), [ExponentTuple](Verification/ExponentTuple.lean) / [Soundness](Verification/ExponentTupleSoundness.lean)
 * **Graph certificates**: [PureKernelGraphCert](Verification/PureKernelGraphCert.lean), [DegreeDiameterCertificate](Verification/DegreeDiameterCertificate.lean)
 * [../Results/KroneckerSDP/README.md](../Results/KroneckerSDP/README.md) *(sibling)* — zero-import Kronecker integer Gram/Cholesky/PSD certificate engine
 

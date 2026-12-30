@@ -41,7 +41,7 @@ open scoped BigOperators Matrix
 
 /-! ## Section 1: `Mon5` Exponent Conversion and `RowBST` / `ColTree` Verification Soundness -/
 
-abbrev mon5ToFinsupp (m : Mon5) : Fin 5 →₀ ℕ := TruthMines.Core.Verification.ExponentTuple.toFinsupp 4 m
+noncomputable abbrev mon5ToFinsupp (m : Mon5) : Fin 5 →₀ ℕ := TruthMines.Core.Verification.ExponentTuple.toFinsupp 4 m
 
 theorem isHomogDeg_iff (j : ℕ) (m : Mon5) :
     isHomogDeg j m = true ↔ (mon5ToFinsupp m).degree = j :=
@@ -454,7 +454,7 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
       refine Ideal.span_mono ?_ hq
       rintro _ ⟨i, rfl⟩
       refine ⟨⟨i.1, by omega⟩, ?_⟩
-      simp [F, artinianWitnessForms, artinianForms, i.isLt, purePowerForms 5 5]
+      simp [F, artinianWitnessForms, artinianForms, i.isLt, purePowerForms]
     apply hilbert_le_of_projected_minor (by decide) F hker_sub rowExp vSub hvSub_mem N_K hdet_K
     intro r p
     have hcoeff := coeff_monomial_mul_formOfMonList K (colPair p).2 (bst.atIdx r.1)

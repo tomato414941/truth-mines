@@ -42,7 +42,7 @@ open scoped BigOperators Matrix
 
 /-! ## Section 1: `Mon6` Packing Injectivity and `RowBST` / `ColTree` Verification Soundness -/
 
-abbrev mon6ToFinsupp (m : Mon6) : Fin 6 →₀ ℕ := TruthMines.Core.Verification.ExponentTuple.toFinsupp 5 m
+noncomputable abbrev mon6ToFinsupp (m : Mon6) : Fin 6 →₀ ℕ := TruthMines.Core.Verification.ExponentTuple.toFinsupp 5 m
 
 theorem isHomogDeg_iff (j : ℕ) (m : Mon6) :
     isHomogDeg j m = true ↔ (mon6ToFinsupp m).degree = j :=
@@ -98,7 +98,6 @@ theorem mon6Bounded16_addMon6_of_homog {jSub : ℕ} {u t : Mon6}
   simp only [TruthMines.Core.Verification.ExponentTuple.isHomogDeg, TruthMines.Core.Verification.ExponentTuple.degree, beq_iff_eq] at hu ht
   unfold mon6Bounded16 addMon6
   simp only [TruthMines.Core.Verification.ExponentTuple.add]
-  dsimp only at hu ht ⊢
   omega
 
 abbrev optUpperNatOk := TruthMines.Core.Verification.ColumnMinorChecker.optUpperOk (fun a b : Nat => a < b)
@@ -149,8 +148,8 @@ theorem verifyColTree_spec (s jSub : ℕ) (forms : BTree (List (Mon6 × ℕ)))
       let pair := cTree.toList[p]'hp
       pair.1 < s ∧ isHomogDeg jSub pair.2 = true ∧
       xorFormTerms bTree bst (packMon6 pair.2) (forms.getD [] pair.1) 0 = 2 ^ (colIdx + p) := by
-  refine TruthMines.Core.Verification.ColumnMinorChecker.verifyColTree_spec (fun f p => f < s && p.2 == packMon6 p.1 && isHomogDeg jSub p.1)
-    (fun f p => xorFormTerms bTree bst p.2 (forms.getD [] f) 0) Prod.fst
+  refine TruthMines.Core.Verification.ColumnMinorChecker.verifyColTree_spec (fun f (p : Mon6 × ℕ) => f < s && p.2 == packMon6 p.1 && isHomogDeg jSub p.1)
+    (fun f (p : Mon6 × ℕ) => xorFormTerms bTree bst p.2 (forms.getD [] f) 0) Prod.fst
     (fun f u pow => f < s ∧ isHomogDeg jSub u = true ∧
       xorFormTerms bTree bst (packMon6 u) (forms.getD [] f) 0 = pow)
     ?_ cTree colIdx endIdx endPow2 hv
@@ -293,7 +292,7 @@ abbrev formOfMonList (K : Type*) [CommSemiring K] (ts : List (Mon6 × ℕ)) :
 theorem formOfMonList_isHomogeneous (K : Type*) [CommSemiring K] {ts : List (Mon6 × ℕ)}
     (hts : ts.all (fun p : Mon6 × ℕ => isHomogDeg 4 p.1 && p.2 == packMon6 p.1) = true) :
     (formOfMonList K ts).IsHomogeneous 4 :=
-  formOfTerms_isHomogeneous (n := 5) (Prod.fst : Mon6 × ℕ → Mon6) K (fun p : Mon6 × ℕ => isHomogDeg 4 p.1 && p.2 == packMon6 p.1) (fun _ h => (Bool.and_eq_true.mp h).1) hts
+  formOfTerms_isHomogeneous (n := 5) (Prod.fst : Mon6 × ℕ → Mon6) K (fun p : Mon6 × ℕ => isHomogDeg 4 p.1 && p.2 == packMon6 p.1) (fun _ h => by simp only [Bool.and_eq_true] at h; exact h.1) hts
 
 theorem coeff_monomial_mul_formOfMonList (K : Type*) [CommRing K] (u r : Mon6)
     (ts : List (Mon6 × ℕ)) :
@@ -310,7 +309,7 @@ theorem artinianWitnessForms_isHomogeneous (K : Type*) [Field K]
     (hforms : validQuarticForms forms = true) :
     ∀ i, (artinianWitnessForms K forms s i).IsHomogeneous 4 :=
   artinianForms_isHomogeneous (n := 5) (Prod.fst : Mon6 × ℕ → Mon6) 4 K forms s
-    (fun p : Mon6 × ℕ => isHomogDeg 4 p.1 && p.2 == packMon6 p.1) (fun _ h => (Bool.and_eq_true.mp h).1) hforms
+    (fun p : Mon6 × ℕ => isHomogDeg 4 p.1 && p.2 == packMon6 p.1) (fun _ h => by simp only [Bool.and_eq_true] at h; exact h.1) hforms
 
 theorem artinianWitnessForms_castLE (K : Type*) [Field K]
     (forms : BTree (List (Mon6 × ℕ))) {s₀ s : ℕ} (hs : s₀ ≤ s) :
@@ -455,7 +454,7 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
       refine Ideal.span_mono ?_ hq
       rintro _ ⟨i, rfl⟩
       refine ⟨⟨i.1, by omega⟩, ?_⟩
-      simp [F, artinianWitnessForms, artinianForms, i.isLt, purePowerForms 6 4]
+      simp [F, artinianWitnessForms, artinianForms, i.isLt, purePowerForms]
     apply hilbert_le_of_projected_minor (by decide) F hker_sub rowExp vSub hvSub_mem N_K hdet_K
     intro r p
     have hcoeff := coeff_monomial_mul_formOfMonList K (colPair p).2 (bst.atIdx r.1)

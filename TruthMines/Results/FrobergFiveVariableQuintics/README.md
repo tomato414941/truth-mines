@@ -34,9 +34,9 @@ In five variables ($n = 5$), equal-degree quintics **$(n, d) = (5, 5)$** was the
 
 | Module | Contents |
 | :--- | :--- |
-| [Core/Algebra/ArtinianMinorEngine.lean](../../Core/Algebra/ArtinianMinorEngine.lean) | Shared `BTree`, Fröberg coefficients, exponent enumeration, Koszul pairs, rank and determinant lemmas. |
-| `GradedPolynomialHilbert.lean` | Graded pieces `HomogSpace K j`, Macaulay & Koszul second-syzygy maps, endpoint propagation, and characteristic-free `froberg_lex_lower_bound_five_quintics`. |
-| `MinorCertChecker.lean` | `Mon5`, `RowBST`, `ColTree`, and $O(m \log m)$ depth-1 `verifyMinorCert` over `GF(2)`. |
+| [Core graded/Artinian engine](../../Core/Algebra/ArtinianMinorEngine/README.md) | Shared graded Hilbert spaces, Macaulay and Koszul maps, pure-power projections, and projected-minor soundness. |
+| `GradedBounds.lean` | The fixed `n = 5, d = 5` numerical cutoff and characteristic-free lexicographic lower bound, using shared Core maps. |
+| `QuinticEncoding.lean` | Descending lexicographic tuple payload. Uses the [shared kernel checker](../../Core/Verification/ColumnMinorChecker.lean). |
 | `Quintic6To8Certificates.lean` | 9 pure-kernel `decide` certificates for $r = 6$ ($q = 12$) and $r \in \{7, 8\}$ ($q = 10$). |
 | `Quintic9To14Certificates.lean` | 4 pure-kernel `decide` endpoint certificates for $r \in \{9, 10\}$ (including the peak $381 \times 381$ minor at $j = 10$) and $11 \le r \le 14$. |
 | `HighCountQuinticCertificates.lean` | 6 pure-kernel `decide` endpoint certificates covering $15 \le r \le 21$, $22 \le r \le 41$, and $42 \le r \le 125$. |

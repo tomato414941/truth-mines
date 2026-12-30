@@ -17,7 +17,7 @@ set_option autoImplicit false
 namespace TruthMines.Core.Verification.ExponentTuple
 
 /-- A right-associated exponent tuple in `n+1` variables. -/
-def Tuple : Nat → Type
+abbrev Tuple : Nat → Type
   | 0 => Nat
   | n + 1 => Nat × Tuple n
 
@@ -38,12 +38,12 @@ def degree : (n : Nat) → Tuple n → Nat
 
 /-- Componentwise addition, corresponding to monomial multiplication. -/
 def add : (n : Nat) → Tuple n → Tuple n → Tuple n
-  | 0, a, b => a + b
+  | 0, a, b => (show Nat from a) + (show Nat from b)
   | n + 1, a, b => (a.1 + b.1, add n a.2 b.2)
 
 /-- Every coordinate is strictly less than the pure-power generator degree. -/
 def allBelow : (n d : Nat) → Tuple n → Bool
-  | 0, d, x => x < d
+  | 0, d, x => (show Nat from x) < d
   | n + 1, d, x => x.1 < d && allBelow n d x.2
 
 /-- Check total degree `j`. -/
