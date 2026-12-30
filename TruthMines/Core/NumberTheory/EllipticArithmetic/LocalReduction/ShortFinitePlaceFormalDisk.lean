@@ -6,7 +6,8 @@ public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
 public import Mathlib.NumberTheory.NumberField.Completion.FinitePlace
 import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.NumberFieldSmoothReduction
 import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.FormalDiscFiniteIndex
-import Mathlib.Data.Real.Sqrt
+import Mathlib.Analysis.Real.Sqrt
+import Mathlib.GroupTheory.OrderOfElement
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
@@ -118,9 +119,8 @@ private theorem short_disc_int_ne_zero {A B : ℤ}
   intro h0
   have hΔ : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).Δ =
       -16 * ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : ℚ) := by
-    simp [WeierstrassCurve.Δ, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
-      WeierstrassCurve.b₆, WeierstrassCurve.b₈, shortWeierstrassCurve]
-    ring
+    rw [shortWeierstrassCurve_Δ]
+    push_cast <;> ring
   have hne : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).Δ ≠ 0 := hEll.isUnit.ne_zero
   rw [h0, Int.cast_zero, mul_zero] at hΔ
   exact hne hΔ
@@ -134,16 +134,16 @@ theorem exists_pos_nsmul_mem_formalDisk_at_place {L : Type*} [Field L] [NumberFi
     ∃ N : ℕ, 1 ≤ N ∧ N • P ∈ finitePlaceFormalDiskSubgroup A B v := by
   classical
   let z : TruthMines.Core.NumberTheory.Arith.FinPlace L := v.maximalIdeal
-  letI : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
+  let : Fact z.resPrime.val.Prime := ⟨z.resPrime.property⟩
   let vp : PPlace L z.resPrime.val := ⟨z, rfl⟩
   let K := vp.place.Completion
   let W := shortWeierstrassCurve (A : K) (B : K)
   let f : L →+* K := algebraMap L K
   have hW : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).map (algebraMap ℚ K) = W := by
     ext <;> simp [W, shortWeierstrassCurve]
-  letI : W.IsElliptic := hW ▸
+  let : W.IsElliptic := hW ▸
     (inferInstance : ((shortWeierstrassCurve (A : ℚ) (B : ℚ)).map (algebraMap ℚ K)).IsElliptic)
-  letI : W.IsIntegral (integers K) := by
+  let : W.IsIntegral (integers K) := by
     refine ⟨⟨shortWeierstrassCurve (A : integers K) (B : integers K), ?_⟩⟩
     ext <;> simp [W, shortWeierstrassCurve, WeierstrassCurve.baseChange]
   have hnorm (x : L) : ‖f x‖ ^ z.deg = v x := by
@@ -155,14 +155,15 @@ theorem exists_pos_nsmul_mem_formalDisk_at_place {L : Type*} [Field L] [NumberFi
       (NumberField.FinitePlace.equivHeightOneSpectrum v) x = v x
     rw [Equiv.symm_apply_apply]
   let H := placeNativeFormalDisc vp W
-  letI : Finite (W.toAffine.Point ⧸ H) :=
+  let : Finite (W.toAffine.Point ⧸ H) :=
     nativeInftyCoset_finiteQuotient W H (fun _ h => h)
   let F := mapShortPointRingHom A B f
   let q := QuotientAddGroup.mk' H (F P)
   let N := addOrderOf q
   have hN : 1 ≤ N := addOrderOf_pos q
   have hmem : F (N • P) ∈ H := by
-    apply (QuotientAddGroup.eq_zero_iff H).mp
+    rw [← QuotientAddGroup.eq_zero_iff]
+    change QuotientAddGroup.mk' H (F (N • P)) = 0
     rw [map_nsmul, map_nsmul]
     exact addOrderOf_nsmul_eq_zero q
   refine ⟨N, hN, ?_⟩

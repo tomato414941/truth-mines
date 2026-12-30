@@ -34,7 +34,7 @@ noncomputable section
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic
   (mapShortPointRingHom mapShortPointRingHom_some mapShortPointRingHom_injective
-    mapShortPointRingHom_id mapShortPointRingHom_comp shortNonsingular_map)
+    mapShortPointRingHom_id mapShortPointRingHom_comp shortNonsingular_map shortCurve_eq_of_affine)
 open Filter Topology Complex Polynomial WeierstrassCurve WeierstrassCurve.Affine Matrix NumberField
 open scoped Topology Matrix BigOperators
 open TruthMines.Results.MultiplicativeBsdRegulator
@@ -1434,8 +1434,7 @@ theorem finitePlace_eq_toNNReal_valuation {L : Type*} [Field L] [NumberField L]
       (ne_of_gt (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm_nnreal
         v.maximalIdeal))))
       (v.maximalIdeal.valuation L x) : ℝ) := by
-  rw [← FinitePlace.norm_embedding_eq v x, FinitePlace.norm_def,
-    FinitePlace.embedding_apply, HeightOneSpectrum.valuedAdicCompletion_eq_valuation']
+  rw [← FinitePlace.norm_embedding_eq v x, FinitePlace.norm_embedding']
 
 private theorem double_num_bezout_identity {R : Type*} [CommRing R] (A B x : R) :
     (3 * x ^ 2 + 4 * A) * ((x ^ 2 - A) ^ 2 - 8 * B * x) +
