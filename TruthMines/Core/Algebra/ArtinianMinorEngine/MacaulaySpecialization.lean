@@ -155,10 +155,11 @@ theorem hilbert_eq_froberg_of_nonpositive_cut {K : Type*} [Field K] {r q : ℕ}
     ∀ j, hilbert F j = frobergPredictedHilbert n d r j := by
   have hz : frobergPredictedHilbert n d r (q + 1) = 0 := by
     unfold frobergPredictedHilbert
-    apply if_neg
-    intro h
-    have := h (q + 1) (le_refl _)
-    omega
+    have hnot : ¬ (∀ m ≤ q + 1, 0 < frobergUntruncatedCoeff n d r m) := by
+      intro h
+      have := h (q + 1) (le_refl _)
+      omega
+    exact ite_eq_right_of_eq_false _ _ (eq_false hnot)
   apply hilbert_eq_froberg_of_upper_bounds hn F hF hlex hz hvanish
   intro j hj hq
   by_cases h : j ≤ q
@@ -242,6 +243,66 @@ theorem froberg_open_of_witness {K : Type*} [Field K] {r q : ℕ}
     have := hub q hcut (le_refl q)
     omega
   exact hilbert_eq_froberg_of_upper_bounds hn _ hF (hlex _ hF) hzero hv hub
+
+/-- Full-span attainment: once the generator count reaches the homogeneous
+degree dimension, the monomial basis padded by zeros realizes the predicted
+series in every degree. -/
+theorem exists_witness_of_ge_dim {K : Type*} [Field K] {r : ℕ}
+    (hn : 0 < n) (hd : 0 < d) (hr : dim n d ≤ r) :
+    ∃ F : Fin r → MvPolynomial (Fin n) K,
+      (∀ i, (F i).IsHomogeneous d) ∧
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert n d r j := by
+  have hcard : Fintype.card {e : Fin n →₀ ℕ | e.degree = d} = dim n d :=
+    card_degSet hn d
+  let e := (Fintype.equivFin {x : Fin n →₀ ℕ | x.degree = d}).symm
+  let F : Fin r → MvPolynomial (Fin n) K := fun i =>
+    if h : i.1 < Fintype.card {x : Fin n →₀ ℕ | x.degree = d} then
+      MvPolynomial.monomial (e ⟨i.1, h⟩).1 1
+    else 0
+  have hF : ∀ i, (F i).IsHomogeneous d := by
+    intro i
+    dsimp only [F]
+    split_ifs with h
+    · exact MvPolynomial.isHomogeneous_monomial 1 (e ⟨i.1, h⟩).2
+    · exact MvPolynomial.isHomogeneous_zero (σ := Fin n) (R := K) d
+  have hqd : hilbert F d = 0 := by
+    suffices htop : part F d = ⊤ by
+      have hsum := hilbert_add_finrank hn F d
+      rw [htop, finrank_top, finrank_piece hn] at hsum
+      omega
+    rw [Submodule.eq_top_iff']
+    intro p
+    rw [mem_part]
+    have hp_hom : (p : MvPolynomial (Fin n) K).IsHomogeneous d := p.2
+    rw [← MvPolynomial.homogeneousComponent_eq_self hp_hom, MvPolynomial.homogeneousComponent_apply]
+    refine Ideal.sum_mem _ fun x hx => ?_
+    simp only [Finset.mem_filter] at hx
+    let idx := e.symm ⟨x, hx.2⟩
+    have hlt_r : idx.1 < r := by have := idx.isLt; omega
+    have hF_idx : F ⟨idx.1, hlt_r⟩ = MvPolynomial.monomial x 1 := by
+      simp only [F, idx.isLt, ↓reduceDIte]
+      have he : e ⟨idx.1, idx.isLt⟩ = ⟨x, hx.2⟩ := e.apply_symm_apply ⟨x, hx.2⟩
+      rw [he]
+    have hfac : MvPolynomial.monomial x ((p : MvPolynomial (Fin n) K).coeff x) =
+        MvPolynomial.C ((p : MvPolynomial (Fin n) K).coeff x) * F ⟨idx.1, hlt_r⟩ := by
+      rw [hF_idx, MvPolynomial.C_mul_monomial, mul_one]
+    rw [hfac]
+    exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨⟨idx.1, hlt_r⟩, rfl⟩)
+  refine ⟨F, hF, fun j => ?_⟩
+  by_cases hj : j < d
+  · rw [hilbert_of_lt_degree hn F hF hj, frobergPredictedHilbert_of_lt_degree n d r hj]
+  · have hjd : d ≤ j := Nat.not_lt.mp hj
+    rw [hilbert_eq_zero_of_ge hn F hqd hjd]
+    have hc : frobergUntruncatedCoeff n d r d = (dim n d : ℤ) - (r : ℤ) := by
+      unfold frobergUntruncatedCoeff
+      rw [Nat.div_self hd, Finset.sum_range_succ, Finset.sum_range_one]
+      simp [Nat.choose_one_right, dim]
+      ring
+    have hnot : ¬ (∀ m ≤ j, 0 < frobergUntruncatedCoeff n d r m) := fun hall => by
+      have := hall d hjd
+      omega
+    unfold frobergPredictedHilbert
+    rw [ite_eq_right_of_eq_false _ _ (eq_false hnot)]
 
 end
 end TruthMines.Core.Algebra.ArtinianMinorEngine

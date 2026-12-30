@@ -228,61 +228,8 @@ characteristic, enumerating all `126` quartic monomials (padded with `0`) attain
 theorem exists_quartic_witness_of_ge_126 (K : Type*) [Field K] {r : ℕ} (hr : 126 ≤ r) :
     ∃ F : Fin r → MvPolynomial (Fin 6) K,
       (∀ i, (F i).IsHomogeneous 4) ∧
-      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 6 4 r j := by
-  have hcard : Fintype.card {d : Fin 6 →₀ ℕ | d.degree = 4} = 126 := by
-    rw [card_degSet6]
-    decide
-  let e := (Fintype.equivFin {d : Fin 6 →₀ ℕ | d.degree = 4}).symm
-  let F : Fin r → MvPolynomial (Fin 6) K := fun i =>
-    if h : i.1 < Fintype.card {d : Fin 6 →₀ ℕ | d.degree = 4} then
-      MvPolynomial.monomial (e ⟨i.1, h⟩).1 1
-    else 0
-  have hF : ∀ i, (F i).IsHomogeneous 4 := by
-    intro i
-    dsimp only [F]
-    split_ifs with h
-    · exact MvPolynomial.isHomogeneous_monomial 1 (e ⟨i.1, h⟩).2
-    · exact MvPolynomial.isHomogeneous_zero (σ := Fin 6) (R := K) 4
-  have hq4 : hilbert F 4 = 0 := by
-    suffices htop : part F 4 = ⊤ by
-      have hsum := quotientHilbertFunc_add_finrank F 4
-      rw [htop, finrank_top, finrank_homogSpace] at hsum
-      omega
-    rw [Submodule.eq_top_iff']
-    intro p
-    rw [mem_part]
-    have hp_hom : (p : MvPolynomial (Fin 6) K).IsHomogeneous 4 := p.2
-    rw [← MvPolynomial.homogeneousComponent_eq_self hp_hom, MvPolynomial.homogeneousComponent_apply]
-    refine Ideal.sum_mem _ fun d hd => ?_
-    simp only [Finset.mem_filter] at hd
-    let idx := e.symm ⟨d, hd.2⟩
-    have hlt_r : idx.1 < r := by omega
-    have hF_idx : F ⟨idx.1, hlt_r⟩ = MvPolynomial.monomial d 1 := by
-      simp only [F, idx.isLt, ↓reduceDIte]
-      have he : e ⟨idx.1, idx.isLt⟩ = ⟨d, hd.2⟩ := e.apply_symm_apply ⟨d, hd.2⟩
-      rw [he]
-    have hfac : MvPolynomial.monomial d ((p : MvPolynomial (Fin 6) K).coeff d) =
-        MvPolynomial.C ((p : MvPolynomial (Fin 6) K).coeff d) * F ⟨idx.1, hlt_r⟩ := by
-      rw [hF_idx, MvPolynomial.C_mul_monomial, mul_one]
-    rw [hfac]
-    exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨⟨idx.1, hlt_r⟩, rfl⟩)
-  refine ⟨F, hF, fun j => ?_⟩
-  by_cases hj4 : j < 4
-  · rw [quotientHilbertFunc_of_lt_four F hF hj4, frobergPredictedHilbert_of_lt_four r hj4]
-  · have hj4' : 4 ≤ j := Nat.not_lt.mp hj4
-    rw [hilbert_eq_zero_of_ge (by decide) F hq4 hj4']
-    have hc4 : frobergUntruncatedCoeff 6 4 r 4 = 126 - (r : ℤ) := by
-      unfold frobergUntruncatedCoeff
-      have hdiv : 4 / 4 = 1 := rfl
-      have hc9 : Nat.choose 9 5 = 126 := by decide
-      rw [hdiv, Finset.sum_range_succ, Finset.sum_range_one]
-      simp [Nat.choose_one_right, hc9]
-      ring
-    have hnot : ¬ (∀ m ≤ j, 0 < frobergUntruncatedCoeff 6 4 r m) := fun hall => by
-      have := hall 4 hj4'
-      omega
-    unfold frobergPredictedHilbert
-    rw [ite_eq_right_of_eq_false _ _ (eq_false hnot)]
+      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 6 4 r j :=
+  exists_witness_of_ge_dim (n := 6) (d := 4) (by decide) (by decide) hr
 
 /-! ## Section 3: Soundness of 24-Bit Packed `verifyMinorCert` over Characteristic `0` and `2` -/
 
