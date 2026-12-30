@@ -34,7 +34,7 @@ set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine TruthMines.Core.Verification.IndexedBinaryTree
 
 open MvPolynomial Module
 open scoped BigOperators Matrix

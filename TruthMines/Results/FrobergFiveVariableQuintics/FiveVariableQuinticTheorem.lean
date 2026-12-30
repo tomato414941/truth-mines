@@ -12,7 +12,7 @@ This module combines:
 1. The unconditional Koszul second-syzygy Fröberg lexicographic lower bound and endpoint
    injectivity/surjectivity propagation (`GradedBounds.lean`),
 2. The Artinian monomial quotient reduction, odd-determinant `GF(2)` certificate soundness, and
-   universal Macaulay principal-Zariski-openness (`ArtinianMinorEngine.lean`), and
+   universal Macaulay principal-Zariski-openness (`QuinticWitness.lean`), and
 3. The 19 pure-kernel `decide`-verified `GF(2)` left-inverse certificates across the seven
    intermediate generator blocks `6 ≤ r ≤ 125` (`Quintic6To8Certificates.lean`,
    `Quintic9To14Certificates.lean`, `HighCountQuinticCertificates.lean`),
@@ -27,7 +27,7 @@ set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine TruthMines.Core.Verification.IndexedBinaryTree
 
 open MvPolynomial Module
 
@@ -37,16 +37,9 @@ theorem forms_homog_of_verifyMinorCert {s j m : ℕ} {forms : BTree (List Mon5)}
     {bTree : BTree ℕ} {bst : RowBST} {cTree : ColTree}
     (hcert : verifyMinorCert s j m forms bTree bst cTree = true) :
     forms.all (fun ts => ts.all (isHomogDeg 5)) = true := by
-  unfold verifyMinorCert at hcert
-  cases hvc : verifyColTree s (j - 5) forms bTree bst 0 1 cTree with
-  | none =>
-    rw [hvc] at hcert
-    simp at hcert
-  | some res =>
-    rw [hvc] at hcert
-    rcases res with ⟨endIdx, _⟩
-    simp only [Bool.and_eq_true] at hcert
-    exact hcert.1.1.2
+  unfold verifyMinorCert TruthMines.Core.Verification.ColumnMinorChecker.verifyMinorCert at hcert
+  simp only [Bool.and_eq_true] at hcert
+  exact hcert.1.1.2
 
 private theorem card_artinian5_of_koszulFree {q : ℕ} (hq5 : 5 ≤ q) (hq9 : q ≤ 9) :
     (partialArtinianExponents 5 5 5 q).card =

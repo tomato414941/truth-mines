@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Verification.ExponentTuple
+public import TruthMines.Core.Verification.ColumnMinorChecker
 
 /-! # Quintic certificate payload encoding
 
@@ -15,7 +16,7 @@ set_option autoImplicit false
 
 namespace TruthMines.FrobergFiveVariableQuintics
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Verification.IndexedBinaryTree
 
 /-- Five-variable exponent tuple `(a_0, a_1, a_2, a_3, a_4)`. -/
 abbrev Mon5 := Nat × Nat × Nat × Nat × Nat

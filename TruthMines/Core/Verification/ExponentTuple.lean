@@ -1,7 +1,5 @@
 module
 
-public import TruthMines.Core.Verification.ColumnMinorChecker
-
 /-! # Exponent tuple payloads
 
 A tuple with one distinguished first coordinate and `n` remaining coordinates

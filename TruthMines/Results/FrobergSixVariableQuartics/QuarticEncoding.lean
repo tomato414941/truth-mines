@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Verification.ExponentTuple
+public import TruthMines.Core.Verification.ColumnMinorChecker
 
 /-! # Quartic certificate payload encoding
 
@@ -15,7 +16,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.FrobergSixVariableQuartics
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Verification.IndexedBinaryTree
 
 /-- Six-variable exponent tuple `(a_0, a_1, a_2, a_3, a_4, a_5)`. -/
 abbrev Mon6 := Nat × Nat × Nat × Nat × Nat × Nat
@@ -79,7 +80,9 @@ def verifyColTree (s jSub : Nat) (forms : BTree (List (Mon6 × Nat)))
 def validQuarticForms (forms : BTree (List (Mon6 × Nat))) : Bool :=
   forms.all (fun ts => ts.all (fun p => isHomogDeg 4 p.1 && p.2 == packMon6 p.1))
 
-/-- Original full certificate check with the encoding-specific degree and key conditions. -/
+/-- Certificate check in degrees 4 through 15. The caller must separately
+validate `validQuarticForms forms = true`; the term keys and homogeneous
+quartic condition are checked there, not rechecked for every minor. -/
 def verifyMinorCert (s j m : Nat) (forms : BTree (List (Mon6 × Nat)))
     (bTree : BTree Nat) (bst : RowBST) (cTree : ColTree) : Bool :=
   TruthMines.Core.Verification.ColumnMinorChecker.verifyMinorCert m

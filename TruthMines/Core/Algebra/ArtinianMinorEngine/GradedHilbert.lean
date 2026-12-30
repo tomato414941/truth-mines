@@ -567,5 +567,18 @@ theorem koszulSecondMap_injective {r : ℕ}
       have hpeq : (⟨(p.1.1, b), hp_pair⟩ : ↥(koszulPairs r)) = p := Subtype.ext (Prod.ext rfl rfl)
       rwa [hpeq] at hpa
 
+theorem frobergUntruncatedCoeff_succ_r (hd : 0 < d) (r j : ℕ) :
+    frobergUntruncatedCoeff n d (r + 1) j = frobergUntruncatedCoeff n d r j - if d ≤ j then frobergUntruncatedCoeff n d r (j - d) else 0 := by
+  simp only [← coeff_powerSeries_eq_frobergUntruncatedCoeff _ _ _ _ hd]
+  rw [pow_succ', mul_assoc, sub_mul, one_mul, map_sub, PowerSeries.coeff_X_pow_mul']
+
+theorem frobergUntruncatedCoeff_zero (hd : 0 < d) (j : ℕ) : frobergUntruncatedCoeff n d 0 j = dim n j := by
+  rw [← coeff_powerSeries_eq_frobergUntruncatedCoeff _ _ _ _ hd, pow_zero,
+    one_mul, PowerSeries.coeff_mk]
+  rfl
+
+theorem frobergUntruncatedCoeff_of_lt_degree (r : ℕ) {j : ℕ} (hj : j < d) : frobergUntruncatedCoeff n d r j = dim n j := by
+  simp [frobergUntruncatedCoeff, Nat.div_eq_of_lt hj, dim]
+
 end
 end TruthMines.Core.Algebra.ArtinianMinorEngine

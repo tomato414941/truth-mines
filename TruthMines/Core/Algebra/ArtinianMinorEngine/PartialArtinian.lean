@@ -151,42 +151,6 @@ theorem hilbert_purePowerForms (hn : 0 < n) (K : Type*) [Field K] {r : ℕ} (hr 
   rw [ker_partialArtinianProj_eq n e K hr j] at h2
   omega
 
-theorem frobergUntruncatedCoeff_succ_r (he : 0 < e) (r j : ℕ) :
-    frobergUntruncatedCoeff n e (r + 1) j =
-      frobergUntruncatedCoeff n e r j -
-        if e ≤ j then frobergUntruncatedCoeff n e r (j - e) else 0 := by
-  by_cases hj : j < e
-  · have hnot : ¬ e ≤ j := by omega
-    have hdiv : j / e = 0 := Nat.div_eq_of_lt hj
-    simp [frobergUntruncatedCoeff, hdiv, hnot]
-  · have hj4 : e ≤ j := Nat.not_lt.mp hj
-    rw [ite_eq_left_of_eq_true _ _ (eq_true hj4)]
-    unfold frobergUntruncatedCoeff
-    have hdiv : j / e = (j - e) / e + 1 := Nat.div_eq_sub_div he hj4
-    rw [hdiv]
-    conv_lhs => rw [Finset.sum_range_succ']
-    conv_rhs => enter [1]; rw [Finset.sum_range_succ']
-    simp only [pow_zero, Nat.choose_zero_right, one_mul, Nat.zero_mul, Nat.sub_zero]
-    have hcombine :
-        (∑ k ∈ Finset.range ((j - e) / e + 1),
-          (-1 : ℤ) ^ (k + 1) * (Nat.choose (r + 1) (k + 1) : ℤ) *
-            (Nat.choose (j - (k + 1) * e + (n - 1)) (n - 1) : ℤ)) =
-        (∑ k ∈ Finset.range ((j - e) / e + 1),
-          (-1 : ℤ) ^ (k + 1) * (Nat.choose r (k + 1) : ℤ) *
-            (Nat.choose (j - (k + 1) * e + (n - 1)) (n - 1) : ℤ)) -
-        (∑ k ∈ Finset.range ((j - e) / e + 1),
-          (-1 : ℤ) ^ k * (Nat.choose r k : ℤ) *
-            (Nat.choose (j - e - k * e + (n - 1)) (n - 1) : ℤ)) := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun k _ => ?_
-      have hsub : j - (k + 1) * e = j - e - k * e := by
-        rw [Nat.add_mul, Nat.one_mul, Nat.add_comm (k * e), Nat.sub_sub]
-      rw [hsub, Nat.choose_succ_succ r k, pow_succ]
-      push_cast
-      ring
-    rw [hcombine]
-    ring
-
 theorem card_partialArtinianExponents_eq_froberg (hn : 0 < n) (he : 0 < e) {r : ℕ} (hr : r ≤ n) (j : ℕ) :
     ((partialArtinianExponents n e r j).card : ℤ) = frobergUntruncatedCoeff n e r j := by
   induction r generalizing j with
@@ -194,16 +158,7 @@ theorem card_partialArtinianExponents_eq_froberg (hn : 0 < n) (he : 0 < e) {r : 
     have heq : partialArtinianExponents n e 0 j = exps n j := by
       ext d
       simp [partialArtinianExponents]
-    rw [heq, card_exps hn]
-    unfold frobergUntruncatedCoeff
-    rw [Finset.sum_range_succ']
-    have htail :
-        (∑ k ∈ Finset.range (j / e),
-          (-1 : ℤ) ^ (k + 1) * (Nat.choose 0 (k + 1) : ℤ) *
-            (Nat.choose (j - (k + 1) * e + (n - 1)) (n - 1) : ℤ)) = 0 :=
-      Finset.sum_eq_zero fun k _ => by simp
-    rw [htail]
-    simp [dim]
+    rw [heq, card_exps hn, frobergUntruncatedCoeff_zero he]
   | succ r ih =>
     have hr_lt : r < n := by omega
     let kr : Fin n := ⟨r, hr_lt⟩
@@ -275,7 +230,7 @@ theorem card_partialArtinianExponents_eq_froberg (hn : 0 < n) (he : 0 < e) {r : 
         have hle : d kr ≤ d.degree := Finsupp.le_degree kr d
         omega
     rw [hshift] at hsplit
-    rw [frobergUntruncatedCoeff_succ_r n e he r j, ← ih (by omega) j]
+    rw [frobergUntruncatedCoeff_succ_r (n := n) (d := e) he r j, ← ih (by omega) j]
     split_ifs with hj4
     · rw [← ih (by omega) (j - e)]
       have hsplitZ :

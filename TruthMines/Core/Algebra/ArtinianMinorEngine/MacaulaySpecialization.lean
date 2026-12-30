@@ -100,11 +100,8 @@ theorem finrank_part_eq_macaulayCols {K : Type*} [Field K] {r : ℕ}
 theorem frobergPredictedHilbert_of_lt_degree (n d r : ℕ) {j : ℕ} (hj : j < d) :
     frobergPredictedHilbert n d r j = dim n j := by
   have hc (m : ℕ) (hm : m ≤ j) :
-      frobergUntruncatedCoeff n d r m = (dim n m : ℤ) := by
-    unfold frobergUntruncatedCoeff dim
-    have hdiv : m / d = 0 := Nat.div_eq_of_lt (by omega)
-    rw [hdiv]
-    simp
+      frobergUntruncatedCoeff n d r m = (dim n m : ℤ) :=
+    frobergUntruncatedCoeff_of_lt_degree r (by omega)
   have hp : ∀ m ≤ j, 0 < frobergUntruncatedCoeff n d r m := by
     intro m hm
     rw [hc m hm]

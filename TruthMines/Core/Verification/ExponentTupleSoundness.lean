@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Verification.ExponentTuple
+public import TruthMines.Core.Algebra.ArtinianMinorEngine
 
 /-! # Polynomial interpretation of exponent payloads
 
@@ -24,19 +25,6 @@ theorem ofFun_toFun (n : ℕ) (x : Tuple n) : ofFun n (toFun n x) = x := by
     rcases x with ⟨a, b⟩
     change (a, ofFun n (toFun n b)) = (a, b)
     rw [ih]
-
-theorem toFun_ofFun (n : ℕ) (f : Fin (n + 1) → ℕ) : toFun n (ofFun n f) = f := by
-  induction n with
-  | zero =>
-    funext i
-    have hi : i = 0 := Fin.ext (by have hi := i.isLt; omega)
-    subst i
-    rfl
-  | succ n ih =>
-    funext i
-    refine Fin.cases ?_ (fun j => ?_) i
-    · rfl
-    · exact congrFun (ih (fun k => f k.succ)) j
 
 theorem toFun_injective (n : ℕ) : Function.Injective (toFun n) :=
   fun a b h => by rw [← ofFun_toFun n a, ← ofFun_toFun n b, h]

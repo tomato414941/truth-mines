@@ -18,6 +18,7 @@ This module bridges the 24-bit packed `GF(2)` binary-search-tree certificate che
    for all `r ≥ 126`.
 2. **Soundness of `verifyMinorCert` (`quotientHilbertFunc_le_of_verifyMinorCert`)**:
    Proves carry-free base-`16` injectivity of `packMon6` on degree-`≤ 15` tuples and shows that
+   the separately validated `validQuarticForms forms = true` together with
    `verifyMinorCert s j m forms bTree bst cTree = true` certifies an `m × m` integer Macaulay
    submatrix `N_ℤ` with `B · N_{ZMod 2} = 1`, hence odd integer determinant `det N_ℤ`, forcing
    `det N_K ≠ 0` over every field `K` with `CharZero K ∨ ringChar K = 2` and bounding
@@ -35,7 +36,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.FrobergSixVariableQuartics
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine TruthMines.Core.Verification.IndexedBinaryTree
 
 open MvPolynomial Module
 open scoped BigOperators Matrix

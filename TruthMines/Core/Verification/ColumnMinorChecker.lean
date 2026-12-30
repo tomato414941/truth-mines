@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.Algebra.ArtinianMinorEngine
+public import TruthMines.Core.Verification.IndexedBinaryTree
 
 /-! # Kernel checker for binary Macaulay minor certificates
 
@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Verification.ColumnMinorChecker
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Verification.IndexedBinaryTree
 
 universe u v w
 

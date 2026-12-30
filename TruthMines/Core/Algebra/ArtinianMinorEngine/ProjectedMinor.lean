@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Verification.ExponentTupleSoundness
+public import TruthMines.Core.Verification.IndexedBinaryTree
 public import TruthMines.Core.Algebra.ArtinianMinorEngine.PartialArtinian
 
 /-! # Polynomial interpretation of certified Macaulay columns
@@ -17,7 +18,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Algebra.ArtinianMinorEngine
 
-open TruthMines.Core.Verification.ExponentTuple MvPolynomial Module
+open TruthMines.Core.Verification.ExponentTuple TruthMines.Core.Verification.IndexedBinaryTree MvPolynomial Module
 open scoped BigOperators Matrix
 
 noncomputable section

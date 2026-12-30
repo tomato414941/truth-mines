@@ -66,14 +66,6 @@ noncomputable section
 
 /-! ## Fixed-degree dimension formulas -/
 
-theorem card_homogExponents5 (j : ℕ) :
-    (homogExponents5 j).card = Nat.choose (j + 4) 4 :=
-  card_exps (n := 5) (by decide) j
-
-theorem card_degSet5 (j : ℕ) :
-    Fintype.card {d : Fin 5 →₀ ℕ | d.degree = j} = Nat.choose (j + 4) 4 :=
-  card_degSet (n := 5) (by decide) j
-
 theorem finrank_homogSpace (K : Type*) [Field K] (j : ℕ) :
     Module.finrank K (Piece 5 K j) = Nat.choose (j + 4) 4 :=
   finrank_piece (n := 5) (by decide) K j

@@ -75,5 +75,5 @@ characteristic `2`).
 | `HighCountQuarticCertificates.lean` | 7 pure-kernel `decide`-verified `GF(2)` left-inverse certificates covering `15 ≤ r ≤ 125` across the remaining Koszul-free endpoint blocks plus `(120, 4, 120)` completing the universal nested flag at `r ≥ 126`. |
 | `QuarticWitness.lean` | Complete-intersection (`r ≤ 6`) and full-span (`r ≥ 126`) attainment in all characteristics, `ZMod 2 → ℤ → K` odd-determinant lifting soundness of `verifyMinorCert`, and Schur-complement principal-Zariski-openness (`zariski_open_froberg_of_witness`). |
 | `SixVariableQuarticTheorem.lean` | Interval-block propagation, `universalQuarticFlag6Vars` prefix attainment for all `r : ℕ`, and Zariski-open main theorems. |
-| `Statement.lean` | Public definitions (`homogSubmodule`, `quotientHilbertFunc`, `frobergPredictedHilbert`, `QuarticMonomial`, `quarticOfCoeffs`, `attainsFrobergHilbert`) and settled `Claim.*` propositions. |
+| `Statement.lean` | Public definitions (`HomogSpace`, `quotientHilbertFunc`, `frobergPredictedHilbert`, `QuarticMonomial`, `quarticTupleOfCoeffs`, `quotientHilbertFunc`) and settled `Claim.*` propositions. |
 | `Solution.lean` | Exports machine-checked proofs for every `Claim.*` declaration in `Statement.lean`. |

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.Verification.ColumnMinorChecker
+public import TruthMines.Core.Algebra.ArtinianMinorEngine
 
 /-! # Soundness of the column-minor certificate traversal
 
@@ -16,7 +17,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Core.Verification.ColumnMinorChecker
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine TruthMines.Core.Verification.IndexedBinaryTree
 open scoped BigOperators
 
 universe u v w

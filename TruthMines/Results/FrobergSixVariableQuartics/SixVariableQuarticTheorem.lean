@@ -12,7 +12,7 @@ This module combines:
 1. The unconditional Koszul second-syzygy Fröberg lexicographic lower bound and endpoint
    injectivity/surjectivity propagation (`GradedBounds.lean`),
 2. The Artinian monomial quotient reduction, 24-bit packed `GF(2)` certificate soundness, and
-   universal Macaulay principal-Zariski-openness (`ArtinianMinorEngine.lean`), and
+   universal Macaulay principal-Zariski-openness (`QuarticWitness.lean`), and
 3. The 19 pure-kernel `decide`-verified `GF(2)` left-inverse certificates on the single nested
    120-form `{0, 1}` quartic sequence `quarticWitnessForms6Vars`
    (`Quartic7And8Certificates.lean`, `Quartic9To14Certificates.lean`,
@@ -31,7 +31,7 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.FrobergSixVariableQuartics
 
-open TruthMines.Core.Algebra.ArtinianMinorEngine
+open TruthMines.Core.Algebra.ArtinianMinorEngine TruthMines.Core.Verification.IndexedBinaryTree
 
 open MvPolynomial Module
 
