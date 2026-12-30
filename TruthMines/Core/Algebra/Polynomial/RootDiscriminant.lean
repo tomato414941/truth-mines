@@ -3,6 +3,7 @@ module
 
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 public import Mathlib.Algebra.Polynomial.Splits
+public import Mathlib.FieldTheory.Separable
 
 /-! # Exact root-difference product for a monic separable discriminant
 

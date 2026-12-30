@@ -47,10 +47,6 @@ noncomputable section
 
 open scoped Classical Finset BigOperators NumberField Polynomial Matrix
 open NumberField Polynomial
-open TruthMines.NumberFieldSubexponentialAbc
-open TruthMines.UniformAbcAndHyperbolicSiegelSubexponential
-open TruthMines.Core
-
 
 @[expose] public section
 

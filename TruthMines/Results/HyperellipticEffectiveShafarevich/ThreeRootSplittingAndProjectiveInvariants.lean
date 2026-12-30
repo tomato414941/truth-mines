@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.SzpiroAndEffectiveShafarevich.LinearDiscriminantUniformAbc
 public import TruthMines.Results.HyperellipticEffectiveShafarevich.OddDegreeWeierstrassAndGoodReduction
 public import TruthMines.Core.Algebra.Polynomial.RootDiscriminant
+public import TruthMines.Results.UniformAbcAndHyperbolicSiegelSubexponential.BaseChangeAndThueMahlerDiscriminant
 
 /-!
 # Three-Root Splitting Subextensions & Polynomial Bounds on Projective Root Invariants
