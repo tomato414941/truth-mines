@@ -20,7 +20,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.IndependentBases
 
-open Core.NumberTheory Arith Cobham Filter Real Topology
+open Core.NumberTheory Arith Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
