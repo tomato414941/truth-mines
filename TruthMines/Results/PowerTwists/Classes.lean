@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.PowerFree.ExactExtraction
+public import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
