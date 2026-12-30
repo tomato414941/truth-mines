@@ -49,7 +49,7 @@ set_option autoImplicit false
 namespace TruthMines.ThreeGroupDeterminants
 
 open scoped BigOperators
-open TruthMines.Core.GroupTheory (det_circulant_comp_addEquiv finLastAddEquiv augmentationTransferExponent_zero augmentationTransferExponent_succ prodElemAbelianSuccAddEquiv full_tail_prod_elemAbelian_of_witness)
+open TruthMines.Core.GroupTheory (det_circulant_comp_addEquiv elemAbelianSplitAddEquiv augmentationTransferExponent_zero augmentationTransferExponent_succ full_tail_prod_elemAbelian_of_witness)
 open Finset TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Closed-form `p = 3` transfer exponent and canonical additive group equivalences -/
@@ -77,23 +77,6 @@ theorem higherRankTransferExponent_three (e₀ m : ℕ) :
 def elemAbelianCastAddEquiv (p : ℕ) {n₁ n₂ : ℕ} (h : n₁ = n₂) :
     ElemAbelianGroup p n₁ ≃+ ElemAbelianGroup p n₂ :=
   h ▸ AddEquiv.refl (ElemAbelianGroup p n₁)
-
-/-- Splitting `C_p^{a + b} ≃+ C_p^a × C_p^b` built inductively from `finLastAddEquiv`. -/
-def elemAbelianSplitAddEquiv (p a : ℕ) :
-    ∀ b : ℕ, ElemAbelianGroup p (a + b) ≃+ ElemAbelianGroup p a × ElemAbelianGroup p b
-  | 0 =>
-    { toFun := fun f => (f, 0)
-      invFun := Prod.fst
-      left_inv := fun _ => rfl
-      right_inv := fun ⟨f, g⟩ => by
-        refine Prod.ext rfl ?_
-        funext i
-        exact Fin.elim0 i
-      map_add' := fun _ _ => by simp }
-  | b + 1 =>
-    (finLastAddEquiv (A := ZMod p) (a + b)).trans
-      (((elemAbelianSplitAddEquiv p a b).prodCongr (AddEquiv.refl (ZMod p))).trans
-        (prodElemAbelianSuccAddEquiv (ElemAbelianGroup p a) p b).symm)
 
 /-- Canonical identification `C_p^1 ≃+ ZMod p`. -/
 def elemAbelianOneAddEquiv (p : ℕ) : ElemAbelianGroup p 1 ≃+ ZMod p where

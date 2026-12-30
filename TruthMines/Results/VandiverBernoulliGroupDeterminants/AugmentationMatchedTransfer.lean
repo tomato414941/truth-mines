@@ -7,8 +7,8 @@ public import TruthMines.Results.VandiverBernoulliGroupDeterminants.Statement
 # Higher-rank full tails from an augmentation-matched rank-two witness
 
 The group transfer and its arithmetic recurrence are shared Core results.
-This file retains the problem-specific induction and full-tail realization in
-the existing integer group determinant set.
+This file specializes the shared general-base propagation and full-tail
+realization to the original rank-two witnesses by additive reindexing.
 -/
 
 @[expose] public section
@@ -31,24 +31,16 @@ theorem exists_augmentation_matched_witness_higher_rank {p : ℕ} [NeZero p]
       (∑ x : ElemAbelianGroup p (m + 2), v x = (Fintype.card (ElemAbelianGroup p (m + 2)) : ℤ)) ∧
       groupDet v = (p : ℤ) ^ higherRankTransferExponent p e₂ m := by
   intro m
-  induction m with
-  | zero =>
-    exact ⟨v₂, hsum₂, by simpa [augmentationTransferExponent_zero] using hdet₂⟩
-  | succ m ih =>
-    rcases ih with ⟨vm, hsum_m, hdet_m⟩
-    let e := finLastAddEquiv (A := ZMod p) (m + 2)
-    let w : ElemAbelianGroup p (m + 2) × ZMod p → ℤ := transferVec p vm 1
-    refine ⟨w ∘ e, ?_, ?_⟩
-    · have hsum_w := sum_transferVec_one p hp_odd vm hsum_m
-      have heq_sum : ∑ x : ElemAbelianGroup p (m + 3), (w ∘ e) x =
-          ∑ y : ElemAbelianGroup p (m + 2) × ZMod p, w y :=
-        Fintype.sum_equiv e.toEquiv (fun x => w (e x)) w (fun _ => rfl)
-      rw [heq_sum, hsum_w, Fintype.card_congr e.toEquiv]
-    · rw [(show groupDet (w ∘ e) = groupDet w from det_circulant_comp_addEquiv e w), (show groupDet (transferVec p vm 1) = 1 * (p : ℤ) ^ 2 * (groupDet vm) ^ p from
-        det_circulant_transferVec_eq hp hp_odd vm hsum_m 1),
-        hdet_m, one_mul, ← pow_mul, mul_comm (higherRankTransferExponent p e₂ m) p,
-        ← pow_add, add_comm 2, ← (show higherRankTransferExponent p e₂ (m + 1) = p * higherRankTransferExponent p e₂ m + 2 from
-        augmentationTransferExponent_succ (by omega) e₂ m)]
+  obtain ⟨vm, hsum_m, hdet_m⟩ :=
+    exists_augmentation_matched_witness_prod_elemAbelian hp hp_odd v₂ hsum₂ hdet₂ m
+  rw [Nat.add_comm m 2]
+  let e := elemAbelianSplitAddEquiv p 2 m
+  refine ⟨vm ∘ e, ?_, ?_⟩
+  · have heq : ∑ x : ElemAbelianGroup p (2 + m), (vm ∘ e) x =
+        ∑ y : ElemAbelianGroup p 2 × ElemAbelianGroup p m, vm y :=
+      Fintype.sum_equiv e.toEquiv (fun x => vm (e x)) vm (fun _ => rfl)
+    rw [heq, hsum_m, Fintype.card_congr e.toEquiv]
+  · exact (det_circulant_comp_addEquiv e vm).trans hdet_m
 
 /-- **Universal Higher-Rank Full-Tail Realization from a Rank-2 Augmentation-Matched Witness**:
 Whenever `v₂ : C_p^2 → ℤ` satisfies `∑ v₂ = p^2` and `groupDet v₂ = p^{e₂}` for an odd prime `p`,
@@ -62,23 +54,14 @@ theorem higherRank_full_tail_from_rank2_witness {p : ℕ} [NeZero p]
     {n : ℕ} (hn : 3 ≤ n) (k : ℤ) :
     ((p : ℤ) ^ (p ^ (n - 2) * e₂ + 2 * ((p ^ (n - 2) - 1) / (p - 1))) * k) ∈
       groupDetSet (ElemAbelianGroup p n) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
-  obtain ⟨vm, hsum_m, hdet_m⟩ :=
-    exists_augmentation_matched_witness_higher_rank hp hp_odd v₂ hsum₂ hdet₂ m
-  let e := finLastAddEquiv (A := ZMod p) (m + 2)
-  let w : ElemAbelianGroup p (m + 2) × ZMod p → ℤ := transferVec p vm k
+  obtain ⟨m, rfl⟩ : ∃ m, n = 2 + m := ⟨n - 2, by omega⟩
+  have hm : 1 ≤ m := by omega
+  obtain ⟨w, hw⟩ :=
+    full_tail_prod_elemAbelian_of_witness hp hp_odd v₂ hsum₂ hdet₂ hm k
+  let e := elemAbelianSplitAddEquiv p 2 m
   refine ⟨w ∘ e, ?_⟩
-  rw [(show groupDet (w ∘ e) = groupDet w from det_circulant_comp_addEquiv e w), (show groupDet (transferVec p vm k) = k * (p : ℤ) ^ 2 * (groupDet vm) ^ p from
-        det_circulant_transferVec_eq hp hp_odd vm hsum_m k),
-    hdet_m, ← pow_mul, mul_comm (higherRankTransferExponent p e₂ m) p]
-  have hsub : m + 3 - 2 = m + 1 := by omega
+  have hsub : 2 + m - 2 = m := by omega
   rw [hsub]
-  calc
-    k * (p : ℤ) ^ 2 * (p : ℤ) ^ (p * higherRankTransferExponent p e₂ m)
-      = ((p : ℤ) ^ (p * higherRankTransferExponent p e₂ m) * (p : ℤ) ^ 2) * k := by ring
-    _ = (p : ℤ) ^ higherRankTransferExponent p e₂ (m + 1) * k := by
-        rw [← pow_add, ← (show higherRankTransferExponent p e₂ (m + 1) = p * higherRankTransferExponent p e₂ m + 2 from
-        augmentationTransferExponent_succ (by omega) e₂ m)]
-    _ = (p : ℤ) ^ (p ^ (m + 1) * e₂ + 2 * ((p ^ (m + 1) - 1) / (p - 1))) * k := rfl
+  exact (det_circulant_comp_addEquiv e w).trans hw
 
 end TruthMines.VandiverBernoulliGroupDeterminants

@@ -5,6 +5,7 @@ public import TruthMines.Core.GroupTheory.AugmentationTransferArithmetic
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Algebra.Group.Pi.Basic
 public import Mathlib.Algebra.Group.Equiv.Basic
+public import Mathlib.Algebra.Group.Prod
 
 /-!
 # Augmentation-matched transfers for integer circulant determinants
@@ -358,6 +359,23 @@ def prodElemAbelianSuccAddEquiv (G₀ : Type*) [AddGroup G₀] (p m : ℕ) :
     G₀ × (Fin (m + 1) → ZMod p) ≃+ (G₀ × (Fin m → ZMod p)) × ZMod p :=
   ((AddEquiv.refl G₀).prodCongr (finLastAddEquiv (A := ZMod p) m)).trans
     AddEquiv.prodAssoc.symm
+
+/-- Splitting `C_p^{a + b} ≃+ C_p^a × C_p^b` built inductively from `finLastAddEquiv`. -/
+def elemAbelianSplitAddEquiv (p a : ℕ) :
+    ∀ b : ℕ, (Fin (a + b) → ZMod p) ≃+ (Fin a → ZMod p) × (Fin b → ZMod p)
+  | 0 =>
+    { toFun := fun f => (f, 0)
+      invFun := Prod.fst
+      left_inv := fun _ => rfl
+      right_inv := fun ⟨f, g⟩ => by
+        refine Prod.ext rfl ?_
+        funext i
+        exact Fin.elim0 i
+      map_add' := fun _ _ => by simp }
+  | b + 1 =>
+    (finLastAddEquiv (A := ZMod p) (a + b)).trans
+      (((elemAbelianSplitAddEquiv p a b).prodCongr (AddEquiv.refl (ZMod p))).trans
+        (prodElemAbelianSuccAddEquiv ((Fin a → ZMod p)) p b).symm)
 
 /-- Inductive propagation of an augmentation-matched witness `v₀ : G₀ → ℤ` (`∑ v₀ = |G₀|`,
 `(Matrix.circulant v₀).det = p^{e₀}`) across arbitrary elementary abelian extensions `G₀ × C_p^m`. -/
