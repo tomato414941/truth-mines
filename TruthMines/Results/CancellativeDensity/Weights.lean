@@ -19,16 +19,17 @@ noncomputable section
 namespace TruthMines.Cancellative.Density
 
 open Finset Real
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
 
-variable {I : Type*} [DecidableEq I] {F G : Family I} {s : Finset I} {w x y : I → ℝ}
+variable {I : Type*} [DecidableEq I] {F G : Finset (Finset I)} {s : Finset I} {w x y : I → ℝ}
 
-private def inside (F : Family I) (i : I) := F.filter fun a ↦ i ∈ a
+private def inside (F : Finset (Finset I)) (i : I) := F.filter fun a ↦ i ∈ a
 
-private theorem expand {i : I} (hi : i ∈ s) (F : Family I) (w x : I → ℝ) :
+private theorem expand {i : I} (hi : i ∈ s) (F : Finset (Finset I)) (w x : I → ℝ) :
     total s F w x = w i * total (s.erase i) (inside F i) w x +
-      x i * total (s.erase i) (left i F) w x := by
-  unfold total inside left
+      x i * total (s.erase i) (nonMemberSubfamily i F) w x := by
+  unfold total inside nonMemberSubfamily
   rw [← sum_filter_add_sum_filter_not F (fun a ↦ i ∈ a),mul_sum,mul_sum]
   apply congrArg₂ (· + ·)
   · apply sum_congr rfl
@@ -40,7 +41,7 @@ private theorem expand {i : I} (hi : i ∈ s) (F : Family I) (w x : I → ℝ) :
     rw [term,← mul_prod_erase _ _ hi,ite_eq_right (mem_filter.mp ha).2]
     rfl
 
-private theorem unchanged (F : Family I) (w x : I → ℝ) (i : I) (u v : ℝ) :
+private theorem unchanged (F : Finset (Finset I)) (w x : I → ℝ) (i : I) (u v : ℝ) :
     total (s.erase i) F (Function.update w i u) (Function.update x i v) =
     total (s.erase i) F w x := by
   apply sum_congr rfl
@@ -49,9 +50,9 @@ private theorem unchanged (F : Family I) (w x : I → ℝ) (i : I) (u v : ℝ) :
   exact fun j hj ↦ by simp [(mem_erase.mp hj).1]
 
 private theorem omit_coord {i : I} (hf : F ⊆ s.powerset) :
-    left i F ⊆ (s.erase i).powerset := by
+    nonMemberSubfamily i F ⊆ (s.erase i).powerset := by
   intro a ha
-  obtain ⟨ha,hi⟩ := mem_left.mp ha
+  obtain ⟨ha,hi⟩ := mem_nonMemberSubfamily.mp ha
   exact mem_powerset.mpr fun j hj ↦ mem_erase.mpr
     ⟨by rintro rfl; contradiction,mem_powerset.mp (hf ha) hj⟩
 
@@ -75,7 +76,7 @@ private theorem extend (T : Finset I) (hw : ∀ i, 0 ≤ w i) (hu : ∀ i ∈ s,
       (total_nonneg hw hy _) (total_nonneg hw hy _) (hw i) (hu i h) (hx i) (hy i) (hs i h)
     · apply ih hw (fun j hj ↦ hu j (mem_erase.mp hj).2) hx hy
         (fun j hj ↦ hs j (mem_erase.mp hj).2) (omit_coord hf) (omit_coord hg)
-        (hd.left i) (hd'.left i)
+        (hd.nonMember i) (hd'.nonMember i)
       · exact fun j hj hn ↦ hT j (mem_erase.mp hj).2
           (by simp [(mem_erase.mp hj).1,hn])
       exact fun j hj ↦ mem_erase.mpr ⟨by rintro rfl; contradiction,ht (mem_insert_of_mem hj)⟩

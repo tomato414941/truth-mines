@@ -17,6 +17,7 @@ noncomputable section
 namespace TruthMines.Cancellative.Stability
 
 open Finset Real Filter
+open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
 open TruthMines.Sandglass
 
@@ -52,7 +53,7 @@ private theorem eventually_layer (hp : 0 ≤ p) (hq : 0 ≤ q)
 
 theorem inner (hp : 0 ≤ p) (hp' : p ≤ 1/2) (hq : 0 ≤ q) (hq' : q ≤ 1/2)
     (hr : r < binEntropy p-q*log 2) (hu : u < binEntropy q-p*log 2) :
-    ∀ᶠ n : ℕ in atTop, ∃ F G : Family (Fin n), F.Nonempty ∧ G.Nonempty ∧
+    ∀ᶠ n : ℕ in atTop, ∃ F G : Finset (Finset (Fin n)), F.Nonempty ∧ G.Nonempty ∧
       Decodes F G ∧ Decodes G F ∧ n*r ≤ log F.card ∧ n*u ≤ log G.card := by
   filter_upwards [eventually_gt_atTop 0,eventually_layer hp hq hr,eventually_layer hq hp hu]
     with n hn h₁ h₂
