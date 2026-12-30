@@ -336,6 +336,7 @@ private lemma kuhnPartner_ShiftUp_vertex {n M : ℕ}
     simp only [hnot, ↓reduceIte, add_zero]
   · simp only [hi, ↓reduceIte, Fin.val_castSucc, Fin.val_succ]
     have ha_ne : σ.symm i ≠ 0 := fun h => hi (by rw [← h, Equiv.apply_symm_apply])
+    have ha_pos : 0 < (σ.symm i).val := Nat.pos_of_ne_zero (fun h => ha_ne (Fin.ext h))
     rw [coe_finRotate_symm_of_ne_zero ha_ne]
     by_cases hlt : (σ.symm i).val - 1 < j.val
     · have hlt2 : (σ.symm i).val < j.val + 1 := by omega
@@ -406,7 +407,8 @@ private lemma kuhnPartner_props {n M : ℕ}
         have hi0 : i ≠ σ 0 := fun h => hi (h.trans hσL.symm)
         dsimp [z']; simp only [hi0, ↓reduceIte]
     have hσ_back : (σ * (finRotate (n + 1))) * (finRotate (n + 1)).symm = σ := by
-      ext m
+      apply Equiv.ext
+      intro m
       change σ (finRotate (n + 1) ((finRotate (n + 1)).symm m)) = σ m
       rw [Equiv.apply_symm_apply]
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -451,7 +453,8 @@ private lemma kuhnPartner_props {n M : ℕ}
           have hiL : i ≠ σ (Fin.last n) := fun h => hi (h.trans hσ0.symm)
           dsimp [z'']; simp only [hiL, ↓reduceIte]
       have hσ_rec : (σ * (finRotate (n + 1)).symm) * (finRotate (n + 1)) = σ := by
-        ext m
+        apply Equiv.ext
+        intro m
         change σ ((finRotate (n + 1)).symm (finRotate (n + 1) m)) = σ m
         rw [Equiv.symm_apply_apply]
       refine ⟨?_, ?_, ?_, ?_⟩
