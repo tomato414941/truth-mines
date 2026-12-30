@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Core.GroupTheory.AbelianCharacterFourier
-public import TruthMines.Results.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer
+public import TruthMines.Core.GroupTheory.AugmentationTransfer
+public import TruthMines.Results.VandiverBernoulliGroupDeterminants.Statement
 
 /-!
 # Cyclotomic-9 Fourier Diagonalization and General Base-Group Augmentation-Matched Transfer
@@ -31,6 +32,7 @@ set_option autoImplicit false
 namespace TruthMines.ThreeGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (transferVec sum_transferVec_one det_circulant_transferVec_eq det_circulant_comp_addEquiv finLastAddEquiv augmentationTransferExponent_zero augmentationTransferExponent_succ)
 open Finset Matrix TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Concrete 6-tuple integer ring `Cyc9` representing `ℤ[ζ_9] ≅ ℤ[X]/(X^6 + X^3 + 1)` -/
@@ -409,7 +411,7 @@ theorem groupDet_z9Sq_eq_prod_fourier (v : ZMod 9 × ZMod 9 → ℤ) :
 /-- Canonical additive equivalence `G₀ × C_p^{m + 1} ≃+ (G₀ × C_p^m) × ZMod p`. -/
 def prodElemAbelianSuccAddEquiv (G₀ : Type*) [AddGroup G₀] (p m : ℕ) :
     G₀ × ElemAbelianGroup p (m + 1) ≃+ (G₀ × ElemAbelianGroup p m) × ZMod p :=
-  ((AddEquiv.refl G₀).prodCongr (elemAbelianSuccAddEquiv p m)).trans
+  ((AddEquiv.refl G₀).prodCongr (finLastAddEquiv (A := ZMod p) m)).trans
     { toFun := fun x => ((x.1, x.2.1), x.2.2)
       invFun := fun y => (y.1.1, (y.1.2, y.2))
       left_inv := fun ⟨_, _, _⟩ => rfl
@@ -444,7 +446,7 @@ theorem exists_augmentation_matched_witness_prod_elemAbelian {G₀ : Type*}
     · have heq : ∑ x : G₀ × ElemAbelianGroup p 0, (v₀ ∘ e0) x = ∑ g : G₀, v₀ g :=
         Fintype.sum_equiv e0.toEquiv (fun x => v₀ (e0 x)) v₀ (fun _ => rfl)
       rw [heq, hsum₀, Fintype.card_congr e0.toEquiv]
-    · rw [groupDet_comp_addEquiv e0 v₀, higherRankTransferExponent_zero, hdet₀]
+    · rw [(show groupDet (v₀ ∘ e0) = groupDet v₀ from det_circulant_comp_addEquiv e0 v₀), (show higherRankTransferExponent p e₀ 0 = e₀ from augmentationTransferExponent_zero p e₀), hdet₀]
   | succ m ih =>
     rcases ih with ⟨vm, hsum_m, hdet_m⟩
     let e := prodElemAbelianSuccAddEquiv G₀ p m
@@ -455,9 +457,11 @@ theorem exists_augmentation_matched_witness_prod_elemAbelian {G₀ : Type*}
           ∑ y : (G₀ × ElemAbelianGroup p m) × ZMod p, w y :=
         Fintype.sum_equiv e.toEquiv (fun x => w (e x)) w (fun _ => rfl)
       rw [heq, hsum_w, Fintype.card_congr e.toEquiv]
-    · rw [groupDet_comp_addEquiv e w, groupDet_transferVec_eq hp hp_odd vm hsum_m 1,
+    · rw [(show groupDet (w ∘ e) = groupDet w from det_circulant_comp_addEquiv e w), (show groupDet (transferVec p vm 1) = 1 * (p : ℤ) ^ 2 * (groupDet vm) ^ p from
+        det_circulant_transferVec_eq hp hp_odd vm hsum_m 1),
         hdet_m, one_mul, ← pow_mul, mul_comm (higherRankTransferExponent p e₀ m) p,
-        ← pow_add, add_comm 2, ← higherRankTransferExponent_succ (by omega) e₀ m]
+        ← pow_add, add_comm 2, ← (show higherRankTransferExponent p e₀ (m + 1) = p * higherRankTransferExponent p e₀ m + 2 from
+        augmentationTransferExponent_succ (by omega) e₀ m)]
 
 /-- **Universal Full-Tail Realization for `G₀ × C_p^m` (`m ≥ 1`) from an Augmentation-Matched
 Base Witness**:
@@ -479,12 +483,14 @@ theorem full_tail_prod_elemAbelian_of_witness {G₀ : Type*}
   let e := prodElemAbelianSuccAddEquiv G₀ p m'
   let w : (G₀ × ElemAbelianGroup p m') × ZMod p → ℤ := transferVec p vm k
   refine ⟨w ∘ e, ?_⟩
-  rw [groupDet_comp_addEquiv e w, groupDet_transferVec_eq hp hp_odd vm hsum_m k,
+  rw [(show groupDet (w ∘ e) = groupDet w from det_circulant_comp_addEquiv e w), (show groupDet (transferVec p vm k) = k * (p : ℤ) ^ 2 * (groupDet vm) ^ p from
+        det_circulant_transferVec_eq hp hp_odd vm hsum_m k),
     hdet_m, ← pow_mul, mul_comm (higherRankTransferExponent p e₀ m') p]
   calc
     k * (p : ℤ) ^ 2 * (p : ℤ) ^ (p * higherRankTransferExponent p e₀ m')
       = ((p : ℤ) ^ (p * higherRankTransferExponent p e₀ m') * (p : ℤ) ^ 2) * k := by ring
     _ = (p : ℤ) ^ higherRankTransferExponent p e₀ (m' + 1) * k := by
-        rw [← pow_add, ← higherRankTransferExponent_succ (by omega) e₀ m']
+        rw [← pow_add, ← (show higherRankTransferExponent p e₀ (m' + 1) = p * higherRankTransferExponent p e₀ m' + 2 from
+        augmentationTransferExponent_succ (by omega) e₀ m')]
 
 end TruthMines.ThreeGroupDeterminants

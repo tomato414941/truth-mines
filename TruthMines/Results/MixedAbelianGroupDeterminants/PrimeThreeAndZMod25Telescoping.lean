@@ -38,6 +38,7 @@ set_option autoImplicit false
 namespace TruthMines.MixedAbelianGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (prod_zmod_one_sub_pow_isPrimitiveRoot)
 open Finset TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Shared Strata Factorization on `ZMod (p ^ 2) × ZMod p` -/
@@ -168,7 +169,7 @@ private theorem prod_one_sub_pow_top {K : Type*} [Field K] [CharZero K] {p : ℕ
     rw [zmodLiftMulP_val, zmodLiftMulP_val] at hv
     exact ZMod.val_injective p (Nat.eq_of_mul_eq_mul_left hp.pos hv)
   have hprod_ζ : (∏ c ∈ Finset.univ.erase (0 : ZMod p), (1 - ζ ^ c.val)) = (p : K) :=
-    prod_one_sub_pow_primitiveRoot hp hζ
+    prod_zmod_one_sub_pow_isPrimitiveRoot hζ
   have hmid_prod : (∏ α ∈ S_mid, (1 - ω ^ α.val)) = (p : K) := by
     dsimp only [S_mid]
     rw [Finset.prod_image (fun c₁ _ c₂ _ h => hlift_inj h), ← hprod_ζ]
@@ -978,7 +979,7 @@ theorem exists_mixed_zmod3_vec {t : ℕ} (ht : 3 ≤ t) (k : ℤ) :
           rw [Finset.prod_congr rfl hχ_vert, Finset.prod_mul_distrib, Finset.prod_const,
             Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, ZMod.card,
             Finset.prod_mul_distrib, Finset.prod_pow,
-            prod_one_sub_pow_primitiveRoot Nat.prime_three hζ,
+            prod_zmod_one_sub_pow_isPrimitiveRoot hζ,
             zmod3_erase_zero_prod_rk ζ hζ_mod rk, one_mul, ← pow_mul]
           have hexp_v : (t - 2) * (3 - 1) + 3 = 2 * t - 1 := by omega
           simp only [Nat.cast_ofNat]
@@ -989,7 +990,7 @@ theorem exists_mixed_zmod3_vec {t : ℕ} (ht : 3 ≤ t) (k : ℤ) :
               (∏ c ∈ Finset.univ.erase (0 : ZMod 3), χ_c (zmodLiftMulP 3 c, c * b)) = (3 : K) := by
             intro b
             rw [Finset.prod_congr rfl (fun c hc => hχ_mid_eval b c (Finset.mem_erase.mp hc).1)]
-            exact prod_one_sub_pow_primitiveRoot Nat.prime_three hζ
+            exact prod_zmod_one_sub_pow_isPrimitiveRoot hζ
           simp_rw [hinner]
           rw [Finset.prod_const, Finset.card_univ, ZMod.card]
         have hp_top : (∏ b : ZMod 3,
@@ -1931,7 +1932,7 @@ theorem exists_zmod25_prod_zmod5_telescoping_vec (k : ℤ) :
     rw [prod_zmod_sq_prod_zmod_strata (p := 5) χ_v, hχ_00]
     have hp_vert : (∏ β ∈ Finset.univ.erase (0 : ZMod 5), χ_v (0, β)) = (5 : K) ^ 3 := by
       rw [Finset.prod_congr rfl hχ_vert, Finset.prod_mul_distrib, Finset.prod_pow,
-        prod_one_sub_pow_primitiveRoot hp5 hζ,
+        prod_zmod_one_sub_pow_isPrimitiveRoot hζ,
         prod_neg_zeta_zmod5 ζ hζ.pow_eq_one, one_mul]
       norm_num
     have hp_mid : (∏ b : ZMod 5, ∏ c ∈ Finset.univ.erase (0 : ZMod 5),
@@ -1941,7 +1942,7 @@ theorem exists_zmod25_prod_zmod5_telescoping_vec (k : ℤ) :
         intro b
         rw [Finset.prod_congr rfl (fun c hc => hχ_mid b c (Finset.mem_erase.mp hc).1),
           Finset.prod_mul_distrib, Finset.prod_pow,
-          prod_one_sub_pow_primitiveRoot hp5 hζ, prod_evalRingHom_w1Sym5_eq_one hζ,
+          prod_zmod_one_sub_pow_isPrimitiveRoot hζ, prod_evalRingHom_w1Sym5_eq_one hζ,
           one_pow, mul_one]
         norm_num
       simp_rw [hinner]

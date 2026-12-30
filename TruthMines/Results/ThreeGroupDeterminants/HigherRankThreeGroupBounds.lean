@@ -48,6 +48,7 @@ set_option autoImplicit false
 namespace TruthMines.ThreeGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (det_circulant_comp_addEquiv finLastAddEquiv augmentationTransferExponent_zero augmentationTransferExponent_succ)
 open Finset TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## Closed-form `p = 3` transfer exponent and canonical additive group equivalences -/
@@ -57,10 +58,11 @@ theorem higherRankTransferExponent_three (e₀ m : ℕ) :
     higherRankTransferExponent 3 e₀ m = (e₀ + 1) * 3 ^ m - 1 := by
   induction m with
   | zero =>
-    rw [higherRankTransferExponent_zero]
+    rw [(show higherRankTransferExponent 3 e₀ 0 = e₀ from augmentationTransferExponent_zero 3 e₀)]
     omega
   | succ m ih =>
-    rw [higherRankTransferExponent_succ (by decide : 2 ≤ 3) e₀ m, ih]
+    rw [(show higherRankTransferExponent 3 e₀ (m + 1) = 3 * higherRankTransferExponent 3 e₀ m + 2 from
+        augmentationTransferExponent_succ (by decide : 2 ≤ 3) e₀ m), ih]
     have hpow : 1 ≤ 3 ^ m := Nat.one_le_pow m 3 (by decide)
     have hmul : 1 ≤ (e₀ + 1) * 3 ^ m := by
       calc
@@ -75,7 +77,7 @@ def elemAbelianCastAddEquiv (p : ℕ) {n₁ n₂ : ℕ} (h : n₁ = n₂) :
     ElemAbelianGroup p n₁ ≃+ ElemAbelianGroup p n₂ :=
   h ▸ AddEquiv.refl (ElemAbelianGroup p n₁)
 
-/-- Splitting `C_p^{a + b} ≃+ C_p^a × C_p^b` built inductively from `elemAbelianSuccAddEquiv`. -/
+/-- Splitting `C_p^{a + b} ≃+ C_p^a × C_p^b` built inductively from `finLastAddEquiv`. -/
 def elemAbelianSplitAddEquiv (p a : ℕ) :
     ∀ b : ℕ, ElemAbelianGroup p (a + b) ≃+ ElemAbelianGroup p a × ElemAbelianGroup p b
   | 0 =>
@@ -88,7 +90,7 @@ def elemAbelianSplitAddEquiv (p a : ℕ) :
         exact Fin.elim0 i
       map_add' := fun _ _ => by simp }
   | b + 1 =>
-    (elemAbelianSuccAddEquiv p (a + b)).trans
+    (finLastAddEquiv (A := ZMod p) (a + b)).trans
       (((elemAbelianSplitAddEquiv p a b).prodCongr (AddEquiv.refl (ZMod p))).trans
         (prodElemAbelianSuccAddEquiv (ElemAbelianGroup p a) p b).symm)
 
@@ -109,7 +111,7 @@ private theorem mem_groupDetSet_of_addEquiv {G H : Type*}
     (e : G ≃+ H) {d : ℤ} (hd : d ∈ groupDetSet H) :
     d ∈ groupDetSet G := by
   rcases hd with ⟨v, rfl⟩
-  exact ⟨v ∘ e, groupDet_comp_addEquiv e v⟩
+  exact ⟨v ∘ e, det_circulant_comp_addEquiv e v⟩
 
 /-! ## 1. Higher-Rank Elementary Abelian `3`-Groups `ℤ_3^n` (`n ≥ 4`) -/
 

@@ -32,6 +32,7 @@ set_option autoImplicit false
 namespace TruthMines.MixedAbelianGroupDeterminants
 
 open scoped BigOperators
+open TruthMines.Core.GroupTheory (prod_zmod_one_sub_pow_isPrimitiveRoot)
 open Finset Matrix Polynomial TruthMines.VandiverBernoulliGroupDeterminants
 
 /-! ## General Cyclotomic Root Identities for Arbitrary Order `N ≥ 1` -/
@@ -414,7 +415,7 @@ theorem groupDet_mixedPullbackVec_eq {p : ℕ} [NeZero p] (hp : p.Prime)
     have hp_ne : (p : K) ≠ 0 := Nat.cast_ne_zero.mpr hp.ne_zero
     apply mul_left_cancel₀ hp_ne
     have hprod_ζ : (∏ c ∈ Finset.univ.erase (0 : ZMod p), (1 - ζ ^ c.val)) = (p : K) :=
-      prod_one_sub_pow_primitiveRoot hp hζ
+      prod_zmod_one_sub_pow_isPrimitiveRoot hζ
     have hprod_ω : (∏ α ∈ Finset.univ.erase (0 : ZMod (p ^ t)), (1 - ω ^ α.val)) =
         ((p ^ t : ℕ) : K) := by
       rw [← prod_one_sub_pow_isPrimitiveRoot hpt_pos hω]
