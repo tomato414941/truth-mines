@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.Analysis.SpecialFunctions.Integrals.Basic

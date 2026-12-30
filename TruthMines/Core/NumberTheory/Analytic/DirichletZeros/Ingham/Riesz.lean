@@ -78,6 +78,7 @@ theorem riesz_at_zero (k : ℕ) : rieszNumerator k 0 = 1 := by
   rw [Nat.cast_one]
   exact div_self (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k) : (k ! : ℂ) ≠ 0)
 
+/-- Explicit numerator bound for the fixed wide strip Re z ≥ -7/8. -/
 noncomputable def rieszBound (k : ℕ) : ℝ := (k ! : ℝ) * 16 ^ k
 
 theorem rieszBound_pos (k : ℕ) : 0 < rieszBound k := by unfold rieszBound; positivity
@@ -107,20 +108,41 @@ theorem norm_riesz_wide (k : ℕ) {z : ℂ} (hz : -7 / 8 ≤ z.re) :
     ‖rieszNumerator k z‖ ≤ rieszBound k / (1 + |z.im|) ^ k := by
   exact norm_riesz_margin k (K := 16) (by norm_num) (by linarith)
 
+/-- Any smaller decay exponent on the fixed wide strip Re z ≥ -7/8. -/
 theorem riesz_decay {k l : ℕ} (h : l ≤ k) {z : ℂ} (hz : -7 / 8 ≤ z.re) :
     ‖rieszNumerator k z‖ ≤ rieszBound k / (1 + |z.im|) ^ l := by
   refine (norm_riesz_wide k hz).trans ?_
   exact div_le_div_of_nonneg_left (rieszBound_pos _).le (by positivity)
     (pow_le_pow_right₀ (by simp) h)
 
-theorem norm_kernel_product {k m : ℕ} (hk : m + 2 ≤ k) {z : ℂ} (hz : -7 / 8 ≤ z.re)
-    {f : ℂ} {B : ℝ} (hB : 0 ≤ B) (hf : ‖f‖ ≤ B * (1 + |z.im|) ^ m) :
-    ‖f * rieszNumerator k z‖ ≤ B * rieszBound k / (1 + |z.im|) ^ 2 := by
+/-- Adjustable-margin decay with any exponent up to the smoothing order. -/
+theorem norm_riesz_margin_decay {k l : ℕ} {K : ℝ} (hK : 2 ≤ K) (hl : l ≤ k)
+    {z : ℂ} (hz : 2 / K ≤ 1 + z.re) :
+    ‖rieszNumerator k z‖ ≤ (k ! : ℝ) * K ^ k / (1 + |z.im|) ^ l := by
+  have hK0 : 0 ≤ K := by linarith
+  refine (norm_riesz_margin k hK hz).trans ?_
+  exact div_le_div_of_nonneg_left (by positivity) (by positivity)
+    (pow_le_pow_right₀ (by simp) hl)
+
+/-- The adjustable Riesz numerator estimate absorbs polynomial ordinate growth
+when at least two powers of smoothing are left. -/
+theorem norm_riesz_margin_product {k m : ℕ} {K : ℝ} (hK : 2 ≤ K) (hk : m + 2 ≤ k)
+    {z : ℂ} (hz : 2 / K ≤ 1 + z.re) {f : ℂ} {B : ℝ} (hB : 0 ≤ B)
+    (hf : ‖f‖ ≤ B * (1 + |z.im|) ^ m) :
+    ‖f * rieszNumerator k z‖ ≤ B * ((k ! : ℝ) * K ^ k) / (1 + |z.im|) ^ 2 := by
+  have hK0 : 0 ≤ K := by linarith
   rw [norm_mul]
-  refine (mul_le_mul hf (riesz_decay hk hz) (norm_nonneg _) (by positivity)).trans (le_of_eq ?_)
+  refine (mul_le_mul hf (norm_riesz_margin_decay hK hk hz) (norm_nonneg _)
+    (by positivity)).trans (le_of_eq ?_)
   rw [pow_add]
   have ht : 0 < 1 + |z.im| := by positivity
   field_simp
+
+/-- Product bound on the fixed wide strip Re z ≥ -7/8. -/
+theorem norm_kernel_product {k m : ℕ} (hk : m + 2 ≤ k) {z : ℂ} (hz : -7 / 8 ≤ z.re)
+    {f : ℂ} {B : ℝ} (hB : 0 ≤ B) (hf : ‖f‖ ≤ B * (1 + |z.im|) ^ m) :
+    ‖f * rieszNumerator k z‖ ≤ B * rieszBound k / (1 + |z.im|) ^ 2 :=
+  norm_riesz_margin_product (K := 16) (by norm_num) hk (by linarith) hB hf
 
 /-- The original fixed-strip Riesz bound, as a specialization of the
 adjustable-margin estimate. -/

@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
-public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.Linear
 public import TruthMines.Results.HybridDensity.Series
 public import TruthMines.Results.TwistClusters.Vector

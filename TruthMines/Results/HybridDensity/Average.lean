@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
-public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-! # A simultaneous dilation of the two endpoints of the band -/

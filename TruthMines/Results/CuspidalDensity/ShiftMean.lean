@@ -16,7 +16,6 @@ open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line intBound s
 open Finset Complex
 open scoped ComplexConjugate
 
-open TruthMines.Results.HybridDensity
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open MeasureTheory

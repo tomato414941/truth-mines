@@ -15,7 +15,6 @@ open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band band_nonneg ban
 open Finset Complex
 open scoped ComplexConjugate
 
-open TruthMines.Results.HybridDensity
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open MeasureTheory

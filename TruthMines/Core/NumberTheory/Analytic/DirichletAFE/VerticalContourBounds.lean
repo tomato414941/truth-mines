@@ -49,6 +49,9 @@ theorem height_shift {x y z : ℝ} (h : x ≤ y * z) (hx : 0 < x) (hy : 0 < y)
   rw [div_le_div_iff₀ (by positivity) (by positivity), mul_assoc, mul_comm (z ^ 2), ← mul_pow]
   gcongr
 
+/-- Shift a vertical contour across one arbitrary simple pole p.
+The condition -2 < a - p.re is inherited from the existing zero-pole contour
+formula, whose auxiliary comparison kernel has its additional pole at -2. -/
 theorem vertical_pole {a b : ℝ} {p : ℂ} (ha' : -2 < a - p.re)
     (ha : a < p.re) (hb : p.re < b)
     {F : ℂ → ℂ} (hf : DifferentiableOn ℂ F {z : ℂ | a ≤ z.re ∧ z.re ≤ b})

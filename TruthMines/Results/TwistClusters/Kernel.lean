@@ -13,7 +13,7 @@ namespace TruthMines.Results.TwistClusters
 
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re line_im intWeight intWeight_integrable intBound intBound_nonneg)
 
-open HybridDensity Complex Finset MeasureTheory
+open Complex Finset MeasureTheory
 open scoped Classical
 
 /-! # Uniform integration of the averaged kernel in Euclidean norm -/
