@@ -39,10 +39,10 @@ open scoped BigOperators Classical Polynomial
 /-! ### 1. Formal Geometric Inverse Factors & Coefficient Growth Bounds -/
 
 /-- Formal geometric series `(1 - X^j)⁻¹ = ∑_{m ≥ 0} X^{j m} ∈ PowerSeries ℂ`. -/
-def geomStepSeries (j : ℕ) : PowerSeries ℂ :=
+private def geomStepSeries (j : ℕ) : PowerSeries ℂ :=
   PowerSeries.mk (fun k => if j ∣ k then (1 : ℂ) else 0)
 
-theorem one_sub_X_pow_mul_geomStepSeries {j : ℕ} (hj : 1 ≤ j) :
+private theorem one_sub_X_pow_mul_geomStepSeries {j : ℕ} (hj : 1 ≤ j) :
     (1 - (PowerSeries.X : PowerSeries ℂ) ^ j) * geomStepSeries j = 1 := by
   ext k
   rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_X_pow_mul']
@@ -82,7 +82,7 @@ theorem one_sub_X_pow_mul_geomStepSeries {j : ℕ} (hj : 1 ≤ j) :
       simp [hndvd]
 
 /-- Explicit formal factorization of `mk (averagedLocalReducedIdealCoeff R n c rep)` in `PowerSeries ℂ`. -/
-theorem averagedReducedIdealSeries_eq_mul_geomProd {R : Type*}
+private theorem averagedReducedIdealSeries_eq_mul_geomProd {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {n : ℕ} (hn : 2 ≤ n) {c : R} (hc : c ≠ 0)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)
@@ -169,7 +169,7 @@ private lemma norm_coeff_mul_geomStepProd_le (S : Finset ℕ) (F : PowerSeries �
           ring
 
 /-- General polynomial growth bound on `averagedLocalReducedIdealCoeff R n c rep k` for any `c ≠ 0`. -/
-theorem exists_norm_averagedLocalReducedIdealCoeff_le {R : Type*}
+private theorem exists_norm_averagedLocalReducedIdealCoeff_le {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {n : ℕ} (hn : 2 ≤ n) {c : R} (hc : c ≠ 0)
     (rep : ∀ k : ℕ, (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)
@@ -461,7 +461,7 @@ Over every DVR `R` with finite residue field of size `q = residueCard R`, for ev
 every `c ≠ 0`, every family of coset sections `rep`, and every `z ∈ ℂ` with `Re(z) > 0`, the
 averaged reduced monogenic ideal-zeta Dirichlet series converges absolutely to the exact
 Gaussian `q`-binomial rational formula. -/
-theorem localAveragedReducedIdealZeta_hasSum (R : Type)
+theorem localAveragedReducedIdealZeta_hasSum (R : Type*)
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
     [Finite (IsLocalRing.ResidueField R)] :
     ∀ {n : ℕ}, 2 ≤ n →

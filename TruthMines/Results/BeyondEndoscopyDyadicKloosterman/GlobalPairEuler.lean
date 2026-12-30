@@ -6,7 +6,6 @@ public import TruthMines.Core.Analysis.FinsuppEuler
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.AbsoluteEulerTail
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.KloostermanContinuation
 import Mathlib.Tactic.FieldSimp
-import TruthMines.Core.Analysis.FinsuppEuler
 public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! Unconditional double ideal series via the positive absolute local

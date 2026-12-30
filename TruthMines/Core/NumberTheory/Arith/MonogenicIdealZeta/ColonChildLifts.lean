@@ -141,25 +141,10 @@ theorem card_monic_evalZero_ne_zero (A : Type*) [CommRing A] [Nontrivial A] [Fin
 
 theorem mem_evalZeroIdeal_iff {R : Type*} [CommRing R] {I : Ideal R[X]} {x : R} :
     x ∈ evalZeroIdeal I ↔ ∃ f ∈ I, f.eval 0 = x := by
-  constructor
-  · intro hx
-    have hev_surj : Function.Surjective (Polynomial.evalRingHom (0 : R)) := fun r =>
-      ⟨C r, Polynomial.eval_C⟩
-    have hcomap : C x ∈ Ideal.comap (Polynomial.evalRingHom 0) (evalZeroIdeal I) := by
-      change Polynomial.eval (0 : R) (C x) ∈ evalZeroIdeal I
-      rw [Polynomial.eval_C]
-      exact hx
-    rw [evalZeroIdeal, Ideal.comap_map_of_surjective _ hev_surj, Submodule.mem_sup] at hcomap
-    rcases hcomap with ⟨f, hfI, z, hz_ker, hsum⟩
-    refine ⟨f, hfI, ?_⟩
-    have hz0 : z.eval 0 = 0 := hz_ker
-    have hsum_ev := congrArg (Polynomial.eval 0) hsum
-    rw [Polynomial.eval_add, hz0, add_zero, Polynomial.eval_C] at hsum_ev
-    exact hsum_ev
-  · rintro ⟨f, hfI, rfl⟩
-    exact Ideal.mem_map_of_mem (Polynomial.evalRingHom 0) hfI
+  exact Ideal.mem_map_iff_of_surjective (Polynomial.evalRingHom (0 : R))
+    (fun r => ⟨C r, Polynomial.eval_C⟩)
 
-theorem maxIdeal_pow_ne_bot {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
+private theorem maxIdeal_pow_ne_bot {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
     (m : ℕ) : (IsLocalRing.maximalIdeal R) ^ m ≠ ⊥ := by
   obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible R
   intro hbot
@@ -175,16 +160,13 @@ theorem maxIdeal_pow_le_iff {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteVal
   constructor
   · intro hle
     obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible R
-    have hmult := dvr_multiplicity_maxIdeal_span_singleton hϖ (pow_ne_zero a hϖ.ne_zero)
-    have hspan_a : Ideal.span {ϖ ^ a} = (IsLocalRing.maximalIdeal R) ^ a := by
-      rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
-    have ha_eq : multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {ϖ ^ a}) = a :=
-      (dvr_ideal_eq_maxIdeal_pow_unique (by rw [hspan_a]; exact maxIdeal_pow_ne_bot a)).unique
-        hmult.1 hspan_a
-    have hmem_b : ϖ ^ a ∈ (IsLocalRing.maximalIdeal R) ^ b :=
-      hle (by rw [← hspan_a]; exact Ideal.subset_span rfl)
-    have hle_b := (hmult.2 b).mp hmem_b
-    omega
+    have hmax_ne_bot : IsLocalRing.maximalIdeal R ≠ ⊥ := by
+      rw [hϖ.maximalIdeal_eq]
+      exact Ideal.span_singleton_eq_bot.not.mpr hϖ.ne_zero
+    have hstrict := (IsLocalRing.maximalIdeal R).pow_right_strictAnti hmax_ne_bot
+      (IsLocalRing.maximalIdeal.isMaximal R).isPrime.ne_top
+    by_contra hn
+    exact (not_le_of_gt (hstrict (show a < b by omega))) hle
   · exact Ideal.pow_le_pow_right
 
 theorem constVal_eq_of_evalZeroIdeal_eq {R : Type*}
@@ -351,76 +333,9 @@ theorem childSpanSup_properties {R : Type*}
         else
           constVal J' := by
   let J := Ideal.span {F} ⊔ scaleUniformizer ϖ J'
-  have hCϖ_res : resPolyHom R (C ϖ) = 0 := by
-    rw [← RingHom.mem_ker, ker_resPolyHom_eq_span_C hϖ]
-    exact Ideal.subset_span rfl
-  have hcolon : colonUniformizer ϖ J = J' := by
-    apply le_antisymm
-    · intro f hf
-      rw [mem_colonUniformizer_iff] at hf
-      change C ϖ * f ∈ Ideal.span {F} ⊔ scaleUniformizer ϖ J' at hf
-      rw [Submodule.mem_sup] at hf
-      rcases hf with ⟨p_part, hp, s_part, hs, hsum⟩
-      rw [Ideal.mem_span_singleton] at hp
-      rcases hp with ⟨Q, rfl⟩
-      rw [mem_scaleUniformizer_iff] at hs
-      rcases hs with ⟨j', hj'J', rfl⟩
-      have hres := congrArg (resPolyHom R) hsum
-      rw [map_add, map_mul, map_mul, map_mul, hCϖ_res, zero_mul, zero_mul, add_zero] at hres
-      have hQ_res0 : resPolyHom R Q = 0 :=
-        (mul_eq_zero.mp hres).resolve_left hF_res_mon.ne_zero
-      have hQ_span : Q ∈ Ideal.span {C ϖ} := by
-        rw [← ker_resPolyHom_eq_span_C hϖ]; exact hQ_res0
-      rw [Ideal.mem_span_singleton] at hQ_span
-      rcases hQ_span with ⟨Q₁, rfl⟩
-      have hC_ne : (C ϖ : R[X]) ≠ 0 := Polynomial.C_ne_zero.mpr hϖ.ne_zero
-      have hf_eq : f = F * Q₁ + j' := by
-        apply mul_left_cancel₀ hC_ne
-        calc
-          C ϖ * f = F * (C ϖ * Q₁) + C ϖ * j' := hsum.symm
-          _ = C ϖ * (F * Q₁ + j') := by ring
-      rw [hf_eq]
-      exact J'.add_mem (J'.mul_mem_right Q₁ hFJ') hj'J'
-    · intro f hfJ'
-      rw [mem_colonUniformizer_iff]
-      exact Submodule.mem_sup_right (mem_scaleUniformizer_iff.mpr ⟨f, hfJ', rfl⟩)
-  have hresJ : resIdeal J = Ideal.span {resPolyHom R F} := by
-    unfold resIdeal
-    dsimp only [J]
-    rw [Ideal.map_sup, Ideal.map_span, Set.image_singleton]
-    have hscale0 : Ideal.map (resPolyHom R) (scaleUniformizer ϖ J') = ⊥ := by
-      rw [Ideal.map_eq_bot_iff_le_ker, ker_resPolyHom_eq_span_C hϖ]
-      exact scaleUniformizer_le_span ϖ J'
-    rw [hscale0, sup_bot_eq]
-  -- Compute `Nat.card (R[X] ⧸ J)` via the exact sequence `0 → R[X] ⧸ J' → R[X] ⧸ J → κ[X] ⧸ resIdeal J → 0`
-  let M := R[X] ⧸ J
-  let W : Ideal M := Ideal.map (Ideal.Quotient.mk J) (J ⊔ Ideal.span {C ϖ})
-  have hMW_card : Nat.card (M ⧸ W) = (residueCard R) ^ D := by
-    have heq1 := DoubleQuot.quotQuotEquivQuotOfLE (le_sup_left : J ≤ J ⊔ Ideal.span {C ϖ})
-    have heq2 := quotSupUniformizerEquivResQuot hϖ J
-    rw [Nat.card_congr (heq1.trans heq2).toEquiv, hresJ, card_quot_monic_span hF_res_mon,
-      hF_res_deg]
-    rfl
-  have hW_card : Nat.card W = (residueCard R) ^ k' :=
-    (Nat.card_congr (colonUniformizerQuotEquivImage ϖ J).symm).trans (by rw [hcolon]; exact hcard')
-  have hM_card : Nat.card M = (residueCard R) ^ (k' + D) := by
-    have hlag := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup W.toAddSubgroup
-    have hq_eq : Nat.card (M ⧸ W.toAddSubgroup) = Nat.card (M ⧸ W) := rfl
-    have hW_eq : Nat.card W.toAddSubgroup = Nat.card W := rfl
-    rw [hlag, hq_eq, hW_eq, hMW_card, hW_card, ← pow_add, add_comm]
-  have hfinM : Finite M :=
-    Nat.finite_of_card_ne_zero (by rw [hM_card]; exact (pow_pos (residueCard_pos R) _).ne')
-  have hdegJ : monicDeg J = D := by
-    obtain ⟨_, gbar, hmon, hdeg, hspan⟩ := exists_monic_resIdeal_gen hfinM
-    rw [hresJ] at hspan
-    have hassoc := Ideal.span_singleton_eq_span_singleton.mp hspan
-    rcases hassoc with ⟨u, hu⟩
-    have hdeg_eq := congrArg Polynomial.natDegree hu
-    have hu_ne : (u : (IsLocalRing.ResidueField R)[X]) ≠ 0 := u.ne_zero
-    have hu_deg0 : (u : (IsLocalRing.ResidueField R)[X]).natDegree = 0 :=
-      Polynomial.natDegree_eq_zero_of_isUnit u.isUnit
-    rw [Polynomial.natDegree_mul hF_res_mon.ne_zero hu_ne, hu_deg0, add_zero, hF_res_deg] at hdeg_eq
-    omega
+  obtain ⟨_, hcolon, hM_card, hdegJ⟩ :=
+    span_sup_scale_properties_of_res_monic hϖ hF_res_mon hFJ' hcard'
+  rw [hF_res_deg] at hM_card hdegJ
   -- Evaluate `constVal J`
   have hevJ' : evalZeroIdeal J =
       Ideal.span {F.eval 0} ⊔ (IsLocalRing.maximalIdeal R) ^ (constVal J' + 1) := by

@@ -75,52 +75,26 @@ theorem evalZeroIdeal_eq_maxIdeal_pow {R : Type*}
     intro hbot
     rw [hbot, Submodule.mem_bot] at hϖk_ev
     exact pow_ne_zero k hϖ.ne_zero hϖk_ev
-  obtain ⟨m, hm_eq⟩ := IsDiscreteValuationRing.ideal_eq_span_pow_irreducible hne hϖ
-  have hmult := dvr_multiplicity_maxIdeal_span_singleton hϖ (pow_ne_zero m hϖ.ne_zero)
-  have hspan_pow : Ideal.span {ϖ ^ m} = (IsLocalRing.maximalIdeal R) ^ m := by
+  obtain ⟨m, hm, _⟩ := dvr_ideal_eq_maxIdeal_pow_unique hne
+  have hspan : Ideal.span {ϖ ^ m} = (IsLocalRing.maximalIdeal R) ^ m := by
     rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
-  have hm_val : constVal J = m := by
-    unfold constVal
-    rw [hm_eq]
-    have h1 := (hmult.2 m).mp (by rw [← hspan_pow]; exact Ideal.subset_span rfl)
-    have h2 : ¬ m + 1 ≤ multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {ϖ ^ m}) := by
-      intro hle
-      have hmem := (hmult.2 (m + 1)).mpr hle
-      rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton] at hmem
-      rcases hmem with ⟨r, hr⟩
-      have h1' : (1 : R) = ϖ * r := by
-        apply mul_left_cancel₀ (pow_ne_zero m hϖ.ne_zero)
-        calc
-          ϖ ^ m * 1 = ϖ ^ m := mul_one _
-          _ = ϖ ^ (m + 1) * r := hr
-          _ = ϖ ^ m * (ϖ * r) := by rw [pow_succ, mul_assoc]
-      exact hϖ.not_isUnit (isUnit_of_mul_isUnit_left (show IsUnit (ϖ * r) by rw [← h1']; exact isUnit_one))
-    omega
+  have hm_eval : evalZeroIdeal J = Ideal.span {ϖ ^ m} := hm.trans hspan.symm
   have hev_eq : evalZeroIdeal J = (IsLocalRing.maximalIdeal R) ^ constVal J := by
-    rw [hm_val, hm_eq, hspan_pow]
+    unfold constVal
+    rw [hm_eval]
+    exact (dvr_multiplicity_maxIdeal_span_singleton hϖ (pow_ne_zero m hϖ.ne_zero)).1
   refine ⟨hev_eq, ?_⟩
-  rw [hm_val]
-  rw [hev_eq, hm_val] at hϖk_ev
-  have hk_mult2 := dvr_multiplicity_maxIdeal_span_singleton hϖ (pow_ne_zero k hϖ.ne_zero)
-  have hspan_k : Ideal.span {ϖ ^ k} = (IsLocalRing.maximalIdeal R) ^ k := by
-    rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow]
-  have hk_eq : multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {ϖ ^ k}) = k := by
-    have h1 := (hk_mult2.2 k).mp (by rw [← hspan_k]; exact Ideal.subset_span rfl)
-    have h2 : ¬ k + 1 ≤ multiplicity (IsLocalRing.maximalIdeal R) (Ideal.span {ϖ ^ k}) := by
-      intro hle
-      have hmem := (hk_mult2.2 (k + 1)).mpr hle
-      rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.mem_span_singleton] at hmem
-      rcases hmem with ⟨r, hr⟩
-      have h1' : (1 : R) = ϖ * r := by
-        apply mul_left_cancel₀ (pow_ne_zero k hϖ.ne_zero)
-        calc
-          ϖ ^ k * 1 = ϖ ^ k := mul_one _
-          _ = ϖ ^ (k + 1) * r := hr
-          _ = ϖ ^ k * (ϖ * r) := by rw [pow_succ, mul_assoc]
-      exact hϖ.not_isUnit (isUnit_of_mul_isUnit_left (show IsUnit (ϖ * r) by rw [← h1']; exact isUnit_one))
-    omega
-  have hle_mk := (hk_mult2.2 m).mp hϖk_ev
-  omega
+  have hk_le : (IsLocalRing.maximalIdeal R) ^ k ≤ evalZeroIdeal J := by
+    rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.span_singleton_le_iff_mem]
+    exact hϖk_ev
+  rw [hev_eq] at hk_le
+  have hmax_ne_bot : IsLocalRing.maximalIdeal R ≠ ⊥ := by
+    rw [hϖ.maximalIdeal_eq]
+    exact Ideal.span_singleton_eq_bot.not.mpr hϖ.ne_zero
+  have hstrict := (IsLocalRing.maximalIdeal R).pow_right_strictAnti hmax_ne_bot
+    (IsLocalRing.maximalIdeal.isMaximal R).isPrime.ne_top
+  by_contra hn
+  exact (not_le_of_gt (hstrict (show k < constVal J by omega))) hk_le
 
 /-- Canonical isomorphism `(R[X] ⧸ (J ⊔ (X))) ≃+* (R ⧸ evalZeroIdeal J)`. -/
 def quotSupXEquivEvalZeroQuot {R : Type*} [CommRing R] (J : Ideal R[X]) :
