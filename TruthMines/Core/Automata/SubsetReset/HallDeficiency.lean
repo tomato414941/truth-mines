@@ -24,7 +24,9 @@ set of tight equations for every optimal mass distribution.
 open TruthMines.Core.Automata
 open Finset
 
-namespace TruthMines.Core.Automata.SubsetReset
+open TruthMines.Core.Automata.SubsetReset
+
+namespace TruthMines.Core.Automata.SubsetReset.Hall
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] (A : Automaton Q α)
 
@@ -206,4 +208,4 @@ lemma tight_matching {s : ℕ} (f : Q → Q ⊕ Fin s) (hf : Function.Injective 
   intro x
   exact eq_sub_iff_add_eq.mp (heq x (mem_univ x))
 
-end TruthMines.Core.Automata.SubsetReset
+end TruthMines.Core.Automata.SubsetReset.Hall

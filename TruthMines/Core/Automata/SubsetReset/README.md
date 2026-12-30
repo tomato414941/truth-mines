@@ -26,7 +26,7 @@ and SetRendezvous, not a new rendezvous bound.
 - [HallPlateau](HallPlateau.lean): the dimension bound on a constant
   deficiency interval and `high_corank_bound` for any starting length.
   Both TripleRendezvous and FourRendezvous use this existing theorem
-  alongside the paired-fiber [low-corank estimate](../ReachablePairs/README.md).
+  alongside the [low-corank estimate](../ReachablePairs/NoTripleBound.lean).
 
 Existing specialized prices, cell covers, and the final balancing of
 rendezvous estimates stay in their original packages.

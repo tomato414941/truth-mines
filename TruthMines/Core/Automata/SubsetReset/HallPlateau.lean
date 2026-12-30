@@ -17,7 +17,9 @@ estimate of Gonze and Jungers with an arbitrary starting time.
 open TruthMines.Core.Automata
 open Finset Module
 
-namespace TruthMines.Core.Automata.SubsetReset
+open TruthMines.Core.Automata.SubsetReset
+
+namespace TruthMines.Core.Automata.SubsetReset.Hall
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q]
 
@@ -185,4 +187,4 @@ theorem high_corank_bound [Nonempty Q] (hsync : A.IsSynchronizing)
   have hu := time_from_deficiency hsync hn h L
   linarith
 
-end TruthMines.Core.Automata.SubsetReset
+end TruthMines.Core.Automata.SubsetReset.Hall
