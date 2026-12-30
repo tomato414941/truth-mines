@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.Cobham.Restrictions
-public import TruthMines.Core.LinearAlgebra.GreedyBasis.Threshold
+import TruthMines.Core.LinearAlgebra.GreedyBasis.Threshold
+import TruthMines.Core.NumberTheory.Transcendence.Shared.PrecisionBounds
 
 /-!
 # A uniform bound on precision
@@ -17,7 +18,8 @@ noncomputable section
 namespace TruthMines.Cobham
 
 open Core.NumberTheory Arith Transcendence.CurvePeriods
-open Core.ThresholdBasis (rows row_selection cancel_dimension)
+open Core.LinearAlgebra.ThresholdBasis (rows row_selection)
+open Core.NumberTheory.Transcendence.PrecisionBounds (cancel_dimension)
 open Filter Module
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 open scoped Classical
@@ -44,7 +46,6 @@ private theorem mixed_upper {v : J → ℕ → K} (hi : LinearIndependent K (atS
       | inr i => exact hM i k
     exact (basis_upper hi hx a ht hv _ hm h).mono fun _ hn _ => hn
   · exact Eventually.of_forall fun _ h' => (h h').elim
-
 
 theorem precision_bound_of_restrictions [Nonempty I]
     {u : I → ℕ → K}

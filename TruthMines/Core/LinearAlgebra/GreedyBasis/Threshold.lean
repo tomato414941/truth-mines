@@ -3,7 +3,6 @@ module
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import TruthMines.Core.LinearAlgebra.GreedyBasis
 import TruthMines.Core.Combinatorics.ThresholdSums
-import TruthMines.Core.NumberTheory.Transcendence.Shared.Rank
 import Mathlib.Tactic.Linarith
 
 /-!
@@ -21,7 +20,7 @@ when every weight window is independent.
 public section
 noncomputable section
 
-namespace TruthMines.Core.ThresholdBasis
+namespace TruthMines.Core.LinearAlgebra.ThresholdBasis
 
 section RelativeRank
 open Module
@@ -66,7 +65,7 @@ end RelativeRank
 
 section RowSelection
 
-open TruthMines.Core.ThresholdSums (below total_gain)
+open TruthMines.Core.Combinatorics.ThresholdSums (below total_gain)
 
 open Module Finset Function
 open scoped Classical
@@ -121,7 +120,10 @@ theorem row_selection (U : Submodule K L) [Module.Finite K U] (M : I → J → L
   have h2 := Submodule.finrank_mono hk
   rw [finrank_span_eq_card ((Pi.basisFun L J).linearIndependent.comp _ Subtype.val_injective)] at h2
   have h3 : finrank L W ≤ Fintype.card B := finrank_range_le_card _
-  have ht := (g.finrank_map_add_finrank_inf_ker W).le.trans h3
+  have hnull := (g.domRestrict W).finrank_range_add_finrank_ker
+  rw [LinearMap.range_domRestrict, LinearMap.ker_domRestrict,
+    ← Submodule.finrank_map_subtype_eq W, Submodule.map_comap_subtype] at hnull
+  have ht := hnull.le.trans h3
   have h4 : finrank K U * Fintype.card Z + Fintype.card X ≤ finrank K U * Fintype.card B := by
     rw [add_comm]
     apply (Nat.add_le_add h1 (Nat.mul_le_mul_left _ h2)).trans
@@ -134,7 +136,7 @@ end RowSelection
 
 section Width
 
-open TruthMines.Core.ThresholdSums (below total_gain)
+open TruthMines.Core.Combinatorics.ThresholdSums (below total_gain)
 
 open Module Finset
 open scoped Classical
@@ -196,22 +198,4 @@ theorem width_gain (v : I → V) (w : I → ℝ) {d : ℝ} (hd : 0 ≤ d)
 
 end Width
 
-/-- Cancel the dimension factor in the gain bound at a positive scale. -/
-theorem cancel_dimension {m d a n : ℕ} (hm : 0 < m) (hn : 0 < n) (hd : d ≤ a * (2 * m))
-    {D H w h C : ℝ} (hD : 0 ≤ D) (hH : 0 ≤ H) (hh : h ≤ H * n)
-    (hgain : m * (w * n - C * n) ≤ D * (2 * d * h + n)) :
-    w ≤ C + D * (4 * a * H + 1) := by
-  have hd' : (d : ℝ) ≤ a * (2 * (m : ℝ)) := by exact_mod_cast hd
-  have hm' : (1 : ℝ) ≤ m := by exact_mod_cast hm
-  have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-  have hb : 2 * d * h + n ≤ (4 * a * H + 1) * (m * (n : ℝ)) := by
-    calc
-      _ ≤ 2 * (a * (2 * (m : ℝ))) * (H * n) + m * n :=
-        add_le_add ((mul_le_mul_of_nonneg_left hh (by positivity)).trans
-          (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hd' (by norm_num))
-            (by positivity))) (le_mul_of_one_le_left hn'.le hm')
-      _ = _ := by ring
-  apply le_of_mul_le_mul_right _ (show (0 : ℝ) < m * (n : ℝ) by positivity)
-  linarith only [hgain, mul_le_mul_of_nonneg_left hb hD]
-
-end TruthMines.Core.ThresholdBasis
+end TruthMines.Core.LinearAlgebra.ThresholdBasis
