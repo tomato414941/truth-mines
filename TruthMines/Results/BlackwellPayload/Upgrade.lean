@@ -19,7 +19,6 @@ namespace TruthMines.BMC.Payload
 open Finset Filter Real
 open scoped Classical
 
-open Feedback
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 private theorem estimate {p : ℝ} (hp : p ≤ 2*log 2) {n t m u : ℕ} {r : ℝ} (hn : 0 < n) (ht : t ≤ n)

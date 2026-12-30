@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Exact
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 public import TruthMines.Results.BlackwellFeedback.Statement
 
 /-!

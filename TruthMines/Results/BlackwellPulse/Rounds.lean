@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellPulse.Signals
+import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Exact
 
 /-!
 # Retries with one stop signal
