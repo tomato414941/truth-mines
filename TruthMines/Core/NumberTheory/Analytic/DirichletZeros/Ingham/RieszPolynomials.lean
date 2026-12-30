@@ -20,19 +20,7 @@ open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open scoped Nat
 
-def cutoff (k : ℕ) (Y : ℝ) (n : ℕ) : ℝ := max (1 - (n : ℝ) / Y) 0 ^ k
-
 def band (k : ℕ) (X Y : ℝ) (n : ℕ) : ℝ := cutoff k Y n - cutoff k X n
-
-theorem cutoff_nonneg (k : ℕ) (Y : ℝ) (n : ℕ) : 0 ≤ cutoff k Y n :=
-  pow_nonneg (le_max_right _ _) _
-
-theorem cutoff_le_one (k : ℕ) {Y : ℝ} (hY : 0 ≤ Y) (n : ℕ) : cutoff k Y n ≤ 1 :=
-  pow_le_one₀ (le_max_right _ _) (max_le (sub_le_self _ (by positivity)) zero_le_one)
-
-theorem cutoff_vanish {k : ℕ} (hk : 1 ≤ k) {Y : ℝ} (hY : 0 < Y) {n : ℕ}
-    (hn : Y ≤ n) : cutoff k Y n = 0 := by
-  rw [cutoff, max_eq_right (sub_nonpos.mpr ((one_le_div hY).mpr hn)), zero_pow (by omega)]
 
 theorem band_nonneg (k : ℕ) {X Y : ℝ} (hX : 0 < X) (hXY : X ≤ Y) (n : ℕ) :
     0 ≤ band k X Y n := by
@@ -48,19 +36,6 @@ def poly (a : ℕ → ℂ) (N : ℕ) (w : ℕ → ℝ) (s : ℂ) : ℂ :=
 theorem poly_band (a : ℕ → ℂ) (N k : ℕ) (X Y : ℝ) (s : ℂ) :
     poly a N (band k X Y) s = poly a N (cutoff k Y) s - poly a N (cutoff k X) s := by
   simp only [poly, band, ofReal_sub, mul_sub, sum_sub_distrib]
-
-theorem shift_series {a : ℕ → ℂ} {s w f : ℂ} (h : LSeriesHasSum a (s + w) f) :
-    LSeriesHasSum (fun n => a n * (n : ℂ) ^ (-s)) w f := by
-  have he (n : ℕ) :
-      LSeries.term (fun m => a m * (m : ℂ) ^ (-s)) w n = LSeries.term a (s + w) n := by
-    rcases eq_or_ne n 0 with rfl | hn
-    · simp
-    simp only [LSeries.term_of_ne_zero hn, div_eq_mul_inv, ← cpow_neg]
-    rw [neg_add, cpow_add _ _ (by exact_mod_cast hn : (n : ℂ) ≠ 0)]
-    ring
-  change HasSum (LSeries.term (fun n => a n * (n : ℂ) ^ (-s)) w) _
-  rw [funext he]
-  exact h
 
 def smoothIntegrand (F : ℂ → ℂ) (k : ℕ) (s : ℂ) (Y : ℝ) (z : ℂ) : ℂ :=
   (Y : ℂ) ^ z * F (s + z) * rieszMellinKernel k z

@@ -20,6 +20,35 @@ namespace TruthMines.Core.NumberTheory.Analytic
 open Complex Finset Filter MeasureTheory Set
 open scoped Nat
 
+namespace RieszPolynomial
+
+noncomputable def cutoff (k : ℕ) (Y : ℝ) (n : ℕ) : ℝ := max (1 - (n : ℝ) / Y) 0 ^ k
+
+theorem cutoff_nonneg (k : ℕ) (Y : ℝ) (n : ℕ) : 0 ≤ cutoff k Y n :=
+  pow_nonneg (le_max_right _ _) _
+
+theorem cutoff_le_one (k : ℕ) {Y : ℝ} (hY : 0 ≤ Y) (n : ℕ) : cutoff k Y n ≤ 1 :=
+  pow_le_one₀ (le_max_right _ _) (max_le (sub_le_self _ (by positivity)) zero_le_one)
+
+theorem cutoff_vanish {k : ℕ} (hk : 1 ≤ k) {Y : ℝ} (hY : 0 < Y) {n : ℕ}
+    (hn : Y ≤ n) : cutoff k Y n = 0 := by
+  rw [cutoff, max_eq_right (sub_nonpos.mpr ((one_le_div hY).mpr hn)), zero_pow (by omega)]
+
+theorem shift_series {a : ℕ → ℂ} {s w f : ℂ} (h : LSeriesHasSum a (s + w) f) :
+    LSeriesHasSum (fun n => a n * (n : ℂ) ^ (-s)) w f := by
+  have he (n : ℕ) :
+      LSeries.term (fun m => a m * (m : ℂ) ^ (-s)) w n = LSeries.term a (s + w) n := by
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp
+    simp only [LSeries.term_of_ne_zero hn, div_eq_mul_inv, ← cpow_neg]
+    rw [neg_add, cpow_add _ _ (by exact_mod_cast hn : (n : ℂ) ≠ 0)]
+    ring
+  change HasSum (LSeries.term (fun n => a n * (n : ℂ) ^ (-s)) w) _
+  rw [funext he]
+  exact h
+
+end RieszPolynomial
+
 /-- The Riesz kernel, with its simple pole at zero removed. -/
 noncomputable def rieszNumerator (k : ℕ) (z : ℂ) : ℂ :=
   k ! / ∏ j ∈ range k, (z + (j:ℂ) + 1)
