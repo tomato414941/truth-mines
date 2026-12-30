@@ -8,7 +8,7 @@ public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeMovingTe
 open Finset Function Matrix
 open scoped BigOperators
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 /-- Reindexing the lower slots commutes with the genuine moving frame. -/
 theorem frameTensor_reindex5 {κ η : Type*}

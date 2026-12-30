@@ -12,7 +12,7 @@ open scoped ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive IKTransportExpr5
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive IKTransportExpr5
 
 /-- Components of the actual vector rL in the moving frame. -/
 def nativeIKMovingDirection5 (F : Sym2Field5) (L : VecField5) (r : Vec5→ℝ) (x : Vec5) : Fin 5→ℝ :=

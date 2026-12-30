@@ -13,7 +13,7 @@ open scoped ContDiff BigOperators Real Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open TensorPull5 IKFive UnadaptedReslicing
+open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive UnadaptedReslicing
 
 /-- The genuine components of a type (1,3) tensor in an arbitrary frame. -/
 def nativeFrame13At5 (B : Matrix (Fin 5) (Fin 5) ℝ) (F : Tensor13Field5)

@@ -11,7 +11,7 @@ open scoped ContDiff BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5 IKFive
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor IKFive
 
 /-- The true IK radial derivative of the actual affine defining
 function is exactly one; hence the radial weight term is bounded. -/

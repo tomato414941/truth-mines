@@ -10,7 +10,7 @@ open Finset Function Matrix Set
 open scoped BigOperators
 open TruthMines.Core.Geometry.Lorentzian
 
-namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity.TensorPull5
+namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity.TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 variable {ι κ : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
 
@@ -134,4 +134,4 @@ lemma lowerPull_bound {J : ι→ι→ℝ} {T : ι→(κ→ι)→ℝ} {C D : ℝ}
       exact mul_le_mul (lowerWeight_bound hJ i j) (hT k j) (abs_nonneg _) (pow_nonneg hC _)
     _ = _ := by simp [mul_assoc]
 
-end TruthMines.Results.FiveDimDegenerateHawkingRigidity.TensorPull5
+end TruthMines.Results.FiveDimDegenerateHawkingRigidity.TruthMines.Core.Geometry.Lorentzian.CoordinateTensor

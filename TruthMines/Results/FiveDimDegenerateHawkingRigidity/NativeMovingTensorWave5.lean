@@ -10,7 +10,7 @@ open scoped ContDiff BigOperators Topology
 open TruthMines.Core.Geometry.Lorentzian
 
 namespace TruthMines.Results.FiveDimDegenerateHawkingRigidity
-open UnadaptedReslicing TensorPull5
+open UnadaptedReslicing TruthMines.Core.Geometry.Lorentzian.CoordinateTensor
 
 def nativeTensorWave5 {n : ℕ} (g : Sym2Field5)
     (T : Vec5→Fin 5→(Fin n→Fin 5)→ℝ) (x : Vec5) (k : Fin 5) (i : Fin n→Fin 5) : ℝ :=
@@ -37,8 +37,8 @@ lemma frameTensor_cons5 {n : ℕ} (B : Matrix (Fin 5) (Fin 5) ℝ)
     frameTensor B T k (Fin.cons a i)=
       ∑ s : Fin 5,B s a*frameTensor B (fun r j=>T r (Fin.cons s j)) k i := by
   unfold frameTensor vectorPush lowerPull
-  simp_rw [sum_fin_cons5 (f:=fun j : Fin (n+1)→Fin 5=>lowerWeight (fun a b=>B a b) (Fin.cons a i) j*T _ j),
-    lowerWeight_cons5,Fin.cons_zero,Fin.tail_cons,Finset.mul_sum]
+  simp_rw [sum_fin_cons (f:=fun j : Fin (n+1)→Fin 5=>lowerWeight (fun a b=>B a b) (Fin.cons a i) j*T _ j),
+    lowerWeight_cons,Fin.cons_zero,Fin.tail_cons,Finset.mul_sum]
   rw [Finset.sum_comm]
   exact Finset.sum_congr rfl fun s _=>Finset.sum_congr rfl fun r _=>Finset.sum_congr rfl fun j _=>by ring
 
