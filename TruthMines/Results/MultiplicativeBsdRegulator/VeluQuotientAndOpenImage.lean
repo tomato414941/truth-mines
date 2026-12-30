@@ -2973,10 +2973,10 @@ theorem norm_tateShortX_one_add_eq_inv_sq {q' : K} (hq'1 : ‖q'‖ < 1) :
         _ = 1 / 2 := mul_div_cancel₀ (1 / 2) hCx_pos.ne'
     linarith
   have hn1 : ‖T ^ 2 * tateShortX (1 + T) q'‖ = 1 := by
-    have heq : T ^ 2 * tateShortX (1 + T) q' = 1 + (T ^ 2 * tateShortX (1 + T) q' - 1) := by ring
+    have heq : T ^ 2 * tateShortX (1 + T) q' = 1 - (1 - T ^ 2 * tateShortX (1 + T) q') := by ring
     rw [heq]
-    simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
-      (v := -(T ^ 2 * tateShortX (1 + T) q' - 1)) (by simpa only [norm_neg] using hdiff))
+    apply norm_one_sub_eq_one_of_lt_one
+    rwa [norm_sub_rev]
   rw [norm_mul, norm_pow] at hn1
   exact eq_inv_of_mul_eq_one_right hn1
 
