@@ -11,7 +11,7 @@ public import TruthMines.Results.JacobianConjecture.Statement
 
 
 /-!
-# Unconditional Homogeneous Joseph Lemma 2.2, `[GGV1]` Lemma 2.3, Theorem 2.6 (`central`), and `esquina(3)` Direction Determination
+# Unconditional Homogeneous Joseph Lemma 2.2, `[GGV1]` Lemma 2.2, Theorem 2.6 (`central`), and `esquina(3)` Direction Determination
 
 Complete, unconditional characteristic-zero proofs in both the polynomial-Laurent algebra
 `L^{(1)} = K[x^{±1}, y]` (`LaurentPolyY K`, hence `L^{(l)} = K[x^{±1/l}, y]` via `t = x^{1/l}`)
@@ -796,7 +796,7 @@ private theorem weight_bounds_of_pow (ρ σ : ℤ) (P : LaurentPolyY K) :
   · have := mul_le_mul_of_nonneg_right hleZ hmax_nonneg
     linarith
 
-/-- **Unconditional `[GGV1]` Lemma 2.3 (`\label{Lema Joseph}`)** in `LaurentPolyY K`: for any
+/-- **Unconditional `[GGV1]` Lemma 2.2 (`\label{Lema Joseph}`)** in `LaurentPolyY K`: for any
 direction `(ρ, σ)` with `gcd(ρ, σ) = 1` and any Laurent Keller pair `[P, Q] = C c` (`c ≠ 0`) with
 `v_{ρ,σ}(P) ≠ 0`, there exists `H₀ : MvPolynomial (Fin 2) K` such that `G₀ := evalPQ P Q H₀`
 (`G₀ ∈ K[P, Q] \ {0}`) satisfies `[ℓ_{ρ,σ}(G₀), ℓ_{ρ,σ}(P)] ≠ 0`,
@@ -1576,7 +1576,7 @@ theorem laurent_homogeneous_joseph_lemma {ρ σ dA dB : ℤ}
           rcases hdvd_negX with ⟨u, hu⟩
           exact ⟨-u, by linear_combination -hu⟩
         have hπ_irred := irreducible_of_normalized_factor π hπ
-        have hdeg_π : 1 ≤ π.natDegree := natDegree_pos_of_irreducible hπ_irred
+        have hdeg_π : 1 ≤ π.natDegree := hπ_irred.natDegree_pos
         have hdeg_le : π.natDegree ≤ (Polynomial.X : Polynomial K).natDegree :=
           Polynomial.natDegree_le_of_dvd hdvdX Polynomial.X_ne_zero
         rw [Polynomial.natDegree_X] at hdeg_le
