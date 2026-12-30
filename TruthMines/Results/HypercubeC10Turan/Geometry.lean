@@ -24,6 +24,10 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC10Turan
 
+open TruthMines.Core.Verification.HypercubeMask
+
+open TruthMines.Core.Combinatorics.Hypercube
+
 open TruthMines.Results.HypercubeC6Turan
 
 /-! ## Vertex & Edge Mask Encodings on `QVert d` -/

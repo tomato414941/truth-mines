@@ -35,6 +35,10 @@ set_option maxRecDepth 64000
 
 namespace TruthMines.Results.HypercubeC10Turan
 
+open TruthMines.Core.Verification.HypercubeMask
+
+open TruthMines.Core.Combinatorics.Hypercube
+
 open TruthMines.Results.HypercubeC6Turan
 
 /-- Exact algebraic penalty per dirty `Q₃`-facet or `B₅`-dirty `Q₄` configuration:
@@ -929,7 +933,7 @@ lemma hasB5InQ4_of_evalB5Trie {K : SimpleGraph (QVert 4)} [DecidableRel K.Adj]
 
 /-! ## `FastEval` Table Equivalence and `checkFastRootSpec` Soundness -/
 
-private lemma packedVecEq_eq {u v : TruthMines.Results.KroneckerSDP.PackedVec} (h : packedVecEq u v = true) :
+private lemma packedVecEq_eq {u v : TruthMines.Core.Verification.KroneckerPacking.PackedVec} (h : packedVecEq u v = true) :
     u = v := by
   cases u; cases v
   simp only [packedVecEq, Bool.and_eq_true, Nat.beq_eq] at h
@@ -971,13 +975,13 @@ private lemma kdotDirect_eq_zero_right {ga paA pdA sbA pdZ sbZ : ℕ}
     (hga : Nat.beq ga 0 = false) (hpa : Nat.beq paA 0 = false) :
     kdotDirect ⟨paA, pdA, sbA⟩ zeroPackedVec =
       (if Nat.beq ga 0 then (0, 0) else if Nat.beq 0 0 then (0, 0) else
-        TruthMines.Results.KroneckerSDP.kdotSignedParts c10Spec ⟨paA, 0, sbA⟩ ⟨0, pdZ, sbZ⟩) := by
+        TruthMines.Core.Verification.KroneckerPacking.kdotSignedParts c10Spec ⟨paA, 0, sbA⟩ ⟨0, pdZ, sbZ⟩) := by
   have hzz : Nat.beq 0 0 = true := rfl
   have hlhs : kdotDirect ⟨paA, pdA, sbA⟩ zeroPackedVec = (0, 0) := by
     change (if (Nat.beq paA 0) = true then (0, 0) else if (Nat.beq 0 0) = true then (0, 0) else _) = (0, 0)
     rw [hpa, cond_false_ite, hzz, cond_true_ite]
   have hrhs : (if (Nat.beq ga 0) = true then (0, 0) else if (Nat.beq 0 0) = true then (0, 0) else
-      TruthMines.Results.KroneckerSDP.kdotSignedParts c10Spec ⟨paA, 0, sbA⟩ ⟨0, pdZ, sbZ⟩) = (0, 0) := by
+      TruthMines.Core.Verification.KroneckerPacking.kdotSignedParts c10Spec ⟨paA, 0, sbA⟩ ⟨0, pdZ, sbZ⟩) = (0, 0) := by
     rw [hga, cond_false_ite, hzz, cond_true_ite]
   exact hlhs.trans hrhs.symm
 
@@ -986,7 +990,7 @@ private lemma kdotDirect_eq_of_ne_zero {ga gb paA pdA sbA paB pdB sbB : ℕ}
     (hpa : Nat.beq paA 0 = false) (hpd : Nat.beq pdB 0 = false) :
     kdotDirect ⟨paA, pdA, sbA⟩ ⟨paB, pdB, sbB⟩ =
       (if Nat.beq ga 0 then (0, 0) else if Nat.beq gb 0 then (0, 0) else
-        TruthMines.Results.KroneckerSDP.kdotSignedParts c10Spec ⟨paA, 0, sbA⟩ ⟨0, pdB, sbB⟩) := by
+        TruthMines.Core.Verification.KroneckerPacking.kdotSignedParts c10Spec ⟨paA, 0, sbA⟩ ⟨0, pdB, sbB⟩) := by
   unfold kdotDirect
   dsimp only
   rw [hpa, hpd, hga, hgb]
@@ -1287,18 +1291,18 @@ private lemma checkRootHiCoverGo_sound (ubLo : ℕ) :
           he.hYMax = sideContrib mHi (hiToSide.getD 3 []) ∧
           he.hZMin = sideContrib mHi (hiToSide.getD 4 []) ∧
           he.hZMax = sideContrib mHi (hiToSide.getD 5 []) ∧
-          he.hXMin = scatterSideHi (extractMask mHi (hiFaceSrcEdges.getD 0 [])) ∧
-          he.pXMin = 2 ^ (extractMask mHi (hiFaceSrcEdges.getD 0 [])) ∧
-          he.hXMax = scatterSideHi (extractMask mHi (hiFaceSrcEdges.getD 1 [])) ∧
-          he.pXMax = 2 ^ (extractMask mHi (hiFaceSrcEdges.getD 1 [])) ∧
-          he.hYMin = scatterSideHi (extractMask mHi (hiFaceSrcEdges.getD 2 [])) ∧
-          he.pYMin = 2 ^ (extractMask mHi (hiFaceSrcEdges.getD 2 [])) ∧
-          he.hYMax = scatterSideHi (extractMask mHi (hiFaceSrcEdges.getD 3 [])) ∧
-          he.pYMax = 2 ^ (extractMask mHi (hiFaceSrcEdges.getD 3 [])) ∧
-          he.hZMin = scatterSideHi (extractMask mHi (hiFaceSrcEdges.getD 4 [])) ∧
-          he.pZMin = 2 ^ (extractMask mHi (hiFaceSrcEdges.getD 4 [])) ∧
-          he.hZMax = scatterSideHi (extractMask mHi (hiFaceSrcEdges.getD 5 [])) ∧
-          he.pZMax = 2 ^ (extractMask mHi (hiFaceSrcEdges.getD 5 []))
+          he.hXMin = scatterSideHi (extractMask mHi (q2FacesQ3.getD 0 [])) ∧
+          he.pXMin = 2 ^ (extractMask mHi (q2FacesQ3.getD 0 [])) ∧
+          he.hXMax = scatterSideHi (extractMask mHi (q2FacesQ3.getD 1 [])) ∧
+          he.pXMax = 2 ^ (extractMask mHi (q2FacesQ3.getD 1 [])) ∧
+          he.hYMin = scatterSideHi (extractMask mHi (q2FacesQ3.getD 2 [])) ∧
+          he.pYMin = 2 ^ (extractMask mHi (q2FacesQ3.getD 2 [])) ∧
+          he.hYMax = scatterSideHi (extractMask mHi (q2FacesQ3.getD 3 [])) ∧
+          he.pYMax = 2 ^ (extractMask mHi (q2FacesQ3.getD 3 [])) ∧
+          he.hZMin = scatterSideHi (extractMask mHi (q2FacesQ3.getD 4 [])) ∧
+          he.pZMin = 2 ^ (extractMask mHi (q2FacesQ3.getD 4 [])) ∧
+          he.hZMax = scatterSideHi (extractMask mHi (q2FacesQ3.getD 5 [])) ∧
+          he.pZMax = 2 ^ (extractMask mHi (q2FacesQ3.getD 5 []))
   | _, [], _, _, _, hi => absurd hi (Nat.not_lt_zero _)
   | cBase, m :: restM, [], hchk, i, hi => by
     unfold checkRootHiCoverGo at hchk
@@ -1436,9 +1440,9 @@ private lemma checkRootPCoverFast_sound {lo ubLo : ℕ} {pList : List PEntry}
     hb0, hb1', hb2, hb3, hb4, hb5, hv0, hv1, hv2, hv3, hv4, hv5⟩
 
 private lemma hiFaceSrc_lt (mHi : ℕ) (s : Fin 6) :
-    extractMask mHi (hiFaceSrcEdges.getD s.1 []) < 16 := by
-  have h := extractMask_lt mHi (hiFaceSrcEdges.getD s.1 [])
-  have hlen : (hiFaceSrcEdges.getD s.1 []).length = 4 := by fin_cases s <;> rfl
+    extractMask mHi (q2FacesQ3.getD s.1 []) < 16 := by
+  have h := extractMask_lt mHi (q2FacesQ3.getD s.1 [])
+  have hlen : (q2FacesQ3.getD s.1 []).length = 4 := by fin_cases s <;> rfl
   rw [hlen] at h; exact h
 
 private lemma checkSurvivingDirect_sound {K : SimpleGraph (QVert 4)} [DecidableRel K.Adj]

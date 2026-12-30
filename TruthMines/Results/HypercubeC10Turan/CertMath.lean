@@ -10,7 +10,7 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.KroneckerSDP.Solution
+public import TruthMines.Core.Verification.KroneckerPackingSoundness
 public import TruthMines.Results.HypercubeC10Turan.CertU2Check
 public import TruthMines.Results.HypercubeC10Turan.CertTablesCheck
 
@@ -36,6 +36,8 @@ set_option maxRecDepth 2000
 @[expose] public section
 
 namespace TruthMines.Results.HypercubeC10Turan
+
+open TruthMines.Core.Verification.HypercubeMask
 
 /-! ## Pure-`Nat` Arithmetic and Bitwise-Free Mask Helpers -/
 
@@ -359,12 +361,12 @@ lemma permMask_perm_spec {L : ℕ} {ep : List ℕ}
 
 /-! ## Kronecker `c10Spec` Validity, `f2Row`, `M2`, and `kdotPartsFast_spec` -/
 
-theorem c10Spec_valid : TruthMines.Results.KroneckerSDP.ValidSpec c10Spec :=
+theorem c10Spec_valid : TruthMines.Core.Verification.KroneckerPacking.ValidSpec c10Spec :=
   ⟨by decide, by decide, by decide, by decide⟩
 
 /-- The `k`-th coordinate (`k : Fin 7`) of global clean `Q₂ → Q₃` Gram row `g`. -/
 def f2Row (g : ℕ) (k : Fin Q2_DIM) : ℤ :=
-  TruthMines.Results.KroneckerSDP.unpackEntry c10Spec (f2CompactRows.getD g 0) Q2_DIM k
+  TruthMines.Core.Verification.KroneckerPacking.unpackEntry c10Spec (f2CompactRows.getD g 0) Q2_DIM k
 
 /-- Exact integer `Q₂ → Q₃` Gram matrix entry `M2 ga gb = ⟨f2Row ga, f2Row gb⟩`. -/
 def M2 (ga gb : ℕ) : ℤ :=
@@ -421,7 +423,7 @@ private lemma checkPackedVecSlice_sound :
     ∀ (rem g0 : ℕ),
       checkPackedVecSlice rem g0 = true →
       ∀ g, g0 ≤ g → g < g0 + rem →
-        let pv := TruthMines.Results.KroneckerSDP.unpackRow c10Spec (getF2Compact g) Q2_DIM
+        let pv := TruthMines.Core.Verification.KroneckerPacking.unpackRow c10Spec (getF2Compact g) Q2_DIM
         getPolyAsc polyAscTbl g = pv.polyAsc ∧
         getPolyDesc polyDescTbl g = pv.polyDesc ∧
         getSumBiased sumBiasedTbl g = pv.sumBiased
@@ -438,7 +440,7 @@ private lemma checkPackedVecSlice_sound :
     · cases hchk
 
 lemma packedVec_eq (g : ℕ) (hg : g < GLOBAL_ROW_COUNT) :
-    let pv := TruthMines.Results.KroneckerSDP.unpackRow c10Spec (f2CompactRows.getD g 0) Q2_DIM
+    let pv := TruthMines.Core.Verification.KroneckerPacking.unpackRow c10Spec (f2CompactRows.getD g 0) Q2_DIM
     getPolyAsc polyAscTbl g = pv.polyAsc ∧
     getPolyDesc polyDescTbl g = pv.polyDesc ∧
     getSumBiased sumBiasedTbl g = pv.sumBiased := by
@@ -466,7 +468,7 @@ theorem kdotPartsFast_spec (ga gb : ℕ)
       obtain ⟨hpa, _, hsa⟩ := packedVec_eq ga ha
       obtain ⟨_, hpd, hsb⟩ := packedVec_eq gb hb
       rw [hpa, hpd, hsa, hsb]
-      exact TruthMines.Results.KroneckerSDP.kdotSignedParts_eq c10Spec_valid
+      exact TruthMines.Core.Verification.KroneckerPacking.kdotSignedParts_eq c10Spec_valid
         (f2CompactRows.getD ga 0) Q2_DIM (f2CompactRows.getD gb 0) Q2_DIM (le_refl _) (le_refl _)
 
 /-! ## `M2 ≤ u2(a) + u2(b)` and `M2 ≤ D2_INT` from `CertU2Check` -/
@@ -482,7 +484,7 @@ private lemma mkU2RowsGo_spec (compactRows : List ℕ) (u2Vals : List ℤ) (gOff
           | succ r ih => simp [mkU2RowsGo, ih]
         omega) =
         ⟨idx + m, gOff + (idx + m), u2Vals.getD (idx + m) 0,
-          TruthMines.Results.KroneckerSDP.unpackRow c10Spec (compactRows.getD (gOff + (idx + m)) 0) Q2_DIM⟩ := by
+          TruthMines.Core.Verification.KroneckerPacking.unpackRow c10Spec (compactRows.getD (gOff + (idx + m)) 0) Q2_DIM⟩ := by
   induction rem generalizing idx with
   | zero => exact ⟨rfl, fun _ hm => absurd hm (Nat.not_lt_zero _)⟩
   | succ r ih =>
@@ -495,7 +497,7 @@ private lemma mkU2RowsGo_spec (compactRows : List ℕ) (u2Vals : List ℤ) (gOff
       simpa [mkU2RowsGo, nat_add_eq, Nat.add_assoc, Nat.add_comm 1 m'] using this
 
 private lemma u2Bound_of_checkUpperRange {gOff cnt : ℕ} {u2Vals : List ℤ}
-    (hchk : TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 cnt
+    (hchk : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 cnt
       (mkU2RowsGo f2CompactRows u2Vals gOff 0 cnt) = true) :
     (∀ a b, a < cnt → b < cnt →
       M2 (gOff + a) (gOff + b) ≤ u2Vals.getD a 0 + u2Vals.getD b 0) ∧
@@ -512,17 +514,17 @@ private lemma u2Bound_of_checkUpperRange {gOff cnt : ℕ} {u2Vals : List ℤ}
       (a = b → M2 (gOff + a) (gOff + a) ≤ (D2_INT : ℤ)) := by
     intro a b hab hb
     have hb_len : b < (mkU2RowsGo f2CompactRows u2Vals gOff 0 cnt).length := by rw [hlen]; exact hb
-    have hok := TruthMines.Results.KroneckerSDP.checkUpperRange_sound U2CheckRow.idx checkU2Pair
+    have hok := TruthMines.Core.Verification.KroneckerPacking.checkUpperRange_sound U2CheckRow.idx checkU2Pair
       0 cnt (mkU2RowsGo f2CompactRows u2Vals gOff 0 cnt) hidx hchk
       (Nat.zero_le a) (lt_of_le_of_lt hab hb) hab hb_len
     have hrowA := hget a (lt_of_le_of_lt hab hb)
     have hrowB := hget b hb
     simp only [hrowA, hrowB, Nat.zero_add, checkU2Pair, Bool.and_eq_true] at hok
-    have hdot_eq : TruthMines.Results.KroneckerSDP.kdotSigned c10Spec
-        (TruthMines.Results.KroneckerSDP.unpackRow c10Spec (f2CompactRows.getD (gOff + a) 0) Q2_DIM)
-        (TruthMines.Results.KroneckerSDP.unpackRow c10Spec (f2CompactRows.getD (gOff + b) 0) Q2_DIM) =
+    have hdot_eq : TruthMines.Core.Verification.KroneckerPacking.kdotSigned c10Spec
+        (TruthMines.Core.Verification.KroneckerPacking.unpackRow c10Spec (f2CompactRows.getD (gOff + a) 0) Q2_DIM)
+        (TruthMines.Core.Verification.KroneckerPacking.unpackRow c10Spec (f2CompactRows.getD (gOff + b) 0) Q2_DIM) =
         M2 (gOff + a) (gOff + b) :=
-      TruthMines.Results.KroneckerSDP.kdotSigned_eq c10Spec_valid
+      TruthMines.Core.Verification.KroneckerPacking.kdotSigned_eq c10Spec_valid
         (f2CompactRows.getD (gOff + a) 0) Q2_DIM
         (f2CompactRows.getD (gOff + b) 0) Q2_DIM (le_refl _) (le_refl _)
     rw [hdot_eq] at hok
@@ -1019,7 +1021,7 @@ theorem M2_autQ2_inv {m2 emA emB h : ℕ} (hm2 : m2 < 16) (hh : h < 8) :
         have hf2_unpack : ∀ (g : ℕ) (j : Fin Q2_DIM),
             f2Row g j = ((rawBiasedCoord (f2CompactRows.getD g 0) j.1 : ℕ) : ℤ) - 544 := by
           intro g j
-          unfold f2Row TruthMines.Results.KroneckerSDP.unpackEntry rawBiasedCoord
+          unfold f2Row TruthMines.Core.Verification.KroneckerPacking.unpackEntry rawBiasedCoord
           have hj : j.1 < Q2_DIM := j.2
           simp only [hj, ↓reduceIte, c10Spec, Q2_BIAS, Int.ofNat_eq_natCast, nat_div_eq, nat_mod_eq, nat_pow_eq]
           rfl

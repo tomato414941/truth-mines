@@ -5,10 +5,10 @@ and copositive matrix certificates with `decide +kernel`.
 
 ## Modules
 
-- `TruthMines/Results/KroneckerSDP/Statement/Core.lean` has zero `import` statements. Verification shards that
+- `TruthMines/Core/Verification/KroneckerPacking.lean` has zero `import` statements. Verification shards that
   import only `Core` load Lean 4 core without Mathlib and evaluate Kronecker dot products using
   GMP `Nat.mul`, `Nat.div`, and `Nat.mod`.
-- `TruthMines/Results/KroneckerSDP/Sound.lean` imports `Core` and narrow Mathlib algebra and order
+- `TruthMines/Core/Verification/KroneckerPackingSoundness.lean` imports `Core` and narrow Mathlib algebra and order
   modules. It proves the Kronecker substitution theorem, Horner unpacker exactness, quadratic-form
   nonnegativity, and polymorphic range-checker soundness.
 
@@ -33,7 +33,7 @@ and copositive matrix certificates with `decide +kernel`.
 - `checkListRange pred lo hi items` checks `pred items[i] = true` for every index `i` with
   `lo ≤ i < hi`.
 
-## Soundness theorems in `TruthMines.Results.KroneckerSDP.Sound`
+## Soundness theorems in `TruthMines.Core.Verification.KroneckerPacking`
 
 - `ValidSpec spec` bundles `1 ≤ spec.dim`, `spec.bias < spec.cBase`,
   `spec.dim * spec.cBase * spec.cBase < spec.rBase`, and
@@ -57,7 +57,7 @@ Run these commands from the repository root on a build machine:
 ```bash
 lake build TruthMines.Results.KroneckerSDP.Statement.Core TruthMines.Results.KroneckerSDP.Statement.Spec TruthMines.Results.KroneckerSDP.Statement TruthMines.Results.KroneckerSDP.Solution
 python3 -E -B tools/verify_lean.py --compiled --require-compiled \
-  TruthMines/Results/KroneckerSDP/Statement/Core.lean TruthMines/Results/KroneckerSDP/Statement/Spec.lean \
-  TruthMines/Results/KroneckerSDP/Statement.lean TruthMines/Results/KroneckerSDP/Sound.lean \
+  TruthMines/Core/Verification/KroneckerPacking.lean \
+  TruthMines/Results/KroneckerSDP/Statement.lean TruthMines/Core/Verification/KroneckerPackingSoundness.lean \
   TruthMines/Results/KroneckerSDP/Solution.lean
 ```

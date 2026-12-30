@@ -9,6 +9,8 @@ set_option maxHeartbeats 40000000
 
 namespace TruthMines.Results.HypercubeC10Turan
 
+open TruthMines.Core.Verification.HypercubeMask
+
 def TABLE_BIAS : Nat := 16777216
 def TABLE_BASE : Nat := 33554432
 def F2_PACK_BASE : Nat := 4722366482869645213696
@@ -149,7 +151,6 @@ theorem list_all_cons_true {α : Type} {f : α -> Bool} {x : α} {xs : List α}
     (hx : f x = true) (hxs : xs.all f = true) : (x :: xs).all f = true := by
   simp [hx, hxs]
 
-def q3GenEdgePerms : List (List Nat) := [[4, 5, 6, 7, 0, 1, 2, 3, 8, 10, 9, 11], [0, 2, 1, 3, 8, 9, 10, 11, 4, 5, 6, 7], [0, 1, 2, 3, 5, 4, 7, 6, 9, 8, 11, 10]]
 def canonQ3Bitset : Nat := 97773887831168232836780525251333059100959246170821905879554132958261253460074186309675426512044967656758446547290548073628768669437066433308986410843054494678107726201800845014002830322377210959325592570161596568454876235405494954319884866205242080847184728073695308005076072329575741043320792523003263649326000336574180294663893410237877955647023497126586390427112243160947604603697824701332290027211301588241870270126433984155684484549507996256819657154114584285915492034858652727818933928139
 def q3C6VertCycles : List (List Nat) := [[0, 2, 3, 1, 5, 4], [0, 1, 5, 7, 6, 4], [0, 1, 3, 2, 6, 4], [0, 2, 6, 7, 5, 4], [0, 1, 5, 4, 6, 2], [1, 3, 2, 6, 4, 5], [0, 1, 5, 7, 6, 2], [1, 3, 2, 6, 7, 5], [0, 2, 3, 7, 6, 4], [0, 1, 3, 7, 6, 4], [0, 2, 3, 7, 5, 4], [0, 1, 3, 7, 5, 4], [1, 3, 7, 6, 4, 5], [0, 1, 5, 7, 3, 2], [0, 1, 3, 7, 6, 2], [2, 3, 7, 5, 4, 6]]
 def q4EdgesList : List (Nat × Nat) := [(0, 1), (2, 3), (4, 5), (6, 7), (8, 9), (10, 11), (12, 13), (14, 15), (0, 2), (1, 3), (4, 6), (5, 7), (8, 10), (9, 11), (12, 14), (13, 15), (0, 4), (1, 5), (2, 6), (3, 7), (8, 12), (9, 13), (10, 14), (11, 15), (0, 8), (1, 9), (2, 10), (3, 11), (4, 12), (5, 13), (6, 14), (7, 15)]
@@ -192,9 +193,9 @@ def checkRootHiCoverGo (ubLo : Nat) : Nat -> List Nat -> List HiEntry -> Bool
     | [] => if need then false else checkRootHiCoverGo ubLo (Nat.add c 1) restMasks []
     | he :: restHis =>
       if Nat.beq he.cHi c then
-        let mXMin := extractMask hi (hiFaceSrcEdges.getD 0 []); let mXMax := extractMask hi (hiFaceSrcEdges.getD 1 [])
-        let mYMin := extractMask hi (hiFaceSrcEdges.getD 2 []); let mYMax := extractMask hi (hiFaceSrcEdges.getD 3 [])
-        let mZMin := extractMask hi (hiFaceSrcEdges.getD 4 []); let mZMax := extractMask hi (hiFaceSrcEdges.getD 5 [])
+        let mXMin := extractMask hi (q2FacesQ3.getD 0 []); let mXMax := extractMask hi (q2FacesQ3.getD 1 [])
+        let mYMin := extractMask hi (q2FacesQ3.getD 2 []); let mYMax := extractMask hi (q2FacesQ3.getD 3 [])
+        let mZMin := extractMask hi (q2FacesQ3.getD 4 []); let mZMax := extractMask hi (q2FacesQ3.getD 5 [])
         let okEntry :=
           Nat.beq he.ubHi u && Nat.beq he.hiMask hi &&
           Nat.beq he.hXMin (sideContrib hi (hiToSide.getD 0 [])) && Nat.beq he.hXMax (sideContrib hi (hiToSide.getD 1 [])) &&
@@ -308,7 +309,7 @@ def checkQ4B5Witnesses : Bool :=
 def checkPackedVecSlice : Nat -> Nat -> Bool
   | 0, _ => true
   | r + 1, g =>
-    let pv := TruthMines.Results.KroneckerSDP.unpackRow c10Spec (getF2Compact g) Q2_DIM
+    let pv := TruthMines.Core.Verification.KroneckerPacking.unpackRow c10Spec (getF2Compact g) Q2_DIM
     if Nat.beq (getPolyAsc polyAscTbl g) pv.polyAsc &&
        Nat.beq (getPolyDesc polyDescTbl g) pv.polyDesc &&
        Nat.beq (getSumBiased sumBiasedTbl g) pv.sumBiased then

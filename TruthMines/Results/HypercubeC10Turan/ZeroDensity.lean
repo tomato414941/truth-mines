@@ -32,6 +32,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC10Turan
 
+open TruthMines.Core.Combinatorics.Hypercube
+
 open TruthMines.Results.HypercubeC6Turan
 
 /-! ## Part 1: `P₅`-Dirty `Q₃` Subcubes -/

@@ -23,6 +23,8 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC6Turan
 
+open TruthMines.Core.Combinatorics.Hypercube
+
 section ZeroDensity
 
 variable {n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Adj]

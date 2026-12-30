@@ -24,6 +24,10 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC6Turan
 
+open TruthMines.Core.Verification.HypercubeMask
+
+open TruthMines.Core.Combinatorics.Hypercube
+
 /-! ## Vertex & Edge Mask Encodings on `QVert d` -/
 
 /-- Decode a natural number `x < 2 ^ d` into a hypercube vertex `QVert d` (LSB = coordinate `0`). -/

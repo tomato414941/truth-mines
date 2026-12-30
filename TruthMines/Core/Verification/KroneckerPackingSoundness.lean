@@ -8,13 +8,12 @@ public import Mathlib.Algebra.Order.Ring.Basic
 public import Mathlib.Data.Fintype.BigOperators
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.KroneckerSDP.Statement.Core
-public import TruthMines.Results.KroneckerSDP.Statement.Spec
+public import TruthMines.Core.Verification.KroneckerPacking
 
 /-!
 # Soundness for Pure-Kernel Kronecker Cholesky and PSD Certificates
 
-This module proves soundness for `TruthMines.Results.KroneckerSDP.Core` using narrow Mathlib imports:
+This module proves soundness for `TruthMines.Core.Verification.KroneckerPacking` using narrow Mathlib imports:
 
 * `ValidSpec`: validity conditions on a `PackingSpec` (`1 ≤ dim`, `bias < cBase`,
   `dim * cBase * cBase < rBase`, and `shiftDiv = rBase ^ (dim - 1)`).
@@ -33,7 +32,7 @@ This module proves soundness for `TruthMines.Results.KroneckerSDP.Core` using na
 
 set_option autoImplicit false
 
-namespace TruthMines.Results.KroneckerSDP.SoundImpl
+namespace TruthMines.Core.Verification.KroneckerPacking
 
 private lemma nat_add_eq (a b : ℕ) : Nat.add a b = a + b := rfl
 private lemma nat_sub_eq (a b : ℕ) : Nat.sub a b = a - b := rfl
@@ -695,4 +694,4 @@ theorem checkListRange_sound {α : Type} (pred : α → Bool)
     pred (items[idx]'hlt) = true :=
   checkListRangeGo_sound pred lo hi 0 items hchk (by omega) (by omega) hlt
 
-end TruthMines.Results.KroneckerSDP.SoundImpl
+end TruthMines.Core.Verification.KroneckerPacking

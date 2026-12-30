@@ -42,6 +42,10 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC6Turan
 
+open TruthMines.Core.Verification.HypercubeMask
+
+open TruthMines.Core.Combinatorics.Hypercube
+
 /-- Exact algebraic penalty per dirty `Q₂`-face:
 `DENOM + 96 * D2_INT + 96 * D1_INT - TARGET_NUM = 236320301`. -/
 def G_DIRTY : ℕ := 236320301
@@ -721,7 +725,7 @@ lemma clean_facets_of_clean_q4 {K : SimpleGraph (QVert 4)} [DecidableRel K.Adj]
     rw [hall2, ite_eq_left rfl]
     -- Show `noC6InList (facetMask (q4Mask K) f) q3C6EdgeLists = true` via `cert_q3C6Cycles`!
     by_contra hnot
-    have hK3 : IsC6Free ((facetSubcube f).pullback K) := (facetSubcube f).pullback_isC6Free hK
+    have hK3 : IsC6Free ((facetSubcube f).pullback K) := pullback_isC6Free hK (facetSubcube f)
     rw [facetMask_q4Mask_eq] at hnot
     have hex : ∃ ci : Fin 16, hasAllEdges (q3Mask ((facetSubcube f).pullback K)) (q3C6EdgeLists.getD ci.1 []) = true := by
       have hgo : ∀ (ms : List (List ℕ)), noC6InList (q3Mask ((facetSubcube f).pullback K)) ms ≠ true →

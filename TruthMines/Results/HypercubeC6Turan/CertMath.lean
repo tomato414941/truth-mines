@@ -10,7 +10,7 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
-public import TruthMines.Results.KroneckerSDP.Solution
+public import TruthMines.Core.Verification.KroneckerPackingSoundness
 public import TruthMines.Results.HypercubeC6Turan.CertU2Check
 public import TruthMines.Results.HypercubeC6Turan.CertTablesCheck
 
@@ -34,6 +34,8 @@ set_option maxRecDepth 2000
 @[expose] public section
 
 namespace TruthMines.Results.HypercubeC6Turan
+
+open TruthMines.Core.Verification.HypercubeMask
 
 -- Keep `PTree Nat` certificate tables and accessors opaque to elaborator `whnf`/`simp` so symbolic
 -- proofs never expand the concrete certificate trees from `CertData`; `CertTablesCheck` already
@@ -356,12 +358,12 @@ lemma permMask_perm_spec {L : ℕ} {ep : List ℕ}
 
 /-! ## Kronecker `c6Spec` Validity, `f2Row`, `M2`, and `kdotPartsFast_spec` -/
 
-theorem c6Spec_valid : TruthMines.Results.KroneckerSDP.ValidSpec c6Spec :=
+theorem c6Spec_valid : TruthMines.Core.Verification.KroneckerPacking.ValidSpec c6Spec :=
   ⟨by decide, by decide, by decide, by decide⟩
 
 /-- The `k`-th coordinate (`k : Fin 7`) of global clean `Q₂ → Q₃` Gram row `g`. -/
 def f2Row (g : ℕ) (k : Fin Q2_DIM) : ℤ :=
-  TruthMines.Results.KroneckerSDP.unpackEntry c6Spec (f2CompactRows.getD g 0) Q2_DIM k
+  TruthMines.Core.Verification.KroneckerPacking.unpackEntry c6Spec (f2CompactRows.getD g 0) Q2_DIM k
 
 /-- Exact integer `Q₂ → Q₃` Gram matrix entry `M2 ga gb = ⟨f2Row ga, f2Row gb⟩`. -/
 def M2 (ga gb : ℕ) : ℤ :=
@@ -389,7 +391,7 @@ private lemma checkPackedVecTblGo_sound (paT pdT sbT : ChunkTree) :
       checkPackedVecTblGo paT pdT sbT g0 rows = true →
       ∀ (i : ℕ) (hi : i < rows.length),
         let g := g0 + i
-        let pv := TruthMines.Results.KroneckerSDP.unpackRow c6Spec (rows[i]'hi) Q2_DIM
+        let pv := TruthMines.Core.Verification.KroneckerPacking.unpackRow c6Spec (rows[i]'hi) Q2_DIM
         getPolyAsc paT g = pv.polyAsc ∧
         getPolyDesc pdT g = pv.polyDesc ∧
         getSumBiased sbT g = pv.sumBiased
@@ -415,7 +417,7 @@ lemma f2CompactRows_length : f2CompactRows.length = GLOBAL_ROW_COUNT := by
   exact h.1.1.1.1.1.1.1.1
 
 lemma packedVec_eq (g : ℕ) (hg : g < GLOBAL_ROW_COUNT) :
-    let pv := TruthMines.Results.KroneckerSDP.unpackRow c6Spec (f2CompactRows.getD g 0) Q2_DIM
+    let pv := TruthMines.Core.Verification.KroneckerPacking.unpackRow c6Spec (f2CompactRows.getD g 0) Q2_DIM
     getPolyAsc polyAscTbl g = pv.polyAsc ∧
     getPolyDesc polyDescTbl g = pv.polyDesc ∧
     getSumBiased sumBiasedTbl g = pv.sumBiased := by
@@ -441,7 +443,7 @@ theorem kdotPartsFast_spec (ga gb : ℕ)
       obtain ⟨hpa, _, hsa⟩ := packedVec_eq ga ha
       obtain ⟨_, hpd, hsb⟩ := packedVec_eq gb hb
       rw [hpa, hpd, hsa, hsb]
-      have hspec := TruthMines.Results.KroneckerSDP.kdotSignedParts_eq c6Spec_valid
+      have hspec := TruthMines.Core.Verification.KroneckerPacking.kdotSignedParts_eq c6Spec_valid
         (f2CompactRows.getD ga 0) Q2_DIM (f2CompactRows.getD gb 0) Q2_DIM (le_refl _) (le_refl _)
       exact hspec
 
@@ -460,7 +462,7 @@ private lemma mkU2RowsGo_spec (compactRows : List ℕ) (u2Vals : List ℤ) (gOff
           | succ r ih => simp [mkU2RowsGo, ih]
         omega) =
         ⟨idx + m, gOff + (idx + m), u2Vals.getD (idx + m) 0,
-          TruthMines.Results.KroneckerSDP.unpackRow c6Spec (compactRows.getD (gOff + (idx + m)) 0) Q2_DIM⟩ := by
+          TruthMines.Core.Verification.KroneckerPacking.unpackRow c6Spec (compactRows.getD (gOff + (idx + m)) 0) Q2_DIM⟩ := by
   induction rem generalizing idx with
   | zero => exact ⟨rfl, fun _ hm => absurd hm (Nat.not_lt_zero _)⟩
   | succ r ih =>
@@ -473,7 +475,7 @@ private lemma mkU2RowsGo_spec (compactRows : List ℕ) (u2Vals : List ℤ) (gOff
       simpa [mkU2RowsGo, nat_add_eq, Nat.add_assoc, Nat.add_comm 1 m'] using this
 
 private lemma u2Bound_of_checkUpperRange {gOff cnt : ℕ} {u2Vals : List ℤ}
-    (hchk : TruthMines.Results.KroneckerSDP.checkUpperRange U2CheckRow.idx checkU2Pair 0 cnt
+    (hchk : TruthMines.Core.Verification.KroneckerPacking.checkUpperRange U2CheckRow.idx checkU2Pair 0 cnt
       (mkU2RowsGo f2CompactRows u2Vals gOff 0 cnt) = true) :
     (∀ a b, a < cnt → b < cnt →
       M2 (gOff + a) (gOff + b) ≤ u2Vals.getD a 0 + u2Vals.getD b 0) ∧
@@ -490,18 +492,18 @@ private lemma u2Bound_of_checkUpperRange {gOff cnt : ℕ} {u2Vals : List ℤ}
       (a = b → M2 (gOff + a) (gOff + a) ≤ (D2_INT : ℤ)) := by
     intro a b hab hb
     have hb_len : b < (mkU2RowsGo f2CompactRows u2Vals gOff 0 cnt).length := by rw [hlen]; exact hb
-    have hok := TruthMines.Results.KroneckerSDP.checkUpperRange_sound U2CheckRow.idx checkU2Pair
+    have hok := TruthMines.Core.Verification.KroneckerPacking.checkUpperRange_sound U2CheckRow.idx checkU2Pair
       0 cnt (mkU2RowsGo f2CompactRows u2Vals gOff 0 cnt) hidx hchk
       (Nat.zero_le a) (lt_of_le_of_lt hab hb) hab hb_len
     have hrowA := hget a (lt_of_le_of_lt hab hb)
     have hrowB := hget b hb
     simp only [hrowA, hrowB, Nat.zero_add, checkU2Pair, Bool.and_eq_true] at hok
-    have hdot := TruthMines.Results.KroneckerSDP.kdotSigned_eq c6Spec_valid
+    have hdot := TruthMines.Core.Verification.KroneckerPacking.kdotSigned_eq c6Spec_valid
       (f2CompactRows.getD (gOff + a) 0) Q2_DIM
       (f2CompactRows.getD (gOff + b) 0) Q2_DIM (le_refl _) (le_refl _)
-    have hdot_eq : TruthMines.Results.KroneckerSDP.kdotSigned c6Spec
-        (TruthMines.Results.KroneckerSDP.unpackRow c6Spec (f2CompactRows.getD (gOff + a) 0) Q2_DIM)
-        (TruthMines.Results.KroneckerSDP.unpackRow c6Spec (f2CompactRows.getD (gOff + b) 0) Q2_DIM) =
+    have hdot_eq : TruthMines.Core.Verification.KroneckerPacking.kdotSigned c6Spec
+        (TruthMines.Core.Verification.KroneckerPacking.unpackRow c6Spec (f2CompactRows.getD (gOff + a) 0) Q2_DIM)
+        (TruthMines.Core.Verification.KroneckerPacking.unpackRow c6Spec (f2CompactRows.getD (gOff + b) 0) Q2_DIM) =
         M2 (gOff + a) (gOff + b) := hdot
     rw [hdot_eq] at hok
     refine ⟨of_decide_eq_true hok.1, fun heq => ?_⟩

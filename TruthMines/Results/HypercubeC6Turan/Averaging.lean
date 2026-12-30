@@ -7,7 +7,7 @@ public import TruthMines.Results.HypercubeC6Turan.Sound
 # Oriented-`Q₄` Double-Counting, Kronecker PSD Averaging, and Exact Finite-`n` Density Bound
 
 Averages `any_c6free_q4_psi_le` over all `n(n-1)(n-2)(n-3)·2^{n-4}` oriented `Q₄`-subcubes of `Qₙ`
-(`n ≥ 4`), applying `TruthMines.Results.KroneckerSDP.gram_quadForm_nonneg` to both the `Q₂ → Q₃` and
+(`n ≥ 4`), applying `TruthMines.Core.Verification.KroneckerPacking.gram_quadForm_nonneg` to both the `Q₂ → Q₃` and
 `Q₁ → Q₂` integer Gram matrices and `ZeroDensity.dirtyOrientedQ2_density_le` to the dirty-face
 penalty, yielding the exact finite-`n` bound:
 
@@ -23,39 +23,9 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC6Turan
 
-/-! ## Subcube Composition `OrientedSubcube.comp` -/
+open TruthMines.Core.Verification.HypercubeMask
 
-/-- Compose an oriented `m`-subcube of `Qₙ` with an oriented `k`-subcube of `Qₘ`. -/
-noncomputable def OrientedSubcube.comp {k m n : ℕ}
-    (E : OrientedSubcube m n) (F : OrientedSubcube k m) : OrientedSubcube k n where
-  dirs := F.dirs.trans E.dirs
-  base := E.vertex F.base
-  base_false := fun i => by
-    simp only [Function.Embedding.trans_apply, E.vertex_dirs, F.base_false]
-
-lemma OrientedSubcube.comp_vertex {k m n : ℕ}
-    (E : OrientedSubcube m n) (F : OrientedSubcube k m) (x : QVert k) :
-    (E.comp F).vertex x = E.vertex (F.vertex x) := by
-  ext j
-  by_cases h1 : ∃ i : Fin k, E.dirs (F.dirs i) = j
-  · rcases h1 with ⟨i, rfl⟩
-    have hd : (E.comp F).dirs i = E.dirs (F.dirs i) := rfl
-    conv_lhs => rw [← hd]
-    rw [(E.comp F).vertex_dirs, E.vertex_dirs, F.vertex_dirs]
-  · push Not at h1
-    rw [(E.comp F).vertex_other x h1]
-    dsimp only [OrientedSubcube.comp]
-    by_cases h2 : ∃ r : Fin m, E.dirs r = j
-    · rcases h2 with ⟨r, rfl⟩
-      rw [E.vertex_dirs, E.vertex_dirs, F.vertex_other x (fun i hi => h1 i (congrArg E.dirs hi))]
-    · push Not at h2
-      rw [E.vertex_other F.base h2, E.vertex_other (F.vertex x) h2]
-
-lemma OrientedSubcube.comp_pullback {k m n : ℕ}
-    (G : SimpleGraph (QVert n)) (E : OrientedSubcube m n) (F : OrientedSubcube k m) :
-    (E.comp F).pullback G = F.pullback (E.pullback G) := by
-  ext x y
-  simp only [OrientedSubcube.pullback, OrientedSubcube.comp_vertex]
+open TruthMines.Core.Combinatorics.Hypercube
 
 lemma extendQ2ToQ3_comp {m n : ℕ} (E : OrientedSubcube m n) (F : OrientedSubcube 2 m)
     (c : Fin m) (x : QVert 3) :
@@ -691,7 +661,7 @@ theorem sum_oriented4_q4Q2Score_ge {n : ℕ} (G : SimpleGraph (QVert n)) [Decida
             exact ⟨p.1, Finset.mem_univ _, Prod.ext rfl hp.2⟩)
           (fun _ _ => rfl)
       linarith
-    -- Full double sum is `≥ 0` by `TruthMines.Results.KroneckerSDP.gram_quadForm_nonneg`!
+    -- Full double sum is `≥ 0` by `TruthMines.Core.Verification.KroneckerPacking.gram_quadForm_nonneg`!
     have hpsd : (0 : ℤ) ≤ ∑ a : S, ∑ b : S, M2 (f2RowOfExt G E2 b.1) (f2RowOfExt G E2 a.1) := by
       let eqS : S ≃ Fin (Fintype.card S) := Fintype.equivFin S
       have hre :
@@ -707,7 +677,7 @@ theorem sum_oriented4_q4Q2Score_ge {n : ℕ} (G : SimpleGraph (QVert n)) [Decida
             f2Row (f2RowOfExt G E2 (eqS.symm i).1) k * f2Row (f2RowOfExt G E2 (eqS.symm j).1) k))
           (fun b => by rw [M2_symm]; simp [M2])]
       rw [hre]
-      exact TruthMines.Results.KroneckerSDP.gram_quadForm_nonneg
+      exact TruthMines.Core.Verification.KroneckerPacking.gram_quadForm_nonneg
         (fun i k => f2Row (f2RowOfExt G E2 (eqS.symm i).1) k) (fun _ => (1 : ℤ))
     have hdiag_le : ∑ a : S, M2 (f2RowOfExt G E2 a.1) (f2RowOfExt G E2 a.1) ≤
         ((n - 2 : ℕ) : ℤ) * (D2_INT : ℤ) := by
@@ -918,7 +888,7 @@ theorem sum_oriented4_q4Q1Score_ge {n : ℕ} (hn : 4 ≤ n)
           ite_eq_left (by decide), ite_eq_left (by decide), ite_eq_right (by decide)]
       ring
     rw [hswap]
-    -- Bound the off-diagonal sum via `TruthMines.Results.KroneckerSDP.gram_quadForm_nonneg` + `M1_diag_le_D1`!
+    -- Bound the off-diagonal sum via `TruthMines.Core.Verification.KroneckerPacking.gram_quadForm_nonneg` + `M1_diag_le_D1`!
     have hoff_ge : -((n - 1 : ℕ) : ℤ) * (D1_INT : ℤ) ≤
         ∑ p ∈ (Finset.univ : Finset (S × S)).filter (fun p => p.1 ≠ p.2),
           M1 (q1Bit G E1) (extQ1Mask G E1 p.1.1) (extQ1Mask G E1 p.2.1) := by
@@ -961,7 +931,7 @@ theorem sum_oriented4_q4Q1Score_ge {n : ℕ} (hn : 4 ≤ n)
             (fun b => by
               simp [M1_eq_sum_f1Row (q1Bit_lt G E1) (extQ1Mask_lt G E1 _) (extQ1Mask_lt G E1 _)])]
         rw [hreS]
-        exact TruthMines.Results.KroneckerSDP.gram_quadForm_nonneg
+        exact TruthMines.Core.Verification.KroneckerPacking.gram_quadForm_nonneg
           (fun i k => f1Row (q1Bit G E1) (extQ1Mask G E1 (eqS.symm i).1) k) (fun _ => (1 : ℤ))
       have hdiag_le : ∑ a : S, M1 (q1Bit G E1) (extQ1Mask G E1 a.1) (extQ1Mask G E1 a.1) ≤
           ((n - 1 : ℕ) : ℤ) * (D1_INT : ℤ) := by
@@ -1004,7 +974,7 @@ theorem hypercube_c6_edge_density_exact {n : ℕ} (hn : 4 ≤ n)
     calc ∑ E : OrientedSubcube 4 n, psiQ4 (q4Mask (E.pullback G))
         ≤ ∑ E : OrientedSubcube 4 n,
             ((TARGET_NUM : ℤ) + (G_DIRTY : ℤ) * (dirtyQ2Count4 (E.pullback G) : ℤ)) :=
-          Finset.sum_le_sum fun E _ => any_c6free_q4_psi_le (E.pullback_isC6Free hG)
+          Finset.sum_le_sum fun E _ => any_c6free_q4_psi_le (pullback_isC6Free hG E)
       _ = _ := by
           rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
             ← Finset.mul_sum, Nat.cast_sum]
@@ -1031,7 +1001,7 @@ theorem hypercube_c6_edge_density_exact {n : ℕ} (hn : 4 ≤ n)
             (SCALE_S2 : ℤ) * (popcountN 12 (facetMask (q4Mask (E.pullback G)) f) : ℤ) := fun f =>
           Nat.cast_mul SCALE_S2 _
         simp_rw [h1, ← Finset.mul_sum]
-        rw [← Nat.cast_sum, sum_facet_popcount_eq_three, popcount_q4Mask_eq_edgeCount (E.pullback_isC6Free hG).1,
+        rw [← Nat.cast_sum, sum_facet_popcount_eq_three, popcount_q4Mask_eq_edgeCount (pullback_isC6Free hG E).1,
           Nat.cast_mul, Nat.cast_ofNat]
         ring
       rw [hedge]

@@ -26,6 +26,10 @@ set_option autoImplicit false
 
 namespace TruthMines.Results.HypercubeC10Turan
 
+open TruthMines.Core.Verification.HypercubeMask
+
+open TruthMines.Core.Combinatorics.Hypercube
+
 open TruthMines.Results.HypercubeC6Turan
 
 /-- Convert a Boolean to `0` or `1` in `ℕ`. -/
