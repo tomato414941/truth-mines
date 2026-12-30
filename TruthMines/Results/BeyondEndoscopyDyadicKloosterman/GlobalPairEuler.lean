@@ -1,6 +1,8 @@
 -- SPDX-License-Identifier: MIT
 module
 
+public import TruthMines.Core.Analysis.FinsuppEuler
+
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.AbsoluteEulerTail
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.KloostermanContinuation
 import Mathlib.Tactic.FieldSimp
@@ -16,7 +18,7 @@ and precedes the infinite Euler expansion. -/
 open NumberField IsDedekindDomain
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.Analysis
-open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
 

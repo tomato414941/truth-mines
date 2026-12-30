@@ -7,15 +7,15 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
-/-! Result-specific constant-term valuation, characteristic-coefficient fiber calculation and generating-series reduction of the shared finite-colength ideal decomposition. -/
+/-! Constant-term valuation, characteristic-coefficient fiber calculation and generating-series reduction of the shared finite-colength ideal decomposition. -/
 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 open Polynomial
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local
 open scoped BigOperators Classical Polynomial
 
 private lemma powerSeries_one_sub_C_mul_X_mul_mk (α : ℂ) (f : ℕ → ℂ) :
@@ -810,4 +810,4 @@ theorem averagedIdealSeries_eq {R : Type*}
       exact Finset.disjoint_left.mpr fun J h1 h2 =>
         hne ((Finset.mem_filter.mp h1).2.symm.trans (Finset.mem_filter.mp h2).2)
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
