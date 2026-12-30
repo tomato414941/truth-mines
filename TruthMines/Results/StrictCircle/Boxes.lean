@@ -90,7 +90,7 @@ theorem K_upper {z : ℝ} (hz : 1/2 ≤ z) (hz' : z ≤ beta) :
     simpa only [total,card_univ,nsmul_eq_mul] using
       sum_le_card_nsmul univ _ _ (fun x _ => B.half_bound x)
   apply (mul_le_mul_iff_right₀ (by positivity : 0 < (2 : ℝ)^n)).mp
-  have hr := row_pos (by linarith : 0 ≤ z)
+  have hr := rowWeight_pos (by linarith : 0 ≤ z)
   refine p.trans ((mul_le_mul_of_nonneg_left q (pow_nonneg hr.le _)).trans (le_of_eq ?_))
   ring
 

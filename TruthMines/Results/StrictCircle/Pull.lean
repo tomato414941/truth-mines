@@ -71,7 +71,7 @@ theorem Z_nn (x y : I) : 0 ≤ B.Z x y :=
 theorem X_eq (u : ℝ) :
     B.Xtilt u = B.K beta ⊙ (tensor (signed u) n).submatrix B.src B.src := by
   ext x y
-  simp only [Xtilt,of_apply,hadamard_apply,submatrix_apply,tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply,tilt]
+  simp only [Xtilt,of_apply,hadamard_apply,submatrix_apply,tensor_apply,tilt]
   by_cases h : B.K beta x y = 0
   · simp [h]
   congr 1
@@ -96,10 +96,10 @@ theorem K_lower :
     (Fintype.card I : ℝ) * (Fintype.card I * (rowWeight beta / 5)^n) ≤ total (B.K beta) := by
   have p := kernel_lower (by decide : 0 < 1)
   rw [Nat.cast_one,mul_one] at p
-  have h := tensor_le (flat_psd (div_nonneg (row_pos beta_pos.le).le (by norm_num))) p n
+  have h := tensor_le (flat_psd (div_nonneg (rowWeight_pos beta_pos.le).le (by norm_num))) p n
   rw [tensor_flat] at h
   have t := total_le (A := flat _ ((rowWeight beta/5)^n)) (B := B.K beta) (h.submatrix B.label)
-  simpa only [total,flat, Matrix.replicateRow_apply,of_apply,sum_const,card_univ,nsmul_eq_mul] using t
+  simpa only [total,flat_apply,of_apply,sum_const,card_univ,nsmul_eq_mul] using t
 
 theorem X_upper {u : ℝ} (hu : 1 ≤ u) (hu' : u ≤ 2) :
     total (B.Xtilt u) ≤ Fintype.card I * rowWeight (beta*u)^n := by

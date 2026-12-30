@@ -59,18 +59,16 @@ theorem kernel_lower (hd : 0 < d) :
     (kernel d beta - flat _ (rowWeight beta / (5*d))).PosSemidef := by
   have hd' : (0 : ℝ) < d := by exact_mod_cast hd
   let : NeZero d := ⟨hd.ne'⟩
-  have h := (Matrix.PosSemidef.one (n := Site) (R := ℝ)).submatrix (@Prod.fst Site (Fin d)) |>.hadamard
+  have h := (IdK_psd Site).submatrix (@Prod.fst Site (Fin d)) |>.hadamard
     ((variance (Fin d)).submatrix Prod.snd)
   convert h.add ((P_psd.submatrix Prod.fst).smul (by positivity : 0 ≤ 1/(d : ℝ))) using 1
   ext ⟨i,u⟩ ⟨j,v⟩
   by_cases a : i = j <;> by_cases b : u = v <;>
-    simp [kernel, P, IdK, layer, flat, Matrix.replicateRow_apply, a, b] <;> field_simp <;> ring
+    simp [kernel, P, IdK, layer, a, b] <;> field_simp <;> ring
 
 theorem kernel_psd (hd : 0 < d) : (kernel d beta).PosSemidef := by
   have hr : 0 < rowWeight beta := by unfold rowWeight; linarith [beta_pos]
   simpa using (kernel_lower hd).add (flat_psd (by positivity : 0 ≤ rowWeight beta / (5*d)))
-
-theorem row_pos {z : ℝ} (hz : 0 ≤ z) : 0 < rowWeight z := by unfold rowWeight; linarith
 
 theorem kernel_order (hd : 0 < d) {x y : ℝ} (h : x ≤ y) :
     (rowWeight y • kernel d x - rowWeight x • kernel d y).PosSemidef := by
@@ -81,8 +79,8 @@ theorem kernel_order (hd : 0 < d) {x y : ℝ} (h : x ≤ y) :
 
 theorem kernel_psd_of_le (hd : 0 < d) {x : ℝ} (hx : 0 ≤ x) (h : x ≤ beta) :
     (kernel d x).PosSemidef := by
-  have hr := row_pos beta_pos.le
-  have e := (kernel_order hd h).add ((kernel_psd hd).smul (row_pos hx).le)
+  have hr := rowWeight_pos beta_pos.le
+  have e := (kernel_order hd h).add ((kernel_psd hd).smul (rowWeight_pos hx).le)
   rw [sub_add_cancel] at e
   simpa only [smul_smul, inv_mul_cancel₀ hr.ne', one_smul] using e.smul (inv_nonneg.mpr hr.le)
 
@@ -90,7 +88,7 @@ theorem tensor_order (hd : 0 < d) {x : ℝ} (hx : 1/2 ≤ x) (h : x ≤ beta) (n
     (rowWeight x ^ n • tensor (kernel d (1/2)) n -
       (2 : ℝ)^n • tensor (kernel d x) n).PosSemidef := by
   have h' := (kernel_psd_of_le hd (by linarith : 0 ≤ x) h).smul
-    (row_pos (by norm_num : (0 : ℝ) ≤ 1/2)).le
+    (rowWeight_pos (by norm_num : (0 : ℝ) ≤ 1/2)).le
   have p := tensor_le h' (kernel_order hd hx) n
   rwa [tensor_smul, tensor_smul, show rowWeight (1/2) = 2 by norm_num [rowWeight]] at p
 

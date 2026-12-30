@@ -23,6 +23,10 @@ namespace TruthMines.Core.Combinatorics.PentagonKernel
 def beta := (Real.sqrt 5 - 1)/2
 def rowWeight (x : ℝ) := 1 + 2*x
 
+theorem rowWeight_pos {z : ℝ} (hz : 0 ≤ z) : 0 < rowWeight z := by
+  unfold rowWeight
+  linarith
+
 theorem beta_sq : beta^2 = 1 - beta := by
   unfold beta
   nlinarith [Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 5)]
@@ -55,7 +59,7 @@ theorem P_psd : P.PosSemidef := by
   apply from_square _ (show 0 < 2-beta by linarith [beta_ub])
   intro i j
   fin_cases i <;> fin_cases j <;>
-    norm_num [Fin.sum_univ_succ, P, IdK, Matrix.one_apply, neighbors, SimpleGraph.adjMatrix_apply, rowWeight, flat, Matrix.replicateRow_apply, near_iff_add, Fin.reduceFinMk] <;>
+    norm_num [Fin.sum_univ_succ, P, IdK, Matrix.one_apply, neighbors, SimpleGraph.adjMatrix_apply, rowWeight, flat_apply, near_iff_add, Fin.reduceFinMk] <;>
     linarith only [beta_sq]
 
 theorem W_psd : W.PosSemidef := by
@@ -78,9 +82,9 @@ theorem signed_bound {a : ℝ} (ha : 1 ≤ a) (ha' : a ≤ 2) :
   · rw [signed, sub_sub_cancel]
     exact W_psd.smul (by linarith)
   · have hh : 0 ≤ 2-beta*a := by nlinarith [beta_ub, beta_pos]
-    convert ((Matrix.PosSemidef.one (n := Site) (R := ℝ)).smul hh).add (W_dual.smul (show 0 ≤ a by linarith)) using 1
-    ext i j
-    by_cases h : i = j <;> simp [signed, rowWeight, IdK, h]
+    convert ((IdK_psd Site).smul hh).add (W_dual.smul (show 0 ≤ a by linarith)) using 1
+    ext
+    simp [signed, rowWeight]
     ring
 
 theorem signed_same (a : ℝ) (i : Site) : signed a i i = 1 := by
@@ -98,10 +102,10 @@ theorem neighbors_pos (i j : Site) : 0 ≤ neighbors i j := by
   split <;> norm_num
 
 theorem neighbors_row (i : Site) : ∑ j, neighbors i j = 2 := by
-  simp only [neighbors, SimpleGraph.adjMatrix_apply,sum_boole]
-  norm_cast
-  revert i
-  decide
+  simpa [neighbors, Matrix.mulVec, dotProduct, Function.const] using
+    (SimpleGraph.adjMatrix_mulVec_const_apply
+      (G := SimpleGraph.cycleGraph 5) (a := (1 : ℝ)) (v := i)).trans
+        (by rw [SimpleGraph.cycleGraph_degree_three_le]; norm_num)
 
 theorem neighbors_bound : Sandwich neighbors ((2 : ℝ) • IdK Site) :=
   regular neighbors_eq neighbors_pos neighbors_row

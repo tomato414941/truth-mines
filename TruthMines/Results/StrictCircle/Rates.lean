@@ -52,9 +52,9 @@ private theorem tilted (h : 1 ≤ u) :
     refine le_trans (div_le_self (by linarith) h) ?_
     unfold rowWeight
     nlinarith
-  have t := row_pos q.le
-  have s := row_pos (mul_pos q p).le
-  have w := row_pos (div_pos q p).le
+  have t := rowWeight_pos q.le
+  have s := rowWeight_pos (mul_pos q p).le
+  have w := rowWeight_pos (div_pos q p).le
   have g : rowWeight (beta*u)*rowWeight (beta/u)/rowWeight beta ^ 2 ≤ 1+(u-1)^2 := by
     rw [div_le_iff₀ (by positivity),e]
     linarith [mul_le_mul_of_nonneg_right a (sq_nonneg (u-1))]
@@ -86,7 +86,7 @@ theorem log_X (a : 1 ≤ u) (b : u ≤ 2*beta) :
     log (total (B.Xtilt u)) ≤ log (Fintype.card I) + n*log (rowWeight (beta*u)) := by
   have p := zero_lt_one.trans_le a
   have t := log_le_log (B.X_pos p) (B.X_upper a (by linarith [beta_ub]))
-  have q := row_pos (mul_pos beta_pos p).le
+  have q := rowWeight_pos (mul_pos beta_pos p).le
   rwa [log_mul (Nat.cast_pos.mpr Fintype.card_pos).ne' (by positivity),log_pow] at t
 
 theorem log_Y (a : 1 ≤ u) (b : u ≤ 2*beta) :
@@ -95,12 +95,12 @@ theorem log_Y (a : 1 ≤ u) (b : u ≤ 2*beta) :
   have e := div_pos beta_pos p
   have t := log_le_log (B.K_pos e.le) (B.K_upper ((le_div_iff₀ p).mpr (by linarith))
     (div_le_self beta_pos.le a))
-  have q := row_pos e.le
+  have q := rowWeight_pos e.le
   rwa [log_mul (Nat.cast_pos.mpr Fintype.card_pos).ne' (by positivity),log_pow] at t
 
 theorem log_T :
     2*log (Fintype.card I) + n*(log (rowWeight beta) - log 5) ≤ log (total (B.K beta)) := by
-  have q := row_pos beta_pos.le
+  have q := rowWeight_pos beta_pos.le
   have p : (0:ℝ) < Fintype.card I := Nat.cast_pos.mpr Fintype.card_pos
   have t := log_le_log (by positivity) B.K_lower
   rw [log_mul p.ne' (by positivity),log_mul p.ne' (by positivity),log_pow,
@@ -110,7 +110,7 @@ theorem log_T :
 theorem log_Z :
     4*log (total B.Z) ≤ 3*log (Fintype.card I) + log #B.outputs + 4*(n*log (rowWeight beta)) := by
   have e : (0:ℝ) < #B.outputs := Nat.cast_pos.mpr (card_pos.mpr B.outputs_pos)
-  have q := row_pos beta_pos.le
+  have q := rowWeight_pos beta_pos.le
   have p : (0:ℝ) < Fintype.card I := Nat.cast_pos.mpr Fintype.card_pos
   have t := log_le_log (pow_pos B.Z_pos 4) B.Z_upper
   rw [log_pow,log_mul (by positivity) (by positivity),log_pow,log_mul e.ne' (by positivity),

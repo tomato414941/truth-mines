@@ -41,7 +41,7 @@ theorem token_nonneg (f : Input d a n → Output d b n) (x y : Input d a n) :
 
 theorem marked_entry (hf : Reflects f) (x y : Input d a n) :
     tokenTerm f x y ≤ weight f x * markedTest f x y * weight f y := by
-  simp only [tokenTerm, markedTest, submatrix_apply, embed, blocked_apply, of_apply, tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply]
+  simp only [tokenTerm, markedTest, submatrix_apply, embed, blocked_apply, of_apply, tensor_apply]
   split
   next hc =>
     rw [ite_eq_left (hf x y hc).1]
@@ -72,7 +72,7 @@ theorem marked_bound (hd : 0 < d) (hf : Reflects f) :
 def rate (d : ℕ) : ℝ := width d * rowWeight beta
 
 theorem rate_pos (hd : 0 < d) : 0 < rate d :=
-  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (row_pos beta_pos.le)
+  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (rowWeight_pos beta_pos.le)
 
 theorem saving (hd : 100 ≤ d) : 2*price d*(101/100) ≤ 99/100*rate d := by
   have he : (100 : ℝ) ≤ d := by exact_mod_cast hd

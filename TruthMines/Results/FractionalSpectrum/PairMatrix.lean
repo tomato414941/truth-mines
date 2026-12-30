@@ -68,9 +68,8 @@ def hitsMatrix (d : ℕ) : Mat (Oriented d) :=
   (IdK (Token d)).submatrix Prod.fst Prod.fst +
     (1/100 : ℝ) • mix (IdK (Token d)) Prod.fst Prod.snd 1
 
-theorem hits_psd (d : ℕ) : (hitsMatrix d).PosSemidef := by
-  let : DecidableEq (Token d) := fun a b => Classical.propDecidable (a = b)
-  exact ((Matrix.PosSemidef.one (n := _) (R := ℝ)).submatrix _).add ((mix_psd (Matrix.PosSemidef.one (n := _) (R := ℝ)) _ _ _).smul (by norm_num))
+theorem hits_psd (d : ℕ) : (hitsMatrix d).PosSemidef :=
+  ((IdK_psd _).submatrix _).add ((mix_psd (IdK_psd _) _ _ _).smul (by norm_num))
 
 theorem price_pos (hd : 0 < d) : 0 < price d := by unfold price; positivity
 
@@ -94,7 +93,7 @@ private theorem centered_bound (hd : 0 < d) :
     (by norm_num : (0 : ℝ) ≤ 427/400)
   convert ((r.add s).add t).add (flat_psd he) using 1
   ext p q
-  simp only [major, price, hitsMatrix, residual, withFlip, mix, centered, flat, Matrix.replicateRow_apply,
+  simp only [major, price, hitsMatrix, residual, withFlip, mix, centered, flat_apply,
     of_apply, submatrix_apply, hadamard_apply, Matrix.smul_apply, smul_eq_mul,
     Matrix.add_apply, Matrix.sub_apply, IdK_pair, Prod.fst_swap, Prod.snd_swap]
   field_simp

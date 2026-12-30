@@ -104,7 +104,7 @@ theorem output_bound (hd : 3 ≤ d) {f : Input d a n → Output d b n} (hf : Ref
     simpa only [total, vol, card_univ, nsmul_eq_mul] using
       sum_le_card_nsmul univ _ _ (fun x _ => half_row hd hf x)
   apply le_of_mul_le_mul_left _ (by positivity : (0 : ℝ) < 2^n)
-  have hr := row_pos (by linarith : 0 ≤ z)
+  have hr := rowWeight_pos (by linarith : 0 ≤ z)
   refine (sample_order (by omega) f hz hz').trans
     ((mul_le_mul_of_nonneg_left h (pow_nonneg hr.le _)).trans (le_of_eq ?_))
   simp only [mul_pow]

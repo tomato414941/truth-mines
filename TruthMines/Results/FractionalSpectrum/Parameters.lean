@@ -24,10 +24,10 @@ def outRate (d : ℕ) (u : ℝ) := width d * rowWeight (beta/u)
 def tokenRate (d : ℕ) := 99/100 * rate d
 
 theorem inRate_pos (hd : 0 < d) (hu : 0 < u) : 0 < inRate d u :=
-  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (row_pos (mul_pos beta_pos hu).le)
+  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (rowWeight_pos (mul_pos beta_pos hu).le)
 
 theorem outRate_pos (hd : 0 < d) (hu : 0 < u) : 0 < outRate d u :=
-  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (row_pos (div_pos beta_pos hu).le)
+  mul_pos (Nat.cast_pos.mpr (width_pos hd)) (rowWeight_pos (div_pos beta_pos hu).le)
 
 theorem tokenRate_pos (hd : 0 < d) : 0 < tokenRate d :=
   mul_pos (by norm_num) (rate_pos hd)

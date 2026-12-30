@@ -1,6 +1,5 @@
 module
 
-public import TruthMines.Core.Combinatorics.Pentagon
 public import TruthMines.Results.StrictCircle.Barrier
 public import TruthMines.Results.LexicographicSpectrum.Catalyst
 import Mathlib.Tactic.FieldSimp
@@ -15,7 +14,7 @@ of every positive integer up to j. -/
 @[expose] public noncomputable section
 
 open scoped Classical
-open Finset TruthMines.Core.Combinatorics.Pentagon TruthMines.Results.FractionalSpectrum TruthMines.Results.GraphSpectrum Filter Topology
+open Finset TruthMines.Results.GraphSpectrum Filter Topology
 namespace TruthMines.Results.StrictCircle
 
 open TruthMines.Results.LexicographicSpectrum TruthMines.Results.LexicographicSpectrum.FiniteGraphs

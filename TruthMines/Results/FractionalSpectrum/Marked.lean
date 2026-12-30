@@ -27,20 +27,19 @@ def test (d : ℕ) : Mat (Marked d) := of fun x y =>
 def limit (d : ℕ) : Mat (Marked d) := of fun x y => IdK _ x.1 y.1 * major d x.2 y.2
 
 theorem test_bound (hd : 0 < d) : Sandwich (test d) (limit d) := by
-  let : DecidableEq Site := fun a b => Classical.propDecidable (a = b)
   let f := @Prod.fst Site (Oriented d)
   let g := @Prod.snd Site (Oriented d)
-  have h := ((Matrix.PosSemidef.one (n := Site) (R := ℝ)).submatrix f).hadamard ((pair_bound hd).submatrix g)
-  have hp := ((Matrix.PosSemidef.one (n := Site) (R := ℝ)).submatrix f).hadamard ((hits_psd d).submatrix g)
+  have h := ((IdK_psd Site).submatrix f).hadamard ((pair_bound hd).submatrix g)
+  have hp := ((IdK_psd Site).submatrix f).hadamard ((hits_psd d).submatrix g)
   have hb : 0 ≤ beta / d := div_nonneg beta_pos.le (Nat.cast_nonneg _)
   constructor
   · convert h.add ((neighbors_bound.1.submatrix f).smul hb) using 1
     ext
-    simp [f,g,test,limit,flat, Matrix.replicateRow_apply]
+    simp [f,g,test,limit]
     ring
   · convert ((h.add hp).add hp).add ((neighbors_bound.2.submatrix f).smul hb) using 1
     ext
-    simp [f,g,test,limit,flat, Matrix.replicateRow_apply]
+    simp [f,g,test,limit]
     ring
 
 theorem IdK_nonneg {I : Type} (x y : I) : 0 ≤ IdK I x y := by

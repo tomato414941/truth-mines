@@ -29,7 +29,7 @@ variable (f : Input d a n → Output d b n)
 theorem sparse_apply (x y : Input d a n) :
     sparse f x y = if x.1 = y.1 then
       ∏ i, limit d (mark f x i) (mark f y i) else 0 := by
-  simp only [sparse,submatrix_apply,blocked_apply,embed,tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply]
+  simp only [sparse,submatrix_apply,blocked_apply,embed,tensor_apply]
 
 theorem sparse_nonneg (x y : Input d a n) : 0 ≤ sparse f x y := by
   rw [sparse_apply]

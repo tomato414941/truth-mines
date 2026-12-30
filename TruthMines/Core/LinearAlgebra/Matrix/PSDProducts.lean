@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Analysis.Matrix.Order
-public import TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.Defs
+public import TruthMines.Core.LinearAlgebra.Matrix.TensorPower
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
@@ -22,12 +22,20 @@ variable {I J : Type} {A B C D : Mat I}
 
 /-- Constant-entry matrix, in Mathlib row-replication coordinates. -/
 abbrev flat (I : Type) (c : ℝ) : Mat I := Matrix.replicateRow I (fun _ : I => c)
-/-- Repeated-factor specialization of the existing finite Kronecker family. -/
+/-- Natural-number slot count for the shared tensor power. -/
 abbrev tensor (A : Mat I) (n : ℕ) : Mat (Fin n → I) :=
-  TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker (fun _ : Fin n => A)
+  TruthMines.Core.LinearAlgebra.TensorPower.tmat (Fin n) A
 
 /-- Native identity matrix. -/
 abbrev IdK (I : Type) : Mat I := 1
+
+theorem IdK_psd (I : Type) : (IdK I).PosSemidef :=
+  Matrix.PosSemidef.one (n := I) (R := ℝ)
+
+theorem flat_apply (I : Type) (c : ℝ) (i j : I) : flat I c i j = c := rfl
+
+theorem tensor_apply (A : Mat I) (n : ℕ) (x y : Fin n → I) :
+    tensor A n x y = ∏ i, A (x i) (y i) := rfl
 
 def Sandwich (A B : Mat I) := (B-A).PosSemidef ∧ (B+A).PosSemidef
 
@@ -35,7 +43,7 @@ theorem flat_psd {c : ℝ} (hc : 0 ≤ c) : (flat I c).PosSemidef := by
   let f : I → Unit := fun _ => ()
   convert (PosSemidef.one (n := Unit) (R := ℝ)).submatrix f |>.smul hc using 1
   ext i j
-  simp [flat, Matrix.replicateRow_apply, f]
+  simp [f]
 
 theorem Sandwich.pull (h : Sandwich A B) (f : J → I) :
     Sandwich (A.submatrix f f) (B.submatrix f f) := ⟨h.1.submatrix f, h.2.submatrix f⟩
@@ -61,26 +69,26 @@ theorem Sandwich.power (h : Sandwich A B) (n : ℕ) :
     constructor
     · convert (PosSemidef.zero (n := (Fin 0 → I)) (R := ℝ)) using 1
       ext
-      simp [tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply]
+      simp [tensor_apply]
     · convert (flat_psd (I := (Fin 0 → I)) (by norm_num : (0 : ℝ) ≤ 2)) using 1
       ext
-      simp [tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply, flat, Matrix.replicateRow_apply]
+      simp [tensor_apply]
       norm_num
   | succ n ih =>
     convert (h.pull fun x : (Fin (n+1) → I) => x 0).times
       (ih.pull fun x i => x i.succ) using 1 <;> ext x y <;>
-      simp only [tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply, Fin.prod_univ_succ, hadamard_apply, submatrix_apply]
+      simp only [tensor_apply, Fin.prod_univ_succ, hadamard_apply, submatrix_apply]
 
 theorem tensor_psd (h : A.PosSemidef) (n : ℕ) : (tensor A n).PosSemidef := by
   induction n with
   | zero =>
     convert (flat_psd (I := (Fin 0 → I)) (show (0 : ℝ) ≤ 1 by norm_num)) using 1
-    ext; simp [tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply,flat, Matrix.replicateRow_apply]
+    ext; simp [tensor_apply]
   | succ n ih =>
     convert (h.submatrix fun x : (Fin (n+1) → I) => x 0).hadamard
       (ih.submatrix fun (x : (Fin (n+1) → I)) i => x i.succ) using 1
     ext x y
-    simp only [tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply, Fin.prod_univ_succ, hadamard_apply, submatrix_apply]
+    simp only [tensor_apply, Fin.prod_univ_succ, hadamard_apply, submatrix_apply]
 
 theorem tensor_le (ha : A.PosSemidef) (h : (B-A).PosSemidef) (n : ℕ) :
     (tensor B n - tensor A n).PosSemidef := by
@@ -89,13 +97,12 @@ theorem tensor_le (ha : A.PosSemidef) (h : (B-A).PosSemidef) (n : ℕ) :
 
 theorem tensor_smul (A : Mat I) (n : ℕ) (c : ℝ) :
     tensor (c • A) n = c^n • tensor A n := by
-  ext
-  simp [tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply, prod_mul_distrib]
+  simpa [tensor] using TruthMines.Core.LinearAlgebra.TensorPower.tmat_smul (Fin n) c A
 
 theorem tensor_flat (I : Type) (n : ℕ) (c : ℝ) :
     tensor (flat I c) n = flat _ (c^n) := by
   ext
-  simp [tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply, flat, Matrix.replicateRow_apply]
+  simp [tensor_apply]
 
 variable [Fintype I]
 
@@ -134,7 +141,7 @@ theorem form_IdK (x : I → ℝ) : form (IdK I) x = ∑ i, x i ^ 2 := by
   simp [form, IdK, Matrix.one_apply, mul_ite, ite_mul, sq]
 
 theorem form_flat (c : ℝ) (x : I → ℝ) : form (flat I c) x = c * (∑ i, x i) ^ 2 := by
-  simp only [form, flat, Matrix.replicateRow_apply, sq, sum_mul, mul_sum]
+  simp only [form, flat_apply, sq, sum_mul, mul_sum]
   apply sum_congr rfl
   intro i _
   apply sum_congr rfl
@@ -158,7 +165,7 @@ theorem variance (I : Type) [Fintype I] [Nonempty I] :
     (IdK I - flat I (1 / Fintype.card I)).PosSemidef := by
   apply psd
   · intro i j
-    simp [IdK, Matrix.one_apply, flat, Matrix.replicateRow_apply, eq_comm]
+    simp [IdK, Matrix.one_apply, eq_comm]
   intro x
   rw [form_sub, form_IdK, form_flat, sub_nonneg, div_mul_eq_mul_div, one_mul]
   have h : (0 : ℝ) < Fintype.card I := Nat.cast_pos.mpr Fintype.card_pos
@@ -202,7 +209,9 @@ theorem regular {A : Mat I} {r : ℝ}
     nlinarith [mul_nonneg (hp i j) (sq_nonneg (a+b))]
 
 theorem tensor_IdK (I : Type) (n : ℕ) : tensor (IdK I) n = IdK _ := by
+  let : DecidableEq I := fun a b => Classical.propDecidable (a = b)
+  convert (TruthMines.Core.LinearAlgebra.TensorPower.tmat_one (d := Fin n) (ι := I) (R := ℝ)) using 1
   ext x y
-  simp [tensor, TruthMines.Core.NumberTheory.Transcendence.MatrixApprox.piKronecker_apply, IdK, Matrix.one_apply, prod_boole, funext_iff]
+  simp [IdK, Matrix.one_apply]
 
 end TruthMines.Core.LinearAlgebra.PSDProducts

@@ -85,7 +85,7 @@ theorem schedule_lower (hd : 0 < d) : (schedule d - flat _ 1).PosSemidef := by
   have : Nonempty (Color d) := Fintype.card_pos_iff.mp (hc.symm ▸ hw)
   convert ((variance (Color d)).submatrix shade).smul h.le using 1
   ext
-  simp only [schedule,Matrix.sub_apply,Matrix.smul_apply,smul_eq_mul,submatrix_apply,flat, Matrix.replicateRow_apply,
+  simp only [schedule,Matrix.sub_apply,Matrix.smul_apply,smul_eq_mul,submatrix_apply,flat_apply,
     hc, mul_sub]
   field_simp
 
