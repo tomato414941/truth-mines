@@ -47,7 +47,7 @@ the linear complexity bound holds at every length.
 
 Use a free ultrafilter on scales $n$. In the exceptional case choose
 scales with a linear bound at length $4n$ for that entry. Work in the
-[field](Scale.lean) of real sequences of at most exponential growth
+[field](../../Core/NumberTheory/Transcendence/Arith/Scale/SampledResidue.lean) of real sequences of at most exponential growth
 modulo errors smaller than every exponential. It contains the real
 constants and the field $M$ of [rational blocks](Blocks.lean), represented
 by sequences of logarithmic height $O(n)$.
