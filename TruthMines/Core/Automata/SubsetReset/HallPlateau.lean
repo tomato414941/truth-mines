@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.TripleRendezvous.Deficiency
+public import TruthMines.Core.Automata.SubsetReset.HallDeficiency
 
 /-!
 # The cost of the remaining decreases in Hall deficiency
@@ -17,9 +17,7 @@ estimate of Gonze and Jungers with an arbitrary starting time.
 open TruthMines.Core.Automata
 open Finset Module
 
-open TruthMines.Core.Automata.SubsetReset
-
-namespace TruthMines.Results.TripleRendezvous
+namespace TruthMines.Core.Automata.SubsetReset
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q]
 
@@ -187,4 +185,4 @@ theorem high_corank_bound [Nonempty Q] (hsync : A.IsSynchronizing)
   have hu := time_from_deficiency hsync hn h L
   linarith
 
-end TruthMines.Results.TripleRendezvous
+end TruthMines.Core.Automata.SubsetReset

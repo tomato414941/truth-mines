@@ -50,7 +50,7 @@ erase it. If it has two, they form an edge of $E_{B+n}$. Giving weight
 two to isolated vertices and one to the others makes every such preimage
 have weight two. Differences of translates of this weight vector through
 time $n$ span the differences for all words
-([Plateau.lean](Plateau.lean)). A reset into $F$ gives weight at least
+([Krylov.lean](../../Core/Automata/Krylov.lean)). A reset into $F$ gives weight at least
 $n>2$, a contradiction.
 
 **Prices.** Pick positive integers $D,b,m$ satisfying
@@ -185,7 +185,7 @@ of $v$, and every other nonempty fiber is a singleton.
 
 #### The cost of the remaining deficiency levels
 
-[Deficiency.lean](Deficiency.lean) and [Plateau.lean](Plateau.lean) give a
+[Deficiency.lean](../../Core/Automata/SubsetReset/HallDeficiency.lean) and [Plateau.lean](../../Core/Automata/SubsetReset/HallPlateau.lean) give a
 discrete proof of the estimate from the synchronizing probability method of
 Gonze and Jungers. For $t\le T$, maximize the total nonnegative mass on $Q$
 subject to a cap of two on each vertex and on the sum at each edge of $E_t$.
@@ -222,7 +222,7 @@ Let $t=T-(2L+n+3P)$, treating negative values separately by a linear bound.
 Write $m$ for the involution interchanging the two inputs in each double
 fiber and fixing the singletons.
 
-[ShortImages.lean](ShortImages.lean) proves that each $X=Ru$ for
+[ShortImages.lean](../../Core/Automata/ReachablePairs/PairedImages.lean) proves that each $X=Ru$ for
 $|u|\le 2P$ satisfies two bounds, with $e=2r$.
 
 1. At most $e$ states have their entire fiber disjoint from $X$, by applying
@@ -245,7 +245,7 @@ one of its members is an internal neighbor of $x$. This costs at most
 $3en$ edges, and likewise at the other endpoint. This also accounts for
 singleton fibers. The only other possible collision sends both endpoints
 to their mates. Call the edges with $(m(x),m(y))\in G$ *complementary*.
-[Projection.lean](Projection.lean) bounds the remaining edges by $d^2$,
+[Projection.lean](../../Core/Combinatorics/PairedFiberAgreement/Projection.lean) bounds the remaining edges by $d^2$,
 one per ordered pair of double fibers.
 
 #### Why there are few complementary edges
@@ -253,7 +253,7 @@ one per ordered pair of double fibers.
 By [FiniteRelationCounting.lean](../../Core/Combinatorics/FiniteRelationCounting.lean), we can discard at most $4hn$ ordered
 complementary edges and retain an induced core $C$ of minimum complementary
 degree $2h$. Choose $5e<h$. Say $X$ and $Y$ agree if there is no $x\in C$
-with $x\in X$ and $m(x)\in Y$. [Agreement.lean](Agreement.lean) proves
+with $x\in X$ and $m(x)\in Y$. [Agreement.lean](../../Core/Combinatorics/PairedFiberAgreement/Agreement.lean) proves
 that this is an equivalence relation on the short images. In fact, a single
 disagreement forces at least $h$ reverse disagreements. Among the $2h$
 core neighbors of $x$, outside the missed fibers and the internal neighbors
@@ -270,7 +270,7 @@ than $n/b$ in the remaining ground set, then delete its neighbors. The
 cross counts guarantee a choice retaining at least a $1/b$ fraction. Each
 retained set loses at most $e$ points per step.
 
-[Containers.lean](Containers.lean) compares words of length at most $P$
+[Containers.lean](../../Core/Automata/ReachablePairs/PairedContainers.lean) compares words of length at most $P$
 by agreement of their images after **every** common continuation of length
 at most $P-i$. For $i=0$ there are at most $K$ classes, since disjoint
 records force $h^2$ cross edges after some continuation, and these pull

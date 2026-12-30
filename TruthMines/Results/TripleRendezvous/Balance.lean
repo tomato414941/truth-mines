@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.TripleRendezvous.ReachablePairs
-public import TruthMines.Results.TripleRendezvous.Plateau
+public import TruthMines.Core.Automata.ReachablePairs.PairedBounds
+public import TruthMines.Core.Automata.SubsetReset.HallPlateau
 public import TruthMines.Core.Automata.ReachablePairs.Scales
 
 /-!

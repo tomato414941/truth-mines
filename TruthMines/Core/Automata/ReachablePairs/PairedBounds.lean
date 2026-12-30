@@ -1,9 +1,9 @@
 module
 
 public import TruthMines.Core.Automata.ReachablePairs.Basic
-public import TruthMines.Results.TripleRendezvous.Containers
-public import TruthMines.Results.TripleRendezvous.Projection
-public import TruthMines.Results.TripleRendezvous.ShortImages
+public import TruthMines.Core.Automata.ReachablePairs.PairedContainers
+public import TruthMines.Core.Combinatorics.PairedFiberAgreement.Projection
+public import TruthMines.Core.Automata.ReachablePairs.PairedImages
 
 /-!
 # Counting pairs reachable from the image of a short word
@@ -17,7 +17,7 @@ bound gives the estimate for low corank.
 
 @[expose] public section
 
-open TruthMines.Core.Automata TruthMines.Core.Automata.ReachablePairs
+open TruthMines.Core.Automata
 open Finset
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
@@ -26,7 +26,9 @@ open scoped Classical
 
 open TruthMines.Core.Automata.SubsetReset
 
-namespace TruthMines.Results.TripleRendezvous
+open TruthMines.Core.Combinatorics.PairedFiberAgreement
+
+namespace TruthMines.Core.Automata.ReachablePairs
 
 variable {Q α : Type*} [DecidableEq Q] {A : Automaton Q α} {R : Finset Q} {t : ℕ}
 
@@ -59,7 +61,7 @@ lemma reachable_upper
   have dsymm : ∀ ⦃x y⦄, complementary G m x y → complementary G m y x :=
     fun _ _ he => ⟨gsymm he.1, gsymm he.2⟩
   obtain ⟨C, hdeg, hd⟩ := exists_core dsymm (2*h)
-  have hc : Core (A.AreMergedWithin t) m C e h := by
+  have hc : TruthMines.Core.Combinatorics.PairedFiberAgreement.Core (A.AreMergedWithin t) m C e h := by
     refine ⟨hm, fun _ _ => A.areMergedWithin_symm, hsmall, fun x hx => ?_⟩
     refine (hdeg x hx).trans (card_le_card ?_)
     intro y hy
@@ -109,4 +111,4 @@ theorem low_corank_bound [Nonempty Q] (hsync : A.IsSynchronizing)
   rw [he] at hu
   exact (hl.trans hu).trans (le_of_eq (by ring))
 
-end TruthMines.Results.TripleRendezvous
+end TruthMines.Core.Automata.ReachablePairs

@@ -5,7 +5,7 @@ public import TruthMines.Core.Combinatorics.FiniteRelationCounting
 /-!
 # Agreement on a dense part of the complementary edges
 
-Pair the inputs of each two-element fiber of a fixed word, fixing the singletons.
+Use an involution to pair the inputs of each two-element fiber, fixing the singletons.
 Two edges are complementary if swapping both endpoints with their mates sends
 one edge to the other. We study sets which meet almost every fiber and have small
 internal degree. In the high minimum-degree part of the complementary edges, a
@@ -21,7 +21,7 @@ open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
-namespace TruthMines.Results.TripleRendezvous
+namespace TruthMines.Core.Combinatorics.PairedFiberAgreement
 
 variable {Q : Type*} [Fintype Q] [DecidableEq Q]
 
@@ -169,4 +169,4 @@ lemma agree_of_cross (hc : Core E m C e h) (hx : Sparse E m e X) (hy : Sparse E 
 
 end Core
 
-end TruthMines.Results.TripleRendezvous
+end TruthMines.Core.Combinatorics.PairedFiberAgreement

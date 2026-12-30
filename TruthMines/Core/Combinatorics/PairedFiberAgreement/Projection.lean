@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.Combinatorics.FiniteRelationCounting
-public import TruthMines.Results.TripleRendezvous.Agreement
+public import TruthMines.Core.Combinatorics.PairedFiberAgreement.Agreement
 
 /-!
 # Projection onto two-element fibers
@@ -20,7 +20,7 @@ open scoped Classical
 
 open TruthMines.Core.Combinatorics.FiniteRelationCounting
 
-namespace TruthMines.Results.TripleRendezvous
+namespace TruthMines.Core.Combinatorics.PairedFiberAgreement
 
 variable {Q I : Type*} [Fintype Q] [DecidableEq Q] {G E : Q → Q → Prop}
   {m f : Q → Q} {B C U : Finset Q} {e : ℕ}
@@ -149,4 +149,4 @@ lemma complementary_core_bound (hG : ∀ x y, G x y → E x y)
     fun j hj => container_count hG (hU j hj).1 (hU j hj).2
   simpa using sum_le_sum hcnt
 
-end TruthMines.Results.TripleRendezvous
+end TruthMines.Core.Combinatorics.PairedFiberAgreement
