@@ -1,23 +1,17 @@
 module
 
-public import TruthMines.Results.LocalCurvatureSpectrum.Statement
-public import TruthMines.Results.LocalCurvatureSpectrum.OrdinaryMean
+public import TruthMines.Core.RingTheory.LocalHomological.Curvature.Definition
+public import TruthMines.Core.RingTheory.LocalHomological.OrdinaryRateMean
 public import TruthMines.Core.RingTheory.LocalHomological.Iteration
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalCurvatureSpectrum
+namespace TruthMines.Core.RingTheory.LocalHomological.Curvature
 
-open TruthMines.Core.RingTheory.LocalHomological CategoryTheory Filter Finset
+open TruthMines.Core.RingTheory.LocalHomological _root_.CategoryTheory Filter Finset
 open scoped ENNReal Topology
 
 universe u
-
-abbrev growthRoot (b : ℕ → ℕ) (n : ℕ) : ℝ≥0∞ :=
-  (b n : ℝ≥0∞) ^ ((n:ℝ)⁻¹)
-
-abbrev sequenceCurvature (b : ℕ → ℕ) : ℝ≥0∞ :=
-  Filter.limsup (growthRoot b) atTop
 
 /-- Taking the positive nth power recovers the actual natural coefficient. -/
 theorem growthRoot_pow (b : ℕ → ℕ) (n : ℕ) (hn : 0 < n) :
@@ -173,4 +167,4 @@ theorem exists_of_mem {r : ℝ≥0∞} (h : r∈curvatureSpectrum R) (hr0 : r≠
 
 end RatedModule
 
-end TruthMines.Results.LocalCurvatureSpectrum
+end TruthMines.Core.RingTheory.LocalHomological.Curvature

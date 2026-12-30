@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Results.LocalCurvatureSpectrum.CurvatureRate
+public import TruthMines.Core.RingTheory.LocalHomological.Curvature.CurvatureRate
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalCurvatureSpectrum
+namespace TruthMines.Core.RingTheory.LocalHomological.Curvature
 
-open TruthMines.Core.RingTheory.LocalHomological CategoryTheory Filter Finset
+open TruthMines.Core.RingTheory.LocalHomological _root_.CategoryTheory Filter Finset
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 open scoped Topology
 
@@ -172,4 +172,4 @@ theorem rateTheory_vanish (ms : List (RatedModule R))
 
 end MaximalGenerators
 
-end TruthMines.Results.LocalCurvatureSpectrum
+end TruthMines.Core.RingTheory.LocalHomological.Curvature

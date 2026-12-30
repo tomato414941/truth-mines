@@ -1,14 +1,14 @@
 module
 
-public import TruthMines.Results.LocalCurvatureSpectrum.Descending
-public import TruthMines.Results.LocalCurvatureSpectrum.Homogeneous
+public import TruthMines.Core.RingTheory.LocalHomological.Curvature.Descending
+public import TruthMines.Core.RingTheory.LocalHomological.Curvature.Homogeneous
 public import Mathlib.Data.Finset.Sort
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalCurvatureSpectrum
+namespace TruthMines.Core.RingTheory.LocalHomological.Curvature
 
-open TruthMines.Core.RingTheory.LocalHomological CategoryTheory Finset
+open TruthMines.Core.RingTheory.LocalHomological _root_.CategoryTheory Finset
 open TruthMines.Core.RingTheory.LocalHomological.ComplexTensor
 
 universe u
@@ -116,17 +116,7 @@ theorem count_rates (ms : List (RatedModule R)) (hs : ms.Pairwise (fun M N => M.
   have hpos : 0 < H G.e := homogeneous_pos (rates ms) hrates hne _
   have V := (rateTheory_vanish G ms hs).1
   have hvanish : F.value ((G.e:ℤ)+1) (unitCpx R)=0 := V _ (by omega)
-  have hlast : F.value (G.e+1:ℕ) (residueCpx R) ≤ ∑ j∈range (G.e+1), (k.rank (j+1):ℝ)*F.value ((G.e-j:ℕ):ℤ) (unitCpx R) := by
-    have h := F.tensorBound k.freeCpx (unitCpx R) (G.e+1)
-    rw [LengthTheory.tensorUnit_value,F.quasiIso _ _ k.pointCpx k.augmentation] at h
-    rw [sum_range_succ',Nat.cast_zero,sub_zero,Nat.cast_add,Nat.cast_one,
-      hvanish,mul_zero,add_zero] at h
-    apply h.trans
-    apply sum_le_sum
-    intro j hj
-    have hj' : j ≤ G.e := Nat.le_of_lt_succ (mem_range.mp hj)
-    rw [show (G.e:ℤ)+1-((j+1:ℕ):ℤ)=(G.e-j:ℕ) by rw [Nat.cast_sub hj',Nat.cast_add,Nat.cast_one]; ring]
-    exact le_rfl
+  have hlast := TruthMines.Core.RingTheory.LocalHomological.MaximalGenerators.residue_successor_bound F G.e hvanish
   have hv : H (G.e+1) ≤ (G.koszulTotal:ℝ)*((G.e+1:ℕ):ℝ)*(G.residueTotal:ℝ)*H G.e := by
     apply (rateTheory_lower G ms (G.e+1)).trans
     apply hlast.trans
@@ -157,4 +147,4 @@ theorem count_rates (ms : List (RatedModule R)) (hs : ms.Pairwise (fun M N => M.
 
 end MaximalGenerators
 
-end TruthMines.Results.LocalCurvatureSpectrum
+end TruthMines.Core.RingTheory.LocalHomological.Curvature

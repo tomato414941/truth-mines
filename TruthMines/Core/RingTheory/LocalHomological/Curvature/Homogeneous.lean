@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Results.LocalCurvatureSpectrum.Statement
+public import TruthMines.Core.RingTheory.LocalHomological.Curvature.Definition
 public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Data.Nat.Choose.Sum
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalCurvatureSpectrum
+namespace TruthMines.Core.RingTheory.LocalHomological.Curvature
 
 open Finset
 
@@ -117,4 +117,4 @@ theorem homogeneous_count (rs : List ℝ) (hr : ∀ r∈rs, 1 ≤ r) (i : ℕ) :
           exact add_le_add (add_le_add hprev htail) hmono
         _ = _ := by rw [he₂]; ring
 
-end TruthMines.Results.LocalCurvatureSpectrum
+end TruthMines.Core.RingTheory.LocalHomological.Curvature

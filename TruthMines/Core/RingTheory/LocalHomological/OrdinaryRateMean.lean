@@ -4,7 +4,7 @@ public import TruthMines.Core.RingTheory.LocalHomological.BettiMean
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.LocalCurvatureSpectrum
+namespace TruthMines.Core.RingTheory.LocalHomological
 
 open TruthMines.Core.RingTheory.LocalHomological Filter
 open scoped Topology
@@ -65,4 +65,4 @@ theorem exists_envelopeRateMean {b : ℕ → ℝ} (hb : ∀ n, 0 < b n)
     (envelope_SubexpUpper (fun n => (hb n).le) hr hu)
     (envelope_SubexpLower (fun n => (hb n).le) hr hu hl)
 
-end TruthMines.Results.LocalCurvatureSpectrum
+end TruthMines.Core.RingTheory.LocalHomological
