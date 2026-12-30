@@ -18,7 +18,7 @@ namespace PowerTwists
 
 open RationalTwists
 
-open IntegralTwists (box mem_box free_ne_zero)
+open IntegralTwists (box mem_box)
 
 def labels (F : ℤ[X]) (m : ℕ) (D : ℝ) := (twists F m D).image Int.natAbs
 
