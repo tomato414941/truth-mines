@@ -3,7 +3,7 @@ module
 public import Mathlib.Data.Real.Basic
 public import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
+import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 @[expose] public noncomputable section
 
