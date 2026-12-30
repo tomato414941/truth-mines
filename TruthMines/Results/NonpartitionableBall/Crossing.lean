@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.NonpartitionableBall.Signed
-public import TruthMines.Results.ExtremalEmbedding.Reduction
+public import TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 /-!
 # Which faces belong to both halves?
@@ -17,7 +17,7 @@ namespace TruthMines.Results.NonpartitionableBall
 
 open Finset
 
-open IntersectionEmbedding ExtremalEmbedding
+open TruthMines.Core.Combinatorics.ExtremalSetFamily
 open scoped FinsetFamily
 
 variable {X : Type} [DecidableEq X] {C : Finset (Finset X)} {s x y : Finset X} {i : X}

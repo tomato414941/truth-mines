@@ -16,7 +16,7 @@ namespace TruthMines.Results.NonpartitionableBall
 
 open Finset
 
-open IntersectionEmbedding ExtremalEmbedding
+open TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 variable {X : Type} [DecidableEq X] {C : Finset (Finset X)}
 

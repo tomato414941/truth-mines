@@ -1,21 +1,31 @@
 module
 
-public import TruthMines.Results.IntersectionEmbedding.Paths
+public import Mathlib.Combinatorics.SetFamily.Shatter
+public import Mathlib.Data.Finset.SymmDiff
+public import Mathlib.Data.Fintype.Powerset
+import Mathlib.Tactic.Tauto
 
 /-!
-# Extremal classes admit single-coordinate extensions toward the full row
+# Sections and direction edges of shattering-extremal finite families
 
-We use cardinality equality with the shatterer as the definition of extremality.
-Equality passes to every section with some coordinates fixed. In particular
-a section consisting of a row and a minimal strict extension can have only
-one varying coordinate.
+Equality in Pajor's variant of Sauer–Shelah passes to both coordinate
+sections. When the full row belongs to the family, each proper row has
+a one-coordinate extension. Flipping coordinate labels preserves the
+shattered sets in the stated direction. Down-compression produces the
+upper endpoints of edges in a fixed direction; for a nonempty edge
+family extremality persists and VC dimension strictly drops.
+These are the existing finite-family arguments over Mathlib's
+Finset.Shatters, shatterer, vcDim and down-compression.
 -/
 
 @[expose] public section
 
-namespace TruthMines.Results.IntersectionEmbedding
+namespace TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 open Finset
+open scoped FinsetFamily
+
+section Sections
 
 variable {X : Type} [DecidableEq X] {D : Finset (Finset X)}
 
@@ -143,8 +153,10 @@ private theorem distance_one {s t : Finset X}
 
 variable [Fintype X]
 
-theorem canGrow_of_extremal (h : D.card = D.shatterer.card) (hu : univ ∈ D) :
-    CanGrow D := by
+/-- A finite extremal family containing the full row contains a one-coordinate extension
+for every proper row. -/
+theorem grow_of_extremal (h : D.card = D.shatterer.card) (hu : univ ∈ D) :
+    ∀ s ∈ D, s ≠ univ → ∃ x ∉ s, insert x s ∈ D := by
   intro s hs hn
   obtain ⟨t, ht, hm⟩ := exists_min_image (D.filter fun t => s ⊂ t) Finset.card
     ⟨univ, mem_filter.mpr ⟨hu, ssubset_univ_iff.mpr hn⟩⟩
@@ -184,4 +196,54 @@ theorem unflip {X : Type} [DecidableEq X] {D : Finset (Finset X)}
   simp only [mem_inter, mem_symmDiff] at hc ⊢
   tauto
 
-end TruthMines.Results.IntersectionEmbedding
+end Sections
+
+section DirectionEdges
+
+variable {X : Type} [DecidableEq X] {D : Finset (Finset X)} {i : X}
+
+def edges (i : X) (D : Finset (Finset X)) : Finset (Finset X) :=
+  (𝓓 i D).filter fun s => i ∈ s
+
+theorem mem_edges {s : Finset X} : s ∈ edges i D ↔ i ∈ s ∧ s ∈ D ∧ s.erase i ∈ D := by
+  rw [edges, mem_filter, Down.mem_compression]
+  constructor
+  · rintro ⟨h, hi⟩
+    rw [insert_eq_of_mem hi] at h
+    exact ⟨hi, h.resolve_right fun he => he.1 he.2⟩
+  exact fun h => ⟨.inl h.2, h.1⟩
+
+theorem extremal_edges (h : D.card = D.shatterer.card) (i : X) :
+    (edges i D).card = (edges i D).shatterer.card := by
+  have hc : (𝓓 i D).card = (𝓓 i D).shatterer.card := by
+    refine le_antisymm (card_le_card_shatterer _) ?_
+    rw [Down.card_compression, h]
+    exact card_le_card (shatterer_compress_subset_shatterer i D)
+  exact (fixed_sections hc i).1
+
+private theorem lift {s : Finset X} (h : (edges i D).Shatters s) :
+    i ∉ s ∧ D.Shatters (insert i s) := by
+  constructor
+  · intro hi
+    obtain ⟨u, hu, he⟩ := h (empty_subset _)
+    exact notMem_empty i (he ▸ mem_inter.mpr ⟨hi, (mem_edges.mp hu).1⟩)
+  intro t ht
+  obtain ⟨u, hu, he⟩ := h (subset_insert_iff.mp ht)
+  obtain ⟨hi, h₁, h₂⟩ := mem_edges.mp hu
+  by_cases hit : i ∈ t
+  · exact ⟨u, h₁, by rw [insert_inter_of_mem hi, he, insert_erase hit]⟩
+  refine ⟨u.erase i, h₂, ?_⟩
+  rw [insert_inter_of_notMem (notMem_erase i u), inter_erase, he, erase_idem,
+    erase_eq_of_notMem hit]
+
+theorem vcDim_edges_lt (h : (edges i D).Nonempty) : (edges i D).vcDim < D.vcDim := by
+  obtain ⟨s, hs, he⟩ := exists_mem_eq_sup (edges i D).shatterer
+    ⟨∅, mem_shatterer.mpr (shatters_empty.mpr h)⟩ card
+  obtain ⟨hi, hsh⟩ := lift (mem_shatterer.mp hs)
+  have hc := hsh.card_le_vcDim
+  rw [card_insert_of_notMem hi, ← he] at hc
+  exact hc
+
+end DirectionEdges
+
+end TruthMines.Core.Combinatorics.ExtremalSetFamily

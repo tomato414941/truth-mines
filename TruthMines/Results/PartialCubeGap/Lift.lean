@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.PartialCubeGap.Projection
 public import TruthMines.Results.PartialCubeGap.Seed
-public import TruthMines.Results.ExtremalEmbedding.Reduction
+public import TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 /-!
 # An unrestricted set of labels adds to the completion cost
@@ -17,7 +17,7 @@ such an edge. The final projection is an extremal extension of the seed.
 
 namespace TruthMines.Results.PartialCubeGap
 
-open Finset SignedBall AmpleObstruction ExtremalEmbedding
+open Finset SignedBall AmpleObstruction TruthMines.Core.Combinatorics.ExtremalSetFamily
 open scoped FinsetFamily
 
 variable {W : Type} [DecidableEq W] {D : Finset (Finset W)} {i : W}
