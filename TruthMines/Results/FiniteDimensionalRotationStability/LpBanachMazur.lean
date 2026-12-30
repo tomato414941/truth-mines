@@ -20,24 +20,6 @@ namespace TruthMines.Results.FiniteDimensionalRotationStability
 
 /-! ### Basic properties of `banachMazurDist`, `orbitGap`, `orbitDefect` -/
 
-lemma norm_mul_symm_ge_one {𝕂 : Type*} [RCLike 𝕂] {X Y : Type*}
-    [NormedAddCommGroup X] [NormedSpace 𝕂 X]
-    [NormedAddCommGroup Y] [NormedSpace 𝕂 Y]
-    [Nontrivial X] (T : X ≃L[𝕂] Y) :
-    1 ≤ ‖(T : X →L[𝕂] Y)‖ * ‖(T.symm : Y →L[𝕂] X)‖ := by
-  obtain ⟨x, hx⟩ := exists_ne (0 : X)
-  have hxpos : 0 < ‖x‖ := norm_pos_iff.mpr hx
-  have h1 : ‖x‖ ≤ ‖(T.symm : Y →L[𝕂] X)‖ * (‖(T : X →L[𝕂] Y)‖ * ‖x‖) := by
-    calc ‖x‖ = ‖T.symm (T x)‖ := by simp
-      _ ≤ ‖(T.symm : Y →L[𝕂] X)‖ * ‖T x‖ :=
-          ContinuousLinearMap.le_opNorm (T.symm : Y →L[𝕂] X) (T x)
-      _ ≤ ‖(T.symm : Y →L[𝕂] X)‖ * (‖(T : X →L[𝕂] Y)‖ * ‖x‖) :=
-          mul_le_mul_of_nonneg_left
-            (ContinuousLinearMap.le_opNorm (T : X →L[𝕂] Y) x) (norm_nonneg _)
-  have h2 : 1 * ‖x‖ ≤ (‖(T : X →L[𝕂] Y)‖ * ‖(T.symm : Y →L[𝕂] X)‖) * ‖x‖ := by
-    linarith
-  exact le_of_mul_le_mul_right h2 hxpos
-
 lemma banachMazurDist_bddBelow {𝕂 : Type*} [RCLike 𝕂] (X Y : Type*)
     [NormedAddCommGroup X] [NormedSpace 𝕂 X]
     [NormedAddCommGroup Y] [NormedSpace 𝕂 Y] :
@@ -63,19 +45,6 @@ lemma le_banachMazurDist {𝕂 : Type*} [RCLike 𝕂] {X Y : Type*}
   refine le_csInf ⟨_, T₀, rfl⟩ ?_
   rintro d ⟨T, rfl⟩
   exact hc T
-
-lemma banachMazurDist_ge_one {𝕂 : Type*} [RCLike 𝕂] {X Y : Type*}
-    [NormedAddCommGroup X] [NormedSpace 𝕂 X]
-    [NormedAddCommGroup Y] [NormedSpace 𝕂 Y]
-    [Nontrivial X] (hne : Nonempty (X ≃L[𝕂] Y)) :
-    1 ≤ banachMazurDist 𝕂 X Y :=
-  le_banachMazurDist hne (fun T => norm_mul_symm_ge_one T)
-
-lemma banachMazurDist_nonneg {𝕂 : Type*} [RCLike 𝕂] (X Y : Type*)
-    [NormedAddCommGroup X] [NormedSpace 𝕂 X]
-    [NormedAddCommGroup Y] [NormedSpace 𝕂 Y] :
-    0 ≤ banachMazurDist 𝕂 X Y :=
-  Real.sInf_nonneg (by rintro d ⟨T, rfl⟩; exact mul_nonneg (norm_nonneg _) (norm_nonneg _))
 
 lemma orbitGap_bddBelow {𝕂 : Type*} [RCLike 𝕂] {X : Type*}
     [NormedAddCommGroup X] [NormedSpace 𝕂 X] (x y : X) :

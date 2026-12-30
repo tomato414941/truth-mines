@@ -33,10 +33,9 @@ namespace TruthMines.Results.FiniteDimensionalRotationStability
 
 /-- Hadamard's three-lines theorem on the closed vertical strip `{z : ℂ | 0 ≤ z.re ≤ 1}`:
 if `F` is holomorphic on `0 < re z < 1`, continuous and bounded on `0 ≤ re z ≤ 1`, and satisfies
-`‖F z‖ ≤ M₀` on `re z = 0` and `‖F z‖ ≤ M₁` on `re z = 1` with `M₀, M₁ > 0`, then
+`‖F z‖ ≤ M₀` on `re z = 0` and `‖F z‖ ≤ M₁` on `re z = 1`, then
 `‖F θ‖ ≤ M₀ ^ (1 - θ) * M₁ ^ θ` for every `θ ∈ [0, 1]`. -/
 theorem hadamard_three_lines {F : ℂ → ℂ} {M₀ M₁ K : ℝ}
-    (_hM₀ : 0 < M₀) (_hM₁ : 0 < M₁)
     (hdiff : DiffContOnCl ℂ F (Complex.re ⁻¹' Set.Ioo (0 : ℝ) 1))
     (hbound : ∀ z : ℂ, 0 ≤ z.re → z.re ≤ 1 → ‖F z‖ ≤ K)
     (h0 : ∀ z : ℂ, z.re = 0 → ‖F z‖ ≤ M₀)
@@ -489,7 +488,7 @@ theorem riesz_thorin_weighted_complex_gt_two {w : ι → ℝ} (hw : ∀ i, 0 < w
     have : 0 ≤ 2 / p := div_nonneg (by norm_num) hp0.le
     linarith
   rcases hF_bound with ⟨K, hK⟩
-  have h3l := hadamard_three_lines hM₂ hM_inf hF_diff.diffContOnCl hK h0 h1 hθ0 hθ1
+  have h3l := hadamard_three_lines hF_diff.diffContOnCl hK h0 h1 hθ0 hθ1
   have hxz_θ : xz (θ : ℂ) = u := by
     ext i
     dsimp only [xz]
@@ -716,7 +715,7 @@ theorem riesz_thorin_weighted_complex_lt_two {w : ι → ℝ} (hw : ∀ i, 0 < w
     have : 2 / p ≤ 2 := (div_le_iff₀ hp0).mpr (by linarith)
     linarith
   rcases hF_bound with ⟨K, hK⟩
-  have h3l := hadamard_three_lines hM₂ hM₁ hF_diff.diffContOnCl hK h0 h1 hθ0 hθ1
+  have h3l := hadamard_three_lines hF_diff.diffContOnCl hK h0 h1 hθ0 hθ1
   have hxz_θ : xz (θ : ℂ) = u := by
     ext i; dsimp only [xz]; split_ifs with h0
     · exact h0.symm
