@@ -203,7 +203,7 @@ theorem card_partialArtinianExponents_eq_froberg (hn : 0 < n) (he : 0 < e) {r : 
             (Nat.choose (j - (k + 1) * e + (n - 1)) (n - 1) : ℤ)) = 0 :=
       Finset.sum_eq_zero fun k _ => by simp
     rw [htail]
-    simp
+    simp [dim]
   | succ r ih =>
     have hr_lt : r < n := by omega
     let kr : Fin n := ⟨r, hr_lt⟩

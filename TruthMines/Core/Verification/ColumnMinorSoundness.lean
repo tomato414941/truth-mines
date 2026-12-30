@@ -1,0 +1,185 @@
+module
+
+public import TruthMines.Core.Verification.ColumnMinorChecker
+
+/-! # Soundness of the column-minor certificate traversal
+
+The row theorem applies to any comparator with its strict-order laws. The
+column theorem proves the index and witness-power invariants for either
+payload encoding. The XOR theorem reads every selected row as its actual
+`ZMod 2` contribution, using the proved lookup correspondence.
+-/
+
+set_option autoImplicit false
+
+@[expose] public section
+
+namespace TruthMines.Core.Verification.ColumnMinorChecker
+
+open TruthMines.Core.Algebra.ArtinianMinorEngine
+open scoped BigOperators
+
+universe u v w
+
+variable {P : Type u} {Key : Type v} {M : Type w}
+
+/-- Membership in an optional strict upper bound. -/
+def optUpperOk (lt : Key → Key → Prop) (k : Key) : Option Key → Prop
+  | none => True
+  | some u => lt k u
+
+/-- Membership in an optional strict lower bound. -/
+def optLowerOk (lt : Key → Key → Prop) (k : Key) : Option Key → Prop
+  | none => True
+  | some w => lt w k
+
+theorem RowBST.validRange_spec (cmp : Key → Key → Ordering) (key : P → Key)
+    (valid : P → Bool) (lt : Key → Key → Prop)
+    (heq : ∀ a b, cmp a b = .eq ↔ a = b)
+    (hlt : ∀ a b, cmp a b = .lt ↔ lt a b)
+    (hgt : ∀ a b, cmp a b = .gt ↔ lt b a)
+    (htrans : ∀ {a b c}, lt a b → lt b c → lt a c)
+    (zero : P) (t : RowBST P) (lo hi : ℕ) (upper lower : Option Key)
+    (hv : t.validRange cmp key valid lo hi upper lower = true) :
+    lo ≤ hi ∧
+    (∀ i, lo ≤ i → i < hi →
+      valid (t.atIdx zero i) = true ∧
+      optUpperOk lt (key (t.atIdx zero i)) upper ∧
+      optLowerOk lt (key (t.atIdx zero i)) lower ∧
+      t.find? cmp key (key (t.atIdx zero i)) = some i) ∧
+    (∀ k idx, t.find? cmp key k = some idx →
+      lo ≤ idx ∧ idx < hi ∧ key (t.atIdx zero idx) = k) := by
+  induction t generalizing lo hi upper lower with
+  | empty =>
+    simp only [RowBST.validRange, beq_iff_eq] at hv
+    subst hv
+    refine ⟨le_refl lo, fun i h1 h2 => (Nat.not_lt.mpr h1 h2).elim, fun k idx h => ?_⟩
+    simp [RowBST.find?] at h
+  | branch p idx l r ihl ihr =>
+    simp only [RowBST.validRange, Bool.and_eq_true, decide_eq_true_eq] at hv
+    rcases hv with ⟨⟨⟨⟨⟨⟨hlo, hhi⟩, hart⟩, hup⟩, hlow⟩, hl⟩, hr⟩
+    have hup_mon : optUpperOk lt (key p) upper := by
+      cases upper with
+      | none => trivial
+      | some u =>
+        simp only [beq_iff_eq] at hup
+        exact (hlt _ _).mp hup
+    have hlow_mon : optLowerOk lt (key p) lower := by
+      cases lower with
+      | none => trivial
+      | some w =>
+        simp only [beq_iff_eq] at hlow
+        exact (hlt _ _).mp hlow
+    obtain ⟨_, hl_at, hl_find⟩ := ihl lo idx upper (some (key p)) hl
+    obtain ⟨_, hr_at, hr_find⟩ := ihr (idx + 1) hi (some (key p)) lower hr
+    refine ⟨by omega, fun i h1 h2 => ?_, fun k q hfind => ?_⟩
+    · by_cases hi_eq : i = idx
+      · subst hi_eq
+        simp only [RowBST.atIdx, ↓reduceIte, hart, hup_mon, hlow_mon, true_and]
+        unfold RowBST.find?
+        rw [(heq _ _).mpr rfl]
+      · by_cases hi_lt : i < idx
+        · have hne : i ≠ idx := ne_of_lt hi_lt
+          simp only [RowBST.atIdx, hne, ↓reduceIte, hi_lt]
+          obtain ⟨ha_i, hup_i, hlow_i, hfind_i⟩ := hl_at i h1 hi_lt
+          have hgt_i : cmp (key (l.atIdx zero i)) (key p) = .gt :=
+            (hgt _ _).mpr hlow_i
+          have hlow_trans : optLowerOk lt (key (l.atIdx zero i)) lower := by
+            cases lower with
+            | none => trivial
+            | some w => exact htrans hlow_mon hlow_i
+          refine ⟨ha_i, hup_i, hlow_trans, ?_⟩
+          unfold RowBST.find?
+          rw [hgt_i]
+          exact hfind_i
+        · have hgt_idx : idx + 1 ≤ i := by omega
+          have hne : i ≠ idx := by omega
+          simp only [RowBST.atIdx, hne, ↓reduceIte, hi_lt]
+          obtain ⟨ha_i, hup_i, hlow_i, hfind_i⟩ := hr_at i hgt_idx h2
+          have hlt_i : cmp (key (r.atIdx zero i)) (key p) = .lt :=
+            (hlt _ _).mpr hup_i
+          have hup_trans : optUpperOk lt (key (r.atIdx zero i)) upper := by
+            cases upper with
+            | none => trivial
+            | some u => exact htrans hup_i hup_mon
+          refine ⟨ha_i, hup_trans, hlow_i, ?_⟩
+          unfold RowBST.find?
+          rw [hlt_i]
+          exact hfind_i
+    · unfold RowBST.find? at hfind
+      cases hcmp : cmp k (key p) with
+      | eq =>
+        rw [hcmp] at hfind
+        simp only [Option.some.injEq] at hfind
+        subst hfind
+        have hkm : k = key p := (heq _ _).mp hcmp
+        subst k
+        simp [RowBST.atIdx, hlo, hhi]
+      | gt =>
+        rw [hcmp] at hfind
+        obtain ⟨hq1, hq2, hqk⟩ := hl_find k q hfind
+        have hne : q ≠ idx := ne_of_lt hq2
+        exact ⟨hq1, lt_trans hq2 hhi, by simp [RowBST.atIdx, hne, hq2, hqk]⟩
+      | lt =>
+        rw [hcmp] at hfind
+        obtain ⟨hq1, hq2, hqk⟩ := hr_find k q hfind
+        have hne : q ≠ idx := by omega
+        have hnotlt : ¬ q < idx := by omega
+        exact ⟨by omega, hq2, by simp [RowBST.atIdx, hne, hnotlt, hqk]⟩
+
+theorem verifyColTree_spec (valid : Nat → P → Bool) (value : Nat → P → Nat)
+    (view : P → M) (good : Nat → M → Nat → Prop)
+    (hleaf : ∀ f p pow, valid f p = true → value f p = pow → good f (view p) pow)
+    (cTree : ColTree P) (colIdx endIdx endPow2 : ℕ)
+    (hv : verifyColTree valid value colIdx (2 ^ colIdx) cTree = some (endIdx, endPow2)) :
+    endIdx = colIdx + (cTree.toList view).length ∧
+    endPow2 = 2 ^ endIdx ∧
+    ∀ (p : ℕ) (hp : p < (cTree.toList view).length),
+      let pair := (cTree.toList view)[p]'hp
+      good pair.1 pair.2 (2 ^ (colIdx + p)) := by
+  induction cTree generalizing colIdx endIdx endPow2 with
+  | leaf f p expIdx expPow2 =>
+    unfold verifyColTree at hv
+    by_cases hcond : (colIdx == expIdx && 2 ^ colIdx == expPow2 && valid f p) = true
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true hcond)] at hv
+      by_cases hxor : (value f p == expPow2) = true
+      · rw [ite_eq_left_of_eq_true _ _ (eq_true hxor)] at hv
+        simp only [Bool.and_eq_true, beq_iff_eq] at hcond hxor
+        rcases hcond with ⟨⟨hidx, hpow⟩, hvalid⟩
+        subst hidx
+        subst hpow
+        simp only [Option.some.injEq, Prod.mk.injEq] at hv
+        rcases hv with ⟨rfl, rfl⟩
+        refine ⟨rfl, by rw [pow_succ'], fun i hi => ?_⟩
+        simp only [ColTree.toList, List.length_singleton] at hi
+        have hi0 : i = 0 := by omega
+        subst hi0
+        simpa [ColTree.toList] using hleaf f p (2 ^ colIdx) hvalid hxor
+      · rw [ite_eq_right_of_eq_false _ _ (eq_false hxor)] at hv
+        simp at hv
+    · rw [ite_eq_right_of_eq_false _ _ (eq_false hcond)] at hv
+      simp at hv
+  | node l r ihl ihr =>
+    unfold verifyColTree at hv
+    cases hvl : verifyColTree valid value colIdx (2 ^ colIdx) l with
+    | none => rw [hvl] at hv; simp at hv
+    | some mid =>
+      rw [hvl] at hv
+      rcases mid with ⟨midIdx, midPow2⟩
+      obtain ⟨hmid_len, hmid_pow, hl_spec⟩ := ihl colIdx midIdx midPow2 hvl
+      rw [hmid_pow] at hv
+      obtain ⟨hend_len, hend_pow, hr_spec⟩ := ihr midIdx endIdx endPow2 hv
+      simp only [ColTree.toList, List.length_append]
+      refine ⟨by omega, hend_pow, fun p hp => ?_⟩
+      by_cases hpl : p < (l.toList view).length
+      · simp only [List.getElem_append_left hpl]
+        exact hl_spec p hpl
+      · have hge : (l.toList view).length ≤ p := Nat.not_lt.mp hpl
+        have hpr : p - (l.toList view).length < (r.toList view).length := by omega
+        simp only [List.getElem_append_right hge]
+        have hspec := hr_spec (p - (l.toList view).length) hpr
+        have hidx : midIdx + (p - (l.toList view).length) = colIdx + p := by omega
+        rwa [hidx] at hspec
+
+end TruthMines.Core.Verification.ColumnMinorChecker
+
