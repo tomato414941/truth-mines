@@ -3,6 +3,7 @@ module
 public import Mathlib.Combinatorics.SetFamily.Shatter
 public import Mathlib.Data.Finset.SymmDiff
 public import Mathlib.Data.Fintype.Powerset
+import Mathlib.Data.Finset.Max
 import Mathlib.Tactic.Tauto
 
 /-!
