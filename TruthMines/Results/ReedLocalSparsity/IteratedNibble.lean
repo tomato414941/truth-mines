@@ -1196,8 +1196,8 @@ lemma unifProb_isRetained_eq {W : Type*} [Fintype W] [DecidableEq W]
       ∑ a ∈ L w, unifProb (fun ω : PrioritySpace (W × Fin m) k Q =>
         isRetained H hm L hL ω (w, ⟨0, hm⟩) ∧ tentColor hm L hL ω (w, ⟨0, hm⟩) = a) := by
     unfold unifProb
-    rw [unifExpect_congr hind, unifExpect_sum]
-    refine Finset.sum_congr rfl fun a _ => unifExpect_congr fun ω => ?_
+    rw [Finset.expect_congr rfl (fun ω _ => hind ω), Finset.expect_sum_comm]
+    refine Finset.sum_congr rfl fun a _ => Finset.expect_congr rfl fun ω _ => ?_
     by_cases h1 : isRetained H hm L hL ω (w, ⟨0, hm⟩) <;>
       by_cases h2 : tentColor hm L hL ω (w, ⟨0, hm⟩) = a <;>
       simp [h1, h2]
@@ -1321,14 +1321,15 @@ private lemma unifProb_coord_fst_eq {α : Type*} [Fintype α] [DecidableEq α] {
     simp
   have hsum : (1 : ℝ) = ∑ t : Fin k,
       unifProb (fun ω : PrioritySpace α k Q => (ω x₀).1 = t) := by
+    let : Nonempty (PrioritySpace α k Q) := ⟨fun _ => Classical.choice hne_pc⟩
     calc
-      (1 : ℝ) = unifExpect (fun _ : PrioritySpace α k Q => (1 : ℝ)) :=
-        (@unifExpect_const _ _ _ _ _ (fun _ => hne_pc) 1).symm
-      _ = unifExpect (fun ω : PrioritySpace α k Q =>
-            ∑ t : Fin k, if (ω x₀).1 = t then (1 : ℝ) else 0) := unifExpect_congr hind
+      (1 : ℝ) = Finset.expect Finset.univ (fun _ : PrioritySpace α k Q => (1 : ℝ)) :=
+        (Fintype.expect_const (ι := PrioritySpace α k Q) (1 : ℝ)).symm
+      _ = Finset.expect Finset.univ (fun ω : PrioritySpace α k Q =>
+            ∑ t : Fin k, if (ω x₀).1 = t then (1 : ℝ) else 0) := Finset.expect_congr rfl (fun ω _ => hind ω)
       _ = ∑ t : Fin k, unifProb (fun ω : PrioritySpace α k Q => (ω x₀).1 = t) := by
-            rw [unifExpect_sum]
-            refine Finset.sum_congr rfl fun t _ => unifExpect_congr fun ω => ?_
+            rw [Finset.expect_sum_comm]
+            refine Finset.sum_congr rfl fun t _ => Finset.expect_congr rfl fun ω _ => ?_
             by_cases h : (ω x₀).1 = t <;> simp [h]
   rw [Finset.sum_congr rfl (fun t _ => hsymm t), Finset.sum_const, Finset.card_univ,
     Fintype.card_fin, nsmul_eq_mul] at hsum
@@ -2198,15 +2199,16 @@ theorem exists_nibble_step_of_isLocallySparseAt {ι₀ : ℝ} (hι₀ : 0 < ι�
     ring
   have hexp_surv_lo : ∀ w : W,
       (k : ℝ) - (1 - prioSaving σ + ι₀) * (1 - μ) * (D : ℝ) ≤
-        unifExpect (survivingCount H hm_pos L_H hL_H_card w (Q := Q)) := by
+        Finset.expect Finset.univ (survivingCount H hm_pos L_H hL_H_card w (Q := Q)) := by
     intro w
-    have hsub_eq : unifExpect (survivingCount H hm_pos L_H hL_H_card w (Q := Q)) =
-        (k : ℝ) - unifExpect (fun ω : PrioritySpace (W × Fin m) k Q =>
+    have hsub_eq : Finset.expect Finset.univ (survivingCount H hm_pos L_H hL_H_card w (Q := Q)) =
+        (k : ℝ) - Finset.expect Finset.univ (fun ω : PrioritySpace (W × Fin m) k Q =>
           ((deletedColors H hm_pos L_H hL_H_card ω w).card : ℝ)) := by
-      rw [unifExpect_congr (survivingCount_eq_sub H hm_pos L_H hL_H_card w),
-        unifExpect_sub, @unifExpect_const _ _ _ _ _ (fun _ => hne_pc)]
+      let : Nonempty (PrioritySpace (W × Fin m) k Q) := ⟨fun _ => Classical.choice hne_pc⟩
+      rw [Finset.expect_congr rfl (fun ω _ => survivingCount_eq_sub H hm_pos L_H hL_H_card w ω),
+        Finset.expect_sub_distrib, Fintype.expect_const]
     rw [hsub_eq]
-    have hdel_exp : unifExpect (fun ω : PrioritySpace (W × Fin m) k Q =>
+    have hdel_exp : Finset.expect Finset.univ (fun ω : PrioritySpace (W × Fin m) k Q =>
         ((deletedColors H hm_pos L_H hL_H_card ω w).card : ℝ)) =
         ∑ a ∈ L_H w, unifProb (fun ω : PrioritySpace (W × Fin m) k Q =>
           a ∈ deletedColors H hm_pos L_H hL_H_card ω w) := by
@@ -2222,22 +2224,22 @@ theorem exists_nibble_step_of_isLocallySparseAt {ι₀ : ℝ} (hι₀ : 0 < ι�
         have hboole := (Finset.sum_boole (R := ℝ)
           (fun a => a ∈ deletedColors H hm_pos L_H hL_H_card ω w) (L_H w)).symm
         rwa [hflt] at hboole
-      rw [unifExpect_congr hcard_sum, unifExpect_sum]
-      refine Finset.sum_congr rfl fun a _ => unifExpect_congr fun ω => ?_
+      rw [Finset.expect_congr rfl (fun ω _ => hcard_sum ω), Finset.expect_sum_comm]
+      refine Finset.sum_congr rfl fun a _ => Finset.expect_congr rfl fun ω _ => ?_
       by_cases ha : a ∈ deletedColors H hm_pos L_H hL_H_card ω w <;>
         simp only [ha, ↓reduceIte]
     rcases hratio_H w (hH_sparse w) with ⟨_, _, hprob_nonempty⟩
-    have hEr_le : unifExpect (fun ω : PrioritySpace W k Q => indepNhbdCount H w ω) ≤
+    have hEr_le : Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => indepNhbdCount H w ω) ≤
         1 - Real.exp (-γ) := by
-      have hEr_sum : unifExpect (fun ω : PrioritySpace W k Q => indepNhbdCount H w ω) =
+      have hEr_sum : Finset.expect Finset.univ (fun ω : PrioritySpace W k Q => indepNhbdCount H w ω) =
           ∑ u ∈ H.neighborFinset w, unifProb (fun ω : PrioritySpace W k Q => inIndepSet H ω u) := by
         unfold indepNhbdCount
         have hc : ∀ ω : PrioritySpace W k Q,
             (((H.neighborFinset w).filter (fun v => inIndepSet H ω v)).card : ℝ) =
               ∑ u ∈ H.neighborFinset w, if inIndepSet H ω u then (1 : ℝ) else 0 := fun ω =>
           (Finset.sum_boole (R := ℝ) (fun v => inIndepSet H ω v) (H.neighborFinset w)).symm
-        rw [unifExpect_congr hc, unifExpect_sum]
-        refine Finset.sum_congr rfl fun u _ => unifExpect_congr fun ω => ?_
+        rw [Finset.expect_congr rfl (fun ω _ => hc ω), Finset.expect_sum_comm]
+        refine Finset.sum_congr rfl fun u _ => Finset.expect_congr rfl fun ω _ => ?_
         by_cases hu : inIndepSet H ω u <;> simp only [hu, ↓reduceIte]
       rw [hEr_sum]
       have h2γ_le_Q : γ ≤ (Q : ℝ) := by
@@ -2268,7 +2270,7 @@ theorem exists_nibble_step_of_isLocallySparseAt {ι₀ : ℝ} (hι₀ : 0 < ι�
           (1 - prioSaving σ + ι₀) * (1 - Real.exp (-γ)) := fun a ha =>
       le_trans (unifProb_mem_deletedColors_le H hk_pos hm_pos hQ_pos L_H hL_H_card w ha)
         (le_trans hprob_nonempty (mul_le_mul_of_nonneg_left hEr_le hprio_coef_nn))
-    have hdel_le : unifExpect (fun ω : PrioritySpace (W × Fin m) k Q =>
+    have hdel_le : Finset.expect Finset.univ (fun ω : PrioritySpace (W × Fin m) k Q =>
         ((deletedColors H hm_pos L_H hL_H_card ω w).card : ℝ)) ≤
         (1 - prioSaving σ + ι₀) * (1 - μ) * (D : ℝ) := by
       rw [hdel_exp]
@@ -2283,10 +2285,10 @@ theorem exists_nibble_step_of_isLocallySparseAt {ι₀ : ℝ} (hι₀ : 0 < ι�
         _ = (1 - prioSaving σ + ι₀) * (1 - μ) * (D : ℝ) := by rw [← h1mμ_D]; ring
     linarith
   have hexp_uncol_hi : ∀ S : Finset W, S.card ≤ D →
-      unifExpect (uncoloredCount H hm_pos L_H hL_H_card S (Q := Q)) ≤
+      Finset.expect Finset.univ (uncoloredCount H hm_pos L_H hL_H_card S (Q := Q)) ≤
         μ * (S.card : ℝ) + 9 * γ₀ := by
     intro S hS_card
-    have hsum_eq : unifExpect (uncoloredCount H hm_pos L_H hL_H_card S (Q := Q)) =
+    have hsum_eq : Finset.expect Finset.univ (uncoloredCount H hm_pos L_H hL_H_card S (Q := Q)) =
         ∑ w ∈ S, unifProb (fun ω : PrioritySpace (W × Fin m) k Q =>
           ¬ isRetained H hm_pos L_H hL_H_card ω (w, ⟨0, hm_pos⟩)) := by
       unfold uncoloredCount
@@ -2295,8 +2297,8 @@ theorem exists_nibble_step_of_isLocallySparseAt {ι₀ : ℝ} (hι₀ : 0 < ι�
             ∑ w ∈ S, if ¬ isRetained H hm_pos L_H hL_H_card ω (w, ⟨0, hm_pos⟩) then (1 : ℝ) else 0 :=
         fun ω => (Finset.sum_boole (R := ℝ)
           (fun w => ¬ isRetained H hm_pos L_H hL_H_card ω (w, ⟨0, hm_pos⟩)) S).symm
-      rw [unifExpect_congr hc, unifExpect_sum]
-      refine Finset.sum_congr rfl fun w _ => unifExpect_congr fun ω => ?_
+      rw [Finset.expect_congr rfl (fun ω _ => hc ω), Finset.expect_sum_comm]
+      refine Finset.sum_congr rfl fun w _ => Finset.expect_congr rfl fun ω _ => ?_
       by_cases hw : ¬ isRetained H hm_pos L_H hL_H_card ω (w, ⟨0, hm_pos⟩) <;>
         simp only [hw, ↓reduceIte]
     rw [hsum_eq]
@@ -2347,11 +2349,11 @@ theorem exists_nibble_step_of_isLocallySparseAt {ι₀ : ℝ} (hι₀ : 0 < ι�
   let BadEvent : BadIdx → PrioritySpace (W × Fin m) k Q → Prop
     | Sum.inl w => fun ω =>
         t ≤ |survivingCount H hm_pos L_H hL_H_card w ω -
-          unifExpect (survivingCount H hm_pos L_H hL_H_card w (Q := Q))|
+          Finset.expect Finset.univ (survivingCount H hm_pos L_H hL_H_card w (Q := Q))|
     | Sum.inr p => fun ω =>
         t ≤ |uncoloredCount H hm_pos L_H hL_H_card
           (H.neighborFinset p.1.1 ∩ H.neighborFinset p.1.2) ω -
-          unifExpect (uncoloredCount H hm_pos L_H hL_H_card
+          Finset.expect Finset.univ (uncoloredCount H hm_pos L_H hL_H_card
             (H.neighborFinset p.1.1 ∩ H.neighborFinset p.1.2) (Q := Q))|
   let center : BadIdx → W
     | Sum.inl w => w
@@ -2485,7 +2487,7 @@ theorem exists_nibble_step_of_isLocallySparseAt {ι₀ : ℝ} (hι₀ : 0 < ι�
         dsimp only [BadEvent, p_lll]
         calc
           unifProb (fun ω => t ≤ |uncoloredCount H hm_pos L_H hL_H_card S ω -
-              unifExpect (uncoloredCount H hm_pos L_H hL_H_card S)|)
+              Finset.expect Finset.univ (uncoloredCount H hm_pos L_H hL_H_card S)|)
               ≤ 8 * Real.exp (-(t ^ 2 / (16 * ((q : ℝ) + 1) ^ 2 * ((2 * D : ℕ) : ℝ)))) +
                   2 * unifProb (excColorMult hm_pos L_H hL_H_card S q) := htal
           _ ≤ 8 * Real.exp (-(t ^ 2 / (64 * ((q : ℝ) + 1) ^ 2 * ((2 * D : ℕ) : ℝ)))) +

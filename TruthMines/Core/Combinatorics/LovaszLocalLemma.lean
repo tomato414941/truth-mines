@@ -4,6 +4,7 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Finset.Prod
 public import Mathlib.Data.Fintype.BigOperators
@@ -21,8 +22,8 @@ public import Mathlib.Tactic.Ring
 
 Self-contained finite-product probability engine and Variable-Model Symmetric Lovász Local Lemma:
 
-* `unifExpect` / `unifProb`: uniform expectation and probability on a finite product space
-  `Π i : ι, Ω i` of nonempty finite coordinate spaces.
+* Native Mathlib finite expectation on the whole dependent product space and `unifProb` for events.
+  Nonemptiness is required only where the probability identities need it.
 * `DependsOnCoords S E`: coordinate-support locality of an event `E : (Π i : ι, Ω i) → Prop`.
 * `unifProb_and_eq_mul_of_disjoint`: exact independence of events with disjoint coordinate
   supports, proved via the coordinate-splitting equivalence `piSplitEquiv` and Fubini summation.
@@ -44,79 +45,25 @@ section ProductSpace
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {Ω : ι → Type*} [∀ i, Fintype (Ω i)]
 
-/-- Uniform expectation of a real-valued random variable `X` on `Π i : ι, Ω i`. -/
-noncomputable def unifExpect (X : (Π i : ι, Ω i) → ℝ) : ℝ :=
-  (∑ ω : Π i : ι, Ω i, X ω) / (Fintype.card (Π i : ι, Ω i) : ℝ)
-
 /-- Uniform probability of an event `E` on the finite product space `Π i : ι, Ω i`. -/
 noncomputable def unifProb (E : (Π i : ι, Ω i) → Prop) : ℝ :=
-  unifExpect (fun ω => if E ω then 1 else 0)
+  Finset.expect Finset.univ (fun ω => if E ω then 1 else 0)
 
-lemma card_pi_pos [∀ i, Nonempty (Ω i)] : 0 < Fintype.card (Π i : ι, Ω i) :=
-  Fintype.card_pos
-
-lemma card_pi_pos_real [∀ i, Nonempty (Ω i)] : (0 : ℝ) < (Fintype.card (Π i : ι, Ω i) : ℝ) :=
-  Nat.cast_pos.mpr card_pi_pos
-
-lemma unifExpect_const [∀ i, Nonempty (Ω i)] (c : ℝ) :
-    unifExpect (fun _ : Π i : ι, Ω i => c) = c := by
-  unfold unifExpect
-  have hsum : (∑ _ω : Π i : ι, Ω i, c) = (Fintype.card (Π i : ι, Ω i) : ℝ) * c := by
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-  rw [hsum, mul_div_cancel_left₀ c (ne_of_gt (card_pi_pos_real (Ω := Ω)))]
-
-lemma unifExpect_add (X Y : (Π i : ι, Ω i) → ℝ) :
-    unifExpect (fun ω => X ω + Y ω) = unifExpect X + unifExpect Y := by
-  unfold unifExpect
-  rw [Finset.sum_add_distrib, add_div]
-
-lemma unifExpect_sub (X Y : (Π i : ι, Ω i) → ℝ) :
-    unifExpect (fun ω => X ω - Y ω) = unifExpect X - unifExpect Y := by
-  unfold unifExpect
-  rw [Finset.sum_sub_distrib, sub_div]
-
-lemma unifExpect_smul (c : ℝ) (X : (Π i : ι, Ω i) → ℝ) :
-    unifExpect (fun ω => c * X ω) = c * unifExpect X := by
-  unfold unifExpect
-  rw [← Finset.mul_sum Finset.univ X c, mul_div_assoc]
-
-lemma unifExpect_sum {α : Type*} (s : Finset α) (X : α → (Π i : ι, Ω i) → ℝ) :
-    unifExpect (fun ω => ∑ a ∈ s, X a ω) = ∑ a ∈ s, unifExpect (X a) := by
-  unfold unifExpect
-  simp_rw [div_eq_mul_inv]
-  rw [Finset.sum_comm, ← Finset.sum_mul]
-
-lemma unifExpect_mono {X Y : (Π i : ι, Ω i) → ℝ} (h : ∀ ω, X ω ≤ Y ω) :
-    unifExpect X ≤ unifExpect Y := by
-  unfold unifExpect
-  exact div_le_div_of_nonneg_right (Finset.sum_le_sum fun ω _ => h ω) (Nat.cast_nonneg _)
-
-lemma unifExpect_congr {X Y : (Π i : ι, Ω i) → ℝ} (h : ∀ ω, X ω = Y ω) :
-    unifExpect X = unifExpect Y :=
-  le_antisymm (unifExpect_mono fun ω => le_of_eq (h ω)) (unifExpect_mono fun ω => le_of_eq (h ω).symm)
-
-lemma unifExpect_nonneg {X : (Π i : ι, Ω i) → ℝ} (h : ∀ ω, 0 ≤ X ω) :
-    0 ≤ unifExpect X := by
-  unfold unifExpect
-  have hsum : 0 ≤ ∑ ω : Π i : ι, Ω i, X ω := Finset.sum_nonneg fun ω _ => h ω
-  positivity
-
-lemma abs_unifExpect_le (X : (Π i : ι, Ω i) → ℝ) :
-    |unifExpect X| ≤ unifExpect (fun ω => |X ω|) := by
-  unfold unifExpect
-  have hc : (0 : ℝ) ≤ (Fintype.card (Π i : ι, Ω i) : ℝ) := Nat.cast_nonneg _
-  rw [abs_div, abs_of_nonneg hc]
-  exact div_le_div_of_nonneg_right (Finset.abs_sum_le_sum_abs X Finset.univ) hc
-
-lemma unifExpect_indicator (E : (Π i : ι, Ω i) → Prop) :
-    unifExpect (fun ω => if E ω then (1 : ℝ) else 0) = unifProb E :=
-  rfl
+/-- An indicator's native finite expectation equals its event probability,
+independently of the chosen decision procedure. -/
+lemma expect_indicator (E : (Π i : ι, Ω i) → Prop) [DecidablePred E] :
+    Finset.expect Finset.univ (fun ω => if E ω then (1 : ℝ) else 0) = unifProb E := by
+  unfold unifProb
+  apply Finset.expect_congr rfl
+  intro ω _
+  by_cases h : E ω <;> simp [h]
 
 lemma unifProb_eq_card_filter_div (E : (Π i : ι, Ω i) → Prop) (inst : DecidablePred E) :
     unifProb E = ((@Finset.filter _ E inst Finset.univ).card : ℝ) /
       (Fintype.card (Π i : ι, Ω i) : ℝ) := by
   let _ : DecidablePred E := inst
-  unfold unifProb unifExpect
+  unfold unifProb
+  simp only [Fintype.expect_eq_sum_div_card]
   congr 1
   calc
     (∑ ω : Π i : ι, Ω i, @ite _ (E ω) (Classical.propDecidable (E ω)) (1 : ℝ) 0)
@@ -127,17 +74,17 @@ lemma unifProb_eq_card_filter_div (E : (Π i : ι, Ω i) → Prop) (inst : Decid
           simp [Finset.sum_boole]
 
 lemma unifProb_nonneg (E : (Π i : ι, Ω i) → Prop) : 0 ≤ unifProb E :=
-  unifExpect_nonneg fun ω => by by_cases h : E ω <;> simp [h]
+  Finset.expect_nonneg fun ω _ => by by_cases h : E ω <;> simp [h]
 
 lemma unifProb_le_one [∀ i, Nonempty (Ω i)] (E : (Π i : ι, Ω i) → Prop) :
     unifProb E ≤ 1 := by
-  rw [← unifExpect_const (Ω := Ω) 1]
-  exact unifExpect_mono fun ω => by by_cases h : E ω <;> simp [h]
+  unfold unifProb
+  exact Finset.expect_le Finset.univ_nonempty fun ω _ => by by_cases h : E ω <;> simp [h]
 
 lemma unifProb_mono {E F : (Π i : ι, Ω i) → Prop} (h : ∀ ω, E ω → F ω) :
     unifProb E ≤ unifProb F := by
-  apply unifExpect_mono
-  intro ω
+  apply Finset.expect_le_expect
+  intro ω _
   by_cases hE : E ω
   · simp [hE, h ω hE]
   · by_cases hF : F ω <;> simp [hE, hF]
@@ -147,17 +94,17 @@ lemma unifProb_congr {E F : (Π i : ι, Ω i) → Prop} (h : ∀ ω, E ω ↔ F 
   le_antisymm (unifProb_mono fun ω => (h ω).mp) (unifProb_mono fun ω => (h ω).mpr)
 
 lemma unifProb_true [∀ i, Nonempty (Ω i)] : unifProb (fun _ : Π i : ι, Ω i => True) = 1 := by
-  simpa [unifProb] using unifExpect_const (Ω := Ω) 1
+  simp [unifProb]
 
 lemma unifProb_false : unifProb (fun _ : Π i : ι, Ω i => False) = 0 := by
-  unfold unifProb unifExpect
-  simp
+  simp [unifProb]
 
 lemma unifProb_add_compl [∀ i, Nonempty (Ω i)] (E : (Π i : ι, Ω i) → Prop) :
     unifProb E + unifProb (fun ω => ¬ E ω) = 1 := by
   unfold unifProb
-  rw [← unifExpect_add]
-  refine Eq.trans (unifExpect_congr fun ω => ?_) (unifExpect_const (Ω := Ω) 1)
+  rw [← Finset.expect_add_distrib]
+  refine Eq.trans (Finset.expect_congr rfl (fun ω _ => ?_))
+    (Fintype.expect_const (ι := (Π i : ι, Ω i)) (1 : ℝ))
   by_cases h : E ω <;> simp [h]
 
 lemma unifProb_not [∀ i, Nonempty (Ω i)] (E : (Π i : ι, Ω i) → Prop) :
@@ -167,17 +114,17 @@ lemma unifProb_not [∀ i, Nonempty (Ω i)] (E : (Π i : ι, Ω i) → Prop) :
 lemma unifProb_and_add_and_not (E F : (Π i : ι, Ω i) → Prop) :
     unifProb (fun ω => E ω ∧ F ω) + unifProb (fun ω => E ω ∧ ¬ F ω) = unifProb E := by
   unfold unifProb
-  rw [← unifExpect_add]
-  apply unifExpect_congr
-  intro ω
+  rw [← Finset.expect_add_distrib]
+  apply Finset.expect_congr rfl
+  intro ω _
   by_cases hE : E ω <;> by_cases hF : F ω <;> simp [hE, hF]
 
 lemma unifProb_or_le (E F : (Π i : ι, Ω i) → Prop) :
     unifProb (fun ω => E ω ∨ F ω) ≤ unifProb E + unifProb F := by
   unfold unifProb
-  rw [← unifExpect_add]
-  apply unifExpect_mono
-  intro ω
+  rw [← Finset.expect_add_distrib]
+  apply Finset.expect_le_expect
+  intro ω _
   by_cases hE : E ω <;> by_cases hF : F ω <;> simp [hE, hF]
 
 lemma unifProb_biUnion_le {α : Type*} (s : Finset α) (E : α → (Π i : ι, Ω i) → Prop) :
@@ -208,15 +155,15 @@ lemma exists_of_unifProb_pos {E : (Π i : ι, Ω i) → Prop} (h : 0 < unifProb 
 /-- Markov's inequality on a finite uniform product space. -/
 lemma unifProb_ge_le_unifExpect_div {X : (Π i : ι, Ω i) → ℝ} {a : ℝ}
     (hX : ∀ ω, 0 ≤ X ω) (ha : 0 < a) :
-    unifProb (fun ω => a ≤ X ω) ≤ unifExpect X / a := by
+    unifProb (fun ω => a ≤ X ω) ≤ Finset.expect Finset.univ X / a := by
   rw [le_div_iff₀ ha, mul_comm]
   calc
     a * unifProb (fun ω => a ≤ X ω)
-        = unifExpect (fun ω => a * (if a ≤ X ω then (1 : ℝ) else 0)) := by
-          rw [unifExpect_smul, unifExpect_indicator]
-    _ ≤ unifExpect X := by
-          apply unifExpect_mono
-          intro ω
+        = Finset.expect Finset.univ (fun ω => a * (if a ≤ X ω then (1 : ℝ) else 0)) := by
+          rw [← Finset.mul_expect, expect_indicator]
+    _ ≤ Finset.expect Finset.univ X := by
+          apply Finset.expect_le_expect
+          intro ω _
           split_ifs with h
           · simpa using h
           · simpa using hX ω
@@ -333,7 +280,8 @@ theorem unifProb_and_eq_mul_of_disjoint [∀ i, Nonempty (Ω i)]
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
   have hcU_ne : cU ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt Fintype.card_pos)
   have hcV_ne : cV ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt Fintype.card_pos)
-  unfold unifProb unifExpect
+  unfold unifProb
+  simp only [Fintype.expect_eq_sum_div_card]
   have h1 : (∑ ω : Π i : ι, Ω i,
       (fun ω => @ite ℝ ((fun ω => E ω ∧ F ω) ω)
         (Classical.propDecidable ((fun ω => E ω ∧ F ω) ω)) 1 0) ω) /
