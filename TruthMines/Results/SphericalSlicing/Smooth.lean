@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.SphericalSlicing.Mass
-import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # A signed averaging operator along a line
@@ -48,14 +47,14 @@ lemma integrand_bound (x y : E) : ‖integrand f ε k j x y‖ ≤ |⟪x,y⟫| :
 
 lemma integrable_integrand (x : E) : Integrable (integrand f ε k j x) γ := by
   have := hf.continuous.measurable
-  refine ((IsGaussian.hasGaussianLaw_id (μ := γ)).map_fun (innerSL ℝ x)).integrable.abs.mono'
+  refine (IsGaussian.integrable_dual γ (innerSL ℝ x)).abs.mono'
     (by apply Measurable.aestronglyMeasurable; unfold integrand coat; fun_prop)
     (ae_of_all _ fun y => ?_)
   exact hf.integrand_bound ε k j x y
 
 lemma smooth_bound (hx : ‖x‖ = 1) : |smooth f ε k j x| ≤ moment := by
   rw [← Real.norm_eq_abs, ← one_mul moment, ← hx, ← abs_inner]
-  refine norm_integral_le_of_norm_le ((IsGaussian.hasGaussianLaw_id (μ := γ)).map_fun (innerSL ℝ x)).integrable.abs
+  refine norm_integral_le_of_norm_le (IsGaussian.integrable_dual γ (innerSL ℝ x)).abs
     (ae_of_all _ fun y => ?_)
   exact hf.integrand_bound ε k j x y
 

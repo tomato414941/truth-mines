@@ -5,9 +5,6 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.Basic.Real.Sign
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
-public import Mathlib.Probability.Distributions.Gaussian.Fernique
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
 public import TruthMines.Core.Analysis.Grothendieck.TensorFeatureTransfer
 import TruthMines.Core.Probability.GaussianProjection
@@ -154,8 +151,7 @@ theorem map_inner_pair_stdGaussian_eq_bivarStdGaussian {ι : Type*} [Fintype ι]
         field_simp [hs_ne]
         ring
     rw [hcomp, ← Measure.map_map (measurable_bivarShear t) (measurable_inner_pair u w),
-      TruthMines.Core.Probability.GaussianProjection.map_orthogonal_inner_pair huw, hu, hw, one_pow,
-      Real.toNNReal_one]
+      TruthMines.Core.Probability.GaussianProjection.map_orthogonal_inner_pair_unit hu hw huw]
     rfl
   · rcases eq_or_eq_neg_of_abs_eq heq with ht1 | htm1
     · have hvu_sq : ‖v - u‖ ^ 2 = 0 := by

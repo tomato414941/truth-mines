@@ -1,10 +1,11 @@
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Multivariate
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
-public import Mathlib.Probability.Distributions.Gaussian.Fernique
-public import Mathlib.Probability.Independence.Integration
+public import Mathlib.Probability.Independence.Basic
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+import Mathlib.Probability.Distributions.Gaussian.Fernique
+import Mathlib.Probability.Independence.Integration
 
 /-!
 # Linear observations of the standard finite-dimensional Gaussian
@@ -19,7 +20,7 @@ measurable functions of a single observation.
 @[expose] public section
 set_option autoImplicit false
 
-open MeasureTheory ProbabilityTheory Set Real Finset
+open MeasureTheory ProbabilityTheory Real
 open scoped RealInnerProductSpace
 
 noncomputable section
@@ -50,7 +51,7 @@ lemma ae_inner_ne {u : E} (hu : u ≠ 0) : ∀ᵐ x ∂stdGaussian E, ⟪u, x⟫
 
 /-- A unit-direction projection has the scalar standard normal law. -/
 lemma map_inner_unit {u : E} (hu : ‖u‖ = 1) :
-    γ.map (fun x => ⟪u, x⟫) = gaussianReal 0 1 := by
+    (γ).map (fun x => ⟪u, x⟫) = gaussianReal 0 1 := by
   simp [map_inner, hu]
 
 /-- Gaussian linear observations in orthogonal directions are independent. -/
@@ -63,10 +64,16 @@ lemma inner_indep {u v : E} (h : ⟪u, v⟫ = 0) :
 
 /-- Orthogonal projections have the independent product of their two scalar Gaussian laws. -/
 lemma map_orthogonal_inner_pair {u v : E} (h : ⟪u, v⟫ = 0) :
-    γ.map (fun x => (⟪u, x⟫, ⟪v, x⟫)) =
+    (γ).map (fun x => (⟪u, x⟫, ⟪v, x⟫)) =
       (gaussianReal 0 (‖u‖ ^ 2).toNNReal).prod (gaussianReal 0 (‖v‖ ^ 2).toNNReal) := by
   rw [(inner_indep h).map_prod_eq_prod_map_map (by fun_prop) (by fun_prop),
     map_inner, map_inner]
+
+/-- Orthogonal unit observations are two independent scalar standard normals. -/
+lemma map_orthogonal_inner_pair_unit {u v : E} (hu : ‖u‖ = 1) (hv : ‖v‖ = 1)
+    (h : ⟪u, v⟫ = 0) :
+    (γ).map (fun x => (⟪u, x⟫, ⟪v, x⟫)) = (gaussianReal 0 1).prod (gaussianReal 0 1) := by
+  rw [map_orthogonal_inner_pair h, hu, hv, one_pow, Real.toNNReal_one]
 
 /-- Regression against a single linear observation. -/
 lemma gaussian_regression (u : E) {v : E} (hv : v ≠ 0) {g : ℝ → ℝ}
@@ -83,7 +90,8 @@ lemma gaussian_regression (u : E) {v : E} (hv : v ≠ 0) {g : ℝ → ℝ}
   change (∫ y, ⟪u - c • v, y⟫ * g ⟪v, y⟫ ∂γ) =
     (∫ y, ⟪u - c • v, y⟫ ∂γ) * (∫ y, g ⟪v, y⟫ ∂γ) at H
   have hI (a : E) : Integrable (fun y => ⟪a, y⟫ * g ⟪v, y⟫) γ :=
-    ((IsGaussian.hasGaussianLaw_id (μ := γ)).map_fun (innerSL ℝ a)).integrable.mul_bdd (by apply Measurable.aestronglyMeasurable; fun_prop) (ae_of_all _ fun _ => hb _)
+    (IsGaussian.integrable_dual γ (innerSL ℝ a)).mul_bdd
+      (by apply Measurable.aestronglyMeasurable; fun_prop) (ae_of_all _ fun _ => hb _)
   have hm : (∫ y, ⟪u - c • v, y⟫ ∂γ) = 0 :=
     integral_strongDual_stdGaussian (innerSL ℝ (u - c • v))
   rw [hm, zero_mul] at H

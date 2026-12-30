@@ -114,7 +114,8 @@ private lemma diff_window (i j : ι) (n : ℕ) :
   have h (x : E) (hx : A.Regular x) : (∫ y, F (x, y) ∂γ) =
       (A.coeff i x - A.coeff j x) * ∫ y, window n (A.score (x, y)) ∂γ := by
     have hu (k : ι) : Integrable (fun y => A.ratio (x, y) k * cut n (A.score (x, y))) γ :=
-      (((IsGaussian.hasGaussianLaw_id (μ := γ)).map_fun (innerSL ℝ (A.v k))).integrable.div_const ⟪A.v k, x⟫).mul_bdd (g := fun y => cut n (A.score (x, y)))
+      ((IsGaussian.integrable_dual γ (innerSL ℝ (A.v k))).div_const ⟪A.v k, x⟫).mul_bdd
+        (g := fun y => cut n (A.score (x, y)))
         (by apply Measurable.aestronglyMeasurable; fun_prop) (ae_of_all _ fun _ => cut_bound n _)
     simp only [F, sub_mul]
     rw [integral_sub (hu i) (hu j), A.ratio_window hx, A.ratio_window hx]

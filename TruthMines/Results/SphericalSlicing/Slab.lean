@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.SphericalSlicing.Reconstruction
 import Mathlib.Analysis.Real.Pi.Bounds
 import TruthMines.Core.Probability.GaussianProjection
+import Mathlib.Probability.Independence.Basic
 
 /-!
 # A Gaussian estimate for sign separation
@@ -68,7 +69,7 @@ lemma strip_average {u v : E} (hu : ‖u‖ = 1) (ho : ⟪v,u⟫ = 0) :
   rw [TruthMines.Core.Probability.GaussianProjection.map_inner_unit hu] at H
   have hi' : Integrable (fun t => |t|) Q := by
     rw [show Q = _ from rfl, integrable_map_measure (by fun_prop) hm.aemeasurable]
-    exact ((IsGaussian.hasGaussianLaw_id (μ := γ)).map_fun (innerSL ℝ v)).integrable.abs
+    exact (IsGaussian.integrable_dual γ (innerSL ℝ v)).abs
   have hq : (∫ t, |t| ∂Q) = ‖v‖ * moment := by
     rw [show Q = _ from rfl, integral_map hm.aemeasurable (by fun_prop), abs_inner]
   rw [← hq, ← integral_const_mul, ← integral_map

@@ -2,8 +2,9 @@ module
 
 public import TruthMines.Results.SphericalSlicing.Statement
 public import TruthMines.Results.SphericalSlicing.Compression
-public import TruthMines.Core.Probability.GaussianProjection
+import TruthMines.Core.Probability.GaussianProjection
 public import Mathlib.Basic.Real.Sign
+import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 /-!
 # Hemisphere tests and the Gaussian first absolute moment

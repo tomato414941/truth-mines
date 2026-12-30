@@ -54,8 +54,7 @@ lemma uniform_phase (hd : 0 < Module.finrank ℝ E) (a : S) {p : E × E} (hp : G
   let f (x : E) := (⟪p.1,x⟫,⟪p.2,x⟫)
   have he : (stdGaussian E).map f = (gaussianReal 0 1).prod (gaussianReal 0 1) := by
     unfold f
-    rw [TruthMines.Core.Probability.GaussianProjection.map_orthogonal_inner_pair hp.2.2,
-      hp.1, hp.2.1, one_pow, Real.toNNReal_one]
+    exact TruthMines.Core.Probability.GaussianProjection.map_orthogonal_inner_pair_unit hp.1 hp.2.1 hp.2.2
   rw [uniform, Measure.map_map (measurable_phase _ _) (direction_measurable _),
     ← ratio_law, ← he, Measure.map_map (by fun_prop) (by unfold f; fun_prop)]
   apply Measure.map_congr

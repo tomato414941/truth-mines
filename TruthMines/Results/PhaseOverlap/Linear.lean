@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.PhaseOverlap.Overlap
-public import TruthMines.Core.Probability.GaussianProjection
+import TruthMines.Core.Probability.GaussianProjection
 
 /-!
 # Gaussian linear projections

@@ -1,10 +1,7 @@
 module
 
 public import TruthMines.Results.ReciprocalIsotropy.Arrangement
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
-public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
-public import Mathlib.Probability.Distributions.Gaussian.Fernique
-public import Mathlib.Probability.Independence.Integration
+import Mathlib.Probability.Independence.Integration
 import TruthMines.Core.Probability.GaussianProjection
 
 /-!
