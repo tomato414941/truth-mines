@@ -1894,11 +1894,6 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
     intro n h₁ h₂ hh₁
     exact finiteKummerVectors_kernel_add (GK K_gauss).subtype (Ψ_an n) (kumVec n)
       (fun g h i ↦ hkumVecQ_cocycle n (g : GQ) (h : GQ) i) h₂ hh₁
-  have hkumVecQ_one : ∀ n : ℕ, kumVecQ n 1 = 0 := by
-    intro n
-    exact finiteKummerVectors_one (MonoidHom.id GQ) (Ψ_an n) (kumVecQ n)
-      (hkumVecQ_cocycle n)
-  have hkumVec_one : ∀ n : ℕ, kumVec n 1 = 0 := hkumVecQ_one
   have hkumVec_H_pow : ∀ (n : ℕ) {h : GK K_gauss}, h ∈ H_sub n → ∀ m : ℕ,
       kumVec n (h ^ m) = m • kumVec n h := by
     intro n h hh m
@@ -1933,10 +1928,8 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
       let h_conj : GK K_gauss :=
         ⟨σ * (h : GQ) * σ⁻¹, normal_GK_gauss.conj_mem (h : GQ) h.2 σ⟩
       have hconj_mem : h_conj ∈ H_sub n := by
-        change galoisTorsionRep (Ψ_an n) (σ * (h : GQ) * σ⁻¹) = 1
-        rw [map_mul, map_mul, map_inv]
-        have hh1 : galoisTorsionRep (Ψ_an n) (h : GQ) = 1 := hh
-        rw [hh1, mul_one, mul_inv_cancel]
+        change σ * (h : GQ) * σ⁻¹ ∈ (galoisTorsionRep (Ψ_an n)).ker
+        exact (MonoidHom.normal_ker (galoisTorsionRep (Ψ_an n))).conj_mem (h : GQ) hh σ
       refine ⟨h_conj, hconj_mem, ?_⟩
       exact finiteKummerVectors_conj (MonoidHom.id GQ) (Ψ_an 0) (kumVecQ 0)
         (hkumVecQ_cocycle 0) σ (hH_le_0 n hh)

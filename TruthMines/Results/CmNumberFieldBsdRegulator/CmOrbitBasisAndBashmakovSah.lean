@@ -638,9 +638,6 @@ theorem bashmakov_sah_cm_target_exists_nf
     intro n h₁ h₂ hh₁
     exact finiteKummerVectors_kernel_add (GK L).subtype (Ψ_an n) (kumVec n)
       (hkumVec_cocycle n) h₂ hh₁
-  have hkumVec_one : ∀ n : ℕ, kumVec n 1 = 0 := by
-    intro n
-    exact finiteKummerVectors_one (GK L).subtype (Ψ_an n) (kumVec n) (hkumVec_cocycle n)
   have hkumVec_H_pow : ∀ (n : ℕ) {h : GK L}, h ∈ H_sub n → ∀ m : ℕ,
       kumVec n (h ^ m) = m • kumVec n h := by
     intro n h hh m

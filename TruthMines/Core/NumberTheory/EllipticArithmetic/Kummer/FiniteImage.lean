@@ -10,7 +10,8 @@ public import Mathlib.Algebra.Module.ZMod
 The actual finite Kummer coordinates restrict to a homomorphism on
 each subgroup of the representation kernel. Its image is an additive
 subgroup, hence a submodule over the coefficient ring ZMod. Conjugation
-by a Galois element acts on the image via the genuine torsion matrix.
+of kernel elements acts on their coordinates via the genuine torsion
+matrix; an element normalizing the subgroup preserves its image.
 -/
 
 @[expose] public section
