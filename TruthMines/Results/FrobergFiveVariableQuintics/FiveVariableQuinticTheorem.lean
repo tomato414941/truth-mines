@@ -49,7 +49,7 @@ theorem forms_homog_of_verifyMinorCert {s j m : ℕ} {forms : BTree (List Mon5)}
     exact hcert.1.1.2
 
 private theorem card_artinian5_of_koszulFree {q : ℕ} (hq5 : 5 ≤ q) (hq9 : q ≤ 9) :
-    (partialArtinianExponents5 5 q).card =
+    (partialArtinianExponents 5 5 5 q).card =
       Nat.choose (q + 4) 4 - 5 * Nat.choose (q - 5 + 4) 4 := by
   rw [card_partialArtinianExponents5_eq_predicted (le_refl 5) q]
   have hcases : q = 5 ∨ q = 6 ∨ q = 7 ∨ q = 8 ∨ q = 9 := by omega

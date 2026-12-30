@@ -38,7 +38,7 @@ open MvPolynomial Module
 /-! ## Section 1: Polymorphic Endpoint & Koszul-Free Block Propagation Helpers -/
 
 private theorem card_artinian6_of_koszulFree {q : ℕ} (hq4 : 4 ≤ q) (hq7 : q ≤ 7) :
-    (partialArtinianExponents6 6 q).card =
+    (partialArtinianExponents 6 4 6 q).card =
       Nat.choose (q + 5) 5 - 6 * Nat.choose (q - 4 + 5) 5 := by
   rw [card_partialArtinianExponents6_eq_predicted (le_refl 6) q]
   have hcases : q = 4 ∨ q = 5 ∨ q = 6 ∨ q = 7 := by omega
@@ -408,11 +408,11 @@ theorem universalQuarticFlag6Vars_quotientHilbertFunc {K : Type*} [Field K]
     hilbert (fun i : Fin r => universalQuarticFlag6Vars K i.1) j =
       frobergPredictedHilbert 6 4 r j := by
   by_cases hr6 : r ≤ 6
-  · have hpre : (fun i : Fin r => universalQuarticFlag6Vars K i.1) = pureFourthForms K r hr6 := by
+  · have hpre : (fun i : Fin r => universalQuarticFlag6Vars K i.1) = purePowerForms 6 4 K r hr6 := by
       funext i
       have hlt : i.1 < 6 := lt_of_lt_of_le i.2 hr6
-      simp [universalQuarticFlag6Vars, hlt, pureFourthForms]
-    rw [hpre, quotientHilbertFunc_pureFourthForms K hr6 j,
+      simp [universalQuarticFlag6Vars, hlt, purePowerForms]
+    rw [hpre, hilbert_purePowerForms 6 4 (by decide) K hr6 j,
       card_partialArtinianExponents6_eq_predicted hr6 j]
   · let s := r - 6
     have hadd : 6 + s = r := by omega

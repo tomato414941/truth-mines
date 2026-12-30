@@ -1,14 +1,15 @@
 module
 
 public import TruthMines.Results.FrobergFiveVariableQuintics.GradedBounds
-public import TruthMines.Core.Algebra.ArtinianMinorEngine.PartialArtinian
-public import TruthMines.Results.FrobergFiveVariableQuintics.MinorCertChecker
+public import TruthMines.Core.Algebra.ArtinianMinorEngine.ProjectedMinor
+public import TruthMines.Core.Verification.ColumnMinorSoundness
+public import TruthMines.Results.FrobergFiveVariableQuintics.QuinticEncoding
 
 /-!
 # Artinian Monomial Quotient Engine, `GF(2)` Minor Soundness, and Zariski Openness
 
 This module bridges the `GF(2)` binary-search-tree certificate checker
-(`MinorCertChecker.lean`) with the graded Hilbert-function framework on `MvPolynomial (Fin 5) K`
+(`QuinticEncoding.lean`) with the graded Hilbert-function framework on `MvPolynomial (Fin 5) K`
 (`GradedBounds.lean`):
 
 1. **Monomial Complete-Intersection & High-Count Regimes (`0 ≤ r ≤ 5` and `r ≥ 126`)**:
@@ -40,88 +41,16 @@ open scoped BigOperators Matrix
 
 /-! ## Section 1: `Mon5` Exponent Conversion and `RowBST` / `ColTree` Verification Soundness -/
 
-/-- Function view `Fin 5 → ℕ` of a 5-tuple `m : Mon5`. -/
-def mon5Fun (m : Mon5) : Fin 5 → ℕ
-  | ⟨0, _⟩ => m.1
-  | ⟨1, _⟩ => m.2.1
-  | ⟨2, _⟩ => m.2.2.1
-  | ⟨3, _⟩ => m.2.2.2.1
-  | ⟨4, _⟩ => m.2.2.2.2
-
-/-- Inverse conversion `(Fin 5 → ℕ) → Mon5`. -/
-def funToMon5 (v : Fin 5 → ℕ) : Mon5 :=
-  (v 0, v 1, v 2, v 3, v 4)
-
-theorem funToMon5_mon5Fun (m : Mon5) : funToMon5 (mon5Fun m) = m := rfl
-
-theorem mon5Fun_funToMon5 (v : Fin 5 → ℕ) : mon5Fun (funToMon5 v) = v := by
-  funext i
-  rcases i with ⟨_ | _ | _ | _ | _ | k, hk⟩
-  · rfl
-  · rfl
-  · rfl
-  · rfl
-  · rfl
-  · exfalso; omega
-
-theorem mon5Fun_injective : Function.Injective mon5Fun := fun a b h => by
-  rw [← funToMon5_mon5Fun a, ← funToMon5_mon5Fun b, h]
-
-noncomputable def mon5ToFinsupp (m : Mon5) : Fin 5 →₀ ℕ :=
-  (finsuppEquivFun 5).symm (mon5Fun m)
-
-@[simp]
-theorem mon5ToFinsupp_apply (m : Mon5) (k : Fin 5) :
-    mon5ToFinsupp m k = mon5Fun m k := by
-  change finsuppEquivFun 5 ((finsuppEquivFun 5).symm (mon5Fun m)) k = _
-  rw [(finsuppEquivFun 5).apply_symm_apply]
-
-theorem mon5ToFinsupp_injective : Function.Injective mon5ToFinsupp := fun _ _ h =>
-  mon5Fun_injective ((finsuppEquivFun 5).symm.injective h)
-
-theorem mon5ToFinsupp_add (a b : Mon5) :
-    mon5ToFinsupp (addMon5 a b) = mon5ToFinsupp a + mon5ToFinsupp b := by
-  ext k
-  rw [Finsupp.coe_add, Pi.add_apply, mon5ToFinsupp_apply, mon5ToFinsupp_apply, mon5ToFinsupp_apply]
-  rcases k with ⟨_ | _ | _ | _ | _ | k, hk⟩
-  · rfl
-  · rfl
-  · rfl
-  · rfl
-  · rfl
-  · exfalso; omega
-
-theorem degree_mon5ToFinsupp (m : Mon5) :
-    (mon5ToFinsupp m).degree = m.1 + m.2.1 + m.2.2.1 + m.2.2.2.1 + m.2.2.2.2 := by
-  rw [Finsupp.degree_eq_sum]
-  have h5 : (Finset.univ : Finset (Fin 5)) = {0, 1, 2, 3, 4} := by decide
-  rw [h5]
-  simp [mon5Fun]
-  omega
+abbrev mon5ToFinsupp (m : Mon5) : Fin 5 →₀ ℕ := TruthMines.Core.Verification.ExponentTuple.toFinsupp 4 m
 
 theorem isHomogDeg_iff (j : ℕ) (m : Mon5) :
-    isHomogDeg j m = true ↔ (mon5ToFinsupp m).degree = j := by
-  simp only [isHomogDeg, beq_iff_eq, degree_mon5ToFinsupp]
+    isHomogDeg j m = true ↔ (mon5ToFinsupp m).degree = j :=
+  TruthMines.Core.Verification.ExponentTuple.isHomogDeg_iff 4 j m
 
 theorem isArtinianDeg_iff (j : ℕ) (m : Mon5) :
     isArtinianDeg j m = true ↔
-      (mon5ToFinsupp m).degree = j ∧ ∀ k : Fin 5, mon5ToFinsupp m k ≤ 4 := by
-  unfold isArtinianDeg
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-  rw [degree_mon5ToFinsupp]
-  constructor
-  · intro h
-    refine ⟨h.2, fun k => ?_⟩
-    rw [mon5ToFinsupp_apply]
-    rcases k with ⟨_ | _ | _ | _ | _ | k, hk⟩
-    · exact h.1.1.1.1.1
-    · exact h.1.1.1.1.2
-    · exact h.1.1.1.2
-    · exact h.1.1.2
-    · exact h.1.2
-    · exfalso; omega
-  · rintro ⟨hsum, hall⟩
-    exact ⟨⟨⟨⟨⟨hall 0, hall 1⟩, hall 2⟩, hall 3⟩, hall 4⟩, hsum⟩
+      (mon5ToFinsupp m).degree = j ∧ ∀ k : Fin 5, mon5ToFinsupp m k < 5 :=
+  TruthMines.Core.Verification.ExponentTuple.isArtinianDeg_iff 4 5 j m
 
 /-! ### Lexicographic `cmpMon5` Properties and `RowBST` Lookup Soundness -/
 
@@ -208,172 +137,39 @@ theorem mon5Lt_trans {a b c : Mon5} (hab : mon5Lt a b) (hbc : mon5Lt b c) : mon5
   unfold mon5Lt at hab hbc ⊢
   omega
 
-/-- Extracts the pivot monomial stored at index `i` in `RowBST`. -/
-def RowBST.atIdx : RowBST → ℕ → Mon5
-  | .empty, _ => (0, 0, 0, 0, 0)
-  | .branch mon idx l r, i =>
-    if i = idx then mon else if i < idx then l.atIdx i else r.atIdx i
-
-def optUpperOk (m : Mon5) : Option Mon5 → Prop
-  | none => True
-  | some u => mon5Lt m u
-
-def optLowerOk (m : Mon5) : Option Mon5 → Prop
-  | none => True
-  | some w => mon5Lt w m
+abbrev optUpperOk := TruthMines.Core.Verification.ColumnMinorChecker.optUpperOk mon5Lt
+abbrev optLowerOk := TruthMines.Core.Verification.ColumnMinorChecker.optLowerOk mon5Lt
 
 theorem RowBST.validRange_spec (t : RowBST) (j lo hi : ℕ) (upper lower : Option Mon5)
     (hv : t.validRange j lo hi upper lower = true) :
     lo ≤ hi ∧
     (∀ i, lo ≤ i → i < hi →
       isArtinianDeg j (t.atIdx i) = true ∧
-      optUpperOk (t.atIdx i) upper ∧
-      optLowerOk (t.atIdx i) lower ∧
+      optUpperOk (t.atIdx i) upper ∧ optLowerOk (t.atIdx i) lower ∧
       t.find? (t.atIdx i) = some i) ∧
-    (∀ k idx, t.find? k = some idx → lo ≤ idx ∧ idx < hi ∧ t.atIdx idx = k) := by
-  induction t generalizing lo hi upper lower with
-  | empty =>
-    simp only [RowBST.validRange, beq_iff_eq] at hv
-    subst hv
-    refine ⟨le_refl lo, fun i h1 h2 => (Nat.not_lt.mpr h1 h2).elim, fun k idx h => ?_⟩
-    simp [RowBST.find?] at h
-  | branch mon idx l r ihl ihr =>
-    simp only [RowBST.validRange, Bool.and_eq_true, decide_eq_true_eq] at hv
-    rcases hv with ⟨⟨⟨⟨⟨⟨hlo, hhi⟩, hart⟩, hup⟩, hlow⟩, hl⟩, hr⟩
-    have hup_mon : optUpperOk mon upper := by
-      cases upper with
-      | none => trivial
-      | some u =>
-        simp only [beq_iff_eq] at hup
-        exact (cmpMon5_eq_lt_iff mon u).mp hup
-    have hlow_mon : optLowerOk mon lower := by
-      cases lower with
-      | none => trivial
-      | some w =>
-        simp only [beq_iff_eq] at hlow
-        exact (cmpMon5_eq_lt_iff w mon).mp hlow
-    obtain ⟨_, hl_at, hl_find⟩ := ihl lo idx upper (some mon) hl
-    obtain ⟨_, hr_at, hr_find⟩ := ihr (idx + 1) hi (some mon) lower hr
-    refine ⟨by omega, fun i h1 h2 => ?_, fun k q hfind => ?_⟩
-    · by_cases hi_eq : i = idx
-      · subst hi_eq
-        simp only [RowBST.atIdx, ↓reduceIte, hart, hup_mon, hlow_mon, true_and]
-        unfold RowBST.find?
-        rw [(cmpMon5_eq_eq mon mon).mpr rfl]
-      · by_cases hi_lt : i < idx
-        · have hne : i ≠ idx := ne_of_lt hi_lt
-          simp only [RowBST.atIdx, hne, ↓reduceIte, hi_lt]
-          obtain ⟨ha_i, hup_i, hlow_i, hfind_i⟩ := hl_at i h1 hi_lt
-          have hgt_i : cmpMon5 (l.atIdx i) mon = .gt :=
-            (cmpMon5_eq_gt_iff _ _).mpr hlow_i
-          have hlow_trans : optLowerOk (l.atIdx i) lower := by
-            cases lower with
-            | none => trivial
-            | some w => exact mon5Lt_trans hlow_mon hlow_i
-          refine ⟨ha_i, hup_i, hlow_trans, ?_⟩
-          unfold RowBST.find?
-          rw [hgt_i]
-          exact hfind_i
-        · have hgt_idx : idx + 1 ≤ i := by omega
-          have hne : i ≠ idx := by omega
-          simp only [RowBST.atIdx, hne, ↓reduceIte, hi_lt]
-          obtain ⟨ha_i, hup_i, hlow_i, hfind_i⟩ := hr_at i hgt_idx h2
-          have hlt_i : cmpMon5 (r.atIdx i) mon = .lt :=
-            (cmpMon5_eq_lt_iff _ _).mpr hup_i
-          have hup_trans : optUpperOk (r.atIdx i) upper := by
-            cases upper with
-            | none => trivial
-            | some u => exact mon5Lt_trans hup_i hup_mon
-          refine ⟨ha_i, hup_trans, hlow_i, ?_⟩
-          unfold RowBST.find?
-          rw [hlt_i]
-          exact hfind_i
-    · unfold RowBST.find? at hfind
-      cases hcmp : cmpMon5 k mon with
-      | eq =>
-        rw [hcmp] at hfind
-        simp only [Option.some.injEq] at hfind
-        subst hfind
-        have hkm : k = mon := (cmpMon5_eq_eq k mon).mp hcmp
-        subst hkm
-        simp [RowBST.atIdx, hlo, hhi]
-      | gt =>
-        rw [hcmp] at hfind
-        obtain ⟨hq1, hq2, hqk⟩ := hl_find k q hfind
-        have hne : q ≠ idx := ne_of_lt hq2
-        exact ⟨hq1, lt_trans hq2 hhi, by simp [RowBST.atIdx, hne, hq2, hqk]⟩
-      | lt =>
-        rw [hcmp] at hfind
-        obtain ⟨hq1, hq2, hqk⟩ := hr_find k q hfind
-        have hne : q ≠ idx := by omega
-        have hnotlt : ¬ q < idx := by omega
-        exact ⟨by omega, hq2, by simp [RowBST.atIdx, hne, hnotlt, hqk]⟩
-
-/-- Flattens a `ColTree` into its in-order list of `(formIdx, multMon)` pairs. -/
-def ColTree.toList : ColTree → List (ℕ × Mon5)
-  | .leaf fIdx u _ _ => [(fIdx, u)]
-  | .node l r => l.toList ++ r.toList
+    (∀ k idx, t.find? k = some idx → lo ≤ idx ∧ idx < hi ∧ t.atIdx idx = k) :=
+  TruthMines.Core.Verification.ColumnMinorChecker.RowBST.validRange_spec cmpMon5 id
+    (isArtinianDeg j) mon5Lt cmpMon5_eq_eq cmpMon5_eq_lt_iff cmpMon5_eq_gt_iff
+    mon5Lt_trans (0, 0, 0, 0, 0) t lo hi upper lower hv
 
 theorem verifyColTree_spec (s jSub : ℕ) (forms : BTree (List Mon5))
     (bTree : BTree ℕ) (bst : RowBST) (cTree : ColTree)
     (colIdx endIdx endPow2 : ℕ)
     (hv : verifyColTree s jSub forms bTree bst colIdx (2 ^ colIdx) cTree =
       some (endIdx, endPow2)) :
-    endIdx = colIdx + cTree.toList.length ∧
-    endPow2 = 2 ^ endIdx ∧
+    endIdx = colIdx + cTree.toList.length ∧ endPow2 = 2 ^ endIdx ∧
     ∀ (p : ℕ) (hp : p < cTree.toList.length),
       let pair := cTree.toList[p]'hp
-      pair.1 < s ∧
-      isHomogDeg jSub pair.2 = true ∧
+      pair.1 < s ∧ isHomogDeg jSub pair.2 = true ∧
       xorFormTerms bTree bst pair.2 (forms.getD [] pair.1) 0 = 2 ^ (colIdx + p) := by
-  induction cTree generalizing colIdx endIdx endPow2 with
-  | leaf fIdx u expIdx expPow2 =>
-    unfold verifyColTree at hv
-    by_cases hcond :
-        (colIdx == expIdx && 2 ^ colIdx == expPow2 && decide (fIdx < s) && isHomogDeg jSub u) = true
-    · change (if (colIdx == expIdx && 2 ^ colIdx == expPow2 && decide (fIdx < s) &&
-          isHomogDeg jSub u) = true then _ else _) = _ at hv
-      rw [ite_eq_left_of_eq_true _ _ (eq_true hcond)] at hv
-      by_cases hxor : (xorFormTerms bTree bst u (forms.getD [] fIdx) 0 == expPow2) = true
-      · rw [ite_eq_left_of_eq_true _ _ (eq_true hxor)] at hv
-        simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hcond hxor
-        rcases hcond with ⟨⟨⟨hidx, hpow⟩, hflt⟩, hdeg⟩
-        subst hidx
-        subst hpow
-        simp only [Option.some.injEq, Prod.mk.injEq] at hv
-        rcases hv with ⟨rfl, rfl⟩
-        refine ⟨rfl, by rw [pow_succ'], fun p hp => ?_⟩
-        simp only [ColTree.toList, List.length_singleton] at hp
-        have hp0 : p = 0 := by omega
-        subst hp0
-        simpa [ColTree.toList] using ⟨hflt, hdeg, hxor⟩
-      · rw [ite_eq_right_of_eq_false _ _ (eq_false hxor)] at hv
-        simp at hv
-    · change (if (colIdx == expIdx && 2 ^ colIdx == expPow2 && decide (fIdx < s) &&
-          isHomogDeg jSub u) = true then _ else _) = _ at hv
-      rw [ite_eq_right_of_eq_false _ _ (eq_false hcond)] at hv
-      simp at hv
-  | node l r ihl ihr =>
-    unfold verifyColTree at hv
-    cases hvl : verifyColTree s jSub forms bTree bst colIdx (2 ^ colIdx) l with
-    | none => rw [hvl] at hv; simp at hv
-    | some mid =>
-      rw [hvl] at hv
-      rcases mid with ⟨midIdx, midPow2⟩
-      obtain ⟨hmid_len, hmid_pow, hl_spec⟩ := ihl colIdx midIdx midPow2 hvl
-      rw [hmid_pow] at hv
-      obtain ⟨hend_len, hend_pow, hr_spec⟩ := ihr midIdx endIdx endPow2 hv
-      simp only [ColTree.toList, List.length_append]
-      refine ⟨by omega, hend_pow, fun p hp => ?_⟩
-      by_cases hpl : p < l.toList.length
-      · simp only [List.getElem_append_left hpl]
-        exact hl_spec p hpl
-      · have hge : l.toList.length ≤ p := Nat.not_lt.mp hpl
-        have hpr : p - l.toList.length < r.toList.length := by omega
-        simp only [List.getElem_append_right hge]
-        have hspec := hr_spec (p - l.toList.length) hpr
-        have hidx : midIdx + (p - l.toList.length) = colIdx + p := by omega
-        rwa [hidx] at hspec
+  refine TruthMines.Core.Verification.ColumnMinorChecker.verifyColTree_spec (fun f u => f < s && isHomogDeg jSub u)
+    (fun f u => xorFormTerms bTree bst u (forms.getD [] f) 0) id
+    (fun f u pow => f < s ∧ isHomogDeg jSub u = true ∧
+      xorFormTerms bTree bst u (forms.getD [] f) 0 = pow)
+    ?_ cTree colIdx endIdx endPow2 hv
+  intro f u pow hv hx
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at hv
+  exact ⟨hv.1, hv.2, hx⟩
 
 /-! ## Section 2: Partial Artinian Projections, `0 ≤ r ≤ 5` Attainment, and `r ≥ 126` Span -/
 
@@ -418,7 +214,7 @@ theorem card_partialArtinianExponents5_eq_predicted {r : ℕ} (hr : r ≤ 5) (j 
         intro d hd
         rw [mem_partialArtinianExponents 5 5, Finsupp.degree_eq_sum] at hd
         have hle20 : ∑ k : Fin 5, d k ≤ ∑ _k : Fin 5, 4 :=
-          Finset.sum_le_sum fun k _ => hd.2 k k.isLt
+          Finset.sum_le_sum fun k _ => by have hk := hd.2 k k.isLt; omega
         simp at hle20
         omega
       have hc21 : frobergUntruncatedCoeff 5 5 5 21 ≤ 0 := by decide
@@ -502,82 +298,37 @@ theorem exists_quintic_witness_of_ge_126 (K : Type*) [Field K] {r : ℕ} (hr : 1
 
 /-! ## Section 3: Soundness of `verifyMinorCert` over Characteristic `0` and Characteristic `2` -/
 
-/-- Builds `∑_{t ∈ ts} monomial (mon5ToFinsupp t) 1` in `MvPolynomial (Fin 5) K`. -/
-def formOfMonList (K : Type*) [CommSemiring K] (ts : List Mon5) : MvPolynomial (Fin 5) K :=
-  (ts.map fun t => MvPolynomial.monomial (mon5ToFinsupp t) (1 : K)).sum
+abbrev formOfMonList (K : Type*) [CommSemiring K] (ts : List Mon5) :
+    MvPolynomial (Fin 5) K := formOfTerms (n := 4) (fun t : Mon5 => t) K ts
 
 theorem formOfMonList_isHomogeneous (K : Type*) [CommSemiring K] {j : ℕ} {ts : List Mon5}
     (hts : ts.all (isHomogDeg j) = true) :
-    (formOfMonList K ts).IsHomogeneous j := by
-  induction ts with
-  | nil => exact MvPolynomial.isHomogeneous_zero (σ := Fin 5) (R := K) j
-  | cons t rest ih =>
-    simp only [List.all_cons, Bool.and_eq_true] at hts
-    unfold formOfMonList
-    simp only [List.map_cons, List.sum_cons]
-    exact (MvPolynomial.isHomogeneous_monomial 1 ((isHomogDeg_iff j t).mp hts.1)).add
-      (ih hts.2)
+    (formOfMonList K ts).IsHomogeneous j :=
+  formOfTerms_isHomogeneous (n := 4) (fun t : Mon5 => t) K (isHomogDeg j) (fun _ h => h) hts
 
-theorem coeff_monomial_mul_formOfMonList (K : Type*) [CommRing K] (u r : Mon5) (ts : List Mon5) :
+theorem coeff_monomial_mul_formOfMonList (K : Type*) [CommRing K] (u r : Mon5)
+    (ts : List Mon5) :
     (MvPolynomial.monomial (mon5ToFinsupp u) (1 : K) * formOfMonList K ts).coeff
         (mon5ToFinsupp r) =
-      (((ts.filter fun t => decide (addMon5 u t = r)).length : ℕ) : K) := by
-  induction ts with
-  | nil => simp [formOfMonList]
-  | cons t rest ih =>
-    unfold formOfMonList at ih ⊢
-    simp only [List.map_cons, List.sum_cons, mul_add]
-    have hadd :
-        (MvPolynomial.monomial (mon5ToFinsupp u) (1 : K) *
-            MvPolynomial.monomial (mon5ToFinsupp t) (1 : K) +
-          MvPolynomial.monomial (mon5ToFinsupp u) (1 : K) *
-            (rest.map fun t => MvPolynomial.monomial (mon5ToFinsupp t) (1 : K)).sum).coeff
-          (mon5ToFinsupp r) =
-        (MvPolynomial.monomial (mon5ToFinsupp u) (1 : K) *
-            MvPolynomial.monomial (mon5ToFinsupp t) (1 : K)).coeff (mon5ToFinsupp r) +
-        (MvPolynomial.monomial (mon5ToFinsupp u) (1 : K) *
-            (rest.map fun t => MvPolynomial.monomial (mon5ToFinsupp t) (1 : K)).sum).coeff
-          (mon5ToFinsupp r) :=
-      map_add (MvPolynomial.coeffAddMonoidHom (mon5ToFinsupp r)) _ _
-    rw [hadd, ih,
-      MvPolynomial.monomial_mul_monomial, one_mul, ← mon5ToFinsupp_add,
-      MvPolynomial.coeff_monomial, List.filter_cons]
-    by_cases heq : addMon5 u t = r
-    · have hfeq : mon5ToFinsupp (addMon5 u t) = mon5ToFinsupp r := congrArg mon5ToFinsupp heq
-      rw [ite_eq_left_of_eq_true _ _ (eq_true hfeq), decide_eq_true heq]
-      simp [add_comm]
-    · have hfne : mon5ToFinsupp (addMon5 u t) ≠ mon5ToFinsupp r :=
-        fun h => heq (mon5ToFinsupp_injective h)
-      rw [ite_eq_right_of_eq_false _ _ (eq_false hfne), decide_eq_false heq]
-      simp
+      (((ts.filter fun t => decide (addMon5 u t = r)).length : ℕ) : K) :=
+  coeff_monomial_mul_formOfTerms (n := 4) (fun t : Mon5 => t) K u r ts
 
-/-- The `(5 + s)`-tuple `(X_0^5, ..., X_4^5, G_0, ..., G_{s-1})` attached to `forms`. -/
-def artinianWitnessForms (K : Type*) [Field K] (forms : BTree (List Mon5)) (s : ℕ) :
-    Fin (5 + s) → MvPolynomial (Fin 5) K :=
-  fun i =>
-    if h : i.1 < 5 then
-      (MvPolynomial.X (⟨i.1, h⟩ : Fin 5)) ^ 5
-    else
-      formOfMonList K (forms.getD [] (i.1 - 5))
+abbrev artinianWitnessForms (K : Type*) [Field K] (forms : BTree (List Mon5)) (s : ℕ) :
+    Fin (5 + s) → MvPolynomial (Fin 5) K := artinianForms (fun t : Mon5 => t) 5 K forms s
 
 theorem artinianWitnessForms_isHomogeneous (K : Type*) [Field K]
     (forms : BTree (List Mon5)) (s : ℕ)
     (hforms : forms.all (fun ts => ts.all (isHomogDeg 5)) = true) :
-    ∀ i, (artinianWitnessForms K forms s i).IsHomogeneous 5 := by
-  intro i
-  unfold artinianWitnessForms
-  split_ifs with h
-  · exact MvPolynomial.isHomogeneous_X_pow (⟨i.1, h⟩ : Fin 5) 5
-  · exact formOfMonList_isHomogeneous K
-      (BTree.all_getD (fun ts => ts.all (isHomogDeg 5)) [] rfl forms hforms (i.1 - 5))
+    ∀ i, (artinianWitnessForms K forms s i).IsHomogeneous 5 :=
+  artinianForms_isHomogeneous (n := 4) (fun t : Mon5 => t) 5 K forms s
+    (isHomogDeg 5) (fun _ h => h) hforms
 
 theorem artinianWitnessForms_castLE (K : Type*) [Field K]
     (forms : BTree (List Mon5)) {s₀ s : ℕ} (hs : s₀ ≤ s) :
     (fun i : Fin (5 + s₀) =>
       artinianWitnessForms K forms s (Fin.castLE (Nat.add_le_add_left hs 5) i)) =
-      artinianWitnessForms K forms s₀ := by
-  funext i
-  simp only [artinianWitnessForms, Fin.val_castLE]
+      artinianWitnessForms K forms s₀ :=
+  artinianForms_castLE (n := 4) (fun t : Mon5 => t) 5 K forms hs
 
 private theorem xorFormTerms_zmod2_sum {m : ℕ} (bTree : BTree ℕ) (bst : RowBST)
     (j : ℕ) (hbst : bst.validRange j 0 m none none = true)
@@ -587,76 +338,20 @@ private theorem xorFormTerms_zmod2_sum {m : ℕ} (bTree : BTree ℕ) (bst : RowB
       ∑ r : Fin m,
         (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0) *
           (((ts.filter fun t => decide (addMon5 u t = bst.atIdx r.1)).length : ℕ) : ZMod 2) := by
-  obtain ⟨_, hbst_at, hbst_find⟩ := RowBST.validRange_spec bst j 0 m none none hbst
-  induction ts generalizing acc with
-  | nil =>
-    simp only [xorFormTerms, List.filter_nil, List.length_nil, Nat.cast_zero,
-      mul_zero, Finset.sum_const_zero, add_zero]
-    rfl
-  | cons t rest ih =>
-    unfold xorFormTerms
-    have hstep :
-        (∑ r : Fin m,
-          (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0) *
-            ((((t :: rest).filter fun x => decide (addMon5 u x = bst.atIdx r.1)).length : ℕ) : ZMod 2)) =
-        (match bst.find? (addMon5 u t) with
-          | none => (0 : ZMod 2)
-          | some idx => if (bTree.getD 0 idx).testBit i.1 then 1 else 0) +
-        (∑ r : Fin m,
-          (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0) *
-            (((rest.filter fun x => decide (addMon5 u x = bst.atIdx r.1)).length : ℕ) : ZMod 2)) := by
-      have hterm : ∀ r : Fin m,
-          (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0) *
-            ((((t :: rest).filter fun x => decide (addMon5 u x = bst.atIdx r.1)).length : ℕ) : ZMod 2) =
-          (if addMon5 u t = bst.atIdx r.1 then
-            (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0)
-          else 0) +
-          (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0) *
-            (((rest.filter fun x => decide (addMon5 u x = bst.atIdx r.1)).length : ℕ) : ZMod 2) := by
-        intro r
-        simp only [List.filter_cons]
-        by_cases hr : addMon5 u t = bst.atIdx r.1
-        · simp [hr, mul_add, add_comm]
-        · simp [hr]
-      simp_rw [hterm]
-      rw [Finset.sum_add_distrib]
-      congr 1
-      cases hf : bst.find? (addMon5 u t) with
-      | none =>
-        refine Finset.sum_eq_zero fun r _ => ?_
-        have hne : addMon5 u t ≠ bst.atIdx r.1 := fun heq => by
-          have := (hbst_at r.1 (Nat.zero_le _) r.2).2.2.2
-          rw [← heq, hf] at this
-          simp at this
-        exact ite_eq_right_of_eq_false _ _ (eq_false hne)
-      | some idx =>
-        obtain ⟨_, hidx_lt, hat_idx⟩ := hbst_find (addMon5 u t) idx hf
-        let r₀ : Fin m := ⟨idx, hidx_lt⟩
-        have hite_r : ∀ r : Fin m,
-            (if addMon5 u t = bst.atIdx r.1 then
-              (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0)
-            else 0) =
-            if r = r₀ then
-              (if (bTree.getD 0 idx).testBit i.1 then (1 : ZMod 2) else 0)
-            else 0 := by
-          intro r
-          by_cases hrr : r = r₀
-          · subst hrr
-            simp [r₀, hat_idx]
-          · have hne : addMon5 u t ≠ bst.atIdx r.1 := fun heq => by
-              have h1 := (hbst_at r.1 (Nat.zero_le _) r.2).2.2.2
-              rw [← heq, hf] at h1
-              simp only [Option.some.injEq] at h1
-              exact hrr (Fin.ext h1.symm)
-            simp [hrr, hne]
-        simp_rw [hite_r]
-        simp
-    rw [ih, hstep, ← add_assoc]
-    congr 1
-    cases bst.find? (addMon5 u t) with
-    | none => simp
-    | some idx =>
-      rw [Nat.testBit_xor, ← zmod2_indicator_xor]
+  obtain ⟨_, ha, hf⟩ := RowBST.validRange_spec bst j 0 m none none hbst
+  refine TruthMines.Core.Verification.ColumnMinorChecker.xorTerms_zmod2_sum bTree
+    (fun t => bst.find? (addMon5 u t))
+    (fun t r => decide (addMon5 u t = bst.atIdx r.1)) i ts acc ?_ ?_
+  · intro t ht idx h
+    exact (hf _ _ h).2.1
+  · intro t ht r
+    rw [decide_eq_true_eq]
+    constructor
+    · intro h
+      exact (hf _ _ h).2.2.symm
+    · intro h
+      rw [h]
+      exact (ha r.1 (Nat.zero_le _) r.2).2.2.2
 
 /-- **Soundness of `verifyMinorCert`**: over any field `K` of characteristic `0` or `2`, a
 certified `m × m` minor bounds `hilbert (artinianWitnessForms K forms s) j` above by
@@ -668,7 +363,10 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
     (hcert : verifyMinorCert s j m forms bTree bst cTree = true) :
     hilbert (artinianWitnessForms K forms s) j ≤
       (partialArtinianExponents 5 5 5 j).card - m := by
-  unfold verifyMinorCert at hcert
+  change ((5 ≤ j && forms.all (fun ts => ts.all (isHomogDeg 5))) && bst.validRange j 0 m none none &&
+    (match verifyColTree s (j - 5) forms bTree bst 0 1 cTree with
+    | none => false
+    | some (endIdx, _) => endIdx == m)) = true at hcert
   cases hvc : verifyColTree s (j - 5) forms bTree bst 0 1 cTree with
   | none =>
     rw [hvc] at hcert
@@ -715,23 +413,9 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
       · subst hip; simp
       · have hne : p.1 ≠ i.1 := fun h => hip (Fin.ext h.symm)
         simp [hip, hne]
-    have hdet_mod2 : N_mod2.det ≠ 0 := Matrix.det_ne_zero_of_left_inverse hBN
-    have hdet_Z_mod2 : (N_Z.det : ZMod 2) ≠ 0 := by
-      have hmap : (Int.castRingHom (ZMod 2)) N_Z.det = N_mod2.det :=
-        RingHom.map_det (Int.castRingHom (ZMod 2)) N_Z
-      intro h0
-      apply hdet_mod2
-      rw [← hmap]
-      exact h0
     let N_K : Matrix (Fin m) (Fin m) K := (Int.castRingHom K).mapMatrix N_Z
-    have hdet_K : N_K.det ≠ 0 := by
-      have hmap : (Int.castRingHom K) N_Z.det = N_K.det :=
-        RingHom.map_det (Int.castRingHom K) N_Z
-      rw [← hmap]
-      exact intCast_ne_zero_of_zmod2_ne_zero hchar hdet_Z_mod2
+    have hdet_K : N_K.det ≠ 0 := det_cast_ne_zero_of_mod2_left_inverse hchar N_Z B_mod2 hBN
     let F := artinianWitnessForms K forms s
-    let W : Submodule K (↥(partialArtinianExponents 5 5 5 j) → K) :=
-      (part F j).map (partialArtinianProj K 5 j)
     let rowExp : Fin m → ↥(partialArtinianExponents 5 5 5 j) := fun r =>
       ⟨mon5ToFinsupp (bst.atIdx r.1), by
         rw [mem_partialArtinianExponents 5 5]
@@ -756,71 +440,29 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
       have hcp_lt : (colPair p).1 < s := hfp_lt
       let idxF : Fin (5 + s) := ⟨5 + (colPair p).1, by omega⟩
       have hF_eq : F idxF = formOfMonList K (forms.getD [] (colPair p).1) := by
-        unfold F artinianWitnessForms
+        unfold F artinianWitnessForms artinianForms
         have hnot : ¬ (5 + (colPair p).1) < 5 := by omega
         simp [idxF, hnot]
       change MvPolynomial.monomial (mon5ToFinsupp (colPair p).2) (1 : K) *
         formOfMonList K (forms.getD [] (colPair p).1) ∈ Ideal.span (Set.range F)
       rw [← hF_eq]
       exact Ideal.mul_mem_left _ _ (Ideal.subset_span ⟨idxF, rfl⟩)
-    let wVec : Fin m → W := fun p =>
-      ⟨partialArtinianProj K 5 j (vSub p), Submodule.mem_map_of_mem (hvSub_mem p)⟩
-    have hli_w : LinearIndependent K wVec := by
-      rw [Fintype.linearIndependent_iff]
-      intro c hc
-      have hmul : N_K *ᵥ c = 0 := by
-        funext r
-        change ∑ p : Fin m, N_K r p * c p = 0
-        have hval : (∑ p : Fin m, c p • (wVec p).1) (rowExp r) = 0 := by
-          have hc' : W.subtype (∑ p : Fin m, c p • wVec p) = 0 := by rw [hc, map_zero]
-          rw [map_sum] at hc'
-          have hc'' := congrFun hc' (rowExp r)
-          simpa using hc''
-        simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul] at hval
-        rw [← hval]
-        refine Finset.sum_congr rfl fun p _ => ?_
-        have hcoeff := coeff_monomial_mul_formOfMonList K (colPair p).2 (bst.atIdx r.1)
-          (forms.getD [] (colPair p).1)
-        change (((((forms.getD [] (colPair p).1).filter
-          fun t => decide (addMon5 (colPair p).2 t = bst.atIdx r.1)).length : ℤ) : K)) * c p =
-          c p * ((vSub p : MvPolynomial (Fin 5) K).coeff (mon5ToFinsupp (bst.atIdx r.1)))
-        rw [Int.cast_natCast, ← hcoeff, mul_comm]
-      exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hdet_K hmul)
-    have hcard_le_W : m ≤ Module.finrank K W := by
-      simpa using hli_w.fintype_card_le_finrank
-    -- Compare quotients via `qMap : Piece 5 K j →ₗ[K] ((partialArtinianExponents 5 5 5 j → K) ⧸ W)`
-    have hker_sub : LinearMap.ker (partialArtinianProj K 5 j) ≤ part F j := by
-      rw [ker_partialArtinianProj_eq K (le_refl 5) j]
+    have hker_sub : LinearMap.ker (partialArtinianProj 5 5 K 5 j) ≤ part F j := by
+      rw [ker_partialArtinianProj_eq 5 5 K (le_refl 5) j]
       intro q hq
       rw [mem_part] at hq ⊢
       refine Ideal.span_mono ?_ hq
       rintro _ ⟨i, rfl⟩
       refine ⟨⟨i.1, by omega⟩, ?_⟩
-      simp [F, artinianWitnessForms, i.isLt, purePowerForms 5 5]
-    let qMap := W.mkQ.comp (partialArtinianProj K 5 j)
-    have hqMap_surj : Function.Surjective qMap :=
-      (Submodule.mkQ_surjective W).comp (partialArtinianProj_surjective K 5 j)
-    have hqMap_ker : LinearMap.ker qMap = part F j := by
-      ext p
-      simp only [qMap, LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply,
-        Submodule.Quotient.mk_eq_zero, W, Submodule.mem_map]
-      constructor
-      · rintro ⟨q, hq_mem, hqp⟩
-        have hdiff : p - q ∈ LinearMap.ker (partialArtinianProj K 5 j) := by
-          rw [LinearMap.mem_ker, map_sub, hqp, sub_self]
-        have hp_eq : p = (p - q) + q := by abel
-        rw [hp_eq]
-        exact (part F j).add_mem (hker_sub hdiff) hq_mem
-      · intro hp_mem
-        exact ⟨p, hp_mem, rfl⟩
-    have hrn_q := LinearMap.finrank_range_add_finrank_ker qMap
-    rw [LinearMap.range_eq_top.mpr hqMap_surj, finrank_top, hqMap_ker, finrank_homogSpace] at hrn_q
-    have hquot_W := Submodule.finrank_quotient_add_finrank W
-    rw [Module.finrank_pi] at hquot_W
-    simp only [Fintype.card_coe] at hquot_W
-    have hqf := quotientHilbertFunc_add_finrank F j
-    change hilbert F j ≤ _
-    omega
+      simp [F, artinianWitnessForms, artinianForms, i.isLt, purePowerForms 5 5]
+    apply hilbert_le_of_projected_minor (by decide) F hker_sub rowExp vSub hvSub_mem N_K hdet_K
+    intro r p
+    have hcoeff := coeff_monomial_mul_formOfMonList K (colPair p).2 (bst.atIdx r.1)
+      (forms.getD [] (colPair p).1)
+    change (((((forms.getD [] (colPair p).1).filter
+      fun t => decide (addMon5 (colPair p).2 t = bst.atIdx r.1)).length : ℤ) : K)) =
+      (vSub p : MvPolynomial (Fin 5) K).coeff (mon5ToFinsupp (bst.atIdx r.1))
+    rw [Int.cast_natCast, ← hcoeff]
 
 /-! ## Section 4: Schur-Complement Minor Extraction and Principal Zariski Openness -/
 

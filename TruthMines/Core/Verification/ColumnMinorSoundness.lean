@@ -181,5 +181,93 @@ theorem verifyColTree_spec (valid : Nat → P → Bool) (value : Nat → P → N
         have hidx : midIdx + (p - (l.toList view).length) = colIdx + p := by omega
         rwa [hidx] at hspec
 
+
+/-- The XOR bit at a fixed index is the sum of actual column incidences over
+`ZMod 2`. Each lookup must be within the certified finite row interval and
+must agree with the mathematical incidence test on the supplied term list. -/
+theorem xorTerms_zmod2_sum {m : ℕ} (bTree : BTree ℕ) (lookup : P → Option Nat)
+    (incidence : P → Fin m → Bool) (i : Fin m) (ts : List P) (acc : ℕ)
+    (hbound : ∀ t ∈ ts, ∀ idx, lookup t = some idx → idx < m)
+    (hmatch : ∀ t ∈ ts, ∀ r : Fin m, lookup t = some r.1 ↔ incidence t r = true) :
+    (if (xorTerms bTree lookup ts acc).testBit i.1 then (1 : ZMod 2) else 0) =
+      (if acc.testBit i.1 then (1 : ZMod 2) else 0) +
+      ∑ r : Fin m,
+        (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0) *
+          (((ts.filter fun t => incidence t r).length : ℕ) : ZMod 2) := by
+  induction ts generalizing acc with
+  | nil =>
+    simp only [xorTerms, List.filter_nil, List.length_nil, Nat.cast_zero,
+      mul_zero, Finset.sum_const_zero, add_zero]
+    rfl
+  | cons t rest ih =>
+    have ht : t ∈ t :: rest := List.mem_cons_self
+    have hb : ∀ p ∈ rest, ∀ idx, lookup p = some idx → idx < m :=
+      fun p hp => hbound p (List.mem_cons_of_mem _ hp)
+    have hm : ∀ p ∈ rest, ∀ r : Fin m, lookup p = some r.1 ↔ incidence p r = true :=
+      fun p hp => hmatch p (List.mem_cons_of_mem _ hp)
+    unfold xorTerms
+    have hstep :
+        (∑ r : Fin m,
+          (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0) *
+            ((((t :: rest).filter fun x => incidence x r).length : ℕ) : ZMod 2)) =
+        (match lookup t with
+          | none => (0 : ZMod 2)
+          | some idx => if (bTree.getD 0 idx).testBit i.1 then 1 else 0) +
+        (∑ r : Fin m,
+          (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0) *
+            (((rest.filter fun x => incidence x r).length : ℕ) : ZMod 2)) := by
+      have hterm : ∀ r : Fin m,
+          (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0) *
+            ((((t :: rest).filter fun x => incidence x r).length : ℕ) : ZMod 2) =
+          (if incidence t r then
+            (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0)
+          else 0) +
+          (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0) *
+            (((rest.filter fun x => incidence x r).length : ℕ) : ZMod 2) := by
+        intro r
+        simp only [List.filter_cons]
+        by_cases hr : incidence t r = true
+        · simp [hr, mul_add, add_comm]
+        · simp [Bool.eq_false_of_not_eq_true hr]
+      simp_rw [hterm]
+      rw [Finset.sum_add_distrib]
+      congr 1
+      cases hf : lookup t with
+      | none =>
+        refine Finset.sum_eq_zero fun r _ => ?_
+        have hne : incidence t r ≠ true := fun h => by
+          have := (hmatch t ht r).mpr h
+          rw [hf] at this
+          simp at this
+        simp [Bool.eq_false_of_not_eq_true hne]
+      | some idx =>
+        let r₀ : Fin m := ⟨idx, hbound t ht idx hf⟩
+        have hite_r : ∀ r : Fin m,
+            (if incidence t r then
+              (if (bTree.getD 0 r.1).testBit i.1 then (1 : ZMod 2) else 0)
+            else 0) =
+            if r = r₀ then
+              (if (bTree.getD 0 idx).testBit i.1 then (1 : ZMod 2) else 0)
+            else 0 := by
+          intro r
+          by_cases hrr : r = r₀
+          · subst hrr
+            have hz : incidence t r₀ = true := (hmatch t ht r₀).mp hf
+            simp [r₀, hz]
+          · have hne : incidence t r ≠ true := fun h => by
+              have h1 := (hmatch t ht r).mpr h
+              rw [hf] at h1
+              simp only [Option.some.injEq] at h1
+              exact hrr (Fin.ext h1.symm)
+            simp [hrr, Bool.eq_false_of_not_eq_true hne]
+        simp_rw [hite_r]
+        simp
+    rw [ih _ hb hm, hstep, ← add_assoc]
+    congr 1
+    cases lookup t with
+    | none => simp
+    | some idx =>
+      rw [Nat.testBit_xor, ← zmod2_indicator_xor]
+
 end TruthMines.Core.Verification.ColumnMinorChecker
 

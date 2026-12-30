@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FrobergFiveVariableQuintics.MinorCertChecker
+public import TruthMines.Results.FrobergFiveVariableQuintics.QuinticEncoding
 
 /-!
 # Pure-Kernel `GF(2)` Maximal-Minor Certificates for `15 ≤ r ≤ 125` Quintic Forms

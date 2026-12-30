@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FrobergSixVariableQuartics.MinorCertChecker
+public import TruthMines.Results.FrobergSixVariableQuartics.QuarticEncoding
 
 /-!
 # Pure-Kernel `GF(2)` Macaulay Minor Certificates for `9 ≤ r ≤ 14` Six-Variable Quartics
