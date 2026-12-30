@@ -4,6 +4,7 @@
 -- theorem with its original license; add its natural-valued specialization.
 module
 
+public import Mathlib.Basic.Real.Basic
 import Mathlib.Analysis.SpecificLimits.Normed
 
 /-! # Slow relative increments of polynomially bounded sequences -/
