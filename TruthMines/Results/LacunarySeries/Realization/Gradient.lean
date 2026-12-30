@@ -5,7 +5,7 @@ public import TruthMines.Results.LacunarySeries.Dominant
 public import TruthMines.Results.LacunarySeries.Minimal
 public import TruthMines.Results.LacunarySeries.Rays
 public import TruthMines.Results.LacunarySeries.CollisionTransfer
-public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # First variation at an isolated exponent

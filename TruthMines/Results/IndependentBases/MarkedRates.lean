@@ -41,7 +41,7 @@ variable [Sampling] {x y : ℕ → ℚ}
 theorem marked_limit (S : Marks ℚ) (hx : Moderate x) :
     Tendsto (fun n => (∑ v, vector S (x n) v) / n) along
       (𝓝 (∑ v : S, rate v.val x)) := by
-  simp only [Finset.sum_div,vector,Place.rat_weight,one_mul]
+  simp only [Finset.sum_div,vector,localSize,Place.rat_weight,one_mul]
   exact tendsto_finsetSum _ fun v _ => rate_limit _ hx
 
 private theorem sum_rates {S : Marks ℚ} (hx : Moderate x) (h : ∀ n, Supported S (x n)) :

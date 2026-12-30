@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.LacunarySeries.Clusters
 public import TruthMines.Results.LacunarySeries.Transfer
 public import TruthMines.Results.LacunarySeries.Spread
-public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Cancellation for the Taylor coefficients of a polynomial relation

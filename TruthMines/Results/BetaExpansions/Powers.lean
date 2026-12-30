@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.Cobham.Transfer
-import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Comparing powers at two contracting places
@@ -51,19 +51,6 @@ theorem mem_powers (hα : α ≠ 0) {k : ℕ → ℕ} {B : ℕ}
     rw [map_pow, hv, one_pow]
 
 omit [Sampling] in
-theorem localSize_pow (v : Place K) (x : K) (m : ℕ) :
-    localSize v (x ^ m) = m * localSize v x := by
-  rw [localSize, localSize, map_pow, log_pow, mul_left_comm]
-
-omit [Sampling] in
-theorem localSize_height (v : Place K) (x : K) :
-    -height x ≤ localSize v x ∧ localSize v x ≤ height x := by
-  obtain ⟨S,hv⟩ : ∃ S : Transcendence.CurvePeriods.Marks K, v ∈ S := by
-    cases v with
-    | inf w => exact ⟨⟨∅⟩,trivial⟩
-    | fin w => exact ⟨⟨{w}⟩,Finset.mem_singleton_self w⟩
-  exact ⟨neg_height_le_vector x (S := S) ⟨v,hv⟩, vector_le_height x (S := S) ⟨v,hv⟩⟩
-
 theorem compare_power {v w : Place K} {c : ℝ} (hc : localSize w α = c * localSize v α)
     {t : ℕ → K} (ht : t ∈ powers α) (n : ℕ) :
     localSize w (t n) = c * localSize v (t n) := by

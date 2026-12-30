@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.LacunarySeries.Growth
 public import TruthMines.Results.LacunarySeries.Decay
-public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # Exponential approximation of the series by truncation

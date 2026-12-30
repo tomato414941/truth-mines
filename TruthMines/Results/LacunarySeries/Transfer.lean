@@ -2,7 +2,7 @@ module
 
 public import TruthMines.Results.LacunarySeries.Expansion
 public import TruthMines.Results.LacunarySeries.Interpolation
-public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
 # From expansions to algebraic independence

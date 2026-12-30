@@ -7,6 +7,7 @@ public import TruthMines.Results.LacunarySeries.Offsets
 public import TruthMines.Results.LacunarySeries.Minimal
 public import TruthMines.Results.LacunarySeries.Rays
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
 
 /-!
 # Local linear constraints from a relation of least degree
@@ -33,7 +34,7 @@ variable {K ι : Type} [Field K] [NumberField K] {S : Marks K} {s : Scale}
   {f : Frame S s} {σ : K →+* ℂ}
 
 theorem point_mem (σ : K →+* ℂ) (β : K) : σ β ∈ PeriodComplex :=
-  algebraic_period (IsAlgebraic.algHom σ.toRatAlgHom (Algebra.IsAlgebraic.isAlgebraic β))
+  TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms.mem_coeffField (b := none) σ β
 
 variable [Fintype ι] {α : ι → K} {β : K} {u : ι → ℕ → ℕ} {ρ : ι → ℝ}
   {y : ι → ℂ} {p : MvPolynomial ι PeriodComplex}

@@ -130,7 +130,7 @@ private theorem log_tests (w : S) {x : d → K} (hx : x ≠ 0) (hxj : ∀ j, x j
     by_cases hv : v = w
     · subst v
       simp [tests, e]
-    · simp [tests, hv, vector]
+    · simp [tests, hv, vector, localSize]
   rw [log_prod hm]
   simp_rw [fun v => log_prod (Finset.prod_ne_zero_iff.mp (hm v (Finset.mem_univ v))), he,
     Finset.sum_sub_distrib, Finset.sum_add_distrib, Finset.sum_const,
@@ -206,7 +206,7 @@ theorem matrix_forms [Nonempty d] {l : Filter ℕ} {x : ℕ → d → K} (hx : E
     refine ⟨fun j => ?_, fun c u _ _ => ?_⟩
     · rw [Subsingleton.elim j i]
       exact mul_pos hne' hn'
-    rw [log_mul hne'.ne' hn'.ne', vector]
+    rw [log_mul hne'.ne' hn'.ne', vector, localSize]
     have hh : 0 ≤ (Fintype.card d : ℝ) * (∑ k, height (c k)) :=
       mul_nonneg (by positivity) (Finset.sum_nonneg fun _ _ => height_nonneg _)
     linarith only [(div_le_iff₀' hδ).mp ht', hh, height_nonneg (c (a i))]
@@ -254,7 +254,7 @@ theorem one_form {l : Filter ℕ} {x : ℕ → d → K} (hx : Escapes K x l)
   · simp only [id_eq, A, Matrix.row_apply, Matrix.updateRow_self] at h
     linarith only [h]
   · intro j _ hj
-    simp [A, Matrix.updateRow_ne hj, Matrix.one_apply, hσ, vector]
+    simp [A, Matrix.updateRow_ne hj, Matrix.one_apply, hσ, vector, localSize]
   · simp
 
 end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.SinglePlaceForms

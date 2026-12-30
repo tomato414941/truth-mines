@@ -33,12 +33,11 @@ private theorem height_quotient {u y : K} (hu : Supported S u) (hy : Supported S
     height (u ^ n / y ^ ⌊(n : ℝ) * r⌋₊) ≤ height y := by
   let m := ⌊(n : ℝ) * r⌋₊
   let z := u ^ n / y ^ m
-  have hz : Supported S z := (hu.pow n).div (hy.pow m)
   refine (height_mean z).le (height_mean y) fun v => ?_
   have hlog : log (v.abv u) = r * log (v.abv y) := by
     by_cases hv : v ∈ S
     · have h := congrFun he ⟨v,hv⟩
-      simp only [vector, Pi.smul_apply, smul_eq_mul] at h
+      simp only [vector, localSize, Pi.smul_apply, smul_eq_mul] at h
       exact mul_left_cancel₀ v.weight_pos.ne' (h.trans (mul_left_comm _ _ _))
     simp [hu.out v hv, hy.out v hv]
   have hlog' : log (v.abv z) = ((n : ℝ) * r - m) * log (v.abv y) := by

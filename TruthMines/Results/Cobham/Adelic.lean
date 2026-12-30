@@ -60,14 +60,6 @@ private theorem proj_bound [Nonempty J] {v : J → ℕ → K}
   filter_upwards [h, (escapes hi).eventually_ne] with n hn hn'
   exact (projHt_le_heights hn').trans hn
 
-/-- The weighted logarithm at any place, with the same convention at zero as `Real.log`. -/
-def localSize (v : Place K) (x : K) := v.weight * log (v.abv x)
-
-omit [Algebra K ℂ] [Sampling] in
-theorem localSize_mul (v : Place K) {x y : K} (hx : x ≠ 0) (hy : y ≠ 0) :
-    localSize v (x * y) = localSize v x + localSize v y := by
-  simp only [localSize, map_mul, log_mul (v.abv.pos hx).ne' (v.abv.pos hy).ne', mul_add]
-
 omit [Algebra K ℂ] in
 theorem common_marks_at (v : Place K) {u : I → ℕ → K} (hu : ∀ i, u i ∈ shifts K) :
     ∃ S : Marks K, v ∈ S ∧ ∀ i n, Supported S (u i n) := by
@@ -160,7 +152,7 @@ theorem basis_upper [Nonempty J] {v : J → ℕ → K} (hi : LinearIndependent K
   obtain ⟨S,hS⟩ := common_marks ht
   let σ := algebraMap K ℂ
   let w := evaluation S σ
-  have hm := matrix_forms (escapes hi) scale_tendsto hB hHt w σ (fun x => (abv_evaluation S σ x).symm)
+  have hm := matrix_forms (escapes hi) scale_tendsto hB hHt w σ (fun _ => rfl)
     M hM h zero_lt_one A a
   filter_upwards [hm] with n hn
   refine ⟨fun j => norm_pos_iff.mp (hn.1 j), ?_⟩

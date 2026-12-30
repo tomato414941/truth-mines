@@ -3,7 +3,7 @@ module
 public import TruthMines.Results.LacunarySeries.Term
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.SinglePlaceForms
-public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Escape
+import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.Escape
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.GermCoordinates
 
 /-!
