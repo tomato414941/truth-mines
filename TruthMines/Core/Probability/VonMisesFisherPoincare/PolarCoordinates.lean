@@ -148,23 +148,22 @@ theorem hasFDerivAt_polarPoint_angular (n : ℕ) (θ : ℝ) (y : E (Fin n)) :
   exact (hasFDerivAt_const_add_iff (joinCoord n (Real.cos θ) 0)).2
     (polarAngularCLM n θ).hasFDerivAt
 
-/-- Squared norm of the tangential gradient on the unit sphere: the
-ambient gradient minus its radial orthogonal projection. -/
+/-- Squared norm of the tangential gradient on the round unit sphere.
+The displayed ambient extension is nonnegative everywhere; it is the
+orthogonal tangent projection specifically at unit vectors. -/
 def roundGradientSq {n : ℕ} (f : E (Fin n) → ℝ) (x : E (Fin n)) : ℝ :=
-  ‖gradient f x‖ ^ 2 - inner ℝ (gradient f x) x ^ 2
+  ‖gradient f x - inner ℝ (gradient f x) x • x‖ ^ 2
 
-theorem roundGradientSq_eq_norm {n : ℕ} (f : E (Fin n) → ℝ)
+theorem roundGradientSq_eq_quadratic {n : ℕ} (f : E (Fin n) → ℝ)
     {x : E (Fin n)} (hx : ‖x‖ = 1) :
-    roundGradientSq f x =
-      ‖gradient f x - inner ℝ (gradient f x) x • x‖ ^ 2 := by
+    roundGradientSq f x = ‖gradient f x‖ ^ 2 - inner ℝ (gradient f x) x ^ 2 := by
   rw [roundGradientSq, norm_sub_sq_real, norm_smul, Real.norm_eq_abs,
     hx, mul_one, sq_abs, real_inner_smul_right]
   ring
 
 theorem roundGradientSq_nonneg {n : ℕ} (f : E (Fin n) → ℝ)
-    {x : E (Fin n)} (hx : ‖x‖ = 1) : 0 ≤ roundGradientSq f x := by
-  rw [roundGradientSq_eq_norm f hx]
-  exact sq_nonneg _
+    (x : E (Fin n)) : 0 ≤ roundGradientSq f x :=
+  sq_nonneg _
 
 theorem continuous_roundGradientSq {n : ℕ} {f : E (Fin n) → ℝ}
     (hf : ContDiff ℝ 1 f) : Continuous (roundGradientSq f) := by
@@ -173,12 +172,14 @@ theorem continuous_roundGradientSq {n : ℕ} {f : E (Fin n) → ℝ}
     unfold gradient
     exact (InnerProductSpace.toDual ℝ (E (Fin n))).symm.continuous.comp
       (hf.continuous_fderiv (by norm_num))
-  exact (hg.norm.pow 2).sub ((hg.inner continuous_id).pow 2)
+  exact ((hg.sub ((hg.inner continuous_id).smul continuous_id)).norm.pow 2)
 
 def polarTransverseGradient (n : ℕ) (f : E (Fin (n + 1)) → ℝ)
     (θ : ℝ) (y : E (Fin n)) : E (Fin n) :=
   (splitCoord n (gradient f (polarPoint n θ y))).2
 
+/-- Algebraic transverse form; at a unit angular vector it is the
+squared norm of the projected transverse gradient. -/
 def polarTransverseSq (n : ℕ) (f : E (Fin (n + 1)) → ℝ)
     (θ : ℝ) (y : E (Fin n)) : ℝ :=
   ‖polarTransverseGradient n f θ y‖ ^ 2 -
@@ -206,10 +207,10 @@ theorem gradient_polarAngularTest (n : ℕ) {f : E (Fin (n + 1)) → ℝ}
   exact hgrad.gradient
 
 theorem roundGradientSq_polarAngularTest (n : ℕ)
-    {f : E (Fin (n + 1)) → ℝ} (hf : ContDiff ℝ 1 f) (θ : ℝ) (y : E (Fin n)) :
+    {f : E (Fin (n + 1)) → ℝ} (hf : ContDiff ℝ 1 f) (θ : ℝ) (y : E (Fin n)) (hy : ‖y‖ = 1) :
     roundGradientSq (polarAngularTest n f θ) y =
       Real.sin θ ^ 2 * polarTransverseSq n f θ y := by
-  rw [roundGradientSq, gradient_polarAngularTest n hf, polarTransverseSq,
+  rw [roundGradientSq_eq_quadratic _ hy, gradient_polarAngularTest n hf, polarTransverseSq,
     norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, real_inner_smul_left, mul_pow]
   ring
 
@@ -226,11 +227,11 @@ theorem deriv_polarRadialTest (n : ℕ) {f : E (Fin (n + 1)) → ℝ}
 
 /-- Exact Dirichlet-energy identity in round polar coordinates. -/
 theorem roundGradientSq_polarPoint (n : ℕ) {f : E (Fin (n + 1)) → ℝ}
-    (hf : ContDiff ℝ 1 f) (θ : ℝ) (y : E (Fin n)) :
+    (hf : ContDiff ℝ 1 f) (θ : ℝ) (y : E (Fin n)) (hy : ‖y‖ = 1) :
     roundGradientSq f (polarPoint n θ y) =
       deriv (fun t => f (polarPoint n t y)) θ ^ 2 + polarTransverseSq n f θ y := by
   let g := gradient f (polarPoint n θ y)
-  rw [roundGradientSq, deriv_polarRadialTest n hf]
+  rw [roundGradientSq_eq_quadratic f (norm_polarPoint n θ hy), deriv_polarRadialTest n hf]
   change ‖g‖ ^ 2 - inner ℝ g (joinCoord n (Real.cos θ) (Real.sin θ • y)) ^ 2 =
     inner ℝ g (joinCoord n (-Real.sin θ) (Real.cos θ • y)) ^ 2 +
       (‖(splitCoord n g).2‖ ^ 2 - inner ℝ (splitCoord n g).2 y ^ 2)

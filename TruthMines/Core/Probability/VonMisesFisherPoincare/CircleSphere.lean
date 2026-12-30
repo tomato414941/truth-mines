@@ -199,7 +199,7 @@ theorem uniformCircle_poincare {f : E (Fin 2) → ℝ} (hf : ContDiff ℝ 1 f) :
   have hW := circle_wirtinger hg hperiod hmean
   have hE : ∀ θ, roundGradientSq f (unitCirclePoint θ).1 = deriv g θ ^ 2 := by
     intro θ
-    have he := roundGradientSq_polarPoint 1 hf θ (e0 1)
+    have he := roundGradientSq_polarPoint 1 hf θ (e0 1) (norm_e0 1)
     have hgd : deriv g θ = deriv (fun t => f (polarPoint 1 t (e0 1))) θ := by
       have hD := ((hf.differentiable (by norm_num) (polarPoint 1 θ (e0 1))).hasFDerivAt).comp_hasDerivAt θ
         (hasDerivAt_polarPoint 1 θ (e0 1))
