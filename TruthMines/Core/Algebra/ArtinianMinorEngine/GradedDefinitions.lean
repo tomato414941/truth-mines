@@ -20,7 +20,7 @@ def dim (n j : ℕ) := Nat.choose (j + (n - 1)) (n - 1)
 
 noncomputable section
 
-variable {n : ℕ} {K : Type*} [Field K]
+variable {n d : ℕ} {K : Type*} [Field K]
 
 /-- `Finset` of exponent multi-indices in `Fin n →₀ ℕ` of total degree `j`. -/
 def exps (n j : ℕ) : Finset (Fin n →₀ ℕ) :=
@@ -54,6 +54,20 @@ theorem mem_exps {j : ℕ} (d : Fin n →₀ ℕ) :
     rw [mem_tupleSumFinset, ← hd, Finsupp.degree_eq_sum]
     rfl
 
+
+/-- Degree-d monomial coefficient coordinates. -/
+abbrev DegreeMonomial (n d : ℕ) := {e : Fin n →₀ ℕ | e.degree = d}
+
+/-- Build the homogeneous tuple from a finite enumeration of its coefficient coordinates. -/
+def degreeTupleOfCoeffs {R : Type*} [CommSemiring R] {r : ℕ}
+    (S : Finset (Fin n →₀ ℕ)) (hS : ∀ e, e ∈ S ↔ e.degree = d)
+    (c : Fin r × DegreeMonomial n d → R) : Fin r → MvPolynomial (Fin n) R :=
+  fun i => ∑ e ∈ S.attach, MvPolynomial.monomial e.1 (c (i, ⟨e.1, (hS e.1).mp e.2⟩))
+
+/-- Extract the degree-d coefficient vector. -/
+def degreeTupleCoeffs {R : Type*} [CommSemiring R] {r : ℕ}
+    (F : Fin r → MvPolynomial (Fin n) R) : Fin r × DegreeMonomial n d → R :=
+  fun p => (F p.1).coeff p.2.1
 
 end
 end TruthMines.Core.Algebra.ArtinianMinorEngine

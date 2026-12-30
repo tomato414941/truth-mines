@@ -47,7 +47,7 @@ abbrev quotientHilbertFunc {K : Type*} [Field K] {r : ℕ}
     (F : Fin r → MvPolynomial (Fin 6) K) (j : ℕ) := hilbert F j
 
 /-- Type of degree-`4` monomials in `6` variables (`Fintype` of cardinality `126`). -/
-abbrev QuarticMonomial : Type := {d : Fin 6 →₀ ℕ | d.degree = 4}
+abbrev QuarticMonomial : Type := DegreeMonomial 6 4
 
 /-- Irreducible degree-`4` exponent finset wrapper keeping `tupleSumFinset 6 4` opaque in `whnf`. -/
 @[irreducible] def quarticExpFinset : Finset (Fin 6 →₀ ℕ) := homogExponents6 4
@@ -59,8 +59,7 @@ theorem mem_quarticExpFinset (d : Fin 6 →₀ ℕ) : d ∈ quarticExpFinset ↔
 /-- Homogeneous quartic `r`-tuple parameterized by `c : Fin r × QuarticMonomial → R`. -/
 def quarticTupleOfCoeffs {R : Type*} [CommSemiring R] {r : ℕ}
     (c : Fin r × QuarticMonomial → R) : Fin r → MvPolynomial (Fin 6) R :=
-  fun i => ∑ m ∈ quarticExpFinset.attach,
-    MvPolynomial.monomial m.1 (c (i, ⟨m.1, (mem_quarticExpFinset m.1).mp m.2⟩))
+  degreeTupleOfCoeffs quarticExpFinset mem_quarticExpFinset c
 
 end
 

@@ -464,82 +464,11 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
       (vSub p : MvPolynomial (Fin 6) K).coeff (mon6ToFinsupp (bst.atIdx r.1))
     rw [Int.cast_natCast, ← hcoeff]
 
-/-! ## Section 4: Schur-Complement Minor Extraction and Principal Zariski Openness -/
+/-! ## Section 4: Principal Zariski openness at the numerical cutoff -/
 
-
-theorem quarticTupleOfCoeffs_isHomogeneous {R : Type*} [CommSemiring R] {r : ℕ}
-    (c : Fin r × QuarticMonomial → R) :
-    ∀ i, (quarticTupleOfCoeffs c i).IsHomogeneous 4 :=
-  fun _ => MvPolynomial.IsHomogeneous.sum _ _ _ fun m _ =>
-    MvPolynomial.isHomogeneous_monomial _ ((mem_quarticExpFinset m.1).mp m.2)
-
-/-- Extracts the `Fin r × QuarticMonomial` coefficient vector of any `r`-tuple of polynomials. -/
-def coeffsOfQuarticTuple {R : Type*} [CommSemiring R] {r : ℕ}
+abbrev coeffsOfQuarticTuple {R : Type*} [CommSemiring R] {r : ℕ}
     (F : Fin r → MvPolynomial (Fin 6) R) : Fin r × QuarticMonomial → R :=
-  fun p => (F p.1).coeff p.2.1
-
-theorem quarticTupleOfCoeffs_coeffs {R : Type*} [CommSemiring R] {r : ℕ}
-    (F : Fin r → MvPolynomial (Fin 6) R) (hF : ∀ i, (F i).IsHomogeneous 4) :
-    quarticTupleOfCoeffs (coeffsOfQuarticTuple F) = F := by
-  funext i
-  ext d
-  simp only [quarticTupleOfCoeffs, coeffsOfQuarticTuple, MvPolynomial.coeff_sum,
-    MvPolynomial.coeff_monomial]
-  by_cases hd : d.degree = 4
-  · have hd_mem : d ∈ quarticExpFinset := (mem_quarticExpFinset d).mpr hd
-    let m₀ : ↥quarticExpFinset := ⟨d, hd_mem⟩
-    have hite : ∀ m ∈ quarticExpFinset.attach,
-        (if m.1 = d then (F i).coeff m.1 else 0) =
-          if m = m₀ then (F i).coeff d else 0 := by
-      intro m _
-      by_cases hm : m = m₀
-      · subst hm; simp [m₀]
-      · have hne : m.1 ≠ d := fun h => hm (Subtype.ext h)
-        simp [hm, hne]
-    rw [Finset.sum_congr rfl hite, Finset.sum_ite_eq' _ m₀]
-    have hmem : m₀ ∈ quarticExpFinset.attach := Finset.mem_attach _ m₀
-    exact ite_eq_left_of_eq_true _ _ (eq_true hmem)
-  · rw [(hF i).coeff_eq_zero hd]
-    refine Finset.sum_eq_zero fun m _ => ?_
-    have hm4 : m.1.degree = 4 := (mem_quarticExpFinset m.1).mp m.2
-    have hne : m.1 ≠ d := fun h => hd (h ▸ hm4)
-    exact ite_eq_right_of_eq_false _ _ (eq_false hne)
-
-/-- Explicit Macaulay matrix entry over `R` in degree `j ≥ 4`, indexed by `homogExponents6`. -/
-def macaulayEntry {R : Type*} [CommRing R] {r : ℕ}
-    (c : Fin r × QuarticMonomial → R) (j : ℕ)
-    (d : ↥(homogExponents6 j)) (col : Fin r × ↥(homogExponents6 (j - 4))) : R :=
-  ∑ m ∈ quarticExpFinset.attach,
-    if col.2.1 + m.1 = d.1 then c (col.1, ⟨m.1, (mem_quarticExpFinset m.1).mp m.2⟩) else 0
-
-/-- Universal Macaulay matrix with entries in `MvPolynomial (Fin r × QuarticMonomial) K`. -/
-def univMacaulayMatrix (K : Type*) [Field K] (r j : ℕ) :
-    Matrix ↥(homogExponents6 j) (Fin r × ↥(homogExponents6 (j - 4)))
-      (MvPolynomial (Fin r × QuarticMonomial) K) :=
-  Matrix.of (macaulayEntry (fun v => MvPolynomial.X v) j)
-
-theorem macaulayEntry_eq_coeff {K : Type*} [Field K] {r : ℕ}
-    (c : Fin r × QuarticMonomial → K) (j : ℕ)
-    (d : ↥(homogExponents6 j))
-    (col : Fin r × ↥(homogExponents6 (j - 4))) :
-    macaulayEntry c j d col =
-      (MvPolynomial.monomial col.2.1 (1 : K) * quarticTupleOfCoeffs c col.1).coeff d.1 := by
-  simp only [macaulayEntry, quarticTupleOfCoeffs, Finset.mul_sum, MvPolynomial.coeff_sum,
-    MvPolynomial.monomial_mul_monomial, one_mul, MvPolynomial.coeff_monomial]
-
-theorem finrank_ideal_eq_span_macaulayCols {K : Type*} [Field K] {r : ℕ}
-    (c : Fin r × QuarticMonomial → K) (j : ℕ) (hj : 4 ≤ j) :
-    Module.finrank K (part (quarticTupleOfCoeffs c) j) =
-      Module.finrank K
-        (Submodule.span K
-          (Set.range fun col : Fin r × ↥(homogExponents6 (j - 4)) =>
-            fun d : ↥(homogExponents6 j) => macaulayEntry c j d col)) := by
-  let F := quarticTupleOfCoeffs c
-  have hF := quarticTupleOfCoeffs_isHomogeneous c
-  refine finrank_eq_span_of_macaulayMap hj F hF homogExponents6 mem_homogExponents6
-    _ (macaulayMap F hF j hj) (part_eq_range_macaulayMap F hF j hj)
-    (mem_part F j) (fun _ => rfl) (macaulayEntry c j) ?_
-  exact macaulayEntry_eq_coeff c j
+  degreeTupleCoeffs F
 
 /-- **One-Example-to-Principal-Zariski-Open Theorem (`r ≥ 7`)**: from any single witness `r`-tuple
 `F₀` attaining `frobergPredictedHilbert 6 4 r`, constructs a nonzero universal polynomial
@@ -556,111 +485,10 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 7 
         MvPolynomial.eval c P ≠ 0 →
         ∀ j : ℕ,
           hilbert (quarticTupleOfCoeffs c) j =
-            frobergPredictedHilbert 6 4 r j := by
-  obtain ⟨c₀, hc₀_def⟩ : ∃ c₀ : Fin r × QuarticMonomial → K, coeffsOfQuarticTuple F₀ = c₀ :=
-    ⟨_, rfl⟩
-  rw [hc₀_def]
-  have hc₀_eq : quarticTupleOfCoeffs c₀ = F₀ := by
-    rw [← hc₀_def]
-    exact quarticTupleOfCoeffs_coeffs F₀ hF₀
-  have hdeg_poly : ∀ j : ℕ, 4 ≤ j →
-      ∃ Δ : MvPolynomial (Fin r × QuarticMonomial) K,
-        MvPolynomial.eval c₀ Δ ≠ 0 ∧
-        ∀ c : Fin r × QuarticMonomial → K,
-          MvPolynomial.eval c Δ ≠ 0 →
-          hilbert (quarticTupleOfCoeffs c) j ≤
-            frobergPredictedHilbert 6 4 r j := by
-    intro j hj4
-    obtain ⟨k, hk_def⟩ :
-        ∃ k : ℕ, Module.finrank K (part (quarticTupleOfCoeffs c₀) j) = k :=
-      ⟨_, rfl⟩
-    have hk_sum : frobergPredictedHilbert 6 4 r j + k = Nat.choose (j + 5) 5 := by
-      have hq := quotientHilbertFunc_add_finrank (quarticTupleOfCoeffs c₀) j
-      rwa [hk_def, hc₀_eq, hwit j] at hq
-    obtain ⟨Δ, hΔ, hbound⟩ := exists_minor_of_specialization
-      (univMacaulayMatrix K r j) (fun c => macaulayEntry c j) (by
-        intro c x y
-        simp only [univMacaulayMatrix, Matrix.of_apply, macaulayEntry, map_sum]
-        refine Finset.sum_congr rfl fun m _ => ?_
-        split_ifs
-        · exact MvPolynomial.eval_X _
-        · exact map_zero _) c₀ k
-      ((finrank_ideal_eq_span_macaulayCols c₀ j hj4).symm.trans hk_def)
-    refine ⟨Δ, hΔ, fun c hc_ne => ?_⟩
-    have hk_le : k ≤ Module.finrank K (part (quarticTupleOfCoeffs c) j) := by
-      rw [finrank_ideal_eq_span_macaulayCols c j hj4]
-      exact hbound c hc_ne
-    have hqc := quotientHilbertFunc_add_finrank (quarticTupleOfCoeffs c) j
-    omega
-  choose Δ hΔ₀ hΔ_ub using fun j : {j : ℕ // j ∈ Finset.Icc 4 11} =>
-    hdeg_poly j.1 (Finset.mem_Icc.mp j.2).1
-  let P : MvPolynomial (Fin r × QuarticMonomial) K :=
-    ∏ j : {j : ℕ // j ∈ Finset.Icc 4 11}, Δ j
-  have heval₀ : MvPolynomial.eval c₀ P ≠ 0 := by
-    dsimp only [P]
-    rw [map_prod]
-    exact Finset.prod_ne_zero_iff.mpr fun j _ => hΔ₀ j
-  have hP_ne : P ≠ 0 := fun h0 => heval₀ (by simp [h0])
-  refine ⟨P, hP_ne, heval₀, fun c hc_ne => ?_⟩
-  have hall_ne : ∀ j : {j : ℕ // j ∈ Finset.Icc 4 11}, MvPolynomial.eval c (Δ j) ≠ 0 := by
-    dsimp only [P] at hc_ne
-    rw [map_prod, Finset.prod_ne_zero_iff] at hc_ne
-    exact fun j => hc_ne j (Finset.mem_univ j)
-  have hub_11 : ∀ j : ℕ, 4 ≤ j → j ≤ 11 →
-      hilbert (quarticTupleOfCoeffs c) j ≤ frobergPredictedHilbert 6 4 r j :=
-    fun j hj4 hj11 => hΔ_ub ⟨j, Finset.mem_Icc.mpr ⟨hj4, hj11⟩⟩ c
-      (hall_ne ⟨j, Finset.mem_Icc.mpr ⟨hj4, hj11⟩⟩)
-  have hex_nonpos : ∃ m ≤ 11, frobergUntruncatedCoeff 6 4 r m ≤ 0 := by
-    have hz11 := frobergPredictedHilbert_six_quartic_eq_zero_of_ge_11 hr (le_refl 11)
-    unfold frobergPredictedHilbert at hz11
-    by_contra hno
-    have hall_pos : ∀ m ≤ 11, 0 < frobergUntruncatedCoeff 6 4 r m := by
-      intro m hm
-      by_contra hnp
-      exact hno ⟨m, hm, by omega⟩
-    rw [ite_eq_left_of_eq_true _ _ (eq_true hall_pos)] at hz11
-    have h11 := hall_pos 11 (le_refl 11)
-    omega
-  rcases hex_nonpos with ⟨m₀, hm₀_le, hm₀_np⟩
-  have hm₀_ge4 : 4 ≤ m₀ := by
-    by_contra hlt4
-    have hlt4' : m₀ < 4 := Nat.not_le.mp hlt4
-    have hpos : (0 : ℤ) < (Nat.choose (m₀ + 5) 5 : ℤ) :=
-      Int.natCast_pos.mpr (Nat.choose_pos (by omega))
-    have hc_lt4 : frobergUntruncatedCoeff 6 4 r m₀ = (Nat.choose (m₀ + 5) 5 : ℤ) := by
-      unfold frobergUntruncatedCoeff
-      have hdiv : m₀ / 4 = 0 := Nat.div_eq_of_lt hlt4'
-      rw [hdiv]
-      simp
-    omega
-  have hfp_m₀ : frobergPredictedHilbert 6 4 r m₀ = 0 := by
-    unfold frobergPredictedHilbert
-    have hnot : ¬ (∀ m ≤ m₀, 0 < frobergUntruncatedCoeff 6 4 r m) := fun h => by
-      have := h m₀ (le_refl m₀)
-      omega
-    exact ite_eq_right_of_eq_false _ _ (eq_false hnot)
-  have hq_m₀ : hilbert (quarticTupleOfCoeffs c) m₀ = 0 := by
-    have := hub_11 m₀ hm₀_ge4 hm₀_le
-    omega
-  by_cases hm₀_eq4 : m₀ = 4
-  · subst hm₀_eq4
-    intro j
-    by_cases hj4 : j < 4
-    · rw [quotientHilbertFunc_of_lt_four _ (quarticTupleOfCoeffs_isHomogeneous c) hj4,
-        frobergPredictedHilbert_of_lt_four r hj4]
-    · have hj4' : 4 ≤ j := Nat.not_lt.mp hj4
-      rw [hilbert_eq_zero_of_ge (by decide) _ hq_m₀ hj4']
-      unfold frobergPredictedHilbert
-      have hnot : ¬ (∀ m ≤ j, 0 < frobergUntruncatedCoeff 6 4 r m) := fun h => by
-        have := h 4 hj4'
-        omega
-      rw [ite_eq_right_of_eq_false _ _ (eq_false hnot)]
-  · have hq_sub : m₀ - 1 + 1 = m₀ := by omega
-    refine quotientHilbertFunc_eq_froberg_of_upper_bounds hr
-      (quarticTupleOfCoeffs c) (quarticTupleOfCoeffs_isHomogeneous c)
-      (q := m₀ - 1) (by rwa [hq_sub]) (by rwa [hq_sub]) ?_
-    intro j hj4 hjq
-    exact hub_11 j hj4 (by omega)
+            frobergPredictedHilbert 6 4 r j :=
+  froberg_open_of_witness (n := 6) (d := 4) (q := 11) (by decide) (by decide)
+    quarticExpFinset mem_quarticExpFinset (frobergPredictedHilbert_six_quartic_eq_zero_of_ge_11 hr (le_refl 11))
+    (fun F hF j hprev => froberg_lex_lower_bound_six_quartics hr F hF hprev) F₀ hF₀ hwit
 
 end
 

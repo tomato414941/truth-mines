@@ -39,7 +39,7 @@ abbrev quotientHilbertFunc {K : Type*} [Field K] {r : ℕ}
     (F : Fin r → MvPolynomial (Fin 5) K) (j : ℕ) := hilbert F j
 
 /-- Type of degree-`5` monomials in `5` variables (`Fintype` of cardinality `126`). -/
-abbrev QuinticMonomial : Type := {d : Fin 5 →₀ ℕ | d.degree = 5}
+abbrev QuinticMonomial : Type := DegreeMonomial 5 5
 
 /-- Irreducible degree-`5` exponent finset wrapper keeping `tupleSumFinset 5 5` opaque in `whnf`. -/
 @[irreducible] def quinticExpFinset : Finset (Fin 5 →₀ ℕ) := homogExponents5 5
@@ -51,8 +51,7 @@ theorem mem_quinticExpFinset (d : Fin 5 →₀ ℕ) : d ∈ quinticExpFinset ↔
 /-- Homogeneous quintic `r`-tuple parameterized by `c : Fin r × QuinticMonomial → R`. -/
 def quinticTupleOfCoeffs {R : Type*} [CommSemiring R] {r : ℕ}
     (c : Fin r × QuinticMonomial → R) : Fin r → MvPolynomial (Fin 5) R :=
-  fun i => ∑ m ∈ quinticExpFinset.attach,
-    MvPolynomial.monomial m.1 (c (i, ⟨m.1, (mem_quinticExpFinset m.1).mp m.2⟩))
+  degreeTupleOfCoeffs quinticExpFinset mem_quinticExpFinset c
 
 end
 

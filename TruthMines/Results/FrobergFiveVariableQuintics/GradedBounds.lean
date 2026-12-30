@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.FrobergFiveVariableQuintics.Statement
-public import TruthMines.Core.Algebra.ArtinianMinorEngine.GradedHilbert
+public import TruthMines.Core.Algebra.ArtinianMinorEngine.MacaulaySpecialization
 
 /-! # Fixed-degree Fröberg lexicographic lower bound
 
@@ -24,20 +24,8 @@ open MvPolynomial Module
 open scoped BigOperators
 
 theorem frobergPredictedHilbert_of_lt_five (r : ℕ) {j : ℕ} (hj : j < 5) :
-    frobergPredictedHilbert 5 5 r j = Nat.choose (j + 4) 4 := by
-  have hcoeff : ∀ m < 5, frobergUntruncatedCoeff 5 5 r m = (Nat.choose (m + 4) 4 : ℤ) := by
-    intro m hm
-    unfold frobergUntruncatedCoeff
-    have hdiv : m / 5 = 0 := Nat.div_eq_of_lt hm
-    rw [hdiv]
-    simp
-  unfold frobergPredictedHilbert
-  have hall : ∀ m ≤ j, 0 < frobergUntruncatedCoeff 5 5 r m := by
-    intro m hm
-    rw [hcoeff m (by omega)]
-    exact_mod_cast Nat.choose_pos (by omega)
-  rw [ite_eq_left_of_eq_true _ _ (eq_true hall), hcoeff j hj]
-  simp
+    frobergPredictedHilbert 5 5 r j = Nat.choose (j + 4) 4 :=
+  frobergPredictedHilbert_of_lt_degree 5 5 r hj
 
 private def checkNonposAtOrBefore13 : Bool :=
   (List.range' 6 120).all fun r =>
@@ -228,26 +216,9 @@ theorem quotientHilbertFunc_eq_froberg_of_upper_bounds {K : Type*} [Field K] {r 
     (hnonpos : frobergUntruncatedCoeff 5 5 r (q + 1) ≤ 0)
     (hvanish : hilbert F (q + 1) = 0)
     (hub : ∀ j, 5 ≤ j → j ≤ q → hilbert F j ≤ frobergPredictedHilbert 5 5 r j) :
-    ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 r j := by
-  intro j
-  induction j using Nat.strong_induction_on with
-  | h j ih =>
-    have hlb : frobergPredictedHilbert 5 5 r j ≤ hilbert F j :=
-      froberg_lex_lower_bound_five_quintics hr F hF ih
-    by_cases hj5 : j < 5
-    · rw [quotientHilbertFunc_of_lt_five F hF hj5, frobergPredictedHilbert_of_lt_five r hj5]
-    have hj5' : 5 ≤ j := Nat.not_lt.mp hj5
-    by_cases hjq : j ≤ q
-    · exact le_antisymm (hub j hj5' hjq) hlb
-    · have hjq' : q + 1 ≤ j := by omega
-      have hz1 : hilbert F j = 0 :=
-        hilbert_eq_zero_of_ge (by decide) F hvanish hjq'
-      have hnot : ¬ (∀ m ≤ j, 0 < frobergUntruncatedCoeff 5 5 r m) := fun hall => by
-        have := hall (q + 1) hjq'
-        omega
-      have hz2 : frobergPredictedHilbert 5 5 r j = 0 :=
-        ite_eq_right_of_eq_false _ _ (eq_false hnot)
-      rw [hz1, hz2]
+    ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 5 5 r j :=
+  hilbert_eq_froberg_of_nonpositive_cut (by decide) F hF
+    (fun j hprev => froberg_lex_lower_bound_five_quintics hr F hF hprev) hnonpos hvanish hub
 
 end
 

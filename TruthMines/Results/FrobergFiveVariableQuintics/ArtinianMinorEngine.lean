@@ -464,81 +464,11 @@ theorem quotientHilbertFunc_le_of_verifyMinorCert {K : Type*} [Field K]
       (vSub p : MvPolynomial (Fin 5) K).coeff (mon5ToFinsupp (bst.atIdx r.1))
     rw [Int.cast_natCast, ← hcoeff]
 
-/-! ## Section 4: Schur-Complement Minor Extraction and Principal Zariski Openness -/
+/-! ## Section 4: Principal Zariski openness at the numerical cutoff -/
 
-theorem quinticTupleOfCoeffs_isHomogeneous {R : Type*} [CommSemiring R] {r : ℕ}
-    (c : Fin r × QuinticMonomial → R) :
-    ∀ i, (quinticTupleOfCoeffs c i).IsHomogeneous 5 :=
-  fun _ => MvPolynomial.IsHomogeneous.sum _ _ _ fun m _ =>
-    MvPolynomial.isHomogeneous_monomial _ ((mem_quinticExpFinset m.1).mp m.2)
-
-/-- Extracts the `Fin r × QuinticMonomial` coefficient vector of any `r`-tuple of polynomials. -/
-def coeffsOfQuinticTuple {R : Type*} [CommSemiring R] {r : ℕ}
+abbrev coeffsOfQuinticTuple {R : Type*} [CommSemiring R] {r : ℕ}
     (F : Fin r → MvPolynomial (Fin 5) R) : Fin r × QuinticMonomial → R :=
-  fun p => (F p.1).coeff p.2.1
-
-theorem quinticTupleOfCoeffs_coeffs {R : Type*} [CommSemiring R] {r : ℕ}
-    (F : Fin r → MvPolynomial (Fin 5) R) (hF : ∀ i, (F i).IsHomogeneous 5) :
-    quinticTupleOfCoeffs (coeffsOfQuinticTuple F) = F := by
-  funext i
-  ext d
-  simp only [quinticTupleOfCoeffs, coeffsOfQuinticTuple, MvPolynomial.coeff_sum,
-    MvPolynomial.coeff_monomial]
-  by_cases hd : d.degree = 5
-  · have hd_mem : d ∈ quinticExpFinset := (mem_quinticExpFinset d).mpr hd
-    let m₀ : ↥quinticExpFinset := ⟨d, hd_mem⟩
-    have hite : ∀ m ∈ quinticExpFinset.attach,
-        (if m.1 = d then (F i).coeff m.1 else 0) =
-          if m = m₀ then (F i).coeff d else 0 := by
-      intro m _
-      by_cases hm : m = m₀
-      · subst hm; simp [m₀]
-      · have hne : m.1 ≠ d := fun h => hm (Subtype.ext h)
-        simp [hm, hne]
-    rw [Finset.sum_congr rfl hite, Finset.sum_ite_eq' _ m₀]
-    have hmem : m₀ ∈ quinticExpFinset.attach := Finset.mem_attach _ m₀
-    exact ite_eq_left_of_eq_true _ _ (eq_true hmem)
-  · rw [(hF i).coeff_eq_zero hd]
-    refine Finset.sum_eq_zero fun m _ => ?_
-    have hm5 : m.1.degree = 5 := (mem_quinticExpFinset m.1).mp m.2
-    have hne : m.1 ≠ d := fun h => hd (h ▸ hm5)
-    exact ite_eq_right_of_eq_false _ _ (eq_false hne)
-
-/-- Explicit Macaulay matrix entry over `R` in degree `j ≥ 5`, indexed by `homogExponents5`. -/
-def macaulayEntry {R : Type*} [CommRing R] {r : ℕ}
-    (c : Fin r × QuinticMonomial → R) (j : ℕ)
-    (d : ↥(homogExponents5 j)) (col : Fin r × ↥(homogExponents5 (j - 5))) : R :=
-  ∑ m ∈ quinticExpFinset.attach,
-    if col.2.1 + m.1 = d.1 then c (col.1, ⟨m.1, (mem_quinticExpFinset m.1).mp m.2⟩) else 0
-
-/-- Universal Macaulay matrix with entries in `MvPolynomial (Fin r × QuinticMonomial) K`. -/
-def univMacaulayMatrix (K : Type*) [Field K] (r j : ℕ) :
-    Matrix ↥(homogExponents5 j) (Fin r × ↥(homogExponents5 (j - 5)))
-      (MvPolynomial (Fin r × QuinticMonomial) K) :=
-  Matrix.of (macaulayEntry (fun v => MvPolynomial.X v) j)
-
-theorem macaulayEntry_eq_coeff {K : Type*} [Field K] {r : ℕ}
-    (c : Fin r × QuinticMonomial → K) (j : ℕ)
-    (d : ↥(homogExponents5 j))
-    (col : Fin r × ↥(homogExponents5 (j - 5))) :
-    macaulayEntry c j d col =
-      (MvPolynomial.monomial col.2.1 (1 : K) * quinticTupleOfCoeffs c col.1).coeff d.1 := by
-  simp only [macaulayEntry, quinticTupleOfCoeffs, Finset.mul_sum, MvPolynomial.coeff_sum,
-    MvPolynomial.monomial_mul_monomial, one_mul, MvPolynomial.coeff_monomial]
-
-theorem finrank_ideal_eq_span_macaulayCols {K : Type*} [Field K] {r : ℕ}
-    (c : Fin r × QuinticMonomial → K) (j : ℕ) (hj : 5 ≤ j) :
-    Module.finrank K (part (quinticTupleOfCoeffs c) j) =
-      Module.finrank K
-        (Submodule.span K
-          (Set.range fun col : Fin r × ↥(homogExponents5 (j - 5)) =>
-            fun d : ↥(homogExponents5 j) => macaulayEntry c j d col)) := by
-  let F := quinticTupleOfCoeffs c
-  have hF := quinticTupleOfCoeffs_isHomogeneous c
-  refine finrank_eq_span_of_macaulayMap hj F hF homogExponents5 mem_homogExponents5
-    _ (macaulayMap F hF j hj) (part_eq_range_macaulayMap F hF j hj)
-    (mem_part F j) (fun _ => rfl) (macaulayEntry c j) ?_
-  exact macaulayEntry_eq_coeff c j
+  degreeTupleCoeffs F
 
 /-- **One-Example-to-Principal-Zariski-Open Theorem (`r ≥ 6`)**: from any single witness `r`-tuple
 `F₀` attaining `frobergPredictedHilbert 5 5 r`, constructs a nonzero universal polynomial
@@ -555,111 +485,10 @@ theorem zariski_open_froberg_of_witness {K : Type*} [Field K] {r : ℕ} (hr : 6 
         MvPolynomial.eval c P ≠ 0 →
         ∀ j : ℕ,
           hilbert (quinticTupleOfCoeffs c) j =
-            frobergPredictedHilbert 5 5 r j := by
-  obtain ⟨c₀, hc₀_def⟩ : ∃ c₀ : Fin r × QuinticMonomial → K, coeffsOfQuinticTuple F₀ = c₀ :=
-    ⟨_, rfl⟩
-  rw [hc₀_def]
-  have hc₀_eq : quinticTupleOfCoeffs c₀ = F₀ := by
-    rw [← hc₀_def]
-    exact quinticTupleOfCoeffs_coeffs F₀ hF₀
-  have hdeg_poly : ∀ j : ℕ, 5 ≤ j →
-      ∃ Δ : MvPolynomial (Fin r × QuinticMonomial) K,
-        MvPolynomial.eval c₀ Δ ≠ 0 ∧
-        ∀ c : Fin r × QuinticMonomial → K,
-          MvPolynomial.eval c Δ ≠ 0 →
-          hilbert (quinticTupleOfCoeffs c) j ≤
-            frobergPredictedHilbert 5 5 r j := by
-    intro j hj5
-    obtain ⟨k, hk_def⟩ :
-        ∃ k : ℕ, Module.finrank K (part (quinticTupleOfCoeffs c₀) j) = k :=
-      ⟨_, rfl⟩
-    have hk_sum : frobergPredictedHilbert 5 5 r j + k = Nat.choose (j + 4) 4 := by
-      have hq := quotientHilbertFunc_add_finrank (quinticTupleOfCoeffs c₀) j
-      rwa [hk_def, hc₀_eq, hwit j] at hq
-    obtain ⟨Δ, hΔ, hbound⟩ := exists_minor_of_specialization
-      (univMacaulayMatrix K r j) (fun c => macaulayEntry c j) (by
-        intro c x y
-        simp only [univMacaulayMatrix, Matrix.of_apply, macaulayEntry, map_sum]
-        refine Finset.sum_congr rfl fun m _ => ?_
-        split_ifs
-        · exact MvPolynomial.eval_X _
-        · exact map_zero _) c₀ k
-      ((finrank_ideal_eq_span_macaulayCols c₀ j hj5).symm.trans hk_def)
-    refine ⟨Δ, hΔ, fun c hc_ne => ?_⟩
-    have hk_le : k ≤ Module.finrank K (part (quinticTupleOfCoeffs c) j) := by
-      rw [finrank_ideal_eq_span_macaulayCols c j hj5]
-      exact hbound c hc_ne
-    have hqc := quotientHilbertFunc_add_finrank (quinticTupleOfCoeffs c) j
-    omega
-  choose Δ hΔ₀ hΔ_ub using fun j : {j : ℕ // j ∈ Finset.Icc 5 13} =>
-    hdeg_poly j.1 (Finset.mem_Icc.mp j.2).1
-  let P : MvPolynomial (Fin r × QuinticMonomial) K :=
-    ∏ j : {j : ℕ // j ∈ Finset.Icc 5 13}, Δ j
-  have heval₀ : MvPolynomial.eval c₀ P ≠ 0 := by
-    dsimp only [P]
-    rw [map_prod]
-    exact Finset.prod_ne_zero_iff.mpr fun j _ => hΔ₀ j
-  have hP_ne : P ≠ 0 := fun h0 => heval₀ (by simp [h0])
-  refine ⟨P, hP_ne, heval₀, fun c hc_ne => ?_⟩
-  have hall_ne : ∀ j : {j : ℕ // j ∈ Finset.Icc 5 13}, MvPolynomial.eval c (Δ j) ≠ 0 := by
-    dsimp only [P] at hc_ne
-    rw [map_prod, Finset.prod_ne_zero_iff] at hc_ne
-    exact fun j => hc_ne j (Finset.mem_univ j)
-  have hub_13 : ∀ j : ℕ, 5 ≤ j → j ≤ 13 →
-      hilbert (quinticTupleOfCoeffs c) j ≤ frobergPredictedHilbert 5 5 r j :=
-    fun j hj5 hj13 => hΔ_ub ⟨j, Finset.mem_Icc.mpr ⟨hj5, hj13⟩⟩ c
-      (hall_ne ⟨j, Finset.mem_Icc.mpr ⟨hj5, hj13⟩⟩)
-  have hex_nonpos : ∃ m ≤ 13, frobergUntruncatedCoeff 5 5 r m ≤ 0 := by
-    have hz13 := frobergPredictedHilbert_five_eq_zero_of_ge_13 hr (le_refl 13)
-    unfold frobergPredictedHilbert at hz13
-    by_contra hno
-    have hall_pos : ∀ m ≤ 13, 0 < frobergUntruncatedCoeff 5 5 r m := by
-      intro m hm
-      by_contra hnp
-      exact hno ⟨m, hm, by omega⟩
-    rw [ite_eq_left_of_eq_true _ _ (eq_true hall_pos)] at hz13
-    have h13 := hall_pos 13 (le_refl 13)
-    omega
-  rcases hex_nonpos with ⟨m₀, hm₀_le, hm₀_np⟩
-  have hm₀_ge5 : 5 ≤ m₀ := by
-    by_contra hlt5
-    have hlt5' : m₀ < 5 := Nat.not_le.mp hlt5
-    have hpos : (0 : ℤ) < (Nat.choose (m₀ + 4) 4 : ℤ) :=
-      Int.natCast_pos.mpr (Nat.choose_pos (by omega))
-    have hc_lt5 : frobergUntruncatedCoeff 5 5 r m₀ = (Nat.choose (m₀ + 4) 4 : ℤ) := by
-      unfold frobergUntruncatedCoeff
-      have hdiv : m₀ / 5 = 0 := Nat.div_eq_of_lt hlt5'
-      rw [hdiv]
-      simp
-    omega
-  have hfp_m₀ : frobergPredictedHilbert 5 5 r m₀ = 0 := by
-    unfold frobergPredictedHilbert
-    have hnot : ¬ (∀ m ≤ m₀, 0 < frobergUntruncatedCoeff 5 5 r m) := fun h => by
-      have := h m₀ (le_refl m₀)
-      omega
-    exact ite_eq_right_of_eq_false _ _ (eq_false hnot)
-  have hq_m₀ : hilbert (quinticTupleOfCoeffs c) m₀ = 0 := by
-    have := hub_13 m₀ hm₀_ge5 hm₀_le
-    omega
-  by_cases hm₀_eq5 : m₀ = 5
-  · subst hm₀_eq5
-    intro j
-    by_cases hj5 : j < 5
-    · rw [quotientHilbertFunc_of_lt_five _ (quinticTupleOfCoeffs_isHomogeneous c) hj5,
-        frobergPredictedHilbert_of_lt_five r hj5]
-    · have hj5' : 5 ≤ j := Nat.not_lt.mp hj5
-      rw [hilbert_eq_zero_of_ge (by decide) _ hq_m₀ hj5']
-      unfold frobergPredictedHilbert
-      have hnot : ¬ (∀ m ≤ j, 0 < frobergUntruncatedCoeff 5 5 r m) := fun h => by
-        have := h 5 hj5'
-        omega
-      rw [ite_eq_right_of_eq_false _ _ (eq_false hnot)]
-  · have hq_sub : m₀ - 1 + 1 = m₀ := by omega
-    refine quotientHilbertFunc_eq_froberg_of_upper_bounds hr
-      (quinticTupleOfCoeffs c) (quinticTupleOfCoeffs_isHomogeneous c)
-      (q := m₀ - 1) (by rwa [hq_sub]) (by rwa [hq_sub]) ?_
-    intro j hj5 hjq
-    exact hub_13 j hj5 (by omega)
+            frobergPredictedHilbert 5 5 r j :=
+  froberg_open_of_witness (n := 5) (d := 5) (q := 13) (by decide) (by decide)
+    quinticExpFinset mem_quinticExpFinset (frobergPredictedHilbert_five_eq_zero_of_ge_13 hr (le_refl 13))
+    (fun F hF j hprev => froberg_lex_lower_bound_five_quintics hr F hF hprev) F₀ hF₀ hwit
 
 end
 
