@@ -37,7 +37,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Automata
 
-* **Synchronizing DFAs & reset bounds**: [Basic](Automata/Basic.lean), [PermutationWords/](Automata/PermutationWords/README.md) (permutation subalphabets, subset orbits, and inverse words), [Compression](Automata/Compression.lean) (Pin–Frankl, Szykuła), [Krylov](Automata/Krylov.lean) (variation filtration), [MergeGraph](Automata/MergeGraph.lean) (Hong degree transport), [ReachablePairs/](Automata/ReachablePairs/README.md) (reachable merge-pair counts, closure and packing upper bounds)
+* **Synchronizing DFAs & reset bounds**: [Basic](Automata/Basic.lean), [PermutationWords/](Automata/PermutationWords/README.md) (permutation subalphabets, subset orbits, and inverse words), [Compression](Automata/Compression.lean) (Pin–Frankl, Szykuła), [Pushforward](Automata/Pushforward.lean) (finite semiring-linear pushforward), [Krylov](Automata/Krylov.lean) (variation filtration), [MergeGraph](Automata/MergeGraph.lean) (Hong degree transport), [ReachablePairs/](Automata/ReachablePairs/README.md) (reachable merge-pair counts, closure and packing upper bounds)
 
 ### Combinatorics
 
@@ -114,7 +114,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [Sieve/BetaSieve/](NumberTheory/Sieve/BetaSieve/README.md) (MIT) — Rosser–Iwaniec upper/lower fundamental lemma, native weighted and linear-forms sieves
 * **Root modules**: [AdelicPlaceCharges](NumberTheory/AdelicPlaceCharges.lean), [DedekindIdealAndDiscriminantBounds](NumberTheory/DedekindIdealAndDiscriminantBounds.lean), [MinkowskiFractionalIdealAndCovering](NumberTheory/MinkowskiFractionalIdealAndCovering.lean), [ModPow](NumberTheory/ModPow.lean) *(CI smoke)*, [NumberFieldHeightsAndSUnits](NumberTheory/NumberFieldHeightsAndSUnits.lean)
 * **Problem-extracted subtrees**: [AbcCounting/](NumberTheory/AbcCounting) *(mixed)*, [Campana/](NumberTheory/Campana), [MahlerMeasure/](NumberTheory/MahlerMeasure), [PowerFree/](NumberTheory/PowerFree), [SurfaceSieve/](NumberTheory/SurfaceSieve), [TotallyPadic/](NumberTheory/TotallyPadic)
-* **Adapted upstream libraries** *(Apache-2.0, see [NumberTheory/README.md](NumberTheory/README.md) & [NOTICE](NOTICE))*: [ABC/](NumberTheory/ABC), [Approximation/](NumberTheory/Approximation), [Arith/](NumberTheory/Arith) *(mixed)*, [ExplicitPrimeBounds/](NumberTheory/ExplicitPrimeBounds), [ExtendedRiemannHypothesis/](NumberTheory/ExtendedRiemannHypothesis), [Sieve/](NumberTheory/Sieve) *(mixed)*, [SingleFold/](NumberTheory/SingleFold), [Transcendence/](NumberTheory/Transcendence), [Vojta/](NumberTheory/Vojta)
+* **Adapted upstream libraries** *(Apache-2.0, see [NumberTheory/README.md](NumberTheory/README.md) & [NOTICE](NOTICE))*: [ABC/](NumberTheory/ABC), [Approximation/](NumberTheory/Approximation), [Arith/](NumberTheory/Arith) *(mixed)*, [ExplicitPrimeBounds/](NumberTheory/ExplicitPrimeBounds), [ExtendedRiemannHypothesis/](NumberTheory/ExtendedRiemannHypothesis), [Sieve/](NumberTheory/Sieve) *(mixed)*, [SingleFold/](NumberTheory/SingleFold), [Transcendence/](NumberTheory/Transcendence) *(mixed)*, [Vojta/](NumberTheory/Vojta)
 
 ### OperatorTheory
 
