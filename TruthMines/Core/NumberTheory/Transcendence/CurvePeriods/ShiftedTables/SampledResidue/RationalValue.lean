@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Scale.SampledResidue
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue.Basic
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Approximants
 public import TruthMines.Core.NumberTheory.Arith.Place.RationalReal
@@ -19,7 +19,7 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 
 open TruthMines.Core.NumberTheory Arith Transcendence Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
@@ -85,7 +85,7 @@ theorem value_small (h : Moderate x) : Small r (value x) ↔ x ∈ slower realPl
     obtain ⟨g,c,hg,hc,h'⟩ := hs
     obtain ⟨d,hcd,hd⟩ := exists_between hc
     have hu : Small d (takeSeq ⟨_,mild_rat h⟩) := ⟨g,c,hg,hcd,h'⟩
-    have ht : CurvePeriods.ShiftedTables.Tiny realPlace (-d) x := by
+    have ht : Tiny realPlace (-d) x := by
       filter_upwards [hu.bound] with n hn
       rw [real_abv,eq_ratCast,neg_mul,neg_neg]
       exact hn
@@ -117,4 +117,43 @@ theorem value_real (h : Moderate x) (z : ℝ) : value x = real z ↔ allOrders (
   simp only [eq_ratCast]
   rfl
 
-end TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
+theorem value_smul {u : ℕ → ℚ} (hu : Moderate u) (a : ℚ) :
+    value (a • u) = a • value u := by
+  change value ((fun _ => a) * u) = _
+  rw [value_mul (Moderate.const _) hu,value_const,Rat.smul_def]
+
+theorem value_inv {u : ℕ → ℚ} (h : Moderate u) : value u⁻¹ = (value u)⁻¹ := by
+  have hi : Moderate u⁻¹ := Moderate.inv h
+  by_cases hn : atScale u = 0
+  · rw [(value_eq_zero h).mpr hn,inv_zero,value_eq_zero hi]
+    rw [← map_zero atScale]
+    apply atScale_eq.mpr
+    filter_upwards [atScale_eq.mp (hn.trans (map_zero _).symm)] with n he
+    simp [he]
+  have h0 := mt (value_eq_zero h).mp hn
+  apply mul_left_cancel₀ h0
+  rw [mul_inv_cancel₀ h0, ← value_mul h hi,← value_one,
+    value_eq (h.mul hi) (show Moderate (1 : ℕ → ℚ) from Moderate.const 1)]
+  apply atScale_eq.mpr
+  filter_upwards [ne_along hn] with n he
+  simp [he]
+
+/-- All rational blocks of linear logarithmic height on the sampling scales. -/
+def blocks : IntermediateField ℚ Limit where
+  carrier := {x | ∃ u : ℕ → ℚ, Moderate u ∧ value u = x}
+  zero_mem' := ⟨0,Moderate.const 0,value_zero⟩
+  one_mem' := ⟨1,Moderate.const 1,value_one⟩
+  add_mem' := by
+    rintro x y ⟨u,hu,rfl⟩ ⟨v,hv,rfl⟩
+    exact ⟨_,hu.add hv,value_add hu hv⟩
+  mul_mem' := by
+    rintro x y ⟨u,hu,rfl⟩ ⟨v,hv,rfl⟩
+    exact ⟨_,hu.mul hv,value_mul hu hv⟩
+  inv_mem' := by
+    rintro x ⟨u,hu,rfl⟩
+    exact ⟨_,Moderate.inv hu,value_inv hu⟩
+  algebraMap_mem' a := by rw [eq_ratCast]; exact ⟨_,Moderate.const a,value_const a⟩
+
+theorem mem_blocks {z : Limit} : z ∈ blocks ↔ ∃ u : ℕ → ℚ, Moderate u ∧ value u = z := Iff.rfl
+
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue

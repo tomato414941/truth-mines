@@ -19,7 +19,7 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 
 open Filter Real Topology
 open scoped Classical
@@ -220,4 +220,4 @@ theorem complete {u : ℕ → Limit}
   filter_upwards [hj i] with k hk
   simpa only [sub_sub_sub_cancel_left] using hu.sub (hk.mono hlt.le)
 
-end TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue

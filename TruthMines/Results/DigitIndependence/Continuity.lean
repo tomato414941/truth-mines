@@ -1,9 +1,8 @@
 module
 
 public import TruthMines.Results.DigitIndependence.Blocks
-public import TruthMines.Core.NumberTheory.Transcendence.Arith.Scale.SampledResidue
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue.Basic
 public import TruthMines.Results.IndependentBases.Reduction
-public import TruthMines.Results.PadicDynamics.Extraction
 
 /-!
 # Uniform continuity of block coordinates
@@ -22,7 +21,7 @@ namespace TruthMines.DigitIndependence
 
 open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
-open TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 variable [Sampling] {I : Type} [Fintype I] {x : I → Limit}

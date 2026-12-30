@@ -3,7 +3,6 @@ module
 public import TruthMines.Results.PadicDynamics.Statement
 public import TruthMines.Results.PadicDynamics.Rationality
 public import TruthMines.Results.BetaExpansions.Dynamics
-public import TruthMines.Core.NumberTheory.Arith.Place.RationalReal
 
 /-!
 # Affine dynamics on the p-adic integers
@@ -23,12 +22,6 @@ open Core.NumberTheory Arith BetaExpansions Real
 
 variable {p : ℕ} [hp : Fact p.Prime] {a b : ℤ → ℤ}
   {d : ℕ → ℤ} {z : ℕ → ℚ_[p]}
-
-def primePlace (p : ℕ) [Fact p.Prime] : Place ℚ :=
-  .fin (PPlace.ofHom p (algebraMap ℚ ℚ_[p])).val
-
-theorem at_prime (q : ℚ) : (primePlace p).abv q = ‖(q : ℚ_[p])‖ :=
-  PPlace.abv_ofHom p (algebraMap ℚ ℚ_[p]) q
 
 def slope (p : ℕ) (a : ℤ → ℤ) (j : ℤ) : ℚ := p / (a j : ℚ)
 def offset (a b : ℤ → ℤ) (j : ℤ) : ℚ := -(b j : ℚ) / (a j : ℚ)

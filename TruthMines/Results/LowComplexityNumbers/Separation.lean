@@ -19,7 +19,7 @@ namespace TruthMines.LowComplexityNumbers
 
 open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
-open TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 variable {P Q : ℝ → ℝ → Prop} {R D U r d : ℝ}

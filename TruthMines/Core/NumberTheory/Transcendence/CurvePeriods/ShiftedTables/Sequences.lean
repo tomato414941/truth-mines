@@ -70,6 +70,9 @@ theorem Moderate.sub (hx : Moderate x) (hy : Moderate y) : Moderate (x - y) := b
 theorem Moderate.const (x : K) : Moderate (fun _ => x) :=
   samplingScale.heightO_const x
 
+theorem Moderate.inv (hx : Moderate x) : Moderate x⁻¹ :=
+  TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.inv hx
+
 theorem Moderate.sum [Fintype I] {a : I → ℕ → K} (ha : ∀ i, Moderate (a i)) :
     Moderate (∑ i, a i) := by
   suffices ∀ s : Finset I, Moderate (∑ i ∈ s, a i) from this _

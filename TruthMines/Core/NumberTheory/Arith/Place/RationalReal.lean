@@ -9,17 +9,23 @@ noncomputable section
 
 namespace TruthMines.Core.NumberTheory.Arith
 
+open NumberField
+
 /-- The unique rational infinite place, with the normalized absolute value. -/
 def realPlace : Place ℚ := .inf Rat.infinitePlace
 
+lemma at_infinity (v : InfinitePlace ℚ) (x : ℚ) :
+    (Place.inf v).abv x = |(x : ℝ)| := by
+  change v x = _
+  simp
+
 theorem real_abv (x : ℚ) : realPlace.abv x = ‖algebraMap ℚ ℝ x‖ := by
-  change Rat.infinitePlace x = _
-  rw [Rat.infinitePlace_apply, eq_ratCast, Real.norm_eq_abs, Rat.cast_abs]
+  rw [realPlace, at_infinity, eq_ratCast, Real.norm_eq_abs]
 
-theorem at_real (u : ℤ) : realPlace.abv (u : ℚ) = ‖u‖ := by
-  rw [real_abv, map_intCast, Int.norm_cast_real]
+theorem at_real (u : ℤ) : realPlace.abv (u : ℚ) = ‖u‖ :=
+  Rat.infinitePlace.map_intCast u
 
-theorem real_nat (a : ℕ) : realPlace.abv a = a := by
-  rw [real_abv, map_natCast, Real.norm_of_nonneg (Nat.cast_nonneg _)]
+theorem real_nat (a : ℕ) : realPlace.abv a = a :=
+  Rat.infinitePlace.map_natCast a
 
 end TruthMines.Core.NumberTheory.Arith

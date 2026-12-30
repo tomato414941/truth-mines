@@ -15,7 +15,7 @@ namespace TruthMines.DigitIndependence
 
 open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
-open TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
 open HahnSeries

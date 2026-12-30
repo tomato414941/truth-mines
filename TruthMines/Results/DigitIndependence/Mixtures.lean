@@ -18,7 +18,7 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.DigitIndependence
 
-open TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 
 open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open scoped Classical
