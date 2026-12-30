@@ -210,17 +210,7 @@ theorem childFiberCard_jump_and_flat {R : Type*}
   -- Pick a fixed lift `f₀ ∈ J'` of `gbar`
   have hf₀_exists : ∃ f₀ ∈ J', resPolyHom R f₀ = gbar := by
     have hgbar_mem : gbar ∈ resIdeal J' := by rw [hgbar_span]; exact Ideal.subset_span rfl
-    obtain ⟨f_raw, hf_raw⟩ := resPolyHom_surjective R gbar
-    have hcomap : f_raw ∈ Ideal.comap (resPolyHom R) (resIdeal J') := by
-      change resPolyHom R f_raw ∈ resIdeal J'
-      rw [hf_raw]; exact hgbar_mem
-    rw [resIdeal, Ideal.comap_map_of_surjective _ (resPolyHom_surjective R),
-      Submodule.mem_sup] at hcomap
-    rcases hcomap with ⟨f₀, hf₀J', z, hz_ker, rfl⟩
-    refine ⟨f₀, hf₀J', ?_⟩
-    have hz0 : resPolyHom R z = 0 := hz_ker
-    rw [map_add, hz0, add_zero] at hf_raw
-    exact hf_raw
+    exact (Ideal.mem_map_iff_of_surjective (resPolyHom R) (resPolyHom_surjective R)).mp hgbar_mem
   obtain ⟨f₀, hf₀J', hf₀_res⟩ := hf₀_exists
   -- Bijections between `ChildIdealsJump` / `ChildIdealsFlat` and Sigma-fibers over monic `u`
   let MonicDiff := {u : (IsLocalRing.ResidueField R)[X] // u.Monic ∧ u.natDegree = D - r}
@@ -267,15 +257,11 @@ theorem childFiberCard_jump_and_flat {R : Type*}
         mul_one] at hlc
       exact hlc.symm
     -- Lift `gbarJ` to `F ∈ J`
-    obtain ⟨F_raw, hF_raw⟩ := resPolyHom_surjective R gbarJ
-    have hcomapF : F_raw ∈ Ideal.comap (resPolyHom R) (resIdeal J) := by
-      change resPolyHom R F_raw ∈ resIdeal J
-      rw [hF_raw, hgJ_span]; exact Ideal.subset_span rfl
-    rw [resIdeal, Ideal.comap_map_of_surjective _ (resPolyHom_surjective R),
-      Submodule.mem_sup] at hcomapF
-    rcases hcomapF with ⟨F, hFJ, z, hz_ker, rfl⟩
-    have hz0 : resPolyHom R z = 0 := hz_ker
-    rw [map_add, hz0, add_zero] at hF_raw
+    have hgbarJ_mem : gbarJ ∈ resIdeal J := by
+      rw [hgJ_span]
+      exact Ideal.subset_span rfl
+    obtain ⟨F, hFJ, hF_raw⟩ :=
+      (Ideal.mem_map_iff_of_surjective (resPolyHom R) (resPolyHom_surjective R)).mp hgbarJ_mem
     have hFJ' : F ∈ J' := hJ_le_J' hFJ
     have hF_mon : (resPolyHom R F).Monic := by rw [hF_raw]; exact hgJ_mon
     have hF_deg : (resPolyHom R F).natDegree = D := by rw [hF_raw, hgJ_deg, hJ_deg]

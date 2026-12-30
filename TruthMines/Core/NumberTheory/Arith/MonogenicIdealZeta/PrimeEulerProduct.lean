@@ -3,7 +3,8 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.LocalIdealZeta
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeCoefficients
-public import TruthMines.Core.NumberTheory.Arith.Artin.DedekindNonvanishing
+public import Mathlib.NumberTheory.NumberField.DedekindZeta
+import TruthMines.Core.NumberTheory.Arith.Artin.DedekindNonvanishing
 public import Mathlib.Analysis.Normed.Ring.InfiniteSum
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith

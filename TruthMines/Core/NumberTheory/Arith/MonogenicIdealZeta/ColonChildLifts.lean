@@ -154,21 +154,6 @@ private theorem maxIdeal_pow_ne_bot {R : Type*} [CommRing R] [IsDomain R] [IsDis
   rw [hbot, Submodule.mem_bot] at hmem
   exact pow_ne_zero m hϖ.ne_zero hmem
 
-theorem maxIdeal_pow_le_iff {R : Type*} [CommRing R] [IsDomain R] [IsDiscreteValuationRing R]
-    {a b : ℕ} :
-    (IsLocalRing.maximalIdeal R) ^ a ≤ (IsLocalRing.maximalIdeal R) ^ b ↔ b ≤ a := by
-  constructor
-  · intro hle
-    obtain ⟨ϖ, hϖ⟩ := IsDiscreteValuationRing.exists_irreducible R
-    have hmax_ne_bot : IsLocalRing.maximalIdeal R ≠ ⊥ := by
-      rw [hϖ.maximalIdeal_eq]
-      exact Ideal.span_singleton_eq_bot.not.mpr hϖ.ne_zero
-    have hstrict := (IsLocalRing.maximalIdeal R).pow_right_strictAnti hmax_ne_bot
-      (IsLocalRing.maximalIdeal.isMaximal R).isPrime.ne_top
-    by_contra hn
-    exact (not_le_of_gt (hstrict (show a < b by omega))) hle
-  · exact Ideal.pow_le_pow_right
-
 theorem constVal_eq_of_evalZeroIdeal_eq {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {J : Ideal R[X]} {k m : ℕ} (hcard : Nat.card (R[X] ⧸ J) = (residueCard R) ^ k)
@@ -293,27 +278,12 @@ theorem ideal_eq_of_le_of_card_eq {A : Type*} [CommRing A]
   rw [hI, hquot] at hlag
   have hW1 : Nat.card W.toAddSubgroup = 1 :=
     Nat.eq_of_mul_eq_mul_left hM (by rw [← hlag, mul_one])
-  have hfinW : Finite W.toAddSubgroup :=
-    Nat.finite_of_card_ne_zero (by rw [hW1]; omega)
+  let : Subsingleton W.toAddSubgroup := (Nat.card_eq_one_iff_unique.mp hW1).1
   intro x hxJ
-  by_contra hxI
-  have hne0 : Ideal.Quotient.mk I x ≠ 0 := by
-    rw [ne_eq, Ideal.Quotient.eq_zero_iff_mem]
-    exact hxI
-  let f : Bool → W.toAddSubgroup := fun b =>
-    if b then ⟨Ideal.Quotient.mk I x, Ideal.mem_map_of_mem _ hxJ⟩ else 0
-  have hfinj : Function.Injective f := by
-    intro b₁ b₂ hb
-    cases b₁ <;> cases b₂
-    · rfl
-    · exfalso; exact hne0 (congrArg Subtype.val hb).symm
-    · exfalso; exact hne0 (congrArg Subtype.val hb)
-    · rfl
-  have h2le : 2 ≤ Nat.card W.toAddSubgroup := by
-    have hcard_bool : Nat.card Bool = 2 := by simp
-    rw [← hcard_bool]
-    exact Nat.card_le_card_of_injective f hfinj
-  omega
+  have hx0 : Ideal.Quotient.mk I x = 0 :=
+    congrArg Subtype.val (Subsingleton.elim
+      (⟨Ideal.Quotient.mk I x, Ideal.mem_map_of_mem _ hxJ⟩ : W.toAddSubgroup) 0)
+  exact Ideal.Quotient.eq_zero_iff_mem.mp hx0
 
 /-- Properties of a child ideal `J = Ideal.span {F} ⊔ scaleUniformizer ϖ J'` constructed from
 `F ∈ J'` whose mod-`𝔪_R` reduction `resPolyHom R F` is monic of degree `D`. -/

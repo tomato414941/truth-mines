@@ -49,7 +49,7 @@ theorem eval_localReducedIdealNumPoly (q e m : ℕ) (x : ℂ) :
 
 /-! ### 2. Base Case `d = 0` of `weightedPolyIdealSum` -/
 
-theorem weightedPolyIdealSum_zero (R : Type*)
+private theorem weightedPolyIdealSum_zero (R : Type*)
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     (k m : ℕ) :
     weightedPolyIdealSum R 0 k m = if k = 0 ∧ m = 0 then 1 else 0 := by
@@ -108,13 +108,13 @@ theorem weightedPolyIdealSum_zero (R : Type*)
 
 /-- Cumulative weighted polynomial-ideal generating series
 `S_d(e) = ∑_{m = 0}^e mk (weightedPolyIdealSum R d · m) ∈ PowerSeries ℂ`. -/
-def weightedSumSeries (R : Type*)
+private def weightedSumSeries (R : Type*)
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     (d e : ℕ) : PowerSeries ℂ :=
   ∑ m ∈ Finset.range (e + 1),
     PowerSeries.mk (fun k => weightedPolyIdealSum R d k m)
 
-theorem weightedSumSeries_zero (R : Type*)
+private theorem weightedSumSeries_zero (R : Type*)
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     (e : ℕ) :
     weightedSumSeries R 0 e = 1 := by
@@ -462,7 +462,7 @@ private lemma prod_Icc_two_n {M : Type*} [CommMonoid M] (f : ℕ → M) {n : ℕ
   ac_rfl
 
 /-- All-rank inductive evaluation of `weightedSumSeries R d e` in `PowerSeries ℂ`. -/
-theorem prod_mul_weightedSumSeries_eq (R : Type*)
+private theorem prod_mul_weightedSumSeries_eq (R : Type*)
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     (d e : ℕ) :
     ((∏ j ∈ Finset.Icc 1 d, (1 - (PowerSeries.X : PowerSeries ℂ) ^ j)) *

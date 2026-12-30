@@ -88,16 +88,10 @@ theorem evalZeroIdeal_eq_maxIdeal_pow {R : Type*}
     rw [hϖ.maximalIdeal_eq, Ideal.span_singleton_pow, Ideal.span_singleton_le_iff_mem]
     exact hϖk_ev
   rw [hev_eq] at hk_le
-  have hmax_ne_bot : IsLocalRing.maximalIdeal R ≠ ⊥ := by
-    rw [hϖ.maximalIdeal_eq]
-    exact Ideal.span_singleton_eq_bot.not.mpr hϖ.ne_zero
-  have hstrict := (IsLocalRing.maximalIdeal R).pow_right_strictAnti hmax_ne_bot
-    (IsLocalRing.maximalIdeal.isMaximal R).isPrime.ne_top
-  by_contra hn
-  exact (not_le_of_gt (hstrict (show k < constVal J by omega))) hk_le
+  exact maxIdeal_pow_le_iff.mp hk_le
 
 /-- Canonical isomorphism `(R[X] ⧸ (J ⊔ (X))) ≃+* (R ⧸ evalZeroIdeal J)`. -/
-def quotSupXEquivEvalZeroQuot {R : Type*} [CommRing R] (J : Ideal R[X]) :
+private def quotSupXEquivEvalZeroQuot {R : Type*} [CommRing R] (J : Ideal R[X]) :
     (R[X] ⧸ (J ⊔ Ideal.span {X})) ≃+* (R ⧸ evalZeroIdeal J) := by
   let φ : R[X] →+* (R ⧸ evalZeroIdeal J) :=
     (Ideal.Quotient.mk (evalZeroIdeal J)).comp (Polynomial.evalRingHom 0)
@@ -124,7 +118,7 @@ def quotSupXEquivEvalZeroQuot {R : Type*} [CommRing R] (J : Ideal R[X]) :
 /-- Exact count of parameter tuples `α ∈ (R ⧸ 𝔪_R ^ k)^{n - 1}` whose characteristic polynomial
 `P_{rep k ∘ α, c}` lies in a fixed ideal `J ◁ R[X]` of quotient cardinality `q ^ k` and
 `monicDeg J ≤ n - 1`. -/
-theorem steinbergFiberCard_of_monicDeg_le {R : Type*}
+private theorem steinbergFiberCard_of_monicDeg_le {R : Type*}
     [CommRing R] [IsDomain R] [IsDiscreteValuationRing R] [Finite (IsLocalRing.ResidueField R)]
     {n : ℕ} (hn : 2 ≤ n) {c : R} (hc : c ≠ 0) (k : ℕ)
     (repk : (R ⧸ (IsLocalRing.maximalIdeal R) ^ k) → R)

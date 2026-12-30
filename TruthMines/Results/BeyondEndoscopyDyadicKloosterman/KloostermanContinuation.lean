@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.BeyondEndoscopyDyadicKloosterman.Statement
-public import TruthMines.Core.NumberTheory.Arith.Artin.DedekindNonvanishing
+import TruthMines.Core.NumberTheory.Arith.Artin.DedekindNonvanishing
 public import TruthMines.Core.NumberTheory.Arith.Place.IdealExponents
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.DedekindZeta
 import Mathlib.Algebra.Field.GeomSum
