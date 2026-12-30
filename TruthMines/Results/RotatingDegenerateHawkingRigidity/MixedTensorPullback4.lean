@@ -133,7 +133,7 @@ private lemma mixedPull13_eq4 (J : Matrix (Fin 4) (Fin 4) ℝ)
     mixedPull J (fun s j => R s (j 0) (j 1) (j 2)) k i =
       ∑ σ, ∑ ρ, ∑ μ, ∑ ν, J⁻¹ k σ * R σ ρ μ ν *
         J ρ (i 0) * J μ (i 1) * J ν (i 2) := by
-  unfold mixedPull lowerPull lowerWeight
+  unfold mixedPull vectorPush lowerPull lowerWeight
   simp_rw [sum_fin3_4, Fin.prod_univ_three, Finset.mul_sum]
   refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ρ _ =>
     Finset.sum_congr rfl fun μ _ => Finset.sum_congr rfl fun ν _ => ?_
@@ -150,7 +150,7 @@ private lemma mixedPull14_eq4 (J : Matrix (Fin 4) (Fin 4) ℝ)
       ∑ σ, ∑ α, ∑ ρ, ∑ μ, ∑ ν,
         J (α : Fin 4) (i 0) * J⁻¹ k σ * S α σ ρ μ ν *
           J ρ (i 1) * J μ (i 2) * J ν (i 3) := by
-  unfold mixedPull lowerPull lowerWeight
+  unfold mixedPull vectorPush lowerPull lowerWeight
   simp_rw [sum_fin4_4, Fin.prod_univ_four, Finset.mul_sum]
   refine Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun α _ =>
     Finset.sum_congr rfl fun ρ _ => Finset.sum_congr rfl fun μ _ =>
@@ -219,7 +219,7 @@ private lemma mixedPull10_eq4 (J : Matrix (Fin 4) (Fin 4) ℝ)
     (X : Vec4) (k : Fin 4) (i : Fin 0 → Fin 4) :
     mixedPull J (fun s (_ : Fin 0 → Fin 4) => X s) k i =
       ∑ σ, J⁻¹ k σ * X σ := by
-  unfold mixedPull lowerPull lowerWeight
+  unfold mixedPull vectorPush lowerPull lowerWeight
   simp
 
 open TruthMines.Core.Geometry.Lorentzian.CoordinateTensor in
@@ -227,7 +227,7 @@ private lemma mixedPull11_eq4 (J : Matrix (Fin 4) (Fin 4) ℝ)
     (B : Fin 4 → Fin 4 → ℝ) (k : Fin 4) (i : Fin 1 → Fin 4) :
     mixedPull J (fun s j => B s (j 0)) k i =
       ∑ σ, ∑ ν, J⁻¹ k σ * B σ ν * J ν (i 0) := by
-  unfold mixedPull lowerPull lowerWeight
+  unfold mixedPull vectorPush lowerPull lowerWeight
   simp_rw [sum_fin1_4, Fin.prod_univ_one, Finset.mul_sum]
   exact Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun ν _ => by
     change J⁻¹ k σ * (J ν (i 0) * B σ ν) = _
@@ -238,7 +238,7 @@ private lemma mixedPull12_eq4 (J : Matrix (Fin 4) (Fin 4) ℝ)
     (B : Fin 4 → Fin 4 → Fin 4 → ℝ) (k : Fin 4) (i : Fin 2 → Fin 4) :
     mixedPull J (fun s j => B s (j 0) (j 1)) k i =
       ∑ σ, ∑ α, ∑ ν, J⁻¹ k σ * B σ α ν * J α (i 0) * J ν (i 1) := by
-  unfold mixedPull lowerPull lowerWeight
+  unfold mixedPull vectorPush lowerPull lowerWeight
   simp_rw [sum_fin2_4, Fin.prod_univ_two, Finset.mul_sum]
   exact Finset.sum_congr rfl fun σ _ => Finset.sum_congr rfl fun α _ =>
     Finset.sum_congr rfl fun ν _ => by

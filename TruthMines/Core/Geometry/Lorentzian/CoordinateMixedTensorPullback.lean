@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
-import TruthMines.Core.Analysis.MatrixSmoothness.Basic
+import Mathlib.Tactic.Ring
 
 /-!
 # Coordinate pullback of mixed tensors and covariant derivatives
@@ -385,7 +385,7 @@ variable {E ι κ : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- Mixed coordinate pullback, transforming the upper index by the
 inverse matrix and each lower index by the forward matrix. -/
 def mixedPull (J : Matrix ι ι ℝ) (T : ι → (κ → ι) → ℝ) (k : ι) (i : κ → ι) : ℝ :=
-  ∑ s, J⁻¹ k s * lowerPull (fun a b => J a b) T s i
+  vectorPush (fun a b => J⁻¹ a b) (lowerPull (fun a b => J a b) T) k i
 
 lemma vectorPush_mixedPull (J : Matrix ι ι ℝ) (hJ : J.det ≠ 0)
     (T : ι → (κ → ι) → ℝ) (k : ι) (i : κ → ι) :
@@ -427,15 +427,10 @@ theorem coordinateCovariant_mixedPull
     Coordinate.smooth_jacobian_entry e π hu hf b c
   let T := fun z => mixedPull (J z) (T' (F z))
   have hT (k₁ : ι) (i₁ : κ → ι) : ContDiffOn ℝ ∞ (fun z => T z k₁ i₁) U := by
-    intro z hz
-    have hJat (b c : ι) := (hJsm b c).contDiffAt (hu.mem_nhds hz)
-    apply ContDiffAt.contDiffWithinAt
-    unfold T mixedPull lowerPull lowerWeight
-    refine ContDiffAt.sum fun s _ =>
-      (TruthMines.Core.Analysis.MatrixSmoothness.contDiffAt_inv_entry hJat
-        (hJdet z hz) k₁ s).mul ?_
-    refine ContDiffAt.sum fun j _ => (contDiffAt_prod fun t _ => hJat (j t) (i₁ t)).mul ?_
-    exact ((hT' s j).comp hf hm).contDiffAt (hu.mem_nhds hz)
+    unfold T mixedPull vectorPush lowerPull lowerWeight
+    refine ContDiffOn.sum fun s _ => (Coordinate.smooth_inv hJsm hJdet k₁ s).mul ?_
+    exact ContDiffOn.sum fun j _ =>
+      (contDiffOn_prod fun t _ => hJsm (j t) (i₁ t)).mul ((hT' s j).comp hf hm)
   have hEq : ∀ z ∈ U, ∀ k₁ i₁,
       vectorPush (fun b c => J z b c) (T z) k₁ i₁ =
       lowerPull (fun b c => J z b c) (T' (F z)) k₁ i₁ :=

@@ -4,7 +4,6 @@ module
 public import TruthMines.Core.Geometry.Lorentzian.CoordinateMixedTensorPullback
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.PullbackCurvature5
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.NativeDilationCurvatureJets5
-import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 
 @[expose] public noncomputable section
 

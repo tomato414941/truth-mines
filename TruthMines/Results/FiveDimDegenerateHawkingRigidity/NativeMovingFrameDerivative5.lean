@@ -35,7 +35,7 @@ lemma frameTensor_derivative_slot5 {n : ℕ} (g : Sym2Field5)
     (x : Vec5) (j k : Fin 5) (i : Fin n→Fin 5) :
     frameTensor B (nativeTensorDerivative5 g T x) k (Fin.cons j i)=
       ∑ a : Fin 5,B a j*frameTensor B (coordinateCovariant basisVec5 g T x a) k i := by
-  unfold frameTensor vectorPush lowerPull
+  unfold frameTensor mixedPull vectorPush lowerPull
   simp_rw [sum_fin_cons (f:=fun z : Fin (n+1)→Fin 5=>lowerWeight (fun a b=>B a b) (Fin.cons j i) z* nativeTensorDerivative5 g T x _ z),
     lowerWeight_cons,Fin.cons_zero,Fin.tail_cons,nativeTensorDerivative5,Fin.cons_zero,Fin.tail_cons]
   simp_rw [Finset.mul_sum]

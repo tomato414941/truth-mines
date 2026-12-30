@@ -1315,30 +1315,6 @@ theorem riemann4_pullbackSym2_4_eq
           (J z)⁻¹ e σ * riemann4 g (Ξ z) σ ρ μ ν * J z ρ a * J z μ c * J z ν d := by
           simp only [Fin.sum_univ_four]; ring
 
-/-- Pairwise `64`-term cancellation helper for contravariant `J⁻¹` derivative + `Γ_pb` term. -/
-private lemma pair_cancel_contravariant
-    (Jinv J : Matrix (Fin 4) (Fin 4) ℝ)
-    (Γ_pb Γ_g : Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (c e : Fin 4) (T : Fin 4 → ℝ) :
-    (∑ σ : Fin 4,
-      (-(∑ k : Fin 4, Γ_pb e c k * Jinv k σ) +
-       (∑ α : Fin 4, ∑ lam : Fin 4, Jinv e lam * Γ_g lam α σ * J α c)) * T σ) +
-    (∑ k : Fin 4, Γ_pb e c k * (∑ σ : Fin 4, Jinv k σ * T σ)) =
-    ∑ α : Fin 4, J α c * (∑ σ : Fin 4, Jinv e σ * (∑ lam : Fin 4, Γ_g σ α lam * T lam)) := by
-  simp only [Fin.sum_univ_four]; ring
-
-/-- Pairwise `64`-term cancellation helper for covariant `J` derivative - `Γ_pb` term. -/
-private lemma pair_cancel_covariant
-    (J : Matrix (Fin 4) (Fin 4) ℝ)
-    (Γ_pb Γ_g : Fin 4 → Fin 4 → Fin 4 → ℝ)
-    (c a : Fin 4) (T : Fin 4 → ℝ) :
-    (∑ ρ : Fin 4, T ρ *
-      ((∑ k : Fin 4, J ρ k * Γ_pb k c a) -
-       (∑ α : Fin 4, ∑ lam : Fin 4, Γ_g ρ α lam * J α c * J lam a))) -
-    (∑ k : Fin 4, Γ_pb k c a * (∑ ρ : Fin 4, T ρ * J ρ k)) =
-    - ∑ α : Fin 4, J α c * (∑ ρ : Fin 4, (∑ lam : Fin 4, Γ_g lam α ρ * T lam) * J ρ a) := by
-  simp only [Fin.sum_univ_four]; ring
-
 /-! ### Part 3: Iterated Metric Lie Derivatives, Flow Pullback Derivatives, and Horizon Jet Flatness -/
 
 /-- Iterated metric Lie derivative `(ℒ_Z)^m g` on `ℝ⁴`:

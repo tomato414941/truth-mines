@@ -36,7 +36,7 @@ lemma frameTensor_cons5 {n : ℕ} (B : Matrix (Fin 5) (Fin 5) ℝ)
     (T : Fin 5→(Fin (n+1)→Fin 5)→ℝ) (k a : Fin 5) (i : Fin n→Fin 5) :
     frameTensor B T k (Fin.cons a i)=
       ∑ s : Fin 5,B s a*frameTensor B (fun r j=>T r (Fin.cons s j)) k i := by
-  unfold frameTensor vectorPush lowerPull
+  unfold frameTensor mixedPull vectorPush lowerPull
   simp_rw [sum_fin_cons (f:=fun j : Fin (n+1)→Fin 5=>lowerWeight (fun a b=>B a b) (Fin.cons a i) j*T _ j),
     lowerWeight_cons,Fin.cons_zero,Fin.tail_cons,Finset.mul_sum]
   rw [Finset.sum_comm]
@@ -46,7 +46,7 @@ lemma frameTensor_weighted_sum5 {n : ℕ} {ι : Type*} [Fintype ι]
     (B : Matrix (Fin 5) (Fin 5) ℝ) (w : ι→ℝ) (T : ι→Fin 5→(Fin n→Fin 5)→ℝ)
     (k : Fin 5) (i : Fin n→Fin 5) :
     frameTensor B (fun r j=>∑ a,w a*T a r j) k i=∑ a,w a*frameTensor B (T a) k i := by
-  unfold frameTensor vectorPush lowerPull
+  unfold frameTensor mixedPull vectorPush lowerPull
   simp only [Finset.mul_sum]
   calc
     _ = ∑ r : Fin 5,∑ a : ι,∑ j : Fin n→Fin 5,B⁻¹ k r*(lowerWeight (fun a b=>B a b) i j*(w a*T a r j)) := by
