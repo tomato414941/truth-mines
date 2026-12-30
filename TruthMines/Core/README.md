@@ -37,7 +37,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Automata
 
-* **Synchronizing DFAs & reset bounds**: [Basic](Automata/Basic.lean), [Compression](Automata/Compression.lean) (Pin–Frankl, Szykuła), [Krylov](Automata/Krylov.lean) (variation filtration), [MergeGraph](Automata/MergeGraph.lean) (Hong degree transport), [ReachablePairs/](Automata/ReachablePairs/README.md) (reachable merge-pair counts, closure and packing upper bounds)
+* **Synchronizing DFAs & reset bounds**: [Basic](Automata/Basic.lean), [PermutationWords/](Automata/PermutationWords/README.md) (permutation subalphabets, subset orbits, and inverse words), [Compression](Automata/Compression.lean) (Pin–Frankl, Szykuła), [Krylov](Automata/Krylov.lean) (variation filtration), [MergeGraph](Automata/MergeGraph.lean) (Hong degree transport), [ReachablePairs/](Automata/ReachablePairs/README.md) (reachable merge-pair counts, closure and packing upper bounds)
 
 ### Combinatorics
 
@@ -91,6 +91,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 * **Matrix groups & determinants** *(Apache-2.0)*: [GeneralLinear/](LinearAlgebra/GeneralLinear) ($\mathrm{GL}_n$, Bruhat, unipotent), [Unitriangular/](LinearAlgebra/Unitriangular), [Determinant/](LinearAlgebra/Determinant) (cyclic, Jacobi), [Matrix/](LinearAlgebra/Matrix) (2D Cayley–Hamilton), [CoordinateEchelon](LinearAlgebra/CoordinateEchelon.lean), [GreedyBasis](LinearAlgebra/GreedyBasis.lean)
 * **Cyclic polynomial modules & rational conjugacy**: [CyclicModules](LinearAlgebra/Matrix/CyclicModules.lean) (ordered monic cyclic factors from the native PID structure theorem, with uniqueness via polynomial-action ranks), [CyclicMatrixForm](LinearAlgebra/Matrix/CyclicMatrixForm.lean) (actual power-basis matrices, field extension reflects conjugacy, fixed conjugacy classes descend, grouped primary-power decomposition), [CentralizerEnd](LinearAlgebra/Matrix/CentralizerEnd.lean) and [PrimaryModules](LinearAlgebra/Matrix/PrimaryModules.lean) (actual commutant and primary residue matrix algebras), [RegularCentralizer](LinearAlgebra/Matrix/RegularCentralizer.lean) (commutativity of the actual regular semisimple centralizer).
+* [MonodromyWeightFiltration/](LinearAlgebra/MonodromyWeightFiltration/README.md) — Deligne's monodromy weight filtration theorem (*Weil II*, Prop. 1.6.1 & §§1.6.2–1.6.9): existence/uniqueness, explicit formulas, Lefschetz primitive decomposition, duality and polarized Lefschetz bilinear forms, Jacobson–Morozov and `𝔰𝔩₂` characterization over arbitrary `CharZero` fields, tensor/internal `Hom` compatibility, and sharp characteristic-`2` counterexamples.
 * **Operators, permanents & arcs**: [PauliOperators](LinearAlgebra/PauliOperators.lean), [Unitary](LinearAlgebra/Unitary.lean) (Hilbert–Schmidt, holonomy), [Permanent](LinearAlgebra/Permanent.lean), [RegularMatrixDecomposition](LinearAlgebra/RegularMatrixDecomposition.lean), [ArcMatrix](LinearAlgebra/ArcMatrix.lean) (projective Vandermonde)
 
 ### MeasureTheory
@@ -104,7 +105,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 **Full entry-point maps and per-file tables live in [NumberTheory/README.md](NumberTheory/README.md).**
 
 * [Analytic/](NumberTheory/Analytic/README.md) — large sieve, Brun–Titchmarsh, prime exponential sums, Siegel–Walfisz / Bombieri–Vinogradov / Goldbach
-* [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters and actual twist/contragredient actions, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani
+* [Automorphic/](NumberTheory/Automorphic/README.md) — $\mathrm{GL}_n$ Iwasawa/Cartan, Satake parameters and actual twist/contragredient actions, Hecke induction & base change, Whittaker / Rankin–Selberg / Shintani, and [ArchimedeanWeil/](NumberTheory/Automorphic/ArchimedeanWeil/README.md) (archimedean Weil groups, representation classification, local factors, and Tate zeta integrals)
 * [EuclideanNumberFields/](NumberTheory/EuclideanNumberFields/README.md) — Motzkin–Samuel filtration, finite-unit classification, multidimensional torus / Wilson large sieve, Harper's criterion, and Weinberger–Lenstra classification (via ERH)
 * [EllipticArithmetic/](NumberTheory/EllipticArithmetic/README.md) — Galois descent, Kummer sequence, Mordell–Weil over number fields, formal-group Banach divisibility, local completion Kummer/Sha fidelity, modular curves & Manin symbols
   Includes [number-field BSD comparison](NumberTheory/EllipticArithmetic/BSD/README.md): model invariance, quadratic Sha splitting, and degree-two isogeny height/regulator comparisons.
