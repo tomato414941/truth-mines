@@ -1,6 +1,6 @@
 module
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Tactic.Linarith
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
@@ -52,7 +52,7 @@ theorem homogeneous_single (r : ℝ) (i : ℕ) : homogeneous [r] i=r^i := by
   | succ i ih =>
     rw [homogeneous_succ,ih]
     change r*r^i+(if i+1=0 then 1 else 0)=_
-    rw [if_neg (by omega),add_zero,pow_succ]
+    rw [ite_eq_right (by omega),add_zero,pow_succ]
     ring
 
 theorem homogeneous_pos (rs : List ℝ) (hr : ∀ r∈rs, 1 ≤ r) (hn : rs≠[]) (i : ℕ) :
@@ -92,8 +92,8 @@ theorem homogeneous_count (rs : List ℝ) (hr : ∀ r∈rs, 1 ≤ r) (i : ℕ) :
     | zero =>
       have h := ih hrs 0
       simp only [homogeneous_zero,Nat.zero_add,Nat.cast_one,mul_one,one_mul] at h
-      simp only [List.length_cons,Nat.cast_succ,homogeneous_zero,Nat.zero_add,
-        Nat.cast_zero,zero_add,Nat.cast_one,mul_one,one_mul]
+      simp only [List.length_cons,Nat.cast_succ,homogeneous_zero,
+        Nat.cast_zero,zero_add,mul_one,one_mul]
       rw [homogeneous_succ,homogeneous_zero,mul_one]
       linarith
     | succ i hi =>
@@ -106,7 +106,7 @@ theorem homogeneous_count (rs : List ℝ) (hr : ∀ r∈rs, 1 ≤ r) (i : ℕ) :
             (mul_nonneg hR0 (homogeneous_nonneg (r::rs) hr _))
         exact h₁.trans (by simpa only [one_mul] using
           mul_le_mul_of_nonneg_right hR (homogeneous_nonneg (r::rs) hr (i+1)))
-      simp only [List.length_cons,Nat.cast_succ,Nat.cast_add,Nat.cast_one] at hi hprev htail ⊢
+      simp only [List.length_cons,Nat.cast_succ] at hi hprev htail ⊢
       have he₁ := homogeneous_succ r rs i
       have he₂ := homogeneous_succ r rs (i+1)
       calc

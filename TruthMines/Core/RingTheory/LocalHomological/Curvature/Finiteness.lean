@@ -36,7 +36,7 @@ theorem finiteSubset_bound {R : Type u} [CommRing R] [IsLocalRing R] [IsNoetheri
     let rep := fun r : ℝ≥0∞ => if h:r∈t then Classical.choose (hrep r h) else default
     have hrep' (r : ℝ≥0∞) (hr : r∈t) : (rep r).r=r.toReal := by
       dsimp [rep]
-      rw [dif_pos hr]
+      rw [dite_eq_left hr]
       exact Classical.choose_spec (hrep r hr)
     let ms := t.sort.map rep
     have hs : ms.Pairwise (fun M N => M.r < N.r) := by
