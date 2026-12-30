@@ -14,11 +14,11 @@ the required accuracy, then take n beyond the placement cutoff.
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
 
+open TruthMines.Core.Automata.MassBalance
+
 namespace TruthMines.Results.SubcubicSynchronization
 
 def width (k : ℕ) := 10*k+1
-
-def height (k : ℕ) := 1000*k+2
 
 def period (k : ℕ) := 4 * (scale (width k)^2 + 4) * variationBound k
 
@@ -42,26 +42,8 @@ private lemma time {k n : ℕ} (hk : 0 < k) (hn : period k ≤ n) :
   have hx : 0 ≤ variationBound k * t := Nat.zero_le _
   constructor <;> linarith only [hh,hz,hx]
 
-lemma accuracy {n D v L V : ℕ} {a b : ℝ} (hn : 0 < n) (hv : v ≤ L)
-    (ht : D^2 * V * (L+1) ≤ n^2)
-    (hh : (n:ℝ)^2 * (a-b)^2 ≤ V * ((v:ℝ)+1)) :
-    (D:ℝ)*b-1 ≤ D*a ∧ (D:ℝ)*a ≤ D*b+1 := by
-  have hl : (D:ℝ)^2 * V * ((v:ℝ)+1) ≤ (n:ℝ)^2 := by
-    exact_mod_cast (Nat.mul_le_mul_left (D^2*V) (Nat.succ_le_succ hv)).trans ht
-  have he : ((D:ℝ)*a-D*b)^2 ≤ (1:ℝ)^2 := by
-    apply le_of_mul_le_mul_left _ (show (0:ℝ) < (n:ℝ)^2 by positivity)
-    linarith only [hl,mul_le_mul_of_nonneg_left hh (sq_nonneg (D:ℝ))]
-  obtain ⟨hl,hu⟩ := abs_le_of_sq_le_sq' he zero_le_one
-  constructor <;> linarith only [hl,hu]
-
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automaton Q α}
     {S J : Finset Q} {p : Q → ℝ} {w : List α} {k : ℕ}
-
-omit [Nonempty Q] in
-lemma push_preimage (A : Automaton Q α) (p : Q → ℝ) (v w : List α) (j : Q) :
-    A.pushMap (v++w) p j = ∑ x ∈ A.preimage (A.preimage {j} w) v, p x := by
-  rw [← A.preimage_append]
-  simpa using A.sum_pushMap_eq_sum_preimage p (v ++ w) {j}
 
 theorem no_charge (h : Transitive A) (hs : A.IsSynchronizing)
     (hk : 0 < k) (hn : onset k ≤ Fintype.card Q)

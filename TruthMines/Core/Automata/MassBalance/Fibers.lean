@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubcubicSynchronization.Potential
+public import TruthMines.Core.Automata.MassBalance.Potential
 
 /-!
 # Many small fibers with low dispersion
@@ -17,7 +17,7 @@ original number of states.
 
 open Finset TruthMines.Core.Automata
 
-namespace TruthMines.Results.SubcubicSynchronization
+namespace TruthMines.Core.Automata.MassBalance
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
   {p : Q → ℝ} {S : Finset Q} {k L : ℕ} {c t ρ : ℝ}
@@ -142,4 +142,4 @@ theorem Slow.quiet_fibers (H : Slow A k S) (hk : 0 < k) (hs : Fintype.card Q ≤
     linarith only [hsmall, hgain, hd (A.eval x w)]
   · linarith only [hsmall, hi j]
 
-end TruthMines.Results.SubcubicSynchronization
+end TruthMines.Core.Automata.MassBalance

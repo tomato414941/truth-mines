@@ -2,7 +2,8 @@ module
 
 public import TruthMines.Results.OrbitReset.Profiles
 public import TruthMines.Results.OrbitReset.Quantization
-public import TruthMines.Results.SubcubicSynchronization.Transitive
+public import TruthMines.Core.Automata.MassBalance.Balanced
+public import TruthMines.Core.Automata.MassBalance.NoSlowBound
 
 /-!
 # Excluding quadratic cost per loss on dense sets
@@ -15,7 +16,7 @@ permutations, then the state count needed for placement.
 @[expose] public section
 
 open Finset TruthMines.Core.Automata TruthMines.Core.Automata.PermutationWords TruthMines.Core.Automata.PermutationWords.Placement
-open TruthMines.Results.SubcubicSynchronization
+open TruthMines.Core.Automata.MassBalance
 
 namespace TruthMines.Results.OrbitReset
 

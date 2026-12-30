@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.SubcubicSynchronization.Variation
+public import TruthMines.Core.Automata.MassBalance.Variation
 
 /-!
 # A necessary condition for cubic reset thresholds
@@ -15,7 +15,7 @@ intervals the maximum error tends to zero.
 
 open Finset TruthMines.Core.Automata
 
-namespace TruthMines.Results.SubcubicSynchronization
+namespace TruthMines.Core.Automata.MassBalance
 
 /-- A constant uniform in the number of states and the alphabet. -/
 def variationBound (k : ℕ) := 40000 * (1 + 1000*k)^3 * k^3
@@ -105,4 +105,23 @@ theorem Slow.balanced (H : Slow A k S) (hk : 0 < k) (hn : 50*k ≤ Fintype.card 
   linarith only [mul_le_mul_of_nonneg_left ht₃
     (by positivity : 0 ≤ (1 + 1000*(k:ℝ))^3 * ((v.length:ℝ)+1))]
 
-end TruthMines.Results.SubcubicSynchronization
+def height (k : ℕ) := 1000*k+2
+
+lemma accuracy {n D v L V : ℕ} {a b : ℝ} (hn : 0 < n) (hv : v ≤ L)
+    (ht : D^2 * V * (L+1) ≤ n^2)
+    (hh : (n:ℝ)^2 * (a-b)^2 ≤ V * ((v:ℝ)+1)) :
+    (D:ℝ)*b-1 ≤ D*a ∧ (D:ℝ)*a ≤ D*b+1 := by
+  have hl : (D:ℝ)^2 * V * ((v:ℝ)+1) ≤ (n:ℝ)^2 := by
+    exact_mod_cast (Nat.mul_le_mul_left (D^2*V) (Nat.succ_le_succ hv)).trans ht
+  have he : ((D:ℝ)*a-D*b)^2 ≤ (1:ℝ)^2 := by
+    apply le_of_mul_le_mul_left _ (show (0:ℝ) < (n:ℝ)^2 by positivity)
+    linarith only [hl,mul_le_mul_of_nonneg_left hh (sq_nonneg (D:ℝ))]
+  obtain ⟨hl,hu⟩ := abs_le_of_sq_le_sq' he zero_le_one
+  constructor <;> linarith only [hl,hu]
+
+lemma push_preimage (A : Automaton Q α) (p : Q → ℝ) (v w : List α) (j : Q) :
+    A.pushMap (v++w) p j = ∑ x ∈ A.preimage (A.preimage {j} w) v, p x := by
+  rw [← A.preimage_append]
+  simpa using A.sum_pushMap_eq_sum_preimage p (v ++ w) {j}
+
+end TruthMines.Core.Automata.MassBalance
