@@ -22,6 +22,27 @@ open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
 variable {I : Type*} [DecidableEq I] {F G : Finset (Finset I)}
 
+/-- The multivariate weight of a finite family. -/
+def weight (F : Finset (Finset I)) (x : I → ℝ) := ∑ a ∈ F, ∏ i ∈ a, x i
+
+omit [DecidableEq I] in
+theorem weight_nonneg {x : I → ℝ} (hx : ∀ i, 0 ≤ x i) (F : Finset (Finset I)) :
+    0 ≤ weight F x :=
+  sum_nonneg fun _ _ ↦ prod_nonneg fun i _ ↦ hx i
+
+theorem weight_split (i : I) (F : Finset (Finset I)) (x : I → ℝ) :
+    weight F x = weight (nonMemberSubfamily i F) x + x i * weight (memberSubfamily i F) x := by
+  unfold weight nonMemberSubfamily memberSubfamily
+  rw [sum_image,mul_sum,add_comm]
+  · have he (a : Finset I) (ha : a ∈ F.filter (fun a ↦ i ∈ a)) :
+        x i * ∏ j ∈ a.erase i, x j = ∏ j ∈ a, x j := by
+      exact (mul_comm ..).trans (prod_erase_mul _ _ (mem_filter.mp ha).2)
+    rw [sum_congr rfl he]
+    exact (sum_filter_add_sum_filter_not F (fun a ↦ i ∈ a) _).symm
+  intro a ha b hb he
+  dsimp only at he
+  exact (erase_injOn' i) (mem_filter.mp ha).2 (mem_filter.mp hb).2 he
+
 omit [DecidableEq I] in
 private theorem empty_ground {x : I → ℝ} (hx : ∀ i, 0 ≤ x i)
     (h : F ⊆ (∅ : Finset I).powerset) : weight F x ≤ 1 := by

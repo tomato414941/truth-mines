@@ -24,7 +24,7 @@ namespace TruthMines.Results.CancellativeStability
 open Finset Real Filter
 open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
-open TruthMines.Sandglass TruthMines.Cancellative TruthMines.Cancellative.Stability
+open TruthMines.Cancellative.Stability
 
 section Helpers
 

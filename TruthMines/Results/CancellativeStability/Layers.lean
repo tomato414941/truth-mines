@@ -2,7 +2,6 @@ module
 
 public import TruthMines.Results.CancellativeDensity.Growth
 public import TruthMines.Core.Combinatorics.CancellativeFamily
-public import TruthMines.Results.Sandglass.Aggregate
 
 /-!
 # Two unequal layers of parity checks
@@ -22,7 +21,6 @@ namespace TruthMines.Cancellative.Stability
 open Finset Real Filter
 open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
-open TruthMines.Sandglass
 
 open Density
 

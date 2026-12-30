@@ -1,6 +1,8 @@
 module
 
 public import TruthMines.Results.CancellativeStability.Layers
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Tactic.FieldSimp
 
 /-!
 # Asymptotic lower bounds in the two directions
@@ -19,7 +21,6 @@ namespace TruthMines.Cancellative.Stability
 open Finset Real Filter
 open TruthMines.Core.Combinatorics.CancellativeFamily
 open scoped Classical
-open TruthMines.Sandglass
 
 open Topology Density
 

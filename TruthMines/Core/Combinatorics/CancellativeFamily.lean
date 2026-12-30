@@ -2,40 +2,28 @@ module
 
 public import Mathlib.Combinatorics.SetFamily.Compression.Down
 public import Mathlib.Data.Finset.Powerset
-public import Mathlib.Basic.Real.Basic
-public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 
 /-!
 # One-sided cancellative families
 
 For finite set families, unique decoding from the difference with each fixed
-erasure set is preserved by appropriate coordinate slices. The weighted
-enumerator splits along the same coordinate. The slices themselves are the
-standard Mathlib member and nonmember subfamilies.
+erasure set is preserved by appropriate coordinate slices. The slices themselves
+are the standard Mathlib member and nonmember subfamilies.
 -/
 
 @[expose] public section
 
-noncomputable section
-
 namespace TruthMines.Core.Combinatorics.CancellativeFamily
 
 open Finset
-open scoped Classical
 
 variable {I : Type*} [DecidableEq I]
 
-/-- Every member of G can be erased from members of F without ambiguity. -/
+/-- Every member of G can be erased from members of F without ambiguity.
+Equivalently, union with each fixed member of G is injective on F.
+A cancellative pair satisfies this condition in both directions. -/
 def Decodes (F G : Finset (Finset I)) : Prop :=
   ∀ a ∈ F, ∀ a' ∈ F, ∀ b ∈ G, a \ b = a' \ b → a = a'
-
-/-- The multivariate weight of a finite family. -/
-def weight (F : Finset (Finset I)) (x : I → ℝ) := ∑ a ∈ F, ∏ i ∈ a, x i
-
-omit [DecidableEq I] in
-theorem weight_nonneg {x : I → ℝ} (hx : ∀ i, 0 ≤ x i) (F : Finset (Finset I)) :
-    0 ≤ weight F x :=
-  sum_nonneg fun _ _ ↦ prod_nonneg fun i _ ↦ hx i
 
 variable {i : I} {F G : Finset (Finset I)}
 
@@ -51,19 +39,6 @@ theorem slices_subset_powerset {s : Finset I} (h : F ⊆ (insert i s).powerset) 
   refine mem_powerset.mpr fun j hj ↦ ?_
   have he := mem_insert.mp ((mem_powerset.mp (h ha)) (mem_insert_of_mem hj))
   exact he.resolve_left (by rintro rfl; contradiction)
-
-theorem weight_split (i : I) (F : Finset (Finset I)) (x : I → ℝ) :
-    weight F x = weight (nonMemberSubfamily i F) x + x i * weight (memberSubfamily i F) x := by
-  unfold weight nonMemberSubfamily memberSubfamily
-  rw [sum_image,mul_sum,add_comm]
-  · have he (a : Finset I) (ha : a ∈ F.filter (fun a ↦ i ∈ a)) :
-        x i * ∏ j ∈ a.erase i, x j = ∏ j ∈ a, x j := by
-      exact (mul_comm ..).trans (prod_erase_mul _ _ (mem_filter.mp ha).2)
-    rw [sum_congr rfl he]
-    exact (sum_filter_add_sum_filter_not F (fun a ↦ i ∈ a) _).symm
-  intro a ha b hb he
-  dsimp only at he
-  exact (erase_injOn' i) (mem_filter.mp ha).2 (mem_filter.mp hb).2 he
 
 theorem Decodes.nonMember (h : Decodes F G) (i : I) :
     Decodes (nonMemberSubfamily i F) (nonMemberSubfamily i G) :=

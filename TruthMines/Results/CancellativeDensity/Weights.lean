@@ -49,13 +49,6 @@ private theorem unchanged (F : Finset (Finset I)) (w x : I → ℝ) (i : I) (u v
   apply prod_congr rfl
   exact fun j hj ↦ by simp [(mem_erase.mp hj).1]
 
-private theorem omit_coord {i : I} (hf : F ⊆ s.powerset) :
-    nonMemberSubfamily i F ⊆ (s.erase i).powerset := by
-  intro a ha
-  obtain ⟨ha,hi⟩ := mem_nonMemberSubfamily.mp ha
-  exact mem_powerset.mpr fun j hj ↦ mem_erase.mpr
-    ⟨by rintro rfl; contradiction,mem_powerset.mp (hf ha) hj⟩
-
 private theorem update_nonneg (hx : ∀ i, 0 ≤ x i) {t : ℝ} (ht : 0 ≤ t) (i j : I) :
     0 ≤ Function.update x i t j := by
   by_cases hh : j = i <;> simp [hh,ht,hx]
@@ -74,8 +67,12 @@ private theorem extend (T : Finset I) (hw : ∀ i, 0 ≤ w i) (hu : ∀ i ∈ s,
     rw [expand h,expand h G]
     apply interpolate (total_nonneg hw hx _) (total_nonneg hw hx _)
       (total_nonneg hw hy _) (total_nonneg hw hy _) (hw i) (hu i h) (hx i) (hy i) (hs i h)
-    · apply ih hw (fun j hj ↦ hu j (mem_erase.mp hj).2) hx hy
-        (fun j hj ↦ hs j (mem_erase.mp hj).2) (omit_coord hf) (omit_coord hg)
+    · have hFs := (slices_subset_powerset (i := i) (s := s.erase i)
+          (show F ⊆ (insert i (s.erase i)).powerset by rwa [insert_erase h])).1
+      have hGs := (slices_subset_powerset (i := i) (s := s.erase i)
+          (show G ⊆ (insert i (s.erase i)).powerset by rwa [insert_erase h])).1
+      apply ih hw (fun j hj ↦ hu j (mem_erase.mp hj).2) hx hy
+        (fun j hj ↦ hs j (mem_erase.mp hj).2) hFs hGs
         (hd.nonMember i) (hd'.nonMember i)
       · exact fun j hj hn ↦ hT j (mem_erase.mp hj).2
           (by simp [(mem_erase.mp hj).1,hn])
