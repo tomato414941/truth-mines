@@ -31,10 +31,6 @@ theorem slow_mul (hx : x ∈ slower v (r - rate v y)) (hy : Moderate y) :
   rw [map_mul] at h
   exact lt_sub_iff_add_lt.mp (hx.2 (left_ne_zero_of_mul h))
 
-theorem moderate_sub (hx : Moderate x) (hy : Moderate y) : Moderate (x - y) := by
-  rw [sub_eq_add_neg]
-  exact hx.add (TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.neg hy)
-
 theorem moderate_inv (hx : Moderate x) : Moderate x⁻¹ :=
   TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.inv hx
 
@@ -72,7 +68,7 @@ theorem coherent.congr (h : coherent v u) (hm : ∀ j, Moderate (t j))
   intro r
   filter_upwards [h r] with j hj
   filter_upwards [hj] with k hk
-  exact slow_congr hk (moderate_sub (hm j) (hm k))
+  exact slow_congr hk (Moderate.sub (hm j) (hm k))
     (by rw [map_sub,map_sub,he,he])
 
 theorem negligible.congr (h : negligible v u) (hm : ∀ j, Moderate (t j))
@@ -94,7 +90,7 @@ theorem stabilizes.from_product (hm : ∀ j, Moderate (u j)) (hx : Moderate x)
   obtain ⟨y,hy,h⟩ := h
   refine ⟨y * x⁻¹,hy.mul (moderate_inv hx), IndependentBases.from_product
     (fun j => ?_) hx hn ?_ h⟩
-  · exact moderate_sub (hm j) (hy.mul (moderate_inv hx))
+  · exact Moderate.sub (hm j) (hy.mul (moderate_inv hx))
   · intro j
     rw [sub_mul, map_sub, he j, map_sub]
     congr 1

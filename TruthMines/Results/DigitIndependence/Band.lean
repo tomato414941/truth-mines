@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.DigitIndependence.Convergence
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RationalValue
+public import TruthMines.Results.IndependentBases.Spectrum
 
 /-!
 # Spectral subspaces in the field of sequences
@@ -17,8 +18,9 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
 open scoped Classical
 
 variable [Sampling] {w : Place ℚ} {P Q R : ℝ → ℝ → Prop} {x y : Limit} {r : ℝ}
@@ -110,7 +112,7 @@ theorem separate (hx : InBand w P x) (hy : InBand w Q y)
   obtain ⟨v,hv,rfl⟩ := hy
   have hm := coeff_moderate (band_coeff hu)
   have hn := coeff_moderate (band_coeff hv)
-  rw [← value_sub hm hn,value_small (moderate_sub hm hn)] at hs
+  rw [← value_sub hm hn,value_small (Moderate.sub hm hn)] at hs
   rw [value_small hm]
   by_contra hf
   obtain ⟨a,b,_,ha,hb⟩ := common_pair hu hv hs hf

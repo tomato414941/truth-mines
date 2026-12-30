@@ -23,6 +23,7 @@ namespace TruthMines.LowComplexityNumbers
 
 open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence Cobham PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
 open scoped Classical
 
 open MvPolynomial

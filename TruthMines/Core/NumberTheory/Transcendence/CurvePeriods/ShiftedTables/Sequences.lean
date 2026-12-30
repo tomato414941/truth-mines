@@ -63,6 +63,10 @@ theorem Moderate.mul (hx : Moderate x) (hy : Moderate y) : Moderate (x * y) :=
 theorem Moderate.add (hx : Moderate x) (hy : Moderate y) : Moderate (x + y) :=
   TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.add hx hy
 
+theorem Moderate.sub (hx : Moderate x) (hy : Moderate y) : Moderate (x - y) := by
+  rw [sub_eq_add_neg]
+  exact hx.add (TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.neg hy)
+
 theorem Moderate.const (x : K) : Moderate (fun _ => x) :=
   samplingScale.heightO_const x
 

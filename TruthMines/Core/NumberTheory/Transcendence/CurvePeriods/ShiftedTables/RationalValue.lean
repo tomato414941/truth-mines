@@ -1,6 +1,9 @@
 module
 
-public import TruthMines.Results.DigitIndependence.Scale
+public import TruthMines.Core.NumberTheory.Transcendence.Arith.Scale.SampledResidue
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.LocalRates
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Approximants
+public import TruthMines.Core.NumberTheory.Arith.Place.RationalReal
 
 /-!
 # Rational points of linear logarithmic height
@@ -16,9 +19,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.DigitIndependence
+namespace TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
 
-open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open TruthMines.Core.NumberTheory Arith Transcendence Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open TruthMines.Core.NumberTheory.Transcendence.ExpScale (samplingScale)
 open scoped Classical
@@ -46,7 +49,7 @@ theorem value_add (h : Moderate x) (h' : Moderate y) : value (x+y) = value x + v
   exact Rat.cast_add ..
 
 theorem value_sub (h : Moderate x) (h' : Moderate y) : value (x-y) = value x - value y := by
-  rw [value_def (moderate_sub h h'), value_def h, value_def h', ← map_sub]
+  rw [value_def (Moderate.sub h h'), value_def h, value_def h', ← map_sub]
   congr 1
   ext n
   exact Rat.cast_sub ..
@@ -107,11 +110,11 @@ theorem value_eq_zero (h : Moderate x) : value x = 0 ↔ atScale x = 0 := by
   · exact fun hz => Small.vanish fun _ => (value_small h).mpr ⟨h,fun hn => (hn hz).elim⟩
 
 theorem value_eq (h : Moderate x) (h' : Moderate y) : value x = value y ↔ atScale x = atScale y := by
-  rw [← sub_eq_zero,← value_sub h h',value_eq_zero (moderate_sub h h'), map_sub,sub_eq_zero]
+  rw [← sub_eq_zero,← value_sub h h',value_eq_zero (Moderate.sub h h'), map_sub,sub_eq_zero]
 
 theorem value_real (h : Moderate x) (z : ℝ) : value x = real z ↔ allOrders (algebraMap ℚ ℝ) z x := by
   rw [value_def h,real,RingHom.comp_apply,takeSeq_eq,allOrders,and_iff_right h]
   simp only [eq_ratCast]
   rfl
 
-end TruthMines.DigitIndependence
+end TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue

@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.Results.DigitIndependence.Blocks
-public import TruthMines.Results.DigitIndependence.Diagonal
+public import TruthMines.Core.NumberTheory.Transcendence.Arith.Scale.SampledResidue
+public import TruthMines.Results.IndependentBases.Reduction
 public import TruthMines.Results.PadicDynamics.Extraction
 
 /-!
@@ -19,8 +20,9 @@ open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_
 
 namespace TruthMines.DigitIndependence
 
-open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith Transcendence IndependentBases PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.ExpScale.SampledResidue
 open scoped Classical
 
 variable [Sampling] {I : Type} [Fintype I] {x : I → Limit}
