@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
+public import Mathlib.LinearAlgebra.Matrix.Trace
 public import Mathlib.Topology.Algebra.Order.Field
 public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 
@@ -32,6 +33,18 @@ def word (d : ℕ → ℤ) (i : ℕ) : ℕ → Mat ℤ
 def Alphabet (d : ℕ → ℤ) (b : ℕ) : Prop := ∀ i, 1 ≤ d i ∧ d i ≤ (b : ℤ)
 
 def liftMat : Mat ℤ →+* Mat ℚ := (Int.castRingHom ℚ).mapMatrix
+
+@[simp] theorem liftMat_apply (M : Mat ℤ) (i j : Fin 2) :
+    liftMat M i j = (M i j : ℚ) := rfl
+
+@[simp] theorem liftMat_trace (M : Mat ℤ) :
+    (liftMat M).trace = (M.trace : ℚ) :=
+  (AddMonoidHom.map_trace (Int.castRingHom ℚ) M).symm
+
+@[simp] theorem liftMat_det (M : Mat ℤ) :
+    (liftMat M).det = (M.det : ℚ) :=
+  ((Int.castRingHom ℚ).map_det M).symm
+
 
 def product (d : ℕ → ℤ) (i k : ℕ) := liftMat (word d i k)
 

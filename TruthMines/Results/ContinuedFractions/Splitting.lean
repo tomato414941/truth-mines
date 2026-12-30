@@ -23,15 +23,6 @@ open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix Core.LinearAlgebra
 
-@[simp] theorem liftMat_apply (M : Mat ℤ) (i j : Fin 2) :
-    liftMat M i j = (M i j : ℚ) := rfl
-
-@[simp] theorem liftMat_trace (M : Mat ℤ) :
-    (liftMat M).trace = (M.trace : ℚ) := by simp [trace_fin_two]
-
-@[simp] theorem liftMat_det (M : Mat ℤ) :
-    (liftMat M).det = (M.det : ℚ) := by simp [det_fin_two]
-
 private theorem sq (M : Mat ℚ) :
     (M - M.adjugate) * (M - M.adjugate) =
       (M.trace^2 - 4*M.det) • (1 : Mat ℚ) := by
