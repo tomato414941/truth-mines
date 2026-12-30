@@ -87,7 +87,7 @@ private lemma exists_residue (s : ExpScale ℕ) :
     ∃ f : s.mildRing →ₐ[qbar] ℂ, Function.Surjective f ∧
       ∀ x, f x = 0 ↔ s.Tiny x.val := by
   let I : Ideal s.mildRing := s.tinyIdeal ℂ
-  letI : I.IsMaximal := s.tinyIdeal_maximal ℂ
+  let : I.IsMaximal := s.tinyIdeal_maximal ℂ
   let K := ↥s.mildRing ⧸ I
   let : Field K := Ideal.Quotient.field I
   let q : s.mildRing →ₐ[qbar] K := Ideal.Quotient.mkₐ _ I
