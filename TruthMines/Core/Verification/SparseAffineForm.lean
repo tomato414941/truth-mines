@@ -136,13 +136,15 @@ lemma eval_map_ratCast_sum (f : SparseAffineForm d ℚ) (v : Fin d → ℝ) :
     (f.map (Rat.cast : ℚ → ℝ)).eval v =
       (f.const : ℝ) + (f.terms.map (fun p => (p.2 : ℝ) * v p.1)).sum := by
   rw [eval_eq_sum]
-  simp [map, List.map_map] <;> rfl
+  simp [map, List.map_map]
+  rfl
 
 lemma eval_map_intCast_sum (f : SparseAffineForm d Int) (v : Fin d → ℝ) :
     (f.map (Int.cast : Int → ℝ)).eval v =
       (f.const : ℝ) + (f.terms.map (fun p => (p.2 : ℝ) * v p.1)).sum := by
   rw [eval_eq_sum]
-  simp [map, List.map_map] <;> rfl
+  simp [map, List.map_map]
+  rfl
 
 end SparseAffineForm
 

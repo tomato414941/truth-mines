@@ -1017,6 +1017,7 @@ lemma scalePreFormMat63B_map (S : Int) (rs : List (List (SparseAffineForm 63 ℚ
     simp only [List.map_cons]
     unfold scalePreFormMatB scaleFormMat63Exact
     rw [scalePreFormListB_map, scaleFormListExactB_eq, ih]
+    cases scaleFormListExact S r <;> cases scaleFormMat63Exact S rs <;> rfl
 
 /-- Integer-scaled representation of `Full3DSystemForms ℚ`. -/
 structure ScaledSystem63Int where

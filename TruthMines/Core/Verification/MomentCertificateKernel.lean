@@ -142,7 +142,8 @@ def formSubQ (a b : SparseAffineForm d ℚ) : SparseAffineForm d ℚ :=
   formAddQ a (formSmulQ (Rat.ofInt (-1)) b)
 
 @[simp] lemma formZeroQ_eq : formZeroQ = (SparseAffineForm.zero : SparseAffineForm d ℚ) := rfl
-@[simp] lemma formConstQ_eq (c : ℚ) : formConstQ c = SparseAffineForm.ofConst c := rfl
+@[simp] lemma formConstQ_eq (c : ℚ) :
+    formConstQ c = (SparseAffineForm.ofConst c : SparseAffineForm d ℚ) := rfl
 @[simp] lemma formVarQ_eq (k : Fin d) : formVarQ k = (SparseAffineForm.ofVar k : SparseAffineForm d ℚ) := rfl
 
 @[simp]
