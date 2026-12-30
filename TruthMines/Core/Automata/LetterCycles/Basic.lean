@@ -4,6 +4,7 @@ public import TruthMines.Core.Automata.LetterCycles.Definitions
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 /-!
 # Finite cycles, entrance, and single-cycle compression

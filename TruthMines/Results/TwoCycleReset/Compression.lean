@@ -49,7 +49,7 @@ private lemma cycle_compress (H : Cycle A c X)
   have hr : ∃ (w : List α) (y : Q), w.length ≤ 4 * Fintype.card Q * blocks K D ∧
       s < #(X ∩ A.preimage {y} w) := by
     rcases hp with h|⟨Y,h⟩
-    · obtain ⟨w,y,hw,he⟩ := Cycle.rendezvous H h hs h₃
+    · obtain ⟨w,y,hw,he⟩ := cycle_rendezvous H h hs h₃
       have hb : s ≤ blocks K D := by
         unfold blocks
         have := Nat.le_mul_of_pos_right (8 * (K+1)^2) hd.dpos
