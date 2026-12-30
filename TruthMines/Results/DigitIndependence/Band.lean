@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RationalValue
-public import TruthMines.Results.IndependentBases.Spectrum
+public import TruthMines.Results.IndependentBases.Leading
 
 /-!
 # Spectral subspaces in the field of sequences
