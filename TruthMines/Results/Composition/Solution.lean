@@ -92,6 +92,7 @@ public theorem compositional_rate : Claim.compositional_rate := by
     change (1-Y/(X+Y)) * Y ≤ _
     exact le_of_eq (by field_simp; ring)
 
+
 section
 variable {q : ℕ}
 

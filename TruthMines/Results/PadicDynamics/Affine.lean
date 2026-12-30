@@ -122,7 +122,7 @@ theorem budget (h : Orbit v r t d y) :
 theorem shift [Sampling] (h : Orbit v r t d y) {τ m : ℕ → ℕ} {L : ℕ}
     (hm : ∀ᶠ n in along, m n ≤ L*n) : (fun n => ratio r d (τ n) (m n)) ∈ shifts K := by
   obtain ⟨C,hC,-,hb⟩ := h.budget
-  refine ⟨⟨C*L+1,by positivity,?_⟩,fun n => prod_ne_zero_iff.mpr fun _ _ => h.nonzero _,?_⟩
+  refine ⟨moderate_iff.mpr ⟨C*L+1,by positivity,?_⟩,fun n => prod_ne_zero_iff.mpr fun _ _ => h.nonzero _,?_⟩
   · filter_upwards [hm] with n hn
     refine (hb (τ n) (m n)).2.trans ?_
     rw [add_mul, mul_assoc]

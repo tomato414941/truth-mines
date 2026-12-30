@@ -124,6 +124,7 @@ public theorem even_vandermonde_rate : Claim.even_vandermonde_rate := by
   congr 1
   ring
 
+
 public theorem even_tests_vandermonde_rate : Claim.even_tests_vandermonde_rate := by
   intro s m r hs hm hr
   obtain ⟨N, hN⟩ := even_vandermonde_rate hs hm hr
@@ -247,6 +248,7 @@ public theorem odd_vandermonde_rate : Claim.odd_vandermonde_rate := by
   rw [← exp_add, ← exp_nat_mul]
   congr 1
   ring
+
 
 private theorem base_vals :
     base 2 = 8 / 3 ∧ base 3 = 16 / 5 ∧ base 4 = 128 / 35 ∧
@@ -413,6 +415,7 @@ private theorem fifteen_slack : vandermondeOddBound 8 2 < 0.16507 * log 2 := by
 /-- Binary 15-subset-sum designs have asymptotic rate at most `0.16507` bits per coordinate. -/
 public theorem fifteen_tests_rate : Claim.fifteen_tests_rate :=
   odd_vandermonde_rate (s := 8) (m := 2) (by decide) (by decide) fifteen_slack
+
 
 /-- Unified all-order asymptotic rate upper bound for binary `h`-subset-sum designs (`h ≥ 3`),
 eliminating the `+1` constant of the classical binomial Shannon-entropy bound. -/

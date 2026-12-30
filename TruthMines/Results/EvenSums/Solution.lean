@@ -67,6 +67,7 @@ public theorem even_design_rate : Claim.even_design_rate := by
     change (1-Y/(X+Y)) * Y ≤ _
     exact le_of_eq (by field_simp; ring)
 
+
 private theorem prefix_log : log (base 2) ≤ 0.980829254 := by
   have he := log_upper (n := 8) (d := 3) (x := 980829254) (by decide +kernel)
   have hc : base 2 = 8/3 := by norm_num [base, Nat.choose]
