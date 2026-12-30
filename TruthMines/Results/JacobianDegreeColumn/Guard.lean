@@ -12,9 +12,11 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianDegreeColumn
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY JacobianF11
+open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11
 
 noncomputable section
 

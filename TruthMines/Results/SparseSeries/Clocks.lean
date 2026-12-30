@@ -14,6 +14,8 @@ pay back the common scaling on multiplication of the constant row.
 @[expose] public section
 noncomputable section
 
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
+
 namespace TruthMines.SparseSeries
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
@@ -26,7 +28,7 @@ variable {K I ι : Type} [Field K] [NumberField K] [Fintype I] (σ : K →ₐ[�
 def tick (β : K) (n : ℕ) := σ (β ^ n)
 
 theorem tick_generated (β : K) : Generated (tick σ β) := by
-  apply LinearHeight.generated (u := fun n => β^n)
+  apply generated_of_linearHeight (u := fun n => β^n)
   exact ⟨height β, height_nonneg _, Eventually.of_forall fun n => by rw [height_pow, mul_comm]⟩
 
 theorem tick_small [Sampling] {β : K} (h : ‖σ β‖ ≤ exp (-1)) :

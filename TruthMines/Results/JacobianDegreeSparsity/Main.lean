@@ -17,9 +17,11 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianDegreeSparsity
 
-open MvPolynomial JacobianConjecture JacobianDegreeColumn
+open MvPolynomial JacobianDegreeColumn
 
 universe u
 

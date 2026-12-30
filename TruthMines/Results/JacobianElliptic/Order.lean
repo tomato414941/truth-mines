@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Results.JacobianIntermediate.Vertical
 public import TruthMines.Results.JacobianElliptic.Estimate
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Multiplicity
 
@@ -13,7 +14,7 @@ set_option autoImplicit false
 
 namespace TruthMines.JacobianElliptic
 
-open JacobianConjecture JacobianIntermediate
+open JacobianIntermediate
 
 noncomputable section
 

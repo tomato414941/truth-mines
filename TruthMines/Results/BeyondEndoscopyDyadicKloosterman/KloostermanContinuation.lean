@@ -7,6 +7,7 @@ public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.DedekindZet
 import Mathlib.Algebra.Field.GeomSum
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.Meromorphic.NormalForm
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-! Meromorphic continuation of the evaluated series, using the actual
 Dedekind-zeta continuation and class number residue. The finite factors
@@ -16,9 +17,11 @@ are entire geometric polynomials, including at their removable zeros. -/
 open Filter NumberField IsDedekindDomain
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
 open scoped Classical Topology
 namespace TruthMines.Results.BeyondEndoscopyDyadicKloosterman
+
+open TruthMines.Core.Combinatorics.GaussianBinomial
 
 variable {K : Type} [Field K] [NumberField K]
 
@@ -42,8 +45,8 @@ def determinantGeomProduct (c : 𝓞 K) (z : ℂ) : ℂ :=
 
 theorem primePower_norm_lt_one {z : ℂ} (hz : 0 < z.re) (v : FinPlace K) :
     ‖(v.asIdeal.absNorm : ℂ)^(-z)‖ < 1 := by
-  rw [Complex.norm_natCast_cpow_of_pos (zero_lt_one.trans (absNorm_prime_gt_one v)),Complex.neg_re]
-  exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast absNorm_prime_gt_one v) (by linarith)
+  rw [Complex.norm_natCast_cpow_of_pos (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)),Complex.neg_re]
+  exact Real.rpow_lt_one_of_one_lt_of_neg (by exact_mod_cast NumberField.HeightOneSpectrum.one_lt_absNorm v) (by linarith)
 
 theorem determinantGeom_eq_ratio (c : 𝓞 K) {z : ℂ} (hz : 0 < z.re) (v : FinPlace K) :
     determinantGeom c v z =
@@ -86,7 +89,7 @@ theorem determinantGeomProduct_analytic (c : 𝓞 K) (z : ℂ) :
   intro v _
   have hpow : Differentiable ℂ (fun w : ℂ => (v.asIdeal.absNorm:ℂ)^(-w)) :=
     differentiable_id.neg.const_cpow (Or.inl (by exact_mod_cast
-      (zero_lt_one.trans (absNorm_prime_gt_one v)).ne'))
+      (zero_lt_one.trans (NumberField.HeightOneSpectrum.one_lt_absNorm v)).ne'))
   unfold determinantGeom
   apply Finset.analyticAt_fun_sum
   intro j _

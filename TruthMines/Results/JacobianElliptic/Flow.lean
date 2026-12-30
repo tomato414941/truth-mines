@@ -10,9 +10,11 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianElliptic
 
-open JacobianConjecture JacobianIntermediate
+open JacobianIntermediate
 
 noncomputable section
 

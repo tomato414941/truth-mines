@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Results.JacobianIntermediate.Vertical
 public import TruthMines.Results.JacobianElliptic.Axis
 
 /-!
@@ -10,9 +11,11 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianElliptic
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive
+open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive
 open JacobianDoubleGap (Sharp sharp_exact sharp_one)
 open JacobianIntermediate
 

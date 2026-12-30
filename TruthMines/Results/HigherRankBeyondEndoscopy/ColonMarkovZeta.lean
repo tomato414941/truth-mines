@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.HigherRankBeyondEndoscopy.ColonChildFiber
-public import TruthMines.Results.HigherRankBeyondEndoscopy.QBinomIdentities
+public import TruthMines.Core.Combinatorics.GaussianBinomial
 
 /-!
 # Two-State `: ϖ` Markov Generating-Function Recurrence and All-Rank Formal Power Series
@@ -14,7 +14,7 @@ evaluation with `averagedReducedIdealSeries_eq`, `averagedIdealSeries_eq`, and P
 recurrence `qBinom_succ_succ` to prove the exact all-rank formal power-series identity:
 
 `(∏_{j = 2}^n (1 - X^j)) * mk (averagedLocalReducedIdealCoeff R n c rep) =
-  ↑((∏_{r = 1}^{n - 1} (1 - C(q⁻¹) X^r)) * qBinomPoly e (n - 1))`.
+  ↑((∏_{r = 1}^{n - 1} (1 - C(q⁻¹) X^r)) * qBinomPoly ℂ e (n - 1))`.
 -/
 
 @[expose] public section
@@ -22,49 +22,20 @@ noncomputable section
 
 namespace TruthMines.Results.HigherRankBeyondEndoscopy
 
-open NumberField Polynomial
+open TruthMines.Core.Combinatorics.GaussianBinomial
+
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+
+open Polynomial
 open scoped BigOperators Classical Polynomial
 
 /-! ### 1. Polynomial Lift of `qBinom` and Numerator Polynomial `localReducedIdealNumPoly` -/
-
-/-- The Gaussian `q`-binomial polynomial `[e + m choose m]_X ∈ ℂ[X]`. -/
-def qBinomPoly (e m : ℕ) : ℂ[X] :=
-  ∑ d ∈ simplexFinset e m, (Polynomial.X : ℂ[X]) ^ (∑ i : Fin (m + 1), (i : ℕ) * d i)
-
-@[simp]
-theorem eval_qBinomPoly (e m : ℕ) (x : ℂ) :
-    (qBinomPoly e m).eval x = qBinom e m x := by
-  unfold qBinomPoly
-  rw [qBinom_eq_sum_simplex, Polynomial.eval_finsetSum]
-  refine Finset.sum_congr rfl fun d _ => ?_
-  rw [Polynomial.eval_pow, Polynomial.eval_X]
-
-@[simp]
-theorem qBinomPoly_zero_left (m : ℕ) : qBinomPoly 0 m = 1 := by
-  apply Polynomial.funext
-  intro x
-  rw [eval_qBinomPoly, qBinom_zero_left, Polynomial.eval_one]
-
-@[simp]
-theorem qBinomPoly_zero_right (e : ℕ) : qBinomPoly e 0 = 1 := by
-  apply Polynomial.funext
-  intro x
-  rw [eval_qBinomPoly, qBinom_zero_right, Polynomial.eval_one]
-
-theorem qBinomPoly_succ_succ (e m : ℕ) :
-    qBinomPoly (e + 1) (m + 1) =
-      qBinomPoly (e + 1) m + (Polynomial.X : ℂ[X]) ^ (m + 1) * qBinomPoly e (m + 1) := by
-  apply Polynomial.funext
-  intro x
-  simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_pow, Polynomial.eval_X,
-    eval_qBinomPoly]
-  exact qBinom_succ_succ e m x
 
 /-- Numerator polynomial `(∏_{r = 1}^m (1 - q⁻¹ X^r)) * [e + m choose m]_X ∈ ℂ[X]` of the
 all-rank local averaged reduced ideal generating series (with `m = n - 1`). -/
 def localReducedIdealNumPoly (q e m : ℕ) : ℂ[X] :=
   (∏ r ∈ Finset.Icc 1 m, (1 - Polynomial.C ((q : ℂ)⁻¹) * (Polynomial.X : ℂ[X]) ^ r)) *
-    qBinomPoly e m
+    qBinomPoly ℂ e m
 
 theorem eval_localReducedIdealNumPoly (q e m : ℕ) (x : ℂ) :
     (localReducedIdealNumPoly q e m).eval x =
@@ -198,23 +169,6 @@ theorem coeff_polyToPowerSeries (p : ℂ[X]) (k : ℕ) :
     · intro m hm
       have hne : k ≠ m := fun h => hk (h ▸ hm)
       simp [hne]
-
-private lemma coeff_X_pow_mul_series (D : ℕ) (g : PowerSeries ℂ) (k : ℕ) :
-    PowerSeries.coeff k ((PowerSeries.X : PowerSeries ℂ) ^ D * g) =
-      if D ≤ k then PowerSeries.coeff (k - D) g else 0 := by
-  induction D generalizing k with
-  | zero => simp
-  | succ D ih =>
-    rw [pow_succ', mul_assoc]
-    cases k with
-    | zero => simp
-    | succ k =>
-      rw [PowerSeries.coeff_succ_X_mul, ih k]
-      by_cases hDk : D ≤ k
-      · have h1 : D + 1 ≤ k + 1 := by omega
-        simp only [hDk, h1, ↓reduceIte, Nat.succ_sub_succ_eq_sub]
-      · have h1 : ¬ D + 1 ≤ k + 1 := by omega
-        simp only [hDk, h1, ↓reduceIte]
 
 private def allCount (R : Type*) [CommRing R] [IsLocalRing R] (d k m : ℕ) : ℕ :=
   Nat.card {J : Ideal R[X] //
@@ -585,7 +539,7 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
         PJ (m + 1) = (PowerSeries.X : PowerSeries ℂ) ^ (d + 1) * (P d m + PJ m) := by
       intro m
       ext k
-      rw [coeff_X_pow_mul_series]
+      rw [PowerSeries.coeff_X_pow_mul']
       by_cases hle : d + 1 ≤ k
       · simp only [hle, ↓reduceIte, PJ, P, weightedPolyIdealSum, map_add, PowerSeries.coeff_mk]
         change (jumpCount ϖ (d + 1) k (m + 1) : ℂ) * (q : ℂ) ^ (((m + 1 : ℕ) : ℤ) - (k : ℤ)) =
@@ -622,7 +576,7 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
           (PowerSeries.X : PowerSeries ℂ) ^ (d + 1) * PF m := by
       intro m
       ext k
-      rw [map_add, PowerSeries.coeff_C_mul, coeff_X_pow_mul_series, coeff_X_pow_mul_series]
+      rw [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow_mul', PowerSeries.coeff_X_pow_mul']
       by_cases hle : d + 1 ≤ k
       · simp only [hle, ↓reduceIte, PF, P, PJ, weightedPolyIdealSum, map_add,
           PowerSeries.coeff_mk]
@@ -708,12 +662,12 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
         rw [hPJ_succ k]
       rw [hsum_succ]
       ring
-    -- Prove by induction on `e'` that `(∏_{j=1}^d (1 - X^j)) * T e' = polyToPowerSeries (B_d * qBinomPoly e' (d + 1))`
+    -- Prove by induction on `e'` that `(∏_{j=1}^d (1 - X^j)) * T e' = polyToPowerSeries (B_d * qBinomPoly ℂ e' (d + 1))`
     let Bd : ℂ[X] :=
       ∏ r ∈ Finset.Icc 1 d, (1 - Polynomial.C ((q : ℂ)⁻¹) * (Polynomial.X : ℂ[X]) ^ r)
     have hAd_T : ∀ e' : ℕ,
         (∏ j ∈ Finset.Icc 1 d, (1 - (PowerSeries.X : PowerSeries ℂ) ^ j)) * T e' =
-          polyToPowerSeries (Bd * qBinomPoly e' (d + 1)) := by
+          polyToPowerSeries (Bd * qBinomPoly ℂ e' (d + 1)) := by
       intro e'
       induction e' with
       | zero =>
@@ -728,13 +682,13 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
         rw [qBinomPoly_succ_succ e' d, mul_add, map_add]
         congr 1
         have hmap_rhs :
-            polyToPowerSeries (Bd * ((Polynomial.X : ℂ[X]) ^ (d + 1) * qBinomPoly e' (d + 1))) =
+            polyToPowerSeries (Bd * ((Polynomial.X : ℂ[X]) ^ (d + 1) * qBinomPoly ℂ e' (d + 1))) =
               polyToPowerSeries Bd * ((PowerSeries.X : PowerSeries ℂ) ^ (d + 1) *
-                polyToPowerSeries (qBinomPoly e' (d + 1))) := by
+                polyToPowerSeries (qBinomPoly ℂ e' (d + 1))) := by
           rw [map_mul, map_mul, map_pow, polyToPowerSeries_X]
         have hmap_lhs :
-            polyToPowerSeries (Bd * qBinomPoly e' (d + 1)) =
-              polyToPowerSeries Bd * polyToPowerSeries (qBinomPoly e' (d + 1)) :=
+            polyToPowerSeries (Bd * qBinomPoly ℂ e' (d + 1)) =
+              polyToPowerSeries Bd * polyToPowerSeries (qBinomPoly ℂ e' (d + 1)) :=
           map_mul polyToPowerSeries _ _
         rw [hmap_lhs, hmap_rhs]
         ring
@@ -745,16 +699,16 @@ theorem prod_mul_weightedSumSeries_eq (R : Type*)
     unfold localReducedIdealNumPoly
     rw [prod_Icc_one_succ]
     have hmap_bd :
-        polyToPowerSeries (Bd * qBinomPoly e (d + 1)) =
-          polyToPowerSeries Bd * polyToPowerSeries (qBinomPoly e (d + 1)) :=
+        polyToPowerSeries (Bd * qBinomPoly ℂ e (d + 1)) =
+          polyToPowerSeries Bd * polyToPowerSeries (qBinomPoly ℂ e (d + 1)) :=
       map_mul polyToPowerSeries _ _
     have hmap_full :
         polyToPowerSeries
           ((Bd * (1 - Polynomial.C ((q : ℂ)⁻¹) * (Polynomial.X : ℂ[X]) ^ (d + 1))) *
-            qBinomPoly e (d + 1)) =
+            qBinomPoly ℂ e (d + 1)) =
           (polyToPowerSeries Bd *
             (1 - PowerSeries.C ((q : ℂ)⁻¹) * (PowerSeries.X : PowerSeries ℂ) ^ (d + 1))) *
-            polyToPowerSeries (qBinomPoly e (d + 1)) := by
+            polyToPowerSeries (qBinomPoly ℂ e (d + 1)) := by
       rw [map_mul, map_mul, map_sub, map_one, map_mul, map_pow, polyToPowerSeries_C,
         polyToPowerSeries_X]
     rw [hmap_bd]

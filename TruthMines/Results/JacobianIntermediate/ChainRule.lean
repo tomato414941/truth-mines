@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.JacobianIntermediate.Bracket
+public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.Calculus
 public import TruthMines.Results.JacobianIntermediate.Form
 
 /-!
@@ -11,9 +11,11 @@ set_option autoImplicit false
 
 @[expose] public section
 
+open TruthMines.Core.Algebra.PlanarJacobian
+
 namespace TruthMines.JacobianIntermediate
 
-open JacobianConjecture JacobianConjecture.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive JacobianDoubleGap
+open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY JacobianF11 JacobianDegreeColumn JacobianConsecutive JacobianDoubleGap
 
 noncomputable section
 

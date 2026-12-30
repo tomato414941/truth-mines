@@ -1,12 +1,17 @@
 module
 
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction.UltrametricFormalDisk
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortPointMaps
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisTorsionCoordinates
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.OddVeluCoordinates
 public import TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve.GroupLaw
 public import TruthMines.Results.MultiplicativeBsdRegulator.MultiplicativeBorelAndSl2
 public import TruthMines.Core.NumberTheory.Transcendence.Fields.Automorphism
 public import TruthMines.Core.NumberTheory.Arith.Local.ModCyc
 public import TruthMines.Core.NumberTheory.Arith.Local.Unramified
-public import TruthMines.Core.NumberTheory.EllipticArithmetic.AffinePointChange
+public import TruthMines.Core.NumberTheory.EllipticArithmetic.ShortHomothety
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Point
+public import Mathlib.Algebra.Polynomial.Derivative
 public import Mathlib.AlgebraicGeometry.EllipticCurve.Affine.Formula
 public import Mathlib.AlgebraicGeometry.EllipticCurve.VariableChange
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
@@ -32,6 +37,9 @@ noncomputable section
 open Filter Topology Polynomial WeierstrassCurve
 
 open TruthMines.Core.NumberTheory.EllipticArithmetic.TateCurve
+
+open TruthMines.Core.NumberTheory.EllipticArithmetic
+open TruthMines.Core.NumberTheory.EllipticArithmetic.LocalReduction
 
 namespace TruthMines.Results.MultiplicativeBsdRegulator
 
@@ -209,973 +217,10 @@ end VariableChangeAndShortIntegralModel
 
 section LutzVietaTorsionBounds
 
-section FormalAtInfinityVieta
+-- The exact Vieta addition law and ultrametric Lutz bounds are shared in
+-- Core.NumberTheory.EllipticArithmetic.LocalReduction.UltrametricFormalDisk.
 
-variable {K : Type*} [Field K]
 
-/-- Local uniformizer `z(P) = -x/y` at infinity (`z(O) = 0`) on a short Weierstrass curve
-`y² = x³ + A x + B`. -/
-def shortPointZ {A B : K} : (shortWeierstrassCurve A B).toAffine.Point → K
-  | 0 => 0
-  | .some x y _ => -x / y
-
-/-- Local auxiliary coordinate `w(P) = -1/y` at infinity (`w(O) = 0`) on `y² = x³ + A x + B`. -/
-def shortPointW {A B : K} : (shortWeierstrassCurve A B).toAffine.Point → K
-  | 0 => 0
-  | .some _ y _ => -1 / y
-
-@[simp]
-theorem shortPointZ_zero {A B : K} : shortPointZ (0 : (shortWeierstrassCurve A B).toAffine.Point) = 0 :=
-  rfl
-
-@[simp]
-theorem shortPointW_zero {A B : K} : shortPointW (0 : (shortWeierstrassCurve A B).toAffine.Point) = 0 :=
-  rfl
-
-theorem shortWeierstrass_zw_equation {A B x y : K}
-    (heq : (shortWeierstrassCurve A B).toAffine.Equation x y) (hy : y ≠ 0) :
-    (-1 / y) = (-x / y) ^ 3 + A * (-x / y) * (-1 / y) ^ 2 + B * (-1 / y) ^ 3 := by
-  have h1 : y ^ 2 = x ^ 3 + A * x + B := by
-    have h0 := ((shortWeierstrassCurve A B).toAffine.equation_iff x y).mp heq
-    dsimp [shortWeierstrassCurve] at h0
-    linear_combination h0
-  have h2 : (-1 / y) - ((-x / y) ^ 3 + A * (-x / y) * (-1 / y) ^ 2 + B * (-1 / y) ^ 3) =
-      (x ^ 3 + A * x + B - y ^ 2) / y ^ 3 := by
-    field_simp [hy]
-    ring
-  have h0 : x ^ 3 + A * x + B - y ^ 2 = 0 := by linear_combination -h1
-  have hdiff : (-1 / y) - ((-x / y) ^ 3 + A * (-x / y) * (-1 / y) ^ 2 + B * (-1 / y) ^ 3) = 0 := by
-    rw [h2, h0, zero_div]
-  exact sub_eq_zero.mp hdiff
-
-theorem vieta_sub_zw_identity {A B z₁ w₁ z₂ w₂ : K}
-    (h₁ : w₁ = z₁ ^ 3 + A * z₁ * w₁ ^ 2 + B * w₁ ^ 3)
-    (h₂ : w₂ = z₂ ^ 3 + A * z₂ * w₂ ^ 2 + B * w₂ ^ 3) :
-    (w₂ - w₁) * (1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)) =
-      (z₂ - z₁) * (z₂ ^ 2 + z₂ * z₁ + z₁ ^ 2 + A * w₂ ^ 2) := by
-  linear_combination h₂ - h₁
-
-/-- Unified secant/tangent `(z, w)`-slope
-`λ = (z₂² + z₂ z₁ + z₁² + A w₂²) / (1 - A z₁ (w₂ + w₁) - B (w₂² + w₂ w₁ + w₁²))`. -/
-def vietaSlope (A B z₁ w₁ z₂ w₂ : K) : K :=
-  (z₂ ^ 2 + z₂ * z₁ + z₁ ^ 2 + A * w₂ ^ 2) /
-    (1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2))
-
-/-- Unified `(z, w)`-intercept `ν = w₁ - λ z₁`. -/
-def vietaIntercept (A B z₁ w₁ z₂ w₂ : K) : K :=
-  w₁ - vietaSlope A B z₁ w₁ z₂ w₂ * z₁
-
-/-- Cubic Vieta polynomial
-`(1 + A λ² + B λ³) Z³ + (2 A λ ν + 3 B λ² ν) Z² + (A ν² + 3 B λ ν² - λ) Z + (B ν³ - ν)`
-cutting out `w = λ z + ν` against `w = z³ + A z w² + B w³`. -/
-def vietaCubic (A B lam nu : K) : K[X] :=
-  C (1 + A * lam ^ 2 + B * lam ^ 3) * X ^ 3 +
-    C (2 * A * lam * nu + 3 * B * lam ^ 2 * nu) * X ^ 2 +
-    C (A * nu ^ 2 + 3 * B * lam * nu ^ 2 - lam) * X +
-    C (B * nu ^ 3 - nu)
-
-theorem vietaCubic_eval (A B lam nu z : K) :
-    (vietaCubic A B lam nu).eval z =
-      z ^ 3 + A * z * (lam * z + nu) ^ 2 + B * (lam * z + nu) ^ 3 - (lam * z + nu) := by
-  unfold vietaCubic
-  simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X]
-  ring
-
-theorem vietaCubic_derivative_eval (A B lam nu z : K) :
-    (vietaCubic A B lam nu).derivative.eval z =
-      3 * z ^ 2 + A * (lam * z + nu) ^ 2 +
-        (2 * A * z * (lam * z + nu) + 3 * B * (lam * z + nu) ^ 2 - 1) * lam := by
-  unfold vietaCubic
-  simp only [derivative_add, derivative_mul, derivative_C, zero_mul, zero_add,
-    derivative_X_pow, derivative_X, mul_one, eval_add, eval_mul, eval_pow, eval_C, eval_X,
-    add_zero, Nat.cast_ofNat]
-  ring
-
-theorem cubic_factor_of_dvd_quad {c₃ c₂ c₁ c₀ z₁ z₂ : K} (hc₃ : c₃ ≠ 0) {L : K[X]}
-    (hL : C c₃ * X ^ 3 + C c₂ * X ^ 2 + C c₁ * X + C c₀ = (X - C z₁) * (X - C z₂) * L) :
-    C c₃ * X ^ 3 + C c₂ * X ^ 2 + C c₁ * X + C c₀ =
-      C c₃ * (X - C z₁) * (X - C z₂) * (X - C (-(z₁ + z₂) - c₂ / c₃)) := by
-  have hL_deg : L.natDegree ≤ 1 := by
-    have hdeg_le : (C c₃ * X ^ 3 + C c₂ * X ^ 2 + C c₁ * X + C c₀).natDegree ≤ 3 := by
-      compute_degree
-    have hq_ne : (X - C z₁) * (X - C z₂) ≠ 0 :=
-      mul_ne_zero (X_sub_C_ne_zero z₁) (X_sub_C_ne_zero z₂)
-    by_cases hL0 : L = 0
-    · simp [hL0]
-    · have hmul_deg := natDegree_mul hq_ne hL0
-      have hq_deg : ((X - C z₁) * (X - C z₂)).natDegree = 2 := by compute_degree!
-      rw [← hL, hq_deg] at hmul_deg
-      omega
-  have hL_eq : L = C (L.coeff 0) + C (L.coeff 1) * X := by
-    ext n
-    rcases n with _ | _ | n
-    · simp
-    · simp
-    · have hlt : L.natDegree < n + 2 := by omega
-      rw [coeff_eq_zero_of_natDegree_lt hlt]
-      simp
-  have hrhs_expand : (X - C z₁) * (X - C z₂) * (C (L.coeff 0) + C (L.coeff 1) * X) =
-      C (L.coeff 1) * X ^ 3 + C (L.coeff 0 - (z₁ + z₂) * L.coeff 1) * X ^ 2 +
-        C (z₁ * z₂ * L.coeff 1 - (z₁ + z₂) * L.coeff 0) * X +
-        C (z₁ * z₂ * L.coeff 0) := by
-    simp only [map_sub, map_add, map_mul]
-    ring
-  have hpoly_coeff3 : ∀ a₃ a₂ a₁ a₀ : K,
-      (C a₃ * X ^ 3 + C a₂ * X ^ 2 + C a₁ * X + C a₀).coeff 3 = a₃ := by
-    intro a₃ a₂ a₁ a₀
-    simp [coeff_X_pow]
-  have hpoly_coeff2 : ∀ a₃ a₂ a₁ a₀ : K,
-      (C a₃ * X ^ 3 + C a₂ * X ^ 2 + C a₁ * X + C a₀).coeff 2 = a₂ := by
-    intro a₃ a₂ a₁ a₀
-    simp [coeff_X_pow]
-  have hc3_match : L.coeff 1 = c₃ := by
-    have h3 := congrArg (fun p : K[X] ↦ p.coeff 3) (hL.trans (by rw [hL_eq, hrhs_expand]))
-    rw [hpoly_coeff3, hpoly_coeff3] at h3
-    exact h3.symm
-  have hc2_match : L.coeff 0 = -c₃ * (-(z₁ + z₂) - c₂ / c₃) := by
-    have h2 := congrArg (fun p : K[X] ↦ p.coeff 2) (hL.trans (by rw [hL_eq, hrhs_expand]))
-    rw [hpoly_coeff2, hpoly_coeff2, hc3_match] at h2
-    have hmul : -c₃ * (-(z₁ + z₂) - c₂ / c₃) = c₂ + (z₁ + z₂) * c₃ := by
-      field_simp [hc₃]; ring
-    rw [hmul, h2]
-    ring
-  rw [hL, hL_eq, hc3_match, hc2_match]
-  simp only [map_neg, map_sub, map_add, map_mul]
-  ring
-
-theorem homog_cubic_eq_vietaCubic {A B lam nu : K} (hnu : nu ≠ 0) :
-    let m := lam / nu
-    let b := -1 / nu
-    let Wpoly : K[X] := C lam * X + C nu
-    X ^ 3 + C (-m ^ 2) * X ^ 2 * Wpoly + C (A - 2 * m * b) * X * Wpoly ^ 2 +
-      C (B - b ^ 2) * Wpoly ^ 3 = vietaCubic A B lam nu := by
-  dsimp only [vietaCubic]
-  have hs3 : 1 + (-(lam / nu) ^ 2) * lam + (A - 2 * (lam / nu) * (-1 / nu)) * lam ^ 2 +
-      (B - (-1 / nu) ^ 2) * lam ^ 3 = 1 + A * lam ^ 2 + B * lam ^ 3 := by
-    field_simp [hnu]; ring
-  have hs2 : (-(lam / nu) ^ 2) * nu + (A - 2 * (lam / nu) * (-1 / nu)) * (2 * lam * nu) +
-      (B - (-1 / nu) ^ 2) * (3 * lam ^ 2 * nu) = 2 * A * lam * nu + 3 * B * lam ^ 2 * nu := by
-    field_simp [hnu]; ring
-  have hs1 : (A - 2 * (lam / nu) * (-1 / nu)) * nu ^ 2 +
-      (B - (-1 / nu) ^ 2) * (3 * lam * nu ^ 2) = A * nu ^ 2 + 3 * B * lam * nu ^ 2 - lam := by
-    field_simp [hnu]; ring
-  have hs0 : (B - (-1 / nu) ^ 2) * nu ^ 3 = B * nu ^ 3 - nu := by
-    field_simp [hnu]
-  rw [← hs3, ← hs2, ← hs1, ← hs0]
-  simp only [C_add, C_sub, C_mul, C_neg, C_pow, C_1, C_ofNat]
-  ring
-
-theorem quad_lead_eq_zero_of_homog_zero {a₂ a₁ a₀ lam nu : K} (hnu : nu ≠ 0)
-    (hq : C a₂ * X ^ 2 + C a₁ * X * (C lam * X + C nu) + C a₀ * (C lam * X + C nu) ^ 2 = 0) :
-    a₂ = 0 := by
-  by_cases hlam : lam = 0
-  · rw [hlam, map_zero, zero_mul, zero_add] at hq
-    have hrew1 : C a₁ * X * C nu = C (a₁ * nu) * X := by
-      rw [mul_right_comm, ← C_mul]
-    have hrew2 : C a₀ * C nu ^ 2 = C (a₀ * nu ^ 2) := by
-      rw [← C_pow, ← C_mul]
-    rw [hrew1, hrew2] at hq
-    have hc2 := congrArg (fun p : K[X] ↦ p.coeff 2) hq
-    simp only [coeff_add, coeff_C_mul, coeff_X_pow, coeff_X, coeff_C] at hc2
-    norm_num at hc2
-    exact hc2
-  · set z₀ := -nu / lam
-    have hz0_ne : z₀ ≠ 0 := div_ne_zero (neg_ne_zero.mpr hnu) hlam
-    have hW0 : lam * z₀ + nu = 0 := by dsimp [z₀]; field_simp [hlam]; ring
-    have hev := congrArg (fun p : K[X] ↦ p.eval z₀) hq
-    simp only [eval_add, eval_mul, eval_pow, eval_C, eval_X, eval_zero, hW0, mul_zero,
-      zero_pow (by omega : 2 ≠ 0), add_zero] at hev
-    exact (mul_eq_zero.mp hev).resolve_right (pow_ne_zero 2 hz0_ne)
-
-/-- Exact algebraic Vieta addition law at infinity on `y² = x³ + A x + B`:
-for any two affine points `P₁ = (x₁, y₁)` and `P₂ = (x₂, y₂)` with `x₁ ≠ 0`, `x₂ ≠ 0`,
-`y₁ ≠ 0`, `y₂ ≠ 0`,
-`1 - A z₁ (w₂ + w₁) - B (w₂² + w₂ w₁ + w₁²) ≠ 0`, `1 + A λ² + B λ³ ≠ 0`, and `1 - B ν² ≠ 0`
-(where `(zᵢ, wᵢ) = (-xᵢ/yᵢ, -1/yᵢ)`, `λ = vietaSlope`, `ν = vietaIntercept`), we have:
-1. `shortPointZ (P₁ + P₂) - (z₁ + z₂) = (2 A λ ν + 3 B λ² ν) / (1 + A λ² + B λ³)`,
-2. `shortPointW (P₁ + P₂) = λ * shortPointZ (P₁ + P₂) - ν`,
-3. `P₁ + P₂ ≠ 0 → shortPointZ (P₁ + P₂) ≠ 0 ∧ shortPointW (P₁ + P₂) ≠ 0`. -/
-theorem shortPointZW_add_vieta [DecidableEq K] [CharZero K] {A B x₁ y₁ x₂ y₂ : K}
-    (h₁ : (shortWeierstrassCurve A B).toAffine.Nonsingular x₁ y₁)
-    (h₂ : (shortWeierstrassCurve A B).toAffine.Nonsingular x₂ y₂)
-    (hx₁ : x₁ ≠ 0) (hx₂ : x₂ ≠ 0) (hy₁ : y₁ ≠ 0) (hy₂ : y₂ ≠ 0)
-    (hden_lam : 1 - A * (-x₁ / y₁) * ((-1 / y₂) + (-1 / y₁)) -
-      B * ((-1 / y₂) ^ 2 + (-1 / y₂) * (-1 / y₁) + (-1 / y₁) ^ 2) ≠ 0)
-    (hc3 : 1 + A * (vietaSlope A B (-x₁ / y₁) (-1 / y₁) (-x₂ / y₂) (-1 / y₂)) ^ 2 +
-      B * (vietaSlope A B (-x₁ / y₁) (-1 / y₁) (-x₂ / y₂) (-1 / y₂)) ^ 3 ≠ 0)
-    (hnu_unit : 1 - B * (vietaIntercept A B (-x₁ / y₁) (-1 / y₁) (-x₂ / y₂) (-1 / y₂)) ^ 2 ≠ 0) :
-    let z₁ := -x₁ / y₁
-    let w₁ := -1 / y₁
-    let z₂ := -x₂ / y₂
-    let w₂ := -1 / y₂
-    let lam := vietaSlope A B z₁ w₁ z₂ w₂
-    let nu := vietaIntercept A B z₁ w₁ z₂ w₂
-    let P₃ := Affine.Point.some x₁ y₁ h₁ + Affine.Point.some x₂ y₂ h₂
-    shortPointZ P₃ - (z₁ + z₂) =
-        (2 * A * lam * nu + 3 * B * lam ^ 2 * nu) / (1 + A * lam ^ 2 + B * lam ^ 3) ∧
-      shortPointW P₃ = lam * shortPointZ P₃ - nu ∧
-      (P₃ ≠ 0 → shortPointZ P₃ ≠ 0 ∧ shortPointW P₃ ≠ 0) := by
-  dsimp only
-  set z₁ := -x₁ / y₁
-  set w₁ := -1 / y₁
-  set z₂ := -x₂ / y₂
-  set w₂ := -1 / y₂
-  set lam := vietaSlope A B z₁ w₁ z₂ w₂
-  set nu := vietaIntercept A B z₁ w₁ z₂ w₂
-  have hz₁_ne : z₁ ≠ 0 := div_ne_zero (neg_ne_zero.mpr hx₁) hy₁
-  have hz₂_ne : z₂ ≠ 0 := div_ne_zero (neg_ne_zero.mpr hx₂) hy₂
-  have hw₁_ne : w₁ ≠ 0 := div_ne_zero (by norm_num) hy₁
-  have hw₂_ne : w₂ ≠ 0 := div_ne_zero (by norm_num) hy₂
-  have hx₁_zw : x₁ = z₁ / w₁ := by dsimp [z₁, w₁]; field_simp [hy₁]
-  have hy₁_zw : y₁ = -1 / w₁ := by dsimp [w₁]; field_simp [hy₁]
-  have hx₂_zw : x₂ = z₂ / w₂ := by dsimp [z₂, w₂]; field_simp [hy₂]
-  have hy₂_zw : y₂ = -1 / w₂ := by dsimp [w₂]; field_simp [hy₂]
-  have hzw₁ : w₁ = z₁ ^ 3 + A * z₁ * w₁ ^ 2 + B * w₁ ^ 3 :=
-    shortWeierstrass_zw_equation h₁.1 hy₁
-  have hzw₂ : w₂ = z₂ ^ 3 + A * z₂ * w₂ ^ 2 + B * w₂ ^ 3 :=
-    shortWeierstrass_zw_equation h₂.1 hy₂
-  have hcurve₁ : y₁ ^ 2 = x₁ ^ 3 + A * x₁ + B := by
-    have he := ((shortWeierstrassCurve A B).toAffine.equation_iff x₁ y₁).mp h₁.1
-    dsimp [shortWeierstrassCurve] at he
-    linear_combination he
-  have hline₁ : lam * z₁ + nu = w₁ := by
-    change lam * z₁ + (w₁ - lam * z₁) = w₁
-    ring
-  have hsub_zw : (w₂ - w₁) * (1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)) =
-      (z₂ - z₁) * (z₂ ^ 2 + z₂ * z₁ + z₁ ^ 2 + A * w₂ ^ 2) :=
-    vieta_sub_zw_identity hzw₁ hzw₂
-  have hline₂ : lam * z₂ + nu = w₂ := by
-    have hmul : lam * (z₂ - z₁) = w₂ - w₁ := by
-      change ((z₂ ^ 2 + z₂ * z₁ + z₁ ^ 2 + A * w₂ ^ 2) /
-        (1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2))) * (z₂ - z₁) = w₂ - w₁
-      rw [div_mul_eq_mul_div, div_eq_iff hden_lam, mul_comm _ (z₂ - z₁)]
-      exact hsub_zw.symm
-    change lam * z₂ + (w₁ - lam * z₁) = w₂
-    linear_combination hmul
-  have heval₁ : (vietaCubic A B lam nu).eval z₁ = 0 := by
-    rw [vietaCubic_eval, hline₁]
-    exact sub_eq_zero.mpr hzw₁.symm
-  have heval₂ : (vietaCubic A B lam nu).eval z₂ = 0 := by
-    rw [vietaCubic_eval, hline₂]
-    exact sub_eq_zero.mpr hzw₂.symm
-  set c₃ := 1 + A * lam ^ 2 + B * lam ^ 3
-  set c₂ := 2 * A * lam * nu + 3 * B * lam ^ 2 * nu
-  set z₃' := -(z₁ + z₂) - c₂ / c₃
-  have hquad_dvd : (X - C z₁) * (X - C z₂) ∣ vietaCubic A B lam nu := by
-    by_cases hz12 : z₁ = z₂
-    · have hw12 : w₁ = w₂ := by
-        have h0 := hsub_zw
-        have hdiff0 : z₂ - z₁ = 0 := sub_eq_zero.mpr hz12.symm
-        rw [hdiff0, zero_mul] at h0
-        exact (sub_eq_zero.mp ((mul_eq_zero.mp h0).resolve_right hden_lam)).symm
-      have hderiv₁ : (vietaCubic A B lam nu).derivative.eval z₁ = 0 := by
-        rw [vietaCubic_derivative_eval, hline₁]
-        have hlam_eq : lam * (1 - A * z₁ * (w₁ + w₁) - B * (w₁ ^ 2 + w₁ * w₁ + w₁ ^ 2)) =
-            z₁ ^ 2 + z₁ * z₁ + z₁ ^ 2 + A * w₁ ^ 2 := by
-          have hd : 1 - A * z₁ * (w₁ + w₁) - B * (w₁ ^ 2 + w₁ * w₁ + w₁ ^ 2) ≠ 0 := by
-            have hd0 : 1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2) ≠ 0 := hden_lam
-            rwa [← hw12] at hd0
-          have hl : lam = (z₁ ^ 2 + z₁ * z₁ + z₁ ^ 2 + A * w₁ ^ 2) /
-              (1 - A * z₁ * (w₁ + w₁) - B * (w₁ ^ 2 + w₁ * w₁ + w₁ ^ 2)) := by
-            change (z₂ ^ 2 + z₂ * z₁ + z₁ ^ 2 + A * w₂ ^ 2) /
-              (1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)) = _
-            rw [← hz12, ← hw12]
-          rw [hl, div_mul_cancel₀ _ hd]
-        have hlin : ∀ l u v a b : K,
-            l * (1 - a * v * (u + u) - b * (u ^ 2 + u * u + u ^ 2)) =
-              v ^ 2 + v * v + v ^ 2 + a * u ^ 2 →
-            3 * v ^ 2 + a * u ^ 2 + (2 * a * v * u + 3 * b * u ^ 2 - 1) * l = 0 := by
-          intro l u v a b h; linear_combination -h
-        exact hlin lam w₁ z₁ A B hlam_eq
-      obtain ⟨Q₁, hQ₁⟩ := dvd_iff_isRoot.mpr heval₁
-      have hderiv_Q : Q₁.eval z₁ = 0 := by
-        have hd := congrArg (fun p : K[X] ↦ p.derivative.eval z₁) hQ₁
-        simp only [derivative_mul, derivative_sub, derivative_X, derivative_C, sub_zero, one_mul,
-          eval_add, eval_mul, eval_sub, eval_X, eval_C, sub_self, zero_mul, add_zero] at hd
-        exact hd.symm.trans hderiv₁
-      obtain ⟨Q₂, hQ₂⟩ := dvd_iff_isRoot.mpr hderiv_Q
-      exact ⟨Q₂, by rw [← hz12, hQ₁, hQ₂]; ring⟩
-    · obtain ⟨Q₁, hQ₁⟩ := dvd_iff_isRoot.mpr heval₁
-      have hQ₁_root : Q₁.eval z₂ = 0 := by
-        have he := congrArg (fun p : K[X] ↦ p.eval z₂) hQ₁
-        simp only [eval_mul, eval_sub, eval_X, eval_C] at he
-        have h2 : (z₂ - z₁) * Q₁.eval z₂ = 0 := he.symm.trans heval₂
-        exact (mul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr (Ne.symm hz12))
-      obtain ⟨Q₂, hQ₂⟩ := dvd_iff_isRoot.mpr hQ₁_root
-      exact ⟨Q₂, by rw [hQ₁, hQ₂]; ring⟩
-  obtain ⟨L, hL⟩ := hquad_dvd
-  have hfactor : vietaCubic A B lam nu = C c₃ * (X - C z₁) * (X - C z₂) * (X - C z₃') :=
-    cubic_factor_of_dvd_quad hc3 hL
-  have hconst_rel : c₃ * z₁ * z₂ * z₃' = nu * (1 - B * nu ^ 2) := by
-    have h0 := congrArg (fun p : K[X] ↦ p.eval 0) hfactor
-    rw [vietaCubic_eval] at h0
-    simp only [mul_zero, zero_mul, zero_add, zero_pow three_ne_zero,
-      eval_mul, eval_sub, eval_C, eval_X, zero_sub] at h0
-    have hlin : ∀ b u c a₁ a₂ a₃ : K,
-        b * u ^ 3 - u = c * -a₁ * -a₂ * -a₃ → c * a₁ * a₂ * a₃ = u * (1 - b * u ^ 2) := by
-      intro b u c a₁ a₂ a₃ h; linear_combination h
-    exact hlin B nu c₃ z₁ z₂ z₃' h0
-  have hnegY_short : ∀ x y : K, (shortWeierstrassCurve A B).toAffine.negY x y = -y := by
-    intro x y; simp [Affine.negY, shortWeierstrassCurve]
-  by_cases hsum0 : x₁ = x₂ ∧ y₁ = (shortWeierstrassCurve A B).toAffine.negY x₂ y₂
-  · rw [Affine.Point.add_of_Y_eq hsum0.1 hsum0.2, shortPointZ_zero, shortPointW_zero, zero_sub]
-    have hy12 : y₁ = -y₂ := by rw [hnegY_short] at hsum0; exact hsum0.2
-    have hz2_eq : z₂ = -z₁ := by
-      dsimp only [z₁, z₂]; rw [hsum0.1, hy12]; field_simp [hy₂]
-    have hw2_eq : w₂ = -w₁ := by
-      dsimp only [w₁, w₂]; rw [hy12]; field_simp [hy₂]
-    have hden0 : 1 - B * w₁ ^ 2 ≠ 0 := by
-      have hd : 1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2) ≠ 0 := hden_lam
-      rw [hw2_eq] at hd
-      have hrew : 1 - A * z₁ * (-w₁ + w₁) - B * ((-w₁) ^ 2 + (-w₁) * w₁ + w₁ ^ 2) =
-          1 - B * w₁ ^ 2 := by ring
-      rwa [hrew] at hd
-    have hnu0 : nu = 0 := by
-      have hlam_opp : lam = (z₁ ^ 2 + A * w₁ ^ 2) / (1 - B * w₁ ^ 2) := by
-        change (z₂ ^ 2 + z₂ * z₁ + z₁ ^ 2 + A * w₂ ^ 2) /
-          (1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)) = _
-        rw [hz2_eq, hw2_eq]
-        congr 1 <;> ring
-      change w₁ - lam * z₁ = 0
-      rw [hlam_opp]
-      have hlin : ∀ u v a b : K, 1 - b * u ^ 2 ≠ 0 → u = v ^ 3 + a * v * u ^ 2 + b * u ^ 3 →
-          u - (v ^ 2 + a * u ^ 2) / (1 - b * u ^ 2) * v = 0 := by
-        intro u v a b hd h
-        rw [div_mul_eq_mul_div, sub_eq_zero, eq_comm, div_eq_iff hd]
-        linear_combination -h
-      exact hlin w₁ z₁ A B hden0 hzw₁
-    have hc2_0 : c₂ = 0 := by dsimp only [c₂]; rw [hnu0]; ring
-    refine ⟨?_, ?_, fun hne ↦ (hne rfl).elim⟩
-    · change -(z₁ + z₂) = c₂ / c₃
-      rw [hz2_eq, hc2_0]
-      simp
-    · rw [hnu0]
-      simp
-  · have hnu_ne : nu ≠ 0 := by
-      intro hnu0
-      have hc2_0 : c₂ = 0 := by dsimp only [c₂]; rw [hnu0]; ring
-      have hz3_0 : z₃' = 0 := by
-        have hcr := hconst_rel
-        rw [hnu0, zero_mul] at hcr
-        have h12 : c₃ * z₁ * z₂ ≠ 0 := mul_ne_zero (mul_ne_zero hc3 hz₁_ne) hz₂_ne
-        exact (mul_eq_zero.mp hcr).resolve_left h12
-      have hz12 : z₁ + z₂ = 0 := by
-        dsimp only [z₃'] at hz3_0
-        rw [hc2_0, zero_div, sub_zero, neg_eq_zero] at hz3_0
-        exact hz3_0
-      have hw12 : w₁ + w₂ = 0 := by
-        have hl1 := hline₁
-        have hl2 := hline₂
-        rw [hnu0, add_zero] at hl1 hl2
-        rw [← hl1, ← hl2, ← mul_add, hz12, mul_zero]
-      have hy_opp : y₁ = -y₂ := by
-        rw [hy₁_zw, hy₂_zw]
-        have hw2_neg : w₂ = -w₁ := eq_neg_of_add_eq_zero_right hw12
-        rw [hw2_neg]
-        field_simp [hw₁_ne]
-      have hx_eq : x₁ = x₂ := by
-        rw [hx₁_zw, hx₂_zw]
-        have hz2_neg : z₂ = -z₁ := eq_neg_of_add_eq_zero_right hz12
-        have hw2_neg : w₂ = -w₁ := eq_neg_of_add_eq_zero_right hw12
-        rw [hz2_neg, hw2_neg]
-        field_simp [hw₁_ne]
-      exact hsum0 ⟨hx_eq, by rw [hnegY_short]; exact hy_opp⟩
-    have hz3_ne : z₃' ≠ 0 := by
-      intro hz0
-      have hcr := hconst_rel
-      rw [hz0, mul_zero] at hcr
-      exact mul_ne_zero hnu_ne hnu_unit hcr.symm
-    set w₃' := lam * z₃' + nu
-    have heval₃ : (vietaCubic A B lam nu).eval z₃' = 0 := by
-      rw [hfactor]
-      simp
-    have hzw₃ : w₃' = z₃' ^ 3 + A * z₃' * w₃' ^ 2 + B * w₃' ^ 3 := by
-      have hv : z₃' ^ 3 + A * z₃' * w₃' ^ 2 + B * w₃' ^ 3 - w₃' = 0 :=
-        (vietaCubic_eval A B lam nu z₃').symm.trans heval₃
-      exact (sub_eq_zero.mp hv).symm
-    have hw₃_ne : w₃' ≠ 0 := by
-      intro hw0
-      have h0 := hzw₃
-      rw [hw0] at h0
-      simp only [zero_pow (by omega : 2 ≠ 0), zero_pow (by omega : 3 ≠ 0), mul_zero,
-        add_zero] at h0
-      exact pow_ne_zero 3 hz3_ne h0.symm
-    set x₃' := z₃' / w₃'
-    set y₃' := -1 / w₃'
-    set m := lam / nu
-    set b := -1 / nu
-    have hm_line : ∀ {z w : K}, w ≠ 0 → lam * z + nu = w → (-1 / w) = m * (z / w) + b := by
-      intro z w hw hlw
-      dsimp only [m, b]
-      field_simp [hw, hnu_ne]
-      linear_combination -hlw
-    have hy1_line : y₁ = m * x₁ + b := by
-      rw [hx₁_zw, hy₁_zw]; exact hm_line hw₁_ne hline₁
-    have hy2_line : y₂ = m * x₂ + b := by
-      rw [hx₂_zw, hy₂_zw]; exact hm_line hw₂_ne hline₂
-    have hy3_line : y₃' = m * x₃' + b := hm_line hw₃_ne rfl
-    have hm_eq_slope : m = (shortWeierstrassCurve A B).toAffine.slope x₁ x₂ y₁ y₂ := by
-      by_cases hx12 : x₁ = x₂
-      · subst hx12
-        have hy_ne : y₁ ≠ (shortWeierstrassCurve A B).toAffine.negY x₁ y₂ := fun hy ↦
-          hsum0 ⟨rfl, hy⟩
-        have hy_eq : y₁ = y₂ :=
-          (shortWeierstrassCurve A B).toAffine.Y_eq_of_Y_ne h₁.1 h₂.1 rfl hy_ne
-        subst hy_eq
-        rw [Affine.slope_of_Y_ne rfl hy_ne]
-        have hsl_simp : (shortWeierstrassCurve A B).toAffine.slope x₁ x₁ y₁ y₁ =
-            (3 * x₁ ^ 2 + A) / (2 * y₁) := by
-          rw [Affine.slope_of_Y_ne rfl hy_ne]
-          dsimp [shortWeierstrassCurve, Affine.negY]
-          congr 1 <;> ring
-        rw [← Affine.slope_of_Y_ne rfl hy_ne, hsl_simp]
-        have hden1 : 1 - 2 * A * z₁ * w₁ - 3 * B * w₁ ^ 2 ≠ 0 := by
-          have hd : 1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2) ≠ 0 := hden_lam
-          have hrew : 1 - A * z₁ * (w₁ + w₁) - B * (w₁ ^ 2 + w₁ * w₁ + w₁ ^ 2) =
-              1 - 2 * A * z₁ * w₁ - 3 * B * w₁ ^ 2 := by ring
-          exact fun h0 ↦ hd (by change 1 - A * z₁ * (w₁ + w₁) - B * (w₁ ^ 2 + w₁ * w₁ + w₁ ^ 2) = 0; rwa [hrew])
-        have hlam1 : lam = (3 * z₁ ^ 2 + A * w₁ ^ 2) / (1 - 2 * A * z₁ * w₁ - 3 * B * w₁ ^ 2) := by
-          change (z₁ ^ 2 + z₁ * z₁ + z₁ ^ 2 + A * w₁ ^ 2) /
-            (1 - A * z₁ * (w₁ + w₁) - B * (w₁ ^ 2 + w₁ * w₁ + w₁ ^ 2)) = _
-          congr 1 <;> ring
-        change lam / nu = (3 * x₁ ^ 2 + A) / (2 * y₁)
-        rw [div_eq_div_iff hnu_ne (mul_ne_zero two_ne_zero hy₁)]
-        change lam * (2 * y₁) = (3 * x₁ ^ 2 + A) * (w₁ - lam * z₁)
-        have hrearr : lam * (2 * y₁ + (3 * x₁ ^ 2 + A) * z₁) = (3 * x₁ ^ 2 + A) * w₁ := by
-          rw [hlam1, div_mul_eq_mul_div, div_eq_iff hden1]
-          dsimp only [z₁, w₁]
-          field_simp [hy₁]
-          linear_combination 3 * (3 * x₁ ^ 2 + A) * hcurve₁
-        linear_combination hrearr
-      · rw [Affine.slope_of_X_ne hx12]
-        have hsub : x₁ - x₂ ≠ 0 := sub_ne_zero.mpr hx12
-        rw [hy1_line, hy2_line]
-        field_simp [hsub]
-        ring
-    let Wpoly : K[X] := C lam * X + C nu
-    have hW_ne : Wpoly ≠ 0 := by
-      intro h0
-      have hc0 := congrArg (fun p : K[X] ↦ p.coeff 0) h0
-      simp [Wpoly] at hc0
-      exact hnu_ne hc0
-    have hhomog1 : X ^ 3 + C (-m ^ 2) * X ^ 2 * Wpoly + C (A - 2 * m * b) * X * Wpoly ^ 2 +
-        C (B - b ^ 2) * Wpoly ^ 3 = vietaCubic A B lam nu :=
-      homog_cubic_eq_vietaCubic hnu_ne
-    have hlin_factor : ∀ {z w x : K}, w ≠ 0 → x = z / w → lam * z + nu = w →
-        X - C x * Wpoly = C (nu / w) * (X - C z) := by
-      intro z w x hw hxz hlw
-      have hs1 : 1 - x * lam = nu / w := by
-        rw [hxz]; field_simp [hw]; linear_combination -hlw
-      have hs0 : -(x * nu) = -(nu / w * z) := by
-        rw [hxz]; field_simp [hw]
-      calc X - C x * (C lam * X + C nu)
-          = C (1 - x * lam) * X + C (-(x * nu)) := by
-            simp only [C_sub, C_mul, C_neg, C_1]; ring
-        _ = C (nu / w) * (X - C z) := by
-            rw [hs1, hs0]; simp only [C_mul, C_neg]; ring
-    have hhomog2 : X ^ 3 + C (-(x₁ + x₂ + x₃')) * X ^ 2 * Wpoly +
-        C (x₁ * x₂ + x₁ * x₃' + x₂ * x₃') * X * Wpoly ^ 2 +
-        C (-(x₁ * x₂ * x₃')) * Wpoly ^ 3 =
-        C (nu ^ 3 / (w₁ * w₂ * w₃')) * (X - C z₁) * (X - C z₂) * (X - C z₃') := by
-      have hprod : X ^ 3 + C (-(x₁ + x₂ + x₃')) * X ^ 2 * Wpoly +
-          C (x₁ * x₂ + x₁ * x₃' + x₂ * x₃') * X * Wpoly ^ 2 +
-          C (-(x₁ * x₂ * x₃')) * Wpoly ^ 3 =
-          (X - C x₁ * Wpoly) * (X - C x₂ * Wpoly) * (X - C x₃' * Wpoly) := by
-        simp only [map_neg, map_add, map_mul]
-        ring
-      rw [hprod, hlin_factor hw₁_ne hx₁_zw hline₁, hlin_factor hw₂_ne hx₂_zw hline₂,
-        hlin_factor hw₃_ne rfl rfl]
-      have hscalar : C (nu ^ 3 / (w₁ * w₂ * w₃')) =
-          C (nu / w₁) * C (nu / w₂) * C (nu / w₃') := by
-        rw [← map_mul, ← map_mul]
-        congr 1
-        field_simp [hw₁_ne, hw₂_ne, hw₃_ne]
-      rw [hscalar]
-      ring
-    have hc3_scalar : c₃ = nu ^ 3 / (w₁ * w₂ * w₃') := by
-      by_cases hlam0 : lam = 0
-      · have hw1_0 : w₁ = nu := by rw [← hline₁, hlam0, zero_mul, zero_add]
-        have hw2_0 : w₂ = nu := by rw [← hline₂, hlam0, zero_mul, zero_add]
-        have hw3_0 : w₃' = nu := by dsimp only [w₃']; rw [hlam0, zero_mul, zero_add]
-        dsimp only [c₃]
-        rw [hlam0, hw1_0, hw2_0, hw3_0]
-        field_simp [hnu_ne]
-        ring
-      · set z₀ := -nu / lam
-        have hW0 : Wpoly.eval z₀ = 0 := by
-          simp [Wpoly, z₀]; field_simp [hlam0]; ring
-        have hev1 := congrArg (fun p : K[X] ↦ p.eval z₀) (hhomog1.trans hfactor)
-        have hev2 := congrArg (fun p : K[X] ↦ p.eval z₀) hhomog2
-        simp only [eval_add, eval_mul, eval_pow, eval_sub, eval_C, eval_X, hW0, mul_zero,
-          zero_pow (by omega : 2 ≠ 0), zero_pow (by omega : 3 ≠ 0), add_zero] at hev1 hev2
-        have heq_ev : c₃ * ((z₀ - z₁) * (z₀ - z₂) * (z₀ - z₃')) =
-            (nu ^ 3 / (w₁ * w₂ * w₃')) * ((z₀ - z₁) * (z₀ - z₂) * (z₀ - z₃')) := by
-          calc c₃ * ((z₀ - z₁) * (z₀ - z₂) * (z₀ - z₃'))
-              = c₃ * (z₀ - z₁) * (z₀ - z₂) * (z₀ - z₃') := by ring
-            _ = z₀ ^ 3 := hev1.symm
-            _ = (nu ^ 3 / (w₁ * w₂ * w₃')) * (z₀ - z₁) * (z₀ - z₂) * (z₀ - z₃') := hev2
-            _ = (nu ^ 3 / (w₁ * w₂ * w₃')) * ((z₀ - z₁) * (z₀ - z₂) * (z₀ - z₃')) := by ring
-        have hprod_ne : (z₀ - z₁) * (z₀ - z₂) * (z₀ - z₃') ≠ 0 := by
-          have hz0_ne : z₀ ≠ 0 := div_ne_zero (neg_ne_zero.mpr hnu_ne) hlam0
-          have hev_ne : z₀ ^ 3 ≠ 0 := pow_ne_zero 3 hz0_ne
-          intro hp0
-          apply hev_ne
-          rw [hev1]
-          linear_combination c₃ * hp0
-        exact mul_right_cancel₀ hprod_ne heq_ev
-    have hx3_addX : x₃' = m ^ 2 - x₁ - x₂ := by
-      have hdiff_poly : (C (-m ^ 2 - -(x₁ + x₂ + x₃')) * X ^ 2 +
-          C ((A - 2 * m * b) - (x₁ * x₂ + x₁ * x₃' + x₂ * x₃')) * X * Wpoly +
-          C ((B - b ^ 2) - -(x₁ * x₂ * x₃')) * Wpoly ^ 2) * Wpoly = 0 := by
-        have hsame : X ^ 3 + C (-m ^ 2) * X ^ 2 * Wpoly + C (A - 2 * m * b) * X * Wpoly ^ 2 +
-            C (B - b ^ 2) * Wpoly ^ 3 =
-            X ^ 3 + C (-(x₁ + x₂ + x₃')) * X ^ 2 * Wpoly +
-              C (x₁ * x₂ + x₁ * x₃' + x₂ * x₃') * X * Wpoly ^ 2 +
-              C (-(x₁ * x₂ * x₃')) * Wpoly ^ 3 := by
-          rw [hhomog1, hfactor, hhomog2, hc3_scalar]
-        have hsub0 := sub_eq_zero.mpr hsame
-        calc (C (-m ^ 2 - -(x₁ + x₂ + x₃')) * X ^ 2 +
-              C ((A - 2 * m * b) - (x₁ * x₂ + x₁ * x₃' + x₂ * x₃')) * X * Wpoly +
-              C ((B - b ^ 2) - -(x₁ * x₂ * x₃')) * Wpoly ^ 2) * Wpoly
-            = (X ^ 3 + C (-m ^ 2) * X ^ 2 * Wpoly + C (A - 2 * m * b) * X * Wpoly ^ 2 +
-                C (B - b ^ 2) * Wpoly ^ 3) -
-              (X ^ 3 + C (-(x₁ + x₂ + x₃')) * X ^ 2 * Wpoly +
-                C (x₁ * x₂ + x₁ * x₃' + x₂ * x₃') * X * Wpoly ^ 2 +
-                C (-(x₁ * x₂ * x₃')) * Wpoly ^ 3) := by
-              simp only [map_sub, map_neg]; ring
-          _ = 0 := hsub0
-      have hquad0 := (mul_eq_zero.mp hdiff_poly).resolve_right hW_ne
-      have hlead0 : -m ^ 2 - -(x₁ + x₂ + x₃') = 0 :=
-        quad_lead_eq_zero_of_homog_zero hnu_ne hquad0
-      have hlin : ∀ u v₁ v₂ v₃ : K, -u - -(v₁ + v₂ + v₃) = 0 → v₃ = u - v₁ - v₂ := by
-        intro u v₁ v₂ v₃ h; linear_combination h
-      exact hlin (m ^ 2) x₁ x₂ x₃' hlead0
-    have hy3_addY : -y₃' = m * (x₁ - x₃') - y₁ := by
-      rw [hy3_line, hy1_line]; ring
-    have hz_pt : shortPointZ (Affine.Point.some x₁ y₁ h₁ + Affine.Point.some x₂ y₂ h₂) = -z₃' := by
-      have h1 : shortPointZ (Affine.Point.some x₁ y₁ h₁ + Affine.Point.some x₂ y₂ h₂) =
-          -(m ^ 2 - x₁ - x₂) / (m * (x₁ - (m ^ 2 - x₁ - x₂)) - y₁) := by
-        rw [Affine.Point.add_some hsum0]
-        dsimp only [shortPointZ]
-        rw [← hm_eq_slope]
-        dsimp [Affine.addX, Affine.addY, Affine.negAddY, Affine.negY, shortWeierstrassCurve]
-        congr 1 <;> ring
-      rw [h1, ← hx3_addX, ← hy3_addY]
-      dsimp only [x₃', y₃']
-      field_simp [hw₃_ne]
-    have hw_pt : shortPointW (Affine.Point.some x₁ y₁ h₁ + Affine.Point.some x₂ y₂ h₂) = -w₃' := by
-      have h1 : shortPointW (Affine.Point.some x₁ y₁ h₁ + Affine.Point.some x₂ y₂ h₂) =
-          -1 / (m * (x₁ - (m ^ 2 - x₁ - x₂)) - y₁) := by
-        rw [Affine.Point.add_some hsum0]
-        dsimp only [shortPointW]
-        rw [← hm_eq_slope]
-        dsimp [Affine.addX, Affine.addY, Affine.negAddY, Affine.negY, shortWeierstrassCurve]
-        congr 1; ring
-      rw [h1, ← hx3_addX, ← hy3_addY]
-      dsimp only [y₃']
-      field_simp [hw₃_ne]
-    refine ⟨?_, ?_, fun _ ↦ ⟨?_, ?_⟩⟩
-    · rw [hz_pt]
-      dsimp only [z₃', c₂, c₃]
-      ring
-    · rw [hw_pt, hz_pt]
-      dsimp only [w₃']
-      ring
-    · rw [hz_pt]
-      exact neg_ne_zero.mpr hz3_ne
-    · rw [hw_pt]
-      exact neg_ne_zero.mpr hw₃_ne
-
-end FormalAtInfinityVieta
-
-/-! ### 2.2 Ultrametric Formal-Disk Invariance and Lutz Torsion Bounds (`q ≠ ℓ` and `q = ℓ`) -/
-
-section UltrametricFormalDiskTorsion
-
-theorem shortCurve_eq_of_affine {F : Type*} [Field F] {A B x y : F}
-    (heq : (shortWeierstrassCurve A B).toAffine.Equation x y) :
-    y ^ 2 = x ^ 3 + A * x + B := by
-  have h0 := ((shortWeierstrassCurve A B).toAffine.equation_iff x y).mp heq
-  dsimp [shortWeierstrassCurve] at h0
-  linear_combination h0
-
-variable {K : Type*} [NormedField K] [IsUltrametricDist K]
-
-theorem ultrametric_norm_one_add_eq_one_of_lt {u : K} (h : ‖u‖ < 1) :
-    ‖(1 : K) + u‖ = 1 := by
-  have h1 : ‖u‖ < ‖(1 : K)‖ := by simpa using h
-  simpa using (IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm h1.ne').trans (max_eq_left h1.le)
-
-theorem ultrametric_norm_y_le_one_of_norm_x_le_one {A B x y : K}
-    (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1)
-    (heq : (shortWeierstrassCurve A B).toAffine.Equation x y) (hx : ‖x‖ ≤ 1) :
-    ‖y‖ ≤ 1 := by
-  have hcurve := shortCurve_eq_of_affine heq
-  have hx3 : ‖x ^ 3‖ ≤ 1 := by
-    rw [norm_pow]
-    exact pow_le_one₀ (norm_nonneg x) hx
-  have hAx : ‖A * x‖ ≤ 1 := by
-    rw [norm_mul]
-    exact (mul_le_mul hA hx (norm_nonneg x) zero_le_one).trans_eq (one_mul 1)
-  have hysq : ‖y‖ ^ 2 ≤ 1 := by
-    rw [← norm_pow, hcurve]
-    refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ hB)
-    exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hx3 hAx)
-  nlinarith [norm_nonneg y]
-
-theorem ultrametric_norm_y_sq_eq_cube_of_one_lt {A B x y : K}
-    (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1)
-    (heq : (shortWeierstrassCurve A B).toAffine.Equation x y) (hx : 1 < ‖x‖) :
-    ‖y‖ ^ 2 = ‖x‖ ^ 3 ∧ x ≠ 0 ∧ y ≠ 0 ∧
-      ‖-x / y‖ ^ 2 = ‖x‖⁻¹ ∧ 0 < ‖-x / y‖ ∧ ‖-x / y‖ < 1 ∧ ‖-1 / y‖ = ‖-x / y‖ ^ 3 := by
-  have hcurve := shortCurve_eq_of_affine heq
-  have hx_pos : 0 < ‖x‖ := zero_lt_one.trans hx
-  have hx_ne : x ≠ 0 := norm_pos_iff.mp hx_pos
-  have hrem : ‖A * x + B‖ < ‖x ^ 3‖ := by
-    have hAx : ‖A * x‖ ≤ ‖x‖ := by
-      rw [norm_mul]
-      exact mul_le_of_le_one_left (norm_nonneg x) hA
-    have hle : ‖A * x + B‖ ≤ ‖x‖ :=
-      (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hAx (hB.trans hx.le))
-    have hlt : ‖x‖ < ‖x‖ ^ 3 := by
-      calc ‖x‖ = ‖x‖ * 1 := (mul_one _).symm
-        _ < ‖x‖ * ‖x‖ ^ 2 := mul_lt_mul_of_pos_left (one_lt_pow₀ hx (by omega)) hx_pos
-        _ = ‖x‖ ^ 3 := by ring
-    rw [norm_pow]
-    exact hle.trans_lt hlt
-  have hysq : ‖y‖ ^ 2 = ‖x‖ ^ 3 := by
-    rw [← norm_pow, hcurve, add_assoc]
-    exact ((IsUltrametricDist.norm_add_eq_max_of_norm_ne_norm hrem.ne').trans
-      (max_eq_left hrem.le)).trans (norm_pow x 3)
-  have hy_pos : 0 < ‖y‖ := by
-    by_contra hy0
-    have h0 : ‖y‖ = 0 := le_antisymm (not_lt.mp hy0) (norm_nonneg y)
-    have hx3_pos : 0 < ‖x‖ ^ 3 := pow_pos hx_pos 3
-    rw [← hysq, h0] at hx3_pos
-    norm_num at hx3_pos
-  have hy_ne : y ≠ 0 := norm_pos_iff.mp hy_pos
-  have hz_sq : ‖-x / y‖ ^ 2 = ‖x‖⁻¹ := by
-    rw [norm_div, norm_neg, div_pow, hysq]
-    field_simp [hx_pos.ne']
-  have hz_pos : 0 < ‖-x / y‖ := by
-    rw [norm_div, norm_neg]
-    exact div_pos hx_pos hy_pos
-  have hz_lt : ‖-x / y‖ < 1 := by
-    have hinv_lt : ‖x‖⁻¹ < 1 := inv_lt_one_of_one_lt₀ hx
-    rw [← hz_sq] at hinv_lt
-    nlinarith [hz_pos]
-  have hw_eq : ‖-1 / y‖ = ‖-x / y‖ ^ 3 := by
-    have hsq : ‖-1 / y‖ ^ 2 = (‖-x / y‖ ^ 3) ^ 2 := by
-      rw [norm_div, norm_neg, norm_one, div_pow, one_pow, hysq]
-      have hpow : (‖-x / y‖ ^ 3) ^ 2 = (‖-x / y‖ ^ 2) ^ 3 := by ring
-      rw [hpow, hz_sq, inv_pow]
-      field_simp [hx_pos.ne']
-    nlinarith [norm_nonneg (-1 / y), pow_nonneg (norm_nonneg (-x / y)) 3, hsq]
-  exact ⟨hysq, hx_ne, hy_ne, hz_sq, hz_pos, hz_lt, hw_eq⟩
-
-/-- Ultrametric formal disk of radius `r` around infinity on `y² = x³ + A x + B`. -/
-def inUltrametricFormalDisk (A B : K) (r : ℝ)
-    (P : (shortWeierstrassCurve A B).toAffine.Point) : Prop :=
-  P = 0 ∨ ∃ x y h, P = Affine.Point.some x y h ∧ 1 < ‖x‖ ∧ ‖shortPointZ P‖ ≤ r
-
-theorem ultrametricFormalDisk_add [DecidableEq K] [CharZero K] {A B : K} {r : ℝ}
-    (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1) (hr0 : 0 ≤ r) (hr1 : r < 1)
-    {P₁ P₂ : (shortWeierstrassCurve A B).toAffine.Point}
-    (hP₁ : inUltrametricFormalDisk A B r P₁) (hP₂ : inUltrametricFormalDisk A B r P₂) :
-    inUltrametricFormalDisk A B r (P₁ + P₂) ∧
-      ‖shortPointZ (P₁ + P₂) - (shortPointZ P₁ + shortPointZ P₂)‖ ≤ r ^ 5 := by
-  rcases hP₁ with rfl | ⟨x₁, y₁, h₁, rfl, hx₁_gt, hz₁_le⟩
-  · simp [hP₂, pow_nonneg hr0]
-  rcases hP₂ with rfl | ⟨x₂, y₂, h₂, rfl, hx₂_gt, hz₂_le⟩
-  · refine ⟨Or.inr ⟨x₁, y₁, h₁, by simp, hx₁_gt, by simpa using hz₁_le⟩, ?_⟩
-    simp [pow_nonneg hr0]
-  obtain ⟨_, hx₁_ne, hy₁_ne, _, _, _, hw₁_eq⟩ :=
-    ultrametric_norm_y_sq_eq_cube_of_one_lt hA hB h₁.1 hx₁_gt
-  obtain ⟨_, hx₂_ne, hy₂_ne, _, _, _, hw₂_eq⟩ :=
-    ultrametric_norm_y_sq_eq_cube_of_one_lt hA hB h₂.1 hx₂_gt
-  set z₁ := -x₁ / y₁
-  set w₁ := -1 / y₁
-  set z₂ := -x₂ / y₂
-  set w₂ := -1 / y₂
-  have hz₁_r : ‖z₁‖ ≤ r := hz₁_le
-  have hz₂_r : ‖z₂‖ ≤ r := hz₂_le
-  have hw₁_r : ‖w₁‖ ≤ r ^ 3 := by
-    rw [hw₁_eq]
-    exact pow_le_pow_left₀ (norm_nonneg z₁) hz₁_r 3
-  have hw₂_r : ‖w₂‖ ≤ r ^ 3 := by
-    rw [hw₂_eq]
-    exact pow_le_pow_left₀ (norm_nonneg z₂) hz₂_r 3
-  have hr_pow_lt : ∀ {n : ℕ}, 1 ≤ n → r ^ n < 1 := fun {n} hn ↦
-    pow_lt_one₀ hr0 hr1 (by omega)
-  have hr6_le_r4 : r ^ 6 ≤ r ^ 4 := by
-    have hr2 : r ^ 2 ≤ 1 := (hr_pow_lt (by omega : 1 ≤ 2)).le
-    calc r ^ 6 = r ^ 4 * r ^ 2 := by ring
-      _ ≤ r ^ 4 * 1 := mul_le_mul_of_nonneg_left hr2 (pow_nonneg hr0 4)
-      _ = r ^ 4 := mul_one _
-  have hr6_le_r2 : r ^ 6 ≤ r ^ 2 := by
-    have hr4 : r ^ 4 ≤ 1 := (hr_pow_lt (by omega : 1 ≤ 4)).le
-    calc r ^ 6 = r ^ 2 * r ^ 4 := by ring
-      _ ≤ r ^ 2 * 1 := mul_le_mul_of_nonneg_left hr4 (pow_nonneg hr0 2)
-      _ = r ^ 2 := mul_one _
-  have hr7_le_r5 : r ^ 7 ≤ r ^ 5 := by
-    have hr2 : r ^ 2 ≤ 1 := (hr_pow_lt (by omega : 1 ≤ 2)).le
-    calc r ^ 7 = r ^ 5 * r ^ 2 := by ring
-      _ ≤ r ^ 5 * 1 := mul_le_mul_of_nonneg_left hr2 (pow_nonneg hr0 5)
-      _ = r ^ 5 := mul_one _
-  have hr5_le_r : r ^ 5 ≤ r := by
-    have hr4 : r ^ 4 ≤ 1 := (hr_pow_lt (by omega : 1 ≤ 4)).le
-    calc r ^ 5 = r * r ^ 4 := by ring
-      _ ≤ r * 1 := mul_le_mul_of_nonneg_left hr4 hr0
-      _ = r := mul_one _
-  -- Bound `den_lam = 1 - A z₁ (w₂ + w₁) - B (w₂² + w₂ w₁ + w₁²)`.
-  have hden_rem : ‖A * z₁ * (w₂ + w₁) + B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)‖ < 1 := by
-    have h1 : ‖A * z₁ * (w₂ + w₁)‖ ≤ r ^ 4 := by
-      rw [norm_mul, norm_mul]
-      have hw_sum : ‖w₂ + w₁‖ ≤ r ^ 3 :=
-        (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hw₂_r hw₁_r)
-      calc ‖A‖ * ‖z₁‖ * ‖w₂ + w₁‖
-          ≤ 1 * r * r ^ 3 := mul_le_mul
-            (mul_le_mul hA hz₁_r (norm_nonneg z₁) zero_le_one) hw_sum
-            (norm_nonneg _) (by positivity)
-        _ = r ^ 4 := by ring
-    have h2 : ‖B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)‖ ≤ r ^ 6 := by
-      rw [norm_mul]
-      have hw_q : ‖w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2‖ ≤ r ^ 6 := by
-        refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
-        · refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
-          · rw [norm_pow]
-            exact (pow_le_pow_left₀ (norm_nonneg w₂) hw₂_r 2).trans_eq (by ring)
-          · rw [norm_mul]
-            exact (mul_le_mul hw₂_r hw₁_r (norm_nonneg w₁) (pow_nonneg hr0 3)).trans_eq (by ring)
-        · rw [norm_pow]
-          exact (pow_le_pow_left₀ (norm_nonneg w₁) hw₁_r 2).trans_eq (by ring)
-      calc ‖B‖ * ‖w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2‖
-          ≤ 1 * r ^ 6 := mul_le_mul hB hw_q (norm_nonneg _) zero_le_one
-        _ = r ^ 6 := one_mul _
-    exact ((IsUltrametricDist.norm_add_le_max _ _).trans
-      (max_le h1 (h2.trans hr6_le_r4))).trans_lt (hr_pow_lt (by omega : 1 ≤ 4))
-  have hden_lam_norm : ‖1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)‖ = 1 := by
-    have hrew : 1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2) =
-        1 - (A * z₁ * (w₂ + w₁) + B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2)) := by ring
-    rw [hrew]
-    exact norm_one_sub_eq_one_of_lt_one hden_rem
-  have hden_lam_ne : 1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2) ≠ 0 := by
-    intro h0
-    rw [h0, norm_zero] at hden_lam_norm
-    norm_num at hden_lam_norm
-  set lam := vietaSlope A B z₁ w₁ z₂ w₂
-  set nu := vietaIntercept A B z₁ w₁ z₂ w₂
-  have hlam_le : ‖lam‖ ≤ r ^ 2 := by
-    change ‖(z₂ ^ 2 + z₂ * z₁ + z₁ ^ 2 + A * w₂ ^ 2) /
-      (1 - A * z₁ * (w₂ + w₁) - B * (w₂ ^ 2 + w₂ * w₁ + w₁ ^ 2))‖ ≤ r ^ 2
-    rw [norm_div, hden_lam_norm, div_one]
-    refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
-    · refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
-      · refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
-        · rw [norm_pow]; exact pow_le_pow_left₀ (norm_nonneg z₂) hz₂_r 2
-        · rw [norm_mul]; exact (mul_le_mul hz₂_r hz₁_r (norm_nonneg z₁) hr0).trans_eq (by ring)
-      · rw [norm_pow]; exact pow_le_pow_left₀ (norm_nonneg z₁) hz₁_r 2
-    · rw [norm_mul, norm_pow]
-      have hw2_sq : ‖w₂‖ ^ 2 ≤ r ^ 6 :=
-        (pow_le_pow_left₀ (norm_nonneg w₂) hw₂_r 2).trans_eq (by ring)
-      exact (mul_le_mul hA hw2_sq (by positivity) zero_le_one).trans (by linarith)
-  have hc3_rem : ‖A * lam ^ 2 + B * lam ^ 3‖ < 1 := by
-    have h1 : ‖A * lam ^ 2‖ ≤ r ^ 4 := by
-      rw [norm_mul, norm_pow]
-      have hl2 : ‖lam‖ ^ 2 ≤ r ^ 4 :=
-        (pow_le_pow_left₀ (norm_nonneg lam) hlam_le 2).trans_eq (by ring)
-      exact (mul_le_mul hA hl2 (by positivity) zero_le_one).trans_eq (one_mul _)
-    have h2 : ‖B * lam ^ 3‖ ≤ r ^ 6 := by
-      rw [norm_mul, norm_pow]
-      have hl3 : ‖lam‖ ^ 3 ≤ r ^ 6 :=
-        (pow_le_pow_left₀ (norm_nonneg lam) hlam_le 3).trans_eq (by ring)
-      exact (mul_le_mul hB hl3 (by positivity) zero_le_one).trans_eq (one_mul _)
-    exact ((IsUltrametricDist.norm_add_le_max _ _).trans
-      (max_le h1 (h2.trans hr6_le_r4))).trans_lt (hr_pow_lt (by omega : 1 ≤ 4))
-  have hc3_norm : ‖1 + A * lam ^ 2 + B * lam ^ 3‖ = 1 := by
-    rw [add_assoc]
-    exact ultrametric_norm_one_add_eq_one_of_lt hc3_rem
-  have hc3_ne : 1 + A * lam ^ 2 + B * lam ^ 3 ≠ 0 := by
-    intro h0; rw [h0, norm_zero] at hc3_norm; norm_num at hc3_norm
-  have hnu_le : ‖nu‖ ≤ r ^ 3 := by
-    change ‖w₁ - lam * z₁‖ ≤ r ^ 3
-    rw [sub_eq_add_neg]
-    refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hw₁_r ?_)
-    rw [norm_neg, norm_mul]
-    exact (mul_le_mul hlam_le hz₁_r (norm_nonneg z₁) (pow_nonneg hr0 2)).trans_eq (by ring)
-  have hnu_unit_ne : 1 - B * nu ^ 2 ≠ 0 := by
-    have hrem : ‖B * nu ^ 2‖ < 1 := by
-      rw [norm_mul, norm_pow]
-      have hn2 : ‖nu‖ ^ 2 ≤ r ^ 6 :=
-        (pow_le_pow_left₀ (norm_nonneg nu) hnu_le 2).trans_eq (by ring)
-      exact ((mul_le_mul hB hn2 (by positivity) zero_le_one).trans_eq (one_mul _)).trans_lt
-        (hr_pow_lt (by omega : 1 ≤ 6))
-    have hn1 := norm_one_sub_eq_one_of_lt_one hrem
-    intro h0; rw [h0, norm_zero] at hn1; norm_num at hn1
-  obtain ⟨herr_eq, hw3_eq, hne_zw⟩ :=
-    shortPointZW_add_vieta h₁ h₂ hx₁_ne hx₂_ne hy₁_ne hy₂_ne hden_lam_ne hc3_ne hnu_unit_ne
-  set P₃ := Affine.Point.some x₁ y₁ h₁ + Affine.Point.some x₂ y₂ h₂
-  have herr_le : ‖shortPointZ P₃ - (z₁ + z₂)‖ ≤ r ^ 5 := by
-    rw [herr_eq, norm_div, hc3_norm, div_one]
-    refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
-    · rw [norm_mul, norm_mul, norm_mul]
-      have h2 : ‖(2 : K)‖ ≤ 1 := by simpa using IsUltrametricDist.norm_natCast_le_one K 2
-      have h2A : ‖(2 : K)‖ * ‖A‖ ≤ 1 :=
-        (mul_le_mul h2 hA (norm_nonneg A) zero_le_one).trans_eq (one_mul 1)
-      have h2Al : ‖(2 : K)‖ * ‖A‖ * ‖lam‖ ≤ r ^ 2 :=
-        (mul_le_mul h2A hlam_le (norm_nonneg lam) zero_le_one).trans_eq (one_mul _)
-      exact (mul_le_mul h2Al hnu_le (norm_nonneg nu) (pow_nonneg hr0 2)).trans_eq (by ring)
-    · rw [norm_mul, norm_mul, norm_mul, norm_pow]
-      have h3 : ‖(3 : K)‖ ≤ 1 := by simpa using IsUltrametricDist.norm_natCast_le_one K 3
-      have h3B : ‖(3 : K)‖ * ‖B‖ ≤ 1 :=
-        (mul_le_mul h3 hB (norm_nonneg B) zero_le_one).trans_eq (one_mul 1)
-      have hl2 : ‖lam‖ ^ 2 ≤ r ^ 4 :=
-        (pow_le_pow_left₀ (norm_nonneg lam) hlam_le 2).trans_eq (by ring)
-      have h3Bl2 : ‖(3 : K)‖ * ‖B‖ * ‖lam‖ ^ 2 ≤ r ^ 4 :=
-        (mul_le_mul h3B hl2 (by positivity) zero_le_one).trans_eq (one_mul _)
-      exact ((mul_le_mul h3Bl2 hnu_le (norm_nonneg nu) (pow_nonneg hr0 4)).trans_eq
-        (by ring)).trans hr7_le_r5
-  have hz3_le : ‖shortPointZ P₃‖ ≤ r := by
-    have hsplit : shortPointZ P₃ = (shortPointZ P₃ - (z₁ + z₂)) + (z₁ + z₂) := by ring
-    rw [hsplit]
-    refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le (herr_le.trans hr5_le_r) ?_)
-    exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le hz₁_r hz₂_r)
-  have hw3_le : ‖shortPointW P₃‖ ≤ r ^ 3 := by
-    rw [hw3_eq, sub_eq_add_neg]
-    refine (IsUltrametricDist.norm_add_le_max _ _).trans (max_le ?_ ?_)
-    · rw [norm_mul]
-      exact (mul_le_mul hlam_le hz3_le (norm_nonneg _) (pow_nonneg hr0 2)).trans_eq (by ring)
-    · rw [norm_neg]; exact hnu_le
-  refine ⟨?_, herr_le⟩
-  cases hP₃ : P₃ with
-  | zero => exact Or.inl rfl
-  | some x₃ y₃ h₃ =>
-    right
-    refine ⟨x₃, y₃, h₃, rfl, ?_, ?_⟩
-    · have hne0 : P₃ ≠ 0 := by rw [hP₃]; intro h0; cases h0
-      have hw3_ne : shortPointW P₃ ≠ 0 := (hne_zw hne0).2
-      rw [hP₃] at hw3_ne hw3_le
-      dsimp only [shortPointW] at hw3_ne hw3_le
-      have hy3_ne : y₃ ≠ 0 := by
-        intro hy0; rw [hy0, div_zero] at hw3_ne; exact hw3_ne rfl
-      have hw3_lt1 : ‖-1 / y₃‖ < 1 := hw3_le.trans_lt (hr_pow_lt (by omega : 1 ≤ 3))
-      rw [norm_div, norm_neg, norm_one] at hw3_lt1
-      have hy3_pos : 0 < ‖y₃‖ := norm_pos_iff.mpr hy3_ne
-      have hy3_gt1 : 1 < ‖y₃‖ := by
-        have h1 : (1 : ℝ) < 1 * ‖y₃‖ := (div_lt_iff₀ hy3_pos).mp hw3_lt1
-        linarith
-      by_contra hx3_le1
-      exact not_le_of_gt hy3_gt1
-        (ultrametric_norm_y_le_one_of_norm_x_le_one hA hB h₃.1 (not_lt.mp hx3_le1))
-    · rw [← hP₃]
-      exact hz3_le
-
-theorem ultrametricFormalDisk_nsmul [DecidableEq K] [CharZero K] {A B : K} {r : ℝ}
-    (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1) (hr0 : 0 ≤ r) (hr1 : r < 1)
-    {P : (shortWeierstrassCurve A B).toAffine.Point}
-    (hP : inUltrametricFormalDisk A B r P) (k : ℕ) :
-    inUltrametricFormalDisk A B r (k • P) ∧
-      ‖shortPointZ (k • P) - (k : K) * shortPointZ P‖ ≤ r ^ 5 := by
-  induction k with
-  | zero =>
-    refine ⟨Or.inl (zero_nsmul P), ?_⟩
-    simp [pow_nonneg hr0]
-  | succ k ih =>
-    rw [succ_nsmul]
-    obtain ⟨hdisk, herr⟩ := ultrametricFormalDisk_add hA hB hr0 hr1 ih.1 hP
-    refine ⟨hdisk, ?_⟩
-    have hsplit : shortPointZ (k • P + P) - ((k + 1 : ℕ) : K) * shortPointZ P =
-        (shortPointZ (k • P + P) - (shortPointZ (k • P) + shortPointZ P)) +
-          (shortPointZ (k • P) - (k : K) * shortPointZ P) := by
-      push_cast
-      ring
-    rw [hsplit]
-    exact (IsUltrametricDist.norm_add_le_max _ _).trans (max_le herr ih.2)
-
-/-- **Unified Ultrametric Lutz–Vieta Torsion Inequality**:
-On `y² = x³ + A x + B` over any ultrametric normed field `K` (`[CharZero K]`) with `‖A‖ ≤ 1` and
-`‖B‖ ≤ 1`, every point `P = (x, y)` satisfying `1 < ‖x‖` and `ℓ • P = 0` (`ℓ : ℕ`) obeys
-`‖x‖ ^ 2 * ‖(ℓ : K)‖ ≤ 1`. -/
-theorem ultrametric_torsion_norm_sq_mul_natCast_le_one [DecidableEq K] [CharZero K]
-    {A B x y : K} (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1)
-    (h : (shortWeierstrassCurve A B).toAffine.Nonsingular x y)
-    (hx : 1 < ‖x‖) {ℓ : ℕ} (htors : ℓ • Affine.Point.some x y h = 0) :
-    ‖x‖ ^ 2 * ‖(ℓ : K)‖ ≤ 1 := by
-  obtain ⟨_, _, _, hz_sq, hz_pos, hz_lt, _⟩ :=
-    ultrametric_norm_y_sq_eq_cube_of_one_lt hA hB h.1 hx
-  set P := Affine.Point.some x y h
-  set r := ‖shortPointZ P‖
-  have hr_eq : r = ‖-x / y‖ := rfl
-  have hr_pos : 0 < r := hz_pos
-  have hr_lt : r < 1 := hz_lt
-  have hdisk : inUltrametricFormalDisk A B r P :=
-    Or.inr ⟨x, y, h, rfl, hx, le_rfl⟩
-  have hnsmul := (ultrametricFormalDisk_nsmul hA hB hr_pos.le hr_lt hdisk ℓ).2
-  rw [htors, shortPointZ_zero, zero_sub, norm_neg, norm_mul] at hnsmul
-  have hl_le : ‖(ℓ : K)‖ ≤ r ^ 4 := by
-    have hmul : ‖(ℓ : K)‖ * r ≤ r ^ 4 * r := by
-      calc ‖(ℓ : K)‖ * r ≤ r ^ 5 := hnsmul
-        _ = r ^ 4 * r := by ring
-    exact le_of_mul_le_mul_right hmul hr_pos
-  have hr4 : r ^ 4 = (‖x‖ ^ 2)⁻¹ := by
-    calc r ^ 4 = (r ^ 2) ^ 2 := by ring
-      _ = (‖x‖⁻¹) ^ 2 := by rw [hr_eq, hz_sq]
-      _ = (‖x‖ ^ 2)⁻¹ := by rw [inv_pow]
-  rw [hr4] at hl_le
-  have hx2_pos : 0 < ‖x‖ ^ 2 := pow_pos (zero_lt_one.trans hx) 2
-  calc ‖x‖ ^ 2 * ‖(ℓ : K)‖
-      ≤ ‖x‖ ^ 2 * (‖x‖ ^ 2)⁻¹ := mul_le_mul_of_nonneg_left hl_le hx2_pos.le
-    _ = 1 := mul_inv_cancel₀ hx2_pos.ne'
-
-/-- **Ultrametric `ℓ`-Torsion Integrality Away from `ℓ` (`‖(ℓ : K)‖ = 1`)**:
-Whenever `‖A‖ ≤ 1`, `‖B‖ ≤ 1`, and `‖(ℓ : K)‖ = 1`, every affine `ℓ`-torsion point `P = (x, y)`
-on `y² = x³ + A x + B` satisfies `‖x‖ ≤ 1` and `‖y‖ ≤ 1`. -/
-theorem ultrametric_torsion_norm_le_one_of_norm_natCast_eq_one [DecidableEq K] [CharZero K]
-    {A B x y : K} (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1)
-    (h : (shortWeierstrassCurve A B).toAffine.Nonsingular x y)
-    {ℓ : ℕ} (hℓ : ‖(ℓ : K)‖ = 1) (htors : ℓ • Affine.Point.some x y h = 0) :
-    ‖x‖ ≤ 1 ∧ ‖y‖ ≤ 1 := by
-  have hx_le : ‖x‖ ≤ 1 := by
-    by_contra hx_gt
-    have hx1 : 1 < ‖x‖ := not_le.mp hx_gt
-    have hbound := ultrametric_torsion_norm_sq_mul_natCast_le_one hA hB h hx1 htors
-    rw [hℓ, mul_one] at hbound
-    nlinarith
-  exact ⟨hx_le, ultrametric_norm_y_le_one_of_norm_x_le_one hA hB h.1 hx_le⟩
-
-/-- **Ultrametric `ℓ`-adic Lutz Torsion Bound (`‖(ℓ : K)‖ = ℓ⁻¹`)**:
-Whenever `‖A‖ ≤ 1`, `‖B‖ ≤ 1`, `1 ≤ ℓ`, and `‖(ℓ : K)‖ = (ℓ : ℝ)⁻¹` (as in `ℂ_[ℓ]`), every affine
-`ℓ`-torsion point `P = (x, y)` on `y² = x³ + A x + B` satisfies `‖x‖ ^ 2 ≤ (ℓ : ℝ)` and
-`‖y‖ ^ 4 ≤ (ℓ : ℝ) ^ 3`. -/
-theorem ultrametric_torsion_norm_bound_of_norm_natCast_inv [DecidableEq K] [CharZero K]
-    {A B x y : K} (hA : ‖A‖ ≤ 1) (hB : ‖B‖ ≤ 1)
-    (h : (shortWeierstrassCurve A B).toAffine.Nonsingular x y)
-    {ℓ : ℕ} (hℓ1 : 1 ≤ ℓ) (hℓ_norm : ‖(ℓ : K)‖ = ((ℓ : ℝ))⁻¹)
-    (htors : ℓ • Affine.Point.some x y h = 0) :
-    ‖x‖ ^ 2 ≤ (ℓ : ℝ) ∧ ‖y‖ ^ 4 ≤ (ℓ : ℝ) ^ 3 := by
-  have hℓ_real1 : (1 : ℝ) ≤ (ℓ : ℝ) := by exact_mod_cast hℓ1
-  have hℓ_pos : (0 : ℝ) < (ℓ : ℝ) := zero_lt_one.trans_le hℓ_real1
-  by_cases hx1 : 1 < ‖x‖
-  · have hbound := ultrametric_torsion_norm_sq_mul_natCast_le_one hA hB h hx1 htors
-    rw [hℓ_norm] at hbound
-    have hx2 : ‖x‖ ^ 2 ≤ (ℓ : ℝ) := by
-      calc ‖x‖ ^ 2 = (‖x‖ ^ 2 * ((ℓ : ℝ))⁻¹) * (ℓ : ℝ) := by field_simp [hℓ_pos.ne']
-        _ ≤ 1 * (ℓ : ℝ) := mul_le_mul_of_nonneg_right hbound hℓ_pos.le
-        _ = (ℓ : ℝ) := one_mul _
-    obtain ⟨hysq, _, _, _, _, _, _⟩ :=
-      ultrametric_norm_y_sq_eq_cube_of_one_lt hA hB h.1 hx1
-    have hy4 : ‖y‖ ^ 4 ≤ (ℓ : ℝ) ^ 3 := by
-      calc ‖y‖ ^ 4 = (‖y‖ ^ 2) ^ 2 := by ring
-        _ = (‖x‖ ^ 3) ^ 2 := by rw [hysq]
-        _ = (‖x‖ ^ 2) ^ 3 := by ring
-        _ ≤ (ℓ : ℝ) ^ 3 := pow_le_pow_left₀ (by positivity) hx2 3
-    exact ⟨hx2, hy4⟩
-  · have hx_le1 : ‖x‖ ≤ 1 := not_lt.mp hx1
-    have hy_le1 : ‖y‖ ≤ 1 := ultrametric_norm_y_le_one_of_norm_x_le_one hA hB h.1 hx_le1
-    refine ⟨(pow_le_one₀ (norm_nonneg x) hx_le1).trans hℓ_real1,
-      (pow_le_one₀ (norm_nonneg y) hy_le1).trans (one_le_pow₀ hℓ_real1)⟩
-
-end UltrametricFormalDiskTorsion
 
 /-! ### 2.3 Adelic Rational Integrality via `ℂ_[q]` Ultrametric Norms -/
 
@@ -1372,7 +417,7 @@ theorem archimedean_norm_y_sq_bounds_of_ge {A B x y : K}
 `‖x‖ ≥ 4 M` and `‖z(P)‖ ≤ R`. -/
 def inArchimedeanFormalDisk (A B : K) (M R : ℝ)
     (P : (shortWeierstrassCurve A B).toAffine.Point) : Prop :=
-  P = 0 ∨ ∃ x y h, P = Affine.Point.some x y h ∧ 4 * M ≤ ‖x‖ ∧ ‖shortPointZ P‖ ≤ R
+  P = 0 ∨ ∃ x y h, P = Affine.Point.some x y h ∧ 4 * M ≤ ‖x‖ ∧ ‖nativeZ _ P‖ ≤ R
 
 theorem norm_one_sub_ge_half_of_le_half {δ : K} (h : ‖δ‖ ≤ 1 / 2) :
     (1 / 2 : ℝ) ≤ ‖1 - δ‖ := by
@@ -1417,8 +462,8 @@ theorem archimedeanFormalDisk_vieta_step [DecidableEq K] [CharZero K] {A B : K} 
     (hM1 : 1 ≤ M) (hMA : ‖A‖ ≤ M) (hMB : ‖B‖ ≤ M) (hR0 : 0 ≤ R) (hRM : M * R ≤ 1 / 100)
     {P₁ P₂ : (shortWeierstrassCurve A B).toAffine.Point}
     (hP₁ : inArchimedeanFormalDisk A B M R P₁) (hP₂ : inArchimedeanFormalDisk A B M R P₂) :
-    ‖shortPointZ (P₁ + P₂) - (shortPointZ P₁ + shortPointZ P₂)‖ ≤ 400 * M * R ^ 5 ∧
-      (‖shortPointZ (P₁ + P₂)‖ ≤ R → inArchimedeanFormalDisk A B M R (P₁ + P₂)) := by
+    ‖nativeZ _ (P₁ + P₂) - (nativeZ _ P₁ + nativeZ _ P₂)‖ ≤ 400 * M * R ^ 5 ∧
+      (‖nativeZ _ (P₁ + P₂)‖ ≤ R → inArchimedeanFormalDisk A B M R (P₁ + P₂)) := by
   have hR_small : R ≤ 1 / 100 := by nlinarith
   have hMR5_nonneg : 0 ≤ 400 * M * R ^ 5 := by positivity
   rcases hP₁ with rfl | ⟨x₁, y₁, h₁, rfl, hx₁_ge, hz₁_le⟩
@@ -1435,8 +480,8 @@ theorem archimedeanFormalDisk_vieta_step [DecidableEq K] [CharZero K] {A B : K} 
   set w₁ := -1 / y₁
   set z₂ := -x₂ / y₂
   set w₂ := -1 / y₂
-  have hz₁_R : ‖z₁‖ ≤ R := hz₁_le
-  have hz₂_R : ‖z₂‖ ≤ R := hz₂_le
+  have hz₁_R : ‖z₁‖ ≤ R := by simpa only [nativeZ_some] using hz₁_le
+  have hz₂_R : ‖z₂‖ ≤ R := by simpa only [nativeZ_some] using hz₂_le
   have hw₁_R : ‖w₁‖ ≤ 4 * R ^ 3 :=
     hw₁_le_z.trans (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg z₁) hz₁_R 3)
       (by norm_num))
@@ -1578,7 +623,7 @@ theorem archimedeanFormalDisk_vieta_step [DecidableEq K] [CharZero K] {A B : K} 
   obtain ⟨herr_eq, hw3_eq, hne_zw⟩ :=
     shortPointZW_add_vieta h₁ h₂ hx₁_ne hx₂_ne hy₁_ne hy₂_ne hden_lam_ne hc3_ne hnu_unit_ne
   set P₃ := Affine.Point.some x₁ y₁ h₁ + Affine.Point.some x₂ y₂ h₂
-  have herr_le : ‖shortPointZ P₃ - (z₁ + z₂)‖ ≤ 400 * M * R ^ 5 := by
+  have herr_le : ‖nativeZ _ P₃ - (z₁ + z₂)‖ ≤ 400 * M * R ^ 5 := by
     have hc3_pos : (0 : ℝ) < ‖1 + A * lam ^ 2 + B * lam ^ 3‖ :=
       lt_of_lt_of_le (by norm_num) hc3_ge
     rw [herr_eq, norm_div, div_le_iff₀ hc3_pos]
@@ -1620,24 +665,24 @@ theorem archimedeanFormalDisk_vieta_step [DecidableEq K] [CharZero K] {A B : K} 
       _ = (400 * M * R ^ 5) * (1 / 2 : ℝ) := by ring
       _ ≤ (400 * M * R ^ 5) * ‖1 + A * lam ^ 2 + B * lam ^ 3‖ :=
           mul_le_mul_of_nonneg_left hc3_ge hMR5_nonneg
-  refine ⟨herr_le, fun hz3_R ↦ ?_⟩
+  refine ⟨by simpa only [nativeZ_some] using herr_le, fun hz3_R ↦ ?_⟩
   cases hP₃ : P₃ with
   | zero => exact Or.inl rfl
   | some x₃ y₃ h₃ =>
     right
     refine ⟨x₃, y₃, h₃, rfl, ?_, ?_⟩
     · have hne0 : P₃ ≠ 0 := by rw [hP₃]; intro h0; cases h0
-      have hw3_ne : shortPointW P₃ ≠ 0 := (hne_zw hne0).2
-      have hw3_le : ‖shortPointW P₃‖ ≤ 20 * R ^ 3 := by
+      have hw3_ne : nativeW _ P₃ ≠ 0 := (hne_zw hne0).2
+      have hw3_le : ‖nativeW _ P₃‖ ≤ 20 * R ^ 3 := by
         rw [hw3_eq]
-        have hlz : ‖lam * shortPointZ P₃‖ ≤ 8 * R ^ 3 := by
+        have hlz : ‖lam * nativeZ _ P₃‖ ≤ 8 * R ^ 3 := by
           rw [norm_mul]
           exact (mul_le_mul hlam_le hz3_R (norm_nonneg _) (by positivity)).trans_eq (by ring)
-        calc ‖lam * shortPointZ P₃ - nu‖ ≤ ‖lam * shortPointZ P₃‖ + ‖nu‖ := norm_sub_le _ _
+        calc ‖lam * nativeZ _ P₃ - nu‖ ≤ ‖lam * nativeZ _ P₃‖ + ‖nu‖ := norm_sub_le _ _
           _ ≤ 8 * R ^ 3 + 12 * R ^ 3 := add_le_add hlz hnu_le
           _ = 20 * R ^ 3 := by ring
       rw [hP₃] at hw3_ne hw3_le
-      dsimp only [shortPointW] at hw3_ne hw3_le
+      simp only [nativeW_some] at hw3_ne hw3_le
       have hy3_ne : y₃ ≠ 0 := by
         intro hy0; rw [hy0, div_zero] at hw3_ne; exact hw3_ne rfl
       have hy3_pos : 0 < ‖y₃‖ := norm_pos_iff.mpr hy3_ne
@@ -1727,13 +772,15 @@ theorem archimedean_torsion_norm_le [DecidableEq K] [CharZero K]
   obtain ⟨_, _, hx_ne, hy_ne, hz_sq_hi, _⟩ :=
     archimedean_norm_y_sq_bounds_of_ge h.1 hM1 hMA hMB hx_ge4M
   set P := Affine.Point.some x y h
-  set r₀ := ‖shortPointZ P‖
-  have hr₀_pos : 0 < r₀ :=
-    norm_pos_iff.mpr (div_ne_zero (neg_ne_zero.mpr hx_ne) hy_ne)
+  set r₀ := ‖nativeZ _ P‖
+  have hr₀_eq : r₀ = ‖-x / y‖ := by simp only [r₀,P,nativeZ_some]
+  have hr₀_pos : 0 < r₀ := by
+    rw [hr₀_eq]
+    exact norm_pos_iff.mpr (div_ne_zero (neg_ne_zero.mpr hx_ne) hy_ne)
   have hr₀_ub : r₀ < 1 / (200 * M * (ℓ : ℝ) ^ 2) := by
     have hpos_den : 0 < 200 * M * (ℓ : ℝ) ^ 2 := by positivity
     have hsq_lt : r₀ ^ 2 < (1 / (200 * M * (ℓ : ℝ) ^ 2)) ^ 2 := by
-      have h1 : r₀ ^ 2 ≤ 2 / ‖x‖ := hz_sq_hi
+      have h1 : r₀ ^ 2 ≤ 2 / ‖x‖ := by rw [hr₀_eq]; exact hz_sq_hi
       have h2 : 2 / ‖x‖ < (1 / (200 * M * (ℓ : ℝ) ^ 2)) ^ 2 := by
         rw [one_div, inv_pow, div_lt_iff₀ (by linarith : 0 < ‖x‖)]
         have hrew : (200 * M * (ℓ : ℝ) ^ 2) ^ 2 = 40000 * M ^ 2 * (ℓ : ℝ) ^ 4 := by ring
@@ -1775,7 +822,7 @@ theorem archimedean_torsion_norm_le [DecidableEq K] [CharZero K]
     Or.inr ⟨x, y, h, rfl, hx_ge4M, hr₀_le_R⟩
   have hind : ∀ k : ℕ, k ≤ ℓ →
       inArchimedeanFormalDisk A B M R (k • P) ∧
-        ‖shortPointZ (k • P) - (k : K) * shortPointZ P‖ ≤ (k : ℝ) * (400 * M * R ^ 5) := by
+        ‖nativeZ _ (k • P) - (k : K) * nativeZ _ P‖ ≤ (k : ℝ) * (400 * M * R ^ 5) := by
     intro k
     induction k with
     | zero =>
@@ -1786,23 +833,23 @@ theorem archimedean_torsion_norm_le [DecidableEq K] [CharZero K]
       obtain ⟨hdisk_k, herr_k⟩ := ih (Nat.le_of_succ_le hk_le)
       obtain ⟨hstep_err, hstep_disk⟩ :=
         archimedeanFormalDisk_vieta_step hM1 hMA hMB hR_pos.le hRM hdisk_k hP_disk
-      have herr_succ : ‖shortPointZ ((k + 1) • P) - ((k + 1 : ℕ) : K) * shortPointZ P‖ ≤
+      have herr_succ : ‖nativeZ _ ((k + 1) • P) - ((k + 1 : ℕ) : K) * nativeZ _ P‖ ≤
           ((k + 1 : ℕ) : ℝ) * (400 * M * R ^ 5) := by
         rw [succ_nsmul]
-        have hsplit : shortPointZ (k • P + P) - ((k + 1 : ℕ) : K) * shortPointZ P =
-            (shortPointZ (k • P + P) - (shortPointZ (k • P) + shortPointZ P)) +
-              (shortPointZ (k • P) - (k : K) * shortPointZ P) := by
+        have hsplit : nativeZ _ (k • P + P) - ((k + 1 : ℕ) : K) * nativeZ _ P =
+            (nativeZ _ (k • P + P) - (nativeZ _ (k • P) + nativeZ _ P)) +
+              (nativeZ _ (k • P) - (k : K) * nativeZ _ P) := by
           push_cast; ring
         rw [hsplit]
-        calc ‖(shortPointZ (k • P + P) - (shortPointZ (k • P) + shortPointZ P)) +
-                (shortPointZ (k • P) - (k : K) * shortPointZ P)‖
-            ≤ ‖shortPointZ (k • P + P) - (shortPointZ (k • P) + shortPointZ P)‖ +
-                ‖shortPointZ (k • P) - (k : K) * shortPointZ P‖ := norm_add_le _ _
+        calc ‖(nativeZ _ (k • P + P) - (nativeZ _ (k • P) + nativeZ _ P)) +
+                (nativeZ _ (k • P) - (k : K) * nativeZ _ P)‖
+            ≤ ‖nativeZ _ (k • P + P) - (nativeZ _ (k • P) + nativeZ _ P)‖ +
+                ‖nativeZ _ (k • P) - (k : K) * nativeZ _ P‖ := norm_add_le _ _
           _ ≤ 400 * M * R ^ 5 + (k : ℝ) * (400 * M * R ^ 5) := add_le_add hstep_err herr_k
           _ = ((k + 1 : ℕ) : ℝ) * (400 * M * R ^ 5) := by push_cast; ring
-      have hz_succ_le : ‖shortPointZ ((k + 1) • P)‖ ≤ R := by
+      have hz_succ_le : ‖nativeZ _ ((k + 1) • P)‖ ≤ R := by
         have hk1_le : ((k + 1 : ℕ) : ℝ) ≤ (ℓ : ℝ) := by exact_mod_cast hk_le
-        have h1 : ‖((k + 1 : ℕ) : K) * shortPointZ P‖ ≤ R / 2 := by
+        have h1 : ‖((k + 1 : ℕ) : K) * nativeZ _ P‖ ≤ R / 2 := by
           rw [norm_mul, hnorm_nat]
           change ((k + 1 : ℕ) : ℝ) * r₀ ≤ 2 * (ℓ : ℝ) * r₀ / 2
           nlinarith
@@ -1813,20 +860,20 @@ theorem archimedean_torsion_norm_le [DecidableEq K] [CharZero K]
             _ = ((ℓ : ℝ) * (400 * M * R ^ 4)) * R := by ring
             _ ≤ (1 / 2) * R := mul_le_mul_of_nonneg_right herr_small hR_pos.le
             _ = R / 2 := by ring
-        have hsplit : shortPointZ ((k + 1) • P) =
-            (shortPointZ ((k + 1) • P) - ((k + 1 : ℕ) : K) * shortPointZ P) +
-              ((k + 1 : ℕ) : K) * shortPointZ P := by ring
+        have hsplit : nativeZ _ ((k + 1) • P) =
+            (nativeZ _ ((k + 1) • P) - ((k + 1 : ℕ) : K) * nativeZ _ P) +
+              ((k + 1 : ℕ) : K) * nativeZ _ P := by ring
         rw [hsplit]
-        calc ‖(shortPointZ ((k + 1) • P) - ((k + 1 : ℕ) : K) * shortPointZ P) +
-                ((k + 1 : ℕ) : K) * shortPointZ P‖
-            ≤ ‖shortPointZ ((k + 1) • P) - ((k + 1 : ℕ) : K) * shortPointZ P‖ +
-                ‖((k + 1 : ℕ) : K) * shortPointZ P‖ := norm_add_le _ _
+        calc ‖(nativeZ _ ((k + 1) • P) - ((k + 1 : ℕ) : K) * nativeZ _ P) +
+                ((k + 1 : ℕ) : K) * nativeZ _ P‖
+            ≤ ‖nativeZ _ ((k + 1) • P) - ((k + 1 : ℕ) : K) * nativeZ _ P‖ +
+                ‖((k + 1 : ℕ) : K) * nativeZ _ P‖ := norm_add_le _ _
           _ ≤ R / 2 + R / 2 := add_le_add (herr_succ.trans h2) h1
           _ = R := by ring
       rw [succ_nsmul] at hz_succ_le
       exact ⟨by rw [succ_nsmul]; exact hstep_disk hz_succ_le, herr_succ⟩
   have hfinal := (hind ℓ le_rfl).2
-  rw [htors, shortPointZ_zero, zero_sub, norm_neg, norm_mul, hnorm_nat] at hfinal
+  rw [htors, nativeZ_zero, zero_sub, norm_neg, norm_mul, hnorm_nat] at hfinal
   have hfinal_ub : (ℓ : ℝ) * (400 * M * R ^ 5) < (ℓ : ℝ) * r₀ := by
     have h1 : (ℓ : ℝ) * (400 * M * R ^ 4) < 1 / 2 := by
       -- Wait: let's prove strict `< R / 2` cleanly from `herr_small`? No, `herr_small` gave `≤ 1/2`, and `1/2 * R = (ℓ : ℝ) * r₀`! Let's use `1/4` instead of `1/2`!
@@ -1853,1051 +900,13 @@ end ArchimedeanFormalDiskTorsion
 
 end LutzVietaTorsionBounds
 
-/-! ## Section 3: Elementary Vélu Odd-Order Isogeny and Nonsingularity (`veluDelta ≠ 0`) -/
-
-section ElementaryVeluIsogeny
-
-open scoped BigOperators
-
-section VeluPolynomialIdentities
-
-variable {K : Type*} [Field K]
-
-/-- Affine `x`-coordinate (`0` at `O`) on `shortWeierstrassCurve A B`. -/
-def shortPointX {A B : K} : (shortWeierstrassCurve A B).toAffine.Point → K
-  | 0 => 0
-  | .some x _ _ => x
-
-/-- Affine `y`-coordinate (`0` at `O`) on `shortWeierstrassCurve A B`. -/
-def shortPointY {A B : K} : (shortWeierstrassCurve A B).toAffine.Point → K
-  | 0 => 0
-  | .some _ y _ => y
-
-/-- Vélu pair weight `v_a = 6 a² + 2 A` for an opposite pair `{Q_a, -Q_a}` with `x(Q_a) = a`
-on `y² = x³ + A x + B`. -/
-def veluVx (A a : K) : K :=
-  6 * a ^ 2 + 2 * A
-
-/-- Vélu pair weight `u_a = 4 (a³ + A a + B)` for `{Q_a, -Q_a}` with `x(Q_a) = a`. -/
-def veluUx (A B a : K) : K :=
-  4 * (a ^ 3 + A * a + B)
-
-/-- Total Vélu `v`-sum `V_S = ∑_{a ∈ S} (6 a² + 2 A)` over the set `S` of nonzero `x`-coordinates. -/
-def veluSumV (S : Finset K) (A : K) : K :=
-  ∑ a ∈ S, veluVx A a
-
-/-- Total Vélu `w`-sum `W_S = ∑_{a ∈ S} (u_a + a v_a)`. -/
-def veluSumW (S : Finset K) (A B : K) : K :=
-  ∑ a ∈ S, (veluUx A B a + a * veluVx A a)
-
-/-- Vélu quotient short-Weierstrass coefficient `A_S = A - 5 V_S`. -/
-def veluA (S : Finset K) (A : K) : K :=
-  A - 5 * veluSumV S A
-
-/-- Vélu quotient short-Weierstrass coefficient `B_S = B - 7 W_S`. -/
-def veluB (S : Finset K) (A B : K) : K :=
-  B - 7 * veluSumW S A B
-
-/-- Vélu quotient short-Weierstrass discriminant `Δ_S = -16 (4 A_S³ + 27 B_S²)`. -/
-def veluDelta (S : Finset K) (A B : K) : K :=
-  -16 * (4 * (veluA S A) ^ 3 + 27 * (veluB S A B) ^ 2)
-
-/-- Vélu rational `x`-coordinate map `X_S(x) = x + ∑_{a ∈ S} (v_a / (x - a) + u_a / (x - a)²)`. -/
-def veluX (S : Finset K) (A B x : K) : K :=
-  x + ∑ a ∈ S, (veluVx A a / (x - a) + veluUx A B a / (x - a) ^ 2)
-
-/-- Formal `x`-derivative `X_S'(x) = 1 - ∑_{a ∈ S} (v_a / (x - a)² + 2 u_a / (x - a)³)`. -/
-def veluXDeriv (S : Finset K) (A B x : K) : K :=
-  1 - ∑ a ∈ S, (veluVx A a / (x - a) ^ 2 + 2 * veluUx A B a / (x - a) ^ 3)
-
-/-- Vélu rational `y`-coordinate map `Y_S(x, y) = y · X_S'(x)`. -/
-def veluY (S : Finset K) (A B x y : K) : K :=
-  y * veluXDeriv S A B x
-
-theorem map_veluA {L : Type*} [Field L] [DecidableEq K] [DecidableEq L]
-    (i : K →+* L) (S : Finset K) (A : K) :
-    veluA (S.image i) (i A) = i (veluA S A) := by
-  unfold veluA veluSumV veluVx
-  rw [Finset.sum_image fun x _ y _ hxy ↦ i.injective hxy]
-  simp [map_sub, map_mul, map_add, map_pow, map_sum, map_ofNat]
-
-theorem map_veluB {L : Type*} [Field L] [DecidableEq K] [DecidableEq L]
-    (i : K →+* L) (S : Finset K) (A B : K) :
-    veluB (S.image i) (i A) (i B) = i (veluB S A B) := by
-  unfold veluB veluSumW veluUx veluVx
-  rw [Finset.sum_image fun x _ y _ hxy ↦ i.injective hxy]
-  simp [map_sub, map_mul, map_add, map_pow, map_sum, map_ofNat]
-
-theorem map_veluDelta {L : Type*} [Field L] [DecidableEq K] [DecidableEq L]
-    (i : K →+* L) (S : Finset K) (A B : K) :
-    veluDelta (S.image i) (i A) (i B) = i (veluDelta S A B) := by
-  unfold veluDelta
-  rw [map_veluA, map_veluB]
-  simp [map_mul, map_add, map_pow, map_neg, map_ofNat]
-
-/-- Denominator polynomial `D_S(X) = ∏_{a ∈ S} (X - C a)`. -/
-def veluDenPoly (S : Finset K) : K[X] :=
-  ∏ a ∈ S, (X - C a)
-
-/-- Cofactor polynomial `E_{S, a}(X) = ∏_{b ∈ S.erase a} (X - C b)`. -/
-def veluOtherPoly [DecidableEq K] (S : Finset K) (a : K) : K[X] :=
-  ∏ b ∈ S.erase a, (X - C b)
-
-/-- Cleared numerator polynomial `N_S(X) = D_S(X)² X_S(X)` of degree `2 |S| + 1`. -/
-def veluNumPoly [DecidableEq K] (S : Finset K) (A B : K) : K[X] :=
-  X * (veluDenPoly S) ^ 2 +
-    ∑ a ∈ S, (C (veluVx A a) * (X - C a) + C (veluUx A B a)) * (veluOtherPoly S a) ^ 2
-
-/-- Cleared derivative polynomial `M_S(X) = D_S(X)³ X_S'(X)` of degree `3 |S|`. -/
-def veluSlopePoly [DecidableEq K] (S : Finset K) (A B : K) : K[X] :=
-  (veluDenPoly S) ^ 3 -
-    ∑ a ∈ S, (C (veluVx A a) * (X - C a) + C (2 * veluUx A B a)) * (veluOtherPoly S a) ^ 3
-
-/-- Cleared Weierstrass residual polynomial
-`P_R(X) = (X³ + A X + B) M_S(X)² - (N_S(X)³ + A_S N_S(X) D_S(X)⁴ + B_S D_S(X)⁶)`. -/
-def veluResidualPoly [DecidableEq K] (S : Finset K) (A B : K) : K[X] :=
-  (X ^ 3 + C A * X + C B) * (veluSlopePoly S A B) ^ 2 -
-    ((veluNumPoly S A B) ^ 3 + C (veluA S A) * veluNumPoly S A B * (veluDenPoly S) ^ 4 +
-      C (veluB S A B) * (veluDenPoly S) ^ 6)
-
-theorem veluDenPoly_monic (S : Finset K) : (veluDenPoly S).Monic :=
-  monic_prod_of_monic S (fun a ↦ X - C a) fun a _ ↦ monic_X_sub_C a
-
-theorem veluDenPoly_natDegree (S : Finset K) : (veluDenPoly S).natDegree = S.card := by
-  unfold veluDenPoly
-  rw [natDegree_prod_of_monic _ _ (fun a _ ↦ monic_X_sub_C a)]
-  simp
-
-theorem veluDenPoly_eval (S : Finset K) (x : K) :
-    (veluDenPoly S).eval x = ∏ a ∈ S, (x - a) := by
-  simp [veluDenPoly, eval_prod]
-
-theorem veluDenPoly_eval_ne_zero {S : Finset K} {x : K} (hx : x ∉ S) :
-    (veluDenPoly S).eval x ≠ 0 := by
-  rw [veluDenPoly_eval]
-  exact Finset.prod_ne_zero_iff.mpr fun a ha ↦ sub_ne_zero.mpr fun h ↦ hx (h ▸ ha)
-
-theorem veluOtherPoly_natDegree [DecidableEq K] {S : Finset K} {a : K} (ha : a ∈ S) :
-    (veluOtherPoly S a).natDegree = S.card - 1 := by
-  unfold veluOtherPoly
-  rw [natDegree_prod_of_monic _ _ (fun b _ ↦ monic_X_sub_C b)]
-  simp [Finset.card_erase_of_mem ha]
-
-theorem veluOtherPoly_mul [DecidableEq K] {S : Finset K} {a : K} (ha : a ∈ S) :
-    (X - C a) * veluOtherPoly S a = veluDenPoly S := by
-  unfold veluOtherPoly veluDenPoly
-  exact Finset.mul_prod_erase S (fun b ↦ X - C b) ha
-
-theorem veluNumPoly_eval [DecidableEq K] {S : Finset K} (A B : K) {x : K} (hx : x ∉ S) :
-    (veluNumPoly S A B).eval x = (veluDenPoly S).eval x ^ 2 * veluX S A B x := by
-  unfold veluNumPoly veluX
-  rw [eval_add, eval_mul, eval_X, eval_pow, eval_finsetSum, mul_add, Finset.mul_sum]
-  congr 1
-  · ring
-  · refine Finset.sum_congr rfl fun a ha ↦ ?_
-    have hxa : x - a ≠ 0 := sub_ne_zero.mpr fun h ↦ hx (h ▸ ha)
-    have hD : (veluDenPoly S).eval x = (x - a) * (veluOtherPoly S a).eval x := by
-      have hm := congrArg (fun p : K[X] ↦ p.eval x) (veluOtherPoly_mul ha)
-      simpa [eval_mul, eval_sub, eval_X, eval_C] using hm.symm
-    simp only [eval_mul, eval_add, eval_sub, eval_pow, eval_C, eval_X, hD]
-    field_simp [hxa]
-
-theorem veluSlopePoly_eval [DecidableEq K] {S : Finset K} (A B : K) {x : K} (hx : x ∉ S) :
-    (veluSlopePoly S A B).eval x = (veluDenPoly S).eval x ^ 3 * veluXDeriv S A B x := by
-  unfold veluSlopePoly veluXDeriv
-  rw [eval_sub, eval_pow, eval_finsetSum, mul_sub, mul_one, Finset.mul_sum]
-  congr 1
-  refine Finset.sum_congr rfl fun a ha ↦ ?_
-  have hxa : x - a ≠ 0 := sub_ne_zero.mpr fun h ↦ hx (h ▸ ha)
-  have hD : (veluDenPoly S).eval x = (x - a) * (veluOtherPoly S a).eval x := by
-    have hm := congrArg (fun p : K[X] ↦ p.eval x) (veluOtherPoly_mul ha)
-    simpa [eval_mul, eval_sub, eval_X, eval_C] using hm.symm
-  simp only [eval_mul, eval_add, eval_sub, eval_pow, eval_C, eval_X, hD]
-  field_simp [hxa]
-
-theorem veluNumPoly_monic_and_natDegree [DecidableEq K] (S : Finset K) (A B : K) :
-    (veluNumPoly S A B).Monic ∧ (veluNumPoly S A B).natDegree = 2 * S.card + 1 := by
-  rcases S.eq_empty_or_nonempty with rfl | hne
-  · simp [veluNumPoly, veluDenPoly, monic_X]
-  · have hm : 1 ≤ S.card := Finset.Nonempty.card_pos hne
-    have hlead_monic : (X * veluDenPoly S ^ 2).Monic :=
-      monic_X.mul ((veluDenPoly_monic S).pow 2)
-    have hlead_deg : (X * veluDenPoly S ^ 2).natDegree = 2 * S.card + 1 := by
-      rw [monic_X.natDegree_mul ((veluDenPoly_monic S).pow 2), natDegree_X,
-        (veluDenPoly_monic S).natDegree_pow 2, veluDenPoly_natDegree]
-      ring
-    have hrem_deg : (∑ a ∈ S, (C (veluVx A a) * (X - C a) + C (veluUx A B a)) *
-        veluOtherPoly S a ^ 2).natDegree < (X * veluDenPoly S ^ 2).natDegree := by
-      rw [hlead_deg]
-      refine lt_of_le_of_lt (natDegree_sum_le S _) ?_
-      refine (Finset.sup_le fun a ha ↦ ?_).trans_lt (by omega : 2 * S.card - 1 < 2 * S.card + 1)
-      refine natDegree_mul_le.trans ?_
-      have h1 : (C (veluVx A a) * (X - C a) + C (veluUx A B a)).natDegree ≤ 1 := by
-        refine (natDegree_add_le _ _).trans (max_le ?_ (by rw [natDegree_C]; omega))
-        refine natDegree_mul_le.trans ?_
-        rw [natDegree_C, zero_add, natDegree_X_sub_C]
-      have h2 : (veluOtherPoly S a ^ 2).natDegree ≤ 2 * (S.card - 1) := by
-        refine natDegree_pow_le.trans ?_
-        rw [veluOtherPoly_natDegree ha]
-      omega
-    unfold veluNumPoly
-    exact ⟨hlead_monic.add_of_left (degree_lt_degree hrem_deg),
-      (natDegree_add_eq_left_of_natDegree_lt hrem_deg).trans hlead_deg⟩
-
-theorem natDegree_C_mul_X_pow_le (c : K) (k d : ℕ) (hk : k ≤ d) :
-    (C c * X ^ k).natDegree ≤ d := by
-  refine natDegree_mul_le.trans ?_
-  rw [natDegree_C, zero_add, natDegree_X_pow]
-  exact hk
-
-theorem natDegree_C_mul_X_le (c : K) (d : ℕ) (hd : 1 ≤ d) :
-    (C c * X).natDegree ≤ d := by
-  refine natDegree_mul_le.trans ?_
-  rw [natDegree_C, zero_add, natDegree_X]
-  exact hd
-
-/-- **Asymptotic `O(x⁻¹)` Cancellation of Vélu's Residual Polynomial (`deg P_R < 6 |S|`)**:
-For **every** finite set `S : Finset K` and any `A B : K`, either `veluResidualPoly S A B = 0` or
-`(veluResidualPoly S A B).natDegree < 6 * S.card`. -/
-theorem veluResidualPoly_eq_zero_or_natDegree_lt [DecidableEq K] (S : Finset K) (A B : K) :
-    veluResidualPoly S A B = 0 ∨ (veluResidualPoly S A B).natDegree < 6 * S.card := by
-  rcases S.eq_empty_or_nonempty with rfl | hne
-  · left
-    simp [veluResidualPoly, veluSlopePoly, veluNumPoly, veluDenPoly, veluA, veluB,
-      veluSumV, veluSumW]
-  by_cases h0 : veluResidualPoly S A B = 0
-  · exact Or.inl h0
-  right
-  have hm : 1 ≤ S.card := Finset.Nonempty.card_pos hne
-  set m := S.card
-  set D := veluDenPoly S
-  set V := veluSumV S A
-  set W := veluSumW S A B
-  have hD_deg : D.natDegree = m := veluDenPoly_natDegree S
-  -- Step 1: `X ^ 3 * N = P_N * D ^ 2 + E_N` with `deg E_N ≤ 2 m`.
-  set P_N : K[X] := X ^ 4 + C V * X ^ 2 + C W * X
-  set E_N : K[X] := X * (∑ a ∈ S,
-    (C (a * (2 * veluUx A B a + a * veluVx A a)) * X -
-      C (a ^ 2 * (veluUx A B a + a * veluVx A a))) * veluOtherPoly S a ^ 2)
-  have hX3N : X ^ 3 * veluNumPoly S A B = P_N * D ^ 2 + E_N := by
-    have hsum_id : X ^ 2 * (∑ a ∈ S,
-        (C (veluVx A a) * (X - C a) + C (veluUx A B a)) * veluOtherPoly S a ^ 2) =
-        (C V * X + C W) * D ^ 2 +
-          ∑ a ∈ S, (C (a * (2 * veluUx A B a + a * veluVx A a)) * X -
-            C (a ^ 2 * (veluUx A B a + a * veluVx A a))) * veluOtherPoly S a ^ 2 := by
-      have hV : C V = ∑ a ∈ S, C (veluVx A a) := by simp [V, veluSumV, map_sum]
-      have hW : C W = ∑ a ∈ S, C (veluUx A B a + a * veluVx A a) := by
-        simp [W, veluSumW, map_sum]
-      have hsplit : (C V * X + C W) * D ^ 2 = C V * (X * D ^ 2) + C W * D ^ 2 := by ring
-      rw [Finset.mul_sum, hsplit, hV, hW, Finset.sum_mul, Finset.sum_mul,
-        ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun a ha ↦ ?_
-      have hDa : D = (X - C a) * veluOtherPoly S a := (veluOtherPoly_mul ha).symm
-      rw [hDa]
-      simp only [C_add, C_mul, C_pow, C_ofNat]
-      ring
-    calc X ^ 3 * veluNumPoly S A B
-        = X ^ 4 * D ^ 2 + X * (X ^ 2 * (∑ a ∈ S,
-            (C (veluVx A a) * (X - C a) + C (veluUx A B a)) * veluOtherPoly S a ^ 2)) := by
-          unfold veluNumPoly; ring
-      _ = P_N * D ^ 2 + E_N := by
-          rw [hsum_id]
-          dsimp only [P_N, E_N]
-          ring
-  have hEN_deg : E_N.natDegree ≤ 2 * m := by
-    dsimp only [E_N]
-    refine natDegree_mul_le.trans ?_
-    rw [natDegree_X]
-    have hs : (∑ a ∈ S,
-        (C (a * (2 * veluUx A B a + a * veluVx A a)) * X -
-          C (a ^ 2 * (veluUx A B a + a * veluVx A a))) * veluOtherPoly S a ^ 2).natDegree ≤
-        2 * m - 1 := by
-      refine (natDegree_sum_le S _).trans (Finset.sup_le fun a ha ↦ ?_)
-      refine natDegree_mul_le.trans ?_
-      have h1 : (C (a * (2 * veluUx A B a + a * veluVx A a)) * X -
-          C (a ^ 2 * (veluUx A B a + a * veluVx A a))).natDegree ≤ 1 :=
-        (natDegree_sub_le _ _).trans
-          (max_le (natDegree_C_mul_X_le _ 1 le_rfl) (by rw [natDegree_C]; omega))
-      have h2 : (veluOtherPoly S a ^ 2).natDegree ≤ 2 * (m - 1) := by
-        refine natDegree_pow_le.trans ?_
-        rw [veluOtherPoly_natDegree ha]
-      omega
-    omega
-  -- Step 2: `X ^ 3 * M = P_M * D ^ 3 + E_M` with `deg E_M ≤ 3 m - 1`.
-  set P_M : K[X] := X ^ 3 - C V * X - C (2 * W)
-  set E_M : K[X] := -(∑ a ∈ S,
-    (C (3 * a ^ 2 * veluVx A a + 6 * a * veluUx A B a) * X ^ 2 -
-      C (5 * a ^ 3 * veluVx A a + 6 * a ^ 2 * veluUx A B a) * X +
-      C (2 * a ^ 4 * veluVx A a + 2 * a ^ 3 * veluUx A B a)) * veluOtherPoly S a ^ 3)
-  have hX3M : X ^ 3 * veluSlopePoly S A B = P_M * D ^ 3 + E_M := by
-    have hsum_id : X ^ 3 * (∑ a ∈ S,
-        (C (veluVx A a) * (X - C a) + C (2 * veluUx A B a)) * veluOtherPoly S a ^ 3) =
-        (C V * X + C (2 * W)) * D ^ 3 +
-          ∑ a ∈ S, (C (3 * a ^ 2 * veluVx A a + 6 * a * veluUx A B a) * X ^ 2 -
-            C (5 * a ^ 3 * veluVx A a + 6 * a ^ 2 * veluUx A B a) * X +
-            C (2 * a ^ 4 * veluVx A a + 2 * a ^ 3 * veluUx A B a)) * veluOtherPoly S a ^ 3 := by
-      have hV : C V = ∑ a ∈ S, C (veluVx A a) := by simp [V, veluSumV, map_sum]
-      have h2W : C (2 * W) = ∑ a ∈ S, C (2 * (veluUx A B a + a * veluVx A a)) := by
-        simp [W, veluSumW, Finset.mul_sum, map_sum]
-      have hsplit : (C V * X + C (2 * W)) * D ^ 3 = C V * (X * D ^ 3) + C (2 * W) * D ^ 3 := by
-        ring
-      rw [Finset.mul_sum, hsplit, hV, h2W, Finset.sum_mul, Finset.sum_mul,
-        ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl fun a ha ↦ ?_
-      have hDa : D = (X - C a) * veluOtherPoly S a := (veluOtherPoly_mul ha).symm
-      rw [hDa]
-      simp only [C_add, C_mul, C_pow, C_ofNat]
-      ring
-    calc X ^ 3 * veluSlopePoly S A B
-        = X ^ 3 * D ^ 3 - X ^ 3 * (∑ a ∈ S,
-            (C (veluVx A a) * (X - C a) + C (2 * veluUx A B a)) * veluOtherPoly S a ^ 3) := by
-          unfold veluSlopePoly; ring
-      _ = P_M * D ^ 3 + E_M := by
-          rw [hsum_id]
-          dsimp only [P_M, E_M]
-          ring
-  have hEM_deg : E_M.natDegree ≤ 3 * m - 1 := by
-    dsimp only [E_M]
-    rw [natDegree_neg]
-    refine (natDegree_sum_le S _).trans (Finset.sup_le fun a ha ↦ ?_)
-    refine natDegree_mul_le.trans ?_
-    have h1 : (C (3 * a ^ 2 * veluVx A a + 6 * a * veluUx A B a) * X ^ 2 -
-        C (5 * a ^ 3 * veluVx A a + 6 * a ^ 2 * veluUx A B a) * X +
-        C (2 * a ^ 4 * veluVx A a + 2 * a ^ 3 * veluUx A B a)).natDegree ≤ 2 := by
-      refine (natDegree_add_le _ _).trans (max_le ?_ (by rw [natDegree_C]; omega))
-      exact (natDegree_sub_le _ _).trans
-        (max_le (natDegree_C_mul_X_pow_le _ 2 2 le_rfl) (natDegree_C_mul_X_le _ 2 (by omega)))
-    have h2 : (veluOtherPoly S a ^ 3).natDegree ≤ 3 * (m - 1) := by
-      refine natDegree_pow_le.trans ?_
-      rw [veluOtherPoly_natDegree ha]
-    omega
-  -- Step 3: Expand `X ^ 9 * veluResidualPoly S A B` and bound its degree by `6 m + 8`.
-  set L_lead : K[X] :=
-    C (-3 * A * V + 3 * V ^ 2) * X ^ 8 +
-      C (-5 * A * W - 2 * B * V + 3 * V * W) * X ^ 7 +
-      C (A * V ^ 2 - 4 * B * W - V ^ 3 + W ^ 2) * X ^ 6 +
-      C (4 * A * V * W + B * V ^ 2 - 3 * V ^ 2 * W) * X ^ 5 +
-      C (4 * A * W ^ 2 + 4 * B * V * W - 3 * V * W ^ 2) * X ^ 4 +
-      C (4 * B * W ^ 2 - W ^ 3) * X ^ 3
-  have hlead_id : X ^ 3 * (X ^ 3 + C A * X + C B) * P_M ^ 2 -
-      (P_N ^ 3 + C (veluA S A) * X ^ 6 * P_N + C (veluB S A B) * X ^ 9) = L_lead := by
-    dsimp only [P_M, P_N, L_lead, veluA, veluB]
-    simp only [C_add, C_sub, C_mul, C_neg, C_pow, C_ofNat]
-    ring
-  have hX9R : X ^ 9 * veluResidualPoly S A B =
-      L_lead * D ^ 6 +
-        X ^ 3 * (X ^ 3 + C A * X + C B) * (C 2 * P_M * D ^ 3 * E_M + E_M ^ 2) -
-        (C 3 * P_N ^ 2 * D ^ 4 * E_N + C 3 * P_N * D ^ 2 * E_N ^ 2 + E_N ^ 3 +
-          C (veluA S A) * X ^ 6 * E_N * D ^ 4) := by
-    have h1 : X ^ 9 * ((X ^ 3 + C A * X + C B) * veluSlopePoly S A B ^ 2) =
-        X ^ 3 * (X ^ 3 + C A * X + C B) * (X ^ 3 * veluSlopePoly S A B) ^ 2 := by ring
-    have h2 : X ^ 9 * (veluNumPoly S A B ^ 3 + C (veluA S A) * veluNumPoly S A B * D ^ 4 +
-        C (veluB S A B) * D ^ 6) =
-        (X ^ 3 * veluNumPoly S A B) ^ 3 +
-          C (veluA S A) * X ^ 6 * (X ^ 3 * veluNumPoly S A B) * D ^ 4 +
-          C (veluB S A B) * X ^ 9 * D ^ 6 := by ring
-    unfold veluResidualPoly
-    rw [mul_sub, h1, h2, hX3M, hX3N, ← hlead_id, C_ofNat, C_ofNat]
-    ring
-  have hPN_deg : P_N.natDegree ≤ 4 := by
-    dsimp only [P_N]
-    refine (natDegree_add_le _ _).trans (max_le ?_ (natDegree_C_mul_X_le _ 4 (by omega)))
-    exact (natDegree_add_le _ _).trans
-      (max_le (by rw [natDegree_X_pow]) (natDegree_C_mul_X_pow_le _ 2 4 (by omega)))
-  have hPM_deg : P_M.natDegree ≤ 3 := by
-    dsimp only [P_M]
-    refine (natDegree_sub_le _ _).trans (max_le ?_ (by rw [natDegree_C]; omega))
-    exact (natDegree_sub_le _ _).trans
-      (max_le (by rw [natDegree_X_pow]) (natDegree_C_mul_X_le _ 3 (by omega)))
-  have hL_deg : L_lead.natDegree ≤ 8 := by
-    dsimp only [L_lead]
-    refine (natDegree_add_le _ _).trans (max_le ?_ (natDegree_C_mul_X_pow_le _ 3 8 (by omega)))
-    refine (natDegree_add_le _ _).trans (max_le ?_ (natDegree_C_mul_X_pow_le _ 4 8 (by omega)))
-    refine (natDegree_add_le _ _).trans (max_le ?_ (natDegree_C_mul_X_pow_le _ 5 8 (by omega)))
-    refine (natDegree_add_le _ _).trans (max_le ?_ (natDegree_C_mul_X_pow_le _ 6 8 (by omega)))
-    exact (natDegree_add_le _ _).trans
-      (max_le (natDegree_C_mul_X_pow_le _ 8 8 le_rfl) (natDegree_C_mul_X_pow_le _ 7 8 (by omega)))
-  have hcub_deg : (X ^ 3 * (X ^ 3 + C A * X + C B)).natDegree ≤ 6 := by
-    refine natDegree_mul_le.trans ?_
-    rw [natDegree_X_pow]
-    have hf : (X ^ 3 + C A * X + C B).natDegree ≤ 3 := by
-      refine (natDegree_add_le _ _).trans (max_le ?_ (by rw [natDegree_C]; omega))
-      exact (natDegree_add_le _ _).trans
-        (max_le (by rw [natDegree_X_pow]) (natDegree_C_mul_X_le _ 3 (by omega)))
-    exact Nat.add_le_add_left hf 3
-  have hD_pow_deg : ∀ k : ℕ, (D ^ k).natDegree ≤ k * m := fun k ↦
-    natDegree_pow_le.trans (by rw [hD_deg])
-  have hmul4_deg : ∀ (p₁ p₂ p₃ p₄ : K[X]),
-      (p₁ * p₂ * p₃ * p₄).natDegree ≤ p₁.natDegree + p₂.natDegree + p₃.natDegree + p₄.natDegree := by
-    intro p₁ p₂ p₃ p₄
-    refine natDegree_mul_le.trans (Nat.add_le_add_right ?_ _)
-    exact natDegree_mul_le.trans (Nat.add_le_add_right natDegree_mul_le _)
-  have hdeg_X9R : (X ^ 9 * veluResidualPoly S A B).natDegree ≤ 6 * m + 8 := by
-    have hm_pos : 1 ≤ m := hm
-    rw [hX9R]
-    refine (natDegree_sub_le _ _).trans (max_le ?_ ?_)
-    · refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-      · exact natDegree_mul_le.trans ((Nat.add_le_add hL_deg (hD_pow_deg 6)).trans (by omega))
-      · refine natDegree_mul_le.trans ((Nat.add_le_add_left ?_ _).trans
-          ((Nat.add_le_add_right hcub_deg _).trans (by omega : 6 + (6 * m + 2) ≤ 6 * m + 8)))
-        refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-        · refine (hmul4_deg _ _ _ _).trans ?_
-          rw [natDegree_C]
-          have h3 := hD_pow_deg 3
-          omega
-        · exact natDegree_pow_le.trans (by omega)
-    · refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-      · refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-        · refine (natDegree_add_le _ _).trans (max_le ?_ ?_)
-          · refine (hmul4_deg _ _ _ _).trans ?_
-            rw [natDegree_C]
-            have hp2 : (P_N ^ 2).natDegree ≤ 8 :=
-              natDegree_pow_le.trans (Nat.mul_le_mul_left 2 hPN_deg)
-            have hd4 := hD_pow_deg 4
-            linarith
-          · refine (hmul4_deg _ _ _ _).trans ?_
-            rw [natDegree_C]
-            have he2 : (E_N ^ 2).natDegree ≤ 4 * m :=
-              natDegree_pow_le.trans (by linarith)
-            have hd2 := hD_pow_deg 2
-            linarith
-        · exact natDegree_pow_le.trans (by linarith)
-      · refine (hmul4_deg _ _ _ _).trans ?_
-        rw [natDegree_C, natDegree_X_pow]
-        have hd4 := hD_pow_deg 4
-        linarith
-  have hX9_ne : (X ^ 9 : K[X]) ≠ 0 := pow_ne_zero 9 X_ne_zero
-  rw [natDegree_mul hX9_ne h0, natDegree_X_pow] at hdeg_X9R
-  linarith
-
-end VeluPolynomialIdentities
-
-/-! ### 3.2 Odd-Order Finite Subgroups, Translation Invariance, and Exact Vélu Equation & Nonsingularity -/
-
-section OddOrderSubgroupVelu
-
-variable {K : Type*} [Field K] [DecidableEq K] [CharZero K]
-
-/-- Predicate that a `Finset` `G` of points on `shortWeierstrassCurve A B` is a finite subgroup of
-odd order (containing `0`, closed under `-` and `+`, and free of nonzero `2`-torsion points). -/
-structure IsOddOrderFiniteSubgroup {A B : K}
-    (G : Finset (shortWeierstrassCurve A B).toAffine.Point) : Prop where
-  zero_mem : (0 : (shortWeierstrassCurve A B).toAffine.Point) ∈ G
-  neg_mem : ∀ {P}, P ∈ G → -P ∈ G
-  add_mem : ∀ {P Q}, P ∈ G → Q ∈ G → P + Q ∈ G
-  ne_neg_of_ne_zero : ∀ {Q}, Q ∈ G → Q ≠ 0 → Q ≠ -Q
-
-/-- Set `S = { x(Q) : Q ∈ G \ {0} }` of distinct `x`-coordinates of nonzero points of `G`. -/
-def veluXCoordSet {A B : K} (G : Finset (shortWeierstrassCurve A B).toAffine.Point) :
-    Finset K :=
-  (G.erase 0).image shortPointX
-
-omit [DecidableEq K] [CharZero K] in
-theorem shortPoint_eq_or_eq_neg_of_same_x {A B x y₁ y₂ : K}
-    (h₁ : (shortWeierstrassCurve A B).toAffine.Nonsingular x y₁)
-    (h₂ : (shortWeierstrassCurve A B).toAffine.Nonsingular x y₂) :
-    Affine.Point.some x y₁ h₁ = Affine.Point.some x y₂ h₂ ∨
-      Affine.Point.some x y₁ h₁ = -Affine.Point.some x y₂ h₂ := by
-  have hc1 := shortCurve_eq_of_affine h₁.1
-  have hc2 := shortCurve_eq_of_affine h₂.1
-  have hsq : y₁ ^ 2 = y₂ ^ 2 := hc1.trans hc2.symm
-  rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq with rfl | hy
-  · exact Or.inl rfl
-  · right
-    rw [Affine.Point.neg_some]
-    have hneg : (shortWeierstrassCurve A B).toAffine.negY x y₂ = -y₂ := by
-      simp [Affine.negY, shortWeierstrassCurve]
-    congr 1
-    exact hy.trans hneg.symm
-
-omit [CharZero K] in
-theorem not_mem_of_x_not_mem_veluXCoordSet {A B x y : K}
-    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
-    (h : (shortWeierstrassCurve A B).toAffine.Nonsingular x y)
-    (hx : x ∉ veluXCoordSet G) :
-    Affine.Point.some x y h ∉ G := by
-  intro hmem
-  apply hx
-  unfold veluXCoordSet
-  refine Finset.mem_image.mpr ⟨Affine.Point.some x y h, ?_, rfl⟩
-  exact Finset.mem_erase.mpr ⟨(fun h0 ↦ by nomatch h0), hmem⟩
-
-omit [CharZero K] in
-theorem pair_sum_veluX_and_veluY {A B x y a b : K}
-    (hP : (shortWeierstrassCurve A B).toAffine.Nonsingular x y)
-    (hQ : (shortWeierstrassCurve A B).toAffine.Nonsingular a b)
-    (hxa : x ≠ a) :
-    let P := Affine.Point.some x y hP
-    let Q := Affine.Point.some a b hQ
-    (shortPointX (P + Q) - a) + (shortPointX (P + (-Q)) - a) =
-        veluVx A a / (x - a) + veluUx A B a / (x - a) ^ 2 ∧
-      shortPointY (P + Q) + shortPointY (P + (-Q)) =
-        y * (-(veluVx A a / (x - a) ^ 2 + 2 * veluUx A B a / (x - a) ^ 3)) := by
-  dsimp only
-  have hcP := shortCurve_eq_of_affine hP.1
-  have hcQ := shortCurve_eq_of_affine hQ.1
-  have hsub : x - a ≠ 0 := sub_ne_zero.mpr hxa
-  have hsum1 : ¬ (x = a ∧ y = (shortWeierstrassCurve A B).toAffine.negY a b) :=
-    fun h ↦ hxa h.1
-  have hsum2 : ¬ (x = a ∧ y = (shortWeierstrassCurve A B).toAffine.negY a
-      ((shortWeierstrassCurve A B).toAffine.negY a b)) :=
-    fun h ↦ hxa h.1
-  rw [Affine.Point.neg_some, Affine.Point.add_some hsum1, Affine.Point.add_some hsum2]
-  dsimp only [shortPointX, shortPointY]
-  rw [Affine.slope_of_X_ne hxa, Affine.slope_of_X_ne hxa]
-  dsimp [Affine.addX, Affine.addY, Affine.negAddY, Affine.negY, shortWeierstrassCurve,
-    veluVx, veluUx]
-  constructor
-  · field_simp [hsub]
-    linear_combination 2 * hcP + 2 * hcQ
-  · field_simp [hsub]
-    linear_combination -2 * y * hcP - 6 * y * hcQ
-
-omit [CharZero K] in
-theorem veluX_and_veluY_eq_group_sum {A B : K}
-    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
-    (hG : IsOddOrderFiniteSubgroup G)
-    {x y : K} (hP : (shortWeierstrassCurve A B).toAffine.Nonsingular x y)
-    (hx : x ∉ veluXCoordSet G) :
-    let P := Affine.Point.some x y hP
-    let S := veluXCoordSet G
-    veluX S A B x = x + ∑ Q ∈ G.erase 0, (shortPointX (P + Q) - shortPointX Q) ∧
-      veluY S A B x y = ∑ Q ∈ G, shortPointY (P + Q) := by
-  dsimp only
-  set P := Affine.Point.some x y hP
-  set S := veluXCoordSet G
-  have hpartX := (Finset.sum_fiberwise_of_maps_to
-    (s := G.erase 0) (t := S) (g := shortPointX)
-    (fun Q hQ ↦ Finset.mem_image_of_mem shortPointX hQ)
-    (fun Q ↦ shortPointX (P + Q) - shortPointX Q)).symm
-  have hpartY := (Finset.sum_fiberwise_of_maps_to
-    (s := G.erase 0) (t := S) (g := shortPointX)
-    (fun Q hQ ↦ Finset.mem_image_of_mem shortPointX hQ)
-    (fun Q ↦ shortPointY (P + Q))).symm
-  have hfib : ∀ a ∈ S,
-      (∑ Q ∈ (G.erase 0).filter (fun Q ↦ shortPointX Q = a),
-          (shortPointX (P + Q) - shortPointX Q)) =
-        veluVx A a / (x - a) + veluUx A B a / (x - a) ^ 2 ∧
-      (∑ Q ∈ (G.erase 0).filter (fun Q ↦ shortPointX Q = a), shortPointY (P + Q)) =
-        y * (-(veluVx A a / (x - a) ^ 2 + 2 * veluUx A B a / (x - a) ^ 3)) := by
-    intro a ha
-    obtain ⟨Q₀, hQ₀_er, ha_eq⟩ := Finset.mem_image.mp ha
-    obtain ⟨hQ₀_ne0, hQ₀_G⟩ := Finset.mem_erase.mp hQ₀_er
-    cases Q₀ with
-    | zero => exact (hQ₀_ne0 rfl).elim
-    | some a' b hQ₀ =>
-      dsimp only [shortPointX] at ha_eq
-      subst a'
-      set Q := Affine.Point.some a b hQ₀
-      have hQ_ne_neg : Q ≠ -Q := hG.ne_neg_of_ne_zero hQ₀_G hQ₀_ne0
-      have hnegQ_ne0 : -Q ≠ 0 := neg_ne_zero.mpr hQ₀_ne0
-      have hnegQ_er : -Q ∈ G.erase 0 := Finset.mem_erase.mpr ⟨hnegQ_ne0, hG.neg_mem hQ₀_G⟩
-      have hfilter_eq : (G.erase 0).filter (fun R ↦ shortPointX R = a) = {Q, -Q} := by
-        ext R
-        simp only [Finset.mem_filter, Finset.mem_insert, Finset.mem_singleton]
-        constructor
-        · rintro ⟨hR_er, hRx⟩
-          obtain ⟨hR_ne0, _⟩ := Finset.mem_erase.mp hR_er
-          cases R with
-          | zero => exact (hR_ne0 rfl).elim
-          | some rx ry hR =>
-            dsimp only [shortPointX] at hRx
-            subst rx
-            exact shortPoint_eq_or_eq_neg_of_same_x hR hQ₀
-        · rintro (rfl | rfl)
-          · exact ⟨hQ₀_er, rfl⟩
-          · refine ⟨hnegQ_er, ?_⟩
-            dsimp only [Q]
-            rw [Affine.Point.neg_some]
-            rfl
-      have hxa : x ≠ a := fun h ↦ hx (h ▸ ha)
-      obtain ⟨hpairX, hpairY⟩ := pair_sum_veluX_and_veluY hP hQ₀ hxa
-      have hneg_x : shortPointX (-Q) = a := by
-        dsimp only [Q]; rw [Affine.Point.neg_some]; rfl
-      have hxQ : shortPointX Q = a := rfl
-      rw [hfilter_eq, Finset.sum_pair hQ_ne_neg, Finset.sum_pair hQ_ne_neg, hxQ, hneg_x]
-      exact ⟨hpairX, hpairY⟩
-  constructor
-  · unfold veluX
-    rw [hpartX]
-    congr 1
-    exact Finset.sum_congr rfl fun a ha ↦ (hfib a ha).1.symm
-  · have hG_split : (∑ Q ∈ G, shortPointY (P + Q)) =
-        shortPointY (P + 0) + ∑ Q ∈ G.erase 0, shortPointY (P + Q) :=
-      (Finset.add_sum_erase G (fun Q ↦ shortPointY (P + Q)) hG.zero_mem).symm
-    rw [hG_split, add_zero]
-    have hyP : shortPointY P = y := rfl
-    rw [hyP, hpartY]
-    have hsumY : (∑ a ∈ S, ∑ Q ∈ (G.erase 0).filter (fun Q ↦ shortPointX Q = a),
-        shortPointY (P + Q)) =
-        ∑ a ∈ S, y * (-(veluVx A a / (x - a) ^ 2 + 2 * veluUx A B a / (x - a) ^ 3)) :=
-      Finset.sum_congr rfl fun a ha ↦ (hfib a ha).2
-    rw [hsumY, ← Finset.mul_sum, Finset.sum_neg_distrib]
-    unfold veluY veluXDeriv
-    ring
-
-omit [CharZero K] in
-/-- **`G`-Translation Invariance of Vélu's `(X_G, Y_G)`**:
-For any `Q₀ ∈ G` and any affine point `P = (x, y)` with `x ∉ veluXCoordSet G`, the translate
-`P + Q₀` is an affine point `(x₁, y₁)` with `x₁ ∉ veluXCoordSet G`,
-`veluX S A B x₁ = veluX S A B x`, and `veluY S A B x₁ y₁ = veluY S A B x y`. -/
-theorem velu_translate_invariance {A B : K}
-    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
-    (hG : IsOddOrderFiniteSubgroup G)
-    {Q₀ : (shortWeierstrassCurve A B).toAffine.Point} (hQ₀ : Q₀ ∈ G)
-    {x y : K} (hP : (shortWeierstrassCurve A B).toAffine.Nonsingular x y)
-    (hx : x ∉ veluXCoordSet G) :
-    ∃ (x₁ y₁ : K) (hP₁ : (shortWeierstrassCurve A B).toAffine.Nonsingular x₁ y₁),
-      Affine.Point.some x y hP + Q₀ = Affine.Point.some x₁ y₁ hP₁ ∧
-        x₁ ∉ veluXCoordSet G ∧
-        veluX (veluXCoordSet G) A B x₁ = veluX (veluXCoordSet G) A B x ∧
-        veluY (veluXCoordSet G) A B x₁ y₁ = veluY (veluXCoordSet G) A B x y := by
-  set P := Affine.Point.some x y hP
-  set S := veluXCoordSet G
-  have hP_not_G : P ∉ G := not_mem_of_x_not_mem_veluXCoordSet hP hx
-  have hPQ₀_not_G : P + Q₀ ∉ G := by
-    intro hmem
-    have h1 : (P + Q₀) + (-Q₀) ∈ G := hG.add_mem hmem (hG.neg_mem hQ₀)
-    rw [add_neg_cancel_right] at h1
-    exact hP_not_G h1
-  cases hPQ₀ : P + Q₀ with
-  | zero => exact (hPQ₀_not_G (hPQ₀ ▸ hG.zero_mem)).elim
-  | some x₁ y₁ hP₁ =>
-    have hx₁_not_S : x₁ ∉ S := by
-      intro hx₁S
-      obtain ⟨Q₁, hQ₁_er, hQ₁_x⟩ := Finset.mem_image.mp hx₁S
-      obtain ⟨hQ₁_ne0, hQ₁_G⟩ := Finset.mem_erase.mp hQ₁_er
-      cases Q₁ with
-      | zero => exact (hQ₁_ne0 rfl).elim
-      | some a₁ b₁ hQ₁ =>
-        dsimp only [shortPointX] at hQ₁_x
-        subst hQ₁_x
-        rcases shortPoint_eq_or_eq_neg_of_same_x hP₁ hQ₁ with heq | heq
-        · exact hPQ₀_not_G (hPQ₀ ▸ heq ▸ hQ₁_G)
-        · exact hPQ₀_not_G (hPQ₀ ▸ heq ▸ hG.neg_mem hQ₁_G)
-    refine ⟨x₁, y₁, hP₁, rfl, hx₁_not_S, ?_, ?_⟩
-    · obtain ⟨hX0, _⟩ := veluX_and_veluY_eq_group_sum hG hP hx
-      obtain ⟨hX1, _⟩ := veluX_and_veluY_eq_group_sum hG hP₁ hx₁_not_S
-      rw [hX1, hX0, ← hPQ₀]
-      have h1 : x₁ + ∑ Q ∈ G.erase 0, (shortPointX ((P + Q₀) + Q) - shortPointX Q) =
-          (∑ Q ∈ G, shortPointX (P + (Q₀ + Q))) - ∑ Q ∈ G.erase 0, shortPointX Q := by
-        have hsp := (Finset.add_sum_erase G (fun Q ↦ shortPointX ((P + Q₀) + Q)) hG.zero_mem).symm
-        have hx1_eq : shortPointX ((P + Q₀) + 0) = x₁ := by rw [add_zero, hPQ₀]; rfl
-        rw [Finset.sum_sub_distrib]
-        have hassoc : (∑ Q ∈ G, shortPointX ((P + Q₀) + Q)) =
-            ∑ Q ∈ G, shortPointX (P + (Q₀ + Q)) :=
-          Finset.sum_congr rfl fun Q _ ↦ by rw [add_assoc]
-        rw [← hassoc, hsp, hx1_eq]
-        ring
-      have h2 : x + ∑ Q ∈ G.erase 0, (shortPointX (P + Q) - shortPointX Q) =
-          (∑ Q ∈ G, shortPointX (P + Q)) - ∑ Q ∈ G.erase 0, shortPointX Q := by
-        have hsp := (Finset.add_sum_erase G (fun Q ↦ shortPointX (P + Q)) hG.zero_mem).symm
-        have hx_eq : shortPointX (P + 0) = x := by rw [add_zero]; rfl
-        rw [Finset.sum_sub_distrib, hsp, hx_eq]
-        ring
-      rw [h1, h2]
-      congr 1
-      refine Finset.sum_bij (fun Q _ ↦ Q₀ + Q) (fun Q hQ ↦ hG.add_mem hQ₀ hQ)
-        (fun Q₁ _ Q₂ _ h ↦ add_left_cancel h)
-        (fun R hR ↦ ⟨-Q₀ + R, hG.add_mem (hG.neg_mem hQ₀) hR, add_neg_cancel_left Q₀ R⟩)
-        (fun _ _ ↦ rfl)
-    · obtain ⟨_, hY0⟩ := veluX_and_veluY_eq_group_sum hG hP hx
-      obtain ⟨_, hY1⟩ := veluX_and_veluY_eq_group_sum hG hP₁ hx₁_not_S
-      rw [hY1, hY0, ← hPQ₀]
-      refine Finset.sum_bij (fun Q _ ↦ Q₀ + Q) (fun Q hQ ↦ hG.add_mem hQ₀ hQ)
-        (fun Q₁ _ Q₂ _ h ↦ add_left_cancel h)
-        (fun R hR ↦ ⟨-Q₀ + R, hG.add_mem (hG.neg_mem hQ₀) hR, add_neg_cancel_left Q₀ R⟩)
-        (fun Q _ ↦ by rw [add_assoc])
-
-/-- In a field of characteristic `0`, any polynomial vanishing outside a finite set `B` is `0`. -/
-theorem polynomial_eq_zero_of_eval_zero_outside_finset {P : K[X]} (B : Finset K)
-    (h : ∀ x : K, x ∉ B → P.eval x = 0) : P = 0 := by
-  by_contra hP
-  let N := B.card + P.natDegree + 2
-  let T : Finset K := (Finset.range N).image (fun n : ℕ ↦ (n : K))
-  have hT_card : T.card = N := by
-    rw [Finset.card_image_of_injective _ Nat.cast_injective, Finset.card_range]
-  have hdiff_sub : T \ B ⊆ P.roots.toFinset := by
-    intro x hx
-    obtain ⟨_, hxB⟩ := Finset.mem_sdiff.mp hx
-    rw [Multiset.mem_toFinset, mem_roots hP, IsRoot]
-    exact h x hxB
-  have hcard_le : (T \ B).card ≤ P.natDegree := by
-    calc (T \ B).card ≤ P.roots.toFinset.card := Finset.card_le_card hdiff_sub
-      _ ≤ P.roots.card := Multiset.toFinset_card_le _
-      _ ≤ P.natDegree := card_roots' P
-  have hsdiff_ge : T.card - B.card ≤ (T \ B).card := Finset.le_card_sdiff B T
-  omega
-
-/-- Reduction of `(E_0(X) + O_0 · y)^j` modulo `y² - f(X)` into univariate pair `(E_j, O_j) ∈ K[X]²`. -/
-def curvePowerPair (f E₀ : K[X]) (c₀ : K) : ℕ → K[X] × K[X]
-  | 0 => (1, 0)
-  | j + 1 =>
-    let p := curvePowerPair f E₀ c₀ j
-    (p.1 * E₀ + C c₀ * p.2 * f, C c₀ * p.1 + p.2 * E₀)
-
-omit [DecidableEq K] [CharZero K] in
-theorem curvePowerPair_eval (f E₀ : K[X]) (c₀ : K) (j : ℕ) {x y : K}
-    (hy : y ^ 2 = f.eval x) :
-    (curvePowerPair f E₀ c₀ j).1.eval x + y * (curvePowerPair f E₀ c₀ j).2.eval x =
-      (E₀.eval x + c₀ * y) ^ j := by
-  induction j with
-  | zero => simp [curvePowerPair]
-  | succ j ih =>
-    dsimp only [curvePowerPair]
-    simp only [eval_add, eval_mul, eval_C]
-    calc ((curvePowerPair f E₀ c₀ j).1.eval x * E₀.eval x +
-            c₀ * (curvePowerPair f E₀ c₀ j).2.eval x * f.eval x) +
-          y * (c₀ * (curvePowerPair f E₀ c₀ j).1.eval x +
-            (curvePowerPair f E₀ c₀ j).2.eval x * E₀.eval x)
-        = ((curvePowerPair f E₀ c₀ j).1.eval x + y * (curvePowerPair f E₀ c₀ j).2.eval x) *
-            (E₀.eval x + c₀ * y) +
-          c₀ * (curvePowerPair f E₀ c₀ j).2.eval x * (f.eval x - y ^ 2) := by ring
-      _ = (E₀.eval x + c₀ * y) ^ (j + 1) := by
-          rw [ih, hy, sub_self, mul_zero, add_zero, pow_succ]
-
-/-- **Exact Vanishing of Vélu's Residual Polynomial over Algebraically Closed Fields**:
-For any odd-order finite subgroup `G` of `shortWeierstrassCurve A B` over `[IsAlgClosed K]`,
-`veluResidualPoly (veluXCoordSet G) A B = 0`. -/
-theorem veluResidualPoly_eq_zero_of_isAlgClosed [IsAlgClosed K] {A B : K}
-    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
-    (hG : IsOddOrderFiniteSubgroup G) :
-    veluResidualPoly (veluXCoordSet G) A B = 0 := by
-  set S := veluXCoordSet G
-  by_contra hPR_ne
-  have hdeg_lt : (veluResidualPoly S A B).natDegree < 6 * S.card :=
-    (veluResidualPoly_eq_zero_or_natDegree_lt S A B).resolve_left hPR_ne
-  -- Cancel all shared roots `a ∈ S` between `P_R` and `D_S ^ 6`.
-  have hcancel : ∀ (k : ℕ) (U V : K[X]), U.natDegree = k → U ≠ 0 →
-      V.Monic → U.natDegree < V.natDegree →
-      (∀ r : K, V.eval r = 0 → r ∈ S) →
-      (∀ x : K, x ∉ S → U.eval x * (veluDenPoly S).eval x ^ 6 =
-        V.eval x * (veluResidualPoly S A B).eval x) → False := by
-    intro k
-    induction k using Nat.strong_induction_on with
-    | h k ih =>
-      intro U V hk hU_ne hV_monic hUV_lt hV_roots hrat
-      have hV_deg_pos : 0 < V.natDegree := Nat.zero_lt_of_lt hUV_lt
-      obtain ⟨a₀, ha₀_root⟩ :=
-        IsAlgClosed.exists_root V (natDegree_pos_iff_degree_pos.mp hV_deg_pos).ne'
-      rw [IsRoot] at ha₀_root
-      have ha₀_S : a₀ ∈ S := hV_roots a₀ ha₀_root
-      by_cases hU_root : U.eval a₀ = 0
-      · obtain ⟨U₁, hU₁⟩ := dvd_iff_isRoot.mpr hU_root
-        obtain ⟨V₁, hV₁⟩ := dvd_iff_isRoot.mpr ha₀_root
-        have hlin_ne : (X - C a₀ : K[X]) ≠ 0 := X_sub_C_ne_zero a₀
-        have hU₁_ne : U₁ ≠ 0 := fun h0 ↦ hU_ne (by rw [hU₁, h0, mul_zero])
-        have hV₁_monic : V₁.Monic := by
-          have hm : ((X - C a₀) * V₁).leadingCoeff = 1 := hV₁ ▸ hV_monic
-          rw [leadingCoeff_mul, (monic_X_sub_C a₀).leadingCoeff, one_mul] at hm
-          exact hm
-        have hU_deg : U.natDegree = U₁.natDegree + 1 := by
-          rw [hU₁, natDegree_mul hlin_ne hU₁_ne, natDegree_X_sub_C, add_comm]
-        have hV_deg : V.natDegree = V₁.natDegree + 1 := by
-          rw [hV₁, (monic_X_sub_C a₀).natDegree_mul hV₁_monic, natDegree_X_sub_C, add_comm]
-        refine ih U₁.natDegree (by omega) U₁ V₁ rfl hU₁_ne hV₁_monic (by omega) ?_ ?_
-        · intro r hr
-          apply hV_roots r
-          rw [hV₁, eval_mul, hr, mul_zero]
-        · intro x hx
-          have hxa : x - a₀ ≠ 0 := sub_ne_zero.mpr fun h ↦ hx (h ▸ ha₀_S)
-          have hr := hrat x hx
-          rw [hU₁, hV₁, eval_mul, eval_mul, eval_sub, eval_X, eval_C] at hr
-          have hr' : (x - a₀) * (U₁.eval x * (veluDenPoly S).eval x ^ 6) =
-              (x - a₀) * (V₁.eval x * (veluResidualPoly S A B).eval x) := by
-            linear_combination hr
-          exact mul_left_cancel₀ hxa hr'
-      · obtain ⟨Q₀, hQ₀_er, hQ₀_x⟩ := Finset.mem_image.mp ha₀_S
-        obtain ⟨hQ₀_ne0, hQ₀_G⟩ := Finset.mem_erase.mp hQ₀_er
-        cases Q₀ with
-        | zero => exact (hQ₀_ne0 rfl).elim
-        | some a₀' b₀ hQ₀ =>
-          dsimp only [shortPointX] at hQ₀_x
-          subst a₀'
-          have hb₀_ne : b₀ ≠ 0 := by
-            intro hb0
-            apply hG.ne_neg_of_ne_zero hQ₀_G hQ₀_ne0
-            rw [Affine.Point.neg_some]
-            congr 1
-            simp [Affine.negY, shortWeierstrassCurve, hb0]
-          have hcQ₀ := shortCurve_eq_of_affine hQ₀.1
-          set f_poly : K[X] := X ^ 3 + C A * X + C B
-          set E₀ : K[X] := f_poly + C (a₀ ^ 3 + A * a₀ + B) - (X + C a₀) * (X - C a₀) ^ 2
-          set d := V.natDegree
-          let V_even : K[X] := ∑ j ∈ Finset.range (d + 1),
-            C (V.coeff j) * (curvePowerPair f_poly E₀ (2 * b₀) j).1 * (X - C a₀) ^ (2 * (d - j))
-          let V_odd : K[X] := ∑ j ∈ Finset.range (d + 1),
-            C (V.coeff j) * (curvePowerPair f_poly E₀ (2 * b₀) j).2 * (X - C a₀) ^ (2 * (d - j))
-          let U_even : K[X] := ∑ j ∈ Finset.range (d + 1),
-            C (U.coeff j) * (curvePowerPair f_poly E₀ (2 * b₀) j).1 * (X - C a₀) ^ (2 * (d - j))
-          let U_odd : K[X] := ∑ j ∈ Finset.range (d + 1),
-            C (U.coeff j) * (curvePowerPair f_poly E₀ (2 * b₀) j).2 * (X - C a₀) ^ (2 * (d - j))
-          let Δ_even : K[X] := U * V_even - V * U_even
-          let Δ_odd : K[X] := U * V_odd - V * U_odd
-          have hpoly_homog : ∀ (P : K[X]) (hP_deg : P.natDegree ≤ d) {x₁ y₁ : K}
-              (hx₁a : x₁ - a₀ ≠ 0) (hy₁ : y₁ ^ 2 = f_poly.eval x₁),
-              (∑ j ∈ Finset.range (d + 1),
-                C (P.coeff j) * (curvePowerPair f_poly E₀ (2 * b₀) j).1 *
-                  (X - C a₀) ^ (2 * (d - j))).eval x₁ +
-                y₁ * (∑ j ∈ Finset.range (d + 1),
-                  C (P.coeff j) * (curvePowerPair f_poly E₀ (2 * b₀) j).2 *
-                    (X - C a₀) ^ (2 * (d - j))).eval x₁ =
-                (x₁ - a₀) ^ (2 * d) *
-                  P.eval (((y₁ + b₀) / (x₁ - a₀)) ^ 2 - x₁ - a₀) := by
-            intro P hP_deg x₁ y₁ hx₁a hy₁
-            have hN₀ : E₀.eval x₁ + 2 * b₀ * y₁ =
-                (y₁ + b₀) ^ 2 - (x₁ + a₀) * (x₁ - a₀) ^ 2 := by
-              have hEev : E₀.eval x₁ = f_poly.eval x₁ + (a₀ ^ 3 + A * a₀ + B) -
-                  (x₁ + a₀) * (x₁ - a₀) ^ 2 := by
-                simp [E₀]
-              rw [hEev, ← hy₁, ← hcQ₀]
-              ring
-            have hx_sub : ((y₁ + b₀) / (x₁ - a₀)) ^ 2 - x₁ - a₀ =
-                (E₀.eval x₁ + 2 * b₀ * y₁) / (x₁ - a₀) ^ 2 := by
-              rw [hN₀]
-              field_simp [hx₁a]
-              ring
-            rw [eval_finsetSum, eval_finsetSum, Finset.mul_sum, ← Finset.sum_add_distrib,
-              hx_sub, eval_eq_sum_range' (Nat.lt_succ_of_le hP_deg), Finset.mul_sum]
-            refine Finset.sum_congr rfl fun j hj ↦ ?_
-            have hjd : j ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
-            simp only [eval_mul, eval_pow, eval_sub, eval_C, eval_X]
-            have hpair := curvePowerPair_eval f_poly E₀ (2 * b₀) j hy₁
-            have hpow_split : (x₁ - a₀) ^ (2 * d) =
-                (x₁ - a₀) ^ (2 * j) * (x₁ - a₀) ^ (2 * (d - j)) := by
-              rw [← pow_add]
-              congr 1
-              omega
-            have hpow_cancel : (x₁ - a₀) ^ (2 * j) *
-                ((E₀.eval x₁ + 2 * b₀ * y₁) / (x₁ - a₀) ^ 2) ^ j =
-                (E₀.eval x₁ + 2 * b₀ * y₁) ^ j := by
-              rw [div_pow, ← pow_mul, mul_comm 2 j, mul_div_cancel₀ _ (pow_ne_zero _ hx₁a)]
-            calc P.coeff j * (curvePowerPair f_poly E₀ (2 * b₀) j).1.eval x₁ *
-                    (x₁ - a₀) ^ (2 * (d - j)) +
-                  y₁ * (P.coeff j * (curvePowerPair f_poly E₀ (2 * b₀) j).2.eval x₁ *
-                    (x₁ - a₀) ^ (2 * (d - j)))
-                = P.coeff j * ((curvePowerPair f_poly E₀ (2 * b₀) j).1.eval x₁ +
-                    y₁ * (curvePowerPair f_poly E₀ (2 * b₀) j).2.eval x₁) *
-                    (x₁ - a₀) ^ (2 * (d - j)) := by ring
-              _ = P.coeff j * (E₀.eval x₁ + 2 * b₀ * y₁) ^ j * (x₁ - a₀) ^ (2 * (d - j)) := by
-                  rw [hpair]
-              _ = (x₁ - a₀) ^ (2 * d) *
-                    (P.coeff j * ((E₀.eval x₁ + 2 * b₀ * y₁) / (x₁ - a₀) ^ 2) ^ j) := by
-                  rw [hpow_split, ← hpow_cancel]; ring
-          -- Show `Δ_even` and `Δ_odd` vanish outside `B₀ = S ∪ f_poly.roots.toFinset`.
-          have hf_ne0 : f_poly ≠ 0 := by
-            intro hf0
-            have hc3 := congrArg (fun p : K[X] ↦ p.coeff 3) hf0
-            simp only [f_poly, coeff_add, coeff_X_pow, coeff_C_mul, coeff_X, coeff_C,
-              coeff_zero] at hc3
-            norm_num at hc3
-          let B₀ : Finset K := S ∪ f_poly.roots.toFinset
-          have hΔ_outside : ∀ x₁ : K, x₁ ∉ B₀ → Δ_even.eval x₁ = 0 ∧ Δ_odd.eval x₁ = 0 := by
-            intro x₁ hx₁B
-            have hx₁S : x₁ ∉ S := fun h ↦ hx₁B (Finset.mem_union_left _ h)
-            have hfx₁_ne : f_poly.eval x₁ ≠ 0 := by
-              intro hf0
-              apply hx₁B
-              refine Finset.mem_union_right _ ?_
-              rw [Multiset.mem_toFinset, mem_roots hf_ne0, IsRoot]
-              exact hf0
-            obtain ⟨y₁, hy₁_root⟩ := IsAlgClosed.exists_root (X ^ 2 - C (f_poly.eval x₁))
-              (natDegree_pos_iff_degree_pos.mp (by rw [natDegree_X_pow_sub_C]; omega)).ne'
-            rw [IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hy₁_root
-            have hy₁_ne : y₁ ≠ 0 := by
-              intro hy0; rw [hy0, zero_pow (by omega)] at hy₁_root
-              exact hfx₁_ne hy₁_root.symm
-            have hfev_x₁ : f_poly.eval x₁ = x₁ ^ 3 + A * x₁ + B := by simp [f_poly]
-            have hns_pos : (shortWeierstrassCurve A B).toAffine.Nonsingular x₁ y₁ := by
-              rw [WeierstrassCurve.Affine.nonsingular_iff', WeierstrassCurve.Affine.equation_iff]
-              dsimp [shortWeierstrassCurve]
-              refine ⟨by linear_combination hy₁_root.trans hfev_x₁, Or.inr ?_⟩
-              rw [zero_mul, add_zero, add_zero]
-              exact mul_ne_zero two_ne_zero hy₁_ne
-            have hns_neg : (shortWeierstrassCurve A B).toAffine.Nonsingular x₁ (-y₁) := by
-              rw [WeierstrassCurve.Affine.nonsingular_iff', WeierstrassCurve.Affine.equation_iff]
-              dsimp [shortWeierstrassCurve]
-              refine ⟨by linear_combination hy₁_root.trans hfev_x₁, Or.inr ?_⟩
-              rw [zero_mul, add_zero, add_zero]
-              exact mul_ne_zero two_ne_zero (neg_ne_zero.mpr hy₁_ne)
-            have heval_curve : ∀ (y : K)
-                (hns : (shortWeierstrassCurve A B).toAffine.Nonsingular x₁ y),
-                Δ_even.eval x₁ + y * Δ_odd.eval x₁ = 0 := by
-              intro y hns
-              have hy_sq : y ^ 2 = f_poly.eval x₁ := by
-                have hc := shortCurve_eq_of_affine hns.1
-                have hfev : f_poly.eval x₁ = x₁ ^ 3 + A * x₁ + B := by simp [f_poly]
-                exact hc.trans hfev.symm
-              have hx₁a : x₁ - a₀ ≠ 0 := sub_ne_zero.mpr fun h ↦ hx₁S (h ▸ ha₀_S)
-              obtain ⟨x₂, y₂, hns₂, hadd_eq, hx₂S, hveluX_eq, hveluY_eq⟩ :=
-                velu_translate_invariance hG (hG.neg_mem hQ₀_G) hns hx₁S
-              have hx₂_formula : x₂ = ((y + b₀) / (x₁ - a₀)) ^ 2 - x₁ - a₀ := by
-                have hx₁_ne_a₀ : x₁ ≠ a₀ := fun h ↦ hx₁a (sub_eq_zero.mpr h)
-                have hsum_ne : ¬ (x₁ = a₀ ∧ y = (shortWeierstrassCurve A B).toAffine.negY a₀
-                    ((shortWeierstrassCurve A B).toAffine.negY a₀ b₀)) :=
-                  fun h ↦ hx₁_ne_a₀ h.1
-                rw [Affine.Point.neg_some, Affine.Point.add_some hsum_ne] at hadd_eq
-                have hx_inj := congrArg shortPointX hadd_eq
-                dsimp only [shortPointX] at hx_inj
-                rw [← hx_inj, Affine.slope_of_X_ne hx₁_ne_a₀]
-                dsimp [Affine.addX, Affine.negY, shortWeierstrassCurve]
-                ring
-              have hres_formula : ∀ {u v : K},
-                  (shortWeierstrassCurve A B).toAffine.Nonsingular u v → u ∉ S →
-                  (veluResidualPoly S A B).eval u / (veluDenPoly S).eval u ^ 6 =
-                    (veluY S A B u v) ^ 2 -
-                      ((veluX S A B u) ^ 3 + veluA S A * veluX S A B u + veluB S A B) := by
-                intro u v hns_u huS
-                have hDu_ne : (veluDenPoly S).eval u ≠ 0 := veluDenPoly_eval_ne_zero huS
-                have hcu := shortCurve_eq_of_affine hns_u.1
-                unfold veluResidualPoly veluY
-                simp only [eval_sub, eval_add, eval_mul, eval_pow, eval_C, eval_X]
-                rw [veluNumPoly_eval A B huS, veluSlopePoly_eval A B huS, ← hcu]
-                field_simp [hDu_ne]
-              have hR_eq : (veluResidualPoly S A B).eval x₁ / (veluDenPoly S).eval x₁ ^ 6 =
-                  (veluResidualPoly S A B).eval x₂ / (veluDenPoly S).eval x₂ ^ 6 := by
-                rw [hres_formula hns hx₁S, hres_formula hns₂ hx₂S, hveluX_eq, hveluY_eq]
-              have hDx₁ : (veluDenPoly S).eval x₁ ^ 6 ≠ 0 :=
-                pow_ne_zero 6 (veluDenPoly_eval_ne_zero hx₁S)
-              have hDx₂ : (veluDenPoly S).eval x₂ ^ 6 ≠ 0 :=
-                pow_ne_zero 6 (veluDenPoly_eval_ne_zero hx₂S)
-              have hUV_eq : U.eval x₁ * V.eval x₂ = V.eval x₁ * U.eval x₂ := by
-                have hr1 := hrat x₁ hx₁S
-                have hr2 := hrat x₂ hx₂S
-                have hR12 := (div_eq_div_iff hDx₁ hDx₂).mp hR_eq
-                have hmul : (U.eval x₁ * V.eval x₂ - V.eval x₁ * U.eval x₂) *
-                    ((veluDenPoly S).eval x₁ ^ 6 * (veluDenPoly S).eval x₂ ^ 6) = 0 := by
-                  calc (U.eval x₁ * V.eval x₂ - V.eval x₁ * U.eval x₂) *
-                          ((veluDenPoly S).eval x₁ ^ 6 * (veluDenPoly S).eval x₂ ^ 6)
-                      = (U.eval x₁ * (veluDenPoly S).eval x₁ ^ 6) *
-                          (V.eval x₂ * (veluDenPoly S).eval x₂ ^ 6) -
-                        (V.eval x₁ * (veluDenPoly S).eval x₁ ^ 6) *
-                          (U.eval x₂ * (veluDenPoly S).eval x₂ ^ 6) := by ring
-                    _ = V.eval x₁ * V.eval x₂ *
-                          ((veluResidualPoly S A B).eval x₁ * (veluDenPoly S).eval x₂ ^ 6 -
-                            (veluResidualPoly S A B).eval x₂ * (veluDenPoly S).eval x₁ ^ 6) := by
-                        rw [hr1, hr2]; ring
-                    _ = 0 := by rw [sub_eq_zero.mpr hR12, mul_zero]
-                exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_right (mul_ne_zero hDx₁ hDx₂))
-              have hVh := hpoly_homog V le_rfl hx₁a hy_sq
-              have hUh := hpoly_homog U hUV_lt.le hx₁a hy_sq
-              rw [← hx₂_formula] at hVh hUh
-              change (U * V_even - V * U_even).eval x₁ + y * (U * V_odd - V * U_odd).eval x₁ = 0
-              simp only [eval_sub, eval_mul]
-              calc (U.eval x₁ * V_even.eval x₁ - V.eval x₁ * U_even.eval x₁) +
-                      y * (U.eval x₁ * V_odd.eval x₁ - V.eval x₁ * U_odd.eval x₁)
-                  = U.eval x₁ * (V_even.eval x₁ + y * V_odd.eval x₁) -
-                      V.eval x₁ * (U_even.eval x₁ + y * U_odd.eval x₁) := by ring
-                _ = (x₁ - a₀) ^ (2 * d) * (U.eval x₁ * V.eval x₂ - V.eval x₁ * U.eval x₂) := by
-                    dsimp only [V_even, V_odd, U_even, U_odd]
-                    rw [hVh, hUh]
-                    ring
-                _ = 0 := by rw [hUV_eq, sub_self, mul_zero]
-            have hpos := heval_curve y₁ hns_pos
-            have hneg := heval_curve (-y₁) hns_neg
-            have hev0 : Δ_even.eval x₁ = 0 := by
-              have hsum : 2 * Δ_even.eval x₁ = 0 := by linear_combination hpos + hneg
-              exact (mul_eq_zero.mp hsum).resolve_left two_ne_zero
-            have hod0 : Δ_odd.eval x₁ = 0 := by
-              have hdiff : (2 * y₁) * Δ_odd.eval x₁ = 0 := by linear_combination hpos - hneg
-              exact (mul_eq_zero.mp hdiff).resolve_left (mul_ne_zero two_ne_zero hy₁_ne)
-            exact ⟨hev0, hod0⟩
-          have hΔ_even_zero : Δ_even = 0 :=
-            polynomial_eq_zero_of_eval_zero_outside_finset B₀ fun x hx ↦ (hΔ_outside x hx).1
-          have hΔ_odd_zero : Δ_odd = 0 :=
-            polynomial_eq_zero_of_eval_zero_outside_finset B₀ fun x hx ↦ (hΔ_outside x hx).2
-          have hat_a₀ : Δ_even.eval a₀ + b₀ * Δ_odd.eval a₀ = 0 := by
-            rw [hΔ_even_zero, hΔ_odd_zero]
-            simp
-          have hy_b₀ : b₀ ^ 2 = f_poly.eval a₀ := by
-            have hfev : f_poly.eval a₀ = a₀ ^ 3 + A * a₀ + B := by simp [f_poly]
-            exact hcQ₀.trans hfev.symm
-          have hE₀_a₀ : E₀.eval a₀ + 2 * b₀ * b₀ = 4 * b₀ ^ 2 := by
-            have hEev : E₀.eval a₀ = f_poly.eval a₀ + (a₀ ^ 3 + A * a₀ + B) - 0 := by
-              simp [E₀]
-            rw [hEev, ← hy_b₀, ← hcQ₀]
-            ring
-          have hV_at_a₀ : V_even.eval a₀ + b₀ * V_odd.eval a₀ = (4 * b₀ ^ 2) ^ d := by
-            dsimp only [V_even, V_odd]
-            rw [eval_finsetSum, eval_finsetSum, Finset.mul_sum, ← Finset.sum_add_distrib,
-              Finset.sum_eq_single d]
-            · simp only [eval_mul, eval_C, Nat.sub_self, mul_zero,
-                pow_zero, mul_one]
-              have hpair := curvePowerPair_eval f_poly E₀ (2 * b₀) d hy_b₀
-              have hVd : V.coeff d = 1 := by
-                change V.leadingCoeff = 1
-                exact hV_monic
-              rw [hVd]
-              calc 1 * (curvePowerPair f_poly E₀ (2 * b₀) d).1.eval a₀ +
-                      b₀ * (1 * (curvePowerPair f_poly E₀ (2 * b₀) d).2.eval a₀)
-                  = (E₀.eval a₀ + 2 * b₀ * b₀) ^ d := by linear_combination hpair
-                _ = (4 * b₀ ^ 2) ^ d := by rw [hE₀_a₀]
-            · intro j hj hjd
-              have hjlt : j < d := lt_of_le_of_ne (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)) hjd
-              have hpos_exp : 2 * (d - j) ≠ 0 := by omega
-              simp [eval_mul, eval_pow, sub_self, zero_pow hpos_exp]
-            · intro hnot
-              exact (hnot (Finset.mem_range.mpr (Nat.lt_succ_self d))).elim
-          have hat_lhs : Δ_even.eval a₀ + b₀ * Δ_odd.eval a₀ =
-              U.eval a₀ * (4 * b₀ ^ 2) ^ d := by
-            dsimp only [Δ_even, Δ_odd]
-            simp only [eval_sub, eval_mul, ha₀_root, zero_mul, sub_zero]
-            calc U.eval a₀ * V_even.eval a₀ + b₀ * (U.eval a₀ * V_odd.eval a₀)
-                = U.eval a₀ * (V_even.eval a₀ + b₀ * V_odd.eval a₀) := by ring
-              _ = U.eval a₀ * (4 * b₀ ^ 2) ^ d := by rw [hV_at_a₀]
-          rw [hat_lhs] at hat_a₀
-          have h4b_ne : (4 * b₀ ^ 2) ^ d ≠ 0 :=
-            pow_ne_zero d (mul_ne_zero (by norm_num) (pow_ne_zero 2 hb₀_ne))
-          exact (mul_eq_zero.mp hat_a₀).elim hU_root h4b_ne
-  refine hcancel (veluResidualPoly S A B).natDegree (veluResidualPoly S A B)
-    (veluDenPoly S ^ 6) rfl hPR_ne ((veluDenPoly_monic S).pow 6) ?_ ?_
-    (fun x _ ↦ by rw [eval_pow]; ring)
-  · rw [(veluDenPoly_monic S).natDegree_pow 6, veluDenPoly_natDegree]
-    exact hdeg_lt
-  · intro r hr
-    rw [eval_pow] at hr
-    have hDr : (veluDenPoly S).eval r = 0 := eq_zero_of_pow_eq_zero hr
-    by_contra hrS
-    exact veluDenPoly_eval_ne_zero hrS hDr
-
-/-- **Vélu Point Curve Equation**:
-Over any algebraically closed field `K` of characteristic `0`, for any odd-order finite subgroup
-`G` of `shortWeierstrassCurve A B` and any point `(x, y)` on the curve with
-`x ∉ veluXCoordSet G`, `(veluX S A B x, veluY S A B x y)` lies on
-`y² = x³ + veluA S A · x + veluB S A B`. -/
-theorem velu_point_curve_equation_of_isAlgClosed [IsAlgClosed K] {A B : K}
-    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
-    (hG : IsOddOrderFiniteSubgroup G)
-    {x y : K} (hP : (shortWeierstrassCurve A B).toAffine.Nonsingular x y)
-    (hx : x ∉ veluXCoordSet G) :
-    let S := veluXCoordSet G
-    (veluY S A B x y) ^ 2 =
-      (veluX S A B x) ^ 3 + veluA S A * veluX S A B x + veluB S A B := by
-  dsimp only
-  set S := veluXCoordSet G
-  have hP0 := congrArg (fun p : K[X] ↦ p.eval x) (veluResidualPoly_eq_zero_of_isAlgClosed hG)
-  rw [eval_zero] at hP0
-  unfold veluResidualPoly at hP0
-  simp only [eval_sub, eval_add, eval_mul, eval_pow, eval_C, eval_X] at hP0
-  rw [veluNumPoly_eval A B hx, veluSlopePoly_eval A B hx, ← shortCurve_eq_of_affine hP.1] at hP0
-  have hD6 : (veluDenPoly S).eval x ^ 6 ≠ 0 := pow_ne_zero 6 (veluDenPoly_eval_ne_zero hx)
-  have hfac : (veluDenPoly S).eval x ^ 6 *
-      ((veluY S A B x y) ^ 2 -
-        ((veluX S A B x) ^ 3 + veluA S A * veluX S A B x + veluB S A B)) = 0 := by
-    unfold veluY
-    linear_combination hP0
-  exact sub_eq_zero.mp ((mul_eq_zero.mp hfac).resolve_left hD6)
-
-end OddOrderSubgroupVelu
-
-end ElementaryVeluIsogeny
-
-/-! ## Section 4: Local `μ_ℓ` Vélu Quotient and Period Isogenies -/
+/-! ## Local `μ_ℓ` Vélu Quotient and Period Isogenies -/
 
 section RoquetteTateAndLocalMuQuotient
 
 /-! The Roquette–Tate addition identity, short equation, and exact parameter
-group law are supplied by the shared TateCurve modules. -/
+group law are supplied by the shared TateCurve modules. The shared odd-order Vélu
+coordinate formulas and finite-subgroup identities are in `OddVeluCoordinates`. -/
 
 
 /-! ### 4.2 Étale `μ_ℓ` and Multiplicative `⟨q⟩` Vélu Isogenies and Exact `E_q(K)[ℓ]` Classification -/
@@ -2906,64 +915,7 @@ section LocalMuAndPeriodVeluIsogenies
 
 open scoped BigOperators
 
-section UniversalVeluOrbitSum
 
-variable {K : Type*} [Field K] [DecidableEq K]
-
-theorem oddOrderSubgroup_fiber_eq_pair {A B : K}
-    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
-    (hG : IsOddOrderFiniteSubgroup G) {a : K} (ha : a ∈ veluXCoordSet G) :
-    ∃ (b : K) (hns : (shortWeierstrassCurve A B).toAffine.Nonsingular a b),
-      let Q := Affine.Point.some a b hns
-      Q ≠ -Q ∧
-        {R ∈ G.erase 0 | shortPointX R = a} = ({Q, -Q} : Finset _) := by
-  obtain ⟨Q, hQ_er, hQx⟩ := Finset.mem_image.mp ha
-  have hQ_ne0 : Q ≠ 0 := (Finset.mem_erase.mp hQ_er).1
-  have hQ_G : Q ∈ G := (Finset.mem_erase.mp hQ_er).2
-  cases Q with
-  | zero => exact (hQ_ne0 rfl).elim
-  | some a' b hns =>
-    dsimp only [shortPointX] at hQx
-    subst hQx
-    have hne_neg : Affine.Point.some a' b hns ≠ -Affine.Point.some a' b hns :=
-      hG.ne_neg_of_ne_zero hQ_G hQ_ne0
-    refine ⟨b, hns, hne_neg, ?_⟩
-    ext R
-    simp only [Finset.mem_filter, Finset.mem_erase, Finset.mem_insert, Finset.mem_singleton]
-    constructor
-    · rintro ⟨⟨hR0, _⟩, hRx⟩
-      cases R with
-      | zero => exact (hR0 rfl).elim
-      | some rx ry hnsR =>
-        dsimp only [shortPointX] at hRx
-        subst hRx
-        exact shortPoint_eq_or_eq_neg_of_same_x hnsR hns
-    · rintro (rfl | rfl)
-      · exact ⟨⟨hQ_ne0, hQ_G⟩, rfl⟩
-      · refine ⟨⟨?_, hG.neg_mem hQ_G⟩, ?_⟩
-        · intro h0
-          apply hQ_ne0
-          simpa using congrArg Neg.neg h0
-        · rw [Affine.Point.neg_some]
-          rfl
-
-theorem veluXCoordSet_card_mul_two_add_one {A B : K}
-    {G : Finset (shortWeierstrassCurve A B).toAffine.Point}
-    (hG : IsOddOrderFiniteSubgroup G) :
-    2 * (veluXCoordSet G).card + 1 = G.card := by
-  have hmaps : ∀ Q ∈ G.erase 0, shortPointX Q ∈ veluXCoordSet G :=
-    fun Q hQ ↦ Finset.mem_image_of_mem shortPointX hQ
-  have hcard_fb := Finset.card_eq_sum_card_fiberwise hmaps
-  have hcard_er : (G.erase 0).card = ∑ a ∈ veluXCoordSet G, 2 := by
-    rw [hcard_fb]
-    refine Finset.sum_congr rfl fun a ha ↦ ?_
-    obtain ⟨b, hns, hne_neg, hfib⟩ := oddOrderSubgroup_fiber_eq_pair hG ha
-    rw [hfib, Finset.card_pair hne_neg]
-  rw [Finset.sum_const, smul_eq_mul, mul_comm] at hcard_er
-  have hG_er : (G.erase 0).card + 1 = G.card := Finset.card_erase_add_one hG.zero_mem
-  omega
-
-end UniversalVeluOrbitSum
 
 section TatePrimeIsogeniesAndTorsion
 
@@ -3047,7 +999,8 @@ theorem prod_one_sub_zeta_pow_mul_X {F : Type*} [Field F] [DecidableEq F]
   have hP_deg : P.natDegree ≤ ℓ := by
     refine (Polynomial.natDegree_prod_le (Finset.range ℓ) _).trans ?_
     refine (Finset.sum_le_sum fun k _ ↦
-      (natDegree_sub_le _ _).trans (max_le (by simp) (natDegree_C_mul_X_le _ 1 le_rfl))).trans ?_
+      (natDegree_sub_le _ _).trans (max_le (by simp)
+        (by simpa only [pow_one] using Polynomial.natDegree_C_mul_X_pow_le (ζ ^ k) 1))).trans ?_
     simp
   have hQ_deg : Q.natDegree ≤ ℓ :=
     (natDegree_sub_le _ _).trans (max_le (by simp) (by rw [natDegree_X_pow]))
@@ -3570,13 +1523,19 @@ theorem sum_erase_zero_tateShortX_zeta {q : K} (hq0 : 0 < ‖q‖) (hq1 : ‖q�
     have h1pT_eq : (1 : K) + T = (1 + t) ^ ℓ := by dsimp only [T]; ring
     have h1pt_ne0 : (1 : K) + t ≠ 0 := fun h0 ↦
       zero_ne_one (by
-        have hn := ultrametric_norm_one_add_eq_one_of_lt (ht_half.trans_lt (by norm_num))
+        have hn : ‖(1 : K) + t‖ = 1 := by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -t) (by simpa only [norm_neg] using
+              (show ‖t‖ < 1 from ht_half.trans_lt (by norm_num))))
         rwa [h0, norm_zero] at hn)
     have hv_not_pow : ∀ r : ℤ, (q ^ ℓ) ^ r * (1 + t) ^ ℓ ≠ 1 := by
       intro r hr
       rw [← h1pT_eq] at hr
       have h1pT_norm : ‖(1 : K) + T‖ = 1 :=
-        ultrametric_norm_one_add_eq_one_of_lt (hT_half.trans_lt (by norm_num))
+        by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -T) (by simpa only [norm_neg] using
+              (show ‖T‖ < 1 from hT_half.trans_lt (by norm_num))))
       have hqr_norm : ‖(q ^ ℓ) ^ r‖ = 1 := by
         have hn := congrArg norm hr
         rwa [norm_mul, h1pT_norm, mul_one, norm_one] at hn
@@ -4100,7 +2059,10 @@ theorem mu_orbit_tateShortXY {q : K} (hq0 : 0 < ‖q‖) (hq1 : ‖q‖ < 1)
         ((min_le_right _ _).trans (min_le_right _ _))))
     have h1pt_ne0 : (1 : K) + t ≠ 0 := fun h0 ↦
       zero_ne_one (by
-        have hn := ultrametric_norm_one_add_eq_one_of_lt (ht_half.trans_lt (by norm_num))
+        have hn : ‖(1 : K) + t‖ = 1 := by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -t) (by simpa only [norm_neg] using
+              (show ‖t‖ < 1 from ht_half.trans_lt (by norm_num))))
         rwa [h0, norm_zero] at hn)
     have hvt_pow : (v * (1 + t)) ^ ℓ = v ^ ℓ * (1 + T) := by
       dsimp only [T]; rw [mul_pow]; ring
@@ -4875,7 +2837,7 @@ theorem cyclicTateSubgroup_props [DecidableEq K] {q' : K} (hq'0 : 0 < ‖q'‖) 
         tateShortPoint_of_not_pow hq'0 hq'1 (u := g ^ k)
           (by simpa only [Units.val_pow_eq_pow_val] using hgk_not_pow hk1 hk_lt)
     rw [hφk_some] at hQx
-    dsimp only [shortPointX] at hQx
+    dsimp only [shortPointX, LocalReduction.nativeAffineCoordinates] at hQx
     rcases tateShortX_eq_of_eq hq'0 hq'1 (pow_ne_zero k g.ne_zero) u.ne_zero
       (hgk_not_pow hk1 hk_lt) hu0_not_pow hQx with ⟨m, hm⟩ | ⟨m, hm⟩
     · obtain ⟨r, hr⟩ := (tateShortPoint_eq_zero_iff hq'0 hq'1 (g ^ ℓ)).mp hg_pow
@@ -4928,7 +2890,7 @@ theorem cyclicTateSubgroup_props [DecidableEq K] {q' : K} (hq'0 : 0 < ‖q'‖) 
       (by simpa only [Units.val_pow_eq_pow_val] using hgk_not_pow (by omega) hk_lt)
     dsimp only [φ]
     rw [h1, h2]
-    simp only [shortPointX, Units.val_mul, Units.val_pow_eq_pow_val]
+    simp only [shortPointX, LocalReduction.nativeAffineCoordinates, Units.val_mul, Units.val_pow_eq_pow_val]
   · rw [hvY]
     change ∑ Q ∈ (Finset.range ℓ).image φ, _ = _
     rw [Finset.sum_image hφ_inj]
@@ -4942,7 +2904,7 @@ theorem cyclicTateSubgroup_props [DecidableEq K] {q' : K} (hq'0 : 0 < ‖q'‖) 
     have h1 := tateShortPoint_of_not_pow hq'0 hq'1 (u := g ^ k * u)
       (by simpa only [Units.val_mul, Units.val_pow_eq_pow_val] using hu_not_pow k hk_lt)
     rw [h1]
-    simp only [shortPointY, Units.val_mul, Units.val_pow_eq_pow_val]
+    simp only [shortPointY, LocalReduction.nativeAffineCoordinates, Units.val_mul, Units.val_pow_eq_pow_val]
 
 /-- Asymptotic norm growth `‖tateShortX (1 + T) q'‖ = (‖T‖ ^ 2)⁻¹` for small nonzero `T`,
 valid in all residue characteristics (including `2` and `3`). -/
@@ -5012,9 +2974,10 @@ theorem norm_tateShortX_one_add_eq_inv_sq {q' : K} (hq'1 : ‖q'‖ < 1) :
         _ = 1 / 2 := mul_div_cancel₀ (1 / 2) hCx_pos.ne'
     linarith
   have hn1 : ‖T ^ 2 * tateShortX (1 + T) q'‖ = 1 := by
-    have heq : T ^ 2 * tateShortX (1 + T) q' = 1 + (T ^ 2 * tateShortX (1 + T) q' - 1) := by ring
+    have heq : T ^ 2 * tateShortX (1 + T) q' = 1 - (1 - T ^ 2 * tateShortX (1 + T) q') := by ring
     rw [heq]
-    exact ultrametric_norm_one_add_eq_one_of_lt hdiff
+    apply norm_one_sub_eq_one_of_lt_one
+    rwa [norm_sub_rev]
   rw [norm_mul, norm_pow] at hn1
   exact eq_inv_of_mul_eq_one_right hn1
 
@@ -5129,11 +3092,14 @@ theorem veluA_B_Delta_muSubgroup [DecidableEq K] [IsAlgClosed K]
         have hdiv : (ℓ : K) * t + (T - (ℓ : K) * t) =
             ((ℓ : K) * t) * (1 + (T - (ℓ : K) * t) / ((ℓ : K) * t)) := by
           field_simp [mul_ne_zero hℓ_cast_ne0 ht_ne0]
-        rw [hdiv, norm_mul,
-          ultrametric_norm_one_add_eq_one_of_lt (by
-            rw [norm_div, div_lt_one (norm_pos_iff.mpr (mul_ne_zero hℓ_cast_ne0 ht_ne0))]
-            exact hlt),
-          mul_one]
+        have hsmall : ‖(T - (ℓ : K) * t) / ((ℓ : K) * t)‖ < 1 := by
+          rw [norm_div, div_lt_one (norm_pos_iff.mpr (mul_ne_zero hℓ_cast_ne0 ht_ne0))]
+          exact hlt
+        have hone : ‖(1 : K) + (T - (ℓ : K) * t) / ((ℓ : K) * t)‖ = 1 := by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -((T - (ℓ : K) * t) / ((ℓ : K) * t)))
+            (by simpa only [norm_neg] using hsmall))
+        rw [hdiv, norm_mul, hone, mul_one]
       rwa [norm_mul, norm_pow] at hn
     have hT_ne0 : T ≠ 0 := norm_pos_iff.mp (by rw [hT_norm]; exact mul_pos hℓ_norm_pos (pow_pos hq0 m))
     have hT_δx : ‖T‖ ≤ δ_x := by
@@ -5142,14 +3108,20 @@ theorem veluA_B_Delta_muSubgroup [DecidableEq K] [IsAlgClosed K]
         (IsUltrametricDist.norm_natCast_le_one K ℓ)).trans hm_δx.le
     have h1pt_ne0 : (1 : K) + t ≠ 0 := fun h0 ↦
       zero_ne_one (by
-        have hn := ultrametric_norm_one_add_eq_one_of_lt (ht_half.trans_lt (by norm_num))
+        have hn : ‖(1 : K) + t‖ = 1 := by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -t) (by simpa only [norm_neg] using
+              (show ‖t‖ < 1 from ht_half.trans_lt (by norm_num))))
         rwa [h0, norm_zero] at hn)
     have h1pT_eq : (1 : K) + T = (1 + t) ^ ℓ := by dsimp only [T]; ring
     have hv_not_pow : ∀ r : ℤ, (q ^ ℓ) ^ r * (1 + t) ^ ℓ ≠ 1 := by
       intro r hr
       rw [← h1pT_eq] at hr
       have h1pT_norm : ‖(1 : K) + T‖ = 1 :=
-        ultrametric_norm_one_add_eq_one_of_lt ((hT_δx.trans hδx_half).trans_lt (by norm_num))
+        by
+          simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+            (v := -T) (by simpa only [norm_neg] using
+              (show ‖T‖ < 1 from (hT_δx.trans hδx_half).trans_lt (by norm_num))))
       have hqr_norm : ‖(q ^ ℓ) ^ r‖ = 1 := by
         have hn := congrArg norm hr
         rwa [norm_mul, h1pT_norm, mul_one, norm_one] at hn
@@ -5521,7 +3493,7 @@ theorem shortMulPolys_eval_prime_torsion {F : Type*} [Field F] [CharZero F] [Dec
       have hns_j' : (shortWeierstrassCurve A B).toAffine.Nonsingular x₀ y_j := hx_eq ▸ hns_j
       have hjp' : j • P₀ = Affine.Point.some x₀ y_j hns_j' := by
         cases hx_eq; exact hjp
-      rcases shortPoint_eq_or_eq_neg_of_same_x hns₀ hns_j' with heq | hneg
+      rcases (Affine.Point.X_eq_iff (h₁ := hns₀) (h₂ := hns_j')).mp rfl with heq | hneg
       · apply hj_ne0 (j - 1) (by omega) (by omega)
         have hsum : (j - 1) • P₀ + P₀ = P₀ := by
           calc (j - 1) • P₀ + P₀ = (j - 1 + 1) • P₀ := by rw [add_nsmul, one_nsmul]
@@ -5893,7 +3865,9 @@ theorem tateShort_torsion_eq_grid_of_isAlgClosed [DecidableEq K] [IsAlgClosed K]
     have ht_half : ‖t‖ ≤ 1 / 2 := hm_δ.le.trans hδx0_half
     have ht_lt1 : ‖t‖ < 1 := ht_half.trans_lt (by norm_num)
     have ht_le1 : ‖t‖ ≤ 1 := ht_lt1.le
-    have h1pt_norm : ‖(1 : K) + t‖ = 1 := ultrametric_norm_one_add_eq_one_of_lt ht_lt1
+    have h1pt_norm : ‖(1 : K) + t‖ = 1 := by
+      simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+        (v := -t) (by simpa only [norm_neg] using ht_lt1))
     have h1pt_ne0 : (1 : K) + t ≠ 0 := norm_pos_iff.mp (by rw [h1pt_norm]; exact zero_lt_one)
     have hk_not_pow : ∀ {k : ℕ}, 1 ≤ k → k ≤ 2 * ℓ →
         ∀ r : ℤ, q ^ r * ((1 : K) + t) ^ k ≠ 1 := by
@@ -6192,7 +4166,7 @@ theorem tateShort_torsion_eq_grid_of_isAlgClosed [DecidableEq K] [IsAlgClosed K]
         | some x₂ y₂ hns₂ =>
           have hx_eq : x₂ = x₁ := hP₂.2
           subst hx_eq
-          rcases shortPoint_eq_or_eq_neg_of_same_x hns₁ hns₂ with heq | hneg
+          rcases (Affine.Point.X_eq_iff (h₁ := hns₁) (h₂ := hns₂)).mp rfl with heq | hneg
           · rw [← heq]; exact Finset.mem_insert_self _ _
           · have hneg' : Affine.Point.some x₂ y₂ hns₂ = -Affine.Point.some x₂ y₁ hns₁ := by
               rw [hneg, neg_neg]
@@ -6358,35 +4332,16 @@ end IsometricFunctoriality
 
 section HomothetyAndVeluBounds
 
-theorem shortHomothety_smul {F : Type*} [Field F] {A B A_s B_s : F} (u : Fˣ)
-    (hA : A_s = (u : F) ^ 4 * A) (hB : B_s = (u : F) ^ 6 * B) :
-    (⟨u⁻¹, 0, 0, 0⟩ : VariableChange F) • shortWeierstrassCurve A B =
-      shortWeierstrassCurve A_s B_s := by
-  ext <;>
-    simp [shortWeierstrassCurve, WeierstrassCurve.variableChange_a₁,
-      WeierstrassCurve.variableChange_a₂, WeierstrassCurve.variableChange_a₃,
-      WeierstrassCurve.variableChange_a₄, WeierstrassCurve.variableChange_a₆, hA, hB]
-
-/-- Pure homothety group isomorphism `(x_s, y_s) ↦ (u⁻² x_s, u⁻³ y_s)` from
-`shortWeierstrassCurve (u⁴ A) (u⁶ B)` to `shortWeierstrassCurve A B`. -/
-def shortHomothetyEquiv {F : Type*} [Field F] [DecidableEq F] (u : Fˣ) {A B A_s B_s : F}
-    (hA : A_s = (u : F) ^ 4 * A) (hB : B_s = (u : F) ^ 6 * B) :
-    (shortWeierstrassCurve A_s B_s).toAffine.Point ≃+
-      (shortWeierstrassCurve A B).toAffine.Point :=
-  (affineCurveEqPointEquiv (congrArg WeierstrassCurve.toAffine
-    (shortHomothety_smul u hA hB).symm)).trans
-    (variableChangePointEquiv (⟨u⁻¹, 0, 0, 0⟩ : VariableChange F) (shortWeierstrassCurve A B))
-
 theorem shortHomothetyEquiv_shortPointX {F : Type*} [Field F] [DecidableEq F] (u : Fˣ)
     {A B A_s B_s : F} (hA : A_s = (u : F) ^ 4 * A) (hB : B_s = (u : F) ^ 6 * B)
     (P : (shortWeierstrassCurve A_s B_s).toAffine.Point) :
     shortPointX (shortHomothetyEquiv u hA hB P) = ((u⁻¹ : Fˣ) : F) ^ 2 * shortPointX P := by
   cases P with
   | zero => simp [shortHomothetyEquiv, affineCurveEqPointEquiv, variableChangePointEquiv,
-      variableChangePointFun, shortPointX]
+      variableChangePointFun, shortPointX, LocalReduction.nativeAffineCoordinates]
   | some x y hns =>
     simp [shortHomothetyEquiv, affineCurveEqPointEquiv, variableChangePointEquiv,
-      variableChangePointFun, variableChangeX, shortPointX]
+      variableChangePointFun, variableChangeX, shortPointX, LocalReduction.nativeAffineCoordinates]
 
 theorem shortHomothetyEquiv_aut {F : Type*} [Field F] [DecidableEq F] (u : Fˣ)
     {A B A_s B_s : F} (hA : A_s = (u : F) ^ 4 * A) (hB : B_s = (u : F) ^ 6 * B)
@@ -6998,176 +4953,6 @@ end LocalKummerTransvection
 
 section GlobalTorsionAndOpenImage
 
-/-- `ℓ`-torsion subgroup `{P ∈ W(F) | ℓ • P = 0}` of an affine Weierstrass curve over a field `F`. -/
-def torsionAddSubgroup {F : Type*} [Field F] [DecidableEq F]
-    (W : WeierstrassCurve.Affine F) (ℓ : ℕ) : AddSubgroup W.Point where
-  carrier := {P | ℓ • P = 0}
-  zero_mem' := smul_zero ℓ
-  add_mem' {P Q} hP hQ := by
-    change ℓ • P = 0 at hP
-    change ℓ • Q = 0 at hQ
-    change ℓ • (P + Q) = 0
-    rw [smul_add, hP, hQ, add_zero]
-  neg_mem' {P} hP := by
-    change ℓ • P = 0 at hP
-    change ℓ • (-P) = 0
-    rw [smul_neg, hP, neg_zero]
-
-/-- `2 × 2` matrix attached to any additive endomorphism of `Fin 2 → ZMod ℓ` in the standard basis
-`e₀ = Pi.single 0 1`, `e₁ = Pi.single 1 1`. -/
-def addEndToMatrix {ℓ : ℕ} (f : (Fin 2 → ZMod ℓ) →+ (Fin 2 → ZMod ℓ)) :
-    Matrix (Fin 2) (Fin 2) (ZMod ℓ) :=
-  fun i j ↦ f (Pi.single j 1) i
-
-theorem addEnd_smul_zmod {ℓ : ℕ} [NeZero ℓ]
-    (f : (Fin 2 → ZMod ℓ) →+ (Fin 2 → ZMod ℓ)) (c : ZMod ℓ) (v : Fin 2 → ZMod ℓ) :
-    f (c • v) = c • f v := by
-  have hsmul : ∀ (w : Fin 2 → ZMod ℓ), c • w = c.val • w := fun w ↦ by
-    ext i
-    rw [Pi.smul_apply, Pi.smul_apply, smul_eq_mul, nsmul_eq_mul, ZMod.natCast_zmod_val]
-  rw [hsmul v, map_nsmul, ← hsmul (f v)]
-
-theorem addEndToMatrix_mulVec {ℓ : ℕ} [NeZero ℓ]
-    (f : (Fin 2 → ZMod ℓ) →+ (Fin 2 → ZMod ℓ)) (v : Fin 2 → ZMod ℓ) :
-    (addEndToMatrix f).mulVec v = f v := by
-  have hv : v = (v 0) • Pi.single 0 (1 : ZMod ℓ) + (v 1) • Pi.single 1 (1 : ZMod ℓ) := by
-    ext i; fin_cases i <;> simp
-  conv_rhs => rw [hv]
-  rw [map_add, addEnd_smul_zmod, addEnd_smul_zmod]
-  ext i
-  fin_cases i <;>
-    simp [addEndToMatrix, Matrix.mulVec, dotProduct, Fin.sum_univ_two, mul_comm]
-
-theorem addEndToMatrix_comp {ℓ : ℕ} [NeZero ℓ]
-    (f g : (Fin 2 → ZMod ℓ) →+ (Fin 2 → ZMod ℓ)) :
-    addEndToMatrix (f.comp g) = addEndToMatrix f * addEndToMatrix g := by
-  ext i j
-  have hm := congrFun (addEndToMatrix_mulVec f (g (Pi.single j 1))) i
-  dsimp only [addEndToMatrix, AddMonoidHom.comp_apply] at hm ⊢
-  rw [← hm]
-  simp only [Matrix.mul_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  rfl
-
-theorem addEndToMatrix_id {ℓ : ℕ} [NeZero ℓ] :
-    addEndToMatrix (AddMonoidHom.id (Fin 2 → ZMod ℓ)) = 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [addEndToMatrix]
-
-/-- `GL(2, ZMod ℓ)` element attached to any additive automorphism of `Fin 2 → ZMod ℓ`. -/
-def addEquivToGL {ℓ : ℕ} [NeZero ℓ] (e : (Fin 2 → ZMod ℓ) ≃+ (Fin 2 → ZMod ℓ)) :
-    Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ) where
-  val := addEndToMatrix e.toAddMonoidHom
-  inv := addEndToMatrix e.symm.toAddMonoidHom
-  val_inv := by
-    rw [← addEndToMatrix_comp]
-    have hc : e.toAddMonoidHom.comp e.symm.toAddMonoidHom = AddMonoidHom.id _ :=
-      AddMonoidHom.ext fun v ↦ e.apply_symm_apply v
-    rw [hc, addEndToMatrix_id]
-  inv_val := by
-    rw [← addEndToMatrix_comp]
-    have hc : e.symm.toAddMonoidHom.comp e.toAddMonoidHom = AddMonoidHom.id _ :=
-      AddMonoidHom.ext fun v ↦ e.symm_apply_apply v
-    rw [hc, addEndToMatrix_id]
-
-/-- Covariant action of `σ ∈ GQ` on the `ℓ`-torsion subgroup `W(qbar)[ℓ]`. -/
-def galTorsionAut (W : WeierstrassCurve ℚ) (ℓ : ℕ) (σ : GQ) :
-    torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ ≃+
-      torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ where
-  toFun P := ⟨Affine.Point.map σ.toAlgHom P.1, by
-    change ℓ • Affine.Point.map σ.toAlgHom P.1 = 0
-    rw [← map_nsmul, P.2, map_zero]⟩
-  invFun P := ⟨Affine.Point.map σ.symm.toAlgHom P.1, by
-    change ℓ • Affine.Point.map σ.symm.toAlgHom P.1 = 0
-    rw [← map_nsmul, P.2, map_zero]⟩
-  left_inv := by
-    rintro ⟨P, _⟩
-    apply Subtype.ext
-    cases P with
-    | zero =>
-      change Affine.Point.map σ.symm.toAlgHom (Affine.Point.map σ.toAlgHom 0) = 0
-      simp
-    | some x y hns => simp [Affine.Point.map_some]
-  right_inv := by
-    rintro ⟨P, _⟩
-    apply Subtype.ext
-    cases P with
-    | zero =>
-      change Affine.Point.map σ.toAlgHom (Affine.Point.map σ.symm.toAlgHom 0) = 0
-      simp
-    | some x y hns => simp [Affine.Point.map_some]
-  map_add' P Q := by
-    apply Subtype.ext
-    exact map_add (Affine.Point.map σ.toAlgHom) P.1 Q.1
-
-/-- Canonical `GL(2, ZMod ℓ)` Galois representation attached to any basis isomorphism
-`Ψ : (Fin 2 → ZMod ℓ) ≃+ W(qbar)[ℓ]`. -/
-def galoisTorsionRep {W : WeierstrassCurve ℚ} {ℓ : ℕ} [NeZero ℓ]
-    (Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ) :
-    GQ →* Matrix.GeneralLinearGroup (Fin 2) (ZMod ℓ) where
-  toFun σ := addEquivToGL (Ψ.trans ((galTorsionAut W ℓ σ).trans Ψ.symm))
-  map_one' := by
-    ext i j
-    have h1 : (Ψ.trans ((galTorsionAut W ℓ 1).trans Ψ.symm)).toAddMonoidHom =
-        AddMonoidHom.id _ := by
-      apply AddMonoidHom.ext
-      intro v
-      have hid : galTorsionAut W ℓ 1 (Ψ v) = Ψ v := by
-        rcases hΨv : Ψ v with ⟨P_pt, hP_t⟩
-        apply Subtype.ext
-        cases P_pt with
-        | zero =>
-          change Affine.Point.map (1 : GQ).toAlgHom 0 = 0
-          exact Affine.Point.map_zero _
-        | some x y hns =>
-          change Affine.Point.map (1 : GQ).toAlgHom (Affine.Point.some x y hns) =
-            Affine.Point.some x y hns
-          rw [Affine.Point.map_some]
-          rfl
-      change Ψ.symm (galTorsionAut W ℓ 1 (Ψ v)) = v
-      rw [hid, Ψ.symm_apply_apply]
-    change addEndToMatrix (Ψ.trans ((galTorsionAut W ℓ 1).trans Ψ.symm)).toAddMonoidHom i j =
-      (1 : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) i j
-    rw [h1]
-    exact congrFun (congrFun addEndToMatrix_id i) j
-  map_mul' σ τ := by
-    ext i j
-    change addEndToMatrix (Ψ.trans ((galTorsionAut W ℓ (σ * τ)).trans Ψ.symm)).toAddMonoidHom i j =
-      (addEndToMatrix (Ψ.trans ((galTorsionAut W ℓ σ).trans Ψ.symm)).toAddMonoidHom *
-        addEndToMatrix (Ψ.trans ((galTorsionAut W ℓ τ).trans Ψ.symm)).toAddMonoidHom) i j
-    rw [← addEndToMatrix_comp]
-    congr 2
-    apply AddMonoidHom.ext
-    intro v
-    have hmul_pt : galTorsionAut W ℓ (σ * τ) (Ψ v) =
-        galTorsionAut W ℓ σ (galTorsionAut W ℓ τ (Ψ v)) := by
-      rcases hΨv : Ψ v with ⟨P_pt, hP_t⟩
-      apply Subtype.ext
-      cases P_pt with
-      | zero =>
-        change Affine.Point.map (σ * τ).toAlgHom 0 =
-          Affine.Point.map σ.toAlgHom (Affine.Point.map τ.toAlgHom 0)
-        simp
-      | some x y hns =>
-        change Affine.Point.map (σ * τ).toAlgHom (Affine.Point.some x y hns) =
-          Affine.Point.map σ.toAlgHom
-            (Affine.Point.map τ.toAlgHom (Affine.Point.some x y hns))
-        rw [Affine.Point.map_some, Affine.Point.map_some, Affine.Point.map_some]
-        rfl
-    change Ψ.symm (galTorsionAut W ℓ (σ * τ) (Ψ v)) =
-      Ψ.symm (galTorsionAut W ℓ σ (Ψ (Ψ.symm (galTorsionAut W ℓ τ (Ψ v)))))
-    rw [Ψ.apply_symm_apply, hmul_pt]
-
-theorem galoisTorsionRep_mulVec_iff {W : WeierstrassCurve ℚ} {ℓ : ℕ} [NeZero ℓ]
-    (Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ)
-    (σ : GQ) (v v' : Fin 2 → ZMod ℓ) :
-    (galoisTorsionRep Ψ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)).mulVec v = v' ↔
-      Affine.Point.map σ.toAlgHom (Ψ v).1 = (Ψ v').1 := by
-  change (addEndToMatrix (Ψ.trans ((galTorsionAut W ℓ σ).trans Ψ.symm)).toAddMonoidHom).mulVec v = v' ↔ _
-  rw [addEndToMatrix_mulVec]
-  change Ψ.symm (galTorsionAut W ℓ σ (Ψ v)) = v' ↔ _
-  rw [AddEquiv.symm_apply_eq, Subtype.ext_iff]
-  rfl
-
 theorem weierstrass_j_congr {F : Type*} [Field F] {W₁ W₂ : WeierstrassCurve F}
     [W₁.IsElliptic] [W₂.IsElliptic] (h : W₁ = W₂) : W₁.j = W₂.j := by
   subst h; rfl
@@ -7201,72 +4986,17 @@ theorem mem_range_qbar_algHom_of_isAlgebraic {p : ℕ} [Fact p.Prime]
     eval_sub, eval_X, eval_C] at hzero
   exact ⟨z, (sub_eq_zero.mp hzero).symm⟩
 
-@[simp] private theorem affineCurveEqPointEquiv_some {F : Type*} [Field F] [DecidableEq F]
-    {W₁ W₂ : WeierstrassCurve.Affine F} (h : W₁ = W₂) (x y : F) (hns : W₁.Nonsingular x y) :
-    affineCurveEqPointEquiv h (Affine.Point.some x y hns) =
-      Affine.Point.some x y (h ▸ hns) := rfl
-
-@[simp] private theorem affineCurveEqPointEquiv_symm_some {F : Type*} [Field F] [DecidableEq F]
-    {W₁ W₂ : WeierstrassCurve.Affine F} (h : W₁ = W₂) (x y : F) (hns : W₂.Nonsingular x y) :
-    (affineCurveEqPointEquiv h).symm (Affine.Point.some x y hns) =
-      Affine.Point.some x y (h.symm ▸ hns) := rfl
-
-private theorem shortInt_nonsingular_map {L : Type*} [Field L] (f : qbar →+* L)
-    {A_Z B_Z : ℤ} {x y : qbar}
-    (hns : (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine.Nonsingular x y) :
-    (shortWeierstrassCurve (A_Z : L) (B_Z : L)).toAffine.Nonsingular (f x) (f y) := by
-  rw [WeierstrassCurve.Affine.nonsingular_iff', WeierstrassCurve.Affine.equation_iff] at hns ⊢
-  dsimp only [shortWeierstrassCurve] at hns ⊢
-  refine ⟨?_, ?_⟩
-  · have he := congrArg f hns.1
-    simpa only [map_sub, map_add, map_mul, map_pow, map_intCast, map_zero] using he
-  · rcases hns.2 with hdx | hdy
-    · left; intro h0; apply hdx; apply f.injective
-      simpa only [map_sub, map_add, map_mul, map_pow, map_ofNat, map_intCast, map_zero] using h0
-    · right; intro h0; apply hdy; apply f.injective
-      simpa only [map_add, map_mul, map_ofNat, map_zero] using h0
-
-private noncomputable def mapShortPointAlgHom {L : Type*} [Field L] [DecidableEq L] [Algebra ℚ L]
-    (A_Z B_Z : ℤ) (j : qbar →ₐ[ℚ] L) :
-    (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine.Point →+
-      (shortWeierstrassCurve (A_Z : L) (B_Z : L)).toAffine.Point :=
-  (affineCurveEqPointEquiv (by
-    ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-      Affine.baseChange (shortWeierstrassCurve (A_Z : ℚ) (B_Z : ℚ)).toAffine L =
-        (shortWeierstrassCurve (A_Z : L) (B_Z : L)).toAffine)).toAddMonoidHom.comp
-    ((Affine.Point.map (W' := (shortWeierstrassCurve (A_Z : ℚ) (B_Z : ℚ)).toAffine) j).comp
-      (affineCurveEqPointEquiv (by
-        ext <;> simp [Affine.baseChange, shortWeierstrassCurve] :
-          Affine.baseChange (shortWeierstrassCurve (A_Z : ℚ) (B_Z : ℚ)).toAffine qbar =
-            (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine)).symm.toAddMonoidHom)
-
-private theorem mapShortPointAlgHom_some {L : Type*} [Field L] [DecidableEq L] [Algebra ℚ L]
-    (A_Z B_Z : ℤ) (j : qbar →ₐ[ℚ] L) (x y : qbar)
-    (hns : (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine.Nonsingular x y) :
-    mapShortPointAlgHom A_Z B_Z j (Affine.Point.some x y hns) =
-      Affine.Point.some (j x) (j y) (shortInt_nonsingular_map j.toRingHom hns) := by
-  dsimp only [mapShortPointAlgHom, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom]
-  rw [affineCurveEqPointEquiv_symm_some, Affine.Point.map_some, affineCurveEqPointEquiv_some]
-
-private theorem mapShortPointAlgHom_injective {L : Type*} [Field L] [DecidableEq L] [Algebra ℚ L]
-    (A_Z B_Z : ℤ) (j : qbar →ₐ[ℚ] L) :
-    Function.Injective (mapShortPointAlgHom A_Z B_Z j) := by
-  intro P Q hPQ
-  dsimp only [mapShortPointAlgHom, AddMonoidHom.comp_apply, AddEquiv.coe_toAddMonoidHom] at hPQ
-  exact (affineCurveEqPointEquiv _).symm.injective
-    (Affine.Point.map_injective j ((affineCurveEqPointEquiv _).injective hPQ))
-
 private theorem shortPointX_mapShortPointAlgHom {L : Type*} [Field L] [DecidableEq L] [Algebra ℚ L]
     (A_Z B_Z : ℤ) (j : qbar →ₐ[ℚ] L)
     (P : (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine.Point) :
-    shortPointX (mapShortPointAlgHom A_Z B_Z j P) = j (shortPointX P) := by
+    shortPointX (mapShortPointRingHom A_Z B_Z j.toRingHom P) = j (shortPointX P) := by
   cases P with
   | zero =>
-    change shortPointX (mapShortPointAlgHom A_Z B_Z j 0) = j 0
+    change shortPointX (mapShortPointRingHom A_Z B_Z j.toRingHom 0) = j 0
     rw [map_zero, map_zero]
     rfl
   | some x y hns =>
-    rw [mapShortPointAlgHom_some]
+    rw [mapShortPointRingHom_some]
     rfl
 
 private noncomputable def shortIntegralPointEquiv (W : WeierstrassCurve ℚ) :
@@ -7288,15 +5018,15 @@ private theorem map_shortIntegralPointEquiv (W : WeierstrassCurve ℚ) (σ : GQ)
       (shortIntegralA W : qbar) (shortIntegralB W : qbar)).toAffine.Point) :
     Affine.Point.map σ.toAlgHom (shortIntegralPointEquiv W Q) =
       shortIntegralPointEquiv W
-        (mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) σ.toAlgHom Q) := by
+        (mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) σ.toAlgHom.toRingHom Q) := by
   cases Q with
   | zero =>
     change Affine.Point.map σ.toAlgHom (shortIntegralPointEquiv W 0) =
       shortIntegralPointEquiv W
-        (mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) σ.toAlgHom 0)
+        (mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) σ.toAlgHom.toRingHom 0)
     rw [map_zero, map_zero, map_zero, map_zero]
   | some x y hns =>
-    rw [mapShortPointAlgHom_some]
+    rw [mapShortPointRingHom_some]
     dsimp only [shortIntegralPointEquiv, AddEquiv.trans_apply]
     rw [map_baseChangeVariableChangePointEquiv]
     congr 1
@@ -7343,11 +5073,11 @@ private theorem adelic_velu_integer_contradiction
     obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp hb
     obtain ⟨x, y, hns, hax, htors⟩ := hSμ_tors_pts a ha
     rw [hax]
-    have hns_q := shortInt_nonsingular_map j_q hns
+    have hns_q := shortNonsingular_map j_q hns
     have htors_q : ℓ • Affine.Point.some (j_q x) (j_q y) hns_q = 0 := by
-      have hpt : mapShortPointAlgHom A_Z B_Z j_q.toRatAlgHom (Affine.Point.some x y hns) =
+      have hpt : mapShortPointRingHom A_Z B_Z j_q (Affine.Point.some x y hns) =
           Affine.Point.some (j_q x) (j_q y) hns_q :=
-        mapShortPointAlgHom_some A_Z B_Z j_q.toRatAlgHom x y hns
+        mapShortPointRingHom_some A_Z B_Z j_q x y hns
       rw [← hpt, ← map_nsmul, htors, map_zero]
     by_cases hq_eq_ℓ : q_pr = ℓ
     · subst hq_eq_ℓ
@@ -7423,11 +5153,11 @@ private theorem adelic_velu_integer_contradiction
     obtain ⟨x, y, hns, hax, htors⟩ := hSμ_tors_pts a ha
     rw [hax]
     change ‖qbar.val x‖ ≤ _
-    have hns_C := shortInt_nonsingular_map qbar.val.toRingHom hns
+    have hns_C := shortNonsingular_map qbar.val.toRingHom hns
     have htors_C : ℓ • Affine.Point.some (qbar.val x) (qbar.val y) hns_C = 0 := by
-      have hpt : mapShortPointAlgHom A_Z B_Z qbar.val (Affine.Point.some x y hns) =
+      have hpt : mapShortPointRingHom A_Z B_Z qbar.val.toRingHom (Affine.Point.some x y hns) =
           Affine.Point.some (qbar.val x) (qbar.val y) hns_C :=
-        mapShortPointAlgHom_some A_Z B_Z qbar.val x y hns
+        mapShortPointRingHom_some A_Z B_Z qbar.val.toRingHom x y hns
       rw [← hpt, ← map_nsmul, htors, map_zero]
     exact (archimedean_torsion_norm_le Complex.norm_natCast hns_C hℓ.one_lt.le htors_C).1
   have hΔ_C_le := archimedean_norm_veluDelta_le
@@ -7603,7 +5333,9 @@ private theorem shortMulPoly_rat_ne_zero
   have ht₀_ne0 : t₀ ≠ 0 := pow_ne_zero m₀ (norm_pos_iff.mp hq_cp0)
   have ht₀_pos : 0 < ‖t₀‖ := norm_pos_iff.mpr ht₀_ne0
   have ht₀_lt1 : ‖t₀‖ < 1 := by rw [norm_pow]; linarith
-  have h1pt₀_norm : ‖(1 : ℂ_[p]) + t₀‖ = 1 := ultrametric_norm_one_add_eq_one_of_lt ht₀_lt1
+  have h1pt₀_norm : ‖(1 : ℂ_[p]) + t₀‖ = 1 := by
+    simpa only [sub_neg_eq_add] using (norm_one_sub_eq_one_of_lt_one
+      (v := -t₀) (by simpa only [norm_neg] using ht₀_lt1))
   have h1pt₀_ne0 : (1 : ℂ_[p]) + t₀ ≠ 0 := norm_pos_iff.mp (by rw [h1pt₀_norm]; norm_num)
   have hk_np : ∀ {k : ℕ}, 1 ≤ k → k ≤ 2 * ℓ →
       ∀ r : ℤ, q_cp ^ r * ((1 : ℂ_[p]) + t₀) ^ k ≠ 1 := by
@@ -7723,7 +5455,7 @@ private theorem exists_shortIntegral_torsion_basis
       (Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ),
       (∀ v : Fin 2 → ZMod ℓ, (Ψ v).1 = shortIntegralPointEquiv W (Ψ_int_short v).1) ∧
       (∀ v : Fin 2 → ZMod ℓ,
-        mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) ι_cp (Ψ_int_short v).1 =
+        mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom (Ψ_int_short v).1 =
           shortHomothetyEquiv u_cp hAs_hom hBs_hom
             (tateShortTorsionGridHom hq_cp0 hq_cp1
               (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow v)) ∧
@@ -7738,10 +5470,10 @@ private theorem exists_shortIntegral_torsion_basis
   let Φ_grid := tateShortTorsionGridHom hq_cp0 hq_cp1
     (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow
   have hV_rat_ne0 := shortMulPoly_rat_ne_zero hℓ hq_cp0 hq_cp1 u_cp hAs_hom hBs_hom
-  have hmap_ι_inj := mapShortPointAlgHom_injective A_Z B_Z ι_cp
+  have hmap_ι_inj := mapShortPointRingHom_injective A_Z B_Z ι_cp.toRingHom
   have hmap_ι_surj_tors : ∀ P : (shortWeierstrassCurve (A_Z : ℂ_[p]) (B_Z : ℂ_[p])).toAffine.Point,
       ℓ • P = 0 → ∃ Q : (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine.Point,
-        ℓ • Q = 0 ∧ mapShortPointAlgHom A_Z B_Z ι_cp Q = P := by
+        ℓ • Q = 0 ∧ mapShortPointRingHom A_Z B_Z ι_cp.toRingHom Q = P := by
     intro P hP_tors
     cases P with
     | zero => exact ⟨0, smul_zero ℓ, map_zero _⟩
@@ -7787,8 +5519,8 @@ private theorem exists_shortIntegral_torsion_basis
           have hm := congrArg ι_cp h0
           simpa only [map_add, map_mul, map_ofNat, map_zero] using hm
       let Q := Affine.Point.some x_q y_q hns_q
-      have hmap_Q : mapShortPointAlgHom A_Z B_Z ι_cp Q = Affine.Point.some x_c y_c hns_c := by
-        rw [mapShortPointAlgHom_some, Affine.Point.some.injEq]
+      have hmap_Q : mapShortPointRingHom A_Z B_Z ι_cp.toRingHom Q = Affine.Point.some x_c y_c hns_c := by
+        rw [mapShortPointRingHom_some, Affine.Point.some.injEq]
         exact ⟨hx_q, hy_q⟩
       refine ⟨Q, hmap_ι_inj ?_, hmap_Q⟩
       rw [map_nsmul, hmap_Q, hP_tors, map_zero]
@@ -7815,8 +5547,8 @@ private theorem exists_shortIntegral_torsion_basis
   let map_ι_tors :
       torsionAddSubgroup (shortWeierstrassCurve (A_Z : qbar) (B_Z : qbar)).toAffine ℓ →+
       torsionAddSubgroup (shortWeierstrassCurve (A_Z : ℂ_[p]) (B_Z : ℂ_[p])).toAffine ℓ :=
-    { toFun := fun Q ↦ ⟨mapShortPointAlgHom A_Z B_Z ι_cp Q.1, by
-        change ℓ • mapShortPointAlgHom A_Z B_Z ι_cp Q.1 = 0
+    { toFun := fun Q ↦ ⟨mapShortPointRingHom A_Z B_Z ι_cp.toRingHom Q.1, by
+        change ℓ • mapShortPointRingHom A_Z B_Z ι_cp.toRingHom Q.1 = 0
         rw [← map_nsmul, Q.2, map_zero]⟩
       map_zero' := Subtype.ext (map_zero _)
       map_add' := fun Q₁ Q₂ ↦ Subtype.ext (map_add _ Q₁.1 Q₂.1) }
@@ -7871,8 +5603,8 @@ private theorem exists_local_kummer_transvection_on_basis
     (Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ)
     (hΨ_def : ∀ v : Fin 2 → ZMod ℓ, (Ψ v).1 = shortIntegralPointEquiv W (Ψ_int_short v).1)
     (hΨ_map_ι : ∀ v : Fin 2 → ZMod ℓ,
-      mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W)
-          (((algebraMap (Qpbar p) ℂ_[p]).comp ι).toRatAlgHom) (Ψ_int_short v).1 =
+      mapShortPointRingHom (shortIntegralA W) (shortIntegralB W)
+          ((algebraMap (Qpbar p) ℂ_[p]).comp ι) (Ψ_int_short v).1 =
         shortHomothetyEquiv u_cp hAs_hom hBs_hom
           (tateShortTorsionGridHom hq_cp0 hq_cp1
             (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow v)) :
@@ -7880,6 +5612,12 @@ private theorem exists_local_kummer_transvection_on_basis
       galoisTorsionRep Ψ σ_trans = sl2ToGL (upperTransvection (1 : ZMod ℓ)) := by
   have : Fact (1 < ℓ) := ⟨hℓ.one_lt⟩
   let ι_cp : qbar →ₐ[ℚ] ℂ_[p] := ((algebraMap (Qpbar p) ℂ_[p]).comp ι).toRatAlgHom
+  change ∀ v : Fin 2 → ZMod ℓ,
+      mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom
+          (Ψ_int_short v).1 =
+        shortHomothetyEquiv u_cp hAs_hom hBs_hom
+          (tateShortTorsionGridHom hq_cp0 hq_cp1
+            (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow v) at hΨ_map_ι
   have hnot_p_dvd_ℓ : ¬ p ∣ ℓ := fun hdvd ↦
     hℓ_ne_p ((Nat.prime_dvd_prime_iff_eq hp.out hℓ).mp hdvd).symm
   have hζ_mem_unram : ζ_qp ∈ unram p := root_mem_unram hnot_p_dvd_ℓ hζ_qp_pow
@@ -7937,19 +5675,19 @@ private theorem exists_local_kummer_transvection_on_basis
     (map_tateShortB aut_g.toRingHom haut_g_iso hq_cp1).trans (congrArg tateShortB haut_g_qcp)
   have hmap_ι_gal_trans : ∀ Q : (shortWeierstrassCurve
         (shortIntegralA W : qbar) (shortIntegralB W : qbar)).toAffine.Point,
-      mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) ι_cp
-        (mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) σ_trans.toAlgHom Q) =
+      mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom
+        (mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) σ_trans.toAlgHom.toRingHom Q) =
         shortPointAutMap aut_g haut_g_AZ haut_g_BZ
-          (mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) ι_cp Q) := by
+          (mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom Q) := by
     intro Q
     cases Q with
     | zero =>
-      change mapShortPointAlgHom _ _ ι_cp (mapShortPointAlgHom _ _ σ_trans.toAlgHom 0) =
-        shortPointAutMap aut_g haut_g_AZ haut_g_BZ (mapShortPointAlgHom _ _ ι_cp 0)
+      change mapShortPointRingHom _ _ ι_cp.toRingHom (mapShortPointRingHom _ _ σ_trans.toAlgHom.toRingHom 0) =
+        shortPointAutMap aut_g haut_g_AZ haut_g_BZ (mapShortPointRingHom _ _ ι_cp.toRingHom 0)
       rw [map_zero, map_zero]
       rfl
     | some x y hns =>
-      rw [mapShortPointAlgHom_some, mapShortPointAlgHom_some, mapShortPointAlgHom_some]
+      rw [mapShortPointRingHom_some, mapShortPointRingHom_some, mapShortPointRingHom_some]
       dsimp only [shortPointAutMap]
       rw [Affine.Point.some.injEq]
       exact ⟨(haut_g_ι x).symm, (haut_g_ι y).symm⟩
@@ -7960,7 +5698,7 @@ private theorem exists_local_kummer_transvection_on_basis
     intro v v' huv
     rw [galoisTorsionRep_mulVec_iff, hΨ_def, hΨ_def, map_shortIntegralPointEquiv]
     congr 1
-    apply mapShortPointAlgHom_injective (shortIntegralA W) (shortIntegralB W) ι_cp
+    apply mapShortPointRingHom_injective (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom
     rw [hmap_ι_gal_trans, hΨ_map_ι, hΨ_map_ι,
       shortHomothetyEquiv_aut u_cp hAs_hom hBs_hom aut_g haut_g_AZ haut_g_BZ
         haut_g_As haut_g_Bs haut_g_ucp]
@@ -8014,7 +5752,7 @@ private theorem exists_global_velu_non_borel_on_basis
     (Ψ : (Fin 2 → ZMod ℓ) ≃+ torsionAddSubgroup (Affine.baseChange W.toAffine qbar) ℓ)
     (hΨ_def : ∀ v : Fin 2 → ZMod ℓ, (Ψ v).1 = shortIntegralPointEquiv W (Ψ_int_short v).1)
     (hΨ_map_ι : ∀ v : Fin 2 → ZMod ℓ,
-      mapShortPointAlgHom (shortIntegralA W) (shortIntegralB W) ι_cp (Ψ_int_short v).1 =
+      mapShortPointRingHom (shortIntegralA W) (shortIntegralB W) ι_cp.toRingHom (Ψ_int_short v).1 =
         shortHomothetyEquiv u_cp hAs_hom hBs_hom
           (tateShortTorsionGridHom hq_cp0 hq_cp1
             (ζ := ζ_cp) (q_rt := q_rt_cp) hζ_cp_pow hqrt_cp_pow v))
@@ -8032,7 +5770,7 @@ private theorem exists_global_velu_non_borel_on_basis
   simp only [not_exists, ne_eq, not_not] at hno_move
   let P₀_qb := (Ψ_int_short ![1, 0]).1
   have hP₀_tors : ℓ • P₀_qb = 0 := (Ψ_int_short ![1, 0]).2
-  have hP₀_map_ι : mapShortPointAlgHom A_Z B_Z ι_cp P₀_qb =
+  have hP₀_map_ι : mapShortPointRingHom A_Z B_Z ι_cp.toRingHom P₀_qb =
       shortHomothetyEquiv u_cp hAs_hom hBs_hom (tateShortPoint hq_cp0 hq_cp1 ζ_cp) := by
     have hm := hΨ_map_ι ![1, 0]
     dsimp only [A_Z, B_Z, P₀_qb, tateShortTorsionGridHom, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
@@ -8041,7 +5779,7 @@ private theorem exists_global_velu_non_borel_on_basis
   let S_μ_qb : Finset qbar :=
     ((Finset.range ℓ).erase 0).image (fun k : ℕ ↦ shortPointX (k • P₀_qb))
   have hgal_P₀ : ∀ σ : GQ,
-      mapShortPointAlgHom A_Z B_Z σ.toAlgHom P₀_qb =
+      mapShortPointRingHom A_Z B_Z σ.toAlgHom.toRingHom P₀_qb =
         ((galoisTorsionRep Ψ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 0 0).val • P₀_qb := by
     intro σ
     set a_σ := (galoisTorsionRep Ψ σ : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) 0 0
@@ -8114,7 +5852,7 @@ private theorem exists_global_velu_non_borel_on_basis
       exact ((tateShortPoint_eq_zero_iff hq_cp0 hq_cp1 1).mpr ⟨0, by simp⟩).symm
     | succ j ih => rw [succ_nsmul, ih, pow_succ, tateShortPoint_mul]
   have hk_tate : ∀ k : ℕ,
-      mapShortPointAlgHom A_Z B_Z ι_cp (k • P₀_qb) =
+      mapShortPointRingHom A_Z B_Z ι_cp.toRingHom (k • P₀_qb) =
         shortHomothetyEquiv u_cp hAs_hom hBs_hom
           (tateShortPoint hq_cp0 hq_cp1 (ζ_cp ^ k)) := fun k ↦ by
     rw [map_nsmul, hP₀_map_ι, ← map_nsmul, hpow_tate]
@@ -8201,7 +5939,7 @@ private theorem exists_global_velu_non_borel_on_basis
     have hk_lt : k < ℓ := Finset.mem_range.mp (Finset.mem_erase.mp hk).2
     have hkP_ne0 : k • P₀_qb ≠ 0 := by
       intro h0
-      have hk_cp0 : mapShortPointAlgHom A_Z B_Z ι_cp (k • P₀_qb) = 0 := by rw [h0, map_zero]
+      have hk_cp0 : mapShortPointRingHom A_Z B_Z ι_cp.toRingHom (k • P₀_qb) = 0 := by rw [h0, map_zero]
       rw [hk_tate k] at hk_cp0
       exact hk_ne_zero_of_lt hk0 hk_lt
         ((shortHomothetyEquiv u_cp hAs_hom hBs_hom).injective (hk_cp0.trans (map_zero _).symm))
