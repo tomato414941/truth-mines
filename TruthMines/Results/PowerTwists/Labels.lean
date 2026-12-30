@@ -2,6 +2,8 @@ module
 
 public import TruthMines.Results.PowerTwists.Statement
 public import TruthMines.Results.PowerTwists.Classes
+public import TruthMines.Results.RationalTwists.Binary
+public import TruthMines.Results.IntegralTwists.Strips
 
 /-!
 # Signed and absolute twist labels

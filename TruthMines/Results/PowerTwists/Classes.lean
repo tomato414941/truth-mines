@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.RationalTwists.Results
+public import TruthMines.Core.NumberTheory.PowerFree.ExactExtraction
+import Mathlib.Algebra.Order.Ring.Rat
 
 /-!
 # Power classes of rational values
@@ -18,8 +19,6 @@ open scoped Classical Topology
 noncomputable section
 
 namespace PowerTwists
-
-open RationalTwists
 
 /-- Equality up to multiplication by a positive rational m-th power. -/
 def Related (m : ℕ) (u v : ℚ) : Prop := ∃ t : ℚ, 0 < t ∧ u = v * t^m

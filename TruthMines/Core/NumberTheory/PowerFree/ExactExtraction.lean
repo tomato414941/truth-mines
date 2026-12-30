@@ -139,8 +139,8 @@ lemma square_divides (hy : 0 < y) (ha : Exact 2 y a) (hv : v^2 ∣ a) : v ∣ y 
     simp only [zero_pow (by decide : 2 ≠ 0),zero_dvd_iff] at hv
     exact hb hv
   have hf : Squarefree b := (free_two b).mp ((exact_mul hy).mp ha)
-  apply (Nat.factorization_prime_le_iff_dvd hv' hy.ne').mp
-  intro l _
+  apply (Nat.factorization_le_iff_dvd hv' hy.ne').mp
+  intro l
   have h := (Nat.factorization_le_iff_dvd (pow_ne_zero _ hv') hb).mpr hv l
   have hh := hf.natFactorization_le_one l
   rw [Nat.factorization_mul (by positivity) hb',Nat.factorization_pow,Nat.factorization_pow] at h
