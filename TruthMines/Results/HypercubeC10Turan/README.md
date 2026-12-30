@@ -36,3 +36,13 @@ In particular (`Main.lean`, `Questions.lean`):
    * Evaluates an integer test function scaled by `S² = 65536` (`DENOM = 96 · 65536 = 6,291,456`, `TARGET_NUM = 1,698,693`) combining a rank-4 `Q₁ → Q₂` block (`D₁ = 3,900,509`) and a rank-7 `Q₂ → Q₃` block across all 6 `Q₂` isomorphism classes (`765` clean extension rows, `D₂ = 1,122,558`), verified via `TruthMines.Results.KroneckerSDP`.
    * Across all `1,969` `P₅`-clean `Q₃` subgraphs (`80` `Aut(Q₃)` orbits: `24` pruned immediately by `8 · ub ≤ 1,698,693`, `56` surviving canonical roots), verifies every `B₅`-free clean `Q₄` assembly via `decide +kernel` using depth-4 unpacked `OctArray` tables, a pure-GMP `B₅` trie, and 2D `(XMin, XMax)` face bucketing.
 4. **`Aut(Q₄)` invariance, soundness, and `Qₙ` averaging (`Geometry.lean`, `Sound.lean`, `Averaging.lean`, `Main.lean`, `Questions.lean`)**: Establishes full `Aut(Q₄)` symmetry, adds penalty `G_DIRTY = 486,807,195` on dirty subcubes, averages over all `OrientedSubcube 4 n`, and derives the `Filter.limsup` separation `π_□(C₁₀) < π_□(C₆)`.
+
+
+### Shared implementation
+
+The graph, oriented-subcube, mask/automorphism geometry and incidence/Gram
+averaging proofs now import [Core/Combinatorics/Hypercube](../../Core/Combinatorics/Hypercube/README.md).
+The exact zero-Mathlib packing and mask/table checks and their soundness are
+in [Core/Verification](../../Core/Verification/KroneckerPacking.lean).
+All numerical certificate data, cycle-specific pruning and density
+estimates remain here; the headline Statement and Solution are unchanged.

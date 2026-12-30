@@ -42,3 +42,13 @@ python3 tools/verify_lean.py --compiled --allow-no-theorems --json TruthMines/Re
 python3 -O -B experiments/hypercube-c6-turan/verify_certificate.py
 python3 -O -B -m unittest discover -s experiments/hypercube-c6-turan -p 'test_*.py' -v
 ```
+
+
+### Shared implementation
+
+The graph, oriented-subcube, mask/automorphism geometry and incidence/Gram
+averaging proofs now import [Core/Combinatorics/Hypercube](../../Core/Combinatorics/Hypercube/README.md).
+The exact zero-Mathlib packing and mask/table checks and their soundness are
+in [Core/Verification](../../Core/Verification/KroneckerPacking.lean).
+All numerical certificate data, cycle-specific pruning and density
+estimates remain here; the headline Statement and Solution are unchanged.
