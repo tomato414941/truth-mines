@@ -50,7 +50,6 @@ theorem mem_powers (hα : α ≠ 0) {k : ℕ → ℕ} {B : ℕ}
   · filter_upwards [Place.eventually_one hα] with v hv n
     rw [map_pow, hv, one_pow]
 
-omit [Sampling] in
 theorem compare_power {v w : Place K} {c : ℝ} (hc : localSize w α = c * localSize v α)
     {t : ℕ → K} (ht : t ∈ powers α) (n : ℕ) :
     localSize w (t n) = c * localSize v (t n) := by
