@@ -12,7 +12,10 @@ The two established Killing-transport equations for the deformation tensor
 and the connection Lie variation contracted with an affine geodesic vector.
 As in the existing 4D and 5D proofs, the transverse metric gauge is an
 explicit zero contraction. All derivatives and curvature are the actual
-coordinate expressions, not transport-model hypotheses.
+coordinate expressions, not transport-model hypotheses. The component
+identities hold for any family of constant directions; their geometric
+interpretation uses an actual coordinate frame, as in both consumers.
+Neither identity requires the transverse vector to be null.
 -/
 
 @[expose] public noncomputable section
@@ -277,8 +280,8 @@ theorem transverseGeodesic_lieMetric_transport
     (Finset.sum_eq_zero fun τ _ => by rw [hlow_zero τ, mul_zero])
 
 /-- **Transverse Geodesic Transport ODE for `b^σ_ν = L₀^ρ (ℒ_Z Γ)^σ_{νρ}`**:
-Whenever `∇_{L₀} L₀ = 0` and `L₀^μ b^σ_μ = 0` on `U` (which holds automatically in null-geodesic
-gauge by `transverseGeodesic_lieMetric_transport`), `b^σ_ν` obeys the first-order covariant
+Whenever `∇_{L₀} L₀ = 0` and `L₀^μ b^σ_μ = 0` on `U` (the latter follows from the explicit transverse metric gauge
+and the affine-geodesic equation by `transverseGeodesic_lieMetric_transport`), `b^σ_ν` obeys the first-order covariant
 transport ODE along `L₀` driven by `ℒ_Z Riem`:
 `∇_{L₀} b^σ_ν + 2 (∇_ν L₀^μ) b^σ_μ = L₀^μ L₀^ρ (ℒ_Z Riem)^σ_{ρμν}`. -/
 theorem transverseGeodesic_lieConnection_transport

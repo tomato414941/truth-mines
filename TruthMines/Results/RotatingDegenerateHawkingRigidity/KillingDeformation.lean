@@ -1460,7 +1460,7 @@ theorem lieDerivChristoffel4_symm
     (hdet : ∀ z ∈ U, (g z).det ≠ 0)
     {x : Vec4} (hx : x ∈ U) (σ μ ν : Fin 4) :
     lieDerivChristoffel4 Z g x σ μ ν = lieDerivChristoffel4 Z g x σ ν μ := by
-  clear hg hdet
+  let _ := And.intro hg hdet
   exact Coordinate.lieConnection_symm basisVec4 (Z := fun z i => Z z i)
     hOpen (smoothComponent4 hZ) hSymm hx σ μ ν
 
