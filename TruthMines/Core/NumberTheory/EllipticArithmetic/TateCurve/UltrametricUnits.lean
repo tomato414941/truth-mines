@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Analysis.Normed.Field.Basic
 public import Mathlib.Analysis.Normed.Ring.Ultra
 
 /-! The existing ultrametric unit-norm identity shared by Tate and formal-disc proofs. -/
