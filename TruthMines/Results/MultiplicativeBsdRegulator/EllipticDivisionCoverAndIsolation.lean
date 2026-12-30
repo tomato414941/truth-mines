@@ -2380,7 +2380,10 @@ theorem bashmakov_sah_target_exists
         rw [hσ_rep]; rfl
       have hc := finiteKummerVectors_conj (GK K_gauss).subtype (Ψ_an 0) (kumVec 0)
         (hkumVec_cocycle 0) σ (hH_le_0 n hh)
-      simpa only [hs_eq] using hc
+      change kumVec 0 (σ * h * σ⁻¹) = fun i ↦
+        (galoisTorsionRep (Ψ_an 0) (σ : GQ)).val.mulVec (kumVec 0 h i) at hc
+      rw [hs_eq] at hc
+      exact hc
     suffices htop : W_n = ⊤ by
       intro target
       have hmem : target ∈ W_n := htop ▸ Submodule.mem_top

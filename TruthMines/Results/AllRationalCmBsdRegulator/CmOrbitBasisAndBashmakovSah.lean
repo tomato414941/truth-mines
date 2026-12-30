@@ -515,7 +515,10 @@ theorem bashmakov_sah_gen_cm_target_exists_nf
         refine ⟨σ_ns * h * σ_ns⁻¹, hconj_mem, ?_⟩
         have hc := finiteKummerVectors_conj (GK L).subtype (Ψ_an 0) (kumVec 0)
           (hkumVec_cocycle 0) σ_ns (hH_le_0 n hh)
-        simpa only [hσ_ns_rep] using hc
+        change kumVec 0 (σ_ns * h * σ_ns⁻¹) = fun i ↦
+          (galoisTorsionRep (Ψ_an 0) (σ_ns : GQ)).val.mulVec (kumVec 0 h i) at hc
+        rw [hσ_ns_rep] at hc
+        exact hc
       have hw_mem : kumVec 0 h ∈ W_n := ⟨h, hh, rfl⟩
       have hlin := W_n.smul_mem d_ns⁻¹ (W_n.sub_mem hconj_W (W_n.smul_mem c_ns hw_mem))
       have heq_fn :
