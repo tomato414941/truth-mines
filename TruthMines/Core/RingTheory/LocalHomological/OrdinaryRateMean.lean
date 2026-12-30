@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Core.RingTheory.LocalHomological.BettiMean
+public import TruthMines.Core.RingTheory.LocalHomological.ShiftEnvelope
 
 @[expose] public noncomputable section
 
 namespace TruthMines.Core.RingTheory.LocalHomological
 
-open TruthMines.Core.RingTheory.LocalHomological Filter
+open Filter
 open scoped Topology
 
 /-- The normalized sequence is not eventually exponentially small. -/

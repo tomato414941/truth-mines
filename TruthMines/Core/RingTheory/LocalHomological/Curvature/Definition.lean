@@ -4,7 +4,6 @@ public import TruthMines.Core.RingTheory.LocalHomological.Betti
 public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
 public import Mathlib.Order.Filter.ENNReal
 public import Mathlib.Order.LiminfLimsup
-public import Mathlib.Data.Set.Card
 
 @[expose] public noncomputable section
 

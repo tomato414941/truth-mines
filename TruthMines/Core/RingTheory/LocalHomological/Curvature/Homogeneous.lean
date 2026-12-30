@@ -1,8 +1,9 @@
 module
 
-public import TruthMines.Core.RingTheory.LocalHomological.Curvature.Definition
+public import Mathlib.Data.Real.Basic
 public import Mathlib.Algebra.BigOperators.Intervals
-public import Mathlib.Data.Nat.Choose.Sum
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Ring
 
 @[expose] public noncomputable section
 

@@ -163,13 +163,17 @@ variable (G : MaximalGenerators R)
 abbrev residueModule (R : Type u) [CommRing R] [IsLocalRing R] : FiniteMod R :=
   FiniteMod.mk (ModuleCat.of R (ResidueField R)) inferInstance
 
-/-- At the first vanishing degree of the unit, the actual residue
+end MaximalGenerators
+
+namespace LengthTheory
+
+/-- If the unit vanishes at degree `e+1`, the actual residue
 resolution leaves only the positive free terms. -/
 theorem residue_successor_bound (F : LengthTheory R) (e : ℕ)
     (hvanish : F.value ((e:ℤ)+1) (unitCpx R)=0) :
     F.value (e+1:ℕ) (residueCpx R) ≤
-      ∑ j∈range (e+1), ((residueModule R).rank (j+1):ℝ)*F.value ((e-j:ℕ):ℤ) (unitCpx R) := by
-  let k := residueModule R
+      ∑ j∈range (e+1), ((MaximalGenerators.residueModule R).rank (j+1):ℝ)*F.value ((e-j:ℕ):ℤ) (unitCpx R) := by
+  let k := MaximalGenerators.residueModule R
   have h := F.tensorBound k.freeCpx (unitCpx R) (e+1)
   rw [LengthTheory.tensorUnit_value,F.quasiIso _ _ k.pointCpx k.augmentation] at h
   rw [sum_range_succ',Nat.cast_zero,sub_zero,Nat.cast_add,Nat.cast_one,
@@ -180,6 +184,12 @@ theorem residue_successor_bound (F : LengthTheory R) (e : ℕ)
   have hj' : j ≤ e := Nat.le_of_lt_succ (mem_range.mp hj)
   rw [show (e:ℤ)+1-((j+1:ℕ):ℤ)=(e-j:ℕ) by rw [Nat.cast_sub hj',Nat.cast_add,Nat.cast_one]; ring]
   exact le_rfl
+
+end LengthTheory
+
+namespace MaximalGenerators
+
+variable (G : MaximalGenerators R)
 
 /-- Ring-only constants: the total lengths of Koszul homology and the
 first e+1 positive Betti ranks of the residue field. -/
@@ -271,7 +281,7 @@ theorem impossible_vanishing (hr1 : 1 ≤ r)
     rw [Nat.cast_sub (Nat.le_of_lt_succ (mem_range.mp hj))]
   let k := residueModule R
   have hlast : V' p (G.e+1) ≤ ∑ j∈range (G.e+1), (k.rank (j+1):ℝ)*U p (G.e-j) := by
-    have h := residue_successor_bound (F p) G.e (V _ (by omega))
+    have h := (F p).residue_successor_bound G.e (V _ (by omega))
     change (F p).value ((G.e+1:ℕ):ℤ) (residueCpx R)/r^(G.e+1) ≤ _
     have h' := div_le_div_of_nonneg_right h (pow_nonneg hr.le (G.e+1))
     refine h'.trans ?_

@@ -1,17 +1,11 @@
 module
 
 public import TruthMines.Core.RingTheory.LocalHomological.Curvature.Definition
-public import Mathlib.Analysis.SpecialFunctions.Pow.NNReal
-public import Mathlib.Order.Filter.ENNReal
-public import Mathlib.Order.LiminfLimsup
-public import Mathlib.Data.Set.Card
 
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.LocalCurvatureSpectrum
 
-open CategoryTheory Filter
-open TruthMines.Core.RingTheory.LocalHomological
 open scoped ENNReal
 
 universe u

@@ -56,10 +56,13 @@ actual numerical convolution coefficients; Mathlib's `MvPolynomial.hsymm`
 is a polynomial representation and does not supply the consecutive
 coefficient inequalities used here.
 
-The native `MaximalGenerators.residue_successor_bound` in `Iteration`
+The native `LengthTheory.residue_successor_bound` in `Iteration`
 is shared by the established local Betti-growth and curvature-spectrum
 arguments. It is the actual finite residue resolution estimate at the
-first vanishing degree of the unit. Both consumers use exactly this one
+specified vanishing degree of the unit `e+1`. Both consumers use exactly this one
 length-theory proof, replacing the parallel residue filtration calculations.
+The decreasing-rate proof also directly reuses `syzProfile_controlled`
+and `envelope_SubexpUpper` in place of its separate finite filtration
+and growth-bound calculation.
 The Result retains its Claim and existing named solution, reusing the
 same theorem directly. This is consolidation, not a new result.
