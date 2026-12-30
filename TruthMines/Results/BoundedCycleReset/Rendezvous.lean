@@ -13,7 +13,7 @@ when tested on one designated cycle.
 
 @[expose] public section
 
-open Finset TruthMines.Core.Automata TruthMines.Core.Automata.LetterCycles
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.Results.BoundedCycleReset
 

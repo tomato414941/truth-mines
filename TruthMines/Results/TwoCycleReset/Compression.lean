@@ -37,7 +37,7 @@ private lemma target {a b t : ℕ} (ht : m ≤ 2*t) (hm : 3 ≤ m) (ha : t ≤ a
   · apply Nat.le_of_mul_le_mul_right _ (by omega : 0 < m)
     linarith only [Nat.mul_le_mul_right b hs',Nat.mul_le_mul_left a hk,Nat.mul_le_mul_left a hbn]
 
-private lemma Cycle.compress (H : Cycle A c X)
+private lemma cycle_compress (H : Cycle A c X)
     (hp : (∀ x, turn A c x (Fintype.card Q) ∈ X) ∨ ∃ Y, Pair A c X Y)
     (hc : A.IsStronglyConnected) (hs : A.IsSynchronizing)
     (hd : Scale (Fintype.card Q) D E L) (ht : #S ≤ 2 * #(S ∩ X))
@@ -49,7 +49,7 @@ private lemma Cycle.compress (H : Cycle A c X)
   have hr : ∃ (w : List α) (y : Q), w.length ≤ 4 * Fintype.card Q * blocks K D ∧
       s < #(X ∩ A.preimage {y} w) := by
     rcases hp with h|⟨Y,h⟩
-    · obtain ⟨w,y,hw,he⟩ := H.rendezvous h hs h₃
+    · obtain ⟨w,y,hw,he⟩ := Cycle.rendezvous H h hs h₃
       have hb : s ≤ blocks K D := by
         unfold blocks
         have := Nat.le_mul_of_pos_right (8 * (K+1)^2) hd.dpos
@@ -82,7 +82,7 @@ private lemma on_cycles [Nonempty Q] (H : AtMostTwoCycles A c)
       #(A.image T z) < #T := by
     rcases H.split with ⟨X,hx,h⟩ | ⟨X,Y,hx,hy,hxy,h⟩
     · have hT := hin X h
-      exact hx.compress (Or.inl h) hc hs hd (by rw [inter_eq_left.mpr hT]; omega) hm hk hD
+      exact cycle_compress hx (Or.inl h) hc hs hd (by rw [inter_eq_left.mpr hT]; omega) hm hk hD
     have hP : Pair A c X Y := ⟨hx,hy,hxy,h⟩
     have he' : #T ≤ #(T ∩ X) + #(T ∩ Y) := by
       have : T ⊆ (T ∩ X) ∪ (T ∩ Y) := by
@@ -90,8 +90,8 @@ private lemma on_cycles [Nonempty Q] (H : AtMostTwoCycles A c)
         exact subset_inter (Subset.refl _) (hin _ h)
       exact (card_le_card this).trans (card_union_le _ _)
     rcases le_total #(T ∩ Y) #(T ∩ X) with hle|hle
-    · exact hx.compress (.inr ⟨Y,hP⟩) hc hs hd (by omega) hm hk hD
-    exact hy.compress (.inr ⟨X,hP.flip⟩) hc hs hd (by omega) hm hk hD
+    · exact cycle_compress hx (.inr ⟨Y,hP⟩) hc hs hd (by omega) hm hk hD
+    exact cycle_compress hy (.inr ⟨X,hP.flip⟩) hc hs hd (by omega) hm hk hD
   obtain ⟨z,hz,hz'⟩ := h
   exact ⟨w++z,by rw [List.length_append]; omega,by rw [Automaton.image_append,← he]; exact hz'⟩
 

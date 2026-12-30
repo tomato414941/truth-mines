@@ -108,7 +108,7 @@ lemma Cycle.rendezvous (H : Cycle A c X) (h : ∀ x, turn A c x (Fintype.card Q)
     rw [Nat.mul_succ]
     by_cases h' : s+1 < #(X ∩ A.preimage {y} w)
     · exact ⟨w,y,by omega,h'⟩
-    obtain ⟨z,hz,he'⟩ := H.improve (F := A.preimage {y} w) h hs (by omega) (by omega)
+    obtain ⟨z,hz,he'⟩ := Cycle.improve H (F := A.preimage {y} w) h hs (by omega) (by omega)
     exact ⟨z++w,y,by rw [List.length_append]; omega,by rw [Automaton.preimage_append]; omega⟩
 
 end TruthMines.Results.TwoCycleReset

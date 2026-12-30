@@ -3,6 +3,8 @@ module
 public import TruthMines.Core.Automata.LetterCycles.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Algebra.Order.Field.Rat
+public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 

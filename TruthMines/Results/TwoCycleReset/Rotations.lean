@@ -3,7 +3,6 @@ module
 public import TruthMines.Results.TwoCycleReset.Cycles
 public import TruthMines.Results.TwoCycleReset.Profile
 public import TruthMines.Core.Automata.LetterCycles.Flow
-public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Rotation averages for two cycles

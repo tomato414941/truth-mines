@@ -18,7 +18,8 @@ Shared rational linear-algebraic machinery for complete deterministic finite aut
   `span_ℚ {P_w p - p : |w| ≤ k}`, dimension growth before stabilization (`orbit_growth`),
   full-orbit spanning within length `|Q|` (`mem_short_variations`), subspace stabilization for
   subset transversals (`subspace_stabilization_obstruction`), and preimage-sum propagation from
-  short words to arbitrary words (`sum_preimage_eq_of_short`).
+  short words to arbitrary words (`sum_preimage_eq_of_short`) and the weighted intermediate-mass
+  obstruction (`weighted_variation`).
 -/
 
 @[expose] public section

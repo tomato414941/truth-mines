@@ -16,8 +16,6 @@ one point of excess after a logarithmic number of blocks.
 
 @[expose] public section
 
-open TruthMines.Core.Automata.LetterCycles
-
 namespace TruthMines.Results.TwoCycleReset
 
 /-- All profiles through t are lexicographically at most (s,l). -/

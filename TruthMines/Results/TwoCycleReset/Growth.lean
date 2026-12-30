@@ -15,8 +15,6 @@ largest first count.
 
 open Finset
 
-open TruthMines.Core.Automata.LetterCycles
-
 namespace TruthMines.Results.TwoCycleReset
 
 /-- Block budget for forcing more than s points from the first cycle

@@ -3,6 +3,7 @@ module
 public import TruthMines.Core.Automata.LetterCycles.Definitions
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Finset.Max
+public import Mathlib.Algebra.BigOperators.Ring.Finset
 
 /-!
 # Finite cycles, entrance, and single-cycle compression
@@ -36,7 +37,7 @@ lemma turn_succ (A : Automaton Q α) (c : α) (x : Q) (i : ℕ) :
 lemma Closed.turn_mem (H : Closed A c X) {x : Q} (hx : x ∈ X) (i : ℕ) :
     turn A c x i ∈ X := by
   induction i with
-  | zero => exact hx
+  | zero => rw [turn_zero]; exact hx
   | succ i ih => rw [turn_succ]; exact H.step _ ih
 
 variable [DecidableEq Q]
