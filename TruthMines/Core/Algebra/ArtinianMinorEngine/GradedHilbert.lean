@@ -27,8 +27,10 @@ private def pieceBasis (n : ℕ) (K : Type*) [Field K] (j : ℕ) :
     (LinearEquiv.ofEq _ _ (MvPolynomial.homogeneousSubmodule_eq_finsupp_supported
       (Fin n) K j)).symm
 
-instance degFintype (n j : ℕ) : Fintype {v : Fin n →₀ ℕ | v.degree = j} :=
+def degFintype (n j : ℕ) : Fintype {v : Fin n →₀ ℕ | v.degree = j} :=
   Fintype.ofFinset (exps n j) fun v => mem_exps v
+
+attribute [local instance] degFintype
 
 instance pieceFinite (n : ℕ) (K : Type*) [Field K] (j : ℕ) :
     Module.Finite K (Piece n K j) :=
@@ -48,11 +50,7 @@ theorem card_degSet (hn : 0 < n) (j : ℕ) :
 
 theorem finrank_piece (hn : 0 < n) (K : Type*) [Field K] (j : ℕ) :
     finrank K (Piece n K j) = dim n j := by
-  rw [Module.finrank_eq_card_basis (pieceBasis n K j)]
-  change @Fintype.card {v : Fin n →₀ ℕ // v ∈ {v | v.degree = j}} (degFintype n j) = _
-  rw [degFintype, Fintype.card_ofFinset, exps, Finset.card_map]
-  obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hn.ne'
-  exact card_tupleSumFinset m j
+  rw [Module.finrank_eq_card_basis (pieceBasis n K j), card_degSet hn]
 
 theorem mem_part {r : ℕ}
     (F : Fin r → MvPolynomial (Fin n) K) (j : ℕ) (p : Piece n K j) :

@@ -23,6 +23,8 @@ noncomputable section
 
 variable {n d : ℕ}
 
+attribute [local instance] degFintype
+
 theorem degreeTupleOfCoeffs_isHomogeneous {R : Type*} [CommSemiring R] {r : ℕ}
     (S : Finset (Fin n →₀ ℕ)) (hS : ∀ e, e ∈ S ↔ e.degree = d)
     (c : Fin r × DegreeMonomial n d → R) :

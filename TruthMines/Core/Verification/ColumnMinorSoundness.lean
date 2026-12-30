@@ -183,6 +183,28 @@ theorem verifyColTree_spec (valid : Nat → P → Bool) (value : Nat → P → N
         rwa [hidx] at hspec
 
 
+/-- A successful full check validates its two prerequisites and finishes
+the genuine column traversal at exactly the claimed index. -/
+theorem verifyMinorCert_spec (m : Nat) (ready rowsOk : Bool)
+    (valid : Nat → P → Bool) (value : Nat → P → Nat) (cTree : ColTree P)
+    (h : verifyMinorCert m ready rowsOk valid value cTree = true) :
+    ready = true ∧ rowsOk = true ∧
+      ∃ endPow2, verifyColTree valid value 0 1 cTree = some (m, endPow2) := by
+  unfold verifyMinorCert at h
+  simp only [Bool.and_eq_true] at h
+  obtain ⟨⟨ha, hb⟩, hc⟩ := h
+  refine ⟨ha, hb, ?_⟩
+  cases hvc : verifyColTree valid value 0 1 cTree with
+  | none =>
+    rw [hvc] at hc
+    simp at hc
+  | some p =>
+    rcases p with ⟨idx, pow⟩
+    rw [hvc] at hc
+    simp only [beq_iff_eq] at hc
+    subst idx
+    exact ⟨pow, hvc⟩
+
 /-- The XOR bit at a fixed index is the sum of actual column incidences over
 `ZMod 2`. Each lookup must be within the certified finite row interval and
 must agree with the mathematical incidence test on the supplied term list. -/

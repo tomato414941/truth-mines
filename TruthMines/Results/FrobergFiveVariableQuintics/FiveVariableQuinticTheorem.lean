@@ -37,9 +37,8 @@ theorem forms_homog_of_verifyMinorCert {s j m : ℕ} {forms : BTree (List Mon5)}
     {bTree : BTree ℕ} {bst : RowBST} {cTree : ColTree}
     (hcert : verifyMinorCert s j m forms bTree bst cTree = true) :
     forms.all (fun ts => ts.all (isHomogDeg 5)) = true := by
-  unfold verifyMinorCert TruthMines.Core.Verification.ColumnMinorChecker.verifyMinorCert at hcert
-  simp only [Bool.and_eq_true] at hcert
-  exact hcert.1.1.2
+  obtain ⟨_, hforms, _, _, _⟩ := verifyMinorCert_spec hcert
+  exact hforms
 
 private theorem card_artinian5_of_koszulFree {q : ℕ} (hq5 : 5 ≤ q) (hq9 : q ≤ 9) :
     (partialArtinianExponents 5 5 5 q).card =
