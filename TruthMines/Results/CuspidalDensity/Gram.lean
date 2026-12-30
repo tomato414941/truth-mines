@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
 public import TruthMines.Results.CuspidalDensity.Detector
 public import TruthMines.Results.HybridDensity.FirstMoment
 
@@ -8,6 +9,8 @@ public import TruthMines.Results.HybridDensity.FirstMoment
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.CuspidalDensity
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (band band_nonneg band_le_one)
 
 open Finset Complex
 open scoped ComplexConjugate

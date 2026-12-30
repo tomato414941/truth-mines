@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.HybridDensity.Vertical
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 /-! # Contour estimates with a variable gap from minus one -/
@@ -9,10 +10,12 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 namespace TruthMines.Results.CuspidalDensity
 
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (smoothIntegrand)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
+
 open Finset Complex
 open scoped ComplexConjugate
 
-open TruthMines.Results.HybridDensity
 open TruthMines.Core.NumberTheory.Analytic
 open TruthMines.Core.NumberTheory.Analytic.DirichletAFE
 open MeasureTheory

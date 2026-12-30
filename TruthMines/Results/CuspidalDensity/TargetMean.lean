@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.CuspidalDensity.Critical
 import Mathlib.Tactic.Choose
 
@@ -8,6 +9,8 @@ import Mathlib.Tactic.Choose
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.CuspidalDensity
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line intBound)
 
 open Finset Complex
 open scoped ComplexConjugate

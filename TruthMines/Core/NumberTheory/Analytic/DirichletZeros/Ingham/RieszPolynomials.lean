@@ -3,15 +3,17 @@ module
 public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.Riesz
 
 /-!
-# Riesz polynomials and their Mellin representation
+# Finite Riesz-weighted Dirichlet polynomials
 
-A common upper index for both cutoffs avoids moving index sets in a Gram matrix.
-The normalisation is the one in Core's Riesz inversion formula.
+The compactly supported Riesz cutoff and its difference at two lengths are
+combined with the same upper index for all finite coefficient sums. The
+existing Mellin inversion theorem then gives the corresponding finite sum
+for any Dirichlet series with the stated right-half-plane convergence.
 -/
 
 @[expose] public noncomputable section
 
-namespace TruthMines.Results.HybridDensity
+namespace TruthMines.Core.NumberTheory.Analytic.RieszPolynomial
 
 open Complex Finset MeasureTheory Filter
 open TruthMines.Core.NumberTheory.Analytic
@@ -93,65 +95,4 @@ theorem smooth_right {a : ℕ → ℂ} {F : ℂ → ℂ} (ha : a 0 = 0)
   simp_rw [hL] at he
   exact he
 
-theorem riesz_at_zero (k : ℕ) : rieszNumerator k 0 = 1 := by
-  unfold rieszNumerator
-  simp only [zero_add, ← Nat.cast_one (R := ℂ), ← Nat.cast_add, ← Nat.cast_prod,
-    prod_range_add_one_eq_factorial]
-  rw [Nat.cast_one]
-  exact div_self (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k) : (k ! : ℂ) ≠ 0)
-
-def rieszBound (k : ℕ) : ℝ := (k ! : ℝ) * 16 ^ k
-
-theorem rieszBound_pos (k : ℕ) : 0 < rieszBound k := by unfold rieszBound; positivity
-
-/-- Riesz decay with an adjustable margin to the first negative pole. -/
-theorem norm_riesz_margin (k : ℕ) {K : ℝ} (hK : 2 ≤ K) {z : ℂ}
-    (hz : 2 / K ≤ 1 + z.re) :
-    ‖rieszNumerator k z‖ ≤ (k ! : ℝ) * K ^ k / (1 + |z.im|) ^ k := by
-  have hk : 0 < K := by linarith
-  have hl (j : ℕ) : (1 + |z.im|) / K ≤ ‖z + (j : ℂ) + 1‖ := by
-    have h1 := Complex.re_le_norm (z + (j : ℂ) + 1)
-    have h2 := Complex.abs_im_le_norm (z + (j : ℂ) + 1)
-    simp only [add_re, natCast_re, one_re, add_im, natCast_im, add_zero, one_im] at h1 h2
-    have hn : 2 / K ≤ ‖z + (j:ℂ) + 1‖ := by linarith [Nat.cast_nonneg (α := ℝ) j]
-    rw [div_le_iff₀ hk] at hn ⊢
-    linarith [mul_le_mul_of_nonneg_left hK (norm_nonneg (z+(j:ℂ)+1))]
-  have hprod : ((1 + |z.im|) / K) ^ k ≤ ∏ j ∈ range k, ‖z + (j : ℂ) + 1‖ :=
-    (by simp only [prod_const, card_range] : ((1 + |z.im|) / K) ^ k =
-      ∏ _j ∈ range k, ((1 + |z.im|) / K)).trans_le
-      (prod_le_prod₀ (fun _ _ => by positivity) (fun j _ => hl j))
-  rw [rieszNumerator, norm_div, Complex.norm_natCast, norm_prod,
-    ← div_div_eq_mul_div, ← div_pow]
-  exact div_le_div_of_nonneg_left (by positivity) (by positivity) hprod
-
-/-- The zero detector needs a slightly larger strip than the bound in Core
-because the real part of the detected zero can approach one. -/
-theorem norm_riesz_wide (k : ℕ) {z : ℂ} (hz : -7 / 8 ≤ z.re) :
-    ‖rieszNumerator k z‖ ≤ rieszBound k / (1 + |z.im|) ^ k := by
-  exact norm_riesz_margin k (K := 16) (by norm_num) (by linarith)
-
-theorem riesz_decay {k l : ℕ} (h : l ≤ k) {z : ℂ} (hz : -7 / 8 ≤ z.re) :
-    ‖rieszNumerator k z‖ ≤ rieszBound k / (1 + |z.im|) ^ l := by
-  refine (norm_riesz_wide k hz).trans ?_
-  exact div_le_div_of_nonneg_left (rieszBound_pos _).le (by positivity)
-    (pow_le_pow_right₀ (by simp) h)
-
-def line (x t : ℝ) : ℂ := (x : ℂ) + (t : ℂ) * I
-
-@[simp] theorem line_re (x t : ℝ) : (line x t).re = x := by simp [line]
-@[simp] theorem line_im (x t : ℝ) : (line x t).im = t := by simp [line]
-
-theorem line_parts (z : ℂ) : line z.re z.im = z := Complex.re_add_im z
-
-theorem line_translate (x t : ℝ) (z : ℂ) :
-    line (x - z.re) t + z = line x (t + z.im) := by
-  apply Complex.ext <;> simp
-
-theorem integral_translate (G : ℂ → ℂ) (x : ℝ) (z : ℂ) :
-    verticalIntegral (fun w => G (w + z)) (x - z.re) = verticalIntegral G x := by
-  change (2 * (Real.pi : ℂ))⁻¹ * (∫ t : ℝ, G (line (x - z.re) t + z)) =
-    (2 * (Real.pi : ℂ))⁻¹ * (∫ t : ℝ, G (line x t))
-  simp_rw [line_translate]
-  rw [integral_add_right_eq_self (fun t => G (line x t))]
-
-end TruthMines.Results.HybridDensity
+end TruthMines.Core.NumberTheory.Analytic.RieszPolynomial

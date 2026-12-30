@@ -1,8 +1,9 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.TwistClusters.Disk
 public import TruthMines.Results.TwistClusters.Jensen
-public import TruthMines.Results.HybridDensity.Polynomials
 
 @[expose] public noncomputable section
 

@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.CuspidalDensity.Gram
 public import TruthMines.Results.CuspidalDensity.Joint
 
@@ -8,6 +10,9 @@ public import TruthMines.Results.CuspidalDensity.Joint
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.CuspidalDensity
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (cutoff band cutoff_vanish band_nonneg band_le_one)
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line line_re)
 
 open Finset Complex
 open scoped ComplexConjugate

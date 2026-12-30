@@ -1,7 +1,8 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletZeros.Ingham.RieszPolynomials
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.HybridDensity.Linear
-public import TruthMines.Results.HybridDensity.Polynomials
 public import TruthMines.Results.HybridDensity.Series
 public import TruthMines.Results.TwistClusters.Vector
 public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
@@ -9,6 +10,8 @@ public import Mathlib.MeasureTheory.SpecificCodomains.WithLp
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.TwistClusters
+
+open TruthMines.Core.NumberTheory.Analytic.RieszPolynomial (poly)
 
 open HybridDensity Complex Finset MeasureTheory
 open scoped Classical

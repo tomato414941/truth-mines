@@ -1,5 +1,6 @@
 module
 
+public import TruthMines.Core.NumberTheory.Analytic.DirichletAFE.VerticalContourBounds
 public import TruthMines.Results.CuspidalDensity.Dual
 public import TruthMines.Results.CuspidalDensity.InverseColumn
 
@@ -8,6 +9,8 @@ public import TruthMines.Results.CuspidalDensity.InverseColumn
 @[expose] public noncomputable section
 
 namespace TruthMines.Results.CuspidalDensity
+
+open TruthMines.Core.NumberTheory.Analytic.DirichletAFE.Contour (line)
 
 open Finset Complex
 open scoped ComplexConjugate
