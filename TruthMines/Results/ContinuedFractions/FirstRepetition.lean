@@ -74,16 +74,15 @@ private theorem no_returns (H : ℕ) :
       (0 < i n → d (i n-1) ≠ d (j n-1)) :=
     eventually_iff_exists_mem.mpr ⟨S,hS,hij⟩
   by_cases hi : Tendsto i along atTop
-  · apply (TruthMines.ContinuedFractions.Expansion.no_moving hx) hd hp hq hi (j := j) (H := H)
+  · apply TruthMines.ContinuedFractions.Expansion.no_moving (j := j) (H := H) hx hd hp hq hi
     · filter_upwards [hr] with n hn
       exact ⟨(Nat.le_add_right ..).trans hn.1.1, hn.1.2⟩
     · filter_upwards [hr, hi.eventually (eventually_gt_atTop 0)] with n hn hm
       exact hn.2 hm
   obtain ⟨k,hk⟩ := fixed hi
-  apply (TruthMines.ContinuedFractions.Expansion.no_prefix (hx.tail k)) (hd.tail k)
+  apply TruthMines.ContinuedFractions.Expansion.no_prefix (j := fun n => j n - k) (H := H) (hx.tail k) (hd.tail k)
     (by simpa [TruthMines.Core.NumberTheory.ContinuedFractions.tail] using TruthMines.ContinuedFractions.Expansion.period hx hp k)
     (by simpa [TruthMines.Core.NumberTheory.ContinuedFractions.tail] using hx.nonquadratic hq k)
-    (j := fun n => j n - k) (H := H)
   filter_upwards [hr,hk] with n hn hm
   obtain ⟨⟨h₁,h₂,h₃⟩,_⟩ := hn
   refine ⟨by omega, by omega, ?_⟩

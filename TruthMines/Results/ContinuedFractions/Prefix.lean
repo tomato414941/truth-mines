@@ -87,8 +87,7 @@ theorem no_prefix [Sampling] (hp : x 0 ∈ PeriodReal) (hq : Nonquadratic (x 0))
       block d (window n) 0 = block d (window n) (j n)) : False := by
   have hj : ∀ᶠ n in along, window n ≤ j n ∧ j n ≤ H * window n :=
     hr.mono fun _ h => ⟨h.1, h.2.1⟩
-  obtain ⟨a,r,t,u,hne,h⟩ := (TruthMines.ContinuedFractions.Expansion.return_relation hx) hd hp (i := fun _ => 0) (H := H)
-    (j := j) (hr.mono fun _ hn => ⟨Nat.zero_le _, hn.2⟩)
+  obtain ⟨a,r,t,u,hne,h⟩ := TruthMines.ContinuedFractions.Expansion.return_relation (i := fun _ => 0) (H := H) (j := j) hx hd hp (hr.mono fun _ hn => ⟨Nat.zero_le _, hn.2⟩)
   simp only [ret, word_zero, adjugate_one, mul_one] at h
   let R : ℝ := r + u*x 0
   let S : ℝ := a + t*x 0

@@ -85,7 +85,7 @@ theorem normalized_controlled (i k : ℕ → ℕ) (hk : ∀ n, k n ≤ H*window 
 
 theorem center_controlled (i : ℕ → ℕ) :
     LinearHeight fun n => center d (i n) (window n) :=
-  (TruthMines.ContinuedFractions.Alphabet.normalized_controlled hd) (H := 1) i window (by simp) 1 0
+  TruthMines.ContinuedFractions.Alphabet.normalized_controlled (H := 1) hd i window (by simp) 1 0
 
 end Alphabet
 
