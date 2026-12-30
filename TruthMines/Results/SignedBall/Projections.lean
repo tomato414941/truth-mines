@@ -3,6 +3,7 @@ module
 public import TruthMines.Results.AmpleObstruction.Faces
 public import TruthMines.Results.AmpleObstruction.Supports
 public import TruthMines.Results.NonpartitionableBall.Construction
+import TruthMines.Core.Combinatorics.ExtremalSetFamily
 
 /-!
 # Counting traces on a face of the cube
@@ -16,7 +17,7 @@ fixing a collection of labels.
 
 namespace TruthMines.Results.SignedBall
 
-open Finset AmpleObstruction IntersectionEmbedding
+open Finset AmpleObstruction Core.Combinatorics.ExtremalSetFamily
 open scoped FinsetFamily
 
 variable {X : Type} [DecidableEq X] {C : Finset (Finset X)}
