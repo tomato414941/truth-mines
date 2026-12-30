@@ -86,10 +86,11 @@ private lemma trdeg {K : Type} [Field K] [IsAlgClosed K] [Algebra qbar K]
 private lemma exists_residue (s : ExpScale ℕ) :
     ∃ f : s.mildRing →ₐ[qbar] ℂ, Function.Surjective f ∧
       ∀ x, f x = 0 ↔ s.Tiny x.val := by
-  have := s.tinyIdeal_maximal ℂ
-  let K := ↥s.mildRing ⧸ s.tinyIdeal ℂ
-  let : Field K := Ideal.Quotient.field _
-  let q : s.mildRing →ₐ[qbar] K := Ideal.Quotient.mkₐ _ _
+  let I : Ideal s.mildRing := s.tinyIdeal ℂ
+  letI : I.IsMaximal := s.tinyIdeal_maximal ℂ
+  let K := ↥s.mildRing ⧸ I
+  let : Field K := Ideal.Quotient.field I
+  let q : s.mildRing →ₐ[qbar] K := Ideal.Quotient.mkₐ _ I
   have hq : Function.Surjective q := Ideal.Quotient.mkₐ_surjective _ _
   have : IsAlgClosed K :=
     (IsAIC.iff_isAlgClosed _).mp (s.mildAIC.of_surjective q.toRingHom hq)

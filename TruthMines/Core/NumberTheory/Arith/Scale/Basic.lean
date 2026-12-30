@@ -5,6 +5,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Transcendence.Basic
 public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Defs
+public import Mathlib.Algebra.Algebra.Subalgebra.Tower
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 public import TruthMines.Core.NumberTheory.Arith.Scale.Natural
