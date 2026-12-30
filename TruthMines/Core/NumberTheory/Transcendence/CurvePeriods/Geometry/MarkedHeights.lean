@@ -80,15 +80,13 @@ theorem Supported.sum {u : K} (hu : Supported S u) : ∑ v, vector S u v = 0 := 
   · intro v hv
     rw [hu.out v hv, log_one]
 
-theorem height_mean (c : K) :
-    Gauge.HasMean (fun v : Place K => log (max (v.abv c) 1)) (height c) := by
-  simpa only [map_one, div_one] using ABC.hasMean_height_div c 1
-
 private theorem localSize_le_height (v : Place K) (c : K) : localSize v c ≤ height c := by
   by_cases hc : c = 0
   · simp [hc, localSize]
+  have hm := ABC.hasMean_height_div c 1
+  simp only [map_one, div_one] at hm
   exact (mul_le_mul_of_nonneg_left (log_le_log (v.abv.pos hc) (le_max_left _ 1))
-    v.weight_pos.le).trans <| (height_mean c).single_le
+    v.weight_pos.le).trans <| hm.single_le
       (fun _ => log_nonneg (le_max_right _ _)) v
 
 theorem localSize_height (v : Place K) (c : K) :
@@ -109,7 +107,9 @@ private theorem mean_marked (S : Marks K) (f : Place K → ℝ) :
 
 theorem sum_vector_le_height (S : Marks K) (c : K) :
     ∑ v, vector S c v ≤ height c := by
-  refine (mean_marked S (fun v => log (v.abv c))).le (height_mean c) fun v => ?_
+  have hm := ABC.hasMean_height_div c 1
+  simp only [map_one, div_one] at hm
+  refine (mean_marked S (fun v => log (v.abv c))).le hm fun v => ?_
   by_cases hv : v ∈ S
   · rw [show v = (⟨v,hv⟩ : S).val from rfl, S.fill_val]
     by_cases hc : c = 0
@@ -148,8 +148,10 @@ theorem projHt_outside_factors {A : Type} [Fintype A] {x u : d → K} {c : A →
     (hx : x ≠ 0) (a : d → A) (hcu : ∀ j, x j = c (a j) * u j)
     (hu : ∀ j, Supported S (u j)) :
     projHt x - ∑ v : S, v.val.weight * log (supNormAt v.val x) ≤ ∑ j, height (c j) := by
+  have hm (j : A) : Gauge.HasMean (fun v : Place K => log (max (v.abv (c j)) 1)) (height (c j)) := by
+    simpa only [map_one, div_one] using ABC.hasMean_height_div (c j) 1
   refine ((hasMean_projHt x).sub (mean_marked S (fun v => log (supNormAt v x)))).le
-    (Gauge.hasMean_sum (fun j _ => height_mean (c j))) fun v => ?_
+    (Gauge.hasMean_sum (fun j _ => hm j)) fun v => ?_
   by_cases hv : v ∈ S
   · rw [show v = (⟨v,hv⟩ : S).val from rfl, S.fill_val, sub_self]
     exact Finset.sum_nonneg fun _ _ => log_nonneg (le_max_right _ _)

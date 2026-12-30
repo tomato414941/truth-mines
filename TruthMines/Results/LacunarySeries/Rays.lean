@@ -4,6 +4,7 @@ public import TruthMines.Results.LacunarySeries.Statement
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 public import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Algebra.Module.Submodule.Union
+import TruthMines.Core.NumberTheory.ABC.HeightBounds
 
 /-!
 # An exposed ray among the bases
@@ -33,7 +34,10 @@ private theorem height_quotient {u y : K} (hu : Supported S u) (hy : Supported S
     height (u ^ n / y ^ ⌊(n : ℝ) * r⌋₊) ≤ height y := by
   let m := ⌊(n : ℝ) * r⌋₊
   let z := u ^ n / y ^ m
-  refine (height_mean z).le (height_mean y) fun v => ?_
+  have hzmean := ABC.hasMean_height_div z 1
+  have hymean := ABC.hasMean_height_div y 1
+  simp only [map_one, div_one] at hzmean hymean
+  refine hzmean.le hymean fun v => ?_
   have hlog : log (v.abv u) = r * log (v.abv y) := by
     by_cases hv : v ∈ S
     · have h := congrFun he ⟨v,hv⟩
