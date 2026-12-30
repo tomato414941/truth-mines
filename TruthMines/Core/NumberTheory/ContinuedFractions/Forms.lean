@@ -97,7 +97,8 @@ private theorem size (k : ℕ) (i j : Fin 2) :
       exact_mod_cast hd.entry_le 0 k r l
     have herr : |e m| ≤ (word d 0 k 0 0 : ℝ)⁻¹ := by
       have hqr : (q d 0 k : ℝ) = (word d 0 k 0 0 : ℝ) := by simp [q, product]
-      fin_cases m
+      have hm : m = 0 ∨ m = 1 := by omega
+      rcases hm with rfl | rfl
       · simpa only [e, w, hqr] using (hx.errors hd 0 k).1
       · simpa only [e, w, hqr] using (hx.errors hd 0 k).2
     rw [abs_mul, abs_mul]
