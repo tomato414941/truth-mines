@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.Exact
 public import TruthMines.Results.BlackwellFeedback.Lists
+import Mathlib.Data.Finset.Filter
 
 /-!
 # Resolving the short lists with feedback
@@ -18,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.BMC.Feedback
 
-open Finset Filter Real
+open Finset
 open scoped Classical
 open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
