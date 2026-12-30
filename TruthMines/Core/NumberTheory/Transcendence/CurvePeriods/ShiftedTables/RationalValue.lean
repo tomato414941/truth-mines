@@ -85,7 +85,7 @@ theorem value_small (h : Moderate x) : Small r (value x) ↔ x ∈ slower realPl
     obtain ⟨g,c,hg,hc,h'⟩ := hs
     obtain ⟨d,hcd,hd⟩ := exists_between hc
     have hu : Small d (takeSeq ⟨_,mild_rat h⟩) := ⟨g,c,hg,hcd,h'⟩
-    have ht : Tiny realPlace (-d) x := by
+    have ht : CurvePeriods.ShiftedTables.Tiny realPlace (-d) x := by
       filter_upwards [hu.bound] with n hn
       rw [real_abv,eq_ratCast,neg_mul,neg_neg]
       exact hn
