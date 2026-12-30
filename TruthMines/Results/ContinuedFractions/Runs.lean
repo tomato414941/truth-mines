@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.ContinuedFractions.Continuants
+public import TruthMines.Results.ContinuedFractions.TracePeriod
 
 /-!
 # Periods at a cut

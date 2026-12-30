@@ -427,7 +427,7 @@ theorem cantorVal_quadraticLittlewood_le_one {α : ℝ}
     cantorD_alphabet hd_rec hd_nper hdb ω
   rcases hdω.exists_expansion with ⟨y, hy⟩
   have hy0_eq : y 0 = cantorVal hd_rec hd_nper ω := (hy.value_eq hdω).symm
-  rcases (Filter.tendsto_atTop.mp (Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
+  rcases (Filter.tendsto_atTop.mp (TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
   let L : ℕ := cantorLen hd_rec hd_nper ω K
   have hKL : K ≤ L := le_trans (Nat.le_succ K) (cantorLen_ge_succ hd_rec hd_nper ω K)
   set qz : ℤ := word d 0 L 0 0
@@ -510,7 +510,7 @@ theorem cantorVal_quadraticLittlewood_eventuallyRecurrent {α : ℝ}
   have hx0_eq : x 0 = x₀ := (hx.value_eq hdb).symm.trans hx₀_val.symm
   have hdω : Alphabet (cantorD hw_rec hw_nper ω) M :=
     cantorD_alphabet hw_rec hw_nper hw_alph ω
-  rcases (Filter.tendsto_atTop.mp (Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
+  rcases (Filter.tendsto_atTop.mp (TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.q_tends hdb 0) ((max N 1 : ℕ) : ℝ)).exists with ⟨K, hK⟩
   let L : ℕ := cantorLen hw_rec hw_nper ω K
   have hKL : K ≤ L := le_trans (Nat.le_succ K) (cantorLen_ge_succ hw_rec hw_nper ω K)
   let m : ℕ := c + L

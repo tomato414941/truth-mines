@@ -277,7 +277,7 @@ theorem isBadlyApproximable_of_alphabet {d : ℕ → ℤ} {b : ℕ} {α : ℝ}
   rw [hdist_eq]
   -- Find smallest m with q < word d 0 (m + 1) 0 0
   have hex : ∃ m : ℕ, (q : ℤ) < word d 0 (m + 1) 0 0 := by
-    have ht := Expansion.q_tends hd 0
+    have ht := TruthMines.Core.NumberTheory.ContinuedFractions.Expansion.q_tends hd 0
     rcases (Filter.tendsto_atTop.mp ht ((q : ℝ) + 1)).exists with ⟨K, hK⟩
     refine ⟨K, ?_⟩
     have hle : (TruthMines.Core.NumberTheory.ContinuedFractions.q d 0 K : ℝ) ≤ (word d 0 (K + 1) 0 0 : ℝ) := by

@@ -67,6 +67,9 @@ variable (hx : Expansion d x)
 
 include hx
 
+theorem positive (i : ℕ) : 0 < x i :=
+  lt_of_le_of_ne (hx.range i).1 (fun h => by have := hx.step i; simp [← h] at this)
+
 theorem transfer (i k : ℕ) :
     x i * ((word d i k 0 0 : ℝ) + word d i k 0 1 * x (i+k)) =
       word d i k 1 0 + word d i k 1 1 * x (i+k) := by
@@ -80,6 +83,13 @@ theorem transfer (i k : ℕ) :
 
 variable (hd : Alphabet d b)
 include hd
+
+theorem lt_one (i : ℕ) : x i < 1 := by
+  apply lt_of_le_of_ne (hx.range i).2
+  intro h
+  have he := hx.step i
+  rw [h, one_mul] at he
+  linarith only [he, hx.positive (i+1), (show (1 : ℝ) ≤ d i by exact_mod_cast (hd i).1)]
 
 theorem errors (i k : ℕ) :
     |x i * (word d i k 0 0 : ℝ) - word d i k 1 0| ≤ (q d i k : ℝ)⁻¹ ∧

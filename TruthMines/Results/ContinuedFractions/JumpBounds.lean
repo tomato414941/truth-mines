@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Core.NumberTheory.ContinuedFractions.Normalized
 public import TruthMines.Results.ContinuedFractions.Transitions
+public import TruthMines.Results.ContinuedFractions.Splitting
 import Mathlib.Tactic.Linarith
 
 /-!

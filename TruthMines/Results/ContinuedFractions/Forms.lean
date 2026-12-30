@@ -90,10 +90,10 @@ private theorem size (k : ℕ) (i j : Fin 2) :
   let w (i j : Fin 2) := (word d 0 k i j : ℝ)
   let e (i : Fin 2) := x 0 * w 0 i - w 1 i
   have hm (r l m : Fin 2) (u : ℝ) : |u * (w r l * e m)| ≤ |u| := by
-    have hq := hd.Q_pos k
+    have hq := (TruthMines.ContinuedFractions.Alphabet.Q_pos hd) k
     rw [abs_mul, abs_mul]
     refine (mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)).trans_eq (mul_one _)
-    exact (mul_le_mul (hd.Q_entry ..) (hx.err_bound hd k m) (abs_nonneg _) hq.le).trans_eq
+    exact (mul_le_mul ((TruthMines.ContinuedFractions.Alphabet.Q_entry hd) ..) ((TruthMines.ContinuedFractions.Expansion.err_bound hx) hd k m) (abs_nonneg _) hq.le).trans_eq
       (mul_inv_cancel₀ hq.ne')
   have hh : (changeBasis d a s t k i j : ℝ) = -(((s : ℝ) + t*x 0) * (w 0 j * e i) +
       s * (w 0 i * e j) + t * (w 1 i * e j)) := by
@@ -111,11 +111,11 @@ theorem finite_of_quadratic (hne : ¬(a = 0 ∧ s = 0 ∧ t = 0)) :
       Set.finite_Icc (-(N : ℤ)) (N : ℤ)))).subset
     rintro _ ⟨k,rfl⟩ i j
     apply abs_le.mp
-    exact_mod_cast (hx.size hd he k i j).trans hN.le
+    exact_mod_cast ((size hx) hd he k i j).trans hN.le
   apply (hf.biUnion (t := fun B => {y : ℝ | (B 0 0 : ℝ) + 2*B 0 1*y + B 1 1*y^2 = 0})
     (by rintro _ ⟨k,rfl⟩; exact roots_finite _ (symmetric k) (nonzero hne k))).subset
   rintro _ ⟨k,rfl⟩
-  exact mem_biUnion (mem_range_self k) (hx.root he k)
+  exact mem_biUnion (mem_range_self k) ((root hx) he k)
 
 end Expansion
 end TruthMines.ContinuedFractions
