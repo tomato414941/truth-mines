@@ -71,9 +71,7 @@ theorem wilsonFiniteAssembly
           wilsonPartitionRatio L (2 * Nf) κ e₂ ξ₀ ≤
             wilsonPartitionRatio L (2 * Nf) κ e₁ ξ₀ ∧
           wilsonPartitionRatio L (2 * Nf) κ e₁ ξ₀ ≤
-            wilsonZeroModeAverage L (2 * Nf) κ ∧
-          e₁ ^ 2 * wilsonMaxwellEnergyRatio L (2 * Nf) κ e₁ ξ₀ ≤
-            e₂ ^ 2 * wilsonMaxwellEnergyRatio L (2 * Nf) κ e₂ ξ₀) ∧
+            wilsonZeroModeAverage L (2 * Nf) κ) ∧
         (wilsonUniformMaxwellRatioLowerBound L Nf ≤
             wilsonMaxwellEnergyRatio L (2 * Nf) κ e₀ ξ₀ ∧
           wilsonMaxwellEnergyRatio L (2 * Nf) κ e₀ ξ₀ ≤ 1) ∧
@@ -191,9 +189,7 @@ theorem staggeredFiniteAssembly
           staggeredPartitionRatio L Nf m₀ e₂ ξ₀ ≤
             staggeredPartitionRatio L Nf m₀ e₁ ξ₀ ∧
           staggeredPartitionRatio L Nf m₀ e₁ ξ₀ ≤
-            staggeredZeroModeAverage L Nf m₀ ∧
-          e₁ ^ 2 * staggeredMaxwellEnergyRatio L Nf m₀ e₁ ξ₀ ≤
-            e₂ ^ 2 * staggeredMaxwellEnergyRatio L Nf m₀ e₂ ξ₀) ∧
+            staggeredZeroModeAverage L Nf m₀) ∧
         (staggeredUniformMaxwellRatioLowerBound L Nf ≤
             staggeredMaxwellEnergyRatio L Nf m₀ e₀ ξ₀ ∧
           staggeredMaxwellEnergyRatio L Nf m₀ e₀ ξ₀ ≤ 1) ∧

@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.PlaquetteLawEnergy
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.OriginalFermionOS
+public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.GaugeParameterIndependence
 
 /-! # Finite-model specializations for gauge independence and exact geometry -/
 

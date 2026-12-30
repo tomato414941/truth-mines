@@ -1,8 +1,7 @@
 /- SPDX-License-Identifier: MIT -/
 module
 
-public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.MaxwellEnergyJensen
-public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.NonnegativeGaugeParameterIndependence
+public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.ZeroModeShiftCoulombAndLowerBound
 
 /-!
 # Maxwell-action homogeneity

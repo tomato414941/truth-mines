@@ -135,11 +135,6 @@ theorem gaugeDivergence_add (A B : NoncompactGaugeConfig L) (x : Site4D L) :
   simp only [Pi.add_apply]
   ring
 
-theorem maxwellAction_add_gradient [∀ μ, NeZero (L μ)] (A : NoncompactGaugeConfig L)
-    (χ : Site4D L → ℝ) : maxwellAction (A + gaugeGradient χ) = maxwellAction A := by
-  unfold maxwellAction
-  simp_rw [fieldStrength_add_gradient]
-
 theorem maxwellAction_nonneg [∀ μ, NeZero (L μ)] (A : NoncompactGaugeConfig L) :
     0 ≤ maxwellAction A := by
   unfold maxwellAction

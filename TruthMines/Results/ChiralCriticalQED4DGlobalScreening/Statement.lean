@@ -15,8 +15,8 @@ Formal statements for four-dimensional non-compact Abelian lattice Quantum Elect
 periodic four-tori `Site4D L` (`L μ = 4 * K μ`, `K μ ≥ 1`) and for subsequential
 fixed-lattice-spacing field-strength Borel probability measures on `SiteZ4 = ℤ⁴` across the
 **unrestricted** chiral-critical bare parameter domains of both canonical fermion regularizations —
-`2 Nf`-flavor Wilson-Dirac QED for all `(κ, e₀) ∈ ℝ × (0, ∞)` (including any chiral-critical hopping
-parameter; no location of a critical curve is assumed or established) and `Nf`-species Kogut–Susskind
+`2 Nf`-flavor Wilson-Dirac QED for all `(κ, e₀) ∈ ℝ × (0, ∞)` (including the physics-expected chiral-critical hopping
+range `[1 / 8, 1 / 4]`; no location of a critical curve is assumed or established) and `Nf`-species Kogut–Susskind
 staggered QED for all `(m₀, e₀) ∈ [0, ∞) × (0, ∞)` (explicitly including the exact massless chiral
 limit `m₀ = 0` and single species `Nf = 1`) — advancing M. Lüscher, *Charge screening and an upper
 bound on the renormalized charge in lattice QED*, Nucl. Phys. B **341** (1990), 341–357
@@ -65,8 +65,10 @@ Problems `OQP QF3`:
    `≤ Q_{free,ℤ⁴}(c)` (`|S^∞| ≤ 1 / 2`, `ℓ²(ℤ⁴)` single-plane norm `≤ 1`, exact factor-`1 / 2`
    box-average variance decay `≤ (1 / 2)(2R + 1)⁻⁴`, **unconditional `ℤ⁴` Fejér momentum-space
    spectral domination** `0 ≤ Ŝ^∞_R(q; ω) ≤ ⟨ω, P_Max(q) ω⟩ + o_R(1)` at each fixed nonzero lattice
-   4-momentum `0 < |q̂|²`, and — across the subcritical massive Wilson domain `|κ_n| ≤ κ_max < 1 / 8`
-   and all positive-mass staggered domains `0 < m_min ≤ m_{0,n}` on arbitrary anisotropic tori —
+   4-momentum `0 < |q̂|²`, and — on arbitrary anisotropic tori when the full ambient sequence
+   eventually satisfies the upper charge bound `e_{0,n} ≤ e_max` and either the subcritical massive
+   Wilson restriction `|κ_n| ≤ κ_max < 1 / 8` or the positive-mass staggered restriction
+   `0 < m_min ≤ m_{0,n}` —
    **global two-sided `ℤ⁴` free-Maxwell covariance comparison, fixed-nonzero-momentum Fejér
    lower bounds, and quantitative Dyson–Schwinger–Stein cosine/Laplace generating-functional
    Gaussian proximity bounds** (`HasTwoSidedInfraredPlaquetteEquivalence S_inf (1 + c_F e_max²)⁻¹`
@@ -595,7 +597,8 @@ with its translation-invariant two-point Schwinger kernel `S_inf` satisfying:
   `ℤ⁴` Fejér momentum-space spectral domination
   `0 ≤ fejerMomentumPlaquetteZ4 S_inf R q ω ≤ freeMaxwellSymbolZ4 q ω + o_R(1)` at each fixed
   nonzero lattice 4-momentum `0 < brillouinMomentumSq q`, and (unconditionally on arbitrary
-  anisotropic torus sequences under massive subcritical/positive-mass hypotheses `z3_ir_valid`)
+  anisotropic torus sequences under massive subcritical/positive-mass hypotheses and the upper
+  charge bound `e_{0,n} ≤ e_max`, required eventually on the full ambient sequence by `z3_ir_valid`)
   **global two-sided `ℤ⁴` free-Maxwell covariance comparison, fixed-nonzero-momentum Fejér lower
   bounds, and quantitative Dyson–Schwinger–Stein cosine & Laplace generating-functional
   Gaussian proximity bounds** (`HasTwoSidedInfraredPlaquetteEquivalence S_inf z3_ir`, forcing exact
@@ -695,8 +698,8 @@ def IsInfiniteVolumePlaquetteMeasureLimit (L : ℕ → Fin 4 → ℕ) (e₀ : �
       0 ≤ (∫ F, (star (Φ (reflectPlaquetteConfigZ4 α F)) * Φ F).re ∂μ_inf) ∧
       (∫ F, (star (Φ (reflectPlaquetteConfigZ4 α F)) * Φ F).im ∂μ_inf) = 0)
 
-/-- Assumption-free all-coupling (`∀ e₀ > 0`) and all-hopping (`∀ κ ∈ ℝ`, including any critical or
-supercritical hopping parameter without assuming a critical curve) external-field partition
+/-- Assumption-free all-coupling (`∀ e₀ > 0`) and all-hopping (`∀ κ ∈ ℝ`, including the physics-expected critical
+range `[1 / 8, 1 / 4]`, without assuming or proving the location of a critical curve) external-field partition
 Gaussian domination, Polyakov-averaged diamagnetic inequality, bare-charge partition-ratio
 monotonicity with explicit top-winding/Neumann Haar lower bounds and Hadamard upper bounds,
 all-coupling Maxwell-energy non-degeneracy, exact sub-Gaussian

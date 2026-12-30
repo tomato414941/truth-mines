@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.PlaquetteLoopGeometry
 public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.LinkChargeRescaling
+public import TruthMines.Results.ChiralCriticalQED4DGlobalScreening.MaxwellEnergyJensen
 import Mathlib.Algebra.Order.Floor.Ring
 
 /-!
