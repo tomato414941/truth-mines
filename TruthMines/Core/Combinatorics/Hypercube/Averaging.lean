@@ -514,25 +514,6 @@ theorem sum_oriented4_edgeCount {n : ℕ} {G : SimpleGraph (QVert n)} [Decidable
       Fintype.card_fin, Fintype.card_unique, smul_eq_mul]
   simp_rw [hfib, ← Finset.mul_sum, ← Finset.card_filter, ← edgeCount_eq_card_oriented1 hG]
 
-/-- Summing every entry of a finite integer Gram matrix is nonnegative, the
-all-ones specialization of the exact Gram theorem. -/
-theorem gram_sum_nonneg {ι : Type*} [Fintype ι] {r : ℕ} (row : ι → Fin r → ℤ) :
-    0 ≤ ∑ a : ι, ∑ b : ι, ∑ k : Fin r, row a k * row b k := by
-  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
-  have heq :
-      (∑ a : ι, ∑ b : ι, ∑ k : Fin r, row a k * row b k) =
-        ∑ i : Fin (Fintype.card ι), ∑ j : Fin (Fintype.card ι),
-          (1 : ℤ) * (1 : ℤ) * (∑ k : Fin r, row (e.symm i) k * row (e.symm j) k) := by
-    rw [Fintype.sum_equiv e _ (fun i => ∑ b : ι, ∑ k : Fin r, row (e.symm i) k * row b k)
-      (fun a => by simp)]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [Fintype.sum_equiv e _
-      (fun j => (1 : ℤ) * (1 : ℤ) * (∑ k : Fin r, row (e.symm i) k * row (e.symm j) k))
-      (fun b => by simp)]
-  rw [heq]
-  exact TruthMines.Core.Verification.KroneckerPacking.gram_quadForm_nonneg
-    (fun i k => row (e.symm i) k) (fun _ => (1 : ℤ))
-
 /-- The two-face extension score averaged over marked four-cubes is bounded below
 by the diagonal loss of a Gram kernel. -/
 theorem sum_squareFlags_ge {n : ℕ}

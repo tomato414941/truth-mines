@@ -335,7 +335,7 @@ theorem sum_oriented4_q4Q2Score_ge {n : ℕ} (G : SimpleGraph (QVert n)) [Decida
   apply sum_squareFlags_ge (fun E c d => M2 (f2RowOfExt G E c) (f2RowOfExt G E d)) D2_INT
   · intro E
     rw [Finset.sum_comm]
-    exact gram_sum_nonneg (fun a : {j : Fin n // j ∉ Set.range E.dirs} =>
+    exact TruthMines.Core.Verification.KroneckerPacking.gram_sum_nonneg (fun a : {j : Fin n // j ∉ Set.range E.dirs} =>
       f2Row (f2RowOfExt G E a.1))
   · intro E c
     exact M2_diag_le_D2 _ (f2RowOfExt_lt G E c)
@@ -374,7 +374,7 @@ theorem sum_oriented4_q4Q1Score_ge {n : ℕ} (hn : 4 ≤ n)
               f1Row (q1Bit G E) (extQ1Mask G E b.1) k :=
         M1_eq_sum_f1Row (q1Bit_lt G E) (extQ1Mask_lt G E a.1) (extQ1Mask_lt G E b.1)
       simp_rw [h]
-      exact gram_sum_nonneg (fun a : S => f1Row (q1Bit G E) (extQ1Mask G E a.1)))
+      exact TruthMines.Core.Verification.KroneckerPacking.gram_sum_nonneg (fun a : S => f1Row (q1Bit G E) (extQ1Mask G E a.1)))
     (fun E c => M1_diag_le_D1 (q1Bit_lt G E) (extQ1Mask_lt G E c))
   rw [← h2] at hbound
   linarith

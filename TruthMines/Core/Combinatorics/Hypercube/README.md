@@ -21,7 +21,11 @@ sum, and stabilizer soundness is in
 [KroneckerPacking](../../Verification/KroneckerPacking.lean) retains the
 zero-Mathlib integer packing/checker engine and
 [KroneckerPackingSoundness](../../Verification/KroneckerPackingSoundness.lean)
-its established arithmetic and Gram theorems.
+its established arithmetic and Gram theorems, including the finite-index all-ones
+Gram sum used by both averaging proofs. The original C₆ Statement vocabulary is
+exported only from its existing Statement/Defs module so the four headline
+Statement and Solution files remain byte-identical; the proofs import the
+shared Core directly.
 
 The actual C6 and C10 clean-mask sets, numerical Gram coefficients, integer
 scales, local pruning and complete certificate shards remain in their

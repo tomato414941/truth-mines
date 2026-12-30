@@ -562,6 +562,25 @@ theorem gram_quadForm_nonneg {R : Type*} [CommRing R] [LinearOrder R] [IsOrdered
   rw [hcast, gram_quadForm_eq]
   exact Finset.sum_nonneg fun k _ => sq_nonneg _
 
+/-- Summing every entry of a finite integer Gram matrix is nonnegative, the
+all-ones specialization of the exact Gram theorem. -/
+theorem gram_sum_nonneg {ι : Type*} [Fintype ι] {r : ℕ} (row : ι → Fin r → ℤ) :
+    0 ≤ ∑ a : ι, ∑ b : ι, ∑ k : Fin r, row a k * row b k := by
+  let e : ι ≃ Fin (Fintype.card ι) := Fintype.equivFin ι
+  have heq :
+      (∑ a : ι, ∑ b : ι, ∑ k : Fin r, row a k * row b k) =
+        ∑ i : Fin (Fintype.card ι), ∑ j : Fin (Fintype.card ι),
+          (1 : ℤ) * (1 : ℤ) * (∑ k : Fin r, row (e.symm i) k * row (e.symm j) k) := by
+    rw [Fintype.sum_equiv e _ (fun i => ∑ b : ι, ∑ k : Fin r, row (e.symm i) k * row b k)
+      (fun a => by simp)]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Fintype.sum_equiv e _
+      (fun j => (1 : ℤ) * (1 : ℤ) * (∑ k : Fin r, row (e.symm i) k * row (e.symm j) k))
+      (fun b => by simp)]
+  rw [heq]
+  exact gram_quadForm_nonneg
+    (fun i k => row (e.symm i) k) (fun _ => (1 : ℤ))
+
 /-- Nonnegativity of a sum of `blocks` heterogeneous integer Gram quadratic forms. -/
 theorem block_gram_quadForm_nonneg {R : Type*} [CommRing R] [LinearOrder R] [IsOrderedRing R]
     {blocks : ℕ} {m r : Fin blocks → ℕ}
