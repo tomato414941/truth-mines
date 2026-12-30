@@ -3,7 +3,6 @@ module
 
 public import Mathlib.Algebra.Algebra.Subalgebra.Basic
 public import Mathlib.Algebra.MvPolynomial.Degrees
-public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Algebra.Polynomial.FieldDivision
 public import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
 public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.LaurentWeightedAlgebra
@@ -37,38 +36,29 @@ section HomogeneousLiftAndProportionality
 
 variable {K : Type*} [Field K]
 
-/-- Minimum `x`-exponent of a nonzero `P : LaurentPolyY K`. -/
-noncomputable def minXExp (P : LaurentPolyY K) : ℤ :=
-  if h : P.coeff.support.Nonempty then P.coeff.support.inf' h Prod.fst else 0
+-- The minimum x-exponent is the negative of the maximal (-1, 0)-weight.
+private noncomputable def minXExp (P : LaurentPolyY K) : ℤ :=
+  -vWeight (-1) 0 P
 
-theorem minXExp_le {P : LaurentPolyY K} {p : ℤ × ℕ} (hp : p ∈ P.coeff.support) :
+private theorem minXExp_le {P : LaurentPolyY K} {p : ℤ × ℕ} (hp : p ∈ P.coeff.support) :
     minXExp P ≤ p.1 := by
-  have hne : P.coeff.support.Nonempty := ⟨p, hp⟩
-  unfold minXExp
-  simp only [hne, ↓reduceDIte]
-  exact Finset.inf'_le Prod.fst hp
+  simpa [minXExp, weight] using neg_le_neg (weight_le_vWeight (ρ := -1) (σ := 0) hp)
 
-theorem exists_mem_support_minXExp {P : LaurentPolyY K} (hP : P ≠ 0) :
+private theorem exists_mem_support_minXExp {P : LaurentPolyY K} (hP : P ≠ 0) :
     ∃ p ∈ P.coeff.support, p.1 = minXExp P := by
-  have hne : P.coeff.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
-    intro hemp
-    exact hP (AddMonoidAlgebra.ext (Finsupp.support_eq_empty.mp hemp))
-  obtain ⟨p, hp, hmin⟩ := Finset.exists_mem_eq_inf' hne Prod.fst
-  refine ⟨p, hp, ?_⟩
-  unfold minXExp
-  simp [hne, hmin]
+  obtain ⟨p, hp, h⟩ := exists_mem_support_weight_eq_vWeight (-1) 0 hP
+  exact ⟨p, hp, by simpa [minXExp, weight] using congrArg (fun z : ℤ => -z) h⟩
 
 /-- For `(0, σ)`-homogeneous `P ≠ 0` (`σ ∈ {1, -1}`), every `(i, j) ∈ P.support` has fixed
 `y`-exponent `j₀` and shifts by `-minXExp P` into a univariate polynomial in `X` with nonzero
 constant term. -/
-noncomputable def xShiftPoly (N : ℤ) (j₀ : ℕ) (P : LaurentPolyY K) : Polynomial K :=
+private noncomputable def xShiftPoly (N : ℤ) (j₀ : ℕ) (P : LaurentPolyY K) : Polynomial K :=
   ∑ p ∈ P.coeff.support.filter (fun p => p.2 = j₀ ∧ 0 ≤ p.1 + N),
     Polynomial.monomial (p.1 + N).toNat (P.coeff p)
 
 /-- Reconstruction of a `(0, σ)`-homogeneous Laurent polynomial from a univariate polynomial in `x`
 at fixed `y`-degree `j₀` and `x`-shift `-N`. -/
-noncomputable def ofXShiftPoly (N : ℤ) (j₀ : ℕ) (f : Polynomial K) : LaurentPolyY K :=
+private noncomputable def ofXShiftPoly (N : ℤ) (j₀ : ℕ) (f : Polynomial K) : LaurentPolyY K :=
   ∑ k ∈ f.support, monom ((k : ℤ) - N) j₀ (f.coeff k)
 
 private theorem coeff_ofXShiftPoly (N : ℤ) (j₀ : ℕ) (f : Polynomial K) (i : ℤ) (j : ℕ) :
@@ -1062,60 +1052,9 @@ variable {K : Type*} [Field K] [CharZero K]
 omit [CharZero K] in
 private theorem minXExp_mul {U V : LaurentPolyY K} (hU : U ≠ 0) (hV : V ≠ 0) :
     minXExp (U * V) = minXExp U + minXExp V := by
-  have hUV : U * V ≠ 0 := mul_ne_zero hU hV
-  apply le_antisymm
-  · have hneU : (U.coeff.support.filter (fun p => p.1 = minXExp U)).Nonempty := by
-      obtain ⟨p, hp, hpeq⟩ := exists_mem_support_minXExp hU
-      exact ⟨p, Finset.mem_filter.mpr ⟨hp, hpeq⟩⟩
-    have hneV : (V.coeff.support.filter (fun q => q.1 = minXExp V)).Nonempty := by
-      obtain ⟨q, hq, hqeq⟩ := exists_mem_support_minXExp hV
-      exact ⟨q, Finset.mem_filter.mpr ⟨hq, hqeq⟩⟩
-    obtain ⟨p₀, hp₀f, hp₀min⟩ := Finset.exists_min_image _ Prod.snd hneU
-    obtain ⟨q₀, hq₀f, hq₀min⟩ := Finset.exists_min_image _ Prod.snd hneV
-    have ⟨hp₀, hp₀x⟩ := Finset.mem_filter.mp hp₀f
-    have ⟨hq₀, _⟩ := Finset.mem_filter.mp hq₀f
-    have hcoeff_ne : (U * V).coeff (p₀.1 + q₀.1, p₀.2 + q₀.2) ≠ 0 := by
-      have hmul : U * V = ∑ p ∈ U.coeff.support, ∑ q ∈ V.coeff.support,
-          monom (p.1 + q.1) (p.2 + q.2) (U.coeff p * V.coeff q) := by
-        conv_lhs => rw [eq_sum_support U, eq_sum_support V]
-        rw [Finset.sum_mul]
-        refine Finset.sum_congr rfl fun p _ => ?_
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun q _ => monom_mul_monom _ _ _ _ _ _
-      rw [hmul, coeff_sum, Finset.sum_eq_single p₀]
-      · rw [coeff_sum, Finset.sum_eq_single q₀]
-        · rw [coeff_monom_same]
-          exact mul_ne_zero (Finsupp.mem_support_iff.mp hp₀) (Finsupp.mem_support_iff.mp hq₀)
-        · intro q hq hqq₀
-          have hne_pt : (p₀.1 + q.1, p₀.2 + q.2) ≠ (p₀.1 + q₀.1, p₀.2 + q₀.2) := by
-            intro heq
-            exact hqq₀ (Prod.ext (by have := (Prod.mk.inj heq).1; omega)
-              (by have := (Prod.mk.inj heq).2; omega))
-          simp [coeff_monom, hne_pt]
-        · intro hn; exact absurd hq₀ hn
-      · intro p hp hpp₀
-        rw [coeff_sum]
-        refine Finset.sum_eq_zero fun q hq => ?_
-        have hne_pt : (p.1 + q.1, p.2 + q.2) ≠ (p₀.1 + q₀.1, p₀.2 + q₀.2) := by
-          intro heq
-          have h1 := (Prod.mk.inj heq).1
-          have h2 := (Prod.mk.inj heq).2
-          have hpx : minXExp U ≤ p.1 := minXExp_le hp
-          have hqx : minXExp V ≤ q.1 := minXExp_le hq
-          have hp_eq : p.1 = minXExp U := by linarith
-          have hq_eq : q.1 = minXExp V := by linarith
-          have hpy : p₀.2 ≤ p.2 := hp₀min p (Finset.mem_filter.mpr ⟨hp, hp_eq⟩)
-          have hqy : q₀.2 ≤ q.2 := hq₀min q (Finset.mem_filter.mpr ⟨hq, hq_eq⟩)
-          exact hpp₀ (Prod.ext (hp_eq.trans hp₀x.symm) (by omega))
-        simp [coeff_monom, hne_pt]
-      · intro hn; exact absurd hp₀ hn
-    have hle := minXExp_le (Finsupp.mem_support_iff.mpr hcoeff_ne)
-    dsimp only at hle
-    linarith
-  · obtain ⟨r, hr, hreq⟩ := exists_mem_support_minXExp hUV
-    obtain ⟨p, hp, q, hq, rfl, -⟩ := exists_add_of_mem_support_mul hr
-    rw [← hreq]
-    exact add_le_add (minXExp_le hp) (minXExp_le hq)
+  unfold minXExp
+  rw [(vWeight_and_leadForm_mul (-1) 0 hU hV).1]
+  ring
 
 private theorem isPolynomialSupport_quotient_of_joseph {ρ σ dA dB : ℤ}
     (hgcd : Int.gcd ρ σ = 1) (hsum : 0 < ρ + σ) (hdB : 0 < dB)
@@ -1530,10 +1469,7 @@ theorem laurent_homogeneous_joseph_lemma {ρ σ dA dB : ℤ}
         dsimp [gAB]
         rw [hjA_eq, hjB_eq, pow_succ]
         ring
-      -- Wait: `heuler_f` has `X ^ e₁ * C μ * (fA * fB)`; factor `X ^ e₁`? Notice `e₁ = 0 ∨ e₂ = 0`!
-      -- Even better: for EVERY `π ∈ normalizedFactors fD`, `¬ (π ∣ X ^ (e₁ + 1))` because `fD.coeff 0 ≠ 0`!
-      -- Wait: `dvd_mul_of_euler_wronskian` expects `C μ * (fA * fB)` without `X ^ e₁`!
-      -- Look! Either `M = NA + NB + 1` (so `e₁ = 0` and `X ^ e₁ = 1`!) OR `M = ND > NA + NB + 1`, in which case `e₂ = 0`, so `fD = X ^ e₁ * gAB` with `e₁ ≥ 1`, IMPOSSIBLE because `fD.coeff 0 ≠ 0`!!
+      -- The nonzero constant term of fD forces the extra x-shift to vanish.
       have he₁_zero : e₁ = 0 := by
         by_contra he₁_ne
         have he₂0 : e₂ = 0 := by dsimp [e₁, e₂, M] at he₁_ne ⊢; omega
@@ -1613,7 +1549,7 @@ end HomogeneousJoseph
 
 /-! ### Unconditional `[GGV1]` Theorem 2.6 (`\label{central}`) -/
 
-section CentralTheoremAndEsquina3
+section CentralTheorem
 
 variable {K : Type*} [Field K] [CharZero K]
 
@@ -1788,6 +1724,6 @@ theorem laurent_central_theorem {ρ σ : ℤ} (hgcd : Int.gcd ρ σ = 1) (hsum :
   exact ⟨G₀, hG₀_adj, hG₀_ne, F, hF_ne, hF_hom, hvF, hFP, hDF, hF_poly_PQ,
     hitems23, hitem4, hG₀_iter⟩
 
-end CentralTheoremAndEsquina3
+end CentralTheorem
 
 end TruthMines.Core.Algebra.PlanarJacobian

@@ -1,10 +1,7 @@
 module
 
 public import Mathlib.Algebra.Algebra.Subalgebra.Basic
-public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.Polynomial.Eval.Defs
-public import Mathlib.Algebra.Polynomial.FieldDivision
-public import Mathlib.RingTheory.UniqueFactorizationDomain.NormalizedFactors
 public import TruthMines.Core.Algebra.Polynomial.PlanarJacobian.LaurentCentralTheorem
 public import TruthMines.Results.JacobianConjecture.Statement
 
@@ -28,7 +25,7 @@ open TruthMines.Core.Algebra.PlanarJacobian
 namespace TruthMines.JacobianConjecture
 
 open scoped Classical
-open UniqueFactorizationMonoid TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
+open TruthMines.Core.Algebra.PlanarJacobian.LaurentPolyY
 
 /-! ### Sharpness of homogeneous Joseph's positivity hypothesis -/
 
