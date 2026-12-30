@@ -2138,7 +2138,8 @@ theorem schleischitz_problem4_step3_mathlib_primitives :
             |(q : ℝ) * y - (round ((q : ℝ) * y) : ℝ)|)
       else 0) = uniformLittlewoodScale Q x y := by
     intro Q x y
-    unfold uniformLittlewoodScale uniformLittlewoodMinNat distInt
+    unfold uniformLittlewoodScale uniformLittlewoodMinNat
+    simp only [distInt_eq_round]
     split_ifs <;> ring
   refine ⟨?_, ?_, ?_⟩
   · intro Q hQ x y
