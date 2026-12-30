@@ -1,23 +1,17 @@
 -- SPDX-License-Identifier: MIT
 module
 
-public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalDecomposition
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalDecomposition
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimeCoefficients
-public import TruthMines.Core.NumberTheory.Arith.Prime.Summable
-public import TruthMines.Core.NumberTheory.Arith.Artin.AnalyticDedekind
-public import TruthMines.Core.Analysis.FiniteProductSeries
-public import Mathlib.Analysis.Normed.Group.Tannery
-public import Mathlib.Analysis.Normed.Ring.InfiniteSum
-public import Mathlib.Data.Fintype.Option
 
 /-! # The all-rank global averaged monogenic ideal-zeta series -/
 
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local
 
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function Filter
 open scoped BigOperators Classical Polynomial Topology
@@ -93,4 +87,4 @@ theorem globalAverage_eq_prod (n : ℕ) (c : 𝓞 K)
       rw [primeDVR_residueCard]
     _ = _ := Finset.prod_coe_sort e.support (fun v => averagedPrimeCoeff n c v (e v))
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

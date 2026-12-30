@@ -4,6 +4,7 @@ module
 public import TruthMines.Results.GL4BeyondEndoscopy.RationalReducedCount4
 public import TruthMines.Results.GL4BeyondEndoscopy.CoefficientPeriodicity4
 public import TruthMines.Results.HigherRankBeyondEndoscopy.GlobalConvergence
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIdealZeta
 public import TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis.Rational
 
 /-! # True arithmetic zero-mode average for the frozen quartic tests
@@ -19,7 +20,7 @@ open NumberField Polynomial
 open scoped Classical BigOperators
 open TruthMines.Core.NumberTheory.Arith
 open TruthMines.Core.NumberTheory
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Results.HigherRankBeyondEndoscopy TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

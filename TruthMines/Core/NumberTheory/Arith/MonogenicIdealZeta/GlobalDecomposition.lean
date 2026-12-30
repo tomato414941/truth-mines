@@ -3,7 +3,7 @@ module
 
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimaryCount
 public import TruthMines.Core.NumberTheory.Arith.Place.IdealExponents
-public import TruthMines.Results.HigherRankBeyondEndoscopy.Statement
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIndexDefinitions
 public import Mathlib.RingTheory.DedekindDomain.Dvr
 public import Mathlib.RingTheory.Localization.AtPrime.Basic
 public import Mathlib.RingTheory.UniqueFactorizationDomain.Finsupp
@@ -15,9 +15,9 @@ public import Mathlib.FieldTheory.Finiteness
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.Results.HigherRankBeyondEndoscopy
+namespace TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
-open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta TruthMines.Core.NumberTheory.Arith.Local
+open TruthMines.Core.NumberTheory.Arith.Local
 
 open NumberField Polynomial IsDedekindDomain UniqueFactorizationMonoid Function
 open scoped BigOperators Classical Polynomial
@@ -644,4 +644,4 @@ theorem globalReducedIdealCoeff_eq_prod (n : ℕ) (a : Fin (n - 1) → 𝓞 K)
       rw [localMoebius_sum]
       cases h : e v <;> rfl
 
-end TruthMines.Results.HigherRankBeyondEndoscopy
+end TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta

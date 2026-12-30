@@ -3,6 +3,7 @@ module
 
 public import TruthMines.Results.GL4BeyondEndoscopy.QuarticRationalShell4
 public import TruthMines.Results.GL4BeyondEndoscopy.RationalMonogenicGlobalCount4
+public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIndexDefinitions
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 
 /-! # Comparison of ordinary integer and ideal-indexed reduced counts -/
@@ -13,7 +14,7 @@ set_option autoImplicit false
 open NumberField Polynomial
 open scoped Classical BigOperators
 open TruthMines.Core.NumberTheory.Arith
-open TruthMines.Results.HigherRankBeyondEndoscopy
+open TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

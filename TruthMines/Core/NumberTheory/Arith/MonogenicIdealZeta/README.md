@@ -22,3 +22,6 @@ results. The existing generic absolutely convergent Euler expansion is shared th
 global index-ideal condition, and the dyadic Hilbert-symbol restriction remain in
 their respective result packages. No new mathematical result or orbital-integral
 identification is claimed by the extraction.
+
+* `GlobalIndexDefinitions` and `GlobalDecomposition` give the actual number-field index ideal, its existence and uniqueness, primary product counts and Möbius-reduced count product.
+* `GlobalIdealZeta` proves the normalized finite residue-class average factors over the prime localizations.
