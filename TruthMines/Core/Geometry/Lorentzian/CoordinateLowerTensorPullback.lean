@@ -144,11 +144,10 @@ omit [DecidableEq ι] in
 private lemma lowerTensorPull_two (J P : Matrix ι ι ℝ) (i : Fin 2 → ι) :
     lowerTensorPull (fun k b => J k b) (fun j => P (j 0) (j 1)) i =
       (J.transpose * P * J) (i 0) (i 1) := by
+  rw [Coordinate.pullback_entry]
   unfold lowerTensorPull lowerWeight
   simp_rw [sum_fin_two_lower, Fin.prod_univ_two]
-  simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.sum_mul,
-    Matrix.cons_val_zero, Matrix.cons_val_one]
-  rw [Finset.sum_comm]
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
   exact Finset.sum_congr rfl fun b _ => Finset.sum_congr rfl fun c _ => by ring
 
 /-- Matrix form of covariant derivative naturality for two covariant indices.

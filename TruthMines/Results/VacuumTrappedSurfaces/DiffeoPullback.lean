@@ -5,8 +5,9 @@ public import TruthMines.Results.VacuumTrappedSurfaces.Statement.Defs
 public import Mathlib.Analysis.Calculus.FDeriv.Comp
 public import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 public import Mathlib.Analysis.InnerProductSpace.Calculus
-public import TruthMines.Core.Geometry.Lorentzian.CoordinateLowerTensorPullback
+public import TruthMines.Core.Geometry.Lorentzian.CoordinateCurvaturePullback
 public import TruthMines.Results.VacuumTrappedSurfaces.Defs
+import TruthMines.Core.Geometry.Lorentzian.CoordinateLowerTensorPullback
 
 /-!
 # Scale invariance, diffeomorphism pullback invariance, and trapped Kasner spheres
