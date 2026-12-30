@@ -13,6 +13,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Logic.Equiv.Fin.Rotate
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Ring.Nat
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.BigOperators
@@ -48,7 +49,7 @@ open Filter Set
 
 namespace TruthMines.Core.Topology.BrouwerFixedPoint
 
-/-! ### 1. Fixed-Point-Free Involution Parity and Pigeonhole Door Counting -/
+/-! ### 1. Pigeonhole Door Counting -/
 
 /-- For `g : Fin (d + 1) → Fin (d + 1)`, call `k : Fin (d + 1)` a *door* of `g` if every
 `c : Fin d` (`c.castSucc`) appears among `{g j : j ≠ k}`. Then the number of doors of `g` is odd
@@ -236,38 +237,6 @@ private lemma odd_doors_iff_surjective {d : ℕ} (g : Fin (d + 1) → Fin (d + 1
       rw [Finset.not_nonempty_iff_eq_empty.mp hex, Finset.card_empty] at hodd
       rcases hodd with ⟨m, hm⟩
       omega
-
-private lemma odd_sum_iff_odd_filter {β : Type*} [DecidableEq β] :
-    ∀ (A : Finset β) (c : β → ℕ),
-      Odd (∑ s ∈ A, c s) ↔ Odd ((A.filter (fun s => Odd (c s))).card) := by
-  intro A
-  induction A using Finset.induction_on with
-  | empty =>
-    intro c
-    simp only [Finset.sum_empty, Finset.filter_empty, Finset.card_empty]
-  | @insert a A ha ih =>
-    intro c
-    rw [Finset.sum_insert ha, Finset.filter_insert]
-    by_cases hca : Odd (c a)
-    · simp only [hca, ↓reduceIte,
-        Finset.card_insert_of_notMem (fun h => ha (Finset.mem_filter.mp h).1)]
-      rcases Nat.even_or_odd (∑ s ∈ A, c s) with hev | hodd
-      · have hnotS : ¬ Odd (∑ s ∈ A, c s) := Nat.not_odd_iff_even.mpr hev
-        have hnotF : ¬ Odd ((A.filter (fun s => Odd (c s))).card) := fun h => hnotS ((ih c).mpr h)
-        have hevF : Even ((A.filter (fun s => Odd (c s))).card) := Nat.not_odd_iff_even.mp hnotF
-        exact ⟨fun _ => hevF.add_one, fun _ => hca.add_even hev⟩
-      · have hoddF : Odd ((A.filter (fun s => Odd (c s))).card) := (ih c).mp hodd
-        have hnot1 : ¬ Odd (c a + ∑ s ∈ A, c s) := Nat.not_odd_iff_even.mpr (hca.add_odd hodd)
-        have hnot2 : ¬ Odd ((A.filter (fun s => Odd (c s))).card + 1) :=
-          Nat.not_odd_iff_even.mpr (hoddF.add_odd odd_one)
-        exact ⟨fun h => False.elim (hnot1 h), fun h => False.elim (hnot2 h)⟩
-    · simp only [hca, ↓reduceIte]
-      have hev_a : Even (c a) := Nat.not_odd_iff_even.mp hca
-      rcases Nat.even_or_odd (∑ s ∈ A, c s) with hev | hodd
-      · have hnot1 : ¬ Odd (c a + ∑ s ∈ A, c s) := Nat.not_odd_iff_even.mpr (hev_a.add hev)
-        have hnot2 : ¬ Odd (∑ s ∈ A, c s) := Nat.not_odd_iff_even.mpr hev
-        exact ( ⟨fun h => False.elim (hnot1 h), fun h => False.elim (hnot2 ((ih c).mpr h))⟩ )
-      · exact ⟨fun _ => (ih c).mp hodd, fun _ => hev_a.add_odd hodd⟩
 
 /-! ### 2. Kuhn Cubical-Simplicial Triangulation and Door-Pairing Involution -/
 
@@ -612,7 +581,7 @@ theorem kuhn_cubical_sperner_odd :
       refine Finset.sum_congr rfl (fun s _ => ?_)
       rw [← Finset.sum_filter, ← Finset.card_eq_sum_ones]
     have hOdd_iff : Odd Doors.card ↔ Odd Panch.card := by
-      rw [hDoors_card, odd_sum_iff_odd_filter]
+      rw [hDoors_card, Finset.odd_sum_iff_odd_card_odd]
       have hfeq : (Finset.univ.filter (fun s : KuhnSimplex (n + 1) M =>
           Odd ((Finset.univ.filter (fun k : Fin (n + 2) => isDoorPair (s, k))).card))) = Panch := by
         ext s
