@@ -25,7 +25,7 @@ open scoped Classical
 variable [Sampling] {w : Place ℚ} {c d t : ℝ} {x : Limit} {u : ℕ → ℚ}
 
 theorem inv_shift (hu : u ∈ shifts ℚ) : u⁻¹ ∈ shifts ℚ := by
-  refine ⟨moderate_inv hu.1,fun n => inv_ne_zero (hu.2.1 n),?_⟩
+  refine ⟨ExpScale.HeightO.inv hu.1,fun n => inv_ne_zero (hu.2.1 n),?_⟩
   filter_upwards [hu.2.2] with v hv n
   rw [Pi.inv_apply,map_inv₀,hv,inv_one]
 

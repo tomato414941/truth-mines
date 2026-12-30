@@ -31,9 +31,6 @@ theorem slow_mul (hx : x ∈ slower v (r - rate v y)) (hy : Moderate y) :
   rw [map_mul] at h
   exact lt_sub_iff_add_lt.mp (hx.2 (left_ne_zero_of_mul h))
 
-theorem moderate_inv (hx : Moderate x) : Moderate x⁻¹ :=
-  TruthMines.Core.NumberTheory.Transcendence.ExpScale.HeightO.inv hx
-
 theorem moderate_sum {a : A → ℕ → K} (ha : ∀ i, Moderate (a i)) :
     Moderate (∑ i, a i) := by
   suffices ∀ s : Finset A, Moderate (∑ i ∈ s, a i) from this _
@@ -78,7 +75,7 @@ theorem negligible.congr (h : negligible v u) (hm : ∀ j, Moderate (t j))
 theorem from_product (hm : ∀ j, Moderate (u j)) (hx : Moderate x) (hn : atScale x ≠ 0)
     (he : ∀ j, atScale (u j * x) = atScale (t j))
     (h : negligible v t) : negligible v u := by
-  refine (h.mul (moderate_inv hx)).congr hm (fun j => ?_)
+  refine (h.mul (ExpScale.HeightO.inv hx)).congr hm (fun j => ?_)
   rw [map_mul, ← he j, ← map_mul]
   apply atScale_eq.mpr
   filter_upwards [ne_along hn] with n hn'
@@ -88,9 +85,9 @@ theorem stabilizes.from_product (hm : ∀ j, Moderate (u j)) (hx : Moderate x)
     (hn : atScale x ≠ 0) (he : ∀ j, atScale (u j * x) = atScale (t j))
     (h : stabilizes v t) : stabilizes v u := by
   obtain ⟨y,hy,h⟩ := h
-  refine ⟨y * x⁻¹,hy.mul (moderate_inv hx), IndependentBases.from_product
+  refine ⟨y * x⁻¹,hy.mul (ExpScale.HeightO.inv hx), IndependentBases.from_product
     (fun j => ?_) hx hn ?_ h⟩
-  · exact Moderate.sub (hm j) (hy.mul (moderate_inv hx))
+  · exact Moderate.sub (hm j) (hy.mul (ExpScale.HeightO.inv hx))
   · intro j
     rw [sub_mul, map_sub, he j, map_sub]
     congr 1

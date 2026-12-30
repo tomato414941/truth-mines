@@ -23,15 +23,15 @@ variable [Sampling] {x : Limit} {u : ℕ → ℚ} {w : Place ℚ} {c : ℝ}
 
 theorem value_inv (h : Moderate u) : value u⁻¹ = (value u)⁻¹ := by
   by_cases hn : atScale u = 0
-  · rw [(value_eq_zero h).mpr hn,inv_zero,value_eq_zero (moderate_inv h)]
+  · rw [(value_eq_zero h).mpr hn,inv_zero,value_eq_zero (ExpScale.HeightO.inv h)]
     rw [← map_zero atScale]
     apply atScale_eq.mpr
     filter_upwards [atScale_eq.mp (hn.trans (map_zero _).symm)] with n he
     simp [he]
   have h0 := mt (value_eq_zero h).mp hn
   apply mul_left_cancel₀ h0
-  rw [mul_inv_cancel₀ h0, ← value_mul h (moderate_inv h),← value_one,
-    value_eq (h.mul (moderate_inv h)) (show Moderate (1 : ℕ → ℚ) from Moderate.const 1)]
+  rw [mul_inv_cancel₀ h0, ← value_mul h (ExpScale.HeightO.inv h),← value_one,
+    value_eq (h.mul (ExpScale.HeightO.inv h)) (show Moderate (1 : ℕ → ℚ) from Moderate.const 1)]
   apply atScale_eq.mpr
   filter_upwards [ne_along hn] with n he
   simp [he]
@@ -49,7 +49,7 @@ def blocks : IntermediateField ℚ Limit where
     exact ⟨_,hu.mul hv,value_mul hu hv⟩
   inv_mem' := by
     rintro x ⟨u,hu,rfl⟩
-    exact ⟨_,moderate_inv hu,value_inv hu⟩
+    exact ⟨_,ExpScale.HeightO.inv hu,value_inv hu⟩
   algebraMap_mem' a := by rw [eq_ratCast]; exact ⟨_,Moderate.const a,value_const a⟩
 
 theorem mem_blocks : x ∈ blocks ↔ ∃ u : ℕ → ℚ, Moderate u ∧ value u = x := Iff.rfl

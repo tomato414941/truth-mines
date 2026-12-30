@@ -49,7 +49,7 @@ private theorem prefix_error (ha : 1 < a) (hr : -(L*log a) < r)
     (hj : ∀ᶠ n in along, L*n ≤ j n) (ht : Moderate (steps a j))
     (hm : Moderate (scaled a x j j)) :
     Small r (real x - value (scaled a x j j) * value (steps a j)⁻¹) := by
-  rw [value_def hm,value_def (moderate_inv ht),real,RingHom.comp_apply,← map_mul,← map_sub]
+  rw [value_def hm,value_def (ExpScale.HeightO.inv ht),real,RingHom.comp_apply,← map_mul,← map_sub]
   refine ⟨_,-(L*log a),rfl,hr,?_⟩
   filter_upwards [hj] with n hn
   change ‖x - (scaled a x j j n:ℝ) * (((steps a j)⁻¹ n : ℚ):ℝ)‖ ≤ _
