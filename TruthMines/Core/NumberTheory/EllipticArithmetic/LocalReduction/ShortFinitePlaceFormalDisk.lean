@@ -120,7 +120,7 @@ private theorem short_disc_int_ne_zero {A B : ℤ}
   have hΔ : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).Δ =
       -16 * ((4 * A ^ 3 + 27 * B ^ 2 : ℤ) : ℚ) := by
     rw [shortWeierstrassCurve_Δ]
-    push_cast <;> ring
+    push_cast; ring
   have hne : (shortWeierstrassCurve (A : ℚ) (B : ℚ)).Δ ≠ 0 := hEll.isUnit.ne_zero
   rw [h0, Int.cast_zero, mul_zero] at hΔ
   exact hne hΔ
