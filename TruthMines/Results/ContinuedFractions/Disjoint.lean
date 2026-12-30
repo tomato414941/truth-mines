@@ -20,6 +20,7 @@ E-values. The statement allows algebraic extensions on both sides.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Core.NumberTheory.Transcendence MahlerPeriods Filter
 

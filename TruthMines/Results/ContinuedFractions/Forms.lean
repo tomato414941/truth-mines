@@ -17,6 +17,7 @@ public section
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix Set
 

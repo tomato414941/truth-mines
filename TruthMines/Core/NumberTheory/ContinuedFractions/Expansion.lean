@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Statement
-public import TruthMines.Results.ContinuedFractions.Normalized
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Normalized
 import Mathlib.Topology.Compactness.Compact
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -19,7 +19,7 @@ in the continuant matrix and gives uniqueness.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.ContinuedFractions
+namespace TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Set Filter Matrix Core.Combinatorics.Words
 
@@ -156,4 +156,4 @@ end Expansion
 theorem Expansion.value_eq (hx : Expansion d x) (hd : Alphabet d b) :
     value d = x 0 := (hx.tendsto hd 0).limUnder_eq
 
-end TruthMines.ContinuedFractions
+end TruthMines.Core.NumberTheory.ContinuedFractions

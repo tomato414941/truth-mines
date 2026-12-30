@@ -15,6 +15,7 @@ noncomputable section
 open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter MahlerPeriods Core.Combinatorics.Words Matrix
   Core.NumberTheory.Transcendence.CurvePeriods

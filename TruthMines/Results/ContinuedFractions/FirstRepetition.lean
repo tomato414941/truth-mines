@@ -15,6 +15,7 @@ public section
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter MahlerPeriods Core.Combinatorics.Words Core.NumberTheory.Transcendence.CurvePeriods
 
@@ -80,8 +81,8 @@ private theorem no_returns (H : ℕ) :
       exact hn.2 hm
   obtain ⟨k,hk⟩ := fixed hi
   apply (hx.tail k).no_prefix (hd.tail k)
-    (by simpa [ContinuedFractions.tail] using hx.period hp k)
-    (by simpa [ContinuedFractions.tail] using hx.nonquadratic hq k)
+    (by simpa [TruthMines.Core.NumberTheory.ContinuedFractions.tail] using TruthMines.ContinuedFractions.Expansion.period hx hp k)
+    (by simpa [TruthMines.Core.NumberTheory.ContinuedFractions.tail] using hx.nonquadratic hq k)
     (j := fun n => j n - k) (H := H)
   filter_upwards [hr,hk] with n hn hm
   obtain ⟨⟨h₁,h₂,h₃⟩,_⟩ := hn

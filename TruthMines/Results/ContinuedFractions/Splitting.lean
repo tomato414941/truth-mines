@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Statement
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
 public import TruthMines.Results.ContinuedFractions.TracePeriod
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.FieldSimp
@@ -19,6 +19,7 @@ normalized traces at m-2h and 2h. We do not invert the discriminant.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Matrix Core.LinearAlgebra
 

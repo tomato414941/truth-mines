@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.ContinuedFractions.Statement
+public import TruthMines.Core.NumberTheory.ContinuedFractions.Basic
 public import TruthMines.Results.ContinuedFractions.Forms
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
@@ -18,6 +18,7 @@ rational polynomial of degree at most two.
 noncomputable section
 
 namespace TruthMines.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 variable {b : ℕ} {d : ℕ → ℤ} {x : ℕ → ℝ}
 
@@ -86,7 +87,7 @@ theorem nonquadratic_of_not_periodic (h : ¬ UltimatelyPeriodic d) : Nonquadrati
 
 theorem not_periodic (h : Nonquadratic (x 0)) : ¬ UltimatelyPeriodic d := by
   rintro ⟨i,j,hij,he⟩
-  have hl : ContinuedFractions.tail d i = ContinuedFractions.tail d j := funext he
+  have hl : TruthMines.Core.NumberTheory.ContinuedFractions.tail d i = TruthMines.Core.NumberTheory.ContinuedFractions.tail d j := funext he
   have hx' := hx.tail i
   rw [hl] at hx'
   have hv : x i = x j := congrFun (hx'.unique (hd.tail j) (hx.tail j)) 0

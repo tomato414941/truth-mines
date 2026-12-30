@@ -15,6 +15,7 @@ public section
 noncomputable section
 
 namespace TruthMines.ContinuedFractions.Alphabet
+open TruthMines.Core.NumberTheory.ContinuedFractions
 
 variable {b i j : ℕ} {d : ℕ → ℤ}
 
