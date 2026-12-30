@@ -96,4 +96,3 @@ def verifyMinorCert (m : Nat) (ready rowsOk : Bool) (valid : Nat → P → Bool)
   | some (endIdx, _) => endIdx == m
 
 end TruthMines.Core.Verification.ColumnMinorChecker
-

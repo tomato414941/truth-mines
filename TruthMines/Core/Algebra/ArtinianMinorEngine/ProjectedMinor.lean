@@ -180,4 +180,3 @@ theorem hilbert_le_of_projected_minor {n d r j m : ℕ} (hn : 0 < n)
 
 end
 end TruthMines.Core.Algebra.ArtinianMinorEngine
-

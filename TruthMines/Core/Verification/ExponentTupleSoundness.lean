@@ -104,4 +104,3 @@ theorem isArtinianDeg_iff (n d j : ℕ) (x : Tuple n) :
   exact and_comm
 
 end TruthMines.Core.Verification.ExponentTuple
-

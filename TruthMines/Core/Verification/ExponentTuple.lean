@@ -54,4 +54,3 @@ def isArtinianDeg (n d j : Nat) (x : Tuple n) : Bool :=
   allBelow n d x && isHomogDeg n j x
 
 end TruthMines.Core.Verification.ExponentTuple
-

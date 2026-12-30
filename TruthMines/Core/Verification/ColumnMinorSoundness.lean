@@ -270,4 +270,3 @@ theorem xorTerms_zmod2_sum {m : ℕ} (bTree : BTree ℕ) (lookup : P → Option 
       rw [Nat.testBit_xor, ← zmod2_indicator_xor]
 
 end TruthMines.Core.Verification.ColumnMinorChecker
-

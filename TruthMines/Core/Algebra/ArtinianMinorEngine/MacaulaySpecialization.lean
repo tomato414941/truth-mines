@@ -306,4 +306,3 @@ theorem exists_witness_of_ge_dim {K : Type*} [Field K] {r : ℕ}
 
 end
 end TruthMines.Core.Algebra.ArtinianMinorEngine
-
