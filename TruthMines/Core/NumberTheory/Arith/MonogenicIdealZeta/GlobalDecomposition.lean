@@ -2,13 +2,9 @@
 module
 
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.PrimaryCount
-public import TruthMines.Core.NumberTheory.Arith.Place.IdealExponents
 public import TruthMines.Core.NumberTheory.Arith.MonogenicIdealZeta.GlobalIndexDefinitions
-public import Mathlib.RingTheory.DedekindDomain.Dvr
-public import Mathlib.RingTheory.Localization.AtPrime.Basic
-public import Mathlib.RingTheory.UniqueFactorizationDomain.Finsupp
-public import Mathlib.Algebra.Module.Torsion.Basic
-public import Mathlib.FieldTheory.Finiteness
+import Mathlib.Algebra.Module.Torsion.Basic
+import Mathlib.FieldTheory.Finiteness
 
 /-! # Global ideal decomposition through the actual prime localizations -/
 
@@ -62,11 +58,8 @@ private theorem finiteDVR_card_pow {R M : Type*} [CommRing R] [IsDomain R]
         exact hN x hx
       obtain ⟨e, he⟩ := ih P hP
       let Q := P.comap N.subtype
-      have hQc : Nat.card Q = Nat.card P := Nat.card_congr
-        { toFun := fun x => ⟨x.1.1, x.2⟩
-          invFun := fun x => ⟨⟨x.1, hPN x.2⟩, x.2⟩
-          left_inv := fun _ => rfl
-          right_inv := fun _ => rfl }
+      have hQc : Nat.card Q = Nat.card P :=
+        Nat.card_congr (Submodule.comapSubtypeEquivOfLe hPN).toEquiv
       have htor : Module.IsTorsionBySet R (N ⧸ Q) (IsLocalRing.maximalIdeal R : Set R) := by
         rw [Module.isTorsionBySet_iff_subset_annihilator]
         intro r hr
@@ -258,7 +251,7 @@ theorem hasIndexIdeal_card {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
   rw [idealExponents_apply hm]
   exact hcard v
 
-theorem hasIndexIdeal_unique {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
+private theorem hasIndexIdeal_unique {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
     (I : Ideal (MonogenicOrder (𝓞 K) n a c)) {m d : Ideal (𝓞 K)}
     (hm : HasIndexIdeal I m) (hd : HasIndexIdeal I d) : m = d := by
   apply idealExponents_injective hm.1 hd.1
@@ -275,7 +268,7 @@ theorem hasIndexIdeal_unique {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
   rw [hsup, hdc] at hmc
   exact (Nat.pow_right_injective (NumberField.HeightOneSpectrum.one_lt_absNorm v)) hmc.symm
 
-theorem hasIndexIdeal_exists {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
+private theorem hasIndexIdeal_exists {n : ℕ} {a : Fin (n - 1) → 𝓞 K} {c : 𝓞 K}
     (I : Ideal (MonogenicOrder (𝓞 K) n a c)) (hcard : 0 < Nat.card (_ ⧸ I)) :
     ∃ m : Ideal (𝓞 K), HasIndexIdeal I m := by
   let S := MonogenicOrder (𝓞 K) n a c

@@ -75,8 +75,7 @@ theorem rationalHasIndexIdeal4_iff {n : ℕ} {a : Fin (n-1) → A} {c : A}
   · intro h
     rw [hasIndexIdeal_card I h,rationalIndexIdeal4_absNorm]
   · intro h
-    obtain ⟨J,hJ⟩ := hasIndexIdeal_exists I (h.symm ▸ hm)
-    have hcard := hasIndexIdeal_card I hJ
+    obtain ⟨J, ⟨hJ, hcard⟩, _⟩ := global_index_exists_unique I (h.symm ▸ hm)
     have hEq : J = rationalIndexIdeal4 m := by
       apply rationalIdeal4_absNorm_injective
       rw [←hcard,h,rationalIndexIdeal4_absNorm]
