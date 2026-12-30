@@ -15,7 +15,6 @@ set_option autoImplicit false
 open Set Filter MeasureTheory Complex
 open scoped Classical BigOperators Topology
 open TruthMines.Results.BeyondEndoscopySymPower
-open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 

@@ -16,13 +16,14 @@ noncomputable section
 
 namespace TruthMines.Core.Combinatorics.GaussianBinomial
 
-open scoped BigOperators Classical
+open scoped BigOperators
 open Polynomial
 
 variable {R : Type*} [CommSemiring R]
 
-/-- The Gaussian coefficient of the rectangle with sides `e` and `m`,
-evaluated at `x`; it is the complete homogeneous sum on `1,x,...,x^m`. -/
+/-- The rectangular-index Gaussian coefficient `[e + m choose m]_x` evaluated at `x`,
+the complete homogeneous sum on `1,x,...,x^m`. For upper/lower indices use
+`gaussianBinomialPoly` (including the zero convention outside the triangle). -/
 def qBinom (e m : ℕ) (x : R) : R :=
   ∑ d ∈ Finset.finAntidiagonal (m + 1) e,
     x ^ (∑ i : Fin (m + 1), (i : ℕ) * d i)
@@ -75,7 +76,6 @@ private theorem completeHomogeneousSum_succ_succ {m : ℕ} (w : Fin (m + 2) → 
     completeHomogeneousSum w (e + 1) =
       completeHomogeneousSum (fun i : Fin (m + 1) => w i.castSucc) (e + 1) +
         w (Fin.last (m + 1)) * completeHomogeneousSum w e := by
-  classical
   unfold completeHomogeneousSum
   rw [← Finset.sum_filter_add_sum_filter_not (Finset.finAntidiagonal (m + 2) (e + 1))
     (fun d => d (Fin.last (m + 1)) = 0)]
@@ -170,7 +170,19 @@ theorem qBinom_succ_succ (e m : ℕ) (x : R) :
     qBinom_eq_completeHomogeneousSum]
   simpa using completeHomogeneousSum_succ_succ (fun i : Fin (m + 2) => x ^ (i : ℕ)) e
 
-/-- The Gaussian polynomial of a rectangle, with coefficients in a commutative semiring. -/
+/-- The constant term of every Gaussian rectangle polynomial is one. -/
+@[simp]
+theorem qBinom_eval_zero (e m : ℕ) : qBinom e m (0 : R) = 1 := by
+  induction m generalizing e with
+  | zero => exact qBinom_zero_right _ _
+  | succ m ih =>
+    cases e with
+    | zero => exact qBinom_zero_left _ _
+    | succ e =>
+      rw [qBinom_succ_succ, zero_pow (Nat.succ_ne_zero _), zero_mul, add_zero, ih]
+
+/-- The rectangular-index polynomial `[e + m choose m]_X`, with coefficients in a
+commutative semiring. The upper/lower-index form is `gaussianBinomialPoly`. -/
 def qBinomPoly (R : Type*) [CommSemiring R] (e m : ℕ) : R[X] :=
   qBinom e m (X : R[X])
 

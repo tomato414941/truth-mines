@@ -16,7 +16,6 @@ open scoped Classical BigOperators Topology
 open ArithmeticFunction
 open scoped Moebius LSeries.notation
 open TruthMines.Results.BeyondEndoscopySymPower
-open TruthMines.Results.HigherRankBeyondEndoscopy
 
 namespace TruthMines.Results.GL4BeyondEndoscopy
 
