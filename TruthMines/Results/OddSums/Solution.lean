@@ -77,7 +77,6 @@ public theorem odd_design_rate : Claim.odd_design_rate := by
   · change _ * Y ≤ ((s:ℝ)-1) * (X*Y / (s*Y + ((s:ℝ)-1)*X))
     exact le_of_eq (by field_simp; ring)
 
-
 private theorem prefix_estimate : log (base 2) ≤ 0.980829254 := by
   have he := log_upper (n := 8) (d := 3) (x := 980829254) (by decide +kernel)
   have hc : base 2 = 8/3 := by norm_num [base, Nat.choose]

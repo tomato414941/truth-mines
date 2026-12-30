@@ -251,7 +251,6 @@ public theorem odd_compositional_vandermonde_rate : Claim.odd_compositional_vand
   congr 1
   ring
 
-
 /-- Fixed-`q`, large-`h` asymptotic lower bound for D'yachkov, Polyanskii, Shchukin and
 Vorobyev's multinomial Shannon-entropy benchmark `Composition.benchmark q h`. -/
 public theorem benchmark_asymptotic_lower : Claim.benchmark_asymptotic_lower := by
@@ -268,7 +267,6 @@ public theorem benchmark_asymptotic_lower : Claim.benchmark_asymptotic_lower := 
   rw [div_le_div_iff₀ (by positivity) hh_pos]
   nlinarith
 
-
 /-- All-order rate upper bound for `h`-separable `q`-ary B–MAC codes (`q ≥ 2`, `h ≥ 3`). -/
 public theorem compositional_vandermonde_rate : Claim.compositional_vandermonde_rate := by
   intro q h r hq hh hr
@@ -284,7 +282,6 @@ public theorem compositional_vandermonde_rate : Claim.compositional_vandermonde_
     obtain ⟨N, hN⟩ := odd_compositional_vandermonde_rate hq hs2
       (one_le_vandermondeBand ((h + 1) / 2)) hr
     exact ⟨N, fun n hn A _ f hf ↦ hN n hn A f (by rwa [heq])⟩
-
 
 /-- Fixed-`q`, all-order (`h → ∞`, both even and odd) Local-CLT asymptotic for
 `compVandermondeRate q h`, eliminating the `+(q - 1) / (2 h)` second-order additive constant

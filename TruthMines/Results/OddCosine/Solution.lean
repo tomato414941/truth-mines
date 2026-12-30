@@ -225,7 +225,6 @@ public theorem odd_cosine_rate : Claim.odd_cosine_rate := by
   congr 1
   ring
 
-
 private theorem sqrt_five_bounds : 2.2360679774 < √5 ∧ √5 < 2.2360679776 := by
   constructor
   · rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 2.2360679774)]

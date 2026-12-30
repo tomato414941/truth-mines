@@ -62,7 +62,6 @@ public theorem triple_rate : Claim.triple_rate := by
   congr 1
   ring
 
-
 /-- In every length n ≥ 2 the field construction gives 2^⌊n/2⌋ items. -/
 public theorem pair_construction : Claim.pair_construction := by
   intro n hn

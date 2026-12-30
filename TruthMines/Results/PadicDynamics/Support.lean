@@ -23,7 +23,7 @@ namespace TruthMines.PadicDynamics
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core Core.NumberTheory Arith Cobham Filter Real
+open Core Core.NumberTheory Arith Filter Real
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 

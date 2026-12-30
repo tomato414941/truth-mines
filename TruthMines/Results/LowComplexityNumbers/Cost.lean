@@ -21,7 +21,7 @@ namespace TruthMines.LowComplexityNumbers
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith IndependentBases Cobham PadicDynamics Filter Real Topology
+open Core.NumberTheory Arith IndependentBases PadicDynamics Filter Real Topology
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
