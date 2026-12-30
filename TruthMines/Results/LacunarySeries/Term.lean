@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
-public import TruthMines.Core.NumberTheory.Transcendence.Curves.PeriodDefs
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Projective.Spec
 public import Mathlib.Order.Filter.Ultrafilter.Basic
 
 /-!
