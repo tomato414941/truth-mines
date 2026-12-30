@@ -40,6 +40,6 @@ In five variables ($n = 5$), equal-degree quintics **$(n, d) = (5, 5)$** was the
 | `Quintic6To8Certificates.lean` | 9 pure-kernel `decide` certificates for $r = 6$ ($q = 12$) and $r \in \{7, 8\}$ ($q = 10$). |
 | `Quintic9To14Certificates.lean` | 4 pure-kernel `decide` endpoint certificates for $r \in \{9, 10\}$ (including the peak $381 \times 381$ minor at $j = 10$) and $11 \le r \le 14$. |
 | `HighCountQuinticCertificates.lean` | 6 pure-kernel `decide` endpoint certificates covering $15 \le r \le 21$, $22 \le r \le 41$, and $42 \le r \le 125$. |
-| `ArtinianMinorEngine.lean` | Complete-intersection ($r \le 5$) and full-span ($r \ge 126$) theorems, soundness of `verifyMinorCert` via `ZMod 2` lifting, and `zariski_open_froberg_of_witness`. |
+| `QuinticWitness.lean` | Complete-intersection ($r \le 5$) and full-span ($r \ge 126$) theorems, soundness of `verifyMinorCert` via `ZMod 2` lifting, and `zariski_open_froberg_of_witness`. |
 | `FiveVariableQuinticTheorem.lean` | Block-propagation assembly proving `exists_five_variable_quintic_froberg_witness` (all $r \ge 0$) and `froberg_conjecture_five_variable_quintics_zariski_open` (all $r \ge 6$). |
 | `Statement.lean` / `Solution.lean` | Public `Claim.*` specifications (`Claim.frobergConjectureFiveVariableQuinticsCharZeroAndTwo`, `Claim.frobergLexicographicBoundAndBoundaryQuinticsAllChar`) and kernel-checked proofs. |

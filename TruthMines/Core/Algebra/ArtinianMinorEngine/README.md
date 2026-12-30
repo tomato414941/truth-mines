@@ -19,6 +19,8 @@ six-variable quartic, and integral Fröberg flag packages.
   pure-power prefixes, characteristic-zero/characteristic-two determinant
   lifting and the Hilbert bound from a nonsingular projected minor.
 
+- [MacaulaySpecialization](MacaulaySpecialization.lean): coefficient-space Macaulay matrices and principal open specialization from an actual witness and the certified lexicographic lower bound.
+
 The generic literal checker, row/column traversal soundness and arithmetic
 interpretation of exponent payloads are in
 [ColumnMinorChecker](../../Verification/ColumnMinorChecker.lean),

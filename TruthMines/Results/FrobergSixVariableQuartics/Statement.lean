@@ -79,7 +79,7 @@ def Claim.frobergConjectureSixVariableQuarticsCharZeroAndTwo.{u} : Prop :=
     ∃ Φ : ℕ → MvPolynomial (Fin 6) K,
       (∀ k : ℕ, (Φ k).IsHomogeneous 4) ∧
       ∀ (r j : ℕ),
-        hilbert (fun i : Fin r => Φ i.1) j =
+        quotientHilbertFunc (fun i : Fin r => Φ i.1) j =
           frobergPredictedHilbert 6 4 r j) ∧
   (∀ (K : Type u) [Field K], (CharZero K ∨ ringChar K = 2) →
     ∀ r : ℕ, 7 ≤ r →
@@ -88,26 +88,26 @@ def Claim.frobergConjectureSixVariableQuarticsCharZeroAndTwo.{u} : Prop :=
         ∀ c : Fin r × QuarticMonomial → K,
           MvPolynomial.eval c P ≠ 0 →
           ∀ j : ℕ,
-            hilbert (quarticTupleOfCoeffs c) j =
+            quotientHilbertFunc (quarticTupleOfCoeffs c) j =
               frobergPredictedHilbert 6 4 r j)
 
 /-- **Characteristic-Free Fröberg Lexicographic Lower Bound and Boundary Attainment for
 Six-Variable Quartics**:
 over **every** field `K` of arbitrary characteristic `char(K) ≥ 0`:
 1. For every `r ≥ 7`, every homogeneous quartic `r`-tuple `F` in `K[X_0, ..., X_5]` satisfies
-   Fröberg's lexicographic lower bound: at the first degree `j` where `hilbert F` could
-   deviate from `frobergPredictedHilbert 6 4 r`, `frobergPredictedHilbert 6 4 r j ≤ hilbert F j`.
+   Fröberg's lexicographic lower bound: at the first degree `j` where `quotientHilbertFunc F` could
+   deviate from `frobergPredictedHilbert 6 4 r`, `frobergPredictedHilbert 6 4 r j ≤ quotientHilbertFunc F j`.
 2. For every `0 ≤ r ≤ 6` and every `r ≥ 126`, there exists a homogeneous quartic `r`-tuple in
    `K[X_0, ..., X_5]` attaining `frobergPredictedHilbert 6 4 r` in every degree `j : ℕ`. -/
 def Claim.frobergLexicographicBoundAndBoundaryQuarticsAllChar.{u} : Prop :=
   (∀ (K : Type u) [Field K] (r : ℕ), 7 ≤ r →
     ∀ (F : Fin r → MvPolynomial (Fin 6) K), (∀ i, (F i).IsHomogeneous 4) →
       ∀ j : ℕ,
-        (∀ m < j, hilbert F m = frobergPredictedHilbert 6 4 r m) →
-        frobergPredictedHilbert 6 4 r j ≤ hilbert F j) ∧
+        (∀ m < j, quotientHilbertFunc F m = frobergPredictedHilbert 6 4 r m) →
+        frobergPredictedHilbert 6 4 r j ≤ quotientHilbertFunc F j) ∧
   (∀ (K : Type u) [Field K] (r : ℕ), (r ≤ 6 ∨ 126 ≤ r) →
     ∃ F : Fin r → MvPolynomial (Fin 6) K,
       (∀ i, (F i).IsHomogeneous 4) ∧
-      ∀ j : ℕ, hilbert F j = frobergPredictedHilbert 6 4 r j)
+      ∀ j : ℕ, quotientHilbertFunc F j = frobergPredictedHilbert 6 4 r j)
 
 end TruthMines.Results.FrobergSixVariableQuartics

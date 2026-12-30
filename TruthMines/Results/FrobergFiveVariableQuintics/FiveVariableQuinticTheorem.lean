@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FrobergFiveVariableQuintics.ArtinianMinorEngine
+public import TruthMines.Results.FrobergFiveVariableQuintics.QuinticWitness
 public import TruthMines.Results.FrobergFiveVariableQuintics.Quintic6To8Certificates
 public import TruthMines.Results.FrobergFiveVariableQuintics.Quintic9To14Certificates
 public import TruthMines.Results.FrobergFiveVariableQuintics.HighCountQuinticCertificates
