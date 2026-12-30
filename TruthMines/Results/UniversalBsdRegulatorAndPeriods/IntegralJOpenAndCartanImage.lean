@@ -21,6 +21,8 @@ import TruthMines.Core.NumberTheory.Arith.CFT.NormCharacter
 
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FixedPointCorrection
 import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteCocycle
+import TruthMines.Core.NumberTheory.EllipticArithmetic.Kummer.FiniteImage
+import Mathlib.LinearAlgebra.Basis.VectorSpace
 import TruthMines.Core.NumberTheory.EllipticArithmetic.GaloisPoints
 
 /-!
@@ -1923,18 +1925,8 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
       ∀ target : Fin r → (Fin 2 → ZMod ℓ), ∃ h ∈ H_sub n, kumVec 0 h = target := by
     intro n
     let W_n : Submodule (ZMod ℓ) (Fin r → Fin 2 → ZMod ℓ) :=
-      { carrier := kumVec 0 '' (H_sub n : Set (GK K_gauss))
-        zero_mem' := ⟨1, (H_sub n).one_mem, hkumVec_one 0⟩
-        add_mem' := by
-          rintro _ _ ⟨h₁, hh₁, rfl⟩ ⟨h₂, hh₂, rfl⟩
-          exact ⟨h₁ * h₂, (H_sub n).mul_mem hh₁ hh₂,
-            hkumVec_H_add 0 h₂ (hH_le_0 n hh₁)⟩
-        smul_mem' := by
-          rintro c _ ⟨h, hh, rfl⟩
-          refine ⟨h ^ c.val, (H_sub n).pow_mem hh c.val, ?_⟩
-          rw [hkumVec_H_pow 0 (hH_le_0 n hh) c.val]
-          ext i j
-          simp [Pi.smul_apply, smul_eq_mul, nsmul_eq_mul] }
+      finiteKummerImage (GK K_gauss).subtype (Ψ_an 0) (kumVec 0)
+        (fun g h i ↦ hkumVecQ_cocycle 0 (g : GQ) (h : GQ) i) (H_sub n) (fun hh ↦ hH_le_0 n hh)
     have hW_gq : ∀ (σ : GQ) {w : Fin r → Fin 2 → ZMod ℓ}, w ∈ W_n →
         (fun i ↦ (galoisTorsionRep (Ψ_an 0) σ).val.mulVec (w i)) ∈ W_n := by
       rintro σ _ ⟨h, hh, rfl⟩
@@ -1946,18 +1938,8 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
         have hh1 : galoisTorsionRep (Ψ_an n) (h : GQ) = 1 := hh
         rw [hh1, mul_one, mul_inv_cancel]
       refine ⟨h_conj, hconj_mem, ?_⟩
-      ext i j
-      have hc1 := hkumVecQ_cocycle 0 (σ * (h : GQ)) σ⁻¹ i
-      have hc2 := hkumVecQ_cocycle 0 σ (h : GQ) i
-      have hh0 : (galoisTorsionRep (Ψ_an 0) (h : GQ)).val = 1 :=
-        congrArg Units.val (hH_le_0 n hh : galoisTorsionRep (Ψ_an 0) (h : GQ) = 1)
-      have hc_inv := hkumVecQ_cocycle 0 σ σ⁻¹ i
-      rw [mul_inv_cancel, hkumVecQ_one 0] at hc_inv
-      have hsum0 : kumVecQ 0 σ i +
-          (galoisTorsionRep (Ψ_an 0) σ).val.mulVec (kumVecQ 0 σ⁻¹ i) = 0 := hc_inv.symm
-      rw [map_mul, Units.val_mul, hh0, Matrix.mul_one, hc2,
-        add_right_comm, hsum0, zero_add] at hc1
-      exact congrFun hc1 j
+      exact finiteKummerVectors_conj (MonoidHom.id GQ) (Ψ_an 0) (kumVecQ 0)
+        (hkumVecQ_cocycle 0) σ (hH_le_0 n hh)
     have hW_mat : ∀ (M : Matrix (Fin 2) (Fin 2) (ZMod ℓ)) {w : Fin r → Fin 2 → ZMod ℓ},
         w ∈ W_n → (fun i ↦ M.mulVec (w i)) ∈ W_n := by
       intro M w hw
@@ -1978,24 +1960,11 @@ private theorem bashmakov_sah_target_exists_of_span_and_neg
       intro target
       exact (htop ▸ Submodule.mem_top : target ∈ W_n)
     by_contra hne_top
-    have hnt : Nontrivial ((Fin r → Fin 2 → ZMod ℓ) ⧸ W_n) :=
-      Submodule.Quotient.nontrivial_iff.mpr hne_top
-    obtain ⟨x_q, hx_q⟩ := exists_ne (0 : (Fin r → Fin 2 → ZMod ℓ) ⧸ W_n)
-    let b_q := Module.Free.chooseBasis (ZMod ℓ) ((Fin r → Fin 2 → ZMod ℓ) ⧸ W_n)
-    have hrepr_ne0 : b_q.repr x_q ≠ 0 := fun h0 ↦
-      hx_q (b_q.repr.injective (h0.trans (map_zero _).symm))
-    obtain ⟨idx, hidx⟩ := Finsupp.ne_iff.mp hrepr_ne0
-    let φ_quot : ((Fin r → Fin 2 → ZMod ℓ) ⧸ W_n) →ₗ[ZMod ℓ] ZMod ℓ :=
-      (Finsupp.lapply idx).comp b_q.repr.toLinearMap
-    let φ_lin : (Fin r → Fin 2 → ZMod ℓ) →ₗ[ZMod ℓ] ZMod ℓ := φ_quot.comp (Submodule.mkQ W_n)
-    obtain ⟨v₀, hv₀_mk⟩ := Submodule.Quotient.mk_surjective W_n x_q
-    have hφ_v₀ : φ_lin v₀ ≠ 0 := by
-      change (b_q.repr (Submodule.Quotient.mk v₀)) idx ≠ 0
-      rw [hv₀_mk]; exact hidx
-    have hφ_W : ∀ w ∈ W_n, φ_lin w = 0 := by
-      intro w hw
-      change φ_quot (Submodule.Quotient.mk w) = 0
-      rw [(Submodule.Quotient.mk_eq_zero W_n).mpr hw, map_zero]
+    obtain ⟨φ_lin, hφ_ne, hφ_le⟩ :=
+      Submodule.exists_le_ker_of_lt_top W_n (lt_top_iff_ne_top.mpr hne_top)
+    obtain ⟨v₀, hv₀⟩ := DFunLike.ne_iff.mp hφ_ne
+    have hφ_v₀ : φ_lin v₀ ≠ 0 := by simpa using hv₀
+    have hφ_W : ∀ w ∈ W_n, φ_lin w = 0 := fun w hw ↦ hφ_le hw
     let e_basis (i : Fin r) (b : Fin 2) : Fin r → Fin 2 → ZMod ℓ :=
       fun i' b' ↦ if i' = i ∧ b' = b then 1 else 0
     let a : Fin r → (Fin 2 → ZMod ℓ) := fun i b ↦ φ_lin (e_basis i b)
