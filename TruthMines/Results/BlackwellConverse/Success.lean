@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Results.BlackwellConverse.Protocols
+import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Exponential converse from the three bounds

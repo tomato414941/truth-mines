@@ -1,9 +1,6 @@
 module
 
 public import TruthMines.Results.FlatMarginal.Statement
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.Positivity
 
 /-!
 # Uniform finite averages and their scalar identities
