@@ -9,6 +9,7 @@ import Mathlib.Topology.Order.Compact
 import Mathlib.Topology.Sequences
 import Mathlib.Analysis.Normed.Group.Real
 import Mathlib.Analysis.Normed.Group.Continuity
+import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
@@ -28,9 +29,9 @@ arbitrary `d : ℕ` from first principles via Kuhn's cubical-simplicial triangul
 
 1. **`kuhn_cubical_sperner_odd`**: Every labeling `ℓ : (Fin d → ℕ) → Fin (d + 1)` on
    `{0, …, M + 1}^d` satisfying Kuhn's boundary conditions (`ℓ v ≠ 0` on upper faces `v_i = M + 1`,
-   `ℓ v ≠ i + 1` on lower faces `v_i = 0` for `i < d - 1`, and `ℓ v ≠ d` on `v_{d-1} = 0`) admits
-   an odd number of panchromatic Kuhn `d`-simplices.
-2. **`brouwer_fixed_point_unitCube`**: Every continuous self-map of `[0, 1]^d` has a fixed point.
+   and `ℓ v ≠ i.succ` on each lower face `v_i = 0` for `i : Fin d`) admits an odd number of
+   panchromatic Kuhn `d`-simplices.
+2. **`brouwer_fixed_point_unitCube`**: Every map continuous on `[0, 1]^d` that maps this cube into itself has a fixed point.
 3. **`brouwer_fixed_point_box`**: Every continuous map `f : (Fin d → ℝ) → (Fin d → ℝ)` mapping
    `[-R, R]^d` (`R > 0`) into `[-R, R]^d` has a fixed point in `[-R, R]^d`.
 -/
@@ -356,8 +357,6 @@ private def cycPerm (n : ℕ) : Equiv.Perm (Fin (n + 1)) where
       have h2 : (m.val - 1) % (n + 1) = m.val - 1 := Nat.mod_eq_of_lt (by omega)
       have h3 : m.val - 1 + 1 = m.val := by omega
       rw [h1, Nat.add_mod_left, h2, h3, Nat.mod_eq_of_lt hm]
-
-private lemma cycPerm_zero (n : ℕ) : (cycPerm n 0).val = 1 % (n + 1) := rfl
 
 private lemma cycPerm_last (n : ℕ) : cycPerm n (Fin.last n) = 0 := by
   apply Fin.ext; dsimp [cycPerm, Fin.last]; exact Nat.mod_self (n + 1)
@@ -875,22 +874,6 @@ private lemma xGrid_mem_unitCube {d M : ℕ} {v : Fin d → ℕ} (hv : ∀ i, v 
   have hnum : (v i : ℝ) ≤ ((M + 1 : ℕ) : ℝ) := by exact_mod_cast hv i
   exact ⟨div_nonneg (Nat.cast_nonneg _) hden.le, (div_le_one hden).mpr hnum⟩
 
-private lemma tendsto_inv_nat_succ :
-    Tendsto (fun n : ℕ => (1 : ℝ) / ((n + 1 : ℕ) : ℝ)) atTop (𝓝 0) := by
-  rw [Metric.tendsto_nhds]
-  intro ε hε
-  obtain ⟨N, hN⟩ := exists_nat_gt (1 / ε)
-  filter_upwards [eventually_ge_atTop N] with n hn
-  rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)]
-  have hpos : 0 < ((n + 1 : ℕ) : ℝ) := by positivity
-  rw [div_lt_iff₀ hpos]
-  have h1 : 1 / ε < ((n + 1 : ℕ) : ℝ) := by
-    have hle : (N : ℝ) < ((n + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : N < n + 1)
-    exact hN.trans hle
-  have hmul := mul_lt_mul_of_pos_left h1 hε
-  rw [mul_one_div_cancel hε.ne'] at hmul
-  linarith
-
 private lemma brouwer_fixed_point_interior {d : ℕ} {δ : ℝ} (_hδ0 : 0 < δ) (_hδ1 : δ < 1 / 2)
     {f : (Fin d → ℝ) → (Fin d → ℝ)}
     (hf_cont : ContinuousOn f {x | ∀ i, x i ∈ Icc (0 : ℝ) 1})
@@ -966,7 +949,8 @@ private lemma brouwer_fixed_point_interior {d : ℕ} {δ : ℝ} (_hδ0 : 0 < δ)
         (continuous_apply i).continuousAt.tendsto.comp hφ_lim
       have hdiff_lim : Tendsto (fun n => ySeq n i - baseSeq (φ n) i) atTop (𝓝 0) := by
         refine squeeze_zero_norm' (a := fun n : ℕ => (1 : ℝ) / ((n + 1 : ℕ) : ℝ)) ?_
-          tendsto_inv_nat_succ
+          (by simpa only [Nat.cast_add, Nat.cast_one] using
+            (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)))
         filter_upwards with n
         rw [Real.norm_eq_abs]
         dsimp only [ySeq, baseSeq, xGrid, kuhnVertex]
@@ -1081,7 +1065,9 @@ theorem brouwer_fixed_point_unitCube {d : ℕ} {f : (Fin d → ℝ) → (Fin d �
     hK_comp.tendsto_subseq (fun m => by rw [hK_eq]; exact hxm_mem m)
   have hxStar : ∀ i, xStar i ∈ Icc (0 : ℝ) 1 := by rwa [hK_eq] at hxStar_K
   have hδ_lim : Tendsto (fun n : ℕ => δ (φ n)) atTop (𝓝 0) := by
-    refine squeeze_zero (fun n => (hδ_pos (φ n)).le) (fun n => ?_) tendsto_inv_nat_succ
+    refine squeeze_zero (fun n => (hδ_pos (φ n)).le) (fun n => ?_)
+      (by simpa only [Nat.cast_add, Nat.cast_one] using
+        (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)))
     dsimp [δ]
     have hphi : n ≤ φ n := hφ_mono.id_le n
     have hle : ((n + 1 : ℕ) : ℝ) ≤ ((φ n + 4 : ℕ) : ℝ) := by exact_mod_cast (by omega)
