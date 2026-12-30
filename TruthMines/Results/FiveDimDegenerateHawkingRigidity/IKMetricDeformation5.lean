@@ -2,7 +2,7 @@
 module
 
 public import TruthMines.Results.FiveDimDegenerateHawkingRigidity.HorizonJetInduction5
-public import TruthMines.Core.Geometry.Lorentzian.CoordinateLieVariation
+import TruthMines.Core.Geometry.Lorentzian.CoordinateLieVariation
 
 /-!
 Coordinate proof specialized to five spacetime dimensions, adapting the
@@ -39,7 +39,7 @@ def covDerivSym2_5 (g : Sym2Field5) (P : Sym2Field5) (x : Vec5) (α μ ν : Fin 
   (∑ lam : Fin 5, christoffel5 g x lam α ν * P x μ lam)
 
 /-- `(1, 2)` tensor Lie derivative `(ℒ_Z Γ)^σ_{μν}(x)` of the Levi-Civita connection `christoffel5 g`
-along a vector field `Z` (Yano 1957, Ch. III, eq. (4.4)). -/
+along a vector field `Z` (Yano 1957, Ch. I, §4). -/
 def lieDerivChristoffel5 (Z : VecField5) (g : Sym2Field5) (x : Vec5) (σ μ ν : Fin 5) : ℝ :=
   (∑ α : Fin 5, Z x α * pderiv5 α (fun z => christoffel5 g z σ μ ν) x) -
   (∑ α : Fin 5, christoffel5 g x α μ ν * pderiv5 α (fun z => Z z σ) x) +
@@ -107,7 +107,7 @@ lemma sum_metric_mul_christoffel5 {U : Set Vec5} {g : Sym2Field5}
   exact Coordinate.lower_christoffel pderiv5 (g := g) (x := x) (hdet x hx) τ μ ν
 
 /-- **Exact 5D Yano–Palatini Christoffel Lie-Derivative Identity**
-(Yano 1957, Ch. III, eq. (4.6); Ionescu–Klainerman `arXiv:1108.3575`, §2):
+(Ionescu–Klainerman, `arXiv:1108.3575v1`, Lemma 2.2):
 For any smooth symmetric nonsingular 5D metric `g` and smooth vector field `Z` on an open set `U`,
 `(ℒ_Z Γ)^σ_{μν} = (1/2) g^{στ} (∇_μ (ℒ_Z g)_{ντ} + ∇_ν (ℒ_Z g)_{μτ} - ∇_τ (ℒ_Z g)_{μν})`. -/
 theorem lieDerivChristoffel5_eq_palatini
@@ -127,7 +127,7 @@ theorem lieDerivChristoffel5_eq_palatini
 
 
 /-- **Exact 5D Yano Curvature Lie-Derivative Identity**
-(Yano 1957, Ch. III, eq. (4.9); Ionescu–Klainerman `arXiv:1108.3575`, §2, eq. (2.9)):
+(Yano 1957, Ch. I, §4, equations (4.12)–(4.14), with zero torsion):
 For any smooth symmetric nonsingular 5D metric `g` and smooth vector field `Z` on an open set `U`,
 `(ℒ_Z Riem)^σ_{ρμν} = ∇_μ (ℒ_Z Γ)^σ_{νρ} - ∇_ν (ℒ_Z Γ)^σ_{μρ}`. -/
 theorem lieDerivRiemann5_eq_covDeriv_lieDerivChristoffel5

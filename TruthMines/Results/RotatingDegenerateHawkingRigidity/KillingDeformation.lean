@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
-public import TruthMines.Core.Geometry.Lorentzian.CoordinateLieVariation
 public import Mathlib.Analysis.Calculus.Deriv.Comp
 public import Mathlib.Analysis.Calculus.Deriv.MeanValue
 public import Mathlib.Analysis.Calculus.Deriv.Slope
@@ -16,6 +15,7 @@ public import Mathlib.LinearAlgebra.Matrix.Adjugate
 public import Mathlib.Topology.Order.IntermediateValue
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.GaussianNullJets
 public import TruthMines.Results.RotatingDegenerateHawkingRigidity.SingularRadialCarleman
+import TruthMines.Core.Geometry.Lorentzian.CoordinateLieVariation
 
 /-!
 # Step 4: Circle-Average Curvature Cancellation and Scaled Ionescu–Klainerman Unique Continuation
@@ -1299,7 +1299,7 @@ def covDerivSym2_4 (g : Sym2Field4) (P : Sym2Field4) (x : Vec4) (α μ ν : Fin 
   (∑ lam : Fin 4, christoffel4 g x lam α ν * P x μ lam)
 
 /-- `(1, 2)` tensor Lie derivative `(ℒ_Z Γ)^σ_{μν}(x)` of the Levi-Civita connection `christoffel4 g`
-along a vector field `Z` (Yano 1957, Ch. III, eq. (4.4)). -/
+along a vector field `Z` (Yano 1957, Ch. I, §4). -/
 def lieDerivChristoffel4 (Z : VecField4) (g : Sym2Field4) (x : Vec4) (σ μ ν : Fin 4) : ℝ :=
   (∑ α : Fin 4, Z x α * pderiv4 α (fun z => christoffel4 g z σ μ ν) x) -
   (∑ α : Fin 4, christoffel4 g x α μ ν * pderiv4 α (fun z => Z z σ) x) +
@@ -1380,7 +1380,7 @@ lemma sum_metric_mul_christoffel4 {U : Set Vec4} {g : Sym2Field4}
   exact Coordinate.lower_christoffel pderiv4 (g := g) (x := x) (hdet x hx) τ μ ν
 
 /-- **Exact 4D Yano–Palatini Christoffel Lie-Derivative Identity**
-(Yano 1957, Ch. III, eq. (4.6); Ionescu–Klainerman `arXiv:1108.3575`, §2):
+(Ionescu–Klainerman, `arXiv:1108.3575v1`, Lemma 2.2):
 For any smooth symmetric nonsingular 4D metric `g` and smooth vector field `Z` on an open set `U`,
 `(ℒ_Z Γ)^σ_{μν} = (1/2) g^{στ} (∇_μ (ℒ_Z g)_{ντ} + ∇_ν (ℒ_Z g)_{μτ} - ∇_τ (ℒ_Z g)_{μν})`. -/
 theorem lieDerivChristoffel4_eq_palatini
@@ -1400,7 +1400,7 @@ theorem lieDerivChristoffel4_eq_palatini
 
 
 /-- **Exact 4D Yano Curvature Lie-Derivative Identity**
-(Yano 1957, Ch. III, eq. (4.9); Ionescu–Klainerman `arXiv:1108.3575`, §2, eq. (2.9)):
+(Yano 1957, Ch. I, §4, equations (4.12)–(4.14), with zero torsion):
 For any smooth symmetric nonsingular 4D metric `g` and smooth vector field `Z` on an open set `U`,
 `(ℒ_Z Riem)^σ_{ρμν} = ∇_μ (ℒ_Z Γ)^σ_{νρ} - ∇_ν (ℒ_Z Γ)^σ_{μρ}`. -/
 theorem lieDerivRiemann4_eq_covDeriv_lieDerivChristoffel4

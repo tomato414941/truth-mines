@@ -12,6 +12,8 @@ The Yano–Palatini metric variation formula and the corresponding curvature
 variation are the shared finite-coordinate identities behind Killing
 transport. The proofs specialize to the existing four- and five-dimensional
 metric and curvature fields, rather than expanding a fixed set of components.
+The algebra holds for any family of constant directions. Its geometric
+interpretation is in an actual coordinate frame, as in both consumers.
 The MIT source is the established horizon-rigidity implementations.
 -/
 
@@ -101,7 +103,7 @@ lemma lieMetric_symm {U : Set E} (hOpen : IsOpen U) {g : E → Matrix ι ι ℝ}
   linarith
 
 /-- **Yano–Palatini Christoffel Lie-Derivative Identity**
-(Yano 1957, Ch. III, eq. (4.6); Ionescu–Klainerman `arXiv:1108.3575`, §2):
+(Ionescu–Klainerman, `arXiv:1108.3575v1`, Lemma 2.2):
 For any smooth symmetric nonsingular finite-coordinate metric `g` and smooth vector field `Z` on an open set `U`,
 `(ℒ_Z Γ)^σ_{μν} = (1/2) g^{στ} (∇_μ (ℒ_Z g)_{ντ} + ∇_ν (ℒ_Z g)_{μτ} - ∇_τ (ℒ_Z g)_{μν})`. -/
 theorem lieConnection_eq_palatini
@@ -350,7 +352,8 @@ theorem coordinateCovariant12_components (g : E → Matrix ι ι ℝ)
   unfold coordinateCovariant covariantSlot
   simp [Fin.sum_univ_two, Function.update, sub_sub]
 
-/-- Yano curvature variation: Lie differentiation of the actual Riemann
+/-- Yano curvature variation (1957, Ch. I, §4, equations (4.12)–(4.14),
+with zero torsion): Lie differentiation of the actual Riemann
 tensor is the covariant exterior derivative of the varied connection.
 The hypotheses are those of a smooth nondegenerate metric in a fixed
 coordinate frame, not an assumed curvature equation. -/
