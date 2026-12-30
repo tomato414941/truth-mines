@@ -1,6 +1,10 @@
 module
 
 public import TruthMines.Core.InformationTheory.UniformAverage
+public import Mathlib.Tactic.FieldSimp
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.GCongr
 
 /-!
 # Finite uniform averages for binary multiplying channel coding

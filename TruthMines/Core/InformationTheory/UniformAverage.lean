@@ -2,13 +2,9 @@ module
 
 public import TruthMines.Core.InformationTheory.UniformExpectation
 public import Mathlib.Algebra.BigOperators.Field
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-public import Mathlib.Tactic.FieldSimp
-public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.Positivity
-public import Mathlib.Tactic.GCongr
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.Positivity
 
 /-!
 # One-sided weak law concentration

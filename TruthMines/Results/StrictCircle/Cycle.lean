@@ -19,8 +19,6 @@ open scoped Classical
 open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
-open TruthMines.Core.InformationTheory.UniformAverage
-
 abbrev Far (a b : Site) := a+2 = b ∨ b+2 = a
 
 theorem far_not_close : ∀ a b, Far a b → ¬Close a b := by decide
@@ -58,11 +56,11 @@ theorem mass_cross {f g : Site → ℝ} (hf : ∀ i, 0 ≤ f i) (hg : ∀ i, 0 �
 variable {I : Type} [Fintype I] [Nonempty I] [DecidableEq I]
 
 def hits (s t : Site → Finset I) (f g : Site → I → ℝ) (a b : Site) :=
-  avg fun i => avg fun j => bit (s a) i * bit (t b) j * flag (Miss a b (f a i) (g b j))
+  Finset.expect univ fun i => Finset.expect univ fun j => bit (s a) i * bit (t b) j * flag (Miss a b (f a i) (g b j))
 
 omit [Nonempty I] in
 theorem hits_nonneg (s t : Site → Finset I) (f g : Site → I → ℝ) (a b : Site) :
-    0 ≤ hits s t f g a b := avg_nonneg fun _ => avg_nonneg fun _ =>
+    0 ≤ hits s t f g a b := Finset.expect_nonneg (s := univ) fun _ _ => Finset.expect_nonneg (s := univ) fun _ _ =>
   mul_nonneg (mul_nonneg (bit_nonneg _ _) (bit_nonneg _ _)) (flag_nonneg _)
 
 omit [Nonempty I] in
@@ -71,11 +69,11 @@ private theorem hits_rectangle {s t : Site → Finset I} {f g : Site → I → �
     (comp : ∀ i ∈ u, ∀ j ∈ v, Miss a b (f a i) (g b j)) :
     mass u * mass v ≤ hits s t f g a b := by
   rw [mass_av,mass_av,Finset.expect_mul]
-  apply avg_mono
-  intro i
-  rw [← avg_const_mul]
-  apply avg_mono
-  intro j
+  apply Finset.expect_le_expect
+  intro i _
+  rw [Finset.mul_expect]
+  apply Finset.expect_le_expect
+  intro j _
   by_cases hu : i ∈ u
   · by_cases hv : j ∈ v
     · simp [flag,bit,hu,hv,su hu,tv hv,comp i hu j hv]

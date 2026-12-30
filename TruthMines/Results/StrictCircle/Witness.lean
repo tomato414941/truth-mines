@@ -17,8 +17,6 @@ open scoped Classical
 open Finset TruthMines.Core.Combinatorics.Pentagon Real
 namespace TruthMines.Results.StrictCircle
 
-open TruthMines.Core.InformationTheory.UniformAverage
-
 variable {n : ℕ} {r : ℝ} {s t : Finset (Vec (n+1))} {f g : Scores (n+1)} {i : Fin (n+1)}
 
 def ratio {n : ℕ} (r : ℝ) (s t : Finset (Vec n)) := joint s t / pool s t ^ r

@@ -4,14 +4,15 @@ public import Mathlib.Algebra.Order.BigOperators.Expect
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Basic.Real.Basic
-import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.NormNum
 
 /-!
 # Finite uniform expectations
 
 The finite real average is Mathlib's `Finset.expect` on the full finite type.
-The established information-theory API uses this native operation.
+The established information-theory API uses this native operation. The historical
+`UniformAverage` namespace is retained for existing binary-channel clients;
+new callers can import and use Mathlib's finite-expectation API directly.
 -/
 
 @[expose] public section
@@ -73,7 +74,7 @@ theorem avg_pi (f : α → ℝ) (n : ℕ) :
   classical
   simpa only [Fintype.piFinset_univ] using (Finset.expect_pow Finset.univ f n).symm
 
-@[simp] theorem avg_const [Nonempty α] (x : ℝ) : avg (fun _ : α ↦ x) = x :=
+theorem avg_const [Nonempty α] (x : ℝ) : avg (fun _ : α ↦ x) = x :=
   Fintype.expect_const x
 
 theorem exists_le_avg [Nonempty α] (f : α → ℝ) : ∃ a, f a ≤ avg f := by

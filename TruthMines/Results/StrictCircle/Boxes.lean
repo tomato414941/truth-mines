@@ -19,8 +19,6 @@ open scoped Classical
 open Finset TruthMines.Core.LinearAlgebra.PSDProducts TruthMines.Core.Combinatorics.Pentagon TruthMines.Core.Combinatorics.PentagonKernel TruthMines.Results.FractionalSpectrum Matrix
 namespace TruthMines.Results.StrictCircle
 
-open TruthMines.Core.InformationTheory.UniformAverage
-
 variable {n : ℕ} {I : Type}
 
 theorem close_size {s : Finset Site} (h : ∀ a ∈ s, ∀ b ∈ s, Close a b) : #s ≤ 2 := by
@@ -36,7 +34,7 @@ private theorem seat_close : ∀ a b c t, seat a b t → seat a c t → Close b 
   decide
 
 private theorem seat_kernel (a b : Site) :
-    kernel 1 (1/2) (a,0) (b,0) = avg (fun t => flag (seat a b t)) := by
+    kernel 1 (1/2) (a,0) (b,0) = Finset.expect univ (fun t => flag (seat a b t)) := by
   rw [Fintype.expect_eq_sum_div_card,Fintype.sum_bool]
   fin_cases a <;> fin_cases b <;>
     norm_num [kernel_eq,near_iff_add,flag,seat,Fin.reduceFinMk]
@@ -66,7 +64,7 @@ private theorem box_size (x : I) (t : (Fin n → Bool)) : #(B.box x t) ≤ 2^n :
   rw [show (2:ℕ)^n = ∏ _i : Fin n, (2:ℕ) by simp]
   exact prod_le_prod fun i _ => B.projection_size h i
 
-private theorem half_entry (x y : I) : B.K (1/2) x y = avg (fun t => bit (B.box x t) y) := by
+private theorem half_entry (x y : I) : B.K (1/2) x y = Finset.expect univ (fun t => bit (B.box x t) y) := by
   rw [K_entry]
   simp_rw [seat_kernel]
   rw [← av_word_prod]

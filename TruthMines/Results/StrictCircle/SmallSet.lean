@@ -18,15 +18,13 @@ open scoped Classical
 open Finset TruthMines.Core.Combinatorics.Pentagon Real
 namespace TruthMines.Results.StrictCircle
 
-open TruthMines.Core.InformationTheory.UniformAverage
-
 variable {n : ℕ}
 
 private theorem log_first {h : Site → Site → ℝ} {a : Site → ℝ}
     (hh : ∀ i j, 0 ≤ h i j) (ha : ∀ i, 0 ≤ a i) (hp : ∀ i j, h i j ≤ a i)
-    (pa : 0 < avg a) :
-    walk (fun i j => h i j * log (a i)) ≤ ent (outMean h) + walk h * log (avg a) := by
-  have t := test (f := outMean h) (fun _ => avg_nonneg fun _ => hh _ _) ha
+    (pa : 0 < Finset.expect univ a) :
+    walk (fun i j => h i j * log (a i)) ≤ ent (outMean h) + walk h * log (Finset.expect univ a) := by
+  have t := test (f := outMean h) (fun _ => Finset.expect_nonneg (s := univ) fun _ _ => hh _ _) ha
     (fun i hi => hi.trans_le (Finset.expect_le Finset.univ_nonempty fun _ _ => hp _ _)) pa
   unfold walk outMean at *
   simp_rw [← Finset.expect_mul]
@@ -35,11 +33,11 @@ private theorem log_first {h : Site → Site → ℝ} {a : Site → ℝ}
 private theorem one_letter {h : Site → Site → ℝ} {a b : Site → ℝ}
     (hh : ∀ i j, 0 ≤ h i j) (ha : ∀ i, 0 ≤ a i) (hb : ∀ i, 0 ≤ b i)
     (hp : ∀ i j, h i j ≤ a i) (hq : ∀ i j, h i j ≤ b j)
-    (pa : 0 < avg a) (pb : 0 < avg b) (p : 0 < walk h)
+    (pa : 0 < Finset.expect univ a) (pb : 0 < Finset.expect univ b) (p : 0 < walk h)
     (ih : ∀ i j, 199999 * (h i j * log (h i j)) ≤
       100000 * (h i j * log (a i) + h i j * log (b j))) :
     199999 * (walk h * log (walk h)) ≤
-      100000 * (walk h * log (avg a) + walk h * log (avg b)) := by
+      100000 * (walk h * log (Finset.expect univ a) + walk h * log (Finset.expect univ b)) := by
   have x := log_first hh ha hp pa
   have y := log_first (h := fun i j => h j i) (fun _ _ => hh _ _) hb (fun _ _ => hq _ _) pb
   rw [← walk_swap h, ← walk_swap (fun i j => h i j * log (b j))] at y

@@ -17,8 +17,6 @@ open scoped Classical
 open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
-open TruthMines.Core.InformationTheory.UniformAverage
-
 variable {n : ℕ}
 
 private def mid (x y : ℝ) := (x+y)/2
@@ -26,11 +24,11 @@ private def mid (x y : ℝ) := (x+y)/2
 private def binary (h : Site → Site → ℝ) (a : Site) :=
   (h a a + 2*h a (a+1) + 2*h (a+1) a + h (a+1) (a+1))/6
 
-private theorem mid_av (h : Site → ℝ) : avg (fun a => mid (h a) (h (a+1))) = avg h := by
+private theorem mid_av (h : Site → ℝ) : Finset.expect univ (fun a => mid (h a) (h (a+1))) = Finset.expect univ h := by
   norm_num [Fintype.expect_eq_sum_div_card,mid,Fin.sum_univ_succ,Fin.reduceFinMk]
   ring
 
-private theorem binary_av (h : Site → Site → ℝ) : avg (binary h) = walk h := by
+private theorem binary_av (h : Site → Site → ℝ) : Finset.expect univ (binary h) = walk h := by
   rw [walk_sum]
   norm_num [Fintype.expect_eq_sum_div_card,binary,Fin.sum_univ_succ,Close,near_iff_add,Fin.reduceFinMk]
   ring
@@ -55,7 +53,7 @@ private theorem inside_ins (r : Vec n) (s : Finset (Vec (n+1))) (a : Site) :
       mid (inside r (slice s 0 a)) (inside r (slice s 0 (a+1))) := by
   simp only [inside,ins_at,ins_off]
 
-private theorem mean_inside (s : Finset (Vec n)) : avg (fun r => inside r s) = mass s := by
+private theorem mean_inside (s : Finset (Vec n)) : Finset.expect univ (fun r => inside r s) = mass s := by
   induction n with
   | zero =>
     simp [inside]
@@ -63,12 +61,12 @@ private theorem mean_inside (s : Finset (Vec n)) : avg (fun r => inside r s) = m
     rw [av_ins' 0]
     simp_rw [inside_ins]
     unfold mid
-    simp_rw [← Finset.expect_div,avg_add,ih]
-    rw [← avg_add,Finset.expect_div]
+    simp_rw [← Finset.expect_div,Finset.expect_add_distrib,ih]
+    rw [← Finset.expect_add_distrib,Finset.expect_div]
     exact (mid_av (mass ∘ slice s 0)).trans (mass_slice s 0)
 
 private theorem compare_inside (s t : Finset (Vec n)) :
-    avg (fun r => inside r s ^ 2 * inside r t ^ 2) ≤ joint s t := by
+    Finset.expect univ (fun r => inside r s ^ 2 * inside r t ^ 2) ≤ joint s t := by
   induction n with
   | zero =>
     rw [av_zero_word,joint,law_zero,inside,inside,mass_av,mass_av,av_zero_word,av_zero_word]
@@ -76,13 +74,13 @@ private theorem compare_inside (s t : Finset (Vec n)) :
     split_ifs <;> norm_num
   | succ n ih =>
     rw [av_ins' 0, joint_ins _ _ 0,← binary_av]
-    apply avg_mono
-    intro a
+    apply Finset.expect_le_expect
+    intro a _
     simp_rw [inside_ins]
-    refine (avg_mono (fun r : Vec n => reverse_bits (inside r (slice s 0 a))
+    refine (Finset.expect_le_expect (s := univ) (fun (r : Vec n) _ => reverse_bits (inside r (slice s 0 a))
       (inside r (slice s 0 (a+1))) (inside r (slice t 0 a)) (inside r (slice t 0 (a+1))))).trans ?_
     unfold binary
-    simp only [← Finset.expect_div,avg_add,avg_const_mul]
+    simp only [← Finset.expect_div,Finset.expect_add_distrib,← Finset.mul_expect]
     gcongr <;> apply ih
 
 theorem joint_lower (s : Finset (Vec n)) : mass s ^ 4 ≤ joint s s := by

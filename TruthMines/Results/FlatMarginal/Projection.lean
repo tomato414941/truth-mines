@@ -47,7 +47,7 @@ theorem Flat.symm (hp : Flat P) : (Finset.expect Finset.univ P).IsSymmetric := b
 theorem Flat.nonneg (hp : Flat P) (x : Vec R) :
     0 ≤ RCLike.re ⟪x, Finset.expect Finset.univ P x⟫_ℂ := by
   rw [hp.average]
-  exact mul_nonneg (by positivity) (sum_nonneg fun _ _ => sq_nonneg _)
+  exact Finset.expect_nonneg fun _ _ => sq_nonneg _
 
 theorem Flat.in_range (hp : Flat P) (a : E) (x : Vec R) :
     P a x ∈ LinearMap.range (Finset.expect Finset.univ P) := by

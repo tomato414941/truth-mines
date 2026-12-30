@@ -18,8 +18,6 @@ open scoped Classical
 open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
-open TruthMines.Core.InformationTheory.UniformAverage
-
 abbrev Close (a b : Site) := a = b ∨ Near a b
 abbrev Step := Fin 3
 abbrev View := Bool × Site
@@ -35,8 +33,8 @@ theorem common : ∀ a b, ∃ c, Close a c ∧ Close b c := by decide
 def left (v : View) (u : Step) := if v.1 then move v.2 u else v.2
 def right (v : View) (u : Step) := if v.1 then v.2 else move v.2 u
 def expose (h : Site → Site → ℝ) (v : View) (u : Hidden) := h (left v u.1) (right v u.2)
-def outMean (h : Site → Site → ℝ) (a : Site) := avg fun t => h a (move a t)
-def walk (h : Site → Site → ℝ) := avg (outMean h)
+def outMean (h : Site → Site → ℝ) (a : Site) := Finset.expect univ fun t => h a (move a t)
+def walk (h : Site → Site → ℝ) := Finset.expect univ (outMean h)
 
 theorem outMean_sum (h : Site → Site → ℝ) (a : Site) :
     outMean h a = (∑ b, if Close a b then h a b else 0) / 3 := by
@@ -54,15 +52,15 @@ theorem walk_swap (h : Site → Site → ℝ) : walk h = walk (fun a b => h b a)
   congr 1
 
 theorem walk_nonneg {h : Site → Site → ℝ} (hh : ∀ a b, Close a b → 0 ≤ h a b) :
-    0 ≤ walk h := avg_nonneg fun a => avg_nonneg fun t => hh _ _ (close_move a t)
+    0 ≤ walk h := Finset.expect_nonneg (s := univ) fun a _ => Finset.expect_nonneg (s := univ) fun t _ => hh _ _ (close_move a t)
 
 theorem walk_le {h g : Site → Site → ℝ} (p : ∀ a b, Close a b → h a b ≤ g a b) :
-    walk h ≤ walk g := avg_mono fun a => avg_mono fun t => p _ _ (close_move a t)
+    walk h ≤ walk g := Finset.expect_le_expect (s := univ) fun a _ => Finset.expect_le_expect (s := univ) fun t _ => p _ _ (close_move a t)
 
 theorem walk_single {h : Site → Site → ℝ} (hh : ∀ a b, 0 ≤ h a b)
     {a b : Site} (hab : Close a b) : h a b ≤ 15 * walk h := by
   obtain ⟨t,rfl⟩ := move_close a b hab
-  have p := av_single (f := outMean h) (fun _ => avg_nonneg fun _ => hh _ _) a
+  have p := av_single (f := outMean h) (fun _ => Finset.expect_nonneg (s := univ) fun _ _ => hh _ _) a
   have q := av_single (f := fun u => h a (move a u)) (fun _ => hh _ _) t
   change _ ≤ _ * outMean h a at q
   simp only [Fintype.card_fin,Nat.cast_ofNat] at p q
@@ -75,33 +73,33 @@ theorem walk_mul (h : Site → Site → ℝ) (z : ℝ) :
     walk (fun a b => h a b * z) = walk h * z := by unfold walk outMean; simp [← Finset.expect_mul]
 
 theorem mul_walk (z : ℝ) (h : Site → Site → ℝ) :
-    walk (fun a b => z * h a b) = z * walk h := by unfold walk outMean; simp [avg_const_mul]
+    walk (fun a b => z * h a b) = z * walk h := by unfold walk outMean; simp [← Finset.mul_expect]
 
 theorem walk_add (h g : Site → Site → ℝ) :
-    walk (fun a b => h a b + g a b) = walk h + walk g := by unfold walk outMean; simp [avg_add]
+    walk (fun a b => h a b + g a b) = walk h + walk g := by unfold walk outMean; simp [Finset.expect_add_distrib]
 
 theorem walk_sub (h g : Site → Site → ℝ) :
-    walk (fun a b => h a b - g a b) = walk h - walk g := by unfold walk outMean; simp [avg_sub]
+    walk (fun a b => h a b - g a b) = walk h - walk g := by unfold walk outMean; simp [Finset.expect_sub_distrib]
 
 theorem av_view (f : View → ℝ) :
-    avg f = (avg (fun a => f (false,a)) + avg (fun a => f (true,a))) / 2 := by
-  rw [avg_prod]
+    Finset.expect univ f = (Finset.expect univ (fun a => f (false,a)) + Finset.expect univ (fun a => f (true,a))) / 2 := by
+  rw [← Finset.univ_product_univ, Finset.expect_product]
   rw [Fintype.expect_eq_sum_div_card]
   simp only [Fintype.sum_bool, Fintype.card_bool,Nat.cast_ofNat]
   ring
 
 theorem expose_false (h : Site → Site → ℝ) (a : Site) :
-    avg (expose h (false,a)) = outMean h a := by
-  rw [avg_prod]
+    Finset.expect univ (expose h (false,a)) = outMean h a := by
+  rw [← Finset.univ_product_univ, Finset.expect_product]
   simp [expose,left,right,outMean]
 
 theorem expose_true (h : Site → Site → ℝ) (a : Site) :
-    avg (expose h (true,a)) = outMean (fun x y => h y x) a := by
-  rw [avg_prod]
+    Finset.expect univ (expose h (true,a)) = outMean (fun x y => h y x) a := by
+  rw [← Finset.univ_product_univ, Finset.expect_product]
   simp [expose,left,right,outMean]
 
 theorem walk_expose (h : Site → Site → ℝ) :
-    avg (fun v => avg (expose h v)) = walk h := by
+    Finset.expect univ (fun v => Finset.expect univ (expose h v)) = walk h := by
   rw [av_view]
   simp_rw [expose_false,expose_true]
   change (walk h + walk (fun a b => h b a))/2 = _

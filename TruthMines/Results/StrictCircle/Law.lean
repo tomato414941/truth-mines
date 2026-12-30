@@ -17,8 +17,6 @@ open scoped Classical
 open Finset TruthMines.Core.Combinatorics.Pentagon
 namespace TruthMines.Results.StrictCircle
 
-open TruthMines.Core.InformationTheory.UniformAverage
-
 abbrev Vec (n : ℕ) := (Fin n → Site)
 
 variable {n : ℕ}
@@ -29,7 +27,7 @@ def sndW (v : (Fin n → View)) (u : (Fin n → Hidden)) : Vec n := fun i => rig
 def draw (f : Vec n → Vec n → ℝ) (v : (Fin n → View)) (u : (Fin n → Hidden)) :=
   f (fstW v u) (sndW v u)
 
-def law (f : Vec n → Vec n → ℝ) := avg fun v => avg (draw f v)
+def law (f : Vec n → Vec n → ℝ) := Finset.expect univ fun v => Finset.expect univ (draw f v)
 
 def slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) (a : Site) :=
   univ.filter fun x => ins i a x ∈ s
@@ -37,7 +35,7 @@ def slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) (a : Site) :=
 theorem bit_slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) (a : Site) (x : Vec n) :
     bit s (ins i a x) = bit (slice s i a) x := by simp [bit,slice]
 
-theorem mass_slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) : avg (mass ∘ slice s i) = mass s := by
+theorem mass_slice (s : Finset (Vec (n+1))) (i : Fin (n+1)) : Finset.expect univ (mass ∘ slice s i) = mass s := by
   simp only [Function.comp_def,mass_av]
   rw [av_ins' i (bit s)]
   simp_rw [bit_slice]
@@ -55,7 +53,7 @@ theorem law_ins (f : Vec (n+1) → Vec (n+1) → ℝ) (i : Fin (n+1)) :
   apply Finset.expect_congr rfl
   intro w _
   unfold expose law
-  rw [avg_comm (fun (t : Hidden) v => avg (draw (fun x y => f (ins i (left w t.1) x)
+  rw [Finset.expect_comm _ _ (fun (t : Hidden) v => Finset.expect univ (draw (fun x y => f (ins i (left w t.1) x)
     (ins i (right w t.2) y)) v))]
   apply Finset.expect_congr rfl
   intro v _
@@ -67,33 +65,33 @@ theorem law_zero (f : Vec 0 → Vec 0 → ℝ) : law f = f Fin.elim0 Fin.elim0 :
     Subsingleton.elim (sndW _ _) Fin.elim0]
 
 theorem law_le {f g : Vec n → Vec n → ℝ} (p : ∀ x y, f x y ≤ g x y) : law f ≤ law g :=
-  avg_mono fun _ => avg_mono fun _ => p _ _
+  Finset.expect_le_expect (s := univ) fun _ _ => Finset.expect_le_expect (s := univ) fun _ _ => p _ _
 
 theorem law_nonneg {f : Vec n → Vec n → ℝ} (p : ∀ x y, 0 ≤ f x y) : 0 ≤ law f :=
-  avg_nonneg fun _ => avg_nonneg fun _ => p _ _
+  Finset.expect_nonneg (s := univ) fun _ _ => Finset.expect_nonneg (s := univ) fun _ _ => p _ _
 
 theorem law_add (f g : Vec n → Vec n → ℝ) :
     law (fun x y => f x y + g x y) = law f + law g := by
   unfold law draw
-  simp only [avg_add]
+  simp only [Finset.expect_add_distrib]
 
-theorem law_first (f : Vec n → ℝ) : law (fun x _ => f x) = avg f := by
+theorem law_first (f : Vec n → ℝ) : law (fun x _ => f x) = Finset.expect univ f := by
   induction n with
   | zero => rw [law_zero,av_zero_word]
   | succ n ih =>
     rw [law_ins _ 0,av_ins' 0]
     simp_rw [ih]
     unfold walk outMean
-    simp only [avg_const]
+    simp only [Fintype.expect_const]
 
-theorem law_second (f : Vec n → ℝ) : law (fun _ y => f y) = avg f := by
+theorem law_second (f : Vec n → ℝ) : law (fun _ y => f y) = Finset.expect univ f := by
   induction n with
   | zero => rw [law_zero,av_zero_word]
   | succ n ih =>
     rw [law_ins _ 0,av_ins' 0,walk_swap]
     simp_rw [ih]
     unfold walk outMean
-    simp only [avg_const]
+    simp only [Fintype.expect_const]
 
 def joint (s t : Finset (Vec n)) := law fun x y => bit s x * bit t y
 
