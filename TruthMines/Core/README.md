@@ -33,12 +33,17 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Quasi-coherent modules, descent & vector bundles**: [AffineOpenRestriction](AlgebraicGeometry/AffineOpenRestriction.lean), [AffineQuasicoherentComparison](AlgebraicGeometry/AffineQuasicoherentComparison.lean), [AffineQuasicoherentDescent](AlgebraicGeometry/AffineQuasicoherentDescent.lean) (faithfully flat descent on affine schemes), [SchemeModuleKernelSections](AlgebraicGeometry/SchemeModuleKernelSections.lean), [VectorBundle/](AlgebraicGeometry/VectorBundle) (symmetric algebras on affine frame charts)
 * **Regularity & normalization**: [SmoothRegular](AlgebraicGeometry/SmoothRegular.lean) (regularity is preserved by smooth algebras over regular rings, and stalks of schemes smooth over a field are regular local rings), [FiniteNormalization](AlgebraicGeometry/FiniteNormalization.lean) (finite normalization of integral schemes locally of finite type over a field)
 
+### AlgebraicTopology
+
+* [CoveringClassification/](AlgebraicTopology/CoveringClassification/README.md) — covering-space Galois classification, deck transformation group isomorphism `deck p ≃* (N(H) ⧸ H)ᵐᵒᵖ`, semilocally simply connected spaces, and universe-polymorphic subgroup/universal covers (Hatcher §1.3)
+
 ### Analysis
 
 * [FluidKinetic/](Analysis/FluidKinetic/README.md) — Boltzmann collision operator, Maxwellians, $H$-theorem, velocity averaging
 * [Grothendieck/](Analysis/Grothendieck/README.md) — real Grothendieck inequality, Sheppard's hyperplane correlation law, Krivine's upper bound $\pi/(2\log(1+\sqrt{2}))$
 * [HyperbolicPDE/](Analysis/HyperbolicPDE/README.md) — scalar wave energy, finite propagation, variational/rough Cauchy well-posedness, quasilinear waves
 * [ODE/](Analysis/ODE/README.md) — continuous linear Volterra transport, Banach-space resolvents, and ODE flows
+* [SmoothDivision/](Analysis/SmoothDivision/README.md) — Hadamard smooth division (1D, iterated, multivariate), Émile Borel's theorem, half-line smooth extension, and Whitney's smooth even/odd function theorems
 * **Parametric integrals, complex & harmonic analysis**: [ParametricIntervalIntegral](Analysis/ParametricIntervalIntegral.lean) (smooth local parameter dependence of fixed real interval integrals), [ContourShift](Analysis/ContourShift.lean) (holomorphic line shifts with vanishing vertical ends), [LaplaceAnalytic](Analysis/LaplaceAnalytic.lean) (joint complex analyticity of Laplace integrals), [Meromorphic/](Analysis/Meromorphic) (`HermitianReflection`, `SimplePoleCriterion`), [GaussianIntegral](Analysis/GaussianIntegral.lean) (real shifted Gaussian integrability), [FourierWeights](Analysis/FourierWeights.lean) (summable integer Fourier weights), [UltrametricCompactSupport](Analysis/UltrametricCompactSupport.lean) *(Apache-2.0)* (locally constant compactly supported functions)
 * **Special functions & radial kernels**: [BesselKernels](Analysis/BesselKernels.lean) ($J_n, \Omega_4$), [BesselEnvelopes](Analysis/BesselEnvelopes.lean) (WKB / Pohlke decay), [ModifiedBessel](Analysis/ModifiedBessel.lean), [HarmonicTensors](Analysis/HarmonicTensors.lean) (Gegenbauer PSD features), [BetaIntegral](Analysis/BetaIntegral.lean), [RadialDecay](Analysis/RadialDecay.lean), [CompactTests](Analysis/CompactTests.lean) (directional IBP)
 * [FiniteDimensionalIsometry/](Analysis/FiniteDimensionalIsometry/README.md) — dimension-controlled invariant forms, Euclidean models, isometry averaging, and rank bounds
@@ -59,7 +64,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Combinatorics
 
-* **Graphs & coloring**: [BipartiteListColoring](Combinatorics/BipartiteListColoring.lean) (König, Gale–Shapley, Galvin), [GraphDegeneracy](Combinatorics/GraphDegeneracy.lean), [WellCoveredGraphs](Combinatorics/WellCoveredGraphs.lean), [StrongProductCapacity](Combinatorics/StrongProductCapacity.lean) (Shannon capacity)
+* **Graphs & coloring**: [BipartiteListColoring](Combinatorics/BipartiteListColoring.lean) (König, Gale–Shapley, Galvin), [GraphDegeneracy](Combinatorics/GraphDegeneracy.lean), [WellCoveredGraphs](Combinatorics/WellCoveredGraphs.lean), [StrongProductCapacity](Combinatorics/StrongProductCapacity.lean) (Shannon capacity), [GraphConstructions](Combinatorics/GraphConstructions.lean) (categorical products and generalized Mycielski graphs), [FractionalHaemers/](Combinatorics/FractionalHaemers/README.md) (complementary fractional Haemers representations and scalar descent)
 * **Hypercubes**: [Hypercube/](Combinatorics/Hypercube/) (native graphs and oriented subcubes, graph masks and automorphisms, exact incidence and Gram averaging).
 * **Five-cycle kernels**: [Pentagon](Combinatorics/Pentagon.lean) (native five-cycle coordinates), [PentagonKernel](Combinatorics/PentagonKernel.lean) (positive and signed matrix bounds).
 * **Extremal, hypergraphs & complexes**: [AhlswedeKatona](Combinatorics/AhlswedeKatona.lean), [ChvatalHanson](Combinatorics/ChvatalHanson.lean), [OrderStatisticTuran](Combinatorics/OrderStatisticTuran.lean), [SimplicialComplex](Combinatorics/SimplicialComplex.lean) / [SimplicialComplex/](Combinatorics/SimplicialComplex) (Frohmader constructibility and block expansion), [StanleyDecomposition](Combinatorics/StanleyDecomposition.lean)
@@ -81,6 +86,10 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Distributed
 
 * **Consensus & wait-free protocols**: [LinearizableObjects](Distributed/LinearizableObjects.lean) (`DLSA`), [SharedMemory](Distributed/SharedMemory.lean), [WaitFreeSystems](Distributed/WaitFreeSystems.lean) (Kőnig depth bounds, split configs)
+
+### Dynamics
+
+* [Ergodic/](Dynamics/Ergodic/README.md) — Garsia–Hopf maximal ergodic theorem, Birkhoff pointwise ergodic theorem (with conditional expectation onto `MeasurableSpace.invariants`), and $L^1$/`eLpNorm` mean ergodic convergence
 
 ### FieldTheory
 
@@ -106,6 +115,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### GroupTheory
 
+* [SL3Kazhdan/](GroupTheory/SL3Kazhdan/README.md) — pure-kernel Kazhdan Property (T) sum-of-squares identity in $\mathbb{R}[\mathrm{SL}_3(\mathbb{Z})]$ and uniform two-sided spectral gap / lazy-walk expander mixing on $\mathrm{SL}_3(\mathbb{F}_p)$
 * **Finite abelian groups, characters & group rings**: [AbelianCharacterFourier](GroupTheory/AbelianCharacterFourier.lean) (circulant dets, Dedekind–Frobenius), [CyclicPrimaryParts](GroupTheory/CyclicPrimaryParts.lean), [FiniteAbelianTwoPrimary](GroupTheory/FiniteAbelianTwoPrimary.lean), [FiniteAbelianTwoTorsion](GroupTheory/FiniteAbelianTwoTorsion.lean), [GroupRingFrobenius](GroupTheory/GroupRingFrobenius.lean), [NaturalMultiples](GroupTheory/NaturalMultiples.lean) (images and quotients of natural multiplication)
 * **Transfers & topological splittings**: [AugmentationTransfer](GroupTheory/AugmentationTransfer.lean), [AugmentationTransferArithmetic](GroupTheory/AugmentationTransferArithmetic.lean) (augmentation-matched cyclic transfers for integer circulant determinants), [SplitKernelCoordinates](GroupTheory/SplitKernelCoordinates.lean) (topological split kernel coordinates)
 
@@ -120,6 +130,7 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * [OptimalDesign](LinearAlgebra/OptimalDesign.lean) — finite weighted test design with a cost budget.
 * [TensorPower](LinearAlgebra/Matrix/TensorPower.lean) — finite repeated-factor matrix tensor powers in product coordinates. This MIT module independently generalizes the repeated-product, scalar, and identity proofs originally in `Results/FractionalSpectrum/{Matrices,Regular}.lean` at `bf0ac8054`; the marked Transcendence tensor module retains its attribution and uses the shared construction via definitional equality.
 * [PSDProducts](LinearAlgebra/Matrix/PSDProducts.lean) — two-sided Schur-product bounds, repeated Kronecker factors, weighted quadratic-form comparisons and constant-row-sum bounds.
+* [SplitPair](LinearAlgebra/Matrix/SplitPair.lean) and [PolynomialFamilies](LinearAlgebra/Matrix/PolynomialFamilies.lean) — complementary split matrix pairs, coordinate selections, and simultaneous polynomial matrix nonvanishing.
 * **Matrix groups, rotations & determinants**: [PlaneRotations/](LinearAlgebra/PlaneRotations/README.md) (Givens factorization and arithmetic density of $\mathrm{SO}(n)$), [GeneralLinear/](LinearAlgebra/GeneralLinear) *(Apache-2.0)* ($\mathrm{GL}_n$, Bruhat, unipotent), [Unitriangular/](LinearAlgebra/Unitriangular) *(Apache-2.0)*, [Determinant/](LinearAlgebra/Determinant) *(Apache-2.0)* (cyclic, Jacobi), [Matrix/](LinearAlgebra/Matrix) *(mixed)* (2D Cayley–Hamilton, tensor powers, PSD products, cyclic modules), [CoordinateEchelon](LinearAlgebra/CoordinateEchelon.lean) *(Apache-2.0)*, [GreedyBasis](LinearAlgebra/GreedyBasis.lean) *(Apache-2.0)* / [GreedyBasis/](LinearAlgebra/GreedyBasis) (weighted basis selection at every real threshold)
 * **Cyclic polynomial modules & rational conjugacy**: [CyclicModules](LinearAlgebra/Matrix/CyclicModules.lean) (ordered monic cyclic factors from the native PID structure theorem, with uniqueness via polynomial-action ranks), [CyclicMatrixForm](LinearAlgebra/Matrix/CyclicMatrixForm.lean) (actual power-basis matrices, field extension reflects conjugacy, fixed conjugacy classes descend, grouped primary-power decomposition), [CentralizerEnd](LinearAlgebra/Matrix/CentralizerEnd.lean) and [PrimaryModules](LinearAlgebra/Matrix/PrimaryModules.lean) (actual commutant and primary residue matrix algebras), [RegularCentralizer](LinearAlgebra/Matrix/RegularCentralizer.lean) (commutativity of the actual regular semisimple centralizer), [PolynomialIntertwining](LinearAlgebra/PolynomialIntertwining.lean), [QuadraticOrbitBasis](LinearAlgebra/QuadraticOrbitBasis.lean).
 * [MonodromyWeightFiltration/](LinearAlgebra/MonodromyWeightFiltration/README.md) — Deligne's monodromy weight filtration theorem (*Weil II*, Prop. 1.6.1 & §§1.6.2–1.6.9): existence/uniqueness, explicit formulas, Lefschetz primitive decomposition, duality and polarized Lefschetz bilinear forms, Jacobson–Morozov and `𝔰𝔩₂` characterization over arbitrary `CharZero` fields, tensor/internal `Hom` compatibility, and sharp characteristic-`2` counterexamples.
@@ -193,4 +204,4 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 
-`AlgebraicTopology`, `Computability`, `Condensed`, `Dynamics`, `Logic`, `ModelTheory`, `Order`, `SetTheory` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
+`Computability`, `Condensed`, `Logic`, `ModelTheory`, `Order`, `SetTheory` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
