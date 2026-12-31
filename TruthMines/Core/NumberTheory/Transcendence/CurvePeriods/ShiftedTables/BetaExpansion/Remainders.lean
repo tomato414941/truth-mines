@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Blocks
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Blocks
 public import TruthMines.Core.NumberTheory.Arith.Place.LocalBounds
 
 /-!
@@ -14,7 +14,7 @@ error left over even after division by the weight at i.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open Core.NumberTheory Arith Core.Combinatorics.Words Finset
 open scoped Classical
@@ -70,4 +70,4 @@ theorem contracting (ha : α ≠ 0) (hv : v.abv α < 1) (hD : 1 ≤ D)
   rw [remainder_split ha f d Z i (m-i), Nat.add_sub_of_le hi]
   simpa only [card_range,chunk] using v.sum_with_constant_le h₀ h₁
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

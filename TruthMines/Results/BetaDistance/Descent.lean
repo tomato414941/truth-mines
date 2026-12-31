@@ -4,6 +4,7 @@ public import TruthMines.Results.BetaDistance.Prefixes
 public import TruthMines.Results.BetaDistance.Shifts
 public import TruthMines.Results.SparseSeries.Prefix
 public import TruthMines.Results.BetaExpansions.Orbits
+import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation.GeometricTail
 public import TruthMines.Results.MahlerPeriods.ProductField
 
 /-!
@@ -22,7 +23,9 @@ namespace TruthMines.BetaDistance
 
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
+open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation (precision_length)
 open Filter Real Finset
 open scoped Classical Topology
 

@@ -24,7 +24,7 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Sampl
 open scoped Classical
 
 open Core.Combinatorics.Words
-open BetaExpansions (powers uniform_prefixes)
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion (powers uniform_prefixes)
 
 variable {a K : ℕ} {x D C : ℝ} {T : Type} [Fintype T]
 

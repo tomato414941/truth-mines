@@ -17,7 +17,7 @@ noncomputable section
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
@@ -67,4 +67,4 @@ theorem compare_block {v w : Place K} {c : ℝ} (hc : localSize w α = c * local
   linarith only [(localSize_height w x).2,
     mul_le_mul_of_nonneg_left (localSize_height v x).1 hc'.le]
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

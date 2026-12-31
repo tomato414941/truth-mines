@@ -44,3 +44,20 @@ one unit block and shifted approximants with a nonzero projected limit
 give the established height- and rank-controlled exponential precision
 bound. No new transcendence claim is made here. The problem-specific
 Statement and Solution entry points remain in their Results packages.
+
+## Finite-alphabet expansions
+
+The [BetaExpansion](BetaExpansion/) subchapter specializes the shifted-table
+construction to one algebraic base and an arbitrary finite alphabet with
+number-field-valued letters. `Blocks`, `Short`, and `Compression` give the
+exact block cocycle and height-controlled finite table; `Powers` and
+`Prefixes` read arbitrary lengths using the same table, even for words
+varying with the sampling scale. `Comparison`, `Transfer`, and `Accuracy`
+transfer the sampled exponential precision between contracting places,
+using [GeometricTail](../../ExponentialApproximation/GeometricTail.lean).
+`Remainders`, `Local`, `Heights`, and `Coincidence` give the true
+normalized remainder, uniform logarithmic-height bound, and exact collision
+for repeated blocks. These are the already-used proofs underlying
+BetaExpansions, BetaDistance, DigitIndependence, IndependentBases,
+PadicDynamics and LowComplexityNumbers, not new transcendence claims.
+Problem-specific greedy dynamics and orbit theorems remain in Results.

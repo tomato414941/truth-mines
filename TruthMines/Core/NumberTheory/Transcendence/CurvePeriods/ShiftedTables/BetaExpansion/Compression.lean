@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Short
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Short
 
 /-!
 # A finite table at a low-complexity scale
@@ -13,7 +13,7 @@ in the table, multiplied by powers of the base.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open Core.NumberTheory Arith Core.Combinatorics.Words
 open scoped Classical
@@ -118,4 +118,4 @@ theorem compress (hb : Budget α f d C) (ha : ∀ k : ℕ, 0 < k → α ^ k ≠ 
       (∀ a, height (z a) ≤ (6 + (B+1 : ℝ)) * C * n) ∧ P 0 ∧ Steps α f d B n z P :=
   compress_over (fun _ => Set.mem_range_self _) hb ha hd hn hw
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

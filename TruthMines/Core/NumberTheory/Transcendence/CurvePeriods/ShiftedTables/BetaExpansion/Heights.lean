@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Local
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Local
 import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 import TruthMines.Core.NumberTheory.ABC.HeightBounds
 
@@ -11,12 +11,12 @@ There are finitely many relevant places. The choice of approximation
 at a place has disappeared from the bound except for a constant.
 -/
 
-public section
+@[expose] public section
 noncomputable section
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
@@ -69,4 +69,4 @@ theorem sublinear (C D : ℝ) {a : ℝ} (ha : 0 < a) :
   rw [mul_comm (n : ℝ), ← div_lt_iff₀ (by positivity : 0 < (n : ℝ)), add_div, mul_div_assoc]
   exact hn
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

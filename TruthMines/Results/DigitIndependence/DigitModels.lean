@@ -23,7 +23,7 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
-open Core.Combinatorics.Words BetaExpansions
+open Core.Combinatorics.Words
 
 variable {a L n : ℕ} {x : ℝ} {j : ℕ → ℕ}
 

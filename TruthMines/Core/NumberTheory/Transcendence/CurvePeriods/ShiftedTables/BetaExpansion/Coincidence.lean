@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Heights
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Heights
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.Geometry.MarkedHeights
 
 /-!
@@ -11,14 +11,14 @@ difference after a common block is a power of the base. Its logarithmic
 height would grow linearly in the block length.
 -/
 
-public section
+@[expose] public section
 noncomputable section
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.MarkedHeights
 
-open Core.NumberTheory Arith Core.Combinatorics.Words Cobham Filter Real
+open Core.NumberTheory Arith Core.Combinatorics.Words Filter Real
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
@@ -101,4 +101,4 @@ theorem coincidence (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
       exact ⟨i,j,hij,by rw [add_mul]; omega,trivial,he⟩)
   exact ⟨i,j,hij,he⟩
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

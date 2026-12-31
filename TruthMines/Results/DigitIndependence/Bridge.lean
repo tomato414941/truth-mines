@@ -22,7 +22,7 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.Sampl
 open Core.NumberTheory Arith Transcendence IndependentBases Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open Core.Combinatorics.Words BetaExpansions
+open Core.Combinatorics.Words
 
 open IntermediateField
 

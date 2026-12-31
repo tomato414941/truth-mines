@@ -19,7 +19,7 @@ open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.SampledResidue
 open scoped Classical
 
-open Core.Combinatorics.Words BetaExpansions
+open Core.Combinatorics.Words TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 variable {a p : ℕ} {x D : ℝ}
 

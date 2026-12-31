@@ -85,7 +85,7 @@ theorem Large.gap (hy : Large w y τ) (h : Orbit v r t d y) {L : ℕ}
     (hm : ∀ᶠ n in along, m n ≤ L*n) :
     ExpGap w.abv along (fun n => part r t d (τ n) (m n)) (y ∘ τ) := by
   obtain ⟨a,ha,hh⟩ := hy L
-  obtain ⟨C,hC,ht⟩ := BetaExpansions.letter_bound h.finite (fun z => w.abv (t z))
+  obtain ⟨C,hC,ht⟩ := TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.letter_bound h.finite (fun z => w.abv (t z))
   refine ⟨a/2, half_pos ha,?_⟩
   filter_upwards [hh,hm,(linear_exp (half_pos ha) (L * (2*C))).filter_mono along_le]
     with n hn hm' hl

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Coincidence
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Coincidence
 public import TruthMines.Results.Cobham.Disjoint
 
 /-!
@@ -15,6 +15,8 @@ public section
 noncomputable section
 
 namespace TruthMines.BetaExpansions
+
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open Core.NumberTheory.Transcendence.CurvePeriods Core.Combinatorics.Words Cobham
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables

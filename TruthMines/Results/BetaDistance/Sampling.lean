@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.BetaDistance.Statement
-public import TruthMines.Results.BetaExpansions.Prefixes
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Prefixes
 public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 
 /-!

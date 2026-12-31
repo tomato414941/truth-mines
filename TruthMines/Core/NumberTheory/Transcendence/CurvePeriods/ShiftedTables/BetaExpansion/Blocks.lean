@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.Results.Cobham.Geometric
+public import Mathlib.NumberTheory.NumberField.Basic
+public import TruthMines.Core.NumberTheory.Arith.AlgHeight.Operations
 public import TruthMines.Core.Combinatorics.Words.RauzyMarking
 
 /-!
@@ -13,7 +14,7 @@ letters can be assigned arbitrary values in the number field.
 @[expose] public section
 noncomputable section
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open Core.NumberTheory Arith Core.Combinatorics.Words Finset
 open scoped Classical
@@ -76,4 +77,4 @@ theorem chunk_height (hd : (Set.range d).Finite) :
   obtain ⟨C,hC,h₂,ha,hc⟩ := chunk_height_of_bound α f hB
   exact ⟨C,hC,h₂,ha,hc h⟩
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

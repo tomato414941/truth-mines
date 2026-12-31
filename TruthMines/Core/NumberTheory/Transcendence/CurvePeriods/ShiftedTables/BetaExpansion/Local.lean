@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Remainders
-public import TruthMines.Results.BetaExpansions.Accuracy
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Remainders
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Accuracy
 
 /-!
 # Local control of all remainders up to a linear cutoff
@@ -10,12 +10,12 @@ Every place has its own constant, and may use a different approximation
 length. Almost all places have the stronger uniform bound one.
 -/
 
-public section
+@[expose] public section
 noncomputable section
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
 open Core.NumberTheory Arith Transcendence.CurvePeriods Filter Real
 open scoped Classical
@@ -92,4 +92,4 @@ theorem local_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
     ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ n in along, ∀ i ≤ L*n, v.abv (remainder α f d Z i) ≤ C*n :=
   HasPrefixes.local_bound ha hα hd (prefixes_of_words ha hα f hd hw) hz v L
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion

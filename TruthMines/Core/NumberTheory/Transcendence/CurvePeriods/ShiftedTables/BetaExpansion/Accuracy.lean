@@ -1,7 +1,8 @@
 module
 
-public import TruthMines.Results.BetaExpansions.Prefixes
-public import TruthMines.Results.BetaExpansions.Transfer
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Prefixes
+public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion.Transfer
+public import TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation.GeometricTail
 
 /-!
 # Accurate prefixes at every contracting place
@@ -19,9 +20,9 @@ open TruthMines.Core.NumberTheory.Transcendence.ExponentialApproximation
 
 open TruthMines.Core.Combinatorics.Words (Sampling standardSampling along along_le sampling_of_frequently)
 
-namespace TruthMines.BetaExpansions
+namespace TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
 
-open Core.NumberTheory Arith Cobham Filter Real
+open Core.NumberTheory Arith Filter Real
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables
 open scoped Classical
 
@@ -145,4 +146,4 @@ theorem local_prefix (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
       v.abv (Z - chunk α f d 0 (i n)) ≤ exp (-(R * n)) :=
   HasPrefixes.local_prefix ha hα hd (prefixes_of_words ha hα f hd hw) hz v hv R L
 
-end TruthMines.BetaExpansions
+end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.BetaExpansion
