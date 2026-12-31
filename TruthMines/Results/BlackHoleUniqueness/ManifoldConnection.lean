@@ -39,10 +39,12 @@ theorem metricOfComponents_chart4 (U : TopologicalSpace.Opens Vec4) (h : Sym2Fie
     (x : U) {z : Vec4} (hz : z ∈ U) :
     metricInChart4 (OpenMetricRealization.metricOfComponents U h hs hSym hDet)
       (chartAt Vec4 x) z = h z := by
-  simpa only [metricInChart4, basisVec4, AtlasChart.metricInChart,
-    ContinuousLinearMap.bilinearComp_apply, AtlasChart.field, VectorField.mpullback,
-    Function.const_apply] using
-    (OpenMetricRealization.metricOfComponents_chart (n := 4) U h hs hSym hDet x hz)
+  ext i j
+  change AtlasChart.metricInChart
+    (OpenMetricRealization.metricOfComponents (n := 4) U h hs hSym hDet) (chartAt Vec4 x) z
+    (EuclideanSpace.single i 1) (EuclideanSpace.single j 1) = h z i j
+  exact congrFun (congrFun
+    (OpenMetricRealization.metricOfComponents_chart (n := 4) U h hs hSym hDet x hz) i) j
 
 /-- True component of a geometric connection applied to two coordinate fields. -/
 def connectionComponent4 (cov : CovariantDerivative I₄ Vec4 (TangentSpace I₄ : M → Type _))
