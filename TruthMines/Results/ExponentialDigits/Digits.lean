@@ -20,7 +20,7 @@ namespace TruthMines.ExponentialDigits
 open Core.NumberTheory.Transcendence MahlerPeriods MahlerPeriods.Digits
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 open TruthMines.Core.Combinatorics.Words (Sampling)
-  Filter
+open Filter
 
 /-- The two algebraic closures meet only in algebraic numbers. -/
 theorem algebraic_of_approximation [Sampling] {z : ℂ} (ha : IsAlgebraic exponentialExtension z)

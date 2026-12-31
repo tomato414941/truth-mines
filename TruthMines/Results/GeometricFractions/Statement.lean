@@ -54,7 +54,7 @@ end TruthMines.GeometricFractions
 namespace TruthMines.Results.GeometricFractions
 
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.SparseFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions TruthMines.SparseFractions
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open TruthMines.GeometricFractions
 

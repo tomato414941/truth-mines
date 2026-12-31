@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.ExponentialDigits.Disjoint
 public import TruthMines.Results.MahlerPeriods.ProductDisjoint
+public import TruthMines.Core.FieldTheory.LinearDisjointIndependence
 
 /-!
 # Lindemann–Weierstrass over Mahler values and sparse expansions
@@ -30,7 +31,7 @@ of the combined field. -/
 theorem lindemann_weierstrass_over_combined {I : Type} {a : I → qbar}
     (ha : LinearIndependent ℚ a) :
     AlgebraicIndependent combinedField.acl (fun i => Complex.exp (a i)) :=
-  algebraicIndependent_of_disjoint combined_disjoint.symm
+  TruthMines.Core.FieldTheory.algebraicIndependent_of_disjoint combined_disjoint.symm
     (fun i => (IntermediateField.le_acl _) (exp_mem (a i))) (independent_exp ha)
 
 end TruthMines.ExponentialDigits

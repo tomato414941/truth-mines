@@ -24,7 +24,7 @@ open TruthMines.Core.NumberTheory.ContinuedFractions
 
 open Filter Matrix Core.NumberTheory.Transcendence CurvePeriods
 open TruthMines.Core.Combinatorics.Words (Sampling along along_le)
-open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables (atScale atScale_smul atScale_eq)
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables (atScale atScale_smul atScale_eq escapes)
 
 attribute [local instance] Core.NumberTheory.Arith.primes_fact
 
@@ -49,10 +49,10 @@ theorem subspace_relation (hd : 2 ≤ Fintype.card ι) (A : Matrix ι ι ℝ) (h
     (linearIndependent_rows_of_det_ne_zero ha) (fun i => isEmptyElim i)
     hp (fun i => isEmptyElim i) ε he
   have : Nonempty ι := Fintype.card_pos_iff.mp (by omega)
-  have he₁ := (eventually_all_finset S).mpr fun W hW => avoids hi W (hS W hW)
+  have he₁ := (eventually_all_finset S).mpr fun W hW => escapes hi W (hS W hW)
   obtain ⟨n,hsn,hhn,hc,hne,hw⟩ := (hs.and (hh.and
     (((absorb (by norm_num : (-1 : ℝ) < -1/2) C).filter_mono along_le).and
-    ((avoids hi ⊥ bot_ne_top).and he₁)))).exists
+    ((escapes hi ⊥ bot_ne_top).and he₁)))).exists
   have hn : p n ≠ 0 := fun h => hne (by simp [v,h]; rfl)
   have hb : (∏ i, ‖A.mulVec (fun j => (p n j : ℝ)) i‖) ≤ ‖p n‖ ^ (-ε) := by
     refine (hsn.trans hc).trans (le_trans ?_ (Real.rpow_le_rpow_of_nonpos (norm_pos_iff.mpr hn)

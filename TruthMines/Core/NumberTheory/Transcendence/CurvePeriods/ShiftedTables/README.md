@@ -79,6 +79,9 @@ escape theorem with clearing integer denominators. [SampleRank](RadixActions/Sam
 [Radices](RadixActions/Radices.lean), [ResidueCarry](RadixActions/ResidueCarry.lean),
 [ResidueFamily](RadixActions/ResidueFamily.lean), and [ResidueAction](RadixActions/ResidueAction.lean)
 construct finite residue shift families and their exact action on sampled levels.
+The rational boxes use the existing [GermBasis](GermBasis.lean) powers,
+space, rank positivity and independent trimming directly; the general
+monomial independence and disjoint-field transfer are in Core FieldTheory.
 [Transfer](RadixActions/Transfer.lean), [Representations](RadixActions/Representations.lean),
 [Relations](RadixActions/Relations.lean), [ActionAlgebra](RadixActions/ActionAlgebra.lean),
 and [ProductField](RadixActions/ProductField.lean) prove the existing field and

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions.FiniteCoefficients
+import TruthMines.Core.FieldTheory.LinearDisjointOver
 
 /-!
 # An algebra of constants acting on rational residue families
@@ -147,7 +148,7 @@ theorem action_linearIndependent (hsub : ProductBound E) (h : ∀ i, y i ∈ act
 
 theorem action_algebraicIndependent (hsub : ProductBound E) (h : ∀ i, y i ∈ actionField)
     (hy : AlgebraicIndependent qbar y) : AlgebraicIndependent E y := by
-  rw [monomials_iff] at hy ⊢
+  rw [TruthMines.Core.FieldTheory.algebraicIndependent_iff_monomials] at hy ⊢
   exact action_linearIndependent hsub
     (fun n => actionField.prod_mem fun i _ => actionField.pow_mem (h i) (n i)) hy
 

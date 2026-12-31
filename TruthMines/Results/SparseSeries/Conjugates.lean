@@ -22,6 +22,7 @@ namespace TruthMines.SparseSeries
 open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcendence
 open Filter Real Finset Module
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
+open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables (Powers)
 open TruthMines.Core.Combinatorics.Words (Sampling)
 open scoped Classical Topology NumberField
 
@@ -39,7 +40,7 @@ def scalar (hF : σ.fieldRange ≤ F) (z : K) : F :=
 variable [Sampling] {u : (J → ℕ) → ℕ → K} [Fintype J]
 
 theorem component_mem (hF : σ.fieldRange ≤ F) (hH : 0 ≤ H) (hu : Covered (H := H) u)
-    (τ : Sym K) (a : Box J m) :
+    (τ : Sym K) (a : Powers J m) :
     component σ s τ (u (counts a)) ∈ (family s hH hu).span F m := by
   let b := NumberField.integralBasis K
   have he : component σ s τ (u (counts a)) = ∑ i, scalar σ hF (τ (b i)) •
@@ -62,7 +63,7 @@ theorem component_mem (hF : σ.fieldRange ≤ F) (hH : 0 ≤ H) (hu : Covered (H
 variable [IsGalois ℚ K]
 
 omit [Sampling] [Fintype J] in
-theorem row_components (hF : σ.fieldRange ≤ F) (i : Free.ChooseBasisIndex ℤ (𝓞 K)) (a : Box J m) :
+theorem row_components (hF : σ.fieldRange ≤ F) (i : Free.ChooseBasisIndex ℤ (𝓞 K)) (a : Powers J m) :
     complexify (row s u m (some (i,a))) =
       ∑ τ : Sym K, scalar σ hF (τ ((NumberField.integralBasis K).traceDual i)) •
         component σ s τ (u (counts a)) := by
@@ -83,7 +84,7 @@ theorem acts_of_components {ι : Type} {x : ι → ℕ → ℚ} {w : ℝ} {z : �
     (hF : σ.fieldRange ≤ F) (hH : 0 ≤ H) (hu : Covered (H := H) u)
     (hone : ∀ m : ℕ, z ∈ level F x 0 * (family s hH hu).span F (m+1) ⊔
       (growth (-w)).restrictScalars F)
-    (he : ∀ m (a : Box J m) (τ : Sym K), component σ s τ (u (counts a)) * z ∈
+    (he : ∀ m (a : Powers J m) (τ : Sym K), component σ s τ (u (counts a)) * z ∈
       level F x 0 * (family s hH hu).span F (m+1) ⊔ (growth (-w)).restrictScalars F) :
     Acts F x (family s hH hu) w 0 1 z := by
   apply Acts.of_basis

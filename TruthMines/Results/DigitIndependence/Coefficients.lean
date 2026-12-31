@@ -2,6 +2,7 @@ module
 
 public import TruthMines.Results.DigitIndependence.Bridge
 public import TruthMines.Results.ContinuedFractions.Disjoint
+public import TruthMines.Core.FieldTheory.LinearDisjointIndependence
 
 /-!
 # Adding curve periods or strict E-values to the coefficient field
@@ -48,7 +49,7 @@ private theorem coefficients [Sampling] (hK : ProductField K) :
   have hd := hK.closures_disjoint (M := finiteApproximationField)
     (fun _ _ _ h => ⟨inferInstance,h⟩)
   intro I u hu hm
-  exact (algebraicIndependent_of_disjoint hd.symm (fun i => K.le_acl (hm i)) hu).mono_base
+  exact (TruthMines.Core.FieldTheory.algebraicIndependent_of_disjoint hd.symm (fun i => K.le_acl (hm i)) hu).mono_base
     (le_acl _)
 
 theorem remove_constants [Sampling] (hK : ProductField K)

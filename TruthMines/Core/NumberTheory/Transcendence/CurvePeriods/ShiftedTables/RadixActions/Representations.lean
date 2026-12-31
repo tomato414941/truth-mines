@@ -88,11 +88,4 @@ theorem independent_of_representable (h : ∀ i, Representable (y i))
   obtain ⟨ι, _, x, hx, B, d, ha⟩ := common_data h
   exact independent_of_approximates hx ha hy
 
-theorem independent_of_finite_representable [Module.Finite ℚ F]
-    {E : Type} [Field E] [CharZero E] [Algebra E ℂ] (hsub : ProductBound E)
-    (h : ∀ i, Representable (y i) F) (hy : LinearIndependent qbar y) :
-    LinearIndependent E y := by
-  obtain ⟨ι, _, x, hx, B, d, ha⟩ := common_data h
-  exact independent_of_finite_approximates hsub hx ha hy
-
 end TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions

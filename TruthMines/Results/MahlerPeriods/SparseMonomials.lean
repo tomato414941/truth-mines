@@ -20,7 +20,6 @@ respect the variable, because only one set can contain a given index.
 noncomputable section
 
 namespace TruthMines.MahlerPeriods.Gaps
-open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions
 
 open Finset
 open scoped Classical

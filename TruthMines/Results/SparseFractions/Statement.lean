@@ -43,7 +43,7 @@ end TruthMines.SparseFractions
 namespace TruthMines.Results.SparseFractions
 
 open TruthMines.Core.NumberTheory.Transcendence
-open TruthMines.MahlerPeriods TruthMines.Core.NumberTheory.ContinuedFractions
+open TruthMines.Core.NumberTheory.ContinuedFractions
 open TruthMines.Core.NumberTheory.Transcendence.CurvePeriods.ShiftedTables.RadixActions (ProductField)
 open TruthMines.SparseFractions
 

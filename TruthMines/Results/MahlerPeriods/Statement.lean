@@ -5,9 +5,7 @@ public import Mathlib.Analysis.Meromorphic.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Data.Nat.Prime.Defs
 public import Mathlib.FieldTheory.IntermediateField.Adjoin.Defs
-public import Mathlib.LinearAlgebra.Matrix.Notation
 public import Mathlib.NumberTheory.Real.Irrational
-public import Mathlib.Order.Filter.Germ.Basic
 public import Mathlib.RingTheory.AlgebraicIndependent.Defs
 public import Mathlib.RingTheory.MvPolynomial.Basic
 public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
