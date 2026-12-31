@@ -276,6 +276,10 @@ lemma comap_isC6Free {d : ℕ} (g : AutQ d) {K : SimpleGraph (QVert d)}
   rintro ⟨f, hf⟩
   exact hK.2 ⟨f.trans g.equiv.toEmbedding, fun k => hf k⟩
 
+private lemma popcount4_q2FlipIdx (f0 f1 : Bool) (m : Fin 16) :
+    popcountN 4 (q2Perm (q2FlipIdx f0 f1).1 m.1) = popcountN 4 m.1 := by
+  revert f0 f1 m; decide
+
 lemma M2_f2RowOfExt_swap {n : ℕ} (G : SimpleGraph (QVert n)) [DecidableRel G.Adj]
     (E2 : OrientedSubcube 2 n) (c1 c2 : Fin n) :
     M2 (f2RowOfExt G (swapOrientedQ2 E2) c1) (f2RowOfExt G (swapOrientedQ2 E2) c2) =

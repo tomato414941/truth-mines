@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Data.Finset.Sigma
 public import Mathlib.Data.Fintype.Sigma
 public import Mathlib.Data.Fin.VecNotation
