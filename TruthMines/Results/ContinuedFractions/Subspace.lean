@@ -41,7 +41,8 @@ theorem subspace_relation (hd : 2 ≤ Fintype.card ι) (A : Matrix ι ι ℝ) (h
     obtain ⟨c, hc, hne⟩ := Fintype.not_linearIndependent_iff.mp hh
     refine ⟨c, hne, ?_⟩
     have hg : atScale (∑ i, c i • v i) = 0 := by simpa [atScale_smul] using hc
-    simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, v] using (atScale_eq (y := (0 : ℕ → ℚ))).mp (hg.trans (map_zero _).symm)
+    filter_upwards [(atScale_eq (y := (0 : ℕ → ℚ))).mp (hg.trans (map_zero _).symm)] with n hn
+    simpa only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, v, Pi.zero_apply] using hn
   intro hi
   let ε := (2*B)⁻¹
   have he : 0 < ε := by unfold ε; positivity
