@@ -12,6 +12,7 @@ public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.Homeomorph.Lemmas
 public import Mathlib.Topology.Order.Hom.Basic
 public import Mathlib.Topology.Order.Priestley
+import Mathlib.Topology.Connected.Separation
 public import Mathlib.Topology.Sets.Order
 public import TruthMines.Core.Order.PriestleyStoneDuality.PrimeIdeal
 
@@ -26,7 +27,7 @@ namespace TruthMines.Core.Order.PriestleyStoneDuality
 
 This module establishes **Priestley Duality** between the category of bounded distributive
 lattices and the category of compact Priestley spaces (H. A. Priestley, 1970, 1972;
-Davey & Priestley, *Introduction to Lattices and Order*, 2nd ed., Ch. 11 Thm. 11.23), together
+Davey & Priestley, *Introduction to Lattices and Order*, 2nd ed., Ch. 11 Ch. 11), together
 with its specialization to finite structures, **Functorial Birkhoff Duality**
 (G. Birkhoff, 1937; extending the object-level `Mathlib.Order.Birkhoff` to full categorical
 equivalence):
@@ -52,7 +53,7 @@ private lemma bool_eq_true_and_false_of_not_le {x y : Bool} (h : ¬ x ≤ y) :
 
 section ClopenUpperDistrib
 
-/-- Scoped `DistribLattice` instance on `TopologicalSpace.ClopenUpperSet α`, inheriting
+/-- Scoped `DistribLattice` instance on `ClopenUpperSet α`, inheriting
 distributivity from `Set α` without adding a global orphan instance. -/
 scoped instance instDistribLatticeClopenUpperSet {α : Type*} [TopologicalSpace α] [LE α] :
     DistribLattice (ClopenUpperSet α) :=
@@ -341,13 +342,6 @@ end PriestleySpec
 
 section PriestleyCategory
 
-/-- Every partially ordered `PriestleySpace` is Hausdorff (`T2Space`). -/
-theorem t2Space_of_priestleySpace (X : Type*) [PartialOrder X] [TopologicalSpace X]
-    [PriestleySpace X] : T2Space X where
-  t2 x y hxy := by
-    obtain ⟨U, hU, _, hx, hy⟩ := exists_isClopen_upper_or_lower_of_ne hxy
-    exact ⟨U, Uᶜ, hU.isOpen, hU.compl.isOpen, hx, hy, disjoint_compl_right⟩
-
 /-- The category of compact Priestley spaces with continuous monotone maps (`ContinuousOrderHom`).
 -/
 structure PriestleyCat : Type (u + 1) where
@@ -369,7 +363,7 @@ attribute [instance] PriestleyCat.partialOrder PriestleyCat.topologicalSpace
   PriestleyCat.compactSpace PriestleyCat.priestleySpace
 
 instance (X : PriestleyCat.{u}) : T2Space X :=
-  t2Space_of_priestleySpace X
+  inferInstance
 
 /-- Morphisms in `PriestleyCat`, i.e., continuous monotone maps. -/
 @[ext]
@@ -725,7 +719,7 @@ end SpaceReconstruction
 
 /-- **Categorical Priestley Duality**: the contravariant equivalence
 `BddDistLat.{u}ᵒᵖ ≌ PriestleyCat.{u}` between bounded distributive lattices and compact Priestley
-spaces (H. A. Priestley, 1970, 1972; Davey & Priestley, Ch. 11 Thm. 11.23). -/
+spaces (H. A. Priestley, 1970, 1972; Davey & Priestley, Ch. 11 Ch. 11). -/
 noncomputable def priestleyDuality : BddDistLat.{u}ᵒᵖ ≌ PriestleyCat.{u} :=
   CategoryTheory.Equivalence.mk priestleySpecFunctor clopenUpperFunctor
     (NatIso.ofComponents

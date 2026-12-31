@@ -47,17 +47,6 @@ abbrev StoneSpec (B : Type u) [BooleanAlgebra B] := PriestleySpec B
 
 variable {B : Type u} [BooleanAlgebra B]
 
-/-- Every bounded lattice homomorphism from a Boolean algebra into `Bool` preserves complements. -/
-theorem boolHom_map_compl (f : BoundedLatticeHom B Bool) (a : B) :
-    f aᶜ = !(f a) := by
-  have hsup : f a ⊔ f aᶜ = true := by
-    rw [← map_sup, sup_compl_eq_top, map_top]
-    rfl
-  have hinf : f a ⊓ f aᶜ = false := by
-    rw [← map_inf, inf_compl_eq_bot, map_bot]
-    rfl
-  cases hfa : f a <;> cases hfc : f aᶜ <;> simp_all
-
 /-- The pointwise order on the Stone spectrum of a Boolean algebra is discrete (`p ≤ q ↔ p = q`).
 -/
 theorem stoneSpec_le_iff_eq {p q : StoneSpec B} : p ≤ q ↔ p = q := by
@@ -66,7 +55,7 @@ theorem stoneSpec_le_iff_eq {p q : StoneSpec B} : p ≤ q ↔ p = q := by
     ext a
     have hle : p.toHom a ≤ q.toHom a := hpq a
     have hlec : p.toHom aᶜ ≤ q.toHom aᶜ := hpq aᶜ
-    rw [boolHom_map_compl, boolHom_map_compl] at hlec
+    rw [map_compl', map_compl'] at hlec
     cases hp : p.toHom a <;> cases hq : q.toHom a
     · rfl
     · rw [hp, hq] at hlec
