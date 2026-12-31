@@ -29,7 +29,7 @@ The proof combines:
 1. Inner-regularity reduction, periodic torus embedding on `(ℝ / (L + 2)ℤ)⁴`, four-dimensional
    rotational autocorrelation averaging (`∫_{S³} e^{i ⟨ξ, r u⟩} dσ(u) = Ω₄(r ‖ξ‖) = 2 J₁(r ‖ξ‖) / (r ‖ξ‖)`),
    Parseval's identity, and the Davies radial-derivative Fourier constraint (`∫ 2 J₂(‖ξ‖) dμ = 0`)
-   in `Defs.lean`, `Periodization.lean`, `BesselKernels.lean`, `RotationalAverage.lean`, and
+   in `TruthMines.Core.Geometry.EuclideanPeriodization`, `BesselKernels.lean`, `RotationalAverage.lean`, and
    `SpectralDual.lean`.
 2. Pure-kernel verification of the independence number `α = 26` of the 120-vertex regular 600-cell
    unit-distance shell (`r² = 1/3`) in `SixHundredCellCert.lean` and `SixHundredCell.lean`.

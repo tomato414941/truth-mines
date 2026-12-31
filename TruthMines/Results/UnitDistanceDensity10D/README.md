@@ -18,7 +18,7 @@ $$m_1(\mathbb{R}^{10}) \le \frac{527}{400000} = 0.0013175 < \frac{1}{759} \appro
 
 ## Mathematical Architecture
 
-1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
+1. **Thickened Unit-Gap Torus Periodization (`Statement.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
    Instantiates `TruthMines.Core.Geometry.EuclideanPeriodization` at $d = 10$, including the explicit $8^{10}$-color proper Borel grid coloring (`boxColorCoord 4`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{10}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Ten-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`SphericalProfiles.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel

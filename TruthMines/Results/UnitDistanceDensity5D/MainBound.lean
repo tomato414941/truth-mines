@@ -189,52 +189,10 @@ theorem measurable_unitDistanceAvoiding_cover_24_le {k : ℕ} (C : Fin k → Set
     (hC_meas : ∀ i : Fin k, NullMeasurableSet (C i) volume)
     (hC_avoid : ∀ i : Fin k, IsUnitDistanceAvoiding (C i))
     (hC_cover : (⋃ i : Fin k, C i) = Set.univ) :
-    24 ≤ k := by
-  classical
-  have hex : ∀ x : Space5, ∃ n : ℕ, ∃ h : n < k, x ∈ C ⟨n, h⟩ := by
-    intro x
-    have hx_univ : x ∈ ⋃ i : Fin k, C i := by rw [hC_cover]; trivial
-    rcases Set.mem_iUnion.mp hx_univ with ⟨i, hxi⟩
-    exact ⟨i.1, i.2, hxi⟩
-  let c : Space5 → Fin k := fun x => ⟨Nat.find (hex x), (Nat.find_spec (hex x)).1⟩
-  have hpre : ∀ i : Fin k,
-      c ⁻¹' {i} = C i \ ⋃ j ∈ Finset.univ.filter (fun j : Fin k => j < i), C j := by
-    intro i
-    ext x
-    simp only [Set.mem_preimage, Set.mem_singleton_iff, Set.mem_sdiff, Finset.mem_filter,
-      Finset.mem_univ, true_and, Set.mem_iUnion, exists_prop, not_exists, not_and]
-    constructor
-    · intro hcx
-      have hfind_eq : Nat.find (hex x) = i.1 := congr_arg Fin.val hcx
-      refine ⟨?_, ?_⟩
-      · have hspec := (Nat.find_spec (hex x)).2
-        have hfin_eq : (⟨Nat.find (hex x), (Nat.find_spec (hex x)).1⟩ : Fin k) = i :=
-          Fin.ext hfind_eq
-        rwa [hfin_eq] at hspec
-      · intro j hj hxj
-        have hj_lt : j.1 < Nat.find (hex x) := by rw [hfind_eq]; exact hj
-        exact Nat.find_min (hex x) hj_lt ⟨j.2, hxj⟩
-    · rintro ⟨hxi, hmin⟩
-      apply Fin.ext
-      dsimp [c]
-      have hle : Nat.find (hex x) ≤ i.1 := Nat.find_le ⟨i.2, hxi⟩
-      rcases lt_or_eq_of_le hle with hlt | heq
-      · exfalso
-        let j : Fin k := ⟨Nat.find (hex x), (Nat.find_spec (hex x)).1⟩
-        exact hmin j hlt (Nat.find_spec (hex x)).2
-      · exact heq
-  have hc : TruthMines.Core.Geometry.EuclideanPeriodization.IsMeasurableUnitDistanceColoring (d := 5) k c := by
-    refine ⟨fun i => ?_, fun x y hdist heq => ?_⟩
-    · rw [hpre i]
-      refine (hC_meas i).diff ?_
-      exact NullMeasurableSet.biUnion (Finset.countable_toSet _) fun j _ => hC_meas j
-    · have hx_in : x ∈ C (c x) := (Nat.find_spec (hex x)).2
-      have hy_in : y ∈ C (c x) := by
-        have hy_cy : y ∈ C (c y) := (Nat.find_spec (hex y)).2
-        rwa [← heq] at hy_cy
-      exact hC_avoid (c x) hx_in hy_in hdist
-  exact TruthMines.Core.Geometry.EuclideanPeriodization.card_ge_of_measurable_coloring (d := 5) hc
-    unitDistanceSupremeDensity_le_2111724251_div_50000000000 (by norm_num) (by norm_num)
+    24 ≤ k :=
+  TruthMines.Core.Geometry.EuclideanPeriodization.measurable_unitDistanceAvoiding_cover_succ_le_of_lt_inv
+    (d := 5) (m := 23) (by decide) unitDistanceSupremeDensity_lt_1_div_23
+    C hC_meas hC_avoid hC_cover
 
 end
 

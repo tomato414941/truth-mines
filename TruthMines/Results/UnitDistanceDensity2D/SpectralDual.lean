@@ -38,6 +38,21 @@ noncomputable section
 
 open scoped ComplexConjugate ENNReal TruthMines.Core.Geometry.EuclideanPeriodization
 open MeasureTheory Set Filter Topology
+open TruthMines.Core.Geometry.EuclideanPeriodization (torusProj torusProj_sub exists_thickened_unit_distance_gap
+  scaledTorusSet measurableSet_scaledTorusSet integral_indicator_scaledTorusSet
+  scaledTorusSet_disjoint_shift)
+
+/-- Convenient specialization of `scaledTorusSet_disjoint_shift` at exact unit norm `‖h‖ = 1`. -/
+theorem scaledTorusSet_disjoint_unit_shift {L η : ℝ} (hL : 0 < L) (hη_pos : 0 < η)
+    (hη_lt : η < 1 / 2) {K : Set Space2} (hK_sq : K ⊆ centeredSquare L)
+    (hK_gap : ∀ ⦃x : Space2⦄, x ∈ K → ∀ ⦃y : Space2⦄, y ∈ K →
+      dist x y ∉ Set.Ioo (1 - η) (1 + η))
+    {h : Space2} (hh : ‖h‖ = 1)
+    {u : UnitAddTorus (Fin 2)} (hu : u ∈ scaledTorusSet L K) :
+    u + torusProj ((L + 2)⁻¹ • h) ∉ scaledTorusSet L K := by
+  refine scaledTorusSet_disjoint_shift hL hη_lt hK_sq hK_gap ?_ hu
+  rw [hh]
+  exact ⟨by linarith, by linarith⟩
 
 /-- First standard basis vector `e₀ = (1, 0)` in `ℝ²`. -/
 def e0 : Space2 := mk2 1 0

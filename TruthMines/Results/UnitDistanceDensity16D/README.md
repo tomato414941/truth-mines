@@ -17,7 +17,7 @@ $$m_1(\mathbb{R}^{16}) \le \frac{111}{5000000} = 0.0000222 < \frac{1}{45045} \ap
 
 ## Mathematical Architecture
 
-1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
+1. **Thickened Unit-Gap Torus Periodization (`Statement.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
    Instantiates `TruthMines.Core.Geometry.EuclideanPeriodization` at $d = 16$, including the explicit $10^{16}$-color proper Borel grid coloring (`boxColorCoord 5`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{16}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Sixteen-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`Spherical16DProfile.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel

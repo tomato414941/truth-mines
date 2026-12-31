@@ -18,7 +18,7 @@ $$m_1(\mathbb{R}^{12}) \le \frac{1413}{4000000} = 0.00035325 < \frac{1}{2830} \a
 
 ## Mathematical Architecture
 
-1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
+1. **Thickened Unit-Gap Torus Periodization (`Statement.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
    Instantiates `TruthMines.Core.Geometry.EuclideanPeriodization` at $d = 12$, including the explicit $8^{12}$-color proper Borel grid coloring (`boxColorCoord 4`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{12}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Twelve-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`Spherical12DProfile.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel

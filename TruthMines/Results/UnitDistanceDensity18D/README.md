@@ -17,7 +17,7 @@ $$m_1(\mathbb{R}^{18}) \le \frac{69}{12500000} = 0.00000552 < \frac{1}{181159} \
 
 ## Mathematical Architecture
 
-1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
+1. **Thickened Unit-Gap Torus Periodization (`Statement.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
    Instantiates `TruthMines.Core.Geometry.EuclideanPeriodization` at $d = 18$, including the explicit $10^{18}$-color proper Borel grid coloring (`boxColorCoord 5`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{18}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Eighteen-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`Spherical18DProfile.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel

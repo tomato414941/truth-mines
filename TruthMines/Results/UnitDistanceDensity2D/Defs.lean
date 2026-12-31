@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Results.UnitDistanceDensity2D.Statement
-public import TruthMines.Core.Geometry.EuclideanPeriodization
 public import TruthMines.Core.Geometry.QuaternionRotation
 
 /-!
@@ -16,8 +15,6 @@ set_option autoImplicit false
 @[expose] public section
 
 namespace TruthMines.UnitDistanceDensity2D
-
-open MeasureTheory Filter Topology Set
 
 /-- Construct a vector `(x, y)` in `Space2 = ℝ²`. -/
 noncomputable abbrev mk2 (x y : ℝ) : Space2 :=
