@@ -6,7 +6,7 @@ derivative characterizations of submersions and immersions, the Constant-Rank an
 Theorems, the Smooth Implicit Function Theorem on product manifolds, and the Constant-Rank and
 Regular Level Set (Embedded Submanifold) Theorems — following J. M. Lee, *Introduction to Smooth
 Manifolds* (2nd ed., GTM 218, Springer, 2013, Chapters 4–5: Theorems 4.5, 4.12, 4.14, 5.12, and
-5.13) (`namespace TruthMines.Core.Geometry.ConstantRank`).
+Corollary 5.14) (`namespace TruthMines.Core.Geometry.ConstantRank`).
 
 ## Scope and Relationship to Mathlib and `TruthMines/Core/`
 
@@ -79,8 +79,8 @@ with `TruthMines/Core/Geometry/Frobenius/` or `TruthMines/Core/Geometry/Commutin
   `constantRankLevelSet_isManifold`), proves that `Subtype.val : ↥(f ⁻¹' {y}) → M` is a `C^n`
   smooth embedding (`constantRankLevelSet_isSmoothEmbedding`) whose tangent image at every `x`
   equals `LinearMap.ker (mfderiv I J f x.1)` (`constantRankLevelSet_range_mfderiv_val`), and
-  packages the **Constant-Rank Level Set Theorem (Lee, Thm. 5.12)** (`constantRank_levelSet_theorem`)
-  and **Regular Level Set Theorem (Lee, Thm. 5.13)** (`IsRegularValue`, `regular_levelSet_theorem`,
+  packages the **Constant-Rank Level Set Theorem (Lee, Thm. 5.12)** (`constantRank_levelSet_theorem`, `constantRank_levelSet_isClosedEmbedding`)
+  and **Regular Level Set Theorem (Lee, Cor. 5.14)** (`IsRegularValue`, `regular_levelSet_theorem`,
   `regular_levelSet_isClosedEmbedding`).
 
 ## Modules and Main Theorems
@@ -90,9 +90,9 @@ with `TruthMines/Core/Geometry/Frobenius/` or `TruthMines/Core/Geometry/Commutin
 | `InverseFunction.lean` | `exists_openPartialHomeomorph_contDiffOn`, `isLocalDiffeomorphAt_of_isInvertible_mfderiv`, `isLocalDiffeomorphAt_iff_isInvertible_mfderiv`, `isLocalDiffeomorph_iff_isInvertible_mfderiv`, `isLocalDiffeomorphAt_of_bijective_mfderiv`, `isLocalDiffeomorph_iff_bijective_mfderiv`, `diffeomorphOfBijectiveOfIsInvertibleMFDeriv` | Lee GTM 218, Ch. 4, Thm. 4.5 (Manifold Inverse Function Theorem) |
 | `SubmersionImmersion.lean` | `hasRightInverse_mfderiv_of_isSubmersionAt`, `mfderiv_surjective_of_isSubmersionAt`, `isSubmersionAt_of_hasRightInverse_mfderiv`, `isSubmersionAt_iff_hasRightInverse_mfderiv`, `isSubmersionAt_iff_surjective_mfderiv`, `exists_localSection_of_isSubmersionAt`, `isOpenMap_of_forall_isSubmersionAt`, `isDiffImmersionAt_of_isImmersionAt`, `mfderiv_injective_of_isImmersionAt`, `isImmersionAt_of_isDiffImmersionAt`, `isImmersionAt_iff_isDiffImmersionAt`, `isImmersionAt_iff_injective_mfderiv`, `exists_isEmbedding_nhds_of_isImmersionAt`, `isImmersion_iff_injective_mfderiv` | Lee GTM 218, Ch. 4 (Submersions, Immersions & Local Normal Forms); Mathlib v4.35.0 TODOs |
 | `ConstantRank.lean` | `LinearRankSplit`, `linearRankSplit`, `ConstantRankCharts`, `rank_theorem`, `constantRankCharts`, `constantRankCharts_of_contMDiff`, `ConstantRankCharts.apply_eq`, `ConstantRankCharts.eq_iff_fst_eq`, `isImmersion_of_injective_of_constantRank`, `isSubmersionAt_of_surjective_of_constantRank`, `isSubmersionAtOfComplement_of_surjective_of_constantRank`, `diffeomorphOfBijectiveOfConstantRank`, `diffeomorphOfBijectiveOfConstantRankOfEqualDim` | Lee GTM 218, Ch. 4, Thms. 4.12 & 4.14 (Rank Theorem & Global Rank Theorem) |
-| `LevelSet.lean` | `exists_implicit_contMDiffOn`, `exists_implicit_contMDiffOn_of_bijective`, `constantRankLevelSetSliceChart`, `constantRankLevelSetChartedSpace`, `constantRankLevelSet_isManifold`, `constantRankLevelSet_isSmoothEmbedding`, `constantRankLevelSet_range_mfderiv_val`, `constantRank_levelSet_theorem`, `IsRegularValue`, `regular_levelSet_theorem`, `regular_levelSet_isClosedEmbedding` | Lee GTM 218, Ch. 5, Thms. 5.12 & 5.13 (Implicit Function, Constant-Rank & Regular Level Set Theorems) |
+| `LevelSet.lean` | `exists_implicit_contMDiffOn`, `exists_implicit_contMDiffOn_of_bijective`, `constantRankLevelSetSliceChart`, `constantRankLevelSetChartedSpace`, `constantRankLevelSet_isManifold`, `constantRankLevelSet_isSmoothEmbedding`, `constantRankLevelSet_range_mfderiv_val`, `constantRank_levelSet_theorem`, `constantRank_levelSet_isClosedEmbedding`, `IsRegularValue`, `regular_levelSet_theorem`, `regular_levelSet_isClosedEmbedding` | Lee GTM 218, Ch. 5, Thm. 5.12 & Cor. 5.14 (Implicit Function, Constant-Rank & Regular Level Set Theorems) |
 
 ## References
 
 - J. M. Lee, *Introduction to Smooth Manifolds* (2nd ed.), Graduate Texts in Mathematics 218,
-  Springer, New York, 2013, Chapters 4–5 (Theorems 4.5, 4.12, 4.14, 5.12, and 5.13).
+  Springer, New York, 2013, Chapters 4–5 (Theorems 4.5, 4.12, 4.14, 5.12, and Corollary 5.14).

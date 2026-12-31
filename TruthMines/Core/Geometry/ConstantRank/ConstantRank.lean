@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Projection
 public import Mathlib.Topology.Baire.LocallyCompactRegular
 public import Mathlib.Topology.Baire.Lemmas
 
+import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 /-!
 # Constant-Rank Theorem and Global Rank Theorem on Smooth Manifolds
 
@@ -32,9 +33,9 @@ Theorems 4.12 and 4.14).
 * `rank_theorem`: existential form of the Rank Theorem.
 * `ConstantRankCharts.eq_iff_fst_eq`: slice characterization `f p = f q ↔ u(p) = u(q)` on
   `domChart.source`.
-* `isImmersion_of_injective_of_constantRank`: **Global Rank Theorem, part (a) (Lee Thm. 4.14)** —
+* `isImmersion_of_injective_of_constantRank`: **Global Rank Theorem, part (b) (Lee Thm. 4.14)** —
   an injective `C^n` constant-rank map is a `C^n` immersion.
-* `isSubmersionAt_of_surjective_of_constantRank`: **Global Rank Theorem, part (b) (Lee Thm. 4.14)** —
+* `isSubmersionAt_of_surjective_of_constantRank`: **Global Rank Theorem, part (a) (Lee Thm. 4.14)** —
   a surjective `C^n` constant-rank map from a second-countable manifold to a `T2` manifold is a
   `C^n` submersion at every point (proved via the Baire Category Theorem).
 * `diffeomorphOfBijectiveOfConstantRank`: **Global Rank Theorem, part (c) (Lee Thm. 4.14)** —
@@ -700,17 +701,19 @@ theorem rank_theorem
     obtain ⟨B, hB⟩ := hinv_eM
     have hrank_g_mf : Module.finrank 𝕜 (LinearMap.range (fderiv 𝕜 g v).toLinearMap) =
         Module.finrank 𝕜 (LinearMap.range (mfderiv I J f y).toLinearMap) := by
-      have hmg := mfderiv_model_eq_fderiv (𝕜 := 𝕜) g v
+      have hmg : mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E'') g v =
+          (NormedSpace.fromTangentSpace (𝕜 := 𝕜) (g v)).symm ∘L fderiv 𝕜 g v ∘L
+            (NormedSpace.fromTangentSpace (𝕜 := 𝕜) v) := mfderiv_eq_fderiv
       have h1 : (fderiv 𝕜 g v) =
-          (tangentSpaceCastModel 𝓘(𝕜, E'') (g v) : TangentSpace 𝓘(𝕜, E'') (g v) →L[𝕜] E'') ∘L
+          (NormedSpace.fromTangentSpace (𝕜 := 𝕜) (g v) : TangentSpace 𝓘(𝕜, E'') (g v) →L[𝕜] E'') ∘L
             (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E'') g v) ∘L
-            ((tangentSpaceCastModel 𝓘(𝕜, E) v).symm : E →L[𝕜] TangentSpace 𝓘(𝕜, E) v) := by
+            ((NormedSpace.fromTangentSpace (𝕜 := 𝕜) v).symm : E →L[𝕜] TangentSpace 𝓘(𝕜, E) v) := by
         rw [hmg]
         ext w; simp
       let L_left : TangentSpace J (f y) ≃L[𝕜] E'' :=
-        A.trans (tangentSpaceCastModel 𝓘(𝕜, E'') (g v))
+        A.trans (NormedSpace.fromTangentSpace (𝕜 := 𝕜) (g v))
       let L_right : E ≃L[𝕜] TangentSpace I y :=
-        (tangentSpaceCastModel 𝓘(𝕜, E) v).symm.trans B
+        (NormedSpace.fromTangentSpace (𝕜 := 𝕜) v).symm.trans B
       have hfg_apply : ∀ z : E, fderiv 𝕜 g v z = L_left (mfderiv I J f y (L_right z)) := by
         intro z
         have h2 := congrArg (fun T : E →L[𝕜] E'' => T z) h1
@@ -899,8 +902,6 @@ lemma ConstantRankCharts.eq_iff_fst_eq
       rw [C.apply_eq hp, C.apply_eq hq, h]
     exact (C.codChart.extend J).injOn hfp hfq (C.eF.injective h1)
 
-
-
 /-- Constant-rank charts from global `ContMDiff` and global constant rank. -/
 noncomputable def constantRankCharts_of_contMDiff
     [I.Boundaryless] [J.Boundaryless] [IsManifold I n M] [IsManifold J n N]
@@ -926,7 +927,7 @@ variable {𝕜 : Type*} [RCLike 𝕜]
   {N : Type*} [TopologicalSpace N] [ChartedSpace G N]
   {n : ℕ∞ω}
 
-/-- **Global Rank Theorem, part (a) (Lee Thm. 4.14)**: if `f : M → N` is an injective `C^n`
+/-- **Global Rank Theorem, part (b) (Lee Thm. 4.14)**: if `f : M → N` is an injective `C^n`
 (`n ≠ 0`) map of constant rank `r` between finite-dimensional boundaryless manifolds over `ℝ` or
 `ℂ`, then `f` is a `C^n` immersion. -/
 theorem isImmersion_of_injective_of_constantRank
@@ -999,7 +1000,7 @@ theorem isImmersion_of_injective_of_constantRank
   rw [← ContinuousLinearMap.coe_coe, ← LinearMap.ker_eq_bot]
   exact Submodule.finrank_eq_zero.mp hker_zero
 
-/-- **Global Rank Theorem, part (b) (Lee Thm. 4.14)**: if `f : M → N` is a surjective `C^n`
+/-- **Global Rank Theorem, part (a) (Lee Thm. 4.14)**: if `f : M → N` is a surjective `C^n`
 (`n ≠ 0`) map of constant rank `r` from a second-countable finite-dimensional boundaryless
 manifold `M` to a Hausdorff (`T2Space`) finite-dimensional boundaryless manifold `N` over `ℝ` or
 `ℂ`, then `f` is a `C^n` submersion at every point. -/

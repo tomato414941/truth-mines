@@ -6,13 +6,14 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import Mathlib.Geometry.Manifold.Instances.Real
 public import Mathlib.LinearAlgebra.Dimension.Free
 
+import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 /-!
 # Smooth Implicit Function Theorem and Regular / Constant-Rank Level Set Theorems
 
 This file formalizes the Smooth Implicit Function Theorem on product manifolds and the
 Constant-Rank and Regular Level Set Theorems (embedded submanifold structure on fibers),
 following John M. Lee, *Introduction to Smooth Manifolds* (GTM 218, 2nd ed., Ch. 5:
-Theorems 5.12 and 5.13).
+Theorem 5.12 and Corollary 5.14).
 
 ## Main definitions and results
 
@@ -35,14 +36,14 @@ Theorems 5.12 and 5.13).
 * `IsRegularValue`: predicate asserting that `mfderiv I J f x` is surjective at every
   `x ∈ f ⁻¹' {y}`.
 * `regular_levelSet_theorem` and `regular_levelSet_isClosedEmbedding`:
-  **Regular Level Set Theorem (Lee Thm. 5.13)** — every regular level set `f ⁻¹' {y}` is a
+  **Regular Level Set Theorem (Lee Cor. 5.14)** — every regular level set `f ⁻¹' {y}` is a
   (closed, when `N` is `T1` and `f` is continuous) embedded `C^n` submanifold of dimension
   `dim M - dim N` with tangent space `ker (mfderiv I J f x.1)`.
 
 ## References
 
 * John M. Lee, *Introduction to Smooth Manifolds*, Graduate Texts in Mathematics 218,
-  2nd edition, Springer (2013), Chapter 5 (Theorems 5.12 and 5.13).
+  2nd edition, Springer (2013), Chapter 5 (Theorem 5.12 and Corollary 5.14).
 -/
 
 set_option autoImplicit false
@@ -652,7 +653,7 @@ theorem constantRankLevelSet_injective_mfderiv_val
   have : IsManifold 𝓘(𝕜, Fin (Module.finrank 𝕜 E - r) → 𝕜) 1 ↥(f ⁻¹' {y}) :=
     IsManifold.of_le h1n
   have hdom1 : C.domChart ∈ IsManifold.maximalAtlas I 1 M :=
-    maximalAtlas_mono_of_le h1n C.domChart_mem_maximalAtlas
+    IsManifold.maximalAtlas_subset_of_le h1n C.domChart_mem_maximalAtlas
   have heS1 : eS ∈ IsManifold.maximalAtlas 𝓘(𝕜, Fin (Module.finrank 𝕜 E - r) → 𝕜) 1 ↥(f ⁻¹' {y}) :=
     IsManifold.chart_mem_maximalAtlas x
   obtain ⟨eCod, heCod⟩ := isInvertible_mfderiv_extend hdom1 C.mem_domChart_source
@@ -705,9 +706,9 @@ theorem constantRankLevelSet_injective_mfderiv_val
     exact σ.symm.injective (congrArg Prod.snd h1)
   have haff_md_inj : Function.Injective
       (mfderiv 𝓘(𝕜, Fin (Module.finrank 𝕜 E - r) → 𝕜) 𝓘(𝕜, E) aff (eS' x)) := by
-    rw [mfderiv_model_eq_fderiv (𝕜 := 𝕜) aff (eS' x)]
-    exact (tangentSpaceCastModel 𝓘(𝕜, E) (aff (eS' x))).symm.injective.comp
-      (haff_inj.comp (tangentSpaceCastModel 𝓘(𝕜, Fin (Module.finrank 𝕜 E - r) → 𝕜) (eS' x)).injective)
+    rw [mfderiv_eq_fderiv]
+    exact (NormedSpace.fromTangentSpace (𝕜 := 𝕜) (aff (eS' x))).symm.injective.comp
+      (haff_inj.comp (NormedSpace.fromTangentSpace (𝕜 := 𝕜) (eS' x)).injective)
   intro v₁ v₂ hv
   have h1 : eCod (mfderiv 𝓘(𝕜, Fin (Module.finrank 𝕜 E - r) → 𝕜) I
       (Subtype.val : ↥(f ⁻¹' {y}) → M) x v₁) =
@@ -830,8 +831,35 @@ theorem constantRank_levelSet_theorem
     constantRankLevelSet_isSmoothEmbedding hn hf hrank,
     constantRankLevelSet_range_mfderiv_val hn hf hrank⟩
 
+/-- Global `ContMDiff` version of the **Constant-Rank Level Set Theorem (Lee, *Introduction to
+Smooth Manifolds*, Thm. 5.12)** on a `T1` codomain: the level set `f ⁻¹' {y}` is a **closed**
+embedded `C^n` submanifold of dimension `dim M - r` (so `Subtype.val` is both a `C^n` smooth
+embedding and a closed topological embedding). -/
+theorem constantRank_levelSet_isClosedEmbedding
+    [I.Boundaryless] [J.Boundaryless] [IsManifold I n M] [IsManifold J n N] [T1Space N]
+    (hn : n ≠ 0) {f : M → N} {y : N} {r : ℕ}
+    (hf : ContMDiff I J n f)
+    (hrank : ∀ x ∈ f ⁻¹' {y}, ∀ᶠ p in 𝓝 x,
+      Module.finrank 𝕜 (LinearMap.range (mfderiv I J f p).toLinearMap) = r) :
+    IsClosed (f ⁻¹' {y}) ∧
+    Topology.IsClosedEmbedding (Subtype.val : ↥(f ⁻¹' {y}) → M) ∧
+    ∃ (cs : ChartedSpace (Fin (Module.finrank 𝕜 E - r) → 𝕜) ↥(f ⁻¹' {y})),
+      letI := cs
+      IsManifold 𝓘(𝕜, Fin (Module.finrank 𝕜 E - r) → 𝕜) n ↥(f ⁻¹' {y}) ∧
+      Manifold.IsSmoothEmbedding 𝓘(𝕜, Fin (Module.finrank 𝕜 E - r) → 𝕜) I n
+        (Subtype.val : ↥(f ⁻¹' {y}) → M) ∧
+      ∀ x : ↥(f ⁻¹' {y}),
+        LinearMap.range
+          (mfderiv 𝓘(𝕜, Fin (Module.finrank 𝕜 E - r) → 𝕜) I
+            (Subtype.val : ↥(f ⁻¹' {y}) → M) x).toLinearMap =
+        LinearMap.ker (mfderiv I J f x.1).toLinearMap := by
+  have hclosed : IsClosed (f ⁻¹' {y}) := isClosed_singleton.preimage hf.continuous
+  exact ⟨hclosed, hclosed.isClosedEmbedding_subtypeVal,
+    constantRank_levelSet_theorem hn (fun x _ => Filter.Eventually.of_forall fun p => hf p) hrank⟩
+
 /-- A point `y : N` is a **regular value** of `f : M → N` if `mfderiv I J f x` is surjective at
-every point `x ∈ f ⁻¹' {y}`. -/
+every point `x ∈ f ⁻¹' {y}`. (Compare the Euclidean-space specialization
+`TruthMines.Core.Topology.BrouwerDegree.IsRegularValue`.) -/
 def IsRegularValue (I : ModelWithCorners 𝕜 E H) (J : ModelWithCorners 𝕜 E'' G)
     (f : M → N) (y : N) : Prop :=
   ∀ x ∈ f ⁻¹' {y}, Function.Surjective (mfderiv I J f x)
@@ -859,7 +887,7 @@ theorem eventually_finrank_range_eq_of_isRegularValue
   rw [htop, finrank_top]
   exact (tangentSpaceCastModel J (f p)).toLinearEquiv.finrank_eq
 
-/-- **Regular Level Set Theorem (Lee, *Introduction to Smooth Manifolds*, Thm. 5.13)**:
+/-- **Regular Level Set Theorem (Lee, *Introduction to Smooth Manifolds*, Cor. 5.14)**:
 if `y : N` is a regular value of a `C^n` (`n ≠ 0`) map `f : M → N` between finite-dimensional
 boundaryless manifolds over `ℝ` or `ℂ`, then `f ⁻¹' {y}` carries a `C^n` manifold structure
 modeled on `Fin (finrank 𝕜 E - finrank 𝕜 E'') → 𝕜` such that `Subtype.val : ↥(f ⁻¹' {y}) → M` is
@@ -882,7 +910,7 @@ theorem regular_levelSet_theorem
         LinearMap.ker (mfderiv I J f x.1).toLinearMap :=
   constantRank_levelSet_theorem hn hf (eventually_finrank_range_eq_of_isRegularValue hn hf hreg)
 
-/-- Global `ContMDiff` version of the **Regular Level Set Theorem (Lee Thm. 5.13)** on a `T1`
+/-- Global `ContMDiff` version of the **Regular Level Set Theorem (Lee Cor. 5.14)** on a `T1`
 codomain: the regular level set `f ⁻¹' {y}` is a **closed** embedded `C^n` submanifold of
 dimension `dim M - dim N` (so `Subtype.val` is both a `C^n` smooth embedding and a closed
 topological embedding). -/

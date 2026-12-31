@@ -8,6 +8,7 @@ public import Mathlib.Geometry.Manifold.SmoothEmbedding
 public import Mathlib.Geometry.Manifold.Submersion
 public import TruthMines.Core.Geometry.ConstantRank.InverseFunction
 
+import Mathlib.Geometry.Manifold.MFDeriv.NormedSpace
 /-!
 # Derivative Characterizations of Smooth Submersions and Immersions
 
@@ -16,7 +17,7 @@ This module establishes the equivalence between Mathlib's local normal-form defi
 their differential characterizations (split surjective / split injective `mfderiv`), completing
 the explicit TODOs in Mathlib's `Submersion.lean`, `Immersion.lean`, `ImmersionDiff.lean`, and
 `SmoothEmbedding.lean` (John M. Lee, *Introduction to Smooth Manifolds*, GTM 218, 2nd ed.,
-Ch. 4: Propositions 4.22, 4.26, 4.28 and Theorems 4.25–4.29).
+Ch. 4: Theorems 4.25–4.26 and Proposition 4.28).
 
 ## Main results
 
@@ -32,7 +33,7 @@ Ch. 4: Propositions 4.22, 4.26, 4.28 and Theorems 4.25–4.29).
     surjectivity characterization `isSubmersionAt_iff_surjective_mfderiv`.
   * `isSubmersionAt_comp`, `isSubmersionAt_of_isLocalDiffeomorphAt`,
     `isSubmersionAtOfComplement_punit_of_isLocalDiffeomorph`.
-  * `exists_localSection_of_isSubmersionAt` (Lee Prop. 4.26),
+  * `exists_localSection_of_isSubmersionAt` (Lee Thm. 4.26),
     `isOpenMap_of_forall_isSubmersionAt`, and `isOpenMap_of_isSubmersion` (Lee Prop. 4.28).
 * **Immersions:**
   * `isDiffImmersionAt_of_isImmersionAt`, `mfderiv_injective_of_isImmersionAt`:
@@ -44,7 +45,7 @@ Ch. 4: Propositions 4.22, 4.26, 4.28 and Theorems 4.25–4.29).
     `isImmersionAt_iff_injective_mfderiv`.
   * `isImmersionAt_comp`, `isImmersionAt_of_isLocalDiffeomorphAt`,
     `isImmersion_of_isLocalDiffeomorph`, `isSmoothEmbedding_of_diffeomorph`,
-    `exists_isEmbedding_nhds_of_isImmersionAt` (Lee Prop. 4.22).
+    `exists_isEmbedding_nhds_of_isImmersionAt` (Lee Thm. 4.25).
 * **Global finite-dimensional characterizations:**
   * `forall_isSubmersionAt_iff_surjective_mfderiv`,
     `forall_isSubmersionAtOfComplement_of_surjective_mfderiv`,
@@ -67,41 +68,6 @@ section LinearSplitting
 variable {𝕜 : Type*} [NontriviallyNormedField 𝕜]
   {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace 𝕜 F]
-
-/-- Given `L : E →L[𝕜] F` and a continuous right inverse `R : F →L[𝕜] E` (`L ∘ R = id`),
-`E` splits topologically as `F × L.ker`. -/
-def splitOfRightInverse (L : E →L[𝕜] F) (R : F →L[𝕜] E)
-    (hR : Function.RightInverse R L) : E ≃L[𝕜] (F × L.ker) :=
-  let projKer : E →L[𝕜] L.ker :=
-    ContinuousLinearMap.codRestrict (ContinuousLinearMap.id 𝕜 E - R.comp L) L.ker fun v => by
-      simp [LinearMap.mem_ker, hR (L v)]
-  { toFun := fun v => (L v, projKer v)
-    invFun := fun p => R p.1 + p.2.1
-    map_add' := fun u v => by simp [map_add]
-    map_smul' := fun c v => by simp [map_smul]
-    left_inv := fun v => by
-      change R (L v) + (v - R (L v)) = v
-      abel
-    right_inv := fun ⟨w, k⟩ => by
-      have hk : L k.1 = 0 := k.2
-      ext
-      · change L (R w + k.1) = w
-        rw [map_add, hR w, hk, add_zero]
-      · change R w + k.1 - R (L (R w + k.1)) = k.1
-        rw [map_add, hR w, hk, add_zero, add_sub_cancel_left]
-    continuous_toFun := L.continuous.prodMk projKer.continuous
-    continuous_invFun := (R.continuous.comp continuous_fst).add
-      (continuous_subtype_val.comp continuous_snd) }
-
-@[simp]
-lemma splitOfRightInverse_fst (L : E →L[𝕜] F) (R : F →L[𝕜] E)
-    (hR : Function.RightInverse R L) (v : E) :
-    (splitOfRightInverse L R hR v).1 = L v := rfl
-
-@[simp]
-lemma splitOfRightInverse_snd_val (L : E →L[𝕜] F) (R : F →L[𝕜] E)
-    (hR : Function.RightInverse R L) (v : E) :
-    (splitOfRightInverse L R hR v).2.1 = v - R (L v) := rfl
 
 /-- Given `L : E →L[𝕜] F` and a continuous left inverse `Q : F →L[𝕜] E` (`Q ∘ L = id`),
 `F` splits topologically as `E × Q.ker`. -/
@@ -136,31 +102,6 @@ def splitOfLeftInverse (L : E →L[𝕜] F) (Q : F →L[𝕜] E)
 lemma splitOfLeftInverse_apply (L : E →L[𝕜] F) (Q : F →L[𝕜] E)
     (hQ : Function.LeftInverse Q L) (p : E × Q.ker) :
     splitOfLeftInverse L Q hQ p = L p.1 + p.2.1 := rfl
-
-/-- On model spaces, `mfderiv 𝓘(𝕜, E) 𝓘(𝕜, F) g a` equals `fderiv 𝕜 g a` conjugated by
-`tangentSpaceCastModel`. -/
-lemma mfderiv_model_eq_fderiv (g : E → F) (a : E) :
-    mfderiv 𝓘(𝕜, E) 𝓘(𝕜, F) g a =
-      ((tangentSpaceCastModel 𝓘(𝕜, F) (g a)).symm : F →L[𝕜] TangentSpace 𝓘(𝕜, F) (g a)) ∘L
-        fderiv 𝕜 g a ∘L
-        (tangentSpaceCastModel 𝓘(𝕜, E) a : TangentSpace 𝓘(𝕜, E) a →L[𝕜] E) := by
-  by_cases hg : DifferentiableAt 𝕜 g a
-  · have hmd : MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, F) g a :=
-      mdifferentiableAt_iff_differentiableAt.mpr hg
-    simp [mfderiv, hmd, fderivWithin_univ]
-  · have hmd : ¬ MDifferentiableAt 𝓘(𝕜, E) 𝓘(𝕜, F) g a := fun h =>
-      hg (mdifferentiableAt_iff_differentiableAt.mp h)
-    rw [mfderiv_zero_of_not_mdifferentiableAt hmd, fderiv_zero_of_not_differentiableAt hg]
-    simp
-
-/-- Monotonicity of `IsManifold.maximalAtlas` in the regularity order. -/
-lemma maximalAtlas_mono_of_le {H : Type*} [TopologicalSpace H]
-    {I : ModelWithCorners 𝕜 E H} {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
-    {m n : WithTop ℕ∞} (hmn : m ≤ n) :
-    IsManifold.maximalAtlas I n M ⊆ IsManifold.maximalAtlas I m M := by
-  have hG : contDiffGroupoid n I ≤ contDiffGroupoid m I := fun e he =>
-    ⟨he.1.of_le hmn, he.2.of_le hmn⟩
-  exact StructureGroupoid.maximalAtlas_mono hG
 
 end LinearSplitting
 
@@ -219,7 +160,7 @@ lemma mfderiv_submersion_chart_eq
   have h1n : (1 : WithTop ℕ∞) ≤ n := ENat.one_le_iff_ne_zero_withTop.mpr hn
   have : IsManifold I 1 M := IsManifold.of_le h1n
   have hdom1 : h.domChart ∈ IsManifold.maximalAtlas I 1 M :=
-    maximalAtlas_mono_of_le h1n h.domChart_mem_maximalAtlas
+    IsManifold.maximalAtlas_subset_of_le h1n h.domChart_mem_maximalAtlas
   let Llin : E →L[𝕜] E'' :=
     ContinuousLinearMap.fst 𝕜 E'' h.complement ∘L h.equiv.toContinuousLinearMap
   have hEq : (h.codChart.extend J ∘ f) =ᶠ[𝓝 x] ((Llin : E → E'') ∘ h.domChart.extend I) := by
@@ -230,7 +171,7 @@ lemma mfderiv_submersion_chart_eq
     mdifferentiableAt_iff_differentiableAt.mpr Llin.differentiableAt
   have hmd_dom : MDifferentiableAt I 𝓘(𝕜, E) (h.domChart.extend I) x :=
     h.domChart.mdifferentiableAt_extend hdom1 h.mem_domChart_source
-  rw [mfderiv_comp x hmd_L hmd_dom, mfderiv_model_eq_fderiv, Llin.hasFDerivAt.fderiv]
+  rw [mfderiv_comp x hmd_L hmd_dom, mfderiv_eq_fderiv, Llin.hasFDerivAt.fderiv]
   ext v
   simp only [ContinuousLinearMap.comp_apply]
   change (tangentSpaceCastModel 𝓘(𝕜, E'') (Llin (h.domChart.extend I x))).symm _ =
@@ -247,9 +188,9 @@ theorem hasRightInverse_mfderiv_of_isSubmersionAt
   have : IsManifold I 1 M := IsManifold.of_le h1n
   have : IsManifold J 1 N := IsManifold.of_le h1n
   have hdom1 : h.domChart ∈ IsManifold.maximalAtlas I 1 M :=
-    maximalAtlas_mono_of_le h1n h.domChart_mem_maximalAtlas
+    IsManifold.maximalAtlas_subset_of_le h1n h.domChart_mem_maximalAtlas
   have hcod1 : h.codChart ∈ IsManifold.maximalAtlas J 1 N :=
-    maximalAtlas_mono_of_le h1n h.codChart_mem_maximalAtlas
+    IsManifold.maximalAtlas_subset_of_le h1n h.codChart_mem_maximalAtlas
   have hcomp_lhs :
       mfderiv I 𝓘(𝕜, E'') (h.codChart.extend J ∘ f) x =
         (mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) (f x)) ∘L mfderiv I J f x :=
@@ -297,9 +238,9 @@ def submersionComplementEquivKer
   have : IsManifold I 1 M := IsManifold.of_le h1n
   have : IsManifold J 1 N := IsManifold.of_le h1n
   have hdom1 : h.domChart ∈ IsManifold.maximalAtlas I 1 M :=
-    maximalAtlas_mono_of_le h1n h.domChart_mem_maximalAtlas
+    IsManifold.maximalAtlas_subset_of_le h1n h.domChart_mem_maximalAtlas
   have hcod1 : h.codChart ∈ IsManifold.maximalAtlas J 1 N :=
-    maximalAtlas_mono_of_le h1n h.codChart_mem_maximalAtlas
+    IsManifold.maximalAtlas_subset_of_le h1n h.codChart_mem_maximalAtlas
   have hdom_inv : (mfderiv I 𝓘(𝕜, E) (h.domChart.extend I) x).IsInvertible :=
     isInvertible_mfderiv_extend hdom1 h.mem_domChart_source
   have hcod_inv : (mfderiv J 𝓘(𝕜, E'') (h.codChart.extend J) (f x)).IsInvertible :=
@@ -372,9 +313,9 @@ theorem isDiffImmersionAt_of_isImmersionAt
   have : IsManifold I 1 M := IsManifold.of_le h1n
   have : IsManifold J 1 N := IsManifold.of_le h1n
   have hdom1 : h.domChart ∈ IsManifold.maximalAtlas I 1 M :=
-    maximalAtlas_mono_of_le h1n h.domChart_mem_maximalAtlas
+    IsManifold.maximalAtlas_subset_of_le h1n h.domChart_mem_maximalAtlas
   have hcod1 : h.codChart ∈ IsManifold.maximalAtlas J 1 N :=
-    maximalAtlas_mono_of_le h1n h.codChart_mem_maximalAtlas
+    IsManifold.maximalAtlas_subset_of_le h1n h.codChart_mem_maximalAtlas
   let Llin : E →L[𝕜] E'' :=
     h.equiv.toContinuousLinearMap ∘L ContinuousLinearMap.inl 𝕜 E h.complement
   have hEq : (h.codChart.extend J ∘ f) =ᶠ[𝓝 x] ((Llin : E → E'') ∘ h.domChart.extend I) := by
@@ -397,7 +338,7 @@ theorem isDiffImmersionAt_of_isImmersionAt
     exact mfderiv_comp x hmd_L hmd_dom
   obtain ⟨eDom, heDom⟩ := isInvertible_mfderiv_extend hdom1 h.mem_domChart_source
   have hL_hasLeft : (mfderiv 𝓘(𝕜, E) 𝓘(𝕜, E'') (Llin : E → E'') (h.domChart.extend I x)).HasLeftInverse := by
-    rw [mfderiv_model_eq_fderiv, Llin.hasFDerivAt.fderiv]
+    rw [mfderiv_eq_fderiv, Llin.hasFDerivAt.fderiv]
     refine ContinuousLinearMap.HasLeftInverse.continuousLinearEquivalence_comp ?_
     refine ContinuousLinearMap.HasLeftInverse.comp_continuousLinearEquivalence ?_
     exact ContinuousLinearMap.HasLeftInverse.continuousLinearEquivalence_comp
@@ -415,7 +356,7 @@ theorem mfderiv_injective_of_isImmersionAt
     Function.Injective (mfderiv I J f x) :=
   (isDiffImmersionAt_of_isImmersionAt hn h).mfderiv_injective
 
-/-- **Local sections of a submersion** (Lee, *Introduction to Smooth Manifolds*, Prop. 4.26):
+/-- **Local sections of a submersion** (Lee, *Introduction to Smooth Manifolds*, Thm. 4.26):
 if `f : M → N` is a `C^n` submersion at `x`, there is an open neighborhood `V` of `f x` and a
 `C^n` map `σ : N → M` on `V` such that `σ (f x) = x` and `f (σ y) = y` for all `y ∈ V`. -/
 theorem exists_localSection_of_isSubmersionAt
@@ -523,7 +464,7 @@ theorem isOpenMap_of_isSubmersion
   isOpenMap_of_forall_isSubmersionAt h.isSubmersionAt
 
 /-- **An immersion is locally a topological embedding** (Lee, *Introduction to Smooth Manifolds*,
-Prop. 4.22). -/
+Thm. 4.25). -/
 theorem exists_isEmbedding_nhds_of_isImmersionAt
     [I.Boundaryless] [J.Boundaryless]
     {f : M → N} {x : M} (h : Manifold.IsImmersionAt I J n f x) :
@@ -651,7 +592,7 @@ theorem isSubmersionAt_of_hasRightInverse_mfderiv
     change (fderiv 𝕜 (writtenInExtChartAt I J x f) (extChartAt I x x)) v = _
     simp
   obtain ⟨R, hR_inv⟩ := hLR
-  let equiv : E ≃L[𝕜] (E'' × L.ker) := splitOfRightInverse L R hR_inv
+  let equiv : E ≃L[𝕜] (E'' × L.ker) := ContinuousLinearEquiv.equivOfRightInverse L R hR_inv
   have hmem_M : {y | ContMDiffAt I J n f y ∧ y ∈ eM.source ∧ f y ∈ eN.source} ∈ 𝓝 x :=
     Filter.inter_mem hf
       (Filter.inter_mem (eM.open_source.mem_nhds (mem_chart_source H x))
@@ -1136,9 +1077,9 @@ theorem isImmersion_of_isLocalDiffeomorph
     have : IsManifold I 1 M := IsManifold.of_le h1n
     have : IsManifold J 1 N := IsManifold.of_le h1n
     have hdom1 : himm.domChart ∈ IsManifold.maximalAtlas I 1 M :=
-      maximalAtlas_mono_of_le h1n himm.domChart_mem_maximalAtlas
+      IsManifold.maximalAtlas_subset_of_le h1n himm.domChart_mem_maximalAtlas
     have hcod1 : himm.codChart ∈ IsManifold.maximalAtlas J 1 N :=
-      maximalAtlas_mono_of_le h1n himm.codChart_mem_maximalAtlas
+      IsManifold.maximalAtlas_subset_of_le h1n himm.codChart_mem_maximalAtlas
     have hsurj : Function.Surjective (mfderiv I J f x) :=
       (ContinuousLinearMap.HasRightInverse.of_isInvertible ((h x).isInvertible_mfderiv hn)).surjective
     have hsub_compl : Subsingleton himm.complement := by
@@ -1172,7 +1113,7 @@ theorem isImmersion_of_isLocalDiffeomorph
       have hval := congrArg (fun A => A v) (hcomp_lhs.symm.trans hcomp_rhs)
       rw [← heCod] at hval
       simp only [ContinuousLinearMap.comp_apply, hv, w] at hval
-      rw [mfderiv_model_eq_fderiv, Llin.hasFDerivAt.fderiv] at hval
+      rw [mfderiv_eq_fderiv, Llin.hasFDerivAt.fderiv] at hval
       have hval2 : target_v = Llin (tangentSpaceCastModel 𝓘(𝕜, E) (himm.domChart.extend I x) (eDom v)) := by
         have h3 := congrArg (tangentSpaceCastModel 𝓘(𝕜, E'') (himm.codChart.extend J (f x))) hval
         have hpt : Llin (himm.domChart.extend I x) = himm.codChart.extend J (f x) :=
