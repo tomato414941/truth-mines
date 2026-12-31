@@ -24,6 +24,11 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 * **Power sums & finite differences**: [IdealPte](Algebra/IdealPte.lean) (Vieta–Newton), [MixedDifferences](Algebra/MixedDifferences.lean)
 * **Commutative / formal algebra**: [ArtinianMinorEngine](Algebra/ArtinianMinorEngine/README.md) (Fröberg series, graded Hilbert spaces, Macaulay/Koszul maps and projected minors), [Polynomial/](Algebra/Polynomial) *(mixed)* (matroid circuits, [univariate Wronskians](Algebra/Polynomial/Wronskian.lean), determinant jets), [PowerSeries/](Algebra/PowerSeries) *(Apache-2.0)* (matrix ODE IVPs)
 
+### AlgebraicGeometry
+
+* [AlgebraicGeometry/](AlgebraicGeometry/README.md) — scheme geometry, blowups, faithfully flat descent, and smooth regularity.
+* [Hodge/](AlgebraicGeometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil, [geometric first principal parts](AlgebraicGeometry/Hodge/PrincipalParts.lean), the [normalized geometric Atiyah powers under HKR](AlgebraicGeometry/Hodge/HKR/AtiyahPowerProjection.lean), the [scheme Hochschild character of a bundle](AlgebraicGeometry/Hodge/HKR/SchemeAtiyahCharacter.lean), and the [full geometric HKR–Atiyah exponential for unbounded coefficients](AlgebraicGeometry/Hodge/HKR/DerivedAtiyahExponential.lean)
+
 ### Analysis
 
 * [FluidKinetic/](Analysis/FluidKinetic/README.md) — Boltzmann collision operator, Maxwellians, $H$-theorem, velocity averaging
@@ -74,7 +79,6 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 ### Geometry
 
 * [EtaleMotives/](Geometry/EtaleMotives/README.md) — Kummer exactness and field étale cohomology, finite étale Galois equivalence over arbitrary fields, native étale sites and jointly surjective covers, the full abelian Galois-module stalk equivalence and degree-zero invariants, functorial pro-étale adic cohomology and geometric Galois actions, native discrete/adic coefficient sheaf comparisons and localization, genuine geometric Tate sheaves and cyclotomic cohomology comparison, integral pro-étale Kummer exactness and geometric Galois-invariant connecting classes, actual first Chern classes additive for the existing sheaf tensor, integral Chow localization over fields, codimension grading on pure-dimensional schemes, integral Chow exterior products with scheme-theoretic multiplicities, and [flat pullback and affine-bundle surjectivity](Geometry/EtaleMotives/README.md#flat-pullback-and-affine-bundles)
-* [Hodge/](Geometry/Hodge/README.md) — polarized complex tori, Riemann period relations, Poincaré reducibility, de Rham, Chern–Weil, [geometric first principal parts](Geometry/Hodge/PrincipalParts.lean), the [normalized geometric Atiyah powers under HKR](Geometry/Hodge/HKR/AtiyahPowerProjection.lean), the [scheme Hochschild character of a bundle](Geometry/Hodge/HKR/SchemeAtiyahCharacter.lean), and the [full geometric HKR–Atiyah exponential for unbounded coefficients](Geometry/Hodge/HKR/DerivedAtiyahExponential.lean)
 * [Lorentzian/](Geometry/Lorentzian/README.md) — Lorentzian metrics, Levi-Civita, Riemann/Ricci/Bianchi, Killing, Bel–Robinson, Ernst reduction
 * **Spherical harmonic & periodic geometry**: [SphericalRotationalAverage](Geometry/SphericalRotationalAverage.lean) (`sphericalOmega`), [SphericalBesselProfiles](Geometry/SphericalBesselProfiles.lean), [TorusSpectralDual](Geometry/TorusSpectralDual.lean) (Parseval, planar hypermetric cuts), [EuclideanPeriodization](Geometry/EuclideanPeriodization.lean)
 * [UnitCircleDistance](Geometry/UnitCircleDistance.lean) — native unit additive-circle norm in real coordinates, nearest-integer and fractional-part normal forms, interval separation and half-period identities
@@ -159,4 +163,4 @@ This file is a compact domain and depth-2 index. Detailed symbol tables for mult
 
 ### Newly opened Mathlib-aligned domains (empty containers)
 
-`AlgebraicGeometry`, `AlgebraicTopology`, `CategoryTheory`, `Computability`, `Condensed`, `Dynamics`, `Logic`, `ModelTheory`, `Order`, `RepresentationTheory`, `SetTheory` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs (note that `Hodge/` and `EtaleMotives/` still live under `Geometry/` until relocated in a Consolidation PR).
+`AlgebraicTopology`, `Computability`, `Condensed`, `Dynamics`, `Logic`, `ModelTheory`, `Order`, and `SetTheory` — currently initialized with `.gitkeep` for incremental migration and new Foundation PRs. The Hodge subtree now lives under `AlgebraicGeometry/`; `EtaleMotives/` remains under `Geometry/` pending its own Consolidation PR.
