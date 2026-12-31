@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Results.FourierTransport.Radial
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Radial
 
 /-!
 # Pairing the smoothed measure with an arbitrary smooth test
@@ -14,6 +14,8 @@ open scoped ENNReal RealInnerProductSpace
 noncomputable section
 
 namespace TruthMines.FourierTransport
+
+open TruthMines.Core.Analysis.FourierTransport
 
 open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace

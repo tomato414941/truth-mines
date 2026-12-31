@@ -22,7 +22,7 @@ open TruthMines.CramerWold
 open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
 open TruthMines.FourierCritical TruthMines.SlicingSharpness
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp Finset
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 variable {d n N : ℕ} [NeZero d] {p : ℝ} {U : ℕ → Pair d} {t : ℕ → ℝ}
 

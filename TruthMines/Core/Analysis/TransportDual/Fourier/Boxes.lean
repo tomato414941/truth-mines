@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Results.FourierTransport.Blocks
-public import TruthMines.Results.FourierTransport.Order
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Blocks
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Order
 
 /-!
 # Geometric separation under concatenation
@@ -14,14 +14,11 @@ open scoped ENNReal RealInnerProductSpace
 
 noncomputable section
 
-namespace TruthMines.FourierTransport
+namespace TruthMines.Core.Analysis.FourierTransport
 
-open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
+open TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar
 open scoped InnerProductSpace
-open scoped FourierTransform SchwartzMap
-open TruthMines.CramerWold
 
-open TruthMines.Core.Probability.ProbabilityMixtures
 
 namespace Sharp
 
@@ -101,4 +98,4 @@ lemma Fits.norm {R : ℝ} (hx : Fits x h (fun _ => R)) (hh : 0 ≤ h) :
 
 end Sharp
 
-end TruthMines.FourierTransport
+end TruthMines.Core.Analysis.FourierTransport

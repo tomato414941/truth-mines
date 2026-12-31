@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Results.FourierTransport.Statement
-public import TruthMines.Results.FourierTransport.Means
+public import TruthMines.Core.Analysis.TransportDual.Fourier.Means
 public import TruthMines.Results.FourierTransport.Comparison
 
 /-!
@@ -17,6 +17,8 @@ noncomputable section
 
 namespace TruthMines.FourierTransport
 
+open TruthMines.Core.Analysis.FourierTransport
+
 open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.Core.MeasureTheory.OrthogonalHaar TruthMines.MomentSlicing
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
@@ -25,34 +27,7 @@ open TruthMines.CramerWold
 
 variable {d : ℕ} {μ ν : Measure (Space d)} {p q D : ℝ}
 
-lemma Uniform.ratio (h : Uniform μ ν p D) (ξ : Space d) :
-    error μ ν ξ / ‖ξ‖^p ≤ D := by
-  by_cases hz : ‖ξ‖^p = 0
-  · rw [hz,div_zero]
-    exact h.1
-  exact (div_le_iff₀ (lt_of_le_of_ne (by positivity) (Ne.symm hz))).mpr (h.2 ξ)
-
-lemma Uniform.le (h : Uniform μ ν p D) : fourierDistance μ ν p ≤ D := ciSup_le h.ratio
-
-lemma Uniform.optimal (h : Uniform μ ν p D) : Uniform μ ν p (fourierDistance μ ν p) := by
-  have he (ξ : Space d) : error μ ν ξ / ‖ξ‖^p ≤ fourierDistance μ ν p :=
-    le_ciSup ⟨D,forall_mem_range.mpr h.ratio⟩ ξ
-  refine ⟨le_trans (by unfold error; positivity) (he 0),fun ξ => ?_⟩
-  by_cases hz : ‖ξ‖^p = 0
-  · simpa only [hz,mul_zero] using h.2 ξ
-  exact (div_le_iff₀ (lt_of_le_of_ne (by positivity) (Ne.symm hz))).mp (he ξ)
-
 variable [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
-
-lemma second_of_moment (hq : 2 < q) (hμ : Integrable (fun x => ‖x‖^q) μ) : Second μ := by
-  refine Integrable.mono' ((integrable_const (1:ℝ)).add hμ) (by fun_prop)
-    (ae_of_all _ fun x => ?_)
-  change ‖‖x‖^2‖ ≤ 1 + ‖x‖^q
-  rw [Real.norm_of_nonneg (by positivity),← Real.rpow_two]
-  rcases le_total ‖x‖ 1 with hx|hx
-  · exact (Real.rpow_le_one (norm_nonneg _) hx (by norm_num)).trans
-      (le_add_of_nonneg_right (by positivity))
-  exact (Real.rpow_le_rpow_of_exponent_le hx hq.le).trans (le_add_of_nonneg_left zero_le_one)
 
 /-- The squared cost has exponent 4/(4+d) at every moment order q above two. -/
 theorem quadratic (d : ℕ) [NeZero d] (hq : 2 < q) :

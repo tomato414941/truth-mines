@@ -19,10 +19,10 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.CramerWold
-open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport
+open TruthMines.Core.Analysis.TransportDual TruthMines.WeakSlicing TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 open TruthMines.FourierCritical TruthMines.SlicingSharpness
 
-open TruthMines.FourierCritical.Examples FourierTransport.Sharp Finset
+open TruthMines.FourierCritical.Examples TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 variable {d n N : ℕ} [NeZero d] {p D : ℝ} {M P : ℕ → Law d} {t : ℕ → ℝ}
 
@@ -34,12 +34,12 @@ lemma base_char (M : ℕ → Law d) (N : ℕ) (hp : 0 < p) (ht : ∀ i, t i ∈ 
   let A (i : ℕ) := diracMixture (move i (M i)).μ (t i)
   have inst (i : ℕ) : IsProbabilityMeasure (A i) := diracMixture_prob (ht i)
   simp only [charFun_apply,base]
-  rw [layers_integral A (N := N) hp (fun i _ => exp_int (A i) ξ)]
+  rw [layers_integral A (N := N) hp (fun i _ => TruthMines.Core.Analysis.FourierTransport.exp_int (A i) ξ)]
   simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
   congr 1
   refine sum_congr rfl fun i _ => ?_
   unfold A
-  rw [diracMixture_integral (exp_int (move i (M i)).μ ξ) (ht i).1]
+  rw [diracMixture_integral (TruthMines.Core.Analysis.FourierTransport.exp_int (move i (M i)).μ ξ) (ht i).1]
   simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
 
 lemma base_diff (M P : ℕ → Law d) (N : ℕ) (hp : 0 < p) (ht : ∀ i, t i ∈ Icc (0:ℝ) 1)

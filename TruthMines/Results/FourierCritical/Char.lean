@@ -19,11 +19,11 @@ open TruthMines.EvenSlicing TruthMines.Core.Analysis.SlicedTransport TruthMines.
 open scoped InnerProductSpace
 open scoped FourierTransform SchwartzMap
 open TruthMines.SlicingSharpness
-open TruthMines.FourierTransport
+open TruthMines.FourierTransport TruthMines.Core.Analysis.FourierTransport
 
 namespace Examples
 
-open Sharp Finset
+open TruthMines.Core.Analysis.FourierTransport.Sharp Finset
 
 variable {d N : ℕ} [NeZero d] {p q E t : ℝ} {U : ℕ → Pair d}
 
@@ -35,8 +35,8 @@ lemma mixed_char (M : ℕ → Measure (Space d)) [∀ i, IsProbabilityMeasure (M
       (ENNReal.ofReal (1-t)).toReal • (1:ℂ) := by
   have := layers_prob M hq N
   simp only [charFun_apply]
-  rw [diracMixture_integral (exp_int (layers M q N) ξ) ht,
-    layers_integral M (N := N) hq (fun i _ => exp_int (M i) ξ)]
+  rw [diracMixture_integral (TruthMines.Core.Analysis.FourierTransport.exp_int (layers M q N) ξ) ht,
+    layers_integral M (N := N) hq (fun i _ => TruthMines.Core.Analysis.FourierTransport.exp_int (M i) ξ)]
   simp only [inner_zero_left,Complex.ofReal_zero,zero_mul,Complex.exp_zero]
 
 omit [NeZero d] in
