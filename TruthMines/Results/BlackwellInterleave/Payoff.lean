@@ -38,7 +38,7 @@ theorem ordinary_gap : Profit (gx : Hole → _) gy gapGain := by
       (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl) (fun _ ↦ rfl)
   apply (Profit.ask joint_gap f Sum.isRight Sum.isRight (by rintro (a|a|a) <;> rfl)).mono
   unfold info at hx hy
-  rw [← Fintype.card_mul_expect,hole_size,hub_size,thin_size] at hx hy
+  rw [← Fintype.card_mul_expect,show (Fintype.card Hole : ℝ) = 189 from hole_size,hub_size,thin_size] at hx hy
   unfold gapGain
   linarith
 
