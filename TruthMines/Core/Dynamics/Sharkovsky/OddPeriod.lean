@@ -495,16 +495,7 @@ private lemma minimalPeriod_conj_neg {f : ℝ → ℝ} (x : ℝ) :
   have hper_iff : ∀ k, IsPeriodicPt (fun y => -f (-y)) k (-x) ↔ IsPeriodicPt f k x := by
     intro k
     simp [IsPeriodicPt, IsFixedPt, hiter]
-  have hmem : (-x) ∈ periodicPts (fun y => -f (-y)) ↔ x ∈ periodicPts f := by
-    simp [mem_periodicPts, hper_iff]
-  by_cases hx : x ∈ periodicPts f
-  · apply le_antisymm
-    · exact ((hper_iff (minimalPeriod f x)).mpr (isPeriodicPt_minimalPeriod f x)).minimalPeriod_le
-        (minimalPeriod_pos_of_mem_periodicPts hx)
-    · exact ((hper_iff _).mp (isPeriodicPt_minimalPeriod _ _)).minimalPeriod_le
-        (minimalPeriod_pos_of_mem_periodicPts (hmem.mpr hx))
-  · rw [minimalPeriod_eq_zero_of_notMem_periodicPts (fun h => hx (hmem.mp h)),
-        minimalPeriod_eq_zero_of_notMem_periodicPts hx]
+  exact minimalPeriod_eq_minimalPeriod_iff.mpr hper_iff
 
 /-- **Odd Period Theorem** (Sharkovsky 1964, Štefan 1977, Burns–Hasselblatt 2011):
 if `f : ℝ → ℝ` is continuous and has a periodic point of odd minimal period `m ≥ 3`, then:
@@ -593,7 +584,8 @@ theorem exists_minimalPeriod_of_odd {f : ℝ → ℝ} (hf : Continuous f)
           left_inv := fun i => Fin.ext (by show 2 * r - 1 - (2 * r - 1 - i.1) = i.1; omega)
           right_inv := fun i => Fin.ext (by show 2 * r - 1 - (2 * r - 1 - i.1) = i.1; omega) }
       let O' : SortedOrbit g (2 * r + 1) :=
-        { pts := fun i => -O.pts (rev i)
+        { pos := by omega
+          pts := fun i => -O.pts (rev i)
           strictMono := fun a b hab => neg_lt_neg (O.strictMono (Fin.mk_lt_mk.mpr (by
             have : a.1 < b.1 := hab; omega)))
           perm := rev.trans (O.perm.trans rev)
@@ -683,8 +675,10 @@ theorem exists_minimalPeriod_of_odd {f : ℝ → ℝ} (hf : Continuous f)
       exact hsmall_even j hj1 hjr
   · exact hge_2r n (by omega)
 
-/-- **Li–Yorke Period-3 Theorem** (Li–Yorke 1975): if a continuous map `f : ℝ → ℝ` has a point
-of minimal period `3`, then `f` has a point of minimal period `n` for every `n ≥ 1`. -/
+/-- **Li–Yorke Period-3 Theorem (periodic-point half)** (Li–Yorke 1975): if a continuous map
+`f : ℝ → ℝ` has a point of minimal period `3`, then `f` has a point of minimal period `n` for
+every `n ≥ 1`. (This formalizes the periodic-point coexistence half of Li–Yorke 1975, not the
+uncountable scrambled-set conclusion.) -/
 theorem period_three_implies_all_periods {f : ℝ → ℝ} (hf : Continuous f)
     {x : ℝ} (hper : minimalPeriod f x = 3) :
     ∀ n : ℕ, 1 ≤ n → ∃ y, minimalPeriod f y = n := by

@@ -51,6 +51,8 @@ section SortedOrbit
 
 /-- Sorted representation of a finite periodic orbit of `f : ℝ → ℝ` of minimal period `m`. -/
 structure SortedOrbit (f : ℝ → ℝ) (m : ℕ) where
+  /-- The orbit length is strictly positive. -/
+  pos : 0 < m
   /-- The `m` points of the periodic orbit in strictly increasing order. -/
   pts : Fin m → ℝ
   /-- Strict monotonicity of the orbit enumeration. -/
@@ -139,7 +141,7 @@ theorem SortedOrbit.exists {f : ℝ → ℝ} {x : ℝ} {m : ℕ}
     rw [← hki]
     have hmem : x ∈ periodicPts f := minimalPeriod_pos_iff_mem_periodicPts.mp (hper ▸ hm)
     rw [minimalPeriod_apply_iterate hmem ki.1, hper]
-  exact ⟨⟨pts, hpts_mono, perm, hperm_map, htrans, hmp⟩⟩
+  exact ⟨⟨hm, pts, hpts_mono, perm, hperm_map, htrans, hmp⟩⟩
 
 theorem SortedOrbit.iterate_map {f : ℝ → ℝ} {m : ℕ} (O : SortedOrbit f m) :
     ∀ t i, f^[t] (O.pts i) = O.pts (O.perm^[t] i) := by
@@ -229,8 +231,8 @@ theorem exists_minimalPeriod_two_of_four {f : ℝ → ℝ} (hf : Continuous f)
   have hsingle : ∀ (a₀ b₀ a₁ b₁ : ℝ) (k : Fin 4),
       a₀ ≤ b₀ → a₁ ≤ b₁ →
       (∀ z ∈ Icc a₀ b₀ ∩ Icc a₁ b₁, z = O.pts k) →
-      ICovers f (Icc a₀ b₀) (Icc a₁ b₁) →
-      ICovers f (Icc a₁ b₁) (Icc a₀ b₀) →
+      SurjOn f (Icc a₀ b₀) (Icc a₁ b₁) →
+      SurjOn f (Icc a₁ b₁) (Icc a₀ b₀) →
       ∃ y, minimalPeriod f y = 2 := by
     intro a₀ b₀ a₁ b₁ k h₀ h₁ hinter h01' h10'
     exact exists_minimalPeriod_two_of_two_cycle hf h₀ h₁ h01' h10' (fun z hz => by
@@ -238,13 +240,13 @@ theorem exists_minimalPeriod_two_of_four {f : ℝ → ℝ} (hf : Continuous f)
   by_cases hswap : (O.perm 0 = 2 ∨ O.perm 0 = 3) ∧ (O.perm 1 = 2 ∨ O.perm 1 = 3)
   · have h01_ne : O.perm 0 ≠ O.perm 1 := fun h => by
       have := O.perm.injective h; exact absurd this (by decide)
-    have hcov01 : ICovers f (Icc x0 x1) (Icc x2 x3) := by
+    have hcov01 : SurjOn f (Icc x0 x1) (Icc x2 x3) := by
       rcases hswap.1 with h0 | h0 <;> rcases hswap.2 with h1 | h1
       · exact absurd (h0.trans h1.symm) h01_ne
-      · exact iCovers_Icc_of_mem_Icc hf.continuousOn
+      · exact surjOn_Icc_of_mem_Icc hf.continuousOn
           (left_mem_Icc.mpr h01.le) (right_mem_Icc.mpr h01.le)
           (by rw [O.map_pts, h0]) (by rw [O.map_pts, h1])
-      · exact iCovers_Icc_of_mem_Icc hf.continuousOn
+      · exact surjOn_Icc_of_mem_Icc hf.continuousOn
           (right_mem_Icc.mpr h01.le) (left_mem_Icc.mpr h01.le)
           (by rw [O.map_pts, h1]) (by rw [O.map_pts, h0])
       · exact absurd (h0.trans h1.symm) h01_ne
@@ -267,13 +269,13 @@ theorem exists_minimalPeriod_two_of_four {f : ℝ → ℝ} (hf : Continuous f)
         · exact h01_ne (h0.trans h1.symm)
     have h23_ne : O.perm 2 ≠ O.perm 3 := fun h => by
       have := O.perm.injective h; exact absurd this (by decide)
-    have hcov10 : ICovers f (Icc x2 x3) (Icc x0 x1) := by
+    have hcov10 : SurjOn f (Icc x2 x3) (Icc x0 x1) := by
       rcases h23_in 2 (Or.inl rfl) with h2 | h2 <;> rcases h23_in 3 (Or.inr rfl) with h3 | h3
       · exact absurd (h2.trans h3.symm) h23_ne
-      · exact iCovers_Icc_of_mem_Icc hf.continuousOn
+      · exact surjOn_Icc_of_mem_Icc hf.continuousOn
           (left_mem_Icc.mpr h23.le) (right_mem_Icc.mpr h23.le)
           (by rw [O.map_pts, h2]) (by rw [O.map_pts, h3])
-      · exact iCovers_Icc_of_mem_Icc hf.continuousOn
+      · exact surjOn_Icc_of_mem_Icc hf.continuousOn
           (right_mem_Icc.mpr h23.le) (left_mem_Icc.mpr h23.le)
           (by rw [O.map_pts, h3]) (by rw [O.map_pts, h2])
       · exact absurd (h2.trans h3.symm) h23_ne
@@ -321,10 +323,10 @@ theorem exists_minimalPeriod_two_of_four {f : ℝ → ℝ} (hf : Continuous f)
           · exact absurd h (O.perm_ne_self (by omega) 3)
         exact hsingle x0 x2 x2 x3 2 (h01.trans h12).le h23.le
           (fun z hz => le_antisymm hz.1.2 hz.2.1)
-          (iCovers_Icc_of_mem_Icc hf.continuousOn
+          (surjOn_Icc_of_mem_Icc hf.continuousOn
             (left_mem_Icc.mpr (h01.trans h12).le) (right_mem_Icc.mpr (h01.trans h12).le)
             (by rw [O.map_pts, h01']; exact h12.le) (by rw [O.map_pts, h23']))
-          (iCovers_Icc_of_mem_Icc hf.continuousOn
+          (surjOn_Icc_of_mem_Icc hf.continuousOn
             (right_mem_Icc.mpr h23.le) (left_mem_Icc.mpr h23.le)
             (by rw [O.map_pts, h30']) (by rw [O.map_pts, h23']; exact h23.le))
       · have h20' : O.perm 2 = 0 := by
@@ -335,10 +337,10 @@ theorem exists_minimalPeriod_two_of_four {f : ℝ → ℝ} (hf : Continuous f)
           · exact absurd (O.perm.injective (h.trans h13'.symm)) (by decide)
         exact hsingle x0 x1 x1 x3 1 h01.le (h12.trans h23).le
           (fun z hz => le_antisymm hz.1.2 hz.2.1)
-          (iCovers_Icc_of_mem_Icc hf.continuousOn
+          (surjOn_Icc_of_mem_Icc hf.continuousOn
             (left_mem_Icc.mpr h01.le) (right_mem_Icc.mpr h01.le)
             (by rw [O.map_pts, h01']) (by rw [O.map_pts, h13']))
-          (iCovers_Icc_of_mem_Icc hf.continuousOn
+          (surjOn_Icc_of_mem_Icc hf.continuousOn
             ⟨h12.le, h23.le⟩ (left_mem_Icc.mpr (h12.trans h23).le)
             (by rw [O.map_pts, h20']) (by rw [O.map_pts, h13']; exact (h12.trans h23).le))
     · have h0_ne1 : O.perm 0 ≠ 1 := fun h =>
@@ -366,10 +368,10 @@ theorem exists_minimalPeriod_two_of_four {f : ℝ → ℝ} (hf : Continuous f)
           · exact absurd h (O.perm_ne_self (by omega) 3)
         exact hsingle x1 x2 x2 x3 2 h12.le h23.le
           (fun z hz => le_antisymm hz.1.2 hz.2.1)
-          (iCovers_Icc_of_mem_Icc hf.continuousOn
+          (surjOn_Icc_of_mem_Icc hf.continuousOn
             (left_mem_Icc.mpr h12.le) (right_mem_Icc.mpr h12.le)
             (by rw [O.map_pts, h10']; exact (h01.trans h12).le) (by rw [O.map_pts, h23']))
-          (iCovers_Icc_of_mem_Icc hf.continuousOn
+          (surjOn_Icc_of_mem_Icc hf.continuousOn
             (right_mem_Icc.mpr h23.le) (left_mem_Icc.mpr h23.le)
             (by rw [O.map_pts, h31']) (by rw [O.map_pts, h23']; exact h23.le))
       · have h32' : O.perm 3 = 2 := by
@@ -381,10 +383,10 @@ theorem exists_minimalPeriod_two_of_four {f : ℝ → ℝ} (hf : Continuous f)
           · exact absurd h (O.perm_ne_self (by omega) 3)
         exact hsingle x0 x1 x1 x3 1 h01.le (h12.trans h23).le
           (fun z hz => le_antisymm hz.1.2 hz.2.1)
-          (iCovers_Icc_of_mem_Icc hf.continuousOn
+          (surjOn_Icc_of_mem_Icc hf.continuousOn
             (right_mem_Icc.mpr h01.le) (left_mem_Icc.mpr h01.le)
             (by rw [O.map_pts, h10']; exact h01.le) (by rw [O.map_pts, h03']))
-          (iCovers_Icc_of_mem_Icc hf.continuousOn
+          (surjOn_Icc_of_mem_Icc hf.continuousOn
             (left_mem_Icc.mpr (h12.trans h23).le) (right_mem_Icc.mpr (h12.trans h23).le)
             (by rw [O.map_pts, h10']) (by rw [O.map_pts, h32']; exact h12.le))
 
@@ -398,13 +400,13 @@ def mEdge {m : ℕ} (σ : Equiv.Perm (Fin m)) (i j : Fin (m - 1)) : Prop :=
   min (σ ⟨i.1, by omega⟩).1 (σ ⟨i.1 + 1, by omega⟩).1 ≤ j.1 ∧
   j.1 + 1 ≤ max (σ ⟨i.1, by omega⟩).1 (σ ⟨i.1 + 1, by omega⟩).1
 
-theorem mEdge_imp_iCovers {f : ℝ → ℝ} (hf : Continuous f) {m : ℕ}
+theorem mEdge_imp_surjOn {f : ℝ → ℝ} (hf : Continuous f) {m : ℕ}
     (O : SortedOrbit f m) {i j : Fin (m - 1)} (he : mEdge O.perm i j) :
-    ICovers f (Icc (O.pts ⟨i.1, by omega⟩) (O.pts ⟨i.1 + 1, by omega⟩))
+    SurjOn f (Icc (O.pts ⟨i.1, by omega⟩) (O.pts ⟨i.1 + 1, by omega⟩))
               (Icc (O.pts ⟨j.1, by omega⟩) (O.pts ⟨j.1 + 1, by omega⟩)) := by
   have hi_le : O.pts ⟨i.1, by omega⟩ ≤ O.pts ⟨i.1 + 1, by omega⟩ :=
     O.strictMono.monotone (by show i.1 ≤ i.1 + 1; omega)
-  apply iCovers_Icc_of_endpoints hf.continuousOn hi_le
+  apply surjOn_Icc_of_endpoints hf.continuousOn hi_le
   · rw [O.map_pts, O.map_pts]
     rcases le_total (O.perm ⟨i.1, by omega⟩).1 (O.perm ⟨i.1 + 1, by omega⟩).1 with h | h
     · rw [min_eq_left (O.strictMono.monotone (Fin.mk_le_mk.mpr h))]
@@ -435,9 +437,9 @@ theorem minimalPeriod_eq_or_mem_orbit_of_walk {f : ℝ → ℝ} (hf : Continuous
   have hab : ∀ k : Fin n, a k ≤ b k := fun k =>
     O.strictMono.monotone (by show (w k).1 ≤ (w k).1 + 1; omega)
   have hcov : ∀ k : Fin n,
-      ICovers f (Icc (a k) (b k))
+      SurjOn f (Icc (a k) (b k))
         (Icc (a ⟨(k.1 + 1) % n, Nat.mod_lt _ hn⟩) (b ⟨(k.1 + 1) % n, Nat.mod_lt _ hn⟩)) :=
-    fun k => mEdge_imp_iCovers hf O (hwalk k)
+    fun k => mEdge_imp_surjOn hf O (hwalk k)
   obtain ⟨y, hper, htrack⟩ := exists_periodicPt_of_closed_walk hf hn a b hab hcov
   refine ⟨y, hper, htrack, ?_⟩
   by_cases hyO : y ∈ range O.pts

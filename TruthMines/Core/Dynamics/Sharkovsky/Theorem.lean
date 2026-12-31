@@ -14,9 +14,10 @@ import TruthMines.Core.Dynamics.Sharkovsky.OrbitGraph
 /-!
 # Sharkovsky's Theorem
 
-This module proves the full **Sharkovsky Theorem** (Sharkovsky 1964; Katok–Hasselblatt 1995,
+This module proves the **Sharkovsky forcing theorem** (Sharkovsky 1964; Katok–Hasselblatt 1995,
 Theorem 15.3.1; Burns–Hasselblatt 2011) for continuous self-maps of `ℝ` and of compact real
-intervals `[a, b]`:
+intervals `[a, b]` (the period-forcing direction; the realization converse that every upper set is a
+period set, Burns–Hasselblatt Theorems 1.1–1.2, is not included here):
 
 * `sharkovsky`: if `f : ℝ → ℝ` is continuous, `x : ℝ` has `Function.minimalPeriod f x = m`,
   and `sharkovskyLE m n`, then there exists `y : ℝ` with `Function.minimalPeriod f y = n`.
@@ -25,7 +26,7 @@ intervals `[a, b]`:
 * `sharkovsky_nat`: convenience formulation for positive natural numbers `m, n : ℕ`.
 * `sharkovsky_Icc`: Sharkovsky's theorem for a continuous map `f : ℝ → ℝ` mapping a
   nonempty compact interval `Set.Icc a b` into itself.
-* `period_three_implies_all_periods_Icc`: the Li–Yorke Period-3 Theorem on `Set.Icc a b`.
+* `period_three_implies_all_periods_Icc`: the periodic-point half of the Li–Yorke Period-3 Theorem on `Set.Icc a b`.
 
 ## Proof Outline
 
@@ -177,7 +178,7 @@ end IterateLifting
 
 section MainTheorem
 
-/-- **Sharkovsky's Theorem** (Sharkovsky 1964; Katok–Hasselblatt 1995, Theorem 15.3.1;
+/-- **Sharkovsky's Forcing Theorem** (Sharkovsky 1964; Katok–Hasselblatt 1995, Theorem 15.3.1;
 Burns–Hasselblatt 2011): if a continuous map `f : ℝ → ℝ` has a periodic point of minimal
 period `m : ℕ+`, and `m ≼ n` in the Sharkovsky order (`sharkovskyLE m n`), then `f` has a
 periodic point of minimal period `n`. -/
@@ -188,8 +189,8 @@ theorem sharkovsky {f : ℝ → ℝ} (hf : Continuous f) {x : ℝ} {m n : ℕ+}
   set q := ordCompl[2] (m : ℕ)
   set l := (n : ℕ).factorization 2
   set s := ordCompl[2] (n : ℕ)
-  have hm_eq : (m : ℕ) = 2 ^ k * q := (two_pow_factorization_mul_ordCompl m).symm
-  have hn_eq : (n : ℕ) = 2 ^ l * s := (two_pow_factorization_mul_ordCompl n).symm
+  have hm_eq : (m : ℕ) = 2 ^ k * q := (Nat.ordProj_mul_ordCompl_eq_self (m : ℕ) 2).symm
+  have hn_eq : (n : ℕ) = 2 ^ l * s := (Nat.ordProj_mul_ordCompl_eq_self (n : ℕ) 2).symm
   have hq_odd : Odd q := odd_ordCompl_two m
   have hs_odd : Odd s := odd_ordCompl_two n
   have hper' : minimalPeriod f x = 2 ^ k * q := hper.trans hm_eq
@@ -307,16 +308,7 @@ theorem sharkovsky_Icc {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     intro z hz
     have hper_iff : ∀ k, IsPeriodicPt g k z ↔ IsPeriodicPt f k z := fun k => by
       simp only [IsPeriodicPt, IsFixedPt, hg_iter k z hz]
-    have hmem : z ∈ periodicPts g ↔ z ∈ periodicPts f := by
-      simp only [mem_periodicPts, hper_iff]
-    by_cases hzp : z ∈ periodicPts f
-    · apply le_antisymm
-      · exact ((hper_iff (minimalPeriod f z)).mpr (isPeriodicPt_minimalPeriod f z)).minimalPeriod_le
-          (minimalPeriod_pos_of_mem_periodicPts hzp)
-      · exact ((hper_iff _).mp (isPeriodicPt_minimalPeriod g z)).minimalPeriod_le
-          (minimalPeriod_pos_of_mem_periodicPts (hmem.mpr hzp))
-    · rw [minimalPeriod_eq_zero_of_notMem_periodicPts (fun h => hzp (hmem.mp h)),
-          minimalPeriod_eq_zero_of_notMem_periodicPts hzp]
+    exact minimalPeriod_eq_minimalPeriod_iff.mpr hper_iff
   have hgx : minimalPeriod g x = (m : ℕ) := (hmp_eq x hx).trans hper
   obtain ⟨y, hgy⟩ := sharkovsky hg hgx hle
   have hy_mem : y ∈ Icc a b := by
@@ -329,10 +321,10 @@ theorem sharkovsky_Icc {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     exact hmaps (hclamp_mem (g^[n'] y))
   exact ⟨y, hy_mem, (hmp_eq y hy_mem).symm.trans hgy⟩
 
-/-- **Li–Yorke Period-3 Theorem on a compact interval** `Set.Icc a b`: if `a ≤ b`,
-`f : ℝ → ℝ` is continuous on `Icc a b` and maps `Icc a b` into itself, and `x ∈ Icc a b`
-has minimal period `3`, then for every `n ≥ 1` there exists `y ∈ Icc a b` with minimal
-period `n`. -/
+/-- **Li–Yorke Period-3 Theorem (periodic-point half) on a compact interval** `Set.Icc a b`:
+if `a ≤ b`, `f : ℝ → ℝ` is continuous on `Icc a b` and maps `Icc a b` into itself, and
+`x ∈ Icc a b` has minimal period `3`, then for every `n ≥ 1` there exists `y ∈ Icc a b` with
+minimal period `n`. (Periodic-point half only, not the uncountable scrambled-set conclusion.) -/
 theorem period_three_implies_all_periods_Icc {f : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hf : ContinuousOn f (Icc a b)) (hmaps : MapsTo f (Icc a b) (Icc a b))
     {x : ℝ} (hx : x ∈ Icc a b) (hper : minimalPeriod f x = 3)

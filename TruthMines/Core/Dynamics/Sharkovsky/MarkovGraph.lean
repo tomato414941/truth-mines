@@ -20,8 +20,7 @@ import Mathlib.Topology.Order.Compact
 This module develops the topological interval-covering machinery ("Markov graph" or
 "Straffin digraph" method) underlying Sharkovsky's theorem for continuous real maps:
 
-* `ICovers f I J`: compact interval `I` covers `J` under `f` (`J ⊆ f '' I`).
-* `exists_fixedPt_of_iCovers_self`: IVT fixed-point theorem for self-covering compact intervals.
+* `surjOn_Icc_of_mem_Icc` / `surjOn_Icc_of_endpoints`: IVT covering criteria for `Set.SurjOn f (Icc a b) (Icc c d)` (reusing Mathlib's `Set.SurjOn` and `exists_mem_Icc_isFixedPt_of_surjOn`).
 * `exists_subinterval_image_eq`: exact pullback subinterval lemma — if `f` is continuous on
   `[a, b]` and `[c, d] ⊆ f '' [a, b]`, then there is a compact subinterval `[a', b'] ⊆ [a, b]`
   with `f '' [a', b'] = [c, d]`.
@@ -53,21 +52,13 @@ open Set Function
 
 namespace TruthMines.Core.Dynamics.Sharkovsky
 
-/-- Interval covering relation: `I` covers `J` under `f` when `J ⊆ f '' I`. -/
-def ICovers (f : ℝ → ℝ) (I J : Set ℝ) : Prop :=
-  J ⊆ f '' I
-
-theorem iCovers_mono {f : ℝ → ℝ} {I I' J J' : Set ℝ}
-    (hI : I ⊆ I') (hJ : J' ⊆ J) (h : ICovers f I J) : ICovers f I' J' :=
-  hJ.trans (h.trans (image_mono hI))
-
 /-- IVT interval covering criterion: if `u, v ∈ [a, b]` satisfy `f u ≤ c` and `d ≤ f v`,
-then `[a, b]` covers `[c, d]` under any continuous map `f` on `[a, b]`. -/
-theorem iCovers_Icc_of_mem_Icc {f : ℝ → ℝ} {a b c d u v : ℝ}
+then `Set.SurjOn f (Icc a b) (Icc c d)` holds for any continuous map `f` on `[a, b]`. -/
+theorem surjOn_Icc_of_mem_Icc {f : ℝ → ℝ} {a b c d u v : ℝ}
     (hf : ContinuousOn f (Icc a b))
     (hu : u ∈ Icc a b) (hv : v ∈ Icc a b)
     (hfu : f u ≤ c) (hfv : d ≤ f v) :
-    ICovers f (Icc a b) (Icc c d) := by
+    SurjOn f (Icc a b) (Icc c d) := by
   intro y hy
   have hy' : y ∈ Icc (f u) (f v) := ⟨hfu.trans hy.1, hy.2.trans hfv⟩
   rcases le_total u v with huv | hvu
@@ -78,39 +69,19 @@ theorem iCovers_Icc_of_mem_Icc {f : ℝ → ℝ} {a b c d u v : ℝ}
     have hmem := intermediate_value_Icc' hvu (hf.mono hsub) hy'
     exact image_mono hsub hmem
 
-/-- Endpoint IVT covering criterion: if `c, d` lie between `f a` and `f b`, then `[a, b]`
-covers `[c, d]`. -/
-theorem iCovers_Icc_of_endpoints {f : ℝ → ℝ} {a b c d : ℝ}
+/-- Endpoint IVT covering criterion: if `c, d` lie between `f a` and `f b`, then
+`Set.SurjOn f (Icc a b) (Icc c d)`. -/
+theorem surjOn_Icc_of_endpoints {f : ℝ → ℝ} {a b c d : ℝ}
     (hf : ContinuousOn f (Icc a b)) (hab : a ≤ b)
     (hc : min (f a) (f b) ≤ c) (hd : d ≤ max (f a) (f b)) :
-    ICovers f (Icc a b) (Icc c d) := by
+    SurjOn f (Icc a b) (Icc c d) := by
   rcases le_total (f a) (f b) with h | h
   · rw [min_eq_left h] at hc
     rw [max_eq_right h] at hd
-    exact iCovers_Icc_of_mem_Icc hf (left_mem_Icc.mpr hab) (right_mem_Icc.mpr hab) hc hd
+    exact surjOn_Icc_of_mem_Icc hf (left_mem_Icc.mpr hab) (right_mem_Icc.mpr hab) hc hd
   · rw [min_eq_right h] at hc
     rw [max_eq_left h] at hd
-    exact iCovers_Icc_of_mem_Icc hf (right_mem_Icc.mpr hab) (left_mem_Icc.mpr hab) hc hd
-
-/-- IVT fixed-point lemma: if a continuous map on `[a, b]` satisfies `[a, b] ⊆ f '' [a, b]`,
-then `f` has a fixed point in `[a, b]`. -/
-theorem exists_fixedPt_of_iCovers_self {f : ℝ → ℝ} {a b : ℝ}
-    (hf : ContinuousOn f (Icc a b)) (hab : a ≤ b)
-    (hcov : ICovers f (Icc a b) (Icc a b)) :
-    ∃ x ∈ Icc a b, f x = x := by
-  obtain ⟨u, hu, hfu⟩ := hcov (left_mem_Icc.mpr hab)
-  obtain ⟨v, hv, hfv⟩ := hcov (right_mem_Icc.mpr hab)
-  have hg : ContinuousOn (fun x => f x - x) (Icc a b) := hf.sub continuousOn_id
-  have hgu : f u - u ≤ 0 := by linarith [hu.1]
-  have hgv : 0 ≤ f v - v := by linarith [hv.2]
-  have h0 : (0 : ℝ) ∈ Icc (f u - u) (f v - v) := ⟨hgu, hgv⟩
-  rcases le_total u v with huv | hvu
-  · have hsub : Icc u v ⊆ Icc a b := Icc_subset_Icc hu.1 hv.2
-    obtain ⟨x, hx, hfx⟩ := intermediate_value_Icc huv (hg.mono hsub) h0
-    exact ⟨x, hsub hx, sub_eq_zero.mp hfx⟩
-  · have hsub : Icc v u ⊆ Icc a b := Icc_subset_Icc hv.1 hu.2
-    obtain ⟨x, hx, hfx⟩ := intermediate_value_Icc' hvu (hg.mono hsub) h0
-    exact ⟨x, hsub hx, sub_eq_zero.mp hfx⟩
+    exact surjOn_Icc_of_mem_Icc hf (right_mem_Icc.mpr hab) (left_mem_Icc.mpr hab) hc hd
 
 /-- Helper for `exists_subinterval_image_eq` when `u < v` and `f u = c < d = f v`. -/
 private theorem exists_subinterval_image_eq_of_lt {f : ℝ → ℝ} {a b c d u v : ℝ}
@@ -194,8 +165,8 @@ private theorem exists_subinterval_image_eq_of_lt {f : ℝ → ℝ} {a b c d u v
 then there exists a compact subinterval `[a', b'] ⊆ [a, b]` whose image under `f` is
 precisely `[c, d]`. -/
 theorem exists_subinterval_image_eq {f : ℝ → ℝ} {a b c d : ℝ}
-    (hf : ContinuousOn f (Icc a b)) (_hab : a ≤ b) (hcd : c ≤ d)
-    (hcov : ICovers f (Icc a b) (Icc c d)) :
+    (hf : ContinuousOn f (Icc a b)) (hcd : c ≤ d)
+    (hcov : SurjOn f (Icc a b) (Icc c d)) :
     ∃ a' b', a ≤ a' ∧ a' ≤ b' ∧ b' ≤ b ∧ f '' Icc a' b' = Icc c d := by
   rcases eq_or_lt_of_le hcd with rfl | hlt
   · obtain ⟨u, hu, hfu⟩ := hcov (left_mem_Icc.mpr le_rfl)
@@ -229,7 +200,7 @@ a continuous map `f : ℝ → ℝ`, there is a compact subinterval `[a', b'] ⊆
 theorem exists_subinterval_iterate_image_eq {f : ℝ → ℝ} (hf : Continuous f) :
     ∀ (n : ℕ) (a b : ℕ → ℝ),
       (∀ k ≤ n, a k ≤ b k) →
-      (∀ k < n, ICovers f (Icc (a k) (b k)) (Icc (a (k + 1)) (b (k + 1)))) →
+      (∀ k < n, SurjOn f (Icc (a k) (b k)) (Icc (a (k + 1)) (b (k + 1)))) →
       ∃ a' b', a 0 ≤ a' ∧ a' ≤ b' ∧ b' ≤ b 0 ∧
         f^[n] '' Icc a' b' = Icc (a n) (b n) ∧
         ∀ k ≤ n, ∀ x ∈ Icc a' b', f^[k] x ∈ Icc (a k) (b k)
@@ -246,10 +217,10 @@ theorem exists_subinterval_iterate_image_eq {f : ℝ → ℝ} (hf : Continuous f
           (fun k hk => hab (k + 1) (Nat.succ_le_succ hk))
           (fun k hk => hcov (k + 1) (Nat.succ_lt_succ hk))
       -- Pull back `[a₁, b₁] ⊆ I₁ ⊆ f '' I₀` to a compact subinterval `[a₀, b₀] ⊆ I₀`.
-      have hcov0 : ICovers f (Icc (a 0) (b 0)) (Icc a₁ b₁) :=
-        iCovers_mono Subset.rfl (Icc_subset_Icc ha₁ hb₁) (hcov 0 (Nat.zero_lt_succ n))
+      have hcov0 : SurjOn f (Icc (a 0) (b 0)) (Icc a₁ b₁) :=
+        (hcov 0 (Nat.zero_lt_succ n)).mono Subset.rfl (Icc_subset_Icc ha₁ hb₁)
       obtain ⟨a₀, b₀, ha₀, hab₀, hb₀, himg₀⟩ :=
-        exists_subinterval_image_eq hf.continuousOn (hab 0 (Nat.zero_le _)) hab₁ hcov0
+        exists_subinterval_image_eq hf.continuousOn hab₁ hcov0
       refine ⟨a₀, b₀, ha₀, hab₀, hb₀, ?_, ?_⟩
       · rw [iterate_succ, Set.image_comp, himg₀, himg₁]
       · intro k hk x hx
@@ -268,13 +239,13 @@ theorem exists_periodicPt_of_closed_walk {f : ℝ → ℝ} (hf : Continuous f)
     {n : ℕ} (hn : 0 < n) (a b : Fin n → ℝ)
     (hab : ∀ i : Fin n, a i ≤ b i)
     (hcov : ∀ i : Fin n,
-      ICovers f (Icc (a i) (b i)) (Icc (a ⟨(i.1 + 1) % n, Nat.mod_lt _ hn⟩)
+      SurjOn f (Icc (a i) (b i)) (Icc (a ⟨(i.1 + 1) % n, Nat.mod_lt _ hn⟩)
         (b ⟨(i.1 + 1) % n, Nat.mod_lt _ hn⟩))) :
     ∃ x, IsPeriodicPt f n x ∧ ∀ k (hk : k < n), f^[k] x ∈ Icc (a ⟨k, hk⟩) (b ⟨k, hk⟩) := by
   let a' : ℕ → ℝ := fun k => a ⟨k % n, Nat.mod_lt _ hn⟩
   let b' : ℕ → ℝ := fun k => b ⟨k % n, Nat.mod_lt _ hn⟩
   have hab' : ∀ k ≤ n, a' k ≤ b' k := fun k _ => hab ⟨k % n, Nat.mod_lt _ hn⟩
-  have hcov' : ∀ k < n, ICovers f (Icc (a' k) (b' k)) (Icc (a' (k + 1)) (b' (k + 1))) := by
+  have hcov' : ∀ k < n, SurjOn f (Icc (a' k) (b' k)) (Icc (a' (k + 1)) (b' (k + 1))) := by
     intro k hk
     have hk_mod : k % n = k := Nat.mod_eq_of_lt hk
     have hstep := hcov ⟨k, hk⟩
@@ -283,11 +254,11 @@ theorem exists_periodicPt_of_closed_walk {f : ℝ → ℝ} (hf : Continuous f)
     exists_subinterval_iterate_image_eq hf n a' b' hab' hcov'
   have h0n_a : a' n = a' 0 := by simp [a']
   have h0n_b : b' n = b' 0 := by simp [b']
-  have hself : ICovers (f^[n]) (Icc u v) (Icc u v) := by
+  have hself : SurjOn (f^[n]) (Icc u v) (Icc u v) := by
     intro y hy
     rw [himg, h0n_a, h0n_b]
     exact Icc_subset_Icc hu hv hy
-  obtain ⟨x, hx, hfix⟩ := exists_fixedPt_of_iCovers_self (hf.iterate n).continuousOn huv hself
+  obtain ⟨x, hx, hfix⟩ := exists_mem_Icc_isFixedPt_of_surjOn (hf.iterate n).continuousOn huv hself
   refine ⟨x, hfix, fun k hk => ?_⟩
   have hmem := htrack k hk.le x hx
   have hk_mod : k % n = k := Nat.mod_eq_of_lt hk
@@ -297,15 +268,15 @@ theorem exists_periodicPt_of_closed_walk {f : ℝ → ℝ} (hf : Continuous f)
 and `I₀ ∩ I₁` contains no fixed point of `f`, then `f` has a point of minimal period `2`. -/
 theorem exists_minimalPeriod_two_of_two_cycle {f : ℝ → ℝ} (hf : Continuous f)
     {a₀ b₀ a₁ b₁ : ℝ} (h₀ : a₀ ≤ b₀) (h₁ : a₁ ≤ b₁)
-    (hcov₀₁ : ICovers f (Icc a₀ b₀) (Icc a₁ b₁))
-    (hcov₁₀ : ICovers f (Icc a₁ b₁) (Icc a₀ b₀))
+    (hcov₀₁ : SurjOn f (Icc a₀ b₀) (Icc a₁ b₁))
+    (hcov₁₀ : SurjOn f (Icc a₁ b₁) (Icc a₀ b₀))
     (hnofix : ∀ x ∈ Icc a₀ b₀ ∩ Icc a₁ b₁, f x ≠ x) :
     ∃ x, minimalPeriod f x = 2 := by
   let a : Fin 2 → ℝ := ![a₀, a₁]
   let b : Fin 2 → ℝ := ![b₀, b₁]
   have hab : ∀ i : Fin 2, a i ≤ b i := by intro i; fin_cases i <;> assumption
   have hcov : ∀ i : Fin 2,
-      ICovers f (Icc (a i) (b i)) (Icc (a ⟨(i.1 + 1) % 2, Nat.mod_lt _ (by omega)⟩)
+      SurjOn f (Icc (a i) (b i)) (Icc (a ⟨(i.1 + 1) % 2, Nat.mod_lt _ (by omega)⟩)
         (b ⟨(i.1 + 1) % 2, Nat.mod_lt _ (by omega)⟩)) := by
     intro i
     fin_cases i

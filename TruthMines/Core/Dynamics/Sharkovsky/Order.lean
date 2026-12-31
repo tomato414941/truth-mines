@@ -24,7 +24,7 @@ Every positive integer `n : ℕ+` decomposes uniquely as `n = 2^a * p` with `a =
 * `sharkovskyLE` / `sharkovskyLT`: the Sharkovsky non-strict and strict order relations on `ℕ+`.
 * `sharkovskyLE_refl`, `sharkovskyLE_trans`, `sharkovskyLE_antisymm`, `sharkovskyLE_total`:
   linear order axioms on `ℕ+`.
-* `SharkovskyOrder`: type synonym for `ℕ+` carrying `LinearOrder`, `OrderBot` (`⊥ = 3`),
+* `SharkovskyOrder`: wrapper around `ℕ+` carrying `LinearOrder`, `OrderBot` (`⊥ = 3`),
   and `OrderTop` (`⊤ = 1`).
 * `sharkovskyLE_iff_padicValNat`: explicit characterization in terms of `padicValNat 2` and
   `ordCompl[2]`.
@@ -50,7 +50,7 @@ namespace TruthMines.Core.Dynamics.Sharkovsky
 section FactorizationHelpers
 
 /-- Every positive integer `n` equals `2 ^ (n.factorization 2) * ordCompl[2] n`. -/
-theorem two_pow_factorization_mul_ordCompl (n : ℕ+) :
+private theorem two_pow_factorization_mul_ordCompl (n : ℕ+) :
     2 ^ ((n : ℕ).factorization 2) * ordCompl[2] (n : ℕ) = (n : ℕ) :=
   Nat.ordProj_mul_ordCompl_eq_self (n : ℕ) 2
 
@@ -95,7 +95,7 @@ theorem eq_of_factorization_two_eq_of_ordCompl_eq {m n : ℕ+}
   rw [← hm, ← hn, ho, hv]
 
 /-- The 2-adic valuation `(n : ℕ).factorization 2` agrees with `padicValNat 2 (n : ℕ)`. -/
-theorem factorization_two_eq_padicValNat (n : ℕ+) :
+private theorem factorization_two_eq_padicValNat (n : ℕ+) :
     (n : ℕ).factorization 2 = padicValNat 2 (n : ℕ) :=
   Nat.factorization_def (n : ℕ) Nat.prime_two
 
@@ -295,7 +295,7 @@ theorem sharkovskyLE_even_of_odd {m n : ℕ+}
   · exact Or.inr (Or.inl ⟨by omega, hq⟩)
   · exact Or.inr (Or.inr ⟨by omega, hq, Or.inl hnv⟩)
 
-/-- Type synonym for `ℕ+` carrying the canonical Sharkovsky `LinearOrder`, `OrderBot` (`⊥ = 3`),
+/-- Wrapper around `ℕ+` carrying the canonical Sharkovsky `LinearOrder`, `OrderBot` (`⊥ = 3`),
 and `OrderTop` (`⊤ = 1`). -/
 @[ext]
 structure SharkovskyOrder where
