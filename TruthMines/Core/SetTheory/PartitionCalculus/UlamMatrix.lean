@@ -2,6 +2,7 @@
 module
 
 public import Mathlib.MeasureTheory.Measure.MeasureSpaceDef
+public import Mathlib.Order.Ideal
 public import Mathlib.SetTheory.Cardinal.Aleph
 public import Mathlib.SetTheory.Cardinal.Cofinality.Club
 public import Mathlib.SetTheory.Cardinal.Pigeonhole
@@ -17,24 +18,27 @@ This module formalizes Ulam's matrix construction (Ulam 1930) and its flagship a
 stationary sets, ideals, and measures on successor cardinals:
 
 - `ulamMatrix`: an **Ulam matrix** on `Set.Iio (Order.succ κ).ord` with rows indexed by
-  `Set.Iio κ.ord` and columns indexed by `Set.Iio (Order.succ κ).ord` (Jech, *Set Theory*,
-  3rd ed., Chapter 8, Theorem 8.8), together with row/column pairwise disjointness
-  (`ulamMatrix_disjoint_row`, `ulamMatrix_disjoint_col`), exact complement
+  `Set.Iio κ.ord` and columns indexed by `Set.Iio (Order.succ κ).ord` (Kunen, *Set Theory*,
+  Chapter II, Theorem 6.11 and the discussion after Corollary 6.12), together with row/column
+  pairwise disjointness (`ulamMatrix_disjoint_row`, `ulamMatrix_disjoint_col`), exact complement
   (`ulamMatrix_compl_iUnion`), cardinality bound (`ulamMatrix_compl_card_le`), and
   nonstationarity (`ulamMatrix_compl_not_isStationary`).
-- `ulam_stationary_split`: **Ulam's Stationary Splitting Theorem** (Jech, Chapter 8, Theorem 8.8):
-  every stationary subset of `Set.Iio (Order.succ κ).ord` (`ℵ₀ ≤ κ`) splits into `κ⁺` pairwise
-  disjoint stationary subsets.
-- `SetIdeal`, `SetIdeal.IsProper`, `SetIdeal.ContainsSingletons`, `SetIdeal.IsComplete`,
-  `SetIdeal.IsSaturated`: general-purpose set-theoretic ideals on a type `α`.
+- `ulam_stationary_split`: **Ulam's Stationary Splitting Theorem** (Ulam 1930; Kunen, Chapter II,
+  discussion after Corollary 6.12; cf. Jech, Chapter 8): every stationary subset of
+  `Set.Iio (Order.succ κ).ord` (`ℵ₀ ≤ κ`) admits a family of `κ⁺` pairwise disjoint stationary
+  subsets.
+- `ContainsSingletons`, `IsCardinalComplete`, `IsCardinalSaturated`: completeness and saturation
+  predicates directly on Mathlib's `Order.Ideal (Set α)` (with `Order.Ideal.IsProper` for
+  properness; `IsCardinalComplete` is the ideal-side dual of Mathlib's `CardinalInterFilter`).
 - `ulam_ideal_exists_disjoint_positive` and `ulam_ideal_not_saturated`: **Ulam's Theorem on
-  Ideals** (Jech, Chapter 10, Theorem 10.1): on any type `α` of cardinality `Order.succ κ`
-  (`ℵ₀ ≤ κ`), every proper `(Order.succ κ)`-complete ideal containing all singletons admits a
-  family of `Order.succ κ` pairwise disjoint positive sets, and hence is not
-  `(Order.succ κ)`-saturated.
+  Ideals** (Ulam 1930; Kunen, Chapter II, Theorem 6.11): on any type `α` of cardinality
+  `Order.succ κ` (`ℵ₀ ≤ κ`), every proper `(Order.succ κ)`-complete ideal `I : Order.Ideal (Set α)`
+  containing all singletons admits a family of `Order.succ κ` pairwise disjoint positive sets, and
+  hence is not `(Order.succ κ)`-saturated.
 - `ulam_no_two_valued_measure`, `ulam_no_real_measure`, and `ulam_no_measure_aleph_one`:
-  **Ulam's Measure Corollaries** (Ulam 1930; Jech, Chapter 10): no non-trivial `κ⁺`-additive
-  atomless `{0, 1}`-valued or finite real-valued measure exists on all subsets of `κ⁺`, and in
+  **Ulam's Measure Corollaries** (Ulam 1930; Kunen, Chapter II, §6; Jech, Chapter 10): no
+  non-trivial atomless `{0, 1}`-valued (binary additive on disjoint sets with `< κ⁺` closure of
+  null sets) or finite real-valued `κ⁺`-additive measure exists on all subsets of `κ⁺`, and in
   particular no non-zero finite atomless `MeasureTheory.Measure` exists on `@MeasurableSpace.top α`
   when `#α = ℵ₁`.
 -/
@@ -69,7 +73,7 @@ noncomputable def ulamRowEmb (κ : Cardinal.{u})
   exact (isoη.toEquiv.trans Ordinal.ToType.mk.toEquiv).toEmbedding.trans
     (emb₀.trans Ordinal.ToType.mk.symm.toEquiv.toEmbedding)
 
-/-- **Ulam Matrix** on `Set.Iio (Order.succ κ).ord` (Ulam 1930; Jech, Chapter 8, Theorem 8.8):
+/-- **Ulam Matrix** on `Set.Iio (Order.succ κ).ord` (Ulam 1930; Kunen, Chapter II, Theorem 6.11 and the discussion after Corollary 6.12):
 a `κ × κ⁺` matrix of subsets of `Set.Iio (Order.succ κ).ord` whose rows are pairwise disjoint
 and whose column unions have bounded (cardinality `≤ κ`, hence nonstationary) complements. -/
 noncomputable def ulamMatrix (κ : Cardinal.{u}) :
@@ -163,9 +167,9 @@ theorem ulamMatrix_compl_not_isStationary {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ 
 
 /-! ### Ulam's Stationary Splitting Theorem -/
 
-/-- **Ulam's Stationary Splitting Theorem** (Ulam 1930; Jech, *Set Theory*, 3rd ed., Chapter 8,
-Theorem 8.8): for any infinite cardinal `κ`, every stationary subset `S` of
-`Set.Iio (Order.succ κ).ord` can be split into `κ⁺` pairwise disjoint stationary subsets. -/
+/-- **Ulam's Stationary Splitting Theorem** (Ulam 1930; Kunen, *Set Theory*, Chapter II,
+discussion after Corollary 6.12; cf. Jech, Chapter 8): for any infinite cardinal `κ`, every stationary subset `S` of
+`Set.Iio (Order.succ κ).ord` admits a family of `κ⁺` pairwise disjoint stationary subsets. -/
 theorem ulam_stationary_split {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ)
     {S : Set (Set.Iio (Order.succ κ).ord)} (hS : IsStationary S) :
     ∃ T : Set.Iio (Order.succ κ).ord → Set (Set.Iio (Order.succ κ).ord),
@@ -220,44 +224,28 @@ theorem ulam_stationary_split {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ)
     have hne' : (e ζ₁).1 ≠ (e ζ₂).1 := fun h => hne (e.injective (Subtype.ext h))
     exact (ulamMatrix_disjoint_row κ α₀ hne').mono Set.inter_subset_right Set.inter_subset_right
 
-/-! ### Set Ideals and Ulam's Theorem on Ideals (Jech, Chapter 10, Theorem 10.1) -/
+/-! ### Set Ideals (`Order.Ideal (Set α)`) and Ulam's Theorem on Ideals (Kunen, Ch. II, Thm. 6.11) -/
 
-/-- A **set-theoretic ideal** on a type `α`: a collection of subsets of `α` containing `∅` and
-closed under subsets and binary unions. -/
-structure SetIdeal (α : Type u) where
-  /-- The underlying family of sets in the ideal. -/
-  carrier : Set (Set α)
-  /-- The empty set belongs to the ideal. -/
-  empty_mem : ∅ ∈ carrier
-  /-- Subsets of ideal members belong to the ideal. -/
-  subset_mem : ∀ {s t : Set α}, s ⊆ t → t ∈ carrier → s ∈ carrier
-  /-- Finite (binary) unions of ideal members belong to the ideal. -/
-  union_mem : ∀ {s t : Set α}, s ∈ carrier → t ∈ carrier → s ∪ t ∈ carrier
-
-instance {α : Type u} : Membership (Set α) (SetIdeal α) where
-  mem I s := s ∈ I.carrier
-
-/-- A set ideal is **proper** (nontrivial) if the whole space does not belong to it. -/
-def SetIdeal.IsProper {α : Type u} (I : SetIdeal α) : Prop :=
-  Set.univ ∉ I
-
-/-- A set ideal contains all singletons (i.e., is nonprincipal when proper and complete). -/
-def SetIdeal.ContainsSingletons {α : Type u} (I : SetIdeal α) : Prop :=
+/-- A set ideal `I : Order.Ideal (Set α)` contains all singletons (i.e., is nonprincipal when
+proper and complete). -/
+def ContainsSingletons {α : Type u} (I : Order.Ideal (Set α)) : Prop :=
   ∀ x : α, {x} ∈ I
 
-/-- A set ideal `I` is **`lam`-complete** if every union of strictly fewer than `lam` members of
-`I` belongs to `I` (Jech, Chapter 7). -/
-def SetIdeal.IsComplete {α : Type u} (I : SetIdeal α) (lam : Cardinal.{u}) : Prop :=
+/-- A set ideal `I : Order.Ideal (Set α)` is **`lam`-complete** if every union of strictly fewer
+than `lam` members of `I` belongs to `I` (Jech, Chapter 7; Kunen, Chapter II, §6). This is the
+ideal-side dual of Mathlib's `CardinalInterFilter` (`Mathlib.Order.Filter.CardinalInter`). -/
+def IsCardinalComplete {α : Type u} (I : Order.Ideal (Set α)) (lam : Cardinal.{u}) : Prop :=
   ∀ ℱ : Set (Set α), (∀ A ∈ ℱ, A ∈ I) → #ℱ < lam → ⋃₀ ℱ ∈ I
 
-/-- A set ideal `I` is **`μ`-saturated** if every family of `I`-positive sets whose pairwise
-intersections belong to `I` has cardinality strictly less than `μ` (Jech, Chapter 10, p. 131). -/
-def SetIdeal.IsSaturated {α : Type u} (I : SetIdeal α) (μ : Cardinal.{u}) : Prop :=
+/-- A set ideal `I : Order.Ideal (Set α)` is **`μ`-saturated** if every family of `I`-positive sets
+whose pairwise intersections belong to `I` has cardinality strictly less than `μ` (Kunen,
+Chapter II, §6; Jech, Chapter 10). -/
+def IsCardinalSaturated {α : Type u} (I : Order.Ideal (Set α)) (μ : Cardinal.{u}) : Prop :=
   ∀ 𝒜 : Set (Set α), (∀ A ∈ 𝒜, A ∉ I) →
     (∀ A ∈ 𝒜, ∀ B ∈ 𝒜, A ≠ B → A ∩ B ∈ I) → #𝒜 < μ
 
-theorem SetIdeal.mem_of_card_lt {α : Type u} {I : SetIdeal α} {lam : Cardinal.{u}}
-    (hsing : I.ContainsSingletons) (hcomp : I.IsComplete lam)
+theorem mem_ideal_of_card_lt {α : Type u} {I : Order.Ideal (Set α)} {lam : Cardinal.{u}}
+    (hsing : ContainsSingletons I) (hcomp : IsCardinalComplete I lam)
     {E : Set α} (hE : #E < lam) : E ∈ I := by
   let ℱ : Set (Set α) := (fun x : α => ({x} : Set α)) '' E
   have hℱ_sub : ∀ A ∈ ℱ, A ∈ I := by
@@ -270,19 +258,20 @@ theorem SetIdeal.mem_of_card_lt {α : Type u} {I : SetIdeal α} {lam : Cardinal.
   rw [← hU]
   exact hcomp ℱ hℱ_sub hℱ_card
 
-theorem SetIdeal.iUnion_mem {α ι : Type u} {I : SetIdeal α} {lam : Cardinal.{u}}
-    (hcomp : I.IsComplete lam) {f : ι → Set α} (hf : ∀ i, f i ∈ I) (hι : #ι < lam) :
+theorem iUnion_mem_ideal {α ι : Type u} {I : Order.Ideal (Set α)} {lam : Cardinal.{u}}
+    (hcomp : IsCardinalComplete I lam) {f : ι → Set α} (hf : ∀ i, f i ∈ I) (hι : #ι < lam) :
     (⋃ i, f i) ∈ I := by
   rw [← Set.sUnion_range]
   exact hcomp (Set.range f) (by rintro _ ⟨i, rfl⟩; exact hf i) (Cardinal.mk_range_le.trans_lt hι)
 
-/-- **Ulam's Theorem on Ideals (Disjoint Positive Family Form)** (Jech, Chapter 10, Theorem 10.1):
-on any type `α` of cardinality `Order.succ κ` (`ℵ₀ ≤ κ`), every proper `(Order.succ κ)`-complete
-ideal containing all singletons admits an `α`-indexed (hence `κ⁺`-sized) family of pairwise
-disjoint `I`-positive subsets. -/
+/-- **Ulam's Theorem on Ideals (Disjoint Positive Family Form)** (Ulam 1930; Kunen, Chapter II,
+Theorem 6.11): on any type `α` of cardinality `Order.succ κ` (`ℵ₀ ≤ κ`), every proper
+`(Order.succ κ)`-complete ideal `I : Order.Ideal (Set α)` containing all singletons admits an
+`α`-indexed (hence `κ⁺`-sized) family of pairwise disjoint `I`-positive subsets. -/
 theorem ulam_ideal_exists_disjoint_positive {α : Type u} {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ)
-    (hα : #α = Order.succ κ) (I : SetIdeal α)
-    (hproper : I.IsProper) (hsing : I.ContainsSingletons) (hcomp : I.IsComplete (Order.succ κ)) :
+    (hα : #α = Order.succ κ) (I : Order.Ideal (Set α))
+    (hproper : I.IsProper) (hsing : ContainsSingletons I)
+    (hcomp : IsCardinalComplete I (Order.succ κ)) :
     ∃ T : α → Set α, (∀ i, T i ∉ I) ∧ Pairwise (Function.onFun Disjoint T) := by
   have hreg : (Order.succ κ).IsRegular := Cardinal.isRegular_succ hκ
   have hα_toType : #α = #((Order.succ κ).ord.ToType) := by
@@ -320,17 +309,18 @@ theorem ulam_ideal_exists_disjoint_positive {α : Type u} {κ : Cardinal.{u}} (h
         exact Cardinal.mk_congr (Equiv.ulift.trans eqvPre)
       rw [← Cardinal.lift_le.{u + 1}, h1]
       exact ulamMatrix_compl_card_le hκ (eL x)
-    exact I.mem_of_card_lt hsing hcomp hcard
+    exact mem_ideal_of_card_lt hsing hcomp hcard
   have hrow : ∀ x : α, ∃ β : κ.ord.ToType, M β x ∉ I := by
     intro x
     by_contra h
     push Not at h
     have hU_mem : (⋃ β : κ.ord.ToType, M β x) ∈ I :=
-      I.iUnion_mem hcomp h (by rw [Cardinal.mk_ord_toType]; exact Order.lt_succ κ)
-    have huniv : Set.univ ∈ I := by
+      iUnion_mem_ideal hcomp h (by rw [Cardinal.mk_ord_toType]; exact Order.lt_succ κ)
+    have huniv : (⊤ : Set α) ∈ I := by
+      change Set.univ ∈ I
       rw [← Set.union_compl_self (⋃ β : κ.ord.ToType, M β x)]
-      exact I.union_mem hU_mem (hM_compl_mem x)
-    exact hproper huniv
+      exact Order.Ideal.sup_mem hU_mem (hM_compl_mem x)
+    exact (Order.Ideal.isProper_iff_top_notMem.1 hproper) huniv
   choose row hrow_pos using hrow
   have hα_inf : ℵ₀ ≤ #α := by
     rw [hα]
@@ -348,13 +338,14 @@ theorem ulam_ideal_exists_disjoint_positive {α : Type u} {κ : Cardinal.{u}} (h
   · intro i₁ i₂ hne
     exact hM_disj_row β₀ (fun h => hne (eW.injective (Subtype.ext h)))
 
-/-- **Ulam's Theorem on Ideals** (Jech, *Set Theory*, 3rd ed., Chapter 10, Theorem 10.1): on any
+/-- **Ulam's Theorem on Ideals** (Ulam 1930; Kunen, *Set Theory*, Chapter II, Theorem 6.11): on any
 type `α` of cardinality `Order.succ κ` (`ℵ₀ ≤ κ`), no proper `(Order.succ κ)`-complete ideal
-containing all singletons is `(Order.succ κ)`-saturated. -/
+`I : Order.Ideal (Set α)` containing all singletons is `(Order.succ κ)`-saturated. -/
 theorem ulam_ideal_not_saturated {α : Type u} {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ)
-    (hα : #α = Order.succ κ) (I : SetIdeal α)
-    (hproper : I.IsProper) (hsing : I.ContainsSingletons) (hcomp : I.IsComplete (Order.succ κ)) :
-    ¬ I.IsSaturated (Order.succ κ) := by
+    (hα : #α = Order.succ κ) (I : Order.Ideal (Set α))
+    (hproper : I.IsProper) (hsing : ContainsSingletons I)
+    (hcomp : IsCardinalComplete I (Order.succ κ)) :
+    ¬ IsCardinalSaturated I (Order.succ κ) := by
   intro hsat
   obtain ⟨T, hT_pos, hT_disj⟩ :=
     ulam_ideal_exists_disjoint_positive hκ hα I hproper hsing hcomp
@@ -366,22 +357,24 @@ theorem ulam_ideal_not_saturated {α : Type u} {κ : Cardinal.{u}} (hκ : ℵ₀
       rw [← Set.inter_self (T i₁), h12]
       have : T i₁ ∩ T i₂ = ∅ := Set.disjoint_iff_inter_eq_empty.1 hdisj
       rwa [h12] at this
-    exact hT_pos i₁ (hempty ▸ I.empty_mem)
+    exact hT_pos i₁ (hempty ▸ Order.Ideal.bot_mem I)
   have hlt := hsat (Set.range T)
     (by rintro _ ⟨i, rfl⟩; exact hT_pos i)
     (by
       rintro _ ⟨i₁, rfl⟩ _ ⟨i₂, rfl⟩ hne
       have hne' : i₁ ≠ i₂ := fun h => hne (congrArg T h)
       rw [Set.disjoint_iff_inter_eq_empty.1 (hT_disj hne')]
-      exact I.empty_mem)
+      exact Order.Ideal.bot_mem I)
   rw [Cardinal.mk_range_eq T hT_inj, hα] at hlt
   exact lt_irrefl _ hlt
 
 /-! ### Ulam's Measure Corollaries -/
 
-/-- **Ulam's Corollary for Two-Valued Measures** (Ulam 1930; Jech, Chapter 10): on any type `α`
-of cardinality `Order.succ κ` (`ℵ₀ ≤ κ`), there is no non-trivial `κ⁺`-additive `{0, 1}`-valued
-measure defined on all subsets of `α` that vanishes on singletons. -/
+/-- **Ulam's Corollary for Two-Valued Measures** (Ulam 1930; Kunen, Chapter II, §6; Jech,
+Chapter 10): on any type `α` of cardinality `Order.succ κ` (`ℵ₀ ≤ κ`), there is no non-trivial
+`{0, 1}`-valued set function on all subsets of `α` that vanishes on singletons, is binary additive
+on disjoint sets (`hadd_bin`), and closes null sets under unions of cardinality `< κ⁺`
+(`hadd_null`). -/
 theorem ulam_no_two_valued_measure {α : Type u} {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ)
     (hα : #α = Order.succ κ) (μ : Set α → ℕ)
     (htwo : ∀ s, μ s = 0 ∨ μ s = 1)
@@ -399,22 +392,22 @@ theorem ulam_no_two_valued_measure {α : Type u} {κ : Cardinal.{u}} (hκ : ℵ�
     have h := hadd_bin s (t \ s) disjoint_sdiff_self_right
     rw [Set.union_sdiff_cancel hst] at h
     omega
-  let I : SetIdeal α :=
+  let I : Order.Ideal (Set α) :=
     { carrier := {s | μ s = 0}
-      empty_mem := hempty
-      subset_mem := fun hst ht => Nat.eq_zero_of_le_zero ((hmono hst).trans ht.le)
-      union_mem := fun {s t} hs ht => by
+      lower' := fun _ _ hst ht => Nat.eq_zero_of_le_zero ((hmono hst).trans ht.le)
+      nonempty' := ⟨∅, hempty⟩
+      directed' := fun s hs t ht => by
         have hts : μ (t \ s) = 0 := Nat.eq_zero_of_le_zero ((hmono Set.sdiff_subset).trans ht.le)
         have h := hadd_bin s (t \ s) disjoint_sdiff_self_right
         rw [Set.union_sdiff_self] at h
         change μ s = 0 at hs
+        refine ⟨s ∪ t, ?_, Set.subset_union_left, Set.subset_union_right⟩
         change μ (s ∪ t) = 0
         omega }
-  have hproper : I.IsProper := by
-    change μ Set.univ ≠ 0
-    omega
-  have hsing : I.ContainsSingletons := hatomless
-  have hcomp : I.IsComplete (Order.succ κ) := fun ℱ hℱ hcard => hadd_null ℱ hcard hℱ
+  have hproper : I.IsProper :=
+    Order.Ideal.isProper_iff_top_notMem.2 (by change μ Set.univ ≠ 0; omega)
+  have hsing : ContainsSingletons I := hatomless
+  have hcomp : IsCardinalComplete I (Order.succ κ) := fun ℱ hℱ hcard => hadd_null ℱ hcard hℱ
   obtain ⟨T, hT_pos, hT_disj⟩ :=
     ulam_ideal_exists_disjoint_positive hκ hα I hproper hsing hcomp
   have hne : ∃ i₁ i₂ : α, i₁ ≠ i₂ := by
@@ -483,19 +476,22 @@ theorem ulam_no_real_measure {α : Type u} {κ : Cardinal.{u}} (hκ : ℵ₀ ≤
     have h := hadd_bin s (t \ s) disjoint_sdiff_self_right
     rw [Set.union_sdiff_cancel hst] at h
     linarith [hnonneg (t \ s)]
-  let I : SetIdeal α :=
+  let I : Order.Ideal (Set α) :=
     { carrier := {s | μ s = 0}
-      empty_mem := hempty
-      subset_mem := fun hst ht => le_antisymm ((hmono hst).trans ht.le) (hnonneg _)
-      union_mem := fun {s t} hs ht => by
+      lower' := fun _ _ hst ht => le_antisymm ((hmono hst).trans ht.le) (hnonneg _)
+      nonempty' := ⟨∅, hempty⟩
+      directed' := fun s hs t ht => by
         have hts : μ (t \ s) = 0 :=
           le_antisymm ((hmono Set.sdiff_subset).trans ht.le) (hnonneg _)
         have h := hadd_bin s (t \ s) disjoint_sdiff_self_right
         rw [Set.union_sdiff_self] at h
-        change μ (s ∪ t) = 0
         change μ s = 0 at hs
+        refine ⟨s ∪ t, ?_, Set.subset_union_left, Set.subset_union_right⟩
+        change μ (s ∪ t) = 0
         linarith }
-  have hcomp : I.IsComplete (Order.succ κ) := by
+  have hproper : I.IsProper :=
+    Order.Ideal.isProper_iff_top_notMem.2 (by change μ Set.univ ≠ 0; exact hpos.ne')
+  have hcomp : IsCardinalComplete I (Order.succ κ) := by
     intro ℱ hℱ hcard
     have hℱ_le : #ℱ ≤ κ := Order.lt_succ_iff.1 hcard
     let J := (#ℱ).ord.ToType
@@ -537,7 +533,7 @@ theorem ulam_no_real_measure {α : Type u} {κ : Cardinal.{u}} (hκ : ℵ₀ ≤
     rw [← hF_union]
     exact hsum.unique hzero
   obtain ⟨T, hT_pos, hT_disj⟩ :=
-    ulam_ideal_exists_disjoint_positive hκ hα I hpos.ne' hatomless hcomp
+    ulam_ideal_exists_disjoint_positive hκ hα I hproper hatomless hcomp
   have hT_gt : ∀ i : α, 0 < μ (T i) := fun i =>
     lt_of_le_of_ne (hnonneg (T i)) (Ne.symm (hT_pos i))
   have hnat : ∀ i : α, ∃ n : ℕ, (1 : ℝ) / (n + 1 : ℝ) ≤ μ (T i) := by

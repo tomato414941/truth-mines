@@ -20,11 +20,11 @@ cardinals:
 - `iterPow` and `iterPow_aleph0`: iterated cardinal exponentiation `exp_r(κ)` and its equality
   with `ℶ_ r` at `κ = ℵ₀`.
 - `erdos_rado`: the **Full Iterated Erdős–Rado Partition Theorem** (Erdős & Rado 1956; Jech,
-  *Set Theory*, 3rd ed., Chapter 9, Theorem 9.6):
+  *Set Theory*, 3rd ed., Chapter 9):
   `Order.succ (iterPow r κ) → (Order.succ κ)^{r+1}_κ` for every infinite cardinal `κ` and `r : ℕ`,
   proved via transfinite saturation chains.
 - `erdos_rado_pairs` and `erdos_rado_beth`: headline specializations for pairs
-  `(2 ^ κ)⁺ → (κ⁺)^2_κ` and beth numbers `ℶ_r⁺ → (ℵ₁)^{r+1}_{ℵ₀}`.
+  `(2 ^ κ)⁺ → (κ⁺)^2_κ` and beth numbers `ℶ_r⁺ → (ℵ₁)^{r+1}_{ℵ₀}` (Jech, Chapter 9, Theorem 9.6).
 -/
 
 @[expose] public section
@@ -41,7 +41,10 @@ namespace TruthMines.Core.SetTheory.PartitionCalculus
 
 /-- The Erdős–Rado partition relation `κ → (μ)^r_γ`: for every type `α` with `κ ≤ #α`, every
 color type `C` with `#C ≤ γ`, and every coloring of `r`-element finite subsets of `α` by `C`,
-there exist a homogeneous subset `H ⊆ α` with `μ ≤ #H` and a color `c : C`. -/
+there exist a homogeneous subset `H ⊆ α` with `μ ≤ #H` and a color `c : C`. Note that requiring an
+explicit color witness `c : C` matches the standard infinite-cardinal setting (`κ ≥ r`, where any
+coloring forces `C` nonempty); in the degenerate finite regime `κ < r` with `C` empty, the
+relation is false under this convention. -/
 def PartitionRel (κ μ γ : Cardinal.{u}) (r : ℕ) : Prop :=
   ∀ (α : Type u), κ ≤ #α →
     ∀ (C : Type u), #C ≤ γ →
@@ -431,8 +434,8 @@ private lemma mk_finsets_card_le {α : Type u} {S : Set α} {lam : Cardinal.{u}}
     _ = lam := Cardinal.power_nat_eq hlam hk
 
 /-- **Full Iterated Erdős–Rado Partition Theorem** (Erdős & Rado 1956; Jech, *Set Theory*,
-3rd ed., Chapter 9, Theorem 9.6): for every infinite cardinal `κ` and every `r : ℕ`,
-`Order.succ (iterPow r κ) → (Order.succ κ)^{r+1}_κ`. -/
+3rd ed., Chapter 9; the beth-number specialization `erdos_rado_beth` is Theorem 9.6): for every
+infinite cardinal `κ` and every `r : ℕ`, `Order.succ (iterPow r κ) → (Order.succ κ)^{r+1}_κ`. -/
 theorem erdos_rado {κ : Cardinal.{u}} (hκ : ℵ₀ ≤ κ) (r : ℕ) :
     PartitionRel (Order.succ (iterPow r κ)) (Order.succ κ) κ (r + 1) := by
   induction r with

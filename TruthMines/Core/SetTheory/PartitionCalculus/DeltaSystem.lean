@@ -9,7 +9,7 @@ public import Mathlib.SetTheory.Cardinal.Regular
 import Mathlib.Order.Zorn
 
 /-!
-# Shaninin's Δ-System Lemma
+# Shanin's Δ-System Lemma
 
 This module formalizes the **Δ-System Lemma** (also known as the **Sunflower Lemma** for infinite
 families of sets), both for finite sets and for arbitrary bounded-cardinality sets:
@@ -19,7 +19,7 @@ families of sets), both for finite sets and for arbitrary bounded-cardinality se
 - `delta_system_lemma_finset`: the finite-set Δ-System Lemma for every uncountable regular
   cardinal `κ` (Kunen, *Set Theory*, Chapter II, Theorem 1.5).
 - `delta_system_lemma_uncountable`: specialization to `κ = ℵ₁`.
-- `delta_system_lemma_cardinal`: **Shaninin's General Cardinal Δ-System Lemma** (Shaninin 1946;
+- `delta_system_lemma_cardinal`: **Shanin's General Cardinal Δ-System Lemma** (Shanin 1946;
   Kunen, Chapter II, Theorem 1.6; Jech, *Set Theory*, 3rd ed., Theorem 9.18), proved via Fodor's
   pressing-down lemma (`exists_isStationary_preimage_singleton`).
 - `delta_system_lemma_pow`: explicit specialization to `κ = Order.succ (2 ^ lam)` and
@@ -218,7 +218,7 @@ theorem delta_system_lemma_uncountable {α : Type u} [DecidableEq α]
       𝒢 ⊆ ℱ ∧ ℵ₁ ≤ #𝒢 ∧ IsFinsetDeltaSystem 𝒢 r :=
   delta_system_lemma_finset Cardinal.aleph0_lt_aleph_one Cardinal.isRegular_aleph_one hℱ
 
-/-! ### General Cardinal Δ-System Lemma (Shaninin 1946) -/
+/-! ### General Cardinal Δ-System Lemma (Shanin 1946) -/
 
 private lemma mk_Iio_toType_lt {c : Cardinal.{u}} (i : c.ord.ToType) : #(Set.Iio i) < c := by
   simpa [Cardinal.mk_ord_toType] using
@@ -344,7 +344,7 @@ private lemma isStationary_cof_eq {κ μ : Cardinal.{u}} (hκ : κ.IsRegular)
     rw [← Order.cof_congr_of_strictMono hg_strict hg_cof, hcof_xμ]
   exact ⟨f xμ, hcof_fx, (e xμ).2⟩
 
-/-- **Shaninin's General Cardinal Δ-System Lemma** (Shaninin 1946; Kunen, Chapter II, Theorem 1.6;
+/-- **Shanin's General Cardinal Δ-System Lemma** (Shanin 1946; Kunen, Chapter II, Theorem 1.6;
 Jech, *Set Theory*, 3rd ed., Theorem 9.18): if `κ` is an uncountable regular cardinal, `θ < κ`,
 and `a ^ b < κ` for all `a < κ` and `b < θ`, then every family `ℱ` of sets with `κ ≤ #ℱ` and
 `∀ A ∈ ℱ, #A < θ` contains a Δ-system subfamily `𝒢 ⊆ ℱ` with `κ ≤ #𝒢`. -/
@@ -613,7 +613,7 @@ theorem delta_system_lemma_cardinal {α : Type u} {κ θ : Cardinal.{u}}
       subst h1; subst h2
       exact ⟨hy₁, hy₂⟩
 
-/-- **Explicit Power-Cardinal Specialization of Shaninin's Δ-System Lemma**: for any infinite
+/-- **Explicit Power-Cardinal Specialization of Shanin's Δ-System Lemma**: for any infinite
 cardinal `lam`, every family `ℱ` of sets of cardinality at most `lam` with
 `Order.succ (2 ^ lam) ≤ #ℱ` contains a Δ-system subfamily of cardinality at least
 `Order.succ (2 ^ lam)`. -/
